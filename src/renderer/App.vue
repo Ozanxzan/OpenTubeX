@@ -5110,8 +5110,12 @@ const appTitle = computed(() => {
   return store.getters.getAppTitle
 })
 
+// The self-hosted web deployment is branded "Nazuaf OpenTubeX", so its
+// browser tab shows that name instead of the plain application name.
+const brandName = process.env.IS_SELF_HOSTED ? 'Nazuaf OpenTubeX' : packageDetails.productName
+
 function publishAppTitle(value) {
-  document.title = value.length > 0 ? `${value} - ${packageDetails.productName}` : packageDetails.productName
+  document.title = value.length > 0 ? `${value} - ${brandName}` : brandName
 }
 
 watch(appTitle, publishAppTitle)
