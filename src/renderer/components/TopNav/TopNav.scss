@@ -236,24 +236,43 @@
     }
 
     .logoIcon {
-      background-image: var(--logo-icon);
-      background-position: right top;
-      background-repeat: no-repeat;
-      background-size: 25px;
+      /* Nazuaf brand-mark, as on nazuaf.com: black rounded square, white N.
+         The !important flags beat the tinted-logo rules in themes.css, which
+         would otherwise mask this to the OpenTubeX icon shape. */
+      /* stylelint-disable-next-line declaration-no-important */
+      background: linear-gradient(135deg, #000, #525252) !important;
       block-size: 25px;
+      border: 1px solid rgb(255 255 255 / 25%);
+      border-radius: 7px;
+      box-shadow: 0 2px 8px rgb(0 0 0 / 35%);
+      color: #fff;
+      display: grid;
+      font-size: 14px;
+      font-weight: 800;
       inline-size: 25px;
+      line-height: 1;
+      /* stylelint-disable-next-line declaration-no-important */
+      mask-image: none !important;
+      place-items: center;
     }
 
     .logoText {
-      background-image: var(--logo-text);
-      background-position: right center;
-      background-repeat: no-repeat;
-      background-size: 100px;
+      align-items: center;
+      /* stylelint-disable-next-line declaration-no-important */
+      background-color: transparent !important;
       block-size: 40px;
-      margin-inline-start: 5px;
+      color: var(--primary-text-color);
+      display: flex;
+      font-size: 20px;
+      font-weight: 800;
+      inline-size: auto;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      margin-inline-start: 6px;
+      /* stylelint-disable-next-line declaration-no-important */
+      mask-image: none !important;
       position: relative;
       inset-block-start: 1px;
-      inline-size: 100px;
 
       @media only screen and (width <= 680px) {
         display: none;

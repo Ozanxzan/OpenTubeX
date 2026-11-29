@@ -49,6 +49,7 @@
           :title="forwardText"
           @click="historyForward"
         />
+        <!-- eslint-disable @intlify/vue-i18n/no-raw-text -- Brand name, language independent. -->
         <RouterLink
           v-if="!hideHeaderLogo"
           class="logo"
@@ -58,11 +59,16 @@
         >
           <div
             class="logoIcon"
-          />
+          >
+            N
+          </div>
           <div
             class="logoText"
-          />
+          >
+            Nazuaf
+          </div>
         </RouterLink>
+        <!-- eslint-enable @intlify/vue-i18n/no-raw-text -->
       </div>
       <div class="middle">
         <button
