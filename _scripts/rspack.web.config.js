@@ -68,6 +68,13 @@ const config = createRendererConfig({
           {
             from: path.join(__dirname, '../_icons/icon.svg'),
             to: path.join(outputPath, 'icon.svg'),
+          },
+          // Files the server serves next to the build: self-hosted.js, which the
+          // page loads for the self-hosted build, and _headers for Cloudflare Pages.
+          {
+            from: path.join(__dirname, '../public'),
+            to: outputPath,
+            globOptions: { dot: true },
           }
         ]),
     ...(isDevMode

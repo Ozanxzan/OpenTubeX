@@ -1,0 +1,41 @@
+# Headers for the self-hosted web build on Cloudflare Pages.
+# Rules apply to static assets only; the Invidious proxy sets its own headers.
+
+# Build output is content-hashed, so those files never change under one name.
+/*.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/*.css
+  Cache-Control: public, max-age=31536000, immutable
+
+/*.wasm
+  Cache-Control: public, max-age=31536000, immutable
+
+/*.mjs
+  Cache-Control: public, max-age=31536000, immutable
+
+# The service worker and the file that registers it decide which build a
+# returning visitor sees, so they must be revalidated every time.
+/pwabuilder-sw.js
+  Cache-Control: no-cache
+
+/register-service-worker.js
+  Cache-Control: no-cache
+
+# The server's settings must be re-read, since an admin can change them.
+/self-hosted.js
+  Cache-Control: no-cache
+
+# The entry document names the hashed files of the current build.
+/index.html
+  Cache-Control: no-cache
+
+# Static data keeps its name across builds.
+/static/*
+  Cache-Control: public, max-age=3600
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
