@@ -606,6 +606,7 @@ import { ytDlp } from '../../helpers/ytDlp'
 import { cardDownloadId, playDownloadedFile, refreshDownloadRecords } from '../../helpers/downloadPlayback'
 import { queueSwipeAction, findSwipeDownload, downloadSwipeAction } from '../../helpers/videoSwipeActions'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
+import { saveThumbnailManually, supportsThumbnailSaving } from '../../helpers/thumbnailSaving'
 import { FtIcon } from '@opentubex/icons'
 import { computed, inject, onBeforeUnmount, onMounted, ref, toRef, useTemplateRef, watch } from 'vue'
 import WatchVideoDownloadPrompt from '../WatchVideoDownloadPrompt/lazyWatchVideoDownloadPrompt'
@@ -1321,6 +1322,13 @@ const videoMenuOptions = computed(() => {
           icon: ['fas', 'download']
         }]
       : []),
+    ...(supportsThumbnailSaving && store.getters.getEnableThumbnailSaving
+      ? [{
+          label: t('Video.Save Thumbnail'),
+          value: 'saveThumbnail',
+          icon: ['fas', 'file-image']
+        }]
+      : []),
     ...(canShowAiSummary.value && videoCardAiSummaries.value.includes('menu')
       ? [{
           label: t('Video.Show AI Summary'),
@@ -2025,6 +2033,15 @@ function handleOptionsClick(option) {
     case 'download':
       showDownloadPrompt.value = true
       break
+    case 'saveThumbnail':
+      saveThumbnailManually({
+        videoId: id.value,
+        // The title as shown, without distraction-free formatting
+        title: showDeArrowTitle.value && deArrowCache.value?.title ? deArrowCache.value.title : title.value,
+        channelName: channelName.value ?? undefined,
+        published: published.value
+      }, thumbnailPreference.value === 'hidden' ? null : thumbnail.value)
+      break
     case 'showAiSummary':
       showSummaryPrompt.value = true
       break
@@ -2687,8 +2704,9 @@ function parseVideoData() {
       title.value = info.title
       // YouTube translates channel names too. oEmbed only names the uploader,
       // so collaboration bylines keep every channel.
+      // The parsers know a single channel by its ID, even when its translated name joins words with "and"
       if (info.author && channelName.value !== null && channelCollaborators.value.length === 0 &&
-        !isCollaborativeVideoAuthor(channelName.value)) {
+        !(props.data.hasCollaborators ?? isCollaborativeVideoAuthor(channelName.value))) {
         channelName.value = info.author
       }
     }

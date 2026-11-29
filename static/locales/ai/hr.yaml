@@ -152,6 +152,11 @@ Home Page:
   Familiar: "Poznato"
   Balanced: "Uravnoteženo"
   Explore: "Istraži"
+  Hide saved videos: Sakrij spremljene videozapise
+  Hide saved off: Isključeno
+  Hide saved favorites and Watch Later: Favoriti i Pogledaj kasnije
+  Hide saved all playlists: Sve zbirke
+  Hide saved videos description: Spremljeni videozapisi i dalje oblikuju tvoje preporuke.
   Related to: "Povezano s {title}"
   More from: "Više s kanala {channel}"
   Matches interest: "Odgovara vašem interesu za {topic}"
@@ -495,7 +500,7 @@ Settings:
     Layout: Raspored
     Playback Description: Zadane postavke reproduktora, titlovi i postavke po kanalu
     Subscriptions Description: Osvježavanje izvora, obavijesti o novim videozapisima i RSS izvori
-    Downloads Description: Mapa za preuzimanja, predlošci i automatska preuzimanja
+    Downloads Description: Mapa za preuzimanja, predlošci, automatska preuzimanja i minijature
     Focus: Fokus
     Focus Description: Skriveni sadržaj, ograničenja gledanja, podsjetnici i roditeljski nadzor
     Add-ons: Dodaci
@@ -688,6 +693,9 @@ Settings:
       Language and Region: Jezik i regija
       System: Sustav
       Browsing: Pregledavanje
+    Content Language:
+      Content Language: Jezik sadržaja
+      App Language: Jezik aplikacije
   Context Menu Search Settings:
     Context Menu Search Settings: Pretraživanje iz kontekstnog izbornika
     Description: Odaberite tražilice koje se prikazuju kada desnom tipkom miša kliknete odabrani tekst. Pretraživanja se otvaraju u zadanom pregledniku.
@@ -1169,6 +1177,8 @@ Settings:
     Automatic Downloads No Channels: Pretplatite se na kanal prije postavljanja automatskih preuzimanja.
     No Matching Automatic Download Channels: Nijedan kanal ne odgovara pretraživanju.
     Automatic Downloads Livestreams: Prijenosi uživo
+    Automatic Downloads Save Thumbnails: Spremaj minijature
+    No Media Download: Bez preuzimanja medija
     Minimum Duration Seconds: Najkraće trajanje (sekunde)
     Maximum Duration Seconds: Najdulje trajanje (sekunde)
     Minimum File Size MB: Najmanja veličina datoteke (MB)
@@ -1182,6 +1192,18 @@ Settings:
       Download Automatically Only: Automatski preuzimaj samo
       On Unmetered Networks: Na mrežama bez ograničenja podataka
       While Charging: Tijekom punjenja
+  Thumbnail Saving:
+    Thumbnail Saving: Minijature
+    Enable: Aktiviraj spremanje minijatura
+    Folder: Mapa minijatura
+    Folder Placeholder: Pita pri prvom spremanju
+    Ask Where To Save Description: Ovaj uređaj pita gdje spremiti svaku minijaturu.
+    File Name Label: Format imena datoteke
+    File Name Tooltip: Možeš koristiti sljedeće varijable. %c ime kanala. %v naslov videa. %i ID videa. %Y godina 4 znamenke. %M mjesec 2 znamenke. %D dan 2 znamenke. %H sat 2 znamenke. %N minuta 2 znamenke. %S sekunda 2 znamenke. Datum je vrijeme objave videa ili, ako to nije poznato, vrijeme spremanja minijature.
+    Automatic Saving Description: Za automatsko spremanje minijatura novih videa uključi „Spremaj minijature” za njihove kanale pod „Upravljaj automatskim preuzimanjima”. Za automatsko spremanje potrebna je mapa minijatura.
+    Example:
+      Title: Naslov videa
+      Channel: Ime kanala
   External Software Settings:
     Create YouTube session: "Stvori YouTube sesiju"
     YouTube session hint: "Prijavite se po potrebi i spremite sesiju. U postavkama odaberite hoće li se koristiti za preuzimanja, reprodukciju ili titlove."
@@ -1335,6 +1357,7 @@ Settings:
     History Data: Pohranjeni podaci povijesti
     Video Metadata Description: Pohranjuje prethodne naslove, minijature i opise podržanih videozapisa. Stare se inačice nakon brisanja ne mogu ponovno stvoriti.
     Video Metadata Effect: Spremljene inačice metapodataka trajno će se izbrisati. Trenutačni podaci o videozapisu i dalje se mogu ponovno dohvatiti.
+    Removed Videos Effect: "Uklonjeni videozapisi pronađeni u vašim pretplatama također će biti izbrisani, uključujući one koje ste zadržali."
     Watch History: Povijest gledanja i statistika
     Watch History Description: Povijest gledanja bilježi pogledane videozapise i napredak. Statistika gledanja pohranjuje dnevne zbirne podatke o gledanju. Razdoblje čuvanja primjenjuje se samo na povijest gledanja.
     Clear Watch Statistics: Očisti statistiku gledanja
@@ -1383,6 +1406,10 @@ Settings:
       Enable Twitch Page: Omogući stranicu Twitch
       Notify When Live: Obavijesti kada praćeni Twitch kanali počnu prijenos uživo
       Auto Refresh Interval: Razmak automatskog osvježavanja drugih platformi
+    Track Removed Videos: Prati uklonjena videa
+    Notify About Removed Videos: Obavijesti o uklonjenim videima
+    Keep Removed Videos For: Čuvaj uklonjena videa
+    Show Removed Videos: Prikaži uklonjena videa
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Sakrij pogledane videozapise u pretraživanju i preporukama"
     Hide Full Screen Video Title: Sakrij naslov videozapisa u punom prozoru / preko cijelog zaslona
@@ -2300,6 +2327,7 @@ Video:
     Confirm Arguments Warning: "Neki argumenti mogu pokretati programe ili prepisivati datoteke. Nastavite samo ako ste ih sami dodali."
     Run: "Pokreni"
     LaunchCanceledTemplate: "{externalPlayer} nije otvoren"
+  Save Thumbnail: Spremi minijaturu
 Playlist:
   Playlist Already Preloaded: "Svi videozapisi na popisu već su predučitani"
   Playlist Preload Progress: "Predučitavanje videozapisa: {completed} od {requested}"
@@ -2577,6 +2605,7 @@ Tooltips:
     Proxy Videos Through Yattee Server: Prosljeđuje video i audio tokove putem poslužitelja. Ostavite ovo uključeno, osim ako poslužitelj dijeli vašu internetsku vezu, jer YouTube šalje tokove samo na adresu koja ih je zatražila. Minijature se uvijek učitavaju izravno s YouTubea.
     Notifications: Odaberi kako te OpenTubeX obavještava o prijenosima uživo, novim videozapisima i automatskim preuzimanjima. Uz Sustav i u aplikaciji obavijesti se prikazuju u OpenTubeXu dok ga koristiš, a inače kao obavijesti sustava, i zvono ih čuva. Isključeno skriva i opcije obavijesti.
     Ignore System Haptics Setting: Vibriraj pri dugom pritisku i gestama čak i kada je povratna informacija na dodir isključena u postavkama Androida.
+    Content Language: Jezik na koji YouTube prevodi naslove i opise videozapisa, ako imaju prijevod, i koji koristi za datume i brojeve. Odnosi se samo na lokalni API.
   Proxy Settings:
     IP Block Recovery Script Path: Putanja datoteke skripte koja se pokreće kada se otkrije blokada IP adrese. OpenTubeX čeka da završi, a zatim ponovno učitava videozapis. Ako je pričuvna metoda omogućena, skripta se pokreće samo ako ni pričuvna metoda ne uspije.
   Player Settings:
@@ -2659,6 +2688,7 @@ Tooltips:
     Platforms Auto Refresh Interval: Koliko često OpenTubeX automatski osvježava kanale koje pratite na drugim platformama dok je aplikacija otvorena.
     Enable Twitch Page: Omogućuje otvaranje stranice Twitch iz navigacije i palete naredbi. Ondje možete pregledavati popularne kategorije i kanale uživo te pretraživati Twitch.
     Twitch Notify When Live: Obavještava vas kada neki od Twitch kanala koje pratite počne s prijenosom. OpenTubeX provjerava svakih nekoliko minuta dok je otvoren, a i dok je zatvoren ako tada osvježava pretplate.
+    Track Removed Videos: Kad video nestane iz najnovijih objava pretplaćenog kanala, OpenTubeX ga provjeri dvaput i navede pod Uklonjena videa ako je izbrisan, postavljen kao privatan, skriven za javnost ili više nije dostupan. Može primijetiti samo videa koja su feedovi prije prikazali, dok su među najnovijim objavama kanala. Zahtijeva povijest metapodataka, koja se uključuje zajedno s ovom opcijom. Ona čuva njihove naslove i minijature, a njezino brisanje briše i uklonjena videa.
   Theme Settings:
     Toggle Playback With Tab Icon: Klik na ikonu kartice s videozapisom koji se reproducira ili je pauziran pauzira ga ili nastavlja bez prebacivanja na tu karticu.
     Only Show Important Notifications: Skriva obavijesti u aplikaciji koje samo potvrđuju radnju ili javljaju stanje, uključujući one koje nude Poništi. Pogreške, upozorenja, podsjetnici koje ste postavili i obavijesti koje traže odluku, poput upita za ažuriranje, i dalje se prikazuju. Napredak pozadinskih radnji, poput osvježavanja pretplata, prikazuje se na globalnoj traci napretka umjesto u obavijesti. Obavijesti sustava nisu obuhvaćene.
@@ -2755,6 +2785,7 @@ CommandPalette:
     Active Profile: Ovo je aktivni profil
     Video: Najprije otvorite videozapis
 Downloads:
+  Unsupported yt-dlp Option: 'Ova yt-dlp opcija nije dopuštena: {option}'
   Customize Download: 'Prilagodi…'
   Download Started: 'Započelo je preuzimanje „{title}”'
   Already Downloading: '„{title}” se već preuzima'
@@ -3190,3 +3221,31 @@ Invidious:
     Unreachable: Nije moguće pristupiti Invidious instanci ({instance}). Možda ne radi ili blokira vašu vezu. Pokušajte drugu instancu u Postavke → Napredno.
     Unreachable Web: Nije moguće pristupiti Invidious instanci ({instance}). Možda ne radi, blokira vašu vezu (npr. VPN) ili nedostaju CORS zaglavlja. Pokušajte drugu instancu u Postavke → Napredno.
     Server error: Invidious instanca ({instance}) vratila je pogrešku (HTTP {status}).
+Thumbnail Saved: Minijatura spremljena
+Thumbnail Save Failed: Nije moguće spremiti minijaturu. {error}
+Thumbnail File Not Found: Spremljena minijatura nije pronađena.
+Automatic Thumbnail Save Failed: Nije moguće spremiti minijaturu za „{title}”
+Removed Videos:
+  Removed Videos: Uklonjena videa
+  Description: Videa koja su nestala iz najnovijih objava tvojih pretplata, uz ono što je OpenTubeX utvrdio kad ih je provjerio. Videa koja zadržiš ostaju i nakon razdoblja čuvanja.
+  Tracking Off: Praćenje uklonjenih videa je isključeno.
+  Open Settings: Otvori postavke
+  Empty: Još nisu pronađena uklonjena videa
+  Empty Filter Message: Nijedan uklonjeni video ne odgovara ovim filtrima.
+  Status Filter: Status
+  All Statuses: Svi statusi
+  Detected Filter: Otkriveno
+  Detected: "Otkriveno: {date}"
+  Last Seen: "Zadnji put viđeno: {date}"
+  Keep: Zadrži
+  Statuses:
+    Deleted: Izbrisan
+    Private: Privatan
+    Unlisted: Skriven za javnost
+    Unavailable: Više nije dostupan
+    Unverified: Provjera nije uspjela
+  Notifications:
+    Deleted: Kanal {channel} je izbrisao video
+    Private: Kanal {channel} je postavio video kao privatan
+    Unlisted: Kanal {channel} je skrio video za javnost
+    Unavailable: Video s kanala {channel} više nije dostupan

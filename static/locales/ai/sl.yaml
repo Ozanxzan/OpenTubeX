@@ -1,19 +1,4 @@
 # Optional AI-generated translations for keys missing from ../sl.yaml.
-Color Picker:
-  Hue: Odtenek
-  Opacity: Motnost
-  Backdrop Blur: Zameglitev ozadja
-  Hex Color: Šestnajstiška barva
-  Apply Color: Uporabi
-  Reset Color: Ponastavi
-  Copy Color: Kopiraj
-  Copy From Another Color: Kopiraj iz druge barve
-  Color Copied: Barva je kopirana
-  Invalid Color: Vnesite veljavno šestnajstiško barvo
-  Clipboard Unavailable: Odložišče ni na voljo
-  Saturation and Brightness: Nasičenost in svetlost
-Maximize: Razpni
-Restore: Obnovi
 Close Tab: Zapri zavihek
 App Menu:
   About App: O programu {appName}
@@ -191,6 +176,11 @@ Home Page:
   Familiar: "Znano"
   Balanced: "Uravnoteženo"
   Explore: "Razišči"
+  Hide saved videos: Skrij shranjene videoposnetke
+  Hide saved off: Izklopljeno
+  Hide saved favorites and Watch Later: Priljubljeno in Za poznejši ogled
+  Hide saved all playlists: Vsi seznami predvajanja
+  Hide saved videos description: Shranjeni videoposnetki še naprej oblikujejo vaša priporočila.
   Related to: "Povezano z {title}"
   More from: "Več od {channel}"
   Matches interest: "Ustreza vašemu zanimanju za {topic}"
@@ -617,7 +607,7 @@ Settings:
     Layout: Postavitev
     Playback Description: Privzete nastavitve predvajalnika, podnapisi in nastavitve za posamezne kanale
     Subscriptions Description: Osveževanje virov, obvestila o novih videoposnetkih in viri RSS
-    Downloads Description: Mapa za prenose, predloge in samodejni prenosi
+    Downloads Description: Mapa za prenose, predloge, samodejni prenosi in sličice
     Focus: Osredotočenost
     Focus Description: Skrita vsebina, omejitve gledanja, opomniki in starševski nadzor
     Add-ons: Dodatki
@@ -817,6 +807,9 @@ Settings:
       Language and Region: Jezik in regija
       System: Sistem
       Browsing: Brskanje
+    Content Language:
+      Content Language: Jezik vsebine
+      App Language: Jezik aplikacije
   Context Menu Search Settings:
     Context Menu Search Settings: Iskanje v kontekstnem meniju
     Description: Izberite iskalnike, ki se prikažejo, ko z desno tipko miške kliknete izbrano besedilo. Iskanja se odprejo v privzetem brskalniku.
@@ -1384,6 +1377,8 @@ Settings:
     Automatic Downloads No Channels: Pred nastavitvijo samodejnih prenosov se naročite na kanal.
     No Matching Automatic Download Channels: Noben kanal ne ustreza iskanju.
     Automatic Downloads Livestreams: Prenosi v živo
+    Automatic Downloads Save Thumbnails: Shranjuj sličice
+    No Media Download: Ne prenašaj predstavnosti
     Minimum Duration Seconds: Najkrajše trajanje (sekunde)
     Maximum Duration Seconds: Najdaljše trajanje (sekunde)
     Minimum File Size MB: Najmanjša velikost datoteke (MB)
@@ -1397,6 +1392,18 @@ Settings:
       Download Automatically Only: Samodejno prenesi samo
       On Unmetered Networks: V omrežjih brez omejitve prenosa
       While Charging: Med polnjenjem
+  Thumbnail Saving:
+    Thumbnail Saving: Sličice
+    Enable: Omogoči shranjevanje sličic
+    Folder: Mapa sličic
+    Folder Placeholder: Vpraša ob prvem shranjevanju
+    Ask Where To Save Description: Ta naprava za vsako sličico vpraša, kam jo shraniti.
+    File Name Label: Vzorec imena datoteke
+    File Name Tooltip: Spodaj lahko uporabite spremenljivke. %c ime kanala. %v naslov videa. %i ID videa. %Y leto 4 števke. %M mesec 2 števki. %D dan 2 števki. %H ura 2 števki. %N minuta 2 števki. %S sekunda 2 števki. Datum je čas objave videa ali, če ta ni znan, čas shranjevanja sličice.
+    Automatic Saving Description: Če želite sličice novih videov shranjevati samodejno, za njihove kanale vklopite »Shranjuj sličice« v razdelku »Upravljaj samodejne prenose«. Samodejno shranjevanje potrebuje mapo sličic.
+    Example:
+      Title: Naslov videa
+      Channel: Ime kanala
   External Software Settings:
     Create YouTube session: "Ustvari sejo YouTube"
     YouTube session hint: "Po potrebi se prijavite in shranite sejo. V nastavitvah izberite, ali naj se uporablja za prenose, predvajanje ali podnapise."
@@ -1563,6 +1570,7 @@ Settings:
     History Data: Podatki o zgodovini
     Video Metadata Description: Shranjuje pretekle naslove, sličice in opise podprtih videoposnetkov. Po izbrisu starih različic ni mogoče znova ustvariti.
     Video Metadata Effect: Shranjene različice metapodatkov bodo trajno izbrisane. Trenutne podrobnosti videoposnetka bo še vedno mogoče znova pridobiti.
+    Removed Videos Effect: "Izbrisani bodo tudi odstranjeni videoposnetki, najdeni v vaših naročninah, vključno s tistimi, ki ste jih obdržali."
     Watch History: Zgodovina in statistika gledanja
     Watch History Description: Zgodovina gledanja beleži ogledane videoposnetke in napredek. Statistika gledanja shranjuje dnevne skupne čase gledanja. Hramba velja le za zgodovino gledanja.
     Clear Watch Statistics: Počisti statistiko gledanja
@@ -1614,6 +1622,10 @@ Settings:
       Enable Twitch Page: Omogoči stran Twitch
       Notify When Live: Obvesti, ko spremljani kanali Twitch začnejo prenos v živo
       Auto Refresh Interval: Interval samodejnega osveževanja drugih platform
+    Track Removed Videos: Sledi odstranjenim videoposnetkom
+    Notify About Removed Videos: Obveščaj o odstranjenih videoposnetkih
+    Keep Removed Videos For: Hrani odstranjene videoposnetke
+    Show Removed Videos: Prikaži odstranjene videoposnetke
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Skrij gledane videoposnetke v iskanju in priporočilih"
     Hide Full Screen Video Title: Skrij naslov videoposnetka v celotnem oknu/celozaslonskem načinu
@@ -2737,6 +2749,7 @@ Video:
   How this was made: Kako je bilo to ustvarjeno
   Save Queue to Playlist: "Shrani čakalno vrsto na seznam predvajanja"
   Live Chat is currently not supported with the Yattee server. A direct connection to YouTube is required.: Klepet v živo trenutno ni podprt s strežnikom Yattee. Potrebna je neposredna povezava z YouTubom.
+  Save Thumbnail: Shrani sličico
 Playlist:
   Playlist Already Preloaded: "Vsi videoposnetki na seznamu so že prednaloženi"
   Playlist Preload Progress: "Prednalaganje videoposnetkov: {completed} od {requested}"
@@ -3049,6 +3062,7 @@ Tooltips:
     Proxy Videos Through Yattee Server: Video in zvočne tokove posreduje prek strežnika. To možnost pustite vklopljeno, razen če strežnik uporablja isto internetno povezavo kot vi, saj YouTube tokove pošilja samo naslovu, ki jih je zahteval. Sličice se vedno naložijo neposredno z YouTuba.
     Notifications: Izberite, kako vas OpenTubeX obvešča o prenosih v živo, novih posnetkih in samodejnih prenosih. Z možnostjo Sistem in v aplikaciji so obvestila prikazana v OpenTubeX, ko ga uporabljate, sicer kot sistemska obvestila, zvonec pa jih hrani. Izklopljeno skrije tudi možnosti obvestil.
     Ignore System Haptics Setting: Vibriraj ob dolgem pritisku in potezah, tudi ko je odziv na dotik v nastavitvah Androida izklopljen.
+    Content Language: Jezik, v katerega YouTube prevaja naslove in opise videoposnetkov, če imajo prevod, in ki ga uporablja za datume in števila. Velja samo za lokalni API.
   Proxy Settings:
     IP Block Recovery Script Path: Pot do skriptne datoteke, ki se zažene ob zaznani blokadi naslova IP. OpenTubeX počaka, da se izvajanje konča, nato znova naloži videoposnetek. Če je omogočen nadomestni način, se skript zažene le, kadar tudi ta ne uspe.
   Player Settings:
@@ -3145,6 +3159,7 @@ Tooltips:
     Platforms Auto Refresh Interval: Kako pogosto OpenTubeX samodejno osveži kanale, ki jih spremljate na drugih platformah, ko je aplikacija odprta.
     Enable Twitch Page: Omogoča odpiranje strani Twitch iz navigacije in palete ukazov. Tam lahko brskate po priljubljenih kategorijah in kanalih v živo ter iščete po Twitchu.
     Twitch Notify When Live: Obvesti vas, ko eden od kanalov Twitch, ki jih spremljate, začne oddajati. OpenTubeX preverja vsakih nekaj minut, ko je odprt, in tudi ko je zaprt, če takrat osvežuje naročnine.
+    Track Removed Videos: Ko videoposnetek izgine iz najnovejših objav naročenega kanala, ga OpenTubeX dvakrat preveri in ga prikaže med odstranjenimi videoposnetki, če je bil izbrisan, nastavljen kot zaseben ali nenaveden ali pa ni več na voljo. Zazna lahko le videoposnetke, ki so bili prej prikazani v virih, dokler so med najnovejšimi objavami kanala. Zahteva zgodovino metapodatkov, ki se vklopi skupaj s to možnostjo. Ta hrani njihove naslove in sličice, njeno brisanje pa izbriše tudi odstranjene videoposnetke.
   Theme Settings:
     Toggle Playback With Tab Icon: Klik ikone zavihka s predvajanim ali začasno ustavljenim videoposnetkom ga začasno ustavi ali nadaljuje, ne da bi preklopili na ta zavihek.
     Only Show Important Notifications: Skrije obvestila v aplikaciji, ki le potrdijo dejanje ali sporočijo stanje, vključno s tistimi, ki ponujajo Razveljavi. Napake, opozorila, opomniki, ki ste jih nastavili, in obvestila, ki zahtevajo odločitev, na primer pozivi k posodobitvi, se še vedno prikažejo. Napredek opravil v ozadju, na primer osveževanja naročnin, je namesto v obvestilu prikazan v splošni vrstici napredka. Sistemska obvestila niso prizadeta.
@@ -3179,6 +3194,10 @@ External link opening has been disabled in Settings → Privacy: Odpiranje zunan
 Screenshot Success: Posnetek zaslona je shranjen
 Screenshot Clipboard Success: Posnetek zaslona je kopiran v odložišče
 Screenshot Error: Zajem zaslona ni uspel. {error}
+Thumbnail Saved: Sličica shranjena
+Thumbnail Save Failed: Sličice ni bilo mogoče shraniti. {error}
+Thumbnail File Not Found: Shranjene sličice ni bilo mogoče najti.
+Automatic Thumbnail Save Failed: Sličice za »{title}« ni bilo mogoče shraniti
 Screenshot Clipboard Error: Kopiranje posnetka zaslona v odložišče ni uspelo
 Channel Hidden: '{channel} je dodan v filter kanalov'
 Channel Unhidden: '{channel} je odstranjen iz filtra kanalov'
@@ -3325,6 +3344,7 @@ CommandPalette:
     Active Profile: To je dejavni profil
     Video: Najprej odprite videoposnetek
 Downloads:
+  Unsupported yt-dlp Option: 'Ta možnost yt-dlp ni dovoljena: {option}'
   Customize Download: 'Prilagodi…'
   Download Started: 'Začel se je prenos »{title}«'
   Already Downloading: '»{title}« se že prenaša'
@@ -3734,8 +3754,6 @@ Twitch Page:
   Twitch: "Twitch"
   Search: "Iskanje po Twitchu"
   Search Placeholder: "Kategorije in kanali"
-New Incognito Tab: Nov zavihek brez beleženja zgodovine
-Incognito Tab: Zavihek brez beleženja zgodovine
 Text Translation:
   Translating, please wait: Prevajanje. Počakajte …
   Translation failed: Prevajanje ni uspelo
@@ -3745,3 +3763,27 @@ Invidious:
     Unreachable: Ni bilo mogoče doseči primerka Invidious ({instance}). Morda ne deluje ali blokira vašo povezavo. Poskusite drug primerek v Nastavitve → Napredno.
     Unreachable Web: Ni bilo mogoče doseči primerka Invidious ({instance}). Morda ne deluje, blokira vašo povezavo (npr. VPN) ali mu manjkajo glave CORS. Poskusite drug primerek v Nastavitve → Napredno.
     Server error: Primerek Invidious ({instance}) je vrnil napako (HTTP {status}).
+Removed Videos:
+  Removed Videos: Odstranjeni videoposnetki
+  Description: Videoposnetki, ki so izginili iz najnovejših objav vaših naročnin, skupaj s tem, kar je OpenTubeX ugotovil ob preverjanju. Videoposnetki, ki jih obdržite, ostanejo tudi po izteku obdobja hrambe.
+  Tracking Off: Sledenje odstranjenim videoposnetkom je izklopljeno.
+  Open Settings: Odpri nastavitve
+  Empty: Odstranjenih videoposnetkov še ni bilo najdenih
+  Empty Filter Message: Tem filtrom ne ustreza noben odstranjen videoposnetek.
+  Status Filter: Stanje
+  All Statuses: Vsa stanja
+  Detected Filter: Zaznano
+  Detected: Zaznano {date}
+  Last Seen: Nazadnje viden {date}
+  Keep: Obdrži
+  Statuses:
+    Deleted: Izbrisan
+    Private: Zaseben
+    Unlisted: Nenaveden
+    Unavailable: Ni več na voljo
+    Unverified: Ni bilo mogoče preveriti
+  Notifications:
+    Deleted: "{channel} je izbrisal videoposnetek"
+    Private: "{channel} je videoposnetek nastavil kot zasebnega"
+    Unlisted: "{channel} je videoposnetek nastavil kot nenavedenega"
+    Unavailable: Videoposnetek kanala {channel} ni več na voljo

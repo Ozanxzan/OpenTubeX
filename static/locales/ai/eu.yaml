@@ -152,6 +152,11 @@ Home Page:
   Familiar: "Ezaguna"
   Balanced: "Orekatua"
   Explore: "Arakatu"
+  Hide saved videos: Ezkutatu gordetako bideoak
+  Hide saved off: Desaktibatuta
+  Hide saved favorites and Watch Later: Gogokoak eta Ikusi geroago
+  Hide saved all playlists: Erreprodukzio-zerrenda guztiak
+  Hide saved videos description: Gordetako bideoek zure gomendioetan eragiten jarraitzen dute.
   Related to: "{title} bideoarekin erlazionatuta"
   More from: "{channel} kanaleko gehiago"
   Matches interest: "{topic} gaiari buruzko zure interesarekin bat dator"
@@ -492,7 +497,7 @@ Settings:
     Layout: Diseinua
     Playback Description: Erreproduzigailuaren balio lehenetsiak, azpitituluak eta kanal bakoitzeko ezarpenak
     Subscriptions Description: Jarioen freskatzea, bideo berrien jakinarazpenak eta RSS jarioak
-    Downloads Description: Deskargen karpeta, txantiloiak eta deskarga automatikoak
+    Downloads Description: Deskargen karpeta, txantiloiak, deskarga automatikoak eta miniaturak
     Focus: Kontzentrazioa
     Focus Description: Ezkutatutako edukia, ikusteko mugak, gogorarazpenak eta gurasoen kontrola
     Add-ons: Gehigarriak
@@ -685,6 +690,9 @@ Settings:
       Language and Region: Hizkuntza eta eskualdea
       System: Sistema
       Browsing: Nabigazioa
+    Content Language:
+      Content Language: Edukiaren hizkuntza
+      App Language: Aplikazioaren hizkuntza
   Context Menu Search Settings:
     Context Menu Search Settings: Laster-menuko bilaketa
     Description: Aukeratu hautatutako testuan eskuineko klik egitean agertuko diren bilaketa-motorrak. Bilaketak arakatzaile lehenetsian irekiko dira.
@@ -1164,6 +1172,8 @@ Settings:
     Automatic Downloads No Channels: Harpidetu kanal batera deskarga automatikoak konfiguratu aurretik.
     No Matching Automatic Download Channels: Ez dago bilaketarekin bat datorren kanalik.
     Automatic Downloads Livestreams: Zuzeneko emankizunak
+    Automatic Downloads Save Thumbnails: Gorde miniaturak
+    No Media Download: Ez deskargatu multimedia
     Minimum Duration Seconds: Gutxieneko iraupena (segundoak)
     Maximum Duration Seconds: Gehieneko iraupena (segundoak)
     Minimum File Size MB: Fitxategiaren gutxieneko tamaina (MB)
@@ -1177,6 +1187,18 @@ Settings:
       Download Automatically Only: Deskargatu automatikoki soilik
       On Unmetered Networks: Neurtu gabeko sareetan
       While Charging: Kargatzen ari denean
+  Thumbnail Saving:
+    Thumbnail Saving: Miniaturak
+    Enable: Gaitu miniaturak gordetzea
+    Folder: Miniaturen karpeta
+    Folder Placeholder: Lehen aldiz gordetzean galdetzen da
+    Ask Where To Save Description: Gailu honek miniatura bakoitza non gorde galdetzen du.
+    File Name Label: Fitxategi-izenen eredua
+    File Name Tooltip: Hurrengo aldagaiak balia ditzakezu. %c Kanalaren izena. %v Bideoaren izenburua. %i Bideoaren identifikatzailea. %Y Urtea 4 digitu. %M Hilabetea 2 digitu. %D Eguna 2 digitu. %H Ordua 2 digitu. %N Minutua 2 digitu. %S Segundoa 2 digitu. Data bideoa argitaratu zen unea da, edo, hori ezezaguna bada, miniatura gorde zen unea.
+    Automatic Saving Description: Igoera berrien miniaturak automatikoki gordetzeko, aktibatu "Gorde miniaturak" haien kanaletan, "Kudeatu deskarga automatikoak" atalean. Gordetze automatikoak miniaturen karpeta bat behar du.
+    Example:
+      Title: Bideoaren izenburua
+      Channel: Kanalaren izena
   External Software Settings:
     Create YouTube session: "Sortu YouTube saioa"
     YouTube session hint: "Hasi saioa beharrezkoa bada eta gorde. Aukeratu ezarpenetan deskargetarako, erreprodukziorako edo azpitituluetarako erabiltzea."
@@ -1330,6 +1352,7 @@ Settings:
     History Data: Gordetako historiak
     Video Metadata Description: Bideo bateragarrien aurreko izenburuak, koadro txikiak eta deskribapenak gordetzen ditu. Berrikuspen zaharrak ezin dira birsortu ezabatu ondoren.
     Video Metadata Effect: Gordetako metadatuen berrikuspenak behin betiko ezabatuko dira. Uneko bideoaren xehetasunak berriro eskura daitezke.
+    Removed Videos Effect: "Zure harpidetzetan aurkitutako kendutako bideoak ere ezabatuko dira, gorde dituzunak barne."
     Watch History: Ikustaldi-historia eta estatistikak
     Watch History Description: Ikustaldi-historiak ikusitako bideoak eta aurrerapena erregistratzen ditu. Ikustaldien estatistikek eguneroko ikustaldi-denbora gordetzen dute. Atxikipena ikustaldi-historiari soilik aplikatzen zaio.
     Clear Watch Statistics: Garbitu ikustaldien estatistikak
@@ -1378,6 +1401,10 @@ Settings:
       Enable Twitch Page: Gaitu Twitch orria
       Notify When Live: Jakinarazi jarraitutako Twitch kanalak zuzenean hasten direnean
       Auto Refresh Interval: Beste plataformen freskatze automatikoaren tartea
+    Track Removed Videos: Kendutako bideoen jarraipena
+    Notify About Removed Videos: Jakinarazi kendutako bideoak
+    Keep Removed Videos For: Kendutako bideoak gordetzeko epea
+    Show Removed Videos: Erakutsi kendutako bideoak
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Ezkutatu ikusitako bideoak bilaketan eta gomendioetan"
     Hide Full Screen Video Title: Ezkutatu bideoaren izenburua leiho osoan edo pantaila osoan
@@ -2274,6 +2301,7 @@ Video:
     Confirm Arguments Warning: "Argumentu batzuek programak exekutatu edo fitxategiak gainidatz ditzakete. Jarraitu zuk zeuk gehitu badituzu soilik."
     Run: "Exekutatu"
     LaunchCanceledTemplate: "Ez da {externalPlayer} ireki"
+  Save Thumbnail: Gorde miniatura
 Playlist:
   Playlist Already Preloaded: "Erreprodukzio-zerrendako bideo guztiak aurrez kargatuta daude"
   Playlist Preload Progress: "Bideoak aurrez kargatzen: {completed}/{requested}"
@@ -2549,6 +2577,7 @@ Tooltips:
     Proxy Videos Through Yattee Server: Bideo- eta audio-jarioak zerbitzariaren bidez igortzen ditu. Utzi gaituta, zerbitzariak zure Interneteko konexioa partekatzen ez badu behintzat, YouTubek jarioak eskatu dituen helbideari soilik bidaltzen baitizkio. Miniaturak beti YouTubetik zuzenean kargatzen dira.
     Notifications: Aukeratu OpenTubeX-ek nola jakinarazten dizkizun zuzeneko emanaldiak, igoera berriak eta deskarga automatikoak. Sistema eta aplikazioan aukerarekin, jakinarazpenak OpenTubeX-en agertzen dira erabiltzen duzun bitartean, eta bestela sistemaren jakinarazpen gisa, eta kanpaiak gordetzen ditu. Desaktibatuta aukerak jakinarazpenen aukerak ere ezkutatzen ditu.
     Ignore System Haptics Setting: Bibratu sakatze luzeetan eta keinuetan, Android-en ezarpenetan ukipen-erantzuna desaktibatuta egon arren.
+    Content Language: YouTubek bideoen izenburuak eta deskribapenak itzultzen dituen hizkuntza, itzulpenik badute, eta datetarako eta zenbaketetarako erabiltzen duena. API lokalari soilik aplikatzen zaio.
   Proxy Settings:
     IP Block Recovery Script Path: IP blokeoa hautematean exekutatuko den script-fitxategiaren bide-izena. OpenTubeX aplikazioak amaitu arte itxaroten du eta gero bideoa berriro kargatzen du. Ordezko motorra gaituta badago, hark ere huts egiten duenean soilik exekutatzen da.
   Player Settings:
@@ -2631,6 +2660,7 @@ Tooltips:
     Platforms Auto Refresh Interval: Aplikazioa irekita dagoen bitartean OpenTubeX-ek beste plataformetan jarraitzen dituzun kanalak zenbatero freskatzen dituen automatikoki.
     Enable Twitch Page: Twitch orria nabigaziotik eta komando-paletatik irekitzeko aukera ematen dizu. Han kategoria ezagunak eta zuzeneko kanalak arakatu eta Twitch-en bilatu ditzakezu.
     Twitch Notify When Live: Jakinarazi egiten dizu jarraitzen dituzun Twitch kanaletako batek emanaldia hasten duenean. OpenTubeX-ek minutu gutxitik behin egiaztatzen du irekita dagoen bitartean, baita itxita dagoenean ere, orduan harpidetzak freskatzen baditu.
+    Track Removed Videos: Harpidetutako kanal baten azken igoeretatik bideo bat desagertzen denean, OpenTubeX-ek bi aldiz egiaztatzen du eta Kendutako bideoak atalean zerrendatzen du ezabatu bada, pribatu bihurtu bada, zerrendatik kendu bada edo jada erabilgarri ez badago. Jarioek lehenago zerrendatu dituzten bideoak soilik antzeman ditzake, kanalaren azken igoeren artean dauden bitartean. Metadatuen historia behar du, eta harekin batera aktibatzen da. Historiak bideoen izenburuak eta miniaturak gordetzen ditu, eta hura garbitzeak kendutako bideoak ere garbitzen ditu.
   Theme Settings:
     Toggle Playback With Tab Icon: Erreproduzitzen ari den edo pausatuta dagoen bideo bat duen fitxa baten ikonoan klik eginez gero, pausatu edo berrekin egiten da fitxa horretara aldatu gabe.
     Only Show Important Notifications: Ekintza bat berretsi edo egoera bat jakinarazi besterik egiten ez duten aplikazioko jakinarazpenak ezkutatzen ditu, Desegin eskaintzen dutenak barne. Erroreak, abisuak, konfiguratu dituzun gogorarazpenak eta erabaki bat eskatzen duten jakinarazpenak, eguneratze-eskaerak adibidez, agertzen jarraitzen dute. Atzeko planoko eragiketen aurrerapena, harpidetzak freskatzea adibidez, aurrerapen-barra orokorrean erakusten da jakinarazpen baten ordez. Sistemaren jakinarazpenei ez die eragiten.
@@ -2725,6 +2755,7 @@ CommandPalette:
     Active Profile: Hau da profil aktiboa
     Video: Ireki bideo bat lehenik
 Downloads:
+  Unsupported yt-dlp Option: 'yt-dlp aukera hau ez dago baimenduta: {option}'
   Customize Download: 'Pertsonalizatu…'
   Download Started: '"{title}" deskargatzen hasi da'
   Already Downloading: '"{title}" deskargatzen ari da dagoeneko'
@@ -3159,3 +3190,31 @@ Invidious:
     Unreachable: Ezin izan da Invidious instantziarekin ({instance}) konektatu. Baliteke erorita egotea edo zure konexioa blokeatzea. Probatu beste instantzia bat Ezarpenak → Aurreratua atalean.
     Unreachable Web: Ezin izan da Invidious instantziarekin ({instance}) konektatu. Baliteke erorita egotea, zure konexioa blokeatzea (adibidez, VPN bat) edo CORS goibururik ez izatea. Probatu beste instantzia bat Ezarpenak → Aurreratua atalean.
     Server error: Invidious instantziak ({instance}) errorea itzuli du (HTTP {status}).
+Thumbnail Saved: Miniatura gorde da
+Thumbnail Save Failed: Ezin izan da miniatura gorde. {error}
+Thumbnail File Not Found: Ezin izan da gordetako miniatura aurkitu.
+Automatic Thumbnail Save Failed: Ezin izan da "{title}" bideoaren miniatura gorde
+Removed Videos:
+  Removed Videos: Kendutako bideoak
+  Description: Zure harpidetzen azken igoeretatik desagertu diren bideoak, OpenTubeX-ek egiaztatzean aurkitutakoarekin. Gordetzen dituzun bideoak atxikipen-aldiaren ondoren ere geratzen dira.
+  Tracking Off: Kendutako bideoen jarraipena desaktibatuta dago.
+  Open Settings: Ireki ezarpenak
+  Empty: Oraindik ez da kendutako bideorik aurkitu
+  Empty Filter Message: Ez dago iragazki hauekin bat datorren kendutako bideorik.
+  Status Filter: Egoera
+  All Statuses: Egoera guztiak
+  Detected Filter: Detektatua
+  Detected: "Detektatua: {date}"
+  Last Seen: "Azken aldiz ikusia: {date}"
+  Keep: Gorde
+  Statuses:
+    Deleted: Ezabatua
+    Private: Pribatua
+    Unlisted: Zerrendatu gabea
+    Unavailable: Jada ez dago erabilgarri
+    Unverified: Ezin izan da egiaztatu
+  Notifications:
+    Deleted: "{channel} kanalak bideo bat ezabatu du"
+    Private: "{channel} kanalak bideo bat pribatu bihurtu du"
+    Unlisted: "{channel} kanalak bideo bat zerrendatik kendu du"
+    Unavailable: "{channel} kanaleko bideo bat jada ez dago erabilgarri"

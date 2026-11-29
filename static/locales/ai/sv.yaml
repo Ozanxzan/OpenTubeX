@@ -152,6 +152,11 @@ Home Page:
   Familiar: "Bekant"
   Balanced: "Balanserat"
   Explore: "Utforska"
+  Hide saved videos: Dölj sparade videor
+  Hide saved off: Av
+  Hide saved favorites and Watch Later: Favoriter och Titta senare
+  Hide saved all playlists: Alla spellistor
+  Hide saved videos description: Sparade videor påverkar fortfarande dina rekommendationer.
   Related to: "Relaterat till {title}"
   More from: "Mer från {channel}"
   Matches interest: "Matchar ditt intresse för {topic}"
@@ -492,7 +497,7 @@ Settings:
     Layout: Layout
     Playback Description: Standardinställningar för spelaren, undertexter och inställningar per kanal
     Subscriptions Description: Uppdatering av flöden, aviseringar om nya videor och RSS-flöden
-    Downloads Description: Nedladdningsmapp, mallar och automatiska nedladdningar
+    Downloads Description: Nedladdningsmapp, mallar, automatiska nedladdningar och miniatyrbilder
     Focus: Fokus
     Focus Description: Dolt innehåll, tittargränser, påminnelser och föräldrakontroll
     Add-ons: Tillägg
@@ -685,6 +690,9 @@ Settings:
       Language and Region: Språk och region
       System: System
       Browsing: Navigering
+    Content Language:
+      Content Language: Innehållsspråk
+      App Language: Appspråk
   Context Menu Search Settings:
     Context Menu Search Settings: Sökning från snabbmenyn
     Description: Välj vilka sökmotorer som visas när du högerklickar på markerad text. Sökningar öppnas i din standardwebbläsare.
@@ -1164,6 +1172,8 @@ Settings:
     Automatic Downloads No Channels: Prenumerera på en kanal innan du ställer in automatiska nedladdningar.
     No Matching Automatic Download Channels: Inga kanaler matchar din sökning.
     Automatic Downloads Livestreams: Liveströmmar
+    Automatic Downloads Save Thumbnails: Spara miniatyrbilder
+    No Media Download: Ladda inte ned media
     Minimum Duration Seconds: Minsta längd (sekunder)
     Maximum Duration Seconds: Största längd (sekunder)
     Minimum File Size MB: Minsta filstorlek (MB)
@@ -1177,6 +1187,18 @@ Settings:
       Download Automatically Only: Ladda ner automatiskt endast
       On Unmetered Networks: På obegränsade nätverk
       While Charging: Under laddning
+  Thumbnail Saving:
+    Thumbnail Saving: Miniatyrbilder
+    Enable: Aktivera sparande av miniatyrbilder
+    Folder: Mapp för miniatyrbilder
+    Folder Placeholder: Frågar vid första sparningen
+    Ask Where To Save Description: Den här enheten frågar var varje miniatyrbild ska sparas.
+    File Name Label: Filnamnsformat
+    File Name Tooltip: I filnamnet kan du använda %c för kanalnamnet, %v för videotiteln och %i för videons ID, samt %Y för år (fyra siffror), %M för månad, %D för dag, %H för timme, %N för minut och %S för sekund (två siffror vardera). Datumet är när videon publicerades, eller när miniatyrbilden sparades om det är okänt.
+    Automatic Saving Description: Om du vill spara miniatyrbilder för nya uppladdningar automatiskt aktiverar du Spara miniatyrbilder för deras kanaler under Hantera automatiska nedladdningar. Automatiskt sparande kräver en mapp för miniatyrbilder.
+    Example:
+      Title: Videotitel
+      Channel: Kanalnamn
   External Software Settings:
     Create YouTube session: "Skapa YouTube-session"
     YouTube session hint: "Logga in vid behov och spara sessionen. Välj i inställningarna om den ska användas för nedladdningar, uppspelning eller undertexter."
@@ -1330,6 +1352,7 @@ Settings:
     History Data: Lagrad historik
     Video Metadata Description: Lagrar tidigare titlar, miniatyrbilder och beskrivningar för videor som stöds. Gamla versioner kan inte återskapas efter att de har tagits bort.
     Video Metadata Effect: Sparade metadataversioner tas bort permanent. Aktuella videouppgifter kan fortfarande hämtas igen.
+    Removed Videos Effect: "Borttagna videor som hittats i dina prenumerationer raderas också, även de du har behållit."
     Watch History: Visningshistorik och statistik
     Watch History Description: Visningshistoriken registrerar sedda videor och förlopp. Visningsstatistiken lagrar dagliga totalsummor. Lagringstiden gäller endast visningshistoriken.
     Clear Watch Statistics: Rensa visningsstatistik
@@ -1378,6 +1401,10 @@ Settings:
       Enable Twitch Page: Aktivera Twitch-sidan
       Notify When Live: Meddela när följda Twitch-kanaler börjar sända live
       Auto Refresh Interval: Intervall för automatisk uppdatering av andra plattformar
+    Track Removed Videos: Spåra borttagna videor
+    Notify About Removed Videos: Avisera om borttagna videor
+    Keep Removed Videos For: Behåll borttagna videor i
+    Show Removed Videos: Visa borttagna videor
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Dölj sedda videor i sökningar och rekommendationer"
     Hide Full Screen Video Title: Dölj videotitel i helfönster eller helskärm
@@ -2265,6 +2292,7 @@ Video:
     Confirm Arguments Warning: "Vissa argument kan köra program eller skriva över filer. Fortsätt bara om du själv har lagt till dem."
     Run: "Kör"
     LaunchCanceledTemplate: "{externalPlayer} öppnades inte"
+  Save Thumbnail: Spara miniatyrbild
 Playlist:
   Playlist Already Preloaded: "Alla videor i spellistan är redan förladdade"
   Playlist Preload Progress: "Förladdar videor: {completed} av {requested}"
@@ -2540,6 +2568,7 @@ Tooltips:
     Proxy Videos Through Yattee Server: Skickar video- och ljudströmmar via servern. Låt detta vara aktiverat om inte servern använder samma internetanslutning som du, eftersom YouTube bara levererar strömmar till den adress som begärde dem. Miniatyrbilder läses alltid in direkt från YouTube.
     Notifications: Välj hur OpenTubeX meddelar dig om livesändningar, nya uppladdningar och automatiska nedladdningar. Med System och i appen visas aviseringar i OpenTubeX medan du använder det och annars som systemaviseringar, och klockan sparar dem. Av döljer även aviseringsalternativen.
     Ignore System Haptics Setting: Vibrera vid långa tryck och gester även när beröringsåterkoppling är avstängd i Androids inställningar.
+    Content Language: Språket som YouTube översätter videotitlar och -beskrivningar till, om de har en översättning, och använder för datum och antal. Gäller bara det lokala API:et.
   Proxy Settings:
     IP Block Recovery Script Path: Sökväg till skriptfilen som ska köras när en IP-blockering identifieras. OpenTubeX väntar tills skriptet är klart och läser sedan in videon igen. Om reservmetoden är aktiverad körs skriptet först när även den misslyckas.
   Player Settings:
@@ -2622,6 +2651,7 @@ Tooltips:
     Platforms Auto Refresh Interval: Hur ofta OpenTubeX automatiskt uppdaterar kanalerna du följer på andra plattformar medan appen är öppen.
     Enable Twitch Page: Låter dig öppna Twitch-sidan från navigeringen och kommandopaletten. Där kan du bläddra bland populära kategorier och live-kanaler och söka på Twitch.
     Twitch Notify When Live: Meddelar dig när en av dina följda Twitch-kanaler börjar streama. OpenTubeX kontrollerar med några minuters mellanrum medan det är öppet, och även medan det är stängt om det då uppdaterar prenumerationer.
+    Track Removed Videos: När en video försvinner från de senaste uppladdningarna i en prenumererad kanal kontrollerar OpenTubeX den två gånger och listar den under Borttagna videor om den har raderats, gjorts privat, gjorts olistad eller inte längre är tillgänglig. Den kan bara upptäcka videor som flödena har listat tidigare, medan de finns bland kanalens senaste uppladdningar. Kräver metadatahistoriken, som aktiveras samtidigt. Den sparar videornas titlar och miniatyrer, och om du rensar den rensas även de borttagna videorna.
   Theme Settings:
     Toggle Playback With Tab Icon: Ett klick på ikonen för en flik med en video som spelas upp eller är pausad pausar eller återupptar den utan att byta till fliken.
     Only Show Important Notifications: Döljer aviseringar i appen som bara bekräftar en åtgärd eller rapporterar en status, även sådana som erbjuder Ångra. Fel, varningar, påminnelser som du har ställt in och aviseringar som ber dig fatta ett beslut, till exempel uppdateringsförfrågningar, visas fortfarande. Förloppet för bakgrundsåtgärder, till exempel uppdatering av prenumerationer, visas i den globala förloppsindikatorn i stället för som en avisering. Systemaviseringar påverkas inte.
@@ -2716,6 +2746,7 @@ CommandPalette:
     Active Profile: Detta är den aktiva profilen
     Video: Öppna en video först
 Downloads:
+  Unsupported yt-dlp Option: 'Det här yt-dlp-alternativet är inte tillåtet: {option}'
   Customize Download: 'Anpassa…'
   Download Started: 'Började ladda ned ”{title}”'
   Already Downloading: '”{title}” laddas redan ned'
@@ -3149,3 +3180,31 @@ Invidious:
     Unreachable: Kunde inte nå Invidious-instansen ({instance}). Den kan vara nere eller blockera din anslutning. Prova en annan instans i Inställningar → Avancerat.
     Unreachable Web: Kunde inte nå Invidious-instansen ({instance}). Den kan vara nere, blockera din anslutning (t.ex. en VPN) eller sakna CORS-rubriker. Prova en annan instans i Inställningar → Avancerat.
     Server error: Invidious-instansen ({instance}) returnerade ett fel (HTTP {status}).
+Thumbnail Saved: Miniatyrbilden har sparats
+Thumbnail Save Failed: Det gick inte att spara miniatyrbilden. {error}
+Thumbnail File Not Found: Den sparade miniatyrbilden hittades inte.
+Automatic Thumbnail Save Failed: Det gick inte att spara miniatyrbilden för ”{title}”
+Removed Videos:
+  Removed Videos: Borttagna videor
+  Description: Videor som har försvunnit från de senaste uppladdningarna i dina prenumerationer, tillsammans med vad OpenTubeX hittade när de kontrollerades. Videor som du behåller finns kvar efter lagringsperioden.
+  Tracking Off: Spårning av borttagna videor är avstängd.
+  Open Settings: Öppna inställningar
+  Empty: Inga borttagna videor har hittats ännu
+  Empty Filter Message: Inga borttagna videor matchar de här filtren.
+  Status Filter: Status
+  All Statuses: Alla statusar
+  Detected Filter: Upptäckt
+  Detected: Upptäckt {date}
+  Last Seen: Senast sedd {date}
+  Keep: Behåll
+  Statuses:
+    Deleted: Raderad
+    Private: Privat
+    Unlisted: Olistad
+    Unavailable: Inte längre tillgänglig
+    Unverified: Kunde inte verifieras
+  Notifications:
+    Deleted: "{channel} raderade en video"
+    Private: "{channel} gjorde en video privat"
+    Unlisted: "{channel} gjorde en video olistad"
+    Unavailable: En video från {channel} är inte längre tillgänglig

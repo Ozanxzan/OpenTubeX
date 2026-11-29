@@ -152,6 +152,11 @@ Home Page:
   Familiar: "Tuttav"
   Balanced: "Tasakaalustatud"
   Explore: "Avasta"
+  Hide saved videos: Peida salvestatud videod
+  Hide saved off: Väljas
+  Hide saved favorites and Watch Later: Lemmikud ja Vaata hiljem
+  Hide saved all playlists: Kõik esitusloendid
+  Hide saved videos description: Salvestatud videod mõjutavad endiselt sinu soovitusi.
   Related to: "Seotud videoga {title}"
   More from: "Rohkem kanalilt {channel}"
   Matches interest: "Vastab sinu huvile teema {topic} vastu"
@@ -492,7 +497,7 @@ Settings:
     Layout: Paigutus
     Playback Description: Pleieri vaikeseaded, subtiitrid ja kanalipõhised seaded
     Subscriptions Description: Voogude värskendamine, uute videote teavitused ja RSS-vood
-    Downloads Description: Allalaadimiskaust, mallid ja automaatsed allalaadimised
+    Downloads Description: Allalaadimiskaust, mallid, automaatsed allalaadimised ja pisipildid
     Focus: Keskendumine
     Focus Description: Peidetud sisu, vaatamispiirangud, meeldetuletused ja vanemlik järelevalve
     Add-ons: Lisad
@@ -685,6 +690,9 @@ Settings:
       Language and Region: Keel ja piirkond
       System: Süsteem
       Browsing: Sirvimine
+    Content Language:
+      Content Language: Sisu keel
+      App Language: Rakenduse keel
   Context Menu Search Settings:
     Context Menu Search Settings: Kontekstimenüü otsing
     Description: Valige otsingumootorid, mis kuvatakse valitud tekstil paremklõpsamisel. Otsingud avanevad vaikebrauseris.
@@ -1164,6 +1172,8 @@ Settings:
     Automatic Downloads No Channels: Enne automaatsete allalaadimiste seadistamist telli kanal.
     No Matching Automatic Download Channels: Otsingule vastavaid kanaleid pole.
     Automatic Downloads Livestreams: Otseülekanded
+    Automatic Downloads Save Thumbnails: Salvesta pisipildid
+    No Media Download: Ära laadi meediat alla
     Minimum Duration Seconds: Minimaalne kestus (sekundites)
     Maximum Duration Seconds: Maksimaalne kestus (sekundites)
     Minimum File Size MB: Minimaalne failisuurus (MB)
@@ -1177,6 +1187,18 @@ Settings:
       Download Automatically Only: Laadi automaatselt alla ainult
       On Unmetered Networks: Mahupiiranguta võrkudes
       While Charging: Laadimise ajal
+  Thumbnail Saving:
+    Thumbnail Saving: Pisipildid
+    Enable: Luba pisipiltide salvestamine
+    Folder: Pisipiltide kaust
+    Folder Placeholder: Küsitakse esimesel salvestamisel
+    Ask Where To Save Description: See seade küsib iga pisipildi puhul, kuhu see salvestada.
+    File Name Label: Failinime muster
+    File Name Tooltip: Võid kasutada allpool näidatud muutujaid. %c kanali nimi. %v video pealkiri. %i video tunnus. %Y 4-numbriline aasta. %M 2-numbriline kuu. %D 2-numbriline päev. %H 2-numbriline tund. %N 2-numbriline minut. %S 2-numbriline sekund. Kuupäev on video avaldamise aeg või, kui see pole teada, pisipildi salvestamise aeg.
+    Automatic Saving Description: Uute videote pisipiltide automaatseks salvestamiseks lülita nende kanalite jaoks jaotises „Halda automaatseid allalaadimisi“ sisse „Salvesta pisipildid“. Automaatseks salvestamiseks on vaja pisipiltide kausta.
+    Example:
+      Title: Video pealkiri
+      Channel: Kanali nimi
   External Software Settings:
     Create YouTube session: "Loo YouTube’i seanss"
     YouTube session hint: "Vajadusel logi sisse ja salvesta seanss. Vali seadetes, kas kasutada seda allalaadimiseks, esitamiseks või subtiitrite jaoks."
@@ -1330,6 +1352,7 @@ Settings:
     History Data: Salvestatud ajalooandmed
     Video Metadata Description: Salvestab toetatud videote varasemad pealkirjad, pisipildid ja kirjeldused. Pärast kustutamist ei saa vanu versioone taastada.
     Video Metadata Effect: Salvestatud metaandmete versioonid kustutatakse jäädavalt. Video praegused andmed saab endiselt uuesti hankida.
+    Removed Videos Effect: "Ka sinu tellimustest leitud eemaldatud videod kustutatakse, sealhulgas need, mille sa alles jätsid."
     Watch History: Vaatamisajalugu ja statistika
     Watch History Description: Vaatamisajalugu talletab vaadatud videod ja edenemise. Vaatamisstatistika talletab päevased vaatamiste koguarvud. Säilitusaeg kehtib ainult vaatamisajaloole.
     Clear Watch Statistics: Tühjenda vaatamisstatistika
@@ -1378,6 +1401,10 @@ Settings:
       Enable Twitch Page: Luba Twitchi leht
       Notify When Live: Teavita, kui jälgitavad Twitchi kanalid alustavad otseülekannet
       Auto Refresh Interval: Teiste platvormide automaatse värskendamise intervall
+    Track Removed Videos: Jälgi eemaldatud videoid
+    Notify About Removed Videos: Teavita eemaldatud videotest
+    Keep Removed Videos For: Säilita eemaldatud videoid
+    Show Removed Videos: Näita eemaldatud videoid
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Peida vaadatud videod otsingus ja soovitustes"
     Hide Full Screen Video Title: Peida video pealkiri täisaknas või täisekraanil
@@ -2266,6 +2293,7 @@ Video:
     Confirm Arguments Warning: "Mõned argumendid võivad käivitada programme või faile üle kirjutada. Jätka ainult siis, kui lisasid need ise."
     Run: "Käivita"
     LaunchCanceledTemplate: "{externalPlayer} ei avatud"
+  Save Thumbnail: Salvesta pisipilt
 Playlist:
   Playlist Already Preloaded: "Kõik esitusloendi videod on juba eellaaditud"
   Playlist Preload Progress: "Videote eellaadimine: {completed}/{requested}"
@@ -2542,6 +2570,7 @@ Tooltips:
     Proxy Videos Through Yattee Server: Edastab video- ja helivood serveri kaudu. Jäta see sisse lülitatuks, kui server just ei kasuta sinuga sama internetiühendust, sest YouTube edastab vooge ainult aadressile, mis neid küsis. Pisipildid laaditakse alati otse YouTube'ist.
     Notifications: Vali, kuidas OpenTubeX sind otseülekannetest, uutest üleslaadimistest ja automaatsetest allalaadimistest teavitab. Valikuga Süsteem ja rakenduses ilmuvad teavitused OpenTubeXis selle kasutamise ajal, muidu süsteemiteavitustena, ja kell hoiab neid alles. Väljas peidab ka teavituste valikud.
     Ignore System Haptics Setting: Vibreeri pikkadel vajutustel ja žestidel isegi siis, kui puutetagasiside on Androidi seadetes välja lülitatud.
+    Content Language: Keel, millesse YouTube tõlgib videote pealkirjad ja kirjeldused, kui neil on tõlge, ning mida see kasutab kuupäevade ja arvude jaoks. Kehtib ainult kohaliku API puhul.
   Proxy Settings:
     IP Block Recovery Script Path: Skriptifaili asukoht, mida kasutatakse IP-blokeeringu tuvastamisel. OpenTubeX ootab skripti lõppemist ja laadib seejärel video uuesti. Kui varumeetod on lubatud, käivitatakse skript ainult siis, kui ka varumeetod nurjub.
   Player Settings:
@@ -2624,6 +2653,7 @@ Tooltips:
     Platforms Auto Refresh Interval: Kui sageli OpenTubeX kanaleid, mida sa teistel platvormidel jälgid, automaatselt värskendab, kui rakendus on avatud.
     Enable Twitch Page: Võimaldab avada Twitchi lehe navigeerimisest ja käsupaletist. Seal saad sirvida populaarseid kategooriaid ja otsekanaleid ning otsida Twitchist.
     Twitch Notify When Live: Teavitab sind, kui mõni sinu jälgitavatest Twitchi kanalitest alustab ülekannet. OpenTubeX kontrollib iga paari minuti järel, kui see on avatud, ja ka siis, kui see on suletud, kui see siis tellimusi värskendab.
+    Track Removed Videos: Kui video kaob tellitud kanali viimaste üleslaadimiste hulgast, kontrollib OpenTubeX seda kaks korda ja lisab selle eemaldatud videote hulka, kui see on kustutatud, muudetud privaatseks või registriväliseks või pole enam saadaval. See märkab ainult videoid, mis olid varem voogudes, seni kuni need on kanali viimaste üleslaadimiste hulgas. Vajab metaandmete ajalugu, mis lülitub sisse koos sellega. Ajalugu säilitab videote pealkirjad ja pisipildid ning selle tühjendamine kustutab ka eemaldatud videod.
   Theme Settings:
     Toggle Playback With Tab Icon: Klõps esitatava või peatatud videoga vahekaardi ikoonil peatab või jätkab video, ilma et vahekaardile lülitutaks.
     Only Show Important Notifications: Peidab rakendusesisesed teavitused, mis ainult kinnitavad toimingut või teatavad olekust, sealhulgas need, mis pakuvad valikut Võta tagasi. Vead, hoiatused, teie seadistatud meeldetuletused ja otsust nõudvad teavitused, nagu värskendusviibad, kuvatakse endiselt. Taustatoimingute edenemine, näiteks tellimuste värskendamine, kuvatakse teavituse asemel üldisel edenemisribal. Süsteemiteavitusi see ei mõjuta.
@@ -2718,6 +2748,7 @@ CommandPalette:
     Active Profile: See on aktiivne profiil
     Video: Ava esmalt video
 Downloads:
+  Unsupported yt-dlp Option: 'See yt-dlp valik pole lubatud: {option}'
   Customize Download: 'Kohanda…'
   Download Started: '„{title}“ allalaadimine algas'
   Already Downloading: '„{title}“ juba laaditakse alla'
@@ -3152,3 +3183,31 @@ Invidious:
     Unreachable: Invidious-i eksemplariga ({instance}) ei saadud ühendust. See võib olla maas või blokeerida sinu ühendust. Proovi teist eksemplari jaotises Seaded → Täpsemad.
     Unreachable Web: Invidious-i eksemplariga ({instance}) ei saadud ühendust. See võib olla maas, blokeerida sinu ühendust (nt VPN) või sellel võivad puududa CORS-päised. Proovi teist eksemplari jaotises Seaded → Täpsemad.
     Server error: Invidious-i eksemplar ({instance}) tagastas vea (HTTP {status}).
+Thumbnail Saved: Pisipilt on salvestatud
+Thumbnail Save Failed: Pisipilti ei õnnestunud salvestada. {error}
+Thumbnail File Not Found: Salvestatud pisipilti ei leitud.
+Automatic Thumbnail Save Failed: Video „{title}“ pisipilti ei õnnestunud salvestada
+Removed Videos:
+  Removed Videos: Eemaldatud videod
+  Description: Videod, mis kadusid sinu tellimuste viimaste üleslaadimiste hulgast, koos sellega, mida OpenTubeX nende kontrollimisel leidis. Säilitatud videod jäävad alles ka pärast säilitusaja lõppu.
+  Tracking Off: Eemaldatud videote jälgimine on välja lülitatud.
+  Open Settings: Ava seadistused
+  Empty: Eemaldatud videoid pole veel leitud
+  Empty Filter Message: Nendele filtritele ei vasta ükski eemaldatud video.
+  Status Filter: Olek
+  All Statuses: Kõik olekud
+  Detected Filter: Tuvastatud
+  Detected: "Tuvastatud: {date}"
+  Last Seen: "Viimati nähtud: {date}"
+  Keep: Säilita
+  Statuses:
+    Deleted: Kustutatud
+    Private: Privaatne
+    Unlisted: Registriväline
+    Unavailable: Pole enam saadaval
+    Unverified: Ei õnnestunud kontrollida
+  Notifications:
+    Deleted: "{channel} kustutas video"
+    Private: "{channel} muutis video privaatseks"
+    Unlisted: "{channel} muutis video registriväliseks"
+    Unavailable: Kanali {channel} video pole enam saadaval

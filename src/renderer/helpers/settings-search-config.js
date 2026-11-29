@@ -8,6 +8,7 @@ const GENERAL_EVERYDAY_KEYS = new Set([
   'Close Window With Last Tab',
   'Comment Translation',
   'Confirm Before',
+  'Content Language',
   'Confirmation Options',
   'Default Landing Page',
   'Enable Tabs',
@@ -230,6 +231,9 @@ export const SETTINGS_SEARCH_SOURCES = {
   download: [{
     type: 'download',
     key: 'Settings.Download Settings'
+  }, {
+    type: 'thumbnail-saving',
+    key: 'Settings.Thumbnail Saving'
   }],
   focus: [{
     type: 'distraction',
@@ -457,6 +461,7 @@ export const SETTINGS_SEARCH_SELECT_GROUP_LABELS = {
     'Startup Behavior': ['Startup Behavior'],
     'Reduced Motion': ['Reduced Motion'],
     'Avoid translation': ['Avoid translation'],
+    'Content Language': ['Content Language'],
     'Comment Translation': ['Translation', 'Offer Translations For', 'Never Translate'],
     'Preferred API Backend': ['Preferred API Backend'],
     'Yattee Server': ['Server URL', 'Username', 'Password', 'Proxy Videos', 'Test Connection'],

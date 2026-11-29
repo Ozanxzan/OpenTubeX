@@ -152,6 +152,11 @@ Home Page:
   Familiar: "Familiare"
   Balanced: "Bilanciato"
   Explore: "Esplora"
+  Hide saved videos: Nascondi i video salvati
+  Hide saved off: Disattivato
+  Hide saved favorites and Watch Later: Preferiti e Guarda più tardi
+  Hide saved all playlists: Tutte le playlist
+  Hide saved videos description: I video salvati continuano a influenzare i tuoi consigli.
   Related to: "Correlato a {title}"
   More from: "Altro da {channel}"
   Matches interest: "Corrisponde al tuo interesse per {topic}"
@@ -492,7 +497,7 @@ Settings:
     Layout: Disposizione
     Playback Description: Impostazioni predefinite del lettore, sottotitoli e impostazioni per canale
     Subscriptions Description: Aggiornamento dei feed, notifiche dei nuovi video e feed RSS
-    Downloads Description: Cartella dei download, modelli e download automatici
+    Downloads Description: Cartella dei download, modelli, download automatici e miniature
     Focus: Concentrazione
     Focus Description: Contenuti nascosti, limiti di visione, promemoria e controllo genitori
     Add-ons: Componenti aggiuntivi
@@ -685,6 +690,9 @@ Settings:
       Language and Region: Lingua e regione
       System: Sistema
       Browsing: Navigazione
+    Content Language:
+      Content Language: Lingua dei contenuti
+      App Language: Lingua dell'app
   Context Menu Search Settings:
     Context Menu Search Settings: Ricerca dal menu contestuale
     Description: Scegli quali motori di ricerca mostrare quando fai clic destro sul testo selezionato. Le ricerche si aprono nel browser predefinito.
@@ -1164,6 +1172,8 @@ Settings:
     Automatic Downloads No Channels: Iscriviti a un canale prima di configurare i download automatici.
     No Matching Automatic Download Channels: Nessun canale corrisponde alla ricerca.
     Automatic Downloads Livestreams: Dirette
+    Automatic Downloads Save Thumbnails: Salva miniature
+    No Media Download: Non scaricare contenuti multimediali
     Minimum Duration Seconds: Durata minima (secondi)
     Maximum Duration Seconds: Durata massima (secondi)
     Minimum File Size MB: Dimensione minima del file (MB)
@@ -1177,6 +1187,18 @@ Settings:
       Download Automatically Only: Scarica automaticamente solo
       On Unmetered Networks: Su reti non a consumo
       While Charging: Durante la ricarica
+  Thumbnail Saving:
+    Thumbnail Saving: Miniature
+    Enable: Abilita salvataggio miniature
+    Folder: Cartella miniature
+    Folder Placeholder: Richiesta al primo salvataggio
+    Ask Where To Save Description: Questo dispositivo chiede dove salvare ogni miniatura.
+    File Name Label: Modello nome del file
+    File Name Tooltip: Puoi usare le seguenti variabili. %c Nome del canale. %v Titolo del video. %i ID video. %Y Anno 4 cifre. %M Mese 2 cifre. %D Giorno 2 cifre. %H Ora 2 cifre. %N Minuto 2 cifre. %S Secondo 2 cifre. La data è quella di pubblicazione del video oppure, se non è nota, quella di salvataggio della miniatura.
+    Automatic Saving Description: Per salvare automaticamente le miniature dei nuovi video, attiva Salva miniature per i loro canali in Gestisci download automatici. Il salvataggio automatico richiede una cartella miniature.
+    Example:
+      Title: Titolo del video
+      Channel: Nome del canale
   External Software Settings:
     Create YouTube session: "Crea sessione YouTube"
     YouTube session hint: "Accedi se necessario e salva la sessione. Scegli nelle impostazioni se usarla per download, riproduzione o sottotitoli."
@@ -1330,6 +1352,7 @@ Settings:
     History Data: Cronologie archiviate
     Video Metadata Description: Memorizza titoli, miniature e descrizioni precedenti dei video supportati. Dopo l'eliminazione non è possibile ricreare le vecchie revisioni.
     Video Metadata Effect: Le revisioni dei metadati salvate verranno eliminate definitivamente. I dettagli correnti dei video potranno ancora essere recuperati.
+    Removed Videos Effect: "Verranno eliminati anche i video rimossi trovati nelle tue iscrizioni, compresi quelli che hai conservato."
     Watch History: Cronologia e statistiche di visione
     Watch History Description: La cronologia di visione registra i video visualizzati e l'avanzamento. Le statistiche di visione memorizzano i totali giornalieri. La conservazione si applica solo alla cronologia di visione.
     Clear Watch Statistics: Cancella statistiche di visione
@@ -1378,6 +1401,10 @@ Settings:
       Enable Twitch Page: Abilita la pagina Twitch
       Notify When Live: Avvisa quando i canali Twitch seguiti vanno in diretta
       Auto Refresh Interval: Intervallo di aggiornamento automatico delle altre piattaforme
+    Track Removed Videos: Monitora video rimossi
+    Notify About Removed Videos: Notifica video rimossi
+    Keep Removed Videos For: Conserva video rimossi per
+    Show Removed Videos: Mostra video rimossi
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Nascondi i video visualizzati nella ricerca e nei consigli"
     Hide Full Screen Video Title: Nascondi il titolo del video in finestra intera o a schermo intero
@@ -2264,6 +2291,7 @@ Video:
     Confirm Arguments Warning: "Alcuni argomenti possono eseguire programmi o sovrascrivere file. Continua solo se li hai aggiunti tu."
     Run: "Avvia"
     LaunchCanceledTemplate: "{externalPlayer} non è stato aperto"
+  Save Thumbnail: Salva miniatura
 Playlist:
   Playlist Already Preloaded: "Tutti i video della playlist sono già precaricati"
   Playlist Preload Progress: "Precaricamento video: {completed} di {requested}"
@@ -2539,6 +2567,7 @@ Tooltips:
     Proxy Videos Through Yattee Server: Inoltra i flussi video e audio tramite il server. Lascia questa opzione attiva, a meno che il server non condivida la tua connessione a Internet, perché YouTube fornisce i flussi solo all’indirizzo che li ha richiesti. Le miniature vengono sempre caricate direttamente da YouTube.
     Notifications: Scegli come OpenTubeX ti avvisa di dirette, nuovi caricamenti e download automatici. Con Sistema e nell’app, le notifiche compaiono in OpenTubeX mentre lo usi e altrimenti come notifiche di sistema, e la campanella le conserva. Disattivate nasconde anche le opzioni di notifica.
     Ignore System Haptics Setting: Vibra con le pressioni prolungate e i gesti anche quando il feedback al tocco è disattivato nelle impostazioni di Android.
+    Content Language: La lingua in cui YouTube traduce titoli e descrizioni dei video, se hanno una traduzione, e che usa per date e conteggi. Si applica solo all'API locale.
   Proxy Settings:
     IP Block Recovery Script Path: Percorso del file di script da eseguire quando viene rilevato un blocco IP. OpenTubeX ne attende il completamento, quindi ricarica il video. Se è abilitato il metodo di riserva, lo script viene eseguito solo quando anche questo non riesce.
   Player Settings:
@@ -2621,6 +2650,7 @@ Tooltips:
     Platforms Auto Refresh Interval: Ogni quanto OpenTubeX aggiorna automaticamente i canali che segui su altre piattaforme mentre l'app è aperta.
     Enable Twitch Page: Ti permette di aprire la pagina Twitch dalla navigazione e dalla tavolozza dei comandi. Lì puoi sfogliare le categorie popolari e i canali in diretta e cercare su Twitch.
     Twitch Notify When Live: Ti avvisa quando uno dei canali Twitch che segui inizia a trasmettere. OpenTubeX controlla ogni pochi minuti mentre è aperto, e anche mentre è chiuso se in quel momento aggiorna le iscrizioni.
+    Track Removed Videos: Quando un video scompare dagli ultimi caricamenti di un canale a cui sei iscritto, OpenTubeX lo controlla due volte e lo elenca in Video rimossi se è stato eliminato, reso privato o non elencato, oppure non è più disponibile. Può rilevare solo i video che i feed mostravano in precedenza, finché sono tra gli ultimi caricamenti del canale. Richiede la cronologia dei metadati, che si attiva insieme a questa opzione. La cronologia conserva titoli e miniature, e cancellarla cancella anche i video rimossi.
   Theme Settings:
     Toggle Playback With Tab Icon: Facendo clic sull’icona di una scheda con un video in riproduzione o in pausa, lo si mette in pausa o lo si riprende senza passare a quella scheda.
     Only Show Important Notifications: Nasconde le notifiche nell'app che si limitano a confermare un'azione o a segnalare uno stato, comprese quelle che offrono Annulla. Errori, avvisi, promemoria che hai impostato e notifiche che richiedono una decisione, come le richieste di aggiornamento, continuano a essere mostrati. L'avanzamento delle operazioni in background, come l'aggiornamento delle iscrizioni, viene mostrato nella barra di avanzamento globale anziché in una notifica. Le notifiche di sistema non sono interessate.
@@ -2715,6 +2745,7 @@ CommandPalette:
     Active Profile: Questo è il profilo attivo
     Video: Apri prima un video
 Downloads:
+  Unsupported yt-dlp Option: 'Questa opzione di yt-dlp non è consentita: {option}'
   Customize Download: 'Personalizza…'
   Download Started: 'Download di "{title}" avviato'
   Already Downloading: '"{title}" è già in download'
@@ -3149,3 +3180,31 @@ Invidious:
     Unreachable: Impossibile raggiungere l’istanza Invidious ({instance}). Potrebbe essere offline o bloccare la tua connessione. Prova un’altra istanza in Impostazioni → Avanzate.
     Unreachable Web: Impossibile raggiungere l’istanza Invidious ({instance}). Potrebbe essere offline, bloccare la tua connessione (ad esempio una VPN) o non inviare gli header CORS. Prova un’altra istanza in Impostazioni → Avanzate.
     Server error: L’istanza Invidious ({instance}) ha restituito un errore (HTTP {status}).
+Thumbnail Saved: Miniatura salvata
+Thumbnail Save Failed: Impossibile salvare la miniatura. {error}
+Thumbnail File Not Found: Impossibile trovare la miniatura salvata.
+Automatic Thumbnail Save Failed: Impossibile salvare la miniatura di "{title}"
+Removed Videos:
+  Removed Videos: Video rimossi
+  Description: Video scomparsi dagli ultimi caricamenti delle tue iscrizioni, con l'esito del controllo di OpenTubeX. I video che conservi restano anche dopo il periodo di conservazione.
+  Tracking Off: Il monitoraggio dei video rimossi è disattivato.
+  Open Settings: Apri impostazioni
+  Empty: Ancora nessun video rimosso trovato
+  Empty Filter Message: Nessun video rimosso corrisponde a questi filtri.
+  Status Filter: Stato
+  All Statuses: Tutti gli stati
+  Detected Filter: Rilevamento
+  Detected: Rilevato il {date}
+  Last Seen: Visto l'ultima volta il {date}
+  Keep: Conserva
+  Statuses:
+    Deleted: Eliminato
+    Private: Privato
+    Unlisted: Non elencato
+    Unavailable: Non più disponibile
+    Unverified: Impossibile verificare
+  Notifications:
+    Deleted: "{channel} ha eliminato un video"
+    Private: "{channel} ha reso privato un video"
+    Unlisted: "{channel} ha reso non elencato un video"
+    Unavailable: Un video di {channel} non è più disponibile

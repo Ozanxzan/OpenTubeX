@@ -166,6 +166,11 @@ Home Page:
   Familiar: "익숙한 콘텐츠"
   Balanced: "균형"
   Explore: "탐색"
+  Hide saved videos: 저장한 동영상 숨기기
+  Hide saved off: 끄기
+  Hide saved favorites and Watch Later: 즐겨찾기 및 나중에 볼 동영상
+  Hide saved all playlists: 모든 재생 목록
+  Hide saved videos description: 저장한 동영상은 계속 추천에 반영됩니다.
   Related to: "{title} 관련"
   More from: "{channel}의 다른 동영상"
   Matches interest: "{topic}에 대한 관심과 일치"
@@ -584,7 +589,7 @@ Settings:
     Layout: 레이아웃
     Playback Description: 플레이어 기본값, 자막 및 채널별 설정
     Subscriptions Description: 피드 새로 고침, 새 동영상 알림 및 RSS 피드
-    Downloads Description: 다운로드 폴더, 템플릿 및 자동 다운로드
+    Downloads Description: 다운로드 폴더, 템플릿, 자동 다운로드 및 썸네일
     Focus: 집중
     Focus Description: 숨긴 콘텐츠, 시청 제한, 알림 및 자녀 보호
     Add-ons: 부가 기능
@@ -784,6 +789,9 @@ Settings:
       Language and Region: 언어 및 지역
       System: 시스템
       Browsing: 탐색
+    Content Language:
+      Content Language: 콘텐츠 언어
+      App Language: 앱 언어
   Context Menu Search Settings:
     Context Menu Search Settings: 상황에 맞는 메뉴 검색
     Description: 선택한 텍스트를 마우스 오른쪽 버튼으로 클릭할 때 표시할 검색 엔진을 선택하세요. 검색 결과는 기본 브라우저에서 열립니다.
@@ -1344,6 +1352,8 @@ Settings:
     Automatic Downloads No Channels: 자동 다운로드를 설정하려면 먼저 채널을 구독하세요.
     No Matching Automatic Download Channels: 검색과 일치하는 채널이 없습니다.
     Automatic Downloads Livestreams: 실시간 스트림
+    Automatic Downloads Save Thumbnails: 썸네일 저장
+    No Media Download: 미디어 다운로드 안 함
     Minimum Duration Seconds: 최소 재생 시간 (초)
     Maximum Duration Seconds: 최대 재생 시간 (초)
     Minimum File Size MB: 최소 파일 크기 (MB)
@@ -1357,6 +1367,18 @@ Settings:
       Download Automatically Only: 다음 경우에만 자동 다운로드
       On Unmetered Networks: 종량제가 아닌 네트워크
       While Charging: 충전 중
+  Thumbnail Saving:
+    Thumbnail Saving: 썸네일
+    Enable: 썸네일 저장 사용
+    Folder: 썸네일 폴더
+    Folder Placeholder: 처음 저장할 때 묻기
+    Ask Where To Save Description: 이 기기에서는 썸네일을 저장할 때마다 저장 위치를 묻습니다.
+    File Name Label: 파일 이름 패턴
+    File Name Tooltip: 아래 변수를 사용할 수 있습니다. %c 채널 이름. %v 동영상 제목. %i 동영상 ID. %Y 년 4자리. %M 월 2자리. %D 일 2자리. %H 시간 2자리. %N 분 2자리. %S 초 2자리. 날짜는 동영상이 게시된 시각이며, 알 수 없는 경우 썸네일을 저장한 시각입니다.
+    Automatic Saving Description: 새 업로드의 썸네일을 자동으로 저장하려면 자동 다운로드 관리에서 해당 채널의 썸네일 저장을 켜세요. 자동 저장에는 썸네일 폴더가 필요합니다.
+    Example:
+      Title: 동영상 제목
+      Channel: 채널 이름
   External Software Settings:
     Create YouTube session: "YouTube 세션 만들기"
     YouTube session hint: "필요한 경우 로그인한 다음 세션을 저장하세요. 설정에서 다운로드, 재생 또는 자막에 사용할지 선택하세요."
@@ -1524,6 +1546,7 @@ Settings:
     History Data: 저장된 기록
     Video Metadata Description: 지원되는 동영상의 이전 제목, 썸네일 및 설명을 저장합니다. 삭제한 이전 버전은 다시 만들 수 없습니다.
     Video Metadata Effect: 저장된 메타데이터 버전이 영구적으로 삭제됩니다. 현재 동영상 정보는 다시 가져올 수 있습니다.
+    Removed Videos Effect: "구독에서 발견된 삭제된 동영상도 보관한 동영상을 포함해 함께 삭제됩니다."
     Watch History: 시청 기록 및 통계
     Watch History Description: 시청 기록에는 본 동영상과 진행률이 기록됩니다. 시청 통계에는 일별 시청 합계가 저장됩니다. 보관 기간은 시청 기록에만 적용됩니다.
     Clear Watch Statistics: 시청 통계 지우기
@@ -1575,6 +1598,10 @@ Settings:
       Enable Twitch Page: Twitch 페이지 사용
       Notify When Live: 팔로우한 Twitch 채널이 방송을 시작하면 알림
       Auto Refresh Interval: 다른 플랫폼 자동 새로 고침 간격
+    Track Removed Videos: 사라진 동영상 추적
+    Notify About Removed Videos: 사라진 동영상 알림
+    Keep Removed Videos For: 사라진 동영상 보관 기간
+    Show Removed Videos: 사라진 동영상 표시
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "검색 및 추천에서 시청한 동영상 숨기기"
     Hide Full Screen Video Title: 전체 창 / 전체 화면에서 동영상 제목 숨기기
@@ -2627,6 +2654,7 @@ Video:
     Confirm Arguments Warning: "일부 인수는 프로그램을 실행하거나 파일을 덮어쓸 수 있습니다. 직접 추가한 경우에만 계속하세요."
     Run: "실행"
     LaunchCanceledTemplate: "{externalPlayer}을(를) 열지 않았습니다"
+  Save Thumbnail: 썸네일 저장
 Playlist:
   Playlist Already Preloaded: "재생목록의 모든 동영상을 이미 미리 불러왔습니다"
   Playlist Preload Progress: "동영상 미리 불러오는 중: {requested}개 중 {completed}개"
@@ -2926,6 +2954,7 @@ Tooltips:
     Proxy Videos Through Yattee Server: 동영상 및 오디오 스트림을 서버를 통해 중계합니다. YouTube는 스트림을 요청한 주소에만 제공하므로, 서버가 사용자의 인터넷 연결을 공유하는 경우가 아니면 켜 두세요. 썸네일은 항상 YouTube에서 직접 불러옵니다.
     Notifications: OpenTubeX가 실시간 스트리밍, 새 업로드, 자동 다운로드를 알리는 방식을 선택합니다. 시스템 및 앱 내를 선택하면 OpenTubeX를 사용하는 동안에는 앱 안에, 그 외에는 시스템 알림으로 표시되고 벨에 보관됩니다. 끔을 선택하면 알림 옵션도 숨겨집니다.
     Ignore System Haptics Setting: Android 설정에서 터치 피드백이 꺼져 있어도 길게 누르기와 제스처에 진동합니다.
+    Content Language: YouTube가 동영상 제목과 설명을 번역하는 언어(번역이 있는 경우)이며 날짜와 수치에도 사용됩니다. 로컬 API에만 적용됩니다.
   Proxy Settings:
     IP Block Recovery Script Path: IP 차단이 감지될 때 실행할 스크립트 파일 경로입니다. OpenTubeX는 실행이 끝날 때까지 기다린 후 동영상을 다시 불러옵니다. 대체 사용이 활성화된 경우 대체 방식도 실패했을 때만 실행합니다.
   Player Settings:
@@ -3013,6 +3042,7 @@ Tooltips:
     Platforms Auto Refresh Interval: 앱이 열려 있는 동안 OpenTubeX가 다른 플랫폼에서 팔로우한 채널을 자동으로 새로 고치는 빈도입니다.
     Enable Twitch Page: 탐색 메뉴와 명령 팔레트에서 Twitch 페이지를 열 수 있게 합니다. 이 페이지에서 인기 카테고리와 라이브 채널을 둘러보고 Twitch를 검색할 수 있습니다.
     Twitch Notify When Live: 팔로우한 Twitch 채널 중 하나가 방송을 시작하면 알려 줍니다. OpenTubeX는 열려 있는 동안 몇 분마다 확인하며, 닫혀 있는 동안에도 그때 구독을 새로 고치면 확인합니다.
+    Track Removed Videos: 구독한 채널의 최신 업로드에서 동영상이 사라지면 OpenTubeX가 두 번 확인한 후, 삭제되었거나 비공개 또는 일부 공개로 전환되었거나 더 이상 사용할 수 없는 경우 사라진 동영상에 표시합니다. 채널의 최신 업로드에 포함되어 있는 동안 피드에 표시된 적이 있는 동영상만 감지할 수 있습니다. 메타데이터 기록이 필요하며, 이 설정과 함께 켜집니다. 메타데이터 기록에는 동영상의 제목과 썸네일이 보관되며, 기록을 지우면 사라진 동영상도 지워집니다.
   Theme Settings:
     Toggle Playback With Tab Icon: 재생 중이거나 일시정지된 동영상이 있는 탭의 아이콘을 클릭하면 해당 탭으로 전환하지 않고 일시정지하거나 다시 재생합니다.
     Only Show Important Notifications: 작업을 확인하거나 상태만 알려 주는 앱 내 알림을 숨기며, 실행취소를 제공하는 알림도 여기에 포함됩니다. 오류, 경고, 직접 설정한 알림, 그리고 업데이트 안내처럼 결정을 요청하는 알림은 계속 표시됩니다. 구독 새로 고침과 같은 백그라운드 작업의 진행 상황은 알림 대신 전역 진행 표시줄에 표시됩니다. 시스템 알림에는 영향을 주지 않습니다.
@@ -3179,6 +3209,7 @@ CommandPalette:
     Active Profile: 현재 활성 프로필입니다
     Video: 먼저 동영상을 여세요
 Downloads:
+  Unsupported yt-dlp Option: '이 yt-dlp 옵션은 허용되지 않습니다: {option}'
   Customize Download: '사용자 지정…'
   Download Started: '"{title}" 다운로드를 시작했습니다'
   Already Downloading: '"{title}"을(를) 이미 다운로드하는 중입니다'
@@ -3605,3 +3636,31 @@ Invidious:
     Unreachable: Invidious 인스턴스({instance})에 연결할 수 없습니다. 서버가 중단되었거나 연결이 차단되었을 수 있습니다. 설정 → 고급에서 다른 인스턴스를 시도해 보세요.
     Unreachable Web: "Invidious 인스턴스({instance})에 연결할 수 없습니다. 서버가 중단되었거나 연결(예: VPN)이 차단되었거나 CORS 헤더가 누락되었을 수 있습니다. 설정 → 고급에서 다른 인스턴스를 시도해 보세요."
     Server error: Invidious 인스턴스({instance})에서 오류를 반환했습니다(HTTP {status}).
+Thumbnail Saved: 썸네일을 저장했습니다
+Thumbnail Save Failed: 썸네일을 저장할 수 없습니다. {error}
+Thumbnail File Not Found: 저장된 썸네일을 찾을 수 없습니다.
+Automatic Thumbnail Save Failed: '"{title}"의 썸네일을 저장할 수 없습니다'
+Removed Videos:
+  Removed Videos: 사라진 동영상
+  Description: 구독 채널의 최신 업로드에서 사라진 동영상과 OpenTubeX가 확인한 결과입니다. 보관한 동영상은 보관 기간이 지나도 남아 있습니다.
+  Tracking Off: 사라진 동영상 추적이 꺼져 있습니다.
+  Open Settings: 설정 열기
+  Empty: 아직 사라진 동영상이 없습니다
+  Empty Filter Message: 이 필터와 일치하는 사라진 동영상이 없습니다.
+  Status Filter: 상태
+  All Statuses: 모든 상태
+  Detected Filter: 감지일
+  Detected: "{date}에 감지됨"
+  Last Seen: "{date}에 마지막으로 확인됨"
+  Keep: 보관
+  Statuses:
+    Deleted: 삭제됨
+    Private: 비공개
+    Unlisted: 일부 공개
+    Unavailable: 더 이상 사용할 수 없음
+    Unverified: 확인할 수 없음
+  Notifications:
+    Deleted: "{channel}에서 동영상을 삭제했습니다"
+    Private: "{channel}에서 동영상을 비공개로 전환했습니다"
+    Unlisted: "{channel}에서 동영상을 일부 공개로 전환했습니다"
+    Unavailable: "{channel}의 동영상을 더 이상 사용할 수 없습니다"

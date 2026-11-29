@@ -294,6 +294,11 @@ Home Page:
   Familiar: "Familiar"
   Balanced: "Balanced"
   Explore: "Explore"
+  Hide saved videos: "Hide saved videos"
+  Hide saved off: "Off"
+  Hide saved favorites and Watch Later: "Favorites and Watch Later"
+  Hide saved all playlists: "All playlists"
+  Hide saved videos description: "Saved videos still shape your recommendations."
   Related to: "Related to {title}"
   More from: "More from {channel}"
   Matches interest: "Matches your interest in {topic}"
@@ -640,6 +645,30 @@ User Playlists:
   Playlist Thumbnail: "Playlist thumbnail"
   YouTube Invalid Characters: "YouTube does not allow {characters} in playlist names and descriptions."
   Restore Default Thumbnail: "Restore default thumbnail"
+Removed Videos:
+  Removed Videos: Removed Videos
+  Description: Videos that disappeared from the latest uploads of your subscriptions, with what OpenTubeX found when it checked them. Videos you keep stay after the retention period.
+  Tracking Off: Tracking removed videos is turned off.
+  Open Settings: Open Settings
+  Empty: No removed videos found yet
+  Empty Filter Message: No removed videos match these filters.
+  Status Filter: Status
+  All Statuses: All statuses
+  Detected Filter: Detected
+  Detected: 'Detected {date}'
+  Last Seen: 'Last seen {date}'
+  Keep: Keep
+  Statuses:
+    Deleted: Deleted
+    Private: Private
+    Unlisted: Unlisted
+    Unavailable: No longer available
+    Unverified: Could not verify
+  Notifications:
+    Deleted: '{channel} deleted a video'
+    Private: '{channel} made a video private'
+    Unlisted: '{channel} unlisted a video'
+    Unavailable: 'A video from {channel} is no longer available'
 History:
   From Date: 'From'
   To Date: 'To'
@@ -793,7 +822,7 @@ Settings:
     Layout: Layout
     Playback Description: Player defaults, captions, and per-channel settings
     Subscriptions Description: Feed refresh, upload notifications, and RSS feeds
-    Downloads Description: Download folder, templates, and automatic downloads
+    Downloads Description: Download folder, templates, automatic downloads, and thumbnails
     Focus: Focus
     Focus Description: Hidden content, watch limits, reminders, and parental controls
     Add-ons: Add-ons
@@ -955,6 +984,9 @@ Settings:
       Choose Language: Choose a language
       Description: Text in the app language is already excluded. Add any other languages you can read.
       Remove Language: Translate {language} text again
+    Content Language:
+      Content Language: Content Language
+      App Language: App Language
     Avoid translation:
       Avoid translation: Prefer untranslated video text
       Disabled: Disabled
@@ -1697,6 +1729,8 @@ Settings:
     Automatic Downloads No Channels: Subscribe to a channel before configuring automatic downloads.
     No Matching Automatic Download Channels: No channels match your search.
     Automatic Downloads Livestreams: Livestreams
+    Automatic Downloads Save Thumbnails: Save thumbnails
+    No Media Download: Don't download media
     Automatic Downloads Require Charging: Only while charging
     Automatic Download Conditions:
       Download Automatically Only: Download Automatically Only
@@ -1710,6 +1744,21 @@ Settings:
     Title Includes: Title includes
     Title Excludes: Title excludes
     Title Filter Hint: Separate multiple title terms with commas. A video must match at least one included term and no excluded terms.
+  Thumbnail Saving:
+    Thumbnail Saving: Thumbnails
+    Enable: Enable Thumbnail Saving
+    Folder: Thumbnail Folder
+    Folder Placeholder: Asks on first save
+    Ask Where To Save Description: This device asks where to save each thumbnail.
+    File Name Label: Filename Pattern
+    File Name Tooltip: You can use variables below. %c Channel name. %v Video title. %i Video ID. %Y Year 4 digits.
+      %M Month 2 digits. %D Day 2 digits. %H Hour 2 digits. %N Minute 2 digits. %S Second 2 digits. The date is
+      when the video was published, or when the thumbnail was saved if that is unknown.
+    Automatic Saving Description: To save the thumbnails of new uploads automatically, turn on Save thumbnails for
+      their channels under Manage Automatic Downloads. Automatic saving needs a thumbnail folder.
+    Example:
+      Title: Video title
+      Channel: Channel name
   External Software Settings:
     Create YouTube session: "Create YouTube session"
     YouTube session hint: "Sign in if needed, then save. Choose in settings whether to use this session for downloads, playback or subtitles."
@@ -1890,6 +1939,7 @@ Settings:
     History Data: Stored histories
     Video Metadata Description: Stores past titles, thumbnails, and descriptions for supported videos. Old revisions cannot be recreated after deletion.
     Video Metadata Effect: Saved metadata revisions will be deleted permanently. Current video details can still be fetched again.
+    Removed Videos Effect: Removed videos found in your subscriptions will be deleted too, including the ones you kept.
     Watch History: Watch history and statistics
     Watch History Description: Watch history records viewed videos and progress. Watch statistics store daily viewing totals. Retention only applies to watch history.
     Clear Watch Statistics: Clear watch statistics
@@ -1937,6 +1987,10 @@ Settings:
     RSS Feeds Auto Refresh Interval: RSS Feeds Auto Refresh Interval
     Refresh Subscriptions While App Is Closed: Refresh Subscriptions While App Is Closed
     Notify About New Uploads: Notify About New Uploads
+    Track Removed Videos: Track Removed Videos
+    Notify About Removed Videos: Notify About Removed Videos
+    Keep Removed Videos For: Keep Removed Videos For
+    Show Removed Videos: Show Removed Videos
     Refresh These Feeds Together: Refresh These Feeds Together
     Faster Subscription Refresh: Faster Subscription Refresh
     Show Collaborations From Other Channels: Show Collaborations From Other Channels
@@ -2876,6 +2930,7 @@ Video:
   Failed to load collaborators: Failed to load collaborators
   Open in YouTube: Open in YouTube
   Copy YouTube Link: Copy YouTube Link
+  Save Thumbnail: Save Thumbnail
   Open YouTube Embedded Player: Open YouTube Embedded Player
   Copy YouTube Embedded Player Link: Copy YouTube Embedded Player Link
   Open in Invidious: Open in Invidious
@@ -3604,6 +3659,7 @@ Tooltips:
     Built-in Streams: |
       Automatic plays most videos through YouTube's visionOS client, which starts faster and supports automatic quality. Live streams and videos it can't play use SABR.
       SABR only always uses YouTube's web client, which starts slower and has no automatic quality.
+    Content Language: The language that YouTube translates video titles and descriptions into, if they have a translation, and uses for dates and counts. Only applies to the local API.
     Avoid translation: |
       Disable YouTube's autotranslation of video titles, descriptions and chapters.
       Entire App also shows channel names and descriptions in their original language.
@@ -3761,6 +3817,7 @@ Tooltips:
     Twitch Notify When Live: Notifies you when one of your followed Twitch channels starts streaming. OpenTubeX checks every few minutes while it is open, and also while it is closed if it refreshes subscriptions then.
     Refresh Subscriptions While App Is Closed: "Refreshes feeds using your selected settings. On desktop, OpenTubeX stays in the system tray until you quit. Android controls when background refreshes run."
     Notify About New Uploads: "Shows system notifications on this device for channels whose notifications you turned on in their subscription settings. OpenTubeX checks for new content when subscriptions refresh, so choose an auto refresh interval. To be notified while the app is closed, also enable refreshing while the app is closed."
+    Track Removed Videos: "When a video disappears from the latest uploads of a subscribed channel, OpenTubeX checks it twice and lists it under Removed Videos if it was deleted, made private, unlisted, or is no longer available. It can only notice videos that the feeds listed before, while they are among the channel's latest uploads. Requires the metadata history, which turns on with it. It keeps their titles and thumbnails, and clearing it also clears the removed videos."
     Refresh These Feeds Together: When you refresh one of the checked feeds, the other checked feeds refresh right after it. Automatic refreshes still follow each feed's own interval.
     Faster Subscription Refresh: Checks each channel's RSS feed first and only loads the videos, Shorts and live streams of channels with new uploads. Automatic refreshes also skip channels loaded in the last 10 minutes. For channels without new uploads, view counts, removed videos and changed titles only update every few hours, and new uploads may appear later when the RSS feed lags behind. Not available with the Invidious API.
     Show Collaborations From Other Channels: Also shows videos that channels you subscribe to made together with another channel that uploaded them. YouTube only lists these on a channel's Home tab, so a video refresh checks at most a few channels, and new ones can take a day or more to appear. Only the latest collaborations shown there are found, some channels don't show any, and their publication dates are approximate. Not available with the Invidious API.
@@ -3836,6 +3893,10 @@ External link opening has been disabled in Settings → Privacy: External link o
 Screenshot Success: Saved screenshot
 Screenshot Clipboard Success: Saved screenshot to clipboard
 Screenshot Error: Screenshot failed. {error}
+Thumbnail Saved: Saved thumbnail
+Thumbnail Save Failed: Could not save the thumbnail. {error}
+Thumbnail File Not Found: The saved thumbnail could not be found.
+Automatic Thumbnail Save Failed: 'Could not save the thumbnail of "{title}"'
 Screenshot Clipboard Error: Screenshot copy to clipboard failed
 Channel Hidden: '{channel} added to channel filter'
 Channel Unhidden: '{channel} removed from channel filter'
@@ -4001,6 +4062,7 @@ CommandPalette:
     Active Profile: This is the active profile
     Video: Open a video first
 Downloads:
+  Unsupported yt-dlp Option: 'This yt-dlp option is not allowed: {option}'
   File Name Template Invalid: 'Use a relative path inside the download folder without "..", "~", "$", "%", or a prefix such as "thumbnail:".'
   Add Download: Add download
   Search Completed: Search completed downloads by title or channel

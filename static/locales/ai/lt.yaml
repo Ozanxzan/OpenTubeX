@@ -181,6 +181,11 @@ Home Page:
   Familiar: "Pažįstama"
   Balanced: "Subalansuota"
   Explore: "Tyrinėti"
+  Hide saved videos: Slėpti išsaugotus vaizdo įrašus
+  Hide saved off: Išjungta
+  Hide saved favorites and Watch Later: Mėgstamiausi ir Žiūrėti vėliau
+  Hide saved all playlists: Visi grojaraščiai
+  Hide saved videos description: Išsaugoti vaizdo įrašai ir toliau formuoja tavo rekomendacijas.
   Related to: "Susiję su {title}"
   More from: "Daugiau iš {channel}"
   Matches interest: "Atitinka jūsų susidomėjimą tema {topic}"
@@ -605,7 +610,7 @@ Settings:
     Layout: Išdėstymas
     Playback Description: Leistuvo numatytosios nuostatos, subtitrai ir kiekvieno kanalo nustatymai
     Subscriptions Description: Kanalų atnaujinimas, pranešimai apie naujus vaizdo įrašus ir RSS kanalai
-    Downloads Description: Atsisiuntimų aplankas, šablonai ir automatiniai atsisiuntimai
+    Downloads Description: Atsisiuntimų aplankas, šablonai, automatiniai atsisiuntimai ir miniatiūros
     Focus: Susikaupimas
     Focus Description: Paslėptas turinys, žiūrėjimo apribojimai, priminimai ir tėvų kontrolė
     Add-ons: Priedai
@@ -805,6 +810,9 @@ Settings:
       Language and Region: Kalba ir regionas
       System: Sistema
       Browsing: Naršymas
+    Content Language:
+      Content Language: Turinio kalba
+      App Language: Programos kalba
   Context Menu Search Settings:
     Context Menu Search Settings: Paieška kontekstiniame meniu
     Description: Pasirinkite paieškos sistemas, rodomas spustelėjus pažymėtą tekstą dešiniuoju pelės mygtuku. Paieškos rezultatai atveriami numatytojoje naršyklėje.
@@ -1365,6 +1373,8 @@ Settings:
     Automatic Downloads No Channels: Prieš konfigūruodami automatinius atsisiuntimus užsiprenumeruokite kanalą.
     No Matching Automatic Download Channels: Nė vienas kanalas neatitinka paieškos.
     Automatic Downloads Livestreams: Tiesioginės transliacijos
+    Automatic Downloads Save Thumbnails: Išsaugoti miniatiūras
+    No Media Download: Neatsisiųsti medijos
     Minimum Duration Seconds: Mažiausia trukmė (sekundėmis)
     Maximum Duration Seconds: Didžiausia trukmė (sekundėmis)
     Minimum File Size MB: Mažiausias failo dydis (MB)
@@ -1378,6 +1388,18 @@ Settings:
       Download Automatically Only: Automatiškai atsisiųsti tik
       On Unmetered Networks: Nematuojamuose tinkluose
       While Charging: Kraunant
+  Thumbnail Saving:
+    Thumbnail Saving: Miniatiūros
+    Enable: Įgalinti miniatiūrų išsaugojimą
+    Folder: Miniatiūrų aplankas
+    Folder Placeholder: Klausiama pirmą kartą išsaugant
+    Ask Where To Save Description: Šis įrenginys klausia, kur išsaugoti kiekvieną miniatiūrą.
+    File Name Label: Failo pavadinimo šablonas
+    File Name Tooltip: Galite naudoti toliau nurodytus kintamuosius. %c Kanalo pavadinimas. %v Vaizdo įrašo pavadinimas. %i Vaizdo įrašo ID. %Y Metai 4 skaitmenys. %M Mėnuo 2 skaitmenys. %D Diena 2 skaitmenys. %H Valanda 2 skaitmenys. %N Minutė 2 skaitmenys. %S Sekundė 2 skaitmenys. Data yra vaizdo įrašo paskelbimo laikas arba, jei jis nežinomas, miniatiūros išsaugojimo laikas.
+    Automatic Saving Description: Norėdami automatiškai išsaugoti naujų įkėlimų miniatiūras, skiltyje „Tvarkyti automatinius atsisiuntimus“ jų kanalams įjunkite „Išsaugoti miniatiūras“. Automatiniam išsaugojimui reikia miniatiūrų aplanko.
+    Example:
+      Title: Vaizdo įrašo pavadinimas
+      Channel: Kanalo pavadinimas
   External Software Settings:
     Create YouTube session: "Sukurti YouTube seansą"
     YouTube session hint: "Jei reikia, prisijunkite ir išsaugokite seansą. Nustatymuose pasirinkite, ar naudoti jį atsisiuntimams, atkūrimui ar subtitrams."
@@ -1544,6 +1566,7 @@ Settings:
     History Data: Išsaugotos istorijos
     Video Metadata Description: Jame saugomi ankstesni palaikomų vaizdo įrašų pavadinimai, miniatiūros ir aprašai. Pašalinus senas versijas, jų atkurti nepavyks.
     Video Metadata Effect: Išsaugotos metaduomenų versijos bus pašalintos visam laikui. Dabartinę vaizdo įrašo informaciją vis tiek bus galima gauti iš naujo.
+    Removed Videos Effect: "Bus ištrinti ir jūsų prenumeratose rasti pašalinti vaizdo įrašai, įskaitant tuos, kuriuos pasilikote."
     Watch History: Žiūrėjimo istorija ir statistika
     Watch History Description: Žiūrėjimo istorijoje registruojami peržiūrėti vaizdo įrašai ir eiga. Žiūrėjimo statistikoje saugomos kiekvienos dienos žiūrėjimo suvestinės. Saugojimo laikotarpis taikomas tik žiūrėjimo istorijai.
     Clear Watch Statistics: Išvalyti žiūrėjimo statistiką
@@ -1595,6 +1618,10 @@ Settings:
       Enable Twitch Page: Įjungti Twitch puslapį
       Notify When Live: Pranešti, kai sekami Twitch kanalai pradeda tiesioginę transliaciją
       Auto Refresh Interval: Kitų platformų automatinio atnaujinimo intervalas
+    Track Removed Videos: Stebėti pašalintus vaizdo įrašus
+    Notify About Removed Videos: Pranešti apie pašalintus vaizdo įrašus
+    Keep Removed Videos For: Pašalintus vaizdo įrašus saugoti
+    Show Removed Videos: Rodyti pašalintus vaizdo įrašus
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Slėpti peržiūrėtus vaizdo įrašus paieškoje ir rekomendacijose"
     Hide Full Screen Video Title: Slėpti vaizdo įrašo pavadinimą viso lango arba viso ekrano režimu
@@ -2661,6 +2688,7 @@ Video:
     Confirm Arguments Warning: "Kai kurie argumentai gali paleisti programas arba perrašyti failus. Tęskite tik jei juos pridėjote patys."
     Run: "Paleisti"
     LaunchCanceledTemplate: "{externalPlayer} neatidarytas"
+  Save Thumbnail: Išsaugoti miniatiūrą
 Playlist:
   Playlist Already Preloaded: "Visi grojaraščio vaizdo įrašai jau įkelti iš anksto"
   Playlist Preload Progress: "Vaizdo įrašų išankstinis įkėlimas: {completed} iš {requested}"
@@ -2962,6 +2990,7 @@ Tooltips:
     Proxy Videos Through Yattee Server: Perduoda vaizdo ir garso srautus per serverį. Palikite įjungtą, nebent serveris naudoja tą patį interneto ryšį kaip jūs, nes YouTube srautus teikia tik tam adresui, iš kurio jų buvo užklausta. Miniatiūros visada įkeliamos tiesiai iš YouTube.
     Notifications: Pasirinkite, kaip OpenTubeX praneš apie tiesiogines transliacijas, naujus įkėlimus ir automatinius atsisiuntimus. Pasirinkus Sistemos ir programoje, pranešimai rodomi OpenTubeX, kol juo naudojatės, kitu atveju – kaip sistemos pranešimai, o varpelis juos išsaugo. Išjungta taip pat paslepia pranešimų parinktis.
     Ignore System Haptics Setting: Vibruoti ilgai paspaudus ir atliekant gestus, net kai lietimo atsakas išjungtas Android nustatymuose.
+    Content Language: Kalba, į kurią „YouTube“ verčia vaizdo įrašų pavadinimus ir aprašus, jei yra vertimas, ir kurią naudoja datoms bei skaičiams. Taikoma tik vietinei API.
   Proxy Settings:
     IP Block Recovery Script Path: Scenarijaus failo, paleidžiamo aptikus IP blokavimą, kelias. OpenTubeX laukia, kol jis bus baigtas, tada iš naujo įkelia vaizdo įrašą. Jei įjungtas atsarginis būdas, scenarijus paleidžiamas tik tada, kai nepavyksta ir atsarginis būdas.
   Player Settings:
@@ -3051,6 +3080,7 @@ Tooltips:
     Platforms Auto Refresh Interval: Kaip dažnai OpenTubeX automatiškai atnaujina kanalus, kuriuos sekate kitose platformose, kol programa atidaryta.
     Enable Twitch Page: Leidžia atidaryti Twitch puslapį iš naršymo ir komandų paletės. Ten galite naršyti populiarias kategorijas ir tiesioginius kanalus bei ieškoti Twitch.
     Twitch Notify When Live: Praneša, kai vienas iš jūsų sekamų Twitch kanalų pradeda transliaciją. OpenTubeX tikrina kas kelias minutes, kol yra atidaryta, ir taip pat, kai yra uždaryta, jei tuo metu atnaujina prenumeratas.
+    Track Removed Videos: Kai vaizdo įrašas dingsta iš prenumeruojamo kanalo naujausių įkėlimų, OpenTubeX jį patikrina du kartus ir įtraukia į sąrašą Pašalinti vaizdo įrašai, jei jis buvo ištrintas, padarytas privačiu ar neviešu arba nebepasiekiamas. Galima pastebėti tik tuos vaizdo įrašus, kuriuos sklaidos kanalai rodė anksčiau, kol jie yra tarp naujausių kanalo įkėlimų. Reikalinga metaduomenų istorija, kuri įjungiama kartu. Joje saugomi jų pavadinimai ir miniatiūros, o ją išvalius išvalomi ir pašalinti vaizdo įrašai.
   Theme Settings:
     Toggle Playback With Tab Icon: Spustelėjus kortelės su leidžiamu ar pristabdytu vaizdo įrašu piktogramą, jis pristabdomas arba tęsiamas neperjungiant į tą kortelę.
     Only Show Important Notifications: Paslepia programos pranešimus, kurie tik patvirtina veiksmą arba praneša būseną, įskaitant tuos, kuriuose siūloma Anuliuoti. Klaidos, įspėjimai, jūsų nustatyti priminimai ir pranešimai, prašantys priimti sprendimą, pavyzdžiui, raginimai atnaujinti, vis tiek rodomi. Foninių operacijų, pavyzdžiui, prenumeratų atnaujinimo, eiga rodoma bendrojoje eigos juostoje, o ne pranešime. Sistemos pranešimams tai neturi įtakos.
@@ -3225,6 +3255,7 @@ CommandPalette:
     Active Profile: Tai aktyvus profilis
     Video: Pirmiausia atverkite vaizdo įrašą
 Downloads:
+  Unsupported yt-dlp Option: 'Ši yt-dlp parinktis neleidžiama: {option}'
   Customize Download: 'Tinkinti…'
   Download Started: 'Pradėtas „{title}“ atsisiuntimas'
   Already Downloading: '„{title}“ jau atsisiunčiamas'
@@ -3651,3 +3682,31 @@ Invidious:
     Unreachable: Nepavyko pasiekti „Invidious“ egzemplioriaus ({instance}). Jis gali neveikti arba blokuoti jūsų ryšį. Išbandykite kitą egzempliorių skiltyje Nustatymai → Išplėstiniai.
     Unreachable Web: Nepavyko pasiekti „Invidious“ egzemplioriaus ({instance}). Jis gali neveikti, blokuoti jūsų ryšį (pvz., VPN) arba neturėti CORS antraščių. Išbandykite kitą egzempliorių skiltyje Nustatymai → Išplėstiniai.
     Server error: „Invidious“ egzempliorius ({instance}) grąžino klaidą (HTTP {status}).
+Thumbnail Saved: Miniatiūra išsaugota
+Thumbnail Save Failed: Nepavyko išsaugoti miniatiūros. {error}
+Thumbnail File Not Found: Nepavyko rasti išsaugotos miniatiūros.
+Automatic Thumbnail Save Failed: Nepavyko išsaugoti „{title}“ miniatiūros
+Removed Videos:
+  Removed Videos: Pašalinti vaizdo įrašai
+  Description: Vaizdo įrašai, dingę iš naujausių jūsų prenumeratų įkėlimų, ir ką OpenTubeX nustatė juos patikrinusi. Pasilikti vaizdo įrašai išlieka ir pasibaigus saugojimo laikotarpiui.
+  Tracking Off: Pašalintų vaizdo įrašų stebėjimas išjungtas.
+  Open Settings: Atidaryti nustatymus
+  Empty: Pašalintų vaizdo įrašų dar nerasta
+  Empty Filter Message: Šiuos filtrus atitinkančių pašalintų vaizdo įrašų nėra.
+  Status Filter: Būsena
+  All Statuses: Visos būsenos
+  Detected Filter: Aptikta
+  Detected: Aptikta {date}
+  Last Seen: Paskutinį kartą matytas {date}
+  Keep: Pasilikti
+  Statuses:
+    Deleted: Ištrintas
+    Private: Privatus
+    Unlisted: Neviešas
+    Unavailable: Nebepasiekiamas
+    Unverified: Nepavyko patikrinti
+  Notifications:
+    Deleted: "{channel} ištrynė vaizdo įrašą"
+    Private: "{channel} padarė vaizdo įrašą privatų"
+    Unlisted: "{channel} padarė vaizdo įrašą neviešą"
+    Unavailable: Vaizdo įrašas iš {channel} nebepasiekiamas

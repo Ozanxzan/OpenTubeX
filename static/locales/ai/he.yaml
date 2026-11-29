@@ -152,6 +152,11 @@ Home Page:
   Familiar: "מוכר"
   Balanced: "מאוזן"
   Explore: "חקירה"
+  Hide saved videos: הסתרת סרטונים שמורים
+  Hide saved off: כבוי
+  Hide saved favorites and Watch Later: מועדפים ולצפייה בהמשך
+  Hide saved all playlists: כל רשימות הנגינה
+  Hide saved videos description: סרטונים שמורים עדיין משפיעים על ההמלצות שלך.
   Related to: "קשור ל־{title}"
   More from: "עוד מאת {channel}"
   Matches interest: "תואם לעניין שלך בנושא {topic}"
@@ -497,7 +502,7 @@ Settings:
     Layout: פריסה
     Playback Description: ברירות מחדל של הנגן, כתוביות והגדרות לכל ערוץ
     Subscriptions Description: רענון העדכונים, התראות על סרטונים חדשים והזנות RSS
-    Downloads Description: תיקיית הורדות, תבניות והורדות אוטומטיות
+    Downloads Description: תיקיית הורדות, תבניות, הורדות אוטומטיות ותמונות ממוזערות
     Focus: מיקוד
     Focus Description: תוכן מוסתר, מגבלות צפייה, תזכורות ובקרת הורים
     Add-ons: תוספים
@@ -690,6 +695,9 @@ Settings:
       Language and Region: שפה ואזור
       System: מערכת
       Browsing: גלישה
+    Content Language:
+      Content Language: שפת התוכן
+      App Language: שפת האפליקציה
   Context Menu Search Settings:
     Context Menu Search Settings: חיפוש מתפריט ההקשר
     Description: יש לבחור אילו מנועי חיפוש יופיעו בלחיצה ימנית על טקסט מסומן. החיפושים ייפתחו בדפדפן ברירת המחדל.
@@ -1179,6 +1187,8 @@ Settings:
     Automatic Downloads No Channels: הירשמו לערוץ לפני הגדרת הורדות אוטומטיות.
     No Matching Automatic Download Channels: אין ערוצים שתואמים לחיפוש.
     Automatic Downloads Livestreams: שידורים חיים
+    Automatic Downloads Save Thumbnails: שמירת תמונות ממוזערות
+    No Media Download: בלי להוריד מדיה
     Minimum Duration Seconds: משך מינימלי (שניות)
     Maximum Duration Seconds: משך מרבי (שניות)
     Minimum File Size MB: גודל קובץ מינימלי (MB)
@@ -1192,6 +1202,18 @@ Settings:
       Download Automatically Only: הורדה אוטומטית רק
       On Unmetered Networks: ברשתות ללא הגבלת נתונים
       While Charging: בזמן טעינה
+  Thumbnail Saving:
+    Thumbnail Saving: תמונות ממוזערות
+    Enable: הפעלת שמירת תמונות ממוזערות
+    Folder: תיקיית תמונות ממוזערות
+    Folder Placeholder: תוצג שאלה בשמירה הראשונה
+    Ask Where To Save Description: המכשיר הזה שואל היכן לשמור כל תמונה ממוזערת.
+    File Name Label: תבנית שם קובץ
+    File Name Tooltip: אפשר להשתמש במשתנים להלן. ‎%c שם הערוץ. ‎%v כותרת הסרטון. ‎%i מזהה הסרטון. ‎%Y שנה ב־4 ספרות. ‎%M חודש ב־2 ספרות. ‎%D יום ב־2 ספרות. ‎%H שעה ב־2 ספרות. ‎%N דקה ב־2 ספרות. ‎%S שניות ב־2 ספרות. התאריך הוא מועד פרסום הסרטון, או מועד שמירת התמונה הממוזערת אם הוא לא ידוע.
+    Automatic Saving Description: כדי לשמור אוטומטית את התמונות הממוזערות של סרטונים חדשים, יש להפעיל את „שמירת תמונות ממוזערות” עבור הערוצים שלהם תחת „ניהול הורדות אוטומטיות”. שמירה אוטומטית דורשת תיקיית תמונות ממוזערות.
+    Example:
+      Title: כותרת הסרטון
+      Channel: שם הערוץ
   External Software Settings:
     Create YouTube session: "יצירת הפעלת YouTube"
     YouTube session hint: "יש להתחבר במידת הצורך ולשמור את ההפעלה. בהגדרות אפשר לבחור אם להשתמש בה להורדות, לניגון או לכתוביות."
@@ -1345,6 +1367,7 @@ Settings:
     History Data: היסטוריות שמורות
     Video Metadata Description: שומר כותרות, תמונות ממוזערות ותיאורים קודמים של סרטונים נתמכים. לא ניתן ליצור מחדש גרסאות ישנות לאחר מחיקתן.
     Video Metadata Effect: גרסאות מטא-נתונים שמורות יימחקו לצמיתות. עדיין ניתן לקבל שוב את פרטי הסרטון הנוכחיים.
+    Removed Videos Effect: "גם סרטונים שהוסרו ונמצאו במינויים שלך יימחקו, כולל אלה ששמרת."
     Watch History: היסטוריית צפייה וסטטיסטיקות
     Watch History Description: היסטוריית הצפייה מתעדת סרטונים שנצפו ואת ההתקדמות בהם. סטטיסטיקות הצפייה שומרות את סיכומי הצפייה היומיים. תקופת השמירה חלה רק על היסטוריית הצפייה.
     Clear Watch Statistics: ניקוי סטטיסטיקות הצפייה
@@ -1393,6 +1416,10 @@ Settings:
       Enable Twitch Page: הפעלת דף Twitch
       Notify When Live: להודיע כשערוצי Twitch במעקב מתחילים שידור חי
       Auto Refresh Interval: מרווח ריענון אוטומטי של פלטפורמות אחרות
+    Track Removed Videos: מעקב אחר סרטונים שהוסרו
+    Notify About Removed Videos: התראה על סרטונים שהוסרו
+    Keep Removed Videos For: משך שמירת סרטונים שהוסרו
+    Show Removed Videos: הצגת סרטונים שהוסרו
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "הסתרת סרטונים שנצפו בחיפוש ובהמלצות"
     Hide Full Screen Video Title: הסתרת כותרת הסרטון בחלון מלא או במסך מלא
@@ -2321,6 +2348,7 @@ Video:
     Confirm Arguments Warning: "ארגומנטים מסוימים יכולים להריץ תוכניות או לדרוס קבצים. יש להמשיך רק אם הוספת אותם בעצמך."
     Run: "הפעלה"
     LaunchCanceledTemplate: "{externalPlayer} לא נפתח"
+  Save Thumbnail: שמירת תמונה ממוזערת
 Playlist:
   Playlist Already Preloaded: "כל סרטוני הפלייליסט כבר נטענו מראש"
   Playlist Preload Progress: "טוען סרטונים מראש: {completed} מתוך {requested}"
@@ -2598,6 +2626,7 @@ Tooltips:
     Proxy Videos Through Yattee Server: מעביר את סטרימי הווידאו והשמע דרך השרת. מומלץ להשאיר אפשרות זו פעילה, אלא אם השרת חולק את חיבור האינטרנט שלך, כי YouTube מגיש סטרימים רק לכתובת שביקשה אותם. תמונות ממוזערות נטענות תמיד ישירות מ־YouTube.
     Notifications: בחירה איך OpenTubeX יודיע לך על שידורים חיים, העלאות חדשות והורדות אוטומטיות. באפשרות מערכת ובתוך האפליקציה, ההתראות מופיעות בתוך OpenTubeX בזמן השימוש בו, ואחרת כהתראות מערכת, והפעמון שומר אותן. כבויות מסתיר גם את אפשרויות ההתראות.
     Ignore System Haptics Setting: רטט בלחיצה ארוכה ובמחוות גם כאשר משוב המגע כבוי בהגדרות Android.
+    Content Language: השפה שאליה YouTube מתרגם כותרות ותיאורים של סרטונים, אם יש להם תרגום, ושבה הוא מציג תאריכים ומספרים. חל רק על ה-API המקומי.
   Proxy Settings:
     IP Block Recovery Script Path: נתיב לקובץ סקריפט שיופעל כשמזוהה חסימה של כתובת IP. OpenTubeX ממתין לסיום הסקריפט ואז טוען מחדש את הסרטון. אם החלופה מופעלת, הסקריפט יופעל רק אם גם החלופה נכשלת.
   Player Settings:
@@ -2680,6 +2709,7 @@ Tooltips:
     Platforms Auto Refresh Interval: באיזו תדירות OpenTubeX מרענן אוטומטית את הערוצים שבמעקב בפלטפורמות אחרות כשהיישום פתוח.
     Enable Twitch Page: מאפשר לפתוח את דף Twitch מהניווט ומלוח הפקודות. שם אפשר לעיין בקטגוריות פופולריות ובערוצים בשידור חי ולחפש ב-Twitch.
     Twitch Notify When Live: מודיע כשאחד מערוצי ה־Twitch שבמעקב מתחיל לשדר. OpenTubeX בודק כל כמה דקות כל עוד הוא פתוח, וגם כשהוא סגור אם הוא מרענן אז את המינויים.
+    Track Removed Videos: כשסרטון נעלם מההעלאות האחרונות של ערוץ שנרשמת אליו, OpenTubeX בודק אותו פעמיים ומציג אותו תחת סרטונים שהוסרו אם הוא נמחק, הפך לפרטי, הפך ללא מופיע או כבר לא זמין. הוא יכול להבחין רק בסרטונים שהפידים הציגו קודם, כל עוד הם נמנים עם ההעלאות האחרונות של הערוץ. דורש את היסטוריית המטא-נתונים, שמופעלת יחד איתו. היא שומרת את הכותרות והתמונות הממוזערות שלהם, וניקוי שלה מנקה גם את הסרטונים שהוסרו.
   Theme Settings:
     Toggle Playback With Tab Icon: לחיצה על הסמל של כרטיסייה עם סרטון שמתנגן או מושהה משהה אותו או ממשיכה אותו בלי לעבור לכרטיסייה זו.
     Only Show Important Notifications: מסתיר התראות בתוך היישום שרק מאשרות פעולה או מדווחות על מצב, כולל כאלה שמציעות הסגה. שגיאות, אזהרות, תזכורות שהגדרת והתראות שמבקשות ממך להחליט, כמו הצעות לעדכון, ממשיכות להופיע. התקדמות פעולות ברקע, כמו רענון המינויים, מוצגת בסרגל ההתקדמות הכללי במקום כהתראה. התראות המערכת אינן מושפעות.
@@ -2778,6 +2808,7 @@ CommandPalette:
     Active Profile: זה הפרופיל הפעיל
     Video: יש לפתוח תחילה סרטון
 Downloads:
+  Unsupported yt-dlp Option: 'אפשרות yt-dlp זו אינה מותרת: {option}'
   Customize Download: 'התאמה אישית…'
   Download Started: 'ההורדה של "{title}" התחילה'
   Already Downloading: '"{title}" כבר בהורדה'
@@ -3213,3 +3244,31 @@ Invidious:
     Unreachable: לא ניתן להתחבר לשרת Invidious ({instance}). ייתכן שהוא לא פעיל או חוסם את החיבור שלך. נסו שרת אחר בהגדרות ← מתקדם.
     Unreachable Web: לא ניתן להתחבר לשרת Invidious ({instance}). ייתכן שהוא לא פעיל, חוסם את החיבור שלך (כגון VPN) או חסרות לו כותרות CORS. נסו שרת אחר בהגדרות ← מתקדם.
     Server error: שרת Invidious ({instance}) החזיר שגיאה (HTTP {status}).
+Thumbnail Saved: התמונה הממוזערת נשמרה
+Thumbnail Save Failed: לא ניתן לשמור את התמונה הממוזערת. {error}
+Thumbnail File Not Found: לא ניתן למצוא את התמונה הממוזערת שנשמרה.
+Automatic Thumbnail Save Failed: לא ניתן לשמור את התמונה הממוזערת של „{title}”
+Removed Videos:
+  Removed Videos: סרטונים שהוסרו
+  Description: סרטונים שנעלמו מההעלאות האחרונות של המינויים שלך, יחד עם מה ש-OpenTubeX מצא כשבדק אותם. סרטונים שבחרת לשמור נשארים גם אחרי תקופת השמירה.
+  Tracking Off: המעקב אחר סרטונים שהוסרו כבוי.
+  Open Settings: פתיחת ההגדרות
+  Empty: עדיין לא נמצאו סרטונים שהוסרו
+  Empty Filter Message: אין סרטונים שהוסרו שתואמים למסננים האלה.
+  Status Filter: מצב
+  All Statuses: כל המצבים
+  Detected Filter: מועד זיהוי
+  Detected: "זוהה: {date}"
+  Last Seen: "נראה לאחרונה: {date}"
+  Keep: שמירה
+  Statuses:
+    Deleted: נמחק
+    Private: פרטי
+    Unlisted: לא מופיע
+    Unavailable: כבר לא זמין
+    Unverified: לא ניתן לאמת
+  Notifications:
+    Deleted: הערוץ {channel} מחק סרטון
+    Private: הערוץ {channel} הפך סרטון לפרטי
+    Unlisted: הערוץ {channel} הסתיר סרטון מהרשימות
+    Unavailable: סרטון מהערוץ {channel} כבר לא זמין

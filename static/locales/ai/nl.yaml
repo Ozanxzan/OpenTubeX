@@ -152,6 +152,11 @@ Home Page:
   Familiar: "Vertrouwd"
   Balanced: "Evenwichtig"
   Explore: "Verkennen"
+  Hide saved videos: Opgeslagen video’s verbergen
+  Hide saved off: Uit
+  Hide saved favorites and Watch Later: Favorieten en Later bekijken
+  Hide saved all playlists: Alle afspeellijsten
+  Hide saved videos description: Opgeslagen video’s blijven je aanbevelingen bepalen.
   Related to: "Gerelateerd aan {title}"
   More from: "Meer van {channel}"
   Matches interest: "Past bij je interesse in {topic}"
@@ -497,7 +502,7 @@ Settings:
     Layout: Indeling
     Playback Description: Standaardinstellingen van de speler, ondertiteling en instellingen per kanaal
     Subscriptions Description: Feeds vernieuwen, meldingen over nieuwe video's en RSS-feeds
-    Downloads Description: Downloadmap, sjablonen en automatische downloads
+    Downloads Description: Downloadmap, sjablonen, automatische downloads en miniaturen
     Focus: Focus
     Focus Description: Verborgen inhoud, kijklimieten, herinneringen en ouderlijk toezicht
     Add-ons: Add-ons
@@ -690,6 +695,9 @@ Settings:
       Language and Region: Taal en regio
       System: Systeem
       Browsing: Bladeren
+    Content Language:
+      Content Language: Taal van inhoud
+      App Language: App-taal
   Context Menu Search Settings:
     Context Menu Search Settings: Zoeken via contextmenu
     Description: Kies welke zoekmachines verschijnen wanneer je met de rechtermuisknop op geselecteerde tekst klikt. Zoekopdrachten worden in je standaardbrowser geopend.
@@ -1179,6 +1187,8 @@ Settings:
     Automatic Downloads No Channels: Abonneer je op een kanaal voordat je automatische downloads instelt.
     No Matching Automatic Download Channels: Geen kanalen komen overeen met je zoekopdracht.
     Automatic Downloads Livestreams: Livestreams
+    Automatic Downloads Save Thumbnails: Miniaturen opslaan
+    No Media Download: Geen media downloaden
     Minimum Duration Seconds: Minimale duur (seconden)
     Maximum Duration Seconds: Maximale duur (seconden)
     Minimum File Size MB: Minimale bestandsgrootte (MB)
@@ -1192,6 +1202,18 @@ Settings:
       Download Automatically Only: Alleen automatisch downloaden
       On Unmetered Networks: Op netwerken zonder datalimiet
       While Charging: Tijdens opladen
+  Thumbnail Saving:
+    Thumbnail Saving: Miniaturen
+    Enable: Miniaturen opslaan inschakelen
+    Folder: Miniaturenmap
+    Folder Placeholder: Wordt bij de eerste keer opslaan gevraagd
+    Ask Where To Save Description: Dit apparaat vraagt voor elke miniatuur waar die moet worden opgeslagen.
+    File Name Label: Bestandsnaampatroon
+    File Name Tooltip: 'U kunt de volgende variabelen gebruiken: %c naam van het kanaal; %v titel van de video; %i ID van de video; %Y viercijferig jaartal; %M tweecijferige maand; %D tweecijferige dag; %H tweecijferig uur; %N tweecijferige minuut; %S tweecijferige seconde. De datum is het moment waarop de video is gepubliceerd, of waarop de miniatuur is opgeslagen als dat onbekend is.'
+    Automatic Saving Description: Om de miniaturen van nieuwe uploads automatisch op te slaan, schakelt u ‘Miniaturen opslaan’ in voor hun kanalen onder ‘Automatische downloads beheren’. Automatisch opslaan vereist een miniaturenmap.
+    Example:
+      Title: Videotitel
+      Channel: Kanaalnaam
   External Software Settings:
     Create YouTube session: "YouTube-sessie maken"
     YouTube session hint: "Log indien nodig in en sla de sessie op. Kies in de instellingen of je deze voor downloads, afspelen of ondertitels wilt gebruiken."
@@ -1345,6 +1367,7 @@ Settings:
     History Data: Opgeslagen geschiedenis
     Video Metadata Description: Bewaart eerdere titels, miniaturen en beschrijvingen van ondersteunde video's. Oude versies kunnen na verwijdering niet opnieuw worden aangemaakt.
     Video Metadata Effect: Opgeslagen metadataversies worden definitief verwijderd. De huidige videogegevens kunnen nog steeds opnieuw worden opgehaald.
+    Removed Videos Effect: "Verwijderde video's die in je abonnementen zijn gevonden, worden ook gewist, inclusief de video's die je hebt bewaard."
     Watch History: Kijkgeschiedenis en statistieken
     Watch History Description: De kijkgeschiedenis registreert bekeken video's en voortgang. Kijkstatistieken bewaren dagelijkse kijktotalen. De bewaartermijn geldt alleen voor de kijkgeschiedenis.
     Clear Watch Statistics: Kijkstatistieken wissen
@@ -1393,6 +1416,10 @@ Settings:
       Enable Twitch Page: Twitch-pagina inschakelen
       Notify When Live: Melden wanneer gevolgde Twitch-kanalen live gaan
       Auto Refresh Interval: Interval voor automatisch vernieuwen van andere platforms
+    Track Removed Videos: Verwijderde video's bijhouden
+    Notify About Removed Videos: Melden bij verwijderde video's
+    Keep Removed Videos For: Verwijderde video's bewaren gedurende
+    Show Removed Videos: Verwijderde video's tonen
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Bekeken video’s verbergen in zoekresultaten en aanbevelingen"
     Hide Full Screen Video Title: Videotitel verbergen in volledig venster of volledig scherm
@@ -2330,6 +2357,7 @@ Video:
     Confirm Arguments Warning: "Sommige argumenten kunnen programma's uitvoeren of bestanden overschrijven. Ga alleen verder als je ze zelf hebt toegevoegd."
     Run: "Uitvoeren"
     LaunchCanceledTemplate: "{externalPlayer} is niet geopend"
+  Save Thumbnail: Miniatuur opslaan
 Playlist:
   Playlist Already Preloaded: "Alle video's in de afspeellijst zijn al vooraf geladen"
   Playlist Preload Progress: "Video's vooraf laden: {completed} van {requested}"
@@ -2607,6 +2635,7 @@ Tooltips:
     Proxy Videos Through Yattee Server: Stuurt video- en audiostreams door via de server. Laat dit aan, tenzij de server je internetverbinding deelt, want YouTube levert streams alleen aan het adres dat ze heeft opgevraagd. Miniaturen worden altijd rechtstreeks van YouTube geladen.
     Notifications: Kies hoe OpenTubeX je op de hoogte brengt van livestreams, nieuwe uploads en automatische downloads. Met Systeem en in de app verschijnen meldingen in OpenTubeX terwijl je het gebruikt en anders als systeemmeldingen, en de bel bewaart ze. Uit verbergt ook de meldingsopties.
     Ignore System Haptics Setting: Trillen bij lang indrukken en gebaren, ook als aanraakfeedback is uitgeschakeld in de instellingen van Android.
+    Content Language: De taal waarin YouTube videotitels en -beschrijvingen vertaalt, als er een vertaling is, en die het gebruikt voor datums en aantallen. Geldt alleen voor de lokale API.
   Proxy Settings:
     IP Block Recovery Script Path: Pad naar het scriptbestand dat wordt uitgevoerd wanneer een IP-blokkade wordt gedetecteerd. OpenTubeX wacht tot het klaar is en laadt daarna de video opnieuw. Als terugvallen is ingeschakeld, wordt het alleen uitgevoerd wanneer ook dat mislukt.
   Player Settings:
@@ -2689,6 +2718,7 @@ Tooltips:
     Platforms Auto Refresh Interval: Hoe vaak OpenTubeX de kanalen die je op andere platforms volgt automatisch vernieuwt terwijl de app geopend is.
     Enable Twitch Page: Laat je de Twitch-pagina openen vanuit de navigatie en het opdrachtpalet. Daar kun je populaire categorieën en live kanalen bekijken en op Twitch zoeken.
     Twitch Notify When Live: Geeft een melding wanneer een van je gevolgde Twitch-kanalen begint met streamen. OpenTubeX controleert om de paar minuten zolang het geopend is, en ook wanneer het gesloten is als het dan abonnementen vernieuwt.
+    Track Removed Videos: Als een video verdwijnt uit de nieuwste uploads van een kanaal waarop je bent geabonneerd, controleert OpenTubeX de video twee keer en toont hem onder Verwijderde video's als hij is verwijderd, privé of verborgen is gemaakt, of niet meer beschikbaar is. Alleen video's die de feeds eerder toonden terwijl ze bij de nieuwste uploads van het kanaal hoorden, kunnen worden opgemerkt. Vereist de metadatageschiedenis, die hiermee wordt ingeschakeld. Die bewaart hun titels en miniaturen, en als je hem wist, worden ook de verwijderde video's gewist.
   Theme Settings:
     Toggle Playback With Tab Icon: Klikken op het pictogram van een tabblad met een afspelende of gepauzeerde video pauzeert of hervat deze zonder naar dat tabblad te wisselen.
     Only Show Important Notifications: Verbergt meldingen in de app die alleen een actie bevestigen of een status melden, ook als ze Ongedaan maken aanbieden. Fouten, waarschuwingen, herinneringen die je hebt ingesteld en meldingen die om een beslissing vragen, zoals updateverzoeken, worden nog steeds getoond. De voortgang van achtergrondtaken, zoals het vernieuwen van abonnementen, wordt in de algemene voortgangsbalk getoond in plaats van in een melding. Systeemmeldingen worden niet beïnvloed.
@@ -2787,6 +2817,7 @@ CommandPalette:
     Active Profile: Dit is het actieve profiel
     Video: Open eerst een video
 Downloads:
+  Unsupported yt-dlp Option: 'Deze yt-dlp-optie is niet toegestaan: {option}'
   Customize Download: 'Aanpassen…'
   Download Started: 'Downloaden van ‘{title}’ gestart'
   Already Downloading: '‘{title}’ wordt al gedownload'
@@ -3222,3 +3253,31 @@ Invidious:
     Unreachable: Kan de Invidious-instantie ({instance}) niet bereiken. Mogelijk is deze offline of blokkeert hij je verbinding. Probeer een andere instantie in Instellingen → Geavanceerd.
     Unreachable Web: Kan de Invidious-instantie ({instance}) niet bereiken. Mogelijk is deze offline, blokkeert hij je verbinding (zoals een VPN) of ontbreken CORS-headers. Probeer een andere instantie in Instellingen → Geavanceerd.
     Server error: De Invidious-instantie ({instance}) heeft een fout teruggegeven (HTTP {status}).
+Thumbnail Saved: Miniatuur opgeslagen
+Thumbnail Save Failed: Kan de miniatuur niet opslaan. {error}
+Thumbnail File Not Found: Kan de opgeslagen miniatuur niet vinden.
+Automatic Thumbnail Save Failed: Kan de miniatuur van ‘{title}’ niet opslaan
+Removed Videos:
+  Removed Videos: Verwijderde video's
+  Description: Video's die uit de nieuwste uploads van je abonnementen zijn verdwenen, met wat OpenTubeX bij de controle heeft gevonden. Video's die je bewaart, blijven ook na de bewaartermijn staan.
+  Tracking Off: Het bijhouden van verwijderde video's staat uit.
+  Open Settings: Instellingen openen
+  Empty: Nog geen verwijderde video's gevonden
+  Empty Filter Message: Geen verwijderde video's die aan deze filters voldoen.
+  Status Filter: Status
+  All Statuses: Alle statussen
+  Detected Filter: Gedetecteerd
+  Detected: Gedetecteerd op {date}
+  Last Seen: Laatst gezien op {date}
+  Keep: Bewaren
+  Statuses:
+    Deleted: Verwijderd
+    Private: Privé
+    Unlisted: Verborgen
+    Unavailable: Niet meer beschikbaar
+    Unverified: Kon niet worden gecontroleerd
+  Notifications:
+    Deleted: "{channel} heeft een video verwijderd"
+    Private: "{channel} heeft een video privé gemaakt"
+    Unlisted: "{channel} heeft een video verborgen"
+    Unavailable: Een video van {channel} is niet meer beschikbaar

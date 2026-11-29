@@ -674,6 +674,39 @@ export default {
     return await ipcRenderer.invoke(IpcChannels.WRITE_TO_DEFAULT_FOLDER, filename, contents)
   },
 
+  /** @returns {Promise<string | undefined>} the chosen folder */
+  chooseThumbnailFolder: () => {
+    return ipcRenderer.invoke(IpcChannels.CHOOSE_THUMBNAIL_FOLDER)
+  },
+
+  /**
+   * Saves a thumbnail into the thumbnail folder without replacing existing files.
+   * @param {string} videoId
+   * @param {string} fileName
+   * @param {ArrayBuffer} contents
+   * @param {boolean} automatic skips videos saved before and never asks for a folder
+   * @returns {Promise<{ path: string } | null>} null when nothing was saved
+   */
+  saveThumbnail: (videoId, fileName, contents, automatic) => {
+    return ipcRenderer.invoke(IpcChannels.SAVE_THUMBNAIL, videoId, fileName, contents, automatic)
+  },
+
+  /**
+   * @param {string} videoId
+   * @returns {Promise<boolean>}
+   */
+  hasSavedThumbnail: (videoId) => {
+    return ipcRenderer.invoke(IpcChannels.HAS_SAVED_THUMBNAIL, videoId)
+  },
+
+  /**
+   * @param {string} videoId
+   * @returns {Promise<boolean>} whether the saved file still exists
+   */
+  showSavedThumbnail: (videoId) => {
+    return ipcRenderer.invoke(IpcChannels.SHOW_SAVED_THUMBNAIL, videoId)
+  },
+
   /**
    * Atomically starts the shared IP block recovery run.
    * @param {string} scriptPath
@@ -1294,6 +1327,60 @@ export default {
     onCleared: (handler) => {
       videoMetadataCacheClearedListeners.add(handler)
       return () => videoMetadataCacheClearedListeners.delete(handler)
+    }
+  },
+
+  removedVideos: {
+    /** @returns {Promise<{ claim: string, videoIds: string[] } | null>} the videos this window should check now */
+    claim: () => ipcRenderer.invoke(IpcChannels.REMOVED_VIDEOS_CLAIM),
+
+    /**
+     * @param {string} claim
+     * @param {{ videoId: string, status: import('../removedVideos.js').VideoAvailability }[]} results
+     * @returns {Promise<void>}
+     */
+    report: (claim, results) => ipcRenderer.invoke(IpcChannels.REMOVED_VIDEOS_REPORT, claim, results),
+
+    /** @returns {Promise<object[]>} */
+    list: () => ipcRenderer.invoke(IpcChannels.REMOVED_VIDEOS_LIST),
+
+    /**
+     * @param {string} videoId
+     * @returns {Promise<{ revisions: object[], feedTitles: { title: string, observedAt: number }[] } | null>}
+     */
+    getHistory: (videoId) => ipcRenderer.invoke(IpcChannels.REMOVED_VIDEOS_GET_HISTORY, videoId),
+
+    /**
+     * @param {string} videoId
+     * @param {boolean} kept kept videos stay after the retention period
+     * @returns {Promise<void>}
+     */
+    setKept: (videoId, kept) => ipcRenderer.invoke(IpcChannels.REMOVED_VIDEOS_SET_KEPT, videoId, kept),
+
+    /**
+     * @param {string[]} videoIds
+     * @returns {Promise<void>}
+     */
+    dismiss: (videoIds) => ipcRenderer.invoke(IpcChannels.REMOVED_VIDEOS_DISMISS, videoIds),
+
+    /**
+     * @param {() => void} handler called when videos are due for a check
+     * @returns {() => void}
+     */
+    onPending: (handler) => {
+      const listener = () => handler()
+      ipcRenderer.on(IpcChannels.REMOVED_VIDEOS_PENDING, listener)
+      return () => ipcRenderer.removeListener(IpcChannels.REMOVED_VIDEOS_PENDING, listener)
+    },
+
+    /**
+     * @param {() => void} handler called when the list changed
+     * @returns {() => void}
+     */
+    onUpdated: (handler) => {
+      const listener = () => handler()
+      ipcRenderer.on(IpcChannels.REMOVED_VIDEOS_UPDATED, listener)
+      return () => ipcRenderer.removeListener(IpcChannels.REMOVED_VIDEOS_UPDATED, listener)
     }
   },
 

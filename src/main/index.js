@@ -70,6 +70,7 @@ import { DEFAULT_SEARCH_ENGINES_SETTING } from '../searchEngines'
 import { LiveReminderManager } from './LiveReminderManager'
 import { requestVoiceOverTranslation } from './voiceOverTranslation'
 import { setupVideoMetadataCacheIpc } from './videoMetadataCache'
+import { setupRemovedVideosIpc } from './removedVideos'
 import { shouldAdvanceDockMediaSequence } from './dockMediaSession'
 import { setupStorageIpc } from './storage'
 import {
@@ -116,11 +117,12 @@ import { truncateSelectionForLabel } from '../renderer/helpers/selectionLabel'
 import { setupIpBlockRecoveryIpc } from './ipBlockRecovery'
 import { isSubscriptionAutoRefreshInProgress, setupSubscriptionAutoRefreshIpc } from './subscriptionAutoRefresh'
 import { setupCastIpc } from './castIpc'
-import { createUrlOpener, getDirectOpenUrl } from './openUrl'
+import { createAppRouteUrl, createUrlOpener, getDirectOpenUrl } from './openUrl'
 import { handleTrusted, isTrustedSender, onTrusted, sendToAppWindows } from './ipc'
 import { setupPlayerCacheIpc } from './playerCacheIpc'
 import { setupPowerSaveBlockerIpc } from './powerSaveBlockerIpc'
 import { setupScreenshotFolderIpc } from './screenshotFolderIpc'
+import { setupThumbnailSavingIpc } from './thumbnailSavingIpc'
 import { setupBackupIpc } from './backupIpc'
 import { setupLibraryNotices } from './libraryNotices'
 import { setupLiveReminderIpc } from './liveReminderIpc'
@@ -2722,6 +2724,12 @@ function runApp() {
   setupLiveReminderIpc(liveReminderManager)
 
   setupVideoMetadataCacheIpc({ getConfiguredApiServerUrl })
+  setupRemovedVideosIpc({
+    show: showUrlNotification,
+    getTranslator: getMainTranslator,
+    // System notifications open the page instead of the video, which may be gone
+    getAppUrl: (path, query) => createAppRouteUrl(ROOT_APP_URL, path, query)
+  })
 
   setupStorageIpc()
 
@@ -2832,6 +2840,7 @@ function runApp() {
   setupBackupIpc({ createBackupArchive, updateSettingFromMain, checkScheduledBackup })
 
   setupScreenshotFolderIpc()
+  setupThumbnailSavingIpc()
 
   setupIpBlockRecoveryIpc({ updateSettingFromMain })
 

@@ -154,6 +154,11 @@ Home Page:
   Familiar: "Velkendt"
   Balanced: "Balanceret"
   Explore: "Udforsk"
+  Hide saved videos: Skjul gemte videoer
+  Hide saved off: Fra
+  Hide saved favorites and Watch Later: Favoritter og Se senere
+  Hide saved all playlists: Alle playlister
+  Hide saved videos description: Gemte videoer påvirker stadig dine anbefalinger.
   Related to: "Relateret til {title}"
   More from: "Mere fra {channel}"
   Matches interest: "Matcher din interesse for {topic}"
@@ -503,7 +508,7 @@ Settings:
     Layout: Layout
     Playback Description: Standardindstillinger for afspiller, undertekster og indstillinger pr. kanal
     Subscriptions Description: Opdatering af feeds, notifikationer om nye videoer og RSS-feeds
-    Downloads Description: Downloadmappe, skabeloner og automatiske downloads
+    Downloads Description: Downloadmappe, skabeloner, automatiske downloads og miniaturebilleder
     Focus: Fokus
     Focus Description: Skjult indhold, visningsgrænser, påmindelser og forældrekontrol
     Add-ons: Tilføjelser
@@ -696,6 +701,9 @@ Settings:
       Language and Region: Sprog og område
       System: System
       Browsing: Browsing
+    Content Language:
+      Content Language: Indholdssprog
+      App Language: Appsprog
   Context Menu Search Settings:
     Context Menu Search Settings: Søgning i genvejsmenuen
     Description: Vælg, hvilke søgemaskiner der vises, når du højreklikker på markeret tekst. Søgninger åbnes i din standardbrowser.
@@ -1188,6 +1196,8 @@ Settings:
     Automatic Downloads No Channels: Abonner på en kanal, før du konfigurerer automatiske downloads.
     No Matching Automatic Download Channels: Ingen kanaler matcher din søgning.
     Automatic Downloads Livestreams: Livestreams
+    Automatic Downloads Save Thumbnails: Gem miniaturebilleder
+    No Media Download: Download ikke medier
     Minimum Duration Seconds: Mindste varighed (sekunder)
     Maximum Duration Seconds: Største varighed (sekunder)
     Minimum File Size MB: Mindste filstørrelse (MB)
@@ -1201,6 +1211,18 @@ Settings:
       Download Automatically Only: Download automatisk kun
       On Unmetered Networks: På netværk uden datamåling
       While Charging: Under opladning
+  Thumbnail Saving:
+    Thumbnail Saving: Miniaturebilleder
+    Enable: Aktivér lagring af miniaturebilleder
+    Folder: Mappe til miniaturebilleder
+    Folder Placeholder: Spørger ved første lagring
+    Ask Where To Save Description: Denne enhed spørger, hvor hvert miniaturebillede skal gemmes.
+    File Name Label: Filnavnsmønster
+    File Name Tooltip: Du kan bruge variablerne nedenfor. %c – kanalnavn. %v – videotitel. %i – video-ID. %Y – år (4 cifre). %M – måned (2 cifre). %D – dag (2 cifre). %H – time (2 cifre). %N – minut (2 cifre). %S – sekund (2 cifre). Datoen er, hvornår videoen blev udgivet, eller hvornår miniaturebilledet blev gemt, hvis det er ukendt.
+    Automatic Saving Description: Hvis du vil gemme miniaturebilleder af nye uploads automatisk, skal du slå Gem miniaturebilleder til for deres kanaler under Administrer automatiske downloads. Automatisk lagring kræver en mappe til miniaturebilleder.
+    Example:
+      Title: Videotitel
+      Channel: Kanalnavn
   External Software Settings:
     Create YouTube session: "Opret YouTube-session"
     YouTube session hint: "Log ind om nødvendigt, og gem sessionen. Vælg i indstillingerne, om den skal bruges til downloads, afspilning eller undertekster."
@@ -1354,6 +1376,7 @@ Settings:
     History Data: Gemte historikker
     Video Metadata Description: Gemmer tidligere titler, miniaturebilleder og beskrivelser for understøttede videoer. Gamle versioner kan ikke gendannes efter sletning.
     Video Metadata Effect: Gemte metadataversioner slettes permanent. Aktuelle videooplysninger kan stadig hentes igen.
+    Removed Videos Effect: "Fjernede videoer fundet i dine abonnementer slettes også, inklusive dem, du har beholdt."
     Watch History: Visningshistorik og statistik
     Watch History Description: Visningshistorikken registrerer sete videoer og afspilningsstatus. Visningsstatistikken gemmer daglige visningstotaler. Opbevaringsperioden gælder kun visningshistorikken.
     Clear Watch Statistics: Ryd visningsstatistik
@@ -1403,6 +1426,10 @@ Settings:
       Enable Twitch Page: Aktivér Twitch-siden
       Notify When Live: Giv besked, når fulgte Twitch-kanaler går live
       Auto Refresh Interval: Interval for automatisk opdatering af andre platforme
+    Track Removed Videos: Spor fjernede videoer
+    Notify About Removed Videos: Giv besked om fjernede videoer
+    Keep Removed Videos For: Behold fjernede videoer i
+    Show Removed Videos: Vis fjernede videoer
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Skjul sete videoer i søgning og anbefalinger"
     Hide Full Screen Video Title: Skjul videotitel i helt vindue eller fuld skærm
@@ -2347,6 +2374,7 @@ Video:
     Confirm Arguments Warning: "Nogle argumenter kan køre programmer eller overskrive filer. Fortsæt kun, hvis du selv har tilføjet dem."
     Run: "Kør"
     LaunchCanceledTemplate: "{externalPlayer} blev ikke åbnet"
+  Save Thumbnail: Gem miniaturebillede
 Playlist:
   Playlist Already Preloaded: "Alle videoer i playlisten er allerede forudindlæst"
   Playlist Preload Progress: "Forudindlæser videoer: {completed} af {requested}"
@@ -2628,6 +2656,7 @@ Tooltips:
     Proxy Videos Through Yattee Server: Videresender video- og lydstreams gennem serveren. Lad den være slået til, medmindre serveren deler din internetforbindelse, da YouTube kun leverer streams til den adresse, der anmodede om dem. Miniaturebilleder indlæses altid direkte fra YouTube.
     Notifications: Vælg, hvordan OpenTubeX giver dig besked om livestreams, nye uploads og automatiske downloads. Med System og i appen vises notifikationer i OpenTubeX, mens du bruger det, og ellers som systemnotifikationer, og klokken gemmer dem. Fra skjuler også notifikationsindstillingerne.
     Ignore System Haptics Setting: Vibrer ved lange tryk og bevægelser, selv når berøringsfeedback er slået fra i Androids indstillinger.
+    Content Language: Det sprog, YouTube oversætter videotitler og -beskrivelser til, hvis de har en oversættelse, og bruger til datoer og antal. Gælder kun den lokale API.
   Proxy Settings:
     IP Block Recovery Script Path: Stien til den scriptfil, der skal køres, når der registreres en IP-blokering. OpenTubeX venter på, at den bliver færdig, og genindlæser derefter videoen. Hvis reservekilden er slået til, køres scriptet kun, når den også mislykkes.
   Player Settings:
@@ -2711,6 +2740,7 @@ Tooltips:
     Platforms Auto Refresh Interval: Hvor ofte OpenTubeX automatisk opdaterer de kanaler, du følger på andre platforme, mens appen er åben.
     Enable Twitch Page: Lader dig åbne Twitch-siden fra navigationen og kommandopaletten. Her kan du gennemse populære kategorier og live kanaler og søge på Twitch.
     Twitch Notify When Live: Giver dig besked, når en af dine fulgte Twitch-kanaler begynder at streame. OpenTubeX tjekker hvert par minutter, mens den er åben, og også mens den er lukket, hvis den opdaterer abonnementer da.
+    Track Removed Videos: Når en video forsvinder fra de seneste uploads fra en kanal, du abonnerer på, tjekker OpenTubeX den to gange og viser den under Fjernede videoer, hvis den er slettet, gjort privat, gjort ikke-noteret eller ikke længere er tilgængelig. Den kan kun opdage videoer, som feedene har vist før, mens de er blandt kanalens seneste uploads. Kræver metadatahistorikken, som slås til sammen med den. Historikken gemmer deres titler og miniaturebilleder, og når den ryddes, ryddes de fjernede videoer også.
   Theme Settings:
     Toggle Playback With Tab Icon: Et klik på ikonet for en fane med en video, der afspilles eller er sat på pause, sætter den på pause eller genoptager den uden at skifte til fanen.
     Only Show Important Notifications: Skjuler notifikationer i appen, der kun bekræfter en handling eller oplyser en status, herunder dem, der tilbyder Fortryd. Fejl, advarsler, påmindelser, du har oprettet, og notifikationer, der beder dig træffe et valg, såsom opdateringsforespørgsler, vises stadig. Fremskridt for baggrundshandlinger, såsom opdatering af abonnementer, vises i den globale statuslinje i stedet for som en notifikation. Systemnotifikationer påvirkes ikke.
@@ -2811,6 +2841,7 @@ CommandPalette:
     Active Profile: Dette er den aktive profil
     Video: Åbn en video først
 Downloads:
+  Unsupported yt-dlp Option: 'Denne yt-dlp-indstilling er ikke tilladt: {option}'
   Customize Download: 'Tilpas…'
   Download Started: 'Begyndte at downloade "{title}"'
   Already Downloading: '"{title}" downloades allerede'
@@ -3246,3 +3277,31 @@ Invidious:
     Unreachable: Kunne ikke nå Invidious-instansen ({instance}). Den kan være nede eller blokere din forbindelse. Prøv en anden instans i Indstillinger → Avanceret.
     Unreachable Web: Kunne ikke nå Invidious-instansen ({instance}). Den kan være nede, blokere din forbindelse (f.eks. en VPN) eller mangle CORS-headere. Prøv en anden instans i Indstillinger → Avanceret.
     Server error: Invidious-instansen ({instance}) returnerede en fejl (HTTP {status}).
+Thumbnail Saved: Gemt miniaturebillede
+Thumbnail Save Failed: Miniaturebilledet kunne ikke gemmes. {error}
+Thumbnail File Not Found: Det gemte miniaturebillede blev ikke fundet.
+Automatic Thumbnail Save Failed: Miniaturebilledet til "{title}" kunne ikke gemmes
+Removed Videos:
+  Removed Videos: Fjernede videoer
+  Description: Videoer, der er forsvundet fra de seneste uploads fra dine abonnementer, med det, OpenTubeX fandt, da det tjekkede dem. Videoer, du beholder, bliver efter opbevaringsperioden.
+  Tracking Off: Sporing af fjernede videoer er slået fra.
+  Open Settings: Åbn indstillinger
+  Empty: Ingen fjernede videoer fundet endnu
+  Empty Filter Message: Ingen fjernede videoer matcher disse filtre.
+  Status Filter: Status
+  All Statuses: Alle statusser
+  Detected Filter: Registreret
+  Detected: Registreret {date}
+  Last Seen: Sidst set {date}
+  Keep: Behold
+  Statuses:
+    Deleted: Slettet
+    Private: Privat
+    Unlisted: Ikke noteret
+    Unavailable: Ikke længere tilgængelig
+    Unverified: Kunne ikke bekræftes
+  Notifications:
+    Deleted: "{channel} slettede en video"
+    Private: "{channel} gjorde en video privat"
+    Unlisted: "{channel} gjorde en video ikke-noteret"
+    Unavailable: En video fra {channel} er ikke længere tilgængelig

@@ -152,6 +152,11 @@ Home Page:
   Familiar: "熟悉内容"
   Balanced: "均衡"
   Explore: "探索"
+  Hide saved videos: 隐藏已保存的视频
+  Hide saved off: 关闭
+  Hide saved favorites and Watch Later: 收藏和稍后观看
+  Hide saved all playlists: 所有播放列表
+  Hide saved videos description: 已保存的视频仍会影响你的推荐。
   Related to: "与 {title} 相关"
   More from: "来自 {channel} 的更多内容"
   Matches interest: "符合你对 {topic} 的兴趣"
@@ -492,7 +497,7 @@ Settings:
     Layout: 布局
     Playback Description: 播放器默认设置、字幕和按频道设置
     Subscriptions Description: 订阅源刷新、新视频通知和 RSS 订阅源
-    Downloads Description: 下载文件夹、模板和自动下载
+    Downloads Description: 下载文件夹、模板、自动下载和缩略图
     Focus: 专注
     Focus Description: 隐藏的内容、观看限制、提醒和家长控制
     Add-ons: 扩展功能
@@ -685,6 +690,9 @@ Settings:
       Language and Region: 语言和地区
       System: 系统
       Browsing: 浏览
+    Content Language:
+      Content Language: 内容语言
+      App Language: 应用语言
   Context Menu Search Settings:
     Context Menu Search Settings: 右键菜单搜索
     Description: 选择右键单击所选文本时显示的搜索引擎。搜索结果会在默认浏览器中打开。
@@ -1164,6 +1172,8 @@ Settings:
     Automatic Downloads No Channels: 请先订阅频道，再配置自动下载。
     No Matching Automatic Download Channels: 没有与搜索条件匹配的频道。
     Automatic Downloads Livestreams: 直播
+    Automatic Downloads Save Thumbnails: 保存缩略图
+    No Media Download: 不下载媒体
     Minimum Duration Seconds: 最短时长（秒）
     Maximum Duration Seconds: 最长时长（秒）
     Minimum File Size MB: 最小文件大小（MB）
@@ -1177,6 +1187,18 @@ Settings:
       Download Automatically Only: 仅在以下情况自动下载
       On Unmetered Networks: 不按流量计费的网络
       While Charging: 充电时
+  Thumbnail Saving:
+    Thumbnail Saving: 缩略图
+    Enable: 启用缩略图保存
+    Folder: 缩略图文件夹
+    Folder Placeholder: 首次保存时询问
+    Ask Where To Save Description: 此设备会在每次保存缩略图时询问保存位置。
+    File Name Label: 文件名模式
+    File Name Tooltip: 你可以使用下面的变量。 %c 频道名称。 %v 视频标题。 %i 视频 ID。 %Y 年份 4 位数。 %M 月份 2 位数。 %D 天 2 位数。 %H 小时 2 位数。 %N 分钟 2 位数。 %S 秒 2 位数。日期为视频的发布时间；如果未知，则为缩略图的保存时间。
+    Automatic Saving Description: 要自动保存新上传视频的缩略图，请在“管理自动下载”中为相应频道开启“保存缩略图”。自动保存需要设置缩略图文件夹。
+    Example:
+      Title: 视频标题
+      Channel: 频道名称
   External Software Settings:
     Create YouTube session: "创建 YouTube 会话"
     YouTube session hint: "如有需要，请登录并保存会话。在设置中选择是否将其用于下载、播放或字幕。"
@@ -1330,6 +1352,7 @@ Settings:
     History Data: 已存储的历史记录
     Video Metadata Description: 存储受支持视频的旧标题、缩略图和说明。删除后无法重新创建旧版本。
     Video Metadata Effect: 已保存的元数据版本将被永久删除，仍可重新获取当前视频详情。
+    Removed Videos Effect: "在你的订阅中发现的已移除视频也会被删除，包括你保留的视频。"
     Watch History: 观看历史记录和统计数据
     Watch History Description: 观看历史记录会记录看过的视频和播放进度，观看统计会存储每天的观看总时长。保留期限仅适用于观看历史记录。
     Clear Watch Statistics: 清除观看统计
@@ -1378,6 +1401,10 @@ Settings:
       Enable Twitch Page: 启用 Twitch 页面
       Notify When Live: 关注的 Twitch 频道开播时通知
       Auto Refresh Interval: 其他平台自动刷新间隔
+    Track Removed Videos: 跟踪已移除的视频
+    Notify About Removed Videos: 已移除视频通知
+    Keep Removed Videos For: 已移除视频保留时长
+    Show Removed Videos: 显示已移除的视频
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "在搜索和推荐中隐藏已观看的视频"
     Hide Full Screen Video Title: 在全窗口或全屏时隐藏视频标题
@@ -2264,6 +2291,7 @@ Video:
     Confirm Arguments Warning: "某些参数可以运行程序或覆盖文件。仅当这些参数是你自己添加的时才继续。"
     Run: "运行"
     LaunchCanceledTemplate: "未打开 {externalPlayer}"
+  Save Thumbnail: 保存缩略图
 Playlist:
   Playlist Already Preloaded: "播放列表中的所有视频均已预加载"
   Playlist Preload Progress: "正在预加载视频：{completed}/{requested}"
@@ -2539,6 +2567,7 @@ Tooltips:
     Proxy Videos Through Yattee Server: 通过服务器中转视频和音频流。除非服务器与你使用同一个互联网连接，否则请保持开启，因为 YouTube 只向请求流的地址提供流。缩略图始终直接从 YouTube 加载。
     Notifications: 选择 OpenTubeX 如何通知你直播、新上传内容和自动下载。选择“系统和应用内”时，使用 OpenTubeX 期间通知显示在应用内，其他时候显示为系统通知，并保存在铃铛中。“关闭”还会隐藏通知选项。
     Ignore System Haptics Setting: 即使在 Android 设置中关闭了触摸反馈，长按和手势时也会振动。
+    Content Language: YouTube 将视频标题和说明翻译成的语言（如有翻译），也用于日期和数量。仅适用于本地 API。
   Proxy Settings:
     IP Block Recovery Script Path: 检测到 IP 被封锁时要运行的脚本文件路径。OpenTubeX 会等待脚本运行完毕，然后重新加载视频。如果启用了备用方案，则仅在备用方案也失败时运行脚本。
   Player Settings:
@@ -2621,6 +2650,7 @@ Tooltips:
     Platforms Auto Refresh Interval: 应用打开时 OpenTubeX 自动刷新你在其他平台上关注的频道的频率。
     Enable Twitch Page: 允许你从导航和命令面板打开 Twitch 页面。你可以在该页面浏览热门分类和直播频道，并搜索 Twitch。
     Twitch Notify When Live: 你关注的某个 Twitch 频道开播时通知你。OpenTubeX 打开时每隔几分钟检查一次；关闭时如果仍会刷新订阅，也会检查。
+    Track Removed Videos: 当某个视频从已订阅频道的最新上传中消失时，OpenTubeX 会检查两次；如果该视频已被删除、设为私密、设为不公开列出或已不可用，就会将其列入“已移除的视频”。它只能发现之前在订阅源中出现过、且仍在该频道最新上传之列的视频。需要元数据历史记录，开启此选项时会一并开启。元数据历史记录会保留视频的标题和缩略图，清除它也会清除已移除的视频。
   Theme Settings:
     Toggle Playback With Tab Icon: 点击正在播放或已暂停视频的标签页图标，即可暂停或继续播放，而无需切换到该标签页。
     Only Show Important Notifications: 隐藏仅用于确认操作或报告状态的应用内通知，包括提供撤销的通知。错误、警告、你设置的提醒以及需要你做出决定的通知（如更新提示）仍会显示。后台操作（如刷新订阅）的进度会显示在全局进度条中，而不是通知中。系统通知不受影响。
@@ -2715,6 +2745,7 @@ CommandPalette:
     Active Profile: 这是当前活动配置文件
     Video: 请先打开一个视频
 Downloads:
+  Unsupported yt-dlp Option: '不允许使用此 yt-dlp 选项：{option}'
   Customize Download: '自定义…'
   Download Started: '已开始下载“{title}”'
   Already Downloading: '“{title}”已在下载中'
@@ -3149,3 +3180,31 @@ Invidious:
     Unreachable: 无法连接到 Invidious 实例（{instance}）。该实例可能已离线或屏蔽了你的连接。请在“设置 → 高级”中尝试其他实例。
     Unreachable Web: 无法连接到 Invidious 实例（{instance}）。该实例可能已离线、屏蔽了你的连接（例如 VPN）或缺少 CORS 响应头。请在“设置 → 高级”中尝试其他实例。
     Server error: Invidious 实例（{instance}）返回了错误（HTTP {status}）。
+Thumbnail Saved: 已保存缩略图
+Thumbnail Save Failed: 无法保存缩略图。{error}
+Thumbnail File Not Found: 找不到已保存的缩略图。
+Automatic Thumbnail Save Failed: 无法保存“{title}”的缩略图
+Removed Videos:
+  Removed Videos: 已移除的视频
+  Description: 从你订阅频道的最新上传中消失的视频，以及 OpenTubeX 检查它们时的结果。你保留的视频在保留期过后仍会保留。
+  Tracking Off: 已关闭跟踪已移除的视频。
+  Open Settings: 打开设置
+  Empty: 尚未发现已移除的视频
+  Empty Filter Message: 没有符合这些筛选条件的已移除视频。
+  Status Filter: 状态
+  All Statuses: 所有状态
+  Detected Filter: 发现时间
+  Detected: 发现于 {date}
+  Last Seen: 最后一次看到于 {date}
+  Keep: 保留
+  Statuses:
+    Deleted: 已删除
+    Private: 私密
+    Unlisted: 不公开列出
+    Unavailable: 已不可用
+    Unverified: 无法验证
+  Notifications:
+    Deleted: "{channel} 删除了一个视频"
+    Private: "{channel} 将一个视频设为私密"
+    Unlisted: "{channel} 将一个视频设为不公开列出"
+    Unavailable: "{channel} 的一个视频已不可用"
