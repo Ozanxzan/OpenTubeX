@@ -136,21 +136,50 @@ export async function forwardToUpstream(request, env, options = {}) {
   // Let the runtime decode the body, so the response can be re-emitted as-is.
   requestHeaders.delete('accept-encoding')
 
-  /** @type {RequestInit} */
-  const init = {
-    method: request.method,
-    headers: requestHeaders,
-    redirect: options.followRedirects ? 'follow' : 'manual',
-  }
-  if (request.method !== 'GET' && request.method !== 'HEAD') {
-    // Read the body first: runtimes disagree on whether a stream body needs a
-    // `duplex` option, and these bodies are small form posts and JSON.
-    init.body = await request.arrayBuffer()
-  }
+  // The Invidious instance redirects manifest and image requests to its
+  // companion host, and that host rejects non-browser User-Agents with 403.
+  // The runtime's fetch does not carry the incoming User-Agent across that
+  // redirect, so set an explicit browser User-Agent and follow redirects by
+  // hand, re-applying it on every hop.
+  const incomingUA = request.headers.get('user-agent') ?? ''
+  requestHeaders.set(
+    'User-Agent',
+    /Mozilla\/\d/.test(incomingUA)
+      ? incomingUA
+      : 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
+  )
 
+  // Read the body first: runtimes disagree on whether a stream body needs a
+  // `duplex` option, and these bodies are small form posts and JSON.
+  let body = (request.method !== 'GET' && request.method !== 'HEAD')
+    ? await request.arrayBuffer()
+    : undefined
+  let method = request.method
+  let target = targetUrl
   let upstreamResponse
   try {
-    upstreamResponse = await fetch(targetUrl, init)
+    for (let hop = 0; hop <= 5; hop++) {
+      /** @type {RequestInit} */
+      const init = {
+        method,
+        headers: requestHeaders,
+        redirect: 'manual',
+      }
+      if (body !== undefined) {
+        init.body = body
+      }
+      upstreamResponse = await fetch(target, init)
+      const location = upstreamResponse.headers.get('location')
+      const redirectStatuses = [301, 302, 303, 307, 308]
+      if (!options.followRedirects || !redirectStatuses.includes(upstreamResponse.status) || !location) {
+        break
+      }
+      target = new URL(location, target).toString()
+      if (upstreamResponse.status === 303 || ((upstreamResponse.status === 301 || upstreamResponse.status === 302) && method === 'POST')) {
+        method = 'GET'
+        body = undefined
+      }
+    }
   } catch (error) {
     return errorResponse(`Invidious upstream unreachable: ${error.message}`, 502, request)
   }
