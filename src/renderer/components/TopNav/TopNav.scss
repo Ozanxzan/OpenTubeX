@@ -257,6 +257,11 @@
     }
 
     .logoText {
+      /* The Nazuaf wordmark stays visible on phones too: unlike the
+         OpenTubeX wordmark, it is not hidden below 680px or in the phone
+         layout (this rule's higher specificity beats
+         `.phoneLayout .logoText`). When the phone search opens, the whole
+         side hides as usual, so the field still gets the full width. */
       align-items: center;
       /* stylelint-disable-next-line declaration-no-important */
       background-color: transparent !important;
@@ -273,10 +278,6 @@
       mask-image: none !important;
       position: relative;
       inset-block-start: 1px;
-
-      @media only screen and (width <= 680px) {
-        display: none;
-      }
     }
   }
 }
