@@ -319,7 +319,8 @@ async function assertRecordedEntry(remote, scale, trigger, diagnostics = {}) {
       }
       if (fixture.width <= 60) continue
       assert.ok(fixture.width / fixture.height < 2.5,
-        `native entry clipped the video at ${time.toFixed(3)}s: ${fixture.width}x${fixture.height}`)
+        `native entry clipped the video at ${time.toFixed(3)}s: ${fixture.width}x${fixture.height}; ` +
+        `diagnostics=${JSON.stringify({ duration: Number(duration.toFixed(3)), enteredAt, ...diagnostics })}`)
       pipFrames++
       enteredAt ??= time
       // Geometry stays checked throughout the capture. Follow the playing
@@ -386,7 +387,13 @@ function waitForStableVideo() {
   }))).toBe(true)
 }
 
-for (const [scale, trigger, scroll] of [[100, 'button'], [125, 'home'], [100, 'home', 'pinned']]) {
+// The pinned entry runs before the tests that double-tap the PiP window. A
+// double tap leaves Android's saved PiP position stale, so the next automatic
+// entry lands there and Android then moves the window. A move that starts
+// before the app has redrawn at the PiP size shows the app's last full-window
+// frame, cropped to the window's corner. Only the enlarged entry, which tests
+// reusing the double-tapped size, enters after a double tap.
+for (const [scale, trigger, scroll] of [[100, 'home', 'pinned'], [100, 'button'], [125, 'home']]) {
   const label = scroll ? `${trigger}-${scroll}` : trigger
   test(`native PiP preserves the real inline player at ${scale}% UI scale through ${label}`, { skip: !enabled }, async () => {
     await page.evaluate(scale => document.querySelector('#app').__vue_app__.config.globalProperties.$store.commit('setUiScale', scale), scale)
@@ -423,10 +430,38 @@ for (const [scale, trigger, scroll] of [[100, 'button'], [125, 'home'], [100, 'h
       let videoCallback
       let lastVideoNow = null
       const videoGaps = { inlineMaxMs: 0, enteringMaxMs: 0, pipMaxMs: 0, pipFrames: 0 }
+      // A failure shows when the page's video stopped presenting frames, and
+      // what the renderer's main thread did meanwhile: each long animation
+      // frame with its style and layout time and the scripts that ran in it.
+      // Times are epoch milliseconds, like recordStartedAt.
+      const stalls = []
+      const longFrames = []
+      const epoch = time => Math.round(performance.timeOrigin + time)
+      const longFrameObserver = new PerformanceObserver(list => {
+        for (const entry of list.getEntries()) {
+          if (entry.duration < 100) continue
+          longFrames.push({
+            at: epoch(entry.startTime),
+            duration: Math.round(entry.duration),
+            blocking: Math.round(entry.blockingDuration),
+            styleAndLayoutAt: entry.styleAndLayoutStart ? Math.round(entry.styleAndLayoutStart - entry.startTime) : null,
+            renderAt: entry.renderStart ? Math.round(entry.renderStart - entry.startTime) : null,
+            scripts: entry.scripts.slice(0, 5).map(script => ({
+              // A media element's invoker names its data: URL source
+              invoker: script.invoker.replace(/\[src=data:[^\]]*\]/, '[src=data:…]').slice(0, 80),
+              source: `${script.sourceURL.split('/').pop()}:${script.sourceFunctionName}:${script.sourceCharPosition}`,
+              duration: Math.round(script.duration),
+              forcedStyleAndLayout: Math.round(script.forcedStyleAndLayoutDuration),
+            })),
+          })
+        }
+      })
+      longFrameObserver.observe({ type: 'long-animation-frame' })
       const trackVideo = now => {
         if (lastVideoNow !== null) {
           const gap = Math.round(now - lastVideoNow)
           const entering = document.body.classList.contains('androidPictureInPictureEntering')
+          if (gap > 150) stalls.push({ at: epoch(lastVideoNow), gap, phase: active ? 'pip' : entering ? 'entering' : 'inline' })
           if (active) {
             videoGaps.pipFrames++
             if (gap > videoGaps.pipMaxMs) videoGaps.pipMaxMs = gap
@@ -440,11 +475,33 @@ for (const [scale, trigger, scroll] of [[100, 'button'], [125, 'home'], [100, 'h
         videoCallback = video.requestVideoFrameCallback(trackVideo)
       }
       videoCallback = video.requestVideoFrameCallback(trackVideo)
-      const onPip = event => { nativeSize = [event.windowWidth, event.windowHeight]; if (!event.transitioning) { active = event.active; returned ||= !event.active } }
+      // The media element's own events tell a decoder that ran dry (waiting,
+      // then playing) from a reloaded pipeline (emptied, loadstart), and its
+      // playback quality whether the decoder dropped frames.
+      const mediaEvents = []
+      const onMedia = event => {
+        const quality = video.getVideoPlaybackQuality()
+        mediaEvents.push({
+          at: Date.now(),
+          type: event.type,
+          currentTime: Number(video.currentTime.toFixed(3)),
+          readyState: video.readyState,
+          frames: [quality.totalVideoFrames, quality.droppedVideoFrames],
+        })
+      }
+      const mediaTypes = ['waiting', 'stalled', 'playing', 'pause', 'seeking', 'seeked', 'emptied', 'loadstart', 'suspend', 'ratechange']
+      for (const type of mediaTypes) video.addEventListener(type, onMedia)
+      const pipEvents = []
+      const onPip = event => {
+        nativeSize = [event.windowWidth, event.windowHeight]
+        pipEvents.push({ at: Date.now(), active: event.active, transitioning: event.transitioning, size: nativeSize })
+        if (!event.transitioning) { active = event.active; returned ||= !event.active }
+      }
       window.addEventListener('opentubex:android-pip', onPip)
       const track = () => {
         const rect = video.getBoundingClientRect()
         frames.push({
+          at: Date.now(),
           active,
           returned,
           returning,
@@ -464,11 +521,26 @@ for (const [scale, trigger, scroll] of [[100, 'button'], [125, 'home'], [100, 'h
       }
       track()
       window.__pipLifecycleFrames = frames
-      window.__pipVideoGaps = () => ({ ...videoGaps })
+      // Report the stalls and long frames between two epoch times, which a
+      // failure sets around entry.
+      window.__pipVideoGaps = (from = -Infinity, to = Infinity) => {
+        const within = entry => entry.at >= from && entry.at <= to
+        const quality = video.getVideoPlaybackQuality()
+        return {
+          ...videoGaps,
+          pipEvents,
+          stalls: stalls.filter(within),
+          longFrames: longFrames.filter(within),
+          mediaEvents: mediaEvents.filter(within),
+          frames: [quality.totalVideoFrames, quality.droppedVideoFrames],
+        }
+      }
       window.__beginPipReturn = () => { returning = true }
       window.__stopPipLifecycleTrace = () => {
         cancelAnimationFrame(frame)
         if (videoCallback !== undefined) video.cancelVideoFrameCallback(videoCallback)
+        longFrameObserver.disconnect()
+        for (const type of mediaTypes) video.removeEventListener(type, onMedia)
         window.removeEventListener('opentubex:android-pip', onPip)
         delete window.__pipLifecycleFrames
         delete window.__pipVideoGaps
@@ -556,8 +628,12 @@ for (const [scale, trigger, scroll] of [[100, 'button'], [125, 'home'], [100, 'h
       // Keep recording until the native samples confirm entry, rather than
       // letting a wall-clock deadline expire while a busy emulator starts up.
       await stopRecording()
-      const videoGaps = await page.evaluate(() => window.__pipVideoGaps?.() ?? null)
+      // From before the trigger to the end of the entry assertions' first four seconds
+      const videoGaps = await page.evaluate(([from, to]) => window.__pipVideoGaps?.(from, to) ?? null,
+        [recordStartedAt + triggerAtMs - 2000, recordStartedAt + screencapStartedAtMs + 4000])
       await assertRecordedEntry(remote, scale, label, {
+        // Epoch of the recording's start, to place the page's timestamps on it.
+        recordStartedAt,
         triggerAtMs,
         pipReadyAtMs,
         screencapStartedAtMs,

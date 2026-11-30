@@ -243,10 +243,29 @@
                     <CapacitorTabPreview :tab="tab" />
                     <span class="capacitorPhoneTabTitle">
                       <span
-                        v-if="tab.isLoading"
-                        class="tabLoadingDot"
-                        aria-hidden="true"
-                      />
+                        v-if="tab.isLoading || (showTabIcons && (getTabAvatarUrl(tab) || getTabPageIcon(tab)))"
+                        class="capacitorPhoneTabIcon"
+                      >
+                        <span
+                          v-if="tab.isLoading"
+                          class="tabLoadingDot"
+                          aria-hidden="true"
+                        />
+                        <FtRetryImage
+                          v-else-if="getTabAvatarUrl(tab)"
+                          :fallback-icon="getTabPageIcon(tab) || ['fas', 'display']"
+                          :src="getTabAvatarUrl(tab)"
+                          class="capacitorPhoneTabAvatar"
+                          alt=""
+                          loading="lazy"
+                          draggable="false"
+                        />
+                        <FtIcon
+                          v-else-if="getTabPageIcon(tab)"
+                          :icon="getTabPageIcon(tab)"
+                          aria-hidden="true"
+                        />
+                      </span>
                       <FtIcon
                         v-if="tab.isIncognito"
                         :icon="['fas', 'user-secret']"
@@ -394,7 +413,28 @@
                         @click="openOtherDeviceSession({ ...activeOtherDeviceSession, tabs: [tab] })"
                       >
                         <CapacitorTabPreview :tab="tab" />
-                        <span dir="auto">{{ tab.title || tab.url }}</span>
+                        <span class="capacitorPhoneSyncedTabTitle">
+                          <span
+                            v-if="showTabIcons && (getTabAvatarUrl(tab) || getTabPageIcon(tab))"
+                            class="capacitorPhoneTabIcon"
+                          >
+                            <FtRetryImage
+                              v-if="getTabAvatarUrl(tab)"
+                              :fallback-icon="getTabPageIcon(tab) || ['fas', 'display']"
+                              :src="getTabAvatarUrl(tab)"
+                              class="capacitorPhoneTabAvatar"
+                              alt=""
+                              loading="lazy"
+                              draggable="false"
+                            />
+                            <FtIcon
+                              v-else-if="getTabPageIcon(tab)"
+                              :icon="getTabPageIcon(tab)"
+                              aria-hidden="true"
+                            />
+                          </span>
+                          <span dir="auto">{{ tab.title || tab.url }}</span>
+                        </span>
                       </button>
                     </div>
                   </article>
@@ -616,8 +656,9 @@ import { createAndroidBackSlidePreview } from '../../helpers/androidBackSlide'
 import { formatDeviceSessionLabel, shouldShowOtherDeviceSessions } from '../../helpers/sync-sessions'
 import { showToast } from '../../helpers/utils'
 import { getCapacitorTabService } from '../../tabs/CapacitorTabService'
-import { getSyncedTabPreview } from '../../tabs/tabPreview'
+import { getSyncedTabPreview, getTabAvatarUrl, getTabPageIcon } from '../../tabs/tabPreview'
 import FtPrompt from '../FtPrompt/FtPrompt.vue'
+import FtRetryImage from '../FtRetryImage.vue'
 import { prepareForTabOrganizer } from '../../tabs/capacitorTabPreviews'
 import CapacitorTabPreview from './CapacitorTabPreview.vue'
 import { lockBodyScroll, unlockBodyScroll } from '../FtPrompt/scrollLock'
@@ -627,7 +668,6 @@ import { useCapacitorTabActions } from './useCapacitorTabActions'
 import { useHoldAction } from './useHoldAction'
 import { getTabGridReorder } from './tabGridReorder'
 import { getTabNavigationService } from '../../tabs/TabNavigationService'
-import { getTabPageIcon } from '../../tabs/tabPageIcon'
 import { multipleTabsActionConfirmationKey } from '../../tabs/multipleTabsActionConfirmation'
 
 const props = defineProps({
@@ -688,6 +728,7 @@ if (process.env.IS_CAPACITOR && !process.env.IS_IOS) {
   })
 }
 const tabs = computed(() => store.getters.getTabs)
+const showTabIcons = computed(() => store.getters.getShowTabIcons)
 const normalizedSearchQuery = computed(() => searchQuery.value.trim().toLocaleLowerCase(locale.value))
 const visibleTabs = computed(() => {
   const needle = normalizedSearchQuery.value
@@ -758,6 +799,7 @@ let swipeElement = null
 const pendingSwipeCloses = new Map()
 let swipeCloseQueue = Promise.resolve()
 let holdTimer = null
+let holdFrame = null
 let activatedTouchPointerId = null
 let pendingTouchTabId = null
 let dropTimer = null
@@ -864,17 +906,24 @@ const {
 
 let disposed = false
 function openSwitcher() {
-  if (organizerSwipe.begin()) organizerSwipe.finish(0, false, true)
+  if (organizerSwipe.begin(true)) organizerSwipe.finish(0, false, true)
 }
 
 // The header owns pointer capture and direction locking. This component owns
 // the destination geometry and only becomes modal after the gesture commits.
 let organizerTransition = null
+// Set once the organizer has been modal, after which it needs no prewarm.
+let organizerHasOpened = false
 // How far prewarm() opens the organizer: the organizer shows at 1% opacity and
 // the page shrinks by less than a pixel.
 const PREWARM_PROGRESS = 0.0018
 const organizerSwipe = {
-  begin() {
+  /**
+   * @param {boolean} [committed] Opens the organizer without a gesture that
+   *   could still cancel it, so it is modal from the start instead of turning
+   *   modal (and restyling) once the gesture commits.
+   */
+  begin(committed = false) {
     // A real opening takes over from the prewarm.
     if (organizerTransition?.prewarm) organizerSwipe.cancel()
     if (!props.enabled || open.value || organizerTransition || disposed) return false
@@ -884,7 +933,7 @@ const organizerSwipe = {
     const state = { distance: 0, height: window.innerHeight, animation: null, ready: null, restoreScroll: null, committed: false }
     organizerTransition = state
     window.addEventListener('resize', organizerSwipe.resize)
-    organizerGesture.value = true
+    organizerGesture.value = !committed
     skipDialogTransition.value = true
     activeView.value = 'open'
     state.ready = (async () => {
@@ -967,7 +1016,9 @@ const organizerSwipe = {
    * Pro, so the app does that once while idle instead.
    */
   async prewarm() {
-    if (!organizerSwipe.begin()) return
+    // A slow phone can reach its idle startup work after the user has
+    // opened the organizer, which has drawn it already.
+    if (organizerHasOpened || !organizerSwipe.begin()) return
     const state = organizerTransition
     state.prewarm = true
     await state.ready
@@ -1280,6 +1331,36 @@ function tabCardStyle(tabId) {
   return undefined
 }
 
+function holdTab(tabId, target, pointerId) {
+  dragRects = Array.from(openTabsContentRef.value.querySelectorAll('.capacitorPhoneTabRow')).map(row => {
+    const rect = row.getBoundingClientRect()
+    const id = row.querySelector('[data-tab-id]').dataset.tabId
+    return {
+      id,
+      left: rect.left,
+      top: rect.top,
+      width: rect.width,
+      height: rect.height,
+      isPinned: tabs.value.find(tab => tab.id === id).isPinned === true,
+    }
+  })
+  // Filtered rows hide their neighbors, so reordering waits for the full list.
+  if (normalizedSearchQuery.value.length > 0) {
+    openTabActions(tabId)
+    lightHaptic()
+    return
+  }
+  dragScrollStart = openTabsScrollRef.value.scrollTop
+  const viewport = openTabsScrollRef.value
+  const contentBottom = openTabsContentRef.value.getBoundingClientRect().bottom
+  dragMaximumScrollTop = Math.max(0, contentBottom - viewport.getBoundingClientRect().top +
+    dragScrollStart + Number.parseFloat(getComputedStyle(viewport).paddingBottom) - viewport.clientHeight)
+  drag.ready = true
+  target?.setPointerCapture(pointerId)
+  openTabActions(tabId)
+  lightHaptic()
+}
+
 function startTabGesture(event, tabId) {
   activatedTouchPointerId = null
   pendingTouchTabId = null
@@ -1297,34 +1378,15 @@ function startTabGesture(event, tabId) {
   drag.currentY = event.clientY
   const target = event.target.closest('.capacitorPhoneTabTarget')
   holdTimer = window.setTimeout(() => {
+    // A busy page, such as one still settling the organizer's opening, can
+    // run this timer before a release that came well before it. The page
+    // handles waiting input before its next frame, so hold only if the
+    // touch is still down then.
     holdTimer = null
-    dragRects = Array.from(openTabsContentRef.value.querySelectorAll('.capacitorPhoneTabRow')).map(row => {
-      const rect = row.getBoundingClientRect()
-      const id = row.querySelector('[data-tab-id]').dataset.tabId
-      return {
-        id,
-        left: rect.left,
-        top: rect.top,
-        width: rect.width,
-        height: rect.height,
-        isPinned: tabs.value.find(tab => tab.id === id).isPinned === true,
-      }
+    holdFrame = requestAnimationFrame(() => {
+      holdFrame = null
+      holdTab(tabId, target, event.pointerId)
     })
-    // Filtered rows hide their neighbors, so reordering waits for the full list.
-    if (normalizedSearchQuery.value.length > 0) {
-      openTabActions(tabId)
-      lightHaptic()
-      return
-    }
-    dragScrollStart = openTabsScrollRef.value.scrollTop
-    const viewport = openTabsScrollRef.value
-    const contentBottom = openTabsContentRef.value.getBoundingClientRect().bottom
-    dragMaximumScrollTop = Math.max(0, contentBottom - viewport.getBoundingClientRect().top +
-      dragScrollStart + Number.parseFloat(getComputedStyle(viewport).paddingBottom) - viewport.clientHeight)
-    drag.ready = true
-    target?.setPointerCapture(event.pointerId)
-    openTabActions(tabId)
-    lightHaptic()
   }, TAB_HOLD_DELAY)
 
   const tab = tabs.value.find(candidate => candidate.id === tabId)
@@ -1486,6 +1548,8 @@ function resetTabDrag() {
   dragDirty = false
   window.clearTimeout(holdTimer)
   holdTimer = null
+  cancelAnimationFrame(holdFrame)
+  holdFrame = null
   drag.tabId = null
   drag.pointerId = null
   drag.ready = false
@@ -1697,6 +1761,7 @@ watch(() => open.value && !organizerGesture.value, modal => {
     lockBodyScroll()
     modalLocked = true
     organizerWasModal = true
+    organizerHasOpened = true
     store.commit('addOpenPrompt', promptId)
     if (showSyncedTabsView.value) {
       store.dispatch('refreshSyncServerDevices').catch(error => {

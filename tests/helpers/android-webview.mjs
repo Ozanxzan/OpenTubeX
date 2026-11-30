@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process'
 import { setTimeout as delay } from 'node:timers/promises'
-import { chromium } from '@playwright/test'
+import { chromium, expect } from '@playwright/test'
 import { appPage } from './android-app-page.mjs'
 
 /** The app's package, read when called, since the script runner sets it from the APK after importing this. */
@@ -79,6 +79,33 @@ export async function connectAndroidApp() {
     await session.send('Emulation.setCPUThrottlingRate', { rate })
   }
   return { browser, page }
+}
+
+/**
+ * Taps a point with a touch that lasts 60 ms on the input clock. Each CDP touch
+ * resolves only once the page has handled it, so a release sent after the
+ * press resolved comes as late as a busy page is slow. Past Chromium's long
+ * press timeout, that tap becomes a long press, which dispatches no click.
+ * @param {import('@playwright/test').CDPSession} session
+ * @param {{ x: number, y: number }} point
+ */
+export async function tapOnInputClock(session, point) {
+  const press = session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] })
+  await new Promise(resolve => setTimeout(resolve, 60))
+  await Promise.all([press, session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })])
+}
+
+/**
+ * Closes the phone tab organizer if it is open, and waits until it is gone.
+ * Once idle after starting, the app also opens the organizer, invisible and
+ * hidden from assistive technology, for a few frames to prewarm its drawing.
+ * That one has no Close button to tap and closes by itself.
+ * @param {import('@playwright/test').Page} page
+ */
+export async function closeTabOrganizer(page) {
+  const organizer = page.locator('.capacitorPhoneTabOverlay:not(.organizerGesture) #capacitor-phone-tab-dialog')
+  if (await organizer.count()) await organizer.getByRole('button', { name: 'Close', exact: true }).click()
+  await expect(page.locator('#capacitor-phone-tab-dialog')).toHaveCount(0, { timeout: 30000 })
 }
 
 /**

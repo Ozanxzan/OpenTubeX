@@ -5,10 +5,10 @@ import { normalizeYtDlpPlaybackCacheMaxEntrySize } from '../../ytDlpPlaybackCach
 import store from '../store/index'
 import { getDownloadTemplateOptions } from './downloadTemplates'
 import { normalizeAutomaticDownloadRule, parseAutomaticDownloadRules } from './automaticDownloadRules'
-import { buildYtDlpDownloadArguments, playbackSubtitleArguments, playlistDownloadPartLimit } from '../../ytDlpArguments'
+import { buildYtDlpDownloadArguments, playbackSubtitleArguments, playlistDownloadPartLimit, ytDlpMediaInput } from '../../ytDlpArguments'
 import { EXTERNAL_PLAYBACK_FORMAT_SELECTOR, PLAYBACK_INFO_OUTPUT_TEMPLATE, EXTERNAL_PLAYBACK_INFO_OUTPUT_TEMPLATE, parseYtDlpPlaybackInfo, mapPlaybackFormat, mapPlaybackCaptions, getOriginalAudioLanguage, mapExternalPlaybackMetadata, toFiniteNumber, toNonEmptyString } from '../../ytDlpMetadata'
 import { buildYtDlpStoryboardVtt } from '../../main/ytDlpStoryboard'
-import { getTwitchCreatorUrl, resolveYtDlpCreatorAvatarUrl } from '../../main/ytDlpCreatorAvatar'
+import { getCreatorUrl, resolveYtDlpCreatorAvatarUrl } from '../../main/ytDlpCreatorAvatar'
 import { appFetch } from './rssHub'
 import { isYouTubeSubtitleUrl } from '../../youtubeSubtitle'
 import { buildYtDlpSearchArguments, normalizeYtDlpSearchResults, completeYtDlpSearchPlaylists } from '../../ytDlpSearch'
@@ -221,7 +221,7 @@ const capacitor = {
       if (includeSubtitles) args.push(...playbackSubtitleArguments(isYouTubeVideo))
       if (isYouTubeVideo && liveFromStart) args.push('--live-from-start')
       if (isYouTubeVideo && !useDefaultClients) args.push('--extractor-args', useAuthentication ? 'youtube:player_client=default,web_safari' : 'youtube:player_client=default,web_embedded,-android_vr')
-      args.push(isYouTubeVideo ? `https://www.youtube.com/watch?v=${videoId}` : videoId)
+      args.push(isYouTubeVideo ? `https://www.youtube.com/watch?v=${videoId}` : ytDlpMediaInput(videoId))
       const [info, binaries] = await Promise.all([extract(args, useAuthentication, !isYouTubeVideo, parseYtDlpPlaybackInfo, true), native.info()])
       const playbackCaptions = mapPlaybackCaptions(info.requested_subtitles, info.subtitles, !isYouTubeVideo, isYouTubeVideo ? getOriginalAudioLanguage(info.formats) : null)
       let formats = Array.isArray(info.formats) ? info.formats : []
@@ -263,10 +263,10 @@ const capacitor = {
         title: toNonEmptyString(info.title),
         description: toNonEmptyString(info.description),
         uploader: toNonEmptyString(info.uploader),
-        uploaderUrl: toNonEmptyString(info.uploader_url) ?? getTwitchCreatorUrl(info),
+        uploaderUrl: toNonEmptyString(info.uploader_url) ?? getCreatorUrl(info),
         uploaderThumbnail: info.channel ? null : creatorAvatarUrl,
         channel: toNonEmptyString(info.channel),
-        channelUrl: toNonEmptyString(info.channel_url) ?? getTwitchCreatorUrl(info),
+        channelUrl: toNonEmptyString(info.channel_url) ?? getCreatorUrl(info),
         channelThumbnail: info.channel ? creatorAvatarUrl : null,
         thumbnail: toNonEmptyString(info.thumbnail),
         webpageUrl: toNonEmptyString(info.webpage_url),
