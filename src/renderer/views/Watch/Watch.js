@@ -43,6 +43,8 @@ import WatchVideoPlaylist from '../../components/WatchVideoPlaylist/WatchVideoPl
 import WatchVideoQueue from '../../components/WatchVideoQueue/WatchVideoQueue.vue'
 import PhoneQueueButton from '../../components/PhoneQueueButton/PhoneQueueButton.vue'
 import WatchVideoRecommendations from '../../components/WatchVideoRecommendations/WatchVideoRecommendations.vue'
+import WatchTvUpNext from '../../components/WatchTvUpNext/WatchTvUpNext.vue'
+import { leaveTvPlayback } from '../../helpers/tvPlayback'
 import FtAgeRestricted from '../../components/FtAgeRestricted/FtAgeRestricted.vue'
 import { hasConfiguredRestrictedPlaybackAuthentication } from '../../helpers/restricted-playback'
 import { usesYtDlpCookiesFor } from '../../../ytDlpCookieUses'
@@ -65,7 +67,7 @@ import { normalizeRemoveWatchedVideosThreshold } from '../../helpers/playlist-pr
 import { liveReminder, supportsLiveReminders } from '../../helpers/liveReminders'
 import { markVideoNotificationsRead, removeDownloadNotifications, withThumbnail } from '../../helpers/notificationHistory'
 import { markWatchedThreadOpened } from '../../helpers/commentReplyNotifications'
-import { getYouTubeChannelKey, isSignedInToYouTube } from '../../helpers/youtube-account-state'
+import { getYouTubeChannelKey, isSignedInToYouTube, supportsYouTubeAccount } from '../../helpers/youtube-account-state'
 import { addToYouTubeWatchHistory } from '../../helpers/api/youtube-account'
 import { DOWNLOADED_MEDIA_MIME_TYPES } from '../../../constants'
 import { isVideoHiddenByPreferences } from '../../helpers/subscriptions'
@@ -73,6 +75,7 @@ import { downloadWatchRoute, isPlayableDownloadFile, watchRouteForVideo } from '
 import { requestQueuedPlayback, takeQueuedPlayback } from '../../helpers/queuedPlayback'
 import { parseLocalVideoGames } from '../../helpers/video-games'
 import { parseLocalVideoDescriptionSections } from '../../helpers/video-description-sections'
+import { getDescriptionText } from '../../helpers/descriptionLinks'
 import { escapeHTML, parseViewCountText } from '../../helpers/feed-metadata'
 import { getYouTubeTextLanguage, parseInRequestLanguage, parseYouTubeDate } from '../../helpers/youtube-text'
 import { isAppInBackground } from '../../helpers/appVisibility.js'
@@ -238,6 +241,7 @@ export default defineComponent({
   name: 'Watch',
   components: {
     FtFixedBackground,
+    WatchTvUpNext,
     FtRetryImage,
     FtPhonePanel,
     PhoneCommentsButton,
@@ -428,8 +432,9 @@ export default defineComponent({
       /**
        * The creator's title and description, and YouTube's translation of them,
        * when the local API resolved them. The metadata history keeps the originals
-       * whichever of them the page shows.
-       * @type {{ title: string, description: string, localizedTitle: string, localizedDescription: string } | null}
+       * whichever of them the page shows. The description is plain text, the HTML
+       * ones are how the page renders the original and the translation.
+       * @type {{ title: string, description: string, descriptionHtml: string, localizedTitle: string, localizedDescriptionHtml: string } | null}
        */
       videoMetadataTexts: null,
       videoCategory: '',
@@ -653,6 +658,8 @@ export default defineComponent({
       preserveTitleOnNextReload: false,
       ipBlockDetectedInCurrentChain: false,
       ipBlockRecoveryAttemptedForCurrentVideo: false,
+      /** @type {string|null} the video the user asked to play with the YouTube account */
+      youTubeAccountPlaybackVideoId: null,
       androidHttpErrorRecoveryAttemptedForCurrentVideo: false,
       streamErrorReloadAttemptedForCurrentVideo: false,
       /** @type {string|null} the googlevideo origin the failed stream waits for */
@@ -967,7 +974,17 @@ export default defineComponent({
     defaultInterval: function () {
       return this.$store.getters.getDefaultInterval
     },
+    tvLayout: function () {
+      return this.$store.getters.getTvLayout
+    },
+    tvUpNextAvailable: function () {
+      return this.$store.getters.getWatchQueueLength > 0 ||
+        (this.watchingPlaylist && this.upcomingPlaylistVideos.length > 0) ||
+        (!this.hideRecommendedVideos && this.displayedRecommendations.length > 0)
+    },
     defaultViewingMode: function () {
+      // The TV layout plays every video over the whole screen.
+      if (this.tvLayout) return 'fullwindow_always_on'
       const mode = this.$store.getters.getDefaultViewingMode
       // Android offers its rotation fullscreen, which needs no user gesture.
       const capacitorModes = process.env.IS_IOS ? ['theatre'] : ['theatre', 'fullscreen', 'fullscreen_always_on']
@@ -1232,6 +1249,17 @@ export default defineComponent({
       return this.otherPlaybackEngine === 'yt-dlp'
         ? this.t('Video.Retry With yt-dlp Extraction')
         : this.t('Video.Retry With Built-in Extraction')
+    },
+    canRetryWithYouTubeAccount: function () {
+      return process.env.SUPPORTS_LOCAL_API &&
+        this.backendPreference === 'local' &&
+        this.errorMessage !== null &&
+        (this.ipBlockDetectedInCurrentChain || this.restrictedPlaybackError === 'age') &&
+        !this.localFilePlayback &&
+        !this.ytDlpStreamsPending &&
+        isSignedInToYouTube(this.$store.getters) &&
+        // The setting or an earlier retry already tried it for this video
+        this.youTubeAccountPlaybackVideoId !== this.videoId
     },
     canRetryWithOtherPlaybackEngine: function () {
       return supportsYtDlp &&
@@ -1585,6 +1613,11 @@ export default defineComponent({
     }
   },
   watch: {
+    // The late /next response can replace the description chapters of the
+    // /player response with a different list, even while the video is paused.
+    videoChapters() {
+      this.syncCurrentChapterIndex(this.currentTime)
+    },
     // Waiting for the player's turn starts once the streams are known
     playerStreamsReady(ready) {
       if (ready && this.loadingInBackground) this.waitForBackgroundPlaybackTurn()
@@ -1662,6 +1695,12 @@ export default defineComponent({
         console.error(`Showing error for ${this.videoId}: ${error}`)
         if (process.env.IS_ELECTRON) {
           window.ftElectron?.tabs?.setPlaybackState('failed', this.tabId)
+        }
+        // A remote has nothing to start from on the page without a player.
+        if (this.tvLayout && this.isCurrentlyPresented()) {
+          this.$nextTick(() => {
+            this.$refs.errorContainer?.querySelector('.errorActionButton button, .errorActionButton')?.focus({ focusVisible: true })
+          })
         }
       }
     },
@@ -1761,7 +1800,18 @@ export default defineComponent({
       }
       await this.reloadView()
     },
-    userPlaylistsReady() {
+    userPlaylistsReady(ready) {
+      // A profile switch reloads the playlists, so a video opened meanwhile missed its user playlist
+      if (ready && this.onMountedRun && this.isUserPlaylistRequested && !this.watchingPlaylist) {
+        this.checkIfPlaylist()
+        // Streams that arrive later fall back to video formats when they have no audio ones
+        if (this.playerStreamsPending) {
+          this.applyPlaylistAudioOnly()
+        } else if (this.selectedUserPlaylist?.audioOnly === true && this.audioFormatAvailable) {
+          this.formatBeforeBackground = null
+          this.activeFormat = 'audio'
+        }
+      }
       this.onMountedDependOnLocalStateLoading()
     },
     enableVideoMetadataCache(enabled) {
@@ -2064,6 +2114,7 @@ export default defineComponent({
         return getLocalVideoInfo(videoId, {
           reloadPlaybackContext,
           lateWatchNext: true,
+          useYouTubeAccount: videoId === this.youTubeAccountPlaybackVideoId,
           shouldGeneratePoToken: () => !process.env.IS_CAPACITOR || !useYtDlp,
           // Preloaded Shorts don't compete with the one that starts
           afterPlaybackStarts: videoId === this.videoId ? this.getAfterPlaybackStarts() : undefined
@@ -2201,17 +2252,22 @@ export default defineComponent({
 
       const loadGeneration = this.videoLoadGeneration
       const videoId = this.videoId
-      const texts = this.videoMetadataTexts
+      // The local API's description is HTML, Invidious sends its HTML separately.
+      const texts = this.videoMetadataTexts ?? (this.videoDescriptionHtml === ''
+        ? { description: getDescriptionText(this.videoDescription ?? ''), descriptionHtml: this.videoDescription ?? '' }
+        : { description: this.videoDescription ?? '' })
 
       try {
         const history = await window.ftElectron.videoMetadataCache.update({
           videoId,
           // The history tracks the creator's edits, so it keeps the original
           // title and description, not YouTube's translation of them.
-          title: texts?.title || this.videoTitle,
-          description: texts ? texts.description : this.videoDescription ?? '',
-          localizedTitle: texts?.localizedTitle,
-          localizedDescription: texts?.localizedDescription,
+          title: texts.title || this.videoTitle,
+          description: texts.description,
+          descriptionHtml: texts.descriptionHtml,
+          localizedTitle: texts.localizedTitle,
+          localizedDescription: texts.localizedDescriptionHtml === undefined ? undefined : getDescriptionText(texts.localizedDescriptionHtml),
+          localizedDescriptionHtml: texts.localizedDescriptionHtml,
           thumbnailUrl: this.thumbnail ?? '',
           observedAt: Date.now()
         })
@@ -2771,6 +2827,17 @@ export default defineComponent({
       }
     },
 
+    /**
+     * Starts the videos of user playlists set to play audio only with audio
+     * formats. Runs after `checkIfPlaylist`, which needs the user playlists.
+     */
+    applyPlaylistAudioOnly() {
+      if (this.selectedUserPlaylist?.audioOnly !== true) return
+      // Audio formats keep playing once the app returns to the foreground.
+      this.formatBeforeBackground = null
+      this.activeFormat = 'audio'
+    },
+
     /** Plays the current video with audio only, as Play in Background does. */
     resumeInBackground() {
       // Play first: a format switch restores the paused state it started from.
@@ -2878,6 +2945,7 @@ export default defineComponent({
           this.watchedPlaylistVideoRemoval = null
           this.useCustomShortsPlayerForCurrentVideo = this.$store.getters.getUseCustomShortsPlayer
           this.ipBlockRecoveryAttemptedForCurrentVideo = false
+          this.youTubeAccountPlaybackVideoId = null
           this.androidHttpErrorRecoveryAttemptedForCurrentVideo = false
           this.streamErrorReloadAttemptedForCurrentVideo = false
           this.playbackNetworkRetryPending = false
@@ -2929,6 +2997,7 @@ export default defineComponent({
 
       this.checkIfTimestamp()
       this.checkIfPlaylist()
+      this.applyPlaylistAudioOnly()
       this.setViewingModeOnRouteChange()
 
       switch (this.backendPreference) {
@@ -3325,6 +3394,7 @@ export default defineComponent({
       this.onMountedRun = true
 
       this.checkIfPlaylist()
+      this.applyPlaylistAudioOnly()
 
       // this has to be below checkIfPlaylist() as theatrePossible needs to know if there is a playlist or not
       this.setViewingModeOnFirstLoad()
@@ -3382,6 +3452,10 @@ export default defineComponent({
           this.startNextVideoInFullwindow = true
           break
       }
+    },
+
+    leaveTvPlayback: function () {
+      leaveTvPlayback(this.tabId, this.$router).catch(error => console.error('Failed to leave the video', error))
     },
 
     changeTimestamp: function (timestamp) {
@@ -3699,7 +3773,7 @@ export default defineComponent({
       } finally {
         if (this.isCurrentVideoLoad(loadGeneration, videoId) &&
           playbackEngineSwitchGeneration === this.playbackEngineSwitchGeneration) {
-          this.ytDlpStreamsPending = false
+          this.finishYtDlpStreams()
         }
       }
     },
@@ -3782,6 +3856,7 @@ export default defineComponent({
               reloadPlaybackContext,
               lateWatchNext: true,
               afterPlaybackStarts,
+              useYouTubeAccount: videoId === this.youTubeAccountPlaybackVideoId,
               // As in getVideoInformationLocal, but the previous video's engine
               // fallback is only reset once its player is gone. Until then, a
               // different video uses the engine setting without that fallback.
@@ -3835,6 +3910,7 @@ export default defineComponent({
               reloadPlaybackContext,
               lateWatchNext: true,
               afterPlaybackStarts,
+              useYouTubeAccount: videoId === this.youTubeAccountPlaybackVideoId,
               // Metadata extraction can outlive a playback engine switch. Decide
               // when the token is needed, after the preceding network requests.
               shouldGeneratePoToken: () => this.isCurrentVideoLoad(loadGeneration, videoId) &&
@@ -3853,6 +3929,7 @@ export default defineComponent({
           isPremiere,
           isLiveDvrEnabled,
           watchPageIpBlocked,
+          triedYouTubeAccount,
           isAgeRestricted,
           musicMediaType,
           contentDisclosures,
@@ -3873,6 +3950,9 @@ export default defineComponent({
         })
         this.contentDisclosures = contentDisclosures ?? null
         this.infoPanels = infoPanels ?? null
+
+        // Retrying with the account cannot help then, and its reloads keep using it
+        if (triedYouTubeAccount) this.youTubeAccountPlaybackVideoId = videoId
 
         if (watchPageIpBlocked) {
           this.ipBlockDetectedInCurrentChain = true
@@ -4092,9 +4172,10 @@ export default defineComponent({
         this.videoMetadataTexts = result.basic_info.title?.trim() && typeof result.basic_info.short_description === 'string'
           ? {
               title: originalTitle,
-              description: originalDescription,
+              description: result.basic_info.short_description,
+              descriptionHtml: originalDescription,
               localizedTitle,
-              localizedDescription: localizedDescriptionText
+              localizedDescriptionHtml: localizedDescriptionText
             }
           : null
 
@@ -4254,7 +4335,7 @@ export default defineComponent({
             let errorText
 
             if (playabilityStatus.reason === BOT_MESSAGE || playabilityStatus.reason === 'Please sign in') {
-              errorText = this.t('Video.IP block')
+              errorText = this.getIpBlockMessage()
               this.ipBlockDetectedInCurrentChain = true
             } else {
               errorText = `[${playabilityStatus.status}] ${playabilityStatus.reason}`
@@ -4640,7 +4721,7 @@ export default defineComponent({
         let handledError = err
         if (err.isIpBlock) {
           this.ipBlockDetectedInCurrentChain = true
-          handledError = new Error(this.t('Video.IP block'), { cause: err })
+          handledError = new Error(this.getIpBlockMessage(), { cause: err })
         }
 
         const canFallback = this.backendPreference === 'local' && this.backendFallback &&
@@ -5086,6 +5167,14 @@ export default defineComponent({
         })
     },
 
+    /** Points out the YouTube account, which can play the videos YouTube blocks. Signed in, the error offers to retry with it. */
+    getIpBlockMessage() {
+      const message = this.t('Video.IP block')
+      return supportsYouTubeAccount && !isSignedInToYouTube(this.$store.getters)
+        ? `${message} ${this.t('Video.IP block account hint')}`
+        : message
+    },
+
     async runIpBlockRecoveryScriptAndReload() {
       if (
         !this.ipBlockDetectedInCurrentChain ||
@@ -5299,14 +5388,22 @@ export default defineComponent({
       this.watchTimeTracker.track()
       this.markAsWatchedIfFinished(currentSeconds)
       this.keepHistoryEntryAlive(currentSeconds)
+      this.syncCurrentChapterIndex(currentSeconds)
+    },
 
+    /**
+     * @param {number} currentSeconds
+     */
+    syncCurrentChapterIndex: function (currentSeconds) {
       const chapters = this.videoChapters
 
       if (this.hideChapters || chapters.length === 0) {
         return
       }
 
-      const currentChapterStart = chapters[this.videoCurrentChapterIndex].startSeconds
+      // The chapters can be replaced with a shorter list, which leaves the
+      // index past their end, so search those from the start.
+      const currentChapterStart = chapters[this.videoCurrentChapterIndex]?.startSeconds ?? Infinity
 
       if (currentSeconds !== currentChapterStart) {
         let i = currentSeconds < currentChapterStart ? 0 : this.videoCurrentChapterIndex
@@ -5314,9 +5411,11 @@ export default defineComponent({
         for (; i < chapters.length; i++) {
           if (currentSeconds < chapters[i].endSeconds) {
             this.videoCurrentChapterIndex = i
-            break
+            return
           }
         }
+
+        this.videoCurrentChapterIndex = Math.min(this.videoCurrentChapterIndex, chapters.length - 1)
       }
     },
 
@@ -6238,7 +6337,7 @@ export default defineComponent({
             this.isCurrentVideoLoad(loadGeneration, videoId) &&
             playbackEngineSwitchGeneration === this.playbackEngineSwitchGeneration
           ) {
-            this.ytDlpStreamsPending = false
+            this.finishYtDlpStreams()
           }
         }
         return
@@ -6268,6 +6367,14 @@ export default defineComponent({
       this.errorMessage = null
       this.alignActiveFormatWithAvailableSources()
       this.ytDlpStreamsPending = false
+    },
+
+    retryWithYouTubeAccount: function () {
+      this.youTubeAccountPlaybackVideoId = this.videoId
+      // The account's streams play in the built-in player, even when yt-dlp failed
+      this.playbackEngineFallbackTarget = 'built-in'
+      this.customErrorIcon = null
+      return this.reloadView({ preserveTitle: true })
     },
 
     retryWithOtherPlaybackEngine: function () {
@@ -6945,7 +7052,7 @@ export default defineComponent({
           this.isCurrentVideoLoad(loadGeneration, videoId) &&
           playbackEngineSwitchGeneration === this.playbackEngineSwitchGeneration
         ) {
-          this.ytDlpStreamsPending = false
+          this.finishYtDlpStreams()
         }
       }
     },
@@ -7324,9 +7431,15 @@ export default defineComponent({
           this.isCurrentVideoLoad(loadGeneration, videoId) &&
           playbackEngineSwitchGeneration === this.playbackEngineSwitchGeneration
         ) {
-          this.ytDlpStreamsPending = false
+          this.finishYtDlpStreams()
         }
       }
+    },
+
+    /** Stops waiting for the yt-dlp streams, also when they failed, with a format the sources left can play */
+    finishYtDlpStreams: function () {
+      this.alignActiveFormatWithAvailableSources()
+      this.ytDlpStreamsPending = false
     },
 
     alignActiveFormatWithAvailableSources: function () {
@@ -7410,7 +7523,7 @@ export default defineComponent({
           if (!this.isCurrentVideoLoad(loadGeneration, videoId) || didReload) {
             return
           }
-          this.errorMessage = this.t('Video.IP block')
+          this.errorMessage = this.getIpBlockMessage()
           return
         }
 
@@ -7450,7 +7563,7 @@ export default defineComponent({
               })
             }
           }
-          this.ytDlpStreamsPending = false
+          this.finishYtDlpStreams()
         }
       }
     },

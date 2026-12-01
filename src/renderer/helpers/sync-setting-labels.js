@@ -1,4 +1,5 @@
 import { BUILTIN_BASE_THEME_VALUES, BUILTIN_BASE_THEME_TRANSLATION_KEYS } from '../../constants.js'
+import { LIST_TYPE_PAGES } from '../../pageListTypes.js'
 
 // Stable setting keys map to the same translation keys used by their controls.
 export const SYNC_SETTING_LABELS = {
@@ -100,7 +101,10 @@ export const SYNC_SETTING_LABELS = {
   enableSearchSuggestions: 'Settings.General Settings.Enable Search Suggestions',
   enableSeekHistory: 'Settings.Player Settings.Enable Seek History',
   enableThumbnailSaving: 'Settings.Thumbnail Saving.Enable',
-  showSeekBarFilmstrip: 'Settings.Player Settings.Show Seek Bar Filmstrip',
+  showSeekBarFilmstrip: [
+    'Settings.Player Settings.Sections.Player Controls',
+    'Settings.Player Settings.Player Controls.Seek Bar Filmstrip'
+  ],
   pauseOnStreamRecovery: 'Settings.Player Settings.Pause on Stream Recovery',
   enableSkipSilenceByDefault: 'Settings.Player Settings.Enable Skip Silence by Default',
   enableSubtitlesByDefault: 'Settings.Player Settings.Turn on Subtitles by Default',
@@ -199,6 +203,8 @@ export const SYNC_SETTING_LABELS = {
   keyboardShortcuts: 'KeyboardShortcutPrompt.Keyboard Shortcuts',
   landingPage: 'Settings.General Settings.Default Landing Page',
   listType: 'Settings.General Settings.Video View Type.Video View Type',
+  ...Object.fromEntries(LIST_TYPE_PAGES.map(page =>
+    [page.settingId, ['Settings.General Settings.Video View Type.Per-Page View Types', page.labelKey]])),
   linkUnderline: 'Settings.General Settings.Link Underlines.Link Underlines',
   liveChatFilter: 'Video.Chat Filter',
   loopShorts: 'Settings.Player Settings.Loop Shorts',
@@ -301,13 +307,39 @@ export const SYNC_SETTING_LABELS = {
   showDistractionFreeTitles: 'Settings.Distraction Free Settings.Display Titles Without Excessive Capitalisation',
   showFamilyFriendlyOnly: 'Settings.Parental Control Settings.Show Family Friendly Only',
   showFullscreenActionsWhenPaused: 'Settings.Distraction Free Settings.Show Bottom Right Actions Dock',
-  showLightsOffToggle: 'Settings.Player Settings.Show Lights Off Toggle',
-  showVolumeBoostToggle: 'Settings.Player Settings.Show Volume Boost Toggle',
-  showMonoAudioToggle: 'Settings.Player Settings.Show Mono Audio Toggle',
-  showMirrorVideoToggle: 'Settings.Player Settings.Show Mirror Video Toggle',
-  showRotateVideoMenu: 'Settings.Player Settings.Show Rotate Video Menu',
+  showLightsOffToggle: [
+    'Settings.Player Settings.Sections.Player Controls',
+    'Settings.Player Settings.Lights Off'
+  ],
+  showHideVideoToggle: [
+    'Settings.Player Settings.Sections.Player Controls',
+    'Video.Player.Hide Video'
+  ],
+  showVolumeBoostToggle: [
+    'Settings.Player Settings.Sections.Player Controls',
+    'Video.Player.Volume Boost.Volume Boost'
+  ],
+  showMonoAudioToggle: [
+    'Settings.Player Settings.Sections.Player Controls',
+    'Settings.Player Settings.Mono Audio'
+  ],
+  showMirrorVideoToggle: [
+    'Settings.Player Settings.Sections.Player Controls',
+    'Settings.Player Settings.Mirror Video'
+  ],
+  showRotateVideoMenu: [
+    'Settings.Player Settings.Sections.Player Controls',
+    'Video.Player.Rotate Video.Rotate Video'
+  ],
   showLiveChatTimestamps: 'Video.Show Live Chat Timestamps',
-  showMusicModeToggle: 'Settings.Player Settings.Show Music Mode Toggle',
+  showTwitchChatEmotes: 'Video.Chat Emotes.Twitch',
+  showBttvChatEmotes: 'Video.Chat Emotes.BetterTTV',
+  showFfzChatEmotes: 'Video.Chat Emotes.FrankerFaceZ',
+  show7tvChatEmotes: 'Video.Chat Emotes.SevenTV',
+  showMusicModeToggle: [
+    'Settings.Player Settings.Sections.Player Controls',
+    'Video.Player.Music Mode'
+  ],
   showNewSubscriptionFeed: 'Settings.Subscription Settings.Show New Content Feed',
   showNewSubscriptionFeedIndicators: 'Settings.Subscription Settings.Show New Content Indicators',
   showPerformanceImpactIndicators: 'Settings.Performance Impact.Show Performance Impact',
@@ -315,7 +347,10 @@ export const SYNC_SETTING_LABELS = {
   showPlayerControlsWhenPaused: 'Settings.Distraction Free Settings.Show Player Controls',
   showProgressBarToast: 'Settings.Theme Settings.Show Progress as Notification',
   showScheduledLiveStreamsFirst: 'Settings.Subscription Settings.Show Scheduled Live Streams / Premieres First',
-  showSkipSilenceButton: 'Settings.Player Settings.Show Skip Silence Toggle',
+  showSkipSilenceButton: [
+    'Settings.Player Settings.Sections.Player Controls',
+    'Settings.Player Settings.Skip Silence'
+  ],
   showTabIcons: 'Settings.Theme Settings.Show Tab Icons',
   showTabPreviews: 'Settings.Theme Settings.Show Tab Previews',
   toggleTabPlaybackWithIcon: 'Settings.Theme Settings.Toggle Playback With Tab Icon',
@@ -388,6 +423,7 @@ export const SYNC_SETTING_LABELS = {
   // Each activity entry names the playlist and the changed preference
   playlistPreferences: 'Playlists',
   playlistWatchedThresholds: 'Playlists',
+  playlistAudioOnly: 'Playlists',
   subscriptionFeedAutoRefreshInterval: 'Settings.Subscription Settings.Videos Auto Refresh Interval',
   subscriptionFeedsRefreshedTogether: 'Settings.Subscription Settings.Refresh These Feeds Together',
   subscriptionGroups: [
@@ -533,6 +569,12 @@ export const SYNC_SETTING_VALUE_LABELS = {
   gridColumns: { 0: `${general}Grid Columns.Auto` },
   linkUnderline: { hover: `${general}Link Underlines.On Hover`, never: `${general}Link Underlines.Never`, always: `${general}Link Underlines.Always` },
   listType: { grid: `${general}Video View Type.Grid`, fullWidth: `${general}Video View Type.Full Width`, list: `${general}Video View Type.List` },
+  ...Object.fromEntries(LIST_TYPE_PAGES.map(page => [page.settingId, {
+    '': 'Channel.Use global setting',
+    grid: `${general}Video View Type.Grid`,
+    fullWidth: `${general}Video View Type.Full Width`,
+    list: `${general}Video View Type.List`,
+  }])),
   meteredNetworkQualityLimit: { none: `${player}Quality Limit on Metered Networks.No Limit`, ...qualities },
   modalBackdrop: { blur: `${theme}Modal Backdrop.Dim and Blur`, dim: `${theme}Modal Backdrop.Dim Only` },
   mobileLeftSwipeAction: { disabled: `${player}Swipe Gestures.Disabled`, brightness: `${player}Swipe Gestures.Brightness`, volume: `${player}Swipe Gestures.Volume`, speed: `${player}Playback Speed` },
