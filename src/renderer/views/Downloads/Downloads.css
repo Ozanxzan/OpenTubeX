@@ -28,7 +28,7 @@
 .addDownloadPrompt {
   display: grid;
   gap: 20px;
-  min-inline-size: min(420px, 75vw);
+  min-inline-size: min(420px, 75vi);
 }
 
 .downloadHeaderActions {
@@ -210,29 +210,8 @@
   gap: 6px;
 }
 
-.progressTrack {
-  background: color-mix(in srgb, var(--accent-color) 24%, var(--secondary-card-bg-color));
-  block-size: 7px;
-  border-radius: var(--shape-corner-extra-small);
-  margin-block: 10px;
-  overflow: hidden;
-}
-
-.progressFill {
-  background: var(--accent-color);
-  block-size: 100%;
-  inline-size: 100%;
-  transform-origin: left;
-  transition: transform var(--motion-default-effects);
-}
-
-.progressFill:dir(rtl) {
-  transform-origin: right;
-}
-
-.progressFill.indeterminate {
-  animation: download-pulse 1.5s ease-in-out infinite;
-  transform: none !important;
+.downloadRowProgress {
+  margin-block: 8px;
 }
 
 .emptyDownloads {
@@ -260,12 +239,6 @@
   letter-spacing: -0.01em;
 }
 
-@keyframes download-pulse {
-  50% {
-    opacity: 0.4;
-  }
-}
-
 .downloadActions :deep(.btn) {
   margin: 0;
 }
@@ -275,7 +248,7 @@
 }
 
 .downloadMetadata {
-  inline-size: min(480px, 65vw);
+  inline-size: min(480px, 65vi);
   margin-inline: auto;
   overflow-wrap: anywhere;
   text-align: center;
@@ -305,7 +278,7 @@
   padding: 12px;
 }
 
-.compact.downloadRow:has(.progressTrack) {
+.compact.downloadRow:has(.downloadRowProgress) {
   grid-template-areas:
     'thumbnail text text'
     'progress progress actions'
@@ -336,7 +309,7 @@
   overflow: hidden;
 }
 
-.compact .progressTrack {
+.compact .downloadRowProgress {
   grid-area: progress;
 }
 
@@ -355,13 +328,13 @@
   grid-area: notes;
 }
 
-@container downloads-page (width > 600px) {
+@container downloads-page (inline-size > 600px) {
   .bulkMenuButton {
     display: none;
   }
 }
 
-@container downloads-page (width <= 600px) {
+@container downloads-page (inline-size <= 600px) {
   .bulkActions {
     display: none;
   }
@@ -390,7 +363,7 @@
   }
 }
 
-@container downloads-page (width <= 420px) {
+@container downloads-page (inline-size <= 420px) {
   .downloadFilters {
     grid-template-columns: minmax(0, 1fr);
   }

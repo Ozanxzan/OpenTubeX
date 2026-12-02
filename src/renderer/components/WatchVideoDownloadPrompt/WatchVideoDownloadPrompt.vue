@@ -308,16 +308,14 @@
           class="downloadProgressContent"
         >
           <div class="downloadProgressState">
-            <div
+            <FtLinearProgress
               v-if="downloadInProgress"
-              class="downloadProgressBarTrack"
-            >
-              <div
-                class="downloadProgressBarFill"
-                :class="{ indeterminate: ['preparing', 'processing'].includes(activeDownload.status) || activeDownload.live }"
-                :style="{ transform: `scaleX(${Math.min(100, Math.max(0, activeDownload.percent)) / 100})` }"
-              />
-            </div>
+              class="downloadProgressBar"
+              :value="activeDownload.percent"
+              :indeterminate="['preparing', 'processing'].includes(activeDownload.status) || activeDownload.live"
+              :aria-label="activeDownload.title || t('Downloads.Downloading')"
+              :aria-valuetext="statusLine"
+            />
             <p class="downloadStatusLine">
               {{ statusLine }}
             </p>
@@ -470,6 +468,7 @@ import FtCheckboxList from '../FtCheckboxList/FtCheckboxList.vue'
 import FtButtonGroup from '../FtButtonGroup/FtButtonGroup.vue'
 import FtIconButton from '../FtIconButton/FtIconButton.vue'
 import FtInput from '../FtInput/FtInput.vue'
+import FtLinearProgress from '../FtLinearProgress/FtLinearProgress.vue'
 import FtPrompt from '../FtPrompt/FtPrompt.vue'
 import FtSelect from '../FtSelect/FtSelect.vue'
 import FtToggleSwitch from '../FtToggleSwitch/FtToggleSwitch.vue'
@@ -608,11 +607,8 @@ function loadTemplate(value) {
   selectedTemplate.value = value
   isDirty.value = false
 }
-let initialTemplate = 'video:best'
-if (DEFAULT_DOWNLOAD_TEMPLATES.some(template => template.value === storedSelection) || storedSelection.startsWith('template:')) {
-  initialTemplate = storedSelection
-}
-loadTemplate(initialTemplate)
+// The last used custom template can be gone, for example when a download stored it while it was being deleted.
+loadTemplate(getDownloadTemplateOptions(storedSelection, customTemplates.value) === null ? 'video:best' : storedSelection)
 
 const selectedCustomTemplate = computed(() => customTemplates.value.find(
   template => `template:${template.name}` === selectedTemplate.value
