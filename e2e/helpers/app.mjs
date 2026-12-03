@@ -198,6 +198,9 @@ export async function clickInFullscreen(control) {
   let state = null
   let calls = 0
   const token = `${Date.now()}-${Math.random()}`
+  // Each check takes several DevTools round trips and an animation frame. On a
+  // starved Android emulator, whose scripts otherwise poll for Playwright's
+  // default 5 s, one check took 3.4 s, so allow the E2E tests' 15 s there too.
   await expect.poll(async () => {
     calls++
     state = await control.evaluate(async (element, token) => {
@@ -225,7 +228,7 @@ export async function clickInFullscreen(control) {
       }
     }, token).catch(error => ({ error: String(error?.message ?? error) }))
     return state.stable && state.inFullscreen && state.receivesPointer
-  }).toBe(true).catch(async error => {
+  }, { timeout: 15_000 }).toBe(true).catch(async error => {
     // With no state, no evaluation finished: the locator matched nothing it
     // could act on, or the page never ran the frame callback.
     const pending = state
@@ -1337,6 +1340,8 @@ const SETTINGS_CATEGORY_BY_LEGACY_SECTION = {
   'tab-unloading': 'advanced',
   diagnostics: 'advanced',
   'context-menu-search': 'general',
+  'general-language': 'general',
+  'general-system': 'general',
   storage: 'data',
   experimental: 'advanced',
   wellbeing: 'focus',
@@ -1347,6 +1352,10 @@ const SETTINGS_CATEGORY_BY_LEGACY_SECTION = {
 // Sections shown as tabs of their category. A tabbed category opens on its
 // first tab.
 const SETTINGS_TAB_BY_SECTION = {
+  general: 'browsing',
+  'general-language': 'language',
+  'general-system': 'system',
+  'context-menu-search': 'system',
   appearance: 'theme',
   theme: 'theme',
   layout: 'layout',
@@ -1391,6 +1400,17 @@ export async function goToSettingsSection(page, section) {
     await expect(tabButton).toHaveAttribute('aria-selected', 'true')
   }
   return content
+}
+
+/**
+ * Opens the closed Advanced options disclosures in a part of Settings.
+ * @param {import('@playwright/test').Locator} scope
+ */
+export async function openAdvancedSettings(scope) {
+  const closed = scope.locator('details[data-settings-advanced]:not([open]) > summary')
+  while (await closed.count() > 0) {
+    await closed.first().click()
+  }
 }
 
 /**

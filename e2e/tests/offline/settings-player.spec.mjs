@@ -1,8 +1,8 @@
-import { test, expect, goTo, goToSettingsSection, latestSettings, readDatastore } from '../../helpers/app.mjs'
+import { test, expect, goTo, goToSettingsSection, latestSettings, openAdvancedSettings, readDatastore } from '../../helpers/app.mjs'
 
 test('DLNA, Google Cast and FCast casting are opt in from Player Settings', async ({ app, page }) => {
   const playback = await goToSettingsSection(page, 'player')
-  const castTo = playback.getByRole('combobox', { name: 'Cast To' })
+  const castTo = playback.getByRole('combobox', { name: 'Cast to' })
   await expect(castTo).toHaveText('Off')
   await castTo.click()
   for (const protocol of ['Google Cast', 'FCast', 'DLNA']) {
@@ -17,26 +17,24 @@ test('DLNA, Google Cast and FCast casting are opt in from Player Settings', asyn
 })
 
 test.describe('settings', () => {
-  test('forces end-screen recommendation hiding while all recommendations are hidden', async ({ page }) => {
+  test('hides the end-screen recommendation switch while all recommendations are hidden', async ({ page }) => {
     const focus = await goToSettingsSection(page, 'focus')
-    const allRecommendations = focus.getByRole('checkbox', { name: 'Hide Recommended Videos' })
-    const endScreen = focus.getByRole('checkbox', { name: 'Hide End-Screen Recommendations' })
+    const allRecommendations = focus.getByRole('checkbox', { name: 'Hide recommended videos' })
+    const endScreen = focus.getByRole('checkbox', { name: 'Hide end-screen recommendations' })
 
     await expect(allRecommendations).not.toBeChecked()
     await expect(endScreen).not.toBeChecked()
     await endScreen.click()
     await expect(endScreen).toBeChecked()
     await allRecommendations.click()
-    await expect(endScreen).toBeChecked()
-    await expect(endScreen).toBeDisabled()
+    await expect(endScreen).toBeHidden()
     await allRecommendations.click()
+    // Its own choice returns with it.
     await expect(endScreen).toBeChecked()
-    await expect(endScreen).toBeEnabled()
     await endScreen.click()
     await expect(endScreen).not.toBeChecked()
     await allRecommendations.click()
-    await expect(endScreen).toBeChecked()
-    await expect(endScreen).toBeDisabled()
+    await expect(endScreen).toBeHidden()
     await allRecommendations.click()
     await expect(endScreen).not.toBeChecked()
   })
@@ -69,7 +67,7 @@ test.describe('settings', () => {
       await store.dispatch('updateSponsorBlockChannelWhitelist', [id])
     }, channelId)
 
-    const channels = addOns.locator('.ft-input-tags-component').filter({ hasText: 'Excluded Channels' })
+    const channels = addOns.locator('.ft-input-tags-component').filter({ hasText: 'Excluded channels' })
     await expect(channels.locator('.name')).toHaveText(channelId)
     await channels.getByRole('button', { name: 'Remove' }).click()
     await expect(channels.locator('.name')).toHaveCount(0)
@@ -97,7 +95,7 @@ test.describe('settings', () => {
     }, channelId)
 
     const addOns = await goToSettingsSection(page, 'add-ons')
-    const channels = addOns.locator('.ft-input-tags-component').filter({ hasText: 'Excluded Channels' })
+    const channels = addOns.locator('.ft-input-tags-component').filter({ hasText: 'Excluded channels' })
     await expect(channels).toHaveCount(0)
     // Excluded channels only affect SponsorBlock, so DeArrow alone keeps them hidden.
     await page.evaluate(async () => {
@@ -105,6 +103,7 @@ test.describe('settings', () => {
       await store.dispatch('updateUseDeArrowTitles', true)
       await store.dispatch('updateUseDeArrowThumbnails', true)
     })
+    await openAdvancedSettings(addOns)
     await expect(addOns.getByRole('textbox', { name: /^SponsorBlock API URL/i })).toBeVisible()
     await expect(channels).toHaveCount(0)
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
@@ -141,11 +140,11 @@ test.describe('settings', () => {
     }, channelId)
 
     const addOns = await goToSettingsSection(page, 'add-ons')
-    const channels = addOns.locator('.ft-input-tags-component').filter({ hasText: 'Excluded Channels' })
+    const channels = addOns.locator('.ft-input-tags-component').filter({ hasText: 'Excluded channels' })
     await firstLookupFailed
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(resolve)))
     await expect(channels.locator('.name')).toHaveText(channelId)
-    const showItems = channels.getByRole('checkbox', { name: 'Show Added Items' })
+    const showItems = channels.getByRole('checkbox', { name: 'Show added items' })
     await expect(showItems).toBeChecked()
     await channels.locator('.pure-checkbox label').click()
     await expect(showItems).not.toBeChecked()
@@ -178,9 +177,9 @@ test.describe('settings', () => {
     }, channelId)
 
     const addOns = await goToSettingsSection(page, 'add-ons')
-    const channels = addOns.locator('.ft-input-tags-component').filter({ hasText: 'Excluded Channels' })
+    const channels = addOns.locator('.ft-input-tags-component').filter({ hasText: 'Excluded channels' })
     await expect.poll(() => lookups).toBe(1)
-    const showItems = channels.getByRole('checkbox', { name: 'Show Added Items' })
+    const showItems = channels.getByRole('checkbox', { name: 'Show added items' })
     await expect(showItems).toBeChecked()
     await channels.locator('.pure-checkbox label').click()
     await expect(showItems).not.toBeChecked()
@@ -218,7 +217,7 @@ test.describe('settings', () => {
     }, channelId)
 
     const addOns = await goToSettingsSection(page, 'add-ons')
-    const channels = addOns.locator('.ft-input-tags-component').filter({ hasText: 'Excluded Channels' })
+    const channels = addOns.locator('.ft-input-tags-component').filter({ hasText: 'Excluded channels' })
     await expect.poll(() => lookups).toBe(1)
     await page.evaluate(async () => {
       const store = window.$store
@@ -244,7 +243,7 @@ test.describe('settings', () => {
 
     const preview = page.locator('.captionPreview')
     const initialPreviewBounds = await preview.boundingBox()
-    await page.getByRole('slider', { name: /Font Size/ }).fill('400')
+    await page.getByRole('slider', { name: /Font size/ }).fill('400')
     await expect.poll(() => page.evaluate(() => JSON.parse(window.$store.getters.getDefaultCaptionSettings).fontScaleFactor)).toBe(4)
     const enlargedPreviewBounds = await preview.boundingBox()
     expect(initialPreviewBounds.height).toBe(240)
@@ -306,7 +305,7 @@ test.describe('preferred caption language migration', () => {
     }).toBe('zh-Hant')
 
     const playback = await goToSettingsSection(page, 'caption-appearance')
-    await expect(playback.getByRole('combobox', { name: 'Preferred Caption Language' }))
+    await expect(playback.getByRole('combobox', { name: 'Preferred caption language' }))
       .toContainText('Chinese (Traditional)')
   })
 })

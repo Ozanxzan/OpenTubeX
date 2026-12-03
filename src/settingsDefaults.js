@@ -303,6 +303,7 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     showWatchDates: false,
     hideWatchedSubs: false,
     hideWatchedInSearchAndRecommendations: false,
+    searchMinimumViews: 0,
     hideUploader: false,
     unsubscriptionPopupStatus: false,
     hideLabelsSideBar: false,
@@ -328,10 +329,14 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     showBttvChatEmotes: false,
     showFfzChatEmotes: false,
     show7tvChatEmotes: false,
+    // Like Twitch's emotes, badges load from Twitch's image servers.
+    showTwitchChatBadges: false,
     liveChatFilter: 'TOP_CHAT',
     landingPage: DEFAULT_LANDING_PAGE,
     enableMobileTabs: true,
     newTabPosition: 'afterCurrentInOrder',
+    // Like in browsers, "Open in a New Tab" keeps the current tab in front on desktop.
+    switchToNewTabs: false,
     tabCloseFocus: 'lastActiveTab',
     closeWindowWithLastTab: true,
     startupBehavior: 'loadLastActiveTab',
@@ -563,6 +568,8 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     showNewSubscriptionFeedIndicators: false,
     newSubscriptionFeedView: 'tabbed',
     newSubscriptionFeedSortBy: 'newest',
+    // Excluded rather than included types, so the New feed shows new types by default
+    newSubscriptionFeedExcludedTypes: [],
     subscriptionFeedAutoRefreshInterval: '0',
     subscriptionShortsAutoRefreshInterval: '0',
     subscriptionLiveAutoRefreshInterval: '0',
@@ -583,6 +590,8 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     // This makes the `favorites` playlist uses as quick bookmark target
     // If the playlist is removed quick bookmark is disabled
     quickBookmarkTargetPlaylistId: 'favorites',
+    // The playlist that the system share menu's "Save to playlist" entry saves to
+    sharePlaylistId: 'watchLater',
     // User playlists shown in the side navigation
     pinnedPlaylistIds: [],
     pinnedChannels: [],
@@ -603,6 +612,7 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     appIconPreset: 'default',
     hideToTrayOnClose: false,
     hideToTrayOnMinimize: false,
+    showTaskbarMediaButtons: true,
     dateFormat: 'locale',
     timeFormat: 'locale',
 
