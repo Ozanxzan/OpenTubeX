@@ -319,6 +319,7 @@ Subscriptions:
     Refresh Errors: تعذّر تحديث {count} قناة. | تعذّر تحديث قناة واحدة. | تعذّر تحديث قناتين ({count}). | تعذّر تحديث {count} قنوات. | تعذّر تحديث {count} قناةً. | تعذّر تحديث {count} قناة.
     Content Tabs: علامات تبويب محتوى المنصات
     Unfollow: إلغاء المتابعة
+    Invalid Channel On Platforms: أدخل عنوان صفحة قناة على {platforms}.
 Trending:
   Music: موسيقى
   Load Error: تعذر تحميل العناصر الشائعة.
@@ -741,6 +742,7 @@ Settings:
     Content Language:
       Content Language: لغة المحتوى
       App Language: لغة التطبيق
+    Platforms You Use: المنصات التي تستخدمها
   Context Menu Search Settings:
     Context Menu Search Settings: "البحث عن النص المحدد"
     Description: اختر محركات البحث التي تظهر عند النقر بزر الماوس الأيمن فوق النص المحدد. عمليات البحث مفتوحة في المتصفح الافتراضي الخاص بك.
@@ -1659,6 +1661,21 @@ Settings:
     Export: "تصدير"
     Import backup formats: "التنسيقات المدعومة: OpenTubeX (.zip)، النسخ الاحتياطي NewPipe (.zip)"
   Sync Settings:
+    Unsupported Sync Data: 'بيانات مزامنة مشفرة غير مدعومة أو غير صالحة'
+    Incorrect Privacy Passphrase: 'عبارة مرور الخصوصية غير صحيحة أو بيانات المزامنة تالفة'
+    Session Expired: 'انتهت جلسة خادم المزامنة. سجّل الدخول مجددًا لاستئناف المزامنة.'
+    Privacy Passphrase Too Short: 'يجب أن تتكون عبارة مرور الخصوصية من 12 حرفًا على الأقل'
+    Privacy Passphrase Matches Password: 'يجب أن تختلف عبارة مرور الخصوصية عن كلمة مرور الحساب'
+    Recovery Phrase Typo: 'يبدو أن هذه عبارة استرداد بها خطأ إملائي. تحقق من كل كلمة ومن ترتيبها.'
+    Server Temporarily Unavailable: 'خادم المزامنة غير متاح مؤقتًا (HTTP {status}). ستُعاد محاولة المزامنة لاحقًا.'
+    Server Timed Out: 'انتهت مهلة طلب خادم المزامنة'
+    Changed During Sync:
+      Subscriptions: 'تغيّرت الاشتراكات أثناء المزامنة. حاول مرة أخرى.'
+      Subscription Settings: 'تغيّرت إعدادات الاشتراكات أثناء المزامنة. حاول مرة أخرى.'
+      Profiles: 'تغيّرت الملفات الشخصية أثناء المزامنة. حاول مرة أخرى.'
+      Playlist: 'تغيّرت قائمة التشغيل أثناء المزامنة. حاول مرة أخرى.'
+      Watch History: 'تغيّر سجل المشاهدة أثناء المزامنة. حاول مرة أخرى.'
+    Newer Sync Data: 'حُفظت بيانات المزامنة بإصدار أحدث من OpenTubeX. حدّث OpenTubeX على هذا الجهاز للمزامنة.'
     Signed Out After Restore: 'تم تسجيل الخروج من المزامنة لأن بيانات التطبيق هذه استُعيدت من نسخة احتياطية أو من جهاز آخر. سجّل الدخول مجددًا لمزامنة هذا الجهاز.'
     Revoke Session Tabs Warning: "ستُحذف أيضًا مجموعات علامات التبويب المتزامنة لهذا الجهاز."
     Revoke Session Partial Failure: "حُذفت مجموعات علامات التبويب المتزامنة، لكن تعذر تأكيد إلغاء الوصول. أعد المحاولة لإلغاء الوصول."
@@ -2016,6 +2033,9 @@ Tutorial:
     Description: تضم قائمة ملفك الشخصي الإعدادات السريعة والتنزيلات وجميع الإعدادات الأخرى. انقر عليها بزر الفأرة الأيمن للتبديل بين الملفات الشخصية.
     Touch Description: تضم قائمة ملفك الشخصي الإعدادات السريعة والتنزيلات وجميع الإعدادات الأخرى. المسها مطولًا للتبديل بين الملفات الشخصية.
     Remote Description: تضم قائمة ملفك الشخصي الإعدادات السريعة والتنزيلات وجميع الإعدادات الأخرى. اضغط عليها مع الاستمرار للتبديل بين الملفات الشخصية.
+  Platforms:
+    Title: ما المنصات التي تستخدمها؟
+    Description: إلى جانب YouTube، يمكن لـ OpenTubeX البحث في هذه المنصات ومتابعة القنوات عليها. ألغِ تحديد المنصات التي لا تستخدمها لإبعادها عن طريقك. يمكنك تغيير ذلك في الإعدادات في أي وقت.
 About:
   Project: المشروع
   Community: المجتمع
@@ -2099,15 +2119,18 @@ Channel:
     This channel has videos but none could be displayed, try fetching more: "تحتوي هذه القناة على فيديوهات، لكن تعذر عرض أي منها. حاول جلب المزيد"
   Posts:
     Original post unavailable: "المنشور الأصلي غير متاح"
+    Post unavailable: "تم حذف هذا المنشور أو أنه غير موجود"
     Members-only video hidden by OpenTubeX: "أخفى OpenTubeX فيديو مخصصًا للأعضاء فقط"
     Video hidden by OpenTubeX because of its title: "أخفى OpenTubeX الفيديو لأن عنوانه يحتوي على نص مخفي"
     Correct: "صحيح"
     Incorrect: "خطأ"
+    Post Load Error: تعذّر تحميل المنشور.
   Shows:
     Shows: العروض
     This channel does not currently have any shows: هذه القناة لا تحتوي حاليًا على أي عروض
   Show refresh errors: "إظهار أخطاء التحديث"
   Track removed videos: تتبّع الفيديوهات المُزالة
+  Tab Load Error: تعذّر تحميل علامة التبويب هذه.
 Video:
   RegionRestricted: 'هذا الفيديو غير متاح في بلدك.'
   RegionRestrictedAvailableIn: 'هذا الفيديو غير متاح في بلدك. وهو متاح فقط في: {countries}.'
@@ -2151,6 +2174,7 @@ Video:
     Previous Version: السابق {number}
     Empty: (فارغ)
   Fetching Streams: جارٍ جلب مجموعات البث باستخدام yt-dlp…
+  yt-dlp Rate Limit Fallback: "يحدّ YouTube من الطلبات الواردة من اتصالك، لذلك حمّل yt-dlp هذا الفيديو بطريقة أخرى، وربما بجودة أقل."
   Waiting For Connection: "تعذّر الوصول إلى الخادم. تجري إعادة المحاولة تلقائيًا…"
   Retry Now: "أعد المحاولة الآن"
   Transcript:
@@ -2504,6 +2528,7 @@ Video:
   Watched On: شوهد في {date}
   Expires: تنتهي صلاحيته {time}
   Muted Duration: 'مكتوم: {duration}'
+  Video Title Unavailable: عنوان الفيديو غير متاح
 Playlist:
   Playlist Already Preloaded: "تم تحميل جميع فيديوهات قائمة التشغيل مسبقًا بالفعل"
   Playlist Preload Progress: "جارٍ تحميل الفيديوهات مسبقًا: {completed} من {requested}"
@@ -2520,6 +2545,7 @@ Playlist:
   Playlist Added to Queue: "تمت إضافة قائمة التشغيل إلى قائمة الانتظار"
   Sort By:
     Default: الافتراضي
+  Playlist Title Unavailable: عنوان قائمة التشغيل غير متاح
 Change Format:
   yt-dlp Error Template: "تعذّر على yt-dlp توفير التدفقات: {error}"
   Local Video File: ملف فيديو محلي
@@ -2817,6 +2843,7 @@ Tooltips:
     Share Menu Playlist: يحفظ عنصر قائمة التشغيل في قائمة المشاركة بالنظام الفيديوهات في قائمة التشغيل هذه.
     Content Language: اللغة التي يترجم YouTube إليها عناوين الفيديوهات وأوصافها، إن توفرت ترجمة، ويستخدمها للتواريخ والأعداد. تنطبق على واجهة API المحلية فقط.
     Untranslated Languages: يُبقي خيار «اللغات التي تقرؤها» على ترجمات YouTube لعناوين الفيديوهات وأوصافها وفصولها، ولأوصاف القنوات، في اللغات الأخرى. تُعدّ لغة التطبيق ولغة المحتوى واللغات المضافة ضمن «الترجمة» لغاتٍ تقرؤها. تُؤخذ لغة الفيديو من صوته عندما يحددها YouTube، وإلا فتُكتشف من النص. تحتفظ أسماء القنوات دائمًا بنصها الأصلي.
+    Platforms You Use: يوفر OpenTubeX البحث وصفحات القنوات والمتابعة للمنصات المحددة فقط. تبقى القنوات التي تتابعها على المنصات الأخرى محفوظة وتعود بمجرد تحديد منصتها مجددًا. يبقى YouTube مفعّلًا دائمًا.
   Proxy Settings:
     IP Block Recovery Script Path: مسار ملف البرنامج النصي الذي سيتم تشغيله عند اكتشاف حظر IP. ينتظر OpenTubeX انتهاء الفيديو، ثم يعيد تحميله. إذا تم تمكين الإجراء الاحتياطي، فسيتم تشغيله فقط عند فشل الإجراء الاحتياطي أيضًا.
   Player Settings:
@@ -3415,6 +3442,7 @@ Platforms:
     Highlight: "المقاطع البارزة"
     Upload: "الفيديوهات المرفوعة"
   Anonymous: "مجهول"
+  Category Name Unavailable: اسم الفئة غير متاح
 YouTube Account:
   "{author} replied to {commentAuthor}": "ردّ {author} على {commentAuthor}"
   Like: "إعجاب"
@@ -3536,3 +3564,5 @@ Emote Picker:
   No Emotes Found: لم يُعثر على رموز تعبيرية
   Subscriber Emote: "{name}، لمشتركي المستوى {tier}"
   Follower Emote: "{name}، للمتابعين"
+Hashtag:
+  Load Error: تعذّر تحميل فيديوهات هذا الوسم.

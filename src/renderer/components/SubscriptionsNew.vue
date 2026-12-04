@@ -5,11 +5,12 @@
     ref="otherFeed"
     class="newFeed"
   >
-    <FtFlexBox v-if="clearingVisibleContent || shownOtherSections.length === 0">
-      <p class="message">
-        {{ t('Subscriptions.No New Content') }}
-      </p>
-    </FtFlexBox>
+    <FtStatusMessage
+      v-if="clearingVisibleContent || shownOtherSections.length === 0"
+      tone="neutral"
+      :icon="['fas', 'check']"
+      :message="t('Subscriptions.No New Content')"
+    />
     <template v-if="!clearingVisibleContent">
       <section
         v-for="section in shownOtherSections"
@@ -41,10 +42,11 @@
     </template>
   </div>
   <SubscriptionsTabUi
-    v-else-if="!clearingVisibleContent"
+    v-else
     ref="feed"
     v-bind="$attrs"
     class="newFeed"
+    :hide-entries="clearingVisibleContent"
     :is-loading="isLoading"
     :video-list="displayedEntries"
     :data-overrides="newFeedDataOverrides"
@@ -147,16 +149,6 @@
       </Transition>
     </template>
   </SubscriptionsTabUi>
-  <SubscriptionsTabUi
-    v-else
-    v-bind="$attrs"
-    class="newFeed"
-    :error-feeds="errorFeeds"
-    :only-show-new="true"
-    :track-global-refresh="false"
-    :show-loading-placeholder="false"
-    @refresh="refreshNewContent"
-  />
   <FtPrompt
     v-if="showRefreshWarning"
     theme="readable-width"
@@ -179,9 +171,9 @@ import { useI18n } from 'vue-i18n'
 
 import FtAutoGrid from './FtAutoGrid/FtAutoGrid.vue'
 import FtElementList from './FtElementList/FtElementList.vue'
-import FtFlexBox from './ft-flex-box/ft-flex-box.vue'
 import FtListFeedItem from './FtListFeedItem/FtListFeedItem.vue'
 import FtPrompt from './FtPrompt/FtPrompt.vue'
+import FtStatusMessage from './FtStatusMessage/FtStatusMessage.vue'
 import SubscriptionsTabUi from './SubscriptionsTabUi/SubscriptionsTabUi.vue'
 
 import store from '../store/index'
@@ -253,11 +245,14 @@ async function markAllAsSeen(markSeen) {
       // but the requested seen marks still need to be saved.
       if (removalAnimation === animation) {
         clearingVisibleContent.value = true
+        // The feed stays mounted to show the empty message, which would
+        // otherwise enter hidden and appear only after saving.
+        animation.cancel()
       }
     } else {
       clearingVisibleContent.value = true
     }
-    // Dispose the whole feed before updating its entries. Hundreds of
+    // Dispose the whole list before updating its entries. Hundreds of
     // individual Vue leave hooks otherwise each force their own reflow.
     await nextTick()
     await markSeen()
@@ -518,11 +513,6 @@ defineExpose({
 </script>
 
 <style scoped>
-.message {
-  margin-block: 16px 0;
-  color: var(--tertiary-text-color);
-}
-
 .mediaSection,
 .postsSection {
   margin-block-start: 8px;

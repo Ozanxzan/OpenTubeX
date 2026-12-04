@@ -354,6 +354,7 @@ Subscriptions:
     Refresh Errors: 1 چینل ریفریش نہیں ہو سکا۔ | {count} چینلز ریفریش نہیں ہو سکے۔
     Content Tabs: پلیٹ فارم کے مواد کے ٹیبز
     Unfollow: ان فالو کریں
+    Invalid Channel On Platforms: "{platforms} پر کسی چینل صفحے کا پتہ درج کریں۔"
 Channels:
   Load More Channels: مزید چینلز لوڈ کریں
 Subscription Groups:
@@ -792,6 +793,7 @@ Settings:
     Content Language:
       Content Language: مواد کی زبان
       App Language: ایپ کی زبان
+    Platforms You Use: وہ پلیٹ فارمز جو آپ استعمال کرتے ہیں
   Context Menu Search Settings:
     Context Menu Search Settings: "منتخب ٹیکسٹ تلاش کریں"
     Description: منتخب کریں کہ منتخب متن پر رائٹ کلک کرنے پر کون سے سرچ انجن ظاہر ہوں۔ تلاشیں آپ کے ڈیفالٹ براؤزر میں کھلتی ہیں۔
@@ -1714,6 +1716,21 @@ Settings:
     Export: "برآمد کریں"
     Import backup formats: "معاون فارمیٹس: OpenTubeX (.zip)، NewPipe بیک اپ (.zip)"
   Sync Settings:
+    Unsupported Sync Data: 'غیر معاون یا غلط خفیہ کردہ ہم آہنگی ڈیٹا'
+    Incorrect Privacy Passphrase: 'رازداری کا پاس فریز غلط ہے یا ہم آہنگی کا ڈیٹا خراب ہے'
+    Session Expired: 'ہم آہنگی سرور کا سیشن ختم ہو گیا۔ ہم آہنگی جاری رکھنے کے لیے دوبارہ سائن ان کریں۔'
+    Privacy Passphrase Too Short: 'رازداری کا پاس فریز کم از کم 12 حروف کا ہونا چاہیے'
+    Privacy Passphrase Matches Password: 'رازداری کا پاس فریز اکاؤنٹ کے پاس ورڈ سے مختلف ہونا چاہیے'
+    Recovery Phrase Typo: 'یہ ٹائپنگ کی غلطی والا بحالی فقرہ لگتا ہے۔ ہر لفظ اور ان کی ترتیب چیک کریں۔'
+    Server Temporarily Unavailable: 'ہم آہنگی سرور عارضی طور پر دستیاب نہیں ہے (HTTP {status})۔ ہم آہنگی بعد میں دوبارہ کوشش کرے گی۔'
+    Server Timed Out: 'ہم آہنگی سرور کی درخواست کا وقت ختم ہو گیا'
+    Changed During Sync:
+      Subscriptions: 'ہم آہنگی کے دوران سبسکرپشنز بدل گئیں۔ دوبارہ کوشش کریں۔'
+      Subscription Settings: 'ہم آہنگی کے دوران سبسکرپشن کی ترتیبات بدل گئیں۔ دوبارہ کوشش کریں۔'
+      Profiles: 'ہم آہنگی کے دوران پروفائلز بدل گئے۔ دوبارہ کوشش کریں۔'
+      Playlist: 'ہم آہنگی کے دوران پلے لسٹ بدل گئی۔ دوبارہ کوشش کریں۔'
+      Watch History: 'ہم آہنگی کے دوران دیکھنے کی سرگزشت بدل گئی۔ دوبارہ کوشش کریں۔'
+    Newer Sync Data: 'ہم آہنگی کا ڈیٹا OpenTubeX کے نئے ورژن نے محفوظ کیا ہے۔ ہم آہنگی کے لیے اس آلے پر OpenTubeX کو اپ ڈیٹ کریں۔'
     Signed Out After Restore: 'مطابقت سے سائن آؤٹ کر دیا گیا کیونکہ اس ایپ کا ڈیٹا بیک اپ یا کسی دوسرے آلے سے بحال کیا گیا تھا۔ اس آلے کو مطابقت پذیر کرنے کے لیے دوبارہ سائن ان کریں۔'
     Revoke Session Tabs Warning: اس ڈیوائس کے سنک شدہ ٹیب سیٹس بھی حذف ہو جائیں گے۔
     Revoke Session Partial Failure: سنک شدہ ٹیب سیٹس حذف ہو گئے، لیکن رسائی منسوخ ہونے کی تصدیق نہیں ہو سکی۔ رسائی منسوخ کرنے کے لیے دوبارہ کوشش کریں۔
@@ -2075,6 +2092,9 @@ Tutorial:
     Description: آپ کے پروفائل مینو میں فوری سیٹنگز، ڈاؤن لوڈز اور باقی تمام سیٹنگز موجود ہیں۔ پروفائل تبدیل کرنے کے لیے اس پر رائٹ کلک کریں۔
     Touch Description: آپ کے پروفائل مینو میں فوری سیٹنگز، ڈاؤن لوڈز اور باقی تمام سیٹنگز موجود ہیں۔ پروفائل تبدیل کرنے کے لیے اسے ٹیپ کر کے دبائے رکھیں۔
     Remote Description: آپ کے پروفائل مینو میں فوری سیٹنگز، ڈاؤن لوڈز اور باقی تمام سیٹنگز موجود ہیں۔ پروفائل تبدیل کرنے کے لیے اسے دبائے رکھیں۔
+  Platforms:
+    Title: آپ کون سے پلیٹ فارمز استعمال کرتے ہیں؟
+    Description: YouTube کے علاوہ، OpenTubeX ان پلیٹ فارمز پر بھی تلاش اور چینلز کو فالو کر سکتا ہے۔ جو آپ استعمال نہیں کرتے ان کا نشان ہٹا دیں تاکہ وہ رکاوٹ نہ بنیں۔ آپ اسے کسی بھی وقت ترتیبات میں تبدیل کر سکتے ہیں۔
 About:
   Project: پروجیکٹ
   Community: کمیونٹی
@@ -2161,15 +2181,18 @@ Channel:
     Links: لنکس
   Posts:
     Original post unavailable: اصل پوسٹ دستیاب نہیں
+    Post unavailable: "یہ پوسٹ حذف کر دی گئی ہے یا موجود نہیں ہے"
     Members-only video hidden by OpenTubeX: "صرف اراکین کے لیے ویڈیو OpenTubeX نے چھپا دی"
     Video hidden by OpenTubeX because of its title: "ویڈیو OpenTubeX نے چھپا دی کیونکہ اس کے عنوان میں چھپایا گیا متن شامل ہے"
     Correct: "درست"
     Incorrect: "غلط"
+    Post Load Error: پوسٹ لوڈ نہیں ہو سکی۔
   Shows:
     Shows: شوز
     This channel does not currently have any shows: اس چینل پر فی الحال کوئی شوز نہیں ہیں
   Show refresh errors: "ریفریش کی خرابیاں دکھائیں"
   Track removed videos: ہٹائی گئی ویڈیوز ٹریک کریں
+  Tab Load Error: یہ ٹیب لوڈ نہیں ہو سکا۔
 Video:
   RegionRestricted: 'یہ ویڈیو آپ کے ملک میں دستیاب نہیں ہے۔'
   RegionRestrictedAvailableIn: 'یہ ویڈیو آپ کے ملک میں دستیاب نہیں ہے۔ یہ صرف ان ممالک میں دستیاب ہے: {countries}۔'
@@ -2209,6 +2232,7 @@ Video:
     Previous Version: پچھلا {number}
     Empty: (خالی)
   Fetching Streams: yt-dlp کے ذریعے اسٹریمز حاصل کی جا رہی ہیں…
+  yt-dlp Rate Limit Fallback: "YouTube آپ کے کنکشن سے آنے والی درخواستوں کو محدود کر رہا ہے، اس لیے yt-dlp نے یہ ویڈیو کسی اور طریقے سے لوڈ کی، ممکن ہے کم معیار میں۔"
   Waiting For Connection: "سرور تک رسائی نہیں ہو سکی۔ خودکار طور پر دوبارہ کوشش کی جا رہی ہے…"
   Retry Now: "ابھی دوبارہ کوشش کریں"
   Transcript:
@@ -2575,6 +2599,7 @@ Video:
   Watched On: '{date} کو دیکھا'
   Expires: '{time} ختم ہو جائے گا'
   Muted Duration: 'خاموش: {duration}'
+  Video Title Unavailable: ویڈیو کا عنوان دستیاب نہیں
 Playlist:
   Close Playlist: پلے لسٹ بند کریں
   Add Playlist to Queue: پلے لسٹ قطار میں شامل کریں
@@ -2591,6 +2616,7 @@ Playlist:
   Unavailable videos are hidden: غیر دستیاب ویڈیوز پوشیدہ ہیں
   Sort By:
     Default: ڈیفالٹ
+  Playlist Title Unavailable: پلے لسٹ کا عنوان دستیاب نہیں
 Change Format:
   yt-dlp Error Template: 'yt-dlp اسٹریمز فراہم نہیں کر سکا: {error}'
   Local Video File: لوکل ویڈیو فائل
@@ -2883,6 +2909,7 @@ Tooltips:
     Share Menu Playlist: سسٹم کے شیئر مینو میں پلے لسٹ کا اندراج ویڈیوز کو اس پلے لسٹ میں محفوظ کرتا ہے۔
     Content Language: وہ زبان جس میں YouTube ویڈیو کے عنوانات اور تفصیلات کا ترجمہ کرتا ہے، اگر ترجمہ موجود ہو، اور جسے تاریخوں اور گنتیوں کے لیے استعمال کرتا ہے۔ صرف مقامی API پر لاگو ہوتا ہے۔
     Untranslated Languages: '"وہ زبانیں جو آپ پڑھتے ہیں" دوسری زبانوں میں ویڈیو عنوانات، تفصیلات اور چیپٹرز، اور چینل کی تفصیلات کے YouTube کے ترجمے برقرار رکھتا ہے۔ آپ ایپ کی زبان، مواد کی زبان اور "ترجمہ" کے تحت شامل کی گئی زبانیں پڑھتے ہیں۔ جب YouTube ویڈیو کی زبان بتاتا ہے تو وہ اس کی آڈیو سے لی جاتی ہے، ورنہ اسے متن سے پہچانا جاتا ہے۔ چینل کے نام ہمیشہ اپنا اصل متن برقرار رکھتے ہیں۔'
+    Platforms You Use: OpenTubeX تلاش، چینل صفحات اور فالو کرنے کی سہولت صرف نشان زد پلیٹ فارمز کے لیے پیش کرتا ہے۔ دوسرے پلیٹ فارمز پر آپ کے فالو کیے گئے چینلز محفوظ رہتے ہیں اور ان کا پلیٹ فارم دوبارہ نشان زد کرتے ہی واپس آ جاتے ہیں۔ YouTube ہمیشہ آن رہتا ہے۔
   Proxy Settings:
     IP Block Recovery Script Path: IP بلاک کا پتہ چلنے پر چلانے کے لیے اسکرپٹ فائل کا راستہ۔ OpenTubeX اس کے مکمل ہونے کا انتظار کرتا ہے، پھر ویڈیو دوبارہ لوڈ کرتا ہے۔ اگر فال بیک فعال ہو تو یہ صرف فال بیک کے بھی ناکام ہونے پر چلتا ہے۔
   Player Settings:
@@ -3423,6 +3450,7 @@ Platforms:
     Highlight: "نمایاں لمحات"
     Upload: "اپ لوڈز"
   Anonymous: "گمنام"
+  Category Name Unavailable: زمرے کا نام دستیاب نہیں
 YouTube Account:
   "{author} replied to {commentAuthor}": "{author} نے {commentAuthor} کو جواب دیا"
   Like: "پسند کریں"
@@ -3544,3 +3572,5 @@ Emote Picker:
   No Emotes Found: کوئی ایموٹ نہیں ملا
   Subscriber Emote: "{name}، درجہ {tier} کے سبسکرائبرز کے لیے"
   Follower Emote: "{name}، فالوورز کے لیے"
+Hashtag:
+  Load Error: اس ہیش ٹیگ کی ویڈیوز لوڈ نہیں ہو سکیں۔

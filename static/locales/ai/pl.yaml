@@ -160,6 +160,7 @@ Subscriptions:
     Refresh Errors: Nie udało się odświeżyć 1 kanału. | Nie udało się odświeżyć {count} kanałów. | Nie udało się odświeżyć {count} kanałów.
     Content Tabs: Karty treści z platform
     Unfollow: Przestań obserwować
+    Invalid Channel On Platforms: Wpisz adres strony kanału w serwisie {platforms}.
 Trending:
   Music: Muzyka
   Load Error: Nie udało się wczytać popularnych treści.
@@ -475,6 +476,7 @@ Settings:
       Untranslated Languages: Nietłumaczone języki
       All Languages: Wszystkie języki
       Readable Languages: Języki, które rozumiesz
+    Platforms You Use: Używane platformy
   Context Menu Search Settings:
     Rename Engine: Zmień nazwę wyszukiwarki {engine}
     Edit Engine URL: Edytuj adres URL wyszukiwania wyszukiwarki {engine}
@@ -1133,6 +1135,21 @@ Settings:
     Export: "Eksportuj"
     Import backup formats: "Obsługiwane formaty: OpenTubeX (.zip), kopia zapasowa NewPipe (.zip)"
   Sync Settings:
+    Unsupported Sync Data: 'Nieobsługiwane lub nieprawidłowe zaszyfrowane dane synchronizacji'
+    Incorrect Privacy Passphrase: 'Nieprawidłowe hasło dostępu lub uszkodzone dane synchronizacji'
+    Session Expired: 'Sesja serwera synchronizacji wygasła. Zaloguj się ponownie, aby wznowić synchronizację.'
+    Privacy Passphrase Too Short: 'Hasło dostępu musi mieć co najmniej 12 znaków'
+    Privacy Passphrase Matches Password: 'Hasło dostępu musi się różnić od hasła do konta'
+    Recovery Phrase Typo: 'To wygląda na frazę odzyskiwania z literówką. Sprawdź każde słowo i ich kolejność.'
+    Server Temporarily Unavailable: 'Serwer synchronizacji jest tymczasowo niedostępny (HTTP {status}). Synchronizacja zostanie ponowiona później.'
+    Server Timed Out: 'Upłynął limit czasu żądania do serwera synchronizacji'
+    Changed During Sync:
+      Subscriptions: 'Subskrypcje zmieniły się podczas synchronizacji. Spróbuj ponownie.'
+      Subscription Settings: 'Ustawienia subskrypcji zmieniły się podczas synchronizacji. Spróbuj ponownie.'
+      Profiles: 'Profile zmieniły się podczas synchronizacji. Spróbuj ponownie.'
+      Playlist: 'Playlista zmieniła się podczas synchronizacji. Spróbuj ponownie.'
+      Watch History: 'Historia oglądania zmieniła się podczas synchronizacji. Spróbuj ponownie.'
+    Newer Sync Data: 'Dane synchronizacji zostały zapisane przez nowszą wersję OpenTubeX. Zaktualizuj OpenTubeX na tym urządzeniu, aby synchronizować.'
     Automatic Sync Paused: 'Automatyczna synchronizacja jest wstrzymana, ponieważ synchronizacja usunęłaby wcześniej zsynchronizowane elementy. Przejrzyj usunięcia, aby ją wznowić.'
     Review Deletions: 'Przejrzyj usunięcia'
     Signed Out After Restore: 'Synchronizacja została wylogowana, ponieważ te dane aplikacji przywrócono z kopii zapasowej lub z innego urządzenia. Zaloguj się ponownie, aby synchronizować to urządzenie.'
@@ -1424,6 +1441,9 @@ Tutorial:
     Description: Menu profilu zawiera szybkie ustawienia, pobieranie i wszystkie pozostałe ustawienia. Kliknij je prawym przyciskiem myszy, aby przełączyć profil.
     Touch Description: Menu profilu zawiera szybkie ustawienia, pobieranie i wszystkie pozostałe ustawienia. Naciśnij i przytrzymaj je, aby przełączyć profil.
     Remote Description: Menu profilu zawiera szybkie ustawienia, pobieranie i wszystkie pozostałe ustawienia. Naciśnij i przytrzymaj je, aby przełączyć profil.
+  Platforms:
+    Title: Z jakich platform korzystasz?
+    Description: Oprócz YouTube OpenTubeX może wyszukiwać i obserwować kanały na tych platformach. Odznacz te, z których nie korzystasz, aby nie przeszkadzały. Możesz to zmienić w Ustawieniach w dowolnym momencie.
 About:
   Project: Projekt
   Community: Społeczność
@@ -1500,12 +1520,15 @@ Channel:
   All Results: Wszystkie
   Posts:
     Original post unavailable: "Oryginalny post jest niedostępny"
+    Post unavailable: "Ten post został usunięty lub nie istnieje"
     Members-only video hidden by OpenTubeX: "OpenTubeX ukrył film tylko dla członków"
     Video hidden by OpenTubeX because of its title: "OpenTubeX ukrył film, ponieważ jego tytuł zawiera ukryty tekst"
     Correct: "Poprawnie"
     Incorrect: "Niepoprawnie"
+    Post Load Error: Nie udało się wczytać posta.
   Show refresh errors: "Pokazuj błędy odświeżania"
   Track removed videos: Śledź usunięte filmy
+  Tab Load Error: Nie udało się wczytać tej karty.
 Video:
   RegionRestricted: 'Ten film nie jest dostępny w Twoim kraju.'
   RegionRestrictedAvailableIn: 'Ten film nie jest dostępny w Twoim kraju. Jest dostępny tylko w następujących krajach: {countries}.'
@@ -1536,6 +1559,7 @@ Video:
     Previous Version: Poprzednia wersja {number}
     Empty: (puste)
   Fetching Streams: Pobieranie strumieni za pomocą yt-dlp…
+  yt-dlp Rate Limit Fallback: "YouTube ogranicza żądania z Twojego połączenia, dlatego yt-dlp wczytał ten film w inny sposób, być może w niższej jakości."
   Waiting For Connection: "Nie można połączyć się z serwerem. Ponawianie automatyczne…"
   Retry Now: "Ponów teraz"
   Retry With Built-in Extraction: Spróbuj ponownie za pomocą wbudowanego mechanizmu
@@ -1771,6 +1795,7 @@ Video:
   Watched On: Obejrzano {date}
   Expires: Wygasa {time}
   Muted Duration: 'Wyciszono: {duration}'
+  Video Title Unavailable: Tytuł filmu jest niedostępny
 Change Format:
   yt-dlp Error Template: "yt-dlp nie mógł dostarczyć strumieni: {error}"
   Local Video File: Lokalny plik filmu
@@ -1977,6 +2002,7 @@ Tooltips:
     Share Menu Playlist: Pozycja playlisty w systemowym menu udostępniania zapisuje filmy na tej playliście.
     Content Language: Język, na który YouTube tłumaczy tytuły i opisy filmów, jeśli mają tłumaczenie, i którego używa dla dat i liczb. Dotyczy tylko lokalnego API.
     Untranslated Languages: „Języki, które rozumiesz” zachowuje tłumaczenia YouTube dla tytułów, opisów i rozdziałów filmów oraz opisów kanałów w innych językach. Rozumiesz język aplikacji, język treści oraz języki dodane w sekcji „Tłumaczenie”. Język filmu jest pobierany z jego dźwięku, gdy YouTube go podaje, a w przeciwnym razie wykrywany z tekstu. Nazwy kanałów zawsze zachowują oryginalny tekst.
+    Platforms You Use: OpenTubeX oferuje wyszukiwanie, strony kanałów i obserwowanie tylko dla zaznaczonych platform. Kanały obserwowane na pozostałych zostają zapisane i wracają, gdy ponownie zaznaczysz ich platformę. YouTube jest zawsze włączony.
   Player Settings:
     Hold to Speed Up: Przytrzymaj klawisz spacji lub lewy przycisk myszy nad odtwarzaczem, aby tymczasowo pomnożyć aktualną prędkość odtwarzania przez wybraną wartość.
     Rewind on Resume: "Cofa o tyle sekund po wznowieniu wstrzymanego filmu, aby można było ponownie zobaczyć ostatnie chwile. Ustaw 0, aby wyłączyć."
@@ -2242,6 +2268,7 @@ Playlist:
   Playlist Added to Queue: "Playlista dodana do kolejki"
   Sort By:
     Default: Domyślny
+  Playlist Title Unavailable: Tytuł playlisty jest niedostępny
 Channels:
   Load More Channels: "Wczytaj więcej kanałów"
 
@@ -2605,6 +2632,7 @@ Platforms:
     Highlight: "Najciekawsze momenty"
     Upload: "Przesłane"
   Anonymous: "Anonimowy"
+  Category Name Unavailable: Nazwa kategorii jest niedostępna
 YouTube Account:
   "{author} replied to {commentAuthor}": "{author} odpowiada użytkownikowi {commentAuthor}"
   Like: "Podoba mi się"
@@ -2742,3 +2770,5 @@ Emote Picker:
   No Emotes Found: Nie znaleziono emotek
   Subscriber Emote: "{name}, dla subskrybentów poziomu {tier}"
   Follower Emote: "{name}, dla obserwujących"
+Hashtag:
+  Load Error: Nie udało się wczytać filmów z tym hashtagiem.

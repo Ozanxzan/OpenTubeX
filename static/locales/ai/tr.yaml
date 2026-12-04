@@ -317,6 +317,7 @@ Subscriptions:
     Refresh Errors: 1 kanal yenilenemedi. | {count} kanal yenilenemedi.
     Content Tabs: Platform içeriği sekmeleri
     Unfollow: Takibi bırak
+    Invalid Channel On Platforms: "{platforms} üzerindeki bir kanal sayfasının adresini girin."
 Trending:
   Music: Müzik
   Load Error: Öne çıkanlar yüklenemedi.
@@ -736,6 +737,7 @@ Settings:
     Content Language:
       Content Language: İçerik dili
       App Language: Uygulama dili
+    Platforms You Use: Kullandığınız platformlar
   Context Menu Search Settings:
     Context Menu Search Settings: "Seçili metni ara"
     Description: Seçili metne sağ tıkladığınızda görünecek arama motorlarını seçin. Aramalar varsayılan tarayıcınızda açılır.
@@ -1635,6 +1637,21 @@ Settings:
     Export: "Dışa aktar"
     Import backup formats: "Desteklenen biçimler: OpenTubeX (.zip), NewPipe yedeği (.zip)"
   Sync Settings:
+    Unsupported Sync Data: 'Desteklenmeyen veya geçersiz şifreli eşitleme verileri'
+    Incorrect Privacy Passphrase: 'Yanlış gizlilik parolası veya bozuk eşitleme verileri'
+    Session Expired: 'Eşitleme sunucusu oturumunun süresi doldu. Eşitlemeye devam etmek için yeniden oturum açın.'
+    Privacy Passphrase Too Short: 'Gizlilik parolası en az 12 karakter olmalıdır'
+    Privacy Passphrase Matches Password: 'Gizlilik parolası hesap parolasından farklı olmalıdır'
+    Recovery Phrase Typo: 'Bu, yazım hatası olan bir kurtarma ifadesine benziyor. Her sözcüğü ve sırasını kontrol edin.'
+    Server Temporarily Unavailable: 'Eşitleme sunucusu geçici olarak kullanılamıyor (HTTP {status}). Eşitleme daha sonra yeniden denenecek.'
+    Server Timed Out: 'Eşitleme sunucusu isteği zaman aşımına uğradı'
+    Changed During Sync:
+      Subscriptions: 'Abonelikler eşitleme sırasında değişti. Yeniden deneyin.'
+      Subscription Settings: 'Abonelik ayarları eşitleme sırasında değişti. Yeniden deneyin.'
+      Profiles: 'Profiller eşitleme sırasında değişti. Yeniden deneyin.'
+      Playlist: 'Oynatma listesi eşitleme sırasında değişti. Yeniden deneyin.'
+      Watch History: 'İzleme geçmişi eşitleme sırasında değişti. Yeniden deneyin.'
+    Newer Sync Data: 'Eşitleme verileri daha yeni bir OpenTubeX sürümü tarafından kaydedildi. Eşitlemek için bu cihazdaki OpenTubeX’i güncelleyin.'
     Signed Out After Restore: 'Bu uygulama verileri bir yedekten veya başka bir cihazdan geri yüklendiği için eşitleme oturumu kapatıldı. Bu cihazı eşitlemek için yeniden oturum açın.'
     Revoke Session Tabs Warning: "Bu cihazın eşitlenmiş sekme kümeleri de silinecek."
     Revoke Session Partial Failure: "Eşitlenen sekme kümeleri silindi ancak erişimin iptali doğrulanamadı. Erişimi iptal etmeyi yeniden deneyin."
@@ -1984,6 +2001,9 @@ Tutorial:
     Description: Profil menünüzde hızlı ayarlar, indirmeler ve diğer tüm ayarlar bulunur. Profil değiştirmek için menüye sağ tıklayın.
     Touch Description: Profil menünüzde hızlı ayarlar, indirmeler ve diğer tüm ayarlar bulunur. Profil değiştirmek için menüye dokunup basılı tutun.
     Remote Description: Profil menünüzde hızlı ayarlar, indirmeler ve diğer tüm ayarlar bulunur. Profil değiştirmek için menüye basılı tutun.
+  Platforms:
+    Title: Hangi platformları kullanıyorsunuz?
+    Description: OpenTubeX, YouTube'un yanı sıra bu platformlarda da arama yapabilir ve kanalları takip edebilir. Kullanmadıklarınızın işaretini kaldırarak onları aradan çıkarın. Bunu Ayarlar'dan istediğiniz zaman değiştirebilirsiniz.
 About:
   Project: Proje
   Community: Topluluk
@@ -2061,12 +2081,15 @@ Channel:
   All Results: Tümü
   Posts:
     Original post unavailable: "Orijinal gönderi kullanılamıyor"
+    Post unavailable: "Bu gönderi silinmiş veya mevcut değil"
     Members-only video hidden by OpenTubeX: "Yalnızca üyelere özel video OpenTubeX tarafından gizlendi"
     Video hidden by OpenTubeX because of its title: "Başlığında gizlenen metin bulunduğu için video OpenTubeX tarafından gizlendi"
     Correct: "Doğru"
     Incorrect: "Yanlış"
+    Post Load Error: Gönderi yüklenemedi.
   Show refresh errors: "Yenileme hatalarını göster"
   Track removed videos: Kaldırılan videoları izle
+  Tab Load Error: Bu sekme yüklenemedi.
 Video:
   RegionRestricted: 'Bu video ülkenizde kullanılamıyor.'
   RegionRestrictedAvailableIn: 'Bu video ülkenizde kullanılamıyor. Yalnızca şu ülkelerde kullanılabilir: {countries}.'
@@ -2108,6 +2131,7 @@ Video:
     Previous Version: 'Önceki {number}'
     Empty: (boş)
   Fetching Streams: Akışlar yt-dlp ile getiriliyor…
+  yt-dlp Rate Limit Fallback: "YouTube bağlantınızdan gelen istekleri sınırlıyor, bu yüzden yt-dlp bu videoyu başka bir yolla yükledi; kalite daha düşük olabilir."
   Waiting For Connection: "Sunucuya ulaşılamadı. Otomatik olarak yeniden deneniyor…"
   Retry Now: "Şimdi yeniden dene"
   Transcript:
@@ -2453,6 +2477,7 @@ Video:
   Watched On: '{date} tarihinde izlendi'
   Expires: '{time} sona eriyor'
   Muted Duration: 'Sessiz: {duration}'
+  Video Title Unavailable: Video başlığı kullanılamıyor
 Playlist:
   Playlist Already Preloaded: "Oynatma listesindeki tüm videolar zaten önceden yüklendi"
   Playlist Preload Progress: "Videolar önceden yükleniyor: {completed}/{requested}"
@@ -2468,6 +2493,7 @@ Playlist:
   Playlist Added to Queue: "Oynatma listesi kuyruğa eklendi"
   Sort By:
     Default: Varsayılan
+  Playlist Title Unavailable: Oynatma listesi başlığı kullanılamıyor
 Change Format:
   yt-dlp Error Template: "yt-dlp akışları sağlayamadı: {error}"
   Local Video File: Yerel video dosyası
@@ -2759,6 +2785,7 @@ Tooltips:
     Share Menu Playlist: Sistem paylaşım menüsündeki oynatma listesi girişi videoları bu oynatma listesine kaydeder.
     Content Language: YouTube'un video başlıklarını ve açıklamalarını, çevirileri varsa, çevirdiği ve tarihler ile sayılar için kullandığı dil. Yalnızca yerel API için geçerlidir.
     Untranslated Languages: "\"Okuyabildiğiniz Diller\", diğer dillerdeki video başlıkları, açıklamaları ve bölümleri ile kanal açıklamaları için YouTube'un çevirilerini korur. Uygulama dilini, içerik dilini ve \"Çeviri\" altında eklenen dilleri okuyabildiğiniz kabul edilir. Bir videonun dili, YouTube belirttiğinde sesinden alınır, aksi halde metinden algılanır. Kanal adları her zaman orijinal metinlerini korur."
+    Platforms You Use: OpenTubeX arama, kanal sayfaları ve takip etmeyi yalnızca işaretli platformlar için sunar. Diğerlerinde takip ettiğiniz kanallar kayıtlı kalır ve platformlarını yeniden işaretlediğinizde geri gelir. YouTube her zaman açık kalır.
   Proxy Settings:
     IP Block Recovery Script Path: IP engeli algılandığında çalıştırılacak betik dosyasının yolu. OpenTubeX betiğin tamamlanmasını bekler ve videoyu yeniden yükler. Yedek arka uç etkinse yalnızca yedek arka uç da başarısız olduğunda çalışır.
   Player Settings:
@@ -3352,6 +3379,7 @@ Platforms:
     Highlight: "Öne çıkanlar"
     Upload: "Yüklemeler"
   Anonymous: "Anonim"
+  Category Name Unavailable: Kategori adı kullanılamıyor
 YouTube Account:
   "{author} replied to {commentAuthor}": "{author}, {commentAuthor} adlı kullanıcıyı yanıtladı"
   Like: "Beğen"
@@ -3473,3 +3501,5 @@ Emote Picker:
   No Emotes Found: Emote bulunamadı
   Subscriber Emote: "{name}, {tier}. seviye aboneler için"
   Follower Emote: "{name}, takipçiler için"
+Hashtag:
+  Load Error: Bu hashtag’in videoları yüklenemedi.

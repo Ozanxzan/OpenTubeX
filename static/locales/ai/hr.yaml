@@ -319,6 +319,7 @@ Subscriptions:
     Refresh Errors: '{count} kanal nije moguće osvježiti. | {count} kanala nije moguće osvježiti. | {count} kanala nije moguće osvježiti.'
     Content Tabs: Kartice sadržaja platformi
     Unfollow: Prestani pratiti
+    Invalid Channel On Platforms: Unesite adresu stranice kanala na {platforms}.
 Trending:
   Music: Glazba
   Load Error: Popularni sadržaj nije moguće učitati.
@@ -739,6 +740,7 @@ Settings:
     Content Language:
       Content Language: Jezik sadržaja
       App Language: Jezik aplikacije
+    Platforms You Use: Platforme koje koristite
   Context Menu Search Settings:
     Context Menu Search Settings: "Pretraži odabrani tekst"
     Description: Odaberite tražilice koje se prikazuju kada desnom tipkom miša kliknete odabrani tekst. Pretraživanja se otvaraju u zadanom pregledniku.
@@ -1644,6 +1646,21 @@ Settings:
     Export: "Izvezi"
     Import backup formats: "Podržani formati: OpenTubeX (.zip), sigurnosna kopija NewPipea (.zip)"
   Sync Settings:
+    Unsupported Sync Data: 'Nepodržani ili nevažeći šifrirani podaci sinkronizacije'
+    Incorrect Privacy Passphrase: 'Netočna pristupna fraza za privatnost ili oštećeni podaci sinkronizacije'
+    Session Expired: 'Sesija poslužitelja za sinkronizaciju je istekla. Ponovno se prijavite za nastavak sinkronizacije.'
+    Privacy Passphrase Too Short: 'Pristupna fraza za privatnost mora imati najmanje 12 znakova'
+    Privacy Passphrase Matches Password: 'Pristupna fraza za privatnost mora se razlikovati od lozinke računa'
+    Recovery Phrase Typo: 'Ovo izgleda kao fraza za oporavak s tipfelerom. Provjerite svaku riječ i njihov redoslijed.'
+    Server Temporarily Unavailable: 'Poslužitelj za sinkronizaciju privremeno je nedostupan (HTTP {status}). Sinkronizacija će se ponovno pokušati kasnije.'
+    Server Timed Out: 'Zahtjev prema poslužitelju za sinkronizaciju je istekao'
+    Changed During Sync:
+      Subscriptions: 'Pretplate su se promijenile tijekom sinkronizacije. Pokušajte ponovno.'
+      Subscription Settings: 'Postavke pretplata promijenile su se tijekom sinkronizacije. Pokušajte ponovno.'
+      Profiles: 'Profili su se promijenili tijekom sinkronizacije. Pokušajte ponovno.'
+      Playlist: 'Popis za reprodukciju promijenio se tijekom sinkronizacije. Pokušajte ponovno.'
+      Watch History: 'Povijest gledanja promijenila se tijekom sinkronizacije. Pokušajte ponovno.'
+    Newer Sync Data: 'Podatke sinkronizacije spremila je novija verzija OpenTubeX-a. Ažurirajte OpenTubeX na ovom uređaju za sinkronizaciju.'
     Signed Out After Restore: 'Sinkronizacija je odjavljena jer su ovi podaci aplikacije vraćeni iz sigurnosne kopije ili s drugog uređaja. Ponovno se prijavite kako biste sinkronizirali ovaj uređaj.'
     Revoke Session Tabs Warning: "Sinkronizirani skupovi kartica ovog uređaja također će biti izbrisani."
     Revoke Session Partial Failure: "Sinkronizirani skupovi kartica su izbrisani, ali opoziv pristupa nije moguće potvrditi. Pokušajte ponovno opozvati pristup."
@@ -1999,6 +2016,9 @@ Tutorial:
     Description: Izbornik profila sadrži brze postavke, preuzimanja i sve ostale postavke. Desnom tipkom miša kliknite na njega za promjenu profila.
     Touch Description: Izbornik profila sadrži brze postavke, preuzimanja i sve ostale postavke. Dodirnite ga i zadržite za promjenu profila.
     Remote Description: Izbornik profila sadrži brze postavke, preuzimanja i sve ostale postavke. Pritisnite ga i zadržite za promjenu profila.
+  Platforms:
+    Title: Koje platforme koristite?
+    Description: Osim YouTubea, OpenTubeX može pretraživati i pratiti kanale na ovim platformama. Uklonite oznaku s onih koje ne koristite kako vam ne bi smetale. To možete promijeniti u Postavkama u bilo kojem trenutku.
 About:
   Project: Projekt
   Community: Zajednica
@@ -2081,15 +2101,18 @@ Channel:
     This channel has videos but none could be displayed, try fetching more: "Ovaj kanal ima videozapise, ali nijedan se nije mogao prikazati. Pokušajte učitati još"
   Posts:
     Original post unavailable: "Izvorna objava nije dostupna"
+    Post unavailable: "Ova je objava izbrisana ili ne postoji"
     Members-only video hidden by OpenTubeX: "OpenTubeX je sakrio videozapis samo za članove"
     Video hidden by OpenTubeX because of its title: "OpenTubeX je sakrio videozapis jer njegov naslov sadrži skriveni tekst"
     Correct: "Točno"
     Incorrect: "Netočno"
+    Post Load Error: Objava se nije mogla učitati.
   Shows:
     Shows: Emisije
     This channel does not currently have any shows: Ovaj kanal trenutno nema emisije
   Show refresh errors: "Prikaži pogreške osvježavanja"
   Track removed videos: Prati uklonjena videa
+  Tab Load Error: Ova kartica se nije mogla učitati.
 Video:
   RegionRestricted: 'Ovaj videozapis nije dostupan u vašoj zemlji.'
   RegionRestrictedAvailableIn: 'Ovaj videozapis nije dostupan u vašoj zemlji. Dostupan je samo u sljedećim zemljama: {countries}.'
@@ -2131,6 +2154,7 @@ Video:
     Previous Version: Prethodna verzija {number}
     Empty: (prazno)
   Fetching Streams: Dohvaćanje tokova putem yt-dlp-a…
+  yt-dlp Rate Limit Fallback: "YouTube ograničava zahtjeve s tvoje veze, pa je yt-dlp učitao ovaj videozapis na drugi način, možda u nižoj kvaliteti."
   Waiting For Connection: "Poslužitelj nije dostupan. Automatski ponovni pokušaj…"
   Retry Now: "Pokušaj ponovo sada"
   Transcript:
@@ -2489,6 +2513,7 @@ Video:
   Watched On: Pogledano {date}
   Expires: Istječe {time}
   Muted Duration: 'Utišano: {duration}'
+  Video Title Unavailable: Naslov videa nije dostupan
 Playlist:
   Playlist Already Preloaded: "Svi videozapisi na popisu već su predučitani"
   Playlist Preload Progress: "Predučitavanje videozapisa: {completed} od {requested}"
@@ -2505,6 +2530,7 @@ Playlist:
   Playlist Added to Queue: "Zbirka je dodana u red čekanja"
   Sort By:
     Default: Zadano
+  Playlist Title Unavailable: Naslov zbirke nije dostupan
 Change Format:
   yt-dlp Error Template: "yt-dlp nije mogao pružiti streamove: {error}"
   Local Video File: Lokalna videodatoteka
@@ -2797,6 +2823,7 @@ Tooltips:
     Share Menu Playlist: Stavka zbirke u izborniku dijeljenja sustava sprema videozapise u ovu zbirku.
     Content Language: Jezik na koji YouTube prevodi naslove i opise videozapisa, ako imaju prijevod, i koji koristi za datume i brojeve. Odnosi se samo na lokalni API.
     Untranslated Languages: „Jezici koje razumijete” zadržava YouTubeove prijevode naslova, opisa i poglavlja videozapisa te opisa kanala na drugim jezicima. Razumijete jezik aplikacije, jezik sadržaja i jezike dodane pod „Prijevod”. Jezik videozapisa uzima se iz zvuka kad ga YouTube navodi, a inače se prepoznaje iz teksta. Nazivi kanala uvijek zadržavaju izvorni tekst.
+    Platforms You Use: OpenTubeX nudi pretraživanje, stranice kanala i praćenje samo za označene platforme. Kanali koje pratite na ostalima ostaju spremljeni i vraćaju se čim ponovno označite njihovu platformu. YouTube uvijek ostaje uključen.
   Proxy Settings:
     IP Block Recovery Script Path: Putanja datoteke skripte koja se pokreće kada se otkrije blokada IP adrese. OpenTubeX čeka da završi, a zatim ponovno učitava videozapis. Ako je pričuvna metoda omogućena, skripta se pokreće samo ako ni pričuvna metoda ne uspije.
   Player Settings:
@@ -3393,6 +3420,7 @@ Platforms:
     Highlight: "Istaknuto"
     Upload: "Učitano"
   Anonymous: "Anonimno"
+  Category Name Unavailable: Naziv kategorije nije dostupan
 YouTube Account:
   "{author} replied to {commentAuthor}": "{author} je odgovorio korisniku {commentAuthor}"
   Like: "Sviđa mi se"
@@ -3514,3 +3542,5 @@ Emote Picker:
   No Emotes Found: Nema pronađenih emotikona
   Subscriber Emote: "{name}, za pretplatnike razine {tier}"
   Follower Emote: "{name}, za pratitelje"
+Hashtag:
+  Load Error: Videozapisi s ovim hashtagom nisu se mogli učitati.

@@ -317,6 +317,7 @@ Subscriptions:
     Refresh Errors: Ezin izan da kanal 1 freskatu. | Ezin izan dira {count} kanal freskatu.
     Content Tabs: Plataformetako edukiaren fitxak
     Unfollow: Utzi jarraitzeari
+    Invalid Channel On Platforms: Idatzi {platforms} plataformako kanal-orri baten helbidea.
 Trending:
   Music: Musika
   Load Error: Ezin izan dira joerak kargatu.
@@ -736,6 +737,7 @@ Settings:
     Content Language:
       Content Language: Edukiaren hizkuntza
       App Language: Aplikazioaren hizkuntza
+    Platforms You Use: Erabiltzen dituzun plataformak
   Context Menu Search Settings:
     Context Menu Search Settings: "Bilatu hautatutako testua"
     Description: Aukeratu hautatutako testuan eskuineko klik egitean agertuko diren bilaketa-motorrak. Bilaketak arakatzaile lehenetsian irekiko dira.
@@ -1635,6 +1637,21 @@ Settings:
     Export: "Esportatu"
     Import backup formats: "Onartutako formatuak: OpenTubeX (.zip), NewPipe babeskopia (.zip)"
   Sync Settings:
+    Unsupported Sync Data: 'Onartzen ez diren edo baliogabeak diren sinkronizazio-datu enkriptatuak'
+    Incorrect Privacy Passphrase: 'Pribatutasun-pasaesaldi okerra edo sinkronizazio-datu hondatuak'
+    Session Expired: 'Sinkronizazio-zerbitzariko saioa iraungi da. Hasi saioa berriro sinkronizatzen jarraitzeko.'
+    Privacy Passphrase Too Short: 'Pribatutasun-pasaesaldiak gutxienez 12 karaktere izan behar ditu'
+    Privacy Passphrase Matches Password: 'Pribatutasun-pasaesaldiak kontuaren pasahitzaren desberdina izan behar du'
+    Recovery Phrase Typo: 'Akats tipografiko bat duen berreskuratze-esaldia dirudi. Egiaztatu hitz bakoitza eta haien ordena.'
+    Server Temporarily Unavailable: 'Sinkronizazio-zerbitzaria aldi baterako ez dago erabilgarri (HTTP {status}). Sinkronizazioa geroago saiatuko da berriro.'
+    Server Timed Out: 'Sinkronizazio-zerbitzariari egindako eskaeraren denbora-muga gainditu da'
+    Changed During Sync:
+      Subscriptions: 'Harpidetzak aldatu dira sinkronizazioan zehar. Saiatu berriro.'
+      Subscription Settings: 'Harpidetzen ezarpenak aldatu dira sinkronizazioan zehar. Saiatu berriro.'
+      Profiles: 'Profilak aldatu dira sinkronizazioan zehar. Saiatu berriro.'
+      Playlist: 'Erreprodukzio-zerrenda aldatu da sinkronizazioan zehar. Saiatu berriro.'
+      Watch History: 'Ikustaldien historia aldatu da sinkronizazioan zehar. Saiatu berriro.'
+    Newer Sync Data: 'Sinkronizazio-datuak OpenTubeX-en bertsio berriago batek gorde ditu. Eguneratu OpenTubeX gailu honetan sinkronizatzeko.'
     Signed Out After Restore: 'Sinkronizazioaren saioa itxi da, aplikazioaren datu hauek babeskopia batetik edo beste gailu batetik leheneratu direlako. Hasi saioa berriro gailu hau sinkronizatzeko.'
     Revoke Session Tabs Warning: "Gailu honen sinkronizatutako fitxa multzoak ere ezabatuko dira."
     Revoke Session Partial Failure: "Sinkronizatutako fitxa multzoak ezabatu dira, baina ezin izan da sarbidea kentzea berretsi. Saiatu berriro sarbidea kentzen."
@@ -1984,6 +2001,9 @@ Tutorial:
     Description: Profil-menuan ezarpen azkarrak, deskargak eta gainerako ezarpen guztiak dituzu. Egin klik eskuineko botoiarekin gainean profilez aldatzeko.
     Touch Description: Profil-menuan ezarpen azkarrak, deskargak eta gainerako ezarpen guztiak dituzu. Sakatu eta eutsi gainean profilez aldatzeko.
     Remote Description: Profil-menuan ezarpen azkarrak, deskargak eta gainerako ezarpen guztiak dituzu. Eduki sakatuta profilez aldatzeko.
+  Platforms:
+    Title: Zer plataforma erabiltzen dituzu?
+    Description: YouTubez gain, OpenTubeX-ek plataforma hauetan bilatu eta kanalak jarrai ditzake. Kendu marka erabiltzen ez dituzunei, traba egin ez dezaten. Ezarpenetan alda dezakezu edonoiz.
 About:
   Project: Proiektua
   Community: Komunitatea
@@ -2061,12 +2081,15 @@ Channel:
   All Results: Guztiak
   Posts:
     Original post unavailable: "Jatorrizko argitalpena ez dago erabilgarri"
+    Post unavailable: "Argitalpen hau ezabatu egin da edo ez dago"
     Members-only video hidden by OpenTubeX: "OpenTubeX-ek kideentzako soilik den bideoa ezkutatu du"
     Video hidden by OpenTubeX because of its title: "OpenTubeX-ek bideoa ezkutatu du, izenburuak testu ezkutatua duelako"
     Correct: "Zuzena"
     Incorrect: "Okerra"
+    Post Load Error: Ezin izan da argitalpena kargatu.
   Show refresh errors: "Erakutsi freskatze-erroreak"
   Track removed videos: Kendutako bideoen jarraipena
+  Tab Load Error: Ezin izan da fitxa hau kargatu.
 Video:
   RegionRestricted: 'Bideo hau ez dago erabilgarri zure herrialdean.'
   RegionRestrictedAvailableIn: 'Bideo hau ez dago erabilgarri zure herrialdean. Herrialde hauetan bakarrik dago erabilgarri: {countries}.'
@@ -2108,6 +2131,7 @@ Video:
     Previous Version: Aurreko {number}
     Empty: (hutsik)
   Fetching Streams: Korronteak yt-dlp bidez eskuratzen…
+  yt-dlp Rate Limit Fallback: "YouTube zure konexioko eskaerak mugatzen ari da, eta horregatik yt-dlp-k bideo hau beste modu batean kargatu du, agian kalitate txikiagoan."
   Waiting For Connection: "Ezin izan da zerbitzarira iritsi. Automatikoki berriro saiatzen…"
   Retry Now: "Saiatu berriro orain"
   Transcript:
@@ -2463,6 +2487,7 @@ Video:
   Watched On: '{date} egunean ikusia'
   Expires: '{time} iraungiko da'
   Muted Duration: 'Isilarazita: {duration}'
+  Video Title Unavailable: Bideoaren izenburua ez dago erabilgarri
 Playlist:
   Playlist Already Preloaded: "Erreprodukzio-zerrendako bideo guztiak aurrez kargatuta daude"
   Playlist Preload Progress: "Bideoak aurrez kargatzen: {completed}/{requested}"
@@ -2478,6 +2503,7 @@ Playlist:
   Playlist Added to Queue: "Erreprodukzio-zerrenda ilarara gehitu da"
   Sort By:
     Default: Lehenetsia
+  Playlist Title Unavailable: Erreprodukzio-zerrendaren izenburua ez dago erabilgarri
 Change Format:
   yt-dlp Error Template: "yt-dlp-k ezin izan ditu korronteak eman: {error}"
   Local Video File: Bideo-fitxategi lokala
@@ -2769,6 +2795,7 @@ Tooltips:
     Share Menu Playlist: Sistemaren partekatze-menuko erreprodukzio-zerrendaren sarrerak bideoak zerrenda honetan gordetzen ditu.
     Content Language: YouTubek bideoen izenburuak eta deskribapenak itzultzen dituen hizkuntza, itzulpenik badute, eta datetarako eta zenbaketetarako erabiltzen duena. API lokalari soilik aplikatzen zaio.
     Untranslated Languages: '"Irakur ditzakezun hizkuntzak" aukerak YouTube-k beste hizkuntza batzuetako bideoen izenburu, deskribapen eta kapituluei, baita kanalen deskribapenei ere, egindako itzulpenak mantentzen ditu. Aplikazioaren hizkuntza eta edukiaren hizkuntza irakur ditzakezu, baita "Itzulpena" atalean gehitutako hizkuntzak ere. Bideoaren hizkuntza audiotik hartzen da YouTube-k adierazten duenean; bestela, testutik detektatzen da. Kanalen izenek beti mantentzen dute jatorrizko testua.'
+    Platforms You Use: OpenTubeX-ek bilaketa, kanal-orriak eta jarraipena markatutako plataformetarako soilik eskaintzen ditu. Besteetan jarraitzen dituzun kanalak gordeta geratzen dira eta itzuli egiten dira haien plataforma berriro markatzen duzunean. YouTube beti aktibatuta geratzen da.
   Proxy Settings:
     IP Block Recovery Script Path: IP blokeoa hautematean exekutatuko den script-fitxategiaren bide-izena. OpenTubeX aplikazioak amaitu arte itxaroten du eta gero bideoa berriro kargatzen du. Ordezko motorra gaituta badago, hark ere huts egiten duenean soilik exekutatzen da.
   Player Settings:
@@ -3362,6 +3389,7 @@ Platforms:
     Highlight: "Nabarmenak"
     Upload: "Igoerak"
   Anonymous: "Anonimoa"
+  Category Name Unavailable: Kategoriaren izena ez dago erabilgarri
 YouTube Account:
   "{author} replied to {commentAuthor}": "{author}(e)k {commentAuthor}(r)i erantzun dio"
   Like: "Atsegin dut"
@@ -3483,3 +3511,5 @@ Emote Picker:
   No Emotes Found: Ez da emoterik aurkitu
   Subscriber Emote: "{name}, {tier}. mailako harpidedunentzat"
   Follower Emote: "{name}, jarraitzaileentzat"
+Hashtag:
+  Load Error: Ezin izan dira traola honetako bideoak kargatu.

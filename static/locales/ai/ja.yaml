@@ -317,6 +317,7 @@ Subscriptions:
     Refresh Errors: '{count} 件のチャンネルを更新できませんでした。'
     Content Tabs: プラットフォームのコンテンツのタブ
     Unfollow: フォローを解除
+    Invalid Channel On Platforms: "{platforms} のチャンネルページのアドレスを入力してください。"
 Trending:
   Music: 音楽
   Load Error: トレンドを読み込めませんでした。
@@ -736,6 +737,7 @@ Settings:
     Content Language:
       Content Language: コンテンツの言語
       App Language: アプリの言語
+    Platforms You Use: 使用するプラットフォーム
   Context Menu Search Settings:
     Context Menu Search Settings: "選択したテキストを検索"
     Description: 選択したテキストを右クリックしたときに表示する検索エンジンを選択します。検索結果は既定のブラウザーで開きます。
@@ -1635,6 +1637,21 @@ Settings:
     Export: "エクスポート"
     Import backup formats: "対応形式: OpenTubeX（.zip）、NewPipeバックアップ（.zip）"
   Sync Settings:
+    Unsupported Sync Data: 'サポートされていないか無効な暗号化同期データです'
+    Incorrect Privacy Passphrase: 'プライバシーパスフレーズが正しくないか、同期データが破損しています'
+    Session Expired: '同期サーバーのセッションの有効期限が切れました。同期を再開するには、もう一度サインインしてください。'
+    Privacy Passphrase Too Short: 'プライバシーパスフレーズは 12 文字以上にする必要があります'
+    Privacy Passphrase Matches Password: 'プライバシーパスフレーズはアカウントのパスワードと異なる必要があります'
+    Recovery Phrase Typo: '入力ミスのあるリカバリーフレーズのようです。各単語とその順序を確認してください。'
+    Server Temporarily Unavailable: '同期サーバーは一時的に利用できません (HTTP {status})。後で同期を再試行します。'
+    Server Timed Out: '同期サーバーへのリクエストがタイムアウトしました'
+    Changed During Sync:
+      Subscriptions: '同期中に登録チャンネルが変更されました。もう一度お試しください。'
+      Subscription Settings: '同期中に登録チャンネルの設定が変更されました。もう一度お試しください。'
+      Profiles: '同期中にプロファイルが変更されました。もう一度お試しください。'
+      Playlist: '同期中に再生リストが変更されました。もう一度お試しください。'
+      Watch History: '同期中に視聴履歴が変更されました。もう一度お試しください。'
+    Newer Sync Data: '同期データは新しいバージョンの OpenTubeX で保存されています。同期するには、このデバイスの OpenTubeX を更新してください。'
     Signed Out After Restore: 'このアプリのデータがバックアップまたは別のデバイスから復元されたため、同期からサインアウトしました。このデバイスを同期するには、もう一度サインインしてください。'
     Revoke Session Tabs Warning: "このデバイスの同期されたタブセットも削除されます。"
     Revoke Session Partial Failure: "同期されたタブセットは削除されましたが、アクセスの取り消しを確認できませんでした。もう一度アクセスの取り消しを試してください。"
@@ -1984,6 +2001,9 @@ Tutorial:
     Description: プロファイルメニューには、クイック設定、ダウンロード、その他すべての設定がまとめられています。右クリックするとプロファイルを切り替えられます。
     Touch Description: プロファイルメニューには、クイック設定、ダウンロード、その他すべての設定がまとめられています。長押しするとプロファイルを切り替えられます。
     Remote Description: プロファイルメニューには、クイック設定、ダウンロード、その他すべての設定がまとめられています。長押しするとプロファイルを切り替えられます。
+  Platforms:
+    Title: どのプラットフォームを使いますか？
+    Description: OpenTubeX は YouTube のほかに、これらのプラットフォームで検索やチャンネルのフォローができます。使わないものはチェックを外すと表示されなくなります。設定からいつでも変更できます。
 About:
   Project: プロジェクト
   Community: コミュニティ
@@ -2061,12 +2081,15 @@ Channel:
   All Results: すべて
   Posts:
     Original post unavailable: "元の投稿は利用できません"
+    Post unavailable: "この投稿は削除されたか、存在しません"
     Members-only video hidden by OpenTubeX: "OpenTubeX がメンバー限定動画を非表示にしました"
     Video hidden by OpenTubeX because of its title: "タイトルに非表示のテキストが含まれているため、OpenTubeX が動画を非表示にしました"
     Correct: "正解"
     Incorrect: "不正解"
+    Post Load Error: 投稿を読み込めませんでした。
   Show refresh errors: "更新エラーを表示"
   Track removed videos: 消えた動画を追跡
+  Tab Load Error: このタブを読み込めませんでした。
 Video:
   RegionRestricted: 'この動画はお住まいの国では視聴できません。'
   RegionRestrictedAvailableIn: 'この動画はお住まいの国では視聴できません。視聴できる国：{countries}'
@@ -2108,6 +2131,7 @@ Video:
     Previous Version: '{number}個前'
     Empty: （空）
   Fetching Streams: yt-dlpでストリームを取得中…
+  yt-dlp Rate Limit Fallback: "YouTube がこの接続からのリクエストを制限しているため、yt-dlp は別の方法でこの動画を読み込みました。画質が低い可能性があります。"
   Waiting For Connection: "サーバーに接続できませんでした。自動的に再試行しています…"
   Retry Now: "今すぐ再試行"
   Transcript:
@@ -2453,6 +2477,7 @@ Video:
   Watched On: '{date} に視聴'
   Expires: '{time}に期限切れ'
   Muted Duration: ミュート：{duration}
+  Video Title Unavailable: 動画のタイトルを取得できません
 Playlist:
   Playlist Already Preloaded: "プレイリストのすべての動画は先読み済みです"
   Playlist Preload Progress: "動画を先読み中: {requested} 本中 {completed} 本"
@@ -2468,6 +2493,7 @@ Playlist:
   Playlist Added to Queue: "再生リストをキューに追加しました"
   Sort By:
     Default: デフォルト
+  Playlist Title Unavailable: 再生リストのタイトルを取得できません
 Change Format:
   yt-dlp Error Template: "yt-dlpでストリームを取得できませんでした: {error}"
   Local Video File: ローカル動画ファイル
@@ -2759,6 +2785,7 @@ Tooltips:
     Share Menu Playlist: システムの共有メニューの再生リスト項目は、動画をこの再生リストに保存します。
     Content Language: YouTube が動画のタイトルと説明を翻訳する言語（翻訳がある場合）で、日付や回数の表示にも使われます。ローカル API のみに適用されます。
     Untranslated Languages: 「読める言語」では、ほかの言語の動画のタイトル、説明、チャプターとチャンネルの説明はYouTubeの翻訳のまま表示します。読める言語とは、アプリの表示言語、コンテンツの言語、「翻訳」で追加した言語です。動画の言語は、YouTubeが示している場合は音声から判断し、それ以外の場合はテキストから検出します。チャンネル名は常に元のテキストのままです。
+    Platforms You Use: OpenTubeX は、チェックしたプラットフォームでのみ検索、チャンネルページ、フォローを提供します。ほかのプラットフォームでフォローしているチャンネルは保存されたままで、そのプラットフォームを再びチェックすると戻ります。YouTube は常にオンのままです。
   Proxy Settings:
     IP Block Recovery Script Path: IPブロックを検出したときに実行するスクリプトファイルのパスです。OpenTubeXは処理の完了を待ってから動画を再読み込みします。フォールバックが有効な場合は、フォールバックにも失敗したときだけ実行します。
   Player Settings:
@@ -3352,6 +3379,7 @@ Platforms:
     Highlight: "ハイライト"
     Upload: "アップロード"
   Anonymous: "匿名"
+  Category Name Unavailable: カテゴリー名を取得できません
 YouTube Account:
   "{author} replied to {commentAuthor}": "{author} さんが {commentAuthor} さんに返信しました"
   Like: "高く評価"
@@ -3473,3 +3501,5 @@ Emote Picker:
   No Emotes Found: エモートが見つかりません
   Subscriber Emote: "{name}（ティア{tier}のサブスクライバー向け）"
   Follower Emote: "{name}（フォロワー向け）"
+Hashtag:
+  Load Error: このハッシュタグの動画を読み込めませんでした。

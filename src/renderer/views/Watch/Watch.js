@@ -61,6 +61,7 @@ import { calculateColorLuminance } from '../../helpers/colors'
 import { createWatchLayoutAnimator, isTheatreLayoutAvailable } from '../../helpers/watchLayout'
 import { createShortsFeedNavigation } from './shortsFeedNavigation'
 import { reportLoadedPageTitle } from '../../helpers/loadedPageTitles'
+import { findSavedTitle } from '../../helpers/unloadedTabTitles'
 import { clampOverlayScrollTop, isOverlayScrollTopOutOfBounds, restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
 import { HISTORY_MIN_PLAYBACK_SECONDS, hasReachedWatchedThreshold, isHistoryEntryWatched, withoutWatchedDiscoveryVideos } from '../../helpers/history'
 import { normalizeRemoveWatchedVideosThreshold } from '../../helpers/playlist-preferences-sync'
@@ -153,6 +154,7 @@ import {
   selectYtDlpPreloadVideoIds,
 } from '../../helpers/player/ytDlpPlaybackPreload'
 import { getMusicTrackArtist, MUSIC_MEDIA_TYPE } from '../../helpers/player/musicMediaType'
+import { forgetPreviousIpAddress } from '../../helpers/ipBlockRecovery'
 import { getYatteeStoryboard, getYatteeStreamExpiry, isYatteeServerPlayableOnAndroid } from '../../helpers/api/yattee'
 import { createYatteeDashManifest } from '../../helpers/player/yatteePlayback'
 import { usesInvidiousApi } from '../../../apiBackends'
@@ -364,6 +366,7 @@ export default defineComponent({
       secondaryContentTimer: null,
       commentsDisabled: false,
       commentsLoaded: false,
+      commentsLoading: false,
       commentPreviews: [],
       liveChatLoaded: false,
       transcriptLoaded: false,
@@ -413,6 +416,7 @@ export default defineComponent({
       downloadedPlaybackFallbackTimer: null,
       removeLiveReminderUpdatedListener: null,
       removeVideoMetadataCacheClearedListener: null,
+      removeIpBlockRecoveryScriptFinishedListener: null,
       /** @type {'dash' | 'audio' | 'legacy'} */
       activeFormat: 'legacy',
       /** @type {'dash' | 'legacy' | null} */
@@ -663,6 +667,8 @@ export default defineComponent({
       youTubeAccountPlaybackVideoId: null,
       androidHttpErrorRecoveryAttemptedForCurrentVideo: false,
       streamErrorReloadAttemptedForCurrentVideo: false,
+      // Several recovery paths can apply the same yt-dlp source to one video
+      rateLimitFallbackNoticeShownForCurrentVideo: false,
       /** @type {string|null} the googlevideo origin the failed stream waits for */
       playbackNetworkWaitOrigin: null,
       // The stream was retried in place after its server became reachable,
@@ -1425,6 +1431,16 @@ export default defineComponent({
     commentsAvailable: function () {
       return areCommentsAvailable(this)
     },
+    commentSectionMounted: function () {
+      return !this.isLoading && this.secondaryContentReady && this.commentsAvailable &&
+        (!this.watchNextPending || this.commentsLoaded || this.commentsDisabled)
+    },
+    // The phone comments card keeps room for its preview until the automatic
+    // load settles, including while it waits for the late /next metadata.
+    commentPreviewsPending: function () {
+      return this.$store.getters.getAutoLoadComments && !this.commentsDisabled &&
+        this.commentPreviews.length === 0 && (this.commentsLoading || !this.commentSectionMounted)
+    },
     aiVideoSummaryMode: function () {
       return this.$store.getters.getAiVideoSummaryMode
     },
@@ -1705,6 +1721,9 @@ export default defineComponent({
     },
     errorMessage(error) {
       if (error) {
+        // The route stands in for the title of a video that is still loading
+        if (this.videoTitle === this.tabRoute.fullPath) this.videoTitle = ''
+        if (!this.videoTitle) this.updateTitle()
         this.showSecondaryContent()
         console.error(`Showing error for ${this.videoId}: ${error}`)
         if (process.env.IS_ELECTRON) {
@@ -1961,6 +1980,10 @@ export default defineComponent({
     this.removeVideoMetadataCacheClearedListener = window.ftElectron?.videoMetadataCache?.onCleared?.(() => {
       this.videoMetadataHistory = null
     }) ?? null
+    // Cached Shorts have signed stream URLs that were issued to the previous IP address
+    this.removeIpBlockRecoveryScriptFinishedListener = window.ftElectron?.onIpBlockRecoveryScriptFinished?.(() => {
+      this.shortsPlaybackCache.clearEntries()
+    }) ?? null
     this.onMountedDependOnLocalStateLoading()
   },
   updated: function () {
@@ -1998,6 +2021,8 @@ export default defineComponent({
     this.removeLiveReminderUpdatedListener = null
     this.removeVideoMetadataCacheClearedListener?.()
     this.removeVideoMetadataCacheClearedListener = null
+    this.removeIpBlockRecoveryScriptFinishedListener?.()
+    this.removeIpBlockRecoveryScriptFinishedListener = null
     if ('mediaSession' in navigator) {
       tabMediaCoordinator.setActionHandlers(this.tabId ?? 'web', 'playlist', {})
     }
@@ -2964,6 +2989,7 @@ export default defineComponent({
           this.youTubeAccountPlaybackVideoId = null
           this.androidHttpErrorRecoveryAttemptedForCurrentVideo = false
           this.streamErrorReloadAttemptedForCurrentVideo = false
+          this.rateLimitFallbackNoticeShownForCurrentVideo = false
           this.visionOsRefusalRefreshAttemptedForCurrentVideo = false
           this.playbackNetworkRetryPending = false
           this.streamRecoveryNotice = null
@@ -4065,7 +4091,9 @@ export default defineComponent({
         })
 
         this.isFamilyFriendly = result.basic_info.is_family_safe
-        this.commentsDisabled = areLocalCommentsDisabled(result)
+        // Comments-disabled status comes from /next, so keep the current state
+        // during a /player-only pass while late /next metadata is pending.
+        if (result.page[1]) this.commentsDisabled = areLocalCommentsDisabled(result)
 
         // The settings can change the content language while the video loads
         this.recommendedVideos = parseInRequestLanguage(result, () => result.watch_next_feed
@@ -5258,6 +5286,11 @@ export default defineComponent({
         }
       }
 
+      // The main process tells every window to do this too, but that message
+      // can arrive after the result, and the reload must not use the old state.
+      forgetPreviousIpAddress()
+      this.shortsPlaybackCache.clearEntries()
+
       if (!this.isCurrentVideoLoad(loadGeneration, videoId)) return false
 
       // The reload only affects this tab's video, so keep it scoped.
@@ -5843,6 +5876,10 @@ export default defineComponent({
     handleVideoPause() {
       this.videoPlaying = false
       this.recommendationPlaybackSample = null
+      // A paused video won't produce playback ticks, so release any held late metadata now.
+      if (!this.isLoading && !this.playerTeardownInProgress && this.preparingVideoLoadGeneration === null && this.videoPlayerLoaded) {
+        this.playbackStartGate?.open()
+      }
       // A reload remembers whether the outgoing player was playing, but the
       // user can still pause it before the replacement starts loading. Do not
       // let that stale snapshot restart the replacement player. Ignore pauses
@@ -7693,6 +7730,15 @@ export default defineComponent({
         }
       }
 
+      if (source.rateLimitFallback && !this.rateLimitFallbackNoticeShownForCurrentVideo) {
+        this.rateLimitFallbackNoticeShownForCurrentVideo = true
+        this.showTabToast({
+          message: this.t('Video.yt-dlp Rate Limit Fallback'),
+          time: 7000,
+          icon: ['fas', 'circle-info'],
+        })
+      }
+
       this.manifestSrc = source.manifestSrc
       this.manifestMimeType = source.manifestMimeType
       this.legacyFormats = source.legacyFormats
@@ -8109,9 +8155,16 @@ export default defineComponent({
     updateTitle: function () {
       if (this.hasResolvedVideoTitle) reportLoadedPageTitle(`video:${this.videoId}`, this.videoTitle)
       this.setTabTitle(
-        this.videoTitle || this.getPendingVideoTitle(),
+        this.videoTitle || (this.errorMessage ? this.getUnavailableVideoTitle() : this.getPendingVideoTitle()),
         { resolveHistoryEntry: this.hasResolvedVideoTitle }
       )
+    },
+
+    /** Names a video that failed to load without its metadata, rather than leaving its route as the title */
+    getUnavailableVideoTitle: function () {
+      const pendingTitle = this.getPendingVideoTitle()
+      if (pendingTitle !== this.tabRoute.fullPath) return pendingTitle
+      return findSavedTitle(this.tabRoute.path, this.tabRoute.query) ?? this.t('Video.Video Title Unavailable')
     },
 
     isHiddenVideo: function (video) {

@@ -343,6 +343,7 @@ Subscriptions:
     Refresh Errors: 1 kanalo ne povis esti aktualigita. | {count} kanaloj ne povis esti aktualigitaj.
     Content Tabs: Langetoj de platforma enhavo
     Unfollow: Ĉesi sekvi
+    Invalid Channel On Platforms: Enigu la adreson de kanalpaĝo ĉe {platforms}.
 Channels:
   Load More Channels: Ŝargi pli da kanaloj
 Subscription Groups:
@@ -778,6 +779,7 @@ Settings:
     Content Language:
       Content Language: Lingvo de enhavo
       App Language: Lingvo de la aplikaĵo
+    Platforms You Use: Platformoj, kiujn vi uzas
   Context Menu Search Settings:
     Context Menu Search Settings: "Serĉi elektitan tekston"
     Description: Elektu, kiuj serĉiloj aperas kiam vi dekstre alklakas elektitan tekston. Serĉoj malfermiĝas en via defaŭlta retumilo.
@@ -1677,6 +1679,21 @@ Settings:
     Export: "Eksporti"
     Import backup formats: "Subtenataj formoj: OpenTubeX (.zip), savkopio de NewPipe (.zip)"
   Sync Settings:
+    Unsupported Sync Data: 'Nesubtenataj aŭ nevalidaj ĉifritaj sinkronigaj datumoj'
+    Incorrect Privacy Passphrase: 'Malĝusta privateca pasfrazo aŭ difektitaj sinkronigaj datumoj'
+    Session Expired: 'La seanco ĉe la sinkroniga servilo eksvalidiĝis. Ensalutu denove por daŭrigi la sinkronigon.'
+    Privacy Passphrase Too Short: 'La privateca pasfrazo devas havi almenaŭ 12 signojn'
+    Privacy Passphrase Matches Password: 'La privateca pasfrazo devas malsami ol la pasvorto de la konto'
+    Recovery Phrase Typo: 'Ĉi tio aspektas kiel restaŭra frazo kun tajperaro. Kontrolu ĉiun vorton kaj ilian ordon.'
+    Server Temporarily Unavailable: 'La sinkroniga servilo estas portempe neatingebla (HTTP {status}). La sinkronigo reprovos poste.'
+    Server Timed Out: 'La peto al la sinkroniga servilo eltempiĝis'
+    Changed During Sync:
+      Subscriptions: 'Abonoj ŝanĝiĝis dum la sinkronigo. Reprovu.'
+      Subscription Settings: 'Abonaj agordoj ŝanĝiĝis dum la sinkronigo. Reprovu.'
+      Profiles: 'Profiloj ŝanĝiĝis dum la sinkronigo. Reprovu.'
+      Playlist: 'La ludlisto ŝanĝiĝis dum la sinkronigo. Reprovu.'
+      Watch History: 'La spekta historio ŝanĝiĝis dum la sinkronigo. Reprovu.'
+    Newer Sync Data: 'Sinkronigaj datumoj estis konservitaj de pli nova versio de OpenTubeX. Ĝisdatigu OpenTubeX en ĉi tiu aparato por sinkronigi.'
     Signed Out After Restore: 'Sinkronigo estis elsalutita ĉar ĉi tiuj aplikaĵaj datumoj estis restaŭritaj el sekurkopio aŭ el alia aparato. Ensalutu denove por sinkronigi ĉi tiun aparaton.'
     Revoke Session Tabs Warning: La sinkronigitaj langetaroj de ĉi tiu aparato ankaŭ estos forigitaj.
     Revoke Session Partial Failure: Sinkronigitaj langetaroj estis forigitaj, sed la revoko ne povis esti konfirmita. Reprovu por revoki la aliron.
@@ -2030,6 +2047,9 @@ Tutorial:
     Description: Via profila menuo enhavas rapidajn agordojn, elŝutojn kaj ĉiujn aliajn agordojn. Dekstre alklaku ĝin por ŝanĝi profilon.
     Touch Description: Via profila menuo enhavas rapidajn agordojn, elŝutojn kaj ĉiujn aliajn agordojn. Tuŝu kaj tenu ĝin por ŝanĝi profilon.
     Remote Description: Via profila menuo enhavas rapidajn agordojn, elŝutojn kaj ĉiujn aliajn agordojn. Premu kaj tenu ĝin por ŝanĝi profilon.
+  Platforms:
+    Title: Kiujn platformojn vi uzas?
+    Description: Krom YouTube, OpenTubeX povas serĉi kaj sekvi kanalojn ĉe ĉi tiuj platformoj. Malmarku tiujn, kiujn vi ne uzas, por ke ili ne ĝenu vin. Vi povas ŝanĝi tion en Agordoj iam ajn.
 About:
   Project: Projekto
   Community: Komunumo
@@ -2107,12 +2127,15 @@ Channel:
   All Results: Ĉiuj
   Posts:
     Original post unavailable: Originala afiŝo ne disponeblas
+    Post unavailable: "Ĉi tiu afiŝo estis forigita aŭ ne ekzistas"
     Members-only video hidden by OpenTubeX: "Video nur por membroj kaŝita de OpenTubeX"
     Video hidden by OpenTubeX because of its title: "Video kaŝita de OpenTubeX ĉar ĝia titolo enhavas kaŝitan tekston"
     Correct: "Ĝuste"
     Incorrect: "Malĝuste"
+    Post Load Error: La afiŝo ne povis esti ŝargita.
   Show refresh errors: "Montri erarojn de aktualigo"
   Track removed videos: Spuri forigitajn videaĵojn
+  Tab Load Error: Ĉi tiu langeto ne povis esti ŝargita.
 Video:
   RegionRestricted: 'Ĉi tiu video ne estas disponebla en via lando.'
   RegionRestrictedAvailableIn: 'Ĉi tiu video ne estas disponebla en via lando. Ĝi estas disponebla nur en: {countries}.'
@@ -2152,6 +2175,7 @@ Video:
     Previous Version: Antaŭa {number}
     Empty: (malplena)
   Fetching Streams: Venigado de fluoj per yt-dlp…
+  yt-dlp Rate Limit Fallback: "YouTube limigas petojn de via konekto, do yt-dlp ŝargis ĉi tiun videon alimaniere, eble en pli malalta kvalito."
   Waiting For Connection: "Ne eblis atingi la servilon. Aŭtomate reprovante…"
   Retry Now: "Reprovi nun"
   Transcript:
@@ -2509,6 +2533,7 @@ Video:
   Watched On: Spektita je {date}
   Expires: Eksvalidiĝos {time}
   Muted Duration: 'Silentigita: {duration}'
+  Video Title Unavailable: Videotitolo ne disponeblas
 Playlist:
   Close Playlist: Fermi ludliston
   Add Playlist to Queue: Aldoni ludliston al la vico
@@ -2524,6 +2549,7 @@ Playlist:
   Playlist Preload Pagination Failed: La tuta ludlisto ne povis esti ŝargita, do la antaŭŝargado estis nuligita.
   Sort By:
     Default: Defaŭlta
+  Playlist Title Unavailable: Ludlista titolo ne disponeblas
 Change Format:
   yt-dlp Error Template: 'yt-dlp ne povis provizi la fluojn: {error}'
   Local Video File: Loka videodosiero
@@ -2815,6 +2841,7 @@ Tooltips:
     Share Menu Playlist: La ludlista ero de la sistema kunhaviga menuo konservas videaĵojn al ĉi tiu ludlisto.
     Content Language: La lingvo, en kiun YouTube tradukas titolojn kaj priskribojn de videoj, se ili havas tradukon, kaj kiun ĝi uzas por datoj kaj nombroj. Validas nur por la loka API.
     Untranslated Languages: „Lingvoj, kiujn vi legas“ konservas la tradukojn de YouTube por titoloj, priskriboj kaj ĉapitroj de videaĵoj, kaj por priskriboj de kanaloj, en aliaj lingvoj. Vi legas la lingvon de la aplikaĵo, la lingvon de enhavo kaj la lingvojn aldonitajn sub „Tradukado“. La lingvo de videaĵo venas el ĝia sono, kiam YouTube nomas ĝin, alie ĝi estas detektata el la teksto. Nomoj de kanaloj ĉiam konservas sian originalan tekston.
+    Platforms You Use: OpenTubeX proponas serĉadon, kanalpaĝojn kaj sekvadon nur por la markitaj platformoj. Kanaloj, kiujn vi sekvas ĉe la aliaj, restas konservitaj kaj revenas, kiam vi denove markas ilian platformon. YouTube ĉiam restas ŝaltita.
   Proxy Settings:
     IP Block Recovery Script Path: Vojo al skriptodosiero rulota kiam IP-bloko estas detektita. OpenTubeX atendas ĝis ĝi finiĝas, poste reŝargas la videaĵon. Se retropaŝo estas ŝaltita, ĝi ruliĝas nur kiam ankaŭ la retropaŝo malsukcesas.
   Player Settings:
@@ -3351,6 +3378,7 @@ Platforms:
     Highlight: "Elstaraĵoj"
     Upload: "Alŝutaĵoj"
   Anonymous: "Anonima"
+  Category Name Unavailable: Kategoria nomo ne disponeblas
 YouTube Account:
   "{author} replied to {commentAuthor}": "{author} respondis al {commentAuthor}"
   Like: "Ŝati"
@@ -3472,3 +3500,5 @@ Emote Picker:
   No Emotes Found: Neniuj emociaĵoj trovitaj
   Subscriber Emote: "{name}, por abonantoj de nivelo {tier}"
   Follower Emote: "{name}, por sekvantoj"
+Hashtag:
+  Load Error: La videoj de ĉi tiu kradvorto ne povis esti ŝargitaj.

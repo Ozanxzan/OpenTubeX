@@ -317,6 +317,7 @@ Subscriptions:
     Refresh Errors: 1 canal nu a putut fi reîmprospătat. | {count} canale nu au putut fi reîmprospătate. | {count} de canale nu au putut fi reîmprospătate.
     Content Tabs: File pentru conținutul platformelor
     Unfollow: Nu mai urmări
+    Invalid Channel On Platforms: Introdu adresa unei pagini de canal de pe {platforms}.
 Trending:
   Music: Muzică
   Load Error: Tendințele nu au putut fi încărcate.
@@ -736,6 +737,7 @@ Settings:
     Content Language:
       Content Language: Limba conținutului
       App Language: Limba aplicației
+    Platforms You Use: Platforme pe care le folosești
   Context Menu Search Settings:
     Context Menu Search Settings: "Caută textul selectat"
     Description: Alegeți motoarele de căutare care apar când faceți clic dreapta pe textul selectat. Căutările se deschid în browserul implicit.
@@ -1648,6 +1650,21 @@ Settings:
     Export: "Exportă"
     Import backup formats: "Formate acceptate: OpenTubeX (.zip), copie de rezervă NewPipe (.zip)"
   Sync Settings:
+    Unsupported Sync Data: 'Date de sincronizare criptate neacceptate sau nevalide'
+    Incorrect Privacy Passphrase: 'Frază secretă pentru confidențialitate incorectă sau date de sincronizare deteriorate'
+    Session Expired: 'Sesiunea serverului de sincronizare a expirat. Conectați-vă din nou pentru a relua sincronizarea.'
+    Privacy Passphrase Too Short: 'Fraza secretă pentru confidențialitate trebuie să aibă cel puțin 12 caractere'
+    Privacy Passphrase Matches Password: 'Fraza secretă pentru confidențialitate trebuie să difere de parola contului'
+    Recovery Phrase Typo: 'Pare o frază de recuperare cu o greșeală de tastare. Verificați fiecare cuvânt și ordinea lor.'
+    Server Temporarily Unavailable: 'Serverul de sincronizare este temporar indisponibil (HTTP {status}). Sincronizarea va fi reîncercată mai târziu.'
+    Server Timed Out: 'Solicitarea către serverul de sincronizare a expirat'
+    Changed During Sync:
+      Subscriptions: 'Abonamentele s-au modificat în timpul sincronizării. Încercați din nou.'
+      Subscription Settings: 'Setările abonamentelor s-au modificat în timpul sincronizării. Încercați din nou.'
+      Profiles: 'Profilurile s-au modificat în timpul sincronizării. Încercați din nou.'
+      Playlist: 'Playlistul s-a modificat în timpul sincronizării. Încercați din nou.'
+      Watch History: 'Istoricul vizionărilor s-a modificat în timpul sincronizării. Încercați din nou.'
+    Newer Sync Data: 'Datele de sincronizare au fost salvate de o versiune mai nouă de OpenTubeX. Actualizați OpenTubeX pe acest dispozitiv pentru a sincroniza.'
     Signed Out After Restore: 'Sincronizarea a fost deconectată deoarece aceste date ale aplicației au fost restaurate dintr-o copie de rezervă sau de pe alt dispozitiv. Conectează-te din nou pentru a sincroniza acest dispozitiv.'
     Revoke Session Tabs Warning: "Seturile de file sincronizate ale acestui dispozitiv vor fi și ele șterse."
     Revoke Session Partial Failure: "Seturile de file sincronizate au fost șterse, dar revocarea nu a putut fi confirmată. Încercați din nou să revocați accesul."
@@ -2007,6 +2024,9 @@ Tutorial:
     Description: Meniul profilului conține setările rapide, descărcările și toate celelalte setări. Faceți clic dreapta pe el pentru a schimba profilul.
     Touch Description: Meniul profilului conține setările rapide, descărcările și toate celelalte setări. Atingeți lung meniul pentru a schimba profilul.
     Remote Description: Meniul profilului conține setările rapide, descărcările și toate celelalte setări. Apăsați lung pe meniu pentru a schimba profilul.
+  Platforms:
+    Title: Ce platforme folosești?
+    Description: Pe lângă YouTube, OpenTubeX poate căuta și urmări canale pe aceste platforme. Debifează-le pe cele pe care nu le folosești, ca să nu te încurce. Poți schimba asta oricând din Setări.
 About:
   Project: Proiect
   Community: Comunitate
@@ -2093,15 +2113,18 @@ Channel:
     This channel has videos but none could be displayed, try fetching more: "Acest canal are videoclipuri, dar niciunul nu a putut fi afișat. Încearcă să încarci mai multe"
   Posts:
     Original post unavailable: "Postarea originală nu este disponibilă"
+    Post unavailable: "Această postare a fost ștearsă sau nu există"
     Members-only video hidden by OpenTubeX: "Videoclip doar pentru membri ascuns de OpenTubeX"
     Video hidden by OpenTubeX because of its title: "Videoclip ascuns de OpenTubeX deoarece titlul conține text ascuns"
     Correct: "Corect"
     Incorrect: "Greșit"
+    Post Load Error: Postarea nu a putut fi încărcată.
   Shows:
     Shows: Emisiuni
     This channel does not currently have any shows: Acest canal nu are momentan emisiuni
   Show refresh errors: "Afișează erorile de reîmprospătare"
   Track removed videos: Urmărește videoclipurile eliminate
+  Tab Load Error: Această filă nu a putut fi încărcată.
 Video:
   RegionRestricted: 'Acest videoclip nu este disponibil în țara ta.'
   RegionRestrictedAvailableIn: 'Acest videoclip nu este disponibil în țara ta. Este disponibil doar în următoarele țări: {countries}.'
@@ -2143,6 +2166,7 @@ Video:
     Previous Version: Versiunea anterioară {number}
     Empty: (gol)
   Fetching Streams: Se preiau fluxurile cu yt-dlp…
+  yt-dlp Rate Limit Fallback: "YouTube limitează solicitările de la conexiunea ta, așa că yt-dlp a încărcat acest videoclip în alt mod, posibil la o calitate mai scăzută."
   Waiting For Connection: "Serverul nu poate fi accesat. Se reîncearcă automat…"
   Retry Now: "Reîncearcă acum"
   Transcript:
@@ -2502,6 +2526,7 @@ Video:
   Watched On: Vizionat pe {date}
   Expires: Expiră {time}
   Muted Duration: 'Fără sonor: {duration}'
+  Video Title Unavailable: Titlul videoclipului nu este disponibil
 Playlist:
   Playlist Already Preloaded: "Toate videoclipurile din lista de redare sunt deja preîncărcate"
   Playlist Preload Progress: "Se preîncarcă videoclipurile: {completed} din {requested}"
@@ -2518,6 +2543,7 @@ Playlist:
   Playlist Added to Queue: "Lista de redare a fost adăugată în coadă"
   Sort By:
     Default: Implicit
+  Playlist Title Unavailable: Titlul listei de redare nu este disponibil
 Change Format:
   yt-dlp Error Template: "yt-dlp nu a putut furniza fluxurile: {error}"
   Local Video File: Fișier video local
@@ -2814,6 +2840,7 @@ Tooltips:
     Share Menu Playlist: Opțiunea de listă de redare din meniul de distribuire al sistemului salvează videoclipurile în această listă.
     Content Language: Limba în care YouTube traduce titlurile și descrierile videoclipurilor, dacă au o traducere, și pe care o folosește pentru date și numere. Se aplică doar API-ului local.
     Untranslated Languages: „Limbi pe care le citiți” păstrează traducerile YouTube ale titlurilor, descrierilor și capitolelor videoclipurilor, precum și ale descrierilor canalelor, în alte limbi. Citiți limba aplicației, limba conținutului și limbile adăugate la „Traducere”. Limba unui videoclip este preluată din sunet când YouTube o indică, altfel este detectată din text. Numele canalelor își păstrează întotdeauna textul original.
+    Platforms You Use: OpenTubeX oferă căutare, pagini de canale și urmărire doar pentru platformele bifate. Canalele pe care le urmărești pe celelalte rămân salvate și revin după ce le bifezi din nou platforma. YouTube rămâne mereu activat.
   Proxy Settings:
     IP Block Recovery Script Path: Calea fișierului script care se rulează când este detectată blocarea IP-ului. OpenTubeX așteaptă finalizarea acestuia, apoi reîncarcă videoclipul. Dacă este activată sursa de rezervă, scriptul rulează numai când și aceasta eșuează.
   Player Settings:
@@ -3410,6 +3437,7 @@ Platforms:
     Highlight: "Momente importante"
     Upload: "Încărcări"
   Anonymous: "Anonim"
+  Category Name Unavailable: Numele categoriei nu este disponibil
 YouTube Account:
   "{author} replied to {commentAuthor}": "{author} i-a răspuns lui {commentAuthor}"
   Like: "Îmi place"
@@ -3531,3 +3559,5 @@ Emote Picker:
   No Emotes Found: Nu s-au găsit emoticoane
   Subscriber Emote: "{name}, pentru abonații de nivel {tier}"
   Follower Emote: "{name}, pentru urmăritori"
+Hashtag:
+  Load Error: Videoclipurile acestui hashtag nu au putut fi încărcate.

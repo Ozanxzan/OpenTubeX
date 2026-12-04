@@ -461,6 +461,7 @@ Subscriptions:
     Add Channel: Add Channel
     Search Or Paste Channel: Search or paste a channel address
     Invalid Channel: Enter the address of a channel page on Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion or media.ccc.de.
+    Invalid Channel On Platforms: Enter the address of a channel page on {platforms}.
     Channel Not Found: There is no channel at this address.
     Channel Already Followed: You already follow this channel.
     Channel Could Not Be Loaded: The channel could not be loaded.
@@ -823,7 +824,7 @@ Settings:
     Example Video Title: Example video
     Resolution: Resolution
     Loop: Loop
-    Off: Off
+    Off: 'Off'
   Control Bar:
     Title: "Control bar"
     Customize: "Customize control bar"
@@ -987,7 +988,7 @@ Settings:
       Description: Swipe a video thumbnail horizontally and release to perform the selected action.
     Data Saver Thumbnails: "Data saver thumbnails"
     Data Saver Thumbnail Modes:
-      Off: Off
+      Off: 'Off'
       On Metered Networks: On metered networks
       Always: Always
     Title Lines:
@@ -1050,6 +1051,7 @@ Settings:
     Fallback to Non-Preferred Backend on Failure: "Fallback to non-preferred backend on failure"
     Always Use Backup Media Server: Always use backup media server
     Enable Search Suggestions: "Enable search suggestions"
+    Platforms You Use: Platforms you use
     Open Deep Links In New Window: "Open URLs passed to OpenTubeX in a new window"
     Close Window With Last Tab: Close window when closing the last tab
     Switch to New Tabs: "Switch to new tabs"
@@ -1184,7 +1186,7 @@ Settings:
       Notifications: Notifications
       System and In-App: System and in-app
       System Only: System only
-      Off: Off
+      Off: 'Off'
   Context Menu Search Settings:
     Context Menu Search Settings: "Search selected text"
     Description: Choose which search engines appear when you right-click selected text. Searches open in your default browser.
@@ -2589,11 +2591,26 @@ Settings:
     Confirm Data Loss: Delete and continue
     Automatic Sync Paused: Automatic sync is paused because a sync would have deleted items that were synced before. Review the deletions to resume it.
     Review Deletions: Review deletions
+    Unsupported Sync Data: Unsupported or invalid encrypted sync data
+    Incorrect Privacy Passphrase: Incorrect privacy passphrase or corrupted sync data
+    Session Expired: Sync server session expired. Sign in again to resume syncing.
+    Privacy Passphrase Too Short: The privacy passphrase must be at least 12 characters
+    Privacy Passphrase Matches Password: The privacy passphrase must be different from the account password
+    Recovery Phrase Typo: This looks like a recovery phrase with a typo. Check each word and its order.
+    Server Temporarily Unavailable: Sync server is temporarily unavailable (HTTP {status}). Sync will try again later.
+    Server Timed Out: Sync server request timed out
+    Changed During Sync:
+      Subscriptions: Subscriptions changed during sync. Try again.
+      Subscription Settings: Subscription settings changed during sync. Try again.
+      Profiles: Profiles changed during sync. Try again.
+      Playlist: Playlist changed during sync. Try again.
+      Watch History: Watch history changed during sync. Try again.
+    Newer Sync Data: Sync data was saved by a newer OpenTubeX version. Update OpenTubeX on this device to sync.
     Server Update Required: "Update this server to support encrypted live sync."
     Signed Out After Restore: Sync was signed out because this app data was restored from a backup or another device. Sign in again to sync this device.
   Proxy Settings:
     Proxy Settings: Proxy
-    Proxy Warning: OpenTubeX doesn't have a built-in proxy but can connect to an external proxy, such as one running on your machine like Tor or an external proxy such-as a SOCKS5 proxy provided by some VPNs. If enabled, make sure your proxy/Tor is configured properly, or OpenTubeX won't be able to fetch any data.
+    Proxy Warning: OpenTubeX doesn't have a built-in proxy but can connect to an external proxy, such as one running on your machine like Tor or an external proxy such as a SOCKS5 proxy provided by some VPNs. If enabled, make sure your proxy/Tor is configured properly, or OpenTubeX won't be able to fetch any data.
     Enable Tor / Proxy: "Enable Tor / proxy"
     Proxy Protocol: "Proxy protocol"
     Proxy Host: "Proxy host"
@@ -2712,6 +2729,9 @@ Tutorial:
   Preferences:
     Title: Make it yours
     Description: Choose your theme, start page, and region. You can change these and more in Settings at any time.
+  Platforms:
+    Title: Which platforms do you use?
+    Description: Besides YouTube, OpenTubeX can search and follow channels on these platforms. Uncheck the ones you don't use to keep them out of your way. You can change this in Settings at any time.
   Playback:
     Title: Playback and privacy
     Description: Choose how videos play, whether OpenTubeX remembers what you watch, and which community add-ons it uses.
@@ -2843,10 +2863,7 @@ Profile:
   Delete Selected: Delete Selected
   Add Selected To Profile: Add Selected To Profile
   No channel(s) have been selected: No channels have been selected
-  ? This is your primary profile.  Are you sure you want to delete the selected channels?  The
-    same channels will be deleted in any profile they are found in.
-  : This is your primary profile.  Are you sure you want to delete the selected channels?  The
-    same channels will be deleted in any profile they are found in.
+  "This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.": This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.
   Are you sure you want to delete the selected channels?  This will not delete the channel from any other profile.: Are
     you sure you want to delete the selected channels?  This will not delete the channel
     from any other profile.
@@ -2887,6 +2904,7 @@ Channel:
   Your search results have returned 0 results: Your search results have returned 0
     results
   This channel does not exist: This channel does not exist
+  Tab Load Error: This tab could not be loaded.
   This channel does not allow searching: This channel does not allow searching
   This channel is age-restricted and currently cannot be viewed in OpenTubeX.: This channel is age-restricted and currently cannot be viewed in OpenTubeX.
   Channel Tabs: Channel Tabs
@@ -2951,9 +2969,12 @@ Channel:
     Members-only video hidden by OpenTubeX: Members-only video hidden by OpenTubeX
     Video hidden by OpenTubeX because of its title: Video hidden by OpenTubeX because its title contains hidden text
     Original post unavailable: Original post unavailable
+    Post unavailable: This post was deleted or does not exist
+    Post Load Error: The post could not be loaded.
     Correct: "Correct"
     Incorrect: "Incorrect"
 Video:
+  Video Title Unavailable: Video title unavailable
   Mark As Fully Watched: Mark As Fully Watched
   AI-generated video summary: "AI-generated video summary"
   Quality and accuracy may vary: "Quality and accuracy may vary"
@@ -2989,6 +3010,7 @@ Video:
     Previous Version: 'Previous {number}'
     Empty: (empty)
   Fetching Streams: Fetching streams with yt-dlp…
+  yt-dlp Rate Limit Fallback: "YouTube is limiting requests from your connection, so yt-dlp loaded this video another way, possibly in lower quality."
   Waiting For Connection: "Couldn't reach the server. Trying again automatically…"
   Retry Now: Retry now
   Transcript:
@@ -3479,6 +3501,7 @@ Video:
 Playlist:
   #& About
   Playlist: Playlist
+  Playlist Title Unavailable: Playlist title unavailable
   Close Playlist: Close Playlist
   View Full Playlist: View Full Playlist
   Add Playlist to Queue: Add Playlist to Queue
@@ -3880,6 +3903,7 @@ Tooltips:
     External Link Handling: |
       Choose the default behavior when a link, which cannot be opened in OpenTubeX, is clicked.
       By default OpenTubeX will open the clicked link in your default browser.
+    Platforms You Use: OpenTubeX offers search, channel pages, and following only for the checked platforms. Channels you follow on the others stay saved and come back once you check their platform again. YouTube always stays on.
     Open Deep Links In New Window: URLs passed to OpenTubeX, such as by redirect
       browser extensions or command line arguments, are opened in a new window.
     Close Window With Last Tab: When off, closing the last tab opens a new tab instead,
@@ -4104,6 +4128,7 @@ Hashtag:
   Hashtag: Hashtag
   This hashtag does not currently have any videos: This hashtag does not currently
       have any videos
+  Load Error: The videos of this hashtag could not be loaded.
 Notification Center:
   Notifications: Notifications
   Notifications With Unread: Notifications ({count} unread)
@@ -4114,8 +4139,8 @@ Notification Center:
   Empty: No notifications yet
   Empty Hint: Live stream reminders and new uploads from channels with notifications turned on will show up here.
 Moments Ago: moments ago
-Yes: Yes
-No: No
+Yes: 'Yes'
+No: 'No'
 Ok: Ok
 Yes, Delete: Yes, Delete
 Yes, Restart: Yes, Restart
@@ -4571,6 +4596,7 @@ Platforms:
   Verify: "Verify"
   Categories: "Categories"
   Category Not Found: "This category could not be found."
+  Category Name Unavailable: "Category name unavailable"
   Category Tags: "Category tags"
   Stream Tags: "Stream tags"
   Language: "Language"

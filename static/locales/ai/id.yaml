@@ -317,6 +317,7 @@ Subscriptions:
     Refresh Errors: '{count} kanal tidak dapat diperbarui.'
     Content Tabs: Tab konten platform
     Unfollow: Berhenti mengikuti
+    Invalid Channel On Platforms: Masukkan alamat halaman kanal di {platforms}.
 Trending:
   Music: Musik
   Load Error: Trending tidak dapat dimuat.
@@ -737,6 +738,7 @@ Settings:
     Content Language:
       Content Language: Bahasa Konten
       App Language: Bahasa Aplikasi
+    Platforms You Use: Platform yang Anda gunakan
   Context Menu Search Settings:
     Context Menu Search Settings: "Cari teks yang dipilih"
     Description: Pilih mesin pencari yang muncul saat Anda mengeklik kanan teks terpilih. Pencarian dibuka di peramban bawaan.
@@ -1640,6 +1642,21 @@ Settings:
     Export: "Ekspor"
     Import backup formats: "Format yang didukung: OpenTubeX (.zip), cadangan NewPipe (.zip)"
   Sync Settings:
+    Unsupported Sync Data: 'Data sinkronisasi terenkripsi tidak didukung atau tidak valid'
+    Incorrect Privacy Passphrase: 'Frasa sandi privasi salah atau data sinkronisasi rusak'
+    Session Expired: 'Sesi server sinkronisasi telah berakhir. Masuk lagi untuk melanjutkan sinkronisasi.'
+    Privacy Passphrase Too Short: 'Frasa sandi privasi harus terdiri dari minimal 12 karakter'
+    Privacy Passphrase Matches Password: 'Frasa sandi privasi harus berbeda dari kata sandi akun'
+    Recovery Phrase Typo: 'Ini tampak seperti frasa pemulihan dengan salah ketik. Periksa setiap kata dan urutannya.'
+    Server Temporarily Unavailable: 'Server sinkronisasi untuk sementara tidak tersedia (HTTP {status}). Sinkronisasi akan dicoba lagi nanti.'
+    Server Timed Out: 'Permintaan ke server sinkronisasi kehabisan waktu'
+    Changed During Sync:
+      Subscriptions: 'Langganan berubah selama sinkronisasi. Coba lagi.'
+      Subscription Settings: 'Pengaturan langganan berubah selama sinkronisasi. Coba lagi.'
+      Profiles: 'Profil berubah selama sinkronisasi. Coba lagi.'
+      Playlist: 'Daftar putar berubah selama sinkronisasi. Coba lagi.'
+      Watch History: 'Riwayat tontonan berubah selama sinkronisasi. Coba lagi.'
+    Newer Sync Data: 'Data sinkronisasi disimpan oleh versi OpenTubeX yang lebih baru. Perbarui OpenTubeX di perangkat ini untuk menyinkronkan.'
     Signed Out After Restore: 'Sinkronisasi dikeluarkan karena data aplikasi ini dipulihkan dari cadangan atau perangkat lain. Masuk lagi untuk menyinkronkan perangkat ini.'
     Revoke Session Tabs Warning: "Kumpulan tab tersinkronisasi perangkat ini juga akan dihapus."
     Revoke Session Partial Failure: "Kumpulan tab tersinkron telah dihapus, tetapi pencabutan akses tidak dapat dikonfirmasi. Coba cabut akses lagi."
@@ -1993,6 +2010,9 @@ Tutorial:
     Description: Menu profil Anda berisi pengaturan cepat, unduhan, dan semua pengaturan lainnya. Klik kanan menu tersebut untuk beralih profil.
     Touch Description: Menu profil Anda berisi pengaturan cepat, unduhan, dan semua pengaturan lainnya. Ketuk dan tahan menu tersebut untuk beralih profil.
     Remote Description: Menu profil Anda berisi pengaturan cepat, unduhan, dan semua pengaturan lainnya. Tekan dan tahan menu tersebut untuk beralih profil.
+  Platforms:
+    Title: Platform apa yang Anda gunakan?
+    Description: Selain YouTube, OpenTubeX dapat mencari dan mengikuti kanal di platform ini. Hapus centang yang tidak Anda gunakan agar tidak mengganggu. Anda dapat mengubahnya di Pengaturan kapan saja.
 About:
   Project: Proyek
   Community: Komunitas
@@ -2074,15 +2094,18 @@ Channel:
     This channel has videos but none could be displayed, try fetching more: "Kanal ini memiliki video, tetapi tidak ada yang dapat ditampilkan. Coba muat lebih banyak"
   Posts:
     Original post unavailable: "Postingan asli tidak tersedia"
+    Post unavailable: "Postingan ini telah dihapus atau tidak ada"
     Members-only video hidden by OpenTubeX: "Video khusus anggota disembunyikan oleh OpenTubeX"
     Video hidden by OpenTubeX because of its title: "Video disembunyikan oleh OpenTubeX karena judulnya berisi teks yang disembunyikan"
     Correct: "Benar"
     Incorrect: "Salah"
+    Post Load Error: Postingan tidak dapat dimuat.
   Shows:
     Shows: Acara
     This channel does not currently have any shows: Saluran ini saat ini tidak memiliki acara apa pun
   Show refresh errors: "Tampilkan galat penyegaran"
   Track removed videos: Lacak video yang hilang
+  Tab Load Error: Tab ini tidak dapat dimuat.
 Video:
   RegionRestricted: 'Video ini tidak tersedia di negara Anda.'
   RegionRestrictedAvailableIn: 'Video ini tidak tersedia di negara Anda. Video ini hanya tersedia di {countries}.'
@@ -2124,6 +2147,7 @@ Video:
     Previous Version: Sebelumnya {number}
     Empty: (kosong)
   Fetching Streams: Mengambil stream dengan yt-dlp…
+  yt-dlp Rate Limit Fallback: "YouTube membatasi permintaan dari koneksi Anda, sehingga yt-dlp memuat video ini dengan cara lain, mungkin dalam kualitas yang lebih rendah."
   Waiting For Connection: "Tidak dapat menjangkau server. Mencoba lagi secara otomatis…"
   Retry Now: "Coba lagi sekarang"
   Transcript:
@@ -2480,6 +2504,7 @@ Video:
   Watched On: Ditonton pada {date}
   Expires: Kedaluwarsa {time}
   Muted Duration: 'Dibisukan: {duration}'
+  Video Title Unavailable: Judul video tidak tersedia
 Playlist:
   Playlist Already Preloaded: "Semua video dalam daftar putar sudah dimuat sebelumnya"
   Playlist Preload Progress: "Memuat video terlebih dahulu: {completed} dari {requested}"
@@ -2495,6 +2520,7 @@ Playlist:
   Playlist Added to Queue: "Daftar putar ditambahkan ke antrean"
   Sort By:
     Default: Default
+  Playlist Title Unavailable: Judul daftar putar tidak tersedia
 Change Format:
   yt-dlp Error Template: "yt-dlp tidak dapat menyediakan stream: {error}"
   Local Video File: Berkas video lokal
@@ -2786,6 +2812,7 @@ Tooltips:
     Share Menu Playlist: Entri daftar putar di menu berbagi sistem menyimpan video ke daftar putar ini.
     Content Language: Bahasa yang digunakan YouTube untuk menerjemahkan judul dan deskripsi video, jika ada terjemahannya, serta untuk tanggal dan jumlah. Hanya berlaku untuk API lokal.
     Untranslated Languages: '"Bahasa yang Anda Baca" tetap mempertahankan terjemahan YouTube untuk judul, deskripsi, dan bab video, serta deskripsi kanal, dalam bahasa lain. Bahasa yang Anda baca adalah bahasa aplikasi, bahasa konten, dan bahasa yang ditambahkan di "Terjemahan". Bahasa video diambil dari audionya jika YouTube menyebutkannya; jika tidak, bahasa tersebut dideteksi dari teks. Nama kanal selalu mempertahankan teks aslinya.'
+    Platforms You Use: OpenTubeX menyediakan pencarian, halaman kanal, dan fitur ikuti hanya untuk platform yang dicentang. Kanal yang Anda ikuti di platform lain tetap tersimpan dan kembali setelah Anda mencentang platformnya lagi. YouTube selalu tetap aktif.
   Proxy Settings:
     IP Block Recovery Script Path: Jalur berkas skrip yang dijalankan saat blokir IP terdeteksi. OpenTubeX menunggu skrip selesai, lalu memuat ulang video. Jika metode cadangan diaktifkan, skrip hanya berjalan ketika metode cadangan juga gagal.
   Player Settings:
@@ -3379,6 +3406,7 @@ Platforms:
     Highlight: "Sorotan"
     Upload: "Unggahan"
   Anonymous: "Anonim"
+  Category Name Unavailable: Nama kategori tidak tersedia
 YouTube Account:
   "{author} replied to {commentAuthor}": "{author} membalas {commentAuthor}"
   Like: "Suka"
@@ -3500,3 +3528,5 @@ Emote Picker:
   No Emotes Found: Tidak ada emote yang ditemukan
   Subscriber Emote: "{name}, untuk pelanggan tingkat {tier}"
   Follower Emote: "{name}, untuk pengikut"
+Hashtag:
+  Load Error: Video dari tagar ini tidak dapat dimuat.

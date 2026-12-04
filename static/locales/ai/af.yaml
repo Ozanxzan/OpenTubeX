@@ -365,6 +365,7 @@ Subscriptions:
     Refresh Errors: 1 kanaal kon nie verfris word nie. | {count} kanale kon nie verfris word nie.
     Content Tabs: Oortjies vir platforminhoud
     Unfollow: Ontvolg
+    Invalid Channel On Platforms: Voer die adres van ’n kanaalbladsy op {platforms} in.
 Channels:
   Load More Channels: Laai meer kanale
   Channels: Kanale
@@ -905,6 +906,7 @@ Settings:
     Content Language:
       Content Language: Inhoudtaal
       App Language: Programtaal
+    Platforms You Use: Platforms wat jy gebruik
   Context Menu Search Settings:
     Context Menu Search Settings: "Soek geselekteerde teks"
     Description: Kies watter soekenjins verskyn wanneer u regs op geselekteerde teks klik. Soektogte word in u verstekblaaier oopgemaak.
@@ -1845,6 +1847,21 @@ Settings:
     Export: "Voer uit"
     Import backup formats: "Ondersteunde formate: OpenTubeX (.zip), NewPipe-rugsteun (.zip)"
   Sync Settings:
+    Unsupported Sync Data: 'Nie-ondersteunde of ongeldige geënkripteerde sinkroniseringsdata'
+    Incorrect Privacy Passphrase: 'Verkeerde privaatheidswagfrase of beskadigde sinkroniseringsdata'
+    Session Expired: 'Die sinkroniseringsbedienersessie het verval. Meld weer aan om voort te gaan met sinkronisering.'
+    Privacy Passphrase Too Short: 'Die privaatheidswagfrase moet minstens 12 karakters lank wees'
+    Privacy Passphrase Matches Password: 'Die privaatheidswagfrase moet van die rekeningwagwoord verskil'
+    Recovery Phrase Typo: 'Dit lyk soos ’n herstelfrase met ’n tikfout. Kontroleer elke woord en hul volgorde.'
+    Server Temporarily Unavailable: 'Die sinkroniseringsbediener is tydelik onbeskikbaar (HTTP {status}). Sinkronisering sal later weer probeer.'
+    Server Timed Out: 'Die versoek aan die sinkroniseringsbediener het uitgetel'
+    Changed During Sync:
+      Subscriptions: 'Intekeninge het tydens sinkronisering verander. Probeer weer.'
+      Subscription Settings: 'Intekeninginstellings het tydens sinkronisering verander. Probeer weer.'
+      Profiles: 'Profiele het tydens sinkronisering verander. Probeer weer.'
+      Playlist: 'Snitlys het tydens sinkronisering verander. Probeer weer.'
+      Watch History: 'Kykgeskiedenis het tydens sinkronisering verander. Probeer weer.'
+    Newer Sync Data: 'Sinkroniseringsdata is deur ’n nuwer OpenTubeX-weergawe gestoor. Dateer OpenTubeX op hierdie toestel op om te sinkroniseer.'
     Signed Out After Restore: 'Sinkronisering is afgemeld omdat hierdie toepassingsdata vanaf ''n rugsteun of ''n ander toestel herstel is. Meld weer aan om hierdie toestel te sinkroniseer.'
     Revoke Session Tabs Warning: Hierdie toestel se gesinkroniseerde oortjiestelle sal ook geskrap word.
     Revoke Session Partial Failure: Gesinkroniseerde oortjiestelle is geskrap, maar die herroeping kon nie bevestig word nie. Probeer weer om toegang te herroep.
@@ -2209,6 +2226,9 @@ Tutorial:
     Description: U profielkieslys bevat vinnige instellings, aflaaie en alle ander instellings. Regskliek daarop om van profiel te wissel.
     Touch Description: U profielkieslys bevat vinnige instellings, aflaaie en alle ander instellings. Tik en hou daarop om van profiel te wissel.
     Remote Description: U profielkieslys bevat vinnige instellings, aflaaie en alle ander instellings. Hou dit ingedruk om van profiel te wissel.
+  Platforms:
+    Title: Watter platforms gebruik jy?
+    Description: Behalwe YouTube kan OpenTubeX op hierdie platforms soek en kanale volg. Ontmerk dié wat jy nie gebruik nie sodat hulle nie in die pad is nie. Jy kan dit enige tyd in Instellings verander.
 About:
   Project: Projek
   Community: Gemeenskap
@@ -2297,15 +2317,18 @@ Channel:
     Links: Skakels
   Posts:
     Original post unavailable: Oorspronklike plasing nie beskikbaar nie
+    Post unavailable: "Hierdie plasing is uitgevee of bestaan nie"
     Members-only video hidden by OpenTubeX: "Video slegs vir lede deur OpenTubeX versteek"
     Video hidden by OpenTubeX because of its title: "Video deur OpenTubeX versteek omdat die titel versteekte teks bevat"
     Correct: "Korrek"
     Incorrect: "Verkeerd"
+    Post Load Error: Die plasing kon nie gelaai word nie.
   Shows:
     Shows: Programme
     This channel does not currently have any shows: Hierdie kanaal het tans geen programme nie
   Show refresh errors: "Wys herlaaifoute"
   Track removed videos: Spoor verwyderde video’s na
+  Tab Load Error: Hierdie oortjie kon nie gelaai word nie.
 Video:
   RegionRestricted: 'Hierdie video is nie in jou land beskikbaar nie.'
   RegionRestrictedAvailableIn: 'Hierdie video is nie in jou land beskikbaar nie. Dit is slegs beskikbaar in {countries}.'
@@ -2345,6 +2368,7 @@ Video:
     Previous Version: Vorige {number}
     Empty: (leeg)
   Fetching Streams: Haal strome met yt-dlp op…
+  yt-dlp Rate Limit Fallback: "YouTube beperk versoeke van jou verbinding, daarom het yt-dlp hierdie video op 'n ander manier gelaai, moontlik in laer gehalte."
   Waiting For Connection: "Kon nie die bediener bereik nie. Probeer outomaties weer…"
   Retry Now: "Probeer nou weer"
   Transcript:
@@ -2716,6 +2740,7 @@ Video:
   Watched On: Gekyk op {date}
   Expires: Verval {time}
   Muted Duration: 'Gedemp: {duration}'
+  Video Title Unavailable: Videotitel nie beskikbaar nie
 Playlist:
   Close Playlist: Sluit afspeellys
   Add Playlist to Queue: Voeg afspeellys by tou
@@ -2732,6 +2757,7 @@ Playlist:
   Unavailable videos are hidden: Onbeskikbare video’s is versteek
   Sort By:
     Default: Verstek
+  Playlist Title Unavailable: Afspeellystitel nie beskikbaar nie
 Change Format:
   yt-dlp Error Template: 'yt-dlp kon nie die strome verskaf nie: {error}'
   Local Video File: Plaaslike videolêer
@@ -3023,6 +3049,7 @@ Tooltips:
     Share Menu Playlist: Die afspeellysinskrywing in die stelsel se deelkieslys stoor video’s in hierdie afspeellys.
     Content Language: Die taal waarin YouTube videotitels en -beskrywings vertaal, as daar 'n vertaling is, en wat dit vir datums en tellings gebruik. Geld slegs vir die plaaslike API.
     Untranslated Languages: „Tale wat u lees” behou YouTube se vertalings van videotitels, -beskrywings en -hoofstukke, en van kanaalbeskrywings, in ander tale. U lees die toeptaal, die inhoudtaal en die tale wat onder „Vertaling” bygevoeg is. ’n Video se taal kom uit sy oudio wanneer YouTube dit noem, anders word dit uit die teks bespeur. Kanaalname behou altyd hul oorspronklike teks.
+    Platforms You Use: OpenTubeX bied soek, kanaalbladsye en volg net vir die gemerkte platforms. Kanale wat jy op die ander volg, bly gestoor en kom terug sodra jy hul platform weer merk. YouTube bly altyd aan.
   Proxy Settings:
     IP Block Recovery Script Path: Pad na skriplêer wat uitgevoer word wanneer ’n IP-blokkering bespeur word. OpenTubeX wag totdat dit klaar is en herlaai dan die video. As terugval geaktiveer is, loop dit slegs wanneer terugval ook misluk.
   Player Settings:
@@ -3563,6 +3590,7 @@ Platforms:
     Highlight: "Hoogtepunte"
     Upload: "Oplaaie"
   Anonymous: "Anoniem"
+  Category Name Unavailable: Kategorienaam nie beskikbaar nie
 YouTube Account:
   "{author} replied to {commentAuthor}": "{author} het op {commentAuthor} geantwoord"
   Like: "Hou van"
@@ -3684,3 +3712,5 @@ Emote Picker:
   No Emotes Found: Geen emotes gevind nie
   Subscriber Emote: "{name}, vir vlak {tier}-intekenaars"
   Follower Emote: "{name}, vir volgers"
+Hashtag:
+  Load Error: Die video’s van hierdie hutsmerker kon nie gelaai word nie.

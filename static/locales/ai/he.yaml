@@ -319,6 +319,7 @@ Subscriptions:
     Refresh Errors: לא ניתן היה לרענן ערוץ אחד. | לא ניתן היה לרענן {count} ערוצים. | לא ניתן היה לרענן {count} ערוצים.
     Content Tabs: כרטיסיות תוכן פלטפורמות
     Unfollow: הפסקת המעקב
+    Invalid Channel On Platforms: יש להזין כתובת של דף ערוץ ב־{platforms}.
 Trending:
   Music: מוזיקה
   Load Error: לא ניתן לטעון את התוכן החם.
@@ -741,6 +742,7 @@ Settings:
     Content Language:
       Content Language: שפת התוכן
       App Language: שפת האפליקציה
+    Platforms You Use: פלטפורמות שבהן אתה משתמש
   Context Menu Search Settings:
     Context Menu Search Settings: "חיפוש הטקסט הנבחר"
     Description: יש לבחור אילו מנועי חיפוש יופיעו בלחיצה ימנית על טקסט מסומן. החיפושים ייפתחו בדפדפן ברירת המחדל.
@@ -1663,6 +1665,21 @@ Settings:
     Export: "ייצוא"
     Import backup formats: "תבניות נתמכות: OpenTubeX (.zip), גיבוי NewPipe (.zip)"
   Sync Settings:
+    Unsupported Sync Data: 'נתוני סנכרון מוצפנים לא נתמכים או לא תקינים'
+    Incorrect Privacy Passphrase: 'ביטוי סיסמה לפרטיות שגוי או נתוני סנכרון פגומים'
+    Session Expired: 'תוקף ההפעלה בשרת הסנכרון פג. יש להתחבר מחדש כדי להמשיך לסנכרן.'
+    Privacy Passphrase Too Short: 'ביטוי הסיסמה לפרטיות חייב להכיל לפחות 12 תווים'
+    Privacy Passphrase Matches Password: 'ביטוי הסיסמה לפרטיות חייב להיות שונה מסיסמת החשבון'
+    Recovery Phrase Typo: 'נראה שזה ביטוי שחזור עם שגיאת הקלדה. יש לבדוק כל מילה ואת הסדר שלהן.'
+    Server Temporarily Unavailable: 'שרת הסנכרון אינו זמין זמנית (HTTP {status}). הסנכרון ינסה שוב מאוחר יותר.'
+    Server Timed Out: 'הבקשה לשרת הסנכרון חרגה מהזמן המוקצב'
+    Changed During Sync:
+      Subscriptions: 'המינויים השתנו במהלך הסנכרון. יש לנסות שוב.'
+      Subscription Settings: 'הגדרות המינויים השתנו במהלך הסנכרון. יש לנסות שוב.'
+      Profiles: 'הפרופילים השתנו במהלך הסנכרון. יש לנסות שוב.'
+      Playlist: 'הפלייליסט השתנה במהלך הסנכרון. יש לנסות שוב.'
+      Watch History: 'היסטוריית הצפייה השתנתה במהלך הסנכרון. יש לנסות שוב.'
+    Newer Sync Data: 'נתוני הסנכרון נשמרו בגרסה חדשה יותר של OpenTubeX. יש לעדכן את OpenTubeX במכשיר זה כדי לסנכרן.'
     Signed Out After Restore: 'הסנכרון נותק כי נתוני האפליקציה האלה שוחזרו מגיבוי או ממכשיר אחר. יש להתחבר שוב כדי לסנכרן את המכשיר הזה.'
     Revoke Session Tabs Warning: "גם קבוצות הכרטיסיות המסונכרנות של המכשיר הזה יימחקו."
     Revoke Session Partial Failure: "קבוצות הכרטיסיות המסונכרנות נמחקו, אך לא ניתן היה לאשר את ביטול הגישה. יש לנסות שוב לבטל את הגישה."
@@ -2020,6 +2037,9 @@ Tutorial:
     Description: תפריט הפרופיל כולל הגדרות מהירות, הורדות וכל שאר ההגדרות. לחצו עליו לחיצה ימנית כדי להחליף פרופיל.
     Touch Description: תפריט הפרופיל כולל הגדרות מהירות, הורדות וכל שאר ההגדרות. לחצו עליו לחיצה ארוכה כדי להחליף פרופיל.
     Remote Description: תפריט הפרופיל כולל הגדרות מהירות, הורדות וכל שאר ההגדרות. לחצו עליו לחיצה ארוכה כדי להחליף פרופיל.
+  Platforms:
+    Title: באילו פלטפורמות אתה משתמש?
+    Description: מלבד YouTube, OpenTubeX יכול לחפש ולעקוב אחר ערוצים בפלטפורמות האלה. בטל את הסימון של אלה שאינך משתמש בהן כדי שלא יפריעו לך. אפשר לשנות זאת בהגדרות בכל עת.
 About:
   Project: הפרויקט
   Community: קהילה
@@ -2103,15 +2123,18 @@ Channel:
     This channel has videos but none could be displayed, try fetching more: "בערוץ הזה יש סרטונים, אך לא ניתן היה להציג אף אחד מהם. נסו לטעון עוד"
   Posts:
     Original post unavailable: "הפוסט המקורי אינו זמין"
+    Post unavailable: "הפוסט הזה נמחק או שאינו קיים"
     Members-only video hidden by OpenTubeX: "OpenTubeX הסתיר סרטון לחברי ערוץ בלבד"
     Video hidden by OpenTubeX because of its title: "OpenTubeX הסתיר את הסרטון כי הכותרת שלו מכילה טקסט מוסתר"
     Correct: "נכון"
     Incorrect: "לא נכון"
+    Post Load Error: לא ניתן היה לטעון את הפוסט.
   Shows:
     Shows: תוכניות
     This channel does not currently have any shows: ערוץ זה אינו כולל כרגע תוכניות
   Show refresh errors: "הצגת שגיאות רענון"
   Track removed videos: מעקב אחר סרטונים שהוסרו
+  Tab Load Error: לא ניתן היה לטעון את הכרטיסייה הזו.
 Video:
   RegionRestricted: 'סרטון זה אינו זמין במדינה שלך.'
   RegionRestrictedAvailableIn: 'סרטון זה אינו זמין במדינה שלך. הוא זמין רק במדינות הבאות: {countries}.'
@@ -2153,6 +2176,7 @@ Video:
     Previous Version: הגרסה הקודמת {number}
     Empty: (ריק)
   Fetching Streams: הזרמים מתקבלים באמצעות yt-dlp…
+  yt-dlp Rate Limit Fallback: "YouTube מגביל בקשות מהחיבור שלך, ולכן yt-dlp טען את הסרטון הזה בדרך אחרת, ייתכן שבאיכות נמוכה יותר."
   Waiting For Connection: "לא ניתן להגיע לשרת. מתבצע ניסיון חוזר אוטומטי…"
   Retry Now: "לנסות שוב עכשיו"
   Transcript:
@@ -2510,6 +2534,7 @@ Video:
   Watched On: נצפה ב־{date}
   Expires: יפוג {time}
   Muted Duration: 'מושתק: {duration}'
+  Video Title Unavailable: כותרת הסרטון אינה זמינה
 Playlist:
   Playlist Already Preloaded: "כל סרטוני הפלייליסט כבר נטענו מראש"
   Playlist Preload Progress: "טוען סרטונים מראש: {completed} מתוך {requested}"
@@ -2526,6 +2551,7 @@ Playlist:
   Playlist Added to Queue: "רשימת הנגינה נוספה לתור"
   Sort By:
     Default: ברירת מחדל
+  Playlist Title Unavailable: כותרת רשימת הנגינה אינה זמינה
 Change Format:
   yt-dlp Error Template: "yt-dlp לא הצליח לספק את הזרמים: {error}"
   Local Video File: קובץ וידאו מקומי
@@ -2818,6 +2844,7 @@ Tooltips:
     Share Menu Playlist: הפריט של רשימת הנגינה בתפריט השיתוף של המערכת שומר סרטונים ברשימת נגינה זו.
     Content Language: השפה שאליה YouTube מתרגם כותרות ותיאורים של סרטונים, אם יש להם תרגום, ושבה הוא מציג תאריכים ומספרים. חל רק על ה-API המקומי.
     Untranslated Languages: „שפות שביכולתך לקרוא” שומרת על התרגומים של YouTube לכותרות, לתיאורים ולפרקים של סרטונים ולתיאורים של ערוצים בשפות אחרות. השפות שביכולתך לקרוא הן שפת היישום, שפת התוכן והשפות שנוספו תחת „תרגום”. שפת הסרטון נלקחת מהשמע שלו כש־YouTube מציין אותה, ואחרת היא מזוהה מהטקסט. שמות ערוצים תמיד נשארים בטקסט המקורי.
+    Platforms You Use: OpenTubeX מציע חיפוש, דפי ערוצים ומעקב רק עבור הפלטפורמות המסומנות. ערוצים שאתה עוקב אחריהם באחרות נשמרים וחוזרים כשתסמן שוב את הפלטפורמה שלהם. YouTube תמיד נשאר פעיל.
   Proxy Settings:
     IP Block Recovery Script Path: נתיב לקובץ סקריפט שיופעל כשמזוהה חסימה של כתובת IP. OpenTubeX ממתין לסיום הסקריפט ואז טוען מחדש את הסרטון. אם החלופה מופעלת, הסקריפט יופעל רק אם גם החלופה נכשלת.
   Player Settings:
@@ -3416,6 +3443,7 @@ Platforms:
     Highlight: "קטעים נבחרים"
     Upload: "העלאות"
   Anonymous: "אנונימי"
+  Category Name Unavailable: שם הקטגוריה אינו זמין
 YouTube Account:
   "{author} replied to {commentAuthor}": "{author} השיב/ה ל-{commentAuthor}"
   Like: "לייק"
@@ -3537,3 +3565,5 @@ Emote Picker:
   No Emotes Found: לא נמצאו אימוטים
   Subscriber Emote: "{name}, למנויים בדרגה {tier}"
   Follower Emote: "{name}, לעוקבים"
+Hashtag:
+  Load Error: לא ניתן היה לטעון את הסרטונים של תגית הקבץ הזו.

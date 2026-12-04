@@ -1,5 +1,5 @@
 import { FLAT_REPLY_RENDERING_PRIORITY, getTimedCommentPayloads, getTimedCommentsContinuation, normalizeCommentFetchResponse, parseLocalCommentImageAttachment } from './local-comment-response'
-import { createPostCommentsContinuation, createPostPageParams, parsePollResults } from './youtube-account-parsers.js'
+import { createPostCommentsContinuation, createPostPageParams, getPostPageChannelId, parsePollResults } from './youtube-account-parsers.js'
 import { createLocalFeedParsers, getAuthorVerification, getChannelHandleFromEndpoint, getLocalMusicChartPlaylistId, isLocalPlaylistAlertError } from './local-feed-parsers'
 import { createOriginalChannelNameResolver } from './original-channel-name'
 import { fetchMissingVideoMetadata } from './missing-video-metadata.js'
@@ -1074,6 +1074,20 @@ export function prefetchLocalVideoStreams(videoId, { warmConnection = true } = {
 }
 
 /**
+ * Forgets what YouTube answered the previous IP address, after the IP block
+ * recovery script may have replaced it: the captcha and /next refusals, the
+ * visionOS streams and visitor data issued to it, and the watch page's client,
+ * whose country follows the address.
+ */
+export function forgetLocalApiIpAddressState() {
+  sessionStorage.removeItem('playerHtmlHomepageFallback')
+  sessionStorage.removeItem(WATCH_NEXT_REFUSED_KEY)
+  visionOsStreamsCache.clear()
+  spareVisitorData = null
+  lastWatchPageClient = null
+}
+
+/**
  * YouTube refuses many /next requests from IPs it throttles, such as Tor exits,
  * while /player still answers, but often answers a later attempt.
  * @template T
@@ -1635,11 +1649,21 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
   }
 
   // Script setup and /next only depend on the HTML session. Start them together,
-  // including when the player script is not cached yet.
-  const playerReady = (async () => {
-    player ??= await loadPlayerScript(htmlExtracts.playerId)
-    htmlExtracts.session.player = player
-  })()
+  // including when the player script is not cached yet. Retry if a background
+  // attempt fails before a caller actually needs the script.
+  /** @type {Promise<void> | null} */
+  let playerReady = null
+  const ensurePlayerReady = () => {
+    if (!playerReady) {
+      playerReady = (async () => {
+        player ??= await loadPlayerScript(htmlExtracts.playerId)
+        htmlExtracts.session.player = player
+      })()
+      playerReady.catch(() => { playerReady = null })
+    }
+    return playerReady
+  }
+  ensurePlayerReady()
 
   // The current WEB player response does not include the paid-promotion
   // disclosure. ANDROID exposes it as a lightweight player overlay. Request it
@@ -1648,7 +1672,7 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
   /** @type {Promise<{ data: any } | null> | null} */
   let paidPromotionRequest = null
   const requestPaidPromotion = () => {
-    paidPromotionRequest ??= playerReady.then(() => htmlExtracts.session.actions.execute('/player', {
+    paidPromotionRequest ??= ensurePlayerReady().then(() => htmlExtracts.session.actions.execute('/player', {
       videoId: id,
       client: 'ANDROID',
       racyCheckOk: true,
@@ -1672,8 +1696,6 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
   })
 
   async function loadPlayerResponse() {
-    // Recheck load validity after script setup before occupying the token queue.
-    await playerReady
     const visionOsResult = await visionOsStreamsRequest
     const visionOsStreams = visionOsResult && getVisionOsStreamsData(visionOsResult)
     // The direct request already sent the reload context
@@ -1681,6 +1703,12 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
     // The watch page already tells whether YouTube asks to sign in, and the
     // account's streams need no token
     const pageTriesAccount = !!pagePlayerResponse && !direct && shouldRequestAccountPlayer(pagePlayerResponse, useYouTubeAccount)
+    // Watch-page metadata with visionOS streams does not need the player script
+    // unless the user later switches to the WEB legacy formats.
+    if (!pagePlayerResponse || pageTriesAccount || (!visionOsStreams && !direct)) {
+      // Recheck load validity after script setup before occupying the token queue.
+      await ensurePlayerReady()
+    }
     const pageAccount = pageTriesAccount
       ? await requestAccountPlayerResponse(id, pagePlayerResponse, player.signature_timestamp)
       : null
@@ -1826,6 +1854,7 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
   const decipherAndroidManifest = async (manifestUrl, isDash) => {
     if (manifestUrl === null) return null
     try {
+      await ensurePlayerReady()
       return await decipherManifestUrl(manifestUrl, player, contentPoToken, isDash)
     } catch (error) {
       console.warn(`Failed to decipher the Android live ${isDash ? 'DASH' : 'HLS'} fallback`, error)
@@ -1861,6 +1890,7 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
       const videoId = hasTrailer && trailerIsAgeRestricted ? info.playability_status.error_screen.video_id : id
 
       // getBasicInfo needs the signature timestamp (sts) from inside the player
+      await ensurePlayerReady()
       webEmbeddedInnertube.session.player = player
 
       const bypassedInfo = await webEmbeddedInnertube.getBasicInfo(videoId, { client: 'WEB_EMBEDDED', po_token: contentPoToken })
@@ -1931,7 +1961,7 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
     // Unlike the WEB captions, these need no token either
     info.captions = visionOsInfo.captions
     // A WEB token would be added to the stream URLs
-    player.po_token = undefined
+    if (player) player.po_token = undefined
     // The WEB streams' preroll doesn't hold these back
     adEndTimeUnixMs = visionOsResult.receivedAt + extractTotalAdTimeMilliseconds(visionOsStreams)
   }
@@ -1940,7 +1970,7 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
     // SABR would need the WEB token, which these streams cannot use
     info.streaming_data.server_abr_streaming_url = undefined
     // A WEB token would be added to the stream URLs
-    player.po_token = undefined
+    if (player) player.po_token = undefined
   }
   const streamPoToken = usesVisionOsStreams || usesAccountStreams ? undefined : contentPoToken
 
@@ -1963,7 +1993,9 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
     info.storyboards = trailerInfo.storyboards
   }
 
-  if (info.streaming_data) {
+  // VisionOS streams are already direct URLs and need no deciphering.
+  if (info.streaming_data && !usesVisionOsStreams) {
+    await ensurePlayerReady()
     await decipherFormats(info.streaming_data.formats, player)
 
     if (info.streaming_data.server_abr_streaming_url) {
@@ -2009,7 +2041,16 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
     musicMediaTypePromise,
     contentDisclosures: extractLocalContentDisclosures(info),
     infoPanels: extractLocalInfoPanels(info),
-    getVrHlsManifest: () => getLocalVrHlsManifest(id, htmlExtracts.session, contentPoToken),
+    getVrHlsManifest: async () => {
+      try {
+        await ensurePlayerReady()
+      } catch (error) {
+        // Fall back to the regular manifests instead of failing the load
+        console.warn('Failed to load the player script for the panoramic HLS manifest', error)
+        return null
+      }
+      return getLocalVrHlsManifest(id, htmlExtracts.session, contentPoToken)
+    },
     isVr180,
     // Expired visionOS streams only need a new /player response, not the watch page
     refreshVisionOsStreams: usesVisionOsStreams ? () => refreshVisionOsVideoInfo(id, cpn) : null,
@@ -2020,6 +2061,7 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
           legacyFormatsRequest = (async () => {
             const prerollEnd = new Promise(resolve => setTimeout(resolve, webAdEndTimeUnixMs - Date.now()))
             const poToken = contentPoToken ?? await requestWebStreamsToken?.()
+            await ensurePlayerReady()
             await decipherFormats(webLegacyFormats, player)
             await prerollEnd
             if (poToken) {
@@ -2265,9 +2307,10 @@ export { parseLocalVideoCollaborators } from '../video-collaborators'
  * @param {string} id
  * @param {'TOP_COMMENTS' | 'NEWEST_FIRST' | undefined} sortBy
  * @param {string | undefined} commentId
+ * @param {{ signal?: AbortSignal }} [options]
  */
-export async function getLocalComments(id, sortBy = undefined, commentId = undefined) {
-  const innertube = await createLocalCommentsClient()
+export async function getLocalComments(id, sortBy = undefined, commentId = undefined, { signal } = {}) {
+  const innertube = await createLocalCommentsClient(undefined, { signal })
   return setRequestLanguage(await innertube.getComments(id, sortBy, commentId), innertube.session.lang)
 }
 
@@ -2279,10 +2322,11 @@ export async function getLocalComments(id, sortBy = undefined, commentId = undef
  * The comments YouTube's Timed sort shows at moments of the video, in video
  * order. They come on one page, without reply tokens.
  * @param {string} videoId
+ * @param {{ signal?: AbortSignal }} [options]
  * @returns {Promise<LocalTimedComment[]>}
  */
-export async function getLocalTimedComments(videoId) {
-  const innertube = await createInnertube({ generateSessionLocally: false, fetchFunc: fetchRetryingRefusedComments })
+export async function getLocalTimedComments(videoId, { signal } = {}) {
+  const innertube = await createInnertube({ generateSessionLocally: false, fetchFunc: fetchRetryingRefusedComments, signal })
   const { data } = await innertube.actions.execute('/next', {
     continuation: getTimedCommentsContinuation(videoId),
     client: 'ANDROID',
@@ -2320,10 +2364,12 @@ async function fetchRetryingRefusedComments(input, init) {
 /**
  * A session for loading comments, which several requests can share.
  * @param {(data: object) => void} [onResponse] receives each JSON response, for what youtubei.js leaves out
+ * @param {{ signal?: AbortSignal }} [options]
  */
-export function createLocalCommentsClient(onResponse = undefined) {
+export function createLocalCommentsClient(onResponse = undefined, { signal } = {}) {
   return createInnertube({
     generateSessionLocally: false,
+    signal,
     fetchFunc: async (input, init) => normalizeCommentFetchResponse(await fetchRetryingRefusedComments(input, init), onResponse)
   })
 }
@@ -2443,8 +2489,7 @@ export async function getLocalChannelId(url, doLogError = false) {
         // handle redirects like https://www.youtube.com/@wanderbots, which resolves to https://www.youtube.com/Wanderbots, which we need to resolve again
         url = navigationEndpoint.payload.url
       } else if (navigationEndpoint.payload.browseId === 'FEpost_detail') {
-        // convert base64 params to string and get the channelid
-        return atob(navigationEndpoint.payload.params).replaceAll(/[^\d\sA-Za-z-]/g, ' ').trim().split(' ').at(-1)
+        return getPostPageChannelId(navigationEndpoint.payload.params)
       }
     }
   } catch (e) {
@@ -3312,14 +3357,28 @@ export async function getHashtagShortsLocal(hashtagFeed) {
   return new Mixins.Feed(hashtagFeed.actions, response)
 }
 
+/**
+ * @param {string} postId
+ * @param {string} [channelId] resolved from the post when missing
+ * @returns the post, or `null` when it was deleted or never existed
+ */
 export async function getLocalCommunityPost(postId, channelId) {
   const innertube = await createInnertube()
-  if (channelId == null) {
-    channelId = await getLocalChannelId('https://www.youtube.com/post/' + postId, true)
+  if (!channelId) {
+    let postEndpoint
+    try {
+      postEndpoint = await innertube.resolveURL('https://www.youtube.com/post/' + postId)
+    } catch (error) {
+      // YouTube cannot resolve the links of deleted and nonexistent posts
+      if (error instanceof Utils.InnertubeError && error.message.endsWith('status code 404')) return null
+      throw error
+    }
+    channelId = getPostPageChannelId(postEndpoint.payload.params)
   }
 
   const postPage = await innertube.getPost(postId, channelId)
-  return parseInRequestLanguage(innertube, () => parseLocalCommunityPosts(postPage)[0])
+  // Pages of deleted posts have no post
+  return parseInRequestLanguage(innertube, () => parseLocalCommunityPosts(postPage)[0] ?? null)
 }
 
 /**
@@ -3329,9 +3388,10 @@ export async function getLocalCommunityPost(postId, channelId) {
  * @param {'TOP_COMMENTS' | 'NEWEST_FIRST'} [sortBy]
  * @param {string} [commentId] its thread comes first, and a linked reply after it
  * @param {Innertube} [innertube] a session from `createLocalCommentsClient`
+ * @param {{ signal?: AbortSignal }} [options]
  */
-export async function getLocalCommunityPostComments(postId, channelId, sortBy, commentId = undefined, innertube = undefined) {
-  innertube ??= await createLocalCommentsClient()
+export async function getLocalCommunityPostComments(postId, channelId, sortBy, commentId = undefined, innertube = undefined, { signal } = {}) {
+  innertube ??= await createLocalCommentsClient(undefined, { signal })
   const continuation = createPostCommentsContinuation(postId, channelId, sortBy === 'NEWEST_FIRST', commentId)
   const response = await innertube.actions.execute('/browse', { continuation })
   return setRequestLanguage(new YT.Comments(innertube.actions, response.data), innertube.session.lang)

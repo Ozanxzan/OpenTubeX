@@ -317,6 +317,7 @@ Subscriptions:
     Refresh Errors: Impossibile aggiornare 1 canale. | Impossibile aggiornare {count} canali. | Impossibile aggiornare {count} canali.
     Content Tabs: Schede dei contenuti delle piattaforme
     Unfollow: Smetti di seguire
+    Invalid Channel On Platforms: Inserisci l'indirizzo di una pagina di canale su {platforms}.
 Trending:
   Music: Musica
   Load Error: Impossibile caricare le tendenze.
@@ -736,6 +737,7 @@ Settings:
     Content Language:
       Content Language: Lingua dei contenuti
       App Language: Lingua dell'app
+    Platforms You Use: Piattaforme che usi
   Context Menu Search Settings:
     Context Menu Search Settings: "Cerca il testo selezionato"
     Description: Scegli quali motori di ricerca mostrare quando fai clic destro sul testo selezionato. Le ricerche si aprono nel browser predefinito.
@@ -1635,6 +1637,21 @@ Settings:
     Export: "Esporta"
     Import backup formats: "Formati supportati: OpenTubeX (.zip), backup di NewPipe (.zip)"
   Sync Settings:
+    Unsupported Sync Data: 'Dati di sincronizzazione crittografati non supportati o non validi'
+    Incorrect Privacy Passphrase: 'Frase segreta per la privacy errata o dati di sincronizzazione danneggiati'
+    Session Expired: 'La sessione del server di sincronizzazione è scaduta. Accedi di nuovo per riprendere la sincronizzazione.'
+    Privacy Passphrase Too Short: 'La frase segreta per la privacy deve contenere almeno 12 caratteri'
+    Privacy Passphrase Matches Password: 'La frase segreta per la privacy deve essere diversa dalla password dell’account'
+    Recovery Phrase Typo: 'Sembra una frase di recupero con un errore di battitura. Controlla ogni parola e il loro ordine.'
+    Server Temporarily Unavailable: 'Il server di sincronizzazione è temporaneamente non disponibile (HTTP {status}). La sincronizzazione verrà ritentata più tardi.'
+    Server Timed Out: 'La richiesta al server di sincronizzazione è scaduta'
+    Changed During Sync:
+      Subscriptions: 'Le iscrizioni sono cambiate durante la sincronizzazione. Riprova.'
+      Subscription Settings: 'Le impostazioni delle iscrizioni sono cambiate durante la sincronizzazione. Riprova.'
+      Profiles: 'I profili sono cambiati durante la sincronizzazione. Riprova.'
+      Playlist: 'La playlist è cambiata durante la sincronizzazione. Riprova.'
+      Watch History: 'La cronologia delle visualizzazioni è cambiata durante la sincronizzazione. Riprova.'
+    Newer Sync Data: 'I dati di sincronizzazione sono stati salvati da una versione più recente di OpenTubeX. Aggiorna OpenTubeX su questo dispositivo per sincronizzare.'
     Signed Out After Restore: 'La sincronizzazione è stata disconnessa perché questi dati dell''app sono stati ripristinati da un backup o da un altro dispositivo. Accedi di nuovo per sincronizzare questo dispositivo.'
     Revoke Session Tabs Warning: "Verranno eliminati anche i gruppi di schede sincronizzati di questo dispositivo."
     Revoke Session Partial Failure: "I gruppi di schede sincronizzati sono stati eliminati, ma non è stato possibile confermare la revoca. Riprova a revocare l’accesso."
@@ -1984,6 +2001,9 @@ Tutorial:
     Description: Il menu del profilo contiene le impostazioni rapide, i download e tutte le altre impostazioni. Fai clic con il tasto destro su di esso per cambiare profilo.
     Touch Description: Il menu del profilo contiene le impostazioni rapide, i download e tutte le altre impostazioni. Tienilo premuto per cambiare profilo.
     Remote Description: Il menu del profilo contiene le impostazioni rapide, i download e tutte le altre impostazioni. Tienilo premuto per cambiare profilo.
+  Platforms:
+    Title: Quali piattaforme usi?
+    Description: Oltre a YouTube, OpenTubeX può cercare e seguire canali su queste piattaforme. Deseleziona quelle che non usi per non averle tra i piedi. Puoi cambiarlo nelle Impostazioni in qualsiasi momento.
 About:
   Project: Progetto
   Community: Comunità
@@ -2061,12 +2081,15 @@ Channel:
   All Results: Tutti
   Posts:
     Original post unavailable: "Post originale non disponibile"
+    Post unavailable: "Questo post è stato eliminato o non esiste"
     Members-only video hidden by OpenTubeX: "Video riservato ai membri nascosto da OpenTubeX"
     Video hidden by OpenTubeX because of its title: "Video nascosto da OpenTubeX perché il titolo contiene testo nascosto"
     Correct: "Corretto"
     Incorrect: "Sbagliato"
+    Post Load Error: Impossibile caricare il post.
   Show refresh errors: "Mostra errori di aggiornamento"
   Track removed videos: Monitora video rimossi
+  Tab Load Error: Impossibile caricare questa scheda.
 Video:
   RegionRestricted: 'Questo video non è disponibile nel tuo paese.'
   RegionRestrictedAvailableIn: 'Questo video non è disponibile nel tuo paese. È disponibile solo nei seguenti paesi: {countries}.'
@@ -2108,6 +2131,7 @@ Video:
     Previous Version: Precedente {number}
     Empty: (vuoto)
   Fetching Streams: Recupero dei flussi con yt-dlp…
+  yt-dlp Rate Limit Fallback: "YouTube sta limitando le richieste dalla tua connessione, quindi yt-dlp ha caricato questo video in un altro modo, forse in qualità inferiore."
   Waiting For Connection: "Impossibile raggiungere il server. Nuovo tentativo automatico in corso…"
   Retry Now: "Riprova ora"
   Transcript:
@@ -2453,6 +2477,7 @@ Video:
   Watched On: Guardato il {date}
   Expires: Scade {time}
   Muted Duration: 'Silenziato: {duration}'
+  Video Title Unavailable: Titolo del video non disponibile
 Playlist:
   Playlist Already Preloaded: "Tutti i video della playlist sono già precaricati"
   Playlist Preload Progress: "Precaricamento video: {completed} di {requested}"
@@ -2468,6 +2493,7 @@ Playlist:
   Playlist Added to Queue: "Playlist aggiunta alla coda"
   Sort By:
     Default: Predefinito
+  Playlist Title Unavailable: Titolo della playlist non disponibile
 Change Format:
   yt-dlp Error Template: "yt-dlp non ha potuto fornire i flussi: {error}"
   Local Video File: File video locale
@@ -2759,6 +2785,7 @@ Tooltips:
     Share Menu Playlist: La voce playlist del menu di condivisione di sistema salva i video in questa playlist.
     Content Language: La lingua in cui YouTube traduce titoli e descrizioni dei video, se hanno una traduzione, e che usa per date e conteggi. Si applica solo all'API locale.
     Untranslated Languages: "\"Lingue che sai leggere\" mantiene le traduzioni di YouTube di titoli, descrizioni e capitoli dei video, e delle descrizioni dei canali, in altre lingue. Sai leggere la lingua dell'app, la lingua dei contenuti e le lingue aggiunte in \"Traduzione\". La lingua di un video deriva dal suo audio quando YouTube la indica, altrimenti viene rilevata dal testo. I nomi dei canali mantengono sempre il testo originale."
+    Platforms You Use: OpenTubeX offre ricerca, pagine dei canali e possibilità di seguire solo per le piattaforme selezionate. I canali che segui sulle altre restano salvati e tornano non appena selezioni di nuovo la loro piattaforma. YouTube resta sempre attivo.
   Proxy Settings:
     IP Block Recovery Script Path: Percorso del file di script da eseguire quando viene rilevato un blocco IP. OpenTubeX ne attende il completamento, quindi ricarica il video. Se è abilitato il metodo di riserva, lo script viene eseguito solo quando anche questo non riesce.
   Player Settings:
@@ -3352,6 +3379,7 @@ Platforms:
     Highlight: "Momenti salienti"
     Upload: "Caricamenti"
   Anonymous: "Anonimo"
+  Category Name Unavailable: Nome della categoria non disponibile
 YouTube Account:
   "{author} replied to {commentAuthor}": "{author} ha risposto a {commentAuthor}"
   Like: "Mi piace"
@@ -3473,3 +3501,5 @@ Emote Picker:
   No Emotes Found: Nessuna emote trovata
   Subscriber Emote: "{name}, per gli abbonati di livello {tier}"
   Follower Emote: "{name}, per i follower"
+Hashtag:
+  Load Error: Impossibile caricare i video di questo hashtag.

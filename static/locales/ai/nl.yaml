@@ -319,6 +319,7 @@ Subscriptions:
     Refresh Errors: 1 kanaal kon niet worden vernieuwd. | {count} kanalen konden niet worden vernieuwd.
     Content Tabs: Tabbladen voor platformcontent
     Unfollow: Ontvolgen
+    Invalid Channel On Platforms: Voer het adres van een kanaalpagina op {platforms} in.
 Trending:
   Music: Muziek
   Load Error: Trending kan niet worden geladen.
@@ -741,6 +742,7 @@ Settings:
     Content Language:
       Content Language: Taal van inhoud
       App Language: App-taal
+    Platforms You Use: Platforms die je gebruikt
   Context Menu Search Settings:
     Context Menu Search Settings: "Geselecteerde tekst zoeken"
     Description: Kies welke zoekmachines verschijnen wanneer je met de rechtermuisknop op geselecteerde tekst klikt. Zoekopdrachten worden in je standaardbrowser geopend.
@@ -1663,6 +1665,21 @@ Settings:
     Export: "Exporteren"
     Import backup formats: "Ondersteunde indelingen: OpenTubeX (.zip), NewPipe-back-up (.zip)"
   Sync Settings:
+    Unsupported Sync Data: 'Niet-ondersteunde of ongeldige versleutelde synchronisatiegegevens'
+    Incorrect Privacy Passphrase: 'Onjuiste privacywachtzin of beschadigde synchronisatiegegevens'
+    Session Expired: 'De sessie bij de synchronisatieserver is verlopen. Log opnieuw in om verder te synchroniseren.'
+    Privacy Passphrase Too Short: 'De privacywachtzin moet minstens 12 tekens lang zijn'
+    Privacy Passphrase Matches Password: 'De privacywachtzin moet verschillen van het accountwachtwoord'
+    Recovery Phrase Typo: 'Dit lijkt op een herstelzin met een typefout. Controleer elk woord en de volgorde.'
+    Server Temporarily Unavailable: 'De synchronisatieserver is tijdelijk niet beschikbaar (HTTP {status}). Synchronisatie wordt later opnieuw geprobeerd.'
+    Server Timed Out: 'Het verzoek aan de synchronisatieserver is verlopen'
+    Changed During Sync:
+      Subscriptions: 'Abonnementen zijn tijdens het synchroniseren gewijzigd. Probeer het opnieuw.'
+      Subscription Settings: 'Abonnementsinstellingen zijn tijdens het synchroniseren gewijzigd. Probeer het opnieuw.'
+      Profiles: 'Profielen zijn tijdens het synchroniseren gewijzigd. Probeer het opnieuw.'
+      Playlist: 'De afspeellijst is tijdens het synchroniseren gewijzigd. Probeer het opnieuw.'
+      Watch History: 'De kijkgeschiedenis is tijdens het synchroniseren gewijzigd. Probeer het opnieuw.'
+    Newer Sync Data: 'De synchronisatiegegevens zijn opgeslagen door een nieuwere versie van OpenTubeX. Werk OpenTubeX op dit apparaat bij om te synchroniseren.'
     Signed Out After Restore: 'Synchronisatie is afgemeld omdat deze app-gegevens zijn hersteld vanuit een back-up of vanaf een ander apparaat. Meld je opnieuw aan om dit apparaat te synchroniseren.'
     Revoke Session Tabs Warning: "De gesynchroniseerde tabbladsets van dit apparaat worden ook verwijderd."
     Revoke Session Partial Failure: "Gesynchroniseerde tabbladsets zijn verwijderd, maar het intrekken kon niet worden bevestigd. Probeer de toegang opnieuw in te trekken."
@@ -2020,6 +2037,9 @@ Tutorial:
     Description: Je profielmenu bevat snelle instellingen, downloads en alle andere instellingen. Klik er met de rechtermuisknop op om van profiel te wisselen.
     Touch Description: Je profielmenu bevat snelle instellingen, downloads en alle andere instellingen. Tik erop en houd vast om van profiel te wisselen.
     Remote Description: Je profielmenu bevat snelle instellingen, downloads en alle andere instellingen. Houd het ingedrukt om van profiel te wisselen.
+  Platforms:
+    Title: Welke platforms gebruik je?
+    Description: Naast YouTube kan OpenTubeX op deze platforms zoeken en kanalen volgen. Vink de platforms die je niet gebruikt uit, zodat ze niet in de weg zitten. Je kunt dit altijd wijzigen in Instellingen.
 About:
   Project: Project
   Community: Gemeenschap
@@ -2106,15 +2126,18 @@ Channel:
     This channel has videos but none could be displayed, try fetching more: "Dit kanaal heeft video’s, maar er konden er geen worden weergegeven. Probeer er meer te laden"
   Posts:
     Original post unavailable: "Oorspronkelijk bericht niet beschikbaar"
+    Post unavailable: "Dit bericht is verwijderd of bestaat niet"
     Members-only video hidden by OpenTubeX: "Video alleen voor leden verborgen door OpenTubeX"
     Video hidden by OpenTubeX because of its title: "Video verborgen door OpenTubeX omdat de titel verborgen tekst bevat"
     Correct: "Goed"
     Incorrect: "Fout"
+    Post Load Error: Het bericht kan niet worden geladen.
   Shows:
     Shows: Programma's
     This channel does not currently have any shows: Dit kanaal heeft momenteel geen programma's
   Show refresh errors: "Vernieuwingsfouten tonen"
   Track removed videos: Verwijderde video's bijhouden
+  Tab Load Error: Dit tabblad kan niet worden geladen.
 Video:
   RegionRestricted: 'Deze video is niet beschikbaar in je land.'
   RegionRestrictedAvailableIn: 'Deze video is niet beschikbaar in je land. De video is alleen beschikbaar in {countries}.'
@@ -2156,6 +2179,7 @@ Video:
     Previous Version: Vorige {number}
     Empty: (leeg)
   Fetching Streams: Streams ophalen met yt-dlp…
+  yt-dlp Rate Limit Fallback: "YouTube beperkt verzoeken van je verbinding, daarom heeft yt-dlp deze video op een andere manier geladen, mogelijk in lagere kwaliteit."
   Waiting For Connection: "Kan de server niet bereiken. Automatisch opnieuw proberen…"
   Retry Now: "Nu opnieuw proberen"
   Transcript:
@@ -2519,6 +2543,7 @@ Video:
   Watched On: Bekeken op {date}
   Expires: Verloopt {time}
   Muted Duration: 'Gedempt: {duration}'
+  Video Title Unavailable: Videotitel niet beschikbaar
 Playlist:
   Playlist Already Preloaded: "Alle video's in de afspeellijst zijn al vooraf geladen"
   Playlist Preload Progress: "Video's vooraf laden: {completed} van {requested}"
@@ -2535,6 +2560,7 @@ Playlist:
   Playlist Added to Queue: "Afspeellijst aan wachtrij toegevoegd"
   Sort By:
     Default: Standaard
+  Playlist Title Unavailable: Afspeellijsttitel niet beschikbaar
 Change Format:
   yt-dlp Error Template: "yt-dlp kon de streams niet leveren: {error}"
   Local Video File: Lokaal videobestand
@@ -2827,6 +2853,7 @@ Tooltips:
     Share Menu Playlist: Het afspeellijstitem in het deelmenu van het systeem slaat video’s op in deze afspeellijst.
     Content Language: De taal waarin YouTube videotitels en -beschrijvingen vertaalt, als er een vertaling is, en die het gebruikt voor datums en aantallen. Geldt alleen voor de lokale API.
     Untranslated Languages: "'Talen die je kunt lezen' behoudt de vertalingen van YouTube voor titels, beschrijvingen en hoofdstukken van video's, en voor kanaalbeschrijvingen, in andere talen. Je kunt de taal van de app, de taal van de inhoud en de talen lezen die onder 'Vertaling' zijn toegevoegd. De taal van een video komt uit de audio als YouTube die noemt, anders wordt die uit de tekst herkend. Kanaalnamen behouden altijd hun oorspronkelijke tekst."
+    Platforms You Use: OpenTubeX biedt zoeken, kanaalpagina's en volgen alleen voor de aangevinkte platforms. Kanalen die je op de andere volgt, blijven bewaard en komen terug zodra je hun platform weer aanvinkt. YouTube blijft altijd aan.
   Proxy Settings:
     IP Block Recovery Script Path: Pad naar het scriptbestand dat wordt uitgevoerd wanneer een IP-blokkade wordt gedetecteerd. OpenTubeX wacht tot het klaar is en laadt daarna de video opnieuw. Als terugvallen is ingeschakeld, wordt het alleen uitgevoerd wanneer ook dat mislukt.
   Player Settings:
@@ -3425,6 +3452,7 @@ Platforms:
     Highlight: "Hoogtepunten"
     Upload: "Uploads"
   Anonymous: "Anoniem"
+  Category Name Unavailable: Categorienaam niet beschikbaar
 YouTube Account:
   "{author} replied to {commentAuthor}": "{author} heeft {commentAuthor} geantwoord"
   Like: "Vind ik leuk"
@@ -3546,3 +3574,5 @@ Emote Picker:
   No Emotes Found: Geen emotes gevonden
   Subscriber Emote: "{name}, voor abonnees van niveau {tier}"
   Follower Emote: "{name}, voor volgers"
+Hashtag:
+  Load Error: De video’s van deze hashtag kunnen niet worden geladen.

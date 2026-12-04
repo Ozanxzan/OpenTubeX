@@ -249,6 +249,7 @@ Subscriptions:
     Refresh Errors: 1 kanalit ei õnnestunud värskendada. | {count} kanalit ei õnnestunud värskendada.
     Content Tabs: Platvormide sisu vahekaardid
     Unfollow: Lõpeta jälgimine
+    Invalid Channel On Platforms: Sisesta kanalilehe aadress platvormil {platforms}.
 Trending:
   Music: Muusika
   Load Error: Trende ei saanud laadida.
@@ -668,6 +669,7 @@ Settings:
     Content Language:
       Content Language: Sisu keel
       App Language: Rakenduse keel
+    Platforms You Use: Platvormid, mida kasutad
   Context Menu Search Settings:
     Context Menu Search Settings: "Valitud teksti otsimine"
     Description: Valige otsingumootorid, mis kuvatakse valitud tekstil paremklõpsamisel. Otsingud avanevad vaikebrauseris.
@@ -1566,6 +1568,21 @@ Settings:
     Export: "Ekspordi"
     Import backup formats: "Toetatud vormingud: OpenTubeX (.zip), NewPipe’i varukoopia (.zip)"
   Sync Settings:
+    Unsupported Sync Data: 'Toetamata või kehtetud krüpteeritud sünkroonimisandmed'
+    Incorrect Privacy Passphrase: 'Vale privaatsuse salafraas või rikutud sünkroonimisandmed'
+    Session Expired: 'Sünkroonimisserveri seanss aegus. Sünkroonimise jätkamiseks logi uuesti sisse.'
+    Privacy Passphrase Too Short: 'Privaatsuse salafraas peab olema vähemalt 12 märki pikk'
+    Privacy Passphrase Matches Password: 'Privaatsuse salafraas peab erinema konto paroolist'
+    Recovery Phrase Typo: 'See näib olevat trükiveaga taastefraas. Kontrolli iga sõna ja nende järjekorda.'
+    Server Temporarily Unavailable: 'Sünkroonimisserver pole ajutiselt saadaval (HTTP {status}). Sünkroonimist proovitakse hiljem uuesti.'
+    Server Timed Out: 'Sünkroonimisserveri päring aegus'
+    Changed During Sync:
+      Subscriptions: 'Tellimused muutusid sünkroonimise ajal. Proovi uuesti.'
+      Subscription Settings: 'Tellimuste seaded muutusid sünkroonimise ajal. Proovi uuesti.'
+      Profiles: 'Profiilid muutusid sünkroonimise ajal. Proovi uuesti.'
+      Playlist: 'Esitusloend muutus sünkroonimise ajal. Proovi uuesti.'
+      Watch History: 'Vaatamisajalugu muutus sünkroonimise ajal. Proovi uuesti.'
+    Newer Sync Data: 'Sünkroonimisandmed salvestas OpenTubeX’i uuem versioon. Sünkroonimiseks uuenda selles seadmes OpenTubeX’i.'
     Signed Out After Restore: 'Sünkroonimisest logiti välja, sest need rakenduse andmed taastati varukoopiast või teisest seadmest. Selle seadme sünkroonimiseks logi uuesti sisse.'
     Revoke Session Tabs Warning: "Samuti kustutatakse selle seadme sünkroonitud vahelehtede komplektid."
     Revoke Session Partial Failure: "Sünkroonitud vahekaartide komplektid kustutati, kuid juurdepääsu tühistamist ei saanud kinnitada. Proovi juurdepääs uuesti tühistada."
@@ -1915,6 +1932,9 @@ Tutorial:
     Description: Teie profiilimenüüs on kiirseaded, allalaadimised ja kõik muud seaded. Profiili vahetamiseks paremklõpsake sellel.
     Touch Description: Teie profiilimenüüs on kiirseaded, allalaadimised ja kõik muud seaded. Profiili vahetamiseks puudutage seda pikalt.
     Remote Description: Teie profiilimenüüs on kiirseaded, allalaadimised ja kõik muud seaded. Profiili vahetamiseks vajutage seda ja hoidke all.
+  Platforms:
+    Title: Milliseid platvorme sa kasutad?
+    Description: Lisaks YouTube'ile saab OpenTubeX otsida ja kanaleid jälgida nendel platvormidel. Eemalda märge nendelt, mida sa ei kasuta, et need ei segaks. Saad seda igal ajal seadetes muuta.
 About:
   Project: Projekt
   Community: Kogukond
@@ -1992,12 +2012,15 @@ Channel:
   All Results: Kõik
   Posts:
     Original post unavailable: "Algne postitus pole saadaval"
+    Post unavailable: "See postitus on kustutatud või seda pole olemas"
     Members-only video hidden by OpenTubeX: "OpenTubeX peitis ainult liikmetele mõeldud video"
     Video hidden by OpenTubeX because of its title: "OpenTubeX peitis video, sest selle pealkiri sisaldab peidetud teksti"
     Correct: "Õige"
     Incorrect: "Vale"
+    Post Load Error: Postitust ei õnnestunud laadida.
   Show refresh errors: "Kuva värskendamise vead"
   Track removed videos: Jälgi eemaldatud videoid
+  Tab Load Error: Seda vahekaarti ei õnnestunud laadida.
 Video:
   RegionRestricted: 'See video pole sinu riigis saadaval.'
   RegionRestrictedAvailableIn: 'See video pole sinu riigis saadaval. See on saadaval ainult järgmistes riikides: {countries}.'
@@ -2039,6 +2062,7 @@ Video:
     Previous Version: Eelmine {number}
     Empty: (tühi)
   Fetching Streams: Voogude hankimine yt-dlp abil…
+  yt-dlp Rate Limit Fallback: "YouTube piirab sinu ühenduse päringuid, seega laadis yt-dlp selle video teisiti, võib-olla madalama kvaliteediga."
   Waiting For Connection: "Serveriga ei õnnestunud ühendust saada. Proovin automaatselt uuesti…"
   Retry Now: "Proovi kohe uuesti"
   Transcript:
@@ -2386,6 +2410,7 @@ Video:
   Watched On: Vaadatud {date}
   Expires: Aegub {time}
   Muted Duration: 'Vaigistatud: {duration}'
+  Video Title Unavailable: Video pealkiri pole saadaval
 Playlist:
   Playlist Already Preloaded: "Kõik esitusloendi videod on juba eellaaditud"
   Playlist Preload Progress: "Videote eellaadimine: {completed}/{requested}"
@@ -2401,6 +2426,7 @@ Playlist:
   Playlist Added to Queue: "Esitusloend lisati esitusjärjekorda"
   Sort By:
     Default: Vaikimisi
+  Playlist Title Unavailable: Esitusloendi pealkiri pole saadaval
 Change Format:
   yt-dlp Error Template: "yt-dlp ei saanud vooge hankida: {error}"
   Local Video File: Kohalik videofail
@@ -2693,6 +2719,7 @@ Tooltips:
     Share Menu Playlist: Süsteemi jagamismenüü esitusloendi kirje salvestab videod sellesse esitusloendisse.
     Content Language: Keel, millesse YouTube tõlgib videote pealkirjad ja kirjeldused, kui neil on tõlge, ning mida see kasutab kuupäevade ja arvude jaoks. Kehtib ainult kohaliku API puhul.
     Untranslated Languages: Valik „Keeled, mida loete“ säilitab YouTube'i tõlked muukeelsete videote pealkirjadele, kirjeldustele ja peatükkidele ning muukeelsete kanalite kirjeldustele. Te loete rakenduse keelt, sisu keelt ja jaotises „Tõlkimine“ lisatud keeli. Video keel võetakse selle helist, kui YouTube selle nimetab, muidu tuvastatakse see tekstist. Kanalite nimed säilitavad alati oma algse teksti.
+    Platforms You Use: OpenTubeX pakub otsingut, kanalilehti ja jälgimist ainult märgitud platvormidel. Teistel jälgitavad kanalid jäävad salvestatuks ja tulevad tagasi, kui märgid nende platvormi uuesti. YouTube jääb alati sisse.
   Proxy Settings:
     IP Block Recovery Script Path: Skriptifaili asukoht, mida kasutatakse IP-blokeeringu tuvastamisel. OpenTubeX ootab skripti lõppemist ja laadib seejärel video uuesti. Kui varumeetod on lubatud, käivitatakse skript ainult siis, kui ka varumeetod nurjub.
   Player Settings:
@@ -3278,6 +3305,7 @@ Platforms:
     Highlight: "Esiletõstetud hetked"
     Upload: "Üleslaaditud"
   Anonymous: "Anonüümne"
+  Category Name Unavailable: Kategooria nimi pole saadaval
 YouTube Account:
   "{author} replied to {commentAuthor}": "{author} vastas kasutajale {commentAuthor}"
   Like: "Meeldib"
@@ -3397,3 +3425,5 @@ Emote Picker:
   No Emotes Found: Emotikone ei leitud
   Subscriber Emote: "{name}, {tier}. taseme tellijatele"
   Follower Emote: "{name}, jälgijatele"
+Hashtag:
+  Load Error: Selle teemaviite videoid ei õnnestunud laadida.

@@ -317,6 +317,7 @@ Subscriptions:
     Refresh Errors: Ekki tókst að uppfæra {count} rás. | Ekki tókst að uppfæra {count} rásir.
     Content Tabs: Flipar fyrir efni frá vettvöngum
     Unfollow: Hætta að fylgja
+    Invalid Channel On Platforms: Sláðu inn slóð rásarsíðu á {platforms}.
 Trending:
   Music: Tónlist
   Load Error: Ekki tókst að hlaða vinsælu efni.
@@ -736,6 +737,7 @@ Settings:
     Content Language:
       Content Language: Tungumál efnis
       App Language: Tungumál forritsins
+    Platforms You Use: Verkvangar sem þú notar
   Context Menu Search Settings:
     Context Menu Search Settings: "Leita að völdum texta"
     Description: Veldu hvaða leitarvélar birtast þegar þú hægrismellir á valinn texta. Leitin opnast í sjálfgefna vafranum þínum.
@@ -1639,6 +1641,21 @@ Settings:
     Export: "Flytja út"
     Import backup formats: "Studd snið: OpenTubeX (.zip), öryggisafrit NewPipe (.zip)"
   Sync Settings:
+    Unsupported Sync Data: 'Óstudd eða ógild dulkóðuð samstillingargögn'
+    Incorrect Privacy Passphrase: 'Röng persónuverndarleyndasetning eða skemmd samstillingargögn'
+    Session Expired: 'Lota samstillingarþjónsins er útrunnin. Skráðu þig inn aftur til að halda samstillingu áfram.'
+    Privacy Passphrase Too Short: 'Persónuverndarleyndasetningin verður að vera að minnsta kosti 12 stafir'
+    Privacy Passphrase Matches Password: 'Persónuverndarleyndasetningin verður að vera frábrugðinn lykilorði aðgangsins'
+    Recovery Phrase Typo: 'Þetta lítur út eins og endurheimtarsetning með innsláttarvillu. Athugaðu hvert orð og röð þeirra.'
+    Server Temporarily Unavailable: 'Samstillingarþjónninn er tímabundið ekki tiltækur (HTTP {status}). Reynt verður að samstilla aftur síðar.'
+    Server Timed Out: 'Tímamörk beiðni til samstillingarþjóns runnu út'
+    Changed During Sync:
+      Subscriptions: 'Áskriftir breyttust meðan á samstillingu stóð. Reyndu aftur.'
+      Subscription Settings: 'Áskriftarstillingar breyttust meðan á samstillingu stóð. Reyndu aftur.'
+      Profiles: 'Snið breyttust meðan á samstillingu stóð. Reyndu aftur.'
+      Playlist: 'Spilunarlistinn breyttist meðan á samstillingu stóð. Reyndu aftur.'
+      Watch History: 'Áhorfsferillinn breyttist meðan á samstillingu stóð. Reyndu aftur.'
+    Newer Sync Data: 'Samstillingargögn voru vistuð af nýrri útgáfu af OpenTubeX. Uppfærðu OpenTubeX á þessu tæki til að samstilla.'
     Signed Out After Restore: 'Samstillingu var skráð út vegna þess að þessi forritsgögn voru endurheimt úr öryggisafriti eða af öðru tæki. Skráðu þig inn aftur til að samstilla þetta tæki.'
     Revoke Session Tabs Warning: "Samstilltum flipasöfnum þessa tækis verður einnig eytt."
     Revoke Session Partial Failure: "Samstilltum flipasöfnum var eytt, en ekki var hægt að staðfesta afturköllun aðgangs. Reyndu aftur að afturkalla aðgang."
@@ -1990,6 +2007,9 @@ Tutorial:
     Description: Notkunarsniðsvalmyndin þín geymir flýtistillingar, niðurhal og allar aðrar stillingar. Hægrismelltu á hana til að skipta um notkunarsnið.
     Touch Description: Notkunarsniðsvalmyndin þín geymir flýtistillingar, niðurhal og allar aðrar stillingar. Ýttu og haltu á henni til að skipta um notkunarsnið.
     Remote Description: Notkunarsniðsvalmyndin þín geymir flýtistillingar, niðurhal og allar aðrar stillingar. Ýttu lengi á hana til að skipta um notkunarsnið.
+  Platforms:
+    Title: Hvaða verkvanga notar þú?
+    Description: Auk YouTube getur OpenTubeX leitað og fylgt rásum á þessum verkvöngum. Taktu hakið af þeim sem þú notar ekki svo þeir séu ekki fyrir þér. Þú getur breytt þessu í Stillingum hvenær sem er.
 About:
   Project: Verkefni
   Community: Samfélag
@@ -2067,12 +2087,15 @@ Channel:
   All Results: Allt
   Posts:
     Original post unavailable: "Upprunalega færslan er ekki tiltæk"
+    Post unavailable: "Þessari færslu hefur verið eytt eða hún er ekki til"
     Members-only video hidden by OpenTubeX: "OpenTubeX faldi myndskeið eingöngu fyrir meðlimi"
     Video hidden by OpenTubeX because of its title: "OpenTubeX faldi myndskeiðið því titill þess inniheldur falinn texta"
     Correct: "Rétt"
     Incorrect: "Rangt"
+    Post Load Error: Ekki tókst að hlaða inn færslunni.
   Show refresh errors: "Sýna villur við uppfærslu"
   Track removed videos: Vakta fjarlægð myndskeið
+  Tab Load Error: Ekki tókst að hlaða inn þessum flipa.
 Video:
   RegionRestricted: 'Þetta myndskeið er ekki aðgengilegt í þínu landi.'
   RegionRestrictedAvailableIn: 'Þetta myndskeið er ekki aðgengilegt í þínu landi. Það er aðeins aðgengilegt í eftirfarandi löndum: {countries}.'
@@ -2114,6 +2137,7 @@ Video:
     Previous Version: Fyrri útgáfa {number}
     Empty: (autt)
   Fetching Streams: Sæki streymi með yt-dlp…
+  yt-dlp Rate Limit Fallback: "YouTube takmarkar beiðnir frá tengingunni þinni, svo yt-dlp hlóð þessu myndskeiði inn á annan hátt, mögulega í lægri gæðum."
   Waiting For Connection: "Ekki tókst að ná sambandi við netþjóninn. Reyni sjálfkrafa aftur…"
   Retry Now: "Reyna aftur núna"
   Transcript:
@@ -2469,6 +2493,7 @@ Video:
   Watched On: Horft á {date}
   Expires: Rennur út {time}
   Muted Duration: 'Þaggað: {duration}'
+  Video Title Unavailable: Titill myndskeiðs er ekki tiltækur
 Playlist:
   Playlist Already Preloaded: "Öll myndskeið spilunarlistans eru þegar forhlaðin"
   Playlist Preload Progress: "Forhleðsla myndskeiða: {completed} af {requested}"
@@ -2484,6 +2509,7 @@ Playlist:
   Playlist Added to Queue: "Spilunarlista bætt í biðröð"
   Sort By:
     Default: Sjálfgefið
+  Playlist Title Unavailable: Titill spilunarlista er ekki tiltækur
 Change Format:
   yt-dlp Error Template: "yt-dlp gat ekki sótt streymið: {error}"
   Local Video File: Staðbundin myndbandsskrá
@@ -2775,6 +2801,7 @@ Tooltips:
     Share Menu Playlist: Spilunarlistafærslan í deilivalmynd kerfisins vistar myndskeið á þennan spilunarlista.
     Content Language: Tungumálið sem YouTube þýðir titla og lýsingar myndskeiða á, ef þýðing er til, og notar fyrir dagsetningar og fjölda. Gildir aðeins um staðbundna API-ið.
     Untranslated Languages: „Tungumál sem þú lest“ heldur þýðingum YouTube á titlum, lýsingum og köflum myndbanda, og á lýsingum rása, á öðrum tungumálum. Þú lest tungumál forritsins, tungumál efnis og tungumálin sem bætt var við undir „Þýðing“. Tungumál myndbands er fengið úr hljóði þess þegar YouTube tilgreinir það, annars er það greint út frá textanum. Heiti rása halda alltaf upprunalegum texta sínum.
+    Platforms You Use: OpenTubeX býður upp á leit, rásasíður og eftirfylgni aðeins fyrir valda verkvanga. Rásir sem þú fylgir á hinum haldast vistaðar og koma aftur þegar þú velur verkvang þeirra aftur. YouTube er alltaf virkt.
   Proxy Settings:
     IP Block Recovery Script Path: Slóð að skriftuskrá sem keyra skal þegar vart verður við að IP-tölu hafi verið lokað. OpenTubeX bíður eftir að keyrslu ljúki og endurhleður síðan myndbandinu. Ef varaleið er virk er skriftan aðeins keyrð þegar varaleiðin bregst einnig.
   Player Settings:
@@ -3368,6 +3395,7 @@ Platforms:
     Highlight: "Hápunktar"
     Upload: "Innsendingar"
   Anonymous: "Nafnlaust"
+  Category Name Unavailable: Heiti flokks er ekki tiltækt
 YouTube Account:
   "{author} replied to {commentAuthor}": "{author} svaraði {commentAuthor}"
   Like: "Líkar við"
@@ -3489,3 +3517,5 @@ Emote Picker:
   No Emotes Found: Engar tjáknmyndir fundust
   Subscriber Emote: "{name}, fyrir áskrifendur á stigi {tier}"
   Follower Emote: "{name}, fyrir fylgjendur"
+Hashtag:
+  Load Error: Ekki tókst að hlaða inn myndskeiðum þessa myllumerkis.

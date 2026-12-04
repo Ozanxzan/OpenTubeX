@@ -317,6 +317,7 @@ Subscriptions:
     Refresh Errors: 1 kanal yenilənə bilmədi. | {count} kanal yenilənə bilmədi.
     Content Tabs: Platforma məzmunu vərəqləri
     Unfollow: İzləməni dayandır
+    Invalid Channel On Platforms: "{platforms} üzərində kanal səhifəsinin ünvanını daxil edin."
 Channels:
   Load More Channels: Daha çox kanal yüklə
 Trending:
@@ -738,6 +739,7 @@ Settings:
     Content Language:
       Content Language: Məzmun dili
       App Language: Tətbiq dili
+    Platforms You Use: İstifadə etdiyiniz platformalar
   Context Menu Search Settings:
     Context Menu Search Settings: "Seçilmiş mətni axtar"
     Description: Seçilmiş mətnə sağ kliklədikdə görünəcək axtarış sistemlərini seçin. Axtarışlar ilkin brauzerinizdə açılır.
@@ -1618,7 +1620,6 @@ Settings:
     Data And Storage: Məlumat və yaddaş
     Profile Directory: Profil qovluğu
     Open Profile Directory: Profil qovluğunu aç
-    Export OpenTubeX: OpenTubeX məlumatlarını ixrac et
     Invalid JSON row, skipping item: "{row} sətrində etibarsız JSON var, element ötürülür"
     Import subscriptions formats: 'Dəstəklənən formatlar: OpenTubeX (.db), YouTube Takeout (.csv, .json, .opml), NewPipe (.json), NewPipe ehtiyat nüsxəsi (.zip), LibreTube ehtiyat nüsxəsi və ya OpenTubeX ixracı (.json)'
     Import history formats: 'Dəstəklənən formatlar: OpenTubeX (.db), YouTube Takeout (.json), LibreTube ehtiyat nüsxəsi (.json), Invidious (.json), NewPipe ehtiyat nüsxəsi (.zip)'
@@ -1638,6 +1639,21 @@ Settings:
     Export: "İxrac et"
     Import backup formats: "Dəstəklənən formatlar: OpenTubeX (.zip), NewPipe ehtiyat nüsxəsi (.zip)"
   Sync Settings:
+    Unsupported Sync Data: 'Dəstəklənməyən və ya etibarsız şifrələnmiş sinxronizasiya məlumatları'
+    Incorrect Privacy Passphrase: 'Yanlış məxfilik parol ifadəsi və ya zədələnmiş sinxronizasiya məlumatları'
+    Session Expired: 'Sinxronizasiya serveri sessiyasının vaxtı bitib. Sinxronizasiyanı davam etdirmək üçün yenidən daxil olun.'
+    Privacy Passphrase Too Short: 'Məxfilik parol ifadəsi ən azı 12 simvol olmalıdır'
+    Privacy Passphrase Matches Password: 'Məxfilik parol ifadəsi hesab parolundan fərqli olmalıdır'
+    Recovery Phrase Typo: 'Bu, yazı xətası olan bərpa ifadəsinə bənzəyir. Hər sözü və onların sırasını yoxlayın.'
+    Server Temporarily Unavailable: 'Sinxronizasiya serveri müvəqqəti əlçatan deyil (HTTP {status}). Sinxronizasiya sonra yenidən cəhd ediləcək.'
+    Server Timed Out: 'Sinxronizasiya serverinə sorğunun vaxtı bitdi'
+    Changed During Sync:
+      Subscriptions: 'Abunəliklər sinxronizasiya zamanı dəyişdi. Yenidən cəhd edin.'
+      Subscription Settings: 'Abunəlik ayarları sinxronizasiya zamanı dəyişdi. Yenidən cəhd edin.'
+      Profiles: 'Profillər sinxronizasiya zamanı dəyişdi. Yenidən cəhd edin.'
+      Playlist: 'Pleylist sinxronizasiya zamanı dəyişdi. Yenidən cəhd edin.'
+      Watch History: 'Baxış tarixçəsi sinxronizasiya zamanı dəyişdi. Yenidən cəhd edin.'
+    Newer Sync Data: 'Sinxronizasiya məlumatları daha yeni OpenTubeX versiyası ilə saxlanılıb. Sinxronizasiya üçün bu cihazda OpenTubeX-i yeniləyin.'
     Signed Out After Restore: 'Sinxronizasiyadan çıxış edildi, çünki bu tətbiq məlumatları ehtiyat nüsxədən və ya başqa cihazdan bərpa olunub. Bu cihazı sinxronlaşdırmaq üçün yenidən daxil olun.'
     Revoke Session Tabs Warning: "Bu cihazın sinxronlaşdırılmış vərəq dəstləri də silinəcək."
     Revoke Session Partial Failure: "Sinxronlaşdırılmış vərəq dəstləri silindi, lakin girişin ləğvi təsdiqlənmədi. Girişi ləğv etmək üçün yenidən cəhd edin."
@@ -1987,6 +2003,9 @@ Tutorial:
     Description: Profil menyunuzda cəld tənzimləmələr, yükləmələr və bütün digər tənzimləmələr var. Profillər arasında keçid etmək üçün onun üzərinə sağ klikləyin.
     Touch Description: Profil menyunuzda cəld tənzimləmələr, yükləmələr və bütün digər tənzimləmələr var. Profillər arasında keçid etmək üçün ona toxunub saxlayın.
     Remote Description: Profil menyunuzda cəld tənzimləmələr, yükləmələr və bütün digər tənzimləmələr var. Profillər arasında keçid etmək üçün onu basıb saxlayın.
+  Platforms:
+    Title: Hansı platformalardan istifadə edirsiniz?
+    Description: YouTube ilə yanaşı, OpenTubeX bu platformalarda axtarış edə və kanalları izləyə bilər. İstifadə etmədiklərinizin işarəsini götürün ki, mane olmasınlar. Bunu istənilən vaxt Parametrlərdə dəyişə bilərsiniz.
 About:
   Project: Layihə
   Community: İcma
@@ -2064,12 +2083,15 @@ Channel:
   All Results: Hamısı
   Posts:
     Original post unavailable: "Orijinal paylaşım əlçatan deyil"
+    Post unavailable: "Bu paylaşım silinib və ya mövcud deyil"
     Members-only video hidden by OpenTubeX: "Yalnız üzvlər üçün video OpenTubeX tərəfindən gizlədildi"
     Video hidden by OpenTubeX because of its title: "Başlığında gizlədilmiş mətn olduğu üçün video OpenTubeX tərəfindən gizlədildi"
     Correct: "Düzgün"
     Incorrect: "Səhv"
+    Post Load Error: Paylaşım yüklənə bilmədi.
   Show refresh errors: "Yeniləmə xətalarını göstər"
   Track removed videos: Silinmiş videoları izlə
+  Tab Load Error: Bu tab yüklənə bilmədi.
 Video:
   RegionRestricted: 'Bu video ölkənizdə əlçatan deyil.'
   RegionRestrictedAvailableIn: 'Bu video ölkənizdə əlçatan deyil. Yalnız bu ölkələrdə əlçatandır: {countries}.'
@@ -2111,6 +2133,7 @@ Video:
     Previous Version: Əvvəlki {number}
     Empty: (boş)
   Fetching Streams: Yayımlar yt-dlp ilə alınır…
+  yt-dlp Rate Limit Fallback: "YouTube bağlantınızdan gələn sorğuları məhdudlaşdırır, ona görə yt-dlp bu videonu başqa yolla yüklədi, ola bilsin ki, daha aşağı keyfiyyətdə."
   Waiting For Connection: "Serverə qoşulmaq mümkün olmadı. Avtomatik olaraq yenidən cəhd edilir…"
   Retry Now: "İndi yenidən cəhd et"
   Transcript:
@@ -2465,6 +2488,7 @@ Video:
   Watched On: '{date} tarixində izlənildi'
   Expires: Müddəti {time} bitir
   Muted Duration: 'Səssiz: {duration}'
+  Video Title Unavailable: Video başlığı mövcud deyil
 Playlist:
   Close Playlist: Pleylisti bağla
   Preload Playlist: Bütün videoları öncədən yüklə
@@ -2480,6 +2504,7 @@ Playlist:
   Playlist Added to Queue: "Pleylist növbəyə əlavə edildi"
   Sort By:
     Default: İlkin
+  Playlist Title Unavailable: Pleylist başlığı mövcud deyil
 Change Format:
   yt-dlp Error Template: "yt-dlp axınları təmin edə bilmədi: {error}"
   Local Video File: Yerli video faylı
@@ -2772,6 +2797,7 @@ Tooltips:
     Share Menu Playlist: Sistemin paylaşma menyusundakı pleylist elementi videoları bu pleylistə saxlayır.
     Content Language: YouTube-un video başlıqlarını və təsvirlərini, tərcüməsi olduqda, tərcümə etdiyi və tarixlər və saylar üçün istifadə etdiyi dil. Yalnız yerli API-yə aiddir.
     Untranslated Languages: '"Oxuduğunuz dillər" digər dillərdəki video başlıqları, açıqlamaları və bölümləri, həmçinin kanal açıqlamaları üçün YouTube-un tərcümələrini saxlayır. Tətbiq dili, məzmun dili və "Tərcümə" bölməsində əlavə edilən dillər oxuduğunuz dillər sayılır. YouTube videonun dilini göstərdikdə dil səsdən götürülür, əks halda mətndən müəyyən edilir. Kanal adları həmişə orijinal mətnini saxlayır.'
+    Platforms You Use: OpenTubeX axtarış, kanal səhifələri və izləməni yalnız işarələnmiş platformalar üçün təklif edir. Digərlərində izlədiyiniz kanallar saxlanılır və platformasını yenidən işarələdikdə geri qayıdır. YouTube həmişə aktiv qalır.
   Proxy Settings:
     IP Block Recovery Script Path: IP bloklanması aşkarlandıqda icra ediləcək skript faylının yolu. OpenTubeX onun bitməsini gözləyir, sonra videonu yenidən yükləyir. Ehtiyat mənbəyə keçid aktivdirsə, skript yalnız həmin keçid də uğursuz olduqda icra edilir.
   Player Settings:
@@ -3362,6 +3388,7 @@ Platforms:
     Highlight: "Önəmli anlar"
     Upload: "Yükləmələr"
   Anonymous: "Anonim"
+  Category Name Unavailable: Kateqoriya adı mövcud deyil
 YouTube Account:
   "{author} replied to {commentAuthor}": "{author} {commentAuthor} istifadəçisinə cavab verdi"
   Like: "Bəyən"
@@ -3483,3 +3510,5 @@ Emote Picker:
   No Emotes Found: Emout tapılmadı
   Subscriber Emote: "{name}, {tier}-ci səviyyə abunəçiləri üçün"
   Follower Emote: "{name}, izləyicilər üçün"
+Hashtag:
+  Load Error: Bu heşteqin videoları yüklənə bilmədi.

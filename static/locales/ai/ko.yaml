@@ -333,6 +333,7 @@ Subscriptions:
     Refresh Errors: 채널 {count}개를 새로 고치지 못했습니다.
     Content Tabs: 플랫폼 콘텐츠 탭
     Unfollow: 팔로우 취소
+    Invalid Channel On Platforms: "{platforms}의 채널 페이지 주소를 입력하세요."
 Trending:
   Music: 음악
   Load Error: 인기 급상승 콘텐츠를 불러올 수 없습니다.
@@ -835,6 +836,7 @@ Settings:
     Content Language:
       Content Language: 콘텐츠 언어
       App Language: 앱 언어
+    Platforms You Use: 사용하는 플랫폼
   Context Menu Search Settings:
     Context Menu Search Settings: "선택한 텍스트 검색"
     Description: 선택한 텍스트를 마우스 오른쪽 버튼으로 클릭할 때 표시할 검색 엔진을 선택하세요. 검색 결과는 기본 브라우저에서 열립니다.
@@ -1876,6 +1878,21 @@ Settings:
     Export: "내보내기"
     Import backup formats: "지원 형식: OpenTubeX (.zip), NewPipe 백업 (.zip)"
   Sync Settings:
+    Unsupported Sync Data: '지원되지 않거나 잘못된 암호화 동기화 데이터'
+    Incorrect Privacy Passphrase: '개인 정보 암호문이 올바르지 않거나 동기화 데이터가 손상되었습니다'
+    Session Expired: '동기화 서버 세션이 만료되었습니다. 동기화를 계속하려면 다시 로그인하세요.'
+    Privacy Passphrase Too Short: '개인 정보 암호문은 12자 이상이어야 합니다'
+    Privacy Passphrase Matches Password: '개인 정보 암호문은 계정 비밀번호와 달라야 합니다'
+    Recovery Phrase Typo: '오타가 있는 복구 문구로 보입니다. 각 단어와 순서를 확인하세요.'
+    Server Temporarily Unavailable: '동기화 서버를 일시적으로 사용할 수 없습니다(HTTP {status}). 나중에 다시 동기화를 시도합니다.'
+    Server Timed Out: '동기화 서버 요청 시간이 초과되었습니다'
+    Changed During Sync:
+      Subscriptions: '동기화 중에 구독이 변경되었습니다. 다시 시도하세요.'
+      Subscription Settings: '동기화 중에 구독 설정이 변경되었습니다. 다시 시도하세요.'
+      Profiles: '동기화 중에 프로필이 변경되었습니다. 다시 시도하세요.'
+      Playlist: '동기화 중에 재생목록이 변경되었습니다. 다시 시도하세요.'
+      Watch History: '동기화 중에 시청 기록이 변경되었습니다. 다시 시도하세요.'
+    Newer Sync Data: '동기화 데이터가 더 새로운 버전의 OpenTubeX에서 저장되었습니다. 동기화하려면 이 기기의 OpenTubeX를 업데이트하세요.'
     Signed Out After Restore: '이 앱 데이터가 백업이나 다른 기기에서 복원되어 동기화에서 로그아웃되었습니다. 이 기기를 동기화하려면 다시 로그인하세요.'
     Revoke Session Tabs Warning: "이 기기의 동기화된 탭 모음도 삭제됩니다."
     Revoke Session Partial Failure: "동기화된 탭 모음이 삭제되었지만 접근 권한 취소를 확인할 수 없습니다. 접근 권한 취소를 다시 시도하세요."
@@ -2240,6 +2257,9 @@ Tutorial:
     Description: 프로필 메뉴에는 빠른 설정, 다운로드 및 기타 모든 설정이 있습니다. 마우스 오른쪽 버튼으로 클릭하면 프로필을 전환할 수 있습니다.
     Touch Description: 프로필 메뉴에는 빠른 설정, 다운로드 및 기타 모든 설정이 있습니다. 길게 누르면 프로필을 전환할 수 있습니다.
     Remote Description: 프로필 메뉴에는 빠른 설정, 다운로드 및 기타 모든 설정이 있습니다. 길게 누르면 프로필을 전환할 수 있습니다.
+  Platforms:
+    Title: 어떤 플랫폼을 사용하시나요?
+    Description: OpenTubeX는 YouTube 외에도 이 플랫폼들에서 검색하고 채널을 팔로우할 수 있습니다. 사용하지 않는 플랫폼은 선택을 해제하면 보이지 않습니다. 설정에서 언제든지 변경할 수 있습니다.
 About:
   Project: 프로젝트
   Community: 커뮤니티
@@ -2363,10 +2383,12 @@ Channel:
     Reveal Answers: 답변 표시
     Hide Answers: 답변 숨기기
     Original post unavailable: "원본 게시물을 사용할 수 없음"
+    Post unavailable: "이 게시물은 삭제되었거나 존재하지 않습니다"
     Members-only video hidden by OpenTubeX: "OpenTubeX에서 숨긴 회원 전용 동영상"
     Video hidden by OpenTubeX because of its title: "제목에 숨긴 텍스트가 포함되어 OpenTubeX에서 숨긴 동영상"
     Correct: "정답"
     Incorrect: "오답"
+    Post Load Error: 게시물을 불러올 수 없습니다.
   Videos:
     This channel has videos but none could be displayed, try fetching more: "이 채널에는 동영상이 있지만 표시할 수 없습니다. 더 불러오기를 시도하세요"
   Shows:
@@ -2374,6 +2396,7 @@ Channel:
     This channel does not currently have any shows: 이 채널에는 현재 프로그램이 없습니다
   Show refresh errors: "새로 고침 오류 표시"
   Track removed videos: 사라진 동영상 추적
+  Tab Load Error: 이 탭을 불러올 수 없습니다.
 Video:
   RegionRestricted: '이 동영상은 사용자의 국가에서 시청할 수 없습니다.'
   RegionRestrictedAvailableIn: '이 동영상은 사용자의 국가에서 시청할 수 없습니다. 시청 가능한 국가: {countries}'
@@ -2415,6 +2438,7 @@ Video:
     Previous Version: '이전 버전 {number}'
     Empty: (비어 있음)
   Fetching Streams: yt-dlp로 스트림 가져오는 중…
+  yt-dlp Rate Limit Fallback: "YouTube가 이 연결의 요청을 제한하고 있어 yt-dlp가 다른 방법으로 이 동영상을 불러왔으며, 화질이 더 낮을 수 있습니다."
   Waiting For Connection: "서버에 연결할 수 없습니다. 자동으로 다시 시도하는 중…"
   Retry Now: "지금 다시 시도"
   Transcript:
@@ -2816,6 +2840,7 @@ Video:
   Watched On: '{date}에 시청함'
   Expires: '{time} 만료'
   Muted Duration: '음소거: {duration}'
+  Video Title Unavailable: 동영상 제목을 확인할 수 없습니다
 Playlist:
   Playlist Already Preloaded: "재생목록의 모든 동영상을 이미 미리 불러왔습니다"
   Playlist Preload Progress: "동영상 미리 불러오는 중: {requested}개 중 {completed}개"
@@ -2843,6 +2868,7 @@ Playlist:
   Unavailable videos are hidden: 사용할 수 없는 동영상은 숨겨집니다
   Add Playlist to Queue: "재생목록을 대기열에 추가"
   Playlist Added to Queue: "재생목록을 대기열에 추가했습니다"
+  Playlist Title Unavailable: 재생 목록 제목을 확인할 수 없습니다
 Change Format:
   yt-dlp Error Template: "yt-dlp에서 스트림을 가져오지 못했습니다: {error}"
   Local Video File: 로컬 동영상 파일
@@ -3146,6 +3172,7 @@ Tooltips:
     Share Menu Playlist: 시스템 공유 메뉴의 재생목록 항목은 동영상을 이 재생목록에 저장합니다.
     Content Language: YouTube가 동영상 제목과 설명을 번역하는 언어(번역이 있는 경우)이며 날짜와 수치에도 사용됩니다. 로컬 API에만 적용됩니다.
     Untranslated Languages: "'읽을 수 있는 언어'를 선택하면 다른 언어로 된 동영상의 제목, 설명, 챕터와 채널 설명은 YouTube 번역을 유지합니다. 읽을 수 있는 언어는 앱 언어, 콘텐츠 언어, '번역'에서 추가한 언어입니다. 동영상 언어는 YouTube가 알려 주는 경우 오디오에서 가져오고, 그렇지 않으면 텍스트에서 감지합니다. 채널 이름은 항상 원래 텍스트를 유지합니다."
+    Platforms You Use: OpenTubeX는 선택한 플랫폼에 대해서만 검색, 채널 페이지, 팔로우를 제공합니다. 다른 플랫폼에서 팔로우한 채널은 저장된 채로 유지되며 해당 플랫폼을 다시 선택하면 돌아옵니다. YouTube는 항상 켜져 있습니다.
   Proxy Settings:
     IP Block Recovery Script Path: IP 차단이 감지될 때 실행할 스크립트 파일 경로입니다. OpenTubeX는 실행이 끝날 때까지 기다린 후 동영상을 다시 불러옵니다. 대체 사용이 활성화된 경우 대체 방식도 실패했을 때만 실행합니다.
   Player Settings:
@@ -3280,6 +3307,7 @@ Tag already exists: '"{tagName}" 태그가 이미 있습니다'
 Hashtag:
   Hashtag: 해시태그
   This hashtag does not currently have any videos: 이 해시태그에는 현재 동영상이 없습니다
+  Load Error: 이 해시태그의 동영상을 불러올 수 없습니다.
 Moments Ago: 방금 전
 Ok: 확인
 Yes, Delete: 예, 삭제
@@ -3808,6 +3836,7 @@ Platforms:
     Highlight: "하이라이트"
     Upload: "업로드"
   Anonymous: "익명"
+  Category Name Unavailable: 카테고리 이름을 확인할 수 없습니다
 YouTube Account:
   "{author} replied to {commentAuthor}": "{author}님이 {commentAuthor}님에게 답글을 남겼습니다"
   Like: "좋아요"

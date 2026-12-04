@@ -317,6 +317,7 @@ Subscriptions:
     Refresh Errors: '{count} 個頻道無法重新整理。'
     Content Tabs: 平台內容分頁
     Unfollow: 取消追隨
+    Invalid Channel On Platforms: 請輸入 {platforms} 上的頻道頁面網址。
 Trending:
   Music: 音樂
   Load Error: 無法載入熱門趨勢。
@@ -736,6 +737,7 @@ Settings:
     Content Language:
       Content Language: 內容語言
       App Language: 應用程式語言
+    Platforms You Use: 你使用的平台
   Context Menu Search Settings:
     Context Menu Search Settings: "搜尋選取的文字"
     Description: 選擇在已選取文字上按一下滑鼠右鍵時顯示的搜尋引擎。搜尋結果會在預設瀏覽器中開啟。
@@ -1635,6 +1637,21 @@ Settings:
     Export: "匯出"
     Import backup formats: 支援的格式：OpenTubeX (.zip)、NewPipe 備份 (.zip)
   Sync Settings:
+    Unsupported Sync Data: '不支援或無效的加密同步資料'
+    Incorrect Privacy Passphrase: '隱私通關密語不正確或同步資料已損毀'
+    Session Expired: '同步伺服器工作階段已過期。請重新登入以繼續同步。'
+    Privacy Passphrase Too Short: '隱私通關密語必須至少包含 12 個字元'
+    Privacy Passphrase Matches Password: '隱私通關密語必須與帳戶密碼不同'
+    Recovery Phrase Typo: '這看起來像是有拼字錯誤的復原短語。請檢查每個字詞及其順序。'
+    Server Temporarily Unavailable: '同步伺服器暫時無法使用（HTTP {status}）。稍後將重試同步。'
+    Server Timed Out: '同步伺服器要求逾時'
+    Changed During Sync:
+      Subscriptions: '同步期間訂閱內容已變更。請再試一次。'
+      Subscription Settings: '同步期間訂閱設定已變更。請再試一次。'
+      Profiles: '同步期間設定檔已變更。請再試一次。'
+      Playlist: '同步期間播放清單已變更。請再試一次。'
+      Watch History: '同步期間觀看記錄已變更。請再試一次。'
+    Newer Sync Data: '同步資料是由較新版本的 OpenTubeX 儲存。請在此裝置上更新 OpenTubeX 以進行同步。'
     Signed Out After Restore: '由於此應用程式資料是從備份或其他裝置還原的，同步已登出。請重新登入以同步此裝置。'
     Revoke Session Tabs Warning: "此裝置已同步的分頁集合也將被刪除。"
     Revoke Session Partial Failure: "已刪除同步的分頁組，但無法確認存取權限是否已撤銷。請重試撤銷存取權限。"
@@ -1984,6 +2001,9 @@ Tutorial:
     Description: 設定檔選單包含快速設定、下載及所有其他設定。按右鍵即可切換設定檔。
     Touch Description: 設定檔選單包含快速設定、下載及所有其他設定。長按即可切換設定檔。
     Remote Description: 設定檔選單包含快速設定、下載及所有其他設定。長按即可切換設定檔。
+  Platforms:
+    Title: 你使用哪些平台？
+    Description: 除了 YouTube，OpenTubeX 也能在這些平台上搜尋與追蹤頻道。取消勾選你不使用的平台，讓它們不再礙事。你可以隨時在設定中變更。
 About:
   Project: 專案
   Community: 社群
@@ -2061,12 +2081,15 @@ Channel:
   All Results: 全部
   Posts:
     Original post unavailable: "原始貼文無法使用"
+    Post unavailable: "此貼文已遭刪除或不存在"
     Members-only video hidden by OpenTubeX: "OpenTubeX 已隱藏會員專屬影片"
     Video hidden by OpenTubeX because of its title: "OpenTubeX 已隱藏此影片，因為其標題包含隱藏文字"
     Correct: "正確"
     Incorrect: "錯誤"
+    Post Load Error: 無法載入這則貼文。
   Show refresh errors: "顯示重新整理錯誤"
   Track removed videos: 追蹤已移除的影片
+  Tab Load Error: 無法載入此分頁。
 Video:
   RegionRestricted: '這部影片在你所在的國家/地區無法觀看。'
   RegionRestrictedAvailableIn: '這部影片在你所在的國家/地區無法觀看。僅限以下國家/地區觀看：{countries}。'
@@ -2108,6 +2131,7 @@ Video:
     Previous Version: 先前版本 {number}
     Empty: （空白）
   Fetching Streams: 正在使用 yt-dlp 擷取串流…
+  yt-dlp Rate Limit Fallback: "YouTube 正在限制來自你的連線的要求，因此 yt-dlp 改用其他方式載入了這部影片，畫質可能較低。"
   Waiting For Connection: "無法連線到伺服器。正在自動重試…"
   Retry Now: "立即重試"
   Transcript:
@@ -2456,6 +2480,7 @@ Video:
   Watched On: 觀看於 {date}
   Expires: '{time}過期'
   Muted Duration: 靜音：{duration}
+  Video Title Unavailable: 無法取得影片標題
 Playlist:
   Playlist Already Preloaded: "播放清單中的所有影片均已預載"
   Playlist Preload Progress: "正在預載影片：{completed}/{requested}"
@@ -2471,6 +2496,7 @@ Playlist:
   Playlist Added to Queue: "播放清單已加入佇列"
   Sort By:
     Default: 預設
+  Playlist Title Unavailable: 無法取得播放清單標題
 Change Format:
   yt-dlp Error Template: "yt-dlp 無法提供串流：{error}"
   Local Video File: 本機影片檔案
@@ -2762,6 +2788,7 @@ Tooltips:
     Share Menu Playlist: 系統分享選單中的播放清單項目會將影片儲存至此播放清單。
     Content Language: YouTube 將影片標題和說明翻譯成的語言（若有翻譯），也用於日期和數量。僅適用於本機 API。
     Untranslated Languages: 「您看得懂的語言」會對其他語言的影片標題、說明與章節，以及頻道說明保留 YouTube 的翻譯。您看得懂的語言包括應用程式語言、內容語言，以及在「翻譯」中加入的語言。YouTube 標明音訊語言時，影片語言取自音訊，否則依文字偵測。頻道名稱一律保留原文。
+    Platforms You Use: OpenTubeX 只為勾選的平台提供搜尋、頻道頁面與追蹤功能。你在其他平台上追蹤的頻道會保留，重新勾選其平台後就會回來。YouTube 一律保持開啟。
   Proxy Settings:
     IP Block Recovery Script Path: 偵測到 IP 封鎖時要執行的指令碼檔案路徑。OpenTubeX 會等候指令碼執行完畢，再重新載入影片。若已啟用備援功能，則僅在備援也失敗時執行。
   Player Settings:
@@ -3355,6 +3382,7 @@ Platforms:
     Highlight: "精彩片段"
     Upload: "上傳"
   Anonymous: "匿名"
+  Category Name Unavailable: 無法取得分類名稱
 YouTube Account:
   "{author} replied to {commentAuthor}": "{author} 回覆了 {commentAuthor}"
   Like: "喜歡"
@@ -3476,3 +3504,5 @@ Emote Picker:
   No Emotes Found: 找不到表情符號
   Subscriber Emote: "{name}，{tier} 級訂閱者專用"
   Follower Emote: "{name}，追隨者專用"
+Hashtag:
+  Load Error: 無法載入此主題標籤的影片。

@@ -271,6 +271,7 @@ Subscriptions:
     Refresh Errors: Não foi possível atualizar 1 canal. | Não foi possível atualizar {count} canais. | Não foi possível atualizar {count} canais.
     Content Tabs: Separadores de conteúdo das plataformas
     Unfollow: Deixar de seguir
+    Invalid Channel On Platforms: Introduza o endereço de uma página de canal em {platforms}.
 Trending:
   Music: Música
   Load Error: Não foi possível carregar as tendências.
@@ -693,6 +694,7 @@ Settings:
     Content Language:
       Content Language: Idioma do conteúdo
       App Language: Idioma da aplicação
+    Platforms You Use: Plataformas que utiliza
   Context Menu Search Settings:
     Context Menu Search Settings: "Pesquisar texto selecionado"
     Description: Escolha os motores de pesquisa apresentados ao clicar com o botão direito em texto selecionado. As pesquisas são abertas no navegador predefinido.
@@ -1611,6 +1613,21 @@ Settings:
     Export: "Exportar"
     Import backup formats: "Formatos suportados: OpenTubeX (.zip), cópia de segurança do NewPipe (.zip)"
   Sync Settings:
+    Unsupported Sync Data: 'Dados de sincronização encriptados não suportados ou inválidos'
+    Incorrect Privacy Passphrase: 'Frase secreta de privacidade incorreta ou dados de sincronização danificados'
+    Session Expired: 'A sessão do servidor de sincronização expirou. Inicie sessão novamente para retomar a sincronização.'
+    Privacy Passphrase Too Short: 'A frase secreta de privacidade deve ter pelo menos 12 caracteres'
+    Privacy Passphrase Matches Password: 'A frase secreta de privacidade deve ser diferente da palavra-passe da conta'
+    Recovery Phrase Typo: 'Parece uma frase de recuperação com um erro de digitação. Verifique cada palavra e a respetiva ordem.'
+    Server Temporarily Unavailable: 'O servidor de sincronização está temporariamente indisponível (HTTP {status}). A sincronização será tentada novamente mais tarde.'
+    Server Timed Out: 'O pedido ao servidor de sincronização excedeu o tempo limite'
+    Changed During Sync:
+      Subscriptions: 'As subscrições foram alteradas durante a sincronização. Tente novamente.'
+      Subscription Settings: 'As definições das subscrições foram alteradas durante a sincronização. Tente novamente.'
+      Profiles: 'Os perfis foram alterados durante a sincronização. Tente novamente.'
+      Playlist: 'A lista de reprodução foi alterada durante a sincronização. Tente novamente.'
+      Watch History: 'O histórico de visualização foi alterado durante a sincronização. Tente novamente.'
+    Newer Sync Data: 'Os dados de sincronização foram guardados por uma versão mais recente do OpenTubeX. Atualize o OpenTubeX neste dispositivo para sincronizar.'
     Signed Out After Restore: 'A sincronização terminou a sessão porque estes dados da aplicação foram restaurados de uma cópia de segurança ou de outro dispositivo. Inicie sessão novamente para sincronizar este dispositivo.'
     Revoke Session Tabs Warning: "Os conjuntos de separadores sincronizados deste dispositivo também serão eliminados."
     Revoke Session Partial Failure: "Os conjuntos de separadores sincronizados foram eliminados, mas não foi possível confirmar a revogação. Tente revogar o acesso novamente."
@@ -1966,6 +1983,9 @@ Tutorial:
     Description: O menu do seu perfil reúne as definições rápidas, as transferências e todas as outras definições. Clique nele com o botão direito do rato para mudar de perfil.
     Touch Description: O menu do seu perfil reúne as definições rápidas, as transferências e todas as outras definições. Mantenha-o premido para mudar de perfil.
     Remote Description: O menu do seu perfil reúne as definições rápidas, as transferências e todas as outras definições. Mantenha-o premido para mudar de perfil.
+  Platforms:
+    Title: Que plataformas utiliza?
+    Description: Além do YouTube, o OpenTubeX pode pesquisar e seguir canais nestas plataformas. Desmarque as que não utiliza para não o incomodarem. Pode alterar isto nas Definições a qualquer momento.
 About:
   Project: Projeto
   Community: Comunidade
@@ -2048,15 +2068,18 @@ Channel:
     This channel has videos but none could be displayed, try fetching more: "Este canal tem vídeos, mas nenhum pôde ser apresentado. Tente carregar mais"
   Posts:
     Original post unavailable: "Publicação original indisponível"
+    Post unavailable: "Esta publicação foi eliminada ou não existe"
     Members-only video hidden by OpenTubeX: "Vídeo só para membros ocultado pelo OpenTubeX"
     Video hidden by OpenTubeX because of its title: "Vídeo ocultado pelo OpenTubeX porque o título contém texto oculto"
     Correct: "Correto"
     Incorrect: "Incorreto"
+    Post Load Error: Não foi possível carregar a publicação.
   Shows:
     Shows: Programas
     This channel does not currently have any shows: Este canal não tem atualmente nenhum programa
   Show refresh errors: "Mostrar erros de atualização"
   Track removed videos: Monitorizar vídeos removidos
+  Tab Load Error: Não foi possível carregar este separador.
 Video:
   RegionRestricted: 'Este vídeo não está disponível no seu país.'
   RegionRestrictedAvailableIn: 'Este vídeo não está disponível no seu país. Só está disponível em: {countries}.'
@@ -2098,6 +2121,7 @@ Video:
     Previous Version: Versão anterior {number}
     Empty: (vazio)
   Fetching Streams: A obter transmissões com o yt-dlp…
+  yt-dlp Rate Limit Fallback: "O YouTube está a limitar os pedidos da sua ligação, por isso o yt-dlp carregou este vídeo de outra forma, possivelmente com qualidade inferior."
   Waiting For Connection: "Não foi possível contactar o servidor. A tentar novamente automaticamente…"
   Retry Now: "Tentar agora"
   Transcript:
@@ -2453,6 +2477,7 @@ Video:
   Watched On: Visto em {date}
   Expires: Expira {time}
   Muted Duration: 'Sem som: {duration}'
+  Video Title Unavailable: Título do vídeo indisponível
 Playlist:
   Playlist Already Preloaded: "Todos os vídeos da lista já estão pré-carregados"
   Playlist Preload Progress: "A pré-carregar vídeos: {completed} de {requested}"
@@ -2469,6 +2494,7 @@ Playlist:
   Playlist Added to Queue: "Lista de reprodução adicionada à fila"
   Sort By:
     Default: Predefinido
+  Playlist Title Unavailable: Título da lista de reprodução indisponível
 Change Format:
   yt-dlp Error Template: "O yt-dlp não conseguiu fornecer os fluxos: {error}"
   Local Video File: Ficheiro de vídeo local
@@ -2760,6 +2786,7 @@ Tooltips:
     Share Menu Playlist: A entrada de lista de reprodução do menu de partilha do sistema guarda os vídeos nesta lista.
     Content Language: O idioma para o qual o YouTube traduz os títulos e as descrições dos vídeos, se tiverem tradução, e que utiliza para datas e contagens. Aplica-se apenas à API local.
     Untranslated Languages: '"Idiomas que consegue ler" mantém as traduções do YouTube de títulos, descrições e capítulos de vídeos, e de descrições de canais, noutros idiomas. Consegue ler o idioma da aplicação, o idioma do conteúdo e os idiomas adicionados em "Tradução". O idioma de um vídeo vem do áudio quando o YouTube o indica; caso contrário, é detetado a partir do texto. Os nomes dos canais mantêm sempre o texto original.'
+    Platforms You Use: O OpenTubeX oferece pesquisa, páginas de canais e seguimento apenas para as plataformas marcadas. Os canais que segue nas outras ficam guardados e voltam assim que marcar de novo a respetiva plataforma. O YouTube fica sempre ativado.
   Proxy Settings:
     IP Block Recovery Script Path: Caminho do ficheiro de script a executar quando é detetado um bloqueio de IP. O OpenTubeX aguarda que termine e depois recarrega o vídeo. Se o método alternativo estiver ativado, o script só é executado quando esse método também falha.
   Player Settings:
@@ -3346,6 +3373,7 @@ Platforms:
     Highlight: "Destaques"
     Upload: "Carregamentos"
   Anonymous: "Anónimo"
+  Category Name Unavailable: Nome da categoria indisponível
 YouTube Account:
   "{author} replied to {commentAuthor}": "{author} respondeu a {commentAuthor}"
   Like: "Gosto"
@@ -3467,3 +3495,5 @@ Emote Picker:
   No Emotes Found: Nenhum emote encontrado
   Subscriber Emote: "{name}, para subscritores de nível {tier}"
   Follower Emote: "{name}, para seguidores"
+Hashtag:
+  Load Error: Não foi possível carregar os vídeos desta hashtag.

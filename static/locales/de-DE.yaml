@@ -281,6 +281,7 @@ Subscriptions:
     Add Channel: Kanal hinzufügen
     Search Or Paste Channel: Suchen oder Kanaladresse einfügen
     Invalid Channel: Gib die Adresse einer Kanalseite auf Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion oder media.ccc.de ein.
+    Invalid Channel On Platforms: Gib die Adresse einer Kanalseite auf {platforms} ein.
     Channel Not Found: Unter dieser Adresse gibt es keinen Kanal.
     Channel Already Followed: Du folgst diesem Kanal bereits.
     Channel Could Not Be Loaded: Der Kanal konnte nicht geladen werden.
@@ -803,6 +804,7 @@ Settings:
     Auto Load Comments:
       Label: Kommentare automatisch laden
       Tooltip: Kommentare beim Öffnen der Seite laden und beim Scrollen weitere Kommentare nachladen.
+    Platforms You Use: Genutzte Plattformen
     Open Deep Links In New Window: An OpenTubeX übergebene URLs in einem neuen Fenster öffnen
     Close Window With Last Tab: Fenster beim Schließen des letzten Tabs schließen
     Switch to New Tabs: Zu neuen Tabs wechseln
@@ -2452,6 +2454,21 @@ Settings:
       Die automatische Synchronisierung ist pausiert, weil eine Synchronisierung zuvor synchronisierte Elemente gelöscht
       hätte. Prüfe die Löschungen, um sie fortzusetzen.
     Review Deletions: Löschungen prüfen
+    Unsupported Sync Data: Nicht unterstützte oder ungültige verschlüsselte Synchronisierungsdaten
+    Incorrect Privacy Passphrase: Falsche Datenschutz-Passphrase oder beschädigte Synchronisierungsdaten
+    Session Expired: Die Sitzung beim Synchronisierungsserver ist abgelaufen. Melde dich erneut an, um weiter zu synchronisieren.
+    Privacy Passphrase Too Short: Die Datenschutz-Passphrase muss mindestens 12 Zeichen lang sein
+    Privacy Passphrase Matches Password: Die Datenschutz-Passphrase muss sich vom Kontopasswort unterscheiden
+    Recovery Phrase Typo: Das sieht nach einer Wiederherstellungsphrase mit Tippfehler aus. Prüfe jedes Wort und ihre Reihenfolge.
+    Server Temporarily Unavailable: Der Synchronisierungsserver ist vorübergehend nicht erreichbar (HTTP {status}). Die Synchronisierung wird später erneut versucht.
+    Server Timed Out: Zeitüberschreitung bei der Anfrage an den Synchronisierungsserver
+    Changed During Sync:
+      Subscriptions: Die Abos wurden während der Synchronisierung geändert. Versuche es erneut.
+      Subscription Settings: Die Abo-Einstellungen wurden während der Synchronisierung geändert. Versuche es erneut.
+      Profiles: Die Profile wurden während der Synchronisierung geändert. Versuche es erneut.
+      Playlist: Die Playlist wurde während der Synchronisierung geändert. Versuche es erneut.
+      Watch History: Der Wiedergabeverlauf wurde während der Synchronisierung geändert. Versuche es erneut.
+    Newer Sync Data: Die Synchronisierungsdaten wurden von einer neueren OpenTubeX-Version gespeichert. Aktualisiere OpenTubeX auf diesem Gerät, um zu synchronisieren.
     Server Update Required: "Aktualisiere diesen Server, um verschlüsselte Live-Synchronisierung zu unterstützen."
     Signed Out After Restore: Die Synchronisierung wurde abgemeldet, weil diese App-Daten aus einer Sicherung oder von einem anderen Gerät wiederhergestellt wurden. Melde dich erneut an, um dieses Gerät zu synchronisieren.
   Search Settings: Einstellungen durchsuchen
@@ -2613,6 +2630,7 @@ Channel:
   This channel is age-restricted and currently cannot be viewed in OpenTubeX.: Dieser Kanal ist altersbeschränkt und kann derzeit nicht in OpenTubeX angesehen werden.
   This channel does not allow searching: Dieser Kanal erlaubt keine Suche
   This channel does not exist: Dieser Kanal existiert nicht
+  Tab Load Error: Dieser Tab konnte nicht geladen werden.
   Posts:
     This channel currently does not have any posts: Dieser Kanal hat derzeit keine Beiträge
     votes: '{votes} Stimmen'
@@ -2621,6 +2639,8 @@ Channel:
     Members-only video hidden by OpenTubeX: Video nur für Mitglieder von OpenTubeX versteckt
     Video hidden by OpenTubeX because of its title: Video von OpenTubeX versteckt, weil sein Titel versteckten Text enthält
     Original post unavailable: Ursprünglicher Beitrag nicht verfügbar
+    Post unavailable: Dieser Beitrag wurde gelöscht oder existiert nicht
+    Post Load Error: Der Beitrag konnte nicht geladen werden.
     View Full Post: Vollständigen Beitrag anzeigen
     Viewing Posts Only Supported By Invidious: Das Anzeigen von Beiträgen wird nur von Invidious unterstützt. Gehe zum Tab „Beiträge“ eines Kanals, um dort Inhalte ohne Invidious anzuzeigen.
     Correct: "Richtig"
@@ -2652,6 +2672,7 @@ Channel:
     Shows: Shows
     This channel does not currently have any shows: Dieser Kanal hat derzeit keine Shows
 Video:
+  Video Title Unavailable: Videotitel nicht verfügbar
   Live videos cannot be marked as watched: 'Livestreams und anstehende Videos können erst nach ihrem Ende als angesehen markiert werden'
   Mark As Fully Watched: Als vollständig angesehen markieren
   AI-generated video summary: "KI-generierte Videozusammenfassung"
@@ -3125,6 +3146,7 @@ Video:
     Previous Version: Vorherige Version {number}
     Empty: (leer)
   Fetching Streams: Streams werden mit yt-dlp abgerufen…
+  yt-dlp Rate Limit Fallback: "YouTube begrenzt die Anfragen deiner Verbindung, daher hat yt-dlp dieses Video auf anderem Weg geladen, eventuell in geringerer Qualität."
   Waiting For Connection: Der Server ist nicht erreichbar. Es wird automatisch erneut versucht…
   Retry Now: Jetzt erneut versuchen
   Reloading video after streaming URL error: Video wird nach einem Fehler der Streaming-URL neu geladen
@@ -3188,6 +3210,7 @@ Playlist:
   Playlist Preload Pagination Failed: Die vollständige Playlist konnte nicht geladen werden. Das Vorladen wurde abgebrochen.
   Last Updated On: Zuletzt aktualisiert am
   Playlist: Playlist
+  Playlist Title Unavailable: Playlist-Titel nicht verfügbar
 
 # On Video Watch Page
 #* Published
@@ -3410,8 +3433,7 @@ Profile:
   Profile Manager: Profilverwaltung
   All Channels: Alle Kanäle
   Are you sure you want to delete the selected channels?  This will not delete the channel from any other profile.: Bist du sicher, dass du die ausgewählten Kanäle löschen möchtest? Dadurch wird der Kanal nicht aus einem anderen Profil gelöscht.
-  ? This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.
-  : Dies ist dein Hauptprofil. Bist du sicher, dass du die ausgewählten Kanäle löschen möchtest? Die gleichen Kanäle werden auch in allen anderen Profilen gelöscht.
+  "This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.": Dies ist dein Hauptprofil. Bist du sicher, dass du die ausgewählten Kanäle löschen möchtest? Die gleichen Kanäle werden auch in allen anderen Profilen gelöscht.
   No channel(s) have been selected: Es wurde kein Kanal/keine Kanäle ausgewählt
   Add Selected To Profile: Ausgewählte zum Profil hinzufügen
   Delete Selected: Ausgewählte löschen
@@ -3496,6 +3518,7 @@ Tooltips:
       Mit leerer Sitzung starten überspringt die gespeicherten Tabs und öffnet ein frisches Fenster.
     Region for Trending: Die Trendregion erlaubt es dir auszuwählen, aus welchem Land die Trends angezeigt werden sollen.
     External Link Handling: "Wähle das Standardverhalten, wenn ein Link angeklickt wird, der nicht in OpenTubeX geöffnet werden kann.\nStandardmäßig wird OpenTubeX den angeklickten Link in deinem Standardbrowser öffnen.\n"
+    Platforms You Use: OpenTubeX bietet die Suche, Kanalseiten und das Folgen nur für die ausgewählten Plattformen an. Kanäle, denen du auf den anderen folgst, bleiben gespeichert und erscheinen wieder, sobald du ihre Plattform erneut auswählst. YouTube bleibt immer aktiviert.
     Open Deep Links In New Window: URLs, die an OpenTubeX übergeben werden, z. B. durch Redirect-Browser-Erweiterungen oder Befehlszeilenargumente, werden in einem neuen Fenster geöffnet.
     Close Window With Last Tab: Wenn deaktiviert, öffnet das Schließen des letzten Tabs stattdessen einen neuen Tab, sodass das Fenster geöffnet bleibt, bis du es schließt.
     Switch to New Tabs: „In neuem Tab öffnen“ wechselt zum neuen Tab, statt ihn im Hintergrund zu öffnen. Ein Mittelklick auf einen Link öffnet ihn weiterhin im Hintergrund.
@@ -3744,6 +3767,7 @@ Ok: OK
 Hashtag:
   Hashtag: Hashtag
   This hashtag does not currently have any videos: Dieser Hashtag enthält derzeit keine Videos
+  Load Error: Die Videos dieses Hashtags konnten nicht geladen werden.
 Channel Hidden: '{channel} wurde zum Kanalfilter hinzugefügt'
 Go to page: Zu {page} gehen
 Channel Unhidden: '{channel} wurde aus dem Kanalfilter entfernt'
@@ -4375,6 +4399,9 @@ Tutorial:
   Preferences:
     Title: Passe alles an dich an
     Description: Wähle dein Design, deine Startseite und deine Region. Das und mehr kannst du jederzeit in den Einstellungen ändern.
+  Platforms:
+    Title: Welche Plattformen nutzt du?
+    Description: Neben YouTube kann OpenTubeX auf diesen Plattformen suchen und Kanälen folgen. Wähle die ab, die du nicht nutzt, damit sie dir nicht im Weg sind. Du kannst das jederzeit in den Einstellungen ändern.
   Playback:
     Title: Wiedergabe und Datenschutz
     Description: Wähle, wie Videos abgespielt werden, ob OpenTubeX sich merkt, was du ansiehst, und welche Community-Erweiterungen es nutzt.
@@ -4573,6 +4600,7 @@ Platforms:
   Verify: "Bestätigen"
   Categories: "Kategorien"
   Category Not Found: "Diese Kategorie wurde nicht gefunden."
+  Category Name Unavailable: "Kategoriename nicht verfügbar"
   Category Tags: "Kategorie-Tags"
   Stream Tags: "Stream-Tags"
   Language: "Sprache"

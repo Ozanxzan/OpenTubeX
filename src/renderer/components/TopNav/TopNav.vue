@@ -92,6 +92,7 @@
           ref="searchContainer"
           class="searchContainer"
           data-tutorial="search"
+          @focusout="handleSearchFocusOut"
         >
           <button
             v-if="phoneLayout"
@@ -123,7 +124,6 @@
             :value="currentSearchText"
             @input="getSearchSuggestionsDebounce"
             @focus="getSearchSuggestionsDebounce(currentSearchText)"
-            @blur="handleSearchBlur"
             @click="goToSearch"
             @clear="handleSearchInputClear"
             @remove="removeSearchHistoryEntryInDbAndCache"
@@ -924,7 +924,7 @@ async function getSearchDestination(rawQueryText, selectedSearchSettings = null)
   if (isPlainSearchText(queryText)) return getTextSearchDestination(queryText, selectedSearchSettings)
 
   if (supportsYtDlp && shouldOpenExternalMediaUrl(queryText, store.getters.getCurrentInvidiousInstanceUrl)) {
-    return { ...getExternalUrlRoute(queryText), searchQueryText: queryText }
+    return { ...getExternalUrlRoute(queryText, store.getters.getDisabledPlatforms), searchQueryText: queryText }
   }
 
   const result = await store.dispatch('getYoutubeUrlInfo', queryText)
@@ -986,7 +986,7 @@ async function getSearchDestination(rawQueryText, selectedSearchSettings = null)
     case 'invalid_url':
     default: {
       if (supportsYtDlp && shouldOpenExternalMediaUrl(queryText, store.getters.getCurrentInvidiousInstanceUrl)) {
-        return { ...getExternalUrlRoute(queryText), searchQueryText: queryText }
+        return { ...getExternalUrlRoute(queryText, store.getters.getDisabledPlatforms), searchQueryText: queryText }
       }
       return getTextSearchDestination(queryText, selectedSearchSettings)
     }
@@ -1036,7 +1036,8 @@ const resolvedUrlHrefs = shallowReactive(new Map())
 let pendingUrlHrefs = new Set()
 const searchHrefGeneration = ref(0)
 
-watch(searchSettings, () => {
+// Addresses of channels resolve by the platforms the user uses
+watch([searchSettings, () => store.getters.getDisabledPlatforms], () => {
   searchHrefGeneration.value++
   searchResultHrefs = new Map()
   pendingUrlHrefs = new Set()
@@ -1159,7 +1160,14 @@ function cancelSearchSuggestions() {
   suggestionController = null
 }
 
-function handleSearchBlur() {
+/**
+ * A TV remote moves the focus between the field and its suggestions and
+ * preview, which keep loading until the focus moves anywhere else.
+ * @param {FocusEvent} event
+ */
+function handleSearchFocusOut(event) {
+  const next = event.relatedTarget
+  if (next instanceof Element && (next.matches('.searchInput .ft-input') || next.closest('.searchInput .options') !== null)) return
   cancelSearchSuggestions()
   cancelLinkPreview()
 }

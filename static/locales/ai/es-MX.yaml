@@ -332,6 +332,7 @@ Subscriptions:
     Refresh Errors: No se pudo actualizar 1 canal. | No se pudieron actualizar {count} canales. | No se pudieron actualizar {count} canales.
     Content Tabs: Pestañas de contenido de plataformas
     Unfollow: Dejar de seguir
+    Invalid Channel On Platforms: Ingresa la dirección de una página de canal de {platforms}.
 Trending:
   Music: Música
   Sports: Deportes
@@ -767,6 +768,7 @@ Settings:
     Content Language:
       Content Language: Idioma del contenido
       App Language: Idioma de la aplicación
+    Platforms You Use: Plataformas que usas
   Context Menu Search Settings:
     Context Menu Search Settings: "Buscar el texto seleccionado"
     Description: Elige los motores de búsqueda que aparecerán al hacer clic derecho en el texto seleccionado. Las búsquedas se abren en el navegador predeterminado.
@@ -1812,6 +1814,21 @@ Settings:
     Export: "Exportar"
     Import backup formats: "Formatos compatibles: OpenTubeX (.zip), copia de seguridad de NewPipe (.zip)"
   Sync Settings:
+    Unsupported Sync Data: 'Datos de sincronización cifrados no compatibles o no válidos'
+    Incorrect Privacy Passphrase: 'Frase de contraseña de privacidad incorrecta o datos de sincronización dañados'
+    Session Expired: 'La sesión del servidor de sincronización expiró. Vuelve a iniciar sesión para reanudar la sincronización.'
+    Privacy Passphrase Too Short: 'La frase de contraseña de privacidad debe tener al menos 12 caracteres'
+    Privacy Passphrase Matches Password: 'La frase de contraseña de privacidad debe ser distinta de la contraseña de la cuenta'
+    Recovery Phrase Typo: 'Parece una frase de recuperación con un error de escritura. Revisa cada palabra y su orden.'
+    Server Temporarily Unavailable: 'El servidor de sincronización no está disponible temporalmente (HTTP {status}). La sincronización se volverá a intentar más tarde.'
+    Server Timed Out: 'Se agotó el tiempo de espera de la solicitud al servidor de sincronización'
+    Changed During Sync:
+      Subscriptions: 'Las suscripciones cambiaron durante la sincronización. Inténtalo de nuevo.'
+      Subscription Settings: 'La configuración de las suscripciones cambió durante la sincronización. Inténtalo de nuevo.'
+      Profiles: 'Los perfiles cambiaron durante la sincronización. Inténtalo de nuevo.'
+      Playlist: 'La lista de reproducción cambió durante la sincronización. Inténtalo de nuevo.'
+      Watch History: 'El historial de reproducciones cambió durante la sincronización. Inténtalo de nuevo.'
+    Newer Sync Data: 'Los datos de sincronización los guardó una versión más reciente de OpenTubeX. Actualiza OpenTubeX en este dispositivo para sincronizar.'
     Signed Out After Restore: 'Se cerró la sesión de sincronización porque estos datos de la aplicación se restauraron desde una copia de seguridad o desde otro dispositivo. Vuelve a iniciar sesión para sincronizar este dispositivo.'
     Revoke Session Tabs Warning: "También se eliminarán los conjuntos de pestañas sincronizados de este dispositivo."
     Revoke Session Partial Failure: "Se eliminaron los conjuntos de pestañas sincronizados, pero no se pudo confirmar la revocación. Vuelve a intentar revocar el acceso."
@@ -2200,6 +2217,9 @@ Tutorial:
     Description: Tu menú de perfil contiene los ajustes rápidos, las descargas y todos los demás ajustes. Haz clic derecho en él para cambiar de perfil.
     Touch Description: Tu menú de perfil contiene los ajustes rápidos, las descargas y todos los demás ajustes. Mantenlo presionado para cambiar de perfil.
     Remote Description: Tu menú de perfil contiene los ajustes rápidos, las descargas y todos los demás ajustes. Mantenlo presionado para cambiar de perfil.
+  Platforms:
+    Title: ¿Qué plataformas usas?
+    Description: Además de YouTube, OpenTubeX puede buscar y seguir canales en estas plataformas. Desmarca las que no uses para que no te estorben. Puedes cambiarlo en Configuración en cualquier momento.
 About:
   Project: Proyecto
   Community: Comunidad
@@ -2322,10 +2342,12 @@ Channel:
     Reveal Answers: Revelar las respuestas
     Hide Answers: Ocultar las respuestas
     Original post unavailable: "La publicación original no está disponible"
+    Post unavailable: "Esta publicación se eliminó o no existe"
     Members-only video hidden by OpenTubeX: "Video solo para miembros oculto por OpenTubeX"
     Video hidden by OpenTubeX because of its title: "Video oculto por OpenTubeX porque su título contiene texto oculto"
     Correct: "Correcto"
     Incorrect: "Incorrecto"
+    Post Load Error: No se pudo cargar la publicación.
   Videos:
     This channel has videos but none could be displayed, try fetching more: "Este canal tiene videos, pero no se pudo mostrar ninguno. Intenta cargar más"
   Shows:
@@ -2333,6 +2355,7 @@ Channel:
     This channel does not currently have any shows: Este canal no tiene programas en este momento
   Show refresh errors: "Mostrar errores de actualización"
   Track removed videos: Registrar videos retirados
+  Tab Load Error: No se pudo cargar esta pestaña.
 Video:
   RegionRestricted: 'Este video no está disponible en tu país.'
   RegionRestrictedAvailableIn: 'Este video no está disponible en tu país. Solo está disponible en: {countries}.'
@@ -2374,6 +2397,7 @@ Video:
     Previous Version: Anterior {number}
     Empty: (vacío)
   Fetching Streams: Obteniendo emisiones con yt-dlp…
+  yt-dlp Rate Limit Fallback: "YouTube está limitando las solicitudes de tu conexión, así que yt-dlp cargó este video de otra forma, posiblemente con menor calidad."
   Waiting For Connection: "No se pudo conectar con el servidor. Reintentando automáticamente…"
   Retry Now: "Reintentar ahora"
   Transcript:
@@ -2781,6 +2805,7 @@ Video:
   Watched On: Visto el {date}
   Expires: Caduca {time}
   Muted Duration: 'Silenciado: {duration}'
+  Video Title Unavailable: Título del video no disponible
 Playlist:
   Playlist Already Preloaded: "Todos los videos de la lista ya están precargados"
   Playlist Preload Progress: "Precargando videos: {completed} de {requested}"
@@ -2808,6 +2833,7 @@ Playlist:
   Unavailable videos are hidden: Los videos no disponibles están ocultos
   Add Playlist to Queue: "Agregar lista de reproducción a la cola"
   Playlist Added to Queue: "Lista de reproducción agregada a la cola"
+  Playlist Title Unavailable: Título de la lista de reproducción no disponible
 Change Format:
   yt-dlp Error Template: "yt-dlp no pudo proporcionar las transmisiones: {error}"
   Local Video File: Archivo de video local
@@ -3118,6 +3144,7 @@ Tooltips:
     Share Menu Playlist: La opción de lista de reproducción del menú para compartir del sistema guarda los videos en esta lista.
     Content Language: El idioma al que YouTube traduce los títulos y las descripciones de los videos, si tienen traducción, y que usa para las fechas y los recuentos. Solo se aplica a la API local.
     Untranslated Languages: «Idiomas que lees» mantiene las traducciones de YouTube de los títulos, las descripciones y los capítulos de los videos, y de las descripciones de los canales, en otros idiomas. Lees el idioma de la aplicación, el idioma del contenido y los idiomas agregados en «Traducción». El idioma de un video se toma de su audio cuando YouTube lo indica; si no, se detecta a partir del texto. Los nombres de los canales siempre mantienen su texto original.
+    Platforms You Use: OpenTubeX ofrece búsqueda, páginas de canales y seguimiento solo para las plataformas marcadas. Los canales que sigues en las demás se conservan y vuelven en cuanto marques de nuevo su plataforma. YouTube siempre permanece activado.
   Proxy Settings:
     IP Block Recovery Script Path: Ruta del archivo de script que se ejecutará al detectar un bloqueo de IP. OpenTubeX espera a que termine y después recarga el video. Si la fuente alternativa está activada, solo se ejecuta cuando esta también falla.
   Player Settings:
@@ -3259,6 +3286,7 @@ Tag already exists: La etiqueta "{tagName}" ya existe
 Hashtag:
   Hashtag: Hashtag
   This hashtag does not currently have any videos: Este hashtag no tiene actualmente ningún video
+  Load Error: No se pudieron cargar los videos de este hashtag.
 Moments Ago: hace unos instantes
 Ok: De acuerdo
 Yes, Delete: Sí, eliminar
@@ -3796,6 +3824,7 @@ Platforms:
     Highlight: "Destacados"
     Upload: "Subidos"
   Anonymous: "Anónimo"
+  Category Name Unavailable: Nombre de la categoría no disponible
 YouTube Account:
   "{author} replied to {commentAuthor}": "{author} respondió a {commentAuthor}"
   Like: "Me gusta"

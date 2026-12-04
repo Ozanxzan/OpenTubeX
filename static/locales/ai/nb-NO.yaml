@@ -317,6 +317,7 @@ Subscriptions:
     Refresh Errors: 1 kanal kunne ikke oppdateres. | {count} kanaler kunne ikke oppdateres.
     Content Tabs: Faner for plattforminnhold
     Unfollow: Slutt å følge
+    Invalid Channel On Platforms: Skriv inn adressen til en kanalside på {platforms}.
 Trending:
   Music: Musikk
   Load Error: Populært innhold kunne ikke lastes inn.
@@ -736,6 +737,7 @@ Settings:
     Content Language:
       Content Language: Innholdsspråk
       App Language: Appspråk
+    Platforms You Use: Plattformer du bruker
   Context Menu Search Settings:
     Context Menu Search Settings: "Søk etter markert tekst"
     Description: Velg hvilke søkemotorer som vises når du høyreklikker på merket tekst. Søk åpnes i standardnettleseren din.
@@ -1635,6 +1637,21 @@ Settings:
     Export: "Eksporter"
     Import backup formats: "Støttede formater: OpenTubeX (.zip), NewPipe-sikkerhetskopi (.zip)"
   Sync Settings:
+    Unsupported Sync Data: 'Ikke-støttede eller ugyldige krypterte synkroniseringsdata'
+    Incorrect Privacy Passphrase: 'Feil passordfrase for personvern eller skadde synkroniseringsdata'
+    Session Expired: 'Økten hos synkroniseringstjeneren er utløpt. Logg inn igjen for å fortsette synkroniseringen.'
+    Privacy Passphrase Too Short: 'Passordfrasen for personvern må være minst 12 tegn'
+    Privacy Passphrase Matches Password: 'Passordfrasen for personvern må være forskjellig fra kontopassordet'
+    Recovery Phrase Typo: 'Dette ser ut som en gjenopprettingsfrase med en skrivefeil. Sjekk hvert ord og rekkefølgen.'
+    Server Temporarily Unavailable: 'Synkroniseringstjeneren er midlertidig utilgjengelig (HTTP {status}). Synkroniseringen prøver igjen senere.'
+    Server Timed Out: 'Forespørselen til synkroniseringstjeneren fikk tidsavbrudd'
+    Changed During Sync:
+      Subscriptions: 'Abonnementene endret seg under synkroniseringen. Prøv igjen.'
+      Subscription Settings: 'Abonnementsinnstillingene endret seg under synkroniseringen. Prøv igjen.'
+      Profiles: 'Profilene endret seg under synkroniseringen. Prøv igjen.'
+      Playlist: 'Spillelisten endret seg under synkroniseringen. Prøv igjen.'
+      Watch History: 'Visningsloggen endret seg under synkroniseringen. Prøv igjen.'
+    Newer Sync Data: 'Synkroniseringsdataene ble lagret av en nyere versjon av OpenTubeX. Oppdater OpenTubeX på denne enheten for å synkronisere.'
     Signed Out After Restore: 'Synkroniseringen ble logget ut fordi disse appdataene ble gjenopprettet fra en sikkerhetskopi eller en annen enhet. Logg på igjen for å synkronisere denne enheten.'
     Revoke Session Tabs Warning: "Denne enhetens synkroniserte fanesett vil også bli slettet."
     Revoke Session Partial Failure: "Synkroniserte fanesett ble slettet, men tilbakekallingen kunne ikke bekreftes. Prøv å tilbakekalle tilgangen igjen."
@@ -1984,6 +2001,9 @@ Tutorial:
     Description: Profilmenyen inneholder hurtiginnstillinger, nedlastinger og alle andre innstillinger. Høyreklikk på den for å bytte profil.
     Touch Description: Profilmenyen inneholder hurtiginnstillinger, nedlastinger og alle andre innstillinger. Trykk og hold på den for å bytte profil.
     Remote Description: Profilmenyen inneholder hurtiginnstillinger, nedlastinger og alle andre innstillinger. Trykk og hold på den for å bytte profil.
+  Platforms:
+    Title: Hvilke plattformer bruker du?
+    Description: I tillegg til YouTube kan OpenTubeX søke og følge kanaler på disse plattformene. Fjern avkryssingen for dem du ikke bruker, så de ikke er i veien. Du kan endre dette i Innstillinger når som helst.
 About:
   Project: Prosjekt
   Community: Fellesskap
@@ -2061,12 +2081,15 @@ Channel:
   All Results: Alle
   Posts:
     Original post unavailable: "Det opprinnelige innlegget er ikke tilgjengelig"
+    Post unavailable: "Dette innlegget er slettet eller finnes ikke"
     Members-only video hidden by OpenTubeX: "Video kun for medlemmer skjult av OpenTubeX"
     Video hidden by OpenTubeX because of its title: "Video skjult av OpenTubeX fordi tittelen inneholder skjult tekst"
     Correct: "Riktig"
     Incorrect: "Feil"
+    Post Load Error: Innlegget kunne ikke lastes inn.
   Show refresh errors: "Vis oppdateringsfeil"
   Track removed videos: Spor fjernede videoer
+  Tab Load Error: Denne fanen kunne ikke lastes inn.
 Video:
   RegionRestricted: 'Denne videoen er ikke tilgjengelig i landet ditt.'
   RegionRestrictedAvailableIn: 'Denne videoen er ikke tilgjengelig i landet ditt. Den er bare tilgjengelig i {countries}.'
@@ -2108,6 +2131,7 @@ Video:
     Previous Version: Forrige {number}
     Empty: (tom)
   Fetching Streams: Henter strømmer med yt-dlp…
+  yt-dlp Rate Limit Fallback: "YouTube begrenser forespørsler fra tilkoblingen din, så yt-dlp lastet inn denne videoen på en annen måte, muligens i lavere kvalitet."
   Waiting For Connection: "Fikk ikke kontakt med serveren. Prøver automatisk på nytt…"
   Retry Now: "Prøv på nytt nå"
   Transcript:
@@ -2458,6 +2482,7 @@ Video:
   Watched On: Sett {date}
   Expires: Utløper {time}
   Muted Duration: 'Dempet: {duration}'
+  Video Title Unavailable: Videotittelen er ikke tilgjengelig
 Playlist:
   Playlist Already Preloaded: "Alle videoene i spillelisten er allerede forhåndslastet"
   Playlist Preload Progress: "Forhåndslaster videoer: {completed} av {requested}"
@@ -2473,6 +2498,7 @@ Playlist:
   Playlist Added to Queue: "Spillelisten er lagt i køen"
   Sort By:
     Default: Standard
+  Playlist Title Unavailable: Spillelistetittelen er ikke tilgjengelig
 Change Format:
   yt-dlp Error Template: "yt-dlp kunne ikke hente strømmene: {error}"
   Local Video File: Lokal videofil
@@ -2764,6 +2790,7 @@ Tooltips:
     Share Menu Playlist: Spillelisteoppføringen i systemets delingsmeny lagrer videoer i denne spillelisten.
     Content Language: Språket YouTube oversetter videotitler og -beskrivelser til, hvis de har en oversettelse, og bruker for datoer og antall. Gjelder bare det lokale API-et.
     Untranslated Languages: «Språk du kan lese» beholder YouTubes oversettelser av videotitler, beskrivelser og kapitler, og av kanalbeskrivelser, på andre språk. Du kan lese appspråket, innholdsspråket og språkene som er lagt til under «Oversettelse». Språket i en video hentes fra lyden når YouTube oppgir det, ellers gjenkjennes det ut fra teksten. Kanalnavn beholder alltid originalteksten.
+    Platforms You Use: OpenTubeX tilbyr søk, kanalsider og følging bare for de avkryssede plattformene. Kanaler du følger på de andre, forblir lagret og kommer tilbake når du krysser av plattformen deres igjen. YouTube er alltid på.
   Proxy Settings:
     IP Block Recovery Script Path: Filbane til skriptet som skal kjøres når en IP-blokkering oppdages. OpenTubeX venter til det er ferdig og laster deretter inn videoen på nytt. Hvis reserveløsning er slått på, kjøres skriptet bare når også reserveløsningen mislykkes.
   Player Settings:
@@ -3356,6 +3383,7 @@ Platforms:
     Highlight: "Høydepunkter"
     Upload: "Opplastinger"
   Anonymous: "Anonym"
+  Category Name Unavailable: Kategorinavnet er ikke tilgjengelig
 YouTube Account:
   "{author} replied to {commentAuthor}": "{author} svarte {commentAuthor}"
   Like: "Lik"
@@ -3477,3 +3505,5 @@ Emote Picker:
   No Emotes Found: Fant ingen emotes
   Subscriber Emote: "{name}, for abonnenter på nivå {tier}"
   Follower Emote: "{name}, for følgere"
+Hashtag:
+  Load Error: Videoene med denne emneknaggen kunne ikke lastes inn.

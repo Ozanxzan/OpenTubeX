@@ -344,6 +344,12 @@
                 </button>
               </FtTabs>
             </div>
+            <!-- Holds what a tab keeps in view above its scrolling rows, like the caption preview. -->
+            <div
+              :id="pinnedTargetId"
+              class="settingsContentPinned"
+              :class="settingsContentTransitionClass"
+            />
             <div
               ref="settingsContentRef"
               v-overlay-scrollbars
@@ -457,6 +463,7 @@ import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { supportsThumbnailSaving } from '../../helpers/thumbnailSaving'
 import { supportsYouTubeAccount } from '../../helpers/youtube-account-state'
 import { supportsTwitchAccount } from '../../helpers/twitchAccount'
+import { isPlatformEnabled } from '../../helpers/enabledPlatforms'
 import { useRootClass } from '../../helpers/rootClasses'
 import { applyAnimationSpeed } from '../../helpers/animationSpeed'
 import { registerAndroidBackView } from '../../helpers/androidBackGesture'
@@ -626,6 +633,7 @@ const settingsCloseButtonRef = useTemplateRef('settingsCloseButtonRef')
 const menuRef = useTemplateRef('menuRef')
 const subpageTargetId = `settings-subpage-${useId().replaceAll(':', '')}`
 const subpageBreadcrumbTargetId = `settings-subpage-breadcrumb-${useId().replaceAll(':', '')}`
+const pinnedTargetId = `settings-pinned-${useId().replaceAll(':', '')}`
 const sectionTabIdPrefix = `settings-section-tab-${useId().replaceAll(':', '')}`
 const sectionTabPanelId = `${sectionTabIdPrefix}-panel`
 /**
@@ -910,7 +918,8 @@ const settingsComponentsData = computed(() => [
           label: t('Settings.YouTube Account Settings.YouTube Account Settings'),
           icon: ['fab', 'youtube']
         },
-        ...(supportsTwitchAccount
+        // Shown while the user uses Twitch, like the rest of its settings
+        ...(supportsTwitchAccount && isPlatformEnabled('twitch')
           ? [{
               id: 'twitch-account',
               label: t('Settings.Twitch Account Settings.Twitch Account Settings'),
@@ -1051,7 +1060,10 @@ const activeSettingsSection = computed(() => {
 })
 const activeSectionTab = computed(() => {
   const section = activeSettingsSection.value
-  return section?.tabs ? activeSectionTabs.value[section.type] ?? section.tabs[0].id : undefined
+  if (!section?.tabs) return undefined
+  // A remembered tab can go away, like the Twitch account's once Twitch isn't used
+  const remembered = activeSectionTabs.value[section.type]
+  return section.tabs.some(tab => tab.id === remembered) ? remembered : section.tabs[0].id
 })
 const currentSectionTitle = computed(() => {
   if (isKeyboardShortcutPromptOpen.value) {
@@ -1111,6 +1123,7 @@ provide(settingsSubpageKey, {
   isActive: computed(() => store.getters.getSettingsWindowOpen && (unlocked.value || isStandaloneViewOpen.value)),
   targetId: subpageTargetId,
   breadcrumbTargetId: subpageBreadcrumbTargetId,
+  pinnedTargetId,
   isCurrent: close => currentSubpage.value?.close === close,
   open(title, close, icon = null, flush = false) {
     const stack = subpageStack.value

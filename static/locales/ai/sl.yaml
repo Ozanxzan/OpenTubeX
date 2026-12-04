@@ -347,6 +347,7 @@ Subscriptions:
     Refresh Errors: '{count} kanala ni bilo mogoče osvežiti. | {count} kanalov ni bilo mogoče osvežiti. | {count} kanalov ni bilo mogoče osvežiti. | {count} kanalov ni bilo mogoče osvežiti.'
     Content Tabs: Zavihki vsebine platform
     Unfollow: Prenehaj spremljati
+    Invalid Channel On Platforms: Vnesite naslov strani kanala na {platforms}.
 Trending:
   Music: Glasba
   Trending Tabs: Zavihki priljubljene vsebine
@@ -853,6 +854,7 @@ Settings:
     Content Language:
       Content Language: Jezik vsebine
       App Language: Jezik aplikacije
+    Platforms You Use: Platforme, ki jih uporabljate
   Context Menu Search Settings:
     Context Menu Search Settings: "Iskanje izbranega besedila"
     Description: Izberite iskalnike, ki se prikažejo, ko z desno tipko miške kliknete izbrano besedilo. Iskanja se odprejo v privzetem brskalniku.
@@ -1909,6 +1911,21 @@ Settings:
     Export: "Izvozi"
     Import backup formats: "Podprte oblike: OpenTubeX (.zip), varnostna kopija NewPipe (.zip)"
   Sync Settings:
+    Unsupported Sync Data: 'Nepodprti ali neveljavni šifrirani podatki za sinhronizacijo'
+    Incorrect Privacy Passphrase: 'Napačno šifrirno geslo za zasebnost ali poškodovani podatki za sinhronizacijo'
+    Session Expired: 'Seja strežnika za sinhronizacijo je potekla. Za nadaljevanje sinhronizacije se znova prijavite.'
+    Privacy Passphrase Too Short: 'Šifrirno geslo za zasebnost mora imeti vsaj 12 znakov'
+    Privacy Passphrase Matches Password: 'Šifrirno geslo za zasebnost se mora razlikovati od gesla računa'
+    Recovery Phrase Typo: 'To je videti kot obnovitvena fraza s tipkarsko napako. Preverite vsako besedo in njihov vrstni red.'
+    Server Temporarily Unavailable: 'Strežnik za sinhronizacijo je začasno nedosegljiv (HTTP {status}). Sinhronizacija bo poskušena znova pozneje.'
+    Server Timed Out: 'Zahteva strežniku za sinhronizacijo je potekla'
+    Changed During Sync:
+      Subscriptions: 'Naročnine so se med sinhronizacijo spremenile. Poskusite znova.'
+      Subscription Settings: 'Nastavitve naročnin so se med sinhronizacijo spremenile. Poskusite znova.'
+      Profiles: 'Profili so se med sinhronizacijo spremenili. Poskusite znova.'
+      Playlist: 'Seznam predvajanja se je med sinhronizacijo spremenil. Poskusite znova.'
+      Watch History: 'Zgodovina ogledov se je med sinhronizacijo spremenila. Poskusite znova.'
+    Newer Sync Data: 'Podatke za sinhronizacijo je shranila novejša različica OpenTubeX. Za sinhronizacijo posodobite OpenTubeX v tej napravi.'
     Signed Out After Restore: 'Sinhronizacija je bila odjavljena, ker so bili ti podatki aplikacije obnovljeni iz varnostne kopije ali z druge naprave. Znova se prijavite, da sinhronizirate to napravo.'
     Revoke Session Tabs Warning: "Izbrisani bodo tudi sinhronizirani nabori zavihkov te naprave."
     Revoke Session Partial Failure: "Sinhronizirani nabori zavihkov so bili izbrisani, vendar preklica dostopa ni bilo mogoče potrditi. Poskusite ponovno preklicati dostop."
@@ -2301,6 +2318,9 @@ Tutorial:
     Description: Meni profila vsebuje hitre nastavitve, prenose in vse druge nastavitve. Z desno tipko kliknite nanj, da zamenjate profil.
     Touch Description: Meni profila vsebuje hitre nastavitve, prenose in vse druge nastavitve. Pridržite ga, da zamenjate profil.
     Remote Description: Meni profila vsebuje hitre nastavitve, prenose in vse druge nastavitve. Pridržite ga, da zamenjate profil.
+  Platforms:
+    Title: Katere platforme uporabljate?
+    Description: Poleg YouTuba lahko OpenTubeX išče in sledi kanalom na teh platformah. Odznačite tiste, ki jih ne uporabljate, da vas ne bodo motile. To lahko kadar koli spremenite v Nastavitvah.
 About:
   Project: Projekt
   Community: Skupnost
@@ -2424,10 +2444,12 @@ Channel:
     Reveal Answers: Prikaži odgovore
     Hide Answers: Skrij odgovore
     Original post unavailable: "Izvirna objava ni na voljo"
+    Post unavailable: "Ta objava je bila izbrisana ali ne obstaja"
     Members-only video hidden by OpenTubeX: "OpenTubeX je skril videoposnetek samo za člane"
     Video hidden by OpenTubeX because of its title: "OpenTubeX je skril videoposnetek, ker njegov naslov vsebuje skrito besedilo"
     Correct: "Pravilno"
     Incorrect: "Napačno"
+    Post Load Error: Objave ni bilo mogoče naložiti.
   Videos:
     This channel has videos but none could be displayed, try fetching more: "Ta kanal ima videoposnetke, vendar nobenega ni bilo mogoče prikazati. Poskusite naložiti več"
   Shows:
@@ -2435,6 +2457,7 @@ Channel:
     This channel does not currently have any shows: Ta kanal trenutno nima oddaj
   Show refresh errors: "Prikaži napake osveževanja"
   Track removed videos: Sledi odstranjenim videoposnetkom
+  Tab Load Error: Tega zavihka ni bilo mogoče naložiti.
 Video:
   RegionRestricted: 'Ta videoposnetek ni na voljo v vaši državi.'
   RegionRestrictedAvailableIn: 'Ta videoposnetek ni na voljo v vaši državi. Na voljo je samo v naslednjih državah: {countries}.'
@@ -2476,6 +2499,7 @@ Video:
     Previous Version: Prejšnja različica {number}
     Empty: (prazno)
   Fetching Streams: Pridobivanje tokov z yt-dlp…
+  yt-dlp Rate Limit Fallback: "YouTube omejuje zahteve iz vaše povezave, zato je yt-dlp ta videoposnetek naložil na drug način, morda v slabši kakovosti."
   Waiting For Connection: "Strežnika ni mogoče doseči. Samodejno ponovno poskušanje…"
   Retry Now: "Poskusi znova zdaj"
   Transcript:
@@ -2911,6 +2935,7 @@ Video:
   Watched On: Ogledano {date}
   Expires: Poteče {time}
   Muted Duration: 'Utišano: {duration}'
+  Video Title Unavailable: Naslov videoposnetka ni na voljo
 Playlist:
   Playlist Already Preloaded: "Vsi videoposnetki na seznamu so že prednaloženi"
   Playlist Preload Progress: "Prednalaganje videoposnetkov: {completed} od {requested}"
@@ -2938,6 +2963,7 @@ Playlist:
   Unavailable videos are hidden: Nedostopni videoposnetki so skriti
   Add Playlist to Queue: "Dodaj seznam predvajanja v čakalno vrsto"
   Playlist Added to Queue: "Seznam predvajanja je dodan v čakalno vrsto"
+  Playlist Title Unavailable: Naslov seznama predvajanja ni na voljo
 Change Format:
   yt-dlp Error Template: "yt-dlp ni mogel zagotoviti tokov: {error}"
   Local Video File: Lokalna videodatoteka
@@ -3254,6 +3280,7 @@ Tooltips:
     Share Menu Playlist: Vnos seznama predvajanja v sistemskem meniju za deljenje shrani videoposnetke na ta seznam predvajanja.
     Content Language: Jezik, v katerega YouTube prevaja naslove in opise videoposnetkov, če imajo prevod, in ki ga uporablja za datume in števila. Velja samo za lokalni API.
     Untranslated Languages: Možnost »Jeziki, ki jih razumete« ohrani YouTubove prevode naslovov, opisov in poglavij videoposnetkov ter opisov kanalov v drugih jezikih. Razumete jezik aplikacije, jezik vsebine in jezike, dodane v razdelku »Prevajanje«. Jezik videoposnetka se vzame iz zvoka, ko ga YouTube navede, sicer se zazna iz besedila. Imena kanalov vedno ohranijo izvirno besedilo.
+    Platforms You Use: OpenTubeX ponuja iskanje, strani kanalov in sledenje samo za označene platforme. Kanali, ki jim sledite na drugih, ostanejo shranjeni in se vrnejo, ko njihovo platformo znova označite. YouTube ostane vedno vklopljen.
   Proxy Settings:
     IP Block Recovery Script Path: Pot do skriptne datoteke, ki se zažene ob zaznani blokadi naslova IP. OpenTubeX počaka, da se izvajanje konča, nato znova naloži videoposnetek. Če je omogočen nadomestni način, se skript zažene le, kadar tudi ta ne uspe.
   Player Settings:
@@ -3406,6 +3433,7 @@ Tag already exists: Oznaka »{tagName}« že obstaja
 Hashtag:
   Hashtag: Ključnik
   This hashtag does not currently have any videos: Ta ključnik trenutno nima videoposnetkov
+  Load Error: Videoposnetkov s to oznako ni bilo mogoče naložiti.
 Moments Ago: pred nekaj trenutki
 Ok: V redu
 Yes, Delete: Da, izbriši
@@ -3937,6 +3965,7 @@ Platforms:
     Highlight: "Poudarki"
     Upload: "Naloženi videoposnetki"
   Anonymous: "Anonimno"
+  Category Name Unavailable: Ime kategorije ni na voljo
 YouTube Account:
   "{author} replied to {commentAuthor}": "{author} je odgovoril(-a) uporabniku {commentAuthor}"
   Like: "Všeč mi je"

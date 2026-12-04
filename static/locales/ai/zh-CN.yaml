@@ -317,6 +317,7 @@ Subscriptions:
     Refresh Errors: '{count} 个频道无法刷新。'
     Content Tabs: 平台内容标签页
     Unfollow: 取消关注
+    Invalid Channel On Platforms: 请输入 {platforms} 上的频道页面地址。
 Trending:
   Music: 音乐
   Load Error: 无法加载热门内容。
@@ -736,6 +737,7 @@ Settings:
     Content Language:
       Content Language: 内容语言
       App Language: 应用语言
+    Platforms You Use: 你使用的平台
   Context Menu Search Settings:
     Context Menu Search Settings: "搜索所选文字"
     Description: 选择右键单击所选文本时显示的搜索引擎。搜索结果会在默认浏览器中打开。
@@ -1635,6 +1637,21 @@ Settings:
     Export: "导出"
     Import backup formats: 支持的格式：OpenTubeX (.zip)、NewPipe 备份 (.zip)
   Sync Settings:
+    Unsupported Sync Data: '不支持或无效的加密同步数据'
+    Incorrect Privacy Passphrase: '隐私口令不正确或同步数据已损坏'
+    Session Expired: '同步服务器会话已过期。请重新登录以继续同步。'
+    Privacy Passphrase Too Short: '隐私口令必须至少包含 12 个字符'
+    Privacy Passphrase Matches Password: '隐私口令必须与账户密码不同'
+    Recovery Phrase Typo: '这看起来像是有拼写错误的恢复短语。请检查每个单词及其顺序。'
+    Server Temporarily Unavailable: '同步服务器暂时不可用（HTTP {status}）。稍后将重试同步。'
+    Server Timed Out: '同步服务器请求超时'
+    Changed During Sync:
+      Subscriptions: '同步期间订阅已更改。请重试。'
+      Subscription Settings: '同步期间订阅设置已更改。请重试。'
+      Profiles: '同步期间配置文件已更改。请重试。'
+      Playlist: '同步期间播放列表已更改。请重试。'
+      Watch History: '同步期间观看历史已更改。请重试。'
+    Newer Sync Data: '同步数据由较新版本的 OpenTubeX 保存。请在此设备上更新 OpenTubeX 以进行同步。'
     Signed Out After Restore: '由于此应用数据是从备份或其他设备恢复的，同步已退出登录。请重新登录以同步此设备。'
     Revoke Session Tabs Warning: "此设备已同步的标签页集合也将被删除。"
     Revoke Session Partial Failure: "已删除同步的标签页组，但无法确认访问权限是否已撤销。请重试撤销访问权限。"
@@ -1984,6 +2001,9 @@ Tutorial:
     Description: 个人资料菜单包含快速设置、下载以及所有其他设置。右键单击即可切换个人资料。
     Touch Description: 个人资料菜单包含快速设置、下载以及所有其他设置。长按即可切换个人资料。
     Remote Description: 个人资料菜单包含快速设置、下载以及所有其他设置。长按即可切换个人资料。
+  Platforms:
+    Title: 你使用哪些平台？
+    Description: 除了 YouTube，OpenTubeX 还可以在这些平台上搜索和关注频道。取消勾选你不使用的平台，让它们不再碍事。你可以随时在设置中更改。
 About:
   Project: 项目
   Community: 社区
@@ -2061,12 +2081,15 @@ Channel:
   All Results: 全部
   Posts:
     Original post unavailable: "原帖不可用"
+    Post unavailable: "此帖子已被删除或不存在"
     Members-only video hidden by OpenTubeX: "OpenTubeX 已隐藏仅限会员的视频"
     Video hidden by OpenTubeX because of its title: "OpenTubeX 已隐藏此视频，因为其标题包含隐藏文本"
     Correct: "正确"
     Incorrect: "错误"
+    Post Load Error: 无法加载该帖子。
   Show refresh errors: "显示刷新错误"
   Track removed videos: 跟踪已移除的视频
+  Tab Load Error: 无法加载此标签页。
 Video:
   RegionRestricted: '此视频在你所在的国家/地区不可用。'
   RegionRestrictedAvailableIn: '此视频在你所在的国家/地区不可用。仅在以下国家/地区可用：{countries}。'
@@ -2108,6 +2131,7 @@ Video:
     Previous Version: 上一个版本 {number}
     Empty: （空）
   Fetching Streams: 正在使用 yt-dlp 获取视频流…
+  yt-dlp Rate Limit Fallback: "YouTube 正在限制来自你的连接的请求，因此 yt-dlp 改用其他方式加载了此视频，画质可能较低。"
   Waiting For Connection: "无法连接到服务器。正在自动重试…"
   Retry Now: "立即重试"
   Transcript:
@@ -2453,6 +2477,7 @@ Video:
   Watched On: 观看于 {date}
   Expires: '{time}过期'
   Muted Duration: 静音：{duration}
+  Video Title Unavailable: 视频标题不可用
 Playlist:
   Playlist Already Preloaded: "播放列表中的所有视频均已预加载"
   Playlist Preload Progress: "正在预加载视频：{completed}/{requested}"
@@ -2468,6 +2493,7 @@ Playlist:
   Playlist Added to Queue: "播放列表已添加到队列"
   Sort By:
     Default: 默认
+  Playlist Title Unavailable: 播放列表标题不可用
 Change Format:
   yt-dlp Error Template: "yt-dlp 无法提供流：{error}"
   Local Video File: 本地视频文件
@@ -2759,6 +2785,7 @@ Tooltips:
     Share Menu Playlist: 系统分享菜单中的播放列表选项会将视频保存到此播放列表。
     Content Language: YouTube 将视频标题和说明翻译成的语言（如有翻译），也用于日期和数量。仅适用于本地 API。
     Untranslated Languages: “您能读懂的语言”会对其他语言的视频标题、简介和章节以及频道简介保留 YouTube 的翻译。您能读懂的语言包括应用语言、内容语言以及在“翻译”中添加的语言。YouTube 标明音频语言时，视频语言取自音频，否则根据文本检测。频道名称始终保留原文。
+    Platforms You Use: OpenTubeX 仅为勾选的平台提供搜索、频道页面和关注功能。你在其他平台上关注的频道会保留，重新勾选其平台后即可恢复。YouTube 始终保持开启。
   Proxy Settings:
     IP Block Recovery Script Path: 检测到 IP 被封锁时要运行的脚本文件路径。OpenTubeX 会等待脚本运行完毕，然后重新加载视频。如果启用了备用方案，则仅在备用方案也失败时运行脚本。
   Player Settings:
@@ -3352,6 +3379,7 @@ Platforms:
     Highlight: "精彩片段"
     Upload: "上传"
   Anonymous: "匿名"
+  Category Name Unavailable: 分类名称不可用
 YouTube Account:
   "{author} replied to {commentAuthor}": "{author} 回复了 {commentAuthor}"
   Like: "喜欢"
@@ -3473,3 +3501,5 @@ Emote Picker:
   No Emotes Found: 未找到表情
   Subscriber Emote: "{name}，{tier} 级订阅者专用"
   Follower Emote: "{name}，关注者专用"
+Hashtag:
+  Load Error: 无法加载此话题标签的视频。

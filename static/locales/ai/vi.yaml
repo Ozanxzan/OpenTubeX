@@ -317,6 +317,7 @@ Subscriptions:
     Refresh Errors: Không thể làm mới {count} kênh.
     Content Tabs: Thẻ nội dung nền tảng
     Unfollow: Bỏ theo dõi
+    Invalid Channel On Platforms: Nhập địa chỉ trang kênh trên {platforms}.
 Trending:
   Music: Âm nhạc
   Load Error: Không thể tải nội dung thịnh hành.
@@ -736,6 +737,7 @@ Settings:
     Content Language:
       Content Language: Ngôn ngữ nội dung
       App Language: Ngôn ngữ ứng dụng
+    Platforms You Use: Các nền tảng bạn sử dụng
   Context Menu Search Settings:
     Context Menu Search Settings: "Tìm kiếm văn bản đã chọn"
     Description: Chọn công cụ tìm kiếm xuất hiện khi bạn nhấp chuột phải vào văn bản đã chọn. Kết quả tìm kiếm sẽ mở trong trình duyệt mặc định.
@@ -1640,6 +1642,21 @@ Settings:
     Export: "Xuất"
     Import backup formats: "Định dạng được hỗ trợ: OpenTubeX (.zip), bản sao lưu NewPipe (.zip)"
   Sync Settings:
+    Unsupported Sync Data: 'Dữ liệu đồng bộ được mã hóa không được hỗ trợ hoặc không hợp lệ'
+    Incorrect Privacy Passphrase: 'Cụm mật khẩu riêng tư không đúng hoặc dữ liệu đồng bộ bị hỏng'
+    Session Expired: 'Phiên máy chủ đồng bộ đã hết hạn. Hãy đăng nhập lại để tiếp tục đồng bộ.'
+    Privacy Passphrase Too Short: 'Cụm mật khẩu riêng tư phải có ít nhất 12 ký tự'
+    Privacy Passphrase Matches Password: 'Cụm mật khẩu riêng tư phải khác mật khẩu tài khoản'
+    Recovery Phrase Typo: 'Đây có vẻ là cụm từ khôi phục bị gõ sai. Hãy kiểm tra từng từ và thứ tự của chúng.'
+    Server Temporarily Unavailable: 'Máy chủ đồng bộ tạm thời không khả dụng (HTTP {status}). Việc đồng bộ sẽ được thử lại sau.'
+    Server Timed Out: 'Yêu cầu tới máy chủ đồng bộ đã hết thời gian chờ'
+    Changed During Sync:
+      Subscriptions: 'Kênh đăng ký đã thay đổi trong khi đồng bộ. Hãy thử lại.'
+      Subscription Settings: 'Cài đặt kênh đăng ký đã thay đổi trong khi đồng bộ. Hãy thử lại.'
+      Profiles: 'Hồ sơ đã thay đổi trong khi đồng bộ. Hãy thử lại.'
+      Playlist: 'Danh sách phát đã thay đổi trong khi đồng bộ. Hãy thử lại.'
+      Watch History: 'Lịch sử xem đã thay đổi trong khi đồng bộ. Hãy thử lại.'
+    Newer Sync Data: 'Dữ liệu đồng bộ được lưu bởi phiên bản OpenTubeX mới hơn. Hãy cập nhật OpenTubeX trên thiết bị này để đồng bộ.'
     Signed Out After Restore: 'Đồng bộ đã bị đăng xuất vì dữ liệu ứng dụng này được khôi phục từ bản sao lưu hoặc từ thiết bị khác. Hãy đăng nhập lại để đồng bộ thiết bị này.'
     Revoke Session Tabs Warning: "Các bộ thẻ đã đồng bộ của thiết bị này cũng sẽ bị xóa."
     Revoke Session Partial Failure: "Các bộ thẻ đã đồng bộ đã bị xóa, nhưng không thể xác nhận việc thu hồi. Hãy thử thu hồi quyền truy cập lần nữa."
@@ -1990,6 +2007,9 @@ Tutorial:
     Description: Menu hồ sơ chứa cài đặt nhanh, tải xuống và mọi cài đặt khác. Nhấn chuột phải vào menu để chuyển hồ sơ.
     Touch Description: Menu hồ sơ chứa cài đặt nhanh, tải xuống và mọi cài đặt khác. Nhấn giữ menu để chuyển hồ sơ.
     Remote Description: Menu hồ sơ chứa cài đặt nhanh, tải xuống và mọi cài đặt khác. Nhấn giữ menu để chuyển hồ sơ.
+  Platforms:
+    Title: Bạn sử dụng những nền tảng nào?
+    Description: Ngoài YouTube, OpenTubeX có thể tìm kiếm và theo dõi kênh trên các nền tảng này. Bỏ chọn những nền tảng bạn không dùng để chúng không gây vướng víu. Bạn có thể thay đổi điều này trong Cài đặt bất cứ lúc nào.
 About:
   Project: Dự án
   Community: Cộng đồng
@@ -2067,15 +2087,18 @@ Channel:
   All Results: Tất cả
   Posts:
     Original post unavailable: "Bài đăng gốc không khả dụng"
+    Post unavailable: "Bài đăng này đã bị xóa hoặc không tồn tại"
     Members-only video hidden by OpenTubeX: "Video chỉ dành cho hội viên đã bị OpenTubeX ẩn"
     Video hidden by OpenTubeX because of its title: "Video đã bị OpenTubeX ẩn vì tiêu đề chứa văn bản bị ẩn"
     Correct: "Đúng"
     Incorrect: "Sai"
+    Post Load Error: Không thể tải bài đăng.
   Shows:
     Shows: Chương trình
     This channel does not currently have any shows: Kênh này hiện không có chương trình nào
   Show refresh errors: "Hiển thị lỗi làm mới"
   Track removed videos: Theo dõi video đã bị gỡ
+  Tab Load Error: Không thể tải thẻ này.
 Video:
   RegionRestricted: 'Video này không có sẵn ở quốc gia của bạn.'
   RegionRestrictedAvailableIn: 'Video này không có sẵn ở quốc gia của bạn. Video chỉ có sẵn ở {countries}.'
@@ -2119,6 +2142,7 @@ Video:
     Previous Version: Bản trước {number}
     Empty: (trống)
   Fetching Streams: Đang lấy luồng bằng yt-dlp…
+  yt-dlp Rate Limit Fallback: "YouTube đang giới hạn yêu cầu từ kết nối của bạn, vì vậy yt-dlp đã tải video này theo cách khác, có thể ở chất lượng thấp hơn."
   Waiting For Connection: "Không thể kết nối tới máy chủ. Đang tự động thử lại…"
   Retry Now: "Thử lại ngay"
   Transcript:
@@ -2468,6 +2492,7 @@ Video:
   Watched On: Đã xem vào {date}
   Expires: Hết hạn {time}
   Muted Duration: 'Bị tắt tiếng: {duration}'
+  Video Title Unavailable: Không có tiêu đề video
 Playlist:
   Playlist Already Preloaded: "Tất cả video trong danh sách phát đã được tải trước"
   Playlist Preload Progress: "Đang tải trước video: {completed}/{requested}"
@@ -2484,6 +2509,7 @@ Playlist:
   Playlist Added to Queue: "Đã thêm danh sách phát vào hàng đợi"
   Sort By:
     Default: Mặc định
+  Playlist Title Unavailable: Không có tiêu đề danh sách phát
 Change Format:
   yt-dlp Error Template: "yt-dlp không thể cung cấp các luồng: {error}"
   Local Video File: Tệp video cục bộ
@@ -2776,6 +2802,7 @@ Tooltips:
     Share Menu Playlist: Mục danh sách phát trong menu chia sẻ của hệ thống lưu video vào danh sách phát này.
     Content Language: Ngôn ngữ mà YouTube dịch tiêu đề và mô tả video sang, nếu có bản dịch, và dùng cho ngày tháng và số đếm. Chỉ áp dụng cho API cục bộ.
     Untranslated Languages: '"Ngôn ngữ bạn đọc được" giữ lại bản dịch của YouTube cho tiêu đề, mô tả và chương của video, cũng như mô tả kênh, bằng các ngôn ngữ khác. Bạn đọc được ngôn ngữ ứng dụng, ngôn ngữ nội dung và các ngôn ngữ đã thêm trong "Dịch thuật". Ngôn ngữ của video được lấy từ âm thanh khi YouTube cho biết, nếu không thì được nhận diện từ văn bản. Tên kênh luôn giữ nguyên văn bản gốc.'
+    Platforms You Use: OpenTubeX chỉ cung cấp tìm kiếm, trang kênh và theo dõi cho các nền tảng được chọn. Các kênh bạn theo dõi trên những nền tảng khác vẫn được lưu và sẽ quay lại khi bạn chọn lại nền tảng của chúng. YouTube luôn được bật.
   Proxy Settings:
     IP Block Recovery Script Path: Đường dẫn tệp tập lệnh sẽ chạy khi phát hiện bị chặn IP. OpenTubeX chờ tập lệnh chạy xong rồi tải lại video. Nếu bật phương án dự phòng, tập lệnh chỉ chạy khi phương án đó cũng thất bại.
   Player Settings:
@@ -3370,6 +3397,7 @@ Platforms:
     Highlight: "Nổi bật"
     Upload: "Video tải lên"
   Anonymous: "Ẩn danh"
+  Category Name Unavailable: Không có tên danh mục
 YouTube Account:
   "{author} replied to {commentAuthor}": "{author} đã trả lời {commentAuthor}"
   Like: "Thích"
@@ -3491,3 +3519,5 @@ Emote Picker:
   No Emotes Found: Không tìm thấy biểu tượng cảm xúc
   Subscriber Emote: "{name}, dành cho người đăng ký bậc {tier}"
   Follower Emote: "{name}, dành cho người theo dõi"
+Hashtag:
+  Load Error: Không thể tải video của hashtag này.
