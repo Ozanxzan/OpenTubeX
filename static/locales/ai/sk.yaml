@@ -183,6 +183,8 @@ Home Page:
   Hide saved favorites and Watch Later: Obľúbené a Pozrieť neskôr
   Hide saved all playlists: Všetky playlisty
   Hide saved videos description: Uložené videá naďalej ovplyvňujú vaše odporúčania.
+  Hide music: "Skryť hudbu"
+  Hide music description: "Skryje skladby a hudobné videá vrátane tých, ktoré YouTube navrhuje pre vaše počúvanie na YouTube Music."
   Related to: "Súvisí s {title}"
   More from: "Viac od {channel}"
   Matches interest: "Zodpovedá vášmu záujmu o {topic}"
@@ -245,6 +247,9 @@ Subscriptions:
   Newest First: Najnovšie ako prvé
   Oldest First: Najstaršie ako prvé
   RSS Feeds:
+    Feed: Kanál
+    All Feeds: Všetky kanály
+    Empty Feed Items: Tento kanál momentálne neobsahuje žiadne položky.
     Load More Items: Načítať ďalšie položky
     Refreshing: Obnovujú sa kanály RSS
     Tab: RSS
@@ -328,6 +333,11 @@ Feed:
   Cancel Refresh: Zrušiť obnovenie
   Next Auto Refresh: 'Ďalšie automatické obnovenie: {date}'
 User Playlists:
+  Playlist Groups:
+    Ungrouped: "Bez skupiny"
+    Empty Group: "Táto skupina nemá žiadne playlisty."
+    No Ungrouped Playlists: "Každý playlist je v skupine."
+    Delete Prompt: "Vymazať skupinu \"{groupName}\"? Jej playlisty sa nevymažú."
   Refresh Saved Playlists: 'Obnoviť uložené zoznamy skladieb'
   Saved Playlists Refresh Failed: 'Niektoré uložené zoznamy skladieb sa nepodarilo obnoviť.'
   Save: "Uložiť"
@@ -660,6 +670,10 @@ Settings:
       Enable: Zapnúť preklady komentárov
       Enable Description Translations: Zapnúť preklady popisov
       Enable Post Translations: Zapnúť preklady príspevkov
+      Translate Automatically: Prekladať automaticky
+      Auto-translate Comments: Automaticky prekladať komentáre
+      Auto-translate Descriptions: Automaticky prekladať popisy
+      Auto-translate Posts: Automaticky prekladať príspevky
       Never Translate: Nikdy neprekladať text v jazyku
       Choose Language: Vyberte jazyk
       Description: Text v jazyku aplikácie je už vynechaný. Pridajte ďalšie jazyky, ktorým rozumiete. Tento zoznam používa aj nepreložený text videí a automatický dabing.
@@ -995,6 +1009,8 @@ Settings:
       Tooltip: "Pri mobilných dátach a iných meraných sieťach sa videá spúšťajú v tejto alebo nižšej kvalite. V prehrávači môžete stále zvoliť vyššiu kvalitu."
     Enable DLNA Casting: "Povoliť vysielanie DLNA"
     Skip Unavailable Playlist Videos: "Preskakovať nedostupné videá v zoznamoch skladieb"
+    Show Up Next Prompt: "Zobraziť Ďalšie pred koncom videí"
+    Show Up Next Prompt Description: "Ponúkne ďalšie video zo zoznamu skladieb alebo frontu, keď začne záverečná obrazovka alebo outro"
     Lights Off: Zhasnúť
     Mirror Video: "Zrkadliť video"
     Swipe Gestures:
@@ -2743,6 +2759,7 @@ Tooltips:
     Rate Videos: "Zobrazuje pri videách a príspevkoch tlačidlá Páči sa mi a Nepáči sa mi. Aby sa zobrazilo vaše hodnotenie, každé otvorené video sa vyhľadá na YouTube s vaším účtom, takže YouTube zistí, ktoré videá otvárate, aj keď sa nepridajú do histórie pozerania. Hodnotenia príspevkov sa nevyhľadávajú, takže sa zobrazia len tie, ktoré zadáte tu."
     Play With Account: "Keď YouTube odmietne prehrať video bez prihlásenia, napríklad pre blokovanie IP adresy, overenie „nie som robot“ alebo vekové obmedzenie, OpenTubeX si ho hneď vyžiada znova s vaším účtom namiesto toho, aby ponúkol opakovanie pokusu s ním. YouTube sa potom dozvie, ktoré z týchto videí prehrávate, aj keď sa nepridávajú do vašej histórie pozerania."
   General Settings:
+    Translate Automatically: "Každý preklad je požiadavka na YouTube. Automatické prekladanie ich odosiela oveľa viac, takže je pravdepodobnejšie, že YouTube dočasne obmedzí požiadavky z vášho pripojenia."
     Invidious Instance Credentials: 'Potrebné len vtedy, keď inštancia vyžaduje používateľské meno a heslo. Ukladajú sa len v tomto zariadení a odosielajú sa len tejto inštancii.'
     Reply Notifications: "OpenTubeX kontroluje, či na komentáre, ktoré sledujete, pribudli nové odpovede. Upozorní vás aj vtedy, keď autor dá srdiečko niektorému z vašich komentárov. Komentár zostáva sledovaný, kým neuplynie 30 dní bez nových odpovedí, srdiečok alebo jeho otvorenia. Sledovať možno najviac 50 komentárov naraz, takže keď začnete sledovať ďalšie, prestanú sa sledovať tie, ktoré boli najdlhšie neaktívne. Ľubovoľný komentár môžete sledovať pomocou tlačidla so zvončekom vedľa neho."
     Built-in Streams: |
@@ -3023,7 +3040,9 @@ Downloads:
   Available Offline: Dostupné offline
   Remove File: Odstrániť súbor
   Remove File Confirmation: Odstrániť stiahnutý súbor?
-  Remove File Warning: Súbor „{title}“ sa presunie do koša zariadenia.
+  Remove File Choice: Presuňte „{title}“ do koša zariadenia, odkiaľ ho môžete obnoviť, alebo ho natrvalo odstráňte.
+  Move to Trash: Presunúť do koša
+  Delete Permanently: Natrvalo odstrániť
   File Not Found: Stiahnutý súbor sa nepodarilo nájsť.
   Files Missing: Stiahnutý súbor už nie je dostupný v súborovom systéme. | Stiahnuté súbory už nie sú dostupné v súborovom systéme. | Stiahnuté súbory už nie sú dostupné v súborovom systéme.
   Files Available: 'Dostupných stiahnutých súborov: {available} z {total}.'
@@ -3315,6 +3334,7 @@ Intel Build on Apple Silicon: 'Používate verziu pre Intel na Macu s Apple sili
 Download for Apple Silicon: 'Stiahnuť pre Apple silicon'
 x64 Build on Windows on Arm: 'Používate verziu x64 na počítači s Windows a procesorom Arm, preto aplikácia beží pomalšie. Namiesto nej nainštalujte verziu Arm64.'
 Download for Arm64: 'Stiahnuť pre Arm64'
+Outdated WebView: 'Android System WebView {version} je pre OpenTubeX príliš starý, takže časti aplikácie môžu vyzerať pokazene alebo nefungovať. Aktualizujte Android System WebView na verziu {minimum} alebo novšiu, prípadne v Možnostiach pre vývojárov vyberte novšiu implementáciu WebView.'
 Digital Wellbeing:
   Watch time limit almost reached: "Zostáva {duration} do vášho denného limitu času sledovania"
   Shorts limit almost reached: "Zostáva {duration} do vášho denného limitu krátkych videí"

@@ -183,6 +183,8 @@ Home Page:
   Hide saved favorites and Watch Later: Sevimlilər və Sonra bax
   Hide saved all playlists: Bütün pleylistlər
   Hide saved videos description: Saxlanmış videolar tövsiyələrinizə təsir etməyə davam edir.
+  Hide music: "Musiqini gizlət"
+  Hide music description: "Mahnıları və musiqi videolarını, o cümlədən YouTube Music-də dinlədiklərinizə görə YouTube-un təklif etdiklərini gizlədir."
   Related to: "{title} ilə əlaqəli"
   More from: "{channel} kanalından daha çox"
   Matches interest: "{topic} mövzusuna marağınıza uyğundur"
@@ -245,6 +247,9 @@ Subscriptions:
   Newest First: Əvvəlcə ən yeni
   Oldest First: Əvvəlcə ən köhnə
   RSS Feeds:
+    Feed: Axın
+    All Feeds: Bütün axınlar
+    Empty Feed Items: Bu axında hazırda heç bir element yoxdur.
     Load More Items: Daha çox element yüklə
     Refreshing: RSS lentləri yenilənir
     Tab: RSS
@@ -330,6 +335,11 @@ Feed:
   Cancel Refresh: Yeniləməni ləğv et
   Next Auto Refresh: 'Növbəti avtomatik yeniləmə: {date}'
 User Playlists:
+  Playlist Groups:
+    Ungrouped: "Qrupsuz"
+    Empty Group: "Bu qrupda pleylist yoxdur."
+    No Ungrouped Playlists: "Bütün pleylistlər qruplardadır."
+    Delete Prompt: "\"{groupName}\" qrupu silinsin? Onun pleylistləri silinməyəcək."
   Refresh Saved Playlists: 'Saxlanılmış pleylistləri yenilə'
   Saved Playlists Refresh Failed: 'Bəzi saxlanılmış pleylistləri yeniləmək mümkün olmadı.'
   Save: "Saxla"
@@ -667,6 +677,10 @@ Settings:
       Enable: Şərh tərcümələrini aktivləşdir
       Enable Description Translations: Təsvir tərcümələrini aktivləşdir
       Enable Post Translations: Post tərcümələrini aktivləşdir
+      Translate Automatically: Avtomatik tərcümə et
+      Auto-translate Comments: Şərhləri avtomatik tərcümə et
+      Auto-translate Descriptions: Təsvirləri avtomatik tərcümə et
+      Auto-translate Posts: Postları avtomatik tərcümə et
       Never Translate: Bu dillərdəki mətnləri heç vaxt tərcümə etmə
       Choose Language: Dil seçin
       Description: Tətbiq dilindəki mətnlər artıq istisna edilib. Oxuya bildiyiniz digər dilləri əlavə edin. Tərcümə edilməmiş video mətni və avtomatik dublyaj da bu siyahıdan istifadə edir.
@@ -997,6 +1011,8 @@ Settings:
       Tooltip: "Mobil internetdə və digər limitli şəbəkələrdə videolar bu və ya daha aşağı keyfiyyətlə başlayır. Pleyerdə yenə də daha yüksək keyfiyyət seçə bilərsiniz."
     Enable DLNA Casting: "DLNA yayımını aktivləşdir"
     Skip Unavailable Playlist Videos: "Pleylistdə əlçatan olmayan videoları keç"
+    Show Up Next Prompt: "Videolar bitmədən növbətini göstər"
+    Show Up Next Prompt Description: "Son ekran və ya final başlayanda pleylistin və ya növbənin növbəti videosunu təklif edir"
     Lights Off: İşıqları söndür
     Mirror Video: "Videonu güzgülə"
     Swipe Gestures:
@@ -2755,6 +2771,7 @@ Tooltips:
     Rate Videos: "Videolarda və paylaşımlarda bəyən və bəyənmə düymələrini göstərir. Qiymətləndirmənizi göstərmək üçün açdığınız hər video hesabınızla YouTube-da yoxlanılır, buna görə YouTube hansı videoları açdığınızı öyrənir, hətta onlar baxış tarixçənizə əlavə edilməsə belə. Paylaşımların qiymətləndirmələri yoxlanılmır, ona görə yalnız burada verdikləriniz göstərilir."
     Play With Account: "YouTube daxil olmadan videonu oynatmaqdan imtina etdikdə, məsələn, IP bloku, «robot deyiləm» yoxlaması və ya yaş məhdudiyyəti səbəbindən, OpenTubeX hesabla yenidən cəhd etməyi təklif etmək əvəzinə onu dərhal hesabınızla yenidən sorğulayır. Bu zaman YouTube bu videolardan hansılarını oynatdığınızı öyrənir, hətta onlar baxış tarixçənizə əlavə edilmədikdə belə."
   General Settings:
+    Translate Automatically: "Hər tərcümə YouTube-a göndərilən bir sorğudur. Avtomatik tərcümə daha çox sorğu göndərir və bu, YouTube-un bağlantınızdan gələn sorğuları müvəqqəti məhdudlaşdırması ehtimalını artırır."
     Invidious Instance Credentials: 'Yalnız nümunə istifadəçi adı və parol tələb etdikdə lazımdır. Onlar yalnız bu cihazda saxlanılır və yalnız bu nümunəyə göndərilir.'
     Reply Notifications: "OpenTubeX izlədiyiniz şərhləri yeni cavablar üçün yoxlayır. Müəllif şərhlərinizdən birinə ürək verdikdə də sizə bildirir. Şərh, yeni cavab, ürək olmadan və ya siz onu açmadan 30 gün keçənə qədər izlənilməyə davam edir. Eyni anda ən çoxu 50 şərh izlənilə bilər, ona görə də daha çoxunu izləsəniz, ən uzun müddət aktiv olmayanların izlənməsi dayandırılır. İstənilən şərhi yanındakı zəng düyməsi ilə izləyin."
     Built-in Streams: |
@@ -3035,7 +3052,9 @@ Downloads:
   Available Offline: Oflayn əlçatandır
   Remove File: Faylı sil
   Remove File Confirmation: Endirilmiş fayl silinsin?
-  Remove File Warning: Bu, "{title}" faylını cihazınızın zibil qutusuna köçürəcək.
+  Remove File Choice: '"{title}" faylını bərpa edə biləcəyiniz cihaz zibil qutusuna köçürün və ya həmişəlik silin.'
+  Move to Trash: Zibil qutusuna köçür
+  Delete Permanently: Həmişəlik sil
   File Not Found: Endirilmiş fayl tapılmadı.
   Files Missing: Endirilmiş fayl artıq fayl sistemində mövcud deyil. | Endirilmiş fayllar artıq fayl sistemində mövcud deyil.
   Files Available: '{total} endirilmiş fayldan {available} əlçatandır.'
@@ -3324,6 +3343,7 @@ Intel Build on Apple Silicon: 'Apple silicon olan Mac-da Intel versiyasından is
 Download for Apple Silicon: 'Apple silicon üçün endir'
 x64 Build on Windows on Arm: 'Arm prosessorlu Windows kompüterində x64 versiyasından istifadə edirsiniz, buna görə tətbiq daha yavaş işləyir. Əvəzində Arm64 versiyasını quraşdırın.'
 Download for Arm64: 'Arm64 üçün endir'
+Outdated WebView: 'Android System WebView {version} OpenTubeX üçün çox köhnədir, buna görə tətbiqin bəzi hissələri pozulmuş görünə və ya işləməyə bilər. Android System WebView-u {minimum} və ya daha yeni versiyaya yeniləyin, ya da Tərtibatçı seçimlərində daha yeni WebView tətbiqini seçin.'
 Digital Wellbeing:
   Watch time limit almost reached: "Gündəlik baxış vaxtı limitinizə {duration} qalıb"
   Shorts limit almost reached: "Gündəlik Shorts limitinizə {duration} qalıb"

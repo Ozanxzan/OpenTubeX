@@ -183,6 +183,8 @@ Home Page:
   Hide saved favorites and Watch Later: Favorieten en Later bekijken
   Hide saved all playlists: Alle afspeellijsten
   Hide saved videos description: Opgeslagen video’s blijven je aanbevelingen bepalen.
+  Hide music: "Muziek verbergen"
+  Hide music description: "Verbergt nummers en muziekvideo’s, ook die YouTube voorstelt op basis van wat je luistert op YouTube Music."
   Related to: "Gerelateerd aan {title}"
   More from: "Meer van {channel}"
   Matches interest: "Past bij je interesse in {topic}"
@@ -247,6 +249,9 @@ Subscriptions:
   Posts:
     RSS Message: YouTube biedt geen RSS-feeds voor berichten. Schakel de instelling "{rssSetting}" uit om berichten te bekijken of schakel de instelling "{hideSetting}" in om dit tabblad te verbergen.
   RSS Feeds:
+    Feed: Feed
+    All Feeds: Alle feeds
+    Empty Feed Items: Deze feed bevat momenteel geen items.
     Load More Items: Meer items laden
     Refreshing: RSS-feeds vernieuwen
     Tab: RSS
@@ -330,6 +335,11 @@ Feed:
   Cancel Refresh: Vernieuwen annuleren
   Next Auto Refresh: 'Volgende automatische vernieuwing: {date}'
 User Playlists:
+  Playlist Groups:
+    Ungrouped: "Zonder groep"
+    Empty Group: "Deze groep bevat geen afspeellijsten."
+    No Ungrouped Playlists: "Elke afspeellijst zit in een groep."
+    Delete Prompt: "Groep ‘{groupName}’ verwijderen? De afspeellijsten in deze groep worden niet verwijderd."
   Refresh Saved Playlists: 'Opgeslagen afspeellijsten vernieuwen'
   Saved Playlists Refresh Failed: 'Sommige opgeslagen afspeellijsten konden niet worden vernieuwd.'
   Save: "Opslaan"
@@ -665,6 +675,10 @@ Settings:
       Enable: Vertaling van reacties inschakelen
       Enable Description Translations: Vertaling van beschrijvingen inschakelen
       Enable Post Translations: Vertaling van posts inschakelen
+      Translate Automatically: Automatisch vertalen
+      Auto-translate Comments: Reacties automatisch vertalen
+      Auto-translate Descriptions: Beschrijvingen automatisch vertalen
+      Auto-translate Posts: Posts automatisch vertalen
       Never Translate: Tekst nooit vertalen uit het
       Choose Language: Kies een taal
       Description: Tekst in de taal van de app is al uitgesloten. Voeg andere talen toe die je kunt lezen. Onvertaalde videotekst en automatische nasynchronisatie gebruiken deze lijst ook.
@@ -1002,6 +1016,8 @@ Settings:
       Tooltip: "Op mobiele data en andere netwerken met een datalimiet starten video's in deze kwaliteit of lager. Je kunt in de speler nog steeds een hogere kwaliteit kiezen."
     Enable DLNA Casting: "DLNA-casting inschakelen"
     Skip Unavailable Playlist Videos: "Niet-beschikbare video's in afspeellijsten overslaan"
+    Show Up Next Prompt: "Volgende tonen voordat video's eindigen"
+    Show Up Next Prompt Description: "Biedt de volgende video van een afspeellijst of de wachtrij aan wanneer het eindscherm of de outro begint"
     Lights Off: Lichten uit
     Mirror Video: "Video spiegelen"
     Swipe Gestures:
@@ -2811,6 +2827,7 @@ Tooltips:
     Sync Playlists: "Uw YouTube-afspeellijsten, ‘Later bekijken’ en ‘Video's die ik leuk vind’ verschijnen in ‘Jouw afspeellijsten’, en wijzigingen die u er hier in aanbrengt, worden ook op YouTube doorgevoerd. Ze worden niet gesynchroniseerd met uw andere apparaten en niet meegenomen wanneer u alle afspeellijsten exporteert of een back-up van uw gegevens maakt. Wanneer u dit uitschakelt of uitlogt, kunt u ze als gewone afspeellijsten op dit apparaat behouden. Hoe dan ook blijven ze op YouTube staan."
     Play With Account: "Als YouTube weigert een video zonder inloggen af te spelen, bijvoorbeeld door een IP-blokkade, een ‘ik ben geen robot’-controle of een leeftijdsbeperking, vraagt OpenTubeX deze meteen opnieuw op met je account, in plaats van aan te bieden het daarmee opnieuw te proberen. YouTube weet dan welke van deze video's je afspeelt, ook als ze niet aan je kijkgeschiedenis worden toegevoegd."
   General Settings:
+    Translate Automatically: "Elke vertaling is een verzoek aan YouTube. Automatisch vertalen verstuurt er veel meer, waardoor YouTube verzoeken van je verbinding eerder tijdelijk beperkt."
     Invidious Instance Credentials: 'Alleen nodig als de instantie om een gebruikersnaam en wachtwoord vraagt. Ze worden alleen op dit apparaat opgeslagen en alleen naar deze instantie verzonden.'
     Reply Notifications: "OpenTubeX controleert de reacties die je volgt op nieuwe antwoorden. Het laat je ook weten wanneer een maker een van je reacties een hartje geeft. Een reactie blijft gevolgd totdat er 30 dagen voorbijgaan zonder nieuwe antwoorden, hartjes of dat je de reactie opent. Maximaal 50 reacties blijven gevolgd, dus als je er meer volgt, stop je met het volgen van de reacties die het langst inactief zijn. Volg een reactie met de belknop ernaast."
     Built-in Streams: |
@@ -3095,7 +3112,9 @@ Downloads:
   Available Offline: Offline beschikbaar
   Remove File: Bestand verwijderen
   Remove File Confirmation: Gedownload bestand verwijderen?
-  Remove File Warning: Hiermee wordt "{title}" naar de prullenbak van je apparaat verplaatst.
+  Remove File Choice: Verplaats "{title}" naar de prullenbak van je apparaat, waar je het kunt herstellen, of verwijder het definitief.
+  Move to Trash: Naar prullenbak verplaatsen
+  Delete Permanently: Definitief verwijderen
   File Not Found: Het gedownloade bestand is niet gevonden.
   Files Missing: Het gedownloade bestand is niet meer beschikbaar in het bestandssysteem. | De gedownloade bestanden zijn niet meer beschikbaar in het bestandssysteem.
   Files Available: '{available} van {total} gedownloade bestanden zijn beschikbaar.'
@@ -3388,6 +3407,7 @@ Intel Build on Apple Silicon: 'Je gebruikt de Intel-versie op een Mac met Apple 
 Download for Apple Silicon: 'Downloaden voor Apple silicon'
 x64 Build on Windows on Arm: 'Je gebruikt de x64-versie op een Windows-pc met een Arm-processor, waardoor de app trager werkt. Installeer in plaats daarvan de Arm64-versie.'
 Download for Arm64: 'Downloaden voor Arm64'
+Outdated WebView: 'Android System WebView {version} is te oud voor OpenTubeX, waardoor delen van de app kapot kunnen lijken of niet werken. Werk Android System WebView bij naar versie {minimum} of nieuwer, of kies een nieuwere WebView-implementatie in de Ontwikkelaarsopties.'
 Digital Wellbeing:
   Watch time limit almost reached: "Nog {duration} tot je daglimiet voor kijktijd"
   Shorts limit almost reached: "Nog {duration} tot je daglimiet voor Shorts"

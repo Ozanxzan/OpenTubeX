@@ -183,6 +183,8 @@ Home Page:
   Hide saved favorites and Watch Later: מועדפים ולצפייה בהמשך
   Hide saved all playlists: כל רשימות הנגינה
   Hide saved videos description: סרטונים שמורים עדיין משפיעים על ההמלצות שלך.
+  Hide music: "הסתרת מוזיקה"
+  Hide music description: "מסתיר שירים וקליפים, כולל כאלה ש־YouTube מציע בעקבות ההאזנה שלך ב־YouTube Music."
   Related to: "קשור ל־{title}"
   More from: "עוד מאת {channel}"
   Matches interest: "תואם לעניין שלך בנושא {topic}"
@@ -247,6 +249,9 @@ Subscriptions:
   Posts:
     RSS Message: 'YouTube לא מספק עדכוני RSS לפוסטים. השביתו את ההגדרה "{rssSetting}" כדי לראות פוסטים, או הפעילו את ההגדרה "{hideSetting}" כדי להסתיר את הכרטיסייה הזאת.'
   RSS Feeds:
+    Feed: פיד
+    All Feeds: כל הפידים
+    Empty Feed Items: אין כרגע פריטים בפיד הזה.
     Load More Items: טעינת פריטים נוספים
     Refreshing: מרענן הזנות RSS
     Tab: RSS
@@ -330,6 +335,11 @@ Feed:
   Cancel Refresh: ביטול הרענון
   Next Auto Refresh: 'הרענון האוטומטי הבא: {date}'
 User Playlists:
+  Playlist Groups:
+    Ungrouped: "ללא קבוצה"
+    Empty Group: "אין רשימות נגינה בקבוצה הזו."
+    No Ungrouped Playlists: "כל רשימות הנגינה נמצאות בקבוצות."
+    Delete Prompt: "למחוק את הקבוצה „{groupName}”? רשימות הנגינה שבה לא יימחקו."
   Refresh Saved Playlists: 'רענון רשימות ההשמעה השמורות'
   Saved Playlists Refresh Failed: 'לא ניתן היה לרענן חלק מרשימות ההשמעה השמורות.'
   Save: "שמירה"
@@ -665,6 +675,10 @@ Settings:
       Enable: הפעלת תרגום תגובות
       Enable Description Translations: הפעלת תרגום תיאורים
       Enable Post Translations: הפעלת תרגום פוסטים
+      Translate Automatically: תרגום אוטומטי
+      Auto-translate Comments: תרגום אוטומטי של תגובות
+      Auto-translate Descriptions: תרגום אוטומטי של תיאורים
+      Auto-translate Posts: תרגום אוטומטי של פוסטים
       Never Translate: לא לתרגם טקסט בשפה
       Choose Language: בחירת שפה
       Description: טקסט בשפת היישום ממילא אינו מתורגם. אפשר להוסיף שפות אחרות שביכולתך לקרוא. גם טקסט סרטונים ללא תרגום ודיבוב אוטומטי משתמשים ברשימה הזו.
@@ -1002,6 +1016,8 @@ Settings:
       Tooltip: "בחבילת גלישה סלולרית וברשתות אחרות עם הגבלת נתונים, סרטונים מתחילים באיכות זו או נמוכה ממנה. עדיין אפשר לבחור איכות גבוהה יותר בנגן."
     Enable DLNA Casting: "הפעלת שידור DLNA"
     Skip Unavailable Playlist Videos: "דילוג על סרטונים לא זמינים ברשימות השמעה"
+    Show Up Next Prompt: "הצגת הסרטון הבא לפני סיום הסרטונים"
+    Show Up Next Prompt Description: "מציע את הסרטון הבא מרשימת ההשמעה או מהתור כשמסך הסיום או קטע הסיום מתחילים"
     Lights Off: כיבוי אורות
     Mirror Video: "היפוך הסרטון"
     Swipe Gestures:
@@ -2802,6 +2818,7 @@ Tooltips:
     Sync Playlists: "רשימות הנגינה שלך ב־YouTube, „לצפייה בהמשך” ו„סרטונים שאהבתי” מופיעים ב„רשימות הנגינה שלך”, ושינויים שנעשים בהם כאן מתבצעים גם ב־YouTube. הם לא מסונכרנים למכשירים האחרים שלך ולא נכללים כשמייצאים את כל רשימות הנגינה או מגבים את הנתונים שלך. כשמכבים את האפשרות או יוצאים מהחשבון, אפשר לשמור אותם במכשיר הזה כרשימות נגינה רגילות. בכל מקרה, הם נשארים ב־YouTube."
     Play With Account: "כאשר YouTube מסרב להפעיל סרטון ללא כניסה לחשבון, למשל בגלל חסימת IP, בדיקת „אני לא רובוט” או הגבלת גיל, OpenTubeX מבקש אותו שוב מיד עם החשבון שלך, במקום להציע ניסיון חוזר איתו. כך YouTube יודע אילו מהסרטונים האלה הופעלו, גם כשהם לא נוספים להיסטוריית הצפייה."
   General Settings:
+    Translate Automatically: "כל תרגום הוא בקשה ל־YouTube. תרגום אוטומטי שולח הרבה יותר בקשות, ולכן גדל הסיכוי ש־YouTube יגביל זמנית בקשות מהחיבור שלך."
     Invidious Instance Credentials: 'נחוץ רק אם המופע מבקש שם משתמש וסיסמה. הם נשמרים רק במכשיר הזה ונשלחים רק למופע הזה.'
     Reply Notifications: "OpenTubeX בודק אם יש תשובות חדשות לתגובות שאתה עוקב אחריהן. הוא גם מודיע לך כשיוצר נותן לב לאחת מהתגובות שלך. תגובה נשארת במעקב עד שחולפים 30 יום בלי תשובות חדשות, לבבות חדשים או פתיחה שלה על ידיך. עד 50 תגובות נשארות במעקב, ולכן מעקב אחר תגובות נוספות מפסיק את המעקב אחר אלה שלא הייתה בהן פעילות הכי הרבה זמן. עקוב אחר כל תגובה באמצעות כפתור הפעמון שלידה."
     Built-in Streams: |
@@ -3086,7 +3103,9 @@ Downloads:
   Available Offline: זמין במצב לא מקוון
   Remove File: הסרת קובץ
   Remove File Confirmation: להסיר את הקובץ שהורד?
-  Remove File Warning: פעולה זו תעביר את "{title}" לאשפה במכשיר.
+  Remove File Choice: העבירו את "{title}" לאשפה במכשיר, שממנה אפשר לשחזר אותו, או מחקו אותו לצמיתות.
+  Move to Trash: העברה לאשפה
+  Delete Permanently: מחיקה לצמיתות
   File Not Found: הקובץ שהורד לא נמצא.
   Files Missing: הקובץ שהורד אינו זמין עוד במערכת הקבצים. | הקבצים שהורדו אינם זמינים עוד במערכת הקבצים. | הקבצים שהורדו אינם זמינים עוד במערכת הקבצים.
   Files Available: '{available} מתוך {total} קבצים שהורדו זמינים.'
@@ -3379,6 +3398,7 @@ Intel Build on Apple Silicon: 'אתם משתמשים בגרסת Intel ב־Mac ע
 Download for Apple Silicon: 'הורדה עבור Apple silicon'
 x64 Build on Windows on Arm: 'אתם משתמשים בגרסת x64 במחשב Windows עם מעבד Arm, ולכן היישום פועל לאט יותר. התקינו במקומה את גרסת Arm64.'
 Download for Arm64: 'הורדה עבור Arm64'
+Outdated WebView: 'Android System WebView {version} ישן מדי עבור OpenTubeX, ולכן חלקים מהאפליקציה עלולים להיראות שבורים או לא לעבוד. יש לעדכן את Android System WebView לגרסה {minimum} ומעלה, או לבחור הטמעת WebView חדשה יותר באפשרויות למפתחים.'
 Digital Wellbeing:
   Watch time limit almost reached: "נותרו {duration} עד למגבלת זמן הצפייה היומית"
   Shorts limit almost reached: "נותרו {duration} עד למגבלת ה־Shorts היומית"

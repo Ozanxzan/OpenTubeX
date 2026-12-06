@@ -39,6 +39,8 @@ Home Page:
   Hide saved favorites and Watch Later: Ulubione i Do obejrzenia
   Hide saved all playlists: Wszystkie playlisty
   Hide saved videos description: Zapisane filmy nadal wpływają na Twoje rekomendacje.
+  Hide music: "Ukryj muzykę"
+  Hide music description: "Ukrywa utwory i teledyski, w tym te, które YouTube proponuje na podstawie Twojego słuchania w YouTube Music."
   Related to: "Powiązane z {title}"
   More from: "Więcej od {channel}"
   Matches interest: "Pasuje do Twojego zainteresowania tematem {topic}"
@@ -88,6 +90,9 @@ Subscriptions:
   Show Tabbed View: Pokaż widok kart
   Show Combined View: Pokaż widok łączny
   RSS Feeds:
+    Feed: Kanał
+    All Feeds: Wszystkie kanały
+    Empty Feed Items: Ten kanał nie ma obecnie żadnych elementów.
     Load More Items: Wczytaj więcej elementów
     Refreshing: Odświeżanie kanałów RSS
     Tab: RSS
@@ -168,6 +173,11 @@ Trending:
 Most Popular Feed Empty: Kanał „Najpopularniejsze” tej instancji Invidious jest pusty.
 Most Popular Load Error: "Nie udało się wczytać kanału „Najpopularniejsze”."
 User Playlists:
+  Playlist Groups:
+    Ungrouped: "Bez grupy"
+    Empty Group: "Ta grupa nie zawiera playlist."
+    No Ungrouped Playlists: "Każda playlista należy do grupy."
+    Delete Prompt: "Usunąć grupę „{groupName}”? Jej playlisty nie zostaną usunięte."
   Refresh Saved Playlists: 'Odśwież zapisane playlisty'
   Saved Playlists Refresh Failed: 'Nie udało się odświeżyć niektórych zapisanych playlist.'
   Save: "Zapisz"
@@ -407,6 +417,10 @@ Settings:
       Enable: Włącz tłumaczenie komentarzy
       Enable Description Translations: Włącz tłumaczenie opisów
       Enable Post Translations: Włącz tłumaczenie wpisów
+      Translate Automatically: Tłumacz automatycznie
+      Auto-translate Comments: Automatycznie tłumacz komentarze
+      Auto-translate Descriptions: Automatycznie tłumacz opisy
+      Auto-translate Posts: Automatycznie tłumacz wpisy
       Never Translate: Nigdy nie tłumacz tekstu w języku
       Choose Language: Wybierz język
       Description: Tekst w języku aplikacji jest już pomijany. Dodaj pozostałe języki, które rozumiesz. Z tej listy korzystają też nieprzetłumaczony tekst filmów i automatyczny dubbing.
@@ -653,6 +667,8 @@ Settings:
       Tooltip: "W mobilnej transmisji danych i innych sieciach z pomiarem użycia danych filmy zaczynają się w tej lub niższej jakości. Nadal możesz wybrać wyższą jakość w odtwarzaczu."
     Enable DLNA Casting: "Włącz przesyłanie DLNA"
     Skip Unavailable Playlist Videos: "Pomijaj niedostępne filmy na playlistach"
+    Show Up Next Prompt: "Pokazuj Następne przed końcem filmów"
+    Show Up Next Prompt Description: "Proponuje następny film z playlisty lub kolejki, gdy zaczyna się ekran końcowy lub zakończenie"
     Lights Off: Zgaś światło
     Mirror Video: "Odbicie lustrzane wideo"
     Swipe Gestures:
@@ -1972,6 +1988,7 @@ Tooltips:
     Rate Videos: "Pokazuje przy filmach i postach przyciski Podoba mi się i Nie podoba mi się. Aby pokazać Twoją ocenę, każdy otwarty film jest sprawdzany w YouTube przy użyciu Twojego konta, więc YouTube wie, które filmy otwierasz, nawet jeśli nie są dodawane do historii oglądania. Oceny postów nie są sprawdzane, więc widać tylko te, które wystawisz tutaj."
     Play With Account: "Gdy YouTube odmawia odtworzenia filmu bez zalogowania, na przykład z powodu blokady adresu IP, weryfikacji „nie jestem robotem” lub ograniczenia wiekowego, OpenTubeX od razu ponownie żąda go za pomocą Twojego konta, zamiast proponować ponowną próbę z jego użyciem. YouTube dowiaduje się wtedy, które z tych filmów odtwarzasz, nawet jeśli nie są dodawane do Twojej historii oglądania."
   General Settings:
+    Translate Automatically: "Każde tłumaczenie to żądanie wysyłane do YouTube. Automatyczne tłumaczenie wysyła ich znacznie więcej, przez co YouTube może z większym prawdopodobieństwem tymczasowo ograniczyć żądania z Twojego połączenia."
     Invidious Instance Credentials: 'Potrzebne tylko wtedy, gdy instancja wymaga nazwy użytkownika i hasła. Są przechowywane tylko na tym urządzeniu i wysyłane tylko do tej instancji.'
     Reply Notifications: "OpenTubeX sprawdza, czy pod obserwowanymi komentarzami pojawiły się nowe odpowiedzi. Powiadamia też, gdy twórca da serduszko jednemu z Twoich komentarzy. Komentarz pozostaje obserwowany, dopóki nie minie 30 dni bez nowych odpowiedzi, serduszek ani otwarcia go przez Ciebie. Obserwować można jednocześnie do 50 komentarzy, więc obserwowanie kolejnych kończy obserwowanie tych, które były nieaktywne najdłużej. Obserwuj dowolny komentarz za pomocą przycisku z dzwonkiem obok niego."
     Built-in Streams: |
@@ -2191,7 +2208,9 @@ Downloads:
   Available Offline: Dostępne offline
   Remove File: Usuń plik
   Remove File Confirmation: Usunąć pobrany plik?
-  Remove File Warning: Plik „{title}” zostanie przeniesiony do kosza na tym urządzeniu.
+  Remove File Choice: Przenieś „{title}” do kosza na urządzeniu, skąd możesz go przywrócić, albo usuń go trwale.
+  Move to Trash: Przenieś do kosza
+  Delete Permanently: Usuń trwale
   File Not Found: Nie znaleziono pobranego pliku.
   Files Missing: Pobrany plik nie jest już dostępny w systemie plików. | Pobrane pliki nie są już dostępne w systemie plików. | Pobrane pliki nie są już dostępne w systemie plików.
   Files Available: 'Dostępnych pobranych plików: {available} z {total}.'
@@ -2562,6 +2581,7 @@ Intel Build on Apple Silicon: 'Używasz wersji dla procesorów Intel na Macu z A
 Download for Apple Silicon: 'Pobierz dla Apple silicon'
 x64 Build on Windows on Arm: 'Używasz wersji x64 na komputerze z systemem Windows i procesorem Arm, więc aplikacja działa wolniej. Zainstaluj zamiast niej wersję Arm64.'
 Download for Arm64: 'Pobierz dla Arm64'
+Outdated WebView: 'Android System WebView {version} jest za stary dla OpenTubeX, więc części aplikacji mogą wyglądać nieprawidłowo lub nie działać. Zaktualizuj Android System WebView do wersji {minimum} lub nowszej albo wybierz nowszą implementację WebView w Opcjach programisty.'
 Chapters:
   Auto-generated: Te rozdziały zostały wygenerowane automatycznie
   Loop Chapter: 'Zapętl rozdział: {chapter}'

@@ -183,6 +183,8 @@ Home Page:
   Hide saved favorites and Watch Later: Favoritos e Ver máis tarde
   Hide saved all playlists: Todas as listaxes de reprodución
   Hide saved videos description: Os vídeos gardados seguen influíndo nas túas recomendacións.
+  Hide music: "Ocultar a música"
+  Hide music description: "Oculta cancións e vídeos musicais, incluídos os que YouTube suxire polo que escoitas en YouTube Music."
   Related to: "Relacionado con {title}"
   More from: "Máis de {channel}"
   Matches interest: "Coincide co teu interese en {topic}"
@@ -247,6 +249,9 @@ Subscriptions:
   Posts:
     RSS Message: 'YouTube non fornece fontes RSS para as publicacións. Desactiva a opción "{rssSetting}" para ver as publicacións ou activa "{hideSetting}" para ocultar esta lapela.'
   RSS Feeds:
+    Feed: Fonte
+    All Feeds: Todas as fontes
+    Empty Feed Items: Esta fonte non ten ningún elemento polo momento.
     Load More Items: Cargar máis elementos
     Refreshing: Actualizando as fontes RSS
     Tab: RSS
@@ -330,6 +335,11 @@ Feed:
   Cancel Refresh: Cancelar a actualización
   Next Auto Refresh: 'Seguinte actualización automática: {date}'
 User Playlists:
+  Playlist Groups:
+    Ungrouped: "Sen grupo"
+    Empty Group: "Este grupo non ten listaxes de reprodución."
+    No Ungrouped Playlists: "Todas as listaxes de reprodución están nun grupo."
+    Delete Prompt: "Queres eliminar o grupo \"{groupName}\"? As súas listaxes de reprodución non se eliminan."
   Refresh Saved Playlists: 'Actualizar as listas de reprodución gardadas'
   Saved Playlists Refresh Failed: 'Non se puideron actualizar algunhas listas de reprodución gardadas.'
   Save: "Gardar"
@@ -665,6 +675,10 @@ Settings:
       Enable: Activar a tradución dos comentarios
       Enable Description Translations: Activar a tradución das descricións
       Enable Post Translations: Activar a tradución das publicacións
+      Translate Automatically: Traducir automaticamente
+      Auto-translate Comments: Traducir os comentarios automaticamente
+      Auto-translate Descriptions: Traducir as descricións automaticamente
+      Auto-translate Posts: Traducir as publicacións automaticamente
       Never Translate: Non traducir nunca o texto en
       Choose Language: Escolle un idioma
       Description: O texto no idioma da aplicación xa está excluído. Engade calquera outro idioma que saibas ler. O texto dos vídeos sen traducir e as dobraxes automáticas tamén usan esta lista.
@@ -1002,6 +1016,8 @@ Settings:
       Tooltip: "Con datos móbiles e outras redes con límite de datos, os vídeos comezan con esta calidade ou unha inferior. Aínda podes escoller unha calidade máis alta no reprodutor."
     Enable DLNA Casting: "Activar a transmisión DLNA"
     Skip Unavailable Playlist Videos: "Omitir vídeos non dispoñibles nas listas de reprodución"
+    Show Up Next Prompt: "Mostrar o seguinte antes de que rematen os vídeos"
+    Show Up Next Prompt Description: "Ofrece o seguinte vídeo dunha lista de reprodución ou da cola cando comeza a pantalla final ou o peche"
     Lights Off: Luces apagadas
     Mirror Video: "Espellar o vídeo"
     Swipe Gestures:
@@ -2805,6 +2821,7 @@ Tooltips:
     Sync Playlists: "As túas listas de reprodución de YouTube, «Ver máis tarde» e «Vídeos que me gustan» aparecen en «As túas listaxes de reprodución», e os cambios que fagas nelas aquí tamén se fan en YouTube. Non se sincronizan cos teus outros dispositivos nin se inclúen cando exportas todas as listas de reprodución ou fas unha copia de seguranza dos teus datos. Cando desactivas isto ou pechas sesión, podes conservalas neste dispositivo como listas de reprodución normais. En calquera caso, seguen en YouTube."
     Play With Account: "Cando YouTube se nega a reproducir un vídeo sen iniciar sesión, por exemplo por un bloqueo de IP, unha comprobación de «non son un robot» ou unha restrición de idade, OpenTubeX volve solicitalo de inmediato coa túa conta, en lugar de ofrecerche tentalo de novo con ela. Así, YouTube sabe cales destes vídeos reproduces, aínda que non se engadan ao teu historial de reprodución."
   General Settings:
+    Translate Automatically: "Cada tradución é unha solicitude a YouTube. A tradución automática envía moitas máis, o que fai máis probable que YouTube limite temporalmente as solicitudes da túa conexión."
     Invidious Instance Credentials: 'Só é necesario se a instancia pide un nome de usuario e un contrasinal. Só se gardan neste dispositivo e só se envían a esta instancia.'
     Reply Notifications: "OpenTubeX comproba se os comentarios que segues teñen respostas novas. Tamén che avisa cando un creador pon un corazón nun dos teus comentarios. Un comentario segue sendo seguido ata que pasan 30 días sen respostas novas, corazóns nin que o abras. Pódense seguir ata 50 comentarios á vez, polo que, se segues máis, deixas de seguir os que levan máis tempo inactivos. Segue calquera comentario co botón da campá que hai ao lado."
     Built-in Streams: |
@@ -3087,7 +3104,9 @@ Downloads:
   Available Offline: Dispoñible sen conexión
   Remove File: Eliminar o ficheiro
   Remove File Confirmation: Queres eliminar o ficheiro descargado?
-  Remove File Warning: Isto moverá «{title}» ao lixo do dispositivo.
+  Remove File Choice: Move «{title}» ao lixo do dispositivo, onde podes restauralo, ou elimínao de forma permanente.
+  Move to Trash: Mover ao lixo
+  Delete Permanently: Eliminar permanentemente
   File Not Found: Non se atopou o ficheiro descargado.
   Files Missing: O ficheiro descargado xa non está dispoñible no sistema de ficheiros. | Os ficheiros descargados xa non están dispoñibles no sistema de ficheiros.
   Files Available: 'Están dispoñibles {available} de {total} ficheiros descargados.'
@@ -3380,6 +3399,7 @@ Intel Build on Apple Silicon: 'Estás a usar a versión para Intel nun Mac con A
 Download for Apple Silicon: 'Descargar para Apple silicon'
 x64 Build on Windows on Arm: 'Estás a usar a versión x64 nun PC con Windows e procesador Arm, polo que a aplicación vai máis lenta. Instala a versión Arm64.'
 Download for Arm64: 'Descargar para Arm64'
+Outdated WebView: 'Android System WebView {version} é demasiado antigo para OpenTubeX, polo que algunhas partes da aplicación poden verse mal ou non funcionar. Actualiza Android System WebView á versión {minimum} ou posterior, ou escolle unha implementación de WebView máis recente nas Opcións de programador.'
 Digital Wellbeing:
   Watch time limit almost reached: "Quédanche {duration} do teu límite diario de tempo de visualización"
   Shorts limit almost reached: "Quédanche {duration} do teu límite diario de vídeos curtos"

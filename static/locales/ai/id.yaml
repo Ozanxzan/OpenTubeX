@@ -183,6 +183,8 @@ Home Page:
   Hide saved favorites and Watch Later: Favorit dan Tonton Nanti
   Hide saved all playlists: Semua daftar putar
   Hide saved videos description: Video tersimpan tetap memengaruhi rekomendasi Anda.
+  Hide music: "Sembunyikan musik"
+  Hide music description: "Menyembunyikan lagu dan video musik, termasuk yang disarankan YouTube karena aktivitas mendengarkan Anda di YouTube Music."
   Related to: "Terkait dengan {title}"
   More from: "Lainnya dari {channel}"
   Matches interest: "Sesuai minat Anda pada {topic}"
@@ -245,6 +247,9 @@ Subscriptions:
   Newest First: Terbaru dahulu
   Oldest First: Terlama dahulu
   RSS Feeds:
+    Feed: Umpan
+    All Feeds: Semua umpan
+    Empty Feed Items: Umpan ini saat ini tidak memiliki item.
     Load More Items: Muat lebih banyak item
     Refreshing: Menyegarkan feed RSS
     Tab: RSS
@@ -328,6 +333,11 @@ Feed:
   Cancel Refresh: Batalkan pembaruan
   Next Auto Refresh: 'Pembaruan otomatis berikutnya: {date}'
 User Playlists:
+  Playlist Groups:
+    Ungrouped: "Tanpa grup"
+    Empty Group: "Grup ini tidak memiliki daftar putar."
+    No Ungrouped Playlists: "Setiap daftar putar ada di dalam grup."
+    Delete Prompt: "Hapus grup \"{groupName}\"? Daftar putar di dalamnya tidak dihapus."
   Refresh Saved Playlists: 'Perbarui playlist tersimpan'
   Saved Playlists Refresh Failed: 'Beberapa playlist tersimpan tidak dapat diperbarui.'
   Save: "Simpan"
@@ -661,6 +671,10 @@ Settings:
       Enable: Aktifkan terjemahan komentar
       Enable Description Translations: Aktifkan terjemahan deskripsi
       Enable Post Translations: Aktifkan terjemahan postingan
+      Translate Automatically: Terjemahkan otomatis
+      Auto-translate Comments: Terjemahkan komentar secara otomatis
+      Auto-translate Descriptions: Terjemahkan deskripsi secara otomatis
+      Auto-translate Posts: Terjemahkan postingan secara otomatis
       Never Translate: Jangan terjemahkan teks berbahasa
       Choose Language: Pilih bahasa
       Description: Teks dalam bahasa aplikasi sudah dikecualikan. Tambahkan bahasa lain yang dapat Anda baca. Teks video tanpa terjemahan dan sulih suara otomatis juga menggunakan daftar ini.
@@ -998,6 +1012,8 @@ Settings:
       Tooltip: "Pada data seluler dan jaringan terukur lainnya, video dimulai dengan kualitas ini atau lebih rendah. Anda tetap dapat memilih kualitas yang lebih tinggi di pemutar."
     Enable DLNA Casting: "Aktifkan transmisi DLNA"
     Skip Unavailable Playlist Videos: "Lewati video yang tidak tersedia dalam daftar putar"
+    Show Up Next Prompt: "Tampilkan Berikutnya sebelum video berakhir"
+    Show Up Next Prompt Description: "Menawarkan video berikutnya dari playlist atau antrean saat layar akhir atau outro dimulai"
     Lights Off: Matikan lampu
     Mirror Video: "Cerminkan video"
     Swipe Gestures:
@@ -2770,6 +2786,7 @@ Tooltips:
     Sync Playlists: "Daftar putar YouTube Anda, “Tonton Nanti”, dan “Video yang disukai” muncul di “Daftar Putar Anda”, dan perubahan yang Anda buat padanya di sini juga diterapkan di YouTube. Semuanya tidak diselaraskan ke perangkat Anda yang lain dan tidak disertakan saat Anda mengekspor semua daftar putar atau mencadangkan data Anda. Saat Anda menonaktifkan ini atau keluar, Anda dapat menyimpannya di perangkat ini sebagai daftar putar biasa. Apa pun pilihannya, semuanya tetap ada di YouTube."
     Play With Account: "Saat YouTube menolak memutar video tanpa masuk, misalnya karena blokir IP, pemeriksaan “bukan robot”, atau batasan usia, OpenTubeX langsung memintanya lagi dengan akun Anda, alih-alih menawarkan untuk mencoba lagi dengan akun tersebut. YouTube kemudian mengetahui video mana saja yang Anda putar, bahkan saat video tersebut tidak ditambahkan ke riwayat tontonan Anda."
   General Settings:
+    Translate Automatically: "Setiap terjemahan adalah permintaan ke YouTube. Menerjemahkan secara otomatis mengirim jauh lebih banyak permintaan, sehingga YouTube lebih mungkin membatasi sementara permintaan dari koneksi Anda."
     Invidious Instance Credentials: 'Hanya diperlukan jika instans meminta nama pengguna dan kata sandi. Keduanya hanya disimpan di perangkat ini dan hanya dikirim ke instans ini.'
     Reply Notifications: "OpenTubeX memeriksa balasan baru pada komentar yang Anda pantau. OpenTubeX juga memberi tahu Anda saat kreator memberi hati pada salah satu komentar Anda. Komentar tetap dipantau sampai 30 hari berlalu tanpa balasan baru, hati baru, atau Anda membukanya. Maksimal 50 komentar tetap dipantau, jadi jika Anda memantau lebih banyak, komentar yang paling lama tidak aktif akan berhenti dipantau. Pantau komentar mana pun dengan tombol lonceng di sebelahnya."
     Built-in Streams: |
@@ -3050,7 +3067,9 @@ Downloads:
   Available Offline: Tersedia luring
   Remove File: Hapus Berkas
   Remove File Confirmation: Hapus berkas yang diunduh?
-  Remove File Warning: Tindakan ini akan memindahkan "{title}" ke tempat sampah perangkat.
+  Remove File Choice: Pindahkan "{title}" ke tempat sampah perangkat agar dapat dipulihkan, atau hapus secara permanen.
+  Move to Trash: Pindahkan ke Tempat Sampah
+  Delete Permanently: Hapus Permanen
   File Not Found: Berkas yang diunduh tidak dapat ditemukan.
   Files Missing: Berkas yang diunduh tidak lagi tersedia di sistem berkas.
   Files Available: '{available} dari {total} berkas unduhan tersedia.'
@@ -3342,6 +3361,7 @@ Intel Build on Apple Silicon: 'Anda menggunakan versi Intel di Mac dengan Apple 
 Download for Apple Silicon: 'Unduh untuk Apple silicon'
 x64 Build on Windows on Arm: 'Anda menggunakan versi x64 di PC Windows dengan prosesor Arm, sehingga aplikasi berjalan lebih lambat. Pasang versi Arm64 sebagai gantinya.'
 Download for Arm64: 'Unduh untuk Arm64'
+Outdated WebView: 'Android System WebView {version} terlalu lama untuk OpenTubeX, sehingga beberapa bagian aplikasi mungkin terlihat rusak atau tidak berfungsi. Perbarui Android System WebView ke versi {minimum} atau yang lebih baru, atau pilih implementasi WebView yang lebih baru di Opsi developer.'
 Digital Wellbeing:
   Watch time limit almost reached: "Tersisa {duration} dari batas waktu tonton harian Anda"
   Shorts limit almost reached: "Tersisa {duration} dari batas Shorts harian Anda"

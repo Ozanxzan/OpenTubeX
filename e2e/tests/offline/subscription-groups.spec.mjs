@@ -75,8 +75,9 @@ test.describe('creating subscription groups', () => {
     await create.click()
     await expect(editor).toBeHidden()
 
-    // The new group is selected right away
+    // The new group is selected right away, and its tab takes the focus from the removed heading button
     await expect(groups(page).getByRole('tab', { name: 'Music' })).toHaveAttribute('aria-selected', 'true')
+    await expect(groups(page).getByRole('tab', { name: 'Music' })).toBeFocused()
     await expect(channelNames(page)).toHaveText(['Alpha Channel', 'Gamma Channel'])
     expect(await storedGroups(page)).toEqual([
       { id: expect.any(String), name: 'Music', channelIds: [ALPHA, GAMMA] }
@@ -98,6 +99,23 @@ test.describe('creating subscription groups', () => {
     await expect(groups(page).getByRole('tab', { name: 'Music' })).toHaveAttribute('aria-selected', 'true')
     await expect(feedVideo(page, 'Beta Channel upload')).toBeHidden()
   })
+
+  test('leaves the channels most of the height on a phone turned sideways', async ({ app, page }) => {
+    await goTo(page, 'subscribedchannels')
+    await setWindowSize(app, page, { width: 915, height: 412 })
+    await page.getByRole('button', { name: 'New Group' }).click()
+    const editor = page.getByRole('dialog', { name: 'New Group' })
+    const scroller = editor.locator('.promptContentScroller')
+    const firstChannel = editor.getByRole('checkbox', { name: 'Alpha Channel' })
+
+    // The fields share a row, so the first channel shows without scrolling
+    await expect.poll(async () => {
+      const [scrollerBox, channelBox] = await Promise.all([scroller.boundingBox(), firstChannel.boundingBox()])
+      return channelBox.y + channelBox.height <= scrollerBox.y + scrollerBox.height
+    }).toBe(true)
+    expect(await scroller.evaluate(element => element.clientHeight >= Math.min(element.scrollHeight, innerHeight * 0.4))).toBe(true)
+  })
+
   test('creates the first group with a channel from its subscription settings', async ({ page }) => {
     await goTo(page, 'subscribedchannels')
     const toggle = page.locator('.channel', { hasText: 'Beta Channel' }).locator('.profileDropdownToggle')
@@ -334,7 +352,17 @@ test.describe('editing subscription groups', () => {
     await expect(editor).toBeHidden()
     await expect(groups(page).getByRole('tab')).toHaveText(['All', 'Empty'])
     await expect(groups(page).getByRole('tab', { name: 'All' })).toHaveAttribute('aria-selected', 'true')
+    // The edit button went with the group, so All takes its focus
+    await expect(groups(page).getByRole('tab', { name: 'All' })).toBeFocused()
     await expect(channelNames(page)).toHaveText(['Alpha Channel', 'Beta Channel', 'Gamma Channel'])
+
+    // Without groups, the heading button takes the focus of the removed bar
+    await groups(page).getByRole('tab', { name: 'Empty' }).click()
+    await page.getByRole('button', { name: 'Edit Group' }).click()
+    await editor.getByRole('button', { name: 'Delete Group' }).click()
+    await confirmation.getByRole('button', { name: 'Yes, Delete' }).click()
+    await expect(groups(page)).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'New Group' })).toBeFocused()
   })
 
   test('keeps the editor open when the group cannot be deleted', async ({ page }) => {
@@ -352,6 +380,7 @@ test.describe('editing subscription groups', () => {
 
     await expect(page.getByText('The group could not be deleted.')).toBeVisible()
     await expect(editor).toBeVisible()
+    await expect(editor.getByRole('button', { name: 'Delete Group' })).toBeFocused()
     await expect(groups(page).getByRole('tab', { name: 'Music' })).toHaveAttribute('aria-selected', 'true')
   })
 
@@ -649,7 +678,7 @@ test.describe('subscription group bar layout', () => {
     await goTo(page, 'subscribedchannels')
     await groups(page).getByRole('tab', { name: 'Science' }).click()
 
-    const barLocator = page.locator('.subscriptionGroupBar')
+    const barLocator = page.locator('.ftGroupBar')
     const actionsLocator = barLocator.locator('.groupActions')
     await expect(barLocator).toBeVisible()
     await expect(actionsLocator).toBeVisible()

@@ -126,6 +126,8 @@ Home Page:
   Hide saved favorites and Watch Later: Favoritos y Ver más tarde
   Hide saved all playlists: Todas las listas de reproducción
   Hide saved videos description: Los videos guardados siguen influyendo en sus recomendaciones.
+  Hide music: "Ocultar música"
+  Hide music description: "Oculta canciones y vídeos musicales, incluidos los que YouTube sugiere por lo que escuchas en YouTube Music."
   Related to: "Relacionado con {title}"
   More from: "Más de {channel}"
   Matches interest: "Coincide con tu interés en {topic}"
@@ -188,6 +190,9 @@ Subscriptions:
   Newest First: Más reciente primero
   Oldest First: Más antiguo primero
   RSS Feeds:
+    Feed: Fuente
+    All Feeds: Todas las fuentes
+    Empty Feed Items: Esta fuente no tiene elementos por ahora.
     Load More Items: Cargar más elementos
     Refreshing: Actualizando los feeds RSS
     Tab: RSS
@@ -271,6 +276,11 @@ Feed:
   Cancel Refresh: Cancelar actualización
   Next Auto Refresh: 'Próxima actualización automática: {date}'
 User Playlists:
+  Playlist Groups:
+    Ungrouped: "Sin grupo"
+    Empty Group: "Este grupo no tiene listas de reproducción."
+    No Ungrouped Playlists: "Todas las listas de reproducción están en un grupo."
+    Delete Prompt: "¿Eliminar el grupo «{groupName}»? Sus listas de reproducción no se eliminan."
   Refresh Saved Playlists: 'Actualizar listas de reproducción guardadas'
   Saved Playlists Refresh Failed: 'No se han podido actualizar algunas listas de reproducción guardadas.'
   Save: "Guardar"
@@ -604,6 +614,10 @@ Settings:
       Enable: Activar la traducción de comentarios
       Enable Description Translations: Activar la traducción de descripciones
       Enable Post Translations: Activar la traducción de publicaciones
+      Translate Automatically: Traducir automáticamente
+      Auto-translate Comments: Traducir comentarios automáticamente
+      Auto-translate Descriptions: Traducir descripciones automáticamente
+      Auto-translate Posts: Traducir publicaciones automáticamente
       Never Translate: No traducir nunca texto en
       Choose Language: Elegir un idioma
       Description: El texto en el idioma de la aplicación ya se excluye. Añade los demás idiomas que puedas leer. El texto sin traducir de los vídeos y los doblajes automáticos también usan esta lista.
@@ -941,6 +955,8 @@ Settings:
       Tooltip: "Con datos móviles y otras redes con medición, los vídeos empiezan con esta calidad o una inferior. Aún puedes elegir una calidad más alta en el reproductor."
     Enable DLNA Casting: "Activar la transmisión DLNA"
     Skip Unavailable Playlist Videos: "Omitir vídeos no disponibles en listas de reproducción"
+    Show Up Next Prompt: "Mostrar A continuación antes de que terminen los vídeos"
+    Show Up Next Prompt Description: "Ofrece el siguiente vídeo de una lista de reproducción o de la cola cuando empieza la pantalla final o el cierre"
     Lights Off: Luces apagadas
     Mirror Video: "Reflejar vídeo"
     Swipe Gestures:
@@ -2704,6 +2720,7 @@ Tooltips:
     Rate Videos: "Muestra los botones de me gusta y no me gusta en los vídeos y las publicaciones. Para mostrar tu valoración, cada vídeo que abres se consulta en YouTube con tu cuenta, así que YouTube sabe qué vídeos abres, aunque no se añadan a tu historial de reproducciones. Las valoraciones de las publicaciones no se consultan, así que solo se muestran las que haces aquí."
     Play With Account: "Cuando YouTube se niega a reproducir un vídeo sin iniciar sesión, por ejemplo por un bloqueo de IP, una comprobación de «no soy un robot» o una restricción de edad, OpenTubeX vuelve a solicitarlo con tu cuenta de inmediato, en lugar de ofrecerte reintentar con ella. Así, YouTube sabe cuáles de estos vídeos reproduces, aunque no se añadan a tu historial de reproducciones."
   General Settings:
+    Translate Automatically: "Cada traducción es una solicitud a YouTube. La traducción automática envía muchas más, lo que aumenta la probabilidad de que YouTube limite temporalmente las solicitudes de tu conexión."
     Invidious Instance Credentials: 'Solo es necesario si la instancia pide un nombre de usuario y una contraseña. Solo se guardan en este dispositivo y solo se envían a esta instancia.'
     Reply Notifications: "OpenTubeX revisa si los comentarios que sigues tienen respuestas nuevas. También te avisa cuando un creador le da un corazón a uno de tus comentarios. Un comentario se sigue hasta que pasan 30 días sin respuestas nuevas, corazones ni que lo abras. Se pueden seguir hasta 50 comentarios a la vez, así que, si sigues más, dejas de seguir los que llevan más tiempo inactivos. Sigue cualquier comentario con el botón de campana que tiene al lado."
     Built-in Streams: |
@@ -2984,7 +3001,9 @@ Downloads:
   Available Offline: Disponible sin conexión
   Remove File: Eliminar archivo
   Remove File Confirmation: ¿Eliminar el archivo descargado?
-  Remove File Warning: Esto moverá «{title}» a la papelera del dispositivo.
+  Remove File Choice: Mueve «{title}» a la papelera del dispositivo, donde puedes restaurarlo, o elimínalo de forma permanente.
+  Move to Trash: Mover a la papelera
+  Delete Permanently: Eliminar permanentemente
   File Not Found: No se encontró el archivo descargado.
   Files Missing: El archivo descargado ya no está disponible en el sistema de archivos. | Los archivos descargados ya no están disponibles en el sistema de archivos. | Los archivos descargados ya no están disponibles en el sistema de archivos.
   Files Available: '{available} de {total} archivos descargados están disponibles.'
@@ -3268,6 +3287,7 @@ Intel Build on Apple Silicon: 'Estás usando la versión para Intel en un Mac co
 Download for Apple Silicon: 'Descargar para Apple silicon'
 x64 Build on Windows on Arm: 'Estás usando la versión x64 en un PC con Windows y procesador Arm, por lo que la aplicación va más lenta. Instala la versión Arm64.'
 Download for Arm64: 'Descargar para Arm64'
+Outdated WebView: 'Android System WebView {version} es demasiado antiguo para OpenTubeX, por lo que algunas partes de la aplicación pueden verse mal o no funcionar. Actualiza Android System WebView a la versión {minimum} o posterior, o elige una implementación de WebView más reciente en las Opciones para desarrolladores.'
 Digital Wellbeing:
   Watch time limit almost reached: "Te quedan {duration} de tu límite diario de tiempo de visualización"
   Shorts limit almost reached: "Te quedan {duration} de tu límite diario de Shorts"

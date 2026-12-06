@@ -185,6 +185,8 @@ Home Page:
   Hide saved favorites and Watch Later: Favoritter og Se senere
   Hide saved all playlists: Alle playlister
   Hide saved videos description: Gemte videoer påvirker stadig dine anbefalinger.
+  Hide music: "Skjul musik"
+  Hide music description: "Skjuler sange og musikvideoer, også dem YouTube foreslår på grund af det, du lytter til på YouTube Music."
   Related to: "Relateret til {title}"
   More from: "Mere fra {channel}"
   Matches interest: "Matcher din interesse for {topic}"
@@ -249,6 +251,9 @@ Subscriptions:
   Posts:
     RSS Message: YouTube tilbyder ikke RSS-feeds til opslag. Deaktivér indstillingen "{rssSetting}" for at se opslag, eller aktivér indstillingen "{hideSetting}" for at skjule denne fane.
   RSS Feeds:
+    Feed: Feed
+    All Feeds: Alle feeds
+    Empty Feed Items: Dette feed har i øjeblikket ingen elementer.
     Load More Items: Indlæs flere elementer
     Refreshing: Opdaterer RSS-feeds
     Tab: RSS
@@ -332,6 +337,11 @@ Feed:
   Cancel Refresh: Annuller opdatering
   Next Auto Refresh: 'Næste automatiske opdatering: {date}'
 User Playlists:
+  Playlist Groups:
+    Ungrouped: "Uden gruppe"
+    Empty Group: "Denne gruppe har ingen playlister."
+    No Ungrouped Playlists: "Alle playlister er i en gruppe."
+    Delete Prompt: "Slet gruppen \"{groupName}\"? Dens playlister bliver ikke slettet."
   Refresh Saved Playlists: 'Opdater gemte playlister'
   Saved Playlists Refresh Failed: 'Nogle gemte playlister kunne ikke opdateres.'
   Save: "Gem"
@@ -671,6 +681,10 @@ Settings:
       Enable: Slå oversættelse af kommentarer til
       Enable Description Translations: Slå oversættelse af beskrivelser til
       Enable Post Translations: Slå oversættelse af opslag til
+      Translate Automatically: Oversæt automatisk
+      Auto-translate Comments: Oversæt kommentarer automatisk
+      Auto-translate Descriptions: Oversæt beskrivelser automatisk
+      Auto-translate Posts: Oversæt opslag automatisk
       Never Translate: Oversæt aldrig tekst på
       Choose Language: Vælg et sprog
       Description: Tekst på appens sprog er allerede udeladt. Tilføj andre sprog, du kan læse. Uoversat videotekst og automatisk eftersynkronisering bruger også denne liste.
@@ -1011,6 +1025,8 @@ Settings:
       Tooltip: "På mobildata og andre netværk med datamåling starter videoer i denne kvalitet eller lavere. Du kan stadig vælge en højere kvalitet i afspilleren."
     Enable DLNA Casting: "Aktivér DLNA-casting"
     Skip Unavailable Playlist Videos: "Spring utilgængelige videoer over i afspilningslister"
+    Show Up Next Prompt: "Vis Næste før videoer slutter"
+    Show Up Next Prompt Description: "Tilbyder den næste video fra en playliste eller køen, når slutskærmen eller outroen begynder"
     Lights Off: Sluk lyset
     Mirror Video: "Spejlvend video"
     Swipe Gestures:
@@ -2832,6 +2848,7 @@ Tooltips:
     Rate Videos: "Viser knapperne Synes godt om og Synes ikke om på videoer og opslag. For at vise din bedømmelse slås hver video, du åbner, op på YouTube med din konto, så YouTube får at vide, hvilke videoer du åbner, også når de ikke føjes til din visningshistorik. Bedømmelser af opslag slås ikke op, så kun dem, du giver her, vises."
     Play With Account: "Når YouTube nægter at afspille en video uden login, for eksempel på grund af en IP-blokering, en “jeg er ikke en robot”-kontrol eller en aldersbegrænsning, anmoder OpenTubeX straks om den igen med din konto i stedet for at tilbyde at prøve igen med den. YouTube får så at vide, hvilke af disse videoer du afspiller, også når de ikke føjes til din visningshistorik."
   General Settings:
+    Translate Automatically: "Hver oversættelse er en forespørgsel til YouTube. Automatisk oversættelse sender mange flere af dem, hvilket gør det mere sandsynligt, at YouTube midlertidigt begrænser forespørgsler fra din forbindelse."
     Invidious Instance Credentials: 'Kun nødvendigt, hvis instansen beder om et brugernavn og en adgangskode. De gemmes kun på denne enhed og sendes kun til denne instans.'
     Reply Notifications: "OpenTubeX tjekker de kommentarer, du overvåger, for nye svar. Den giver dig også besked, når en skaber giver en af dine kommentarer et hjerte. En kommentar forbliver overvåget, indtil der er gået 30 dage uden nye svar, hjerter eller at du åbner den. Op til 50 kommentarer forbliver overvåget, så hvis du overvåger flere, stopper overvågningen af dem, der har været inaktive længst. Overvåg en kommentar med klokkeknappen ved siden af den."
     Built-in Streams: |
@@ -3119,7 +3136,9 @@ Downloads:
   Available Offline: Tilgængelig offline
   Remove File: Fjern fil
   Remove File Confirmation: Fjern den downloadede fil?
-  Remove File Warning: Dette flytter "{title}" til enhedens papirkurv.
+  Remove File Choice: Flyt "{title}" til enhedens papirkurv, hvor du kan gendanne den, eller slet den permanent.
+  Move to Trash: Flyt til papirkurv
+  Delete Permanently: Slet permanent
   File Not Found: Den downloadede fil blev ikke fundet.
   Files Missing: Den downloadede fil er ikke længere tilgængelig i filsystemet. | De downloadede filer er ikke længere tilgængelige i filsystemet.
   Files Available: '{available} af {total} downloadede filer er tilgængelige.'
@@ -3412,6 +3431,7 @@ Intel Build on Apple Silicon: 'Du bruger Intel-versionen på en Mac med Apple si
 Download for Apple Silicon: 'Download til Apple silicon'
 x64 Build on Windows on Arm: 'Du bruger x64-versionen på en Windows-pc med en Arm-processor, så appen kører langsommere. Installer Arm64-versionen i stedet.'
 Download for Arm64: 'Download til Arm64'
+Outdated WebView: 'Android System WebView {version} er for gammel til OpenTubeX, så dele af appen kan se forkerte ud eller ikke virke. Opdater Android System WebView til version {minimum} eller nyere, eller vælg en nyere WebView-implementering under Indstillinger for udviklere.'
 Digital Wellbeing:
   Watch time limit almost reached: "{duration} tilbage af din daglige grænse for visningstid"
   Shorts limit almost reached: "{duration} tilbage af din daglige grænse for Shorts"

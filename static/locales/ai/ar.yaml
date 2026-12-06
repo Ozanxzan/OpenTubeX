@@ -183,6 +183,8 @@ Home Page:
   Hide saved favorites and Watch Later: المفضلة والمشاهدة لاحقًا
   Hide saved all playlists: كل قوائم التشغيل
   Hide saved videos description: تظل الفيديوهات المحفوظة تؤثر في توصياتك.
+  Hide music: "إخفاء الموسيقى"
+  Hide music description: "يخفي الأغاني والفيديوهات الموسيقية، بما فيها تلك التي يقترحها YouTube بسبب استماعك على YouTube Music."
   Related to: "مرتبط بـ {title}"
   More from: "المزيد من {channel}"
   Matches interest: "يطابق اهتمامك بـ {topic}"
@@ -247,6 +249,9 @@ Subscriptions:
   Posts:
     RSS Message: لا يوفّر YouTube خلاصات RSS للمنشورات. عطّل إعداد "{rssSetting}" لعرض المنشورات أو فعّل إعداد "{hideSetting}" لإخفاء علامة التبويب هذه.
   RSS Feeds:
+    Feed: الخلاصة
+    All Feeds: كل الخلاصات
+    Empty Feed Items: لا تحتوي هذه الخلاصة حاليًا على أي عناصر.
     Load More Items: تحميل المزيد من العناصر
     Refreshing: جارٍ تحديث موجزات RSS
     Tab: RSS
@@ -330,6 +335,11 @@ Feed:
   Cancel Refresh: إلغاء التحديث
   Next Auto Refresh: 'التحديث التلقائي التالي: {date}'
 User Playlists:
+  Playlist Groups:
+    Ungrouped: "بلا مجموعة"
+    Empty Group: "لا تحتوي هذه المجموعة على قوائم تشغيل."
+    No Ungrouped Playlists: "كل قوائم التشغيل موجودة في مجموعات."
+    Delete Prompt: "هل تريد حذف المجموعة \"{groupName}\"؟ لن تُحذف قوائم التشغيل الموجودة فيها."
   Refresh Saved Playlists: 'تحديث قوائم التشغيل المحفوظة'
   Saved Playlists Refresh Failed: 'تعذّر تحديث بعض قوائم التشغيل المحفوظة.'
   Save: "حفظ"
@@ -665,6 +675,10 @@ Settings:
       Enable: تمكين ترجمات التعليق
       Enable Description Translations: تمكين ترجمات الوصف
       Enable Post Translations: تمكين ترجمات المنشورات
+      Translate Automatically: ترجمة تلقائية
+      Auto-translate Comments: ترجمة التعليقات تلقائيًا
+      Auto-translate Descriptions: ترجمة الأوصاف تلقائيًا
+      Auto-translate Posts: ترجمة المنشورات تلقائيًا
       Never Translate: لا تترجم النصوص مطلقًا
       Choose Language: اختر لغة
       Description: النصوص بلغة التطبيق مستبعدة بالفعل. أضف أي لغات أخرى يمكنك قراءتها. يستخدم نص الفيديو غير المترجم والدبلجة التلقائية هذه القائمة أيضًا.
@@ -1002,6 +1016,8 @@ Settings:
       Tooltip: "على بيانات الجوال والشبكات المحدودة الأخرى، تبدأ الفيديوهات بهذه الجودة أو أقل. يمكنك مع ذلك اختيار جودة أعلى في المشغل."
     Enable DLNA Casting: "تفعيل البث عبر DLNA"
     Skip Unavailable Playlist Videos: "تخطي الفيديوهات غير المتاحة في قوائم التشغيل"
+    Show Up Next Prompt: "إظهار التالي قبل انتهاء الفيديو"
+    Show Up Next Prompt Description: "يعرض الفيديو التالي من قائمة التشغيل أو قائمة الانتظار عند بدء الشاشة النهائية أو الخاتمة"
     Lights Off: إطفاء الأنوار
     Mirror Video: "عكس الفيديو"
     Swipe Gestures:
@@ -2796,6 +2812,7 @@ Tooltips:
     Rate Videos: "يعرض زرَّي الإعجاب وعدم الإعجاب في الفيديوهات والمنشورات. لعرض تقييمك، يُبحث عن كل فيديو تفتحه على YouTube باستخدام حسابك، فيعرف YouTube الفيديوهات التي تفتحها حتى إن لم تُضَف إلى سجل المشاهدة. لا يُبحث عن تقييمات المنشورات، لذا تظهر فقط التقييمات التي تضعها هنا."
     Play With Account: "عندما يرفض YouTube تشغيل فيديو دون تسجيل الدخول، على سبيل المثال بسبب حظر عنوان IP أو التحقق من أنك «لست روبوتًا» أو قيود العمر، يطلبه OpenTubeX مرة أخرى فورًا باستخدام حسابك، بدلًا من أن يعرض إعادة المحاولة به. وبذلك يعرف YouTube أيّ هذه الفيديوهات تشغّلها، حتى عندما لا تُضاف إلى سجل المشاهدة."
   General Settings:
+    Translate Automatically: "كل ترجمة هي طلب يُرسل إلى YouTube. ترسل الترجمة التلقائية طلبات أكثر بكثير، مما يزيد احتمال أن يقيّد YouTube الطلبات الواردة من اتصالك مؤقتًا."
     Invidious Instance Credentials: 'مطلوبة فقط إذا طلب المثيل اسم مستخدم وكلمة مرور. تُحفظ على هذا الجهاز فقط ولا تُرسل إلا إلى هذا المثيل.'
     Reply Notifications: "يتحقق OpenTubeX من وجود ردود جديدة على التعليقات التي تتابعها. ويُعلمك أيضًا عندما يمنح صانع المحتوى أحد تعليقاتك قلبًا. يظل التعليق قيد المتابعة إلى أن تمر 30 يومًا دون ردود جديدة أو قلوب أو فتحك له. يمكن متابعة ما يصل إلى 50 تعليقًا في الوقت نفسه، لذا فإن متابعة المزيد توقف متابعة التعليقات التي مضى على خمولها أطول وقت. تابع أي تعليق باستخدام زر الجرس بجانبه."
     Built-in Streams: |
@@ -3085,7 +3102,9 @@ Downloads:
   Available Offline: متاح حاليا
   Remove File: إزالة الملف
   Remove File Confirmation: هل تريد إزالة الملف الذي تم تنزيله؟
-  Remove File Warning: سيؤدي هذا إلى نقل "{title}" إلى سلة المهملات بجهازك.
+  Remove File Choice: انقل "{title}" إلى سلة المهملات بجهازك حيث يمكنك استعادته، أو احذفه نهائيًا.
+  Move to Trash: نقل إلى سلة المهملات
+  Delete Permanently: حذف نهائي
   File Not Found: لا يمكن العثور على الملف الذي تم تنزيله.
   Files Missing: 'لا توجد ملفات منزّلة مفقودة من نظام الملفات. | لم يعد الملف المنزّل متاحًا على نظام الملفات. | لم يعد الملفان المنزّلان متاحين على نظام الملفات. | لم تعد الملفات المنزّلة متاحة على نظام الملفات. | لم تعد الملفات المنزّلة متاحة على نظام الملفات. | لم يعد الملف المنزّل متاحًا على نظام الملفات.'
   Files Available: '{available} من {total} الملفات التي تم تنزيلها متاحة.'
@@ -3378,6 +3397,7 @@ Intel Build on Apple Silicon: 'أنت تستخدم إصدار Intel على جه�
 Download for Apple Silicon: 'تنزيل لـ Apple silicon'
 x64 Build on Windows on Arm: 'أنت تستخدم إصدار x64 على جهاز Windows بمعالج Arm، لذا يعمل التطبيق ببطء أكبر. ثبّت إصدار Arm64 بدلًا منه.'
 Download for Arm64: 'تنزيل لـ Arm64'
+Outdated WebView: 'إصدار Android System WebView {version} قديم جدًا بالنسبة إلى OpenTubeX، لذا قد تبدو أجزاء من التطبيق معطلة أو لا تعمل. حدّث Android System WebView إلى الإصدار {minimum} أو أحدث، أو اختر تنفيذ WebView أحدث من خيارات المطوّرين.'
 Digital Wellbeing:
   Watch time limit almost reached: "تبقى {duration} من حدك اليومي لوقت المشاهدة"
   Shorts limit almost reached: "تبقى {duration} من حدك اليومي لـ Shorts"

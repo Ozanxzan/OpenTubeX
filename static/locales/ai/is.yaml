@@ -183,6 +183,8 @@ Home Page:
   Hide saved favorites and Watch Later: Eftirlæti og Horfa síðar
   Hide saved all playlists: Allir spilunarlistar
   Hide saved videos description: Vistuð myndskeið móta enn meðmælin þín.
+  Hide music: "Fela tónlist"
+  Hide music description: "Felur lög og tónlistarmyndbönd, líka þau sem YouTube stingur upp á vegna hlustunar þinnar á YouTube Music."
   Related to: "Tengt við {title}"
   More from: "Meira frá {channel}"
   Matches interest: "Passar við áhuga þinn á {topic}"
@@ -245,6 +247,9 @@ Subscriptions:
   Newest First: Nýjast fyrst
   Oldest First: Elst fyrst
   RSS Feeds:
+    Feed: Straumur
+    All Feeds: Allir straumar
+    Empty Feed Items: Þessi straumur inniheldur engin atriði eins og er.
     Load More Items: Hlaða fleiri atriðum
     Refreshing: Uppfæri RSS-strauma
     Tab: RSS
@@ -328,6 +333,11 @@ Feed:
   Cancel Refresh: Hætta við endurnýjun
   Next Auto Refresh: 'Næsta sjálfvirka endurnýjun: {date}'
 User Playlists:
+  Playlist Groups:
+    Ungrouped: "Án hóps"
+    Empty Group: "Þessi hópur hefur enga spilunarlista."
+    No Ungrouped Playlists: "Allir spilunarlistar eru í hópi."
+    Delete Prompt: "Eyða hópnum \"{groupName}\"? Spilunarlistunum í honum verður ekki eytt."
   Refresh Saved Playlists: 'Endurnýja vistaða spilunarlista'
   Saved Playlists Refresh Failed: 'Ekki tókst að endurnýja suma vistaða spilunarlista.'
   Save: "Vista"
@@ -660,6 +670,10 @@ Settings:
       Enable: Virkja þýðingar ummæla
       Enable Description Translations: Virkja þýðingar lýsinga
       Enable Post Translations: Virkja þýðingar færslna
+      Translate Automatically: Þýða sjálfkrafa
+      Auto-translate Comments: Þýða ummæli sjálfkrafa
+      Auto-translate Descriptions: Þýða lýsingar sjálfkrafa
+      Auto-translate Posts: Þýða færslur sjálfkrafa
       Never Translate: Aldrei þýða texta á
       Choose Language: Veldu tungumál
       Description: Texti á tungumáli forritsins er þegar undanskilinn. Bættu við öðrum tungumálum sem þú getur lesið. Óþýddur myndbandstexti og sjálfvirk talsetning nota einnig þennan lista.
@@ -995,6 +1009,8 @@ Settings:
       Tooltip: "Á farsímagögnum og öðrum mældum netum byrja myndskeið í þessum gæðum eða lægri. Þú getur samt valið meiri gæði í spilaranum."
     Enable DLNA Casting: "Virkja DLNA-streymi"
     Skip Unavailable Playlist Videos: "Sleppa óaðgengilegum myndskeiðum í spilunarlistum"
+    Show Up Next Prompt: "Sýna Næst í spilun áður en myndskeiðum lýkur"
+    Show Up Next Prompt Description: "Býður upp á næsta myndskeið spilunarlista eða biðraðar þegar lokaskjárinn eða lokakaflinn hefst"
     Lights Off: Slökkva ljósin
     Mirror Video: "Spegla myndskeið"
     Swipe Gestures:
@@ -2759,6 +2775,7 @@ Tooltips:
     Sync Playlists: "YouTube-spilunarlistarnir þínir, „Horfa síðar“ og „Myndskeið sem mér líkar“ birtast í „Spilunarlistarnir þínir“, og breytingar sem þú gerir á þeim hér eru einnig gerðar á YouTube. Þeir eru ekki samstilltir við önnur tæki þín og eru ekki teknir með þegar þú flytur út alla spilunarlista eða tekur afrit af gögnunum þínum. Þegar þú slekkur á þessu eða skráir þig út geturðu haldið þeim á þessu tæki sem venjulegum spilunarlistum. Þeir verða áfram á YouTube hvort sem er."
     Play With Account: "Þegar YouTube neitar að spila myndskeið án innskráningar, til dæmis vegna útilokunar á IP-vistfangi, „ég er ekki vélmenni“-prófunar eða aldurstakmarkana, biður OpenTubeX strax aftur um það með reikningnum þínum í stað þess að bjóða upp á að reyna aftur með honum. YouTube fær þá að vita hvaða myndskeið af þessum þú spilar, jafnvel þegar þeim er ekki bætt við áhorfsferilinn þinn."
   General Settings:
+    Translate Automatically: "Hver þýðing er beiðni til YouTube. Sjálfvirk þýðing sendir mun fleiri slíkar, sem eykur líkurnar á að YouTube takmarki tímabundið beiðnir frá tengingunni þinni."
     Invidious Instance Credentials: 'Aðeins nauðsynlegt ef tilvikið biður um notandanafn og lykilorð. Þau eru aðeins vistuð á þessu tæki og aðeins send til þessa tilviks.'
     Reply Notifications: "OpenTubeX athugar hvort ný svör berist við athugasemdunum sem þú vaktar. Það lætur þig líka vita þegar höfundur gefur einni af athugasemdunum þínum hjarta. Athugasemd helst vöktuð þar til 30 dagar líða án nýrra svara, hjarta eða þess að þú opnir hana. Allt að 50 athugasemdir haldast vöktaðar, þannig að ef þú vaktar fleiri hættir vöktun á þeim sem hafa verið óvirkar lengst. Vaktaðu hvaða athugasemd sem er með bjölluhnappnum við hliðina á henni."
     Built-in Streams: |
@@ -3039,7 +3056,9 @@ Downloads:
   Available Offline: Tiltækt án nettengingar
   Remove File: Fjarlægja skrá
   Remove File Confirmation: Fjarlægja sótta skrá?
-  Remove File Warning: Þetta færir "{title}" í ruslakörfu tækisins.
+  Remove File Choice: Færðu "{title}" í ruslakörfu tækisins, þaðan sem þú getur endurheimt það, eða eyddu því varanlega.
+  Move to Trash: Færa í ruslakörfu
+  Delete Permanently: Eyða varanlega
   File Not Found: Sótta skráin fannst ekki.
   Files Missing: Sótta skráin er ekki lengur tiltæk í skráakerfinu. | Sóttu skrárnar eru ekki lengur tiltækar í skráakerfinu.
   Files Available: 'Tiltækar skrár: {available} af {total} sóttum skrám.'
@@ -3331,6 +3350,7 @@ Intel Build on Apple Silicon: 'Þú notar Intel-útgáfuna á Mac með Apple sil
 Download for Apple Silicon: 'Sækja fyrir Apple silicon'
 x64 Build on Windows on Arm: 'Þú notar x64-útgáfuna á Windows-tölvu með Arm-örgjörva, svo forritið keyrir hægar. Settu frekar upp Arm64-útgáfuna.'
 Download for Arm64: 'Sækja fyrir Arm64'
+Outdated WebView: 'Android System WebView {version} er of gamalt fyrir OpenTubeX, svo hlutar forritsins gætu litið út fyrir að vera bilaðir eða ekki virkað. Uppfærðu Android System WebView í útgáfu {minimum} eða nýrri, eða veldu nýrri WebView-útfærslu í forritunarvalkostum.'
 Digital Wellbeing:
   Watch time limit almost reached: "{duration} eftir af daglegu hámarki áhorfstíma"
   Shorts limit almost reached: "{duration} eftir af daglegu hámarki Shorts-myndbanda"

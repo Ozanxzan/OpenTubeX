@@ -115,6 +115,8 @@ Home Page:
   Hide saved favorites and Watch Later: Lemmikud ja Vaata hiljem
   Hide saved all playlists: Kõik esitusloendid
   Hide saved videos description: Salvestatud videod mõjutavad endiselt sinu soovitusi.
+  Hide music: "Peida muusika"
+  Hide music description: "Peidab laulud ja muusikavideod, sealhulgas need, mida YouTube soovitab sinu YouTube Musicus kuulamise põhjal."
   Related to: "Seotud videoga {title}"
   More from: "Rohkem kanalilt {channel}"
   Matches interest: "Vastab sinu huvile teema {topic} vastu"
@@ -177,6 +179,9 @@ Subscriptions:
   Newest First: Uuemad ees
   Oldest First: Vanemad ees
   RSS Feeds:
+    Feed: Voog
+    All Feeds: Kõik vood
+    Empty Feed Items: Selles voos pole praegu ühtegi üksust.
     Load More Items: Laadi rohkem kirjeid
     Refreshing: RSS-voogude värskendamine
     Tab: RSS
@@ -260,6 +265,11 @@ Feed:
   Cancel Refresh: Tühista värskendamine
   Next Auto Refresh: 'Järgmine automaatne värskendamine: {date}'
 User Playlists:
+  Playlist Groups:
+    Ungrouped: "Rühmata"
+    Empty Group: "Selles rühmas pole esitusloendeid."
+    No Ungrouped Playlists: "Iga esitusloend on mõnes rühmas."
+    Delete Prompt: "Kas kustutada rühm „{groupName}“? Selle esitusloendeid ei kustutata."
   Refresh Saved Playlists: 'Värskenda salvestatud esitusloendeid'
   Saved Playlists Refresh Failed: 'Mõnda salvestatud esitusloendit ei õnnestunud värskendada.'
   Save: "Salvesta"
@@ -592,6 +602,10 @@ Settings:
       Enable: Luba kommentaaride tõlkimine
       Enable Description Translations: Luba kirjelduste tõlkimine
       Enable Post Translations: Luba postituste tõlkimine
+      Translate Automatically: Tõlgi automaatselt
+      Auto-translate Comments: Tõlgi kommentaarid automaatselt
+      Auto-translate Descriptions: Tõlgi kirjeldused automaatselt
+      Auto-translate Posts: Tõlgi postitused automaatselt
       Never Translate: Ära tõlgi teksti järgmises keeles
       Choose Language: Vali keel
       Description: Rakenduse keeles tekst on juba välja jäetud. Lisage muud keeled, mida oskate lugeda. Seda loendit kasutavad ka tõlkimata videotekst ja automaatsed dublaažid.
@@ -927,6 +941,8 @@ Settings:
       Tooltip: "Mobiilse andmeside ja teiste mahupiiranguga võrkude korral algavad videod selles või madalamas kvaliteedis. Pleieris saab siiski valida kõrgema kvaliteedi."
     Enable DLNA Casting: "Luba DLNA edastamine"
     Skip Unavailable Playlist Videos: "Jäta esitusloendis kättesaamatud videod vahele"
+    Show Up Next Prompt: "Näita järgmist enne videote lõppu"
+    Show Up Next Prompt Description: "Pakub esitusloendi või järjekorra järgmist videot, kui algab lõpukuva või lõpulõik"
     Lights Off: Tuled välja
     Mirror Video: "Peegelda videot"
     Swipe Gestures:
@@ -2677,6 +2693,7 @@ Tooltips:
     Rate Videos: "Näitab videotel ja postitustel meeldimise ja mittemeeldimise nuppe. Sinu hinnangu näitamiseks otsitakse iga avatud video sinu kontoga YouTube'ist üles, nii et YouTube saab teada, milliseid videoid sa avad, isegi kui neid sinu vaatamisajalukku ei lisata. Postituste hinnanguid ei otsita, seega näidatakse ainult neid, mille sa siin annad."
     Play With Account: "Kui YouTube keeldub videot ilma sisselogimiseta esitamast, näiteks IP-blokeeringu, „ma ei ole robot“ kontrolli või vanusepiirangu tõttu, küsib OpenTubeX seda kohe uuesti sinu kontoga, selle asemel et pakkuda sellega uuesti proovimist. Siis saab YouTube teada, milliseid neist videotest sa esitad, isegi kui neid sinu vaatamisajalukku ei lisata."
   General Settings:
+    Translate Automatically: "Iga tõlge on päring YouTube'ile. Automaatne tõlkimine saadab neid palju rohkem, mistõttu on tõenäolisem, et YouTube piirab ajutiselt sinu ühenduse päringuid."
     Invidious Instance Credentials: 'Vajalik ainult siis, kui instants küsib kasutajanime ja parooli. Need salvestatakse ainult selles seadmes ja saadetakse ainult sellele instantsile.'
     Reply Notifications: "OpenTubeX kontrollib sinu jälgitavaid kommentaare uute vastuste suhtes. Samuti annab see teada, kui autor annab mõnele sinu kommentaarile südame. Kommentaari jälgitakse seni, kuni möödub 30 päeva ilma uute vastuste, südamete või sinu avamiseta. Korraga saab jälgida kuni 50 kommentaari, nii et uute jälgimisel lõpetatakse kõige kauem tegevuseta olnud kommentaaride jälgimine. Jälgi mis tahes kommentaari selle kõrval oleva kellanupuga."
     Built-in Streams: |
@@ -2957,7 +2974,9 @@ Downloads:
   Available Offline: Võrguühenduseta saadaval
   Remove File: Eemalda fail
   Remove File Confirmation: Kas eemaldada allalaaditud fail?
-  Remove File Warning: See teisaldab faili "{title}" sinu seadme prügikasti.
+  Remove File Choice: Teisalda "{title}" seadme prügikasti, kust saad selle taastada, või kustuta see jäädavalt.
+  Move to Trash: Teisalda prügikasti
+  Delete Permanently: Kustuta jäädavalt
   File Not Found: Allalaaditud faili ei leitud.
   Files Missing: Allalaaditud fail pole enam failisüsteemis saadaval. | Allalaaditud failid pole enam failisüsteemis saadaval.
   Files Available: '{total} allalaaditud failist on saadaval {available}.'
@@ -3241,6 +3260,7 @@ Update Command Copied: 'Uuenduskäsk kopeeriti'
 Intel Build on Apple Silicon: 'Kasutad Apple silicon’iga Macis Inteli versiooni, seega töötab rakendus aeglasemalt. Paigalda selle asemel Apple siliconi versioon.'
 x64 Build on Windows on Arm: 'Kasutad Arm-protsessoriga Windowsi arvutis x64 versiooni, seega töötab rakendus aeglasemalt. Paigalda selle asemel Arm64 versioon.'
 Download for Arm64: 'Laadi alla Arm64 jaoks'
+Outdated WebView: 'Android System WebView {version} on OpenTubeX jaoks liiga vana, seega võivad rakenduse osad paista katkised või mitte töötada. Värskendage Android System WebView versioonile {minimum} või uuemale või valige arendaja valikutes uuem WebView rakendus.'
 Digital Wellbeing:
   Watch time limit almost reached: "Sinu päevase vaatamisaja limiidini on jäänud {duration}"
   Shorts limit almost reached: "Sinu päevase Shorts-videote limiidini on jäänud {duration}"

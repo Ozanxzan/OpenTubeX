@@ -183,6 +183,8 @@ Home Page:
   Hide saved favorites and Watch Later: Favorite și Vizionează mai târziu
   Hide saved all playlists: Toate listele de redare
   Hide saved videos description: Videoclipurile salvate influențează în continuare recomandările tale.
+  Hide music: "Ascunde muzica"
+  Hide music description: "Ascunde melodiile și videoclipurile muzicale, inclusiv pe cele sugerate de YouTube pe baza ascultărilor tale pe YouTube Music."
   Related to: "Legat de {title}"
   More from: "Mai multe de la {channel}"
   Matches interest: "Corespunde interesului tău pentru {topic}"
@@ -245,6 +247,9 @@ Subscriptions:
   Newest First: Cele mai noi primele
   Oldest First: Cele mai vechi primele
   RSS Feeds:
+    Feed: Flux
+    All Feeds: Toate fluxurile
+    Empty Feed Items: Acest flux nu are momentan niciun element.
     Load More Items: Încarcă mai multe elemente
     Refreshing: Se reîmprospătează fluxurile RSS
     Tab: RSS
@@ -328,6 +333,11 @@ Feed:
   Cancel Refresh: Anulează reîmprospătarea
   Next Auto Refresh: 'Următoarea reîmprospătare automată: {date}'
 User Playlists:
+  Playlist Groups:
+    Ungrouped: "Fără grup"
+    Empty Group: "Acest grup nu are liste de redare."
+    No Ungrouped Playlists: "Toate listele de redare sunt într-un grup."
+    Delete Prompt: "Ștergeți grupul \"{groupName}\"? Listele sale de redare nu vor fi șterse."
   Refresh Saved Playlists: 'Reîmprospătează listele de redare salvate'
   Saved Playlists Refresh Failed: 'Unele liste de redare salvate nu au putut fi reîmprospătate.'
   Save: "Salvează"
@@ -660,6 +670,10 @@ Settings:
       Enable: Activează traducerea comentariilor
       Enable Description Translations: Activează traducerea descrierilor
       Enable Post Translations: Activează traducerea postărilor
+      Translate Automatically: Tradu automat
+      Auto-translate Comments: Tradu automat comentariile
+      Auto-translate Descriptions: Tradu automat descrierile
+      Auto-translate Posts: Tradu automat postările
       Never Translate: Nu traduce niciodată textul în
       Choose Language: Alegeți o limbă
       Description: Textul în limba aplicației este deja exclus. Adăugați orice alte limbi pe care le puteți citi. Textul netradus al videoclipurilor și dublajele automate folosesc și ele această listă.
@@ -995,6 +1009,8 @@ Settings:
       Tooltip: "Pe datele mobile și în alte rețele contorizate, videoclipurile pornesc la această calitate sau la una mai mică. Puteți alege în continuare o calitate mai mare în player."
     Enable DLNA Casting: "Activează transmiterea DLNA"
     Skip Unavailable Playlist Videos: "Omite videoclipurile indisponibile din listele de redare"
+    Show Up Next Prompt: "Afișează În continuare înainte de finalul videoclipurilor"
+    Show Up Next Prompt Description: "Propune următorul videoclip dintr-un playlist sau din coadă când începe ecranul final sau outro-ul"
     Lights Off: Stinge luminile
     Mirror Video: "Oglindește videoclipul"
     Swipe Gestures:
@@ -2798,6 +2814,7 @@ Tooltips:
     Rate Videos: "Afișează butoanele de apreciere și neapreciere pe videoclipuri și postări. Pentru a-ți afișa evaluarea, fiecare videoclip pe care îl deschizi este căutat pe YouTube cu contul tău, așa că YouTube află ce videoclipuri deschizi, chiar și atunci când nu sunt adăugate în istoricul de vizionare. Evaluările postărilor nu sunt căutate, așa că apar doar cele pe care le dai aici."
     Play With Account: "Când YouTube refuză să redea un videoclip fără conectare, de exemplu din cauza unei blocări IP, a unei verificări „nu sunt robot” sau a unei restricții de vârstă, OpenTubeX îl solicită imediat din nou folosind contul tău, în loc să ofere o nouă încercare cu acesta. Astfel, YouTube află care dintre aceste videoclipuri le redai, chiar și atunci când nu sunt adăugate în istoricul de vizionare."
   General Settings:
+    Translate Automatically: "Fiecare traducere este o cerere către YouTube. Traducerea automată trimite mult mai multe cereri, ceea ce face mai probabil ca YouTube să limiteze temporar cererile de la conexiunea ta."
     Invidious Instance Credentials: 'Necesar doar dacă instanța cere un nume de utilizator și o parolă. Sunt salvate doar pe acest dispozitiv și trimise doar acestei instanțe.'
     Reply Notifications: "OpenTubeX verifică dacă există răspunsuri noi la comentariile pe care le urmărești. Te anunță și când un creator dă o inimă unuia dintre comentariile tale. Un comentariu rămâne urmărit până când trec 30 de zile fără răspunsuri noi, inimi sau fără să îl deschizi. Poți urmări cel mult 50 de comentarii simultan, așa că, dacă urmărești mai multe, nu vei mai urmări comentariile inactive de cel mai mult timp. Urmărește orice comentariu cu butonul clopoțel de lângă el."
     Built-in Streams: |
@@ -3082,7 +3099,9 @@ Downloads:
   Available Offline: Disponibil offline
   Remove File: Elimină fișierul
   Remove File Confirmation: Eliminați fișierul descărcat?
-  Remove File Warning: Această acțiune va muta „{title}” în coșul de gunoi al dispozitivului.
+  Remove File Choice: Mutați „{title}” în coșul de gunoi al dispozitivului, de unde îl puteți restaura, sau ștergeți-l definitiv.
+  Move to Trash: Mută în coșul de gunoi
+  Delete Permanently: Șterge definitiv
   File Not Found: Fișierul descărcat nu a putut fi găsit.
   Files Missing: Fișierul descărcat nu mai este disponibil în sistemul de fișiere. | Fișierele descărcate nu mai sunt disponibile în sistemul de fișiere. | Fișierele descărcate nu mai sunt disponibile în sistemul de fișiere.
   Files Available: '{available} din {total} fișiere descărcate sunt disponibile.'
@@ -3373,6 +3392,7 @@ Intel Build on Apple Silicon: 'Folosești versiunea pentru Intel pe un Mac cu Ap
 Download for Apple Silicon: 'Descarcă pentru Apple silicon'
 x64 Build on Windows on Arm: 'Folosești versiunea x64 pe un PC cu Windows și procesor Arm, așa că aplicația rulează mai lent. Instalează în schimb versiunea Arm64.'
 Download for Arm64: 'Descarcă pentru Arm64'
+Outdated WebView: 'Android System WebView {version} este prea vechi pentru OpenTubeX, așa că unele părți ale aplicației pot arăta defect sau nu pot funcționa. Actualizați Android System WebView la versiunea {minimum} sau una mai nouă ori alegeți o implementare WebView mai nouă în Opțiunile pentru dezvoltatori.'
 Digital Wellbeing:
   Watch time limit almost reached: "Au mai rămas {duration} până la limita zilnică de vizionare"
   Shorts limit almost reached: "Au mai rămas {duration} până la limita zilnică pentru Shorts"

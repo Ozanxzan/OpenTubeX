@@ -1400,7 +1400,7 @@
         </div>
       </Transition>
       <div
-        v-if="sponsorBlockShowSkippedToast && (promptSponsorBlockSegments.length > 0 || skippedSponsorBlockSegments.length > 0)"
+        v-if="upNextPromptVisible || (sponsorBlockShowSkippedToast && (promptSponsorBlockSegments.length > 0 || skippedSponsorBlockSegments.length > 0))"
         ref="sponsorBlockNoticesElement"
         class="skippedSegmentsWrapper shaka-no-propagation"
         @pointerdown.stop
@@ -1411,146 +1411,195 @@
         @focusin.stop
         @click.stop
       >
+        <template v-if="sponsorBlockShowSkippedToast">
+          <div
+            v-for="{ uuid, translatedCategory, color } in promptSponsorBlockSegments"
+            :key="uuid"
+            class="skippedSegment"
+          >
+            <div class="skippedSegmentHeader">
+              <div class="skippedSegmentTitle">
+                <ft-icon
+                  class="skippedSegmentShield"
+                  :icon="['fas', 'shield-halved']"
+                  :style="{ color }"
+                />
+                <span class="skippedSegmentText">
+                  {{ getSponsorBlockPromptLabel(translatedCategory, uuid) }}
+                </span>
+              </div>
+              <div class="skippedSegmentHeaderActions">
+                <span class="skippedSegmentTimer">
+                  <LiveText :text="() => getSponsorBlockPromptTimeLabel(uuid)" />
+                </span>
+                <button
+                  class="closeSkippedSegmentButton"
+                  :title="$t('Close')"
+                  @click.stop.prevent="dismissPromptSponsorBlockSegment(uuid)"
+                >
+                  <ft-icon :icon="['fas', 'xmark']" />
+                </button>
+              </div>
+            </div>
+            <div class="skippedSegmentActions">
+              <button
+                class="unskipButton"
+                :title="getSponsorBlockPromptActionLabel(uuid)"
+                @click.stop.prevent="skipPromptSponsorBlockSegment(uuid)"
+              >
+                <ft-icon
+                  :icon="getSponsorBlockActionIcon('prompt', uuid)"
+                  aria-hidden="true"
+                />
+                {{ getSponsorBlockPromptActionLabel(uuid) }}
+              </button>
+            </div>
+          </div>
+          <div
+            v-for="{ uuid, translatedCategory, colors, unskipped, isHighlight } in skippedSponsorBlockSegments"
+            :key="uuid"
+            class="skippedSegment"
+            :class="{ editing: sponsorBlockToastEditingUuid === uuid }"
+            @click.stop
+            @mouseenter="pauseSponsorBlockToastCountdown(uuid)"
+            @mouseleave="resumeSponsorBlockToastCountdown(uuid)"
+            @focusin="pauseSponsorBlockToastCountdown(uuid)"
+            @focusout="resumeSponsorBlockToastCountdown(uuid)"
+          >
+            <div class="skippedSegmentHeader">
+              <div class="skippedSegmentTitle">
+                <span class="skippedSegmentShields">
+                  <ft-icon
+                    v-for="(color, index) in colors"
+                    :key="index"
+                    class="skippedSegmentShield"
+                    :icon="['fas', 'shield-halved']"
+                    :style="{ color }"
+                  />
+                </span>
+                <span class="skippedSegmentText">
+                  {{ getSponsorBlockToastLabel(uuid, translatedCategory, isHighlight) }}
+                </span>
+              </div>
+              <div class="skippedSegmentHeaderActions">
+                <span class="skippedSegmentTimer">
+                  <ft-icon
+                    v-if="isSponsorBlockToastCountdownPaused(uuid)"
+                    :icon="['fas', 'pause']"
+                  />
+                  <LiveText
+                    v-else
+                    :text="() => getSponsorBlockToastTimeLabel(uuid)"
+                  />
+                </span>
+                <button
+                  v-if="sponsorBlockEnableSubmission"
+                  class="editSkippedSegmentButton"
+                  :title="$t('Edit')"
+                  :aria-expanded="sponsorBlockToastEditingUuid === uuid"
+                  :disabled="sponsorBlockVotePending !== null"
+                  @click.stop.prevent="toggleSponsorBlockToastEditing(uuid)"
+                >
+                  <ft-icon :icon="['fas', 'pencil']" />
+                </button>
+                <button
+                  class="closeSkippedSegmentButton"
+                  :title="$t('Close')"
+                  @click.stop.prevent="removeSponsorBlockToast(uuid)"
+                >
+                  <ft-icon :icon="['fas', 'xmark']" />
+                </button>
+              </div>
+            </div>
+            <div
+              v-if="sponsorBlockToastEditingSegment?.uuid === uuid"
+              v-overlay-scrollbars
+              class="sponsorBlockToastEditor"
+            >
+              <SponsorBlockSegmentEditor
+                :segment="sponsorBlockToastEditingSegment"
+                :pending="sponsorBlockVotePending !== null"
+                center-wrapped-cancel
+                @category-vote="changeSponsorBlockInfoSegmentCategory"
+                @copy-and-downvote="copyAndDownvoteSponsorBlockInfoSegment"
+                @resize="clampSponsorBlockToastEditorScroll"
+              />
+            </div>
+            <div
+              v-else
+              class="skippedSegmentActions"
+            >
+              <button
+                v-if="unskipped"
+                class="unskipButton"
+                :title="getSponsorBlockToastActionLabel(true, uuid)"
+                @click.stop.prevent="redoSkipSponsorBlockSegment(uuid)"
+              >
+                <ft-icon
+                  :icon="getSponsorBlockActionIcon('unskipped', uuid)"
+                  aria-hidden="true"
+                />
+                {{ getSponsorBlockToastActionLabel(true, uuid) }}
+              </button>
+              <button
+                v-else
+                class="unskipButton"
+                :title="getSponsorBlockToastActionLabel(false, uuid)"
+                @click.stop.prevent="unskipSponsorBlockSegment(uuid)"
+              >
+                <ft-icon
+                  :icon="getSponsorBlockActionIcon('skipped', uuid)"
+                  aria-hidden="true"
+                />
+                {{ getSponsorBlockToastActionLabel(false, uuid) }}
+              </button>
+            </div>
+          </div>
+        </template>
         <div
-          v-for="{ uuid, translatedCategory, color } in promptSponsorBlockSegments"
-          :key="uuid"
-          class="skippedSegment"
+          v-if="upNextPromptVisible"
+          class="skippedSegment upNextPrompt"
+          role="group"
+          :aria-label="$t('Up Next')"
         >
           <div class="skippedSegmentHeader">
             <div class="skippedSegmentTitle">
               <ft-icon
                 class="skippedSegmentShield"
-                :icon="['fas', 'shield-halved']"
-                :style="{ color }"
+                :icon="['fas', 'forward-step']"
+                aria-hidden="true"
               />
               <span class="skippedSegmentText">
-                {{ getSponsorBlockPromptLabel(translatedCategory, uuid) }}
+                {{ $t('Up Next') }}
               </span>
             </div>
             <div class="skippedSegmentHeaderActions">
-              <span class="skippedSegmentTimer">
-                <LiveText :text="() => getSponsorBlockPromptTimeLabel(uuid)" />
-              </span>
               <button
                 class="closeSkippedSegmentButton"
                 :title="$t('Close')"
-                @click.stop.prevent="dismissPromptSponsorBlockSegment(uuid)"
+                @click.stop.prevent="dismissUpNextPrompt"
               >
                 <ft-icon :icon="['fas', 'xmark']" />
               </button>
             </div>
+          </div>
+          <div
+            class="upNextPromptTitle"
+            dir="auto"
+          >
+            {{ upNextPromptTitle }}
           </div>
           <div class="skippedSegmentActions">
+            <!-- Hiding the card first keeps a second click from skipping another queued video. -->
             <button
               class="unskipButton"
-              :title="getSponsorBlockPromptActionLabel(uuid)"
-              @click.stop.prevent="skipPromptSponsorBlockSegment(uuid)"
+              @click.stop.prevent="dismissUpNextPrompt(); $emit('up-next-play')"
             >
               <ft-icon
-                :icon="getSponsorBlockActionIcon('prompt', uuid)"
+                :icon="['fas', 'play']"
                 aria-hidden="true"
               />
-              {{ getSponsorBlockPromptActionLabel(uuid) }}
-            </button>
-          </div>
-        </div>
-        <div
-          v-for="{ uuid, translatedCategory, colors, unskipped, isHighlight } in skippedSponsorBlockSegments"
-          :key="uuid"
-          class="skippedSegment"
-          :class="{ editing: sponsorBlockToastEditingUuid === uuid }"
-          @click.stop
-          @mouseenter="pauseSponsorBlockToastCountdown(uuid)"
-          @mouseleave="resumeSponsorBlockToastCountdown(uuid)"
-          @focusin="pauseSponsorBlockToastCountdown(uuid)"
-          @focusout="resumeSponsorBlockToastCountdown(uuid)"
-        >
-          <div class="skippedSegmentHeader">
-            <div class="skippedSegmentTitle">
-              <span class="skippedSegmentShields">
-                <ft-icon
-                  v-for="(color, index) in colors"
-                  :key="index"
-                  class="skippedSegmentShield"
-                  :icon="['fas', 'shield-halved']"
-                  :style="{ color }"
-                />
-              </span>
-              <span class="skippedSegmentText">
-                {{ getSponsorBlockToastLabel(uuid, translatedCategory, isHighlight) }}
-              </span>
-            </div>
-            <div class="skippedSegmentHeaderActions">
-              <span class="skippedSegmentTimer">
-                <ft-icon
-                  v-if="isSponsorBlockToastCountdownPaused(uuid)"
-                  :icon="['fas', 'pause']"
-                />
-                <LiveText
-                  v-else
-                  :text="() => getSponsorBlockToastTimeLabel(uuid)"
-                />
-              </span>
-              <button
-                v-if="sponsorBlockEnableSubmission"
-                class="editSkippedSegmentButton"
-                :title="$t('Edit')"
-                :aria-expanded="sponsorBlockToastEditingUuid === uuid"
-                :disabled="sponsorBlockVotePending !== null"
-                @click.stop.prevent="toggleSponsorBlockToastEditing(uuid)"
-              >
-                <ft-icon :icon="['fas', 'pencil']" />
-              </button>
-              <button
-                class="closeSkippedSegmentButton"
-                :title="$t('Close')"
-                @click.stop.prevent="removeSponsorBlockToast(uuid)"
-              >
-                <ft-icon :icon="['fas', 'xmark']" />
-              </button>
-            </div>
-          </div>
-          <div
-            v-if="sponsorBlockToastEditingSegment?.uuid === uuid"
-            v-overlay-scrollbars
-            class="sponsorBlockToastEditor"
-          >
-            <SponsorBlockSegmentEditor
-              :segment="sponsorBlockToastEditingSegment"
-              :pending="sponsorBlockVotePending !== null"
-              center-wrapped-cancel
-              @category-vote="changeSponsorBlockInfoSegmentCategory"
-              @copy-and-downvote="copyAndDownvoteSponsorBlockInfoSegment"
-              @resize="clampSponsorBlockToastEditorScroll"
-            />
-          </div>
-          <div
-            v-else
-            class="skippedSegmentActions"
-          >
-            <button
-              v-if="unskipped"
-              class="unskipButton"
-              :title="getSponsorBlockToastActionLabel(true, uuid)"
-              @click.stop.prevent="redoSkipSponsorBlockSegment(uuid)"
-            >
-              <ft-icon
-                :icon="getSponsorBlockActionIcon('unskipped', uuid)"
-                aria-hidden="true"
-              />
-              {{ getSponsorBlockToastActionLabel(true, uuid) }}
-            </button>
-            <button
-              v-else
-              class="unskipButton"
-              :title="getSponsorBlockToastActionLabel(false, uuid)"
-              @click.stop.prevent="unskipSponsorBlockSegment(uuid)"
-            >
-              <ft-icon
-                :icon="getSponsorBlockActionIcon('skipped', uuid)"
-                aria-hidden="true"
-              />
-              {{ getSponsorBlockToastActionLabel(false, uuid) }}
+              {{ $t('Video.Player.Play now') }}
             </button>
           </div>
         </div>
@@ -2250,7 +2299,9 @@ import { bindIosFullscreen } from '../../helpers/player/iosFullscreen'
 import { bindIosNativeCaptions } from '../../helpers/player/iosNativeCaptions'
 import { bindNativeCaptionTiming } from '../../helpers/player/nativeCaptionTiming'
 import { createIOSMediaTransport, getIOSMediaElementUrl } from '../../helpers/player/iosMediaTransport'
+import { createCachedMediaTransport } from '../../helpers/player/mediaPrefixCache'
 import { registerIOSMedia } from '../../helpers/ytDlp'
+import { retainIosMediaSources } from '../../helpers/player/dlnaCast'
 import { retryWaitingRequests, withoutNetworkRecovery } from '../../helpers/networkRecovery'
 import { holdForPlaybackStartup } from '../../helpers/playbackStartup'
 import { useI18n } from 'vue-i18n'
@@ -2442,6 +2493,7 @@ import {
   isBeforeSponsorBlockSegmentEnd,
   useSponsorBlockPlayback,
 } from './opentubex/useSponsorBlockPlayback'
+import { useUpNextPrompt } from './opentubex/useUpNextPrompt'
 import { usePlayerAudioOutput } from './opentubex/usePlayerAudioOutput'
 import { useVideoZoom } from './opentubex/useVideoZoom'
 import { useVoiceOverTranslation } from './opentubex/useVoiceOverTranslation'
@@ -2658,6 +2710,17 @@ const props = defineProps({
     type: Object,
     default: null
   },
+  // The next video of the playlist or queue, offered while the end screen or the outro plays
+  upNextVideo: {
+    type: Object,
+    default: null
+  },
+  // `{ currentTime, duration }` of media that ends on another timeline than the video's,
+  // such as a video looping over a longer soundtrack
+  upNextTimeline: {
+    type: Object,
+    default: null
+  },
   autoOpenChapters: {
     type: Boolean,
     default: false
@@ -2851,6 +2914,7 @@ const emit = defineEmits([
   'toggle-autoplay',
   'autoplay-cancel',
   'autoplay-play-now',
+  'up-next-play',
   'toggle-theatre-mode',
   'playback-rate-updated',
   'playback-rate-user-set',
@@ -4690,6 +4754,19 @@ const {
   updateSponsorBlockDraftEditField,
   updateSponsorBlockSubmissionState,
 } = sponsorBlockSubmission
+const {
+  dismissUpNextPrompt,
+  upNextPromptTitle,
+  upNextPromptVisible,
+} = useUpNextPrompt({
+  currentTime: computed(() => props.upNextTimeline?.currentTime ?? sponsorBlockCurrentTime.value),
+  getDuration: () => props.upNextTimeline ? props.upNextTimeline.duration : getSponsorBlockSubmissionVideoDuration(),
+  getSegments: () => sponsorBlockSegments,
+  // The TV layout shows what plays next below the controls instead.
+  hidden: computed(() => !hasLoaded.value || playbackEnded.value || !!props.autoplayCountdown ||
+    props.shortsPlayer || isLive.value || store.getters.getTvLayout),
+  props,
+})
 const currentChapterEndSeconds = computed(() => {
   if (isLive.value) return null
   const currentTime = sponsorBlockCurrentTime.value
@@ -5896,7 +5973,11 @@ function configureUI(firstTime = false) {
 
 /** @param {() => void} configure */
 function configurePlayerControls(configure) {
-  if (!ui || !player) return
+  // DASH and audio start loading before this player registers its controls.
+  // A rebuild in that gap would use another player's factories, whose
+  // controls need context this player has not set yet. The first
+  // configureUI(true) applies the current configuration once they exist.
+  if (!ui || !player || !registeredCustomControls) return
   // Custom controls call Vue render(), which can flush another player's
   // watchers during Shaka's rebuild. Keep registry restoration and the
   // entire rebuild together so every control belongs to the right player.
@@ -10995,7 +11076,13 @@ function registerLegacyQualitySelection() {
 
     mediaElement.autoplay = autoplay
   }
+}
 
+/**
+ * Registers the legacy quality controls, which the player removes from the
+ * global factories again once its custom controls are cleaned up.
+ */
+function registerLegacyQualityControls() {
   /**
    * @implements {shaka.extern.IUIElement.Factory}
    */
@@ -12228,9 +12315,9 @@ async function keyboardShortcutHandler(event) {
     return
   }
 
-  // Notice buttons, such as Retry now, activate like other buttons
+  // Notice buttons, such as Retry now or Play now, activate like other buttons
   if ((isSpaceKey(event) || event.key === 'Enter') && event.target instanceof Element &&
-    event.target.closest('.streamRecoveryNotice button')) {
+    event.target.closest('.streamRecoveryNotice button, .skippedSegment button')) {
     return
   }
 
@@ -12902,6 +12989,8 @@ function refreshChapterMarkers() {
  */
 function addMarkers(markers) {
   const seekBarContainer = container.value.querySelector('.shaka-seek-bar-container')
+  // addUICustomizations draws them once the controls exist
+  if (!(seekBarContainer instanceof HTMLElement)) return
 
   if (seekBarContainer.firstElementChild?.classList.contains('markerContainer')) {
     /** @type {HTMLDivElement} */
@@ -13326,8 +13415,6 @@ onMounted(async () => {
   playerAudioOutput.setMono(monoAudio.value)
   playerAudioOutput.setGain('loudness', loudnessGain.value)
 
-  await initializeActiveTab()
-
   if (props.twitchSubOnlyVod || props.twitchLiveRecording) {
     disableTwitchTsVideoGap = enableTwitchTsVideoGap(props.twitchLiveRecording?.manifestSrc ?? props.manifestSrc)
   }
@@ -13469,6 +13556,70 @@ onMounted(async () => {
   // Runs after the other filters so it sees the final segment data, including redirects
   player.getNetworkingEngine().registerResponseFilter(webmProjectionResponseFilter)
 
+  applyInitialVolume(videoElement)
+
+  player.addEventListener('loading', () => {
+    activeAudioId.value = null
+    chapterThumbnailLoadGeneration++
+    chapterThumbnailsWanted = showChaptersOverlay.value || props.sidebarChaptersOpen
+    silenceSkipping.reset()
+    hasLoaded.value = false
+    hasPlaybackPosition.value = false
+    lastMediaPosition = 0
+    rewindOnResumePausedAt = null
+    videoLayoutReady.value = false
+    annotationVideoAspectRatio.value = null
+    if (props.shortsPlayer) {
+      shortsPaused.value = false
+      shortsCaptionsAvailable.value = false
+      shortsCaptionsEnabled.value = false
+    }
+    chapterThumbnails.value = []
+  })
+
+  player.addEventListener('loaded', handleLoaded)
+  // Dubbed and Stable Volume tracks, and ABR switches between audio formats, can change the loudness
+  player.addEventListener('loaded', updateActiveAudioId)
+  player.addEventListener('variantchanged', updateActiveAudioId)
+  player.addEventListener('adaptation', updateActiveAudioId)
+  player.addEventListener('loaded', () => releasePlaybackStartup())
+  player.addEventListener('variantchanged', () => {
+    if (props.format === 'legacy' || player.getConfiguration().abr.enabled) {
+      return
+    }
+
+    const quality = getActiveVariantQuality()
+
+    if (quality !== null) {
+      emit('video-quality-updated', quality)
+    }
+  })
+
+  // shaka-player doesn't start with the cursor hidden, so hide it here for instances in which the
+  // cursor is in the video player area when the video first loads
+  container.value.classList.add('no-cursor')
+
+  // Start loading DASH and audio media before building the custom controls,
+  // so their requests are already on the way while the controls are built.
+  // The controls are built right away, as anything the viewer opens in the
+  // default ones would be lost when they are replaced.
+  const startMediaBeforeUi = props.format === 'dash' || props.format === 'audio'
+  // A failed first load can switch to the legacy formats while the controls are built
+  registerLegacyQualitySelection()
+  const firstLoadPromise = startMediaBeforeUi ? performFirstLoad() : null
+  // Segments that start at 0s must be known before the first frame plays.
+  // Their markers are drawn once the UI exists.
+  if (useSponsorBlock.value) {
+    setupSponsorBlock()
+    if (sponsorBlockInfoOpen.value) {
+      refreshSponsorBlockContributionStats()
+    }
+  }
+  await initializeActiveTab()
+  if (!ui || !player || playerDestruction !== null) {
+    return
+  }
+
   await setLocale(locale.value)
 
   if (isMusicVideoDetected.value) {
@@ -13477,7 +13628,7 @@ onMounted(async () => {
 
   // check if the component is already getting destroyed
   // which is possible because this function runs asynchronously
-  if (!ui || !player) {
+  if (!ui || !player || playerDestruction !== null) {
     return
   }
 
@@ -13523,7 +13674,7 @@ onMounted(async () => {
     emit('chapters-overlay-change', true)
   }
 
-  registerLegacyQualitySelection()
+  registerLegacyQualityControls()
   registerContextMenuButtons()
   registerStatsButton()
   registerSponsorBlockSubmissionButtons()
@@ -13558,8 +13709,6 @@ onMounted(async () => {
     }
   })
   configureUI(true)
-
-  applyInitialVolume(videoElement)
 
   document.removeEventListener('keydown', keyboardShortcutHandler)
   document.addEventListener('keydown', keyboardShortcutHandler)
@@ -13605,55 +13754,7 @@ onMounted(async () => {
   window.addEventListener('blur', handleTemporaryPlaybackRateFocusLoss)
   window.addEventListener('blur', handleSeekBarWindowBlur)
 
-  player.addEventListener('loading', () => {
-    activeAudioId.value = null
-    chapterThumbnailLoadGeneration++
-    chapterThumbnailsWanted = showChaptersOverlay.value || props.sidebarChaptersOpen
-    silenceSkipping.reset()
-    hasLoaded.value = false
-    hasPlaybackPosition.value = false
-    lastMediaPosition = 0
-    rewindOnResumePausedAt = null
-    videoLayoutReady.value = false
-    annotationVideoAspectRatio.value = null
-    if (props.shortsPlayer) {
-      shortsPaused.value = false
-      shortsCaptionsAvailable.value = false
-      shortsCaptionsEnabled.value = false
-    }
-    chapterThumbnails.value = []
-  })
-
-  player.addEventListener('loaded', handleLoaded)
-  // Dubbed and Stable Volume tracks, and ABR switches between audio formats, can change the loudness
-  player.addEventListener('loaded', updateActiveAudioId)
-  player.addEventListener('variantchanged', updateActiveAudioId)
-  player.addEventListener('adaptation', updateActiveAudioId)
-  player.addEventListener('loaded', () => releasePlaybackStartup())
-  player.addEventListener('variantchanged', () => {
-    if (props.format === 'legacy' || player.getConfiguration().abr.enabled) {
-      return
-    }
-
-    const quality = getActiveVariantQuality()
-
-    if (quality !== null) {
-      emit('video-quality-updated', quality)
-    }
-  })
-
-  if (useSponsorBlock.value) {
-    setupSponsorBlock()
-    if (sponsorBlockInfoOpen.value) {
-      refreshSponsorBlockContributionStats()
-    }
-  }
-
-  // shaka-player doesn't start with the cursor hidden, so hide it here for instances in which the
-  // cursor is in the video player area when the video first loads
-  container.value.classList.add('no-cursor')
-
-  await performFirstLoad()
+  await (firstLoadPromise ?? performFirstLoad())
   // Whatever runs after `performFirstLoad` might be after switching to another page due to SABR backoff
 
   player?.addEventListener('ratechange', () => {
@@ -13675,6 +13776,11 @@ onUnmounted(() => {
   cancelSponsorBlockSkipSchedule()
   clearAbRepeatBoundarySchedule()
 })
+
+// The legacy formats that the player registers itself for iOS, and the streams
+// of yt-dlp's manifests, must keep loading while the source stays open.
+const loadedPlaybackSource = shallowRef(null)
+retainIosMediaSources(() => [loadedPlaybackSource.value])
 
 /**
  * @param {string} url
@@ -13741,6 +13847,7 @@ async function loadPlaybackSource(url, startTime, mimeType) {
   console.warn(`Loading video ${props.videoId} from ${props.playbackEngine} extraction: ${props.format} (${mimeType}) at ${Math.round(startTime ?? 0)}s`)
   progressivePlayback.value = /^(?:audio|video)\//.test(mimeType ?? '')
   loadingPlayer.configure({ streaming: bufferingConfig.value })
+  loadedPlaybackSource.value = url
   try {
     await loadingPlayer.load(url, startTime, mimeType)
   } finally {
@@ -14095,6 +14202,8 @@ let formatSwitchGeneration = 0
 let pendingFormatSwitchState = null
 /** @type {number|null} */
 let restartedSourceKey = null
+/** Whether the next source switch replaces a broken stream, which keeps the queued start */
+let recoverySourceSwitch = false
 
 /**
  * The last restart past packets that the decoder rejected, for further
@@ -14155,7 +14264,9 @@ watch(
     // A queued copy of the same video replaced this player's source, so it
     // starts over, also after format fallbacks. Fallbacks of other queued
     // loads, such as playlist advances, keep their requested start.
-    if (props.autoplayRequested && newSourceKey !== oldSourceKey) restartedSourceKey = newSourceKey
+    const recovery = recoverySourceSwitch
+    recoverySourceSwitch = false
+    if (props.autoplayRequested && newSourceKey !== oldSourceKey && !recovery) restartedSourceKey = newSourceKey
     const queuedSourceSwitch = packetRestart === null && props.autoplayRequested && newSourceKey === restartedSourceKey
     foregroundLoadAbortController?.abort()
     const isCurrentFormatSwitch = () => generation === formatSwitchGeneration
@@ -14818,9 +14929,15 @@ function getSabrReloadState() {
   }
 }
 
+/** Marks the next source switch as stream recovery, not as a queued copy of the video starting over */
+function prepareRecoverySourceSwitch() {
+  recoverySourceSwitch = true
+}
+
 function retryStreaming() {
   if (!player) return false
   ignoreErrors = false
+  segmentTimeoutsStartedAt = null
   return player.retryStreaming()
 }
 
@@ -14839,14 +14956,14 @@ let playerDestruction = null
  *   dockedPanels: import('./opentubex/dockedPanels').DockedPanel[]
  * }>}
  */
-function destroyPlayer() {
+function destroyPlayer(options = {}) {
   // Watch cleanup and unmount can overlap. Share the teardown and its saved
   // UI state so no caller touches Shaka's proxy after its sender is released.
-  playerDestruction ??= destroyPlayerRuntime()
+  playerDestruction ??= destroyPlayerRuntime(options)
   return playerDestruction
 }
 
-async function destroyPlayerRuntime() {
+async function destroyPlayerRuntime({ preservePoster = true } = {}) {
   foregroundLoadAbortController?.abort()
   clearSabrBackoffTimer()
   repeatStatsTracker?.destroy()
@@ -14879,14 +14996,18 @@ async function destroyPlayerRuntime() {
   hasPlaybackPosition.value = false
 
   // Shaka clears the video's intrinsic dimensions before this component
-  // unmounts. Keep its ratio and restore the poster so recovery doesn't
-  // briefly collapse the player to the empty video's 150px default height.
+  // unmounts. Keep its ratio so the player doesn't briefly collapse to the
+  // empty video's 150px default height.
   if (video.value?.videoWidth > 0 && video.value.videoHeight > 0) {
     video.value.style.aspectRatio = `${video.value.videoWidth} / ${video.value.videoHeight}`
   }
-  showPoster.value = true
   const remotePlayback = video.value?.remote
-  await nextTick()
+  // Recovery shows the poster again. A player that makes way for another
+  // video unmounts right after, so it skips that render.
+  if (preservePoster) {
+    showPoster.value = true
+    await nextTick()
+  }
 
   let uiState = {
     startNextVideoInFullscreen: false,
@@ -14926,8 +15047,9 @@ async function destroyPlayerRuntime() {
   }
 
   // Concurrent Shaka UI updates can lose availability-watch IDs. Cancel
-  // every watch on this retired video so RemotePlayback releases its DOM.
-  await remotePlayback?.cancelWatchAvailability().catch(() => {})
+  // every watch on this retired video so RemotePlayback releases its DOM
+  // without holding up the next video's mount.
+  remotePlayback?.cancelWatchAvailability().catch(() => {})
 
   // shaka-player doesn't clear these itself, which prevents shaka.ui.Overlay from being garbage collected
   // Should really be fixed in shaka-player but it's easier just to do it ourselves
@@ -14967,6 +15089,7 @@ defineExpose({
   deferErrorUntilActivated,
   getActiveCaption,
   retryStreaming,
+  prepareRecoverySourceSwitch,
   setFullscreenMetadata,
   closeFullscreenMetadata,
   reopenClosingDockPanel,
@@ -15112,10 +15235,13 @@ const defaultShakaElementFactories = new Map([
 // per-origin queue would hold manifests and segments behind unrelated failed
 // requests. Shaka retries, times out and resumes after reconnecting itself.
 const fetchPlugin = (...args) => withoutNetworkRecovery(() => shaka.net.HttpFetchPlugin.parse(...args))
+const baseHttpsPlugin = process.env.IS_IOS
+  ? createIOSMediaTransport(shaka, registerPlugin('SabrHttp'), fetchPlugin)
+  : fetchPlugin
 const { PluginPriority } = shaka.net.NetworkingEngine
 shaka.net.NetworkingEngine.registerScheme('http', fetchPlugin, PluginPriority.APPLICATION, true)
 shaka.net.NetworkingEngine.registerScheme('https',
-  process.env.IS_IOS ? createIOSMediaTransport(shaka, registerPlugin('SabrHttp'), fetchPlugin) : fetchPlugin,
+  createCachedMediaTransport(shaka, baseHttpsPlugin),
   PluginPriority.APPLICATION, true)
 if (process.env.IS_IOS) {
   shaka.net.NetworkingEngine.registerScheme('capacitor', fetchPlugin, PluginPriority.APPLICATION, true)

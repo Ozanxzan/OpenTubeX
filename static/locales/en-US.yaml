@@ -119,6 +119,7 @@ Intel Build on Apple Silicon: You're using the Intel version on a Mac with Apple
 Download for Apple Silicon: Download for Apple silicon
 x64 Build on Windows on Arm: You're using the x64 version on a Windows PC with an Arm processor, so the app runs slower. Install the Arm64 version instead.
 Download for Arm64: Download for Arm64
+Outdated WebView: Android System WebView {version} is too old for OpenTubeX, so parts of the app may look broken or not work. Update Android System WebView to version {minimum} or newer, or choose a newer WebView implementation in Developer options.
 Are you sure you want to open this link?: Are you sure you want to open this link?
 
 # Global
@@ -325,6 +326,8 @@ Home Page:
   Hide saved favorites and Watch Later: "Favorites and Watch Later"
   Hide saved all playlists: "All playlists"
   Hide saved videos description: "Saved videos still shape your recommendations."
+  Hide music: "Hide music"
+  Hide music description: "Hides songs and music videos, including those YouTube suggests because of your YouTube Music listening."
   Related to: "Related to {title}"
   More from: "More from {channel}"
   Matches interest: "Matches your interest in {topic}"
@@ -414,6 +417,9 @@ Subscriptions:
     Refresh Errors: 1 feed could not be refreshed. | {count} feeds could not be refreshed.
     Description: Add an RSS or Atom feed to follow creators from other platforms. {rssHub} instances provide feeds for many sites, such as Twitch.
     Empty Items: Your feeds currently do not have any items.
+    Empty Feed Items: This feed currently does not have any items.
+    Feed: Feed
+    All Feeds: All feeds
     No Feeds: You don't follow any RSS feeds yet.
     Load More Items: Load more items
     RSSHub:
@@ -592,6 +598,11 @@ User Playlists:
   Unpin from Top: "Unpin from Top"
   Pinned to Top: "Pinned to Top"
   Synced with YouTube: "Synced with YouTube"
+  Playlist Groups:
+    Ungrouped: Ungrouped
+    Empty Group: This group has no playlists.
+    No Ungrouped Playlists: Every playlist is in a group.
+    Delete Prompt: Delete the group "{groupName}"? Its playlists are not deleted.
   Export Playlist: Export This Playlist
   Export list of URLs: Export list of URLs
   The playlist has been successfully exported: The playlist has been successfully exported
@@ -1098,6 +1109,10 @@ Settings:
       Enable: Enable comment translations
       Enable Description Translations: Enable description translations
       Enable Post Translations: Enable post translations
+      Translate Automatically: Translate automatically
+      Auto-translate Comments: Translate comments automatically
+      Auto-translate Descriptions: Translate descriptions automatically
+      Auto-translate Posts: Translate posts automatically
       Never Translate: Never translate text in
       Choose Language: Choose a language
       Description: Text in the app language is already excluded. Add any other languages you can read. Untranslated video text and automatic dubs use this list too.
@@ -1586,6 +1601,8 @@ Settings:
     Play Next Video: "Autoplay recommended videos"
     Autoplay Playlists: "Autoplay playlist videos"
     Skip Unavailable Playlist Videos: "Skip unavailable playlist videos"
+    Show Up Next Prompt: Show Up Next before videos end
+    Show Up Next Prompt Description: Offers the next video of a playlist or the queue when the end screen or outro begins
     Autoplay Videos: "Start videos automatically"
     Automatically Open Chapters: "Automatically open chapters"
     Turn on Subtitles by Default: "Enable subtitles by default"
@@ -3850,6 +3867,7 @@ Tooltips:
     Sync Follows: "Channels you follow on Twitch are followed here too, and channels you unfollow there are unfollowed here. Following or unfollowing a Twitch channel here does the same on Twitch. The first sync only adds channels."
     Earn Channel Points: "While you watch a livestream, OpenTubeX tells Twitch every minute that you are watching, as Twitch's website does, so you earn channel points and keep your watch streaks. Bonus points are claimed for you. Incognito tabs don't report what you watch."
   General Settings:
+    Translate Automatically: "Every translation is a request to YouTube. Translating automatically sends many more of them, which makes it more likely that YouTube temporarily limits requests from your connection."
     Reply Notifications: "OpenTubeX checks the comments you watch for new replies, and tells you when a creator hearts one of yours. A comment stays watched until 30 days pass without new replies, hearts, or you opening it. Up to 50 comments stay watched, so watching more stops watching the ones inactive the longest. Watch any comment with the bell button next to it."
     Preferred Video Codec: |
       Auto prefers codecs that your device can decode in hardware.
@@ -4335,7 +4353,9 @@ Downloads:
   Available Offline: Available offline
   Remove File: Remove File
   Remove File Confirmation: Remove downloaded file?
-  Remove File Warning: 'This will move "{title}" to your device trash.'
+  Remove File Choice: 'Move "{title}" to your device trash, where you can restore it, or delete it permanently.'
+  Move to Trash: Move to Trash
+  Delete Permanently: Delete Permanently
   File Not Found: The downloaded file could not be found.
   Remove File Failed: Could not remove the downloaded file.
   Files Missing: The downloaded file is no longer available on the filesystem. | The downloaded files are no longer available on the filesystem.
