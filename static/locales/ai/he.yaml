@@ -302,6 +302,8 @@ Subscriptions:
       No Results: לא נמצאו פודקאסטים.
       Results: פודקאסטים שנמצאו
       Follow Podcast: מעקב אחר {podcast}
+    Latest Item: הפריט האחרון {time}
+    Inactive Notification: בפיד אחד שבמעקב אין פריטים חדשים כבר {period} | ב־{count} פידים שבמעקב אין פריטים חדשים כבר {period} | ב־{count} פידים שבמעקב אין פריטים חדשים כבר {period}
   Platforms:
     Tab: פלטפורמות
     Platform: פלטפורמה
@@ -1165,7 +1167,7 @@ Settings:
     Ask Before Preloading Large Playlists: "לשאול לפני טעינה מראש של פלייליסטים גדולים"
     Timestamp Notes:
       Enable: "הפעלת הערות עם חותמת זמן"
-      Obsidian Vault: כספת Obsidian
+      Show Notes: 'הצגת הערות'
     Double-Tap With Two Fingers to Skip Chapters: "הקשה כפולה בשתי אצבעות לדילוג בין פרקים"
     Player Controls:
       Audio: שמע
@@ -1294,7 +1296,8 @@ Settings:
       System: מערכת (PATH או נתיב מותאם אישית)
       Managed: מנוהל בידי OpenTubeX
     Detected Version Template: 'גרסת yt-dlp שזוהתה: {version}'
-    Outdated yt-dlp Template: 'yt-dlp {version} מיושן. יש לעדכן אותו לגרסה {minimum} ומעלה, אחרת ייתכן שסרטוני YouTube לא יתנגנו.'
+    Outdated Managed yt-dlp Template: 'yt-dlp {version} מיושן. ייתכן שהורדות והפעלה דרך yt-dlp לא יעבדו כראוי. יש לעדכן אותו לגרסה {minimum} ומעלה.'
+    Outdated System yt-dlp Template: 'yt-dlp {version} במערכת שלך מיושן. ייתכן שהורדות והפעלה דרך yt-dlp לא יעבדו כראוי. יש לעדכן אותו לגרסה {minimum} ומעלה, או להחליף את המקור ל"מנוהל בידי OpenTubeX" כדי ש-OpenTubeX יוכל לעדכן אותו.'
     Managed Not Downloaded: yt-dlp עדיין לא הורד. לחצו על הכפתור למטה כדי להוריד אותו.
     System yt-dlp Missing Warning: yt-dlp לא נמצא במערכת. התקינו אותו, הגדירו נתיב מותאם אישית למטה או החליפו את המקור ל"מנוהל בידי OpenTubeX".
     Download yt-dlp: הורדת yt-dlp
@@ -1414,7 +1417,7 @@ Settings:
     Clear Session Search Cache Confirmation: לנקות את מטמון החיפוש להפעלה הנוכחית?
     Session Search Cache Effect: דפי תוצאות שנשמרו במטמון יימחקו. היסטוריית החיפוש השמורה לא תשתנה.
     HTTP Cache: "מטמון רשת"
-    HTTP Cache Description: Electron שומר תגובות רשת בדיסק כדי שבקשות חוזרות ייטענו בלי להוריד שוב את אותם נתונים. OpenTubeX יוצר את המטמון מחדש לפי הצורך.
+    HTTP Cache Description: "תגובות רשת שנשמרות בדיסק כדי שבקשות חוזרות ייטענו מהר יותר. OpenTubeX יוצר אותן מחדש לפי הצורך."
     Managed By Electron: מנוהל בידי Electron
     Clear HTTP Cache: "ניקוי מטמון הרשת"
     Clear HTTP Cache Confirmation: "לנקות את מטמון הרשת?"
@@ -1456,10 +1459,17 @@ Settings:
     Playlists Description: שומר שמות ותיאורים של רשימות השמעה וסרטונים שנשמרו.
     Playlists Effect: כל רשימת השמעה ורשימת הסרטונים השמורים שלה יימחקו לצמיתות. קובצי המדיה שהורדו יישארו.
     Settings And Sessions: הגדרות, הפעלות כרטיסיות ותזכורות
-    Settings And Sessions Description: שומר העדפות יישום, כרטיסיות שניתנות לשחזור ותזכורות לשידורים חיים. פתחו את תיקיית הפרופיל כדי לבדוק או לגבות קבצים אלה. דף זה אינו מוחק אותם.
+    Settings And Sessions Description: "העדפות האפליקציה, כרטיסיות שניתנות לשחזור ותזכורות לשידורים חיים. אפשר לפתוח את תיקיית הפרופיל כדי לבדוק או לגבות אותם."
     Cleanup Complete: ניקוי האחסון הושלם
     Cleanup Failed: ניקוי האחסון נכשל
+    Channel Index: ערוצים שמורים
+    Channel Index Description: פרטים, סרטונים, רשימות נגינה ורשומות של {channels}, שנשמרו מדפי ערוצים, מרשימות נגינה ומרענוני מינויים לשימוש במצב לא מקוון ולחיפושים.
+    Clear Channel Index: ניקוי הערוצים השמורים
+    Clear Channel Index Confirmation: לנקות את הערוצים השמורים?
+    Channel Index Effect: דפי ערוצים לא ייפתחו עוד במצב לא מקוון, ולוח הפקודות לא ימצא את הסרטונים של המינויים שלך עד שיישמרו שוב. המינויים שלך לא ישתנו.
   Subscription Settings:
+    Advanced: מתקדם
+    Pin Header While Scrolling: "הצמדת כותרת העמוד בזמן גלילה"
     Open Profile Manager: פתיחת מנהל הפרופילים
     Refresh These Feeds Together: "רענון הפידים האלה יחד"
     Show in New Content Feed: "הצגה בפיד התוכן החדש"
@@ -1490,6 +1500,9 @@ Settings:
     Keep Removed Videos For: משך שמירת סרטונים שהוסרו
     Show Removed Videos: הצגת סרטונים שהוסרו
     Check Older Videos: בדיקת סרטונים ישנים יותר
+    Save Channel Data: "שמירת נתוני ערוצים"
+    Index Subscribed Channels: שמירת ערוצים שנרשמת אליהם ברקע
+    Notify About Inactive Channels: התראה על ערוצים ללא העלאות
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "הסתרת סרטונים שנצפו בחיפוש ובהמלצות"
     Hide Full Screen Video Title: הסתרת כותרת הסרטון בחלון מלא או במסך מלא
@@ -1515,6 +1528,7 @@ Settings:
       When a Limit Is Reached: "כשמגיעים למגבלה"
       Remind Me: "תזכורת"
       Pause Playback: "השהיית הניגון"
+      Only Play Videos That Fit: "ניגון סרטונים שמתאימים בלבד"
       Take a Break Reminder: "תזכורת להפסקה"
       Every: "כל {duration}"
       Bedtime Reminder: "תזכורת לשעת השינה"
@@ -2145,13 +2159,20 @@ Channel:
     Correct: "נכון"
     Incorrect: "לא נכון"
     Post Load Error: לא ניתן היה לטעון את הפוסט.
+    Search Posts: חיפוש ברשומות
   Shows:
     Shows: תוכניות
     This channel does not currently have any shows: ערוץ זה אינו כולל כרגע תוכניות
   Show refresh errors: "הצגת שגיאות רענון"
   Track removed videos: מעקב אחר סרטונים שהוסרו
   Tab Load Error: לא ניתן היה לטעון את הכרטיסייה הזו.
+  Saved Copy: לא ניתן לטעון את הערוץ הזה. מוצג העותק שנשמר ב־{date}.
+  Playlists:
+    Sort Types:
+      Most Videos: הכי הרבה סרטונים
+      Fewest Videos: הכי מעט סרטונים
 Video:
+  Stream Uptime: זמן שידור
   RegionRestricted: 'סרטון זה אינו זמין במדינה שלך.'
   RegionRestrictedAvailableIn: 'סרטון זה אינו זמין במדינה שלך. הוא זמין רק במדינות הבאות: {countries}.'
   Live videos cannot be marked as watched: 'אי אפשר לסמן שידורים חיים וסרטונים עתידיים כנצפו עד שהם מסתיימים'
@@ -2429,7 +2450,7 @@ Video:
       ContributionStatsError: נתוני התרומות אינם זמינים. כדאי לנסות לרענן.
       ContributionStatsNoUserId: כדי לראות את נתוני התרומות, יש לשלוח קטע או לייבא את מזהה המשתמש שלך ב-SponsorBlock.
       Submissions: שליחות
-      Segments: קטעים
+      Skips: דילוגים
       TimeSaved: זמן שנחסך
       AutoSkipEnabled: דילוג אוטומטי על קטעים
       AutoSkipOn: 'פעיל'
@@ -2498,12 +2519,9 @@ Video:
       Error: "לא ניתן לטעון את קובץ הכתוביות. יש לבחור קובץ SRT או WebVTT."
     Timestamp Notes:
       Take Note: רישום הערה עם חותמת זמן
+      Add Marker: הוספת סימון
       Note at {time}: הערה ב־{time}
       Note: הערה
-      Add to Obsidian: הוספה ל־Obsidian
-      Copy as Markdown: העתקה כ־Markdown
-      Copied: ההערה הועתקה כ־Markdown
-      Obsidian Failed: לא ניתן לפתוח את Obsidian
     Hide Video: הסתרת הסרטון
   Station: תחנה
   Playlist:
@@ -2552,6 +2570,7 @@ Video:
   Muted Duration: 'מושתק: {duration}'
   Video Title Unavailable: כותרת הסרטון אינה זמינה
 Playlist:
+  Sort Loading Progress: "טוען סרטונים למיון: {loaded} מתוך {total}"
   Playlist Already Preloaded: "כל סרטוני הפלייליסט כבר נטענו מראש"
   Playlist Preload Progress: "טוען סרטונים מראש: {completed} מתוך {requested}"
   Close Playlist: סגירת רשימת ההשמעה
@@ -2775,6 +2794,7 @@ Comments:
   Reply Count: 1 תשובה | {replyCount} תשובות | {replyCount} תשובות
   Comments are turned off: התגובות מושבתות
   YouTube did not provide advertised replies: YouTube ציין שיש תשובות לתגובה הזאת, אך לא סיפק אותן. ייתכן שהן נמחקו או הוסתרו, ולכן כפתור התשובות הוסר.
+  YouTube did not return comments: "YouTube לא החזיר תגובות. יש לנסות שוב מאוחר יותר."
   Pinned by you: הוצמד על ידך
   A reply is pinned: תשובה מוצמדת
   Filter loaded comments: סינון התגובות שנטענו
@@ -2811,12 +2831,12 @@ Description:
 Tooltips:
   YouTube Account Settings:
     Watch Posted Comments: "תגובות שאתה מפרסם כאן נכנסות אוטומטית למעקב אחר תשובות, כל עוד התראות על תשובות מופעלות בהגדרות התגובות."
-    Add to YouTube Watch History: "סרטונים שמופעלים נוספים להיסטוריית הצפייה שלך ב־YouTube, כך שההמלצות של YouTube לומדות מהם. כשההיסטוריה מושהית ב־YouTube, שום דבר לא נוסף."
+    Add to YouTube Watch History: "מוסיף סרטונים שמופעלים להיסטוריית הצפייה שלך ב־YouTube, כדי שההמלצות ילמדו מהם, אלא אם ההיסטוריה מושהית ב־YouTube."
     YouTube Watch History: "האם YouTube שומר את הסרטונים שצפית בהם עם הערוץ הזה, בכל המכשירים. כיבוי האפשרות משהה את היסטוריית הצפייה ב־YouTube."
     Rate Videos: "מציג כפתורי אהבתי ולא אהבתי בסרטונים ובפוסטים. כדי להציג את הדירוג שלך, כל סרטון שנפתח נבדק ב-YouTube עם החשבון שלך, כך ש-YouTube יודע אילו סרטונים פתחת, גם כשהם לא נוספים להיסטוריית הצפייה שלך. דירוגים של פוסטים לא נבדקים, ולכן מוצגים רק הדירוגים שנתת כאן."
-    Sync Subscriptions: "ערוצים שנרשמת אליהם למינוי ב־YouTube נוספים אל „כל הערוצים”, וערוצים שביטלת את המינוי אליהם שם מוסרים מכל הפרופילים. הרשמה למינוי או ביטול מינוי כאן ב„כל הערוצים” עושים את אותו הדבר ב־YouTube."
+    Sync Subscriptions: "מסנכרן בשני הכיוונים את „כל הערוצים” ואת המינויים שלך ב־YouTube. ביטול מינוי ב־YouTube מסיר את הערוץ מכל הפרופילים."
     Sync Playlists: "רשימות הנגינה שלך ב־YouTube, „לצפייה בהמשך” ו„סרטונים שאהבתי” מופיעים ב„רשימות הנגינה שלך”, ושינויים שנעשים בהם כאן מתבצעים גם ב־YouTube. הם לא מסונכרנים למכשירים האחרים שלך ולא נכללים כשמייצאים את כל רשימות הנגינה או מגבים את הנתונים שלך. כשמכבים את האפשרות או יוצאים מהחשבון, אפשר לשמור אותם במכשיר הזה כרשימות נגינה רגילות. בכל מקרה, הם נשארים ב־YouTube."
-    Play With Account: "כאשר YouTube מסרב להפעיל סרטון ללא כניסה לחשבון, למשל בגלל חסימת IP, בדיקת „אני לא רובוט” או הגבלת גיל, OpenTubeX מבקש אותו שוב מיד עם החשבון שלך, במקום להציע ניסיון חוזר איתו. כך YouTube יודע אילו מהסרטונים האלה הופעלו, גם כשהם לא נוספים להיסטוריית הצפייה."
+    Play With Account: "טוען מחדש מיד עם החשבון שלך סרטונים ש־YouTube חוסם ללא כניסה לחשבון, כמו סרטונים עם הגבלת גיל. כך YouTube רואה שהפעלת אותם."
   General Settings:
     Translate Automatically: "כל תרגום הוא בקשה ל־YouTube. תרגום אוטומטי שולח הרבה יותר בקשות, ולכן גדל הסיכוי ש־YouTube יגביל זמנית בקשות מהחיבור שלך."
     Invidious Instance Credentials: 'נחוץ רק אם המופע מבקש שם משתמש וסיסמה. הם נשמרים רק במכשיר הזה ונשלחים רק למופע הזה.'
@@ -2859,7 +2879,7 @@ Tooltips:
     Notifications: בחירה איך OpenTubeX יודיע לך על שידורים חיים, העלאות חדשות והורדות אוטומטיות. באפשרות מערכת ובתוך האפליקציה, ההתראות מופיעות בתוך OpenTubeX בזמן השימוש בו, ואחרת כהתראות מערכת, והפעמון שומר אותן. כבויות מסתיר גם את אפשרויות ההתראות.
     Ignore System Haptics Setting: רטט בלחיצה ארוכה ובמחוות גם כאשר משוב המגע כבוי בהגדרות Android.
     Share Menu Playlist: הפריט של רשימת הנגינה בתפריט השיתוף של המערכת שומר סרטונים ברשימת נגינה זו.
-    Content Language: השפה שאליה YouTube מתרגם כותרות ותיאורים של סרטונים, אם יש להם תרגום, ושבה הוא מציג תאריכים ומספרים. חל רק על ה-API המקומי.
+    Content Language: "השפה ש־YouTube משתמש בה לכותרות ולתיאורים מתורגמים, לתאריכים ולמספרים. ב־API המקומי בלבד."
     Untranslated Languages: „שפות שביכולתך לקרוא” שומרת על התרגומים של YouTube לכותרות, לתיאורים ולפרקים של סרטונים ולתיאורים של ערוצים בשפות אחרות. השפות שביכולתך לקרוא הן שפת היישום, שפת התוכן והשפות שנוספו תחת „תרגום”. שפת הסרטון נלקחת מהשמע שלו כש־YouTube מציין אותה, ואחרת היא מזוהה מהטקסט. שמות ערוצים תמיד נשארים בטקסט המקורי.
     Platforms You Use: OpenTubeX מציע חיפוש, דפי ערוצים ומעקב רק עבור הפלטפורמות המסומנות. ערוצים שאתה עוקב אחריהם באחרות נשמרים וחוזרים כשתסמן שוב את הפלטפורמה שלהם. YouTube תמיד נשאר פעיל.
   Proxy Settings:
@@ -2882,7 +2902,7 @@ Tooltips:
     Autoplay Next Short: כשהאפשרות מופעלת, סרטון ה־Shorts הבא בפיד מתנגן כשסרטון מסתיים. סרטון ה־Shorts האחרון, וסרטון Shorts שהתגובות או חלונית אחרת פתוחות בו, פועלים במקום זאת לפי ההגדרה הפעלה חוזרת של סרטוני Shorts.
     Enable Video Zoom: הצגת פקד התקריב בתפריט ההגדרות של הנגן והפעלת קיצורי המקלדת ופקדי ההזזה שלו.
     Enable Seek History: זוכר מאיפה קפצת בכל סרטון עד לסגירת האפליקציה. מציג את רשימת היסטוריית הקפיצות בתפריט ההגדרות של הנגן ומפעיל את קיצורי המקלדת שלה.
-    Voice-over Translation: שליחת מזהה הסרטון, משך הסרטון והשפה שנבחרה לשירות התרגום הקולי הלא רשמי של Yandex בעת בקשת תרגום. האפשרות מושבתת כברירת מחדל.
+    Voice-over Translation: "שולח את מזהה הסרטון, משך הסרטון והשפה שנבחרה לשירות התרגום הקולי הלא רשמי של Yandex בעת בקשת תרגום."
     Hold to Speed Up: יש להחזיק את מקש הרווח או את לחצן העכבר השמאלי מעל הנגן כדי להכפיל זמנית את מהירות ההפעלה הנוכחית בערך שנבחר.
     Ambient Mode: מיזוג צבעי הסרטון באזור שסביב הנגן.
     Parallel Segment Loading: |
@@ -2895,8 +2915,7 @@ Tooltips:
     Ignore System Rotation Lock for Fullscreen: סובבו את המכשיר כדי להיכנס למסך מלא ולצאת ממנו, גם כשהסיבוב האוטומטי של Android כבוי.
     Keep Status Bar Hidden in Fullscreen: "הצגת שורת המצב רק בהחלקה מקצה המסך, והסתרתה שוב לאחר רגע. הקשה על הנגן כבר לא מציגה אותה."
     Ask Before Preloading Large Playlists: "מבקש אישור לפני טעינה מראש של כל הסרטונים בפלייליסט עם יותר מ־{count} סרטונים."
-    Enable Timestamp Notes: "מוסיף לנגן כפתור ואת קיצור הדרך N, שמשהים את הסרטון ופותחים הערה עם קישור לרגע הנוכחי. ניתן להעתיק הערות כ־Markdown או, במחשב, להוסיף אותן ל־Obsidian."
-    Obsidian Vault: שם כספת Obsidian עבור הערות עם חותמת זמן. כשהוא מוגדר, ניתן להוסיף הערות ל־Obsidian. ההערות של כל סרטון נאספות בהערה הנקראת על שם הסרטון, בתיקיית ההערות החדשות של הכספת.
+    Enable Timestamp Notes: "מוסיף לנגן כפתור ואת קיצור הדרך N, שמשהים את הסרטון ופותחים הערה עם קישור לרגע הנוכחי, וכן כפתור הוספת סימון וקיצור הדרך Shift+M ששומרים את הרגע בלי להשהות, כדי שתוכלו להוסיף הערה מאוחר יותר. דף ההערות אוסף את ההערות שלכם לפי סרטון, ושם אפשר לערוך אותן, להעתיק אותן כ־Markdown, לשמור אותן בקובץ או, במחשב, להוסיף אותן ל־Obsidian."
     Double-Tap With Two Fingers to Skip Chapters: "הקישו פעמיים בשתי אצבעות על הצד הימני של הסרטון כדי לדלג לפרק הבא, או על הצד השמאלי כדי לחזור לתחילת הפרק הנוכחי. ב-3 השניות הראשונות של פרק, הצד השמאלי מעביר במקום זאת לפרק הקודם, כך שחזרה על הפעולה מחזירה אתכם אחורה פרק אחר פרק."
     Auto Select Dubs: כשהשמע המקורי של סרטון הוא בשפה שאין ביכולתך לקרוא, יושמע הדיבוב שלו בשפה שביכולתך לקרוא, אם יש כזה. השפות שביכולתך לקרוא הן שפת היישום, שפת התוכן והשפות שנוספו תחת „תרגום”. עדיין אפשר לבחור מסלול שמע אחר בנגן.
   Download Settings:
@@ -2920,18 +2939,19 @@ Tooltips:
     Hide Watched in Search and Recommendations: "מסתיר סרטונים שנצפו מתוצאות החיפוש, מ„הסרטון הבא” בדף הצפייה ומהמלצות YouTube בדף הבית. גם ההפעלה האוטומטית מדלגת עליהם."
     Hide Playlist Stats: מסתיר את מספר הסרטונים, מספר הצפיות, תאריך העדכון האחרון ומשך הזמן הכולל בדפי הפלייליסטים.
     Count Watch Time From: "„כל המכשירים” סופר כל מכשיר שמסנכרן סטטיסטיקות צפייה. „המכשיר הזה” סופר רק את מה שנצפה כאן."
-    When a Limit Is Reached: "„השהיית הניגון” מאפשרת להוסיף 15 דקות או להתעלם מהמגבלה להיום. כשמוגדרת סיסמה להגדרות, אפשר להגדיל מגבלה רק בהגדרות."
+    When a Limit Is Reached: "„השהיית הניגון” מאפשרת להוסיף 15 דקות או להתעלם מהמגבלה להיום. „ניגון סרטונים שמתאימים בלבד” לא מתחיל סרטונים שיחרגו מהמגבלה, ומאפשר לסרטון שמתנגן להסתיים, אבל שידורים חיים וסרטונים בלולאה עדיין מושהים. כשמוגדרת סיסמה להגדרות, אפשר להגדיל מגבלה רק בהגדרות."
     Grayscale: "מציג את היישום בגווני אפור כדי שימשוך פחות תשומת לב. „בשעת השינה” פועל לפי לוח הזמנים של התזכורת לשעת השינה."
     Apply Grayscale To: "„סרטונים ותמונות” משאיר את הממשק בצבע והופך לאפור תוכן כמו סרטונים, תמונות ממוזערות ותמונות פרופיל. „סרטונים ותמונות שלא הורדו” גם משאיר בצבע סרטונים שהורדו."
     Daily Watch Time Limit: "סופר את מה שנצפה היום בכל המכשירים שמסנכרנים סטטיסטיקות צפייה, כולל Shorts."
     Daily Shorts Limit: "סופר את סרטוני ה־Shorts שנצפו היום במכשיר זה."
     Take a Break Reminder: "משהה את הסרטון אחרי זמן צפייה זה. הפסקה של 10 דקות או יותר מתחילה את הספירה מחדש."
     Bedtime Reminder: "משהה את הסרטון ומזכיר להפסיק לצפות בין שעת ההתחלה לשעת הסיום."
-    Shorten View Counts: מציג ספירות צפיות, תגובות ולייקים לתגובות ש-YouTube כבר עיגלה בצורה מקוצרת, למשל 14K במקום 14,000. ספירות מדויקות תמיד מוצגות במלואן.
+    Shorten View Counts: "מציג בצורה מקוצרת ספירות ש־YouTube כבר עיגל, למשל 14K‏ במקום 14,000. ספירות מדויקות מוצגות במלואן."
     Blocked Items: הסתרה מסירה סרטונים, רשימות השמעה וערוצים שתואמים לרשימות שלהלן. טשטוש מציג אותם מטושטשים עד שחושפים אותם. הצגה מתעלמת מהרשימות.
     Show Watch Dates: מציג מתחת לסרטונים שנצפו ברשימות הסרטונים מתי צפית בהם לאחרונה.
-    Minimum Views in Search Results: מסתיר מתוצאות החיפוש סרטונים עם פחות צפיות וטוען תוצאות נוספות במקומם. סרטונים ללא מספר צפיות, שידורים חיים, בכורות קרובות, ערוצים ופלייליסטים נשארים גלויים.
+    Minimum Views in Search Results: "מסתיר מתוצאות החיפוש סרטונים עם פחות צפיות. שידורים חיים, בכורות קרובות וסרטונים ללא מספר צפיות נשארים גלויים."
   Subscription Settings:
+    Pin Header While Scrolling: "שומר את הלשוניות והקבוצות של עמוד המינויים בראש המסך בזמן הגלילה. בטלפונים, הן מוסתרות בגלילה למטה."
     Refresh These Feeds Together: "כשמרעננים אחד מהפידים המסומנים, שאר הפידים המסומנים מתרעננים מיד אחריו. רענונים אוטומטיים עדיין פועלים לפי המרווח של כל פיד."
     Show in New Content Feed: "הלשונית „חדש” והמקטע „חדש מאז הביקור האחרון” בדף הבית מציגים רק את סוגי התוכן המסומנים."
     Fetch Feed on Startup: כשהאפשרות מופעלת, OpenTubeX תטען אוטומטית את פיד המינויים עם ההפעלה ובפתיחת חלון חדש.
@@ -2940,16 +2960,19 @@ Tooltips:
     Show New Content Indicators: מציג נקודה קטנה לצד פריטים מפיד המינויים שלא היו בטעינה הקודמת.
     Show Scheduled Live Streams / Premieres First: משאיר שידורים חיים והקרנות בכורה עתידיים בראש פיד המינויים. כשהאפשרות מושבתת, הם נשארים במיקום ההכרזה עד שיתחילו. לאחר ההשבתה, רעננו את פיד המינויים פעם אחת כדי לאחזר את תאריכי ההכרזה של פריטים מתוזמנים קיימים.
     Auto Refresh Interval: "התדירות שבה OpenTubeX מרעננת אוטומטית את פיד המינויים כשהיישום פתוח. ב-Android, מרווח שאינו אפס מרענן את הפיד גם כשהיישום סגור."
-    Refresh Subscriptions While App Is Closed: "מרענן את העדכונים בהתאם להגדרות שבחרת. במחשב, OpenTubeX נשאר במגש המערכת עד ליציאה. Android קובע מתי יבוצעו רענונים ברקע."
+    Refresh Subscriptions While App Is Closed: "מרענן את הפידים ברקע. במחשב, OpenTubeX נשאר במגש המערכת עד ליציאה; ב־Android, המערכת קובעת מתי."
     Notify About New Uploads: מציג התראות מערכת במכשיר זה עבור ערוצים שהפעלת את ההתראות שלהם בהגדרות המינוי שלהם. OpenTubeX בודק אם יש תוכן חדש בעת רענון המינויים, לכן יש לבחור מרווח ריענון אוטומטי. כדי לקבל התראות כשהיישום סגור, יש להפעיל גם ריענון כשהיישום סגור.
     RSS Feeds Auto Refresh Interval: באיזו תדירות OpenTubeX מרענן אוטומטית את פידי ה-RSS שלך כשהיישום פתוח.
     Faster Subscription Refresh: "בודק תחילה את הזנת ה־RSS של כל ערוץ וטוען סרטונים, Shorts ושידורים חיים רק מערוצים עם העלאות חדשות. רענונים אוטומטיים גם מדלגים על ערוצים שנטענו ב־10 הדקות האחרונות. בערוצים ללא העלאות חדשות, מספר הצפיות, סרטונים שהוסרו וכותרות ששונו מתעדכנים רק כל כמה שעות, והעלאות חדשות עשויות להופיע מאוחר יותר כשהזנת ה־RSS מפגרת. לא זמין עם ה־API של Invidious."
     Show Collaborations From Other Channels: "מציג גם סרטונים שערוצים שאתם רשומים אליהם יצרו יחד עם ערוץ אחר שהעלה אותם. YouTube מציג אותם רק בכרטיסיית דף הבית של הערוץ, ולכן רענון סרטונים בודק לכל היותר כמה ערוצים, וייתכן שחדשים יופיעו רק אחרי יום או יותר. נמצאים רק שיתופי הפעולה האחרונים שמוצגים שם, חלק מהערוצים לא מציגים אף אחד, ותאריכי הפרסום שלהם משוערים. לא זמין עם ה־API של Invidious."
     Platforms Auto Refresh Interval: באיזו תדירות OpenTubeX מרענן אוטומטית את הערוצים שבמעקב בפלטפורמות אחרות כשהיישום פתוח.
-    Enable Twitch Page: מאפשר לפתוח את דף Twitch מהניווט ומלוח הפקודות. שם אפשר לעיין בקטגוריות פופולריות ובערוצים בשידור חי ולחפש ב-Twitch.
-    Twitch Notify When Live: מודיע כשאחד מערוצי ה־Twitch שבמעקב מתחיל לשדר. OpenTubeX בודק כל כמה דקות כל עוד הוא פתוח, וגם כשהוא סגור אם הוא מרענן אז את המינויים.
+    Enable Twitch Page: "מוסיף דף Twitch לניווט וללוח הפקודות לעיון בקטגוריות ובערוצים בשידור חי ולחיפוש ב־Twitch."
+    Twitch Notify When Live: "מודיע כשערוץ Twitch שבמעקב מתחיל לשדר. בודק כל כמה דקות כשהאפליקציה פתוחה, וגם כשהיא סגורה אם רענונים ברקע מופעלים."
     Track Removed Videos: כשסרטון נעלם מההעלאות האחרונות של ערוץ שנרשמת אליו, OpenTubeX בודק אותו פעמיים ומציג אותו תחת סרטונים שהוסרו אם הוא נמחק, הפך לפרטי, הפך ללא מופיע או כבר לא זמין. הוא יכול להבחין רק בסרטונים שהפידים הציגו קודם, ובודק את הישנים יותר מדי פעם. אפשר לכבות זאת לערוץ בהגדרות המינוי שלו. דורש את היסטוריית המטא-נתונים, שמופעלת יחד איתו. היא שומרת את הכותרות והתמונות הממוזערות שלהם, וניקוי שלה מנקה גם את הסרטונים שהוסרו.
     Check Older Videos: באיזו תדירות OpenTubeX בודק חלק מהסרטונים שכבר אינם נמנים עם ההעלאות האחרונות של ערוצים במעקב, ואת סך הצפיות של חלק מהערוצים. כשמספר הצפיות של ערוץ יורד, הסרטונים שלו נבדקים מוקדם יותר, אבל רק הבדיקה של כל סרטון קובעת אם הוא הוסר.
+    Save Channel Data: "שומר את ערוצי YouTube, רשימות הנגינה והפידים ש־OpenTubeX טוען, כדי שדפי ערוצים ייפתחו במצב לא מקוון ולוח הפקודות יוכל לחפש בסרטונים של הערוצים שנרשמת אליהם."
+    Index Subscribed Channels: "שומר את הסרטונים, רשימות הנגינה והרשומות של כל ערוץ שנרשמת אליו, ערוץ אחד בכל פעם, ולאחר מכן בודק לכל היותר פעם ביום אם יש בכל ערוץ פריטים חדשים."
+    Notify About Inactive Channels: "שולח התראה כאשר ערוצים שנרשמת אליהם ופידים לא מפרסמים דבר במשך זמן כזה. אפשר למיין אותם בדף הערוצים לפי העלאה אחרונה."
   Theme Settings:
     TV Layout: מציגה שורות גדולות של סרטונים שבהן נעים עם השלט, פותחת עמודים מסרגל בצד ומפעילה סרטונים על כל המסך. ב־Android TV וב־Google TV האפשרות פעילה מההתחלה.
     Toggle Playback With Tab Icon: לחיצה על הסמל של כרטיסייה עם סרטון שמתנגן או מושהה משהה אותו או ממשיכה אותו בלי לעבור לכרטיסייה זו.
@@ -2971,8 +2994,8 @@ Tooltips:
   SponsorBlock Settings:
     Always Show DeArrow Badge: משאיר את לחצן DeArrow גלוי בסרטונים שהכותרת או התמונה הממוזערת שלהם הוחלפו על ידי DeArrow, במקום רק במעבר עכבר מעליהם.
   Twitch Account Settings:
-    Sync Follows: ערוצים שבמעקב ב־Twitch נכנסים למעקב גם כאן, וערוצים שהמעקב אחריהם מופסק שם יוצאים מהמעקב גם כאן. מעקב אחר ערוץ Twitch כאן או הפסקת המעקב אחריו עושים את אותו הדבר ב־Twitch. הסנכרון הראשון רק מוסיף ערוצים.
-    Earn Channel Points: "בזמן שאתם צופים בשידור חי, OpenTubeX מודיע ל-Twitch בכל דקה שאתם צופים, כפי שעושה האתר של Twitch, כדי שתצברו נקודות ערוץ ותשמרו על רצפי הצפייה שלכם. נקודות בונוס נאספות עבורכם. כרטיסיות גלישה בסתר לא מדווחות במה אתם צופים."
+    Sync Follows: "מסנכרן בשני הכיוונים את הערוצים שבמעקב כאן וב־Twitch. הסנכרון הראשון רק מוסיף לכאן את הערוצים שבמעקב ב־Twitch."
+    Earn Channel Points: "מדווח ל־Twitch בכל דקה על השידור החי שבו צופים, למעט בכרטיסיות גלישה בסתר, כדי לצבור נקודות ערוץ, לשמור על רצפים ולאסוף בונוסים."
 The playlist is at the beginning. Enable loop to continue playing: רשימת ההשמעה בתחילתה. הפעילו לולאה כדי להמשיך לנגן
 External link opening has been disabled in Settings → Privacy: פתיחת קישורים חיצוניים הושבתה בהגדרות → פרטיות
 Screenshot Clipboard Success: צילום המסך נשמר בלוח
@@ -3189,6 +3212,16 @@ Downloads:
   Remove File Failed: לא ניתן להסיר את הקובץ שהורד.
 Channels:
   Load More Channels: "טעינת ערוצים נוספים"
+  Activity: פעילות
+  Any Activity: כל פעילות
+  Inactive For: ללא העלאות במשך {period}
+  No Inactive Channels: אין ערוצים ללא העלאות במשך {period}
+  Last Upload: העלאה אחרונה {time}
+  Inactive Channels: ערוצים לא פעילים
+  Inactive Notification: ערוץ אחד שנרשמת אליו לא העלה דבר כבר {period} | {count} ערוצים שנרשמת אליהם לא העלו דבר כבר {period} | {count} ערוצים שנרשמת אליהם לא העלו דבר כבר {period}
+  Sort By:
+    Last Upload Newest: העלאה אחרונה (החדשה ביותר)
+    Last Upload Oldest: העלאה אחרונה (הישנה ביותר)
 Search Bar:
   Use Suggestion: שימוש בהצעה
   Open Search Container: פתיחת שדה החיפוש
@@ -3219,13 +3252,14 @@ App Icon:
   Saved Message: "הסמל נשמר. ייתכן שיידרש רגע לעדכון מסך הבית."
   Title: "סמל היישום"
   Error: "לא ניתן לטעון או לשנות את סמל היישום"
+  App Menu Hint: "משנה גם את הסמל בתפריט היישומים ובשורת המשימות."
   Running Only Hint: "חל על חלונות פתוחים. המעגן, הלוח או המשגר עשויים להמשיך להציג את הסמל המקורי."
   Windows Hint: "משנה גם את קיצורי הדרך של OpenTubeX. סמלים מוצמדים בשורת המשימות יתעדכנו לאחר התנתקות או הפעלה מחדש של Windows."
 
 App Lock:
   Title: "נעילת אפליקציה"
   Enable: "דרישת נעילת מסך"
-  Enable Tooltip: "מבקש טביעת אצבע, זיהוי פנים, קוד PIN, קו ביטול נעילה או סיסמה כשחוזרים אל OpenTubeX. ב-Android 13 ואילך, גם רשימת האפליקציות האחרונות מפסיקה להציג תצוגה מקדימה של האפליקציה."
+  Enable Tooltip: "מבקש טביעת אצבע, זיהוי פנים, קוד PIN, קו ביטול נעילה או סיסמה כשחוזרים אל OpenTubeX. ב־Android 13 ואילך, גם מסתיר את התצוגה המקדימה של האפליקציה באפליקציות האחרונות."
   Lock After: "נעילה לאחר"
   Immediately: "מיד"
   1 Minute: "דקה אחת"
@@ -3326,6 +3360,7 @@ Mobile Navigation:
   stats: "נתונים"
   more: "עוד"
   twitch: "Twitch"
+  notes: "הערות"
 
 Installer:
   Create Desktop Shortcut: יצירת קיצור דרך בשולחן העבודה
@@ -3408,6 +3443,10 @@ Digital Wellbeing:
   Shorts watched today: "זמן הצפייה ב־Shorts היום: {duration}."
   15 More Minutes: "עוד 15 דקות"
   Ignore for Today: "התעלמות להיום"
+  Not enough watch time left: "לא נותר מספיק זמן צפייה להיום"
+  Not enough Shorts time left: "לא נותר מספיק זמן ל־Shorts להיום"
+  Video needs more time: "הסרטון הזה דורש {needed}, אבל נותרו רק {left} מהמגבלה של היום."
+  Allow This Video: "אישור הסרטון הזה"
   Time to take a break: "הגיע הזמן לקחת הפסקה"
   Watching for: "הצפייה נמשכת כבר {duration}."
   Time for bed: "הגיע הזמן ללכת לישון"
@@ -3519,6 +3558,51 @@ Thumbnail Saved: התמונה הממוזערת נשמרה
 Thumbnail Save Failed: לא ניתן לשמור את התמונה הממוזערת. {error}
 Thumbnail File Not Found: לא ניתן למצוא את התמונה הממוזערת שנשמרה.
 Automatic Thumbnail Save Failed: לא ניתן לשמור את התמונה הממוזערת של „{title}”
+Timestamp Notes:
+  Notes: 'הערות'
+  Timestamp Notes: 'הערות עם חותמת זמן'
+  Description: 'הערות וסימונים שהוספתם בזמן הצפייה, מקובצים לפי סרטון. לחצו על זמן כדי להמשיך לצפות מאותו רגע.'
+  Turned Off: 'ההערות עם חותמת זמן כבויות, ולכן הנגן לא יכול לרשום הערות חדשות.'
+  Open Settings: 'פתיחת ההגדרות'
+  Empty: 'אין הערות עדיין. בזמן צפייה, השתמשו בכפתור ההערה או הסימון של הנגן כדי להוסיף אחד.'
+  Empty Search: 'אין הערות התואמות את החיפוש.'
+  Search: 'חיפוש הערות'
+  Selected Count: '{count} נבחרה | {count} נבחרו | {count} נבחרו'
+  Select Video Notes: 'בחירת ההערות של {title}'
+  Select Note: 'בחירת ההערה ב־{time}'
+  Note Count: '{count} הערה | {count} הערות | {count} הערות'
+  Play From: 'הפעלה מ־{time}'
+  Edit Note: 'עריכת הערה'
+  Add Note: 'הוספת הערה'
+  Marker: 'סימון'
+  Marker at {time}: 'סימון ב־{time}'
+  Marker Added: 'נוסף סימון ב־{time}'
+  Marker Exists: 'כבר מסומן ב־{time}'
+  Type: 'הצגה'
+  All Types: 'הערות וסימונים'
+  Only Notes: 'הערות'
+  Only Markers: 'סימונים'
+  Newest First: 'החדשים ראשונים'
+  Oldest First: 'הישנים ראשונים'
+  Title Order: 'כותרת (א–ת)'
+  Save Note: 'שמירה'
+  Note Saved: 'ההערה נשמרה'
+  Show Notes: 'הצגת הערות'
+  Save Failed: 'לא ניתן לשמור את ההערות'
+  Note Deleted Elsewhere: 'לא ניתן לשמור את ההערה כי היא נמחקה במקום אחר'
+  Deleted: '{count} הערה נמחקה | {count} הערות נמחקו | {count} הערות נמחקו'
+  Delete Confirmation: 'למחוק {count} הערה? | למחוק {count} הערות? | למחוק {count} הערות?'
+  Copy as Markdown: 'העתקה כ־Markdown'
+  Copied: 'ההערות הועתקו כ־Markdown'
+  Save as Markdown: 'שמירה כ־Markdown'
+  Markdown File: 'קובץ Markdown'
+  Saved: 'ההערות נשמרו'
+  Export Failed: 'לא ניתן לשמור את הקובץ'
+  Add to Obsidian: 'הוספה ל־Obsidian'
+  Obsidian Description: 'ההערות של כל סרטון נוספות להערה הנקראת על שם הסרטון, בתיקיית ההערות החדשות של הכספת.'
+  Obsidian Vault: 'כספת Obsidian'
+  Added to Obsidian: 'ההערות נשלחו ל־Obsidian'
+  Obsidian Failed: 'לא ניתן לפתוח את Obsidian'
 Removed Videos:
   Removed Videos: סרטונים שהוסרו
   Description: סרטונים שנעלמו מההעלאות האחרונות של המינויים שלך, יחד עם מה ש-OpenTubeX מצא כשבדק אותם. סרטונים שבחרת לשמור נשארים גם אחרי תקופת השמירה.
@@ -3579,11 +3663,21 @@ Twitch Account:
   Redeem Failed: "לא ניתן לממש את הפרס: {error}"
   Reward Redeemed: "מומש: {reward}"
   Emote Unlocked: "האימוג׳י {emote} נפתח"
+Twitch Chat:
+  Reply To: 'להשיב ל־{name}'
+  Replying To: 'בתגובה ל־{name}'
+  Cancel Reply: 'ביטול התגובה'
+  Show Thread: 'הצגת השרשור'
+  Thread: 'שרשור'
+  Close Thread: 'סגירת השרשור'
+  Thread Start Missing: 'השרשור הזה התחיל לפני שפתחת את הצ׳אט.'
+  Mention Suggestions: 'הצעות לאזכורים'
 Emote Picker:
   Emotes: אימוטים
   Search Emotes: חיפוש אימוטים
   No Emotes Found: לא נמצאו אימוטים
   Subscriber Emote: "{name}, למנויים בדרגה {tier}"
   Follower Emote: "{name}, לעוקבים"
+  Search Results: 'תוצאות חיפוש'
 Hashtag:
   Load Error: לא ניתן היה לטעון את הסרטונים של תגית הקבץ הזו.

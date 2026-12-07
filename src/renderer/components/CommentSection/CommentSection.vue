@@ -778,6 +778,7 @@ import {
   saveCommentPins
 } from '../../helpers/commentPins'
 import {
+  EmptyCommentsPageError,
   getLocalCommunityPostComments,
   getLocalComments,
   getLocalTimedComments,
@@ -1133,6 +1134,17 @@ function getMentionCandidates(threadId) {
  * edited here, for example from a request that started before.
  * @param {Comment[]} comments
  */
+/**
+ * Keeps the comments posted here that a first page replacing the list leaves
+ * out, such as one posted while the list reloaded.
+ * @param {Comment[]} comments
+ */
+function withPostedComments(comments) {
+  const listed = new Set(comments.map(comment => comment.id))
+  const posted = commentData.value.filter(comment => youTubeComments.postedBy.has(comment.id) && !listed.has(comment.id))
+  return posted.length > 0 ? [...posted, ...comments] : comments
+}
+
 function withLocalCommentChanges(comments) {
   if (deletedCommentIds.size === 0 && editedCommentTexts.size === 0) return comments
   return comments
@@ -1471,6 +1483,7 @@ function getVisibleReplyNodes(comment) {
 }
 
 function commentTreeHasPersonalPin(comment) {
+  if (personalPinnedCommentIds.value.size === 0) return false
   return isCommentPersonallyPinned(comment.id) ||
     hasPinnedCommentReply(personalPinnedCommentIds.value, comment.id) ||
     comment.replies.some(commentTreeHasPersonalPin)
@@ -1509,7 +1522,7 @@ function getTimedCommentOrder(comment) {
 
 const visibleCommentEntries = computed(() => {
   const timedCutoff = timedCommentCutoff.value
-  return commentEntries.value
+  const entries = commentEntries.value
     .filter(({ comment }) => !(comment.timedSeconds > timedCutoff))
     .map(({ comment, index }) => ({
       comment,
@@ -1521,11 +1534,14 @@ const visibleCommentEntries = computed(() => {
         commentMatchesActiveFilters(comment) ||
         replyNodes.length > 0
     })
-    .sort(({ comment: first }, { comment: second }) => {
-      return Number(commentTreeHasPersonalPin(second)) - Number(commentTreeHasPersonalPin(first)) ||
-        // Timed comments show the latest moment first, as the video reaches them.
-        (isTimedSort.value ? getTimedCommentOrder(second) - getTimedCommentOrder(first) : 0)
-    })
+  if (personalPinnedCommentIds.value.size === 0 && !isTimedSort.value) return entries
+  // Each check walks the loaded replies, so check each thread once instead of in every comparison
+  const pinned = new Set(entries.filter(({ comment }) => commentTreeHasPersonalPin(comment)).map(({ comment }) => comment))
+  return entries.sort(({ comment: first }, { comment: second }) => {
+    return Number(pinned.has(second)) - Number(pinned.has(first)) ||
+      // Timed comments show the latest moment first, as the video reaches them.
+      (isTimedSort.value ? getTimedCommentOrder(second) - getTimedCommentOrder(first) : 0)
+  })
 })
 
 function countLoadedComments(comment) {
@@ -2509,19 +2525,38 @@ function toggleCommentReplies(index) {
   }
 }
 
+/** Loads of replies in progress, by the ID of the comment whose replies load. */
+const replyLoads = new Map()
+
 /**
  * @param {number} index
  * @param {string | null} commentId
  */
 async function getCommentReplies(index, commentId = null) {
   const replyId = commentId ?? commentData.value[index].id
-  const targetGeneration = commentListGeneration
   if (loadingReplyIds.value.has(replyId)) {
+    // Callers that check what loaded, such as the search for a highlighted reply, wait for the load in progress.
+    await replyLoads.get(replyId)
     return
   }
 
   loadingReplyIds.value = new Set(loadingReplyIds.value).add(replyId)
+  const load = loadCommentReplies(index, commentId, replyId)
+  replyLoads.set(replyId, load)
+  try {
+    await load
+  } finally {
+    if (replyLoads.get(replyId) === load) replyLoads.delete(replyId)
+  }
+}
 
+/**
+ * @param {number} index
+ * @param {string | null} commentId
+ * @param {string} replyId the comment whose replies load
+ */
+async function loadCommentReplies(index, commentId, replyId) {
+  const targetGeneration = commentListGeneration
   try {
     const comment = findComment(commentData.value[index], commentId)
     const replyToken = comment && replyTokens.get(comment.id)
@@ -2650,6 +2685,28 @@ function prioritizeHighlightedComment(comments) {
   return pinnedComments.concat(unpinnedComments)
 }
 
+/**
+ * The first comment of a thread, from the thread itself on, whose replies can
+ * load further.
+ * @param {Comment} comment
+ * @param {Set<string>} skipped the comments not to load again
+ * @returns {Comment | null}
+ */
+function findCommentWithReplyToken(comment, skipped) {
+  if (comment.hasReplyToken && !skipped.has(comment.id)) {
+    return comment
+  }
+
+  for (const reply of comment.replies) {
+    const match = findCommentWithReplyToken(reply, skipped)
+    if (match) {
+      return match
+    }
+  }
+
+  return null
+}
+
 async function loadHighlightedReply() {
   const highlightedCommentId = props.highlightedCommentId
   const rootCommentId = getHighlightedRootCommentId()
@@ -2663,25 +2720,42 @@ async function loadHighlightedReply() {
     return
   }
 
+  // Replies nested under a reply can need pages of their own. Those whose
+  // pages ran out, or did not load, are not loaded again.
+  const exhausted = new Set()
   let loadedPageCount = 0
+  let target
   while (
     !findComment(thread, highlightedCommentId) &&
-    thread.hasReplyToken &&
+    (target = findCommentWithReplyToken(thread, exhausted)) &&
     loadedPageCount < MAX_HIGHLIGHTED_REPLY_PAGES
   ) {
-    const previousReplyCount = thread.replies.length
-    const previousReplyToken = replyTokens.get(thread.id)
+    const previousReplyCount = target.replies.length
+    const previousReplyToken = replyTokens.get(target.id)
 
     if (highlightedCommentId !== props.highlightedCommentId || commentData.value[threadIndex] !== thread) {
       return
     }
 
-    await getCommentReplies(threadIndex)
+    await getCommentReplies(threadIndex, target === thread ? null : target.id)
     loadedPageCount++
 
-    if (thread.replies.length === previousReplyCount && replyTokens.get(thread.id) === previousReplyToken) {
-      break
+    const loaded = findComment(thread, target.id)
+    if (!loaded || (loaded.replies.length === previousReplyCount && replyTokens.get(target.id) === previousReplyToken)) {
+      exhausted.add(target.id)
     }
+  }
+
+  // Sorted by top comments, YouTube leaves out some replies, such as those
+  // nested under a reply, which the newest comments include.
+  if (
+    !sortNewest.value &&
+    !findCommentWithReplyToken(thread, exhausted) &&
+    !findComment(thread, highlightedCommentId) &&
+    highlightedCommentId === props.highlightedCommentId &&
+    commentData.value[threadIndex] === thread
+  ) {
+    handleSortChange('newest')
   }
 }
 
@@ -2721,7 +2795,7 @@ async function getCommentDataLocal(more = false) {
       return
     }
     if (!comments.page.on_response_received_endpoints?.[1]) {
-      throw new Error('The comments response is missing its content')
+      throw new EmptyCommentsPageError()
     }
     if (loadedSortNewest !== undefined) sortOrder.value = loadedSortNewest ? 'newest' : 'top'
 
@@ -2738,7 +2812,7 @@ async function getCommentDataLocal(more = false) {
     if (more) {
       commentData.value = commentData.value.concat(withLocalCommentChanges(parsedComments))
     } else {
-      commentData.value = withLocalCommentChanges(parsedComments)
+      commentData.value = withPostedComments(withLocalCommentChanges(parsedComments))
     }
 
     nextPageToken.value = comments.has_continuation ? comments : null
@@ -2754,9 +2828,15 @@ async function getCommentDataLocal(more = false) {
       return
     }
 
-    console.error(err)
-    const errorMessage = t('Local API Error (Click to copy)')
-    showApiErrorToast(errorMessage, err)
+    // YouTube can send an empty page for a while, or for videos it treats as
+    // private, so the comments stay retryable without a Local API error.
+    const emptyPage = !more && err instanceof EmptyCommentsPageError
+    if (emptyPage) {
+      console.warn(`No comments for ${props.id}:`, err.message)
+    } else {
+      console.error(err)
+      showApiErrorToast(t('Local API Error (Click to copy)'), err)
+    }
     if (more) {
       // Another backend can only start at the first page, so keep the loaded comments.
       moreCommentsLoadFailed.value = true
@@ -2769,6 +2849,9 @@ async function getCommentDataLocal(more = false) {
         return getCommentDataInvidious()
       }
     } else {
+      if (emptyPage) {
+        showToast({ message: t('Comments.YouTube did not return comments'), icon: ['fas', 'comment'] })
+      }
       isLoading.value = false
     }
   }
@@ -2798,7 +2881,7 @@ async function getTimedCommentDataLocal() {
       }
     }
 
-    commentData.value = withLocalCommentChanges(comments)
+    commentData.value = withPostedComments(withLocalCommentChanges(comments))
     nextPageToken.value = null
     isLoading.value = false
     showComments.value = true

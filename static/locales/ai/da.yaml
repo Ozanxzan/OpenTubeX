@@ -304,6 +304,8 @@ Subscriptions:
       No Results: Ingen podcasts fundet.
       Results: Fundne podcasts
       Follow Podcast: Følg {podcast}
+    Latest Item: Seneste element {time}
+    Inactive Notification: 1 fulgt feed har ikke haft nye elementer i {period} | {count} fulgte feeds har ikke haft nye elementer i {period}
   Platforms:
     Tab: Platforme
     Platform: Platform
@@ -1174,7 +1176,7 @@ Settings:
     Ask Before Preloading Large Playlists: "Spørg før forudindlæsning af store playlister"
     Timestamp Notes:
       Enable: "Aktivér tidsstempelnoter"
-      Obsidian Vault: Obsidian-boks
+      Show Notes: "Vis noter"
     Double-Tap With Two Fingers to Skip Chapters: "Dobbelttryk med to fingre for at springe mellem kapitler"
     Player Controls:
       Audio: Lyd
@@ -1303,7 +1305,8 @@ Settings:
       System: System (PATH eller brugerdefineret sti)
       Managed: Administreret af OpenTubeX
     Detected Version Template: 'Registreret yt-dlp-version: {version}'
-    Outdated yt-dlp Template: 'yt-dlp {version} er forældet. Opdater til {minimum} eller nyere, ellers afspilles YouTube-videoer muligvis ikke.'
+    Outdated Managed yt-dlp Template: 'yt-dlp {version} er forældet. Downloads og afspilning via yt-dlp fungerer muligvis ikke korrekt. Opdater til {minimum} eller nyere.'
+    Outdated System yt-dlp Template: 'yt-dlp {version} på dit system er forældet. Downloads og afspilning via yt-dlp fungerer muligvis ikke korrekt. Opdater til {minimum} eller nyere, eller skift kilden til "Administreret af OpenTubeX", så OpenTubeX kan opdatere den.'
     Managed Not Downloaded: yt-dlp er ikke downloadet endnu. Klik på knappen nedenfor for at downloade det.
     System yt-dlp Missing Warning: yt-dlp blev ikke fundet på dit system. Installer det, angiv en brugerdefineret sti nedenfor, eller skift kilden til "Administreret af OpenTubeX".
     Download yt-dlp: Download yt-dlp
@@ -1423,7 +1426,7 @@ Settings:
     Clear Session Search Cache Confirmation: Ryd sessionens søgecache?
     Session Search Cache Effect: Cachelagrede resultatsider kasseres. Den gemte søgehistorik ændres ikke.
     HTTP Cache: "Netværkscache"
-    HTTP Cache Description: Electron gemmer netværkssvar på disken, så gentagne anmodninger kan indlæses uden at downloade de samme data igen. OpenTubeX gendanner cachen efter behov.
+    HTTP Cache Description: "Netværkssvar gemt på disken, så gentagne anmodninger indlæses hurtigere. OpenTubeX gendanner dem efter behov."
     Managed By Electron: Administreret af Electron
     Clear HTTP Cache: "Ryd netværkscache"
     Clear HTTP Cache Confirmation: "Vil du rydde netværkscachen?"
@@ -1465,10 +1468,17 @@ Settings:
     Playlists Description: Gemmer navne og beskrivelser på playlister samt gemte videoer.
     Playlists Effect: Alle playlister og deres lister over gemte videoer slettes permanent. Downloadede mediefiler bevares.
     Settings And Sessions: Indstillinger, fanesessioner og påmindelser
-    Settings And Sessions Description: Gemmer appindstillinger, faner, der kan gendannes, og påmindelser om livestreams. Åbn profilmappen for at gennemse eller sikkerhedskopiere disse filer. Denne side sletter dem ikke.
+    Settings And Sessions Description: "Appindstillinger, faner, der kan gendannes, og påmindelser om livestreams. Åbn profilmappen for at gennemse eller sikkerhedskopiere dem."
     Cleanup Complete: Lageroprydning er færdig
     Cleanup Failed: Lageroprydning mislykkedes
+    Channel Index: Gemte kanaler
+    Channel Index Description: Detaljer, videoer, playlister og opslag fra {channels}, gemt fra kanalsider, playlister og opdateringer af abonnementer til offlinebrug og søgninger.
+    Clear Channel Index: Ryd gemte kanaler
+    Clear Channel Index Confirmation: Ryd de gemte kanaler?
+    Channel Index Effect: Kanalsider kan ikke længere åbnes offline, og kommandopaletten finder ikke videoerne fra dine abonnementer, før de er gemt igen. Dine abonnementer ændres ikke.
   Subscription Settings:
+    Advanced: Avanceret
+    Pin Header While Scrolling: "Fastgør sidehovedet under rulning"
     Open Profile Manager: Åbn profilhåndtering
     Refresh These Feeds Together: "Opdater disse feeds samtidig"
     Show in New Content Feed: "Vis i feedet med nyt indhold"
@@ -1500,6 +1510,9 @@ Settings:
     Keep Removed Videos For: Behold fjernede videoer i
     Show Removed Videos: Vis fjernede videoer
     Check Older Videos: Tjek ældre videoer
+    Save Channel Data: "Gem kanaldata"
+    Index Subscribed Channels: Gem abonnerede kanaler i baggrunden
+    Notify About Inactive Channels: Giv besked om kanaler uden uploads
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Skjul sete videoer i søgning og anbefalinger"
     Hide Full Screen Video Title: Skjul videotitel i helt vindue eller fuld skærm
@@ -1525,6 +1538,7 @@ Settings:
       When a Limit Is Reached: "Når en grænse er nået"
       Remind Me: "Påmind mig"
       Pause Playback: "Sæt afspilning på pause"
+      Only Play Videos That Fit: "Afspil kun videoer, der passer"
       Take a Break Reminder: "Påmindelse om at holde pause"
       Every: "Hver {duration}"
       Bedtime Reminder: "Påmindelse om sengetid"
@@ -2167,13 +2181,20 @@ Channel:
     Correct: "Korrekt"
     Incorrect: "Forkert"
     Post Load Error: Opslaget kunne ikke indlæses.
+    Search Posts: Søg i opslag
   Shows:
     Shows: Serier
     This channel does not currently have any shows: Denne kanal har i øjeblikket ingen serier
   Show refresh errors: "Vis opdateringsfejl"
   Track removed videos: Spor fjernede videoer
   Tab Load Error: Denne fane kunne ikke indlæses.
+  Saved Copy: Denne kanal kunne ikke indlæses. Viser kopien, der blev gemt {date}.
+  Playlists:
+    Sort Types:
+      Most Videos: Flest videoer
+      Fewest Videos: Færrest videoer
 Video:
+  Stream Uptime: Sendetid
   RegionRestricted: 'Denne video er ikke tilgængelig i dit land.'
   RegionRestrictedAvailableIn: 'Denne video er ikke tilgængelig i dit land. Den er kun tilgængelig i {countries}.'
   Live videos cannot be marked as watched: 'Livestreams og kommende videoer kan først markeres som set, når de er slut'
@@ -2452,7 +2473,7 @@ Video:
       ContributionStatsError: Bidragsstatistikken er ikke tilgængelig. Prøv at opdatere.
       ContributionStatsNoUserId: Indsend et segment, eller importér dit SponsorBlock-bruger-id for at se bidragsstatistik.
       Submissions: Indsendelser
-      Segments: Segmenter
+      Skips: Overspringninger
       TimeSaved: Sparet tid
       AutoSkipEnabled: Spring automatisk segmenter over
       AutoSkipOn: 'Til'
@@ -2521,12 +2542,9 @@ Video:
       Error: "Undertekstfilen kunne ikke indlæses. Vælg en SRT- eller WebVTT-fil."
     Timestamp Notes:
       Take Note: Tag tidsstempelnote
+      Add Marker: Tilføj markør
       Note at {time}: Note ved {time}
       Note: Note
-      Add to Obsidian: Føj til Obsidian
-      Copy as Markdown: Kopiér som Markdown
-      Copied: Note kopieret som Markdown
-      Obsidian Failed: Kunne ikke åbne Obsidian
     Hide Video: Skjul video
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'Resterende tid for preroll-annonce: {remindingTimeSeconds}s'
@@ -2578,6 +2596,7 @@ Video:
   Muted Duration: 'Uden lyd: {duration}'
   Video Title Unavailable: Videotitlen er ikke tilgængelig
 Playlist:
+  Sort Loading Progress: "Indlæser videoer til sortering: {loaded} af {total}"
   Playlist Already Preloaded: "Alle videoer i playlisten er allerede forudindlæst"
   Playlist Preload Progress: "Forudindlæser videoer: {completed} af {requested}"
   Close Playlist: Luk playliste
@@ -2805,6 +2824,7 @@ Comments:
   View {replyCount} replies from {channelName} and others: Vis {replyCount} svar fra {channelName} og andre
   Comments are turned off: Kommentarer er slået fra
   YouTube did not provide advertised replies: YouTube viste, at kommentaren har svar, men leverede dem ikke. De kan være blevet slettet eller skjult, så svarknappen blev fjernet.
+  YouTube did not return comments: "YouTube returnerede ingen kommentarer. Prøv igen senere."
   Pinned by you: Fastgjort af dig
   A reply is pinned: Et svar er fastgjort
   Filter loaded comments: Filtrer indlæste kommentarer
@@ -2841,12 +2861,12 @@ Description:
 Tooltips:
   YouTube Account Settings:
     Watch Posted Comments: "Kommentarer, du skriver her, overvåges automatisk for svar, så længe svarnotifikationer er slået til i kommentarindstillingerne."
-    Sync Subscriptions: "Når du abonnerer på en kanal på YouTube, føjes den til “Alle kanaler”, og når du afmelder abonnementet på en kanal der, fjernes den fra alle profiler. Når du abonnerer eller afmelder abonnementer i “Alle kanaler” her, sker det samme på YouTube."
+    Sync Subscriptions: "Holder “Alle kanaler” og dine YouTube-abonnementer synkroniseret i begge retninger. Afmelder du et abonnement på YouTube, fjernes kanalen fra alle profiler."
     Sync Playlists: "Dine YouTube-playlister, “Se senere” og “Videoer, jeg synes godt om” vises i “Dine playlister”, og ændringer, du foretager i dem her, foretages også på YouTube. De synkroniseres ikke til dine andre enheder og medtages ikke, når du eksporterer alle playlister eller sikkerhedskopierer dine data. Når du slår dette fra eller logger ud, kan du beholde dem på denne enhed som almindelige playlister. De forbliver på YouTube uanset hvad."
-    Add to YouTube Watch History: "Videoer, du afspiller, føjes til din YouTube-visningshistorik, så YouTubes anbefalinger lærer af dem. Der føjes intet til, mens historikken er sat på pause på YouTube."
+    Add to YouTube Watch History: "Føjer de videoer, du afspiller, til din YouTube-visningshistorik, så anbefalingerne lærer af dem, medmindre den er sat på pause på YouTube."
     YouTube Watch History: "Om YouTube gemmer de videoer, du ser med denne kanal, på alle enheder. Hvis du slår dette fra, sættes visningshistorikken på YouTube på pause."
     Rate Videos: "Viser knapperne Synes godt om og Synes ikke om på videoer og opslag. For at vise din bedømmelse slås hver video, du åbner, op på YouTube med din konto, så YouTube får at vide, hvilke videoer du åbner, også når de ikke føjes til din visningshistorik. Bedømmelser af opslag slås ikke op, så kun dem, du giver her, vises."
-    Play With Account: "Når YouTube nægter at afspille en video uden login, for eksempel på grund af en IP-blokering, en “jeg er ikke en robot”-kontrol eller en aldersbegrænsning, anmoder OpenTubeX straks om den igen med din konto i stedet for at tilbyde at prøve igen med den. YouTube får så at vide, hvilke af disse videoer du afspiller, også når de ikke føjes til din visningshistorik."
+    Play With Account: "Prøver straks videoer, som YouTube blokerer uden login, f.eks. aldersbegrænsede, igen med din konto. YouTube kan så se, at du afspiller dem."
   General Settings:
     Translate Automatically: "Hver oversættelse er en forespørgsel til YouTube. Automatisk oversættelse sender mange flere af dem, hvilket gør det mere sandsynligt, at YouTube midlertidigt begrænser forespørgsler fra din forbindelse."
     Invidious Instance Credentials: 'Kun nødvendigt, hvis instansen beder om et brugernavn og en adgangskode. De gemmes kun på denne enhed og sendes kun til denne instans.'
@@ -2889,7 +2909,7 @@ Tooltips:
     Notifications: Vælg, hvordan OpenTubeX giver dig besked om livestreams, nye uploads og automatiske downloads. Med System og i appen vises notifikationer i OpenTubeX, mens du bruger det, og ellers som systemnotifikationer, og klokken gemmer dem. Fra skjuler også notifikationsindstillingerne.
     Ignore System Haptics Setting: Vibrer ved lange tryk og bevægelser, selv når berøringsfeedback er slået fra i Androids indstillinger.
     Share Menu Playlist: Playliste-punktet i systemets delingsmenu gemmer videoer på denne playliste.
-    Content Language: Det sprog, YouTube oversætter videotitler og -beskrivelser til, hvis de har en oversættelse, og bruger til datoer og antal. Gælder kun den lokale API.
+    Content Language: "Det sprog, YouTube bruger til oversatte titler og beskrivelser, datoer og antal. Kun lokal API."
     Untranslated Languages: '"Sprog, du læser" beholder YouTubes oversættelser af videotitler, -beskrivelser og -kapitler samt af kanalbeskrivelser på andre sprog. Du læser appens sprog, indholdssproget og de sprog, der er tilføjet under "Oversættelse". En videos sprog kommer fra dens lyd, når YouTube angiver det, ellers registreres det ud fra teksten. Kanalnavne beholder altid deres originale tekst.'
     Platforms You Use: OpenTubeX tilbyder søgning, kanalsider og følg kun for de markerede platforme. Kanaler, du følger på de andre, forbliver gemt og vender tilbage, når du markerer deres platform igen. YouTube er altid slået til.
   Proxy Settings:
@@ -2912,7 +2932,7 @@ Tooltips:
     Autoplay Next Short: Når aktiveret, afspilles den næste Short i feedet, når en slutter. Den sidste Short og en Short med kommentarer eller et andet panel åbent følger i stedet Afspil Shorts i løkke.
     Enable Video Zoom: Viser zoomknappen i afspillerens indstillingsmenu og slår dens tastaturgenveje og panoreringsknapper til.
     Enable Seek History: Husker, hvor du sprang fra i hver video, indtil appen lukkes. Viser listen med spolehistorik i afspillerens indstillingsmenu og slår dens tastaturgenveje til.
-    Voice-over Translation: Sender videoens id, varighed og valgte sprog til Yandex' uofficielle tjeneste til voiceoveroversættelse, når du anmoder om en oversættelse. Funktionen er som standard slået fra.
+    Voice-over Translation: "Sender videoens id, varighed og valgte sprog til Yandex' uofficielle voiceover-tjeneste, når du anmoder om en oversættelse."
     Hold to Speed Up: Hold mellemrumstasten eller venstre museknap nede over afspilleren for midlertidigt at gange den aktuelle afspilningshastighed med den valgte værdi.
     Ambient Mode: Blander videoens farver ind i området omkring afspilleren.
     Parallel Segment Loading: |
@@ -2925,8 +2945,7 @@ Tooltips:
     Ignore System Rotation Lock for Fullscreen: Drej enheden fysisk for at åbne og afslutte fuld skærm, selv når automatisk rotation er slået fra i Android.
     Keep Status Bar Hidden in Fullscreen: "Vis kun statuslinjen, når du stryger fra skærmkanten, og skjul den igen efter et øjeblik. Et tryk på afspilleren viser den ikke længere."
     Ask Before Preloading Large Playlists: "Beder om bekræftelse, før alle videoer i en playliste med mere end {count} videoer forudindlæses."
-    Enable Timestamp Notes: "Tilføjer en afspillerknap og genvejen N, der sætter videoen på pause og åbner en note, der linker til det aktuelle øjeblik. Noter kan kopieres som Markdown eller på computeren føjes til Obsidian."
-    Obsidian Vault: Navnet på Obsidian-boksen til tidsstempelnoter. Når den er angivet, kan noter føjes til Obsidian. Noterne for hver video samles i en note opkaldt efter videoen i boksens mappe til nye noter.
+    Enable Timestamp Notes: "Tilføjer en afspillerknap og genvejen N, der sætter videoen på pause og åbner en note, der linker til det aktuelle øjeblik, samt en knap Tilføj markør og genvejen Shift+M, der gemmer øjeblikket uden pause, så du kan tilføje en note senere. Siden Noter samler dine noter efter video, så du kan redigere dem, kopiere dem som Markdown, gemme dem i en fil eller på computeren føje dem til Obsidian."
     Double-Tap With Two Fingers to Skip Chapters: "Dobbelttryk med to fingre i højre side af videoen for at springe til næste kapitel, eller i venstre side for at gå tilbage til starten af det aktuelle kapitel. I de første 3 sekunder af et kapitel går venstre side i stedet til det forrige kapitel, så når du gentager det, går du baglæns gennem kapitlerne."
     Auto Select Dubs: Når en videos originale lyd er på et sprog, du ikke læser, afspilles dens eftersynkronisering på et sprog, du læser, hvis den har en. Du læser appens sprog, indholdssproget og de sprog, der er tilføjet under "Oversættelse". Du kan stadig vælge et andet lydspor i afspilleren.
   Download Settings:
@@ -2950,19 +2969,20 @@ Tooltips:
     Hide Watched in Search and Recommendations: "Skjuler sete videoer fra søgeresultater, Næste på afspilningssiden og YouTube-anbefalinger på Start. Automatisk afspilning springer dem også over."
     Hide Playlist Stats: Skjuler antallet af videoer, antallet af visninger, datoen for seneste opdatering og den samlede varighed på playlistesider.
     Count Watch Time From: "\"Alle enheder\" tæller alle enheder, der synkroniserer visningsstatistik. \"Denne enhed\" tæller kun det, du ser her."
-    When a Limit Is Reached: "\"Sæt afspilning på pause\" lader dig tilføje 15 minutter eller ignorere grænsen for i dag. Med en adgangskode til indstillingerne kan du kun hæve en grænse under Indstillinger."
+    When a Limit Is Reached: "\"Sæt afspilning på pause\" lader dig tilføje 15 minutter eller ignorere grænsen for i dag. \"Afspil kun videoer, der passer\" starter ikke videoer, der ville overskride grænsen, og lader en igangværende video blive færdig, mens livestreams og videoer i løkke stadig sættes på pause. Med en adgangskode til indstillingerne kan du kun hæve en grænse under Indstillinger."
     Grayscale: "Viser appen i gråtoner, så den tiltrækker mindre opmærksomhed. \"Ved sengetid\" følger tidsplanen for påmindelsen om sengetid."
     Apply Grayscale To: "\"Videoer og billeder\" bevarer farverne i brugerfladen og gør indhold som videoer, miniaturebilleder og avatarer gråt. \"Videoer og billeder, der ikke er downloadet\" bevarer også farverne i downloadede videoer."
     Daily Watch Time Limit: "Tæller det, du har set i dag på alle enheder, der synkroniserer visningsstatistik, inklusive Shorts."
     Daily Shorts Limit: "Tæller de Shorts, du har set på denne enhed i dag."
     Take a Break Reminder: "Sætter videoen på pause efter så lang tids visning. En pause på 10 minutter eller mere starter optællingen forfra."
     Bedtime Reminder: "Sætter videoen på pause og minder dig om at stoppe med at se mellem start- og sluttidspunktet."
-    Shorten View Counts: Viser antal visninger, kommentarer og likes på kommentarer i den forkortede form, som YouTube allerede har afrundet, f.eks. 14 t. i stedet for 14.000. Nøjagtige tal vises altid fuldt ud.
+    Shorten View Counts: "Viser tal, som YouTube allerede har afrundet, i kort form, f.eks. 14 t i stedet for 14.000. Nøjagtige tal vises fuldt ud."
     Blocked Items: Skjul fjerner videoer, afspilningslister og kanaler, der matcher listerne nedenfor. Slør viser dem sløret, indtil du viser dem. Vis ignorerer listerne.
     Hide Videos on Watch: Skjuler sete videoer fra fanerne Videoer, Shorts og Live på abonnements- og kanalsiderne. Dette påvirker ikke fanen Start på kanalsider
     Show Watch Dates: Viser under sete videoer i videolister, hvornår du sidst så dem.
-    Minimum Views in Search Results: Skjuler videoer med færre visninger fra søgeresultaterne og indlæser flere resultater for at erstatte dem. Videoer uden antal visninger, livestreams, kommende premierer, kanaler og playlister forbliver synlige.
+    Minimum Views in Search Results: "Skjuler videoer med færre visninger fra søgeresultaterne. Livestreams, kommende premierer og videoer uden antal visninger forbliver synlige."
   Subscription Settings:
+    Pin Header While Scrolling: "Holder fanerne og grupperne på siden Abonnementer øverst, mens du ruller. På telefoner skjules de, når du ruller ned."
     Refresh These Feeds Together: "Når du opdaterer et af de markerede feeds, opdateres de andre markerede feeds lige efter. Automatiske opdateringer følger stadig hvert feeds eget interval."
     Show in New Content Feed: "Fanen Nyt og sektionen Nyt siden sidste besøg på startsiden viser kun de markerede indholdstyper."
     Fetch Feed on Startup: Når funktionen er slået til, henter OpenTubeX automatisk dit abonnementsfeed ved opstart, og når et nyt vindue åbnes.
@@ -2971,16 +2991,19 @@ Tooltips:
     Show New Content Indicators: Viser en lille prik ud for elementer i abonnementsfeedet, som ikke var til stede ved den forrige hentning.
     Show Scheduled Live Streams / Premieres First: Beholder kommende livestreams og premierer øverst i abonnementsfeedet. Når funktionen er slået fra, bliver de på deres annoncerede placering, indtil de starter. Opdater abonnementsfeedet én gang efter deaktivering for at hente annonceringsdatoer for eksisterende planlagte elementer.
     Auto Refresh Interval: "Hvor ofte OpenTubeX automatisk opdaterer dit abonnementsfeed, mens appen er åben. På Android opdaterer et interval over nul også feedet, mens appen er lukket."
-    Refresh Subscriptions While App Is Closed: "Opdaterer feeds med dine valgte indstillinger. På computeren forbliver OpenTubeX i systembakken, indtil du afslutter. Android styrer, hvornår baggrundsopdateringer kører."
+    Refresh Subscriptions While App Is Closed: "Opdaterer feeds i baggrunden. På computeren forbliver OpenTubeX i systembakken, indtil du afslutter; på Android bestemmer systemet hvornår."
     Notify About New Uploads: Viser systemmeddelelser på denne enhed for kanaler, hvor du har slået meddelelser til i deres abonnementsindstillinger. OpenTubeX søger efter nyt indhold, når abonnementer opdateres, så vælg et interval for automatisk opdatering. Hvis du vil have besked, mens appen er lukket, skal du også aktivere opdatering, mens appen er lukket.
     RSS Feeds Auto Refresh Interval: Hvor ofte OpenTubeX automatisk opdaterer dine RSS-feeds, mens appen er åben.
     Faster Subscription Refresh: "Tjekker først hver kanals RSS-feed og indlæser kun videoer, Shorts og livestreams fra kanaler med nye uploads. Automatiske opdateringer springer også kanaler over, der er indlæst inden for de sidste 10 minutter. For kanaler uden nye uploads opdateres visningstal, fjernede videoer og ændrede titler kun med nogle timers mellemrum, og nye uploads kan dukke op senere, når RSS-feedet halter bagefter. Ikke tilgængelig med Invidious API."
     Show Collaborations From Other Channels: "Viser også videoer, som kanaler, du abonnerer på, har lavet sammen med en anden kanal, der har uploadet dem. YouTube viser dem kun på en kanals Hjem-fane, så en opdatering af videoer tjekker højst nogle få kanaler, og nye kan tage en dag eller mere om at dukke op. Kun de nyeste samarbejder, der vises der, findes, nogle kanaler viser ingen, og deres udgivelsesdatoer er omtrentlige. Ikke tilgængelig med Invidious-API'et."
     Platforms Auto Refresh Interval: Hvor ofte OpenTubeX automatisk opdaterer de kanaler, du følger på andre platforme, mens appen er åben.
-    Enable Twitch Page: Lader dig åbne Twitch-siden fra navigationen og kommandopaletten. Her kan du gennemse populære kategorier og live kanaler og søge på Twitch.
-    Twitch Notify When Live: Giver dig besked, når en af dine fulgte Twitch-kanaler begynder at streame. OpenTubeX tjekker hvert par minutter, mens den er åben, og også mens den er lukket, hvis den opdaterer abonnementer da.
+    Enable Twitch Page: "Tilføjer en Twitch-side til navigationen og kommandopaletten, hvor du kan gennemse kategorier og live kanaler og søge på Twitch."
+    Twitch Notify When Live: "Giver dig besked, når en fulgt Twitch-kanal går live. Tjekker hvert par minutter, mens den er åben, og også mens den er lukket, hvis baggrundsopdateringer er slået til."
     Track Removed Videos: Når en video forsvinder fra de seneste uploads fra en kanal, du abonnerer på, tjekker OpenTubeX den to gange og viser den under Fjernede videoer, hvis den er slettet, gjort privat, gjort ikke-noteret eller ikke længere er tilgængelig. Den kan kun opdage videoer, som feedene har vist før, og tjekker de ældre fra tid til anden. Du kan slå det fra for en kanal i dens abonnementsindstillinger. Kræver metadatahistorikken, som slås til sammen med den. Historikken gemmer deres titler og miniaturebilleder, og når den ryddes, ryddes de fjernede videoer også.
     Check Older Videos: Hvor ofte OpenTubeX tjekker nogle af de videoer, der ikke længere er blandt de seneste uploads fra sporede kanaler, og det samlede antal visninger for nogle kanaler. Når en kanals antal visninger falder, tjekkes dens videoer tidligere, men kun tjekket af hver video afgør, om den er fjernet.
+    Save Channel Data: "Gemmer de YouTube-kanaler, playlister og feeds, som OpenTubeX indlæser, så kanalsider kan åbnes offline, og kommandopaletten kan søge i videoerne fra dine abonnementer."
+    Index Subscribed Channels: "Gemmer videoer, playlister og opslag fra alle abonnerede kanaler, én kanal ad gangen, og tjekker derefter hver af dem for nye elementer højst én gang om dagen."
+    Notify About Inactive Channels: "Giver dig besked, når abonnerede kanaler og feeds ikke udgiver noget i så lang tid. Siden Kanaler kan sortere dem efter seneste upload."
   Theme Settings:
     TV Layout: Viser store rækker af videoer, som du bevæger dig igennem med en fjernbetjening, åbner sider fra en bjælke i siden og afspiller videoer på hele skærmen. Android TV og Google TV starter med den slået til.
     Toggle Playback With Tab Icon: Et klik på ikonet for en fane med en video, der afspilles eller er sat på pause, sætter den på pause eller genoptager den uden at skifte til fanen.
@@ -3002,8 +3025,8 @@ Tooltips:
   SponsorBlock Settings:
     Always Show DeArrow Badge: Hold DeArrow-knappen synlig på videoer, hvis titel eller miniaturebillede er erstattet af DeArrow, i stedet for kun når musen holdes over.
   Twitch Account Settings:
-    Sync Follows: Kanaler, du følger på Twitch, følges også her, og når du stopper med at følge en kanal der, sker det samme her. Når du følger eller stopper med at følge en Twitch-kanal her, sker det samme på Twitch. Den første synkronisering tilføjer kun kanaler.
-    Earn Channel Points: "Mens du ser en livestream, fortæller OpenTubeX hvert minut Twitch, at du ser med, ligesom Twitchs websted gør, så du optjener kanalpoint og bevarer dine seerstreaks. Bonuspoint indløses for dig. Inkognitofaner rapporterer ikke, hvad du ser."
+    Sync Follows: "Holder de kanaler, du følger her og på Twitch, synkroniseret i begge retninger. Den første synkronisering tilføjer kun de kanaler, du følger på Twitch, her."
+    Earn Channel Points: "Rapporterer hvert minut den livestream, du ser, til Twitch, undtagen i inkognitofaner, for at optjene kanalpoint, bevare streaks og indløse bonusser."
 The playlist is at the beginning. Enable loop to continue playing: Playlistens begyndelse er nået. Slå gentagelse til for at fortsætte afspilningen
 External link opening has been disabled in Settings → Privacy: Åbning af eksterne links er slået fra under Indstillinger → Privatliv
 Screenshot Clipboard Success: Skærmbilledet er gemt i udklipsholderen
@@ -3222,6 +3245,16 @@ Downloads:
   Remove File Failed: Den downloadede fil kunne ikke fjernes.
 Channels:
   Load More Channels: "Indlæs flere kanaler"
+  Activity: Aktivitet
+  Any Activity: Al aktivitet
+  Inactive For: Ingen uploads i {period}
+  No Inactive Channels: Ingen kanaler uden uploads i {period}
+  Last Upload: Seneste upload {time}
+  Inactive Channels: Inaktive kanaler
+  Inactive Notification: 1 abonneret kanal har ikke uploadet noget i {period} | {count} abonnerede kanaler har ikke uploadet noget i {period}
+  Sort By:
+    Last Upload Newest: Seneste upload (nyeste)
+    Last Upload Oldest: Seneste upload (ældste)
 Search Bar:
   Use Suggestion: Brug forslag
   Open Search Container: Åbn søgefelt
@@ -3252,13 +3285,14 @@ App Icon:
   Saved Message: "Ikonet er gemt. Det kan tage et øjeblik, før din startskærm opdateres."
   Title: "Appikon"
   Error: "Kunne ikke indlæse eller ændre appikonet"
+  App Menu Hint: "Ændrer også ikonet i din programmenu og proceslinje."
   Running Only Hint: "Gælder for åbne vinduer. Din dock, dit panel eller din starter viser muligvis stadig det oprindelige ikon."
   Windows Hint: "Ændrer også genveje til OpenTubeX. Fastgjorte ikoner på proceslinjen opdateres, når du logger af eller genstarter Windows."
 
 App Lock:
   Title: "Applås"
   Enable: "Kræv skærmlås"
-  Enable Tooltip: "Beder om dit fingeraftryk, ansigt, din pinkode, dit mønster eller din adgangskode, når du vender tilbage til OpenTubeX. På Android 13 og nyere viser seneste apps heller ikke længere et eksempel på appen."
+  Enable Tooltip: "Beder om dit fingeraftryk, ansigt, din pinkode, dit mønster eller din adgangskode, når du vender tilbage til OpenTubeX. På Android 13 og nyere skjules eksemplet også i seneste apps."
   Lock After: "Lås efter"
   Immediately: "Med det samme"
   1 Minute: "1 minut"
@@ -3359,6 +3393,7 @@ Mobile Navigation:
   stats: "Statistik"
   more: "Mere"
   twitch: "Twitch"
+  notes: "Noter"
 
 Installer:
   Create Desktop Shortcut: Opret en genvej på skrivebordet
@@ -3441,6 +3476,10 @@ Digital Wellbeing:
   Shorts watched today: "Du har set Shorts i {duration} i dag."
   15 More Minutes: "15 minutter mere"
   Ignore for Today: "Ignorer i dag"
+  Not enough watch time left: "Ikke nok visningstid tilbage i dag"
+  Not enough Shorts time left: "Ikke nok Shorts-tid tilbage i dag"
+  Video needs more time: "Denne video kræver {needed}, men der er kun {left} tilbage af dagens grænse."
+  Allow This Video: "Tillad denne video"
   Time to take a break: "Tid til en pause"
   Watching for: "Du har set med i {duration}."
   Time for bed: "Det er sengetid"
@@ -3552,6 +3591,51 @@ Thumbnail Saved: Gemt miniaturebillede
 Thumbnail Save Failed: Miniaturebilledet kunne ikke gemmes. {error}
 Thumbnail File Not Found: Det gemte miniaturebillede blev ikke fundet.
 Automatic Thumbnail Save Failed: Miniaturebilledet til "{title}" kunne ikke gemmes
+Timestamp Notes:
+  Notes: "Noter"
+  Timestamp Notes: "Tidsstempelnoter"
+  Description: "Noter og markører, du tilføjer, mens du ser videoer, grupperet efter video. Klik på et tidspunkt for at fortsætte med at se fra det øjeblik."
+  Turned Off: "Tidsstempelnoter er slået fra, så afspilleren kan ikke tage nye noter."
+  Open Settings: "Åbn indstillinger"
+  Empty: "Ingen noter endnu. Brug afspillerens note- eller markørknap for at tilføje en, mens du ser."
+  Empty Search: "Ingen noter matcher din søgning."
+  Search: "Søg i noter"
+  Selected Count: "{count} valgt | {count} valgt"
+  Select Video Notes: "Vælg noterne fra {title}"
+  Select Note: "Vælg noten ved {time}"
+  Note Count: "{count} note | {count} noter"
+  Play From: "Afspil fra {time}"
+  Edit Note: "Rediger note"
+  Add Note: "Tilføj note"
+  Marker: "Markør"
+  Marker at {time}: 'Markør ved {time}'
+  Marker Added: 'Markør tilføjet ved {time}'
+  Marker Exists: 'Allerede markeret ved {time}'
+  Type: "Vis"
+  All Types: "Noter og markører"
+  Only Notes: "Noter"
+  Only Markers: "Markører"
+  Newest First: "Nyeste først"
+  Oldest First: "Ældste først"
+  Title Order: "Titel (A–Å)"
+  Save Note: "Gem"
+  Note Saved: "Noten er gemt"
+  Show Notes: "Vis noter"
+  Save Failed: "Noterne kunne ikke gemmes"
+  Note Deleted Elsewhere: 'Noten kunne ikke gemmes, fordi den er slettet et andet sted'
+  Deleted: "{count} note slettet | {count} noter slettet"
+  Delete Confirmation: "Slet {count} note? | Slet {count} noter?"
+  Copy as Markdown: "Kopiér som Markdown"
+  Copied: "Noter kopieret som Markdown"
+  Save as Markdown: "Gem som Markdown"
+  Markdown File: "Markdown-fil"
+  Saved: "Noter gemt"
+  Export Failed: "Filen kunne ikke gemmes"
+  Add to Obsidian: "Føj til Obsidian"
+  Obsidian Description: "Noterne for hver video føjes til en note opkaldt efter videoen i boksens mappe til nye noter."
+  Obsidian Vault: "Obsidian-boks"
+  Added to Obsidian: 'Noter sendt til Obsidian'
+  Obsidian Failed: "Obsidian kunne ikke åbnes"
 Removed Videos:
   Removed Videos: Fjernede videoer
   Description: Videoer, der er forsvundet fra de seneste uploads fra dine abonnementer, med det, OpenTubeX fandt, da det tjekkede dem. Videoer, du beholder, bliver efter opbevaringsperioden.
@@ -3612,11 +3696,21 @@ Twitch Account:
   Redeem Failed: "Kunne ikke indløse belønningen: {error}"
   Reward Redeemed: "Indløste {reward}"
   Emote Unlocked: "Låste emoten {emote} op"
+Twitch Chat:
+  Reply To: 'Svar {name}'
+  Replying To: 'Svarer {name}'
+  Cancel Reply: 'Annuller svar'
+  Show Thread: 'Vis tråd'
+  Thread: 'Tråd'
+  Close Thread: 'Luk tråd'
+  Thread Start Missing: 'Denne tråd startede, før du åbnede chatten.'
+  Mention Suggestions: 'Forslag til omtaler'
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Søg i emotes
   No Emotes Found: Ingen emotes fundet
   Subscriber Emote: "{name}, til abonnenter på niveau {tier}"
   Follower Emote: "{name}, til følgere"
+  Search Results: 'Søgeresultater'
 Hashtag:
   Load Error: Videoerne med dette hashtag kunne ikke indlæses.

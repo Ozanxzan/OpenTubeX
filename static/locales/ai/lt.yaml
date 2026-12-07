@@ -334,6 +334,8 @@ Subscriptions:
       No Results: Tinklalaidžių nerasta.
       Results: Rastos tinklalaidės
       Follow Podcast: Sekti {podcast}
+    Latest Item: Naujausias elementas {time}
+    Inactive Notification: '{period} be naujų elementų: {count} stebimas sklaidos kanalas | {period} be naujų elementų: {count} stebimi sklaidos kanalai | {period} be naujų elementų: {count} stebimų sklaidos kanalų'
   Platforms:
     Tab: Platformos
     Platform: Platforma
@@ -1349,7 +1351,7 @@ Settings:
     Ask Before Preloading Large Playlists: "Klausti prieš iš anksto įkeliant didelius grojaraščius"
     Timestamp Notes:
       Enable: "Įjungti laiko žymų pastabas"
-      Obsidian Vault: Obsidian saugykla
+      Show Notes: 'Rodyti pastabas'
     Double-Tap With Two Fingers to Skip Chapters: "Dukart bakstelėkite dviem pirštais, kad praleistumėte skyrius"
     Player Controls:
       Audio: Garsas
@@ -1480,7 +1482,8 @@ Settings:
       System: Sistemos (PATH arba pasirinktinis kelias)
       Managed: Valdo OpenTubeX
     Detected Version Template: 'Aptikta yt-dlp versija: {version}'
-    Outdated yt-dlp Template: 'yt-dlp {version} yra pasenusi. Atnaujinkite ją į {minimum} ar naujesnę versiją, kitaip YouTube vaizdo įrašai gali nepasileisti.'
+    Outdated Managed yt-dlp Template: 'yt-dlp {version} yra pasenusi. Atsisiuntimai ir atkūrimas per yt-dlp gali veikti netinkamai. Atnaujinkite ją į {minimum} ar naujesnę versiją.'
+    Outdated System yt-dlp Template: 'Jūsų sistemos yt-dlp {version} yra pasenusi. Atsisiuntimai ir atkūrimas per yt-dlp gali veikti netinkamai. Atnaujinkite ją į {minimum} ar naujesnę versiją arba pakeiskite šaltinį į „Valdo OpenTubeX“, kad OpenTubeX galėtų ją atnaujinti.'
     Managed Not Downloaded: yt-dlp dar neatsisiųsta. Norėdami atsisiųsti, spustelėkite toliau esantį mygtuką.
     System yt-dlp Missing Warning: Sistemoje nerasta yt-dlp. Įdiekite ją, toliau nurodykite pasirinktinį kelią arba kaip šaltinį pasirinkite „Valdo OpenTubeX“.
     Download yt-dlp: Atsisiųsti yt-dlp
@@ -1613,7 +1616,7 @@ Settings:
     Clear Session Search Cache Confirmation: Išvalyti seanso paieškos podėlį?
     Session Search Cache Effect: Podėlyje saugomi rezultatų puslapiai bus pašalinti. Išsaugota paieškos istorija nebus pakeista.
     HTTP Cache: "Tinklo podėlis"
-    HTTP Cache Description: Electron saugo tinklo atsakymus diske, kad kartojamas užklausas būtų galima įkelti iš naujo neatsisiunčiant tų pačių duomenų. OpenTubeX prireikus atkuria šį podėlį.
+    HTTP Cache Description: "Diske išsaugoti tinklo atsakymai, kad pakartotinės užklausos būtų įkeliamos greičiau. OpenTubeX prireikus juos atkuria."
     Managed By Electron: Valdo Electron
     Clear HTTP Cache: "Išvalyti tinklo podėlį"
     Clear HTTP Cache Confirmation: "Išvalyti tinklo podėlį?"
@@ -1655,10 +1658,17 @@ Settings:
     Playlists Description: Čia saugomi grojaraščių pavadinimai, aprašai ir išsaugoti vaizdo įrašai.
     Playlists Effect: Visi grojaraščiai ir juose išsaugotų vaizdo įrašų sąrašai bus pašalinti visam laikui. Atsisiųsti medijos failai liks.
     Settings And Sessions: Nustatymai, skirtukų seansai ir priminimai
-    Settings And Sessions Description: Čia saugomi programos nustatymai, atkuriami skirtukai ir tiesioginių transliacijų priminimai. Atverkite profilio aplanką, kad galėtumėte patikrinti šiuos failus arba sukurti atsarginę jų kopiją. Šiame puslapyje jie nešalinami.
+    Settings And Sessions Description: "Programos nustatymai, atkuriami skirtukai ir tiesioginių transliacijų priminimai. Atverkite profilio aplanką, kad juos peržiūrėtumėte arba sukurtumėte atsarginę kopiją."
     Cleanup Complete: Saugyklos valymas baigtas
     Cleanup Failed: Saugyklos išvalyti nepavyko
+    Channel Index: Išsaugoti kanalai
+    Channel Index Description: Kanalų ({channels}) informacija, vaizdo įrašai, grojaraščiai ir įrašai, išsaugoti iš kanalų puslapių, grojaraščių ir prenumeratų atnaujinimų, kad būtų galima naudoti neprisijungus ir ieškoti.
+    Clear Channel Index: Išvalyti išsaugotus kanalus
+    Clear Channel Index Confirmation: Išvalyti išsaugotus kanalus?
+    Channel Index Effect: Kanalų puslapių nebebus galima atidaryti neprisijungus, o komandų paletė neras jūsų prenumeratų vaizdo įrašų, kol jie nebus išsaugoti iš naujo. Jūsų prenumeratos nebus pakeistos.
   Subscription Settings:
+    Advanced: Išplėstiniai
+    Pin Header While Scrolling: "Prisegti puslapio antraštę slenkant"
     Open Profile Manager: Atidaryti profilių valdymą
     Refresh These Feeds Together: "Atnaujinti šiuos kanalus kartu"
     Show in New Content Feed: "Rodyti naujo turinio sraute"
@@ -1692,6 +1702,9 @@ Settings:
     Keep Removed Videos For: Pašalintus vaizdo įrašus saugoti
     Show Removed Videos: Rodyti pašalintus vaizdo įrašus
     Check Older Videos: Tikrinti senesnius vaizdo įrašus
+    Save Channel Data: "Išsaugoti kanalų duomenis"
+    Index Subscribed Channels: Išsaugoti prenumeruojamus kanalus fone
+    Notify About Inactive Channels: Pranešti apie kanalus be įkėlimų
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Slėpti peržiūrėtus vaizdo įrašus paieškoje ir rekomendacijose"
     Hide Full Screen Video Title: Slėpti vaizdo įrašo pavadinimą viso lango arba viso ekrano režimu
@@ -1717,6 +1730,7 @@ Settings:
       When a Limit Is Reached: "Pasiekus limitą"
       Remind Me: "Priminti"
       Pause Playback: "Pristabdyti atkūrimą"
+      Only Play Videos That Fit: "Atkurti tik tuos vaizdo įrašus, kurie telpa"
       Take a Break Reminder: "Priminimas padaryti pertrauką"
       Every: "Kas {duration}"
       Bedtime Reminder: "Miego laiko priminimas"
@@ -2427,6 +2441,7 @@ Channel:
     Correct: "Teisingai"
     Incorrect: "Neteisingai"
     Post Load Error: Nepavyko įkelti įrašo.
+    Search Posts: Ieškoti įrašuose
   Videos:
     This channel has videos but none could be displayed, try fetching more: "Šiame kanale yra vaizdo įrašų, bet nė vieno nepavyko parodyti. Pabandykite įkelti daugiau"
   Shows:
@@ -2435,7 +2450,13 @@ Channel:
   Show refresh errors: "Rodyti atnaujinimo klaidas"
   Track removed videos: Stebėti pašalintus vaizdo įrašus
   Tab Load Error: Nepavyko įkelti šio skirtuko.
+  Saved Copy: Nepavyko įkelti šio kanalo. Rodoma kopija, išsaugota {date}.
+  Playlists:
+    Sort Types:
+      Most Videos: Daugiausia vaizdo įrašų
+      Fewest Videos: Mažiausiai vaizdo įrašų
 Video:
+  Stream Uptime: Transliacijos trukmė
   RegionRestricted: 'Šis vaizdo įrašas jūsų šalyje nepasiekiamas.'
   RegionRestrictedAvailableIn: 'Šis vaizdo įrašas jūsų šalyje nepasiekiamas. Jis pasiekiamas tik šiose šalyse: {countries}.'
   Live videos cannot be marked as watched: 'Tiesiogines transliacijas ir būsimus vaizdo įrašus galima pažymėti kaip peržiūrėtus tik jiems pasibaigus'
@@ -2766,7 +2787,7 @@ Video:
       ContributionStatsError: Indėlio statistika nepasiekiama. Pabandykite atnaujinti.
       ContributionStatsNoUserId: Pateikite segmentą arba importuokite savo SponsorBlock naudotojo ID, kad matytumėte indėlio statistiką.
       Submissions: Pateikimai
-      Segments: Segmentai
+      Skips: Praleidimai
       TimeSaved: Sutaupytas laikas
       AutoSkipEnabled: Automatiškai praleisti segmentus
       AutoSkipOn: 'Įjungta'
@@ -2835,12 +2856,9 @@ Video:
       Error: "Nepavyko įkelti subtitrų failo. Pasirinkite SRT arba WebVTT failą."
     Timestamp Notes:
       Take Note: Užrašyti pastabą su laiko žyma
+      Add Marker: 'Pridėti žymę'
       Note at {time}: Pastaba ties {time}
       Note: Pastaba
-      Add to Obsidian: Pridėti į Obsidian
-      Copy as Markdown: Kopijuoti kaip Markdown
-      Copied: Pastaba nukopijuota kaip Markdown
-      Obsidian Failed: Nepavyko atidaryti Obsidian
     Hide Video: Slėpti vaizdo įrašą
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'Reklamos prieš vaizdo įrašą likęs laikas: {remindingTimeSeconds} s'
@@ -2892,6 +2910,7 @@ Video:
   Muted Duration: 'Nutildyta: {duration}'
   Video Title Unavailable: Vaizdo įrašo pavadinimas nepasiekiamas
 Playlist:
+  Sort Loading Progress: "Įkeliami vaizdo įrašai rikiavimui: {loaded} iš {total}"
   Playlist Already Preloaded: "Visi grojaraščio vaizdo įrašai jau įkelti iš anksto"
   Playlist Preload Progress: "Vaizdo įrašų išankstinis įkėlimas: {completed} iš {requested}"
   Close Playlist: Uždaryti grojaraštį
@@ -3134,6 +3153,7 @@ Comments:
   There are no comments available for this post: Šiam įrašui komentarų nėra
   Comments are turned off: Komentarai išjungti
   YouTube did not provide advertised replies: YouTube nurodė, kad šis komentaras turi atsakymų, bet jų nepateikė. Jie galėjo būti ištrinti arba paslėpti, todėl atsakymų mygtukas pašalintas.
+  YouTube did not return comments: "YouTube negrąžino jokių komentarų. Bandykite dar kartą vėliau."
   Pinned by you: Prisegta jūsų
   A reply is pinned: Atsakymas prisegtas
   Filter loaded comments: Filtruoti įkeltus komentarus
@@ -3174,12 +3194,12 @@ Description:
 Tooltips:
   YouTube Account Settings:
     Watch Posted Comments: "Čia paskelbti jūsų komentarai automatiškai stebimi dėl atsakymų, jei komentarų nustatymuose įjungti pranešimai apie atsakymus."
-    Add to YouTube Watch History: "Jūsų paleisti vaizdo įrašai įtraukiami į jūsų YouTube žiūrėjimo istoriją, kad YouTube rekomendacijos iš jų mokytųsi. Kol istorija YouTube pristabdyta, niekas neįtraukiama."
+    Add to YouTube Watch History: "Jūsų paleistus vaizdo įrašus įtraukia į YouTube žiūrėjimo istoriją, kad rekomendacijos iš jų mokytųsi, nebent istorija YouTube pristabdyta."
     YouTube Watch History: "Ar YouTube išsaugo vaizdo įrašus, kuriuos žiūrite su šiuo kanalu, visuose įrenginiuose. Tai išjungus, žiūrėjimo istorija YouTube pristabdoma."
     Rate Videos: "Rodo vaizdo įrašuose ir įrašuose mygtukus „Patinka“ ir „Nepatinka“. Kad būtų parodytas jūsų įvertinimas, kiekvienas atidarytas vaizdo įrašas patikrinamas „YouTube“ naudojant jūsų paskyrą, todėl „YouTube“ sužino, kokius vaizdo įrašus atidarote, net jei jie nepridedami prie žiūrėjimo istorijos. Įrašų įvertinimai netikrinami, todėl rodomi tik čia suteikti įvertinimai."
-    Sync Subscriptions: "Kanalai, kuriuos užsiprenumeruojate YouTube, įtraukiami į „Visi kanalai“, o kanalai, kurių prenumeratą ten atšaukiate, pašalinami iš visų profilių. Užsiprenumeravus ar atšaukus prenumeratą čia, „Visi kanalai“, tas pats atliekama ir YouTube."
+    Sync Subscriptions: "Abiem kryptimis sinchronizuoja „Visi kanalai“ ir jūsų YouTube prenumeratas. Atšaukus prenumeratą YouTube, kanalas pašalinamas iš visų profilių."
     Sync Playlists: "Jūsų YouTube grojaraščiai, „Žiūrėti vėliau“ ir „Patikę vaizdo įrašai“ rodomi skiltyje „Tavo grojaraščiai“, o čia juose atlikti pakeitimai atliekami ir YouTube. Jie nesinchronizuojami su kitais jūsų įrenginiais ir neįtraukiami, kai eksportuojate visus grojaraščius ar kuriate atsarginę duomenų kopiją. Tai išjungę arba atsijungę, galite juos palikti šiame įrenginyje kaip įprastus grojaraščius. Bet kuriuo atveju jie lieka YouTube."
-    Play With Account: "Kai YouTube atsisako paleisti vaizdo įrašą neprisijungus, pavyzdžiui, dėl IP blokavimo, patikros „Aš ne robotas“ ar amžiaus apribojimo, OpenTubeX iškart jo užklausia dar kartą su jūsų paskyra, užuot pasiūlęs bandyti dar kartą su ja. Tada YouTube sužino, kuriuos iš šių vaizdo įrašų leidžiate, net jei jie nepridedami prie jūsų žiūrėjimo istorijos."
+    Play With Account: "Vaizdo įrašus, kuriuos YouTube blokuoja neprisijungus, pvz., su amžiaus apribojimu, iškart bando paleisti su jūsų paskyra. Tada YouTube mato, kad juos leidžiate."
   General Settings:
     Translate Automatically: "Kiekvienas vertimas yra užklausa į YouTube. Automatinis vertimas siunčia daug daugiau užklausų, todėl labiau tikėtina, kad YouTube laikinai apribos užklausas iš jūsų ryšio."
     Invidious Instance Credentials: 'Reikia tik tada, jei egzempliorius prašo naudotojo vardo ir slaptažodžio. Jie saugomi tik šiame įrenginyje ir siunčiami tik šiam egzemplioriui.'
@@ -3223,7 +3243,7 @@ Tooltips:
     Notifications: Pasirinkite, kaip OpenTubeX praneš apie tiesiogines transliacijas, naujus įkėlimus ir automatinius atsisiuntimus. Pasirinkus Sistemos ir programoje, pranešimai rodomi OpenTubeX, kol juo naudojatės, kitu atveju – kaip sistemos pranešimai, o varpelis juos išsaugo. Išjungta taip pat paslepia pranešimų parinktis.
     Ignore System Haptics Setting: Vibruoti ilgai paspaudus ir atliekant gestus, net kai lietimo atsakas išjungtas Android nustatymuose.
     Share Menu Playlist: Sistemos bendrinimo meniu grojaraščio įrašas išsaugo vaizdo įrašus į šį grojaraštį.
-    Content Language: Kalba, į kurią „YouTube“ verčia vaizdo įrašų pavadinimus ir aprašus, jei yra vertimas, ir kurią naudoja datoms bei skaičiams. Taikoma tik vietinei API.
+    Content Language: "Kalba, kurią „YouTube“ naudoja išverstiems pavadinimams ir aprašams, datoms bei skaičiams. Tik vietinė API."
     Untranslated Languages: „Kalbos, kurias suprantate“ palieka YouTube vertimus kitomis kalbomis esančių vaizdo įrašų pavadinimams, aprašams ir skyriams bei kanalų aprašams. Suprantate programos kalbą, turinio kalbą ir kalbas, pridėtas skiltyje „Vertimas“. Vaizdo įrašo kalba imama iš garso, kai YouTube ją nurodo, kitaip ji nustatoma iš teksto. Kanalų pavadinimai visada rodomi originaliu tekstu.
     Platforms You Use: OpenTubeX siūlo paiešką, kanalų puslapius ir sekimą tik pažymėtose platformose. Kanalai, kuriuos sekate kitose, lieka išsaugoti ir sugrįžta, kai vėl pažymite jų platformą. YouTube visada lieka įjungtas.
   Proxy Settings:
@@ -3247,7 +3267,7 @@ Tooltips:
     Autoplay Next Short: Įjungus, pasibaigus vienam „Shorts“ vaizdo įrašui, paleidžiamas kitas sklaidos kanale. Paskutinis „Shorts“ ir „Shorts“ su atidarytais komentarais ar kitu skydeliu vietoj to laikosi nustatymo Kartoti „Shorts“.
     Enable Video Zoom: Leistuvo nustatymų meniu rodo mastelio valdiklį ir įjungia jo sparčiuosius klavišus bei slinkimo valdiklius.
     Enable Seek History: Iki programos uždarymo įsimena, iš kur peršokote kiekviename vaizdo įraše. Rodo peršokimų istorijos sąrašą grotuvo nustatymų meniu ir įjungia jos sparčiuosius klavišus.
-    Voice-over Translation: Paprašius vertimo siunčia vaizdo įrašo ID, trukmę ir pasirinktą kalbą neoficialiai Yandex vertimo užkadriniu balsu paslaugai. Pagal numatymą išjungta.
+    Voice-over Translation: "Kai paprašote vertimo, siunčia vaizdo įrašo ID, trukmę ir pasirinktą kalbą neoficialiai Yandex vertimo užkadriniu balsu paslaugai."
     Hold to Speed Up: Laikykite tarpo klavišą arba kairįjį pelės mygtuką virš leistuvo, kad laikinai padaugintumėte dabartinį atkūrimo greitį iš pasirinktos vertės.
     Ambient Mode: Sulieja vaizdo įrašo spalvas su sritimi aplink leistuvą.
     Parallel Segment Loading: |
@@ -3260,8 +3280,7 @@ Tooltips:
     Ignore System Rotation Lock for Fullscreen: Fiziškai pasukite įrenginį, kad įjungtumėte arba išjungtumėte visą ekraną, net kai automatinis sukimas sistemoje „Android“ išjungtas.
     Keep Status Bar Hidden in Fullscreen: "Rodyti būsenos juostą tik perbraukus nuo ekrano krašto ir po akimirkos vėl ją paslėpti. Bakstelėjimas grotuvą jos nebeparodo."
     Ask Before Preloading Large Playlists: "Prašo patvirtinimo prieš iš anksto įkeliant visus grojaraščio, kuriame yra daugiau nei {count} vaizdo įrašų, vaizdo įrašus."
-    Enable Timestamp Notes: "Prideda grotuvo mygtuką ir spartųjį klavišą N, kurie pristabdo vaizdo įrašą ir atveria pastabą su nuoroda į dabartinę akimirką. Pastabas galima nukopijuoti kaip Markdown arba kompiuteryje pridėti prie Obsidian."
-    Obsidian Vault: Obsidian saugyklos, skirtos laiko žymų pastaboms, pavadinimas. Jį nustačius, pastabas galima pridėti į Obsidian. Kiekvieno vaizdo įrašo pastabos renkamos pagal vaizdo įrašą pavadintoje pastaboje, saugyklos naujų pastabų aplanke.
+    Enable Timestamp Notes: 'Prideda grotuvo mygtuką ir spartųjį klavišą N, kurie pristabdo vaizdo įrašą ir atveria pastabą su nuoroda į dabartinę akimirką, bei mygtuką Pridėti žymę ir spartųjį klavišą Shift+M, kurie įrašo akimirką nepristabdydami, kad pastabą galėtumėte pridėti vėliau. Pastabų puslapyje jūsų pastabos surenkamos pagal vaizdo įrašą – jas galite redaguoti, nukopijuoti kaip Markdown, įrašyti į failą arba kompiuteryje pridėti prie Obsidian.'
     Double-Tap With Two Fingers to Skip Chapters: "Dukart bakstelėkite dviem pirštais dešinę vaizdo įrašo pusę, kad pereitumėte į kitą skyrių, arba kairę pusę, kad grįžtumėte į dabartinio skyriaus pradžią. Per pirmąsias 3 skyriaus sekundes kairė pusė vietoj to perkelia į ankstesnį skyrių, todėl kartodami grįžtate atgal per skyrius."
     Auto Select Dubs: Kai vaizdo įrašo originalus garsas yra kalba, kurios nesuprantate, leidžiamas jo įgarsinimas jums suprantama kalba, jei toks yra. Suprantate programos kalbą, turinio kalbą ir kalbas, pridėtas skiltyje „Vertimas“. Leistuve vis tiek galite pasirinkti kitą garso takelį.
   External Player Settings:
@@ -3287,22 +3306,23 @@ Tooltips:
     Hide Watched in Search and Recommendations: "Slepia peržiūrėtus vaizdo įrašus paieškos rezultatuose, peržiūros puslapio skiltyje „Sekantis“ ir YouTube rekomendacijose pagrindiniame puslapyje. Automatinis paleidimas juos taip pat praleidžia."
     Hide Playlist Stats: Grojaraščių puslapiuose paslepia vaizdo įrašų skaičių, peržiūrų skaičių, paskutinio atnaujinimo datą ir bendrą trukmę.
     Count Watch Time From: "„Visi įrenginiai“ skaičiuoja kiekvieną įrenginį, kuris sinchronizuoja žiūrėjimo statistiką. „Šis įrenginys“ skaičiuoja tik tai, ką žiūrite čia."
-    When a Limit Is Reached: "„Pristabdyti atkūrimą“ leidžia pridėti 15 minučių arba šiandien ignoruoti limitą. Nustačius nustatymų slaptažodį, limitą padidinti galima tik nustatymuose."
+    When a Limit Is Reached: "„Pristabdyti atkūrimą“ leidžia pridėti 15 minučių arba šiandien ignoruoti limitą. „Atkurti tik tuos vaizdo įrašus, kurie telpa“ nepradeda vaizdo įrašų, kurie viršytų limitą, ir leidžia atkuriamam vaizdo įrašui baigtis, o tiesioginės transliacijos ir kartojami vaizdo įrašai vis tiek pristabdomi. Nustačius nustatymų slaptažodį, limitą padidinti galima tik nustatymuose."
     Grayscale: "Programą rodo pilkais tonais, kad ji mažiau trauktų dėmesį. „Miego metu“ vadovaujasi miego laiko priminimo tvarkaraščiu."
     Apply Grayscale To: "„Vaizdo įrašams ir vaizdams“ palieka sąsają spalvotą ir pilku paverčia turinį, pavyzdžiui, vaizdo įrašus, miniatiūras ir avatarus. „Neatsisiųstiems vaizdo įrašams ir vaizdams“ taip pat palieka atsisiųstus vaizdo įrašus spalvotus."
     Daily Watch Time Limit: "Skaičiuoja, ką šiandien žiūrėjote visuose įrenginiuose, kurie sinchronizuoja žiūrėjimo statistiką, įskaitant „Shorts“."
     Daily Shorts Limit: "Skaičiuoja „Shorts“, kuriuos šiandien žiūrėjote šiame įrenginyje."
     Take a Break Reminder: "Pristabdo vaizdo įrašą po tiek žiūrėjimo laiko. 10 minučių ar ilgesnė pertrauka pradeda skaičiavimą iš naujo."
     Bedtime Reminder: "Pristabdo vaizdo įrašą ir primena nustoti žiūrėti tarp pradžios ir pabaigos laiko."
-    Shorten View Counts: Sutrumpintai rodo peržiūrų, komentarų ir komentarų teigiamų įvertinimų skaičius, kuriuos YouTube jau suapvalino, pvz., 14 tūkst. vietoje 14 000. Tikslūs skaičiai visada rodomi nesutrumpinti.
+    Shorten View Counts: "Sutrumpintai rodo YouTube jau suapvalintus skaičius, pvz., 14 tūkst. vietoje 14 000. Tikslūs skaičiai rodomi nesutrumpinti."
     Blocked Items: Slėpti pašalina vaizdo įrašus, grojaraščius ir kanalus, atitinkančius toliau pateiktus sąrašus. Sulieti rodo juos suliestus, kol juos atskleisite. Rodyti nepaiso sąrašų.
     Hide Channels: Įveskite kanalo ID, kad visi vaizdo įrašai, grojaraščiai ir pats kanalas nebūtų rodomi paieškoje, tarp populiarėjančių, populiariausių ir rekomenduojamų elementų. Įvestas kanalo ID turi tiksliai sutapti, taip pat skiriamos didžiosios ir mažosios raidės.
     Hide Subscriptions Live: Šį nustatymą pakeičia visai programai taikomas nustatymas „{appWideSetting}“, esantis „{settingsSection}“ skiltyje „{subsection}“
     Hide Videos, Playlists and Channels Containing Text: Įveskite žodį, žodžio dalį arba frazę (didžiosios ir mažosios raidės neskiriamos), kad visoje OpenTubeX nebūtų rodomi vaizdo įrašai, grojaraščiai ir kanalai, kurių originaliuose pavadinimuose yra šis tekstas. Filtras netaikomas tik istorijai, jūsų grojaraščiams ir grojaraščiuose esantiems vaizdo įrašams.
     Hide Videos on Watch: Prenumeratų ir kanalų puslapių kortelėse Vaizdo įrašai, Shorts ir Tiesiogiai slepia peržiūrėtus vaizdo įrašus. Tai neturi įtakos kanalų puslapių kortelei Pradžia
     Show Watch Dates: Vaizdo įrašų sąrašuose po peržiūrėtais vaizdo įrašais rodo, kada paskutinį kartą juos žiūrėjote.
-    Minimum Views in Search Results: Paslepia paieškos rezultatuose vaizdo įrašus, turinčius mažiau peržiūrų, ir įkelia daugiau rezultatų jiems pakeisti. Vaizdo įrašai be peržiūrų skaičiaus, tiesioginės transliacijos, būsimos premjeros, kanalai ir grojaraščiai lieka matomi.
+    Minimum Views in Search Results: "Paslepia paieškos rezultatuose vaizdo įrašus, turinčius mažiau peržiūrų. Tiesioginės transliacijos, būsimos premjeros ir vaizdo įrašai be peržiūrų skaičiaus lieka matomi."
   Subscription Settings:
+    Pin Header While Scrolling: "Slenkant laiko Prenumeratų puslapio skirtukus ir grupes viršuje. Telefonuose jie pasislepia slenkant žemyn."
     Refresh These Feeds Together: "Kai atnaujinate vieną iš pažymėtų kanalų, kiti pažymėti kanalai atnaujinami iškart po jo. Automatiniai atnaujinimai ir toliau vyksta pagal kiekvieno kanalo intervalą."
     Show in New Content Feed: "Skirtukas „Nauja“ ir pradžios puslapio skiltis „Nauja nuo paskutinio apsilankymo“ rodo tik pažymėtus turinio tipus."
     Fetch Feed on Startup: Įjungus OpenTubeX automatiškai gaus prenumeratų sklaidos kanalą paleidžiant programą ir atvėrus naują langą.
@@ -3311,16 +3331,19 @@ Tooltips:
     Show New Content Indicators: Šalia prenumeratų sklaidos kanalo elementų, kurių nebuvo gaunant ankstesnį kartą, rodo mažą tašką.
     Show Scheduled Live Streams / Premieres First: Būsimas tiesiogines transliacijas ir premjeras rodo prenumeratų sklaidos kanalo viršuje. Išjungus iki pradžios jos lieka ten, kur buvo paskelbtos. Išjungę vieną kartą atnaujinkite prenumeratų sklaidos kanalą, kad gautumėte esamų suplanuotų elementų paskelbimo datas.
     Auto Refresh Interval: "Kaip dažnai OpenTubeX automatiškai atnaujina prenumeratų sklaidos kanalą, kol programa atverta. „Android“ sistemoje nenulinis intervalas atnaujina sklaidos kanalą ir tada, kai programa uždaryta."
-    Refresh Subscriptions While App Is Closed: "Atnaujina srautus pagal pasirinktus nustatymus. Kompiuteryje OpenTubeX lieka sistemos dėkle, kol išeinate. Android nustato foninių atnaujinimų laiką."
+    Refresh Subscriptions While App Is Closed: "Atnaujina srautus fone. Kompiuteryje OpenTubeX lieka sistemos dėkle, kol išeinate; Android įrenginiuose laiką nustato sistema."
     Notify About New Uploads: Šiame įrenginyje rodo sistemos pranešimus apie kanalus, kurių pranešimus įjungėte jų prenumeratos nustatymuose. OpenTubeX naujo turinio ieško atnaujindama prenumeratas, todėl pasirinkite automatinio atnaujinimo intervalą. Kad gautumėte pranešimus, kai programa uždaryta, taip pat įjunkite atnaujinimą, kai programa uždaryta.
     RSS Feeds Auto Refresh Interval: Kaip dažnai OpenTubeX automatiškai atnaujina jūsų RSS sklaidos kanalus, kol programa atidaryta.
     Faster Subscription Refresh: "Pirmiausia patikrina kiekvieno kanalo RSS sklaidos kanalą ir įkelia vaizdo įrašus, Shorts ir tiesiogines transliacijas tik iš kanalų su naujais įkėlimais. Automatiniai atnaujinimai taip pat praleidžia kanalus, įkeltus per pastarąsias 10 minučių. Kanaluose be naujų įkėlimų peržiūrų skaičiai, pašalinti vaizdo įrašai ir pakeisti pavadinimai atnaujinami tik kas kelias valandas, o nauji įkėlimai gali pasirodyti vėliau, kai RSS sklaidos kanalas vėluoja. Nepasiekiama naudojant Invidious API."
     Show Collaborations From Other Channels: "Taip pat rodo vaizdo įrašus, kuriuos prenumeruojami kanalai sukūrė kartu su kitu juos įkėlusiu kanalu. „YouTube“ juos rodo tik kanalo skirtuke „Pagrindinis“, todėl vaizdo įrašų atnaujinimas patikrina daugiausia kelis kanalus, o nauji gali pasirodyti tik po dienos ar vėliau. Randami tik ten rodomi naujausi bendradarbiavimai, kai kurie kanalai jų visai nerodo, o jų paskelbimo datos yra apytikslės. Nepasiekiama su „Invidious“ API."
     Platforms Auto Refresh Interval: Kaip dažnai OpenTubeX automatiškai atnaujina kanalus, kuriuos sekate kitose platformose, kol programa atidaryta.
-    Enable Twitch Page: Leidžia atidaryti Twitch puslapį iš naršymo ir komandų paletės. Ten galite naršyti populiarias kategorijas ir tiesioginius kanalus bei ieškoti Twitch.
-    Twitch Notify When Live: Praneša, kai vienas iš jūsų sekamų Twitch kanalų pradeda transliaciją. OpenTubeX tikrina kas kelias minutes, kol yra atidaryta, ir taip pat, kai yra uždaryta, jei tuo metu atnaujina prenumeratas.
+    Enable Twitch Page: "Prideda Twitch puslapį prie naršymo ir komandų paletės, kad galėtumėte naršyti kategorijas ir tiesioginius kanalus bei ieškoti Twitch."
+    Twitch Notify When Live: "Praneša, kai sekamas Twitch kanalas pradeda transliaciją. Tikrina kas kelias minutes, kol programa atidaryta, o kai ji uždaryta – jei įjungti foniniai atnaujinimai."
     Track Removed Videos: Kai vaizdo įrašas dingsta iš prenumeruojamo kanalo naujausių įkėlimų, OpenTubeX jį patikrina du kartus ir įtraukia į sąrašą Pašalinti vaizdo įrašai, jei jis buvo ištrintas, padarytas privačiu ar neviešu arba nebepasiekiamas. Galima pastebėti tik tuos vaizdo įrašus, kuriuos sklaidos kanalai rodė anksčiau, o senesni retkarčiais patikrinami. Kanalui tai galite išjungti jo prenumeratos nustatymuose. Reikalinga metaduomenų istorija, kuri įjungiama kartu. Joje saugomi jų pavadinimai ir miniatiūros, o ją išvalius išvalomi ir pašalinti vaizdo įrašai.
     Check Older Videos: Kaip dažnai OpenTubeX tikrina dalį vaizdo įrašų, kurie nebėra tarp naujausių stebimų kanalų įkėlimų, ir kai kurių kanalų bendrą peržiūrų skaičių. Kai kanalo peržiūrų skaičius sumažėja, jo vaizdo įrašai patikrinami anksčiau, tačiau ar vaizdo įrašas pašalintas, nusprendžia tik kiekvieno vaizdo įrašo patikra.
+    Save Channel Data: "Išsaugo OpenTubeX įkeliamus YouTube kanalus, grojaraščius ir sklaidos kanalus, kad kanalų puslapiai atsidarytų neprisijungus, o komandų paletė galėtų ieškoti prenumeruojamų kanalų vaizdo įrašuose."
+    Index Subscribed Channels: "Išsaugo kiekvieno prenumeruojamo kanalo vaizdo įrašus, grojaraščius ir įrašus, po vieną kanalą, o paskui ne dažniau kaip kartą per dieną tikrina, ar kiekviename yra naujų elementų."
+    Notify About Inactive Channels: "Praneša, kai prenumeruojami kanalai ir sklaidos kanalai tiek laiko nieko neskelbia. Kanalų puslapyje juos galima surikiuoti pagal paskutinį įkėlimą."
   Theme Settings:
     TV Layout: Rodo dideles vaizdo įrašų eilutes, per kurias judate nuotolinio valdymo pultu, atveria puslapius iš šoninės juostos ir leidžia vaizdo įrašus visame ekrane. Android TV ir Google TV pradeda su šia parinktimi įjungta.
     Toggle Playback With Tab Icon: Spustelėjus kortelės su leidžiamu ar pristabdytu vaizdo įrašu piktogramą, jis pristabdomas arba tęsiamas neperjungiant į tą kortelę.
@@ -3344,8 +3367,8 @@ Tooltips:
   Experimental Settings:
     Disable Hardware Acceleration: Išjungia GPU aparatinį spartinimą. Gali išspręsti grafikos problemas, bet tikriausiai sumažins našumą.
   Twitch Account Settings:
-    Sync Follows: Kanalai, kuriuos sekate Twitch, sekami ir čia, o kanalai, kurių ten nebesekate, nebesekami ir čia. Čia pradėjus sekti Twitch kanalą arba jo nebesekant, tas pats padaroma ir Twitch. Pirmasis sinchronizavimas tik prideda kanalus.
-    Earn Channel Points: "Kol žiūrite tiesioginę transliaciją, „OpenTubeX“ kas minutę praneša „Twitch“, kad žiūrite, kaip tai daro „Twitch“ svetainė, todėl renkate kanalo taškus ir išlaikote žiūrėjimo serijas. Premijos taškai atsiimami už jus. Inkognito kortelės nepraneša, ką žiūrite."
+    Sync Follows: "Abiem kryptimis sinchronizuoja kanalus, kuriuos sekate čia ir Twitch. Pirmasis sinchronizavimas tik prideda čia kanalus, kuriuos sekate Twitch."
+    Earn Channel Points: "Kas minutę praneša „Twitch“, kurią tiesioginę transliaciją žiūrite, išskyrus inkognito korteles, kad rinktumėte kanalo taškus, išlaikytumėte serijas ir atsiimtumėte premijas."
 Autoplay Interruption Timer: Automatinis atkūrimas atšauktas dėl {autoplayInterruptionIntervalHours} val. neveiklumo
 The playlist is at the beginning. Enable loop to continue playing: Pasiekta grojaraščio pradžia. Įjunkite kartojimą, kad atkūrimas būtų tęsiamas
 Age Restricted:
@@ -3637,6 +3660,16 @@ Downloads:
   Remove File Failed: Nepavyko pašalinti atsisiųsto failo.
 Channels:
   Load More Channels: "Įkelti daugiau kanalų"
+  Activity: Aktyvumas
+  Any Activity: Bet koks aktyvumas
+  Inactive For: '{period} be įkėlimų'
+  No Inactive Channels: Nėra kanalų, atitinkančių filtrą „{period} be įkėlimų“
+  Last Upload: Paskutinis įkėlimas {time}
+  Inactive Channels: Neaktyvūs kanalai
+  Inactive Notification: '{period} be įkėlimų: {count} prenumeruojamas kanalas | {period} be įkėlimų: {count} prenumeruojami kanalai | {period} be įkėlimų: {count} prenumeruojamų kanalų'
+  Sort By:
+    Last Upload Newest: Paskutinis įkėlimas (naujausi)
+    Last Upload Oldest: Paskutinis įkėlimas (seniausi)
 Search Bar:
   Use Suggestion: Naudoti pasiūlymą
   Open Search Container: Atverti paieškos lauką
@@ -3667,13 +3700,14 @@ App Icon:
   Saved Message: "Piktograma išsaugota. Paleidyklės atnaujinimas gali šiek tiek užtrukti."
   Title: "Programėlės piktograma"
   Error: "Nepavyko įkelti ar pakeisti programėlės piktogramos"
+  App Menu Hint: "Taip pat pakeičia piktogramą programų meniu ir užduočių juostoje."
   Running Only Hint: "Taikoma atidarytiems langams. Dokas, skydelis ar paleidiklis gali ir toliau rodyti pradinę piktogramą."
   Windows Hint: "Taip pat pakeičia OpenTubeX nuorodas. Prie užduočių juostos prisegtos piktogramos atsinaujina atsijungus arba iš naujo paleidus Windows."
 
 App Lock:
   Title: "Programėlės užraktas"
   Enable: "Reikalauti ekrano užrakto"
-  Enable Tooltip: "Grįžus į „OpenTubeX“ paprašoma piršto antspaudo, veido, PIN kodo, atrakinimo piešinio arba slaptažodžio. „Android 13“ ir naujesnėje versijoje paskutinių programėlių rodinyje taip pat neberodoma programėlės peržiūra."
+  Enable Tooltip: "Grįžus į „OpenTubeX“ paprašoma piršto antspaudo, veido, PIN kodo, atrakinimo piešinio arba slaptažodžio. „Android 13“ ir naujesnėse versijose peržiūra paslepiama ir paskutinių programėlių rodinyje."
   Lock After: "Užrakinti po"
   Immediately: "Iš karto"
   1 Minute: "1 minutės"
@@ -3765,6 +3799,7 @@ Mobile Navigation:
   stats: "Statistika"
   more: "Daugiau"
   twitch: "Twitch"
+  notes: 'Pastabos'
 
 Installer:
   Create Desktop Shortcut: Sukurti darbalaukio nuorodą
@@ -3847,6 +3882,10 @@ Digital Wellbeing:
   Shorts watched today: "Šiandien „Shorts“ žiūrėjote {duration}."
   15 More Minutes: "Dar 15 minučių"
   Ignore for Today: "Ignoruoti šiandien"
+  Not enough watch time left: "Šiandien nebeliko pakankamai žiūrėjimo laiko"
+  Not enough Shorts time left: "Šiandien nebeliko pakankamai „Shorts“ laiko"
+  Video needs more time: "Šiam vaizdo įrašui reikia {needed}, bet iš šiandienos limito liko tik {left}."
+  Allow This Video: "Leisti šį vaizdo įrašą"
   Time to take a break: "Laikas padaryti pertrauką"
   Watching for: "Žiūrite jau {duration}."
   Time for bed: "Laikas eiti miegoti"
@@ -3958,6 +3997,51 @@ Thumbnail Saved: Miniatiūra išsaugota
 Thumbnail Save Failed: Nepavyko išsaugoti miniatiūros. {error}
 Thumbnail File Not Found: Nepavyko rasti išsaugotos miniatiūros.
 Automatic Thumbnail Save Failed: Nepavyko išsaugoti „{title}“ miniatiūros
+Timestamp Notes:
+  Notes: 'Pastabos'
+  Timestamp Notes: 'Laiko žymų pastabos'
+  Description: 'Pastabos ir žymės, kurias pridedate žiūrėdami, sugrupuotos pagal vaizdo įrašą. Spustelėkite laiką, kad tęstumėte žiūrėjimą nuo tos akimirkos.'
+  Turned Off: 'Laiko žymų pastabos išjungtos, todėl grotuvas negali kurti naujų pastabų.'
+  Open Settings: 'Atidaryti nustatymus'
+  Empty: 'Pastabų dar nėra. Žiūrėdami naudokite grotuvo pastabos arba žymės mygtuką, kad ją pridėtumėte.'
+  Empty Search: 'Nėra pastabų, atitinkančių paiešką.'
+  Search: 'Ieškoti pastabų'
+  Selected Count: 'Pasirinkta: {count} | Pasirinkta: {count} | Pasirinkta: {count}'
+  Select Video Notes: 'Pasirinkti vaizdo įrašo „{title}“ pastabas'
+  Select Note: 'Pasirinkti pastabą ties {time}'
+  Note Count: '{count} pastaba | {count} pastabos | {count} pastabų'
+  Play From: 'Leisti nuo {time}'
+  Edit Note: 'Redaguoti pastabą'
+  Add Note: 'Pridėti pastabą'
+  Marker: 'Žymė'
+  Marker at {time}: 'Žymė ties {time}'
+  Marker Added: 'Žymė pridėta ties {time}'
+  Marker Exists: 'Jau pažymėta ties {time}'
+  Type: 'Rodyti'
+  All Types: 'Pastabos ir žymės'
+  Only Notes: 'Pastabos'
+  Only Markers: 'Žymės'
+  Newest First: 'Naujausios pirmiau'
+  Oldest First: 'Seniausios pirmiau'
+  Title Order: 'Pavadinimas (A–Z)'
+  Save Note: 'Įrašyti'
+  Note Saved: 'Pastaba įrašyta'
+  Show Notes: 'Rodyti pastabas'
+  Save Failed: 'Nepavyko įrašyti pastabų'
+  Note Deleted Elsewhere: 'Nepavyko išsaugoti pastabos, nes ji ištrinta kitur'
+  Deleted: 'Ištrinta {count} pastaba | Ištrintos {count} pastabos | Ištrinta {count} pastabų'
+  Delete Confirmation: 'Ištrinti {count} pastabą? | Ištrinti {count} pastabas? | Ištrinti {count} pastabų?'
+  Copy as Markdown: 'Kopijuoti kaip Markdown'
+  Copied: 'Pastabos nukopijuotos kaip Markdown'
+  Save as Markdown: 'Įrašyti kaip Markdown'
+  Markdown File: 'Markdown failas'
+  Saved: 'Pastabos įrašytos'
+  Export Failed: 'Nepavyko įrašyti failo'
+  Add to Obsidian: 'Pridėti prie Obsidian'
+  Obsidian Description: 'Kiekvieno vaizdo įrašo pastabos pridedamos prie pastabos, pavadintos vaizdo įrašo pavadinimu, saugyklos naujų pastabų aplanke.'
+  Obsidian Vault: 'Obsidian saugykla'
+  Added to Obsidian: 'Pastabos išsiųstos į Obsidian'
+  Obsidian Failed: 'Nepavyko atidaryti Obsidian'
 Removed Videos:
   Removed Videos: Pašalinti vaizdo įrašai
   Description: Vaizdo įrašai, dingę iš naujausių jūsų prenumeratų įkėlimų, ir ką OpenTubeX nustatė juos patikrinusi. Pasilikti vaizdo įrašai išlieka ir pasibaigus saugojimo laikotarpiui.
@@ -4018,9 +4102,19 @@ Twitch Account:
   Redeem Failed: "Nepavyko iškeisti apdovanojimo: {error}"
   Reward Redeemed: "Iškeista: {reward}"
   Emote Unlocked: "Atrakintas jaustukas {emote}"
+Twitch Chat:
+  Reply To: 'Atsakyti {name}'
+  Replying To: 'Atsakymas {name}'
+  Cancel Reply: 'Atšaukti atsakymą'
+  Show Thread: 'Rodyti giją'
+  Thread: 'Gija'
+  Close Thread: 'Uždaryti giją'
+  Thread Start Missing: 'Ši gija prasidėjo prieš jums atidarant pokalbį.'
+  Mention Suggestions: 'Paminėjimų pasiūlymai'
 Emote Picker:
   Emotes: Jaustukai
   Search Emotes: Ieškoti jaustukų
   No Emotes Found: Jaustukų nerasta
   Subscriber Emote: "{name}, {tier} lygio prenumeratoriams"
   Follower Emote: "{name}, sekėjams"
+  Search Results: 'Paieškos rezultatai'

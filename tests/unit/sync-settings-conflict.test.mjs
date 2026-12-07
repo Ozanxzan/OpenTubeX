@@ -508,3 +508,87 @@ test('hidden channels added and removed on two devices before they sync are all 
   })
   assert.deepEqual(JSON.parse(firstSync.value), ['remote', 'local'], 'A first sync must keep both devices\' items')
 })
+
+test('timestamp notes taken, edited and deleted on two devices before they synced are all kept', () => {
+  const note = (id, text, updatedAt = 1) => ({ id, videoId: 'v', text, seconds: 1, createdAt: 1, updatedAt })
+  const old = { key: 'timestampNotes', value: [note('a', 'a'), note('b', 'b'), note('c', 'c'), note('f', 'f'), note('g', 'g')], updatedAt: 10 }
+  // The other device added d, edited b, f and g and deleted c
+  const remoteEntry = {
+    key: 'timestampNotes',
+    value: [note('a', 'a'), note('b', 'remote b', 20), note('f', 'remote f', 25), note('g', 'remote g', 21), note('d', 'd')],
+    updatedAt: 25,
+  }
+  // This device added e, edited a, f and g and deleted b
+  const value = [note('a', 'local a', 30), note('c', 'c'), note('f', 'local f', 22), note('g', 'local g', 23), note('e', 'e')]
+  const entry = mergeSettingListEntry({ key: 'timestampNotes', value, old, remoteEntry, localUpdatedAt: 30, now: 40 })
+  // Of a note edited on both devices, the later edit stays
+  assert.deepEqual(entry.value.map(({ id, text }) => `${id}:${text}`), ['a:local a', 'f:remote f', 'g:local g', 'd:d', 'e:e'])
+
+  // Without a synced copy of a note both devices have, its later edit stays too
+  const unsynced = mergeSettingListEntry({ key: 'timestampNotes', value, old: { ...old, value: [] }, remoteEntry, localUpdatedAt: 30, now: 40 })
+  assert.deepEqual(unsynced.value.map(({ id, text }) => `${id}:${text}`), ['a:local a', 'b:remote b', 'f:remote f', 'g:local g', 'd:d', 'c:c', 'e:e'])
+
+  // A first sync uploads the notes of this device
+  const firstSync = mergeSettingListEntry({ key: 'timestampNotes', value, old: undefined, remoteEntry: undefined, localUpdatedAt: 30, now: 40 })
+  assert.deepEqual(firstSync, { key: 'timestampNotes', value, updatedAt: 40 })
+
+  // A sync that overlapped this device's last one uploaded an older copy of a
+  // note this device synced since, which must not take back its edit
+  const synced = { key: 'timestampNotes', value: [note('a', 'new a', 30)], updatedAt: 30 }
+  const stale = { key: 'timestampNotes', value: [note('a', 'old a', 20), note('d', 'd')], updatedAt: 31 }
+  const afterOverlap = mergeSettingListEntry({ key: 'timestampNotes', value: synced.value, old: synced, remoteEntry: stale, localUpdatedAt: 30, now: 40 })
+  assert.deepEqual(afterOverlap.value.map(({ id, text }) => `${id}:${text}`), ['a:new a', 'd:d'])
+  assert.ok(afterOverlap.updatedAt >= stale.updatedAt, 'The kept edit must replace the older copy on the server')
+})
+
+test('groups and members edited on two devices before they sync are all kept', () => {
+  const key = 'subscriptionGroups'
+  const old = {
+    key,
+    value: [
+      { id: 'news', name: 'News', channelIds: ['a', 'b'] },
+      { id: 'music', name: 'Music', channelIds: ['c'] },
+      { id: 'old', name: 'Old', channelIds: ['d'] },
+    ],
+    updatedAt: 10,
+  }
+  // The other device renamed News, added E to it, removed C from Music, and deleted Old.
+  const remoteEntry = {
+    key,
+    value: [
+      { id: 'news', name: 'Headlines', channelIds: ['a', 'b', 'e'] },
+      { id: 'music', name: 'Music', channelIds: [] },
+    ],
+    updatedAt: 30,
+  }
+  // This device removed A from News, renamed Music and gave it an icon, and created Games.
+  const value = [
+    { id: 'news', name: 'News', channelIds: ['b'] },
+    { id: 'music', name: 'Songs', channelIds: ['c'], icon: 'music' },
+    { id: 'old', name: 'Old', channelIds: ['d', 'f'] },
+    { id: 'games', name: 'Games', channelIds: ['g'] },
+  ]
+  const entry = mergeSettingListEntry({ key, value, old, remoteEntry, localUpdatedAt: 20, now: 40 })
+  assert.deepEqual(entry.value, [
+    { id: 'news', name: 'Headlines', channelIds: ['b', 'e'] },
+    { id: 'music', name: 'Songs', channelIds: [], icon: 'music' },
+    { id: 'games', name: 'Games', channelIds: ['g'] },
+  ])
+  assert.ok(entry.updatedAt >= remoteEntry.updatedAt, 'The merged groups must replace the server ones on other devices')
+
+  // When both devices renamed the same group, the later edit wins.
+  const renamed = [{ id: 'news', name: 'Daily', channelIds: ['a', 'b'] }, ...old.value.slice(1)]
+  assert.equal(mergeSettingListEntry({ key, value: renamed, old, remoteEntry, localUpdatedAt: 35, now: 40 }).value[0].name, 'Daily')
+  assert.equal(mergeSettingListEntry({ key, value: renamed, old, remoteEntry, localUpdatedAt: 20, now: 40 }).value[0].name, 'Headlines')
+
+  assert.equal(mergeSettingListEntry({ key, value: old.value, old, remoteEntry, now: 40 }), remoteEntry, 'Unedited groups must take the server ones')
+})
+
+test('a reorder of pins on one device survives the other device\'s pin', () => {
+  const key = 'pinnedPlaylistIds'
+  const old = { key, value: ['a', 'b', 'c'], updatedAt: 10 }
+  // The other device pinned D; this device moved C to the top.
+  const remoteEntry = { key, value: ['a', 'b', 'c', 'd'], updatedAt: 30 }
+  const entry = mergeSettingListEntry({ key, value: ['c', 'a', 'b'], old, remoteEntry, localUpdatedAt: 20, now: 40 })
+  assert.deepEqual(entry.value, ['c', 'a', 'b', 'd'])
+})

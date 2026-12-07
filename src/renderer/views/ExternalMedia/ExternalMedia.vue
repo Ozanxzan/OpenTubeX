@@ -248,8 +248,13 @@
                     role="img"
                     :aria-label="publishedDateLabel"
                   />{{ formattedPublishedDate }}</time>
+                  <ExternalMediaLiveUptime
+                    v-if="liveStartedAt !== null"
+                    :started-at="liveStartedAt"
+                    :active="isTabPresented ?? true"
+                  />
                   <span
-                    v-if="publishedTimeAgo"
+                    v-else-if="publishedTimeAgo"
                     class="publishedTimeAgo"
                   ><FtIcon
                     :icon="['fas', 'clock']"
@@ -264,11 +269,26 @@
                     class="statIcon"
                     aria-hidden="true"
                   />{{ formattedViewCount }}</span>
-                  <span v-if="metadata.concurrentViewCount !== null"><FtIcon
+                  <span v-if="concurrentViewCount !== null"><FtIcon
                     :icon="['fas', 'users']"
                     class="statIcon"
                     aria-hidden="true"
-                  />{{ t('Global.Counts.Watching Count', { count: formattedConcurrentViewCount }, metadata.concurrentViewCount) }}</span>
+                  />{{ t('Global.Counts.Watching Count', { count: formattedConcurrentViewCount }, concurrentViewCount) }}</span>
+                  <span
+                    v-if="liveCategory"
+                    class="liveCategory"
+                    :title="`${t('Description.Video Category')} ${liveCategory.name}`"
+                  ><FtIcon
+                    :icon="['fas', 'icons']"
+                    class="statIcon"
+                    role="img"
+                    :aria-label="t('Description.Video Category')"
+                  /><RouterLink
+                    v-if="liveCategory.route"
+                    class="liveCategoryLink"
+                    :to="liveCategory.route"
+                    :data-tab-title="liveCategory.name"
+                  ><bdi>{{ liveCategory.name }}</bdi></RouterLink><bdi v-else>{{ liveCategory.name }}</bdi></span>
                   <bdi
                     v-if="metadata.categories.length"
                     :title="`${t('Description.Video Category')} ${metadata.categories.join(', ')}`"
@@ -560,6 +580,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref, shallowRe
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { FtIcon } from '@opentubex/icons'
+import ExternalMediaLiveUptime from './ExternalMediaLiveUptime.vue'
 
 import FtButton from '../../components/FtButton/FtButton.vue'
 import FtCard from '../../components/ft-card/ft-card.vue'
@@ -590,7 +611,8 @@ import { getTwitchChatTarget } from './twitchChat'
 import { addAppExitTask, removeAppExitTask, trackAppExitWrite } from '../../helpers/appExit.js'
 import { isAppInBackground } from '../../helpers/appVisibility.js'
 import { markTwitchLiveNotificationsRead } from '../../helpers/notificationHistory'
-import { parseTwitchChannelLogin } from '../../../twitchFollows'
+import { fetchTwitchStreamInfo, parseTwitchChannelLogin } from '../../../twitchFollows'
+import { appFetch } from '../../helpers/rssHub'
 import { getExternalYtDlpPlaybackSource, releaseTwitchVodRegistration } from '../../helpers/player/ytDlpPlayback'
 import { retainIosMediaSources } from '../../helpers/player/dlnaCast'
 import { createWatchLayoutAnimator, isTheatreLayoutAvailable } from '../../helpers/watchLayout'
@@ -607,7 +629,6 @@ import {
   saveChannelPreference,
   saveChannelPreferenceWithToast
 } from '../../helpers/channel-preferences'
-import { limitQualityOnMeteredNetwork } from '../../helpers/player/meteredNetworkQuality'
 import { formatDate } from '../../helpers/dateFormat'
 import { escapeHTML } from '../../helpers/feed-metadata'
 import { useMediaSessionMetadata } from '../../composables/useMediaSessionMetadata'
@@ -623,7 +644,7 @@ import {
   hasReachedWatchedThreshold,
   isHistoryEntryWatched,
 } from '../../helpers/history'
-import { findPlatformChannel, getPlatformChannelRoute } from '../../../platforms/index'
+import { findPlatformChannel, getPlatformCategoryRoute, getPlatformChannelRoute } from '../../../platforms/index'
 import { isPlatformEnabled } from '../../helpers/enabledPlatforms'
 import { createWatchTimeTracker } from '../../helpers/watchTimeTracker'
 import { createTwitchWatchTimeReporter } from '../../helpers/twitchWatchTime'
@@ -801,9 +822,41 @@ const twitchWatchTime = createTwitchWatchTimeReporter(() => {
 watch(() => store.getters.getWatchStatsResetAt, () => watchTimeTracker.clear())
 // Buffered time follows the recording policy it was watched under.
 watch(() => [savesHistory.value, store.getters.getEnableWatchStats], () => watchTimeTracker.clear())
+// The reached daily limit that lets the current media finish, so it can resume after a pause
+/** @type {import('../../store/modules/wellbeing.js').LimitKind | false} */
+let wellbeingFinishing = false
+watch(() => store.getters.getWellbeing.status, status => {
+  // More time or a new day ends the allowance, so a later limit can't reuse it.
+  if (wellbeingFinishing && status[wellbeingFinishing] !== 'reached') wellbeingFinishing = false
+}, { deep: true })
 watch(() => store.getters.getWellbeingPauseRequest, request => {
-  if (request && !request.shortsOnly && player.value?.isPaused() === false) player.value.pause()
+  if (!request || request.shortsOnly || player.value?.isPaused() !== false) return
+  // Media that ends on its own finishes first, then shows the prompt.
+  if (request.untilEnd && getWellbeingPlaybackSeconds() !== null && !playbackRepeats()) {
+    wellbeingFinishing = request.untilEnd
+    return
+  }
+  player.value.pause()
+  if (request.untilEnd) store.commit('showWellbeingPrompt', request.untilEnd)
 })
+
+/**
+ * The time this playback still needs to reach its end, which the daily limit
+ * counts in played time, so faster playback needs less.
+ * @returns {number | null} null for live streams, which have no end, and
+ * until a soundtrack's length tells which timeline plays and where it resumes
+ */
+function getWellbeingPlaybackSeconds(position = getPlaybackPosition() ?? 0) {
+  const media = getPositionMedia()
+  const duration = getMediaDuration()
+  if (source.value?.isLive || !media || !(duration > 0) || !hasCompanionMetadata()) return null
+  return Math.max(0, duration - position) / Math.max(media.playbackRate || 1, 0.01)
+}
+
+function playbackRepeats() {
+  // A video looping over a longer soundtrack ends with the soundtrack.
+  return getPositionMedia() === companionAudio.value ? companionLoopsEndlessly.value : player.value?.isRepeating() === true
+}
 
 const hostname = computed(() => {
   try {
@@ -1094,10 +1147,68 @@ const creatorLinkAttributes = computed(() => {
 const hideSharingActions = computed(() => store.getters.getHideSharingActions)
 const formattedViewCount = computed(() => {
   const count = info.value?.viewCount
-  if (store.getters.getHideVideoViews || count == null) return ''
+  // yt-dlp counts the viewers of a Twitch stream as its views.
+  if (store.getters.getHideVideoViews || count == null || twitchLiveLogin.value !== null) return ''
   return t('Global.Counts.View Count', { count: formatViewCount(count, store.getters.getShortenViewCounts) }, count)
 })
-const formattedConcurrentViewCount = computed(() => new Intl.NumberFormat(locale.value).format(metadata.value.concurrentViewCount ?? 0))
+
+/** The Twitch channel that streams the live media */
+const twitchLiveLogin = computed(() => source.value?.isLive ? parseTwitchChannelLogin(mediaUrl.value) : null)
+/** @type {import('vue').ShallowRef<{ login: string, title?: string, startedAt?: number, viewerCount?: number, category?: string, categoryId?: string } | null>} */
+const twitchStreamInfo = shallowRef(null)
+const TWITCH_STREAM_INFO_REFRESH_MS = 60_000
+// The title, viewers and category of a Twitch stream change while it runs, and
+// yt-dlp knows only those from when it loaded. Background tabs keep the last.
+watch([twitchLiveLogin, () => isTabPresented?.value ?? true], ([login, presented], _previous, onCleanup) => {
+  if (login === null) {
+    twitchStreamInfo.value = null
+    return
+  }
+  if (!presented) return
+  const controller = new AbortController()
+  let timer = null
+  const load = async () => {
+    try {
+      const streamInfo = await fetchTwitchStreamInfo(appFetch, login, controller.signal)
+      // Without a stream, the last viewers and category are gone too.
+      if (!controller.signal.aborted) twitchStreamInfo.value = streamInfo ? { login, ...streamInfo } : null
+    } catch (error) {
+      if (!controller.signal.aborted) console.warn('Could not load the viewers and category of the Twitch stream', error)
+    }
+    if (!controller.signal.aborted) timer = setTimeout(load, TWITCH_STREAM_INFO_REFRESH_MS)
+  }
+  load()
+  onCleanup(() => {
+    controller.abort()
+    clearTimeout(timer)
+  })
+}, { immediate: true })
+const liveStreamInfo = computed(() => twitchStreamInfo.value?.login === twitchLiveLogin.value ? twitchStreamInfo.value : null)
+watch(() => liveStreamInfo.value?.title, title => {
+  if (!title || !info.value || title === info.value.title) return
+  info.value = { ...info.value, title }
+  setTabTitle(title)
+})
+// Live streams save no positions that would carry a new title, so the saved one follows a rename,
+// also one that arrives while the first history write is pending. Only the title, since a whole
+// record from the cache could undo a newer save that hasn't reached it.
+watch(() => [historyEntry.value?.title, info.value?.title], ([savedTitle, title]) => {
+  if (!historyAdded || !savesHistory.value || !title || savedTitle === undefined || savedTitle === title) return
+  trackAppExitWrite(store.dispatch('updateSubscriptionHistory', { metadata: [{ videoId: historyEntry.value.videoId, title }] }))
+})
+const concurrentViewCount = computed(() => {
+  if (store.getters.getHideVideoViews) return null
+  return metadata.value.concurrentViewCount ??
+    liveStreamInfo.value?.viewerCount ??
+    (twitchLiveLogin.value !== null && Number.isFinite(info.value?.viewCount) ? info.value.viewCount : null)
+})
+const formattedConcurrentViewCount = computed(() => new Intl.NumberFormat(locale.value).format(concurrentViewCount.value ?? 0))
+const liveCategory = computed(() => {
+  const name = liveStreamInfo.value?.category
+  if (!name) return null
+  const id = liveStreamInfo.value.categoryId
+  return { name, route: id && isPlatformEnabled('twitch') ? getPlatformCategoryRoute('twitch', id) : null }
+})
 function parseYtDlpDate(value) {
   if (typeof value !== 'string' || !/^\d{8}$/.test(value)) return ''
   const date = new Date(`${value.slice(0, 4)}-${value.slice(4, 6)}-${value.slice(6)}T00:00:00Z`)
@@ -1117,6 +1228,11 @@ const formattedPublishedDate = computed(() => formatDate(
   store.getters.getDateFormat,
   { dateStyle: 'medium', ...(publishedTimestamp.value === null ? { timeZone: 'UTC' } : {}) }
 ).replaceAll(' ', '\u00A0'))
+/** When the live media started streaming, in ms since the epoch */
+const liveStartedAt = computed(() => {
+  if (info.value?.liveStatus !== 'is_live') return null
+  return liveStreamInfo.value?.startedAt ?? (publishedTimestamp.value === null ? null : publishedTimestamp.value * 1000)
+})
 const publishedTimeAgo = computed(() => {
   const date = new Date(publishedDate.value).getTime()
   if (!locale.value || !Number.isFinite(date) || date <= 0 || date > relativeTimeNow.value) return ''
@@ -1288,6 +1404,8 @@ function handleMediaLoaded() {
   restoreCompanionPosition()
   addToHistoryOnce()
   applyQueryTimestamp()
+  // Playback can start before the soundtrack's length decides whether it fits.
+  if (player.value?.isPaused() === false) blockPlaybackForWellbeing()
 }
 
 function getMediaDuration() {
@@ -1479,13 +1597,22 @@ function markLiveNotificationsRead() {
 // Opening the stream shows it, even before it plays.
 watch(() => [source.value, isTabPresented?.value], () => markLiveNotificationsRead())
 
+/**
+ * Pauses playback and shows the prompt when a digital wellbeing limit blocks it.
+ * @param {number | null} [seconds] the time the playback needs, see `getWellbeingPlaybackSeconds`
+ * @returns {boolean} whether the limit blocked it
+ */
+function blockPlaybackForWellbeing(seconds = getWellbeingPlaybackSeconds()) {
+  const wellbeingBlock = store.getters.getWellbeingPlaybackBlock(false, seconds)
+  // A reached limit lets media it allowed to finish resume after a pause.
+  if (!wellbeingBlock || (wellbeingBlock.seconds === undefined && wellbeingFinishing)) return false
+  player.value?.pause()
+  store.commit('showWellbeingPrompt', wellbeingBlock)
+  return true
+}
+
 function handlePlay() {
-  const wellbeingBlock = store.getters.getWellbeingPlaybackBlock(false)
-  if (wellbeingBlock) {
-    player.value?.pause()
-    store.commit('showWellbeingPrompt', wellbeingBlock)
-    return
-  }
+  if (blockPlaybackForWellbeing()) return
   store.commit('markWellbeingPlay', Date.now())
   // Also when it plays on in the mini player. Each play catches news that arrived since opening.
   markLiveNotificationsRead()
@@ -1537,7 +1664,8 @@ function applyChannelPreferences() {
   const speed = Number.parseFloat(String(getSavedChannelPreference('playbackSpeed')))
   currentPlaybackRate.value = Number.isFinite(speed) && speed > 0 ? speed : defaultPlaybackRate.value
   const quality = getSavedChannelPreference('videoQuality') ?? store.getters.getDefaultQuality
-  currentVideoQuality.value = limitQualityOnMeteredNetwork(String(quality), store.getters.getMeteredNetworkQualityLimit)
+  // The player lowers it on metered networks, and raises it again when the network changes
+  currentVideoQuality.value = String(quality)
 }
 
 /**
@@ -1577,6 +1705,15 @@ function getCurrentTime() {
   return currentTime.value
 }
 function updateCurrentTime(seconds) {
+  // Looping or A-B repeat turned on while a reached limit lets the media finish would never end
+  if (wellbeingFinishing && playbackRepeats()) {
+    wellbeingFinishing = false
+    const wellbeingBlock = store.getters.getWellbeingPlaybackBlock(false)
+    if (wellbeingBlock) {
+      player.value?.pause()
+      store.commit('showWellbeingPrompt', wellbeingBlock)
+    }
+  }
   currentTime.value = seconds
   syncCompanionAudio(seconds)
   watchTimeTracker.track()
@@ -1652,32 +1789,53 @@ function savePositionWhenAppHides() {
 
 /** @param {boolean} [sleepTimerEnded] */
 function handleMediaEnded(sleepTimerEnded = false) {
+  // A reached limit let this media finish, not a replay or the next item.
+  wellbeingFinishing = false
   markAsWatchedIfFinished(getPlaybackPosition() ?? currentTime.value, true)
   handlePlaybackStopped()
+  if (sleepTimerEnded) showWellbeingPromptAtEnd()
   // Android keeps its playback service for the next item until this reports
   // that nothing follows.
   if (sleepTimerEnded || !continueWithQueue()) tabMediaCoordinator.releaseEndedPlayback(tabId ?? 'web')
 }
 
+/**
+ * Shows the prompt of a daily limit that let this media finish, instead of playing more.
+ * @returns {boolean} whether a limit blocks more playback
+ */
+function showWellbeingPromptAtEnd() {
+  const wellbeingBlock = store.getters.getWellbeingPlaybackBlock(false)
+  if (wellbeingBlock) store.commit('showWellbeingPrompt', wellbeingBlock)
+  return Boolean(wellbeingBlock)
+}
+
 /** @returns {boolean} whether the next queued item starts */
 function continueWithQueue() {
-  // Like on the watch page, only media the user can see or hear moves on,
-  // and a digital wellbeing limit that blocks playback keeps the queue for later.
+  wellbeingFinishing = false
+  // A digital wellbeing limit that blocks playback keeps the queue for later.
+  if (showWellbeingPromptAtEnd()) return false
+  // Like on the watch page, only media the user can see or hear moves on.
   if (!(isTabPresented?.value ?? true) && player.value?.presentedOutsideTab !== true) return false
-  return !store.getters.getWellbeingPlaybackBlock(false) && playNextQueuedItem()
+  return playNextQueuedItem()
 }
 
 /**
  * Plays the first queued item, a YouTube video or other media, and removes it from the queue.
- * @returns {boolean} whether there was one
+ * @returns {boolean} whether there was one, also when a limit blocks it
  */
 function playNextQueuedItem() {
   const item = nextQueuedItem.value
   if (!item?.videoId) return false
-  store.commit('removeVideoFromWatchQueue', item.queueItemId)
+  // The queued item doesn't inherit the permission to finish the current one.
+  wellbeingFinishing = false
   const location = item.route ?? watchRouteForVideo(store.getters, item)
   const fullPath = router.resolve(location).fullPath
-  if (withoutTimestamp(fullPath) === withoutTimestamp(route.fullPath)) {
+  const restartsCurrentMedia = withoutTimestamp(fullPath) === withoutTimestamp(route.fullPath)
+  // Restarting playing media fires no play event to check the limit, and
+  // a limit that blocks playback keeps the queue for later.
+  if (restartsCurrentMedia && blockPlaybackForWellbeing(getWellbeingPlaybackSeconds(0))) return true
+  store.commit('removeVideoFromWatchQueue', item.queueItemId)
+  if (restartsCurrentMedia) {
     seekTo(0)
     player.value?.play()
   } else {
@@ -1802,6 +1960,8 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
     currentPlaybackRate.value = defaultPlaybackRate.value
     currentVideoQuality.value = null
     channelPreferencesApplied = false
+    // Letting media finish covers only the playback the limit interrupted, not a retry of it
+    wellbeingFinishing = false
   }
   currentSubtitlesState.value = null
   currentVolume.value = null

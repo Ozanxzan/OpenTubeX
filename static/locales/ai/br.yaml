@@ -300,6 +300,8 @@ Subscriptions:
       No Results: Podkast ebet kavet.
       Results: Podkastoù kavet
       Follow Podcast: Heuliañ {podcast}
+    Latest Item: Elfenn nevesañ {time}
+    Inactive Notification: N'eus bet elfenn nevez ebet e {count} gwazh heuliet abaoe {period} | N'eus bet elfenn nevez ebet e {count} wazh heuliet abaoe {period} | N'eus bet elfenn nevez ebet e {count} gwazh heuliet abaoe {period} | N'eus bet elfenn nevez ebet e {count} gwazh heuliet abaoe {period} | N'eus bet elfenn nevez ebet e {count} gwazh heuliet abaoe {period}
   Platforms:
     Tab: Savennoù
     Platform: Savenn
@@ -1150,7 +1152,7 @@ Settings:
     Ask Before Preloading Large Playlists: "Goulenn a-raok rakgargañ rolloù-lenn bras"
     Timestamp Notes:
       Enable: "Gweredekaat an notennoù gant merk-amzer"
-      Obsidian Vault: Kell Obsidian
+      Show Notes: "Diskouez an notennoù"
     Double-Tap With Two Fingers to Skip Chapters: "Daou-stokañ gant daou viz evit tremen ar chabistroù"
     Player Controls:
       Audio: Son
@@ -1279,7 +1281,8 @@ Settings:
       System: "Reizhiad (PATH pe hent personelaet)"
       Managed: "Meret gant OpenTubeX"
     Detected Version Template: "Stumm yt-dlp dinoet: {version}"
-    Outdated yt-dlp Template: 'Diamzeret eo yt-dlp {version}. Hizivait anezhañ da {minimum} pe nevesoc''h, a-hend-all e c''hallfe videoioù YouTube chom hep bezañ lennet.'
+    Outdated Managed yt-dlp Template: 'Diamzeret eo yt-dlp {version}. Marteze ne''z aio ket mat ar pellgargadurioù hag al lenn dre yt-dlp. Hizivait anezhañ da {minimum} pe nevesoc''h.'
+    Outdated System yt-dlp Template: 'Diamzeret eo yt-dlp {version} war ho reizhiad. Marteze ne''z aio ket mat ar pellgargadurioù hag al lenn dre yt-dlp. Hizivait anezhañ da {minimum} pe nevesoc''h, pe cheñchit an tarzh da «Meret gant OpenTubeX» evit ma c''hallfe OpenTubeX e hizivaat.'
     Managed Not Downloaded: "N'eo ket bet pellgarget yt-dlp c'hoazh. Klikit war ar bouton amañ dindan evit e bellgargañ."
     System yt-dlp Missing Warning: "N'eo ket bet kavet yt-dlp war ho reizhiad. Staliit anezhañ, lakait un hent personelaet amañ dindan pe dibabit «Meret gant OpenTubeX» evel tarzh."
     Download yt-dlp: "Pellgargañ yt-dlp"
@@ -1399,7 +1402,7 @@ Settings:
     Clear Session Search Cache Confirmation: "Skarzhañ krubuilh enklask an estez?"
     Session Search Cache Effect: "Dilezet e vo pajennoù disoc'hoù ar grubuilh. Ne vo ket kemmet istor an enklaskoù enrollet."
     HTTP Cache: "Krubuilh ar rouedad"
-    HTTP Cache Description: "Kadaviñ a ra Electron respontoù ar rouedad war ar bladenn evit kargañ azgoulennoù zo hep pellgargañ ar memes roadennoù en-dro. Adkrouiñ a ra OpenTubeX ar grubuilh-mañ pa vez ezhomm."
+    HTTP Cache Description: "Respontoù ar rouedad kadavet war ar bladenn evit ma vefe karget buanoc'h an azgoulennoù. Adkrouiñ a ra OpenTubeX anezho pa vez ezhomm."
     Managed By Electron: "Meret gant Electron"
     Clear HTTP Cache: "Skarzhañ krubuilh ar rouedad"
     Clear HTTP Cache Confirmation: "Skarzhañ krubuilh ar rouedad?"
@@ -1441,10 +1444,17 @@ Settings:
     Playlists Description: "Kadaviñ a ra anvioù ha deskrivadurioù ar rolloù-videoioù hag ar videoioù enrollet."
     Playlists Effect: "Dilamet e vo da viken pep roll-videoioù hag e roll videoioù enrollet. Chom a raio ar restroù media pellgarget."
     Settings And Sessions: "Arventennoù, estezioù ivinelloù ha kounadurioù"
-    Settings And Sessions Description: "Kadaviñ a ra gwellvezioù an arload, an ivinelloù adlakaadus ha kounadurioù ar skignadoù war-eeun. Digerit teuliad ar profil evit ensellet pe warediñ ar restroù-mañ; ne vezont ket dilamet gant ar bajenn-mañ."
+    Settings And Sessions Description: "Gwellvezioù an arload, ivinelloù adlakaadus ha kounadurioù ar skignadoù war-eeun. Digerit teuliad ar profil evit o ensellet pe o gwarediñ."
     Cleanup Complete: "Echu eo naetaat ar c'hadaviñ"
     Cleanup Failed: "C'hwitet eo naetaat ar c'hadaviñ"
+    Channel Index: Chadennoù enrollet
+    Channel Index Description: Munudoù, videoioù, rolloù-videoioù ha pennadoù {channels}, enrollet diwar pajennoù ar chadennoù, ar rolloù-videoioù hag adkargadurioù ar c'houmanantoù evit o implijout ezlinenn hag evit klask.
+    Clear Channel Index: Skarzhañ ar chadennoù enrollet
+    Clear Channel Index Confirmation: Skarzhañ ar chadennoù enrollet?
+    Channel Index Effect: Ne vo ket mui digoret pajennoù ar chadennoù ezlinenn, ha ne gavo ket ar paled arc'hadoù videoioù ho koumanantoù betek ma vint enrollet en-dro. Ne vo ket kemmet ho koumanantoù.
   Subscription Settings:
+    Advanced: Araokaet
+    Pin Header While Scrolling: "Spilhennañ talbenn ar bajenn en ur ruilhal"
     Open Profile Manager: Digeriñ merañ ar profiloù
     Refresh These Feeds Together: "Freskaat ar gwazhioù-mañ asambles"
     Show in New Content Feed: "Diskouez er gwazh danvez nevez"
@@ -1475,6 +1485,9 @@ Settings:
     Keep Removed Videos For: Mirout ar videoioù dilamet e-pad
     Show Removed Videos: Diskouez ar videoioù dilamet
     Check Older Videos: Gwiriañ ar videoioù koshoc'h
+    Save Channel Data: "Enrollañ roadennoù ar chadennoù"
+    Index Subscribed Channels: Enrollañ ar chadennoù koumanantet en drekleur
+    Notify About Inactive Channels: Rebuadiñ diwar-benn ar chadennoù hep embannadur
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Kuzhat ar videoioù sellet outo er c’hlask hag en erbedadennoù"
     Hide Full Screen Video Title: Kuzhat titl ar video er prenestr leun pe er skramm leun
@@ -1500,6 +1513,7 @@ Settings:
       When a Limit Is Reached: "Pa vez tizhet ur vevenn"
       Remind Me: "Degas da soñj din"
       Pause Playback: "Ehanañ al lenn"
+      Only Play Videos That Fit: "Lenn nemet ar videoioù a ya e-barzh ar vevenn"
       Take a Break Reminder: "Kounadur evit ober un ehan"
       Every: "Bep {duration}"
       Bedtime Reminder: "Kounadur mare kousket"
@@ -2105,10 +2119,17 @@ Channel:
     Correct: "Reizh"
     Incorrect: "Direizh"
     Post Load Error: N’eus ket bet gallet kargañ an embann.
+    Search Posts: Klask er pennadoù
   Show refresh errors: "Diskouez fazioù an adkargañ"
   Track removed videos: Heuliañ ar videoioù dilamet
   Tab Load Error: N’eus ket bet gallet kargañ an ivinell-mañ.
+  Saved Copy: N'eus ket bet gallet kargañ ar chadenn-mañ. Diskouezet eo an eilskrid enrollet d'an {date}.
+  Playlists:
+    Sort Types:
+      Most Videos: Ar muiañ a videoioù
+      Fewest Videos: Ar nebeutañ a videoioù
 Video:
+  Stream Uptime: Padelezh ar skignañ
   RegionRestricted: 'N''eo ket hegerz ar video-mañ en ho pro.'
   RegionRestrictedAvailableIn: 'N''eo ket hegerz ar video-mañ en ho pro. Hegerz eo hepken e: {countries}.'
   Live videos cannot be marked as watched: 'N''haller ket merkañ ar skignadennoù war-eeun hag ar videoioù da zont evel sellet a-raok ma vint echu'
@@ -2387,7 +2408,7 @@ Video:
       ContributionStatsError: "N'eo ket hegerz stadegoù an degasadennoù. Klaskit adkargañ."
       ContributionStatsNoUserId: "Kasit ur rann pe enporzhiit hoc'h naoudi implijer SponsorBlock evit gwelet stadegoù an degasadennoù."
       Submissions: "Kasadennoù"
-      Segments: "Rannoù"
+      Skips: "Lammoù"
       TimeSaved: "Amzer gounezet"
       AutoSkipEnabled: "Lammat dre ar rannoù ent emgefreek"
       AutoSkipOn: "Enaouet"
@@ -2456,12 +2477,9 @@ Video:
       Error: "N'eus ket bet gallet kargañ ar restr istitloù. Dibabit ur restr SRT pe WebVTT."
     Timestamp Notes:
       Take Note: Kemer un notenn gant merk-amzer
+      Add Marker: "Ouzhpennañ ur merker"
       Note at {time}: Notenn da {time}
       Note: Notenn
-      Add to Obsidian: Ouzhpennañ da Obsidian
-      Copy as Markdown: Eilañ evel Markdown
-      Copied: Eilet eo bet an notenn evel Markdown
-      Obsidian Failed: N'eus ket bet gallet digeriñ Obsidian
     Hide Video: Kuzhat ar video
   External Media:
     Open Local Network Link: "Digeriñ {url}? Al liamm-mañ a gas d’an urzhiataer-mañ pe d’ho rouedad lec’hel."
@@ -2506,6 +2524,7 @@ Video:
   Muted Duration: 'Mut: {duration}'
   Video Title Unavailable: N'eo ket hegerz titl ar video
 Playlist:
+  Sort Loading Progress: "O kargañ ar videoioù da rummañ: {loaded} diwar {total}"
   Playlist Already Preloaded: "Karget eo bet holl videoioù ar roll-lenn en a-raok"
   Playlist Preload Progress: "O kargañ videoioù en a-raok: {completed} diwar {requested}"
   Close Playlist: "Serriñ ar roll-videoioù"
@@ -2727,6 +2746,7 @@ Comments:
   Reload Comments: "Adkargañ an evezhiadennoù"
   Reply Count: "{replyCount} respont | {replyCount} respont | {replyCount} respont | {replyCount} respont | {replyCount} respont"
   YouTube did not provide advertised replies: "YouTube en deus diskouezet ez eus respontoù d'an evezhiadenn-mañ, met n'en deus ket pourchaset anezho. Gallout a reont bezañ bet dilamet pe guzh, setu perak eo bet lamet ar bouton respont."
+  YouTube did not return comments: "N'eus bet kaset evezhiadenn ebet gant YouTube. Klaskit en-dro diwezhatoc'h."
   Pinned by you: "Spilhennet ganeoc'h"
   A reply is pinned: "Spilhennet ez eus ur respont"
   Filter loaded comments: "Silañ an evezhiadennoù karget"
@@ -2763,12 +2783,12 @@ Description:
 Tooltips:
   YouTube Account Settings:
     Watch Posted Comments: "An evezhiadennoù a embannit amañ a vez heuliet ent emgefreek evit ar respontoù, keit ha ma vez gweredekaet ar c'hemennoù respont e arventennoù an evezhiadennoù."
-    Sync Subscriptions: "Ar chadennoù a goumanantit dezho war YouTube a vez ouzhpennet en « An holl chadennoù », hag ar chadennoù a zigoumanantit diouto eno a vez lamet eus an holl brofiloù. Koumanantiñ pe digoumanantiñ en « An holl chadennoù » amañ a ra kement all war YouTube."
+    Sync Subscriptions: "Goubredañ a ra « An holl chadennoù » hag ho koumanantoù YouTube, en daou du. Digoumanantiñ war YouTube a lam ar chadenn eus an holl brofiloù."
     Sync Playlists: "Ho rolloù-videoioù YouTube, « Da sellet diwezhatoc'h » ha « Videoioù a blij din » a zeu war wel en « Ho rolloù videoioù », hag ar c'hemmoù a rit dezho amañ a vez graet war YouTube ivez. N'int ket goubredet gant ho penvegoù all, ha n'int ket lakaet e-barzh pa ezporzhiit an holl rolloù-videoioù pe pa warezit ho roadennoù. Pa ziweredekait an dibarzh-mañ pe pa zigennaskit, e c'hallit o mirout war ar benveg-mañ evel rolloù-videoioù boutin. E pep doare e chomont war YouTube."
-    Add to YouTube Watch History: "Ar videoioù a lennit a vez ouzhpennet ouzh ho roll istor YouTube, evel-se e c'hall erbedadennoù YouTube deskiñ diouto. Netra ne vez ouzhpennet keit ha ma vez ehanet ar roll istor war YouTube."
+    Add to YouTube Watch History: "Ouzhpennañ a ra ar videoioù a lennit ouzh ho roll istor YouTube, evit ma c'hallfe an erbedadennoù deskiñ diouto, nemet ma vez ehanet war YouTube."
     YouTube Watch History: "Ma enroll YouTube ar videoioù a sellit outo gant ar chadenn-mañ, war an holl benvegoù. Diweredekaat an dibarzh-mañ a ehan ar roll istor sellet war YouTube."
     Rate Videos: "Diskouez a ra an nozelennoù plijout ha displijout war ar videoioù hag an embannadurioù. Evit diskouez ho priziadenn e vez klasket pep video a zigorit war YouTube gant ho kont, neuze e oar YouTube peseurt videoioù a zigorit, ha pa ne vezont ket ouzhpennet d'ho roll-istor sellet zoken. Ne vez ket klasket priziadennoù an embannadurioù, neuze ne vez diskouezet nemet ar re a roit amañ."
-    Play With Account: "Pa nac'h YouTube lenn ur video hep kennaskañ, da skouer abalamour d'ur stankadur IP, d'ur gwiriadur « n'on ket ur robot » pe d'ur vevenn oad, e c'houlenn OpenTubeX anezhañ en-dro diouzhtu gant ho kont, e-lec'h kinnig klask en-dro ganti. Neuze e oar YouTube peseurt videoioù eus ar re-se a lennit, zoken pa ne vezont ket ouzhpennet d'ho roll-istor sellet."
+    Play With Account: "Klask a ra en-dro diouzhtu gant ho kont ar videoioù a stank YouTube hep kennaskañ, evel ar re gant ur vevenn oad. Neuze e wel YouTube e lennit anezho."
   General Settings:
     Translate Automatically: "Pep troidigezh a zo ur reked kaset da YouTube. An treiñ emgefre a gas kalz muioc'h a rekedoù, ar pezh a lak YouTube da vezañ techetoc'h da vevenniñ ent padennek ar rekedoù eus ho kennask."
     Invidious Instance Credentials: 'Ret eo hepken ma c''houlenn an istañs un anv implijer hag ur ger-tremen. Enrollet int war an trevnad-mañ hepken ha kaset d''an istañs-mañ hepken.'
@@ -2811,7 +2831,7 @@ Tooltips:
     Notifications: Dibabit penaos e kas OpenTubeX kemennoù deoc’h diwar-benn ar c’hwitelladennoù war-eeun, ar pellgasadennoù nevez hag ar pellgargadennoù emgefreek. Gant Reizhiad hag en arload e teu ar c’hemennoù war wel en OpenTubeX e-pad ma implijit anezhañ, ha evel kemennoù reizhiad en un doare all, hag ar c’hloc’h a vir anezho. Diweredekaet a guzh ivez dibarzhioù ar c’hemennoù.
     Ignore System Haptics Setting: Bransellat pa vez pouezet pell hag e-pad ar jestroù, ha pa vez lazhet an adstumm stok en arventennoù Android zoken.
     Share Menu Playlist: Enankad ar roll-videoioù e lañser rannañ ar reizhiad a enroll ar videoioù er roll-videoioù-mañ.
-    Content Language: Ar yezh ma tro YouTube titloù ha deskrivadurioù ar videoioù enni, mard eus un droidigezh, hag a implij evit an deiziadoù hag an niveroù. Evit an API lec'hel hepken.
+    Content Language: "Ar yezh a implij YouTube evit an titloù hag an deskrivadurioù troet, an deiziadoù hag an niveroù. API lec'hel hepken."
     Untranslated Languages: "\"Yezhoù a lennit\" a vir troidigezhioù YouTube evit titloù, deskrivadurioù ha chabistroù ar videoioù, hag evit deskrivadurioù ar chadennoù, e yezhoù all. Lenn a rit yezh an arload, yezh an endalc'had hag ar yezhoù ouzhpennet dindan \"Troidigezh\". Yezh ur video a zeu eus e son pa vez meneget gant YouTube, a-hend-all e vez dinoet diouzh an destenn. Anvioù ar chadennoù a vir atav o zestenn orin."
     Platforms You Use: OpenTubeX a ginnig klask, pajennoù chadenn ha heuliañ evit ar savelennoù merket hepken. Ar chadennoù a heuliit war ar re all a chom enrollet hag a zeu en-dro kerkent ha ma vo merket o savelenn en-dro. YouTube a chom gweredekaet atav.
   Proxy Settings:
@@ -2834,7 +2854,7 @@ Tooltips:
     Autoplay Next Short: Pa vez gweredekaet, e vez lennet ar video berr da-heul er gwazh pa echu unan. Ar video berr diwezhañ, hag ur video berr gant an evezhiadennoù pe ur banell all digor, a heuilh « Lenn ar videoioù berr (Shorts) en ur voul » kentoc’h.
     Enable Video Zoom: "Diskouez ar reoler Zoum e lañser arventennoù al lenner ha gweredekaat e verradennoù klavier hag e reolerezhioù zilec'hiañ."
     Enable Seek History: Derc'hel a ra soñj eus al lec'hioù ma oac'h lammet diouto e pep video betek ma vez serret an arload. Diskouez a ra roll istor al lammoù e lañser arventennoù al lenner hag e weredeka e berradennoù klavier.
-    Voice-over Translation: "Kas naoudi ar video, e badelezh hag ar yezh diuzet da wazerezh troidigezh ar vouezh dieub Yandex pa c'houlennit un droidigezh. Diweredekaet eo dre ziouer."
+    Voice-over Translation: "Kas naoudi ar video, e badelezh hag ar yezh diuzet da wazerezh troidigezh ar vouezh anofisiel Yandex pa c'houlennit un droidigezh."
     Hold to Speed Up: Dalc'hit ar varrenn esaouiñ pe bouton kleiz al logodenn war al lenner evit liesaat an tizh lenn bremanel gant an talvoud dibabet evit ur pennad.
     Ambient Mode: "Meskañ livioù ar video gant an takad tro-dro d'al lenner."
     Parallel Segment Loading: |
@@ -2847,8 +2867,7 @@ Tooltips:
     Ignore System Rotation Lock for Fullscreen: Troit an trevnad evit mont e skramm leun hag er-maez anezhañ, zoken pa vez diweredekaet an troadur emgefreek en Android.
     Keep Status Bar Hidden in Fullscreen: "Diskouez ar varrenn-stad pa riklit eus bord ar skramm hepken, ha kuzhat anezhi en-dro goude ur pennadig. Stokañ al lenner ne ziskouez ket anezhi ken."
     Ask Before Preloading Large Playlists: "Goulenn a ra ur gadarnaat a-raok rakgargañ holl videoioù ur roll-lenn gant muioc’h eget {count} video."
-    Enable Timestamp Notes: "Ouzhpennañ a ra ur bouton el lenner hag ar verradenn N a ehan ar video hag a zigor un notenn gant ul liamm d'ar mare-mañ. Gallout a reer eilañ an notennoù e Markdown pe, war an urzhiataer, o ouzhpennañ da Obsidian."
-    Obsidian Vault: Anv kell Obsidian evit an notennoù gant merk-amzer. Pa vez termenet, e c'haller ouzhpennañ notennoù da Obsidian. Dastumet e vez notennoù pep video en un notenn anvet diwar ar video, e teuliad ar gell evit an notennoù nevez.
+    Enable Timestamp Notes: "Ouzhpennañ a ra ur bouton el lenner hag ar verradenn N a ehan ar video hag a zigor un notenn gant ul liamm d'ar mare-mañ, ha ur bouton Ouzhpennañ ur merker hag ar verradenn Shift+M a enrol ar mare hep ehanañ, evit ma c'hallot ouzhpennañ un notenn diwezhatoc'h. Er bajenn Notennoù e vez strollet ho notennoù dre video; gallout a rit kemmañ anezho, eilañ anezho e Markdown, enrollañ anezho en ur restr pe, war an urzhiataer, ouzhpennañ anezho da Obsidian."
     Double-Tap With Two Fingers to Skip Chapters: "Daou-stokit gant daou viz war tu dehou ar video evit mont d'ar chabistr da-heul, pe war an tu kleiz evit distreiñ da zeroù ar chabistr red. E-pad an 3 eilenn gentañ eus ur chabistr e ya an tu kleiz d'ar chabistr kent kentoc'h, neuze en ur adober e kilit a chabistr da chabistr."
     Auto Select Dubs: Pa vez son orin ur video en ur yezh na lennit ket, e vez lennet e advouezhiadur en ur yezh a lennit, ma'z eus unan. Lenn a rit yezh an arload, yezh an endalc'had hag ar yezhoù ouzhpennet dindan "Troidigezh". Gallout a rit dibab un ton aodio all el lenner c'hoazh.
   Download Settings:
@@ -2872,18 +2891,19 @@ Tooltips:
     Hide Watched in Search and Recommendations: "Kuzhat a ra ar videoioù sellet outo diouzh disoc’hoù ar c’hlask, Da-heul war ar bajenn sellet hag erbedadennoù YouTube war an Degemer. Ar lenn emgefre a lamm dreist dezho ivez."
     Hide Playlist Stats: Kuzhat a ra niver ar videoioù, niver ar sellerezhioù, deiziad an hizivadur diwezhañ hag an amzer hollek war pajennoù ar rolloù-lenn.
     Count Watch Time From: "\"An holl drevnadoù\" a gont kement trevnad a goubred ar stadegoù sellout. \"An trevnad-mañ\" a gont ar pezh a sellit amañ hepken."
-    When a Limit Is Reached: "\"Ehanañ al lenn\" a laosk ac'hanoc'h da ouzhpennañ 15 munutenn pe da lezel ar vevenn a-gostez evit hiziv. Gant ur ger-tremen evit an arventennoù, ne c'hallit kreskiñ ur vevenn nemet en Arventennoù."
+    When a Limit Is Reached: "\"Ehanañ al lenn\" a laosk ac'hanoc'h da ouzhpennañ 15 munutenn pe da lezel ar vevenn a-gostez evit hiziv. \"Lenn nemet ar videoioù a ya e-barzh ar vevenn\" ne grog ket gant ar videoioù a dremenfe ar vevenn ha lez a ra ur video o lenn da echuiñ, met ar skignadennoù war-eeun hag ar videoioù en ur boukl a chom da vezañ ehanet. Gant ur ger-tremen evit an arventennoù, ne c'hallit kreskiñ ur vevenn nemet en Arventennoù."
     Grayscale: "Diskouez an arload en arlivioù louet, evit ma tenno nebeutoc'h an evezh. \"Da vare kousket\" a heul deiziataer ar c'hounadur mare kousket."
     Apply Grayscale To: "\"Videoioù ha skeudennoù\" a vir livioù an etrefas hag a lak an endalc'had e louet, evel ar videoioù, ar skeudennigoù hag an avataroù. \"Videoioù ha skeudennoù n'int ket bet pellgarget\" a vir ivez livioù ar videoioù pellgarget."
     Daily Watch Time Limit: "Kontañ ar pezh ho peus sellet hiziv war an holl drevnadoù a goubred ar stadegoù sellout, ar Shorts en o zouez."
     Daily Shorts Limit: "Kontañ ar Shorts ho peus sellet hiziv war an trevnad-mañ."
     Take a Break Reminder: "Ehanañ ar video goude kement-se a amzer sellet. Un ehan a 10 munutenn pe muioc'h a adlañs ar c'hont."
     Bedtime Reminder: "Ehanañ ar video ha degas da soñj deoc'h paouez da sellet etre an eur deroù hag an eur fin."
-    Shorten View Counts: "Diskouez niver ar selladennoù, evezhiadennoù ha plijadennoù an evezhiadennoù er stumm berr rontaet dija gant YouTube, da skouer 14K e-lec'h 14 000. Diskouezet e vez an niver resis en e bezh bepred."
+    Shorten View Counts: "Diskouez er stumm berr an niveroù rontaet dija gant YouTube, da skouer 14k e-lec'h 14 000. An niveroù resis a chom en o fezh."
     Blocked Items: Kuzhat a lam kuit ar videoioù, ar rolloù lenn hag ar chadennoù a glot gant ar rolloù dindan. Dispisaat a ziskouez anezho dispis betek ma tiskouezot anezho. Diskouez ne ra van ebet ouzh ar rolloù.
     Show Watch Dates: Diskouez a ra dindan ar videoioù sellet er rolloù videoioù pegoulz ho peus sellet outo da ziwezhañ.
-    Minimum Views in Search Results: Kuzhat a ra ar videoioù gant nebeutoc'h a weladennoù diouzh an disoc'hoù klask ha kargañ a ra muioc'h a zisoc'hoù en o lec'h. Ar videoioù hep niver gweladennoù, ar skignadennoù war-eeun, ar c'hentañ skignadennoù da zont, ar chadennoù hag al listennoù lenn a chom gwelus.
+    Minimum Views in Search Results: "Kuzhat a ra ar videoioù gant nebeutoc'h a weladennoù diouzh an disoc'hoù klask. Ar skignadennoù war-eeun, ar c'hentañ skignadennoù da zont hag ar videoioù hep niver gweladennoù a chom gwelus."
   Subscription Settings:
+    Pin Header While Scrolling: "Mirout a ra ivinelloù ha strolladoù pajenn ar Koumanantoù e krec'h en ur ruilhal. War ar pellgomzerioù e vezont kuzhet pa ruilhit war-draoñ."
     Refresh These Feeds Together: "Pa freskaez unan eus ar gwazhioù merket, e vez freskaet ar gwazhioù merket all diouzhtu war he lerc'h. Ar freskadurioù emgefre a heuilh atav etrezamzer pep gwazh."
     Show in New Content Feed: "An ivinell Nevez hag ar rann Nevez abaoe ar weladenn ziwezhañ war an degemer a ziskouez nemet ar seurtoù danvez merket."
     Fetch Feed on Startup: "Pa vez gweredekaet e adtap OpenTubeX gwazh ho koumanantoù ent emgefreek el loc'hañ ha pa vez digoret ur prenestr nevez."
@@ -2892,16 +2912,19 @@ Tooltips:
     Show New Content Indicators: "Diskouez ur pik bihan e-kichen elfennoù eus gwazh ar c'houmanantoù na oant ket aze en adtapout kent."
     Show Scheduled Live Streams / Premieres First: "Derc'hel ar skignadoù war-eeun hag ar c'hentañ skignadennoù da zont e penn gwazh ar c'houmanantoù. Pa vez diweredekaet e chomont el lec'h ma oant bet embannet betek ma krogont. Adkargit gwazh ar c'houmanantoù ur wech goude diweredekaat evit adtapout deiziadoù embann an elfennoù rakluniet a zo anezho dija."
     Auto Refresh Interval: "Alies ma adkarg OpenTubeX gwazh ho koumanantoù ent emgefreek pa vez digor an arload. War Android, un etremez anvannel a freska ar gwazh ivez pa vez serret an arload."
-    Refresh Subscriptions While App Is Closed: "Hizivaat a ra al lanvioù gant an arventennoù dibabet. War an urzhiataer e chom OpenTubeX e takad ar c'hemennoù betek kuitaat. Android a ziviz pegoulz e vez hizivaet en drekleur."
+    Refresh Subscriptions While App Is Closed: "Hizivaat a ra al lanvioù en drekleur. War an urzhiataer e chom OpenTubeX e takad ar c'hemennoù betek kuitaat; war Android e tiviz ar reizhiad pegoulz."
     Notify About New Uploads: Diskouez a ra rebuadoù reizhiad war an trevnad-mañ evit ar chadennoù ho peus gweredekaet o rebuadoù en o arventennoù koumanant. OpenTubeX a wir ha bez ez eus endalc'had nevez pa vez freskaet ar c'houmanantoù, setu dibabit un etrevez adkargañ emgefreek. Evit bezañ kelaouet pa vez serret an arload, gweredekait ivez ar freskañ pa vez serret an arload.
     RSS Feeds Auto Refresh Interval: Pegen alies e vez adkarget ho kwazhioù RSS ent emgefreek gant OpenTubeX e-pad ma vez digor an arload.
     Faster Subscription Refresh: "Gwiriañ a ra lanv RSS pep chadenn da gentañ ha ne garg nemet videoioù, Shorts ha skignadennoù war-eeun ar chadennoù o deus pellgasadennoù nevez. Ar freskadurioù emgefre a lez a-gostez ivez ar chadennoù karget e-pad an 10 munutenn diwezhañ. Evit ar chadennoù hep pellgasadennoù nevez, ne vez hizivaet an niver a selloù, ar videoioù dilamet hag an titloù kemmet nemet bep un nebeud eurioù, ha gallout a ra ar pellgasadennoù nevez dont war wel diwezhatoc'h pa vez dale gant al lanv RSS. N'eo ket hegerz gant API Invidious."
     Show Collaborations From Other Channels: "Diskouez a ra ivez ar videoioù graet gant ar chadennoù m'emaoc'h koumanantet dezho asambles gant ur chadenn all he deus o fellgaset. YouTube ne ziskouez anezho nemet war ivinell Degemer ur chadenn, setu ne wiri ur freskadenn videoioù nemet un nebeud chadennoù d'ar muiañ, ha gallout a ra ar re nevez kemer un devezh pe muioc'h evit dont war wel. N'eus kavet nemet ar c'henlabouradennoù nevesañ diskouezet eno, chadennoù zo ne ziskouezont hini ebet, ha brasjedet eo o deiziadoù embann. N'eo ket hegerz gant API Invidious."
     Platforms Auto Refresh Interval: Pegen alies e vez adkarget ar chadennoù a heuliit war savennoù all ent emgefreek gant OpenTubeX e-pad ma vez digor an arload.
-    Enable Twitch Page: Ma c'hallit digeriñ pajenn Twitch dre ar merdeiñ ha paled arc'hadoù. Enni e c'hallit furchal er rummadoù brudet hag er chadennoù war-eeun ha klask war Twitch.
-    Twitch Notify When Live: Ho kemenn a ra pa grog unan eus ar chadennoù Twitch a heuliit da skignañ. Gwiriañ a ra OpenTubeX bep un nebeud munutennoù keit ha ma vez digor, hag ivez keit ha ma vez serret ma nevesa ar c'houmanantoù neuze.
+    Enable Twitch Page: "Ouzhpennañ a ra ur bajenn Twitch d'ar merdeiñ ha d'ar paled arc'hadoù evit furchal er rummadoù hag er chadennoù war-eeun ha klask war Twitch."
+    Twitch Notify When Live: "Ho kemenn a ra pa grog ur chadenn Twitch heuliet da skignañ. Gwiriañ a ra bep un nebeud munutennoù e-keit ha ma vez digor, ha pa vez serret ma vez gweredekaet an hizivadurioù en drekleur."
     Track Removed Videos: Pa steuz ur video eus pellgasadennoù nevesañ ur chadenn m'emaoc'h koumanantet dezhi, e wir OpenTubeX anezhañ div wech hag e laka anezhañ e-touez ar Videoioù dilamet m'eo bet diverket, lakaet prevez, anlistennet pe ma n'eo ket hegerz ken. N'hall merzout nemet ar videoioù a oa bet diskouezet gant ar gwazhioù a-raok, hag e wir ar re goshañ a-wechoù. Gallout a rit e lazhañ evit ur chadenn en he arventennoù koumanant. Ret eo kaout istor ar metaroadennoù, a vez gweredekaet gant an arc'hweladur-mañ. Mirout a ra o titloù hag o skeudennigoù, ha skarzhañ anezhañ a skarzh ivez ar videoioù dilamet.
     Check Older Videos: Pegen alies e wir OpenTubeX lod eus ar videoioù n'emaint ket ken e-touez pellgasadennoù nevesañ ar chadennoù heuliet, hag an niver a wellerezhioù en holl evit chadennoù zo. Pa zigresk niver a wellerezhioù ur chadenn, e vez gwiriet he videoioù abretoc'h, met gwiriadur pep video hepken a zivizo hag-eñ eo bet dilamet.
+    Save Channel Data: "Enrollañ a ra ar chadennoù YouTube, ar rolloù-videoioù hag ar gwazhioù a garg OpenTubeX, evit ma vefe digoret pajennoù ar chadennoù ezlinenn ha ma c'hallfe ar paled arc'hadoù klask e videoioù ho koumanantoù."
+    Index Subscribed Channels: "Enrollañ a ra videoioù, rolloù-videoioù ha pennadoù pep chadenn koumanantet, ur chadenn war-lerc'h eben, ha goude e wiri pep hini ur wech an deiz d'ar muiañ evit kavout elfennoù nevez."
+    Notify About Inactive Channels: "Kemenn a ra deoc'h pa ne embann netra ar chadennoù koumanantet hag ar gwazhioù e-pad ken pell all. Pajenn ar chadennoù a c'hall o urzhiañ dre an embannadur diwezhañ."
   Theme Settings:
     TV Layout: Diskouez a ra renkennoù bras a videoioù da vont drezo gant ur pellurzhier, digeriñ a ra ar pajennoù diwar ur varrenn war an tu hag e lenn ar videoioù war ar skramm a-bezh. Android TV ha Google TV a grog gantañ gweredekaet.
     Toggle Playback With Tab Icon: Klikañ war arlun un ivinell gant ur video o vezañ lennet pe ehanet a ehan pe a adlañs anezhañ hep mont d’an ivinell-se.
@@ -2921,8 +2944,8 @@ Tooltips:
   SponsorBlock Settings:
     Always Show DeArrow Badge: Lakaat afell DeArrow da chom gwelus war ar videoioù ma'z eo bet erlec'hiet o zitl pe o skeudennig gant DeArrow, e plas nemet pa dremen al logodenn warnañ.
   Twitch Account Settings:
-    Sync Follows: Ar chadennoù a heuliit war Twitch a vez heuliet amañ ivez, hag ar chadennoù a baouezit d'o heuliañ eno ne vezont ket heuliet amañ ken. Heuliañ pe paouez da heuliañ ur chadenn Twitch amañ a ra kement all war Twitch. Ar goubredañ kentañ ne ra nemet ouzhpennañ chadennoù.
-    Earn Channel Points: "E-pad ma sellit ouzh ul lusk war-eeun e lavar OpenTubeX da Twitch bep munutenn emaoc’h o sellout, evel ma ra lec’hienn Twitch, evit ma c’hounezfec’h poentoù chadenn ha ma virfec’h ho heuliadoù sellout. Ar poentoù bonus a vez goulennet evidoc’h. Ne lavar ket an ivinelloù kuzh petra a sellit outañ."
+    Sync Follows: "Goubredañ a ra ar chadennoù a heuliit amañ ha war Twitch, en daou du. Ar goubredañ kentañ ne ra nemet ouzhpennañ amañ ar chadennoù a heuliit war Twitch."
+    Earn Channel Points: "Lavarout a ra da Twitch bep munutenn ouzh peseurt lusk war-eeun e sellit, nemet en ivinelloù kuzh, evit gounit poentoù chadenn, mirout an heuliadoù ha kaout ar bonusoù."
 The playlist is at the beginning. Enable loop to continue playing: "Ar roll-videoioù zo en e zerou. Gweredekait al lenn en ur voul evit kenderc'hel da lenn"
 External link opening has been disabled in Settings → Privacy: "Diweredekaet eo bet digeriñ al liammoù diavaez en Arventennoù → Prevezded"
 KeyboardShortcutPrompt:
@@ -3137,6 +3160,16 @@ Downloads:
   Remove File Failed: N’eus ket bet gallet dilemel ar restr pellgarget.
 Channels:
   Load More Channels: "Kargañ muioc'h a chadennoù"
+  Activity: Oberiantiz
+  Any Activity: Forzh peseurt oberiantiz
+  Inactive For: Netra embannet abaoe {period}
+  No Inactive Channels: Chadenn ebet hep embann netra abaoe {period}
+  Last Upload: Embannadur diwezhañ {time}
+  Inactive Channels: Chadennoù dioberiant
+  Inactive Notification: N'eus bet embannet netra gant {count} chadenn koumanantet abaoe {period} | N'eus bet embannet netra gant {count} chadenn koumanantet abaoe {period} | N'eus bet embannet netra gant {count} chadenn koumanantet abaoe {period} | N'eus bet embannet netra gant {count} chadenn koumanantet abaoe {period} | N'eus bet embannet netra gant {count} chadenn koumanantet abaoe {period}
+  Sort By:
+    Last Upload Newest: Embannadur diwezhañ (Nevesañ)
+    Last Upload Oldest: Embannadur diwezhañ (Koshañ)
 Theme Discovery:
   Discover Themes: "Dizoleiñ neuzioù"
   Refresh: "Freskaat"
@@ -3161,13 +3194,14 @@ App Icon:
   Saved Message: "Enrollet eo an arlun. Un tamm amzer a c'hall bezañ ret d'al lañser evit hizivaat anezhañ."
   Title: "Arlun an arload"
   Error: "N'eus ket bet gallet kargañ pe cheñch arlun an arload"
+  App Menu Hint: "Cheñch a ra an arlun ivez e lañser an arloadoù hag er varrenn-labourioù."
   Running Only Hint: "Arloet e vez d'ar prenestroù digor. Gallout a ra ho tok, ho panell pe ho loc'her derc'hel da ziskouez an arlun orin."
   Windows Hint: "Kemmañ a ra ivez berradennoù OpenTubeX. Hizivaet e vo an arlunioù spilhennet er varrenn trevelloù goude ma kuitaot pe ma adloc'hot Windows."
 
 App Lock:
   Title: "Prenañ an arload"
   Enable: "Goulenn prenañ ar skramm"
-  Enable Tooltip: "Goulenn ho siell-biz, ho fas, ho PIN, ho c'hoariad pe ho ger-tremen pa zistroit da OpenTubeX. Diwar Android 13, n'ez eus ket ken a rakwel eus an arload e roll an arloadoù nevez."
+  Enable Tooltip: "Goulenn ho siell-biz, ho fas, ho PIN, ho c'hoariad pe ho ger-tremen pa zistroit da OpenTubeX. Diwar Android 13 e kuzh ivez e rakwel e roll an arloadoù nevez."
   Lock After: "Prenañ goude"
   Immediately: "Kerkent"
   1 Minute: "1 munut"
@@ -3273,6 +3307,7 @@ Mobile Navigation:
   stats: "Stadegoù"
   more: "Muioc'h"
   twitch: "Twitch"
+  notes: "Notennoù"
 
 Installer:
   Create Desktop Shortcut: Krouiñ ur verradenn war ar burev
@@ -3355,6 +3390,10 @@ Digital Wellbeing:
   Shorts watched today: "Sellet ho peus ouzh Shorts e-pad {duration} hiziv."
   15 More Minutes: "15 munutenn ouzhpenn"
   Ignore for Today: "Leuskel a-gostez evit hiziv"
+  Not enough watch time left: "N'eus ket a-walc'h a amzer sellet ken evit hiziv"
+  Not enough Shorts time left: "N'eus ket a-walc'h a amzer Shorts ken evit hiziv"
+  Video needs more time: "Ezhomm en deus ar video-mañ eus {needed}, met n'eus nemet {left} ken eus ar vevenn evit hiziv."
+  Allow This Video: "Aotren ar video-mañ"
   Time to take a break: "Poent eo ober un ehan"
   Watching for: "Emaoc'h o sellet abaoe {duration}."
   Time for bed: "Poent eo mont da gousket"
@@ -3466,6 +3505,51 @@ Thumbnail Saved: Enrollet eo bet ar skeudennig
 Thumbnail Save Failed: N'haller ket enrollañ ar skeudennig. {error}
 Thumbnail File Not Found: N'haller ket kavout ar skeudennig enrollet.
 Automatic Thumbnail Save Failed: N'haller ket enrollañ skeudennig "{title}"
+Timestamp Notes:
+  Notes: "Notennoù"
+  Timestamp Notes: "Notennoù gant merk-amzer"
+  Description: "Notennoù ha merkerioù ouzhpennet en ur sellet, strollet dre video. Klikit war un eur evit kenderc'hel da sellet adalek ar mare-se."
+  Turned Off: "Diweredekaet eo an notennoù gant merk-amzer, setu ne c'hall ket al lenner kemer notennoù nevez."
+  Open Settings: "Digeriñ an arventennoù"
+  Empty: "Notenn ebet c'hoazh. Pa sellit, implijit bouton notenn pe verker al lenner evit ouzhpennañ unan."
+  Empty Search: "Notenn ebet ne glot gant ho enklask."
+  Search: "Klask notennoù"
+  Selected Count: "{count} dibabet | {count} dibabet | {count} dibabet | {count} dibabet | {count} dibabet"
+  Select Video Notes: "Dibab notennoù {title}"
+  Select Note: "Dibab an notenn da {time}"
+  Note Count: "{count} notenn | {count} notenn | {count} notenn | {count} notenn | {count} notenn"
+  Play From: "Lenn adalek {time}"
+  Edit Note: "Kemmañ an notenn"
+  Add Note: "Ouzhpennañ un notenn"
+  Marker: "Merker"
+  Marker at {time}: 'Merker da {time}'
+  Marker Added: 'Merker ouzhpennet da {time}'
+  Marker Exists: 'Merket dija da {time}'
+  Type: "Diskouez"
+  All Types: "Notennoù ha merkerioù"
+  Only Notes: "Notennoù"
+  Only Markers: "Merkerioù"
+  Newest First: "Ar re nevesañ da gentañ"
+  Oldest First: "Ar re gozhañ da gentañ"
+  Title Order: "Titl (A–Z)"
+  Save Note: "Enrollañ"
+  Note Saved: "Notenn enrollet"
+  Show Notes: "Diskouez an notennoù"
+  Save Failed: "N'eus ket bet gallet enrollañ an notennoù"
+  Note Deleted Elsewhere: 'N''eus ket bet gallet enrollañ an notenn rak dilamet eo bet e lec''h all'
+  Deleted: "{count} notenn dilamet | {count} notenn dilamet | {count} notenn dilamet | {count} notenn dilamet | {count} notenn dilamet"
+  Delete Confirmation: "Dilemel {count} notenn? | Dilemel {count} notenn? | Dilemel {count} notenn? | Dilemel {count} notenn? | Dilemel {count} notenn?"
+  Copy as Markdown: "Eilañ evel Markdown"
+  Copied: "Notennoù eilet evel Markdown"
+  Save as Markdown: "Enrollañ evel Markdown"
+  Markdown File: "Restr Markdown"
+  Saved: "Notennoù enrollet"
+  Export Failed: "N'eus ket bet gallet enrollañ ar restr"
+  Add to Obsidian: "Ouzhpennañ da Obsidian"
+  Obsidian Description: "Notennoù pep video a vez ouzhpennet d'un notenn en deus anv ar video, e teuliad an notennoù nevez er c'havlec'h."
+  Obsidian Vault: "Kavlec'h Obsidian"
+  Added to Obsidian: 'Notennoù kaset da Obsidian'
+  Obsidian Failed: "N'eus ket bet gallet digeriñ Obsidian"
 Removed Videos:
   Removed Videos: Videoioù dilamet
   Description: Videoioù aet kuit eus pellgasadennoù nevesañ ho koumanantoù, gant ar pezh en deus kavet OpenTubeX pa en deus o gwiriet. Ar videoioù a virit a chom goude ar marevezh mirout.
@@ -3526,11 +3610,21 @@ Twitch Account:
   Redeem Failed: "N’haller ket eskemm ar gopr : {error}"
   Reward Redeemed: "Eskemmet : {reward}"
   Emote Unlocked: "Dibrennet eo ar fromlun {emote}"
+Twitch Chat:
+  Reply To: 'Respont da {name}'
+  Replying To: 'O respont da {name}'
+  Cancel Reply: 'Nullañ ar respont'
+  Show Thread: 'Diskouez an neudenn'
+  Thread: 'Neudenn'
+  Close Thread: 'Serriñ an neudenn'
+  Thread Start Missing: 'An neudenn-mañ a zo bet kroget a-raok ma vefe digoret ar flap ganeoc''h.'
+  Mention Suggestions: 'Kinnigoù meneg'
 Emote Picker:
   Emotes: Emojioù
   Search Emotes: Klask emojioù
   No Emotes Found: N'eus bet kavet emoji ebet
   Subscriber Emote: "{name}, evit ar goumananterien live {tier}"
   Follower Emote: "{name}, evit an heulierien"
+  Search Results: 'Disoc''hoù an enklask'
 Hashtag:
   Load Error: N’eus ket bet gallet kargañ videoioù an hashtag-mañ.

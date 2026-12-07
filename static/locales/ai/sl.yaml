@@ -330,6 +330,8 @@ Subscriptions:
       No Results: Ni najdenih podkastov.
       Results: Najdeni podkasti
       Follow Podcast: Spremljaj {podcast}
+    Latest Item: Najnovejši element {time}
+    Inactive Notification: '{count} spremljani vir že {period} nima novih elementov | {count} spremljana vira že {period} nimata novih elementov | {count} spremljani viri že {period} nimajo novih elementov | {count} spremljanih virov že {period} nima novih elementov'
   Platforms:
     Tab: Platforme
     Platform: Platforma
@@ -1351,7 +1353,7 @@ Settings:
     Ask Before Preloading Large Playlists: "Vprašaj pred prednalaganjem velikih seznamov predvajanja"
     Timestamp Notes:
       Enable: "Omogoči opombe s časovnimi oznakami"
-      Obsidian Vault: Trezor Obsidian
+      Show Notes: 'Pokaži opombe'
     Double-Tap With Two Fingers to Skip Chapters: "Dvojni dotik z dvema prstoma za preskakovanje poglavij"
     Player Controls:
       Audio: Zvok
@@ -1484,7 +1486,8 @@ Settings:
       System: Sistemski (PATH ali pot po meri)
       Managed: Upravlja OpenTubeX
     Detected Version Template: 'Zaznana različica yt-dlp: {version}'
-    Outdated yt-dlp Template: 'yt-dlp {version} je zastarel. Posodobite ga na {minimum} ali novejšo različico, sicer se videoposnetki YouTube morda ne bodo predvajali.'
+    Outdated Managed yt-dlp Template: 'yt-dlp {version} je zastarel. Prenosi in predvajanje prek yt-dlp morda ne bodo delovali pravilno. Posodobite ga na {minimum} ali novejšo različico.'
+    Outdated System yt-dlp Template: 'yt-dlp {version} v vašem sistemu je zastarel. Prenosi in predvajanje prek yt-dlp morda ne bodo delovali pravilno. Posodobite ga na {minimum} ali novejšo različico ali spremenite vir v »Upravlja OpenTubeX«, da ga bo OpenTubeX lahko posodabljal.'
     Managed Not Downloaded: yt-dlp še ni prenesen. Za prenos kliknite spodnji gumb.
     System yt-dlp Missing Warning: Orodja yt-dlp ni bilo mogoče najti v sistemu. Namestite ga, spodaj nastavite pot po meri ali kot vir izberite »Upravlja OpenTubeX«.
     Download yt-dlp: Prenesi yt-dlp
@@ -1617,7 +1620,7 @@ Settings:
     Clear Session Search Cache Confirmation: Želite počistiti predpomnilnik iskanja v seji?
     Session Search Cache Effect: Predpomnjene strani z rezultati bodo zavržene. Shranjena zgodovina iskanja se ne bo spremenila.
     HTTP Cache: "Omrežni predpomnilnik"
-    HTTP Cache Description: Electron shranjuje omrežne odgovore na disk, da se lahko ponovljene zahteve naložijo brez vnovičnega prenosa istih podatkov. OpenTubeX po potrebi znova ustvari ta predpomnilnik.
+    HTTP Cache Description: "Omrežni odgovori, shranjeni na disku, da se ponovljene zahteve naložijo hitreje. OpenTubeX jih po potrebi znova ustvari."
     Managed By Electron: Upravlja Electron
     Clear HTTP Cache: "Počisti omrežni predpomnilnik"
     Clear HTTP Cache Confirmation: "Želite počistiti omrežni predpomnilnik?"
@@ -1659,10 +1662,17 @@ Settings:
     Playlists Description: Shranjuje imena in opise seznamov predvajanja ter shranjene videoposnetke.
     Playlists Effect: Vsi seznami predvajanja in njihovi seznami shranjenih videoposnetkov bodo trajno izbrisani. Prenesene predstavnostne datoteke bodo ostale.
     Settings And Sessions: Nastavitve, seje zavihkov in opomniki
-    Settings And Sessions Description: Hrani nastavitve aplikacije, obnovljive zavihke in opomnike za prenose v živo. Če želite pregledati ali varnostno kopirati te datoteke, odprite mapo profila. Na tej strani jih ne morete izbrisati.
+    Settings And Sessions Description: "Nastavitve aplikacije, obnovljivi zavihki in opomniki za prenose v živo. Za pregled ali varnostno kopijo odprite mapo profila."
     Cleanup Complete: Čiščenje shrambe je končano
     Cleanup Failed: Čiščenje shrambe ni uspelo
+    Channel Index: Shranjeni kanali
+    Channel Index Description: Podrobnosti, videoposnetki, seznami predvajanja in objave kanalov ({channels}), shranjeni s strani kanalov, seznamov predvajanja in osvežitev naročnin za uporabo brez povezave in iskanje.
+    Clear Channel Index: Počisti shranjene kanale
+    Clear Channel Index Confirmation: Želite počistiti shranjene kanale?
+    Channel Index Effect: Strani kanalov se ne bodo več odpirale brez povezave, paleta ukazov pa ne bo našla videoposnetkov vaših naročnin, dokler ne bodo znova shranjeni. Vaše naročnine se ne bodo spremenile.
   Subscription Settings:
+    Advanced: Napredno
+    Pin Header While Scrolling: "Pripni glavo strani med drsenjem"
     Open Profile Manager: Odpri upravitelja profilov
     Refresh These Feeds Together: "Osveži te vire skupaj"
     Show in New Content Feed: "Prikaži v viru nove vsebine"
@@ -1696,6 +1706,9 @@ Settings:
     Keep Removed Videos For: Hrani odstranjene videoposnetke
     Show Removed Videos: Prikaži odstranjene videoposnetke
     Check Older Videos: Preverjaj starejše videoposnetke
+    Save Channel Data: "Shranjuj podatke kanalov"
+    Index Subscribed Channels: Shranjuj naročene kanale v ozadju
+    Notify About Inactive Channels: Obveščaj o kanalih brez nalaganj
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Skrij gledane videoposnetke v iskanju in priporočilih"
     Hide Full Screen Video Title: Skrij naslov videoposnetka v celotnem oknu/celozaslonskem načinu
@@ -1721,6 +1734,7 @@ Settings:
       When a Limit Is Reached: "Ko je omejitev dosežena"
       Remind Me: "Opomni me"
       Pause Playback: "Začasno ustavi predvajanje"
+      Only Play Videos That Fit: "Predvajaj samo videoposnetke, ki se prilegajo"
       Take a Break Reminder: "Opomnik za odmor"
       Every: "Vsakih {duration}"
       Bedtime Reminder: "Opomnik za spanje"
@@ -2466,6 +2480,7 @@ Channel:
     Correct: "Pravilno"
     Incorrect: "Napačno"
     Post Load Error: Objave ni bilo mogoče naložiti.
+    Search Posts: Išči po objavah
   Videos:
     This channel has videos but none could be displayed, try fetching more: "Ta kanal ima videoposnetke, vendar nobenega ni bilo mogoče prikazati. Poskusite naložiti več"
   Shows:
@@ -2474,7 +2489,13 @@ Channel:
   Show refresh errors: "Prikaži napake osveževanja"
   Track removed videos: Sledi odstranjenim videoposnetkom
   Tab Load Error: Tega zavihka ni bilo mogoče naložiti.
+  Saved Copy: Tega kanala ni bilo mogoče naložiti. Prikazana je kopija, shranjena {date}.
+  Playlists:
+    Sort Types:
+      Most Videos: Največ videoposnetkov
+      Fewest Videos: Najmanj videoposnetkov
 Video:
+  Stream Uptime: Čas prenosa
   RegionRestricted: 'Ta videoposnetek ni na voljo v vaši državi.'
   RegionRestrictedAvailableIn: 'Ta videoposnetek ni na voljo v vaši državi. Na voljo je samo v naslednjih državah: {countries}.'
   Live videos cannot be marked as watched: 'Prenose v živo in prihajajoče videoposnetke lahko označite kot ogledane šele, ko se končajo'
@@ -2834,7 +2855,7 @@ Video:
       ContributionStatsError: Statistika prispevkov ni na voljo. Poskusite osvežiti.
       ContributionStatsNoUserId: Pošljite odsek ali uvozite svoj uporabniški ID za SponsorBlock, da si ogledate statistiko prispevkov.
       Submissions: Prispevki
-      Segments: Odseki
+      Skips: Preskoki
       TimeSaved: Prihranjeni čas
       AutoSkipEnabled: Samodejno preskoči odseke
       AutoSkipOn: 'Vklopljeno'
@@ -2903,12 +2924,9 @@ Video:
       Error: "Datoteke s podnapisi ni bilo mogoče naložiti. Izberite datoteko SRT ali WebVTT."
     Timestamp Notes:
       Take Note: Ustvari opombo s časovno oznako
+      Add Marker: 'Dodaj zaznamek'
       Note at {time}: Opomba ob {time}
       Note: Opomba
-      Add to Obsidian: Dodaj v Obsidian
-      Copy as Markdown: Kopiraj kot Markdown
-      Copied: Opomba je kopirana kot Markdown
-      Obsidian Failed: Obsidiana ni bilo mogoče odpreti
     Hide Video: Skrij videoposnetek
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'Preostali čas oglasa pred videoposnetkom: {remindingTimeSeconds}s'
@@ -2953,6 +2971,7 @@ Video:
   Muted Duration: 'Utišano: {duration}'
   Video Title Unavailable: Naslov videoposnetka ni na voljo
 Playlist:
+  Sort Loading Progress: "Nalaganje videoposnetkov za razvrščanje: {loaded} od {total}"
   Playlist Already Preloaded: "Vsi videoposnetki na seznamu so že prednaloženi"
   Playlist Preload Progress: "Prednalaganje videoposnetkov: {completed} od {requested}"
   Close Playlist: Zapri seznam predvajanja
@@ -3198,6 +3217,7 @@ Comments:
   There are no comments available for this post: Za to objavo ni komentarjev
   Comments are turned off: Komentarji so izklopljeni
   YouTube did not provide advertised replies: YouTube je prikazal, da ima ta komentar odgovore, vendar jih ni posredoval. Morda so bili izbrisani ali skriti, zato je bil gumb za odgovore odstranjen.
+  YouTube did not return comments: "YouTube ni vrnil nobenega komentarja. Poskusite znova pozneje."
   Pinned by: Pripeto s strani kanala
   Pinned by you: Pripeli ste vi
   A reply is pinned: Odgovor je pripet
@@ -3239,12 +3259,12 @@ Description:
 Tooltips:
   YouTube Account Settings:
     Watch Posted Comments: "Komentarji, ki jih tukaj objavite, se samodejno spremljajo za odgovore, dokler so v nastavitvah komentarjev vklopljena obvestila o odgovorih."
-    Sync Subscriptions: "Kanali, na katere se naročite v storitvi YouTube, se dodajo v profil Vsi kanali, kanali, katerih naročnino tam prekličete, pa se odstranijo iz vseh profilov. Naročanje ali preklic naročnine tukaj v profilu Vsi kanali naredi enako v storitvi YouTube."
+    Sync Subscriptions: "Sinhronizira profil Vsi kanali in vaše naročnine v storitvi YouTube v obe smeri. Preklic naročnine v storitvi YouTube odstrani kanal iz vseh profilov."
     Sync Playlists: "Vaši seznami predvajanja iz storitve YouTube, Za poznejši ogled in Všečkani videoposnetki so prikazani v razdelku Vaši seznami predvajanja, spremembe, ki jih tukaj naredite v njih, pa se izvedejo tudi v storitvi YouTube. Ne sinhronizirajo se z vašimi drugimi napravami in niso vključeni, ko izvozite vse sezname predvajanja ali naredite varnostno kopijo podatkov. Ko to možnost izklopite ali se odjavite, jih lahko obdržite v tej napravi kot običajne sezname predvajanja. V vsakem primeru ostanejo v storitvi YouTube."
-    Add to YouTube Watch History: "Videoposnetki, ki jih predvajate, se dodajo v vašo zgodovino predvajanj v storitvi YouTube, zato se priporočila YouTube učijo iz njih. Ko je zgodovina v storitvi YouTube začasno zaustavljena, se ne doda nič."
+    Add to YouTube Watch History: "Predvajane videoposnetke doda v vašo zgodovino ogledov v storitvi YouTube, da se priporočila učijo iz njih, razen če je ta v storitvi YouTube začasno zaustavljena."
     YouTube Watch History: "Ali YouTube shranjuje videoposnetke, ki si jih ogledate s tem kanalom, v vseh napravah. Če to možnost izklopite, se zgodovina ogledov v storitvi YouTube začasno zaustavi."
     Rate Videos: "Prikaže gumba Všeč mi je in Ni mi všeč na videoposnetkih in objavah. Za prikaz vaše ocene se vsak odprt videoposnetek z vašim računom poišče v YouTubu, zato YouTube izve, katere videoposnetke odpirate, tudi ko niso dodani v zgodovino ogledov. Ocene objav se ne iščejo, zato se prikažejo le tiste, ki jih podate tukaj."
-    Play With Account: "Ko YouTube brez prijave noče predvajati videoposnetka, na primer zaradi blokade naslova IP, preverjanja »nisem robot« ali starostne omejitve, ga OpenTubeX takoj znova zahteva z vašim računom, namesto da bi ponudil vnovičen poskus z njim. YouTube tako izve, katere od teh videoposnetkov predvajate, tudi če niso dodani v vašo zgodovino ogledov."
+    Play With Account: "Videoposnetke, ki jih YouTube brez prijave blokira, na primer starostno omejene, takoj znova poskusi z vašim računom. YouTube tako vidi, da jih predvajate."
   General Settings:
     Translate Automatically: "Vsak prevod je zahteva za YouTube. Samodejno prevajanje pošlje veliko več zahtev, zato je bolj verjetno, da bo YouTube začasno omejil zahteve z vaše povezave."
     Invidious Instance Credentials: 'Potrebno le, če primerek zahteva uporabniško ime in geslo. Shranjena sta samo v tej napravi in poslana samo temu primerku.'
@@ -3295,7 +3315,7 @@ Tooltips:
     Notifications: Izberite, kako vas OpenTubeX obvešča o prenosih v živo, novih posnetkih in samodejnih prenosih. Z možnostjo Sistem in v aplikaciji so obvestila prikazana v OpenTubeX, ko ga uporabljate, sicer kot sistemska obvestila, zvonec pa jih hrani. Izklopljeno skrije tudi možnosti obvestil.
     Ignore System Haptics Setting: Vibriraj ob dolgem pritisku in potezah, tudi ko je odziv na dotik v nastavitvah Androida izklopljen.
     Share Menu Playlist: Vnos seznama predvajanja v sistemskem meniju za deljenje shrani videoposnetke na ta seznam predvajanja.
-    Content Language: Jezik, v katerega YouTube prevaja naslove in opise videoposnetkov, če imajo prevod, in ki ga uporablja za datume in števila. Velja samo za lokalni API.
+    Content Language: "Jezik, ki ga YouTube uporablja za prevedene naslove in opise, datume in števila. Samo lokalni API."
     Untranslated Languages: Možnost »Jeziki, ki jih razumete« ohrani YouTubove prevode naslovov, opisov in poglavij videoposnetkov ter opisov kanalov v drugih jezikih. Razumete jezik aplikacije, jezik vsebine in jezike, dodane v razdelku »Prevajanje«. Jezik videoposnetka se vzame iz zvoka, ko ga YouTube navede, sicer se zazna iz besedila. Imena kanalov vedno ohranijo izvirno besedilo.
     Platforms You Use: OpenTubeX ponuja iskanje, strani kanalov in sledenje samo za označene platforme. Kanali, ki jim sledite na drugih, ostanejo shranjeni in se vrnejo, ko njihovo platformo znova označite. YouTube ostane vedno vklopljen.
   Proxy Settings:
@@ -3321,7 +3341,7 @@ Tooltips:
     Autoplay Next Short: Ko je omogočeno, se ob koncu videoposnetka Shorts predvaja naslednji v viru. Zadnji videoposnetek Shorts ter videoposnetek Shorts z odprtimi komentarji ali drugo ploščo namesto tega upoštevata nastavitev Ponavljaj videoposnetke Shorts.
     Enable Video Zoom: V meniju nastavitev predvajalnika prikaže kontrolnik za povečavo ter omogoči njegove bližnjice na tipkovnici in kontrolnike za pomikanje.
     Enable Seek History: Do zaprtja aplikacije si zapomni, od kod ste skočili v vsakem videoposnetku. Prikaže seznam zgodovine skokov v meniju nastavitev predvajalnika in omogoči njene bližnjice na tipkovnici.
-    Voice-over Translation: Ob zahtevi za prevod pošlje ID videoposnetka, trajanje in izbrani jezik neuradni Yandexovi storitvi za glasovni prevod. Privzeto je onemogočeno.
+    Voice-over Translation: "Ob zahtevi za prevod pošlje ID videoposnetka, trajanje in izbrani jezik neuradni Yandexovi storitvi za glasovni prevod."
     Hold to Speed Up: Pridržite preslednico ali levi miškin gumb nad predvajalnikom, da začasno pomnožite trenutno hitrost predvajanja z izbrano vrednostjo.
     Ambient Mode: Barve videoposnetka prelije v območje okoli predvajalnika.
     Parallel Segment Loading: |
@@ -3334,8 +3354,7 @@ Tooltips:
     Ignore System Rotation Lock for Fullscreen: Fizično obrnite napravo za vstop in izstop iz celotnega zaslona, tudi ko je samodejno vrtenje v Androidu izklopljeno.
     Keep Status Bar Hidden in Fullscreen: "Pokaži vrstico stanja samo, ko podrsate z roba zaslona, in jo čez trenutek znova skrij. Dotik predvajalnika je ne prikaže več."
     Ask Before Preloading Large Playlists: "Pred prednalaganjem vseh videoposnetkov s seznama predvajanja z več kot {count} videoposnetki zahteva potrditev."
-    Enable Timestamp Notes: "V predvajalnik doda gumb in bližnjico N, ki zaustavita videoposnetek in odpreta opombo s povezavo do trenutnega trenutka. Opombe lahko kopirate kot Markdown ali jih na računalniku dodate v Obsidian."
-    Obsidian Vault: Ime trezorja Obsidian za opombe s časovnimi oznakami. Ko je nastavljeno, lahko opombe dodajate v Obsidian. Opombe posameznega videoposnetka se zbirajo v opombi, poimenovani po videoposnetku, v mapi trezorja za nove opombe.
+    Enable Timestamp Notes: 'V predvajalnik doda gumb in bližnjico N, ki zaustavita videoposnetek in odpreta opombo s povezavo do trenutnega trenutka, ter gumb Dodaj zaznamek in bližnjico Shift+M, ki shranita trenutek brez zaustavitve, da lahko opombo dodate pozneje. Stran Opombe zbira vaše opombe po videoposnetkih, kjer jih lahko urejate, kopirate kot Markdown, shranite v datoteko ali na računalniku dodate v Obsidian.'
     Double-Tap With Two Fingers to Skip Chapters: "Z dvema prstoma se dvakrat dotaknite desne strani videoposnetka, da skočite na naslednje poglavje, ali leve strani, da se vrnete na začetek trenutnega poglavja. V prvih 3 sekundah poglavja vas leva stran namesto tega premakne na prejšnje poglavje, zato se s ponavljanjem pomikate nazaj po poglavjih."
     Auto Select Dubs: Ko je izvirni zvok videoposnetka v jeziku, ki ga ne razumete, predvaja njegovo sinhronizacijo v jeziku, ki ga razumete, če obstaja. Razumete jezik aplikacije, jezik vsebine in jezike, dodane v razdelku »Prevajanje«. V predvajalniku lahko še vedno izberete drug zvočni posnetek.
   External Player Settings:
@@ -3366,22 +3385,23 @@ Tooltips:
     Hide Watched in Search and Recommendations: "Skrije gledane videoposnetke iz rezultatov iskanja, razdelka Naslednje na sporedu na strani za ogled in priporočil YouTube na domači strani. Samodejno predvajanje jih prav tako preskoči."
     Hide Playlist Stats: Na straneh seznamov predvajanja skrije število videoposnetkov, število ogledov, datum zadnje posodobitve in skupno trajanje.
     Count Watch Time From: "Možnost »Vse naprave« šteje vse naprave, ki sinhronizirajo statistiko gledanja. »Ta naprava« šteje samo to, kar gledate tukaj."
-    When a Limit Is Reached: "Možnost »Začasno ustavi predvajanje« omogoča, da dodate 15 minut ali omejitev za danes prezrete. Z geslom za nastavitve lahko omejitev povečate samo v nastavitvah."
+    When a Limit Is Reached: "Možnost »Začasno ustavi predvajanje« omogoča, da dodate 15 minut ali omejitev za danes prezrete. Možnost »Predvajaj samo videoposnetke, ki se prilegajo« ne zažene videoposnetkov, ki bi presegli omejitev, in pusti, da se videoposnetek, ki se predvaja, konča, medtem ko se predvajanja v živo in videoposnetki v zanki še vedno začasno ustavijo. Z geslom za nastavitve lahko omejitev povečate samo v nastavitvah."
     Grayscale: "Aplikacijo prikaže v odtenkih sive, da manj pritegne pozornost. Možnost »Med časom za spanje« sledi urniku opomnika za spanje."
     Apply Grayscale To: "Možnost »Videoposnetke in slike« ohrani barve vmesnika in v sivo spremeni vsebino, na primer videoposnetke, sličice in avatarje. Možnost »Videoposnetke in slike, ki niso preneseni« poleg tega ohrani barve prenesenih videoposnetkov."
     Daily Watch Time Limit: "Šteje, kar ste danes gledali v vseh napravah, ki sinhronizirajo statistiko gledanja, vključno s kratkimi videoposnetki."
     Daily Shorts Limit: "Šteje kratke videoposnetke, ki ste jih danes gledali v tej napravi."
     Take a Break Reminder: "Po tolikšnem času gledanja začasno ustavi videoposnetek. Premor, dolg 10 minut ali več, začne štetje znova."
     Bedtime Reminder: "Med začetnim in končnim časom začasno ustavi videoposnetek in vas opomni, da prenehate gledati."
-    Shorten View Counts: Prikaže število ogledov, komentarjev in všečkov komentarjev v skrajšani obliki, ki jo je YouTube že zaokrožil, npr. 14 tis. namesto 14.000. Natančno število je vedno prikazano v celoti.
+    Shorten View Counts: "Števila, ki jih je YouTube že zaokrožil, prikaže v skrajšani obliki, npr. 14 tis. namesto 14.000. Natančna števila ostanejo v celoti."
     Blocked Items: Skrij odstrani videe, sezname predvajanja in kanale, ki se ujemajo s spodnjimi seznami. Zamegli jih prikaže zamegljene, dokler jih ne razkrijete. Prikaži prezre sezname.
     Hide Channels: Vnesite ID kanala, da skrijete vse njegove videoposnetke in sezname predvajanja ter sam kanal iz iskanja, priljubljenih in najbolj gledanih vsebin ter priporočil. Vneseni ID kanala se mora popolnoma ujemati in razlikuje med velikimi in malimi črkami.
     Hide Subscriptions Live: To nastavitev preglasi nastavitev »{appWideSetting}« za celotno aplikacijo v podrazdelku »{subsection}« razdelka »{settingsSection}«
     Hide Videos, Playlists and Channels Containing Text: Vnesite besedo, del besede ali besedno zvezo ne glede na velikost črk, da po vsej aplikaciji OpenTubeX skrijete videoposnetke, sezname predvajanja in kanale, katerih izvirni naslovi jo vsebujejo. Izvzeti so le Zgodovina, Vaši seznami predvajanja in videoposnetki znotraj seznamov predvajanja.
     Hide Videos on Watch: Skrije ogledane videoposnetke z zavihkov Videoposnetki, Shorts in V živo na straneh naročnin in kanalov. To ne vpliva na zavihek Domov na straneh kanalov
     Show Watch Dates: Pod ogledanimi videoposnetki na seznamih videoposnetkov prikaže, kdaj ste si jih nazadnje ogledali.
-    Minimum Views in Search Results: Iz rezultatov iskanja skrije videoposnetke z manj ogledi in naloži več rezultatov kot nadomestilo. Videoposnetki brez števila ogledov, prenosi v živo, prihajajoče premiere, kanali in seznami predvajanja ostanejo vidni.
+    Minimum Views in Search Results: "Iz rezultatov iskanja skrije videoposnetke z manj ogledi. Prenosi v živo, prihajajoče premiere in videoposnetki brez števila ogledov ostanejo vidni."
   Subscription Settings:
+    Pin Header While Scrolling: "Med drsenjem ohranja zavihke in skupine strani Naročnine na vrhu. Na telefonih se med drsenjem navzdol skrijejo."
     Refresh These Feeds Together: "Ko osvežite enega od označenih virov, se drugi označeni viri osvežijo takoj za njim. Samodejne osvežitve še vedno sledijo intervalu posameznega vira."
     Show in New Content Feed: "Zavihek Novo in razdelek Novo od zadnjega obiska na domači strani prikazujeta samo označene vrste vsebine."
     Fetch Feed on Startup: Ko je možnost omogočena, OpenTubeX samodejno pridobi vir naročnin ob zagonu in odprtju novega okna.
@@ -3390,16 +3410,19 @@ Tooltips:
     Show New Content Indicators: Ob elementih vira naročnin, ki ob prejšnjem pridobivanju še niso bili prisotni, prikaže majhno piko.
     Show Scheduled Live Streams / Premieres First: Prihajajoče prenose v živo in premiere obdrži na vrhu vira naročnin. Ko je možnost onemogočena, ostanejo do začetka na mestu svoje napovedi. Po izklopu enkrat osvežite vir naročnin, da pridobite datume napovedi za obstoječe načrtovane vnose.
     Auto Refresh Interval: "Kako pogosto OpenTubeX samodejno osveži vir naročnin, ko je aplikacija odprta. V Androidu interval, ki ni nič, osvežuje vir tudi, ko je aplikacija zaprta."
-    Refresh Subscriptions While App Is Closed: "Osvežuje vire z izbranimi nastavitvami. Na računalniku OpenTubeX ostane v sistemski vrstici do izhoda. Android določa čas osveževanja v ozadju."
+    Refresh Subscriptions While App Is Closed: "Osvežuje vire v ozadju. Na računalniku OpenTubeX ostane v sistemski vrstici do izhoda; v Androidu o času odloča sistem."
     Notify About New Uploads: Prikazuje sistemska obvestila v tej napravi za kanale, ki ste jim obvestila vklopili v njihovih nastavitvah naročnine. OpenTubeX preveri novo vsebino ob osvežitvi naročnin, zato izberite interval samodejnega osveževanja. Če želite prejemati obvestila tudi, ko je aplikacija zaprta, vklopite še osveževanje, ko je aplikacija zaprta.
     RSS Feeds Auto Refresh Interval: Kako pogosto OpenTubeX samodejno osveži vaše vire RSS, ko je aplikacija odprta.
     Faster Subscription Refresh: "Najprej preveri vir RSS vsakega kanala in naloži videoposnetke, Shorts in prenose v živo samo s kanalov z novimi naloženimi vsebinami. Samodejne osvežitve preskočijo tudi kanale, naložene v zadnjih 10 minutah. Pri kanalih brez novih vsebin se število ogledov, odstranjeni videoposnetki in spremenjeni naslovi posodobijo le vsakih nekaj ur, nove vsebine pa se lahko prikažejo pozneje, ko vir RSS zaostaja. Ni na voljo z API-jem Invidious."
     Show Collaborations From Other Channels: "Prikaže tudi videoposnetke, ki so jih naročeni kanali ustvarili skupaj z drugim kanalom, ki jih je naložil. YouTube jih navaja samo na zavihku Domov kanala, zato osvežitev videoposnetkov preveri največ nekaj kanalov, nova sodelovanja pa se lahko pojavijo šele po dnevu ali več. Najdena so samo najnovejša sodelovanja, prikazana tam, nekateri kanali ne prikazujejo nobenega, datumi objave pa so približni. Ni na voljo z API-jem Invidious."
     Platforms Auto Refresh Interval: Kako pogosto OpenTubeX samodejno osveži kanale, ki jih spremljate na drugih platformah, ko je aplikacija odprta.
-    Enable Twitch Page: Omogoča odpiranje strani Twitch iz navigacije in palete ukazov. Tam lahko brskate po priljubljenih kategorijah in kanalih v živo ter iščete po Twitchu.
-    Twitch Notify When Live: Obvesti vas, ko eden od kanalov Twitch, ki jih spremljate, začne oddajati. OpenTubeX preverja vsakih nekaj minut, ko je odprt, in tudi ko je zaprt, če takrat osvežuje naročnine.
+    Enable Twitch Page: "Navigaciji in paleti ukazov doda stran Twitch za brskanje po kategorijah in kanalih v živo ter iskanje po Twitchu."
+    Twitch Notify When Live: "Obvesti vas, ko spremljani kanal Twitch začne oddajati. Preverja vsakih nekaj minut, ko je aplikacija odprta, ob zaprti aplikaciji pa, če je vklopljeno osveževanje v ozadju."
     Track Removed Videos: Ko videoposnetek izgine iz najnovejših objav naročenega kanala, ga OpenTubeX dvakrat preveri in ga prikaže med odstranjenimi videoposnetki, če je bil izbrisan, nastavljen kot zaseben ali nenaveden ali pa ni več na voljo. Zazna lahko le videoposnetke, ki so bili prej prikazani v virih, starejše pa občasno preveri. Za kanal ga lahko izklopite v njegovih nastavitvah naročnine. Zahteva zgodovino metapodatkov, ki se vklopi skupaj s to možnostjo. Ta hrani njihove naslove in sličice, njeno brisanje pa izbriše tudi odstranjene videoposnetke.
     Check Older Videos: Kako pogosto OpenTubeX preveri del videoposnetkov, ki niso več med najnovejšimi objavami spremljanih kanalov, in skupno število ogledov nekaterih kanalov. Ko se število ogledov kanala zmanjša, se njegovi videoposnetki preverijo prej, a le preverjanje vsakega videoposnetka odloči, ali je bil odstranjen.
+    Save Channel Data: "Shrani kanale YouTube, sezname predvajanja in vire, ki jih naloži OpenTubeX, da se strani kanalov odprejo brez povezave in lahko paleta ukazov išče po videoposnetkih naročenih kanalov."
+    Index Subscribed Channels: "Shrani videoposnetke, sezname predvajanja in objave vseh naročenih kanalov, en kanal naenkrat, nato pa največ enkrat na dan preveri, ali ima posamezen kanal nove elemente."
+    Notify About Inactive Channels: "Obvesti vas, ko naročeni kanali in viri tako dolgo ne objavijo ničesar. Stran Kanali jih lahko razvrsti po zadnjem nalaganju."
   Theme Settings:
     TV Layout: Prikazuje velike vrste videoposnetkov, po katerih se premikate z daljinskim upravljalnikom, odpira strani iz stranske vrstice in predvaja videoposnetke na celotnem zaslonu. Android TV in Google TV začneta z vklopljeno možnostjo.
     Toggle Playback With Tab Icon: Klik ikone zavihka s predvajanim ali začasno ustavljenim videoposnetkom ga začasno ustavi ali nadaljuje, ne da bi preklopili na ta zavihek.
@@ -3424,8 +3447,8 @@ Tooltips:
     UseDeArrowThumbnails: Sličice videoposnetkov zamenja s sličicami iz DeArrow.
     Always Show DeArrow Badge: Ohrani gumb DeArrow viden pri videoposnetkih, katerih naslov ali sličico je zamenjal DeArrow, namesto samo ob premiku miške nanje.
   Twitch Account Settings:
-    Sync Follows: Kanale, ki jih spremljate v storitvi Twitch, spremljate tudi tukaj, kanale, ki jih tam prenehate spremljati, pa prenehate spremljati tudi tukaj. Če tukaj začnete ali prenehate spremljati kanal Twitch, se enako zgodi v storitvi Twitch. Prva sinhronizacija kanale samo doda.
-    Earn Channel Points: "Medtem ko gledate prenos v živo, OpenTubeX vsako minuto sporoči Twitchu, da gledate, tako kot to počne Twitchovo spletno mesto, da zbirate točke kanala in ohranite nize ogledov. Bonusne točke se prevzamejo za vas. Zavihki brez beleženja ne sporočajo, kaj gledate."
+    Sync Follows: "Sinhronizira kanale, ki jih spremljate tukaj in v storitvi Twitch, v obe smeri. Prva sinhronizacija sem samo doda kanale, ki jih spremljate v storitvi Twitch."
+    Earn Channel Points: "Vsako minuto sporoči Twitchu, kateri prenos v živo gledate (razen v zavihkih brez beleženja), da zbirate točke kanala, ohranite nize in prevzamete bonuse."
 Unknown YouTube url type, cannot be opened in app: Tega URL-ja za YouTube ni mogoče odpreti v aplikaciji, ker njegova vrsta ni znana
 Autoplay Interruption Timer: Samodejno predvajanje je bilo preklicano zaradi {autoplayInterruptionIntervalHours} ur nedejavnosti
 Default Invidious instance has been set to {instance}: Privzeti primerek Invidious je nastavljen na {instance}
@@ -3726,6 +3749,16 @@ Downloads:
   Remove File Failed: Prenesene datoteke ni bilo mogoče odstraniti.
 Channels:
   Load More Channels: "Naloži več kanalov"
+  Activity: Dejavnost
+  Any Activity: Katera koli dejavnost
+  Inactive For: Brez nalaganj že {period}
+  No Inactive Channels: Ni kanalov brez nalaganj že {period}
+  Last Upload: Zadnje nalaganje {time}
+  Inactive Channels: Nedejavni kanali
+  Inactive Notification: '{count} naročeni kanal že {period} ni naložil ničesar | {count} naročena kanala že {period} nista naložila ničesar | {count} naročeni kanali že {period} niso naložili ničesar | {count} naročenih kanalov že {period} ni naložilo ničesar'
+  Sort By:
+    Last Upload Newest: Zadnje nalaganje (najnovejše)
+    Last Upload Oldest: Zadnje nalaganje (najstarejše)
 Theme Discovery:
   Discover Themes: "Odkrij teme"
   Refresh: "Osveži"
@@ -3750,13 +3783,14 @@ App Icon:
   Saved Message: "Ikona je shranjena. Posodobitev zaganjalnika lahko traja nekaj časa."
   Title: "Ikona aplikacije"
   Error: "Ikone aplikacije ni bilo mogoče naložiti ali spremeniti"
+  App Menu Hint: "Spremeni ikono tudi v meniju aplikacij in v opravilni vrstici."
   Running Only Hint: "Velja za odprta okna. Zasidrana vrstica, pult ali zaganjalnik lahko še naprej prikazujejo izvirno ikono."
   Windows Hint: "Spremeni tudi bližnjice do OpenTubeX. Ikone, pripete v opravilno vrstico, se posodobijo po odjavi ali ponovnem zagonu sistema Windows."
 
 App Lock:
   Title: "Zaklep aplikacije"
   Enable: "Zahtevaj zaklep zaslona"
-  Enable Tooltip: "Ob vrnitvi v OpenTubeX zahteva prstni odtis, obraz, PIN, vzorec ali geslo. V Androidu 13 in novejših najnovejše aplikacije prav tako ne prikazujejo predogleda aplikacije."
+  Enable Tooltip: "Ob vrnitvi v OpenTubeX zahteva prstni odtis, obraz, PIN, vzorec ali geslo. V Androidu 13 in novejših tudi skrije predogled med nedavnimi aplikacijami."
   Lock After: "Zakleni po"
   Immediately: "Takoj"
   1 Minute: "1 minuti"
@@ -3848,6 +3882,7 @@ Mobile Navigation:
   stats: "Statistika"
   more: "Več"
   twitch: "Twitch"
+  notes: 'Opombe'
 
 Installer:
   Create Desktop Shortcut: Ustvari bližnjico na namizju
@@ -3930,6 +3965,10 @@ Digital Wellbeing:
   Shorts watched today: "Danes ste kratke videoposnetke gledali {duration}."
   15 More Minutes: "Še 15 minut"
   Ignore for Today: "Prezri za danes"
+  Not enough watch time left: "Za danes ni več dovolj časa gledanja"
+  Not enough Shorts time left: "Za danes ni več dovolj časa za kratke videoposnetke"
+  Video needs more time: "Ta videoposnetek potrebuje {needed}, vendar je od današnje omejitve ostalo samo še {left}."
+  Allow This Video: "Dovoli ta videoposnetek"
   Time to take a break: "Čas je za odmor"
   Watching for: "Gledate že {duration}."
   Time for bed: "Čas je za spanje"
@@ -4035,6 +4074,51 @@ Invidious:
     Unreachable Web: Ni bilo mogoče doseči primerka Invidious ({instance}). Morda ne deluje, blokira vašo povezavo (npr. VPN) ali mu manjkajo glave CORS. Poskusite drug primerek v Nastavitve → Napredno.
     Server error: Primerek Invidious ({instance}) je vrnil napako (HTTP {status}).
     Invalid response: Primerek Invidious ({instance}) je namesto zahtevanih podatkov poslal spletno stran ali drug neberljiv odgovor. Morda omejuje zahteve ali preverja, ali gre za robota. Poskusite znova pozneje ali izberite drug primerek v Nastavitve → Napredno.
+Timestamp Notes:
+  Notes: 'Opombe'
+  Timestamp Notes: 'Opombe s časovnimi oznakami'
+  Description: 'Opombe in zaznamki, ki jih dodate med gledanjem, razvrščeni po videoposnetkih. Kliknite čas, da nadaljujete z gledanjem od tistega trenutka.'
+  Turned Off: 'Opombe s časovnimi oznakami so izklopljene, zato predvajalnik ne more ustvarjati novih opomb.'
+  Open Settings: 'Odpri nastavitve'
+  Empty: 'Še ni opomb. Med gledanjem uporabite gumb za opombe ali zaznamke v predvajalniku.'
+  Empty Search: 'Nobena opomba ne ustreza iskanju.'
+  Search: 'Išči opombe'
+  Selected Count: 'Izbrano: {count} | Izbrano: {count} | Izbrano: {count} | Izbrano: {count}'
+  Select Video Notes: 'Izberi opombe videoposnetka {title}'
+  Select Note: 'Izberi opombo ob {time}'
+  Note Count: '{count} opomba | {count} opombi | {count} opombe | {count} opomb'
+  Play From: 'Predvajaj od {time}'
+  Edit Note: 'Uredi opombo'
+  Add Note: 'Dodaj opombo'
+  Marker: 'Zaznamek'
+  Marker at {time}: 'Zaznamek ob {time}'
+  Marker Added: 'Zaznamek dodan ob {time}'
+  Marker Exists: 'Že označeno ob {time}'
+  Type: 'Prikaži'
+  All Types: 'Opombe in zaznamki'
+  Only Notes: 'Opombe'
+  Only Markers: 'Zaznamki'
+  Newest First: 'Najprej najnovejše'
+  Oldest First: 'Najprej najstarejše'
+  Title Order: 'Naslov (A–Z)'
+  Save Note: 'Shrani'
+  Note Saved: 'Opomba shranjena'
+  Show Notes: 'Pokaži opombe'
+  Save Failed: 'Opomb ni bilo mogoče shraniti'
+  Note Deleted Elsewhere: 'Opombe ni bilo mogoče shraniti, ker je bila izbrisana drugje'
+  Deleted: 'Izbrisana {count} opomba | Izbrisani {count} opombi | Izbrisane {count} opombe | Izbrisanih {count} opomb'
+  Delete Confirmation: 'Izbrišem {count} opombo? | Izbrišem {count} opombi? | Izbrišem {count} opombe? | Izbrišem {count} opomb?'
+  Copy as Markdown: 'Kopiraj kot Markdown'
+  Copied: 'Opombe kopirane kot Markdown'
+  Save as Markdown: 'Shrani kot Markdown'
+  Markdown File: 'Datoteka Markdown'
+  Saved: 'Opombe shranjene'
+  Export Failed: 'Datoteke ni bilo mogoče shraniti'
+  Add to Obsidian: 'Dodaj v Obsidian'
+  Obsidian Description: 'Opombe vsakega videoposnetka se dodajo v opombo, poimenovano po videoposnetku, v mapo trezorja za nove opombe.'
+  Obsidian Vault: 'Trezor Obsidian'
+  Added to Obsidian: 'Opombe poslane v Obsidian'
+  Obsidian Failed: 'Obsidiana ni bilo mogoče odpreti'
 Removed Videos:
   Removed Videos: Odstranjeni videoposnetki
   Description: Videoposnetki, ki so izginili iz najnovejših objav vaših naročnin, skupaj s tem, kar je OpenTubeX ugotovil ob preverjanju. Videoposnetki, ki jih obdržite, ostanejo tudi po izteku obdobja hrambe.
@@ -4095,9 +4179,19 @@ Twitch Account:
   Redeem Failed: "Nagrade ni bilo mogoče unovčiti: {error}"
   Reward Redeemed: "Unovčeno: {reward}"
   Emote Unlocked: "Emote {emote} je odklenjen"
+Twitch Chat:
+  Reply To: 'Odgovori uporabniku {name}'
+  Replying To: 'Odgovor uporabniku {name}'
+  Cancel Reply: 'Prekliči odgovor'
+  Show Thread: 'Pokaži nit'
+  Thread: 'Nit'
+  Close Thread: 'Zapri nit'
+  Thread Start Missing: 'Ta nit se je začela, preden ste odprli klepet.'
+  Mention Suggestions: 'Predlogi omemb'
 Emote Picker:
   Emotes: Emotikoni
   Search Emotes: Iskanje emotikonov
   No Emotes Found: Ni najdenih emotikonov
   Subscriber Emote: "{name}, za naročnike stopnje {tier}"
   Follower Emote: "{name}, za sledilce"
+  Search Results: 'Rezultati iskanja'

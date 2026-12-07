@@ -300,6 +300,8 @@ Subscriptions:
       No Results: Nessun podcast trovato.
       Results: Podcast trovati
       Follow Podcast: Segui {podcast}
+    Latest Item: Ultimo elemento {time}
+    Inactive Notification: 1 feed seguito non ha nuovi elementi da {period} | {count} di feed seguiti non hanno nuovi elementi da {period} | {count} feed seguiti non hanno nuovi elementi da {period}
   Platforms:
     Tab: Piattaforme
     Platform: Piattaforma
@@ -1150,7 +1152,7 @@ Settings:
     Ask Before Preloading Large Playlists: "Chiedi prima di precaricare playlist grandi"
     Timestamp Notes:
       Enable: "Attiva le note con indicazione temporale"
-      Obsidian Vault: Vault di Obsidian
+      Show Notes: 'Mostra note'
     Double-Tap With Two Fingers to Skip Chapters: "Tocca due volte con due dita per saltare i capitoli"
     Player Controls:
       Audio: Audio
@@ -1279,7 +1281,8 @@ Settings:
       System: Sistema (PATH o percorso personalizzato)
       Managed: Gestito da OpenTubeX
     Detected Version Template: 'Versione di yt-dlp rilevata: {version}'
-    Outdated yt-dlp Template: 'yt-dlp {version} non è aggiornato. Aggiornalo alla {minimum} o successiva, altrimenti i video di YouTube potrebbero non essere riprodotti.'
+    Outdated Managed yt-dlp Template: 'yt-dlp {version} non è aggiornato. I download e la riproduzione tramite yt-dlp potrebbero non funzionare correttamente. Aggiornalo alla {minimum} o successiva.'
+    Outdated System yt-dlp Template: 'yt-dlp {version} installato nel sistema non è aggiornato. I download e la riproduzione tramite yt-dlp potrebbero non funzionare correttamente. Aggiornalo alla {minimum} o successiva, oppure cambia l''origine in "Gestito da OpenTubeX" perché OpenTubeX possa aggiornarlo.'
     Managed Not Downloaded: yt-dlp non è ancora stato scaricato. Fai clic sul pulsante qui sotto per scaricarlo.
     System yt-dlp Missing Warning: yt-dlp non è stato trovato nel sistema. Installalo, imposta un percorso personalizzato qui sotto oppure seleziona l'origine "Gestito da OpenTubeX".
     Download yt-dlp: Scarica yt-dlp
@@ -1399,7 +1402,7 @@ Settings:
     Clear Session Search Cache Confirmation: Cancellare la cache delle ricerche della sessione?
     Session Search Cache Effect: Le pagine dei risultati nella cache verranno eliminate. La cronologia delle ricerche salvata non verrà modificata.
     HTTP Cache: "Cache di rete"
-    HTTP Cache Description: Electron salva le risposte di rete sul disco, così le richieste ripetute possono essere caricate senza scaricare di nuovo gli stessi dati. OpenTubeX ricrea la cache quando serve.
+    HTTP Cache Description: "Risposte di rete salvate su disco per caricare più velocemente le richieste ripetute. OpenTubeX le ricrea quando serve."
     Managed By Electron: Gestita da Electron
     Clear HTTP Cache: "Svuota la cache di rete"
     Clear HTTP Cache Confirmation: "Svuotare la cache di rete?"
@@ -1441,10 +1444,17 @@ Settings:
     Playlists Description: Memorizza nomi, descrizioni e video salvati delle playlist.
     Playlists Effect: Tutte le playlist e i relativi elenchi di video salvati verranno eliminati definitivamente. I file multimediali scaricati resteranno.
     Settings And Sessions: Impostazioni, sessioni delle schede e promemoria
-    Settings And Sessions Description: Memorizza le preferenze dell'app, le schede ripristinabili e i promemoria delle dirette. Apri la cartella del profilo per esaminare o sottoporre a backup questi file; questa pagina non li elimina.
+    Settings And Sessions Description: "Preferenze dell'app, schede ripristinabili e promemoria delle dirette. Apri la cartella del profilo per esaminarli o farne il backup."
     Cleanup Complete: Pulizia dello spazio di archiviazione completata
     Cleanup Failed: Pulizia dello spazio di archiviazione non riuscita
+    Channel Index: Canali salvati
+    Channel Index Description: Dettagli, video, playlist e post di {channels}, salvati dalle pagine dei canali, dalle playlist e dagli aggiornamenti delle iscrizioni per l'uso offline e le ricerche.
+    Clear Channel Index: Cancella i canali salvati
+    Clear Channel Index Confirmation: Cancellare i canali salvati?
+    Channel Index Effect: Le pagine dei canali non si apriranno più offline e la tavolozza dei comandi non troverà i video delle tue iscrizioni finché non verranno salvati di nuovo. Le tue iscrizioni non verranno modificate.
   Subscription Settings:
+    Advanced: Avanzate
+    Pin Header While Scrolling: "Fissa l'intestazione della pagina durante lo scorrimento"
     Open Profile Manager: Apri Gestione dei profili
     Refresh These Feeds Together: "Aggiorna questi feed insieme"
     Show in New Content Feed: "Mostra nel feed dei nuovi contenuti"
@@ -1475,6 +1485,9 @@ Settings:
     Keep Removed Videos For: Conserva video rimossi per
     Show Removed Videos: Mostra video rimossi
     Check Older Videos: Controlla video meno recenti
+    Save Channel Data: "Salva i dati dei canali"
+    Index Subscribed Channels: Salva i canali a cui sei iscritto in background
+    Notify About Inactive Channels: Notifica i canali senza caricamenti
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Nascondi i video visualizzati nella ricerca e nei consigli"
     Hide Full Screen Video Title: Nascondi il titolo del video in finestra intera o a schermo intero
@@ -1500,6 +1513,7 @@ Settings:
       When a Limit Is Reached: "Al raggiungimento di un limite"
       Remind Me: "Ricordamelo"
       Pause Playback: "Metti in pausa la riproduzione"
+      Only Play Videos That Fit: "Riproduci solo i video che ci stanno"
       Take a Break Reminder: "Promemoria per fare una pausa"
       Every: "Ogni {duration}"
       Bedtime Reminder: "Promemoria ora di dormire"
@@ -2103,10 +2117,17 @@ Channel:
     Correct: "Corretto"
     Incorrect: "Sbagliato"
     Post Load Error: Impossibile caricare il post.
+    Search Posts: Cerca nei post
   Show refresh errors: "Mostra errori di aggiornamento"
   Track removed videos: Monitora video rimossi
   Tab Load Error: Impossibile caricare questa scheda.
+  Saved Copy: Impossibile caricare questo canale. Viene mostrata la copia salvata il {date}.
+  Playlists:
+    Sort Types:
+      Most Videos: Più video
+      Fewest Videos: Meno video
 Video:
+  Stream Uptime: Durata della diretta
   RegionRestricted: 'Questo video non è disponibile nel tuo paese.'
   RegionRestrictedAvailableIn: 'Questo video non è disponibile nel tuo paese. È disponibile solo nei seguenti paesi: {countries}.'
   Live videos cannot be marked as watched: 'Le dirette e i video in arrivo possono essere segnati come visti solo dopo la loro fine'
@@ -2376,7 +2397,7 @@ Video:
       ContributionStatsError: Le statistiche dei contributi non sono disponibili. Prova ad aggiornarle.
       ContributionStatsNoUserId: Invia un segmento o importa il tuo ID utente SponsorBlock per vedere le statistiche dei contributi.
       Submissions: Invii
-      Segments: Segmenti
+      Skips: Salti
       TimeSaved: Tempo risparmiato
       AutoSkipEnabled: Salta automaticamente i segmenti
       AutoSkipOn: 'Attivo'
@@ -2445,12 +2466,9 @@ Video:
       Error: "Impossibile caricare il file di sottotitoli. Scegli un file SRT o WebVTT."
     Timestamp Notes:
       Take Note: Aggiungi nota con indicazione temporale
+      Add Marker: Aggiungi indicatore
       Note at {time}: Nota a {time}
       Note: Nota
-      Add to Obsidian: Aggiungi a Obsidian
-      Copy as Markdown: Copia come Markdown
-      Copied: Nota copiata come Markdown
-      Obsidian Failed: Impossibile aprire Obsidian
     Hide Video: Nascondi video
   External Media:
     Open Local Network Link: "Aprire {url}? Questo link punta a questo computer o alla tua rete locale."
@@ -2495,6 +2513,7 @@ Video:
   Muted Duration: 'Silenziato: {duration}'
   Video Title Unavailable: Titolo del video non disponibile
 Playlist:
+  Sort Loading Progress: "Caricamento dei video da ordinare: {loaded} di {total}"
   Playlist Already Preloaded: "Tutti i video della playlist sono già precaricati"
   Playlist Preload Progress: "Precaricamento video: {completed} di {requested}"
   Close Playlist: Chiudi playlist
@@ -2716,6 +2735,7 @@ Comments:
   Reload Comments: Ricarica commenti
   Reply Count: 1 risposta | {replyCount} risposte | {replyCount} risposte
   YouTube did not provide advertised replies: YouTube ha indicato la presenza di risposte a questo commento, ma non le ha fornite. Potrebbero essere state eliminate o nascoste, quindi il pulsante delle risposte è stato rimosso.
+  YouTube did not return comments: "YouTube non ha restituito alcun commento. Riprova più tardi."
   Pinned by you: Fissato da te
   A reply is pinned: Una risposta è fissata
   Filter loaded comments: Filtra commenti caricati
@@ -2752,12 +2772,12 @@ Description:
 Tooltips:
   YouTube Account Settings:
     Watch Posted Comments: "I commenti che pubblichi qui vengono seguiti automaticamente per le risposte, purché le notifiche delle risposte siano attive nelle impostazioni dei commenti."
-    Add to YouTube Watch History: "I video che riproduci vengono aggiunti alla tua cronologia delle visualizzazioni di YouTube, così i consigli di YouTube imparano da essi. Non viene aggiunto nulla mentre la cronologia è in pausa su YouTube."
+    Add to YouTube Watch History: "Aggiunge i video che riproduci alla tua cronologia visualizzazioni di YouTube, così i consigli imparano da essi, a meno che non sia in pausa su YouTube."
     YouTube Watch History: "Indica se YouTube salva i video che guardi con questo canale, su tutti i dispositivi. Disattivando questa opzione la cronologia delle visualizzazioni su YouTube viene messa in pausa."
     Rate Videos: "Mostra i pulsanti Mi piace e Non mi piace su video e post. Per mostrare la tua valutazione, ogni video che apri viene cercato su YouTube con il tuo account, quindi YouTube sa quali video apri, anche quando non vengono aggiunti alla cronologia visualizzazioni. Le valutazioni dei post non vengono cercate, quindi si vedono solo quelle che dai qui."
-    Sync Subscriptions: "I canali a cui ti iscrivi su YouTube vengono aggiunti a «Tutti i canali», e quelli da cui annulli l'iscrizione lì vengono rimossi da tutti i profili. Iscriversi o annullare l'iscrizione qui in «Tutti i canali» fa lo stesso su YouTube."
+    Sync Subscriptions: "Mantiene sincronizzati in entrambe le direzioni «Tutti i canali» e le tue iscrizioni YouTube. Annullare l'iscrizione su YouTube rimuove il canale da tutti i profili."
     Sync Playlists: "Le tue playlist di YouTube, «Guarda più tardi» e «Video piaciuti» compaiono in «Le tue playlist», e le modifiche che vi apporti qui vengono applicate anche su YouTube. Non vengono sincronizzate con gli altri tuoi dispositivi né incluse quando esporti tutte le playlist o esegui il backup dei tuoi dati. Quando disattivi questa opzione o esci, puoi mantenerle su questo dispositivo come playlist normali. In ogni caso, restano su YouTube."
-    Play With Account: "Quando YouTube si rifiuta di riprodurre un video senza accesso, ad esempio a causa di un blocco dell'IP, di una verifica «non sono un robot» o di una limitazione d'età, OpenTubeX lo richiede subito di nuovo con il tuo account, invece di proporti di riprovare con esso. YouTube viene così a sapere quali di questi video riproduci, anche quando non vengono aggiunti alla cronologia visualizzazioni."
+    Play With Account: "Riprova subito con il tuo account i video che YouTube blocca senza accesso, come quelli con limiti d'età. YouTube vede così che li riproduci."
   General Settings:
     Translate Automatically: "Ogni traduzione è una richiesta a YouTube. La traduzione automatica ne invia molte di più, aumentando la probabilità che YouTube limiti temporaneamente le richieste dalla tua connessione."
     Invidious Instance Credentials: 'Necessari solo se l''istanza richiede un nome utente e una password. Vengono salvati solo su questo dispositivo e inviati solo a questa istanza.'
@@ -2800,7 +2820,7 @@ Tooltips:
     Notifications: Scegli come OpenTubeX ti avvisa di dirette, nuovi caricamenti e download automatici. Con Sistema e nell’app, le notifiche compaiono in OpenTubeX mentre lo usi e altrimenti come notifiche di sistema, e la campanella le conserva. Disattivate nasconde anche le opzioni di notifica.
     Ignore System Haptics Setting: Vibra con le pressioni prolungate e i gesti anche quando il feedback al tocco è disattivato nelle impostazioni di Android.
     Share Menu Playlist: La voce playlist del menu di condivisione di sistema salva i video in questa playlist.
-    Content Language: La lingua in cui YouTube traduce titoli e descrizioni dei video, se hanno una traduzione, e che usa per date e conteggi. Si applica solo all'API locale.
+    Content Language: "La lingua che YouTube usa per titoli e descrizioni tradotti, date e conteggi. Solo API locale."
     Untranslated Languages: "\"Lingue che sai leggere\" mantiene le traduzioni di YouTube di titoli, descrizioni e capitoli dei video, e delle descrizioni dei canali, in altre lingue. Sai leggere la lingua dell'app, la lingua dei contenuti e le lingue aggiunte in \"Traduzione\". La lingua di un video deriva dal suo audio quando YouTube la indica, altrimenti viene rilevata dal testo. I nomi dei canali mantengono sempre il testo originale."
     Platforms You Use: OpenTubeX offre ricerca, pagine dei canali e possibilità di seguire solo per le piattaforme selezionate. I canali che segui sulle altre restano salvati e tornano non appena selezioni di nuovo la loro piattaforma. YouTube resta sempre attivo.
   Proxy Settings:
@@ -2823,7 +2843,7 @@ Tooltips:
     Autoplay Next Short: Se attivo, lo Short successivo del feed viene riprodotto al termine di uno Short. L’ultimo Short, e uno Short con i commenti o un altro pannello aperti, seguono invece l’opzione Ripeti gli Shorts.
     Enable Video Zoom: Mostra il controllo Zoom nel menu delle impostazioni del lettore e abilita le relative scorciatoie da tastiera e i controlli di panoramica.
     Enable Seek History: Ricorda da dove sei saltato in ogni video fino alla chiusura dell'app. Mostra l'elenco della cronologia dei salti nel menu delle impostazioni del lettore e abilita le relative scorciatoie da tastiera.
-    Voice-over Translation: Quando richiedi una traduzione, invia l'ID e la durata del video e la lingua selezionata al servizio non ufficiale di traduzione vocale Yandex. Disabilitato per impostazione predefinita.
+    Voice-over Translation: "Invia l'ID del video, la durata e la lingua scelta al servizio non ufficiale di traduzione vocale Yandex quando richiedi una traduzione."
     Hold to Speed Up: Tieni premuta la barra spaziatrice o il pulsante sinistro del mouse sul lettore per moltiplicare temporaneamente la velocità di riproduzione corrente per il valore selezionato.
     Ambient Mode: Sfuma i colori del video nell'area circostante il lettore.
     Parallel Segment Loading: |
@@ -2836,8 +2856,7 @@ Tooltips:
     Ignore System Rotation Lock for Fullscreen: Ruota fisicamente il dispositivo per entrare e uscire dallo schermo intero anche quando la rotazione automatica di Android è disattivata.
     Keep Status Bar Hidden in Fullscreen: "Mostra la barra di stato solo quando scorri dal bordo dello schermo e nascondila di nuovo dopo un istante. Toccare il lettore non la mostra più."
     Ask Before Preloading Large Playlists: "Chiede una conferma prima di precaricare tutti i video di una playlist con più di {count} video."
-    Enable Timestamp Notes: "Aggiunge un pulsante al lettore e la scorciatoia N, che mettono in pausa il video e aprono una nota con un collegamento al momento attuale. Le note si possono copiare come Markdown o, su desktop, aggiungere a Obsidian."
-    Obsidian Vault: Nome del vault di Obsidian per le note con indicazione temporale. Se impostato, le note possono essere aggiunte a Obsidian. Le note di ogni video vengono raccolte in una nota con il nome del video, nella cartella del vault per le nuove note.
+    Enable Timestamp Notes: "Aggiunge un pulsante al lettore e la scorciatoia N, che mettono in pausa il video e aprono una nota con un collegamento al momento attuale, oltre a un pulsante Aggiungi indicatore e alla scorciatoia Shift+M, che salvano il momento senza mettere in pausa, così puoi aggiungere una nota più tardi. La pagina Note raccoglie le tue note per video: qui puoi modificarle, copiarle come Markdown, salvarle in un file o, su desktop, aggiungerle a Obsidian."
     Double-Tap With Two Fingers to Skip Chapters: "Tocca due volte con due dita il lato destro del video per passare al capitolo successivo, o il lato sinistro per tornare all'inizio del capitolo corrente. Nei primi 3 secondi di un capitolo, il lato sinistro porta invece al capitolo precedente, quindi ripetendo il gesto torni indietro un capitolo alla volta."
     Auto Select Dubs: Quando l'audio originale di un video è in una lingua che non sai leggere, riproduce il suo doppiaggio in una lingua che sai leggere, se disponibile. Sai leggere la lingua dell'app, la lingua dei contenuti e le lingue aggiunte in "Traduzione". Puoi comunque scegliere un'altra traccia audio nel lettore.
   Download Settings:
@@ -2861,18 +2880,19 @@ Tooltips:
     Hide Watched in Search and Recommendations: "Nasconde i video visualizzati dai risultati di ricerca, da Prossimi video nella pagina di riproduzione e dai consigli di YouTube nella Home. Anche la riproduzione automatica li salta."
     Hide Playlist Stats: Nasconde il numero di video, il numero di visualizzazioni, la data dell’ultimo aggiornamento e la durata totale nelle pagine delle playlist.
     Count Watch Time From: "«Tutti i dispositivi» conta ogni dispositivo che sincronizza le statistiche di visione. «Questo dispositivo» conta solo ciò che guardi qui."
-    When a Limit Is Reached: "«Metti in pausa la riproduzione» ti permette di aggiungere 15 minuti o di ignorare il limite per oggi. Con una password per le impostazioni, puoi aumentare un limite solo nelle Impostazioni."
+    When a Limit Is Reached: "«Metti in pausa la riproduzione» ti permette di aggiungere 15 minuti o di ignorare il limite per oggi. «Riproduci solo i video che ci stanno» non avvia i video che supererebbero il limite e lascia terminare un video in riproduzione, mentre le dirette e i video in loop vengono comunque messi in pausa. Con una password per le impostazioni, puoi aumentare un limite solo nelle Impostazioni."
     Grayscale: "Mostra l'app in scala di grigi, così attira meno l'attenzione. «All'ora di dormire» segue la pianificazione del promemoria ora di dormire."
     Apply Grayscale To: "«Video e immagini» mantiene i colori dell'interfaccia e rende grigi i contenuti, come video, miniature e avatar. «Video e immagini non scaricati» mantiene inoltre a colori i video scaricati."
     Daily Watch Time Limit: "Conta ciò che hai guardato oggi su tutti i dispositivi che sincronizzano le statistiche di visione, Shorts compresi."
     Daily Shorts Limit: "Conta gli Shorts che hai guardato oggi su questo dispositivo."
     Take a Break Reminder: "Mette in pausa il video dopo questo tempo di visione. Una pausa di 10 minuti o più fa ripartire il conteggio."
     Bedtime Reminder: "Mette in pausa il video e ti ricorda di smettere di guardare tra l'orario di inizio e quello di fine."
-    Shorten View Counts: Mostra in forma abbreviata i conteggi delle visualizzazioni, dei commenti e dei Mi piace ai commenti già arrotondati da YouTube, ad esempio 14 mila invece di 14.000. I conteggi esatti vengono sempre mostrati per intero.
+    Shorten View Counts: "Mostra in forma abbreviata i conteggi già arrotondati da YouTube, ad esempio 14K invece di 14.000. I conteggi esatti restano per intero."
     Blocked Items: Nascondi rimuove video, playlist e canali che corrispondono agli elenchi qui sotto. Sfoca li mostra sfocati finché non li riveli. Mostra ignora gli elenchi.
     Show Watch Dates: Mostra sotto i video guardati negli elenchi di video quando li hai guardati l'ultima volta.
-    Minimum Views in Search Results: Nasconde dai risultati di ricerca i video con meno visualizzazioni e carica altri risultati per compensare. I video senza numero di visualizzazioni, le dirette, le prime in arrivo, i canali e le playlist restano visibili.
+    Minimum Views in Search Results: "Nasconde dai risultati di ricerca i video con meno visualizzazioni. Dirette, prime in arrivo e video senza numero di visualizzazioni restano visibili."
   Subscription Settings:
+    Pin Header While Scrolling: "Mantiene in alto le schede e i gruppi della pagina Iscrizioni mentre scorri. Sui telefoni si nascondono quando scorri verso il basso."
     Refresh These Feeds Together: "Quando aggiorni uno dei feed selezionati, gli altri feed selezionati vengono aggiornati subito dopo. Gli aggiornamenti automatici seguono comunque l'intervallo di ciascun feed."
     Show in New Content Feed: "La scheda Nuovi e la sezione Novità dall'ultima visita nella Home mostrano solo i tipi di contenuto selezionati."
     Fetch Feed on Startup: Se abilitato, OpenTubeX recupera automaticamente il feed delle iscrizioni all'avvio e all'apertura di una nuova finestra.
@@ -2881,16 +2901,19 @@ Tooltips:
     Show New Content Indicators: Mostra un puntino accanto agli elementi del feed delle iscrizioni assenti durante il recupero precedente.
     Show Scheduled Live Streams / Premieres First: Mantiene le prossime dirette e première all'inizio del feed delle iscrizioni. Se disabilitato, restano nella posizione dell'annuncio fino all'inizio. Dopo la disattivazione, aggiorna una volta il feed per recuperare le date degli annunci delle voci programmate esistenti.
     Auto Refresh Interval: "Frequenza con cui OpenTubeX aggiorna automaticamente il feed delle iscrizioni mentre l'app è aperta. Su Android, un intervallo diverso da zero aggiorna il feed anche quando l’app è chiusa."
-    Refresh Subscriptions While App Is Closed: "Aggiorna i feed con le impostazioni scelte. Sul desktop, OpenTubeX rimane nell’area di notifica fino all’uscita. Android decide quando eseguire gli aggiornamenti in background."
+    Refresh Subscriptions While App Is Closed: "Aggiorna i feed in background. Sul desktop, OpenTubeX rimane nell'area di notifica finché non esci; su Android decide il sistema quando."
     Notify About New Uploads: Mostra notifiche di sistema su questo dispositivo per i canali di cui hai attivato le notifiche nelle relative impostazioni di iscrizione. OpenTubeX cerca nuovi contenuti quando aggiorna le iscrizioni, quindi scegli un intervallo di aggiornamento automatico. Per ricevere notifiche anche quando l'app è chiusa, attiva anche l'aggiornamento quando l'app è chiusa.
     RSS Feeds Auto Refresh Interval: Ogni quanto OpenTubeX aggiorna automaticamente i tuoi feed RSS mentre l'app è aperta.
     Faster Subscription Refresh: "Controlla prima il feed RSS di ogni canale e carica video, Shorts e dirette solo dai canali con nuovi caricamenti. Gli aggiornamenti automatici saltano anche i canali caricati negli ultimi 10 minuti. Per i canali senza nuovi caricamenti, visualizzazioni, video rimossi e titoli modificati si aggiornano solo ogni poche ore, e i nuovi caricamenti potrebbero comparire più tardi quando il feed RSS è in ritardo. Non disponibile con l'API di Invidious."
     Show Collaborations From Other Channels: "Mostra anche i video che i canali a cui sei iscritto hanno realizzato insieme a un altro canale che li ha caricati. YouTube li elenca solo nella scheda Home di un canale, quindi un aggiornamento dei video controlla al massimo alcuni canali e le nuove possono impiegare un giorno o più a comparire. Vengono trovate solo le collaborazioni più recenti mostrate lì, alcuni canali non ne mostrano nessuna e le loro date di pubblicazione sono approssimative. Non disponibile con l'API di Invidious."
     Platforms Auto Refresh Interval: Ogni quanto OpenTubeX aggiorna automaticamente i canali che segui su altre piattaforme mentre l'app è aperta.
-    Enable Twitch Page: Ti permette di aprire la pagina Twitch dalla navigazione e dalla tavolozza dei comandi. Lì puoi sfogliare le categorie popolari e i canali in diretta e cercare su Twitch.
-    Twitch Notify When Live: Ti avvisa quando uno dei canali Twitch che segui inizia a trasmettere. OpenTubeX controlla ogni pochi minuti mentre è aperto, e anche mentre è chiuso se in quel momento aggiorna le iscrizioni.
+    Enable Twitch Page: "Aggiunge una pagina Twitch alla navigazione e alla tavolozza dei comandi per sfogliare categorie e canali in diretta e cercare su Twitch."
+    Twitch Notify When Live: "Ti avvisa quando un canale Twitch che segui va in diretta. Controlla ogni pochi minuti ad app aperta, e anche ad app chiusa se gli aggiornamenti in background sono attivi."
     Track Removed Videos: Quando un video scompare dagli ultimi caricamenti di un canale a cui sei iscritto, OpenTubeX lo controlla due volte e lo elenca in Video rimossi se è stato eliminato, reso privato o non elencato, oppure non è più disponibile. Può rilevare solo i video che i feed mostravano in precedenza, e controlla di tanto in tanto quelli meno recenti. Puoi disattivarlo per un canale nelle sue impostazioni di iscrizione. Richiede la cronologia dei metadati, che si attiva insieme a questa opzione. La cronologia conserva titoli e miniature, e cancellarla cancella anche i video rimossi.
     Check Older Videos: Con quale frequenza OpenTubeX controlla alcuni dei video che non sono più tra gli ultimi caricamenti dei canali monitorati, e le visualizzazioni totali di alcuni canali. Quando le visualizzazioni di un canale calano, i suoi video vengono controllati prima, ma solo il controllo di ciascun video stabilisce se è stato rimosso.
+    Save Channel Data: "Salva i canali YouTube, le playlist e i feed caricati da OpenTubeX, così le pagine dei canali si aprono offline e la tavolozza dei comandi può cercare nei video dei canali a cui sei iscritto."
+    Index Subscribed Channels: "Salva video, playlist e post di ogni canale a cui sei iscritto, un canale alla volta, poi controlla al massimo una volta al giorno se ciascuno ha nuovi elementi."
+    Notify About Inactive Channels: "Ti avvisa quando i canali a cui sei iscritto e i feed non pubblicano nulla per così tanto tempo. La pagina Canali può ordinarli per ultimo caricamento."
   Theme Settings:
     TV Layout: Mostra grandi righe di video da scorrere con il telecomando, apre le pagine da una barra laterale e riproduce i video a schermo intero. Android TV e Google TV partono con questa opzione attiva.
     Toggle Playback With Tab Icon: Facendo clic sull’icona di una scheda con un video in riproduzione o in pausa, lo si mette in pausa o lo si riprende senza passare a quella scheda.
@@ -2910,8 +2933,8 @@ Tooltips:
   SponsorBlock Settings:
     Always Show DeArrow Badge: Mantiene visibile il pulsante DeArrow sui video il cui titolo o la cui miniatura è stato sostituito da DeArrow, invece che solo al passaggio del mouse.
   Twitch Account Settings:
-    Sync Follows: I canali che segui su Twitch vengono seguiti anche qui, e quelli che smetti di seguire lì smettono di essere seguiti anche qui. Seguire o smettere di seguire un canale Twitch qui fa lo stesso su Twitch. La prima sincronizzazione aggiunge solo canali.
-    Earn Channel Points: "Mentre guardi una diretta, OpenTubeX comunica a Twitch ogni minuto che stai guardando, come fa il sito di Twitch, così guadagni punti canale e mantieni le tue serie di visione. I punti bonus vengono riscattati per te. Le schede in incognito non segnalano cosa guardi."
+    Sync Follows: "Mantiene sincronizzati in entrambe le direzioni i canali che segui qui e su Twitch. La prima sincronizzazione aggiunge qui solo i canali che segui su Twitch."
+    Earn Channel Points: "Comunica a Twitch ogni minuto la diretta che guardi, tranne nelle schede in incognito, per guadagnare punti canale, mantenere le serie e riscattare i bonus."
 The playlist is at the beginning. Enable loop to continue playing: La playlist è all'inizio. Abilita la ripetizione per continuare la riproduzione
 External link opening has been disabled in Settings → Privacy: L'apertura dei link esterni è stata disabilitata in Impostazioni → Privacy
 KeyboardShortcutPrompt:
@@ -3126,6 +3149,16 @@ Downloads:
   Remove File Failed: Impossibile rimuovere il file scaricato.
 Channels:
   Load More Channels: "Carica altri canali"
+  Activity: Attività
+  Any Activity: Qualsiasi attività
+  Inactive For: Nessun caricamento da {period}
+  No Inactive Channels: Nessun canale senza caricamenti da {period}
+  Last Upload: Ultimo caricamento {time}
+  Inactive Channels: Canali inattivi
+  Inactive Notification: 1 canale a cui sei iscritto non carica nulla da {period} | {count} di canali a cui sei iscritto non caricano nulla da {period} | {count} canali a cui sei iscritto non caricano nulla da {period}
+  Sort By:
+    Last Upload Newest: Ultimo caricamento (più recente)
+    Last Upload Oldest: Ultimo caricamento (meno recente)
 Theme Discovery:
   Discover Themes: "Scopri temi"
   Refresh: "Ricarica"
@@ -3150,13 +3183,14 @@ App Icon:
   Saved Message: "Icona salvata. L'aggiornamento del launcher potrebbe richiedere un momento."
   Title: "Icona dell'app"
   Error: "Impossibile caricare o cambiare l'icona dell'app"
+  App Menu Hint: "Cambia l'icona anche nel menu delle applicazioni e nella barra delle applicazioni."
   Running Only Hint: "Si applica alle finestre aperte. Il dock, il pannello o il launcher potrebbero continuare a mostrare l'icona originale."
   Windows Hint: "Modifica anche i collegamenti a OpenTubeX. Le icone aggiunte alla barra delle applicazioni si aggiornano dopo la disconnessione o il riavvio di Windows."
 
 App Lock:
   Title: "Blocco dell'app"
   Enable: "Richiedi il blocco schermo"
-  Enable Tooltip: "Richiede impronta, volto, PIN, sequenza o password quando torni su OpenTubeX. Su Android 13 e versioni successive, le app recenti non mostrano più nemmeno un'anteprima dell'app."
+  Enable Tooltip: "Richiede impronta, volto, PIN, sequenza o password quando torni su OpenTubeX. Su Android 13 e versioni successive nasconde anche l'anteprima nelle app recenti."
   Lock After: "Blocca dopo"
   Immediately: "Subito"
   1 Minute: "1 minuto"
@@ -3262,6 +3296,7 @@ Mobile Navigation:
   stats: "Statistiche"
   more: "Altro"
   twitch: "Twitch"
+  notes: "Note"
 
 Installer:
   Create Desktop Shortcut: Crea un collegamento sul desktop
@@ -3344,6 +3379,10 @@ Digital Wellbeing:
   Shorts watched today: "Oggi hai guardato Shorts per {duration}."
   15 More Minutes: "Altri 15 minuti"
   Ignore for Today: "Ignora per oggi"
+  Not enough watch time left: "Non c’è abbastanza tempo di visione per oggi"
+  Not enough Shorts time left: "Non c’è abbastanza tempo di Shorts per oggi"
+  Video needs more time: "Questo video richiede {needed}, ma del limite di oggi restano solo {left}."
+  Allow This Video: "Consenti questo video"
   Time to take a break: "È ora di fare una pausa"
   Watching for: "Stai guardando da {duration}."
   Time for bed: "È ora di andare a letto"
@@ -3455,6 +3494,51 @@ Thumbnail Saved: Miniatura salvata
 Thumbnail Save Failed: Impossibile salvare la miniatura. {error}
 Thumbnail File Not Found: Impossibile trovare la miniatura salvata.
 Automatic Thumbnail Save Failed: Impossibile salvare la miniatura di "{title}"
+Timestamp Notes:
+  Notes: 'Note'
+  Timestamp Notes: 'Note con indicazione temporale'
+  Description: 'Le note e gli indicatori che aggiungi mentre guardi, raggruppati per video. Fai clic su un''ora per continuare a guardare da quel momento.'
+  Turned Off: 'Le note con indicazione temporale sono disattivate, quindi il lettore non può prendere nuove note.'
+  Open Settings: 'Apri impostazioni'
+  Empty: 'Ancora nessuna nota. Mentre guardi, usa il pulsante di nota o di indicatore del lettore per aggiungerne una.'
+  Empty Search: 'Nessuna nota corrisponde alla ricerca.'
+  Search: 'Cerca note'
+  Selected Count: '{count} selezionata | {count} selezionate | {count} selezionate'
+  Select Video Notes: 'Seleziona le note di {title}'
+  Select Note: 'Seleziona la nota a {time}'
+  Note Count: '{count} nota | {count} note | {count} note'
+  Play From: 'Riproduci da {time}'
+  Edit Note: 'Modifica nota'
+  Add Note: 'Aggiungi nota'
+  Marker: 'Indicatore'
+  Marker at {time}: 'Indicatore a {time}'
+  Marker Added: 'Indicatore aggiunto a {time}'
+  Marker Exists: 'Già contrassegnato a {time}'
+  Type: 'Mostra'
+  All Types: 'Note e indicatori'
+  Only Notes: 'Note'
+  Only Markers: 'Indicatori'
+  Newest First: 'Più recenti prima'
+  Oldest First: 'Meno recenti prima'
+  Title Order: 'Titolo (A–Z)'
+  Save Note: 'Salva'
+  Note Saved: 'Nota salvata'
+  Show Notes: 'Mostra note'
+  Save Failed: 'Impossibile salvare le note'
+  Note Deleted Elsewhere: 'Impossibile salvare la nota perché è stata eliminata altrove'
+  Deleted: '{count} nota eliminata | {count} note eliminate | {count} note eliminate'
+  Delete Confirmation: 'Eliminare {count} nota? | Eliminare {count} note? | Eliminare {count} note?'
+  Copy as Markdown: 'Copia come Markdown'
+  Copied: 'Note copiate come Markdown'
+  Save as Markdown: 'Salva come Markdown'
+  Markdown File: 'File Markdown'
+  Saved: 'Note salvate'
+  Export Failed: 'Impossibile salvare il file'
+  Add to Obsidian: 'Aggiungi a Obsidian'
+  Obsidian Description: 'Le note di ogni video vengono aggiunte a una nota con il nome del video, nella cartella del vault per le nuove note.'
+  Obsidian Vault: 'Vault di Obsidian'
+  Added to Obsidian: 'Note inviate a Obsidian'
+  Obsidian Failed: 'Impossibile aprire Obsidian'
 Removed Videos:
   Removed Videos: Video rimossi
   Description: Video scomparsi dagli ultimi caricamenti delle tue iscrizioni, con l'esito del controllo di OpenTubeX. I video che conservi restano anche dopo il periodo di conservazione.
@@ -3515,11 +3599,21 @@ Twitch Account:
   Redeem Failed: "Impossibile riscattare il premio: {error}"
   Reward Redeemed: "Hai riscattato {reward}"
   Emote Unlocked: "Hai sbloccato l’emote {emote}"
+Twitch Chat:
+  Reply To: 'Rispondi a {name}'
+  Replying To: 'In risposta a {name}'
+  Cancel Reply: 'Annulla risposta'
+  Show Thread: 'Mostra thread'
+  Thread: 'Thread'
+  Close Thread: 'Chiudi thread'
+  Thread Start Missing: 'Questo thread è iniziato prima che aprissi la chat.'
+  Mention Suggestions: 'Suggerimenti di menzione'
 Emote Picker:
   Emotes: Emote
   Search Emotes: Cerca emote
   No Emotes Found: Nessuna emote trovata
   Subscriber Emote: "{name}, per gli abbonati di livello {tier}"
   Follower Emote: "{name}, per i follower"
+  Search Results: 'Risultati della ricerca'
 Hashtag:
   Load Error: Impossibile caricare i video di questo hashtag.

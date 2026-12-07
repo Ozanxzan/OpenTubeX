@@ -130,6 +130,8 @@
 }
 
 .transcriptControls {
+  --input-bottom-spacing: 0;
+
   display: flex;
   align-items: flex-end;
   gap: 16px;
@@ -182,6 +184,11 @@
 
 .transcriptSegments:dir(rtl) {
   mask-position: 100% 0, 0 0;
+}
+
+.transcriptCard:not(.transcriptCardFullscreen) .transcriptSegments {
+  margin-inline-end: calc(-1 * var(--card-padding-inline));
+  padding-inline-end: max(var(--card-padding-inline), var(--scrollbar-track-width));
 }
 
 /* Chunks that never mounted estimate one line per segment, plus the 2px gap

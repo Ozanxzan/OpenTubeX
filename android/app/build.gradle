@@ -283,12 +283,6 @@ android {
 
 apply from: '../trim-runtime.gradle'
 
-repositories {
-    flatDir{
-        dirs '../capacitor-cordova-android-plugins/src/main/libs', 'libs'
-    }
-}
-
 dependencies {
     implementation "com.squareup.okhttp3:okhttp:5.5.1"
     implementation "org.brotli:dec:0.1.2"
@@ -302,7 +296,7 @@ dependencies {
     testImplementation "org.json:json:20260814"
     implementation fileTree(include: ['*.jar'], dir: 'libs')
     implementation "androidx.appcompat:appcompat:${rootProject.ext.androidxAppCompatVersion}"
-    implementation "androidx.biometric:biometric:1.1.0"
+    implementation "androidx.biometric:biometric:1.4.0"
     implementation "androidx.coordinatorlayout:coordinatorlayout:${rootProject.ext.androidxCoordinatorLayoutVersion}"
     implementation "androidx.swiperefreshlayout:swiperefreshlayout:1.2.0"
     implementation "androidx.core:core-splashscreen:${rootProject.ext.coreSplashScreenVersion}"
@@ -319,7 +313,6 @@ dependencies {
         androidTestUtil "androidx.test:orchestrator:1.6.1"
         androidTestUtil "androidx.test.services:test-services:1.6.0"
     }
-    implementation project(':capacitor-cordova-android-plugins')
 }
 
 apply from: 'capacitor.build.gradle'

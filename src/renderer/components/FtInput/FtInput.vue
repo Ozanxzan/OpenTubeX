@@ -7,6 +7,7 @@
       showActionButton,
       showPasswordToggle: inputType === 'password',
       numberInput: inputType === 'number',
+      hasDateArrow: showDateArrow,
       floatingLabel: labelVisible,
       hasValue: inputDataPresent,
       hasHighlights: highlightSegments !== null,
@@ -119,6 +120,15 @@
           aria-hidden="true"
         />
       </button>
+      <!-- Android paints its date field arrow at the field's very edge, so
+           the field shows the select arrow in its place. -->
+      <FtIcon
+        v-if="showDateArrow"
+        :icon="['fas', 'angle-down']"
+        class="dateArrow"
+        :class="{ disabled }"
+        aria-hidden="true"
+      />
       <slot name="extraAction" />
       <!-- The input is a spinbutton for the keyboard and assistive technology. -->
       <span
@@ -200,8 +210,10 @@
         v-overlay-scrollbars
         data-scrollbar-always-visible
         class="list"
+        data-settings-escape-scope
         @mouseenter="searchState.isPointerInList = true"
         @mouseleave="searchState.isPointerInList = false"
+        @keydown.esc.stop="dismissOptions"
       >
         <!-- eslint-disable vuejs-accessibility/click-events-have-key-events -->
         <!-- Enter in the field already opens what the preview shows. A TV
@@ -438,6 +450,8 @@ const television = computed(() => store.getters.getTelevision)
 // label only as a placeholder, never as a floating label.
 const labelVisible = computed(() => props.showLabel && props.variant !== 'rounded')
 const showLeadingIcon = computed(() => props.icon !== null && !labelVisible.value && props.variant === 'rounded' && !props.isSearch)
+
+const showDateArrow = process.env.IS_CAPACITOR && !process.env.IS_IOS && props.inputType === 'date'
 
 const inputRef = useTemplateRef('inputRef')
 const passwordVisible = ref(false)
@@ -1129,6 +1143,20 @@ onMounted(() => {
 onBeforeUnmount(() => {
   if (process.env.IS_IOS) document.removeEventListener('pointerdown', handleOutsideTouch, true)
 })
+
+/** Closes the suggestions without picking one, as Escape or the mouse's Back button do. */
+function dismissOptions() {
+  // Focusing the field opens the suggestions, so it comes first. A TV remote's
+  // focus opens no keyboard there, as in handleRemoveClick.
+  if (optionsList.value?.contains(document.activeElement) && inputRef.value) {
+    if (television.value) focusWithRemote(inputRef.value)
+    else inputRef.value.focus()
+  }
+  searchState.showOptions = false
+  searchState.isPointerInList = false
+  searchState.keyboardSelectedOptionIndex = -1
+  resetSelectedOption()
+}
 
 function handleFocusOut(event) {
   if (!searchState.isPointerInList && !event.currentTarget.contains(event.relatedTarget)) {

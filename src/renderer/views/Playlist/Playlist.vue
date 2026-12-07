@@ -106,16 +106,35 @@
       <template
         v-if="availablePlaylistItems.length > 0 || moreVideoDataAvailable"
       >
-        <FtSelect
+        <div
           v-if="isUserPlaylistRequested ? shownPlaylistItems.length > 1 : (availablePlaylistItems.length > 1 || !isSortOrderCustom)"
-          class="sortSelect"
-          :value="sortOrder"
-          :select-names="sortBySelectNames"
-          :select-values="sortBySelectValues"
-          :placeholder="t('Global.Sort By')"
-          :icon="sortOrderIcon"
-          @change="updatePlaylistSortOrder"
-        />
+          class="sortRow"
+        >
+          <FtSelect
+            class="sortSelect"
+            :value="sortOrder"
+            :select-names="sortBySelectNames"
+            :select-values="sortBySelectValues"
+            :placeholder="t('Global.Sort By')"
+            :icon="sortOrderIcon"
+            @change="updatePlaylistSortOrder"
+          />
+          <div
+            v-if="loadingPagesForSort"
+            class="sortLoadingStatus"
+            role="progressbar"
+            :aria-valuenow="sortLoadingProgress.loaded"
+            :aria-valuemax="sortLoadingProgress.total"
+            :aria-valuetext="sortLoadingProgress.text"
+          >
+            <FtLoader
+              inline
+              size="18px"
+              :tab-loading-indicator="false"
+            />
+            <span aria-hidden="true">{{ sortLoadingProgress.text }}</span>
+          </div>
+        </div>
         <template v-if="visiblePlaylistItems.length > 0">
           <FtElementList
             v-if="playlistViewType !== 'list'"
@@ -241,6 +260,7 @@ import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref, shallowRef, toRaw, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { isNavigationFailure, NavigationFailureType, onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
+import { useOwnRoute } from '../../composables/useOwnRoute'
 
 import FtLoader from '../../components/FtLoader/FtLoader.vue'
 import FtCard from '../../components/ft-card/ft-card.vue'
@@ -269,17 +289,20 @@ import {
   getOriginalChannelName,
   isLocalPlaylistAlertError,
   parseLocalPlaylistPage,
+  parseIndexedPlaylistPage,
 } from '../../helpers/api/local'
 import { parseInRequestLanguage } from '../../helpers/youtube-text'
 import {
   debounce,
   extractNumberFromString,
+  formatNumber,
   getIconForSortPreference,
   getVideoThumbnailUrl,
   showToast,
   showInvidiousFallbackToast,
 } from '../../helpers/utils'
 import { invidiousGetPlaylistInfo, youtubeImageUrlToInvidious } from '../../helpers/api/invidious'
+import { saveIndexedPlaylist } from '../../helpers/channelIndex'
 import { hasMoreInvidiousPlaylistPages, mergeInvidiousPlaylistVideos } from '../../helpers/api/invidious-playlists'
 import { runRetryablePlaylistRequest } from '../../helpers/playlist-pagination'
 import { formatDate } from '../../helpers/dateFormat'
@@ -288,7 +311,7 @@ import {
   parseLocalPlaylistLastUpdated,
   updatePlaylistBookmarkMetadata,
 } from '../../helpers/playlist-bookmarks'
-import { fillMissingPlaylistVideoDurations, getPlaylistSortOrder, getRemotePlaylistSortOrderValues, getSortedPlaylistItems, isDurationSortOrder, isSortedByYouTube, SORT_BY_VALUES } from '../../helpers/playlists'
+import { fillMissingPlaylistVideoDurations, getPlaylistSortOrder, getRemotePlaylistSortOrderValues, getSortedPlaylistItems, getSortedRemotePlaylistItems, isDurationSortOrder, isSortedByYouTube, SORT_BY_VALUES } from '../../helpers/playlists'
 import { hasConfiguredRestrictedPlaybackAuthentication } from '../../helpers/restricted-playback'
 import { usesYtDlpCookiesFor } from '../../../ytDlpCookieUses'
 import {
@@ -318,6 +341,7 @@ watch([playlistPage, () => store.getters.getPlaylistThumbnailSize], ([element, s
 
 const { locale, t } = useI18n()
 const route = useRoute()
+const isOwnRoute = useOwnRoute(route)
 const router = useRouter()
 const { tabId } = useTabContext()
 const isIncognitoTab = useIncognitoTab()
@@ -364,7 +388,9 @@ const channelThumbnail = ref('')
 const channelId = ref('')
 const infoSource = ref('local')
 const showUnavailableVideosAlert = ref(false)
-const playlistItems = ref([])
+// Always replaced, never changed in place, so sorting and searching large
+// playlists reads the videos without a reactive proxy for each
+const playlistItems = shallowRef([])
 /** @type {import('vue').ComputedRef<any[] | null>} */
 const tempShownPlaylistItems = ref(null)
 const userPlaylistVisibleLimit = ref(100)
@@ -399,6 +425,11 @@ let playlistPreloadRun = null
 /** @type {AbortController | null} */
 let undoToastAbortController = null
 let removePendingVideosAfterDrag = false
+/** The playlist the pending removals belong to, which may be left before they run */
+let pendingRemovalPlaylistId = null
+let pendingRemovalTimeout = null
+/** @type {Set<string>} Pending removals that are being saved */
+const savingPlaylistItemIds = new Set()
 
 /** @type {import('vue').ComputedRef<'local' | 'invidious' | 'yattee'>} */
 const backendPreference = computed(() => store.getters.getBackendPreference)
@@ -486,7 +517,7 @@ const hasPublishedDates = computed(() =>
   shownPlaylistItems.value.some(video => typeof video.published === 'number' && !isNaN(video.published) && video.published !== 0)
 )
 
-const remoteSortOrderValues = computed(() => getRemotePlaylistSortOrderValues(hasPublishedDates.value))
+const remoteSortOrderValues = computed(() => getRemotePlaylistSortOrderValues(hasPublishedDates.value, playlistId.value))
 
 /** @type {import('vue').ComputedRef<string>} */
 const userPlaylistSortOrder = computed(() => store.getters.getUserPlaylistSortOrder)
@@ -771,12 +802,14 @@ const quickBookmarkButtonEnabled = computed(() => {
 })
 
 // User playlists keep their members-only videos, YouTube playlists follow the channel settings
-const availablePlaylistItems = computed(() => {
-  if (isUserPlaylistRequested.value) return sortedPlaylistItems.value
+function filterAvailablePlaylistItems(items) {
+  if (isUserPlaylistRequested.value) return items
 
   const membersOnlyChannelIds = store.getters.getMembersOnlyChannelIdSet
-  return sortedPlaylistItems.value.filter(video => !isVideoHiddenByPreferences(video, { membersOnlyChannelIds }))
-})
+  return items.filter(video => !isVideoHiddenByPreferences(video, { membersOnlyChannelIds }))
+}
+
+const availablePlaylistItems = computed(() => filterAvailablePlaylistItems(sortedPlaylistItems.value))
 
 const filteredPlaylistItems = computed(() => {
   const processedVideoSearchQuery_ = processedVideoSearchQuery.value
@@ -790,13 +823,24 @@ const filteredPlaylistItems = computed(() => {
 
 const isSortOrderCustom = computed(() => sortOrder.value === SORT_BY_VALUES.Custom)
 
+/** The list as last shown, kept while a sort order waits for the remaining pages */
+let lastSortedPlaylistItems = []
+
+// Sorting the loaded pages after each one would reorder the list on every page,
+// so until the last one is in, the list stays as it was and sorts once.
 const sortedPlaylistItems = computed(() => {
-  if (isSortedByYouTube(selectedUserPlaylist.value, sortOrder.value)) return shownPlaylistItems.value
-  if (isDurationSortOrder(sortOrder.value)) {
-    const playlistItems = getPlaylistItemsWithDuration()
-    return getSortedPlaylistItems(playlistItems, sortOrder.value, locale.value)
+  if (loadingPagesForSort.value) return lastSortedPlaylistItems
+  let items
+  if (isSortedByYouTube(selectedUserPlaylist.value, sortOrder.value)) {
+    items = shownPlaylistItems.value
+  } else {
+    const videos = isDurationSortOrder(sortOrder.value) ? getPlaylistItemsWithDuration() : shownPlaylistItems.value
+    items = isUserPlaylistRequested.value
+      ? getSortedPlaylistItems(videos, sortOrder.value, locale.value)
+      : getSortedRemotePlaylistItems(playlistId.value, videos, sortOrder.value, locale.value)
   }
-  return getSortedPlaylistItems(shownPlaylistItems.value, sortOrder.value, locale.value)
+  lastSortedPlaylistItems = items
+  return items
 })
 
 const visiblePlaylistItems = computed(() => {
@@ -815,6 +859,19 @@ const loadingPagesForSearch = computed(() =>
 const loadingPagesForSort = computed(() =>
   !isSortOrderCustom.value && !isUserPlaylistRequested.value && moreVideoDataAvailable.value && nextPageError.value === ''
 )
+
+const sortLoadingProgress = computed(() => {
+  const loadedVideos = playlistItems.value.length
+  // Like the playlist's video count, the raw local entry count includes hidden entries.
+  // It changes together with the loaded videos, which makes this update.
+  const loaded = infoSource.value === 'local' ? fetchedLocalPlaylistItemCount : loadedVideos
+  const total = Math.max(loaded, videoCount.value)
+  return {
+    loaded,
+    total,
+    text: t('Playlist.Sort Loading Progress', { loaded: formatNumber(loaded), total: formatNumber(total) }),
+  }
+})
 
 // The download prompt's video selection lists every video, so it loads the remaining pages too
 const downloadVideoSelectionOpen = ref(false)
@@ -971,9 +1028,53 @@ function resetState() {
   playlistError.value = ''
   playlistErrorRetryable.value = false
   fetchedLocalPlaylistItemCount = 0
+  flushPlaylistIndexSave()
+  indexedPlaylistVideos = []
+  playlistIndexSaved = false
   downloadVideoSelectionOpen.value = false
   remoteSortOrder.value = SORT_BY_VALUES.Custom
   alreadyShownNotice = false
+}
+
+/**
+ * The videos of the shown playlist from its first one, for the channel
+ * index, which keeps the members-only videos the page leaves out.
+ * @type {object[]}
+ */
+let indexedPlaylistVideos = []
+
+/**
+ * Saves the videos loaded so far to the channel index, see src/channelIndex.js.
+ * Uploads lists and mixes are not playlists of the channel's Playlists tab,
+ * and incognito tabs leave no trace.
+ * @param {object[]} videos
+ * @param {boolean} complete
+ */
+function savePlaylistToChannelIndex(videos, complete) {
+  if (isIncognitoTab.value || !store.getters.getSaveChannelData || /^(UU|RD|LL$|WL$)/.test(playlistId.value)) return
+  clearTimeout(pendingPlaylistIndexSave?.timer)
+  const args = [playlistId.value, channelId.value || null, videos, complete, videoCount.value]
+  // Each save sends the whole list, so pages loaded back to back, such as for
+  // searching or sorting, save once they stop instead of each time.
+  if (complete || !playlistIndexSaved) {
+    pendingPlaylistIndexSave = null
+    playlistIndexSaved = true
+    saveIndexedPlaylist(...args)
+  } else {
+    pendingPlaylistIndexSave = { args, timer: setTimeout(flushPlaylistIndexSave, 1500) }
+  }
+}
+
+/** @type {{ args: Parameters<typeof saveIndexedPlaylist>, timer: ReturnType<typeof setTimeout> } | null} */
+let pendingPlaylistIndexSave = null
+let playlistIndexSaved = false
+
+function flushPlaylistIndexSave() {
+  if (pendingPlaylistIndexSave === null) return
+  const { args, timer } = pendingPlaylistIndexSave
+  pendingPlaylistIndexSave = null
+  clearTimeout(timer)
+  saveIndexedPlaylist(...args)
 }
 
 async function getPlaylistLocal() {
@@ -993,7 +1094,7 @@ async function getPlaylistLocal() {
     playlistTitle.value = result.info.title
     playlistDescription.value = result.info.description ?? ''
     firstVideoId.value = playlistItems_[0]?.videoId ?? ''
-    playlistThumbnail.value = result.info.thumbnails[0].url
+    playlistThumbnail.value = result.info.thumbnails[0]?.url ?? ''
     viewCount.value = parseInRequestLanguage(result, () => parseViewCountText(result.info.views))
     videoCount.value = extractNumberFromString(result.info.total_items)
     lastUpdated.value = result.info.last_updated ?? ''
@@ -1026,6 +1127,8 @@ async function getPlaylistLocal() {
     }
 
     playlistItems.value = playlistItems_
+    indexedPlaylistVideos = parseInRequestLanguage(result, () => parseIndexedPlaylistPage(result.items))
+    savePlaylistToChannelIndex(indexedPlaylistVideos, !result.has_continuation)
 
     await refreshPlaylistBookmarkMetadata()
     if (!requestIsCurrent()) return
@@ -1110,6 +1213,7 @@ async function getPlaylistInvidious() {
       result.videos.length,
       result.pageVideoCount
     )
+    savePlaylistToChannelIndex(result.videos, !hasMorePages)
     nextInvidiousPlaylistPage.value = hasMorePages
       ? 2
       : null
@@ -1168,6 +1272,13 @@ function parseUserPlaylist(playlist) {
 
 // react to route changes...
 watch(playlistId, () => {
+  if (!isOwnRoute()) {
+    // Responses for the playlist the page is leaving are no longer shown
+    playlistRequestGeneration++
+    return
+  }
+  // Route parameter changes, such as on the web build, leave the playlist without a leave guard
+  removeToBeDeletedVideosSometimes()
   resetState()
   // The search box and edit mode start fresh for the next playlist, so their state must too.
   videoSearchQuery.value = searchQueryTextPresent.value ? searchQueryTextRequested.value : ''
@@ -1281,6 +1392,8 @@ async function getNextPageLocal() {
           const parsedVideos = parseInRequestLanguage(result, () => parseLocalPlaylistPage(result.items, fetchedLocalPlaylistItemCount))
           fetchedLocalPlaylistItemCount += result.items.length
           playlistItems.value = playlistItems.value.concat(parsedVideos)
+          indexedPlaylistVideos = indexedPlaylistVideos.concat(parseInRequestLanguage(result, () => parseIndexedPlaylistPage(result.items)))
+          savePlaylistToChannelIndex(indexedPlaylistVideos, !result.has_continuation)
 
           if (result.has_continuation) {
             continuationData.value = result
@@ -1339,6 +1452,7 @@ async function getNextPageInvidious() {
       nextInvidiousPlaylistPage.value = hasMorePages
         ? requestedPage + 1
         : null
+      savePlaylistToChannelIndex(mergedVideos, !hasMorePages)
     },
     setLoading: (loading) => {
       if (requestIsCurrent()) {
@@ -1598,6 +1712,7 @@ function removeVideoFromPlaylist(videoId, playlistItemId) {
     })
 
     if (foundVideo) {
+      pendingRemovalPlaylistId = playlistId.value
       toBeDeletedPlaylistItemIds.value.push(playlistItemId)
       videosWithPlaylistToUnset.value.push(videoId)
 
@@ -1606,7 +1721,8 @@ function removeVideoFromPlaylist(videoId, playlistItemId) {
         undoToastAbortController = new AbortController()
 
         const timeoutMs = 5000
-        const actualRemoveVideosTimeout = setTimeout(() => {
+        pendingRemovalTimeout = setTimeout(() => {
+          pendingRemovalTimeout = null
           removeToBeDeletedVideosSometimes()
         }, timeoutMs)
 
@@ -1614,9 +1730,12 @@ function removeVideoFromPlaylist(videoId, playlistItemId) {
           message: t('User Playlists.SinglePlaylistView.Toast["Video has been removed. Click here to undo."]'),
           time: timeoutMs,
           action: () => {
-            clearTimeout(actualRemoveVideosTimeout)
-            toBeDeletedPlaylistItemIds.value = []
-            videosWithPlaylistToUnset.value = []
+            clearTimeout(pendingRemovalTimeout)
+            pendingRemovalTimeout = null
+            // Removals an earlier toast already saves stay hidden
+            const saving = toBeDeletedPlaylistItemIds.value.map(id => savingPlaylistItemIds.has(id))
+            toBeDeletedPlaylistItemIds.value = toBeDeletedPlaylistItemIds.value.filter((_, index) => saving[index])
+            videosWithPlaylistToUnset.value = videosWithPlaylistToUnset.value.filter((_, index) => saving[index])
             undoToastAbortController = null
           },
           abortSignal: undoToastAbortController.signal,
@@ -1635,21 +1754,36 @@ function removeVideoFromPlaylist(videoId, playlistItemId) {
 }
 
 async function removeToBeDeletedVideosSometimes() {
-  if (isLoading.value) { return }
+  const removalPlaylistId = pendingRemovalPlaylistId
+  if (isLoading.value && removalPlaylistId === playlistId.value) { return }
   if (isVideoDragging.value) {
     removePendingVideosAfterDrag = true
     return
   }
 
-  if (toBeDeletedPlaylistItemIds.value.length > 0) {
+  // Create new non-reactive arrays to avoid Electron erroring about Proxy objects not being clonable
+  const playlistItemIds = []
+  const videoIds = []
+  toBeDeletedPlaylistItemIds.value.forEach((playlistItemId, index) => {
+    if (savingPlaylistItemIds.has(playlistItemId)) return
+    playlistItemIds.push(playlistItemId)
+    videoIds.push(videosWithPlaylistToUnset.value[index])
+  })
+
+  if (playlistItemIds.length > 0) {
+    for (const id of playlistItemIds) savingPlaylistItemIds.add(id)
+    // Videos removed while this batch saves get their own undo toast
+    clearTimeout(pendingRemovalTimeout)
+    pendingRemovalTimeout = null
+    undoToastAbortController?.abort()
+    undoToastAbortController = null
     pendingDeletionRemovalInProgress.value = true
 
     try {
       await store.dispatch('removeVideos', {
-        _id: playlistId.value,
-        // Create a new non-reactive array to avoid Electron erroring about Proxy objects not being clonable
-        playlistItemIds: [...toBeDeletedPlaylistItemIds.value],
-        videoIds: [...videosWithPlaylistToUnset.value],
+        _id: removalPlaylistId,
+        playlistItemIds,
+        videoIds,
       })
     } catch (e) {
       showToast({
@@ -1658,11 +1792,13 @@ async function removeToBeDeletedVideosSometimes() {
       })
       console.error(e)
     } finally {
-      pendingDeletionRemovalInProgress.value = false
-      toBeDeletedPlaylistItemIds.value = []
-      videosWithPlaylistToUnset.value = []
-      undoToastAbortController?.abort()
-      undoToastAbortController = null
+      for (const id of playlistItemIds) savingPlaylistItemIds.delete(id)
+      pendingDeletionRemovalInProgress.value = savingPlaylistItemIds.size > 0
+      // Both lists hold one entry per removed item, in the same order
+      const saved = new Set(playlistItemIds)
+      const pending = toBeDeletedPlaylistItemIds.value.map(id => !saved.has(id))
+      toBeDeletedPlaylistItemIds.value = toBeDeletedPlaylistItemIds.value.filter((_, index) => pending[index])
+      videosWithPlaylistToUnset.value = videosWithPlaylistToUnset.value.filter((_, index) => pending[index])
     }
   }
 }
@@ -1753,6 +1889,7 @@ onBeforeUnmount(() => {
   // A load scheduled just before leaving would otherwise fetch the playlist,
   // update subscription details and set the tab title for a disposed view.
   getPlaylistInfoDebounce.cancel()
+  flushPlaylistIndexSave()
   releasePlaylistPreloadUi()
   clearPlaylistPreloadComplete()
   removePlaybackSourceCacheChangeListener()
@@ -1771,7 +1908,9 @@ function cachePlaylistForWatchTransition(to) {
         totalVideoCount: videoCount.value,
         channelName: channelName.value,
         channelId: channelId.value,
-        items: availablePlaylistItems.value,
+        // In load order, as the watch page sorts them itself and an uploads
+        // list sorts oldest first by reversing it
+        items: filterAvailablePlaylistItems(shownPlaylistItems.value),
         sortOrder: isUserPlaylistRequested.value ? undefined : sortOrder.value,
         fetchedLocalPlaylistItemCount,
         continuationData: continuationData.value

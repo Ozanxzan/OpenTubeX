@@ -38,7 +38,7 @@ import { parseLocalCollaboratorItems, parseLocalVideoChannels } from '../video-c
 import { parseLocalVideoSummary } from '../video-summary'
 
 import { evaluatePlayerScript, generateContentPoToken, mintContentPoTokenFromAttestation, prewarmPlayerScriptEvaluator } from './local-api-platform'
-import { disableDirectPlayer, getDirectPlayerFallbackReason, isAgeRestrictedPlayability, isDirectPlayerEnabled } from './direct-player.js'
+import { getDirectPlayerFallbackReason, isAgeRestrictedPlayability, isDirectPlayerEnabled, recordDirectPlayerRefusal } from './direct-player.js'
 import { getVisionOsStreamsFallbackReason, isVisionOsStreamsEnabled } from './visionos-streams.js'
 import { classifyRequestFailure } from './requestDiagnostics.js'
 import { withoutNetworkRecovery } from '../networkRecovery.js'
@@ -286,6 +286,18 @@ export function parseLocalPlaylistPage(items, offset) {
     const video = parseLocalPlaylistVideo(item)
     return video == null ? [] : [{ ...video, index: offset + index }]
   })
+}
+
+// Keeps members-only videos, which the channel index counts, see src/channelIndex.js
+const { parseLocalPlaylistVideo: parseIndexedPlaylistVideo, parseLocalChannelVideos: parseIndexedChannelVideos } = createLocalFeedParsers(() => false, preferOriginalChannelNames)
+export { parseIndexedChannelVideos }
+
+/**
+ * A playlist page's videos for the channel index, including members-only ones.
+ * @param {import('youtubei.js').YT.Playlist['items']} items
+ */
+export function parseIndexedPlaylistPage(items) {
+  return items.flatMap(item => parseIndexedPlaylistVideo(item) ?? [])
 }
 
 /**
@@ -985,7 +997,7 @@ async function requestVisionOsStreams(videoId, fallbackReason = getVisionOsStrea
     }
     return { data, session, receivedAt: Date.now(), parsedInfo: null }
   } catch (error) {
-    console.warn(`Using the WEB streams for ${videoId}, as the visionOS request failed`, error)
+    console.warn('Using the WEB streams for %s, as the visionOS request failed', videoId, error)
     return null
   }
 }
@@ -1316,8 +1328,8 @@ async function loadWatchNext(videoId, requestNext, fetchFunc, language) {
  * @param {string} videoId
  * @param {(input, init) => Promise<Response>} fetchFunc
  * @param {import('googlevideo/protos').ReloadPlaybackContext | undefined} reloadPlaybackContext
- * @returns {Promise<{ session: import('youtubei.js').Session, player: import('youtubei.js').Player, playerResponse: any, poToken: string, nextRequest: Promise<any> } | { fallbackReason: string, sessionWide: boolean } | null>}
- *   `null` without an attestation. A `sessionWide` fallback is YouTube's answer, not a lost connection.
+ * @returns {Promise<{ session: import('youtubei.js').Session, player: import('youtubei.js').Player, playerResponse: any, poToken: string, nextRequest: Promise<any> } | { fallbackReason: string, refused: boolean } | null>}
+ *   `null` without an attestation. A `refused` fallback is YouTube's answer, not a lost connection.
  */
 async function requestDirectPlayer(videoId, fetchFunc, reloadPlaybackContext) {
   if (backgroundAttestation) return null
@@ -1364,12 +1376,12 @@ async function requestDirectPlayer(videoId, fetchFunc, reloadPlaybackContext) {
     const fallbackReason = getDirectPlayerFallbackReason(playerResponse)
     if (fallbackReason !== null) {
       abortController.abort()
-      return { fallbackReason, sessionWide: true }
+      return { fallbackReason, refused: true }
     }
     return { session, player, playerResponse, poToken, nextRequest }
   } catch (error) {
     abortController.abort()
-    return { fallbackReason: String(error?.message ?? error), sessionWide: classifyRequestFailure(error) === 'http' }
+    return { fallbackReason: String(error?.message ?? error), refused: classifyRequestFailure(error) === 'http' }
   }
 }
 
@@ -1805,7 +1817,7 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
 
   let direct = null
   let directFallback = null
-  if (lateWatchNext && isDirectPlayerEnabled() && shouldGeneratePoToken()) {
+  if (lateWatchNext && isDirectPlayerEnabled(id) && shouldGeneratePoToken()) {
     direct = await requestDirectPlayer(id, fetchFunc, reloadPlaybackContext)
     if (direct && 'fallbackReason' in direct) {
       directFallback = direct
@@ -1912,6 +1924,9 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
       // Recheck load validity after script setup before occupying the token queue.
       await ensurePlayerReady()
     }
+    // A page made for another variant of the player script still says whether
+    // YouTube asks to sign in, but its streams are requested for this script.
+    const pageStreams = !!pagePlayerResponse && (!!visionOsStreams || !!direct || pageStreamsFitPlayer(htmlExtracts.ytConfig, player))
     const pageAccount = pageTriesAccount
       ? await requestAccountPlayerResponse(id, pagePlayerResponse, player.signature_timestamp)
       : null
@@ -1947,7 +1962,8 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
         }
       }
     }
-    const playerResponse = pagePlayerResponse
+    // The account's streams replace the page's
+    const playerResponse = pageStreams || pageAccount
       ? { data: pagePlayerResponse }
       : await htmlExtracts.session.actions.execute('/player', {
           videoId: id,
@@ -2033,8 +2049,8 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
     englishPlayability = await useEnglishPlayabilityReason(info, id)
   }
   // A video that is unavailable either way says nothing about the direct requests
-  if (directFallback?.sessionWide && info.playability_status.status === 'OK') {
-    disableDirectPlayer(directFallback.fallbackReason)
+  if (directFallback?.refused && info.playability_status.status === 'OK') {
+    recordDirectPlayerRefusal(id, directFallback.fallbackReason)
   }
   // Call it once the playback data below is final, as the merge keeps it
   const getWatchNextPromise = () => {
@@ -2156,6 +2172,31 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
   const webAdEndTimeUnixMs = adEndTimeUnixMs
   /** @type {Promise<import('youtubei.js').Misc.Format[]> | null} */
   let legacyFormatsRequest = null
+  /**
+   * Requests the WEB legacy formats for the player script loaded here. The
+   * response's own preroll holds them back from when it arrives.
+   * @param {string | undefined} poToken
+   */
+  const requestWebLegacyFormats = async (poToken) => {
+    const response = await htmlExtracts.session.actions.execute('/player', {
+      videoId: id,
+      racyCheckOk: true,
+      contentCheckOk: true,
+      playbackContext: {
+        contentPlaybackContext: {
+          vis: 0,
+          splay: false,
+          lactMilliseconds: '-1',
+          signatureTimestamp: player.signature_timestamp
+        }
+      },
+      serviceIntegrityDimensions: { poToken }
+    })
+    return {
+      formats: new YT.VideoInfo([response], htmlExtracts.session.actions, cpn).streaming_data?.formats ?? [],
+      adEndTimeUnixMs: Date.now() + extractTotalAdTimeMilliseconds(response.data),
+    }
+  }
   if (usesVisionOsStreams) {
     const visionOsInfo = new YT.VideoInfo([{ data: visionOsStreams }], htmlExtracts.session.actions, cpn)
     info.streaming_data = visionOsInfo.streaming_data
@@ -2262,19 +2303,24 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
       ? () => {
           if (legacyFormatsRequest) return legacyFormatsRequest
           legacyFormatsRequest = (async () => {
-            const prerollEnd = new Promise(resolve => setTimeout(resolve, webAdEndTimeUnixMs - Date.now()))
             const poToken = contentPoToken ?? await requestWebStreamsToken?.()
             await ensurePlayerReady()
-            await decipherFormats(webLegacyFormats, player)
+            // The page's own formats need its variant of the player script
+            const { formats, adEndTimeUnixMs: formatsAdEndTimeUnixMs } =
+              playerResponse.data !== htmlExtracts.playerResponse || pageStreamsFitPlayer(htmlExtracts.ytConfig, player)
+                ? { formats: webLegacyFormats, adEndTimeUnixMs: webAdEndTimeUnixMs }
+                : await requestWebLegacyFormats(poToken)
+            const prerollEnd = new Promise(resolve => setTimeout(resolve, formatsAdEndTimeUnixMs - Date.now()))
+            await decipherFormats(formats, player)
             await prerollEnd
             if (poToken) {
-              for (const format of webLegacyFormats) {
+              for (const format of formats) {
                 const url = new URL(format.freeTubeUrl)
                 url.searchParams.set('pot', poToken)
                 format.freeTubeUrl = url.toString()
               }
             }
-            return webLegacyFormats
+            return formats
           })()
           // A failed token or decipher can be retried
           legacyFormatsRequest.catch(() => { legacyFormatsRequest = null })
@@ -2513,8 +2559,36 @@ export { parseLocalVideoCollaborators } from '../video-collaborators'
  * @param {{ signal?: AbortSignal }} [options]
  */
 export async function getLocalComments(id, sortBy = undefined, commentId = undefined, { signal } = {}) {
-  const innertube = await createLocalCommentsClient(undefined, { signal })
-  return setRequestLanguage(await innertube.getComments(id, sortBy, commentId), innertube.session.lang)
+  let response
+  const innertube = await createLocalCommentsClient(data => { response = data }, { signal })
+  // Only the comments page counts, not the session's responses
+  response = undefined
+  try {
+    return setRequestLanguage(await innertube.getComments(id, sortBy, commentId), innertube.session.lang)
+  } catch (error) {
+    // youtubei.js can't parse a page without any sections
+    if (isEmptyCommentsPage(response)) throw new EmptyCommentsPageError()
+    throw error
+  }
+}
+
+/**
+ * YouTube answers a comments request with an empty page where it shows no
+ * comments, as for videos it treats as private for signed-out viewers.
+ */
+export class EmptyCommentsPageError extends Error {
+  constructor() {
+    super('YouTube returned an empty comments page')
+    this.name = 'EmptyCommentsPageError'
+  }
+}
+
+/**
+ * Whether a raw comments response is a page without any sections, unlike an error response.
+ * @param {any} data
+ */
+function isEmptyCommentsPage(data) {
+  return !!data?.responseContext && !data.error && !data.onResponseReceivedEndpoints
 }
 
 /**
@@ -2617,6 +2691,19 @@ async function decipherFormats(formats, player) {
     // it breaks because the n param would get deciphered twice and then be incorrect
     format.freeTubeUrl = await format.decipher(player)
   }
+}
+
+/**
+ * Whether a watch page's stream URLs fit the player script loaded for it. Some
+ * sessions get a variant of the script, such as `player_es6_tcl`, with its own
+ * signature timestamp and URL transforms. youtubei.js only reads the default
+ * script, and googlevideo refuses the page's streams deciphered with that one.
+ * @param {object | undefined} ytConfig the page's config, which has its script's timestamp
+ * @param {import('youtubei.js').Player} player
+ */
+function pageStreamsFitPlayer(ytConfig, player) {
+  const pageTimestamp = Number(ytConfig?.STS)
+  return !(pageTimestamp > 0) || pageTimestamp === player.signature_timestamp
 }
 
 /**
@@ -2789,7 +2876,7 @@ export async function getLocalChannelVideos(id, safetyMode = false, signal) {
       if (result?.needsUploadsPlaylist) {
         try {
           const playlist = await innertube.getPlaylist(getChannelPlaylistId(result.channelId, 'videos', 'newest'))
-          result.videos = parseInRequestLanguage(innertube, () => parseLocalPlaylistVideos(playlist.items))
+          result.videos = parseInRequestLanguage(innertube, () => parseLocalPlaylistVideos(playlist.items, result.channelId))
         } catch (error) {
           if (!isLocalPlaylistAlertError(error)) throw error
         }
@@ -2810,7 +2897,7 @@ export async function getLocalChannelVideos(id, safetyMode = false, signal) {
       try {
         const playlist = await innertube.getPlaylist(getChannelPlaylistId(channelId, 'videos', 'newest'))
 
-        videos = parseInRequestLanguage(innertube, () => parseLocalPlaylistVideos(playlist.items))
+        videos = parseInRequestLanguage(innertube, () => parseLocalPlaylistVideos(playlist.items, channelId))
       } catch (error) {
         // If the channel doesn't exist, the API call to channel page above would have already failed,
         // so if we get an error that the playlist doesn't exist here, it just means that this artist topic channel
@@ -3597,6 +3684,7 @@ export async function getLocalCommunityPostComments(postId, channelId, sortBy, c
   innertube ??= await createLocalCommentsClient(undefined, { signal })
   const continuation = createPostCommentsContinuation(postId, channelId, sortBy === 'NEWEST_FIRST', commentId)
   const response = await innertube.actions.execute('/browse', { continuation })
+  if (isEmptyCommentsPage(response.data)) throw new EmptyCommentsPageError()
   return setRequestLanguage(new YT.Comments(innertube.actions, response.data), innertube.session.lang)
 }
 

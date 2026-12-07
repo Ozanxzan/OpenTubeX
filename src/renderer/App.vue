@@ -875,7 +875,7 @@ import { initializeHapticFeedback, lightHaptic } from './helpers/mobileHaptics'
 import { getWebViewHeapStatistics, startMemoryPressureMonitor } from './helpers/memoryPressure'
 import { collapseSeparators } from './helpers/menuSeparators'
 import { supportsYouTubeAccount } from './helpers/youtube-account-state'
-import { holdWindowedLists } from './helpers/windowedList'
+import { holdPageGesture } from './helpers/pageGestures'
 import WatchVideoDownloadPrompt from './components/WatchVideoDownloadPrompt/lazyWatchVideoDownloadPrompt'
 
 const SharedYoutubeLinkPrompt = defineAsyncComponent(() => import('./components/SharedYoutubeLinkPrompt/SharedYoutubeLinkPrompt.vue'))
@@ -926,13 +926,13 @@ const organizerSwipeActive = ref(false)
 const organizerPrewarming = ref(false)
 const pageSwipe = shallowRef(null)
 // The pages slide out of the viewport sideways, which must not evict their rows.
-let releasePageSwipeWindowedLists = null
+let releasePageSwipeGesture = null
 watch(() => pageSwipe.value !== null, swiping => {
   if (swiping) {
-    releasePageSwipeWindowedLists ??= holdWindowedLists()
+    releasePageSwipeGesture ??= holdPageGesture()
   } else {
-    releasePageSwipeWindowedLists?.()
-    releasePageSwipeWindowedLists = null
+    releasePageSwipeGesture?.()
+    releasePageSwipeGesture = null
   }
 }, { flush: 'sync' })
 let pageSwipePointer = null
@@ -1826,7 +1826,7 @@ async function initializeManagedExternalSoftware(requestedUpdates = null) {
 
   // An update replaces an outdated managed yt-dlp below
   const outdatedYtDlpReported = info.ytDlp.available && !binariesToUpdate.includes('yt-dlp') &&
-    notifyAboutOutdatedYtDlp(info.ytDlp.version, isCapacitor || store.getters.getYtDlpSource === 'managed')
+    notifyAboutOutdatedYtDlp(info.ytDlp.version, isCapacitor || info.ytDlp.source === 'managed')
   // The outdated warning already offers its update
   const notOffered = outdatedYtDlpReported ? ['yt-dlp'] : []
 
@@ -1972,7 +1972,7 @@ async function initializeManagedExternalSoftware(requestedUpdates = null) {
 }
 
 // The outdated yt-dlp version the user was last told about, with the minimum it
-// missed, so each one is reported once.
+// missed and its source, so each one is reported once.
 const OUTDATED_YT_DLP_NOTICE_KEY = 'outdatedYtDlpNotice'
 /** @type {AbortController | null} closes the outdated warning once it no longer applies */
 let outdatedYtDlpToast = null
@@ -1990,8 +1990,9 @@ function notifyAboutOutdatedYtDlp(version, managed) {
     return false
   }
   const minimum = minimumRecommendedYtDlpVersion(signedIn)
-  // Configuring cookies later raises the minimum, which is reported again
-  const notice = `${version} ${minimum}`
+  // Configuring cookies later raises the minimum, which is reported again, and
+  // switching the source changes the advice
+  const notice = `${version} ${minimum} ${managed ? 'managed' : 'system'}`
   if (localStorage.getItem(OUTDATED_YT_DLP_NOTICE_KEY) === notice) {
     return false
   }
@@ -1999,7 +2000,9 @@ function notifyAboutOutdatedYtDlp(version, managed) {
   outdatedYtDlpToast?.abort()
   outdatedYtDlpToast = new AbortController()
 
-  const message = t('Settings.External Software Settings.Outdated yt-dlp Template', { version, minimum })
+  const message = managed
+    ? t('Settings.External Software Settings.Outdated Managed yt-dlp Template', { version, minimum })
+    : t('Settings.External Software Settings.Outdated System yt-dlp Template', { version, minimum })
   const target = getSettingsNotificationTarget('external-software')
   showToast({
     message,
@@ -2030,12 +2033,13 @@ function notifyAboutOutdatedYtDlp(version, managed) {
           }
     ]
   })
-  recordNotification({
+  // Replaces the entry about an earlier version or source
+  removeOverNotifications(entry => entry.kind === 'tool-outdated').then(() => recordNotification({
     kind: 'tool-outdated',
     ...target,
     title: t('Settings.External Software Settings.External Software Settings'),
     body: message
-  })
+  }))
   return true
 }
 
@@ -2549,7 +2553,7 @@ onBeforeUnmount(() => {
     mobileLinkActionsLocked = false
   }
   tabletTabStripQuery.removeEventListener('change', handleTabletTabStripChange)
-  releasePageSwipeWindowedLists?.()
+  releasePageSwipeGesture?.()
   capacitorTabService?.dispose()
   removeCapacitorTabPreviews?.()
   removeCapacitorTabAvatars?.()
@@ -2574,6 +2578,8 @@ onBeforeUnmount(() => {
   platformFeedAutoRefresh.stop()
   stopTwitchLiveNotifications?.()
   stopRemovedVideoChecks?.()
+  stopChannelIndexCrawler?.()
+  stopInactiveChannelNotifications?.()
   stopCommentReplyNotifications?.()
   stopAndroidNotificationSuppressions?.()
   clearInterval(historyCleanupTimer)
@@ -2750,8 +2756,28 @@ let stopCommentReplyNotifications = null
 let commentReplyNotificationsLoading = false
 let stopAndroidNotificationSuppressions = null
 let stopRemovedVideoChecks = null
+let stopChannelIndexCrawler = null
+let stopInactiveChannelNotifications = null
 watch(dataReady, (ready) => {
+  if (ready && stopInactiveChannelNotifications === null) {
+    // Notifies about channels that stopped uploading, see helpers/inactiveChannelNotifications.js
+    stopInactiveChannelNotifications = () => {}
+    import('./helpers/inactiveChannelNotifications')
+      .then(({ startInactiveChannelNotifications }) => {
+        if (!appUnmounted) stopInactiveChannelNotifications = startInactiveChannelNotifications()
+      })
+      .catch(error => console.error('Failed to start inactive channel notifications', error))
+  }
   if (ready && stopTwitchLiveNotifications === null) stopTwitchLiveNotifications = startTwitchLiveNotifications()
+  if (ready && stopChannelIndexCrawler === null) {
+    // Indexes the subscribed channels while the setting is on, see helpers/channelIndexCrawler.js
+    stopChannelIndexCrawler = () => {}
+    import('./helpers/channelIndexCrawler')
+      .then(({ startChannelIndexCrawler }) => {
+        if (!appUnmounted) stopChannelIndexCrawler = startChannelIndexCrawler(store)
+      })
+      .catch(error => console.error('Failed to start the channel indexer', error))
+  }
   if (ready && process.env.IS_ELECTRON && stopRemovedVideoChecks === null) {
     // Checks the videos that disappeared from subscription feeds, see the main process' removedVideos.js
     stopRemovedVideoChecks = () => {}
@@ -3407,11 +3433,13 @@ const commandPaletteVideoSources = computed(() => ({
   downloads: store.getters.getYtDlpDownloads,
   queue: store.getters.getWatchQueue,
   group: t('CommandPalette.Groups.Local Videos'),
+  subscriptionGroup: t('Subscriptions.Subscriptions'),
   sources: {
     history: t('History.History'),
     playlists: t('Playlists'),
     downloads: t('Settings.Download Settings.Download Settings'),
     queue: t('Video.Queue'),
+    unlisted: t('Video.Unlisted'),
   },
   playLibraryVideo: playLibraryVideoFromCommandPalette,
   playDownloadedVideo: playDownloadedVideoFromCommandPalette,
@@ -4994,6 +5022,21 @@ async function openMobileContextLink(newTab) {
   handleExternalLink(href)
 }
 
+const MOUSE_NAVIGATION_LAYER_SELECTOR = [
+  'dialog[open]',
+  '.prompt',
+  '.commandPaletteBackdrop',
+  '.tabOrganizerBackdrop',
+  '.tutorialOverlay',
+  '.mobileLinkActionsBackdrop',
+  // Popups that open outside the window they belong to, such as Settings
+  '.selectDropdownPanel',
+  '.dropdownLayer',
+  '.ft-input-component .list',
+  '.colorPickerPopover',
+  '.contextMenu',
+].join(',')
+
 /**
  * @param {PointerEvent} event
  */
@@ -5019,8 +5062,23 @@ function handleAuxClick(event) {
   // double dispatch seen with mousedown/mouseup for these buttons.
   // The web build has no logical tabs and the browser's own history still
   // works there, so those buttons are left alone.
+  // The settings window handles the buttons itself, see handleSettingsAuxClick.
   if (process.env.IS_ELECTRON && (event.button === 3 || event.button === 4)) {
     event.preventDefault()
+
+    // Modal layers and popups cover the page, so moving its tab would go
+    // unseen. Back closes the layer under the pointer as Escape does instead.
+    if (event.target instanceof Element && event.target.closest(MOUSE_NAVIGATION_LAYER_SELECTOR)) {
+      if (event.button === 3) {
+        event.target.dispatchEvent(new KeyboardEvent('keydown', {
+          key: 'Escape',
+          code: 'Escape',
+          bubbles: true,
+          cancelable: true,
+        }))
+      }
+      return
+    }
 
     const tabId = activeTabId.value
     if (tabId != null) {

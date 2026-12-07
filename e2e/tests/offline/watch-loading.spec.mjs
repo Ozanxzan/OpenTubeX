@@ -3,7 +3,7 @@ import path from 'node:path'
 
 import { test, expect, goTo, sel, repoRoot, setWindowSize } from '../../helpers/app.mjs'
 import { activeTab, openCaptionLanguages, openMockedVideo, openPlayerOptions, waitForPlayback } from '../../helpers/player.mjs'
-import { DEMO_MEDIA_MIME_TYPE, DEMO_MEDIA_URL, POST_LIVE_AUDIO_URL, POST_LIVE_VIDEO_URL, demoPlayerResponse, routePostLiveMedia } from '../../helpers/media.mjs'
+import { DEMO_MEDIA_MIME_TYPE, DEMO_MEDIA_URL, POST_LIVE_AUDIO_URL, POST_LIVE_VIDEO_URL, demoPlayerResponse, routePostLiveMedia, routeWatchPageHtml } from '../../helpers/media.mjs'
 import { mockPlayableWatchPage, watchHistoryEntry, watchViewHandle } from '../../helpers/watch.mjs'
 
 const videoId = 'jNQXAC9IVRw'
@@ -423,7 +423,7 @@ test.describe('local player request concurrency', () => {
     }
   })
 
-  test('loads the watch page instead when YouTube refuses the direct request, for the rest of the session', async ({ app, page }) => {
+  test('loads the watch page instead when YouTube refuses the direct requests of two videos', async ({ app, page }) => {
     await mockPlayableWatchPage(app, page)
     await stubAttestation(app.electronApp)
     const watchPages = await routeDirectPlayer(page, () => ({
@@ -432,10 +432,13 @@ test.describe('local player request concurrency', () => {
     await openMockedVideo(page)
     await expect(page.locator('.errorMessage')).not.toBeVisible()
     expect(watchPages).toHaveLength(1)
+    // YouTube can refuse a single video, so the next one still tries the direct request
     await openMockedVideo(page, 'dQw4w9WgXc')
     expect(watchPages).toHaveLength(2)
-    // The second video doesn't try the direct request again
-    expect(await app.electronApp.evaluate(() => globalThis.mintedTokenVideoIds)).toEqual(['jNQXAC9IVRw'])
+    await openMockedVideo(page, 'aqz-KE-bpKQ')
+    expect(watchPages).toHaveLength(3)
+    // After the second refusal, the third video doesn't try it
+    expect(await app.electronApp.evaluate(() => globalThis.mintedTokenVideoIds)).toEqual(['jNQXAC9IVRw', 'dQw4w9WgXc'])
   })
 
   /**
@@ -463,7 +466,7 @@ test.describe('local player request concurrency', () => {
     return visionOsRequests
   }
 
-  test('plays the WEB streams for the rest of the session when googlevideo refuses the visionOS streams', async ({ app, page }) => {
+  test('plays the WEB streams for a while when googlevideo refuses the visionOS streams', async ({ app, page }) => {
     await mockPlayableWatchPage(app, page)
     const visionOsRequests = await routeVisionOsPlayer(page, videoId => {
       const url = itag => `https://rr1---sn-opentubex-visionos.googlevideo.com/videoplayback?id=${videoId}&itag=${itag}&c=VISIONOS`
@@ -596,9 +599,9 @@ test.describe('local player request concurrency', () => {
       if (request.url().startsWith(DEMO_MEDIA_URL)) legacyRequests.push(request.url())
     })
 
+    // Playback has started. The demo streams are short, and a slow machine must
+    // not play them to their end before the switch.
     const video = await openMockedVideo(page)
-    await expect.poll(() => video.evaluate(element => !element.paused && element.readyState >= 2)).toBe(true)
-    // The demo streams are short, and a slow machine must not play them to their end before the switch
     await video.evaluate(element => element.pause())
     await page.getByRole('button', { name: 'Change Media Formats' }).click()
     await page.getByRole('dialog', { name: 'Change Media Formats' })
@@ -608,6 +611,49 @@ test.describe('local player request concurrency', () => {
     // The WEB stream needs the token that the visionOS streams skipped
     expect(new URL(legacyRequests[0]).searchParams.get('pot')).toBe('test-po-token')
     await expect.poll(() => video.evaluate(element => element.paused && element.readyState >= 2)).toBe(true)
+  })
+
+  test('requests streams for the loaded player script instead of using those of a watch page with another variant of it', async ({ app, page }) => {
+    await mockPlayableWatchPage(app, page)
+    // Some sessions get a variant of the player script, whose stream URLs only its own transforms fit
+    const pageMediaHost = 'rr1---sn-opentubex-variant.googlevideo.com'
+    const pagePlayerResponse = demoPlayerResponse('jNQXAC9IVRw')
+    pagePlayerResponse.streamingData.formats[0].url = `https://${pageMediaHost}/videoplayback?itag=43&n=variant`
+    await routeWatchPageHtml(page, { signatureTimestamp: 1, playerResponse: pagePlayerResponse })
+    const requests = []
+    page.on('request', request => {
+      if (request.url().includes('/youtubei/v1/player')) requests.push(request.postDataJSON().context.client.clientName)
+      else if (new URL(request.url()).hostname === pageMediaHost) requests.push('page streams')
+    })
+
+    await openMockedVideo(page)
+    expect(requests).toContain('WEB')
+    expect(requests).not.toContain('page streams')
+  })
+
+  test('requests the WEB legacy formats for the loaded player script when the watch page uses another variant of it', async ({ app, page }) => {
+    await mockPlayableWatchPage(app, page)
+    await routePlayableVisionOsStreams(page)
+    const pageMediaHost = 'rr1---sn-opentubex-variant.googlevideo.com'
+    const pagePlayerResponse = demoPlayerResponse('jNQXAC9IVRw')
+    pagePlayerResponse.streamingData.formats[0].url = `https://${pageMediaHost}/videoplayback?itag=43&n=variant`
+    await routeWatchPageHtml(page, { signatureTimestamp: 1, playerResponse: pagePlayerResponse })
+    const legacyRequests = []
+    page.on('request', request => {
+      const url = new URL(request.url())
+      if (request.url().startsWith(DEMO_MEDIA_URL)) legacyRequests.push('fresh')
+      else if (url.hostname === pageMediaHost) legacyRequests.push('page')
+    })
+
+    // Playback has started. The short demo streams must not end before the switch.
+    const video = await openMockedVideo(page)
+    await video.evaluate(element => element.pause())
+    await page.getByRole('button', { name: 'Change Media Formats' }).click()
+    await page.getByRole('dialog', { name: 'Change Media Formats' })
+      .getByRole('button', { name: /Use Legacy Formats/ }).click()
+
+    await expect.poll(() => legacyRequests.length).toBeGreaterThan(0)
+    expect(legacyRequests).not.toContain('page')
   })
 
   test('keeps the visionOS streams when fresh ones play after googlevideo refused a stream', async ({ app, page }) => {
@@ -1121,7 +1167,9 @@ test.describe('local player request concurrency', () => {
       // Once the buffered part has played, the next segment request gets this
       // error. The demo file is buffered whole, so it is reported directly.
       const watch = await watchViewHandle(page)
-      // The WEB legacy formats expire with the first streams
+      // The WEB legacy formats expire with the first streams. They come with the
+      // late metadata, which waits until playback starts.
+      await expect.poll(() => watch.evaluate(view => view.legacyFormatAvailable)).toBe(true)
       expect(await watch.evaluate(view => view.prepareLegacyFormats())).toBe(true)
       await watch.evaluate(view => view.handlePlayerError({
         code: 1001,

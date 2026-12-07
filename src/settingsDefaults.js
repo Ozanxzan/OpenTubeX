@@ -277,7 +277,7 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     // Devices whose watch time counts toward the daily limit: 'all' | 'local'
     dailyWatchTimeLimitDevices: 'all',
     dailyShortsLimit: 0,
-    // 'remind' | 'pause'
+    // 'remind' | 'pause' | 'fit' (only start videos that fit in the time left and let them finish)
     dailyLimitAction: 'pause',
     breakReminderInterval: 0,
     // 'remind' | 'pause'
@@ -508,6 +508,11 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     userPlaylistSortOrder: 'date_added_descending',
     useRssFeeds: false,
     fastSubscriptionRefresh: false,
+    // Whether channel pages, playlists, and feed refreshes save what they load to the channel index
+    saveChannelData: false,
+    indexSubscribedChannels: false,
+    // Days without uploads after which channels and feeds count as inactive and get a notification, 0 for none
+    inactiveChannelNotificationDays: 0,
     includeSubscriptionCollaborations: true,
     useReturnYouTubeDislikes: false,
     returnYouTubeDislikesUrl: 'https://ryd-proxy.kavin.rocks',
@@ -558,6 +563,8 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     screenshotFolderPath: '',
     screenshotFilenamePattern: '%Y%M%D-%H%N%S',
     enableTimestampNotes: false,
+    // { id, videoId, externalUrl, title, channelName, thumbnail, seconds, text, createdAt, updatedAt }
+    timestampNotes: [],
     obsidianVault: '',
     highlightChangedSettings: true,
     showPerformanceImpactIndicators: false,
@@ -573,6 +580,7 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     enableTwitchPage: true,
     rssHubInstance: '',
     showNewSubscriptionFeedIndicators: false,
+    pinSubscriptionsHeader: true,
     newSubscriptionFeedView: 'tabbed',
     newSubscriptionFeedSortBy: 'newest',
     // Excluded rather than included types, so the New feed shows new types by default

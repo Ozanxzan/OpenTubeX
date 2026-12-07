@@ -300,6 +300,8 @@ Subscriptions:
       No Results: ポッドキャストが見つかりません。
       Results: 見つかったポッドキャスト
       Follow Podcast: "{podcast} をフォロー"
+    Latest Item: '最新の項目: {time}'
+    Inactive Notification: フォロー中の {count} 件のフィードに {period}間新しい項目がありません
   Platforms:
     Tab: プラットフォーム
     Platform: プラットフォーム
@@ -1150,7 +1152,7 @@ Settings:
     Ask Before Preloading Large Playlists: "大きな再生リストを先読みする前に確認"
     Timestamp Notes:
       Enable: "タイムスタンプメモを有効にする"
-      Obsidian Vault: Obsidian の保管庫
+      Show Notes: 'メモを表示'
     Double-Tap With Two Fingers to Skip Chapters: "2本指でダブルタップしてチャプターを移動"
     Player Controls:
       Audio: 音声
@@ -1279,7 +1281,8 @@ Settings:
       System: システム（PATHまたはカスタムパス）
       Managed: OpenTubeXで管理
     Detected Version Template: '検出したyt-dlpのバージョン: {version}'
-    Outdated yt-dlp Template: 'yt-dlp {version} は古いバージョンです。{minimum} 以降に更新しないと、YouTube の動画を再生できない場合があります。'
+    Outdated Managed yt-dlp Template: 'yt-dlp {version} は古いバージョンです。yt-dlp によるダウンロードや再生が正しく動作しない場合があります。{minimum} 以降に更新してください。'
+    Outdated System yt-dlp Template: 'システムの yt-dlp {version} は古いバージョンです。yt-dlp によるダウンロードや再生が正しく動作しない場合があります。{minimum} 以降に更新するか、ソースを「OpenTubeXで管理」に切り替えて OpenTubeX が更新できるようにしてください。'
     Managed Not Downloaded: yt-dlpはまだダウンロードされていません。下のボタンをクリックしてダウンロードしてください。
     System yt-dlp Missing Warning: システムにyt-dlpが見つかりません。インストールするか、下でカスタムパスを指定するか、入手元を「OpenTubeXで管理」に変更してください。
     Download yt-dlp: yt-dlpをダウンロード
@@ -1399,7 +1402,7 @@ Settings:
     Clear Session Search Cache Confirmation: セッションの検索キャッシュを消去しますか？
     Session Search Cache Effect: キャッシュした検索結果ページは破棄されます。保存済みの検索履歴は変更されません。
     HTTP Cache: "ネットワークキャッシュ"
-    HTTP Cache Description: Electronはネットワーク応答をディスクに保存し、同じデータを再ダウンロードせずに読み込めるようにします。このキャッシュは必要に応じてOpenTubeXが再作成します。
+    HTTP Cache Description: "繰り返しのリクエストを速く読み込むためにディスクに保存されたネットワーク応答です。必要に応じて OpenTubeX が再作成します。"
     Managed By Electron: Electronが管理
     Clear HTTP Cache: "ネットワークキャッシュを消去"
     Clear HTTP Cache Confirmation: "ネットワークキャッシュを消去しますか？"
@@ -1441,10 +1444,17 @@ Settings:
     Playlists Description: プレイリスト名、説明、保存済み動画を保存します。
     Playlists Effect: すべてのプレイリストと保存済み動画の一覧が完全に削除されます。ダウンロード済みのメディアファイルは残ります。
     Settings And Sessions: 設定、タブセッション、リマインダー
-    Settings And Sessions Description: アプリの設定、復元可能なタブ、ライブ配信のリマインダーを保存します。内容の確認やバックアップはプロフィールディレクトリを開いて行ってください。このページからは削除できません。
+    Settings And Sessions Description: "アプリの設定、復元可能なタブ、ライブ配信のリマインダー。確認やバックアップはプロフィールディレクトリを開いて行ってください。"
     Cleanup Complete: ストレージのクリーンアップが完了しました
     Cleanup Failed: ストレージのクリーンアップに失敗しました
+    Channel Index: 保存済みチャンネル
+    Channel Index Description: '{channels}の詳細、動画、再生リスト、投稿です。オフラインでの利用と検索のために、チャンネルページ、再生リスト、登録チャンネルの更新から保存されています。'
+    Clear Channel Index: 保存済みチャンネルを消去
+    Clear Channel Index Confirmation: 保存済みチャンネルを消去しますか？
+    Channel Index Effect: チャンネルページはオフラインで開けなくなり、再び保存されるまでコマンドパレットで登録チャンネルの動画が見つからなくなります。登録チャンネルは変更されません。
   Subscription Settings:
+    Advanced: 詳細設定
+    Pin Header While Scrolling: "スクロール中にページのヘッダーを固定"
     Open Profile Manager: プロファイル管理を開く
     Refresh These Feeds Together: "これらのフィードをまとめて更新"
     Show in New Content Feed: "新着コンテンツのフィードに表示"
@@ -1475,6 +1485,9 @@ Settings:
     Keep Removed Videos For: 消えた動画の保持期間
     Show Removed Videos: 消えた動画を表示
     Check Older Videos: 古い動画を確認
+    Save Channel Data: "チャンネルのデータを保存"
+    Index Subscribed Channels: 登録チャンネルをバックグラウンドで保存
+    Notify About Inactive Channels: アップロードのないチャンネルを通知
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "検索とおすすめで視聴済みの動画を非表示"
     Hide Full Screen Video Title: 全ウィンドウ表示・全画面表示で動画タイトルを非表示
@@ -1500,6 +1513,7 @@ Settings:
       When a Limit Is Reached: "上限に達したとき"
       Remind Me: "リマインドする"
       Pause Playback: "再生を一時停止"
+      Only Play Videos That Fit: "収まる動画のみ再生"
       Take a Break Reminder: "休憩リマインダー"
       Every: "{duration}ごと"
       Bedtime Reminder: "就寝時間リマインダー"
@@ -2103,10 +2117,17 @@ Channel:
     Correct: "正解"
     Incorrect: "不正解"
     Post Load Error: 投稿を読み込めませんでした。
+    Search Posts: 投稿を検索
   Show refresh errors: "更新エラーを表示"
   Track removed videos: 消えた動画を追跡
   Tab Load Error: このタブを読み込めませんでした。
+  Saved Copy: このチャンネルを読み込めませんでした。{date} に保存されたコピーを表示しています。
+  Playlists:
+    Sort Types:
+      Most Videos: 動画が多い順
+      Fewest Videos: 動画が少ない順
 Video:
+  Stream Uptime: 配信時間
   RegionRestricted: 'この動画はお住まいの国では視聴できません。'
   RegionRestrictedAvailableIn: 'この動画はお住まいの国では視聴できません。視聴できる国：{countries}'
   Live videos cannot be marked as watched: 'ライブ配信と公開予定の動画は、終了するまで視聴済みにできません'
@@ -2376,7 +2397,7 @@ Video:
       ContributionStatsError: 貢献の統計を取得できません。更新してください。
       ContributionStatsNoUserId: 区間を送信するか、SponsorBlockユーザーIDをインポートすると貢献の統計を表示できます。
       Submissions: 送信数
-      Segments: 区間数
+      Skips: スキップ回数
       TimeSaved: 節約した時間
       AutoSkipEnabled: 区間を自動的にスキップ
       AutoSkipOn: 'オン'
@@ -2445,12 +2466,9 @@ Video:
       Error: "字幕ファイルを読み込めませんでした。SRT または WebVTT ファイルを選択してください。"
     Timestamp Notes:
       Take Note: タイムスタンプメモを取る
+      Add Marker: マーカーを追加
       Note at {time}: '{time} のメモ'
       Note: メモ
-      Add to Obsidian: Obsidian に追加
-      Copy as Markdown: Markdown としてコピー
-      Copied: メモを Markdown としてコピーしました
-      Obsidian Failed: Obsidian を開けませんでした
     Hide Video: 動画を非表示
   External Media:
     Open Local Network Link: "{url} を開きますか？このリンクはこのコンピューターまたはローカルネットワークを指しています。"
@@ -2495,6 +2513,7 @@ Video:
   Muted Duration: ミュート：{duration}
   Video Title Unavailable: 動画のタイトルを取得できません
 Playlist:
+  Sort Loading Progress: "並べ替えのために動画を読み込み中: {total} 本中 {loaded} 本"
   Playlist Already Preloaded: "プレイリストのすべての動画は先読み済みです"
   Playlist Preload Progress: "動画を先読み中: {requested} 本中 {completed} 本"
   Close Playlist: プレイリストを閉じる
@@ -2716,6 +2735,7 @@ Comments:
   Reload Comments: コメントを再読み込み
   Reply Count: '{replyCount}件の返信'
   YouTube did not provide advertised replies: YouTubeではこのコメントに返信があると表示されていますが、返信を取得できませんでした。削除または非表示になっている可能性があるため、返信ボタンを削除しました。
+  YouTube did not return comments: "YouTube からコメントが返されませんでした。しばらくしてからもう一度お試しください。"
   Pinned by you: 自分が固定
   A reply is pinned: 返信が固定されています
   Filter loaded comments: 読み込み済みのコメントを絞り込む
@@ -2752,12 +2772,12 @@ Description:
 Tooltips:
   YouTube Account Settings:
     Watch Posted Comments: "ここで投稿したコメントは、コメント設定で返信通知がオンになっている間、自動的に返信が監視されます。"
-    Add to YouTube Watch History: "再生した動画は YouTube の視聴履歴に追加され、YouTube のおすすめに反映されます。YouTube で履歴が一時停止されている間は何も追加されません。"
+    Add to YouTube Watch History: "再生した動画を YouTube の視聴履歴に追加し、おすすめに反映させます。YouTube で履歴が一時停止されている場合は追加しません。"
     YouTube Watch History: "このチャンネルで視聴した動画を、すべてのデバイスで YouTube に保存するかどうかを設定します。オフにすると、YouTube の視聴履歴が一時停止されます。"
     Rate Videos: "動画と投稿に高評価と低評価のボタンを表示します。評価を表示するため、開いた動画はすべてアカウントを使って YouTube で照会されます。そのため、再生履歴に追加されない場合でも、どの動画を開いたかが YouTube に伝わります。投稿の評価は照会されないため、ここで付けた評価だけが表示されます。"
-    Sync Subscriptions: "YouTube で登録したチャンネルは「すべてのチャンネル」に追加され、YouTube で登録解除したチャンネルはすべてのプロファイルから削除されます。ここで「すべてのチャンネル」でチャンネル登録または登録解除すると、YouTube でも同じ操作が行われます。"
+    Sync Subscriptions: "「すべてのチャンネル」と YouTube の登録チャンネルを双方向に同期します。YouTube で登録解除すると、すべてのプロファイルからそのチャンネルが削除されます。"
     Sync Playlists: "YouTube の再生リスト、「後で見る」、「高く評価した動画」が「あなたの再生リスト」に表示され、ここで加えた変更は YouTube にも反映されます。これらは他のデバイスに同期されず、すべての再生リストのエクスポートやデータのバックアップにも含まれません。この設定をオフにするかログアウトするときに、通常の再生リストとしてこのデバイスに残すことができます。どちらの場合も YouTube からは削除されません。"
-    Play With Account: "IP ブロック、「ロボットではありません」の確認、年齢制限などの理由で YouTube がログインなしでの動画の再生を拒否した場合、OpenTubeX はアカウントでの再試行を提案する代わりに、すぐにお使いのアカウントで再度リクエストします。その際、再生履歴に追加されない場合でも、これらの動画のうちどれを再生したかが YouTube に伝わります。"
+    Play With Account: "年齢制限付きなど、ログインなしでは YouTube がブロックする動画を、すぐにお使いのアカウントで再試行します。再生したことは YouTube に伝わります。"
   General Settings:
     Translate Automatically: "翻訳のたびに YouTube へリクエストが送信されます。自動で翻訳するとリクエストが大幅に増えるため、YouTube がお使いの接続からのリクエストを一時的に制限する可能性が高くなります。"
     Invidious Instance Credentials: 'インスタンスがユーザー名とパスワードを求める場合にのみ必要です。この端末にのみ保存され、このインスタンスにのみ送信されます。'
@@ -2800,7 +2820,7 @@ Tooltips:
     Notifications: ライブ配信、新しいアップロード、自動ダウンロードを OpenTubeX がどのように通知するかを選択します。「システムとアプリ内」では、OpenTubeX を使用中はアプリ内に、それ以外はシステム通知として表示され、ベルに保存されます。「オフ」では通知の設定項目も非表示になります。
     Ignore System Haptics Setting: Android の設定でタッチ操作時のフィードバックがオフでも、長押しやジェスチャーで振動します。
     Share Menu Playlist: システムの共有メニューの再生リスト項目は、動画をこの再生リストに保存します。
-    Content Language: YouTube が動画のタイトルと説明を翻訳する言語（翻訳がある場合）で、日付や回数の表示にも使われます。ローカル API のみに適用されます。
+    Content Language: "YouTube が翻訳済みのタイトルと説明、日付、回数に使用する言語です。ローカル API のみ。"
     Untranslated Languages: 「読める言語」では、ほかの言語の動画のタイトル、説明、チャプターとチャンネルの説明はYouTubeの翻訳のまま表示します。読める言語とは、アプリの表示言語、コンテンツの言語、「翻訳」で追加した言語です。動画の言語は、YouTubeが示している場合は音声から判断し、それ以外の場合はテキストから検出します。チャンネル名は常に元のテキストのままです。
     Platforms You Use: OpenTubeX は、チェックしたプラットフォームでのみ検索、チャンネルページ、フォローを提供します。ほかのプラットフォームでフォローしているチャンネルは保存されたままで、そのプラットフォームを再びチェックすると戻ります。YouTube は常にオンのままです。
   Proxy Settings:
@@ -2823,7 +2843,7 @@ Tooltips:
     Autoplay Next Short: 有効にすると、ショート動画が終わったときにフィードの次のショート動画を再生します。最後のショート動画や、コメントなどのパネルを開いているショート動画では、代わりに「ショート動画をループ再生」の設定に従います。
     Enable Video Zoom: プレーヤーの設定メニューにズーム操作を表示し、キーボードショートカットとパン操作を有効にします。
     Enable Seek History: アプリを閉じるまで、各動画でどこからジャンプしたかを記憶します。プレーヤーの設定メニューにシーク履歴の一覧を表示し、キーボードショートカットを有効にします。
-    Voice-over Translation: 翻訳を要求すると、動画ID、長さ、選択した言語を非公式のYandex吹き替え翻訳サービスへ送信します。既定では無効です。
+    Voice-over Translation: "翻訳を要求すると、動画 ID、長さ、選択した言語を非公式の Yandex 吹き替え翻訳サービスへ送信します。"
     Hold to Speed Up: プレーヤー上でスペースキーまたはマウスの左ボタンを長押しすると、一時的に現在の再生速度に選択した倍率を掛けて再生します。
     Ambient Mode: 動画の色をプレーヤー周辺の領域になじませます。
     Parallel Segment Loading: |
@@ -2836,8 +2856,7 @@ Tooltips:
     Ignore System Rotation Lock for Fullscreen: Androidの自動回転がオフでも、端末を実際に回転させることで全画面表示の開始と終了を切り替えます。
     Keep Status Bar Hidden in Fullscreen: "画面の端からスワイプしたときだけステータスバーを表示し、少し経つと再び非表示にします。プレーヤーをタップしても表示されなくなります。"
     Ask Before Preloading Large Playlists: "{count} 本を超える動画を含む再生リストのすべての動画を先読みする前に確認します。"
-    Enable Timestamp Notes: "動画を一時停止し、現在の位置へのリンクを含むメモを開くプレーヤーボタンと N ショートカットを追加します。メモは Markdown としてコピーするか、デスクトップでは Obsidian に追加できます。"
-    Obsidian Vault: タイムスタンプメモに使用する Obsidian の保管庫の名前。設定すると、メモを Obsidian に追加できます。各動画のメモは、保管庫の新規ノート用フォルダー内にある、動画名を付けたノートにまとめられます。
+    Enable Timestamp Notes: "動画を一時停止し、現在の位置へのリンクを含むメモを開くプレーヤーボタンと N ショートカット、および一時停止せずに現在の位置を保存して後からメモを追加できる「マーカーを追加」ボタンと Shift+M ショートカットを追加します。メモページでは動画ごとにメモがまとめられ、編集、Markdown としてのコピー、ファイルへの保存、デスクトップでの Obsidian への追加ができます。"
     Double-Tap With Two Fingers to Skip Chapters: "動画の右側を2本指でダブルタップすると次のチャプターへ、左側をダブルタップすると現在のチャプターの先頭へ移動します。チャプター開始から3秒以内は、左側で代わりに前のチャプターへ移動するため、繰り返すとチャプターを順にさかのぼれます。"
     Auto Select Dubs: 動画の元の音声が読めない言語の場合、読める言語の吹き替えがあればそれを再生します。読める言語とは、アプリの表示言語、コンテンツの言語、「翻訳」で追加した言語です。プレーヤーでは引き続きほかのオーディオ トラックを選択できます。
   Download Settings:
@@ -2861,18 +2880,19 @@ Tooltips:
     Hide Watched in Search and Recommendations: "検索結果、再生ページの「次の動画」、ホームの YouTube のおすすめから視聴済みの動画を非表示にします。自動再生でもスキップされます。"
     Hide Playlist Stats: 再生リストのページで動画数、視聴回数、最終更新日、合計再生時間を非表示にします。
     Count Watch Time From: "「すべてのデバイス」は、視聴統計を同期しているすべてのデバイスをカウントします。「このデバイス」は、ここで視聴した分だけをカウントします。"
-    When a Limit Is Reached: "「再生を一時停止」では、15分追加するか、今日は上限を無視できます。設定のパスワードを設定している場合、上限を引き上げられるのは設定画面だけです。"
+    When a Limit Is Reached: "「再生を一時停止」では、15分追加するか、今日は上限を無視できます。「収まる動画のみ再生」では、上限を超える動画は開始せず、再生中の動画は最後まで再生されますが、ライブ配信とループ再生中の動画は引き続き一時停止されます。設定のパスワードを設定している場合、上限を引き上げられるのは設定画面だけです。"
     Grayscale: "アプリをグレースケールで表示し、注意を引きにくくします。「就寝時間中」は就寝時間リマインダーのスケジュールに従います。"
     Apply Grayscale To: "「動画と画像」では、インターフェースの色はそのままで、動画、サムネイル、アバターなどのコンテンツをグレーにします。「ダウンロードしていない動画と画像」では、ダウンロード済みの動画もカラーのまま表示します。"
     Daily Watch Time Limit: "視聴統計を同期しているすべてのデバイスで今日視聴した時間を、ショート動画も含めてカウントします。"
     Daily Shorts Limit: "このデバイスで今日視聴したショート動画をカウントします。"
     Take a Break Reminder: "この時間だけ視聴すると動画を一時停止します。10分以上視聴を中断すると、カウントは最初からやり直しになります。"
     Bedtime Reminder: "開始時刻から終了時刻までの間、動画を一時停止して視聴をやめるようリマインドします。"
-    Shorten View Counts: YouTubeですでに丸められた視聴回数、コメント数、コメントの高評価数を、14,000ではなく14Kのように省略表示します。正確な数値は常に省略せず表示します。
+    Shorten View Counts: "YouTube がすでに丸めた数値を、14,000 ではなく 1.4万 のように省略表示します。正確な数値は省略せず表示します。"
     Blocked Items: 「非表示」は下のリストに一致する動画、再生リスト、チャンネルを取り除きます。「ぼかす」は表示するまでぼかして表示します。「表示」はリストを無視します。
     Show Watch Dates: 動画一覧で、視聴済みの動画の下に最後に視聴した日時を表示します。
-    Minimum Views in Search Results: 視聴回数がこれより少ない動画を検索結果から非表示にし、その分の結果を追加で読み込みます。視聴回数が不明な動画、ライブ配信、今後のプレミア公開、チャンネル、再生リストは表示されたままです。
+    Minimum Views in Search Results: "視聴回数がこれより少ない動画を検索結果から非表示にします。ライブ配信、今後のプレミア公開、視聴回数のない動画は表示されたままです。"
   Subscription Settings:
+    Pin Header While Scrolling: "スクロール中も、登録チャンネルページのタブとグループを上部に表示したままにします。スマートフォンでは、下にスクロールすると隠れます。"
     Refresh These Feeds Together: "チェックしたフィードのいずれかを更新すると、チェックした他のフィードもその直後に更新されます。自動更新は引き続き各フィードの間隔に従います。"
     Show in New Content Feed: "新着タブとホームの「前回の訪問以降の新着」セクションには、チェックした種類のコンテンツだけが表示されます。"
     Fetch Feed on Startup: 有効にすると、OpenTubeXの起動時と新しいウィンドウを開いたときに登録チャンネルのフィードを自動取得します。
@@ -2881,16 +2901,19 @@ Tooltips:
     Show New Content Indicators: 前回の取得時にはなかった登録チャンネルのフィード項目の横に小さな点を表示します。
     Show Scheduled Live Streams / Premieres First: 予定されているライブ配信とプレミア公開を登録チャンネルのフィード上部に表示します。無効にすると、開始するまで告知時の位置に表示されます。無効にした後、一度フィードを更新すると、既存の予定項目の告知日を取得できます。
     Auto Refresh Interval: "アプリの起動中にOpenTubeXが登録チャンネルのフィードを自動更新する間隔です。 Android では、0 以外の間隔を選ぶと、アプリを閉じている間もフィードが更新されます。"
-    Refresh Subscriptions While App Is Closed: "選択した設定でフィードを更新します。デスクトップでは、終了するまでOpenTubeXがシステムトレイに常駐します。Androidでは、バックグラウンド更新の実行時刻をシステムが制御します。"
+    Refresh Subscriptions While App Is Closed: "バックグラウンドでフィードを更新します。デスクトップでは終了するまで OpenTubeX がシステムトレイに常駐し、Android では実行時刻をシステムが決めます。"
     Notify About New Uploads: 登録設定で通知をオンにしたチャンネルについて、このデバイスにシステム通知を表示します。OpenTubeXは登録チャンネルの更新時に新着コンテンツを確認するため、自動更新の間隔を選択してください。アプリを閉じている間も通知を受け取るには、アプリを閉じている間の更新も有効にしてください。
     RSS Feeds Auto Refresh Interval: アプリを開いている間に OpenTubeX が RSS フィードを自動更新する間隔です。
     Faster Subscription Refresh: "最初に各チャンネルの RSS フィードを確認し、新しいアップロードがあるチャンネルの動画、ショート、ライブ配信だけを読み込みます。自動更新では、過去 10 分以内に読み込んだチャンネルもスキップします。新しいアップロードがないチャンネルでは、再生回数、削除された動画、変更されたタイトルが数時間ごとにしか更新されず、RSS フィードが遅れている場合は新しいアップロードの表示が遅れることがあります。Invidious API では利用できません。"
     Show Collaborations From Other Channels: "登録チャンネルが、アップロードした別のチャンネルと一緒に制作した動画も表示します。YouTube はこれらをチャンネルのホームタブにしか表示しないため、動画を更新しても確認するのは最大でいくつかのチャンネルだけです。新しいコラボが表示されるまで 1 日以上かかることがあります。そこに表示される最新のコラボだけが見つかり、一部のチャンネルは何も表示せず、公開日はおおよそです。Invidious API では利用できません。"
     Platforms Auto Refresh Interval: アプリを開いている間に OpenTubeX が他のプラットフォームでフォロー中のチャンネルを自動更新する間隔です。
-    Enable Twitch Page: ナビゲーションとコマンドパレットから Twitch ページを開けるようにします。このページでは、人気のカテゴリーやライブ中のチャンネルを見たり、Twitch を検索したりできます。
-    Twitch Notify When Live: フォロー中の Twitch チャンネルが配信を開始すると通知します。OpenTubeX は開いている間は数分ごとに確認し、閉じている間も登録チャンネルを更新する設定であれば確認します。
+    Enable Twitch Page: "ナビゲーションとコマンドパレットに Twitch ページを追加し、カテゴリーやライブ中のチャンネルの閲覧と Twitch の検索をできるようにします。"
+    Twitch Notify When Live: "フォロー中の Twitch チャンネルが配信を開始すると通知します。開いている間は数分ごとに確認し、バックグラウンド更新が有効なら閉じている間も確認します。"
     Track Removed Videos: 登録チャンネルの最新アップロードから動画が消えると、OpenTubeXはその動画を2回確認し、削除、非公開、限定公開になった場合や利用できなくなった場合に「消えた動画」に表示します。検出できるのは、以前フィードに表示されたことのある動画だけで、古い動画もときどき確認します。チャンネルごとに、その登録設定でオフにできます。メタデータの履歴が必要で、この設定と一緒にオンになります。メタデータの履歴には動画のタイトルとサムネイルが保存され、履歴を消去すると消えた動画も消去されます。
     Check Older Videos: 追跡中のチャンネルの最新アップロードに含まれなくなった動画の一部と、一部のチャンネルの総視聴回数をOpenTubeXが確認する頻度です。チャンネルの視聴回数が減ると、そのチャンネルの動画が早めに確認されますが、動画が消えたかどうかは各動画の確認だけで判断します。
+    Save Channel Data: "OpenTubeX が読み込んだ YouTube のチャンネル、再生リスト、フィードを保存し、チャンネルページをオフラインで開けるようにして、コマンドパレットで登録チャンネルの動画を検索できるようにします。"
+    Index Subscribed Channels: "すべての登録チャンネルの動画、再生リスト、投稿を 1 チャンネルずつ保存し、その後は各チャンネルの新しい項目を最大で 1 日 1 回確認します。"
+    Notify About Inactive Channels: "登録チャンネルやフィードがこの期間何も公開していない場合に通知します。チャンネルページでは最終アップロードで並べ替えられます。"
   Theme Settings:
     TV Layout: リモコンで移動できる大きな動画の列を表示し、横のレールからページを開き、動画を全画面で再生します。Android TV と Google TV では最初からオンです。
     Toggle Playback With Tab Icon: 再生中または一時停止中の動画があるタブのアイコンをクリックすると、そのタブに切り替えずに一時停止または再開します。
@@ -2910,8 +2933,8 @@ Tooltips:
   SponsorBlock Settings:
     Always Show DeArrow Badge: DeArrow によってタイトルまたはサムネイルが置き換えられた動画で、ホバー時だけでなく常に DeArrow ボタンを表示します。
   Twitch Account Settings:
-    Sync Follows: Twitch でフォローしているチャンネルはここでもフォローされ、Twitch でフォローを解除したチャンネルはここでもフォローが解除されます。ここで Twitch チャンネルをフォローまたはフォロー解除すると、Twitch でも同じ操作が行われます。初回の同期ではチャンネルの追加のみを行います。
-    Earn Channel Points: "ライブ配信を視聴している間、OpenTubeX は Twitch のウェブサイトと同様に、視聴中であることを毎分 Twitch に伝えます。これによりチャンネルポイントを獲得し、視聴ストリークを維持できます。ボーナスポイントは自動で受け取ります。シークレットタブでは視聴内容を報告しません。"
+    Sync Follows: "ここと Twitch でフォローしているチャンネルを双方向に同期します。初回の同期では、Twitch でフォローしているチャンネルをここに追加するだけです。"
+    Earn Channel Points: "シークレットタブ以外では、視聴中のライブ配信を毎分 Twitch に伝え、チャンネルポイントの獲得、ストリークの維持、ボーナスの受け取りを行います。"
 The playlist is at the beginning. Enable loop to continue playing: プレイリストの先頭です。続けて再生するにはループを有効にしてください
 External link opening has been disabled in Settings → Privacy: 「設定」→「プライバシー」で外部リンクを開く機能が無効になっています
 KeyboardShortcutPrompt:
@@ -3126,6 +3149,16 @@ Downloads:
   Remove File Failed: ダウンロードしたファイルを削除できませんでした。
 Channels:
   Load More Channels: "チャンネルをさらに読み込む"
+  Activity: アクティビティ
+  Any Activity: すべてのアクティビティ
+  Inactive For: '{period}間アップロードなし'
+  No Inactive Channels: '{period}間アップロードのないチャンネルはありません'
+  Last Upload: '最終アップロード: {time}'
+  Inactive Channels: 非アクティブなチャンネル
+  Inactive Notification: 登録チャンネルのうち {count} チャンネルが {period}間何もアップロードしていません
+  Sort By:
+    Last Upload Newest: 最終アップロード (新しい順)
+    Last Upload Oldest: 最終アップロード (古い順)
 Theme Discovery:
   Discover Themes: "テーマを探す"
   Refresh: "再読み込み"
@@ -3150,13 +3183,14 @@ App Icon:
   Saved Message: "アイコンを保存しました。ランチャーの更新には少し時間がかかる場合があります。"
   Title: "アプリアイコン"
   Error: "アプリアイコンを読み込むか変更することができませんでした"
+  App Menu Hint: "アプリメニューとタスクバーのアイコンも変更します。"
   Running Only Hint: "開いているウィンドウに適用されます。Dock、パネル、ランチャーには元のアイコンが表示されたままになる場合があります。"
   Windows Hint: "OpenTubeX のショートカットも変更します。タスクバーにピン留めしたアイコンは、サインアウトまたは Windows の再起動後に更新されます。"
 
 App Lock:
   Title: "アプリロック"
   Enable: "画面ロックを必須にする"
-  Enable Tooltip: "OpenTubeX に戻ったときに、指紋、顔、PIN、パターン、パスワードの入力を求めます。Android 13 以降では、最近使用したアプリにもアプリのプレビューが表示されなくなります。"
+  Enable Tooltip: "OpenTubeX に戻ったときに、指紋、顔、PIN、パターン、パスワードの入力を求めます。Android 13 以降では、最近使用したアプリでのプレビューも非表示にします。"
   Lock After: "ロックするまでの時間"
   Immediately: "すぐに"
   1 Minute: "1 分"
@@ -3262,6 +3296,7 @@ Mobile Navigation:
   stats: "統計"
   more: "その他"
   twitch: "Twitch"
+  notes: "メモ"
 
 Installer:
   Create Desktop Shortcut: デスクトップにショートカットを作成
@@ -3344,6 +3379,10 @@ Digital Wellbeing:
   Shorts watched today: "今日はショート動画を{duration}視聴しました。"
   15 More Minutes: "あと15分"
   Ignore for Today: "今日は無視"
+  Not enough watch time left: "今日の視聴時間の残りが足りません"
+  Not enough Shorts time left: "今日のショート動画の残り時間が足りません"
+  Video needs more time: "この動画には{needed}必要ですが、今日の上限の残りは{left}だけです。"
+  Allow This Video: "この動画を許可"
   Time to take a break: "休憩しましょう"
   Watching for: "{duration}視聴し続けています。"
   Time for bed: "そろそろ寝る時間です"
@@ -3455,6 +3494,51 @@ Thumbnail Saved: サムネイルを保存しました
 Thumbnail Save Failed: サムネイルを保存できませんでした。{error}
 Thumbnail File Not Found: 保存したサムネイルが見つかりませんでした。
 Automatic Thumbnail Save Failed: 「{title}」のサムネイルを保存できませんでした
+Timestamp Notes:
+  Notes: 'メモ'
+  Timestamp Notes: 'タイムスタンプメモ'
+  Description: '視聴中に追加したメモとマーカーを動画ごとにまとめて表示します。時間をクリックすると、その位置から再生を続けられます。'
+  Turned Off: 'タイムスタンプメモがオフのため、プレーヤーで新しいメモを取れません。'
+  Open Settings: '設定を開く'
+  Empty: 'メモはまだありません。視聴中にプレーヤーのメモボタンまたはマーカーボタンを使って追加できます。'
+  Empty Search: '検索に一致するメモはありません。'
+  Search: 'メモを検索'
+  Selected Count: '{count} 件を選択'
+  Select Video Notes: '{title} のメモを選択'
+  Select Note: '{time} のメモを選択'
+  Note Count: '{count} 件のメモ'
+  Play From: '{time} から再生'
+  Edit Note: 'メモを編集'
+  Add Note: 'メモを追加'
+  Marker: 'マーカー'
+  Marker at {time}: '{time} のマーカー'
+  Marker Added: '{time} にマーカーを追加しました'
+  Marker Exists: '{time} は既にマーク済みです'
+  Type: '表示'
+  All Types: 'メモとマーカー'
+  Only Notes: 'メモ'
+  Only Markers: 'マーカー'
+  Newest First: '新しい順'
+  Oldest First: '古い順'
+  Title Order: 'タイトル (A–Z)'
+  Save Note: '保存'
+  Note Saved: 'メモを保存しました'
+  Show Notes: 'メモを表示'
+  Save Failed: 'メモを保存できませんでした'
+  Note Deleted Elsewhere: 'このメモは別の場所で削除されたため、保存できませんでした'
+  Deleted: '{count} 件のメモを削除しました'
+  Delete Confirmation: '{count} 件のメモを削除しますか？'
+  Copy as Markdown: 'Markdown としてコピー'
+  Copied: 'メモを Markdown としてコピーしました'
+  Save as Markdown: 'Markdown として保存'
+  Markdown File: 'Markdown ファイル'
+  Saved: 'メモを保存しました'
+  Export Failed: 'ファイルを保存できませんでした'
+  Add to Obsidian: 'Obsidian に追加'
+  Obsidian Description: '各動画のメモは、保管庫の新規ノート用フォルダー内にある、動画名を付けたノートに追加されます。'
+  Obsidian Vault: 'Obsidian の保管庫'
+  Added to Obsidian: 'メモを Obsidian に送信しました'
+  Obsidian Failed: 'Obsidian を開けませんでした'
 Removed Videos:
   Removed Videos: 消えた動画
   Description: 登録チャンネルの最新アップロードから消えた動画と、OpenTubeXが確認した結果です。保持した動画は保存期間が過ぎても残ります。
@@ -3515,11 +3599,21 @@ Twitch Account:
   Redeem Failed: "特典を引き換えられませんでした: {error}"
   Reward Redeemed: "{reward} を引き換えました"
   Emote Unlocked: "エモート {emote} をアンロックしました"
+Twitch Chat:
+  Reply To: '{name} に返信'
+  Replying To: '{name} への返信'
+  Cancel Reply: '返信をキャンセル'
+  Show Thread: 'スレッドを表示'
+  Thread: 'スレッド'
+  Close Thread: 'スレッドを閉じる'
+  Thread Start Missing: 'このスレッドはチャットを開く前に始まりました。'
+  Mention Suggestions: 'メンションの候補'
 Emote Picker:
   Emotes: エモート
   Search Emotes: エモートを検索
   No Emotes Found: エモートが見つかりません
   Subscriber Emote: "{name}（ティア{tier}のサブスクライバー向け）"
   Follower Emote: "{name}（フォロワー向け）"
+  Search Results: '検索結果'
 Hashtag:
   Load Error: このハッシュタグの動画を読み込めませんでした。

@@ -300,6 +300,8 @@ Subscriptions:
       No Results: 未找到播客。
       Results: 找到的播客
       Follow Podcast: 关注 {podcast}
+    Latest Item: 最新内容 {time}
+    Inactive Notification: '{count} 个已关注的订阅源已有 {period}没有新内容'
   Platforms:
     Tab: 平台
     Platform: 平台
@@ -1150,7 +1152,7 @@ Settings:
     Ask Before Preloading Large Playlists: "预加载大型播放列表前询问"
     Timestamp Notes:
       Enable: "启用时间戳笔记"
-      Obsidian Vault: Obsidian 仓库
+      Show Notes: '显示笔记'
     Double-Tap With Two Fingers to Skip Chapters: "双指双击以跳转章节"
     Player Controls:
       Audio: 音频
@@ -1279,7 +1281,8 @@ Settings:
       System: 系统（PATH 或自定义路径）
       Managed: 由 OpenTubeX 管理
     Detected Version Template: '检测到的 yt-dlp 版本：{version}'
-    Outdated yt-dlp Template: 'yt-dlp {version} 已过时。请更新到 {minimum} 或更高版本，否则 YouTube 视频可能无法播放。'
+    Outdated Managed yt-dlp Template: 'yt-dlp {version} 已过时。通过 yt-dlp 进行的下载和播放可能无法正常工作。请更新到 {minimum} 或更高版本。'
+    Outdated System yt-dlp Template: '系统中的 yt-dlp {version} 已过时。通过 yt-dlp 进行的下载和播放可能无法正常工作。请更新到 {minimum} 或更高版本，或将来源切换为“由 OpenTubeX 管理”，以便 OpenTubeX 更新它。'
     Managed Not Downloaded: 尚未下载 yt-dlp。点击下方按钮进行下载。
     System yt-dlp Missing Warning: 系统中未找到 yt-dlp。请安装该工具，在下方设置自定义路径，或将来源切换为“由 OpenTubeX 管理”。
     Download yt-dlp: 下载 yt-dlp
@@ -1399,7 +1402,7 @@ Settings:
     Clear Session Search Cache Confirmation: 清除会话搜索缓存吗？
     Session Search Cache Effect: 缓存的结果页面将被丢弃。已保存的搜索历史记录不会更改。
     HTTP Cache: "网络缓存"
-    HTTP Cache Description: Electron 会将网络响应存储在磁盘上，这样重复请求时无需再次下载相同数据。OpenTubeX 会根据需要重新创建此缓存。
+    HTTP Cache Description: "保存在磁盘上的网络响应，可让重复请求加载得更快。OpenTubeX 会根据需要重新创建它们。"
     Managed By Electron: 由 Electron 管理
     Clear HTTP Cache: "清除网络缓存"
     Clear HTTP Cache Confirmation: "要清除网络缓存吗？"
@@ -1441,10 +1444,17 @@ Settings:
     Playlists Description: 存储播放列表名称、说明和已保存的视频。
     Playlists Effect: 每个播放列表及其中保存的视频列表都将被永久删除，已下载的媒体文件会保留。
     Settings And Sessions: 设置、标签页会话和提醒
-    Settings And Sessions Description: 存储应用偏好设置、可恢复的标签页和直播提醒。打开配置文件文件夹可检查或备份这些文件，此页面不会删除它们。
+    Settings And Sessions Description: "应用偏好设置、可恢复的标签页和直播提醒。打开配置文件文件夹可检查或备份它们。"
     Cleanup Complete: 存储空间清理完成
     Cleanup Failed: 存储空间清理失败
+    Channel Index: 已保存的频道
+    Channel Index Description: '{channels}的详细信息、视频、播放列表和帖子，从频道页面、播放列表和订阅刷新中保存，用于离线使用和搜索。'
+    Clear Channel Index: 清除已保存的频道
+    Clear Channel Index Confirmation: 要清除已保存的频道吗？
+    Channel Index Effect: 频道页面将无法再离线打开，命令面板在这些视频重新保存之前也找不到你订阅的视频。你的订阅不会改变。
   Subscription Settings:
+    Advanced: 高级
+    Pin Header While Scrolling: "滚动时固定页面标题栏"
     Open Profile Manager: 打开配置文件管理器
     Refresh These Feeds Together: "同时刷新这些订阅源"
     Show in New Content Feed: "在新内容订阅源中显示"
@@ -1475,6 +1485,9 @@ Settings:
     Keep Removed Videos For: 已移除视频保留时长
     Show Removed Videos: 显示已移除的视频
     Check Older Videos: 检查较早的视频
+    Save Channel Data: "保存频道数据"
+    Index Subscribed Channels: 在后台保存已订阅的频道
+    Notify About Inactive Channels: 通知无上传的频道
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "在搜索和推荐中隐藏已观看的视频"
     Hide Full Screen Video Title: 在全窗口或全屏时隐藏视频标题
@@ -1500,6 +1513,7 @@ Settings:
       When a Limit Is Reached: "达到限额时"
       Remind Me: "提醒我"
       Pause Playback: "暂停播放"
+      Only Play Videos That Fit: "仅播放不超限额的视频"
       Take a Break Reminder: "休息提醒"
       Every: "每 {duration}"
       Bedtime Reminder: "就寝提醒"
@@ -2103,10 +2117,17 @@ Channel:
     Correct: "正确"
     Incorrect: "错误"
     Post Load Error: 无法加载该帖子。
+    Search Posts: 搜索帖子
   Show refresh errors: "显示刷新错误"
   Track removed videos: 跟踪已移除的视频
   Tab Load Error: 无法加载此标签页。
+  Saved Copy: 无法加载此频道。正在显示 {date} 保存的副本。
+  Playlists:
+    Sort Types:
+      Most Videos: 视频最多
+      Fewest Videos: 视频最少
 Video:
+  Stream Uptime: 直播时长
   RegionRestricted: '此视频在你所在的国家/地区不可用。'
   RegionRestrictedAvailableIn: '此视频在你所在的国家/地区不可用。仅在以下国家/地区可用：{countries}。'
   Live videos cannot be marked as watched: '直播和即将发布的视频要等结束后才能标记为已观看'
@@ -2376,7 +2397,7 @@ Video:
       ContributionStatsError: 贡献统计信息不可用。请尝试刷新。
       ContributionStatsNoUserId: 提交片段或导入你的 SponsorBlock 用户 ID 后即可查看贡献统计信息。
       Submissions: 提交次数
-      Segments: 片段
+      Skips: 跳过次数
       TimeSaved: 节省的时间
       AutoSkipEnabled: 自动跳过片段
       AutoSkipOn: '开'
@@ -2445,12 +2466,9 @@ Video:
       Error: "无法加载字幕文件。请选择 SRT 或 WebVTT 文件。"
     Timestamp Notes:
       Take Note: 记录时间戳笔记
+      Add Marker: '添加标记'
       Note at {time}: '{time} 的笔记'
       Note: 笔记
-      Add to Obsidian: 添加到 Obsidian
-      Copy as Markdown: 复制为 Markdown
-      Copied: 已将笔记复制为 Markdown
-      Obsidian Failed: 无法打开 Obsidian
     Hide Video: 隐藏视频
   External Media:
     Open Local Network Link: "要打开 {url} 吗？此链接指向这台电脑或你的本地网络。"
@@ -2495,6 +2513,7 @@ Video:
   Muted Duration: 静音：{duration}
   Video Title Unavailable: 视频标题不可用
 Playlist:
+  Sort Loading Progress: "正在加载要排序的视频：{loaded}/{total}"
   Playlist Already Preloaded: "播放列表中的所有视频均已预加载"
   Playlist Preload Progress: "正在预加载视频：{completed}/{requested}"
   Close Playlist: 关闭播放列表
@@ -2716,6 +2735,7 @@ Comments:
   Reload Comments: 重新加载评论
   Reply Count: '{replyCount} 条回复'
   YouTube did not provide advertised replies: YouTube 显示此评论有回复，但并未提供这些回复。它们可能已被删除或隐藏，因此回复按钮已移除。
+  YouTube did not return comments: "YouTube 未返回任何评论。请稍后重试。"
   Pinned by you: 已由你置顶
   A reply is pinned: 有一条回复已置顶
   Filter loaded comments: 筛选已加载的评论
@@ -2752,12 +2772,12 @@ Description:
 Tooltips:
   YouTube Account Settings:
     Watch Posted Comments: "只要在评论设置中开启了回复通知，你在此处发布的评论就会自动关注回复。"
-    Sync Subscriptions: "你在 YouTube 上订阅的频道会添加到“所有频道”，在 YouTube 上取消订阅的频道会从所有配置文件中移除。在此处的“所有频道”中订阅或取消订阅，也会在 YouTube 上执行相同操作。"
+    Sync Subscriptions: "双向同步“所有频道”和你的 YouTube 订阅。在 YouTube 上取消订阅会将频道从所有配置文件中移除。"
     Sync Playlists: "你的 YouTube 播放列表、“稍后观看”和“赞过的视频”会显示在“您的播放列表”中，你在此处对它们所做的更改也会在 YouTube 上生效。它们不会同步到你的其他设备，在你导出所有播放列表或备份数据时也不会包含在内。关闭此选项或退出登录时，你可以将它们作为普通播放列表保留在此设备上。无论如何，它们都会保留在 YouTube 上。"
-    Add to YouTube Watch History: "你播放的视频会添加到你的 YouTube 观看历史记录中，让 YouTube 的推荐据此学习。在 YouTube 上暂停历史记录时，不会添加任何内容。"
+    Add to YouTube Watch History: "将你播放的视频添加到你的 YouTube 观看历史记录中，让推荐据此学习，除非你在 YouTube 上暂停了历史记录。"
     YouTube Watch History: "YouTube 是否在所有设备上保存你使用此频道观看的视频。关闭此选项会暂停 YouTube 上的观看历史记录。"
     Rate Videos: "在视频和帖子上显示顶和踩按钮。为了显示你的评价，你打开的每个视频都会用你的账号在 YouTube 上查询，因此即使视频没有添加到观看记录中，YouTube 也会知道你打开了哪些视频。帖子的评价不会被查询，因此只显示你在这里做出的评价。"
-    Play With Account: "当 YouTube 拒绝在未登录的情况下播放视频时（例如因为 IP 封锁、“我不是机器人”验证或年龄限制），OpenTubeX 会立即使用你的账号重新请求该视频，而不是提供使用该账号重试的选项。这样一来，即使这些视频没有被添加到你的观看记录中，YouTube 也会知道你播放了其中哪些视频。"
+    Play With Account: "对于 YouTube 在未登录时屏蔽的视频（例如有年龄限制的视频），立即使用你的账号重试。YouTube 会因此看到你播放了它们。"
   General Settings:
     Translate Automatically: "每次翻译都会向 YouTube 发送一个请求。自动翻译会发送多得多的请求，使 YouTube 更有可能暂时限制来自你的网络连接的请求。"
     Invidious Instance Credentials: '仅在实例要求用户名和密码时需要。它们只保存在此设备上，并且只发送到此实例。'
@@ -2800,7 +2820,7 @@ Tooltips:
     Notifications: 选择 OpenTubeX 如何通知你直播、新上传内容和自动下载。选择“系统和应用内”时，使用 OpenTubeX 期间通知显示在应用内，其他时候显示为系统通知，并保存在铃铛中。“关闭”还会隐藏通知选项。
     Ignore System Haptics Setting: 即使在 Android 设置中关闭了触摸反馈，长按和手势时也会振动。
     Share Menu Playlist: 系统分享菜单中的播放列表选项会将视频保存到此播放列表。
-    Content Language: YouTube 将视频标题和说明翻译成的语言（如有翻译），也用于日期和数量。仅适用于本地 API。
+    Content Language: "YouTube 用于翻译后的标题和说明、日期及数量的语言。仅限本地 API。"
     Untranslated Languages: “您能读懂的语言”会对其他语言的视频标题、简介和章节以及频道简介保留 YouTube 的翻译。您能读懂的语言包括应用语言、内容语言以及在“翻译”中添加的语言。YouTube 标明音频语言时，视频语言取自音频，否则根据文本检测。频道名称始终保留原文。
     Platforms You Use: OpenTubeX 仅为勾选的平台提供搜索、频道页面和关注功能。你在其他平台上关注的频道会保留，重新勾选其平台后即可恢复。YouTube 始终保持开启。
   Proxy Settings:
@@ -2823,7 +2843,7 @@ Tooltips:
     Autoplay Next Short: 启用后，一个短视频结束时会播放信息流中的下一个短视频。最后一个短视频，以及打开了评论或其他面板的短视频，则改为遵循“循环播放短视频”设置。
     Enable Video Zoom: 在播放器的设置菜单中显示缩放控件，并启用其键盘快捷键和平移控件。
     Enable Seek History: 在应用关闭前记住你在每个视频中从哪里跳转。在播放器设置菜单中显示跳转历史列表，并启用其键盘快捷键。
-    Voice-over Translation: 请求翻译时，将视频 ID、时长和所选语言发送到非官方 Yandex 配音翻译服务。默认禁用。
+    Voice-over Translation: "请求翻译时，将视频 ID、时长和所选语言发送到非官方 Yandex 配音翻译服务。"
     Hold to Speed Up: 将鼠标指针置于播放器上并按住空格键或鼠标左键，可暂时将当前播放速度乘以所选倍数。
     Ambient Mode: 将视频色彩融合到播放器周围区域。
     Parallel Segment Loading: |
@@ -2836,8 +2856,7 @@ Tooltips:
     Ignore System Rotation Lock for Fullscreen: 通过转动设备进入和退出全屏，即使 Android 的自动旋转已关闭。
     Keep Status Bar Hidden in Fullscreen: "仅在从屏幕边缘滑动时显示状态栏，并在片刻后再次隐藏。点按播放器不再显示状态栏。"
     Ask Before Preloading Large Playlists: "预加载超过 {count} 个视频的播放列表中的所有视频前请求确认。"
-    Enable Timestamp Notes: "添加一个播放器按钮和 N 快捷键，用于暂停视频并打开一条链接到当前时刻的笔记。笔记可以复制为 Markdown，或在桌面版中添加到 Obsidian。"
-    Obsidian Vault: 用于时间戳笔记的 Obsidian 仓库名称。设置后，可将笔记添加到 Obsidian。每个视频的笔记会汇总到一篇以该视频命名的笔记中，位于仓库的新笔记文件夹内。
+    Enable Timestamp Notes: '添加一个播放器按钮和 N 快捷键，用于暂停视频并打开一条链接到当前时刻的笔记，以及“添加标记”按钮和 Shift+M 快捷键，用于在不暂停的情况下保存当前时刻，方便你稍后补充笔记。“笔记”页面按视频汇总你的笔记，你可以在其中编辑笔记、复制为 Markdown、保存到文件，或在桌面版中添加到 Obsidian。'
     Double-Tap With Two Fingers to Skip Chapters: "用双指双击视频右侧可跳到下一章，双击左侧可返回当前章节开头。在章节开始后的3秒内，左侧会改为跳到上一章，因此重复操作即可逐章后退。"
     Auto Select Dubs: 当视频的原始音频使用您读不懂的语言时，如有可用配音，则播放您能读懂的语言的配音。您能读懂的语言包括应用语言、内容语言以及在“翻译”中添加的语言。您仍可在播放器中选择其他音轨。
   Download Settings:
@@ -2861,18 +2880,19 @@ Tooltips:
     Hide Watched in Search and Recommendations: "在搜索结果、播放页面的“接下来播放”和首页的 YouTube 推荐中隐藏已观看的视频。自动播放也会跳过这些视频。"
     Hide Playlist Stats: 在播放列表页面上隐藏视频数量、观看次数、最后更新日期和总时长。
     Count Watch Time From: "“所有设备”统计每台同步观看统计的设备。“此设备”只统计你在这里观看的内容。"
-    When a Limit Is Reached: "“暂停播放”可让你再看 15 分钟或今天忽略限额。如果设有设置密码，只能在设置中提高限额。"
+    When a Limit Is Reached: "“暂停播放”可让你再看 15 分钟或今天忽略限额。“仅播放不超限额的视频”不会开始会超出限额的视频，并让正在播放的视频播完，但直播和循环播放的视频仍会暂停。如果设有设置密码，只能在设置中提高限额。"
     Grayscale: "以灰度显示应用，减少对注意力的吸引。“就寝时间内”选项遵循就寝提醒的时间安排。"
     Apply Grayscale To: "“视频和图片”会保留界面颜色，并将视频、缩略图和头像等内容显示为灰色。“未下载的视频和图片”还会保留已下载视频的颜色。"
     Daily Watch Time Limit: "统计你今天在所有同步观看统计的设备上观看的内容，包括 Shorts。"
     Daily Shorts Limit: "统计你今天在此设备上观看的 Shorts。"
     Take a Break Reminder: "观看达到此时长后暂停视频。暂停 10 分钟或更久会重新开始计时。"
     Bedtime Reminder: "在开始时间与结束时间之间暂停视频，并提醒你停止观看。"
-    Shorten View Counts: 以缩写形式显示 YouTube 已取整的观看次数、评论数和评论点赞数，例如显示 14K 而不是 14,000。精确计数始终完整显示。
+    Shorten View Counts: "以缩写形式显示 YouTube 已取整的数字，例如显示 1.4万 而不是 14,000。精确数字保持完整显示。"
     Blocked Items: “隐藏”会移除与下方列表匹配的视频、播放列表和频道。“模糊”会将它们模糊显示，直到你点开查看。“显示”会忽略这些列表。
     Show Watch Dates: 在视频列表中已观看的视频下方显示你上次观看它们的时间。
-    Minimum Views in Search Results: 从搜索结果中隐藏观看次数较少的视频，并加载更多结果予以补充。观看次数未知的视频、直播、即将首播的视频、频道和播放列表仍会显示。
+    Minimum Views in Search Results: "从搜索结果中隐藏观看次数较少的视频。直播、即将到来的首映和观看次数未知的视频仍会显示。"
   Subscription Settings:
+    Pin Header While Scrolling: "滚动时将订阅页面的标签页和分组保持在顶部。在手机上，向下滚动时会隐藏。"
     Refresh These Feeds Together: "刷新任一已勾选的订阅源时，其他已勾选的订阅源会紧接着刷新。自动刷新仍按各订阅源自己的间隔进行。"
     Show in New Content Feed: "“新内容”标签页和首页的“自上次访问以来的新内容”部分只显示勾选的内容类型。"
     Fetch Feed on Startup: 启用后，OpenTubeX 会在启动时和打开新窗口时自动获取订阅动态。
@@ -2881,16 +2901,19 @@ Tooltips:
     Show New Content Indicators: 在上次获取时尚未出现的订阅动态项目旁显示一个小圆点。
     Show Scheduled Live Streams / Premieres First: 将即将开始的直播和首映置于订阅动态顶部。禁用后，它们会保留在公告发布时的位置，直到开始。禁用后请刷新一次订阅动态，以获取现有预定项目的公告日期。
     Auto Refresh Interval: "OpenTubeX 在应用打开期间自动刷新订阅动态的频率。 在 Android 上，非零间隔还会在应用关闭时刷新订阅源。"
-    Refresh Subscriptions While App Is Closed: "使用所选设置刷新订阅。在桌面端，OpenTubeX 会留在系统托盘中，直到您退出。Android 系统决定后台刷新的运行时间。"
+    Refresh Subscriptions While App Is Closed: "在后台刷新订阅源。在桌面端，OpenTubeX 会留在系统托盘中，直到你退出；在 Android 上，由系统决定何时刷新。"
     Notify About New Uploads: 在此设备上为你在订阅设置中开启了通知的频道显示系统通知。OpenTubeX 会在刷新订阅时检查新内容，因此请选择自动刷新间隔。若要在应用关闭时也收到通知，请同时启用应用关闭时刷新订阅。
     RSS Feeds Auto Refresh Interval: 应用打开时 OpenTubeX 自动刷新 RSS 订阅源的频率。
     Faster Subscription Refresh: "先检查每个频道的 RSS 订阅源，只加载有新上传内容的频道的视频、Shorts 和直播。自动刷新还会跳过过去 10 分钟内加载过的频道。对于没有新上传内容的频道，观看次数、已移除的视频和更改的标题每隔几小时才会更新一次，而且当 RSS 订阅源滞后时，新上传的内容可能会稍后才出现。使用 Invidious API 时不可用。"
     Show Collaborations From Other Channels: "同时显示你订阅的频道与上传这些视频的其他频道合作制作的视频。YouTube 只在频道的首页标签中列出这些视频，因此每次刷新视频最多只检查少数几个频道，新的合作视频可能需要一天或更久才会出现。只能找到那里显示的最新合作视频，有些频道不显示任何合作视频，且其发布日期为大致时间。使用 Invidious API 时不可用。"
     Platforms Auto Refresh Interval: 应用打开时 OpenTubeX 自动刷新你在其他平台上关注的频道的频率。
-    Enable Twitch Page: 允许你从导航和命令面板打开 Twitch 页面。你可以在该页面浏览热门分类和直播频道，并搜索 Twitch。
-    Twitch Notify When Live: 你关注的某个 Twitch 频道开播时通知你。OpenTubeX 打开时每隔几分钟检查一次；关闭时如果仍会刷新订阅，也会检查。
+    Enable Twitch Page: "在导航和命令面板中添加 Twitch 页面，用于浏览分类和直播频道以及搜索 Twitch。"
+    Twitch Notify When Live: "你关注的 Twitch 频道开播时通知你。应用打开时每隔几分钟检查一次；如果开启了后台刷新，关闭时也会检查。"
     Track Removed Videos: 当某个视频从已订阅频道的最新上传中消失时，OpenTubeX 会检查两次；如果该视频已被删除、设为私密、设为不公开列出或已不可用，就会将其列入“已移除的视频”。它只能发现之前在订阅源中出现过的视频，并会不时检查较早的视频。你可以在频道的订阅设置中为该频道关闭此功能。需要元数据历史记录，开启此选项时会一并开启。元数据历史记录会保留视频的标题和缩略图，清除它也会清除已移除的视频。
     Check Older Videos: OpenTubeX 检查部分已不在所跟踪频道最新上传之列的视频以及部分频道总观看次数的频率。当某个频道的观看次数下降时，会更早检查其视频，但视频是否已被移除只由对每个视频的检查来决定。
+    Save Channel Data: "保存 OpenTubeX 加载的 YouTube 频道、播放列表和订阅源，以便离线打开频道页面，并且命令面板可以搜索已订阅频道的视频。"
+    Index Subscribed Channels: "逐个保存每个已订阅频道的视频、播放列表和帖子，之后每天最多检查一次每个频道是否有新内容。"
+    Notify About Inactive Channels: "当已订阅的频道和订阅源这么长时间没有发布任何内容时发出通知。频道页面可以按最近上传排序。"
   Theme Settings:
     TV Layout: 显示可用遥控器浏览的大型视频行，从侧边栏打开页面，并全屏播放视频。Android TV 和 Google TV 默认开启。
     Toggle Playback With Tab Icon: 点击正在播放或已暂停视频的标签页图标，即可暂停或继续播放，而无需切换到该标签页。
@@ -2910,8 +2933,8 @@ Tooltips:
   SponsorBlock Settings:
     Always Show DeArrow Badge: 在标题或缩略图已被 DeArrow 替换的视频上始终显示 DeArrow 按钮，而不是仅在鼠标悬停时显示。
   Twitch Account Settings:
-    Sync Follows: 你在 Twitch 上关注的频道也会在这里关注，在 Twitch 上取消关注的频道也会在这里取消关注。在这里关注或取消关注 Twitch 频道，也会在 Twitch 上执行相同操作。首次同步只会添加频道。
-    Earn Channel Points: "观看直播时，OpenTubeX 会像 Twitch 网站一样每分钟告知 Twitch 你正在观看，让你赚取频道积分并保持观看连胜。奖励积分会自动为你领取。无痕标签页不会报告你观看的内容。"
+    Sync Follows: "双向同步你在这里和在 Twitch 上关注的频道。首次同步只会将你在 Twitch 上关注的频道添加到这里。"
+    Earn Channel Points: "每分钟向 Twitch 报告你正在观看的直播（无痕标签页除外），以赚取频道积分、保持连胜并领取奖励。"
 The playlist is at the beginning. Enable loop to continue playing: 播放列表已到开头。启用循环可继续播放
 External link opening has been disabled in Settings → Privacy: 已在“设置”→“隐私”中禁用打开外部链接
 KeyboardShortcutPrompt:
@@ -3126,6 +3149,16 @@ Downloads:
   Remove File Failed: 无法删除已下载的文件。
 Channels:
   Load More Channels: "加载更多频道"
+  Activity: 活动
+  Any Activity: 任何活动
+  Inactive For: '{period}内无上传'
+  No Inactive Channels: 没有 {period}内无上传的频道
+  Last Upload: 最近上传 {time}
+  Inactive Channels: 不活跃的频道
+  Inactive Notification: '{count} 个已订阅的频道已有 {period}没有上传任何内容'
+  Sort By:
+    Last Upload Newest: 最近上传（最新）
+    Last Upload Oldest: 最近上传（最早）
 Theme Discovery:
   Discover Themes: "发现主题"
   Refresh: "刷新"
@@ -3150,13 +3183,14 @@ App Icon:
   Saved Message: "图标已保存。启动器可能需要一些时间来更新。"
   Title: "应用图标"
   Error: "无法加载或更改应用图标"
+  App Menu Hint: "同时更改应用菜单和任务栏中的图标。"
   Running Only Hint: "应用于打开的窗口。程序坞、面板或启动器可能仍显示原始图标。"
   Windows Hint: "也会更改 OpenTubeX 快捷方式。固定到任务栏的图标会在你注销或重启 Windows 后更新。"
 
 App Lock:
   Title: "应用锁"
   Enable: "要求屏幕锁定"
-  Enable Tooltip: "返回 OpenTubeX 时，要求验证指纹、面孔、PIN 码、图案或密码。在 Android 13 及更高版本中，最近使用的应用列表也不再显示应用预览。"
+  Enable Tooltip: "返回 OpenTubeX 时，要求验证指纹、面孔、PIN 码、图案或密码。在 Android 13 及更高版本中，还会在最近使用的应用中隐藏其预览。"
   Lock After: "锁定时间"
   Immediately: "立即"
   1 Minute: "1 分钟"
@@ -3262,6 +3296,7 @@ Mobile Navigation:
   stats: "统计"
   more: "更多"
   twitch: "Twitch"
+  notes: '笔记'
 
 Installer:
   Create Desktop Shortcut: 创建桌面快捷方式
@@ -3344,6 +3379,10 @@ Digital Wellbeing:
   Shorts watched today: "你今天已观看 {duration} 的 Shorts。"
   15 More Minutes: "再看 15 分钟"
   Ignore for Today: "今天忽略"
+  Not enough watch time left: "今天的观看时长余额不足"
+  Not enough Shorts time left: "今天的 Shorts 时长余额不足"
+  Video needs more time: "此视频需要 {needed}，但今天的限额只剩 {left}。"
+  Allow This Video: "允许此视频"
   Time to take a break: "该休息一下了"
   Watching for: "你已观看 {duration}。"
   Time for bed: "该睡觉了"
@@ -3455,6 +3494,51 @@ Thumbnail Saved: 已保存缩略图
 Thumbnail Save Failed: 无法保存缩略图。{error}
 Thumbnail File Not Found: 找不到已保存的缩略图。
 Automatic Thumbnail Save Failed: 无法保存“{title}”的缩略图
+Timestamp Notes:
+  Notes: '笔记'
+  Timestamp Notes: '时间戳笔记'
+  Description: '观看时添加的笔记和标记，按视频分组。点击时间即可从该时刻继续观看。'
+  Turned Off: '时间戳笔记已关闭，播放器无法记录新笔记。'
+  Open Settings: '打开设置'
+  Empty: '还没有笔记。观看时使用播放器的笔记或标记按钮即可添加。'
+  Empty Search: '没有与搜索匹配的笔记。'
+  Search: '搜索笔记'
+  Selected Count: '已选择 {count} 条'
+  Select Video Notes: '选择 {title} 的笔记'
+  Select Note: '选择 {time} 处的笔记'
+  Note Count: '{count} 条笔记'
+  Play From: '从 {time} 开始播放'
+  Edit Note: '编辑笔记'
+  Add Note: '添加笔记'
+  Marker: '标记'
+  Marker at {time}: '{time} 处的标记'
+  Marker Added: '已在 {time} 添加标记'
+  Marker Exists: '{time} 处已标记过'
+  Type: '显示'
+  All Types: '笔记和标记'
+  Only Notes: '笔记'
+  Only Markers: '标记'
+  Newest First: '最新优先'
+  Oldest First: '最早优先'
+  Title Order: '标题（A–Z）'
+  Save Note: '保存'
+  Note Saved: '笔记已保存'
+  Show Notes: '显示笔记'
+  Save Failed: '无法保存笔记'
+  Note Deleted Elsewhere: '无法保存笔记，因为它已在别处被删除'
+  Deleted: '已删除 {count} 条笔记'
+  Delete Confirmation: '删除 {count} 条笔记？'
+  Copy as Markdown: '复制为 Markdown'
+  Copied: '笔记已复制为 Markdown'
+  Save as Markdown: '另存为 Markdown'
+  Markdown File: 'Markdown 文件'
+  Saved: '笔记已保存到文件'
+  Export Failed: '无法保存文件'
+  Add to Obsidian: '添加到 Obsidian'
+  Obsidian Description: '每个视频的笔记会添加到一篇以该视频命名的笔记中，位于仓库的新笔记文件夹内。'
+  Obsidian Vault: 'Obsidian 仓库'
+  Added to Obsidian: '笔记已发送到 Obsidian'
+  Obsidian Failed: '无法打开 Obsidian'
 Removed Videos:
   Removed Videos: 已移除的视频
   Description: 从你订阅频道的最新上传中消失的视频，以及 OpenTubeX 检查它们时的结果。你保留的视频在保留期过后仍会保留。
@@ -3515,11 +3599,21 @@ Twitch Account:
   Redeem Failed: "无法兑换奖励：{error}"
   Reward Redeemed: "已兑换 {reward}"
   Emote Unlocked: "已解锁表情 {emote}"
+Twitch Chat:
+  Reply To: '回复 {name}'
+  Replying To: '回复 {name}'
+  Cancel Reply: '取消回复'
+  Show Thread: '显示对话串'
+  Thread: '对话串'
+  Close Thread: '关闭对话串'
+  Thread Start Missing: '此对话串在你打开聊天之前就已开始。'
+  Mention Suggestions: '提及建议'
 Emote Picker:
   Emotes: 表情
   Search Emotes: 搜索表情
   No Emotes Found: 未找到表情
   Subscriber Emote: "{name}，{tier} 级订阅者专用"
   Follower Emote: "{name}，关注者专用"
+  Search Results: '搜索结果'
 Hashtag:
   Load Error: 无法加载此话题标签的视频。

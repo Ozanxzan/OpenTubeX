@@ -2253,9 +2253,8 @@
     <FtTimestampNotePrompt
       v-if="timestampNote !== null"
       :seconds="timestampNote.seconds"
-      :url="timestampNote.url"
-      :title="title"
-      :video-id="videoId"
+      :busy="savingTimestampNote"
+      @save="saveTimestampNote"
       @close="closeTimestampNote"
     />
   </div>
@@ -2346,6 +2345,7 @@ import { QuickPlaybackRateBar, setQuickPlaybackRateBarContext } from './player-c
 import './player-components/SeekPreviewBar'
 import { ScreenshotButton } from './player-components/ScreenshotButton'
 import { TimestampNoteButton } from './player-components/TimestampNoteButton'
+import { TimestampMarkerButton } from './player-components/TimestampMarkerButton'
 import { SkipSilenceButton } from './player-components/SkipSilenceButton'
 import { LevelSelection } from './player-components/LevelSelection'
 import { ROTATION_LABELS, VideoRotationSelection } from './player-components/VideoRotationSelection'
@@ -2389,7 +2389,9 @@ import {
   throttle,
   removeFromArrayIfExists,
   copyToClipboard,
+  openInternalPath,
 } from '../../helpers/utils'
+import { createTimestampNote, findNearbyTimestampNote, getTimestampNoteGroupKey, normalizeTimestampNotes } from '../../helpers/timestampNotes'
 import { isHexColor } from '../../helpers/colors'
 import { applyAnimationSpeed, finishTransition, getAnimationSpeedMultiplier } from '../../helpers/animationSpeed'
 import {
@@ -2425,7 +2427,7 @@ import { MUSIC_MEDIA_TYPE } from '../../helpers/player/musicMediaType'
 import { resolveSegmentPrefetchLimit } from '../../helpers/player/segmentPrefetch'
 import { getBufferingConfig } from '../../helpers/player/buffering'
 import { getAutoQualityFallback, streamsSupportAutoQuality } from '../../helpers/player/autoQuality'
-import { getMeteredAutoQualityMaxPixels, limitQualityOnMeteredNetwork } from '../../helpers/player/meteredNetworkQuality'
+import { getMeteredAutoQualityMaxPixels, getMeteredConnection, limitQualityOnMeteredNetwork, networkMetered } from '../../helpers/player/meteredNetworkQuality'
 import { setupSabrScheme } from '../../helpers/player/SabrSchemePlugin'
 import { prepareGoogleVideoRequest } from '../../helpers/player/playbackRequestPolicy'
 import {
@@ -3190,8 +3192,19 @@ const mobileMiniBarOverlay = useTemplateRef('mobileMiniBarOverlay')
 
 const video = useTemplateRef('video')
 
+/**
+ * Plays without an unhandled rejection when a pause or a new source
+ * interrupts the request, such as when pressing play and pause quickly.
+ * @param {HTMLMediaElement | null | undefined} element
+ */
+function playMedia(element) {
+  element?.play().catch(error => {
+    if (error?.name !== 'AbortError') console.warn('Could not play the video', error)
+  })
+}
+
 function replayEndedVideo() {
-  video.value?.play()
+  playMedia(video.value)
 }
 
 const sleepTimer = useSleepTimer({
@@ -4221,29 +4234,77 @@ watch(showPlaybackRateAdjustedTimestamp, () => {
 })
 
 /**
- * The numeric quality to start with. Auto is handled separately by
- * `preferAutoQuality`, so that the quality selection code paths, which all
- * work with resolutions, keep a usable value to fall back to.
+ * The numeric quality that the user prefers, before the metered network limit lowers it.
+ * Auto is handled separately by `preferAutoQuality`, so that the quality selection
+ * code paths, which all work with resolutions, keep a usable value to fall back to.
  * @type {import('vue').ComputedRef<number>}
  */
-const defaultQuality = computed(() => {
-  const value = store.getters.getDefaultQuality
-
-  return parseInt(limitQualityOnMeteredNetwork(
-    value === 'auto' ? getAutoQualityFallback() : value,
-    store.getters.getMeteredNetworkQualityLimit
-  ))
-})
-
-/** @type {import('vue').ComputedRef<number>} */
-const preferredVideoQuality = computed(() => {
+const unlimitedVideoQuality = computed(() => {
   // A channel specific auto falls back like the default quality does
   if (props.currentVideoQuality === 'auto') {
-    return parseInt(limitQualityOnMeteredNetwork(getAutoQualityFallback(), store.getters.getMeteredNetworkQualityLimit))
+    return parseInt(getAutoQualityFallback())
   }
 
   const value = Number.parseInt(props.currentVideoQuality)
-  return Number.isNaN(value) ? defaultQuality.value : value
+  if (!Number.isNaN(value)) {
+    return value
+  }
+
+  const defaultQuality = store.getters.getDefaultQuality
+  return parseInt(defaultQuality === 'auto' ? getAutoQualityFallback() : defaultQuality)
+})
+
+/**
+ * Whether the user picked a quality in the player since the network became metered.
+ * The metered network limit leaves their choice alone until the network changes.
+ * A reload keeps it, unless the network became metered again in the meantime.
+ */
+const meteredQualityLimitOverridden = ref(props.sabrReloadState?.meteredQualityLimitOverridden === true &&
+  props.sabrReloadState.meteredConnection === getMeteredConnection())
+
+/** @type {import('vue').ComputedRef<number>} */
+const preferredVideoQuality = computed(() => {
+  if (meteredQualityLimitOverridden.value) {
+    return unlimitedVideoQuality.value
+  }
+
+  return parseInt(limitQualityOnMeteredNetwork(`${unlimitedVideoQuality.value}`, store.getters.getMeteredNetworkQualityLimit))
+})
+
+const NETWORK_CHANGE_SAFE_MARGIN_SECONDS = 5
+
+// Apply the limit for metered networks when the network or the limit changes during playback,
+// for example when leaving Wi-Fi for mobile data, and lift it again when returning
+watch([networkMetered, () => store.getters.getMeteredNetworkQualityLimit], ([metered], [wasMetered]) => {
+  if (metered && !wasMetered) {
+    meteredQualityLimitOverridden.value = false
+  }
+
+  if (!player) {
+    return
+  }
+
+  player.configure('abr.restrictions.maxPixels', getMeteredAutoQualityMaxPixels(store.getters.getMeteredNetworkQualityLimit))
+
+  if (props.format !== 'dash' || !hasLoaded.value || player.getConfiguration().abr.enabled) {
+    return
+  }
+
+  const activeVariant = player.getVariantTracks().find(track => track.active)
+  const activeQuality = Number(getActiveVariantQuality())
+  setDashQuality(
+    preferredVideoQuality.value,
+    typeof activeVariant?.audioBandwidth === 'number' ? activeVariant.audioBandwidth : undefined,
+    activeVariant?.label || undefined,
+    {
+      keepActiveQuality: true,
+      language: activeVariant?.language,
+      // A lower quality plays what is already buffered first, as it no longer costs data.
+      // A higher one replaces the buffer, which can last minutes at a low quality, but keeps
+      // a few seconds of it so playback doesn't stall.
+      clearBufferSafeMargin: preferredVideoQuality.value > activeQuality ? NETWORK_CHANGE_SAFE_MARGIN_SECONDS : null
+    }
+  )
 })
 
 /** @type {import('vue').ComputedRef<boolean>} */
@@ -4919,6 +4980,31 @@ function skipSponsorBlockSegments(currentTime) {
   }
 }
 
+/**
+ * Stops a rewind at the end of the last auto-skipped segment that playback already passed,
+ * so resuming shortly after a skip doesn't play into the segment and skip it again.
+ * @param {number} targetTime
+ * @param {number} currentTime
+ */
+function clampRewindToSponsorBlockSkips(targetTime, currentTime) {
+  if (!useSponsorBlock.value || props.sponsorBlockAutoSkipDisabled) return targetTime
+
+  const { autoSkip } = sponsorSkips.value
+  let clampedTime = targetTime
+  for (const segment of sponsorBlockSegments) {
+    if (segment.actionType === 'skip' &&
+      !isSponsorBlockPointSegment(segment) &&
+      !sponsorBlockDoNotSkipSegments.has(segment.uuid) &&
+      autoSkip.has(segment.category) &&
+      segment.endTime > clampedTime &&
+      !isBeforeSponsorBlockSegmentEnd(currentTime, segment.endTime)) {
+      clampedTime = segment.endTime
+    }
+  }
+  // A live window that moved past the paused position puts the target ahead, which stays.
+  return Math.max(targetTime, Math.min(clampedTime, currentTime))
+}
+
 // #endregion SponsorBlock
 
 // #region player config
@@ -5064,8 +5150,9 @@ const seekingIsPossible = computed(() => {
   return props.playbackEngine === 'yt-dlp' && props.manifestSrc.includes('/playlist_type/DVR/')
 })
 
-// Native media controls offer seeking only while the player can seek.
-watch(() => seekingIsPossible.value, () => {
+// Native media controls offer seeking only while the player can seek, and
+// markers only while timestamp notes are on.
+watch(() => [seekingIsPossible.value, enableTimestampNotes.value && !isLive.value], () => {
   if (ui && !shortsNavigationSuspended.value) registerMediaSessionHandlers()
 })
 
@@ -5184,7 +5271,12 @@ function getPlayerConfig(format, useAutoQuality = false) {
         autoQualityVideoIds = videoIds
       }, variants => props.format === 'dash' && !preferAutoQuality.value
         ? chooseStartVariant(variants, preferredVideoQuality.value)
-        : null)
+        : null, (retriedVariants) => {
+        // When the stream that just failed is offered again, Shaka keeps it
+        // selected without requesting its segments again
+        const activeId = player?.getVariantTracks().find(track => track.active)?.id
+        if (retriedVariants.some(variant => variant.id === activeId)) player.retryStreaming()
+      })
       return abrManager
     },
     // Used when Shaka still chooses the codecs, see supportsSmoothCodecSwitching
@@ -5516,6 +5608,7 @@ onBeforeUnmount(() => {
 
 function handleAbRepeatDurationChange() {
   updateAbRepeatDuration()
+  refreshTimestampNoteMarkers()
   updateVideoElementGeometry()
   syncMediaSessionPosition()
 }
@@ -5749,6 +5842,7 @@ const uiConfig = computed(() => {
     loop: 'ft_loop',
     screenshot: 'ft_screenshot',
     timestampNote: 'ft_timestamp_note',
+    timestampMarker: 'ft_timestamp_marker',
     autoplay: 'ft_autoplay_toggle',
     hideVideo: 'ft_hide_video',
     captions: 'ft_caption_toggle',
@@ -5794,11 +5888,11 @@ const uiConfig = computed(() => {
   // control layout.
   if (onlyUseOverFlowMenu.value || props.shortsPlayer) {
     // The overflow menu holds the other buttons.
-    const compactButtons = ['captions', 'menu', 'fullscreen', ...(mobile && !props.shortsPlayer ? ['pictureInPicture'] : [])]
+    const compactButtons = ['timestampMarker', 'captions', 'menu', 'fullscreen', ...(mobile && !props.shortsPlayer ? ['pictureInPicture'] : [])]
     // The compact controls of phones keep the chapters next to the time,
     // so the menu leaves them out. A narrow phone control bar hides its
     // picture in picture and caption buttons (`useAdaptiveControlPanelLayout`),
-    // so the menu keeps those.
+    // so the menu keeps those, as it keeps the marker button.
     const chaptersNextToTime = mobile && !props.shortsPlayer && controlBarButtons.includes('chapters')
     uiConfig.overflowMenuButtons = [
       ...(showVideoInfoMenuItem ? ['ft_video_info'] : []),
@@ -5850,8 +5944,10 @@ const uiConfig = computed(() => {
 
   // A live stream has no stable time to link to
   if (!enableTimestampNotes.value || isLive.value) {
-    removeFromArrayIfExists(uiConfig.controlPanelElements, 'ft_timestamp_note')
-    removeFromArrayIfExists(uiConfig.overflowMenuButtons, 'ft_timestamp_note')
+    for (const element of ['ft_timestamp_note', 'ft_timestamp_marker']) {
+      removeFromArrayIfExists(uiConfig.controlPanelElements, element)
+      removeFromArrayIfExists(uiConfig.overflowMenuButtons, element)
+    }
   }
 
   if (props.externalUrl) {
@@ -6492,13 +6588,14 @@ function handlePlayerTouchEnd(event) {
   handleMobilePlayerTouchEnd(event)
 
   // Center buttons stay tappable while they start fading out (see
-  // FtShakaVideoPlayer.css). Shaka treats a touch that ends while its controls
-  // are hidden as a tap that only reveals them and cancels the button's click.
+  // FtShakaVideoPlayer.css), and Shorts keep the seek bar with its note
+  // markers visible. Shaka treats a touch that ends while its controls are
+  // hidden as a tap that only reveals them and cancels the button's click.
   if (
     !event.defaultPrevented &&
     isCapacitorMobilePlayer() &&
     event.target instanceof Element &&
-    event.target.closest('.shaka-big-buttons-container > button') &&
+    event.target.closest('.shaka-big-buttons-container > button, .timestampNoteMarker') &&
     !ui?.getControls()?.isOpaque()
   ) {
     event.stopPropagation()
@@ -6562,7 +6659,7 @@ function handleVrSurfaceClick(event) {
 
   // Shaka skips its usual surface play/pause handler while VR is active.
   if (video.value.paused) {
-    video.value.play()
+    playMedia(video.value)
   } else {
     video.value.pause()
   }
@@ -6994,6 +7091,7 @@ function addUICustomizations() {
     createChapterMarkers()
   }
   refreshAbRepeatMarkers()
+  refreshTimestampNoteMarkers()
 
   setupChapterPreview()
   setupSeekBarTooltip()
@@ -7668,7 +7766,9 @@ function registerMediaSessionHandlers() {
       if (!audioOnlyMedia.value && ui?.getControls?.().isPiPAllowed()) {
         ui.getControls().togglePiP()
       }
-    }
+    },
+    // The Android notification and lock screen offer it while notes are on
+    mark: enableTimestampNotes.value && !isLive.value ? addTimestampMarker : null,
   })
 }
 
@@ -7802,8 +7902,13 @@ function handlePlay() {
     const pausedSeconds = (performance.now() - rewindOnResumePausedAt) / 1000
     rewindOnResumePausedAt = null
     if (rewindOnResume.value > 0 && pausedSeconds >= rewindOnResumeMinimumPause.value && canSeek()) {
+      const currentTime = video.value.currentTime
+      const rewindTime = clampRewindToSponsorBlockSkips(
+        Math.max(player.seekRange().start, currentTime - rewindOnResume.value),
+        currentTime
+      )
       // Not the viewer's own seek, so it stays out of the seek history.
-      setCurrentTime(Math.max(player.seekRange().start, video.value.currentTime - rewindOnResume.value))
+      if (rewindTime !== currentTime) setCurrentTime(rewindTime)
     }
   }
 
@@ -7916,7 +8021,7 @@ function handleEnded() {
     // Seeking to the media end can queue ended after seeked has returned
     // playback to A, which must not count or seek again.
     checkAbRepeatBoundary()
-    video.value.play()
+    playMedia(video.value)
     return
   }
 
@@ -9253,14 +9358,20 @@ function selectReadableDubAudioTrack() {
  * @param {number} quality
  * @param {number | undefined} audioBandwidth
  * @param {string | undefined} label
- * @param {boolean} [keepActiveQuality] leaves a variant of the same quality playing,
+ * @param {object} [options]
+ * @param {boolean} [options.keepActiveQuality] leaves a variant of the same quality playing,
  *   which the start of playback already chose
+ * @param {number | null} [options.clearBufferSafeMargin] replaces the buffered media after this many
+ *   seconds with the new quality, instead of playing all of it first
+ * @param {string} [options.language] the audio language to keep when the audio has no label
  */
-function setDashQuality(quality, audioBandwidth, label, keepActiveQuality = false) {
+function setDashQuality(quality, audioBandwidth, label, { keepActiveQuality = false, clearBufferSafeMargin = null, language } = {}) {
   let variants = player.getVariantTracks()
 
   if (label) {
     variants = variants.filter(variant => variant.label === label)
+  } else if (language && variants.some(variant => variant.language === language)) {
+    variants = variants.filter(variant => variant.language === language)
   } else if (hasMultipleAudioTracks.value) {
     variants = getDefaultAudioVariants(variants, getAutoDubLanguages())
   }
@@ -9315,7 +9426,11 @@ function setDashQuality(quality, audioBandwidth, label, keepActiveQuality = fals
       getDashQualityFromDimensions(chosenVariant.width, chosenVariant.height)) return
   }
 
-  player.selectVariantTrack(chosenVariant)
+  if (clearBufferSafeMargin === null) {
+    player.selectVariantTrack(chosenVariant)
+  } else {
+    player.selectVariantTrack(chosenVariant, true, clearBufferSafeMargin)
+  }
 }
 
 /**
@@ -9616,7 +9731,7 @@ async function takeScreenshot() {
       if (timestampNote.value !== null) {
         resumeAfterTimestampNote = true
       } else {
-        video_.play()
+        playMedia(video_)
       }
     }
   }
@@ -9626,8 +9741,9 @@ async function takeScreenshot() {
 
 // #region timestamp notes
 
-/** The time and link of the note being written */
-const timestampNote = ref(/** @type {{ seconds: number, url: string } | null} */ (null))
+/** The time and video of the note being written, kept in case the player moves on to another video */
+const timestampNote = ref(/** @type {{ seconds: number, video: ReturnType<typeof timestampNoteVideo> } | null} */ (null))
+const savingTimestampNote = ref(false)
 let resumeAfterTimestampNote = false
 
 function takeTimestampNote() {
@@ -9635,23 +9751,183 @@ function takeTimestampNote() {
   // Until a source has loaded, such as during a format switch, the time is not the viewer's position
   if (!video_ || !hasLoaded.value || pendingFormatSwitchState !== null || timestampNote.value !== null || isLive.value) return
 
-  const seconds = Number.isFinite(video_.currentTime) ? Math.max(0, Math.floor(video_.currentTime)) : 0
+  const seconds = timestampNoteSeconds()
   resumeAfterTimestampNote = !video_.paused
   if (resumeAfterTimestampNote) {
     actionPausePending = true
     video_.pause()
   }
-  timestampNote.value = {
-    seconds,
-    url: appendTimestamp(props.externalUrl || getYoutubeVideoShareUrl(props.videoId), seconds)
+  timestampNote.value = { seconds, video: timestampNoteVideo() }
+}
+
+/** @param {string} text */
+async function saveTimestampNote(text) {
+  const pending = timestampNote.value
+  if (pending === null || savingTimestampNote.value) return
+  const note = createTimestampNote(pending.video, pending.seconds, text)
+  savingTimestampNote.value = true
+  /** @type {import('../../helpers/timestampNotes').TimestampNote | null} */
+  let nearby = null
+  const saved = await store.dispatch('updateTimestampNotes', (notes) => {
+    const current = normalizeTimestampNotes(notes)
+    // An empty note is a marker, which a moment that is already marked doesn't need
+    nearby = note.text === '' ? findNearbyTimestampNote(current, note) : null
+    return nearby ? current : [...current, note]
+  })
+  savingTimestampNote.value = false
+  // Keep the note open to try again
+  if (!saved) {
+    showToast({ message: t('Timestamp Notes.Save Failed'), icon: ['fas', 'circle-exclamation'] })
+    return
   }
+  if (nearby) {
+    showToast({ message: t('Timestamp Notes.Marker Exists', { time: formatDurationAsTimestamp(nearby.seconds) }), icon: ['fas', 'flag'] })
+    if (timestampNote.value === pending) closeTimestampNote()
+    return
+  }
+  showToast({
+    message: t('Timestamp Notes.Note Saved'),
+    icon: ['fas', 'note-sticky'],
+    buttons: [{
+      label: t('Timestamp Notes.Show Notes'),
+      icon: ['fas', 'note-sticky'],
+      action: () => openInternalPath({ path: '/notes', doCreateNewTab: true }),
+    }],
+  })
+  // Cancel stays available while saving, so a newer note may be open by now
+  if (timestampNote.value === pending) closeTimestampNote()
+}
+
+/** The viewer's position, also while recovering media holds the element at 0 */
+function timestampNoteSeconds() {
+  const position = getCurrentTime()
+  return Number.isFinite(position) ? Math.max(0, Math.floor(position)) : 0
+}
+
+/** The video of this player, as its notes and markers name it */
+function timestampNoteVideo() {
+  return {
+    videoId: props.videoId,
+    externalUrl: props.externalUrl ?? '',
+    title: props.title,
+    channelName: props.channelName,
+    thumbnail: props.thumbnail,
+  }
+}
+
+/** Saves the current moment without pausing, so a note can follow later. */
+async function addTimestampMarker() {
+  const video_ = video.value
+  if (!video_ || !hasLoaded.value || pendingFormatSwitchState !== null || isLive.value) return
+
+  const seconds = timestampNoteSeconds()
+  const marker = createTimestampNote(timestampNoteVideo(), seconds, '')
+  /** @type {import('../../helpers/timestampNotes').TimestampNote | null} */
+  let nearby = null
+  const saved = await store.dispatch('updateTimestampNotes', (notes) => {
+    const current = normalizeTimestampNotes(notes)
+    nearby = findNearbyTimestampNote(current, marker)
+    return nearby ? current : [...current, marker]
+  })
+  if (!saved) {
+    showToast({ message: t('Timestamp Notes.Save Failed'), icon: ['fas', 'circle-exclamation'] })
+    return
+  }
+  if (nearby) {
+    showToast({ message: t('Timestamp Notes.Marker Exists', { time: formatDurationAsTimestamp(nearby.seconds) }), icon: ['fas', 'flag'] })
+    return
+  }
+  showToast({
+    message: t('Timestamp Notes.Marker Added', { time: formatDurationAsTimestamp(seconds) }),
+    icon: ['fas', 'flag'],
+    buttons: [{
+      label: t('Undo'),
+      icon: ['fas', 'arrow-rotate-left'],
+      primary: true,
+      // A note added to the marker meanwhile, such as in another window, stays
+      action: async () => {
+        if (!await store.dispatch('updateTimestampNotes', notes => normalizeTimestampNotes(notes)
+          .filter(note => note.id !== marker.id || note.updatedAt !== marker.updatedAt))) {
+          showToast({ message: t('Timestamp Notes.Save Failed'), icon: ['fas', 'circle-exclamation'] })
+        }
+      },
+    }],
+  })
 }
 
 function closeTimestampNote() {
   timestampNote.value = null
-  if (resumeAfterTimestampNote) video.value?.play()
+  if (resumeAfterTimestampNote) playMedia(video.value)
   resumeAfterTimestampNote = false
 }
+
+/** The notes and markers of this video, which the seek bar shows */
+const videoTimestampNotes = computed(() => {
+  if (!enableTimestampNotes.value || isLive.value) return []
+  const key = getTimestampNoteGroupKey({ videoId: props.videoId, externalUrl: props.externalUrl ?? '' })
+  return normalizeTimestampNotes(store.getters.getTimestampNotes).filter(note => getTimestampNoteGroupKey(note) === key)
+})
+
+function refreshTimestampNoteMarkers() {
+  // A marker of this player with the keyboard focus gets it back once the
+  // markers are rebuilt. Another player, such as the mini player, keeps its own.
+  const active = document.activeElement
+  const focused = active instanceof HTMLElement && active.classList.contains('timestampNoteMarker') && container.value?.contains(active)
+    ? active.dataset.noteId
+    : null
+  container.value?.querySelectorAll('.timestampNoteMarker').forEach(marker => marker.remove())
+  addTimestampNoteMarkers()
+  if (focused === null) return
+  // The seek bar takes it when the note is gone
+  const target = container.value?.querySelector(`.timestampNoteMarker[data-note-id="${CSS.escape(focused)}"]`) ??
+    container.value?.querySelector('.shaka-seek-bar')
+  target?.focus({ preventScroll: true })
+}
+
+function addTimestampNoteMarkers() {
+  if (!player || !container.value?.querySelector('.shaka-seek-bar-container') || videoTimestampNotes.value.length === 0) return
+
+  const { start, end } = player.seekRange()
+  const duration = end - start
+  if (!Number.isFinite(duration) || duration <= 0) return
+
+  addMarkers(videoTimestampNotes.value.map((note) => {
+    const time = formatDurationAsTimestamp(note.seconds)
+    const marker = document.createElement('button')
+    marker.type = 'button'
+    // Markers without a note are hollow
+    marker.className = `timestampNoteMarker${note.text === '' ? ' timestampNoteMarkerEmpty' : ''}`
+    marker.style.left = `${Math.min(100, Math.max(0, ((note.seconds - start) / duration) * 100))}%`
+    marker.title = note.text === '' ? t('Timestamp Notes.Marker at {time}', { time }) : `${time} · ${note.text}`
+    marker.ariaLabel = t('Timestamp Notes.Play From', { time })
+    // The seek bar below would otherwise start a seek to where the pointer is
+    marker.addEventListener('pointerdown', event => event.stopPropagation())
+    marker.dataset.noteId = note.id
+    marker.dataset.seconds = String(note.seconds)
+    marker.addEventListener('click', (event) => {
+      event.stopPropagation()
+      setCurrentTime(event.detail === 0 ? note.seconds : nearestTimestampNoteSeconds(event.clientX), true)
+    })
+    return marker
+  }))
+}
+
+/**
+ * Close markers overlap, and the one on top would take clicks meant for the
+ * others, so a click goes to the marker whose center is nearest.
+ * @param {number} clientX
+ */
+function nearestTimestampNoteSeconds(clientX) {
+  let nearest = null
+  for (const marker of container.value.querySelectorAll('.timestampNoteMarker')) {
+    const box = marker.getBoundingClientRect()
+    const distance = Math.abs(box.left + box.width / 2 - clientX)
+    if (nearest === null || distance < nearest.distance) nearest = { distance, seconds: Number(marker.dataset.seconds) }
+  }
+  return nearest.seconds
+}
+
+watch(videoTimestampNotes, refreshTimestampNoteMarkers)
 
 // #endregion timestamp notes
 
@@ -9942,7 +10218,7 @@ function toggleCaptions() {
 
 function toggleShortsPlayback() {
   if (video.value.paused) {
-    video.value.play()
+    playMedia(video.value)
   } else {
     video.value.pause()
   }
@@ -11019,6 +11295,7 @@ function registerLegacyQualitySelection() {
     // at 360p, so remembering an automatically chosen one would downgrade the preferred quality
     // when switching back to the DASH formats.
     if (userSelected && quality !== null) {
+      meteredQualityLimitOverridden.value = true
       emit('video-quality-updated', quality)
       emit('video-quality-user-set', quality)
     }
@@ -11601,6 +11878,24 @@ function registerTimestampNoteButton() {
   registerOwnElement(shakaOverflowMenu, 'ft_timestamp_note', new TimestampNoteButtonFactory())
 }
 
+function registerTimestampMarkerButton() {
+  events.addEventListener('addTimestampMarker', () => {
+    addTimestampMarker()
+  })
+
+  /**
+   * @implements {shaka.extern.IUIElement.Factory}
+   */
+  class TimestampMarkerButtonFactory {
+    create(rootElement, controls) {
+      return new TimestampMarkerButton(events, rootElement, controls)
+    }
+  }
+
+  registerOwnElement(shakaControls, 'ft_timestamp_marker', new TimestampMarkerButtonFactory())
+  registerOwnElement(shakaOverflowMenu, 'ft_timestamp_marker', new TimestampMarkerButtonFactory())
+}
+
 function registerSponsorBlockSubmissionButtons() {
   events.addEventListener('startSponsorBlockSegment', () => {
     startSponsorBlockDraft()
@@ -12096,6 +12391,7 @@ const buttonWithTooltipClasses = [
   'theatre-button',
   'screenshot-button',
   'timestamp-note-button',
+  'timestamp-marker-button',
 ]
 function blurTooltipButtons() {
   const element = document.activeElement
@@ -12315,9 +12611,10 @@ async function keyboardShortcutHandler(event) {
     return
   }
 
-  // Notice buttons, such as Retry now or Play now, activate like other buttons
+  // Notice buttons, such as Retry now or Play now, and the note markers on the
+  // seek bar activate like other buttons
   if ((isSpaceKey(event) || event.key === 'Enter') && event.target instanceof Element &&
-    event.target.closest('.streamRecoveryNotice button, .skippedSegment button')) {
+    event.target.closest('.streamRecoveryNotice button, .skippedSegment button, .timestampNoteMarker')) {
     return
   }
 
@@ -12530,21 +12827,21 @@ async function keyboardShortcutHandler(event) {
     // The center of a TV remote's D-pad plays and pauses the video it is on.
     case event.key === 'Enter' && store.getters.getTelevision && event.target === container.value:
       event.preventDefault()
-      video_.paused ? video_.play() : video_.pause()
+      video_.paused ? playMedia(video_) : video_.pause()
       break
     case isSpaceKey(event) && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey:
       event.preventDefault()
       if (holdPlaybackRateMultiplier.value) {
         startTemporaryPlaybackRateHold(TEMPORARY_PLAYBACK_RATE_KEYBOARD_SOURCE)
       } else {
-        video_.paused ? video_.play() : video_.pause()
+        video_.paused ? playMedia(video_) : video_.pause()
         blurTooltipButtons()
       }
       break
     case matches(KeyboardShortcuts.VIDEO_PLAYER.PLAYBACK.PLAY):
       // Toggle Play/Pause
       event.preventDefault()
-      video_.paused ? video_.play() : video_.pause()
+      video_.paused ? playMedia(video_) : video_.pause()
       blurTooltipButtons()
       break
     case !disableAbRepeat.value && matches(KeyboardShortcuts.VIDEO_PLAYER.PLAYBACK.SET_AB_REPEAT_START):
@@ -12733,6 +13030,11 @@ async function keyboardShortcutHandler(event) {
       matches(KeyboardShortcuts.VIDEO_PLAYER.GENERAL.TAKE_TIMESTAMP_NOTE):
       event.preventDefault()
       if (!event.repeat) takeTimestampNote()
+      break
+    case enableTimestampNotes.value && !isLive.value && !store.getters.isAnyPromptOpen &&
+      matches(KeyboardShortcuts.VIDEO_PLAYER.GENERAL.ADD_TIMESTAMP_MARKER):
+      event.preventDefault()
+      if (!event.repeat) addTimestampMarker()
       break
     case props.playlistVideoData != null && !store.getters.isAnyPromptOpen &&
       matches(KeyboardShortcuts.VIDEO_PLAYER.GENERAL.OPEN_ADD_TO_PLAYLIST):
@@ -13341,6 +13643,9 @@ function handleQualityMenuClick(event) {
       const quality = getActiveVariantQuality()
 
       if (quality !== null) {
+        meteredQualityLimitOverridden.value = true
+        // The variant change skips qualities within the metered network limit
+        emit('video-quality-updated', quality)
         emit('video-quality-user-set', quality)
       }
     }, 50)
@@ -13590,7 +13895,11 @@ onMounted(async () => {
 
     const quality = getActiveVariantQuality()
 
-    if (quality !== null) {
+    // Keep reporting the preferred quality while the metered network limit lowers it,
+    // so that it comes back on an unmetered network and in channel settings. Videos
+    // without a quality within the limit play their lowest one, above the limit.
+    if (quality !== null && !(preferredVideoQuality.value < unlimitedVideoQuality.value &&
+      Number(quality) < unlimitedVideoQuality.value)) {
       emit('video-quality-updated', quality)
     }
   })
@@ -13636,6 +13945,7 @@ onMounted(async () => {
 
   registerScreenshotButton()
   registerTimestampNoteButton()
+  registerTimestampMarkerButton()
   registerAudioTrackSelection()
   registerQualitySelection()
   registerCaptionSelection()
@@ -13899,7 +14209,7 @@ async function performFirstLoad(isCurrentLoad = () => true, startTime = props.st
         // Let shaka-player's ABR pick the variant when auto quality is preferred.
         // Otherwise playback already started in the chosen quality, see chooseStartVariant.
         if (!preferAutoQuality.value) {
-          setDashQuality(preferredVideoQuality.value, undefined, undefined, true)
+          setDashQuality(preferredVideoQuality.value, undefined, undefined, { keepActiveQuality: true })
         } else {
           selectReadableDubAudioTrack()
         }
@@ -14110,11 +14420,12 @@ async function handleLoaded() {
   // Chapters that arrived while the tracks above loaded already drew markers
   refreshChapterMarkers()
   refreshAbRepeatMarkers()
+  refreshTimestampNoteMarkers()
 
   applyPendingPresentationModes()
 
   if (props.resumePlaybackAfterSabrReload && !props.pauseForStreamRecovery) {
-    video.value?.play()
+    playMedia(video.value)
   }
   if (props.resumePlaybackAfterSabrReload || suppressInitialAutoplay) {
     emit('resume-playback-after-sabr-reload-done')
@@ -14195,8 +14506,10 @@ let formatSwitchGeneration = 0
  *   useAutoQuality: boolean,
  *   audioBandwidth: number|undefined,
  *   label: string|undefined,
+ *   language: string|undefined,
  *   previousQuality: number|undefined,
- *   dashQuality: number|undefined
+ *   dashQuality: number|undefined,
+ *   dashQualityLimit: number
  * } | null}
  */
 let pendingFormatSwitchState = null
@@ -14338,12 +14651,14 @@ watch(
           ? activeVariant.audioBandwidth
           : undefined,
         label: activeVariant?.label || undefined,
+        language: activeVariant?.language || undefined,
         previousQuality: oldFormat === 'dash' && activeVariant
           ? (activeVariant.height > activeVariant.width ? activeVariant.width : activeVariant.height)
           : undefined,
         dashQuality: oldFormat === 'dash' && activeVariant
           ? getDashQualityFromDimensions(activeVariant.width, activeVariant.height) ?? undefined
-          : undefined
+          : undefined,
+        dashQualityLimit: preferredVideoQuality.value
       }
 
       if (!pendingFormatSwitchState.wasPaused) {
@@ -14384,8 +14699,10 @@ watch(
       useAutoQuality,
       audioBandwidth,
       label,
+      language,
       previousQuality,
-      dashQuality
+      dashQuality,
+      dashQualityLimit
     } = pendingFormatSwitchState
     // Where the switch resumes, while the media element has no position
     sourceStartTime = playbackPosition
@@ -14442,7 +14759,8 @@ watch(
           }
         } else {
           if (dimension) {
-            setDashQuality(dimension, audioBandwidth, label)
+            // A network change while the source loaded skipped applying its quality limit
+            setDashQuality(dashQualityLimit === preferredVideoQuality.value ? dimension : preferredVideoQuality.value, audioBandwidth, label, { language })
           } else {
             let variants = player.getVariantTracks()
 
@@ -14495,7 +14813,7 @@ watch(
     if (formatSwitchEndsPaused(switchState)) {
       video_.pause()
     } else {
-      video_.play()
+      playMedia(video_)
     }
   }
 )
@@ -14852,6 +15170,11 @@ function hasEnded() {
   return playbackEnded.value
 }
 
+/** Whether playback starts over instead of ending, by looping or A-B repeat. */
+function isRepeating() {
+  return Boolean(video.value?.loop || abRepeatEnabled.value)
+}
+
 /**
  * @param {number} time
  * @param {boolean} [recordSeekHistory] Whether this is the viewer's own seek, so leaving the current position adds to the seek history
@@ -14918,7 +15241,13 @@ function getSabrReloadState() {
     captionTimingOffset,
     localCaptions: localCaptions.value,
     playbackRate: getCurrentPlaybackRate(),
-    videoQuality: getActiveVariantQuality(),
+    // The preferred quality, which the reloaded player limits again on metered networks.
+    // Auto stays auto, as its fallback quality would become a fixed one.
+    videoQuality: preferredVideoQuality.value < unlimitedVideoQuality.value && props.currentVideoQuality !== 'auto'
+      ? `${unlimitedVideoQuality.value}`
+      : getActiveVariantQuality(),
+    meteredQualityLimitOverridden: meteredQualityLimitOverridden.value,
+    meteredConnection: getMeteredConnection(),
     loopEnabled: video.value?.loop === true,
     abRepeat: {
       start: abRepeatStart.value,
@@ -15082,6 +15411,7 @@ defineExpose({
   getCurrentTime,
   getLoadStartTime,
   hasEnded,
+  isRepeating,
   getCurrentPlaybackRate,
   setCurrentTime,
   getSabrReloadState,

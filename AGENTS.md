@@ -50,7 +50,7 @@ Record a follow-up only when it lies in an area the task does not touch, when it
 
 ## Testing
 
-- Run the relevant checks: `pnpm run test:unit` (unit tests and AI locale validation), `pnpm run lint` (JavaScript/Vue and styles), `pnpm run typecheck` (files marked `// @ts-check`), `pnpm run lint-json` (static JSON), `pnpm run lint-yml` (YAML), and filtered E2E tests for affected Electron flows.
+- Run the relevant checks: `pnpm run test:unit` (unit tests and AI locale validation), `pnpm run lint` (JavaScript/Vue, styles, release notes, static JSON, YAML, and types in files marked `// @ts-check`; its parts run alone as `eslint-lint`, `lint-style`, `lint-json`, `lint-yml`, and `typecheck`), and filtered E2E tests for affected Electron flows.
 - Keep fixes for unrelated test failures (tests that fail locally, or fail CI even after its retry) out of the current task's branch and PR. Never skip, quarantine, or defer a failing test (`test.fixme`, `test.skip`, new follow-up issues), and never loosen an assertion to hide a regression. Widen a geometry tolerance only for the fractional UI Scale geometry described under UI, never to make an unexplained failure pass.
 - Flaky E2E tests: CI retries each E2E test once. Tests that pass only on retry do not fail the PR. They get an inline warning and an entry in the open "Flaky E2E tests" issue, which the Flaky Tests workflow maintains; leave those entries alone unless asked to fix flaky tests. To investigate one, read the failed attempt in the run's `playwright-report-*` artifact: its failure screenshot, its app trace (DOM snapshots, console, network), and the main process output. Reproduce it with its listed project, `--repeat-each=20 --retries=0`, and enough `--workers` to load the machine like CI does. If it only fails on CI, add `E2E_CPU_THROTTLE` (see `e2e/README.md`).
 - On PRs, the `repeat` E2E shards run changed offline tests five times without retries. If one fails, the PR's own test is flaky. Fix it in the PR; do not rerun the job until it passes.
@@ -114,6 +114,22 @@ Do not add tests that assert exact cosmetic styling (colors, spacing, alignment,
 - Keep headers outside the scroll viewport so content and scrollbars cannot pass behind them; prefer a fixed header with a separate inner scroller.
 - When switching menu views, restore the viewport position of elements with overlay scrollbars with `restoreOverlayScrollTop`. After DOM updates that reduce the scroll range, call `clampOverlayScrollTop` with the rendered content end, observing a stable content wrapper when practical. Do not rely on focus, DOM replacement, or a possibly stale `scrollHeight`.
 - Cover the range-reducing triggers a surface supports (resize, responsive layout changes, searching, filtering, collapsing, removing, replacing content) with regression tests, extending the surface's existing scroll-range test when there is one: scroll to the bottom first, then verify valid offsets, no empty space, and scrollbar thumb/overflow state matching the new range.
+
+## Performance
+
+Build features fast from the start. Most past performance fixes were in recently added features that had only been checked on a fast desktop with little data; the slowness showed up on phones, with large libraries, or under load. Stylelint enforces some of these rules.
+
+- Gestures, drags, and animations change only `transform` and `opacity` per frame, and apply size changes once, after settling. Don't write reactive state or read layout on each pointer event: use the cached size from `helpers/viewport.js`, and read all measurements before writing in one pass per frame. Keep elements that move promoted for as long as they can move; adding `will-change` when a gesture starts flickers on Android.
+- Hide large subtrees with `content-visibility: hidden`, not by toggling `display`, `visibility`, `inert`, or `pointer-events` on them, and don't set inherited custom properties on large containers. Register properties that only their own element reads with `@property { inherits: false }` in `themes.css`.
+- Don't put `:has()` on the page root or ahead of a subject that matches many elements, and don't set custom properties on `:root` in lazily loaded CSS. Set a class from the component or `useRootClass()` instead.
+- Lists that can grow, such as feeds, chat, history, transcripts, and notifications: no per-row observers, transitions, components that are expensive to mount, or parsers. Share one observer, cap how many rows stay in the DOM, and batch streaming updates. Use `shallowRef` for large arrays, keep computed results stable when their content is unchanged, and don't rebuild a whole list when one item changes. Pause list windowing (`holdWindowedLists()`) while an animation transforms or clips the page.
+- Pass changing values such as `currentTime`, progress, or countdowns as getters or to small components, not as props of large templates. Never measure layout during render.
+- Work that grows with the library (subscriptions, history, playlists, the channel index) must not use nested lookups, full scans, or whole-file rewrites per update.
+- Hidden and offscreen UI does no work: stop offscreen animations, timers, and observers, ignore the 0×0 sizes of hidden elements, and defer background refreshes during gestures (`holdPageGesture()`).
+- On phones, avoid `backdrop-filter` behind or around anything that moves. Use `FtFixedBackground` instead of `background-attachment: fixed`, which repaints the whole scroller on every scroll frame.
+- Overlays that open other overlays hand off directly instead of waiting for the first one's exit animation.
+- Before handoff, measure anything with animations, gestures, growing lists, or work that scales with the library: count layouts, restyled elements, renders, or DOM mutations with a large data set and `E2E_CPU_THROTTLE=4`, and check gestures on an Android emulator. Report the numbers, and don't claim a speedup you didn't measure. Add or extend a `*-performance.spec.mjs` when the change meets the test bar.
+- After fixing a performance problem, fix the same pattern in sibling code.
 
 ## Dependencies and data formats
 

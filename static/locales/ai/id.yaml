@@ -300,6 +300,8 @@ Subscriptions:
       No Results: Tidak ada podcast yang ditemukan.
       Results: Podcast yang ditemukan
       Follow Podcast: Ikuti {podcast}
+    Latest Item: Item terbaru {time}
+    Inactive Notification: '{count} umpan yang diikuti tidak memiliki item baru selama {period}'
   Platforms:
     Tab: Platform
     Platform: Platform
@@ -342,7 +344,6 @@ User Playlists:
   Saved Playlists Refresh Failed: 'Beberapa playlist tersimpan tidak dapat diperbarui.'
   Save: "Simpan"
   Edit: "Sunting"
-  This playlist is private or does not exist.: "Daftar putar ini bersifat pribadi atau tidak ada."
   Pin to Navigation: "Sematkan ke Navigasi"
   Unpin from Navigation: "Lepas Sematan dari Navigasi"
   Pin to Top: "Sematkan di atas"
@@ -984,8 +985,6 @@ Settings:
     Minimum Pause Before Rewinding: "Jeda minimum sebelum mundur"
     Mono Audio: 'Audio mono'
     Normalize Loudness: 'Normalkan kenyaringan'
-    Default Media Format:
-      Default Media Format: 'Format Media Bawaan'
     Pause on Stream Recovery: "Jeda setelah galat pemutaran"
     Pause When Muted: "Jeda saat dibisukan"
     Buffering:
@@ -1153,7 +1152,7 @@ Settings:
     Ask Before Preloading Large Playlists: "Tanyakan sebelum pramuat daftar putar besar"
     Timestamp Notes:
       Enable: "Aktifkan Catatan Stempel Waktu"
-      Obsidian Vault: Brankas Obsidian
+      Show Notes: 'Tampilkan catatan'
     Double-Tap With Two Fingers to Skip Chapters: "Ketuk dua kali dengan dua jari untuk melompati bab"
     Player Controls:
       Audio: Audio
@@ -1282,7 +1281,8 @@ Settings:
       System: Sistem (PATH atau jalur khusus)
       Managed: Dikelola oleh OpenTubeX
     Detected Version Template: 'Versi yt-dlp yang terdeteksi: {version}'
-    Outdated yt-dlp Template: 'yt-dlp {version} sudah usang. Perbarui ke {minimum} atau yang lebih baru, jika tidak video YouTube mungkin tidak dapat diputar.'
+    Outdated Managed yt-dlp Template: 'yt-dlp {version} sudah usang. Unduhan dan pemutaran melalui yt-dlp mungkin tidak berfungsi dengan benar. Perbarui ke {minimum} atau yang lebih baru.'
+    Outdated System yt-dlp Template: 'yt-dlp {version} di sistem Anda sudah usang. Unduhan dan pemutaran melalui yt-dlp mungkin tidak berfungsi dengan benar. Perbarui ke {minimum} atau yang lebih baru, atau ubah sumbernya ke "Dikelola oleh OpenTubeX" agar OpenTubeX dapat memperbaruinya.'
     Managed Not Downloaded: yt-dlp belum diunduh. Klik tombol di bawah untuk mengunduhnya.
     System yt-dlp Missing Warning: yt-dlp tidak ditemukan di sistem Anda. Pasang yt-dlp, tentukan jalur khusus di bawah, atau ubah sumber ke "Dikelola oleh OpenTubeX".
     Download yt-dlp: Unduh yt-dlp
@@ -1402,7 +1402,7 @@ Settings:
     Clear Session Search Cache Confirmation: Bersihkan cache pencarian sesi?
     Session Search Cache Effect: Halaman hasil dalam cache akan dibuang. Riwayat pencarian tersimpan tidak akan diubah.
     HTTP Cache: "Cache jaringan"
-    HTTP Cache Description: Electron menyimpan respons jaringan di disk agar permintaan berulang dapat dimuat tanpa mengunduh data yang sama lagi. OpenTubeX membuat ulang cache ini sesuai kebutuhan.
+    HTTP Cache Description: "Respons jaringan yang disimpan di disk agar permintaan berulang dimuat lebih cepat. OpenTubeX membuatnya ulang sesuai kebutuhan."
     Managed By Electron: Dikelola oleh Electron
     Clear HTTP Cache: "Bersihkan cache jaringan"
     Clear HTTP Cache Confirmation: "Bersihkan cache jaringan?"
@@ -1444,10 +1444,17 @@ Settings:
     Playlists Description: Menyimpan nama daftar putar, deskripsi, dan video tersimpan.
     Playlists Effect: Setiap daftar putar dan daftar video tersimpannya akan dihapus permanen. Berkas media yang diunduh akan tetap ada.
     Settings And Sessions: Pengaturan, sesi tab, dan pengingat
-    Settings And Sessions Description: Menyimpan preferensi aplikasi, tab yang dapat dipulihkan, dan pengingat siaran langsung. Buka direktori profil untuk memeriksa atau mencadangkan berkas ini. Halaman ini tidak menghapusnya.
+    Settings And Sessions Description: "Preferensi aplikasi, tab yang dapat dipulihkan, dan pengingat siaran langsung. Buka direktori profil untuk memeriksa atau mencadangkannya."
     Cleanup Complete: Pembersihan penyimpanan selesai
     Cleanup Failed: Pembersihan penyimpanan gagal
+    Channel Index: Kanal tersimpan
+    Channel Index Description: Detail, video, daftar putar, dan pos dari {channels}, disimpan dari halaman kanal, daftar putar, dan penyegaran langganan untuk penggunaan luring dan pencarian.
+    Clear Channel Index: Hapus kanal tersimpan
+    Clear Channel Index Confirmation: Hapus kanal tersimpan?
+    Channel Index Effect: Halaman kanal tidak dapat dibuka secara luring lagi, dan palet perintah tidak akan menemukan video dari langganan Anda sampai disimpan kembali. Langganan Anda tidak akan diubah.
   Subscription Settings:
+    Advanced: Lanjutan
+    Pin Header While Scrolling: "Sematkan Header Halaman saat Menggulir"
     Open Profile Manager: Buka Pengelola Profil
     Refresh These Feeds Together: "Segarkan umpan ini bersamaan"
     Show in New Content Feed: "Tampilkan di feed konten baru"
@@ -1478,6 +1485,9 @@ Settings:
     Keep Removed Videos For: Simpan Video yang Hilang Selama
     Show Removed Videos: Tampilkan Video yang Hilang
     Check Older Videos: Periksa Video Lama
+    Save Channel Data: "Simpan data kanal"
+    Index Subscribed Channels: Simpan kanal langganan di latar belakang
+    Notify About Inactive Channels: Beri notifikasi tentang kanal tanpa unggahan
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Sembunyikan video yang sudah ditonton di pencarian dan rekomendasi"
     Hide Full Screen Video Title: Sembunyikan Judul Video dalam Jendela Penuh / Layar Penuh
@@ -1503,6 +1513,7 @@ Settings:
       When a Limit Is Reached: "Saat Batas Tercapai"
       Remind Me: "Ingatkan Saya"
       Pause Playback: "Jeda Pemutaran"
+      Only Play Videos That Fit: "Putar Hanya Video yang Muat"
       Take a Break Reminder: "Pengingat Istirahat"
       Every: "Setiap {duration}"
       Bedtime Reminder: "Pengingat Waktu Tidur"
@@ -1650,7 +1661,6 @@ Settings:
     Invalid channel playback speeds file: "Tidak ada kecepatan pemutaran kanal yang ditemukan dalam berkas ini"
     Channel playback speeds imported: "Kecepatan pemutaran {count} kanal telah diimpor"
     Channels not found: "{count} kanal tidak dapat ditemukan"
-    Playlists have been successfully imported: "{count}/{total} daftar putar berhasil diimpor"
     Import subscription groups hint: Untuk mengelompokkan saluran, tambahkan kolom setelah judul saluran dalam file .csv yang berisi nama grup yang dipisahkan titik koma, atau impor file .opml dengan folder. Grup yang belum ada akan dibuat.
     Takeout description: "Impor langganan, playlist, riwayat tontonan, dan riwayat penelusuran dari file ZIP Google Takeout."
     Individual data: "Data individual"
@@ -1864,9 +1874,6 @@ Settings:
     Reloading video after IP block recovery: Memuat ulang video setelah pemulihan blokir IP
     Failed to select IP block recovery script: Gagal memilih skrip pemulihan blokir IP
   SponsorBlock Settings:
-    Excluded Channels:
-      Excluded Channels: "Saluran yang dikecualikan"
-      Tooltip: "Masukkan ID saluran agar segmen SponsorBlock di videonya tidak dilewati. ID harus sama persis dan peka huruf besar-kecil."
     Enable SponsorBlock Submission: Aktifkan Pengiriman SponsorBlock
     SponsorBlock Private User ID (optional): ID pengguna pribadi (opsional)
     SponsorBlock Private User ID Tooltip: Tempel ID pengguna pribadi SponsorBlock dari ekstensi peramban. Biarkan kosong untuk menggunakan ID yang dibuat aplikasi.
@@ -1891,7 +1898,6 @@ Settings:
     Incorrect Password: Kata sandi salah
     Unlock: Buka kunci
     Unlocking: Membuka kunci…
-  Search Settings: Cari pengaturan
   No Settings Found: Pengaturan tidak ditemukan
   Interface Customizer:
     Customize Interface: "Sesuaikan antarmuka"
@@ -2116,13 +2122,17 @@ Channel:
     Correct: "Benar"
     Incorrect: "Salah"
     Post Load Error: Postingan tidak dapat dimuat.
-  Shows:
-    Shows: Acara
-    This channel does not currently have any shows: Saluran ini saat ini tidak memiliki acara apa pun
+    Search Posts: Cari Pos
   Show refresh errors: "Tampilkan galat penyegaran"
   Track removed videos: Lacak video yang hilang
   Tab Load Error: Tab ini tidak dapat dimuat.
+  Saved Copy: Kanal ini tidak dapat dimuat. Menampilkan salinan yang disimpan pada {date}.
+  Playlists:
+    Sort Types:
+      Most Videos: Video Terbanyak
+      Fewest Videos: Video Tersedikit
 Video:
+  Stream Uptime: Durasi siaran
   RegionRestricted: 'Video ini tidak tersedia di negara Anda.'
   RegionRestrictedAvailableIn: 'Video ini tidak tersedia di negara Anda. Video ini hanya tersedia di {countries}.'
   Live videos cannot be marked as watched: 'Siaran langsung dan video mendatang baru dapat ditandai sebagai sudah ditonton setelah selesai'
@@ -2399,7 +2409,7 @@ Video:
       ContributionStatsError: Statistik kontribusi tidak tersedia. Coba perbarui.
       ContributionStatsNoUserId: Kirim segmen atau impor ID pengguna SponsorBlock Anda untuk melihat statistik kontribusi.
       Submissions: Pengiriman
-      Segments: Segmen
+      Skips: Dilewati
       TimeSaved: Waktu yang dihemat
       AutoSkipEnabled: Lewati segmen secara otomatis
       AutoSkipOn: 'Aktif'
@@ -2468,12 +2478,9 @@ Video:
       Error: "Tidak dapat memuat file subtitel. Pilih file SRT atau WebVTT."
     Timestamp Notes:
       Take Note: Buat Catatan Stempel Waktu
+      Add Marker: Tambah Penanda
       Note at {time}: Catatan pada {time}
       Note: Catatan
-      Add to Obsidian: Tambahkan ke Obsidian
-      Copy as Markdown: Salin sebagai Markdown
-      Copied: Catatan disalin sebagai Markdown
-      Obsidian Failed: Tidak dapat membuka Obsidian
     Hide Video: Sembunyikan Video
   Station: Stasiun
   Playlist:
@@ -2522,6 +2529,7 @@ Video:
   Muted Duration: 'Dibisukan: {duration}'
   Video Title Unavailable: Judul video tidak tersedia
 Playlist:
+  Sort Loading Progress: "Memuat video untuk diurutkan: {loaded} dari {total}"
   Playlist Already Preloaded: "Semua video dalam daftar putar sudah dimuat sebelumnya"
   Playlist Preload Progress: "Memuat video terlebih dahulu: {completed} dari {requested}"
   Close Playlist: Tutup Daftar Putar
@@ -2743,6 +2751,7 @@ Comments:
   Reload Comments: Muat Ulang Komentar
   Reply Count: '{replyCount} balasan'
   YouTube did not provide advertised replies: YouTube menunjukkan bahwa komentar ini memiliki balasan, tetapi tidak menyediakannya. Balasan mungkin telah dihapus atau disembunyikan, jadi tombol balasan dihilangkan.
+  YouTube did not return comments: "YouTube tidak mengembalikan komentar apa pun. Coba lagi nanti."
   Pinned by you: Disematkan oleh Anda
   A reply is pinned: Balasan disematkan
   Filter loaded comments: Filter komentar yang telah dimuat
@@ -2779,12 +2788,12 @@ Description:
 Tooltips:
   YouTube Account Settings:
     Watch Posted Comments: "Komentar yang Anda posting di sini otomatis dipantau untuk balasan, selama notifikasi balasan diaktifkan di pengaturan komentar."
-    Add to YouTube Watch History: "Video yang Anda putar ditambahkan ke riwayat tontonan YouTube Anda, sehingga rekomendasi YouTube belajar darinya. Tidak ada yang ditambahkan selama riwayat dijeda di YouTube."
+    Add to YouTube Watch History: "Menambahkan video yang Anda putar ke riwayat tontonan YouTube Anda, sehingga rekomendasi belajar darinya, kecuali riwayat dijeda di YouTube."
     YouTube Watch History: "Apakah YouTube menyimpan video yang Anda tonton dengan kanal ini, di semua perangkat. Menonaktifkan ini akan menjeda riwayat tontonan di YouTube."
     Rate Videos: "Menampilkan tombol suka dan tidak suka pada video dan postingan. Untuk menampilkan rating Anda, setiap video yang Anda buka dicari di YouTube dengan akun Anda, sehingga YouTube mengetahui video mana yang Anda buka, meskipun video tersebut tidak ditambahkan ke histori tontonan Anda. Rating postingan tidak dicari, jadi hanya rating yang Anda berikan di sini yang ditampilkan."
-    Sync Subscriptions: "Kanal yang Anda langgani di YouTube ditambahkan ke “Semua Kanal”, dan kanal yang langganannya Anda hentikan di sana dihapus dari setiap profil. Berlangganan atau berhenti berlangganan di “Semua Kanal” di sini juga melakukan hal yang sama di YouTube."
+    Sync Subscriptions: "Menyelaraskan “Semua Kanal” dan langganan YouTube Anda, ke dua arah. Berhenti berlangganan di YouTube menghapus kanal dari setiap profil."
     Sync Playlists: "Daftar putar YouTube Anda, “Tonton Nanti”, dan “Video yang disukai” muncul di “Daftar Putar Anda”, dan perubahan yang Anda buat padanya di sini juga diterapkan di YouTube. Semuanya tidak diselaraskan ke perangkat Anda yang lain dan tidak disertakan saat Anda mengekspor semua daftar putar atau mencadangkan data Anda. Saat Anda menonaktifkan ini atau keluar, Anda dapat menyimpannya di perangkat ini sebagai daftar putar biasa. Apa pun pilihannya, semuanya tetap ada di YouTube."
-    Play With Account: "Saat YouTube menolak memutar video tanpa masuk, misalnya karena blokir IP, pemeriksaan “bukan robot”, atau batasan usia, OpenTubeX langsung memintanya lagi dengan akun Anda, alih-alih menawarkan untuk mencoba lagi dengan akun tersebut. YouTube kemudian mengetahui video mana saja yang Anda putar, bahkan saat video tersebut tidak ditambahkan ke riwayat tontonan Anda."
+    Play With Account: "Langsung memuat ulang dengan akun Anda video yang diblokir YouTube tanpa masuk, seperti video dengan batasan usia. YouTube kemudian melihat bahwa Anda memutarnya."
   General Settings:
     Translate Automatically: "Setiap terjemahan adalah permintaan ke YouTube. Menerjemahkan secara otomatis mengirim jauh lebih banyak permintaan, sehingga YouTube lebih mungkin membatasi sementara permintaan dari koneksi Anda."
     Invidious Instance Credentials: 'Hanya diperlukan jika instans meminta nama pengguna dan kata sandi. Keduanya hanya disimpan di perangkat ini dan hanya dikirim ke instans ini.'
@@ -2827,7 +2836,7 @@ Tooltips:
     Notifications: Pilih cara OpenTubeX memberi tahu Anda tentang siaran langsung, unggahan baru, dan unduhan otomatis. Dengan Sistem dan di aplikasi, notifikasi muncul di dalam OpenTubeX saat Anda menggunakannya dan sebagai notifikasi sistem jika tidak, dan lonceng menyimpannya. Nonaktif juga menyembunyikan opsi notifikasi.
     Ignore System Haptics Setting: Bergetar saat tekan lama dan gestur meskipun umpan balik sentuhan dinonaktifkan di setelan Android.
     Share Menu Playlist: Entri daftar putar di menu berbagi sistem menyimpan video ke daftar putar ini.
-    Content Language: Bahasa yang digunakan YouTube untuk menerjemahkan judul dan deskripsi video, jika ada terjemahannya, serta untuk tanggal dan jumlah. Hanya berlaku untuk API lokal.
+    Content Language: "Bahasa yang digunakan YouTube untuk judul dan deskripsi terjemahan, tanggal, dan jumlah. Hanya API lokal."
     Untranslated Languages: '"Bahasa yang Anda Baca" tetap mempertahankan terjemahan YouTube untuk judul, deskripsi, dan bab video, serta deskripsi kanal, dalam bahasa lain. Bahasa yang Anda baca adalah bahasa aplikasi, bahasa konten, dan bahasa yang ditambahkan di "Terjemahan". Bahasa video diambil dari audionya jika YouTube menyebutkannya; jika tidak, bahasa tersebut dideteksi dari teks. Nama kanal selalu mempertahankan teks aslinya.'
     Platforms You Use: OpenTubeX menyediakan pencarian, halaman kanal, dan fitur ikuti hanya untuk platform yang dicentang. Kanal yang Anda ikuti di platform lain tetap tersimpan dan kembali setelah Anda mencentang platformnya lagi. YouTube selalu tetap aktif.
   Proxy Settings:
@@ -2850,7 +2859,7 @@ Tooltips:
     Autoplay Next Short: Jika diaktifkan, Shorts berikutnya di feed diputar saat satu Shorts berakhir. Shorts terakhir, serta Shorts dengan komentar atau panel lain yang terbuka, mengikuti Putar Ulang Shorts sebagai gantinya.
     Enable Video Zoom: Menampilkan kontrol Zoom dalam menu pengaturan pemutar dan mengaktifkan pintasan papan ketik serta kontrol gesernya.
     Enable Seek History: Mengingat posisi tempat Anda melompat di setiap video hingga aplikasi ditutup. Menampilkan daftar riwayat lompatan di menu pengaturan pemutar dan mengaktifkan pintasan keyboard-nya.
-    Voice-over Translation: Mengirim ID video, durasi, dan bahasa yang dipilih ke layanan tidak resmi terjemahan sulih suara Yandex saat Anda meminta terjemahan. Nonaktif secara bawaan.
+    Voice-over Translation: "Mengirim ID video, durasi, dan bahasa yang dipilih ke layanan tidak resmi terjemahan sulih suara Yandex saat Anda meminta terjemahan."
     Hold to Speed Up: Tahan tombol Spasi atau tombol kiri tetikus di atas pemutar untuk mengalikan sementara kecepatan pemutaran saat ini dengan nilai yang dipilih.
     Ambient Mode: Memadukan warna video dengan area di sekitar pemutar.
     Parallel Segment Loading: |
@@ -2863,8 +2872,7 @@ Tooltips:
     Ignore System Rotation Lock for Fullscreen: Putar perangkat secara fisik untuk masuk dan keluar layar penuh meskipun rotasi otomatis Android dimatikan.
     Keep Status Bar Hidden in Fullscreen: "Tampilkan bilah status hanya saat Anda menggeser dari tepi layar, lalu sembunyikan lagi setelah beberapa saat. Mengetuk pemutar tidak lagi menampilkannya."
     Ask Before Preloading Large Playlists: "Meminta konfirmasi sebelum pramuat semua video dari daftar putar yang berisi lebih dari {count} video."
-    Enable Timestamp Notes: "Menambahkan tombol pemutar dan pintasan N yang menjeda video serta membuka catatan yang menautkan ke momen saat ini. Catatan dapat disalin sebagai Markdown atau, di desktop, ditambahkan ke Obsidian."
-    Obsidian Vault: Nama brankas Obsidian untuk catatan stempel waktu. Jika diatur, catatan dapat ditambahkan ke Obsidian. Catatan setiap video dikumpulkan dalam catatan yang dinamai sesuai video, di folder brankas untuk catatan baru.
+    Enable Timestamp Notes: "Menambahkan tombol pemutar dan pintasan N yang menjeda video serta membuka catatan yang menautkan ke momen saat ini, serta tombol Tambah Penanda dan pintasan Shift+M yang menyimpan momen tanpa menjeda, sehingga Anda dapat menambahkan catatan nanti. Halaman Catatan mengumpulkan catatan Anda per video, tempat Anda dapat mengeditnya, menyalinnya sebagai Markdown, menyimpannya ke file, atau, di desktop, menambahkannya ke Obsidian."
     Double-Tap With Two Fingers to Skip Chapters: "Ketuk dua kali dengan dua jari di sisi kanan video untuk melompat ke bab berikutnya, atau di sisi kiri untuk kembali ke awal bab saat ini. Dalam 3 detik pertama sebuah bab, sisi kiri justru menuju bab sebelumnya, sehingga mengulanginya akan mundur melalui bab-bab satu per satu."
     Auto Select Dubs: Jika audio asli video menggunakan bahasa yang tidak Anda baca, sulih suaranya dalam bahasa yang Anda baca akan diputar, jika tersedia. Bahasa yang Anda baca adalah bahasa aplikasi, bahasa konten, dan bahasa yang ditambahkan di "Terjemahan". Anda tetap dapat memilih trek audio lain di pemutar.
   Download Settings:
@@ -2888,18 +2896,19 @@ Tooltips:
     Hide Watched in Search and Recommendations: "Menyembunyikan video yang sudah ditonton dari hasil pencarian, Akan Datang di halaman tonton, dan rekomendasi YouTube di Beranda. Putar otomatis juga melewatinya."
     Hide Playlist Stats: Menyembunyikan jumlah video, jumlah tayangan, tanggal terakhir diperbarui, dan total durasi di halaman daftar putar.
     Count Watch Time From: "“Semua perangkat” menghitung setiap perangkat yang menyinkronkan statistik tontonan. “Perangkat ini” hanya menghitung apa yang Anda tonton di sini."
-    When a Limit Is Reached: "“Jeda Pemutaran” memungkinkan Anda menambah 15 menit atau mengabaikan batas untuk hari ini. Dengan sandi pengaturan, Anda hanya dapat menaikkan batas di Pengaturan."
+    When a Limit Is Reached: "“Jeda Pemutaran” memungkinkan Anda menambah 15 menit atau mengabaikan batas untuk hari ini. “Putar Hanya Video yang Muat” tidak memulai video yang akan melewati batas dan membiarkan video yang sedang diputar selesai, sedangkan siaran langsung dan video yang diulang tetap dijeda. Dengan sandi pengaturan, Anda hanya dapat menaikkan batas di Pengaturan."
     Grayscale: "Menampilkan aplikasi dalam nuansa abu-abu agar tidak terlalu menarik perhatian. “Saat Waktu Tidur” mengikuti jadwal pengingat waktu tidur."
     Apply Grayscale To: "“Video dan Gambar” mempertahankan warna antarmuka dan membuat konten seperti video, gambar mini, dan avatar menjadi abu-abu. “Video dan Gambar yang Tidak Diunduh” juga mempertahankan warna video yang telah diunduh."
     Daily Watch Time Limit: "Menghitung apa yang Anda tonton hari ini di semua perangkat yang menyinkronkan statistik tontonan, termasuk Shorts."
     Daily Shorts Limit: "Menghitung Shorts yang Anda tonton hari ini di perangkat ini."
     Take a Break Reminder: "Menjeda video setelah ditonton selama ini. Jeda selama 10 menit atau lebih akan memulai hitungan dari awal."
     Bedtime Reminder: "Menjeda video dan mengingatkan Anda untuk berhenti menonton antara waktu mulai dan waktu akhir."
-    Shorten View Counts: Menampilkan jumlah penayangan, komentar dan suka komentar yang telah dibulatkan YouTube dalam bentuk singkat, misalnya 14 rb, bukan 14.000. Jumlah persis selalu ditampilkan penuh.
+    Shorten View Counts: "Menampilkan jumlah yang telah dibulatkan YouTube dalam bentuk singkat, misalnya 14 rb, bukan 14.000. Jumlah persis ditampilkan penuh."
     Blocked Items: Sembunyikan menghapus video, daftar putar, dan saluran yang cocok dengan daftar di bawah. Buramkan menampilkannya secara buram hingga Anda membukanya. Tampilkan mengabaikan daftar tersebut.
     Show Watch Dates: Menampilkan kapan terakhir kali Anda menonton video yang sudah ditonton di bawahnya dalam daftar video.
-    Minimum Views in Search Results: Menyembunyikan video dengan penayangan lebih sedikit dari hasil pencarian dan memuat lebih banyak hasil sebagai gantinya. Video tanpa jumlah penayangan, siaran langsung, tayangan perdana mendatang, saluran, dan playlist tetap terlihat.
+    Minimum Views in Search Results: "Menyembunyikan video dengan penayangan lebih sedikit dari hasil pencarian. Siaran langsung, tayangan perdana mendatang, dan video tanpa jumlah penayangan tetap terlihat."
   Subscription Settings:
+    Pin Header While Scrolling: "Menjaga tab dan grup halaman Langganan tetap di atas saat Anda menggulir. Di ponsel, keduanya disembunyikan saat Anda menggulir ke bawah."
     Refresh These Feeds Together: "Saat Anda menyegarkan salah satu umpan yang dicentang, umpan lain yang dicentang langsung disegarkan setelahnya. Penyegaran otomatis tetap mengikuti interval masing-masing umpan."
     Show in New Content Feed: "Tab Baru dan bagian Baru sejak kunjungan terakhir di Beranda hanya menampilkan jenis konten yang dicentang."
     Fetch Feed on Startup: Jika diaktifkan, OpenTubeX otomatis mengambil umpan langganan saat aplikasi dimulai dan ketika jendela baru dibuka.
@@ -2908,16 +2917,19 @@ Tooltips:
     Show New Content Indicators: Menampilkan titik kecil di sebelah item umpan langganan yang belum ada saat pengambilan sebelumnya.
     Show Scheduled Live Streams / Premieres First: Mempertahankan siaran langsung dan premiere mendatang di bagian atas umpan langganan. Jika dinonaktifkan, item tetap pada posisi pengumuman hingga dimulai. Perbarui umpan langganan satu kali setelah menonaktifkannya untuk mengambil tanggal pengumuman entri terjadwal yang sudah ada.
     Auto Refresh Interval: "Frekuensi OpenTubeX memperbarui umpan langganan secara otomatis selama aplikasi terbuka. Di Android, interval bukan nol juga memperbarui feed saat aplikasi ditutup."
-    Refresh Subscriptions While App Is Closed: "Memperbarui feed sesuai setelan yang dipilih. Di desktop, OpenTubeX tetap di baki sistem sampai Anda keluar. Android menentukan waktu pembaruan latar belakang."
+    Refresh Subscriptions While App Is Closed: "Menyegarkan umpan di latar belakang. Di desktop, OpenTubeX tetap di baki sistem sampai Anda keluar; di Android, sistem yang menentukan waktunya."
     Notify About New Uploads: Menampilkan notifikasi sistem di perangkat ini untuk channel yang notifikasinya Anda aktifkan di pengaturan langganannya. OpenTubeX memeriksa konten baru saat langganan diperbarui, jadi pilih interval pembaruan otomatis. Agar tetap mendapat notifikasi saat aplikasi ditutup, aktifkan juga pembaruan saat aplikasi ditutup.
     RSS Feeds Auto Refresh Interval: Seberapa sering OpenTubeX memperbarui umpan RSS Anda secara otomatis saat aplikasi terbuka.
     Faster Subscription Refresh: "Memeriksa umpan RSS setiap saluran terlebih dahulu dan hanya memuat video, Shorts, dan siaran langsung dari saluran yang memiliki unggahan baru. Penyegaran otomatis juga melewati saluran yang dimuat dalam 10 menit terakhir. Untuk saluran tanpa unggahan baru, jumlah penayangan, video yang dihapus, dan judul yang diubah hanya diperbarui setiap beberapa jam, dan unggahan baru mungkin muncul lebih lambat saat umpan RSS tertinggal. Tidak tersedia dengan API Invidious."
     Show Collaborations From Other Channels: "Juga menampilkan video yang dibuat oleh saluran yang Anda langgani bersama saluran lain yang mengunggahnya. YouTube hanya mencantumkannya di tab Beranda saluran, jadi penyegaran video memeriksa paling banyak beberapa saluran, dan yang baru bisa memerlukan waktu sehari atau lebih untuk muncul. Hanya kolaborasi terbaru yang ditampilkan di sana yang ditemukan, beberapa saluran tidak menampilkannya sama sekali, dan tanggal publikasinya merupakan perkiraan. Tidak tersedia dengan API Invidious."
     Platforms Auto Refresh Interval: Seberapa sering OpenTubeX memperbarui kanal yang Anda ikuti di platform lain secara otomatis saat aplikasi terbuka.
-    Enable Twitch Page: Memungkinkan Anda membuka halaman Twitch dari navigasi dan palet perintah. Di sana Anda dapat menjelajahi kategori populer dan kanal langsung serta mencari di Twitch.
-    Twitch Notify When Live: Memberi tahu Anda saat salah satu kanal Twitch yang Anda ikuti mulai bersiaran. OpenTubeX memeriksa setiap beberapa menit saat terbuka, dan juga saat ditutup jika saat itu memperbarui langganan.
+    Enable Twitch Page: "Menambahkan halaman Twitch ke navigasi dan palet perintah untuk menjelajahi kategori dan kanal langsung serta mencari di Twitch."
+    Twitch Notify When Live: "Memberi tahu Anda saat kanal Twitch yang Anda ikuti mulai bersiaran. Memeriksa setiap beberapa menit saat aplikasi terbuka, dan juga saat ditutup jika penyegaran latar belakang aktif."
     Track Removed Videos: Saat sebuah video hilang dari unggahan terbaru kanal yang Anda langgani, OpenTubeX memeriksanya dua kali dan mencantumkannya di Video yang Hilang jika video tersebut dihapus, dijadikan pribadi, dijadikan tidak terdaftar, atau tidak tersedia lagi. Fitur ini hanya dapat mendeteksi video yang sebelumnya tercantum di feed, dan sesekali memeriksa video yang lebih lama. Anda dapat menonaktifkannya untuk suatu kanal di pengaturan langganannya. Memerlukan riwayat metadata, yang ikut diaktifkan bersamanya. Riwayat ini menyimpan judul dan thumbnail video, dan menghapusnya juga akan menghapus video yang hilang.
     Check Older Videos: Seberapa sering OpenTubeX memeriksa sebagian video yang tidak lagi termasuk unggahan terbaru kanal yang dilacak, serta total penayangan sebagian kanal. Saat jumlah penayangan suatu kanal turun, videonya diperiksa lebih cepat, tetapi hanya pemeriksaan tiap video yang menentukan apakah video tersebut hilang.
+    Save Channel Data: "Menyimpan kanal YouTube, daftar putar, dan umpan yang dimuat OpenTubeX, sehingga halaman kanal dapat dibuka secara luring dan palet perintah dapat mencari video dari langganan Anda."
+    Index Subscribed Channels: "Menyimpan video, daftar putar, dan pos dari setiap kanal langganan, satu kanal dalam satu waktu, lalu memeriksa item baru di setiap kanal paling banyak sekali sehari."
+    Notify About Inactive Channels: "Memberi tahu Anda saat kanal langganan dan umpan tidak menerbitkan apa pun selama itu. Halaman Kanal dapat mengurutkannya berdasarkan unggahan terakhir."
   Theme Settings:
     TV Layout: Menampilkan baris video besar yang dijelajahi dengan remote, membuka halaman dari bilah di samping, dan memutar video di seluruh layar. Android TV dan Google TV memulai dengan opsi ini aktif.
     Toggle Playback With Tab Icon: Mengklik ikon tab yang berisi video yang sedang diputar atau dijeda akan menjeda atau melanjutkannya tanpa beralih ke tab tersebut.
@@ -2937,8 +2949,8 @@ Tooltips:
   SponsorBlock Settings:
     Always Show DeArrow Badge: Biarkan tombol DeArrow tetap terlihat pada video yang judul atau kelukunya diganti oleh DeArrow, bukan hanya saat kursor diarahkan ke atasnya.
   Twitch Account Settings:
-    Sync Follows: Kanal yang Anda ikuti di Twitch juga diikuti di sini, dan kanal yang berhenti Anda ikuti di sana juga berhenti diikuti di sini. Mengikuti atau berhenti mengikuti kanal Twitch di sini juga melakukan hal yang sama di Twitch. Penyelarasan pertama hanya menambahkan kanal.
-    Earn Channel Points: "Saat Anda menonton siaran langsung, OpenTubeX memberi tahu Twitch setiap menit bahwa Anda sedang menonton, seperti yang dilakukan situs web Twitch, sehingga Anda mendapatkan poin kanal dan mempertahankan rentetan tontonan. Poin bonus diklaim untuk Anda. Tab penyamaran tidak melaporkan apa yang Anda tonton."
+    Sync Follows: "Menyelaraskan kanal yang Anda ikuti di sini dan di Twitch, ke dua arah. Penyelarasan pertama hanya menambahkan kanal yang Anda ikuti di Twitch ke sini."
+    Earn Channel Points: "Melaporkan siaran langsung yang Anda tonton ke Twitch setiap menit, kecuali di tab penyamaran, untuk mendapatkan poin kanal, mempertahankan rentetan, dan mengklaim bonus."
 The playlist is at the beginning. Enable loop to continue playing: Daftar putar berada di awal. Aktifkan pengulangan untuk melanjutkan pemutaran
 External link opening has been disabled in Settings → Privacy: Pembukaan tautan eksternal telah dinonaktifkan di Pengaturan → Privasi
 KeyboardShortcutPrompt:
@@ -3153,6 +3165,16 @@ Downloads:
   Remove File Failed: Tidak dapat menghapus file yang diunduh.
 Channels:
   Load More Channels: "Muat lebih banyak channel"
+  Activity: Aktivitas
+  Any Activity: Aktivitas apa pun
+  Inactive For: Tidak ada unggahan selama {period}
+  No Inactive Channels: Tidak ada kanal tanpa unggahan selama {period}
+  Last Upload: Unggahan terakhir {time}
+  Inactive Channels: Kanal tidak aktif
+  Inactive Notification: '{count} kanal langganan tidak mengunggah apa pun selama {period}'
+  Sort By:
+    Last Upload Newest: Unggahan Terakhir (Terbaru)
+    Last Upload Oldest: Unggahan Terakhir (Terlama)
 Theme Discovery:
   Discover Themes: "Jelajahi tema"
   Refresh: "Muat ulang"
@@ -3177,13 +3199,14 @@ App Icon:
   Saved Message: "Ikon disimpan. Peluncur mungkin memerlukan waktu untuk memperbarui."
   Title: "Ikon aplikasi"
   Error: "Tidak dapat memuat atau mengubah ikon aplikasi"
+  App Menu Hint: "Juga mengubah ikon di menu aplikasi dan bilah tugas."
   Running Only Hint: "Berlaku untuk jendela yang terbuka. Dock, panel, atau peluncur Anda mungkin tetap menampilkan ikon asli."
   Windows Hint: "Juga mengubah pintasan OpenTubeX. Ikon yang disematkan di bilah tugas diperbarui setelah Anda keluar atau memulai ulang Windows."
 
 App Lock:
   Title: "Kunci aplikasi"
   Enable: "Wajibkan kunci layar"
-  Enable Tooltip: "Meminta sidik jari, wajah, PIN, pola, atau sandi Anda saat kembali ke OpenTubeX. Di Android 13 dan yang lebih baru, aplikasi terbaru juga tidak lagi menampilkan pratinjau aplikasi."
+  Enable Tooltip: "Meminta sidik jari, wajah, PIN, pola, atau sandi Anda saat kembali ke OpenTubeX. Di Android 13 dan yang lebih baru, juga menyembunyikan pratinjau aplikasi di aplikasi terbaru."
   Lock After: "Kunci setelah"
   Immediately: "Segera"
   1 Minute: "1 menit"
@@ -3289,6 +3312,7 @@ Mobile Navigation:
   stats: "Statistik"
   more: "Lainnya"
   twitch: "Twitch"
+  notes: "Catatan"
 
 Installer:
   Create Desktop Shortcut: Buat pintasan desktop
@@ -3371,6 +3395,10 @@ Digital Wellbeing:
   Shorts watched today: "Anda telah menonton Shorts selama {duration} hari ini."
   15 More Minutes: "15 Menit Lagi"
   Ignore for Today: "Abaikan untuk Hari Ini"
+  Not enough watch time left: "Waktu tonton hari ini tidak cukup lagi"
+  Not enough Shorts time left: "Waktu Shorts hari ini tidak cukup lagi"
+  Video needs more time: "Video ini membutuhkan {needed}, tetapi hanya tersisa {left} dari batas hari ini."
+  Allow This Video: "Izinkan Video Ini"
   Time to take a break: "Waktunya istirahat"
   Watching for: "Anda sudah menonton selama {duration}."
   Time for bed: "Waktunya tidur"
@@ -3482,6 +3510,51 @@ Thumbnail Saved: Thumbnail disimpan
 Thumbnail Save Failed: Tidak dapat menyimpan thumbnail. {error}
 Thumbnail File Not Found: Thumbnail yang disimpan tidak dapat ditemukan.
 Automatic Thumbnail Save Failed: Tidak dapat menyimpan thumbnail "{title}"
+Timestamp Notes:
+  Notes: 'Catatan'
+  Timestamp Notes: 'Catatan Stempel Waktu'
+  Description: 'Catatan dan penanda yang Anda tambahkan saat menonton, dikelompokkan per video. Klik waktu untuk melanjutkan menonton dari momen tersebut.'
+  Turned Off: 'Catatan stempel waktu dinonaktifkan, jadi pemutar tidak dapat membuat catatan baru.'
+  Open Settings: 'Buka Pengaturan'
+  Empty: 'Belum ada catatan. Saat menonton, gunakan tombol catatan atau penanda di pemutar untuk menambahkannya.'
+  Empty Search: 'Tidak ada catatan yang cocok dengan pencarian Anda.'
+  Search: 'Cari catatan'
+  Selected Count: '{count} dipilih'
+  Select Video Notes: 'Pilih catatan {title}'
+  Select Note: 'Pilih catatan pada {time}'
+  Note Count: '{count} catatan'
+  Play From: 'Putar dari {time}'
+  Edit Note: 'Edit catatan'
+  Add Note: 'Tambah catatan'
+  Marker: 'Penanda'
+  Marker at {time}: 'Penanda pada {time}'
+  Marker Added: 'Penanda ditambahkan pada {time}'
+  Marker Exists: 'Sudah ditandai pada {time}'
+  Type: 'Tampilkan'
+  All Types: 'Catatan dan penanda'
+  Only Notes: 'Catatan'
+  Only Markers: 'Penanda'
+  Newest First: 'Terbaru dulu'
+  Oldest First: 'Terlama dulu'
+  Title Order: 'Judul (A–Z)'
+  Save Note: 'Simpan'
+  Note Saved: 'Catatan disimpan'
+  Show Notes: 'Tampilkan catatan'
+  Save Failed: 'Tidak dapat menyimpan catatan'
+  Note Deleted Elsewhere: 'Tidak dapat menyimpan catatan karena sudah dihapus di tempat lain'
+  Deleted: '{count} catatan dihapus'
+  Delete Confirmation: 'Hapus {count} catatan?'
+  Copy as Markdown: 'Salin sebagai Markdown'
+  Copied: 'Catatan disalin sebagai Markdown'
+  Save as Markdown: 'Simpan sebagai Markdown'
+  Markdown File: 'File Markdown'
+  Saved: 'Catatan disimpan'
+  Export Failed: 'Tidak dapat menyimpan file'
+  Add to Obsidian: 'Tambahkan ke Obsidian'
+  Obsidian Description: 'Catatan setiap video ditambahkan ke catatan yang dinamai sesuai video, di folder brankas untuk catatan baru.'
+  Obsidian Vault: 'Brankas Obsidian'
+  Added to Obsidian: 'Catatan dikirim ke Obsidian'
+  Obsidian Failed: 'Tidak dapat membuka Obsidian'
 Removed Videos:
   Removed Videos: Video yang Hilang
   Description: Video yang hilang dari unggahan terbaru langganan Anda, beserta hasil pemeriksaan OpenTubeX terhadapnya. Video yang Anda simpan tetap ada setelah masa penyimpanan berakhir.
@@ -3542,11 +3615,21 @@ Twitch Account:
   Redeem Failed: "Tidak dapat menukar hadiah: {error}"
   Reward Redeemed: "{reward} ditukar"
   Emote Unlocked: "Emote {emote} dibuka"
+Twitch Chat:
+  Reply To: 'Balas {name}'
+  Replying To: 'Membalas {name}'
+  Cancel Reply: 'Batalkan balasan'
+  Show Thread: 'Tampilkan utas'
+  Thread: 'Utas'
+  Close Thread: 'Tutup utas'
+  Thread Start Missing: 'Utas ini dimulai sebelum Anda membuka obrolan.'
+  Mention Suggestions: 'Saran sebutan'
 Emote Picker:
   Emotes: Emote
   Search Emotes: Cari emote
   No Emotes Found: Tidak ada emote yang ditemukan
   Subscriber Emote: "{name}, untuk pelanggan tingkat {tier}"
   Follower Emote: "{name}, untuk pengikut"
+  Search Results: 'Hasil penelusuran'
 Hashtag:
   Load Error: Video dari tagar ini tidak dapat dimuat.

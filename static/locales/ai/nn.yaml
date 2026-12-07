@@ -300,6 +300,8 @@ Subscriptions:
       No Results: Fann ingen podkastar.
       Results: Podkastar funne
       Follow Podcast: Følg {podcast}
+    Latest Item: Nyaste element {time}
+    Inactive Notification: 1 fylgd straum har ikkje hatt nye element på {period} | {count} fylgde straumar har ikkje hatt nye element på {period}
   Platforms:
     Tab: Plattformer
     Platform: Plattform
@@ -1247,7 +1249,7 @@ Settings:
     Ask Before Preloading Large Playlists: "Spør før førehandslasting av store spelelister"
     Timestamp Notes:
       Enable: "Slå på tidsstempelnotat"
-      Obsidian Vault: Obsidian-kvelv
+      Show Notes: 'Vis notat'
     Double-Tap With Two Fingers to Skip Chapters: "Dobbelttrykk med to fingrar for å hoppe mellom kapittel"
     Player Controls:
       Audio: Lyd
@@ -1378,7 +1380,8 @@ Settings:
       System: Systemet (PATH eller tilpassa stig)
       Managed: Forvalta av OpenTubeX
     Detected Version Template: 'Oppdaga yt-dlp-versjon: {version}'
-    Outdated yt-dlp Template: 'yt-dlp {version} er utdatert. Oppdater til {minimum} eller nyare, elles kan det hende at YouTube-videoar ikkje vert spela av.'
+    Outdated Managed yt-dlp Template: 'yt-dlp {version} er utdatert. Nedlastingar og avspeling via yt-dlp fungerer kanskje ikkje som dei skal. Oppdater til {minimum} eller nyare.'
+    Outdated System yt-dlp Template: 'yt-dlp {version} på systemet ditt er utdatert. Nedlastingar og avspeling via yt-dlp fungerer kanskje ikkje som dei skal. Oppdater til {minimum} eller nyare, eller byt kjelda til «Forvalta av OpenTubeX» slik at OpenTubeX kan oppdatere det.'
     Managed Not Downloaded: yt-dlp er ikkje lasta ned enno. Trykk på knappen nedanfor for å laste det ned.
     System yt-dlp Missing Warning: Fann ikkje yt-dlp på systemet. Installer det, vel ein tilpassa stig nedanfor eller byt kjelde til "Forvalta av OpenTubeX".
     Download yt-dlp: Last ned yt-dlp
@@ -1512,7 +1515,7 @@ Settings:
     Clear Session Search Cache Confirmation: Tømme søkjemellomlageret for økta?
     Session Search Cache Effect: Mellomlagra resultatsider blir forkasta. Den lagra søkjehistorikken blir ikkje endra.
     HTTP Cache: "Nettverksmellomlager"
-    HTTP Cache Description: Electron lagrar nettverkssvar på disken, slik at gjentekne førespurnader kan lastast utan å laste ned dei same dataa på nytt. OpenTubeX byggjer opp att mellomlageret ved behov.
+    HTTP Cache Description: "Nettverkssvar lagra på disken, slik at gjentekne førespurnader lastar raskare. OpenTubeX byggjer dei opp att ved behov."
     Managed By Electron: Handsama av Electron
     Clear HTTP Cache: "Tøm nettverksmellomlageret"
     Clear HTTP Cache Confirmation: "Vil du tømme nettverksmellomlageret?"
@@ -1554,10 +1557,17 @@ Settings:
     Playlists Description: Lagrar namn og skildringar på spelelister og lagra videoar.
     Playlists Effect: Alle spelelister og listene deira over lagra videoar blir sletta for godt. Nedlasta mediefiler blir verande.
     Settings And Sessions: Innstillingar, faneøkter og påminningar
-    Settings And Sessions Description: Lagrar appinnstillingar, faner som kan gjenopprettast, og påminningar om direktesendingar. Opna profilmappa for å sjå gjennom eller tryggleikskopiera desse filene. Denne sida slettar dei ikkje.
+    Settings And Sessions Description: "Appinnstillingar, faner som kan gjenopprettast, og påminningar om direktesendingar. Opna profilmappa for å sjå gjennom eller tryggleikskopiera dei."
     Cleanup Complete: Lagringsoppryddinga er fullført
     Cleanup Failed: Lagringsoppryddinga mislykkast
+    Channel Index: Lagra kanalar
+    Channel Index Description: Detaljar, videoar, spelelister og innlegg frå {channels}, lagra frå kanalsider, spelelister og oppdateringar av abonnement for bruk utan nettilgang og søk.
+    Clear Channel Index: Tøm lagra kanalar
+    Clear Channel Index Confirmation: Vil du tømme dei lagra kanalane?
+    Channel Index Effect: Kanalsider kan ikkje lenger opnast utan nettilgang, og kommandopaletten finn ikkje videoane frå abonnementa dine før dei er lagra på nytt. Abonnementa dine vert ikkje endra.
   Subscription Settings:
+    Advanced: Avansert
+    Pin Header While Scrolling: "Fest sidetoppen ved rulling"
     Open Profile Manager: Opne profilbehandlar
     Refresh These Feeds Together: "Oppdater desse straumane saman"
     Show in New Content Feed: "Vis i straumen med nytt innhald"
@@ -1591,6 +1601,9 @@ Settings:
     Keep Removed Videos For: Ta vare på fjerna videoar i
     Show Removed Videos: Vis fjerna videoar
     Check Older Videos: Sjekk eldre videoar
+    Save Channel Data: "Lagre kanaldata"
+    Index Subscribed Channels: Lagre abonnerte kanalar i bakgrunnen
+    Notify About Inactive Channels: Varsle om kanalar utan opplastingar
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Skjul sette videoar i søk og tilrådingar"
     Hide Full Screen Video Title: Skjul videotittel i fullt vindauge eller på fullskjerm
@@ -1616,6 +1629,7 @@ Settings:
       When a Limit Is Reached: "Når ei grense er nådd"
       Remind Me: "Minn meg på det"
       Pause Playback: "Set avspelinga på pause"
+      Only Play Videos That Fit: "Spel berre av videoar som passar"
       Take a Break Reminder: "Påminning om å ta pause"
       Every: "Kvar {duration}"
       Bedtime Reminder: "Påminning om leggjetid"
@@ -2325,6 +2339,7 @@ Channel:
     Correct: "Rett"
     Incorrect: "Feil"
     Post Load Error: Innlegget kunne ikkje lastast inn.
+    Search Posts: Søk i innlegg
   Videos:
     This channel has videos but none could be displayed, try fetching more: "Denne kanalen har videoar, men ingen kunne visast. Prøv å hente fleire"
   Shows:
@@ -2333,7 +2348,13 @@ Channel:
   Show refresh errors: "Vis oppdateringsfeil"
   Track removed videos: Spor fjerna videoar
   Tab Load Error: Denne fana kunne ikkje lastast inn.
+  Saved Copy: Denne kanalen kunne ikkje lastast inn. Viser kopien som vart lagra {date}.
+  Playlists:
+    Sort Types:
+      Most Videos: Flest videoar
+      Fewest Videos: Færrast videoar
 Video:
+  Stream Uptime: Sendetid
   RegionRestricted: 'Denne videoen er ikkje tilgjengeleg i landet ditt.'
   RegionRestrictedAvailableIn: 'Denne videoen er ikkje tilgjengeleg i landet ditt. Videoen er berre tilgjengeleg i {countries}.'
   Live videos cannot be marked as watched: 'Direktesendingar og komande videoar kan ikkje merkjast som sett før dei er ferdige'
@@ -2656,7 +2677,7 @@ Video:
       ContributionStatsError: Bidragsstatistikken er ikkje tilgjengeleg. Prøv å oppdatere.
       ContributionStatsNoUserId: Send inn eit segment eller importer SponsorBlock-brukar-ID-en din for å sjå bidragsstatistikk.
       Submissions: Innsendingar
-      Segments: Segment
+      Skips: Overhopp
       TimeSaved: Spart tid
       AutoSkipEnabled: Hopp automatisk over segment
       AutoSkipOn: 'På'
@@ -2725,12 +2746,9 @@ Video:
       Error: "Klarte ikkje å laste inn undertekstfila. Vel ei SRT- eller WebVTT-fil."
     Timestamp Notes:
       Take Note: Ta tidsstempelnotat
+      Add Marker: 'Legg til markør'
       Note at {time}: Notat ved {time}
       Note: Notat
-      Add to Obsidian: Legg til i Obsidian
-      Copy as Markdown: Kopier som Markdown
-      Copied: Notatet vart kopiert som Markdown
-      Obsidian Failed: Kunne ikkje opne Obsidian
     Hide Video: Skjul video
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'Attverande tid for førehandsannonsen: {remindingTimeSeconds}s'
@@ -2782,6 +2800,7 @@ Video:
   Muted Duration: 'Dempa: {duration}'
   Video Title Unavailable: Videotittelen er ikkje tilgjengeleg
 Playlist:
+  Sort Loading Progress: "Lastar inn videoar for sortering: {loaded} av {total}"
   Playlist Already Preloaded: "Alle videoane i spelelista er allereie førehandslasta"
   Playlist Preload Progress: "Førehandslastar videoar: {completed} av {requested}"
   Close Playlist: Lukk spelelista
@@ -3023,6 +3042,7 @@ Comments:
   There are no comments available for this post: Det finst ingen kommentarar til dette innlegget
   Comments are turned off: Kommentarar er slått av
   YouTube did not provide advertised replies: YouTube viste at denne kommentaren har svar, men gjorde dei ikkje tilgjengelege. Dei kan vere sletta eller gøymde, så svarknappen vart fjerna.
+  YouTube did not return comments: "YouTube returnerte ingen kommentarar. Prøv igjen seinare."
   Pinned by you: Festa av deg
   A reply is pinned: Eit svar er festa
   Filter loaded comments: Filtrer innlastne kommentarar
@@ -3062,12 +3082,12 @@ Description:
 Tooltips:
   YouTube Account Settings:
     Watch Posted Comments: "Kommentarar du legg ut her, vert automatisk overvaka for svar så lenge svarvarsel er slått på i kommentarinnstillingane."
-    Add to YouTube Watch History: "Videoar du spelar av, blir lagde til i visingshistorikken din på YouTube, slik at tilrådingane til YouTube lærer av dei. Ingenting blir lagt til medan historikken er sett på pause på YouTube."
+    Add to YouTube Watch History: "Legg til videoane du spelar av, i visingshistorikken din på YouTube, slik at tilrådingane lærer av dei, med mindre han er sett på pause på YouTube."
     YouTube Watch History: "Om YouTube lagrar videoane du ser med denne kanalen, på alle einingar. Om du slår av dette, blir visingshistorikken på YouTube sett på pause."
     Rate Videos: "Viser knappar for å like og mislike videoar og innlegg. For å vise vurderinga di blir kvar video du opnar, slått opp på YouTube med kontoen din, så YouTube får vite kva videoar du opnar, også når dei ikkje blir lagde til i sjåarloggen din. Vurderingar av innlegg blir ikkje slått opp, så berre dei du gjev her, blir viste."
-    Sync Subscriptions: "Når du abonnerer på ein kanal på YouTube, blir han lagd til i «Alle kanalar», og når du avsluttar abonnementet der, blir han fjerna frå alle profilar. Å abonnere eller avslutte abonnementet her i «Alle kanalar» gjer det same på YouTube."
+    Sync Subscriptions: "Held «Alle kanalar» og YouTube-abonnementa dine synkroniserte, i begge retningar. Avsluttar du eit abonnement på YouTube, blir kanalen fjerna frå alle profilar."
     Sync Playlists: "YouTube-spelelistene dine, «Sjå seinare» og «Lika videoar» blir viste i «Dine spelelistar», og endringar du gjer i dei her, blir òg gjorde på YouTube. Dei blir ikkje synkroniserte til dei andre einingane dine og blir ikkje tekne med når du eksporterer alle spelelistene eller tek sikkerheitskopi av dataa dine. Når du slår av dette eller loggar ut, kan du behalde dei på denne eininga som vanlege spelelister. Dei blir verande på YouTube uansett."
-    Play With Account: "Når YouTube nektar å spele av ein video utan innlogging, til dømes på grunn av ei IP-blokkering, ein «eg er ikkje ein robot»-sjekk eller ei aldersgrense, ber OpenTubeX straks om han på nytt med kontoen din, i staden for å tilby eit nytt forsøk med kontoen. YouTube får då vite kva for nokre av desse videoane du spelar av, også når dei ikkje blir lagde til i sjåarloggen din."
+    Play With Account: "Prøver videoar som YouTube blokkerer utan innlogging, til dømes aldersavgrensa videoar, på nytt med kontoen din med ein gong. YouTube ser då at du spelar dei av."
   General Settings:
     Translate Automatically: "Kvar omsetjing er ein førespurnad til YouTube. Automatisk omsetjing sender mange fleire av dei, noko som gjer det meir sannsynleg at YouTube mellombels avgrensar førespurnader frå sambandet ditt."
     Invidious Instance Credentials: 'Berre naudsynt dersom instansen ber om brukarnamn og passord. Dei vert berre lagra på denne eininga og berre sende til denne instansen.'
@@ -3111,7 +3131,7 @@ Tooltips:
     Notifications: Vel korleis OpenTubeX varslar deg om direktesendingar, nye opplastingar og automatiske nedlastingar. Med System og i appen blir varsel viste i OpenTubeX medan du brukar det, og elles som systemvarsel, og bjella tek vare på dei. Av gøymer òg varselvala.
     Ignore System Haptics Setting: Vibrer ved lange trykk og rørsler sjølv når berøringstilbakemelding er slått av i Android-innstillingane.
     Share Menu Playlist: Spelelisteoppføringa i delingsmenyen til systemet lagrar videoar i denne spelelista.
-    Content Language: Språket YouTube omset videotitlar og -skildringar til, om dei har ei omsetjing, og brukar for datoar og tal. Gjeld berre det lokale API-et.
+    Content Language: "Språket YouTube brukar for omsette titlar og skildringar, datoar og tal. Berre lokalt API."
     Untranslated Languages: «Språk du kan lese» held på YouTube-omsetjingane av videotitlar, skildringar og kapittel, og av kanalskildringar, på andre språk. Du kan lese appspråket, innhaldsspråket og språka som er lagde til under «Omsetjing». Språket i ein video vert henta frå lyden når YouTube oppgjev det, elles vert det kjent att ut frå teksten. Kanalnamn held alltid på originalteksten.
     Platforms You Use: OpenTubeX tilbyr søk, kanalsider og følging berre for dei avkryssa plattformene. Kanalar du følgjer på dei andre, blir lagra og kjem tilbake når du kryssar av plattforma deira igjen. YouTube er alltid på.
   Proxy Settings:
@@ -3134,7 +3154,7 @@ Tooltips:
     Autoplay Next Short: Når dette er på, vert neste Short i straumen spela av når ein sluttar. Den siste Shorten, og ein Short med kommentarar eller eit anna panel ope, følgjer i staden Spel Shorts om att.
     Enable Video Zoom: Viser zoomkontrollen i innstillingsmenyen til spelaren og slår på hurtigtastane og panoreringskontrollane.
     Enable Seek History: Hugsar kvar du hoppa frå i kvar video til appen vert lukka. Viser hopphistorikklista i innstillingsmenyen til avspelaren og slår på snøggtastane for ho.
-    Voice-over Translation: Sender video-ID-en, lengda og det valde språket til den uoffisielle Yandex-tenesta for stemmeomsetjing når du ber om ei omsetjing. Av som standard.
+    Voice-over Translation: "Sender video-ID-en, lengda og det valde språket til den uoffisielle Yandex-tenesta for stemmeomsetjing når du ber om ei omsetjing."
     Hold to Speed Up: Hald inne mellomromstasten eller venstre museknapp over spelaren for å gonge den gjeldande avspelingsfarten mellombels med den valde verdien.
     Ambient Mode: Tonar videofargane inn i området rundt spelaren.
     Parallel Segment Loading: |
@@ -3147,8 +3167,7 @@ Tooltips:
     Ignore System Rotation Lock for Fullscreen: Roter eininga fysisk for å opne og avslutte fullskjerm, sjølv når automatisk rotasjon er slått av i Android.
     Keep Status Bar Hidden in Fullscreen: "Vis statuslinja berre når du sveipar frå skjermkanten, og gøym ho igjen etter ei lita stund. Å trykkja på avspelaren viser ho ikkje lenger."
     Ask Before Preloading Large Playlists: "Ber om stadfesting før alle videoane i ei speleliste med meir enn {count} videoar vert førehandslasta."
-    Enable Timestamp Notes: "Legg til ein avspelarknapp og snarvegen N som set videoen på pause og opnar eit notat som lenkjer til det noverande augeblinken. Notat kan kopierast som Markdown eller, på datamaskina, leggjast til i Obsidian."
-    Obsidian Vault: Namnet på Obsidian-kvelven for tidsstempelnotat. Når det er sett, kan notat leggjast til i Obsidian. Notata for kvar video vert samla i eit notat kalla opp etter videoen, i mappa til kvelven for nye notat.
+    Enable Timestamp Notes: 'Legg til ein avspelarknapp og snarvegen N som set videoen på pause og opnar eit notat som lenkjer til det noverande augeblinken, og ein Legg til markør-knapp og snarvegen Shift+M som lagrar augeblinken utan å setje på pause, slik at du kan leggje til eit notat seinare. Notatsida samlar notata dine per video, og der kan du redigere dei, kopiere dei som Markdown, lagre dei i ei fil eller, på datamaskina, leggje dei til i Obsidian.'
     Double-Tap With Two Fingers to Skip Chapters: "Dobbelttrykk med to fingrar på høgre side av videoen for å hoppe til neste kapittel, eller på venstre side for å gå tilbake til starten av gjeldande kapittel. I dei første 3 sekunda av eit kapittel går venstre side i staden til førre kapittel, så når du gjentek det, går du bakover gjennom kapitla."
     Auto Select Dubs: Når originallyden i ein video er på eit språk du ikkje kan lese, vert dubbinga på eit språk du kan lese spela av, om ho finst. Du kan lese appspråket, innhaldsspråket og språka som er lagde til under «Omsetjing». Du kan framleis velje eit anna lydspor i spelaren.
   External Player Settings:
@@ -3174,21 +3193,22 @@ Tooltips:
     Hide Watched in Search and Recommendations: "Skjuler sette videoar frå søkjeresultat, Neste på avspelingssida og YouTube-tilrådingar på Heim. Automatisk avspeling hoppar òg over dei."
     Hide Playlist Stats: Skjuler talet på videoar, talet på visingar, datoen for siste oppdatering og total varigheit på spelelistesider.
     Count Watch Time From: "«Alle einingar» tel alle einingar som synkroniserer sjåstatistikk. «Denne eininga» tel berre det du ser her."
-    When a Limit Is Reached: "«Set avspelinga på pause» lèt deg leggje til 15 minutt eller ignorere grensa for i dag. Med eit innstillingspassord kan du berre auke ei grense i innstillingane."
+    When a Limit Is Reached: "«Set avspelinga på pause» lèt deg leggje til 15 minutt eller ignorere grensa for i dag. «Spel berre av videoar som passar» startar ikkje videoar som ville gått over grensa, og lèt ein pågåande video bli ferdig, medan direktesendingar og videoar i løkke framleis blir sette på pause. Med eit innstillingspassord kan du berre auke ei grense i innstillingane."
     Grayscale: "Viser appen i gråtonar, slik at han trekkjer mindre merksemd. «Ved leggjetid» følgjer tidsplanen til påminninga om leggjetid."
     Apply Grayscale To: "«Videoar og bilete» held fargane i grensesnittet og gjer innhald som videoar, miniatyrbilete og avatarar grått. «Videoar og bilete som ikkje er lasta ned» held òg fargane i nedlasta videoar."
     Daily Watch Time Limit: "Tel det du har sett i dag på alle einingar som synkroniserer sjåstatistikk, inkludert Shorts."
     Daily Shorts Limit: "Tel Shorts du har sett på denne eininga i dag."
     Take a Break Reminder: "Set videoen på pause etter så lang sjåtid. Ein pause på 10 minutt eller meir startar teljinga på nytt."
     Bedtime Reminder: "Set videoen på pause og minner deg på å slutte å sjå mellom start- og sluttidspunktet."
-    Shorten View Counts: Viser visingstal, kommentartal og tal på likarklikk for kommentarar i den avrunda kortforma frå YouTube, til dømes 14K i staden for 14,000. Nøyaktige tal vert alltid viste i full lengd.
+    Shorten View Counts: "Viser tal som YouTube allereie har avrunda, i kortform, til dømes 14k i staden for 14 000. Nøyaktige tal blir viste i full lengd."
     Blocked Items: Gøym fjernar videoar, spelelister og kanalar som samsvarar med listene nedanfor. Gjer uskarp viser dei uskarpe til du avslører dei. Vis ignorerer listene.
     Hide Subscriptions Live: Denne innstillinga vert overstyrt av innstillinga "{appWideSetting}" for heile appen i underdelen "{subsection}" under "{settingsSection}"
     Hide Videos, Playlists and Channels Containing Text: Skriv inn eit ord, ein del av eit ord eller ei setning, utan skilnad på store og små bokstavar, for å gøyme alle videoar, spelelister og kanalar med ein originaltittel som inneheld teksten. Dette gjeld i heile OpenTubeX, bortsett frå Historikk, Dine spelelister og videoar i spelelister.
     Hide Videos on Watch: Gøymer videoar du har sett, frå fanene Videoar, Shorts og Direkte på abonnements- og kanalsidene. Dette påverkar ikkje Heim-fana på kanalsider
     Show Watch Dates: Viser under sette videoar i videolister når du sist såg dei.
-    Minimum Views in Search Results: Gøymer videoar med færre visingar frå søkjeresultata og lastar inn fleire resultat for å erstatte dei. Videoar utan visingstal, direktesendingar, komande premierar, kanalar og spelelister er framleis synlege.
+    Minimum Views in Search Results: "Gøymer videoar med færre visingar frå søkjeresultata. Direktesendingar, komande premierar og videoar utan visingstal er framleis synlege."
   Subscription Settings:
+    Pin Header While Scrolling: "Held fanene og gruppene på Abonnement-sida øvst medan du rullar. På telefonar blir dei skjulte når du rullar ned."
     Refresh These Feeds Together: "Når du oppdaterer ein av dei avkryssa straumane, blir dei andre avkryssa straumane oppdaterte rett etterpå. Automatiske oppdateringar følgjer framleis intervallet til kvar straum."
     Show in New Content Feed: "Fana Nytt og delen Nytt sidan førre besøk på startsida viser berre dei avkryssa innhaldstypane."
     Fetch Feed on Startup: Når dette er slått på, hentar OpenTubeX automatisk abonnementsstraumen ved oppstart og når eit nytt vindauge vert opna.
@@ -3197,16 +3217,19 @@ Tooltips:
     Show New Content Indicators: Viser ein liten prikk ved element i abonnementsstraumen som ikkje fanst ved førre henting.
     Show Scheduled Live Streams / Premieres First: Held komande direktesendingar og premierar øvst i abonnementsstraumen. Når dette er slått av, vert dei ståande der dei vart kunngjorde, fram til dei startar. Oppdater abonnementsstraumen éin gong etter at du slår av innstillinga, for å hente kunngjeringsdatoane til eksisterande planlagde element.
     Auto Refresh Interval: "Kor ofte OpenTubeX automatisk oppdaterer abonnementsstraumen medan appen er open. På Android oppdaterer eit intervall over null òg straumen medan appen er lukka."
-    Refresh Subscriptions While App Is Closed: "Oppdaterer straumar med innstillingane du har valt. På datamaskina blir OpenTubeX i systemfeltet til du avsluttar. Android avgjer når bakgrunnsoppdateringar køyrer."
+    Refresh Subscriptions While App Is Closed: "Oppdaterer straumar i bakgrunnen. På datamaskina blir OpenTubeX i systemfeltet til du avsluttar; på Android avgjer systemet når."
     Notify About New Uploads: Viser systemvarsel på denne eininga for kanalar du har slått på varsel for i abonnementinnstillingane deira. OpenTubeX ser etter nytt innhald når abonnement vert oppdaterte, så vel eit intervall for automatisk oppdatering. For å bli varsla medan appen er lukka, må du også slå på oppdatering medan appen er lukka.
     RSS Feeds Auto Refresh Interval: Kor ofte OpenTubeX automatisk oppdaterer RSS-straumane dine medan appen er open.
     Faster Subscription Refresh: "Sjekkar først RSS-straumen til kvar kanal og lastar berre inn videoar, Shorts og direktesendingar frå kanalar med nye opplastingar. Automatiske oppdateringar hoppar òg over kanalar som er lasta inn dei siste 10 minutta. For kanalar utan nye opplastingar vert visingstal, fjerna videoar og endra titlar berre oppdaterte med nokre timars mellomrom, og nye opplastingar kan dukke opp seinare når RSS-straumen heng etter. Ikkje tilgjengeleg med Invidious-API-et."
     Show Collaborations From Other Channels: "Viser også videoar som kanalar du abonnerer på har laga saman med ein annan kanal som lasta dei opp. YouTube viser dei berre på Heim-fana til ein kanal, så ei oppdatering av videoar sjekkar høgst nokre få kanalar, og nye kan bruke ein dag eller meir på å dukke opp. Berre dei nyaste samarbeida som blir viste der, blir funne, nokre kanalar viser ingen, og publiseringsdatoane er omtrentlege. Ikkje tilgjengeleg med Invidious-API-et."
     Platforms Auto Refresh Interval: Kor ofte OpenTubeX automatisk oppdaterer kanalane du følgjer på andre plattformer medan appen er open.
-    Enable Twitch Page: Lèt deg opne Twitch-sida frå navigasjonen og kommandopaletten. Der kan du bla gjennom populære kategoriar og kanalar som sender direkte, og søkje på Twitch.
-    Twitch Notify When Live: Varslar deg når ein av Twitch-kanalane du følgjer, byrjar å strøyma. OpenTubeX sjekkar med nokre minutts mellomrom medan det er ope, og òg medan det er lukka dersom det då oppdaterer abonnement.
+    Enable Twitch Page: "Legg til ei Twitch-side i navigasjonen og kommandopaletten for å bla gjennom kategoriar og kanalar som sender direkte, og søkje på Twitch."
+    Twitch Notify When Live: "Varslar deg når ein Twitch-kanal du følgjer, går direkte. Sjekkar med nokre minutts mellomrom medan appen er open, og òg når appen er lukka dersom bakgrunnsoppdateringar er på."
     Track Removed Videos: Når ein video forsvinn frå dei nyaste opplastingane til ein kanal du abonnerer på, sjekkar OpenTubeX han to gonger og viser han under Fjerna videoar om han vart sletta, gjord privat eller ikkje oppført, eller ikkje lenger er tilgjengeleg. Det kan berre oppdage videoar som feedane viste tidlegare, og sjekkar dei eldre frå tid til anna. Du kan slå det av for ein kanal i abonnementsinnstillingane til kanalen. Krev metadatahistorikken, som blir slått på saman med denne. Han lagrar titlane og miniatyrbileta deira, og tømmer du han, blir òg dei fjerna videoane tømde.
     Check Older Videos: Kor ofte OpenTubeX sjekkar nokre av videoane som ikkje lenger er blant dei nyaste opplastingane til spora kanalar, og det totale talet på visingar for nokre kanalar. Når talet på visingar for ein kanal søkk, blir videoane til kanalen sjekka tidlegare, men berre sjekken av kvar video avgjer om han vart fjerna.
+    Save Channel Data: "Lagrar YouTube-kanalane, spelelistene og straumane OpenTubeX lastar inn, slik at kanalsider kan opnast utan nettilgang og kommandopaletten kan søkje i videoane til kanalane du abonnerer på."
+    Index Subscribed Channels: "Lagrar videoar, spelelister og innlegg frå alle abonnerte kanalar, éin kanal om gongen, og sjekkar deretter kvar av dei for nye element høgst éin gong om dagen."
+    Notify About Inactive Channels: "Varslar deg når abonnerte kanalar og straumar ikkje publiserer noko på så lang tid. Kanalar-sida kan sortere dei etter siste opplasting."
   Theme Settings:
     TV Layout: Viser store rader med videoar som du flyttar deg gjennom med ein fjernkontroll, opnar sider frå ein stolpe på sida og spelar av videoar på heile skjermen. Android TV og Google TV startar med dette slått på.
     Toggle Playback With Tab Icon: Eit klikk på ikonet til ei fane med ein video som vert spelt av eller er sett på pause, set han på pause eller held fram utan å byte til fana.
@@ -3230,8 +3253,8 @@ Tooltips:
   Experimental Settings:
     Disable Hardware Acceleration: Slår av GPU-maskinvareakselerasjon. Kan løyse grafikkproblem, men vil truleg redusere ytinga.
   Twitch Account Settings:
-    Sync Follows: Kanalar du følgjer på Twitch, blir følgde her òg, og kanalar du sluttar å følgje der, sluttar du å følgje her òg. Følgjer du eller sluttar å følgje ein Twitch-kanal her, skjer det same på Twitch. Den første synkroniseringa legg berre til kanalar.
-    Earn Channel Points: "Medan du ser ei direktesending, fortel OpenTubeX Twitch kvart minutt at du ser på, slik nettstaden til Twitch gjer, så du tener kanalpoeng og held på sjåarrekkjene dine. Bonuspoeng vert henta for deg. Inkognitofaner rapporterer ikkje kva du ser på."
+    Sync Follows: "Held kanalane du følgjer her og på Twitch synkroniserte, i begge retningar. Den første synkroniseringa hentar berre inn kanalane du følgjer på Twitch."
+    Earn Channel Points: "Rapporterer direktesendinga du ser på til Twitch kvart minutt, unntatt i inkognitofaner, for å tene kanalpoeng, halde på rekkjer og hente bonusar."
 Autoplay Interruption Timer: Automatisk avspeling vart avbroten etter {autoplayInterruptionIntervalHours} timar utan aktivitet
 The playlist is at the beginning. Enable loop to continue playing: Spelelista er på byrjinga. Slå på gjentaking for å spele vidare
 Age Restricted:
@@ -3522,6 +3545,16 @@ Downloads:
   Remove File Failed: Kunne ikkje fjerne den nedlasta fila.
 Channels:
   Load More Channels: "Last inn fleire kanalar"
+  Activity: Aktivitet
+  Any Activity: All aktivitet
+  Inactive For: Ingen opplastingar på {period}
+  No Inactive Channels: Ingen kanalar utan opplastingar på {period}
+  Last Upload: Siste opplasting {time}
+  Inactive Channels: Inaktive kanalar
+  Inactive Notification: 1 abonnert kanal har ikkje lasta opp noko på {period} | {count} abonnerte kanalar har ikkje lasta opp noko på {period}
+  Sort By:
+    Last Upload Newest: Siste opplasting (nyaste)
+    Last Upload Oldest: Siste opplasting (eldste)
 Theme Discovery:
   Discover Themes: "Finn tema"
   Refresh: "Last inn på nytt"
@@ -3546,13 +3579,14 @@ App Icon:
   Saved Message: "Ikonet er lagra. Det kan ta litt tid før startskjermen vert oppdatert."
   Title: "Appikon"
   Error: "Kunne ikkje laste inn eller endre appikonet"
+  App Menu Hint: "Endrar også ikonet i programmenyen og oppgåvelinja."
   Running Only Hint: "Gjeld opne vindauge. Dokken, panelet eller oppstartaren kan framleis vise det opphavlege ikonet."
   Windows Hint: "Endrar også snarvegar til OpenTubeX. Festa ikon på oppgåvelinja vert oppdaterte etter at du loggar av eller startar Windows på nytt."
 
 App Lock:
   Title: "Applås"
   Enable: "Krev skjermlås"
-  Enable Tooltip: "Ber om fingeravtrykk, ansikt, PIN-kode, mønster eller passord når du kjem tilbake til OpenTubeX. På Android 13 og nyare viser heller ikkje nylege appar eit førehandsvising av appen."
+  Enable Tooltip: "Ber om fingeravtrykk, ansikt, PIN-kode, mønster eller passord når du kjem tilbake til OpenTubeX. På Android 13 og nyare blir òg førehandsvisinga i nylege appar skjult."
   Lock After: "Lås etter"
   Immediately: "Med ein gong"
   1 Minute: "1 minutt"
@@ -3658,6 +3692,7 @@ Mobile Navigation:
   stats: "Statistikk"
   more: "Meir"
   twitch: "Twitch"
+  notes: 'Notat'
 
 Installer:
   Create Desktop Shortcut: Opprett ein snarveg på skrivebordet
@@ -3740,6 +3775,10 @@ Digital Wellbeing:
   Shorts watched today: "Du har sett {duration} med Shorts i dag."
   15 More Minutes: "15 minutt til"
   Ignore for Today: "Ignorer i dag"
+  Not enough watch time left: "Ikkje nok sjåtid att i dag"
+  Not enough Shorts time left: "Ikkje nok Shorts-tid att i dag"
+  Video needs more time: "Denne videoen treng {needed}, men det er berre {left} att av dagens grense."
+  Allow This Video: "Tillat denne videoen"
   Time to take a break: "På tide å ta ein pause"
   Watching for: "Du har sett i {duration}."
   Time for bed: "Det er leggjetid"
@@ -3851,6 +3890,51 @@ Thumbnail Saved: Miniatyrbiletet er lagra
 Thumbnail Save Failed: Kunne ikkje lagre miniatyrbiletet. {error}
 Thumbnail File Not Found: Fann ikkje det lagra miniatyrbiletet.
 Automatic Thumbnail Save Failed: Kunne ikkje lagre miniatyrbiletet for "{title}"
+Timestamp Notes:
+  Notes: 'Notat'
+  Timestamp Notes: 'Tidsstempelnotat'
+  Description: 'Notat og markørar du legg til medan du ser på, gruppert etter video. Klikk på eit tidspunkt for å halde fram å sjå derifrå.'
+  Turned Off: 'Tidsstempelnotat er slått av, så avspelaren kan ikkje ta nye notat.'
+  Open Settings: 'Opne innstillingar'
+  Empty: 'Ingen notat enno. Medan du ser på, bruk notat- eller markørknappen i avspelaren for å leggje til eitt.'
+  Empty Search: 'Ingen notat samsvarer med søket.'
+  Search: 'Søk i notat'
+  Selected Count: '{count} vald | {count} valde'
+  Select Video Notes: 'Vel notata til {title}'
+  Select Note: 'Vel notatet ved {time}'
+  Note Count: '{count} notat | {count} notat'
+  Play From: 'Spel av frå {time}'
+  Edit Note: 'Rediger notat'
+  Add Note: 'Legg til notat'
+  Marker: 'Markør'
+  Marker at {time}: 'Markør ved {time}'
+  Marker Added: 'Markør lagt til ved {time}'
+  Marker Exists: 'Allereie markert ved {time}'
+  Type: 'Vis'
+  All Types: 'Notat og markørar'
+  Only Notes: 'Notat'
+  Only Markers: 'Markørar'
+  Newest First: 'Nyaste først'
+  Oldest First: 'Eldste først'
+  Title Order: 'Tittel (A–Å)'
+  Save Note: 'Lagre'
+  Note Saved: 'Notatet er lagra'
+  Show Notes: 'Vis notat'
+  Save Failed: 'Klarte ikkje å lagre notata'
+  Note Deleted Elsewhere: 'Kunne ikkje lagre notatet fordi det er sletta ein annan stad'
+  Deleted: '{count} notat sletta | {count} notat sletta'
+  Delete Confirmation: 'Slette {count} notat? | Slette {count} notat?'
+  Copy as Markdown: 'Kopier som Markdown'
+  Copied: 'Notata er kopierte som Markdown'
+  Save as Markdown: 'Lagre som Markdown'
+  Markdown File: 'Markdown-fil'
+  Saved: 'Notata er lagra'
+  Export Failed: 'Klarte ikkje å lagre fila'
+  Add to Obsidian: 'Legg til i Obsidian'
+  Obsidian Description: 'Notata for kvar video vert lagde til i eit notat kalla opp etter videoen, i mappa til kvelven for nye notat.'
+  Obsidian Vault: 'Obsidian-kvelv'
+  Added to Obsidian: 'Notata er sende til Obsidian'
+  Obsidian Failed: 'Klarte ikkje å opne Obsidian'
 Removed Videos:
   Removed Videos: Fjerna videoar
   Description: Videoar som har forsvunne frå dei nyaste opplastingane til abonnementa dine, med det OpenTubeX fann då det sjekka dei. Videoar du tek vare på, blir verande etter oppbevaringsperioden.
@@ -3911,9 +3995,19 @@ Twitch Account:
   Redeem Failed: "Klarte ikkje å løysa inn påskjøninga: {error}"
   Reward Redeemed: "Løyste inn {reward}"
   Emote Unlocked: "Låste opp emoten {emote}"
+Twitch Chat:
+  Reply To: 'Svar {name}'
+  Replying To: 'Svarar {name}'
+  Cancel Reply: 'Avbryt svar'
+  Show Thread: 'Vis tråd'
+  Thread: 'Tråd'
+  Close Thread: 'Lukk tråd'
+  Thread Start Missing: 'Denne tråden starta før du opna chatten.'
+  Mention Suggestions: 'Forslag til omtaler'
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Søk etter emotes
   No Emotes Found: Fann ingen emotes
   Subscriber Emote: "{name}, for abonnentar på nivå {tier}"
   Follower Emote: "{name}, for fylgjarar"
+  Search Results: 'Søkjeresultat'

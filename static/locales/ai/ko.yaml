@@ -316,6 +316,8 @@ Subscriptions:
       No Results: 팟캐스트를 찾을 수 없습니다.
       Results: 찾은 팟캐스트
       Follow Podcast: "{podcast} 팔로우"
+    Latest Item: 최신 항목 {time}
+    Inactive Notification: 팔로우 중인 피드 {count}개에 {period} 동안 새 항목이 없습니다
   Platforms:
     Tab: 플랫폼
     Platform: 플랫폼
@@ -1328,7 +1330,7 @@ Settings:
     Ask Before Preloading Large Playlists: "큰 재생목록을 미리 불러오기 전에 묻기"
     Timestamp Notes:
       Enable: "타임스탬프 메모 사용"
-      Obsidian Vault: Obsidian 보관함
+      Show Notes: '메모 표시'
     Double-Tap With Two Fingers to Skip Chapters: "두 손가락으로 두 번 탭하여 챕터 건너뛰기"
     Player Controls:
       Audio: 오디오
@@ -1459,7 +1461,8 @@ Settings:
       System: 시스템 (PATH 또는 사용자 지정 경로)
       Managed: OpenTubeX에서 관리
     Detected Version Template: '감지된 yt-dlp 버전: {version}'
-    Outdated yt-dlp Template: 'yt-dlp {version}은(는) 오래된 버전입니다. {minimum} 이상으로 업데이트하지 않으면 YouTube 동영상이 재생되지 않을 수 있습니다.'
+    Outdated Managed yt-dlp Template: 'yt-dlp {version}은(는) 오래된 버전입니다. yt-dlp를 통한 다운로드와 재생이 제대로 작동하지 않을 수 있습니다. {minimum} 이상으로 업데이트하세요.'
+    Outdated System yt-dlp Template: '시스템의 yt-dlp {version}은(는) 오래된 버전입니다. yt-dlp를 통한 다운로드와 재생이 제대로 작동하지 않을 수 있습니다. {minimum} 이상으로 업데이트하거나, OpenTubeX가 업데이트할 수 있도록 소스를 "OpenTubeX에서 관리"로 변경하세요.'
     Managed Not Downloaded: 아직 yt-dlp를 다운로드하지 않았습니다. 아래 버튼을 클릭하여 다운로드하세요.
     System yt-dlp Missing Warning: 시스템에서 yt-dlp를 찾을 수 없습니다. 설치하거나 아래에서 사용자 지정 경로를 설정하거나 소스를 "OpenTubeX에서 관리"로 변경하세요.
     Download yt-dlp: yt-dlp 다운로드
@@ -1593,7 +1596,7 @@ Settings:
     Clear Session Search Cache Confirmation: 세션 검색 캐시를 지우시겠습니까?
     Session Search Cache Effect: 캐시된 결과 페이지를 삭제합니다. 저장된 검색 기록은 변경되지 않습니다.
     HTTP Cache: "네트워크 캐시"
-    HTTP Cache Description: Electron은 같은 데이터를 다시 다운로드하지 않고 반복 요청을 불러올 수 있도록 네트워크 응답을 디스크에 저장합니다. OpenTubeX는 필요할 때 이 캐시를 다시 만듭니다.
+    HTTP Cache Description: "반복 요청을 더 빠르게 불러오도록 디스크에 저장된 네트워크 응답입니다. OpenTubeX는 필요할 때 이를 다시 만듭니다."
     Managed By Electron: Electron에서 관리
     Clear HTTP Cache: "네트워크 캐시 지우기"
     Clear HTTP Cache Confirmation: "네트워크 캐시를 지우시겠습니까?"
@@ -1635,10 +1638,17 @@ Settings:
     Playlists Description: 재생목록 이름, 설명 및 저장된 동영상을 보관합니다.
     Playlists Effect: 모든 재생목록과 저장된 동영상 목록이 영구적으로 삭제됩니다. 다운로드한 미디어 파일은 유지됩니다.
     Settings And Sessions: 설정, 탭 세션 및 알림
-    Settings And Sessions Description: 앱 설정, 복원 가능한 탭 및 실시간 스트림 알림을 저장합니다. 파일을 확인하거나 백업하려면 프로필 디렉터리를 여세요. 이 페이지에서는 삭제할 수 없습니다.
+    Settings And Sessions Description: "앱 설정, 복원 가능한 탭 및 실시간 스트림 알림입니다. 확인하거나 백업하려면 프로필 디렉터리를 여세요."
     Cleanup Complete: 저장 공간 정리를 마쳤습니다
     Cleanup Failed: 저장 공간 정리에 실패했습니다
+    Channel Index: 저장된 채널
+    Channel Index Description: 오프라인 사용과 검색을 위해 채널 페이지, 재생목록, 구독 새로 고침에서 저장한 {channels}의 세부 정보, 동영상, 재생목록 및 게시물입니다.
+    Clear Channel Index: 저장된 채널 지우기
+    Clear Channel Index Confirmation: 저장된 채널을 지우시겠습니까?
+    Channel Index Effect: 채널 페이지를 더 이상 오프라인으로 열 수 없으며, 다시 저장될 때까지 명령 팔레트에서 구독 채널의 동영상을 찾을 수 없습니다. 구독은 변경되지 않습니다.
   Subscription Settings:
+    Advanced: 고급
+    Pin Header While Scrolling: "스크롤할 때 페이지 헤더 고정"
     Open Profile Manager: 프로필 관리자 열기
     Refresh These Feeds Together: "이 피드를 함께 새로고침"
     Show in New Content Feed: "새 콘텐츠 피드에 표시"
@@ -1672,6 +1682,9 @@ Settings:
     Keep Removed Videos For: 사라진 동영상 보관 기간
     Show Removed Videos: 사라진 동영상 표시
     Check Older Videos: 이전 동영상 확인
+    Save Channel Data: "채널 데이터 저장"
+    Index Subscribed Channels: 백그라운드에서 구독한 채널 저장
+    Notify About Inactive Channels: 업로드가 없는 채널 알림
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "검색 및 추천에서 시청한 동영상 숨기기"
     Hide Full Screen Video Title: 전체 창 / 전체 화면에서 동영상 제목 숨기기
@@ -1697,6 +1710,7 @@ Settings:
       When a Limit Is Reached: "한도에 도달하면"
       Remind Me: "알림"
       Pause Playback: "재생 일시 정지"
+      Only Play Videos That Fit: "한도 안에 들어가는 동영상만 재생"
       Take a Break Reminder: "휴식 알림"
       Every: "{duration}마다"
       Bedtime Reminder: "취침 시간 알림"
@@ -2405,6 +2419,7 @@ Channel:
     Correct: "정답"
     Incorrect: "오답"
     Post Load Error: 게시물을 불러올 수 없습니다.
+    Search Posts: 게시물 검색
   Videos:
     This channel has videos but none could be displayed, try fetching more: "이 채널에는 동영상이 있지만 표시할 수 없습니다. 더 불러오기를 시도하세요"
   Shows:
@@ -2413,7 +2428,13 @@ Channel:
   Show refresh errors: "새로 고침 오류 표시"
   Track removed videos: 사라진 동영상 추적
   Tab Load Error: 이 탭을 불러올 수 없습니다.
+  Saved Copy: 이 채널을 불러올 수 없습니다. {date}에 저장된 사본을 표시합니다.
+  Playlists:
+    Sort Types:
+      Most Videos: 동영상 많은순
+      Fewest Videos: 동영상 적은순
 Video:
+  Stream Uptime: 방송 시간
   RegionRestricted: '이 동영상은 사용자의 국가에서 시청할 수 없습니다.'
   RegionRestrictedAvailableIn: '이 동영상은 사용자의 국가에서 시청할 수 없습니다. 시청 가능한 국가: {countries}'
   Live videos cannot be marked as watched: '실시간 스트림과 예정된 동영상은 끝난 후에만 시청함으로 표시할 수 있습니다'
@@ -2732,7 +2753,7 @@ Video:
       ContributionStatsError: 기여 통계를 사용할 수 없습니다. 새로 고쳐 보세요.
       ContributionStatsNoUserId: 기여 통계를 보려면 구간을 제출하거나 SponsorBlock 사용자 ID를 가져오세요.
       Submissions: 제출 수
-      Segments: 구간 수
+      Skips: 건너뛴 횟수
       TimeSaved: 절약한 시간
       AutoSkipEnabled: 구간 자동 건너뛰기
       AutoSkipOn: 켜기
@@ -2801,12 +2822,9 @@ Video:
       Error: "자막 파일을 불러올 수 없습니다. SRT 또는 WebVTT 파일을 선택하세요."
     Timestamp Notes:
       Take Note: 타임스탬프 메모 작성
+      Add Marker: 마커 추가
       Note at {time}: '{time} 메모'
       Note: 메모
-      Add to Obsidian: Obsidian에 추가
-      Copy as Markdown: Markdown으로 복사
-      Copied: 메모를 Markdown으로 복사했습니다
-      Obsidian Failed: Obsidian을 열 수 없습니다
     Hide Video: 동영상 숨기기
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': '프리롤 광고 남은 시간: {remindingTimeSeconds}초'
@@ -2858,6 +2876,7 @@ Video:
   Muted Duration: '음소거: {duration}'
   Video Title Unavailable: 동영상 제목을 확인할 수 없습니다
 Playlist:
+  Sort Loading Progress: "정렬할 동영상 불러오는 중: {total}개 중 {loaded}개"
   Playlist Already Preloaded: "재생목록의 모든 동영상을 이미 미리 불러왔습니다"
   Playlist Preload Progress: "동영상 미리 불러오는 중: {requested}개 중 {completed}개"
   Close Playlist: 재생목록 닫기
@@ -3099,6 +3118,7 @@ Comments:
   There are no comments available for this post: 이 게시물에는 댓글이 없습니다
   Comments are turned off: 댓글이 사용 중지되었습니다
   YouTube did not provide advertised replies: YouTube에는 이 댓글에 답글이 있다고 표시되었지만 답글을 제공하지 않았습니다. 삭제되었거나 숨겨졌을 수 있어 답글 버튼을 제거했습니다.
+  YouTube did not return comments: "YouTube에서 댓글을 반환하지 않았습니다. 나중에 다시 시도하세요."
   Pinned by you: 내가 고정함
   A reply is pinned: 고정된 답글이 있습니다
   Filter loaded comments: 불러온 댓글 필터링
@@ -3138,12 +3158,12 @@ Description:
 Tooltips:
   YouTube Account Settings:
     Watch Posted Comments: "댓글 설정에서 답글 알림이 켜져 있으면 여기에 작성한 댓글은 자동으로 답글 확인 목록에 추가됩니다."
-    Add to YouTube Watch History: "재생한 동영상이 YouTube 시청 기록에 추가되어 YouTube 추천에 반영됩니다. YouTube에서 기록이 일시중지된 동안에는 아무것도 추가되지 않습니다."
+    Add to YouTube Watch History: "재생한 동영상을 YouTube 시청 기록에 추가하여 추천에 반영되게 합니다. 단, YouTube에서 기록이 일시중지된 경우는 제외됩니다."
     YouTube Watch History: "이 채널로 시청한 동영상을 YouTube가 모든 기기에서 저장할지 여부입니다. 이 옵션을 끄면 YouTube의 시청 기록이 일시중지됩니다."
     Rate Videos: "동영상과 게시물에 좋아요 및 싫어요 버튼을 표시합니다. 평가를 표시하려면 여는 모든 동영상을 계정으로 YouTube에서 조회하므로, 시청 기록에 추가되지 않더라도 YouTube는 어떤 동영상을 열었는지 알게 됩니다. 게시물 평가는 조회하지 않으므로 여기서 한 평가만 표시됩니다."
-    Sync Subscriptions: "YouTube에서 구독한 채널은 “모든 채널”에 추가되고, YouTube에서 구독 취소한 채널은 모든 프로필에서 삭제됩니다. 여기서 “모든 채널”의 채널을 구독하거나 구독 취소하면 YouTube에서도 똑같이 적용됩니다."
+    Sync Subscriptions: "“모든 채널”과 YouTube 구독을 양방향으로 동기화합니다. YouTube에서 구독을 취소하면 모든 프로필에서 채널이 삭제됩니다."
     Sync Playlists: "YouTube 재생 목록, “나중에 볼 동영상”, “좋아요 표시한 동영상”이 “나의 재생 목록”에 표시되며, 여기서 변경한 내용은 YouTube에도 반영됩니다. 다른 기기와 동기화되지 않으며 모든 재생 목록을 내보내거나 데이터를 백업할 때도 포함되지 않습니다. 이 옵션을 끄거나 로그아웃할 때 이 기기에 일반 재생 목록으로 유지할 수 있습니다. 어느 경우든 YouTube에는 그대로 남아 있습니다."
-    Play With Account: "IP 차단, “로봇이 아닙니다” 확인, 연령 제한 등의 이유로 YouTube가 로그인하지 않은 상태에서 동영상 재생을 거부하면 OpenTubeX가 계정으로 다시 시도하도록 제안하는 대신 바로 내 계정으로 다시 요청합니다. 그러면 시청 기록에 추가되지 않더라도 이러한 동영상 중 어떤 동영상을 재생하는지 YouTube가 알게 됩니다."
+    Play With Account: "로그인하지 않은 상태에서 YouTube가 차단하는 동영상(예: 연령 제한 동영상)을 바로 내 계정으로 다시 시도합니다. 그러면 YouTube가 재생 사실을 알게 됩니다."
   General Settings:
     Translate Automatically: "번역할 때마다 YouTube에 요청을 보냅니다. 자동으로 번역하면 요청이 훨씬 많아져 YouTube가 사용자의 연결에서 오는 요청을 일시적으로 제한할 가능성이 커집니다."
     Invidious Instance Credentials: '인스턴스에서 사용자 이름과 비밀번호를 요구하는 경우에만 필요합니다. 이 기기에만 저장되며 이 인스턴스로만 전송됩니다.'
@@ -3187,7 +3207,7 @@ Tooltips:
     Notifications: OpenTubeX가 실시간 스트리밍, 새 업로드, 자동 다운로드를 알리는 방식을 선택합니다. 시스템 및 앱 내를 선택하면 OpenTubeX를 사용하는 동안에는 앱 안에, 그 외에는 시스템 알림으로 표시되고 벨에 보관됩니다. 끔을 선택하면 알림 옵션도 숨겨집니다.
     Ignore System Haptics Setting: Android 설정에서 터치 피드백이 꺼져 있어도 길게 누르기와 제스처에 진동합니다.
     Share Menu Playlist: 시스템 공유 메뉴의 재생목록 항목은 동영상을 이 재생목록에 저장합니다.
-    Content Language: YouTube가 동영상 제목과 설명을 번역하는 언어(번역이 있는 경우)이며 날짜와 수치에도 사용됩니다. 로컬 API에만 적용됩니다.
+    Content Language: "YouTube가 번역된 제목과 설명, 날짜 및 수치에 사용하는 언어입니다. 로컬 API 전용입니다."
     Untranslated Languages: "'읽을 수 있는 언어'를 선택하면 다른 언어로 된 동영상의 제목, 설명, 챕터와 채널 설명은 YouTube 번역을 유지합니다. 읽을 수 있는 언어는 앱 언어, 콘텐츠 언어, '번역'에서 추가한 언어입니다. 동영상 언어는 YouTube가 알려 주는 경우 오디오에서 가져오고, 그렇지 않으면 텍스트에서 감지합니다. 채널 이름은 항상 원래 텍스트를 유지합니다."
     Platforms You Use: OpenTubeX는 선택한 플랫폼에 대해서만 검색, 채널 페이지, 팔로우를 제공합니다. 다른 플랫폼에서 팔로우한 채널은 저장된 채로 유지되며 해당 플랫폼을 다시 선택하면 돌아옵니다. YouTube는 항상 켜져 있습니다.
   Proxy Settings:
@@ -3210,7 +3230,7 @@ Tooltips:
     Autoplay Next Short: 사용하면 Shorts가 끝날 때 피드의 다음 Shorts를 재생합니다. 마지막 Shorts와 댓글 또는 다른 패널이 열려 있는 Shorts는 대신 Shorts 반복 재생 설정을 따릅니다.
     Enable Video Zoom: 플레이어 설정 메뉴에 확대/축소 컨트롤을 표시하고 키보드 단축키와 화면 이동 컨트롤을 활성화합니다.
     Enable Seek History: 앱을 닫을 때까지 각 동영상에서 이동하기 전의 위치를 기억합니다. 플레이어 설정 메뉴에 탐색 기록 목록을 표시하고 관련 키보드 단축키를 활성화합니다.
-    Voice-over Translation: 번역을 요청하면 동영상 ID, 재생 시간 및 선택한 언어를 비공식 Yandex 음성 번역 서비스로 전송합니다. 기본적으로 비활성화되어 있습니다.
+    Voice-over Translation: "번역을 요청하면 동영상 ID, 재생 시간 및 선택한 언어를 비공식 Yandex 음성 번역 서비스로 전송합니다."
     Hold to Speed Up: 플레이어 위에서 스페이스바 또는 마우스 왼쪽 버튼을 길게 누르면 현재 재생 속도에 선택한 배수가 일시적으로 곱해집니다.
     Ambient Mode: 동영상 색상을 플레이어 주변 영역에 혼합합니다.
     Parallel Segment Loading: |
@@ -3223,8 +3243,7 @@ Tooltips:
     Ignore System Rotation Lock for Fullscreen: Android 자동 회전이 꺼져 있어도 기기를 직접 회전하여 전체 화면으로 전환하거나 종료합니다.
     Keep Status Bar Hidden in Fullscreen: "화면 가장자리에서 스와이프할 때만 상태 표시줄을 표시하고 잠시 후 다시 숨깁니다. 플레이어를 탭해도 더 이상 표시되지 않습니다."
     Ask Before Preloading Large Playlists: "동영상이 {count}개를 넘는 재생목록의 모든 동영상을 미리 불러오기 전에 확인을 요청합니다."
-    Enable Timestamp Notes: "동영상을 일시 정지하고 현재 시점으로 연결되는 메모를 여는 플레이어 버튼과 N 단축키를 추가합니다. 메모는 Markdown으로 복사하거나 데스크톱에서 Obsidian에 추가할 수 있습니다."
-    Obsidian Vault: 타임스탬프 메모에 사용할 Obsidian 보관함 이름입니다. 설정하면 메모를 Obsidian에 추가할 수 있습니다. 각 동영상의 메모는 보관함의 새 노트 폴더에 있는, 동영상 이름으로 된 노트에 모입니다.
+    Enable Timestamp Notes: "동영상을 일시 정지하고 현재 시점으로 연결되는 메모를 여는 플레이어 버튼과 N 단축키, 그리고 일시 정지 없이 현재 시점을 저장해 나중에 메모를 추가할 수 있는 마커 추가 버튼과 Shift+M 단축키를 추가합니다. 메모 페이지에서는 동영상별로 메모를 모아 볼 수 있으며, 메모를 편집하거나 Markdown으로 복사하거나 파일로 저장하거나 데스크톱에서 Obsidian에 추가할 수 있습니다."
     Double-Tap With Two Fingers to Skip Chapters: "동영상 오른쪽을 두 손가락으로 두 번 탭하면 다음 챕터로, 왼쪽을 두 번 탭하면 현재 챕터의 처음으로 이동합니다. 챕터 시작 후 3초 이내에는 왼쪽이 대신 이전 챕터로 이동하므로, 반복하면 챕터를 하나씩 거슬러 올라갈 수 있습니다."
     Auto Select Dubs: 동영상의 원본 오디오가 읽을 수 없는 언어이면, 읽을 수 있는 언어로 된 더빙이 있는 경우 해당 더빙을 재생합니다. 읽을 수 있는 언어는 앱 언어, 콘텐츠 언어, '번역'에서 추가한 언어입니다. 플레이어에서 다른 오디오 트랙을 계속 선택할 수 있습니다.
   External Player Settings:
@@ -3250,21 +3269,22 @@ Tooltips:
     Hide Watched in Search and Recommendations: "검색 결과, 시청 페이지의 다음 동영상, 홈의 YouTube 추천에서 시청한 동영상을 숨깁니다. 자동 재생도 이 동영상을 건너뜁니다."
     Hide Playlist Stats: 재생목록 페이지에서 동영상 수, 조회수, 마지막 업데이트 날짜, 총 재생 시간을 숨깁니다.
     Count Watch Time From: "“모든 기기”는 시청 통계를 동기화하는 모든 기기를 계산합니다. “이 기기”는 여기에서 시청한 시간만 계산합니다."
-    When a Limit Is Reached: "“재생 일시 정지”를 사용하면 15분을 추가하거나 오늘은 한도를 무시할 수 있습니다. 설정 비밀번호가 있으면 한도는 설정에서만 늘릴 수 있습니다."
+    When a Limit Is Reached: "“재생 일시 정지”를 사용하면 15분을 추가하거나 오늘은 한도를 무시할 수 있습니다. “한도 안에 들어가는 동영상만 재생”은 한도를 넘는 동영상은 시작하지 않고 재생 중인 동영상은 끝까지 재생하지만, 실시간 스트림과 반복 재생 중인 동영상은 계속 일시 정지됩니다. 설정 비밀번호가 있으면 한도는 설정에서만 늘릴 수 있습니다."
     Grayscale: "앱을 회색조로 표시하여 주의를 덜 끌게 합니다. “취침 시간 중”은 취침 시간 알림 일정을 따릅니다."
     Apply Grayscale To: "“동영상 및 이미지”는 인터페이스 색상을 유지하고 동영상, 썸네일, 아바타 같은 콘텐츠를 회색으로 표시합니다. “다운로드하지 않은 동영상 및 이미지”는 다운로드한 동영상도 컬러로 유지합니다."
     Daily Watch Time Limit: "시청 통계를 동기화하는 모든 기기에서 오늘 시청한 시간을 Shorts를 포함하여 계산합니다."
     Daily Shorts Limit: "이 기기에서 오늘 시청한 Shorts를 계산합니다."
     Take a Break Reminder: "이 시간만큼 시청하면 동영상을 일시 정지합니다. 10분 이상 쉬면 처음부터 다시 계산합니다."
     Bedtime Reminder: "시작 시간과 종료 시간 사이에 동영상을 일시 정지하고 시청을 그만하도록 알려 줍니다."
-    Shorten View Counts: YouTube에서 이미 반올림해 줄여 표시한 조회수, 댓글 수와 댓글 좋아요 수를 표시합니다. 예를 들어 14,000 대신 14K로 표시합니다. 정확한 수치는 항상 전체 자릿수로 표시합니다.
+    Shorten View Counts: "YouTube에서 이미 반올림한 수치를 14,000 대신 1.4만처럼 줄여서 표시합니다. 정확한 수치는 그대로 표시합니다."
     Blocked Items: 숨기기는 아래 목록과 일치하는 동영상, 재생목록 및 채널을 제거합니다. 흐리게는 직접 표시할 때까지 흐리게 보여 줍니다. 표시는 목록을 무시합니다.
     Hide Subscriptions Live: 이 설정은 "{settingsSection}"의 "{subsection}" 섹션에 있는 앱 전체 "{appWideSetting}" 설정으로 재정의됩니다
     Hide Videos, Playlists and Channels Containing Text: 단어, 단어 일부 또는 구문을 입력하면 원본 제목에 해당 텍스트가 포함된 모든 동영상, 재생목록 및 채널을 OpenTubeX 전체에서 숨깁니다. 대소문자를 구분하지 않습니다. 시청 기록, 내 재생목록 및 재생목록 안의 동영상은 제외됩니다.
     Hide Videos on Watch: 구독 및 채널 페이지의 동영상, Shorts 및 실시간 탭에서 시청한 동영상을 숨깁니다. 채널 페이지의 홈 탭에는 영향을 주지 않습니다
     Show Watch Dates: 동영상 목록에서 시청한 동영상 아래에 마지막으로 시청한 날짜를 표시합니다.
-    Minimum Views in Search Results: 조회수가 이보다 적은 동영상을 검색 결과에서 숨기고 그만큼 결과를 더 불러옵니다. 조회수를 알 수 없는 동영상, 실시간 스트림, 예정된 최초 공개, 채널 및 재생목록은 계속 표시됩니다.
+    Minimum Views in Search Results: "조회수가 이보다 적은 동영상을 검색 결과에서 숨깁니다. 실시간 스트림, 예정된 최초 공개 및 조회수가 없는 동영상은 계속 표시됩니다."
   Subscription Settings:
+    Pin Header While Scrolling: "스크롤하는 동안 구독 페이지의 탭과 그룹을 상단에 고정합니다. 휴대폰에서는 아래로 스크롤하면 숨겨집니다."
     Refresh These Feeds Together: "선택한 피드 중 하나를 새로고침하면 선택한 다른 피드도 바로 이어서 새로고침됩니다. 자동 새로고침은 계속 각 피드의 간격을 따릅니다."
     Show in New Content Feed: "새 항목 탭과 홈의 지난 방문 이후 새 항목 섹션에는 선택한 콘텐츠 유형만 표시됩니다."
     Fetch Feed on Startup: 활성화하면 OpenTubeX를 시작하거나 새 창을 열 때 구독 피드를 자동으로 가져옵니다.
@@ -3273,16 +3293,19 @@ Tooltips:
     Show New Content Indicators: 이전에 가져올 때 없었던 구독 피드 항목 옆에 작은 점을 표시합니다.
     Show Scheduled Live Streams / Premieres First: 예정된 실시간 스트림과 최초 공개를 구독 피드 맨 위에 유지합니다. 비활성화하면 시작될 때까지 공지된 위치에 유지됩니다. 비활성화한 후 구독 피드를 한 번 새로 고쳐 기존 예정 항목의 공지 날짜를 가져오세요.
     Auto Refresh Interval: "앱이 열려 있는 동안 OpenTubeX에서 구독 피드를 자동으로 새로 고칠 간격입니다. Android에서는 0이 아닌 간격을 선택하면 앱이 닫혀 있을 때도 피드를 새로 고칩니다."
-    Refresh Subscriptions While App Is Closed: "선택한 설정으로 피드를 새로고침합니다. 데스크톱에서는 종료할 때까지 OpenTubeX가 시스템 트레이에 남습니다. Android는 백그라운드 새로고침 시간을 결정합니다."
+    Refresh Subscriptions While App Is Closed: "백그라운드에서 피드를 새로고침합니다. 데스크톱에서는 종료할 때까지 OpenTubeX가 시스템 트레이에 남고, Android에서는 시스템이 시점을 결정합니다."
     Notify About New Uploads: 구독 설정에서 알림을 켠 채널에 대해 이 기기에 시스템 알림을 표시합니다. OpenTubeX는 구독을 새로 고칠 때 새 콘텐츠를 확인하므로 자동 새로 고침 간격을 선택하세요. 앱이 닫혀 있을 때도 알림을 받으려면 앱이 닫혀 있을 때 새로 고침도 사용하도록 설정하세요.
     RSS Feeds Auto Refresh Interval: 앱이 열려 있는 동안 OpenTubeX가 RSS 피드를 자동으로 새로 고치는 빈도입니다.
     Faster Subscription Refresh: "먼저 각 채널의 RSS 피드를 확인하고 새 업로드가 있는 채널의 동영상, Shorts, 라이브 스트림만 불러옵니다. 자동 새로 고침은 지난 10분 이내에 불러온 채널도 건너뜁니다. 새 업로드가 없는 채널은 조회수, 삭제된 동영상, 변경된 제목이 몇 시간마다만 업데이트되며, RSS 피드가 늦어지면 새 업로드가 늦게 표시될 수 있습니다. Invidious API에서는 사용할 수 없습니다."
     Show Collaborations From Other Channels: "구독한 채널이 해당 동영상을 업로드한 다른 채널과 함께 만든 동영상도 표시합니다. YouTube는 이러한 동영상을 채널의 홈 탭에만 표시하므로 동영상을 새로고침할 때 최대 몇 개 채널만 확인하며, 새 콜라보가 표시되기까지 하루 이상 걸릴 수 있습니다. 그곳에 표시되는 최신 콜라보만 찾을 수 있고, 일부 채널은 아무것도 표시하지 않으며, 게시 날짜는 대략적입니다. Invidious API에서는 사용할 수 없습니다."
     Platforms Auto Refresh Interval: 앱이 열려 있는 동안 OpenTubeX가 다른 플랫폼에서 팔로우한 채널을 자동으로 새로 고치는 빈도입니다.
-    Enable Twitch Page: 탐색 메뉴와 명령 팔레트에서 Twitch 페이지를 열 수 있게 합니다. 이 페이지에서 인기 카테고리와 라이브 채널을 둘러보고 Twitch를 검색할 수 있습니다.
-    Twitch Notify When Live: 팔로우한 Twitch 채널 중 하나가 방송을 시작하면 알려 줍니다. OpenTubeX는 열려 있는 동안 몇 분마다 확인하며, 닫혀 있는 동안에도 그때 구독을 새로 고치면 확인합니다.
+    Enable Twitch Page: "탐색 메뉴와 명령 팔레트에 Twitch 페이지를 추가하여 카테고리와 라이브 채널을 둘러보고 Twitch를 검색할 수 있게 합니다."
+    Twitch Notify When Live: "팔로우한 Twitch 채널이 방송을 시작하면 알려 줍니다. 앱이 열려 있는 동안 몇 분마다 확인하며, 백그라운드 새로 고침이 켜져 있으면 앱이 닫혀 있어도 확인합니다."
     Track Removed Videos: 구독한 채널의 최신 업로드에서 동영상이 사라지면 OpenTubeX가 두 번 확인한 후, 삭제되었거나 비공개 또는 일부 공개로 전환되었거나 더 이상 사용할 수 없는 경우 사라진 동영상에 표시합니다. 이전에 피드에 표시된 적이 있는 동영상만 감지할 수 있으며, 오래된 동영상도 때때로 확인합니다. 채널의 구독 설정에서 해당 채널에 대해 끌 수 있습니다. 메타데이터 기록이 필요하며, 이 설정과 함께 켜집니다. 메타데이터 기록에는 동영상의 제목과 썸네일이 보관되며, 기록을 지우면 사라진 동영상도 지워집니다.
     Check Older Videos: 추적 중인 채널의 최신 업로드에 더 이상 포함되지 않는 동영상 일부와 일부 채널의 총 조회수를 OpenTubeX가 확인하는 빈도입니다. 채널의 조회수가 줄어들면 해당 채널의 동영상을 더 일찍 확인하지만, 동영상이 사라졌는지는 각 동영상의 확인 결과로만 판단합니다.
+    Save Channel Data: "OpenTubeX가 불러온 YouTube 채널, 재생목록 및 피드를 저장하여 채널 페이지를 오프라인으로 열고 명령 팔레트에서 구독한 채널의 동영상을 검색할 수 있게 합니다."
+    Index Subscribed Channels: "구독한 모든 채널의 동영상, 재생목록 및 게시물을 한 번에 한 채널씩 저장한 다음, 하루에 최대 한 번 각 채널에 새 항목이 있는지 확인합니다."
+    Notify About Inactive Channels: "구독한 채널과 피드가 이 기간 동안 아무것도 게시하지 않으면 알려 줍니다. 채널 페이지에서 마지막 업로드순으로 정렬할 수 있습니다."
   Theme Settings:
     TV Layout: 리모컨으로 이동하는 큰 동영상 행을 보여 주고, 옆의 레일에서 페이지를 열며, 동영상을 전체 화면으로 재생합니다. Android TV와 Google TV에서는 처음부터 켜져 있습니다.
     Toggle Playback With Tab Icon: 재생 중이거나 일시정지된 동영상이 있는 탭의 아이콘을 클릭하면 해당 탭으로 전환하지 않고 일시정지하거나 다시 재생합니다.
@@ -3307,8 +3330,8 @@ Tooltips:
     UseDeArrowThumbnails: 동영상 썸네일을 DeArrow의 썸네일로 바꿉니다.
     Always Show DeArrow Badge: DeArrow가 제목 또는 썸네일을 바꾼 동영상에서 마우스를 올렸을 때만이 아니라 항상 DeArrow 버튼을 표시합니다.
   Twitch Account Settings:
-    Sync Follows: Twitch에서 팔로우한 채널은 여기서도 팔로우되며, Twitch에서 팔로우를 취소한 채널은 여기서도 팔로우가 취소됩니다. 여기서 Twitch 채널을 팔로우하거나 팔로우를 취소하면 Twitch에서도 똑같이 적용됩니다. 첫 동기화에서는 채널을 추가하기만 합니다.
-    Earn Channel Points: "라이브 방송을 시청하는 동안 OpenTubeX는 Twitch 웹사이트처럼 매분 시청 중임을 Twitch에 알려 채널 포인트를 얻고 시청 연속 기록을 유지할 수 있게 합니다. 보너스 포인트는 자동으로 받습니다. 시크릿 탭에서는 시청 내용을 알리지 않습니다."
+    Sync Follows: "여기와 Twitch에서 팔로우하는 채널을 양방향으로 동기화합니다. 첫 동기화에서는 Twitch에서 팔로우하는 채널을 여기에 추가하기만 합니다."
+    Earn Channel Points: "시크릿 탭을 제외하고 시청 중인 라이브 방송을 매분 Twitch에 알려 채널 포인트를 얻고, 연속 기록을 유지하고, 보너스를 받습니다."
 Autoplay Interruption Timer: '{autoplayInterruptionIntervalHours}시간 동안 활동이 없어 자동 재생을 취소했습니다'
 The playlist is at the beginning. Enable loop to continue playing: 재생목록의 시작입니다. 계속 재생하려면 반복을 활성화하세요
 Age Restricted:
@@ -3591,6 +3614,16 @@ Downloads:
   Remove File Failed: 다운로드한 파일을 제거할 수 없습니다.
 Channels:
   Load More Channels: "채널 더 불러오기"
+  Activity: 활동
+  Any Activity: 모든 활동
+  Inactive For: '{period} 동안 업로드 없음'
+  No Inactive Channels: '{period} 동안 업로드가 없는 채널이 없습니다'
+  Last Upload: 마지막 업로드 {time}
+  Inactive Channels: 비활성 채널
+  Inactive Notification: 구독한 채널 {count}개가 {period} 동안 아무것도 업로드하지 않았습니다
+  Sort By:
+    Last Upload Newest: 마지막 업로드 (최신순)
+    Last Upload Oldest: 마지막 업로드 (오래된순)
 Search Bar:
   Use Suggestion: 추천 검색어 사용
   Open Search Container: 검색창 열기
@@ -3621,13 +3654,14 @@ App Icon:
   Saved Message: "아이콘이 저장되었습니다. 런처가 업데이트되는 데 잠시 걸릴 수 있습니다."
   Title: "앱 아이콘"
   Error: "앱 아이콘을 불러오거나 변경할 수 없습니다"
+  App Menu Hint: "앱 메뉴와 작업 표시줄의 아이콘도 변경합니다."
   Running Only Hint: "열려 있는 창에 적용됩니다. Dock, 패널 또는 실행기에는 원래 아이콘이 계속 표시될 수 있습니다."
   Windows Hint: "OpenTubeX 바로 가기도 변경합니다. 작업 표시줄에 고정된 아이콘은 로그아웃하거나 Windows를 다시 시작한 후에 업데이트됩니다."
 
 App Lock:
   Title: "앱 잠금"
   Enable: "화면 잠금 필요"
-  Enable Tooltip: "OpenTubeX로 돌아올 때 지문, 얼굴, PIN, 패턴 또는 비밀번호를 요청합니다. Android 13 이상에서는 최근 앱 목록에서도 앱 미리보기가 표시되지 않습니다."
+  Enable Tooltip: "OpenTubeX로 돌아올 때 지문, 얼굴, PIN, 패턴 또는 비밀번호를 요청합니다. Android 13 이상에서는 최근 앱의 미리보기도 숨깁니다."
   Lock After: "잠금 시간"
   Immediately: "즉시"
   1 Minute: "1분"
@@ -3719,6 +3753,7 @@ Mobile Navigation:
   stats: "통계"
   more: "더 보기"
   twitch: "Twitch"
+  notes: "메모"
 
 Installer:
   Create Desktop Shortcut: 바탕 화면 바로 가기 만들기
@@ -3801,6 +3836,10 @@ Digital Wellbeing:
   Shorts watched today: "오늘 Shorts를 {duration} 동안 시청했습니다."
   15 More Minutes: "15분 더"
   Ignore for Today: "오늘은 무시"
+  Not enough watch time left: "오늘 남은 시청 시간이 부족합니다"
+  Not enough Shorts time left: "오늘 남은 Shorts 시간이 부족합니다"
+  Video needs more time: "이 동영상을 보려면 {needed} 분량이 필요하지만, 오늘 한도는 {left}만 남았습니다."
+  Allow This Video: "이 동영상 허용"
   Time to take a break: "휴식할 시간입니다"
   Watching for: "{duration} 동안 시청하고 있습니다."
   Time for bed: "잠자리에 들 시간입니다"
@@ -3912,6 +3951,51 @@ Thumbnail Saved: 썸네일을 저장했습니다
 Thumbnail Save Failed: 썸네일을 저장할 수 없습니다. {error}
 Thumbnail File Not Found: 저장된 썸네일을 찾을 수 없습니다.
 Automatic Thumbnail Save Failed: '"{title}"의 썸네일을 저장할 수 없습니다'
+Timestamp Notes:
+  Notes: '메모'
+  Timestamp Notes: '타임스탬프 메모'
+  Description: '시청 중에 추가한 메모와 마커를 동영상별로 모아 보여 줍니다. 시간을 클릭하면 그 시점부터 계속 시청합니다.'
+  Turned Off: '타임스탬프 메모가 꺼져 있어 플레이어에서 새 메모를 작성할 수 없습니다.'
+  Open Settings: '설정 열기'
+  Empty: '아직 메모가 없습니다. 시청 중에 플레이어의 메모 또는 마커 버튼을 사용해 추가하세요.'
+  Empty Search: '검색과 일치하는 메모가 없습니다.'
+  Search: '메모 검색'
+  Selected Count: '{count}개 선택됨'
+  Select Video Notes: '{title}의 메모 선택'
+  Select Note: '{time}의 메모 선택'
+  Note Count: '메모 {count}개'
+  Play From: '{time}부터 재생'
+  Edit Note: '메모 편집'
+  Add Note: '메모 추가'
+  Marker: '마커'
+  Marker at {time}: '마커 {time}'
+  Marker Added: '{time}에 마커를 추가했습니다'
+  Marker Exists: '{time}은(는) 이미 표시되어 있습니다'
+  Type: '표시'
+  All Types: '메모 및 마커'
+  Only Notes: '메모'
+  Only Markers: '마커'
+  Newest First: '최신순'
+  Oldest First: '오래된 순'
+  Title Order: '제목 (가나다순)'
+  Save Note: '저장'
+  Note Saved: '메모를 저장했습니다'
+  Show Notes: '메모 표시'
+  Save Failed: '메모를 저장할 수 없습니다'
+  Note Deleted Elsewhere: '다른 곳에서 삭제되어 메모를 저장할 수 없습니다'
+  Deleted: '메모 {count}개를 삭제했습니다'
+  Delete Confirmation: '메모 {count}개를 삭제할까요?'
+  Copy as Markdown: 'Markdown으로 복사'
+  Copied: '메모를 Markdown으로 복사했습니다'
+  Save as Markdown: 'Markdown으로 저장'
+  Markdown File: 'Markdown 파일'
+  Saved: '메모를 저장했습니다'
+  Export Failed: '파일을 저장할 수 없습니다'
+  Add to Obsidian: 'Obsidian에 추가'
+  Obsidian Description: '각 동영상의 메모는 보관함의 새 노트 폴더에 있는, 동영상 이름으로 된 노트에 추가됩니다.'
+  Obsidian Vault: 'Obsidian 보관함'
+  Added to Obsidian: '메모를 Obsidian으로 보냈습니다'
+  Obsidian Failed: 'Obsidian을 열 수 없습니다'
 Removed Videos:
   Removed Videos: 사라진 동영상
   Description: 구독 채널의 최신 업로드에서 사라진 동영상과 OpenTubeX가 확인한 결과입니다. 보관한 동영상은 보관 기간이 지나도 남아 있습니다.
@@ -3972,9 +4056,19 @@ Twitch Account:
   Redeem Failed: "보상을 교환하지 못했습니다: {error}"
   Reward Redeemed: "{reward} 교환함"
   Emote Unlocked: "{emote} 이모티콘 잠금 해제됨"
+Twitch Chat:
+  Reply To: '{name}님에게 답장'
+  Replying To: '{name}님에게 답장 중'
+  Cancel Reply: '답장 취소'
+  Show Thread: '스레드 보기'
+  Thread: '스레드'
+  Close Thread: '스레드 닫기'
+  Thread Start Missing: '이 스레드는 채팅을 열기 전에 시작되었습니다.'
+  Mention Suggestions: '멘션 제안'
 Emote Picker:
   Emotes: 이모트
   Search Emotes: 이모트 검색
   No Emotes Found: 이모트를 찾을 수 없음
   Subscriber Emote: "{name}, {tier}티어 구독자 전용"
   Follower Emote: "{name}, 팔로워 전용"
+  Search Results: '검색 결과'

@@ -56,7 +56,7 @@ pacman_retry -Syu --noconfirm \
 	zsync
 
 mkdir -p /usr/local/bin
-TOOLS_SOURCE=https://raw.githubusercontent.com/pkgforge-dev/Anylinux-AppImages/63dba184cf7adc08e4b26682ffe1f39e3c6ca487/useful-tools
+TOOLS_SOURCE=https://raw.githubusercontent.com/pkgforge-dev/Anylinux-AppImages/696fe8cdd5d8e9f8118ace2ac2334785cffe2f23/useful-tools
 wget --retry-connrefused --retry-on-http-error=429,500,502,503,504 --tries=30 \
 	"$TOOLS_SOURCE"/quick-sharun.sh -O /usr/local/bin/quick-sharun
 wget --retry-connrefused --retry-on-http-error=429,500,502,503,504 --tries=30 \
@@ -80,7 +80,7 @@ bsdtar -xf "$DEB_PATH" -C "$extracted_deb"
 data_archive=$(set -- "$extracted_deb"/data.tar.* && echo "$1")
 bsdtar -xf "$data_archive" -C "$extracted_deb"
 
-cp -rv "$extracted_deb"/opt/OpenTubeX/* ./AppDir/bin
+cp -Rv "$extracted_deb"/opt/OpenTubeX/* ./AppDir/bin
 cp -v  "$extracted_deb"/usr/share/icons/hicolor/scalable/apps/opentubex.svg ./AppDir/.DirIcon
 cp -v  "$extracted_deb"/usr/share/icons/hicolor/scalable/apps/opentubex.svg ./AppDir/
 cp -v  "$extracted_deb"/usr/share/applications/opentubex.desktop  ./AppDir/

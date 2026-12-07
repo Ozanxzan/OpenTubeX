@@ -300,6 +300,8 @@ Subscriptions:
       No Results: Nu s-au găsit podcasturi.
       Results: Podcasturi găsite
       Follow Podcast: Urmărește {podcast}
+    Latest Item: Cel mai nou element {time}
+    Inactive Notification: 1 flux urmărit nu a mai avut elemente noi de {period} | {count} fluxuri urmărite nu au mai avut elemente noi de {period} | {count} de fluxuri urmărite nu au mai avut elemente noi de {period}
   Platforms:
     Tab: Platforme
     Platform: Platformă
@@ -1152,7 +1154,7 @@ Settings:
     Ask Before Preloading Large Playlists: "Întreabă înainte de preîncărcarea listelor de redare mari"
     Timestamp Notes:
       Enable: "Activează notele cu marcaj temporal"
-      Obsidian Vault: Seif Obsidian
+      Show Notes: 'Afișează notele'
     Double-Tap With Two Fingers to Skip Chapters: "Atingeți de două ori cu două degete pentru a sări între capitole"
     Player Controls:
       Audio: Audio
@@ -1281,7 +1283,8 @@ Settings:
       System: Sistem (PATH sau cale personalizată)
       Managed: Gestionată de OpenTubeX
     Detected Version Template: 'Versiune yt-dlp detectată: {version}'
-    Outdated yt-dlp Template: 'yt-dlp {version} este învechit. Actualizați-l la {minimum} sau mai nou, altfel este posibil ca videoclipurile YouTube să nu fie redate.'
+    Outdated Managed yt-dlp Template: 'yt-dlp {version} este învechit. Descărcările și redarea prin yt-dlp ar putea să nu funcționeze corect. Actualizați-l la {minimum} sau mai nou.'
+    Outdated System yt-dlp Template: 'yt-dlp {version} din sistemul dvs. este învechit. Descărcările și redarea prin yt-dlp ar putea să nu funcționeze corect. Actualizați-l la {minimum} sau mai nou ori schimbați sursa la „Gestionată de OpenTubeX” pentru ca OpenTubeX să îl poată actualiza.'
     Managed Not Downloaded: yt-dlp nu a fost descărcat încă. Apăsați butonul de mai jos pentru a-l descărca.
     System yt-dlp Missing Warning: yt-dlp nu a fost găsit în sistem. Instalați-l, setați mai jos o cale personalizată sau schimbați sursa la „Gestionată de OpenTubeX”.
     Download yt-dlp: Descarcă yt-dlp
@@ -1401,7 +1404,7 @@ Settings:
     Clear Session Search Cache Confirmation: Goliți memoria cache a căutărilor din sesiune?
     Session Search Cache Effect: Paginile cu rezultate din memoria cache vor fi eliminate. Istoricul căutărilor salvat nu va fi modificat.
     HTTP Cache: "Memorie cache de rețea"
-    HTTP Cache Description: Electron stochează răspunsurile de rețea pe disc, astfel încât solicitările repetate să se poată încărca fără a descărca din nou aceleași date. OpenTubeX recreează această memorie cache când este necesar.
+    HTTP Cache Description: "Răspunsuri de rețea salvate pe disc, astfel încât solicitările repetate să se încarce mai repede. OpenTubeX le recreează când este necesar."
     Managed By Electron: Gestionată de Electron
     Clear HTTP Cache: "Golește memoria cache de rețea"
     Clear HTTP Cache Confirmation: "Golești memoria cache de rețea?"
@@ -1443,10 +1446,17 @@ Settings:
     Playlists Description: Stochează numele și descrierile playlisturilor, precum și videoclipurile salvate.
     Playlists Effect: Fiecare playlist și lista sa de videoclipuri salvate vor fi șterse definitiv. Fișierele media descărcate vor rămâne.
     Settings And Sessions: Setări, sesiuni de file și mementouri
-    Settings And Sessions Description: Stochează preferințele aplicației, filele care pot fi restaurate și mementourile pentru transmisiuni în direct. Deschideți directorul profilului pentru a inspecta sau copia de rezervă aceste fișiere; această pagină nu le șterge.
+    Settings And Sessions Description: "Preferințele aplicației, filele care pot fi restaurate și mementourile pentru transmisiuni în direct. Deschideți directorul profilului pentru a le inspecta sau a le face o copie de rezervă."
     Cleanup Complete: Curățarea spațiului de stocare s-a încheiat
     Cleanup Failed: Curățarea spațiului de stocare a eșuat
+    Channel Index: Canale salvate
+    Channel Index Description: Detalii, videoclipuri, liste de redare și postări ale canalelor ({channels}), salvate din paginile canalelor, din listele de redare și din reîmprospătările abonamentelor, pentru utilizare offline și căutări.
+    Clear Channel Index: Ștergeți canalele salvate
+    Clear Channel Index Confirmation: Ștergeți canalele salvate?
+    Channel Index Effect: Paginile canalelor nu se vor mai putea deschide offline, iar paleta de comenzi nu va găsi videoclipurile abonamentelor până când nu vor fi salvate din nou. Abonamentele dvs. nu vor fi modificate.
   Subscription Settings:
+    Advanced: Avansat
+    Pin Header While Scrolling: "Fixează antetul paginii la derulare"
     Open Profile Manager: Deschide managerul de profiluri
     Refresh These Feeds Together: "Reîmprospătează aceste fluxuri împreună"
     Show in New Content Feed: "Afișează în fluxul de conținut nou"
@@ -1477,6 +1487,9 @@ Settings:
     Keep Removed Videos For: Păstrează videoclipurile eliminate timp de
     Show Removed Videos: Afișează videoclipurile eliminate
     Check Older Videos: Verifică videoclipurile mai vechi
+    Save Channel Data: "Salvează datele canalelor"
+    Index Subscribed Channels: Salvează canalele abonate în fundal
+    Notify About Inactive Channels: Notifică despre canalele fără încărcări
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Ascunde videoclipurile vizionate în căutare și recomandări"
     Hide Full Screen Video Title: Ascunde titlul videoclipului în fereastră completă / pe ecran complet
@@ -1502,6 +1515,7 @@ Settings:
       When a Limit Is Reached: "Când se atinge o limită"
       Remind Me: "Amintește-mi"
       Pause Playback: "Întrerupe redarea"
+      Only Play Videos That Fit: "Redă doar videoclipurile care încap"
       Take a Break Reminder: "Memento pentru pauză"
       Every: "La fiecare {duration}"
       Bedtime Reminder: "Memento pentru ora de culcare"
@@ -2135,13 +2149,20 @@ Channel:
     Correct: "Corect"
     Incorrect: "Greșit"
     Post Load Error: Postarea nu a putut fi încărcată.
+    Search Posts: Căutați în postări
   Shows:
     Shows: Emisiuni
     This channel does not currently have any shows: Acest canal nu are momentan emisiuni
   Show refresh errors: "Afișează erorile de reîmprospătare"
   Track removed videos: Urmărește videoclipurile eliminate
   Tab Load Error: Această filă nu a putut fi încărcată.
+  Saved Copy: Acest canal nu a putut fi încărcat. Se afișează copia salvată pe {date}.
+  Playlists:
+    Sort Types:
+      Most Videos: Cele mai multe videoclipuri
+      Fewest Videos: Cele mai puține videoclipuri
 Video:
+  Stream Uptime: Durata transmisiunii
   RegionRestricted: 'Acest videoclip nu este disponibil în țara ta.'
   RegionRestrictedAvailableIn: 'Acest videoclip nu este disponibil în țara ta. Este disponibil doar în următoarele țări: {countries}.'
   Live videos cannot be marked as watched: 'Transmisiunile live și videoclipurile viitoare pot fi marcate ca vizionate doar după ce se termină'
@@ -2418,7 +2439,7 @@ Video:
       ContributionStatsError: Statisticile contribuțiilor nu sunt disponibile. Încercați să reîmprospătați.
       ContributionStatsNoUserId: Trimiteți un segment sau importați ID-ul de utilizator SponsorBlock pentru a vedea statisticile contribuțiilor.
       Submissions: Trimiteri
-      Segments: Segmente
+      Skips: Omiteri
       TimeSaved: Timp economisit
       AutoSkipEnabled: Omite automat segmentele
       AutoSkipOn: 'Activată'
@@ -2487,12 +2508,9 @@ Video:
       Error: "Fișierul de subtitrare nu a putut fi încărcat. Alegeți un fișier SRT sau WebVTT."
     Timestamp Notes:
       Take Note: Adaugă o notă cu marcaj temporal
+      Add Marker: 'Adaugă marcaj'
       Note at {time}: Notă la {time}
       Note: Notă
-      Add to Obsidian: Adaugă în Obsidian
-      Copy as Markdown: Copiază ca Markdown
-      Copied: Nota a fost copiată ca Markdown
-      Obsidian Failed: Obsidian nu a putut fi deschis
     Hide Video: Ascunde videoclipul
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'Timp rămas din reclama de început: {remindingTimeSeconds}s'
@@ -2544,6 +2562,7 @@ Video:
   Muted Duration: 'Fără sonor: {duration}'
   Video Title Unavailable: Titlul videoclipului nu este disponibil
 Playlist:
+  Sort Loading Progress: "Se încarcă videoclipurile pentru sortare: {loaded} din {total}"
   Playlist Already Preloaded: "Toate videoclipurile din lista de redare sunt deja preîncărcate"
   Playlist Preload Progress: "Se preîncarcă videoclipurile: {completed} din {requested}"
   Close Playlist: Închide playlistul
@@ -2771,6 +2790,7 @@ Comments:
   View {replyCount} replies from {channelName} and others: Vezi {replyCount} răspunsuri de la {channelName} și alții
   Comments are turned off: Comentariile sunt dezactivate
   YouTube did not provide advertised replies: YouTube a indicat că acest comentariu are răspunsuri, dar nu le-a furnizat. Este posibil să fi fost șterse sau ascunse, așa că butonul de răspuns a fost eliminat.
+  YouTube did not return comments: "YouTube nu a returnat niciun comentariu. Încearcă din nou mai târziu."
   Pinned by you: Fixat de dvs.
   A reply is pinned: Un răspuns este fixat
   Filter loaded comments: Filtrează comentariile încărcate
@@ -2807,12 +2827,12 @@ Description:
 Tooltips:
   YouTube Account Settings:
     Watch Posted Comments: "Comentariile pe care le postezi aici sunt urmărite automat pentru răspunsuri, cât timp notificările despre răspunsuri sunt activate în setările comentariilor."
-    Sync Subscriptions: "Canalele la care vă abonați pe YouTube sunt adăugate în „Toate canalele”, iar canalele de la care vă dezabonați acolo sunt eliminate din toate profilurile. Abonarea sau dezabonarea în „Toate canalele” de aici face același lucru pe YouTube."
+    Sync Subscriptions: "Sincronizează în ambele sensuri „Toate canalele” și abonamentele dvs. YouTube. Dezabonarea pe YouTube elimină canalul din toate profilurile."
     Sync Playlists: "Listele dvs. de redare de pe YouTube, „Vizionează mai târziu” și „Videoclipuri apreciate” apar în „Listele tale de redare”, iar modificările pe care le faceți aici în ele se fac și pe YouTube. Acestea nu sunt sincronizate cu celelalte dispozitive ale dvs. și nu sunt incluse când exportați toate listele de redare sau faceți o copie de rezervă a datelor. Când dezactivați această opțiune sau vă deconectați, le puteți păstra pe acest dispozitiv ca liste de redare obișnuite. În orice caz, ele rămân pe YouTube."
-    Add to YouTube Watch History: "Videoclipurile pe care le redați sunt adăugate în istoricul vizionărilor YouTube, astfel încât recomandările YouTube să învețe din ele. Nu se adaugă nimic cât timp istoricul este întrerupt pe YouTube."
+    Add to YouTube Watch History: "Adaugă videoclipurile pe care le redați în istoricul vizionărilor YouTube, astfel încât recomandările să învețe din ele, cu excepția cazului în care istoricul este întrerupt pe YouTube."
     YouTube Watch History: "Dacă YouTube salvează videoclipurile pe care le vizionați cu acest canal, pe toate dispozitivele. Dezactivarea acestei opțiuni întrerupe istoricul vizionărilor pe YouTube."
     Rate Videos: "Afișează butoanele de apreciere și neapreciere pe videoclipuri și postări. Pentru a-ți afișa evaluarea, fiecare videoclip pe care îl deschizi este căutat pe YouTube cu contul tău, așa că YouTube află ce videoclipuri deschizi, chiar și atunci când nu sunt adăugate în istoricul de vizionare. Evaluările postărilor nu sunt căutate, așa că apar doar cele pe care le dai aici."
-    Play With Account: "Când YouTube refuză să redea un videoclip fără conectare, de exemplu din cauza unei blocări IP, a unei verificări „nu sunt robot” sau a unei restricții de vârstă, OpenTubeX îl solicită imediat din nou folosind contul tău, în loc să ofere o nouă încercare cu acesta. Astfel, YouTube află care dintre aceste videoclipuri le redai, chiar și atunci când nu sunt adăugate în istoricul de vizionare."
+    Play With Account: "Reîncearcă imediat cu contul dvs. videoclipurile pe care YouTube le blochează fără conectare, cum ar fi cele cu restricție de vârstă. YouTube vede apoi că le redați."
   General Settings:
     Translate Automatically: "Fiecare traducere este o cerere către YouTube. Traducerea automată trimite mult mai multe cereri, ceea ce face mai probabil ca YouTube să limiteze temporar cererile de la conexiunea ta."
     Invidious Instance Credentials: 'Necesar doar dacă instanța cere un nume de utilizator și o parolă. Sunt salvate doar pe acest dispozitiv și trimise doar acestei instanțe.'
@@ -2855,7 +2875,7 @@ Tooltips:
     Notifications: Alege cum te anunță OpenTubeX despre transmisiunile live, încărcările noi și descărcările automate. Cu Sistem și în aplicație, notificările apar în OpenTubeX cât timp îl folosești, iar altfel ca notificări de sistem, iar clopoțelul le păstrează. Dezactivate ascunde și opțiunile de notificare.
     Ignore System Haptics Setting: Vibrează la apăsări lungi și gesturi chiar și când feedbackul la atingere este dezactivat în setările Android.
     Share Menu Playlist: Opțiunea de listă de redare din meniul de distribuire al sistemului salvează videoclipurile în această listă.
-    Content Language: Limba în care YouTube traduce titlurile și descrierile videoclipurilor, dacă au o traducere, și pe care o folosește pentru date și numere. Se aplică doar API-ului local.
+    Content Language: "Limba pe care YouTube o folosește pentru titlurile și descrierile traduse, date și numere. Doar API-ul local."
     Untranslated Languages: „Limbi pe care le citiți” păstrează traducerile YouTube ale titlurilor, descrierilor și capitolelor videoclipurilor, precum și ale descrierilor canalelor, în alte limbi. Citiți limba aplicației, limba conținutului și limbile adăugate la „Traducere”. Limba unui videoclip este preluată din sunet când YouTube o indică, altfel este detectată din text. Numele canalelor își păstrează întotdeauna textul original.
     Platforms You Use: OpenTubeX oferă căutare, pagini de canale și urmărire doar pentru platformele bifate. Canalele pe care le urmărești pe celelalte rămân salvate și revin după ce le bifezi din nou platforma. YouTube rămâne mereu activat.
   Proxy Settings:
@@ -2878,7 +2898,7 @@ Tooltips:
     Autoplay Next Short: Când este activat, următorul videoclip Shorts din flux este redat când se termină unul. Ultimul videoclip Shorts, precum și un videoclip Shorts cu comentariile sau alt panou deschis, urmează în schimb opțiunea Redă videoclipurile Shorts în buclă.
     Enable Video Zoom: Afișează comanda Zoom în meniul de setări al playerului și activează comenzile rapide de la tastatură și comenzile de panoramare.
     Enable Seek History: Reține de unde ai sărit în fiecare videoclip până la închiderea aplicației. Afișează lista istoricului salturilor în meniul de setări al playerului și activează comenzile rapide de la tastatură ale acestuia.
-    Voice-over Translation: Trimite ID-ul videoclipului, durata și limba selectată serviciului neoficial Yandex de traducere vocală atunci când solicitați o traducere. Opțiunea este dezactivată implicit.
+    Voice-over Translation: "Trimite ID-ul videoclipului, durata și limba aleasă serviciului neoficial Yandex de traducere vocală atunci când solicitați o traducere."
     Hold to Speed Up: Țineți apăsată bara de spațiu sau butonul stâng al mouse-ului deasupra playerului pentru a înmulți temporar viteza de redare curentă cu valoarea selectată.
     Ambient Mode: Îmbină culorile videoclipului cu zona din jurul playerului.
     Parallel Segment Loading: |
@@ -2891,8 +2911,7 @@ Tooltips:
     Ignore System Rotation Lock for Fullscreen: Rotește fizic dispozitivul pentru a intra și ieși din ecranul complet, chiar dacă rotirea automată din Android este dezactivată.
     Keep Status Bar Hidden in Fullscreen: "Afișează bara de stare doar când glisezi de la marginea ecranului și ascunde-o din nou după un moment. Atingerea playerului nu o mai afișează."
     Ask Before Preloading Large Playlists: "Cere confirmarea înainte de preîncărcarea tuturor videoclipurilor dintr-o listă de redare cu peste {count} videoclipuri."
-    Enable Timestamp Notes: "Adaugă un buton în player și scurtătura N, care pun videoclipul pe pauză și deschid o notă cu link către momentul curent. Notele pot fi copiate ca Markdown sau, pe desktop, adăugate în Obsidian."
-    Obsidian Vault: Numele seifului Obsidian pentru notele cu marcaj temporal. Când este setat, notele pot fi adăugate în Obsidian. Notele fiecărui videoclip sunt adunate într-o notă denumită după videoclip, în dosarul seifului pentru note noi.
+    Enable Timestamp Notes: 'Adaugă un buton în player și scurtătura N, care pun videoclipul pe pauză și deschid o notă cu link către momentul curent, și un buton Adaugă marcaj și scurtătura Shift+M, care salvează momentul fără pauză, ca să puteți adăuga o notă mai târziu. Pagina Note adună notele după videoclip, unde le puteți edita, copia ca Markdown, salva într-un fișier sau, pe desktop, adăuga în Obsidian.'
     Double-Tap With Two Fingers to Skip Chapters: "Atingeți de două ori cu două degete partea dreaptă a videoclipului pentru a trece la capitolul următor sau partea stângă pentru a reveni la începutul capitolului curent. În primele 3 secunde ale unui capitol, partea stângă duce în schimb la capitolul anterior, astfel încât, repetând gestul, vă deplasați înapoi prin capitole."
     Auto Select Dubs: Când sunetul original al unui videoclip este într-o limbă pe care nu o citiți, redă dublajul acestuia într-o limbă pe care o citiți, dacă există. Citiți limba aplicației, limba conținutului și limbile adăugate la „Traducere”. Puteți alege în continuare altă piesă audio în player.
   Download Settings:
@@ -2916,18 +2935,19 @@ Tooltips:
     Hide Watched in Search and Recommendations: "Ascunde videoclipurile vizionate din rezultatele căutării, din În continuare pe pagina de redare și din recomandările YouTube de pe pagina principală. Redarea automată le omite și ea."
     Hide Playlist Stats: Ascunde numărul de videoclipuri, numărul de vizionări, data ultimei actualizări și durata totală pe paginile listelor de redare.
     Count Watch Time From: "„Toate dispozitivele” numără fiecare dispozitiv care sincronizează statisticile de vizionare. „Acest dispozitiv” numără doar ce vizionați aici."
-    When a Limit Is Reached: "„Întrerupe redarea” vă permite să adăugați 15 minute sau să ignorați limita pentru azi. Cu o parolă pentru setări, puteți mări o limită doar în setări."
+    When a Limit Is Reached: "„Întrerupe redarea” vă permite să adăugați 15 minute sau să ignorați limita pentru azi. „Redă doar videoclipurile care încap” nu pornește videoclipurile care ar depăși limita și lasă un videoclip aflat în redare să se termine, în timp ce transmisiunile live și videoclipurile în buclă tot se pun în pauză. Cu o parolă pentru setări, puteți mări o limită doar în setări."
     Grayscale: "Afișează aplicația în tonuri de gri, ca să atragă mai puțin atenția. „La ora de culcare” urmează programul mementoului pentru ora de culcare."
     Apply Grayscale To: "„Videoclipuri și imagini” păstrează culorile interfeței și face gri conținutul, cum ar fi videoclipurile, miniaturile și avatarurile. „Videoclipuri și imagini nedescărcate” păstrează în plus culorile videoclipurilor descărcate."
     Daily Watch Time Limit: "Numără ce ați vizionat astăzi pe toate dispozitivele care sincronizează statisticile de vizionare, inclusiv Shorts."
     Daily Shorts Limit: "Numără videoclipurile Shorts vizionate astăzi pe acest dispozitiv."
     Take a Break Reminder: "Întrerupe videoclipul după acest timp de vizionare. O pauză de 10 minute sau mai mult reîncepe numărătoarea."
     Bedtime Reminder: "Întrerupe videoclipul și vă reamintește să nu mai vizionați între ora de început și cea de sfârșit."
-    Shorten View Counts: Afișează în formă abreviată numărul de vizionări, de comentarii și de aprecieri ale comentariilor pe care YouTube le-a rotunjit deja, de exemplu 14 K în loc de 14.000. Valorile exacte sunt afișate întotdeauna integral.
+    Shorten View Counts: "Afișează în formă abreviată numerele deja rotunjite de YouTube, de exemplu 14 K în loc de 14.000. Valorile exacte rămân afișate integral."
     Blocked Items: Ascunde elimină videoclipurile, playlisturile și canalele care se potrivesc cu listele de mai jos. Estompează le afișează estompate până când le dezvălui. Afișează ignoră listele.
     Show Watch Dates: Afișează sub videoclipurile vizionate din listele de videoclipuri când le-ați vizionat ultima dată.
-    Minimum Views in Search Results: Ascunde din rezultatele căutării videoclipurile cu mai puține vizionări și încarcă mai multe rezultate pentru a compensa. Videoclipurile fără număr de vizionări, transmisiunile live, premierele viitoare, canalele și playlisturile rămân vizibile.
+    Minimum Views in Search Results: "Ascunde din rezultatele căutării videoclipurile cu mai puține vizionări. Transmisiunile live, premierele viitoare și videoclipurile fără număr de vizionări rămân vizibile."
   Subscription Settings:
+    Pin Header While Scrolling: "Păstrează filele și grupurile paginii Abonamente în partea de sus în timp ce derulați. Pe telefoane, se ascund când derulați în jos."
     Refresh These Feeds Together: "Când reîmprospătezi unul dintre fluxurile bifate, celelalte fluxuri bifate se reîmprospătează imediat după el. Reîmprospătările automate respectă în continuare intervalul fiecărui flux."
     Show in New Content Feed: "Fila Nou și secțiunea Nou de la ultima vizită de pe pagina principală afișează doar tipurile de conținut bifate."
     Fetch Feed on Startup: Când opțiunea este activată, OpenTubeX preia automat fluxul de abonamente la pornire și la deschiderea unei ferestre noi.
@@ -2936,16 +2956,19 @@ Tooltips:
     Show New Content Indicators: Afișează un punct mic lângă elementele din fluxul de abonamente care nu existau la preluarea anterioară.
     Show Scheduled Live Streams / Premieres First: Păstrează viitoarele transmisiuni în direct și premiere în partea de sus a fluxului de abonamente. Când opțiunea este dezactivată, acestea rămân la poziția anunțului până când încep. Reîmprospătați o dată fluxul de abonamente după dezactivare pentru a prelua datele anunțurilor înregistrărilor programate existente.
     Auto Refresh Interval: "Frecvența cu care OpenTubeX reîmprospătează automat fluxul de abonamente cât timp aplicația este deschisă. Pe Android, un interval diferit de zero actualizează fluxul și când aplicația este închisă."
-    Refresh Subscriptions While App Is Closed: "Actualizează fluxurile cu setările alese. Pe desktop, OpenTubeX rămâne în zona de notificare până la ieșire. Android stabilește când rulează actualizările în fundal."
+    Refresh Subscriptions While App Is Closed: "Actualizează fluxurile în fundal. Pe desktop, OpenTubeX rămâne în zona de notificare până când ieșiți; pe Android, sistemul decide când."
     Notify About New Uploads: Afișează notificări de sistem pe acest dispozitiv pentru canalele ale căror notificări le-ați activat în setările lor de abonament. OpenTubeX caută conținut nou când abonamentele se reîmprospătează, așa că alegeți un interval de reîmprospătare automată. Pentru a primi notificări când aplicația este închisă, activați și reîmprospătarea când aplicația este închisă.
     RSS Feeds Auto Refresh Interval: Cât de des reîmprospătează OpenTubeX automat fluxurile RSS cât timp aplicația este deschisă.
     Faster Subscription Refresh: "Verifică mai întâi fluxul RSS al fiecărui canal și încarcă videoclipurile, Shorts și transmisiunile live doar de la canalele cu încărcări noi. Reîmprospătările automate omit și canalele încărcate în ultimele 10 minute. Pentru canalele fără încărcări noi, numărul de vizionări, videoclipurile eliminate și titlurile modificate se actualizează doar la câteva ore, iar încărcările noi pot apărea mai târziu când fluxul RSS rămâne în urmă. Indisponibil cu API-ul Invidious."
     Show Collaborations From Other Channels: "Afișează și videoclipurile pe care canalele la care ești abonat le-au făcut împreună cu un alt canal care le-a încărcat. YouTube le afișează doar în fila Pagina principală a unui canal, așa că o reîmprospătare a videoclipurilor verifică cel mult câteva canale, iar cele noi pot apărea abia după o zi sau mai mult. Sunt găsite doar cele mai noi colaborări afișate acolo, unele canale nu afișează niciuna, iar datele lor de publicare sunt aproximative. Indisponibil cu API-ul Invidious."
     Platforms Auto Refresh Interval: Cât de des reîmprospătează OpenTubeX automat canalele pe care le urmărești pe alte platforme cât timp aplicația este deschisă.
-    Enable Twitch Page: Îți permite să deschizi pagina Twitch din navigare și din paleta de comenzi. Acolo poți răsfoi categoriile populare și canalele live și poți căuta pe Twitch.
-    Twitch Notify When Live: Te anunță când unul dintre canalele Twitch pe care le urmărești începe o transmisiune. OpenTubeX verifică la fiecare câteva minute cât timp este deschis, și de asemenea cât timp este închis, dacă atunci actualizează abonamentele.
+    Enable Twitch Page: "Adaugă o pagină Twitch în navigare și în paleta de comenzi pentru a răsfoi categorii și canale live și a căuta pe Twitch."
+    Twitch Notify When Live: "Vă anunță când un canal Twitch urmărit intră live. Verifică la fiecare câteva minute cât timp aplicația este deschisă, și cu aplicația închisă dacă reîmprospătările în fundal sunt activate."
     Track Removed Videos: Când un videoclip dispare din cele mai recente încărcări ale unui canal la care ești abonat, OpenTubeX îl verifică de două ori și îl afișează la Videoclipuri eliminate dacă a fost șters, făcut privat sau nelistat ori nu mai este disponibil. Poate observa doar videoclipurile pe care fluxurile le-au afișat anterior, iar pe cele mai vechi le verifică din când în când. Îl poți dezactiva pentru un canal din setările de abonament ale acestuia. Necesită istoricul metadatelor, care se activează odată cu această opțiune. Acesta păstrează titlurile și miniaturile lor, iar golirea lui elimină și videoclipurile eliminate.
     Check Older Videos: Cât de des verifică OpenTubeX o parte dintre videoclipurile care nu mai sunt printre cele mai recente încărcări ale canalelor urmărite, precum și numărul total de vizualizări al unor canale. Când numărul de vizualizări al unui canal scade, videoclipurile lui sunt verificate mai devreme, dar doar verificarea fiecărui videoclip decide dacă a fost eliminat.
+    Save Channel Data: "Salvează canalele YouTube, listele de redare și fluxurile pe care le încarcă OpenTubeX, astfel încât paginile canalelor să se deschidă offline, iar paleta de comenzi să poată căuta în videoclipurile canalelor la care sunteți abonat."
+    Index Subscribed Channels: "Salvează videoclipurile, listele de redare și postările fiecărui canal la care sunteți abonat, câte un canal pe rând, apoi verifică fiecare canal pentru elemente noi cel mult o dată pe zi."
+    Notify About Inactive Channels: "Vă notifică atunci când canalele la care sunteți abonat și fluxurile nu publică nimic atât de mult timp. Pagina Canale le poate sorta după ultima încărcare."
   Theme Settings:
     TV Layout: Afișează rânduri mari de videoclipuri prin care te deplasezi cu telecomanda, deschide pagini dintr-o bară laterală și redă videoclipurile pe tot ecranul. Android TV și Google TV pornesc cu această opțiune activată.
     Toggle Playback With Tab Icon: Un clic pe pictograma unei file cu un videoclip redat sau pus pe pauză îl pune pe pauză sau îl reia fără a comuta la acea filă.
@@ -2967,8 +2990,8 @@ Tooltips:
   SponsorBlock Settings:
     Always Show DeArrow Badge: Păstrează butonul DeArrow vizibil pe videoclipurile al căror titlu sau miniatură a fost înlocuit de DeArrow, în loc să apară doar la trecerea cursorului.
   Twitch Account Settings:
-    Sync Follows: Canalele pe care le urmăriți pe Twitch sunt urmărite și aici, iar canalele pe care nu le mai urmăriți acolo nu mai sunt urmărite nici aici. Urmărirea sau anularea urmăririi unui canal Twitch aici face același lucru pe Twitch. Prima sincronizare doar adaugă canale.
-    Earn Channel Points: "Cât timp urmărești o transmisiune live, OpenTubeX îi spune lui Twitch în fiecare minut că urmărești, așa cum face site-ul Twitch, ca să câștigi puncte de canal și să îți păstrezi seriile de vizionare. Punctele bonus sunt revendicate pentru tine. Filele incognito nu raportează ce urmărești."
+    Sync Follows: "Sincronizează în ambele sensuri canalele pe care le urmăriți aici și pe Twitch. Prima sincronizare doar adaugă aici canalele pe care le urmăriți pe Twitch."
+    Earn Channel Points: "Raportează lui Twitch în fiecare minut transmisiunea live pe care o urmăriți, cu excepția filelor incognito, pentru a câștiga puncte de canal, a păstra seriile și a revendica bonusuri."
 The playlist is at the beginning. Enable loop to continue playing: Playlistul este la început. Activați redarea în buclă pentru a continua
 External link opening has been disabled in Settings → Privacy: Deschiderea linkurilor externe a fost dezactivată în Setări → Confidențialitate
 Screenshot Clipboard Success: Captura de ecran a fost salvată în clipboard
@@ -3185,6 +3208,16 @@ Downloads:
   Remove File Failed: Fișierul descărcat nu a putut fi eliminat.
 Channels:
   Load More Channels: "Încarcă mai multe canale"
+  Activity: Activitate
+  Any Activity: Orice activitate
+  Inactive For: Fără încărcări de {period}
+  No Inactive Channels: Niciun canal fără încărcări de {period}
+  Last Upload: Ultima încărcare {time}
+  Inactive Channels: Canale inactive
+  Inactive Notification: 1 canal la care sunteți abonat nu a mai încărcat nimic de {period} | {count} canale la care sunteți abonat nu au mai încărcat nimic de {period} | {count} de canale la care sunteți abonat nu au mai încărcat nimic de {period}
+  Sort By:
+    Last Upload Newest: Ultima încărcare (cea mai nouă)
+    Last Upload Oldest: Ultima încărcare (cea mai veche)
 Search Bar:
   Use Suggestion: Folosește sugestia
   Video Link: "Videoclip: {title}"
@@ -3213,13 +3246,14 @@ App Icon:
   Saved Message: "Pictograma a fost salvată. Actualizarea lansatorului poate dura puțin."
   Title: "Pictograma aplicației"
   Error: "Nu s-a putut încărca sau schimba pictograma aplicației"
+  App Menu Hint: "Schimbă pictograma și în meniul de aplicații și în bara de activități."
   Running Only Hint: "Se aplică ferestrelor deschise. Dock-ul, panoul sau lansatorul pot afișa în continuare pictograma originală."
   Windows Hint: "Modifică și comenzile rapide OpenTubeX. Pictogramele fixate în bara de activități se actualizează după ce vă deconectați sau reporniți Windows."
 
 App Lock:
   Title: "Blocarea aplicației"
   Enable: "Cere blocarea ecranului"
-  Enable Tooltip: "Cere amprenta, fața, PIN-ul, modelul sau parola când revii în OpenTubeX. Pe Android 13 și versiunile ulterioare, nici aplicațiile recente nu mai afișează o previzualizare a aplicației."
+  Enable Tooltip: "Cere amprenta, fața, PIN-ul, modelul sau parola când reveniți în OpenTubeX. Pe Android 13 și versiunile ulterioare, ascunde și previzualizarea din aplicațiile recente."
   Lock After: "Blochează după"
   Immediately: "Imediat"
   1 Minute: "1 minut"
@@ -3320,6 +3354,7 @@ Mobile Navigation:
   stats: "Statistici"
   more: "Mai mult"
   twitch: "Twitch"
+  notes: 'Note'
 
 Installer:
   Create Desktop Shortcut: Creează o scurtătură pe desktop
@@ -3402,6 +3437,10 @@ Digital Wellbeing:
   Shorts watched today: "Astăzi ați vizionat Shorts timp de {duration}."
   15 More Minutes: "Încă 15 minute"
   Ignore for Today: "Ignoră pentru azi"
+  Not enough watch time left: "Nu mai este suficient timp de vizionare pentru azi"
+  Not enough Shorts time left: "Nu mai este suficient timp pentru Shorts azi"
+  Video needs more time: "Acest videoclip are nevoie de {needed}, dar din limita de azi au mai rămas doar {left}."
+  Allow This Video: "Permite acest videoclip"
   Time to take a break: "E timpul pentru o pauză"
   Watching for: "Vizionați de {duration}."
   Time for bed: "E timpul pentru culcare"
@@ -3513,6 +3552,51 @@ Thumbnail Saved: Miniatura a fost salvată
 Thumbnail Save Failed: Miniatura nu a putut fi salvată. {error}
 Thumbnail File Not Found: Miniatura salvată nu a putut fi găsită.
 Automatic Thumbnail Save Failed: Miniatura pentru „{title}” nu a putut fi salvată
+Timestamp Notes:
+  Notes: 'Note'
+  Timestamp Notes: 'Note cu marcaj temporal'
+  Description: 'Notele și marcajele pe care le adăugați în timp ce vizionați, grupate pe videoclip. Faceți clic pe un moment pentru a continua vizionarea de acolo.'
+  Turned Off: 'Notele cu marcaj temporal sunt dezactivate, deci playerul nu poate crea note noi.'
+  Open Settings: 'Deschide setările'
+  Empty: 'Nu există încă note. În timpul vizionării, folosiți butonul de notă sau de marcaj din player pentru a adăuga una.'
+  Empty Search: 'Nicio notă nu corespunde căutării.'
+  Search: 'Caută în note'
+  Selected Count: '{count} selectată | {count} selectate | {count} selectate'
+  Select Video Notes: 'Selectează notele pentru {title}'
+  Select Note: 'Selectează nota de la {time}'
+  Note Count: '{count} notă | {count} note | {count} de note'
+  Play From: 'Redă de la {time}'
+  Edit Note: 'Editează nota'
+  Add Note: 'Adaugă o notă'
+  Marker: 'Marcaj'
+  Marker at {time}: 'Marcaj la {time}'
+  Marker Added: 'Marcaj adăugat la {time}'
+  Marker Exists: 'Deja marcat la {time}'
+  Type: 'Afișează'
+  All Types: 'Note și marcaje'
+  Only Notes: 'Note'
+  Only Markers: 'Marcaje'
+  Newest First: 'Cele mai noi primele'
+  Oldest First: 'Cele mai vechi primele'
+  Title Order: 'Titlu (A–Z)'
+  Save Note: 'Salvează'
+  Note Saved: 'Notă salvată'
+  Show Notes: 'Afișează notele'
+  Save Failed: 'Notele nu au putut fi salvate'
+  Note Deleted Elsewhere: 'Nota nu a putut fi salvată, deoarece a fost ștearsă în altă parte'
+  Deleted: '{count} notă ștearsă | {count} note șterse | {count} de note șterse'
+  Delete Confirmation: 'Ștergi {count} notă? | Ștergi {count} note? | Ștergi {count} de note?'
+  Copy as Markdown: 'Copiază ca Markdown'
+  Copied: 'Notele au fost copiate ca Markdown'
+  Save as Markdown: 'Salvează ca Markdown'
+  Markdown File: 'Fișier Markdown'
+  Saved: 'Notele au fost salvate'
+  Export Failed: 'Fișierul nu a putut fi salvat'
+  Add to Obsidian: 'Adaugă în Obsidian'
+  Obsidian Description: 'Notele fiecărui videoclip sunt adăugate într-o notă denumită după videoclip, în dosarul seifului pentru note noi.'
+  Obsidian Vault: 'Seif Obsidian'
+  Added to Obsidian: 'Notele au fost trimise în Obsidian'
+  Obsidian Failed: 'Obsidian nu a putut fi deschis'
 Removed Videos:
   Removed Videos: Videoclipuri eliminate
   Description: Videoclipuri care au dispărut din cele mai recente încărcări ale abonamentelor tale, împreună cu ce a găsit OpenTubeX când le-a verificat. Videoclipurile pe care le păstrezi rămân și după perioada de păstrare.
@@ -3573,11 +3657,21 @@ Twitch Account:
   Redeem Failed: "Recompensa nu a putut fi revendicată: {error}"
   Reward Redeemed: "Ai revendicat {reward}"
   Emote Unlocked: "Ai deblocat emote-ul {emote}"
+Twitch Chat:
+  Reply To: 'Răspunde lui {name}'
+  Replying To: 'Răspuns pentru {name}'
+  Cancel Reply: 'Anulează răspunsul'
+  Show Thread: 'Afișează firul'
+  Thread: 'Fir'
+  Close Thread: 'Închide firul'
+  Thread Start Missing: 'Acest fir a început înainte să deschizi chatul.'
+  Mention Suggestions: 'Sugestii de mențiuni'
 Emote Picker:
   Emotes: Emoticoane
   Search Emotes: Caută emoticoane
   No Emotes Found: Nu s-au găsit emoticoane
   Subscriber Emote: "{name}, pentru abonații de nivel {tier}"
   Follower Emote: "{name}, pentru urmăritori"
+  Search Results: 'Rezultatele căutării'
 Hashtag:
   Load Error: Videoclipurile acestui hashtag nu au putut fi încărcate.

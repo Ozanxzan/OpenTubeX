@@ -953,7 +953,7 @@ function runApp() {
         return
       case 'next':
         await backgroundSubscriptions.setBackground(false)
-        return backgroundSubscriptions.next()
+        return backgroundSubscriptions.next(typeof value === 'string' ? value : undefined)
       case 'acknowledge': return backgroundSubscriptions.acknowledge(value)
       case 'completed': return backgroundSubscriptions.completed(value)
       case 'configureUploadNotifications':
@@ -999,16 +999,17 @@ function runApp() {
     }
   }
   app.whenReady().then(updateTrayColorSchemeWatcher)
+  // Electron sets CHROME_DESKTOP to package.json's desktopName.
+  const desktopEntry = process.platform === 'linux' && process.env.CHROME_DESKTOP
+    ? createLinuxDesktopEntry({ desktopName: process.env.CHROME_DESKTOP, executablePath: process.execPath, appPath: app.getAppPath() })
+    : null
   const appIcon = createAppIconManager({
     userDataPath,
     defaultIconPath: process.env.NODE_ENV === 'development'
       ? path.join(__dirname, '../../_icons/iconColor.png')
       : path.join(__dirname, '../_icons/iconColor.png'),
     executablePath: process.env.PORTABLE_EXECUTABLE_FILE || process.execPath,
-    // Electron sets this to package.json's desktopName.
-    desktopEntry: process.platform === 'linux' && process.env.CHROME_DESKTOP
-      ? createLinuxDesktopEntry({ desktopName: process.env.CHROME_DESKTOP, executablePath: process.execPath })
-      : null,
+    desktopEntry,
   })
   app.whenReady().then(() => appIcon.restore())
   const getAppWindowHandles = () => BrowserWindow.getAllWindows().map(window => window.getNativeWindowHandle())
@@ -1051,6 +1052,9 @@ function runApp() {
     onTrusted(IpcChannels.PICTURE_IN_PICTURE_HIDDEN, event => hidden(event.sender))
     appIcon.onChange(refresh)
   }
+  handleTrusted(IpcChannels.UPDATES_DESKTOP_ENTRY_ICON, async () => {
+    return desktopEntry !== null && await desktopEntry.isAvailable()
+  })
   handleTrusted(IpcChannels.SET_APP_ICON, async (event, dataUrl) => {
     if (!TabManager.getFromWebContents(event.sender)) return
     await appIcon.set(dataUrl)

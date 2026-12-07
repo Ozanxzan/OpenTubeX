@@ -487,6 +487,13 @@ export default {
   },
 
   /**
+   * @returns {Promise<boolean>} whether the app icon also changes in app menus and taskbars on Linux
+   */
+  updatesDesktopEntryIcon: () => {
+    return ipcRenderer.invoke(IpcChannels.UPDATES_DESKTOP_ENTRY_ICON)
+  },
+
+  /**
    * @returns {Promise<boolean>}
    */
   supportsAutoPictureInPictureMinimize: () => {
@@ -1187,6 +1194,14 @@ export default {
   },
 
   /**
+   * @param {number} action
+   * @param {any} [data]
+   */
+  dbChannelIndex: (action, data) => (
+    ipcRenderer.invoke(IpcChannels.DB_CHANNEL_INDEX, data === undefined ? { action } : { action, data })
+  ),
+
+  /**
    * @param {(route: string, tabId?: string) => void} handler
    * @returns {() => void}
    */
@@ -1455,7 +1470,7 @@ export default {
       return () => ipcRenderer.removeListener(IpcChannels.SUBSCRIPTION_BACKGROUND, listener)
     },
     configureBackground: configuration => ipcRenderer.invoke(IpcChannels.SUBSCRIPTION_BACKGROUND, 'configure', configuration),
-    nextBackgroundResult: () => ipcRenderer.invoke(IpcChannels.SUBSCRIPTION_BACKGROUND, 'next'),
+    nextBackgroundResult: feedType => ipcRenderer.invoke(IpcChannels.SUBSCRIPTION_BACKGROUND, 'next', feedType),
     acknowledgeBackgroundResult: id => ipcRenderer.invoke(IpcChannels.SUBSCRIPTION_BACKGROUND, 'acknowledge', id),
     backgroundCompleted: value => ipcRenderer.invoke(IpcChannels.SUBSCRIPTION_BACKGROUND, 'completed', value),
     configureUploadNotifications: configuration => ipcRenderer.invoke(IpcChannels.SUBSCRIPTION_BACKGROUND, 'configureUploadNotifications', configuration),

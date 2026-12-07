@@ -122,6 +122,9 @@ export const SYNC_SETTING_LABELS = {
   enableWatchStats: 'Settings.Privacy Settings.Enable Watch Statistics',
   enterFullscreenOnDisplayRotate: 'Settings.Player Settings.Enter Fullscreen on Display Rotate',
   fastSubscriptionRefresh: 'Settings.Subscription Settings.Faster Subscription Refresh',
+  saveChannelData: 'Settings.Subscription Settings.Save Channel Data',
+  indexSubscribedChannels: 'Settings.Subscription Settings.Index Subscribed Channels',
+  inactiveChannelNotificationDays: 'Settings.Subscription Settings.Notify About Inactive Channels',
   fullscreenRotationIgnoresSystemLock: 'Settings.Player Settings.Ignore System Rotation Lock for Fullscreen',
   keepStatusBarHiddenInFullscreen: 'Settings.Player Settings.Keep Status Bar Hidden in Fullscreen',
   expandSideBar: 'Settings.Theme Settings.Expand Side Bar by Default',
@@ -247,6 +250,7 @@ export const SYNC_SETTING_LABELS = {
     'Playlists',
     'User Playlists.Pin to Navigation'
   ],
+  pinSubscriptionsHeader: 'Settings.Subscription Settings.Pin Header While Scrolling',
   platformFeedAutoRefreshInterval: 'Settings.Subscription Settings.Platforms.Auto Refresh Interval',
   platformFeedView: [
     'Subscriptions.Platforms.Tab',
@@ -286,7 +290,8 @@ export const SYNC_SETTING_LABELS = {
   normalizeLoudness: 'Settings.Player Settings.Normalize Loudness',
   autoSelectDubs: 'Settings.Player Settings.Auto Select Dubs',
   enableTimestampNotes: 'Settings.Player Settings.Timestamp Notes.Enable',
-  obsidianVault: 'Settings.Player Settings.Timestamp Notes.Obsidian Vault',
+  obsidianVault: 'Timestamp Notes.Obsidian Vault',
+  timestampNotes: 'Timestamp Notes.Timestamp Notes',
   rewindOnResume: 'Settings.Player Settings.Rewind on Resume',
   rewindOnResumeMinimumPause: 'Settings.Player Settings.Minimum Pause Before Rewinding',
   returnYouTubeDislikesUrl: 'Settings.Return YouTube Dislike Settings.Return YouTube Dislike Url',

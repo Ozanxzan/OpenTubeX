@@ -178,11 +178,12 @@
 <script setup>
 import FtRetryImage from '../FtRetryImage.vue'
 import { FtIcon } from '@opentubex/icons'
-import { computed, nextTick, onBeforeMount, onBeforeUnmount, onMounted, ref, toRaw, useId, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, onBeforeMount, onBeforeUnmount, onMounted, ref, shallowRef, toRaw, useId, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { filterCommandPaletteCommands, filterCommandPaletteCommandsAsync, highlightCommandText } from '../../helpers/commandPalette'
 import { hasDownloadSearchChanged, isLocalVideoMutation, iterateLocalVideoCommands } from '../../helpers/commandPaletteVideos'
+import { findIndexedVideos } from '../../helpers/channelIndex'
 import { ModalLeaveTransition } from '../../helpers/modalTransition'
 import { clampOverlayScrollTop, restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
 import { getLocalizedShortcut } from '../../helpers/utils'
@@ -225,6 +226,20 @@ let resultsResizeObserver = null
 const videoMatches = ref([])
 const searchPending = ref(false)
 const videoRevision = ref(0)
+/** The saved videos of the subscribed channels, read once a search starts */
+const subscriptionVideos = shallowRef([])
+// Reading them parses every saved item of every subscription, which running a
+// command or switching tabs doesn't need.
+let subscriptionVideosRequested = false
+watch(() => query.value.trim() !== '', (searching) => {
+  if (!searching || subscriptionVideosRequested) return
+  subscriptionVideosRequested = true
+  findIndexedVideos(store.getters.getActiveProfile.subscriptions.map(channel => channel.id))
+    .then(videos => {
+      subscriptionVideos.value = videos
+    })
+    .catch(error => console.error(error))
+}, { immediate: true })
 const downloadsById = new Map(Object.values(props.videoSources.downloads).map(download => [download.id, download]))
 const unsubscribeVideos = store.subscribe(mutation => {
   if (mutation.type === 'upsertYtDlpDownload') {
@@ -238,7 +253,7 @@ const unsubscribeVideos = store.subscribe(mutation => {
   if (isLocalVideoMutation(mutation.type)) videoRevision.value++
 })
 
-watch([query, () => props.videoSources, locale, videoRevision], async ([search, sources, language], previous, onCleanup) => {
+watch([query, () => props.videoSources, locale, videoRevision, subscriptionVideos], async ([search, sources, language, , savedVideos], previous, onCleanup) => {
   let cancelled = false
   onCleanup(() => { cancelled = true })
   videoMatches.value = []
@@ -254,6 +269,7 @@ watch([query, () => props.videoSources, locale, videoRevision], async ([search, 
       playlists: toRaw(sources.playlists),
       downloads: toRaw(sources.downloads),
       queue: toRaw(sources.queue),
+      subscriptionVideos: savedVideos,
     }
     const matches = await filterCommandPaletteCommandsAsync(
       iterateLocalVideoCommands(rawSources), search, language, () => cancelled

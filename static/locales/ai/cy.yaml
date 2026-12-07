@@ -300,6 +300,8 @@ Subscriptions:
       No Results: Heb ganfod podlediadau.
       Results: Podlediadau a ganfuwyd
       Follow Podcast: Dilyn {podcast}
+    Latest Item: Eitem ddiweddaraf {time}
+    Inactive Notification: Nid yw {count} ffrwd rydych chi'n eu dilyn wedi cyhoeddi eitemau newydd ers {period} | Nid yw 1 ffrwd rydych chi'n ei dilyn wedi cyhoeddi eitemau newydd ers {period} | Nid yw {count} ffrwd rydych chi'n eu dilyn wedi cyhoeddi eitemau newydd ers {period} | Nid yw {count} ffrwd rydych chi'n eu dilyn wedi cyhoeddi eitemau newydd ers {period} | Nid yw {count} ffrwd rydych chi'n eu dilyn wedi cyhoeddi eitemau newydd ers {period} | Nid yw {count} ffrwd rydych chi'n eu dilyn wedi cyhoeddi eitemau newydd ers {period}
   Platforms:
     Tab: Llwyfannau
     Platform: Llwyfan
@@ -1153,7 +1155,7 @@ Settings:
     Ask Before Preloading Large Playlists: "Gofyn cyn rhaglwytho rhestrau chwarae mawr"
     Timestamp Notes:
       Enable: "Galluogi Nodiadau Stamp Amser"
-      Obsidian Vault: Claddgell Obsidian
+      Show Notes: "Dangos nodiadau"
     Double-Tap With Two Fingers to Skip Chapters: "Tapio ddwywaith â dau fys i neidio rhwng penodau"
     Player Controls:
       Audio: Sain
@@ -1282,7 +1284,8 @@ Settings:
       System: System (PATH neu lwybr personol)
       Managed: Rheolir gan OpenTubeX
     Detected Version Template: 'Fersiwn yt-dlp a ganfuwyd: {version}'
-    Outdated yt-dlp Template: 'Mae yt-dlp {version} wedi dyddio. Diweddarwch ef i {minimum} neu''n fwy diweddar, neu efallai na fydd fideos YouTube yn chwarae.'
+    Outdated Managed yt-dlp Template: 'Mae yt-dlp {version} wedi dyddio. Efallai na fydd lawrlwythiadau a chwarae drwy yt-dlp yn gweithio''n iawn. Diweddarwch ef i {minimum} neu''n fwy diweddar.'
+    Outdated System yt-dlp Template: 'Mae yt-dlp {version} ar eich system wedi dyddio. Efallai na fydd lawrlwythiadau a chwarae drwy yt-dlp yn gweithio''n iawn. Diweddarwch ef i {minimum} neu''n fwy diweddar, neu newidiwch y ffynhonnell i "Rheolir gan OpenTubeX" fel y gall OpenTubeX ei ddiweddaru.'
     Managed Not Downloaded: Nid yw yt-dlp wedi'i lawrlwytho eto. Cliciwch y botwm isod i'w lawrlwytho.
     System yt-dlp Missing Warning: Ni chanfuwyd yt-dlp ar eich system. Gosodwch ef, gosodwch lwybr personol isod, neu newidiwch y ffynhonnell i "Rheolir gan OpenTubeX".
     Download yt-dlp: Lawrlwytho yt-dlp
@@ -1402,7 +1405,7 @@ Settings:
     Clear Session Search Cache Confirmation: Clirio storfa chwilio'r sesiwn?
     Session Search Cache Effect: Caiff tudalennau canlyniadau yn y storfa eu gwaredu. Ni fydd yr hanes chwilio sydd wedi'i gadw yn newid.
     HTTP Cache: "Storfa rhwydwaith"
-    HTTP Cache Description: Mae Electron yn storio ymatebion rhwydwaith ar y ddisg fel y gall ceisiadau ailadroddus lwytho heb lawrlwytho'r un data eto. Bydd OpenTubeX yn ail-greu'r storfa hon yn ôl yr angen.
+    HTTP Cache Description: "Ymatebion rhwydwaith wedi'u cadw ar y ddisg fel bod ceisiadau ailadroddus yn llwytho'n gyflymach. Bydd OpenTubeX yn eu hail-greu yn ôl yr angen."
     Managed By Electron: Rheolir gan Electron
     Clear HTTP Cache: "Clirio storfa’r rhwydwaith"
     Clear HTTP Cache Confirmation: "Clirio storfa’r rhwydwaith?"
@@ -1444,10 +1447,17 @@ Settings:
     Playlists Description: Mae'n storio enwau a disgrifiadau rhestrau chwarae, a fideos sydd wedi'u cadw.
     Playlists Effect: Caiff pob rhestr chwarae a'i rhestr o fideos sydd wedi'u cadw eu dileu'n barhaol. Bydd ffeiliau cyfryngau a lawrlwythwyd yn aros.
     Settings And Sessions: Gosodiadau, sesiynau tabiau ac atgoffwyr
-    Settings And Sessions Description: Mae'n storio dewisiadau'r ap, tabiau y gellir eu hadfer ac atgoffwyr ffrydiau byw. Agorwch gyfeiriadur y proffil i archwilio'r ffeiliau hyn neu wneud copi wrth gefn ohonynt; nid yw'r dudalen hon yn eu dileu.
+    Settings And Sessions Description: "Dewisiadau'r ap, tabiau y gellir eu hadfer ac atgoffwyr ffrydiau byw. Agorwch ffolder y proffil i'w harchwilio neu wneud copi wrth gefn ohonynt."
     Cleanup Complete: Wedi gorffen glanhau'r storfa
     Cleanup Failed: Methodd glanhau'r storfa
+    Channel Index: Sianeli wedi'u cadw
+    Channel Index Description: Manylion, fideos, rhestrau chwarae a phostiadau {channels}, wedi'u cadw o dudalennau sianeli, rhestrau chwarae ac adnewyddiadau tanysgrifiadau i'w defnyddio all-lein ac ar gyfer chwilio.
+    Clear Channel Index: Clirio'r sianeli wedi'u cadw
+    Clear Channel Index Confirmation: Clirio'r sianeli wedi'u cadw?
+    Channel Index Effect: Ni fydd tudalennau sianeli'n agor all-lein mwyach, ac ni fydd y palet gorchmynion yn dod o hyd i fideos eich tanysgrifiadau nes iddynt gael eu cadw eto. Ni fydd eich tanysgrifiadau'n newid.
   Subscription Settings:
+    Advanced: Uwch
+    Pin Header While Scrolling: "Pinio pennyn y dudalen wrth sgrolio"
     Open Profile Manager: Agor Rheoli Proffiliau
     Refresh These Feeds Together: "Adnewyddu'r ffrydiau hyn gyda'i gilydd"
     Show in New Content Feed: "Dangos yn y ffrwd cynnwys newydd"
@@ -1478,6 +1488,9 @@ Settings:
     Keep Removed Videos For: Cadw fideos wedi'u tynnu am
     Show Removed Videos: Dangos fideos wedi'u tynnu
     Check Older Videos: Gwirio fideos hŷn
+    Save Channel Data: "Cadw data sianeli"
+    Index Subscribed Channels: Cadw sianeli tanysgrifiedig yn y cefndir
+    Notify About Inactive Channels: Hysbysu am sianeli heb uwchlwythiadau
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Cuddio fideos a wyliwyd mewn chwiliadau ac argymhellion"
     Hide Full Screen Video Title: Cuddio teitl y fideo mewn ffenestr lawn / sgrin lawn
@@ -1503,6 +1516,7 @@ Settings:
       When a Limit Is Reached: "Pan Gyrhaeddir Terfyn"
       Remind Me: "Atgoffa Fi"
       Pause Playback: "Seibio Chwarae"
+      Only Play Videos That Fit: "Chwarae Fideos Sy'n Ffitio'n Unig"
       Take a Break Reminder: "Nodyn Atgoffa i Gymryd Seibiant"
       Every: "Bob {duration}"
       Bedtime Reminder: "Nodyn Atgoffa Amser Gwely"
@@ -2118,13 +2132,20 @@ Channel:
     Correct: "Cywir"
     Incorrect: "Anghywir"
     Post Load Error: Nid oedd modd llwytho’r postiad.
+    Search Posts: Chwilio Postiadau
   Shows:
     Shows: Sioeau
     This channel does not currently have any shows: Nid oes gan y sianel hon unrhyw sioeau ar hyn o bryd
   Show refresh errors: "Dangos gwallau adnewyddu"
   Track removed videos: Tracio fideos wedi'u tynnu
   Tab Load Error: Nid oedd modd llwytho’r tab hwn.
+  Saved Copy: Nid oedd modd llwytho'r sianel hon. Yn dangos y copi a gadwyd ar {date}.
+  Playlists:
+    Sort Types:
+      Most Videos: Y Nifer Mwyaf o Fideos
+      Fewest Videos: Y Nifer Lleiaf o Fideos
 Video:
+  Stream Uptime: Amser darlledu
   RegionRestricted: 'Nid yw''r fideo hwn ar gael yn eich gwlad.'
   RegionRestrictedAvailableIn: 'Nid yw''r fideo hwn ar gael yn eich gwlad. Mae ar gael yn y gwledydd hyn yn unig: {countries}.'
   Live videos cannot be marked as watched: 'Ni ellir marcio ffrydiau byw a fideos sydd ar ddod fel rhai a wyliwyd nes iddynt orffen'
@@ -2408,7 +2429,7 @@ Video:
       ContributionStatsError: Nid yw ystadegau cyfraniadau ar gael. Rhowch gynnig ar adnewyddu.
       ContributionStatsNoUserId: Cyflwynwch segment neu fewnforiwch eich ID defnyddiwr SponsorBlock i weld ystadegau cyfraniadau.
       Submissions: Cyflwyniadau
-      Segments: Segmentau
+      Skips: Hepgoriadau
       TimeSaved: Amser a arbedwyd
       AutoSkipEnabled: Hepgor segmentau'n awtomatig
       AutoSkipOn: 'Ymlaen'
@@ -2477,12 +2498,9 @@ Video:
       Error: "Methu llwytho'r ffeil isdeitlau. Dewiswch ffeil SRT neu WebVTT."
     Timestamp Notes:
       Take Note: Cymryd Nodyn Stamp Amser
+      Add Marker: "Ychwanegu Marciwr"
       Note at {time}: Nodyn am {time}
       Note: Nodyn
-      Add to Obsidian: Ychwanegu at Obsidian
-      Copy as Markdown: Copïo fel Markdown
-      Copied: Copïwyd y nodyn fel Markdown
-      Obsidian Failed: Methu agor Obsidian
     Hide Video: Cuddio'r fideo
   Station: Gorsaf
   Playlist:
@@ -2531,6 +2549,7 @@ Video:
   Muted Duration: 'Wedi’i dawelu: {duration}'
   Video Title Unavailable: Nid yw teitl y fideo ar gael
 Playlist:
+  Sort Loading Progress: "Wrthi’n llwytho fideos i’w trefnu: {loaded} o {total}"
   Playlist Already Preloaded: "Mae holl fideos y rhestr chwarae eisoes wedi'u rhaglwytho"
   Playlist Preload Progress: "Yn rhaglwytho fideos: {completed} o {requested}"
   Close Playlist: Cau'r rhestr chwarae
@@ -2754,6 +2773,7 @@ Comments:
   Reply Count: '{replyCount} o ymatebion | 1 ymateb | {replyCount} ymateb | {replyCount} ymateb | {replyCount} ymateb | {replyCount} o ymatebion'
   Comments are turned off: Mae sylwadau wedi'u diffodd
   YouTube did not provide advertised replies: Dangosodd YouTube fod ymatebion i'r sylw hwn, ond ni ddarparodd mohonynt. Efallai eu bod wedi'u dileu neu eu cuddio, felly tynnwyd y botwm ymateb.
+  YouTube did not return comments: "Ni ddychwelodd YouTube unrhyw sylwadau. Rhowch gynnig arall arni yn nes ymlaen."
   Pinned by you: Wedi'i binio gennych
   A reply is pinned: Mae ymateb wedi'i binio
   Filter loaded comments: Hidlo sylwadau wedi'u llwytho
@@ -2790,12 +2810,12 @@ Description:
 Tooltips:
   YouTube Account Settings:
     Watch Posted Comments: "Caiff sylwadau rydych chi'n eu postio yma eu dilyn yn awtomatig am atebion, cyn belled â bod hysbysiadau atebion wedi'u troi ymlaen yng ngosodiadau'r sylwadau."
-    Sync Subscriptions: "Mae sianeli rydych chi'n tanysgrifio iddyn nhw ar YouTube yn cael eu hychwanegu at “Pob Sianel”, ac mae sianeli rydych chi'n dad-danysgrifio ohonyn nhw yno yn cael eu tynnu o bob proffil. Mae tanysgrifio neu ddad-danysgrifio yn “Pob Sianel” yma yn gwneud yr un peth ar YouTube."
+    Sync Subscriptions: "Mae'n cadw “Pob Sianel” a'ch tanysgrifiadau YouTube mewn cysondeb, i'r ddau gyfeiriad. Mae dad-danysgrifio ar YouTube yn tynnu sianel o bob proffil."
     Sync Playlists: "Mae eich rhestrau chwarae YouTube, “Gwylio Nes Ymlaen” a “Fideos a hoffwyd” yn ymddangos yn “Eich Rhestrau Chwarae”, ac mae newidiadau rydych chi'n eu gwneud iddyn nhw yma yn cael eu gwneud ar YouTube hefyd. Dydyn nhw ddim yn cael eu cysoni â'ch dyfeisiau eraill na'u cynnwys pan fyddwch chi'n allforio pob rhestr chwarae neu'n gwneud copi wrth gefn o'ch data. Pan fyddwch chi'n diffodd hyn neu'n allgofnodi, gallwch chi eu cadw ar y ddyfais hon fel rhestrau chwarae arferol. Maen nhw'n aros ar YouTube y naill ffordd neu'r llall."
-    Add to YouTube Watch History: "Mae fideos rydych chi'n eu chwarae yn cael eu hychwanegu at eich hanes gwylio YouTube, fel bod argymhellion YouTube yn dysgu ohonyn nhw. Does dim yn cael ei ychwanegu tra bo'r hanes wedi'i oedi ar YouTube."
+    Add to YouTube Watch History: "Mae'n ychwanegu'r fideos rydych chi'n eu chwarae at eich hanes gwylio YouTube, fel bod argymhellion yn dysgu ohonyn nhw, oni bai ei fod wedi'i oedi ar YouTube."
     YouTube Watch History: "A yw YouTube yn cadw'r fideos rydych chi'n eu gwylio gyda'r sianel hon, ar bob dyfais. Mae diffodd hyn yn oedi'r hanes gwylio ar YouTube."
     Rate Videos: "Yn dangos botymau hoffi a pheidio â hoffi ar fideos a phostiadau. I ddangos eich sgôr, mae pob fideo rydych chi'n ei agor yn cael ei chwilio ar YouTube gyda'ch cyfrif, felly mae YouTube yn dysgu pa fideos rydych chi'n eu hagor, hyd yn oed pan nad ydyn nhw'n cael eu hychwanegu at eich hanes gwylio. Nid yw sgoriau postiadau'n cael eu chwilio, felly dim ond y rhai rydych chi'n eu rhoi yma sy'n cael eu dangos."
-    Play With Account: "Pan fydd YouTube yn gwrthod chwarae fideo heb fewngofnodi, er enghraifft oherwydd rhwystr IP, gwiriad “nid robot ydw i” neu gyfyngiad oedran, mae OpenTubeX yn gofyn amdano eto ar unwaith gyda'ch cyfrif, yn hytrach na chynnig rhoi cynnig arall arni gydag ef. Yna mae YouTube yn dysgu pa rai o'r fideos hyn rydych chi'n eu chwarae, hyd yn oed pan nad ydyn nhw'n cael eu hychwanegu at eich hanes gwylio."
+    Play With Account: "Mae'n rhoi cynnig arall ar unwaith gyda'ch cyfrif ar fideos y mae YouTube yn eu rhwystro heb fewngofnodi, fel rhai â chyfyngiad oedran. Yna mae YouTube yn gweld eich bod yn eu chwarae."
   General Settings:
     Translate Automatically: "Mae pob cyfieithiad yn gais i YouTube. Mae cyfieithu'n awtomatig yn anfon llawer mwy ohonynt, sy'n ei gwneud yn fwy tebygol y bydd YouTube yn cyfyngu ceisiadau o'ch cysylltiad dros dro."
     Invidious Instance Credentials: 'Dim ond ei angen os yw''r enghraifft yn gofyn am enw defnyddiwr a chyfrinair. Maen nhw''n cael eu cadw ar y ddyfais hon yn unig a''u hanfon at yr enghraifft hon yn unig.'
@@ -2838,7 +2858,7 @@ Tooltips:
     Notifications: Dewiswch sut mae OpenTubeX yn eich hysbysu am ffrydiau byw, lanlwythiadau newydd a lawrlwythiadau awtomatig. Gyda System ac yn yr ap, mae hysbysiadau’n ymddangos yn OpenTubeX tra byddwch yn ei ddefnyddio ac fel hysbysiadau system fel arall, ac mae’r gloch yn eu cadw. Mae I ffwrdd hefyd yn cuddio’r dewisiadau hysbysu.
     Ignore System Haptics Setting: Dirgrynu wrth bwyso’n hir ac ar ystumiau hyd yn oed pan fydd adborth cyffwrdd wedi’i ddiffodd yng ngosodiadau Android.
     Share Menu Playlist: Mae cofnod rhestr chwarae dewislen rannu’r system yn cadw fideos i’r rhestr chwarae hon.
-    Content Language: Yr iaith y mae YouTube yn cyfieithu teitlau a disgrifiadau fideos iddi, os oes cyfieithiad, ac yn ei defnyddio ar gyfer dyddiadau a rhifau. Yn berthnasol i'r API lleol yn unig.
+    Content Language: "Yr iaith y mae YouTube yn ei defnyddio ar gyfer teitlau a disgrifiadau wedi'u cyfieithu, dyddiadau a rhifau. API lleol yn unig."
     Untranslated Languages: Mae "Ieithoedd rydych yn eu darllen" yn cadw cyfieithiadau YouTube o deitlau, disgrifiadau a phenodau fideos, ac o ddisgrifiadau sianeli, mewn ieithoedd eraill. Rydych yn darllen iaith yr ap, iaith y cynnwys a'r ieithoedd sydd wedi'u hychwanegu o dan "Cyfieithu". Daw iaith fideo o'i sain pan fydd YouTube yn ei henwi, fel arall caiff ei chanfod o'r testun. Mae enwau sianeli bob amser yn cadw eu testun gwreiddiol.
     Platforms You Use: Mae OpenTubeX yn cynnig chwilio, tudalennau sianel a dilyn ar gyfer y llwyfannau sydd wedi'u ticio yn unig. Mae sianeli rydych chi'n eu dilyn ar y lleill yn cael eu cadw ac yn dod yn ôl unwaith y byddwch chi'n ticio eu llwyfan eto. Mae YouTube bob amser yn aros ymlaen.
   Proxy Settings:
@@ -2861,7 +2881,7 @@ Tooltips:
     Autoplay Next Short: Pan fydd wedi’i alluogi, mae’r Byr nesaf yn y ffrwd yn chwarae pan fydd un yn gorffen. Mae’r Byr olaf, a Byr gyda sylwadau neu banel arall ar agor, yn dilyn Ailadrodd Byrion yn lle hynny.
     Enable Video Zoom: Mae'n dangos y rheolydd Chwyddo yn newislen gosodiadau'r chwaraewr ac yn galluogi ei lwybrau byr bysellfwrdd a'i reolyddion padellu.
     Enable Seek History: Yn cofio o ble y neidioch chi ym mhob fideo nes i'r ap gau. Yn dangos y rhestr hanes neidio yn newislen gosodiadau'r chwaraewr ac yn galluogi ei llwybrau byr bysellfwrdd.
-    Voice-over Translation: Mae'n anfon ID, hyd ac iaith ddewisol y fideo i wasanaeth cyfieithu troslais answyddogol Yandex pan fyddwch yn gofyn am gyfieithiad. Mae wedi'i analluogi yn ddiofyn.
+    Voice-over Translation: "Mae'n anfon ID, hyd ac iaith ddewisol y fideo i wasanaeth troslais answyddogol Yandex pan fyddwch yn gofyn am gyfieithiad."
     Hold to Speed Up: Daliwch y bylchwr neu fotwm chwith y llygoden dros y chwaraewr i luosi'r cyflymder chwarae presennol â'r gwerth a ddewiswyd dros dro.
     Ambient Mode: Mae'n cyfuno lliwiau'r fideo â'r ardal o amgylch y chwaraewr.
     Parallel Segment Loading: |
@@ -2874,8 +2894,7 @@ Tooltips:
     Ignore System Rotation Lock for Fullscreen: Cylchdrowch y ddyfais yn gorfforol i agor a chau sgrin lawn hyd yn oed pan fydd cylchdroi awtomatig Android wedi’i ddiffodd.
     Keep Status Bar Hidden in Fullscreen: "Dangos y bar statws dim ond pan fyddwch yn llusgo o ymyl y sgrin, a'i guddio eto ar ôl ennyd. Nid yw tapio'r chwaraewr yn ei ddangos mwyach."
     Ask Before Preloading Large Playlists: "Yn gofyn am gadarnhad cyn rhaglwytho pob fideo mewn rhestr chwarae gyda mwy na {count} fideo."
-    Enable Timestamp Notes: "Yn ychwanegu botwm chwaraewr a'r llwybr byr N sy'n oedi'r fideo ac yn agor nodyn sy'n cysylltu â'r eiliad bresennol. Gellir copïo nodiadau fel Markdown neu, ar y bwrdd gwaith, eu hychwanegu at Obsidian."
-    Obsidian Vault: Enw'r gladdgell Obsidian ar gyfer nodiadau stamp amser. Pan gaiff ei gosod, gellir ychwanegu nodiadau at Obsidian. Caiff nodiadau pob fideo eu casglu mewn nodyn wedi'i enwi ar ôl y fideo, yn ffolder y gladdgell ar gyfer nodiadau newydd.
+    Enable Timestamp Notes: "Yn ychwanegu botwm chwaraewr a'r llwybr byr N sy'n oedi'r fideo ac yn agor nodyn sy'n cysylltu â'r eiliad bresennol, a botwm Ychwanegu Marciwr a'r llwybr byr Shift+M sy'n cadw'r eiliad heb oedi, fel y gallwch ychwanegu nodyn yn nes ymlaen. Mae tudalen Nodiadau yn casglu eich nodiadau yn ôl fideo, lle gallwch eu golygu, eu copïo fel Markdown, eu cadw i ffeil neu, ar y bwrdd gwaith, eu hychwanegu at Obsidian."
     Double-Tap With Two Fingers to Skip Chapters: "Tapiwch ochr dde'r fideo ddwywaith â dau fys i neidio i'r bennod nesaf, neu'r ochr chwith i ddychwelyd i ddechrau'r bennod gyfredol. Yn ystod 3 eiliad cyntaf pennod, mae'r ochr chwith yn mynd i'r bennod flaenorol yn lle hynny, felly mae ailadrodd yn camu'n ôl drwy'r penodau."
     Auto Select Dubs: Pan fydd sain wreiddiol fideo mewn iaith nad ydych yn ei darllen, bydd ei drosleisiad mewn iaith rydych yn ei darllen yn chwarae, os oes un ganddo. Rydych yn darllen iaith yr ap, iaith y cynnwys a'r ieithoedd sydd wedi'u hychwanegu o dan "Cyfieithu". Gallwch ddewis trac sain arall yn y chwaraewr o hyd.
   Download Settings:
@@ -2899,18 +2918,19 @@ Tooltips:
     Hide Watched in Search and Recommendations: "Yn cuddio fideos rydych wedi’u gwylio o ganlyniadau chwilio, Nesaf ar y dudalen wylio, ac argymhellion YouTube ar y Cartref. Mae chwarae awtomatig yn eu hepgor hefyd."
     Hide Playlist Stats: Yn cuddio nifer y fideos, nifer y gwyliadau, dyddiad y diweddariad diwethaf a’r hyd cyfan ar dudalennau rhestrau chwarae.
     Count Watch Time From: "Mae \"Pob dyfais\" yn cyfrif pob dyfais sy'n cysoni ystadegau gwylio. Mae \"Y ddyfais hon\" yn cyfrif dim ond yr hyn rydych yn ei wylio yma."
-    When a Limit Is Reached: "Mae \"Seibio Chwarae\" yn gadael i chi ychwanegu 15 munud neu anwybyddu'r terfyn am heddiw. Gyda chyfrinair gosodiadau, dim ond yn y Gosodiadau y gallwch godi terfyn."
+    When a Limit Is Reached: "Mae \"Seibio Chwarae\" yn gadael i chi ychwanegu 15 munud neu anwybyddu'r terfyn am heddiw. Dydy \"Chwarae Fideos Sy'n Ffitio'n Unig\" ddim yn dechrau fideos a fyddai'n mynd dros y terfyn ac mae'n gadael i fideo sy'n chwarae ddod i ben, ond mae ffrydiau byw a fideos ar ddolen yn dal i seibio. Gyda chyfrinair gosodiadau, dim ond yn y Gosodiadau y gallwch godi terfyn."
     Grayscale: "Mae'n dangos yr ap mewn graddlwyd, fel ei fod yn tynnu llai o sylw. Mae \"Yn Ystod Amser Gwely\" yn dilyn amserlen y nodyn atgoffa amser gwely."
     Apply Grayscale To: "Mae \"Fideos a delweddau\" yn cadw'r rhyngwyneb mewn lliw ac yn troi cynnwys fel fideos, mân-luniau ac afatarau yn llwyd. Mae \"Fideos a delweddau heb eu llwytho i lawr\" hefyd yn cadw fideos sydd wedi'u llwytho i lawr mewn lliw."
     Daily Watch Time Limit: "Mae'n cyfrif yr hyn rydych wedi'i wylio heddiw ar bob dyfais sy'n cysoni ystadegau gwylio, gan gynnwys Byrion."
     Daily Shorts Limit: "Mae'n cyfrif y Byrion rydych wedi'u gwylio ar y ddyfais hon heddiw."
     Take a Break Reminder: "Mae'n seibio'r fideo ar ôl gwylio am gymaint â hyn. Mae seibiant o 10 munud neu fwy yn ailddechrau'r cyfrif."
     Bedtime Reminder: "Mae'n seibio'r fideo ac yn eich atgoffa i roi'r gorau i wylio rhwng yr amser dechrau a'r amser gorffen."
-    Shorten View Counts: Mae'n dangos cyfrif gwylwyr, sylwadau a hoffiadau sylwadau y mae YouTube eisoes wedi'u talgrynnu ar ffurf fer, e.e. 14K yn lle 14,000. Dangosir yr union gyfrifon yn llawn bob amser.
+    Shorten View Counts: "Mae'n dangos cyfrifon y mae YouTube eisoes wedi'u talgrynnu ar ffurf fer, e.e. 14K yn lle 14,000. Mae'r union gyfrifon yn aros yn llawn."
     Blocked Items: Mae Cuddio yn tynnu fideos, rhestrau chwarae a sianeli sy'n cyfateb i'r rhestrau isod. Mae Niwlio yn eu dangos yn niwlog nes i chi eu datgelu. Mae Dangos yn anwybyddu'r rhestrau.
     Show Watch Dates: Yn dangos o dan fideos sydd wedi'u gwylio mewn rhestrau fideo pryd y gwnaethoch eu gwylio ddiwethaf.
-    Minimum Views in Search Results: Yn cuddio fideos â llai o olygon o ganlyniadau chwilio ac yn llwytho rhagor o ganlyniadau i wneud iawn amdanynt. Mae fideos heb gyfrif golygon, ffrydiau byw, premières i ddod, sianeli a rhestrau chwarae yn aros yn weladwy.
+    Minimum Views in Search Results: "Yn cuddio fideos â llai o olygon o ganlyniadau chwilio. Mae ffrydiau byw, premières i ddod a fideos heb gyfrif golygon yn aros yn weladwy."
   Subscription Settings:
+    Pin Header While Scrolling: "Yn cadw tabiau a grwpiau'r dudalen Tanysgrifiadau ar y brig wrth i chi sgrolio. Ar ffonau, maen nhw'n cuddio pan fyddwch yn sgrolio i lawr."
     Refresh These Feeds Together: "Pan fyddwch yn adnewyddu un o'r ffrydiau a dicwyd, mae'r ffrydiau eraill a dicwyd yn adnewyddu yn syth wedyn. Mae adnewyddiadau awtomatig yn dal i ddilyn cyfwng pob ffrwd ei hun."
     Show in New Content Feed: "Mae'r tab Newydd a'r adran Newydd ers yr ymweliad diwethaf ar yr hafan yn dangos y mathau o gynnwys sydd wedi'u ticio yn unig."
     Fetch Feed on Startup: Pan fydd wedi'i alluogi, bydd OpenTubeX yn cyrchu eich ffrwd tanysgrifiadau'n awtomatig wrth gychwyn a phan agorir ffenestr newydd.
@@ -2919,16 +2939,19 @@ Tooltips:
     Show New Content Indicators: Mae'n dangos dot bach wrth ymyl eitemau o'r ffrwd tanysgrifiadau nad oeddent yn bresennol yn ystod y cyrchiad blaenorol.
     Show Scheduled Live Streams / Premieres First: Mae'n cadw ffrydiau byw a premières sydd ar ddod ar frig y ffrwd tanysgrifiadau. Pan fydd wedi'i analluogi, maent yn aros yn safle eu cyhoeddiad nes iddynt ddechrau. Adnewyddwch y ffrwd tanysgrifiadau unwaith ar ôl analluogi'r dewis i gyrchu dyddiadau cyhoeddi cofnodion sydd eisoes wedi'u hamserlennu.
     Auto Refresh Interval: "Pa mor aml y mae OpenTubeX yn adnewyddu eich ffrwd tanysgrifiadau'n awtomatig tra bo'r ap ar agor. Ar Android, mae cyfwng nad yw’n sero hefyd yn adnewyddu’r ffrwd pan fydd yr ap ar gau."
-    Refresh Subscriptions While App Is Closed: "Yn adnewyddu ffrydiau gan ddefnyddio eich gosodiadau. Ar y bwrdd gwaith, mae OpenTubeX yn aros yn hambwrdd y system nes i chi adael. Android sy’n rheoli pryd mae adnewyddu cefndirol yn digwydd."
+    Refresh Subscriptions While App Is Closed: "Yn adnewyddu ffrydiau yn y cefndir. Ar y bwrdd gwaith, mae OpenTubeX yn aros yn hambwrdd y system nes i chi adael; ar Android, y system sy’n penderfynu pryd."
     Notify About New Uploads: Yn dangos hysbysiadau system ar y ddyfais hon ar gyfer sianeli rydych wedi troi eu hysbysiadau ymlaen yn eu gosodiadau tanysgrifio. Mae OpenTubeX yn gwirio am gynnwys newydd pan fydd tanysgrifiadau'n cael eu hadnewyddu, felly dewiswch gyfwng adnewyddu awtomatig. I gael hysbysiadau pan fydd yr ap ar gau, galluogwch adnewyddu pan fydd yr ap ar gau hefyd.
     RSS Feeds Auto Refresh Interval: Pa mor aml mae OpenTubeX yn adnewyddu eich ffrydiau RSS yn awtomatig tra bod yr ap ar agor.
     Faster Subscription Refresh: "Yn gwirio ffrwd RSS pob sianel yn gyntaf a dim ond yn llwytho fideos, Shorts a ffrydiau byw sianeli sydd ag uwchlwythiadau newydd. Mae adnewyddiadau awtomatig hefyd yn hepgor sianeli a lwythwyd yn ystod y 10 munud diwethaf. Ar gyfer sianeli heb uwchlwythiadau newydd, dim ond bob ychydig oriau y caiff nifer y gwyliadau, fideos a dynnwyd a theitlau a newidiwyd eu diweddaru, a gall uwchlwythiadau newydd ymddangos yn hwyrach pan fydd y ffrwd RSS ar ei hôl hi. Ddim ar gael gydag API Invidious."
     Show Collaborations From Other Channels: "Mae hefyd yn dangos fideos a wnaeth sianeli rydych wedi tanysgrifio iddynt ar y cyd â sianel arall a'u huwchlwythodd. Dim ond ar dab Cartref sianel y mae YouTube yn eu rhestru, felly mae adnewyddiad fideos yn gwirio ychydig o sianeli ar y mwyaf, a gall rhai newydd gymryd diwrnod neu fwy i ymddangos. Dim ond y cydweithrediadau diweddaraf a ddangosir yno a geir, nid yw rhai sianeli yn dangos unrhyw rai, ac mae eu dyddiadau cyhoeddi yn fras. Ddim ar gael gydag API Invidious."
     Platforms Auto Refresh Interval: Pa mor aml mae OpenTubeX yn adnewyddu'r sianeli rydych chi'n eu dilyn ar lwyfannau eraill yn awtomatig tra bod yr ap ar agor.
-    Enable Twitch Page: Yn eich galluogi i agor tudalen Twitch o'r llywio a'r palet gorchmynion. Yno gallwch bori categorïau poblogaidd a sianeli byw a chwilio Twitch.
-    Twitch Notify When Live: Yn eich hysbysu pan fydd un o'r sianeli Twitch rydych yn eu dilyn yn dechrau ffrydio. Mae OpenTubeX yn gwirio bob ychydig funudau tra bo ar agor, a hefyd tra bo ar gau os yw'n adnewyddu tanysgrifiadau bryd hynny.
+    Enable Twitch Page: "Yn ychwanegu tudalen Twitch at y llywio a'r palet gorchmynion ar gyfer pori categorïau a sianeli byw a chwilio Twitch."
+    Twitch Notify When Live: "Yn eich hysbysu pan fydd sianel Twitch rydych yn ei dilyn yn dechrau ffrydio. Mae'n gwirio bob ychydig funudau tra bo ar agor, a thra bo ar gau os yw adnewyddu cefndirol ymlaen."
     Track Removed Videos: Pan fydd fideo'n diflannu o uwchlwythiadau diweddaraf sianel rydych chi wedi tanysgrifio iddi, mae OpenTubeX yn ei wirio ddwywaith ac yn ei restru o dan Fideos wedi'u tynnu os cafodd ei ddileu, ei wneud yn breifat, ei dynnu o'r rhestr, neu os nad yw ar gael mwyach. Dim ond fideos a ymddangosodd yn y ffrydiau o'r blaen y gall sylwi arnyn nhw, ac mae'n gwirio'r rhai hŷn o bryd i'w gilydd. Gallwch ei ddiffodd ar gyfer sianel yn ei gosodiadau tanysgrifio. Mae angen yr hanes metadata, sy'n cael ei droi ymlaen gyda hyn. Mae'n cadw eu teitlau a'u mân-luniau, ac mae ei glirio hefyd yn clirio'r fideos wedi'u tynnu.
     Check Older Videos: Pa mor aml mae OpenTubeX yn gwirio rhai o'r fideos nad ydyn nhw bellach ymhlith uwchlwythiadau diweddaraf sianeli sy'n cael eu tracio, a chyfanswm golygon rhai sianeli. Pan fydd cyfrif golygon sianel yn gostwng, caiff ei fideos eu gwirio'n gynt, ond dim ond gwiriad pob fideo sy'n penderfynu a gafodd ei dynnu.
+    Save Channel Data: "Mae'n cadw'r sianeli YouTube, y rhestrau chwarae a'r ffrydiau y mae OpenTubeX yn eu llwytho, fel y bydd tudalennau sianeli'n agor all-lein ac y gall y palet gorchmynion chwilio fideos eich tanysgrifiadau."
+    Index Subscribed Channels: "Mae'n cadw fideos, rhestrau chwarae a phostiadau pob sianel rydych wedi tanysgrifio iddi, un sianel ar y tro, yna'n gwirio pob un am eitemau newydd unwaith y dydd ar y mwyaf."
+    Notify About Inactive Channels: "Mae'n eich hysbysu pan nad yw sianeli tanysgrifiedig a ffrydiau'n cyhoeddi dim am gyhyd â hyn. Gall y dudalen Sianeli eu trefnu yn ôl yr uwchlwythiad diwethaf."
   Theme Settings:
     TV Layout: Yn dangos rhesi mawr o fideos rydych chi'n symud trwyddynt gyda theclyn rheoli o bell, yn agor tudalennau o far ar yr ochr, ac yn chwarae fideos ar y sgrin gyfan. Mae Android TV a Google TV yn dechrau gyda hyn ymlaen.
     Toggle Playback With Tab Icon: Mae clicio eicon tab sydd â fideo yn chwarae neu wedi’i seibio yn ei seibio neu’n ei ailgychwyn heb newid i’r tab hwnnw.
@@ -2950,8 +2973,8 @@ Tooltips:
   SponsorBlock Settings:
     Always Show DeArrow Badge: Cadw'r botwm DeArrow yn weladwy ar fideos y mae DeArrow wedi amnewid eu teitl neu eu llun bach, yn lle dim ond wrth hofran.
   Twitch Account Settings:
-    Sync Follows: Mae sianeli rydych chi'n eu dilyn ar Twitch yn cael eu dilyn yma hefyd, ac mae sianeli rydych chi'n eu dad-ddilyn yno yn cael eu dad-ddilyn yma. Mae dilyn neu ddad-ddilyn sianel Twitch yma yn gwneud yr un peth ar Twitch. Dim ond ychwanegu sianeli y mae'r cysoni cyntaf.
-    Earn Channel Points: "Tra byddwch yn gwylio ffrwd fyw, mae OpenTubeX yn dweud wrth Twitch bob munud eich bod yn gwylio, fel y mae gwefan Twitch yn ei wneud, fel eich bod yn ennill pwyntiau sianel ac yn cadw eich rhediadau gwylio. Mae pwyntiau bonws yn cael eu hawlio ar eich rhan. Nid yw tabiau incognito yn adrodd yr hyn rydych yn ei wylio."
+    Sync Follows: "Mae'n cadw'r sianeli rydych chi'n eu dilyn yma ac ar Twitch mewn cysondeb, i'r ddau gyfeiriad. Dim ond ychwanegu yma'r sianeli rydych chi'n eu dilyn ar Twitch y mae'r cysoni cyntaf."
+    Earn Channel Points: "Mae'n adrodd i Twitch bob munud pa ffrwd fyw rydych yn ei gwylio, ac eithrio mewn tabiau incognito, i ennill pwyntiau sianel, cadw rhediadau a hawlio bonysau."
 The playlist is at the beginning. Enable loop to continue playing: Mae'r rhestr chwarae ar y dechrau. Galluogwch ailadrodd i barhau i chwarae
 External link opening has been disabled in Settings → Privacy: Mae agor dolenni allanol wedi'i analluogi yn Gosodiadau → Preifatrwydd
 KeyboardShortcutPrompt:
@@ -3166,6 +3189,16 @@ Downloads:
   Remove File Failed: Methu tynnu’r ffeil a lwythwyd i lawr.
 Channels:
   Load More Channels: "Llwytho mwy o sianeli"
+  Activity: Gweithgarwch
+  Any Activity: Unrhyw weithgarwch
+  Inactive For: Dim uwchlwythiadau ers {period}
+  No Inactive Channels: Dim sianeli heb uwchlwythiadau ers {period}
+  Last Upload: Uwchlwythiad diwethaf {time}
+  Inactive Channels: Sianeli anweithredol
+  Inactive Notification: Nid yw {count} sianel rydych wedi tanysgrifio iddynt wedi uwchlwytho dim ers {period} | Nid yw 1 sianel rydych wedi tanysgrifio iddi wedi uwchlwytho dim ers {period} | Nid yw {count} sianel rydych wedi tanysgrifio iddynt wedi uwchlwytho dim ers {period} | Nid yw {count} sianel rydych wedi tanysgrifio iddynt wedi uwchlwytho dim ers {period} | Nid yw {count} sianel rydych wedi tanysgrifio iddynt wedi uwchlwytho dim ers {period} | Nid yw {count} sianel rydych wedi tanysgrifio iddynt wedi uwchlwytho dim ers {period}
+  Sort By:
+    Last Upload Newest: Uwchlwythiad Diwethaf (Mwyaf Newydd)
+    Last Upload Oldest: Uwchlwythiad Diwethaf (Hynaf)
 Search Bar:
   Use Suggestion: Defnyddio’r awgrym
   Video Link: "Fideo: {title}"
@@ -3194,13 +3227,14 @@ App Icon:
   Saved Message: "Eicon wedi'i gadw. Gall gymryd eiliad i'ch lansiwr ddiweddaru."
   Title: "Eicon yr ap"
   Error: "Methu llwytho neu newid eicon yr ap"
+  App Menu Hint: "Mae hefyd yn newid yr eicon yn eich dewislen apiau a'ch bar tasgau."
   Running Only Hint: "Yn berthnasol i ffenestri agored. Gall eich doc, panel neu lansiwr barhau i ddangos yr eicon gwreiddiol."
   Windows Hint: "Mae hefyd yn newid llwybrau byr OpenTubeX. Mae eiconau wedi'u pinio ar y bar tasgau yn diweddaru ar ôl i chi allgofnodi neu ailgychwyn Windows."
 
 App Lock:
   Title: "Clo ap"
   Enable: "Gofyn am glo sgrin"
-  Enable Tooltip: "Yn gofyn am eich olion bysedd, wyneb, PIN, patrwm neu gyfrinair pan fyddwch yn dychwelyd i OpenTubeX. Ar Android 13 a hwyrach, nid yw apiau diweddar yn dangos rhagolwg o'r ap chwaith."
+  Enable Tooltip: "Yn gofyn am eich olion bysedd, wyneb, PIN, patrwm neu gyfrinair pan fyddwch yn dychwelyd i OpenTubeX. Ar Android 13 a hwyrach, mae hefyd yn cuddio ei ragolwg mewn apiau diweddar."
   Lock After: "Cloi ar ôl"
   Immediately: "Ar unwaith"
   1 Minute: "1 munud"
@@ -3301,6 +3335,7 @@ Mobile Navigation:
   stats: "Ystadegau"
   more: "Rhagor"
   twitch: "Twitch"
+  notes: "Nodiadau"
 
 Installer:
   Create Desktop Shortcut: Creu llwybr byr ar y bwrdd gwaith
@@ -3383,6 +3418,10 @@ Digital Wellbeing:
   Shorts watched today: "Rydych wedi gwylio {duration} o Fyrion heddiw."
   15 More Minutes: "15 Munud Arall"
   Ignore for Today: "Anwybyddu am Heddiw"
+  Not enough watch time left: "Dim digon o amser gwylio ar ôl heddiw"
+  Not enough Shorts time left: "Dim digon o amser Byrion ar ôl heddiw"
+  Video needs more time: "Mae angen {needed} ar y fideo hwn, ond dim ond {left} o derfyn heddiw sydd ar ôl."
+  Allow This Video: "Caniatáu'r Fideo Hwn"
   Time to take a break: "Mae'n amser cymryd seibiant"
   Watching for: "Rydych wedi bod yn gwylio ers {duration}."
   Time for bed: "Mae'n amser gwely"
@@ -3494,6 +3533,51 @@ Thumbnail Saved: Mân-lun wedi'i gadw
 Thumbnail Save Failed: Methu cadw'r mân-lun. {error}
 Thumbnail File Not Found: Methu dod o hyd i'r mân-lun a gadwyd.
 Automatic Thumbnail Save Failed: Methu cadw mân-lun "{title}"
+Timestamp Notes:
+  Notes: "Nodiadau"
+  Timestamp Notes: "Nodiadau Stamp Amser"
+  Description: "Nodiadau a marcwyr a ychwanegwch wrth wylio, wedi'u grwpio yn ôl fideo. Cliciwch ar amser i barhau i wylio o'r eiliad honno."
+  Turned Off: "Mae nodiadau stamp amser wedi'u diffodd, felly ni all y chwaraewr gymryd nodiadau newydd."
+  Open Settings: "Agor Gosodiadau"
+  Empty: "Dim nodiadau eto. Wrth wylio, defnyddiwch fotwm nodyn neu farciwr y chwaraewr i ychwanegu un."
+  Empty Search: "Dim nodiadau'n cyfateb i'ch chwiliad."
+  Search: "Chwilio nodiadau"
+  Selected Count: "Dewiswyd {count} | Dewiswyd {count} | Dewiswyd {count} | Dewiswyd {count} | Dewiswyd {count} | Dewiswyd {count}"
+  Select Video Notes: "Dewis nodiadau {title}"
+  Select Note: "Dewis y nodyn am {time}"
+  Note Count: "{count} nodyn | {count} nodyn | {count} nodyn | {count} nodyn | {count} nodyn | {count} nodyn"
+  Play From: "Chwarae o {time}"
+  Edit Note: "Golygu nodyn"
+  Add Note: "Ychwanegu nodyn"
+  Marker: "Marciwr"
+  Marker at {time}: 'Marciwr am {time}'
+  Marker Added: 'Ychwanegwyd marciwr am {time}'
+  Marker Exists: 'Wedi marcio eisoes am {time}'
+  Type: "Dangos"
+  All Types: "Nodiadau a marcwyr"
+  Only Notes: "Nodiadau"
+  Only Markers: "Marcwyr"
+  Newest First: "Diweddaraf yn gyntaf"
+  Oldest First: "Hynaf yn gyntaf"
+  Title Order: "Teitl (A–Z)"
+  Save Note: "Cadw"
+  Note Saved: "Cadwyd y nodyn"
+  Show Notes: "Dangos nodiadau"
+  Save Failed: "Methu cadw'r nodiadau"
+  Note Deleted Elsewhere: 'Methu cadw’r nodyn oherwydd iddo gael ei ddileu yn rhywle arall'
+  Deleted: "Dilëwyd {count} nodyn | Dilëwyd {count} nodyn | Dilëwyd {count} nodyn | Dilëwyd {count} nodyn | Dilëwyd {count} nodyn | Dilëwyd {count} nodyn"
+  Delete Confirmation: "Dileu {count} nodyn? | Dileu {count} nodyn? | Dileu {count} nodyn? | Dileu {count} nodyn? | Dileu {count} nodyn? | Dileu {count} nodyn?"
+  Copy as Markdown: "Copïo fel Markdown"
+  Copied: "Copïwyd y nodiadau fel Markdown"
+  Save as Markdown: "Cadw fel Markdown"
+  Markdown File: "Ffeil Markdown"
+  Saved: "Cadwyd y nodiadau"
+  Export Failed: "Methu cadw'r ffeil"
+  Add to Obsidian: "Ychwanegu at Obsidian"
+  Obsidian Description: "Ychwanegir nodiadau pob fideo at nodyn sydd wedi'i enwi ar ôl y fideo, ym mhlygell nodiadau newydd y gladdgell."
+  Obsidian Vault: "Cladgell Obsidian"
+  Added to Obsidian: 'Anfonwyd y nodiadau i Obsidian'
+  Obsidian Failed: "Methu agor Obsidian"
 Removed Videos:
   Removed Videos: Fideos wedi'u tynnu
   Description: Fideos a ddiflannodd o uwchlwythiadau diweddaraf eich tanysgrifiadau, gyda'r hyn a ganfu OpenTubeX wrth eu gwirio. Mae fideos rydych chi'n eu cadw yn aros ar ôl y cyfnod cadw.
@@ -3554,11 +3638,21 @@ Twitch Account:
   Redeem Failed: "Methu cyfnewid y wobr: {error}"
   Reward Redeemed: "Wedi cyfnewid {reward}"
   Emote Unlocked: "Wedi datgloi’r emote {emote}"
+Twitch Chat:
+  Reply To: 'Ateb {name}'
+  Replying To: 'Yn ateb {name}'
+  Cancel Reply: 'Canslo''r ateb'
+  Show Thread: 'Dangos yr edefyn'
+  Thread: 'Edefyn'
+  Close Thread: 'Cau''r edefyn'
+  Thread Start Missing: 'Dechreuodd yr edefyn hwn cyn i chi agor y sgwrs.'
+  Mention Suggestions: 'Awgrymiadau crybwyll'
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Chwilio am emotes
   No Emotes Found: Heb ddod o hyd i emotes
   Subscriber Emote: "{name}, ar gyfer tanysgrifwyr haen {tier}"
   Follower Emote: "{name}, ar gyfer dilynwyr"
+  Search Results: 'Canlyniadau chwilio'
 Hashtag:
   Load Error: Nid oedd modd llwytho fideos yr hashnod hwn.

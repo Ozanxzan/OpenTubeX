@@ -3,6 +3,7 @@ import { BrowserWindow } from 'electron'
 import { DBActions, IpcChannels, PlaylistVideoAddResult, SyncEvents } from '../constants'
 import * as baseHandlers from '../datastores/handlers/base'
 import { isFeedCacheChange } from '../feedCache'
+import { isChannelIndexChannelWrite, isChannelIndexId, isChannelIndexIdList, isChannelIndexPlaylistWrite, isChannelIndexTabWrite } from '../channelIndex'
 import { handleTrusted, sendToOtherAppWindows } from './ipc'
 import { numberSyncMessage, readSynced, settingSyncMessage, writeSynced } from './datastoreSync'
 import { canRendererWriteSetting } from './settingWriteGuard'
@@ -313,16 +314,26 @@ export function setupDatastoreIpc({ datastoreRequests, onSettingUpserted, onSett
   })
 
   // Recommendation learning
+  /** Data scopes whose expired records other windows have not heard about */
+  const unsentRecommendationExpiries = new Set()
   handleDatastoreRequests(IpcChannels.DB_RECOMMENDATIONS, async (event, { action, data, scope: requestedScope }) => {
     const { scope, handlers } = await resolveScope(requestedScope)
     let result
-    if (action === DBActions.GENERAL.FIND) result = await handlers.recommendations.find()
-    else if (action === DBActions.GENERAL.UPSERT) result = await handlers.recommendations.record(data)
+    const scopeKey = scope ?? ''
+    if (action === DBActions.GENERAL.FIND) {
+      result = await handlers.recommendations.find({ onExpired: () => unsentRecommendationExpiries.add(scopeKey) })
+    } else if (action === DBActions.GENERAL.UPSERT) result = await handlers.recommendations.record(data)
     else if (action === DBActions.GENERAL.DELETE_MULTIPLE) result = await handlers.recommendations.remove(data)
     else if (action === DBActions.GENERAL.DELETE_ALL) result = await handlers.recommendations.reset()
     else throw new Error('Invalid recommendation action')
-    // The result carries its own revision.
-    sendToOtherAppWindows(event.sender, IpcChannels.SYNC_RECOMMENDATIONS, scope === null ? result : { ...result, scope })
+    // The result carries its own revision. Reads only change what other
+    // windows show when they removed expired records, which a read that failed
+    // afterwards leaves to a later one. Every result but a recorded event's
+    // holds every record, so it also brings those removals along.
+    if (action !== DBActions.GENERAL.FIND || unsentRecommendationExpiries.has(scopeKey)) {
+      if (action !== DBActions.GENERAL.UPSERT) unsentRecommendationExpiries.delete(scopeKey)
+      sendToOtherAppWindows(event.sender, IpcChannels.SYNC_RECOMMENDATIONS, scope === null ? result : { ...result, scope })
+    }
     return result
   })
 
@@ -782,6 +793,59 @@ export function setupDatastoreIpc({ datastoreRequests, onSettingUpserted, onSett
         default:
           // eslint-disable-next-line no-throw-literal
           throw 'invalid feed cache db action'
+      }
+    } catch (err) {
+      if (typeof err === 'string') throw err
+      else throw err.toString()
+    }
+  })
+
+  // Channel pages saved for offline use and searches, see src/channelIndex.js.
+  // Windows read it for each page, so it needs no syncing between them.
+  handleDatastoreRequests(IpcChannels.DB_CHANNEL_INDEX, async (_event, { action, data }) => {
+    try {
+      switch (action) {
+        case DBActions.CHANNEL_INDEX.SAVE_CHANNEL:
+          if (!isChannelIndexChannelWrite(data)) throw new TypeError('invalid channel index channel')
+          return await baseHandlers.channelIndex.saveChannel(data)
+
+        case DBActions.CHANNEL_INDEX.SAVE_TAB:
+          if (!isChannelIndexTabWrite(data)) throw new TypeError('invalid channel index tab')
+          return await baseHandlers.channelIndex.saveTab(data)
+
+        case DBActions.CHANNEL_INDEX.SAVE_PLAYLIST:
+          if (!isChannelIndexPlaylistWrite(data)) throw new TypeError('invalid channel index playlist')
+          return await baseHandlers.channelIndex.savePlaylist(data)
+
+        case DBActions.CHANNEL_INDEX.SET_CRAWLED:
+          if (!isChannelIndexId(data?.channelId) || typeof data.failed !== 'boolean') throw new TypeError('invalid channel index channel')
+          return await baseHandlers.channelIndex.setCrawled(data.channelId, data.failed)
+
+        case DBActions.CHANNEL_INDEX.GET_CHANNEL:
+          if (!isChannelIndexId(data)) throw new TypeError('invalid channel ID')
+          return await baseHandlers.channelIndex.getChannel(data)
+
+        case DBActions.CHANNEL_INDEX.GET_CHANNELS:
+          if (!isChannelIndexIdList(data)) throw new TypeError('invalid channel IDs')
+          return await baseHandlers.channelIndex.getChannels(data)
+
+        case DBActions.CHANNEL_INDEX.GET_PLAYLIST_COUNTS:
+          if (!isChannelIndexIdList(data)) throw new TypeError('invalid playlist IDs')
+          return await baseHandlers.channelIndex.getPlaylistCounts(data)
+
+        case DBActions.CHANNEL_INDEX.FIND_VIDEOS:
+          if (!isChannelIndexIdList(data)) throw new TypeError('invalid channel IDs')
+          return await baseHandlers.channelIndex.findVideos(data)
+
+        case DBActions.CHANNEL_INDEX.GET_STATS:
+          return await baseHandlers.channelIndex.getStats()
+
+        case DBActions.GENERAL.DELETE_ALL:
+          return await baseHandlers.channelIndex.deleteAll()
+
+        default:
+          // eslint-disable-next-line no-throw-literal
+          throw 'invalid channel index db action'
       }
     } catch (err) {
       if (typeof err === 'string') throw err
