@@ -213,6 +213,7 @@ Home Page:
   All sections hidden: Bütün bölmələr gizlədilib
   All sections hidden description: Bölməni yenidən göstərmək üçün ana səhifəni fərdiləşdirin.
 Subscriptions:
+  Refresh Cancel Failed: "Yeniləmə ləğv edilə bilmədi. Yenidən cəhd edin."
   Channel Errors:
     Summary: "1 kanal yenilənə bilmədi. | {count} kanal yenilənə bilmədi."
     Toast: "Abunə olduğunuz bəzi kanallar yenilənə bilmədi. Baxmaq üçün klikləyin."
@@ -783,6 +784,7 @@ Settings:
   Theme Settings:
     TV Layout: TV düzümü
     Toggle Playback With Tab Icon: Vərəq ikonu ilə oxut və fasilə ver
+    Switch Tabs on Mouse Release: "Vərəqlərə siçan düyməsi buraxılanda keç"
     Show New Tab Button Next to Tabs: Yeni vərəq düyməsini vərəqlərin yanında göstər
     Theme and Colors: "Mövzu və rənglər"
     Font Size: Şrift ölçüsü
@@ -1722,7 +1724,6 @@ Settings:
     Enable Sync: Sinxronizasiyanı aktivləşdir
     Privacy Passphrase: Məxfilik parol ifadəsi
     Privacy Passphrase Hint: Hesab parolunuzdan fərqli parol ifadəsi istifadə edin. O, bu cihazdan kənara çıxmır və hər cihazda tələb olunur; onu itirsəniz, şifrələnmiş sinxronizasiya məlumatlarını bərpa etmək mümkün olmayacaq.
-    Generate Recovery Phrase: Bərpa ifadəsi yarat
     Save Your Recovery Phrase: Bərpa ifadənizi saxlayın
     Recovery Phrase Warning: Bu 12 sözü ardıcıllıqla yazın və təhlükəsiz yerdə saxlayın. Onlar sizin məxfilik parol ifadənizdir. Qoşalaşdıra bilmədiyiniz cihazlarda onları daxil edin; onlarsız heç kim şifrələnmiş sinxronizasiya məlumatlarınızı bərpa edə bilməz.
     Confirm Your Recovery Phrase: Bərpa ifadənizi təsdiqləyin
@@ -1731,8 +1732,8 @@ Settings:
     Recovery Phrase Mismatch: Bu sözlər bərpa ifadənizə uyğun gəlmir. Yazdıqlarınızı yoxlayın.
     Copy Recovery Phrase: İfadəni kopyala
     Recovery Phrase Copied: Bərpa ifadəsi kopyalandı
-    Use Recovery Phrase: İfadəni istifadə et
-    Privacy Passphrase Login Hint: "Daxil olmaq üçün bərpa ifadənizi və ya öz parol ifadənizi daxil edin. O, heç vaxt bu cihazı tərk etmir. Qeydiyyat sizin üçün yeni bərpa ifadəsi yaradır."
+    Privacy Passphrase Login Hint: "Daxil olmaq üçün bərpa ifadənizi və ya öz parol ifadənizi daxil edin. O, heç vaxt bu cihazı tərk etmir."
+    Register Recovery Phrase Hint: "Qeydiyyat sinxronizasiya məlumatlarınızı şifrələyən bərpa ifadəsi yaradır. Cütləşdirə bilmədiyiniz cihazlarda daxil olmaq üçün onu saxlayın."
     Use Custom Passphrase: "Bunun əvəzinə öz parol ifadəmi istifadə et"
     Choose a Custom Passphrase: "Öz parol ifadənizi seçin"
     Use Generated Phrase: "Bunun əvəzinə yaradılmış ifadəni istifadə et"
@@ -1874,6 +1875,8 @@ Settings:
     Server Update Required: "Şifrələnmiş canlı sinxronizasiyanı dəstəkləmək üçün bu serveri yeniləyin."
     Log In with Provider: '{provider} ilə daxil ol'
     Log In with Single Sign-On: 'Vahid girişlə daxil ol'
+    Register with Provider: "{provider} ilə qeydiyyatdan keç"
+    Register with Single Sign-On: "Vahid girişlə qeydiyyatdan keç"
     Continue in Browser: 'Brauzerinizdə davam edin. Bitirdikdən sonra OpenTubeX davam edəcək.'
     Connected with Single Sign-On: 'Vahid girişlə qoşulub'
     Delete Single Sign-On Account Hint: 'Brauzeriniz açılacaq ki, silinməni giriş provayderinizdə təsdiqləyəsiniz.'
@@ -1883,6 +1886,7 @@ Settings:
     IP block recovery script failed: 'IP blokundan bərpa skripti uğursuz oldu (çıxış kodu: {exitCode})'
     IP block recovery script finished: IP blokundan bərpa skripti tamamlandı
     Reloading video after IP block recovery: IP blokundan bərpadan sonra video yenidən yüklənir
+    IP block recovery script finished, reloading video: IP blokundan bərpa skripti tamamlandı, video yenidən yüklənir
     Failed to select IP block recovery script: IP blokundan bərpa skriptini seçmək alınmadı
   SponsorBlock Settings:
     Enable SponsorBlock Submission: SponsorBlock göndərişlərini aktivləşdir
@@ -2139,6 +2143,7 @@ Channel:
       Most Videos: Ən çox video
       Fewest Videos: Ən az video
 Video:
+  History could not be updated: "Tarixçəniz yenilənə bilmədi."
   Stream Uptime: Yayım müddəti
   RegionRestricted: 'Bu video ölkənizdə əlçatan deyil.'
   RegionRestrictedAvailableIn: 'Bu video ölkənizdə əlçatan deyil. Yalnız bu ölkələrdə əlçatandır: {countries}.'
@@ -2237,6 +2242,7 @@ Video:
   Close Live Chat Replay: Canlı söhbətin təkrarını bağla
   Live Chat Settings: Canlı söhbət tənzimləmələri
   Show Live Chat Timestamps: Vaxt nişanlarını göstər
+  Click to Reveal: "Göstərmək üçün klikləyin"
   Show Chat Badges: Nişanları göstər
   Chat Emotes:
     Twitch: Twitch emoutları
@@ -2758,6 +2764,7 @@ Comments:
   Hide {replyCount} replies: 1 cavabı gizlət | {replyCount} cavabı gizlət
   YouTube did not provide advertised replies: YouTube bu şərhin cavabları olduğunu göstərdi, lakin onları təqdim etmədi. Onlar silinmiş və ya gizlədilmiş ola bilər, buna görə cavab düyməsi silindi.
   YouTube did not return comments: "YouTube heç bir şərh qaytarmadı. Daha sonra yenidən cəhd edin."
+  YouTube refused comments: "YouTube IP ünvanınızdan şərhləri yükləməkdən imtina etdi, VPN-lər, proksilər və Tor üçün tez-tez etdiyi kimi. Sonra yenidən cəhd edin və ya başqa VPN-ə ya proksiyə keçin."
   Pinned by you: Sizin tərəfinizdən sabitlənib
   A reply is pinned: Bir cavab sabitlənib
   Filter loaded comments: Yüklənmiş şərhləri filtrlə
@@ -2939,6 +2946,7 @@ Tooltips:
   Theme Settings:
     TV Layout: Pultla gəzilən böyük video sıraları göstərir, səhifələri yan paneldən açır və videoları bütün ekranda oynadır. Android TV və Google TV bu seçim aktiv halda başlayır.
     Toggle Playback With Tab Icon: Oxudulan və ya fasilə verilmiş videosu olan vərəqin ikonuna klikləmək, həmin vərəqə keçmədən videonu fasiləyə verir və ya davam etdirir.
+    Switch Tabs on Mouse Release: "Vərəqə klikləmək siçan düyməsini basanda deyil, buraxanda ona keçir, beləliklə vərəqi yerini dəyişmək üçün sürükləmək ona keçmir."
     Only Show Important Notifications: Yalnız əməliyyatı təsdiqləyən və ya vəziyyət bildirən tətbiqdaxili bildirişləri, o cümlədən Geri al təklif edənləri gizlədir. Xətalar, xəbərdarlıqlar, qurduğunuz xatırlatmalar və yeniləmə təklifləri kimi qərar tələb edən bildirişlər yenə də görünür. Abunəliklərin yenilənməsi kimi arxa fon əməliyyatlarının gedişatı bildiriş əvəzinə ümumi irəliləyiş zolağında göstərilir. Sistem bildirişlərinə təsir etmir.
     Visible Search Suggestions: "Axtarış panelinin siyahısı sürüşdürülməzdən əvvəl neçə axtarış tarixçəsi qeydi və təklif göstərdiyini müəyyən edir. Siyahı heç vaxt pəncərənin aşağı kənarından kənara çıxmır."
     Tab Width: Üfüqi vərəq zolağındakı bütün vərəqlərə eyni en verir. Avtomatik hər vərəqin enini başlığına uyğunlaşdırır.
@@ -3617,6 +3625,17 @@ Twitch Chat:
   Close Thread: 'Mövzunu bağla'
   Thread Start Missing: 'Bu mövzu siz söhbəti açmazdan əvvəl başlayıb.'
   Mention Suggestions: 'Qeyd təklifləri'
+  Followers Only: "Yalnız izləyicilər üçün çat"
+  Followers Only For: "Yalnız izləyicilər üçün çat, minimum izləmə müddəti: {duration}"
+  Subscribers Only: "Yalnız abunəçilər üçün çat"
+  Verified Accounts Only: "Yalnız təsdiqlənmiş hesablar"
+  Emote Only: "Yalnız emote çatı"
+  Unique Messages: "Yalnız unikal mesajlar"
+  Slow Mode: "Yavaş rejim, mesajlar arasında fasilə: {duration}"
+  Shared Chat: "Paylaşılan söhbət"
+  Sent In: "{name} söhbətində göndərilib"
+  Message Deleted: "Mesaj moderator tərəfindən silinib"
+  Chat Cleared: "Moderator söhbəti təmizlədi."
 Emote Picker:
   Emotes: Emoutlar
   Search Emotes: Emoutları axtar

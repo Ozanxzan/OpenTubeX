@@ -186,6 +186,7 @@ Home Page:
   All sections hidden: Toutes les sections sont masquées
   All sections hidden description: Personnalisez l’accueil pour afficher à nouveau une section.
 Subscriptions:
+  Refresh Cancel Failed: "L’actualisation n’a pas pu être annulée. Réessayez."
   Channel Errors:
     Summary: "{count} chaîne n’a pas pu être actualisée. | {count} chaînes n’ont pas pu être actualisées. | {count} chaînes n’ont pas pu être actualisées."
     Toast: "Certains abonnements n’ont pas pu être actualisés. Cliquez pour les afficher."
@@ -744,6 +745,7 @@ Settings:
   Theme Settings:
     TV Layout: Disposition TV
     Toggle Playback With Tab Icon: Lire et mettre en pause avec l’icône de l’onglet
+    Switch Tabs on Mouse Release: "Changer d’onglet au relâchement du bouton de la souris"
     Show New Tab Button Next to Tabs: Afficher le bouton Nouvel onglet à côté des onglets
     Theme and Colors: "Thème et couleurs"
     Font Size: Taille de la police
@@ -1713,7 +1715,6 @@ Settings:
     Enable Sync: Activer la synchronisation
     Privacy Passphrase: Phrase secrète de confidentialité
     Privacy Passphrase Hint: Utilisez une phrase secrète différente du mot de passe de votre compte. Elle ne quitte jamais cet appareil et doit être saisie sur chaque appareil ; si vous la perdez, les données synchronisées et chiffrées seront irrécupérables.
-    Generate Recovery Phrase: Générer une phrase de récupération
     Save Your Recovery Phrase: Enregistrez votre phrase de récupération
     Recovery Phrase Warning: Notez ces 12 mots dans l'ordre et conservez-les en lieu sûr. Ils constituent votre phrase secrète de confidentialité. Saisissez-les sur les appareils que vous ne pouvez pas associer ; sans eux, personne ne peut récupérer vos données de synchronisation chiffrées.
     Confirm Your Recovery Phrase: Confirmez votre phrase de récupération
@@ -1722,8 +1723,8 @@ Settings:
     Recovery Phrase Mismatch: Ces mots ne correspondent pas à votre phrase de récupération. Vérifiez ce que vous avez noté.
     Copy Recovery Phrase: Copier la phrase
     Recovery Phrase Copied: Phrase de récupération copiée
-    Use Recovery Phrase: Utiliser la phrase
-    Privacy Passphrase Login Hint: "Pour vous connecter, saisissez votre phrase de récupération ou votre propre phrase secrète. Elle ne quitte jamais cet appareil. L’inscription crée une nouvelle phrase de récupération pour vous."
+    Privacy Passphrase Login Hint: "Pour vous connecter, saisissez votre phrase de récupération ou votre propre phrase secrète. Elle ne quitte jamais cet appareil."
+    Register Recovery Phrase Hint: "L’inscription crée une phrase de récupération qui chiffre vos données de synchronisation. Conservez-la pour vous connecter sur les appareils que vous ne pouvez pas associer."
     Use Custom Passphrase: "Utiliser plutôt une phrase secrète personnalisée"
     Choose a Custom Passphrase: "Choisir une phrase secrète personnalisée"
     Use Generated Phrase: "Utiliser plutôt la phrase générée"
@@ -1835,6 +1836,8 @@ Settings:
     Server Update Required: "Mettez à jour ce serveur pour prendre en charge la synchronisation chiffrée en temps réel."
     Log In with Provider: 'Se connecter avec {provider}'
     Log In with Single Sign-On: 'Se connecter avec l’authentification unique'
+    Register with Provider: "S’inscrire avec {provider}"
+    Register with Single Sign-On: "S’inscrire avec l’authentification unique"
     Continue in Browser: 'Poursuivez dans votre navigateur. OpenTubeX reprendra une fois que vous aurez terminé.'
     Connected with Single Sign-On: 'Connecté avec l’authentification unique'
     Delete Single Sign-On Account Hint: 'Votre navigateur s’ouvre pour que vous confirmiez la suppression auprès de votre fournisseur d’identité.'
@@ -1844,6 +1847,7 @@ Settings:
     IP block recovery script failed: 'Échec du script de récupération après blocage d’IP (code de sortie : {exitCode})'
     IP block recovery script finished: Script de récupération après blocage d’IP terminé
     Reloading video after IP block recovery: Rechargement de la vidéo après la récupération du blocage d’IP
+    IP block recovery script finished, reloading video: Script de récupération après blocage d’IP terminé, rechargement de la vidéo
     Failed to select IP block recovery script: Échec de la sélection du script de récupération après blocage d’IP
   SponsorBlock Settings:
     Enable SponsorBlock Submission: Activer l’envoi à SponsorBlock
@@ -2099,6 +2103,7 @@ Channel:
       Most Videos: Le plus de vidéos
       Fewest Videos: Le moins de vidéos
 Video:
+  History could not be updated: "Votre historique n’a pas pu être mis à jour."
   Stream Uptime: Durée du direct
   RegionRestricted: 'Cette vidéo n''est pas disponible dans votre pays.'
   RegionRestrictedAvailableIn: 'Cette vidéo n''est pas disponible dans votre pays. Elle est uniquement disponible dans les pays suivants : {countries}.'
@@ -2197,6 +2202,7 @@ Video:
   Close Live Chat Replay: Fermer la rediffusion du chat en direct
   Live Chat Settings: Paramètres du chat en direct
   Show Live Chat Timestamps: Afficher les horodatages
+  Click to Reveal: "Cliquez pour afficher"
   Show Chat Badges: Afficher les badges
   Chat Emotes:
     Twitch: Émoticônes Twitch
@@ -2707,6 +2713,7 @@ Comments:
   Reply Count: '{replyCount} réponse | {replyCount} réponses | {replyCount} réponses'
   YouTube did not provide advertised replies: YouTube a indiqué que ce commentaire avait des réponses, mais ne les a pas fournies. Elles ont peut-être été supprimées ou masquées, le bouton de réponse a donc été retiré.
   YouTube did not return comments: "YouTube n'a renvoyé aucun commentaire. Réessayez plus tard."
+  YouTube refused comments: "YouTube a refusé de charger les commentaires depuis votre adresse IP, comme il le fait souvent pour les VPN, les proxys et Tor. Réessayez plus tard ou passez à un autre VPN ou proxy."
   Pinned by you: Épinglé par vous
   A reply is pinned: Une réponse est épinglée
   Filter loaded comments: Filtrer les commentaires chargés
@@ -2888,6 +2895,7 @@ Tooltips:
   Theme Settings:
     TV Layout: Affiche de grandes rangées de vidéos que vous parcourez avec une télécommande, ouvre les pages depuis une barre latérale et lit les vidéos en plein écran. Android TV et Google TV démarrent avec cette option activée.
     Toggle Playback With Tab Icon: Cliquer sur l’icône d’un onglet dont la vidéo est en lecture ou en pause la met en pause ou la reprend sans basculer vers cet onglet.
+    Switch Tabs on Mouse Release: "Cliquer sur un onglet y bascule lorsque vous relâchez le bouton de la souris plutôt que lorsque vous l’enfoncez, de sorte que faire glisser un onglet pour le déplacer n’y bascule pas."
     Only Show Important Notifications: Masque les notifications de l’application qui se contentent de confirmer une action ou de signaler un état, y compris celles qui proposent Annuler. Les erreurs, les avertissements, les rappels que vous avez configurés et les notifications qui demandent une décision, comme les invitations à mettre à jour, continuent de s’afficher. La progression des opérations en arrière-plan, comme l’actualisation des abonnements, s’affiche dans la barre de progression globale plutôt que dans une notification. Les notifications du système ne sont pas concernées.
     Visible Search Suggestions: "Définit le nombre d’entrées de l’historique de recherche et de suggestions affichées par la barre de recherche avant que sa liste ne défile. La liste ne dépasse jamais le bas de la fenêtre."
     Tab Width: Attribue la même largeur à tous les onglets de la barre horizontale. Automatique adapte la taille de chaque onglet à son titre.
@@ -3577,6 +3585,17 @@ Twitch Chat:
   Close Thread: 'Fermer le fil'
   Thread Start Missing: 'Ce fil a commencé avant que vous n’ouvriez le chat.'
   Mention Suggestions: 'Suggestions de mentions'
+  Followers Only: "Chat réservé aux followers"
+  Followers Only For: "Chat réservé aux followers, durée de suivi minimale : {duration}"
+  Subscribers Only: "Chat réservé aux abonnés"
+  Verified Accounts Only: "Comptes vérifiés uniquement"
+  Emote Only: "Chat en emotes uniquement"
+  Unique Messages: "Messages uniques uniquement"
+  Slow Mode: "Mode lent : {duration} entre les messages"
+  Shared Chat: "Chat partagé"
+  Sent In: "Envoyé dans le chat de {name}"
+  Message Deleted: "Message supprimé par un modérateur"
+  Chat Cleared: "Un modérateur a vidé le chat."
 Emote Picker:
   Emotes: Émoticônes
   Search Emotes: Rechercher des émoticônes

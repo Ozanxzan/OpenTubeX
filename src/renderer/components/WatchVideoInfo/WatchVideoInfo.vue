@@ -183,6 +183,8 @@
               :to="`/channel/${channelId}`"
               class="channelThumbnailLink"
               :aria-label="enableChannelLinks ? channelName : null"
+              :data-tab-title="enableChannelLinks ? channelName || null : null"
+              :data-tab-avatar="enableChannelLinks ? channelThumbnail || null : null"
               @click="handleChannelLinkClick"
               @auxclick="handleChannelLinkClick"
             >
@@ -205,6 +207,8 @@
                 :class="enableChannelLinks ? '' : 'initialCursor'"
                 class="channelName"
                 dir="auto"
+                :data-tab-title="enableChannelLinks ? channelName || null : null"
+                :data-tab-avatar="enableChannelLinks ? channelThumbnail || null : null"
                 @click="handleChannelLinkClick"
                 @auxclick="handleChannelLinkClick"
               >
@@ -710,6 +714,7 @@ const toolbarActions = computed(() => ({
     label: sponsorBlockInfoTitle.value,
     icon: ['fas', 'shield-halved'],
     active: props.sponsorBlockPanelOpen,
+    opensOverlay: !props.sponsorBlockPanelOpen,
     run: () => emit('toggle-sponsorblock-info')
   },
   liveChat: {
@@ -717,6 +722,7 @@ const toolbarActions = computed(() => ({
     label: liveChatToggleTitle.value,
     icon: ['fas', 'message'],
     active: props.liveChatOpen,
+    opensOverlay: !props.liveChatOpen,
     run: () => emit('toggle-live-chat')
   },
   transcript: {
@@ -724,12 +730,14 @@ const toolbarActions = computed(() => ({
     label: props.transcriptOpen ? t('Video.Transcript.Hide') : t('Video.Transcript.Show'),
     icon: ['fas', 'file-lines'],
     active: props.transcriptOpen,
+    opensOverlay: !props.transcriptOpen,
     run: () => emit('toggle-transcript')
   },
   metadataHistory: {
     visible: !!props.metadataHistory,
     label: t('Settings.Privacy Settings.Cache Video Metadata'),
     icon: ['fas', 'clock-rotate-left'],
+    opensOverlay: true,
     run: () => { showMetadataHistory.value = true }
   },
   externalPlayer: {
@@ -742,6 +750,7 @@ const toolbarActions = computed(() => ({
     visible: !props.isUpcoming && (!props.offline || props.localPlaybackDownloads.length > 0),
     label: t('Change Format.Change Media Formats'),
     icon: ['fas', 'file-video'],
+    opensOverlay: true,
     run: openFormatPrompt
   },
   saveThumbnail: {
@@ -1049,15 +1058,8 @@ const quickBookmarkIcon = computed(() => store.getters.getQuickBookmarkIcon)
 const isInQuickBookmarkPlaylist = computed(() => {
   if (!isQuickBookmarkEnabled.value) { return false }
 
-  // Accessing a reactive property has a negligible amount of overhead,
-  // however as we know that some users have playlists that have more than 10k items in them
-  // it adds up quickly. So create a temporary variable outside of the array, so we only have to do it once.
-  // Also the search is retriggered every time any playlist is modified.
-  const id = props.id
-
-  return quickBookmarkPlaylist.value.videos.some((video) => {
-    return video.videoId === id
-  })
+  // One index of the playlist, shared by every card and watch page
+  return store.getters.getQuickBookmarkVideoIds.has(props.id)
 })
 
 const quickBookmarkIconText = computed(() => {
@@ -1149,6 +1151,7 @@ function handleChannelLinkClick(event) {
   openInternalPath({
     path: `/channel/${props.channelId}`,
     title: props.channelName,
+    avatar: props.channelThumbnail || null,
     doCreateNewWindow: event.shiftKey,
     doCreateNewTab: !event.shiftKey,
     makeActive: !isMiddleClick,

@@ -61,6 +61,8 @@ import FtButton from '../../components/FtButton/FtButton.vue'
 import { calculateColorLuminance } from '../../helpers/colors'
 import { createWatchLayoutAnimator, isTheatreLayoutAvailable } from '../../helpers/watchLayout'
 import { createShortsFeedNavigation } from './shortsFeedNavigation'
+import { holdPageGesture } from '../../helpers/pageGestures'
+import { getViewportHeight, getViewportWidth } from '../../helpers/viewport'
 import { reportLoadedPageTitle } from '../../helpers/loadedPageTitles'
 import { findSavedTitle } from '../../helpers/unloadedTabTitles'
 import { clampOverlayScrollTop, isOverlayScrollTopOutOfBounds, restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
@@ -347,6 +349,10 @@ export default defineComponent({
       /** @type {import('../../components/FtShakaVideoPlayer/opentubex/dockedPanels').DockedPanel[]} */
       startNextVideoWithDockedPanels: [],
       isLoading: true,
+      // The video whose history record is still being read, see `loadHistoryEntry`
+      historyEntryPendingId: null,
+      /** The playlist to save with the video's history entry once a record write succeeds */
+      pendingLastViewedPlaylist: null,
       // Whether the current video started loading while nobody could see it
       loadingInBackground: false,
       waitingForBackgroundPlaybackTurn: false,
@@ -398,7 +404,7 @@ export default defineComponent({
       shortsLinkedVideo: null,
       /** @type {ReturnType<typeof createShortsFeedNavigation> | null} */
       shortsNavigation: null,
-      shortsViewportHeight: window.innerHeight,
+      shortsViewportHeight: getViewportHeight(),
       shortsPlaybackCompleted: false,
       shortsCompletionBlockedBySeek: false,
       shortsPlaybackAfterSeekSeconds: 0,
@@ -605,6 +611,8 @@ export default defineComponent({
       playlistType: '',
       playlistSortOrder: '',
       playlistItemId: null,
+      /** @type {number|null} the position of the entry in a YouTube playlist, which can repeat a video */
+      playlistItemIndex: null,
       /** @type {number|null} */
       timestamp: null,
       // This should never be saved into history
@@ -621,7 +629,6 @@ export default defineComponent({
        * @type {{ route: object, queuedPath: string } | null}
        */
       playlistAfterQueue: null,
-      playNextCountDownIntervalId: null,
       autoplayCountdown: null,
       waitingForPlaylistContinuation: false,
       blockVideoAutoplay: false,
@@ -793,7 +800,7 @@ export default defineComponent({
       const id = this.$store.getters.getLocalPlaybackDownloadIds.get(this.videoId)
       return id === undefined ? null : { id, filePath: null }
     },
-    localPlaybackDownloads: function () {
+    localPlaybackDownloads: function (_vm, previous) {
       const downloads = Object.values(this.$store.getters.getYtDlpDownloads)
         .filter(download => download.status === 'completed' && ['video', 'audio'].includes(download.mode))
         .filter(download => download.files?.some(file => (
@@ -802,7 +809,7 @@ export default defineComponent({
         .toSorted((a, b) => b.id - a.id)
       const activeDownloadId = this.localFilePlayback ? this.localPlaybackDownloadId : null
 
-      return ['video', 'audio'].flatMap(mode => {
+      const result = ['video', 'audio'].flatMap(mode => {
         const download = downloads.find(download => (
           download.id === activeDownloadId && download.mode === mode
         )) ?? downloads.find(download => download.mode === mode)
@@ -810,6 +817,14 @@ export default defineComponent({
           ? []
           : [{ id: download.id, mode, active: download.id === activeDownloadId }]
       })
+      // Progress updates of any download re-run this several times per
+      // second. Keep the previous array while its content stays the same, so
+      // that they neither render the page nor pass a new prop to the video info.
+      const unchanged = previous?.length === result.length && previous.every((download, index) => (
+        download.id === result[index].id && download.mode === result[index].mode &&
+        download.active === result[index].active
+      ))
+      return unchanged ? previous : result
     },
     offlineDownloadSuggestions: function () {
       const seen = new Set([this.videoId])
@@ -1512,11 +1527,13 @@ export default defineComponent({
       const nextVideo = playlist?.nextVideo
       if (!nextVideo) return null
       // A looping single-video playlist would offer the current entry. Another entry of the
-      // same video has its own playlist item ID, even when the route names only the video.
+      // same video has its own playlist item ID or YouTube playlist position, even when the
+      // route names only the video.
       const playingItem = playlist.getPlayingItem()
-      const currentEntry = nextVideo.playlistItemId && playingItem?.playlistItemId
-        ? nextVideo.playlistItemId === playingItem.playlistItemId
-        : nextVideo.videoId === this.videoId
+      // Once removed, the playing entry is only known by its route.
+      const currentEntry = playingItem == null
+        ? playlist.isRoutedEntry(nextVideo)
+        : playlist.isSameEntry(nextVideo, playingItem)
       return currentEntry ? null : nextVideo
     },
     canSkipToPreviousVideo: function () {
@@ -1631,7 +1648,9 @@ export default defineComponent({
      * only be created once the streams it is supposed to play are known.
      */
     playerStreamsPending() {
-      return this.isLoading || this.ytDlpStreamsPending || (this.vrStreamsPending && !this.isYtDlpPlaybackRequested())
+      // The history record has the position playback resumes from
+      return this.isLoading || this.historyEntryPendingId !== null || this.ytDlpStreamsPending ||
+        (this.vrStreamsPending && !this.isYtDlpPlaybackRequested())
     },
     // A hidden tab waiting for its turn isn't starting playback yet. A reload
     // starts before its loading state, while it replaces the previous player.
@@ -1749,7 +1768,8 @@ export default defineComponent({
     downloadAvailable(available) {
       if (!available) this.showDownloadPrompt = false
     },
-    videoId() {
+    videoId(videoId) {
+      this.loadHistoryEntry(videoId)
       // Letting a video finish covers only the playback the limit interrupted
       this.wellbeingFinishing = false
       this.showDownloadPrompt = false
@@ -2003,6 +2023,7 @@ export default defineComponent({
       ) ?? '',
       getViewport: () => this.$refs.shortsSwipeViewport,
       openShort: this.openSubscriptionShort,
+      holdGesture: holdPageGesture,
     })
     this.videoId = this.tabRoute.params.id
     this.takePlayedQueueVideo()
@@ -2065,6 +2086,8 @@ export default defineComponent({
     this.onMountedDependOnLocalStateLoading()
   },
   updated: function () {
+    // A player that replaced the skeleton mid-swipe starts at the Short's place.
+    this.shortsNavigation?.followSwipe()
     requestAnimationFrame(() => this.clampShortsErrorScroll())
     const rail = this.$refs.shortsActionRail
     if (!rail?.scrollTop) return
@@ -2503,7 +2526,7 @@ export default defineComponent({
     },
     updateShortsViewportHeight() {
       this.shortsNavigation.resetSwipe()
-      this.shortsViewportHeight = window.innerHeight
+      this.shortsViewportHeight = getViewportHeight()
       requestAnimationFrame(() => this.clampShortsErrorScroll())
       if (this.shortsAuxPanelOpen) {
         this.clampShortsAuxPanelScroll()
@@ -3016,6 +3039,8 @@ export default defineComponent({
         : undefined
       this.pendingSabrReloadContext = null
       if (requestedVideoId !== this.videoId) {
+        // A playlist kept for a history write that failed belongs to the playback this replaces.
+        this.pendingLastViewedPlaylist = null
         this.$store.commit('setCurrentWatchTimestamp', { tabId: this.tabId, value: null })
       }
       if (this.queuedPlaybackVideoId !== requestedVideoId) this.queuedPlaybackVideoId = null
@@ -3652,7 +3677,8 @@ export default defineComponent({
           ...(this.musicMode
             ? {}
             : { oneTimeTimestamp: String(this.shortsPlaybackCache.getPosition(target.videoId)) }),
-        }
+        },
+        ...(target.title ? { state: { tabTitle: target.title } } : {})
       })
     },
 
@@ -3673,7 +3699,8 @@ export default defineComponent({
 
       this.openShortsInternalPath(event, {
         path: `/channel/${this.channelId}`,
-        title: this.channelName
+        title: this.channelName,
+        avatar: this.channelThumbnail || null
       })
     },
 
@@ -3692,9 +3719,9 @@ export default defineComponent({
      * Plain left clicks stay on the router-link. Electron needs this for
      * middle-click / Ctrl–Cmd / Shift so those open a tab or window.
      * @param {MouseEvent} event
-     * @param {{ path: string, title: string }} destination
+     * @param {{ path: string, title: string, avatar?: string | null }} destination
      */
-    openShortsInternalPath: function (event, { path, title }) {
+    openShortsInternalPath: function (event, { path, title, avatar = null }) {
       if (!process.env.IS_ELECTRON) {
         return
       }
@@ -3710,6 +3737,7 @@ export default defineComponent({
       openInternalPath({
         path,
         title,
+        avatar,
         doCreateNewWindow: event.shiftKey,
         doCreateNewTab: !event.shiftKey,
         makeActive: !isMiddleClick,
@@ -4716,7 +4744,7 @@ export default defineComponent({
           if (result.storyboards?.type === 'PlayerStoryboardSpec' && !lateWatchNext) {
             /** @type {import('youtubei.js/dist/src/parser/classes/PlayerStoryboardSpec').StoryboardData[]} */
             let source = result.storyboards.boards
-            if (window.innerWidth < 500) {
+            if (getViewportWidth() < 500) {
               source = source.filter((board) => board.thumbnail_height <= 90)
             }
 
@@ -4906,13 +4934,24 @@ export default defineComponent({
 
           if (this.finishDownloadedPlaybackWithoutMetadata()) return
 
+          // Switching to yt-dlp during the recovery above can already play the video
+          const ytDlpPlaying = this.activePlaybackEngine === 'yt-dlp' &&
+            (this.manifestSrc !== null || this.legacyFormats.length > 0)
+          // youtubei.js rejects an ERROR status, such as for a removed video,
+          // without YouTube's reason. YouTube has no comments for these either.
+          const refusal = handledError.info?.status === 'ERROR' ? handledError.info : null
+          if (refusal && !ytDlpPlaying) this.playabilityStatus = refusal.status
+
           this.isLoading = false
           this.updateTitle()
 
-          if (!this.thumbnail) {
-            this.thumbnail = this.getUnavailableVideoThumbnail()
+          if (!ytDlpPlaying) {
+            this.thumbnail ||= this.getUnavailableVideoThumbnail()
+            const subreason = refusal?.reason ? getPlayabilitySubreason(refusal) : undefined
+            this.errorMessage = refusal?.reason
+              ? `[${refusal.status}] ${refusal.reason}${subreason ? `: ${subreason}` : ''}`
+              : handledError.message || handledError.toString()
           }
-          this.errorMessage = handledError.message || handledError.toString()
         }
       } finally {
         if (this.isCurrentVideoLoad(loadGeneration, videoId)) {
@@ -5375,19 +5414,18 @@ export default defineComponent({
         showToastOnAllTabs(this.t('Settings.Proxy Settings.Running IP block recovery script'), longToastDurationMs, ['fas', 'shield-halved'])
       }
 
+      let failureExitCode = null
       try {
         const result = await window.ftElectron.executeIpBlockRecoveryScript(scriptPath)
-        if (startedRecovery && result?.exitCode !== 0) {
-          const exitCode = result?.exitCode == null ? 'unknown' : `${result.exitCode}`
-          showToastOnAllTabs(this.t('Settings.Proxy Settings.IP block recovery script failed', { exitCode }), longToastDurationMs, ['fas', 'circle-exclamation'])
-        } else if (startedRecovery) {
-          showToastOnAllTabs(this.t('Settings.Proxy Settings.IP block recovery script finished'), longToastDurationMs, ['fas', 'check'])
+        if (result?.exitCode !== 0) {
+          failureExitCode = result?.exitCode == null ? 'unknown' : `${result.exitCode}`
         }
       } catch (error) {
         console.error('IP block recovery script failed:', error)
-        if (startedRecovery) {
-          showToastOnAllTabs(this.t('Settings.Proxy Settings.IP block recovery script failed', { exitCode: 'unknown' }), longToastDurationMs, ['fas', 'circle-exclamation'])
-        }
+        failureExitCode = 'unknown'
+      }
+      if (startedRecovery && failureExitCode !== null) {
+        showToastOnAllTabs(this.t('Settings.Proxy Settings.IP block recovery script failed', { exitCode: failureExitCode }), longToastDurationMs, ['fas', 'circle-exclamation'])
       }
 
       // The main process tells every window to do this too, but that message
@@ -5395,11 +5433,27 @@ export default defineComponent({
       forgetPreviousIpAddress()
       this.shortsPlaybackCache.clearEntries()
 
-      if (!this.isCurrentVideoLoad(loadGeneration, videoId)) return false
+      const willReload = this.isCurrentVideoLoad(loadGeneration, videoId)
+      const reportsSuccess = startedRecovery && failureExitCode === null
+      // A visible reload toast also reports the finished run in this window,
+      // so the other windows get the plain notice instead of a second toast here.
+      const combineWithReload = reportsSuccess && willReload && this.isCurrentlyPresented()
+      if (reportsSuccess) {
+        const finishedMessage = this.t('Settings.Proxy Settings.IP block recovery script finished')
+        if (combineWithReload) {
+          window.ftElectron.showToastOnOtherWindows(finishedMessage, longToastDurationMs, ['fas', 'check'])
+        } else {
+          showToastOnAllTabs(finishedMessage, longToastDurationMs, ['fas', 'check'])
+        }
+      }
+
+      if (!willReload) return false
 
       // The reload only affects this tab's video, so keep it scoped.
       this.showTabToast({
-        message: this.t('Settings.Proxy Settings.Reloading video after IP block recovery'),
+        message: combineWithReload
+          ? this.t('Settings.Proxy Settings.IP block recovery script finished, reloading video')
+          : this.t('Settings.Proxy Settings.Reloading video after IP block recovery'),
         time: longToastDurationMs,
         icon: ['fas', 'arrows-rotate'],
       })
@@ -5717,7 +5771,7 @@ export default defineComponent({
         this.shortsPlaybackCompleted = true
         const watchProgress = this.watchedProgressSavingEnabled
           ? this.videoLengthSeconds
-          : (this.historyEntry?.watchProgress ?? 0)
+          : () => this.historyEntry?.watchProgress ?? 0
 
         this.addToHistory(watchProgress, true)
       }
@@ -5726,6 +5780,22 @@ export default defineComponent({
       this.$store.commit('setCurrentWatchTimestamp', {
         tabId: this.tabId,
         value: currentSeconds
+      })
+    },
+
+    /**
+     * Startup reads the history after the first paint. Reads the video's
+     * record before then, as its saved position and details are kept.
+     * @param {string} videoId
+     */
+    loadHistoryEntry(videoId) {
+      if (!this.$store.state.history.historyDeferred || !videoId) {
+        this.historyEntryPendingId = null
+        return
+      }
+      this.historyEntryPendingId = videoId
+      this.$store.dispatch('ensureHistoryEntries', [videoId]).catch(console.error).finally(() => {
+        if (this.historyEntryPendingId === videoId) this.historyEntryPendingId = null
       })
     },
 
@@ -5742,7 +5812,30 @@ export default defineComponent({
       }
     },
 
-    addToHistory: function (watchProgress, isWatched = isHistoryEntryWatched(this.historyEntry)) {
+    addToHistory: function (watchProgress, isWatched) {
+      // A record built while the startup history read is unfinished or failed
+      // would replace the stored one's details, so it is read first.
+      if (this.historyEntry === undefined && this.$store.state.history.historyDeferred) {
+        const videoId = this.videoId
+        this.latestHistoryWrite = trackAppExitWrite(this.$store.dispatch('ensureHistoryEntries', [videoId]).then(
+          // History may have been turned off meanwhile.
+          () => videoId === this.videoId && this.rememberHistory ? this.writeHistory(watchProgress, isWatched) : false,
+          error => {
+            console.error('Failed to read the history entry', error)
+            return false
+          }
+        ))
+        return this.latestHistoryWrite
+      }
+      return this.writeHistory(watchProgress, isWatched)
+    },
+
+    /**
+     * @param {number | (() => number)} watchProgress a function reads it once the entry is read
+     * @param {boolean} [isWatched]
+     */
+    writeHistory: function (watchProgress, isWatched = isHistoryEntryWatched(this.historyEntry)) {
+      if (typeof watchProgress === 'function') watchProgress = watchProgress()
       const now = Date.now()
       // Local playback can start before channel metadata is available.
       const metadata = this.localFilePlayback && (this.downloadedPlaybackWithoutMetadata || !this.channelId) && this.historyEntry
@@ -5769,7 +5862,19 @@ export default defineComponent({
       }
 
       this.historyLastTouchedAt = now
-      this.latestHistoryWrite = trackAppExitWrite(this.updateHistory(videoData))
+      // The playlist this write saves once it succeeds, even when another video
+      // starts meanwhile. A failed write keeps it for the next one, as saved on
+      // its own it would be replaced by the record.
+      const playlist = this.pendingLastViewedPlaylist?.videoId === videoData.videoId
+        ? this.pendingLastViewedPlaylist
+        : null
+      const write = Promise.resolve(this.updateHistory(videoData))
+      write.then(saved => {
+        if (saved === false || !playlist) return
+        if (this.pendingLastViewedPlaylist === playlist) this.pendingLastViewedPlaylist = null
+        this.updateLastViewedPlaylist(playlist)
+      }, () => {})
+      this.latestHistoryWrite = trackAppExitWrite(write)
       return this.latestHistoryWrite
     },
 
@@ -5791,16 +5896,28 @@ export default defineComponent({
       this.playbackHistoryStarted = true
 
       if (this.rememberHistory) {
+        // At a 0% threshold, joining the history already counts as watched, even
+        // when the viewer pauses or leaves before the next time update could mark it.
+        const marksWatched = this.watchedPercentageThreshold === 0 && !this.isUpcoming && !this.isLive &&
+          !isHistoryEntryWatched(this.historyEntry)
+        const videoId = this.videoId
+        if (marksWatched) this.watchedMarkPendingVideoIds.add(videoId)
         // With progress saving off, a seek or timestamp link only sets where playback continues.
         // Otherwise, the chosen position also keeps this write from overtaking the progress
         // saved right after it, such as when leaving.
-        this.addToHistory(this.watchedProgressSavingEnabled
-          ? this.historyChosenSeconds ?? this.timestamp ?? this.historyEntry?.watchProgress ?? 0
-          : (this.historyEntry?.watchProgress ?? 0))
+        // The saved progress is read once the entry is, as startup may not have read it yet.
+        const chosen = this.watchedProgressSavingEnabled ? this.historyChosenSeconds ?? this.timestamp : null
+        // While startup reads the history, the record write waits for it, so the
+        // playlist is saved after a record write succeeds instead of before it.
+        const writeWaits = this.$store.state.history.historyDeferred
+        // This playback's playlist replaces one an earlier playback kept.
+        this.pendingLastViewedPlaylist = writeWaits ? this.lastViewedPlaylistUpdate() : null
+        const write = this.addToHistory(() => chosen ?? this.historyEntry?.watchProgress ?? 0, marksWatched || undefined)
+        if (marksWatched) write.finally(() => this.watchedMarkPendingVideoIds.delete(videoId))
 
         // Must be called AFTER history entry inserted
         // Otherwise the value is not saved for first time watched videos
-        this.handlePlaylistPersisting()
+        if (!writeWaits) this.handlePlaylistPersisting()
       }
 
       this.updateLocalPlaylistLastPlayedAtSometimes()
@@ -5828,11 +5945,10 @@ export default defineComponent({
         return
       }
 
-      const watchProgress = this.watchedProgressSavingEnabled
+      // The saved progress is read once the entry is, as startup may not have read it yet.
+      this.addToHistory(this.watchedProgressSavingEnabled
         ? currentSeconds
-        : (this.historyEntry?.watchProgress ?? 0)
-
-      this.addToHistory(watchProgress)
+        : () => this.historyEntry?.watchProgress ?? 0)
     },
 
     // Auto mode also keeps the position when the app closes without a pause or page exit
@@ -5886,7 +6002,7 @@ export default defineComponent({
       )) {
         const watchProgress = this.watchedProgressSavingEnabled
           ? currentSeconds
-          : (this.historyEntry?.watchProgress ?? 0)
+          : () => this.historyEntry?.watchProgress ?? 0
 
         const videoId = this.videoId
         this.watchedMarkPendingVideoIds.add(videoId)
@@ -6283,17 +6399,23 @@ export default defineComponent({
     },
 
     handlePlaylistPersisting: function () {
-      // Only save playlist ID if enabled, and it's not special video types
-      if (!(this.rememberHistory && this.saveVideoHistoryWithLastViewedPlaylist)) { return }
-      if (this.isUpcoming || this.isLive) { return }
+      const playlist = this.lastViewedPlaylistUpdate()
+      if (playlist) this.updateLastViewedPlaylist(playlist)
+    },
 
-      this.updateLastViewedPlaylist({
+    /** The playlist to save with this video's history entry, or null when none is saved */
+    lastViewedPlaylistUpdate: function () {
+      // Only save playlist ID if enabled, and it's not special video types
+      if (!(this.rememberHistory && this.saveVideoHistoryWithLastViewedPlaylist)) { return null }
+      if (this.isUpcoming || this.isLive) { return null }
+
+      return {
         videoId: this.videoId,
         // Whether there is a playlist ID or not, save it
         lastViewedPlaylistId: this.playlistId,
         lastViewedPlaylistType: this.playlistType,
         lastViewedPlaylistItemId: this.playlistItemId,
-      })
+      }
     },
 
     /**
@@ -6386,6 +6508,7 @@ export default defineComponent({
 
       this.playlistId = this.tabRoute.query.playlistId
       this.playlistItemId = this.tabRoute.query.playlistItemId
+      this.playlistItemIndex = null
 
       if (this.playlistId == null || this.playlistId.length === 0) {
         this.playlistType = ''
@@ -6430,6 +6553,10 @@ export default defineComponent({
           ? this.tabRoute.query.playlistSortOrder
           : ''
         this.playlistItemId = null
+        const playlistItemIndex = Number(this.tabRoute.query.playlistItemIndex)
+        this.playlistItemIndex = this.tabRoute.query.playlistItemIndex && Number.isSafeInteger(playlistItemIndex) && playlistItemIndex >= 0
+          ? playlistItemIndex
+          : null
         this.watchingPlaylist = true
         return
       }
@@ -6851,9 +6978,8 @@ export default defineComponent({
 
       const nextVideoInterval = this.defaultInterval
       // The video can end again during the countdown, as after seeking back.
-      // A second countdown would leave the first one's timers running.
+      // A second countdown would leave the first one's timer running.
       clearTimeout(this.playNextTimeout)
-      clearInterval(this.playNextCountDownIntervalId)
       this.playNextTimeout = setTimeout(() => {
         // Bedtime or the daily limit can begin during the countdown.
         const getters = this.$store.getters
@@ -6888,19 +7014,12 @@ export default defineComponent({
           }
         }
 
-        const countdownEndsAt = Date.now() + (nextVideoInterval * 1000)
+        // The player counts down to the end itself, so this page and the
+        // player's template don't render again every second.
         this.autoplayCountdown = {
-          remainingSeconds: nextVideoInterval,
+          endsAt: Date.now() + (nextVideoInterval * 1000),
           video: autoplayVideo
         }
-        this.playNextCountDownIntervalId = setInterval(() => {
-          const remainingSeconds = Math.max(1, Math.ceil((countdownEndsAt - Date.now()) / 1000))
-          if (this.autoplayCountdown?.remainingSeconds === remainingSeconds) return
-          this.autoplayCountdown = {
-            ...this.autoplayCountdown,
-            remainingSeconds
-          }
-        }, 250)
       }
       return true
     },
@@ -6984,7 +7103,10 @@ export default defineComponent({
 
       // The queued video doesn't inherit the permission to finish the current one.
       this.wellbeingFinishing = false
-      const route = nextVideo.route ?? this.watchRouteForVideo(nextVideo)
+      // The tab shows the queued video's title until its page loads
+      const route = nextVideo.route
+        ? { ...nextVideo.route, ...(nextVideo.title ? { state: { tabTitle: nextVideo.title } } : {}) }
+        : this.watchRouteForVideo(nextVideo)
       const nextFullPath = this.tabRouter.resolve(route).fullPath
       const restartsCurrentVideo = this.queuedRoutePath(nextFullPath) === this.queuedRoutePath(this.tabRoute.fullPath)
       // Restarting a playing video fires no play event to check the limit, and
@@ -7077,9 +7199,7 @@ export default defineComponent({
     abortAutoplayCountdown: function (hideToast = false) {
       this.waitingForPlaylistContinuation = false
       clearTimeout(this.playNextTimeout)
-      clearInterval(this.playNextCountDownIntervalId)
       this.playNextTimeout = null
-      this.playNextCountDownIntervalId = null
       this.autoplayCountdown = null
 
       if (!hideToast) {
@@ -8117,6 +8237,8 @@ export default defineComponent({
       this.activePlaybackEngine = 'yt-dlp'
       this.activePlaybackEngineVersion = source.version
       this.errorMessage = null
+      // A video that yt-dlp plays wasn't removed, so its comments can load
+      if (this.playabilityStatus === 'ERROR') this.playabilityStatus = ''
 
       if (!this.hasResolvedVideoTitle && source.title) {
         this.videoTitle = source.title

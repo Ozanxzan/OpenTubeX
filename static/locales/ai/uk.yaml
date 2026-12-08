@@ -213,6 +213,7 @@ Home Page:
   All sections hidden: Усі розділи приховано
   All sections hidden description: Налаштуйте головну, щоб знову показати розділ.
 Subscriptions:
+  Refresh Cancel Failed: "Не вдалося скасувати оновлення. Спробуйте ще раз."
   Channel Errors:
     Summary: "Не вдалося оновити {count} канал. | Не вдалося оновити {count} канали. | Не вдалося оновити {count} каналів."
     Toast: "Не вдалося оновити деякі канали з підписок. Натисніть, щоб їх переглянути."
@@ -771,6 +772,7 @@ Settings:
   Theme Settings:
     TV Layout: Макет для ТБ
     Toggle Playback With Tab Icon: Відтворення й пауза значком вкладки
+    Switch Tabs on Mouse Release: "Перемикати вкладки під час відпускання кнопки миші"
     Show New Tab Button Next to Tabs: Показувати кнопку нової вкладки поруч із вкладками
     Theme and Colors: "Тема й кольори"
     Font Size: Розмір шрифту
@@ -1741,7 +1743,6 @@ Settings:
     Enable Sync: Увімкнути синхронізацію
     Privacy Passphrase: Парольна фраза для захисту даних
     Privacy Passphrase Hint: Використовуйте окрему парольну фразу, відмінну від пароля облікового запису. Вона ніколи не залишає цей пристрій і потрібна на кожному пристрої. Якщо її втратити, зашифровані дані синхронізації неможливо буде відновити.
-    Generate Recovery Phrase: Створити фразу відновлення
     Save Your Recovery Phrase: Збережіть фразу відновлення
     Recovery Phrase Warning: Запишіть ці 12 слів по порядку та зберігайте їх у безпечному місці. Це ваша парольна фраза для захисту даних. Вводьте її на пристроях, які не можна з’єднати; без неї ніхто не зможе відновити ваші зашифровані дані синхронізації.
     Confirm Your Recovery Phrase: Підтвердьте фразу відновлення
@@ -1750,8 +1751,8 @@ Settings:
     Recovery Phrase Mismatch: Ці слова не збігаються з фразою відновлення. Перевірте, що ви записали.
     Copy Recovery Phrase: Копіювати фразу
     Recovery Phrase Copied: Фразу відновлення скопійовано
-    Use Recovery Phrase: Використати фразу
-    Privacy Passphrase Login Hint: "Щоб увійти, введіть фразу відновлення або власну парольну фразу. Вона ніколи не залишає цей пристрій. Під час реєстрації для вас створюється нова фраза відновлення."
+    Privacy Passphrase Login Hint: "Щоб увійти, введіть фразу відновлення або власну парольну фразу. Вона ніколи не залишає цей пристрій."
+    Register Recovery Phrase Hint: "Під час реєстрації створюється фраза відновлення, яка шифрує ваші дані синхронізації. Збережіть її, щоб входити на пристроях, які не можна з’єднати."
     Use Custom Passphrase: "Використати власну парольну фразу"
     Choose a Custom Passphrase: "Виберіть власну парольну фразу"
     Use Generated Phrase: "Використати створену фразу"
@@ -1862,6 +1863,8 @@ Settings:
     Server Update Required: "Оновіть цей сервер для підтримки зашифрованої синхронізації в реальному часі."
     Log In with Provider: 'Увійти через {provider}'
     Log In with Single Sign-On: 'Увійти через єдиний вхід'
+    Register with Provider: "Зареєструватися через {provider}"
+    Register with Single Sign-On: "Зареєструватися через єдиний вхід"
     Continue in Browser: 'Продовжте в браузері. OpenTubeX продовжить, коли ви закінчите.'
     Connected with Single Sign-On: 'Підключено через єдиний вхід'
     Delete Single Sign-On Account Hint: 'Відкриється браузер, щоб ви підтвердили видалення в постачальника входу.'
@@ -1871,6 +1874,7 @@ Settings:
     IP block recovery script failed: 'Не вдалося виконати сценарій відновлення після блокування IP-адреси (код виходу: {exitCode})'
     IP block recovery script finished: Сценарій відновлення після блокування IP-адреси виконано
     Reloading video after IP block recovery: Повторне завантаження відео після зняття блокування IP-адреси
+    IP block recovery script finished, reloading video: Сценарій відновлення після блокування IP-адреси виконано, відео завантажується повторно
     Failed to select IP block recovery script: Не вдалося вибрати сценарій відновлення після блокування IP-адреси
   SponsorBlock Settings:
     Enable SponsorBlock Submission: Увімкнути надсилання даних до SponsorBlock
@@ -2129,6 +2133,7 @@ Channel:
       Most Videos: Найбільше відео
       Fewest Videos: Найменше відео
 Video:
+  History could not be updated: "Не вдалося оновити історію."
   Stream Uptime: Час трансляції
   RegionRestricted: 'Це відео недоступне у вашій країні.'
   RegionRestrictedAvailableIn: 'Це відео недоступне у вашій країні. Воно доступне лише в таких країнах: {countries}.'
@@ -2228,6 +2233,7 @@ Video:
   Close Live Chat Replay: Закрити повтор чату наживо
   Live Chat Settings: Налаштування чату наживо
   Show Live Chat Timestamps: Показувати позначки часу
+  Click to Reveal: "Натисніть, щоб показати"
   Show Chat Badges: Показувати значки
   Chat Emotes:
     Twitch: Емоути Twitch
@@ -2739,6 +2745,7 @@ Comments:
   Reply Count: '{replyCount} відповідь | {replyCount} відповіді | {replyCount} відповідей'
   YouTube did not provide advertised replies: YouTube показав, що на цей коментар є відповіді, але не надав їх. Можливо, їх видалено або приховано, тому кнопку відповіді прибрано.
   YouTube did not return comments: "YouTube не повернув жодного коментаря. Спробуйте пізніше."
+  YouTube refused comments: "YouTube відмовився завантажувати коментарі з вашої IP-адреси, як це часто буває з VPN, проксі та Tor. Спробуйте пізніше або перейдіть на інший VPN чи проксі."
   Pinned by you: Закріплено вами
   A reply is pinned: Відповідь закріплено
   Filter loaded comments: Фільтрувати завантажені коментарі
@@ -2920,6 +2927,7 @@ Tooltips:
   Theme Settings:
     TV Layout: Показує великі ряди відео, якими можна переміщатися пультом, відкриває сторінки з бічної панелі й відтворює відео на весь екран. На Android TV і Google TV увімкнено одразу.
     Toggle Playback With Tab Icon: Натискання значка вкладки з відео, що відтворюється або призупинене, ставить його на паузу або відновлює без переходу на цю вкладку.
+    Switch Tabs on Mouse Release: "Клацання вкладки перемикає на неї, коли ви відпускаєте кнопку миші, а не коли натискаєте, тому перетягування вкладки для переміщення не перемикає на неї."
     Only Show Important Notifications: Приховує сповіщення в застосунку, які лише підтверджують дію або повідомляють про стан, зокрема ті, що пропонують «Повернути». Помилки, попередження, налаштовані вами нагадування та сповіщення, які потребують рішення, як-от пропозиції оновлення, і далі відображаються. Перебіг фонових операцій, як-от оновлення підписок, показується в загальній смузі прогресу замість сповіщення. Системні сповіщення не змінюються.
     Visible Search Suggestions: "Визначає, скільки записів історії пошуку та підказок показує рядок пошуку, перш ніж його список почне прокручуватися. Список ніколи не виходить за нижній край вікна."
     Tab Width: Установлює однакову ширину всіх вкладок на горизонтальній панелі. «Автоматично» припасовує ширину кожної вкладки до її назви.
@@ -3610,6 +3618,17 @@ Twitch Chat:
   Close Thread: 'Закрити гілку'
   Thread Start Missing: 'Ця гілка почалася до того, як ви відкрили чат.'
   Mention Suggestions: 'Пропозиції згадок'
+  Followers Only: "Чат лише для фоловерів"
+  Followers Only For: "Чат лише для фоловерів, мінімальний час стеження: {duration}"
+  Subscribers Only: "Чат лише для підписників"
+  Verified Accounts Only: "Лише підтверджені облікові записи"
+  Emote Only: "Чат лише з емоціями"
+  Unique Messages: "Лише унікальні повідомлення"
+  Slow Mode: "Повільний режим: {duration} між повідомленнями"
+  Shared Chat: "Спільний чат"
+  Sent In: "Надіслано в чаті {name}"
+  Message Deleted: "Повідомлення видалено модератором"
+  Chat Cleared: "Модератор очистив чат."
 Emote Picker:
   Emotes: Емоути
   Search Emotes: Пошук емоутів

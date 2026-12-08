@@ -367,6 +367,8 @@
             class="channelName"
             dir="auto"
             :to="`/channel/${channelId}`"
+            :data-tab-title="channelName"
+            :data-tab-avatar="channelThumbnails[0] || null"
             @auxclick="handleChannelLinkClick"
           >
             <FtChannelAvatarStack
@@ -597,6 +599,7 @@
 </template>
 
 <script setup>
+import FtAddToPlaylistDropdown from '../FtAddToPlaylistDropdown/FtAddToPlaylistDropdown.vue'
 import { getSyncServerDeviceIcon } from '../../helpers/sync-server-sessions'
 import FtInlineMetadata from '../FtInlineMetadata/FtInlineMetadata.vue'
 import { getAnimationSpeedMultiplier } from '../../helpers/animationSpeed'
@@ -607,24 +610,19 @@ import { lightHaptic } from '../../helpers/mobileHaptics'
 import { PHONE_LAYOUT_QUERY, usePhoneLayout } from '../../composables/usePhoneLayout'
 import FtRetryImage from '../FtRetryImage.vue'
 import FtPrompt from '../FtPrompt/FtPrompt.vue'
-import DownloadRemovePrompt from '../DownloadRemovePrompt/DownloadRemovePrompt.vue'
 import { ytDlp } from '../../helpers/ytDlp'
 import { cardDownloadId, playDownloadedFile, refreshDownloadRecords } from '../../helpers/downloadPlayback'
 import { queueSwipeAction, findSwipeDownload, downloadSwipeAction } from '../../helpers/videoSwipeActions'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { saveThumbnailManually, supportsThumbnailSaving } from '../../helpers/thumbnailSaving'
 import { FtIcon } from '@opentubex/icons'
-import { computed, inject, onBeforeUnmount, onMounted, ref, toRef, useTemplateRef, watch } from 'vue'
+import { computed, defineAsyncComponent, inject, onBeforeUnmount, onMounted, ref, toRef, useTemplateRef, watch } from 'vue'
 import WatchVideoDownloadPrompt from '../WatchVideoDownloadPrompt/lazyWatchVideoDownloadPrompt'
-import FtVideoSummaryPopover from '../FtVideoSummaryPopover/FtVideoSummaryPopover.vue'
-import FtVideoSummaryPrompt from '../FtVideoSummaryPrompt/FtVideoSummaryPrompt.vue'
 import { downloadMenuItem } from '../../helpers/templateDownloads'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 
-import FtAddToPlaylistDropdown from '../FtAddToPlaylistDropdown/FtAddToPlaylistDropdown.vue'
 import FtChannelAvatarStack from '../FtChannelAvatar/FtChannelAvatarStack.vue'
-import FtCollaboratorsPrompt from '../FtCollaboratorsPrompt/FtCollaboratorsPrompt.vue'
 import FtEmbeddedProgress from '../FtEmbeddedProgress/FtEmbeddedProgress.vue'
 import FtIconButton from '../FtIconButton/FtIconButton.vue'
 import FtNewContentDot from '../FtNewContentDot/FtNewContentDot.vue'
@@ -637,6 +635,7 @@ import { usesInvidiousInstance } from '../../../apiBackends'
 
 import {
   copyToClipboard,
+  ERROR_TOAST_ICON,
   formatDurationAsTimestamp,
   formatViewCount,
   getCachedOembedInfo,
@@ -655,9 +654,8 @@ import {
   debounce
 } from '../../helpers/utils.js'
 import { getPreferredVideoTitle, showsOriginalText } from '../../helpers/original-text.js'
-import { getLocalVideoChannels } from '../../helpers/api/local.js'
-import { invidiousGetVideoInformation } from '../../helpers/api/invidious.js'
 import { requestWithFallback } from '../../helpers/api/fallback.js'
+import { getLocalVideoChannels, invidiousGetVideoInformation } from '../../helpers/api/lazyVideoLookups.js'
 import { isOnAiSlopList } from '../../helpers/aiSlopList.js'
 import { isHistoryEntryWatched } from '../../helpers/history.js'
 import { isOriginalTitleOutdated, noteOriginalTitleShown, reportOriginalTitle } from '../../helpers/originalFeedTitles.js'
@@ -679,6 +677,11 @@ import { getYoutubeVideoShareUrl } from '../../helpers/share'
 import { isTileMarkShortcut, tileKeyboardShortcutsKey } from '../../helpers/tileNavigation'
 import { playInBackgroundKey, useIncognitoTab, watchNavigationKey } from '../../tabs/TabContext'
 import thumbnailPlaceholder from '../../assets/img/thumbnail_placeholder.svg'
+
+const DownloadRemovePrompt = defineAsyncComponent(() => import('../DownloadRemovePrompt/DownloadRemovePrompt.vue'))
+const FtCollaboratorsPrompt = defineAsyncComponent(() => import('../FtCollaboratorsPrompt/FtCollaboratorsPrompt.vue'))
+const FtVideoSummaryPopover = defineAsyncComponent(() => import('../FtVideoSummaryPopover/FtVideoSummaryPopover.vue'))
+const FtVideoSummaryPrompt = defineAsyncComponent(() => import('../FtVideoSummaryPrompt/FtVideoSummaryPrompt.vue'))
 
 // Sidebar rows have fixed thumbnail widths; lists and grids provide theirs.
 const SIDEBAR_THUMBNAIL_SIZES = { recommendation: '163px', watchPlaylistItem: '134px' }
@@ -2294,6 +2297,9 @@ const watchPageLinkQuery = computed(() => {
 
   if (playlistItemIdFinal.value) {
     query.playlistItemId = playlistItemIdFinal.value
+  } else if (props.playlistId && playlistTypeFinal.value !== 'user' && Number.isInteger(props.data.index)) {
+    // A YouTube playlist can list a video more than once, so open the entry at this position
+    query.playlistItemIndex = String(props.data.index)
   }
 
   if (props.playlistId && props.playlistSortOrder) {
@@ -2463,6 +2469,7 @@ function handleChannelLinkClick(event) {
   openInternalPath({
     path: `/channel/${channelId.value}`,
     title: channelName.value,
+    avatar: getTabAvatar(),
     doCreateNewWindow: event.shiftKey,
     doCreateNewTab: !event.shiftKey,
     makeActive: false,
@@ -2781,13 +2788,7 @@ function parseVideoData() {
   // Collaboration videos have no authorId; the first collaborator is the main author
   channelId.value = props.data.authorId ?? channelCollaborators.value[0]?.id ?? null
 
-  if ((props.data.lengthSeconds === '' || props.data.lengthSeconds === '0:00') && historyEntryExists.value) {
-    lengthSeconds.value = historyEntry.value.lengthSeconds
-    duration.value = formatDurationAsTimestamp(historyEntry.value.lengthSeconds)
-  } else {
-    lengthSeconds.value = props.data.lengthSeconds
-    duration.value = formatDurationAsTimestamp(props.data.lengthSeconds)
-  }
+  resolveDuration()
 
   description.value = props.data.description
   isStation.value = props.data.isStation === true
@@ -2825,11 +2826,52 @@ async function fetchSponsorBlockVideoLabel(videoId) {
   }
 }
 
-function markAsWatched(fullySeen = false) {
+/** Whether the card lacks its own duration, as RSS items do */
+function lacksOwnDuration() {
+  return props.data.lengthSeconds === '' || props.data.lengthSeconds === '0:00'
+}
+
+/** A card without its own duration shows the one its history record saved. */
+function resolveDuration() {
+  if (lacksOwnDuration() && historyEntryExists.value) {
+    lengthSeconds.value = historyEntry.value.lengthSeconds
+    duration.value = formatDurationAsTimestamp(historyEntry.value.lengthSeconds)
+  } else {
+    lengthSeconds.value = props.data.lengthSeconds
+    duration.value = formatDurationAsTimestamp(props.data.lengthSeconds)
+  }
+}
+
+// Startup can read the history record after the card rendered.
+watch(() => lacksOwnDuration() ? historyEntry.value?.lengthSeconds : undefined, (length, previous) => {
+  if (length !== previous) resolveDuration()
+})
+
+function showHistoryUpdateFailed() {
+  showToast({
+    message: t('Video.History could not be updated'),
+    icon: ERROR_TOAST_ICON,
+  })
+}
+
+async function markAsWatched(fullySeen = false) {
   if (!canMarkAsWatched.value) {
     return
   }
 
+  // Startup may not have read the history yet, and the record keeps its details
+  const videoId = id.value
+  try {
+    await store.dispatch('ensureHistoryEntries', [videoId])
+  } catch (error) {
+    // A record built without the stored one would replace its details.
+    console.error(error)
+    showHistoryUpdateFailed()
+    return
+  }
+  // The card can have turned into a live or upcoming stream meanwhile.
+  if (id.value !== videoId || !canMarkAsWatched.value) return
+  resolveDuration()
   const videoData = {
     ...historyEntry.value,
     videoId: id.value,
@@ -2850,7 +2892,13 @@ function markAsWatched(fullySeen = false) {
     type: 'video'
   }
 
-  store.dispatch('updateHistory', videoData)
+  const explicitFields = fullySeen ? ['watchProgress'] : []
+  if (await store.dispatch('updateHistory', { record: videoData, explicitFields }) === false) {
+    showHistoryUpdateFailed()
+    return
+  }
+  // The card shows another video now, whose thumbnail the toast would show.
+  if (id.value !== videoId) return
 
   showToast({
     message: t('Video.Video has been marked as watched'),
@@ -2860,14 +2908,25 @@ function markAsWatched(fullySeen = false) {
 }
 
 async function unmarkAsWatched() {
-  if (watchedPercentageThreshold.value === 0) {
-    await store.dispatch('removeFromHistory', id.value)
-  } else {
-    await store.dispatch('updateHistory', {
-      ...historyEntry.value,
-      isWatched: false,
-    })
+  const videoId = id.value
+  let saved
+  try {
+    saved = watchedPercentageThreshold.value === 0
+      ? await store.dispatch('removeFromHistory', videoId)
+      : await store.dispatch('updateHistory', {
+          ...historyEntry.value,
+          isWatched: false,
+        })
+  } catch (error) {
+    console.error(error)
+    saved = false
   }
+  if (saved === false) {
+    showHistoryUpdateFailed()
+    return
+  }
+  // The card shows another video now, whose thumbnail the toast would show.
+  if (id.value !== videoId) return
 
   showToast({
     message: t('Video.Video has been unmarked as watched'),
@@ -2876,8 +2935,14 @@ async function unmarkAsWatched() {
   })
 }
 
-function removeFromHistory() {
-  store.dispatch('removeFromHistory', id.value)
+async function removeFromHistory() {
+  const videoId = id.value
+  if (await store.dispatch('removeFromHistory', videoId) === false) {
+    showHistoryUpdateFailed()
+    return
+  }
+  // The card shows another video now, whose thumbnail the toast would show.
+  if (id.value !== videoId) return
 
   showToast({
     message: t('Video.Video has been removed from your history'),

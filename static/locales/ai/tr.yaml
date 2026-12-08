@@ -213,6 +213,7 @@ Home Page:
   All sections hidden: Tüm bölümler gizli
   All sections hidden description: Bir bölümü yeniden göstermek için Ana Sayfayı özelleştirin.
 Subscriptions:
+  Refresh Cancel Failed: "Yenileme iptal edilemedi. Tekrar deneyin."
   Channel Errors:
     Summary: "1 kanal yenilenemedi. | {count} kanal yenilenemedi."
     Toast: "Abone olunan bazı kanallar yenilenemedi. Görmek için tıklayın."
@@ -771,6 +772,7 @@ Settings:
   Theme Settings:
     TV Layout: TV düzeni
     Toggle Playback With Tab Icon: Sekme simgesiyle oynat ve duraklat
+    Switch Tabs on Mouse Release: "Sekmeler arasında fare düğmesi bırakıldığında geçiş yap"
     Show New Tab Button Next to Tabs: Yeni Sekme Düğmesini Sekmelerin Yanında Göster
     Theme and Colors: "Tema ve renkler"
     Font Size: Yazı Tipi Boyutu
@@ -1741,7 +1743,6 @@ Settings:
     Enable Sync: Eşitlemeyi Etkinleştir
     Privacy Passphrase: Gizlilik parolası
     Privacy Passphrase Hint: Hesap parolanızdan farklı bir parola kullanın. Bu parola cihazdan ayrılmaz ve her cihazda gereklidir. Kaybederseniz şifrelenmiş eşitleme verileri kurtarılamaz.
-    Generate Recovery Phrase: Kurtarma ifadesi oluştur
     Save Your Recovery Phrase: Kurtarma ifadenizi kaydedin
     Recovery Phrase Warning: Bu 12 kelimeyi sırasıyla yazın ve güvenli bir yerde saklayın. Bunlar gizlilik parolanızdır. Eşleştiremediğiniz cihazlarda bunları girin; bunlar olmadan hiç kimse şifrelenmiş eşitleme verilerinizi kurtaramaz.
     Confirm Your Recovery Phrase: Kurtarma ifadenizi onaylayın
@@ -1750,8 +1751,8 @@ Settings:
     Recovery Phrase Mismatch: Bu kelimeler kurtarma ifadenizle eşleşmiyor. Yazdıklarınızı kontrol edin.
     Copy Recovery Phrase: İfadeyi kopyala
     Recovery Phrase Copied: Kurtarma ifadesi kopyalandı
-    Use Recovery Phrase: İfadeyi kullan
-    Privacy Passphrase Login Hint: "Oturum açmak için kurtarma ifadenizi veya kendi parolanızı girin. Bu cihazdan asla ayrılmaz. Kaydolduğunuzda sizin için yeni bir kurtarma ifadesi oluşturulur."
+    Privacy Passphrase Login Hint: "Oturum açmak için kurtarma ifadenizi veya kendi parolanızı girin. Bu cihazdan asla ayrılmaz."
+    Register Recovery Phrase Hint: "Kaydolduğunuzda eşitleme verilerinizi şifreleyen bir kurtarma ifadesi oluşturulur. Eşleştiremediğiniz cihazlarda giriş yapmak için bunu kaydedin."
     Use Custom Passphrase: "Bunun yerine kendi parolamı kullan"
     Choose a Custom Passphrase: "Kendi parolanızı seçin"
     Use Generated Phrase: "Bunun yerine oluşturulan ifadeyi kullan"
@@ -1862,6 +1863,8 @@ Settings:
     Server Update Required: "Şifreli canlı eşitlemeyi desteklemek için bu sunucuyu güncelleyin."
     Log In with Provider: '{provider} ile giriş yap'
     Log In with Single Sign-On: 'Çoklu oturum açma ile giriş yap'
+    Register with Provider: "{provider} ile kaydol"
+    Register with Single Sign-On: "Çoklu oturum açma ile kaydol"
     Continue in Browser: 'Tarayıcınızda devam edin. İşiniz bittiğinde OpenTubeX devam eder.'
     Connected with Single Sign-On: 'Çoklu oturum açma ile bağlandı'
     Delete Single Sign-On Account Hint: 'Silme işlemini giriş sağlayıcınızda onaylayabilmeniz için tarayıcınız açılır.'
@@ -1871,6 +1874,7 @@ Settings:
     IP block recovery script failed: 'IP engeli kurtarma betiği başarısız oldu (çıkış kodu: {exitCode})'
     IP block recovery script finished: IP engeli kurtarma betiği tamamlandı
     Reloading video after IP block recovery: IP engeli kurtarıldıktan sonra video yeniden yükleniyor
+    IP block recovery script finished, reloading video: IP engeli kurtarma betiği tamamlandı, video yeniden yükleniyor
     Failed to select IP block recovery script: IP engeli kurtarma betiği seçilemedi
   SponsorBlock Settings:
     Enable SponsorBlock Submission: SponsorBlock Gönderimini Etkinleştir
@@ -2127,6 +2131,7 @@ Channel:
       Most Videos: En Çok Video
       Fewest Videos: En Az Video
 Video:
+  History could not be updated: "Geçmişiniz güncellenemedi."
   Stream Uptime: Yayın süresi
   RegionRestricted: 'Bu video ülkenizde kullanılamıyor.'
   RegionRestrictedAvailableIn: 'Bu video ülkenizde kullanılamıyor. Yalnızca şu ülkelerde kullanılabilir: {countries}.'
@@ -2225,6 +2230,7 @@ Video:
   Close Live Chat Replay: Canlı Sohbet Tekrarını Kapat
   Live Chat Settings: Canlı sohbet ayarları
   Show Live Chat Timestamps: Zaman damgalarını göster
+  Click to Reveal: "Göstermek için tıklayın"
   Show Chat Badges: Rozetleri göster
   Chat Emotes:
     Twitch: "Twitch emote'ları"
@@ -2736,6 +2742,7 @@ Comments:
   Reply Count: 1 yanıt | {replyCount} yanıt
   YouTube did not provide advertised replies: YouTube bu yorumun yanıtları olduğunu gösterdi ancak yanıtları sağlamadı. Silinmiş veya gizlenmiş olabilecekleri için yanıt düğmesi kaldırıldı.
   YouTube did not return comments: "YouTube hiç yorum döndürmedi. Daha sonra tekrar deneyin."
+  YouTube refused comments: "YouTube, VPN'ler, proxy'ler ve Tor için sık sık yaptığı gibi IP adresinizden yorumları yüklemeyi reddetti. Daha sonra tekrar deneyin veya başka bir VPN'e ya da proxy'ye geçin."
   Pinned by you: Sizin tarafınızdan sabitlendi
   A reply is pinned: Bir yanıt sabitlendi
   Filter loaded comments: Yüklenen yorumları süz
@@ -2917,6 +2924,7 @@ Tooltips:
   Theme Settings:
     TV Layout: Kumandayla aralarında gezindiğiniz büyük video satırları gösterir, sayfaları yandaki bir çubuktan açar ve videoları tüm ekranda oynatır. Android TV ve Google TV bu seçenek açık olarak başlar.
     Toggle Playback With Tab Icon: Oynatılan veya duraklatılmış bir video içeren sekmenin simgesine tıklamak, o sekmeye geçmeden videoyu duraklatır veya devam ettirir.
+    Switch Tabs on Mouse Release: "Bir sekmeye tıklamak, fare düğmesine bastığınızda değil bıraktığınızda o sekmeye geçer; böylece bir sekmeyi taşımak için sürüklemek ona geçmez."
     Only Show Important Notifications: Yalnızca bir işlemi onaylayan veya bir durumu bildiren uygulama içi bildirimleri, Geri al sunanlar dahil, gizler. Hatalar, uyarılar, ayarladığınız hatırlatıcılar ve güncelleme istemleri gibi karar gerektiren bildirimler görünmeye devam eder. Abonelikleri yenileme gibi arka plan işlemlerinin ilerlemesi bildirim yerine genel ilerleme çubuğunda gösterilir. Sistem bildirimleri etkilenmez.
     Visible Search Suggestions: "Arama çubuğunun listesi kaydırılmadan önce kaç arama geçmişi girdisi ve öneri göstereceğini belirler. Liste hiçbir zaman pencerenin alt kenarını aşmaz."
     Tab Width: Yatay sekme çubuğundaki her sekmeye aynı genişliği verir. Otomatik, her sekmeyi başlığına göre boyutlandırır.
@@ -3608,6 +3616,17 @@ Twitch Chat:
   Close Thread: 'Konuyu kapat'
   Thread Start Missing: 'Bu konu, sohbeti açmanızdan önce başladı.'
   Mention Suggestions: 'Bahsetme önerileri'
+  Followers Only: "Yalnızca takipçilere açık sohbet"
+  Followers Only For: "Yalnızca takipçilere açık sohbet, en az takip süresi: {duration}"
+  Subscribers Only: "Yalnızca abonelere açık sohbet"
+  Verified Accounts Only: "Yalnızca doğrulanmış hesaplar"
+  Emote Only: "Yalnızca ifadeli sohbet"
+  Unique Messages: "Yalnızca benzersiz mesajlar"
+  Slow Mode: "Yavaş mod, mesajlar arası süre: {duration}"
+  Shared Chat: "Paylaşılan sohbet"
+  Sent In: "{name} sohbetinde gönderildi"
+  Message Deleted: "Mesaj bir moderatör tarafından silindi"
+  Chat Cleared: "Bir moderatör sohbeti temizledi."
 Emote Picker:
   Emotes: Emote'lar
   Search Emotes: Emote ara

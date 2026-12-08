@@ -213,6 +213,7 @@ Home Page:
   All sections hidden: Mae pob adran wedi'i chuddio
   All sections hidden description: Addaswch yr hafan i ddangos adran eto.
 Subscriptions:
+  Refresh Cancel Failed: "Nid oedd modd canslo'r adnewyddu. Rhowch gynnig arall arni."
   Channel Errors:
     Summary: "Methwyd adnewyddu {count} o sianeli. | Methwyd adnewyddu 1 sianel. | Methwyd adnewyddu {count} sianel. | Methwyd adnewyddu {count} sianel. | Methwyd adnewyddu {count} sianel. | Methwyd adnewyddu {count} o sianeli."
     Toast: "Methwyd adnewyddu rhai sianeli rydych wedi tanysgrifio iddynt. Cliciwch i'w gweld."
@@ -772,6 +773,7 @@ Settings:
   Theme Settings:
     TV Layout: Cynllun teledu
     Toggle Playback With Tab Icon: Chwarae a seibio gydag eicon y tab
+    Switch Tabs on Mouse Release: "Newid tabiau pan ryddheir botwm y llygoden"
     Show New Tab Button Next to Tabs: Dangos y botwm tab newydd wrth ymyl y tabiau
     Theme and Colors: "Thema a lliwiau"
     Font Size: Maint y ffont
@@ -1745,7 +1747,6 @@ Settings:
     Enable Sync: Galluogi cysoni
     Privacy Passphrase: Cyfrinymadrodd preifatrwydd
     Privacy Passphrase Hint: Defnyddiwch gyfrinymadrodd ar wahân i gyfrinair eich cyfrif. Nid yw byth yn gadael y ddyfais hon ac mae ei angen ar bob dyfais; os collwch ef, ni ellir adfer y data cysoni wedi'u hamgryptio.
-    Generate Recovery Phrase: Cynhyrchu ymadrodd adfer
     Save Your Recovery Phrase: Cadwch eich ymadrodd adfer
     Recovery Phrase Warning: Ysgrifennwch y 12 gair hyn yn eu trefn a'u cadw yn rhywle diogel. Dyma eich cyfrinymadrodd preifatrwydd. Rhowch nhw ar ddyfeisiau na allwch eu paru; hebddyn nhw, ni all neb adfer eich data cysoni wedi'i amgryptio.
     Confirm Your Recovery Phrase: Cadarnhewch eich ymadrodd adfer
@@ -1754,8 +1755,8 @@ Settings:
     Recovery Phrase Mismatch: Nid yw'r geiriau hyn yn cyfateb i'ch ymadrodd adfer. Gwiriwch yr hyn a ysgrifennoch.
     Copy Recovery Phrase: Copïo'r ymadrodd
     Recovery Phrase Copied: Copïwyd yr ymadrodd adfer
-    Use Recovery Phrase: Defnyddio'r ymadrodd
-    Privacy Passphrase Login Hint: "I fewngofnodi, rhowch eich ymadrodd adfer neu'ch cyfrinymadrodd eich hun. Nid yw byth yn gadael y ddyfais hon. Mae cofrestru yn creu ymadrodd adfer newydd i chi."
+    Privacy Passphrase Login Hint: "I fewngofnodi, rhowch eich ymadrodd adfer neu'ch cyfrinymadrodd eich hun. Nid yw byth yn gadael y ddyfais hon."
+    Register Recovery Phrase Hint: "Mae cofrestru yn creu ymadrodd adfer sy'n amgryptio eich data cysoni. Cadwch ef i fewngofnodi ar ddyfeisiau na allwch eu paru."
     Use Custom Passphrase: "Defnyddio cyfrinymadrodd eich hun yn lle hynny"
     Choose a Custom Passphrase: "Dewis cyfrinymadrodd eich hun"
     Use Generated Phrase: "Defnyddio'r ymadrodd a gynhyrchwyd yn lle hynny"
@@ -1867,6 +1868,8 @@ Settings:
     Server Update Required: "Diweddarwch y gweinydd hwn i gefnogi cysoni byw wedi’i amgryptio."
     Log In with Provider: 'Mewngofnodi gyda {provider}'
     Log In with Single Sign-On: 'Mewngofnodi gydag un mewngofnod'
+    Register with Provider: "Cofrestru gyda {provider}"
+    Register with Single Sign-On: "Cofrestru gydag un mewngofnod"
     Continue in Browser: 'Parhewch yn eich porwr. Bydd OpenTubeX yn ailddechrau pan fyddwch wedi gorffen.'
     Connected with Single Sign-On: 'Wedi cysylltu gydag un mewngofnod'
     Delete Single Sign-On Account Hint: 'Bydd eich porwr yn agor er mwyn i chi gadarnhau''r dileu gyda''ch darparwr mewngofnodi.'
@@ -1876,6 +1879,7 @@ Settings:
     IP block recovery script failed: 'Methodd y sgript adfer ar ôl rhwystr IP (cod gadael: {exitCode})'
     IP block recovery script finished: Mae'r sgript adfer ar ôl rhwystr IP wedi gorffen
     Reloading video after IP block recovery: Wrthi'n ail-lwytho'r fideo ar ôl adfer o rwystr IP
+    IP block recovery script finished, reloading video: Mae'r sgript adfer ar ôl rhwystr IP wedi gorffen, wrthi'n ail-lwytho'r fideo
     Failed to select IP block recovery script: Methodd dewis y sgript adfer ar ôl rhwystr IP
   SponsorBlock Settings:
     Excluded Channels:
@@ -2145,6 +2149,7 @@ Channel:
       Most Videos: Y Nifer Mwyaf o Fideos
       Fewest Videos: Y Nifer Lleiaf o Fideos
 Video:
+  History could not be updated: "Nid oedd modd diweddaru eich hanes."
   Stream Uptime: Amser darlledu
   RegionRestricted: 'Nid yw''r fideo hwn ar gael yn eich gwlad.'
   RegionRestrictedAvailableIn: 'Nid yw''r fideo hwn ar gael yn eich gwlad. Mae ar gael yn y gwledydd hyn yn unig: {countries}.'
@@ -2248,6 +2253,7 @@ Video:
   Close Live Chat Replay: Cau ailchwarae sgwrs fyw
   Live Chat Settings: Gosodiadau sgwrs fyw
   Show Live Chat Timestamps: Dangos stampiau amser
+  Click to Reveal: "Cliciwch i'w ddangos"
   Show Chat Badges: Dangos bathodynnau
   Chat Emotes:
     Twitch: Emotes Twitch
@@ -2774,6 +2780,7 @@ Comments:
   Comments are turned off: Mae sylwadau wedi'u diffodd
   YouTube did not provide advertised replies: Dangosodd YouTube fod ymatebion i'r sylw hwn, ond ni ddarparodd mohonynt. Efallai eu bod wedi'u dileu neu eu cuddio, felly tynnwyd y botwm ymateb.
   YouTube did not return comments: "Ni ddychwelodd YouTube unrhyw sylwadau. Rhowch gynnig arall arni yn nes ymlaen."
+  YouTube refused comments: "Gwrthododd YouTube lwytho sylwadau o'ch cyfeiriad IP, fel y mae'n aml yn ei wneud ar gyfer VPNs, dirprwyon a Tor. Rhowch gynnig arall arni yn nes ymlaen, neu newidiwch i VPN neu ddirprwy arall."
   Pinned by you: Wedi'i binio gennych
   A reply is pinned: Mae ymateb wedi'i binio
   Filter loaded comments: Hidlo sylwadau wedi'u llwytho
@@ -2955,6 +2962,7 @@ Tooltips:
   Theme Settings:
     TV Layout: Yn dangos rhesi mawr o fideos rydych chi'n symud trwyddynt gyda theclyn rheoli o bell, yn agor tudalennau o far ar yr ochr, ac yn chwarae fideos ar y sgrin gyfan. Mae Android TV a Google TV yn dechrau gyda hyn ymlaen.
     Toggle Playback With Tab Icon: Mae clicio eicon tab sydd â fideo yn chwarae neu wedi’i seibio yn ei seibio neu’n ei ailgychwyn heb newid i’r tab hwnnw.
+    Switch Tabs on Mouse Release: "Mae clicio tab yn newid iddo pan fyddwch yn rhyddhau botwm y llygoden yn hytrach na phan fyddwch yn ei wasgu, felly nid yw llusgo tab i'w symud yn newid iddo."
     Only Show Important Notifications: Yn cuddio hysbysiadau yn yr ap sydd ond yn cadarnhau gweithred neu'n adrodd statws, gan gynnwys rhai sy'n cynnig Dadwneud. Mae gwallau, rhybuddion, nodiadau atgoffa rydych wedi'u gosod, a hysbysiadau sy'n gofyn am benderfyniad, fel cynigion diweddaru, yn dal i ymddangos. Mae cynnydd yn y cefndir, fel adnewyddu tanysgrifiadau, yn cael ei ddangos yn y bar cynnydd cyffredinol yn lle hysbysiad. Nid yw hysbysiadau'r system yn cael eu heffeithio.
     Visible Search Suggestions: "Yn gosod faint o gofnodion hanes chwilio ac awgrymiadau y mae’r bar chwilio’n eu dangos cyn i’w restr sgrolio. Nid yw’r rhestr byth yn ymestyn heibio gwaelod y ffenestr."
     Tab Width: Mae'n rhoi'r un lled i bob tab yn y bar tabiau llorweddol. Mae Awtomatig yn meintio pob tab yn ôl ei deitl.
@@ -3647,6 +3655,17 @@ Twitch Chat:
   Close Thread: 'Cau''r edefyn'
   Thread Start Missing: 'Dechreuodd yr edefyn hwn cyn i chi agor y sgwrs.'
   Mention Suggestions: 'Awgrymiadau crybwyll'
+  Followers Only: "Sgwrs i ddilynwyr yn unig"
+  Followers Only For: "Sgwrs i ddilynwyr yn unig, isafswm amser dilyn: {duration}"
+  Subscribers Only: "Sgwrs i danysgrifwyr yn unig"
+  Verified Accounts Only: "Cyfrifon wedi’u dilysu yn unig"
+  Emote Only: "Sgwrs emotes yn unig"
+  Unique Messages: "Negeseuon unigryw yn unig"
+  Slow Mode: "Modd araf: {duration} rhwng negeseuon"
+  Shared Chat: "Sgwrs a rennir"
+  Sent In: "Anfonwyd yn sgwrs {name}"
+  Message Deleted: "Neges wedi'i dileu gan gymedrolwr"
+  Chat Cleared: "Mae cymedrolwr wedi clirio'r sgwrs."
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Chwilio am emotes

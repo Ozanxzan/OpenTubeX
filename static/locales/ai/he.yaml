@@ -213,6 +213,7 @@ Home Page:
   All sections hidden: כל המקטעים מוסתרים
   All sections hidden description: התאימו אישית את דף הבית כדי להציג שוב מקטע.
 Subscriptions:
+  Refresh Cancel Failed: "לא ניתן היה לבטל את הרענון. נסה שוב."
   Channel Errors:
     Summary: "לא ניתן היה לרענן ערוץ אחד. | לא ניתן היה לרענן {count} ערוצים. | לא ניתן היה לרענן {count} ערוצים."
     Toast: "לא ניתן היה לרענן חלק מהערוצים שנרשמת אליהם. יש ללחוץ כדי להציג אותם."
@@ -776,6 +777,7 @@ Settings:
   Theme Settings:
     TV Layout: פריסת טלוויזיה
     Toggle Playback With Tab Icon: הפעלה והשהיה באמצעות סמל הכרטיסייה
+    Switch Tabs on Mouse Release: "מעבר בין כרטיסיות בעת שחרור לחצן העכבר"
     Show New Tab Button Next to Tabs: הצגת כפתור כרטיסייה חדשה ליד הכרטיסיות
     Theme and Colors: "ערכת עיצוב וצבעים"
     Font Size: גודל הגופן
@@ -1768,7 +1770,6 @@ Settings:
     Enable Sync: הפעלת סנכרון
     Privacy Passphrase: ביטוי סיסמה לפרטיות
     Privacy Passphrase Hint: השתמשו בביטוי סיסמה שונה מסיסמת החשבון. הוא לעולם אינו יוצא מהמכשיר הזה ונדרש בכל מכשיר. אם תאבדו אותו, לא יהיה ניתן לשחזר את נתוני הסנכרון המוצפנים.
-    Generate Recovery Phrase: יצירת ביטוי שחזור
     Save Your Recovery Phrase: שמרו את ביטוי השחזור
     Recovery Phrase Warning: רשמו את 12 המילים האלה לפי הסדר ושמרו אותן במקום בטוח. הן ביטוי הסיסמה לפרטיות שלכם. הזינו אותן במכשירים שאי אפשר לצמד; בלעדיהן אף אחד לא יוכל לשחזר את נתוני הסנכרון המוצפנים שלכם.
     Confirm Your Recovery Phrase: אישור ביטוי השחזור
@@ -1777,8 +1778,8 @@ Settings:
     Recovery Phrase Mismatch: המילים האלה לא תואמות את ביטוי השחזור. בדקו את מה שרשמתם.
     Copy Recovery Phrase: העתקת הביטוי
     Recovery Phrase Copied: ביטוי השחזור הועתק
-    Use Recovery Phrase: שימוש בביטוי
-    Privacy Passphrase Login Hint: "כדי להיכנס, יש להזין את ביטוי השחזור או ביטוי סיסמה משלך. הוא אף פעם לא יוצא מהמכשיר הזה. ההרשמה יוצרת עבורך ביטוי שחזור חדש."
+    Privacy Passphrase Login Hint: "כדי להיכנס, יש להזין את ביטוי השחזור או ביטוי סיסמה משלך. הוא אף פעם לא יוצא מהמכשיר הזה."
+    Register Recovery Phrase Hint: "ההרשמה יוצרת ביטוי שחזור שמצפין את נתוני הסנכרון שלך. יש לשמור אותו כדי להתחבר במכשירים שאי אפשר לצמד."
     Use Custom Passphrase: "שימוש בביטוי סיסמה משלך במקום"
     Choose a Custom Passphrase: "בחירת ביטוי סיסמה משלך"
     Use Generated Phrase: "שימוש בביטוי שנוצר במקום"
@@ -1890,6 +1891,8 @@ Settings:
     Server Update Required: "יש לעדכן שרת זה כדי לתמוך בסנכרון מוצפן בזמן אמת."
     Log In with Provider: 'התחברות עם {provider}'
     Log In with Single Sign-On: 'התחברות עם כניסה אחידה'
+    Register with Provider: "הרשמה עם {provider}"
+    Register with Single Sign-On: "הרשמה עם כניסה אחידה"
     Continue in Browser: 'יש להמשיך בדפדפן. OpenTubeX ימשיך כשתסיימו.'
     Connected with Single Sign-On: 'מחובר עם כניסה אחידה'
     Delete Single Sign-On Account Hint: 'הדפדפן ייפתח כדי שתוכלו לאשר את המחיקה אצל ספק ההתחברות שלכם.'
@@ -1899,6 +1902,7 @@ Settings:
     IP block recovery script failed: 'סקריפט ההתאוששות מחסימת IP נכשל (קוד יציאה: {exitCode})'
     IP block recovery script finished: סקריפט ההתאוששות מחסימת IP הסתיים
     Reloading video after IP block recovery: הסרטון נטען מחדש לאחר התאוששות מחסימת IP
+    IP block recovery script finished, reloading video: סקריפט ההתאוששות מחסימת IP הסתיים, הסרטון נטען מחדש
     Failed to select IP block recovery script: בחירת סקריפט ההתאוששות מחסימת IP נכשלה
   SponsorBlock Settings:
     Excluded Channels:
@@ -2172,6 +2176,7 @@ Channel:
       Most Videos: הכי הרבה סרטונים
       Fewest Videos: הכי מעט סרטונים
 Video:
+  History could not be updated: "לא ניתן היה לעדכן את ההיסטוריה שלך."
   Stream Uptime: זמן שידור
   RegionRestricted: 'סרטון זה אינו זמין במדינה שלך.'
   RegionRestrictedAvailableIn: 'סרטון זה אינו זמין במדינה שלך. הוא זמין רק במדינות הבאות: {countries}.'
@@ -2276,6 +2281,7 @@ Video:
   Close Live Chat Replay: סגירת השידור החוזר של הצ׳אט החי
   Live Chat Settings: הגדרות הצ׳אט החי
   Show Live Chat Timestamps: הצגת חותמות זמן
+  Click to Reveal: "יש ללחוץ כדי להציג"
   Show Chat Badges: הצגת תגים
   Chat Emotes:
     Twitch: אימוטים של Twitch
@@ -2795,6 +2801,7 @@ Comments:
   Comments are turned off: התגובות מושבתות
   YouTube did not provide advertised replies: YouTube ציין שיש תשובות לתגובה הזאת, אך לא סיפק אותן. ייתכן שהן נמחקו או הוסתרו, ולכן כפתור התשובות הוסר.
   YouTube did not return comments: "YouTube לא החזיר תגובות. יש לנסות שוב מאוחר יותר."
+  YouTube refused comments: "YouTube סירב לטעון תגובות מכתובת ה־IP שלך, כפי שהוא עושה לעיתים קרובות עבור VPN, שרתי פרוקסי ו־Tor. נסה שוב מאוחר יותר, או עבור ל־VPN או לשרת פרוקסי אחר."
   Pinned by you: הוצמד על ידך
   A reply is pinned: תשובה מוצמדת
   Filter loaded comments: סינון התגובות שנטענו
@@ -2976,6 +2983,7 @@ Tooltips:
   Theme Settings:
     TV Layout: מציגה שורות גדולות של סרטונים שבהן נעים עם השלט, פותחת עמודים מסרגל בצד ומפעילה סרטונים על כל המסך. ב־Android TV וב־Google TV האפשרות פעילה מההתחלה.
     Toggle Playback With Tab Icon: לחיצה על הסמל של כרטיסייה עם סרטון שמתנגן או מושהה משהה אותו או ממשיכה אותו בלי לעבור לכרטיסייה זו.
+    Switch Tabs on Mouse Release: "לחיצה על כרטיסייה עוברת אליה כשמשחררים את לחצן העכבר ולא כשלוחצים עליו, כך שגרירת כרטיסייה כדי להזיז אותה לא עוברת אליה."
     Only Show Important Notifications: מסתיר התראות בתוך היישום שרק מאשרות פעולה או מדווחות על מצב, כולל כאלה שמציעות הסגה. שגיאות, אזהרות, תזכורות שהגדרת והתראות שמבקשות ממך להחליט, כמו הצעות לעדכון, ממשיכות להופיע. התקדמות פעולות ברקע, כמו רענון המינויים, מוצגת בסרגל ההתקדמות הכללי במקום כהתראה. התראות המערכת אינן מושפעות.
     Visible Search Suggestions: "קובע כמה רשומות מהיסטוריית החיפוש והצעות סרגל החיפוש מציג לפני שיש לגלול את הרשימה שלו. הרשימה לעולם אינה חורגת מתחתית החלון."
     Tab Width: מקצה רוחב זהה לכל לשונית בסרגל הלשוניות האופקי. אוטומטי מתאים את רוחב כל לשונית לכותרת שלה.
@@ -3672,6 +3680,17 @@ Twitch Chat:
   Close Thread: 'סגירת השרשור'
   Thread Start Missing: 'השרשור הזה התחיל לפני שפתחת את הצ׳אט.'
   Mention Suggestions: 'הצעות לאזכורים'
+  Followers Only: "צ׳אט לעוקבים בלבד"
+  Followers Only For: "צ׳אט לעוקבים בלבד, זמן מעקב מינימלי: {duration}"
+  Subscribers Only: "צ׳אט למנויים בלבד"
+  Verified Accounts Only: "חשבונות מאומתים בלבד"
+  Emote Only: "צ׳אט באימוטים בלבד"
+  Unique Messages: "הודעות ייחודיות בלבד"
+  Slow Mode: "מצב איטי: {duration} בין הודעות"
+  Shared Chat: "צ'אט משותף"
+  Sent In: "נשלח בצ'אט של {name}"
+  Message Deleted: "ההודעה נמחקה על ידי מנהל"
+  Chat Cleared: "מנהל ניקה את הצ'אט."
 Emote Picker:
   Emotes: אימוטים
   Search Emotes: חיפוש אימוטים

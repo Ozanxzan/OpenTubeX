@@ -49,8 +49,10 @@
         :youtube-style-shorts="youtubeStyleShorts"
       />
       <slot />
+      <!-- While the feed shows the startup snapshot, more entries can still be
+      in the full cache, which loading more reads -->
       <FtAutoLoadNextPageWrapper
-        v-if="activeVideoList.length > 0 && filteredVideoList.length > dataLimit"
+        v-if="(activeVideoList.length > 0 && filteredVideoList.length > dataLimit) || subscriptionCachePartial"
         @load-next-page="increaseLimit"
       >
         <FtFlexBox>
@@ -68,7 +70,7 @@
 </template>
 
 <script setup>
-import { computed, reactive, ref, toRaw } from 'vue'
+import { computed, defineAsyncComponent, reactive, ref, toRaw } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtAutoLoadNextPageWrapper from '../FtAutoLoadNextPageWrapper.vue'
@@ -78,7 +80,6 @@ import FtStatusMessage from '../FtStatusMessage/FtStatusMessage.vue'
 import FtFlexBox from '../ft-flex-box/ft-flex-box.vue'
 import FtLoader from '../FtLoader/FtLoader.vue'
 import FtSkeletonGrid from '../FtSkeletonGrid/FtSkeletonGrid.vue'
-import SubscriptionChannelErrors from '../SubscriptionChannelErrors/SubscriptionChannelErrors.vue'
 
 import store from '../../store/index'
 
@@ -87,12 +88,15 @@ import { useKeepAliveEffectScope } from '../../composables/useKeepAliveEffectSco
 import { useSubscriptionEntryVersion } from '../../composables/useSubscriptionEntryVersion'
 import { isHistoryEntryWatched } from '../../helpers/history'
 import { hasConfiguredRestrictedPlaybackAuthentication } from '../../helpers/restricted-playback'
-import { isVideoHiddenByPreferences } from '../../helpers/subscriptions'
+import { isVideoHiddenByPreferences } from '../../helpers/subscriptionFilters'
 import {
   applySubscriptionVideoLimit,
-  filterMembersOnlySubscriptionVideos
+  filterMembersOnlySubscriptionVideos,
+  getSubscriptionsForFeed
 } from '../../helpers/subscription-channels'
 import { useTabContext } from '../../tabs/TabContext'
+
+const SubscriptionChannelErrors = defineAsyncComponent(() => import('../SubscriptionChannelErrors/SubscriptionChannelErrors.vue'))
 
 const { tabId } = useTabContext()
 const isElectron = process.env.IS_ELECTRON
@@ -244,8 +248,21 @@ const displayIsLoading = computed(() => {
   return props.isLoading || isRelevantGlobalRefresh
 })
 
+/**
+ * No channel can fill the feed, such as without subscriptions or when no
+ * channel shows this feed type, so it shows why at once instead of a
+ * placeholder while the refresh finds nothing
+ */
+const hasNoChannels = computed(() => {
+  if (props.hasOtherRefreshSources) return false
+  if (props.refreshTab !== null) {
+    return getSubscriptionsForFeed(store.getters.getActiveFeedSubscriptions, props.refreshTab).length === 0
+  }
+  return !activeProfileHasSubscriptions.value || activeGroupIsEmpty.value || allFeedHiddenByGroups.value
+})
+
 const showsLoadingPlaceholder = computed(() => {
-  return props.showLoadingPlaceholder && displayIsLoading.value && activeVideoList.value.length === 0
+  return props.showLoadingPlaceholder && displayIsLoading.value && activeVideoList.value.length === 0 && !hasNoChannels.value
 })
 
 /** Why the feed is empty */
@@ -271,7 +288,7 @@ const showsEmptyState = computed(() => {
   return !subscriptionCacheLoadFailed.value && (props.hideEntries || (
     activeVideoList.value.length === 0 &&
     !props.hasAdditionalContent &&
-    (props.showLoadingPlaceholder ? !displayIsLoading.value : store.getters.getSubscriptionCacheReady)
+    (props.showLoadingPlaceholder ? !displayIsLoading.value || hasNoChannels.value : store.getters.getSubscriptionCacheReady)
   ))
 })
 
@@ -364,7 +381,12 @@ const hasNewContent = computed(() => {
   })
 })
 
+const subscriptionCachePartial = computed(() => store.getters.getSubscriptionCachePartial)
+
 function increaseLimit() {
+  if (subscriptionCachePartial.value) {
+    store.dispatch('ensureFullSubscriptionCacheLoaded').catch(console.error)
+  }
   dataLimit.value += props.initialDataLimit
   sessionStorage.setItem(subscriptionLimitStorageKey, dataLimit.value.toFixed(0))
 }

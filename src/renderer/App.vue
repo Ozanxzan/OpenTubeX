@@ -25,7 +25,7 @@
     :style="appStyle"
   >
     <TabBar
-      v-if="!tvLayout"
+      v-if="isElectron && !tvLayout"
       :inert="isAnyPromptOpen"
     />
     <WindowControls
@@ -160,9 +160,13 @@
       >
         <div
           ref="changeLogContent"
-          v-safer-html.lenient="updateChangelog"
           class="changeLogContent"
-        />
+        >
+          <SaferHtmlContent
+            :html="updateChangelog"
+            lenient
+          />
+        </div>
       </div>
       <p
         v-if="packageManagerUpdate"
@@ -295,220 +299,190 @@
     <FtCreatePlaylistPrompt
       v-if="showCreatePlaylistPrompt"
     />
-    <FtContextMenu />
+    <FtContextMenu v-if="contextMenuMounted" />
     <Teleport :to="mobileContextMenuTarget">
-      <Transition
-        :css="false"
-        @enter="enterMobileContextSheet"
-        @leave="leaveMobileContextSheet"
-        @after-leave="releaseMobileContextSheet"
+      <FtBottomSheet
+        ref="mobileContextSheetRef"
+        :open="!!(mobileContextLink || mobileContextActions)"
+        layer-class="mobileLinkActionsBackdrop"
+        class="mobileLinkActions"
+        role="menu"
+        :aria-label="mobileContextMenuTitle"
+        :can-dismiss-on-back="canDismissMobileContextMenu"
+        :submenu="mobileContextSubmenu"
+        @dismiss="closeMobileLinkActions"
+        @closed="releaseMobileContextSheet"
+        @keydown="handleMobileContextKeydown"
+        @keydown.space.stop
       >
-        <div
-          v-if="mobileContextLink || mobileContextActions"
-          class="mobileLinkActionsBackdrop"
-          @pointerdown.stop
-          @touchstart.stop
-          @touchend.stop
-          @dblclick.stop
-          @click.stop
-          @keydown.esc.stop="backMobileContextMenu"
-        >
-          <!-- Escape on the sheet closes it from the keyboard. -->
-          <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events -->
-          <div
-            class="bottomSheetBackdrop"
-            data-bottom-sheet-backdrop
-            @click="closeMobileLinkActions"
-          />
-          <section
-            ref="mobileLinkActionsRef"
-            class="mobileLinkActions"
-            data-bottom-sheet
-            role="menu"
-            :aria-label="mobileContextMenuTitle"
-            tabindex="-1"
-            @pointerdown="startMobileContextDrag"
-            @touchmove="moveMobileContextTouch"
-            @scroll.capture="updateMobileContextScrollAction"
-            @click.capture="filterMobileContextClick"
-            @keydown.esc.stop="backMobileContextMenu"
-            @keydown="handleMobileContextKeydown"
-            @keydown.space.stop
+        <div class="mobileLinkActionsHeader">
+          <button
+            v-if="mobileContextMenuStack.length > 1"
+            type="button"
+            class="mobileLinkActionsBack"
+            @click="backMobileContextMenu"
           >
-            <div
-              class="bottomSheetHandle"
+            <FtIcon
+              :icon="['fas', 'arrow-left']"
               aria-hidden="true"
             />
-            <div class="mobileLinkActionsHeader">
-              <button
-                v-if="mobileContextMenuStack.length > 1"
-                type="button"
-                class="mobileLinkActionsBack"
-                @click="backMobileContextMenu"
-              >
-                <FtIcon
-                  :icon="['fas', 'arrow-left']"
-                  aria-hidden="true"
-                />
-                {{ t('Back') }}
-              </button>
-              <strong
-                v-if="mobileContextMenuStack.length === 1"
-                dir="auto"
-              >{{ mobileContextMenuTitle }}</strong>
-            </div>
+            {{ t('Back') }}
+          </button>
+          <strong
+            v-if="mobileContextMenuStack.length === 1"
+            dir="auto"
+          >{{ mobileContextMenuTitle }}</strong>
+        </div>
+        <div
+          ref="mobileLinkActionsScrollRef"
+          v-overlay-scrollbars
+          class="mobileLinkActionsScroll"
+        >
+          <div
+            ref="mobileLinkActionsContentRef"
+            class="mobileLinkActionsContent"
+          >
             <div
-              ref="mobileLinkActionsScrollRef"
-              v-overlay-scrollbars
-              class="mobileLinkActionsScroll"
+              v-if="mobileContextQuickActionGroups.length"
+              class="mobileLinkQuickActionGroups"
             >
               <div
-                ref="mobileLinkActionsContentRef"
-                class="mobileLinkActionsContent"
+                v-for="group in mobileContextQuickActionGroups"
+                :key="group.className"
+                class="mobileLinkQuickActions"
+                :class="group.className"
               >
                 <div
-                  v-if="mobileContextQuickActionGroups.length"
-                  class="mobileLinkQuickActionGroups"
+                  v-for="(row, rowIndex) in group.rows"
+                  :key="rowIndex"
+                  class="mobileLinkQuickActionRow"
                 >
-                  <div
-                    v-for="group in mobileContextQuickActionGroups"
-                    :key="group.className"
-                    class="mobileLinkQuickActions"
-                    :class="group.className"
-                  >
-                    <div
-                      v-for="(row, rowIndex) in group.rows"
-                      :key="rowIndex"
-                      class="mobileLinkQuickActionRow"
-                    >
-                      <button
-                        v-for="action in row"
-                        :key="action.label"
-                        type="button"
-                        :role="action.pressed === undefined ? 'menuitem' : 'menuitemcheckbox'"
-                        :aria-label="quickActionAccessibleName(action)"
-                        :aria-checked="action.pressed"
-                        :disabled="action.enabled === false"
-                        @click="runMobileContextAction(action)"
-                      >
-                        <FtIcon
-                          class="mobileLinkQuickActionIcon"
-                          :icon="action.icon"
-                          aria-hidden="true"
-                        />
-                        <span class="mobileLinkQuickActionLabel">{{ action.shortLabel ?? action.label }}</span>
-                      </button>
-                    </div>
-                  </div>
-                </div>
-                <template
-                  v-for="(action, index) in mobileContextMenuRows"
-                  :key="`${index}:${action.label}`"
-                >
-                  <div
-                    v-if="action.type === 'separator'"
-                    class="mobileLinkActionsSeparator"
-                    role="separator"
-                  />
                   <button
-                    v-else
+                    v-for="action in row"
+                    :key="action.label"
                     type="button"
-                    :role="action.checked === undefined ? 'menuitem' : action.type === 'radio' ? 'menuitemradio' : 'menuitemcheckbox'"
-                    :aria-checked="action.checked"
-                    :aria-label="action.detail ? `${action.label} ${action.detail}` : action.label"
-                    :data-label="action.label"
+                    :role="action.pressed === undefined ? 'menuitem' : 'menuitemcheckbox'"
+                    :aria-label="quickActionAccessibleName(action)"
+                    :aria-checked="action.pressed"
                     :disabled="action.enabled === false"
-                    :aria-haspopup="action.submenu ? 'menu' : undefined"
                     @click="runMobileContextAction(action)"
                   >
-                    <FtRetryImage
-                      v-if="typeof action.icon === 'string'"
-                      :src="action.icon"
-                      :fallback-icon="action.fallbackIcon ?? ['fas', 'circle']"
-                      class="mobileLinkActionImage"
-                      :class="{ roundImageIcon: action.roundIcon }"
-                      alt=""
-                      referrerpolicy="no-referrer"
-                    />
                     <FtIcon
-                      v-else-if="action.icon"
+                      class="mobileLinkQuickActionIcon"
                       :icon="action.icon"
                       aria-hidden="true"
                     />
-                    <span
-                      v-else
-                      aria-hidden="true"
-                    />
-                    <span>
-                      {{ action.label }}
-                      <span
-                        v-if="action.detail"
-                        class="mobileLinkActionDetail"
-                      >{{ action.detail }}</span>
-                    </span>
-                    <span
-                      v-if="action.submenu"
-                      class="mobileLinkSubmenuArrow"
-                      aria-hidden="true"
-                    />
-                    <!-- For rows whose icon does not already turn into the check mark, such as images. -->
-                    <FtIcon
-                      v-else-if="action.checked && action.icon?.[1] !== 'check'"
-                      class="mobileLinkActionCheck"
-                      :icon="['fas', 'check']"
-                      aria-hidden="true"
-                    />
+                    <span class="mobileLinkQuickActionLabel">{{ action.shortLabel ?? action.label }}</span>
                   </button>
-                </template>
-                <button
-                  v-if="mobileContextLink"
-                  type="button"
-                  role="menuitem"
-                  @click="openMobileContextLink(false)"
-                >
-                  <FtIcon :icon="['fas', 'link']" />
-                  {{ t('Share.Open Link') }}
-                </button>
-                <button
-                  v-if="mobileContextLinkCanOpenInTab"
-                  type="button"
-                  role="menuitem"
-                  @click="openMobileContextLink(true)"
-                >
-                  <FtIcon :icon="['fas', 'arrow-up-right-from-square']" />
-                  {{ t('Context Menu.Open in a New Tab') }}
-                </button>
-                <button
-                  v-if="mobileContextLinkCopyUrl"
-                  type="button"
-                  role="menuitem"
-                  @click="copyMobileContextLink"
-                >
-                  <FtIcon :icon="['fas', 'copy']" />
-                  {{ t('Share.Copy Link') }}
-                </button>
-                <button
-                  v-if="mobileContextLinkCopyUrl"
-                  type="button"
-                  role="menuitem"
-                  @click="shareMobileContextLink"
-                >
-                  <FtIcon
-                    :icon="['fas', 'share-nodes']"
-                    aria-hidden="true"
-                  />
-                  {{ t('Share.Share Link') }}
-                </button>
+                </div>
               </div>
             </div>
-          </section>
+            <template
+              v-for="(action, index) in mobileContextMenuRows"
+              :key="`${index}:${action.label}`"
+            >
+              <div
+                v-if="action.type === 'separator'"
+                class="mobileLinkActionsSeparator"
+                role="separator"
+              />
+              <button
+                v-else
+                type="button"
+                :role="action.checked === undefined ? 'menuitem' : action.type === 'radio' ? 'menuitemradio' : 'menuitemcheckbox'"
+                :aria-checked="action.checked"
+                :aria-label="action.detail ? `${action.label} ${action.detail}` : action.label"
+                :data-label="action.label"
+                :disabled="action.enabled === false"
+                :aria-haspopup="action.submenu ? 'menu' : undefined"
+                @click="runMobileContextAction(action)"
+              >
+                <FtRetryImage
+                  v-if="typeof action.icon === 'string'"
+                  :src="action.icon"
+                  :fallback-icon="action.fallbackIcon ?? ['fas', 'circle']"
+                  class="mobileLinkActionImage"
+                  :class="{ roundImageIcon: action.roundIcon }"
+                  alt=""
+                  referrerpolicy="no-referrer"
+                />
+                <FtIcon
+                  v-else-if="action.icon"
+                  :icon="action.icon"
+                  aria-hidden="true"
+                />
+                <span
+                  v-else
+                  aria-hidden="true"
+                />
+                <span>
+                  {{ action.label }}
+                  <span
+                    v-if="action.detail"
+                    class="mobileLinkActionDetail"
+                  >{{ action.detail }}</span>
+                </span>
+                <span
+                  v-if="action.submenu"
+                  class="mobileLinkSubmenuArrow"
+                  aria-hidden="true"
+                />
+                <!-- For rows whose icon does not already turn into the check mark, such as images. -->
+                <FtIcon
+                  v-else-if="action.checked && action.icon?.[1] !== 'check'"
+                  class="mobileLinkActionCheck"
+                  :icon="['fas', 'check']"
+                  aria-hidden="true"
+                />
+              </button>
+            </template>
+            <button
+              v-if="mobileContextLink"
+              type="button"
+              role="menuitem"
+              @click="openMobileContextLink(false)"
+            >
+              <FtIcon :icon="['fas', 'link']" />
+              {{ t('Share.Open Link') }}
+            </button>
+            <button
+              v-if="mobileContextLinkCanOpenInTab"
+              type="button"
+              role="menuitem"
+              @click="openMobileContextLink(true)"
+            >
+              <FtIcon :icon="['fas', 'arrow-up-right-from-square']" />
+              {{ t('Context Menu.Open in a New Tab') }}
+            </button>
+            <button
+              v-if="mobileContextLinkCopyUrl"
+              type="button"
+              role="menuitem"
+              @click="copyMobileContextLink"
+            >
+              <FtIcon :icon="['fas', 'copy']" />
+              {{ t('Share.Copy Link') }}
+            </button>
+            <button
+              v-if="mobileContextLinkCopyUrl"
+              type="button"
+              role="menuitem"
+              @click="shareMobileContextLink"
+            >
+              <FtIcon
+                :icon="['fas', 'share-nodes']"
+                aria-hidden="true"
+              />
+              {{ t('Share.Share Link') }}
+            </button>
+          </div>
         </div>
-      </Transition>
+      </FtBottomSheet>
     </Teleport>
-    <FtToast />
+    <FtToast v-if="toastMounted" />
     <FtProgressBar
       v-if="showProgressBar"
-      :progress="displayedProgressBarPercentage"
+      :progress="getDisplayedProgressBarPercentage"
     />
     <div
       v-if="findbarVisible"
@@ -676,7 +650,6 @@
 </template>
 
 <script setup>
-import { useBottomSheetDismiss } from './composables/useBottomSheetDismiss'
 import { OPEN_MOBILE_CONTEXT_MENU_EVENT } from './helpers/buttonMenu'
 import { installIosContextMenu } from './helpers/iosContextMenu'
 import { getFullscreenLayer, onFullscreenLayerChange } from './helpers/fullscreenLayer'
@@ -689,13 +662,11 @@ import '@fontsource-variable/inter'
 import '@fontsource-variable/manrope'
 import '@fontsource-variable/plus-jakarta-sans'
 import FtRetryImage from './components/FtRetryImage.vue'
-import { initializeCapacitorYtDlp, ytDlp } from './helpers/ytDlp'
 import { managedToolErrorMessage } from './helpers/managedToolErrors'
-import { playDownloadedFile, refreshDownloadRecords } from './helpers/downloadPlayback'
 import { supportsYtDlp } from './helpers/ytDlpCapabilities'
 import { isOutdatedYtDlpVersion, minimumRecommendedYtDlpVersion } from '../ytDlpVersion'
 import { hasConfiguredRestrictedPlaybackAuthentication } from './helpers/restricted-playback'
-import { setAndroidAppActive, setAndroidAppVisible } from './helpers/appVisibility.js'
+import { isAppHidden, setAndroidAppActive, setAndroidAppVisible } from './helpers/appVisibility.js'
 import { initializeShimmerVisibility } from './helpers/shimmerVisibility.js'
 import { createAppShortcuts, getAppShortcutPath } from './helpers/appShortcuts'
 import { getHomeWidgetPage } from './helpers/homeWidgetData'
@@ -707,45 +678,37 @@ import { App as CapacitorApp } from '@capacitor/app'
 import { Capacitor, SystemBars, SystemBarsStyle } from '@capacitor/core'
 import { Browser } from '@capacitor/browser'
 import { clampOverlayScrollTop, restoreOverlayScrollTop } from './helpers/overlayScrollbars'
-import { computed, defineAsyncComponent, effectScope, nextTick, onBeforeUnmount, onMounted, provide, ref, shallowRef, unref, useId, useTemplateRef, watch } from 'vue'
+import { computed, defineAsyncComponent, effectScope, nextTick, onBeforeUnmount, onMounted, provide, ref, shallowRef, toRaw, unref, useId, useTemplateRef, watch } from 'vue'
 import { useScrollClamp } from './composables/useScrollClamp'
 import { usePhoneLayout } from './composables/usePhoneLayout'
 import { useTitleBarOverlay } from './composables/useTitleBarOverlay'
 import { useI18n } from 'vue-i18n'
-import { tmWithFallback } from './i18n/index'
+import i18n, { tmWithFallback } from './i18n/index'
 import { routerKey, useRoute, useRouter } from 'vue-router'
 
 import FtFlexBox from './components/ft-flex-box/ft-flex-box.vue'
 import TopNav from './components/TopNav/TopNav.vue'
 import SideNav from './components/SideNav/SideNav.vue'
-import TvNavRail from './components/TvNavRail/TvNavRail.vue'
-import TabBar from './components/TabBar/TabBar.vue'
-import WindowControls from './components/WindowControls/WindowControls.vue'
-import CapacitorTabletTabBar from './components/TabBar/CapacitorTabletTabBar.vue'
 import { multipleTabsActionConfirmationKey } from './tabs/multipleTabsActionConfirmation'
 import TabContent from './components/TabContent/TabContent.vue'
-import FtPrompt from './components/FtPrompt/FtPrompt.vue'
 import { initializeAndroidIncomingShare } from './helpers/androidIncomingShare'
 import { handleRestoredAndroidAppData } from './helpers/androidStorage'
-import { getExternalUrlRoute, shouldOpenExternalMediaUrl } from './helpers/externalMediaUrl'
+import { shouldOpenExternalMediaUrl } from './helpers/externalMediaUrlChecks'
 import { isExternalMediaHistoryId } from './helpers/externalMediaHistory'
 import { openExternalMediaInExternalPlayer } from './helpers/externalMediaPlayer'
-import DigitalWellbeing from './components/DigitalWellbeing/DigitalWellbeing.vue'
 import FtButton from './components/FtButton/FtButton.vue'
-import FtToast from './components/FtToast/FtToast.vue'
+import FtBottomSheet from './components/FtBottomSheet/FtBottomSheet.vue'
 import { getConnectionState, initializeNetworkRecovery } from './helpers/networkRecovery'
 import FtProgressBar from './components/FtProgressBar/FtProgressBar.vue'
-import FtContextMenu from './components/FtContextMenu/FtContextMenu.vue'
 import { lockBodyScroll, unlockBodyScroll } from './components/FtPrompt/scrollLock'
-import { vSaferHtml } from './directives/vSaferHtml.js'
 import { getLoadedIconData } from './icons/registerMappedIcons.js'
 import { resolveIconifyId } from './icons/resolveIconifyId.js'
 
 import store from './store/index'
 import { isSyncServerOidcCallbackUrl } from './helpers/sync-server-oidc'
-import { MATERIAL_SYSTEM_SEED, MATERIAL_THEME_VALUES, normalizeSystemAccentColor } from '../materialTheme.js'
+import { MATERIAL_SYSTEM_SEED, MATERIAL_THEME_VALUES, normalizeSystemAccentColor } from '../materialThemeConstants.js'
 import { SIGNAL_THEME_VALUES } from '../signalTheme.js'
-import { androidDynamicColors, desktopSystemAccentColor, getAndroidDynamicColors, onAndroidDynamicColorsChanged } from './helpers/dynamicColors'
+import { androidDynamicColors, desktopSystemAccentColor, ensureMaterialThemeLoaded, getAndroidDynamicColors, initializeAndroidDynamicColors, isMaterialThemeLoaded, onAndroidDynamicColorsChanged } from './helpers/dynamicColors'
 import {
   exitAndroidApp,
   getAndroidTelevision,
@@ -767,12 +730,12 @@ import { repairSystemThemeSettings } from './helpers/customThemeSync'
 
 import packageDetails from '../../package.json'
 import { MAIN_PROFILE_ID, MULTIPLE_TABS_CONFIRM_THRESHOLD, KeyboardShortcuts } from '../constants'
-import { setDataScope } from '../datastores/handlers/index'
+import { DBHistoryHandlers, DBProfileHandlers, DBSettingHandlers, getDataScope, setDataScope } from '../datastores/handlers/index'
+import { holdSyncServerUntil } from './helpers/syncServerStartupHold'
 import { updateAppIcon, updateTrayIcon } from './helpers/desktopIcons'
 import { resolveBaseTheme, resolveSystemThemeSettings } from '../appearanceSettings'
 import { calculateColorLuminance, resolveColor } from './helpers/colors'
 import { matchesKeyboardShortcut } from './helpers/keyboardShortcuts'
-import { deactivateActiveRangeInput, hasVisibleGamepadLayer, initializeGamepadNavigation, initializeRemoteNavigation, restorePageFocus } from './helpers/gamepadNavigation'
 import { initializeAndroidBack } from './helpers/androidBack'
 import {
   combineAndroidBackPreviews,
@@ -784,7 +747,6 @@ import {
 import { createAndroidBackDialogPreview } from './helpers/androidBackDialog'
 import { getSettingsWindowIconButton, getUtilityWindowCloseKeyframes, getUtilityWindowMorphHooks } from './helpers/utilityWindowMorph'
 import { keyboardEventInitFromShortcut, OPEN_COMMAND_PALETTE_EVENT } from './helpers/commandPalette'
-import { createCommandPaletteRegistry } from './helpers/commandPaletteRegistry'
 import {
   resolveExternalLinkAction,
   resolveMobileContextLinkCopyUrl,
@@ -800,10 +762,9 @@ import {
   shouldUseProgressToast,
 } from './helpers/progressPresentation'
 import { fetchReleasePages, findUpdateReleases, formatReleaseChangelog, isOlderRelease, scheduleUpdateChecks } from './helpers/releaseUpdates'
-import { copyToClipboard, isUnloadedBackgroundTabClick, openExternalLink, openInExternalPlayer, openInternalPath, shareLink, showToast } from './helpers/utils'
+import { copyToClipboard, isUnloadedBackgroundTabClick, openExternalLink, openInExternalPlayer, openInternalPath, shareLink, showToast, ToastEventBus } from './helpers/utils'
 import { titleUnloadedTabsFromSavedData } from './helpers/unloadedTabTitles'
-import { channelUnsubscribeConfirmation, getChannelLinkDetails, getChannelLinkMenuItems } from './helpers/channel-context-menu'
-import { getAppLinkUrl, getVideoLinkDetails, getVideoLinkMenuItems, videoLinkDownloadPrompt } from './helpers/youtube-link-context-menu'
+import { channelUnsubscribeConfirmation, videoLinkDownloadPrompt } from './helpers/contextMenuPrompts'
 import { initializeCapacitorLiveReminderActions } from './helpers/liveReminders'
 import {
   getSettingsNotificationTarget,
@@ -820,13 +781,9 @@ import {
   shouldPauseAndroidPlaybackOnAppStateChange,
 } from './helpers/androidMediaSession'
 import { classifyRequestFailure } from './helpers/api/requestDiagnostics'
-import { useRssFeedAutoRefresh } from './composables/useRssFeedAutoRefresh'
-import { usePlatformFeedAutoRefresh } from './composables/usePlatformFeedAutoRefresh'
 import { requestSubscriptionFeedRefresh } from './helpers/subscriptionFeedRefreshRequest'
-import { startTwitchLiveNotifications } from './helpers/platformFeed'
-import { getTabLink } from './helpers/platformPageLinks'
-import { getPlatformChannelRoute } from '../platforms/index'
-import { findEnabledPlatformChannel } from './helpers/enabledPlatforms'
+import { getPlatformChannelRoute } from '../platforms/routes'
+import { getLinkTabAvatar, getLinkTabTitle, trackClickedLinks } from './helpers/linkTabDetails'
 import { startAndroidNotificationSuppressions } from './helpers/androidNotificationSuppressions'
 import { translateWindowTitle } from './helpers/strings'
 import { normalizeScrollbarThumbWidth } from './constants/scrollbar'
@@ -856,15 +813,12 @@ import { dismissAutoSyncNotice, shouldShowAutoSyncNotice, showAutoSyncNoticeOnce
 import { dismissNotice, showNoticeOnce } from './helpers/oneTimeNotice'
 import { getTabNavigationService } from './tabs/TabNavigationService'
 import { isPlayerRoutePath } from './tabs/playerDockDestination'
-import { initializeCapacitorTabPreviews } from './tabs/capacitorTabPreviews'
-import { initializeCapacitorTabAvatars } from './tabs/capacitorTabAvatars'
 import { initializeCapacitorTabService } from './tabs/CapacitorTabService'
 import { tabMediaCoordinator } from './tabs/TabMediaCoordinator'
 import { tabRuntimeRegistry } from './tabs/TabRuntimeRegistry'
 import { getTabAvatarUrl, getTabPageIcon, getTabPreviewFallbackUrl, getTabVideoThumbnailUrl, isPageCapture } from './tabs/tabPreview'
 import { tabPreviewFilter } from './tabs/tabPreviewFilter'
 import { preloadResolvedRoute, preloadUtilityRoutes, SettingsWindow } from './router/index'
-import { prewarmCommonDecodingInfo } from './helpers/player/decodingInfoCache'
 import { installRoutePreloadIntent } from './helpers/routePreloadIntent'
 import { installVideoPrefetchIntent } from './helpers/videoPrefetchIntent'
 import { startPlayerScriptRefresh } from './helpers/api/playerScriptRefresh'
@@ -878,6 +832,11 @@ import { supportsYouTubeAccount } from './helpers/youtube-account-state'
 import { holdPageGesture } from './helpers/pageGestures'
 import WatchVideoDownloadPrompt from './components/WatchVideoDownloadPrompt/lazyWatchVideoDownloadPrompt'
 
+const loadTabBar = () => import('./components/TabBar/TabBar.vue')
+const TabBar = defineAsyncComponent(loadTabBar)
+const TvNavRail = defineAsyncComponent(() => import('./components/TvNavRail/TvNavRail.vue'))
+const WindowControls = defineAsyncComponent(() => import('./components/WindowControls/WindowControls.vue'))
+const CapacitorTabletTabBar = defineAsyncComponent(() => import('./components/TabBar/CapacitorTabletTabBar.vue'))
 const SharedYoutubeLinkPrompt = defineAsyncComponent(() => import('./components/SharedYoutubeLinkPrompt/SharedYoutubeLinkPrompt.vue'))
 const FtAddToPlaylistDropdown = defineAsyncComponent(() => import('./components/FtAddToPlaylistDropdown/FtAddToPlaylistDropdown.vue'))
 const FtPlaylistAddVideoPrompt = defineAsyncComponent(() => import('./components/FtPlaylistAddVideoPrompt/FtPlaylistAddVideoPrompt.vue'))
@@ -886,6 +845,12 @@ const FtSearchFilters = defineAsyncComponent(() => import('./components/FtSearch
 const FtTutorialOverlay = defineAsyncComponent(() => import('./components/FtTutorialOverlay/FtTutorialOverlay.vue'))
 const FtCommandPalette = defineAsyncComponent(() => import('./components/FtCommandPalette/FtCommandPalette.vue'))
 const TabOrganizer = defineAsyncComponent(() => import('./components/TabOrganizer/TabOrganizer.vue'))
+const SaferHtmlContent = defineAsyncComponent(() => import('./components/SaferHtmlContent.vue'))
+const DigitalWellbeing = defineAsyncComponent(() => import('./components/DigitalWellbeing/DigitalWellbeing.vue'))
+const FtPrompt = defineAsyncComponent(() => import('./components/FtPrompt/FtPrompt.vue'))
+const loadYtDlp = () => import('./helpers/ytDlp')
+const loadPlatformPageLinks = () => import('./helpers/platformPageLinks')
+let startupTabsReady = Promise.resolve()
 const OPEN_TAB_ORGANIZER_EVENT = 'opentubex:open-tab-organizer'
 const REFRESH_SUBSCRIPTIONS_EVENT = 'opentubex:refresh-subscriptions'
 
@@ -893,6 +858,9 @@ const route = useRoute()
 const router = useRouter()
 const availableRoutePaths = new Set(router.getRoutes().map(candidate => candidate.path))
 const isElectron = process.env.IS_ELECTRON
+if (isElectron) {
+  loadTabBar().catch(() => {})
+}
 const isCapacitor = process.env.IS_CAPACITOR
 const isAndroid = isCapacitor && !process.env.IS_IOS
 const usesLogicalTabs = isElectron || isCapacitor
@@ -1236,11 +1204,10 @@ useRootClass('appTvLayout', tvLayout)
 const showTabletTabStrip = computed(() => capacitorTabletLayout.value && store.getters.getTabsEnabled && !tvLayout.value)
 tabletTabStripQuery.addEventListener('change', handleTabletTabStripChange)
 
+// Always an object, since patching to no style would remove the attribute
+// along with the tab bar width written below.
 const appStyle = computed(() => {
   const style = {}
-  if (useVerticalTabBar.value) {
-    style['--vertical-tab-bar-width'] = `${store.getters.getVerticalTabBarWidth}px`
-  }
   if (showTabletTabStrip.value) style['--top-tab-bar-height'] = '48px'
   if (windowControlsInsets.value) {
     style['--title-bar-inset-left'] = `${windowControlsInsets.value.left}px`
@@ -1248,7 +1215,7 @@ const appStyle = computed(() => {
     style['--title-bar-controls-height'] = '32px'
   }
 
-  return Object.keys(style).length > 0 ? style : undefined
+  return style
 })
 
 function handleTabletTabStripChange(event) {
@@ -1372,8 +1339,20 @@ const displayedProgressBarPercentage = computed(() => {
   const percentages = progressPercentages.value
   return percentages.reduce((sum, percentage) => sum + percentage, 0) / Math.max(percentages.length, 1)
 })
+// A subscription refresh updates the progress for every channel. Passing a
+// getter keeps those updates from rendering the whole app template again.
+function getDisplayedProgressBarPercentage() {
+  return displayedProgressBarPercentage.value
+}
 
 const landingPage = computed(() => '/' + store.getters.getLandingPage)
+/** Pages that show the history, which startup reads before them. */
+const pathNeedsHistory = path => path === '/history' || path === '/home' || path === '/stats' ||
+  path === '/removedvideos' || path.startsWith('/watch')
+/** Pages that show the playlists, which startup reads before them. */
+const pathNeedsPlaylists = path => path.startsWith('/playlist') || path === '/userplaylists' || path.startsWith('/watch')
+// Landing pages that show nothing from the subscription feed cache
+const FEEDLESS_LANDING_PAGES = new Set(['/userplaylists', '/history', '/trending', '/popular', '/stats', '/twitch', '/notes'])
 
 /** @type {import('vue').ComputedRef<string>} */
 const defaultInvidiousInstance = computed(() => store.getters.getDefaultInvidiousInstance)
@@ -1384,10 +1363,18 @@ const historyRetentionDays = computed(() => store.getters.getHistoryRetentionDay
 const searchHistoryRetentionDays = computed(() => store.getters.getSearchHistoryRetentionDays)
 
 const dataReady = ref(false)
+const appRoot = useTemplateRef('appRoot')
 // Page-wide and teleported styles read the layout from <html>.
-watch(useTemplateRef('appRoot'), (app, _previous, onCleanup) => {
+watch(appRoot, (app, _previous, onCleanup) => {
   if (app) onCleanup(mirrorAppState(app))
 }, { flush: 'sync' })
+// Resizing the vertical tab bar changes its width on every frame. Writing it
+// directly keeps that from rendering the whole app template again.
+watch([appRoot, useVerticalTabBar, () => store.getters.getVerticalTabBarWidth], ([app, vertical, width]) => {
+  if (!app) return
+  if (vertical) app.style.setProperty('--vertical-tab-bar-width', `${width}px`)
+  else app.style.removeProperty('--vertical-tab-bar-width')
+}, { flush: 'sync', immediate: true })
 useTitleBarOverlay(() => [dataReady.value, tabBarPosition.value])
 const tutorialStep = computed(() => store.getters.getTutorialStep)
 const showTutorial = computed(() => tutorialStep.value !== null)
@@ -1404,10 +1391,44 @@ const tabSwitcherFailedAvatarUrls = ref({})
 const tabSwitcherFailedPreviewUrls = ref({})
 const tabSwitcherPointerActive = ref(false)
 const tabSwitcherRef = useTemplateRef('tabSwitcherRef')
+const FtContextMenu = defineAsyncComponent(() => import('./components/FtContextMenu/FtContextMenu.vue'))
+const contextMenuMounted = ref(false)
+const FtToast = defineAsyncComponent(() => import('./components/FtToast/FtToast.vue'))
+const toastMounted = ref(false)
+const mountToastOnDemand = () => {
+  if (!toastMounted.value) toastMounted.value = true
+}
+ToastEventBus.addEventListener('toast-open', mountToastOnDemand)
+// Other windows' toasts can arrive before FtToast loads, which then shows the
+// queued ones.
+const removeShowToastListener = process.env.IS_ELECTRON
+  ? window.ftElectron.handleShowToast((message, time, icon, buttonAction) => {
+      showToast({ message, time, icon, buttonAction })
+    })
+  : null
+let gamepadNavigationModule = null
+let gamepadNavigationPromise = null
+function loadGamepadNavigation() {
+  if (gamepadNavigationModule) return Promise.resolve(gamepadNavigationModule)
+  gamepadNavigationPromise ??= import('./helpers/gamepadNavigation').then(mod => {
+    gamepadNavigationModule = mod
+    return mod
+  }).catch(error => {
+    gamepadNavigationPromise = null
+    throw error
+  })
+  return gamepadNavigationPromise
+}
+const hasVisibleGamepadLayer = () => gamepadNavigationModule?.hasVisibleGamepadLayer() ?? false
+const deactivateActiveRangeInput = () => gamepadNavigationModule?.deactivateActiveRangeInput() ?? false
+const restorePageFocus = () => gamepadNavigationModule?.restorePageFocus()
+
 const commandPaletteOpen = ref(false)
+const createCommandPaletteRegistryRef = shallowRef(null)
 const hardwareKeyboardAttached = ref(!isCapacitor)
 provide('hardwareKeyboardAttached', hardwareKeyboardAttached)
 const mobileContextLink = ref(null)
+const mobileContextLinkPlatformChannel = shallowRef(null)
 const mobileContextActions = shallowRef(null)
 const mobileContextMenuTarget = shallowRef(getFullscreenLayer() ?? document.body)
 // Android's rotation fullscreen is a popover in the watch layout, which, unlike
@@ -1467,7 +1488,11 @@ let mobileContextReturnFocus = null
 function setMobileContextTriggerExpanded(trigger, expanded) {
   if (trigger?.matches('[aria-expanded], [aria-haspopup]')) trigger.setAttribute('aria-expanded', String(expanded))
 }
+/** Counts link menu requests, so one that loaded after another menu opened is dropped */
+let mobileLinkContextRequest = 0
 async function openMobileContextActions(menu) {
+  // A link menu still loading would replace this one.
+  mobileLinkContextRequest++
   if (!mobileContextActions.value) {
     mobileContextTrigger = menu.trigger ?? null
     setMobileContextTriggerExpanded(mobileContextTrigger, true)
@@ -1475,6 +1500,7 @@ async function openMobileContextActions(menu) {
   }
   mobileContextMenuPath.value = []
   mobileContextLink.value = null
+  mobileContextLinkPlatformChannel.value = null
   mobileContextActions.value = menu
   await nextTick()
   focusMobileLinkActions()
@@ -1496,7 +1522,7 @@ function rememberMobileContextFocus() {
 /** A TV remote starts on the first action, as it has no other way to point at one. */
 function focusMobileLinkActions() {
   const sheet = mobileLinkActionsRef.value
-  const target = (television.value && sheet?.querySelector('button:enabled')) || sheet
+  const target = (television.value && sheet?.querySelector('button:enabled:not(.bottomSheetHandle)')) || sheet
   target?.focus({ preventScroll: true })
 }
 /** @param {CustomEvent} event */
@@ -1504,15 +1530,10 @@ function handleOpenMobileContextMenu(event) {
   openMobileContextActions(event.detail)
 }
 const mobileLinkActionsPromptId = useId()
-const mobileLinkActionsRef = useTemplateRef('mobileLinkActionsRef')
-const {
-  startDrag: startMobileContextDrag, moveTouch: moveMobileContextTouch, filterClick: filterMobileContextClick,
-  updateScrollAction: updateMobileContextScrollAction,
-  enter: enterMobileContextSheet, leave: leaveMobileContextSheet
-} = useBottomSheetDismiss(mobileLinkActionsRef, closeMobileLinkActions, {
-  canDismissOnBack: () => mobileContextMenuStack.value.length === 1,
-  submenu: { getElement: () => mobileLinkActionsScrollRef.value, back: backMobileContextMenu }
-})
+const mobileContextSheetRef = useTemplateRef('mobileContextSheetRef')
+const mobileLinkActionsRef = computed(() => mobileContextSheetRef.value?.sheet ?? null)
+const canDismissMobileContextMenu = () => mobileContextMenuStack.value.length === 1
+const mobileContextSubmenu = { getElement: () => mobileLinkActionsScrollRef.value, back: backMobileContextMenu }
 const mobileLinkActionsScrollRef = useTemplateRef('mobileLinkActionsScrollRef')
 const mobileLinkActionsContentRef = useTemplateRef('mobileLinkActionsContentRef')
 watch(mobileLinkActionsContentRef, (content, _, onCleanup) => {
@@ -1550,7 +1571,7 @@ const mobileContextLinkCanOpenInTab = computed(() => {
   const href = mobileContextLink.value?.href ?? ''
   return href.startsWith(`${window.location.href.split('#')[0]}#`) ||
     /^https?:\/\/(?:www\.|m\.)?(?:youtube\.com|youtu\.be)\//.test(href) ||
-    getLinkedPlatformChannel(href) !== null
+    mobileContextLinkPlatformChannel.value !== null
 })
 const mobileContextLinkCopyUrl = computed(() => {
   const href = mobileContextLink.value?.href
@@ -1637,6 +1658,7 @@ let removeLibraryNoticesListener = null
 let removeOpenUrlListener = null
 let stopTitlingUnloadedTabs = null
 let removeRoutePreloadIntent = null
+let removeClickedLinkTracking = null
 let removeVideoPrefetchIntent = null
 let stopPlayerScriptRefresh = null
 let removeFocusClearance = null
@@ -1686,7 +1708,9 @@ function scheduleIdleStartupWork() {
   const run = () => {
     idleStartupWorkId = null
     preloadUtilityRoutes()
-    prewarmCommonDecodingInfo()
+    import('./helpers/player/decodingInfoCache')
+      .then(({ prewarmCommonDecodingInfo }) => prewarmCommonDecodingInfo())
+      .catch(() => {})
     const shakaLocale = new Map(process.env.SHAKA_LOCALE_MAPPINGS).get(locale.value) ?? 'en'
     if (!process.env.SHAKA_LOCALES_PREBUNDLED?.includes(shakaLocale) &&
       !Object.hasOwn(store.state.player.cachedPlayerLocales, shakaLocale)) {
@@ -1694,19 +1718,33 @@ function scheduleIdleStartupWork() {
     }
     if (process.env.SUPPORTS_LOCAL_API) {
       stopPlayerScriptRefresh ??= startPlayerScriptRefresh({
+        // Android can keep the page visible for a background refresh.
         shouldRefresh: () => store.getters.getBackendPreference === 'local' && getConnectionState() !== 'offline' &&
-          !document.hidden,
+          !isAppHidden(),
         refresh: () => import('./helpers/api/local').then(({ prepareLocalPlayerScript }) => prepareLocalPlayerScript())
       })
     }
     if (isCapacitor) prewarmTabOrganizer()
     // Chromium starts polling gamepads as soon as a page listens for them,
     // which blocks this thread until the main process has set that up.
-    const startGamepadNavigation = () => initializeGamepadNavigation({
-      onBack: handleGamepadBack,
-      onNavigate: () => store.dispatch('showOutlines'),
-      onPlayPause: handleGamepadPlayPause,
-    })
+    const startGamepadNavigation = () => {
+      let stopped = false
+      let cleanup = null
+      loadGamepadNavigation()
+        .then(({ initializeGamepadNavigation }) => {
+          if (stopped || appUnmounted) return
+          cleanup = initializeGamepadNavigation({
+            onBack: handleGamepadBack,
+            onNavigate: () => store.dispatch('showOutlines'),
+            onPlayPause: handleGamepadPlayPause,
+          })
+        })
+        .catch(error => console.error('Failed to initialize gamepad navigation', error))
+      return () => {
+        stopped = true
+        cleanup?.()
+      }
+    }
     removeGamepadNavigation = process.env.IS_CAPACITOR && !process.env.IS_IOS
       ? whileAndroidGamepadConnected(startGamepadNavigation)
       : startGamepadNavigation()
@@ -1769,7 +1807,11 @@ const MANAGED_TOOL_UPDATES_KEY = 'managedToolUpdatedAt'
  * @param {('yt-dlp' | 'ffmpeg')[] | null} requestedUpdates
  */
 async function initializeManagedExternalSoftware(requestedUpdates = null) {
-  if (!supportsYtDlp || ytDlp.isBundledIosRuntime) {
+  if (!supportsYtDlp) {
+    return
+  }
+  const { ytDlp } = await loadYtDlp()
+  if (ytDlp.isBundledIosRuntime) {
     return
   }
 
@@ -2056,6 +2098,7 @@ function forgetOutdatedYtDlpNotice() {
  * @param {('yt-dlp' | 'ffmpeg' | 'ffprobe')[]} skippedBinaries installed this run, or offered by another prompt
  */
 async function notifyAboutManagedExternalSoftwareUpdates(skippedBinaries) {
+  const { ytDlp } = await import('./helpers/ytDlp')
   await initializeNetworkRecovery().run('managed-tools', async () => {})
   const candidates = []
   if ((isCapacitor || store.getters.getYtDlpSource === 'managed') && !skippedBinaries.includes('yt-dlp')) {
@@ -2179,6 +2222,7 @@ onMounted(async () => {
   // video, channel, playlist or hashtag in it.
   document.addEventListener('click', handleClick)
   document.addEventListener('auxclick', handleAuxClick)
+  if (usesLogicalTabs) removeClickedLinkTracking = trackClickedLinks()
   removeFocusClearance = installFocusClearance(document)
   removeRoutePreloadIntent = installRoutePreloadIntent({
     preload: path => {
@@ -2200,15 +2244,6 @@ onMounted(async () => {
     })
   }
   let tabsReady = Promise.resolve()
-  if (supportsYtDlp) {
-    removeYtDlpBinaryUpdatedListener = ytDlp.addYtDlpBinaryUpdatedListener(() => {
-      // Covers updates started from the settings too. A managed yt-dlp is current after one.
-      forgetOutdatedYtDlpNotice()
-      import('./helpers/player/ytDlpPlayback')
-        .then(({ invalidateAllYtDlpPlaybackSources }) => invalidateAllYtDlpPlaybackSources())
-        .catch(error => console.error('Failed to invalidate yt-dlp playback sources', error))
-    })
-  }
 
   if (isElectron) {
     // Another window's recovery run may have changed the IP address too
@@ -2233,38 +2268,29 @@ onMounted(async () => {
     )
   }
 
-  const settingsReady = store.dispatch('grabUserSettings').then(async tutorialState => {
-    await Promise.all([
-      isAndroid ? handleRestoredAndroidAppData(store) : Promise.resolve(),
-      isCapacitor
-        ? store.dispatch('loadAndroidProxySettings').catch(() => {
-            showToast({
-              message: t('Settings.Proxy Settings["Error getting network information. Is your proxy configured properly?"]'),
-              icon: ['fas', 'circle-exclamation'],
-            })
-          })
-        : Promise.resolve(),
-    ])
+  // Start reading profiles in parallel with startup settings; queue seen marks
+  // right after findStartupSettings so the small settings read finishes first
+  // while seen marks overlap with settings processing.
+  if (typeof DBProfileHandlers !== 'undefined') DBProfileHandlers.prefetchAll?.()
+  const deferSeenMarks = typeof DBSettingHandlers.findStartupSettings === 'function'
+  const settingsReady = store.dispatch('grabUserSettings', { deferSeenMarks }).then(async tutorialState => {
     removeInternetConnectivitySettingsListener = store.watch(
       () => store.getters.getInternetConnectivityChecks,
       enabled => initializeNetworkRecovery().setInternetChecksEnabled(enabled),
       { immediate: true, flush: 'sync' }
     )
-    removeAndroidYtDlpSettingsListener = initializeCapacitorYtDlp()
     return tutorialState
   })
+  DBSettingHandlers.prefetchSeenMarks?.()
   let capacitorIntegrationsReady = Promise.resolve()
   if (isCapacitor) {
     tabsReady = settingsReady.then(() => capacitorTabService.initialize(route))
-    // Start registering Capacitor listeners as soon as tabs are ready, in
-    // parallel with profiles and library loading.
-    capacitorIntegrationsReady = tabsReady.then(() => (
-      enableCapacitorIntegrations().then(cleanup => {
-        removeCapacitorIntegrationListeners = cleanup
-      })
-    ))
-    removeCapacitorTabPreviews = initializeCapacitorTabPreviews(store, computed(() => pageSwipe.value || organizerSwipeActive.value || organizerPrewarming.value), tabsReady, tabId => navigation.isTabLoading(tabId))
-    removeCapacitorTabAvatars = initializeCapacitorTabAvatars(store, tabsReady)
+    startupTabsReady = tabsReady
+    // Register native listeners and read the launch URL right away so their
+    // bridge round-trips overlap with settings and tabs initialization.
+    capacitorIntegrationsReady = enableCapacitorIntegrations().then(cleanup => {
+      removeCapacitorIntegrationListeners = cleanup
+    })
   }
   // A failed load is no empty catalog, so it repairs no theme selections.
   const customThemesReady = loadCustomThemes().catch((error) => {
@@ -2296,18 +2322,101 @@ onMounted(async () => {
     // Watch stats load with the settings, before the profiles.
     if (store.getters.getEnableWatchStats) store.dispatch('grabWatchStats')
   })
+  const seenMarksReady = dataScopeReady.then(() => {
+    // Separate profiles loaded their own seen marks in dataScopeReady above, and
+    // platforms without findStartupSettings already loaded them with settings.
+    if (!deferSeenMarks || getDataScope() !== null) return true
+    // Seen-mark writes merge in the datastore, so the app shows without them.
+    return store.dispatch('grabSubscriptionSeenMarks').catch((error) => {
+      console.error(error)
+      store.dispatch('markDataScopeIncomplete', null)
+      return false
+    })
+  })
   dataScopeReady.then(() => {
     dataScopeApplied = true
     // A switch during startup loads the data of the profile switched to now.
     store.dispatch('loadDataScope')
   })
-  // The library needs only settings (history retention) and profiles
-  // (subscriptions). Load it during the remaining startup work instead of after.
-  const libraryReady = Promise.all([
-    dataScopeReady.then(() => Promise.all([store.dispatch('grabHistory'), store.dispatch('grabAllPlaylists')])),
-    profilesReady.then(() => {
-      if (process.env.IS_ELECTRON) store.dispatch('setupProfileListenerToSyncWindows')
-      return store.dispatch('grabAllSubscriptions')
+  // The page the app opens with. A tab at `/` opens the landing page.
+  const getInitialPath = () => {
+    const path = (usesLogicalTabs ? store.getters.getActiveTab?.route : route)?.path ?? ''
+    return path === '/' ? landingPage.value : path
+  }
+  const subscriptionsReady = Promise.all([profilesReady, seenMarksReady, tabsReady]).then(() => {
+    if (process.env.IS_ELECTRON) store.dispatch('setupProfileListenerToSyncWindows')
+    const path = getInitialPath()
+    // Pages without the subscription feed open with the startup snapshot, and
+    // feed pages when it holds what they show.
+    const canUseSnapshot = FEEDLESS_LANDING_PAGES.has(path) ||
+      ((path === '/subscriptions' || path === '/home') &&
+        (store.getters.getCurrentSubTab === 'new' ||
+          (store.getters.getActiveProfile?._id === MAIN_PROFILE_ID && store.getters.getActiveSubscriptionGroup === null)))
+    return store.dispatch('grabAllSubscriptions', { useStartupSnapshot: canUseSnapshot })
+  })
+  // Signs restored app data out of sync before any sync can start, without
+  // holding up the first paint.
+  if (isAndroid) holdSyncServerUntil(settingsReady.then(() => handleRestoredAndroidAppData(store)))
+  const initialRouteCheck = Promise.all([tabsReady, settingsReady]).then(() => {
+    const path = getInitialPath()
+    // Other pages show before the history and playlists load. They read the
+    // records of the videos they show through the videoId index meanwhile,
+    // which Electron's datastores lack, and Electron reads both quickly.
+    const canDeferLibrary = typeof DBHistoryHandlers.findByVideoIds === 'function'
+    const needsHistory = !canDeferLibrary || pathNeedsHistory(path)
+    if (!needsHistory) store.commit('setHistoryDeferred', true)
+    const hasVisiblePinnedPlaylists = !(isCapacitor && !capacitorTabletLayout.value && !tvLayout.value) &&
+      store.getters.getPinnedPlaylistIds.length > 0
+    const needsPlaylists = !canDeferLibrary || pathNeedsPlaylists(path) || hasVisiblePinnedPlaylists
+    if (!needsPlaylists) store.commit('setPlaylistsDeferred', true)
+    if (isCapacitor && supportsYtDlp && (path.startsWith('/watch') || path === '/home')) {
+      import('./startup/ytDlpDownloads')
+        .then(({ startYtDlpDownloads }) => startYtDlpDownloads(store, i18n))
+        .catch(error => console.warn('Could not load download history', error))
+    }
+    return { path, needsHistory, needsPlaylists }
+  })
+  const initialLibraryReady = Promise.all([
+    subscriptionsReady,
+    seenMarksReady,
+    initialRouteCheck.then(async ({ path, needsHistory, needsPlaylists }) => {
+      const blocking = []
+      if (needsHistory) {
+        blocking.push(dataScopeReady.then(() => store.dispatch('grabHistory')))
+      } else if (path === '/subscriptions') {
+        blocking.push(Promise.all([subscriptionsReady, seenMarksReady]).then(() => {
+          // Seed historyCacheById for candidate new videos and the newest cached
+          // feed videos via the videoId index (<2ms) so watched indicators and
+          // New-feed filtering are accurate on frame 1 before full history loads.
+          const seenVideos = store.getters.getSubscriptionSeenVideos?.byId
+          const cache = toRaw(store.state.subscriptionCache.videoCache)
+          const candidateIds = new Set()
+          const recent = []
+          for (const channel of Object.values(cache)) {
+            const list = toRaw(channel?.videos)
+            if (!Array.isArray(list)) continue
+            for (let i = 0; i < list.length; i++) {
+              const video = list[i]
+              const id = video?.videoId
+              if (!id) continue
+              if (video.isNewInSubscriptionFeed === true && !seenVideos?.has(id)) {
+                candidateIds.add(id)
+              }
+              if (i < 3 && typeof video.published === 'number') {
+                recent.push([video.published, id])
+              }
+            }
+          }
+          if (recent.length > 0) {
+            recent.sort((a, b) => b[0] - a[0])
+            for (let i = 0; i < Math.min(40, recent.length); i++) candidateIds.add(recent[i][1])
+          }
+          if (candidateIds.size === 0) return true
+          return store.dispatch('grabHistoryForVideoIds', [...candidateIds])
+        }))
+      }
+      if (needsPlaylists) blocking.push(dataScopeReady.then(() => store.dispatch('grabAllPlaylists')))
+      await Promise.all(blocking)
     }),
   ])
   tabsReady.then(() => {
@@ -2352,7 +2461,23 @@ onMounted(async () => {
     updateTheme()
   })
   appearanceSettingsReady = true
-  updateTheme()
+  const initialTheme = baseTheme.value === 'system'
+    ? (systemUsesDarkTheme.value ? store.getters.getSystemDarkTheme : store.getters.getSystemLightTheme)
+    : baseTheme.value
+  const needsDynamicColors = isCapacitor && !process.env.IS_IOS && (
+    initialTheme === 'dynamic' ||
+    (MATERIAL_THEME_VALUES.includes(initialTheme) && store.getters.getMaterialSeedColor === MATERIAL_SYSTEM_SEED) ||
+    (SIGNAL_THEME_VALUES.includes(initialTheme) && store.getters.getSignalAccentColor === MATERIAL_SYSTEM_SEED)
+  )
+  if (needsDynamicColors) {
+    await initializeAndroidDynamicColors().catch(error => {
+      console.error('Failed to load initial Android dynamic colors:', error)
+    })
+  }
+  if (MATERIAL_THEME_VALUES.includes(initialTheme)) {
+    await ensureMaterialThemeLoaded()
+  }
+  updateTheme({ cacheAppearance: false })
   if (store.getters.getTrayIconPreset !== 'theme') refreshTrayIcon()
   if (store.getters.getAppIconPreset !== 'theme') refreshAppIcon()
 
@@ -2380,6 +2505,27 @@ onMounted(async () => {
     })
   }, { immediate: true })
 
+  // Syncs with other windows, the sync server, and accounts once the library is read.
+  const startLibraryServices = () => {
+    if (appUnmounted) return
+    if (process.env.IS_ELECTRON) {
+      store.dispatch('setupListenersToSyncWindows')
+    }
+    store.dispatch('initializeSyncServer').catch(error => {
+      console.error('Initial sync server sync failed', error)
+    })
+    if (supportsYouTubeAccount) {
+      import('./helpers/youtube-sync')
+        .then(({ startYouTubeSync }) => { if (!appUnmounted) startYouTubeSync() })
+        .catch(error => console.error('Failed to start YouTube sync', error))
+    }
+    if (supportsYtDlp) {
+      import('./helpers/twitchFollowSync')
+        .then(({ startTwitchFollowSync }) => { if (!appUnmounted) startTwitchFollowSync() })
+        .catch(error => console.error('Failed to start Twitch sync', error))
+    }
+  }
+
   profilesReady.then(async (hasExistingProfiles) => {
     const hasExistingInstallation = tutorialState.hasExistingSettings === true || hasExistingProfiles === true
       ? true
@@ -2396,8 +2542,6 @@ onMounted(async () => {
       setLastUsedVersion(packageDetails.version, tutorialState.lastUsedVersion)
     }
 
-    const searchHistoryReady = dataScopeReady.then(() => store.dispatch('grabSearchHistoryEntries'))
-
     if (process.env.IS_ELECTRON) {
       removeOpenUrlListener = enableOpenUrl()
       stopTitlingUnloadedTabs = titleUnloadedTabsFromSavedData()
@@ -2407,28 +2551,37 @@ onMounted(async () => {
         .onConfirmMultipleAction(handleConfirmMultipleTabsActionRequest)
     }
 
-    await Promise.all([libraryReady, capacitorIntegrationsReady])
+    // Desktop reads the whole library before showing the app, so it starts the
+    // services that use it then, as other windows' changes wait for it.
+    const searchHistoryReady = process.env.IS_ELECTRON
+      ? dataScopeReady.then(() => store.dispatch('grabSearchHistoryEntries'))
+      : null
+    await Promise.all([initialLibraryReady, capacitorIntegrationsReady])
+    // A launch link may have opened a page that shows what startup deferred,
+    // including another one while those reads ran.
+    for (;;) {
+      const shownPath = getInitialPath()
+      const reads = [
+        store.state.history.historyDeferred && pathNeedsHistory(shownPath) ? 'ensureHistoryLoaded' : null,
+        store.state.playlists.playlistsDeferred && pathNeedsPlaylists(shownPath) ? 'ensurePlaylistsLoaded' : null,
+      ].filter(read => read !== null)
+      if (reads.length === 0) break
+      // A failed read stays deferred, and the page loads it again after the splash.
+      const results = await Promise.allSettled(reads.map(read => store.dispatch(read)))
+      for (const result of results) {
+        if (result.status === 'rejected') console.error(result.reason)
+      }
+      if (results.some(result => result.status === 'rejected')) break
+    }
     if (process.env.IS_ELECTRON) {
       // The preload holds back other windows' changes until the app listens,
       // then passes on those that the reads above do not contain.
       await searchHistoryReady
-      store.dispatch('setupListenersToSyncWindows')
-    }
-    store.dispatch('initializeSyncServer').catch(error => {
-      console.error('Initial sync server sync failed', error)
-    })
-    if (supportsYouTubeAccount) {
-      import('./helpers/youtube-sync')
-        .then(({ startYouTubeSync }) => { if (!appUnmounted) startYouTubeSync() })
-        .catch(error => console.error('Failed to start YouTube sync', error))
-    }
-    if (supportsYtDlp) {
-      import('./helpers/twitchFollowSync')
-        .then(({ startTwitchFollowSync }) => { if (!appUnmounted) startTwitchFollowSync() })
-        .catch(error => console.error('Failed to start Twitch sync', error))
+      startLibraryServices()
     }
 
     dataReady.value = true
+    cacheNextStartupAppearance()
 
     if (process.env.IS_ELECTRON) {
       // Prompts teleport into .app, which renders once data is ready.
@@ -2438,21 +2591,80 @@ onMounted(async () => {
       })
     }
 
-    // Setting it up takes a while with many subscriptions, and the splash waits
-    // for the main thread to reveal the app.
-    whenStartupSplashHidden(startSubscriptionAutoRefresh)
+    // Hydrate the remaining library data and start background services once
+    // the startup splash has uncovered the app, keeping the reveal smooth.
+    whenStartupSplashHidden(async () => {
+      if (appUnmounted) return
+      // Desktop read its whole library before the first paint.
+      if (process.env.IS_ELECTRON) startSubscriptionAutoRefresh()
+      // Start the deferred reads first: until they finish, writes to the
+      // history and playlists wait for them, and sync and refreshes don't start.
+      const fullLibraryReady = Promise.allSettled([
+        initialLibraryReady,
+        subscriptionsReady.then(() => store.dispatch('ensureFullSubscriptionCacheLoaded')),
+        dataScopeReady.then(() => store.dispatch('ensureHistoryLoaded')),
+        dataScopeReady.then(() => store.dispatch('ensurePlaylistsLoaded')),
+        searchHistoryReady ?? dataScopeReady.then(() => store.dispatch('grabSearchHistoryEntries')),
+      ])
+      // Start the services even when a read failed: syncs, refreshes, and
+      // writes read what is still missing again and stop while it is.
+      fullLibraryReady.then(results => {
+        for (const result of results) {
+          if (result.status === 'rejected') console.error('Failed to load the library', result.reason)
+        }
+        if (appUnmounted) return
+        if (!process.env.IS_ELECTRON) startLibraryServices()
+        startSubscriptionAutoRefresh()
+        startBackgroundMonitors()
+      })
+      scheduleIdleStartupWork()
+      initializeManagedExternalSoftware().catch(error => console.error('Failed to initialize managed external software', error))
+      if (supportsYtDlp) {
+        import('./helpers/ytDlp').then(({ initializeCapacitorYtDlp, ytDlp }) => {
+          if (appUnmounted) return
+          removeYtDlpBinaryUpdatedListener = ytDlp.addYtDlpBinaryUpdatedListener(() => {
+            // Covers updates started from the settings too. A managed yt-dlp is current after one.
+            forgetOutdatedYtDlpNotice()
+            import('./helpers/player/ytDlpPlayback')
+              .then(({ invalidateAllYtDlpPlaybackSources }) => invalidateAllYtDlpPlaybackSources())
+              .catch(error => console.error('Failed to invalidate yt-dlp playback sources', error))
+          })
+          removeAndroidYtDlpSettingsListener = initializeCapacitorYtDlp()
+        }).catch(error => console.error('Failed to initialize yt-dlp integration', error))
+      }
+      if (isCapacitor) {
+        Promise.all([
+          import('./tabs/capacitorTabPreviews'),
+          import('./tabs/capacitorTabAvatars')
+        ]).then(([{ initializeCapacitorTabPreviews }, { initializeCapacitorTabAvatars }]) => {
+          if (appUnmounted) return
+          removeCapacitorTabPreviews = initializeCapacitorTabPreviews(store, computed(() => pageSwipe.value || organizerSwipeActive.value || organizerPrewarming.value), tabsReady, tabId => navigation.isTabLoading(tabId))
+          removeCapacitorTabAvatars = initializeCapacitorTabAvatars(store, tabsReady)
+        }).catch(error => console.error('Failed to initialize mobile tab previews', error))
+        initializeHapticFeedback(store)
+        capacitorPullToRefreshSetup = initializeCapacitorPullToRefresh()
+          .catch(error => console.error('Failed to initialize pull to refresh', error))
+        store.dispatch('loadAndroidProxySettings').catch(() => {
+          showToast({
+            message: t('Settings.Proxy Settings["Error getting network information. Is your proxy configured properly?"]'),
+            icon: ['fas', 'circle-exclamation'],
+          })
+        })
+        try {
+          removeAndroidIncomingShare = await initializeAndroidIncomingShare(handleSharedText)
+          // Loaded later, as it includes the link parsers and the playlist and download code.
+          const removeActions = appUnmounted
+            ? null
+            : await import('./helpers/appShareActions').then(({ initializeAppShareActions }) => initializeAppShareActions(handleSharedText))
+          if (appUnmounted) removeActions?.()
+          else removeShareActions = removeActions
+        } catch (error) {
+          console.error('Failed to initialize incoming shares', error)
+        }
+      }
+    })
 
     await nextTick()
-    // Startup prompts teleport into .app, which only exists after dataReady renders.
-    if (isCapacitor) {
-      removeAndroidIncomingShare = await initializeAndroidIncomingShare(handleSharedText)
-      // Loaded later, as it includes the link parsers and the playlist and download code.
-      const removeActions = appUnmounted
-        ? null
-        : await import('./helpers/appShareActions').then(({ initializeAppShareActions }) => initializeAppShareActions(handleSharedText))
-      if (appUnmounted) removeActions?.()
-      else removeShareActions = removeActions
-    }
     if (showAutoSyncNotice) {
       showAutoSyncNoticeOnce(release => {
         const dismissNotice = () => {
@@ -2489,14 +2701,7 @@ onMounted(async () => {
     }
     if (runningUnderArm64Translation) showArm64TranslationNotice()
     if (outdatedWebViewVersion !== null) showOutdatedWebViewNotice()
-    scheduleIdleStartupWork()
-    if (isCapacitor) {
-      initializeHapticFeedback(store)
-      capacitorPullToRefreshSetup = initializeCapacitorPullToRefresh()
-        .catch(error => console.error('Failed to initialize pull to refresh', error))
-    }
     if (tutorialPending) store.commit('setTutorialStep', 0)
-    initializeManagedExternalSoftware().catch(error => console.error('Failed to initialize managed external software', error))
 
     setTimeout(() => {
       checkForNewUpdates()
@@ -2527,7 +2732,10 @@ onMounted(async () => {
     window.addEventListener('opentubex:hardware-keyboard', handleHardwareKeyboardChange)
     if (process.env.IS_IOS) removeIosContextMenu = installIosContextMenu(document)
     document.addEventListener('contextmenu', handleMobileLinkContextMenu, true)
-    hardwareKeyboardAttached.value = await getAndroidHardwareKeyboardState()
+    whenStartupSplashHidden(async () => {
+      if (appUnmounted) return
+      hardwareKeyboardAttached.value = await getAndroidHardwareKeyboardState()
+    })
   }
   document.addEventListener('keyup', handleKeyboardShortcutKeyup)
   document.addEventListener('mousedown', handleMouseDown)
@@ -2536,13 +2744,20 @@ onMounted(async () => {
   window.addEventListener('blur', cancelTabSwitcher)
   if (process.env.IS_ELECTRON) {
     removeOpenTabOrganizerListener = window.ftElectron.tabs.onOpenOrganizer(openTabOrganizer)
+    contextMenuMounted.value = true
   }
-  rssFeedAutoRefresh.start()
-  platformFeedAutoRefresh.start()
+  whenStartupSplashHidden(() => {
+    if (!appUnmounted) {
+      contextMenuMounted.value = true
+      toastMounted.value = true
+    }
+  })
 })
 
 onBeforeUnmount(() => {
+  removeShowToastListener?.()
   appUnmounted = true
+  ToastEventBus.removeEventListener('toast-open', mountToastOnDemand)
   cancelPageSwipe()
   removeShimmerVisibility?.()
   removeInternetConnectivitySettingsListener?.()
@@ -2574,8 +2789,10 @@ onBeforeUnmount(() => {
   cancelWatchSideNavTransitionReset()
   subscriptionAutoRefresh?.stop()
   subscriptionAutoRefreshScope?.stop()
-  rssFeedAutoRefresh.stop()
-  platformFeedAutoRefresh.stop()
+  rssFeedAutoRefresh?.stop()
+  rssFeedAutoRefreshScope?.stop()
+  platformFeedAutoRefresh?.stop()
+  platformFeedAutoRefreshScope?.stop()
   stopTwitchLiveNotifications?.()
   stopRemovedVideoChecks?.()
   stopChannelIndexCrawler?.()
@@ -2611,6 +2828,7 @@ onBeforeUnmount(() => {
   removeOpenUrlListener?.()
   stopTitlingUnloadedTabs?.()
   removeRoutePreloadIntent?.()
+  removeClickedLinkTracking?.()
   removeVideoPrefetchIntent?.()
   stopPlayerScriptRefresh?.()
   removeFocusClearance?.()
@@ -2661,7 +2879,9 @@ watch([
     }
   }
   await nextTick()
-  if (!cancelled) revealStartupSplash()
+  if (!cancelled) {
+    revealStartupSplash()
+  }
 }, { flush: 'post' })
 
 watch(presentedTabId, async (tabId, previousTabId) => {
@@ -2748,8 +2968,10 @@ function startSubscriptionAutoRefresh() {
     .catch(error => console.error('Failed to start subscription auto refresh', error))
   return subscriptionAutoRefreshPromise
 }
-const rssFeedAutoRefresh = useRssFeedAutoRefresh(dataReady)
-const platformFeedAutoRefresh = usePlatformFeedAutoRefresh(dataReady)
+let rssFeedAutoRefresh = null
+let rssFeedAutoRefreshScope = null
+let platformFeedAutoRefresh = null
+let platformFeedAutoRefreshScope = null
 // Starts once the followed channels and the notification settings have loaded
 let stopTwitchLiveNotifications = null
 let stopCommentReplyNotifications = null
@@ -2758,8 +2980,31 @@ let stopAndroidNotificationSuppressions = null
 let stopRemovedVideoChecks = null
 let stopChannelIndexCrawler = null
 let stopInactiveChannelNotifications = null
-watch(dataReady, (ready) => {
-  if (ready && stopInactiveChannelNotifications === null) {
+function startBackgroundMonitors() {
+  if (appUnmounted) return
+  if (rssFeedAutoRefresh === null) {
+    rssFeedAutoRefresh = { stop: () => {} }
+    import('./composables/useRssFeedAutoRefresh')
+      .then(({ useRssFeedAutoRefresh }) => {
+        if (appUnmounted) return
+        rssFeedAutoRefreshScope = effectScope()
+        rssFeedAutoRefresh = rssFeedAutoRefreshScope.run(() => useRssFeedAutoRefresh(dataReady))
+        rssFeedAutoRefresh.start()
+      })
+      .catch(error => console.error('Failed to start RSS feed auto refresh', error))
+  }
+  if (platformFeedAutoRefresh === null) {
+    platformFeedAutoRefresh = { stop: () => {} }
+    import('./composables/usePlatformFeedAutoRefresh')
+      .then(({ usePlatformFeedAutoRefresh }) => {
+        if (appUnmounted) return
+        platformFeedAutoRefreshScope = effectScope()
+        platformFeedAutoRefresh = platformFeedAutoRefreshScope.run(() => usePlatformFeedAutoRefresh(dataReady))
+        platformFeedAutoRefresh.start()
+      })
+      .catch(error => console.error('Failed to start platform feed auto refresh', error))
+  }
+  if (stopInactiveChannelNotifications === null) {
     // Notifies about channels that stopped uploading, see helpers/inactiveChannelNotifications.js
     stopInactiveChannelNotifications = () => {}
     import('./helpers/inactiveChannelNotifications')
@@ -2768,8 +3013,15 @@ watch(dataReady, (ready) => {
       })
       .catch(error => console.error('Failed to start inactive channel notifications', error))
   }
-  if (ready && stopTwitchLiveNotifications === null) stopTwitchLiveNotifications = startTwitchLiveNotifications()
-  if (ready && stopChannelIndexCrawler === null) {
+  if (stopTwitchLiveNotifications === null) {
+    stopTwitchLiveNotifications = () => {}
+    import('./helpers/platformFeed')
+      .then(({ startTwitchLiveNotifications }) => {
+        if (!appUnmounted) stopTwitchLiveNotifications = startTwitchLiveNotifications()
+      })
+      .catch(error => console.error('Failed to start Twitch live notifications', error))
+  }
+  if (stopChannelIndexCrawler === null) {
     // Indexes the subscribed channels while the setting is on, see helpers/channelIndexCrawler.js
     stopChannelIndexCrawler = () => {}
     import('./helpers/channelIndexCrawler')
@@ -2778,7 +3030,7 @@ watch(dataReady, (ready) => {
       })
       .catch(error => console.error('Failed to start the channel indexer', error))
   }
-  if (ready && process.env.IS_ELECTRON && stopRemovedVideoChecks === null) {
+  if (process.env.IS_ELECTRON && stopRemovedVideoChecks === null) {
     // Checks the videos that disappeared from subscription feeds, see the main process' removedVideos.js
     stopRemovedVideoChecks = () => {}
     import('./helpers/removedVideos')
@@ -2787,10 +3039,10 @@ watch(dataReady, (ready) => {
       })
       .catch(error => console.error('Failed to start removed video checks', error))
   }
-  if (ready && stopAndroidNotificationSuppressions === null) {
+  if (stopAndroidNotificationSuppressions === null) {
     stopAndroidNotificationSuppressions = startAndroidNotificationSuppressions()
   }
-  if (ready && supportsNotificationHistory && stopCommentReplyNotifications === null && !commentReplyNotificationsLoading) {
+  if (supportsNotificationHistory && stopCommentReplyNotifications === null && !commentReplyNotificationsLoading) {
     commentReplyNotificationsLoading = true
     import('./helpers/commentReplyNotifications')
       .then(({ startCommentReplyNotifications }) => {
@@ -2802,7 +3054,7 @@ watch(dataReady, (ready) => {
         console.error('Failed to start comment reply notifications', error)
       })
   }
-}, { immediate: true })
+}
 
 /** @type {import('vue').ComputedRef<string>} */
 const baseTheme = computed(() => store.getters.getBaseTheme)
@@ -2833,17 +3085,20 @@ if (isCapacitor) {
     if (MATERIAL_THEME_VALUES.includes(theme) ||
       (SIGNAL_THEME_VALUES.includes(theme) && store.getters.getSignalAccentColor === MATERIAL_SYSTEM_SEED)) updateTheme()
   }
-  onMounted(async () => {
-    try {
-      dynamicColorsListener = await onAndroidDynamicColorsChanged(receiveColors)
-      if (disposed) {
-        await dynamicColorsListener?.remove()
-        return
+  onMounted(() => {
+    whenStartupSplashHidden(async () => {
+      if (disposed) return
+      try {
+        dynamicColorsListener = await onAndroidDynamicColorsChanged(receiveColors)
+        if (disposed) {
+          await dynamicColorsListener?.remove()
+          return
+        }
+        receiveColors(await getAndroidDynamicColors())
+      } catch (error) {
+        console.error('Failed to load Android dynamic colors:', error)
       }
-      receiveColors(await getAndroidDynamicColors())
-    } catch (error) {
-      console.error('Failed to load Android dynamic colors:', error)
-    }
+    })
   })
   onBeforeUnmount(() => {
     disposed = true
@@ -2941,18 +3196,22 @@ function refreshAppIcon() {
   }
 }
 
-function updateTheme() {
+function updateTheme({ cacheAppearance = true } = {}) {
   // Keep Android's cached native background until the saved theme is known.
   // Applying the store's temporary system default can otherwise flash white.
   if (isCapacitor && Capacitor.getPlatform() === 'android' && !appearanceSettingsReady) return
   const effectiveTheme = baseTheme.value === 'system'
     ? (systemUsesDarkTheme.value ? store.getters.getSystemDarkTheme : store.getters.getSystemLightTheme)
     : baseTheme.value
+  if (MATERIAL_THEME_VALUES.includes(effectiveTheme) && !isMaterialThemeLoaded()) {
+    ensureMaterialThemeLoaded().then(() => updateTheme({ cacheAppearance }))
+    return
+  }
   applyThemeToDocument(
     effectiveTheme, mainColor.value, secColor.value, findCustomTheme(effectiveTheme),
     store.getters.getMaterialSeedColor, store.getters.getSignalAccentColor
   )
-  cacheNextStartupAppearance()
+  if (cacheAppearance) cacheNextStartupAppearance()
   if (store.getters.getTrayIconPreset === 'theme') refreshTrayIcon()
   if (store.getters.getAppIconPreset === 'theme') refreshAppIcon()
   updateSystemBarsStyle()
@@ -2969,6 +3228,12 @@ function findCustomTheme(theme) {
 // appearance come from this cache.
 function cacheNextStartupAppearance() {
   if (!(isElectron || isCapacitor) || !appearanceSettingsReady) return
+  const lightTheme = baseTheme.value === 'system' ? store.getters.getSystemLightTheme : baseTheme.value
+  const darkTheme = baseTheme.value === 'system' ? store.getters.getSystemDarkTheme : baseTheme.value
+  if ((MATERIAL_THEME_VALUES.includes(lightTheme) || MATERIAL_THEME_VALUES.includes(darkTheme)) && !isMaterialThemeLoaded()) {
+    ensureMaterialThemeLoaded().then(() => cacheNextStartupAppearance())
+    return
+  }
   const appearance = (dark) => {
     const theme = baseTheme.value === 'system'
       ? (dark ? store.getters.getSystemDarkTheme : store.getters.getSystemLightTheme)
@@ -3380,14 +3645,22 @@ getAndroidTelevision().then(television => { if (television) handleRemoteUsed() }
 onBeforeUnmount(() => window.removeEventListener('opentubex:remote-used', handleRemoteUsed))
 useRootClass('appTelevision', television)
 let removeRemoteNavigation = null
+let remoteNavigationSession = 0
 watch(television, enabled => {
+  remoteNavigationSession++
+  const session = remoteNavigationSession
   removeRemoteNavigation?.()
   removeRemoteNavigation = null
   if (enabled) {
     store.dispatch('showOutlines')
-    removeRemoteNavigation = initializeRemoteNavigation({
-      onNavigate: () => store.dispatch('showOutlines'),
-    })
+    loadGamepadNavigation()
+      .then(({ initializeRemoteNavigation }) => {
+        if (appUnmounted || session !== remoteNavigationSession) return
+        removeRemoteNavigation = initializeRemoteNavigation({
+          onNavigate: () => store.dispatch('showOutlines'),
+        })
+      })
+      .catch(error => console.error('Failed to initialize remote navigation', error))
   }
 }, { immediate: true })
 onBeforeUnmount(() => removeRemoteNavigation?.())
@@ -3451,39 +3724,49 @@ const commandPaletteVideoSources = computed(() => ({
     if (videoId) store.commit('setPlayedQueueVideoId', videoId)
   },
 }))
-const commandPaletteCommands = computed(() => createCommandPaletteRegistry({
-  t,
-  tm: tmWithFallback,
-  locale: locale.value,
-  routePath: route.path,
-  store,
-  downloads: commandPaletteDownloads.value,
-  isElectron,
-  isCapacitor,
-  phoneLayout: phoneLayout.value,
-  hardwareKeyboardAttached: hardwareKeyboardAttached.value,
-  navigate: navigateFromCommandPalette,
-  openSettingsSection,
-  openSettingsSearchResult,
-  openSettingsView,
-  goHistory: goHistoryFromCommandPalette,
-  openFindbar,
-  focusSearch: focusSearchFromCommandPalette,
-  showKeyboardShortcuts: () => store.dispatch('showKeyboardShortcutPrompt'),
-  createTab: () => store.dispatch('createTab', { makeActive: true }),
-  closeTabs: closeTabsFromCommandPalette,
-  reloadTabs: reloadTabsFromCommandPalette,
-  runShortcut: runShortcutFromCommandPalette,
-  createWindow: createWindowFromCommandPalette,
-  routeAvailable: path => availableRoutePaths.has(path),
-  supportsLocalApi: !!process.env.SUPPORTS_LOCAL_API,
-  isMac: process.platform === 'darwin',
-  isLinuxWayland: isLinuxWayland.value,
-  supportsAutoPictureInPictureMinimize: supportsAutoPictureInPictureMinimize.value,
-}))
+const commandPaletteCommands = computed(() => {
+  if (!commandPaletteOpen.value || createCommandPaletteRegistryRef.value === null) return []
+  return createCommandPaletteRegistryRef.value({
+    t,
+    tm: tmWithFallback,
+    locale: locale.value,
+    routePath: route.path,
+    store,
+    downloads: commandPaletteDownloads.value,
+    isElectron,
+    isCapacitor,
+    phoneLayout: phoneLayout.value,
+    hardwareKeyboardAttached: hardwareKeyboardAttached.value,
+    navigate: navigateFromCommandPalette,
+    openSettingsSection,
+    openSettingsSearchResult,
+    openSettingsView,
+    goHistory: goHistoryFromCommandPalette,
+    openFindbar,
+    focusSearch: focusSearchFromCommandPalette,
+    showKeyboardShortcuts: () => store.dispatch('showKeyboardShortcutPrompt'),
+    createTab: () => store.dispatch('createTab', { makeActive: true }),
+    closeTabs: closeTabsFromCommandPalette,
+    reloadTabs: reloadTabsFromCommandPalette,
+    runShortcut: runShortcutFromCommandPalette,
+    createWindow: createWindowFromCommandPalette,
+    routeAvailable: path => availableRoutePaths.has(path),
+    supportsLocalApi: !!process.env.SUPPORTS_LOCAL_API,
+    isMac: process.platform === 'darwin',
+    isLinuxWayland: isLinuxWayland.value,
+    supportsAutoPictureInPictureMinimize: supportsAutoPictureInPictureMinimize.value,
+  })
+})
 
 function openCommandPalette() {
   if (showTutorial.value || (!commandPaletteOpen.value && isAnyPromptOpen.value)) return
+  if (createCommandPaletteRegistryRef.value === null) {
+    import('./helpers/commandPaletteRegistry')
+      .then(({ createCommandPaletteRegistry }) => {
+        createCommandPaletteRegistryRef.value = createCommandPaletteRegistry
+      })
+      .catch(error => console.error('Failed to load command palette registry', error))
+  }
   commandPaletteOpen.value = true
 }
 
@@ -3518,6 +3801,7 @@ async function playLibraryVideoFromCommandPalette(video, location) {
     await openExternalMediaInExternalPlayer(video, incognito)
     return
   }
+  await store.dispatch('ensureHistoryEntries', [video.videoId])
   const history = store.getters.getHistoryCacheById[video.videoId]
   const saveProgress = ['auto', 'semi-auto'].includes(store.getters.getWatchedProgressSavingMode)
   const opened = await openInExternalPlayer({
@@ -3558,7 +3842,11 @@ function playQueuedVideoFromCommandPalette(location) {
   return navigateFromCommandPalette(location)
 }
 
-function playDownloadedVideoFromCommandPalette(id, file) {
+async function playDownloadedVideoFromCommandPalette(id, file) {
+  const [{ ytDlp }, { playDownloadedFile, refreshDownloadRecords }] = await Promise.all([
+    import('./helpers/ytDlp'),
+    import('./helpers/downloadPlayback')
+  ])
   return playDownloadedFile(id, file, {
     refreshDownloads: () => refreshDownloadRecords(ytDlp, store),
     playNative: (id, path) => ytDlp.ytDlpPlayDownload(id, path),
@@ -3567,11 +3855,15 @@ function playDownloadedVideoFromCommandPalette(id, file) {
   })
 }
 
-function playDownloadFromHomeWidget(id) {
+async function playDownloadFromHomeWidget(id) {
+  const [{ ytDlp }, { playDownloadedFile, refreshDownloadRecords }] = await Promise.all([
+    import('./helpers/ytDlp'),
+    import('./helpers/downloadPlayback')
+  ])
   return playDownloadedFile(id, null, {
     refreshDownloads: () => refreshDownloadRecords(ytDlp, store),
     playNative: (id, path) => ytDlp.ytDlpPlayDownload(id, path),
-    navigate: openInternalPath,
+    navigate: ({ state, ...route }) => openInternalPath({ ...route, title: state?.tabTitle }),
     fileNotFound: () => showToast({ message: t('Downloads.File Not Found'), icon: ['fas', 'circle-exclamation'] }),
   })
 }
@@ -3716,7 +4008,9 @@ function getAndroidBackPreview() {
       : [{ inlineSize: getComputedStyle(drawer).inlineSize }, { inlineSize: 'var(--desktop-nav-rail-width)' }])
   }
   const target = getAndroidBackTarget()
-  const sheet = getAndroidBackSheet(target) ?? getAndroidBackSheet(target.closest?.('[data-bottom-sheet]'))
+  // FtMobileSheet's bottom sheets sit in a modal dialog, which is the target.
+  const bottomSheet = target.closest?.('[data-bottom-sheet]') ?? target.querySelector?.(':scope > .bottomSheetLayer > [data-bottom-sheet]')
+  const sheet = getAndroidBackSheet(bottomSheet) ?? getAndroidBackSheet(target)
   if (sheet && !target.classList.contains('compactSheet')) return sheet
   const popup = getAndroidBackPopup(target)
   if (popup) {
@@ -3921,12 +4215,17 @@ function handleKeyboardShortcuts(event) {
 
   if (matchesKeyboardShortcut(event, shortcuts.COPY_CURRENT_URL)) {
     event.preventDefault()
-    const link = getTabLink(new URL(window.location.href).hash.slice(1))
-    if (link) {
-      copyToClipboard(link.url, link.isYouTube
-        ? { messageOnSuccess: t('Share.YouTube URL copied to clipboard') }
-        : undefined)
+    const hash = new URL(window.location.href).hash.slice(1)
+    const copyLink = link => {
+      if (link) {
+        copyToClipboard(link.url, link.isYouTube
+          ? { messageOnSuccess: t('Share.YouTube URL copied to clipboard') }
+          : undefined)
+      }
     }
+    loadPlatformPageLinks()
+      .then(({ getTabLink }) => copyLink(getTabLink(hash)))
+      .catch(error => console.error('Failed to copy the page link', error))
     return
   }
 
@@ -4824,8 +5123,8 @@ function handleInternalLinkShortcut(event, link) {
   openInternalPath({
     path: destination.path,
     query: destination.query,
-    title: link.dataset.tabTitle || undefined,
-    avatar: link.dataset.tabAvatar || null,
+    title: getLinkTabTitle(link) ?? undefined,
+    avatar: getLinkTabAvatar(link),
     doCreateNewWindow: event.shiftKey,
     doCreateNewTab: !event.shiftKey,
     makeActive: isCtrlOrCmdClick,
@@ -4849,6 +5148,8 @@ function handleClick(event) {
   }
 }
 
+/** Ends a link menu request whose helpers are still loading, see `handleMobileLinkContextMenu` */
+
 async function handleMobileLinkContextMenu(event) {
   if (event.target instanceof Element && event.target.closest('.ft-list-video') && !event.target.closest('.channelName')) return
   const link = getEventLink(event)
@@ -4856,6 +5157,18 @@ async function handleMobileLinkContextMenu(event) {
 
   event.preventDefault()
   event.stopPropagation()
+  const request = ++mobileLinkContextRequest
+  const [
+    { getAppLinkUrl, getVideoLinkDetails, getVideoLinkMenuItems },
+    { getChannelLinkDetails, getChannelLinkMenuItems },
+    { findEnabledPlatformChannel }
+  ] = await Promise.all([
+    import('./helpers/youtube-link-context-menu'),
+    import('./helpers/channel-context-menu'),
+    import('./helpers/enabledPlatforms')
+  ])
+  // Navigating, closing, or another menu request while they loaded ends this one.
+  if (request !== mobileLinkContextRequest) return
   const video = getVideoLinkDetails(link)
   if (video) {
     // The video's commands include opening, copying and sharing its link
@@ -4874,6 +5187,7 @@ async function handleMobileLinkContextMenu(event) {
     ? { title: channel.name, actions: getChannelLinkMenuItems(channel, t, { copyLink: !channel.url }) }
     : null
   mobileContextLink.value = link
+  mobileContextLinkPlatformChannel.value = findEnabledPlatformChannel(link.href, { anyHost: false })
   await nextTick()
   focusMobileLinkActions()
 }
@@ -4895,11 +5209,13 @@ function closeOwnedMobileContextMenu(event) {
 watch(() => route.fullPath, closeMobileLinkActions)
 
 function closeMobileLinkActions() {
+  mobileLinkContextRequest++
   setMobileContextTriggerExpanded(mobileContextTrigger, false)
   mobileContextReturnFocus = mobileContextTrigger ?? mobileContextReturnFocus
   mobileContextTrigger = null
   mobileContextMenuPath.value = []
   mobileContextLink.value = null
+  mobileContextLinkPlatformChannel.value = null
   mobileContextActions.value = null
 }
 
@@ -4931,7 +5247,7 @@ function handleMobileContextKeydown(event) {
     }
     return
   }
-  const buttons = [...((forward || backward) ? row : sheet).querySelectorAll('button:enabled')]
+  const buttons = [...((forward || backward) ? row : sheet).querySelectorAll('button:enabled:not(.bottomSheetHandle)')]
   const index = focused ? buttons.indexOf(focused) : -1
   const step = event.key === 'ArrowUp' || backward ? -1 : 1
   const nextIndex = event.key === 'Home'
@@ -4989,6 +5305,9 @@ async function openMobileContextLink(newTab) {
   if (!link) return
 
   const href = link.href
+  // The channel name the sheet found for a link that doesn't name its page
+  const channelName = mobileContextActions.value?.title
+  const title = getLinkTabTitle(link) ?? channelName ?? undefined
   closeMobileLinkActions()
   const internalPrefix = `${window.location.href.split('#')[0]}#`
   if (href.startsWith(internalPrefix)) {
@@ -4996,8 +5315,9 @@ async function openMobileContextLink(newTab) {
     await openInternalPath({
       path: destination.path,
       query: destination.query,
-      title: link.dataset.tabTitle || undefined,
-      avatar: link.dataset.tabAvatar || null,
+      // A channel the sheet couldn't name is named by its ID
+      title: title === destination.params.id ? undefined : title,
+      avatar: getLinkTabAvatar(link),
       doCreateNewTab: newTab,
       makeActive: true
     })
@@ -5005,14 +5325,15 @@ async function openMobileContextLink(newTab) {
   }
 
   if (/^https?:\/\/((www\.|m\.)?youtube\.com|youtu\.be)\//.test(href)) {
-    await handleYoutubeLink(href, { doCreateNewTab: newTab })
+    await handleYoutubeLink(href, { doCreateNewTab: newTab, title })
     return
   }
 
-  const platformChannel = getLinkedPlatformChannel(href)
+  const platformChannel = await getLinkedPlatformChannel(href)
   if (platformChannel) {
     await openInternalPath({
       ...getPlatformChannelRoute(platformChannel.platform, platformChannel.id),
+      title,
       doCreateNewTab: newTab,
       makeActive: true
     })
@@ -5115,7 +5436,7 @@ provide('handleDocumentClick', handleClick)
  * @param {PointerEvent} event
  * @param {HTMLAnchorElement} link
  */
-function handleLinkClick(event, link) {
+async function handleLinkClick(event, link) {
   const href = link.href
   event.preventDefault()
 
@@ -5133,30 +5454,42 @@ function handleLinkClick(event, link) {
   // Shift opens a window, also with Ctrl/Cmd or the middle button, as for internal links
   const doCreateNewWindow = event.shiftKey
   const doCreateNewTab = (ctrlOrCmdPressed || isMiddleClick) && !doCreateNewWindow
+  const lazyLoad = isUnloadedBackgroundTabClick(event)
 
-  const platformChannel = getLinkedPlatformChannel(href)
   if (isYoutubeLink) {
-    // Channel mentions in descriptions and comments show the channel's handle or name.
-    const linkText = link.textContent.trim()
     handleYoutubeLink(href, {
       doCreateNewWindow,
       doCreateNewTab,
       isMiddleClick,
-      lazyLoad: isUnloadedBackgroundTabClick(event),
-      channelTitle: linkText.startsWith('@') ? linkText : undefined,
-      morphFrom: link
-    })
-  } else if (platformChannel) {
-    openInternalPath({
-      ...getPlatformChannelRoute(platformChannel.platform, platformChannel.id),
-      doCreateNewWindow,
-      doCreateNewTab,
-      makeActive: !isMiddleClick,
-      lazyLoad: isUnloadedBackgroundTabClick(event),
+      lazyLoad,
+      title: getLinkTabTitle(link) ?? undefined,
       morphFrom: link
     })
   } else {
-    handleExternalLink(href, { background: isMiddleClick })
+    // The link stays with its tab while the platform lookup loads, see handleYoutubeLink
+    const sourceTabId = navigation ? navigation.getPresentedTabId() : null
+    // A tab opened from an incognito tab stays incognito, whichever tab shows meanwhile
+    const incognito = store.getters.getTabIncognito(sourceTabId)
+    const platformChannel = await getLinkedPlatformChannel(href)
+    if (platformChannel) {
+      const route = getPlatformChannelRoute(platformChannel.platform, platformChannel.id)
+      if (navigation && sourceTabId && sourceTabId !== navigation.getPresentedTabId() && !doCreateNewWindow && !doCreateNewTab) {
+        navigation.push(sourceTabId, { path: route.path, query: route.query })
+      } else {
+        openInternalPath({
+          ...route,
+          title: getLinkTabTitle(link) ?? undefined,
+          doCreateNewWindow,
+          doCreateNewTab,
+          makeActive: !isMiddleClick,
+          lazyLoad,
+          incognito,
+          morphFrom: link
+        })
+      }
+    } else {
+      handleExternalLink(href, { background: isMiddleClick })
+    }
   }
 }
 
@@ -5166,7 +5499,8 @@ function handleLinkClick(event, link) {
  * left to the browser, as other sites use them too.
  * @param {string} href
  */
-function getLinkedPlatformChannel(href) {
+async function getLinkedPlatformChannel(href) {
+  const { findEnabledPlatformChannel } = await import('./helpers/enabledPlatforms')
   return findEnabledPlatformChannel(href, { anyHost: false })
 }
 
@@ -5175,7 +5509,7 @@ async function handleYoutubeLink(href, {
   doCreateNewTab = false,
   isMiddleClick = false,
   lazyLoad = false,
-  channelTitle = undefined,
+  title = undefined,
   tabId = null,
   morphFrom = null
 } = {}) {
@@ -5218,6 +5552,7 @@ async function handleYoutubeLink(href, {
       openPath({
         path: `/watch/${videoId}`,
         query,
+        title,
         doCreateNewWindow,
         doCreateNewTab,
         makeActive
@@ -5231,6 +5566,7 @@ async function handleYoutubeLink(href, {
       openPath({
         path: `/playlist/${playlistId}`,
         query,
+        title,
         doCreateNewWindow,
         doCreateNewTab,
         makeActive
@@ -5269,6 +5605,7 @@ async function handleYoutubeLink(href, {
       openPath({
         path: `/post/${postId}`,
         query,
+        title,
         doCreateNewWindow,
         doCreateNewTab,
         makeActive
@@ -5281,7 +5618,7 @@ async function handleYoutubeLink(href, {
 
       openPath({
         path: `/channel/${channelId}/${subPath}`,
-        title: channelTitle,
+        title,
         doCreateNewWindow,
         doCreateNewTab,
         makeActive,
@@ -5320,10 +5657,11 @@ async function handleYoutubeLink(href, {
 }
 
 function enableOpenUrl() {
-  const removeOpenUrl = window.ftElectron.handleOpenUrl((url, tabId) => {
+  const removeOpenUrl = window.ftElectron.handleOpenUrl(async (url, tabId) => {
     if (!url) return
     // other sites must not reach the YouTube parser, which reads e.g. facebook.com/watch?v= as a video
     if (supportsYtDlp && shouldOpenExternalMediaUrl(url, store.getters.getCurrentInvidiousInstanceUrl)) {
+      const { getExternalUrlRoute } = await import('./helpers/externalMediaUrl')
       const route = getExternalUrlRoute(url, store.getters.getDisabledPlatforms)
       if (tabId) navigation.push(tabId, route)
       else openInternalPath(route)
@@ -5344,7 +5682,8 @@ function enableOpenUrl() {
  * @param {string} url
  * @param {boolean} [doCreateNewTab]
  */
-function openExternalMedia(url, doCreateNewTab = false) {
+async function openExternalMedia(url, doCreateNewTab = false) {
+  const { getExternalUrlRoute } = await import('./helpers/externalMediaUrl')
   return openInternalPath({ ...getExternalUrlRoute(url, store.getters.getDisabledPlatforms), doCreateNewTab })
 }
 
@@ -5386,6 +5725,7 @@ function openSharedYoutubeLink() {
 async function enableCapacitorIntegrations() {
   const openUrl = async url => {
     if (!url) return
+    await startupTabsReady
     // Android notifications wrap their link, so it opens in a new tab like the notification list's.
     const notificationUrl = getNotificationOpenUrl(url)
     const doCreateNewTab = notificationUrl != null
@@ -5465,6 +5805,25 @@ async function enableCapacitorIntegrations() {
   let backgroundStateTimeout = null
   let appStateVersion = 0
 
+  // The listener also receives the launch URL, which it retains until the app
+  // subscribes. Open it once, since notification links open a new tab each time.
+  const urlHandlePromise = CapacitorApp.getLaunchUrl().then(result => {
+    launchUrl = result?.url
+    retainedLaunchUrl = launchUrl
+    return CapacitorApp.addListener('appUrlOpen', ({ url }) => {
+      if (retainedLaunchUrl && url === retainedLaunchUrl) {
+        retainedLaunchUrl = null
+        return
+      }
+      // A link tapped during the setup below replaces the launch URL it opens at
+      // its end. Sign-in callbacks are not destinations, so they neither replace
+      // the launch URL nor get replaced.
+      if (!isSyncServerOidcCallbackUrl(url) && !isSyncServerOidcCallbackUrl(launchUrl)) launchUrl = null
+      retainedLaunchUrl = null
+      openUrl(url)
+    })
+  })
+
   const [
     backButtonHandle,
     removeAndroidBack,
@@ -5473,6 +5832,7 @@ async function enableCapacitorIntegrations() {
     removeReminderActions,
     removeMediaActions,
     appStateHandle,
+    appState,
   ] = await Promise.all([
     backButtonHandlePromise,
     isAndroidPlatform
@@ -5485,25 +5845,11 @@ async function enableCapacitorIntegrations() {
           return null
         })
       : Promise.resolve(null),
-    // The listener also receives the launch URL, which it retains until the app
-    // subscribes. Open it once, since notification links open a new tab each time.
-    CapacitorApp.getLaunchUrl().then(result => {
-      launchUrl = result?.url
-      retainedLaunchUrl = launchUrl
-      return CapacitorApp.addListener('appUrlOpen', ({ url }) => {
-        if (retainedLaunchUrl && url === retainedLaunchUrl) {
-          retainedLaunchUrl = null
-          return
-        }
-        // A link tapped during the setup below replaces the launch URL it opens at
-        // its end. Sign-in callbacks are not destinations, so they neither replace
-        // the launch URL nor get replaced.
-        if (!isSyncServerOidcCallbackUrl(url) && !isSyncServerOidcCallbackUrl(launchUrl)) launchUrl = null
-        retainedLaunchUrl = null
-        openUrl(url)
-      })
-    }),
+    urlHandlePromise,
     AppShortcuts.addListener('click', async ({ shortcutId }) => {
+      // A shortcut that launched the app arrives before the saved tabs are
+      // restored, which would replace the page it opens.
+      await startupTabsReady
       if (shortcutId === 'downloads') {
         await store.dispatch('showSettingsWindow', 'downloads')
         return
@@ -5514,7 +5860,8 @@ async function enableCapacitorIntegrations() {
       await store.dispatch('hideSettingsWindow')
       await openInternalPath({ path })
     }),
-    initializeCapacitorLiveReminderActions((videoId) => {
+    initializeCapacitorLiveReminderActions(async (videoId) => {
+      await startupTabsReady
       handleYoutubeLink(`https://www.youtube.com/watch?v=${videoId}`, { doCreateNewTab: true })
     }, showInAppNotification),
     addAndroidMediaSessionActionListener(({ action, ...details }) => {
@@ -5554,35 +5901,43 @@ async function enableCapacitorIntegrations() {
         store.getters.getContinuePlaybackWhenScreenIsLocked
       )) tabMediaCoordinator.pauseAll()
     }),
+    urlHandlePromise.then(() => CapacitorApp.getState().catch(() => ({ isActive: true }))),
   ])
 
-  const stopShortcutUpdates = watch(locale, () => {
-    const shortcuts = createAppShortcuts({
-      refreshSubscriptions: t('Feed.Refresh Feed', { subscriptionName: t('Subscriptions.Subscriptions') }),
-      userplaylists: t('Playlists'),
-      history: t('History.History'),
-      downloads: t('Settings.Download Settings.Download Settings'),
-    })
-    AppShortcuts.set({ shortcuts: supportsYtDlp ? shortcuts : shortcuts.filter(shortcut => shortcut.id !== 'downloads') }).catch(error => console.error('Failed to update app shortcuts', error))
-  }, { immediate: true })
-  const stopHomeWidgetUpdates = syncHomeWidgets(store, watch)
-  const stopMediaButtonSetting = watch(
-    () => store.getters.getIgnoreHeadphoneControls,
-    setAndroidMediaButtonsIgnored,
-    { immediate: true }
-  )
+  let disposed = false
+  let stopShortcutUpdates = () => {}
+  let stopHomeWidgetUpdates = () => {}
+  let stopMediaButtonSetting = () => {}
+  whenStartupSplashHidden(() => {
+    if (disposed) return
+    stopShortcutUpdates = watch(locale, () => {
+      const shortcuts = createAppShortcuts({
+        refreshSubscriptions: t('Feed.Refresh Feed', { subscriptionName: t('Subscriptions.Subscriptions') }),
+        userplaylists: t('Playlists'),
+        history: t('History.History'),
+        downloads: t('Settings.Download Settings.Download Settings'),
+      })
+      AppShortcuts.set({ shortcuts: supportsYtDlp ? shortcuts : shortcuts.filter(shortcut => shortcut.id !== 'downloads') }).catch(error => console.error('Failed to update app shortcuts', error))
+    }, { immediate: true })
+    stopHomeWidgetUpdates = syncHomeWidgets(store, watch)
+    stopMediaButtonSetting = watch(
+      () => store.getters.getIgnoreHeadphoneControls,
+      setAndroidMediaButtonsIgnored,
+      { immediate: true }
+    )
+  })
   const handleTaskRemoved = () => tabMediaCoordinator.pauseAll()
   window.addEventListener('opentubex:android-task-removed', handleTaskRemoved)
-  const appState = await CapacitorApp.getState()
   if (!receivedAppState) {
     if (isAndroidPlatform) setAndroidAppActive(appState.isActive)
     playbackScreenWake?.setAppActive(appState.isActive)
     setAndroidAppVisible(appState.isActive)
   }
   retainedLaunchUrl = null
-  await openUrl(launchUrl)
+  if (launchUrl) await openUrl(launchUrl)
 
   return () => {
+    disposed = true
     clearTimeout(backgroundStateTimeout)
     stopShortcutUpdates()
     stopHomeWidgetUpdates()

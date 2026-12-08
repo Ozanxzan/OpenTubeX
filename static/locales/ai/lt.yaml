@@ -242,6 +242,7 @@ Home Page:
   All sections hidden: Visi skyriai paslėpti
   All sections hidden description: Tinkinkite pradžios puslapį, kad vėl būtų rodomas skyrius.
 Subscriptions:
+  Refresh Cancel Failed: "Nepavyko atšaukti atnaujinimo. Bandykite dar kartą."
   Channel Errors:
     Summary: "Nepavyko atnaujinti {count} kanalo. | Nepavyko atnaujinti {count} kanalų. | Nepavyko atnaujinti {count} kanalų."
     Toast: "Nepavyko atnaujinti kai kurių prenumeruojamų kanalų. Spustelėkite, kad juos peržiūrėtumėte."
@@ -891,6 +892,7 @@ Settings:
   Theme Settings:
     TV Layout: TV išdėstymas
     Toggle Playback With Tab Icon: Leisti ir pristabdyti kortelės piktograma
+    Switch Tabs on Mouse Release: "Perjungti korteles atleidus pelės mygtuką"
     Show New Tab Button Next to Tabs: Rodyti naujos kortelės mygtuką šalia kortelių
     Theme and Colors: "Tema ir spalvos"
     Font Size: Šrifto dydis
@@ -1994,7 +1996,6 @@ Settings:
     Enable Sync: Įjungti sinchronizavimą
     Privacy Passphrase: Privatumo slaptafrazė
     Privacy Passphrase Hint: Naudokite kitą slaptafrazę nei paskyros slaptažodis. Ji niekada neperduodama iš šio įrenginio ir reikalinga kiekviename įrenginyje; ją praradus, užšifruotų sinchronizavimo duomenų atkurti nepavyks.
-    Generate Recovery Phrase: Sugeneruoti atkūrimo frazę
     Save Your Recovery Phrase: Išsaugokite atkūrimo frazę
     Recovery Phrase Warning: Užsirašykite šiuos 12 žodžių eilės tvarka ir laikykite saugioje vietoje. Tai jūsų privatumo slaptafrazė. Įveskite ją įrenginiuose, kurių negalite susieti; be jos niekas negalės atkurti jūsų šifruotų sinchronizavimo duomenų.
     Confirm Your Recovery Phrase: Patvirtinkite atkūrimo frazę
@@ -2003,8 +2004,8 @@ Settings:
     Recovery Phrase Mismatch: Šie žodžiai neatitinka jūsų atkūrimo frazės. Patikrinkite, ką užsirašėte.
     Copy Recovery Phrase: Kopijuoti frazę
     Recovery Phrase Copied: Atkūrimo frazė nukopijuota
-    Use Recovery Phrase: Naudoti frazę
-    Privacy Passphrase Login Hint: "Norėdami prisijungti, įveskite atkūrimo frazę arba savo slaptafrazę. Ji niekada nepalieka šio įrenginio. Registruojantis jums sukuriama nauja atkūrimo frazė."
+    Privacy Passphrase Login Hint: "Norėdami prisijungti, įveskite atkūrimo frazę arba savo slaptafrazę. Ji niekada nepalieka šio įrenginio."
+    Register Recovery Phrase Hint: "Registruojantis sukuriama atkūrimo frazė, kuri šifruoja jūsų sinchronizavimo duomenis. Išsaugokite ją, kad galėtumėte prisijungti įrenginiuose, kurių negalite susieti."
     Use Custom Passphrase: "Naudoti savo slaptafrazę"
     Choose a Custom Passphrase: "Pasirinkite savo slaptafrazę"
     Use Generated Phrase: "Naudoti sugeneruotą frazę"
@@ -2116,6 +2117,8 @@ Settings:
     Server Update Required: "Atnaujinkite šį serverį, kad jis palaikytų šifruotą sinchronizavimą realiuoju laiku."
     Log In with Provider: 'Prisijungti per {provider}'
     Log In with Single Sign-On: 'Prisijungti vieningu prisijungimu'
+    Register with Provider: "Registruotis per {provider}"
+    Register with Single Sign-On: "Registruotis vieningu prisijungimu"
     Continue in Browser: 'Tęskite naršyklėje. OpenTubeX tęs, kai baigsite.'
     Connected with Single Sign-On: 'Prisijungta vieningu prisijungimu'
     Delete Single Sign-On Account Hint: 'Atsidarys naršyklė, kad galėtumėte patvirtinti ištrynimą savo prisijungimo teikėjo svetainėje.'
@@ -2128,6 +2131,7 @@ Settings:
     IP block recovery script failed: 'IP blokavimo atkūrimo scenarijaus vykdyti nepavyko (išėjimo kodas: {exitCode})'
     IP block recovery script finished: IP blokavimo atkūrimo scenarijus baigtas
     Reloading video after IP block recovery: Po IP blokavimo atkūrimo vaizdo įrašas įkeliamas iš naujo
+    IP block recovery script finished, reloading video: IP blokavimo atkūrimo scenarijus baigtas, vaizdo įrašas įkeliamas iš naujo
     Failed to select IP block recovery script: Nepavyko pasirinkti IP blokavimo atkūrimo scenarijaus
   SponsorBlock Settings:
     Excluded Channels:
@@ -2456,6 +2460,7 @@ Channel:
       Most Videos: Daugiausia vaizdo įrašų
       Fewest Videos: Mažiausiai vaizdo įrašų
 Video:
+  History could not be updated: "Nepavyko atnaujinti jūsų istorijos."
   Stream Uptime: Transliacijos trukmė
   RegionRestricted: 'Šis vaizdo įrašas jūsų šalyje nepasiekiamas.'
   RegionRestrictedAvailableIn: 'Šis vaizdo įrašas jūsų šalyje nepasiekiamas. Jis pasiekiamas tik šiose šalyse: {countries}.'
@@ -2571,6 +2576,7 @@ Video:
   Close Live Chat Replay: Uždaryti tiesioginio pokalbio pakartojimą
   Live Chat Settings: Tiesioginio pokalbio nustatymai
   Show Live Chat Timestamps: Rodyti laiko žymas
+  Click to Reveal: "Spustelėkite, kad parodytų"
   Show Chat Badges: Rodyti ženklelius
   Chat Emotes:
     Twitch: Twitch jaustukai
@@ -3154,6 +3160,7 @@ Comments:
   Comments are turned off: Komentarai išjungti
   YouTube did not provide advertised replies: YouTube nurodė, kad šis komentaras turi atsakymų, bet jų nepateikė. Jie galėjo būti ištrinti arba paslėpti, todėl atsakymų mygtukas pašalintas.
   YouTube did not return comments: "YouTube negrąžino jokių komentarų. Bandykite dar kartą vėliau."
+  YouTube refused comments: "YouTube atsisakė įkelti komentarus iš jūsų IP adreso, kaip dažnai daro VPN, tarpinių serverių ir Tor atveju. Bandykite vėliau arba perjunkite į kitą VPN ar tarpinį serverį."
   Pinned by you: Prisegta jūsų
   A reply is pinned: Atsakymas prisegtas
   Filter loaded comments: Filtruoti įkeltus komentarus
@@ -3347,6 +3354,7 @@ Tooltips:
   Theme Settings:
     TV Layout: Rodo dideles vaizdo įrašų eilutes, per kurias judate nuotolinio valdymo pultu, atveria puslapius iš šoninės juostos ir leidžia vaizdo įrašus visame ekrane. Android TV ir Google TV pradeda su šia parinktimi įjungta.
     Toggle Playback With Tab Icon: Spustelėjus kortelės su leidžiamu ar pristabdytu vaizdo įrašu piktogramą, jis pristabdomas arba tęsiamas neperjungiant į tą kortelę.
+    Switch Tabs on Mouse Release: "Spustelėjus kortelę, ji įjungiama atleidus pelės mygtuką, o ne jį paspaudus, todėl tempiant kortelę, kad ją perkeltumėte, ji neįjungiama."
     Only Show Important Notifications: Paslepia programos pranešimus, kurie tik patvirtina veiksmą arba praneša būseną, įskaitant tuos, kuriuose siūloma Anuliuoti. Klaidos, įspėjimai, jūsų nustatyti priminimai ir pranešimai, prašantys priimti sprendimą, pavyzdžiui, raginimai atnaujinti, vis tiek rodomi. Foninių operacijų, pavyzdžiui, prenumeratų atnaujinimo, eiga rodoma bendrojoje eigos juostoje, o ne pranešime. Sistemos pranešimams tai neturi įtakos.
     Visible Search Suggestions: "Nustato, kiek paieškos istorijos įrašų ir pasiūlymų paieškos juosta rodo, kol jos sąrašą reikia slinkti. Sąrašas niekada nesiekia toliau už lango apačią."
     Tab Width: Visoms horizontaliosios kortelių juostos kortelėms nustato vienodą plotį. Automatiškai pritaiko kiekvienos kortelės plotį prie jos pavadinimo.
@@ -4111,6 +4119,17 @@ Twitch Chat:
   Close Thread: 'Uždaryti giją'
   Thread Start Missing: 'Ši gija prasidėjo prieš jums atidarant pokalbį.'
   Mention Suggestions: 'Paminėjimų pasiūlymai'
+  Followers Only: "Pokalbis tik sekėjams"
+  Followers Only For: "Pokalbis tik sekėjams, mažiausia sekimo trukmė: {duration}"
+  Subscribers Only: "Pokalbis tik prenumeratoriams"
+  Verified Accounts Only: "Tik patvirtintos paskyros"
+  Emote Only: "Pokalbis tik su jaustukais"
+  Unique Messages: "Tik unikalūs pranešimai"
+  Slow Mode: "Lėtas režimas: {duration} tarp žinučių"
+  Shared Chat: "Bendras pokalbis"
+  Sent In: "Išsiųsta {name} pokalbyje"
+  Message Deleted: "Žinutę ištrynė moderatorius"
+  Chat Cleared: "Moderatorius išvalė pokalbį."
 Emote Picker:
   Emotes: Jaustukai
   Search Emotes: Ieškoti jaustukų

@@ -213,6 +213,7 @@ Home Page:
   All sections hidden: Allir hlutar eru faldir
   All sections hidden description: Sérsníddu heimasíðuna til að sýna hluta aftur.
 Subscriptions:
+  Refresh Cancel Failed: "Ekki tókst að hætta við endurnýjunina. Reyndu aftur."
   Channel Errors:
     Summary: "Ekki tókst að endurnýja {count} rás. | Ekki tókst að endurnýja {count} rásir."
     Toast: "Ekki tókst að endurnýja sumar áskriftarrásir. Smelltu til að skoða þær."
@@ -771,6 +772,7 @@ Settings:
   Theme Settings:
     TV Layout: Sjónvarpsuppsetning
     Toggle Playback With Tab Icon: Spila og gera hlé með flipatákninu
+    Switch Tabs on Mouse Release: "Skipta um flipa þegar músarhnappnum er sleppt"
     Show New Tab Button Next to Tabs: Sýna hnappinn fyrir nýjan flipa við hlið flipanna
     Theme and Colors: "Þema og litir"
     Font Size: Leturstærð
@@ -1744,7 +1746,6 @@ Settings:
     Enable Sync: Virkja samstilling
     Privacy Passphrase: Persónuverndarleyndasetning
     Privacy Passphrase Hint: Notaðu aðra leynisetningu en aðgangsorð reikningsins. Hún fer aldrei úr þessu tæki og þarf að slá hana inn í öllum tækjum. Ef hún glatast er ekki hægt að endurheimta dulkóðuð samstillingargögn.
-    Generate Recovery Phrase: Búa til endurheimtarsetningu
     Save Your Recovery Phrase: Vistaðu endurheimtarsetninguna
     Recovery Phrase Warning: Skrifaðu þessi 12 orð niður í réttri röð og geymdu þau á öruggum stað. Þau eru persónuverndarleyndasetningin þín. Sláðu þau inn á tækjum sem þú getur ekki parað; án þeirra getur enginn endurheimt dulrituð samstillingargögn þín.
     Confirm Your Recovery Phrase: Staðfestu endurheimtarsetninguna
@@ -1753,8 +1754,8 @@ Settings:
     Recovery Phrase Mismatch: Þessi orð passa ekki við endurheimtarsetninguna. Athugaðu það sem þú skrifaðir niður.
     Copy Recovery Phrase: Afrita setningu
     Recovery Phrase Copied: Endurheimtarsetning afrituð
-    Use Recovery Phrase: Nota setningu
-    Privacy Passphrase Login Hint: "Til að skrá þig inn skaltu slá inn endurheimtarsetninguna eða þína eigin leyndasetningu. Hún fer aldrei af þessu tæki. Við nýskráningu er búin til ný endurheimtarsetning fyrir þig."
+    Privacy Passphrase Login Hint: "Til að skrá þig inn skaltu slá inn endurheimtarsetninguna eða þína eigin leyndasetningu. Hún fer aldrei af þessu tæki."
+    Register Recovery Phrase Hint: "Við nýskráningu er búin til endurheimtarsetning sem dulkóðar samstillingargögnin þín. Vistaðu hana til að skrá þig inn á tækjum sem þú getur ekki parað."
     Use Custom Passphrase: "Nota eigin leyndasetningu í staðinn"
     Choose a Custom Passphrase: "Veldu eigin leyndasetningu"
     Use Generated Phrase: "Nota myndaða setningu í staðinn"
@@ -1866,6 +1867,8 @@ Settings:
     Server Update Required: "Uppfærðu þennan þjón til að styðja dulkóðaða samstillingu í rauntíma."
     Log In with Provider: 'Skrá inn með {provider}'
     Log In with Single Sign-On: 'Skrá inn með einskráningu'
+    Register with Provider: "Nýskrá með {provider}"
+    Register with Single Sign-On: "Nýskrá með einskráningu"
     Continue in Browser: 'Haltu áfram í vafranum. OpenTubeX heldur áfram þegar þú ert búin(n).'
     Connected with Single Sign-On: 'Tengt með einskráningu'
     Delete Single Sign-On Account Hint: 'Vafrinn opnast svo þú getir staðfest eyðinguna hjá innskráningarveitunni þinni.'
@@ -1875,6 +1878,7 @@ Settings:
     IP block recovery script failed: 'Endurheimtarskrifta fyrir IP-lokun mistókst (lokakóði: {exitCode})'
     IP block recovery script finished: Keyrslu endurheimtarskriftu fyrir IP-lokun lokið
     Reloading video after IP block recovery: Endurhleð myndbandi eftir endurheimt úr IP-lokun
+    IP block recovery script finished, reloading video: Keyrslu endurheimtarskriftu fyrir IP-lokun lokið, endurhleð myndbandi
     Failed to select IP block recovery script: Ekki tókst að velja endurheimtarskriftu fyrir IP-lokun
   SponsorBlock Settings:
     Excluded Channels:
@@ -2133,6 +2137,7 @@ Channel:
       Most Videos: Flest myndskeið
       Fewest Videos: Fæst myndskeið
 Video:
+  History could not be updated: "Ekki tókst að uppfæra ferilinn þinn."
   Stream Uptime: Útsendingartími
   RegionRestricted: 'Þetta myndskeið er ekki aðgengilegt í þínu landi.'
   RegionRestrictedAvailableIn: 'Þetta myndskeið er ekki aðgengilegt í þínu landi. Það er aðeins aðgengilegt í eftirfarandi löndum: {countries}.'
@@ -2232,6 +2237,7 @@ Video:
   Close Live Chat Replay: Loka endurspilun beins spjalls
   Live Chat Settings: Stillingar beins spjalls
   Show Live Chat Timestamps: Sýna tímamerki
+  Click to Reveal: "Smelltu til að sýna"
   Show Chat Badges: Sýna merki
   Chat Emotes:
     Twitch: Twitch-tjáknmyndir
@@ -2752,6 +2758,7 @@ Comments:
   Reply Count: '{replyCount} svar | {replyCount} svör'
   YouTube did not provide advertised replies: YouTube sýndi að svör væru við þessa athugasemd en lét þau ekki fylgja. Þeim kann að hafa verið eytt eða þau falin og því var svarhnappurinn fjarlægður.
   YouTube did not return comments: "YouTube skilaði engum athugasemdum. Reyndu aftur síðar."
+  YouTube refused comments: "YouTube neitaði að hlaða inn athugasemdum frá IP-tölunni þinni, eins og það gerir oft fyrir VPN, milliþjóna og Tor. Reyndu aftur síðar eða skiptu yfir í annað VPN eða annan milliþjón."
   Pinned by you: Fest af þér
   A reply is pinned: Svar er fest
   Filter loaded comments: Sía sóttar athugasemdir
@@ -2933,6 +2940,7 @@ Tooltips:
   Theme Settings:
     TV Layout: Sýnir stórar raðir myndskeiða sem þú ferð um með fjarstýringu, opnar síður af stiku til hliðar og spilar myndskeið á öllum skjánum. Android TV og Google TV byrja með þetta virkt.
     Toggle Playback With Tab Icon: Ef smellt er á tákn flipa með myndskeiði í spilun eða í hléi er gert hlé á því eða það haldið áfram án þess að skipta yfir á þann flipa.
+    Switch Tabs on Mouse Release: "Smellur á flipa skiptir yfir á hann þegar þú sleppir músarhnappnum í stað þess þegar þú ýtir á hann, svo að draga flipa til að færa hann skiptir ekki yfir á hann."
     Only Show Important Notifications: Felur tilkynningar í forritinu sem aðeins staðfesta aðgerð eða greina frá stöðu, þar á meðal þær sem bjóða upp á Afturkalla. Villur, viðvaranir, áminningar sem þú hefur sett upp og tilkynningar sem biðja um ákvörðun, eins og uppfærslubeiðnir, birtast áfram. Framvinda bakgrunnsaðgerða, eins og uppfærsla áskrifta, birtist á almennu framvindustikunni í stað tilkynningar. Kerfistilkynningar verða ekki fyrir áhrifum.
     Visible Search Suggestions: "Stillir hversu margar færslur úr leitarferli og tillögur leitarstikan sýnir áður en fletta þarf listanum. Listinn nær aldrei út fyrir neðri brún gluggans."
     Tab Width: Gefur öllum flipum á láréttu flipastikunni sömu breidd. Sjálfvirkt lagar breidd hvers flipa að titli hans.
@@ -3624,6 +3632,17 @@ Twitch Chat:
   Close Thread: 'Loka þræði'
   Thread Start Missing: 'Þessi þráður hófst áður en þú opnaðir spjallið.'
   Mention Suggestions: 'Tillögur að tilvísunum'
+  Followers Only: "Spjall aðeins fyrir fylgjendur"
+  Followers Only For: "Spjall aðeins fyrir fylgjendur, lágmarkstími sem fylgjandi: {duration}"
+  Subscribers Only: "Spjall aðeins fyrir áskrifendur"
+  Verified Accounts Only: "Aðeins staðfestir aðgangar"
+  Emote Only: "Spjall aðeins með tjáningartáknum"
+  Unique Messages: "Aðeins einstök skilaboð"
+  Slow Mode: "Hægur hamur: {duration} á milli skilaboða"
+  Shared Chat: "Sameiginlegt spjall"
+  Sent In: "Sent í spjalli {name}"
+  Message Deleted: "Stjórnandi eyddi skilaboðunum"
+  Chat Cleared: "Stjórnandi hreinsaði spjallið."
 Emote Picker:
   Emotes: Tjáknmyndir
   Search Emotes: Leita í tjáknmyndum

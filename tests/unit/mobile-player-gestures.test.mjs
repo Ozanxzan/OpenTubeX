@@ -13,19 +13,24 @@ class ElementStub {
   closest(selectors) { return this.selector && selectors.includes(this.selector) ? this : null }
 }
 
-function fixture(t, { left = 'brightness', right = 'volume', fullscreenSwipe = true, seekSwipe = () => true, mobile = true, mini = false, dismissible = () => false, reducedMotion = true, shorts = false, height = 200.5, nativeReplay = false, minimize = false, fullscreen = () => false, controls, toggleFullscreen, animationSpeed = 1, width = 400, surfaceWidth = width, seekState = () => ({ time: 60, start: 0, end: 600 }), chapterTaps = false, dragDistance = 400 } = {}) {
+function fixture(t, { left = 'brightness', right = 'volume', fullscreenSwipe = true, seekSwipe = () => true, mobile = true, mini = false, dismissible = () => false, reducedMotion = true, shorts = false, height = 200.5, nativeReplay = false, minimize = false, fullscreen = () => false, controls, toggleFullscreen, animationSpeed = 1, width = 400, surfaceWidth = width, seekState = () => ({ time: 60, start: 0, end: 600 }), chapterTaps = false, dragDistance = 400, seekOnly = () => false } = {}) {
   t.mock.method(globalThis, 'setTimeout', setTimeout)
-  const previous = { document: globalThis.document, window: globalThis.window, Element: globalThis.Element, requestAnimationFrame: globalThis.requestAnimationFrame }
+  const previous = { document: globalThis.document, window: globalThis.window, Element: globalThis.Element, HTMLElement: globalThis.HTMLElement, requestAnimationFrame: globalThis.requestAnimationFrame }
   const frames = []
   globalThis.requestAnimationFrame = callback => { frames.push(callback); return frames.length }
   globalThis.Element = ElementStub
+  globalThis.HTMLElement = ElementStub
   globalThis.document = { documentElement: { dataset: { reducedMotion: reducedMotion ? 'reduce' : 'no-preference' } }, querySelector: () => ({ classList: { contains: () => mobile } }) }
   globalThis.window = { setTimeout: (...args) => setTimeout(...args) }
   const surface = new ElementStub()
   const calls = []
   const dragStartTimes = []
+  let allControlsShown = 0
   const captures = new Set()
   const container = Object.assign(new EventTarget(), {
+    style: { setProperty() {}, removeProperty() {} },
+    querySelector: () => null,
+    querySelectorAll: () => [],
     getBoundingClientRect: () => ({ left: 10, width, height }),
     setPointerCapture: id => captures.add(id),
     hasPointerCapture: id => captures.has(id),
@@ -40,6 +45,13 @@ function fixture(t, { left = 'brightness', right = 'volume', fullscreenSwipe = t
         getControls: () => controls ?? ({ getControlsContainer: () => ({ hasAttribute: () => false, getBoundingClientRect: () => ({ left: 10, width: surfaceWidth, height }) }), anySettingsMenusAreOpen: () => false, getConfig: () => ({ tapSeekDistance: 0 }), showUI: () => calls.push('show') }),
         getSeekState: seekState,
         seekToTime: time => calls.push(['seek', time]),
+        seekOnDoubleTap: seconds => {
+          calls.push(['preview', seconds])
+          return seconds
+        },
+        commitPendingSeek: () => calls.push('commit'),
+        isSeekOnlyControls: seekOnly,
+        showAllControls: () => { allControlsShown++ },
         isFullscreenActive: fullscreen,
         isFullscreenMetadataShown: () => false,
         isFullscreenSwipeEnabled: () => fullscreenSwipe,
@@ -110,7 +122,7 @@ function fixture(t, { left = 'brightness', right = 'volume', fullscreenSwipe = t
     }
   }
   const paint = () => frames.splice(0).forEach(callback => callback())
-  return { gestures, calls, event, captures, container, unmount, paint, dragStartTimes }
+  return { gestures, calls, event, captures, container, unmount, paint, dragStartTimes, allControlsShown: () => allControlsShown }
 }
 
 test('Shorts vertical swipes stay available for feed navigation', t => {
@@ -247,12 +259,12 @@ for (const outcome of ['released', 'new touch', 'cancel', 'not toggled']) {
     t.mock.timers.enable({ apis: ['setTimeout'] })
     g.startMobileFullscreenGesture(event(210, 150))
     g.moveMobileFullscreenGesture(event(210, 50))
-    const preview = { ...g.mobileFullscreenSwipeStyle.value }
+    const preview = { ...g.getMobileSwipeStyle() }
     g.finishMobileFullscreenGesture(event(210, 50))
     assert.deepEqual(calls, ['fullscreen'], 'Toggle without returning the preview first')
     await nextTick()
     if (outcome !== 'not toggled') {
-      assert.deepEqual(g.mobileFullscreenSwipeStyle.value, preview, 'Keep the preview until released')
+      assert.deepEqual(g.getMobileSwipeStyle(), preview, 'Keep the preview until released')
     }
     if (outcome === 'released') {
       const { offset, scale } = g.releaseMobileFullscreenSwipe()
@@ -266,11 +278,11 @@ for (const outcome of ['released', 'new touch', 'cancel', 'not toggled']) {
     if (outcome === 'cancel') g.cancelMobileFullscreenGesture()
     await nextTick()
     if (outcome === 'not toggled') {
-      assert.equal(g.mobileFullscreenSwipeStyle.value?.['--mobile-fullscreen-swipe-offset'], '0px', 'Spring back when fullscreen did not change')
+      assert.equal(g.getMobileSwipeStyle()?.['--mobile-fullscreen-swipe-offset'], '0px', 'Spring back when fullscreen did not change')
       assert.equal(g.releaseMobileFullscreenSwipe(), null, 'A returning preview is not handed off')
       t.mock.timers.tick(0)
     }
-    assert.equal(g.mobileFullscreenSwipeStyle.value, undefined)
+    assert.equal(g.getMobileSwipeStyle(), undefined)
   })
 }
 
@@ -511,14 +523,14 @@ for (const distance of [24, 64]) {
     const target = new ElementStub('.mobileMiniBarReturn')
     g.startMobileFullscreenGesture(event(210, 400, { target }))
     assert.equal(g.moveMobileFullscreenGesture(event(212, 400 + distance, { target })), true)
-    assert.equal(g.mobileFullscreenSwipeStyle.value['--mobile-mini-dismiss-offset'], `${distance}px`)
+    assert.equal(g.getMobileSwipeStyle()['--mobile-mini-dismiss-offset'], `${distance}px`)
     assert.equal(g.finishMobileFullscreenGesture(event(212, 400 + distance, { target })), true)
     assert.equal(captures.size, 0)
     assert.equal(g.handleMobilePlayerSurfaceClick(event(212, 400 + distance, { target })), true)
     await nextTick()
     t.mock.timers.tick(0)
     assert.deepEqual(calls, distance >= 64 ? ['dismiss'] : [])
-    assert.equal(g.mobileFullscreenSwipeStyle.value, undefined)
+    assert.equal(g.getMobileSwipeStyle(), undefined)
   })
 }
 
@@ -542,7 +554,7 @@ for (const reason of ['reversed', 'second finger', 'unavailable']) {
     t.mock.timers.tick(0)
     assert.deepEqual(calls, [])
     assert.equal(captures.size, 0)
-    assert.equal(g.mobileFullscreenSwipeStyle.value, undefined)
+    assert.equal(g.getMobileSwipeStyle(), undefined)
   })
 }
 
@@ -553,14 +565,14 @@ for (const unmounted of [false, true]) {
     g.startMobileFullscreenGesture(event(210, 400))
     g.moveMobileFullscreenGesture(event(210, 500))
     g.finishMobileFullscreenGesture(event(210, 500))
-    assert.equal(g.mobileFullscreenSwipeStyle.value['--mobile-mini-dismiss-duration'], '140ms')
+    assert.equal(g.getMobileSwipeStyle()['--mobile-mini-dismiss-duration'], '140ms')
     await nextTick()
     t.mock.timers.tick(139)
     assert.deepEqual(calls, [])
     if (unmounted) unmount()
     t.mock.timers.tick(1)
     assert.deepEqual(calls, unmounted ? ['cancel'] : ['dismiss'])
-    assert.equal(g.mobileFullscreenSwipeStyle.value, undefined)
+    assert.equal(g.getMobileSwipeStyle(), undefined)
   })
 }
 
@@ -575,7 +587,7 @@ test('a video-change cancellation stops a committed dismissal before replacement
   g.cancelMobileFullscreenGesture()
   t.mock.timers.tick(70)
   assert.deepEqual(calls, [])
-  assert.equal(g.mobileFullscreenSwipeStyle.value, undefined)
+  assert.equal(g.getMobileSwipeStyle(), undefined)
 })
 
 for (const selector of ['.mobileMiniBarDismiss', '.mobileMiniBarPlayback']) {
@@ -706,7 +718,7 @@ for (const reducedMotion of [false]) {
     t.mock.timers.enable({ apis: ['setTimeout'] })
     g.dismissMobileMiniPlayer()
     assert.equal(g.mobileMiniPlayerDismissSettling.value, true)
-    assert.equal(g.mobileFullscreenSwipeStyle.value['--mobile-mini-dismiss-offset'], '296.5px')
+    assert.equal(g.getMobileSwipeStyle()['--mobile-mini-dismiss-offset'], '296.5px')
     g.dismissMobileMiniPlayer()
     t.mock.timers.tick(140)
     assert.deepEqual(calls, [], 'Dismissal waits for the rendered style update')
@@ -731,9 +743,10 @@ for (const [name, dynamic, time, duration, end, expected] of [
   test(`fullscreen swipe commit respects the ${name}`, () => {
     const video = { value: { currentTime: 15, duration, paused: true } }
     const seekToTimeSource = playerSource.match(/ {2}seekToTime: (time => \{[^]*?\n {2}\}),/)[1]
-    const seekBySecondsSource = playerSource.match(/\nfunction seekBySeconds\([^]*?\n}/)[0]
+    const seekSource = ['seekBySeconds', 'applySeek'].map(name => playerSource.match(new RegExp(`\\nfunction ${name}\\([^]*?\\n}`))[0]).join('\n')
     const remembered = []
-    const seekToTime = vm.runInNewContext(`${seekBySecondsSource}\n(${seekToTimeSource})`, {
+    const seekToTime = vm.runInNewContext(`${seekSource}\n(${seekToTimeSource})`, {
+      pendingSeek: { value: { time: 5, live: false } },
       video,
       player: { isDynamic: () => dynamic, seekRange: () => ({ start: 0, end }) },
       isLive: { value: dynamic },
@@ -835,4 +848,67 @@ test('a third finger cancels a two-finger double tap', t => {
     g.trackMobileTwoFingerTap(event(x, y, { pointerId, type: 'pointerup', timeStamp: 400 }))
   }
   assert.deepEqual(calls, [])
+})
+
+function seekTapFixture(t, options = {}) {
+  const controls = {
+    getControlsContainer: () => ({ hasAttribute: name => name === 'shown', getBoundingClientRect: () => ({ left: 10, width: 400, height: 200.5 }) }),
+    anySettingsMenusAreOpen: () => false,
+    getConfig: () => ({ tapSeekDistance: 10, fadeDelay: 1 }),
+    showUI() {},
+    hideUI() {},
+  }
+  const fixtureResult = fixture(t, { controls, ...options })
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const tap = x => {
+    fixtureResult.gestures.startMobileFullscreenGesture(fixtureResult.event(x))
+    fixtureResult.gestures.finishMobileFullscreenGesture(fixtureResult.event(x))
+  }
+  return { ...fixtureResult, tap }
+}
+
+test('a run of double taps previews each seek and seeks once after its last tap', t => {
+  const { calls, tap } = seekTapFixture(t)
+  tap(370)
+  tap(370)
+  assert.deepEqual(calls, [['preview', 10]])
+  // Once the run started, single taps on its side seek further.
+  t.mock.timers.tick(500)
+  tap(370)
+  assert.deepEqual(calls, [['preview', 10], ['preview', 10]])
+  t.mock.timers.tick(599)
+  assert.deepEqual(calls, [['preview', 10], ['preview', 10]])
+  t.mock.timers.tick(1)
+  assert.deepEqual(calls, [['preview', 10], ['preview', 10], 'commit'])
+  t.mock.timers.tick(1000)
+  assert.equal(calls.filter(call => call === 'commit').length, 1)
+})
+
+test('a tap on the other side seeks right away and does not continue the run', t => {
+  const { calls, tap } = seekTapFixture(t)
+  tap(370)
+  tap(370)
+  tap(50)
+  assert.deepEqual(calls, [['preview', 10], 'commit'])
+  tap(50)
+  assert.deepEqual(calls, [['preview', 10], 'commit', ['preview', -10]])
+  t.mock.timers.tick(600)
+  assert.deepEqual(calls, [['preview', 10], 'commit', ['preview', -10], 'commit'])
+})
+
+test('a horizontal seek swipe seeks a pending run first', t => {
+  const { gestures: g, event, calls, tap } = seekTapFixture(t, { fullscreen: () => true })
+  tap(370)
+  tap(370)
+  g.startMobileFullscreenGesture(event(210, 150))
+  g.moveMobileFullscreenGesture(event(310, 150))
+  assert.deepEqual(calls, [['preview', 10], 'commit'])
+  t.mock.timers.tick(600)
+  assert.deepEqual(calls, [['preview', 10], 'commit'])
+})
+
+test('a tap after a seek reveals all controls instead of hiding the seek bar', t => {
+  const { tap, allControlsShown } = seekTapFixture(t, { seekOnly: () => true })
+  tap(210)
+  assert.equal(allControlsShown(), 1)
 })

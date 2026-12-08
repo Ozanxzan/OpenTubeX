@@ -213,6 +213,7 @@ Home Page:
   All sections hidden: Kaikki osiot on piilotettu
   All sections hidden description: Mukauta etusivua, jotta voit näyttää osion uudelleen.
 Subscriptions:
+  Refresh Cancel Failed: "Päivitystä ei voitu peruuttaa. Yritä uudelleen."
   Channel Errors:
     Summary: "1 kanavaa ei voitu päivittää. | {count} kanavaa ei voitu päivittää."
     Toast: "Joitakin tilattuja kanavia ei voitu päivittää. Näytä ne napsauttamalla."
@@ -771,6 +772,7 @@ Settings:
   Theme Settings:
     TV Layout: TV-asettelu
     Toggle Playback With Tab Icon: Toista ja keskeytä välilehden kuvakkeella
+    Switch Tabs on Mouse Release: "Vaihda välilehteä, kun hiiren painike vapautetaan"
     Show New Tab Button Next to Tabs: Näytä uuden välilehden painike välilehtien vieressä
     Theme and Colors: "Teema ja värit"
     Font Size: Fonttikoko
@@ -1742,7 +1744,6 @@ Settings:
     Enable Sync: Ota synkronointi käyttöön
     Privacy Passphrase: Tietosuojan tunnuslause
     Privacy Passphrase Hint: Käytä eri tunnuslausetta kuin tilisi salasanaa. Tunnuslause ei koskaan poistu tältä laitteelta, ja sitä tarvitaan kaikilla laitteilla. Jos kadotat sen, salattuja synkronointitietoja ei voi palauttaa.
-    Generate Recovery Phrase: Luo palautuslause
     Save Your Recovery Phrase: Tallenna palautuslauseesi
     Recovery Phrase Warning: Kirjoita nämä 12 sanaa muistiin oikeassa järjestyksessä ja säilytä ne turvallisessa paikassa. Ne ovat tietosuojan tunnuslauseesi. Syötä ne laitteilla, joita et voi parittaa; ilman niitä kukaan ei voi palauttaa salattuja synkronointitietojasi.
     Confirm Your Recovery Phrase: Vahvista palautuslauseesi
@@ -1751,8 +1752,8 @@ Settings:
     Recovery Phrase Mismatch: Nämä sanat eivät vastaa palautuslausettasi. Tarkista, mitä kirjoitit muistiin.
     Copy Recovery Phrase: Kopioi lause
     Recovery Phrase Copied: Palautuslause kopioitu
-    Use Recovery Phrase: Käytä lausetta
-    Privacy Passphrase Login Hint: "Kirjaudu sisään antamalla palautuslause tai oma tunnuslause. Se ei koskaan poistu tältä laitteelta. Rekisteröityessä sinulle luodaan uusi palautuslause."
+    Privacy Passphrase Login Hint: "Kirjaudu sisään antamalla palautuslause tai oma tunnuslause. Se ei koskaan poistu tältä laitteelta."
+    Register Recovery Phrase Hint: "Rekisteröityessä luodaan palautuslause, joka salaa synkronointitietosi. Tallenna se, jotta voit kirjautua laitteilla, joita et voi muodostaa pariksi."
     Use Custom Passphrase: "Käytä sen sijaan omaa tunnuslausetta"
     Choose a Custom Passphrase: "Valitse oma tunnuslause"
     Use Generated Phrase: "Käytä sen sijaan luotua lausetta"
@@ -1864,6 +1865,8 @@ Settings:
     Server Update Required: "Päivitä tämä palvelin tukemaan salattua reaaliaikaista synkronointia."
     Log In with Provider: 'Kirjaudu palvelulla {provider}'
     Log In with Single Sign-On: 'Kirjaudu kertakirjautumisella'
+    Register with Provider: "Rekisteröidy palvelulla {provider}"
+    Register with Single Sign-On: "Rekisteröidy kertakirjautumisella"
     Continue in Browser: 'Jatka selaimessa. OpenTubeX jatkaa, kun olet valmis.'
     Connected with Single Sign-On: 'Yhdistetty kertakirjautumisella'
     Delete Single Sign-On Account Hint: 'Selain avautuu, jotta voit vahvistaa poiston kirjautumispalvelussasi.'
@@ -1873,6 +1876,7 @@ Settings:
     IP block recovery script failed: 'IP-eston palautuskomentosarja epäonnistui (poistumiskoodi: {exitCode})'
     IP block recovery script finished: IP-eston palautuskomentosarja valmistui
     Reloading video after IP block recovery: Ladataan video uudelleen IP-eston palautuksen jälkeen
+    IP block recovery script finished, reloading video: IP-eston palautuskomentosarja valmistui, ladataan video uudelleen
     Failed to select IP block recovery script: IP-eston palautuskomentosarjan valitseminen epäonnistui
   SponsorBlock Settings:
     Enable SponsorBlock Submission: Ota SponsorBlock-ilmoitusten lähetys käyttöön
@@ -2133,6 +2137,7 @@ Channel:
       Most Videos: Eniten videoita
       Fewest Videos: Vähiten videoita
 Video:
+  History could not be updated: "Historiaasi ei voitu päivittää."
   Stream Uptime: Lähetysaika
   RegionRestricted: 'Tämä video ei ole saatavilla maassasi.'
   RegionRestrictedAvailableIn: 'Tämä video ei ole saatavilla maassasi. Se on saatavilla vain seuraavissa maissa: {countries}.'
@@ -2233,6 +2238,7 @@ Video:
   Close Live Chat Replay: Sulje livechatin tallenne
   Live Chat Settings: Livechatin asetukset
   Show Live Chat Timestamps: Näytä aikaleimat
+  Click to Reveal: "Näytä napsauttamalla"
   Show Chat Badges: Näytä merkit
   Chat Emotes:
     Twitch: Twitch-hymiöt
@@ -2745,6 +2751,7 @@ Comments:
   Reply Count: 1 vastaus | {replyCount} vastausta
   YouTube did not provide advertised replies: YouTube ilmoitti, että kommenttiin on vastauksia, mutta ei toimittanut niitä. Ne on ehkä poistettu tai piilotettu, joten vastauspainike poistettiin.
   YouTube did not return comments: "YouTube ei palauttanut yhtään kommenttia. Yritä myöhemmin uudelleen."
+  YouTube refused comments: "YouTube kieltäytyi lataamasta kommentteja IP-osoitteestasi, kuten se usein tekee VPN-yhteyksille, välityspalvelimille ja Torille. Yritä myöhemmin uudelleen tai vaihda toiseen VPN-yhteyteen tai välityspalvelimeen."
   Pinned by you: Sinun kiinnittämäsi
   A reply is pinned: Vastaus on kiinnitetty
   Filter loaded comments: Suodata ladattuja kommentteja
@@ -2926,6 +2933,7 @@ Tooltips:
   Theme Settings:
     TV Layout: Näyttää suuria videorivejä, joissa liikutaan kaukosäätimellä, avaa sivuja reunan palkista ja toistaa videot koko näytöllä. Android TV ja Google TV aloittavat se päällä.
     Toggle Playback With Tab Icon: Toistuvan tai keskeytetyn videon sisältävän välilehden kuvakkeen napsauttaminen keskeyttää tai jatkaa videota vaihtamatta kyseiseen välilehteen.
+    Switch Tabs on Mouse Release: "Välilehden napsauttaminen vaihtaa siihen, kun vapautat hiiren painikkeen eikä silloin, kun painat sitä, joten välilehden vetäminen sen siirtämiseksi ei vaihda siihen."
     Only Show Important Notifications: Piilottaa sovelluksen sisäiset ilmoitukset, jotka vain vahvistavat toiminnon tai kertovat tilasta, mukaan lukien ilmoitukset, joissa on Kumoa-vaihtoehto. Virheet, varoitukset, asettamasi muistutukset ja päätöstä vaativat ilmoitukset, kuten päivityskehotteet, näytetään edelleen. Taustatoimintojen edistyminen, kuten tilausten päivitys, näytetään ilmoituksen sijaan yleisessä edistymispalkissa. Järjestelmäilmoituksiin tämä ei vaikuta.
     Visible Search Suggestions: "Määrittää, montako hakuhistorian merkintää ja ehdotusta hakupalkki näyttää ennen kuin sen luetteloa täytyy vierittää. Luettelo ei koskaan ulotu ikkunan alareunan yli."
     Tab Width: Tekee vaakasuuntaisen välilehtipalkin kaikista välilehdistä yhtä leveitä. Automaattinen sovittaa kunkin välilehden leveyden sen nimeen.
@@ -3617,6 +3625,17 @@ Twitch Chat:
   Close Thread: 'Sulje ketju'
   Thread Start Missing: 'Tämä ketju alkoi ennen kuin avasit chatin.'
   Mention Suggestions: 'Mainintaehdotukset'
+  Followers Only: "Chat vain seuraajille"
+  Followers Only For: "Chat vain seuraajille, vähimmäisseuraamisaika: {duration}"
+  Subscribers Only: "Chat vain tilaajille"
+  Verified Accounts Only: "Vain vahvistetut tilit"
+  Emote Only: "Chat vain hymiöillä"
+  Unique Messages: "Vain ainutlaatuiset viestit"
+  Slow Mode: "Hidas tila: {duration} viestien välillä"
+  Shared Chat: "Jaettu chat"
+  Sent In: "Lähetetty kanavan {name} chatissa"
+  Message Deleted: "Moderaattori poisti viestin"
+  Chat Cleared: "Moderaattori tyhjensi chatin."
 Emote Picker:
   Emotes: Hymiöt
   Search Emotes: Hae hymiöitä

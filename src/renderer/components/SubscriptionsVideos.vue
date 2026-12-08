@@ -35,7 +35,6 @@ import { afterPageGestures } from '../helpers/pageGestures'
 import { getUpcomingPremiereTimestamp } from '../helpers/subscription-entries'
 import { getCachedRelativeTimeFormat, getRelativeTimeFromDate } from '../helpers/utils'
 import { formatShortDateTime } from '../helpers/dateFormat'
-import { refreshSubscriptionFeed } from '../helpers/subscriptionFeedRefresh'
 import {
   getSubscriptionsForFeed,
   MAX_INCREMENTAL_SUBSCRIPTION_FEED_ENTRIES
@@ -182,6 +181,12 @@ const videoCacheForAllActiveProfileChannelsPresent = computed(() => {
 })
 
 const lastVideoRefreshTimestamp = computed(() => {
+  // A feed without channels has nothing that could be updated, even though
+  // refreshing it completes
+  if (activeSubscriptionList.value.length === 0) {
+    return ''
+  }
+
   // Cache is not ready when data is just loaded from remote
   if (lastRemoteRefreshSuccessTimestamp.value) {
     // A later refresh elsewhere, such as an imported closed-app one, completes the feed too
@@ -293,6 +298,12 @@ if (!subscriptionCacheReady.value) {
   })
 }
 
+// Startup shows a trimmed cache first. Show the whole cache once it replaces that.
+watch(() => store.getters.getSubscriptionCachePartial, (partial, wasPartial) => {
+  if (partial || !wasPartial || remoteRefreshRunning || !subscriptionCacheReady.value) return
+  loadVideosFromCacheForAllActiveProfileChannels()
+})
+
 onMounted(() => {
   loadVideosFromRemoteFirstPerWindowSometimes()
 })
@@ -369,6 +380,7 @@ async function loadVideosForSubscriptionsFromRemote(automatic = false) {
 
   let refreshedVideos = null
   try {
+    const { refreshSubscriptionFeed } = await import('../helpers/subscriptionFeedRefresh')
     refreshedVideos = await refreshSubscriptionFeed('videos', {
       t,
       automatic

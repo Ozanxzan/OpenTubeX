@@ -292,6 +292,18 @@ test('external media joins the watch history, where its menu marks it as watched
   await menu.getByRole('menuitem', { name: 'Remove From History' }).click()
   await expect(item).toHaveCount(0)
   expect(await savedExternalEntry(page, mediaUrl)).toBeNull()
+
+  // At a 0% threshold, a seek during a pause that adds the media to the history also marks it watched.
+  await page.evaluate(() => window.$store.dispatch('updateWatchedPercentageThreshold', 0))
+  // The first tab keeps the media loaded, which joined the history before
+  await page.keyboard.press('Control+t')
+  await expect(page.locator(sel.tabs).nth(1)).toHaveClass(/active/)
+  await page.locator(sel.searchInput).fill(mediaUrl)
+  await page.locator(sel.searchInput).press('Enter')
+  const reopened = await waitForPlayback(page)
+  await reopened.evaluate(element => element.pause())
+  await reopened.evaluate(seekAsViewer, 12)
+  await expect.poll(async () => (await savedExternalEntry(page, mediaUrl))?.isWatched).toBe(true)
 })
 
 test('positions saved by earlier versions move into the watch history in watch order', async ({ app, page }) => {
@@ -1605,10 +1617,25 @@ test('external media reports undecodable audio and retries from where it failed'
   // Every audio frame from 4 to 20 seconds is corrupt, more than restarting
   // further and further past the rejected frames skips
   await mockTwitchTsVod(app, page, ['hls-audio-video', 'hls-corrupt-audio', 'hls-corrupt-audio', 'hls-corrupt-audio', 'hls-corrupt-audio', 'hls-audio-video'])
+  // Holds back the damage until the seek below, which a slow machine could
+  // otherwise only make once the player restarts past it
+  let releaseDamage
+  const damageHeld = new Promise(resolve => { releaseDamage = resolve })
+  await page.route('https://vod.example.test/*/1.ts', async route => {
+    await damageHeld
+    await route.fallback()
+  })
   await page.locator(sel.searchInput).fill('https://www.twitch.tv/videos/123456789')
   await page.locator(sel.searchInput).press('Enter')
+  const video = await waitForPlayback(page)
+  // Shaka's MediaSource recovery would decode the rejected packets again. A
+  // seek into unbuffered media, such as each recovery's own, allows the next
+  // recovery right away, so it could retry them forever. Allow it every time,
+  // so that the error doesn't depend on that race.
+  await video.evaluate(element => element.ui.getControls().getPlayer().configure('streaming.minTimeBetweenRecoveries', 0))
   // A seek consumes the timestamp link, of which there is none
-  await (await waitForPlayback(page)).evaluate(seekAsViewer, 1)
+  await video.evaluate(seekAsViewer, 1)
+  releaseDamage()
   const error = page.locator(`${activeTab} .externalMediaError`)
   await expect(error).toBeVisible({ timeout: 30_000 })
   // A retry whose extraction fails keeps the position for the next one
@@ -1618,8 +1645,8 @@ test('external media reports undecodable audio and retries from where it failed'
   await app.electronApp.evaluate(() => { globalThis.extractionError = null })
   await error.getByRole('button', { name: 'Retry', exact: true }).click()
   // The last restart was at 19 seconds, which leaves a second of corrupt frames
-  const video = await waitForPlayback(page)
-  await expect.poll(() => video.evaluate(element => element.currentTime > 20.5 && !element.paused), { timeout: 20_000 }).toBe(true)
+  const retried = await waitForPlayback(page)
+  await expect.poll(() => retried.evaluate(element => element.currentTime > 20.5 && !element.paused), { timeout: 20_000 }).toBe(true)
 })
 
 test('external media retries a stream that failed to load from its saved position', async ({ app, page }) => {
@@ -4184,6 +4211,15 @@ ${EPISODES.map((url, index) => `<item><title>Episode ${index + 1}</title><link>$
   })
 })
 
+/**
+ * Twitch chat's message box shows emotes as images, which keep their names as text.
+ * @param {import('@playwright/test').Locator} composer
+ * @param {string} text
+ */
+async function expectComposerText(composer, text) {
+  await expect.poll(() => composer.evaluate(element => element.textContent)).toBe(text)
+}
+
 test.describe('with a Twitch account', () => {
   const ACCESS_TOKEN = 'e2etwitchaccesstoken0000000000'
   test.use({ seed: { settings: { twitchAccount: { accessToken: ACCESS_TOKEN, id: '42', login: 'exampleviewer', name: 'ExampleViewer', signInId: 'test-sign-in' } } } })
@@ -4230,12 +4266,36 @@ test.describe('with a Twitch account', () => {
     const chat = page.locator(`${activeTab} .twitchChat`)
     const composer = chat.getByRole('textbox', { name: 'Send a message as ExampleViewer' })
     await expect(composer).toBeEnabled()
-    expect(ircLines.slice(0, 4)).toEqual(['CAP REQ :twitch.tv/tags twitch.tv/commands', `PASS oauth:${ACCESS_TOKEN}`, 'NICK exampleviewer', 'JOIN #example'])
+    expect(ircLines.slice(0, 4)).toEqual(['CAP REQ :twitch.tv/tags twitch.tv/commands twitch.tv/membership', `PASS oauth:${ACCESS_TOKEN}`, 'NICK exampleviewer', 'JOIN #example'])
 
     await composer.fill('Hello chat')
     await composer.press('Enter')
     await expect(chat.locator('.comment').filter({ hasText: 'Hello chat' })).toContainText('ExampleViewer')
-    await expect(composer).toHaveValue('')
+    await expectComposerText(composer, '')
+    // A long message shows in full over several lines, but stays one chat message: pasted lines join, and Enter sends.
+    const oneLineHeight = await composer.evaluate(element => element.getBoundingClientRect().height)
+    // The box grows within the chat's fixed height, so a page scrolled partway, which then
+    // anchors its scroll position in the chat, keeps its place.
+    await page.evaluate(() => window.scrollTo(0, 60))
+    const pageScrollY = await page.evaluate(() => window.scrollY)
+    expect(pageScrollY).toBeGreaterThan(0)
+    const words = 'long message '.repeat(8).trim()
+    await composer.fill(`First line\r\n${words}`)
+    await expectComposerText(composer, `First line ${words}`)
+    await expect.poll(() => composer.evaluate(element => element.getBoundingClientRect().height)).toBeGreaterThan(oneLineHeight * 1.5)
+    expect(await page.evaluate(() => window.scrollY)).toBe(pageScrollY)
+    const scroller = composer.locator('xpath=..')
+    expect(await scroller.evaluate(element => element.scrollHeight - element.clientHeight)).toBe(0)
+    await composer.press('Enter')
+    await expect(chat.locator('.comment').filter({ hasText: `First line ${words}` })).toContainText('ExampleViewer')
+    expect(ircLines).toContain(`PRIVMSG #example :First line ${words}`)
+    await expect.poll(() => composer.evaluate(element => element.getBoundingClientRect().height)).toBe(oneLineHeight)
+    // A message longer than the box scrolls, and shortening it leaves no offset past its end.
+    await composer.fill('scrolling message '.repeat(30).trim())
+    await expect.poll(() => scroller.evaluate(element => element.scrollHeight - element.clientHeight)).toBeGreaterThan(0)
+    await scroller.evaluate(element => { element.scrollTop = element.scrollHeight })
+    await composer.fill('short')
+    await expectOverlayScrollRange(scroller)
     // A refused message shows Twitch's reason instead of the message
     await composer.fill('Too fast')
     await composer.press('Enter')
@@ -4249,14 +4309,14 @@ test.describe('with a Twitch account', () => {
     await expect.poll(() => confirmSlow).not.toBeNull()
     await composer.fill('Queued')
     await composer.press('Enter')
-    await expect(composer).toHaveValue('Queued')
+    await expectComposerText(composer, 'Queued')
     expect(ircLines).not.toContain('PRIVMSG #example :Queued')
     // What the user types meanwhile stays
     await composer.fill('Draft')
     confirmSlow()
     await expect(chat.locator('.comment').filter({ hasText: 'Queued' })).toContainText('ExampleViewer')
     await expect(chat.locator('.comment').filter({ hasText: 'Slow' })).toContainText('ExampleViewer')
-    await expect(composer).toHaveValue('Draft')
+    await expectComposerText(composer, 'Draft')
     await composer.fill('')
 
     // A message Twitch never answers holds back the next one until chat reconnects
@@ -4264,7 +4324,7 @@ test.describe('with a Twitch account', () => {
     await composer.press('Enter')
     await composer.fill('After reconnecting')
     await composer.press('Enter')
-    await expect(composer).toHaveValue('After reconnecting')
+    await expectComposerText(composer, 'After reconnecting')
     await expect(chat.getByRole('status')).toHaveText('Twitch did not confirm your message, so it may not have been sent.', { timeout: 15_000 })
     await expect.poll(() => ircLines.filter(line => line === 'JOIN #example').length).toBe(2)
     await composer.press('Enter')
@@ -4283,8 +4343,11 @@ test.describe('with a Twitch account', () => {
       ws.onMessage(message => {
         for (const line of String(message).split('\r\n').filter(Boolean)) {
           ircLines.push(line)
-          if (line.startsWith('JOIN ')) ws.send(userState(null))
-          else if (line.includes('PRIVMSG ')) ws.send(userState(`00000000-0000-4000-8000-0000000000${String(ircLines.length).padStart(2, '0')}`))
+          if (line.startsWith('JOIN ')) {
+            ws.send(userState(null))
+            // Who is in the chat, including someone who hasn't written yet
+            ws.send(':exampleviewer.tmi.twitch.tv 353 exampleviewer = #example :exampleviewer quiet\r\n')
+          } else if (line.includes('PRIVMSG ')) ws.send(userState(`00000000-0000-4000-8000-0000000000${String(ircLines.length).padStart(2, '0')}`))
         }
       })
     })
@@ -4347,6 +4410,15 @@ test.describe('with a Twitch account', () => {
     // The account's mention stands out, and the reply leaves out the mention of whom it answers.
     await expect(messages.and(page.locator('.mention'))).toHaveText(/chess, right @exampleviewer\?/)
 
+    // Typing @ suggests the latest chatters, then the streamer and the others in
+    // the chat, without those who left.
+    socket.send(':lurker!lurker@lurker.tmi.twitch.tv PART #example\r\n')
+    const suggestions = page.getByRole('listbox', { name: 'Mention suggestions' })
+    await composer.pressSequentially('@')
+    await expect(suggestions.getByRole('option')).toHaveText(['Helper', 'Starter', 'Earlybird', 'example', 'quiet'])
+    await composer.press('Backspace')
+    await expect(suggestions).toHaveCount(0)
+
     const start = messages.nth(1)
     await start.hover()
     await start.getByRole('button', { name: 'Reply to Starter' }).click()
@@ -4355,10 +4427,9 @@ test.describe('with a Twitch account', () => {
     await expect(replyBar).toContainText('Replying to @Starter')
     // Enter picks the chatter instead of sending.
     await composer.pressSequentially('Sure @HE')
-    const suggestions = page.getByRole('listbox', { name: 'Mention suggestions' })
     await expect(suggestions.getByRole('option')).toHaveText(['Helper'])
     await composer.press('Enter')
-    await expect(composer).toHaveValue('Sure @Helper ')
+    await expectComposerText(composer, 'Sure @Helper ')
     await expect(suggestions).toHaveCount(0)
     await composer.press('Enter')
     await expect.poll(() => ircLines).toContain(`@reply-parent-msg-id=${START_ID} PRIVMSG #example :@Starter Sure @Helper`)
@@ -4472,7 +4543,7 @@ test.describe('with a Twitch account', () => {
       const locked = picker.getByRole('button', { name: 'chanLocked, for tier 2 subscribers' })
       await expect(locked).toHaveAttribute('aria-disabled', 'true')
       await locked.click({ force: true })
-      await expect(composer).toHaveValue('')
+      await expectComposerText(composer, '')
 
       // Searching shortens the list, which keeps the scroll offset within it.
       const scroller = picker.locator('.emotePickerScroller')
@@ -4495,22 +4566,28 @@ test.describe('with a Twitch account', () => {
       await page.keyboard.press('ArrowRight')
       await expect(picker.getByRole('button', { name: 'chanEmote2', exact: true })).toBeFocused()
       await page.keyboard.press('Enter')
-      await expect(composer).toHaveValue('chanEmote2 ')
+      await expectComposerText(composer, 'chanEmote2 ')
       // An emote that would not fit in Twitch's 500 characters is left out, as sending would cut the message.
       const full = `chanEmote2 ${'x'.repeat(485)}`
       await composer.fill(full)
       await picker.getByRole('button', { name: 'sharedEmote' }).click()
-      await expect(composer).toHaveValue(full)
+      await expectComposerText(composer, full)
       await composer.fill('chanEmote2 ')
       await picker.getByRole('button', { name: 'sharedEmote' }).click()
-      await expect(composer).toHaveValue('chanEmote2 sharedEmote ')
+      await expectComposerText(composer, 'chanEmote2 sharedEmote ')
+      // Like on Twitch, the message box shows the emotes instead of their names.
+      await expect(composer.locator('img')).toHaveCount(2)
+      await expect(composer.locator('img').first()).toHaveAttribute('src', /^https:\/\/static-cdn\.jtvnw\.net\/emoticons\/v2\/sub2\//)
+      // Another emote from the open picker follows the last one.
+      await picker.getByRole('button', { name: 'chanEmote3', exact: true }).click()
+      await expectComposerText(composer, 'chanEmote2 sharedEmote chanEmote3 ')
       await page.keyboard.press('Escape')
       await expect(picker).toHaveCount(0)
       await expect(pickerButton).toBeFocused()
 
       await composer.press('Enter')
       const sent = chat.locator('.comment').filter({ hasText: 'ExampleViewer' })
-      await expect(sent.locator('img.chatEmoteImage')).toHaveCount(2)
+      await expect(sent.locator('img.chatEmoteImage')).toHaveCount(3)
       await expect(sent.locator('img.chatEmoteImage').first()).toHaveAttribute('src', /^https:\/\/static-cdn\.jtvnw\.net\/emoticons\/v2\/sub2\/default\/(dark|light)\/1\.0$/)
     })
   })

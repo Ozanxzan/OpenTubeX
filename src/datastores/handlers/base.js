@@ -30,10 +30,17 @@ import { assignChannelIndexRanks, renumberChannelIndexRanks, channelDocumentId, 
 const recommendations = createRecommendationStore(db.recommendations)
 
 const HISTORY_WATCHED_STATUS_MIGRATION_ID = 'historyWatchedStatusMigrated'
-
 class Settings {
   static pendingSeenStateUpdate = Promise.resolve()
   static migrationPromise = null
+  static startupSettingsExcludedIds = ['bounds', 'syncServerSnapshot', 'subscriptionSeenVideos', 'subscriptionSeenPosts']
+  static seenMarksQuery = { _id: { $in: ['subscriptionSeenVideos', 'subscriptionSeenPosts'] } }
+  // Long enough for startup to reach the read, short enough not to keep an
+  // unused copy of the seen marks in memory.
+  static prefetchLifetimeMs = 30_000
+  static prefetchedStartupSettings = null
+  static prefetchedSeenMarks = null
+  static seenMarksWriteVersion = 0
   /**
    * The parsed marks of each seen-marks setting, see {@link _savedSeenMarks}
    * @type {Map<string, { value: unknown, byId: Map<string, any>, latest: number }>}
@@ -185,13 +192,102 @@ class Settings {
     })
   }
 
+  /** Keeps a prefetched read in `this[key]` until it is taken or expires. */
+  static _holdPrefetch(key, entry) {
+    this[key] = entry
+    entry.expiry = setTimeout(() => {
+      if (this[key] === entry) this[key] = null
+    }, this.prefetchLifetimeMs)
+    entry.expiry.unref?.()
+  }
+
+  static _takePrefetch(key) {
+    const entry = this[key]
+    this[key] = null
+    if (entry) clearTimeout(entry.expiry)
+    return entry
+  }
+
+  /**
+   * Every setting except the listed IDs. On the first read, passes the fetched
+   * documents into `migrate()` so cold startup avoids redundant queries when no
+   * migrations need to write.
+   * @param {string[]} excludedIds
+   */
+  static async _findExcluding(excludedIds, { useStartupPrefetch = false } = {}) {
+    const query = { _id: { $nin: excludedIds } }
+    const prefetched = useStartupPrefetch ? this._takePrefetch('prefetchedStartupSettings') : null
+    // Documents are stale once a write was queued after their read, which
+    // includes the migration's own writes and a write that started it meanwhile.
+    let docs = null
+    let docsWrites
+    if (prefetched) {
+      docs = await prefetched.promise.catch(() => null)
+      docsWrites = prefetched.writes
+    }
+    if (!this.migrationPromise) {
+      if (docs === null || db.settings.writes !== docsWrites) {
+        docsWrites = db.settings.writes
+        docs = await db.settings.findAsync(query)
+      }
+      await this.migrate(db.settings.writes === docsWrites ? docs : null)
+    } else {
+      await this.migrate()
+    }
+    if (docs === null || db.settings.writes !== docsWrites) docs = await db.settings.findAsync(query)
+    if (docs.some(doc => doc._id === HISTORY_WATCHED_STATUS_MIGRATION_ID && doc.value === true)) {
+      History.markWatchedStatusMigrated()
+    }
+    return decodeSettings(docs, db.settings, this.cipher())
+  }
+
   /**
    * Every setting except the window bounds and the sync server snapshot. The
    * snapshot can take megabytes, and only the sync reads it, with `_findOne`.
    */
-  static async find() {
-    await this.migrate()
-    return decodeSettings(await db.settings.findAsync({ _id: { $nin: ['bounds', 'syncServerSnapshot'] } }), db.settings, this.cipher())
+  static find() {
+    return this._findExcluding(['bounds', 'syncServerSnapshot'])
+  }
+
+  /**
+   * Starts reading startup settings before App mounts so the SQLite query
+   * overlaps with Vue initialization.
+   */
+  static prefetchStartupSettings() {
+    if (this.prefetchedStartupSettings || this.migrationPromise) return
+    const writes = db.settings.writes
+    // Wrap the cursor thenable in a real Promise so awaiting it later reuses
+    // this single read instead of running the query again.
+    const promise = Promise.resolve(db.settings.findAsync({ _id: { $nin: this.startupSettingsExcludedIds } }))
+    promise.catch(() => {})
+    this._holdPrefetch('prefetchedStartupSettings', { writes, promise })
+  }
+
+  /**
+   * Startup settings without the large seen-mark blobs, which load in parallel
+   * with subscriptions instead of delaying settingsReady and tabsReady.
+   */
+  static findStartupSettings() {
+    return this._findExcluding(this.startupSettingsExcludedIds, { useStartupPrefetch: true })
+  }
+
+  static prefetchSeenMarks() {
+    if (this.prefetchedSeenMarks) return
+    const version = this.seenMarksWriteVersion
+    const promise = Promise.resolve(db.settings.findAsync(this.seenMarksQuery))
+    promise.catch(() => {})
+    this._holdPrefetch('prefetchedSeenMarks', { version, promise })
+  }
+
+  static async findSeenMarks() {
+    const prefetched = this._takePrefetch('prefetchedSeenMarks')
+    // A migration that wrote anything may have changed the seen marks too.
+    const migrated = await this.migrate()
+    if (prefetched && !migrated) {
+      const docs = await prefetched.promise.catch(() => null)
+      if (docs && prefetched.version === this.seenMarksWriteVersion) return docs
+    }
+    return db.settings.findAsync(this.seenMarksQuery)
   }
 
   /** Where secret settings are encrypted, the system's cipher for them. */
@@ -199,27 +295,54 @@ class Settings {
     return getSecretCipher()
   }
 
-  static migrate() {
-    this.migrationPromise ??= migrateStoredSettings(db.settings).catch(error => {
+  static migrate(prefetchedDocs = null) {
+    this.migrationPromise ??= (async () => {
+      const storedMutated = await migrateStoredSettings(db.settings, prefetchedDocs)
+      let secretsMutated = false
+      try {
+        secretsMutated = await migrateSecretSettings(
+          db.settings,
+          this.cipher(),
+          storedMutated ? null : prefetchedDocs
+        )
+      } catch (error) {
+        // Secrets left as they are keep working, and the next start tries again.
+        console.error('Unable to migrate saved credentials', error)
+      }
+      return storedMutated || secretsMutated
+    })().catch(error => {
       this.migrationPromise = null
       throw error
-    }).then(() => migrateSecretSettings(db.settings, this.cipher()).catch(error => {
-      // Secrets left as they are keep working, and the next start tries again.
-      console.error('Unable to migrate saved credentials', error)
-    }))
+    })
     return this.migrationPromise
   }
 
+  static _invalidateSeenMarksPrefetch(_id) {
+    if (_id === 'subscriptionSeenVideos' || _id === 'subscriptionSeenPosts') {
+      this.seenMarksWriteVersion++
+      this._takePrefetch('prefetchedSeenMarks')
+    }
+  }
+
   static async upsert(_id, value) {
+    this._invalidateSeenMarksPrefetch(_id)
     await this.migrate()
-    return db.settings.updateAsync({ _id }, await encodeSetting(_id, value, this.cipher()), { upsert: true })
+    const encoded = await encodeSetting(_id, value, this.cipher())
+    // A prefetch started while this waited read the marks before this write.
+    this._invalidateSeenMarksPrefetch(_id)
+    return db.settings.updateAsync({ _id }, encoded, { upsert: true })
   }
 
   static _updateIfUnchanged(_id, expectedValue, value) {
+    this._invalidateSeenMarksPrefetch(_id)
     return updateSettingIfUnchanged(db.settings, _id, expectedValue, value)
   }
 
   static delete(_id) {
+    this._invalidateSeenMarksPrefetch(_id)
+    if (_id === HISTORY_WATCHED_STATUS_MIGRATION_ID) {
+      History.migrationPromise = null
+    }
     return db.settings.removeAsync({ _id })
   }
 
@@ -331,6 +454,15 @@ class History {
       return records
     })
     await this.prepareVideoIdIndex()
+    return records
+  }
+
+  static async findByVideoIds(videoIds) {
+    if (!Array.isArray(videoIds) || videoIds.length === 0) return []
+    const uniqueIds = [...new Set(videoIds.filter(id => typeof id === 'string' && id.length > 0))]
+    if (uniqueIds.length === 0) return []
+    await this.migrateWatchedStatus()
+    const { records } = newestUniqueHistoryRecords(await this.db.history.findAsync({ videoId: { $in: uniqueIds } }))
     return records
   }
 
@@ -555,6 +687,10 @@ class History {
     }
     // Caches must keep the newer stored records too.
     return [...skipped]
+  }
+
+  static markWatchedStatusMigrated() {
+    this.migrationPromise ??= Promise.resolve()
   }
 
   static migrateWatchedStatus() {
@@ -971,21 +1107,34 @@ async function saveRestoredRecord(datastore, _id, merge) {
 }
 
 class Profiles {
+  /**
+   * Starts reading every profile for the next `find()`. The datastore drops
+   * the read when a write is queued after it or it goes unused for a while.
+   */
+  static prefetchAll() {
+    db.profiles.prefetchAll?.()
+  }
+
   static create(profile) {
     return db.profiles.insertAsync(withProfileSeparation(profile))
   }
 
   static async find() {
     await loadProfilesDatastore()
-    try {
-      await db.profiles.updateAsync(
-        { _id: MAIN_PROFILE_ID, $or: [{ icon: null }, { icon: { $exists: false } }] },
-        { $set: { icon: { ...DEFAULT_PROFILE_ICON } } }
-      )
-    } catch (error) {
-      console.error(error)
+    const profiles = await db.profiles.findAsync({})
+    const main = profiles.find(profile => profile._id === MAIN_PROFILE_ID)
+    if (main && main.icon == null) {
+      try {
+        await db.profiles.updateAsync(
+          { _id: MAIN_PROFILE_ID, $or: [{ icon: null }, { icon: { $exists: false } }] },
+          { $set: { icon: { ...DEFAULT_PROFILE_ICON } } }
+        )
+        return db.profiles.findAsync({})
+      } catch (error) {
+        console.error(error)
+      }
     }
-    return db.profiles.findAsync({})
+    return profiles
   }
 
   static async upsert(profile) {
@@ -1030,7 +1179,9 @@ class Profiles {
   }
 
   static removeChannelFromProfiles(channelIds, profileIds) {
-    const update = { $pull: { subscriptions: { id: { $in: channelIds } } } }
+    // $in would compare each removed channel with each subscription
+    const removedIds = new Set(channelIds)
+    const update = { $pull: { subscriptions: { $where() { return removedIds.has(this.id) } } } }
     if (profileIds.length === 1) {
       return db.profiles.updateAsync({ _id: profileIds[0] }, update)
     } else {
@@ -1251,6 +1402,12 @@ class Playlists {
     const failed = new Set()
     const byId = new Map(metadata.map(info => [info.videoId, info]))
     const selectedIds = [...new Set(playlistIds)]
+    if (typeof this.db.playlists.patchMembersAsync === 'function') {
+      for (const _id of selectedIds) await this._repairMembers(_id, byId, { updates, repaired, failed }, onUpdate)
+      for (const id of failed) repaired.delete(id)
+      return { updates, repaired: repaired.size, failed: failed.size }
+    }
+    // NeDB, used by unit tests, rewrites the whole list
     const targets = await this.db.playlists.findAsync({
       _id: { $in: selectedIds },
       videos: { $elemMatch: { videoId: { $in: [...byId.keys()] } } }
@@ -1311,6 +1468,53 @@ class Playlists {
     // could not be saved, even when its other occurrences were repaired.
     for (const id of failed) repaired.delete(id)
     return { updates, repaired: repaired.size, failed: failed.size }
+  }
+
+  /**
+   * Repairs the entries of a playlist's videos with `byId`, reading and
+   * rewriting only those entries. Nothing else writes in between, so edits
+   * made in another window are neither overwritten nor undone.
+   * @param {string} _id
+   * @param {Map<string, object>} byId
+   * @param {{ updates: object[], repaired: Set<string>, failed: Set<string> }} result
+   * @param {(update: object) => void} onUpdate
+   */
+  static async _repairMembers(_id, byId, { updates, repaired, failed }, onUpdate) {
+    const changes = []
+    try {
+      await this.db.playlists.patchMembersAsync(_id, 'videoId', [...byId.keys()], video => {
+        const patch = playlistRepairPatch(video, byId.get(video.videoId))
+        if (!patch) return null
+        const fields = { ...patch }
+        delete fields.videoId
+        const previous = Object.fromEntries(Object.keys(fields).map(key => [key, video[key]]))
+        changes.push({ videoId: video.videoId, playlistItemId: video.playlistItemId, fields, previous })
+        return { ...video, ...fields }
+      })
+    } catch (error) {
+      console.error(error)
+      // Count only the videos this playlist could change. If even reading them
+      // fails, any of the videos may be in the playlist.
+      let pendingIds = changes.map(change => change.videoId)
+      if (pendingIds.length === 0) {
+        try {
+          const members = await this.db.playlists.findMembersAsync(_id, 'videoId', [...byId.keys()])
+          pendingIds = members
+            .filter(video => playlistRepairPatch(video, byId.get(video.videoId)))
+            .map(video => video.videoId)
+        } catch {
+          pendingIds = [...byId.keys()]
+        }
+      }
+      for (const videoId of pendingIds) failed.add(videoId)
+      return
+    }
+    if (changes.length === 0) return
+    // Return conditional metadata changes, never a full playlist snapshot
+    const update = { _id, changes }
+    updates.push(update)
+    onUpdate(update)
+    for (const { videoId } of changes) repaired.add(videoId)
   }
 
   /**
@@ -1563,13 +1767,14 @@ class SearchHistory {
     const removedAt = Math.max(this.clearedAt, this.removedAt.get(searchHistoryEntry.query) ?? -Infinity)
     if (searchHistoryEntry.lastUpdatedAt < removedAt) return null
 
-    const matchingCandidates = await this.db.searchHistory.findAsync({
-      $or: [
-        { _id: searchHistoryEntry._id },
-        { _id: searchHistoryEntry.query },
-        { query: searchHistoryEntry.query },
-      ],
-    })
+    // Separate queries, as SQLite looks up neither part of an $or by index
+    const ids = [...new Set([searchHistoryEntry._id, searchHistoryEntry.query])].filter(id => id != null)
+    const [byId, byQuery] = await Promise.all([
+      ids.length > 0 ? this.db.searchHistory.findAsync({ _id: { $in: ids } }) : [],
+      searchHistoryEntry.query != null ? this.db.searchHistory.findAsync({ query: searchHistoryEntry.query }) : [],
+    ])
+    const candidateIds = new Set()
+    const matchingCandidates = [...byId, ...byQuery].filter(candidate => !candidateIds.has(candidate._id) && candidateIds.add(candidate._id))
     const resolvedEntry = resolveSearchHistoryEntry(searchHistoryEntry, matchingCandidates)
 
     await this.db.searchHistory.updateAsync({ _id: resolvedEntry._id }, resolvedEntry, { upsert: true })
@@ -1919,6 +2124,27 @@ class ChannelIndex {
   }
 
   /**
+   * What saving a tab needs of each stored item of it, without the item's
+   * payload, which can be large and which a tab can hold thousands of
+   * @param {string} channelId
+   * @param {string} tab
+   * @returns {Promise<{ _id: string, itemId: string, rank: number | null, savedAt: number, published: number | null, author: string | null, item: { isUpcoming: boolean, isMembersOnly: boolean } }[]>}
+   */
+  static async _storedTabItems(channelId, tab) {
+    const query = { channelId, kind: 'item', tab }
+    // NeDB, used by unit tests, reads whole documents
+    if (typeof db.channelIndex.findFieldsAsync !== 'function') {
+      return (await db.channelIndex.findAsync(query)).map(({ _id, itemId, rank, savedAt, published, author, item }) => ({
+        _id, itemId, rank, savedAt, published, author, item: { isUpcoming: item?.isUpcoming === true, isMembersOnly: item?.isMembersOnly === true },
+      }))
+    }
+    const rows = await db.channelIndex.findFieldsAsync(query, ['_id', 'itemId', 'rank', 'savedAt', 'published', 'author', 'item.isUpcoming', 'item.isMembersOnly'])
+    return rows.map(([_id, itemId, rank, savedAt, published, author, isUpcoming, isMembersOnly]) => ({
+      _id, itemId, rank, savedAt, published, author, item: { isUpcoming: isUpcoming === true, isMembersOnly: isMembersOnly === true },
+    }))
+  }
+
+  /**
    * Saves a newest-first list of a channel tab's items.
    * @param {{ channelId: string, tab: string, items: Record<string, any>[], anchor: import('../../channelIndex').RankAnchor, complete: boolean, batch?: string, part?: number }} write
    *   with `complete`, the list holds every item of the tab, and stored items it lacks are removed;
@@ -1931,7 +2157,7 @@ class ChannelIndex {
       for (const [id, { startedAt }] of this.batches) {
         if (Date.now() - startedAt > 60 * 60 * 1000) this.batches.delete(id)
       }
-      const stored = await db.channelIndex.findAsync({ channelId, kind: 'item', tab })
+      const stored = await this._storedTabItems(channelId, tab)
       const storedById = new Map(stored.map(doc => [doc.itemId, doc]))
       const entries = new Map()
       for (const item of items) {
@@ -1997,7 +2223,10 @@ class ChannelIndex {
       const removedIds = new Set(removed)
       const kept = stored.filter(doc => !entries.has(doc.itemId) && !removedIds.has(doc._id))
       // Renumbered ranks of the items the list leaves as they are
-      const renumbered = kept.flatMap(doc => storedRanks.get(doc.itemId) === doc.rank ? [] : [{ ...doc, rank: storedRanks.get(doc.itemId) }])
+      const renumberedIds = kept.flatMap(doc => storedRanks.get(doc.itemId) === doc.rank ? [] : [doc._id])
+      const renumbered = renumberedIds.length === 0
+        ? []
+        : (await db.channelIndex.findAsync({ _id: { $in: renumberedIds } })).map(doc => ({ ...doc, rank: storedRanks.get(doc.itemId) }))
 
       // A list from the top that shares no item with the stored ones leaves a gap below it
       const leavesGap = anchor === 'top' && stored.length > 0 && !ids.some(itemId => storedById.has(itemId))
@@ -2108,11 +2337,10 @@ class ChannelIndex {
    * @param {string[]} channelIds
    */
   static async findVideos(channelIds) {
-    const docs = await db.channelIndex.findAsync({ channelId: { $in: channelIds } })
     const videos = []
     const listed = new Map()
-    for (const doc of docs) {
-      if (doc.kind !== 'item' || !CHANNEL_INDEX_VIDEO_TABS.includes(doc.tab)) continue
+    for (const doc of await this._videoItems(channelIds)) {
+      if (!CHANNEL_INDEX_VIDEO_TABS.includes(doc.tab)) continue
       let ids = listed.get(doc.channelId)
       if (!ids) listed.set(doc.channelId, ids = new Set())
       if (ids.has(doc.itemId)) continue
@@ -2120,10 +2348,11 @@ class ChannelIndex {
       videos.push({ channelId: doc.channelId, videoId: doc.itemId, title: doc.title, author: doc.author, isShort: doc.isShort, published: doc.published, ...channelIndexLiveState(doc.item ?? {}) })
     }
     // Only channels whose video tabs hold every video have unlisted ones
-    const complete = new Set(docs.filter(doc => doc.kind === 'channel' && hasCompleteChannelIndexVideos(doc)).map(doc => doc.channelId))
+    const channels = await db.channelIndex.findAsync({ channelId: { $in: channelIds }, kind: 'channel' })
+    const complete = channels.filter(hasCompleteChannelIndexVideos).map(doc => doc.channelId)
     const playlistsByChannel = new Map()
-    for (const doc of docs) {
-      if (doc.kind !== 'playlist' || !complete.has(doc.channelId)) continue
+    const playlists = complete.length === 0 ? [] : await db.channelIndex.findAsync({ channelId: { $in: complete }, kind: 'playlist' })
+    for (const doc of playlists) {
       if (!playlistsByChannel.has(doc.channelId)) playlistsByChannel.set(doc.channelId, [])
       playlistsByChannel.get(doc.channelId).push(doc)
     }
@@ -2133,6 +2362,21 @@ class ChannelIndex {
       }
     }
     return videos
+  }
+
+  /**
+   * What searching needs of the saved items of channels, without their
+   * payloads, which large libraries hold hundreds of thousands of
+   * @param {string[]} channelIds
+   */
+  static async _videoItems(channelIds) {
+    const query = { channelId: { $in: channelIds }, kind: 'item' }
+    // NeDB, used by unit tests, reads whole documents
+    if (typeof db.channelIndex.findFieldsAsync !== 'function') return db.channelIndex.findAsync(query)
+    const rows = await db.channelIndex.findFieldsAsync(query, ['channelId', 'tab', 'itemId', 'title', 'author', 'isShort', 'published', 'item.isLive', 'item.liveNow', 'item.isUpcoming', 'item.premiereTimestamp'])
+    return rows.map(([channelId, tab, itemId, title, author, isShort, published, isLive, liveNow, isUpcoming, premiereTimestamp]) => ({
+      channelId, tab, itemId, title, author, isShort, published, item: { isLive, liveNow, isUpcoming, premiereTimestamp },
+    }))
   }
 
   static async getStats() {

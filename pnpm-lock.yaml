@@ -171,7 +171,7 @@ overrides:
 
 patchedDependencies:
   '@capacitor-community/screen-brightness@8.0.0': 92c0cd00ac50c22d0829cec4df0b63151dcb5e718a194e4ae8f015d271570ea8
-  '@capacitor/android': 9bdc30a65fb2b964c61ecb40d337b23047c54a9c2352d1e1f16b6f0b02a0a9be
+  '@capacitor/android': 994a9649486577bb651ad45bab05365e99f08830fc177828588b14f594534b92
   '@capacitor/local-notifications@9.0.0': 59d1a3665fb92225eb3e377f2653c476dd7220aa95d2eeb6ec171bc6ce9d3d85
   '@capacitor/share@9.0.2': bb44c871183db415b4678d46312f606c86407440f60f6d46e8c132c21a1bad4d
   '@capawesome/capacitor-app-shortcuts@8.0.2': 2581c86d60ce7892c0b3136523994591d24ee7313bbc5fc9b4ad1c710719c70a
@@ -194,7 +194,7 @@ importers:
         version: 8.0.0(patch_hash=92c0cd00ac50c22d0829cec4df0b63151dcb5e718a194e4ae8f015d271570ea8)(@capacitor/core@9.1.0)
       '@capacitor/android':
         specifier: ^9.1.0
-        version: 9.1.0(patch_hash=9bdc30a65fb2b964c61ecb40d337b23047c54a9c2352d1e1f16b6f0b02a0a9be)(@capacitor/core@9.1.0)
+        version: 9.1.0(patch_hash=994a9649486577bb651ad45bab05365e99f08830fc177828588b14f594534b92)(@capacitor/core@9.1.0)
       '@capacitor/app':
         specifier: ^9.0.2
         version: 9.0.2(@capacitor/core@9.1.0)
@@ -2725,6 +2725,10 @@ packages:
     resolution: {integrity: sha512-oRXApq54ETRj4eMiFzGnHWGy+zo5raudjuxN0b8H7s/RU2oW0Wvsx9O0ACRN/kRq9E8Vu/ReskGB5o3ji+FzHQ==}
     engines: {node: '>=12'}
 
+  fs-extra@11.3.1:
+    resolution: {integrity: sha512-eXvGGwZ5CL17ZSwHWd3bbgk7UUpF6IFHtP57NYYakPvHOs8GDgDe5KJI36jIJzDkJ6eJjuzRA8eBQb6SkKue0g==}
+    engines: {node: '>=14.14'}
+
   fs-extra@11.3.5:
     resolution: {integrity: sha512-eKpRKAovdpZtR1WopLHxlBWvAgPny3c4gX1G5Jhwmmw4XJj0ifSD5qB5TOo8hmA0wlRKDAOAhEE1yVPgs6Fgcg==}
     engines: {node: '>=14.14'}
@@ -4355,8 +4359,8 @@ packages:
     resolution: {integrity: sha512-KK8xQ1mkzZeg9inewmFVDNkg3l5LUhoq9kN6iWYB/CC9YMG8HA+c1Q8HwDe6dEX7kErrEVNVBO3fWsVq5iDgtw==}
     engines: {node: '>=8'}
 
-  unzipper@0.12.3:
-    resolution: {integrity: sha512-PZ8hTS+AqcGxsaQntl3IRBw65QrBI6lxzqDEL7IAo/XCEqRTKGfOX56Vea5TH9SZczRVxuzk1re04z/YjuYCJA==}
+  unzipper@0.12.5:
+    resolution: {integrity: sha512-tXYOi9R57Uj/2Z25SOs5RRSzq886MBQj2gY8dPL+xl/kv6s6SvByoKfAtvfVeEuhntWDgjd2o9p2lb4TVPAz0A==}
 
   update-browserslist-db@1.3.3:
     resolution: {integrity: sha512-pJ2sYawQS0R/WI928Gj5GlPhTGzbMelq0+4INtSYNDV9ErKJcX6xjGWkoG/VnB3dpUm00zALaqkrUD77pO5TDQ==}
@@ -4656,7 +4660,7 @@ snapshots:
     dependencies:
       '@capacitor/core': 9.1.0
 
-  '@capacitor/android@9.1.0(patch_hash=9bdc30a65fb2b964c61ecb40d337b23047c54a9c2352d1e1f16b6f0b02a0a9be)(@capacitor/core@9.1.0)':
+  '@capacitor/android@9.1.0(patch_hash=994a9649486577bb651ad45bab05365e99f08830fc177828588b14f594534b92)(@capacitor/core@9.1.0)':
     dependencies:
       '@capacitor/core': 9.1.0
 
@@ -6022,7 +6026,7 @@ snapshots:
       tar: 7.5.24
       temp-file: 3.4.0
       tiny-async-pool: 1.3.0
-      unzipper: 0.12.3
+      unzipper: 0.12.5
       which: 5.0.0
     transitivePeerDependencies:
       - supports-color
@@ -6935,6 +6939,12 @@ snapshots:
       mime-types: 2.1.35
 
   fs-extra@10.1.0:
+    dependencies:
+      graceful-fs: 4.2.11
+      jsonfile: 6.2.1
+      universalify: 2.0.1
+
+  fs-extra@11.3.1:
     dependencies:
       graceful-fs: 4.2.11
       jsonfile: 6.2.1
@@ -8759,11 +8769,11 @@ snapshots:
 
   untildify@4.0.0: {}
 
-  unzipper@0.12.3:
+  unzipper@0.12.5:
     dependencies:
       bluebird: 3.7.2
       duplexer2: 0.1.4
-      fs-extra: 11.3.5
+      fs-extra: 11.3.1
       graceful-fs: 4.2.11
       node-int64: 0.4.0
 

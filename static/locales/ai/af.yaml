@@ -251,6 +251,7 @@ Home Page:
   All sections hidden: Alle afdelings is versteek
   All sections hidden description: Pas Tuis aan om ’n afdeling weer te wys.
 Subscriptions:
+  Refresh Cancel Failed: "Die herlaai kon nie gekanselleer word nie. Probeer weer."
   Channel Errors:
     Summary: "1 kanaal kon nie herlaai word nie. | {count} kanale kon nie herlaai word nie."
     Toast: "Sommige ingetekende kanale kon nie herlaai word nie. Klik om hulle te sien."
@@ -951,6 +952,7 @@ Settings:
   Theme Settings:
     TV Layout: TV-uitleg
     Toggle Playback With Tab Icon: Speel en pouseer met die oortjie-ikoon
+    Switch Tabs on Mouse Release: "Wissel oortjies wanneer die muisknoppie gelos word"
     Show New Tab Button Next to Tabs: Wys die Nuwe-oortjie-knoppie langs die oortjies
     Theme and Colors: "Tema en kleure"
     Font Size: Lettergrootte
@@ -1931,7 +1933,6 @@ Settings:
     Enable Sync: Aktiveer sinkronisering
     Privacy Passphrase: Privaatheidswagfrase
     Privacy Passphrase Hint: Gebruik ’n ander wagfrase as u rekeningwagwoord. Dit verlaat nooit hierdie toestel nie en word op elke toestel benodig; as u dit verloor, kan geënkripteerde sinkroniseringsdata nie herwin word nie.
-    Generate Recovery Phrase: Genereer herstelfrase
     Save Your Recovery Phrase: Stoor jou herstelfrase
     Recovery Phrase Warning: Skryf hierdie 12 woorde in volgorde neer en bêre dit op ’n veilige plek. Dit is jou privaatheidswagfrase. Voer dit in op toestelle wat jy nie kan koppel nie; daarsonder kan niemand jou geënkripteerde sinkroniseringsdata herstel nie.
     Confirm Your Recovery Phrase: Bevestig jou herstelfrase
@@ -1940,8 +1941,8 @@ Settings:
     Recovery Phrase Mismatch: Hierdie woorde pas nie by jou herstelfrase nie. Kyk na wat jy neergeskryf het.
     Copy Recovery Phrase: Kopieer frase
     Recovery Phrase Copied: Herstelfrase gekopieer
-    Use Recovery Phrase: Gebruik frase
-    Privacy Passphrase Login Hint: "Voer jou herstelfrase of eie wagfrase in om aan te meld. Dit verlaat nooit hierdie toestel nie. Registrasie skep 'n nuwe herstelfrase vir jou."
+    Privacy Passphrase Login Hint: "Voer jou herstelfrase of eie wagfrase in om aan te meld. Dit verlaat nooit hierdie toestel nie."
+    Register Recovery Phrase Hint: "Registrasie skep 'n herstelfrase wat jou sinkroniseringsdata enkripteer. Stoor dit om aan te meld op toestelle wat jy nie kan koppel nie."
     Use Custom Passphrase: "Gebruik eerder 'n eie wagfrase"
     Choose a Custom Passphrase: "Kies 'n eie wagfrase"
     Use Generated Phrase: "Gebruik eerder gegenereerde frase"
@@ -2083,6 +2084,8 @@ Settings:
     Server Update Required: Werk hierdie bediener by om geënkripteerde regstreekse sinkronisering te ondersteun.
     Log In with Provider: 'Meld aan met {provider}'
     Log In with Single Sign-On: 'Meld aan met enkelaanmelding'
+    Register with Provider: "Registreer met {provider}"
+    Register with Single Sign-On: "Registreer met enkelaanmelding"
     Continue in Browser: 'Gaan voort in jou blaaier. OpenTubeX gaan voort wanneer jy klaar is.'
     Connected with Single Sign-On: 'Gekoppel met enkelaanmelding'
     Delete Single Sign-On Account Hint: 'Jou blaaier maak oop sodat jy die skrapping by jou aanmeldverskaffer kan bevestig.'
@@ -2094,6 +2097,7 @@ Settings:
     IP block recovery script failed: 'Herstelskrip vir IP-blokkering het misluk (uittreekode: {exitCode})'
     IP block recovery script finished: Herstelskrip vir IP-blokkering voltooi
     Reloading video after IP block recovery: Herlaai video na herstel van IP-blokkering
+    IP block recovery script finished, reloading video: Herstelskrip vir IP-blokkering voltooi, video word herlaai
     Failed to select IP block recovery script: Kon nie herstelskrip vir IP-blokkering kies nie
   SponsorBlock Settings:
     Enable SponsorBlock Submission: Aktiveer SponsorBlock-indienings
@@ -2377,6 +2381,7 @@ Channel:
       Most Videos: Meeste video’s
       Fewest Videos: Minste video’s
 Video:
+  History could not be updated: "Jou geskiedenis kon nie bygewerk word nie."
   Stream Uptime: Looptyd
   RegionRestricted: 'Hierdie video is nie in jou land beskikbaar nie.'
   RegionRestrictedAvailableIn: 'Hierdie video is nie in jou land beskikbaar nie. Dit is slegs beskikbaar in {countries}.'
@@ -2509,6 +2514,7 @@ Video:
   Close Live Chat Replay: Sluit herspeel van regstreekse klets
   Live Chat Settings: Instellings vir regstreekse klets
   Show Live Chat Timestamps: Wys tydstempels
+  Click to Reveal: "Klik om te wys"
   Show Chat Badges: Wys kentekens
   Chat Emotes:
     Twitch: Twitch-emotes
@@ -3011,6 +3017,7 @@ Comments:
   Comments are turned off: Kommentaar is afgeskakel
   YouTube did not provide advertised replies: YouTube het gewys dat hierdie opmerking antwoorde het, maar het hulle nie verskaf nie. Hulle is dalk geskrap of versteek, dus is die antwoordknoppie verwyder.
   YouTube did not return comments: "YouTube het geen kommentaar teruggestuur nie. Probeer later weer."
+  YouTube refused comments: "YouTube het geweier om kommentaar vanaf jou IP-adres te laai, soos dit dikwels doen vir VPN's, instaanbedieners en Tor. Probeer later weer, of skakel oor na 'n ander VPN of instaanbediener."
   Pinned by you: Deur u vasgespeld
   A reply is pinned: ’n Antwoord is vasgespeld
   Filter loaded comments: Filtreer gelaaide kommentaar
@@ -3192,6 +3199,7 @@ Tooltips:
   Theme Settings:
     TV Layout: Wys groot rye video's waardeur 'n afstandbeheer beweeg, maak bladsye oop vanaf 'n balk aan die kant en speel video's op die hele skerm. Android TV en Google TV begin met dit aan.
     Toggle Playback With Tab Icon: Om op die ikoon van ’n oortjie met ’n video wat speel of gepouseer is te klik, pouseer of hervat dit sonder om na daardie oortjie oor te skakel.
+    Switch Tabs on Mouse Release: "As jy op 'n oortjie klik, wissel dit daarheen wanneer jy die muisknoppie los in plaas van wanneer jy dit druk, sodat die sleep van 'n oortjie om dit te skuif nie daarheen wissel nie."
     Only Show Important Notifications: Versteek kennisgewings in die app wat slegs 'n aksie bevestig of 'n status meld, insluitend dié wat Ontdoen bied. Foute, waarskuwings, herinneringe wat jy opgestel het en kennisgewings wat vir 'n besluit vra, soos bywerkingsversoeke, verskyn steeds. Agtergrondvordering, soos die verfris van intekeninge, word in die globale vorderingsbalk gewys in plaas van as 'n kennisgewing. Stelselkennisgewings word nie geraak nie.
     Thumbnail Size: "Skaal videoduimnaels in roosters en lyste. Roosters met ’n vaste aantal kolomme of die uitleg Volle breedte vul eerder elke ry, dus verander dit daar slegs lysduimnaels en kortvideo’s. Vensters van foongrootte beperk roosterduimnaels tot 100%."
     Playlist Thumbnail Size: "Skaal videoduimnaels op afspeellysblaaie. Roosters met ’n vaste aantal kolomme of die uitleg Volle breedte vul eerder elke ry, dus verander dit daar slegs lysduimnaels en kortvideo’s. Vensters van foongrootte beperk roosterduimnaels tot 100%."
@@ -3819,6 +3827,17 @@ Twitch Chat:
   Close Thread: 'Sluit draad'
   Thread Start Missing: 'Hierdie draad het begin voordat jy die klets oopgemaak het.'
   Mention Suggestions: 'Noemvoorstelle'
+  Followers Only: "Klets slegs vir volgers"
+  Followers Only For: "Klets slegs vir volgers, minimum volgtyd: {duration}"
+  Subscribers Only: "Klets slegs vir intekenaars"
+  Verified Accounts Only: "Slegs geverifieerde rekeninge"
+  Emote Only: "Klets slegs met emotes"
+  Unique Messages: "Slegs unieke boodskappe"
+  Slow Mode: "Stadige modus: {duration} tussen boodskappe"
+  Shared Chat: "Gedeelde klets"
+  Sent In: "Gestuur in {name} se klets"
+  Message Deleted: "Boodskap deur 'n moderator uitgevee"
+  Chat Cleared: "'n Moderator het die klets skoongemaak."
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Soek emotes

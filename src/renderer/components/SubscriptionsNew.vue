@@ -33,10 +33,11 @@
           :item-count="section.items.length"
           :item-keys="section.keys"
         >
-          <FtListFeedItem
+          <FtLazyListFeedItem
             v-for="(item, index) in section.items"
             :key="section.keys[index]"
-            :data-feed-item-key="section.keys[index]"
+            :item-key="section.keys[index]"
+            :first-screen="index < getFirstScreenItemCount()"
             :data="item"
             :layout="feedItemLayout"
             :avatar="section.avatar(item)"
@@ -93,7 +94,7 @@
           :data="newShorts"
           :data-overrides="newFeedDataOverrides"
           subscription-feed-type="shorts"
-          :render-all-items-lazily="isElectron"
+          :render-all-items-lazily="isElectron || newVideos.length > 0"
           stable-item-keys
           :youtube-style-shorts="useCustomShortsPlayer"
           :use-channels-hidden-preference="false"
@@ -113,7 +114,7 @@
           :data="newLive"
           :data-overrides="newFeedDataOverrides"
           subscription-feed-type="live"
-          :render-all-items-lazily="isElectron"
+          :render-all-items-lazily="isElectron || newVideos.length > 0 || newShorts.length > 0"
           stable-item-keys
           :use-channels-hidden-preference="false"
         />
@@ -132,7 +133,7 @@
           :data="newPosts"
           :data-overrides="newFeedDataOverrides"
           subscription-feed-type="posts"
-          :render-all-items-lazily="isElectron"
+          :render-all-items-lazily="isElectron || newVideos.length > 0 || newShorts.length > 0 || newLive.length > 0"
           display="list"
           stable-item-keys
           :use-channels-hidden-preference="false"
@@ -158,10 +159,11 @@
             :item-count="section.items.length"
             :item-keys="section.keys"
           >
-            <FtListFeedItem
+            <FtLazyListFeedItem
               v-for="(item, index) in section.items"
               :key="section.keys[index]"
-              :data-feed-item-key="section.keys[index]"
+              :item-key="section.keys[index]"
+              :first-screen="index < getFirstScreenItemCount()"
               :data="item"
               :layout="feedItemLayout"
               :avatar="section.avatar(item)"
@@ -195,13 +197,14 @@ import { useI18n } from 'vue-i18n'
 
 import FtAutoGrid from './FtAutoGrid/FtAutoGrid.vue'
 import FtElementList from './FtElementList/FtElementList.vue'
-import FtListFeedItem from './FtListFeedItem/FtListFeedItem.vue'
+import FtLazyListFeedItem from './FtListFeedItem/FtLazyListFeedItem.vue'
 import FtPrompt from './FtPrompt/FtPrompt.vue'
 import FtStatusMessage from './FtStatusMessage/FtStatusMessage.vue'
 import SubscriptionsTabUi from './SubscriptionsTabUi/SubscriptionsTabUi.vue'
 
 import store from '../store/index'
 import { useListType } from '../composables/useListType'
+import { useFeedFirstScreenItemCount } from './FtListFeedItem/feedFirstScreen'
 
 import { useFeedRefreshShortcut } from '../composables/useFeedRefreshShortcut'
 import { useFollowedRssFeedItems } from '../composables/useFollowedRssFeedItems'
@@ -226,7 +229,7 @@ import {
   refreshPlatformFeedIfNeeded
 } from '../helpers/platformFeed'
 import { sortNewestFirst } from '../../twitchFollows'
-import { getPlatformChannelKey, getPlatformItemKey } from '../../platforms/index'
+import { getPlatformChannelKey, getPlatformItemKey } from '../../platforms/routes'
 
 defineOptions({ inheritAttrs: false })
 
@@ -437,6 +440,7 @@ onActivated(refreshPlatformFeedIfNeeded)
 // Full width is a single-column grid, so its items render as grid cards.
 const listType = useListType()
 const feedItemLayout = computed(() => listType.value === 'list' ? 'list' : 'grid')
+const getFirstScreenItemCount = useFeedFirstScreenItemCount(() => feedItemLayout.value)
 /** Items from other platforms, after the subscription feeds */
 const otherSections = computed(() => [
   {

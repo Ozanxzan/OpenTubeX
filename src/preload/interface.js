@@ -509,9 +509,10 @@ export default {
    * @param {Record<string, string> | null | undefined} query
    * @param {string | null | undefined} searchQueryText
    * @param {boolean} [incognito] whether the window starts with an incognito tab
+   * @param {string} [title] the title of the page, which its tab shows until the page loads
    */
-  openInNewWindow: (path, query, searchQueryText, incognito = false) => {
-    ipcRenderer.send(IpcChannels.CREATE_NEW_WINDOW, path, query, searchQueryText, incognito === true)
+  openInNewWindow: (path, query, searchQueryText, incognito = false, title = undefined) => {
+    ipcRenderer.send(IpcChannels.CREATE_NEW_WINDOW, path, query, searchQueryText, incognito === true, title)
   },
 
   /**
@@ -1264,6 +1265,16 @@ export default {
    */
   showToastOnAllTabs: (message, time, icon = null, buttonAction = null) => {
     ipcRenderer.send(IpcChannels.SHOW_TOAST, message, time, icon, buttonAction)
+  },
+
+  /**
+   * Like `showToastOnAllTabs`, but skips this window, which shows its own message.
+   * @param {string} message
+   * @param {number | null} time
+   * @param {[string, string] | null} icon
+   */
+  showToastOnOtherWindows: (message, time, icon = null) => {
+    ipcRenderer.send(IpcChannels.SHOW_TOAST, message, time, icon, null, true)
   },
 
   liveReminder: {

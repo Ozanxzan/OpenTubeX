@@ -311,7 +311,7 @@ import FtInput from '../FtInput/FtInput.vue'
 import FtIconButton from '../FtIconButton/FtIconButton.vue'
 import FtQuickSettingsMenu from '../FtQuickSettingsMenu/FtQuickSettingsMenu.vue'
 import FtNotificationCenter from '../FtNotificationCenter/FtNotificationCenter.vue'
-import CapacitorPhoneTabSwitcher from '../TabBar/CapacitorPhoneTabSwitcher.vue'
+import CapacitorPhoneTabSwitcher from './CapacitorPhoneTabSwitcher.vue'
 
 import store from '../../store/index'
 import { usesInvidiousApi } from '../../../apiBackends'
@@ -326,12 +326,13 @@ import { getChannelHandleFromUrl } from '../../helpers/feed-metadata'
 import { youtubeImageUrlToInvidious } from '../../helpers/api/invidious-image-url'
 import { getTabNavigationService } from '../../tabs/TabNavigationService'
 import { isPlayerRoutePath } from '../../tabs/playerDockDestination'
-import { getExternalUrlRoute, shouldOpenExternalMediaUrl } from '../../helpers/externalMediaUrl'
+import { shouldOpenExternalMediaUrl } from '../../helpers/externalMediaUrlChecks'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
 import { usesCapacitorTabletLayout } from '../../helpers/capacitorLayout'
 import { getNotificationThumbnailUrl, supportsNotificationHistory } from '../../helpers/notificationHistory'
 import { waitForLoadedPageTitle } from '../../helpers/loadedPageTitles'
+import { getViewportWidth } from '../../helpers/viewport'
 
 const { t } = useI18n()
 const syncing = computed(() => store.getters.getSyncServerStatus === 'syncing')
@@ -357,7 +358,7 @@ defineExpose({
 })
 const navigationActions = useTemplateRef('navigationActions')
 const headerActions = useTemplateRef('headerActions')
-const headerMetrics = shallowRef({ width: window.innerWidth, navigation: 0, actions: 0, logoText: 0, shortcutSpace: window.innerWidth })
+const headerMetrics = shallowRef({ width: getViewportWidth(), navigation: 0, actions: 0, logoText: 0, shortcutSpace: getViewportWidth() })
 const compactLogo = computed(() => !hideSearchBar.value && headerMetrics.value.width < 440 + 2 * Math.max(
   headerMetrics.value.navigation + headerMetrics.value.logoText,
   headerMetrics.value.actions
@@ -914,6 +915,12 @@ watch(searchFilterTabId, (tabId, previousTabId) => {
  * @typedef {{ linkType: 'video', videoId: string } | { linkType: 'channel', channelId: string, url: string }} SearchHistoryLink
  */
 
+/** Loads the platform route matchers only when a search is an external media URL. */
+async function getExternalSearchDestination(queryText) {
+  const { getExternalUrlRoute } = await import('../../helpers/externalMediaUrl')
+  return { ...getExternalUrlRoute(queryText, store.getters.getDisabledPlatforms), searchQueryText: queryText }
+}
+
 /**
  * @param {string} rawQueryText
  * @param {object | null} selectedSearchSettings
@@ -924,7 +931,7 @@ async function getSearchDestination(rawQueryText, selectedSearchSettings = null)
   if (isPlainSearchText(queryText)) return getTextSearchDestination(queryText, selectedSearchSettings)
 
   if (supportsYtDlp && shouldOpenExternalMediaUrl(queryText, store.getters.getCurrentInvidiousInstanceUrl)) {
-    return { ...getExternalUrlRoute(queryText, store.getters.getDisabledPlatforms), searchQueryText: queryText }
+    return getExternalSearchDestination(queryText)
   }
 
   const result = await store.dispatch('getYoutubeUrlInfo', queryText)
@@ -986,7 +993,7 @@ async function getSearchDestination(rawQueryText, selectedSearchSettings = null)
     case 'invalid_url':
     default: {
       if (supportsYtDlp && shouldOpenExternalMediaUrl(queryText, store.getters.getCurrentInvidiousInstanceUrl)) {
-        return { ...getExternalUrlRoute(queryText, store.getters.getDisabledPlatforms), searchQueryText: queryText }
+        return getExternalSearchDestination(queryText)
       }
       return getTextSearchDestination(queryText, selectedSearchSettings)
     }
@@ -1098,10 +1105,10 @@ async function goToSearch(queryText, { event, dataListProperty }) {
 
   if (!isMiddleClick) {
     if (phoneLayout.value) {
-      searchInput.value.blur()
+      searchInput.value?.blur()
       showSearchContainer.value = false
     } else {
-      searchInput.value.blur()
+      searchInput.value?.blur()
     }
   }
 
@@ -1132,16 +1139,20 @@ async function goToSearch(queryText, { event, dataListProperty }) {
 
   const { link, ...destination } = await getSearchDestination(queryText, selectedSearchSettings)
   const lazyLoad = isUnloadedBackgroundTabClick(event)
+  const preview = loadedLinkPreview?.queryText === destination.searchQueryText ? loadedLinkPreview : null
   if (link && store.getters.getRememberSearchHistory) {
-    const preview = loadedLinkPreview?.queryText === destination.searchQueryText ? loadedLinkPreview : null
     // Outside Electron, a new tab can be another browser tab, whose page cannot report its title here.
     const loadsHere = !doCreateNewWindow && !lazyLoad && (!doCreateNewTab || !!process.env.IS_ELECTRON)
     saveLinkToSearchHistory(destination.searchQueryText, link, preview?.title, loadsHere).catch(error => {
       console.error('Unable to save the link to the search history', error)
     })
   }
+  // A link shown with its title, in the preview or the search history, opens a tab with that title
+  const linkTitle = selectedSearchHistoryEntry?.linkType != null ? selectedSearchHistoryEntry.title : preview?.title
   openInternalPath({
     ...destination,
+    title: getNonBlankTitle(linkTitle),
+    avatar: preview && !preview.videoId ? preview.avatar ?? null : null,
     doCreateNewWindow,
     doCreateNewTab,
     makeActive,
@@ -1605,7 +1616,8 @@ function handleKeyboardShortcuts(event) {
 }
 
 onMounted(() => {
-  measureHeader()
+  // The observer's initial report measures the header once layout completes,
+  // avoiding a forced synchronous layout while the app shell is still mounting.
   for (const element of [header.value, navigationActions.value, headerActions.value]) {
     headerResizeObserver.observe(element)
   }

@@ -408,7 +408,7 @@
 <script setup>
 import FtTabs from '../../components/FtTabs/FtTabs.vue'
 import { FtIcon } from '@opentubex/icons'
-import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch, watchEffect } from 'vue'
+import { computed, defineAsyncComponent, inject, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch, watchEffect } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
@@ -424,17 +424,12 @@ import FtSelect from '../../components/FtSelect/FtSelect.vue'
 import FtSubscriptionGroupBar from '../../components/FtSubscriptionGroupBar/FtSubscriptionGroupBar.vue'
 import SubscriptionsNew from '../../components/SubscriptionsNew.vue'
 import SubscriptionsVideos from '../../components/SubscriptionsVideos.vue'
-import SubscriptionsLive from '../../components/SubscriptionsLive.vue'
-import SubscriptionsShorts from '../../components/SubscriptionsShorts.vue'
-import SubscriptionsPosts from '../../components/SubscriptionPosts/SubscriptionsPosts.vue'
-import SubscriptionsFeeds from '../../components/SubscriptionsFeeds/SubscriptionsFeeds.vue'
-import SubscriptionsPlatforms from '../../components/SubscriptionsPlatforms/SubscriptionsPlatforms.vue'
 
 import { applyAnimationSpeed, finishTransition, getAnimationSpeedMultiplier } from '../../helpers/animationSpeed'
 import { isReducedMotionEnabled } from '../../helpers/reducedMotion'
 import { createMobileNavigationScroll, lastScrollPosition, readScrollPosition } from '../../helpers/mobileNavigationScroll'
 import { lightHaptic } from '../../helpers/mobileHaptics'
-import { getIconForSortPreference } from '../../helpers/utils'
+import { ERROR_TOAST_ICON, getIconForSortPreference, showToast } from '../../helpers/utils'
 import store from '../../store/index'
 import { useTabContext, useTabLifecycle } from '../../tabs/TabContext'
 import { getTabNavigationService } from '../../tabs/TabNavigationService'
@@ -443,8 +438,6 @@ import { useVisibleSubscriptionTabs } from '../../composables/useVisibleSubscrip
 import { SUBSCRIPTION_TAB_DEFINITIONS, SUBSCRIPTIONS_CURRENT_TAB_STORAGE_KEY } from '../../helpers/subscriptionTabs'
 import { isSubscriptionRefreshReserved, takeSubscriptionFeedRefreshRequest } from '../../helpers/subscriptionFeedRefreshRequest'
 import { useSubscriptionPremiereUpdates } from '../../composables/useSubscriptionPremiereUpdates'
-import { requestSubscriptionRefreshCancellation } from '../../helpers/subscriptions'
-import { refreshSubscriptionFeed } from '../../helpers/subscriptionFeedRefresh'
 import { getSubscriptionsForFeed } from '../../helpers/subscription-channels'
 import { getEnabledSubscriptionFeedSources, isNewSubscriptionFeedContentType } from '../../helpers/newSubscriptionFeed'
 import {
@@ -474,7 +467,30 @@ import {
   refreshPlatformFeed,
   setPlatformFeedFilter
 } from '../../helpers/platformFeed'
-import { getPlatformChannelKey, PLATFORM_ICONS } from '../../../platforms/index'
+import { getPlatformChannelKey, PLATFORM_ICONS } from '../../../platforms/routes'
+
+/** The code of the feeds that load it when they first show, by tab */
+const TAB_COMPONENT_LOADERS = {
+  live: () => import('../../components/SubscriptionsLive.vue'),
+  shorts: () => import('../../components/SubscriptionsShorts.vue'),
+  community: () => import('../../components/SubscriptionPosts/SubscriptionsPosts.vue'),
+  feeds: () => import('../../components/SubscriptionsFeeds/SubscriptionsFeeds.vue'),
+  platforms: () => import('../../components/SubscriptionsPlatforms/SubscriptionsPlatforms.vue')
+}
+
+const SubscriptionsLive = defineAsyncComponent(TAB_COMPONENT_LOADERS.live)
+const SubscriptionsShorts = defineAsyncComponent(TAB_COMPONENT_LOADERS.shorts)
+const SubscriptionsPosts = defineAsyncComponent(TAB_COMPONENT_LOADERS.community)
+const SubscriptionsFeeds = defineAsyncComponent(TAB_COMPONENT_LOADERS.feeds)
+const SubscriptionsPlatforms = defineAsyncComponent(TAB_COMPONENT_LOADERS.platforms)
+
+const ASYNC_TAB_COMPONENTS = {
+  live: SubscriptionsLive,
+  shorts: SubscriptionsShorts,
+  community: SubscriptionsPosts,
+  feeds: SubscriptionsFeeds,
+  platforms: SubscriptionsPlatforms
+}
 
 const isElectron = process.env.IS_ELECTRON
 const usesLogicalTabs = process.env.IS_ELECTRON || process.env.IS_CAPACITOR
@@ -569,7 +585,9 @@ function handleFeedContextMenu(event) {
       ? () => {
           if (cancelsRss) cancelRssFeedsRefresh()
           if (cancelsPlatforms) cancelPlatformFeedRefresh()
-          if (cancelsSubscriptions) requestSubscriptionRefreshCancellation()
+          if (cancelsSubscriptions) {
+            cancelSubscriptionRefresh()
+          }
         }
       : () => handleFeedReloadRequest({ tabId, feedTab })
   }]
@@ -843,6 +861,8 @@ useTabLifecycle({
 
     restoreScrollOnActivate = false
     const value = currentTab.value
+    // The page's offset belonged to the feed shown before, so don't restore it as this feed renders.
+    getTabNavigationService().cancelPendingScrollRestore()
     window.scrollTo(0, value === null ? 0 : tabScrollPositions[value])
     anchorHeaderScroll(readScrollPosition())
     scrollPositionOwnerTab = value
@@ -856,9 +876,30 @@ function nextAnimationFrame() {
 let isMounted = false
 let removeFeedReloadRequestListener = null
 let removeFeedMarkSeenRequestListener = null
+/** @type {number | null} */
+let tabPreloadId = null
+
+/**
+ * Loads the code of the visible feeds while the page is idle. Switching to a
+ * feed then shows it right away, instead of an empty panel until its code
+ * loads, after which an empty feed's message would enter again.
+ */
+function preloadVisibleTabs() {
+  tabPreloadId = null
+  for (const tab of visibleTabs.value) {
+    // The async component keeps a failed load and would show nothing with it,
+    // so it only takes the code once loaded, which then renders without waiting
+    TAB_COMPONENT_LOADERS[tab]?.()
+      .then(() => ASYNC_TAB_COMPONENTS[tab].__asyncLoader())
+      .catch(console.error)
+  }
+}
 
 onMounted(() => {
   isMounted = true
+  tabPreloadId = typeof window.requestIdleCallback === 'function'
+    ? window.requestIdleCallback(preloadVisibleTabs, { timeout: 2000 })
+    : window.setTimeout(preloadVisibleTabs, 1000)
   document.addEventListener('keydown', handlePanelTabNavigation)
   resetHeaderScrollVisibility()
   window.addEventListener('scroll', updateHeaderScrollVisibility, { passive: true })
@@ -872,6 +913,13 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   isMounted = false
+  if (tabPreloadId !== null) {
+    if (typeof window.cancelIdleCallback === 'function') {
+      window.cancelIdleCallback(tabPreloadId)
+    } else {
+      window.clearTimeout(tabPreloadId)
+    }
+  }
   resetFeedTabHold()
   tabChangeSequence++
   document.removeEventListener('keydown', handlePanelTabNavigation)
@@ -1567,9 +1615,19 @@ function cancelRefresh() {
     cancelPlatformFeedRefresh()
   }
   if (currentTab.value !== 'feeds' && currentTab.value !== 'platforms') {
-    // The refresh may be owned by another window, so it is cancelled everywhere
-    requestSubscriptionRefreshCancellation()
+    cancelSubscriptionRefresh()
   }
+}
+
+/** The refresh may be owned by another window, so it is canceled everywhere. */
+function cancelSubscriptionRefresh() {
+  import('../../helpers/subscriptions')
+    .then(({ requestSubscriptionRefreshCancellation }) => requestSubscriptionRefreshCancellation())
+    .catch(error => {
+      // The refresh goes on, and canceling can be tried again.
+      console.error('Failed to cancel the subscription refresh', error)
+      showToast({ message: t('Subscriptions.Refresh Cancel Failed'), icon: ERROR_TOAST_ICON })
+    })
 }
 
 /**
@@ -1602,6 +1660,7 @@ async function handleFeedReloadRequest(payload) {
     return
   }
 
+  const { refreshSubscriptionFeed } = await import('../../helpers/subscriptionFeedRefresh')
   await refreshSubscriptionFeed(payload.feedTab, { t })
 }
 
@@ -2172,7 +2231,12 @@ onMounted(() => {
   // The observer's first report measures the header once the page is laid
   // out. Measuring now would lay out the page while it mounts.
   if (typeof ResizeObserver === 'function') {
-    headerResizeObserver = new ResizeObserver(() => {
+    headerResizeObserver = new ResizeObserver(entries => {
+      // Hiding the page, such as behind Watch or in a background tab, reports
+      // every element at 0×0. Fitting the header to that would only undo its
+      // layout until it shows again, which reports its real size.
+      if (entries.every(({ contentRect }) => contentRect.width === 0 && contentRect.height === 0) &&
+        headerRef.value?.checkVisibility?.() !== true) return
       updateHeaderLayout()
       // Once the header takes its new layout
       nextTick(animateHeaderLayout)

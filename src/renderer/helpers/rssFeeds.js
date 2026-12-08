@@ -11,6 +11,7 @@ import { isRssFeedItemSeen, onRssFeedSeenItemsSynced, parseRssFeedSeenItems, toR
 import { unwatchExternalMediaMarkedUnseen } from './externalMediaHistory'
 import { resolveYtDlpCreatorAvatarUrl } from '../../main/ytDlpCreatorAvatar'
 import { holdAndroidBackgroundWork } from './androidBackgroundSync.js'
+import { afterPageGestures } from './pageGestures'
 import { parsePodcastDuration } from './podcasts.js'
 import { createFeedCacheMirror } from './feedCacheStore.js'
 import { RSS_FEED_CACHE_PREFIX } from '../../feedCache.js'
@@ -419,18 +420,28 @@ function readLocalStorageCache() {
 
 /**
  * Resolves once the cached items and seen history loaded. Before, a refresh
- * would take every feed for new.
+ * would take every feed for new. Loaded lazily on first await so importing this
+ * module does not open the feed-cache datastore when RSS feeds are disabled.
  */
-export const rssFeedCacheLoaded = feedCache.loaded.then((documents) => {
-  const migrated = documents.size === 0 ? readLocalStorageCache() : null
-  applyCachedFeeds(/** @type {Map<string, RssFeedCacheDocument>} */ (migrated ?? documents))
-  // Kept until the datastore has them, so a failed write loses nothing
-  if (migrated) {
-    saveRssFeedCache().then((saved) => { if (saved) removeLocalStorageCache() })
-  } else {
-    removeLocalStorageCache()
+let rssFeedCacheLoadPromise = null
+function loadRssFeedCache() {
+  rssFeedCacheLoadPromise ??= feedCache.loaded.then((documents) => {
+    const migrated = documents.size === 0 ? readLocalStorageCache() : null
+    applyCachedFeeds(/** @type {Map<string, RssFeedCacheDocument>} */ (migrated ?? documents))
+    // Kept until the datastore has them, so a failed write loses nothing
+    if (migrated) {
+      saveRssFeedCache().then((saved) => { if (saved) removeLocalStorageCache() })
+    } else {
+      removeLocalStorageCache()
+    }
+  })
+  return rssFeedCacheLoadPromise
+}
+export const rssFeedCacheLoaded = {
+  then(onFulfilled, onRejected) {
+    return loadRssFeedCache().then(onFulfilled, onRejected)
   }
-})
+}
 
 function removeLocalStorageCache() {
   try {
@@ -861,6 +872,8 @@ export async function refreshRssFeeds(feeds, { automatic = false, cachedUrls = n
       if (!controller.signal.aborted) progress.update({ percentage: (++settledCount / fetchedFeeds.length) * 100 })
     })))
     await rssFeedCacheLoaded
+    // Publishing the items during a tab swipe would make it stutter
+    await new Promise(resolve => afterPageGestures(resolve))
     if (controller.signal.aborted) return
 
     // Feeds added or retried while this refresh ran keep their own, newer result,

@@ -222,6 +222,23 @@ export function getShortThumbnailUrl(video, backendPreference, currentInvidiousI
 }
 
 export const ToastEventBus = new EventTarget()
+// Bounded, as hosts like tvOS show toasts natively and never mount FtToast.
+const MAX_PENDING_TOAST_EVENTS = 20
+const pendingToastEvents = []
+let toastListenerReady = false
+
+/** Replays toasts emitted before the lazily mounted FtToast component attached. */
+export function markToastListenerReady() {
+  toastListenerReady = true
+  const queued = pendingToastEvents.splice(0)
+  for (const detail of queued) {
+    ToastEventBus.dispatchEvent(new CustomEvent('toast-open', { detail }))
+  }
+}
+
+export function resetToastListenerReady() {
+  toastListenerReady = false
+}
 
 /** Icon shown on toasts that report a failure */
 export const ERROR_TOAST_ICON = ['fas', 'circle-exclamation']
@@ -289,6 +306,10 @@ export function showToast(message, time = null, action = null, abortSignal = nul
     dismissible,
     dismissOnAction,
     important,
+  }
+  if (!toastListenerReady) {
+    pendingToastEvents.push(detail)
+    if (pendingToastEvents.length > MAX_PENDING_TOAST_EVENTS) pendingToastEvents.shift()
   }
   ToastEventBus.dispatchEvent(new CustomEvent('toast-open', { detail }))
 }
@@ -552,7 +573,7 @@ export function openInternalPath({ path, query = undefined, doCreateNewWindow = 
       return creation
     } else if (doCreateNewWindow) {
       // Open in new window
-      window.ftElectron.openInNewWindow(path, query, searchQueryText, incognito)
+      window.ftElectron.openInNewWindow(path, query, searchQueryText, incognito, title)
     } else {
       // Navigate in the presented logical tab.
       getTabNavigationService().pushPresented({

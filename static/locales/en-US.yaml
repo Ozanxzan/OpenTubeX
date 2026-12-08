@@ -381,6 +381,7 @@ Subscriptions:
   Empty Channels: Your subscribed channels currently do not have any videos.
   Empty Posts: Your subscribed channels currently do not have any posts.
   Cache Load Error: Your saved subscription feeds could not be loaded.
+  Refresh Cancel Failed: The refresh could not be canceled. Try again.
   Load More Videos: Load More Videos
   Load More Posts: Load More Posts
   Subscriptions Tabs: Subscriptions Tabs
@@ -1315,6 +1316,7 @@ Settings:
     Loaded Tab Icons With Failures: Loaded {loaded} tab icons; {failed} could not be loaded
     Show Tab Previews: "Show tab previews"
     Toggle Playback With Tab Icon: "Play and pause with the tab icon"
+    Switch Tabs on Mouse Release: "Switch tabs when the mouse button is released"
     Show New Tab Button Next to Tabs: "Show new tab button next to tabs"
     Use Custom Title Bar: "Use custom title bar"
     TV Layout: TV layout
@@ -2523,8 +2525,8 @@ Settings:
     Enable Sync: "Enable sync"
     Privacy Passphrase: Privacy passphrase
     Privacy Passphrase Hint: Use a separate passphrase from your account password. It never leaves this device and is required on every device; losing it makes encrypted sync data unrecoverable.
-    Privacy Passphrase Login Hint: To log in, enter your recovery phrase or custom passphrase. It never leaves this device. Registering creates a new recovery phrase for you.
-    Generate Recovery Phrase: Generate recovery phrase
+    Privacy Passphrase Login Hint: To log in, enter your recovery phrase or custom passphrase. It never leaves this device.
+    Register Recovery Phrase Hint: Registering creates a recovery phrase that encrypts your sync data. Save it to log in on devices you can't pair.
     Save Your Recovery Phrase: Save your recovery phrase
     Recovery Phrase Warning: Write down these 12 words in order and keep them somewhere safe. They are your privacy passphrase. Enter them on devices you can't pair; without them, nobody can recover your encrypted sync data.
     Confirm Your Recovery Phrase: Confirm your recovery phrase
@@ -2533,7 +2535,6 @@ Settings:
     Recovery Phrase Mismatch: These words don't match your recovery phrase. Check what you wrote down.
     Copy Recovery Phrase: Copy phrase
     Recovery Phrase Copied: Recovery phrase copied
-    Use Recovery Phrase: Use phrase
     Use Custom Passphrase: Use custom passphrase instead
     Choose a Custom Passphrase: Choose a custom passphrase
     Use Generated Phrase: Use generated phrase instead
@@ -2549,6 +2550,8 @@ Settings:
     Register: Register
     Log In with Provider: 'Log in with {provider}'
     Log In with Single Sign-On: Log in with single sign-on
+    Register with Provider: 'Register with {provider}'
+    Register with Single Sign-On: Register with single sign-on
     Continue in Browser: Continue in your browser. OpenTubeX resumes when you are done.
     Pair Another Device: Pair another device
     Pair With Existing Device: Pair with an existing device
@@ -2716,6 +2719,7 @@ Settings:
     IP block recovery script failed: 'IP block recovery script failed (exit code: {exitCode})'
     IP block recovery script finished: IP block recovery script finished
     Reloading video after IP block recovery: Reloading video after IP block recovery
+    IP block recovery script finished, reloading video: IP block recovery script finished, reloading video
     Failed to select IP block recovery script: Failed to select IP block recovery script
   SponsorBlock Settings:
     SponsorBlock Settings: SponsorBlock
@@ -3169,6 +3173,7 @@ Video:
   Video has been marked as watched: Video has been marked as watched
   Video has been unmarked as watched: Video has been unmarked as watched
   Video has been removed from your history: Video has been removed from your history
+  History could not be updated: Your history could not be updated.
   Live videos cannot be marked as watched: 'Live streams and upcoming videos can''t be marked as watched until they end'
   Save Watched Progress: Save Watched Progress
   Watched Progress Saved: Watched Progress Saved
@@ -3242,6 +3247,7 @@ Video:
   Close Live Chat Replay: Close Live Chat Replay
   Live Chat Settings: Live chat settings
   Show Live Chat Timestamps: Show timestamps
+  Click to Reveal: "Click to reveal"
   Show Chat Badges: Show badges
   Chat Emotes:
     Twitch: Twitch emotes
@@ -3887,6 +3893,7 @@ Comments:
   Comments are turned off: Comments are turned off
   YouTube did not provide advertised replies: YouTube showed that this comment has replies, but did not provide them. They may have been deleted or hidden, so the reply button was removed.
   YouTube did not return comments: "YouTube did not return any comments. Try again later."
+  YouTube refused comments: "YouTube refused to load comments from your IP address, as it often does for VPNs, proxies, and Tor. Try again later, or switch to a different VPN or proxy."
   Load More Comments: Load More Comments
   Pinned by: Pinned by
   Pinned by you: Pinned by you
@@ -4144,6 +4151,7 @@ Tooltips:
     Visible Search Suggestions: Sets how many search history entries and suggestions the search bar shows before its list scrolls. The list never extends past the bottom of the window.
     Tab Width: Gives every tab in the horizontal tab bar the same width. Auto sizes each tab to its title.
     Toggle Playback With Tab Icon: Clicking the icon of a tab with a playing or paused video pauses or resumes it without switching to that tab.
+    Switch Tabs on Mouse Release: "Clicking a tab switches to it when you release the mouse button instead of when you press it, so dragging a tab to move it doesn't switch to it."
     Use Custom Title Bar: Replaces the system title bar with the tab bar, or with the top navigation when tabs are not at the top, to save vertical space. The window controls appear in the corner of that bar.
     TV Layout: Shows large rows of videos that a remote moves through, opens pages from a rail at the side, and plays videos on the whole screen. Android TV and Google TV start with it on.
     Use Grid Player Menu: Arranges the video player's settings menu as a grid of tiles instead of a list of rows.
@@ -4809,6 +4817,17 @@ Twitch Chat:
   Close Thread: "Close thread"
   Thread Start Missing: "This thread started before you opened the chat."
   Mention Suggestions: "Mention suggestions"
+  Followers Only: "Followers-only chat"
+  Followers Only For: "Followers-only chat, minimum follow time: {duration}"
+  Subscribers Only: "Subscribers-only chat"
+  Verified Accounts Only: "Verified accounts only"
+  Emote Only: "Emote-only chat"
+  Unique Messages: "Unique messages only"
+  Slow Mode: "Slow mode: {duration} between messages"
+  Shared Chat: "Shared chat"
+  Sent In: "Sent in {name}'s chat"
+  Message Deleted: "Message deleted by a moderator"
+  Chat Cleared: "A moderator cleared the chat."
 Twitch Page:
   Twitch: "Twitch"
   Search: "Search Twitch"

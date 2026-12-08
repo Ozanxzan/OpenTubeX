@@ -213,6 +213,7 @@ Home Page:
   All sections hidden: すべてのセクションが非表示です
   All sections hidden description: ホームをカスタマイズして、セクションを再表示してください。
 Subscriptions:
+  Refresh Cancel Failed: "更新をキャンセルできませんでした。もう一度お試しください。"
   Channel Errors:
     Summary: "{count} 件のチャンネルを更新できませんでした。"
     Toast: "一部の登録チャンネルを更新できませんでした。クリックして表示します。"
@@ -771,6 +772,7 @@ Settings:
   Theme Settings:
     TV Layout: テレビ向けレイアウト
     Toggle Playback With Tab Icon: タブのアイコンで再生・一時停止
+    Switch Tabs on Mouse Release: "マウスボタンを離したときにタブを切り替える"
     Show New Tab Button Next to Tabs: 新しいタブボタンをタブの隣に表示
     Theme and Colors: "テーマと色"
     Font Size: フォントサイズ
@@ -1740,7 +1742,6 @@ Settings:
     Enable Sync: 同期を有効化
     Privacy Passphrase: プライバシーパスフレーズ
     Privacy Passphrase Hint: アカウントのパスワードとは別のパスフレーズを使用してください。このデバイスの外へ送信されず、すべてのデバイスで必要です。紛失すると暗号化された同期データを復元できません。
-    Generate Recovery Phrase: リカバリーフレーズを生成
     Save Your Recovery Phrase: リカバリーフレーズを保存してください
     Recovery Phrase Warning: この 12 個の単語を順番どおりに書き留め、安全な場所に保管してください。これがプライバシーパスフレーズです。ペアリングできないデバイスではこれを入力します。これがないと、暗号化された同期データは誰にも復元できません。
     Confirm Your Recovery Phrase: リカバリーフレーズを確認
@@ -1749,8 +1750,8 @@ Settings:
     Recovery Phrase Mismatch: 入力した単語がリカバリーフレーズと一致しません。書き留めた内容を確認してください。
     Copy Recovery Phrase: フレーズをコピー
     Recovery Phrase Copied: リカバリーフレーズをコピーしました
-    Use Recovery Phrase: フレーズを使用
-    Privacy Passphrase Login Hint: "ログインするには、リカバリーフレーズまたは独自のパスフレーズを入力してください。このデバイスの外に送信されることはありません。登録すると、新しいリカバリーフレーズが作成されます。"
+    Privacy Passphrase Login Hint: "ログインするには、リカバリーフレーズまたは独自のパスフレーズを入力してください。このデバイスの外に送信されることはありません。"
+    Register Recovery Phrase Hint: "登録すると、同期データを暗号化するリカバリーフレーズが作成されます。ペアリングできないデバイスでログインするために保存してください。"
     Use Custom Passphrase: "代わりに独自のパスフレーズを使用"
     Choose a Custom Passphrase: "独自のパスフレーズを選択"
     Use Generated Phrase: "代わりに生成されたフレーズを使用"
@@ -1862,6 +1863,8 @@ Settings:
     Server Update Required: "暗号化されたリアルタイム同期に対応するため、このサーバーを更新してください。"
     Log In with Provider: '{provider} でログイン'
     Log In with Single Sign-On: 'シングルサインオンでログイン'
+    Register with Provider: "{provider} で登録"
+    Register with Single Sign-On: "シングルサインオンで登録"
     Continue in Browser: 'ブラウザーで続行してください。完了すると OpenTubeX が再開します。'
     Connected with Single Sign-On: 'シングルサインオンで接続済み'
     Delete Single Sign-On Account Hint: 'ブラウザーが開き、ログインプロバイダーで削除を確認できます。'
@@ -1871,6 +1874,7 @@ Settings:
     IP block recovery script failed: 'IPブロック復旧スクリプトに失敗しました（終了コード: {exitCode}）'
     IP block recovery script finished: IPブロック復旧スクリプトが完了しました
     Reloading video after IP block recovery: IPブロックの復旧後に動画を再読み込み中
+    IP block recovery script finished, reloading video: IPブロック復旧スクリプトが完了しました。動画を再読み込み中
     Failed to select IP block recovery script: IPブロック復旧スクリプトを選択できませんでした
   SponsorBlock Settings:
     Enable SponsorBlock Submission: SponsorBlockへの送信を有効化
@@ -2127,6 +2131,7 @@ Channel:
       Most Videos: 動画が多い順
       Fewest Videos: 動画が少ない順
 Video:
+  History could not be updated: "履歴を更新できませんでした。"
   Stream Uptime: 配信時間
   RegionRestricted: 'この動画はお住まいの国では視聴できません。'
   RegionRestrictedAvailableIn: 'この動画はお住まいの国では視聴できません。視聴できる国：{countries}'
@@ -2225,6 +2230,7 @@ Video:
   Close Live Chat Replay: ライブチャットのリプレイを閉じる
   Live Chat Settings: ライブチャットの設定
   Show Live Chat Timestamps: 時刻を表示
+  Click to Reveal: "クリックして表示"
   Show Chat Badges: バッジを表示
   Chat Emotes:
     Twitch: Twitch のエモート
@@ -2736,6 +2742,7 @@ Comments:
   Reply Count: '{replyCount}件の返信'
   YouTube did not provide advertised replies: YouTubeではこのコメントに返信があると表示されていますが、返信を取得できませんでした。削除または非表示になっている可能性があるため、返信ボタンを削除しました。
   YouTube did not return comments: "YouTube からコメントが返されませんでした。しばらくしてからもう一度お試しください。"
+  YouTube refused comments: "YouTube があなたの IP アドレスからのコメントの読み込みを拒否しました。VPN、プロキシ、Tor ではよくあることです。しばらくしてからもう一度お試しいただくか、別の VPN またはプロキシに切り替えてください。"
   Pinned by you: 自分が固定
   A reply is pinned: 返信が固定されています
   Filter loaded comments: 読み込み済みのコメントを絞り込む
@@ -2917,6 +2924,7 @@ Tooltips:
   Theme Settings:
     TV Layout: リモコンで移動できる大きな動画の列を表示し、横のレールからページを開き、動画を全画面で再生します。Android TV と Google TV では最初からオンです。
     Toggle Playback With Tab Icon: 再生中または一時停止中の動画があるタブのアイコンをクリックすると、そのタブに切り替えずに一時停止または再開します。
+    Switch Tabs on Mouse Release: "タブをクリックすると、マウスボタンを押したときではなく離したときにそのタブに切り替わるため、タブをドラッグして移動しても切り替わりません。"
     Only Show Important Notifications: 操作の確認や状態を伝えるだけのアプリ内通知を非表示にします（「元に戻す」が表示されるものも含みます）。エラー、警告、設定したリマインダー、およびアップデートの確認など判断を求める通知は引き続き表示されます。登録チャンネルの更新などのバックグラウンド処理の進捗は、通知ではなく全体の進捗バーに表示されます。システム通知には影響しません。
     Visible Search Suggestions: "検索バーがスクロールなしで表示する検索履歴と候補の数を設定します。リストがウィンドウの下端を超えることはありません。"
     Tab Width: 横型タブバーの各タブを同じ幅にします。「自動」では各タブの幅をタイトルに合わせます。
@@ -3608,6 +3616,17 @@ Twitch Chat:
   Close Thread: 'スレッドを閉じる'
   Thread Start Missing: 'このスレッドはチャットを開く前に始まりました。'
   Mention Suggestions: 'メンションの候補'
+  Followers Only: "フォロワー限定チャット"
+  Followers Only For: "フォロワー限定チャット、最低フォロー期間: {duration}"
+  Subscribers Only: "サブスクライバー限定チャット"
+  Verified Accounts Only: "認証済みアカウントのみ"
+  Emote Only: "エモート限定チャット"
+  Unique Messages: "重複メッセージ不可"
+  Slow Mode: "スローモード、メッセージの間隔: {duration}"
+  Shared Chat: "共有チャット"
+  Sent In: "{name} のチャットで送信"
+  Message Deleted: "モデレーターがメッセージを削除しました"
+  Chat Cleared: "モデレーターがチャットを消去しました。"
 Emote Picker:
   Emotes: エモート
   Search Emotes: エモートを検索

@@ -226,6 +226,7 @@ Home Page:
   All sections hidden: Todas las secciones están ocultas
   All sections hidden description: Personaliza Inicio para volver a mostrar una sección.
 Subscriptions:
+  Refresh Cancel Failed: "No se pudo cancelar la actualización. Inténtalo de nuevo."
   Channel Errors:
     Summary: "No se pudo actualizar 1 canal. | No se pudieron actualizar {count} canales. | No se pudieron actualizar {count} canales."
     Toast: "No se pudieron actualizar algunos canales suscritos. Haz clic para verlos."
@@ -802,6 +803,7 @@ Settings:
   Theme Settings:
     TV Layout: Diseño para TV
     Toggle Playback With Tab Icon: Reproducir y pausar con el ícono de la pestaña
+    Switch Tabs on Mouse Release: "Cambiar de pestaña al soltar el botón del mouse"
     Show New Tab Button Next to Tabs: Mostrar el botón de nueva pestaña junto a las pestañas
     Theme and Colors: "Tema y colores"
     Font Size: Tamaño de la fuente
@@ -1917,7 +1919,6 @@ Settings:
     Enable Sync: Activar sincronización
     Privacy Passphrase: Frase de contraseña de privacidad
     Privacy Passphrase Hint: Usa una frase de contraseña distinta de la contraseña de tu cuenta. Nunca sale de este dispositivo y se necesita en todos los dispositivos; si la pierdes, no podrás recuperar los datos de sincronización cifrados.
-    Generate Recovery Phrase: Generar frase de recuperación
     Save Your Recovery Phrase: Guarda tu frase de recuperación
     Recovery Phrase Warning: Anota estas 12 palabras en orden y guárdalas en un lugar seguro. Son tu frase de contraseña de privacidad. Ingrésalas en los dispositivos que no puedas vincular; sin ellas, nadie puede recuperar tus datos de sincronización cifrados.
     Confirm Your Recovery Phrase: Confirma tu frase de recuperación
@@ -1926,8 +1927,8 @@ Settings:
     Recovery Phrase Mismatch: Estas palabras no coinciden con tu frase de recuperación. Revisa lo que anotaste.
     Copy Recovery Phrase: Copiar frase
     Recovery Phrase Copied: Frase de recuperación copiada
-    Use Recovery Phrase: Usar frase
-    Privacy Passphrase Login Hint: "Para iniciar sesión, ingresa tu frase de recuperación o tu propia frase de contraseña. Nunca sale de este dispositivo. Al registrarte, se crea una frase de recuperación nueva."
+    Privacy Passphrase Login Hint: "Para iniciar sesión, ingresa tu frase de recuperación o tu propia frase de contraseña. Nunca sale de este dispositivo."
+    Register Recovery Phrase Hint: "Al registrarte, se crea una frase de recuperación que cifra tus datos de sincronización. Guárdala para iniciar sesión en dispositivos que no puedas vincular."
     Use Custom Passphrase: "Usar una frase de contraseña propia"
     Choose a Custom Passphrase: "Elige una frase de contraseña propia"
     Use Generated Phrase: "Usar la frase generada"
@@ -2039,6 +2040,8 @@ Settings:
     Server Update Required: "Actualiza este servidor para admitir la sincronización cifrada en tiempo real."
     Log In with Provider: 'Iniciar sesión con {provider}'
     Log In with Single Sign-On: 'Iniciar sesión con inicio de sesión único'
+    Register with Provider: "Registrarse con {provider}"
+    Register with Single Sign-On: "Registrarse con inicio de sesión único"
     Continue in Browser: 'Continúa en tu navegador. OpenTubeX seguirá cuando termines.'
     Connected with Single Sign-On: 'Conectado con inicio de sesión único'
     Delete Single Sign-On Account Hint: 'Se abrirá tu navegador para que confirmes la eliminación con tu proveedor de inicio de sesión.'
@@ -2051,6 +2054,7 @@ Settings:
     IP block recovery script failed: 'Falló el script de recuperación tras un bloqueo de IP (código de salida: {exitCode})'
     IP block recovery script finished: Ha terminado el script de recuperación tras un bloqueo de IP
     Reloading video after IP block recovery: Recargando el video tras recuperarse del bloqueo de IP
+    IP block recovery script finished, reloading video: Ha terminado el script de recuperación tras un bloqueo de IP, recargando el video
     Failed to select IP block recovery script: No se pudo seleccionar el script de recuperación tras un bloqueo de IP
   SponsorBlock Settings:
     Excluded Channels:
@@ -2393,6 +2397,7 @@ Channel:
       Most Videos: Más videos
       Fewest Videos: Menos videos
 Video:
+  History could not be updated: "No se pudo actualizar tu historial."
   Stream Uptime: Tiempo en vivo
   RegionRestricted: 'Este video no está disponible en tu país.'
   RegionRestrictedAvailableIn: 'Este video no está disponible en tu país. Solo está disponible en: {countries}.'
@@ -2509,6 +2514,7 @@ Video:
   Close Live Chat Replay: Cerrar repetición del chat en directo
   Live Chat Settings: Ajustes del chat en directo
   Show Live Chat Timestamps: Mostrar marcas de tiempo
+  Click to Reveal: "Haz clic para mostrarlo"
   Show Chat Badges: Mostrar insignias
   Chat Emotes:
     Twitch: Emotes de Twitch
@@ -3090,6 +3096,7 @@ Comments:
   Comments are turned off: Los comentarios están desactivados
   YouTube did not provide advertised replies: YouTube indicó que este comentario tiene respuestas, pero no las proporcionó. Es posible que se hayan eliminado u ocultado, por lo que se quitó el botón de respuesta.
   YouTube did not return comments: "YouTube no devolvió ningún comentario. Inténtalo de nuevo más tarde."
+  YouTube refused comments: "YouTube se negó a cargar los comentarios desde tu dirección IP, como suele hacer con VPN, proxies y Tor. Vuelve a intentarlo más tarde o cambia a otra VPN o proxy."
   Pinned by you: Fijado por ti
   A reply is pinned: Hay una respuesta fijada
   Filter loaded comments: Filtrar comentarios cargados
@@ -3282,6 +3289,7 @@ Tooltips:
   Theme Settings:
     TV Layout: Muestra filas grandes de vídeos que recorres con el control remoto, abre páginas desde una barra lateral y reproduce los vídeos en toda la pantalla. Android TV y Google TV empiezan con esta opción activada.
     Toggle Playback With Tab Icon: Al hacer clic en el ícono de una pestaña con un video en reproducción o en pausa, se pausa o se reanuda sin cambiar a esa pestaña.
+    Switch Tabs on Mouse Release: "Al hacer clic en una pestaña, se cambia a ella cuando sueltas el botón del mouse en lugar de cuando lo presionas, así que arrastrar una pestaña para moverla no cambia a ella."
     Only Show Important Notifications: Oculta las notificaciones de la app que solo confirman una acción o informan un estado, incluidas las que ofrecen Deshacer. Los errores, las advertencias, los recordatorios que configuraste y las notificaciones que piden una decisión, como los avisos de actualización, se siguen mostrando. El progreso de las operaciones en segundo plano, como la actualización de las suscripciones, se muestra en la barra de progreso global en lugar de en una notificación. Las notificaciones del sistema no se ven afectadas.
     Visible Search Suggestions: "Define cuántas entradas del historial de búsqueda y sugerencias muestra la barra de búsqueda antes de que su lista se desplace. La lista nunca se extiende más allá de la parte inferior de la ventana."
     Tab Width: Asigna el mismo ancho a todas las pestañas de la barra horizontal. Automático adapta cada pestaña a su título.
@@ -4049,6 +4057,17 @@ Twitch Chat:
   Close Thread: 'Cerrar hilo'
   Thread Start Missing: 'Este hilo empezó antes de que abrieras el chat.'
   Mention Suggestions: 'Sugerencias de menciones'
+  Followers Only: "Chat solo para seguidores"
+  Followers Only For: "Chat solo para seguidores, tiempo mínimo de seguimiento: {duration}"
+  Subscribers Only: "Chat solo para suscriptores"
+  Verified Accounts Only: "Solo cuentas verificadas"
+  Emote Only: "Chat solo con emotes"
+  Unique Messages: "Solo mensajes únicos"
+  Slow Mode: "Modo lento: {duration} entre mensajes"
+  Shared Chat: "Chat compartido"
+  Sent In: "Enviado en el chat de {name}"
+  Message Deleted: "Mensaje eliminado por un moderador"
+  Chat Cleared: "Un moderador vació el chat."
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Buscar emotes

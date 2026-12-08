@@ -213,6 +213,7 @@ Home Page:
   All sections hidden: Todas as seccións están ocultas
   All sections hidden description: Personaliza o inicio para volver amosar unha sección.
 Subscriptions:
+  Refresh Cancel Failed: "Non se puido cancelar a actualización. Téntao de novo."
   Channel Errors:
     Summary: "Non se puido actualizar 1 canle. | Non se puideron actualizar {count} canles."
     Toast: "Non se puideron actualizar algunhas canles subscritas. Fai clic para velas."
@@ -776,6 +777,7 @@ Settings:
   Theme Settings:
     TV Layout: Deseño para TV
     Toggle Playback With Tab Icon: Reproducir e pausar coa icona da lapela
+    Switch Tabs on Mouse Release: "Cambiar de lapela ao soltar o botón do rato"
     Show New Tab Button Next to Tabs: Amosar o botón de nova lapela xunto ás lapelas
     Theme and Colors: "Tema e cores"
     Font Size: Tamaño do tipo de letra
@@ -1764,7 +1766,6 @@ Settings:
     Enable Sync: Activar a sincronización
     Privacy Passphrase: Frase secreta de privacidade
     Privacy Passphrase Hint: Usa unha frase secreta distinta do contrasinal da conta. Nunca sae deste dispositivo e cómpre introducila en todos os dispositivos; se a perdes, non poderás recuperar os datos de sincronización cifrados.
-    Generate Recovery Phrase: Xerar frase de recuperación
     Save Your Recovery Phrase: Garda a túa frase de recuperación
     Recovery Phrase Warning: Anota estas 12 palabras en orde e gárdaas nun lugar seguro. Son a túa frase secreta de privacidade. Introdúceas nos dispositivos que non poidas vincular; sen elas, ninguén pode recuperar os teus datos de sincronización cifrados.
     Confirm Your Recovery Phrase: Confirma a túa frase de recuperación
@@ -1773,8 +1774,8 @@ Settings:
     Recovery Phrase Mismatch: Estas palabras non coinciden coa túa frase de recuperación. Revisa o que anotaches.
     Copy Recovery Phrase: Copiar frase
     Recovery Phrase Copied: Copiouse a frase de recuperación
-    Use Recovery Phrase: Usar frase
-    Privacy Passphrase Login Hint: "Para iniciar sesión, introduce a túa frase de recuperación ou a túa propia frase secreta. Nunca sae deste dispositivo. Ao rexistrarte, créase unha frase de recuperación nova."
+    Privacy Passphrase Login Hint: "Para iniciar sesión, introduce a túa frase de recuperación ou a túa propia frase secreta. Nunca sae deste dispositivo."
+    Register Recovery Phrase Hint: "Ao rexistrarte, créase unha frase de recuperación que cifra os teus datos de sincronización. Gárdaa para iniciar sesión en dispositivos que non podes emparellar."
     Use Custom Passphrase: "Usar unha frase secreta propia"
     Choose a Custom Passphrase: "Escolle unha frase secreta propia"
     Use Generated Phrase: "Usar a frase xerada"
@@ -1886,6 +1887,8 @@ Settings:
     Server Update Required: "Actualiza este servidor para admitir a sincronización cifrada en tempo real."
     Log In with Provider: 'Iniciar sesión con {provider}'
     Log In with Single Sign-On: 'Iniciar sesión co inicio de sesión único'
+    Register with Provider: "Rexistrarse con {provider}"
+    Register with Single Sign-On: "Rexistrarse co inicio de sesión único"
     Continue in Browser: 'Continúa no navegador. OpenTubeX continuará cando remates.'
     Connected with Single Sign-On: 'Conectado co inicio de sesión único'
     Delete Single Sign-On Account Hint: 'Abrirase o navegador para que confirmes a eliminación co teu provedor de inicio de sesión.'
@@ -1895,6 +1898,7 @@ Settings:
     IP block recovery script failed: 'Fallou o script de recuperación dun bloqueo de IP (código de saída: {exitCode})'
     IP block recovery script finished: Rematou o script de recuperación dun bloqueo de IP
     Reloading video after IP block recovery: Recargando o vídeo tras recuperarse do bloqueo de IP
+    IP block recovery script finished, reloading video: Rematou o script de recuperación dun bloqueo de IP, recargando o vídeo
     Failed to select IP block recovery script: Non se puido escoller o script de recuperación dun bloqueo de IP
   SponsorBlock Settings:
     Excluded Channels:
@@ -2168,6 +2172,7 @@ Channel:
       Most Videos: Máis vídeos
       Fewest Videos: Menos vídeos
 Video:
+  History could not be updated: "Non se puido actualizar o teu historial."
   Stream Uptime: Tempo en directo
   RegionRestricted: 'Este vídeo non está dispoñible no teu país.'
   RegionRestrictedAvailableIn: 'Este vídeo non está dispoñible no teu país. Só está dispoñible en: {countries}.'
@@ -2272,6 +2277,7 @@ Video:
   Close Live Chat Replay: Pechar a repetición da conversa en directo
   Live Chat Settings: Configuración da conversa en directo
   Show Live Chat Timestamps: Amosar as marcas de tempo
+  Click to Reveal: "Fai clic para amosalo"
   Show Chat Badges: Amosar as insignias
   Chat Emotes:
     Twitch: Emotes de Twitch
@@ -2798,6 +2804,7 @@ Comments:
   Comments are turned off: Os comentarios están desactivados
   YouTube did not provide advertised replies: YouTube indicou que este comentario ten respostas, pero non as forneceu. É posible que se eliminasen ou ocultasen, polo que se retirou o botón de resposta.
   YouTube did not return comments: "YouTube non devolveu ningún comentario. Téntao de novo máis tarde."
+  YouTube refused comments: "YouTube negouse a cargar os comentarios desde o teu enderezo IP, como adoita facer con VPN, proxies e Tor. Téntao de novo máis tarde ou cambia a outra VPN ou proxy."
   Pinned by you: Fixado por ti
   A reply is pinned: Hai unha resposta fixada
   Filter loaded comments: Filtrar os comentarios cargados
@@ -2979,6 +2986,7 @@ Tooltips:
   Theme Settings:
     TV Layout: Mostra filas grandes de vídeos que percorres co mando a distancia, abre páxinas dende unha barra lateral e reproduce os vídeos en toda a pantalla. Android TV e Google TV comezan con esta opción activada.
     Toggle Playback With Tab Icon: Ao premer na icona dunha lapela cun vídeo en reprodución ou en pausa, ponse en pausa ou retómase sen cambiar a esa lapela.
+    Switch Tabs on Mouse Release: "Ao premer nunha lapela, cámbiase a ela cando soltas o botón do rato en lugar de cando o premes, así que arrastrar unha lapela para movela non cambia a ela."
     Only Show Important Notifications: Oculta as notificacións da aplicación que só confirman unha acción ou informan dun estado, incluídas as que ofrecen Desfacer. Os erros, os avisos, os recordatorios que configuraches e as notificacións que piden unha decisión, como as solicitudes de actualización, seguen aparecendo. O progreso das operacións en segundo plano, como a actualización das subscricións, móstrase na barra de progreso global en lugar dunha notificación. As notificacións do sistema non se ven afectadas.
     Visible Search Suggestions: "Define cantas entradas do historial de busca e suxestións mostra a barra de busca antes de que a súa lista se desprace. A lista nunca se estende máis alá da parte inferior da xanela."
     Tab Width: Dálles a todas as lapelas da barra horizontal a mesma largura. Automático axusta cada lapela ao seu título.
@@ -3673,6 +3681,17 @@ Twitch Chat:
   Close Thread: 'Pechar o fío'
   Thread Start Missing: 'Este fío comezou antes de que abrises o chat.'
   Mention Suggestions: 'Suxestións de mencións'
+  Followers Only: "Chat só para seguidores"
+  Followers Only For: "Chat só para seguidores, tempo mínimo de seguimento: {duration}"
+  Subscribers Only: "Chat só para subscritores"
+  Verified Accounts Only: "Só contas verificadas"
+  Emote Only: "Chat só con emotes"
+  Unique Messages: "Só mensaxes únicas"
+  Slow Mode: "Modo lento: {duration} entre mensaxes"
+  Shared Chat: "Chat compartido"
+  Sent In: "Enviado no chat de {name}"
+  Message Deleted: "Mensaxe eliminada por un moderador"
+  Chat Cleared: "Un moderador baleirou o chat."
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Buscar emotes

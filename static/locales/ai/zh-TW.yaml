@@ -213,6 +213,7 @@ Home Page:
   All sections hidden: 所有區塊均已隱藏
   All sections hidden description: 自訂首頁以重新顯示區塊。
 Subscriptions:
+  Refresh Cancel Failed: "無法取消重新整理。請再試一次。"
   Channel Errors:
     Summary: "{count} 個頻道無法重新整理。"
     Toast: "部分已訂閱頻道無法重新整理。點擊以檢視。"
@@ -771,6 +772,7 @@ Settings:
   Theme Settings:
     TV Layout: 電視版面配置
     Toggle Playback With Tab Icon: 使用分頁圖示播放與暫停
+    Switch Tabs on Mouse Release: "放開滑鼠按鍵時切換分頁"
     Show New Tab Button Next to Tabs: 在分頁旁顯示新分頁按鈕
     Theme and Colors: "主題和顏色"
     Font Size: 字型大小
@@ -1741,7 +1743,6 @@ Settings:
     Enable Sync: 啟用同步
     Privacy Passphrase: 隱私通關密語
     Privacy Passphrase Hint: 請使用與帳戶密碼不同的通關密語。它不會離開此裝置，而且每台裝置都需要輸入；若遺失，將無法復原加密的同步資料。
-    Generate Recovery Phrase: 產生復原短語
     Save Your Recovery Phrase: 請儲存復原短語
     Recovery Phrase Warning: 請依序記下這 12 個單字，並妥善保管。它們就是你的隱私通關密語。在無法配對的裝置上輸入它們；沒有它們，任何人都無法復原你的加密同步資料。
     Confirm Your Recovery Phrase: 確認復原短語
@@ -1750,8 +1751,8 @@ Settings:
     Recovery Phrase Mismatch: 這些單字與你的復原短語不符。請檢查你記下的內容。
     Copy Recovery Phrase: 複製短語
     Recovery Phrase Copied: 已複製復原短語
-    Use Recovery Phrase: 使用短語
-    Privacy Passphrase Login Hint: "若要登入，請輸入您的復原短語或自訂通關密語。它永遠不會離開這部裝置。註冊時會為您產生新的復原短語。"
+    Privacy Passphrase Login Hint: "若要登入，請輸入您的復原短語或自訂通關密語。它永遠不會離開這部裝置。"
+    Register Recovery Phrase Hint: "註冊時會產生一組復原短語，用來加密您的同步資料。請妥善保存，以便在無法配對的裝置上登入。"
     Use Custom Passphrase: "改用自訂通關密語"
     Choose a Custom Passphrase: "選擇自訂通關密語"
     Use Generated Phrase: "改用產生的短語"
@@ -1862,6 +1863,8 @@ Settings:
     Server Update Required: "請更新此伺服器以支援加密即時同步。"
     Log In with Provider: '使用 {provider} 登入'
     Log In with Single Sign-On: '使用單一登入'
+    Register with Provider: "使用 {provider} 註冊"
+    Register with Single Sign-On: "使用單一登入註冊"
     Continue in Browser: '請在瀏覽器中繼續。完成後 OpenTubeX 會繼續。'
     Connected with Single Sign-On: '已透過單一登入連線'
     Delete Single Sign-On Account Hint: '瀏覽器將開啟，讓你在登入提供者處確認刪除。'
@@ -1871,6 +1874,7 @@ Settings:
     IP block recovery script failed: 'IP 封鎖復原指令碼執行失敗（結束代碼：{exitCode}）'
     IP block recovery script finished: IP 封鎖復原指令碼執行完畢
     Reloading video after IP block recovery: IP 封鎖復原後正在重新載入影片
+    IP block recovery script finished, reloading video: IP 封鎖復原指令碼執行完畢，正在重新載入影片
     Failed to select IP block recovery script: 無法選取 IP 封鎖復原指令碼
   SponsorBlock Settings:
     Enable SponsorBlock Submission: 啟用 SponsorBlock 提交功能
@@ -2127,6 +2131,7 @@ Channel:
       Most Videos: 影片最多
       Fewest Videos: 影片最少
 Video:
+  History could not be updated: "無法更新您的觀看紀錄。"
   Stream Uptime: 直播時長
   RegionRestricted: '這部影片在你所在的國家/地區無法觀看。'
   RegionRestrictedAvailableIn: '這部影片在你所在的國家/地區無法觀看。僅限以下國家/地區觀看：{countries}。'
@@ -2226,6 +2231,7 @@ Video:
   Close Live Chat Replay: 關閉即時聊天重播
   Live Chat Settings: 即時聊天設定
   Show Live Chat Timestamps: 顯示時間戳記
+  Click to Reveal: "點擊顯示"
   Show Chat Badges: 顯示徽章
   Chat Emotes:
     Twitch: Twitch 表情符號
@@ -2739,6 +2745,7 @@ Comments:
   Reply Count: '{replyCount} 則回覆'
   YouTube did not provide advertised replies: YouTube 顯示此留言有回覆，但未提供回覆內容。這些回覆可能已遭刪除或隱藏，因此已移除回覆按鈕。
   YouTube did not return comments: "YouTube 未傳回任何留言。請稍後再試。"
+  YouTube refused comments: "YouTube 拒絕從你的 IP 位址載入留言，這在使用 VPN、代理伺服器和 Tor 時很常見。請稍後再試，或切換到其他 VPN 或代理伺服器。"
   Pinned by you: 已由您置頂
   A reply is pinned: 有一則回覆已置頂
   Filter loaded comments: 篩選已載入的留言
@@ -2920,6 +2927,7 @@ Tooltips:
   Theme Settings:
     TV Layout: 顯示可用遙控器瀏覽的大型影片列，從側邊欄開啟頁面，並以全螢幕播放影片。Android TV 和 Google TV 預設開啟。
     Toggle Playback With Tab Icon: 點選正在播放或已暫停影片的分頁圖示，即可暫停或繼續播放，無需切換至該分頁。
+    Switch Tabs on Mouse Release: "點擊分頁時，會在放開滑鼠按鍵而非按下時切換到該分頁，因此拖曳分頁來移動它不會切換到該分頁。"
     Only Show Important Notifications: 隱藏僅用於確認操作或回報狀態的應用程式內通知，包括提供復原的通知。錯誤、警告、你設定的提醒，以及需要你做出決定的通知（例如更新提示）仍會顯示。背景作業（例如重新整理訂閱）的進度會顯示在全域進度列中，而不是通知中。系統通知不受影響。
     Visible Search Suggestions: "設定搜尋列在清單需要捲動之前顯示的搜尋紀錄和建議數量。清單絕不會超出視窗底部。"
     Tab Width: 水平分頁列中的每個分頁使用相同寬度。「自動」會依標題調整每個分頁的寬度。
@@ -3611,6 +3619,17 @@ Twitch Chat:
   Close Thread: '關閉討論串'
   Thread Start Missing: '此討論串在你開啟聊天室之前就已開始。'
   Mention Suggestions: '提及建議'
+  Followers Only: "僅限追隨者聊天"
+  Followers Only For: "僅限追隨者聊天，最短追隨時間：{duration}"
+  Subscribers Only: "僅限訂閱者聊天"
+  Verified Accounts Only: "僅限已驗證帳號"
+  Emote Only: "僅限表情符號聊天"
+  Unique Messages: "僅限不重複訊息"
+  Slow Mode: "慢速模式：訊息間隔 {duration}"
+  Shared Chat: "共享聊天室"
+  Sent In: "發送於 {name} 的聊天室"
+  Message Deleted: "訊息已被管理員刪除"
+  Chat Cleared: "管理員已清除聊天室。"
 Emote Picker:
   Emotes: 表情符號
   Search Emotes: 搜尋表情符號

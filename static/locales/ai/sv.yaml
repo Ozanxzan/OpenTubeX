@@ -213,6 +213,7 @@ Home Page:
   All sections hidden: Alla avsnitt är dolda
   All sections hidden description: Anpassa startsidan för att visa ett avsnitt igen.
 Subscriptions:
+  Refresh Cancel Failed: "Uppdateringen kunde inte avbrytas. Försök igen."
   Channel Errors:
     Summary: "1 kanal kunde inte uppdateras. | {count} kanaler kunde inte uppdateras."
     Toast: "Vissa prenumererade kanaler kunde inte uppdateras. Klicka för att visa dem."
@@ -771,6 +772,7 @@ Settings:
   Theme Settings:
     TV Layout: TV-layout
     Toggle Playback With Tab Icon: Spela upp och pausa med flikikonen
+    Switch Tabs on Mouse Release: "Byt flik när musknappen släpps"
     Show New Tab Button Next to Tabs: Visa knappen för ny flik bredvid flikarna
     Theme and Colors: "Tema och färger"
     Font Size: Teckenstorlek
@@ -1741,7 +1743,6 @@ Settings:
     Enable Sync: Aktivera synkronisering
     Privacy Passphrase: Integritetslösenfras
     Privacy Passphrase Hint: Använd en annan lösenfras än kontolösenordet. Den lämnar aldrig enheten och krävs på alla enheter. Om du förlorar den går krypterade synkroniseringsdata inte att återställa.
-    Generate Recovery Phrase: Generera återställningsfras
     Save Your Recovery Phrase: Spara din återställningsfras
     Recovery Phrase Warning: Skriv ner de här 12 orden i ordning och förvara dem på ett säkert ställe. De är din integritetslösenfras. Ange dem på enheter som du inte kan parkoppla; utan dem kan ingen återställa dina krypterade synkroniseringsdata.
     Confirm Your Recovery Phrase: Bekräfta din återställningsfras
@@ -1750,8 +1751,8 @@ Settings:
     Recovery Phrase Mismatch: De här orden stämmer inte med din återställningsfras. Kontrollera vad du skrev ner.
     Copy Recovery Phrase: Kopiera fras
     Recovery Phrase Copied: Återställningsfrasen har kopierats
-    Use Recovery Phrase: Använd fras
-    Privacy Passphrase Login Hint: "Ange din återställningsfras eller egen lösenfras för att logga in. Den lämnar aldrig den här enheten. När du registrerar dig skapas en ny återställningsfras åt dig."
+    Privacy Passphrase Login Hint: "Ange din återställningsfras eller egen lösenfras för att logga in. Den lämnar aldrig den här enheten."
+    Register Recovery Phrase Hint: "När du registrerar dig skapas en återställningsfras som krypterar dina synkroniseringsdata. Spara den för att logga in på enheter som du inte kan parkoppla."
     Use Custom Passphrase: "Använd en egen lösenfras i stället"
     Choose a Custom Passphrase: "Välj en egen lösenfras"
     Use Generated Phrase: "Använd den genererade frasen i stället"
@@ -1862,6 +1863,8 @@ Settings:
     Server Update Required: "Uppdatera den här servern för att stödja krypterad synkronisering i realtid."
     Log In with Provider: 'Logga in med {provider}'
     Log In with Single Sign-On: 'Logga in med enkel inloggning'
+    Register with Provider: "Registrera med {provider}"
+    Register with Single Sign-On: "Registrera med enkel inloggning"
     Continue in Browser: 'Fortsätt i webbläsaren. OpenTubeX fortsätter när du är klar.'
     Connected with Single Sign-On: 'Ansluten med enkel inloggning'
     Delete Single Sign-On Account Hint: 'Webbläsaren öppnas så att du kan bekräfta borttagningen hos din inloggningsleverantör.'
@@ -1871,6 +1874,7 @@ Settings:
     IP block recovery script failed: 'Skriptet för återställning efter IP-blockering misslyckades (slutkod: {exitCode})'
     IP block recovery script finished: Skriptet för återställning efter IP-blockering är klart
     Reloading video after IP block recovery: Läser in videon igen efter återställning från IP-blockering
+    IP block recovery script finished, reloading video: Skriptet för återställning efter IP-blockering är klart, läser in videon igen
     Failed to select IP block recovery script: Det gick inte att välja skript för återställning efter IP-blockering
   SponsorBlock Settings:
     Enable SponsorBlock Submission: Aktivera inskickning till SponsorBlock
@@ -2127,6 +2131,7 @@ Channel:
       Most Videos: Flest videor
       Fewest Videos: Minst videor
 Video:
+  History could not be updated: "Din historik kunde inte uppdateras."
   Stream Uptime: Sändningstid
   RegionRestricted: 'Den här videon är inte tillgänglig i ditt land.'
   RegionRestrictedAvailableIn: 'Den här videon är inte tillgänglig i ditt land. Den är bara tillgänglig i {countries}.'
@@ -2226,6 +2231,7 @@ Video:
   Close Live Chat Replay: Stäng repris av livechatt
   Live Chat Settings: Inställningar för livechatt
   Show Live Chat Timestamps: Visa tidsstämplar
+  Click to Reveal: "Klicka för att visa"
   Show Chat Badges: Visa märken
   Chat Emotes:
     Twitch: Twitch-emotes
@@ -2737,6 +2743,7 @@ Comments:
   Reply Count: 1 svar | {replyCount} svar
   YouTube did not provide advertised replies: YouTube angav att kommentaren har svar men tillhandahöll dem inte. De kan ha tagits bort eller dolts, så svarsknappen har tagits bort.
   YouTube did not return comments: "YouTube returnerade inga kommentarer. Försök igen senare."
+  YouTube refused comments: "YouTube vägrade läsa in kommentarer från din IP-adress, som det ofta gör för VPN-tjänster, proxyservrar och Tor. Försök igen senare eller byt till ett annat VPN eller en annan proxyserver."
   Pinned by you: Fäst av dig
   A reply is pinned: Ett svar är fäst
   Filter loaded comments: Filtrera inlästa kommentarer
@@ -2918,6 +2925,7 @@ Tooltips:
   Theme Settings:
     TV Layout: Visar stora rader med videor som du rör dig mellan med en fjärrkontroll, öppnar sidor från sidofältet och spelar upp videor på hela skärmen. Android TV och Google TV startar med den påslagen.
     Toggle Playback With Tab Icon: Ett klick på ikonen för en flik med en video som spelas upp eller är pausad pausar eller återupptar den utan att byta till fliken.
+    Switch Tabs on Mouse Release: "Ett klick på en flik byter till den när du släpper musknappen i stället för när du trycker ned den, så att dra en flik för att flytta den inte byter till den."
     Only Show Important Notifications: Döljer aviseringar i appen som bara bekräftar en åtgärd eller rapporterar en status, även sådana som erbjuder Ångra. Fel, varningar, påminnelser som du har ställt in och aviseringar som ber dig fatta ett beslut, till exempel uppdateringsförfrågningar, visas fortfarande. Förloppet för bakgrundsåtgärder, till exempel uppdatering av prenumerationer, visas i den globala förloppsindikatorn i stället för som en avisering. Systemaviseringar påverkas inte.
     Visible Search Suggestions: "Anger hur många poster från sökhistoriken och förslag sökfältet visar innan listan behöver rullas. Listan sträcker sig aldrig förbi fönstrets nederkant."
     Tab Width: Ger alla flikar i det vågräta flikfältet samma bredd. Automatiskt anpassar bredden på varje flik efter dess titel.
@@ -3608,6 +3616,17 @@ Twitch Chat:
   Close Thread: 'Stäng tråd'
   Thread Start Missing: 'Den här tråden började innan du öppnade chatten.'
   Mention Suggestions: 'Förslag på omnämnanden'
+  Followers Only: "Chatt endast för följare"
+  Followers Only For: "Chatt endast för följare, minsta följtid: {duration}"
+  Subscribers Only: "Chatt endast för prenumeranter"
+  Verified Accounts Only: "Endast verifierade konton"
+  Emote Only: "Chatt endast med emotes"
+  Unique Messages: "Endast unika meddelanden"
+  Slow Mode: "Långsamt läge: {duration} mellan meddelanden"
+  Shared Chat: "Delad chatt"
+  Sent In: "Skickat i {name}s chatt"
+  Message Deleted: "Meddelandet raderades av en moderator"
+  Chat Cleared: "En moderator har rensat chatten."
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Sök emotes

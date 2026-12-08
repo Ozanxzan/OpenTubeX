@@ -213,6 +213,7 @@ Home Page:
   All sections hidden: Atal guztiak ezkutatuta daude
   All sections hidden description: Pertsonalizatu hasiera atal bat berriro erakusteko.
 Subscriptions:
+  Refresh Cancel Failed: "Ezin izan da freskatzea bertan behera utzi. Saiatu berriro."
   Channel Errors:
     Summary: "Ezin izan da kanal 1 freskatu. | Ezin izan dira {count} kanal freskatu."
     Toast: "Harpidetutako kanal batzuk ezin izan dira freskatu. Egin klik ikusteko."
@@ -771,6 +772,7 @@ Settings:
   Theme Settings:
     TV Layout: Telebistarako diseinua
     Toggle Playback With Tab Icon: Erreproduzitu eta pausatu fitxaren ikonoarekin
+    Switch Tabs on Mouse Release: "Aldatu fitxaz saguaren botoia askatzean"
     Show New Tab Button Next to Tabs: Erakutsi fitxa berriaren botoia fitxen ondoan
     Theme and Colors: "Gaia eta koloreak"
     Font Size: Letra-tamaina
@@ -1740,7 +1742,6 @@ Settings:
     Enable Sync: Gaitu sinkronizazioa
     Privacy Passphrase: Pribatutasun-pasaesaldia
     Privacy Passphrase Hint: Erabili kontuaren pasahitzaz bestelako pasaesaldi bat. Ez da inoiz gailu honetatik ateratzen eta gailu guztietan behar da; galtzen baduzu, ezin izango dituzu berreskuratu sinkronizatutako datu zifratuak.
-    Generate Recovery Phrase: Sortu berreskuratze-esaldia
     Save Your Recovery Phrase: Gorde zure berreskuratze-esaldia
     Recovery Phrase Warning: Idatzi 12 hitz hauek ordenan eta gorde leku seguru batean. Zure pribatutasun-pasaesaldia dira. Sartu itzazu parekatu ezin dituzun gailuetan; haiek gabe, inork ezin ditu berreskuratu zure sinkronizazio-datu zifratuak.
     Confirm Your Recovery Phrase: Berretsi zure berreskuratze-esaldia
@@ -1749,8 +1750,8 @@ Settings:
     Recovery Phrase Mismatch: Hitz hauek ez datoz bat zure berreskuratze-esaldiarekin. Egiaztatu idatzi duzuna.
     Copy Recovery Phrase: Kopiatu esaldia
     Recovery Phrase Copied: Berreskuratze-esaldia kopiatu da
-    Use Recovery Phrase: Erabili esaldia
-    Privacy Passphrase Login Hint: "Saioa hasteko, idatzi berreskuratze-esaldia edo zure pasaesaldia. Ez da inoiz gailu honetatik ateratzen. Erregistratzean, berreskuratze-esaldi berri bat sortzen da zuretzat."
+    Privacy Passphrase Login Hint: "Saioa hasteko, idatzi berreskuratze-esaldia edo zure pasaesaldia. Ez da inoiz gailu honetatik ateratzen."
+    Register Recovery Phrase Hint: "Erregistratzean, sinkronizazio-datuak zifratzen dituen berreskuratze-esaldi bat sortzen da. Gorde ezazu parekatu ezin dituzun gailuetan saioa hasteko."
     Use Custom Passphrase: "Erabili zure pasaesaldia horren ordez"
     Choose a Custom Passphrase: "Aukeratu zure pasaesaldia"
     Use Generated Phrase: "Erabili sortutako esaldia horren ordez"
@@ -1862,6 +1863,8 @@ Settings:
     Server Update Required: "Eguneratu zerbitzari hau zifratutako zuzeneko sinkronizazioa onartzeko."
     Log In with Provider: 'Hasi saioa {provider} erabiliz'
     Log In with Single Sign-On: 'Hasi saioa saio-hasiera bakarrarekin'
+    Register with Provider: "Erregistratu {provider} erabiliz"
+    Register with Single Sign-On: "Erregistratu saio-hasiera bakarrarekin"
     Continue in Browser: 'Jarraitu nabigatzailean. OpenTubeX-ek jarraituko du amaitzen duzunean.'
     Connected with Single Sign-On: 'Saio-hasiera bakarrarekin konektatuta'
     Delete Single Sign-On Account Hint: 'Nabigatzailea irekiko da, ezabatzea zure saio-hornitzailearekin berresteko.'
@@ -1871,6 +1874,7 @@ Settings:
     IP block recovery script failed: 'IP blokeoa berreskuratzeko scriptak huts egin du (irteera-kodea: {exitCode})'
     IP block recovery script finished: IP blokeoa berreskuratzeko scripta amaitu da
     Reloading video after IP block recovery: Bideoa berriro kargatzen IP blokeoa berreskuratu ondoren
+    IP block recovery script finished, reloading video: IP blokeoa berreskuratzeko scripta amaitu da, bideoa berriro kargatzen
     Failed to select IP block recovery script: Ezin izan da IP blokeoa berreskuratzeko scripta hautatu
   SponsorBlock Settings:
     Enable SponsorBlock Submission: Gaitu SponsorBlock-era bidaltzea
@@ -2127,6 +2131,7 @@ Channel:
       Most Videos: Bideo gehien
       Fewest Videos: Bideo gutxien
 Video:
+  History could not be updated: "Ezin izan da zure historia eguneratu."
   Stream Uptime: Zuzeneko denbora
   RegionRestricted: 'Bideo hau ez dago erabilgarri zure herrialdean.'
   RegionRestrictedAvailableIn: 'Bideo hau ez dago erabilgarri zure herrialdean. Herrialde hauetan bakarrik dago erabilgarri: {countries}.'
@@ -2226,6 +2231,7 @@ Video:
   Close Live Chat Replay: Itxi zuzeneko txataren errepikapena
   Live Chat Settings: Zuzeneko txataren ezarpenak
   Show Live Chat Timestamps: Erakutsi denbora-markak
+  Click to Reveal: "Egin klik erakusteko"
   Show Chat Badges: Erakutsi ikurrak
   Chat Emotes:
     Twitch: Twitch emoteak
@@ -2746,6 +2752,7 @@ Comments:
   Reply Count: Erantzun 1 | {replyCount} erantzun
   YouTube did not provide advertised replies: YouTube-k iruzkin honek erantzunak dituela adierazi du, baina ez ditu eman. Baliteke ezabatuta edo ezkutatuta egotea; beraz, erantzuteko botoia kendu da.
   YouTube did not return comments: "YouTubek ez du iruzkinik itzuli. Saiatu berriro geroago."
+  YouTube refused comments: "YouTubek uko egin dio zure IP helbidetik iruzkinak kargatzeari, VPN, proxy eta Tor-ekin askotan egiten duen bezala. Saiatu berriro geroago, edo aldatu beste VPN edo proxy batera."
   Pinned by you: Zuk ainguratua
   A reply is pinned: Erantzun bat ainguratuta dago
   Filter loaded comments: Iragazi kargatutako iruzkinak
@@ -2927,6 +2934,7 @@ Tooltips:
   Theme Settings:
     TV Layout: Urrutiko agintearekin zeharkatzen dituzun bideo-errenkada handiak erakusten ditu, orriak alboko barra batetik irekitzen ditu eta bideoak pantaila osoan erreproduzitzen ditu. Android TV-n eta Google TV-n lehenespenez aktibatuta dago.
     Toggle Playback With Tab Icon: Erreproduzitzen ari den edo pausatuta dagoen bideo bat duen fitxa baten ikonoan klik eginez gero, pausatu edo berrekin egiten da fitxa horretara aldatu gabe.
+    Switch Tabs on Mouse Release: "Fitxa batean klik eginez gero, saguaren botoia askatzean aldatzen da hartara, ez sakatzean; beraz, fitxa bat lekuz aldatzeko arrastatzeak ez du hartara aldatzen."
     Only Show Important Notifications: Ekintza bat berretsi edo egoera bat jakinarazi besterik egiten ez duten aplikazioko jakinarazpenak ezkutatzen ditu, Desegin eskaintzen dutenak barne. Erroreak, abisuak, konfiguratu dituzun gogorarazpenak eta erabaki bat eskatzen duten jakinarazpenak, eguneratze-eskaerak adibidez, agertzen jarraitzen dute. Atzeko planoko eragiketen aurrerapena, harpidetzak freskatzea adibidez, aurrerapen-barra orokorrean erakusten da jakinarazpen baten ordez. Sistemaren jakinarazpenei ez die eragiten.
     Visible Search Suggestions: "Bilaketa-barrak bere zerrenda korritu aurretik zenbat bilaketa-historiako sarrera eta iradokizun erakusten dituen zehazten du. Zerrenda ez da inoiz leihoaren behealdetik haratago hedatzen."
     Tab Width: Fitxa horizontalen barrako fitxa guztiei zabalera bera ematen die. Automatikoa aukerak fitxa bakoitza bere izenburuaren arabera tamainatzen du.
@@ -3618,6 +3626,17 @@ Twitch Chat:
   Close Thread: 'Itxi haria'
   Thread Start Missing: 'Hari hau txata ireki aurretik hasi zen.'
   Mention Suggestions: 'Aipamen-iradokizunak'
+  Followers Only: "Jarraitzaileentzako txata soilik"
+  Followers Only For: "Jarraitzaileentzako txata soilik, gutxieneko jarraitze-denbora: {duration}"
+  Subscribers Only: "Harpidedunentzako txata soilik"
+  Verified Accounts Only: "Egiaztatutako kontuak soilik"
+  Emote Only: "Emoteekin soilik txateatzeko"
+  Unique Messages: "Mezu bakarrak soilik"
+  Slow Mode: "Modu motela, mezuen arteko tartea: {duration}"
+  Shared Chat: "Txat partekatua"
+  Sent In: "{name} kanalaren txatean bidalia"
+  Message Deleted: "Moderatzaile batek ezabatutako mezua"
+  Chat Cleared: "Moderatzaile batek txata garbitu du."
 Emote Picker:
   Emotes: Emoteak
   Search Emotes: Bilatu emoteak

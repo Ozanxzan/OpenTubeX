@@ -35,9 +35,9 @@ function createComments() {
     commentData: { value: [] },
     nextPageToken: { value: null },
     moreCommentsLoadFailed: { value: false },
+    commentsRefused: { value: false },
     isLoading: { value: false },
     isLoadingMoreComments: { value: false },
-    loadingReplyIds: { value: new Set() },
     showComments: { value: false },
     areCommentsDisabled: { value: false }
   }
@@ -50,6 +50,9 @@ function createComments() {
     backendPreference: { value: 'invidious' },
     backendFallback: { value: true },
     replyTokens: new Map(),
+    loadingReplyIds: new Set(),
+    collapsedReplyIds: new Set(),
+    setCommentData: comments => { state.commentData.value = comments },
     closeCommentMenus: () => {},
     resetCommentsScroll: () => {},
     armHighlightedCommentScroll: async () => {},

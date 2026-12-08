@@ -215,6 +215,7 @@ Home Page:
   All sections hidden: Alle sektioner er skjult
   All sections hidden description: Tilpas startsiden for at vise en sektion igen.
 Subscriptions:
+  Refresh Cancel Failed: "Opdateringen kunne ikke annulleres. Prøv igen."
   Channel Errors:
     Summary: "1 kanal kunne ikke opdateres. | {count} kanaler kunne ikke opdateres."
     Toast: "Nogle abonnerede kanaler kunne ikke opdateres. Klik for at se dem."
@@ -782,6 +783,7 @@ Settings:
   Theme Settings:
     TV Layout: TV-layout
     Toggle Playback With Tab Icon: Afspil og sæt på pause med fanens ikon
+    Switch Tabs on Mouse Release: "Skift faner, når museknappen slippes"
     Show New Tab Button Next to Tabs: Vis knappen til ny fane ved siden af fanerne
     Theme and Colors: "Tema og farver"
     Font Size: Skriftstørrelse
@@ -1784,7 +1786,6 @@ Settings:
     Enable Sync: Slå synkronisering til
     Privacy Passphrase: Adgangssætning til beskyttelse af personlige oplysninger
     Privacy Passphrase Hint: Brug en anden adgangssætning end adgangskoden til din konto. Den forlader aldrig denne enhed og skal bruges på alle enheder. Hvis du mister den, kan krypterede synkroniseringsdata ikke gendannes.
-    Generate Recovery Phrase: Generér gendannelsessætning
     Save Your Recovery Phrase: Gem din gendannelsessætning
     Recovery Phrase Warning: Skriv disse 12 ord ned i rækkefølge, og opbevar dem et sikkert sted. De er din adgangssætning til beskyttelse af personlige oplysninger. Indtast dem på enheder, du ikke kan parre; uden dem kan ingen gendanne dine krypterede synkroniseringsdata.
     Confirm Your Recovery Phrase: Bekræft din gendannelsessætning
@@ -1793,8 +1794,8 @@ Settings:
     Recovery Phrase Mismatch: Disse ord passer ikke med din gendannelsessætning. Tjek, hvad du skrev ned.
     Copy Recovery Phrase: Kopiér sætning
     Recovery Phrase Copied: Gendannelsessætning kopieret
-    Use Recovery Phrase: Brug sætning
-    Privacy Passphrase Login Hint: "Indtast din gendannelsessætning eller egen adgangssætning for at logge ind. Den forlader aldrig denne enhed. Når du opretter en konto, får du en ny gendannelsessætning."
+    Privacy Passphrase Login Hint: "Indtast din gendannelsessætning eller egen adgangssætning for at logge ind. Den forlader aldrig denne enhed."
+    Register Recovery Phrase Hint: "Når du opretter en konto, får du en gendannelsessætning, der krypterer dine synkroniseringsdata. Gem den, så du kan logge ind på enheder, du ikke kan parre."
     Use Custom Passphrase: "Brug en egen adgangssætning i stedet"
     Choose a Custom Passphrase: "Vælg en egen adgangssætning"
     Use Generated Phrase: "Brug den genererede sætning i stedet"
@@ -1906,6 +1907,8 @@ Settings:
     Server Update Required: "Opdater denne server for at understøtte krypteret synkronisering i realtid."
     Log In with Provider: 'Log ind med {provider}'
     Log In with Single Sign-On: 'Log ind med single sign-on'
+    Register with Provider: "Opret konto med {provider}"
+    Register with Single Sign-On: "Opret konto med single sign-on"
     Continue in Browser: 'Fortsæt i din browser. OpenTubeX fortsætter, når du er færdig.'
     Connected with Single Sign-On: 'Forbundet med single sign-on'
     Delete Single Sign-On Account Hint: 'Din browser åbnes, så du kan bekræfte sletningen hos din login-udbyder.'
@@ -1917,6 +1920,7 @@ Settings:
     IP block recovery script failed: 'Scriptet til genoprettelse efter IP-blokering mislykkedes (afslutningskode: {exitCode})'
     IP block recovery script finished: Scriptet til genoprettelse efter IP-blokering er færdigt
     Reloading video after IP block recovery: Genindlæser video efter genoprettelse fra IP-blokering
+    IP block recovery script finished, reloading video: Scriptet til genoprettelse efter IP-blokering er færdigt, genindlæser video
     Failed to select IP block recovery script: Scriptet til genoprettelse efter IP-blokering kunne ikke vælges
   SponsorBlock Settings:
     Excluded Channels:
@@ -2194,6 +2198,7 @@ Channel:
       Most Videos: Flest videoer
       Fewest Videos: Færrest videoer
 Video:
+  History could not be updated: "Din historik kunne ikke opdateres."
   Stream Uptime: Sendetid
   RegionRestricted: 'Denne video er ikke tilgængelig i dit land.'
   RegionRestrictedAvailableIn: 'Denne video er ikke tilgængelig i dit land. Den er kun tilgængelig i {countries}.'
@@ -2298,6 +2303,7 @@ Video:
   Close Live Chat Replay: Luk genafspilning af livechat
   Live Chat Settings: Indstillinger for livechat
   Show Live Chat Timestamps: Vis tidsstempler
+  Click to Reveal: "Klik for at vise"
   Show Chat Badges: Vis badges
   Chat Emotes:
     Twitch: Twitch-emotes
@@ -2825,6 +2831,7 @@ Comments:
   Comments are turned off: Kommentarer er slået fra
   YouTube did not provide advertised replies: YouTube viste, at kommentaren har svar, men leverede dem ikke. De kan være blevet slettet eller skjult, så svarknappen blev fjernet.
   YouTube did not return comments: "YouTube returnerede ingen kommentarer. Prøv igen senere."
+  YouTube refused comments: "YouTube nægtede at indlæse kommentarer fra din IP-adresse, som den ofte gør for VPN'er, proxyer og Tor. Prøv igen senere, eller skift til et andet VPN eller en anden proxy."
   Pinned by you: Fastgjort af dig
   A reply is pinned: Et svar er fastgjort
   Filter loaded comments: Filtrer indlæste kommentarer
@@ -3007,6 +3014,7 @@ Tooltips:
   Theme Settings:
     TV Layout: Viser store rækker af videoer, som du bevæger dig igennem med en fjernbetjening, åbner sider fra en bjælke i siden og afspiller videoer på hele skærmen. Android TV og Google TV starter med den slået til.
     Toggle Playback With Tab Icon: Et klik på ikonet for en fane med en video, der afspilles eller er sat på pause, sætter den på pause eller genoptager den uden at skifte til fanen.
+    Switch Tabs on Mouse Release: "Et klik på en fane skifter til den, når du slipper museknappen i stedet for når du trykker på den, så det ikke skifter til fanen, når du trækker den for at flytte den."
     Only Show Important Notifications: Skjuler notifikationer i appen, der kun bekræfter en handling eller oplyser en status, herunder dem, der tilbyder Fortryd. Fejl, advarsler, påmindelser, du har oprettet, og notifikationer, der beder dig træffe et valg, såsom opdateringsforespørgsler, vises stadig. Fremskridt for baggrundshandlinger, såsom opdatering af abonnementer, vises i den globale statuslinje i stedet for som en notifikation. Systemnotifikationer påvirkes ikke.
     Visible Search Suggestions: "Angiver, hvor mange poster fra søgehistorikken og forslag søgefeltet viser, før dets liste skal rulles. Listen går aldrig ud over vinduets nederste kant."
     Tab Width: Giver alle faner i den vandrette fanelinje samme bredde. Automatisk tilpasser hver fane efter dens titel.
@@ -3705,6 +3713,17 @@ Twitch Chat:
   Close Thread: 'Luk tråd'
   Thread Start Missing: 'Denne tråd startede, før du åbnede chatten.'
   Mention Suggestions: 'Forslag til omtaler'
+  Followers Only: "Chat kun for følgere"
+  Followers Only For: "Chat kun for følgere, minimum følgetid: {duration}"
+  Subscribers Only: "Chat kun for abonnenter"
+  Verified Accounts Only: "Kun bekræftede konti"
+  Emote Only: "Chat kun med emotes"
+  Unique Messages: "Kun unikke beskeder"
+  Slow Mode: "Langsom tilstand: {duration} mellem beskeder"
+  Shared Chat: "Delt chat"
+  Sent In: "Sendt i {name}s chat"
+  Message Deleted: "Besked slettet af en moderator"
+  Chat Cleared: "En moderator har ryddet chatten."
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Søg i emotes

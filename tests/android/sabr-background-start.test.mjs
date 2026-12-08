@@ -95,6 +95,7 @@ for (const { continuePlayback, seekBeforeBackoff, backoffWhileHidden = false, lo
       if (!seekBeforeBackoff && !backoffWhileHidden) releaseBackoff()
       const fixtures = await Promise.all([mediaFixture(directory, true), mediaFixture(directory, false)])
       const requests = []
+      const progress = []
       const delayed = new Set()
       launch()
       let socket
@@ -108,15 +109,22 @@ for (const { continuePlayback, seekBeforeBackoff, backoffWhileHidden = false, lo
       server = createServer(async (request, response) => {
         const chunks = []
         for await (const chunk of request) chunks.push(chunk)
+        if (request.url === '/progress') {
+          progress.push({ at: Date.now(), ...JSON.parse(Buffer.concat(chunks).toString()) })
+          response.end()
+          return
+        }
         const body = VideoPlaybackAbrRequest.decode(Buffer.from(Buffer.concat(chunks).toString(), 'base64'))
         const fixture = fixtures[body.clientAbrState.enabledTrackTypesBitfield === 1 ? 0 : 1]
         const media = { ...fixture, format: { ...fixture.format, itag: (body.clientAbrState.enabledTrackTypesBitfield === 1 ? body.selectedAudioFormatIds : body.selectedVideoFormatIds)[0].itag } }
         const isInit = body.initializationFormatIds.length === 0
-        requests.push({ isInit, itag: media.format.itag })
+        const entry = { at: Date.now(), isInit, itag: media.format.itag, playerTimeMs: Number(body.clientAbrState.playerTimeMs) }
+        requests.push(entry)
         let data
         if (isInit && !delayed.has(media.format.itag)) {
           delayed.add(media.format.itag)
           await backoffReady
+          entry.backoffAt = Date.now()
           data = umpResponse(null)
         } else {
           const time = Number(body.clientAbrState.playerTimeMs)
@@ -133,7 +141,7 @@ for (const { continuePlayback, seekBeforeBackoff, backoffWhileHidden = false, lo
       const skip = page.getByRole('button', { name: 'Skip', exact: true })
       if (await skip.isVisible()) await skip.click()
       route = await page.evaluate(() => location.hash)
-      settings = await page.evaluate(({ port, continuePlayback }) => {
+      settings = await page.evaluate(({ port, continuePlayback, progressThreshold }) => {
         const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
         const values = {
           AutoplayVideos: true,
@@ -184,9 +192,40 @@ for (const { continuePlayback, seekBeforeBackoff, backoffWhileHidden = false, lo
             ? originalFetch(url, options)
             : Promise.reject(new Error('Local SABR test'))
         }
+        // Records the media element's events for a failure's message. The
+        // debugger is detached while the app is hidden, so the page keeps them.
+        window.__sabrMediaEvents = []
+        if (!window.__sabrMediaRecorder) {
+          window.__sabrMediaRecorder = ({ type, target }) => {
+            if (!(target instanceof HTMLMediaElement) || !window.__sabrMediaEvents || window.__sabrMediaEvents.length >= 300) return
+            window.__sabrMediaEvents.push({ at: Date.now(), type, time: target.currentTime, readyState: target.readyState, paused: target.paused, hidden: document.hidden })
+          }
+          for (const type of ['loadstart', 'loadedmetadata', 'loadeddata', 'canplay', 'play', 'playing', 'pause', 'waiting', 'seeking', 'seeked', 'emptied', 'ended']) {
+            document.addEventListener(type, window.__sabrMediaRecorder, true)
+          }
+        }
+        // Android advances a playing session's position on its own, and the
+        // app publishes positions only after seeks and stalls, so the session
+        // cannot show how far the hidden renderer played. The page reports it
+        // to the fixture server instead, once, without the debugger attached.
+        window.__sabrProgress = { url: `http://127.0.0.1:${port}/progress`, threshold: progressThreshold }
+        if (!window.__sabrProgressReporter) {
+          window.__sabrProgressReporter = ({ target }) => {
+            const report = window.__sabrProgress
+            if (!(target instanceof HTMLMediaElement) || !report || target.paused || target.currentTime <= report.threshold) return
+            window.__sabrProgress = null
+            window.__sabrBackgroundNativePromise('CapacitorHttp', 'request', {
+              url: report.url,
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              data: JSON.stringify({ time: target.currentTime, hidden: document.hidden }),
+            }).catch(() => {})
+          }
+          document.addEventListener('timeupdate', window.__sabrProgressReporter, true)
+        }
         location.hash = '#/home'
         return saved
-      }, { port, continuePlayback })
+      }, { port, continuePlayback, progressThreshold: seekBeforeBackoff ? 2.25 : 0.25 })
       await expect(page.locator('.ftVideoPlayer')).toHaveCount(0)
       await page.evaluate(() => { location.hash = '#/watch/abcdefghijk' })
       await expect.poll(async () => {
@@ -276,13 +315,34 @@ for (const { continuePlayback, seekBeforeBackoff, backoffWhileHidden = false, lo
       // Avoid polling the WebView during the wait: CDP evaluation can wake a
       // frozen renderer and mask the lifecycle failure this test should catch.
       if (continuePlayback) {
-        await expect.poll(() => {
-          const state = adb('shell', 'dumpsys', 'media_session').match(/PlaybackState \{state=(?:3|PLAYING\(3\)), position=(\d+),/)
-          // PLAYING is published during backoff; require a real position update
-          // beyond the startup seek before reconnecting the debugger.
-          return requests.some(request => !request.isInit) &&
-          Number(state?.[1]) > (seekBeforeBackoff ? 2000 : 0) + 250
-        }, { timeout: 60000 }).toBe(true)
+        const sessionStates = []
+        const hiddenAt = Date.now()
+        try {
+          await expect.poll(() => {
+            const dump = adb('shell', 'dumpsys', 'media_session')
+            const states = [...dump.matchAll(/PlaybackState \{state=(\S+), position=(\d+),/g)].map(match => `${match[1]}@${match[2]}`).join(' ')
+            if (states !== sessionStates.at(-1)?.states) sessionStates.push({ at: Date.now(), states })
+            // PLAYING is published during backoff; require the renderer to have
+            // played beyond the startup seek before reconnecting the debugger.
+            return requests.some(request => !request.isInit) && progress.length > 0
+          }, { timeout: 60000 }).toBe(true)
+        } catch (error) {
+          // Shows whether the player lost the startup seek, never requested
+          // media, or played without publishing positions.
+          ;({ browser, page } = await connectAndroidApp())
+          const player = await page.evaluate(() => {
+            const video = document.querySelector('.ftVideoPlayer video')
+            return {
+              time: video?.currentTime,
+              paused: video?.paused,
+              readyState: video?.readyState,
+              buffered: video ? Array.from({ length: video.buffered.length }, (_, i) => [video.buffered.start(i), video.buffered.end(i)]) : null,
+              events: window.__sabrMediaEvents,
+            }
+          }).catch(error => ({ error: String(error) }))
+          throw new Error(`Background playback reported no position past ${seekBeforeBackoff ? 2250 : 250} ms. ` +
+            `diagnostics=${JSON.stringify({ hiddenAt, requests, progress, sessionStates, player })}`, { cause: error })
+        }
       } else {
         await new Promise(resolve => setTimeout(resolve, 25000))
       }
@@ -312,6 +372,8 @@ for (const { continuePlayback, seekBeforeBackoff, backoffWhileHidden = false, lo
           window.__sabrReleaseBackgroundState?.()
           delete window.__sabrHoldBackgroundState
           delete window.__sabrReleaseBackgroundState
+          delete window.__sabrMediaEvents
+          delete window.__sabrProgress
           document.querySelector('.ftVideoPlayer video')?.pause()
           const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
           location.hash = route

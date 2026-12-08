@@ -213,6 +213,7 @@ Home Page:
   All sections hidden: جميع الأقسام مخفية
   All sections hidden description: خصّص الصفحة الرئيسية لإظهار قسم من جديد.
 Subscriptions:
+  Refresh Cancel Failed: "تعذّر إلغاء التحديث. حاول مرة أخرى."
   Channel Errors:
     Summary: "تعذّر تحديث {count} قناة. | تعذّر تحديث قناة واحدة. | تعذّر تحديث قناتين ({count}). | تعذّر تحديث {count} قنوات. | تعذّر تحديث {count} قناةً. | تعذّر تحديث {count} قناة."
     Toast: "تعذّر تحديث بعض القنوات المشترك فيها. انقر لعرضها."
@@ -776,6 +777,7 @@ Settings:
   Theme Settings:
     TV Layout: تخطيط التلفاز
     Toggle Playback With Tab Icon: التشغيل والإيقاف المؤقت بأيقونة علامة التبويب
+    Switch Tabs on Mouse Release: "التبديل بين علامات التبويب عند تحرير زر الفأرة"
     Show New Tab Button Next to Tabs: إظهار زر علامة التبويب الجديدة بجوار علامات التبويب
     Theme and Colors: "السِمة والألوان"
     Font Size: حجم الخط
@@ -1764,7 +1766,6 @@ Settings:
     Enable Sync: تمكين المزامنة
     Privacy Passphrase: عبارة مرور الخصوصية
     Privacy Passphrase Hint: استخدم عبارة مرور منفصلة عن كلمة مرور حسابك. لا يغادر هذا الجهاز أبدًا وهو مطلوب في كل جهاز؛ وفقدانها يجعل بيانات المزامنة المشفرة غير قابلة للاسترداد.
-    Generate Recovery Phrase: إنشاء عبارة استرداد
     Save Your Recovery Phrase: احفظ عبارة الاسترداد
     Recovery Phrase Warning: اكتب هذه الكلمات الـ12 بالترتيب واحتفظ بها في مكان آمن. إنها عبارة مرور الخصوصية الخاصة بك. أدخلها على الأجهزة التي لا يمكنك إقرانها؛ وبدونها لا يمكن لأحد استرداد بيانات المزامنة المشفرة.
     Confirm Your Recovery Phrase: تأكيد عبارة الاسترداد
@@ -1773,8 +1774,8 @@ Settings:
     Recovery Phrase Mismatch: هذه الكلمات لا تطابق عبارة الاسترداد. تحقق مما كتبته.
     Copy Recovery Phrase: نسخ العبارة
     Recovery Phrase Copied: تم نسخ عبارة الاسترداد
-    Use Recovery Phrase: استخدام العبارة
-    Privacy Passphrase Login Hint: "لتسجيل الدخول، أدخل عبارة الاسترداد أو عبارة المرور المخصصة. لا تغادر هذا الجهاز أبدًا. يُنشئ إنشاء الحساب عبارة استرداد جديدة لك."
+    Privacy Passphrase Login Hint: "لتسجيل الدخول، أدخل عبارة الاسترداد أو عبارة المرور المخصصة. لا تغادر هذا الجهاز أبدًا."
+    Register Recovery Phrase Hint: "ينشئ إنشاء الحساب عبارة استرداد تشفّر بيانات المزامنة. احفظها لتسجيل الدخول على الأجهزة التي لا يمكنك إقرانها."
     Use Custom Passphrase: "استخدام عبارة مرور مخصصة بدلًا من ذلك"
     Choose a Custom Passphrase: "اختر عبارة مرور مخصصة"
     Use Generated Phrase: "استخدام العبارة المُنشأة بدلًا من ذلك"
@@ -1886,6 +1887,8 @@ Settings:
     Server Update Required: "حدّث هذا الخادم لدعم المزامنة المباشرة المشفّرة."
     Log In with Provider: 'تسجيل الدخول باستخدام {provider}'
     Log In with Single Sign-On: 'تسجيل الدخول الموحّد'
+    Register with Provider: "إنشاء حساب باستخدام {provider}"
+    Register with Single Sign-On: "إنشاء حساب بتسجيل الدخول الموحّد"
     Continue in Browser: 'تابع في متصفحك. سيستأنف OpenTubeX عند الانتهاء.'
     Connected with Single Sign-On: 'متصل عبر تسجيل الدخول الموحّد'
     Delete Single Sign-On Account Hint: 'سيفتح متصفحك لتتمكن من تأكيد الحذف لدى مزوّد تسجيل الدخول.'
@@ -1895,6 +1898,7 @@ Settings:
     IP block recovery script failed: 'فشل البرنامج النصي لاسترداد حظر IP (رمز الخروج: {exitCode})'
     IP block recovery script finished: تم الانتهاء من البرنامج النصي لاستعادة كتلة IP
     Reloading video after IP block recovery: إعادة تحميل الفيديو بعد استرداد حظر IP
+    IP block recovery script finished, reloading video: انتهى البرنامج النصي لاستعادة حظر IP، جارٍ إعادة تحميل الفيديو
     Failed to select IP block recovery script: فشل في تحديد البرنامج النصي لاسترداد حظر IP
   SponsorBlock Settings:
     Excluded Channels:
@@ -2168,6 +2172,7 @@ Channel:
       Most Videos: الأكثر فيديوهات
       Fewest Videos: الأقل فيديوهات
 Video:
+  History could not be updated: "تعذّر تحديث سجلّك."
   Stream Uptime: مدة البث
   RegionRestricted: 'هذا الفيديو غير متاح في بلدك.'
   RegionRestrictedAvailableIn: 'هذا الفيديو غير متاح في بلدك. وهو متاح فقط في: {countries}.'
@@ -2272,6 +2277,7 @@ Video:
   Close Live Chat Replay: إغلاق إعادة تشغيل الدردشة المباشرة
   Live Chat Settings: إعدادات الدردشة المباشرة
   Show Live Chat Timestamps: إظهار الطوابع الزمنية
+  Click to Reveal: "انقر للإظهار"
   Show Chat Badges: إظهار الشارات
   Chat Emotes:
     Twitch: رموز Twitch التعبيرية
@@ -2789,6 +2795,7 @@ Comments:
   Comments are turned off: تم إيقاف التعليقات
   YouTube did not provide advertised replies: وأظهر يوتيوب أن هذا التعليق به ردود، لكنه لم يقدمها. ربما تم حذفها أو إخفاؤها، لذلك تمت إزالة زر الرد.
   YouTube did not return comments: "لم يُرجع YouTube أي تعليقات. حاول مرة أخرى لاحقًا."
+  YouTube refused comments: "رفض YouTube تحميل التعليقات من عنوان IP الخاص بك، كما يحدث غالبًا مع شبكات VPN والخوادم الوكيلة وTor. حاول مرة أخرى لاحقًا، أو انتقل إلى شبكة VPN أو خادم وكيل آخر."
   Pinned by you: مثبت بواسطتك
   A reply is pinned: تم تثبيت الرد
   Filter loaded comments: تصفية التعليقات المحملة
@@ -2977,6 +2984,7 @@ Tooltips:
   Theme Settings:
     TV Layout: يعرض صفوفًا كبيرة من الفيديوهات تتنقل بينها باستخدام جهاز التحكم عن بُعد، ويفتح الصفحات من شريط جانبي، ويشغّل الفيديوهات على كامل الشاشة. يبدأ Android TV وGoogle TV مع تفعيله.
     Toggle Playback With Tab Icon: يؤدي النقر على أيقونة علامة تبويب تحتوي على فيديو قيد التشغيل أو متوقف مؤقتًا إلى إيقافه مؤقتًا أو استئنافه دون الانتقال إلى علامة التبويب تلك.
+    Switch Tabs on Mouse Release: "ينقلك النقر على علامة تبويب إليها عند تحرير زر الفأرة بدلًا من الضغط عليه، لذا لا يؤدي سحب علامة تبويب لنقلها إلى التبديل إليها."
     Only Show Important Notifications: يخفي الإشعارات داخل التطبيق التي تقتصر على تأكيد إجراء أو الإبلاغ عن حالة، بما فيها تلك التي توفر التراجع. تظل الأخطاء والتحذيرات والتذكيرات التي أعددتها والإشعارات التي تطلب منك اتخاذ قرار، مثل مطالبات التحديث، ظاهرة. يظهر تقدم العمليات في الخلفية، مثل تحديث الاشتراكات، في شريط التقدم العام بدلًا من إشعار. لا تتأثر إشعارات النظام.
     Visible Search Suggestions: "يحدد عدد إدخالات سجل البحث والاقتراحات التي يعرضها شريط البحث قبل أن تحتاج قائمته إلى التمرير. لا تمتد القائمة أبدًا إلى ما بعد أسفل النافذة."
     Tab Width: يمنح كل علامة تبويب في شريط علامات التبويب الأفقي نفس العرض. يضبط الخيار التلقائي حجم كل علامة تبويب حسب عنوانها.
@@ -3671,6 +3679,17 @@ Twitch Chat:
   Close Thread: 'إغلاق سلسلة الردود'
   Thread Start Missing: 'بدأت سلسلة الردود هذه قبل أن تفتح الدردشة.'
   Mention Suggestions: 'اقتراحات الإشارة'
+  Followers Only: "دردشة للمتابعين فقط"
+  Followers Only For: "دردشة للمتابعين فقط، الحد الأدنى لمدة المتابعة: {duration}"
+  Subscribers Only: "دردشة للمشتركين فقط"
+  Verified Accounts Only: "الحسابات الموثّقة فقط"
+  Emote Only: "دردشة بالرموز التعبيرية فقط"
+  Unique Messages: "الرسائل الفريدة فقط"
+  Slow Mode: "الوضع البطيء، الفاصل بين الرسائل: {duration}"
+  Shared Chat: "دردشة مشتركة"
+  Sent In: "أُرسلت في دردشة {name}"
+  Message Deleted: "حذف مشرف هذه الرسالة"
+  Chat Cleared: "مسح أحد المشرفين الدردشة."
 Emote Picker:
   Emotes: الرموز التعبيرية
   Search Emotes: البحث في الرموز التعبيرية

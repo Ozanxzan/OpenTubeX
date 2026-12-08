@@ -49,12 +49,12 @@
             class="timeout-indicator-track"
             aria-hidden="true"
           >
-            <FtEmbeddedProgress
+            <ProgressToastIndicator
               class="timeout-indicator progress-indicator"
+              :toast-key="progressToast.key"
               :corner-radius="toastProgressRadius"
               :end-arc-fraction="0.5"
               :line-width="toastProgressLineWidth"
-              :progress="progressToast.percentage"
               :start-arc-fraction="0.5"
             />
           </div>
@@ -78,14 +78,16 @@
 
 <script setup>
 import { FtIcon } from '@opentubex/icons'
-import { computed, markRaw, nextTick, onBeforeUnmount, onMounted, reactive, ref, useTemplateRef, watch } from 'vue'
+import { computed, h, markRaw, nextTick, onBeforeUnmount, onMounted, reactive, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Toaster, toast as sonner } from 'vue-sonner'
+// Only the positioning and stacking rules are used, FtToast supplies the design
+import 'vue-sonner/style.css'
 import { normalizeToastPosition } from '../../constants/toastPosition'
 import { shouldUseProgressToast } from '../../helpers/progressPresentation'
 import { isImportantToast } from '../../helpers/toastImportance'
 import { getFullscreenLayer, onFullscreenLayerChange } from '../../helpers/fullscreenLayer'
-import { showToast, ToastEventBus } from '../../helpers/utils'
+import { markToastListenerReady, resetToastListenerReady, ToastEventBus } from '../../helpers/utils'
 import store from '../../store'
 import FtEmbeddedProgress from '../FtEmbeddedProgress/FtEmbeddedProgress.vue'
 import FtToastItem from './FtToastItem.vue'
@@ -104,7 +106,6 @@ const persistentHolder = useTemplateRef('persistentHolder')
 /** @type {ResizeObserver|null} */
 let persistentHolderResizeObserver = null
 
-let removeShowToastListener = null
 const { t } = useI18n()
 
 /**
@@ -305,13 +306,12 @@ const subscriptionRefreshMessage = computed(() => {
  * the others follow in the order they started, so the toasts already on screen
  * stay put when another operation starts.
  */
-const progressToasts = computed(() => {
+const progressToasts = computed(previous => {
   const toasts = store.getters.getProgressOperations.map(operation => ({
     key: operation.id,
     testId: 'progress-toast',
     icon: operation.icon ?? ['fas', 'arrows-rotate'],
-    message: operation.message || t('Settings.Theme Settings.Operation in Progress'),
-    percentage: operation.percentage ?? 0
+    message: operation.message || t('Settings.Theme Settings.Operation in Progress')
   }))
 
   if (store.getters.getSubscriptionFeedRefreshInProgress) {
@@ -319,13 +319,36 @@ const progressToasts = computed(() => {
       key: 'subscription-refresh',
       testId: 'subscription-refresh-toast',
       icon: subscriptionRefreshIcon.value,
-      message: subscriptionRefreshMessage.value,
-      percentage: store.getters.getSubscriptionFeedRefreshProgress
+      message: subscriptionRefreshMessage.value
     })
   }
 
-  return toasts
+  // Progress updates keep the toasts, so they don't render the stack again.
+  const unchanged = previous?.length === toasts.length && toasts.every((toast, index) => {
+    const old = previous[index]
+    return old.key === toast.key && old.message === toast.message && String(old.icon) === String(toast.icon)
+  })
+  return unchanged ? previous : toasts
 })
+/** @type {import('vue').ComputedRef<Map<string | number, number>>} */
+const progressToastPercentages = computed(() => {
+  const percentages = new Map(store.getters.getProgressOperations.map(operation => [operation.id, operation.percentage ?? 0]))
+  if (store.getters.getSubscriptionFeedRefreshInProgress) {
+    percentages.set('subscription-refresh', store.getters.getSubscriptionFeedRefreshProgress)
+  }
+  return percentages
+})
+/**
+ * Reads its toast's percentage itself, so a progress update, such as one per
+ * channel of a subscription refresh, renders only the indicators.
+ * @param {{ toastKey: string | number }} props
+ * @param {{ attrs: Record<string, unknown> }} context
+ */
+function ProgressToastIndicator(props, { attrs }) {
+  return h(FtEmbeddedProgress, { ...attrs, progress: progressToastPercentages.value.get(props.toastKey) ?? 0 })
+}
+ProgressToastIndicator.props = ['toastKey']
+ProgressToastIndicator.inheritAttrs = false
 const showProgressToast = computed(() => {
   // The toast holder is teleported into the fullscreen element, so a progress
   // toast would sit on top of the fullscreen player. Hide it until fullscreen
@@ -467,6 +490,9 @@ function open(event) {
   }
 
   let { message, time, action, abortSignal, image, avatar, icon, buttons, buttonAction, verticalButtons, dismissible, dismissOnAction } = event.detail
+  // A toast queued until this component loaded can have ended meanwhile, and
+  // its signal fires no abort event anymore.
+  if (abortSignal?.aborted) return
   if (buttonAction === 'open-sync-settings') {
     buttons = [{
       label: t('Settings.Sync Settings.Sync Settings'),
@@ -641,17 +667,13 @@ onMounted(() => {
   trackFrontToast()
 
   ToastEventBus.addEventListener('toast-open', open)
+  markToastListenerReady()
   removeFullscreenListener = onFullscreenLayerChange(updateFullscreenTarget)
   updateFullscreenTarget()
-
-  if (process.env.IS_ELECTRON) {
-    removeShowToastListener = window.ftElectron.handleShowToast((message, time, icon, buttonAction) => {
-      showToast({ message, time, icon, buttonAction })
-    })
-  }
 })
 
 onBeforeUnmount(() => {
+  resetToastListenerReady()
   ToastEventBus.removeEventListener('toast-open', open)
   removeFullscreenListener?.()
   stopProgressToastPointerTracking()
@@ -661,7 +683,6 @@ onBeforeUnmount(() => {
   connectionEvents.removeEventListener('change', updateConnectionState)
   frontToastResizeObserver?.disconnect()
   toastListObserver?.disconnect()
-  removeShowToastListener?.()
   messageIntervals.forEach(clearInterval)
   messageIntervals.clear()
   abortListeners.forEach(remove => remove())

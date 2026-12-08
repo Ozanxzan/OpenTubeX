@@ -2,6 +2,7 @@ import { nextTick, onBeforeUnmount, watch } from 'vue'
 import { applyAnimationSpeed } from '../helpers/animationSpeed'
 import { combineAndroidBackPreviews, registerAndroidBackSheet, settleAndroidBackAnimation } from '../helpers/androidBackGesture'
 import { createAndroidBackSlidePreview } from '../helpers/androidBackSlide'
+import { holdPageGesture } from '../helpers/pageGestures'
 import { isReducedMotionEnabled } from '../helpers/reducedMotion'
 import { HIDDEN_MODAL_BACKDROP, getModalBackdropStyle, takeOverLeavingModalBackdrop, trackLeavingModalBackdrop } from '../helpers/modalBackdropHandoff'
 
@@ -27,6 +28,13 @@ export function useBottomSheetDismiss(sheet, dismiss, { canDismissOnBack = () =>
   let sheetAnimation = null
   let isLeaving = false
   let backPreview = null
+  // Background work waits while a drag moves the sheet and until it settles.
+  let releasePageGesture = null
+
+  function releaseDragGesture() {
+    releasePageGesture?.()
+    releasePageGesture = null
+  }
 
   function cancelBackPreview() {
     backPreview?.forEach(animation => animation.cancel())
@@ -105,7 +113,7 @@ export function useBottomSheetDismiss(sheet, dismiss, { canDismissOnBack = () =>
         if (element.scrollTop > 1) return
       }
     }
-    drag = { id: event.pointerId, touch: event.pointerType === 'touch', x: event.clientX, y: event.clientY, offset: 0, active: false }
+    drag = { id: event.pointerId, touch: event.pointerType === 'touch', handle: !!handle, x: event.clientX, y: event.clientY, offset: 0, active: false }
     window.addEventListener('pointermove', movePointer, true)
     window.addEventListener('pointerup', endPointer, true)
     window.addEventListener('pointercancel', cancelPointer, true)
@@ -118,6 +126,8 @@ export function useBottomSheetDismiss(sheet, dismiss, { canDismissOnBack = () =>
     if (!drag.active) {
       if (Math.max(Math.abs(distance), Math.abs(x - drag.x)) < 8) return
       if (distance <= 0 || Math.abs(x - drag.x) > distance) {
+        // The handle is also the close button, so a cancelled drag must not close the sheet on release.
+        if (drag.handle) suppressClick = true
         clearDrag()
         return
       }
@@ -125,6 +135,7 @@ export function useBottomSheetDismiss(sheet, dismiss, { canDismissOnBack = () =>
       drag.originOffset = transform === 'none' ? 0 : new DOMMatrixReadOnly(transform).m42
       sheetAnimation?.cancel()
       drag.active = true
+      releasePageGesture ??= holdPageGesture()
       drag.start = performance.now()
       drag.startOffset = distance
       suppressClick = true
@@ -152,13 +163,21 @@ export function useBottomSheetDismiss(sheet, dismiss, { canDismissOnBack = () =>
     const elapsed = performance.now() - start
     if (offset > 80 || (offset > 20 && elapsed > 0 && (offset - startOffset) / elapsed > 0.6)) {
       dismiss()
+      // The leave transition releases the gesture once the sheet is gone.
+      nextTick(() => {
+        if (!isLeaving) releaseDragGesture()
+      })
     } else {
       const element = sheet.value
       const transform = element.style.transform
       element.style.transform = ''
-      sheetAnimation = animate(element, [
+      const settling = sheetAnimation = animate(element, [
         { transform }, { transform: 'translateY(0)' }
       ], 140)
+      const settled = () => {
+        if (sheetAnimation === settling && !drag?.active) releaseDragGesture()
+      }
+      settling.finished.then(settled, settled)
     }
   }
   function endPointer(event) {
@@ -181,6 +200,7 @@ export function useBottomSheetDismiss(sheet, dismiss, { canDismissOnBack = () =>
   }
   function cancelDrag() {
     clearDrag()
+    releaseDragGesture()
     if (sheet.value) sheet.value.style.transform = ''
   }
   function updateScrollAction(event) {
@@ -207,6 +227,13 @@ export function useBottomSheetDismiss(sheet, dismiss, { canDismissOnBack = () =>
     isLeaving = leaving
     const element = container.querySelector('[data-bottom-sheet]')
     const backdrop = getSheetBackdrop(container)
+    if (leaving) {
+      const finishLeaving = done
+      done = () => {
+        releaseDragGesture()
+        finishLeaving()
+      }
+    }
     if (leaving && backPreview) {
       element.style.transform = 'translateY(100%)'
       container.style.opacity = '0'
@@ -234,6 +261,7 @@ export function useBottomSheetDismiss(sheet, dismiss, { canDismissOnBack = () =>
 
   onBeforeUnmount(() => {
     clearDrag()
+    releaseDragGesture()
     sheetAnimation?.cancel()
     cancelBackPreview()
   })

@@ -240,6 +240,7 @@ Home Page:
   All sections hidden: Ĉiuj sekcioj estas kaŝitaj
   All sections hidden description: Personecigu la hejmon por remontri sekcion.
 Subscriptions:
+  Refresh Cancel Failed: "La aktualigo ne povis esti nuligita. Reprovu."
   Channel Errors:
     Summary: "1 kanalo ne povis esti aktualigita. | {count} kanaloj ne povis esti aktualigitaj."
     Toast: "Kelkaj abonitaj kanaloj ne povis esti aktualigitaj. Alklaku por vidi ilin."
@@ -824,6 +825,7 @@ Settings:
   Theme Settings:
     TV Layout: TV-aranĝo
     Toggle Playback With Tab Icon: Ludi kaj paŭzi per la langeta piktogramo
+    Switch Tabs on Mouse Release: "Ŝanĝi langetojn kiam la musbutono estas malpremita"
     Show New Tab Button Next to Tabs: Montri la butonon de nova langeto apud la langetoj
     Theme and Colors: "Etoso kaj koloroj"
     Font Size: Tipara grandeco
@@ -1763,7 +1765,6 @@ Settings:
     Enable Sync: Ŝalti sinkronigon
     Privacy Passphrase: Privateca pasfrazo
     Privacy Passphrase Hint: Uzu pasfrazon apartan de via konta pasvorto. Ĝi neniam forlasas ĉi tiun aparaton kaj estas bezonata en ĉiu aparato; perdi ĝin igas ĉifritajn sinkronigajn datumojn nerestaŭreblaj.
-    Generate Recovery Phrase: Generi restaŭran frazon
     Save Your Recovery Phrase: Konservu vian restaŭran frazon
     Recovery Phrase Warning: Notu ĉi tiujn 12 vortojn laŭorde kaj konservu ilin en sekura loko. Ili estas via privateca pasfrazo. Enigu ilin en aparatoj, kiujn vi ne povas parigi; sen ili neniu povas restaŭri viajn ĉifritajn sinkronigajn datumojn.
     Confirm Your Recovery Phrase: Konfirmu vian restaŭran frazon
@@ -1772,8 +1773,8 @@ Settings:
     Recovery Phrase Mismatch: Ĉi tiuj vortoj ne kongruas kun via restaŭra frazo. Kontrolu, kion vi notis.
     Copy Recovery Phrase: Kopii frazon
     Recovery Phrase Copied: Restaŭra frazo kopiita
-    Use Recovery Phrase: Uzi frazon
-    Privacy Passphrase Login Hint: "Por ensaluti, enigu vian restaŭran frazon aŭ propran pasfrazon. Ĝi neniam forlasas ĉi tiun aparaton. Registriĝo kreas novan restaŭran frazon por vi."
+    Privacy Passphrase Login Hint: "Por ensaluti, enigu vian restaŭran frazon aŭ propran pasfrazon. Ĝi neniam forlasas ĉi tiun aparaton."
+    Register Recovery Phrase Hint: "Registriĝo kreas restaŭran frazon, kiu ĉifras viajn sinkronigajn datumojn. Konservu ĝin por ensaluti en aparatoj, kiujn vi ne povas parigi."
     Use Custom Passphrase: "Uzi propran pasfrazon anstataŭe"
     Choose a Custom Passphrase: "Elektu propran pasfrazon"
     Use Generated Phrase: "Uzi la generitan frazon anstataŭe"
@@ -1915,6 +1916,8 @@ Settings:
     Server Update Required: Ĝisdatigu ĉi tiun servilon por subteni ĉifritan tujan sinkronigon.
     Log In with Provider: 'Ensaluti per {provider}'
     Log In with Single Sign-On: 'Ensaluti per unuopa ensaluto'
+    Register with Provider: "Registriĝi per {provider}"
+    Register with Single Sign-On: "Registriĝi per unuopa ensaluto"
     Continue in Browser: 'Daŭrigu en via retumilo. OpenTubeX daŭrigos kiam vi finos.'
     Connected with Single Sign-On: 'Konektita per unuopa ensaluto'
     Delete Single Sign-On Account Hint: 'Via retumilo malfermiĝos, por ke vi konfirmu la forigon ĉe via ensaluta provizanto.'
@@ -1924,6 +1927,7 @@ Settings:
     IP block recovery script failed: 'Skripto por restariĝo post IP-bloko malsukcesis (elira kodo: {exitCode})'
     IP block recovery script finished: Skripto por restariĝo post IP-bloko finiĝis
     Reloading video after IP block recovery: Reŝargado de videaĵo post restariĝo de IP-bloko
+    IP block recovery script finished, reloading video: Skripto por restariĝo post IP-bloko finiĝis, reŝargante la videaĵon
     Failed to select IP block recovery script: Malsukcesis elekti skripton por restariĝo post IP-bloko
   SponsorBlock Settings:
     Enable SponsorBlock Submission: Ŝalti sendadon al SponsorBlock
@@ -2184,6 +2188,7 @@ Channel:
       Most Videos: Plej multaj videaĵoj
       Fewest Videos: Plej malmultaj videaĵoj
 Video:
+  History could not be updated: "Via historio ne povis esti ĝisdatigita."
   Stream Uptime: Daŭro de elsendo
   RegionRestricted: 'Ĉi tiu video ne estas disponebla en via lando.'
   RegionRestrictedAvailableIn: 'Ĉi tiu video ne estas disponebla en via lando. Ĝi estas disponebla nur en: {countries}.'
@@ -2309,6 +2314,7 @@ Video:
   Close Live Chat Replay: Fermi reludon de tujelsenda babilejo
   Live Chat Settings: Agordoj de tujelsenda babilejo
   Show Live Chat Timestamps: Montri tempindikojn
+  Click to Reveal: "Alklaku por montri"
   Show Chat Badges: Montri insignojn
   Chat Emotes:
     Twitch: Emociaĵoj de Twitch
@@ -2803,6 +2809,7 @@ Comments:
   Reply Count: 1 respondo | {replyCount} respondoj
   YouTube did not provide advertised replies: YouTube montris, ke ĉi tiu komento havas respondojn, sed ne provizis ilin. Ili eble estis forigitaj aŭ kaŝitaj, do la respondbutono estis forigita.
   YouTube did not return comments: "YouTube ne redonis komentojn. Provu denove poste."
+  YouTube refused comments: "YouTube rifuzis ŝargi komentojn de via IP-adreso, kiel ĝi ofte faras por VPN-oj, prokuriloj kaj Tor. Provu denove poste, aŭ ŝanĝu al alia VPN aŭ prokurilo."
   Pinned by you: Alpinglita de vi
   A reply is pinned: Respondo estas alpinglita
   Filter loaded comments: Filtri ŝargitajn komentojn
@@ -2984,6 +2991,7 @@ Tooltips:
   Theme Settings:
     TV Layout: Montras grandajn vicojn de videoj, tra kiuj vi moviĝas per teleregilo, malfermas paĝojn el flanka breto kaj ludas videojn sur la tuta ekrano. Android TV kaj Google TV komenciĝas kun ĝi ŝaltita.
     Toggle Playback With Tab Icon: Alklako sur la piktogramo de langeto kun ludata aŭ paŭzigita video paŭzigas aŭ daŭrigas ĝin sen ŝanĝi al tiu langeto.
+    Switch Tabs on Mouse Release: "Alklako al langeto ŝanĝas al ĝi kiam vi malpremas la musbutonon anstataŭ kiam vi premas ĝin, do treni langeton por movi ĝin ne ŝanĝas al ĝi."
     Only Show Important Notifications: Kaŝas sciigojn en la aplikaĵo, kiuj nur konfirmas agon aŭ raportas staton, inkluzive de tiuj, kiuj proponas Malfari. Eraroj, avertoj, memorigoj, kiujn vi agordis, kaj sciigoj, kiuj petas decidon, ekzemple ĝisdatigaj invitoj, ankoraŭ aperas. Fona progreso, ekzemple aktualigo de abonoj, montriĝas en la ĝenerala progresbreto anstataŭ kiel sciigo. Sistemaj sciigoj ne estas tuŝitaj.
     Thumbnail Size: "Skalas bildetojn de videaĵoj en kradoj kaj listoj. Kradoj kun fiksa nombro de kolumnoj aŭ la aranĝo \"Plena larĝo\" anstataŭe plenigas ĉiun vicon, do tie ĝi ŝanĝas nur listajn bildetojn kaj videaĵetojn. Telefongrandaj fenestroj limigas kradajn bildetojn al 100%."
     Playlist Thumbnail Size: "Skalas bildetojn de videaĵoj sur ludlistaj paĝoj. Kradoj kun fiksa nombro de kolumnoj aŭ la aranĝo \"Plena larĝo\" anstataŭe plenigas ĉiun vicon, do tie ĝi ŝanĝas nur listajn bildetojn kaj videaĵetojn. Telefongrandaj fenestroj limigas kradajn bildetojn al 100%."
@@ -3607,6 +3615,17 @@ Twitch Chat:
   Close Thread: 'Fermi fadenon'
   Thread Start Missing: 'Ĉi tiu fadeno komenciĝis antaŭ ol vi malfermis la babilejon.'
   Mention Suggestions: 'Proponoj de mencioj'
+  Followers Only: "Babilejo nur por sekvantoj"
+  Followers Only For: "Babilejo nur por sekvantoj, minimuma sekvotempo: {duration}"
+  Subscribers Only: "Babilejo nur por abonantoj"
+  Verified Accounts Only: "Nur kontrolitaj kontoj"
+  Emote Only: "Babilejo nur kun emoĝioj"
+  Unique Messages: "Nur unikaj mesaĝoj"
+  Slow Mode: "Malrapida reĝimo: {duration} inter mesaĝoj"
+  Shared Chat: "Kunhavigita babilejo"
+  Sent In: "Sendita en la babilejo de {name}"
+  Message Deleted: "Mesaĝo forigita de moderiganto"
+  Chat Cleared: "Moderiganto malplenigis la babilejon."
 Emote Picker:
   Emotes: Emociaĵoj
   Search Emotes: Serĉi emociaĵojn

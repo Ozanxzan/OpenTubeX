@@ -3,12 +3,15 @@ import { computed, inject, onBeforeUnmount, watch } from 'vue'
 import store from '../store/index'
 import { getTabNavigationService } from './TabNavigationService'
 import { removeLegacyTabAvatar } from '../helpers/channelThumbnailStorage'
-import { fetchTabAvatarBytes } from '../helpers/tabAvatar'
+import { cacheTabAvatar } from '../helpers/tabAvatar'
 import { getTabAvatarPath } from '../../tabAvatarRoute.js'
 
 export const tabIdKey = Symbol('logical-tab-id')
 export const tabPresentedKey = Symbol('logical-tab-presented')
 export const tabLifecycleKey = Symbol('logical-tab-lifecycle')
+// Whether the tab can be seen: presented, or being swiped to or from. Unlike
+// tabPresentedKey, it stays true for pages a gesture reveals, such as the one behind Watch.
+export const tabForegroundKey = Symbol('logical-tab-foreground')
 // Whether the browsing page is kept hidden behind Watch. The window scrolls
 // with Watch there, so the page's lists hold their cards until it shows.
 export const browsingSuspendedKey = Symbol('browsing-suspended')
@@ -63,6 +66,12 @@ export function useTabTitle() {
     isMounted = false
   })
 
+  function hasKnownTitle() {
+    const tab = tabId ? store.getters.getTabById(tabId) : null
+    const title = tab?.contentTitle || tab?.title
+    return Boolean(title) && title !== tab.route?.fullPath
+  }
+
   function publishTitle(title, options) {
     if (!isMounted) {
       return
@@ -83,7 +92,14 @@ export function useTabTitle() {
     }
   }
 
+  /**
+   * @param {string} title
+   * @param {{ placeholder?: boolean }} [options] `placeholder` marks a stand-in
+   *   shown while the page loads, which doesn't replace a title the link that
+   *   opened the page already supplied
+   */
   return (title, options) => {
+    if (options?.placeholder && hasKnownTitle()) return
     if (isCurrentBrowsingRoute) {
       browsingTitle = { title, options, fullPath: browsingRouteKey.value }
       if (!isCurrentBrowsingRoute.value) return
@@ -113,12 +129,11 @@ export function useTabAvatar() {
     try {
       const route = store.getters.getTabById(tabId)?.route
       const routeKey = getRouteKey(route)
-      const avatarBytes = await fetchTabAvatarBytes(avatarUrl)
-      const currentRoute = store.getters.getTabById(tabId)?.route
-      const currentRouteKey = getRouteKey(currentRoute)
-      if (!isMounted || watchNavigation?.detached.value || avatarBytes == null || routeKey == null || currentRouteKey !== routeKey) return
+      if (routeKey == null || typeof avatarUrl !== 'string' || avatarUrl === '') return
 
-      const cached = await window.ftElectron.tabs.updateAvatar(avatarBytes, tabId, routeKey)
+      const cached = await cacheTabAvatar(tabId, routeKey, avatarUrl, () => (
+        isMounted && !watchNavigation?.detached.value && getRouteKey(store.getters.getTabById(tabId)?.route) === routeKey
+      ))
       if (cached) {
         removeLegacyTabAvatar(route)
       }

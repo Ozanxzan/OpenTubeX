@@ -297,10 +297,8 @@
               { mobileSettingsMenu: !isInDesktopView },
               settingsMenuTransitionClass
             ]"
-            :settings-sections="filteredSettingsSectionComponents"
+            :settings-sections="settingsSectionComponents"
             :active-section="activeSection"
-            :empty-message="t('Settings.No Settings Found')"
-            :filtered="settingsSearchQuery !== ''"
             @navigate-to-section="navigateToSection"
           />
           <div
@@ -409,12 +407,13 @@
                     </button>
                   </section>
                 </template>
-                <p
+                <FtStatusMessage
                   v-else
                   class="settingsNoResults"
-                >
-                  {{ t('Settings.No Settings Found') }}
-                </p>
+                  tone="neutral"
+                  :icon="['fas', 'magnifying-glass']"
+                  :message="t('Settings.No Settings Found')"
+                />
               </div>
             </div>
           </div>
@@ -495,6 +494,7 @@ import DataSection from '../../components/Settings/Data/DataSection.vue'
 import AccountsSection from '../../components/Settings/Accounts/AccountsSection.vue'
 import PasswordDialog from '../../components/PasswordDialog/PasswordDialog.vue'
 import FtSettingsMenu from '../../components/FtSettingsMenu/FtSettingsMenu.vue'
+import FtStatusMessage from '../../components/FtStatusMessage/FtStatusMessage.vue'
 import FtKeyboardShortcutPrompt from '../../components/FtKeyboardShortcutPrompt/FtKeyboardShortcutPrompt.vue'
 import AddOnsSection from '../../components/Settings/AddOns/AddOnsSection.vue'
 import AdvancedSection from '../../components/Settings/Advanced/AdvancedSection.vue'
@@ -519,6 +519,7 @@ import {
 } from '../../helpers/overlayScrollbars'
 import { initializePlatformInfo, isLinuxWayland, supportsAutoPictureInPictureMinimize } from '../../helpers/platform'
 import { getWindowFieldPlacement } from '../../helpers/fixedBackground'
+import { getViewportHeight, getViewportWidth } from '../../helpers/viewport'
 import {
   createSettingsSearchIndex,
   findSettingsSearchTab,
@@ -591,7 +592,7 @@ const settingsSearchSubsectionTargets = computed(() => ({
   }]
 }))
 const isMaximized = ref(false)
-const isNarrowLayout = ref(window.innerWidth < SETTINGS_DESKTOP_WIDTH_THRESHOLD)
+const isNarrowLayout = ref(getViewportWidth() < SETTINGS_DESKTOP_WIDTH_THRESHOLD)
 const activeSection = ref(
   LEGACY_SETTINGS_SECTION_MAP[store.getters.getSettingsWindowSection] ??
   store.getters.getSettingsWindowSection
@@ -706,7 +707,7 @@ const windowBounds = ref(getInitialBounds())
 const isMaximizationForced = computed(() => IS_CAPACITOR || isNarrowLayout.value || store.getters.getTvLayout)
 const isWindowMaximized = computed(() => isMaximized.value || isMaximizationForced.value)
 const isInDesktopView = ref(
-  (isWindowMaximized.value ? window.innerWidth : windowBounds.value.width) >= SETTINGS_DESKTOP_WIDTH_THRESHOLD
+  (isWindowMaximized.value ? getViewportWidth() : windowBounds.value.width) >= SETTINGS_DESKTOP_WIDTH_THRESHOLD
 )
 const windowStyle = computed(() => isWindowMaximized.value
   ? {
@@ -1055,10 +1056,6 @@ const settingsSearchResults = computed(() => {
   })
   // Categories keep their order among equally good matches.
   return results.toSorted((a, b) => a.rank - b.rank)
-})
-const filteredSettingsSectionComponents = computed(() => {
-  if (settingsSearchQuery.value === '') return settingsSectionComponents.value
-  return settingsSearchResults.value.map(({ section }) => section)
 })
 const activeSettingsSection = computed(() => {
   return settingsSectionComponents.value.find(({ type }) => type === activeSection.value) ?? null
@@ -1534,6 +1531,8 @@ function navigateToSection(sectionType) {
   const resetScroll = previousSection !== sectionType && content &&
     (previousSection !== null || content.scrollTop !== 0 || content.scrollLeft !== 0)
   closeAllSubpages()
+  // A category replaces the search results, so the query no longer applies.
+  settingsSearchQuery.value = ''
   activeSection.value = sectionType
   if (resetScroll) {
     // Reconcile retained scrollbars after replacing an existing category.
@@ -1638,7 +1637,6 @@ async function animateSettingsElement(elementRef, classRef, className) {
 async function openSearchResult(sectionType, match) {
   clearPendingContentScrollTop()
   preservedScrollPositions = preservedScrollPositions.filter(({ element }) => element !== settingsContentRef.value)
-  settingsSearchQuery.value = ''
   navigateToSection(sectionType)
   await nextTick()
 
@@ -2296,8 +2294,8 @@ function resizeWindow(event) {
   if (direction.includes('s')) bottom += deltaY
   if (direction.includes('n')) top += deltaY
 
-  const maximumRight = window.innerWidth - WINDOW_MARGIN
-  const maximumBottom = window.innerHeight - WINDOW_MARGIN
+  const maximumRight = getViewportWidth() - WINDOW_MARGIN
+  const maximumBottom = getViewportHeight() - WINDOW_MARGIN
   const minimumWidth = Math.min(MINIMUM_WIDTH, maximumRight - WINDOW_MARGIN)
   const minimumHeight = Math.min(MINIMUM_HEIGHT, maximumBottom - WINDOW_MARGIN)
   left = Math.max(WINDOW_MARGIN, left)
@@ -2353,7 +2351,7 @@ function handleViewportResize() {
 }
 
 function updateNarrowLayout() {
-  isNarrowLayout.value = window.innerWidth < SETTINGS_DESKTOP_WIDTH_THRESHOLD
+  isNarrowLayout.value = getViewportWidth() < SETTINGS_DESKTOP_WIDTH_THRESHOLD
 }
 
 function clampWindowToViewport() {
@@ -2373,13 +2371,13 @@ function getWindowTranslate({ x, y }) {
 }
 
 function clampBounds(bounds) {
-  const maximumWidth = Math.max(0, window.innerWidth - WINDOW_MARGIN * 2)
-  const maximumHeight = Math.max(0, window.innerHeight - WINDOW_MARGIN * 2)
+  const maximumWidth = Math.max(0, getViewportWidth() - WINDOW_MARGIN * 2)
+  const maximumHeight = Math.max(0, getViewportHeight() - WINDOW_MARGIN * 2)
   const width = Math.min(Math.max(bounds.width, MINIMUM_WIDTH), maximumWidth)
   const height = Math.min(Math.max(bounds.height, MINIMUM_HEIGHT), maximumHeight)
   return {
-    x: Math.min(Math.max(bounds.x, WINDOW_MARGIN), window.innerWidth - width - WINDOW_MARGIN),
-    y: Math.min(Math.max(bounds.y, WINDOW_MARGIN), window.innerHeight - height - WINDOW_MARGIN),
+    x: Math.min(Math.max(bounds.x, WINDOW_MARGIN), getViewportWidth() - width - WINDOW_MARGIN),
+    y: Math.min(Math.max(bounds.y, WINDOW_MARGIN), getViewportHeight() - height - WINDOW_MARGIN),
     width,
     height
   }
@@ -2388,11 +2386,11 @@ function clampBounds(bounds) {
 function getCenteredBounds() {
   // Prefer wider margins, but not at the cost of the desktop layout when the
   // viewport has room for it. The layout measures inside the 1px borders.
-  const width = Math.min(DEFAULT_WIDTH, Math.max(MINIMUM_WIDTH, window.innerWidth - 48, SETTINGS_DESKTOP_WIDTH_THRESHOLD + 2))
-  const height = Math.min(DEFAULT_HEIGHT, Math.max(MINIMUM_HEIGHT, window.innerHeight - 80))
+  const width = Math.min(DEFAULT_WIDTH, Math.max(MINIMUM_WIDTH, getViewportWidth() - 48, SETTINGS_DESKTOP_WIDTH_THRESHOLD + 2))
+  const height = Math.min(DEFAULT_HEIGHT, Math.max(MINIMUM_HEIGHT, getViewportHeight() - 80))
   return clampBounds({
-    x: Math.round((window.innerWidth - width) / 2),
-    y: Math.round((window.innerHeight - height) / 2),
+    x: Math.round((getViewportWidth() - width) / 2),
+    y: Math.round((getViewportHeight() - height) / 2),
     width,
     height
   })

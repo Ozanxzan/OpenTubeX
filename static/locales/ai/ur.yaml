@@ -249,6 +249,7 @@ Home Page:
   All sections hidden: تمام سیکشن پوشیدہ ہیں
   All sections hidden description: کسی سیکشن کو دوبارہ دکھانے کے لیے ہوم کو حسب ضرورت بنائیں۔
 Subscriptions:
+  Refresh Cancel Failed: "ریفریش منسوخ نہیں ہو سکا۔ دوبارہ کوشش کریں۔"
   Channel Errors:
     Summary: "1 چینل ریفریش نہیں ہو سکا۔ | {count} چینلز ریفریش نہیں ہو سکے۔"
     Toast: "کچھ سبسکرائب شدہ چینلز ریفریش نہیں ہو سکے۔ انہیں دیکھنے کے لیے کلک کریں۔"
@@ -838,6 +839,7 @@ Settings:
   Theme Settings:
     TV Layout: ٹی وی لے آؤٹ
     Toggle Playback With Tab Icon: ٹیب آئیکن سے چلائیں اور روکیں
+    Switch Tabs on Mouse Release: "ماؤس کا بٹن چھوڑنے پر ٹیبز تبدیل کریں"
     Show New Tab Button Next to Tabs: نیا ٹیب بٹن ٹیبز کے ساتھ دکھائیں
     Theme and Colors: "تھیم اور رنگ"
     Font Size: فونٹ سائز
@@ -1800,7 +1802,6 @@ Settings:
     Enable Sync: سنک فعال کریں
     Privacy Passphrase: رازداری کا پاس فریز
     Privacy Passphrase Hint: اپنے اکاؤنٹ کے پاس ورڈ سے الگ پاس فریز استعمال کریں۔ یہ کبھی اس ڈیوائس سے باہر نہیں جاتا اور ہر ڈیوائس پر ضروری ہے؛ اسے کھو دینے سے انکرپٹڈ سنک ڈیٹا ناقابل بازیافت ہو جاتا ہے۔
-    Generate Recovery Phrase: بحالی فقرہ بنائیں
     Save Your Recovery Phrase: اپنا بحالی فقرہ محفوظ کریں
     Recovery Phrase Warning: یہ 12 الفاظ ترتیب سے لکھ لیں اور کسی محفوظ جگہ رکھیں۔ یہی آپ کا رازداری کا پاس فریز ہے۔ جن ڈیوائسز کو آپ جوڑ نہیں سکتے، ان پر یہ درج کریں؛ ان کے بغیر کوئی بھی آپ کا خفیہ کردہ سنک ڈیٹا بحال نہیں کر سکتا۔
     Confirm Your Recovery Phrase: اپنے بحالی فقرے کی تصدیق کریں
@@ -1809,8 +1810,8 @@ Settings:
     Recovery Phrase Mismatch: یہ الفاظ آپ کے بحالی فقرے سے میل نہیں کھاتے۔ جو آپ نے لکھا تھا اسے چیک کریں۔
     Copy Recovery Phrase: فقرہ کاپی کریں
     Recovery Phrase Copied: بحالی فقرہ کاپی ہو گیا
-    Use Recovery Phrase: فقرہ استعمال کریں
-    Privacy Passphrase Login Hint: "لاگ ان کرنے کے لیے اپنا بحالی فقرہ یا اپنا پاس فریز درج کریں۔ یہ کبھی اس آلے سے باہر نہیں جاتا۔ رجسٹر کرنے پر آپ کے لیے نیا بحالی فقرہ بنایا جاتا ہے۔"
+    Privacy Passphrase Login Hint: "لاگ ان کرنے کے لیے اپنا بحالی فقرہ یا اپنا پاس فریز درج کریں۔ یہ کبھی اس آلے سے باہر نہیں جاتا۔"
+    Register Recovery Phrase Hint: "رجسٹر کرنے پر ایک بحالی فقرہ بنتا ہے جو آپ کا سنک ڈیٹا انکرپٹ کرتا ہے۔ جن آلات کو آپ جوڑ نہیں سکتے ان پر لاگ ان کرنے کے لیے اسے محفوظ کریں۔"
     Use Custom Passphrase: "اس کے بجائے اپنا پاس فریز استعمال کریں"
     Choose a Custom Passphrase: "اپنا پاس فریز منتخب کریں"
     Use Generated Phrase: "اس کے بجائے بنایا گیا فقرہ استعمال کریں"
@@ -1952,6 +1953,8 @@ Settings:
     Server Update Required: انکرپٹڈ لائیو سنک کو سپورٹ کرنے کے لیے یہ سرور اپ ڈیٹ کریں۔
     Log In with Provider: '{provider} کے ساتھ لاگ ان کریں'
     Log In with Single Sign-On: 'سنگل سائن آن کے ساتھ لاگ ان کریں'
+    Register with Provider: "{provider} کے ساتھ رجسٹر کریں"
+    Register with Single Sign-On: "سنگل سائن آن کے ساتھ رجسٹر کریں"
     Continue in Browser: 'اپنے براؤزر میں جاری رکھیں۔ مکمل ہونے پر OpenTubeX دوبارہ شروع ہو جائے گا۔'
     Connected with Single Sign-On: 'سنگل سائن آن کے ساتھ منسلک'
     Delete Single Sign-On Account Hint: 'آپ کا براؤزر کھلے گا تاکہ آپ اپنے سائن ان فراہم کنندہ کے ساتھ حذف کی تصدیق کر سکیں۔'
@@ -1961,6 +1964,7 @@ Settings:
     IP block recovery script failed: 'IP بلاک سے بحالی کا اسکرپٹ ناکام ہو گیا (ایگزٹ کوڈ: {exitCode})'
     IP block recovery script finished: IP بلاک سے بحالی کا اسکرپٹ مکمل ہو گیا
     Reloading video after IP block recovery: IP بلاک سے بحالی کے بعد ویڈیو دوبارہ لوڈ ہو رہی ہے
+    IP block recovery script finished, reloading video: IP بلاک سے بحالی کا اسکرپٹ مکمل ہو گیا، ویڈیو دوبارہ لوڈ ہو رہی ہے
     Failed to select IP block recovery script: IP بلاک سے بحالی کا اسکرپٹ منتخب نہیں ہو سکا
   SponsorBlock Settings:
     Enable SponsorBlock Submission: SponsorBlock میں جمع کرانا فعال کریں
@@ -2241,6 +2245,7 @@ Channel:
       Most Videos: سب سے زیادہ ویڈیوز
       Fewest Videos: سب سے کم ویڈیوز
 Video:
+  History could not be updated: "آپ کی ہسٹری اپ ڈیٹ نہیں ہو سکی۔"
   Stream Uptime: نشریات کا دورانیہ
   RegionRestricted: 'یہ ویڈیو آپ کے ملک میں دستیاب نہیں ہے۔'
   RegionRestrictedAvailableIn: 'یہ ویڈیو آپ کے ملک میں دستیاب نہیں ہے۔ یہ صرف ان ممالک میں دستیاب ہے: {countries}۔'
@@ -2372,6 +2377,7 @@ Video:
   Close Live Chat Replay: لائیو چیٹ ری پلے بند کریں
   Live Chat Settings: لائیو چیٹ سیٹنگز
   Show Live Chat Timestamps: ٹائم اسٹیمپس دکھائیں
+  Click to Reveal: "دکھانے کے لیے کلک کریں"
   Show Chat Badges: بیجز دکھائیں
   Chat Emotes:
     Twitch: Twitch ایموٹس
@@ -2871,6 +2877,7 @@ Comments:
   Comments are turned off: کمنٹس بند ہیں
   YouTube did not provide advertised replies: YouTube نے دکھایا کہ اس کمنٹ کے جوابات ہیں، لیکن انہیں فراہم نہیں کیا۔ ہو سکتا ہے وہ حذف یا پوشیدہ کر دیے گئے ہوں، اس لیے جواب کا بٹن ہٹا دیا گیا۔
   YouTube did not return comments: "YouTube نے کوئی تبصرہ واپس نہیں کیا۔ بعد میں دوبارہ کوشش کریں۔"
+  YouTube refused comments: "YouTube نے آپ کے IP پتے سے تبصرے لوڈ کرنے سے انکار کر دیا، جیسا کہ یہ اکثر VPN، پراکسی اور Tor کے لیے کرتا ہے۔ بعد میں دوبارہ کوشش کریں، یا کسی دوسرے VPN یا پراکسی پر جائیں۔"
   Pinned by you: آپ نے پن کیا
   A reply is pinned: ایک جواب پن ہے
   Filter loaded comments: لوڈ شدہ کمنٹس فلٹر کریں
@@ -3052,6 +3059,7 @@ Tooltips:
   Theme Settings:
     TV Layout: ویڈیوز کی بڑی قطاریں دکھاتا ہے جن میں آپ ریموٹ سے حرکت کرتے ہیں، صفحات کو کنارے پر موجود پٹی سے کھولتا ہے، اور ویڈیوز پوری اسکرین پر چلاتا ہے۔ Android TV اور Google TV اسے آن رکھ کر شروع ہوتے ہیں۔
     Toggle Playback With Tab Icon: چلتی یا رکی ہوئی ویڈیو والے ٹیب کے آئیکن پر کلک کرنے سے وہ اس ٹیب پر جائے بغیر رک جاتی ہے یا دوبارہ چلنے لگتی ہے۔
+    Switch Tabs on Mouse Release: "کسی ٹیب پر کلک کرنے سے وہ ٹیب ماؤس کا بٹن دبانے کے بجائے چھوڑنے پر کھلتا ہے، اس لیے کسی ٹیب کو منتقل کرنے کے لیے گھسیٹنے سے وہ نہیں کھلتا۔"
     Only Show Important Notifications: ایپ کے اندر وہ اطلاعات چھپاتا ہے جو صرف کسی کارروائی کی تصدیق کرتی ہیں یا کسی حالت کی اطلاع دیتی ہیں، بشمول وہ جو پہلے جیسا کریں پیش کرتی ہیں۔ غلطیاں، انتباہات، آپ کی ترتیب دی ہوئی یاد دہانیاں، اور ایسی اطلاعات جو آپ سے فیصلہ مانگتی ہیں، جیسے اپ ڈیٹ کی درخواستیں، بدستور ظاہر ہوتی ہیں۔ پس منظر کے کاموں کی پیش رفت، جیسے سبسکرپشنز کو تازہ کرنا، اطلاع کے بجائے عمومی پیش رفت بار میں دکھائی جاتی ہے۔ سسٹم کی اطلاعات متاثر نہیں ہوتیں۔
     Thumbnail Size: "گرڈز اور فہرستوں میں ویڈیو تھمب نیلز کا سائز بدلتا ہے۔ مقررہ کالمز والے گرڈز یا پوری چوڑائی والا لے آؤٹ ہر قطار کو بھر دیتے ہیں، اس لیے وہاں یہ صرف فہرست کے تھمب نیلز اور شارٹس کو تبدیل کرتا ہے۔ فون کے سائز کی ونڈوز گرڈ تھمب نیلز کو 100% تک محدود کرتی ہیں۔"
     Playlist Thumbnail Size: "پلے لسٹ صفحات پر ویڈیو تھمب نیلز کا سائز بدلتا ہے۔ مقررہ کالمز والے گرڈز یا پوری چوڑائی والا لے آؤٹ ہر قطار کو بھر دیتے ہیں، اس لیے وہاں یہ صرف فہرست کے تھمب نیلز اور شارٹس کو تبدیل کرتا ہے۔ فون کے سائز کی ونڈوز گرڈ تھمب نیلز کو 100% تک محدود کرتی ہیں۔"
@@ -3679,6 +3687,17 @@ Twitch Chat:
   Close Thread: 'تھریڈ بند کریں'
   Thread Start Missing: 'یہ تھریڈ آپ کے چیٹ کھولنے سے پہلے شروع ہوا تھا۔'
   Mention Suggestions: 'ذکر کی تجاویز'
+  Followers Only: "صرف فالوورز کے لیے چیٹ"
+  Followers Only For: "صرف فالوورز کے لیے چیٹ، کم از کم فالو کا دورانیہ: {duration}"
+  Subscribers Only: "صرف سبسکرائبرز کے لیے چیٹ"
+  Verified Accounts Only: "صرف تصدیق شدہ اکاؤنٹس"
+  Emote Only: "صرف ایموٹس والی چیٹ"
+  Unique Messages: "صرف منفرد پیغامات"
+  Slow Mode: "سست موڈ، پیغامات کے درمیان وقفہ: {duration}"
+  Shared Chat: "مشترکہ چیٹ"
+  Sent In: "{name} کی چیٹ میں بھیجا گیا"
+  Message Deleted: "پیغام ایک ماڈریٹر نے حذف کیا"
+  Chat Cleared: "ایک ماڈریٹر نے چیٹ صاف کر دی۔"
 Emote Picker:
   Emotes: ایموٹس
   Search Emotes: ایموٹس تلاش کریں

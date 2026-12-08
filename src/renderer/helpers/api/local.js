@@ -2619,8 +2619,19 @@ export async function getLocalTimedComments(videoId, { signal } = {}) {
 }
 
 // YouTube refuses many comment requests from IPs it throttles, such as Tor
-// exits, with HTTP 403, but usually answers one of the next few attempts.
+// exits, with HTTP 403, but often answers one of the next few attempts.
 const REFUSED_COMMENT_REQUEST_RETRIES = 4
+
+/**
+ * YouTube kept refusing the comment requests from this IP address with its
+ * "unusual traffic" page, as it does for many VPN, proxy, and Tor addresses.
+ */
+export class CommentsRefusedError extends Error {
+  constructor() {
+    super('YouTube refused to load the comments from this IP address (HTTP 403)')
+    this.name = 'CommentsRefusedError'
+  }
+}
 
 /**
  * Fetches comments, retrying the requests that YouTube refused.
@@ -2632,9 +2643,12 @@ async function fetchRetryingRefusedComments(input, init) {
   const url = input instanceof Request ? input.url : String(input)
   for (let retry = 0; ; retry++) {
     const response = await localApiFetch(input, init)
-    if (response.status !== 403 || retry === REFUSED_COMMENT_REQUEST_RETRIES ||
-      !url.startsWith('https://www.youtube.com/youtubei/v1/next')) return response
+    if (response.status !== 403 || !url.startsWith('https://www.youtube.com/youtubei/v1/next')) return response
+    // Innertube errors are JSON, but this refusal is Google's HTML "Sorry" page
+    const refusedIpAddress = response.headers.get('content-type')?.startsWith('text/html')
+    if (retry === REFUSED_COMMENT_REQUEST_RETRIES && !refusedIpAddress) return response
     await response.body?.cancel()
+    if (retry === REFUSED_COMMENT_REQUEST_RETRIES) throw new CommentsRefusedError()
   }
 }
 
@@ -2814,6 +2828,15 @@ export async function getLocalChannel(id, signal) {
 }
 
 /**
+ * Whether YouTube reports the channel as deleted or terminated. Channel
+ * requests throw this error with YouTube's reason as the message.
+ * @param {unknown} error
+ */
+export function isLocalChannelRemovedError(error) {
+  return error instanceof Utils.ChannelError
+}
+
+/**
  * @param {object} input
  * @param {string} input.language the YouTube `hl` code of the request
  */
@@ -2845,6 +2868,7 @@ export async function getLocalChannelCollaborations(id, signal) {
 
   if (process.env.IS_ELECTRON) {
     const result = await processForegroundSubscriptionResponse({ format: 'local', data: response.data, feedType: 'collaborations', channelId: id, language: innertube.session.lang })
+    if (result?.alert) throw new Utils.ChannelError(result.alert)
     if (result) return result.videos
   }
 
@@ -2872,7 +2896,7 @@ export async function getLocalChannelVideos(id, safetyMode = false, signal) {
 
     if (process.env.IS_ELECTRON) {
       const result = await processForegroundSubscriptionResponse({ format: 'local', data: response.data, feedType: 'videos', channelId: id, language: innertube.session.lang })
-      if (result === null) return null
+      if (result?.alert) throw new Utils.ChannelError(result.alert)
       if (result?.needsUploadsPlaylist) {
         try {
           const playlist = await innertube.getPlaylist(getChannelPlaylistId(result.channelId, 'videos', 'newest'))
@@ -2919,12 +2943,9 @@ export async function getLocalChannelVideos(id, safetyMode = false, signal) {
       videos
     }
   } catch (error) {
-    if (!signal?.aborted) console.error(error)
-    if (error instanceof Utils.ChannelError) {
-      return null
-    } else {
-      throw error
-    }
+    // Callers report removed channels with YouTube's reason
+    if (!signal?.aborted && !(error instanceof Utils.ChannelError)) console.error(error)
+    throw error
   }
 }
 
@@ -2945,7 +2966,7 @@ export async function getLocalChannelLiveStreams(id, signal) {
 
     if (process.env.IS_ELECTRON) {
       let result = await processForegroundSubscriptionResponse({ format: 'local', data: response.data, feedType: 'live', channelId: id, language: innertube.session.lang })
-      if (result === null) return null
+      if (result?.alert) throw new Utils.ChannelError(result.alert)
       while (result && result.videos.length === 0 && result.continuation) {
         const page = await innertube.actions.execute('/browse', { continuation: result.continuation })
         const next = await processForegroundSubscriptionResponse({
@@ -2995,12 +3016,9 @@ export async function getLocalChannelLiveStreams(id, signal) {
       videos
     }
   } catch (error) {
-    console.error(error)
-    if (error instanceof Utils.ChannelError) {
-      return null
-    } else {
-      throw error
-    }
+    // Callers report removed channels with YouTube's reason
+    if (!signal?.aborted && !(error instanceof Utils.ChannelError)) console.error(error)
+    throw error
   }
 }
 
@@ -3017,7 +3035,8 @@ export async function getLocalChannelCommunity(id, signal) {
 
     if (process.env.IS_ELECTRON) {
       const result = await processForegroundSubscriptionResponse({ format: 'local', data: response.data, feedType: 'posts', channelId: id, language: innertube.session.lang })
-      if (result !== undefined) return result?.posts ?? null
+      if (result?.alert) throw new Utils.ChannelError(result.alert)
+      if (result !== undefined) return result.posts
     }
 
     const communityTab = new YT.Channel(null, response)
@@ -3030,12 +3049,9 @@ export async function getLocalChannelCommunity(id, signal) {
       return []
     }
   } catch (error) {
-    console.error(error)
-    if (error instanceof Utils.ChannelError) {
-      return null
-    } else {
-      throw error
-    }
+    // Callers report removed channels with YouTube's reason
+    if (!signal?.aborted && !(error instanceof Utils.ChannelError)) console.error(error)
+    throw error
   }
 }
 

@@ -537,6 +537,7 @@
               :key="`${twitchChatTarget.type}:${twitchChatTarget.id}`"
               class="watchVideoSideBar phoneLiveChat"
               :target="twitchChatTarget"
+              :channel-name="creatorName"
               :current-time="getCurrentTime"
               :seek-count="seekCount"
               :seeking="seeking"
@@ -637,7 +638,7 @@ import { useRelativeTimeClock } from '../../composables/useRelativeTimeClock'
 import { isExternalMediaUrl } from '../../helpers/externalMediaUrl'
 import { getExternalMediaAuthorId, getExternalMediaHistoryId } from '../../helpers/externalMediaHistory'
 import { isMediaFileTitle, withMediaFileMetadata } from '../../helpers/podcasts'
-import { findRssFeedMediaItem } from '../../helpers/rssFeeds'
+import { findRssFeedMediaItem, rssFeedCacheLoaded } from '../../helpers/rssFeeds'
 import {
   HISTORY_MIN_PLAYBACK_SECONDS,
   WATCH_PROGRESS_AUTOSAVE_INTERVAL_MS,
@@ -651,6 +652,7 @@ import { createTwitchWatchTimeReporter } from '../../helpers/twitchWatchTime'
 import { useIncognitoTab, useTabAvatar, useTabContext, useTabLifecycle, useTabTitle } from '../../tabs/TabContext'
 import { tabMediaCoordinator } from '../../tabs/TabMediaCoordinator'
 import { watchRouteForVideo } from '../../helpers/downloadPlayback'
+import { withTabTitle } from '../../helpers/tabTitles'
 import { openButtonMenu } from '../../helpers/buttonMenu'
 import { downloadTemplateMenuItems } from '../../helpers/templateDownloads'
 import { requestQueuedPlayback, takeQueuedPlayback } from '../../helpers/queuedPlayback'
@@ -687,8 +689,18 @@ const companionAudio = useTemplateRef('companionAudio')
 const companionAudioNeeded = ref(false)
 // Coub media loops both tracks without ending, so nothing plays next.
 const companionLoopsEndlessly = ref(false)
-// A video looping over a longer soundtrack ends with the soundtrack.
-const soundtrackTimeline = ref(null)
+// A video looping over a longer soundtrack ends with the soundtrack. The player
+// reads its position through getters, so that each timeupdate updates only what
+// depends on it, instead of passing a new object that renders this page and the
+// whole player again.
+const soundtrackActive = ref(false)
+const soundtrackTime = ref(0)
+const soundtrackDuration = ref(Number.NaN)
+const soundtrackTimelineSource = {
+  get currentTime() { return soundtrackTime.value },
+  get duration() { return soundtrackDuration.value },
+}
+const soundtrackTimeline = computed(() => soundtrackActive.value ? soundtrackTimelineSource : null)
 const videoLayout = useTemplateRef('videoLayout')
 const phoneLayout = usePhoneLayout()
 provide('phonePanelPlayer', () => player.value?.$refs.container)
@@ -1141,7 +1153,7 @@ const creatorLinkTag = computed(() => followableCreatorChannel.value ? 'router-l
 // A fallthrough href, even an undefined one, would replace the router link's own
 const creatorLinkAttributes = computed(() => {
   const channel = followableCreatorChannel.value
-  if (channel) return { to: getPlatformChannelRoute(channel.platform, channel.id) }
+  if (channel) return { to: getPlatformChannelRoute(channel.platform, channel.id), 'data-tab-title': creatorName.value || null }
   return creatorUrl.value ? { href: creatorUrl.value, target: '_blank', rel: 'noopener noreferrer' } : {}
 })
 const hideSharingActions = computed(() => store.getters.getHideSharingActions)
@@ -1417,7 +1429,33 @@ function getMediaDuration() {
  * @param {number} watchProgress
  * @param {boolean} [isWatched]
  */
-function addToHistory(watchProgress, isWatched = isHistoryEntryWatched(historyEntry.value)) {
+function addToHistory(watchProgress, isWatched) {
+  // A record built while the startup history read is unfinished or failed
+  // would replace the stored one's details, so it is read first.
+  if (historyEntry.value === undefined && store.state.history.historyDeferred) {
+    const id = historyId.value
+    // A retry of the same media meanwhile clears what this record is built from.
+    const generation = loadGeneration
+    return trackAppExitWrite(store.dispatch('ensureHistoryEntries', [id]).then(
+      // Saving history may have been turned off meanwhile.
+      () => id === historyId.value && generation === loadGeneration && savesHistory.value
+        ? writeHistory(watchProgress, isWatched)
+        : false,
+      error => {
+        console.error('Failed to read the history entry', error)
+        return false
+      }
+    ))
+  }
+  return writeHistory(watchProgress, isWatched)
+}
+
+/**
+ * @param {number | (() => number)} watchProgress a function reads it once the entry is read
+ * @param {boolean} [isWatched]
+ */
+function writeHistory(watchProgress, isWatched = isHistoryEntryWatched(historyEntry.value)) {
+  if (typeof watchProgress === 'function') watchProgress = watchProgress()
   const entry = historyEntry.value
   const duration = getMediaDuration()
   const published = publishedDate.value ? new Date(publishedDate.value).getTime() : NaN
@@ -1473,7 +1511,16 @@ function addToHistoryOnce(chosenSeconds) {
   historyAdded = true
   // With progress saving off, a seek or timestamp link only sets where playback continues.
   const chosen = store.getters.getWatchedProgressSavingMode === 'never' ? null : historyChosenSeconds ?? startTimestamp
-  addToHistory(chosen ?? historyEntry.value?.watchProgress ?? 0)
+  // At a 0% threshold, joining the history already counts as watched, even
+  // when the viewer pauses or leaves before the next time update could mark it.
+  const marksWatched = store.getters.getWatchedPercentageThreshold === 0 && source.value.isLive !== true &&
+    !isHistoryEntryWatched(historyEntry.value)
+  // The saved progress is read once the entry is, as startup may not have read it yet.
+  const write = addToHistory(() => chosen ?? historyEntry.value?.watchProgress ?? 0, marksWatched || undefined)
+  if (marksWatched) {
+    watchedMarkPending = write
+    write.finally(() => { if (watchedMarkPending === write) watchedMarkPending = null })
+  }
   return true
 }
 
@@ -1492,7 +1539,7 @@ function markAsWatchedIfFinished(seconds, isFinished = false) {
   // Until both tracks' lengths are known, the threshold would use the shorter video.
   if (!isFinished && source.value?.separateAudioUrl && !hasCompanionMetadata()) return
   if (!isFinished && !hasReachedWatchedThreshold(seconds, getMediaDuration(), store.getters.getWatchedPercentageThreshold)) return
-  const watchProgress = store.getters.getWatchedProgressSavingMode === 'never' ? (historyEntry.value?.watchProgress ?? 0) : seconds
+  const watchProgress = store.getters.getWatchedProgressSavingMode === 'never' ? () => historyEntry.value?.watchProgress ?? 0 : seconds
   const mark = addToHistory(watchProgress, true)
   watchedMarkPending = mark
   // Media loaded since then has its own watched write.
@@ -1551,9 +1598,10 @@ function updateCompanionLoop() {
 
 function updateSoundtrackTimeline() {
   const audio = companionAudio.value
-  soundtrackTimeline.value = audio && getPositionMedia() === audio
-    ? { currentTime: audio.currentTime, duration: audio.duration }
-    : null
+  soundtrackActive.value = Boolean(audio) && getPositionMedia() === audio
+  if (!soundtrackActive.value) return
+  soundtrackTime.value = audio.currentTime
+  soundtrackDuration.value = audio.duration
 }
 
 function setCompanionFormat(format) {
@@ -1828,7 +1876,7 @@ function playNextQueuedItem() {
   if (!item?.videoId) return false
   // The queued item doesn't inherit the permission to finish the current one.
   wellbeingFinishing = false
-  const location = item.route ?? watchRouteForVideo(store.getters, item)
+  const location = item.route ? withTabTitle(item.route, item.title) : watchRouteForVideo(store.getters, item)
   const fullPath = router.resolve(location).fullPath
   const restartsCurrentMedia = withoutTimestamp(fullPath) === withoutTimestamp(route.fullPath)
   // Restarting playing media fires no play event to check the limit, and
@@ -2005,7 +2053,7 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
   fullscreenLiveChatTarget.value = null
   fullscreenTranscriptOpen.value = false
   fullscreenTranscriptTarget.value = null
-  setTabTitle(hostname.value || 'Watch')
+  setTabTitle(hostname.value || 'Watch', { placeholder: true })
 
   if (!isExternalMediaUrl(url)) {
     errorMessage.value = t('Video.Invalid Media URL')
@@ -2014,7 +2062,17 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
   }
 
   try {
+    // Startup may not have read the history with the saved position yet. The
+    // media still plays without it, from the link's time or the start.
+    const historyRead = store.dispatch('ensureHistoryEntries', [historyId.value]).catch(error => {
+      console.error('Failed to read the saved position', error)
+    })
+    // Podcast episodes take their title and cover from the cached feed.
+    const rssRead = Promise.resolve(rssFeedCacheLoaded).catch(error => {
+      console.error('Failed to read the cached feeds', error)
+    })
     const result = await getExternalYtDlpPlaybackSource(url, useCookies)
+    await Promise.all([historyRead, rssRead])
     if (generation !== loadGeneration) {
       releaseTwitchVodRegistration(result.source)
       return

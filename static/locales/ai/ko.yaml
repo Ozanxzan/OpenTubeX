@@ -227,6 +227,7 @@ Home Page:
   All sections hidden: 모든 섹션이 숨겨져 있습니다
   All sections hidden description: 홈을 맞춤 설정하여 섹션을 다시 표시하세요.
 Subscriptions:
+  Refresh Cancel Failed: "새로 고침을 취소하지 못했습니다. 다시 시도하세요."
   Channel Errors:
     Summary: "채널 {count}개를 새로고침할 수 없습니다."
     Toast: "일부 구독 채널을 새로고침할 수 없습니다. 클릭하여 확인하세요."
@@ -870,6 +871,7 @@ Settings:
   Theme Settings:
     TV Layout: TV 레이아웃
     Toggle Playback With Tab Icon: 탭 아이콘으로 재생 및 일시정지
+    Switch Tabs on Mouse Release: "마우스 버튼을 놓을 때 탭 전환"
     Show New Tab Button Next to Tabs: 새 탭 버튼을 탭 옆에 표시
     Theme and Colors: "테마 및 색상"
     Font Size: 글꼴 크기
@@ -1981,7 +1983,6 @@ Settings:
     Enable Sync: 동기화 활성화
     Privacy Passphrase: 개인 정보 암호문
     Privacy Passphrase Hint: 계정 비밀번호와 다른 암호문을 사용하세요. 암호문은 이 기기를 벗어나지 않으며 모든 기기에 필요합니다. 잃어버리면 암호화된 동기화 데이터를 복구할 수 없습니다.
-    Generate Recovery Phrase: 복구 문구 생성
     Save Your Recovery Phrase: 복구 문구를 저장하세요
     Recovery Phrase Warning: 이 12개의 단어를 순서대로 적어 안전한 곳에 보관하세요. 이 단어들이 개인 정보 암호문입니다. 페어링할 수 없는 기기에서 이 단어들을 입력하세요. 이 단어들이 없으면 누구도 암호화된 동기화 데이터를 복구할 수 없습니다.
     Confirm Your Recovery Phrase: 복구 문구 확인
@@ -1990,8 +1991,8 @@ Settings:
     Recovery Phrase Mismatch: 입력한 단어가 복구 문구와 일치하지 않습니다. 적어 둔 내용을 확인하세요.
     Copy Recovery Phrase: 문구 복사
     Recovery Phrase Copied: 복구 문구를 복사했습니다
-    Use Recovery Phrase: 문구 사용
-    Privacy Passphrase Login Hint: "로그인하려면 복구 문구 또는 직접 정한 암호문을 입력하세요. 이 기기를 벗어나지 않습니다. 가입하면 새 복구 문구가 만들어집니다."
+    Privacy Passphrase Login Hint: "로그인하려면 복구 문구 또는 직접 정한 암호문을 입력하세요. 이 기기를 벗어나지 않습니다."
+    Register Recovery Phrase Hint: "가입하면 동기화 데이터를 암호화하는 복구 문구가 만들어집니다. 페어링할 수 없는 기기에서 로그인하려면 저장해 두세요."
     Use Custom Passphrase: "대신 직접 정한 암호문 사용"
     Choose a Custom Passphrase: "직접 암호문 정하기"
     Use Generated Phrase: "대신 생성된 문구 사용"
@@ -2103,6 +2104,8 @@ Settings:
     Server Update Required: "암호화된 실시간 동기화를 지원하도록 이 서버를 업데이트하세요."
     Log In with Provider: '{provider}(으)로 로그인'
     Log In with Single Sign-On: '통합 인증으로 로그인'
+    Register with Provider: "{provider}(으)로 가입"
+    Register with Single Sign-On: "통합 인증으로 가입"
     Continue in Browser: '브라우저에서 계속하세요. 완료되면 OpenTubeX가 이어서 진행합니다.'
     Connected with Single Sign-On: '통합 인증으로 연결됨'
     Delete Single Sign-On Account Hint: '브라우저가 열리면 로그인 제공자에서 삭제를 확인할 수 있습니다.'
@@ -2115,6 +2118,7 @@ Settings:
     IP block recovery script failed: 'IP 차단 복구 스크립트 실패 (종료 코드: {exitCode})'
     IP block recovery script finished: IP 차단 복구 스크립트 완료
     Reloading video after IP block recovery: IP 차단 복구 후 동영상 다시 불러오는 중
+    IP block recovery script finished, reloading video: IP 차단 복구 스크립트 완료, 동영상 다시 불러오는 중
     Failed to select IP block recovery script: IP 차단 복구 스크립트를 선택하지 못했습니다
   SponsorBlock Settings:
     Excluded Channels:
@@ -2434,6 +2438,7 @@ Channel:
       Most Videos: 동영상 많은순
       Fewest Videos: 동영상 적은순
 Video:
+  History could not be updated: "기록을 업데이트하지 못했습니다."
   Stream Uptime: 방송 시간
   RegionRestricted: '이 동영상은 사용자의 국가에서 시청할 수 없습니다.'
   RegionRestrictedAvailableIn: '이 동영상은 사용자의 국가에서 시청할 수 없습니다. 시청 가능한 국가: {countries}'
@@ -2548,6 +2553,7 @@ Video:
   Close Live Chat Replay: 실시간 채팅 다시보기 닫기
   Live Chat Settings: 실시간 채팅 설정
   Show Live Chat Timestamps: 시간 표시
+  Click to Reveal: "클릭하여 보기"
   Show Chat Badges: 배지 표시
   Chat Emotes:
     Twitch: Twitch 이모트
@@ -3119,6 +3125,7 @@ Comments:
   Comments are turned off: 댓글이 사용 중지되었습니다
   YouTube did not provide advertised replies: YouTube에는 이 댓글에 답글이 있다고 표시되었지만 답글을 제공하지 않았습니다. 삭제되었거나 숨겨졌을 수 있어 답글 버튼을 제거했습니다.
   YouTube did not return comments: "YouTube에서 댓글을 반환하지 않았습니다. 나중에 다시 시도하세요."
+  YouTube refused comments: "YouTube가 내 IP 주소에서 댓글을 불러오는 것을 거부했습니다. VPN, 프록시, Tor에서 자주 발생합니다. 나중에 다시 시도하거나 다른 VPN 또는 프록시로 전환하세요."
   Pinned by you: 내가 고정함
   A reply is pinned: 고정된 답글이 있습니다
   Filter loaded comments: 불러온 댓글 필터링
@@ -3309,6 +3316,7 @@ Tooltips:
   Theme Settings:
     TV Layout: 리모컨으로 이동하는 큰 동영상 행을 보여 주고, 옆의 레일에서 페이지를 열며, 동영상을 전체 화면으로 재생합니다. Android TV와 Google TV에서는 처음부터 켜져 있습니다.
     Toggle Playback With Tab Icon: 재생 중이거나 일시정지된 동영상이 있는 탭의 아이콘을 클릭하면 해당 탭으로 전환하지 않고 일시정지하거나 다시 재생합니다.
+    Switch Tabs on Mouse Release: "탭을 클릭하면 마우스 버튼을 누를 때가 아니라 놓을 때 해당 탭으로 전환되므로, 탭을 끌어서 옮겨도 그 탭으로 전환되지 않습니다."
     Only Show Important Notifications: 작업을 확인하거나 상태만 알려 주는 앱 내 알림을 숨기며, 실행취소를 제공하는 알림도 여기에 포함됩니다. 오류, 경고, 직접 설정한 알림, 그리고 업데이트 안내처럼 결정을 요청하는 알림은 계속 표시됩니다. 구독 새로 고침과 같은 백그라운드 작업의 진행 상황은 알림 대신 전역 진행 표시줄에 표시됩니다. 시스템 알림에는 영향을 주지 않습니다.
     Visible Search Suggestions: "검색창 목록이 스크롤되기 전에 표시할 검색 기록 항목과 추천 검색어의 수를 설정합니다. 목록은 창 아래쪽 가장자리를 넘어가지 않습니다."
     Tab Width: 가로 탭 표시줄의 모든 탭을 같은 너비로 설정합니다. 자동은 각 탭의 너비를 제목에 맞춥니다.
@@ -4065,6 +4073,17 @@ Twitch Chat:
   Close Thread: '스레드 닫기'
   Thread Start Missing: '이 스레드는 채팅을 열기 전에 시작되었습니다.'
   Mention Suggestions: '멘션 제안'
+  Followers Only: "팔로워 전용 채팅"
+  Followers Only For: "팔로워 전용 채팅, 최소 팔로우 기간: {duration}"
+  Subscribers Only: "구독자 전용 채팅"
+  Verified Accounts Only: "인증된 계정만"
+  Emote Only: "이모트 전용 채팅"
+  Unique Messages: "고유한 메시지만"
+  Slow Mode: "슬로우 모드, 메시지 간격: {duration}"
+  Shared Chat: "공유 채팅"
+  Sent In: "{name} 채팅에서 보냄"
+  Message Deleted: "관리자가 삭제한 메시지"
+  Chat Cleared: "관리자가 채팅을 지웠습니다."
 Emote Picker:
   Emotes: 이모트
   Search Emotes: 이모트 검색

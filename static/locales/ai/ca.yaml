@@ -253,6 +253,7 @@ Home Page:
   All sections hidden: Totes les seccions estan ocultes
   All sections hidden description: Personalitzeu l'inici per tornar a mostrar una secció.
 Subscriptions:
+  Refresh Cancel Failed: "No s'ha pogut cancel·lar l'actualització. Torneu-ho a provar."
   Channel Errors:
     Summary: "No s'ha pogut actualitzar 1 canal. | No s'han pogut actualitzar {count} canals. | No s'han pogut actualitzar {count} canals."
     Toast: "No s'han pogut actualitzar alguns canals subscrits. Feu clic per veure'ls."
@@ -921,6 +922,7 @@ Settings:
   Theme Settings:
     TV Layout: Disseny per a TV
     Toggle Playback With Tab Icon: Reprodueix i posa en pausa amb la icona de la pestanya
+    Switch Tabs on Mouse Release: "Canvia de pestanya en deixar anar el botó del ratolí"
     Show New Tab Button Next to Tabs: Mostra el botó de pestanya nova al costat de les pestanyes
     Theme and Colors: "Tema i colors"
     Font Size: Mida de la lletra
@@ -2075,7 +2077,6 @@ Settings:
     Enable Sync: Activa la sincronització
     Privacy Passphrase: Frase de contrasenya de privadesa
     Privacy Passphrase Hint: Utilitzeu una frase de contrasenya diferent de la contrasenya del compte. No surt mai d'aquest dispositiu i és necessària a tots els dispositius; si la perdeu, no podreu recuperar les dades de sincronització xifrades.
-    Generate Recovery Phrase: Genera una frase de recuperació
     Save Your Recovery Phrase: Desa la frase de recuperació
     Recovery Phrase Warning: Anota aquestes 12 paraules en ordre i guarda-les en un lloc segur. Són la teva frase de contrasenya de privadesa. Introdueix-les als dispositius que no puguis vincular; sense elles, ningú no pot recuperar les teves dades de sincronització xifrades.
     Confirm Your Recovery Phrase: Confirma la frase de recuperació
@@ -2084,8 +2085,8 @@ Settings:
     Recovery Phrase Mismatch: Aquestes paraules no coincideixen amb la frase de recuperació. Comprova el que vas anotar.
     Copy Recovery Phrase: Copia la frase
     Recovery Phrase Copied: S'ha copiat la frase de recuperació
-    Use Recovery Phrase: Utilitza la frase
-    Privacy Passphrase Login Hint: "Per iniciar la sessió, introduïu la frase de recuperació o la vostra frase de contrasenya. Mai no surt d'aquest dispositiu. En registrar-vos, es crea una frase de recuperació nova."
+    Privacy Passphrase Login Hint: "Per iniciar la sessió, introduïu la frase de recuperació o la vostra frase de contrasenya. Mai no surt d'aquest dispositiu."
+    Register Recovery Phrase Hint: "En registrar-vos, es crea una frase de recuperació que xifra les dades de sincronització. Deseu-la per iniciar la sessió en dispositius que no podeu vincular."
     Use Custom Passphrase: "Utilitza una frase de contrasenya pròpia"
     Choose a Custom Passphrase: "Trieu una frase de contrasenya pròpia"
     Use Generated Phrase: "Utilitza la frase generada"
@@ -2197,6 +2198,8 @@ Settings:
     Server Update Required: "Actualitza aquest servidor perquè admeti la sincronització en directe xifrada."
     Log In with Provider: 'Inicia la sessió amb {provider}'
     Log In with Single Sign-On: 'Inicia la sessió amb inici de sessió únic'
+    Register with Provider: "Registra't amb {provider}"
+    Register with Single Sign-On: "Registra't amb inici de sessió únic"
     Continue in Browser: 'Continueu al navegador. OpenTubeX continuarà quan acabeu.'
     Connected with Single Sign-On: 'Connectat amb inici de sessió únic'
     Delete Single Sign-On Account Hint: 'S''obrirà el navegador perquè pugueu confirmar la supressió amb el vostre proveïdor d''inici de sessió.'
@@ -2209,6 +2212,7 @@ Settings:
     IP block recovery script failed: 'Ha fallat l''script de recuperació del bloqueig d''IP (codi de sortida: {exitCode})'
     IP block recovery script finished: Ha acabat l'script de recuperació del bloqueig d'IP
     Reloading video after IP block recovery: S'està tornant a carregar el vídeo després de recuperar-se del bloqueig d'IP
+    IP block recovery script finished, reloading video: Ha acabat l'script de recuperació del bloqueig d'IP, s'està tornant a carregar el vídeo
     Failed to select IP block recovery script: No s'ha pogut seleccionar l'script de recuperació del bloqueig d'IP
   SponsorBlock Settings:
     Excluded Channels:
@@ -2553,6 +2557,7 @@ Channel:
       Most Videos: Més vídeos
       Fewest Videos: Menys vídeos
 Video:
+  History could not be updated: "No s'ha pogut actualitzar l'historial."
   Stream Uptime: Temps en directe
   RegionRestricted: 'Aquest vídeo no està disponible al vostre país.'
   RegionRestrictedAvailableIn: 'Aquest vídeo no està disponible al vostre país. Només està disponible a: {countries}.'
@@ -2669,6 +2674,7 @@ Video:
   Close Live Chat Replay: Tanca la repetició del xat en directe
   Live Chat Settings: Configuració del xat en directe
   Show Live Chat Timestamps: Mostra les marques horàries
+  Click to Reveal: "Fes clic per mostrar-lo"
   Show Chat Badges: Mostra les insígnies
   Chat Emotes:
     Twitch: Emotes de Twitch
@@ -3278,6 +3284,7 @@ Comments:
   Comments are turned off: Els comentaris estan desactivats
   YouTube did not provide advertised replies: YouTube indicava que aquest comentari tenia respostes, però no les ha proporcionat. És possible que s'hagin suprimit o ocultat, per tant s'ha tret el botó de resposta.
   YouTube did not return comments: "YouTube no ha retornat cap comentari. Torna-ho a provar més tard."
+  YouTube refused comments: "YouTube s'ha negat a carregar els comentaris des de la vostra adreça IP, com sovint fa amb VPN, servidors intermediaris i Tor. Torneu-ho a provar més tard o canvieu a una altra VPN o servidor intermediari."
   Load More Comments: Carrega més comentaris
   Pinned by: Fixat per
   Pinned by you: Fixat per vós
@@ -3492,6 +3499,7 @@ Tooltips:
   Theme Settings:
     TV Layout: Mostra fileres grans de vídeos per les quals us moveu amb el comandament, obre pàgines des d'una barra lateral i reprodueix els vídeos a tota la pantalla. Android TV i Google TV comencen amb aquesta opció activada.
     Toggle Playback With Tab Icon: En fer clic a la icona d’una pestanya amb un vídeo en reproducció o en pausa, es posa en pausa o es reprèn sense canviar a aquesta pestanya.
+    Switch Tabs on Mouse Release: "En fer clic en una pestanya, s'hi canvia quan deixeu anar el botó del ratolí en lloc de quan el premeu, de manera que arrossegar una pestanya per moure-la no hi canvia."
     Only Show Important Notifications: Amaga les notificacions de l'aplicació que només confirmen una acció o informen d'un estat, incloses les que ofereixen Desfés. Els errors, els avisos, els recordatoris que heu configurat i les notificacions que demanen una decisió, com ara les sol·licituds d'actualització, continuen apareixent. El progrés de les operacions en segon pla, com ara l'actualització de les subscripcions, es mostra a la barra de progrés global en lloc d'una notificació. Les notificacions del sistema no es veuen afectades.
     Visible Search Suggestions: "Defineix quantes entrades de l’historial de cerca i suggeriments mostra la barra de cerca abans que la seva llista es desplaci. La llista mai no s’estén més enllà de la part inferior de la finestra."
     Tab Width: Dóna la mateixa amplada a totes les pestanyes de la barra horitzontal. Automàtic ajusta cada pestanya al seu títol.
@@ -4255,6 +4263,17 @@ Twitch Chat:
   Close Thread: 'Tanca el fil'
   Thread Start Missing: 'Aquest fil va començar abans que obrissis el xat.'
   Mention Suggestions: 'Suggeriments de mencions'
+  Followers Only: "Xat només per a seguidors"
+  Followers Only For: "Xat només per a seguidors, temps mínim de seguiment: {duration}"
+  Subscribers Only: "Xat només per a subscriptors"
+  Verified Accounts Only: "Només comptes verificats"
+  Emote Only: "Xat només amb emotes"
+  Unique Messages: "Només missatges únics"
+  Slow Mode: "Mode lent: {duration} entre missatges"
+  Shared Chat: "Xat compartit"
+  Sent In: "Enviat al xat de {name}"
+  Message Deleted: "Missatge eliminat per un moderador"
+  Chat Cleared: "Un moderador ha buidat el xat."
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Cerca emotes

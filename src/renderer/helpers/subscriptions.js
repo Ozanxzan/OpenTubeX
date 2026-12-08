@@ -32,6 +32,7 @@ import {
   getLocalChannelCollaborations,
   getLocalChannelVideos,
   getLocalPlaylist,
+  isLocalChannelRemovedError,
   isLocalPlaylistAlertError,
   localApiFetch,
   parseLocalChannelShorts,
@@ -76,6 +77,9 @@ import {
 import { selectSubscriptionCollaborationChecks } from './subscriptionCollaborationChecks'
 
 const AUTO_REFRESH_TOAST_DURATION = 5000
+// Kept in sync with ./subscriptionRefreshEvents.js so components listening for
+// refresh events do not pull this module's API graph into the startup bundle.
+// Unit tests evaluate this file without its imports, so it cannot import it.
 export const SUBSCRIPTION_REFRESH_CHANNEL_EVENT = 'opentubex-subscription-refresh-channel'
 export const SUBSCRIPTION_REFRESH_CANCELLED_EVENT = 'opentubex-subscription-refresh-cancelled'
 export const SUBSCRIPTION_REFRESH_COMPLETED_EVENT = 'opentubex-subscription-refresh-completed'
@@ -107,7 +111,7 @@ export function holdsSubscriptionRefreshLock() {
 /**
  * Cancellation state of the refresh this renderer is running, if any.
  * `partial` refreshes only fetch some channels again, so they don't count as a refresh of the feed.
- * @type {{ cancelled: boolean, tab: 'videos' | 'shorts' | 'live' | 'posts', profileId: string, refreshId: number, controller: AbortController, errors: Map<string, Map<string, string>>, unavailableChannelIds: Set<string>, newErrorChannelIds: Set<string>, partial: boolean, networkRecovery: ReturnType<typeof createSubscriptionNetworkRecovery> | null } | null}
+ * @type {{ cancelled: boolean, tab: 'videos' | 'shorts' | 'live' | 'posts', profileId: string, refreshId: number, controller: AbortController, errors: Map<string, Map<string, string>>, unavailableChannelIds: Set<string>, removedChannelIds: Set<string>, newErrorChannelIds: Set<string>, partial: boolean, networkRecovery: ReturnType<typeof createSubscriptionNetworkRecovery> | null } | null}
  */
 let activeRefresh = null
 let nextRefreshId = 0
@@ -313,6 +317,16 @@ async function withSubscriptionRefreshLock(tab, profileId, refresh, options) {
 
   setRendererRefreshReserved(true)
   try {
+    // Startup shows a trimmed feed cache and part of the history until it
+    // reads the rest after the first paint. New entries are recognized against both.
+    const cancelCountBeforeLoad = cancelCount
+    await Promise.all([
+      store.dispatch('ensureFullSubscriptionCacheLoaded'),
+      store.dispatch('ensureHistoryLoaded'),
+      store.dispatch('ensureSubscriptionSeenMarksLoaded'),
+    ])
+    // A cancel while the reads ran has no refresh to stop yet.
+    if (cancelCount !== cancelCountBeforeLoad) return null
     return await runWithSubscriptionRefreshLock(tab, profileId, refresh, options)
   } finally {
     setRendererRefreshReserved(false)
@@ -332,6 +346,7 @@ async function runWithSubscriptionRefreshLock(tab, profileId, refresh, { t, chan
       cancelled: false,
       errors: new Map(),
       unavailableChannelIds: new Set(),
+      removedChannelIds: new Set(),
       newErrorChannelIds: new Set(),
       partial: channelIds !== null,
       controller,
@@ -423,6 +438,14 @@ async function runWithSubscriptionRefreshLock(tab, profileId, refresh, { t, chan
  */
 function completeSubscriptionRefresh(tab, profileId) {
   if (activeRefresh?.partial) return
+  dispatchSubscriptionRefreshCompleted(tab, profileId)
+}
+
+/**
+ * @param {'videos' | 'shorts' | 'live' | 'posts'} tab
+ * @param {string} profileId
+ */
+function dispatchSubscriptionRefreshCompleted(tab, profileId) {
   const timestamp = Date.now()
   window.dispatchEvent(new CustomEvent(SUBSCRIPTION_REFRESH_COMPLETED_EVENT, {
     detail: { tab, profileId, timestamp }
@@ -440,6 +463,41 @@ function setSubscriptionRefreshProgress(percentage) {
       refreshId: activeRefresh?.refreshId
     }
   }))
+}
+
+/**
+ * The channels that a feed refresh fetches: the feed's subscriptions, and the
+ * channels whose uploads notify or download automatically.
+ * @param {{ subscriptions: { id: string }[] }} profile
+ * @param {'videos' | 'shorts' | 'live' | 'posts'} feed
+ * @param {string[] | null} channelIds only these channels, or all when null
+ */
+function getRefreshedSubscriptionChannels(profile, feed, channelIds) {
+  const subscriptions = getSubscriptionsForFeed(profile.subscriptions, feed)
+  // Posts are never downloaded
+  const channels = feed === 'posts' ? subscriptions : includeAutomaticDownloadChannels(subscriptions, feed)
+  return onlyRequestedChannels(includeNotificationChannels(channels, feed), channelIds)
+}
+
+/**
+ * Refreshes a feed of the profile active now. Without channels to fetch, such
+ * as without subscriptions, the refresh only completes instead of starting,
+ * which would show its progress and, on Android, its notification for nothing.
+ * @template T
+ * @param {'videos' | 'shorts' | 'live' | 'posts'} tab
+ * @param {{ t: (key: string, named?: Record<string, unknown>, plural?: number) => string, channelIds?: string[] | null, automatic?: boolean }} options
+ * @param {(activeProfile: any, channels: { id: string }[]) => Promise<T>} refresh
+ * @returns {Promise<T | [] | null>}
+ */
+function refreshSubscriptionFeedChannels(tab, options, refresh) {
+  return withYouTubeSubscriptionChanges(options, async activeProfile => {
+    const channels = getRefreshedSubscriptionChannels(activeProfile, tab, options.channelIds ?? null)
+    if (channels.length === 0) {
+      if (options.channelIds == null) dispatchSubscriptionRefreshCompleted(tab, activeProfile._id)
+      return []
+    }
+    return withSubscriptionRefreshLock(tab, activeProfile._id, () => refresh(activeProfile, channels), options)
+  })
 }
 
 /**
@@ -607,9 +665,10 @@ async function fetchSubscriptionsConcurrently(channels, fetchChannel, deferred, 
       // A retry that loaded replaces the first errors, also after a cancellation
       if (retrying && fetched && (!refresh.cancelled || !messages?.size)) deferred.delete(channel.id)
       if (!refresh.cancelled) {
-        if (!retrying && messages?.size) {
+        if (!retrying && messages?.size && !refresh.removedChannelIds.has(channel.id)) {
           // Errors such as HTTP 404 or 500 often go away on their own, so the
-          // channel only gets listed when it fails again after the others
+          // channel only gets listed when it fails again after the others.
+          // A channel that YouTube reports as removed is listed right away.
           deferred.set(channel.id, { channel, messages, unavailable: refresh.unavailableChannelIds.has(channel.id) })
           refresh.errors.delete(channel.id)
           refresh.unavailableChannelIds.delete(channel.id)
@@ -911,9 +970,11 @@ function showSubscriptionFallbackToast(options) {
  * @param {unknown} error
  * @param {string} title
  * @param {{ category: string, backend: string }} context
- * @param {boolean} [unavailable] the channel does not exist anymore or was terminated
+ * @param {boolean | 'removed'} [unavailable] the channel seems to be deleted or terminated,
+ * or `'removed'` when YouTube's or Invidious's API says so. Feeds also answer
+ * 404 during outages, so only an API's answer skips the retry.
  */
-function handleSubscriptionFetchError(channel, error, title, context, unavailable = isMissingChannelError(error)) {
+function handleSubscriptionFetchError(channel, error, title, context, unavailable = isMissingChannelError(error) && 'removed') {
   if (activeRefresh?.controller.signal.aborted) throw error
   if (activeRefresh?.networkRecovery && isRecoverableNetworkError(error)) {
     // Let the shared queue probe both enabled backends after backoff without
@@ -931,6 +992,7 @@ function handleSubscriptionFetchError(channel, error, title, context, unavailabl
     if (!activeRefresh.errors.has(channel.id)) activeRefresh.errors.set(channel.id, new Map())
     activeRefresh.errors.get(channel.id).set(message, details.message)
     if (unavailable) activeRefresh.unavailableChannelIds.add(channel.id)
+    if (unavailable === 'removed') activeRefresh.removedChannelIds.add(channel.id)
   } else {
     showApiErrorToast(title, message)
   }
@@ -1181,22 +1243,15 @@ async function enrichScrapedUpcomingPublicationDates(channelId, videos) {
  * }} options
  */
 export function refreshSubscriptionVideosFromRemote(options) {
-  return withYouTubeSubscriptionChanges(options, activeProfile => withSubscriptionRefreshLock(
-    'videos',
-    activeProfile._id,
-    () => refreshSubscriptionVideosFromRemoteUnlocked(options, activeProfile),
-    options
-  ))
+  return refreshSubscriptionFeedChannels('videos', options, (activeProfile, channels) =>
+    refreshSubscriptionVideosFromRemoteUnlocked(options, activeProfile, channels))
 }
 
 async function refreshSubscriptionVideosFromRemoteUnlocked({
   t,
   showStartToast = false,
-  channelIds = null,
   automatic = false
-}, activeProfile) {
-  const activeSubscriptionList = getSubscriptionsForFeed(activeProfile.subscriptions, 'videos')
-  const requestedChannels = onlyRequestedChannels(includeNotificationChannels(includeAutomaticDownloadChannels(activeSubscriptionList, 'videos'), 'videos'), channelIds)
+}, activeProfile, requestedChannels) {
   const subscriptionList = await omitRecentlyFetchedChannels(
     requestedChannels,
     'videos',
@@ -1303,23 +1358,17 @@ async function refreshSubscriptionVideosFromRemoteUnlocked({
  * }} options
  */
 export function refreshSubscriptionShortsFromRemote(options) {
-  return withYouTubeSubscriptionChanges(options, activeProfile => withSubscriptionRefreshLock(
-    'shorts',
-    activeProfile._id,
-    () => refreshSubscriptionShortsFromRemoteUnlocked(options, activeProfile),
-    options
-  ))
+  return refreshSubscriptionFeedChannels('shorts', options, (activeProfile, channels) =>
+    refreshSubscriptionShortsFromRemoteUnlocked(options, activeProfile, channels))
 }
 
 async function refreshSubscriptionShortsFromRemoteUnlocked({
   t,
   showStartToast = false,
-  channelIds = null,
   automatic = false
-}, activeProfile) {
-  const activeSubscriptionList = getSubscriptionsForFeed(activeProfile.subscriptions, 'shorts')
+}, activeProfile, requestedChannels) {
   const subscriptionList = await omitRecentlyFetchedChannels(
-    onlyRequestedChannels(includeNotificationChannels(includeAutomaticDownloadChannels(activeSubscriptionList, 'shorts'), 'shorts'), channelIds),
+    requestedChannels,
     'shorts',
     automatic,
     t
@@ -1405,23 +1454,17 @@ async function refreshSubscriptionShortsFromRemoteUnlocked({
  * }} options
  */
 export function refreshSubscriptionLiveFromRemote(options) {
-  return withYouTubeSubscriptionChanges(options, activeProfile => withSubscriptionRefreshLock(
-    'live',
-    activeProfile._id,
-    () => refreshSubscriptionLiveFromRemoteUnlocked(options, activeProfile),
-    options
-  ))
+  return refreshSubscriptionFeedChannels('live', options, (activeProfile, channels) =>
+    refreshSubscriptionLiveFromRemoteUnlocked(options, activeProfile, channels))
 }
 
 async function refreshSubscriptionLiveFromRemoteUnlocked({
   t,
   showStartToast = false,
-  channelIds = null,
   automatic = false
-}, activeProfile) {
-  const activeSubscriptionList = getSubscriptionsForFeed(activeProfile.subscriptions, 'live')
+}, activeProfile, requestedChannels) {
   const subscriptionList = await omitRecentlyFetchedChannels(
-    onlyRequestedChannels(includeNotificationChannels(includeAutomaticDownloadChannels(activeSubscriptionList, 'live'), 'live'), channelIds),
+    requestedChannels,
     'live',
     automatic,
     t
@@ -1518,22 +1561,17 @@ async function refreshSubscriptionLiveFromRemoteUnlocked({
  * }} options
  */
 export function refreshSubscriptionPostsFromRemote(options) {
-  return withYouTubeSubscriptionChanges(options, activeProfile => withSubscriptionRefreshLock(
-    'posts',
-    activeProfile._id,
-    () => refreshSubscriptionPostsFromRemoteUnlocked(options, activeProfile),
-    options
-  ))
+  return refreshSubscriptionFeedChannels('posts', options, (activeProfile, channels) =>
+    refreshSubscriptionPostsFromRemoteUnlocked(options, activeProfile, channels))
 }
 
 async function refreshSubscriptionPostsFromRemoteUnlocked({
   t,
   showStartToast = false,
-  channelIds = null,
   automatic = false
-}, activeProfile) {
+}, activeProfile, requestedChannels) {
   const subscriptionList = await omitRecentlyFetchedChannels(
-    onlyRequestedChannels(includeNotificationChannels(getSubscriptionsForFeed(activeProfile.subscriptions, 'posts'), 'posts'), channelIds),
+    requestedChannels,
     'posts',
     automatic,
     t
@@ -1648,24 +1686,16 @@ export async function retrySubscriptionChannels(channels, t) {
 
 async function getChannelPostsLocal(channel, t) {
   try {
-    const posts = await getLocalChannelCommunity(channel.id, activeRefresh?.controller.signal)
-
-    if (posts === null) {
-      handleSubscriptionFetchError(channel, new Error('Channel unavailable'), t('Local API Error (Click to copy)'), {
-        category: 'subscription posts',
-        backend: 'local API'
-      }, true)
-      return null
-    }
-
-    return posts
+    return await getLocalChannelCommunity(channel.id, activeRefresh?.controller.signal)
   } catch (err) {
+    // Other backends can't load a removed channel either
+    const removed = isLocalChannelRemovedError(err)
     handleSubscriptionFetchError(channel, err, t('Local API Error (Click to copy)'), {
       category: 'subscription posts',
       backend: 'local API'
-    })
+    }, removed ? 'removed' : undefined)
 
-    if (store.getters.getBackendPreference === 'local' && store.getters.getBackendFallback) {
+    if (!removed && store.getters.getBackendPreference === 'local' && store.getters.getBackendFallback) {
       showSubscriptionFallbackToast({ message: t('Falling back to Invidious API'), icon: ['fas', 'right-left'] })
       return await getChannelPostsInvidious(channel, t)
     }
@@ -1702,23 +1732,18 @@ async function getChannelVideosLocalScraper(channel, t, failedAttempts = 0) {
   try {
     const result = await getLocalChannelVideos(channel.id, false, activeRefresh?.controller.signal)
 
-    if (result === null) {
-      handleSubscriptionFetchError(channel, new Error('Channel unavailable'), t('Local API Error (Click to copy)'), {
-        category: 'subscription videos',
-        backend: 'local API'
-      }, true)
-      return { videos: null }
-    }
-
     return {
       ...result,
       videos: await enrichScrapedUpcomingPublicationDates(channel.id, result.videos)
     }
   } catch (err) {
+    // Other backends can't load a removed channel either
+    const removed = isLocalChannelRemovedError(err)
     handleSubscriptionFetchError(channel, err, t('Local API Error (Click to copy)'), {
       category: 'subscription videos',
       backend: 'local API'
-    })
+    }, removed ? 'removed' : undefined)
+    if (removed) return { videos: null }
 
     switch (failedAttempts) {
       case 0:
@@ -1901,7 +1926,7 @@ async function getChannelShortsLocal(channel, t, failedAttempts = 0) {
           handleSubscriptionFetchError(channel, new Error(String(channelPage.alert)), t('Local API Error (Click to copy)'), {
             category: 'subscription Shorts',
             backend: 'local API'
-          }, true)
+          }, 'removed')
           return { videos: null }
         }
         if (!channelPage.has_shorts) return { videos: [] }
@@ -2095,23 +2120,18 @@ async function getChannelLiveLocal(channel, t, failedAttempts = 0) {
   try {
     const result = await getLocalChannelLiveStreams(channel.id, activeRefresh?.controller.signal)
 
-    if (result === null) {
-      handleSubscriptionFetchError(channel, new Error('Channel unavailable'), t('Local API Error (Click to copy)'), {
-        category: 'subscription live streams',
-        backend: 'local API'
-      }, true)
-      return { videos: null }
-    }
-
     return {
       ...result,
       videos: await enrichScrapedUpcomingPublicationDates(channel.id, result.videos)
     }
   } catch (err) {
+    // Other backends can't load a removed channel either
+    const removed = isLocalChannelRemovedError(err)
     handleSubscriptionFetchError(channel, err, t('Local API Error (Click to copy)'), {
       category: 'subscription live streams',
       backend: 'local API'
-    })
+    }, removed ? 'removed' : undefined)
+    if (removed) return { videos: null }
 
     switch (failedAttempts) {
       case 0:

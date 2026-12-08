@@ -6,6 +6,10 @@
   flex-direction: column;
   min-block-size: 0;
   min-inline-size: 0;
+
+  /* The chat keeps its height, so the page's scroll position must not follow
+     messages that move when the message box grows. */
+  overflow-anchor: none;
 }
 
 .twitchChatInner {
@@ -53,6 +57,28 @@
   overflow-wrap: anywhere;
 }
 
+.twitchChatModes {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+  margin: 0;
+  color: var(--secondary-text-color);
+  font-size: 0.8125rem;
+}
+
+.twitchChatModesIcon {
+  flex: none;
+}
+
+.twitchChatMode {
+  display: inline-block;
+}
+
+.twitchChatMode:not(:last-child)::after {
+  content: '·';
+  margin-inline: 0.4em;
+}
+
 .chatEmoteSettings {
   margin-block-start: 12px;
   padding-block-start: 10px;
@@ -65,9 +91,8 @@
   gap: 4px;
 }
 
-.twitchChatComposerRow :deep(.ft-input-component) {
+.twitchChatComposerRow > .twitchComposer {
   flex: 1 1 auto;
-  min-inline-size: 0;
 }
 
 .twitchEmotePickerButton {
@@ -214,4 +239,109 @@
 .twitchChatSuggestionLogin {
   color: var(--secondary-text-color);
   font-size: 0.75rem;
+}
+
+.twitchSharedChat {
+  flex: none;
+  margin-block-end: 4px;
+  border-block-end: 1px solid var(--side-nav-hover-color);
+  font-size: 0.8125rem;
+}
+
+.fullscreenChat .twitchSharedChat {
+  padding-inline: var(--live-chat-padding-inline);
+}
+
+.twitchSharedChatSummary {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding-block: 4px 6px;
+  border-radius: var(--shape-corner-small);
+  color: var(--secondary-text-color);
+  cursor: pointer;
+  list-style: none;
+}
+
+.twitchSharedChatSummary::-webkit-details-marker {
+  display: none;
+}
+
+.twitchSharedChatSummary:is(:hover, :focus-visible) {
+  color: var(--primary-text-color);
+}
+
+.twitchSharedChatIcon {
+  flex: none;
+}
+
+.twitchSharedChatTitle {
+  font-weight: 600;
+}
+
+/* The avatars overlap, like on Twitch. */
+.twitchSharedChatAvatars {
+  display: flex;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+}
+
+.twitchSharedChatAvatar {
+  flex: none;
+  block-size: 20px;
+  inline-size: 20px;
+  border-radius: 50%;
+}
+
+.twitchSharedChatAvatars > .twitchSharedChatAvatar {
+  box-shadow: 0 0 0 2px var(--card-bg-color);
+}
+
+.twitchSharedChatAvatars > .twitchSharedChatAvatar:not(:first-child) {
+  margin-inline-start: -6px;
+}
+
+.twitchSharedChatChevron {
+  flex: none;
+  transition: rotate 0.15s;
+}
+
+.twitchSharedChat[open] .twitchSharedChatChevron {
+  rotate: 180deg;
+}
+
+.twitchSharedChatChannels {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  padding-block-end: 8px;
+  list-style: none;
+}
+
+.twitchSharedChatChannel {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-inline-size: 0;
+}
+
+.twitchSharedChatName {
+  min-inline-size: 0;
+  overflow: hidden;
+  color: var(--primary-text-color);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.twitchSharedChatViewers {
+  display: flex;
+  flex: none;
+  gap: 4px;
+  align-items: center;
+  margin-inline-start: auto;
+  color: var(--secondary-text-color);
 }

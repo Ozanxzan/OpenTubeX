@@ -66,6 +66,7 @@
                 :is-selected="selectedTabIds.has(item.id)"
                 :close-label="t('Close Tab')"
                 @activate="handleActivate"
+                @press="handlePress"
                 @close="closeTab"
                 @middle-click="handleMiddleClick"
               />
@@ -183,7 +184,7 @@ import { isVerticalTabBarPosition, normalizeTabBarPosition } from '../../constan
 import { getTabAvatarUrl } from '../../tabs/tabPreview'
 import { getTabAccentColor } from '../../constants/tabColors'
 import { removeLegacyTabAvatar } from '../../helpers/channelThumbnailStorage'
-import { fetchTabAvatarBytes } from '../../helpers/tabAvatar'
+import { cacheTabAvatar } from '../../helpers/tabAvatar'
 import { getPlatformPageLink } from '../../helpers/platformPageLinks'
 import { computeReorderOffsets } from '../../helpers/reorderOffsets'
 import { clampOverlayScrollLeft, clampOverlayScrollTop } from '../../helpers/overlayScrollbars'
@@ -277,12 +278,10 @@ function collapsedGroupLabel(item) {
 }
 
 function collapsedGroupStyle(item) {
-  const offset = tabOffsets.value[item.id] || 0
-  const translation = vertical.value ? `0, ${offset}px` : `${offset}px, 0`
-  return {
-    '--tab-group-color': getTabAccentColor(item.group.color) || 'var(--secondary-text-color)',
-    transform: offset !== 0 ? `translate3d(${translation}, 0)` : undefined
-  }
+  const style = { '--tab-group-color': getTabAccentColor(item.group.color) || 'var(--secondary-text-color)' }
+  // The drag moves dragged items directly, see updateActiveDragPosition.
+  if (!draggingTabIds.value.has(item.id)) style.transform = getReorderTransform(tabOffsets.value[item.id] || 0) || undefined
+  return style
 }
 
 function expandTabGroup(groupId) {
@@ -297,7 +296,8 @@ const vertical = computed(() => isVerticalTabBarPosition(tabBarPosition.value))
 const showTabIcons = computed(() => store.getters.getShowTabIcons)
 const showTabPreviews = computed(() => store.getters.getShowTabPreviews)
 const newTabButtonNextToTabs = computed(() => store.getters.getNewTabButtonNextToTabs)
-const migratingAvatarTabIds = new Set()
+/** @type {Map<string, string>} the route and remote avatar last cached for each tab */
+const cachingAvatarUrls = new Map()
 const attemptedAutomaticAvatarRoutes = new Map()
 
 watch(showTabPreviews, enabled => {
@@ -317,12 +317,16 @@ watch([showTabIcons, tabs], ([enabled, currentTabs]) => {
 
   if (!enabled) {
     attemptedAutomaticAvatarRoutes.clear()
+    cachingAvatarUrls.clear()
     return
   }
 
   const currentTabIds = new Set(currentTabs.map(tab => tab.id))
   for (const tabId of attemptedAutomaticAvatarRoutes.keys()) {
     if (!currentTabIds.has(tabId)) attemptedAutomaticAvatarRoutes.delete(tabId)
+  }
+  for (const tabId of cachingAvatarUrls.keys()) {
+    if (!currentTabIds.has(tabId)) cachingAvatarUrls.delete(tabId)
   }
 
   // Try each unloaded tab route once, including tabs opened after startup.
@@ -345,29 +349,27 @@ watch([showTabIcons, tabs], ([enabled, currentTabs]) => {
 
   for (const tab of currentTabs) {
     const avatarUrl = getTabAvatarUrl(tab)
-    if (!avatarUrl?.startsWith('http') || migratingAvatarTabIds.has(tab.id)) continue
+    if (!avatarUrl?.startsWith('http')) continue
+    // Media pages share one path, so only the same media may take the avatar.
+    const routeKey = tab.route.path === '/external-media' ? tab.route.fullPath : tab.route.path
+    // Each remote avatar is tried once per tab route, as this runs on every tab update
+    const attempt = `${routeKey}\n${avatarUrl}`
+    if (cachingAvatarUrls.get(tab.id) === attempt) continue
 
-    migratingAvatarTabIds.add(tab.id)
-    migrateTabAvatar(tab, avatarUrl)
+    cachingAvatarUrls.set(tab.id, attempt)
+    cacheRemoteTabAvatar(tab, routeKey, avatarUrl)
   }
 }, { immediate: true })
 
-async function migrateTabAvatar(tab, avatarUrl) {
+async function cacheRemoteTabAvatar(tab, routeKey, avatarUrl) {
   try {
-    const avatarBytes = await fetchTabAvatarBytes(avatarUrl)
     // The page may have saved its own avatar in the meantime, which takes precedence.
-    if (avatarBytes == null || store.getters.getTabById(tab.id)?.avatarUrl) return
-
-    // Media pages share one path, so only the same media may take the avatar.
-    const routeKey = tab.route.path === '/external-media' ? tab.route.fullPath : tab.route.path
-    const migrated = await window.ftElectron.tabs.updateAvatar(avatarBytes, tab.id, routeKey)
-    if (migrated) {
+    const cached = await cacheTabAvatar(tab.id, routeKey, avatarUrl, () => !store.getters.getTabById(tab.id)?.avatarUrl)
+    if (cached) {
       removeLegacyTabAvatar(tab.route)
     }
   } catch (error) {
-    console.error('Failed to migrate tab avatar:', error)
-  } finally {
-    migratingAvatarTabIds.delete(tab.id)
+    console.error('Failed to cache tab avatar:', error)
   }
 }
 
@@ -481,6 +483,8 @@ const suppressTransitions = ref(false)
  * @property {number} minOffset
  * @property {number} maxOffset
  * @property {Record<string, number>} neighborOffsets
+ * @property {boolean} neighborsRendered
+ * @property {HTMLElement[]} draggedElements
  * @property {number | null} renderedOffset
  * @property {boolean} started
  * @property {boolean} moved
@@ -496,6 +500,15 @@ let dragAutoScrollFrameId = null
 let settleTimeoutId = null
 /** @type {{tabIds: string[], indexShift: number, isPinned: boolean} | null} */
 let pendingSettleReorder = null
+
+/**
+ * @param {number} offset
+ * @returns {string}
+ */
+function getReorderTransform(offset) {
+  if (offset === 0) return ''
+  return `translate3d(${vertical.value ? `0, ${offset}px` : `${offset}px, 0`}, 0)`
+}
 
 /**
  * @param {PointerEvent | MouseEvent} event
@@ -627,6 +640,8 @@ function handleTabContainerPointerDown(event) {
     maxOffset: rects[groupEndIndex].start + rects[groupEndIndex].size -
       lastDraggedRect.start - lastDraggedRect.size,
     neighborOffsets: {},
+    neighborsRendered: true,
+    draggedElements: tabEls.filter(el => draggedTabIdSet.has(el.dataset.reorderId)),
     renderedOffset: null,
     started: false,
     moved: false,
@@ -844,14 +859,21 @@ function updateActiveDragPosition(updateVisuals = true) {
       gap,
       draggedTabIdSet
     )
-    dragSession.renderedOffset = null
+    dragSession.neighborsRendered = false
   }
-  if (updateVisuals && dragSession.renderedOffset !== draggedOffset) {
+  if (!updateVisuals) return
+  if (!dragSession.neighborsRendered) {
     const offsets = { ...dragSession.neighborOffsets }
-    for (const tabId of dragSession.tabIds) {
-      offsets[tabId] = draggedOffset
-    }
+    for (const tabId of dragSession.tabIds) delete offsets[tabId]
     tabOffsets.value = offsets
+    dragSession.neighborsRendered = true
+  }
+  // The dragged items move on every frame. Moving them directly keeps the
+  // strip from rendering again each time; their styles leave out the
+  // transform while they are dragged.
+  if (dragSession.renderedOffset !== draggedOffset) {
+    const transform = getReorderTransform(draggedOffset)
+    for (const element of dragSession.draggedElements) element.style.transform = transform
     dragSession.renderedOffset = draggedOffset
   }
 }
@@ -1228,6 +1250,17 @@ function handleActivate(event, tabId) {
   clearTabSelection()
   selectionAnchorId = tabId
   store.dispatch('activateTab', tabId)
+}
+
+/**
+ * Activates a tab when the mouse button goes down. A press on one of several
+ * selected tabs waits for the click, so dragging them keeps the selection.
+ * @param {PointerEvent} event
+ * @param {string} tabId
+ */
+function handlePress(event, tabId) {
+  if (selectedTabIds.value.size > 1 && selectedTabIds.value.has(tabId)) return
+  handleActivate(event, tabId)
 }
 
 function clearTabSelection() {

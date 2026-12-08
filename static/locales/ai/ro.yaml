@@ -213,6 +213,7 @@ Home Page:
   All sections hidden: Toate secțiunile sunt ascunse
   All sections hidden description: Personalizează pagina principală pentru a afișa din nou o secțiune.
 Subscriptions:
+  Refresh Cancel Failed: "Reîmprospătarea nu a putut fi anulată. Încercați din nou."
   Channel Errors:
     Summary: "1 canal nu a putut fi reîmprospătat. | {count} canale nu au putut fi reîmprospătate. | {count} de canale nu au putut fi reîmprospătate."
     Toast: "Unele canale la care v-ați abonat nu au putut fi reîmprospătate. Faceți clic pentru a le vedea."
@@ -771,6 +772,7 @@ Settings:
   Theme Settings:
     TV Layout: Aspect TV
     Toggle Playback With Tab Icon: Redare și pauză cu pictograma filei
+    Switch Tabs on Mouse Release: "Comută filele la eliberarea butonului mouse-ului"
     Show New Tab Button Next to Tabs: Afișează butonul de filă nouă lângă file
     Theme and Colors: "Temă și culori"
     Font Size: Dimensiunea fontului
@@ -1754,7 +1756,6 @@ Settings:
     Enable Sync: Activează sincronizarea
     Privacy Passphrase: Frază secretă pentru confidențialitate
     Privacy Passphrase Hint: Folosiți o frază secretă diferită de parola contului. Aceasta nu părăsește niciodată dispozitivul și este necesară pe fiecare dispozitiv; dacă o pierdeți, datele de sincronizare criptate nu mai pot fi recuperate.
-    Generate Recovery Phrase: Generează o frază de recuperare
     Save Your Recovery Phrase: Salvează fraza de recuperare
     Recovery Phrase Warning: Notează aceste 12 cuvinte în ordine și păstrează-le într-un loc sigur. Ele sunt fraza ta secretă pentru confidențialitate. Introdu-le pe dispozitivele pe care nu le poți asocia; fără ele, nimeni nu îți poate recupera datele de sincronizare criptate.
     Confirm Your Recovery Phrase: Confirmă fraza de recuperare
@@ -1763,8 +1764,8 @@ Settings:
     Recovery Phrase Mismatch: Aceste cuvinte nu se potrivesc cu fraza de recuperare. Verifică ce ai notat.
     Copy Recovery Phrase: Copiază fraza
     Recovery Phrase Copied: Fraza de recuperare a fost copiată
-    Use Recovery Phrase: Folosește fraza
-    Privacy Passphrase Login Hint: "Pentru autentificare, introdu fraza de recuperare sau propria frază secretă. Nu părăsește niciodată acest dispozitiv. La înregistrare se creează o nouă frază de recuperare pentru tine."
+    Privacy Passphrase Login Hint: "Pentru autentificare, introdu fraza de recuperare sau propria frază secretă. Nu părăsește niciodată acest dispozitiv."
+    Register Recovery Phrase Hint: "La înregistrare se creează o frază de recuperare care criptează datele de sincronizare. Salveaz-o ca să te conectezi pe dispozitivele pe care nu le poți asocia."
     Use Custom Passphrase: "Folosește în schimb o frază secretă proprie"
     Choose a Custom Passphrase: "Alege o frază secretă proprie"
     Use Generated Phrase: "Folosește în schimb fraza generată"
@@ -1875,6 +1876,8 @@ Settings:
     Server Update Required: "Actualizați acest server pentru a accepta sincronizarea criptată în timp real."
     Log In with Provider: 'Conectează-te cu {provider}'
     Log In with Single Sign-On: 'Conectează-te cu autentificare unică'
+    Register with Provider: "Înregistrează-te cu {provider}"
+    Register with Single Sign-On: "Înregistrează-te cu autentificare unică"
     Continue in Browser: 'Continuă în browser. OpenTubeX va continua după ce termini.'
     Connected with Single Sign-On: 'Conectat cu autentificare unică'
     Delete Single Sign-On Account Hint: 'Browserul se deschide ca să poți confirma ștergerea la furnizorul tău de autentificare.'
@@ -1886,6 +1889,7 @@ Settings:
     IP block recovery script failed: 'Scriptul de recuperare după blocarea IP-ului a eșuat (cod de ieșire: {exitCode})'
     IP block recovery script finished: Scriptul de recuperare după blocarea IP-ului s-a încheiat
     Reloading video after IP block recovery: Se reîncarcă videoclipul după recuperarea în urma blocării IP-ului
+    IP block recovery script finished, reloading video: Scriptul de recuperare după blocarea IP-ului s-a încheiat, se reîncarcă videoclipul
     Failed to select IP block recovery script: Scriptul de recuperare după blocarea IP-ului nu a putut fi selectat
   SponsorBlock Settings:
     Excluded Channels:
@@ -2162,6 +2166,7 @@ Channel:
       Most Videos: Cele mai multe videoclipuri
       Fewest Videos: Cele mai puține videoclipuri
 Video:
+  History could not be updated: "Istoricul nu a putut fi actualizat."
   Stream Uptime: Durata transmisiunii
   RegionRestricted: 'Acest videoclip nu este disponibil în țara ta.'
   RegionRestrictedAvailableIn: 'Acest videoclip nu este disponibil în țara ta. Este disponibil doar în următoarele țări: {countries}.'
@@ -2266,6 +2271,7 @@ Video:
   Close Live Chat Replay: Închide reluarea chatului în direct
   Live Chat Settings: Setările chatului în direct
   Show Live Chat Timestamps: Afișează marcajele temporale
+  Click to Reveal: "Dă clic pentru a afișa"
   Show Chat Badges: Afișează insignele
   Chat Emotes:
     Twitch: Emoticoane Twitch
@@ -2791,6 +2797,7 @@ Comments:
   Comments are turned off: Comentariile sunt dezactivate
   YouTube did not provide advertised replies: YouTube a indicat că acest comentariu are răspunsuri, dar nu le-a furnizat. Este posibil să fi fost șterse sau ascunse, așa că butonul de răspuns a fost eliminat.
   YouTube did not return comments: "YouTube nu a returnat niciun comentariu. Încearcă din nou mai târziu."
+  YouTube refused comments: "YouTube a refuzat să încarce comentariile de la adresa ta IP, cum face adesea pentru VPN-uri, proxy-uri și Tor. Încearcă din nou mai târziu sau trece la alt VPN sau proxy."
   Pinned by you: Fixat de dvs.
   A reply is pinned: Un răspuns este fixat
   Filter loaded comments: Filtrează comentariile încărcate
@@ -2972,6 +2979,7 @@ Tooltips:
   Theme Settings:
     TV Layout: Afișează rânduri mari de videoclipuri prin care te deplasezi cu telecomanda, deschide pagini dintr-o bară laterală și redă videoclipurile pe tot ecranul. Android TV și Google TV pornesc cu această opțiune activată.
     Toggle Playback With Tab Icon: Un clic pe pictograma unei file cu un videoclip redat sau pus pe pauză îl pune pe pauză sau îl reia fără a comuta la acea filă.
+    Switch Tabs on Mouse Release: "Un clic pe o filă comută la ea când eliberezi butonul mouse-ului, nu când îl apeși, astfel încât tragerea unei file pentru a o muta nu comută la ea."
     Only Show Important Notifications: Ascunde notificările din aplicație care doar confirmă o acțiune sau raportează o stare, inclusiv cele care oferă Anulare. Erorile, avertismentele, mementourile pe care le-ați configurat și notificările care cer o decizie, precum solicitările de actualizare, apar în continuare. Progresul operațiunilor din fundal, precum reîmprospătarea abonamentelor, este afișat în bara de progres globală în loc de o notificare. Notificările sistemului nu sunt afectate.
     Visible Search Suggestions: "Stabilește câte intrări din istoricul căutărilor și sugestii afișează bara de căutare înainte ca lista ei să fie derulată. Lista nu depășește niciodată marginea de jos a ferestrei."
     Tab Width: Atribuie aceeași lățime fiecărei file din bara de file orizontală. Automat dimensionează fiecare filă după titlul ei.
@@ -3666,6 +3674,17 @@ Twitch Chat:
   Close Thread: 'Închide firul'
   Thread Start Missing: 'Acest fir a început înainte să deschizi chatul.'
   Mention Suggestions: 'Sugestii de mențiuni'
+  Followers Only: "Chat doar pentru urmăritori"
+  Followers Only For: "Chat doar pentru urmăritori, timp minim de urmărire: {duration}"
+  Subscribers Only: "Chat doar pentru abonați"
+  Verified Accounts Only: "Doar conturi verificate"
+  Emote Only: "Chat doar cu emoticoane"
+  Unique Messages: "Doar mesaje unice"
+  Slow Mode: "Mod lent: {duration} între mesaje"
+  Shared Chat: "Chat partajat"
+  Sent In: "Trimis în chatul lui {name}"
+  Message Deleted: "Mesaj șters de un moderator"
+  Chat Cleared: "Un moderator a golit chatul."
 Emote Picker:
   Emotes: Emoticoane
   Search Emotes: Caută emoticoane

@@ -21,6 +21,7 @@
         :aria-pressed="isSelected"
         role="button"
         tabindex="-1"
+        @pointerdown="handlePointerDown"
         @click="handleClick"
         @mousedown.middle.prevent
         @auxclick.prevent="handleAuxClick"
@@ -212,7 +213,7 @@ const props = defineProps({
   }
 })
 
-const emit = defineEmits(['activate', 'close', 'middleClick'])
+const emit = defineEmits(['activate', 'press', 'close', 'middleClick'])
 
 const failedAvatarUrl = ref(null)
 
@@ -239,13 +240,18 @@ const tabClasses = computed(() => ({
 }))
 
 const tabStyle = computed(() => {
-  const translation = props.vertical ? `0, ${props.offset}px` : `${props.offset}px, 0`
-  const transform = props.offset !== 0 ? `translate3d(${translation}, 0)` : ''
   /** @type {Record<string, string | undefined>} */
   const style = {
-    transform: transform || undefined,
     '--tab-accent-color': tabColor.value || undefined,
     '--tab-group-color': groupColor.value || 'var(--secondary-text-color)'
+  }
+  // The tab bar moves dragged tabs directly on every frame, so leave their
+  // transform alone until the drag ends.
+  if (!props.isDragging && props.offset !== 0) {
+    const translation = props.vertical ? `0, ${props.offset}px` : `${props.offset}px, 0`
+    style.transform = `translate3d(${translation}, 0)`
+  } else if (!props.isDragging) {
+    style.transform = undefined
   }
 
   return style
@@ -320,6 +326,22 @@ function stopActivationKeys(event) {
 
 function handleAvatarError() {
   failedAvatarUrl.value = usableTabAvatarUrl.value
+}
+
+/**
+ * Like browsers, mouse presses switch tabs right away instead of waiting for
+ * the release, which kept every switch a press slower than Ctrl+1..9. Touch
+ * and pen keep switching on click, so a scroll or drag never switches, and
+ * so does the mouse when the user prefers that drags never switch.
+ * @param {PointerEvent} event
+ */
+function handlePointerDown(event) {
+  if (
+    store.getters.getSwitchTabsOnMouseRelease ||
+    event.pointerType !== 'mouse' || event.button !== 0 ||
+    event.shiftKey || event.ctrlKey || event.metaKey || event.altKey
+  ) return
+  emit('press', event, props.tab.id)
 }
 
 function handleClick(event) {

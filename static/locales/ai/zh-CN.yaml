@@ -213,6 +213,7 @@ Home Page:
   All sections hidden: 所有版块均已隐藏
   All sections hidden description: 自定义首页以重新显示版块。
 Subscriptions:
+  Refresh Cancel Failed: "无法取消刷新。请重试。"
   Channel Errors:
     Summary: "{count} 个频道无法刷新。"
     Toast: "部分已订阅频道无法刷新。点击查看。"
@@ -771,6 +772,7 @@ Settings:
   Theme Settings:
     TV Layout: 电视布局
     Toggle Playback With Tab Icon: 使用标签页图标播放和暂停
+    Switch Tabs on Mouse Release: "松开鼠标按键时切换标签页"
     Show New Tab Button Next to Tabs: 在标签页旁显示新建标签页按钮
     Theme and Colors: "主题和颜色"
     Font Size: 字体大小
@@ -1741,7 +1743,6 @@ Settings:
     Enable Sync: 启用同步
     Privacy Passphrase: 隐私口令
     Privacy Passphrase Hint: 请使用与账号密码不同的口令。该口令不会离开此设备，但每台设备上都需要输入；如果丢失，将无法恢复加密的同步数据。
-    Generate Recovery Phrase: 生成恢复短语
     Save Your Recovery Phrase: 请保存恢复短语
     Recovery Phrase Warning: 请按顺序记下这 12 个单词，并妥善保管。它们就是你的隐私口令。在无法配对的设备上输入它们；没有它们，任何人都无法恢复你的加密同步数据。
     Confirm Your Recovery Phrase: 确认恢复短语
@@ -1750,8 +1751,8 @@ Settings:
     Recovery Phrase Mismatch: 这些单词与你的恢复短语不匹配。请检查你记下的内容。
     Copy Recovery Phrase: 复制短语
     Recovery Phrase Copied: 已复制恢复短语
-    Use Recovery Phrase: 使用短语
-    Privacy Passphrase Login Hint: "要登录，请输入你的恢复短语或自定义口令。它永远不会离开此设备。注册时会为你创建新的恢复短语。"
+    Privacy Passphrase Login Hint: "要登录，请输入你的恢复短语或自定义口令。它永远不会离开此设备。"
+    Register Recovery Phrase Hint: "注册时会创建一个恢复短语，用于加密你的同步数据。请保存它，以便在无法配对的设备上登录。"
     Use Custom Passphrase: "改用自定义口令"
     Choose a Custom Passphrase: "选择自定义口令"
     Use Generated Phrase: "改用生成的短语"
@@ -1862,6 +1863,8 @@ Settings:
     Server Update Required: "请更新此服务器以支持加密实时同步。"
     Log In with Provider: '使用 {provider} 登录'
     Log In with Single Sign-On: '使用单点登录'
+    Register with Provider: "使用 {provider} 注册"
+    Register with Single Sign-On: "使用单点登录注册"
     Continue in Browser: '请在浏览器中继续。完成后 OpenTubeX 将继续。'
     Connected with Single Sign-On: '已通过单点登录连接'
     Delete Single Sign-On Account Hint: '浏览器将打开，以便你在登录提供方处确认删除。'
@@ -1871,6 +1874,7 @@ Settings:
     IP block recovery script failed: 'IP 封锁恢复脚本运行失败（退出代码：{exitCode}）'
     IP block recovery script finished: IP 封锁恢复脚本运行完毕
     Reloading video after IP block recovery: IP 封锁恢复后正在重新加载视频
+    IP block recovery script finished, reloading video: IP 封锁恢复脚本运行完毕，正在重新加载视频
     Failed to select IP block recovery script: 无法选择 IP 封锁恢复脚本
   SponsorBlock Settings:
     Enable SponsorBlock Submission: 启用 SponsorBlock 提交功能
@@ -2127,6 +2131,7 @@ Channel:
       Most Videos: 视频最多
       Fewest Videos: 视频最少
 Video:
+  History could not be updated: "无法更新你的历史记录。"
   Stream Uptime: 直播时长
   RegionRestricted: '此视频在你所在的国家/地区不可用。'
   RegionRestrictedAvailableIn: '此视频在你所在的国家/地区不可用。仅在以下国家/地区可用：{countries}。'
@@ -2225,6 +2230,7 @@ Video:
   Close Live Chat Replay: 关闭实时聊天回放
   Live Chat Settings: 实时聊天设置
   Show Live Chat Timestamps: 显示时间戳
+  Click to Reveal: "点击显示"
   Show Chat Badges: 显示徽章
   Chat Emotes:
     Twitch: Twitch 表情
@@ -2736,6 +2742,7 @@ Comments:
   Reply Count: '{replyCount} 条回复'
   YouTube did not provide advertised replies: YouTube 显示此评论有回复，但并未提供这些回复。它们可能已被删除或隐藏，因此回复按钮已移除。
   YouTube did not return comments: "YouTube 未返回任何评论。请稍后重试。"
+  YouTube refused comments: "YouTube 拒绝从你的 IP 地址加载评论，这在使用 VPN、代理和 Tor 时很常见。请稍后重试，或切换到其他 VPN 或代理。"
   Pinned by you: 已由你置顶
   A reply is pinned: 有一条回复已置顶
   Filter loaded comments: 筛选已加载的评论
@@ -2917,6 +2924,7 @@ Tooltips:
   Theme Settings:
     TV Layout: 显示可用遥控器浏览的大型视频行，从侧边栏打开页面，并全屏播放视频。Android TV 和 Google TV 默认开启。
     Toggle Playback With Tab Icon: 点击正在播放或已暂停视频的标签页图标，即可暂停或继续播放，而无需切换到该标签页。
+    Switch Tabs on Mouse Release: "点击标签页时，会在松开鼠标按键而不是按下时切换到该标签页，因此拖动标签页来移动它不会切换到该标签页。"
     Only Show Important Notifications: 隐藏仅用于确认操作或报告状态的应用内通知，包括提供撤销的通知。错误、警告、你设置的提醒以及需要你做出决定的通知（如更新提示）仍会显示。后台操作（如刷新订阅）的进度会显示在全局进度条中，而不是通知中。系统通知不受影响。
     Visible Search Suggestions: "设置搜索栏在列表需要滚动之前显示的搜索历史记录和建议数量。列表绝不会超出窗口底部。"
     Tab Width: 让水平标签栏中的所有标签页宽度相同。“自动”会根据标题调整每个标签页的宽度。
@@ -3608,6 +3616,17 @@ Twitch Chat:
   Close Thread: '关闭对话串'
   Thread Start Missing: '此对话串在你打开聊天之前就已开始。'
   Mention Suggestions: '提及建议'
+  Followers Only: "仅限关注者聊天"
+  Followers Only For: "仅限关注者聊天，最短关注时长：{duration}"
+  Subscribers Only: "仅限订阅者聊天"
+  Verified Accounts Only: "仅限已验证账号"
+  Emote Only: "仅限表情聊天"
+  Unique Messages: "仅限不重复消息"
+  Slow Mode: "慢速模式：消息间隔 {duration}"
+  Shared Chat: "共享聊天"
+  Sent In: "发送于 {name} 的聊天"
+  Message Deleted: "消息已被管理员删除"
+  Chat Cleared: "管理员清空了聊天。"
 Emote Picker:
   Emotes: 表情
   Search Emotes: 搜索表情

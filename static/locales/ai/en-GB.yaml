@@ -212,6 +212,7 @@ Home Page:
   All sections hidden: All sections are hidden
   All sections hidden description: Customise Home to show a section again.
 Subscriptions:
+  Refresh Cancel Failed: "The refresh could not be cancelled. Try again."
   Channel Errors:
     Summary: "1 channel could not be refreshed. | {count} channels could not be refreshed."
     Toast: "Some subscribed channels could not be refreshed. Click to view them."
@@ -746,6 +747,7 @@ Settings:
   Theme Settings:
     TV Layout: TV layout
     Toggle Playback With Tab Icon: "Play and pause with the tab icon"
+    Switch Tabs on Mouse Release: "Switch tabs when the mouse button is released"
     Show New Tab Button Next to Tabs: "Show new tab button next to tabs"
     Theme and Colors: "Theme and colours"
     Font Size: "Font size"
@@ -1677,7 +1679,6 @@ Settings:
     Enable Sync: "Enable sync"
     Privacy Passphrase: Privacy passphrase
     Privacy Passphrase Hint: Use a separate passphrase from your account password. It never leaves this device and is required on every device; losing it makes encrypted sync data unrecoverable.
-    Generate Recovery Phrase: Generate recovery phrase
     Save Your Recovery Phrase: Save your recovery phrase
     Recovery Phrase Warning: Write down these 12 words in order and keep them somewhere safe. They are your privacy passphrase. Enter them on devices you can't pair; without them, nobody can recover your encrypted sync data.
     Confirm Your Recovery Phrase: Confirm your recovery phrase
@@ -1686,8 +1687,8 @@ Settings:
     Recovery Phrase Mismatch: These words don't match your recovery phrase. Check what you wrote down.
     Copy Recovery Phrase: Copy phrase
     Recovery Phrase Copied: Recovery phrase copied
-    Use Recovery Phrase: Use phrase
-    Privacy Passphrase Login Hint: "To log in, enter your recovery phrase or custom passphrase. It never leaves this device. Registering creates a new recovery phrase for you."
+    Privacy Passphrase Login Hint: "To log in, enter your recovery phrase or custom passphrase. It never leaves this device."
+    Register Recovery Phrase Hint: "Registering creates a recovery phrase that encrypts your sync data. Save it to log in on devices you can't pair."
     Use Custom Passphrase: "Use custom passphrase instead"
     Choose a Custom Passphrase: "Choose a custom passphrase"
     Use Generated Phrase: "Use generated phrase instead"
@@ -1799,6 +1800,8 @@ Settings:
     Server Update Required: "Update this server to support encrypted live sync."
     Log In with Provider: 'Log in with {provider}'
     Log In with Single Sign-On: 'Log in with single sign-on'
+    Register with Provider: "Register with {provider}"
+    Register with Single Sign-On: "Register with single sign-on"
     Continue in Browser: 'Continue in your browser. OpenTubeX resumes when you are done.'
     Connected with Single Sign-On: 'Connected with single sign-on'
     Delete Single Sign-On Account Hint: 'Your browser opens so that you can confirm the deletion with your sign-in provider.'
@@ -1808,6 +1811,7 @@ Settings:
     IP block recovery script failed: 'IP block recovery script failed (exit code: {exitCode})'
     IP block recovery script finished: IP block recovery script finished
     Reloading video after IP block recovery: Reloading video after IP block recovery
+    IP block recovery script finished, reloading video: IP block recovery script finished, reloading video
     Failed to select IP block recovery script: Failed to select IP block recovery script
   SponsorBlock Settings:
     Excluded Channels:
@@ -2001,6 +2005,7 @@ Channel:
       Most Videos: Most Videos
       Fewest Videos: Fewest Videos
 Video:
+  History could not be updated: "Your history could not be updated."
   Stream Uptime: Uptime
   RegionRestricted: 'This video is not available in your country.'
   RegionRestrictedAvailableIn: 'This video is not available in your country. It is only available in {countries}.'
@@ -2095,6 +2100,7 @@ Video:
   Close Live Chat Replay: Close Live Chat Replay
   Live Chat Settings: Live chat settings
   Show Live Chat Timestamps: Show timestamps
+  Click to Reveal: "Click to reveal"
   Show Chat Badges: Show badges
   Chat Emotes:
     Twitch: Twitch emotes
@@ -2612,6 +2618,7 @@ Comments:
   Comments are turned off: Comments are turned off
   YouTube did not provide advertised replies: YouTube showed that this comment has replies, but did not provide them. They may have been deleted or hidden, so the reply button was removed.
   YouTube did not return comments: "YouTube did not return any comments. Try again later."
+  YouTube refused comments: "YouTube refused to load comments from your IP address, as it often does for VPNs, proxies, and Tor. Try again later, or switch to a different VPN or proxy."
   Pinned by you: Pinned by you
   A reply is pinned: A reply is pinned
   Filter loaded comments: Filter loaded comments
@@ -2787,6 +2794,7 @@ Tooltips:
   Theme Settings:
     TV Layout: Shows large rows of videos that a remote moves through, opens pages from a rail at the side, and plays videos on the whole screen. Android TV and Google TV start with it on.
     Toggle Playback With Tab Icon: Clicking the icon of a tab with a playing or paused video pauses or resumes it without switching to that tab.
+    Switch Tabs on Mouse Release: "Clicking a tab switches to it when you release the mouse button instead of when you press it, so dragging a tab to move it doesn't switch to it."
     Only Show Important Notifications: Hides in-app notifications that only confirm an action or report a status, including ones that offer Undo. Errors, warnings, reminders you set up, and notifications that ask for a decision, such as update prompts, still appear. Background progress, such as subscription refreshes, shows in the global progress bar instead of a notification. System notifications are not affected.
     Visible Search Suggestions: "Sets how many search history entries and suggestions the search bar shows before its list scrolls. The list never extends past the bottom of the window."
     Tab Width: Gives every tab in the horizontal tab bar the same width. Auto sizes each tab to its title.
@@ -3465,6 +3473,17 @@ Twitch Chat:
   Close Thread: 'Close thread'
   Thread Start Missing: 'This thread started before you opened the chat.'
   Mention Suggestions: 'Mention suggestions'
+  Followers Only: "Followers-only chat"
+  Followers Only For: "Followers-only chat, minimum follow time: {duration}"
+  Subscribers Only: "Subscribers-only chat"
+  Verified Accounts Only: "Verified accounts only"
+  Emote Only: "Emote-only chat"
+  Unique Messages: "Unique messages only"
+  Slow Mode: "Slow mode: {duration} between messages"
+  Shared Chat: "Shared chat"
+  Sent In: "Sent in {name}'s chat"
+  Message Deleted: "Message deleted by a moderator"
+  Chat Cleared: "A moderator cleared the chat."
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Search emotes

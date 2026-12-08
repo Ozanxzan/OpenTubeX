@@ -69,6 +69,7 @@ Home Page:
   All sections hidden: Wszystkie sekcje są ukryte
   All sections hidden description: Dostosuj stronę główną, aby ponownie wyświetlić sekcję.
 Subscriptions:
+  Refresh Cancel Failed: "Nie udało się anulować odświeżania. Spróbuj ponownie."
   Channel Errors:
     Summary: "Nie udało się odświeżyć 1 kanału. | Nie udało się odświeżyć {count} kanałów. | Nie udało się odświeżyć {count} kanałów."
     Toast: "Nie udało się odświeżyć niektórych subskrybowanych kanałów. Kliknij, aby je zobaczyć."
@@ -499,6 +500,7 @@ Settings:
   Theme Settings:
     TV Layout: Układ TV
     Toggle Playback With Tab Icon: Odtwarzaj i wstrzymuj ikoną karty
+    Switch Tabs on Mouse Release: "Przełączaj karty po zwolnieniu przycisku myszy"
     Show New Tab Button Next to Tabs: Pokaż przycisk nowej karty obok kart
     Theme and Colors: "Motyw i kolory"
     Font Size: Rozmiar czcionki
@@ -1303,10 +1305,11 @@ Settings:
     Keep Deleted Items: "Zachowaj elementy"
     Log In with Provider: 'Zaloguj się przez {provider}'
     Log In with Single Sign-On: 'Zaloguj się przez logowanie jednokrotne'
+    Register with Provider: "Zarejestruj się przez {provider}"
+    Register with Single Sign-On: "Zarejestruj się przez logowanie jednokrotne"
     Continue in Browser: 'Kontynuuj w przeglądarce. OpenTubeX wznowi działanie, gdy skończysz.'
     Connected with Single Sign-On: 'Połączono przez logowanie jednokrotne'
     Delete Single Sign-On Account Hint: 'Otworzy się przeglądarka, aby potwierdzić usunięcie u dostawcy logowania.'
-    Generate Recovery Phrase: Wygeneruj frazę odzyskiwania
     Save Your Recovery Phrase: Zapisz frazę odzyskiwania
     Recovery Phrase Warning: Zapisz te 12 słów w podanej kolejności i przechowuj je w bezpiecznym miejscu. Są one Twoim hasłem dostępu. Wpisz je na urządzeniach, których nie możesz sparować; bez nich nikt nie odzyska Twoich zaszyfrowanych danych synchronizacji.
     Confirm Your Recovery Phrase: Potwierdź frazę odzyskiwania
@@ -1315,11 +1318,13 @@ Settings:
     Recovery Phrase Mismatch: Te słowa nie pasują do frazy odzyskiwania. Sprawdź, co zostało zapisane.
     Copy Recovery Phrase: Kopiuj frazę
     Recovery Phrase Copied: Skopiowano frazę odzyskiwania
-    Use Recovery Phrase: Użyj frazy
-    Privacy Passphrase Login Hint: "Aby się zalogować, wpisz frazę odzyskiwania lub własne hasło dostępu. Nigdy nie opuszcza tego urządzenia. Podczas rejestracji zostanie utworzona nowa fraza odzyskiwania."
+    Privacy Passphrase Login Hint: "Aby się zalogować, wpisz frazę odzyskiwania lub własne hasło dostępu. Nigdy nie opuszcza tego urządzenia."
+    Register Recovery Phrase Hint: "Podczas rejestracji tworzona jest fraza odzyskiwania, która szyfruje dane synchronizacji. Zapisz ją, aby logować się na urządzeniach, których nie możesz sparować."
     Use Custom Passphrase: "Użyj zamiast tego własnego hasła dostępu"
     Choose a Custom Passphrase: "Wybierz własne hasło dostępu"
     Use Generated Phrase: "Użyj zamiast tego wygenerowanej frazy"
+  Proxy Settings:
+    IP block recovery script finished, reloading video: Zakończono wykonywanie skryptu omijania blokady IP, przeładowywanie wideo
   SponsorBlock Settings:
     Reveal Generated User ID: Pokaż wygenerowany identyfikator użytkownika
     Custom Color: Własny kolor
@@ -1566,6 +1571,7 @@ Channel:
       Most Videos: Najwięcej filmów
       Fewest Videos: Najmniej filmów
 Video:
+  History could not be updated: "Nie udało się zaktualizować historii."
   Stream Uptime: Czas transmisji
   RegionRestricted: 'Ten film nie jest dostępny w Twoim kraju.'
   RegionRestrictedAvailableIn: 'Ten film nie jest dostępny w Twoim kraju. Jest dostępny tylko w następujących krajach: {countries}.'
@@ -1625,6 +1631,7 @@ Video:
   Close Live Chat Replay: Zamknij powtórkę czatu na żywo
   Live Chat Settings: Ustawienia czatu na żywo
   Show Live Chat Timestamps: Pokazuj znaczniki czasu
+  Click to Reveal: "Kliknij, aby pokazać"
   Show Chat Badges: Pokaż odznaki
   Chat Emotes:
     Twitch: Emotki Twitch
@@ -1967,6 +1974,7 @@ Comments:
   Comments are turned off: Komentarze są wyłączone
   YouTube did not provide advertised replies: YouTube wskazał, że ten komentarz ma odpowiedzi, ale ich nie udostępnił. Mogły zostać usunięte lub ukryte, dlatego przycisk odpowiedzi został usunięty.
   YouTube did not return comments: "YouTube nie zwrócił żadnych komentarzy. Spróbuj ponownie później."
+  YouTube refused comments: "YouTube odmówił wczytania komentarzy z Twojego adresu IP, jak często robi w przypadku VPN, serwerów proxy i sieci Tor. Spróbuj ponownie później lub przełącz się na inny VPN lub serwer proxy."
   Pinned by you: Przypięte przez ciebie
   A reply is pinned: Odpowiedź jest przypięta
   Filter loaded comments: Filtruj wczytane komentarze
@@ -2116,6 +2124,7 @@ Tooltips:
   Theme Settings:
     TV Layout: Pokazuje duże rzędy filmów, po których poruszasz się pilotem, otwiera strony z bocznego paska i odtwarza filmy na całym ekranie. Android TV i Google TV zaczynają z tą opcją włączoną.
     Toggle Playback With Tab Icon: Kliknięcie ikony karty z odtwarzanym lub wstrzymanym filmem wstrzymuje go lub wznawia bez przełączania na tę kartę.
+    Switch Tabs on Mouse Release: "Kliknięcie karty przełącza na nią po zwolnieniu przycisku myszy, a nie po jego naciśnięciu, więc przeciąganie karty w celu jej przeniesienia nie przełącza na nią."
     Only Show Important Notifications: Ukrywa powiadomienia w aplikacji, które jedynie potwierdzają działanie lub informują o stanie, w tym te oferujące Cofnij. Błędy, ostrzeżenia, ustawione przez Ciebie przypomnienia oraz powiadomienia wymagające decyzji, takie jak monity o aktualizację, nadal się wyświetlają. Postęp operacji w tle, takich jak odświeżanie subskrypcji, jest pokazywany na globalnym pasku postępu zamiast w powiadomieniu. Nie dotyczy to powiadomień systemowych.
     Visible Search Suggestions: "Określa, ile wpisów historii wyszukiwania i sugestii pokazuje pasek wyszukiwania, zanim jego lista zacznie się przewijać. Lista nigdy nie wychodzi poza dolną krawędź okna."
     Tab Width: Nadaje wszystkim kartom na poziomym pasku jednakową szerokość. Automatycznie dopasowuje szerokość każdej karty do jej tytułu.
@@ -2877,6 +2886,17 @@ Twitch Chat:
   Close Thread: 'Zamknij wątek'
   Thread Start Missing: 'Ten wątek zaczął się, zanim otworzono czat.'
   Mention Suggestions: 'Sugestie wzmianek'
+  Followers Only: "Czat tylko dla obserwujących"
+  Followers Only For: "Czat tylko dla obserwujących, minimalny czas obserwowania: {duration}"
+  Subscribers Only: "Czat tylko dla subskrybentów"
+  Verified Accounts Only: "Tylko zweryfikowane konta"
+  Emote Only: "Czat tylko z emotkami"
+  Unique Messages: "Tylko unikalne wiadomości"
+  Slow Mode: "Tryb powolny: {duration} między wiadomościami"
+  Shared Chat: "Wspólny czat"
+  Sent In: "Wysłano na czacie kanału {name}"
+  Message Deleted: "Wiadomość usunięta przez moderatora"
+  Chat Cleared: "Moderator wyczyścił czat."
 Emote Picker:
   Emotes: Emotki
   Search Emotes: Szukaj emotek

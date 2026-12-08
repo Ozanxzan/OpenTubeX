@@ -213,6 +213,7 @@ Home Page:
   All sections hidden: Alle deler er skjult
   All sections hidden description: Tilpass startsiden for å vise en del igjen.
 Subscriptions:
+  Refresh Cancel Failed: "Oppdateringen kunne ikke avbrytes. Prøv igjen."
   Channel Errors:
     Summary: "1 kanal kunne ikke oppdateres. | {count} kanaler kunne ikke oppdateres."
     Toast: "Noen abonnerte kanaler kunne ikke oppdateres. Klikk for å se dem."
@@ -771,6 +772,7 @@ Settings:
   Theme Settings:
     TV Layout: TV-oppsett
     Toggle Playback With Tab Icon: Spill av og sett på pause med faneikonet
+    Switch Tabs on Mouse Release: "Bytt fane når museknappen slippes"
     Show New Tab Button Next to Tabs: Vis knappen for ny fane ved siden av fanene
     Theme and Colors: "Tema og farger"
     Font Size: Skriftstørrelse
@@ -1740,7 +1742,6 @@ Settings:
     Enable Sync: Slå på synkronisering
     Privacy Passphrase: Passordfrase for personvern
     Privacy Passphrase Hint: Bruk en annen passordfrase enn kontopassordet. Den forlater aldri denne enheten og må brukes på alle enheter. Hvis du mister den, kan ikke de krypterte synkroniseringsdataene gjenopprettes.
-    Generate Recovery Phrase: Generer gjenopprettingsfrase
     Save Your Recovery Phrase: Lagre gjenopprettingsfrasen
     Recovery Phrase Warning: Skriv ned disse 12 ordene i rekkefølge, og oppbevar dem på et trygt sted. De er passordfrasen din for personvern. Skriv dem inn på enheter du ikke kan koble sammen; uten dem kan ingen gjenopprette de krypterte synkroniseringsdataene dine.
     Confirm Your Recovery Phrase: Bekreft gjenopprettingsfrasen
@@ -1749,8 +1750,8 @@ Settings:
     Recovery Phrase Mismatch: Disse ordene stemmer ikke med gjenopprettingsfrasen. Sjekk det du skrev ned.
     Copy Recovery Phrase: Kopier frase
     Recovery Phrase Copied: Gjenopprettingsfrasen er kopiert
-    Use Recovery Phrase: Bruk frase
-    Privacy Passphrase Login Hint: "For å logge inn skriver du inn gjenopprettingsfrasen eller din egen passordfrase. Den forlater aldri denne enheten. Når du registrerer deg, lages det en ny gjenopprettingsfrase for deg."
+    Privacy Passphrase Login Hint: "For å logge inn skriver du inn gjenopprettingsfrasen eller din egen passordfrase. Den forlater aldri denne enheten."
+    Register Recovery Phrase Hint: "Når du registrerer deg, lages det en gjenopprettingsfrase som krypterer synkroniseringsdataene dine. Lagre den for å logge inn på enheter du ikke kan koble til."
     Use Custom Passphrase: "Bruk en egen passordfrase i stedet"
     Choose a Custom Passphrase: "Velg en egen passordfrase"
     Use Generated Phrase: "Bruk den genererte frasen i stedet"
@@ -1862,6 +1863,8 @@ Settings:
     Server Update Required: "Oppdater denne serveren for å støtte kryptert synkronisering i sanntid."
     Log In with Provider: 'Logg inn med {provider}'
     Log In with Single Sign-On: 'Logg inn med enkel pålogging'
+    Register with Provider: "Registrer med {provider}"
+    Register with Single Sign-On: "Registrer med enkel pålogging"
     Continue in Browser: 'Fortsett i nettleseren. OpenTubeX fortsetter når du er ferdig.'
     Connected with Single Sign-On: 'Tilkoblet med enkel pålogging'
     Delete Single Sign-On Account Hint: 'Nettleseren åpnes slik at du kan bekrefte slettingen hos påloggingstjenesten din.'
@@ -1871,6 +1874,7 @@ Settings:
     IP block recovery script failed: 'Skriptet for gjenoppretting etter IP-blokkering mislyktes (avslutningskode: {exitCode})'
     IP block recovery script finished: Skriptet for gjenoppretting etter IP-blokkering er ferdig
     Reloading video after IP block recovery: Laster inn videoen på nytt etter gjenoppretting fra IP-blokkering
+    IP block recovery script finished, reloading video: Skriptet for gjenoppretting etter IP-blokkering er ferdig, laster inn videoen på nytt
     Failed to select IP block recovery script: Klarte ikke å velge skript for gjenoppretting etter IP-blokkering
   SponsorBlock Settings:
     Enable SponsorBlock Submission: Slå på innsending til SponsorBlock
@@ -2127,6 +2131,7 @@ Channel:
       Most Videos: Flest videoer
       Fewest Videos: Færrest videoer
 Video:
+  History could not be updated: "Historikken din kunne ikke oppdateres."
   Stream Uptime: Sendetid
   RegionRestricted: 'Denne videoen er ikke tilgjengelig i landet ditt.'
   RegionRestrictedAvailableIn: 'Denne videoen er ikke tilgjengelig i landet ditt. Den er bare tilgjengelig i {countries}.'
@@ -2226,6 +2231,7 @@ Video:
   Close Live Chat Replay: Lukk reprisen av direktechatten
   Live Chat Settings: Innstillinger for direktechat
   Show Live Chat Timestamps: Vis tidsstempler
+  Click to Reveal: "Klikk for å vise"
   Show Chat Badges: Vis merker
   Chat Emotes:
     Twitch: Twitch-emotes
@@ -2741,6 +2747,7 @@ Comments:
   Reply Count: 1 svar | {replyCount} svar
   YouTube did not provide advertised replies: YouTube viste at denne kommentaren har svar, men leverte dem ikke. De kan ha blitt slettet eller skjult, så svarknappen ble fjernet.
   YouTube did not return comments: "YouTube returnerte ingen kommentarer. Prøv igjen senere."
+  YouTube refused comments: "YouTube nektet å laste inn kommentarer fra IP-adressen din, slik det ofte gjør for VPN-er, mellomtjenere og Tor. Prøv igjen senere, eller bytt til et annet VPN eller en annen mellomtjener."
   Pinned by you: Festet av deg
   A reply is pinned: Et svar er festet
   Filter loaded comments: Filtrer innlastede kommentarer
@@ -2922,6 +2929,7 @@ Tooltips:
   Theme Settings:
     TV Layout: Viser store rader med videoer som du beveger deg gjennom med en fjernkontroll, åpner sider fra en stolpe på siden og spiller av videoer på hele skjermen. Android TV og Google TV starter med dette slått på.
     Toggle Playback With Tab Icon: Et klikk på ikonet til en fane med en video som spilles av eller er satt på pause, setter den på pause eller gjenopptar den uten å bytte til fanen.
+    Switch Tabs on Mouse Release: "Et klikk på en fane bytter til den når du slipper museknappen i stedet for når du trykker den ned, så det å dra en fane for å flytte den bytter ikke til den."
     Only Show Important Notifications: Skjuler varsler i appen som bare bekrefter en handling eller melder en status, inkludert de som tilbyr Angre. Feil, advarsler, påminnelser du har satt opp, og varsler som ber deg ta et valg, som oppdateringsforespørsler, vises fortsatt. Fremdrift for bakgrunnsoperasjoner, som oppdatering av abonnementer, vises i den globale fremdriftslinjen i stedet for som et varsel. Systemvarsler påvirkes ikke.
     Visible Search Suggestions: "Angir hvor mange oppføringer fra søkeloggen og forslag søkefeltet viser før listen må rulles. Listen går aldri forbi nederkanten av vinduet."
     Tab Width: Gir alle faner i det vannrette fanefeltet samme bredde. Automatisk tilpasser bredden på hver fane etter tittelen.
@@ -3612,6 +3620,17 @@ Twitch Chat:
   Close Thread: 'Lukk tråd'
   Thread Start Missing: 'Denne tråden startet før du åpnet chatten.'
   Mention Suggestions: 'Forslag til omtaler'
+  Followers Only: "Chat kun for følgere"
+  Followers Only For: "Chat kun for følgere, minste følgetid: {duration}"
+  Subscribers Only: "Chat kun for abonnenter"
+  Verified Accounts Only: "Kun bekreftede kontoer"
+  Emote Only: "Chat kun med emotes"
+  Unique Messages: "Kun unike meldinger"
+  Slow Mode: "Treg modus: {duration} mellom meldinger"
+  Shared Chat: "Delt chat"
+  Sent In: "Sendt i chatten til {name}"
+  Message Deleted: "Melding slettet av en moderator"
+  Chat Cleared: "En moderator har tømt chatten."
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Søk etter emotes

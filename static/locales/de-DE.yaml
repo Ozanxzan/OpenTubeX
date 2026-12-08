@@ -176,6 +176,7 @@ Home Page:
   All sections hidden description: Passe die Startseite an, um wieder einen Bereich anzuzeigen.
 
 Subscriptions:
+  Refresh Cancel Failed: Die Aktualisierung konnte nicht abgebrochen werden. Versuche es erneut.
   New video from {channel}: Neues Video von {channel}
   New short from {channel}: Neuer Short von {channel}
   '{channel} is live': '{channel} ist live'
@@ -1129,6 +1130,7 @@ Settings:
     Loaded Tab Icons With Failures: '{loaded} Tab-Symbole geladen; {failed} konnten nicht geladen werden'
     Show Tab Previews: Tab-Vorschauen anzeigen
     Toggle Playback With Tab Icon: Mit dem Tab-Symbol abspielen und pausieren
+    Switch Tabs on Mouse Release: "Tabs beim Loslassen der Maustaste wechseln"
     Show New Tab Button Next to Tabs: Schaltfläche „Neuer Tab“ neben den Tabs anzeigen
     Use Custom Title Bar: Eigene Titelleiste verwenden
     TV Layout: TV-Layout
@@ -2011,6 +2013,7 @@ Settings:
     IP block recovery script failed: 'IP-Block-Wiederherstellungsskript fehlgeschlagen (Exit-Code: {exitCode})'
     IP block recovery script finished: IP-Block-Wiederherstellungsskript abgeschlossen
     Reloading video after IP block recovery: Video wird nach IP-Block-Wiederherstellung neu geladen
+    IP block recovery script finished, reloading video: IP-Block-Wiederherstellungsskript abgeschlossen, Video wird neu geladen
     Failed to select IP block recovery script: Auswahl der IP-Block-Wiederherstellungsskriptdatei fehlgeschlagen
   SponsorBlock Settings:
     Excluded Channels:
@@ -2358,10 +2361,10 @@ Settings:
     Privacy Passphrase Hint: >-
       Verwende eine andere Passphrase als dein Kontopasswort. Sie verlässt dieses Gerät nie und wird auf jedem Gerät
       benötigt. Bei Verlust können verschlüsselte Synchronisierungsdaten nicht wiederhergestellt werden.
-    Privacy Passphrase Login Hint: >-
-      Gib zum Anmelden deine Wiederherstellungsphrase oder eigene Passphrase ein. Sie verlässt dieses Gerät nie. Bei der
-      Registrierung wird eine neue Wiederherstellungsphrase für dich erstellt.
-    Generate Recovery Phrase: Wiederherstellungsphrase erstellen
+    Privacy Passphrase Login Hint: Gib zum Anmelden deine Wiederherstellungsphrase oder eigene Passphrase ein. Sie verlässt dieses Gerät nie.
+    Register Recovery Phrase Hint: >-
+      Bei der Registrierung wird eine Wiederherstellungsphrase erstellt, die deine Synchronisierungsdaten verschlüsselt. Sichere sie,
+      um dich auf Geräten anzumelden, die du nicht koppeln kannst.
     Save Your Recovery Phrase: Wiederherstellungsphrase sichern
     Recovery Phrase Warning: >-
       Schreib dir diese 12 Wörter in der richtigen Reihenfolge auf und bewahre sie sicher auf. Sie sind deine
@@ -2373,7 +2376,6 @@ Settings:
     Recovery Phrase Mismatch: Diese Wörter stimmen nicht mit deiner Wiederherstellungsphrase überein. Prüfe, was du aufgeschrieben hast.
     Copy Recovery Phrase: Phrase kopieren
     Recovery Phrase Copied: Wiederherstellungsphrase kopiert
-    Use Recovery Phrase: Phrase verwenden
     Use Custom Passphrase: Stattdessen eigene Passphrase verwenden
     Choose a Custom Passphrase: Eigene Passphrase festlegen
     Use Generated Phrase: Stattdessen erstellte Phrase verwenden
@@ -2394,6 +2396,8 @@ Settings:
     Register: Registrieren
     Log In with Provider: 'Mit {provider} anmelden'
     Log In with Single Sign-On: Mit Single Sign-On anmelden
+    Register with Provider: 'Mit {provider} registrieren'
+    Register with Single Sign-On: Mit Single Sign-On registrieren
     Continue in Browser: Fahre in deinem Browser fort. OpenTubeX macht weiter, sobald du fertig bist.
     Pair Another Device: Weiteres Gerät koppeln
     Pair With Existing Device: Mit vorhandenem Gerät koppeln
@@ -2829,6 +2833,7 @@ Video:
 
 #& Videos
   Video has been removed from your history: Video wurde aus deinem Verlauf entfernt
+  History could not be updated: Dein Verlauf konnte nicht aktualisiert werden.
   Video has been marked as watched: Video wurde als angesehen markiert
   Video has been unmarked as watched: Video wurde als nicht angesehen markiert
   Remove From History: Aus dem Verlauf entfernen
@@ -3251,6 +3256,7 @@ Video:
   Close Live Chat Replay: Livechat-Wiederholung schließen
   Live Chat Settings: Livechat-Einstellungen
   Show Live Chat Timestamps: Zeitstempel anzeigen
+  Click to Reveal: "Zum Anzeigen klicken"
   Show Chat Badges: Abzeichen anzeigen
   Chat Emotes:
     Twitch: Twitch-Emotes
@@ -3411,6 +3417,7 @@ Comments:
     YouTube hat angezeigt, dass dieser Kommentar Antworten enthält, diese aber nicht bereitgestellt. Möglicherweise wurden
     sie gelöscht oder ausgeblendet, daher wurde die Antwortschaltfläche entfernt.
   YouTube did not return comments: "YouTube hat keine Kommentare geliefert. Versuche es später erneut."
+  YouTube refused comments: "YouTube hat das Laden der Kommentare von deiner IP-Adresse abgelehnt, wie so oft bei VPNs, Proxys und Tor. Versuche es später erneut oder wechsle zu einem anderen VPN oder Proxy."
   Highlighted comment: Hervorgehobener Kommentar
   Highlighted reply: Hervorgehobene Antwort
   Search loaded comments: Geladene Kommentare durchsuchen
@@ -3774,6 +3781,7 @@ Tooltips:
     Visible Search Suggestions: Legt fest, wie viele Einträge aus dem Suchverlauf und Suchvorschläge die Suchleiste anzeigt, bevor ihre Liste scrollt. Die Liste reicht nie über den unteren Fensterrand hinaus.
     Tab Width: Gibt jedem Tab in der horizontalen Tableiste dieselbe Breite. Automatisch passt jeden Tab an seinen Titel an.
     Toggle Playback With Tab Icon: Ein Klick auf das Symbol eines Tabs mit laufendem oder pausiertem Video pausiert es oder setzt es fort, ohne zu diesem Tab zu wechseln.
+    Switch Tabs on Mouse Release: "Ein Klick auf einen Tab wechselt erst beim Loslassen der Maustaste statt schon beim Drücken zu ihm, sodass das Verschieben eines Tabs nicht zu ihm wechselt."
     Use Custom Title Bar: Ersetzt die Titelleiste des Systems durch die Tableiste oder, wenn die Tabs nicht oben sind, durch die obere Navigation, um vertikalen Platz zu sparen. Die Fenstersteuerung erscheint in der Ecke dieser Leiste.
     TV Layout: Zeigt große Videoreihen, durch die man sich mit der Fernbedienung bewegt, öffnet Seiten über eine Leiste am Rand und spielt Videos auf dem ganzen Bildschirm ab. Android TV und Google TV starten damit.
     Use Grid Player Menu: Ordnet das Einstellungsmenü des Videoplayers als Kachelraster statt als Liste an.
@@ -4809,6 +4817,17 @@ Twitch Chat:
   Close Thread: "Thread schließen"
   Thread Start Missing: "Dieser Thread hat begonnen, bevor du den Chat geöffnet hast."
   Mention Suggestions: "Erwähnungsvorschläge"
+  Followers Only: "Chat nur für Follower"
+  Followers Only For: "Chat nur für Follower, Mindestdauer als Follower: {duration}"
+  Subscribers Only: "Chat nur für Abonnenten"
+  Verified Accounts Only: "Nur verifizierte Konten"
+  Emote Only: "Chat nur mit Emotes"
+  Unique Messages: "Nur einzigartige Nachrichten"
+  Slow Mode: "Slow-Modus: {duration} zwischen Nachrichten"
+  Shared Chat: "Geteilter Chat"
+  Sent In: "Im Chat von {name} gesendet"
+  Message Deleted: "Nachricht von einem Moderator gelöscht"
+  Chat Cleared: "Ein Moderator hat den Chat geleert."
 Twitch Page:
   Twitch: "Twitch"
   Search: "Twitch durchsuchen"

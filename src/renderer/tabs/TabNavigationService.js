@@ -2,7 +2,9 @@ import { computed, nextTick } from 'vue'
 import { START_LOCATION } from 'vue-router'
 
 import { translateWindowTitle } from '../helpers/strings'
+import { getRouteDerivedTitle } from '../../internalRoutes.js'
 import { isAppHidden } from '../helpers/appVisibility'
+import { getClickedLink, getLinkTabAvatar, getLinkTabTitle } from '../helpers/linkTabDetails'
 import {
   cancelPendingViewTransition,
   getViewTransitionRequestId,
@@ -12,6 +14,7 @@ import {
   takePendingViewTransition
 } from '../helpers/viewTransitions'
 import { cloneRoute, normalizeRoute } from './routes'
+import { rememberOpenedTabAvatar } from './openedTabAvatars'
 import { tabLifecycleService } from './TabLifecycleService'
 import { tabMediaCoordinator } from './TabMediaCoordinator'
 import { tabRuntimeRegistry } from './TabRuntimeRegistry'
@@ -22,6 +25,19 @@ const TAB_VIEW_TRANSITION_MAX_AGE_MS = 10_000
 const MAX_LOGICAL_HISTORY_ENTRIES = 100
 // Long enough for a frame from a busy renderer to paint the new page first.
 const NAVIGATION_FRAME_TIMEOUT_MS = 1000
+// How long a restored scroll offset waits for a slowly rendering page to grow.
+const PENDING_SCROLL_RESTORE_MAX_MS = 10_000
+// Input that scrolls the page or moves focus ends a pending scroll restore.
+const USER_SCROLL_EVENTS = ['wheel', 'touchstart', 'pointerdown', 'keydown']
+
+/**
+ * Whether the page reached a restored offset. Scrolling clamps it to the
+ * page's current scroll range, and fractional UI scales round it.
+ * @param {{ left: number, top: number }} scroll
+ */
+function isScrollRestored(scroll) {
+  return window.scrollY > scroll.top - 1 && window.scrollX > scroll.left - 1
+}
 
 let service = null
 
@@ -57,6 +73,8 @@ export class TabNavigationService {
     this.routeLoadingStateByTabId = new Map()
     this.beforeEachHooksByTabId = new Map()
     this.afterEachHooksByTabId = new Map()
+    /** @type {{ tabId: string, scroll: { left: number, top: number }, cancel: () => void } | null} */
+    this.pendingScrollRestore = null
   }
 
   requestPresentation(tabId, revision) {
@@ -358,10 +376,11 @@ export class TabNavigationService {
     const previousTitle = tab.contentTitle || tab.title || ''
     if (resetsTitle) {
       // Clear the previous page's title as soon as navigation starts. Dynamic
-      // pages replace this route placeholder once their content has loaded.
+      // pages replace the route placeholder once their content has loaded, and
+      // links that know the destination's title show it right away.
       // historyIndex still points at the outgoing entry here, so don't let the
       // placeholder overwrite that entry's title.
-      this.setTitle(tabId, routeTitle(to), { skipHistoryEntry: true })
+      this.setTitle(tabId, initialTitle || routeTitle(to), { skipHistoryEntry: true })
     }
 
     this.saveScroll(tabId)
@@ -447,6 +466,10 @@ export class TabNavigationService {
       }
 
       if (isPresented) {
+        // The previous page's offset doesn't apply to the page replacing it.
+        if (!preserveScroll && this.pendingScrollRestore?.tabId === tabId) {
+          this.cancelPendingScrollRestore()
+        }
         // A click made while this navigation waited would morph a thumbnail
         // that this navigation hides, so that click opens without a morph.
         if (morphRequestId !== null && morphRequestId !== getViewTransitionRequestId()) {
@@ -497,7 +520,7 @@ export class TabNavigationService {
     const facade = Object.create(this.router)
     Object.defineProperties(facade, {
       currentRoute: { value: this.router.currentRoute },
-      push: { value: location => this.pushPresented(location) },
+      push: { value: location => this.pushPresented(this.withClickedLinkDetails(location, this.router.currentRoute.value)) },
       replace: {
         value: location => {
           const tabId = this.store.getters.getPresentedTabId ?? this.store.getters.getActiveTabId
@@ -525,7 +548,7 @@ export class TabNavigationService {
 
     Object.defineProperties(facade, {
       currentRoute: { value: currentRoute },
-      push: { value: location => this.push(tabId, location) },
+      push: { value: location => this.push(tabId, this.withClickedLinkDetails(location, currentRoute.value)) },
       replace: { value: location => this.replace(tabId, location) },
       go: { value: offset => this.go(tabId, offset) },
       back: { value: () => this.back(tabId) },
@@ -536,6 +559,28 @@ export class TabNavigationService {
     })
 
     return facade
+  }
+
+  /**
+   * RouterLinks navigate from their click without the title and avatar their
+   * link shows, so the page would show its route until it loads. Adds them
+   * when the navigation comes from the clicked link.
+   * @param {import('vue-router').RouteLocationRaw} location
+   * @param {import('vue-router').RouteLocationNormalized} [currentRoute]
+   */
+  withClickedLinkDetails(location, currentRoute) {
+    const link = getClickedLink()
+    if (!link || typeof location?.state?.tabTitle === 'string') return location
+
+    const to = this.resolve(location, currentRoute)
+    if (this.resolve(link.getAttribute('href').slice(1)).fullPath !== to.fullPath) return location
+
+    rememberOpenedTabAvatar(to.path, to.query, getLinkTabAvatar(link))
+    const title = getLinkTabTitle(link)?.trim()
+    // Pages with a fixed title show it, in the current language
+    if (!title || hasStaticTitle(to)) return location
+    const target = typeof location === 'string' ? { path: to.path, query: to.query, hash: to.hash } : location
+    return { ...target, state: { ...target.state, tabTitle: title } }
   }
 
   registerRouterHook(registry, tabId, hook) {
@@ -564,23 +609,80 @@ export class TabNavigationService {
       return
     }
 
+    // A restore still waiting for the page to grow keeps the offset it restores.
+    // History navigations save twice, so the restore continues until the page changes.
+    const pendingScroll = this.pendingScrollRestore?.tabId === tabId ? this.pendingScrollRestore.scroll : null
     this.store.commit('setHistoryEntryScroll', {
       tabId,
       historyIndex: tab.historyIndex,
-      scroll: { left: window.scrollX, top: window.scrollY }
+      scroll: pendingScroll ?? { left: window.scrollX, top: window.scrollY }
     })
   }
 
   restoreScroll(tabId) {
+    this.cancelPendingScrollRestore()
     const tab = this.store.getters.getTabById(tabId)
     const scroll = tab?.history[tab.historyIndex]?.scroll ?? { left: 0, top: 0 }
     window.scrollTo({ left: scroll.left, top: scroll.top, behavior: 'instant' })
+    if (!isScrollRestored(scroll)) {
+      this.restoreScrollAsPageGrows(tabId, scroll)
+    }
+  }
+
+  /**
+   * The page can still be rendering its content when a tab is presented, for
+   * example on startup or on a busy machine, which clamps the restored offset.
+   * Apply it again as the page grows until it fits, the user or the page
+   * scrolls elsewhere, another restore or navigation replaces it, or the page
+   * took too long to grow.
+   * @param {string} tabId
+   * @param {{ left: number, top: number }} scroll
+   */
+  restoreScrollAsPageGrows(tabId, scroll) {
+    const pending = { tabId, scroll, cancel: null }
+    let applied = { left: window.scrollX, top: window.scrollY }
+    const observer = new ResizeObserver(() => {
+      // A page that set its own offset, such as a feed switching to another
+      // feed while hidden, keeps it.
+      if (Math.abs(window.scrollX - applied.left) > 1 || Math.abs(window.scrollY - applied.top) > 1) {
+        this.cancelPendingScrollRestore()
+        return
+      }
+      window.scrollTo({ left: scroll.left, top: scroll.top, behavior: 'instant' })
+      applied = { left: window.scrollX, top: window.scrollY }
+      if (isScrollRestored(scroll)) {
+        this.cancelPendingScrollRestore()
+      }
+    })
+    const cancel = () => this.cancelPendingScrollRestore()
+    const timeout = setTimeout(cancel, PENDING_SCROLL_RESTORE_MAX_MS)
+    pending.cancel = () => {
+      observer.disconnect()
+      clearTimeout(timeout)
+      for (const type of USER_SCROLL_EVENTS) {
+        window.removeEventListener(type, cancel, { capture: true })
+      }
+    }
+    for (const type of USER_SCROLL_EVENTS) {
+      window.addEventListener(type, cancel, { capture: true, passive: true })
+    }
+    observer.observe(document.body)
+    this.pendingScrollRestore = pending
+  }
+
+  cancelPendingScrollRestore() {
+    const pending = this.pendingScrollRestore
+    this.pendingScrollRestore = null
+    pending?.cancel()
   }
 
   resetScroll(tabId) {
     const tab = this.store.getters.getTabById(tabId)
     if (!tab) {
       return
+    }
+    if (this.pendingScrollRestore?.tabId === tabId) {
+      this.cancelPendingScrollRestore()
     }
 
     this.store.commit('setHistoryEntryScroll', {
@@ -854,7 +956,7 @@ function hasStaticTitle(route) {
 function routeTitle(route) {
   return hasStaticTitle(route)
     ? translateWindowTitle(route.meta.title) ?? route.meta.title
-    : route.fullPath
+    : getRouteDerivedTitle(route.path) ?? route.fullPath
 }
 
 function isUnresolvedWatchEntry(tab, route) {

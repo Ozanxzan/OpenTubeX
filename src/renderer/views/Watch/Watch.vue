@@ -41,10 +41,6 @@
             shortsSwipeActive: shortsNavigation.state.pointer?.dragging || shortsNavigation.state.settling,
             shortsSwipeExpanded: shortsNavigation.state.presentationTarget !== null
           }"
-          :style="{
-            '--shorts-swipe-offset': `${shortsNavigation.state.offset}px`,
-            '--shorts-swipe-preview-offset': `${shortsNavigation.state.offset + shortsNavigation.state.direction * shortsNavigation.state.height}px`
-          }"
         >
           <div
             v-if="isLoading && customShortsPlayerActive"
@@ -322,6 +318,8 @@
                       v-if="!hideUploader && channelId"
                       class="shortsFullscreenChannel"
                       :to="disableChannelLinks ? undefined : `/channel/${channelId}`"
+                      :data-tab-title="channelName || null"
+                      :data-tab-avatar="channelThumbnail || null"
                       @click="openShortsChannel"
                       @auxclick="openShortsChannel"
                     >
@@ -542,6 +540,8 @@
                 v-if="!hideUploader && channelId"
                 class="shortsExternalChannel"
                 :to="disableChannelLinks ? undefined : `/channel/${channelId}`"
+                :data-tab-title="channelName || null"
+                :data-tab-avatar="channelThumbnail || null"
                 @click="openShortsChannel"
                 @auxclick="openShortsChannel"
               >
@@ -587,6 +587,7 @@
             class="shortsLinkedVideo"
             :to="`/watch/${shortsLinkedVideo.videoId}`"
             :title="shortsLinkedVideo.title"
+            :data-tab-title="shortsLinkedVideo.title || null"
             @click="openShortsLinkedVideo"
             @auxclick="openShortsLinkedVideo"
           >
@@ -742,6 +743,8 @@
             v-if="!isLoading && channelId && channelThumbnail"
             class="shortsSoundThumbnail"
             :to="disableChannelLinks ? undefined : `/channel/${channelId}`"
+            :data-tab-title="channelName || null"
+            :data-tab-avatar="channelThumbnail || null"
             :title="channelName"
             @click="openShortsChannel"
             @auxclick="openShortsChannel"
@@ -1349,7 +1352,6 @@
         >
           <watch-video-playlist
             v-if="watchingPlaylist"
-            v-show="!isLoading"
             ref="watchVideoPlaylist"
             :watch-view-loading="isLoading"
             :auto-skip-unavailable="skipUnavailablePlaylistVideo && $store.getters.getSkipUnavailablePlaylistVideos"
@@ -1358,11 +1360,12 @@
             :playlist-sort-order="playlistSortOrder"
             :video-id="videoId"
             :playlist-item-id="playlistItemId"
+            :playlist-item-index="playlistItemIndex"
             :download-id="preferredDownload ? String(preferredDownload.id) : ''"
             :fullscreen-overlay="fullscreenPlaylistOpen"
             :phone-panel="(phonePanelsEnabled && !fullscreenPlaylistOpen) || shortsPhonePanelsEnabled"
             class="watchVideoSideBar watchVideoPlaylist resizablePlaylist"
-            :class="{ theatrePlaylist: useTheatreMode }"
+            :class="{ theatrePlaylist: useTheatreMode, watchViewLoadingHidden: isLoading }"
             @close="closeFullscreenPlaylist"
             @pause-player="pausePlayer"
             @restart-current-video="restartCurrentVideo"

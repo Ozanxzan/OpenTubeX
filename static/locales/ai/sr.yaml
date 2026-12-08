@@ -215,6 +215,7 @@ Home Page:
   All sections hidden: Сви одељци су сакривени
   All sections hidden description: Прилагодите почетну страницу да бисте поново приказали одељак.
 Subscriptions:
+  Refresh Cancel Failed: "Освежавање није могло да се откаже. Покушајте поново."
   Channel Errors:
     Summary: "{count} канал није могуће освежити. | {count} канала није могуће освежити. | {count} канала није могуће освежити."
     Toast: "Неке канале на које сте претплаћени није могуће освежити. Кликните да их видите."
@@ -781,6 +782,7 @@ Settings:
   Theme Settings:
     TV Layout: Распоред за ТВ
     Toggle Playback With Tab Icon: Пуштање и пауза иконом картице
+    Switch Tabs on Mouse Release: "Мењај картице при отпуштању тастера миша"
     Show New Tab Button Next to Tabs: Прикажи дугме нове картице поред картица
     Theme and Colors: "Тема и боје"
     Font Size: Величина фонта
@@ -1783,7 +1785,6 @@ Settings:
     Enable Sync: Омогући синхронизацију
     Privacy Passphrase: Тајна фраза за приватност
     Privacy Passphrase Hint: Користите тајну фразу која се разликује од лозинке налога. Она никада не напушта овај уређај и потребна је на сваком уређају. Ако је изгубите, шифровани подаци синхронизације неће моћи да се поврате.
-    Generate Recovery Phrase: Генериши фразу за опоравак
     Save Your Recovery Phrase: Сачувајте фразу за опоравак
     Recovery Phrase Warning: Запишите ових 12 речи редом и чувајте их на безбедном месту. Оне су ваша тајна фраза за приватност. Унесите их на уређајима које не можете да упарите; без њих нико не може да поврати ваше шифроване податке синхронизације.
     Confirm Your Recovery Phrase: Потврдите фразу за опоравак
@@ -1792,8 +1793,8 @@ Settings:
     Recovery Phrase Mismatch: Ове речи се не поклапају са фразом за опоравак. Проверите шта сте записали.
     Copy Recovery Phrase: Копирај фразу
     Recovery Phrase Copied: Фраза за опоравак је копирана
-    Use Recovery Phrase: Користи фразу
-    Privacy Passphrase Login Hint: "Да бисте се пријавили, унесите фразу за опоравак или сопствену тајну фразу. Она никада не напушта овај уређај. Регистрацијом се за вас прави нова фраза за опоравак."
+    Privacy Passphrase Login Hint: "Да бисте се пријавили, унесите фразу за опоравак или сопствену тајну фразу. Она никада не напушта овај уређај."
+    Register Recovery Phrase Hint: "Регистрацијом се прави фраза за опоравак која шифрује ваше податке синхронизације. Сачувајте је да бисте се пријављивали на уређајима које не можете да упарите."
     Use Custom Passphrase: "Користи сопствену тајну фразу"
     Choose a Custom Passphrase: "Изаберите сопствену тајну фразу"
     Use Generated Phrase: "Користи генерисану фразу"
@@ -1904,6 +1905,8 @@ Settings:
     Server Update Required: "Ажурирајте овај сервер да подржи шифровану синхронизацију у реалном времену."
     Log In with Provider: 'Пријави се преко {provider}'
     Log In with Single Sign-On: 'Пријави се јединственом пријавом'
+    Register with Provider: "Региструј се преко {provider}"
+    Register with Single Sign-On: "Региструј се јединственом пријавом"
     Continue in Browser: 'Наставите у прегледачу. OpenTubeX ће наставити када завршите.'
     Connected with Single Sign-On: 'Повезано јединственом пријавом'
     Delete Single Sign-On Account Hint: 'Отвориће се прегледач да бисте брисање потврдили код свог добављача пријаве.'
@@ -1915,6 +1918,7 @@ Settings:
     IP block recovery script failed: 'Скрипта за опоравак од IP блокаде није успела (излазни кôд: {exitCode})'
     IP block recovery script finished: Скрипта за опоравак од IP блокаде је завршена
     Reloading video after IP block recovery: Поновно учитавање видео-снимка после опоравка од IP блокаде
+    IP block recovery script finished, reloading video: Скрипта за опоравак од IP блокаде је завршена, видео-снимак се поново учитава
     Failed to select IP block recovery script: Избор скрипте за опоравак од IP блокаде није успео
   SponsorBlock Settings:
     Excluded Channels:
@@ -2191,6 +2195,7 @@ Channel:
       Most Videos: Највише видео-снимака
       Fewest Videos: Најмање видео-снимака
 Video:
+  History could not be updated: "Историја није могла да се ажурира."
   Stream Uptime: Време преноса
   RegionRestricted: 'Овај видео снимак није доступан у вашој земљи.'
   RegionRestrictedAvailableIn: 'Овај видео снимак није доступан у вашој земљи. Доступан је само у следећим земљама: {countries}.'
@@ -2295,6 +2300,7 @@ Video:
   Close Live Chat Replay: Затвори снимак ћаскања уживо
   Live Chat Settings: Подешавања ћаскања уживо
   Show Live Chat Timestamps: Прикажи временске ознаке
+  Click to Reveal: "Кликните за приказ"
   Show Chat Badges: Прикажи беџеве
   Chat Emotes:
     Twitch: Twitch емотикони
@@ -2820,6 +2826,7 @@ Comments:
   Comments are turned off: Коментари су искључени
   YouTube did not provide advertised replies: YouTube је приказао да овај коментар има одговоре, али их није доставио. Можда су избрисани или сакривени, па је дугме за одговоре уклоњено.
   YouTube did not return comments: "YouTube није вратио ниједан коментар. Покушајте поново касније."
+  YouTube refused comments: "YouTube је одбио да учита коментаре са ваше IP адресе, као што често чини за VPN-ове, проксије и Tor. Покушајте поново касније или пређите на други VPN или прокси."
   Pinned by you: Закачили сте
   A reply is pinned: Одговор је закачен
   Filter loaded comments: Филтрирај учитане коментаре
@@ -3001,6 +3008,7 @@ Tooltips:
   Theme Settings:
     TV Layout: Приказује велике редове видео снимака кроз које се крећете даљинским управљачем, отвара странице из бочне траке и пушта видео снимке преко целог екрана. Android TV и Google TV почињу са укљученом опцијом.
     Toggle Playback With Tab Icon: Клик на икону картице са видеом који се пушта или је паузиран паузира га или наставља без преласка на ту картицу.
+    Switch Tabs on Mouse Release: "Клик на картицу прелази на њу када отпустите тастер миша уместо када га притиснете, па превлачење картице ради померања не прелази на њу."
     Only Show Important Notifications: Скрива обавештења у апликацији која само потврђују радњу или пријављују стање, укључујући она која нуде Поништи. Грешке, упозорења, подсетници које сте подесили и обавештења која траже одлуку, као што су упити за ажурирање, и даље се приказују. Напредак позадинских операција, као што је освежавање претплата, приказује се на општој траци напретка уместо у обавештењу. Системска обавештења нису обухваћена.
     Visible Search Suggestions: "Одређује колико уноса историје претраге и предлога трака за претрагу приказује пре него што се њена листа помера. Листа се никада не протеже испод доње ивице прозора."
     Tab Width: Даје свакој картици на водоравној траци картица исту ширину. „Аутоматски” прилагођава ширину сваке картице њеном наслову.
@@ -3697,6 +3705,17 @@ Twitch Chat:
   Close Thread: 'Затвори нит'
   Thread Start Missing: 'Ова нит је почела пре него што сте отворили ћаскање.'
   Mention Suggestions: 'Предлози помињања'
+  Followers Only: "Ћаскање само за пратиоце"
+  Followers Only For: "Ћаскање само за пратиоце, минимално време праћења: {duration}"
+  Subscribers Only: "Ћаскање само за претплатнике"
+  Verified Accounts Only: "Само потврђени налози"
+  Emote Only: "Ћаскање само са емотиконима"
+  Unique Messages: "Само јединствене поруке"
+  Slow Mode: "Спори режим: {duration} између порука"
+  Shared Chat: "Дељено ћаскање"
+  Sent In: "Послато у ћаскању канала {name}"
+  Message Deleted: "Поруку је избрисао модератор"
+  Chat Cleared: "Модератор је очистио ћаскање."
 Emote Picker:
   Emotes: Емотикони
   Search Emotes: Претражи емотиконе

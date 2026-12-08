@@ -230,6 +230,7 @@ Home Page:
   All sections hidden: همهٔ بخش‌ها پنهان هستند
   All sections hidden description: صفحهٔ اصلی را سفارشی کنید تا بخشی دوباره نمایش داده شود.
 Subscriptions:
+  Refresh Cancel Failed: "لغو بازخوانی ممکن نشد. دوباره تلاش کنید."
   Channel Errors:
     Summary: "{count} کانال تازه‌سازی نشد. | {count} کانال تازه‌سازی نشد."
     Toast: "برخی از کانال‌های مشترک‌شده تازه‌سازی نشدند. برای دیدن آن‌ها کلیک کنید."
@@ -795,6 +796,7 @@ Settings:
   Theme Settings:
     TV Layout: چیدمان تلویزیون
     Toggle Playback With Tab Icon: پخش و توقف با نماد زبانه
+    Switch Tabs on Mouse Release: "جابه‌جایی بین زبانه‌ها هنگام رها کردن دکمهٔ ماوس"
     Show New Tab Button Next to Tabs: نمایش دکمهٔ زبانهٔ جدید کنار زبانه‌ها
     Theme and Colors: "طرح و رنگ‌ها"
     Font Size: اندازهٔ قلم
@@ -1796,7 +1798,6 @@ Settings:
     Enable Sync: فعال‌کردن همگام‌سازی
     Privacy Passphrase: عبارت عبور حریم خصوصی
     Privacy Passphrase Hint: عبارتی جدا از گذرواژهٔ حساب خود انتخاب کنید. این عبارت هرگز از دستگاه خارج نمی‌شود و در همهٔ دستگاه‌ها لازم است؛ با گم‌کردن آن، داده‌های رمزگذاری‌شدهٔ همگام‌سازی دیگر بازیابی نمی‌شوند.
-    Generate Recovery Phrase: ایجاد عبارت بازیابی
     Save Your Recovery Phrase: عبارت بازیابی خود را ذخیره کنید
     Recovery Phrase Warning: این ۱۲ کلمه را به ترتیب یادداشت کنید و در جای امنی نگه دارید. این کلمات عبارت عبور حریم خصوصی شما هستند. آن‌ها را در دستگاه‌هایی که نمی‌توانید جفت کنید وارد کنید؛ بدون آن‌ها هیچ‌کس نمی‌تواند داده‌های همگام‌سازی رمزگذاری‌شده شما را بازیابی کند.
     Confirm Your Recovery Phrase: عبارت بازیابی خود را تأیید کنید
@@ -1805,8 +1806,8 @@ Settings:
     Recovery Phrase Mismatch: این کلمات با عبارت بازیابی شما مطابقت ندارند. آنچه را یادداشت کرده‌اید بررسی کنید.
     Copy Recovery Phrase: کپی عبارت
     Recovery Phrase Copied: عبارت بازیابی کپی شد
-    Use Recovery Phrase: استفاده از عبارت
-    Privacy Passphrase Login Hint: "برای ورود، عبارت بازیابی یا عبارت عبور دلخواه خود را وارد کنید. این عبارت هرگز از این دستگاه خارج نمی‌شود. با ثبت‌نام، یک عبارت بازیابی جدید برای شما ایجاد می‌شود."
+    Privacy Passphrase Login Hint: "برای ورود، عبارت بازیابی یا عبارت عبور دلخواه خود را وارد کنید. این عبارت هرگز از این دستگاه خارج نمی‌شود."
+    Register Recovery Phrase Hint: "با ثبت‌نام، یک عبارت بازیابی ساخته می‌شود که داده‌های همگام‌سازی شما را رمزگذاری می‌کند. آن را ذخیره کنید تا در دستگاه‌هایی که نمی‌توانید جفت کنید وارد شوید."
     Use Custom Passphrase: "استفاده از عبارت عبور دلخواه به‌جای آن"
     Choose a Custom Passphrase: "انتخاب عبارت عبور دلخواه"
     Use Generated Phrase: "استفاده از عبارت ایجادشده به‌جای آن"
@@ -1918,6 +1919,8 @@ Settings:
     Server Update Required: "این سرور را برای پشتیبانی از همگام‌سازی زندهٔ رمزگذاری‌شده به‌روز کنید."
     Log In with Provider: 'ورود با {provider}'
     Log In with Single Sign-On: 'ورود با ورود یکپارچه'
+    Register with Provider: "ثبت‌نام با {provider}"
+    Register with Single Sign-On: "ثبت‌نام با ورود یکپارچه"
     Continue in Browser: 'در مرورگر خود ادامه دهید. OpenTubeX پس از پایان کار شما ادامه می‌دهد.'
     Connected with Single Sign-On: 'متصل با ورود یکپارچه'
     Delete Single Sign-On Account Hint: 'مرورگر شما باز می‌شود تا حذف را نزد ارائه‌دهندهٔ ورود خود تأیید کنید.'
@@ -1927,6 +1930,7 @@ Settings:
     IP block recovery script failed: 'اسکریپت بازیابی مسدودشدن IP ناموفق بود (کد خروج: {exitCode})'
     IP block recovery script finished: اجرای اسکریپت بازیابی مسدودشدن IP پایان یافت
     Reloading video after IP block recovery: در حال بارگیری دوبارهٔ ویدیو پس از بازیابی مسدودشدن IP
+    IP block recovery script finished, reloading video: اجرای اسکریپت بازیابی مسدودشدن IP پایان یافت، در حال بارگیری دوبارهٔ ویدیو
     Failed to select IP block recovery script: انتخاب اسکریپت بازیابی مسدودشدن IP ناموفق بود
   SponsorBlock Settings:
     Excluded Channels:
@@ -2203,6 +2207,7 @@ Channel:
       Most Videos: بیشترین ویدیو
       Fewest Videos: کمترین ویدیو
 Video:
+  History could not be updated: "سابقهٔ شما به‌روزرسانی نشد."
   Stream Uptime: مدت پخش
   RegionRestricted: 'این ویدیو در کشور شما در دسترس نیست.'
   RegionRestrictedAvailableIn: 'این ویدیو در کشور شما در دسترس نیست. فقط در این کشورها در دسترس است: {countries}.'
@@ -2307,6 +2312,7 @@ Video:
   Close Live Chat Replay: بستن بازپخش گفت‌وگوی زنده
   Live Chat Settings: تنظیمات گفت‌وگوی زنده
   Show Live Chat Timestamps: نمایش زمان پیام‌ها
+  Click to Reveal: "برای نمایش کلیک کنید"
   Show Chat Badges: نمایش نشان‌ها
   Chat Emotes:
     Twitch: شکلک‌های Twitch
@@ -2838,6 +2844,7 @@ Comments:
   Comments are turned off: دیدگاه‌ها غیرفعال‌اند
   YouTube did not provide advertised replies: YouTube نشان داد که این دیدگاه پاسخ دارد، اما پاسخ‌ها را ارائه نکرد. ممکن است حذف یا پنهان شده باشند؛ بنابراین دکمهٔ پاسخ برداشته شد.
   YouTube did not return comments: "YouTube هیچ نظری برنگرداند. بعداً دوباره تلاش کنید."
+  YouTube refused comments: "یوتیوب از بارگیری نظرها از نشانی IP شما خودداری کرد، همان‌طور که اغلب برای VPNها، پراکسی‌ها و Tor این کار را می‌کند. بعداً دوباره امتحان کنید یا به VPN یا پراکسی دیگری بروید."
   Pinned by you: سنجاق‌شده به‌دست شما
   A reply is pinned: یک پاسخ سنجاق شده است
   Filter loaded comments: پالایش دیدگاه‌های بارگیری‌شده
@@ -3019,6 +3026,7 @@ Tooltips:
   Theme Settings:
     TV Layout: ردیف‌های بزرگی از ویدیوها را نشان می‌دهد که با کنترل از راه دور میان آن‌ها جابه‌جا می‌شوید، صفحه‌ها را از نواری در کنار باز می‌کند و ویدیوها را در کل صفحه پخش می‌کند. Android TV و Google TV با این گزینهٔ روشن شروع می‌کنند.
     Toggle Playback With Tab Icon: کلیک روی نماد زبانه‌ای که ویدیوی در حال پخش یا متوقف‌شده دارد، آن را بدون رفتن به آن زبانه متوقف یا از سر گرفته می‌کند.
+    Switch Tabs on Mouse Release: "کلیک روی یک زبانه هنگام رها کردن دکمهٔ ماوس به آن می‌رود، نه هنگام فشردن آن؛ بنابراین کشیدن یک زبانه برای جابه‌جا کردنش به آن نمی‌رود."
     Only Show Important Notifications: اعلان‌های درون‌برنامه‌ای را که فقط یک کار را تأیید می‌کنند یا وضعیتی را گزارش می‌دهند، از جمله آن‌هایی که بازگردانی را ارائه می‌دهند، پنهان می‌کند. خطاها، هشدارها، یادآورهایی که تنظیم کرده‌اید و اعلان‌هایی که از شما تصمیمی می‌خواهند، مانند درخواست‌های به‌روزرسانی، همچنان نمایش داده می‌شوند. پیشرفت کارهای پس‌زمینه، مانند تازه‌سازی اشتراک‌ها، به‌جای اعلان در نوار پیشرفت سراسری نمایش داده می‌شود. اعلان‌های سیستم تحت تأثیر قرار نمی‌گیرند.
     Visible Search Suggestions: "تعیین می‌کند نوار جستجو پیش از پیمایش فهرستش چند مورد از تاریخچهٔ جستجو و پیشنهادها را نشان دهد. فهرست هرگز از پایین پنجره فراتر نمی‌رود."
     Tab Width: به همه زبانه‌های نوار افقی عرضی یکسان می‌دهد. خودکار اندازه هر زبانه را بر اساس عنوانش تنظیم می‌کند.
@@ -3706,6 +3714,17 @@ Twitch Chat:
   Close Thread: 'بستن رشته'
   Thread Start Missing: 'این رشته پیش از باز کردن گفتگو توسط شما شروع شده است.'
   Mention Suggestions: 'پیشنهادهای اشاره'
+  Followers Only: "گفتگو فقط برای دنبال‌کنندگان"
+  Followers Only For: "گفتگو فقط برای دنبال‌کنندگان، حداقل مدت دنبال کردن: {duration}"
+  Subscribers Only: "گفتگو فقط برای مشترکان"
+  Verified Accounts Only: "فقط حساب‌های تأییدشده"
+  Emote Only: "گفتگو فقط با شکلک"
+  Unique Messages: "فقط پیام‌های یکتا"
+  Slow Mode: "حالت کند، فاصلهٔ بین پیام‌ها: {duration}"
+  Shared Chat: "گفتگوی مشترک"
+  Sent In: "ارسال‌شده در گفتگوی {name}"
+  Message Deleted: "پیام توسط یک ناظر حذف شد"
+  Chat Cleared: "یک ناظر گفتگو را پاک کرد."
 Emote Picker:
   Emotes: شکلک‌ها
   Search Emotes: جستجوی شکلک‌ها

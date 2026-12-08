@@ -57,7 +57,7 @@
       </template>
     </template>
     <TabWatchContent
-      v-if="initialized"
+      v-if="initialized && watchContentMounted"
       ref="watchContent"
       :key="tab.refreshKey || 0"
       :tab-id="tab.id"
@@ -71,6 +71,7 @@
 <script setup>
 import {
   computed,
+  defineAsyncComponent,
   nextTick,
   onBeforeUnmount,
   onErrorCaptured,
@@ -83,15 +84,15 @@ import {
 } from 'vue'
 import { routerKey } from 'vue-router'
 import TabBrowsingPage from './TabBrowsingPage.vue'
-import TabWatchContent from './TabWatchContent.vue'
 import CapacitorTabPreview from '../TabBar/CapacitorTabPreview.vue'
+import { whenStartupSplashHidden } from '../../helpers/startupSplash'
 
 import store from '../../store/index'
 import { getTabNavigationService } from '../../tabs/TabNavigationService'
 import { getCapacitorTabService } from '../../tabs/CapacitorTabService'
 import { tabLifecycleService } from '../../tabs/TabLifecycleService'
 import { tabRuntimeRegistry } from '../../tabs/TabRuntimeRegistry'
-import { playInBackgroundKey, tabIdKey, tabLifecycleKey } from '../../tabs/TabContext'
+import { playInBackgroundKey, tabForegroundKey, tabIdKey, tabLifecycleKey } from '../../tabs/TabContext'
 import { getPreviousBrowsingRoute, isPlayerRoutePath } from '../../tabs/playerDockDestination'
 import { showTabPage } from '../../tabs/tabPages'
 import { registerAndroidBackPage } from '../../helpers/androidBackGesture'
@@ -135,6 +136,9 @@ const isCapacitor = process.env.IS_CAPACITOR
 const navigation = getTabNavigationService()
 const tabContentRef = useTemplateRef('tabContentRef')
 const watchContent = useTemplateRef('watchContent')
+const loadTabWatchContent = () => import('./TabWatchContent.vue')
+const TabWatchContent = defineAsyncComponent(loadTabWatchContent)
+const watchContentMounted = ref(false)
 const isPresented = computed(() => store.getters.getPresentedTabId === props.tab.id)
 const isSwipeFrom = computed(() => props.pageSwipe?.fromId === props.tab.id)
 const isSwipeTarget = computed(() => props.pageSwipe?.toId === props.tab.id)
@@ -375,6 +379,10 @@ function changesPageBehindWatch(record) {
 }
 /** @param {MutationRecord[]} [records] none for a resize */
 function settleChangedHiddenContent(records) {
+  // A new page behind Watch replaces the observed one.
+  if (!observesAllHiddenContent && records?.some(record => record.target === observedHiddenContentRoot)) {
+    observeHiddenContent()
+  }
   if (isPrewarmed.value) {
     prewarmDirty = true
     schedulePrewarmSettle()
@@ -397,6 +405,20 @@ function keepFocusOutOfHiddenContent(event) {
 }
 let hiddenContentObserver = null
 let observedHiddenContentRoot = null
+let observesAllHiddenContent = false
+function observeHiddenContent() {
+  const root = observedHiddenContentRoot
+  hiddenContentObserver.disconnect()
+  if (observesAllHiddenContent) {
+    hiddenContentObserver.observe(root, { childList: true, characterData: true, subtree: true })
+    return
+  }
+  // Watch changes as it plays, so only observe the page behind it, and the
+  // tab's children for when an async route component replaces that page.
+  hiddenContentObserver.observe(root, { childList: true })
+  const page = root.querySelector(':scope > .browsingBehindWatch')
+  if (page) hiddenContentObserver.observe(page, { childList: true, characterData: true, subtree: true })
+}
 function stopObservingHiddenContent() {
   hiddenContentObserver?.disconnect()
   window.removeEventListener('resize', settleResizedHiddenContent)
@@ -404,14 +426,17 @@ function stopObservingHiddenContent() {
   observedHiddenContentRoot = null
 }
 const observesHiddenContent = computed(() => HIDES_WITH_CONTENT_VISIBILITY && (isPrewarmed.value || isBehindWatch.value))
-watch([observesHiddenContent, tabContentRef], ([observes, root]) => {
+// The current page key moves the page behind Watch to another retained page.
+watch([observesHiddenContent, isPrewarmed, currentPageKey, tabContentRef], ([observes, prewarmed, , root]) => {
   stopObservingHiddenContent()
   if (!observes || !root) return
   hiddenContentObserver ??= new MutationObserver(settleChangedHiddenContent)
-  hiddenContentObserver.observe(root, { childList: true, characterData: true, subtree: true })
+  observedHiddenContentRoot = root
+  // Prewarmed tabs settle on any change, including Watch's.
+  observesAllHiddenContent = prewarmed
+  observeHiddenContent()
   window.addEventListener('resize', settleResizedHiddenContent)
   root.addEventListener('focusin', keepFocusOutOfHiddenContent)
-  observedHiddenContentRoot = root
 }, { flush: 'post', immediate: true })
 
 // Background tabs, settled neighbors, retained pages and the page behind
@@ -435,9 +460,50 @@ watch([initialized, isPresented, isWatchRoute], ([mounted, presented, watchRoute
   }
 }, { immediate: true })
 
+watch([initialized, isWatchRoute], ([mounted, watchRoute]) => {
+  if (!mounted) {
+    watchContentMounted.value = false
+  } else if (watchRoute) {
+    watchContentMounted.value = true
+  }
+}, { immediate: true })
+whenStartupSplashHidden(() => {
+  if (initialized.value) watchContentMounted.value = true
+})
+
 provide(tabIdKey, props.tab.id)
-provide(playInBackgroundKey, location => watchContent.value?.playInBackground(location))
+/** Settles the getWatchContent calls still waiting for the watch content */
+const pendingWatchContent = new Set()
+let watchContentUnmounted = false
+
+/** Mounts the lazy watch content if needed and resolves once its ref is set, or with null once the tab unmounts. */
+async function getWatchContent() {
+  if (watchContent.value || !initialized.value) return watchContent.value
+  watchContentMounted.value = true
+  await loadTabWatchContent()
+  if (watchContentUnmounted) return null
+  // The tab may have unloaded while the component loaded.
+  if (watchContent.value || !initialized.value) return watchContent.value
+  return new Promise(resolve => {
+    const finish = content => {
+      stop()
+      pendingWatchContent.delete(finish)
+      resolve(content)
+    }
+    const stop = watch([watchContent, initialized], ([content, mounted]) => {
+      if (!content && mounted) return
+      finish(content)
+    }, { flush: 'post' })
+    pendingWatchContent.add(finish)
+  })
+}
+
+provide(playInBackgroundKey, async location => {
+  const content = await getWatchContent()
+  return content?.playInBackground(location)
+})
 provide(tabLifecycleKey, tabLifecycleService)
+provide(tabForegroundKey, computed(() => !isBackground.value))
 provide('tabId', props.tab.id)
 provide(routerKey, navigation.createRouterFacade(props.tab.id))
 
@@ -651,6 +717,9 @@ onErrorCaptured((error) => {
 })
 
 onBeforeUnmount(() => {
+  // The watch content's ref is never set once the tab unmounts.
+  watchContentUnmounted = true
+  for (const finish of [...pendingWatchContent]) finish(null)
   lifecycleRevision += 1
   cancelPrewarmIdle()
   stopPrewarmSettle()

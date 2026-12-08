@@ -27,6 +27,14 @@
   inherits: false;
 }
 
+/* FtPhonePanel writes this to a filled panel whenever its sheet settles at a
+   new height. Only the panel's card inherits it explicitly; inherited, each
+   write would restyle the whole list in the panel. */
+@property --panel-field-height {
+  syntax: '*';
+  inherits: false;
+}
+
 /* getAnchoredPosition writes these to anchored popups whenever it places them.
    Only the popup reads them; inherited, each change would restyle all of its
    content, such as every notification when one is dismissed. */
@@ -119,6 +127,17 @@
 }
 
 @property --mobile-mini-dismiss-duration {
+  syntax: '*';
+  inherits: false;
+}
+
+/* The tab switcher writes these on a card for every frame of a closing swipe. */
+@property --tab-swipe-transform {
+  syntax: '*';
+  inherits: false;
+}
+
+@property --tab-swipe-opacity {
   syntax: '*';
   inherits: false;
 }
@@ -411,6 +430,78 @@ input[type='search']::-webkit-search-cancel-button:hover {
 
 input[type='search']::-webkit-search-cancel-button:active {
   background-color: var(--primary-color-active);
+}
+
+/* Visible native radios match FtRadioButton's Material 3 Expressive radio. Zero
+   specificity lets components that hide or restyle their radios override it. */
+:where(input[type='radio']) {
+  appearance: none;
+  display: inline-grid;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  inline-size: 20px;
+  block-size: 20px;
+  margin: 2px;
+  border: 2px solid var(--secondary-text-color);
+  border-radius: 50%;
+  color: var(--accent-color);
+  cursor: pointer;
+  vertical-align: middle;
+  transition:
+    border-color var(--motion-fast-effects),
+    box-shadow var(--motion-fast-effects),
+    scale var(--motion-fast-spatial);
+}
+
+/* The dot fills the ring's box and is clipped to its center, so both stay
+   concentric at fractional UI Scale. */
+:where(input[type='radio'])::before {
+  content: '';
+  background-color: currentcolor;
+  clip-path: circle(5px);
+  scale: 0;
+  transition: scale var(--motion-fast-spatial);
+}
+
+:where(input[type='radio']:checked) {
+  border-color: currentcolor;
+}
+
+:where(input[type='radio']:checked)::before {
+  scale: 1;
+}
+
+:where(input[type='radio']:not(:disabled):hover, label:hover > input[type='radio']:not(:disabled)) {
+  box-shadow: 0 0 0 8px var(--accent-color-opacity2);
+}
+
+/* Beats the global focus ring, whose inset shadow would hide the state layer,
+   and moves the ring outside the state layer. */
+input[type='radio']:focus-visible:not(:disabled) {
+  outline-offset: 8px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 8px var(--accent-color-opacity2);
+}
+
+/* Pressing shrinks the ring and its dot under a stronger state layer, whose
+   spread grows so its outer size stays the same. */
+:where(input[type='radio']:not(:disabled):active, label:active > input[type='radio']:not(:disabled)) {
+  scale: 0.85;
+  box-shadow: 0 0 0 11px color-mix(in srgb, var(--accent-color) 20%, transparent);
+}
+
+:where(input[type='radio']:disabled) {
+  cursor: not-allowed;
+  opacity: 0.38;
+}
+
+/* Forced colors would paint the dot with the background color, which hides
+   which radio is selected. */
+@media (forced-colors: active) {
+  :where(input[type='radio'])::before {
+    forced-color-adjust: none;
+    background-color: Highlight;
+  }
 }
 
 /*************** RULE TWEAKS ***************/
@@ -2586,12 +2677,15 @@ html[lang='ur'] [data-prefix='fas'][data-icon='circle-question'] {
 
 /*************** MAIN APP STYLING RULES ***************/
 
-/* The window's field, in a fixed layer like FtFixedBackground. */
+/* The window's field, in a fixed layer like FtFixedBackground. It reaches
+   behind the Android software keyboard, which shrinks the page, so it keeps
+   its size instead of compressing its gradients when the keyboard opens. */
 body::before {
   content: '';
   display: var(--fixed-background-display, none);
   position: fixed;
   inset: 0;
+  margin-block-end: calc(-1 * var(--page-keyboard-height, 0px));
   z-index: -1;
   pointer-events: none;
   background-image: var(--bg-image);
@@ -2754,7 +2848,7 @@ a:any-link {
 }
 
 .ft-shimmer:not([data-shimmer-visible])::before,
-:root[data-shimmer-hidden] .ft-shimmer::before {
+:root[data-app-hidden] .ft-shimmer::before {
   animation-play-state: paused;
 }
 
@@ -2965,7 +3059,6 @@ a:any-link {
 .openTubeXDark .liveReminderIcon.reminderActive .iconButton,
 .openTubeXDark .watchVideoChaptersPanel .chaptersSync,
 .openTubeXDark .valueChangeIcons,
-.openTubeXDark .shaka-forward-rewind-container-icon,
 .openTubeXDark .engineBadge,
 .openTubeXDark .commentText mark,
 .openTubeXDark .superChat,

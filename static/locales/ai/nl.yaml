@@ -213,6 +213,7 @@ Home Page:
   All sections hidden: Alle secties zijn verborgen
   All sections hidden description: Pas de startpagina aan om weer een sectie te tonen.
 Subscriptions:
+  Refresh Cancel Failed: "Het vernieuwen kon niet worden geannuleerd. Probeer het opnieuw."
   Channel Errors:
     Summary: "1 kanaal kon niet worden vernieuwd. | {count} kanalen konden niet worden vernieuwd."
     Toast: "Sommige geabonneerde kanalen konden niet worden vernieuwd. Klik om ze te bekijken."
@@ -776,6 +777,7 @@ Settings:
   Theme Settings:
     TV Layout: Tv-indeling
     Toggle Playback With Tab Icon: Afspelen en pauzeren met het tabbladpictogram
+    Switch Tabs on Mouse Release: "Van tabblad wisselen bij het loslaten van de muisknop"
     Show New Tab Button Next to Tabs: Knop Nieuw tabblad naast de tabbladen tonen
     Theme and Colors: "Thema en kleuren"
     Font Size: Lettergrootte
@@ -1768,7 +1770,6 @@ Settings:
     Enable Sync: Synchronisatie inschakelen
     Privacy Passphrase: Privacywachtzin
     Privacy Passphrase Hint: Gebruik een andere wachtzin dan je accountwachtwoord. Deze verlaat dit apparaat nooit en is op elk apparaat vereist. Als je de wachtzin kwijtraakt, kunnen versleutelde synchronisatiegegevens niet worden hersteld.
-    Generate Recovery Phrase: Herstelzin genereren
     Save Your Recovery Phrase: Bewaar je herstelzin
     Recovery Phrase Warning: Schrijf deze 12 woorden in volgorde op en bewaar ze op een veilige plek. Ze vormen je privacywachtzin. Voer ze in op apparaten die je niet kunt koppelen; zonder deze woorden kan niemand je versleutelde synchronisatiegegevens herstellen.
     Confirm Your Recovery Phrase: Bevestig je herstelzin
@@ -1777,8 +1778,8 @@ Settings:
     Recovery Phrase Mismatch: Deze woorden komen niet overeen met je herstelzin. Controleer wat je hebt opgeschreven.
     Copy Recovery Phrase: Zin kopiëren
     Recovery Phrase Copied: Herstelzin gekopieerd
-    Use Recovery Phrase: Zin gebruiken
-    Privacy Passphrase Login Hint: "Voer om in te loggen je herstelzin of eigen wachtzin in. Deze verlaat dit apparaat nooit. Bij het registreren wordt een nieuwe herstelzin voor je gemaakt."
+    Privacy Passphrase Login Hint: "Voer om in te loggen je herstelzin of eigen wachtzin in. Deze verlaat dit apparaat nooit."
+    Register Recovery Phrase Hint: "Bij het registreren wordt een herstelzin gemaakt die je synchronisatiegegevens versleutelt. Bewaar deze om in te loggen op apparaten die je niet kunt koppelen."
     Use Custom Passphrase: "In plaats daarvan een eigen wachtzin gebruiken"
     Choose a Custom Passphrase: "Kies een eigen wachtzin"
     Use Generated Phrase: "In plaats daarvan de gegenereerde zin gebruiken"
@@ -1890,6 +1891,8 @@ Settings:
     Server Update Required: "Werk deze server bij om versleutelde livesynchronisatie te ondersteunen."
     Log In with Provider: 'Inloggen met {provider}'
     Log In with Single Sign-On: 'Inloggen met eenmalige aanmelding'
+    Register with Provider: "Registreren met {provider}"
+    Register with Single Sign-On: "Registreren met eenmalige aanmelding"
     Continue in Browser: 'Ga verder in je browser. OpenTubeX gaat verder zodra je klaar bent.'
     Connected with Single Sign-On: 'Verbonden met eenmalige aanmelding'
     Delete Single Sign-On Account Hint: 'Je browser wordt geopend zodat je het verwijderen kunt bevestigen bij je aanmeldprovider.'
@@ -1899,6 +1902,7 @@ Settings:
     IP block recovery script failed: 'Herstelscript voor IP-blokkade mislukt (afsluitcode: {exitCode})'
     IP block recovery script finished: Herstelscript voor IP-blokkade voltooid
     Reloading video after IP block recovery: Video opnieuw laden na herstel van IP-blokkade
+    IP block recovery script finished, reloading video: Herstelscript voor IP-blokkade voltooid, video wordt opnieuw geladen
     Failed to select IP block recovery script: Selecteren van herstelscript voor IP-blokkade mislukt
   SponsorBlock Settings:
     Excluded Channels:
@@ -2175,6 +2179,7 @@ Channel:
       Most Videos: Meeste video's
       Fewest Videos: Minste video's
 Video:
+  History could not be updated: "Je geschiedenis kon niet worden bijgewerkt."
   Stream Uptime: Uitzendduur
   RegionRestricted: 'Deze video is niet beschikbaar in je land.'
   RegionRestrictedAvailableIn: 'Deze video is niet beschikbaar in je land. De video is alleen beschikbaar in {countries}.'
@@ -2279,6 +2284,7 @@ Video:
   Close Live Chat Replay: Herhaling van livechat sluiten
   Live Chat Settings: Instellingen voor livechat
   Show Live Chat Timestamps: Tijdsaanduidingen tonen
+  Click to Reveal: "Klik om te tonen"
   Show Chat Badges: Badges weergeven
   Chat Emotes:
     Twitch: Twitch-emotes
@@ -2804,6 +2810,7 @@ Comments:
   Comments are turned off: Reacties zijn uitgeschakeld
   YouTube did not provide advertised replies: YouTube gaf aan dat deze reactie antwoorden heeft, maar leverde ze niet aan. Ze zijn mogelijk verwijderd of verborgen. Daarom is de antwoordknop weggehaald.
   YouTube did not return comments: "YouTube heeft geen reacties teruggegeven. Probeer het later opnieuw."
+  YouTube refused comments: "YouTube weigerde reacties te laden vanaf je IP-adres, zoals het vaak doet bij VPN's, proxy's en Tor. Probeer het later opnieuw of schakel over naar een andere VPN of proxy."
   Pinned by you: Door jou vastgezet
   A reply is pinned: Er is een antwoord vastgezet
   Filter loaded comments: Geladen reacties filteren
@@ -2985,6 +2992,7 @@ Tooltips:
   Theme Settings:
     TV Layout: Toont grote rijen video's waar je met een afstandsbediening doorheen gaat, opent pagina's vanuit een balk aan de zijkant en speelt video's op het hele scherm af. Android TV en Google TV starten met deze optie aan.
     Toggle Playback With Tab Icon: Klikken op het pictogram van een tabblad met een afspelende of gepauzeerde video pauzeert of hervat deze zonder naar dat tabblad te wisselen.
+    Switch Tabs on Mouse Release: "Klikken op een tabblad wisselt ernaar wanneer je de muisknop loslaat in plaats van wanneer je erop drukt, zodat het slepen van een tabblad om het te verplaatsen er niet naartoe wisselt."
     Only Show Important Notifications: Verbergt meldingen in de app die alleen een actie bevestigen of een status melden, ook als ze Ongedaan maken aanbieden. Fouten, waarschuwingen, herinneringen die je hebt ingesteld en meldingen die om een beslissing vragen, zoals updateverzoeken, worden nog steeds getoond. De voortgang van achtergrondtaken, zoals het vernieuwen van abonnementen, wordt in de algemene voortgangsbalk getoond in plaats van in een melding. Systeemmeldingen worden niet beïnvloed.
     Visible Search Suggestions: "Bepaalt hoeveel items uit de zoekgeschiedenis en suggesties de zoekbalk toont voordat de lijst gaat scrollen. De lijst loopt nooit door voorbij de onderkant van het venster."
     Tab Width: Geeft elk tabblad in de horizontale tabbladbalk dezelfde breedte. Automatisch past de breedte van elk tabblad aan de titel aan.
@@ -3681,6 +3689,17 @@ Twitch Chat:
   Close Thread: 'Thread sluiten'
   Thread Start Missing: 'Deze thread begon voordat je de chat opende.'
   Mention Suggestions: 'Vermeldingssuggesties'
+  Followers Only: "Chat alleen voor volgers"
+  Followers Only For: "Chat alleen voor volgers, minimale volgduur: {duration}"
+  Subscribers Only: "Chat alleen voor abonnees"
+  Verified Accounts Only: "Alleen geverifieerde accounts"
+  Emote Only: "Chat alleen met emotes"
+  Unique Messages: "Alleen unieke berichten"
+  Slow Mode: "Langzame modus: {duration} tussen berichten"
+  Shared Chat: "Gedeelde chat"
+  Sent In: "Verzonden in de chat van {name}"
+  Message Deleted: "Bericht verwijderd door een moderator"
+  Chat Cleared: "Een moderator heeft de chat gewist."
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Emotes zoeken
