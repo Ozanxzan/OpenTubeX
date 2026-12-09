@@ -1668,6 +1668,7 @@ Settings:
     Import: "İçe aktar"
     Export: "Dışa aktar"
     Import backup formats: "Desteklenen biçimler: OpenTubeX (.zip), NewPipe yedeği (.zip)"
+    Feeds Skipped: "Podcast'ler ve diğer akışlar atlandı. Onları takip etmek için Abonelikler › RSS Akışları bölümünde RSS akışlarını açın, ardından dosyayı orada içe aktarın."
   Sync Settings:
     Unsupported Sync Data: 'Desteklenmeyen veya geçersiz şifreli eşitleme verileri'
     Incorrect Privacy Passphrase: 'Yanlış gizlilik parolası veya bozuk eşitleme verileri'
@@ -2091,6 +2092,7 @@ Profile:
   Use Shared Settings Warning: "{profile} yeniden ortak ayarlarınızı kullanacak ve onun için değiştirdiğiniz ayarlar silinecek."
   Profile Could Not Be Saved: "Profil kaydedilemedi"
 Channel:
+  Subscription settings subscribed elsewhere: 'Abonelik ayarları ({profiles} profilinde abone olundu)'
   Hide Watched: İzlenenleri gizle
   All Videos Watched: "Bu videoların hepsini izlediniz. Göstermek için “İzlenenleri gizle” seçeneğini kapatın."
   Fewer videos per day: "Günde daha az video"
@@ -2535,6 +2537,10 @@ Playlist:
   Sort By:
     Default: Varsayılan
   Playlist Title Unavailable: Oynatma listesi başlığı kullanılamıyor
+  Season: Sezon
+  All Seasons: Tüm sezonlar
+  Season Load Failed: Bu sezon yüklenemedi.
+  Season Empty: "YouTube bu sezon için hiçbir bölüm listelemiyor. Bölümler bölgenizde ya da VPN'inizin veya proxy'nizin bölgesinde engellenmiş olabilir."
 Change Format:
   yt-dlp Error Template: "yt-dlp akışları sağlayamadı: {error}"
   Local Video File: Yerel video dosyası
@@ -2705,6 +2711,7 @@ Tab Organizer:
   Expand Group: Grubu genişlet
   Collapse Group: Grubu daralt
   Expand Group Label: '{name} grubunu genişlet, {count} sekme | {name} grubunu genişlet, {count} sekme'
+  Collapse Group Label: '{name} grubunu daralt, {count} sekme | {name} grubunu daralt, {count} sekme'
   Rename Group: '{name} grubunu yeniden adlandır'
   Change Group Color: '{name} grubunun rengini değiştir'
   Move To Window: Pencereye Taşı
@@ -3043,7 +3050,6 @@ Downloads:
   Download Stopped Unexpectedly: "İndirme beklenmedik şekilde durdu."
   Remove File Permanently Warning: "Bu işlem \"{title}\" dosyasını kalıcı olarak silecek."
   Download: İndir
-  Download Video: Videoyu İndir
   Download Playlist: Oynatma Listesini İndir
   Downloading: İndiriliyor
   Queue: Kuyruk

@@ -1758,6 +1758,7 @@ Settings:
     Import: "درآمد کریں"
     Export: "برآمد کریں"
     Import backup formats: "معاون فارمیٹس: OpenTubeX (.zip)، NewPipe بیک اپ (.zip)"
+    Feeds Skipped: پوڈکاسٹس اور دیگر فیڈز چھوڑ دی گئیں۔ انہیں فالو کرنے کے لیے سبسکرپشنز › RSS فیڈز میں RSS فیڈز آن کریں، پھر وہیں فائل درآمد کریں۔
   Sync Settings:
     Unsupported Sync Data: 'غیر معاون یا غلط خفیہ کردہ ہم آہنگی ڈیٹا'
     Incorrect Privacy Passphrase: 'رازداری کا پاس فریز غلط ہے یا ہم آہنگی کا ڈیٹا خراب ہے'
@@ -2197,6 +2198,7 @@ Profile:
   Use Shared Settings Warning: "{profile} دوبارہ آپ کی مشترکہ ترتیبات استعمال کرے گا، اور اس کے لیے آپ کی تبدیل کردہ ترتیبات حذف ہو جائیں گی۔"
   Profile Could Not Be Saved: "پروفائل محفوظ نہیں ہو سکی"
 Channel:
+  Subscription settings subscribed elsewhere: 'سبسکرپشن کی ترتیبات ({profiles} میں سبسکرائب شدہ)'
   Hide Watched: دیکھی گئی ویڈیوز چھپائیں
   All Videos Watched: "آپ یہ تمام ویڈیوز دیکھ چکے ہیں۔ انہیں دکھانے کے لیے \"دیکھی گئی ویڈیوز چھپائیں\" بند کریں۔"
   Fewer videos per day: "فی دن کم ویڈیوز"
@@ -2669,6 +2671,10 @@ Playlist:
   Sort By:
     Default: ڈیفالٹ
   Playlist Title Unavailable: پلے لسٹ کا عنوان دستیاب نہیں
+  Season: سیزن
+  All Seasons: تمام سیزن
+  Season Load Failed: یہ سیزن لوڈ نہیں ہو سکا۔
+  Season Empty: YouTube اس سیزن کی کوئی قسط نہیں دکھاتا۔ ہو سکتا ہے یہ آپ کے علاقے میں یا آپ کے VPN یا پراکسی کے علاقے میں مسدود ہوں۔
 Change Format:
   yt-dlp Error Template: 'yt-dlp اسٹریمز فراہم نہیں کر سکا: {error}'
   Local Video File: لوکل ویڈیو فائل
@@ -2839,6 +2845,7 @@ Tab Organizer:
   Expand Group: گروپ پھیلائیں
   Collapse Group: گروپ سمیٹیں
   Expand Group Label: '{name} پھیلائیں، {count} ٹیب | {name} پھیلائیں، {count} ٹیبز'
+  Collapse Group Label: '{name} سمیٹیں، {count} ٹیب | {name} سمیٹیں، {count} ٹیبز'
   Rename Group: '{name} کا نام بدلیں'
   Change Group Color: '{name} کا رنگ تبدیل کریں'
   Move To Window: ونڈو میں منتقل کریں
@@ -3195,7 +3202,6 @@ Downloads:
   Download Stopped Unexpectedly: "ڈاؤن لوڈ غیر متوقع طور پر رک گیا۔"
   Remove File Permanently Warning: اس سے "{title}" مستقل طور پر حذف ہو جائے گی۔
   Download: ڈاؤن لوڈ
-  Download Video: ویڈیو ڈاؤن لوڈ کریں
   Download Playlist: پلے لسٹ ڈاؤن لوڈ کریں
   Downloading: ڈاؤن لوڈ ہو رہا ہے
   Queue: قطار

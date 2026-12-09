@@ -1696,6 +1696,7 @@ Settings:
     Import: "Importeren"
     Export: "Exporteren"
     Import backup formats: "Ondersteunde indelingen: OpenTubeX (.zip), NewPipe-back-up (.zip)"
+    Feeds Skipped: Podcasts en andere feeds zijn overgeslagen. Schakel RSS-feeds in onder Abonnementen › RSS-feeds en importeer het bestand daar om ze te volgen.
   Sync Settings:
     Unsupported Sync Data: 'Niet-ondersteunde of ongeldige versleutelde synchronisatiegegevens'
     Incorrect Privacy Passphrase: 'Onjuiste privacywachtzin of beschadigde synchronisatiegegevens'
@@ -2131,6 +2132,7 @@ Profile:
   Use Shared Settings Warning: "{profile} gebruikt dan weer je gedeelde instellingen, en de instellingen die je ervoor hebt gewijzigd, worden verwijderd."
   Profile Could Not Be Saved: "Het profiel kon niet worden opgeslagen"
 Channel:
+  Subscription settings subscribed elsewhere: 'Abonnementsinstellingen (geabonneerd in {profiles})'
   Hide Watched: Bekeken verbergen
   All Videos Watched: "Je hebt al deze video’s bekeken. Schakel ‘Bekeken verbergen’ uit om ze te tonen."
   Fewer videos per day: "Minder video’s per dag"
@@ -2602,6 +2604,10 @@ Playlist:
   Sort By:
     Default: Standaard
   Playlist Title Unavailable: Afspeellijsttitel niet beschikbaar
+  Season: Seizoen
+  All Seasons: Alle seizoenen
+  Season Load Failed: Dit seizoen kan niet worden geladen.
+  Season Empty: YouTube toont geen afleveringen voor dit seizoen. Ze zijn mogelijk geblokkeerd in jouw regio of in die van je vpn of proxy.
 Change Format:
   yt-dlp Error Template: "yt-dlp kon de streams niet leveren: {error}"
   Local Video File: Lokaal videobestand
@@ -2772,6 +2778,7 @@ Tab Organizer:
   Expand Group: Groep uitvouwen
   Collapse Group: Groep samenvouwen
   Expand Group Label: '{name} uitvouwen, {count} tabblad | {name} uitvouwen, {count} tabbladen'
+  Collapse Group Label: '{name} samenvouwen, {count} tabblad | {name} samenvouwen, {count} tabbladen'
   Rename Group: '{name} hernoemen'
   Change Group Color: Kleur van {name} wijzigen
   Move To Window: Naar venster verplaatsen
@@ -3115,7 +3122,6 @@ Downloads:
   Download Stopped Unexpectedly: "De download is onverwacht gestopt."
   Remove File Permanently Warning: "Hiermee wordt \"{title}\" definitief verwijderd."
   Download: Downloaden
-  Download Video: Video downloaden
   Download Playlist: Afspeellijst downloaden
   Downloading: Downloaden
   Queue: Wachtrij

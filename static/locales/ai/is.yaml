@@ -1672,6 +1672,7 @@ Settings:
     Import: "Flytja inn"
     Export: "Flytja út"
     Import backup formats: "Studd snið: OpenTubeX (.zip), öryggisafrit NewPipe (.zip)"
+    Feeds Skipped: Hlaðvörpum og öðrum straumum var sleppt. Til að fylgjast með þeim skaltu kveikja á RSS-straumum undir Áskriftir › RSS-straumar og flytja skrána inn þar.
   Sync Settings:
     Unsupported Sync Data: 'Óstudd eða ógild dulkóðuð samstillingargögn'
     Incorrect Privacy Passphrase: 'Röng persónuverndarleyndasetning eða skemmd samstillingargögn'
@@ -2097,6 +2098,7 @@ Profile:
   Use Shared Settings Warning: "{profile} mun aftur nota sameiginlegu stillingarnar þínar og stillingunum sem þú breyttir fyrir það verður eytt."
   Profile Could Not Be Saved: "Ekki tókst að vista prófílinn"
 Channel:
+  Subscription settings subscribed elsewhere: 'Áskriftarstillingar (í áskrift í {profiles})'
   Hide Watched: Fela áhorfð
   All Videos Watched: "Þú hefur horft á öll þessi myndskeið. Slökktu á „Fela áhorfð“ til að sýna þau."
   Fewer videos per day: "Færri myndskeið á dag"
@@ -2551,6 +2553,10 @@ Playlist:
   Sort By:
     Default: Sjálfgefið
   Playlist Title Unavailable: Titill spilunarlista er ekki tiltækur
+  Season: Þáttaröð
+  All Seasons: Allar þáttaraðir
+  Season Load Failed: Ekki tókst að hlaða þessari þáttaröð.
+  Season Empty: YouTube sýnir enga þætti fyrir þessa þáttaröð. Þeir gætu verið læstir á þínu svæði eða á svæði VPN-tengingarinnar eða milliþjónsins þíns.
 Change Format:
   yt-dlp Error Template: "yt-dlp gat ekki sótt streymið: {error}"
   Local Video File: Staðbundin myndbandsskrá
@@ -2721,6 +2727,7 @@ Tab Organizer:
   Expand Group: Fletta hópi út
   Collapse Group: Fella hóp saman
   Expand Group Label: Fletta {name} út, {count} flipi | Fletta {name} út, {count} flipar
+  Collapse Group Label: Fella {name} saman, {count} flipi | Fella {name} saman, {count} flipar
   Rename Group: Endurnefna {name}
   Change Group Color: Breyta lit á {name}
   Move To Window: Færa í glugga
@@ -3059,7 +3066,6 @@ Downloads:
   Download Stopped Unexpectedly: "Niðurhalið stöðvaðist óvænt."
   Remove File Permanently Warning: "Þetta eyðir „{title}“ varanlega."
   Download: Niðurhal
-  Download Video: Sækja myndband
   Download Playlist: Sækja spilunarlista
   Downloading: Sæki
   Queue: Biðröð

@@ -347,7 +347,6 @@ User Playlists:
   Saved Playlists Refresh Failed: 'Neke spremljene popise za reprodukciju nije bilo moguće osvježiti.'
   Save: "Spremi"
   Edit: "Uredi"
-  This playlist is private or does not exist.: "Ovaj popis za reprodukciju je privatan ili ne postoji."
   Pin to Navigation: "Prikvači na navigaciju"
   Unpin from Navigation: "Otkvači s navigacije"
   Pin to Top: "Prikvači na vrh"
@@ -990,8 +989,6 @@ Settings:
     Minimum Pause Before Rewinding: "Minimalna pauza prije premotavanja"
     Mono Audio: 'Mono zvuk'
     Normalize Loudness: 'Normaliziraj glasnoću'
-    Default Media Format:
-      Default Media Format: 'Standardni format medija'
     Pause on Stream Recovery: "Pauziraj nakon pogrešaka reprodukcije"
     Pause When Muted: "Pauziraj pri utišavanju"
     Buffering:
@@ -1677,6 +1674,7 @@ Settings:
     Import: "Uvezi"
     Export: "Izvezi"
     Import backup formats: "Podržani formati: OpenTubeX (.zip), sigurnosna kopija NewPipea (.zip)"
+    Feeds Skipped: Podcasti i ostali izvori su preskočeni. Da biste ih pratili, uključite RSS izvore u odjeljku Pretplate › RSS izvori, a zatim ondje uvezite datoteku.
   Sync Settings:
     Unsupported Sync Data: 'Nepodržani ili nevažeći šifrirani podaci sinkronizacije'
     Incorrect Privacy Passphrase: 'Netočna pristupna fraza za privatnost ili oštećeni podaci sinkronizacije'
@@ -1913,7 +1911,6 @@ Settings:
     Incorrect Password: Neispravna lozinka
     Unlock: Otključaj
     Unlocking: Otključavanje…
-  Search Settings: Postavke pretraživanja
   No Settings Found: Nisu pronađene postavke
   Experimental Settings:
     Disable Hardware Acceleration: Onemogući hardversko ubrzanje
@@ -2107,6 +2104,7 @@ Profile:
   Use Shared Settings Warning: "{profile} će ponovno koristiti tvoje zajedničke postavke, a postavke koje si promijenio/la za njega bit će izbrisane."
   Profile Could Not Be Saved: "Profil nije moguće spremiti"
 Channel:
+  Subscription settings subscribed elsewhere: 'Postavke pretplate (pretplaćeno u {profiles})'
   Hide Watched: Sakrij pogledane
   All Videos Watched: "Pogledali ste sve ove videozapise. Isključite „Sakrij pogledane” da biste ih prikazali."
   Fewer videos per day: "Manje videozapisa dnevno"
@@ -2572,6 +2570,10 @@ Playlist:
   Sort By:
     Default: Zadano
   Playlist Title Unavailable: Naslov zbirke nije dostupan
+  Season: Sezona
+  All Seasons: Sve sezone
+  Season Load Failed: Ovu sezonu nije bilo moguće učitati.
+  Season Empty: YouTube ne navodi nijednu epizodu ove sezone. Možda su blokirane u vašoj regiji ili u regiji vašeg VPN-a ili proxyja.
 Change Format:
   yt-dlp Error Template: "yt-dlp nije mogao pružiti streamove: {error}"
   Local Video File: Lokalna videodatoteka
@@ -2742,6 +2744,7 @@ Tab Organizer:
   Expand Group: Proširi grupu
   Collapse Group: Sažmi grupu
   Expand Group Label: Proširi {name}, {count} kartica | Proširi {name}, {count} kartice | Proširi {name}, {count} kartica
+  Collapse Group Label: Sažmi {name}, {count} kartica | Sažmi {name}, {count} kartice | Sažmi {name}, {count} kartica
   Rename Group: Preimenuj {name}
   Change Group Color: Promijeni boju grupe {name}
   Move To Window: Premjesti u prozor
@@ -3083,7 +3086,6 @@ Downloads:
   Download Stopped Unexpectedly: "Preuzimanje se neočekivano zaustavilo."
   Remove File Permanently Warning: "Time ćete trajno izbrisati „{title}“."
   Download: Preuzmi
-  Download Video: Preuzmi videozapis
   Download Playlist: Preuzmi popis za reprodukciju
   Downloading: Preuzimanje
   Queue: Red čekanja
@@ -3209,8 +3211,6 @@ Channels:
     Last Upload Oldest: Zadnja objava (najstarija)
 Search Bar:
   Use Suggestion: Upotrijebi prijedlog
-  Open Search Container: Otvori polje za pretraživanje
-  Search: Pretraži
   Video Link: "Video: {title}"
   Channel Link: "Kanal: {title}"
 Theme Discovery:

@@ -1605,6 +1605,7 @@ Settings:
     Import: "Import"
     Export: "Export"
     Import backup formats: "Supported formats: OpenTubeX (.zip), NewPipe backup (.zip)"
+    Feeds Skipped: Podcasts and other feeds were skipped. To follow them, turn on RSS feeds under Subscriptions › RSS feeds, then import the file there.
   Sync Settings:
     Unsupported Sync Data: 'Unsupported or invalid encrypted sync data'
     Incorrect Privacy Passphrase: 'Incorrect privacy passphrase or corrupted sync data'
@@ -1963,6 +1964,7 @@ Profile:
   Use Shared Settings Warning: "{profile} will use your shared settings again, and the settings you changed for it will be deleted."
   Profile Could Not Be Saved: "The profile could not be saved"
 Channel:
+  Subscription settings subscribed elsewhere: 'Subscription settings (subscribed in {profiles})'
   Hide Watched: Hide Watched
   All Videos Watched: "You've watched all of these videos. Turn off Hide Watched to show them."
   Fewer videos per day: "Fewer videos per day"
@@ -2410,6 +2412,10 @@ Playlist:
   Sort By:
     Default: Default
   Playlist Title Unavailable: Playlist title unavailable
+  Season: Season
+  All Seasons: All seasons
+  Season Load Failed: This season could not be loaded.
+  Season Empty: YouTube lists no episodes for this season. They may be blocked in your region or in that of your VPN or proxy.
 Change Format:
   yt-dlp Error Template: "yt-dlp could not provide the streams: {error}"
   Local Video File: Local video file
@@ -2580,6 +2586,7 @@ Tab Organizer:
   Expand Group: Expand group
   Collapse Group: Collapse group
   Expand Group Label: Expand {name}, {count} tab | Expand {name}, {count} tabs
+  Collapse Group Label: Collapse {name}, {count} tab | Collapse {name}, {count} tabs
   Rename Group: Rename {name}
   Change Group Color: Change colour for {name}
   Move To Window: Move to Window
@@ -2913,7 +2920,6 @@ Downloads:
   Download Stopped Unexpectedly: "The download stopped unexpectedly."
   Remove File Permanently Warning: "This will permanently delete \"{title}\"."
   Download: Download
-  Download Video: Download Video
   Download Playlist: Download Playlist
   Downloading: Downloading
   Queue: Queue

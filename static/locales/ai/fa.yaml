@@ -1724,6 +1724,7 @@ Settings:
     Import: "وارد کردن"
     Export: "صادر کردن"
     Import backup formats: "قالب‌های پشتیبانی‌شده: OpenTubeX (.zip)، پشتیبان NewPipe (.zip)"
+    Feeds Skipped: پادکست‌ها و خوراک‌های دیگر نادیده گرفته شدند. برای دنبال کردن آن‌ها، خوراک‌های RSS را در «دنبال کرده ها › خوراک‌های RSS» روشن کنید و سپس پرونده را همان‌جا درون‌ریزی کنید.
   Sync Settings:
     Unsupported Sync Data: 'داده‌های همگام‌سازی رمزنگاری‌شدهٔ پشتیبانی‌نشده یا نامعتبر'
     Incorrect Privacy Passphrase: 'عبارت عبور حریم خصوصی نادرست است یا داده‌های همگام‌سازی خراب شده‌اند'
@@ -2159,6 +2160,7 @@ Profile:
   Use Shared Settings Warning: "{profile} دوباره از تنظیمات مشترک شما استفاده می‌کند و تنظیماتی که برای آن تغییر داده‌اید حذف می‌شوند."
   Profile Could Not Be Saved: "نمایه ذخیره نشد"
 Channel:
+  Subscription settings subscribed elsewhere: 'تنظیمات اشتراک (مشترک در {profiles})'
   Hide Watched: پنهان کردن تماشاشده‌ها
   All Videos Watched: "همه این ویدیوها را تماشا کرده‌اید. برای نمایش آن‌ها «پنهان کردن تماشاشده‌ها» را خاموش کنید."
   Fewer videos per day: "ویدیوی کمتر در روز"
@@ -2632,6 +2634,10 @@ Playlist:
   Sort By:
     Default: پیش‌فرض
   Playlist Title Unavailable: عنوان فهرست پخش در دسترس نیست
+  Season: فصل
+  All Seasons: همه فصل‌ها
+  Season Load Failed: این فصل بارگیری نشد.
+  Season Empty: YouTube هیچ قسمتی برای این فصل نشان نمی‌دهد. ممکن است در منطقهٔ شما یا منطقهٔ VPN یا پراکسی شما مسدود شده باشند.
 Change Format:
   yt-dlp Error Template: "yt-dlp نتوانست جریان‌ها را فراهم کند: {error}"
   Local Video File: فایل ویدیویی محلی
@@ -2803,6 +2809,7 @@ Tab Organizer:
   Expand Group: باز کردن گروه
   Collapse Group: جمع کردن گروه
   Expand Group Label: باز کردن {name}، {count} زبانه | باز کردن {name}، {count} زبانه
+  Collapse Group Label: جمع کردن {name}، {count} زبانه | جمع کردن {name}، {count} زبانه
   Rename Group: تغییر نام {name}
   Change Group Color: تغییر رنگ {name}
   Move To Window: انتقال به پنجره
@@ -3149,7 +3156,6 @@ Downloads:
   Download Stopped Unexpectedly: "دانلود به‌طور غیرمنتظره متوقف شد."
   Remove File Permanently Warning: "این کار «{title}» را برای همیشه حذف می‌کند."
   Download: بارگیری
-  Download Video: بارگیری ویدیو
   Download Playlist: بارگیری فهرست پخش
   Downloading: در حال بارگیری
   Queue: صف

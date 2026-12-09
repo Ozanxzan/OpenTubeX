@@ -1681,6 +1681,7 @@ Settings:
     Import: "Importă"
     Export: "Exportă"
     Import backup formats: "Formate acceptate: OpenTubeX (.zip), copie de rezervă NewPipe (.zip)"
+    Feeds Skipped: Podcasturile și alte fluxuri au fost omise. Pentru a le urmări, activează fluxurile RSS în Abonamente › Fluxuri RSS, apoi importă fișierul acolo.
   Sync Settings:
     Unsupported Sync Data: 'Date de sincronizare criptate neacceptate sau nevalide'
     Incorrect Privacy Passphrase: 'Frază secretă pentru confidențialitate incorectă sau date de sincronizare deteriorate'
@@ -2118,6 +2119,7 @@ Profile:
   Use Shared Settings Warning: "{profile} va folosi din nou setările comune, iar setările pe care le-ai modificat pentru el vor fi șterse."
   Profile Could Not Be Saved: "Profilul nu a putut fi salvat"
 Channel:
+  Subscription settings subscribed elsewhere: 'Setări abonament (abonat în {profiles})'
   Hide Watched: Ascunde vizionatele
   All Videos Watched: "Ai vizionat toate aceste videoclipuri. Dezactivează „Ascunde vizionatele” pentru a le afișa."
   Fewer videos per day: "Mai puține videoclipuri pe zi"
@@ -2585,6 +2587,10 @@ Playlist:
   Sort By:
     Default: Implicit
   Playlist Title Unavailable: Titlul listei de redare nu este disponibil
+  Season: Sezon
+  All Seasons: Toate sezoanele
+  Season Load Failed: Acest sezon nu a putut fi încărcat.
+  Season Empty: YouTube nu afișează niciun episod pentru acest sezon. Este posibil să fie blocate în regiunea ta sau în cea a VPN-ului ori proxy-ului tău.
 Change Format:
   yt-dlp Error Template: "yt-dlp nu a putut furniza fluxurile: {error}"
   Local Video File: Fișier video local
@@ -2756,6 +2762,7 @@ Tab Organizer:
   Expand Group: Extinde grupul
   Collapse Group: Restrânge grupul
   Expand Group Label: Extinde {name}, {count} filă | Extinde {name}, {count} file | Extinde {name}, {count} de file
+  Collapse Group Label: Restrânge {name}, {count} filă | Restrânge {name}, {count} file | Restrânge {name}, {count} de file
   Rename Group: Redenumește {name}
   Change Group Color: Schimbă culoarea pentru {name}
   Move To Window: Mută în fereastră
@@ -3102,7 +3109,6 @@ Downloads:
   Download Stopped Unexpectedly: "Descărcarea s-a oprit în mod neașteptat."
   Remove File Permanently Warning: "Aceasta va șterge definitiv „{title}”."
   Download: Descarcă
-  Download Video: Descarcă videoclipul
   Download Playlist: Descarcă playlistul
   Downloading: Se descarcă
   Queue: Coadă

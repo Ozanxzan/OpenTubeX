@@ -1721,6 +1721,7 @@ Settings:
     Import: "Importi"
     Export: "Eksporti"
     Import backup formats: "Subtenataj formoj: OpenTubeX (.zip), savkopio de NewPipe (.zip)"
+    Feeds Skipped: Podkastoj kaj aliaj fluoj estis preterlasitaj. Por sekvi ilin, ŝaltu RSS-fluojn en Abonoj › RSS-fluoj, kaj poste importu la dosieron tie.
   Sync Settings:
     Unsupported Sync Data: 'Nesubtenataj aŭ nevalidaj ĉifritaj sinkronigaj datumoj'
     Incorrect Privacy Passphrase: 'Malĝusta privateca pasfrazo aŭ difektitaj sinkronigaj datumoj'
@@ -2148,6 +2149,7 @@ Profile:
   Use Shared Settings Warning: "{profile} denove uzos viajn komunajn agordojn, kaj la agordoj, kiujn vi ŝanĝis por ĝi, estos forigitaj."
   Profile Could Not Be Saved: "La profilo ne povis esti konservita"
 Channel:
+  Subscription settings subscribed elsewhere: 'Agordoj de abono (abonita en {profiles})'
   Hide Watched: Kaŝi spektitajn
   All Videos Watched: "Vi spektis ĉiujn ĉi tiujn videojn. Malŝaltu „Kaŝi spektitajn“ por montri ilin."
   Fewer videos per day: "Malpli da videaĵoj tage"
@@ -2602,6 +2604,10 @@ Playlist:
   Sort By:
     Default: Defaŭlta
   Playlist Title Unavailable: Ludlista titolo ne disponeblas
+  Season: Sezono
+  All Seasons: Ĉiuj sezonoj
+  Season Load Failed: Ne eblis ŝargi ĉi tiun sezonon.
+  Season Empty: YouTube listigas neniujn epizodojn por ĉi tiu sezono. Eble ili estas blokitaj en via regiono aŭ en tiu de via VPN aŭ prokurilo.
 Change Format:
   yt-dlp Error Template: 'yt-dlp ne povis provizi la fluojn: {error}'
   Local Video File: Loka videodosiero
@@ -2772,6 +2778,7 @@ Tab Organizer:
   Expand Group: Malfaldi grupon
   Collapse Group: Faldi grupon
   Expand Group Label: Malfaldi {name}, {count} langeto | Malfaldi {name}, {count} langetoj
+  Collapse Group Label: Faldi {name}, {count} langeto | Faldi {name}, {count} langetoj
   Rename Group: Renomi {name}
   Change Group Color: Ŝanĝi koloron de {name}
   Move To Window: Movi al fenestro
@@ -3123,7 +3130,6 @@ Downloads:
   Download Stopped Unexpectedly: "La elŝuto neatendite haltis."
   Remove File Permanently Warning: Tio ĉi definitive forigos "{title}".
   Download: Elŝuti
-  Download Video: Elŝuti videaĵon
   Download Playlist: Elŝuti ludliston
   Downloading: Elŝutado
   Queue: Vico

@@ -1669,6 +1669,7 @@ Settings:
     Import: "Enporzhiañ"
     Export: "Ezporzhiañ"
     Import backup formats: "Mentrezhioù skoret: OpenTubeX (.zip), gwaredadenn NewPipe (.zip)"
+    Feeds Skipped: Lammet eo bet ar podkastoù hag ar gwazhioù all. Evit o heuliañ, gweredekait ar gwazhioù RSS e Koumanantoù › Gwazhioù RSS, ha goude enporzhiit ar restr eno.
   Sync Settings:
     Unsupported Sync Data: 'Roadennoù goubredañ enrineget direizh pe n’int ket skoret'
     Incorrect Privacy Passphrase: 'Lavarenn-dremen brevezded fall pe roadennoù goubredañ breinet'
@@ -2093,6 +2094,7 @@ Profile:
   Use Shared Settings Warning: "{profile} a implijo en-dro hoc'h arventennoù rannet, hag an arventennoù kemmet ganeoc'h evitañ a vo dilamet."
   Profile Could Not Be Saved: "N'eus ket bet gallet enrollañ ar profil"
 Channel:
+  Subscription settings subscribed elsewhere: 'Arventennoù ar c’houmanant (koumanantet e {profiles})'
   Hide Watched: Kuzhat ar re sellet
   All Videos Watched: "Sellet ho peus ouzh an holl videoioù-mañ. Diweredekait « Kuzhat ar re sellet » evit o diskouez."
   Fewer videos per day: "Nebeutoc’h a videoioù dre zevezh"
@@ -2546,6 +2548,10 @@ Playlist:
   Sort By:
     Default: Dre ziouer
   Playlist Title Unavailable: N'eo ket hegerz titl ar roll-videoioù
+  Season: Prantad
+  All Seasons: An holl brantadoù
+  Season Load Failed: N'eus ket bet gallet kargañ ar prantad-mañ.
+  Season Empty: "YouTube ne ziskouez rann ebet evit ar c'houlz-mañ. Marteze int stanket en ho rannvro pe e hini ho VPN pe ho proksi."
 Change Format:
   yt-dlp Error Template: "N’en deus ket gallet yt-dlp pourchas al lanvioù: {error}"
   Local Video File: "Restr video lec'hel"
@@ -2716,6 +2722,7 @@ Tab Organizer:
   Expand Group: "Astenn ar strollad"
   Collapse Group: "Bihanaat ar strollad"
   Expand Group Label: "Astenn {name}, {count} ivinell | Astenn {name}, {count} ivinell | Astenn {name}, {count} ivinell | Astenn {name}, {count} ivinell | Astenn {name}, {count} ivinell"
+  Collapse Group Label: "Bihanaat {name}, {count} ivinell | Bihanaat {name}, {count} ivinell | Bihanaat {name}, {count} ivinell | Bihanaat {name}, {count} ivinell | Bihanaat {name}, {count} ivinell"
   Rename Group: "Adenvel {name}"
   Change Group Color: "Kemmañ liv {name}"
   Move To Window: "Dilec'hiañ d'ur prenestr"
@@ -3054,7 +3061,6 @@ Downloads:
   Download Stopped Unexpectedly: "Paouezet eo ar pellgargañ dic’hortoz."
   Remove File Permanently Warning: "Diverket e vo \"{title}\" da vat."
   Download: "Pellgargañ"
-  Download Video: "Pellgargañ ar video"
   Download Playlist: "Pellgargañ ar roll-videoioù"
   Downloading: "O pellgargañ"
   Queue: "Lost"

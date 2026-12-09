@@ -1668,6 +1668,7 @@ Settings:
     Import: "Importa"
     Export: "Esporta"
     Import backup formats: "Formati supportati: OpenTubeX (.zip), backup di NewPipe (.zip)"
+    Feeds Skipped: I podcast e gli altri feed sono stati saltati. Per seguirli, attiva i feed RSS in Iscrizioni › Feed RSS, quindi importa lì il file.
   Sync Settings:
     Unsupported Sync Data: 'Dati di sincronizzazione crittografati non supportati o non validi'
     Incorrect Privacy Passphrase: 'Frase segreta per la privacy errata o dati di sincronizzazione danneggiati'
@@ -2091,6 +2092,7 @@ Profile:
   Use Shared Settings Warning: "{profile} userà di nuovo le impostazioni condivise e le impostazioni che hai modificato per lui verranno eliminate."
   Profile Could Not Be Saved: "Impossibile salvare il profilo"
 Channel:
+  Subscription settings subscribed elsewhere: 'Impostazioni iscrizione (iscritto in {profiles})'
   Hide Watched: Nascondi già visti
   All Videos Watched: "Hai guardato tutti questi video. Disattiva «Nascondi già visti» per mostrarli."
   Fewer videos per day: "Meno video al giorno"
@@ -2535,6 +2537,10 @@ Playlist:
   Sort By:
     Default: Predefinito
   Playlist Title Unavailable: Titolo della playlist non disponibile
+  Season: Stagione
+  All Seasons: Tutte le stagioni
+  Season Load Failed: Impossibile caricare questa stagione.
+  Season Empty: YouTube non mostra episodi per questa stagione. Potrebbero essere bloccati nella tua area geografica o in quella della tua VPN o del tuo proxy.
 Change Format:
   yt-dlp Error Template: "yt-dlp non ha potuto fornire i flussi: {error}"
   Local Video File: File video locale
@@ -2705,6 +2711,7 @@ Tab Organizer:
   Expand Group: Espandi gruppo
   Collapse Group: Comprimi gruppo
   Expand Group Label: Espandi {name}, {count} scheda | Espandi {name}, {count} schede | Espandi {name}, {count} schede
+  Collapse Group Label: Comprimi {name}, {count} scheda | Comprimi {name}, {count} schede | Comprimi {name}, {count} schede
   Rename Group: Rinomina {name}
   Change Group Color: Cambia colore di {name}
   Move To Window: Sposta nella finestra
@@ -3043,7 +3050,6 @@ Downloads:
   Download Stopped Unexpectedly: "Il download si è interrotto inaspettatamente."
   Remove File Permanently Warning: "Questa operazione eliminerà definitivamente \"{title}\"."
   Download: Scarica
-  Download Video: Scarica video
   Download Playlist: Scarica playlist
   Downloading: Download in corso
   Queue: Coda

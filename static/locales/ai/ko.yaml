@@ -1909,6 +1909,7 @@ Settings:
     Import: "가져오기"
     Export: "내보내기"
     Import backup formats: "지원 형식: OpenTubeX (.zip), NewPipe 백업 (.zip)"
+    Feeds Skipped: "팟캐스트와 기타 피드는 건너뛰었습니다. 팔로우하려면 '구독 › RSS 피드'에서 RSS 피드를 켠 다음 그곳에서 파일을 가져오세요."
   Sync Settings:
     Unsupported Sync Data: '지원되지 않거나 잘못된 암호화 동기화 데이터'
     Incorrect Privacy Passphrase: '개인 정보 암호문이 올바르지 않거나 동기화 데이터가 손상되었습니다'
@@ -2359,6 +2360,7 @@ Profile:
   Use Shared Settings Warning: "{profile}은(는) 다시 공유 설정을 사용하며, 이 프로필에 대해 변경한 설정은 삭제됩니다."
   Profile Could Not Be Saved: "프로필을 저장할 수 없습니다"
 Channel:
+  Subscription settings subscribed elsewhere: '구독 설정({profiles}에서 구독 중)'
   Hide Watched: 시청한 동영상 숨기기
   All Videos Watched: "이 동영상을 모두 시청했습니다. 표시하려면 \"시청한 동영상 숨기기\"를 끄세요."
   Fewer videos per day: "일일 동영상 수 줄이기"
@@ -2910,6 +2912,10 @@ Playlist:
   Add Playlist to Queue: "재생목록을 대기열에 추가"
   Playlist Added to Queue: "재생목록을 대기열에 추가했습니다"
   Playlist Title Unavailable: 재생 목록 제목을 확인할 수 없습니다
+  Season: 시즌
+  All Seasons: 모든 시즌
+  Season Load Failed: 이 시즌을 불러올 수 없습니다.
+  Season Empty: YouTube에 이 시즌의 에피소드가 표시되지 않습니다. 사용자의 지역이나 VPN 또는 프록시의 지역에서 차단되었을 수 있습니다.
 Change Format:
   yt-dlp Error Template: "yt-dlp에서 스트림을 가져오지 못했습니다: {error}"
   Local Video File: 로컬 동영상 파일
@@ -3082,6 +3088,7 @@ Tab Organizer:
   Expand Group: 그룹 펼치기
   Collapse Group: 그룹 접기
   Expand Group Label: '{name} 펼치기, 탭 {count}개'
+  Collapse Group Label: '{name} 접기, 탭 {count}개'
   Rename Group: '{name} 이름 바꾸기'
   Change Group Color: '{name} 색상 변경'
   Move To Window: 창으로 이동
@@ -3508,7 +3515,6 @@ Downloads:
   Download Stopped Unexpectedly: "다운로드가 예기치 않게 중지되었습니다."
   Remove File Permanently Warning: "\"{title}\"을(를) 영구적으로 삭제합니다."
   Download: 다운로드
-  Download Video: 동영상 다운로드
   Download Playlist: 재생목록 다운로드
   Downloading: 다운로드 중
   Queue: 대기열

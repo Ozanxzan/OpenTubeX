@@ -1668,6 +1668,7 @@ Settings:
     Import: "インポート"
     Export: "エクスポート"
     Import backup formats: "対応形式: OpenTubeX（.zip）、NewPipeバックアップ（.zip）"
+    Feeds Skipped: ポッドキャストやその他のフィードはスキップされました。フォローするには、「登録チャンネル › RSS フィード」で RSS フィードをオンにしてから、そこでファイルをインポートしてください。
   Sync Settings:
     Unsupported Sync Data: 'サポートされていないか無効な暗号化同期データです'
     Incorrect Privacy Passphrase: 'プライバシーパスフレーズが正しくないか、同期データが破損しています'
@@ -2091,6 +2092,7 @@ Profile:
   Use Shared Settings Warning: "{profile} は再び共有設定を使用し、このプロフィール用に変更した設定は削除されます。"
   Profile Could Not Be Saved: "プロフィールを保存できませんでした"
 Channel:
+  Subscription settings subscribed elsewhere: '登録設定（{profiles} で登録済み）'
   Hide Watched: 視聴済みを非表示
   All Videos Watched: "これらの動画はすべて視聴済みです。表示するには「視聴済みを非表示」をオフにしてください。"
   Fewer videos per day: "1日あたりの動画数を減らす"
@@ -2535,6 +2537,10 @@ Playlist:
   Sort By:
     Default: デフォルト
   Playlist Title Unavailable: 再生リストのタイトルを取得できません
+  Season: シーズン
+  All Seasons: すべてのシーズン
+  Season Load Failed: このシーズンを読み込めませんでした。
+  Season Empty: YouTube にはこのシーズンのエピソードが表示されていません。お住まいの地域、または VPN やプロキシの地域でブロックされている可能性があります。
 Change Format:
   yt-dlp Error Template: "yt-dlpでストリームを取得できませんでした: {error}"
   Local Video File: ローカル動画ファイル
@@ -2705,6 +2711,7 @@ Tab Organizer:
   Expand Group: グループを展開
   Collapse Group: グループを折りたたむ
   Expand Group Label: '{name}を展開、{count}個のタブ'
+  Collapse Group Label: '{name}を折りたたむ、{count}個のタブ'
   Rename Group: '{name}の名前を変更'
   Change Group Color: '{name}の色を変更'
   Move To Window: ウィンドウに移動
@@ -3043,7 +3050,6 @@ Downloads:
   Download Stopped Unexpectedly: "ダウンロードが予期せず停止しました。"
   Remove File Permanently Warning: "「{title}」を完全に削除します。"
   Download: ダウンロード
-  Download Video: 動画をダウンロード
   Download Playlist: プレイリストをダウンロード
   Downloading: ダウンロード中
   Queue: キュー

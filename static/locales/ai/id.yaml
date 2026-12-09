@@ -1669,6 +1669,7 @@ Settings:
     Import: "Impor"
     Export: "Ekspor"
     Import backup formats: "Format yang didukung: OpenTubeX (.zip), cadangan NewPipe (.zip)"
+    Feeds Skipped: Podcast dan umpan lainnya dilewati. Untuk mengikutinya, aktifkan umpan RSS di Langganan › Umpan RSS, lalu impor file di sana.
   Sync Settings:
     Unsupported Sync Data: 'Data sinkronisasi terenkripsi tidak didukung atau tidak valid'
     Incorrect Privacy Passphrase: 'Frasa sandi privasi salah atau data sinkronisasi rusak'
@@ -2092,6 +2093,7 @@ Profile:
   Use Shared Settings Warning: "{profile} akan kembali menggunakan pengaturan bersama Anda, dan pengaturan yang Anda ubah untuknya akan dihapus."
   Profile Could Not Be Saved: "Profil tidak dapat disimpan"
 Channel:
+  Subscription settings subscribed elsewhere: 'Pengaturan langganan (berlangganan di {profiles})'
   Hide Watched: Sembunyikan yang sudah ditonton
   All Videos Watched: "Anda sudah menonton semua video ini. Matikan “Sembunyikan yang sudah ditonton” untuk menampilkannya."
   Fewer videos per day: "Lebih sedikit video per hari"
@@ -2551,6 +2553,10 @@ Playlist:
   Sort By:
     Default: Default
   Playlist Title Unavailable: Judul daftar putar tidak tersedia
+  Season: Musim
+  All Seasons: Semua musim
+  Season Load Failed: Musim ini tidak dapat dimuat.
+  Season Empty: YouTube tidak menampilkan episode untuk musim ini. Episode mungkin diblokir di wilayah Anda atau di wilayah VPN atau proksi Anda.
 Change Format:
   yt-dlp Error Template: "yt-dlp tidak dapat menyediakan stream: {error}"
   Local Video File: Berkas video lokal
@@ -2721,6 +2727,7 @@ Tab Organizer:
   Expand Group: Bentangkan grup
   Collapse Group: Ciutkan grup
   Expand Group Label: Bentangkan {name}, {count} tab
+  Collapse Group Label: Ciutkan {name}, {count} tab
   Rename Group: Ubah nama {name}
   Change Group Color: Ubah warna {name}
   Move To Window: Pindahkan ke Jendela
@@ -3059,7 +3066,6 @@ Downloads:
   Download Stopped Unexpectedly: "Unduhan berhenti secara tidak terduga."
   Remove File Permanently Warning: "Ini akan menghapus \"{title}\" secara permanen."
   Download: Unduh
-  Download Video: Unduh Video
   Download Playlist: Unduh Daftar Putar
   Downloading: Mengunduh
   Queue: Antrean

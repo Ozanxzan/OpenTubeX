@@ -47,7 +47,7 @@ async function expectActionsFitPlayer(player) {
 
 /**
  * Reads the queue dock header, which must stay one row with every shown part
- * inside it. Its clear label hides before the count.
+ * inside it. Its icon hides first, then the clear label, then the count.
  */
 function readQueueHeader(queue) {
   return queue.locator('.queueHeader').evaluate(element => {
@@ -56,6 +56,7 @@ function readQueueHeader(queue) {
     const label = element.querySelector('.queueLabel')
     const text = document.createRange()
     text.selectNodeContents(label)
+    const icon = element.querySelector('.queueTitleIcon').checkVisibility()
     const clearLabel = element.querySelector('.clearQueueLabel').checkVisibility()
     const count = element.querySelector('.queueCount').checkVisibility()
     const parts = [...element.querySelectorAll('.queueTitle, .queueCount, .queueHeaderAction, .fullscreenDockClose')]
@@ -65,8 +66,9 @@ function readQueueHeader(queue) {
         return bounds.left >= header.left - 1 && bounds.right <= header.right + 1 &&
           Math.abs(bounds.top + bounds.height / 2 - center) <= 1
       }),
-      hideOrder: !clearLabel || count,
+      hideOrder: (!icon || clearLabel) && (!clearLabel || count),
       titleTruncated: text.getBoundingClientRect().width - label.getBoundingClientRect().width >= 0.001,
+      icon,
       clearLabel,
       count,
     }
@@ -138,7 +140,7 @@ for (const { uiScale, iconPack, colorScheme } of [
       await page.getByRole('button', { name: 'Add action', exact: true }).click()
       const menu = page.getByRole('menu', { name: 'Add action', exact: true })
       await expect(menu.getByRole('menuitem')).toHaveCount(2)
-      await menu.getByRole('menuitem', { name: 'Download Video', exact: true }).click()
+      await menu.getByRole('menuitem', { name: 'Download', exact: true }).click()
       await menu.getByRole('menuitem', { name: 'Recommended videos', exact: true }).click()
       await page.locator('.settingsCloseButton').click()
 
@@ -204,17 +206,17 @@ for (const { uiScale, iconPack, colorScheme } of [
         await captureDocks('scrolling-actions')
         await scrollToBottom(actions)
         await watch.evaluate(component => { component.proxy.$store.commit('setEnableDownloads', false) })
-        await expect(actions.getByRole('button', { name: 'Download Video', exact: true })).toHaveCount(0)
+        await expect(actions.getByRole('button', { name: 'Download', exact: true })).toHaveCount(0)
         await expectValidScroll(actions, '.fullscreenActionsContent')
         await watch.evaluate(component => { component.proxy.$store.commit('setEnableDownloads', true) })
-        await expect(actions.getByRole('button', { name: 'Download Video', exact: true })).toBeVisible()
+        await expect(actions.getByRole('button', { name: 'Download', exact: true })).toBeVisible()
         await scrollToBottom(actions)
         const selectedActions = await watch.evaluate(component => component.proxy.$store.getters.getFullscreenActions)
         await watch.evaluate(component => component.proxy.$store.dispatch('updateFullscreenActions', ['queue', 'share']))
         await expect(actions.locator('.fullscreenActionsContent > *')).toHaveCount(2)
         await expectValidScroll(actions, '.fullscreenActionsContent')
         await watch.evaluate((component, value) => component.proxy.$store.dispatch('updateFullscreenActions', value), selectedActions)
-        await expect(actions.getByRole('button', { name: 'Download Video', exact: true })).toBeVisible()
+        await expect(actions.getByRole('button', { name: 'Download', exact: true })).toBeVisible()
         await scrollToBottom(actions)
         await setWindowSize(app, page, { width: 480, height: 400 })
         await expectValidScroll(actions, '.fullscreenActionsContent')
@@ -394,19 +396,19 @@ for (const { uiScale, iconPack, colorScheme } of [
         await setWindowSize(app, page, { width: 1450, height: 950 })
         await expectValidScroll(actions, '.fullscreenActionsContent')
 
-        await actions.getByRole('button', { name: 'Download Video', exact: true }).click()
+        await actions.getByRole('button', { name: 'Download', exact: true }).click()
         const download = player.locator('.downloadPromptCard')
         await expect(download).toBeVisible()
         await expect(download.locator('.downloadVideoTitle')).toHaveText('Me at the zoo')
         await clickInFullscreen(download.getByRole('button', { name: 'Cancel', exact: true }))
         await setPlayerFullscreen(page, false)
-        await page.locator('.watchVideoInfo').getByRole('button', { name: 'Download Video', exact: true }).click()
+        await page.locator('.watchVideoInfo').getByRole('button', { name: 'Download', exact: true }).click()
         await page.getByRole('menuitem', { name: 'Customize…', exact: true }).click()
         await expect(page.locator('.downloadPromptCard')).toBeVisible()
         await page.locator('.downloadPromptCard').getByRole('button', { name: 'Cancel', exact: true }).click()
         await watch.evaluate(component => { component.proxy.$store.commit('setEnableDownloads', false) })
         await setPlayerFullscreen(page, true)
-        await expect(actions.getByRole('button', { name: 'Download Video', exact: true })).toHaveCount(0)
+        await expect(actions.getByRole('button', { name: 'Download', exact: true })).toHaveCount(0)
       } finally {
         await watch.dispose()
       }
@@ -499,7 +501,7 @@ for (const { uiScale, iconPack, colorScheme } of [
 test.describe('fullscreen queue header', () => {
   test.use({ seed: { settings: { videoPlaybackEngine: 'built-in', ytDlpPlaybackEngineDefaultMigration: true } } })
 
-  test('hides the clear label, then the count, to stay one row', { tag: '@scale' }, async ({ app, page, uiScale }) => {
+  test('hides the icon, then the clear label, then the count, to stay one row', { tag: '@scale' }, async ({ app, page, uiScale }) => {
     await mockPlayableWatchPage(app, page)
     const video = await openMockedVideo(page)
     await page.evaluate(() => {
@@ -521,7 +523,7 @@ test.describe('fullscreen queue header', () => {
       const queue = player.locator('.fullscreenQueueOverlay.open')
       await expect(queue).toBeVisible()
       await expect.poll(() => readQueueHeader(queue)).toEqual({
-        oneRow: true, hideOrder: true, titleTruncated: false, clearLabel: true, count: true
+        oneRow: true, hideOrder: true, titleTruncated: false, icon: true, clearLabel: true, count: true
       })
 
       // The narrowest landscape dock keeps the title by dropping the clear label.
@@ -539,7 +541,7 @@ test.describe('fullscreen queue header', () => {
       }
 
       // Hiding the save action leaves room for the count again.
-      await setWindowSize(app, page, { width: Math.round(760 * uiScale / 100), height: 440 })
+      await setWindowSize(app, page, { width: Math.round(680 * uiScale / 100), height: 440 })
       await expect.poll(() => readQueueHeader(queue)).toMatchObject({ clearLabel: false, count: false })
       await page.evaluate(() => window.$store.dispatch('updateHidePlaylists', true))
       await expect.poll(() => readQueueHeader(queue)).toMatchObject({ oneRow: true, titleTruncated: false, count: true })

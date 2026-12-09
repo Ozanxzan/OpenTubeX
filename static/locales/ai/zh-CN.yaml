@@ -1668,6 +1668,7 @@ Settings:
     Import: "导入"
     Export: "导出"
     Import backup formats: 支持的格式：OpenTubeX (.zip)、NewPipe 备份 (.zip)
+    Feeds Skipped: 已跳过播客和其他订阅源。如需关注它们，请在“订阅 › RSS 订阅源”中开启 RSS 订阅源，然后在那里导入此文件。
   Sync Settings:
     Unsupported Sync Data: '不支持或无效的加密同步数据'
     Incorrect Privacy Passphrase: '隐私口令不正确或同步数据已损坏'
@@ -2091,6 +2092,7 @@ Profile:
   Use Shared Settings Warning: "{profile} 将重新使用你的共享设置，你为其更改的设置将被删除。"
   Profile Could Not Be Saved: "无法保存个人资料"
 Channel:
+  Subscription settings subscribed elsewhere: '订阅设置（已在 {profiles} 中订阅）'
   Hide Watched: 隐藏已观看
   All Videos Watched: "这些视频你都看过了。关闭“隐藏已观看”即可显示。"
   Fewer videos per day: "减少每日视频数"
@@ -2535,6 +2537,10 @@ Playlist:
   Sort By:
     Default: 默认
   Playlist Title Unavailable: 播放列表标题不可用
+  Season: 季
+  All Seasons: 所有季
+  Season Load Failed: 无法加载这一季。
+  Season Empty: YouTube 未列出本季的任何剧集。这些剧集可能在你所在的地区，或你的 VPN 或代理所在的地区被屏蔽。
 Change Format:
   yt-dlp Error Template: "yt-dlp 无法提供流：{error}"
   Local Video File: 本地视频文件
@@ -2705,6 +2711,7 @@ Tab Organizer:
   Expand Group: 展开组
   Collapse Group: 折叠组
   Expand Group Label: 展开 {name}，其中有 {count} 个标签页
+  Collapse Group Label: 折叠 {name}，其中有 {count} 个标签页
   Rename Group: 重命名 {name}
   Change Group Color: 更改 {name} 的颜色
   Move To Window: 移至窗口
@@ -3043,7 +3050,6 @@ Downloads:
   Download Stopped Unexpectedly: "下载意外停止。"
   Remove File Permanently Warning: "这将永久删除“{title}”。"
   Download: 下载
-  Download Video: 下载视频
   Download Playlist: 下载播放列表
   Downloading: 正在下载
   Queue: 队列

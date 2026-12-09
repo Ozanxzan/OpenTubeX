@@ -1710,6 +1710,7 @@ Settings:
     Import: "Увези"
     Export: "Извези"
     Import backup formats: "Подржани формати: OpenTubeX (.zip), NewPipe резервна копија (.zip)"
+    Feeds Skipped: Подкасти и други фидови су прескочени. Да бисте их пратили, укључите RSS фидове у одељку Праћења › RSS фидови, а затим тамо увезите датотеку.
   Sync Settings:
     Unsupported Sync Data: 'Неподржани или неважећи шифровани подаци синхронизације'
     Incorrect Privacy Passphrase: 'Нетачна тајна фраза за приватност или оштећени подаци синхронизације'
@@ -2147,6 +2148,7 @@ Profile:
   Use Shared Settings Warning: "{profile} ће поново користити ваша заједничка подешавања, а подешавања која сте променили за њега биће обрисана."
   Profile Could Not Be Saved: "Профил није могао да се сачува"
 Channel:
+  Subscription settings subscribed elsewhere: 'Подешавања претплате (претплаћено у {profiles})'
   Hide Watched: Сакриј одгледане
   All Videos Watched: "Одгледали сте све ове видео снимке. Искључите „Сакриј одгледане” да бисте их приказали."
   Fewer videos per day: "Мање видео-снимака дневно"
@@ -2614,6 +2616,10 @@ Playlist:
   Sort By:
     Default: Подразумевано
   Playlist Title Unavailable: Наслов плејлисте није доступан
+  Season: Сезона
+  All Seasons: Све сезоне
+  Season Load Failed: Ову сезону није могуће учитати.
+  Season Empty: YouTube не приказује ниједну епизоду ове сезоне. Можда су блокиране у вашем региону или у региону вашег VPN-а или проксија.
 Change Format:
   yt-dlp Error Template: "yt-dlp није могао да обезбеди стримове: {error}"
   Local Video File: Локална видео-датотека
@@ -2785,6 +2791,7 @@ Tab Organizer:
   Expand Group: Прошири групу
   Collapse Group: Скупи групу
   Expand Group Label: Прошири {name}, {count} картица | Прошири {name}, {count} картице | Прошири {name}, {count} картица
+  Collapse Group Label: Скупи {name}, {count} картица | Скупи {name}, {count} картице | Скупи {name}, {count} картица
   Rename Group: Преименуј {name}
   Change Group Color: Промени боју за {name}
   Move To Window: Премести у прозор
@@ -3131,7 +3138,6 @@ Downloads:
   Download Stopped Unexpectedly: "Преузимање се неочекивано зауставило."
   Remove File Permanently Warning: "Ово ће трајно избрисати „{title}“."
   Download: Преузми
-  Download Video: Преузми видео-снимак
   Download Playlist: Преузми листу за репродукцију
   Downloading: Преузимање
   Queue: Ред

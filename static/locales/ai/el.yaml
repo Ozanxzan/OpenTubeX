@@ -1670,6 +1670,7 @@ Settings:
     Import: "Εισαγωγή"
     Export: "Εξαγωγή"
     Import backup formats: "Υποστηριζόμενες μορφές: OpenTubeX (.zip), αντίγραφο ασφαλείας NewPipe (.zip)"
+    Feeds Skipped: Τα podcast και οι άλλες ροές παραλείφθηκαν. Για να τα παρακολουθείτε, ενεργοποιήστε τις ροές RSS στην ενότητα «Συνδρομές › Ροές RSS» και, στη συνέχεια, εισαγάγετε το αρχείο εκεί.
   Sync Settings:
     Unsupported Sync Data: 'Μη υποστηριζόμενα ή μη έγκυρα κρυπτογραφημένα δεδομένα συγχρονισμού'
     Incorrect Privacy Passphrase: 'Λανθασμένο συνθηματικό απορρήτου ή κατεστραμμένα δεδομένα συγχρονισμού'
@@ -2101,6 +2102,7 @@ Profile:
   Use Shared Settings Warning: "Το {profile} θα χρησιμοποιεί ξανά τις κοινές σας ρυθμίσεις και οι ρυθμίσεις που αλλάξατε για αυτό θα διαγραφούν."
   Profile Could Not Be Saved: "Δεν ήταν δυνατή η αποθήκευση του προφίλ"
 Channel:
+  Subscription settings subscribed elsewhere: 'Ρυθμίσεις συνδρομής (εγγεγραμμένο σε {profiles})'
   Hide Watched: Απόκρυψη προβεβλημένων
   All Videos Watched: "Έχετε παρακολουθήσει όλα αυτά τα βίντεο. Απενεργοποιήστε την «Απόκρυψη προβεβλημένων» για να εμφανιστούν."
   Fewer videos per day: "Λιγότερα βίντεο ανά ημέρα"
@@ -2551,6 +2553,10 @@ Playlist:
   Sort By:
     Default: Προεπιλογή
   Playlist Title Unavailable: Ο τίτλος της λίστας αναπαραγωγής δεν είναι διαθέσιμος
+  Season: Σεζόν
+  All Seasons: Όλες οι σεζόν
+  Season Load Failed: Δεν ήταν δυνατή η φόρτωση αυτής της σεζόν.
+  Season Empty: Το YouTube δεν εμφανίζει επεισόδια για αυτή τη σεζόν. Ίσως είναι αποκλεισμένα στην περιοχή σας ή στην περιοχή του VPN ή του διακομιστή μεσολάβησης που χρησιμοποιείτε.
 Change Format:
   yt-dlp Error Template: "Το yt-dlp δεν μπόρεσε να παρέχει τις ροές: {error}"
   Local Video File: Τοπικό αρχείο βίντεο
@@ -2721,6 +2727,7 @@ Tab Organizer:
   Expand Group: Ανάπτυξη ομάδας
   Collapse Group: Σύμπτυξη ομάδας
   Expand Group Label: Ανάπτυξη {name}, {count} καρτέλα | Ανάπτυξη {name}, {count} καρτέλες
+  Collapse Group Label: Σύμπτυξη {name}, {count} καρτέλα | Σύμπτυξη {name}, {count} καρτέλες
   Rename Group: Μετονομασία {name}
   Change Group Color: Αλλαγή χρώματος για {name}
   Move To Window: Μετακίνηση σε παράθυρο
@@ -3059,7 +3066,6 @@ Downloads:
   Download Stopped Unexpectedly: "Η λήψη σταμάτησε απροσδόκητα."
   Remove File Permanently Warning: "Αυτό θα διαγράψει οριστικά το «{title}»."
   Download: Λήψη
-  Download Video: Λήψη βίντεο
   Download Playlist: Λήψη λίστας αναπαραγωγής
   Downloading: Γίνεται λήψη
   Queue: Ουρά

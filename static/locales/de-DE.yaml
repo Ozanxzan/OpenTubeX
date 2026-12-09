@@ -1776,6 +1776,7 @@ Settings:
     Invalid history file: Ungültige Verlaufsdatei
     Invalid JSON row, skipping item: Ungültiges JSON in Zeile {row}, Eintrag wird übersprungen
     Invalid subscriptions file: Ungültige Abo-Datei
+    Feeds Skipped: Podcasts und andere Feeds wurden übersprungen. Um ihnen zu folgen, aktiviere RSS-Feeds unter Abos › RSS-Feeds und importiere die Datei dort.
     Subscription cache file: Diese Datei speichert nur die Videos deiner Abos zwischen, nicht die Kanäle. Wähle stattdessen profiles.db oder einen Abo-Export.
     Not a NewPipe backup: Diese ZIP-Datei ist kein NewPipe-Backup.
     All subscriptions and profiles have been successfully imported: Alle Abos und Profile wurden erfolgreich importiert
@@ -2654,6 +2655,7 @@ About:
   Matrix: Matrix
 Channel:
   Subscription settings: Abo-Einstellungen
+  Subscription settings subscribed elsewhere: 'Abo-Einstellungen (abonniert in {profiles})'
   Failed to save subscription settings: Kanaleinstellungen konnten nicht gespeichert werden
   Videos per day: Videos pro Tag
   Use global setting: Globale Einstellung verwenden
@@ -3292,6 +3294,10 @@ Playlist:
   Playlist Preload Partial: '{preloaded} von {requested} Videos wurden vorgeladen. {failed} konnten nicht vorgeladen werden.'
   Playlist Preload Pagination Failed: Die vollständige Playlist konnte nicht geladen werden. Das Vorladen wurde abgebrochen.
   Sort Loading Progress: 'Videos zum Sortieren werden geladen: {loaded} von {total}'
+  Season: Staffel
+  All Seasons: Alle Staffeln
+  Season Load Failed: Diese Staffel konnte nicht geladen werden.
+  Season Empty: YouTube listet für diese Staffel keine Folgen auf. Sie sind möglicherweise in deiner Region oder in der deines VPNs oder Proxys gesperrt.
   Last Updated On: Zuletzt aktualisiert am
   Playlist: Playlist
   Playlist Title Unavailable: Playlist-Titel nicht verfügbar
@@ -4190,6 +4196,7 @@ Tab Organizer:
   Expand Group: Gruppe ausklappen
   Collapse Group: Gruppe einklappen
   Expand Group Label: '{name} ausklappen, {count} Tab | {name} ausklappen, {count} Tabs'
+  Collapse Group Label: '{name} einklappen, {count} Tab | {name} einklappen, {count} Tabs'
   Rename Group: '{name} umbenennen'
   Change Group Color: Farbe für {name} ändern
   Move To Window: In Fenster verschieben
@@ -4331,7 +4338,6 @@ Downloads:
   Download Stopped Unexpectedly: Der Download wurde unerwartet beendet.
   Remove File Permanently Warning: "„{title}“ wird dauerhaft gelöscht."
   Download: Herunterladen
-  Download Video: Video herunterladen
   Template Name: Vorlagenname
   Save Template: Vorlage speichern
   Delete Template: Vorlage löschen

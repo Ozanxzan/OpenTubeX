@@ -1668,6 +1668,7 @@ Settings:
     Import: "Importálás"
     Export: "Exportálás"
     Import backup formats: "Támogatott formátumok: OpenTubeX (.zip), NewPipe biztonsági másolat (.zip)"
+    Feeds Skipped: A podcastok és más hírcsatornák kimaradtak. Ha követni szeretné őket, kapcsolja be az RSS-hírcsatornákat a Feliratkozások › RSS-hírcsatornák részben, majd ott importálja a fájlt.
   Sync Settings:
     Unsupported Sync Data: 'Nem támogatott vagy érvénytelen titkosított szinkronizálási adatok'
     Incorrect Privacy Passphrase: 'Hibás adatvédelmi jelmondat vagy sérült szinkronizálási adatok'
@@ -2091,6 +2092,7 @@ Profile:
   Use Shared Settings Warning: "{profile} ismét a közös beállításaidat fogja használni, és a számára módosított beállítások törlődnek."
   Profile Could Not Be Saved: "A profilt nem sikerült menteni"
 Channel:
+  Subscription settings subscribed elsewhere: 'Feliratkozási beállítások (feliratkozva itt: {profiles})'
   Hide Watched: Megtekintettek elrejtése
   All Videos Watched: "Az összes videót megnézted. A megjelenítésükhöz kapcsold ki a „Megtekintettek elrejtése” lehetőséget."
   Fewer videos per day: "Kevesebb videó naponta"
@@ -2535,6 +2537,10 @@ Playlist:
   Sort By:
     Default: Alapértelmezett
   Playlist Title Unavailable: A lejátszási lista címe nem érhető el
+  Season: Évad
+  All Seasons: Összes évad
+  Season Load Failed: Ezt az évadot nem sikerült betölteni.
+  Season Empty: A YouTube nem listáz epizódokat ehhez az évadhoz. Lehet, hogy le vannak tiltva a régiódban, vagy a VPN-ed vagy proxyd régiójában.
 Change Format:
   yt-dlp Error Template: "A yt-dlp nem tudta biztosítani az adatfolyamokat: {error}"
   Local Video File: Helyi videófájl
@@ -2705,6 +2711,7 @@ Tab Organizer:
   Expand Group: Csoport kibontása
   Collapse Group: Csoport összecsukása
   Expand Group Label: A(z) {name} kibontása, {count} lap | A(z) {name} kibontása, {count} lap
+  Collapse Group Label: A(z) {name} összecsukása, {count} lap | A(z) {name} összecsukása, {count} lap
   Rename Group: A(z) {name} átnevezése
   Change Group Color: A(z) {name} színének módosítása
   Move To Window: Áthelyezés ablakba
@@ -3044,7 +3051,6 @@ Downloads:
   Download Stopped Unexpectedly: "A letöltés váratlanul leállt."
   Remove File Permanently Warning: "Ez véglegesen törli a következőt: „{title}”."
   Download: Letöltés
-  Download Video: Videó letöltése
   Download Playlist: Lejátszási lista letöltése
   Downloading: Letöltés
   Queue: Várólista

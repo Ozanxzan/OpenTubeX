@@ -1828,6 +1828,7 @@ Settings:
     Import: "Importer"
     Export: "Eksporter"
     Import backup formats: "Støtta format: OpenTubeX (.zip), NewPipe-tryggleikskopi (.zip)"
+    Feeds Skipped: Podkastar og andre straumar vart hoppa over. Slå på RSS-straumar under Abonnement › RSS-straumar, og importer så fila der for å følgje dei.
   Sync Settings:
     Unsupported Sync Data: 'Ikkje-støtta eller ugyldige krypterte synkroniseringsdata'
     Incorrect Privacy Passphrase: 'Feil passfrase for personvern eller skadde synkroniseringsdata'
@@ -2278,6 +2279,7 @@ Profile:
   Use Shared Settings Warning: "{profile} vil bruke dei delte innstillingane dine igjen, og innstillingane du endra for han, vert sletta."
   Profile Could Not Be Saved: "Profilen kunne ikkje lagrast"
 Channel:
+  Subscription settings subscribed elsewhere: 'Abonnementsinnstillingar (abonnert i {profiles})'
   Hide Watched: Gøym sette
   All Videos Watched: "Du har sett alle desse videoane. Slå av «Gøym sette» for å visa dei."
   Fewer videos per day: "Færre videoar per dag"
@@ -2834,6 +2836,10 @@ Playlist:
   Add Playlist to Queue: "Legg til spelelista i køen"
   Playlist Added to Queue: "Spelelista er lagd til i køen"
   Playlist Title Unavailable: Spelelistetittelen er ikkje tilgjengeleg
+  Season: Sesong
+  All Seasons: Alle sesongar
+  Season Load Failed: Denne sesongen kunne ikkje lastast inn.
+  Season Empty: YouTube viser ingen episodar for denne sesongen. Dei kan vere blokkerte i regionen din eller i regionen til VPN-en eller proxyen din.
 Change Format:
   yt-dlp Error Template: "yt-dlp kunne ikkje hente straumane: {error}"
   Local Video File: Lokal videofil
@@ -3006,6 +3012,7 @@ Tab Organizer:
   Expand Group: Utvid gruppa
   Collapse Group: Fald saman gruppa
   Expand Group Label: Utvid {name}, {count} fane | Utvid {name}, {count} faner
+  Collapse Group Label: Fald saman {name}, {count} fane | Fald saman {name}, {count} faner
   Rename Group: Gje {name} nytt namn
   Change Group Color: Endra fargen på {name}
   Move To Window: Flytt til vindauge
@@ -3439,7 +3446,6 @@ Downloads:
   Download Stopped Unexpectedly: "Nedlastinga stoppa uventa."
   Remove File Permanently Warning: "Dette slettar «{title}» permanent."
   Download: Last ned
-  Download Video: Last ned video
   Download Playlist: Last ned speleliste
   Downloading: Lastar ned
   Queue: Kø

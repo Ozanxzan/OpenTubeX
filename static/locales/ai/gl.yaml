@@ -1692,6 +1692,7 @@ Settings:
     Import: "Importar"
     Export: "Exportar"
     Import backup formats: "Formatos compatibles: OpenTubeX (.zip), copia de seguranza de NewPipe (.zip)"
+    Feeds Skipped: Omitíronse os podcasts e outras fontes. Para seguilos, activa as fontes RSS en Subscricións › Fontes RSS e despois importa alí o ficheiro.
   Sync Settings:
     Unsupported Sync Data: 'Datos de sincronización cifrados non compatibles ou non válidos'
     Incorrect Privacy Passphrase: 'Frase secreta de privacidade incorrecta ou datos de sincronización danados'
@@ -2124,6 +2125,7 @@ Profile:
   Use Shared Settings Warning: "{profile} volverá usar a túa configuración compartida e eliminarase a configuración que cambiaches para el."
   Profile Could Not Be Saved: "Non se puido gardar o perfil"
 Channel:
+  Subscription settings subscribed elsewhere: 'Configuración da subscrición (subscrito en {profiles})'
   Hide Watched: Agochar os vistos
   All Videos Watched: "Viches todos estes vídeos. Desactiva «Agochar os vistos» para mostralos."
   Fewer videos per day: "Menos vídeos ao día"
@@ -2596,6 +2598,10 @@ Playlist:
   Sort By:
     Default: Por defecto
   Playlist Title Unavailable: O título da lista de reprodución non está dispoñible
+  Season: Temporada
+  All Seasons: Todas as temporadas
+  Season Load Failed: Non se puido cargar esta temporada.
+  Season Empty: YouTube non mostra ningún episodio desta tempada. Pode que estean bloqueados na túa rexión ou na da túa VPN ou proxy.
 Change Format:
   yt-dlp Error Template: "yt-dlp non puido proporcionar os fluxos: {error}"
   Local Video File: Ficheiro de vídeo local
@@ -2766,6 +2772,7 @@ Tab Organizer:
   Expand Group: Expandir o grupo
   Collapse Group: Contraer o grupo
   Expand Group Label: Expandir {name}, {count} lapela | Expandir {name}, {count} lapelas
+  Collapse Group Label: Contraer {name}, {count} lapela | Contraer {name}, {count} lapelas
   Rename Group: Cambiar o nome de {name}
   Change Group Color: Cambiar a cor de {name}
   Move To Window: Mover á xanela
@@ -3107,7 +3114,6 @@ Downloads:
   Download Stopped Unexpectedly: "A descarga detívose de forma inesperada."
   Remove File Permanently Warning: "Isto eliminará \"{title}\" permanentemente."
   Download: Descargar
-  Download Video: Descargar o vídeo
   Download Playlist: Descargar a lista de reprodución
   Downloading: Descargando
   Queue: Cola

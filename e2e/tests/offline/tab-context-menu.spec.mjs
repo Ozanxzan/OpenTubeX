@@ -1,11 +1,18 @@
 import { test, expect, sel } from '../../helpers/app.mjs'
+import { expectTabStripSettled } from '../../helpers/tabs.mjs'
 
 test('compact tab actions keep their labels and execute on the target tab', async ({ page }) => {
   const target = await page.evaluate(() => window.ftElectron.tabs.create({
     route: '/stats', makeActive: false, lazyLoad: true
   }))
   const tab = page.locator(`.tab[data-tab-id="${target.id}"]`)
-  const open = () => tab.click({ button: 'right' })
+  const open = async () => {
+    // While a new tab wipes open, the strip's other items slide across it.
+    // Its box stays put, so Playwright's hit check can pass just before one
+    // of them covers the click point.
+    await expectTabStripSettled(page)
+    await tab.click({ button: 'right' })
+  }
   const state = () => page.evaluate(async id => (
     (await window.ftElectron.tabs.getState()).tabs.find(tab => tab.id === id)
   ), target.id)
@@ -194,11 +201,14 @@ test('a collapsed tab group opens a group menu', async ({ page }) => {
   }, name)
   const state = () => page.evaluate(() => window.ftElectron.tabs.getState())
   const menu = page.locator('.contextMenu')
-  const group = page.locator('.collapsedTabGroup')
-  // A chip collapsed again at once can appear before the expanded one has
-  // finished closing.
+  const group = page.locator('.tabGroupHeader')
+  // Each group has one header, whether collapsed or not.
   const openGroupMenu = async () => {
     await expect(group).toHaveCount(1)
+    // While a new header wipes open, the new tab button slides across it.
+    // The header's box stays put, so Playwright's hit check can pass just
+    // before the button covers the click point and opens the tab bar menu.
+    await expectTabStripSettled(page)
     await group.click({ button: 'right' })
   }
 
@@ -208,10 +218,17 @@ test('a collapsed tab group opens a group menu', async ({ page }) => {
     'Expand Group', 'Close 2 Tabs', 'Ungroup', 'Manage Tab Groups…'
   ])
   await menu.getByRole('menuitem', { name: 'Expand Group', exact: true }).click()
-  await expect(group).toHaveCount(0)
+  await expect(group).not.toHaveClass(/collapsed/)
   await expect.poll(async () => (await state()).groups.find(group => group.id === research.groupId)?.isCollapsed).toBe(false)
 
-  await page.evaluate(id => window.ftElectron.tabs.updateGroup(id, { isCollapsed: true }), research.groupId)
+  await openGroupMenu()
+  await expect(menu.getByRole('menuitem')).toHaveText([
+    'Collapse Group', 'Close 2 Tabs', 'Ungroup', 'Manage Tab Groups…'
+  ])
+  await menu.getByRole('menuitem', { name: 'Collapse Group', exact: true }).click()
+  await expect(group).toHaveClass(/collapsed/)
+  await expect.poll(async () => (await state()).groups.find(group => group.id === research.groupId)?.isCollapsed).toBe(true)
+
   await openGroupMenu()
   await menu.getByRole('menuitem', { name: 'Ungroup', exact: true }).click()
   await expect.poll(async () => {
@@ -254,7 +271,7 @@ test('menus without a tab palette take focus from the keyboard and navigate with
   await expect(menu).toHaveCount(0)
 
   // A keyboard-opened menu focuses its first item, so Enter picks from the menu.
-  const group = page.locator('.collapsedTabGroup')
+  const group = page.locator('.tabGroupHeader')
   await group.focus()
   await page.keyboard.press('Shift+F10')
   await expect(item('Expand Group')).toBeFocused()
@@ -273,5 +290,5 @@ test('menus without a tab palette take focus from the keyboard and navigate with
   await page.keyboard.press('ArrowUp')
   await page.keyboard.press('Enter')
   await expect(menu).toHaveCount(0)
-  await expect(group).toHaveCount(0)
+  await expect(group).toHaveAttribute('aria-expanded', 'true')
 })

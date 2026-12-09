@@ -1599,6 +1599,7 @@ Settings:
     Import: "Impordi"
     Export: "Ekspordi"
     Import backup formats: "Toetatud vormingud: OpenTubeX (.zip), NewPipe’i varukoopia (.zip)"
+    Feeds Skipped: Taskuhäälingud ja muud vood jäeti vahele. Nende jälgimiseks lülita RSS-vood sisse jaotises Tellimused › RSS-vood ja impordi fail seal.
   Sync Settings:
     Unsupported Sync Data: 'Toetamata või kehtetud krüpteeritud sünkroonimisandmed'
     Incorrect Privacy Passphrase: 'Vale privaatsuse salafraas või rikutud sünkroonimisandmed'
@@ -2022,6 +2023,7 @@ Profile:
   Use Shared Settings Warning: "{profile} kasutab jälle sinu ühiseid seadeid ja seaded, mida selle jaoks muutsid, kustutatakse."
   Profile Could Not Be Saved: "Profiili ei õnnestunud salvestada"
 Channel:
+  Subscription settings subscribed elsewhere: 'Tellimuse seaded (tellitud profiilides {profiles})'
   Hide Watched: Peida vaadatud
   All Videos Watched: "Oled kõiki neid videoid vaadanud. Nende näitamiseks lülita „Peida vaadatud“ välja."
   Fewer videos per day: "Vähem videoid päevas"
@@ -2468,6 +2470,10 @@ Playlist:
   Sort By:
     Default: Vaikimisi
   Playlist Title Unavailable: Esitusloendi pealkiri pole saadaval
+  Season: Hooaeg
+  All Seasons: Kõik hooajad
+  Season Load Failed: Seda hooaega ei õnnestunud laadida.
+  Season Empty: YouTube ei näita selle hooaja jaoks ühtegi osa. Need võivad olla blokeeritud sinu piirkonnas või sinu VPN-i või puhverserveri piirkonnas.
 Change Format:
   yt-dlp Error Template: "yt-dlp ei saanud vooge hankida: {error}"
   Local Video File: Kohalik videofail
@@ -2638,6 +2644,7 @@ Tab Organizer:
   Expand Group: Laienda rühm
   Collapse Group: Ahenda rühm
   Expand Group Label: Laienda {name}, {count} vahekaart | Laienda {name}, {count} vahekaarti
+  Collapse Group Label: Ahenda {name}, {count} vahekaart | Ahenda {name}, {count} vahekaarti
   Rename Group: Nimeta {name} ümber
   Change Group Color: Muuda rühma {name} värvi
   Move To Window: Teisalda aknasse
@@ -2977,7 +2984,6 @@ Downloads:
   Download Stopped Unexpectedly: "Allalaadimine peatus ootamatult."
   Remove File Permanently Warning: "See kustutab faili „{title}“ jäädavalt."
   Download: Laadi alla
-  Download Video: Laadi video alla
   Download Playlist: Laadi esitusloend alla
   Downloading: Allalaadimine
   Queue: Järjekord

@@ -52,7 +52,8 @@
               <SortableTab
                 v-if="item.type === 'tab'"
                 :tab="item.tab"
-                :group="tabGroupById.get(item.tab.groupId) ?? null"
+                :group="getShownTabGroup(item)"
+                :is-group-end="groupEndTabIds.has(item.id)"
                 :index="index"
                 :vertical="vertical"
                 :tab-bar-position="tabBarPosition"
@@ -83,26 +84,30 @@
                 <template #anchor="{ bindings }">
                   <button
                     v-bind="bindings"
-                    class="tabBarReorderItem collapsedTabGroup"
+                    class="tabBarReorderItem tabGroupHeader"
                     :class="{
+                      collapsed: item.group.isCollapsed,
                       active: item.isActive,
                       unloaded: item.isUnloaded,
+                      dragging: draggingTabIds.has(item.id),
+                      settling: isSettling && settlingTabIds.has(item.id),
                       bottom: tabBarPosition === 'bottom',
                       noTransition: suppressTransitions,
                       vertical
                     }"
                     :data-reorder-id="item.id"
                     :data-group-id="item.group.id"
-                    :style="collapsedGroupStyle(item)"
-                    :aria-label="collapsedGroupLabel(item)"
-                    :aria-expanded="false"
-                    @click="expandTabGroup(item.group.id)"
+                    :style="groupHeaderStyle(item)"
+                    :aria-label="groupHeaderLabel(item)"
+                    :aria-expanded="!item.group.isCollapsed"
+                    @click="toggleTabGroup(item.group)"
                   >
                     <FtIcon
                       :icon="['fas', item.group.icon || 'layer-group']"
+                      class="tabGroupIcon"
                       aria-hidden="true"
                     />
-                    <span class="collapsedTabGroupName">
+                    <span class="tabGroupName">
                       {{ item.group.name }}
                     </span>
                   </button>
@@ -172,7 +177,7 @@
 
 <script setup>
 import { FtIcon } from '@opentubex/icons'
-import { computed, nextTick, onMounted, onUnmounted, ref, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import store from '../../store/index'
@@ -195,8 +200,12 @@ import { provideTabTooltip } from './useTabTooltip'
 import { useTabStripTransition } from './tabStripTransition'
 import {
   buildCurrentShiftedTabIds,
+  buildDragUnits,
   buildShiftedTabIds,
   getDraggedTabIds,
+  getDropGroupId,
+  getDropSlots,
+  getGroupEndTabIds,
   getTabIndexShift
 } from './tabReorder'
 
@@ -227,67 +236,87 @@ const tabGroupById = computed(() => new Map(
 const stripItems = computed(() => buildStripItems(tabs.value))
 
 /**
- * Replace each collapsed group with one compact strip item at the position of
- * its first tab. The item retains all underlying ids so reordering nearby tabs
- * can still produce a complete, valid main-process tab order.
+ * Put a header before each group's tabs, which main keeps together. A
+ * collapsed group shows only its header, which then retains all its tab ids so
+ * reordering nearby tabs can still produce a complete, valid main-process tab
+ * order. The tabs of an expanded group follow as their own items.
  * @param {Array<object>} currentTabs
  */
 function buildStripItems(currentTabs) {
-  const collapsedGroupTabs = new Map()
+  const groupTabs = new Map()
   for (const tab of currentTabs) {
-    const group = tabGroupById.value.get(tab.groupId)
-    if (!group?.isCollapsed) continue
+    if (!tabGroupById.value.has(tab.groupId)) continue
 
-    const groupTabs = collapsedGroupTabs.get(group.id) ?? []
-    groupTabs.push(tab)
-    collapsedGroupTabs.set(group.id, groupTabs)
+    const tabsOfGroup = groupTabs.get(tab.groupId)
+    if (tabsOfGroup) tabsOfGroup.push(tab)
+    else groupTabs.set(tab.groupId, [tab])
   }
 
-  const addedGroupIds = new Set()
   const items = []
   for (const tab of currentTabs) {
     const group = tabGroupById.value.get(tab.groupId)
-    if (!group?.isCollapsed) {
-      items.push({ id: tab.id, type: 'tab', tab, tabIds: [tab.id], isPinned: tab.isPinned })
+    if (!group) {
+      items.push({ id: tab.id, type: 'tab', tab, tabIds: [tab.id], isPinned: tab.isPinned, groupItemId: null })
       continue
     }
-    if (addedGroupIds.has(group.id)) continue
 
-    addedGroupIds.add(group.id)
-    const groupTabs = collapsedGroupTabs.get(group.id) ?? [tab]
-    items.push({
-      id: `group:${group.id}`,
-      type: 'group',
-      group,
-      tabs: groupTabs,
-      tabIds: groupTabs.map(groupTab => groupTab.id),
-      isPinned: tab.isPinned,
-      isActive: groupTabs.some(groupTab => groupTab.isActive),
-      isUnloaded: groupTabs.every(groupTab => groupTab.isUnloaded)
-    })
+    const groupItemId = `group:${group.id}`
+    const tabsOfGroup = groupTabs.get(group.id)
+    if (tabsOfGroup[0] === tab) {
+      items.push({
+        id: groupItemId,
+        type: 'group',
+        group,
+        tabs: tabsOfGroup,
+        tabIds: group.isCollapsed ? tabsOfGroup.map(groupTab => groupTab.id) : [],
+        isPinned: tab.isPinned,
+        isActive: group.isCollapsed && tabsOfGroup.some(groupTab => groupTab.isActive),
+        isUnloaded: tabsOfGroup.every(groupTab => groupTab.isUnloaded),
+        groupItemId: null
+      })
+    }
+    if (!group.isCollapsed) {
+      items.push({ id: tab.id, type: 'tab', tab, tabIds: [tab.id], isPinned: tab.isPinned, groupItemId })
+    }
   }
   return items
 }
 
-function collapsedGroupLabel(item) {
-  return t(
-    'Tab Organizer.Expand Group Label',
-    { name: item.group.name, count: item.tabIds.length },
-    item.tabIds.length
-  )
+function groupHeaderLabel(item) {
+  const parameters = { name: item.group.name, count: item.tabs.length }
+  return item.group.isCollapsed
+    ? t('Tab Organizer.Expand Group Label', parameters, item.tabs.length)
+    : t('Tab Organizer.Collapse Group Label', parameters, item.tabs.length)
 }
 
-function collapsedGroupStyle(item) {
-  const style = { '--tab-group-color': getTabAccentColor(item.group.color) || 'var(--secondary-text-color)' }
+function groupHeaderStyle(item) {
+  const style = {
+    '--tab-group-color': getTabAccentColor(item.group.color) || 'var(--secondary-text-color)'
+  }
   // The drag moves dragged items directly, see updateActiveDragPosition.
   if (!draggingTabIds.value.has(item.id)) style.transform = getReorderTransform(tabOffsets.value[item.id] || 0) || undefined
   return style
 }
 
-function expandTabGroup(groupId) {
+/**
+ * The group a tab shows it belongs to, which follows a dragged tab into or out
+ * of groups before it is dropped.
+ * @param {{id: string, tab: {groupId?: string | null}}} item
+ */
+function getShownTabGroup(item) {
+  const groupId = dropGroupPreview.value?.has(item.id)
+    ? dropGroupPreview.value.get(item.id)
+    : item.tab.groupId
+  return tabGroupById.value.get(groupId) ?? null
+}
+
+/**
+ * @param {{id: string, isCollapsed?: boolean}} group
+ */
+function toggleTabGroup(group) {
   store.dispatch('updateTabGroup', {
-    groupId,
-    changes: { isCollapsed: false }
+    groupId: group.id,
+    changes: { isCollapsed: !group.isCollapsed }
   })
 }
 
@@ -411,8 +440,21 @@ const inlineNewTabButtonRef = useTemplateRef('inlineNewTabButton')
 // Tabs that arrive with the first state update, such as a restored session,
 // appear without animating.
 let animateStripEnter = false
-watch(stripItems, (_items, previousItems) => {
+/** @param {Array<object>} items */
+function getGroupsCollapsed(items) {
+  return new Map(items.filter(item => item.type === 'group').map(item => [item.group.id, item.group.isCollapsed]))
+}
+/** Whether each group was collapsed in the last update. @type {Map<string, boolean>} */
+let groupsCollapsed = getGroupsCollapsed(stripItems.value)
+/** The groups the last update expanded or collapsed. @type {Set<string>} */
+let toggledGroupIds = new Set()
+watch(stripItems, (items, previousItems) => {
   animateStripEnter = previousItems.length > 0
+  const collapsed = getGroupsCollapsed(items)
+  toggledGroupIds = new Set([...collapsed]
+    .filter(([groupId, isCollapsed]) => groupsCollapsed.has(groupId) && groupsCollapsed.get(groupId) !== isCollapsed)
+    .map(([groupId]) => groupId))
+  groupsCollapsed = collapsed
 })
 
 const tabGhostLayer = useTemplateRef('tabGhostLayer')
@@ -433,7 +475,10 @@ const stripTransition = useTabStripTransition({
   // slide to their scrolled positions.
   onEnter: revealOpenedTab,
   onEntered: revealOpenedTab,
-  onLeft: () => clampTabsScroll()
+  onLeft: () => clampTabsScroll(),
+  // A group's line grows from its header as it expands, and shrinks back into
+  // it as it collapses.
+  leadsRun: item => item.classList.contains('tabGroupHeader') && toggledGroupIds.has(item.dataset.groupId)
 })
 const selectedTabIds = computed(() => new Set(store.getters.getSelectedTabIds))
 /** @type {string | null} */
@@ -456,19 +501,57 @@ const settlingTabIds = ref(new Set())
 const tabOffsets = ref({})
 const isSettling = ref(false)
 const suppressTransitions = ref(false)
+/**
+ * The groups dropped tabs join, which they show until the drop is committed.
+ * @type {import('vue').Ref<Map<string, string | null> | null>}
+ */
+const dropGroupPreview = ref(null)
+/**
+ * The tabs that end their group where dragged tabs are dropped, which they
+ * show until the drop is committed.
+ * @type {import('vue').ShallowRef<Set<string> | null>}
+ */
+const groupEndPreview = shallowRef(null)
+const groupEndTabIds = computed(() => {
+  return groupEndPreview.value ?? getGroupEndTabIds(stripItems.value, item => item.groupItemId ?? null)
+})
 
 /**
  * Drag positions are measured along the tab bar's main axis:
  * horizontal (clientX/scrollLeft) normally, vertical (clientY/scrollTop)
- * when the vertical tab bar layout is enabled.
+ * when the vertical tab bar layout is enabled. They grow toward the end of
+ * the strip, so a right-to-left strip negates the horizontal coordinates;
+ * toPhysicalOffset converts offsets back for transforms.
+ * The drag moves units of strip items (see buildDragUnits); the indexes,
+ * rects and offsets below are of those units.
  * @typedef {object} DragSession
- * @property {string} tabId
- * @property {string[]} tabIds
- * @property {Set<string>} draggedTabIdSet
- * @property {Array<{id: string, isPinned?: boolean}>} tabs
+ * @property {string} tabId the strip item the drag started on
+ * @property {string[]} tabIds every strip item that moves
+ * @property {string[]} draggedItemIds the strip items that were picked up
+ * @property {string[]} unitIds the units that move
+ * @property {Set<string>} draggedTabIdSet the units that move
+ * @property {import('./tabReorder').DragUnit[]} tabs
+ * @property {Map<string, string[]>} itemIdsByUnitId
+ * @property {string | null | undefined} sourceGroupId the group of a dragged
+ * unpinned tab, undefined when the drag cannot change groups
+ * @property {-1 | 0 | 1 | undefined} dropBand whether the dragged tab is held
+ * back from, at or pulled past its resting position in its slot
+ * @property {Map<string, string | null>} dropGroupIds the groups all dragged
+ * tabs join
+ * @property {Map<string, {groupId: string | null, atGroupEnd: boolean}>} dropSlots
+ * the group around the proposed slot of each dragged tab
+ * @property {boolean} dropSlotsChanged
+ * @property {number} restingOffset where the dragged tabs rest in the slot
+ * @property {boolean} showsDropGroup whether the dragged tabs show the group
+ * they join themselves
+ * @property {Map<string, import('./tabReorder').DragUnit>} unitById
+ * @property {Map<string, {id: string, start: number, size: number}>} rectById
+ * @property {1 | -1} direction whether the strip runs toward greater physical
+ * coordinates
+ * @property {number} containerSize the size of the scroll container
  * @property {number} sourceIndex
  * @property {number} indexShift
- * @property {string[]} reorderedTabIds
+ * @property {string[]} reorderedTabIds the units in their proposed order
  * @property {number} pointerStart
  * @property {number} pointerCurrent
  * @property {number} scrollStart
@@ -498,7 +581,18 @@ let dragSession = null
 let dragAnimationFrameId = null
 let dragAutoScrollFrameId = null
 let settleTimeoutId = null
-/** @type {{tabIds: string[], indexShift: number, isPinned: boolean} | null} */
+/**
+ * @typedef {object} PendingReorder
+ * @property {string[]} draggedItemIds
+ * @property {string[]} unitIds
+ * @property {number} indexShift
+ * @property {boolean} isPinned
+ * @property {Record<string, string | null> | null} groupChanges the groups
+ * dropped tabs join or leave
+ * @property {Map<string, string | null> | null} dropGroupPreview
+ * @property {Set<string> | null} groupEndPreview
+ */
+/** @type {PendingReorder | null} */
 let pendingSettleReorder = null
 
 /**
@@ -515,6 +609,24 @@ function getReorderTransform(offset) {
  */
 function pointerAxisPosition(event) {
   return vertical.value ? event.clientY : event.clientX
+}
+
+/**
+ * @param {number} offset an offset toward the end of the strip
+ * @returns {number} the offset along the physical axis
+ */
+function toPhysicalOffset(offset) {
+  return (dragSession?.direction ?? 1) * offset
+}
+
+/**
+ * @param {DragSession} session
+ * @param {HTMLElement} container
+ * @returns {number} where the viewport starts in the strip's drag positions
+ */
+function dragScrollPosition(session, container) {
+  const scroll = containerScrollPosition(container)
+  return session.direction === 1 ? scroll : -(scroll + session.containerSize)
 }
 
 /**
@@ -576,10 +688,19 @@ function handleTabContainerPointerDown(event) {
   const orderedTabs = pendingTabOrder
     ? pendingTabOrder.map(tabId => currentTabsById.get(tabId)).filter(Boolean)
     : currentTabs
-  const tabsList = buildStripItems(orderedTabs)
-  const sourceIndex = tabsList.findIndex(t => t.id === tabId)
+  const stripItemList = buildStripItems(orderedTabs)
+  const sourceItem = stripItemList.find(item => item.id === tabId)
+  if (!sourceItem) return
+  const draggedItemIds = sourceItem.type === 'group'
+    ? [tabId]
+    : getDraggedTabIds(stripItemList, selectedTabIds.value, tabId)
+  const tabsList = buildDragUnits(stripItemList, draggedItemIds)
+  const sourceIndex = tabsList.findIndex(unit => unit.id === tabId)
   if (sourceIndex === -1) return
-  const tabIds = getDraggedTabIds(tabsList, selectedTabIds.value, tabId)
+  const draggedItemIdSet = new Set(draggedItemIds)
+  const draggedUnits = tabsList.filter(unit => unit.itemIds.some(itemId => draggedItemIdSet.has(itemId)))
+  const unitIds = draggedUnits.map(unit => unit.id)
+  const tabIds = draggedUnits.flatMap(unit => unit.itemIds)
 
   const tabEls = Array.from(container.querySelectorAll('.tabBarReorderItem[data-reorder-id]'))
   if (tabEls.length === 0) return
@@ -587,28 +708,36 @@ function handleTabContainerPointerDown(event) {
   const containerRect = container.getBoundingClientRect()
   const containerScroll = containerScrollPosition(container)
   const [coveredStart, coveredEnd] = getStripNewTabButtonCover(container)
+  const direction = !vertical.value && getComputedStyle(container).direction === 'rtl' ? -1 : 1
+  const containerSize = vertical.value ? containerRect.height : containerRect.width
+  const viewportStart = (vertical.value ? containerRect.top : containerRect.left) + coveredStart
+  const viewportEnd = (vertical.value ? containerRect.bottom : containerRect.right) - coveredEnd
 
   // Layout start = position within the scrollable content (so it stays
   // consistent regardless of the current scroll offset).
   const measuredRects = tabEls.map(el => {
     const rect = el.getBoundingClientRect()
+    const size = vertical.value ? rect.height : rect.width
+    const start = (vertical.value ? rect.top - containerRect.top : rect.left - containerRect.left) + containerScroll
     return {
       id: el.dataset.reorderId,
-      start: (vertical.value ? rect.top - containerRect.top : rect.left - containerRect.left) + containerScroll,
-      size: vertical.value ? rect.height : rect.width
+      start: direction === 1 ? start : -(start + size),
+      size
     }
   })
   const measuredRectById = new Map(measuredRects.map(rect => [rect.id, rect]))
-  const rects = tabsList.map(tab => measuredRectById.get(tab.id)).filter(Boolean)
-  if (rects.length !== tabsList.length) return
-
+  if (!stripItemList.every(item => measuredRectById.has(item.id))) return
   // Compute the gap between adjacent tabs (matches the .tabsContent gap)
   let gap = 0
-  if (rects.length > 1) {
-    gap = rects[1].start - (rects[0].start + rects[0].size)
+  if (measuredRects.length > 1) {
+    gap = measuredRects[1].start - (measuredRects[0].start + measuredRects[0].size)
   }
+  const rects = tabsList.map(unit => {
+    const [start, end] = getRectSpan(measuredRectById.get(unit.itemIds[0]), measuredRectById.get(unit.itemIds.at(-1)))
+    return { id: unit.id, start, size: end - start }
+  })
 
-  const draggedTabIdSet = new Set(tabIds)
+  const draggedTabIdSet = new Set(unitIds)
   const draggedRects = rects.filter(rect => draggedTabIdSet.has(rect.id))
   const pinnedCount = tabsList.filter(tab => tab.isPinned === true).length
   const isSourcePinned = tabsList[sourceIndex].isPinned === true
@@ -618,20 +747,36 @@ function handleTabContainerPointerDown(event) {
   const lastDraggedRect = draggedRects[draggedRects.length - 1]
   const [draggedStart, draggedEnd] = getRectSpan(firstDraggedRect, lastDraggedRect)
 
+  const allTabIds = new Set(tabIds)
   dragSession = {
     tabId,
     tabIds,
+    draggedItemIds,
+    unitIds,
     draggedTabIdSet,
-    tabs: tabsList.map(tab => ({ id: tab.id, isPinned: tab.isPinned })),
+    tabs: tabsList,
+    itemIdsByUnitId: new Map(tabsList.map(unit => [unit.id, unit.itemIds])),
+    // Only unpinned tabs join or leave groups
+    sourceGroupId: sourceItem.type === 'tab' && !sourceItem.isPinned ? sourceItem.tab.groupId ?? null : undefined,
+    dropBand: undefined,
+    dropGroupIds: new Map(),
+    dropSlots: getDropSlots(tabsList, draggedTabIdSet),
+    dropSlotsChanged: false,
+    restingOffset: 0,
+    showsDropGroup: false,
+    unitById: new Map(tabsList.map(unit => [unit.id, unit])),
+    rectById: new Map(rects.map(rect => [rect.id, rect])),
+    direction,
+    containerSize,
     sourceIndex,
     indexShift: 0,
     reorderedTabIds: tabsList.map(tab => tab.id),
-    pointerStart: pointerAxisPosition(event),
-    pointerCurrent: pointerAxisPosition(event),
-    scrollStart: containerScroll,
-    viewportStart: (vertical.value ? containerRect.top : containerRect.left) + coveredStart,
-    viewportEnd: (vertical.value ? containerRect.bottom : containerRect.right) - coveredEnd,
-    coveredStart,
+    pointerStart: direction * pointerAxisPosition(event),
+    pointerCurrent: direction * pointerAxisPosition(event),
+    scrollStart: direction === 1 ? containerScroll : -(containerScroll + containerSize),
+    viewportStart: direction === 1 ? viewportStart : -viewportEnd,
+    viewportEnd: direction === 1 ? viewportEnd : -viewportStart,
+    coveredStart: direction === 1 ? coveredStart : coveredEnd,
     rects,
     gap,
     groupStartIndex,
@@ -641,7 +786,7 @@ function handleTabContainerPointerDown(event) {
       lastDraggedRect.start - lastDraggedRect.size,
     neighborOffsets: {},
     neighborsRendered: true,
-    draggedElements: tabEls.filter(el => draggedTabIdSet.has(el.dataset.reorderId)),
+    draggedElements: tabEls.filter(el => allTabIds.has(el.dataset.reorderId)),
     renderedOffset: null,
     started: false,
     moved: false,
@@ -691,18 +836,21 @@ function resumeDragAfterSettle(session) {
 function handleDragPointerMove(event) {
   if (!dragSession) return
 
-  dragSession.pointerCurrent = pointerAxisPosition(event)
+  dragSession.pointerCurrent = dragSession.direction * pointerAxisPosition(event)
 
   const pointerDelta = dragSession.pointerCurrent - dragSession.pointerStart
 
   if (!dragSession.started) {
     if (Math.abs(pointerDelta) < DRAG_THRESHOLD_PX) return
     dragSession.started = true
-    if (
+    if (dragSession.tabs[dragSession.sourceIndex].type === 'group') {
+      // A group moves without the tabs selected elsewhere
+      if (selectedTabIds.value.size > 0) clearTabSelection()
+    } else if (
       !selectedTabIds.value.has(dragSession.tabId) ||
-      selectedTabIds.value.size !== dragSession.tabIds.length
+      selectedTabIds.value.size !== dragSession.draggedItemIds.length
     ) {
-      setTabSelection(dragSession.tabIds.length > 1 ? dragSession.tabIds : [])
+      setTabSelection(dragSession.draggedItemIds.length > 1 ? dragSession.draggedItemIds : [])
       selectionAnchorId = dragSession.tabId
     }
     draggingTabIds.value = new Set(dragSession.tabIds)
@@ -736,7 +884,7 @@ function startDragAutoScroll() {
     }
 
     const elapsed = Math.max(0, Math.min(time - previousTime, DRAG_AUTO_SCROLL_MAX_FRAME_MS))
-    const step = speed * DRAG_AUTO_SCROLL_PX_PER_MS * elapsed
+    const step = toPhysicalOffset(speed * DRAG_AUTO_SCROLL_PX_PER_MS * elapsed)
     previousTime = time
     if (vertical.value) {
       container.scrollTop += step
@@ -784,7 +932,7 @@ function getDragAutoScrollSpeed() {
   } = dragSession
   const viewportSize = viewportEnd - viewportStart
   const edge = Math.min(DRAG_AUTO_SCROLL_EDGE_PX, viewportSize / 4)
-  const scroll = containerScrollPosition(container) + coveredStart
+  const scroll = dragScrollPosition(dragSession, container) + coveredStart
   const [listStart, listEnd] = getRectSpan(rects[0], rects[rects.length - 1])
   const [groupStart, groupEnd] = getRectSpan(rects[groupStartIndex], rects[groupEndIndex])
   // Scroll to that end of the list, past the other pin group, if the dragged
@@ -822,7 +970,7 @@ function updateActiveDragPosition(updateVisuals = true) {
 
   const delta = dragSession.pointerCurrent -
     dragSession.pointerStart +
-    containerScrollPosition(container) -
+    dragScrollPosition(dragSession, container) -
     dragSession.scrollStart
 
   const {
@@ -848,7 +996,7 @@ function updateActiveDragPosition(updateVisuals = true) {
   if (indexShift !== dragSession.indexShift) {
     const reorderedTabIds = buildShiftedTabIds(
       dragSession.tabs.map(tab => tab.id),
-      dragSession.tabIds,
+      dragSession.unitIds,
       indexShift
     )
     dragSession.indexShift = indexShift
@@ -860,10 +1008,23 @@ function updateActiveDragPosition(updateVisuals = true) {
       draggedTabIdSet
     )
     dragSession.neighborsRendered = false
+    if (dragSession.sourceGroupId !== undefined) {
+      const { unitById } = dragSession
+      dragSession.dropSlots = getDropSlots(reorderedTabIds.map(unitId => unitById.get(unitId)), draggedTabIdSet)
+      dragSession.dropSlotsChanged = true
+      // Where the dragged tab rests in this slot, laid out like computeReorderOffsets
+      let restingStart = rects[0].start
+      for (const unitId of reorderedTabIds) {
+        if (unitId === sourceRect.id) break
+        restingStart += dragSession.rectById.get(unitId).size + gap
+      }
+      dragSession.restingOffset = restingStart - sourceRect.start
+    }
   }
+  updateDropGroup(delta)
   if (!updateVisuals) return
   if (!dragSession.neighborsRendered) {
-    const offsets = { ...dragSession.neighborOffsets }
+    const offsets = getItemOffsets(dragSession.neighborOffsets)
     for (const tabId of dragSession.tabIds) delete offsets[tabId]
     tabOffsets.value = offsets
     dragSession.neighborsRendered = true
@@ -872,9 +1033,89 @@ function updateActiveDragPosition(updateVisuals = true) {
   // strip from rendering again each time; their styles leave out the
   // transform while they are dragged.
   if (dragSession.renderedOffset !== draggedOffset) {
-    const transform = getReorderTransform(draggedOffset)
+    const transform = getReorderTransform(toPhysicalOffset(draggedOffset))
     for (const element of dragSession.draggedElements) element.style.transform = transform
     dragSession.renderedOffset = draggedOffset
+  }
+}
+
+/**
+ * @param {Record<string, number>} unitOffsets
+ * @returns {Record<string, number>} the physical offsets of the strip items in
+ * the units
+ */
+function getItemOffsets(unitOffsets) {
+  const offsets = {}
+  for (const [unitId, offset] of Object.entries(unitOffsets)) {
+    const physicalOffset = toPhysicalOffset(offset)
+    for (const itemId of dragSession?.itemIdsByUnitId.get(unitId) ?? [unitId]) offsets[itemId] = physicalOffset
+  }
+  return offsets
+}
+
+/**
+ * Work out which group dragged tabs join in their current slot, and show it.
+ * Like their position, the dragged tabs show it directly, so the strip does
+ * not render again for it during the drag.
+ * @param {number} delta how far the pointer moved the dragged tabs
+ */
+function updateDropGroup(delta) {
+  if (!dragSession || dragSession.sourceGroupId === undefined) return
+
+  const { rects, sourceIndex, dropSlots, restingOffset, unitById } = dragSession
+  const pastRestingPosition = delta - restingOffset
+  const threshold = rects[sourceIndex].size / 3
+  // Groups at a group's end change only when the dragged tab crosses a threshold
+  const band = pastRestingPosition > threshold ? 1 : pastRestingPosition < -threshold ? -1 : 0
+  if (band === dragSession.dropBand && !dragSession.dropSlotsChanged) return
+
+  dragSession.dropSlotsChanged = false
+  dragSession.dropBand = band
+  // Selected tabs dropped next to the dragged one are held where it is. Each
+  // keeps or changes its own group by that, and other runs keep their group at
+  // a group's end, as nothing holds them there.
+  const sourceSlot = dropSlots.get(rects[sourceIndex].id)
+  const shownGroupIds = dragSession.dropGroupIds
+  const dropGroupIds = new Map()
+  for (const unitId of dragSession.unitIds) {
+    const slot = dropSlots.get(unitId)
+    const held = slot === sourceSlot ? pastRestingPosition : 0
+    dropGroupIds.set(unitId, getDropGroupId(slot, unitById.get(unitId).groupId, held, threshold))
+  }
+  dragSession.dropGroupIds = dropGroupIds
+  const groupEnds = getGroupEndTabIds(
+    dragSession.reorderedTabIds.map(unitId => unitById.get(unitId)),
+    unit => dropGroupIds.has(unit.id) ? dropGroupIds.get(unit.id) : unit.groupId
+  )
+  const shownGroupEnds = groupEndTabIds.value
+  if (groupEnds.size !== shownGroupEnds.size || [...groupEnds].some(tabId => !shownGroupEnds.has(tabId))) {
+    groupEndPreview.value = groupEnds
+  }
+  for (const element of dragSession.draggedElements) {
+    const tabId = element.dataset.reorderId
+    const groupId = dropGroupIds.get(tabId) ?? null
+    const shownGroupId = shownGroupIds.has(tabId) ? shownGroupIds.get(tabId) : unitById.get(tabId)?.groupId ?? null
+    if (groupId === shownGroupId) continue
+
+    const color = groupId == null
+      ? null
+      : getTabAccentColor(tabGroupById.value.get(groupId)?.color) || 'var(--secondary-text-color)'
+    dragSession.showsDropGroup = true
+    element.dataset.dropGroup = color == null ? 'out' : 'in'
+    if (color == null) element.style.removeProperty('--drop-group-color')
+    else element.style.setProperty('--drop-group-color', color)
+  }
+}
+
+/**
+ * @param {DragSession} session
+ */
+function clearShownDropGroup(session) {
+  if (!session.showsDropGroup) return
+  session.showsDropGroup = false
+  for (const element of session.draggedElements) {
+    delete element.dataset.dropGroup
+    element.style.removeProperty('--drop-group-color')
   }
 }
 
@@ -891,12 +1132,17 @@ function handleDragPointerUp() {
     started,
     moved,
     tabIds,
+    draggedItemIds,
+    unitIds,
     tabs: tabsSnapshot,
     indexShift,
     rects,
     gap,
-    reorderedTabIds
+    reorderedTabIds,
+    sourceGroupId,
+    dropGroupIds
   } = dragSession
+  clearShownDropGroup(dragSession)
 
   if (started && moved) {
     suppressNextClick()
@@ -913,7 +1159,7 @@ function handleDragPointerUp() {
   // Snap the dragged tab to its final slot with an animation, then commit
   // the reorder once the snap finishes. Other tabs are already shifted to
   // their target positions via offsets, so they'll stay put through the swap.
-  const snapOffsets = computeReorderOffsets(rects, reorderedTabIds, gap)
+  const snapOffsets = getItemOffsets(computeReorderOffsets(rects, reorderedTabIds, gap))
 
   tabOffsets.value = snapOffsets
   draggingTabIds.value = new Set()
@@ -921,10 +1167,20 @@ function handleDragPointerUp() {
   isSettling.value = true
 
   const sourceTab = tabsSnapshot.find(tab => tab.id === dragSession.tabId)
+  const tabsById = new Map(tabs.value.map(tab => [tab.id, tab]))
+  const groupChanges = sourceGroupId === undefined
+    ? []
+    : [...dropGroupIds].filter(([tabId, groupId]) => (tabsById.get(tabId)?.groupId ?? null) !== groupId)
+  // The dropped tabs show their new group until the store has it
+  if (groupChanges.length > 0) dropGroupPreview.value = new Map(groupChanges)
   pendingSettleReorder = {
-    tabIds,
+    draggedItemIds,
+    unitIds,
     indexShift,
-    isPinned: sourceTab?.isPinned === true
+    isPinned: sourceTab?.isPinned === true,
+    groupChanges: groupChanges.length > 0 ? Object.fromEntries(groupChanges) : null,
+    dropGroupPreview: dropGroupPreview.value,
+    groupEndPreview: groupEndPreview.value
   }
   settleTimeoutId = window.setTimeout(() => {
     settleTimeoutId = null
@@ -941,23 +1197,21 @@ function handleDragPointerUp() {
 /**
  * Commit the reorder to the store, then reset transforms without animating
  * (so the elements don't jump from their offset positions back to 0).
- * @param {{tabIds: string[], indexShift: number, isPinned: boolean}} pendingReorder
+ * @param {PendingReorder} pendingReorder
  * @param {boolean} [cleanupVisuals]
  */
 async function commitReorder(pendingReorder, cleanupVisuals = true) {
-  const reorderedItemIds = buildCurrentShiftedTabIds(
-    stripItems.value,
-    pendingReorder.tabIds,
-    pendingReorder.indexShift,
-    pendingReorder.isPinned
-  )
-  const reorderedTabIds = expandStripOrder(reorderedItemIds)
-  if (!tabOrderMatches(reorderedTabIds)) {
+  const reorderedTabIds = buildPendingTabOrder(pendingReorder)
+  if (!tabOrderMatches(reorderedTabIds) || pendingReorder.groupChanges) {
     suppressTransitions.value = true
     const reordered = waitForTabOrder(reorderedTabIds)
-    store.dispatch('reorderTabs', reorderedTabIds)
+    store.dispatch('reorderTabs', { tabIds: reorderedTabIds, groupChanges: pendingReorder.groupChanges })
     await reordered
   }
+  // The store shows the dropped tabs in their group now. A newer drag may
+  // already show its own.
+  if (dropGroupPreview.value === pendingReorder.dropGroupPreview) dropGroupPreview.value = null
+  if (groupEndPreview.value === pendingReorder.groupEndPreview) groupEndPreview.value = null
 
   if (cleanupVisuals) {
     tabOffsets.value = {}
@@ -972,6 +1226,24 @@ async function commitReorder(pendingReorder, cleanupVisuals = true) {
       }
     })
   })
+}
+
+/**
+ * Apply a dropped drag to the current strip, which may have changed while the
+ * dropped tabs settled.
+ * @param {PendingReorder} pendingReorder
+ * @returns {string[]} the complete tab order
+ */
+function buildPendingTabOrder(pendingReorder) {
+  const units = buildDragUnits(stripItems.value, pendingReorder.draggedItemIds)
+  const itemIdsByUnitId = new Map(units.map(unit => [unit.id, unit.itemIds]))
+  const reorderedUnitIds = buildCurrentShiftedTabIds(
+    units,
+    pendingReorder.unitIds,
+    pendingReorder.indexShift,
+    pendingReorder.isPinned
+  )
+  return expandStripOrder(reorderedUnitIds.flatMap(unitId => itemIdsByUnitId.get(unitId)))
 }
 
 /**
@@ -1035,6 +1307,7 @@ function handleDragPointerCancel() {
 
   if (!dragSession) return
 
+  clearShownDropGroup(dragSession)
   if (dragSession.started) {
     // Animate the dragged tab back to its slot; other offsets are already
     // shifted toward the proposed target, so animate them back to 0 too.
@@ -1042,6 +1315,8 @@ function handleDragPointerCancel() {
     draggingTabIds.value = new Set()
     settlingTabIds.value = new Set(dragSession.tabIds)
     isSettling.value = true
+    dropGroupPreview.value = null
+    groupEndPreview.value = null
 
     settleTimeoutId = window.setTimeout(() => {
       settleTimeoutId = null
@@ -1080,20 +1355,15 @@ function finishSettle(cancel) {
   }
   const pendingReorder = pendingSettleReorder
   pendingSettleReorder = null
-  const pendingTabOrder = pendingReorder
-    ? expandStripOrder(buildCurrentShiftedTabIds(
-        stripItems.value,
-        pendingReorder.tabIds,
-        pendingReorder.indexShift,
-        pendingReorder.isPinned
-      ))
-    : null
+  const pendingTabOrder = pendingReorder ? buildPendingTabOrder(pendingReorder) : null
   if (cancel) {
     suppressTransitions.value = true
     tabOffsets.value = {}
     isSettling.value = false
     settlingTabIds.value = new Set()
     if (!pendingReorder) {
+      dropGroupPreview.value = null
+      groupEndPreview.value = null
       nextTick(() => {
         requestAnimationFrame(() => {
           if (!dragSession?.deferPositionUpdates) {
@@ -1363,7 +1633,7 @@ function updateContextMenuTarget(target) {
   const feedTab = target.closest('[data-subscription-feed-tab]')?.dataset.subscriptionFeedTab ??
     newFeedTab?.dataset.newFeedTab ?? (rssFeedsTab ? 'feeds' : platformsTab ? 'platforms' : null)
   const isTabBar = target.closest('.tabBar') != null
-  const groupId = target.closest('.collapsedTabGroup[data-group-id]')?.dataset.groupId
+  const groupId = target.closest('.tabGroupHeader[data-group-id]')?.dataset.groupId
   updateContextMenuTab({
     tabId,
     selectedTabIds: contextMenuSelectedTabIds,

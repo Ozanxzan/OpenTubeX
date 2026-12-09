@@ -1644,6 +1644,7 @@ Settings:
     Import: "Importar"
     Export: "Exportar"
     Import backup formats: "Formatos suportados: OpenTubeX (.zip), cópia de segurança do NewPipe (.zip)"
+    Feeds Skipped: Os podcasts e outros feeds foram ignorados. Para os seguir, ative os feeds RSS em Subscrições › Feeds RSS e depois importe lá o ficheiro.
   Sync Settings:
     Unsupported Sync Data: 'Dados de sincronização encriptados não suportados ou inválidos'
     Incorrect Privacy Passphrase: 'Frase secreta de privacidade incorreta ou dados de sincronização danificados'
@@ -2073,6 +2074,7 @@ Profile:
   Use Shared Settings Warning: "{profile} voltará a usar as suas definições partilhadas, e as definições que alterou para ele serão eliminadas."
   Profile Could Not Be Saved: "Não foi possível guardar o perfil"
 Channel:
+  Subscription settings subscribed elsewhere: 'Definições da subscrição (subscrito em {profiles})'
   Hide Watched: Ocultar vistos
   All Videos Watched: "Já viu todos estes vídeos. Desative «Ocultar vistos» para os mostrar."
   Fewer videos per day: "Menos vídeos por dia"
@@ -2536,6 +2538,10 @@ Playlist:
   Sort By:
     Default: Predefinido
   Playlist Title Unavailable: Título da lista de reprodução indisponível
+  Season: Temporada
+  All Seasons: Todas as temporadas
+  Season Load Failed: Não foi possível carregar esta temporada.
+  Season Empty: O YouTube não mostra episódios desta temporada. Podem estar bloqueados na sua região ou na da sua VPN ou proxy.
 Change Format:
   yt-dlp Error Template: "O yt-dlp não conseguiu fornecer os fluxos: {error}"
   Local Video File: Ficheiro de vídeo local
@@ -2706,6 +2712,7 @@ Tab Organizer:
   Expand Group: Expandir grupo
   Collapse Group: Recolher grupo
   Expand Group Label: Expandir {name}, {count} separador | Expandir {name}, {count} separadores | Expandir {name}, {count} separadores
+  Collapse Group Label: Recolher {name}, {count} separador | Recolher {name}, {count} separadores | Recolher {name}, {count} separadores
   Rename Group: Mudar o nome de {name}
   Change Group Color: Alterar a cor de {name}
   Move To Window: Mover para a janela
@@ -3046,7 +3053,6 @@ Downloads:
   Download Stopped Unexpectedly: "A transferência parou inesperadamente."
   Remove File Permanently Warning: "Isto eliminará \"{title}\" permanentemente."
   Download: Descarregar
-  Download Video: Descarregar vídeo
   Download Playlist: Descarregar lista de reprodução
   Downloading: A descarregar
   Queue: Fila

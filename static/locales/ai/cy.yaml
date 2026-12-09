@@ -1673,6 +1673,7 @@ Settings:
     Import: "Mewnforio"
     Export: "Allforio"
     Import backup formats: "Fformatau a gynhelir: OpenTubeX (.zip), copi wrth gefn NewPipe (.zip)"
+    Feeds Skipped: "Cafodd podlediadau a ffrydiau eraill eu hepgor. I'w dilyn, trowch ffrydiau RSS ymlaen o dan Tanysgrifiadau › Ffrydiau RSS, yna mewnforiwch y ffeil yno."
   Sync Settings:
     Unsupported Sync Data: 'Data cysoni wedi’i amgryptio sydd heb ei gefnogi neu’n annilys'
     Incorrect Privacy Passphrase: 'Cyfrinymadrodd preifatrwydd anghywir neu ddata cysoni llygredig'
@@ -2102,6 +2103,7 @@ Profile:
   Use Shared Settings Warning: "Bydd {profile} yn defnyddio'ch gosodiadau a rennir eto, a bydd y gosodiadau a newidioch ar ei gyfer yn cael eu dileu."
   Profile Could Not Be Saved: "Nid oedd modd cadw'r proffil"
 Channel:
+  Subscription settings subscribed elsewhere: 'Gosodiadau tanysgrifio (wedi tanysgrifio yn {profiles})'
   Hide Watched: Cuddio’r rhai a wyliwyd
   All Videos Watched: "Rydych chi wedi gwylio’r holl fideos hyn. Diffoddwch “Cuddio’r rhai a wyliwyd” i’w dangos."
   Fewer videos per day: "Llai o fideos y dydd"
@@ -2572,6 +2574,10 @@ Playlist:
   Sort By:
     Default: Rhagosodedig
   Playlist Title Unavailable: Nid yw teitl y rhestr chwarae ar gael
+  Season: Tymor
+  All Seasons: Pob tymor
+  Season Load Failed: Nid oedd modd llwytho'r tymor hwn.
+  Season Empty: "Nid yw YouTube yn rhestru unrhyw benodau ar gyfer y tymor hwn. Efallai eu bod wedi'u rhwystro yn eich rhanbarth chi neu yn rhanbarth eich VPN neu ddirprwy."
 Change Format:
   yt-dlp Error Template: "Ni allai yt-dlp ddarparu’r ffrydiau: {error}"
   Local Video File: Ffeil fideo leol
@@ -2742,6 +2748,7 @@ Tab Organizer:
   Expand Group: Ehangu'r grŵp
   Collapse Group: Crebachu'r grŵp
   Expand Group Label: Ehangu {name}, {count} o dabiau | Ehangu {name}, {count} tab | Ehangu {name}, {count} dab | Ehangu {name}, {count} thab | Ehangu {name}, {count} thab | Ehangu {name}, {count} o dabiau
+  Collapse Group Label: Crebachu {name}, {count} o dabiau | Crebachu {name}, {count} tab | Crebachu {name}, {count} dab | Crebachu {name}, {count} thab | Crebachu {name}, {count} thab | Crebachu {name}, {count} o dabiau
   Rename Group: Ailenwi {name}
   Change Group Color: Newid lliw {name}
   Move To Window: Symud i ffenestr
@@ -3083,7 +3090,6 @@ Downloads:
   Download Stopped Unexpectedly: "Stopiodd y lawrlwytho yn annisgwyl."
   Remove File Permanently Warning: "Bydd hyn yn dileu \"{title}\" yn barhaol."
   Download: Lawrlwytho
-  Download Video: Lawrlwytho fideo
   Download Playlist: Lawrlwytho rhestr chwarae
   Downloading: Wrthi'n lawrlwytho
   Queue: Ciw

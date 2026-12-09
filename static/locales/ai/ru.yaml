@@ -1629,6 +1629,7 @@ Settings:
     Import: "Импортировать"
     Export: "Экспортировать"
     Import backup formats: "Поддерживаемые форматы: OpenTubeX (.zip), резервная копия NewPipe (.zip)"
+    Feeds Skipped: Подкасты и другие ленты пропущены. Чтобы следить за ними, включите RSS-ленты в разделе «Подписки › RSS-ленты» и импортируйте файл там.
   Sync Settings:
     Unsupported Sync Data: 'Неподдерживаемые или недействительные зашифрованные данные синхронизации'
     Incorrect Privacy Passphrase: 'Неверная кодовая фраза конфиденциальности или повреждённые данные синхронизации'
@@ -2053,6 +2054,7 @@ Profile:
   Use Shared Settings Warning: "{profile} снова будет использовать общие настройки, а изменённые для него настройки будут удалены."
   Profile Could Not Be Saved: "Не удалось сохранить профиль"
 Channel:
+  Subscription settings subscribed elsewhere: 'Настройки подписки (подписка в {profiles})'
   Hide Watched: Скрыть просмотренные
   All Videos Watched: "Вы просмотрели все эти видео. Отключите «Скрыть просмотренные», чтобы показать их."
   Fewer videos per day: "Меньше видео в день"
@@ -2503,6 +2505,10 @@ Playlist:
   Sort By:
     Default: По умолчанию
   Playlist Title Unavailable: Название плейлиста недоступно
+  Season: Сезон
+  All Seasons: Все сезоны
+  Season Load Failed: Не удалось загрузить этот сезон.
+  Season Empty: YouTube не показывает ни одного эпизода этого сезона. Возможно, они заблокированы в вашем регионе или в регионе вашего VPN или прокси.
 Change Format:
   yt-dlp Error Template: "yt-dlp не смог получить потоки: {error}"
   Local Video File: Локальный видеофайл
@@ -2673,6 +2679,7 @@ Tab Organizer:
   Expand Group: Развернуть группу
   Collapse Group: Свернуть группу
   Expand Group Label: Развернуть {name}, {count} вкладка | Развернуть {name}, {count} вкладки | Развернуть {name}, {count} вкладок
+  Collapse Group Label: Свернуть {name}, {count} вкладка | Свернуть {name}, {count} вкладки | Свернуть {name}, {count} вкладок
   Rename Group: Переименовать {name}
   Change Group Color: Изменить цвет группы {name}
   Move To Window: Переместить в окно

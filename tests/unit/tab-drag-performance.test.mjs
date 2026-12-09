@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import vm from 'node:vm'
-import { nextTick, ref, watch } from 'vue'
+import { computed, nextTick, ref, shallowRef, watch } from 'vue'
 import { computeReorderOffsets } from '../../src/renderer/helpers/reorderOffsets.js'
 import * as reorder from '../../src/renderer/components/TabBar/tabReorder.js'
 
@@ -13,14 +13,18 @@ const source = component.slice(
 )
 const scrollHandler = component.match(/function handleScroll\(\) \{[\s\S]*?\n\}/)[0]
 
-function createDragHarness({ vertical = false, rtl = false, count = 100, pinnedCount = 0, sourceIndex = 0 } = {}) {
+function createDragHarness({ vertical = false, rtl = false, count = 100, pinnedCount = 0, sourceIndex = 0, groupSize = 0 } = {}) {
   const frames = new Map()
   let frameId = 0
   const timers = new Map()
   let timerId = 0
   const calls = { orders: 0, offsets: 0, updates: 0, transforms: 0 }
   let now = 0
-  const tabs = ref(Array.from({ length: count }, (_, index) => ({ id: `tab-${index}`, isPinned: index < pinnedCount })))
+  // The first groupSize tabs form an expanded group, which dragged tabs can leave
+  const tabs = ref(Array.from({ length: count }, (_, index) => {
+    const groupId = index < groupSize ? 'group' : null
+    return { id: `tab-${index}`, isPinned: index < pinnedCount, type: 'tab', groupId, tab: { groupId }, groupItemId: groupId && 'group:group' }
+  }))
 
   class TabElement {
     constructor(index) {
@@ -45,7 +49,7 @@ function createDragHarness({ vertical = false, rtl = false, count = 100, pinnedC
     scrollLeft: 0,
     scrollTop: 0,
     querySelectorAll: () => elements,
-    getBoundingClientRect: () => ({ left: 0, top: 0, right: 1000, bottom: 1000 })
+    getBoundingClientRect: () => ({ left: 0, top: 0, right: 1000, bottom: 1000, width: 1000, height: 1000 })
   }
   const api = vm.runInNewContext(`${source}\n${scrollHandler}\n({
     handleTabContainerPointerDown, handleDragPointerMove, handleDragPointerUp,
@@ -55,7 +59,9 @@ function createDragHarness({ vertical = false, rtl = false, count = 100, pinnedC
     ...reorder,
     buildShiftedTabIds(...args) { calls.orders++; return reorder.buildShiftedTabIds(...args) },
     computeReorderOffsets(...args) { calls.offsets++; return computeReorderOffsets(...args) },
+    computed,
     ref,
+    shallowRef,
     watch,
     nextTick,
     Element: TabElement,
@@ -73,6 +79,7 @@ function createDragHarness({ vertical = false, rtl = false, count = 100, pinnedC
     cancelScrollAnimation() {},
     stripTransition: { finishAll() {} },
     performance: { now: () => now },
+    getComputedStyle: () => ({ direction: rtl ? 'rtl' : 'ltr' }),
     isElectron: false,
     document: { body: { classList: { add() {}, remove() {} } } },
     window: {
@@ -133,7 +140,12 @@ test('coalesces pointer and scroll bursts into one drag update per frame', () =>
 })
 
 test('reuses tab order and neighbor offsets until the dragged tab crosses a slot', () => {
-  const harness = createDragHarness()
+  for (const groupSize of [0, 5]) {
+    assertSlotWorkReused(createDragHarness({ groupSize }))
+  }
+})
+
+function assertSlotWorkReused(harness) {
   harness.move(160)
   harness.flushFrame()
   const baseline = { ...harness.calls }
@@ -148,7 +160,7 @@ test('reuses tab order and neighbor offsets until the dragged tab crosses a slot
   harness.flushFrame()
   assert.equal(harness.calls.orders, baseline.orders + 1)
   assert.equal(harness.calls.offsets, baseline.offsets + 1)
-})
+}
 
 test('releasing before the frame commits the latest drag position in both layouts', () => {
   for (const vertical of [false, true]) {
@@ -175,33 +187,36 @@ test('cancel and listener cleanup discard queued drag work', () => {
   }
 })
 
-test('scrolls toward the end the dragged pointer is held near in both layouts', () => {
-  for (const vertical of [false, true]) {
-    const harness = createDragHarness({ vertical })
+test('scrolls toward the end the dragged pointer is held near in both layouts and directions', () => {
+  for (const { vertical = false, rtl = false } of [{}, { vertical: true }, { rtl: true }]) {
+    const harness = createDragHarness({ vertical, rtl })
     const axis = vertical ? 'scrollTop' : 'scrollLeft'
+    // Right-to-left strips end at the left edge and scroll toward negative offsets
+    const move = position => harness.move(rtl ? 1000 - position : position)
     const assertScroll = (expected, message) => {
-      assert.ok(Math.abs(harness.container[axis] - expected) < 1e-9, `${message}: ${harness.container[axis]}`)
+      const scroll = rtl ? -harness.container[axis] : harness.container[axis]
+      assert.ok(Math.abs(scroll - expected) < 1e-9, `${message}: ${scroll}`)
     }
 
-    harness.move(500)
+    move(500)
     harness.flushFrame()
     assertScroll(0, 'the middle of the list does not scroll')
     assert.equal(harness.frames.size, 0)
 
-    harness.move(976)
+    move(976)
     harness.flushFrame(20)
     assertScroll(0.5 * 0.6 * 20, 'scrolls slower halfway into the edge')
-    harness.move(1100)
+    move(1100)
     harness.flushFrame(50)
     assertScroll(6 + 0.6 * 50, 'scrolls at full speed past the edge')
     harness.flushFrame(1000)
     assertScroll(36 + 0.6 * 100, 'limits the jump after a stalled frame')
 
-    harness.move(500)
+    move(500)
     harness.flushFrame()
     assert.equal(harness.frames.size, 0, 'stops once the pointer leaves the edge')
-    const position = harness.container[axis]
-    harness.move(-20)
+    const position = rtl ? -harness.container[axis] : harness.container[axis]
+    move(-20)
     harness.flushFrame(10)
     assertScroll(position - 0.6 * 10, 'scrolls back toward the start')
 

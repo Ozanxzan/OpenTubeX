@@ -1942,6 +1942,7 @@ Settings:
     Import: "Uvozi"
     Export: "Izvozi"
     Import backup formats: "Podprte oblike: OpenTubeX (.zip), varnostna kopija NewPipe (.zip)"
+    Feeds Skipped: Podcasti in drugi viri so bili preskočeni. Če jih želite spremljati, vklopite vire RSS v razdelku Naročnine › Viri RSS in tam uvozite datoteko.
   Sync Settings:
     Unsupported Sync Data: 'Nepodprti ali neveljavni šifrirani podatki za sinhronizacijo'
     Incorrect Privacy Passphrase: 'Napačno šifrirno geslo za zasebnost ali poškodovani podatki za sinhronizacijo'
@@ -2420,6 +2421,7 @@ Profile:
   Use Shared Settings Warning: "{profile} bo znova uporabljal vaše skupne nastavitve, nastavitve, ki ste jih spremenili zanj, pa bodo izbrisane."
   Profile Could Not Be Saved: "Profila ni bilo mogoče shraniti"
 Channel:
+  Subscription settings subscribed elsewhere: 'Nastavitve naročnine (naročeno v {profiles})'
   Hide Watched: Skrij ogledane
   All Videos Watched: "Ogledali ste si vse te videoposnetke. Za prikaz izklopite »Skrij ogledane«."
   Fewer videos per day: "Manj videoposnetkov na dan"
@@ -3005,6 +3007,10 @@ Playlist:
   Add Playlist to Queue: "Dodaj seznam predvajanja v čakalno vrsto"
   Playlist Added to Queue: "Seznam predvajanja je dodan v čakalno vrsto"
   Playlist Title Unavailable: Naslov seznama predvajanja ni na voljo
+  Season: Sezona
+  All Seasons: Vse sezone
+  Season Load Failed: Te sezone ni bilo mogoče naložiti.
+  Season Empty: YouTube ne navaja nobene epizode te sezone. Morda so blokirane v vaši regiji ali v regiji vašega VPN-ja ali posredniškega strežnika.
 Change Format:
   yt-dlp Error Template: "yt-dlp ni mogel zagotoviti tokov: {error}"
   Local Video File: Lokalna videodatoteka
@@ -3180,6 +3186,7 @@ Tab Organizer:
   Expand Group: Razširi skupino
   Collapse Group: Strni skupino
   Expand Group Label: Razširi {name}, {count} zavihek | Razširi {name}, {count} zavihka | Razširi {name}, {count} zavihke | Razširi {name}, {count} zavihkov
+  Collapse Group Label: Strni {name}, {count} zavihek | Strni {name}, {count} zavihka | Strni {name}, {count} zavihke | Strni {name}, {count} zavihkov
   Rename Group: Preimenuj {name}
   Change Group Color: Spremeni barvo skupine {name}
   Move To Window: Premakni v okno
@@ -3643,7 +3650,6 @@ Downloads:
   Download Stopped Unexpectedly: "Prenos se je nepričakovano ustavil."
   Remove File Permanently Warning: "S tem boste trajno izbrisali »{title}«."
   Download: Prenesi
-  Download Video: Prenesi videoposnetek
   Download Playlist: Prenesi seznam predvajanja
   Downloading: Prenaša se
   Queue: Čakalna vrsta

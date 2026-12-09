@@ -343,7 +343,7 @@ function openPlaylistContextMenu(event) {
   cancelMenuHold()
   if (event.pointerType === 'touch') {
     suppressMenuHoldClick()
-    openMobileContextActions({ title: titleForDisplay.value, actions: playlistMenuItems })
+    openMobileContextActions({ title: titleForDisplay.value, actions: playlistMenuItems, source: event.target })
     lightHaptic()
     return
   }
@@ -489,6 +489,10 @@ const playlistPageLinkTo = computed(() => {
     : props.data.playlistThumbnail
   if (!isUserPlaylist.value && typeof playlistThumbnail === 'string' && playlistThumbnail !== '') {
     query.playlistThumbnail = playlistThumbnail
+  }
+  // The playlist page lists a show's seasons
+  if (!isUserPlaylist.value && props.data.isShow === true) {
+    query.show = '1'
   }
 
   return {

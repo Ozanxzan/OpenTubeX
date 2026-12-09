@@ -1196,7 +1196,7 @@ const extraThumbnailActionButton = computed(() => {
     case 'download':
       return supportsYtDlp && enableDownloads.value
         ? {
-            title: t('Downloads.Download Video'),
+            title: t('Downloads.Download'),
             icon: ['fas', 'download']
           }
         : null
@@ -1352,7 +1352,7 @@ const videoMenuOptions = computed(() => {
       : [],
     ...(supportsYtDlp && enableDownloads.value && !isUpcoming.value
       ? [{
-          label: t('Downloads.Download Video'),
+          label: t('Downloads.Download'),
           value: 'download',
           icon: ['fas', 'download']
         }]
@@ -1901,7 +1901,8 @@ function openVideoContextMenu(event) {
     openMobileContextActions({
       title: title.value,
       actions: sheetVideoContextMenuItems,
-      thumbnailActions: mobileThumbnailActions
+      thumbnailActions: mobileThumbnailActions,
+      source: target
     })
     lightHaptic()
     return

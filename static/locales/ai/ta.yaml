@@ -1702,6 +1702,7 @@ Settings:
     Import: "இறக்குமதி"
     Export: "ஏற்றுமதி"
     Import backup formats: "ஆதரிக்கப்படும் வடிவங்கள்: OpenTubeX (.zip), NewPipe காப்புநகல் (.zip)"
+    Feeds Skipped: பாட்காஸ்ட்களும் பிற ஊட்டங்களும் தவிர்க்கப்பட்டன. அவற்றைப் பின்தொடர, சந்தாக்கள் › RSS ஊட்டங்கள் பகுதியில் RSS ஊட்டங்களை இயக்கி, அங்கே கோப்பை இறக்குமதி செய்யுங்கள்.
   Sync Settings:
     Unsupported Sync Data: 'ஆதரிக்கப்படாத அல்லது தவறான மறைகுறியாக்கப்பட்ட ஒத்திசைவுத் தரவு'
     Incorrect Privacy Passphrase: 'தவறான தனியுரிமைக் கடவுச்சொற்றொடர் அல்லது சிதைந்த ஒத்திசைவுத் தரவு'
@@ -2134,6 +2135,7 @@ Profile:
   Use Shared Settings Warning: "{profile} மீண்டும் உங்கள் பகிரப்பட்ட அமைப்புகளைப் பயன்படுத்தும், அதற்காக நீங்கள் மாற்றிய அமைப்புகள் நீக்கப்படும்."
   Profile Could Not Be Saved: "சுயவிவரத்தைச் சேமிக்க முடியவில்லை"
 Channel:
+  Subscription settings subscribed elsewhere: 'சந்தா அமைப்புகள் ({profiles} இல் சந்தா செய்யப்பட்டது)'
   Hide Watched: பார்த்தவற்றை மறை
   All Videos Watched: "இந்த வீடியோக்கள் அனைத்தையும் பார்த்துவிட்டீர்கள். அவற்றைக் காட்ட \"பார்த்தவற்றை மறை\" என்பதை முடக்கவும்."
   Fewer videos per day: "நாளுக்குக் குறைவான காணொளிகள்"
@@ -2603,6 +2605,10 @@ Playlist:
   Sort By:
     Default: இயல்புநிலை
   Playlist Title Unavailable: பிளேலிச்ட் தலைப்பு கிடைக்கவில்லை
+  Season: பருவம்
+  All Seasons: அனைத்து பருவங்களும்
+  Season Load Failed: இந்தப் பருவத்தை ஏற்ற முடியவில்லை.
+  Season Empty: இந்தப் பருவத்திற்கு YouTube எந்த அத்தியாயங்களையும் காட்டவில்லை. அவை உங்கள் பகுதியில் அல்லது உங்கள் VPN அல்லது ப்ராக்ஸியின் பகுதியில் தடுக்கப்பட்டிருக்கலாம்.
 Change Format:
   yt-dlp Error Template: "yt-dlp ஸ்ட்ரீம்களை வழங்க முடியவில்லை: {error}"
   Local Video File: உள்ளகக் காணொளிக் கோப்பு
@@ -2773,6 +2779,7 @@ Tab Organizer:
   Expand Group: குழுவை விரி
   Collapse Group: குழுவைச் சுருக்கு
   Expand Group Label: '{name} குழுவை விரி, {count} தாவல் | {name} குழுவை விரி, {count} தாவல்கள்'
+  Collapse Group Label: '{name} குழுவைச் சுருக்கு, {count} தாவல் | {name} குழுவைச் சுருக்கு, {count} தாவல்கள்'
   Rename Group: '{name} குழுவின் பெயரை மாற்று'
   Change Group Color: '{name} குழுவின் நிறத்தை மாற்று'
   Move To Window: சாளரத்திற்கு நகர்த்து
@@ -3116,7 +3123,6 @@ Downloads:
   Download Stopped Unexpectedly: "பதிவிறக்கம் எதிர்பாராதவிதமாக நின்றது."
   Remove File Permanently Warning: "இது \"{title}\" என்பதை நிரந்தரமாக நீக்கும்."
   Download: பதிவிறக்கு
-  Download Video: காணொளியைப் பதிவிறக்கு
   Download Playlist: பிளேலிஸ்ட்டைப் பதிவிறக்கு
   Downloading: பதிவிறக்கப்படுகிறது
   Queue: வரிசை

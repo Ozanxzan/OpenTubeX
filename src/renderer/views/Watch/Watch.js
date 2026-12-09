@@ -208,6 +208,7 @@ import { holdForPlaybackStartup, waitForBackgroundPlaybackTurn } from '../../hel
  *   scheme: string,
  *   url: string,
  *   poToken: string,
+ *   mintPoToken: (() => Promise<string | undefined>) | null,
  *   ustreamerConfig: string,
  *   clientInfo: {
  *     clientName: number,
@@ -370,7 +371,7 @@ export default defineComponent({
       // A newly mounted watch tab falls back to the configured default instead.
       loadingTheatreMode: null,
       applyDefaultTheatreModeAfterLoad: false,
-      theatreLayoutAvailable: isTheatreLayoutAvailable(),
+      theatreLayoutAvailable: isTheatreLayoutAvailable(this.$store),
       videoPlayerLoaded: false,
       /** @type {boolean|null} */
       isFamilyFriendly: null,
@@ -712,6 +713,8 @@ export default defineComponent({
       /** @type {number|null} */
       sabrErrorRecoveryLastSeconds: null,
       sabrErrorRecoveryPlayedSeconds: 0,
+      // YouTube withheld media pending attestation from a SABR session of this video
+      sabrMediaWithheldForCurrentVideo: false,
       recommendationPlaybackSample: null,
       // Holds the phone comment preview still, since redrawing it costs power
       // on top of the video frames.
@@ -1816,11 +1819,15 @@ export default defineComponent({
     manifestSrc: 'resetPlaybackNetworkRecovery',
     dateFormatPreference: 'updateUpcomingTimestamp',
     timeFormatPreference: 'updateUpcomingTimestamp',
-    theatrePossible(possible, wasPossible) {
+    // The tablet layout offers theater mode at other widths.
+    '$store.getters.getCapacitorLayoutMode': 'updateTheatreLayoutAvailability',
+    '$store.getters.getTvLayout': 'updateTheatreLayoutAvailability',
+    theatreTogglePossible(possible, wasPossible) {
       // With theatre as the default, the first panel opened on a page without
       // sidebar content appears below the video instead of beside it, unless
-      // the user has chosen a layout.
-      if (possible && !wasPossible && !this.isLoading && this.theatreLayoutAvailable &&
+      // the user has chosen a layout. So does a page that loaded where theater
+      // mode was unavailable, once a wider window or a rotated tablet allows it.
+      if (possible && !wasPossible && !this.isLoading &&
         !this.theatreModeToggledManually && this.defaultViewingMode === 'theatre') {
         this.useTheatreMode = true
       }
@@ -1979,6 +1986,8 @@ export default defineComponent({
     this.playbackStartGate = null
     /** @type {Promise<void> | null} */
     this.backgroundWatchTimeFlush = null
+    /** @type {{ loadGeneration: number, videoId: string, playbackEngineSwitchGeneration: number, promise: Promise<boolean> } | null} */
+    this.pendingPlaybackEngineFallback = null
     // The reached daily limit that lets the current video finish, so it can resume after a pause
     /** @type {import('../../store/modules/wellbeing.js').LimitKind | false} */
     this.wellbeingFinishing = false
@@ -2522,7 +2531,7 @@ export default defineComponent({
       }
     },
     updateTheatreLayoutAvailability() {
-      this.theatreLayoutAvailable = isTheatreLayoutAvailable()
+      this.theatreLayoutAvailable = isTheatreLayoutAvailable(this.$store)
     },
     updateShortsViewportHeight() {
       this.shortsNavigation.resetSwipe()
@@ -3111,6 +3120,7 @@ export default defineComponent({
           this.sabrErrorRecoveriesForCurrentVideo = 0
           this.sabrErrorRecoveryLastSeconds = null
           this.sabrErrorRecoveryPlayedSeconds = 0
+          this.sabrMediaWithheldForCurrentVideo = false
         }
         this.ipBlockDetectedInCurrentChain = false
         const preserveShortsPanels = videoIdChanged &&
@@ -4103,6 +4113,7 @@ export default defineComponent({
         const {
           info: result,
           poToken,
+          mintPoToken = null,
           clientInfo,
           adEndTimeUnixMs,
           paidPromotionDurationMs,
@@ -4583,7 +4594,7 @@ export default defineComponent({
 
           if (liveTargetDurationSec !== null) {
             // Only SABR offers ongoing streams above 1080p and their full DVR window
-            this.manifestSrc = this.createLocalSabrManifest(result, poToken, clientInfo, [], liveTargetDurationSec)
+            this.manifestSrc = this.createLocalSabrManifest(result, { poToken, mintPoToken }, clientInfo, [], liveTargetDurationSec)
             this.manifestMimeType = MANIFEST_TYPE_SABR
             useRemoteManifest = false
           } else if (this.isPostLiveDvr) {
@@ -4823,7 +4834,7 @@ export default defineComponent({
                   }]
                 : []
 
-              this.manifestSrc = this.createLocalSabrManifest(result, poToken, clientInfo, storyboards)
+              this.manifestSrc = this.createLocalSabrManifest(result, { poToken, mintPoToken }, clientInfo, storyboards)
               this.manifestMimeType = MANIFEST_TYPE_SABR
             } else if (
               result.streaming_data.adaptive_formats[0]?.url ||
@@ -6263,6 +6274,11 @@ export default defineComponent({
       // Resuming consumes the recovery pause, so later format switches or
       // reloads keep playing while the notice stays visible.
       if (!this.isLoading) this.streamRecoveryPausesPlayback = false
+      // The player that replaces this one once yt-dlp has its streams keeps playing too
+      if (this.pendingPlaybackEngineFallback !== null && this.suppressAutoplayAfterSabrReload && !this.playerTeardownInProgress) {
+        this.resumePlaybackAfterSabrReload = true
+        this.suppressAutoplayAfterSabrReload = false
+      }
       // Playback can start from the media notification in the background.
       this.switchToAudioInBackground()
     },
@@ -7830,10 +7846,18 @@ export default defineComponent({
       if (
         !supportsYtDlp ||
         !this.$store.getters.getPlaybackEngineFallback ||
-        this.playbackEngineFallbackAttemptedForCurrentVideo ||
         this.isUpcoming
       ) {
         return false
+      }
+
+      if (this.playbackEngineFallbackAttemptedForCurrentVideo) {
+        // Another recovery path started the switch, whose outcome this error shares
+        const pending = this.pendingPlaybackEngineFallback
+        return pending !== null && pending.loadGeneration === this.videoLoadGeneration && pending.videoId === this.videoId &&
+          pending.playbackEngineSwitchGeneration === this.playbackEngineSwitchGeneration
+          ? pending.promise
+          : false
       }
 
       const status = error.code === shaka.util.Error.Code.BAD_HTTP_STATUS
@@ -7899,58 +7923,90 @@ export default defineComponent({
       }
 
       this.playbackEngineFallbackAttemptedForCurrentVideo = true
-      this.playbackEngineFallbackTarget = 'yt-dlp'
       console.warn(`Switching stream extraction to yt-dlp for ${videoId} after ${reason}`)
-      this.keepPlaybackPositionForNextPlayer()
-
-      if (this.$refs.player) {
-        await this.destroyPlayer()
+      const pending = {
+        loadGeneration,
+        videoId,
+        playbackEngineSwitchGeneration,
+        promise: this.switchToYtDlpPlaybackSource(loadGeneration, videoId, playbackEngineSwitchGeneration, reason)
       }
-
-      if (
-        !this.isCurrentVideoLoad(loadGeneration, videoId) ||
-        playbackEngineSwitchGeneration !== this.playbackEngineSwitchGeneration
-      ) {
-        return true
-      }
-
-      this.ytDlpStreamsPending = true
-      this.showStreamRecoveryNotice(this.t('Change Format.Built-in Fallback Template', { error: reason }))
-
+      this.pendingPlaybackEngineFallback = pending
       try {
-        const fallbackApplied = await this.extractYtDlpPlaybackSource(
+        return await pending.promise
+      } finally {
+        if (this.pendingPlaybackEngineFallback === pending) this.pendingPlaybackEngineFallback = null
+      }
+    },
+
+    /**
+     * Gets yt-dlp's streams while the current player plays what it still has,
+     * and only replaces the player once they are known. Without them, the
+     * current session plays on.
+     * @param {number} loadGeneration
+     * @param {string} videoId
+     * @param {number} playbackEngineSwitchGeneration
+     * @param {string} reason
+     * @returns {Promise<boolean>} whether the switch handled the error
+     */
+    switchToYtDlpPlaybackSource: async function (loadGeneration, videoId, playbackEngineSwitchGeneration, reason) {
+      const isCurrentSwitch = () => this.isCurrentVideoLoad(loadGeneration, videoId) &&
+        playbackEngineSwitchGeneration === this.playbackEngineSwitchGeneration
+      // The replacement continues as this player is now. Pausing or resuming
+      // it meanwhile updates that, see handleVideoPause and handleVideoPlay.
+      const ownReloadState = this.sabrReloadState === null && !!this.$refs.player
+      if (ownReloadState) {
+        this.setPlayerReloadState(this.$refs.player.getSabrReloadState())
+      }
+      const forgetOwnReloadState = () => {
+        if (!ownReloadState || !isCurrentSwitch()) return
+        this.resumePlaybackAfterSabrReload = false
+        this.suppressAutoplayAfterSabrReload = false
+        this.sabrReloadState = null
+      }
+
+      let fetched
+      try {
+        fetched = await this.fetchYtDlpPlaybackSource(
           loadGeneration,
           videoId,
-          playbackEngineSwitchGeneration
+          playbackEngineSwitchGeneration,
+          this.alwaysUseYtDlpPlaybackCookies,
+          false
         )
-        if (
-          !this.isCurrentVideoLoad(loadGeneration, videoId) ||
-          playbackEngineSwitchGeneration !== this.playbackEngineSwitchGeneration
-        ) {
-          return true
-        }
-        if (!fallbackApplied) {
-          this.playbackEngineFallbackTarget = null
-        }
-        return fallbackApplied
       } catch (fallbackError) {
-        if (
-          !this.isCurrentVideoLoad(loadGeneration, videoId) ||
-          playbackEngineSwitchGeneration !== this.playbackEngineSwitchGeneration
-        ) {
-          return true
-        }
-        this.playbackEngineFallbackTarget = null
+        if (!isCurrentSwitch()) return true
         console.error('Falling back to yt-dlp playback failed', fallbackError)
+        forgetOwnReloadState()
         return false
-      } finally {
-        if (
-          this.isCurrentVideoLoad(loadGeneration, videoId) &&
-          playbackEngineSwitchGeneration === this.playbackEngineSwitchGeneration
-        ) {
-          this.finishYtDlpStreams()
-        }
       }
+
+      // A newer load or engine switch replaced the stream that failed
+      if (!isCurrentSwitch()) return true
+      if (fetched === null) {
+        forgetOwnReloadState()
+        return false
+      }
+
+      this.playbackEngineFallbackTarget = 'yt-dlp'
+      this.keepPlaybackPositionForNextPlayer()
+      if (this.$refs.player) {
+        // Settings changed meanwhile, such as loop or speed, carry over too.
+        // Whether to play stays as the snapshot and the user's pauses and resumes left it.
+        if (this.sabrReloadState !== null) {
+          this.setPlayerReloadState({ ...this.$refs.player.getSabrReloadState(), wasPlaying: this.resumePlaybackAfterSabrReload })
+        }
+        await this.destroyPlayer()
+      }
+      if (!isCurrentSwitch()) return true
+
+      this.ytDlpStreamsPending = true
+      await this.$nextTick()
+      if (!isCurrentSwitch()) return true
+
+      this.setYtDlpPlaybackSource(fetched)
+      this.showStreamRecoveryNotice(this.t('Change Format.Built-in Fallback Template', { error: reason }))
+      this.finishYtDlpStreams()
+      return true
     },
 
     /** Stops waiting for the yt-dlp streams, also when they failed, with a format the sources left can play */
@@ -8099,6 +8155,33 @@ export default defineComponent({
       useAuthentication = this.alwaysUseYtDlpPlaybackCookies,
       cachedOnly = false
     ) {
+      const fetched = await this.fetchYtDlpPlaybackSource(
+        loadGeneration,
+        videoId,
+        playbackEngineSwitchGeneration,
+        useAuthentication,
+        cachedOnly
+      )
+      return fetched !== null && this.setYtDlpPlaybackSource(fetched, cachedOnly)
+    },
+
+    /**
+     * Gets yt-dlp's streams without touching the current ones, so the current
+     * player can keep playing until they are known.
+     * @param {number} loadGeneration
+     * @param {string} videoId
+     * @param {number} playbackEngineSwitchGeneration
+     * @param {boolean} useAuthentication
+     * @param {boolean} cachedOnly
+     * @returns {Promise<{ source: object, preferVrHls: boolean, vr180: boolean } | null>}
+     */
+    fetchYtDlpPlaybackSource: async function (
+      loadGeneration,
+      videoId,
+      playbackEngineSwitchGeneration,
+      useAuthentication,
+      cachedOnly
+    ) {
       let source
       const backendSources = [this, this.activePlaybackEngine === 'yt-dlp' ? this.builtInPlaybackSource : null]
       const preferVrHls = backendSources.some(source => source?.vrProjection === 'MESH' ||
@@ -8110,7 +8193,7 @@ export default defineComponent({
         if (
           !this.isCurrentVideoLoad(loadGeneration, videoId) ||
           playbackEngineSwitchGeneration !== this.playbackEngineSwitchGeneration
-        ) { return false }
+        ) { return null }
 
         console.error(`yt-dlp could not provide streams for ${videoId}`, error)
         const message = useAuthentication
@@ -8126,16 +8209,25 @@ export default defineComponent({
           time: 7000,
           icon: ['fas', 'circle-exclamation'],
         })
-        return false
+        return null
       }
 
-      if (source === null) { return false }
-
       if (
+        source === null ||
         !this.isCurrentVideoLoad(loadGeneration, videoId) ||
         playbackEngineSwitchGeneration !== this.playbackEngineSwitchGeneration
-      ) { return false }
+      ) { return null }
 
+      return { source, preferVrHls, vr180 }
+    },
+
+    /**
+     * Replaces the current streams with the ones yt-dlp provided
+     * @param {{ source: object, preferVrHls: boolean, vr180: boolean }} fetched
+     * @param {boolean} cachedOnly
+     * @returns {boolean} whether yt-dlp's streams are the current ones now
+     */
+    setYtDlpPlaybackSource: function ({ source, preferVrHls, vr180 }, cachedOnly = false) {
       if (this.playbackEngineFallbackTarget === 'built-in' && !cachedOnly) { return false }
 
       if (this.activePlaybackEngine !== 'yt-dlp') {
@@ -8276,12 +8368,12 @@ export default defineComponent({
 
     /**
      * @param {import('youtubei.js').IParsedResponse} videoInfo
-     * @param {string} poToken
+     * @param {Pick<SabrData, 'poToken' | 'mintPoToken'>} poTokens the session's token, and how to mint another
      * @param {SabrData['clientInfo']} clientInfo
      * @param {import('../../helpers/player/SabrManifestParser').SabrManifest['storyboards']} storyboards
      * @param {number | null} liveTargetDurationSec segment duration of an ongoing stream
      */
-    createLocalSabrManifest: function (videoInfo, poToken, clientInfo, storyboards, liveTargetDurationSec = null) {
+    createLocalSabrManifest: function (videoInfo, { poToken, mintPoToken }, clientInfo, storyboards, liveTargetDurationSec = null) {
       const url = new URL(videoInfo.streaming_data.server_abr_streaming_url)
       url.searchParams.set('cpn', videoInfo.cpn)
       // Shaka's scheme registry is renderer-global. Each retained tab therefore
@@ -8300,6 +8392,7 @@ export default defineComponent({
         scheme,
         url: url.toString(),
         poToken,
+        mintPoToken,
         ustreamerConfig: videoInfo.player_config.media_common_config.media_ustreamer_request_config.video_playback_ustreamer_config,
         clientInfo
       }
@@ -8848,6 +8941,12 @@ export default defineComponent({
         !this.isPostLiveDvr
     },
 
+    isSabrAudioStream() {
+      return this.activeFormat === 'audio' &&
+        this.manifestMimeType === MANIFEST_TYPE_SABR &&
+        !this.isPostLiveDvr
+    },
+
     canReloadSabrStream() {
       return this.isSabrVideoStream() &&
         !this.isLoading &&
@@ -8895,11 +8994,34 @@ export default defineComponent({
     },
 
     async onPlayerReloadRequested(payload) {
+      if (payload?.mediaWithheld && this.isSabrAudioStream() && !this.isLoading) {
+        // Audio formats don't reload SABR streams, so YouTube would stop the
+        // audio. Another engine can still play it, unlike the video formats.
+        this.handleWatchProgressAutoSaveWhenProgressEnabled()
+        this.setPlayerReloadState(payload)
+        let fallbackStarted = false
+        try {
+          fallbackStarted = await this.tryPlaybackEngineFallback({ code: 'SABR_RELOAD' })
+        } catch (error) {
+          console.error('SABR playback-engine fallback failed', error)
+        }
+        if (!fallbackStarted) {
+          this.errorMessage = '[PLAYER_ERROR: SABR_RELOAD] Unable to recover the video stream. Please reload this video.'
+        }
+        return
+      }
       // A request from a player that is already being replaced must not spend
       // the new player's budget or change a format the user selected meanwhile.
       if (!this.isSabrVideoStream() || this.isLoading) { return }
 
-      if (await this.reloadSabrStream(payload, 'Reloading player according to SABR request')) { return }
+      // An unattested session only gets media up to the same point in the
+      // video, so once a reload was withheld too, further reloads only stall
+      if (payload?.mediaWithheld && this.sabrMediaWithheldForCurrentVideo) {
+        console.warn(`Not reloading the SABR stream for ${this.videoId}: YouTube withheld media from the reloaded session too, pending attestation`)
+      } else {
+        this.sabrMediaWithheldForCurrentVideo ||= payload?.mediaWithheld === true
+        if (await this.reloadSabrStream(payload, 'Reloading player according to SABR request')) { return }
+      }
 
       this.handleWatchProgressAutoSaveWhenProgressEnabled()
       if (this.legacyFormats.length > 0) {
@@ -8917,6 +9039,39 @@ export default defineComponent({
         if (!fallbackStarted) {
           this.errorMessage = '[PLAYER_ERROR: SABR_RELOAD] Unable to recover the video stream. Please reload this video.'
         }
+      }
+    },
+
+    /**
+     * YouTube will withhold the media after about a minute, since no newly
+     * minted token got the SABR session attested. Switch to other streams
+     * while it still plays. Without any, keep playing what it still sends.
+     * @param {object} payload the player's state
+     */
+    async onSabrAttestationFailed(payload) {
+      if (this.isLoading || !(this.isSabrVideoStream() || this.isSabrAudioStream())) { return }
+
+      if (this.isSabrVideoStream() && this.legacyFormats.length > 0) {
+        console.warn(`Switching ${this.videoId} to legacy formats: no new PO token got the SABR session attested`)
+        this.handleWatchProgressAutoSaveWhenProgressEnabled()
+        this.showStreamRecoveryNotice(this.t('Video.Player.Stream Recovery.Legacy Fallback', { error: '[PLAYER_ERROR: SABR_ATTESTATION]' }))
+        this.enableLegacyFormat()
+        return
+      }
+
+      this.setPlayerReloadState(payload)
+      let switched = false
+      try {
+        // The SABR session plays on while yt-dlp extracts, and also when it fails
+        switched = await this.tryPlaybackEngineFallback({ code: 'SABR_ATTESTATION' })
+      } catch (error) {
+        console.error('SABR playback-engine fallback failed', error)
+      }
+      // No player replaces this one, so a later reload must not restore its state from now
+      if (!switched) {
+        this.resumePlaybackAfterSabrReload = false
+        this.suppressAutoplayAfterSabrReload = false
+        this.sabrReloadState = null
       }
     },
 

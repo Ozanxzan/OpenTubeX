@@ -2452,6 +2452,7 @@ Settings:
     All subscriptions have been successfully imported: All subscriptions have been
       successfully imported
     Invalid subscriptions file: Invalid subscriptions file
+    Feeds Skipped: Podcasts and other feeds were skipped. To follow them, turn on RSS feeds under Subscriptions › RSS feeds, then import the file there.
     Subscription cache file: This file only caches the videos from your subscriptions, not the channels. Choose profiles.db or a subscriptions export instead.
     Not a NewPipe backup: This ZIP file is not a NewPipe backup.
     Invalid history file: Invalid history file
@@ -2963,6 +2964,7 @@ Profile:
 #On Channel Page
 Channel:
   Subscription settings: Subscription settings
+  Subscription settings subscribed elsewhere: 'Subscription settings (subscribed in {profiles})'
   Failed to save subscription settings: Failed to save channel settings
   Videos per day: Videos per day
   Use global setting: Use global setting
@@ -3610,6 +3612,10 @@ Playlist:
   Playlist Preload Partial: 'Preloaded {preloaded} of {requested} videos. {failed} could not be preloaded.'
   Playlist Preload Pagination Failed: The full playlist could not be loaded, so preloading was canceled.
   Sort Loading Progress: 'Loading videos to sort: {loaded} of {total}'
+  Season: Season
+  All Seasons: All seasons
+  Season Load Failed: This season could not be loaded.
+  Season Empty: YouTube lists no episodes for this season. They may be blocked in your region or in that of your VPN or proxy.
   Last Updated On: Last Updated On
   Unavailable videos are hidden: Unavailable videos are hidden
   Sort By:
@@ -3832,6 +3838,7 @@ Tab Organizer:
   Expand Group: Expand group
   Collapse Group: Collapse group
   Expand Group Label: 'Expand {name}, {count} tab | Expand {name}, {count} tabs'
+  Collapse Group Label: 'Collapse {name}, {count} tab | Collapse {name}, {count} tabs'
   Rename Group: Rename {name}
   Change Group Color: Change color for {name}
   Move To Window: Move to Window
@@ -4404,7 +4411,6 @@ Downloads:
   Download Stopped Unexpectedly: The download stopped unexpectedly.
   Remove File Permanently Warning: "This will permanently delete \"{title}\"."
   Download: Download
-  Download Video: Download Video
   Download Playlist: Download Playlist
   Customize Download: Customize…
   Download Started: 'Started downloading "{title}"'

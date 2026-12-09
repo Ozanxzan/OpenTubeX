@@ -1,13 +1,20 @@
-.pure-material-slider {
+/* Without specificity, so the layouts that place the slider always override
+   its size and spacing. Lazily loaded chunks carry their own copy of these
+   styles, and an equally specific override would lose to a copy loaded after
+   it. */
+:where(.pure-material-slider) {
   display: flex;
-  flex-direction: column;
   inline-size: 380px;
-  color: var(--primary-text-color);
-  font-size: 16px;
-  line-height: 1.5;
   padding: 5px;
   margin-block: var(--settings-control-margin, 12px);
   margin-inline: 8px;
+}
+
+.pure-material-slider {
+  flex-direction: column;
+  color: var(--primary-text-color);
+  font-size: 16px;
+  line-height: 1.5;
 }
 
 /* The current value is part of the label, so the text width changes while the
@@ -207,14 +214,23 @@
   transition: background-color var(--motion-fast-effects);
 }
 
+/* Custom themes may use translucent state colors, so draw them opaque to
+   keep the handle visible. Older WebViews lack relative colors and take the
+   body's opaque state colors, which relativeColorPolyfill.js resolves. */
 .input:not(:disabled):is(:hover, :focus-visible)::-webkit-slider-thumb {
-  background-color: rgb(from var(--primary-color-hover) r g b / 100%);
+  background-color: var(--primary-color-hover-opaque);
+
+  @supports (color: rgb(from red r g b)) {
+    background-color: rgb(from var(--primary-color-hover) r g b / 100%);
+  }
 }
 
-/* Custom themes may use translucent state colors, so draw them opaque to
-   keep the handle visible. */
 .input:not(:disabled):active::-webkit-slider-thumb {
-  background-color: rgb(from var(--primary-color-active) r g b / 100%);
+  background-color: var(--primary-color-active-opaque);
+
+  @supports (color: rgb(from red r g b)) {
+    background-color: rgb(from var(--primary-color-active) r g b / 100%);
+  }
 }
 
 .input::-moz-range-track {
@@ -237,11 +253,19 @@
 }
 
 .input:not(:disabled):is(:hover, :focus-visible)::-moz-range-thumb {
-  background-color: rgb(from var(--primary-color-hover) r g b / 100%);
+  background-color: var(--primary-color-hover-opaque);
+
+  @supports (color: rgb(from red r g b)) {
+    background-color: rgb(from var(--primary-color-hover) r g b / 100%);
+  }
 }
 
 .input:not(:disabled):active::-moz-range-thumb {
-  background-color: rgb(from var(--primary-color-active) r g b / 100%);
+  background-color: var(--primary-color-active-opaque);
+
+  @supports (color: rgb(from red r g b)) {
+    background-color: rgb(from var(--primary-color-active) r g b / 100%);
+  }
 }
 
 @media (any-pointer: coarse), (width <= 680px) {
@@ -257,7 +281,7 @@
 }
 
 @media only screen and (width <= 680px) {
-  .pure-material-slider {
+  :where(.pure-material-slider) {
     inline-size: 100%;
   }
 }

@@ -1670,6 +1670,7 @@ Settings:
     Import: "Tuo"
     Export: "Vie"
     Import backup formats: "Tuetut muodot: OpenTubeX (.zip), NewPipe-varmuuskopio (.zip)"
+    Feeds Skipped: Podcastit ja muut syötteet ohitettiin. Seuraa niitä ottamalla RSS-syötteet käyttöön kohdassa Tilaukset › RSS-syötteet ja tuomalla tiedosto siellä.
   Sync Settings:
     Unsupported Sync Data: 'Ei-tuettuja tai virheellisiä salattuja synkronointitietoja'
     Incorrect Privacy Passphrase: 'Väärä tietosuojan tunnuslause tai vioittuneet synkronointitiedot'
@@ -2094,6 +2095,7 @@ Profile:
   Use Shared Settings Warning: "{profile} käyttää taas jaettuja asetuksiasi, ja sille muuttamasi asetukset poistetaan."
   Profile Could Not Be Saved: "Profiilia ei voitu tallentaa"
 Channel:
+  Subscription settings subscribed elsewhere: 'Tilauksen asetukset (tilattu profiileissa {profiles})'
   Hide Watched: Piilota katsotut
   All Videos Watched: "Olet katsonut kaikki nämä videot. Näytä ne poistamalla ”Piilota katsotut” käytöstä."
   Fewer videos per day: "Vähemmän videoita päivässä"
@@ -2544,6 +2546,10 @@ Playlist:
   Sort By:
     Default: Oletus
   Playlist Title Unavailable: Soittolistan nimeä ei ole saatavilla
+  Season: Kausi
+  All Seasons: Kaikki kaudet
+  Season Load Failed: Tätä kautta ei voitu ladata.
+  Season Empty: "YouTube ei näytä tälle kaudelle yhtään jaksoa. Ne voivat olla estettyjä alueellasi tai VPN:si tai välityspalvelimesi alueella."
 Change Format:
   yt-dlp Error Template: "yt-dlp ei voinut toimittaa suoratoistovirtoja: {error}"
   Local Video File: Paikallinen videotiedosto
@@ -2714,6 +2720,7 @@ Tab Organizer:
   Expand Group: Laajenna ryhmä
   Collapse Group: Supista ryhmä
   Expand Group Label: Laajenna {name}, {count} välilehti | Laajenna {name}, {count} välilehteä
+  Collapse Group Label: Supista {name}, {count} välilehti | Supista {name}, {count} välilehteä
   Rename Group: Nimeä {name} uudelleen
   Change Group Color: Vaihda ryhmän {name} väri
   Move To Window: Siirrä ikkunaan
@@ -3052,7 +3059,6 @@ Downloads:
   Download Stopped Unexpectedly: "Lataus pysähtyi odottamatta."
   Remove File Permanently Warning: "Tämä poistaa kohteen ”{title}” pysyvästi."
   Download: Lataa
-  Download Video: Lataa video
   Download Playlist: Lataa soittolista
   Downloading: Ladataan
   Queue: Jono

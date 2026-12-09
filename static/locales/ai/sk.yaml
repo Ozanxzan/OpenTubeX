@@ -1668,6 +1668,7 @@ Settings:
     Import: "Importovať"
     Export: "Exportovať"
     Import backup formats: "Podporované formáty: OpenTubeX (.zip), záloha NewPipe (.zip)"
+    Feeds Skipped: Podcasty a ďalšie kanály sa preskočili. Ak ich chcete sledovať, zapnite RSS kanály v sekcii Odbery › RSS kanály a potom tam importujte súbor.
   Sync Settings:
     Unsupported Sync Data: 'Nepodporované alebo neplatné šifrované synchronizačné údaje'
     Incorrect Privacy Passphrase: 'Nesprávna prístupová fráza na ochranu súkromia alebo poškodené synchronizačné údaje'
@@ -2091,6 +2092,7 @@ Profile:
   Use Shared Settings Warning: "{profile} bude znova používať zdieľané nastavenia a nastavenia, ktoré ste preň zmenili, budú odstránené."
   Profile Could Not Be Saved: "Profil sa nepodarilo uložiť"
 Channel:
+  Subscription settings subscribed elsewhere: 'Nastavenia odberu (odoberané v {profiles})'
   Hide Watched: Skryť pozreté
   All Videos Watched: "Pozreli ste si všetky tieto videá. Ak ich chcete zobraziť, vypnite „Skryť pozreté“."
   Fewer videos per day: "Menej videí za deň"
@@ -2535,6 +2537,10 @@ Playlist:
   Sort By:
     Default: Predvolené
   Playlist Title Unavailable: Názov playlistu nie je dostupný
+  Season: Sezóna
+  All Seasons: Všetky sezóny
+  Season Load Failed: Túto sezónu sa nepodarilo načítať.
+  Season Empty: YouTube pre túto sezónu neuvádza žiadne diely. Môžu byť blokované vo vašom regióne alebo v regióne vašej VPN či proxy.
 Change Format:
   yt-dlp Error Template: "yt-dlp nedokázal poskytnúť streamy: {error}"
   Local Video File: Miestny súbor videa
@@ -2705,6 +2711,7 @@ Tab Organizer:
   Expand Group: Rozbaliť skupinu
   Collapse Group: Zbaliť skupinu
   Expand Group Label: Rozbaliť {name}, {count} karta | Rozbaliť {name}, {count} karty | Rozbaliť {name}, {count} kariet
+  Collapse Group Label: Zbaliť {name}, {count} karta | Zbaliť {name}, {count} karty | Zbaliť {name}, {count} kariet
   Rename Group: Premenovať {name}
   Change Group Color: Zmeniť farbu skupiny {name}
   Move To Window: Presunúť do okna
@@ -3043,7 +3050,6 @@ Downloads:
   Download Stopped Unexpectedly: "Sťahovanie sa neočakávane zastavilo."
   Remove File Permanently Warning: "Týmto natrvalo odstránite „{title}“."
   Download: Stiahnuť
-  Download Video: Stiahnuť video
   Download Playlist: Stiahnuť zoznam videí
   Downloading: Sťahuje sa
   Queue: Poradie

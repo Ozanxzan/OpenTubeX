@@ -1166,6 +1166,7 @@ Settings:
     Import: "Importuj"
     Export: "Eksportuj"
     Import backup formats: "Obsługiwane formaty: OpenTubeX (.zip), kopia zapasowa NewPipe (.zip)"
+    Feeds Skipped: Pominięto podcasty i inne kanały. Aby je obserwować, włącz kanały RSS w sekcji Subskrypcje › Kanały RSS, a następnie zaimportuj tam plik.
   Sync Settings:
     Unsupported Sync Data: 'Nieobsługiwane lub nieprawidłowe zaszyfrowane dane synchronizacji'
     Incorrect Privacy Passphrase: 'Nieprawidłowe hasło dostępu lub uszkodzone dane synchronizacji'
@@ -1531,6 +1532,7 @@ Profile:
   Use Shared Settings Warning: "{profile} będzie znowu używać wspólnych ustawień, a ustawienia zmienione dla niego zostaną usunięte."
   Profile Could Not Be Saved: "Nie udało się zapisać profilu"
 Channel:
+  Subscription settings subscribed elsewhere: 'Ustawienia subskrypcji (subskrybowano w {profiles})'
   Hide Watched: Ukryj obejrzane
   All Videos Watched: "Obejrzano wszystkie te filmy. Wyłącz „Ukryj obejrzane”, aby je wyświetlić."
   Fewer videos per day: "Mniej filmów dziennie"
@@ -1947,6 +1949,7 @@ Tab Organizer:
   Expand Group: Rozwiń grupę
   Collapse Group: Zwiń grupę
   Expand Group Label: 'Rozwiń grupę {name}, {count} karta | Rozwiń grupę {name}, {count} karty | Rozwiń grupę {name}, {count} kart'
+  Collapse Group Label: 'Zwiń grupę {name}, {count} karta | Zwiń grupę {name}, {count} karty | Zwiń grupę {name}, {count} kart'
   Rename Group: Zmień nazwę grupy {name}
   Change Group Color: Zmień kolor grupy {name}
   Move To Window: Przenieś do okna
@@ -2320,6 +2323,10 @@ Playlist:
   Sort By:
     Default: Domyślny
   Playlist Title Unavailable: Tytuł playlisty jest niedostępny
+  Season: Sezon
+  All Seasons: Wszystkie sezony
+  Season Load Failed: Nie udało się wczytać tego sezonu.
+  Season Empty: YouTube nie wyświetla żadnych odcinków tego sezonu. Mogą być zablokowane w Twoim regionie lub w regionie Twojej sieci VPN albo serwera proxy.
 Channels:
   Load More Channels: "Wczytaj więcej kanałów"
   Activity: Aktywność

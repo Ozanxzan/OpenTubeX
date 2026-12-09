@@ -1673,6 +1673,7 @@ Settings:
     Import: "Nhập"
     Export: "Xuất"
     Import backup formats: "Định dạng được hỗ trợ: OpenTubeX (.zip), bản sao lưu NewPipe (.zip)"
+    Feeds Skipped: Đã bỏ qua podcast và các nguồn cấp khác. Để theo dõi chúng, hãy bật nguồn cấp RSS trong Đăng ký › Nguồn cấp RSS, rồi nhập tệp tại đó.
   Sync Settings:
     Unsupported Sync Data: 'Dữ liệu đồng bộ được mã hóa không được hỗ trợ hoặc không hợp lệ'
     Incorrect Privacy Passphrase: 'Cụm mật khẩu riêng tư không đúng hoặc dữ liệu đồng bộ bị hỏng'
@@ -2097,6 +2098,7 @@ Profile:
   Use Shared Settings Warning: "{profile} sẽ dùng lại cài đặt dùng chung của bạn, và các cài đặt bạn đã thay đổi cho hồ sơ này sẽ bị xóa."
   Profile Could Not Be Saved: "Không thể lưu hồ sơ"
 Channel:
+  Subscription settings subscribed elsewhere: 'Cài đặt đăng ký (đã đăng ký trong {profiles})'
   Hide Watched: Ẩn video đã xem
   All Videos Watched: "Bạn đã xem tất cả các video này. Tắt \"Ẩn video đã xem\" để hiển thị chúng."
   Fewer videos per day: "Ít video hơn mỗi ngày"
@@ -2551,6 +2553,10 @@ Playlist:
   Sort By:
     Default: Mặc định
   Playlist Title Unavailable: Không có tiêu đề danh sách phát
+  Season: Mùa
+  All Seasons: Tất cả các mùa
+  Season Load Failed: Không thể tải mùa này.
+  Season Empty: YouTube không hiển thị tập nào cho mùa này. Có thể các tập bị chặn ở khu vực của bạn hoặc ở khu vực của VPN hay proxy bạn dùng.
 Change Format:
   yt-dlp Error Template: "yt-dlp không thể cung cấp các luồng: {error}"
   Local Video File: Tệp video cục bộ
@@ -2721,6 +2727,7 @@ Tab Organizer:
   Expand Group: Mở rộng nhóm
   Collapse Group: Thu gọn nhóm
   Expand Group Label: Mở rộng {name}, {count} thẻ
+  Collapse Group Label: Thu gọn {name}, {count} thẻ
   Rename Group: Đổi tên {name}
   Change Group Color: Đổi màu cho {name}
   Move To Window: Chuyển sang cửa sổ
@@ -3062,7 +3069,6 @@ Downloads:
   Download Stopped Unexpectedly: "Quá trình tải xuống đã dừng đột ngột."
   Remove File Permanently Warning: "Thao tác này sẽ xóa vĩnh viễn \"{title}\"."
   Download: Tải xuống
-  Download Video: Tải video
   Download Playlist: Tải danh sách phát
   Downloading: Đang tải
   Queue: Hàng đợi

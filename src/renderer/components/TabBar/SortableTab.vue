@@ -39,12 +39,6 @@
             class="pinIcon"
             aria-hidden="true"
           />
-          <FtIcon
-            v-if="group"
-            :icon="['fas', group.icon || 'layer-group']"
-            class="groupBadge"
-            aria-hidden="true"
-          />
           <span
             v-if="showLoadingDot"
             class="tabLoadingDot"
@@ -162,6 +156,10 @@ const props = defineProps({
     type: Object,
     default: null
   },
+  isGroupEnd: {
+    type: Boolean,
+    default: false
+  },
   closeLabel: {
     type: String,
     default: 'Close Tab'
@@ -231,6 +229,8 @@ const tabClasses = computed(() => ({
   playing: props.tab.isPlaying,
   pinned: props.tab.isPinned,
   colored: tabColor.value != null,
+  grouped: props.group != null,
+  groupEnd: props.isGroupEnd,
   selected: props.isSelected,
   dragging: props.isDragging,
   settling: props.isSettling,
@@ -422,7 +422,9 @@ watch(tabAvatarUrl, (avatarUrl) => {
   max-inline-size: none;
 }
 
-.tab:hover {
+/* A dragged tab keeps its hover look when it stops at the end of the strip
+   and the pointer moves past it. */
+.tab:is(:hover, .dragging) {
   --tab-background-color: var(--tab-hover-color, var(--card-bg-color));
 }
 
@@ -439,7 +441,7 @@ watch(tabAvatarUrl, (avatarUrl) => {
   outline-offset: -2px;
 }
 
-.tab.selected:hover {
+.tab.selected:is(:hover, .dragging) {
   --tab-background-color: color-mix(in srgb, var(--accent-color) 28%, var(--card-bg-color));
 }
 
@@ -489,16 +491,128 @@ watch(tabAvatarUrl, (avatarUrl) => {
   opacity: 0.72;
 }
 
-.tab.unloaded:hover .tabTitle,
+.tab.unloaded:is(:hover, .dragging) .tabTitle,
 .tab.unloaded.active .tabTitle,
 .tab.unloaded.loading .tabTitle {
   opacity: 1;
 }
 
-.groupBadge {
-  color: var(--tab-group-color);
-  flex: 0 0 auto;
-  font-size: 10px;
+/* The group header carries the group's icon and name, and grouped tabs show
+   the group's color in a line along their edge. The tab bar sets
+   data-drop-group on dragged tabs to show the group they join where they are
+   dropped. The line uses ::after because the custom title bar takes ::before
+   to extend the tab's hit area (see TabBar.css). */
+.tab:is(.grouped, [data-drop-group='in'])::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+}
+
+/* In a row, the line runs from the header's icon along the edge of the
+   group's tabs, across each tab and the gap before it so it stays unbroken,
+   and curves up the end of the last tab. The offsets include the tab's 1px
+   border, the strip's 2px gap, and 1px under the line before it, which keeps
+   the two from leaving a seam where they meet at a fraction of a pixel while
+   the tabs open or close. */
+.tab:not(.vertical):is(.grouped, [data-drop-group='in'])::after {
+  inset-inline: -4px -1px;
+  inset-block-end: -1px;
+  block-size: 2px;
+  background-color: var(--drop-group-color, var(--tab-group-color));
+}
+
+.tab.bottom:is(.grouped, [data-drop-group='in'])::after {
+  inset-block: -1px auto;
+}
+
+/* One border draws the last tab's line and its curve, so they meet without a
+   seam. Its corner matches the tab's own, and the curve stops 50 degrees up
+   it, about as high as the line drops from the chip. The clip cuts it along
+   the corner's radius, square to the line. */
+.tab:not(.vertical).groupEnd:is(.grouped, [data-drop-group='in'])::after {
+  --tab-group-end-center: max(min(var(--shape-corner-large), 15px), 2px);
+
+  box-sizing: border-box;
+  inset-block-start: 50%;
+  block-size: auto;
+  border-block-end: 2px solid var(--drop-group-color, var(--tab-group-color));
+  border-inline-end: 2px solid var(--drop-group-color, var(--tab-group-color));
+  border-end-end-radius: inherit;
+  background-color: transparent;
+  clip-path: polygon(
+    0 calc(100% - var(--tab-group-end-center)),
+    calc(100% - var(--tab-group-end-center)) calc(100% - var(--tab-group-end-center)),
+    calc(100% - var(--tab-group-end-center) + 31px) calc(100% - var(--tab-group-end-center) + 26px),
+    0 calc(100% - var(--tab-group-end-center) + 26px)
+  );
+}
+
+.tab:not(.vertical).groupEnd:is(.grouped, [data-drop-group='in']):dir(rtl)::after {
+  clip-path: polygon(
+    100% calc(100% - var(--tab-group-end-center)),
+    var(--tab-group-end-center) calc(100% - var(--tab-group-end-center)),
+    calc(var(--tab-group-end-center) - 31px) calc(100% - var(--tab-group-end-center) + 26px),
+    100% calc(100% - var(--tab-group-end-center) + 26px)
+  );
+}
+
+.tab.bottom.groupEnd:is(.grouped, [data-drop-group='in'])::after {
+  inset-block: -1px 50%;
+  border-block-start: 2px solid var(--drop-group-color, var(--tab-group-color));
+  border-block-end: 0;
+  border-start-end-radius: inherit;
+  border-end-end-radius: 0;
+  clip-path: polygon(
+    0 var(--tab-group-end-center),
+    calc(100% - var(--tab-group-end-center)) var(--tab-group-end-center),
+    calc(100% - var(--tab-group-end-center) + 31px) calc(var(--tab-group-end-center) - 26px),
+    0 calc(var(--tab-group-end-center) - 26px)
+  );
+}
+
+.tab.bottom.groupEnd:is(.grouped, [data-drop-group='in']):dir(rtl)::after {
+  clip-path: polygon(
+    100% var(--tab-group-end-center),
+    var(--tab-group-end-center) var(--tab-group-end-center),
+    calc(var(--tab-group-end-center) - 31px) calc(var(--tab-group-end-center) - 26px),
+    100% calc(var(--tab-group-end-center) - 26px)
+  );
+}
+
+/* In the column, grouped tabs are indented below their header, and the line
+   runs down the indent from the header's icon, across each tab and the gap
+   before it so it stays unbroken. The offsets include the tab's 1px border,
+   the strip's 2px gap, and 1px under the line before it, as in a row. */
+.tab.vertical:is(.grouped, [data-drop-group='in']) {
+  margin-inline-start: var(--tab-group-indent);
+  inline-size: calc(100% - 1px - var(--tab-group-indent));
+}
+
+.tab.vertical:is(.grouped, [data-drop-group='in'])::after {
+  inset-block: -4px -1px;
+  inset-inline: calc(var(--tab-group-line-center) - var(--tab-group-indent) - 2px) auto;
+  inline-size: 2px;
+  background-color: var(--drop-group-color, var(--tab-group-color));
+}
+
+/* The group's last tab ends the line in a curve into its middle. */
+.tab.vertical.groupEnd:is(.grouped, [data-drop-group='in'])::after {
+  box-sizing: border-box;
+  inset-block-end: calc(50% - 1px);
+  inline-size: calc(var(--tab-group-indent) - var(--tab-group-line-center) + 1px);
+  border-block-end: 2px solid var(--drop-group-color, var(--tab-group-color));
+  border-inline-start: 2px solid var(--drop-group-color, var(--tab-group-color));
+  border-end-start-radius: var(--tab-group-elbow-radius);
+  background-color: transparent;
+}
+
+.tab.vertical[data-drop-group='out'] {
+  margin-inline-start: 0;
+  inline-size: calc(100% - 1px);
+}
+
+.tab[data-drop-group='out']::after {
+  content: none;
 }
 
 .tabIconContainer {
@@ -636,7 +750,7 @@ watch(tabAvatarUrl, (avatarUrl) => {
   color: var(--destructive-text-color);
 }
 
-.tab:hover .closeButton,
+.tab:is(:hover, .dragging) .closeButton,
 .tab.active .closeButton {
   opacity: 1;
 }
@@ -653,7 +767,7 @@ watch(tabAvatarUrl, (avatarUrl) => {
   inset-inline-end: 10px;
 }
 
-.tab.pinned:hover .tabTitle {
+.tab.pinned:is(:hover, .dragging) .tabTitle {
   padding-inline-end: 12px;
 }
 
@@ -662,7 +776,7 @@ watch(tabAvatarUrl, (avatarUrl) => {
   color: var(--destructive-text-color);
 }
 
-.tab.pinned.active:not(:hover) .closeButton {
+.tab.pinned.active:not(:hover, .dragging) .closeButton {
   opacity: 0;
   pointer-events: none;
 }
@@ -672,6 +786,8 @@ watch(tabAvatarUrl, (avatarUrl) => {
 }
 
 .tabLoadingLine {
+  /* Above the group line, which runs along the same edge. */
+  z-index: 1;
   border-radius: inherit;
   overflow: hidden;
 

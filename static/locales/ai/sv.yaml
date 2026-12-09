@@ -1668,6 +1668,7 @@ Settings:
     Import: "Importera"
     Export: "Exportera"
     Import backup formats: "Format som stöds: OpenTubeX (.zip), NewPipe-säkerhetskopia (.zip)"
+    Feeds Skipped: Poddar och andra flöden hoppades över. Aktivera RSS-flöden under Prenumerationer › RSS-flöden och importera sedan filen där för att följa dem.
   Sync Settings:
     Unsupported Sync Data: 'Krypterade synkroniseringsdata som inte stöds eller är ogiltiga'
     Incorrect Privacy Passphrase: 'Fel integritetslösenfras eller skadade synkroniseringsdata'
@@ -2091,6 +2092,7 @@ Profile:
   Use Shared Settings Warning: "{profile} kommer att använda dina delade inställningar igen, och inställningarna du ändrade för den tas bort."
   Profile Could Not Be Saved: "Profilen kunde inte sparas"
 Channel:
+  Subscription settings subscribed elsewhere: 'Prenumerationsinställningar (prenumererar i {profiles})'
   Hide Watched: Dölj sedda
   All Videos Watched: "Du har sett alla dessa videor. Stäng av ”Dölj sedda” för att visa dem."
   Fewer videos per day: "Färre videor per dag"
@@ -2536,6 +2538,10 @@ Playlist:
   Sort By:
     Default: Standard
   Playlist Title Unavailable: Spellistans titel är inte tillgänglig
+  Season: Säsong
+  All Seasons: Alla säsonger
+  Season Load Failed: Den här säsongen kunde inte läsas in.
+  Season Empty: "YouTube visar inga avsnitt för den här säsongen. De kan vara blockerade i din region eller i din VPN:s eller proxys region."
 Change Format:
   yt-dlp Error Template: "yt-dlp kunde inte tillhandahålla strömmarna: {error}"
   Local Video File: Lokal videofil
@@ -2706,6 +2712,7 @@ Tab Organizer:
   Expand Group: Fäll ut grupp
   Collapse Group: Fäll ihop grupp
   Expand Group Label: Fäll ut {name}, {count} flik | Fäll ut {name}, {count} flikar
+  Collapse Group Label: Fäll ihop {name}, {count} flik | Fäll ihop {name}, {count} flikar
   Rename Group: Byt namn på {name}
   Change Group Color: Ändra färg för {name}
   Move To Window: Flytta till fönster
@@ -3044,7 +3051,6 @@ Downloads:
   Download Stopped Unexpectedly: "Nedladdningen stoppades oväntat."
   Remove File Permanently Warning: "Detta raderar ”{title}” permanent."
   Download: Ladda ned
-  Download Video: Ladda ned video
   Download Playlist: Ladda ned spellista
   Downloading: Laddar ned
   Queue: Kö

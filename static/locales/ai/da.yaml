@@ -1712,6 +1712,7 @@ Settings:
     Import: "Importér"
     Export: "Eksportér"
     Import backup formats: "Understøttede formater: OpenTubeX (.zip), NewPipe-sikkerhedskopi (.zip)"
+    Feeds Skipped: Podcasts og andre feeds blev sprunget over. Slå RSS-feeds til under Abonnementer › RSS-feeds, og importér derefter filen der for at følge dem.
   Sync Settings:
     Unsupported Sync Data: 'Ikke-understøttede eller ugyldige krypterede synkroniseringsdata'
     Incorrect Privacy Passphrase: 'Forkert adgangssætning til beskyttelse af personlige oplysninger eller beskadigede synkroniseringsdata'
@@ -2150,6 +2151,7 @@ Profile:
   Use Shared Settings Warning: "{profile} bruger dine delte indstillinger igen, og de indstillinger, du har ændret for den, slettes."
   Profile Could Not Be Saved: "Profilen kunne ikke gemmes"
 Channel:
+  Subscription settings subscribed elsewhere: 'Abonnementsindstillinger (abonneret i {profiles})'
   Hide Watched: Skjul sete
   All Videos Watched: "Du har set alle disse videoer. Slå „Skjul sete“ fra for at vise dem."
   Fewer videos per day: "Færre videoer pr. dag"
@@ -2619,6 +2621,10 @@ Playlist:
   Sort By:
     Default: Standard
   Playlist Title Unavailable: Playlistens titel er ikke tilgængelig
+  Season: Sæson
+  All Seasons: Alle sæsoner
+  Season Load Failed: Denne sæson kunne ikke indlæses.
+  Season Empty: "YouTube viser ingen afsnit for denne sæson. De kan være blokeret i din region eller i din VPN's eller proxys region."
 Change Format:
   yt-dlp Error Template: "yt-dlp kunne ikke levere streamene: {error}"
   Local Video File: Lokal videofil
@@ -2790,6 +2796,7 @@ Tab Organizer:
   Expand Group: Fold gruppe ud
   Collapse Group: Fold gruppe sammen
   Expand Group Label: Fold {name} ud, {count} fane | Fold {name} ud, {count} faner
+  Collapse Group Label: Fold {name} sammen, {count} fane | Fold {name} sammen, {count} faner
   Rename Group: Omdøb {name}
   Change Group Color: Skift farve for {name}
   Move To Window: Flyt til vindue
@@ -3139,7 +3146,6 @@ Downloads:
   Download Stopped Unexpectedly: "Downloadet stoppede uventet."
   Remove File Permanently Warning: "Dette sletter \"{title}\" permanent."
   Download: Download
-  Download Video: Download video
   Download Playlist: Download playliste
   Downloading: Downloader
   Queue: Kø

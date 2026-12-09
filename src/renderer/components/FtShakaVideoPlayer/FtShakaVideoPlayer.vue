@@ -696,8 +696,8 @@
               v-else-if="action === 'download'"
               type="button"
               class="fullscreenAction fullscreenDownloadAction"
-              :aria-label="$t('Downloads.Download Video')"
-              :title="$t('Downloads.Download Video')"
+              :aria-label="$t('Downloads.Download')"
+              :title="$t('Downloads.Download')"
               @click="openDownload"
             >
               <FtIcon :icon="['fas', 'download']" />
@@ -840,7 +840,7 @@
       </div>
       <!-- Scrolling the docks by touch must not reveal the player controls either. -->
       <FtMobileSheet
-        class="fullscreenDockSheet"
+        class="fullscreenDockSheet fullscreenDockTheme"
         :enabled="portraitFullscreenDocks"
         :open="fullscreenDockOpen"
         :title="fullscreenDockTitle"
@@ -868,7 +868,7 @@
           <aside
             v-if="showChaptersOverlay && (isFullscreen || fullWindowEnabled) && chapters.length > 0"
             ref="chapterOverlay"
-            class="chapterOverlay shaka-no-propagation"
+            class="chapterOverlay fullscreenDockTheme shaka-no-propagation"
             :class="{ fullscreenDockReorderable: fullscreenDockCanReorder('chapters') }"
             :style="fullscreenDockStyle('chapters')"
             :role="portraitFullscreenDocks ? 'presentation' : 'dialog'"
@@ -937,7 +937,7 @@
         </Transition>
         <aside
           ref="fullscreenMetadataOverlay"
-          class="fullscreenMetadataOverlay shaka-no-propagation"
+          class="fullscreenMetadataOverlay fullscreenDockTheme shaka-no-propagation"
           :class="{
             open: showFullscreenMetadata,
             fullscreenDockReorderable: fullscreenDockCanReorder('metadata')
@@ -992,7 +992,7 @@
         </aside>
         <aside
           ref="fullscreenTranscriptOverlay"
-          class="fullscreenTranscriptOverlay shaka-no-propagation"
+          class="fullscreenTranscriptOverlay fullscreenDockTheme shaka-no-propagation"
           :class="{
             open: showFullscreenTranscript,
             fullscreenDockReorderable: fullscreenDockCanReorder('transcript')
@@ -1028,7 +1028,7 @@
         </aside>
         <aside
           ref="fullscreenSponsorBlockOverlay"
-          class="fullscreenSponsorBlockOverlay shaka-no-propagation"
+          class="fullscreenSponsorBlockOverlay fullscreenDockTheme shaka-no-propagation"
           :class="{
             open: showFullscreenSponsorBlock,
             fullscreenDockReorderable: fullscreenDockCanReorder('sponsorBlock')
@@ -1064,7 +1064,7 @@
         </aside>
         <aside
           ref="fullscreenLiveChatOverlay"
-          class="fullscreenLiveChatOverlay shaka-no-propagation"
+          class="fullscreenLiveChatOverlay fullscreenDockTheme shaka-no-propagation"
           :class="{
             open: showFullscreenLiveChat,
             fullscreenDockReorderable: fullscreenDockCanReorder('liveChat')
@@ -1100,7 +1100,7 @@
         </aside>
         <aside
           ref="fullscreenCommentsOverlay"
-          class="fullscreenCommentsOverlay shaka-no-propagation"
+          class="fullscreenCommentsOverlay fullscreenDockTheme shaka-no-propagation"
           :class="{
             open: showFullscreenComments,
             fullscreenDockReorderable: fullscreenDockCanReorder('comments')
@@ -1132,7 +1132,7 @@
         </aside>
         <aside
           ref="fullscreenPlaylistOverlay"
-          class="fullscreenPlaylistOverlay shaka-no-propagation"
+          class="fullscreenPlaylistOverlay fullscreenDockTheme shaka-no-propagation"
           :class="{
             open: showFullscreenPlaylist,
             fullscreenDockReorderable: fullscreenDockCanReorder('playlist')
@@ -1168,7 +1168,7 @@
         </aside>
         <aside
           ref="fullscreenQueueOverlay"
-          class="fullscreenQueueOverlay shaka-no-propagation"
+          class="fullscreenQueueOverlay fullscreenDockTheme shaka-no-propagation"
           :class="{
             open: showFullscreenQueue,
             fullscreenDockReorderable: fullscreenDockCanReorder('queue')
@@ -1204,7 +1204,7 @@
         </aside>
         <aside
           ref="fullscreenRecommendationsOverlay"
-          class="fullscreenRecommendationsOverlay shaka-no-propagation"
+          class="fullscreenRecommendationsOverlay fullscreenDockTheme shaka-no-propagation"
           :class="{
             open: showFullscreenRecommendations,
             fullscreenDockReorderable: fullscreenDockCanReorder('recommendations')
@@ -2947,6 +2947,7 @@ const emit = defineEmits([
   'skip-to-next',
   'skip-to-prev',
   'player-reload-requested',
+  'sabr-attestation-failed',
   'resume-playback-after-sabr-reload-done',
   'stream-recovery-notice-dismiss',
   'dock-panel-change',
@@ -9281,15 +9282,20 @@ function ensureSabrStream() {
   sabrStream.onBackoffRequested(({ backoffMs }) => {
     startSabrBackoffTimer(backoffMs)
   })
-  sabrStream.onReloadOnce((reloadPlaybackContext) => {
+  sabrStream.onReloadOnce((reloadPlaybackContext, reason) => {
     sabrAbortController.abort()
     clearSabrBackoffTimer()
+    const mediaWithheld = reason?.mediaWithheld === true
     if (shortsNavigationSuspended.value) {
       // The parent handles reloads for the presented Short only.
-      suspendedShortsSabrReload = { reloadPlaybackContext }
+      suspendedShortsSabrReload = { reloadPlaybackContext, mediaWithheld }
       return
     }
-    emit('player-reload-requested', { ...getSabrReloadState(), reloadPlaybackContext })
+    emit('player-reload-requested', { ...getSabrReloadState(), reloadPlaybackContext, mediaWithheld })
+  })
+  sabrStream.onAttestationFailed(() => {
+    // A suspended Short meets the withheld media once it plays again
+    if (!shortsNavigationSuspended.value) emit('sabr-attestation-failed', getSabrReloadState())
   })
 }
 
@@ -12333,7 +12339,17 @@ function seekBySeconds(seconds, canSeekResult = false, showPopUp = false, reveal
     // the requested seconds would count seconds that were never skipped.
     const target = Math.min(Math.max(accumulatedSeekOrigin + accumulatedSeekSeconds + seconds, seekRange.start), seekRange.end)
     const totalSeconds = target - accumulatedSeekOrigin
-    showValueChange(formatSeekOffset(totalSeconds), [], { seekSeconds: totalSeconds, revealControls })
+    if (process.env.IS_CAPACITOR) {
+      // Like the double-tap feedback, phones show only the signed offset.
+      showValueChange(formatSeekOffset(totalSeconds, true), [], { seekSeconds: totalSeconds, revealControls })
+    } else {
+      const forward = totalSeconds > 0
+      showValueChange(formatSeekOffset(totalSeconds, false), forward ? 'arrow-right' : 'arrow-left', {
+        invertContentOrder: forward,
+        seekSeconds: totalSeconds,
+        revealControls,
+      })
+    }
   } else {
     accumulatedSeekSeconds = 0
     if (revealControls) showOverlayControls()
@@ -12368,12 +12384,13 @@ function commitPendingSeek() {
 
 /**
  * @param {number} seconds
- * @returns {string} The offset with its sign, such as +10s or -5s
+ * @param {boolean} signed Whether to show the direction as a sign, instead of beside an arrow
+ * @returns {string} The offset, such as +10s, -5s or 5s
  */
-function formatSeekOffset(seconds) {
+function formatSeekOffset(seconds, signed) {
   // `+value` converts string back to float
   const formatted = +Math.abs(seconds).toFixed(2)
-  const sign = formatted === 0 ? '' : seconds > 0 ? '+' : '-'
+  const sign = !signed || formatted === 0 ? '' : seconds > 0 ? '+' : '-'
   return `${sign}${formatted}s`
 }
 
@@ -15178,6 +15195,11 @@ function suspendForShortsNavigation() {
   clearAbRepeatBoundarySchedule()
   tabMediaCoordinator.setActionHandlers(mediaTabId, mediaSessionSource, {})
   tabMediaCoordinator.setPlaybackState(mediaTabId, 'none')
+  // The pause above is ignored while suspended, so clear the tab's playing
+  // indicator before the next Short reports its own state.
+  if (process.env.IS_ELECTRON && window.ftElectron?.tabs?.setPlaybackState) {
+    window.ftElectron.tabs.setPlaybackState('none', tabId)
+  }
 }
 
 /**

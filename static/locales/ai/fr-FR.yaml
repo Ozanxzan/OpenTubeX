@@ -1641,6 +1641,7 @@ Settings:
     Import: "Importer"
     Export: "Exporter"
     Import backup formats: "Formats pris en charge : OpenTubeX (.zip), sauvegarde NewPipe (.zip)"
+    Feeds Skipped: Les podcasts et autres flux ont été ignorés. Pour les suivre, activez les flux RSS dans Abonnements › Flux RSS, puis importez-y le fichier.
   Sync Settings:
     Unsupported Sync Data: 'Données de synchronisation chiffrées non prises en charge ou non valides'
     Incorrect Privacy Passphrase: 'Phrase secrète de confidentialité incorrecte ou données de synchronisation corrompues'
@@ -2063,6 +2064,7 @@ Profile:
   Use Shared Settings Warning: "{profile} utilisera de nouveau vos paramètres partagés, et les paramètres que vous avez modifiés pour lui seront supprimés."
   Profile Could Not Be Saved: "Le profil n’a pas pu être enregistré"
 Channel:
+  Subscription settings subscribed elsewhere: 'Paramètres de l’abonnement (abonné dans {profiles})'
   Hide Watched: Masquer les vidéos visionnées
   All Videos Watched: "Vous avez regardé toutes ces vidéos. Désactivez « Masquer les vidéos visionnées » pour les afficher."
   Fewer videos per day: "Moins de vidéos par jour"
@@ -2507,6 +2509,10 @@ Playlist:
   Sort By:
     Default: Par défaut
   Playlist Title Unavailable: Titre de la playlist indisponible
+  Season: Saison
+  All Seasons: Toutes les saisons
+  Season Load Failed: Impossible de charger cette saison.
+  Season Empty: "YouTube n'affiche aucun épisode pour cette saison. Ils sont peut-être bloqués dans votre région ou dans celle de votre VPN ou proxy."
 Change Format:
   yt-dlp Error Template: "yt-dlp n’a pas pu fournir les flux : {error}"
   Local Video File: Fichier vidéo local
@@ -2677,6 +2683,7 @@ Tab Organizer:
   Expand Group: Développer le groupe
   Collapse Group: Réduire le groupe
   Expand Group Label: Développer {name}, {count} onglet | Développer {name}, {count} onglets | Développer {name}, {count} onglets
+  Collapse Group Label: Réduire {name}, {count} onglet | Réduire {name}, {count} onglets | Réduire {name}, {count} onglets
   Rename Group: Renommer {name}
   Change Group Color: Modifier la couleur de {name}
   Move To Window: Déplacer vers une fenêtre
@@ -3014,7 +3021,6 @@ Downloads:
   Download Stopped Unexpectedly: "Le téléchargement s’est arrêté de manière inattendue."
   Remove File Permanently Warning: "Cette action supprimera définitivement « {title} »."
   Download: Télécharger
-  Download Video: Télécharger la vidéo
   Download Playlist: Télécharger la playlist
   Downloading: Téléchargement en cours
   Queue: File d’attente

@@ -1889,6 +1889,7 @@ Settings:
     Import: "Voer in"
     Export: "Voer uit"
     Import backup formats: "Ondersteunde formate: OpenTubeX (.zip), NewPipe-rugsteun (.zip)"
+    Feeds Skipped: Podsendings en ander voere is oorgeslaan. Om hulle te volg, skakel RSS-voere aan onder Intekeninge › RSS-voere en voer dan die lêer daar in.
   Sync Settings:
     Unsupported Sync Data: 'Nie-ondersteunde of ongeldige geënkripteerde sinkroniseringsdata'
     Incorrect Privacy Passphrase: 'Verkeerde privaatheidswagfrase of beskadigde sinkroniseringsdata'
@@ -2331,6 +2332,7 @@ Profile:
   Use Shared Settings Warning: "{profile} sal weer jou gedeelde instellings gebruik, en die instellings wat jy daarvoor verander het, sal uitgevee word."
   Profile Could Not Be Saved: "Die profiel kon nie gestoor word nie"
 Channel:
+  Subscription settings subscribed elsewhere: 'Intekeninginstellings (ingeteken in {profiles})'
   Hide Watched: Versteek gekykte
   All Videos Watched: "Jy het al hierdie video’s gekyk. Skakel „Versteek gekykte” af om hulle te wys."
   Fewer videos per day: "Minder video’s per dag"
@@ -2810,6 +2812,10 @@ Playlist:
   Sort By:
     Default: Verstek
   Playlist Title Unavailable: Afspeellystitel nie beskikbaar nie
+  Season: Seisoen
+  All Seasons: Alle seisoene
+  Season Load Failed: Hierdie seisoen kon nie gelaai word nie.
+  Season Empty: YouTube lys geen episodes vir hierdie seisoen nie. Hulle is dalk in jou streek of in dié van jou VPN of instaanbediener geblokkeer.
 Change Format:
   yt-dlp Error Template: 'yt-dlp kon nie die strome verskaf nie: {error}'
   Local Video File: Plaaslike videolêer
@@ -2980,6 +2986,7 @@ Tab Organizer:
   Expand Group: Vou groep uit
   Collapse Group: Vou groep in
   Expand Group Label: Vou {name} uit, {count} oortjie | Vou {name} uit, {count} oortjies
+  Collapse Group Label: Vou {name} in, {count} oortjie | Vou {name} in, {count} oortjies
   Rename Group: Hernoem {name}
   Change Group Color: Verander kleur van {name}
   Move To Window: Skuif na venster
@@ -3335,7 +3342,6 @@ Downloads:
   Download Stopped Unexpectedly: "Die aflaai het onverwags gestop."
   Remove File Permanently Warning: Dit sal "{title}" permanent skrap.
   Download: Laai af
-  Download Video: Laai video af
   Download Playlist: Laai afspeellys af
   Downloading: Laai tans af
   Queue: Tou

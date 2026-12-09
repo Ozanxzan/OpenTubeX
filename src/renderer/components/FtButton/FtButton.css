@@ -6,6 +6,14 @@
   --button-on-base: var(--text-with-main-color);
   --button-hover: var(--primary-color-hover);
   --button-active: var(--primary-color-active);
+
+  /* WebViews before Chrome 119 lack relative colors and take the theme's
+     tint and opaque state colors of the button's color, which
+     relativeColorPolyfill.js resolves there. */
+  --button-tint-fallback: var(--primary-tint);
+  --button-hover-fallback: var(--primary-color-hover-opaque);
+  --button-active-fallback: var(--primary-color-active-opaque);
+  --button-tint: var(--button-tint-fallback);
   --button-container: var(--button-base);
   --button-foreground: var(--button-on-base);
   --button-border: transparent;
@@ -55,6 +63,9 @@
   --button-on-base: var(--text-with-accent-color);
   --button-hover: var(--accent-color-hover);
   --button-active: var(--accent-color-active);
+  --button-tint-fallback: var(--accent-tint);
+  --button-hover-fallback: var(--accent-color-hover-opaque);
+  --button-active-fallback: var(--accent-color-active-opaque);
 }
 
 .btn.destructive {
@@ -62,11 +73,26 @@
   --button-on-base: var(--destructive-text-color);
   --button-hover: var(--destructive-hover-color);
   --button-active: var(--destructive-active-color);
+  --button-tint-fallback: var(--destructive-tint);
+  --button-hover-fallback: var(--destructive-hover-opaque-color);
+  --button-active-fallback: var(--destructive-active-opaque-color);
+}
+
+/* The tint keeps the button's hue and chroma at the theme's tint lightness. */
+@supports (color: rgb(from red r g b)) {
+  .btn {
+    --button-tint: oklch(from var(--button-base) var(--tint-lightness) c h);
+  }
+}
+
+/* The polyfill resolves a custom color's tint on the button itself. */
+.btn[data-relative-colors] {
+  --button-tint: oklch(from var(--button-base) var(--tint-lightness) c h);
 }
 
 .btn.variant-tonal,
 .btn.variant-filled[aria-pressed='false'] {
-  --button-container: color-mix(in srgb, oklch(from var(--button-base) var(--tint-lightness) c h) 16%, var(--card-bg-color));
+  --button-container: color-mix(in srgb, var(--button-tint) 16%, var(--card-bg-color));
   --button-foreground: var(--primary-text-color);
 }
 
@@ -87,7 +113,11 @@
    stronger red. Custom themes set their own label colors. */
 /* stylelint-disable-next-line selector-no-qualifying-type */
 body:not(.custom) .btn.destructive:not(.variant-filled:not([aria-pressed='false']), .selected) {
-  --button-foreground: oklch(from var(--primary-text-color) l 0.08 29deg);
+  --button-foreground: var(--destructive-label-color);
+
+  @supports (color: rgb(from red r g b)) {
+    --button-foreground: oklch(from var(--primary-text-color) l 0.08 29deg);
+  }
 }
 
 /* stylelint-disable-next-line selector-no-qualifying-type */
@@ -95,7 +125,11 @@ body:not(.custom) .btn.destructive:not(.variant-filled:not([aria-pressed='false'
   /* Mixing two relative colors equals a relative color of their mix here, since
      both share chroma and hue. Chromium 119 (Android 8's WebView) can crash the
      renderer on a relative color whose origin is a color-mix(). */
-  color: var(--destructive-icon-color, color-mix(in oklch, oklch(from var(--destructive-color) l 0.18 29deg) 40%, oklch(from var(--primary-text-color) l 0.18 29deg)));
+  color: var(--destructive-icon-color, var(--destructive-tinted-icon-color));
+
+  @supports (color: rgb(from red r g b)) {
+    color: var(--destructive-icon-color, color-mix(in oklch, oklch(from var(--destructive-color) l 0.18 29deg) 40%, oklch(from var(--primary-text-color) l 0.18 29deg)));
+  }
 }
 
 .btn.variant-elevated {
@@ -106,7 +140,7 @@ body:not(.custom) .btn.destructive:not(.variant-filled:not([aria-pressed='false'
 }
 
 .btn.selected {
-  --button-container: color-mix(in srgb, oklch(from var(--button-base) var(--tint-lightness) c h) 24%, var(--card-bg-color));
+  --button-container: color-mix(in srgb, var(--button-tint) 24%, var(--card-bg-color));
   --button-foreground: var(--primary-text-color);
 }
 
@@ -143,7 +177,7 @@ body:not(.custom) .btn.destructive:not(.variant-filled:not([aria-pressed='false'
 
 /* Like other selected states, soften the tint instead of adding a text-colored layer. */
 .btn.selected:not(:disabled):is(:hover, :focus-visible, :active) {
-  background-color: color-mix(in srgb, oklch(from var(--button-base) var(--tint-lightness) c h) 20%, var(--card-bg-color));
+  background-color: color-mix(in srgb, var(--button-tint) 20%, var(--card-bg-color));
 }
 
 /* Filled buttons use their color's hover and pressed shades, which keep the
@@ -154,12 +188,20 @@ body:not(.custom) .btn.destructive:not(.variant-filled:not([aria-pressed='false'
 .btn:is(.primary, .secondary, .destructive).variant-filled:not([aria-pressed='false'], .selected, :disabled):is(:hover, :focus-visible, :active) {
   --button-foreground: var(--button-on-base);
 
-  background-color: rgb(from var(--button-hover) r g b / 100%);
+  background-color: var(--button-hover-fallback);
+
+  @supports (color: rgb(from red r g b)) {
+    background-color: rgb(from var(--button-hover) r g b / 100%);
+  }
 }
 
 .custom .btn:is(.primary, .secondary, .destructive):not(:disabled):active,
 .btn:is(.primary, .secondary, .destructive).variant-filled:not([aria-pressed='false'], .selected, :disabled):active {
-  background-color: rgb(from var(--button-active) r g b / 100%);
+  background-color: var(--button-active-fallback);
+
+  @supports (color: rgb(from red r g b)) {
+    background-color: rgb(from var(--button-active) r g b / 100%);
+  }
 }
 
 .btn:disabled {
