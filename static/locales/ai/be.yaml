@@ -544,6 +544,17 @@ Settings:
     Quick Bookmark: "Хуткая закладка"
     Availability Hint: "Дзеянні з’яўляюцца толькі на відэа, да якіх яны дастасавальныя."
     Disabled: "(адключана)"
+  Mini Player Controls:
+    Title: "Міні-прайгравальнік"
+    Customize: "Наладзіць міні-прайгравальнік"
+    Add Button: "Дадаць кнопку"
+    Play and Pause: "Прайграванне і паўза"
+    Video Title: "Назва відэа"
+    Title and Channel: "Назва і канал"
+    Desktop Hint: "Кнопкі паказваюцца ў гэтым парадку ўнізе міні-прайгравальніка."
+    Mobile Hint: "Правядзіце міні-прайгравальнік уверх, каб вярнуцца да відэа, або ўбок, каб прайграць наступнае ці папярэдняе відэа."
+    Desktop Mini Player: "Міні-прайгравальнік на камп’ютары"
+    Mobile Mini Player: "Міні-прайгравальнік на тэлефоне"
   Quick Settings:
     Quick Settings: Хуткія налады
     Customize Quick Settings: Наладзіць хуткія налады
@@ -822,7 +833,6 @@ Settings:
       Default: "Стандартная"
       Comfortable: "Прасторная"
     Playlist Thumbnail Size: "Памер мініяцюр плэйліста"
-    Compact Mobile Mini Player: "Кампактны мабільны міні-прайгравальнік"
     Always Show Mobile Search Bar: "Заўсёды паказваць радок пошуку на тэлефоне"
     Frosted Glass Player UI: "Інтэрфейс прайгравальніка з эфектам матавага шкла"
     Move Downloads to App Header: Перамясціць спампоўванні ў загаловак праграмы
@@ -1007,6 +1017,7 @@ Settings:
       Dim Only: "Толькі зацямняць"
     Click Scrollbar Track to Scroll: "Пракручваць пстрычкай па паласе пракруткі"
   Player Settings:
+    Video Volume Interval: "Крокі гучнасці"
     Rewind on Resume: "Перамотка назад пры аднаўленні"
     Minimum Pause Before Rewinding: "Мінімальная паўза перад перамоткай"
     Mono Audio: 'Мона-гук'
@@ -2213,6 +2224,9 @@ Video:
   Stream Uptime: Час трансляцыі
   RegionRestricted: 'Гэта відэа недаступнае ў вашай краіне.'
   RegionRestrictedAvailableIn: 'Гэта відэа недаступнае ў вашай краіне. Яно даступнае толькі ў наступных краінах: {countries}.'
+  PaidContent: 'Каб глядзець гэтае відэа, трэба заплаціць.'
+  PaidContentRegionRestricted: 'Каб глядзець гэтае відэа, трэба заплаціць, але YouTube не прапануе яго ў вашай краіне.'
+  PaidContentAvailableIn: 'Каб глядзець гэтае відэа, трэба заплаціць, і YouTube прапануе яго толькі ў наступных краінах: {countries}.'
   Live videos cannot be marked as watched: 'Прамыя трансляцыі і будучыя відэа можна адзначыць як прагледжаныя толькі пасля іх завяршэння'
   Play in Background: "Прайграваць у фоне"
   Info panel source: 'Крыніца: {source}'
@@ -2431,8 +2445,6 @@ Video:
     Hide: Схаваць
     Show: Паказаць
     Scroll Mini Player:
-      Collapse Controls: "Згарнуць элементы кіравання"
-      Expand Controls: "Разгарнуць элементы кіравання"
       Back to Top: Вярнуцца ўверх
       Return to Video Tab: Вярнуцца на ўкладку відэа
       Hide: Схаваць міні-прайгравальнік
@@ -2943,6 +2955,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Шлях да файла сцэнарыя, які запускаецца пры выяўленні блакавання IP. OpenTubeX чакае яго завяршэння, а потым перазагружае відэа. Калі ўключаны рэзервовы метад, сцэнарый запускаецца толькі тады, калі гэты метад таксама не спрацаваў.
   Player Settings:
+    Video Volume Interval: "Наколькі змяняецца гучнасць пры кожным націсканні клавішы са стрэлкай уверх або ўніз ці пракручванні для яе змены."
     Rewind on Resume: "Пры аднаўленні прыпыненага відэа вяртаецца на столькі секунд назад, каб вы зноў убачылі апошнія моманты. Задайце 0, каб выключыць."
     Minimum Pause Before Rewinding: "Перамотвае назад, толькі калі відэа было прыпынена не менш за гэты час. Задайце 0, каб перамотваць пасля кожнай паўзы."
     Normalize Loudness: 'Памяншае гучнасць відэа, якія гучнейшыя за большасць, каб гучнасць не скакала паміж відэа. Ціхія відэа захоўваюць сваю гучнасць. Працуе толькі для відэа, загружаных праз лакальны API.'
@@ -3232,6 +3245,36 @@ Downloads:
   Folder Required: Выберыце папку спампоўванняў, каб дазволіць спампоўванні.
   System Downloads Folder: Сістэмная папка спампоўванняў
   Processing: Апрацоўка…
+  Activity:
+    Setting Up Tools: 'Налада yt-dlp і FFmpeg…'
+    Fetching Info: 'Атрыманне звестак пра відэа…'
+    Solving Challenge: 'Вырашэнне задачы YouTube…'
+    Retrying: 'Паўторная спроба пасля памылкі (спроба {attempt})…'
+    Waiting: 'Чаканне {seconds} секунду… | Чаканне {seconds} секунды… | Чаканне {seconds} секунд…'
+    Downloading Video: 'Спампоўванне відэа'
+    Downloading Audio: 'Спампоўванне аўдыё'
+    Merging: 'Аб’яднанне відэа і аўдыё…'
+    Converting Audio: 'Пераўтварэнне аўдыё…'
+    Converting Video: 'Пераўтварэнне відэа…'
+    Embedding Subtitles: 'Убудаванне субцітраў…'
+    Embedding Cover Art: 'Убудаванне вокладкі…'
+    Adding Metadata: 'Дадаванне метададзеных…'
+    Fetching Segments: 'Атрыманне сегментаў SponsorBlock…'
+    Removing Segments: 'Выдаленне сегментаў…'
+    Splitting Chapters: 'Раздзяленне на раздзелы…'
+    Converting Subtitles: 'Пераўтварэнне субцітраў…'
+    Converting Cover Art: 'Пераўтварэнне вокладкі…'
+    Joining Files: 'Аб’яднанне файлаў…'
+    Moving Files: 'Перамяшчэнне файлаў…'
+    Saving: 'Захаванне ў папку спампоўванняў…'
+    Fixing File: 'Выпраўленне медыяфайла…'
+  Log:
+    Show: 'Паказаць журнал yt-dlp'
+    Title: 'Журнал yt-dlp'
+    Loading: 'Загрузка журнала…'
+    Empty: 'yt-dlp яшчэ нічога не вывеў.'
+    Unavailable: 'Гэты журнал больш недаступны. OpenTubeX захоўвае журналы толькі да закрыцця.'
+    Copied: 'Журнал скапіраваны'
   Queued: У чарзе
   Queued Position: У чарзе, пазіцыя {position}
   Paused: Прыпынена

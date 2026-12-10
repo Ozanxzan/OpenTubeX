@@ -521,6 +521,17 @@ Settings:
     Quick Bookmark: "Markah cepat"
     Availability Hint: "Tindakan hanya muncul pada video yang mendukungnya."
     Disabled: "(nonaktif)"
+  Mini Player Controls:
+    Title: "Pemutar mini"
+    Customize: "Sesuaikan pemutar mini"
+    Add Button: "Tambahkan tombol"
+    Play and Pause: "Putar dan jeda"
+    Video Title: "Judul video"
+    Title and Channel: "Judul dan saluran"
+    Desktop Hint: "Tombol muncul dalam urutan ini di bagian bawah pemutar mini."
+    Mobile Hint: "Geser pemutar mini ke atas untuk kembali ke video, atau ke samping untuk memutar video berikutnya atau sebelumnya."
+    Desktop Mini Player: "Pemutar mini desktop"
+    Mobile Mini Player: "Pemutar mini seluler"
   Quick Settings:
     Quick Settings: Pengaturan cepat
     Customize Quick Settings: Sesuaikan pengaturan cepat
@@ -799,7 +810,6 @@ Settings:
       Default: "Bawaan"
       Comfortable: "Lega"
     Playlist Thumbnail Size: "Ukuran thumbnail playlist"
-    Compact Mobile Mini Player: "Pemutar mini seluler ringkas"
     Always Show Mobile Search Bar: "Selalu tampilkan bilah pencarian di ponsel"
     Frosted Glass Player UI: "Antarmuka pemutar dengan efek kaca buram"
     Main Color Theme:
@@ -983,6 +993,7 @@ Settings:
       Dim Only: "Redupkan saja"
     Click Scrollbar Track to Scroll: "Gulir dengan mengeklik bilah gulir"
   Player Settings:
+    Video Volume Interval: "Langkah volume"
     Rewind on Resume: "Mundur saat melanjutkan"
     Minimum Pause Before Rewinding: "Jeda minimum sebelum mundur"
     Mono Audio: 'Audio mono'
@@ -2142,6 +2153,9 @@ Video:
   Stream Uptime: Durasi siaran
   RegionRestricted: 'Video ini tidak tersedia di negara Anda.'
   RegionRestrictedAvailableIn: 'Video ini tidak tersedia di negara Anda. Video ini hanya tersedia di {countries}.'
+  PaidContent: 'Video ini memerlukan pembayaran untuk ditonton.'
+  PaidContentRegionRestricted: 'Video ini memerlukan pembayaran untuk ditonton, dan YouTube tidak menawarkannya di negara Anda.'
+  PaidContentAvailableIn: 'Video ini memerlukan pembayaran untuk ditonton, dan YouTube hanya menawarkannya di {countries}.'
   Live videos cannot be marked as watched: 'Siaran langsung dan video mendatang baru dapat ditandai sebagai sudah ditonton setelah selesai'
   Play in Background: "Putar di Latar Belakang"
   Info panel source: 'Sumber: {source}'
@@ -2353,8 +2367,6 @@ Video:
     Hide: Sembunyikan
     Show: Tampilkan
     Scroll Mini Player:
-      Collapse Controls: "Ciutkan kontrol"
-      Expand Controls: "Perluas kontrol"
       Back to Top: Kembali ke atas
       Return to Video Tab: Kembali ke tab video
       Hide: Sembunyikan pemutar mini
@@ -2856,6 +2868,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Jalur berkas skrip yang dijalankan saat blokir IP terdeteksi. OpenTubeX menunggu skrip selesai, lalu memuat ulang video. Jika metode cadangan diaktifkan, skrip hanya berjalan ketika metode cadangan juga gagal.
   Player Settings:
+    Video Volume Interval: "Seberapa banyak volume naik atau turun setiap kali Anda menekan tombol panah atas atau bawah atau menggulir untuk mengubahnya."
     Rewind on Resume: "Mundur sebanyak detik ini saat Anda melanjutkan video yang dijeda, agar Anda dapat melihat momen terakhir lagi. Atur ke 0 untuk menonaktifkan."
     Minimum Pause Before Rewinding: "Hanya mundur jika video dijeda setidaknya selama ini. Atur ke 0 untuk mundur setelah setiap jeda."
     Normalize Loudness: 'Mengecilkan volume video yang lebih keras daripada kebanyakan video agar volume tidak melonjak antarvideo. Video yang pelan tetap pada volumenya. Hanya berfungsi untuk video yang dimuat dengan API Lokal.'
@@ -3138,6 +3151,36 @@ Downloads:
   Folder Required: Pilih folder unduhan untuk mengaktifkan unduhan.
   System Downloads Folder: Folder Unduhan Sistem
   Processing: Memproses…
+  Activity:
+    Setting Up Tools: 'Menyiapkan yt-dlp dan FFmpeg…'
+    Fetching Info: 'Mengambil info video…'
+    Solving Challenge: 'Menyelesaikan tantangan YouTube…'
+    Retrying: 'Mencoba lagi setelah error (percobaan {attempt})…'
+    Waiting: 'Menunggu {seconds} detik…'
+    Downloading Video: 'Mengunduh video'
+    Downloading Audio: 'Mengunduh audio'
+    Merging: 'Menggabungkan video dan audio…'
+    Converting Audio: 'Mengonversi audio…'
+    Converting Video: 'Mengonversi video…'
+    Embedding Subtitles: 'Menyematkan takarir…'
+    Embedding Cover Art: 'Menyematkan sampul…'
+    Adding Metadata: 'Menambahkan metadata…'
+    Fetching Segments: 'Mengambil segmen SponsorBlock…'
+    Removing Segments: 'Menghapus segmen…'
+    Splitting Chapters: 'Memisahkan menjadi bab…'
+    Converting Subtitles: 'Mengonversi takarir…'
+    Converting Cover Art: 'Mengonversi sampul…'
+    Joining Files: 'Menggabungkan berkas…'
+    Moving Files: 'Memindahkan berkas…'
+    Saving: 'Menyimpan ke folder unduhan…'
+    Fixing File: 'Memperbaiki berkas media…'
+  Log:
+    Show: 'Tampilkan log yt-dlp'
+    Title: 'Log yt-dlp'
+    Loading: 'Memuat log…'
+    Empty: 'yt-dlp belum mencetak apa pun.'
+    Unavailable: 'Log ini tidak tersedia lagi. OpenTubeX hanya menyimpan log sampai aplikasi ditutup.'
+    Copied: 'Log disalin'
   Queued: Dalam antrean
   Queued Position: Dalam antrean, posisi {position}
   Paused: Dijeda

@@ -526,6 +526,17 @@ Settings:
     Quick Bookmark: "Snelle bladwijzer"
     Availability Hint: "Acties verschijnen alleen bij video’s waarop ze van toepassing zijn."
     Disabled: "(uitgeschakeld)"
+  Mini Player Controls:
+    Title: "Minispeler"
+    Customize: "Minispeler aanpassen"
+    Add Button: "Knop toevoegen"
+    Play and Pause: "Afspelen en pauzeren"
+    Video Title: "Videotitel"
+    Title and Channel: "Titel en kanaal"
+    Desktop Hint: "De knoppen verschijnen in deze volgorde onderaan de minispeler."
+    Mobile Hint: "Veeg de minispeler omhoog om terug te gaan naar de video, of opzij om de volgende of vorige video af te spelen."
+    Desktop Mini Player: "Minispeler op desktop"
+    Mobile Mini Player: "Minispeler op mobiel"
   Quick Settings:
     Quick Settings: Snelle instellingen
     Customize Quick Settings: Snelle instellingen aanpassen
@@ -804,7 +815,6 @@ Settings:
       Default: "Standaard"
       Comfortable: "Ruim"
     Playlist Thumbnail Size: "Grootte van afspeellijstminiaturen"
-    Compact Mobile Mini Player: "Compacte mobiele minispeler"
     Always Show Mobile Search Bar: "Mobiele zoekbalk altijd tonen"
     Frosted Glass Player UI: "Spelerinterface met matglaseffect"
     Main Color Theme:
@@ -988,6 +998,7 @@ Settings:
       Dim Only: "Alleen dimmen"
     Click Scrollbar Track to Scroll: "Scrollen door op de schuifbalk te klikken"
   Player Settings:
+    Video Volume Interval: "Volumestappen"
     Rewind on Resume: "Terugspoelen bij hervatten"
     Minimum Pause Before Rewinding: "Minimale pauze voor terugspoelen"
     Mono Audio: 'Mono-audio'
@@ -2185,6 +2196,9 @@ Video:
   Stream Uptime: Uitzendduur
   RegionRestricted: 'Deze video is niet beschikbaar in je land.'
   RegionRestrictedAvailableIn: 'Deze video is niet beschikbaar in je land. De video is alleen beschikbaar in {countries}.'
+  PaidContent: 'Voor deze video moet je betalen.'
+  PaidContentRegionRestricted: 'Voor deze video moet je betalen, en YouTube biedt hem niet aan in jouw land.'
+  PaidContentAvailableIn: 'Voor deze video moet je betalen, en YouTube biedt hem alleen aan in {countries}.'
   Live videos cannot be marked as watched: 'Livestreams en aankomende video''s kunnen pas als bekeken worden gemarkeerd als ze zijn afgelopen'
   Play in Background: "Op de achtergrond afspelen"
   Info panel source: 'Bron: {source}'
@@ -2400,8 +2414,6 @@ Video:
     Hide: Verbergen
     Show: Tonen
     Scroll Mini Player:
-      Collapse Controls: "Bediening inklappen"
-      Expand Controls: "Bediening uitklappen"
       Back to Top: Terug naar boven
       Return to Video Tab: Terug naar videotabblad
       Hide: Minispeler verbergen
@@ -2908,6 +2920,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Pad naar het scriptbestand dat wordt uitgevoerd wanneer een IP-blokkade wordt gedetecteerd. OpenTubeX wacht tot het klaar is en laadt daarna de video opnieuw. Als terugvallen is ingeschakeld, wordt het alleen uitgevoerd wanneer ook dat mislukt.
   Player Settings:
+    Video Volume Interval: "Hoeveel het volume omhoog of omlaag gaat elke keer dat je op de pijl-omhoog- of pijl-omlaagtoets drukt of scrolt om het te wijzigen."
     Rewind on Resume: "Springt dit aantal seconden terug wanneer je een gepauzeerde video hervat, zodat je de laatste momenten opnieuw kunt zien. Stel in op 0 om dit uit te schakelen."
     Minimum Pause Before Rewinding: "Spoelt alleen terug als de video minstens zo lang gepauzeerd was. Stel in op 0 om na elke pauze terug te spoelen."
     Normalize Loudness: 'Zet video''s die luider zijn dan de meeste zachter, zodat het volume niet verspringt tussen video''s. Zachte video''s behouden hun volume. Werkt alleen voor video''s die met de lokale API zijn geladen.'
@@ -3194,6 +3207,36 @@ Downloads:
   Folder Required: Kies een downloadmap om downloads in te schakelen.
   System Downloads Folder: Downloadmap van systeem
   Processing: Verwerken…
+  Activity:
+    Setting Up Tools: 'yt-dlp en FFmpeg instellen…'
+    Fetching Info: 'Video-informatie ophalen…'
+    Solving Challenge: 'De uitdaging van YouTube oplossen…'
+    Retrying: 'Opnieuw proberen na een fout (poging {attempt})…'
+    Waiting: '{seconds} seconde wachten… | {seconds} seconden wachten…'
+    Downloading Video: 'Video downloaden'
+    Downloading Audio: 'Audio downloaden'
+    Merging: 'Video en audio samenvoegen…'
+    Converting Audio: 'Audio converteren…'
+    Converting Video: 'Video converteren…'
+    Embedding Subtitles: 'Ondertiteling insluiten…'
+    Embedding Cover Art: 'Miniatuur als albumhoes insluiten…'
+    Adding Metadata: 'Metadata toevoegen…'
+    Fetching Segments: 'SponsorBlock-segmenten ophalen…'
+    Removing Segments: 'Segmenten verwijderen…'
+    Splitting Chapters: 'In hoofdstukken splitsen…'
+    Converting Subtitles: 'Ondertiteling converteren…'
+    Converting Cover Art: 'Albumhoes converteren…'
+    Joining Files: 'Bestanden samenvoegen…'
+    Moving Files: 'Bestanden verplaatsen…'
+    Saving: 'Opslaan in de downloadmap…'
+    Fixing File: 'Het mediabestand herstellen…'
+  Log:
+    Show: 'yt-dlp-log tonen'
+    Title: 'yt-dlp-log'
+    Loading: 'Het log laden…'
+    Empty: 'yt-dlp heeft nog niets weergegeven.'
+    Unavailable: 'Dit log is niet meer beschikbaar. OpenTubeX bewaart logs alleen tot het wordt gesloten.'
+    Copied: 'Log gekopieerd'
   Queued: In wachtrij
   Queued Position: In wachtrij, positie {position}
   Paused: Gepauzeerd

@@ -521,6 +521,17 @@ Settings:
     Quick Bookmark: "Dấu trang nhanh"
     Availability Hint: "Các thao tác chỉ xuất hiện trên những video áp dụng được."
     Disabled: "(đã tắt)"
+  Mini Player Controls:
+    Title: "Trình phát thu nhỏ"
+    Customize: "Tùy chỉnh trình phát thu nhỏ"
+    Add Button: "Thêm nút"
+    Play and Pause: "Phát và tạm dừng"
+    Video Title: "Tiêu đề video"
+    Title and Channel: "Tiêu đề và kênh"
+    Desktop Hint: "Các nút xuất hiện theo thứ tự này ở phía dưới trình phát thu nhỏ."
+    Mobile Hint: "Vuốt trình phát thu nhỏ lên để quay lại video, hoặc vuốt sang ngang để phát video tiếp theo hoặc trước đó."
+    Desktop Mini Player: "Trình phát thu nhỏ trên máy tính"
+    Mobile Mini Player: "Trình phát thu nhỏ trên di động"
   Quick Settings:
     Quick Settings: Cài đặt nhanh
     Customize Quick Settings: Tùy chỉnh cài đặt nhanh
@@ -799,7 +810,6 @@ Settings:
       Default: "Mặc định"
       Comfortable: "Thoáng"
     Playlist Thumbnail Size: "Kích thước hình thu nhỏ danh sách phát"
-    Compact Mobile Mini Player: "Trình phát mini gọn trên di động"
     Always Show Mobile Search Bar: "Luôn hiển thị thanh tìm kiếm trên điện thoại"
     Frosted Glass Player UI: "Giao diện trình phát với hiệu ứng kính mờ"
     Main Color Theme:
@@ -983,6 +993,7 @@ Settings:
       Dim Only: "Chỉ làm tối"
     Click Scrollbar Track to Scroll: "Cuộn bằng cách nhấp vào thanh cuộn"
   Player Settings:
+    Video Volume Interval: "Bước âm lượng"
     Rewind on Resume: "Tua lại khi tiếp tục"
     Minimum Pause Before Rewinding: "Thời gian tạm dừng tối thiểu trước khi tua lại"
     Mono Audio: 'Âm thanh đơn kênh'
@@ -2146,6 +2157,9 @@ Video:
   Stream Uptime: Thời gian phát trực tiếp
   RegionRestricted: 'Video này không có sẵn ở quốc gia của bạn.'
   RegionRestrictedAvailableIn: 'Video này không có sẵn ở quốc gia của bạn. Video chỉ có sẵn ở {countries}.'
+  PaidContent: 'Bạn cần trả phí để xem video này.'
+  PaidContentRegionRestricted: 'Bạn cần trả phí để xem video này và YouTube không cung cấp video này ở quốc gia của bạn.'
+  PaidContentAvailableIn: 'Bạn cần trả phí để xem video này và YouTube chỉ cung cấp video này ở {countries}.'
   Live videos cannot be marked as watched: 'Chỉ có thể đánh dấu đã xem cho video phát trực tiếp và video sắp ra mắt sau khi chúng kết thúc'
   Play in Background: "Phát trong nền"
   Info panel source: 'Nguồn: {source}'
@@ -2353,8 +2367,6 @@ Video:
     Hide: Ẩn
     Show: Hiện
     Scroll Mini Player:
-      Collapse Controls: "Thu gọn điều khiển"
-      Expand Controls: "Mở rộng điều khiển"
       Back to Top: Về đầu trang
       Return to Video Tab: Quay lại thẻ video
       Hide: Ẩn trình phát thu nhỏ
@@ -2857,6 +2869,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Đường dẫn tệp tập lệnh sẽ chạy khi phát hiện bị chặn IP. OpenTubeX chờ tập lệnh chạy xong rồi tải lại video. Nếu bật phương án dự phòng, tập lệnh chỉ chạy khi phương án đó cũng thất bại.
   Player Settings:
+    Video Volume Interval: "Mức âm lượng tăng hoặc giảm mỗi lần bạn nhấn phím mũi tên lên hoặc xuống hoặc cuộn để thay đổi."
     Rewind on Resume: "Lùi lại số giây này khi bạn tiếp tục một video đang tạm dừng, để bạn có thể xem lại những khoảnh khắc cuối. Đặt thành 0 để tắt."
     Minimum Pause Before Rewinding: "Chỉ tua lại khi video đã tạm dừng ít nhất trong khoảng thời gian này. Đặt thành 0 để tua lại sau mỗi lần tạm dừng."
     Normalize Loudness: 'Giảm âm lượng của những video to hơn phần lớn video khác để âm lượng không thay đổi đột ngột giữa các video. Video nhỏ tiếng vẫn giữ nguyên âm lượng. Chỉ hoạt động với video được tải bằng API địa phương.'
@@ -3141,6 +3154,36 @@ Downloads:
   Folder Required: Chọn thư mục tải xuống để bật tính năng tải.
   System Downloads Folder: Thư mục Tải xuống của hệ thống
   Processing: Đang xử lý…
+  Activity:
+    Setting Up Tools: 'Đang thiết lập yt-dlp và FFmpeg…'
+    Fetching Info: 'Đang lấy thông tin video…'
+    Solving Challenge: 'Đang giải thử thách của YouTube…'
+    Retrying: 'Đang thử lại sau lỗi (lần thử {attempt})…'
+    Waiting: 'Đang chờ {seconds} giây…'
+    Downloading Video: 'Đang tải video'
+    Downloading Audio: 'Đang tải âm thanh'
+    Merging: 'Đang ghép video và âm thanh…'
+    Converting Audio: 'Đang chuyển đổi âm thanh…'
+    Converting Video: 'Đang chuyển đổi video…'
+    Embedding Subtitles: 'Đang nhúng phụ đề…'
+    Embedding Cover Art: 'Đang nhúng ảnh bìa…'
+    Adding Metadata: 'Đang thêm siêu dữ liệu…'
+    Fetching Segments: 'Đang lấy các phân đoạn SponsorBlock…'
+    Removing Segments: 'Đang xóa các phân đoạn…'
+    Splitting Chapters: 'Đang tách thành các chương…'
+    Converting Subtitles: 'Đang chuyển đổi phụ đề…'
+    Converting Cover Art: 'Đang chuyển đổi ảnh bìa…'
+    Joining Files: 'Đang nối các tệp…'
+    Moving Files: 'Đang di chuyển các tệp…'
+    Saving: 'Đang lưu vào thư mục tải xuống…'
+    Fixing File: 'Đang sửa tệp đa phương tiện…'
+  Log:
+    Show: 'Hiện nhật ký yt-dlp'
+    Title: 'Nhật ký yt-dlp'
+    Loading: 'Đang tải nhật ký…'
+    Empty: 'yt-dlp chưa in ra gì.'
+    Unavailable: 'Nhật ký này không còn khả dụng. OpenTubeX chỉ giữ nhật ký cho đến khi đóng.'
+    Copied: 'Đã sao chép nhật ký'
   Queued: Đang chờ
   Queued Position: Đang chờ, vị trí {position}
   Paused: Đã tạm dừng

@@ -453,6 +453,17 @@ Settings:
     Quick Bookmark: "Kiirjärjehoidja"
     Availability Hint: "Toimingud kuvatakse ainult videotel, mille puhul need on saadaval."
     Disabled: "(keelatud)"
+  Mini Player Controls:
+    Title: "Minipleier"
+    Customize: "Kohanda minipleierit"
+    Add Button: "Lisa nupp"
+    Play and Pause: "Esita ja peata"
+    Video Title: "Video pealkiri"
+    Title and Channel: "Pealkiri ja kanal"
+    Desktop Hint: "Nupud kuvatakse minipleieri allosas selles järjekorras."
+    Mobile Hint: "Viipa minipleierit üles, et videosse naasta, või külgsuunas, et esitada järgmine või eelmine video."
+    Desktop Mini Player: "Arvuti minipleier"
+    Mobile Mini Player: "Mobiili minipleier"
   Quick Settings:
     Quick Settings: Kiirseaded
     Customize Quick Settings: Kiirseadete kohandamine
@@ -731,7 +742,6 @@ Settings:
       Default: "Vaikimisi"
       Comfortable: "Avar"
     Playlist Thumbnail Size: "Esitusloendi pisipiltide suurus"
-    Compact Mobile Mini Player: "Kompaktne mobiilne minipleier"
     Always Show Mobile Search Bar: "Kuva mobiili otsinguriba alati"
     Frosted Glass Player UI: "Mattklaasi efektiga pleieri kasutajaliides"
     Main Color Theme:
@@ -915,6 +925,7 @@ Settings:
       Dim Only: "Ainult tumenda"
     Click Scrollbar Track to Scroll: "Keri kerimisribal klõpsates"
   Player Settings:
+    Video Volume Interval: "Helitugevuse sammud"
     Rewind on Resume: "Keri jätkamisel tagasi"
     Minimum Pause Before Rewinding: "Minimaalne paus enne tagasikerimist"
     Mono Audio: 'Monoheli'
@@ -2068,6 +2079,9 @@ Video:
   Stream Uptime: Ülekande kestus
   RegionRestricted: 'See video pole sinu riigis saadaval.'
   RegionRestrictedAvailableIn: 'See video pole sinu riigis saadaval. See on saadaval ainult järgmistes riikides: {countries}.'
+  PaidContent: 'Selle video vaatamine on tasuline.'
+  PaidContentRegionRestricted: 'Selle video vaatamine on tasuline ja YouTube ei paku seda sinu riigis.'
+  PaidContentAvailableIn: 'Selle video vaatamine on tasuline ja YouTube pakub seda ainult nendes riikides: {countries}.'
   Live videos cannot be marked as watched: 'Otseülekandeid ja tulevasi videoid saab vaadatuks märkida alles pärast nende lõppu'
   Play in Background: "Esita taustal"
   Info panel source: 'Allikas: {source}'
@@ -2274,8 +2288,6 @@ Video:
     Hide: Peida
     Show: Näita
     Scroll Mini Player:
-      Collapse Controls: "Ahenda juhtnupud"
-      Expand Controls: "Laienda juhtnupud"
       Back to Top: Tagasi üles
       Return to Video Tab: Naase video vahekaardile
       Hide: Peida minipleier
@@ -2774,6 +2786,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Skriptifaili asukoht, mida kasutatakse IP-blokeeringu tuvastamisel. OpenTubeX ootab skripti lõppemist ja laadib seejärel video uuesti. Kui varumeetod on lubatud, käivitatakse skript ainult siis, kui ka varumeetod nurjub.
   Player Settings:
+    Video Volume Interval: "Kui palju helitugevus tõuseb või langeb iga kord, kui vajutad üles- või allanooleklahvi või kerid selle muutmiseks."
     Rewind on Resume: "Hüppab peatatud video jätkamisel nii mitu sekundit tagasi, et saaksid viimaseid hetki uuesti näha. Väljalülitamiseks määra 0."
     Minimum Pause Before Rewinding: "Kerib tagasi ainult siis, kui video oli vähemalt nii kaua peatatud. Iga pausi järel tagasikerimiseks määra 0."
     Normalize Loudness: 'Vaigistab videoid, mis on valjemad kui enamik, et helitugevus videote vahel ei hüppaks. Vaiksed videod säilitavad oma helitugevuse. Töötab ainult kohaliku API kaudu laaditud videotega.'
@@ -3056,6 +3069,36 @@ Downloads:
   Folder Required: Allalaadimiste lubamiseks vali allalaadimiskaust.
   System Downloads Folder: Süsteemi allalaadimiste kaust
   Processing: Töötlemine…
+  Activity:
+    Setting Up Tools: 'yt-dlp ja FFmpeg seadistamine…'
+    Fetching Info: 'Video teabe toomine…'
+    Solving Challenge: 'YouTube’i väljakutse lahendamine…'
+    Retrying: 'Uuesti proovimine pärast tõrget (katse {attempt})…'
+    Waiting: 'Ootamine {seconds} sekundit… | Ootamine {seconds} sekundit…'
+    Downloading Video: 'Video allalaadimine'
+    Downloading Audio: 'Heli allalaadimine'
+    Merging: 'Video ja heli ühendamine…'
+    Converting Audio: 'Heli teisendamine…'
+    Converting Video: 'Video teisendamine…'
+    Embedding Subtitles: 'Subtiitrite manustamine…'
+    Embedding Cover Art: 'Kaanepildi manustamine…'
+    Adding Metadata: 'Metaandmete lisamine…'
+    Fetching Segments: 'SponsorBlocki segmentide toomine…'
+    Removing Segments: 'Segmentide eemaldamine…'
+    Splitting Chapters: 'Peatükkideks jagamine…'
+    Converting Subtitles: 'Subtiitrite teisendamine…'
+    Converting Cover Art: 'Kaanepildi teisendamine…'
+    Joining Files: 'Failide ühendamine…'
+    Moving Files: 'Failide teisaldamine…'
+    Saving: 'Allalaadimiskausta salvestamine…'
+    Fixing File: 'Meediafaili parandamine…'
+  Log:
+    Show: 'Kuva yt-dlp logi'
+    Title: 'yt-dlp logi'
+    Loading: 'Logi laadimine…'
+    Empty: 'yt-dlp pole veel midagi väljastanud.'
+    Unavailable: 'See logi pole enam saadaval. OpenTubeX hoiab logisid ainult sulgemiseni.'
+    Copied: 'Logi kopeeritud'
   Queued: Järjekorras
   Queued Position: Järjekorras, koht {position}
   Paused: Peatatud

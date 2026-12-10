@@ -521,6 +521,17 @@ Settings:
     Quick Bookmark: "Gyors könyvjelző"
     Availability Hint: "A műveletek csak azoknál a videóknál jelennek meg, amelyekre vonatkoznak."
     Disabled: "(letiltva)"
+  Mini Player Controls:
+    Title: "Minilejátszó"
+    Customize: "Minilejátszó testreszabása"
+    Add Button: "Gomb hozzáadása"
+    Play and Pause: "Lejátszás és szüneteltetés"
+    Video Title: "Videó címe"
+    Title and Channel: "Cím és csatorna"
+    Desktop Hint: "A gombok ebben a sorrendben jelennek meg a minilejátszó alján."
+    Mobile Hint: "Húzza felfelé a minilejátszót a videóhoz való visszatéréshez, vagy oldalra a következő vagy az előző videó lejátszásához."
+    Desktop Mini Player: "Asztali minilejátszó"
+    Mobile Mini Player: "Mobilos minilejátszó"
   Quick Settings:
     Quick Settings: Gyorsbeállítások
     Customize Quick Settings: Gyorsbeállítások testreszabása
@@ -799,7 +810,6 @@ Settings:
       Default: "Alapértelmezett"
       Comfortable: "Kényelmes"
     Playlist Thumbnail Size: "Lejátszási lista bélyegképeinek mérete"
-    Compact Mobile Mini Player: "Kompakt mobil minilejátszó"
     Always Show Mobile Search Bar: "A mobilos keresősáv mindig látható"
     Frosted Glass Player UI: "Deres üveg hatású lejátszófelület"
     Main Color Theme:
@@ -983,6 +993,7 @@ Settings:
       Dim Only: "Csak sötétítés"
     Click Scrollbar Track to Scroll: "Görgetés a görgetősávra kattintva"
   Player Settings:
+    Video Volume Interval: "Hangerőlépések"
     Rewind on Resume: "Visszatekerés folytatáskor"
     Minimum Pause Before Rewinding: "Minimális szünet a visszatekerés előtt"
     Mono Audio: 'Monó hang'
@@ -2137,6 +2148,9 @@ Video:
   Stream Uptime: Adásidő
   RegionRestricted: 'Ez a videó nem érhető el az országodban.'
   RegionRestrictedAvailableIn: 'Ez a videó nem érhető el az országodban. Csak a következő országokban érhető el: {countries}.'
+  PaidContent: 'A videó megtekintése fizetős.'
+  PaidContentRegionRestricted: 'A videó megtekintése fizetős, és a YouTube nem kínálja az országodban.'
+  PaidContentAvailableIn: 'A videó megtekintése fizetős, és a YouTube csak a következő országokban kínálja: {countries}.'
   Live videos cannot be marked as watched: 'Az élő közvetítések és a közelgő videók csak a befejezésük után jelölhetők megtekintettként'
   Play in Background: "Lejátszás a háttérben"
   Info panel source: 'Forrás: {source}'
@@ -2341,8 +2355,6 @@ Video:
     Hide: Elrejtés
     Show: Megjelenítés
     Scroll Mini Player:
-      Collapse Controls: "Vezérlők összecsukása"
-      Expand Controls: "Vezérlők kibontása"
       Back to Top: Vissza a tetejére
       Return to Video Tab: Vissza a videó lapjára
       Hide: Mini lejátszó elrejtése
@@ -2841,6 +2853,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Az IP-cím letiltásának észlelésekor futtatandó parancsfájl elérési útja. Az OpenTubeX megvárja a befejezését, majd újratölti a videót. Ha a tartalék módszer engedélyezett, csak akkor fut le, ha az is sikertelen.
   Player Settings:
+    Video Volume Interval: "Mennyivel nő vagy csökken a hangerő minden alkalommal, amikor megnyomod a fel vagy le nyílbillentyűt, vagy görgetsz a módosításához."
     Rewind on Resume: "Szüneteltetett videó folytatásakor ennyi másodpercet ugrik vissza, hogy újra láthasd az utolsó pillanatokat. A kikapcsoláshoz állítsd 0-ra."
     Minimum Pause Before Rewinding: "Csak akkor teker vissza, ha a videó legalább ennyi ideig szünetelt. Állítsd 0-ra, hogy minden szünet után visszatekerjen."
     Normalize Loudness: 'Lehalkítja a legtöbbnél hangosabb videókat, hogy a hangerő ne ugráljon a videók között. A halk videók megtartják a hangerejüket. Csak a helyi API-val betöltött videóknál működik.'
@@ -3123,6 +3136,36 @@ Downloads:
   Folder Required: A letöltések engedélyezéséhez válasszon letöltési mappát.
   System Downloads Folder: A rendszer Letöltések mappája
   Processing: Feldolgozás…
+  Activity:
+    Setting Up Tools: 'A yt-dlp és az FFmpeg beállítása…'
+    Fetching Info: 'Videóadatok lekérése…'
+    Solving Challenge: 'A YouTube kihívásának megoldása…'
+    Retrying: 'Újrapróbálkozás hiba után ({attempt}. kísérlet)…'
+    Waiting: 'Várakozás {seconds} másodpercig… | Várakozás {seconds} másodpercig…'
+    Downloading Video: 'Videó letöltése'
+    Downloading Audio: 'Hang letöltése'
+    Merging: 'Videó és hang egyesítése…'
+    Converting Audio: 'Hang átalakítása…'
+    Converting Video: 'Videó átalakítása…'
+    Embedding Subtitles: 'Feliratok beágyazása…'
+    Embedding Cover Art: 'Borítókép beágyazása…'
+    Adding Metadata: 'Metaadatok hozzáadása…'
+    Fetching Segments: 'SponsorBlock-szakaszok lekérése…'
+    Removing Segments: 'Szakaszok eltávolítása…'
+    Splitting Chapters: 'Felosztás fejezetekre…'
+    Converting Subtitles: 'Feliratok átalakítása…'
+    Converting Cover Art: 'Borítókép átalakítása…'
+    Joining Files: 'Fájlok egyesítése…'
+    Moving Files: 'Fájlok áthelyezése…'
+    Saving: 'Mentés a letöltési mappába…'
+    Fixing File: 'A médiafájl javítása…'
+  Log:
+    Show: 'A yt-dlp-napló megjelenítése'
+    Title: 'yt-dlp-napló'
+    Loading: 'Napló betöltése…'
+    Empty: 'A yt-dlp még nem írt ki semmit.'
+    Unavailable: 'Ez a napló már nem érhető el. Az OpenTubeX csak a bezárásáig őrzi meg a naplókat.'
+    Copied: 'Napló kimásolva'
   Queued: Várólistán
   Queued Position: Várólistán, {position}. hely
   Paused: Szüneteltetve

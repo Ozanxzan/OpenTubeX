@@ -526,6 +526,17 @@ Settings:
     Quick Bookmark: "إشارة مرجعية سريعة"
     Availability Hint: "تظهر الإجراءات فقط في الفيديوهات التي تنطبق عليها."
     Disabled: "(معطّل)"
+  Mini Player Controls:
+    Title: "المشغّل المصغّر"
+    Customize: "تخصيص المشغّل المصغّر"
+    Add Button: "إضافة زر"
+    Play and Pause: "تشغيل وإيقاف مؤقت"
+    Video Title: "عنوان الفيديو"
+    Title and Channel: "العنوان والقناة"
+    Desktop Hint: "تظهر الأزرار بهذا الترتيب أسفل المشغّل المصغّر."
+    Mobile Hint: "اسحب المشغّل المصغّر للأعلى للعودة إلى الفيديو، أو إلى الجانب لتشغيل الفيديو التالي أو السابق."
+    Desktop Mini Player: "المشغّل المصغّر على سطح المكتب"
+    Mobile Mini Player: "المشغّل المصغّر على الهاتف"
   Quick Settings:
     Quick Settings: إعدادات سريعة
     Customize Quick Settings: تخصيص الإعدادات السريعة
@@ -804,7 +815,6 @@ Settings:
       Default: "افتراضية"
       Comfortable: "مريحة"
     Playlist Thumbnail Size: "حجم الصور المصغرة لقائمة التشغيل"
-    Compact Mobile Mini Player: "مشغّل مصغّر مدمج للهاتف"
     Always Show Mobile Search Bar: "إظهار شريط البحث على الهاتف دائمًا"
     Frosted Glass Player UI: "واجهة مشغل بتأثير الزجاج المصنفر"
     Main Color Theme:
@@ -988,6 +998,7 @@ Settings:
       Dim Only: "تعتيم فقط"
     Click Scrollbar Track to Scroll: "النقر على شريط التمرير للتمرير"
   Player Settings:
+    Video Volume Interval: "خطوات مستوى الصوت"
     Rewind on Resume: "الترجيع عند الاستئناف"
     Minimum Pause Before Rewinding: "الحد الأدنى للإيقاف قبل الترجيع"
     Mono Audio: 'صوت أحادي'
@@ -2178,6 +2189,9 @@ Video:
   Stream Uptime: مدة البث
   RegionRestricted: 'هذا الفيديو غير متاح في بلدك.'
   RegionRestrictedAvailableIn: 'هذا الفيديو غير متاح في بلدك. وهو متاح فقط في: {countries}.'
+  PaidContent: 'يتطلب مشاهدة هذا الفيديو الدفع.'
+  PaidContentRegionRestricted: 'يتطلب مشاهدة هذا الفيديو الدفع، ولا يوفّره YouTube في بلدك.'
+  PaidContentAvailableIn: 'يتطلب مشاهدة هذا الفيديو الدفع، ولا يوفّره YouTube إلا في {countries}.'
   Live videos cannot be marked as watched: 'لا يمكن وضع علامة مشاهدة على البث المباشر والفيديوهات القادمة إلا بعد انتهائها'
   Play in Background: "تشغيل في الخلفية"
   Info panel source: 'المصدر: {source}'
@@ -2388,8 +2402,6 @@ Video:
     Hide: يخفي
     Show: يعرض
     Scroll Mini Player:
-      Collapse Controls: "طي عناصر التحكم"
-      Expand Controls: "توسيع عناصر التحكم"
       Back to Top: العودة إلى الأعلى
       Return to Video Tab: العودة إلى علامة التبويب الفيديو
       Hide: إخفاء المشغل المصغّر
@@ -2898,6 +2910,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: مسار ملف البرنامج النصي الذي سيتم تشغيله عند اكتشاف حظر IP. ينتظر OpenTubeX انتهاء الفيديو، ثم يعيد تحميله. إذا تم تمكين الإجراء الاحتياطي، فسيتم تشغيله فقط عند فشل الإجراء الاحتياطي أيضًا.
   Player Settings:
+    Video Volume Interval: "مقدار ارتفاع مستوى الصوت أو انخفاضه في كل مرة تضغط فيها على مفتاح السهم لأعلى أو لأسفل أو تمرر لتغييره."
     Rewind on Resume: "يرجع بهذا العدد من الثواني عند استئناف فيديو متوقف مؤقتًا، لتتمكن من مشاهدة اللحظات الأخيرة مرة أخرى. اضبطه على 0 لإيقافه."
     Minimum Pause Before Rewinding: "لا يرجع إلا إذا كان الفيديو متوقفًا مؤقتًا لهذه المدة على الأقل. اضبطه على 0 للترجيع بعد كل إيقاف مؤقت."
     Normalize Loudness: 'يخفض صوت مقاطع الفيديو الأعلى من المعتاد حتى لا يتغير مستوى الصوت فجأة بين مقاطع الفيديو. تحتفظ مقاطع الفيديو الهادئة بمستوى صوتها. يعمل فقط مع مقاطع الفيديو المحمّلة عبر واجهة البرمجة المحلية.'
@@ -3184,6 +3197,36 @@ Downloads:
   Folder Required: اختر مجلد التنزيل لتمكين التنزيلات.
   System Downloads Folder: مجلد تنزيلات النظام
   Processing: يعالج…
+  Activity:
+    Setting Up Tools: 'جارٍ إعداد yt-dlp وFFmpeg…'
+    Fetching Info: 'جارٍ جلب معلومات الفيديو…'
+    Solving Challenge: 'جارٍ حل تحدي YouTube…'
+    Retrying: 'إعادة المحاولة بعد خطأ (المحاولة {attempt})…'
+    Waiting: 'الانتظار {seconds} ثانية… | الانتظار ثانية واحدة ({seconds})… | الانتظار ثانيتين ({seconds})… | الانتظار {seconds} ثوانٍ… | الانتظار {seconds} ثانية… | الانتظار {seconds} ثانية…'
+    Downloading Video: 'جارٍ تنزيل الفيديو'
+    Downloading Audio: 'جارٍ تنزيل الصوت'
+    Merging: 'جارٍ دمج الفيديو والصوت…'
+    Converting Audio: 'جارٍ تحويل الصوت…'
+    Converting Video: 'جارٍ تحويل الفيديو…'
+    Embedding Subtitles: 'جارٍ تضمين الترجمات…'
+    Embedding Cover Art: 'جارٍ تضمين الصورة المصغرة كغلاف…'
+    Adding Metadata: 'جارٍ إضافة البيانات الوصفية…'
+    Fetching Segments: 'جارٍ جلب مقاطع SponsorBlock…'
+    Removing Segments: 'جارٍ إزالة المقاطع…'
+    Splitting Chapters: 'جارٍ التقسيم إلى فصول…'
+    Converting Subtitles: 'جارٍ تحويل الترجمات…'
+    Converting Cover Art: 'جارٍ تحويل صورة الغلاف…'
+    Joining Files: 'جارٍ ضم الملفات…'
+    Moving Files: 'جارٍ نقل الملفات…'
+    Saving: 'جارٍ الحفظ في مجلد التنزيل…'
+    Fixing File: 'جارٍ إصلاح ملف الوسائط…'
+  Log:
+    Show: 'عرض سجل yt-dlp'
+    Title: 'سجل yt-dlp'
+    Loading: 'جارٍ تحميل السجل…'
+    Empty: 'لم يطبع yt-dlp أي شيء بعد.'
+    Unavailable: 'هذا السجل لم يعد متاحًا. يحتفظ OpenTubeX بالسجلات حتى إغلاقه فقط.'
+    Copied: 'تم نسخ السجل'
   Queued: في قائمة الانتظار
   Queued Position: في قائمة الانتظار، موقف {position}
   Paused: متوقف مؤقتًا

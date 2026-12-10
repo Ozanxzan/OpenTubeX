@@ -574,6 +574,17 @@ Settings:
     Quick Bookmark: Rapida legosigno
     Availability Hint: "Agoj aperas nur ĉe videoj, al kiuj ili aplikiĝas."
     Disabled: "(malŝaltita)"
+  Mini Player Controls:
+    Title: Ludileto
+    Customize: Adapti ludileton
+    Add Button: Aldoni butonon
+    Play and Pause: Ludi kaj paŭzi
+    Video Title: Titolo de la video
+    Title and Channel: Titolo kaj kanalo
+    Desktop Hint: La butonoj aperas en ĉi tiu ordo ĉe la malsupro de la ludileto.
+    Mobile Hint: Ŝovu la ludileton supren por reveni al la video, aŭ flanken por ludi la sekvan aŭ antaŭan videon.
+    Desktop Mini Player: Labortabla ludileto
+    Mobile Mini Player: Poŝaparata ludileto
   Quick Settings:
     Quick Settings: Rapidaj agordoj
     Customize Quick Settings: Personecigi rapidajn agordojn
@@ -845,7 +856,6 @@ Settings:
       Tab Loading Indicator: Stilo de langeta ŝargado
       Bar: Breto
       Dot: Punkto (klasika)
-    Compact Mobile Mini Player: Kompakta poŝaparata ludileto
     Always Show Mobile Search Bar: Ĉiam montri poŝaparatan serĉobreton
     Move Downloads to App Header: Movi elŝutojn al la kapo de la aplikaĵo
     Move Settings to App Header: Movi agordojn al la kapo de la aplikaĵo
@@ -1036,6 +1046,7 @@ Settings:
       Dim Only: "Nur malheligi"
     Click Scrollbar Track to Scroll: "Rulumi per klako sur la rulumskalo"
   Player Settings:
+    Video Volume Interval: "Laŭtecaj paŝoj"
     Rewind on Resume: "Malantaŭeniri je daŭrigo"
     Minimum Pause Before Rewinding: "Minimuma paŭzo antaŭ malantaŭeniro"
     Sections:
@@ -2194,6 +2205,9 @@ Video:
   Stream Uptime: Daŭro de elsendo
   RegionRestricted: 'Ĉi tiu video ne estas disponebla en via lando.'
   RegionRestrictedAvailableIn: 'Ĉi tiu video ne estas disponebla en via lando. Ĝi estas disponebla nur en: {countries}.'
+  PaidContent: 'Necesas pagi por spekti ĉi tiun videon.'
+  PaidContentRegionRestricted: 'Necesas pagi por spekti ĉi tiun videon, kaj YouTube ne proponas ĝin en via lando.'
+  PaidContentAvailableIn: 'Necesas pagi por spekti ĉi tiun videon, kaj YouTube proponas ĝin nur en {countries}.'
   Live videos cannot be marked as watched: 'Rektaj elsendoj kaj venontaj videoj ne povas esti markitaj kiel spektitaj antaŭ ol ili finiĝas'
   Play in Background: "Ludi fone"
   Mark As Fully Watched: Marki kiel tute spektita
@@ -2440,8 +2454,6 @@ Video:
     Hide: Kaŝi
     Show: Montri
     Scroll Mini Player:
-      Collapse Controls: Faldi regilojn
-      Expand Controls: Malfaldi regilojn
       Back to Top: Reen al la supro
       Return to Video Tab: Reveni al la videaĵa langeto
       Hide: Kaŝi ludileton
@@ -2907,6 +2919,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Vojo al skriptodosiero rulota kiam IP-bloko estas detektita. OpenTubeX atendas ĝis ĝi finiĝas, poste reŝargas la videaĵon. Se retropaŝo estas ŝaltita, ĝi ruliĝas nur kiam ankaŭ la retropaŝo malsukcesas.
   Player Settings:
+    Video Volume Interval: "Kiom la laŭteco altiĝas aŭ malaltiĝas ĉiufoje kiam vi premas la sagoklavon supren aŭ malsupren aŭ rulumas por ŝanĝi ĝin."
     Rewind on Resume: "Saltas tiom da sekundoj malantaŭen kiam vi daŭrigas paŭzitan videon, por ke vi revidu la lastajn momentojn. Agordu al 0 por malŝalti."
     Minimum Pause Before Rewinding: "Malantaŭeniras nur kiam la video estis paŭzita almenaŭ tiom longe. Agordu al 0 por malantaŭeniri post ĉiu paŭzo."
     Auto-select Translated Captions: Kiam ŝaltita, la apudskriba butono kaj la fulmoklavo C preferas aŭtomate tradukitan trakon en la preferata apudskriba lingvo, kiam la videaĵo ne provizas kongruan originalan trakon. Tradukitaj trakoj ĉiukaze restas haveblaj en la apudskriba menuo.
@@ -3202,6 +3215,36 @@ Downloads:
   Folder Required: Elektu elŝutan dosierujon por ŝalti elŝutojn.
   System Downloads Folder: Sistema elŝuta dosierujo
   Processing: Prilaborado…
+  Activity:
+    Setting Up Tools: 'Pretigado de yt-dlp kaj FFmpeg…'
+    Fetching Info: 'Akirado de videaj informoj…'
+    Solving Challenge: 'Solvado de la defio de YouTube…'
+    Retrying: 'Reprovado post eraro (provo {attempt})…'
+    Waiting: 'Atendado de {seconds} sekundo… | Atendado de {seconds} sekundoj…'
+    Downloading Video: 'Elŝutado de video'
+    Downloading Audio: 'Elŝutado de sono'
+    Merging: 'Kunfandado de video kaj sono…'
+    Converting Audio: 'Konvertado de sono…'
+    Converting Video: 'Konvertado de video…'
+    Embedding Subtitles: 'Enkorpigado de subtekstoj…'
+    Embedding Cover Art: 'Enkorpigado de kovrilbildo…'
+    Adding Metadata: 'Aldonado de metadatenoj…'
+    Fetching Segments: 'Akirado de SponsorBlock-segmentoj…'
+    Removing Segments: 'Forigado de segmentoj…'
+    Splitting Chapters: 'Dividado en ĉapitrojn…'
+    Converting Subtitles: 'Konvertado de subtekstoj…'
+    Converting Cover Art: 'Konvertado de kovrilbildo…'
+    Joining Files: 'Kunigado de dosieroj…'
+    Moving Files: 'Movado de dosieroj…'
+    Saving: 'Konservado en la elŝuta dosierujo…'
+    Fixing File: 'Riparado de la aŭdvida dosiero…'
+  Log:
+    Show: 'Montri la protokolon de yt-dlp'
+    Title: 'Protokolo de yt-dlp'
+    Loading: 'Ŝargado de la protokolo…'
+    Empty: 'yt-dlp ankoraŭ presis nenion.'
+    Unavailable: 'Ĉi tiu protokolo ne plu disponeblas. OpenTubeX konservas protokolojn nur ĝis ĝi fermiĝas.'
+    Copied: 'Protokolo kopiita'
   Queued: Envicigita
   Queued Position: Envicigita, pozicio {position}
   Waiting for Unmetered Network: Atendado de nemezurata reto

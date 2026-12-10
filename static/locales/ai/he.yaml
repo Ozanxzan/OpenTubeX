@@ -526,6 +526,17 @@ Settings:
     Quick Bookmark: "סימנייה מהירה"
     Availability Hint: "פעולות מופיעות רק בסרטונים שהן רלוונטיות עבורם."
     Disabled: "(מושבת)"
+  Mini Player Controls:
+    Title: "נגן ממוזער"
+    Customize: "התאמה אישית של הנגן הממוזער"
+    Add Button: "הוספת כפתור"
+    Play and Pause: "הפעלה והשהיה"
+    Video Title: "כותרת הסרטון"
+    Title and Channel: "כותרת וערוץ"
+    Desktop Hint: "הכפתורים מופיעים בסדר הזה בתחתית הנגן הממוזער."
+    Mobile Hint: "אפשר להחליק את הנגן הממוזער למעלה כדי לחזור לסרטון, או הצידה כדי להפעיל את הסרטון הבא או הקודם."
+    Desktop Mini Player: "נגן ממוזער במחשב"
+    Mobile Mini Player: "נגן ממוזער בנייד"
   Quick Settings:
     Quick Settings: הגדרות מהירות
     Customize Quick Settings: התאמה אישית של ההגדרות המהירות
@@ -804,7 +815,6 @@ Settings:
       Default: "ברירת מחדל"
       Comfortable: "מרווחת"
     Playlist Thumbnail Size: "גודל התמונות הממוזערות ברשימת ההשמעה"
-    Compact Mobile Mini Player: "נגן קטן קומפקטי לנייד"
     Always Show Mobile Search Bar: "הצגת סרגל החיפוש בנייד תמיד"
     Frosted Glass Player UI: "ממשק נגן עם אפקט זכוכית חלבית"
     Main Color Theme:
@@ -988,6 +998,7 @@ Settings:
       Dim Only: "הכהיה בלבד"
     Click Scrollbar Track to Scroll: "גלילה בלחיצה על פס הגלילה"
   Player Settings:
+    Video Volume Interval: "צעדי עוצמת שמע"
     Rewind on Resume: "הרצה לאחור בעת המשך"
     Minimum Pause Before Rewinding: "השהיה מינימלית לפני הרצה לאחור"
     Mono Audio: 'שמע מונו'
@@ -2182,6 +2193,9 @@ Video:
   Stream Uptime: זמן שידור
   RegionRestricted: 'סרטון זה אינו זמין במדינה שלך.'
   RegionRestrictedAvailableIn: 'סרטון זה אינו זמין במדינה שלך. הוא זמין רק במדינות הבאות: {countries}.'
+  PaidContent: 'צפייה בסרטון הזה כרוכה בתשלום.'
+  PaidContentRegionRestricted: 'צפייה בסרטון הזה כרוכה בתשלום, ו־YouTube לא מציע אותו במדינה שלך.'
+  PaidContentAvailableIn: 'צפייה בסרטון הזה כרוכה בתשלום, ו־YouTube מציע אותו רק במדינות הבאות: {countries}.'
   Live videos cannot be marked as watched: 'אי אפשר לסמן שידורים חיים וסרטונים עתידיים כנצפו עד שהם מסתיימים'
   Play in Background: "הפעלה ברקע"
   Info panel source: 'מקור: {source}'
@@ -2394,8 +2408,6 @@ Video:
     Hide: הסתרה
     Show: הצגה
     Scroll Mini Player:
-      Collapse Controls: "כיווץ פקדים"
-      Expand Controls: "הרחבת פקדים"
       Back to Top: חזרה למעלה
       Return to Video Tab: חזרה לכרטיסיית הסרטון
       Hide: הסתרת הנגן הממוזער
@@ -2899,6 +2911,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: נתיב לקובץ סקריפט שיופעל כשמזוהה חסימה של כתובת IP. OpenTubeX ממתין לסיום הסקריפט ואז טוען מחדש את הסרטון. אם החלופה מופעלת, הסקריפט יופעל רק אם גם החלופה נכשלת.
   Player Settings:
+    Video Volume Interval: "בכמה עוצמת השמע עולה או יורדת בכל פעם שלוחצים על מקש החץ למעלה או למטה או גוללים כדי לשנות אותה."
     Rewind on Resume: "חוזר אחורה במספר שניות זה כשממשיכים סרטון מושהה, כדי שתוכלו לראות שוב את הרגעים האחרונים. הגדירו ל־0 כדי לכבות."
     Minimum Pause Before Rewinding: "חוזר אחורה רק אם הסרטון היה מושהה לפחות זמן זה. הגדירו ל־0 כדי לחזור אחורה אחרי כל השהיה."
     Normalize Loudness: 'מנמיך סרטונים שרועשים יותר מרוב הסרטונים, כדי שעוצמת הקול לא תקפוץ בין סרטונים. סרטונים שקטים שומרים על עוצמת הקול שלהם. פועל רק בסרטונים שנטענו עם ה־API המקומי.'
@@ -3185,6 +3198,36 @@ Downloads:
   Folder Required: בחרו תיקיית הורדה כדי לאפשר הורדות.
   System Downloads Folder: תיקיית ההורדות של המערכת
   Processing: מתבצע עיבוד…
+  Activity:
+    Setting Up Tools: 'מגדיר את yt-dlp ו-FFmpeg…'
+    Fetching Info: 'מאחזר פרטי סרטון…'
+    Solving Challenge: 'פותר את האתגר של YouTube…'
+    Retrying: 'מנסה שוב לאחר שגיאה (ניסיון {attempt})…'
+    Waiting: 'ממתין {seconds} שנייה… | ממתין {seconds} שניות… | ממתין {seconds} שניות…'
+    Downloading Video: 'מוריד סרטון'
+    Downloading Audio: 'מוריד שמע'
+    Merging: 'ממזג וידאו ושמע…'
+    Converting Audio: 'ממיר שמע…'
+    Converting Video: 'ממיר וידאו…'
+    Embedding Subtitles: 'מטמיע כתוביות…'
+    Embedding Cover Art: 'מטמיע תמונת עטיפה…'
+    Adding Metadata: 'מוסיף מטא-נתונים…'
+    Fetching Segments: 'מאחזר קטעי SponsorBlock…'
+    Removing Segments: 'מסיר קטעים…'
+    Splitting Chapters: 'מפצל לפרקים…'
+    Converting Subtitles: 'ממיר כתוביות…'
+    Converting Cover Art: 'ממיר תמונת עטיפה…'
+    Joining Files: 'מאחד קבצים…'
+    Moving Files: 'מעביר קבצים…'
+    Saving: 'שומר בתיקיית ההורדות…'
+    Fixing File: 'מתקן את קובץ המדיה…'
+  Log:
+    Show: 'הצגת יומן yt-dlp'
+    Title: 'יומן yt-dlp'
+    Loading: 'טוען את היומן…'
+    Empty: 'yt-dlp עדיין לא הדפיס דבר.'
+    Unavailable: 'היומן הזה כבר אינו זמין. OpenTubeX שומר יומנים רק עד שהוא נסגר.'
+    Copied: 'היומן הועתק'
   Queued: בתור
   Queued Position: בתור, מיקום {position}
   Paused: מושהה

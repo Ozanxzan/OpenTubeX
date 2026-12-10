@@ -669,6 +669,17 @@ Settings:
     Quick Bookmark: "Schnell-Lesezeichen"
     Availability Hint: "Aktionen werden nur bei Videos angezeigt, für die sie verfügbar sind."
     Disabled: "(deaktiviert)"
+  Mini Player Controls:
+    Title: "Mini-Player"
+    Customize: "Mini-Player anpassen"
+    Add Button: "Schaltfläche hinzufügen"
+    Play and Pause: "Wiedergabe und Pause"
+    Video Title: "Videotitel"
+    Title and Channel: "Titel und Kanal"
+    Desktop Hint: "Die Schaltflächen erscheinen in dieser Reihenfolge unten im Mini-Player."
+    Mobile Hint: "Wische den Mini-Player nach oben, um zum Video zurückzukehren, oder zur Seite, um das nächste oder vorherige Video abzuspielen."
+    Desktop Mini Player: "Mini-Player auf dem Desktop"
+    Mobile Mini Player: "Mini-Player auf Mobilgeräten"
   Subscription Tabs:
     Title: Abo-Registerkarten
     Hint: Ändere die Reihenfolge der Registerkarten auf der Abos-Seite. Ausgeblendete Registerkarten behalten ihren Platz, falls du sie wieder einblendest.
@@ -942,7 +953,6 @@ Settings:
       Tab Loading Indicator: Tab-Ladeanzeige
       Bar: Balken
       Dot: Punkt (klassisch)
-    Compact Mobile Mini Player: "Kompakter mobiler Mini-Player"
     Always Show Mobile Search Bar: "Mobile Suchleiste immer anzeigen"
     Theme Settings: Farbschema
     Theme and Colors: Design und Farben
@@ -1423,6 +1433,7 @@ Settings:
     Fast-Forward / Rewind Interval: Intervall für Vor-/Zurückspulen
     Scroll Playback Rate Over Video Player: Abspielgeschwindigkeit durch Scrollen ändern
     Video Playback Rate Interval: "Schritte der Wiedergabegeschwindigkeit"
+    Video Volume Interval: "Lautstärkeschritte"
     Max Video Playback Rate: "Maximale Wiedergabegeschwindigkeit"
     Skip Silence: Stille überspringen
     Enable DLNA Casting: "DLNA-Casting aktivieren"
@@ -3087,8 +3098,6 @@ Video:
     Autoplay is off: Automatische Wiedergabe ist ausgeschaltet
     Autoplay is on: Automatische Wiedergabe ist eingeschaltet
     Scroll Mini Player:
-      Collapse Controls: "Steuerung einklappen"
-      Expand Controls: "Steuerung ausklappen"
       Back to Top: Zurück nach oben
       Return to Video Tab: Zum Video-Tab zurückkehren
       Hide: Mini-Player ausblenden
@@ -3178,6 +3187,9 @@ Video:
   AgeRestricted: Videos mit Altersbeschränkung können mit OpenTubeX nicht angesehen werden, da sie eine Google-Anmeldung und die Verwendung eines altersgeprüften YouTube-Kontos erfordern.
   RegionRestricted: Dieses Video ist in deinem Land nicht verfügbar.
   RegionRestrictedAvailableIn: 'Dieses Video ist in deinem Land nicht verfügbar. Es ist nur in folgenden Ländern verfügbar: {countries}.'
+  PaidContent: 'Dieses Video ist kostenpflichtig.'
+  PaidContentRegionRestricted: 'Dieses Video ist kostenpflichtig, und YouTube bietet es in deinem Land nicht an.'
+  PaidContentAvailableIn: 'Dieses Video ist kostenpflichtig, und YouTube bietet es nur in folgenden Ländern an: {countries}.'
   Configure Restricted Playback Cookies Hint: "Konfiguriere Cookies unter Einstellungen → Erweitert → Externe Software → yt-dlp-Cookies."
   Try With Configured Cookies: Mit konfigurierten Cookies versuchen
   Restricted Playback Authentication Failed Template: 'yt-dlp konnte mit den konfigurierten Cookies nicht auf dieses Video zugreifen: {error}'
@@ -3692,6 +3704,7 @@ Tooltips:
     Pause When Muted: >-
       Pausiert das Video, wenn du es stummschaltest oder die Lautstärke auf 0 stellst, und setzt es fort, sobald du die
       Lautstärke wieder erhöhst. Unter Android und iOS gilt das auch für die Medienlautstärke des Geräts.
+    Video Volume Interval: "Wie stark sich die Lautstärke bei jedem Druck auf die Pfeiltaste nach oben oder unten oder bei jedem Scrollen zum Ändern der Lautstärke ändert."
     Rewind on Resume: Springt beim Fortsetzen eines pausierten Videos um so viele Sekunden zurück, damit du die letzten Momente noch einmal siehst. Bei 0 ist die Funktion deaktiviert.
     Minimum Pause Before Rewinding: Spult nur zurück, wenn das Video mindestens so lange pausiert war. Bei 0 wird nach jeder Pause zurückgespult.
     Continue Playback When Screen Is Locked: >-
@@ -4345,6 +4358,36 @@ Downloads:
   Choose Folder: Ändern
   System Downloads Folder: Downloads-Ordner des Systems
   Processing: Verarbeitung läuft…
+  Activity:
+    Setting Up Tools: yt-dlp und FFmpeg werden eingerichtet…
+    Fetching Info: Videoinformationen werden abgerufen…
+    Solving Challenge: YouTube-Prüfung wird gelöst…
+    Retrying: Neuer Versuch nach einem Fehler (Versuch {attempt})…
+    Waiting: '{seconds} Sekunde Wartezeit… | {seconds} Sekunden Wartezeit…'
+    Downloading Video: Video wird heruntergeladen
+    Downloading Audio: Audio wird heruntergeladen
+    Merging: Video und Audio werden zusammengeführt…
+    Converting Audio: Audio wird umgewandelt…
+    Converting Video: Video wird umgewandelt…
+    Embedding Subtitles: Untertitel werden eingebettet…
+    Embedding Cover Art: Cover wird eingebettet…
+    Adding Metadata: Metadaten werden hinzugefügt…
+    Fetching Segments: SponsorBlock-Segmente werden abgerufen…
+    Removing Segments: Segmente werden entfernt…
+    Splitting Chapters: Wird in Kapitel aufgeteilt…
+    Converting Subtitles: Untertitel werden umgewandelt…
+    Converting Cover Art: Cover wird umgewandelt…
+    Joining Files: Dateien werden zusammengefügt…
+    Moving Files: Dateien werden verschoben…
+    Saving: Wird im Downloadordner gespeichert…
+    Fixing File: Mediendatei wird repariert…
+  Log:
+    Show: yt-dlp-Protokoll anzeigen
+    Title: yt-dlp-Protokoll
+    Loading: Protokoll wird geladen…
+    Empty: yt-dlp hat noch nichts ausgegeben.
+    Unavailable: Dieses Protokoll ist nicht mehr verfügbar. OpenTubeX behält Protokolle nur, bis es geschlossen wird.
+    Copied: Protokoll kopiert
   Queued: In Warteschlange
   Queued Position: 'Position in Warteschlange: {position}'
   Waiting for Unmetered Network: Wartet auf ein ungetaktetes Netzwerk

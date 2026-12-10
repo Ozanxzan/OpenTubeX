@@ -474,6 +474,17 @@ Settings:
     Quick Bookmark: "Favorito rápido"
     Availability Hint: "As ações só aparecem nos vídeos aos quais se aplicam."
     Disabled: "(desativada)"
+  Mini Player Controls:
+    Title: "Miniplayer"
+    Customize: "Personalizar miniplayer"
+    Add Button: "Adicionar botão"
+    Play and Pause: "Reproduzir e pausar"
+    Video Title: "Título do vídeo"
+    Title and Channel: "Título e canal"
+    Desktop Hint: "Os botões aparecem nesta ordem na parte inferior do miniplayer."
+    Mobile Hint: "Deslize o miniplayer para cima para voltar ao vídeo, ou para os lados para reproduzir o vídeo seguinte ou anterior."
+    Desktop Mini Player: "Miniplayer no computador"
+    Mobile Mini Player: "Miniplayer no celular"
   Quick Settings:
     Quick Settings: Configurações rápidas
     Customize Quick Settings: Personalizar configurações rápidas
@@ -752,7 +763,6 @@ Settings:
       Default: "Padrão"
       Comfortable: "Confortável"
     Playlist Thumbnail Size: "Tamanho das miniaturas da lista de reprodução"
-    Compact Mobile Mini Player: "Miniplayer móvel compacto"
     Always Show Mobile Search Bar: "Sempre mostrar a barra de pesquisa no celular"
     Frosted Glass Player UI: "Interface do player com efeito de vidro fosco"
     Main Color Theme:
@@ -936,6 +946,7 @@ Settings:
       Dim Only: "Apenas escurecer"
     Click Scrollbar Track to Scroll: "Rolar ao clicar na barra de rolagem"
   Player Settings:
+    Video Volume Interval: "Passos de volume"
     Rewind on Resume: "Voltar ao retomar"
     Minimum Pause Before Rewinding: "Pausa mínima antes de voltar"
     Mono Audio: 'Áudio mono'
@@ -2090,6 +2101,9 @@ Video:
   Stream Uptime: Tempo ao vivo
   RegionRestricted: 'Este vídeo não está disponível no seu país.'
   RegionRestrictedAvailableIn: 'Este vídeo não está disponível no seu país. Ele só está disponível em: {countries}.'
+  PaidContent: 'É necessário pagar para assistir a este vídeo.'
+  PaidContentRegionRestricted: 'É necessário pagar para assistir a este vídeo, e o YouTube não o oferece no seu país.'
+  PaidContentAvailableIn: 'É necessário pagar para assistir a este vídeo, e o YouTube só o oferece em {countries}.'
   Live videos cannot be marked as watched: 'Transmissões ao vivo e vídeos futuros só podem ser marcados como assistidos depois que terminarem'
   Play in Background: "Reproduzir em segundo plano"
   Info panel source: 'Fonte: {source}'
@@ -2295,8 +2309,6 @@ Video:
     Hide: Ocultar
     Show: Mostrar
     Scroll Mini Player:
-      Collapse Controls: "Recolher controles"
-      Expand Controls: "Expandir controles"
       Back to Top: Voltar ao início
       Return to Video Tab: Voltar à guia do vídeo
       Hide: Ocultar miniplayer
@@ -2794,6 +2806,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Caminho do arquivo de script executando quando é detectado um bloqueio de IP. O OpenTubeX aguarda que termine e depois recarrega o vídeo. Se o método alternativo estiver ativado, o script só é executado quando esse método também falha.
   Player Settings:
+    Video Volume Interval: "Quanto o volume aumenta ou diminui cada vez que você pressiona a tecla de seta para cima ou para baixo ou rola para alterá-lo."
     Rewind on Resume: "Volta esta quantidade de segundos ao retomar um vídeo pausado, para que você possa ver os últimos momentos novamente. Defina como 0 para desativar."
     Minimum Pause Before Rewinding: "Só volta quando o vídeo ficou pausado por pelo menos esse tempo. Defina como 0 para voltar após cada pausa."
     Normalize Loudness: 'Abaixa o volume dos vídeos mais altos que a maioria, para que o volume não oscile entre vídeos. Vídeos mais baixos mantêm o volume. Funciona apenas com vídeos carregados pela API local.'
@@ -3076,6 +3089,36 @@ Downloads:
   Folder Required: Escolha uma pasta de downloads para ativar as downloads.
   System Downloads Folder: Pasta Downloads do sistema
   Processing: Processando…
+  Activity:
+    Setting Up Tools: 'Configurando yt-dlp e FFmpeg…'
+    Fetching Info: 'Obtendo informações do vídeo…'
+    Solving Challenge: 'Resolvendo o desafio do YouTube…'
+    Retrying: 'Tentando novamente após um erro (tentativa {attempt})…'
+    Waiting: 'Aguardando {seconds} segundo… | Aguardando {seconds} segundos… | Aguardando {seconds} segundos…'
+    Downloading Video: 'Baixando vídeo'
+    Downloading Audio: 'Baixando áudio'
+    Merging: 'Mesclando vídeo e áudio…'
+    Converting Audio: 'Convertendo áudio…'
+    Converting Video: 'Convertendo vídeo…'
+    Embedding Subtitles: 'Incorporando legendas…'
+    Embedding Cover Art: 'Incorporando capa…'
+    Adding Metadata: 'Adicionando metadados…'
+    Fetching Segments: 'Obtendo segmentos do SponsorBlock…'
+    Removing Segments: 'Removendo segmentos…'
+    Splitting Chapters: 'Dividindo em capítulos…'
+    Converting Subtitles: 'Convertendo legendas…'
+    Converting Cover Art: 'Convertendo capa…'
+    Joining Files: 'Unindo arquivos…'
+    Moving Files: 'Movendo arquivos…'
+    Saving: 'Salvando na pasta de downloads…'
+    Fixing File: 'Reparando o arquivo de mídia…'
+  Log:
+    Show: 'Mostrar log do yt-dlp'
+    Title: 'Log do yt-dlp'
+    Loading: 'Carregando o log…'
+    Empty: 'O yt-dlp ainda não exibiu nada.'
+    Unavailable: 'Este log não está mais disponível. O OpenTubeX mantém os logs apenas até ser fechado.'
+    Copied: 'Log copiado'
   Queued: Na fila
   Queued Position: Na fila, posição {position}
   Paused: Em pausa

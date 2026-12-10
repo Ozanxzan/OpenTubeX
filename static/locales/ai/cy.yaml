@@ -522,6 +522,17 @@ Settings:
     Quick Bookmark: "Nod tudalen cyflym"
     Availability Hint: "Dim ond ar fideos lle maen nhw’n berthnasol y mae gweithredoedd yn ymddangos."
     Disabled: "(analluogwyd)"
+  Mini Player Controls:
+    Title: "Chwaraewr bach"
+    Customize: "Addasu’r chwaraewr bach"
+    Add Button: "Ychwanegu botwm"
+    Play and Pause: "Chwarae a seibio"
+    Video Title: "Teitl y fideo"
+    Title and Channel: "Teitl a sianel"
+    Desktop Hint: "Mae’r botymau’n ymddangos yn y drefn hon ar waelod y chwaraewr bach."
+    Mobile Hint: "Sweipiwch y chwaraewr bach i fyny i ddychwelyd at y fideo, neu i’r ochr i chwarae’r fideo nesaf neu’r un blaenorol."
+    Desktop Mini Player: "Chwaraewr bach bwrdd gwaith"
+    Mobile Mini Player: "Chwaraewr bach symudol"
   Quick Settings:
     Quick Settings: Gosodiadau cyflym
     Customize Quick Settings: Addasu gosodiadau cyflym
@@ -800,7 +811,6 @@ Settings:
       Default: "Rhagosodedig"
       Comfortable: "Cyfforddus"
     Playlist Thumbnail Size: "Maint mân-luniau’r rhestr chwarae"
-    Compact Mobile Mini Player: "Chwaraewr bach cryno ar ffôn symudol"
     Always Show Mobile Search Bar: "Dangos y bar chwilio symudol bob amser"
     Frosted Glass Player UI: "Rhyngwyneb chwaraewr gwydr barugog"
     Main Color Theme:
@@ -984,6 +994,7 @@ Settings:
       Dim Only: "Pylu yn unig"
     Click Scrollbar Track to Scroll: "Clicio'r bar sgrolio i sgrolio"
   Player Settings:
+    Video Volume Interval: "Camau sain"
     Rewind on Resume: "Ailddirwyn wrth ailddechrau"
     Minimum Pause Before Rewinding: "Saib lleiaf cyn ailddirwyn"
     Mono Audio: 'Sain mono'
@@ -2155,6 +2166,9 @@ Video:
   Stream Uptime: Amser darlledu
   RegionRestricted: 'Nid yw''r fideo hwn ar gael yn eich gwlad.'
   RegionRestrictedAvailableIn: 'Nid yw''r fideo hwn ar gael yn eich gwlad. Mae ar gael yn y gwledydd hyn yn unig: {countries}.'
+  PaidContent: 'Mae angen talu i wylio''r fideo hwn.'
+  PaidContentRegionRestricted: 'Mae angen talu i wylio''r fideo hwn, ac nid yw YouTube yn ei gynnig yn eich gwlad.'
+  PaidContentAvailableIn: 'Mae angen talu i wylio''r fideo hwn, a dim ond yn {countries} y mae YouTube yn ei gynnig.'
   Live videos cannot be marked as watched: 'Ni ellir marcio ffrydiau byw a fideos sydd ar ddod fel rhai a wyliwyd nes iddynt orffen'
   Play in Background: "Chwarae yn y cefndir"
   Info panel source: 'Ffynhonnell: {source}'
@@ -2373,8 +2387,6 @@ Video:
     Hide: Cuddio
     Show: Dangos
     Scroll Mini Player:
-      Collapse Controls: "Cau rheolyddion"
-      Expand Controls: "Ehangu rheolyddion"
       Back to Top: Yn ôl i'r brig
       Return to Video Tab: Dychwelyd i dab y fideo
       Hide: Cuddio'r chwaraewr bach
@@ -2878,6 +2890,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Llwybr y ffeil sgript i'w rhedeg pan ganfyddir rhwystr IP. Mae OpenTubeX yn aros iddi orffen, yna'n ail-lwytho'r fideo. Os yw'r darparwr wrth gefn wedi'i alluogi, dim ond pan fydd y darparwr hwnnw hefyd yn methu y bydd y sgript yn rhedeg.
   Player Settings:
+    Video Volume Interval: "Faint mae'r sain yn codi neu'n gostwng bob tro rydych chi'n pwyso'r fysell saeth i fyny neu i lawr neu'n sgrolio i'w newid."
     Rewind on Resume: "Neidio’n ôl hyn o eiliadau pan fyddwch yn ailddechrau fideo sydd wedi’i oedi, fel y gallwch weld yr eiliadau olaf eto. Gosodwch i 0 i’w ddiffodd."
     Minimum Pause Before Rewinding: "Dim ond yn ailddirwyn pan fu’r fideo wedi’i oedi am o leiaf mor hir â hyn. Gosodwch i 0 i ailddirwyn ar ôl pob saib."
     Normalize Loudness: 'Yn troi i lawr fideos sy''n uwch na''r rhan fwyaf, fel nad yw''r sain yn neidio rhwng fideos. Mae fideos tawel yn cadw eu sain. Yn gweithio dim ond ar gyfer fideos a lwythwyd gyda''r API Lleol.'
@@ -3162,6 +3175,36 @@ Downloads:
   Folder Required: Dewiswch ffolder lawrlwytho i alluogi lawrlwythiadau.
   System Downloads Folder: Ffolder Lawrlwythiadau'r system
   Processing: Wrthi'n prosesu…
+  Activity:
+    Setting Up Tools: 'Wrthi''n gosod yt-dlp a FFmpeg…'
+    Fetching Info: 'Wrthi''n nôl gwybodaeth y fideo…'
+    Solving Challenge: 'Wrthi''n datrys her YouTube…'
+    Retrying: 'Wrthi''n ceisio eto ar ôl gwall (ymgais {attempt})…'
+    Waiting: 'Aros {seconds} eiliad… | Aros {seconds} eiliad… | Aros {seconds} eiliad… | Aros {seconds} eiliad… | Aros {seconds} eiliad… | Aros {seconds} eiliad…'
+    Downloading Video: 'Wrthi''n lawrlwytho''r fideo'
+    Downloading Audio: 'Wrthi''n lawrlwytho''r sain'
+    Merging: 'Wrthi''n uno''r fideo a''r sain…'
+    Converting Audio: 'Wrthi''n trosi''r sain…'
+    Converting Video: 'Wrthi''n trosi''r fideo…'
+    Embedding Subtitles: 'Wrthi''n mewnblannu isdeitlau…'
+    Embedding Cover Art: 'Wrthi''n mewnblannu''r clawr…'
+    Adding Metadata: 'Wrthi''n ychwanegu metaddata…'
+    Fetching Segments: 'Wrthi''n nôl segmentau SponsorBlock…'
+    Removing Segments: 'Wrthi''n tynnu segmentau…'
+    Splitting Chapters: 'Wrthi''n rhannu''n benodau…'
+    Converting Subtitles: 'Wrthi''n trosi isdeitlau…'
+    Converting Cover Art: 'Wrthi''n trosi''r clawr…'
+    Joining Files: 'Wrthi''n cyfuno ffeiliau…'
+    Moving Files: 'Wrthi''n symud ffeiliau…'
+    Saving: 'Wrthi''n cadw yn y ffolder lawrlwytho…'
+    Fixing File: 'Wrthi''n trwsio''r ffeil gyfryngau…'
+  Log:
+    Show: 'Dangos log yt-dlp'
+    Title: 'Log yt-dlp'
+    Loading: 'Wrthi''n llwytho''r log…'
+    Empty: 'Nid yw yt-dlp wedi argraffu dim eto.'
+    Unavailable: 'Nid yw''r log hwn ar gael mwyach. Dim ond nes iddo gau y mae OpenTubeX yn cadw logiau.'
+    Copied: 'Copïwyd y log'
   Queued: Yn y ciw
   Queued Position: Yn y ciw, safle {position}
   Paused: Wedi'i oedi

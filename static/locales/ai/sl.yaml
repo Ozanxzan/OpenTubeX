@@ -631,6 +631,17 @@ Settings:
     Quick Bookmark: "Hiter zaznamek"
     Availability Hint: "Dejanja so prikazana le pri videoposnetkih, za katere veljajo."
     Disabled: "(onemogočeno)"
+  Mini Player Controls:
+    Title: "Mini predvajalnik"
+    Customize: "Prilagodi mini predvajalnik"
+    Add Button: "Dodaj gumb"
+    Play and Pause: "Predvajaj in začasno ustavi"
+    Video Title: "Naslov videoposnetka"
+    Title and Channel: "Naslov in kanal"
+    Desktop Hint: "Gumbi so prikazani v tem vrstnem redu na dnu mini predvajalnika."
+    Mobile Hint: "Povlecite mini predvajalnik navzgor, da se vrnete na videoposnetek, ali vstran, da predvajate naslednji ali prejšnji videoposnetek."
+    Desktop Mini Player: "Mini predvajalnik na računalniku"
+    Mobile Mini Player: "Mini predvajalnik na mobilnih napravah"
   Quick Settings:
     Quick Settings: Hitre nastavitve
     Customize Quick Settings: Prilagodi hitre nastavitve
@@ -916,7 +927,6 @@ Settings:
       Default: "Privzeta"
       Comfortable: "Prostorna"
     Playlist Thumbnail Size: "Velikost sličic seznama predvajanja"
-    Compact Mobile Mini Player: "Kompakten mobilni mini predvajalnik"
     Always Show Mobile Search Bar: "Vedno prikaži iskalno vrstico na telefonu"
     Frosted Glass Player UI: "Vmesnik predvajalnika z učinkom motnega stekla"
     Move Downloads to App Header: Premakni prenose v glavo aplikacije
@@ -1163,6 +1173,7 @@ Settings:
       Dim Only: "Samo zatemni"
     Click Scrollbar Track to Scroll: "Drsenje s klikom na drsnik"
   Player Settings:
+    Video Volume Interval: "Koraki glasnosti"
     Rewind on Resume: "Previj nazaj ob nadaljevanju"
     Minimum Pause Before Rewinding: "Najkrajši premor pred previjanjem"
     Mono Audio: 'Mono zvok'
@@ -2505,6 +2516,9 @@ Video:
   Stream Uptime: Čas prenosa
   RegionRestricted: 'Ta videoposnetek ni na voljo v vaši državi.'
   RegionRestrictedAvailableIn: 'Ta videoposnetek ni na voljo v vaši državi. Na voljo je samo v naslednjih državah: {countries}.'
+  PaidContent: 'Za ogled tega videoposnetka je treba plačati.'
+  PaidContentRegionRestricted: 'Za ogled tega videoposnetka je treba plačati, YouTube pa ga v vaši državi ne ponuja.'
+  PaidContentAvailableIn: 'Za ogled tega videoposnetka je treba plačati, YouTube pa ga ponuja samo v naslednjih državah: {countries}.'
   Live videos cannot be marked as watched: 'Prenose v živo in prihajajoče videoposnetke lahko označite kot ogledane šele, ko se končajo'
   Play in Background: "Predvajaj v ozadju"
   Info panel source: 'Vir: {source}'
@@ -2798,8 +2812,6 @@ Video:
     You appear to be offline: Videti je, da niste povezani.
     Playback will resume automatically when your connection comes back: Predvajanje se bo samodejno nadaljevalo, ko bo povezava znova vzpostavljena.
     Scroll Mini Player:
-      Collapse Controls: "Strni kontrolnike"
-      Expand Controls: "Razširi kontrolnike"
       Back to Top: Nazaj na vrh
       Return to Video Tab: Nazaj na zavihek videoposnetka
       Hide: Skrij mini predvajalnik
@@ -3335,6 +3347,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Pot do skriptne datoteke, ki se zažene ob zaznani blokadi naslova IP. OpenTubeX počaka, da se izvajanje konča, nato znova naloži videoposnetek. Če je omogočen nadomestni način, se skript zažene le, kadar tudi ta ne uspe.
   Player Settings:
+    Video Volume Interval: "Za koliko se glasnost poveča ali zmanjša ob vsakem pritisku na puščično tipko gor ali dol ali ob drsenju za njeno spremembo."
     Rewind on Resume: "Ob nadaljevanju zaustavljenega videoposnetka skoči toliko sekund nazaj, da znova vidite zadnje trenutke. Nastavite na 0, da to izklopite."
     Minimum Pause Before Rewinding: "Previje nazaj samo, če je bil videoposnetek zaustavljen vsaj tako dolgo. Nastavite na 0, da previje po vsakem premoru."
     Normalize Loudness: 'Utiša videoposnetke, ki so glasnejši od večine, da glasnost med videoposnetki ne skače. Tihi videoposnetki ohranijo svojo glasnost. Deluje samo za videoposnetke, naložene prek lokalnega APV.'
@@ -3722,6 +3735,36 @@ Downloads:
   Folder Required: Za omogočanje prenosov izberite mapo za prenose.
   System Downloads Folder: Sistemska mapa za prenose
   Processing: Obdelava …
+  Activity:
+    Setting Up Tools: 'Nastavljanje yt-dlp in FFmpeg…'
+    Fetching Info: 'Pridobivanje podatkov o videu…'
+    Solving Challenge: 'Reševanje izziva YouTube…'
+    Retrying: 'Ponovni poskus po napaki (poskus {attempt})…'
+    Waiting: 'Čakanje {seconds} sekundo… | Čakanje {seconds} sekundi… | Čakanje {seconds} sekunde… | Čakanje {seconds} sekund…'
+    Downloading Video: 'Prenašanje videa'
+    Downloading Audio: 'Prenašanje zvoka'
+    Merging: 'Združevanje videa in zvoka…'
+    Converting Audio: 'Pretvarjanje zvoka…'
+    Converting Video: 'Pretvarjanje videa…'
+    Embedding Subtitles: 'Vdelovanje podnapisov…'
+    Embedding Cover Art: 'Vdelovanje naslovne slike…'
+    Adding Metadata: 'Dodajanje metapodatkov…'
+    Fetching Segments: 'Pridobivanje odsekov SponsorBlock…'
+    Removing Segments: 'Odstranjevanje odsekov…'
+    Splitting Chapters: 'Razdeljevanje na poglavja…'
+    Converting Subtitles: 'Pretvarjanje podnapisov…'
+    Converting Cover Art: 'Pretvarjanje naslovne slike…'
+    Joining Files: 'Združevanje datotek…'
+    Moving Files: 'Premikanje datotek…'
+    Saving: 'Shranjevanje v mapo za prenose…'
+    Fixing File: 'Popravljanje predstavnostne datoteke…'
+  Log:
+    Show: 'Pokaži dnevnik yt-dlp'
+    Title: 'Dnevnik yt-dlp'
+    Loading: 'Nalaganje dnevnika…'
+    Empty: 'yt-dlp še ni izpisal ničesar.'
+    Unavailable: 'Ta dnevnik ni več na voljo. OpenTubeX hrani dnevnike le do zaprtja.'
+    Copied: 'Dnevnik kopiran'
   Queued: V čakalni vrsti
   Queued Position: V čakalni vrsti, mesto {position}
   Paused: Začasno ustavljeno

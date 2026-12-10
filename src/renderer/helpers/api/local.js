@@ -641,6 +641,7 @@ async function getHTMLPage(url, kind, fetchFunc, language = 'en') {
       ? `YouTube redirected the ${kind} HTML page`
       : `YouTube returned HTTP ${htmlResponse.status} for the ${kind} HTML page`)
     error.isIpBlock = isIpBlockResponse
+    error.isRedirect = redirected
     throw error
   }
 
@@ -729,6 +730,11 @@ async function getWatchHTMLWatchPage(videoId, fetchFunc) {
         console.warn('Could not find /next response in the HTML page')
       }
     } catch (watchError) {
+      // The watch page of a post that YouTube shares as a video redirects to the
+      // post, which only differs from a captcha redirect in its destination.
+      const postId = watchError.isRedirect ? await getLocalPostIdOfVideoId(videoId) : null
+      if (postId) throw createPostIdError(videoId, postId, watchError)
+
       console.warn('Falling back to the YT home page for a while because of:', watchError)
 
       // Assume that the captcha keeps coming for a while once the watch page got it
@@ -747,7 +753,8 @@ async function getWatchHTMLWatchPage(videoId, fetchFunc) {
     session,
     playerId,
     playerResponse,
-    nextResponse
+    nextResponse,
+    fromWatchPage: htmlPage !== undefined
   }
 }
 
@@ -1153,6 +1160,13 @@ function canStartFromVisionOsStreams(data) {
 let mediaIntentVideoId = null
 
 /**
+ * The video expected to play next, such as the next Short, whose media the
+ * prefix cache fetches ahead.
+ * @type {string | null}
+ */
+let mediaUpcomingVideoId = null
+
+/**
  * Records the video the viewer opens, which also stops prefetching the one they left.
  * @param {string} videoId
  */
@@ -1182,15 +1196,18 @@ function warmGoogleVideoConnection(data, videoId = data?.videoDetails?.videoId ?
   const kind = options.kind ?? 'intent'
   // A late response for a video the viewer has since left must not replace the current one's prefetch
   if (kind === 'intent' && options.connectionOnly !== true && videoId !== mediaIntentVideoId) return
+  // Nor may one for a video that is no longer next replace the newer upcoming prefetch
+  if (kind === 'upcoming' && videoId !== mediaUpcomingVideoId) return
   const hasByteRanges = formats.some(format => typeof format?.url === 'string' && Number(format?.indexRange?.end) > 0)
   if (hasByteRanges && options.connectionOnly !== true) {
-    const historyEntry = videoId && store.getters.getRememberHistory
+    const historyEntry = videoId && store.getters.getRememberHistory && options.startTime === undefined
       ? store.getters.getHistoryCacheById?.[videoId]
       : null
     const historyStartTime = historyEntry && !historyEntry.isWatched && Number(historyEntry.watchProgress) > 2
       ? Number(historyEntry.watchProgress)
       : 0
-    const startTime = Number(options.startTime) > 2 ? Number(options.startTime) : historyStartTime
+    // Shorts start where the viewer left them in the feed, not at their history position
+    const startTime = options.startTime === undefined ? historyStartTime : Number(options.startTime)
     const saveData = store.getters.getBufferAhead <= 15 || Boolean(globalThis.navigator?.connection?.saveData)
     // Start with the quality the player will, as in the watch view's initializeVideoQuality
     let quality = String(store.getters.getDefaultQuality)
@@ -1204,6 +1221,7 @@ function warmGoogleVideoConnection(data, videoId = data?.videoDetails?.videoId ?
     prefetchVisionOsMedia(videoId, data, {
       kind,
       startTime,
+      exactStart: options.startTime !== undefined,
       indexOnly: options.indexOnly ?? (kind === 'upcoming' && saveData),
       defaultQuality: limitQualityOnMeteredNetwork(quality, store.getters.getMeteredNetworkQualityLimit),
       defaultVideoFormat: store.getters.getDefaultVideoFormat,
@@ -1237,11 +1255,13 @@ function warmGoogleVideoConnection(data, videoId = data?.videoDetails?.videoId ?
  * them ready.
  * @param {string} videoId
  * @param {{ warmConnection?: boolean, startTime?: number }} [options] whether playback follows
- *   right away, so the connection to the streams' server should be opened too
+ *   right away, so the connection to the streams' server should be opened too, and where
+ *   playback starts, which defaults to the video's history position
  */
 export function prefetchLocalVideoStreams(videoId, { warmConnection = true, startTime } = {}) {
   // Also when another backend loads the video, so the prefetch of the one left stops
   if (warmConnection) setMediaIntent(videoId)
+  else mediaUpcomingVideoId = videoId
   if (!process.env.SUPPORTS_LOCAL_API || store.getters.getBackendPreference !== 'local' ||
     (supportsYtDlp && store.getters.getVideoPlaybackEngine === 'yt-dlp') || !wantsVisionOsStreams()) return
   const request = getVisionOsStreams(videoId)
@@ -1305,7 +1325,10 @@ async function getWatchPageNextResponse(videoId, fetchFunc, language) {
     const contents = data?.contents?.twoColumnWatchNextResults?.results?.results?.contents
     return Array.isArray(contents) && contents.length > 0 ? data : null
   } catch (error) {
-    if (error.isIpBlock) sessionStorage.setItem('playerHtmlHomepageFallback', String(Date.now()))
+    // A post's watch page redirects to the post, which is not a captcha
+    if (error.isIpBlock && !(error.isRedirect && await getLocalPostIdOfVideoId(videoId))) {
+      sessionStorage.setItem('playerHtmlHomepageFallback', String(Date.now()))
+    }
     console.warn(`Could not read the /next data of ${videoId} from the watch page`, error)
     return null
   }
@@ -1443,6 +1466,24 @@ export function isRegionRestrictedPlayability(playability) {
 }
 
 /**
+ * Whether an unplayable video is one that YouTube sells or rents, such as a movie.
+ * YouTube only offers each listing in some countries, and elsewhere just calls it
+ * unavailable, without the "requires payment" reason it gives where it is offered.
+ * @param {any} playerResponse the raw /player response
+ * @param {any} englishPlayability the raw English playability status, or `null` when it is unknown
+ * @returns {'offered' | 'not-offered' | 'unknown' | null} `not-offered` when YouTube doesn't offer it in the viewer's
+ *   country, `unknown` without the English reason that tells
+ */
+export function getPaidContentAvailability(playerResponse, englishPlayability) {
+  if (playerResponse?.playabilityStatus?.status !== 'UNPLAYABLE' ||
+    playerResponse.microformat?.playerMicroformatRenderer?.hasYpcMetadata !== true) {
+    return null
+  }
+  if (!englishPlayability) return 'unknown'
+  return /\brequires payment\b/i.test(getPlayabilityReasonText(englishPlayability)) ? 'offered' : 'not-offered'
+}
+
+/**
  * Replaces the reason why a video can't play with YouTube's English one, as only English
  * reasons such as "Private video" or "Sign in to confirm your age" are recognized.
  * Keeps the reason in the content language when the English request fails or disagrees.
@@ -1511,6 +1552,9 @@ function prepareCaptionUrls(captions, poToken, captionClientName) {
   }
 }
 
+// How long a video that visionOS refuses waits for the WEB client to tell whether it is paid
+const APPLE_TV_PAID_CHECK_MS = 2000
+
 /**
  * Loads a video for the Apple TV app, which plays YouTube's HLS manifests:
  * the visionOS client's streams and the metadata of /next. Without the watch
@@ -1545,7 +1589,20 @@ export async function getLocalAppleTvVideoInfo(id) {
     throw new Error(description && description !== reason ? `${reason}: ${description}` : reason)
   }
   if (status !== 'OK' && status !== 'LIVE_STREAM_OFFLINE') {
-    return new YT.VideoInfo([{ data: visionOsStreams.data }], visionOsStreams.session.actions, Utils.generateRandomString(16))
+    const info = new YT.VideoInfo([{ data: visionOsStreams.data }], visionOsStreams.session.actions, Utils.generateRandomString(16))
+    // visionOS calls paid videos, such as movies, unavailable or blocked in the viewer's country.
+    // Only the WEB client tells, which mustn't hold up the error for long.
+    const webPlayer = status === 'UNPLAYABLE'
+      ? await Promise.race([
+          visionOsStreams.session.actions.execute('/player', { videoId: id, racyCheckOk: true, contentCheckOk: true, parse: false }).catch(() => null),
+          new Promise(resolve => setTimeout(resolve, APPLE_TV_PAID_CHECK_MS, null))
+        ])
+      : null
+    if (getPaidContentAvailability(webPlayer?.data, null) !== null) {
+      info.playability_status.reason = 'This video requires payment to watch'
+      info.playability_status.error_screen = undefined
+    }
+    return info
   }
   const { session, nextResponse } = await nextRequest
   normalizeVideoPopularityResponse(nextResponse.data)
@@ -1685,6 +1742,8 @@ function createVisionOsVideoInfo(id, streams, fullInfo) {
  *   longer slow down the start of playback
  * @property {boolean} [useYouTubeAccount] plays the video with the YouTube account if YouTube
  *   asks to sign in, even when the setting that does so for every video is off
+ * @property {number} [startTime] where playback starts, for prefetching its media, when it
+ *   doesn't start at the video's history position
  */
 
 /**
@@ -1712,6 +1771,7 @@ function createVisionOsVideoInfo(id, streams, fullInfo) {
  *   triedYouTubeAccount?: boolean,
  *   isAgeRestricted?: boolean,
  *   isRegionRestricted?: boolean,
+ *   paidContent?: 'offered' | 'not-offered' | 'unknown' | null,
  *   availableCountries?: string[],
  *   androidLiveHlsManifestUrl: string | null,
  *   androidLiveDashManifestUrl: string | null,
@@ -1738,7 +1798,7 @@ export async function getLocalVideoInfo(id, options = {}) {
   // Preloads, such as the Shorts around the current one, pass no playback start
   const playsNow = options.afterPlaybackStarts !== undefined
   if (playsNow) setMediaIntent(id)
-  visionOsStreamsRequest.then(streams => streams && warmGoogleVideoConnection(streams.data, id, { kind: 'intent', connectionOnly: !playsNow }))
+  visionOsStreamsRequest.then(streams => streams && warmGoogleVideoConnection(streams.data, id, { kind: 'intent', connectionOnly: !playsNow, startTime: options.startTime }))
   // Hiding videos that aren't family friendly needs the WEB metadata first
   if (!lateWatchNext || store.getters.getShowFamilyFriendlyOnly) {
     return await loadLocalVideoInfo(id, options, visionOsStreamsRequest)
@@ -2043,6 +2103,15 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
   /** @type {Promise<{ data: any }> | null} */
   let lateNextRequest = null
 
+  // Only the watch page redirects posts, so without it a post's ID passes for
+  // a video's until /player refuses it, such as while the home page stands in.
+  /** @param {unknown} [cause] the refusal, which stays the error for anything but a post */
+  const rejectPostId = async (cause) => {
+    if (htmlExtracts.fromWatchPage) return
+    const postId = await getLocalPostIdOfVideoId(id)
+    if (postId) throw createPostIdError(id, postId, cause)
+  }
+
   // /next needs neither the playback token nor the player script.
   // Without the watch page, playback starts before /next arrives.
   const [{ playerResponse, contentPoToken, requestWebStreamsToken, mintPoToken, visionOsResult, visionOsStreams, accountClient, triedYouTubeAccount }, nextResponse] = await Promise.all([
@@ -2060,7 +2129,11 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
             lateNextRequest.catch(() => {})
             return null
           })
-  ])
+  ]).catch(async error => {
+    await rejectPostId(error)
+    throw error
+  })
+  if (playerResponse.data?.playabilityStatus?.status !== 'OK') await rejectPostId()
 
   const context = htmlExtracts.session.context
 
@@ -2185,6 +2258,7 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
       // The reason is localized when the English request failed
       isAgeRestricted: isAgeRestrictedPlayability(playerResponse.data.playabilityStatus),
       isRegionRestricted: isRegionRestrictedPlayability(englishPlayability),
+      paidContent: getPaidContentAvailability(playerResponse.data, englishPlayability),
       availableCountries: playerResponse.data.microformat?.playerMicroformatRenderer?.availableCountries ?? [],
       musicMediaType,
       musicMediaTypePromise,
@@ -2802,6 +2876,40 @@ async function decipherManifestUrl(url, player, poToken, isDash) {
   }
 
   return decipheredUrlObject.toString()
+}
+
+/** How long a load waits for YouTube to tell whether a refused video ID belongs to a post */
+const POST_LOOKUP_TIMEOUT_MS = 5000
+
+/**
+ * The error for a video ID that YouTube resolves to a post, which the watch page opens instead
+ * @param {string} videoId
+ * @param {string} postId
+ * @param {unknown} [cause]
+ */
+function createPostIdError(videoId, postId, cause) {
+  const error = new Error(`${videoId} is the ID of post ${postId}`, { cause })
+  error.postId = postId
+  return error
+}
+
+/**
+ * YouTube shares posts as youtu.be links, and lists some in trending, with IDs
+ * that look like a video's. Their watch page redirects to the post.
+ * @param {string} videoId
+ * @returns {Promise<string | null>} the post's ID, or `null` for anything else
+ */
+async function getLocalPostIdOfVideoId(videoId) {
+  try {
+    // The load waits for this lookup, so a stalled answer must not hold it up
+    const innertube = await createInnertube({ signal: AbortSignal.timeout(POST_LOOKUP_TIMEOUT_MS) })
+    const endpoint = await innertube.resolveURL(`https://www.youtube.com/watch?v=${videoId}`)
+    const url = endpoint.payload?.url ?? endpoint.metadata?.url
+    return url ? new URL(url, 'https://www.youtube.com').pathname.match(/^\/post\/([\w-]+)\/?$/)?.[1] ?? null : null
+  } catch (error) {
+    console.warn(`Could not check whether ${videoId} is a post`, error)
+    return null
+  }
 }
 
 /**
@@ -3593,6 +3701,7 @@ export function mapLocalLegacyFormat(format) {
  * @property {string} translationText
  * @property {object} [imageAttachment]
  * @property {boolean} isHearted
+ * @property {string} creatorThumbnail avatar of the channel that hearted the comment
  * @property {boolean} hasOwnerReplied
  * @property {boolean} hasReplyToken
  * @property {CommentThread} replyToken
@@ -3645,6 +3754,7 @@ export function parseLocalComment(comment, commentThread = undefined) {
     translationText: getCommentTranslationSource(commentTextRuns),
     imageAttachment: parseLocalCommentImageAttachment(comment.image_attachment),
     isHearted: !!comment.is_hearted,
+    creatorThumbnail: comment.creator_thumbnail_url ?? '',
     hasOwnerReplied,
     hasReplyToken,
     replyToken,

@@ -93,7 +93,11 @@
                   :fallback="profileInitials[profile._id]"
                 />
                 <span class="profileOptionName">
-                  <span dir="auto">{{ translateProfileName(profile) }}</span>
+                  <span
+                    class="profileOptionText"
+                    dir="auto"
+                    :title="translateProfileName(profile)"
+                  >{{ translateProfileName(profile) }}</span>
                   <FtIcon
                     v-if="profile.separate === true"
                     class="separateProfileIcon"
@@ -318,9 +322,9 @@
                     :label="t('Settings.Player Settings.Default Playback Rate')"
                     :default-value="store.getters.getDefaultPlayback"
                     setting-key="defaultPlayback"
-                    :min-value="store.getters.getVideoPlaybackRateInterval"
+                    :min-value="PLAYBACK_RATE_SLIDER_MIN"
                     :max-value="store.getters.getMaxVideoPlaybackRate"
-                    :step="store.getters.getVideoPlaybackRateInterval"
+                    :step="PLAYBACK_RATE_SLIDER_STEP"
                     value-extension="x"
                     @change="updateSetting('DefaultPlayback', $event)"
                   />
@@ -512,6 +516,7 @@ import {
   isQuickSettingPaired,
 } from '../../helpers/quickSettings'
 import { defaultUpdaterId } from '../../store/modules/settings'
+import { PLAYBACK_RATE_SLIDER_MIN, PLAYBACK_RATE_SLIDER_STEP } from '../../helpers/player/playbackRates'
 import { switchActiveProfile, translateProfileName as getTranslatedProfileName } from '../../helpers/profileSwitching'
 import { getThemeClassification, hasFixedThemeColors } from '../../../appearanceSettings'
 

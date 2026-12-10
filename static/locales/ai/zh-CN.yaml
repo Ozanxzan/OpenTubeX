@@ -521,6 +521,17 @@ Settings:
     Quick Bookmark: "快速书签"
     Availability Hint: "操作仅在适用的视频上显示。"
     Disabled: "（已停用）"
+  Mini Player Controls:
+    Title: "迷你播放器"
+    Customize: "自定义迷你播放器"
+    Add Button: "添加按钮"
+    Play and Pause: "播放和暂停"
+    Video Title: "视频标题"
+    Title and Channel: "标题和频道"
+    Desktop Hint: "按钮按此顺序显示在迷你播放器底部。"
+    Mobile Hint: "向上滑动迷你播放器可返回视频，向左右滑动可播放下一个或上一个视频。"
+    Desktop Mini Player: "桌面版迷你播放器"
+    Mobile Mini Player: "移动版迷你播放器"
   Quick Settings:
     Quick Settings: 快速设置
     Customize Quick Settings: 自定义快速设置
@@ -799,7 +810,6 @@ Settings:
       Default: "默认"
       Comfortable: "宽松"
     Playlist Thumbnail Size: "播放列表缩略图大小"
-    Compact Mobile Mini Player: "紧凑型移动迷你播放器"
     Always Show Mobile Search Bar: "始终显示移动端搜索栏"
     Frosted Glass Player UI: "磨砂玻璃播放器界面"
     Main Color Theme:
@@ -983,6 +993,7 @@ Settings:
       Dim Only: "仅变暗"
     Click Scrollbar Track to Scroll: "点击滚动条轨道进行滚动"
   Player Settings:
+    Video Volume Interval: "音量步长"
     Rewind on Resume: "恢复播放时后退"
     Minimum Pause Before Rewinding: "后退前的最短暂停时间"
     Mono Audio: '单声道音频'
@@ -2137,6 +2148,9 @@ Video:
   Stream Uptime: 直播时长
   RegionRestricted: '此视频在你所在的国家/地区不可用。'
   RegionRestrictedAvailableIn: '此视频在你所在的国家/地区不可用。仅在以下国家/地区可用：{countries}。'
+  PaidContent: '此视频需要付费观看。'
+  PaidContentRegionRestricted: '此视频需要付费观看，且 YouTube 未在你所在的国家/地区提供。'
+  PaidContentAvailableIn: '此视频需要付费观看，且 YouTube 仅在以下国家/地区提供：{countries}。'
   Live videos cannot be marked as watched: '直播和即将发布的视频要等结束后才能标记为已观看'
   Play in Background: "后台播放"
   Info panel source: '来源：{source}'
@@ -2341,8 +2355,6 @@ Video:
     Hide: 隐藏
     Show: 显示
     Scroll Mini Player:
-      Collapse Controls: "收起控制"
-      Expand Controls: "展开控制"
       Back to Top: 返回顶部
       Return to Video Tab: 返回“视频”标签页
       Hide: 隐藏迷你播放器
@@ -2840,6 +2852,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: 检测到 IP 被封锁时要运行的脚本文件路径。OpenTubeX 会等待脚本运行完毕，然后重新加载视频。如果启用了备用方案，则仅在备用方案也失败时运行脚本。
   Player Settings:
+    Video Volume Interval: "每次按向上或向下方向键或滚动以调整音量时，音量升高或降低的幅度。"
     Rewind on Resume: "恢复播放已暂停的视频时后退这么多秒，方便你重新看到最后的片段。设为 0 可关闭此功能。"
     Minimum Pause Before Rewinding: "仅当视频暂停至少这么久时才后退。设为 0 则每次暂停后都后退。"
     Normalize Loudness: '降低比大多数视频更响的视频的音量，避免切换视频时音量忽高忽低。较安静的视频保持原有音量。仅适用于通过本地API加载的视频。'
@@ -3122,6 +3135,36 @@ Downloads:
   Folder Required: 请选择下载文件夹以启用下载。
   System Downloads Folder: 系统“下载”文件夹
   Processing: 正在处理…
+  Activity:
+    Setting Up Tools: '正在设置 yt-dlp 和 FFmpeg…'
+    Fetching Info: '正在获取视频信息…'
+    Solving Challenge: '正在解决 YouTube 验证挑战…'
+    Retrying: '出错后正在重试（第 {attempt} 次）…'
+    Waiting: '正在等待 {seconds} 秒…'
+    Downloading Video: '正在下载视频'
+    Downloading Audio: '正在下载音频'
+    Merging: '正在合并视频和音频…'
+    Converting Audio: '正在转换音频…'
+    Converting Video: '正在转换视频…'
+    Embedding Subtitles: '正在嵌入字幕…'
+    Embedding Cover Art: '正在嵌入封面…'
+    Adding Metadata: '正在添加元数据…'
+    Fetching Segments: '正在获取 SponsorBlock 片段…'
+    Removing Segments: '正在移除片段…'
+    Splitting Chapters: '正在按章节拆分…'
+    Converting Subtitles: '正在转换字幕…'
+    Converting Cover Art: '正在转换封面…'
+    Joining Files: '正在合并文件…'
+    Moving Files: '正在移动文件…'
+    Saving: '正在保存到下载文件夹…'
+    Fixing File: '正在修复媒体文件…'
+  Log:
+    Show: '显示 yt-dlp 日志'
+    Title: 'yt-dlp 日志'
+    Loading: '正在加载日志…'
+    Empty: 'yt-dlp 尚未输出任何内容。'
+    Unavailable: '此日志已不可用。OpenTubeX 仅在关闭前保留日志。'
+    Copied: '日志已复制'
   Queued: 已加入队列
   Queued Position: 已加入队列，位置 {position}
   Paused: 已暂停

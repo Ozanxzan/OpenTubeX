@@ -911,6 +911,17 @@ Settings:
     Quick Bookmark: "Quick bookmark"
     Availability Hint: "Actions only appear on videos they apply to."
     Disabled: "(disabled)"
+  Mini Player Controls:
+    Title: "Mini player"
+    Customize: "Customize mini player"
+    Add Button: "Add button"
+    Play and Pause: "Play and pause"
+    Video Title: "Video title"
+    Title and Channel: "Title and channel"
+    Desktop Hint: "The buttons appear in this order at the bottom of the mini player."
+    Mobile Hint: "Swipe the mini player up to return to the video, or sideways to play the next or previous video."
+    Desktop Mini Player: "Desktop mini player"
+    Mobile Mini Player: "Mobile mini player"
   Subscription Tabs:
     Title: "Subscription tabs"
     Hint: "Change the order of the tabs on the Subscriptions page. Hidden tabs keep their place for when you show them again."
@@ -1290,7 +1301,6 @@ Settings:
       Tab Loading Indicator: "Tab loading style"
       Bar: Bar
       Dot: Dot (classic)
-    Compact Mobile Mini Player: "Compact mobile mini player"
     Always Show Mobile Search Bar: "Always show mobile search bar"
     Theme Settings: Theme
     Theme and Colors: Theme and colors
@@ -1796,6 +1806,7 @@ Settings:
     Max Video Playback Rate: "Maximum playback speed"
     Parallel Segment Loading: "Parallel segment loading"
     Video Playback Rate Interval: "Playback speed steps"
+    Video Volume Interval: "Volume steps"
     Default Media Format:
       Default Media Format: "Default media format"
       Dash Formats: "Adaptive (DASH)"
@@ -3135,6 +3146,9 @@ Video:
   AgeRestricted: This age-restricted video requires an age-verified Google account.
   RegionRestricted: This video is not available in your country.
   RegionRestrictedAvailableIn: 'This video is not available in your country. It is only available in {countries}.'
+  PaidContent: 'This video requires payment to watch.'
+  PaidContentRegionRestricted: 'This video requires payment to watch, and YouTube does not offer it in your country.'
+  PaidContentAvailableIn: 'This video requires payment to watch, and YouTube only offers it in {countries}.'
   Configure Restricted Playback Cookies Hint: "Configure cookies in Settings → Advanced → External software → yt-dlp cookies."
   Try With Configured Cookies: Try with configured cookies
   Restricted Playback Authentication Failed Template: 'yt-dlp could not access this video with the configured cookies: {error}'
@@ -3457,8 +3471,6 @@ Video:
     You appear to be offline: You appear to be offline.
     Playback will resume automatically when your connection comes back: Playback will resume automatically when your connection comes back.
     Scroll Mini Player:
-      Collapse Controls: "Collapse controls"
-      Expand Controls: "Expand controls"
       Back to Top: Back to top
       Return to Video Tab: Return to video tab
       Hide: Hide mini player
@@ -4044,6 +4056,7 @@ Tooltips:
     Enable Seek History: Remembers where you jumped from in each video until the app closes. Shows the Seek history list in the player's settings menu and enables its keyboard shortcuts.
     Pause on Stream Recovery: "When the video stream fails and the player reloads it or switches to another format or engine, pause playback and keep the error at the top of the player until you dismiss it. When disabled, playback continues and the error appears briefly as a notification."
     Pause When Muted: Pauses the video when you mute it or turn its volume down to 0, and resumes it when you turn the volume back up. On Android and iOS, this also applies to the device's media volume.
+    Video Volume Interval: "How much the volume goes up or down each time you press the Up or Down Arrow key or scroll to change it."
     Rewind on Resume: Jumps back this many seconds when you resume a paused video, so you can catch the last moments again. Set to 0 to turn it off.
     Minimum Pause Before Rewinding: Only rewinds when the video was paused for at least this long. Set to 0 to rewind after every pause.
     Continue Playback When Screen Is Locked: Keeps audio playing in the background and provides Android media controls. Turn this off to pause when the app is no longer visible.
@@ -4489,6 +4502,36 @@ Downloads:
   Folder Required: Choose a download folder to enable downloads.
   System Downloads Folder: System Downloads Folder
   Processing: Processing…
+  Activity:
+    Setting Up Tools: Setting up yt-dlp and FFmpeg…
+    Fetching Info: Fetching video info…
+    Solving Challenge: Solving YouTube's challenge…
+    Retrying: Retrying after an error (attempt {attempt})…
+    Waiting: Waiting {seconds} second… | Waiting {seconds} seconds…
+    Downloading Video: Downloading video
+    Downloading Audio: Downloading audio
+    Merging: Merging video and audio…
+    Converting Audio: Converting audio…
+    Converting Video: Converting video…
+    Embedding Subtitles: Embedding subtitles…
+    Embedding Cover Art: Embedding cover art…
+    Adding Metadata: Adding metadata…
+    Fetching Segments: Fetching SponsorBlock segments…
+    Removing Segments: Removing segments…
+    Splitting Chapters: Splitting into chapters…
+    Converting Subtitles: Converting subtitles…
+    Converting Cover Art: Converting cover art…
+    Joining Files: Joining files…
+    Moving Files: Moving files…
+    Saving: Saving to the download folder…
+    Fixing File: Fixing the media file…
+  Log:
+    Show: Show yt-dlp log
+    Title: yt-dlp log
+    Loading: Loading the log…
+    Empty: yt-dlp has not printed anything yet.
+    Unavailable: This log is no longer available. OpenTubeX keeps logs only until it closes.
+    Copied: Log copied
   Queued: Queued
   Queued Position: 'Queued, position {position}'
   Waiting for Unmetered Network: Waiting for an unmetered network

@@ -10,9 +10,10 @@ on:
       - 'ios/**'
       - '.github/workflows/ios.yml'
       - 'capacitor.config.json'
-      # Scripts the iOS build and tests run, including iosFlakyTests.mjs
-      - '_scripts/*[Ii]os*'
-      - '_scripts/redactProxyAddress.mjs'
+      # Scripts the iOS build and tests run
+      - '_scripts/ios/**'
+      - '_scripts/rspack/ios.config.js'
+      - '_scripts/github/redactProxyAddress.mjs'
       - 'tests/ios_*'
   schedule:
     - cron: '45 3 * * *'
@@ -156,7 +157,7 @@ jobs:
         # Runs until the job ends. It records each tunnel's route, setup time,
         # duration and bytes, uploaded with the test results, so a stalled
         # playback test shows whether the proxy was slow, failed or saturated.
-        nohup node _scripts/iosYoutubeProxy.mjs "$PROXY" ios/youtube-proxy-tunnels.jsonl > "$port_file" 2>&1 &
+        nohup node _scripts/ios/youtubeProxy.mjs "$PROXY" ios/youtube-proxy-tunnels.jsonl > "$port_file" 2>&1 &
         for _ in $(seq 100); do [ -s "$port_file" ] && break; sleep 0.1; done
         port=$(cat "$port_file")
         [[ "$port" =~ ^[0-9]+$ ]] || { echo "::error::The proxy router did not start: $port"; exit 1; }
@@ -206,7 +207,7 @@ jobs:
       run: |
         [ -d ios/TestResults.xcresult ] || exit 0
         xcrun xcresulttool get test-results tests --path ios/TestResults.xcresult > "$RUNNER_TEMP/ios-test-results.json"
-        node _scripts/iosFlakyTests.mjs "$RUNNER_TEMP/ios-test-results.json" "$DEVICE_FAMILY"
+        node _scripts/ios/flakyTests.mjs "$RUNNER_TEMP/ios-test-results.json" "$DEVICE_FAMILY"
     # Read by the Flaky Tests workflow.
     - name: Upload flaky tests
       if: ${{ !cancelled() }}
@@ -218,7 +219,7 @@ jobs:
         retention-days: 7
     - name: Hide the YouTube proxy's address in the test results
       if: ${{ always() && steps.youtube_proxy.outcome == 'success' }}
-      run: node _scripts/redactProxyAddress.mjs ios/TestResults.xcresult ios/TestResults
+      run: node _scripts/github/redactProxyAddress.mjs ios/TestResults.xcresult ios/TestResults
     - name: Preserve simulator test results
       if: always()
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

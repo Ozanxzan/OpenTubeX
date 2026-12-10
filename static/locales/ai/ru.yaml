@@ -480,6 +480,17 @@ Settings:
     Quick Bookmark: "Быстрая закладка"
     Availability Hint: "Действия отображаются только для видео, к которым они применимы."
     Disabled: "(отключено)"
+  Mini Player Controls:
+    Title: "Мини-плеер"
+    Customize: "Настроить мини-плеер"
+    Add Button: "Добавить кнопку"
+    Play and Pause: "Воспроизведение и пауза"
+    Video Title: "Название видео"
+    Title and Channel: "Название и канал"
+    Desktop Hint: "Кнопки отображаются в этом порядке внизу мини-плеера."
+    Mobile Hint: "Смахните мини-плеер вверх, чтобы вернуться к видео, или в сторону, чтобы воспроизвести следующее или предыдущее видео."
+    Desktop Mini Player: "Мини-плеер на компьютере"
+    Mobile Mini Player: "Мини-плеер на телефоне"
   Quick Settings:
     Quick Settings: Быстрые настройки
     Customize Quick Settings: Настроить быстрые настройки
@@ -758,7 +769,6 @@ Settings:
       Default: "По умолчанию"
       Comfortable: "Просторная"
     Playlist Thumbnail Size: "Размер миниатюр плейлиста"
-    Compact Mobile Mini Player: "Компактный мобильный мини-плеер"
     Always Show Mobile Search Bar: "Всегда показывать строку поиска на телефоне"
     Frosted Glass Player UI: "Интерфейс плеера с эффектом матового стекла"
     Main Color Theme:
@@ -942,6 +952,7 @@ Settings:
       Dim Only: "Только затемнять"
     Click Scrollbar Track to Scroll: "Прокрутка щелчком по полосе прокрутки"
   Player Settings:
+    Video Volume Interval: "Шаг громкости"
     Rewind on Resume: "Перемотка назад при возобновлении"
     Minimum Pause Before Rewinding: "Минимальная пауза перед перемоткой"
     Mono Audio: 'Монозвук'
@@ -2104,6 +2115,9 @@ Video:
   Stream Uptime: Время трансляции
   RegionRestricted: 'Это видео недоступно в вашей стране.'
   RegionRestrictedAvailableIn: 'Это видео недоступно в вашей стране. Оно доступно только в следующих странах: {countries}.'
+  PaidContent: 'Для просмотра этого видео нужно заплатить.'
+  PaidContentRegionRestricted: 'Для просмотра этого видео нужно заплатить, но YouTube не предлагает его в вашей стране.'
+  PaidContentAvailableIn: 'Для просмотра этого видео нужно заплатить, и YouTube предлагает его только в следующих странах: {countries}.'
   Live videos cannot be marked as watched: 'Прямые трансляции и предстоящие видео можно отметить как просмотренные только после их окончания'
   Play in Background: "Воспроизвести в фоне"
   Info panel source: 'Источник: {source}'
@@ -2309,8 +2323,6 @@ Video:
     Hide: Скрыть
     Show: Показать
     Scroll Mini Player:
-      Collapse Controls: "Свернуть управление"
-      Expand Controls: "Развернуть управление"
       Back to Top: Наверх
       Return to Video Tab: Вернуться на вкладку с видео
       Hide: Скрыть мини-плеер
@@ -2808,6 +2820,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Путь к файлу скрипта, который запускается при обнаружении блокировки IP-адреса. OpenTubeX дожидается его завершения, а затем перезагружает видео. Если включён резервный способ, скрипт запускается только в случае его сбоя.
   Player Settings:
+    Video Volume Interval: "Насколько меняется громкость при каждом нажатии клавиши со стрелкой вверх или вниз или прокрутке для её изменения."
     Rewind on Resume: "При возобновлении приостановленного видео возвращается на столько секунд назад, чтобы вы снова увидели последние моменты. Установите 0, чтобы отключить."
     Minimum Pause Before Rewinding: "Перематывает назад, только если видео было на паузе не меньше этого времени. Установите 0, чтобы перематывать после каждой паузы."
     Normalize Loudness: 'Уменьшает громкость видео, которые громче большинства, чтобы громкость не скакала между видео. Тихие видео сохраняют свою громкость. Работает только для видео, загруженных через локальный API.'
@@ -3089,6 +3102,36 @@ Downloads:
   Folder Required: Выберите папку загрузки, чтобы включить загрузки.
   System Downloads Folder: Системная папка «Загрузки»
   Processing: Обработка…
+  Activity:
+    Setting Up Tools: 'Настройка yt-dlp и FFmpeg…'
+    Fetching Info: 'Получение сведений о видео…'
+    Solving Challenge: 'Решение задачи YouTube…'
+    Retrying: 'Повторная попытка после ошибки (попытка {attempt})…'
+    Waiting: 'Ожидание {seconds} секунду… | Ожидание {seconds} секунды… | Ожидание {seconds} секунд…'
+    Downloading Video: 'Загрузка видео'
+    Downloading Audio: 'Загрузка аудио'
+    Merging: 'Объединение видео и аудио…'
+    Converting Audio: 'Преобразование аудио…'
+    Converting Video: 'Преобразование видео…'
+    Embedding Subtitles: 'Встраивание субтитров…'
+    Embedding Cover Art: 'Встраивание обложки…'
+    Adding Metadata: 'Добавление метаданных…'
+    Fetching Segments: 'Получение сегментов SponsorBlock…'
+    Removing Segments: 'Удаление сегментов…'
+    Splitting Chapters: 'Разделение на главы…'
+    Converting Subtitles: 'Преобразование субтитров…'
+    Converting Cover Art: 'Преобразование обложки…'
+    Joining Files: 'Объединение файлов…'
+    Moving Files: 'Перемещение файлов…'
+    Saving: 'Сохранение в папку загрузки…'
+    Fixing File: 'Исправление медиафайла…'
+  Log:
+    Show: 'Показать журнал yt-dlp'
+    Title: 'Журнал yt-dlp'
+    Loading: 'Загрузка журнала…'
+    Empty: 'yt-dlp пока ничего не вывел.'
+    Unavailable: 'Этот журнал больше недоступен. OpenTubeX хранит журналы только до закрытия.'
+    Copied: 'Журнал скопирован'
   Queued: В очереди
   Queued Position: В очереди, позиция {position}
   Paused: Приостановлена

@@ -647,7 +647,7 @@ export default defineComponent({
       customErrorIcon: null,
       /** @type {'age' | 'members' | null} */
       restrictedPlaybackError: null,
-      /** @type {'private' | 'drm' | null} */
+      /** @type {'private' | 'drm' | 'paid' | null} */
       nonRetryablePlaybackError: null,
       skipUnavailablePlaylistVideo: false,
       videoGenreIsMusic: false,
@@ -922,7 +922,7 @@ export default defineComponent({
       return this.$store.getters.getQuickBookmarkIcon
     },
     isQuickBookmarkEnabled: function () {
-      return this.quickBookmarkPlaylist != null
+      return this.showPlaylists && this.quickBookmarkPlaylist != null
     },
     isCurrentVideoQuickBookmarked: function () {
       return this.$store.getters.getQuickBookmarkVideoIds.has(this.videoId)
@@ -2023,7 +2023,7 @@ export default defineComponent({
         this.tabId == null ||
         this.$store.getters.getActiveTabId === this.tabId,
       isPanelOpen: () => this.shortsNavigationPanelOpen,
-      getThumbnailUrl: short => getShortThumbnailUrl(
+      getThumbnailUrl: short => this.shortsPlaybackCache.getFrame(short.videoId) ?? getShortThumbnailUrl(
         short,
         this.backendPreference,
         this.currentInvidiousInstanceUrl,
@@ -2269,7 +2269,9 @@ export default defineComponent({
           useYouTubeAccount: videoId === this.youTubeAccountPlaybackVideoId,
           shouldGeneratePoToken: () => !process.env.IS_CAPACITOR || !useYtDlp,
           // Preloaded Shorts don't compete with the one that starts
-          afterPlaybackStarts: videoId === this.videoId ? this.getAfterPlaybackStarts() : undefined
+          afterPlaybackStarts: videoId === this.videoId ? this.getAfterPlaybackStarts() : undefined,
+          // Only the Short that starts prefetches its media
+          startTime: videoId === this.videoId ? this.getFeedShortStartTime(videoId) : undefined,
         }).then(result => {
           if (result.watchPageIpBlocked || result.info?.playability_status?.status !== 'OK') {
             // Recovery and opening a preloaded failure require fresh metadata.
@@ -2278,6 +2280,16 @@ export default defineComponent({
           return result
         })
       })
+    },
+    /**
+     * Where a Short opened from the feed starts: where the viewer left it,
+     * not its history position.
+     * @param {string} videoId
+     * @returns {number | undefined} undefined outside the feed
+     */
+    getFeedShortStartTime(videoId) {
+      if (!this.tabRoute.query.shortSource) return undefined
+      return this.musicMode ? 0 : this.shortsPlaybackCache.getPosition(videoId)
     },
     async preloadShortsPlaybackWindow() {
       const generation = ++this.shortsPreloadGeneration
@@ -2311,6 +2323,16 @@ export default defineComponent({
 
       if (supportsYtDlp && this.videoPlaybackEngine === 'yt-dlp') {
         this.preloadUpcomingYtDlpPlaybackSources(nearby)
+      } else if (next.length > 0 && this.backendPreference === 'local' && !this.isYtDlpPlaybackRequested()) {
+        // Swiping to the next Short shows its video right away instead of its
+        // thumbnail while its first segments load. They load once this Short
+        // plays, so they don't delay its start.
+        const upcoming = next[0]
+        this.getAfterPlaybackStarts()().then(() => {
+          if (generation === this.shortsPreloadGeneration) {
+            prefetchLocalVideoStreams(upcoming, { warmConnection: false, startTime: this.getFeedShortStartTime(upcoming) })
+          }
+        })
       }
       await metadataPreload
     },
@@ -3084,6 +3106,7 @@ export default defineComponent({
             this.cancelPlaybackNetworkWait()
             if (waitingError) this.$refs.player.deferErrorUntilActivated(waitingError)
             this.$refs.player.suspendForShortsNavigation()
+            this.saveShortsFrame(this.videoId, this.$refs.player)
           } else {
             await this.destroyPlayer(this.$refs.player, { preservePoster: requestedVideoId === this.videoId })
             if (!this.isCurrentVideoLoad(loadGeneration, requestedVideoId)) { return }
@@ -3492,9 +3515,9 @@ export default defineComponent({
     },
 
     finishDownloadedPlaybackWithoutMetadata: function () {
-      // Without metadata it's unknown whether the video is family friendly, so
-      // only a download opened from the downloads plays.
-      if (this.showFamilyFriendlyOnly &&
+      // Without metadata that says the video is family friendly, only a
+      // download opened from the downloads plays.
+      if (this.showFamilyFriendlyOnly && this.isFamilyFriendly !== true &&
         this.preferredDownload?.id !== Number(this.tabRoute.query.downloadId)) return false
       const file = this.applyDownloadedPlaybackSource()
       if (!file) return false
@@ -3670,6 +3693,23 @@ export default defineComponent({
       ) ?? this.thumbnail
     },
 
+    /**
+     * Keeps the frame a retained Short stopped at, so swiping back to it shows
+     * that frame instead of its thumbnail until its player shows it again.
+     * @param {string} videoId
+     * @param {{ captureShortsFrame: () => Promise<Blob | null> }} player
+     */
+    saveShortsFrame(videoId, player) {
+      // A frame from an earlier visit no longer matches the player
+      this.shortsPlaybackCache.deleteFrame(videoId)
+      player.captureShortsFrame().then(frame => {
+        // The Short may have left the window while the frame was encoded
+        if (frame && this.shortsPlaybackCache.hasPosition(videoId)) this.shortsPlaybackCache.saveFrame(videoId, frame)
+      }).catch(error => {
+        console.warn('Could not capture the frame of a Short', error)
+      })
+    },
+
     openSubscriptionShort(target) {
       this.saveShortsPlaybackPosition()
 
@@ -3823,14 +3863,15 @@ export default defineComponent({
 
     /**
      * Sets an error that switching stream extraction methods cannot resolve.
-     * @param {'private' | 'drm'} type
+     * @param {'private' | 'drm' | 'paid'} type
+     * @param {string} [message] the explanation of a paid video
      */
-    setNonRetryablePlaybackError: function (type) {
+    setNonRetryablePlaybackError: function (type, message) {
       this.nonRetryablePlaybackError = type
       this.errorMessage = type === 'private'
         ? this.t('Video.Private')
-        : this.t('Video.DRMProtected')
-      this.skipUnavailablePlaylistVideo = type === 'private'
+        : type === 'paid' ? message : this.t('Video.DRMProtected')
+      this.skipUnavailablePlaylistVideo = type === 'private' || type === 'paid'
       // Panels carried over from the previous Short would stay open empty
       if (type === 'private') {
         this.closeShortsPhonePanel()
@@ -3845,17 +3886,20 @@ export default defineComponent({
 
     /**
      * @param {string[]} availableCountries the country codes of the only countries that can play the video
+     * @param {boolean} [paid] whether YouTube sells or rents the video, and only offers it there
      */
-    getRegionRestrictedMessage: function (availableCountries) {
+    getRegionRestrictedMessage: function (availableCountries, paid = false) {
       // Long lists, such as everywhere but a few countries, don't help
       if (availableCountries.length === 0 || availableCountries.length > 5) {
-        return this.t('Video.RegionRestricted')
+        return paid ? this.t('Video.PaidContentRegionRestricted') : this.t('Video.RegionRestricted')
       }
 
       const countryNames = new Intl.DisplayNames([this.currentLocale, 'en'], { type: 'region' })
       const countries = new Intl.ListFormat(this.currentLocale, { style: 'long', type: 'conjunction' })
         .format(availableCountries.map(country => countryNames.of(country)))
-      return this.t('Video.RegionRestrictedAvailableIn', { countries })
+      return paid
+        ? this.t('Video.PaidContentAvailableIn', { countries })
+        : this.t('Video.RegionRestrictedAvailableIn', { countries })
     },
 
     getRestrictedPlaybackErrorType: function (message) {
@@ -4094,6 +4138,12 @@ export default defineComponent({
         const shortsExtractionKey = this.customShortsPlayerActive && !metadataOnly
           ? this.getShortsExtractionKey(videoId, 'local')
           : null
+        // A preloaded Short skips the request that starts loading its media,
+        // and takes over the prefetch that started when it was the next one.
+        if (shortsExtractionKey && !reloadPlaybackContext && this.tabRoute.query.shortSource &&
+          !this.isYtDlpPlaybackRequested()) {
+          prefetchLocalVideoStreams(videoId, { startTime: this.getFeedShortStartTime(videoId) })
+        }
         const videoInfo = this.customShortsPlayerActive && !metadataOnly
           ? await this.getShortsVideoInformation(videoId, 'local', reloadPlaybackContext)
           // A failed prefetch is retried here, like one that never started.
@@ -4124,6 +4174,7 @@ export default defineComponent({
           triedYouTubeAccount,
           isAgeRestricted,
           isRegionRestricted,
+          paidContent,
           availableCountries,
           musicMediaType,
           contentDisclosures,
@@ -4294,7 +4345,7 @@ export default defineComponent({
           : localizedViews ? parseInRequestLanguage(result, () => parseViewCountText(localizedViews)) : NaN
         this.videoViewCount = Number.isFinite(viewCount) ? viewCount : null
         // The row's title is translated, but its text links to YouTube's Creative Commons page
-        this.license = result.secondary_info?.metadata?.rows.find(element => element.title?.text === 'License' ||
+        this.license = result.secondary_info?.metadata?.rows?.find(element => element.title?.text === 'License' ||
           element.contents?.some(content => content.endpoint?.metadata?.url?.includes('/t/creative_commons')))?.contents[0]?.text
         this.videoGames = parseLocalVideoGames(result)
         this.videoDescriptionSections = parseLocalVideoDescriptionSections(result)
@@ -4312,7 +4363,7 @@ export default defineComponent({
         const { authorVerified, authorVerifiedArtist } = getAuthorVerification(ownerAuthor)
         this.channelVerified = authorVerified
         this.channelVerifiedArtist = authorVerifiedArtist
-        this.channelThumbnail = primaryCollaborator?.thumbnail ?? ownerAuthor?.best_thumbnail?.url ?? descriptionHeader?.channel_thumbnail[0]?.url ?? descriptionChannel?.channel_avatar[0]?.url ?? ''
+        this.channelThumbnail = primaryCollaborator?.thumbnail || ownerAuthor?.best_thumbnail?.url || descriptionHeader?.channel_thumbnail[0]?.url || descriptionChannel?.channel_avatar[0]?.url || ''
         this.$store.commit('setVideoAvatar', {
           videoId: this.videoId,
           avatar: this.channelThumbnail
@@ -4516,6 +4567,18 @@ export default defineComponent({
         if (!metadataOnly && (playabilityStatus.status === 'UNPLAYABLE' || playabilityStatus.status === 'LOGIN_REQUIRED' || isDrmProtected)) {
           if (playabilityStatus.error_screen?.offer_id === 'sponsors_only_video') {
             this.setRestrictedPlaybackError('members')
+          } else if (paidContent) {
+            // Before the age gate, which can be the trailer's. Other backends and yt-dlp can't play it either.
+            if (this.finishDownloadedPlaybackWithoutMetadata()) return
+            // Without YouTube's English reason, whether it offers the video here is unknown,
+            // but the countries it offers it in can still be named
+            const countriesUnhelpful = availableCountries.length === 0 || availableCountries.length > 5
+            this.setNonRetryablePlaybackError('paid', paidContent === 'offered' || (paidContent === 'unknown' && countriesUnhelpful)
+              ? this.t('Video.PaidContent')
+              : this.getRegionRestrictedMessage(availableCountries, true))
+            this.isLoading = false
+            this.updateTitle()
+            return
           } else if (isAgeRestricted || playabilityStatus.reason === 'Sign in to confirm your age' || (result.has_trailer && result.getTrailerInfo() === null)) {
             this.setRestrictedPlaybackError('age')
           } else if (isDrmProtected) {
@@ -4559,6 +4622,7 @@ export default defineComponent({
                 return
               }
 
+              if (this.finishDownloadedPlaybackWithoutMetadata()) return
               this.errorMessage = errorText
               this.isLoading = false
               this.updateTitle()
@@ -4914,6 +4978,10 @@ export default defineComponent({
       } catch (err) {
         backendFailed = true
         if (!this.isCurrentVideoLoad(loadGeneration, videoId)) { return }
+        if (err.postId) {
+          this.tabRouter.replace({ path: `/post/${err.postId}` })
+          return
+        }
         metadataOnly ||= this.settleDownloadedPlaybackFallback()
 
         let handledError = err
@@ -6981,7 +7049,9 @@ export default defineComponent({
 
       if (this.watchingPlaylist && this.$refs.watchVideoPlaylist?.shouldStopDueToPlaylistEnd) {
         // Let `watchVideoPlaylist` handle end of playlist, no countdown needed
-        return this.$refs.watchVideoPlaylist.playNextVideo() != null
+        const nextVideoId = this.$refs.watchVideoPlaylist.playNextVideo({ autoplay: true })
+        if (nextVideoId != null) this.queuedPlaybackVideoId = nextVideoId
+        return nextVideoId != null
       }
 
       const nextVideo = this.watchingPlaylist
@@ -7076,15 +7146,32 @@ export default defineComponent({
       }
     },
 
+    /**
+     * Whether a skip starts the video it opens. Skips keep the current play state,
+     * so videos skipped to while one plays or counts down to the next start, even
+     * though Start Videos Automatically keeps manually opened videos paused. A video
+     * still loading to start, as after another skip, or switching formats while it
+     * plays, counts as playing.
+     */
+    skipKeepsPlaying: function () {
+      return this.autoplayCountdown !== null || this.queuedPlaybackVideoId !== null ||
+        this.$refs.player?.isPlaybackIntended() === true || !this.isPlaybackPaused()
+    },
+
     // Skip to the next video if in a playlist
     // else next recommended video if autoplay enabled
     handleSkipToNext: function () {
-      if (this.playNextQueuedVideo() || this.returnToPlaylistAfterQueue(false)) {
+      const keepPlaying = this.skipKeepsPlaying()
+      // A looping single-video playlist restarts without a route change that would end it
+      if (this.autoplayCountdown !== null) this.abortAutoplayCountdown(true)
+      if (this.playNextQueuedVideo() || this.returnToPlaylistAfterQueue(keepPlaying)) {
         return
       }
       if (this.watchingPlaylist) {
-        this.$refs.watchVideoPlaylist?.playNextVideo()
+        const nextVideoId = this.$refs.watchVideoPlaylist?.playNextVideo({ autoplay: keepPlaying }) ?? null
+        if (keepPlaying && nextVideoId !== null) this.queuedPlaybackVideoId = nextVideoId
       } else if (!this.hideRecommendedVideos && this.nextRecommendedVideo) {
+        if (keepPlaying) this.queuedPlaybackVideoId = this.nextRecommendedVideo.videoId
         this.tabRouter.push(this.watchRouteForVideo(this.nextRecommendedVideo))
         showToast({ message: this.t('Playing Next Video'), icon: ['fas', 'forward-step'] })
       }
@@ -7155,8 +7242,8 @@ export default defineComponent({
     },
 
     /**
-     * @param {boolean} [autoplay] whether to start the video, which manual skips leave
-     * to Start Videos Automatically like other playlist skips
+     * @param {boolean} [autoplay] whether to start the video, which manual skips only do
+     * while a video plays, see `skipKeepsPlaying`
      * @returns {boolean} whether it went back to the playlist the watch queue interrupted
      */
     returnToPlaylistAfterQueue: function (autoplay = true) {
@@ -7205,9 +7292,20 @@ export default defineComponent({
     // Skip to the previous video in a playlist
     // else go back to the video this tab showed before
     handleSkipToPrev: function () {
+      const keepPlaying = this.skipKeepsPlaying()
       if (this.watchingPlaylist) {
-        this.$refs.watchVideoPlaylist?.playPreviousVideo()
+        const previousVideoId = this.$refs.watchVideoPlaylist?.playPreviousVideo() ?? null
+        if (keepPlaying && previousVideoId !== null) this.queuedPlaybackVideoId = previousVideoId
       } else if (this.previousTabVideoRoute) {
+        if (keepPlaying) {
+          const previousPath = this.previousTabVideoRoute.path
+          if (previousPath.startsWith('/watch/')) {
+            this.queuedPlaybackVideoId = previousPath.slice('/watch/'.length)
+          } else {
+            // Other media plays on its own page.
+            requestQueuedPlayback(this.tabId, this.tabRouter.resolve(this.previousTabVideoRoute).fullPath)
+          }
+        }
         this.tabRouter.back()
       }
     },

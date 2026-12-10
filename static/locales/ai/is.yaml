@@ -521,6 +521,17 @@ Settings:
     Quick Bookmark: "Flýtibókamerki"
     Availability Hint: "Aðgerðir birtast aðeins á myndskeiðum sem þær eiga við."
     Disabled: "(óvirkt)"
+  Mini Player Controls:
+    Title: "Smáspilari"
+    Customize: "Sérsníða smáspilara"
+    Add Button: "Bæta við hnappi"
+    Play and Pause: "Spila og gera hlé"
+    Video Title: "Titill myndskeiðs"
+    Title and Channel: "Titill og rás"
+    Desktop Hint: "Hnapparnir birtast í þessari röð neðst á smáspilaranum."
+    Mobile Hint: "Strjúktu smáspilaranum upp til að fara aftur í myndskeiðið, eða til hliðar til að spila næsta eða fyrra myndskeið."
+    Desktop Mini Player: "Smáspilari í tölvu"
+    Mobile Mini Player: "Smáspilari í farsíma"
   Quick Settings:
     Quick Settings: Flýtistillingar
     Customize Quick Settings: Sérsníða flýtistillingar
@@ -799,7 +810,6 @@ Settings:
       Default: "Sjálfgefið"
       Comfortable: "Rúmgott"
     Playlist Thumbnail Size: "Stærð smámynda spilunarlista"
-    Compact Mobile Mini Player: "Þéttur smáspilari í farsíma"
     Always Show Mobile Search Bar: "Sýna alltaf leitarstikuna í síma"
     Frosted Glass Player UI: "Viðmót spilara með mattgleráhrifum"
     Main Color Theme:
@@ -983,6 +993,7 @@ Settings:
       Dim Only: "Aðeins dekkja"
     Click Scrollbar Track to Scroll: "Fletta með því að smella á skrunstiku"
   Player Settings:
+    Video Volume Interval: "Hljóðstyrksþrep"
     Rewind on Resume: "Spóla til baka þegar haldið er áfram"
     Minimum Pause Before Rewinding: "Lágmarkshlé áður en spólað er til baka"
     Mono Audio: 'Einóma hljóð'
@@ -2143,6 +2154,9 @@ Video:
   Stream Uptime: Útsendingartími
   RegionRestricted: 'Þetta myndskeið er ekki aðgengilegt í þínu landi.'
   RegionRestrictedAvailableIn: 'Þetta myndskeið er ekki aðgengilegt í þínu landi. Það er aðeins aðgengilegt í eftirfarandi löndum: {countries}.'
+  PaidContent: 'Greiða þarf fyrir að horfa á þetta myndskeið.'
+  PaidContentRegionRestricted: 'Greiða þarf fyrir að horfa á þetta myndskeið og YouTube býður það ekki í þínu landi.'
+  PaidContentAvailableIn: 'Greiða þarf fyrir að horfa á þetta myndskeið og YouTube býður það aðeins í eftirfarandi löndum: {countries}.'
   Live videos cannot be marked as watched: 'Ekki er hægt að merkja beinar útsendingar og væntanleg myndskeið sem skoðuð fyrr en þeim lýkur'
   Play in Background: "Spila í bakgrunni"
   Info panel source: 'Heimild: {source}'
@@ -2357,8 +2371,6 @@ Video:
     Hide: Fela
     Show: Sýna
     Scroll Mini Player:
-      Collapse Controls: "Fella saman stýringar"
-      Expand Controls: "Stækka stýringar"
       Back to Top: Efst á síðu
       Return to Video Tab: Til baka á myndbandsflipa
       Hide: Fela smáspilara
@@ -2856,6 +2868,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Slóð að skriftuskrá sem keyra skal þegar vart verður við að IP-tölu hafi verið lokað. OpenTubeX bíður eftir að keyrslu ljúki og endurhleður síðan myndbandinu. Ef varaleið er virk er skriftan aðeins keyrð þegar varaleiðin bregst einnig.
   Player Settings:
+    Video Volume Interval: "Hversu mikið hljóðstyrkurinn hækkar eða lækkar í hvert skipti sem þú ýtir á upp- eða niðurörvarlykilinn eða flettir til að breyta honum."
     Rewind on Resume: "Fer svona margar sekúndur til baka þegar þú heldur áfram með myndskeið í bið, svo þú sjáir síðustu augnablikin aftur. Stilltu á 0 til að slökkva á þessu."
     Minimum Pause Before Rewinding: "Spólar aðeins til baka ef myndskeiðið var í bið að minnsta kosti svona lengi. Stilltu á 0 til að spóla til baka eftir hvert hlé."
     Normalize Loudness: 'Lækkar í myndskeiðum sem eru háværari en flest, svo hljóðstyrkurinn hoppi ekki milli myndskeiða. Lágvær myndskeið halda sínum hljóðstyrk. Virkar aðeins fyrir myndskeið sem eru hlaðin með staðværa API-kerfisviðmótinu.'
@@ -3138,6 +3151,36 @@ Downloads:
   Folder Required: Veldu niðurhalsmöppu til að virkja niðurhal.
   System Downloads Folder: Niðurhalsmappa kerfisins
   Processing: Vinn úr…
+  Activity:
+    Setting Up Tools: 'Set upp yt-dlp og FFmpeg…'
+    Fetching Info: 'Sæki upplýsingar um myndskeið…'
+    Solving Challenge: 'Leysi áskorun YouTube…'
+    Retrying: 'Reyni aftur eftir villu (tilraun {attempt})…'
+    Waiting: 'Bíð í {seconds} sekúndu… | Bíð í {seconds} sekúndur…'
+    Downloading Video: 'Sæki myndskeið'
+    Downloading Audio: 'Sæki hljóð'
+    Merging: 'Sameina myndskeið og hljóð…'
+    Converting Audio: 'Umbreyti hljóði…'
+    Converting Video: 'Umbreyti myndskeiði…'
+    Embedding Subtitles: 'Fella inn skjátexta…'
+    Embedding Cover Art: 'Fella inn umslagsmynd…'
+    Adding Metadata: 'Bæti við lýsigögnum…'
+    Fetching Segments: 'Sæki SponsorBlock-hluta…'
+    Removing Segments: 'Fjarlægi hluta…'
+    Splitting Chapters: 'Skipti í kafla…'
+    Converting Subtitles: 'Umbreyti skjátexta…'
+    Converting Cover Art: 'Umbreyti umslagsmynd…'
+    Joining Files: 'Sameina skrár…'
+    Moving Files: 'Færi skrár…'
+    Saving: 'Vista í niðurhalsmöppuna…'
+    Fixing File: 'Laga miðlaskrána…'
+  Log:
+    Show: 'Sýna yt-dlp-annál'
+    Title: 'yt-dlp-annáll'
+    Loading: 'Hleð annál…'
+    Empty: 'yt-dlp hefur ekki enn skrifað neitt út.'
+    Unavailable: 'Þessi annáll er ekki lengur tiltækur. OpenTubeX geymir annála aðeins þar til forritinu er lokað.'
+    Copied: 'Annáll afritaður'
   Queued: Í biðröð
   Queued Position: Í biðröð, staða {position}
   Paused: Í hléi

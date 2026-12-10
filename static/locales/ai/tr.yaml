@@ -521,6 +521,17 @@ Settings:
     Quick Bookmark: "Hızlı yer imi"
     Availability Hint: "Eylemler yalnızca geçerli oldukları videolarda görünür."
     Disabled: "(devre dışı)"
+  Mini Player Controls:
+    Title: "Mini oynatıcı"
+    Customize: "Mini oynatıcıyı özelleştir"
+    Add Button: "Düğme ekle"
+    Play and Pause: "Oynat ve duraklat"
+    Video Title: "Video başlığı"
+    Title and Channel: "Başlık ve kanal"
+    Desktop Hint: "Düğmeler mini oynatıcının altında bu sırayla görünür."
+    Mobile Hint: "Videoya dönmek için mini oynatıcıyı yukarı, sonraki veya önceki videoyu oynatmak için yana kaydırın."
+    Desktop Mini Player: "Masaüstü mini oynatıcı"
+    Mobile Mini Player: "Mobil mini oynatıcı"
   Quick Settings:
     Quick Settings: Hızlı ayarlar
     Customize Quick Settings: Hızlı ayarları özelleştir
@@ -799,7 +810,6 @@ Settings:
       Default: "Varsayılan"
       Comfortable: "Ferah"
     Playlist Thumbnail Size: "Oynatma listesi küçük resim boyutu"
-    Compact Mobile Mini Player: "Kompakt mobil mini oynatıcı"
     Always Show Mobile Search Bar: "Mobil arama çubuğunu her zaman göster"
     Frosted Glass Player UI: "Buzlu cam efektli oynatıcı arayüzü"
     Main Color Theme:
@@ -983,6 +993,7 @@ Settings:
       Dim Only: "Yalnızca karart"
     Click Scrollbar Track to Scroll: "Kaydırma çubuğuna tıklayarak kaydır"
   Player Settings:
+    Video Volume Interval: "Ses düzeyi adımları"
     Rewind on Resume: "Devam ederken geri sar"
     Minimum Pause Before Rewinding: "Geri sarmadan önce en kısa duraklatma"
     Mono Audio: 'Mono ses'
@@ -2137,6 +2148,9 @@ Video:
   Stream Uptime: Yayın süresi
   RegionRestricted: 'Bu video ülkenizde kullanılamıyor.'
   RegionRestrictedAvailableIn: 'Bu video ülkenizde kullanılamıyor. Yalnızca şu ülkelerde kullanılabilir: {countries}.'
+  PaidContent: 'Bu videoyu izlemek için ödeme yapmanız gerekir.'
+  PaidContentRegionRestricted: 'Bu videoyu izlemek için ödeme yapmanız gerekir ve YouTube bu videoyu ülkenizde sunmuyor.'
+  PaidContentAvailableIn: 'Bu videoyu izlemek için ödeme yapmanız gerekir ve YouTube bu videoyu yalnızca şu ülkelerde sunuyor: {countries}.'
   Live videos cannot be marked as watched: 'Canlı yayınlar ve yaklaşan videolar ancak sona erdikten sonra izlendi olarak işaretlenebilir'
   Play in Background: "Arka Planda Oynat"
   Info panel source: 'Kaynak: {source}'
@@ -2341,8 +2355,6 @@ Video:
     Hide: Gizle
     Show: Göster
     Scroll Mini Player:
-      Collapse Controls: "Kontrolleri daralt"
-      Expand Controls: "Kontrolleri genişlet"
       Back to Top: Başa dön
       Return to Video Tab: Video sekmesine dön
       Hide: Mini oynatıcıyı gizle
@@ -2840,6 +2852,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: IP engeli algılandığında çalıştırılacak betik dosyasının yolu. OpenTubeX betiğin tamamlanmasını bekler ve videoyu yeniden yükler. Yedek arka uç etkinse yalnızca yedek arka uç da başarısız olduğunda çalışır.
   Player Settings:
+    Video Volume Interval: "Yukarı veya aşağı ok tuşuna her bastığınızda ya da değiştirmek için kaydırdığınızda ses düzeyinin ne kadar artacağı veya azalacağı."
     Rewind on Resume: "Duraklatılmış bir videoya devam ettiğinizde son anları tekrar görebilmeniz için bu kadar saniye geri gider. Kapatmak için 0 olarak ayarlayın."
     Minimum Pause Before Rewinding: "Yalnızca video en az bu kadar süre duraklatıldıysa geri sarar. Her duraklatmadan sonra geri sarmak için 0 olarak ayarlayın."
     Normalize Loudness: 'Çoğundan daha yüksek sesli videoların sesini kısar, böylece ses düzeyi videolar arasında sıçramaz. Sessiz videolar ses düzeylerini korur. Yalnızca Yerel API ile yüklenen videolarda çalışır.'
@@ -3122,6 +3135,36 @@ Downloads:
   Folder Required: İndirmeleri etkinleştirmek için bir indirme klasörü seçin.
   System Downloads Folder: Sistem İndirilenler Klasörü
   Processing: İşleniyor…
+  Activity:
+    Setting Up Tools: 'yt-dlp ve FFmpeg kuruluyor…'
+    Fetching Info: 'Video bilgileri alınıyor…'
+    Solving Challenge: 'YouTube’un doğrulama sınavı çözülüyor…'
+    Retrying: 'Hatadan sonra yeniden deneniyor ({attempt}. deneme)…'
+    Waiting: '{seconds} saniye bekleniyor… | {seconds} saniye bekleniyor…'
+    Downloading Video: 'Video indiriliyor'
+    Downloading Audio: 'Ses indiriliyor'
+    Merging: 'Video ve ses birleştiriliyor…'
+    Converting Audio: 'Ses dönüştürülüyor…'
+    Converting Video: 'Video dönüştürülüyor…'
+    Embedding Subtitles: 'Alt yazılar gömülüyor…'
+    Embedding Cover Art: 'Kapak görseli gömülüyor…'
+    Adding Metadata: 'Meta veriler ekleniyor…'
+    Fetching Segments: 'SponsorBlock bölümleri alınıyor…'
+    Removing Segments: 'Bölümler kaldırılıyor…'
+    Splitting Chapters: 'Bölümlere ayrılıyor…'
+    Converting Subtitles: 'Alt yazılar dönüştürülüyor…'
+    Converting Cover Art: 'Kapak görseli dönüştürülüyor…'
+    Joining Files: 'Dosyalar birleştiriliyor…'
+    Moving Files: 'Dosyalar taşınıyor…'
+    Saving: 'İndirme klasörüne kaydediliyor…'
+    Fixing File: 'Medya dosyası onarılıyor…'
+  Log:
+    Show: 'yt-dlp günlüğünü göster'
+    Title: 'yt-dlp günlüğü'
+    Loading: 'Günlük yükleniyor…'
+    Empty: 'yt-dlp henüz bir şey yazdırmadı.'
+    Unavailable: 'Bu günlük artık kullanılamıyor. OpenTubeX günlükleri yalnızca kapanana kadar tutar.'
+    Copied: 'Günlük kopyalandı'
   Queued: Kuyruğa alındı
   Queued Position: 'Kuyruğa alındı, konum: {position}'
   Paused: Duraklatıldı

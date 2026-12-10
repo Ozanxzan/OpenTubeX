@@ -634,6 +634,17 @@ Settings:
     Quick Bookmark: "Sparčioji žymelė"
     Availability Hint: "Veiksmai rodomi tik tuose vaizdo įrašuose, kuriems jie taikomi."
     Disabled: "(išjungta)"
+  Mini Player Controls:
+    Title: "Mini leistuvas"
+    Customize: "Tinkinti mini leistuvą"
+    Add Button: "Pridėti mygtuką"
+    Play and Pause: "Leisti ir pristabdyti"
+    Video Title: "Vaizdo įrašo pavadinimas"
+    Title and Channel: "Pavadinimas ir kanalas"
+    Desktop Hint: "Mygtukai rodomi šia tvarka mini leistuvo apačioje."
+    Mobile Hint: "Perbraukite mini leistuvą aukštyn, kad grįžtumėte prie vaizdo įrašo, arba į šoną, kad paleistumėte kitą ar ankstesnį vaizdo įrašą."
+    Desktop Mini Player: "Kompiuterio mini leistuvas"
+    Mobile Mini Player: "Mobiliojo įrenginio mini leistuvas"
   Quick Settings:
     Quick Settings: Spartieji nustatymai
     Customize Quick Settings: Tinkinti sparčiuosius nustatymus
@@ -919,7 +930,6 @@ Settings:
       Default: "Numatytasis"
       Comfortable: "Erdvus"
     Playlist Thumbnail Size: "Grojaraščio miniatiūrų dydis"
-    Compact Mobile Mini Player: "Kompaktiškas mobilusis mini leistuvas"
     Always Show Mobile Search Bar: "Visada rodyti paieškos juostą telefone"
     Frosted Glass Player UI: "Grotuvo sąsaja su matinio stiklo efektu"
     Move Downloads to App Header: Atsisiuntimus perkelti į programos antraštę
@@ -1166,6 +1176,7 @@ Settings:
       Dim Only: "Tik pritemdyti"
     Click Scrollbar Track to Scroll: "Slinkti spustelėjus slinkties juostą"
   Player Settings:
+    Video Volume Interval: "Garsumo žingsniai"
     Rewind on Resume: "Atsukti atgal tęsiant"
     Minimum Pause Before Rewinding: "Mažiausia pauzė prieš atsukant"
     Mono Audio: 'Mono garsas'
@@ -2466,6 +2477,9 @@ Video:
   Stream Uptime: Transliacijos trukmė
   RegionRestricted: 'Šis vaizdo įrašas jūsų šalyje nepasiekiamas.'
   RegionRestrictedAvailableIn: 'Šis vaizdo įrašas jūsų šalyje nepasiekiamas. Jis pasiekiamas tik šiose šalyse: {countries}.'
+  PaidContent: 'Norint žiūrėti šį vaizdo įrašą, reikia sumokėti.'
+  PaidContentRegionRestricted: 'Norint žiūrėti šį vaizdo įrašą, reikia sumokėti, o „YouTube“ jo jūsų šalyje nesiūlo.'
+  PaidContentAvailableIn: 'Norint žiūrėti šį vaizdo įrašą, reikia sumokėti, o „YouTube“ jį siūlo tik šiose šalyse: {countries}.'
   Live videos cannot be marked as watched: 'Tiesiogines transliacijas ir būsimus vaizdo įrašus galima pažymėti kaip peržiūrėtus tik jiems pasibaigus'
   Play in Background: "Leisti fone"
   Info panel source: 'Šaltinis: {source}'
@@ -2730,8 +2744,6 @@ Video:
     You appear to be offline: Panašu, kad neprisijungėte prie interneto.
     Playback will resume automatically when your connection comes back: Atkūrimas bus tęsiamas automatiškai, kai ryšys bus atkurtas.
     Scroll Mini Player:
-      Collapse Controls: "Suskleisti valdiklius"
-      Expand Controls: "Išskleisti valdiklius"
       Back to Top: Grįžti į viršų
       Return to Video Tab: Grįžti į vaizdo įrašo kortelę
       Hide: Slėpti mini leistuvą
@@ -3263,6 +3275,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Scenarijaus failo, paleidžiamo aptikus IP blokavimą, kelias. OpenTubeX laukia, kol jis bus baigtas, tada iš naujo įkelia vaizdo įrašą. Jei įjungtas atsarginis būdas, scenarijus paleidžiamas tik tada, kai nepavyksta ir atsarginis būdas.
   Player Settings:
+    Video Volume Interval: "Kiek garsumas padidėja arba sumažėja kaskart paspaudus rodyklės aukštyn ar žemyn klavišą arba slenkant jam pakeisti."
     Rewind on Resume: "Tęsiant pristabdytą vaizdo įrašą grįžtama tiek sekundžių atgal, kad vėl pamatytumėte paskutines akimirkas. Nustatykite 0, kad išjungtumėte."
     Minimum Pause Before Rewinding: "Atsuka atgal tik tada, kai vaizdo įrašas buvo pristabdytas bent tiek laiko. Nustatykite 0, kad atsuktų po kiekvienos pauzės."
     Normalize Loudness: 'Pritildo vaizdo įrašus, kurie garsesni už daugumą, kad garsumas nešokinėtų tarp vaizdo įrašų. Tylūs vaizdo įrašai išlaiko savo garsumą. Veikia tik su vaizdo įrašais, įkeltais per vietinį API.'
@@ -3633,6 +3646,36 @@ Downloads:
   Folder Required: Pasirinkite atsisiuntimų aplanką, kad įjungtumėte atsisiuntimus.
   System Downloads Folder: Sistemos atsisiuntimų aplankas
   Processing: Apdorojama…
+  Activity:
+    Setting Up Tools: 'Nustatomi yt-dlp ir FFmpeg…'
+    Fetching Info: 'Gaunama vaizdo įrašo informacija…'
+    Solving Challenge: 'Sprendžiamas YouTube iššūkis…'
+    Retrying: 'Bandoma dar kartą po klaidos ({attempt} bandymas)…'
+    Waiting: 'Laukiama {seconds} sekundės… | Laukiama {seconds} sekundžių… | Laukiama {seconds} sekundžių…'
+    Downloading Video: 'Atsisiunčiamas vaizdo įrašas'
+    Downloading Audio: 'Atsisiunčiamas garsas'
+    Merging: 'Sujungiamas vaizdo įrašas ir garsas…'
+    Converting Audio: 'Konvertuojamas garsas…'
+    Converting Video: 'Konvertuojamas vaizdo įrašas…'
+    Embedding Subtitles: 'Įterpiami subtitrai…'
+    Embedding Cover Art: 'Įterpiamas viršelis…'
+    Adding Metadata: 'Pridedami metaduomenys…'
+    Fetching Segments: 'Gaunami SponsorBlock segmentai…'
+    Removing Segments: 'Šalinami segmentai…'
+    Splitting Chapters: 'Skaidoma į skyrius…'
+    Converting Subtitles: 'Konvertuojami subtitrai…'
+    Converting Cover Art: 'Konvertuojamas viršelis…'
+    Joining Files: 'Jungiami failai…'
+    Moving Files: 'Perkeliami failai…'
+    Saving: 'Išsaugoma atsisiuntimų aplanke…'
+    Fixing File: 'Taisomas medijos failas…'
+  Log:
+    Show: 'Rodyti yt-dlp žurnalą'
+    Title: 'yt-dlp žurnalas'
+    Loading: 'Įkeliamas žurnalas…'
+    Empty: 'yt-dlp dar nieko neišvedė.'
+    Unavailable: 'Šis žurnalas nebepasiekiamas. „OpenTubeX“ saugo žurnalus tik iki uždarymo.'
+    Copied: 'Žurnalas nukopijuotas'
   Queued: Eilėje
   Queued Position: Eilėje, vieta {position}
   Paused: Pristabdyta

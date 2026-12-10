@@ -14,6 +14,7 @@ import { DEFAULT_YT_DLP_PRELOAD_CONCURRENCY } from './renderer/helpers/player/yt
 import { DEFAULT_HOME_SECTION_LAYOUT } from './renderer/helpers/homeSections.js'
 import { DEFAULT_QUICK_SETTINGS } from './renderer/helpers/quickSettings.js'
 import { DEFAULT_FULLSCREEN_ACTIONS } from './renderer/helpers/fullscreenActions.js'
+import { DEFAULT_FLOATING_MINI_PLAYER_CONTROLS, DEFAULT_PHONE_MINI_PLAYER_CONTROLS } from './renderer/helpers/miniPlayerControls.js'
 import { DEFAULT_SUBSCRIPTION_TABS } from './renderer/helpers/subscriptionTabs.js'
 import { DEFAULT_CONTROL_BAR_BUTTONS } from './renderer/helpers/controlBarButtons.js'
 import { getDefaultPlayerMenuControls } from './renderer/helpers/playerMenuControls.js'
@@ -53,7 +54,9 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     mobileAutoPictureInPicture: true,
     // Scrolling past the player pins it at the top when there is room and docks it into the mini player otherwise
     keepPlayerVisibleOnScroll: true,
-    compactMobileMiniPlayer: false,
+    // The controls of the floating mini player and of the phone mini player bar
+    floatingMiniPlayerControls: [...DEFAULT_FLOATING_MINI_PLAYER_CONTROLS],
+    phoneMiniPlayerControls: [...DEFAULT_PHONE_MINI_PLAYER_CONTROLS],
     keepPlayingOnNavigation: true,
     scrollMiniPlayerSavedRect: '',
     crossTabMiniPlayerSavedRect: '',
@@ -115,6 +118,8 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     defaultQuality: '720',
     meteredNetworkQualityLimit: 'none',
     defaultSkipInterval: 5,
+    // Percentage points the volume shortcuts and scrolling over the player change the volume by
+    videoVolumeInterval: 5,
     // Seconds to rewind when playback resumes after a pause, 0 turns it off
     rewindOnResume: 0,
     // Shorter pauses resume without rewinding

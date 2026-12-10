@@ -87,8 +87,7 @@
         scrollMiniPlayer: scrollMiniPlayerActive,
         scrollPinnedPlayer,
         mobileMiniBar: mobileMiniBar && (scrollMiniPlayerActive || scrollMiniPlayerAnimating),
-        mobileMiniBarCollapsed,
-        mobileMiniBarCompact: compactMobileMiniPlayer,
+        mobileMiniBarSingleRow,
         scrollMiniPlayerStashed,
         scrollMiniPlayerStashedRight: scrollMiniPlayerStashedSide === 'right',
         scrollMiniPlayerAnimating,
@@ -538,6 +537,7 @@
             <ft-icon :icon="['fas', 'ellipsis-vertical']" />
           </button>
           <button
+            v-if="showShortsFullscreenButton"
             type="button"
             class="shortsTopControl"
             :aria-label="$t('KeyboardShortcutPrompt.Fullscreen')"
@@ -824,6 +824,7 @@
       />
       <FtVideoAnnotations
         v-if="!hideAnnotations"
+        v-model:hidden="annotationsHidden"
         :active="isActiveTab"
         :annotations="shownAnnotations"
         :video-aspect-ratio="annotationVideoAspectRatio"
@@ -1849,13 +1850,13 @@
           :class="{
             mobileMiniBarMorphOverlay: scrollMiniPlayerDragStyle || scrollMiniPlayerAnimating,
             mobileMiniBarDismissible: mobileMiniBarCanDismiss,
-            mobileMiniBarCompact: compactMobileMiniPlayer,
-            mobileMiniBarCollapsed,
+            mobileMiniBarSingleRow,
+            mobileMiniBarUntitled: !phoneMiniPlayerControls.includes('title'),
             mobileMiniBarRestoring: scrollMiniPlayerDragStyle
               ? scrollMiniPlayerActive
               : scrollMiniPlayerAnimating && !scrollMiniPlayerActive
           }"
-          :style="mobileMiniBarOverlayStyle"
+          :style="[mobileMiniBarOverlayStyle, { '--mobile-mini-buttons': phoneMiniPlayerButtons.length }]"
         >
           <div
             class="mobileMiniBarProgress"
@@ -1896,7 +1897,10 @@
               : $t('Video.Player.Scroll Mini Player.Back to Top')"
             @click.stop.prevent="scrollMiniScrollToTop"
           />
-          <div class="mobileMiniBarDetails">
+          <div
+            v-if="phoneMiniPlayerControls.includes('title')"
+            class="mobileMiniBarDetails"
+          >
             <span
               class="mobileMiniBarTitle"
               dir="auto"
@@ -1905,23 +1909,6 @@
               <span dir="auto">{{ channelName }}</span>
             </span>
           </div>
-          <button
-            v-if="compactMobileMiniPlayer"
-            type="button"
-            class="mobileMiniBarExpand"
-            :disabled="mobileMiniBarControlsDisabled"
-            :aria-label="mobileMiniBarExpanded ? $t('Video.Player.Scroll Mini Player.Collapse Controls') : $t('Video.Player.Scroll Mini Player.Expand Controls')"
-            :aria-expanded="mobileMiniBarExpanded"
-            @pointerdown.stop
-            @keydown="stopKeyExceptRemoteNavigation"
-            @click.stop.prevent="mobileMiniBarExpanded = !mobileMiniBarExpanded"
-          >
-            <ft-icon
-              :icon="['fas', 'angle-up']"
-              class="mobileMiniBarChevron"
-              aria-hidden="true"
-            />
-          </button>
           <button
             v-if="mobileMiniBarCanDismiss"
             type="button"
@@ -1940,66 +1927,37 @@
             @pointerdown.stop
             @keydown="stopKeyExceptRemoteNavigation"
           >
-            <button
-              v-if="!mobileMiniBarCollapsed && canSkipPrevious"
-              type="button"
-              :disabled="mobileMiniBarControlsDisabled"
-              :aria-label="$t('Video.Previous')"
-              @click.stop.prevent="$emit('skip-to-prev')"
+            <template
+              v-for="control in phoneMiniPlayerButtons"
+              :key="control"
             >
-              <ft-icon
-                :icon="['fas', 'backward-step']"
-                aria-hidden="true"
-              />
-            </button>
-            <button
-              v-if="!mobileMiniBarCollapsed"
-              type="button"
-              :disabled="mobileMiniBarSeekDisabled"
-              :aria-label="$t('Video.Player.Scroll Mini Player.Rewind 10 seconds')"
-              @click.stop.prevent="seekBySeconds(-10, false, false, false)"
-            >
-              <ft-icon
-                :icon="['fas', 'rewind-10']"
-                aria-hidden="true"
-              />
-            </button>
-            <button
-              type="button"
-              class="mobileMiniBarPlayPause"
-              :disabled="mobileMiniBarControlsDisabled"
-              :aria-label="playbackEnded ? replayLabel : scrollMiniIsPaused ? $t('Video.Player.Scroll Mini Player.Play') : $t('Video.Player.Scroll Mini Player.Pause')"
-              @click.stop.prevent="scrollMiniTogglePlayPause"
-            >
-              <ft-icon
-                :icon="['fas', playbackEnded ? 'replay' : scrollMiniIsPaused ? 'play' : 'pause']"
-                aria-hidden="true"
-              />
-            </button>
-            <button
-              v-if="!mobileMiniBarCollapsed"
-              type="button"
-              :disabled="mobileMiniBarSeekDisabled"
-              :aria-label="$t('Video.Player.Scroll Mini Player.Forward 10 seconds')"
-              @click.stop.prevent="seekBySeconds(10, false, false, false)"
-            >
-              <ft-icon
-                :icon="['fas', 'forward-10']"
-                aria-hidden="true"
-              />
-            </button>
-            <button
-              v-if="!mobileMiniBarCollapsed && canSkipNext"
-              type="button"
-              :disabled="mobileMiniBarControlsDisabled"
-              :aria-label="$t('Video.Next')"
-              @click.stop.prevent="$emit('skip-to-next')"
-            >
-              <ft-icon
-                :icon="['fas', 'forward-step']"
-                aria-hidden="true"
-              />
-            </button>
+              <button
+                v-if="control === 'playPause'"
+                type="button"
+                class="mobileMiniBarPlayPause"
+                :disabled="mobileMiniBarControlsDisabled"
+                :aria-label="playbackEnded ? replayLabel : scrollMiniIsPaused ? $t('Video.Player.Scroll Mini Player.Play') : $t('Video.Player.Scroll Mini Player.Pause')"
+                @click.stop.prevent="scrollMiniTogglePlayPause"
+              >
+                <ft-icon
+                  :icon="['fas', playbackEnded ? 'replay' : scrollMiniIsPaused ? 'play' : 'pause']"
+                  aria-hidden="true"
+                />
+              </button>
+              <button
+                v-else
+                type="button"
+                :class="`mobileMiniBar-${control}`"
+                :disabled="MINI_PLAYER_SEEK_BUTTONS.has(control) ? mobileMiniBarSeekDisabled : mobileMiniBarControlsDisabled"
+                :aria-label="getMiniPlayerButtonLabel(control)"
+                @click.stop.prevent="runMiniPlayerButton(control)"
+              >
+                <ft-icon
+                  :icon="MINI_PLAYER_BUTTONS[control].icon"
+                  aria-hidden="true"
+                />
+              </button>
+            </template>
           </div>
         </div>
       </Teleport>
@@ -2057,108 +2015,118 @@
         >
           <ft-icon :icon="['fas', 'xmark']" />
         </button>
-        <button
-          v-if="!scrollMiniPlayerStashed && canSkipPrevious"
-          type="button"
-          :tabindex="scrollMiniPlayerDetached ? 0 : -1"
-          class="scrollMiniSkip scrollMiniSkipPrevious"
+        <span
+          v-if="!scrollMiniPlayerStashed && floatingMiniPlayerControls.includes('title')"
+          class="scrollMiniTitle"
           :class="{ isHidden: !scrollMiniPlayPauseVisible }"
-          :title="$t('Video.Previous')"
-          :aria-label="$t('Video.Previous')"
-          @click.stop.prevent="isScrollMiniVideoDoubleClick($event) || $emit('skip-to-prev')"
-          @mouseenter="handleScrollMiniPlayPauseMouseEnter"
-          @focusin="handleScrollMiniPlayPauseMouseEnter"
-          @pointerdown.stop
-          @mousedown.stop.prevent
-        >
-          <ft-icon
-            :icon="['fas', 'backward-step']"
-            aria-hidden="true"
-          />
-        </button>
-        <button
+          dir="auto"
+        >{{ title }}</span>
+        <div
           v-if="!scrollMiniPlayerStashed"
-          type="button"
-          :tabindex="scrollMiniPlayerDetached ? 0 : -1"
-          class="scrollMiniPlayPause"
-          :class="{ isHidden: !scrollMiniPlayPauseVisible, isPaused: scrollMiniIsPaused || playbackEnded }"
-          :title="playbackEnded ? replayLabel : scrollMiniIsPaused ? $t('Video.Player.Scroll Mini Player.Play') : $t('Video.Player.Scroll Mini Player.Pause')"
-          @click.stop.prevent="scrollMiniTogglePlayPause"
-          @mouseenter="handleScrollMiniPlayPauseMouseEnter"
-          @focusin="handleScrollMiniPlayPauseMouseEnter"
-          @pointerdown.stop
-          @mousedown.stop.prevent
+          class="scrollMiniButtonRow"
         >
-          <ft-icon
-            :icon="['fas', playbackEnded ? 'replay' : scrollMiniIsPaused ? 'play' : 'pause']"
-            aria-hidden="true"
-          />
-        </button>
-        <button
-          v-if="!scrollMiniPlayerStashed && canSkipNext"
-          type="button"
-          :tabindex="scrollMiniPlayerDetached ? 0 : -1"
-          class="scrollMiniSkip scrollMiniSkipNext"
-          :class="{ isHidden: !scrollMiniPlayPauseVisible }"
-          :title="$t('Video.Next')"
-          :aria-label="$t('Video.Next')"
-          @click.stop.prevent="isScrollMiniVideoDoubleClick($event) || $emit('skip-to-next')"
-          @mouseenter="handleScrollMiniPlayPauseMouseEnter"
-          @focusin="handleScrollMiniPlayPauseMouseEnter"
-          @pointerdown.stop
-          @mousedown.stop.prevent
-        >
-          <ft-icon
-            :icon="['fas', 'forward-step']"
-            aria-hidden="true"
-          />
-        </button>
-        <!-- The volume updates without rendering the player again. -->
-        <LiveRegion>
+          <!-- Play/pause stays centered, with the buttons before and after it beside it. -->
           <div
-            v-if="!scrollMiniPlayerStashed"
-            class="scrollMiniVolume"
-            :class="{ isExpanded: scrollMiniVolumeExpanded, isHidden: !scrollMiniPlayPauseVisible }"
-            @mouseenter="handleScrollMiniVolumeMouseEnter"
-            @mouseleave="handleScrollMiniVolumeMouseLeave"
-            @focusin="handleScrollMiniVolumeMouseEnter"
-            @focusout="handleScrollMiniVolumeMouseLeave"
+            v-for="group in floatingMiniPlayerButtonGroups"
+            :key="group.id"
+            class="scrollMiniButtons"
+            :class="`scrollMiniButtons-${group.id}`"
           >
-            <button
-              type="button"
-              :tabindex="scrollMiniPlayerDetached ? 0 : -1"
-              class="scrollMiniVolumeIcon"
-              :title="$t('KeyboardShortcutPrompt.Mute')"
-              :aria-label="$t('KeyboardShortcutPrompt.Mute')"
-              :aria-pressed="scrollMiniVolume === 0 ? 'true' : 'false'"
-              @click.stop.prevent="isScrollMiniVideoDoubleClick($event) || toggleScrollMiniMuted()"
-              @pointerdown.stop
-              @mousedown.stop.prevent
-            >
-              <ft-icon
-                :icon="scrollMiniVolumeIcon"
-                aria-hidden="true"
-              />
-            </button>
             <div
-              ref="scrollMiniVolumeTrack"
-              class="shaka-range-container scrollMiniVolumeTrack"
+              v-if="group.id === 'start' && floatingMiniPlayerControls.includes('volume')"
+              class="scrollMiniVolumeSlot"
             >
-              <input
-                type="range"
-                :tabindex="scrollMiniPlayerDetached ? 0 : -1"
-                class="shaka-range-element scrollMiniVolumeBar"
-                min="0"
-                max="100"
-                step="any"
-                :value="scrollMiniVolumePercent"
-                :aria-label="$t('Settings.Channel Settings.Volume')"
-                @input.stop="updateScrollMiniVolume"
-                @pointerdown.stop="handleScrollMiniVolumePointerDown"
-              >
+              <!-- The volume updates without rendering the player again. -->
+              <LiveRegion>
+                <div
+                  class="scrollMiniVolume"
+                  :class="{ isExpanded: scrollMiniVolumeExpanded, isHidden: !scrollMiniPlayPauseVisible }"
+                  @mouseenter="handleScrollMiniVolumeMouseEnter"
+                  @mouseleave="handleScrollMiniVolumeMouseLeave"
+                  @focusin="handleScrollMiniVolumeMouseEnter"
+                  @focusout="handleScrollMiniVolumeMouseLeave"
+                >
+                  <button
+                    type="button"
+                    :tabindex="scrollMiniPlayerDetached ? 0 : -1"
+                    class="scrollMiniVolumeIcon"
+                    :title="$t('KeyboardShortcutPrompt.Mute')"
+                    :aria-label="$t('KeyboardShortcutPrompt.Mute')"
+                    :aria-pressed="scrollMiniVolume === 0 ? 'true' : 'false'"
+                    @click.stop.prevent="isScrollMiniVideoDoubleClick($event) || toggleScrollMiniMuted()"
+                    @pointerdown.stop
+                    @mousedown.stop.prevent
+                  >
+                    <ft-icon
+                      :icon="scrollMiniVolumeIcon"
+                      aria-hidden="true"
+                    />
+                  </button>
+                  <div
+                    :ref="setScrollMiniVolumeTrack"
+                    class="shaka-range-container scrollMiniVolumeTrack"
+                  >
+                    <input
+                      type="range"
+                      :tabindex="scrollMiniPlayerDetached ? 0 : -1"
+                      class="shaka-range-element scrollMiniVolumeBar"
+                      min="0"
+                      max="100"
+                      step="any"
+                      :value="scrollMiniVolumePercent"
+                      :aria-label="$t('Settings.Channel Settings.Volume')"
+                      @input.stop="updateScrollMiniVolume"
+                      @pointerdown.stop="handleScrollMiniVolumePointerDown"
+                    >
+                  </div>
+                </div>
+              </LiveRegion>
             </div>
+            <template
+              v-for="control in group.controls"
+              :key="control"
+            >
+              <button
+                v-if="control === 'playPause'"
+                type="button"
+                :tabindex="scrollMiniPlayerDetached ? 0 : -1"
+                class="scrollMiniPlayPause"
+                :class="{ isHidden: !scrollMiniPlayPauseVisible, isPaused: scrollMiniIsPaused || playbackEnded }"
+                :title="playbackEnded ? replayLabel : scrollMiniIsPaused ? $t('Video.Player.Scroll Mini Player.Play') : $t('Video.Player.Scroll Mini Player.Pause')"
+                @click.stop.prevent="scrollMiniTogglePlayPause"
+                @mouseenter="handleScrollMiniPlayPauseMouseEnter"
+                @focusin="handleScrollMiniPlayPauseMouseEnter"
+                @pointerdown.stop
+                @mousedown.stop.prevent
+              >
+                <ft-icon
+                  :icon="['fas', playbackEnded ? 'replay' : scrollMiniIsPaused ? 'play' : 'pause']"
+                  aria-hidden="true"
+                />
+              </button>
+              <button
+                v-else
+                type="button"
+                :tabindex="scrollMiniPlayerDetached ? 0 : -1"
+                class="scrollMiniSkip"
+                :class="[`scrollMiniSkip-${control}`, { isHidden: !scrollMiniPlayPauseVisible }]"
+                :disabled="MINI_PLAYER_SEEK_BUTTONS.has(control) && mobileMiniBarSeekDisabled"
+                :title="getMiniPlayerButtonLabel(control)"
+                :aria-label="getMiniPlayerButtonLabel(control)"
+                @click.stop.prevent="isScrollMiniVideoDoubleClick($event) || runMiniPlayerButton(control)"
+                @mouseenter="handleScrollMiniPlayPauseMouseEnter"
+                @focusin="handleScrollMiniPlayPauseMouseEnter"
+                @pointerdown.stop
+                @mousedown.stop.prevent
+              >
+                <ft-icon
+                  :icon="MINI_PLAYER_BUTTONS[control].icon"
+                  aria-hidden="true"
+                />
+              </button>
+            </template>
           </div>
-        </LiveRegion>
+        </div>
         <div
           v-if="!scrollMiniPlayerStashed && !mobileMiniBar"
           class="scrollMiniProgress"
@@ -2273,6 +2241,7 @@
 </template>
 
 <script setup>
+import { getMiniPlayerButtons, MINI_PLAYER_BUTTON_DEFINITIONS } from '../../helpers/miniPlayerControls'
 import { isComposingKey } from '../../helpers/imeComposition'
 import { setupPhoneOptionsMenu } from '../../helpers/player/phoneOptionsMenu'
 import { CONTROL_BAR_MENUS, setupSubmenuScrolling } from '../../helpers/player/submenuScrolling'
@@ -2302,7 +2271,7 @@ import { chooseStartVariant, loadBandwidthEstimate, saveBandwidthEstimate } from
 import { getDashDecodingConfigs, installDecodingInfoCache, prewarmDecodingInfo } from '../../helpers/player/decodingInfoCache'
 import { voidWebmProjection } from '../../helpers/player/webmProjection'
 import { renameYouTubeFmp4HlsSegments } from '../../helpers/player/youtubeHlsSegments'
-import { registerPlugin } from '@capacitor/core'
+import { registerPluginOnce } from '../../helpers/capacitorPlugins'
 import { bindAndroidMediaErrors } from '../../helpers/player/androidMediaErrors'
 import { getUndecodablePacketSkip, isRejectedPacketError } from '../../helpers/player/undecodablePackets'
 import { androidRotationFullscreenHandoffs, bindAndroidFullscreen } from '../../helpers/player/androidFullscreen'
@@ -2364,6 +2333,7 @@ import { LevelSelection } from './player-components/LevelSelection'
 import { ROTATION_LABELS, VideoRotationSelection } from './player-components/VideoRotationSelection'
 import { VoiceOverTranslationButton } from './player-components/VoiceOverTranslationButton'
 import { supportsVoiceOverTranslation } from '../../helpers/voiceOverTranslation'
+import { createImagePreloader } from '../../helpers/videoThumbnail.js'
 import { SleepTimer } from './player-components/SleepTimer'
 import { SeekHistoryMenu } from './player-components/SeekHistoryMenu'
 import { VideoInfoButton } from './player-components/VideoInfoButton'
@@ -2483,7 +2453,8 @@ import { AB_REPEAT_VALUE_CHANGE_ICON, useAbRepeat } from './opentubex/useAbRepea
 import { useAdaptiveControlPanelLayout } from './opentubex/useAdaptiveControlPanelLayout'
 import { useAmbientMode } from './opentubex/useAmbientMode'
 import { createDockedPanelMemory, DOCKED_PANEL_CLOSE_ORDER, DOCKED_PANEL_RESTORE_ORDER } from './opentubex/dockedPanels'
-import { NORMAL_PLAYBACK_RATE, getPlaybackRatePresets, normalizePlaybackRate, usePlaybackRate } from './opentubex/usePlaybackRate'
+import { NORMAL_PLAYBACK_RATE, normalizePlaybackRate, usePlaybackRate } from './opentubex/usePlaybackRate'
+import { PLAYBACK_RATE_SLIDER_MIN, PLAYBACK_RATE_SLIDER_STEP, getPlaybackRatePresets } from '../../helpers/player/playbackRates'
 import { useAutoPictureInPicture } from './opentubex/useAutoPictureInPicture'
 import { FULLSCREEN_DOCK_HEADER_SELECTOR, useFullscreenDocks } from './opentubex/useFullscreenDocks'
 import { createMobilePlayerAdjustments, SYSTEM_BRIGHTNESS } from '../../helpers/mobilePlayerAdjustments'
@@ -3663,6 +3634,7 @@ const videoLayoutReady = ref(false)
 const NO_ANNOTATIONS = Object.freeze([])
 let annotationCurrentTime = 0
 const activeAnnotations = shallowRef(NO_ANNOTATIONS)
+const annotationsHidden = ref(false)
 
 function updateActiveAnnotations() {
   const time = annotationCurrentTime
@@ -3679,6 +3651,37 @@ watch(() => props.annotations, updateActiveAnnotations, { immediate: true })
 const shownAnnotations = computed(() =>
   showEndedScreen.value || audioPlayerMode.value ? NO_ANNOTATIONS : activeAnnotations.value)
 const annotationVideoAspectRatio = ref(null)
+
+// End cards and the ended screen mount their images when they appear, so load
+// them shortly before instead of showing placeholders first.
+const END_SCREEN_PRELOAD_SECONDS = 15
+const endScreenImages = createImagePreloader(() => store.getters.getUseDataSaverThumbnails)
+watch([() => props.videoId, () => props.externalUrl], endScreenImages.clear)
+onBeforeUnmount(endScreenImages.clear)
+
+/** @param {number} time */
+function preloadEndScreenImages(time) {
+  if (audioPlayerMode.value) return
+  if (!props.hideAnnotations && !annotationsHidden.value) {
+    for (const annotation of props.annotations) {
+      if (time >= annotation.startTime - END_SCREEN_PRELOAD_SECONDS && time <= annotation.endTime) {
+        endScreenImages.preload(annotation.thumbnail)
+      }
+    }
+  }
+  // With autoplay, the ended screen only shows after canceling the countdown,
+  // so its images load when the countdown starts.
+  const duration = video.value?.duration
+  if (!props.autoplayEnabled && Number.isFinite(duration) && time >= duration - END_SCREEN_PRELOAD_SECONDS) {
+    preloadEndedRecommendations()
+  }
+}
+
+function preloadEndedRecommendations() {
+  if (props.shortsPlayer || audioPlayerMode.value) return
+  for (const recommendation of endedRecommendations.value) endScreenImages.preload(recommendation.thumbnail)
+}
+watch(playbackEnded, ended => { if (ended) preloadEndedRecommendations() })
 
 const hasMultipleAudioTracks = ref(false)
 const isLive = ref(props.isLive)
@@ -4524,12 +4527,10 @@ const videoPlaybackRateInterval = computed(() => {
   return parseFloat(store.getters.getVideoPlaybackRateInterval)
 })
 
-watch([videoPlaybackRateInterval, maxVideoPlaybackRate], ([interval, maximum]) => {
+watch(maxVideoPlaybackRate, (maximum) => {
   configurePlayerControls(() => ui.configure({
     playbackRateSliderMax: maximum,
-    playbackRateSliderMin: interval,
-    playbackRateSliderStep: interval,
-    playbackRates: getPlaybackRatePresets(interval, maximum),
+    playbackRates: getPlaybackRatePresets(maximum),
   }))
 })
 
@@ -4564,6 +4565,15 @@ const screenshotQuality = computed(() => {
 /** @type {import('vue').ComputedRef<boolean>} */
 const videoVolumeMouseScroll = computed(() => {
   return !process.env.IS_CAPACITOR && store.getters.getVideoVolumeMouseScroll
+})
+
+/**
+ * Imported or synced settings aren't range-checked, so keep the step within the slider's range.
+ * @type {import('vue').ComputedRef<number>}
+ */
+const videoVolumeInterval = computed(() => {
+  const interval = store.getters.getVideoVolumeInterval
+  return Number.isFinite(interval) ? Math.min(25, Math.max(1, interval)) : 5
 })
 
 /** @type {import('vue').ComputedRef<boolean>} */
@@ -6186,9 +6196,10 @@ function applyUIConfiguration(firstTime) {
       // A second WebView lock races it and ignores portrait-only fullscreen.
       forceLandscapeOnFullscreen: !(process.env.IS_CAPACITOR && !process.env.IS_IOS),
       playbackRateSliderMax: maxVideoPlaybackRate.value,
-      playbackRateSliderMin: videoPlaybackRateInterval.value,
-      playbackRateSliderStep: videoPlaybackRateInterval.value,
-      playbackRates: getPlaybackRatePresets(videoPlaybackRateInterval.value, maxVideoPlaybackRate.value),
+      // The slider is finer than the interval, which the - and + buttons use.
+      playbackRateSliderMin: PLAYBACK_RATE_SLIDER_MIN,
+      playbackRateSliderStep: PLAYBACK_RATE_SLIDER_STEP,
+      playbackRates: getPlaybackRatePresets(maxVideoPlaybackRate.value),
       tapSeekDistance: defaultSkipInterval.value,
 
       // we have our own ones (shaka-player's ones are quite limited)
@@ -6411,7 +6422,8 @@ function isPlayerSurfaceTarget(target) {
 const mobileAdjustments = createMobilePlayerAdjustments({
   // iOS sets the device brightness, which has no override to hand back.
   systemBrightness: !process.env.IS_IOS,
-  getPlaybackRateOptions: () => ({ maximum: maxVideoPlaybackRate.value, step: videoPlaybackRateInterval.value }),
+  // Swipes adjust the speed like the slider.
+  getPlaybackRateOptions: () => ({ maximum: maxVideoPlaybackRate.value, step: PLAYBACK_RATE_SLIDER_STEP }),
   async read(action) {
     if (action === 'speed') {
       cancelTemporaryPlaybackRateHolds()
@@ -6537,6 +6549,8 @@ const {
   adjustments: mobileAdjustments,
   miniPlayerDrag: {
     canDismiss: () => mobileMiniBarCanDismiss.value && !mobileMiniBarControlsDisabled.value,
+    canSkip: direction => (direction > 0 ? props.canSkipNext : props.canSkipPrevious) && !mobileMiniBarControlsDisabled.value,
+    skip: direction => emit(direction > 0 ? 'skip-to-next' : 'skip-to-prev'),
     dismiss: () => dismissCrossTabMiniPlayer(),
     dismissDuration: () => isReducedMotionEnabled() ? 0 : 140 / getAnimationSpeedMultiplier(store.getters.getAnimationSpeed),
     begin: (restoring, startTime) => beginScrollMiniPlayerDrag(restoring, startTime),
@@ -8411,6 +8425,7 @@ function handleTimeupdate() {
     sponsorBlockCurrentTime.value = currentTime
     annotationCurrentTime = currentTime
     updateActiveAnnotations()
+    preloadEndScreenImages(currentTime)
     updateHiddenShortsSeekBar(currentTime)
     updateSecondaryCaptionText()
 
@@ -8543,9 +8558,8 @@ function updateAnnotationVideoAspectRatio() {
 const {
   scrollMiniPlayerDragStyle,
   mobileMiniBar,
-  compactMobileMiniPlayer,
-  mobileMiniBarExpanded,
-  mobileMiniBarCollapsed,
+  phoneMiniPlayerControls,
+  mobileMiniBarSingleRow,
   mobileMiniBarCanDismiss,
   mobileMiniBarOverlayStyle,
   mobileMiniBarProgress,
@@ -8646,8 +8660,63 @@ const {
 // The page reserves room below its content for the bar (mirrors the template's classes).
 const mobileMiniBarShown = computed(() => mobileMiniBar.value && (scrollMiniPlayerActive.value || scrollMiniPlayerAnimating.value))
 useRootClass('appMiniBar', mobileMiniBarShown)
-useRootClass('appMiniBarCompact', () => mobileMiniBarShown.value && compactMobileMiniPlayer.value && !scrollMiniPlayerDismissed.value)
-useRootClass('appMiniBarCollapsed', () => mobileMiniBarShown.value && mobileMiniBarCollapsed.value)
+useRootClass('appMiniBarSingleRow', () => mobileMiniBarShown.value && mobileMiniBarSingleRow.value)
+
+const floatingMiniPlayerControls = computed(() => store.getters.getFloatingMiniPlayerControls)
+const MINI_PLAYER_BUTTONS = Object.fromEntries(MINI_PLAYER_BUTTON_DEFINITIONS.map(button => [button.id, button]))
+// Seeking needs a seekable stream; the other buttons only need the mini player to be at rest.
+const MINI_PLAYER_SEEK_BUTTONS = new Set(['rewind', 'forward'])
+
+/**
+ * The playback buttons of a mini player in their saved order, without skip
+ * buttons that have no video to skip to.
+ * @param {string[]} controls
+ */
+function getAvailableMiniPlayerButtons(controls) {
+  return getMiniPlayerButtons(controls)
+    .filter(id => (id !== 'previous' || props.canSkipPrevious) && (id !== 'next' || props.canSkipNext))
+}
+
+// A ref inside the button groups' v-for would collect an array.
+function setScrollMiniVolumeTrack(element) {
+  scrollMiniVolumeTrack.value = element
+}
+
+// The floating mini player centers play/pause between the buttons before and after it.
+const floatingMiniPlayerButtonGroups = computed(() => {
+  const buttons = getAvailableMiniPlayerButtons(floatingMiniPlayerControls.value)
+  const center = buttons.indexOf('playPause')
+  return [
+    { id: 'start', controls: buttons.slice(0, center) },
+    { id: 'center', controls: ['playPause'] },
+    { id: 'end', controls: buttons.slice(center + 1) },
+  ]
+})
+const phoneMiniPlayerButtons = computed(() => getAvailableMiniPlayerButtons(phoneMiniPlayerControls.value))
+
+/** @param {string} control a mini player button other than play/pause */
+function getMiniPlayerButtonLabel(control) {
+  // eslint-disable-next-line @intlify/vue-i18n/no-dynamic-keys
+  return t(MINI_PLAYER_BUTTONS[control].labelKey)
+}
+
+/** @param {string} control a mini player button other than play/pause */
+function runMiniPlayerButton(control) {
+  switch (control) {
+    case 'previous':
+      emit('skip-to-prev')
+      break
+    case 'next':
+      emit('skip-to-next')
+      break
+    case 'rewind':
+      seekBySeconds(-10, false, false, false)
+      break
+    case 'forward':
+      seekBySeconds(10, false, false, false)
+      break
+  }
+}
 
 const mobileMiniBarControlsDisabled = computed(() => Boolean(scrollMiniPlayerDragStyle.value || scrollMiniPlayerAnimating.value || mobileMiniPlayerDismissSettling.value))
 const mobileMiniBarSeekDisabled = computed(() => mobileMiniBarControlsDisabled.value || !hasLoaded.value || !seekingIsPossible.value || !mobileMiniBarHasSeekRange.value)
@@ -10070,12 +10139,14 @@ function registerAudioTrackSelection() {
   /** @implements {shaka.extern.IUIElement.Factory} */
   class AudioTrackSelectionFactory {
     create(rootElement, controls) {
-      return new AudioTrackSelection(events, rootElement, controls)
+      return new AudioTrackSelection(rootElement, controls)
     }
   }
 
-  registerOwnElement(shakaControls, 'ft_audio_tracks', new AudioTrackSelectionFactory())
-  registerOwnElement(shakaOverflowMenu, 'ft_audio_tracks', new AudioTrackSelectionFactory())
+  const audioTrackSelectionFactory = new AudioTrackSelectionFactory()
+
+  registerOwnElement(shakaControls, 'ft_audio_tracks', audioTrackSelectionFactory)
+  registerOwnElement(shakaOverflowMenu, 'ft_audio_tracks', audioTrackSelectionFactory)
 }
 
 function registerQualitySelection() {
@@ -10086,8 +10157,10 @@ function registerQualitySelection() {
     }
   }
 
-  registerOwnElement(shakaControls, 'quality', new QualitySelectionFactory())
-  registerOwnElement(shakaOverflowMenu, 'quality', new QualitySelectionFactory())
+  const qualitySelectionFactory = new QualitySelectionFactory()
+
+  registerOwnElement(shakaControls, 'quality', qualitySelectionFactory)
+  registerOwnElement(shakaOverflowMenu, 'quality', qualitySelectionFactory)
 }
 
 function registerCaptionSelection() {
@@ -10139,8 +10212,10 @@ function registerCaptionSelection() {
     }
   }
 
-  registerOwnElement(shakaControls, 'captions', new CaptionSelectionFactory())
-  registerOwnElement(shakaOverflowMenu, 'captions', new CaptionSelectionFactory())
+  const captionSelectionFactory = new CaptionSelectionFactory()
+
+  registerOwnElement(shakaControls, 'captions', captionSelectionFactory)
+  registerOwnElement(shakaOverflowMenu, 'captions', captionSelectionFactory)
 
   /** @implements {shaka.extern.IUIElement.Factory} */
   class CaptionStyleResetButtonFactory {
@@ -10150,8 +10225,10 @@ function registerCaptionSelection() {
   }
 
   // Shaka's reset would restore its own defaults, which don't keep the position
-  registerOwnElement(shakaControls, 'captions-style-reset', new CaptionStyleResetButtonFactory())
-  registerOwnElement(shakaOverflowMenu, 'captions-style-reset', new CaptionStyleResetButtonFactory())
+  const captionStyleResetButtonFactory = new CaptionStyleResetButtonFactory()
+
+  registerOwnElement(shakaControls, 'captions-style-reset', captionStyleResetButtonFactory)
+  registerOwnElement(shakaOverflowMenu, 'captions-style-reset', captionStyleResetButtonFactory)
 
   /** @implements {shaka.extern.IUIElement.Factory} */
   class CaptionStyleSliderFactory {
@@ -10170,8 +10247,10 @@ function registerCaptionSelection() {
     ['captions-size', CAPTION_FONT_SIZE_SLIDER],
     ['captions-background-opacity', CAPTION_BACKGROUND_OPACITY_SLIDER],
   ]) {
-    registerOwnElement(shakaControls, name, new CaptionStyleSliderFactory(options))
-    registerOwnElement(shakaOverflowMenu, name, new CaptionStyleSliderFactory(options))
+    const captionStyleSliderFactory = new CaptionStyleSliderFactory(options)
+
+    registerOwnElement(shakaControls, name, captionStyleSliderFactory)
+    registerOwnElement(shakaOverflowMenu, name, captionStyleSliderFactory)
   }
 }
 
@@ -10610,6 +10689,11 @@ function handleFullscreenDockMouseMove(event) {
   container.value?.classList.remove('no-cursor')
 }
 
+// A Short already fills a phone held upright. One that is still in the
+// fullscreen it entered in landscape keeps the button to leave it.
+const showShortsFullscreenButton = computed(() =>
+  !process.env.IS_CAPACITOR || !props.shortsPhonePanels || isFullscreen.value)
+
 function toggleShortsFullscreen() {
   togglePlayerFullScreen()
 }
@@ -10667,8 +10751,10 @@ function registerChapterOverlayButton() {
     }
   }
 
-  registerOwnElement(shakaControls, 'ft_chapters', new ChapterOverlayButtonFactory())
-  registerOwnElement(shakaOverflowMenu, 'ft_chapters', new ChapterOverlayButtonFactory())
+  const chapterOverlayButtonFactory = new ChapterOverlayButtonFactory()
+
+  registerOwnElement(shakaControls, 'ft_chapters', chapterOverlayButtonFactory)
+  registerOwnElement(shakaOverflowMenu, 'ft_chapters', chapterOverlayButtonFactory)
 }
 
 /** @type {Map<string, { change: object, cancelled: boolean }>} */
@@ -11128,8 +11214,10 @@ function registerAutoplayToggle() {
     }
   }
 
-  registerOwnElement(shakaControls, 'ft_autoplay_toggle', new AutoplayToggleFactory())
-  registerOwnElement(shakaOverflowMenu, 'ft_autoplay_toggle', new AutoplayToggleFactory())
+  const autoplayToggleFactory = new AutoplayToggleFactory()
+
+  registerOwnElement(shakaControls, 'ft_autoplay_toggle', autoplayToggleFactory)
+  registerOwnElement(shakaOverflowMenu, 'ft_autoplay_toggle', autoplayToggleFactory)
 }
 
 function registerTheatreModeButton() {
@@ -11146,8 +11234,10 @@ function registerTheatreModeButton() {
     }
   }
 
-  registerOwnElement(shakaControls, 'ft_theatre_mode', new TheatreModeButtonFactory())
-  registerOwnElement(shakaOverflowMenu, 'ft_theatre_mode', new TheatreModeButtonFactory())
+  const theatreModeButtonFactory = new TheatreModeButtonFactory()
+
+  registerOwnElement(shakaControls, 'ft_theatre_mode', theatreModeButtonFactory)
+  registerOwnElement(shakaOverflowMenu, 'ft_theatre_mode', theatreModeButtonFactory)
 }
 
 function registerFullWindowButton() {
@@ -11245,8 +11335,10 @@ function registerFullWindowButton() {
     }
   }
 
-  registerOwnElement(shakaControls, 'ft_full_window', new FullWindowButtonFactory())
-  registerOwnElement(shakaOverflowMenu, 'ft_full_window', new FullWindowButtonFactory())
+  const fullWindowButtonFactory = new FullWindowButtonFactory()
+
+  registerOwnElement(shakaControls, 'ft_full_window', fullWindowButtonFactory)
+  registerOwnElement(shakaOverflowMenu, 'ft_full_window', fullWindowButtonFactory)
 }
 
 function registerAndroidPictureInPictureButton() {
@@ -11474,8 +11566,10 @@ function registerLegacyQualityControls() {
     }
   }
 
-  registerOwnElement(shakaControls, 'ft_legacy_quality', new LegacyQualitySelectionFactory())
-  registerOwnElement(shakaOverflowMenu, 'ft_legacy_quality', new LegacyQualitySelectionFactory())
+  const legacyQualitySelectionFactory = new LegacyQualitySelectionFactory()
+
+  registerOwnElement(shakaControls, 'ft_legacy_quality', legacyQualitySelectionFactory)
+  registerOwnElement(shakaOverflowMenu, 'ft_legacy_quality', legacyQualitySelectionFactory)
 }
 
 function registerStatsButton() {
@@ -11936,9 +12030,12 @@ function registerContextMenuButtons() {
   registerOwnElement(shakaContextMenu, 'ft_copy_youtube_video_url_at_current_time', new CopyVideoUrlButtonFactory('youtube', true))
   registerOwnElement(shakaContextMenu, 'ft_copy_invidious_video_url', new CopyVideoUrlButtonFactory('invidious', false))
   registerOwnElement(shakaContextMenu, 'ft_copy_invidious_video_url_at_current_time', new CopyVideoUrlButtonFactory('invidious', true))
-  registerOwnElement(shakaContextMenu, 'ft_loop', new LoopButtonFactory())
-  registerOwnElement(shakaOverflowMenu, 'ft_loop', new LoopButtonFactory())
-  registerOwnElement(shakaControls, 'ft_loop', new LoopButtonFactory())
+
+  const loopButtonFactory = new LoopButtonFactory()
+
+  registerOwnElement(shakaContextMenu, 'ft_loop', loopButtonFactory)
+  registerOwnElement(shakaOverflowMenu, 'ft_loop', loopButtonFactory)
+  registerOwnElement(shakaControls, 'ft_loop', loopButtonFactory)
 }
 
 function registerScreenshotButton() {
@@ -11955,8 +12052,10 @@ function registerScreenshotButton() {
     }
   }
 
-  registerOwnElement(shakaControls, 'ft_screenshot', new ScreenshotButtonFactory())
-  registerOwnElement(shakaOverflowMenu, 'ft_screenshot', new ScreenshotButtonFactory())
+  const screenshotButtonFactory = new ScreenshotButtonFactory()
+
+  registerOwnElement(shakaControls, 'ft_screenshot', screenshotButtonFactory)
+  registerOwnElement(shakaOverflowMenu, 'ft_screenshot', screenshotButtonFactory)
 }
 
 function registerTimestampNoteButton() {
@@ -11973,8 +12072,10 @@ function registerTimestampNoteButton() {
     }
   }
 
-  registerOwnElement(shakaControls, 'ft_timestamp_note', new TimestampNoteButtonFactory())
-  registerOwnElement(shakaOverflowMenu, 'ft_timestamp_note', new TimestampNoteButtonFactory())
+  const timestampNoteButtonFactory = new TimestampNoteButtonFactory()
+
+  registerOwnElement(shakaControls, 'ft_timestamp_note', timestampNoteButtonFactory)
+  registerOwnElement(shakaOverflowMenu, 'ft_timestamp_note', timestampNoteButtonFactory)
 }
 
 function registerTimestampMarkerButton() {
@@ -11991,8 +12092,10 @@ function registerTimestampMarkerButton() {
     }
   }
 
-  registerOwnElement(shakaControls, 'ft_timestamp_marker', new TimestampMarkerButtonFactory())
-  registerOwnElement(shakaOverflowMenu, 'ft_timestamp_marker', new TimestampMarkerButtonFactory())
+  const timestampMarkerButtonFactory = new TimestampMarkerButtonFactory()
+
+  registerOwnElement(shakaControls, 'ft_timestamp_marker', timestampMarkerButtonFactory)
+  registerOwnElement(shakaOverflowMenu, 'ft_timestamp_marker', timestampMarkerButtonFactory)
 }
 
 function registerSponsorBlockSubmissionButtons() {
@@ -12087,9 +12190,11 @@ function registerSkipButtons() {
     }
   }
 
-  registerOwnElement(shakaControls, 'ft_skip_next', new SkipNextButtonFactory())
-  registerOwnBigElement('ft_skip_next', new SkipNextButtonFactory())
-  registerOwnElement(shakaOverflowMenu, 'ft_skip_next', new SkipNextButtonFactory())
+  const skipNextButtonFactory = new SkipNextButtonFactory()
+
+  registerOwnElement(shakaControls, 'ft_skip_next', skipNextButtonFactory)
+  registerOwnBigElement('ft_skip_next', skipNextButtonFactory)
+  registerOwnElement(shakaOverflowMenu, 'ft_skip_next', skipNextButtonFactory)
 
   // skip to previous video button
   events.addEventListener('previousVideo', () => {
@@ -12102,9 +12207,11 @@ function registerSkipButtons() {
     }
   }
 
-  registerOwnElement(shakaControls, 'ft_skip_previous', new SkipPreviousButtonFactory())
-  registerOwnBigElement('ft_skip_previous', new SkipPreviousButtonFactory())
-  registerOwnElement(shakaOverflowMenu, 'ft_skip_previous', new SkipPreviousButtonFactory())
+  const skipPreviousButtonFactory = new SkipPreviousButtonFactory()
+
+  registerOwnElement(shakaControls, 'ft_skip_previous', skipPreviousButtonFactory)
+  registerOwnBigElement('ft_skip_previous', skipPreviousButtonFactory)
+  registerOwnElement(shakaOverflowMenu, 'ft_skip_previous', skipPreviousButtonFactory)
 }
 
 function registerPlaybackAdjustedTime() {
@@ -12208,23 +12315,20 @@ function cleanUpCustomPlayerControls() {
 // #region mouse and keyboard helpers
 
 /**
- * @param {number} step
+ * Changes the volume by the Volume Steps setting.
+ * @param {1 | -1} direction
  */
-function changeVolume(step) {
-  const volumeBar = container.value.querySelector('.shaka-volume-bar')
+function changeVolume(direction) {
+  const video_ = video.value
 
-  const oldValue = parseFloat(volumeBar.value)
-  const newValue = oldValue + (step * 100)
+  const oldValue = video_.muted ? 0 : video_.volume * 100
+  const newValue = oldValue + (direction * videoVolumeInterval.value)
 
-  if (newValue < 0) {
-    volumeBar.value = 0
-  } else if (newValue > 100) {
-    volumeBar.value = 100
-  } else {
-    volumeBar.value = newValue
+  // Like dragging shaka-player's volume bar. The phone layout has no volume bar.
+  video_.volume = Math.min(100, Math.max(0, newValue)) / 100
+  if (video_.volume > 0) {
+    video_.muted = false
   }
-
-  volumeBar.dispatchEvent(new Event('input', { bubbles: true, cancelable: true }))
 
   let messageIcon
   if (newValue <= 0) {
@@ -12466,9 +12570,9 @@ function mouseScrollVolume(event) {
 
   if (!video_.muted) {
     if ((event.deltaY < 0 || event.deltaX > 0)) {
-      changeVolume(0.05)
+      changeVolume(1)
     } else if ((event.deltaY > 0 || event.deltaX < 0)) {
-      changeVolume(-0.05)
+      changeVolume(-1)
     }
   }
 }
@@ -13037,12 +13141,12 @@ async function keyboardShortcutHandler(event) {
     case matches(KeyboardShortcuts.VIDEO_PLAYER.GENERAL.VOLUME_UP):
       // Increase volume
       event.preventDefault()
-      changeVolume(0.05)
+      changeVolume(1)
       break
     case matches(KeyboardShortcuts.VIDEO_PLAYER.GENERAL.VOLUME_DOWN):
       // Decrease Volume
       event.preventDefault()
-      changeVolume(-0.05)
+      changeVolume(-1)
       break
     case matches(KeyboardShortcuts.VIDEO_PLAYER.PLAYBACK.LAST_CHAPTER):
       if (navigateChapters('previous') !== null) {
@@ -13192,7 +13296,7 @@ async function keyboardShortcutHandler(event) {
       event.preventDefault()
       if (!event.repeat) addTimestampMarker()
       break
-    case props.playlistVideoData != null && !store.getters.isAnyPromptOpen &&
+    case showFullscreenPlaylistAction.value && props.playlistVideoData != null && !store.getters.isAnyPromptOpen &&
       matches(KeyboardShortcuts.VIDEO_PLAYER.GENERAL.OPEN_ADD_TO_PLAYLIST):
       event.preventDefault()
       if (!event.repeat) {
@@ -13730,7 +13834,10 @@ function handlePlaybackRateMenuClick(event) {
     return
   }
 
-  if (!isPlaybackRateRestoreQueued()) {
+  const isPreset = button.classList.contains('shaka-playback-rate-preset-btn')
+  // Shaka's - and + buttons move by the slider's step, which is finer than the
+  // interval they use here, like the keyboard shortcuts.
+  if (isPreset && !isPlaybackRateRestoreQueued()) {
     handlePlayerMenuPlaybackRateSelected()
     return
   }
@@ -13738,7 +13845,7 @@ function handlePlaybackRateMenuClick(event) {
   event.preventDefault()
   event.stopPropagation()
 
-  if (button.classList.contains('shaka-playback-rate-preset-btn')) {
+  if (isPreset) {
     const rate = normalizePlaybackRate(Number.parseFloat(button.dataset.rate))
     if (rate !== null) {
       setPlaybackRate(rate)
@@ -14443,6 +14550,50 @@ watch(hasLoaded, () => {
   }
 }, { once: true })
 
+/** @type {WeakMap<shaka.Player, { depth: number }>} */
+const tracksChangedBatches = new WeakMap()
+
+/**
+ * Coalesces the player's trackschanged events while `work` runs into one per
+ * task. Shaka dispatches one for each added caption track, and each rebuilds
+ * the caption, quality and audio menus, which kept videos with many captions
+ * from requesting their first segments for hundreds of milliseconds.
+ * @template T
+ * @param {shaka.Player} target
+ * @param {() => Promise<T>} work
+ * @returns {Promise<T>}
+ */
+async function coalesceTracksChanged(target, work) {
+  let batch = tracksChangedBatches.get(target)
+  if (!batch) {
+    batch = { depth: 0 }
+    tracksChangedBatches.set(target, batch)
+    const dispatch = target.dispatchEvent
+    let pending = false
+    target.dispatchEvent = event => {
+      if (event.type !== 'trackschanged') return dispatch.call(target, event)
+      if (!pending) {
+        pending = true
+        setTimeout(() => {
+          pending = false
+          dispatch.call(target, event)
+        })
+      }
+      return false
+    }
+  }
+  batch.depth++
+  try {
+    return await work()
+  } finally {
+    if (--batch.depth === 0) {
+      tracksChangedBatches.delete(target)
+      // Uses the prototype's method again
+      delete target.dispatchEvent
+    }
+  }
+}
+
 async function handleLoaded() {
   const loadedPlayer = player
   const generation = ++loadGeneration
@@ -14490,23 +14641,22 @@ async function handleLoaded() {
   // captions supplied by the live manifest instead. SABR already includes
   // the thumbnails, chapters and subtitles in its manifest.
   if (!isLive.value && (!process.env.SUPPORTS_LOCAL_API || props.format === 'legacy' || props.manifestMimeType !== MANIFEST_TYPE_SABR)) {
-    const promises = []
     videoCaptionsGeneration = generation
 
-    for (const caption of props.captions) {
-      promises.push(addVideoCaption(caption))
-    }
+    await coalesceTracksChanged(loadedPlayer, () => {
+      const promises = props.captions.map(addVideoCaption)
 
-    if (!isLive.value && props.storyboardSrc) {
-      promises.push(
-        // Only log the error, as the thumbnails are a nice to have
-        // If an error occurs with them, it's not critical
-        player.addThumbnailsTrack(props.storyboardSrc, 'text/vtt')
-          .catch(error => logShakaError(error, 'addThumbnailsTrack', props.videoId, props.storyboardSrc))
-      )
-    }
+      if (!isLive.value && props.storyboardSrc) {
+        promises.push(
+          // Only log the error, as the thumbnails are a nice to have
+          // If an error occurs with them, it's not critical
+          player.addThumbnailsTrack(props.storyboardSrc, 'text/vtt')
+            .catch(error => logShakaError(error, 'addThumbnailsTrack', props.videoId, props.storyboardSrc))
+        )
+      }
 
-    await Promise.all(promises)
+      return Promise.all(promises)
+    })
 
     // Switching videos while caption tracks were still downloading tears
     // the player down; the rejected track promises are swallowed above.
@@ -15203,6 +15353,34 @@ function suspendForShortsNavigation() {
 }
 
 /**
+ * The frame the video shows, which previews a retained Short while a swipe
+ * brings it back, as its player shows that frame again.
+ * @returns {Promise<Blob | null>} null when the video shows no frame of its own
+ */
+async function captureShortsFrame() {
+  const element = video.value
+  // A zoomed video shows only part of its frame
+  if (!element || element.readyState < HTMLMediaElement.HAVE_CURRENT_DATA || element.videoWidth === 0 ||
+    videoHidden.value || audioPlayerMode.value || useVrMode.value || videoZoom.value !== DEFAULT_VIDEO_ZOOM) return null
+  // The preview fills the player, so more pixels than it shows are wasted
+  const scale = Math.min(1, (container.value?.clientHeight ?? 0) * window.devicePixelRatio / element.videoHeight) || 1
+  const canvas = document.createElement('canvas')
+  canvas.width = Math.round(element.videoWidth * scale)
+  canvas.height = Math.round(element.videoHeight * scale)
+  const context = canvas.getContext('2d')
+  if (!context) return null
+  // The preview shows the frame as the mirrored video does
+  if (mirrorVideo.value) context.setTransform(-1, 0, 0, 1, canvas.width, 0)
+  context.drawImage(element, 0, 0, canvas.width, canvas.height)
+  try {
+    return await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.9))
+  } catch {
+    // Progressive media from another origin taints the canvas
+    return null
+  }
+}
+
+/**
  * Replays a stream error when this retained Short is presented again,
  * after the watch page stopped waiting to recover it.
  * @param {shaka.util.Error} error
@@ -15579,10 +15757,12 @@ defineExpose({
   exitPresentationModes,
 
   isPaused,
+  isPlaybackIntended,
   isInPictureInPicture,
   play,
   pause,
   suspendForShortsNavigation,
+  captureShortsFrame,
   getCurrentTime,
   getLoadStartTime,
   hasEnded,
@@ -15742,7 +15922,7 @@ const defaultShakaElementFactories = new Map([
 // requests. Shaka retries, times out and resumes after reconnecting itself.
 const fetchPlugin = (...args) => withoutNetworkRecovery(() => shaka.net.HttpFetchPlugin.parse(...args))
 const baseHttpsPlugin = process.env.IS_IOS
-  ? createIOSMediaTransport(shaka, registerPlugin('SabrHttp'), fetchPlugin)
+  ? createIOSMediaTransport(shaka, registerPluginOnce('SabrHttp'), fetchPlugin)
   : fetchPlugin
 const { PluginPriority } = shaka.net.NetworkingEngine
 shaka.net.NetworkingEngine.registerScheme('http', fetchPlugin, PluginPriority.APPLICATION, true)

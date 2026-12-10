@@ -531,6 +531,17 @@ Settings:
     Quick Bookmark: "Брзи обележивач"
     Availability Hint: "Радње се приказују само на видео-снимцима на које се односе."
     Disabled: "(онемогућено)"
+  Mini Player Controls:
+    Title: "Мини-плејер"
+    Customize: "Прилагоди мини-плејер"
+    Add Button: "Додај дугме"
+    Play and Pause: "Пусти и паузирај"
+    Video Title: "Наслов видео-снимка"
+    Title and Channel: "Наслов и канал"
+    Desktop Hint: "Дугмад се приказују овим редоследом на дну мини-плејера."
+    Mobile Hint: "Превуците мини-плејер нагоре да бисте се вратили на видео-снимак, или у страну да бисте пустили следећи или претходни видео-снимак."
+    Desktop Mini Player: "Мини-плејер на рачунару"
+    Mobile Mini Player: "Мини-плејер на мобилном"
   Quick Settings:
     Quick Settings: Брза подешавања
     Customize Quick Settings: Прилагоди брза подешавања
@@ -809,7 +820,6 @@ Settings:
       Default: "Подразумевана"
       Comfortable: "Прозрачна"
     Playlist Thumbnail Size: "Величина сличица плејлисте"
-    Compact Mobile Mini Player: "Компактни мобилни мини-плејер"
     Always Show Mobile Search Bar: "Увек приказуј траку за претрагу на телефону"
     Frosted Glass Player UI: "Интерфејс плејера са ефектом мат стакла"
     Move Downloads to App Header: Премести преузимања у заглавље апликације
@@ -996,6 +1006,7 @@ Settings:
       Dim Only: "Само затамни"
     Click Scrollbar Track to Scroll: "Померање кликом на траку за померање"
   Player Settings:
+    Video Volume Interval: "Кораци јачине звука"
     Rewind on Resume: "Премотај уназад при наставку"
     Minimum Pause Before Rewinding: "Минимална пауза пре премотавања"
     Mono Audio: 'Моно звук'
@@ -2201,6 +2212,9 @@ Video:
   Stream Uptime: Време преноса
   RegionRestricted: 'Овај видео снимак није доступан у вашој земљи.'
   RegionRestrictedAvailableIn: 'Овај видео снимак није доступан у вашој земљи. Доступан је само у следећим земљама: {countries}.'
+  PaidContent: 'За гледање овог видео-снимка потребно је платити.'
+  PaidContentRegionRestricted: 'За гледање овог видео-снимка потребно је платити, а YouTube га не нуди у вашој земљи.'
+  PaidContentAvailableIn: 'За гледање овог видео-снимка потребно је платити, а YouTube га нуди само у следећим земљама: {countries}.'
   Live videos cannot be marked as watched: 'Преноси уживо и предстојећи видео снимци могу се означити као одгледани тек када се заврше'
   Play in Background: "Репродукуј у позадини"
   Info panel source: 'Извор: {source}'
@@ -2412,8 +2426,6 @@ Video:
     Hide: Сакриј
     Show: Прикажи
     Scroll Mini Player:
-      Collapse Controls: "Скупи контроле"
-      Expand Controls: "Прошири контроле"
       Back to Top: Назад на врх
       Return to Video Tab: Назад на картицу видео-снимка
       Hide: Сакриј мини-плејер
@@ -2924,6 +2936,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Путања до датотеке скрипте која се покреће када се открије блокада IP адресе. OpenTubeX чека да се скрипта заврши, па поново учитава видео-снимак. Ако је резервни начин укључен, скрипта се покреће само ако и он не успе.
   Player Settings:
+    Video Volume Interval: "Колико се јачина звука појача или утиша сваки пут када притиснете тастер са стрелицом нагоре или надоле или скролујете да бисте је променили."
     Rewind on Resume: "Враћа се толико секунди уназад када наставите паузирани видео, како бисте поново видели последње тренутке. Подесите на 0 да бисте искључили."
     Minimum Pause Before Rewinding: "Премотава уназад само ако је видео био паузиран бар толико дуго. Подесите на 0 за премотавање после сваке паузе."
     Normalize Loudness: 'Утишава видео снимке који су гласнији од већине, да јачина звука не би скакала између снимака. Тихи снимци задржавају своју јачину звука. Ради само за снимке учитане преко локалног API-ја.'
@@ -3210,6 +3223,36 @@ Downloads:
   Folder Required: Изаберите фасциклу за преузимање да бисте омогућили преузимања.
   System Downloads Folder: Системска фасцикла за преузимања
   Processing: Обрада…
+  Activity:
+    Setting Up Tools: 'Подешавање yt-dlp и FFmpeg…'
+    Fetching Info: 'Преузимање података о видеу…'
+    Solving Challenge: 'Решавање YouTube изазова…'
+    Retrying: 'Поновни покушај након грешке (покушај {attempt})…'
+    Waiting: 'Чекање {seconds} секунду… | Чекање {seconds} секунде… | Чекање {seconds} секунди…'
+    Downloading Video: 'Преузимање видеа'
+    Downloading Audio: 'Преузимање звука'
+    Merging: 'Спајање видеа и звука…'
+    Converting Audio: 'Претварање звука…'
+    Converting Video: 'Претварање видеа…'
+    Embedding Subtitles: 'Уграђивање титлова…'
+    Embedding Cover Art: 'Уграђивање омота…'
+    Adding Metadata: 'Додавање метаподатака…'
+    Fetching Segments: 'Преузимање SponsorBlock сегмената…'
+    Removing Segments: 'Уклањање сегмената…'
+    Splitting Chapters: 'Дељење на поглавља…'
+    Converting Subtitles: 'Претварање титлова…'
+    Converting Cover Art: 'Претварање омота…'
+    Joining Files: 'Спајање датотека…'
+    Moving Files: 'Премештање датотека…'
+    Saving: 'Чување у фасциклу за преузимања…'
+    Fixing File: 'Поправљање медијске датотеке…'
+  Log:
+    Show: 'Прикажи yt-dlp дневник'
+    Title: 'yt-dlp дневник'
+    Loading: 'Учитавање дневника…'
+    Empty: 'yt-dlp још ништа није исписао.'
+    Unavailable: 'Овај дневник више није доступан. OpenTubeX чува дневнике само до затварања.'
+    Copied: 'Дневник копиран'
   Queued: На чекању
   Queued Position: На чекању, позиција {position}
   Paused: Паузирано

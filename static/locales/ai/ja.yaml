@@ -521,6 +521,17 @@ Settings:
     Quick Bookmark: "クイックブックマーク"
     Availability Hint: "アクションは、対象となる動画でのみ表示されます。"
     Disabled: "(無効)"
+  Mini Player Controls:
+    Title: "ミニプレーヤー"
+    Customize: "ミニプレーヤーをカスタマイズ"
+    Add Button: "ボタンを追加"
+    Play and Pause: "再生と一時停止"
+    Video Title: "動画のタイトル"
+    Title and Channel: "タイトルとチャンネル"
+    Desktop Hint: "ボタンはミニプレーヤーの下部にこの順序で表示されます。"
+    Mobile Hint: "ミニプレーヤーを上にスワイプすると動画に戻り、左右にスワイプすると次または前の動画を再生します。"
+    Desktop Mini Player: "デスクトップのミニプレーヤー"
+    Mobile Mini Player: "モバイルのミニプレーヤー"
   Quick Settings:
     Quick Settings: クイック設定
     Customize Quick Settings: クイック設定をカスタマイズ
@@ -799,7 +810,6 @@ Settings:
       Default: "デフォルト"
       Comfortable: "ゆったり"
     Playlist Thumbnail Size: "再生リストのサムネイルサイズ"
-    Compact Mobile Mini Player: "モバイルのミニプレーヤーをコンパクトに表示"
     Always Show Mobile Search Bar: "モバイルの検索バーを常に表示"
     Frosted Glass Player UI: "すりガラス風のプレーヤー UI"
     Main Color Theme:
@@ -983,6 +993,7 @@ Settings:
       Dim Only: "暗くするだけ"
     Click Scrollbar Track to Scroll: "スクロールバーのクリックでスクロール"
   Player Settings:
+    Video Volume Interval: "音量の変化幅"
     Rewind on Resume: "再開時に巻き戻す"
     Minimum Pause Before Rewinding: "巻き戻しまでの最小一時停止時間"
     Mono Audio: 'モノラル音声'
@@ -2137,6 +2148,9 @@ Video:
   Stream Uptime: 配信時間
   RegionRestricted: 'この動画はお住まいの国では視聴できません。'
   RegionRestrictedAvailableIn: 'この動画はお住まいの国では視聴できません。視聴できる国：{countries}'
+  PaidContent: 'この動画の視聴には支払いが必要です。'
+  PaidContentRegionRestricted: 'この動画の視聴には支払いが必要ですが、YouTube はお住まいの国でこの動画を提供していません。'
+  PaidContentAvailableIn: 'この動画の視聴には支払いが必要です。YouTube がこの動画を提供しているのは {countries} のみです。'
   Live videos cannot be marked as watched: 'ライブ配信と公開予定の動画は、終了するまで視聴済みにできません'
   Play in Background: "バックグラウンドで再生"
   Info panel source: '出典: {source}'
@@ -2341,8 +2355,6 @@ Video:
     Hide: 非表示
     Show: 表示
     Scroll Mini Player:
-      Collapse Controls: "操作ボタンを折りたたむ"
-      Expand Controls: "操作ボタンを展開"
       Back to Top: 先頭へ戻る
       Return to Video Tab: 動画タブに戻る
       Hide: ミニプレーヤーを非表示
@@ -2840,6 +2852,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: IPブロックを検出したときに実行するスクリプトファイルのパスです。OpenTubeXは処理の完了を待ってから動画を再読み込みします。フォールバックが有効な場合は、フォールバックにも失敗したときだけ実行します。
   Player Settings:
+    Video Volume Interval: "上下の矢印キーを押すか、スクロールして音量を変えるたびに音量が上下する量です。"
     Rewind on Resume: "一時停止した動画を再開するときに、この秒数だけ巻き戻して直前の場面をもう一度見られるようにします。0 にするとオフになります。"
     Minimum Pause Before Rewinding: "この時間以上一時停止していた場合にのみ巻き戻します。0 にすると一時停止のたびに巻き戻します。"
     Normalize Loudness: 'ほとんどの動画より音が大きい動画の音量を下げ、動画間で音量が急に変わらないようにします。音が小さい動画の音量はそのままです。内部 API で読み込んだ動画でのみ機能します。'
@@ -3122,6 +3135,36 @@ Downloads:
   Folder Required: ダウンロードを有効にするにはダウンロードフォルダーを選択してください。
   System Downloads Folder: システムのダウンロードフォルダー
   Processing: 処理中…
+  Activity:
+    Setting Up Tools: 'yt-dlp と FFmpeg をセットアップしています…'
+    Fetching Info: '動画情報を取得しています…'
+    Solving Challenge: 'YouTube のチャレンジを解決しています…'
+    Retrying: 'エラー後に再試行しています（{attempt} 回目）…'
+    Waiting: '{seconds} 秒待機しています…'
+    Downloading Video: '動画をダウンロード中'
+    Downloading Audio: '音声をダウンロード中'
+    Merging: '動画と音声を結合しています…'
+    Converting Audio: '音声を変換しています…'
+    Converting Video: '動画を変換しています…'
+    Embedding Subtitles: '字幕を埋め込んでいます…'
+    Embedding Cover Art: 'カバーアートを埋め込んでいます…'
+    Adding Metadata: 'メタデータを追加しています…'
+    Fetching Segments: 'SponsorBlock セグメントを取得しています…'
+    Removing Segments: 'セグメントを削除しています…'
+    Splitting Chapters: 'チャプターごとに分割しています…'
+    Converting Subtitles: '字幕を変換しています…'
+    Converting Cover Art: 'カバーアートを変換しています…'
+    Joining Files: 'ファイルを結合しています…'
+    Moving Files: 'ファイルを移動しています…'
+    Saving: 'ダウンロードフォルダーに保存しています…'
+    Fixing File: 'メディアファイルを修復しています…'
+  Log:
+    Show: 'yt-dlp ログを表示'
+    Title: 'yt-dlp ログ'
+    Loading: 'ログを読み込んでいます…'
+    Empty: 'yt-dlp はまだ何も出力していません。'
+    Unavailable: 'このログは利用できなくなりました。OpenTubeX はログを終了時まで保持します。'
+    Copied: 'ログをコピーしました'
   Queued: 待機中
   Queued Position: 待機中、{position}番目
   Paused: 一時停止中

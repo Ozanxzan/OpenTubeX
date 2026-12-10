@@ -696,6 +696,17 @@ Settings:
     Quick Bookmark: Vinnige boekmerk
     Availability Hint: "Aksies verskyn net by video’s waarop hulle van toepassing is."
     Disabled: "(gedeaktiveer)"
+  Mini Player Controls:
+    Title: Minispeler
+    Customize: Pas minispeler aan
+    Add Button: Voeg knoppie by
+    Play and Pause: Speel en pouseer
+    Video Title: Videotitel
+    Title and Channel: Titel en kanaal
+    Desktop Hint: Die knoppies verskyn in hierdie volgorde onderaan die minispeler.
+    Mobile Hint: Swiep die minispeler op om na die video terug te keer, of sywaarts om die volgende of vorige video te speel.
+    Desktop Mini Player: Rekenaar-minispeler
+    Mobile Mini Player: Mobiele minispeler
   Quick Settings:
     Quick Settings: Vinnige instellings
     Customize Quick Settings: Pas vinnige instellings aan
@@ -972,7 +983,6 @@ Settings:
       Tab Loading Indicator: Laaistyl van oortjies
       Bar: Balk
       Dot: Kolletjie (klassiek)
-    Compact Mobile Mini Player: Kompakte mobiele minispeler
     Always Show Mobile Search Bar: Wys altyd die mobiele soekbalk
     Move Downloads to App Header: Skuif aflaaie na die toepkopstuk
     Move Settings to App Header: Skuif instellings na die toepkopstuk
@@ -1166,6 +1176,7 @@ Settings:
       Dim Only: "Slegs verdonker"
     Click Scrollbar Track to Scroll: "Klik op skuifbalk om te blaai"
   Player Settings:
+    Video Volume Interval: "Volumestappe"
     Rewind on Resume: "Spoel terug wanneer hervat word"
     Minimum Pause Before Rewinding: "Minimum pouse voor terugspoel"
     Sections:
@@ -2387,6 +2398,9 @@ Video:
   Stream Uptime: Looptyd
   RegionRestricted: 'Hierdie video is nie in jou land beskikbaar nie.'
   RegionRestrictedAvailableIn: 'Hierdie video is nie in jou land beskikbaar nie. Dit is slegs beskikbaar in {countries}.'
+  PaidContent: 'Jy moet betaal om hierdie video te kyk.'
+  PaidContentRegionRestricted: 'Jy moet betaal om hierdie video te kyk, en YouTube bied dit nie in jou land aan nie.'
+  PaidContentAvailableIn: 'Jy moet betaal om hierdie video te kyk, en YouTube bied dit slegs in {countries} aan.'
   Live videos cannot be marked as watched: 'Regstreekse uitsendings en komende video''s kan eers as gekyk gemerk word wanneer hulle verby is'
   Play in Background: "Speel in die agtergrond"
   Mark As Fully Watched: Merk as volledig gekyk
@@ -2641,8 +2655,6 @@ Video:
     Hide: Versteek
     Show: Wys
     Scroll Mini Player:
-      Collapse Controls: Vou kontroles in
-      Expand Controls: Vou kontroles uit
       Back to Top: Terug na bo
       Return to Video Tab: Keer terug na video-oortjie
       Hide: Versteek minispeler
@@ -3115,6 +3127,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Pad na skriplêer wat uitgevoer word wanneer ’n IP-blokkering bespeur word. OpenTubeX wag totdat dit klaar is en herlaai dan die video. As terugval geaktiveer is, loop dit slegs wanneer terugval ook misluk.
   Player Settings:
+    Video Volume Interval: "Hoeveel die volume op of af gaan elke keer as jy die pyltjie-op- of pyltjie-af-sleutel druk of blaai om dit te verander."
     Rewind on Resume: "Spring soveel sekondes terug wanneer jy ’n gepouseerde video hervat, sodat jy die laaste oomblikke weer kan sien. Stel op 0 om dit af te skakel."
     Minimum Pause Before Rewinding: "Spoel net terug wanneer die video ten minste so lank gepouseer was. Stel op 0 om na elke pouse terug te spoel."
     Auto-select Translated Captions: Wanneer geaktiveer, verkies die onderskrifknoppie en C-kortpad ’n outomaties vertaalde snit in die voorkeuronderskriftaal wanneer die video nie ’n ooreenstemmende oorspronklike snit verskaf nie. Vertaalde snitte bly in elk geval in die onderskrifkieslys beskikbaar.
@@ -3414,6 +3427,36 @@ Downloads:
   Folder Required: Kies ’n aflaaivouer om aflaaie te aktiveer.
   System Downloads Folder: Stelsel se Aflaaie-vouer
   Processing: Verwerk…
+  Activity:
+    Setting Up Tools: 'Stel yt-dlp en FFmpeg op…'
+    Fetching Info: 'Video-inligting word gehaal…'
+    Solving Challenge: 'YouTube se uitdaging word opgelos…'
+    Retrying: 'Probeer weer ná ’n fout (poging {attempt})…'
+    Waiting: 'Wag {seconds} sekonde… | Wag {seconds} sekondes…'
+    Downloading Video: 'Laai video af'
+    Downloading Audio: 'Laai oudio af'
+    Merging: 'Voeg video en oudio saam…'
+    Converting Audio: 'Skakel oudio om…'
+    Converting Video: 'Skakel video om…'
+    Embedding Subtitles: 'Bed onderskrifte in…'
+    Embedding Cover Art: 'Bed omslagkuns in…'
+    Adding Metadata: 'Voeg metadata by…'
+    Fetching Segments: 'Haal SponsorBlock-segmente…'
+    Removing Segments: 'Verwyder segmente…'
+    Splitting Chapters: 'Verdeel in hoofstukke…'
+    Converting Subtitles: 'Skakel onderskrifte om…'
+    Converting Cover Art: 'Skakel omslagkuns om…'
+    Joining Files: 'Voeg lêers saam…'
+    Moving Files: 'Skuif lêers…'
+    Saving: 'Stoor in die aflaaivouer…'
+    Fixing File: 'Herstel die medialêer…'
+  Log:
+    Show: 'Wys yt-dlp-logboek'
+    Title: 'yt-dlp-logboek'
+    Loading: 'Laai tans die logboek…'
+    Empty: 'yt-dlp het nog niks uitgevoer nie.'
+    Unavailable: 'Hierdie logboek is nie meer beskikbaar nie. OpenTubeX hou logboeke net totdat dit toemaak.'
+    Copied: 'Logboek gekopieer'
   Queued: In tou
   Queued Position: In tou, posisie {position}
   Waiting for Unmetered Network: Wag vir ’n ongemeterde netwerk

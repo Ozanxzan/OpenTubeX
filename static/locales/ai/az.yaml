@@ -533,6 +533,17 @@ Settings:
     Quick Bookmark: "Sürətli əlfəcin"
     Availability Hint: "Əməliyyatlar yalnız aid olduqları videolarda görünür."
     Disabled: "(deaktiv)"
+  Mini Player Controls:
+    Title: "Kiçik oynadıcı"
+    Customize: "Kiçik oynadıcını fərdiləşdir"
+    Add Button: "Düymə əlavə et"
+    Play and Pause: "Oynat və fasilə ver"
+    Video Title: "Video başlığı"
+    Title and Channel: "Başlıq və kanal"
+    Desktop Hint: "Düymələr kiçik oynadıcının aşağısında bu ardıcıllıqla görünür."
+    Mobile Hint: "Videoya qayıtmaq üçün kiçik oynadıcını yuxarı, növbəti və ya əvvəlki videonu oynatmaq üçün isə yana sürüşdürün."
+    Desktop Mini Player: "Masaüstü kiçik oynadıcı"
+    Mobile Mini Player: "Mobil kiçik oynadıcı"
   Quick Settings:
     Quick Settings: Cəld tənzimləmələr
     Customize Quick Settings: Cəld tənzimləmələri fərdiləşdir
@@ -811,7 +822,6 @@ Settings:
       Default: "Standart"
       Comfortable: "Rahat"
     Playlist Thumbnail Size: "Pleylist miniatürlərinin ölçüsü"
-    Compact Mobile Mini Player: "Yığcam mobil mini pleyer"
     Always Show Mobile Search Bar: "Mobil axtarış çubuğunu həmişə göstər"
     Frosted Glass Player UI: "Buzlu şüşə effektli pleyer interfeysi"
     Move Downloads to App Header: Yükləmələri tətbiqin başlığına köçür
@@ -995,6 +1005,7 @@ Settings:
       Dim Only: "Yalnız qaralt"
     Click Scrollbar Track to Scroll: "Sürüşdürmək üçün sürüşdürmə zolağına klikləyin"
   Player Settings:
+    Video Volume Interval: "Səs səviyyəsi addımları"
     Rewind on Resume: "Davam etdikdə geri çək"
     Minimum Pause Before Rewinding: "Geri çəkməzdən əvvəl minimum fasilə"
     Mono Audio: 'Mono səs'
@@ -2149,6 +2160,9 @@ Video:
   Stream Uptime: Yayım müddəti
   RegionRestricted: 'Bu video ölkənizdə əlçatan deyil.'
   RegionRestrictedAvailableIn: 'Bu video ölkənizdə əlçatan deyil. Yalnız bu ölkələrdə əlçatandır: {countries}.'
+  PaidContent: 'Bu videoya baxmaq üçün ödəniş tələb olunur.'
+  PaidContentRegionRestricted: 'Bu videoya baxmaq üçün ödəniş tələb olunur və YouTube onu ölkənizdə təklif etmir.'
+  PaidContentAvailableIn: 'Bu videoya baxmaq üçün ödəniş tələb olunur və YouTube onu yalnız bu ölkələrdə təklif edir: {countries}.'
   Live videos cannot be marked as watched: 'Canlı yayımlar və gələcək videolar yalnız bitdikdən sonra baxılmış kimi qeyd edilə bilər'
   Play in Background: "Arxa planda oynat"
   Info panel source: 'Mənbə: {source}'
@@ -2362,8 +2376,6 @@ Video:
     Hide: Gizlət
     Show: Göstər
     Scroll Mini Player:
-      Collapse Controls: "İdarəetməni yığ"
-      Expand Controls: "İdarəetməni genişləndir"
       Back to Top: Yuxarı qayıt
       Return to Video Tab: Video vərəqsinə qayıt
       Hide: Kiçik oynadıcını gizlət
@@ -2862,6 +2874,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: IP bloklanması aşkarlandıqda icra ediləcək skript faylının yolu. OpenTubeX onun bitməsini gözləyir, sonra videonu yenidən yükləyir. Ehtiyat mənbəyə keçid aktivdirsə, skript yalnız həmin keçid də uğursuz olduqda icra edilir.
   Player Settings:
+    Video Volume Interval: "Yuxarı və ya Aşağı ox düyməsini hər dəfə basdıqda və ya onu dəyişmək üçün sürüşdürdükdə səs səviyyəsinin nə qədər artıb-azalacağı."
     Rewind on Resume: "Fasilə verilmiş videonu davam etdirdikdə bu qədər saniyə geri qayıdır ki, son anları yenidən görə biləsiniz. Söndürmək üçün 0 təyin edin."
     Minimum Pause Before Rewinding: "Yalnız video ən azı bu qədər fasilədə olduqda geri çəkir. Hər fasilədən sonra geri çəkmək üçün 0 təyin edin."
     Normalize Loudness: 'Əksəriyyətindən yüksək səsli videoların səsini azaldır ki, videolar arasında səs səviyyəsi kəskin dəyişməsin. Sakit videolar öz səs səviyyəsini saxlayır. Yalnız Yerli API ilə yüklənən videolarda işləyir.'
@@ -3144,6 +3157,36 @@ Downloads:
   Folder Required: Endirmələri aktivləşdirmək üçün endirmə qovluğu seçin.
   System Downloads Folder: Sistemin Yükləmələr qovluğu
   Processing: Emal edilir…
+  Activity:
+    Setting Up Tools: 'yt-dlp və FFmpeg hazırlanır…'
+    Fetching Info: 'Video məlumatı alınır…'
+    Solving Challenge: 'YouTube-un tapşırığı həll edilir…'
+    Retrying: 'Xətadan sonra yenidən sınanır (cəhd {attempt})…'
+    Waiting: '{seconds} saniyə gözlənilir… | {seconds} saniyə gözlənilir…'
+    Downloading Video: 'Video endirilir'
+    Downloading Audio: 'Səs endirilir'
+    Merging: 'Video və səs birləşdirilir…'
+    Converting Audio: 'Səs çevrilir…'
+    Converting Video: 'Video çevrilir…'
+    Embedding Subtitles: 'Titrlər yerləşdirilir…'
+    Embedding Cover Art: 'Üz qabığı yerləşdirilir…'
+    Adding Metadata: 'Metadata əlavə edilir…'
+    Fetching Segments: 'SponsorBlock seqmentləri alınır…'
+    Removing Segments: 'Seqmentlər silinir…'
+    Splitting Chapters: 'Bölümlərə bölünür…'
+    Converting Subtitles: 'Titrlər çevrilir…'
+    Converting Cover Art: 'Üz qabığı çevrilir…'
+    Joining Files: 'Fayllar birləşdirilir…'
+    Moving Files: 'Fayllar köçürülür…'
+    Saving: 'Endirmə qovluğuna saxlanılır…'
+    Fixing File: 'Media faylı düzəldilir…'
+  Log:
+    Show: 'yt-dlp jurnalını göstər'
+    Title: 'yt-dlp jurnalı'
+    Loading: 'Jurnal yüklənir…'
+    Empty: 'yt-dlp hələ heç nə çap etməyib.'
+    Unavailable: 'Bu jurnal artıq əlçatan deyil. OpenTubeX jurnalları yalnız bağlanana qədər saxlayır.'
+    Copied: 'Jurnal kopyalandı'
   Queued: Növbədədir
   Queued Position: Növbədədir, mövqe {position}
   Paused: Dayandırılıb

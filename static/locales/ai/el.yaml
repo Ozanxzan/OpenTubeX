@@ -521,6 +521,17 @@ Settings:
     Quick Bookmark: "Γρήγορος σελιδοδείκτης"
     Availability Hint: "Οι ενέργειες εμφανίζονται μόνο στα βίντεο όπου ισχύουν."
     Disabled: "(απενεργοποιημένο)"
+  Mini Player Controls:
+    Title: "Μίνι πρόγραμμα αναπαραγωγής"
+    Customize: "Προσαρμογή μίνι προγράμματος αναπαραγωγής"
+    Add Button: "Προσθήκη κουμπιού"
+    Play and Pause: "Αναπαραγωγή και παύση"
+    Video Title: "Τίτλος βίντεο"
+    Title and Channel: "Τίτλος και κανάλι"
+    Desktop Hint: "Τα κουμπιά εμφανίζονται με αυτή τη σειρά στο κάτω μέρος του μίνι προγράμματος αναπαραγωγής."
+    Mobile Hint: "Σύρετε το μίνι πρόγραμμα αναπαραγωγής προς τα πάνω για να επιστρέψετε στο βίντεο ή προς τα πλάγια για να παίξετε το επόμενο ή το προηγούμενο βίντεο."
+    Desktop Mini Player: "Μίνι πρόγραμμα αναπαραγωγής υπολογιστή"
+    Mobile Mini Player: "Μίνι πρόγραμμα αναπαραγωγής κινητού"
   Quick Settings:
     Quick Settings: Γρήγορες ρυθμίσεις
     Customize Quick Settings: Προσαρμογή γρήγορων ρυθμίσεων
@@ -799,7 +810,6 @@ Settings:
       Default: "Προεπιλογή"
       Comfortable: "Άνετη"
     Playlist Thumbnail Size: "Μέγεθος μικρογραφιών λίστας αναπαραγωγής"
-    Compact Mobile Mini Player: "Συμπαγής μίνι αναπαραγωγέας κινητού"
     Always Show Mobile Search Bar: "Να εμφανίζεται πάντα η γραμμή αναζήτησης στο κινητό"
     Frosted Glass Player UI: "Διεπαφή προγράμματος αναπαραγωγής με εφέ θαμπού γυαλιού"
     Main Color Theme:
@@ -983,6 +993,7 @@ Settings:
       Dim Only: "Μόνο σκίαση"
     Click Scrollbar Track to Scroll: "Κύλιση με κλικ στη γραμμή κύλισης"
   Player Settings:
+    Video Volume Interval: "Βήματα έντασης"
     Rewind on Resume: "Επαναφορά πίσω κατά τη συνέχιση"
     Minimum Pause Before Rewinding: "Ελάχιστη παύση πριν την επαναφορά πίσω"
     Mono Audio: 'Μονοφωνικός ήχος'
@@ -2150,6 +2161,9 @@ Video:
   Stream Uptime: Χρόνος μετάδοσης
   RegionRestricted: 'Αυτό το βίντεο δεν είναι διαθέσιμο στη χώρα σας.'
   RegionRestrictedAvailableIn: 'Αυτό το βίντεο δεν είναι διαθέσιμο στη χώρα σας. Είναι διαθέσιμο μόνο στις εξής χώρες: {countries}.'
+  PaidContent: 'Η προβολή αυτού του βίντεο απαιτεί πληρωμή.'
+  PaidContentRegionRestricted: 'Η προβολή αυτού του βίντεο απαιτεί πληρωμή και το YouTube δεν το διαθέτει στη χώρα σας.'
+  PaidContentAvailableIn: 'Η προβολή αυτού του βίντεο απαιτεί πληρωμή και το YouTube το διαθέτει μόνο σε: {countries}.'
   Live videos cannot be marked as watched: 'Οι ζωντανές μεταδόσεις και τα επερχόμενα βίντεο μπορούν να επισημανθούν ως προβληθέντα μόνο αφού τελειώσουν'
   Play in Background: "Αναπαραγωγή στο παρασκήνιο"
   Info panel source: 'Πηγή: {source}'
@@ -2357,8 +2371,6 @@ Video:
     Hide: Απόκρυψη
     Show: Εμφάνιση
     Scroll Mini Player:
-      Collapse Controls: "Σύμπτυξη χειριστηρίων"
-      Expand Controls: "Ανάπτυξη χειριστηρίων"
       Back to Top: Επιστροφή στην κορυφή
       Return to Video Tab: Επιστροφή στην καρτέλα βίντεο
       Hide: Απόκρυψη μίνι προγράμματος αναπαραγωγής
@@ -2856,6 +2868,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Διαδρομή του αρχείου δέσμης ενεργειών που θα εκτελείται όταν εντοπίζεται αποκλεισμός IP. Το OpenTubeX περιμένει να ολοκληρωθεί και έπειτα επαναφορτώνει το βίντεο. Αν είναι ενεργοποιημένη η εφεδρική χρήση συστήματος υποστήριξης, εκτελείται μόνο όταν αποτύχει και αυτή.
   Player Settings:
+    Video Volume Interval: "Πόσο αυξάνεται ή μειώνεται η ένταση κάθε φορά που πατάτε το πάνω ή κάτω βέλος ή κάνετε κύλιση για να την αλλάξετε."
     Rewind on Resume: "Πηγαίνει πίσω τόσα δευτερόλεπτα όταν συνεχίζετε ένα βίντεο σε παύση, ώστε να δείτε ξανά τις τελευταίες στιγμές. Ορίστε 0 για απενεργοποίηση."
     Minimum Pause Before Rewinding: "Πηγαίνει πίσω μόνο όταν το βίντεο ήταν σε παύση τουλάχιστον τόσο χρόνο. Ορίστε 0 για επαναφορά μετά από κάθε παύση."
     Normalize Loudness: 'Χαμηλώνει την ένταση των βίντεο που είναι πιο δυνατά από τα περισσότερα, ώστε η ένταση να μην αλλάζει απότομα μεταξύ βίντεο. Τα ήσυχα βίντεο διατηρούν την έντασή τους. Λειτουργεί μόνο για βίντεο που φορτώνονται μέσω του τοπικού API.'
@@ -3138,6 +3151,36 @@ Downloads:
   Folder Required: Επιλέξτε φάκελο λήψεων για να ενεργοποιήσετε τις λήψεις.
   System Downloads Folder: Φάκελος λήψεων συστήματος
   Processing: Επεξεργασία…
+  Activity:
+    Setting Up Tools: 'Ρύθμιση των yt-dlp και FFmpeg…'
+    Fetching Info: 'Λήψη πληροφοριών βίντεο…'
+    Solving Challenge: 'Επίλυση της πρόκλησης του YouTube…'
+    Retrying: 'Νέα προσπάθεια μετά από σφάλμα (προσπάθεια {attempt})…'
+    Waiting: 'Αναμονή {seconds} δευτερόλεπτο… | Αναμονή {seconds} δευτερόλεπτα…'
+    Downloading Video: 'Λήψη βίντεο'
+    Downloading Audio: 'Λήψη ήχου'
+    Merging: 'Συγχώνευση βίντεο και ήχου…'
+    Converting Audio: 'Μετατροπή ήχου…'
+    Converting Video: 'Μετατροπή βίντεο…'
+    Embedding Subtitles: 'Ενσωμάτωση υποτίτλων…'
+    Embedding Cover Art: 'Ενσωμάτωση εξωφύλλου…'
+    Adding Metadata: 'Προσθήκη μεταδεδομένων…'
+    Fetching Segments: 'Λήψη τμημάτων SponsorBlock…'
+    Removing Segments: 'Αφαίρεση τμημάτων…'
+    Splitting Chapters: 'Διαχωρισμός σε κεφάλαια…'
+    Converting Subtitles: 'Μετατροπή υποτίτλων…'
+    Converting Cover Art: 'Μετατροπή εξωφύλλου…'
+    Joining Files: 'Ένωση αρχείων…'
+    Moving Files: 'Μετακίνηση αρχείων…'
+    Saving: 'Αποθήκευση στον φάκελο λήψεων…'
+    Fixing File: 'Επιδιόρθωση του αρχείου πολυμέσων…'
+  Log:
+    Show: 'Εμφάνιση αρχείου καταγραφής του yt-dlp'
+    Title: 'Αρχείο καταγραφής yt-dlp'
+    Loading: 'Φόρτωση αρχείου καταγραφής…'
+    Empty: 'Το yt-dlp δεν έχει εκτυπώσει τίποτα ακόμη.'
+    Unavailable: 'Αυτό το αρχείο καταγραφής δεν είναι πλέον διαθέσιμο. Το OpenTubeX κρατά τα αρχεία καταγραφής μόνο μέχρι να κλείσει.'
+    Copied: 'Το αρχείο καταγραφής αντιγράφηκε'
   Queued: Σε αναμονή
   Queued Position: Σε αναμονή, θέση {position}
   Paused: Σε παύση
