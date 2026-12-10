@@ -71,7 +71,7 @@ const config = createRendererConfig({
           // Files the server serves next to the build: self-hosted.js, which the
           // page loads for the self-hosted build, and _headers for Cloudflare Pages.
           {
-            from: path.join(__dirname, '../public'),
+            from: path.join(__dirname, '../../public'),
             to: outputPath,
             globOptions: { dot: true },
           }
