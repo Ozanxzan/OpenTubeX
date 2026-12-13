@@ -433,6 +433,7 @@ History:
   All Time: Koko ajalta
   Custom: Mukautettu
   History Older Than Days Removed: Yli päivän vanha katseluhistoria on poistettu | Yli {days} päivää vanha katseluhistoria on poistettu
+  Any Date: Mikä tahansa päivä
 Settings:
   Restart Required: 'Uudelleenkäynnistys vaaditaan'
   Experimental Badge: Kokeellinen
@@ -705,7 +706,9 @@ Settings:
       Readable Languages: Kielet, joita osaat lukea
     Playlist View Type:
       Playlist View Type: "Soittolistan asettelu"
-    Show Thumbnail Previews: Näytä pikkukuvien esikatselut
+    Thumbnail Previews: Pikkukuvien esikatselut
+    Animated Previews: Animoidut esikatselut
+    Play Videos: Toista videoita
     Extra Thumbnail Action Button:
       Extra Thumbnail Action Button: "Lisäpainike pikkukuvissa"
       None: Ei mitään
@@ -1513,6 +1516,7 @@ Settings:
     Check Older Videos: Tarkista vanhemmat videot
     Save Channel Data: "Tallenna kanavien tiedot"
     Index Subscribed Channels: Tallenna tilatut kanavat taustalla
+    Index Subscribed Channels Progress: "Kokonaan tallennetut kanavat: {saved}/{total}"
     Notify About Inactive Channels: Ilmoita kanavista, joilla ei ole latauksia
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Piilota katsotut videot hausta ja suosituksista"
@@ -2831,7 +2835,7 @@ Tooltips:
   General Settings:
     Translate Automatically: "Jokainen käännös on pyyntö YouTubelle. Automaattinen kääntäminen lähettää niitä paljon enemmän, mikä tekee todennäköisemmäksi, että YouTube rajoittaa yhteytesi pyyntöjä tilapäisesti."
     Invidious Instance Credentials: 'Tarvitaan vain, jos instanssi pyytää käyttäjänimeä ja salasanaa. Ne tallennetaan vain tälle laitteelle ja lähetetään vain tälle instanssille.'
-    Reply Notifications: "OpenTubeX tarkistaa seuraamiesi kommenttien uudet vastaukset. Se kertoo myös, kun sisällöntuottaja antaa sydämen jollekin kommentillesi. Kommentti pysyy seurattavana, kunnes 30 päivää on kulunut ilman uusia vastauksia, sydämiä tai sitä, että avaat sen. Enintään 50 kommenttia pysyy seurattavana, joten useamman seuraaminen lopettaa pisimpään passiivisina olleiden seuraamisen. Seuraa mitä tahansa kommenttia sen vieressä olevalla kellopainikkeella."
+    Reply Notifications: "OpenTubeX tarkistaa seuraamiesi kommenttien uudet vastaukset. Se kertoo myös, kun sisällöntuottaja antaa sydämen jollekin kommentillesi tai kun jokin niistä saavuttaa 1, 10, 100 tai useamman tykkäyksen. Kommentti pysyy seurattavana, kunnes 30 päivää on kulunut ilman uusia vastauksia, sydämiä, tykkäyksiä tai sitä, että avaat sen. Enintään 50 kommenttia pysyy seurattavana, joten useamman seuraaminen lopettaa pisimpään passiivisina olleiden seuraamisen. Seuraa mitä tahansa kommenttia sen vieressä olevalla kellopainikkeella."
     Built-in Streams: |
       Automaattinen toistaa useimmat videot YouTuben visionOS-asiakasohjelman kautta, joka käynnistyy nopeammin ja tukee automaattista laatua. Suorat lähetykset ja videot, joita se ei voi toistaa, käyttävät SABRia.
       Vain SABR käyttää aina YouTuben verkkoasiakasohjelmaa, joka käynnistyy hitaammin eikä tue automaattista laatua.
@@ -2857,7 +2861,7 @@ Tooltips:
       ”Koko sovelluksessa” näyttää myös kanavien nimet ja kuvaukset niiden alkuperäisellä kielellä.
       Liian monet pyynnöt, kuten videoiden nimien hakeminen luetteloihin, voivat tilapäisesti
       heikentää sovelluksen toimintavarmuutta.
-    Show Thumbnail Previews: Näytä animoitu esikatselu, kun osoitin viedään videon pikkukuvan päälle.
+    Thumbnail Previews: Vie osoitin pikkukuvan päälle nähdäksesi videon esikatselun. Esikatselut ovat äänettömiä eivätkä tallennu katseluhistoriaan.
     Startup Behavior: |
       Valitse, mitä OpenTubeX tekee käynnistyessään.
       Kaikkien välilehtien lataaminen palauttaa kaikki tallennetut välilehdet heti, mutta taustavälilehtien videoita ei toisteta automaattisesti.
@@ -3551,6 +3555,7 @@ YouTube Account:
   Playlist Update Failed: "Soittolistan {playlistName} päivittäminen YouTubessa epäonnistui: {error}"
   "{author} replied to your comment": "{author} vastasi kommenttiisi"
   "{author} hearted your comment": "{author} antoi kommentillesi sydämen"
+  Your comment got {count} likes: "Kommenttisi sai {count} tykkäyksen | Kommenttisi sai {count} tykkäystä"
 Twitch Page:
   Twitch: "Twitch"
   Search: "Hae Twitchistä"
@@ -3709,3 +3714,11 @@ Emote Picker:
   Search Results: 'Hakutulokset'
 Hashtag:
   Load Error: Tämän aihetunnisteen videoita ei voitu ladata.
+Date Picker:
+  Choose Month: Valitse kuukausi ja vuosi
+  Previous Month: Edellinen kuukausi
+  Next Month: Seuraava kuukausi
+  Previous Year: Edellinen vuosi
+  Next Year: Seuraava vuosi
+  Today: Tänään
+  Clear: Tyhjennä

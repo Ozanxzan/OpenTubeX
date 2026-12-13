@@ -433,6 +433,7 @@ History:
   All Time: 全部时间
   Custom: 自定义
   History Older Than Days Removed: 已删除 {days} 天前的观看历史记录
+  Any Date: 任意日期
 Settings:
   Restart Required: '需要重启'
   Experimental Badge: 实验性
@@ -705,7 +706,9 @@ Settings:
       Readable Languages: 您能读懂的语言
     Playlist View Type:
       Playlist View Type: "播放列表布局"
-    Show Thumbnail Previews: 显示缩略图预览
+    Thumbnail Previews: 缩略图预览
+    Animated Previews: 动态预览
+    Play Videos: 播放视频
     Extra Thumbnail Action Button:
       Extra Thumbnail Action Button: "缩略图上的额外按钮"
       None: 无
@@ -1513,6 +1516,7 @@ Settings:
     Check Older Videos: 检查较早的视频
     Save Channel Data: "保存频道数据"
     Index Subscribed Channels: 在后台保存已订阅的频道
+    Index Subscribed Channels Progress: "已完整保存的频道：{saved}/{total}"
     Notify About Inactive Channels: 通知无上传的频道
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "在搜索和推荐中隐藏已观看的视频"
@@ -2822,7 +2826,7 @@ Tooltips:
   General Settings:
     Translate Automatically: "每次翻译都会向 YouTube 发送一个请求。自动翻译会发送多得多的请求，使 YouTube 更有可能暂时限制来自你的网络连接的请求。"
     Invidious Instance Credentials: '仅在实例要求用户名和密码时需要。它们只保存在此设备上，并且只发送到此实例。'
-    Reply Notifications: "OpenTubeX 会检查你关注的评论是否有新回复。创作者为你的评论点爱心时，也会通知你。评论会一直保持关注，直到 30 天内没有新回复、新爱心，你也没有打开过它。最多可同时关注 50 条评论，关注更多时，会取消关注最久没有动静的评论。使用评论旁边的铃铛按钮即可关注任意评论。"
+    Reply Notifications: "OpenTubeX 会检查你关注的评论是否有新回复。创作者为你的评论点爱心，或你的评论获得 1、10、100 个或更多赞时，也会通知你。评论会一直保持关注，直到 30 天内没有新回复、新爱心、新赞，你也没有打开过它。最多可同时关注 50 条评论，关注更多时，会取消关注最久没有动静的评论。使用评论旁边的铃铛按钮即可关注任意评论。"
     Built-in Streams: |
       自动模式通过 YouTube 的 visionOS 客户端播放大多数视频，启动更快并支持自动画质。直播和它无法播放的视频使用 SABR。
       仅 SABR 始终使用 YouTube 的网页客户端，启动较慢且没有自动画质。
@@ -2848,7 +2852,7 @@ Tooltips:
       选择“整个应用”时，频道名称和简介也会以原始语言显示。
       请求过多（例如获取多个列表中的视频标题）可能会暂时
       影响应用可靠性。
-    Show Thumbnail Previews: 将鼠标悬停在视频缩略图上时显示动画预览。
+    Thumbnail Previews: 将鼠标悬停在缩略图上即可预览视频。预览时没有声音，也不会留下观看记录。
     Startup Behavior: |
       选择 OpenTubeX 启动时执行的操作。
       加载所有标签页会立即恢复所有已保存的标签页，但后台标签页不会自动播放视频。
@@ -3542,6 +3546,7 @@ YouTube Account:
   Recommendations Failed: "无法加载你的 YouTube 推荐。"
   "{author} replied to your comment": "{author} 回复了你的评论"
   "{author} hearted your comment": "{author} 为你的评论点了爱心"
+  Your comment got {count} likes: "你的评论获得了 {count} 个赞"
 Twitch Page:
   Twitch: "Twitch"
   Search: "搜索 Twitch"
@@ -3700,3 +3705,11 @@ Emote Picker:
   Search Results: '搜索结果'
 Hashtag:
   Load Error: 无法加载此话题标签的视频。
+Date Picker:
+  Choose Month: 选择年月
+  Previous Month: 上个月
+  Next Month: 下个月
+  Previous Year: 上一年
+  Next Year: 下一年
+  Today: 今天
+  Clear: 清除

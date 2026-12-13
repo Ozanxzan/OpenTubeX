@@ -434,6 +434,7 @@ History:
   All Time: Pob amser
   Custom: Personol
   History Older Than Days Removed: Mae hanes gwylio sy'n hŷn na {days} o ddiwrnodau wedi'i ddileu | Mae hanes gwylio sy'n hŷn nag 1 diwrnod wedi'i ddileu | Mae hanes gwylio sy'n hŷn na {days} ddiwrnod wedi'i ddileu | Mae hanes gwylio sy'n hŷn na {days} diwrnod wedi'i ddileu | Mae hanes gwylio sy'n hŷn na {days} diwrnod wedi'i ddileu | Mae hanes gwylio sy'n hŷn na {days} o ddiwrnodau wedi'i ddileu
+  Any Date: Unrhyw ddyddiad
 Settings:
   Restart Required: 'Angen ailgychwyn'
   Experimental Badge: Arbrofol
@@ -706,7 +707,9 @@ Settings:
       Readable Languages: Ieithoedd rydych yn eu darllen
     Playlist View Type:
       Playlist View Type: "Cynllun rhestr chwarae"
-    Show Thumbnail Previews: Dangos rhagolygon mân-luniau
+    Thumbnail Previews: Rhagolygon mân-luniau
+    Animated Previews: Rhagolygon wedi’u hanimeiddio
+    Play Videos: Chwarae fideos
     Extra Thumbnail Action Button:
       Extra Thumbnail Action Button: "Botwm ychwanegol ar fân-luniau"
       None: Dim
@@ -1516,6 +1519,7 @@ Settings:
     Check Older Videos: Gwirio fideos hŷn
     Save Channel Data: "Cadw data sianeli"
     Index Subscribed Channels: Cadw sianeli tanysgrifiedig yn y cefndir
+    Index Subscribed Channels Progress: "Sianeli wedi’u cadw’n llawn: {saved} o {total}"
     Notify About Inactive Channels: Hysbysu am sianeli heb uwchlwythiadau
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Cuddio fideos a wyliwyd mewn chwiliadau ac argymhellion"
@@ -2860,7 +2864,7 @@ Tooltips:
   General Settings:
     Translate Automatically: "Mae pob cyfieithiad yn gais i YouTube. Mae cyfieithu'n awtomatig yn anfon llawer mwy ohonynt, sy'n ei gwneud yn fwy tebygol y bydd YouTube yn cyfyngu ceisiadau o'ch cysylltiad dros dro."
     Invidious Instance Credentials: 'Dim ond ei angen os yw''r enghraifft yn gofyn am enw defnyddiwr a chyfrinair. Maen nhw''n cael eu cadw ar y ddyfais hon yn unig a''u hanfon at yr enghraifft hon yn unig.'
-    Reply Notifications: "Mae OpenTubeX yn gwirio'r sylwadau rydych chi'n eu dilyn am atebion newydd. Mae hefyd yn rhoi gwybod i chi pan fydd crëwr yn rhoi calon i un o'ch sylwadau. Mae sylw yn aros yn cael ei ddilyn nes bod 30 diwrnod yn mynd heibio heb atebion newydd, calonnau na'ch bod chi'n ei agor. Mae hyd at 50 sylw yn cael eu dilyn ar y tro, felly os dilynwch fwy, bydd y rhai sydd wedi bod yn anweithgar am y cyfnod hiraf yn peidio â chael eu dilyn. Dilynwch unrhyw sylw gyda'r botwm cloch wrth ei ymyl."
+    Reply Notifications: "Mae OpenTubeX yn gwirio'r sylwadau rydych chi'n eu dilyn am atebion newydd. Mae hefyd yn rhoi gwybod i chi pan fydd crëwr yn rhoi calon i un o'ch sylwadau neu pan fydd un ohonynt yn cyrraedd 1, 10, 100 neu fwy o hoffiadau. Mae sylw yn aros yn cael ei ddilyn nes bod 30 diwrnod yn mynd heibio heb atebion newydd, calonnau, hoffiadau na'ch bod chi'n ei agor. Mae hyd at 50 sylw yn cael eu dilyn ar y tro, felly os dilynwch fwy, bydd y rhai sydd wedi bod yn anweithgar am y cyfnod hiraf yn peidio â chael eu dilyn. Dilynwch unrhyw sylw gyda'r botwm cloch wrth ei ymyl."
     Built-in Streams: |
       Mae Awtomatig yn chwarae'r rhan fwyaf o fideos drwy gleient visionOS YouTube, sy'n cychwyn yn gynt ac yn cefnogi ansawdd awtomatig. Mae ffrydiau byw a fideos na all eu chwarae yn defnyddio SABR.
       Mae SABR yn unig bob amser yn defnyddio cleient gwe YouTube, sy'n cychwyn yn arafach ac nad oes ganddo ansawdd awtomatig.
@@ -2886,7 +2890,7 @@ Tooltips:
       Mae "Yr ap cyfan" hefyd yn dangos enwau a disgrifiadau sianeli yn eu hiaith wreiddiol.
       Gall gormod o geisiadau, megis cyrchu teitlau fideos ar draws rhestrau, effeithio dros dro
       ar ddibynadwyedd yr ap.
-    Show Thumbnail Previews: Dangos rhagolygon wedi'u hanimeiddio wrth hofran dros fân-luniau fideos.
+    Thumbnail Previews: Hofrwch dros fân-lun i weld rhagolwg o’r fideo. Mae rhagolygon yn dawel ac ni chânt eu hychwanegu at eich hanes gwylio.
     Startup Behavior: |
       Dewiswch beth mae OpenTubeX yn ei wneud wrth gychwyn.
       Mae Llwytho pob tab yn adfer pob tab a gadwyd ar unwaith, ond ni fydd tabiau cefndir yn chwarae fideos yn awtomatig.
@@ -3581,6 +3585,7 @@ YouTube Account:
   Recommendations Failed: "Methu llwytho eich argymhellion YouTube."
   "{author} replied to your comment": "Atebodd {author} eich sylw"
   "{author} hearted your comment": "Rhoddodd {author} galon i'ch sylw"
+  Your comment got {count} likes: "Cafodd eich sylw {count} hoffiad | Cafodd eich sylw {count} hoffiad | Cafodd eich sylw {count} hoffiad | Cafodd eich sylw {count} hoffiad | Cafodd eich sylw {count} hoffiad | Cafodd eich sylw {count} o hoffiadau"
 Twitch Page:
   Twitch: "Twitch"
   Search: "Chwilio Twitch"
@@ -3739,3 +3744,11 @@ Emote Picker:
   Search Results: 'Canlyniadau chwilio'
 Hashtag:
   Load Error: Nid oedd modd llwytho fideos yr hashnod hwn.
+Date Picker:
+  Choose Month: Dewis mis a blwyddyn
+  Previous Month: Mis blaenorol
+  Next Month: Mis nesaf
+  Previous Year: Blwyddyn flaenorol
+  Next Year: Blwyddyn nesaf
+  Today: Heddiw
+  Clear: Clirio

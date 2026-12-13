@@ -444,7 +444,9 @@ Settings:
       Remove Language: Ponownie tłumacz tekst w języku {language}
     Playlist View Type:
       Playlist View Type: "Układ playlist"
-    Show Thumbnail Previews: Pokazuj podgląd miniatur
+    Thumbnail Previews: Podglądy w miniaturach
+    Animated Previews: Animowane podglądy
+    Play Videos: Odtwarzaj filmy
     Mobile Layout:
       Mobile Layout: 'Układ mobilny'
       Automatic: 'Automatycznie'
@@ -1015,6 +1017,7 @@ Settings:
     Check Older Videos: Sprawdzaj starsze filmy
     Save Channel Data: "Zapisuj dane kanałów"
     Index Subscribed Channels: Zapisuj subskrybowane kanały w tle
+    Index Subscribed Channels Progress: "W pełni zapisane kanały: {saved} z {total}"
     Notify About Inactive Channels: Powiadamiaj o kanałach bez nowych filmów
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Ukrywaj obejrzane filmy w wyszukiwaniu i rekomendacjach"
@@ -2047,7 +2050,7 @@ Tooltips:
   General Settings:
     Translate Automatically: "Każde tłumaczenie to żądanie wysyłane do YouTube. Automatyczne tłumaczenie wysyła ich znacznie więcej, przez co YouTube może z większym prawdopodobieństwem tymczasowo ograniczyć żądania z Twojego połączenia."
     Invidious Instance Credentials: 'Potrzebne tylko wtedy, gdy instancja wymaga nazwy użytkownika i hasła. Są przechowywane tylko na tym urządzeniu i wysyłane tylko do tej instancji.'
-    Reply Notifications: "OpenTubeX sprawdza, czy pod obserwowanymi komentarzami pojawiły się nowe odpowiedzi. Powiadamia też, gdy twórca da serduszko jednemu z Twoich komentarzy. Komentarz pozostaje obserwowany, dopóki nie minie 30 dni bez nowych odpowiedzi, serduszek ani otwarcia go przez Ciebie. Obserwować można jednocześnie do 50 komentarzy, więc obserwowanie kolejnych kończy obserwowanie tych, które były nieaktywne najdłużej. Obserwuj dowolny komentarz za pomocą przycisku z dzwonkiem obok niego."
+    Reply Notifications: "OpenTubeX sprawdza, czy pod obserwowanymi komentarzami pojawiły się nowe odpowiedzi. Powiadamia też, gdy twórca da serduszko jednemu z Twoich komentarzy lub gdy któryś z nich osiągnie 1, 10, 100 lub więcej polubień. Komentarz pozostaje obserwowany, dopóki nie minie 30 dni bez nowych odpowiedzi, serduszek, polubień ani otwarcia go przez Ciebie. Obserwować można jednocześnie do 50 komentarzy, więc obserwowanie kolejnych kończy obserwowanie tych, które były nieaktywne najdłużej. Obserwuj dowolny komentarz za pomocą przycisku z dzwonkiem obok niego."
     Built-in Streams: |
       Tryb automatyczny odtwarza większość filmów przez klienta visionOS YouTube, który uruchamia się szybciej i obsługuje automatyczną jakość. Transmisje na żywo i filmy, których nie może odtworzyć, używają SABR.
       Tylko SABR zawsze używa klienta internetowego YouTube, który uruchamia się wolniej i nie ma automatycznej jakości.
@@ -2068,7 +2071,7 @@ Tooltips:
     Stream Extraction Method: |
       Wybierz sposób pobierania strumieni filmów przez OpenTubeX. Po wybraniu yt-dlp musi być dostępny.
       Uruchamianie filmów za pomocą yt-dlp może trwać dłużej.
-    Show Thumbnail Previews: Pokazuje animowany podgląd po najechaniu na miniaturę filmu.
+    Thumbnail Previews: Najedź kursorem na miniaturę, aby zobaczyć podgląd filmu. Podglądy są wyciszone i nie trafiają do historii oglądania.
     Yattee Server: Instancja yattee-server, z której OpenTubeX wczytuje filmy, kanały, playlisty i wyniki wyszukiwania. Nazwa użytkownika i hasło są przechowywane wyłącznie na tym urządzeniu.
     Proxy Videos Through Yattee Server: Przesyła strumienie wideo i audio przez serwer. Pozostaw tę opcję włączoną, chyba że serwer korzysta z tego samego połączenia internetowego co Ty, ponieważ YouTube udostępnia strumienie tylko adresowi, który o nie poprosił. Miniatury są zawsze wczytywane bezpośrednio z YouTube.
     Notifications: Wybierz, jak OpenTubeX powiadamia o transmisjach na żywo, nowych filmach i automatycznych pobraniach. Przy opcji Systemowe i w aplikacji powiadomienia pojawiają się w OpenTubeX podczas korzystania z niego, a w przeciwnym razie jako powiadomienia systemowe, a dzwonek je przechowuje. Wyłączone ukrywa też opcje powiadomień.
@@ -2476,6 +2479,7 @@ History:
   Repair Stopped: "Naprawa zatrzymana"
   Repair: "Napraw historię"
   Repair Progress: "Sprawdzono {checked}/{total} · Naprawiono {repaired} · Błędy {failed}"
+  Any Date: Dowolna data
 
 Tray:
   Hide All Windows: "Ukryj wszystkie okna"
@@ -2797,6 +2801,7 @@ YouTube Account:
   Recommendations Failed: "Nie udało się wczytać twoich rekomendacji YouTube."
   "{author} replied to your comment": "{author} odpowiada na Twój komentarz"
   "{author} hearted your comment": "{author} daje serduszko Twojemu komentarzowi"
+  Your comment got {count} likes: "Twój komentarz otrzymał {count} polubienie | Twój komentarz otrzymał {count} polubienia | Twój komentarz otrzymał {count} polubień"
 App Menu:
   About App: O programie {appName}
   Services: Usługi
@@ -2971,3 +2976,11 @@ Emote Picker:
   Search Results: 'Wyniki wyszukiwania'
 Hashtag:
   Load Error: Nie udało się wczytać filmów z tym hashtagiem.
+Date Picker:
+  Choose Month: Wybierz miesiąc i rok
+  Previous Month: Poprzedni miesiąc
+  Next Month: Następny miesiąc
+  Previous Year: Poprzedni rok
+  Next Year: Następny rok
+  Today: Dzisiaj
+  Clear: Wyczyść

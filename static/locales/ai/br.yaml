@@ -433,6 +433,7 @@ History:
   All Time: An holl amzer
   Custom: "Personelaet"
   History Older Than Days Removed: "Dilamet eo bet an istor sellout koshoc'h eget {days} devezh. | Dilamet eo bet an istor sellout koshoc'h eget {days} zevezh. | Dilamet eo bet an istor sellout koshoc'h eget {days} devezh. | Dilamet eo bet an istor sellout koshoc'h eget {days} devezh. | Dilamet eo bet an istor sellout koshoc'h eget {days} devezh."
+  Any Date: Forzh pe zeiziad
 Settings:
   Restart Required: 'Ret eo adloc’hañ'
   Experimental Badge: Arnodel
@@ -705,7 +706,9 @@ Settings:
       Readable Languages: Yezhoù a lennit
     Playlist View Type:
       Playlist View Type: "Aozadur ar roll-videoioù"
-    Show Thumbnail Previews: "Diskouez rakwelioù ar skeudennigoù"
+    Thumbnail Previews: Rakwelet ar skeudennoùigoù
+    Animated Previews: Rakwelet buhezet
+    Play Videos: Lenn ar videoioù
     Extra Thumbnail Action Button:
       Extra Thumbnail Action Button: "Bouton ouzhpenn war ar skeudennigoù"
       None: "Hini ebet"
@@ -1513,6 +1516,7 @@ Settings:
     Check Older Videos: Gwiriañ ar videoioù koshoc'h
     Save Channel Data: "Enrollañ roadennoù ar chadennoù"
     Index Subscribed Channels: Enrollañ ar chadennoù koumanantet en drekleur
+    Index Subscribed Channels Progress: "Chadennoù enrollet penn-da-benn: {saved} war {total}"
     Notify About Inactive Channels: Rebuadiñ diwar-benn ar chadennoù hep embannadur
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Kuzhat ar videoioù sellet outo er c’hlask hag en erbedadennoù"
@@ -2833,7 +2837,7 @@ Tooltips:
   General Settings:
     Translate Automatically: "Pep troidigezh a zo ur reked kaset da YouTube. An treiñ emgefre a gas kalz muioc'h a rekedoù, ar pezh a lak YouTube da vezañ techetoc'h da vevenniñ ent padennek ar rekedoù eus ho kennask."
     Invidious Instance Credentials: 'Ret eo hepken ma c''houlenn an istañs un anv implijer hag ur ger-tremen. Enrollet int war an trevnad-mañ hepken ha kaset d''an istañs-mañ hepken.'
-    Reply Notifications: "OpenTubeX a wir an evezhiadennoù a heuliit evit respontoù nevez. Kemenn a ra deoc'h ivez pa ro ur c'hrouer ur galon da unan eus hoc'h evezhiadennoù. Un evezhiadenn a chom heuliet betek ma tremen 30 devezh hep respont nevez, hep kalon nevez ha hep ma vefe digoret ganeoc'h. Betek 50 evezhiadenn a c'hall bezañ heuliet war un dro, setu ma paouez an heuliañ evit ar re n'int ket bet oberiant hiziv an hirañ pa heuilhit re all. Heuliit an evezhiadenn a fell deoc'h gant ar bouton kloc'h e-kichen."
+    Reply Notifications: "OpenTubeX a wir an evezhiadennoù a heuliit evit respontoù nevez. Kemenn a ra deoc'h ivez pa ro ur c'hrouer ur galon da unan eus hoc'h evezhiadennoù pe pa dizh unan anezho 1, 10, 100 pe muioc'h a blijoù. Un evezhiadenn a chom heuliet betek ma tremen 30 devezh hep respont nevez, hep kalon nevez, hep plij nevez ha hep ma vefe digoret ganeoc'h. Betek 50 evezhiadenn a c'hall bezañ heuliet war un dro, setu ma paouez an heuliañ evit ar re n'int ket bet oberiant hiziv an hirañ pa heuilhit re all. Heuliit an evezhiadenn a fell deoc'h gant ar bouton kloc'h e-kichen."
     Built-in Streams: |
       Emgefreek a lenn al lodenn vrasañ eus ar videoioù dre arval visionOS YouTube, a grog buanoc'h hag a skor ar perzhded emgefreek. Ar froudoù war-eeun hag ar videoioù n'hall ket lenn a implij SABR.
       SABR hepken a implij atav arval web YouTube, a grog gorrekoc'h ha n'en deus perzhded emgefreek ebet.
@@ -2859,7 +2863,7 @@ Tooltips:
       "An arload a-bezh" a ziskouez ivez anvioù ha deskrivadurioù ar chadennoù en o yezh orin.
       Re a azgoulennoù, evel adtapout titloù videoioù e meur a roll, a c'hall lakaat
       an arload da vezañ digredus evit ur pennad.
-    Show Thumbnail Previews: "Diskouez rakwelioù fiñv pa vez al logodenn war skeudennigoù ar videoioù."
+    Thumbnail Previews: Lakait biz al logodenn war ur skeudennig evit rakwelet ar video. Hep son eo ar rakwel ha ne vez ket ouzhpennet da istor ar videoioù gwelet.
     Startup Behavior: |
       Dibabit pezh a ra OpenTubeX pa loc'h.
       Kargañ an holl ivinelloù a assav diouzhtu pep ivinell enrollet, met ar videoioù ne vezont ket lennet ent emgefreek en ivinelloù en drekleur.
@@ -3553,6 +3557,7 @@ YouTube Account:
   Recommendations Failed: "N'eus ket bet gallet kargañ hoc'h erbedadennoù YouTube."
   "{author} replied to your comment": "{author} en deus respontet d'hoc'h evezhiadenn"
   "{author} hearted your comment": "{author} en deus roet ur galon d'hoc'h evezhiadenn"
+  Your comment got {count} likes: "Ho evezhiadenn he deus bet {count} plij | Ho evezhiadenn he deus bet {count} plij | Ho evezhiadenn he deus bet {count} plij | Ho evezhiadenn he deus bet {count} plij | Ho evezhiadenn he deus bet {count} plij"
 Twitch Page:
   Twitch: "Twitch"
   Search: "Klask war Twitch"
@@ -3711,3 +3716,11 @@ Emote Picker:
   Search Results: 'Disoc''hoù an enklask'
 Hashtag:
   Load Error: N’eus ket bet gallet kargañ videoioù an hashtag-mañ.
+Date Picker:
+  Choose Month: Dibab ar miz hag ar bloaz
+  Previous Month: Miz a-raok
+  Next Month: Miz war-lerc’h
+  Previous Year: Bloaz a-raok
+  Next Year: Bloaz war-lerc’h
+  Today: Hiziv
+  Clear: Skarzhañ

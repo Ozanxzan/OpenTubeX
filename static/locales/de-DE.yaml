@@ -526,6 +526,7 @@ Removed Videos:
 History:
   From Date: 'Von'
   To Date: 'Bis'
+  Any Date: 'Beliebiges Datum'
   Channel Filter: 'Kanal'
   All Channels: 'Alle Kanäle'
   Clear Filters: 'Filter zurücksetzen'
@@ -823,7 +824,9 @@ Settings:
       End: Ende
       Hidden: Versteckt
       Blur: Unschärfe
-    Show Thumbnail Previews: Animierte Vorschaubilder anzeigen
+    Thumbnail Previews: Videovorschau
+    Animated Previews: Animierte Vorschau
+    Play Videos: Videos abspielen
     Region for Trending: Region für Trends
         #! List countries
     Check for Updates: Auf Updates prüfen
@@ -1591,6 +1594,7 @@ Settings:
     Faster Subscription Refresh: Schnellere Abo-Aktualisierung
     Save Channel Data: "Kanaldaten speichern"
     Index Subscribed Channels: Abonnierte Kanäle im Hintergrund speichern
+    Index Subscribed Channels Progress: "Vollständig gespeicherte Kanäle: {saved} von {total}"
     Notify About Inactive Channels: Über Kanäle ohne Uploads benachrichtigen
     Show Collaborations From Other Channels: Collabs anderer Kanäle anzeigen
   Privacy Settings:
@@ -3607,7 +3611,7 @@ Tooltips:
     Earn Channel Points: "Meldet Twitch jede Minute den Livestream, den du ansiehst, außer in Inkognito-Tabs, damit du Kanalpunkte sammelst, Serien hältst und Boni erhältst."
   General Settings:
     Translate Automatically: "Jede Übersetzung ist eine Anfrage an YouTube. Automatisches Übersetzen sendet deutlich mehr davon, wodurch YouTube Anfragen von deiner Verbindung eher vorübergehend einschränkt."
-    Reply Notifications: "OpenTubeX prüft beobachtete Kommentare auf neue Antworten und meldet, wenn ein Kanal einem deiner Kommentare ein Herz gibt. Ein Kommentar bleibt beobachtet, bis er 30 Tage lang keine neuen Antworten oder Herzen bekommt und du ihn nicht öffnest. Es bleiben höchstens 50 Kommentare beobachtet. Beobachtest du mehr, endet die Beobachtung der am längsten inaktiven. Beobachte einen Kommentar mit der Glocke daneben."
+    Reply Notifications: "OpenTubeX prüft beobachtete Kommentare auf neue Antworten und meldet, wenn ein Kanal einem deiner Kommentare ein Herz gibt oder einer 1, 10, 100 oder mehr Likes erreicht. Ein Kommentar bleibt beobachtet, bis er 30 Tage lang keine neuen Antworten, Herzen oder Likes bekommt und du ihn nicht öffnest. Es bleiben höchstens 50 Kommentare beobachtet. Beobachtest du mehr, endet die Beobachtung der am längsten inaktiven. Beobachte einen Kommentar mit der Glocke daneben."
     Preferred Video Codec: |
       Auto bevorzugt Codecs, die dein Gerät per Hardware decodieren kann.
       AV1: die beste Qualität bei geringstem Datenverbrauch, aber nicht jedes Video bietet ihn an. Ohne Hardware-Decodierung kann er den Akku belasten oder Bilder auslassen.
@@ -3624,7 +3628,7 @@ Tooltips:
     Use AI Translation Completions: Füllt Lücken in den von Menschen erstellten Übersetzungen mit KI-generiertem Text. Menschliche Übersetzungen haben immer Vorrang.
     Playback Engine: Legt fest, welche Engine die Videostreams ermittelt. yt-dlp muss verfügbar sein, wenn es ausgewählt ist.
     Thumbnail Preference: Alle Vorschaubilder in OpenTubeX werden verpixelt, versteckt oder durch ein Einzelbild aus dem Video ersetzt, anstatt das Standard-Vorschaubild anzuzeigen.
-    Show Thumbnail Previews: Zeigt animierte Vorschaubilder, wenn du den Mauszeiger über ein Videovorschaubild bewegst.
+    Thumbnail Previews: Bewege den Mauszeiger über ein Vorschaubild. Die Vorschau läuft ohne Ton und erscheint nicht im Wiedergabeverlauf.
     Invidious Instance: Die Invidious-Instanz, mit der sich OpenTubeX für API-Aufrufe verbinden wird. Änderungen an dieser Einstellung gelten nur für das aktuelle Fenster, es sei denn, du legst diese Instanz als Standard fest.
     Invidious Instance Credentials: "Nur nötig, wenn die Instanz einen Benutzernamen und ein Passwort verlangt. Sie werden nur auf diesem Gerät gespeichert und nur an diese Instanz gesendet."
     Fallback to Non-Preferred Backend on Failure: Wenn deine bevorzugte API ein Problem hat, wird OpenTubeX automatisch versuchen, deine nicht-bevorzugte API als Ausweichmethode zu verwenden, wenn sie aktiviert ist.
@@ -4525,6 +4529,14 @@ Color Picker:
   Invalid Color: Gib eine gültige Hexadezimalfarbe ein
   Clipboard Unavailable: Zwischenablage nicht verfügbar
   Saturation and Brightness: Sättigung und Helligkeit
+Date Picker:
+  Choose Month: Monat und Jahr auswählen
+  Previous Month: Vorheriger Monat
+  Next Month: Nächster Monat
+  Previous Year: Vorheriges Jahr
+  Next Year: Nächstes Jahr
+  Today: Heute
+  Clear: Löschen
 Maximize: Maximieren
 Restore: Wiederherstellen
 Close Window Confirmation:
@@ -4818,6 +4830,7 @@ YouTube Account:
   Reply Posted: "Antwort veröffentlicht"
   "{author} replied to your comment": "{author} hat auf deinen Kommentar geantwortet"
   "{author} hearted your comment": "{author} hat deinem Kommentar ein Herz gegeben"
+  Your comment got {count} likes: "Dein Kommentar hat {count} Like bekommen | Dein Kommentar hat {count} Likes bekommen"
   Comment Failed: "Kommentar konnte nicht veröffentlicht werden: {error}"
   Delete Comment: "Kommentar löschen"
   Delete Comment Confirmation: "Deinen Kommentar auf YouTube löschen?"

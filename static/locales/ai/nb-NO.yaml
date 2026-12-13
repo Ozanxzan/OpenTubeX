@@ -433,6 +433,7 @@ History:
   All Time: All tid
   Custom: Egendefinert
   History Older Than Days Removed: Seerlogg eldre enn 1 dag er fjernet | Seerlogg eldre enn {days} dager er fjernet
+  Any Date: Hvilken som helst dato
 Settings:
   Restart Required: 'Omstart kreves'
   Experimental Badge: Eksperimentell
@@ -705,7 +706,9 @@ Settings:
       Readable Languages: Språk du kan lese
     Playlist View Type:
       Playlist View Type: "Oppsett for spillelister"
-    Show Thumbnail Previews: Vis forhåndsvisninger av miniatyrbilder
+    Thumbnail Previews: Forhåndsvisning i miniatyrbilder
+    Animated Previews: Animerte forhåndsvisninger
+    Play Videos: Spill av videoer
     Extra Thumbnail Action Button:
       Extra Thumbnail Action Button: "Ekstra knapp på miniatyrbilder"
       None: Ingen
@@ -1513,6 +1516,7 @@ Settings:
     Check Older Videos: Sjekk eldre videoer
     Save Channel Data: "Lagre kanaldata"
     Index Subscribed Channels: Lagre abonnerte kanaler i bakgrunnen
+    Index Subscribed Channels Progress: "Fullstendig lagrede kanaler: {saved} av {total}"
     Notify About Inactive Channels: Varsle om kanaler uten opplastinger
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Skjul sette videoer i søk og anbefalinger"
@@ -2827,7 +2831,7 @@ Tooltips:
   General Settings:
     Translate Automatically: "Hver oversettelse er en forespørsel til YouTube. Automatisk oversettelse sender mange flere av dem, noe som gjør det mer sannsynlig at YouTube midlertidig begrenser forespørsler fra tilkoblingen din."
     Invidious Instance Credentials: 'Bare nødvendig hvis instansen ber om brukernavn og passord. De lagres bare på denne enheten og sendes bare til denne instansen.'
-    Reply Notifications: "OpenTubeX sjekker kommentarene du overvåker for nye svar. Den varsler deg også når en skaper gir en av kommentarene dine et hjerte. En kommentar forblir overvåket til det har gått 30 dager uten nye svar, hjerter eller at du åpner den. Opptil 50 kommentarer forblir overvåket, så hvis du overvåker flere, slutter OpenTubeX å overvåke de som har vært inaktive lengst. Overvåk en hvilken som helst kommentar med bjelleknappen ved siden av."
+    Reply Notifications: "OpenTubeX sjekker kommentarene du overvåker for nye svar. Den varsler deg også når en skaper gir en av kommentarene dine et hjerte, eller når en av dem når 1, 10, 100 eller flere likerklikk. En kommentar forblir overvåket til det har gått 30 dager uten nye svar, hjerter, likerklikk eller at du åpner den. Opptil 50 kommentarer forblir overvåket, så hvis du overvåker flere, slutter OpenTubeX å overvåke de som har vært inaktive lengst. Overvåk en hvilken som helst kommentar med bjelleknappen ved siden av."
     Built-in Streams: |
       Automatisk spiller de fleste videoer via YouTubes visionOS-klient, som starter raskere og støtter automatisk kvalitet. Direktesendinger og videoer den ikke kan spille av, bruker SABR.
       Bare SABR bruker alltid YouTubes nettklient, som starter tregere og ikke har automatisk kvalitet.
@@ -2853,7 +2857,7 @@ Tooltips:
       «Hele appen» viser også kanalnavn og -beskrivelser på originalspråket.
       For mange forespørsler, for eksempel henting av videotitler fra flere lister, kan midlertidig
       påvirke hvor pålitelig appen er.
-    Show Thumbnail Previews: Vis animerte forhåndsvisninger når pekeren holdes over videominiatyrer.
+    Thumbnail Previews: Hold pekeren over et miniatyrbilde for å forhåndsvise videoen. Forhåndsvisninger er uten lyd og legges ikke til i seerloggen.
     Startup Behavior: |
       Velg hva OpenTubeX skal gjøre ved oppstart.
       Last inn alle faner gjenoppretter alle lagrede faner med én gang, men videoer spilles ikke av automatisk i bakgrunnsfaner.
@@ -3546,6 +3550,7 @@ YouTube Account:
   Playlist Update Failed: "Kunne ikke oppdatere {playlistName} på YouTube: {error}"
   "{author} replied to your comment": "{author} svarte på kommentaren din"
   "{author} hearted your comment": "{author} ga kommentaren din et hjerte"
+  Your comment got {count} likes: "Kommentaren din fikk {count} likerklikk | Kommentaren din fikk {count} likerklikk"
 Twitch Page:
   Twitch: "Twitch"
   Search: "Søk på Twitch"
@@ -3704,3 +3709,11 @@ Emote Picker:
   Search Results: 'Søkeresultater'
 Hashtag:
   Load Error: Videoene med denne emneknaggen kunne ikke lastes inn.
+Date Picker:
+  Choose Month: Velg måned og år
+  Previous Month: Forrige måned
+  Next Month: Neste måned
+  Previous Year: Forrige år
+  Next Year: Neste år
+  Today: I dag
+  Clear: Tøm

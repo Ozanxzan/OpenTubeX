@@ -490,6 +490,7 @@ History:
   All Time: Ĉiam
   Custom: Laŭmenda
   History Older Than Days Removed: Spekthistorio pli malnova ol 1 tago estis forigita | Spekthistorio pli malnova ol {days} tagoj estis forigita
+  Any Date: Ajna dato
 Settings:
   Restart Required: 'Necesas restartigo'
   Experimental Badge: Eksperimenta
@@ -776,7 +777,9 @@ Settings:
       Grid Columns: Kradaj kolumnoj
       Playlist Grid Columns: Kradaj kolumnoj de ludlistoj
       Auto: Aŭtomata
-    Show Thumbnail Previews: Montri antaŭrigardojn de bildetoj
+    Thumbnail Previews: Antaŭrigardoj en bildetoj
+    Animated Previews: Movbildaj antaŭrigardoj
+    Play Videos: Ludi filmetojn
     Extra Thumbnail Action Button:
       Extra Thumbnail Action Button: "Aldona butono sur bildetoj"
       None: Neniu
@@ -1566,6 +1569,7 @@ Settings:
     Check Older Videos: Kontroli pli malnovajn videaĵojn
     Save Channel Data: "Konservi kanalajn datumojn"
     Index Subscribed Channels: Konservi abonatajn kanalojn fone
+    Index Subscribed Channels Progress: "Plene konservitaj kanaloj: {saved} el {total}"
     Notify About Inactive Channels: Sciigi pri kanaloj sen alŝutoj
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Kaŝi spektitajn videaĵojn en serĉo kaj rekomendoj"
@@ -2889,7 +2893,7 @@ Tooltips:
   General Settings:
     Translate Automatically: "Ĉiu traduko estas peto al YouTube. Aŭtomata tradukado sendas multe pli da ili, kio pliigas la ŝancon, ke YouTube provizore limigos petojn de via konekto."
     Invidious Instance Credentials: 'Necesa nur se la nodo petas uzantnomon kaj pasvorton. Ili estas konservataj nur en ĉi tiu aparato kaj sendataj nur al ĉi tiu nodo.'
-    Reply Notifications: "OpenTubeX kontrolas la komentojn, kiujn vi observas, por novaj respondoj. Ĝi ankaŭ sciigas vin, kiam kreinto donas koron al unu el viaj komentoj. Komento restas observata ĝis pasas 30 tagoj sen novaj respondoj, koroj aŭ malfermo de vi. Ĝis 50 komentoj restas observataj, do observi pliajn ĉesigas la observadon de tiuj, kiuj estis neaktivaj plej longe. Observu ajnan komenton per la sonorila butono apud ĝi."
+    Reply Notifications: "OpenTubeX kontrolas la komentojn, kiujn vi observas, por novaj respondoj. Ĝi ankaŭ sciigas vin, kiam kreinto donas koron al unu el viaj komentoj aŭ kiam unu el ili atingas 1, 10, 100 aŭ pli da ŝatoj. Komento restas observata ĝis pasas 30 tagoj sen novaj respondoj, koroj, ŝatoj aŭ malfermo de vi. Ĝis 50 komentoj restas observataj, do observi pliajn ĉesigas la observadon de tiuj, kiuj estis neaktivaj plej longe. Observu ajnan komenton per la sonorila butono apud ĝi."
     Built-in Streams: |
       Aŭtomata ludas la plimulton de videoj per la visionOS-kliento de YouTube, kiu komenciĝas pli rapide kaj subtenas aŭtomatan kvaliton. Rektaj elsendoj kaj videoj, kiujn ĝi ne povas ludi, uzas SABR.
       Nur SABR ĉiam uzas la retan klienton de YouTube, kiu komenciĝas pli malrapide kaj ne havas aŭtomatan kvaliton.
@@ -2915,7 +2919,7 @@ Tooltips:
       Tro multaj petoj, ekzemple venigado de videaĵaj titoloj tra listoj, povas provizore
       malbonigi la fidindecon de la aplikaĵo.
     Always Use Backup Media Server: Fluigas videaĵojn el la rezerva servilo, kiun YouTube nomas, anstataŭ el la asignita, ekzemple kiam la kaŝmemoro de via interreta provizanto ofte estas malrapida. Alie OpenTubeX ŝanĝas nur kiam la asignita servilo ne respondas.
-    Show Thumbnail Previews: Montri movbildajn antaŭrigardojn kiam la kursoro estas super bildetoj de videaĵoj.
+    Thumbnail Previews: Ŝvebigu la montrilon super bildeto por antaŭrigardi la filmeton. Antaŭrigardoj estas silentaj kaj ne aperas en via spektadhistorio.
     Startup Behavior: |
       Elektu kion OpenTubeX faras kiam ĝi startas.
       Ŝargi ĉiujn langetojn tuj restarigas ĉiun konservitan langeton, sed fonaj langetoj ne aŭtomate ludos videaĵojn.
@@ -3541,6 +3545,7 @@ YouTube Account:
   Recommendations Failed: "Ne eblis ŝargi viajn YouTube-rekomendojn."
   "{author} replied to your comment": "{author} respondis al via komento"
   "{author} hearted your comment": "{author} donis koron al via komento"
+  Your comment got {count} likes: "Via komento ricevis {count} ŝaton | Via komento ricevis {count} ŝatojn"
 Twitch Page:
   Twitch: "Twitch"
   Search: "Serĉi en Twitch"
@@ -3699,3 +3704,11 @@ Emote Picker:
   Search Results: 'Serĉrezultoj'
 Hashtag:
   Load Error: La videoj de ĉi tiu kradvorto ne povis esti ŝargitaj.
+Date Picker:
+  Choose Month: Elekti monaton kaj jaron
+  Previous Month: Antaŭa monato
+  Next Month: Sekva monato
+  Previous Year: Antaŭa jaro
+  Next Year: Sekva jaro
+  Today: Hodiaŭ
+  Clear: Vakigi

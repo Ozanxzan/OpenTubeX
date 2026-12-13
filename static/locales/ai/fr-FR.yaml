@@ -406,6 +406,7 @@ History:
   All Time: Depuis toujours
   Custom: Personnalisé
   History Older Than Days Removed: L’historique de visionnage datant de plus de {days} jour a été supprimé | L’historique de visionnage datant de plus de {days} jours a été supprimé | L’historique de visionnage datant de plus de {days} jours a été supprimé
+  Any Date: N’importe quelle date
 Settings:
   Restart Required: 'Redémarrage requis'
   Experimental Badge: Expérimental
@@ -678,7 +679,9 @@ Settings:
       Readable Languages: Langues que vous comprenez
     Playlist View Type:
       Playlist View Type: "Disposition des playlists"
-    Show Thumbnail Previews: Afficher l’aperçu des miniatures
+    Thumbnail Previews: Aperçus des miniatures
+    Animated Previews: Aperçus animés
+    Play Videos: Lire les vidéos
     Extra Thumbnail Action Button:
       Extra Thumbnail Action Button: "Bouton supplémentaire sur les miniatures"
       None: Aucun
@@ -1486,6 +1489,7 @@ Settings:
     Check Older Videos: Vérifier les vidéos plus anciennes
     Save Channel Data: "Enregistrer les données des chaînes"
     Index Subscribed Channels: Enregistrer les chaînes abonnées en arrière-plan
+    Index Subscribed Channels Progress: "Chaînes entièrement enregistrées : {saved} sur {total}"
     Notify About Inactive Channels: Notifier les chaînes sans mise en ligne
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Masquer les vidéos visionnées dans la recherche et les recommandations"
@@ -2793,7 +2797,7 @@ Tooltips:
   General Settings:
     Translate Automatically: "Chaque traduction est une requête envoyée à YouTube. La traduction automatique en envoie beaucoup plus, ce qui augmente le risque que YouTube limite temporairement les requêtes de votre connexion."
     Invidious Instance Credentials: 'Nécessaire uniquement si l''instance demande un nom d''utilisateur et un mot de passe. Ils sont enregistrés uniquement sur cet appareil et envoyés uniquement à cette instance.'
-    Reply Notifications: "OpenTubeX vérifie si les commentaires que vous suivez reçoivent de nouvelles réponses. Il vous prévient aussi lorsqu’un créateur ajoute un cœur à l’un de vos commentaires. Un commentaire reste suivi jusqu’à ce que 30 jours s’écoulent sans nouvelle réponse, sans cœur et sans que vous l’ouvriez. Jusqu’à 50 commentaires restent suivis ; en suivre davantage met fin au suivi de ceux qui sont inactifs depuis le plus longtemps. Suivez n’importe quel commentaire avec le bouton en forme de cloche à côté."
+    Reply Notifications: "OpenTubeX vérifie si les commentaires que vous suivez reçoivent de nouvelles réponses. Il vous prévient aussi lorsqu’un créateur ajoute un cœur à l’un de vos commentaires ou lorsque l’un d’eux atteint 1, 10, 100 « J’aime » ou plus. Un commentaire reste suivi jusqu’à ce que 30 jours s’écoulent sans nouvelle réponse, sans cœur, sans « J’aime » et sans que vous l’ouvriez. Jusqu’à 50 commentaires restent suivis ; en suivre davantage met fin au suivi de ceux qui sont inactifs depuis le plus longtemps. Suivez n’importe quel commentaire avec le bouton en forme de cloche à côté."
     Built-in Streams: |
       Automatique lit la plupart des vidéos via le client visionOS de YouTube, qui démarre plus vite et prend en charge la qualité automatique. Les diffusions en direct et les vidéos qu’il ne peut pas lire utilisent SABR.
       SABR uniquement utilise toujours le client web de YouTube, qui démarre plus lentement et n’a pas de qualité automatique.
@@ -2819,7 +2823,7 @@ Tooltips:
       « Toute l’application » affiche aussi les noms et les descriptions des chaînes dans leur langue d’origine.
       Un trop grand nombre de requêtes, par exemple lors de la récupération des titres de vidéos dans des listes, peut temporairement
       nuire à la fiabilité de l’application.
-    Show Thumbnail Previews: Affiche des aperçus animés au survol des miniatures vidéo.
+    Thumbnail Previews: Survolez une miniature pour voir un aperçu de la vidéo. Les aperçus sont muets et ne figurent pas dans votre historique de visionnage.
     Startup Behavior: |
       Choisissez le comportement d’OpenTubeX au démarrage.
       Charger tous les onglets restaure immédiatement chaque onglet enregistré, mais les onglets en arrière-plan ne lancent pas automatiquement les vidéos.
@@ -3513,6 +3517,7 @@ YouTube Account:
   Playlist Update Failed: "Impossible de mettre à jour {playlistName} sur YouTube : {error}"
   "{author} replied to your comment": "{author} a répondu à votre commentaire"
   "{author} hearted your comment": "{author} a ajouté un cœur à votre commentaire"
+  Your comment got {count} likes: "Votre commentaire a reçu {count} « J’aime » | Votre commentaire a reçu {count} de « J’aime » | Votre commentaire a reçu {count} « J’aime »"
 Twitch Page:
   Twitch: "Twitch"
   Search: "Rechercher sur Twitch"
@@ -3669,3 +3674,11 @@ Emote Picker:
   Search Results: 'Résultats de recherche'
 Hashtag:
   Load Error: Les vidéos de ce hashtag n’ont pas pu être chargées.
+Date Picker:
+  Choose Month: Choisir le mois et l’année
+  Previous Month: Mois précédent
+  Next Month: Mois suivant
+  Previous Year: Année précédente
+  Next Year: Année suivante
+  Today: Aujourd’hui
+  Clear: Effacer

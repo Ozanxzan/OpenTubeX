@@ -433,6 +433,7 @@ History:
   All Time: Toată perioada
   Custom: Personalizat
   History Older Than Days Removed: Istoricul vizionărilor mai vechi de 1 zi a fost șters | Istoricul vizionărilor mai vechi de {days} zile a fost șters | Istoricul vizionărilor mai vechi de {days} de zile a fost șters
+  Any Date: Orice dată
 Settings:
   Restart Required: 'Este necesară repornirea'
   Experimental Badge: Experimental
@@ -705,7 +706,9 @@ Settings:
       Readable Languages: Limbi pe care le citiți
     Playlist View Type:
       Playlist View Type: "Aspectul playlisturilor"
-    Show Thumbnail Previews: Afișează previzualizările miniaturilor
+    Thumbnail Previews: Previzualizări în miniaturi
+    Animated Previews: Previzualizări animate
+    Play Videos: Redă videoclipuri
     Extra Thumbnail Action Button:
       Extra Thumbnail Action Button: "Buton suplimentar pe miniaturi"
       None: Niciunul
@@ -1515,6 +1518,7 @@ Settings:
     Check Older Videos: Verifică videoclipurile mai vechi
     Save Channel Data: "Salvează datele canalelor"
     Index Subscribed Channels: Salvează canalele abonate în fundal
+    Index Subscribed Channels Progress: "Canale salvate complet: {saved} din {total}"
     Notify About Inactive Channels: Notifică despre canalele fără încărcări
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Ascunde videoclipurile vizionate în căutare și recomandări"
@@ -2877,7 +2881,7 @@ Tooltips:
   General Settings:
     Translate Automatically: "Fiecare traducere este o cerere către YouTube. Traducerea automată trimite mult mai multe cereri, ceea ce face mai probabil ca YouTube să limiteze temporar cererile de la conexiunea ta."
     Invidious Instance Credentials: 'Necesar doar dacă instanța cere un nume de utilizator și o parolă. Sunt salvate doar pe acest dispozitiv și trimise doar acestei instanțe.'
-    Reply Notifications: "OpenTubeX verifică dacă există răspunsuri noi la comentariile pe care le urmărești. Te anunță și când un creator dă o inimă unuia dintre comentariile tale. Un comentariu rămâne urmărit până când trec 30 de zile fără răspunsuri noi, inimi sau fără să îl deschizi. Poți urmări cel mult 50 de comentarii simultan, așa că, dacă urmărești mai multe, nu vei mai urmări comentariile inactive de cel mai mult timp. Urmărește orice comentariu cu butonul clopoțel de lângă el."
+    Reply Notifications: "OpenTubeX verifică dacă există răspunsuri noi la comentariile pe care le urmărești. Te anunță și când un creator dă o inimă unuia dintre comentariile tale sau când unul dintre ele ajunge la 1, 10, 100 sau mai multe aprecieri. Un comentariu rămâne urmărit până când trec 30 de zile fără răspunsuri noi, inimi, aprecieri sau fără să îl deschizi. Poți urmări cel mult 50 de comentarii simultan, așa că, dacă urmărești mai multe, nu vei mai urmări comentariile inactive de cel mai mult timp. Urmărește orice comentariu cu butonul clopoțel de lângă el."
     Built-in Streams: |
       Modul automat redă majoritatea videoclipurilor prin clientul visionOS al YouTube, care pornește mai repede și acceptă calitatea automată. Transmisiunile live și videoclipurile pe care nu le poate reda folosesc SABR.
       Doar SABR folosește întotdeauna clientul web al YouTube, care pornește mai încet și nu are calitate automată.
@@ -2903,7 +2907,7 @@ Tooltips:
       „Întreaga aplicație” afișează și numele și descrierile canalelor în limba originală.
       Prea multe solicitări, cum ar fi preluarea titlurilor videoclipurilor din liste, pot afecta
       temporar fiabilitatea aplicației.
-    Show Thumbnail Previews: Afișează previzualizări animate la trecerea cursorului peste miniaturile videoclipurilor.
+    Thumbnail Previews: Ține cursorul deasupra unei miniaturi pentru a previzualiza videoclipul. Previzualizările nu au sunet și nu apar în istoricul vizionărilor.
     Startup Behavior: |
       Alegeți ce face OpenTubeX la pornire.
       „Încarcă toate filele” restaurează imediat fiecare filă salvată, dar filele din fundal nu vor reda automat videoclipuri.
@@ -3600,6 +3604,7 @@ YouTube Account:
   Recommendations Failed: "Recomandările dvs. YouTube nu au putut fi încărcate."
   "{author} replied to your comment": "{author} a răspuns la comentariul tău"
   "{author} hearted your comment": "{author} a dat o inimă comentariului tău"
+  Your comment got {count} likes: "Comentariul tău a primit {count} apreciere | Comentariul tău a primit {count} aprecieri | Comentariul tău a primit {count} de aprecieri"
 Twitch Page:
   Twitch: "Twitch"
   Search: "Caută pe Twitch"
@@ -3758,3 +3763,11 @@ Emote Picker:
   Search Results: 'Rezultatele căutării'
 Hashtag:
   Load Error: Videoclipurile acestui hashtag nu au putut fi încărcate.
+Date Picker:
+  Choose Month: Alege luna și anul
+  Previous Month: Luna anterioară
+  Next Month: Luna următoare
+  Previous Year: Anul anterior
+  Next Year: Anul următor
+  Today: Astăzi
+  Clear: Șterge

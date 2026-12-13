@@ -468,6 +468,7 @@ History:
   All Time: Todo el tiempo
   Custom: Personalizado
   History Older Than Days Removed: Se ha eliminado el historial de reproducción de más de 1 día | Se ha eliminado el historial de reproducción de más de {days} días | Se ha eliminado el historial de reproducción de más de {days} días
+  Any Date: Cualquier fecha
 Settings:
   Restart Required: 'Se requiere reiniciar'
   Experimental Badge: Experimental
@@ -736,7 +737,9 @@ Settings:
       Readable Languages: Idiomas que lees
     Playlist View Type:
       Playlist View Type: "Diseño de las listas de reproducción"
-    Show Thumbnail Previews: Mostrar vistas previas de las miniaturas
+    Thumbnail Previews: Vistas previas en miniaturas
+    Animated Previews: Vistas previas animadas
+    Play Videos: Reproducir videos
     Extra Thumbnail Action Button:
       Extra Thumbnail Action Button: "Botón adicional en las miniaturas"
       None: Ninguno
@@ -1643,6 +1646,7 @@ Settings:
     Check Older Videos: Comprobar videos anteriores
     Save Channel Data: "Guardar datos de canales"
     Index Subscribed Channels: Guardar canales suscritos en segundo plano
+    Index Subscribed Channels Progress: "Canales guardados por completo: {saved} de {total}"
     Notify About Inactive Channels: Notificar canales sin subidas
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Ocultar videos vistos en la búsqueda y las recomendaciones"
@@ -3180,7 +3184,7 @@ Tooltips:
   General Settings:
     Translate Automatically: "Cada traducción es una solicitud a YouTube. La traducción automática envía muchas más, lo que aumenta la probabilidad de que YouTube limite temporalmente las solicitudes de tu conexión."
     Invidious Instance Credentials: 'Solo es necesario si la instancia pide un nombre de usuario y una contraseña. Solo se guardan en este dispositivo y solo se envían a esta instancia.'
-    Reply Notifications: "OpenTubeX revisa si los comentarios que sigues tienen respuestas nuevas. También te avisa cuando un creador le da un corazón a uno de tus comentarios. Un comentario se sigue hasta que pasan 30 días sin respuestas nuevas, corazones ni que lo abras. Se pueden seguir hasta 50 comentarios a la vez, así que, si sigues más, dejas de seguir los que llevan más tiempo inactivos. Sigue cualquier comentario con el botón de campana que tiene al lado."
+    Reply Notifications: "OpenTubeX revisa si los comentarios que sigues tienen respuestas nuevas. También te avisa cuando un creador le da un corazón a uno de tus comentarios o cuando uno de ellos llega a 1, 10, 100 o más Me gusta. Un comentario se sigue hasta que pasan 30 días sin respuestas nuevas, corazones, Me gusta ni que lo abras. Se pueden seguir hasta 50 comentarios a la vez, así que, si sigues más, dejas de seguir los que llevan más tiempo inactivos. Sigue cualquier comentario con el botón de campana que tiene al lado."
     Built-in Streams: |
       Automático reproduce la mayoría de los videos con el cliente visionOS de YouTube, que inicia más rápido y admite la calidad automática. Las transmisiones en vivo y los videos que no puede reproducir usan SABR.
       Solo SABR usa siempre el cliente web de YouTube, que inicia más lento y no tiene calidad automática.
@@ -3206,7 +3210,7 @@ Tooltips:
       «En toda la aplicación» también muestra los nombres y las descripciones de los canales en su idioma original.
       Demasiadas solicitudes, como obtener títulos de videos en varias listas, pueden afectar
       temporalmente a la fiabilidad de la aplicación.
-    Show Thumbnail Previews: Muestra vistas previas animadas al pasar el puntero sobre las miniaturas de los videos.
+    Thumbnail Previews: Pasa el cursor sobre una miniatura para ver una vista previa del video. Las vistas previas no tienen sonido ni se agregan al historial de reproducciones.
     Startup Behavior: |
       Elige qué hace OpenTubeX al iniciarse.
       Cargar todas las pestañas restaura de inmediato todas las pestañas guardadas, pero las que estén en segundo plano no reproducirán videos automáticamente.
@@ -3987,6 +3991,7 @@ YouTube Account:
   Recommendations Failed: "No se pudieron cargar tus recomendaciones de YouTube."
   "{author} replied to your comment": "{author} respondió a tu comentario"
   "{author} hearted your comment": "{author} le dio un corazón a tu comentario"
+  Your comment got {count} likes: "Tu comentario recibió {count} Me gusta | Tu comentario recibió {count} de Me gusta | Tu comentario recibió {count} Me gusta"
 Twitch Page:
   Twitch: "Twitch"
   Search: "Buscar en Twitch"
@@ -4139,3 +4144,11 @@ Emote Picker:
   Subscriber Emote: "{name}, para suscriptores de nivel {tier}"
   Follower Emote: "{name}, para seguidores"
   Search Results: 'Resultados de búsqueda'
+Date Picker:
+  Choose Month: Elegir mes y año
+  Previous Month: Mes anterior
+  Next Month: Mes siguiente
+  Previous Year: Año anterior
+  Next Year: Año siguiente
+  Today: Hoy
+  Clear: Borrar

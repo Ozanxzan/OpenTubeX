@@ -433,6 +433,7 @@ History:
   All Time: Teljes időszak
   Custom: Egyéni
   History Older Than Days Removed: Az 1 napnál régebbi megtekintési előzmények eltávolítva | A(z) {days} napnál régebbi megtekintési előzmények eltávolítva
+  Any Date: Bármely dátum
 Settings:
   Restart Required: 'Újraindítás szükséges'
   Experimental Badge: Kísérleti
@@ -705,7 +706,9 @@ Settings:
       Readable Languages: Nyelvek, amelyeken olvas
     Playlist View Type:
       Playlist View Type: "Lejátszási lista elrendezése"
-    Show Thumbnail Previews: Bélyegkép-előnézetek megjelenítése
+    Thumbnail Previews: Bélyegképek előnézete
+    Animated Previews: Animált előnézetek
+    Play Videos: Videók lejátszása
     Extra Thumbnail Action Button:
       Extra Thumbnail Action Button: "Extra gomb a bélyegképeken"
       None: Nincs
@@ -1513,6 +1516,7 @@ Settings:
     Check Older Videos: Régebbi videók ellenőrzése
     Save Channel Data: "Csatornaadatok mentése"
     Index Subscribed Channels: Feliratkozott csatornák mentése a háttérben
+    Index Subscribed Channels Progress: "Teljesen mentett csatornák: {saved}/{total}"
     Notify About Inactive Channels: Értesítés a feltöltés nélküli csatornákról
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Megtekintett videók elrejtése a keresésben és az ajánlásokban"
@@ -2823,7 +2827,7 @@ Tooltips:
   General Settings:
     Translate Automatically: "Minden fordítás egy kérés a YouTube felé. Az automatikus fordítás sokkal több kérést küld, így nagyobb az esélye, hogy a YouTube ideiglenesen korlátozza a kapcsolatodról érkező kéréseket."
     Invidious Instance Credentials: 'Csak akkor szükséges, ha a példány felhasználónevet és jelszót kér. Csak ezen az eszközön tárolódnak, és csak ennek a példánynak lesznek elküldve.'
-    Reply Notifications: "Az OpenTubeX ellenőrzi, hogy érkezett-e új válasz az általad figyelt hozzászólásokra. Arról is értesít, ha egy alkotó szívet ad valamelyik hozzászólásodra. A hozzászólás addig marad figyelve, amíg 30 nap el nem telik új válasz, szív vagy a megnyitásod nélkül. Legfeljebb 50 hozzászólás maradhat figyelve, ezért újabbak figyelésekor a legrégebben inaktívak figyelése megszűnik. Bármelyik hozzászólást figyelheted a mellette lévő csengő gombbal."
+    Reply Notifications: "Az OpenTubeX ellenőrzi, hogy érkezett-e új válasz az általad figyelt hozzászólásokra. Arról is értesít, ha egy alkotó szívet ad valamelyik hozzászólásodra, vagy ha valamelyik eléri az 1, 10, 100 vagy több kedvelést. A hozzászólás addig marad figyelve, amíg 30 nap el nem telik új válasz, szív, kedvelés vagy a megnyitásod nélkül. Legfeljebb 50 hozzászólás maradhat figyelve, ezért újabbak figyelésekor a legrégebben inaktívak figyelése megszűnik. Bármelyik hozzászólást figyelheted a mellette lévő csengő gombbal."
     Built-in Streams: |
       Az automatikus mód a legtöbb videót a YouTube visionOS-kliensével játssza le, amely gyorsabban indul és támogatja az automatikus minőséget. Az élő közvetítések és az általa nem lejátszható videók SABR-t használnak.
       A Csak SABR mindig a YouTube webes kliensét használja, amely lassabban indul, és nincs automatikus minősége.
@@ -2849,7 +2853,7 @@ Tooltips:
       A „Teljes alkalmazás” beállítás a csatornák nevét és leírását is az eredeti nyelven jeleníti meg.
       A túl sok kérés, például a videócímek lekérése több listán keresztül, átmenetileg
       ronthatja az alkalmazás megbízhatóságát.
-    Show Thumbnail Previews: Animált előnézet megjelenítése, amikor az egér a videó bélyegképe fölött van.
+    Thumbnail Previews: Mutasson egy bélyegképre a videó előnézetéhez. Az előnézetek némák, és nem kerülnek be a megtekintési előzményekbe.
     Startup Behavior: |
       Válassza ki, mit tegyen az OpenTubeX indításkor.
       Az összes lap betöltése azonnal visszaállít minden mentett lapot, de a háttérben lévő lapokon nem indulnak el automatikusan a videók.
@@ -3543,6 +3547,7 @@ YouTube Account:
   Playlist Update Failed: "Nem sikerült frissíteni a(z) {playlistName} listát a YouTube-on: {error}"
   "{author} replied to your comment": "{author} válaszolt a hozzászólásodra"
   "{author} hearted your comment": "{author} szívet adott a hozzászólásodra"
+  Your comment got {count} likes: "A hozzászólásod {count} kedvelést kapott | A hozzászólásod {count} kedvelést kapott"
 Twitch Page:
   Twitch: "Twitch"
   Search: "Keresés a Twitchen"
@@ -3701,3 +3706,11 @@ Emote Picker:
   Search Results: 'Keresési találatok'
 Hashtag:
   Load Error: A hashtag videóit nem sikerült betölteni.
+Date Picker:
+  Choose Month: Hónap és év kiválasztása
+  Previous Month: Előző hónap
+  Next Month: Következő hónap
+  Previous Year: Előző év
+  Next Year: Következő év
+  Today: Ma
+  Clear: Törlés

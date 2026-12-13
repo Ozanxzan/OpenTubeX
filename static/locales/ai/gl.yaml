@@ -438,6 +438,7 @@ History:
   All Time: Todo o tempo
   Custom: Personalizado
   History Older Than Days Removed: Eliminouse o historial de visualización de máis de 1 día | Eliminouse o historial de visualización de máis de {days} días
+  Any Date: Calquera data
 Settings:
   Restart Required: 'Cómpre reiniciar'
   Experimental Badge: Experimental
@@ -710,7 +711,9 @@ Settings:
       Readable Languages: Idiomas que sabes ler
     Playlist View Type:
       Playlist View Type: "Disposición das listas de reprodución"
-    Show Thumbnail Previews: Amosar previsualizacións das miniaturas
+    Thumbnail Previews: Vistas previas nas miniaturas
+    Animated Previews: Vistas previas animadas
+    Play Videos: Reproducir vídeos
     Extra Thumbnail Action Button:
       Extra Thumbnail Action Button: "Botón adicional nas miniaturas"
       None: Ningún
@@ -1524,6 +1527,7 @@ Settings:
     Check Older Videos: Comprobar vídeos anteriores
     Save Channel Data: "Gardar os datos das canles"
     Index Subscribed Channels: Gardar as canles subscritas en segundo plano
+    Index Subscribed Channels Progress: "Canles gardadas por completo: {saved} de {total}"
     Notify About Inactive Channels: Notificar canles sen subidas
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Agochar os vídeos vistos na busca e nas recomendacións"
@@ -2884,7 +2888,7 @@ Tooltips:
   General Settings:
     Translate Automatically: "Cada tradución é unha solicitude a YouTube. A tradución automática envía moitas máis, o que fai máis probable que YouTube limite temporalmente as solicitudes da túa conexión."
     Invidious Instance Credentials: 'Só é necesario se a instancia pide un nome de usuario e un contrasinal. Só se gardan neste dispositivo e só se envían a esta instancia.'
-    Reply Notifications: "OpenTubeX comproba se os comentarios que segues teñen respostas novas. Tamén che avisa cando un creador pon un corazón nun dos teus comentarios. Un comentario segue sendo seguido ata que pasan 30 días sen respostas novas, corazóns nin que o abras. Pódense seguir ata 50 comentarios á vez, polo que, se segues máis, deixas de seguir os que levan máis tempo inactivos. Segue calquera comentario co botón da campá que hai ao lado."
+    Reply Notifications: "OpenTubeX comproba se os comentarios que segues teñen respostas novas. Tamén che avisa cando un creador pon un corazón nun dos teus comentarios ou cando un deles chega a 1, 10, 100 ou máis Gústame. Un comentario segue sendo seguido ata que pasan 30 días sen respostas novas, corazóns, Gústame nin que o abras. Pódense seguir ata 50 comentarios á vez, polo que, se segues máis, deixas de seguir os que levan máis tempo inactivos. Segue calquera comentario co botón da campá que hai ao lado."
     Built-in Streams: |
       Automático reproduce a maioría dos vídeos co cliente visionOS de YouTube, que comeza máis rápido e admite a calidade automática. As emisións en directo e os vídeos que non pode reproducir usan SABR.
       Só SABR usa sempre o cliente web de YouTube, que comeza máis lento e non ten calidade automática.
@@ -2910,7 +2914,7 @@ Tooltips:
       «Toda a aplicación» tamén mostra os nomes e as descricións das canles no seu idioma orixinal.
       Demasiadas solicitudes, como obter os títulos dos vídeos das listas, poden afectar temporalmente
       á fiabilidade da aplicación.
-    Show Thumbnail Previews: Amosa previsualizacións animadas ao pasar por riba das miniaturas dos vídeos.
+    Thumbnail Previews: Pasa o cursor sobre unha miniatura para ver unha vista previa do vídeo. As vistas previas non teñen son nin se engaden ao historial de reproducións.
     Startup Behavior: |
       Escolle o que fai OpenTubeX ao iniciarse.
       «Cargar todas as lapelas» restaura inmediatamente todas as lapelas gardadas, pero as que están en segundo plano non reproducen vídeos automaticamente.
@@ -3607,6 +3611,7 @@ YouTube Account:
   Playlist Update Failed: "Non se puido actualizar {playlistName} en YouTube: {error}"
   "{author} replied to your comment": "{author} respondeu ao teu comentario"
   "{author} hearted your comment": "{author} puxo un corazón no teu comentario"
+  Your comment got {count} likes: "O teu comentario recibiu {count} Gústame | O teu comentario recibiu {count} Gústame"
 Twitch Page:
   Twitch: "Twitch"
   Search: "Buscar en Twitch"
@@ -3765,3 +3770,11 @@ Emote Picker:
   Search Results: 'Resultados da busca'
 Hashtag:
   Load Error: Non se puideron cargar os vídeos deste cancelo.
+Date Picker:
+  Choose Month: Escoller mes e ano
+  Previous Month: Mes anterior
+  Next Month: Mes seguinte
+  Previous Year: Ano anterior
+  Next Year: Ano seguinte
+  Today: Hoxe
+  Clear: Borrar

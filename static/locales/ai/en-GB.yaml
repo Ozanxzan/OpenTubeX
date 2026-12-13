@@ -432,6 +432,7 @@ History:
   All Time: All time
   Custom: Custom
   History Older Than Days Removed: Watch history older than 1 day has been removed | Watch history older than {days} days has been removed
+  Any Date: Any date
 Settings:
   Restart Required: "Restart required"
   Experimental Badge: Experimental
@@ -692,7 +693,9 @@ Settings:
       Untranslated Languages: Untranslated languages
       All Languages: "All languages"
       Readable Languages: "Languages you read"
-    Show Thumbnail Previews: Show thumbnail previews
+    Thumbnail Previews: Thumbnail previews
+    Animated Previews: Animated previews
+    Play Videos: Play videos
     Mobile Layout:
       Mobile Layout: 'Mobile layout'
       Automatic: 'Automatic'
@@ -1462,6 +1465,7 @@ Settings:
     Check Older Videos: "Check older videos"
     Save Channel Data: "Save channel data"
     Index Subscribed Channels: Save subscribed channels in the background
+    Index Subscribed Channels Progress: "Channels fully saved: {saved} of {total}"
     Notify About Inactive Channels: Notify about channels without uploads
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Hide watched videos in search and recommendations"
@@ -2698,7 +2702,7 @@ Tooltips:
   General Settings:
     Translate Automatically: "Every translation is a request to YouTube. Translating automatically sends many more of them, which makes it more likely that YouTube temporarily limits requests from your connection."
     Invidious Instance Credentials: 'Only needed if the instance asks for a username and password. They are only stored on this device and only sent to this instance.'
-    Reply Notifications: "OpenTubeX checks the comments you watch for new replies, and tells you when a creator hearts one of yours. A comment stays watched until 30 days pass without new replies, hearts, or you opening it. Up to 50 comments stay watched, so watching more stops watching the ones inactive the longest. Watch any comment with the bell button next to it."
+    Reply Notifications: "OpenTubeX checks the comments you watch for new replies, and tells you when one of yours gets a creator's heart or reaches 1, 10, 100, or more likes. A comment stays watched until 30 days pass without new replies, hearts, likes, or you opening it. Up to 50 comments stay watched, so watching more stops watching the ones inactive the longest. Watch any comment with the bell button next to it."
     Built-in Streams: |
       Automatic plays most videos through YouTube's visionOS client, which starts faster and supports automatic quality. Live streams and videos it can't play use SABR.
       SABR only always uses YouTube's web client, which starts slower and has no automatic quality.
@@ -2720,7 +2724,7 @@ Tooltips:
       Choose how OpenTubeX obtains video streams. yt-dlp must be available when selected.
       Videos may take longer to start when using yt-dlp.
     Avoid translation: "Disable YouTube's autotranslation of video titles, descriptions and chapters.\nEntire app also shows channel names and descriptions in their original language.\nToo many requests, such as fetching video titles across lists, may temporarily\nimpact app reliability.\n"
-    Show Thumbnail Previews: Show animated previews when hovering over video thumbnails.
+    Thumbnail Previews: Hover over a thumbnail to preview the video. Previews play muted and stay out of your watch history.
     Startup Behavior: |
       Choose what OpenTubeX does when it starts.
       Load all tabs restores every saved tab immediately, but background tabs will not autoplay videos.
@@ -3399,6 +3403,7 @@ YouTube Account:
   Recommendations Failed: "Could not load your YouTube recommendations."
   "{author} replied to your comment": "{author} replied to your comment"
   "{author} hearted your comment": "{author} hearted your comment"
+  Your comment got {count} likes: "Your comment got {count} like | Your comment got {count} likes"
 Twitch Page:
   Twitch: "Twitch"
   Search: "Search Twitch"
@@ -3568,3 +3573,11 @@ Channels:
   Sort By:
     Last Upload Newest: Last Upload (Newest)
     Last Upload Oldest: Last Upload (Oldest)
+Date Picker:
+  Choose Month: Choose month and year
+  Previous Month: Previous month
+  Next Month: Next month
+  Previous Year: Previous year
+  Next Year: Next year
+  Today: Today
+  Clear: Clear

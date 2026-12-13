@@ -581,6 +581,7 @@ History:
   All Time: Tot el temps
   Custom: Personalitzat
   History Older Than Days Removed: S'ha suprimit l'historial de reproducció anterior a 1 dia | S'ha suprimit l'historial de reproducció anterior a {days} dies | S'ha suprimit l'historial de reproducció anterior a {days} dies
+  Any Date: Qualsevol data
 Settings:
   Experimental Badge: Experimental
   YouTube Account Settings:
@@ -857,7 +858,9 @@ Settings:
     Thumbnail Preference:
       Hidden: Oculta
       Blur: Difuminada
-    Show Thumbnail Previews: Mostra les previsualitzacions de les miniatures
+    Thumbnail Previews: Previsualitzacions de miniatures
+    Animated Previews: Previsualitzacions animades
+    Play Videos: Reprodueix vídeos
     Extra Thumbnail Action Button:
       Extra Thumbnail Action Button: "Botó addicional a les miniatures"
       None: Cap
@@ -1793,6 +1796,7 @@ Settings:
     Check Older Videos: Comprova els vídeos més antics
     Save Channel Data: "Desa les dades dels canals"
     Index Subscribed Channels: Desa els canals subscrits en segon pla
+    Index Subscribed Channels Progress: "Canals desats completament: {saved} de {total}"
     Notify About Inactive Channels: Notifica els canals sense pujades
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Oculta els vídeos vistos a la cerca i les recomanacions"
@@ -3372,7 +3376,7 @@ Tooltips:
   General Settings:
     Translate Automatically: "Cada traducció és una sol·licitud a YouTube. La traducció automàtica n'envia moltes més, de manera que és més probable que YouTube limiti temporalment les sol·licituds de la vostra connexió."
     Invidious Instance Credentials: 'Només cal si la instància demana un nom d''usuari i una contrasenya. Només es desen en aquest dispositiu i només s''envien a aquesta instància.'
-    Reply Notifications: "OpenTubeX comprova si els comentaris que segueixes tenen respostes noves. També t'avisa quan un creador posa un cor a un dels teus comentaris. Un comentari es continua seguint fins que passen 30 dies sense respostes noves, cors ni que l'obris. Es poden seguir fins a 50 comentaris alhora, de manera que, si en segueixes més, deixes de seguir els que fa més temps que estan inactius. Segueix qualsevol comentari amb el botó de la campana que hi ha al costat."
+    Reply Notifications: "OpenTubeX comprova si els comentaris que segueixes tenen respostes noves. També t'avisa quan un creador posa un cor a un dels teus comentaris o quan un d'ells arriba a 1, 10, 100 o més m'agrada. Un comentari es continua seguint fins que passen 30 dies sense respostes noves, cors, m'agrada ni que l'obris. Es poden seguir fins a 50 comentaris alhora, de manera que, si en segueixes més, deixes de seguir els que fa més temps que estan inactius. Segueix qualsevol comentari amb el botó de la campana que hi ha al costat."
     Built-in Streams: |
       Automàtic reprodueix la majoria de vídeos amb el client visionOS de YouTube, que comença més ràpid i admet la qualitat automàtica. Les emissions en directe i els vídeos que no pot reproduir fan servir SABR.
       Només SABR sempre fa servir el client web de YouTube, que comença més lentament i no té qualitat automàtica.
@@ -3401,7 +3405,7 @@ Tooltips:
     Preferred API Backend: Trieu el motor que l'OpenTubeX utilitza per obtenir dades. L'API local és un extractor integrat. L'API d'Invidious requereix un servidor d'Invidious al qual connectar-se.
     Fallback to Non-Preferred Backend on Failure: Si l'API preferida té un problema i aquesta opció està activada, l'OpenTubeX intentarà utilitzar automàticament l'API no preferida com a alternativa.
     Thumbnail Preference: Totes les miniatures de l'OpenTubeX se substituiran per un fotograma del vídeo, es difuminaran o s'ocultaran en lloc de mostrar la miniatura predeterminada.
-    Show Thumbnail Previews: Mostra previsualitzacions animades en passar per sobre de les miniatures dels vídeos.
+    Thumbnail Previews: Passa el cursor per sobre d’una miniatura per previsualitzar el vídeo. Les previsualitzacions no tenen so ni s’afegeixen a l’historial de visualitzacions.
     Startup Behavior: |
       Trieu què fa l'OpenTubeX quan s'inicia.
       Carrega totes les pestanyes restaura immediatament totes les pestanyes desades, però les del segon pla no reproduiran vídeos automàticament.
@@ -4193,6 +4197,7 @@ YouTube Account:
   Recommendations Failed: "No s'han pogut carregar les teves recomanacions de YouTube."
   "{author} replied to your comment": "{author} ha respost al vostre comentari"
   "{author} hearted your comment": "{author} ha posat un cor al vostre comentari"
+  Your comment got {count} likes: "El teu comentari ha rebut {count} m'agrada | El teu comentari ha rebut {count} de m'agrada | El teu comentari ha rebut {count} m'agrada"
 Twitch Page:
   Twitch: "Twitch"
   Search: "Cerca a Twitch"
@@ -4345,3 +4350,11 @@ Emote Picker:
   Subscriber Emote: "{name}, per a subscriptors de nivell {tier}"
   Follower Emote: "{name}, per a seguidors"
   Search Results: 'Resultats de la cerca'
+Date Picker:
+  Choose Month: Tria el mes i l’any
+  Previous Month: Mes anterior
+  Next Month: Mes següent
+  Previous Year: Any anterior
+  Next Year: Any següent
+  Today: Avui
+  Clear: Esborra

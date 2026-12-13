@@ -438,6 +438,7 @@ History:
   All Time: כל הזמן
   Custom: בהתאמה אישית
   History Older Than Days Removed: היסטוריית צפייה מלפני יותר מ־1 יום נמחקה | היסטוריית צפייה מלפני יותר מ־{days} ימים נמחקה | היסטוריית צפייה מלפני יותר מ־{days} ימים נמחקה
+  Any Date: כל תאריך
 Settings:
   Restart Required: 'נדרשת הפעלה מחדש'
   Experimental Badge: ניסיוני
@@ -710,7 +711,9 @@ Settings:
       Readable Languages: שפות שביכולתך לקרוא
     Playlist View Type:
       Playlist View Type: "פריסת רשימת ההשמעה"
-    Show Thumbnail Previews: הצגת תצוגה מקדימה בתמונות ממוזערות
+    Thumbnail Previews: תצוגה מקדימה בתמונות ממוזערות
+    Animated Previews: תצוגה מקדימה מונפשת
+    Play Videos: הפעלת סרטונים
     Extra Thumbnail Action Button:
       Extra Thumbnail Action Button: "לחצן נוסף על התמונות הממוזערות"
       None: ללא
@@ -1528,6 +1531,7 @@ Settings:
     Check Older Videos: בדיקת סרטונים ישנים יותר
     Save Channel Data: "שמירת נתוני ערוצים"
     Index Subscribed Channels: שמירת ערוצים שנרשמת אליהם ברקע
+    Index Subscribed Channels Progress: "ערוצים שנשמרו במלואם: {saved} מתוך {total}"
     Notify About Inactive Channels: התראה על ערוצים ללא העלאות
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "הסתרת סרטונים שנצפו בחיפוש ובהמלצות"
@@ -2881,7 +2885,7 @@ Tooltips:
   General Settings:
     Translate Automatically: "כל תרגום הוא בקשה ל־YouTube. תרגום אוטומטי שולח הרבה יותר בקשות, ולכן גדל הסיכוי ש־YouTube יגביל זמנית בקשות מהחיבור שלך."
     Invidious Instance Credentials: 'נחוץ רק אם המופע מבקש שם משתמש וסיסמה. הם נשמרים רק במכשיר הזה ונשלחים רק למופע הזה.'
-    Reply Notifications: "OpenTubeX בודק אם יש תשובות חדשות לתגובות שאתה עוקב אחריהן. הוא גם מודיע לך כשיוצר נותן לב לאחת מהתגובות שלך. תגובה נשארת במעקב עד שחולפים 30 יום בלי תשובות חדשות, לבבות חדשים או פתיחה שלה על ידיך. עד 50 תגובות נשארות במעקב, ולכן מעקב אחר תגובות נוספות מפסיק את המעקב אחר אלה שלא הייתה בהן פעילות הכי הרבה זמן. עקוב אחר כל תגובה באמצעות כפתור הפעמון שלידה."
+    Reply Notifications: "OpenTubeX בודק אם יש תשובות חדשות לתגובות שאתה עוקב אחריהן. הוא גם מודיע לך כשיוצר נותן לב לאחת מהתגובות שלך או כשאחת מהן מגיעה ל-1, 10, 100 לייקים או יותר. תגובה נשארת במעקב עד שחולפים 30 יום בלי תשובות חדשות, לבבות חדשים, לייקים חדשים או פתיחה שלה על ידיך. עד 50 תגובות נשארות במעקב, ולכן מעקב אחר תגובות נוספות מפסיק את המעקב אחר אלה שלא הייתה בהן פעילות הכי הרבה זמן. עקוב אחר כל תגובה באמצעות כפתור הפעמון שלידה."
     Built-in Streams: |
       מצב אוטומטי מנגן את רוב הסרטונים דרך לקוח visionOS של YouTube, שמתחיל מהר יותר ותומך באיכות אוטומטית. שידורים חיים וסרטונים שהוא לא יכול לנגן משתמשים ב־SABR.
       ‏SABR בלבד משתמש תמיד בלקוח האינטרנט של YouTube, שמתחיל לאט יותר ואין בו איכות אוטומטית.
@@ -2907,7 +2911,7 @@ Tooltips:
       האפשרות „בכל היישום” מציגה גם את שמות הערוצים ואת תיאוריהם בשפת המקור.
       ריבוי בקשות, למשל לאחזור כותרות של סרטונים ברשימות, עלול לפגוע באופן זמני
       באמינות היישום.
-    Show Thumbnail Previews: הצגת תצוגה מקדימה מונפשת בעת ריחוף מעל תמונות ממוזערות של סרטונים.
+    Thumbnail Previews: יש לרחף מעל תמונה ממוזערת כדי לראות תצוגה מקדימה של הסרטון. התצוגות המקדימות הן ללא קול ואינן נוספות להיסטוריית הצפייה.
     Startup Behavior: |
       בחירת הפעולה של OpenTubeX בעת ההפעלה.
       טעינת כל הכרטיסיות משחזרת מיד כל כרטיסייה שנשמרה, אך סרטונים בכרטיסיות רקע לא יופעלו אוטומטית.
@@ -3606,6 +3610,7 @@ YouTube Account:
   Playlist Update Failed: "לא ניתן לעדכן את {playlistName} ב־YouTube: {error}"
   "{author} replied to your comment": "{author} השיב/ה לתגובה שלך"
   "{author} hearted your comment": "{author} נתן/ה לב לתגובה שלך"
+  Your comment got {count} likes: "התגובה שלך קיבלה {count} לייק | התגובה שלך קיבלה {count} לייקים | התגובה שלך קיבלה {count} לייקים"
 Twitch Page:
   Twitch: "Twitch"
   Search: "חיפוש ב-Twitch"
@@ -3764,3 +3769,11 @@ Emote Picker:
   Search Results: 'תוצאות חיפוש'
 Hashtag:
   Load Error: לא ניתן היה לטעון את הסרטונים של תגית הקבץ הזו.
+Date Picker:
+  Choose Month: בחירת חודש ושנה
+  Previous Month: החודש הקודם
+  Next Month: החודש הבא
+  Previous Year: השנה הקודמת
+  Next Year: השנה הבאה
+  Today: היום
+  Clear: ניקוי

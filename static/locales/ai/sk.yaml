@@ -433,6 +433,7 @@ History:
   All Time: Celé obdobie
   Custom: Vlastné
   History Older Than Days Removed: História sledovania staršia ako 1 deň bola odstránená | História sledovania staršia ako {days} dni bola odstránená | História sledovania staršia ako {days} dní bola odstránená
+  Any Date: Ľubovoľný dátum
 Settings:
   Restart Required: 'Vyžaduje sa reštart'
   Experimental Badge: Experimentálne
@@ -705,7 +706,9 @@ Settings:
       Readable Languages: Jazyky, ktorým rozumiete
     Playlist View Type:
       Playlist View Type: "Rozloženie playlistov"
-    Show Thumbnail Previews: Zobraziť náhľady miniatúr
+    Thumbnail Previews: Ukážky v miniatúrach
+    Animated Previews: Animované ukážky
+    Play Videos: Prehrávať videá
     Extra Thumbnail Action Button:
       Extra Thumbnail Action Button: "Ďalšie tlačidlo na miniatúrach"
       None: Žiadne
@@ -1513,6 +1516,7 @@ Settings:
     Check Older Videos: Kontrolovať staršie videá
     Save Channel Data: "Ukladať údaje kanálov"
     Index Subscribed Channels: Ukladať odoberané kanály na pozadí
+    Index Subscribed Channels Progress: "Úplne uložené kanály: {saved} z {total}"
     Notify About Inactive Channels: Upozorňovať na kanály bez nahrávania
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Skryť pozreté videá vo vyhľadávaní a odporúčaniach"
@@ -2822,7 +2826,7 @@ Tooltips:
   General Settings:
     Translate Automatically: "Každý preklad je požiadavka na YouTube. Automatické prekladanie ich odosiela oveľa viac, takže je pravdepodobnejšie, že YouTube dočasne obmedzí požiadavky z vášho pripojenia."
     Invidious Instance Credentials: 'Potrebné len vtedy, keď inštancia vyžaduje používateľské meno a heslo. Ukladajú sa len v tomto zariadení a odosielajú sa len tejto inštancii.'
-    Reply Notifications: "OpenTubeX kontroluje, či na komentáre, ktoré sledujete, pribudli nové odpovede. Upozorní vás aj vtedy, keď autor dá srdiečko niektorému z vašich komentárov. Komentár zostáva sledovaný, kým neuplynie 30 dní bez nových odpovedí, srdiečok alebo jeho otvorenia. Sledovať možno najviac 50 komentárov naraz, takže keď začnete sledovať ďalšie, prestanú sa sledovať tie, ktoré boli najdlhšie neaktívne. Ľubovoľný komentár môžete sledovať pomocou tlačidla so zvončekom vedľa neho."
+    Reply Notifications: "OpenTubeX kontroluje, či na komentáre, ktoré sledujete, pribudli nové odpovede. Upozorní vás aj vtedy, keď autor dá srdiečko niektorému z vašich komentárov alebo keď niektorý z nich dosiahne 1, 10, 100 alebo viac označení Páči sa mi. Komentár zostáva sledovaný, kým neuplynie 30 dní bez nových odpovedí, srdiečok, označení Páči sa mi alebo jeho otvorenia. Sledovať možno najviac 50 komentárov naraz, takže keď začnete sledovať ďalšie, prestanú sa sledovať tie, ktoré boli najdlhšie neaktívne. Ľubovoľný komentár môžete sledovať pomocou tlačidla so zvončekom vedľa neho."
     Built-in Streams: |
       Automatický režim prehráva väčšinu videí cez klienta visionOS od YouTube, ktorý sa spúšťa rýchlejšie a podporuje automatickú kvalitu. Živé prenosy a videá, ktoré nedokáže prehrať, používajú SABR.
       Iba SABR vždy používa webového klienta YouTube, ktorý sa spúšťa pomalšie a nemá automatickú kvalitu.
@@ -2848,7 +2852,7 @@ Tooltips:
       Možnosť „Celá aplikácia“ zobrazuje aj názvy a opisy kanálov v ich pôvodnom jazyku.
       Príliš veľa požiadaviek, napríklad načítavanie názvov videí v zoznamoch, môže dočasne
       ovplyvniť spoľahlivosť aplikácie.
-    Show Thumbnail Previews: Pri ukázaní na miniatúru videa zobrazí animovaný náhľad.
+    Thumbnail Previews: Prejdite myšou na miniatúru a zobrazí sa ukážka videa. Ukážky sú bez zvuku a neukladajú sa do histórie pozerania.
     Startup Behavior: |
       Vyberte, čo OpenTubeX urobí pri spustení.
       Možnosť Načítať všetky karty okamžite obnoví každú uloženú kartu, ale videá na kartách na pozadí sa automaticky neprehrajú.
@@ -3542,6 +3546,7 @@ YouTube Account:
   Recommendations Failed: "Vaše odporúčania YouTube sa nepodarilo načítať."
   "{author} replied to your comment": "{author} odpovedal(a) na váš komentár"
   "{author} hearted your comment": "{author} dal(a) srdiečko vášmu komentáru"
+  Your comment got {count} likes: "Váš komentár získal {count} označenie Páči sa mi | Váš komentár získal {count} označenia Páči sa mi | Váš komentár získal {count} označení Páči sa mi"
 Twitch Page:
   Twitch: "Twitch"
   Search: "Hľadať na Twitchi"
@@ -3700,3 +3705,11 @@ Emote Picker:
   Search Results: 'Výsledky vyhľadávania'
 Hashtag:
   Load Error: Videá s týmto hashtagom sa nepodarilo načítať.
+Date Picker:
+  Choose Month: Vybrať mesiac a rok
+  Previous Month: Predchádzajúci mesiac
+  Next Month: Nasledujúci mesiac
+  Previous Year: Predchádzajúci rok
+  Next Year: Nasledujúci rok
+  Today: Dnes
+  Clear: Vymazať

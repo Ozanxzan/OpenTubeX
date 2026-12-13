@@ -390,6 +390,7 @@ History:
   All Time: Todo o período
   Custom: Personalizado
   History Older Than Days Removed: Foi removido o histórico de reprodução com mais de 1 dia | Foi removido o histórico de reprodução com mais de {days} dias | Foi removido o histórico de reprodução com mais de {days} dias
+  Any Date: Qualquer data
 Settings:
   Restart Required: 'Reinício necessário'
   Experimental Badge: Experimental
@@ -662,7 +663,9 @@ Settings:
       Readable Languages: Idiomas que consegue ler
     Playlist View Type:
       Playlist View Type: "Disposição das listas de reprodução"
-    Show Thumbnail Previews: Mostrar pré-visualizações das miniaturas
+    Thumbnail Previews: Pré-visualizações nas miniaturas
+    Animated Previews: Pré-visualizações animadas
+    Play Videos: Reproduzir vídeos
     Extra Thumbnail Action Button:
       Extra Thumbnail Action Button: "Botão extra nas miniaturas"
       None: Nenhum
@@ -1476,6 +1479,7 @@ Settings:
     Check Older Videos: Verificar vídeos mais antigos
     Save Channel Data: "Guardar dados dos canais"
     Index Subscribed Channels: Guardar canais subscritos em segundo plano
+    Index Subscribed Channels Progress: "Canais guardados por completo: {saved} de {total}"
     Notify About Inactive Channels: Notificar sobre canais sem carregamentos
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Ocultar vídeos visualizados na pesquisa e nas recomendações"
@@ -2823,7 +2827,7 @@ Tooltips:
   General Settings:
     Translate Automatically: "Cada tradução é um pedido ao YouTube. Traduzir automaticamente envia muitos mais pedidos, o que torna mais provável que o YouTube limite temporariamente os pedidos da sua ligação."
     Invidious Instance Credentials: 'Só é necessário se a instância pedir um nome de utilizador e uma palavra-passe. São guardados apenas neste dispositivo e enviados apenas para esta instância.'
-    Reply Notifications: "O OpenTubeX verifica se os comentários que acompanha receberam novas respostas. Também o avisa quando um criador dá um coração a um dos seus comentários. Um comentário continua a ser acompanhado até passarem 30 dias sem novas respostas, corações ou sem que o abra. Podem ser acompanhados até 50 comentários em simultâneo, pelo que acompanhar mais faz deixar de acompanhar os que estão inativos há mais tempo. Acompanhe qualquer comentário com o botão do sino ao lado."
+    Reply Notifications: "O OpenTubeX verifica se os comentários que acompanha receberam novas respostas. Também o avisa quando um criador dá um coração a um dos seus comentários ou quando um deles chega a 1, 10, 100 ou mais gostos. Um comentário continua a ser acompanhado até passarem 30 dias sem novas respostas, corações, gostos ou sem que o abra. Podem ser acompanhados até 50 comentários em simultâneo, pelo que acompanhar mais faz deixar de acompanhar os que estão inativos há mais tempo. Acompanhe qualquer comentário com o botão do sino ao lado."
     Built-in Streams: |
       Automático reproduz a maioria dos vídeos através do cliente visionOS do YouTube, que começa mais depressa e suporta a qualidade automática. As transmissões em direto e os vídeos que não consegue reproduzir usam SABR.
       Apenas SABR usa sempre o cliente web do YouTube, que começa mais devagar e não tem qualidade automática.
@@ -2849,7 +2853,7 @@ Tooltips:
       "Em toda a aplicação" também mostra os nomes e as descrições dos canais no idioma original.
       Um número excessivo de pedidos, como a obtenção de títulos de vídeos em várias listas, pode afetar
       temporariamente a fiabilidade da aplicação.
-    Show Thumbnail Previews: Mostra pré-visualizações animadas ao passar o cursor sobre as miniaturas dos vídeos.
+    Thumbnail Previews: Passe o rato sobre uma miniatura para pré-visualizar o vídeo. As pré-visualizações não têm som nem são adicionadas ao histórico de visualizações.
     Startup Behavior: |
       Escolha o que o OpenTubeX faz ao iniciar.
       Carregar todos os separadores restaura imediatamente todos os separadores guardados, mas os separadores em segundo plano não reproduzem vídeos automaticamente.
@@ -3536,6 +3540,7 @@ YouTube Account:
   Recommendations Failed: "Não foi possível carregar as suas recomendações do YouTube."
   "{author} replied to your comment": "{author} respondeu ao seu comentário"
   "{author} hearted your comment": "{author} deu um coração ao seu comentário"
+  Your comment got {count} likes: "O seu comentário recebeu {count} gosto | O seu comentário recebeu {count} de gostos | O seu comentário recebeu {count} gostos"
 Twitch Page:
   Twitch: "Twitch"
   Search: "Pesquisar no Twitch"
@@ -3698,3 +3703,11 @@ Older Version Changes:
   Backup: "Foi primeiro criada uma cópia de segurança na pasta do perfil de cada parte da sua biblioteca que foi alterada."
 Library Format Changed:
   Older Versions: "As versões anteriores do OpenTubeX podem abrir a sua biblioteca como estava antes desta atualização até voltar a iniciar esta versão. Depois, a cópia delas é eliminada para libertar espaço."
+Date Picker:
+  Choose Month: Escolher mês e ano
+  Previous Month: Mês anterior
+  Next Month: Mês seguinte
+  Previous Year: Ano anterior
+  Next Year: Ano seguinte
+  Today: Hoje
+  Clear: Limpar

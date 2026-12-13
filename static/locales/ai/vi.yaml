@@ -433,6 +433,7 @@ History:
   All Time: Mọi lúc
   Custom: Tùy chỉnh
   History Older Than Days Removed: Đã xóa lịch sử xem cũ hơn {days} ngày
+  Any Date: Ngày bất kỳ
 Settings:
   Restart Required: 'Cần khởi động lại'
   Experimental Badge: Thử nghiệm
@@ -705,7 +706,9 @@ Settings:
       Readable Languages: Ngôn ngữ bạn đọc được
     Playlist View Type:
       Playlist View Type: "Bố cục danh sách phát"
-    Show Thumbnail Previews: Hiện bản xem trước hình thu nhỏ
+    Thumbnail Previews: Bản xem trước trong hình thu nhỏ
+    Animated Previews: Bản xem trước động
+    Play Videos: Phát video
     Extra Thumbnail Action Button:
       Extra Thumbnail Action Button: "Nút bổ sung trên hình thu nhỏ"
       None: Không có
@@ -1513,6 +1516,7 @@ Settings:
     Check Older Videos: Kiểm tra video cũ hơn
     Save Channel Data: "Lưu dữ liệu kênh"
     Index Subscribed Channels: Lưu kênh đã đăng ký trong nền
+    Index Subscribed Channels Progress: "Kênh đã lưu đầy đủ: {saved}/{total}"
     Notify About Inactive Channels: Thông báo về kênh không tải lên
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Ẩn video đã xem trong tìm kiếm và đề xuất"
@@ -2839,7 +2843,7 @@ Tooltips:
   General Settings:
     Translate Automatically: "Mỗi bản dịch là một yêu cầu gửi tới YouTube. Tự động dịch sẽ gửi nhiều yêu cầu hơn hẳn, khiến YouTube dễ tạm thời giới hạn các yêu cầu từ kết nối của bạn hơn."
     Invidious Instance Credentials: 'Chỉ cần khi máy chủ yêu cầu tên người dùng và mật khẩu. Chúng chỉ được lưu trên thiết bị này và chỉ được gửi đến máy chủ này.'
-    Reply Notifications: "OpenTubeX kiểm tra phản hồi mới cho các bình luận bạn theo dõi. Ứng dụng cũng thông báo khi nhà sáng tạo thả tim một bình luận của bạn. Một bình luận vẫn được theo dõi cho đến khi qua 30 ngày mà không có phản hồi mới, lượt thả tim mới hoặc bạn không mở nó. Tối đa 50 bình luận được theo dõi cùng lúc, vì vậy khi theo dõi thêm, các bình luận không hoạt động lâu nhất sẽ ngừng được theo dõi. Theo dõi bất kỳ bình luận nào bằng nút chuông bên cạnh."
+    Reply Notifications: "OpenTubeX kiểm tra phản hồi mới cho các bình luận bạn theo dõi. Ứng dụng cũng thông báo khi nhà sáng tạo thả tim một bình luận của bạn hoặc khi một bình luận đạt 1, 10, 100 lượt thích trở lên. Một bình luận vẫn được theo dõi cho đến khi qua 30 ngày mà không có phản hồi mới, lượt thả tim mới, lượt thích mới hoặc bạn không mở nó. Tối đa 50 bình luận được theo dõi cùng lúc, vì vậy khi theo dõi thêm, các bình luận không hoạt động lâu nhất sẽ ngừng được theo dõi. Theo dõi bất kỳ bình luận nào bằng nút chuông bên cạnh."
     Built-in Streams: |
       Tự động phát hầu hết video qua ứng dụng khách visionOS của YouTube, khởi động nhanh hơn và hỗ trợ chất lượng tự động. Các buổi phát trực tiếp và video mà nó không phát được sẽ dùng SABR.
       Chỉ SABR luôn dùng ứng dụng khách web của YouTube, khởi động chậm hơn và không có chất lượng tự động.
@@ -2865,7 +2869,7 @@ Tooltips:
       "Toàn bộ ứng dụng" cũng hiển thị tên và mô tả kênh bằng ngôn ngữ gốc.
       Quá nhiều yêu cầu, chẳng hạn lấy tiêu đề video trong nhiều danh sách, có thể tạm thời
       làm giảm độ ổn định của ứng dụng.
-    Show Thumbnail Previews: Hiện bản xem trước động khi di chuột lên hình thu nhỏ của video.
+    Thumbnail Previews: Di chuột qua hình thu nhỏ để xem trước video. Bản xem trước không có âm thanh và không được thêm vào nhật ký xem.
     Startup Behavior: |
       Chọn hành động của OpenTubeX khi khởi động.
       Tải tất cả thẻ sẽ khôi phục ngay mọi thẻ đã lưu, nhưng các thẻ nền sẽ không tự động phát video.
@@ -3560,6 +3564,7 @@ YouTube Account:
   Recommendations Failed: "Không thể tải đề xuất YouTube của bạn."
   "{author} replied to your comment": "{author} đã trả lời bình luận của bạn"
   "{author} hearted your comment": "{author} đã thả tim bình luận của bạn"
+  Your comment got {count} likes: "Bình luận của bạn đã đạt {count} lượt thích"
 Twitch Page:
   Twitch: "Twitch"
   Search: "Tìm kiếm trên Twitch"
@@ -3718,3 +3723,11 @@ Emote Picker:
   Search Results: 'Kết quả tìm kiếm'
 Hashtag:
   Load Error: Không thể tải video của hashtag này.
+Date Picker:
+  Choose Month: Chọn tháng và năm
+  Previous Month: Tháng trước
+  Next Month: Tháng sau
+  Previous Year: Năm trước
+  Next Year: Năm sau
+  Today: Hôm nay
+  Clear: Xóa

@@ -433,6 +433,7 @@ History:
   All Time: 全期間
   Custom: カスタム
   History Older Than Days Removed: '{days}日より古い視聴履歴を削除しました'
+  Any Date: 指定なし
 Settings:
   Restart Required: '再起動が必要です'
   Experimental Badge: 試験的
@@ -705,7 +706,9 @@ Settings:
       Readable Languages: 読める言語
     Playlist View Type:
       Playlist View Type: "プレイリストのレイアウト"
-    Show Thumbnail Previews: サムネイルのプレビューを表示
+    Thumbnail Previews: サムネイルのプレビュー
+    Animated Previews: アニメーションプレビュー
+    Play Videos: 動画を再生
     Extra Thumbnail Action Button:
       Extra Thumbnail Action Button: "サムネイルの追加ボタン"
       None: なし
@@ -1513,6 +1516,7 @@ Settings:
     Check Older Videos: 古い動画を確認
     Save Channel Data: "チャンネルのデータを保存"
     Index Subscribed Channels: 登録チャンネルをバックグラウンドで保存
+    Index Subscribed Channels Progress: "完全に保存されたチャンネル: {saved} / {total}"
     Notify About Inactive Channels: アップロードのないチャンネルを通知
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "検索とおすすめで視聴済みの動画を非表示"
@@ -2822,7 +2826,7 @@ Tooltips:
   General Settings:
     Translate Automatically: "翻訳のたびに YouTube へリクエストが送信されます。自動で翻訳するとリクエストが大幅に増えるため、YouTube がお使いの接続からのリクエストを一時的に制限する可能性が高くなります。"
     Invidious Instance Credentials: 'インスタンスがユーザー名とパスワードを求める場合にのみ必要です。この端末にのみ保存され、このインスタンスにのみ送信されます。'
-    Reply Notifications: "OpenTubeX は監視中のコメントに新しい返信がないか確認します。クリエイターがあなたのコメントにハートを付けたときにもお知らせします。新しい返信やハートがなく、ご自身も開かないまま 30 日が過ぎるまで、コメントは監視されたままになります。監視できるコメントは最大 50 件です。それを超えて監視すると、動きがない期間が最も長いコメントから監視が解除されます。コメントの横にあるベルボタンで、任意のコメントを監視できます。"
+    Reply Notifications: "OpenTubeX は監視中のコメントに新しい返信がないか確認します。クリエイターがあなたのコメントにハートを付けたときや、コメントの高評価が 1、10、100 件以上に達したときにもお知らせします。新しい返信、ハート、高評価がなく、ご自身も開かないまま 30 日が過ぎるまで、コメントは監視されたままになります。監視できるコメントは最大 50 件です。それを超えて監視すると、動きがない期間が最も長いコメントから監視が解除されます。コメントの横にあるベルボタンで、任意のコメントを監視できます。"
     Built-in Streams: |
       自動では、ほとんどの動画を YouTube の visionOS クライアントで再生します。起動が速く、自動画質に対応しています。ライブ配信や再生できない動画には SABR を使用します。
       SABR のみでは、常に YouTube のウェブクライアントを使用します。起動が遅く、自動画質はありません。
@@ -2848,7 +2852,7 @@ Tooltips:
       「アプリ全体」では、チャンネル名とチャンネルの説明も元の言語で表示します。
       一覧にある動画のタイトルをまとめて取得するなど、要求が多すぎると、
       アプリが一時的に不安定になる場合があります。
-    Show Thumbnail Previews: 動画のサムネイルにポインターを合わせたときにアニメーションプレビューを表示します。
+    Thumbnail Previews: サムネイルにカーソルを合わせると動画をプレビューできます。プレビューは無音で、再生履歴には残りません。
     Startup Behavior: |
       OpenTubeXの起動時の動作を選択します。
       「すべてのタブを読み込む」は保存済みのタブをすぐにすべて復元しますが、バックグラウンドのタブでは動画を自動再生しません。
@@ -3542,6 +3546,7 @@ YouTube Account:
   Playlist Update Failed: "YouTube で {playlistName} を更新できませんでした: {error}"
   "{author} replied to your comment": "{author} さんがあなたのコメントに返信しました"
   "{author} hearted your comment": "{author} さんがあなたのコメントにハートを付けました"
+  Your comment got {count} likes: "あなたのコメントの高評価が {count} 件になりました"
 Twitch Page:
   Twitch: "Twitch"
   Search: "Twitch を検索"
@@ -3700,3 +3705,11 @@ Emote Picker:
   Search Results: '検索結果'
 Hashtag:
   Load Error: このハッシュタグの動画を読み込めませんでした。
+Date Picker:
+  Choose Month: 年月を選択
+  Previous Month: 前の月
+  Next Month: 次の月
+  Previous Year: 前の年
+  Next Year: 次の年
+  Today: 今日
+  Clear: クリア

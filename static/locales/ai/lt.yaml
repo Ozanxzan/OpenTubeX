@@ -551,6 +551,7 @@ History:
   All Time: Visas laikas
   Custom: Pasirinktinai
   History Older Than Days Removed: Pašalinti senesni nei {days} dienos žiūrėjimo istorijos įrašai | Pašalinti senesni nei {days} dienų žiūrėjimo istorijos įrašai | Pašalinti senesni nei {days} dienų žiūrėjimo istorijos įrašai
+  Any Date: Bet kuri data
 Settings:
   Experimental Badge: Eksperimentinis
   YouTube Account Settings:
@@ -827,7 +828,9 @@ Settings:
     Thumbnail Preference:
       Hidden: Paslėpti
       Blur: Sulieti
-    Show Thumbnail Previews: Rodyti miniatiūrų peržiūras
+    Thumbnail Previews: Miniatiūrų peržiūros
+    Animated Previews: Animuotos peržiūros
+    Play Videos: Leisti vaizdo įrašus
     Extra Thumbnail Action Button:
       Extra Thumbnail Action Button: "Papildomas mygtukas ant miniatiūrų"
       None: Nėra
@@ -1730,6 +1733,7 @@ Settings:
     Check Older Videos: Tikrinti senesnius vaizdo įrašus
     Save Channel Data: "Išsaugoti kanalų duomenis"
     Index Subscribed Channels: Išsaugoti prenumeruojamus kanalus fone
+    Index Subscribed Channels Progress: "Visiškai išsaugoti kanalai: {saved} iš {total}"
     Notify About Inactive Channels: Pranešti apie kanalus be įkėlimų
   Distraction Free Settings:
     Hide Watched in Search and Recommendations: "Slėpti peržiūrėtus vaizdo įrašus paieškoje ir rekomendacijose"
@@ -3244,7 +3248,7 @@ Tooltips:
   General Settings:
     Translate Automatically: "Kiekvienas vertimas yra užklausa į YouTube. Automatinis vertimas siunčia daug daugiau užklausų, todėl labiau tikėtina, kad YouTube laikinai apribos užklausas iš jūsų ryšio."
     Invidious Instance Credentials: 'Reikia tik tada, jei egzempliorius prašo naudotojo vardo ir slaptažodžio. Jie saugomi tik šiame įrenginyje ir siunčiami tik šiam egzemplioriui.'
-    Reply Notifications: "OpenTubeX tikrina, ar į jūsų stebimus komentarus yra naujų atsakymų. Taip pat praneša, kai autorius uždeda širdelę kuriam nors iš jūsų komentarų. Komentaras lieka stebimas, kol praeina 30 dienų be naujų atsakymų, širdelių ar jūsų atidarymo. Vienu metu galima stebėti iki 50 komentarų, todėl pradėjus stebėti daugiau, nustojama stebėti tuos, kurie ilgiausiai buvo neaktyvūs. Stebėkite bet kurį komentarą naudodami šalia jo esantį varpelio mygtuką."
+    Reply Notifications: "OpenTubeX tikrina, ar į jūsų stebimus komentarus yra naujų atsakymų. Taip pat praneša, kai autorius uždeda širdelę kuriam nors iš jūsų komentarų arba kai kuris nors iš jų pasiekia 1, 10, 100 ar daugiau patiktukų. Komentaras lieka stebimas, kol praeina 30 dienų be naujų atsakymų, širdelių, patiktukų ar jūsų atidarymo. Vienu metu galima stebėti iki 50 komentarų, todėl pradėjus stebėti daugiau, nustojama stebėti tuos, kurie ilgiausiai buvo neaktyvūs. Stebėkite bet kurį komentarą naudodami šalia jo esantį varpelio mygtuką."
     Built-in Streams: |
       Automatinis režimas daugumą vaizdo įrašų leidžia per YouTube visionOS klientą, kuris paleidžia greičiau ir palaiko automatinę kokybę. Tiesioginės transliacijos ir vaizdo įrašai, kurių jis negali paleisti, naudoja SABR.
       Tik SABR visada naudoja YouTube žiniatinklio klientą, kuris paleidžia lėčiau ir neturi automatinės kokybės.
@@ -3270,7 +3274,7 @@ Tooltips:
       Parinktis „Visoje programoje“ taip pat rodo kanalų pavadinimus ir aprašus originalo kalba.
       Per daug užklausų, pavyzdžiui, gaunant vaizdo įrašų pavadinimus iš sąrašų, gali laikinai
       sutrikdyti programos veikimą.
-    Show Thumbnail Previews: Užvedus pelės žymeklį ant vaizdo įrašų miniatiūrų rodyti animuotas peržiūras.
+    Thumbnail Previews: Užveskite žymeklį ant miniatiūros, kad pamatytumėte vaizdo įrašo peržiūrą. Peržiūros rodomos be garso ir neįtraukiamos į žiūrėjimo istoriją.
     Startup Behavior: |
       Pasirinkite OpenTubeX paleidimo veiksmą.
       Įkelti visas korteles iš karto atkuria visas išsaugotas korteles, bet foninėse kortelėse vaizdo įrašai automatiškai nepaleidžiami.
@@ -4045,6 +4049,7 @@ YouTube Account:
   Playlist Update Failed: "Nepavyko atnaujinti {playlistName} YouTube: {error}"
   "{author} replied to your comment": "{author} atsakė į jūsų komentarą"
   "{author} hearted your comment": "{author} uždėjo širdelę jūsų komentarui"
+  Your comment got {count} likes: "Jūsų komentaras gavo {count} patiktuką | Jūsų komentaras gavo {count} patiktukus | Jūsų komentaras gavo {count} patiktukų"
 Twitch Page:
   Twitch: "Twitch"
   Search: "Ieškoti Twitch"
@@ -4201,3 +4206,11 @@ Emote Picker:
   Subscriber Emote: "{name}, {tier} lygio prenumeratoriams"
   Follower Emote: "{name}, sekėjams"
   Search Results: 'Paieškos rezultatai'
+Date Picker:
+  Choose Month: Pasirinkti mėnesį ir metus
+  Previous Month: Ankstesnis mėnuo
+  Next Month: Kitas mėnuo
+  Previous Year: Ankstesni metai
+  Next Year: Kiti metai
+  Today: Šiandien
+  Clear: Išvalyti
