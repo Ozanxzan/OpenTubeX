@@ -160,6 +160,7 @@ Stats:
   Hours: '{hours} t.'
   Hours and minutes: '{hours} t. {minutes} min.'
 Home Page:
+  Overview: Oversigt
   Keep disabled and hide this section: "Behold deaktiveret, og skjul denne sektion"
   Familiar description: "Foretræk videoer, du ikke har set, fra kanaler, du allerede kan lide."
   Balanced description: "Bland kendte kanaler med nye, der matcher dine interesser."
@@ -187,6 +188,7 @@ Home Page:
   Hide saved videos description: Gemte videoer påvirker stadig dine anbefalinger.
   Hide music: "Skjul musik"
   Hide music description: "Skjuler sange og musikvideoer, også dem YouTube foreslår på grund af det, du lytter til på YouTube Music."
+  Hide music in recommendations description: "Skjuler sange og musikvideoer. Musik, du har set eller gemt, påvirker ikke længere dine anbefalinger."
   Related to: "Relateret til {title}"
   More from: "Mere fra {channel}"
   Matches interest: "Matcher din interesse for {topic}"
@@ -653,6 +655,11 @@ Settings:
       Navigation: Navigation
       Customize Navigation: Tilpas navigation
       Add Item: Tilføj element
+      Phone History Buttons:
+        Phone History Buttons: Tilbage- og frem-knapper
+        Hidden: Skjult
+        Forward Only: Kun frem
+        Back and Forward: Tilbage og frem
     Date Format: Datoformat
     Time Format: Tidsformat
     Language Default: Baseret på sprog
@@ -1013,6 +1020,7 @@ Settings:
       Dim Only: "Kun nedtonet"
     Click Scrollbar Track to Scroll: "Rul ved at klikke på rullepanelet"
   Player Settings:
+    Navigation Keys Follow Focus: "Navigationstaster følger fokus"
     Video Volume Interval: "Lydstyrketrin"
     Rewind on Resume: "Spol tilbage ved genoptagelse"
     Minimum Pause Before Rewinding: "Minimumspause før tilbagespoling"
@@ -1533,6 +1541,8 @@ Settings:
       Other Platforms: Andre platforme
       Enable Twitch Page: Aktivér Twitch-siden
       Notify When Live: Giv besked, når fulgte Twitch-kanaler går live
+      PeerTube Search Server: PeerTube-søgeserver
+      Invalid PeerTube Search Server: Angiv adressen på en PeerTube-instans eller et søgeindeks.
       Auto Refresh Interval: Interval for automatisk opdatering af andre platforme
     Track Removed Videos: Spor fjernede videoer
     Notify About Removed Videos: Giv besked om fjernede videoer
@@ -2237,6 +2247,7 @@ Video:
   PaidContent: 'Denne video kræver betaling.'
   PaidContentRegionRestricted: 'Denne video kræver betaling, og YouTube tilbyder den ikke i dit land.'
   PaidContentAvailableIn: 'Denne video kræver betaling, og YouTube tilbyder den kun i {countries}.'
+  PaidContentTrailer: "Du ser traileren"
   Live videos cannot be marked as watched: 'Livestreams og kommende videoer kan først markeres som set, når de er slut'
   Play in Background: "Afspil i baggrunden"
   Info panel source: 'Kilde: {source}'
@@ -2635,6 +2646,7 @@ Video:
   Muted Duration: 'Uden lyd: {duration}'
   Video Title Unavailable: Videotitlen er ikke tilgængelig
 Playlist:
+  Jump to Current Video: "Gå til den aktuelle video"
   Sort Loading Progress: "Indlæser videoer til sortering: {loaded} af {total}"
   Playlist Already Preloaded: "Alle videoer i playlisten er allerede forudindlæst"
   Playlist Preload Progress: "Forudindlæser videoer: {completed} af {requested}"
@@ -2960,6 +2972,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Stien til den scriptfil, der skal køres, når der registreres en IP-blokering. OpenTubeX venter på, at den bliver færdig, og genindlæser derefter videoen. Hvis reservekilden er slået til, køres scriptet kun, når den også mislykkes.
   Player Settings:
+    Navigation Keys Follow Focus: "Navigationstaster som piletasterne styrer afspilleren, indtil du klikker uden for den, for eksempel i kommentarerne. Derefter ruller de siden, indtil du klikker på afspilleren igen."
     Video Volume Interval: "Hvor meget lydstyrken skrues op eller ned, hver gang du trykker på pil op eller pil ned eller scroller for at ændre den."
     Rewind on Resume: "Springer så mange sekunder tilbage, når du genoptager en video, der er sat på pause, så du kan se de sidste øjeblikke igen. Sæt til 0 for at slå det fra."
     Minimum Pause Before Rewinding: "Spoler kun tilbage, når videoen har været sat på pause i mindst så lang tid. Sæt til 0 for at spole tilbage efter hver pause."
@@ -3044,6 +3057,7 @@ Tooltips:
     Show Collaborations From Other Channels: "Viser også videoer, som kanaler, du abonnerer på, har lavet sammen med en anden kanal, der har uploadet dem. YouTube viser dem kun på en kanals Hjem-fane, så en opdatering af videoer tjekker højst nogle få kanaler, og nye kan tage en dag eller mere om at dukke op. Kun de nyeste samarbejder, der vises der, findes, nogle kanaler viser ingen, og deres udgivelsesdatoer er omtrentlige. Ikke tilgængelig med Invidious-API'et."
     Platforms Auto Refresh Interval: Hvor ofte OpenTubeX automatisk opdaterer de kanaler, du følger på andre platforme, mens appen er åben.
     Enable Twitch Page: "Tilføjer en Twitch-side til navigationen og kommandopaletten, hvor du kan gennemse kategorier og live kanaler og søge på Twitch."
+    PeerTube Search Server: Den PeerTube-instans eller det søgeindeks, der søger i PeerTube for dig, f.eks. den instans, du bruger. Lad feltet være tomt for at søge med SepiaSearch, søgeindekset på tværs af instanser.
     Twitch Notify When Live: "Giver dig besked, når en fulgt Twitch-kanal går live. Tjekker hvert par minutter, mens den er åben, og også mens den er lukket, hvis baggrundsopdateringer er slået til."
     Track Removed Videos: Når en video forsvinder fra de seneste uploads fra en kanal, du abonnerer på, tjekker OpenTubeX den to gange og viser den under Fjernede videoer, hvis den er slettet, gjort privat, gjort ikke-noteret eller ikke længere er tilgængelig. Den kan kun opdage videoer, som feedene har vist før, og tjekker de ældre fra tid til anden. Du kan slå det fra for en kanal i dens abonnementsindstillinger. Kræver metadatahistorikken, som slås til sammen med den. Historikken gemmer deres titler og miniaturebilleder, og når den ryddes, ryddes de fjernede videoer også.
     Check Older Videos: Hvor ofte OpenTubeX tjekker nogle af de videoer, der ikke længere er blandt de seneste uploads fra sporede kanaler, og det samlede antal visninger for nogle kanaler. Når en kanals antal visninger falder, tjekkes dens videoer tidligere, men kun tjekket af hver video afgør, om den er fjernet.

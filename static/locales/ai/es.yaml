@@ -101,6 +101,7 @@ Stats:
   Hours: '{hours} h'
   Hours and minutes: '{hours} h {minutes} min'
 Home Page:
+  Overview: Resumen
   Keep disabled and hide this section: "Mantener desactivadas y ocultar esta sección"
   Familiar description: "Prioriza vídeos que no has visto de canales que ya te gustan."
   Balanced description: "Combina canales conocidos con otros nuevos que coincidan con tus intereses."
@@ -128,6 +129,7 @@ Home Page:
   Hide saved videos description: Los videos guardados siguen influyendo en sus recomendaciones.
   Hide music: "Ocultar música"
   Hide music description: "Oculta canciones y vídeos musicales, incluidos los que YouTube sugiere por lo que escuchas en YouTube Music."
+  Hide music in recommendations description: "Oculta canciones y vídeos musicales. La música que has visto o guardado ya no influye en tus recomendaciones."
   Related to: "Relacionado con {title}"
   More from: "Más de {channel}"
   Matches interest: "Coincide con tu interés en {topic}"
@@ -586,6 +588,11 @@ Settings:
       Navigation: Navegación
       Customize Navigation: Personalizar navegación
       Add Item: Añadir elemento
+      Phone History Buttons:
+        Phone History Buttons: Botones de atrás y adelante
+        Hidden: Ocultos
+        Forward Only: Solo adelante
+        Back and Forward: Atrás y adelante
     Date Format: Formato de fecha
     Time Format: Formato de hora
     Language Default: Predeterminado del idioma
@@ -943,6 +950,7 @@ Settings:
       Dim Only: "Solo oscurecer"
     Click Scrollbar Track to Scroll: "Desplazar al hacer clic en la barra de desplazamiento"
   Player Settings:
+    Navigation Keys Follow Focus: "Las teclas de navegación siguen el foco"
     Video Volume Interval: "Pasos de volumen"
     Rewind on Resume: "Retroceder al reanudar"
     Minimum Pause Before Rewinding: "Pausa mínima antes de retroceder"
@@ -1454,6 +1462,8 @@ Settings:
       Other Platforms: Otras plataformas
       Enable Twitch Page: Activar la página de Twitch
       Notify When Live: Notificar cuando los canales de Twitch seguidos empiecen un directo
+      PeerTube Search Server: Servidor de búsqueda de PeerTube
+      Invalid PeerTube Search Server: Introduce la dirección de una instancia de PeerTube o de un índice de búsqueda.
       Auto Refresh Interval: Intervalo de actualización automática de otras plataformas
     Track Removed Videos: Registrar videos retirados
     Notify About Removed Videos: Notificar videos retirados
@@ -2128,6 +2138,7 @@ Video:
   PaidContent: 'Hay que pagar para ver este vídeo.'
   PaidContentRegionRestricted: 'Hay que pagar para ver este vídeo, y YouTube no lo ofrece en tu país.'
   PaidContentAvailableIn: 'Hay que pagar para ver este vídeo, y YouTube solo lo ofrece en {countries}.'
+  PaidContentTrailer: "Estás viendo el tráiler"
   Live videos cannot be marked as watched: 'Las emisiones en directo y los vídeos programados no se pueden marcar como vistos hasta que terminen'
   Play in Background: "Reproducir en segundo plano"
   Info panel source: 'Fuente: {source}'
@@ -2513,6 +2524,7 @@ Video:
   Muted Duration: 'Silenciado: {duration}'
   Video Title Unavailable: Título del vídeo no disponible
 Playlist:
+  Jump to Current Video: "Ir al vídeo actual"
   Sort Loading Progress: "Cargando vídeos para ordenar: {loaded} de {total}"
   Playlist Already Preloaded: "Todos los videos de la lista ya están precargados"
   Playlist Preload Progress: "Precargando videos: {completed} de {requested}"
@@ -2832,6 +2844,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Ruta del archivo de script que se ejecutará al detectar un bloqueo de IP. OpenTubeX espera a que termine y después recarga el vídeo. Si la fuente alternativa está activada, solo se ejecuta cuando esta también falla.
   Player Settings:
+    Navigation Keys Follow Focus: "Las teclas de navegación, como las flechas, controlan el reproductor hasta que haces clic fuera de él, por ejemplo en los comentarios. Después desplazan la página hasta que vuelves a hacer clic en el reproductor."
     Video Volume Interval: "Cuánto sube o baja el volumen cada vez que pulsas la tecla de flecha arriba o abajo o te desplazas para cambiarlo."
     Rewind on Resume: "Retrocede este número de segundos al reanudar un vídeo en pausa, para que puedas volver a ver los últimos momentos. Establécelo en 0 para desactivarlo."
     Minimum Pause Before Rewinding: "Solo retrocede cuando el vídeo ha estado en pausa al menos este tiempo. Establécelo en 0 para retroceder tras cada pausa."
@@ -2915,6 +2928,7 @@ Tooltips:
     Show Collaborations From Other Channels: "También muestra los vídeos que los canales a los que estás suscrito han hecho junto con otro canal que los ha subido. YouTube solo los muestra en la pestaña Inicio de un canal, así que una actualización de vídeos revisa como máximo algunos canales, y las nuevas pueden tardar un día o más en aparecer. Solo se encuentran las colaboraciones más recientes que se muestran ahí, algunos canales no muestran ninguna y sus fechas de publicación son aproximadas. No disponible con la API de Invidious."
     Platforms Auto Refresh Interval: Con qué frecuencia OpenTubeX actualiza automáticamente los canales que sigues en otras plataformas mientras la aplicación está abierta.
     Enable Twitch Page: "Añade una página de Twitch a la navegación y a la paleta de comandos para explorar categorías y canales en directo y buscar en Twitch."
+    PeerTube Search Server: La instancia de PeerTube o el índice de búsqueda que busca en PeerTube por ti, como la instancia que usas. Déjalo vacío para buscar con SepiaSearch, el índice de búsqueda entre instancias.
     Twitch Notify When Live: "Te avisa cuando un canal de Twitch que sigues empieza a emitir. Lo comprueba cada pocos minutos con la aplicación abierta, y también cerrada si las actualizaciones en segundo plano están activadas."
     Track Removed Videos: Cuando un video desaparece de las últimas subidas de un canal suscrito, OpenTubeX lo comprueba dos veces y lo muestra en Videos retirados si se eliminó, se hizo privado, se dejó como no listado o ya no está disponible. Solo puede detectar videos que los feeds mostraron antes, y comprueba los más antiguos de vez en cuando. Se puede desactivar para un canal en su configuración de suscripción. Requiere el historial de metadatos, que se activa junto con esta opción. Este guarda sus títulos y miniaturas, y borrarlo también borra los videos retirados.
     Check Older Videos: Con qué frecuencia OpenTubeX comprueba algunos de los videos que ya no están entre las últimas subidas de los canales registrados, y el total de vistas de algunos canales. Cuando las vistas de un canal bajan, sus videos se comprueban antes, pero solo la comprobación de cada video decide si se retiró.

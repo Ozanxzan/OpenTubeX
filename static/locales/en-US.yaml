@@ -336,6 +336,7 @@ Home Page:
   Hide saved videos description: "Saved videos still shape your recommendations."
   Hide music: "Hide music"
   Hide music description: "Hides songs and music videos, including those YouTube suggests because of your YouTube Music listening."
+  Hide music in recommendations description: "Hides songs and music videos. Music you watched or saved no longer shapes your recommendations."
   Related to: "Related to {title}"
   More from: "More from {channel}"
   Matches interest: "Matches your interest in {topic}"
@@ -353,6 +354,7 @@ Home Page:
   Upcoming reminders: Upcoming reminders
   Watch statistics: Watch statistics
   View all: View all
+  Overview: Overview
   Previous shelf page: Previous {section} page
   Next shelf page: Next {section} page
   Shelf page status: '{section}, page {page} of {total}.'
@@ -1113,6 +1115,11 @@ Settings:
       All Labels: Show all
       Current Page Label: Current page only
       No Labels: Hide (compact bar)
+      Phone History Buttons:
+        Phone History Buttons: Back and forward buttons
+        Hidden: Hidden
+        Forward Only: Forward only
+        Back and Forward: Back and forward
       Show Active Subscriptions: Show active subscriptions in sidebar
       Navigation: Navigation
       Customize Navigation: Customize navigation
@@ -1758,6 +1765,7 @@ Settings:
     Scroll Volume Over Video Player: "Scroll volume over video player"
     Scroll Playback Rate Over Video Player: "Scroll playback rate over video player"
     Skip by Scrolling Over Video Player: "Skip by scrolling over video player"
+    Navigation Keys Follow Focus: Navigation keys follow focus
     Multiply Seek Interval by Playback Rate: "Skip farther at higher speeds"
     Display Play Button In Video Player: "Display play button in video player"
     Enter Fullscreen on Display Rotate: Enter fullscreen when the screen rotates to landscape
@@ -2223,6 +2231,8 @@ Settings:
       Other Platforms: "Other platforms"
       Enable Twitch Page: "Enable Twitch page"
       Notify When Live: "Notify when followed Twitch channels go live"
+      PeerTube Search Server: "PeerTube search server"
+      Invalid PeerTube Search Server: "Enter the address of a PeerTube instance or search index."
       Auto Refresh Interval: "Other platforms auto refresh interval"
     Show New Content Indicators: "Show new content indicators"
     Pin Header While Scrolling: "Pin page header while scrolling"
@@ -3176,6 +3186,7 @@ Video:
   PaidContent: 'This video requires payment to watch.'
   PaidContentRegionRestricted: 'This video requires payment to watch, and YouTube does not offer it in your country.'
   PaidContentAvailableIn: 'This video requires payment to watch, and YouTube only offers it in {countries}.'
+  PaidContentTrailer: "You're watching the trailer"
   Configure Restricted Playback Cookies Hint: "Configure cookies in Settings → Advanced → External software → yt-dlp cookies."
   Try With Configured Cookies: Try with configured cookies
   Restricted Playback Authentication Failed Template: 'yt-dlp could not access this video with the configured cookies: {error}'
@@ -3638,6 +3649,7 @@ Playlist:
   Playlist: Playlist
   Playlist Title Unavailable: Playlist title unavailable
   Close Playlist: Close Playlist
+  Jump to Current Video: Jump to current video
   View Full Playlist: View Full Playlist
   Add Playlist to Queue: Add Playlist to Queue
   Playlist Added to Queue: Playlist added to queue
@@ -4073,6 +4085,7 @@ Tooltips:
       the playback rate. Press and hold the Control key (Command Key on Mac) and left click the mouse
       to quickly return to the default playback rate (1x unless it has been changed in the settings).
     Skip by Scrolling Over Video Player: Use the scroll wheel to skip through the video, MPV style.
+    Navigation Keys Follow Focus: Navigation keys, such as the arrow keys, control the player until you click outside it, for example in the comments. Then they scroll the page until you click the player again.
     Multiply Seek Interval by Playback Rate: When enabled, seek intervals (arrow keys and J/L) are multiplied by the current playback rate. When disabled, seek intervals remain constant regardless of playback rate.
     Show Playback Rate Adjusted Timestamp: When enabled and playback speed differs from 1x, the player shows playback-rate-adjusted timestamps in parentheses after the normal timestamp display.
     Use YouTube-style Shorts: Displays Shorts in a portrait grid on subscription and channel pages and uses the YouTube-style Shorts player.
@@ -4175,6 +4188,7 @@ Tooltips:
     RSS Feeds Auto Refresh Interval: How often OpenTubeX automatically refreshes your RSS feeds while the app is open.
     Platforms Auto Refresh Interval: How often OpenTubeX automatically refreshes the channels you follow on other platforms while the app is open.
     Enable Twitch Page: "Adds a Twitch page to the navigation and command palette for browsing categories and live channels and searching Twitch."
+    PeerTube Search Server: "The PeerTube instance or search index that searches PeerTube for you, such as the instance you use. Leave it empty to search with SepiaSearch, the search index across instances."
     Twitch Notify When Live: "Notifies you when a followed Twitch channel goes live. Checks every few minutes while open, and while closed if background refreshes are on."
     Refresh Subscriptions While App Is Closed: "Refreshes feeds in the background. On desktop, OpenTubeX stays in the system tray until you quit; on Android, the system decides when."
     Notify About New Uploads: "Shows system notifications on this device for channels whose notifications you turned on in their subscription settings. OpenTubeX checks for new content when subscriptions refresh, so choose an auto refresh interval. To be notified while the app is closed, also enable refreshing while the app is closed."

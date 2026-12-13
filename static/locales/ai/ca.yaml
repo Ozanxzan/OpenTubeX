@@ -198,6 +198,7 @@ Stats:
   Hours: '{hours} h'
   Hours and minutes: '{hours} h {minutes} min'
 Home Page:
+  Overview: Resum
   Keep disabled and hide this section: "Mantén les recomanacions desactivades i amaga aquesta secció"
   Familiar description: "Prioritza vídeos no vistos de canals que ja t’agraden."
   Balanced description: "Combina canals coneguts amb altres de nous que coincideixin amb els teus interessos."
@@ -225,6 +226,7 @@ Home Page:
   Hide saved videos description: Els vídeos desats continuen influint en les teves recomanacions.
   Hide music: "Amaga la música"
   Hide music description: "Amaga cançons i vídeos musicals, inclosos els que YouTube suggereix pel que escolteu a YouTube Music."
+  Hide music in recommendations description: "Amaga cançons i vídeos musicals. La música que heu mirat o desat ja no influeix en les vostres recomanacions."
   Related to: "Relacionat amb {title}"
   More from: "Més de {channel}"
   Matches interest: "Coincideix amb el teu interès en {topic}"
@@ -787,6 +789,11 @@ Settings:
       Navigation: Navegació
       Customize Navigation: Personalitza la navegació
       Add Item: Afegeix un element
+      Phone History Buttons:
+        Phone History Buttons: Botons d’enrere i endavant
+        Hidden: Amagats
+        Forward Only: Només endavant
+        Back and Forward: Enrere i endavant
     Date Format: Format de data
     Time Format: Format d'hora
     Language Default: Predeterminat de l'idioma
@@ -1228,6 +1235,7 @@ Settings:
       Dim Only: "Només enfosqueix"
     Click Scrollbar Track to Scroll: "Desplaça fent clic a la barra de desplaçament"
   Player Settings:
+    Navigation Keys Follow Focus: "Les tecles de navegació segueixen el focus"
     Video Volume Interval: "Passos de volum"
     Rewind on Resume: "Rebobina en reprendre"
     Minimum Pause Before Rewinding: "Pausa mínima abans de rebobinar"
@@ -1788,6 +1796,8 @@ Settings:
       Other Platforms: Altres plataformes
       Enable Twitch Page: Activa la pàgina de Twitch
       Notify When Live: Notifica quan els canals de Twitch seguits comencin una emissió en directe
+      PeerTube Search Server: Servidor de cerca de PeerTube
+      Invalid PeerTube Search Server: Introduïu l’adreça d’una instància de PeerTube o d’un índex de cerca.
       Auto Refresh Interval: Interval d'actualització automàtica d'altres plataformes
     Track Removed Videos: Segueix els vídeos retirats
     Notify About Removed Videos: Notifica els vídeos retirats
@@ -2596,6 +2606,7 @@ Video:
   PaidContent: 'Cal pagar per veure aquest vídeo.'
   PaidContentRegionRestricted: 'Cal pagar per veure aquest vídeo, i YouTube no l''ofereix al teu país.'
   PaidContentAvailableIn: 'Cal pagar per veure aquest vídeo, i YouTube només l''ofereix a {countries}.'
+  PaidContentTrailer: "Esteu veient el tràiler"
   Live videos cannot be marked as watched: 'Les emissions en directe i els vídeos programats no es poden marcar com a vistos fins que acabin'
   Play in Background: "Reprodueix en segon pla"
   Info panel source: 'Font: {source}'
@@ -3057,6 +3068,7 @@ Video:
   Muted Duration: 'Silenciat: {duration}'
   Video Title Unavailable: El títol del vídeo no està disponible
 Playlist:
+  Jump to Current Video: "Salta al vídeo actual"
   Sort Loading Progress: "S’estan carregant els vídeos per ordenar: {loaded} de {total}"
   Playlist Already Preloaded: "Tots els vídeos de la llista ja estan precarregats"
   Playlist Preload Progress: "S'estan precarregant vídeos: {completed} de {requested}"
@@ -3430,6 +3442,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Camí de l'script que s'executa quan es detecta un bloqueig d'IP. L'OpenTubeX espera que acabi i després torna a carregar el vídeo. Si l'alternativa està activada, només s'executa quan també falla.
   Player Settings:
+    Navigation Keys Follow Focus: "Les tecles de navegació, com les fletxes, controlen el reproductor fins que feu clic fora, per exemple als comentaris. Llavors desplacen la pàgina fins que torneu a fer clic al reproductor."
     Video Volume Interval: "Quant puja o baixa el volum cada vegada que premeu la tecla de fletxa amunt o avall o desplaceu per canviar-lo."
     Rewind on Resume: "Torna enrere aquest nombre de segons quan reprens un vídeo en pausa, perquè puguis tornar a veure els darrers moments. Posa-ho a 0 per desactivar-ho."
     Minimum Pause Before Rewinding: "Només rebobina quan el vídeo ha estat en pausa almenys aquest temps. Posa-ho a 0 per rebobinar després de cada pausa."
@@ -3529,6 +3542,7 @@ Tooltips:
     Show Collaborations From Other Channels: "També mostra els vídeos que els canals als quals esteu subscrit han fet juntament amb un altre canal que els ha penjat. YouTube només els mostra a la pestanya Inici d'un canal, de manera que una actualització de vídeos comprova com a màxim uns quants canals, i les noves poden trigar un dia o més a aparèixer. Només es troben les col·laboracions més recents que s'hi mostren, alguns canals no en mostren cap i les dates de publicació són aproximades. No disponible amb l'API d'Invidious."
     Platforms Auto Refresh Interval: Amb quina freqüència OpenTubeX actualitza automàticament els canals que seguiu en altres plataformes mentre l'aplicació és oberta.
     Enable Twitch Page: "Afegeix una pàgina de Twitch a la navegació i a la paleta d'ordres per explorar categories i canals en directe i cercar a Twitch."
+    PeerTube Search Server: La instància de PeerTube o l’índex de cerca que cerca a PeerTube per vós, com ara la instància que feu servir. Deixeu-ho buit per cercar amb SepiaSearch, l’índex de cerca entre instàncies.
     Twitch Notify When Live: "Et notifica quan un canal de Twitch que segueixes comença a emetre. Ho comprova cada pocs minuts mentre és obert, i mentre és tancat si les actualitzacions en segon pla estan activades."
     Track Removed Videos: Quan un vídeo desapareix de les darreres pujades d'un canal al qual estàs subscrit, l'OpenTubeX el comprova dues vegades i el mostra a Vídeos retirats si s'ha suprimit, s'ha fet privat, s'ha ocultat o ja no està disponible. Només pot detectar vídeos que abans apareixien a les subscripcions, i comprova els més antics de tant en tant. Pots desactivar-ho per a un canal a la seva configuració de subscripció. Requereix l'historial de metadades, que s'activa juntament amb aquesta opció. L'historial conserva els seus títols i miniatures, i esborrar-lo també esborra els vídeos retirats.
     Check Older Videos: Amb quina freqüència l'OpenTubeX comprova alguns dels vídeos que ja no són entre les darreres pujades dels canals seguits, i el total de visualitzacions d'alguns canals. Quan les visualitzacions d'un canal baixen, els seus vídeos es comproven abans, però només la comprovació de cada vídeo decideix si s'ha retirat.

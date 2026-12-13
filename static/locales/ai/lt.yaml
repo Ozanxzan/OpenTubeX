@@ -187,6 +187,7 @@ Stats:
   Hours: '{hours} val.'
   Hours and minutes: '{hours} val. {minutes} min.'
 Home Page:
+  Overview: Apžvalga
   Keep disabled and hide this section: "Palikti išjungtą ir slėpti šią skiltį"
   Familiar description: "Teikti pirmenybę nežiūrėtiems vaizdo įrašams iš jau mėgstamų kanalų."
   Balanced description: "Derinti pažįstamus kanalus su naujais, atitinkančiais jūsų pomėgius."
@@ -214,6 +215,7 @@ Home Page:
   Hide saved videos description: Išsaugoti vaizdo įrašai ir toliau formuoja tavo rekomendacijas.
   Hide music: "Slėpti muziką"
   Hide music description: "Slepia dainas ir muzikinius vaizdo įrašus, įskaitant tuos, kuriuos YouTube siūlo dėl jūsų klausymosi „YouTube Music“."
+  Hide music in recommendations description: "Slepia dainas ir muzikinius vaizdo įrašus. Jūsų žiūrėta ar išsaugota muzika nebeturi įtakos jūsų rekomendacijoms."
   Related to: "Susiję su {title}"
   More from: "Daugiau iš {channel}"
   Matches interest: "Atitinka jūsų susidomėjimą tema {topic}"
@@ -757,6 +759,11 @@ Settings:
       Navigation: Naršymas
       Customize Navigation: Tinkinti naršymą
       Add Item: Pridėti elementą
+      Phone History Buttons:
+        Phone History Buttons: Mygtukai Atgal ir Pirmyn
+        Hidden: Paslėpti
+        Forward Only: Tik Pirmyn
+        Back and Forward: Atgal ir Pirmyn
     Date Format: Datos formatas
     Time Format: Laiko formatas
     Language Default: Pagal kalbą
@@ -1182,6 +1189,7 @@ Settings:
       Dim Only: "Tik pritemdyti"
     Click Scrollbar Track to Scroll: "Slinkti spustelėjus slinkties juostą"
   Player Settings:
+    Navigation Keys Follow Focus: "Naršymo klavišai seka fokusą"
     Video Volume Interval: "Garsumo žingsniai"
     Rewind on Resume: "Atsukti atgal tęsiant"
     Minimum Pause Before Rewinding: "Mažiausia pauzė prieš atsukant"
@@ -1725,6 +1733,8 @@ Settings:
       Other Platforms: Kitos platformos
       Enable Twitch Page: Įjungti Twitch puslapį
       Notify When Live: Pranešti, kai sekami Twitch kanalai pradeda tiesioginę transliaciją
+      PeerTube Search Server: PeerTube paieškos serveris
+      Invalid PeerTube Search Server: Įveskite PeerTube egzemplioriaus arba paieškos indekso adresą.
       Auto Refresh Interval: Kitų platformų automatinio atnaujinimo intervalas
     Track Removed Videos: Stebėti pašalintus vaizdo įrašus
     Notify About Removed Videos: Pranešti apie pašalintus vaizdo įrašus
@@ -2499,6 +2509,7 @@ Video:
   PaidContent: 'Norint žiūrėti šį vaizdo įrašą, reikia sumokėti.'
   PaidContentRegionRestricted: 'Norint žiūrėti šį vaizdo įrašą, reikia sumokėti, o „YouTube“ jo jūsų šalyje nesiūlo.'
   PaidContentAvailableIn: 'Norint žiūrėti šį vaizdo įrašą, reikia sumokėti, o „YouTube“ jį siūlo tik šiose šalyse: {countries}.'
+  PaidContentTrailer: "Žiūrite anonsą"
   Live videos cannot be marked as watched: 'Tiesiogines transliacijas ir būsimus vaizdo įrašus galima pažymėti kaip peržiūrėtus tik jiems pasibaigus'
   Play in Background: "Leisti fone"
   Info panel source: 'Šaltinis: {source}'
@@ -2949,6 +2960,7 @@ Video:
   Muted Duration: 'Nutildyta: {duration}'
   Video Title Unavailable: Vaizdo įrašo pavadinimas nepasiekiamas
 Playlist:
+  Jump to Current Video: "Pereiti prie dabartinio vaizdo įrašo"
   Sort Loading Progress: "Įkeliami vaizdo įrašai rikiavimui: {loaded} iš {total}"
   Playlist Already Preloaded: "Visi grojaraščio vaizdo įrašai jau įkelti iš anksto"
   Playlist Preload Progress: "Vaizdo įrašų išankstinis įkėlimas: {completed} iš {requested}"
@@ -3294,6 +3306,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Scenarijaus failo, paleidžiamo aptikus IP blokavimą, kelias. OpenTubeX laukia, kol jis bus baigtas, tada iš naujo įkelia vaizdo įrašą. Jei įjungtas atsarginis būdas, scenarijus paleidžiamas tik tada, kai nepavyksta ir atsarginis būdas.
   Player Settings:
+    Navigation Keys Follow Focus: "Naršymo klavišai, pavyzdžiui, rodyklės, valdo grotuvą, kol spustelėsite už jo ribų, pavyzdžiui, komentaruose. Tada jie slenka puslapį, kol vėl spustelėsite grotuvą."
     Video Volume Interval: "Kiek garsumas padidėja arba sumažėja kaskart paspaudus rodyklės aukštyn ar žemyn klavišą arba slenkant jam pakeisti."
     Rewind on Resume: "Tęsiant pristabdytą vaizdo įrašą grįžtama tiek sekundžių atgal, kad vėl pamatytumėte paskutines akimirkas. Nustatykite 0, kad išjungtumėte."
     Minimum Pause Before Rewinding: "Atsuka atgal tik tada, kai vaizdo įrašas buvo pristabdytas bent tiek laiko. Nustatykite 0, kad atsuktų po kiekvienos pauzės."
@@ -3384,6 +3397,7 @@ Tooltips:
     Show Collaborations From Other Channels: "Taip pat rodo vaizdo įrašus, kuriuos prenumeruojami kanalai sukūrė kartu su kitu juos įkėlusiu kanalu. „YouTube“ juos rodo tik kanalo skirtuke „Pagrindinis“, todėl vaizdo įrašų atnaujinimas patikrina daugiausia kelis kanalus, o nauji gali pasirodyti tik po dienos ar vėliau. Randami tik ten rodomi naujausi bendradarbiavimai, kai kurie kanalai jų visai nerodo, o jų paskelbimo datos yra apytikslės. Nepasiekiama su „Invidious“ API."
     Platforms Auto Refresh Interval: Kaip dažnai OpenTubeX automatiškai atnaujina kanalus, kuriuos sekate kitose platformose, kol programa atidaryta.
     Enable Twitch Page: "Prideda Twitch puslapį prie naršymo ir komandų paletės, kad galėtumėte naršyti kategorijas ir tiesioginius kanalus bei ieškoti Twitch."
+    PeerTube Search Server: PeerTube egzempliorius arba paieškos indeksas, kuris už jus ieško PeerTube, pavyzdžiui, jūsų naudojamas egzempliorius. Palikite tuščią, kad ieškotumėte su SepiaSearch – daugelio egzempliorių paieškos indeksu.
     Twitch Notify When Live: "Praneša, kai sekamas Twitch kanalas pradeda transliaciją. Tikrina kas kelias minutes, kol programa atidaryta, o kai ji uždaryta – jei įjungti foniniai atnaujinimai."
     Track Removed Videos: Kai vaizdo įrašas dingsta iš prenumeruojamo kanalo naujausių įkėlimų, OpenTubeX jį patikrina du kartus ir įtraukia į sąrašą Pašalinti vaizdo įrašai, jei jis buvo ištrintas, padarytas privačiu ar neviešu arba nebepasiekiamas. Galima pastebėti tik tuos vaizdo įrašus, kuriuos sklaidos kanalai rodė anksčiau, o senesni retkarčiais patikrinami. Kanalui tai galite išjungti jo prenumeratos nustatymuose. Reikalinga metaduomenų istorija, kuri įjungiama kartu. Joje saugomi jų pavadinimai ir miniatiūros, o ją išvalius išvalomi ir pašalinti vaizdo įrašai.
     Check Older Videos: Kaip dažnai OpenTubeX tikrina dalį vaizdo įrašų, kurie nebėra tarp naujausių stebimų kanalų įkėlimų, ir kai kurių kanalų bendrą peržiūrų skaičių. Kai kanalo peržiūrų skaičius sumažėja, jo vaizdo įrašai patikrinami anksčiau, tačiau ar vaizdo įrašas pašalintas, nusprendžia tik kiekvieno vaizdo įrašo patikra.

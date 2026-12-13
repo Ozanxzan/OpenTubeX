@@ -503,6 +503,14 @@ function create(element) {
   // Locking the page's scrolling changes its overflow without resizing it.
   const pageStyleObserver = new MutationObserver(() => scheduleUpdate())
 
+  /** @param {NodeList} nodes */
+  const hasElement = nodes => {
+    for (const node of nodes) {
+      if (node instanceof Element) return true
+    }
+    return false
+  }
+
   const mutationObserver = new MutationObserver(records => {
     let contentChanged = false
     for (const record of records) {
@@ -511,12 +519,15 @@ function create(element) {
         observeChildren(record.addedNodes, true)
         observeChildren(record.removedNodes, false)
       }
+      // The rest of the records can only add children to observe. A page's
+      // records are many, and `closest` walks up from each of them.
+      if (contentChanged) continue
       if (record.target instanceof Element && record.target.closest('.os-scrollbar')) continue
       // Mutations inside a nested scroll container are contained by it; any
       // size change of the container itself is reported to the page's ResizeObserver.
       if (isPage && record.target instanceof Element && record.target.closest(`[${VIEWPORT_ATTRIBUTE}]`)) continue
       // Setting textContent replaces text nodes, which the page leaves out.
-      contentChanged ||= !isPage || [...record.addedNodes, ...record.removedNodes].some(node => node instanceof Element)
+      contentChanged = !isPage || hasElement(record.addedNodes) || hasElement(record.removedNodes)
     }
     // Code that replaces a container's children takes the bars with them.
     for (const { scrollbar } of scrollbars) {
@@ -942,9 +953,10 @@ function isSkipped(element) {
 export function restoreOverlayScrollTop(element, scrollTop, contentElement = null) {
   if (isSkipped(element)) return
   let targetScrollTop = scrollTop
+  // The document element, not the body, scrolls the page.
+  const isPage = element === document.body
+  const scrollElement = isPage ? document.documentElement : element
   if (contentElement !== null) {
-    const isPage = element === document.body
-    const scrollElement = isPage ? document.documentElement : element
     const maximumScrollTop = getMaximumOverlayScrollTop(
       scrollElement,
       contentElement,
@@ -952,9 +964,9 @@ export function restoreOverlayScrollTop(element, scrollTop, contentElement = nul
     )
     if (targetScrollTop > maximumScrollTop) targetScrollTop = maximumScrollTop
   }
-  element.scrollTop = targetScrollTop
+  scrollElement.scrollTop = targetScrollTop
   const instance = instances.get(element)
-  instance?.syncScrollPosition(true)
+  if (!isPage) instance?.syncScrollPosition(true)
   instance?.update()
 }
 

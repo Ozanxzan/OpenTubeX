@@ -147,6 +147,7 @@ Home Page:
   Hide saved videos description: "Gespeicherte Videos fließen weiterhin in deine Empfehlungen ein."
   Hide music: "Musik ausblenden"
   Hide music description: "Blendet Songs und Musikvideos aus, auch solche, die YouTube dir wegen deines Hörverlaufs in YouTube Music vorschlägt."
+  Hide music in recommendations description: "Blendet Songs und Musikvideos aus. Musik, die du angesehen oder gespeichert hast, beeinflusst deine Empfehlungen nicht mehr."
   Related to: "Ähnlich wie {title}"
   More from: "Mehr von {channel}"
   Matches interest: "Passend zu deinem Interesse an {topic}"
@@ -164,6 +165,7 @@ Home Page:
   Upcoming reminders: Anstehende Erinnerungen
   Watch statistics: Wiedergabestatistik
   View all: Alle anzeigen
+  Overview: Übersicht
   Previous shelf page: Vorherige Seite für {section}
   Next shelf page: Nächste Seite für {section}
   Shelf page status: '{section}, Seite {page} von {total}.'
@@ -765,6 +767,11 @@ Settings:
       All Labels: Alle anzeigen
       Current Page Label: Nur aktuelle Seite
       No Labels: Ausblenden (kompakte Leiste)
+      Phone History Buttons:
+        Phone History Buttons: Zurück- und Vorwärtspfeile
+        Hidden: Ausgeblendet
+        Forward Only: Nur Vorwärts
+        Back and Forward: Zurück und Vorwärts
       Show Active Subscriptions: Aktive Abos in der Seitenleiste anzeigen
       Navigation: Navigation
       Customize Navigation: Navigation anpassen
@@ -1475,6 +1482,7 @@ Settings:
     Switch to Audio in Background: Im Hintergrund zu Audioformaten wechseln
     Ignore Headphone Controls: Kopfhörersteuerung ignorieren
     Skip by Scrolling Over Video Player: Überspringen durch Scrollen
+    Navigation Keys Follow Focus: Navigationstasten folgen dem Fokus
     Multiply Seek Interval by Playback Rate: "Bei höherer Geschwindigkeit weiter springen"
     Show Playback Rate Adjusted Timestamp: "An Wiedergabegeschwindigkeit angepasste Zeiten anzeigen"
     Autoplay Interruption Timer: Abbruch-Timer für Automatische Wiedergabe
@@ -1568,6 +1576,8 @@ Settings:
       Other Platforms: Andere Plattformen
       Enable Twitch Page: Twitch-Seite aktivieren
       Notify When Live: Benachrichtigen, wenn gefolgte Twitch-Kanäle live gehen
+      PeerTube Search Server: PeerTube-Suchserver
+      Invalid PeerTube Search Server: Gib die Adresse einer PeerTube-Instanz oder eines Suchindex ein.
       Auto Refresh Interval: Automatisches Aktualisierungsintervall für andere Plattformen
     Show New Content Indicators: Markierungen für neue Inhalte anzeigen
     Pin Header While Scrolling: Seitenkopf beim Scrollen anheften
@@ -3207,6 +3217,7 @@ Video:
   PaidContent: 'Dieses Video ist kostenpflichtig.'
   PaidContentRegionRestricted: 'Dieses Video ist kostenpflichtig, und YouTube bietet es in deinem Land nicht an.'
   PaidContentAvailableIn: 'Dieses Video ist kostenpflichtig, und YouTube bietet es nur in folgenden Ländern an: {countries}.'
+  PaidContentTrailer: "Du siehst den Trailer"
   Configure Restricted Playback Cookies Hint: "Konfiguriere Cookies unter Einstellungen → Erweitert → Externe Software → yt-dlp-Cookies."
   Try With Configured Cookies: Mit konfigurierten Cookies versuchen
   Restricted Playback Authentication Failed Template: 'yt-dlp konnte mit den konfigurierten Cookies nicht auf dieses Video zugreifen: {error}'
@@ -3310,6 +3321,7 @@ Video:
 Playlist:
   #& About
   Close Playlist: Playlist schließen
+  Jump to Current Video: Zum aktuellen Video springen
   View Full Playlist: Vollständige Playlist ansehen
   Add Playlist to Queue: Playlist zur Warteschlange hinzufügen
   Playlist Added to Queue: Playlist zur Warteschlange hinzugefügt
@@ -3675,6 +3687,7 @@ Tooltips:
     RSS Feeds Auto Refresh Interval: Wie oft OpenTubeX deine RSS-Feeds automatisch aktualisiert, während die App geöffnet ist.
     Platforms Auto Refresh Interval: Wie oft OpenTubeX die Kanäle, denen du auf anderen Plattformen folgst, automatisch aktualisiert, während die App geöffnet ist.
     Enable Twitch Page: "Fügt der Navigation und der Befehlspalette eine Twitch-Seite hinzu, um Kategorien und Livekanäle zu durchstöbern und Twitch zu durchsuchen."
+    PeerTube Search Server: "Die PeerTube-Instanz oder der Suchindex, der PeerTube für dich durchsucht, etwa die Instanz, die du nutzt. Lass das Feld leer, um mit SepiaSearch zu suchen, dem instanzübergreifenden Suchindex."
     Twitch Notify When Live: "Benachrichtigt dich, wenn ein gefolgter Twitch-Kanal live geht. Prüft alle paar Minuten, solange die App offen ist, und bei geschlossener App, wenn Hintergrund-Aktualisierungen aktiv sind."
     Refresh Subscriptions While App Is Closed: "Aktualisiert Feeds im Hintergrund. Am Desktop bleibt OpenTubeX bis zum Beenden im Infobereich; auf Android entscheidet das System, wann."
     Notify About New Uploads: "Zeigt auf diesem Gerät Systembenachrichtigungen für Kanäle, deren Benachrichtigungen du in ihren Abo-Einstellungen aktiviert hast. OpenTubeX sucht beim Aktualisieren der Abos nach neuen Inhalten, wähle daher ein automatisches Aktualisierungsintervall. Um auch bei geschlossener App benachrichtigt zu werden, aktiviere zusätzlich die Aktualisierung bei geschlossener App."
@@ -3695,6 +3708,7 @@ Tooltips:
     Use Quick Playback Speed Bar: Zeigt in den Player-Steuerelementen auf der rechten Seite eine schnelle Wiedergabegeschwindigkeitsleiste an. Wenn das manuelle Speichern der kanalbezogenen Wiedergabegeschwindigkeit aktiviert ist, enthält die Leiste außerdem die Schaltfläche, um die Geschwindigkeit für den aktuellen Kanal zu speichern.
     Scroll Playback Rate Over Video Player: Während sich der Cursor über dem Video befindet, halte die Strg-Taste (Befehlstaste auf dem Mac) gedrückt und bewege das Mausrad vorwärts oder rückwärts, um die Abspielgeschwindigkeit zu steuern. Halte die Strg-Taste (Befehlstaste auf dem Mac) gedrückt und klicke mit der linken Maustaste, um schnell zur Standard-Wiedergabegeschwindigkeit zurückzukehren (1x, sofern sie nicht in den Einstellungen geändert wurde).
     Skip by Scrolling Over Video Player: Verwende das Scrollrad, um durch das Video zu springen, MPV-Stil.
+    Navigation Keys Follow Focus: Navigationstasten wie die Pfeiltasten steuern den Player, bis du außerhalb davon klickst, zum Beispiel in die Kommentare. Danach scrollen sie die Seite, bis du wieder auf den Player klickst.
     Multiply Seek Interval by Playback Rate: Wenn aktiviert, werden Sprungintervalle (Pfeiltasten und J/L) mit der aktuellen Wiedergabegeschwindigkeit multipliziert. Wenn deaktiviert, bleiben die Sprungintervalle unabhängig von der Wiedergabegeschwindigkeit konstant.
     Show Playback Rate Adjusted Timestamp: Wenn aktiviert und die Wiedergabegeschwindigkeit nicht 1x ist, zeigt der Player nach der normalen Zeitanzeige zusätzliche angepasste Zeitstempel in Klammern an.
     Hold to Speed Up: Halte die Leertaste oder die linke Maustaste über dem Player gedrückt, um die aktuelle Wiedergabegeschwindigkeit vorübergehend mit dem gewählten Wert zu multiplizieren.

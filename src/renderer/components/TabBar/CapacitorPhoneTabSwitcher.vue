@@ -649,6 +649,7 @@ import { useI18n } from 'vue-i18n'
 
 import store from '../../store/index'
 import { createOrganizerSwipeAnimation, organizerSwipeProgress, shouldOpenSwipedOrganizer } from '../../helpers/organizerSwipe'
+import { holdPageGesture } from '../../helpers/pageGestures'
 import { shouldCloseSwipedTab } from '../../helpers/capacitorTabSwipe'
 import { lightHaptic } from '../../helpers/mobileHaptics'
 import { isReducedMotionEnabled } from '../../helpers/reducedMotion'
@@ -842,6 +843,9 @@ const drag = reactive({
   startTime: 0,
   currentX: 0,
   currentY: 0,
+  // The hold opened the card's actions. Reordering also needs the full
+  // list, so it is ready only without a search.
+  held: false,
   ready: false,
   moved: false,
 })
@@ -951,7 +955,15 @@ const organizerSwipe = {
     const page = document.querySelector('.app > .routerView')
     if (!page) return false
     prepareForTabOrganizer()
-    const state = { distance: 0, height: getViewportHeight(), animation: null, ready: null, restoreScroll: null, committed: false }
+    const state = {
+      distance: 0,
+      height: getViewportHeight(),
+      animation: null,
+      ready: null,
+      restoreScroll: null,
+      committed: false,
+      releaseGesture: holdPageGesture()
+    }
     organizerTransition = state
     window.addEventListener('resize', organizerSwipe.resize)
     organizerGesture.value = !committed
@@ -1028,6 +1040,7 @@ const organizerSwipe = {
     organizerGesture.value = false
     await nextTick()
     state.animation?.dispose()
+    state.releaseGesture?.()
     organizerTransition = null
     window.removeEventListener('resize', organizerSwipe.resize)
     if (commit) skipDialogTransition.value = false
@@ -1060,6 +1073,7 @@ const organizerSwipe = {
     // The old card geometry is no longer valid, but opening was accepted.
     // End the morph and let the open organizer reflow at the new size.
     organizerTransition.animation?.dispose()
+    organizerTransition.releaseGesture?.()
     organizerTransition = null
     skipDialogTransition.value = false
     window.removeEventListener('resize', organizerSwipe.resize)
@@ -1069,6 +1083,7 @@ const organizerSwipe = {
     setClosingToPage(false)
     if (!organizerTransition) return
     organizerTransition.animation?.dispose()
+    organizerTransition.releaseGesture?.()
     organizerTransition.restoreScroll?.()
     organizerTransition = null
     open.value = false
@@ -1084,47 +1099,51 @@ async function closeSwitcherToPage() {
     closeSwitcher()
     return
   }
-  const state = { animation: null }
+  const state = { animation: null, releaseGesture: holdPageGesture() }
   organizerTransition = state
   setClosingToPage(true)
-  // Only these move cards; measure without waiting for a render otherwise.
-  const needsLayoutFlush = selecting.value || actionTab.value !== null || dragTransforms.size > 0
-  reopenHold.cancel()
-  clearSelection()
-  closeTabActions()
-  resetTabSwipe()
-  resetTabDrag()
-  skipDialogTransition.value = true
-  if (needsLayoutFlush) {
-    await nextTick()
+  try {
+    // Only these move cards; measure without waiting for a render otherwise.
+    const needsLayoutFlush = selecting.value || actionTab.value !== null || dragTransforms.size > 0
+    reopenHold.cancel()
+    clearSelection()
+    closeTabActions()
+    resetTabSwipe()
+    resetTabDrag()
+    skipDialogTransition.value = true
+    if (needsLayoutFlush) {
+      await nextTick()
+      if (organizerTransition !== state) return
+    }
+    const page = document.querySelector('.app > .routerView')
+    const preview = dialogRef.value
+      ?.querySelector(`[data-tab-id="${CSS.escape(presentedTabId.value)}"] .capacitorTabPreview`)
+    const scroll = openTabsScrollRef.value
+    const bounds = preview?.closest('.capacitorPhoneTabRow').getBoundingClientRect()
+    const viewport = scroll?.getBoundingClientRect()
+    const style = scroll && getComputedStyle(scroll)
+    // Like opening, require the whole card clear of the header and the
+    // floating bottom actions, which overlap the list's padding. Allow a pixel
+    // for the fractional scroll offsets of UI Scale.
+    if (!page || !bounds || !viewport || bounds.top < viewport.top + Number.parseFloat(style.paddingTop) - 1 ||
+      bounds.bottom > viewport.bottom - Number.parseFloat(style.paddingBottom) + 1) {
+      skipDialogTransition.value = false
+      organizerSwipe.cancel()
+      return
+    }
+    state.animation = createOrganizerSwipeAnimation(page, preview, dialogRef.value.closest('.capacitorPhoneTabOverlay'))
+    state.animation.update(1)
+    await state.animation.finish(false)
     if (organizerTransition !== state) return
-  }
-  const page = document.querySelector('.app > .routerView')
-  const preview = dialogRef.value
-    ?.querySelector(`[data-tab-id="${CSS.escape(presentedTabId.value)}"] .capacitorTabPreview`)
-  const scroll = openTabsScrollRef.value
-  const bounds = preview?.closest('.capacitorPhoneTabRow').getBoundingClientRect()
-  const viewport = scroll?.getBoundingClientRect()
-  const style = scroll && getComputedStyle(scroll)
-  // Like opening, require the whole card clear of the header and the
-  // floating bottom actions, which overlap the list's padding. Allow a pixel
-  // for the fractional scroll offsets of UI Scale.
-  if (!page || !bounds || !viewport || bounds.top < viewport.top + Number.parseFloat(style.paddingTop) - 1 ||
-    bounds.bottom > viewport.bottom - Number.parseFloat(style.paddingBottom) + 1) {
+    open.value = false
+    await nextTick()
+    state.animation.dispose()
+    setClosingToPage(false)
+    organizerTransition = null
     skipDialogTransition.value = false
-    organizerSwipe.cancel()
-    return
+  } finally {
+    state.releaseGesture?.()
   }
-  state.animation = createOrganizerSwipeAnimation(page, preview, dialogRef.value.closest('.capacitorPhoneTabOverlay'))
-  state.animation.update(1)
-  await state.animation.finish(false)
-  if (organizerTransition !== state) return
-  open.value = false
-  await nextTick()
-  state.animation.dispose()
-  setClosingToPage(false)
-  organizerTransition = null
-  skipDialogTransition.value = false
 }
 
 const headerTitle = computed(() => {
@@ -1380,6 +1399,7 @@ function holdTab(tabId, target, pointerId) {
       isPinned: tabs.value.find(tab => tab.id === id).isPinned === true,
     }
   })
+  drag.held = true
   // Filtered rows hide their neighbors, so reordering waits for the full list.
   if (normalizedSearchQuery.value.length > 0) {
     openTabActions(tabId)
@@ -1466,7 +1486,23 @@ function preventHoldScroll(event) {
 
 function finishTabGesture(event) {
   if (dragSettling.value) return
-  if (drag.pointerId === event.pointerId && drag.ready) {
+  // Android can deliver a complete touch without synthesizing a click just
+  // after the header swipe. Resolve short taps in the existing gesture handler;
+  // moving, holding and cancelled pointers still follow their own paths.
+  const tappedTab = event.pointerType === 'touch' && drag.pointerId === event.pointerId && !drag.moved &&
+    event.timeStamp - drag.startTime < TAB_HOLD_DELAY &&
+    Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) <= TAB_MOVE_THRESHOLD &&
+    event.target.closest('.capacitorPhoneTabTarget')?.dataset.tabId === drag.tabId
+    ? drag.tabId
+    : null
+  if (tappedTab !== null && drag.held) {
+    // A busy phone can deliver the release of a short tap after the hold
+    // timer has opened the card's actions. The release's input time still
+    // tells the tap from a hold, so close the actions and select the card.
+    // Opening them suppressed clicks, but finishTabTouch cancels this one.
+    closeTabActions()
+    swipe.suppressClick = false
+  } else if (drag.pointerId === event.pointerId && drag.ready) {
     swipe.suppressClick = true
     if (drag.moved) {
       stopDragAutoScroll()
@@ -1494,15 +1530,6 @@ function finishTabGesture(event) {
     }
     return
   }
-  // Android can deliver a complete touch without synthesizing a click just
-  // after the header swipe. Resolve short taps in the existing gesture handler;
-  // moving, holding and cancelled pointers still follow their own paths.
-  const tappedTab = event.pointerType === 'touch' && drag.pointerId === event.pointerId &&
-    event.timeStamp - drag.startTime < TAB_HOLD_DELAY &&
-    Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) <= TAB_MOVE_THRESHOLD &&
-    event.target.closest('.capacitorPhoneTabTarget')?.dataset.tabId === drag.tabId
-    ? drag.tabId
-    : null
   resetTabDrag()
   finishTabSwipe(event)
   if (tappedTab !== null) {
@@ -1603,6 +1630,7 @@ function resetTabDrag() {
   holdFrame = null
   drag.tabId = null
   drag.pointerId = null
+  drag.held = false
   drag.ready = false
   drag.moved = false
   if (hadOffsets) {

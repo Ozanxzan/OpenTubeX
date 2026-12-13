@@ -158,6 +158,7 @@ Stats:
   Hours: '{hours} ساعة'
   Hours and minutes: '{hours} ساعة {minutes} دقيقة'
 Home Page:
+  Overview: نظرة عامة
   Keep disabled and hide this section: "إبقاء الاقتراحات معطلة وإخفاء هذا القسم"
   Familiar description: "فضّل الفيديوهات التي لم تشاهدها من قنوات تستمتع بها بالفعل."
   Balanced description: "امزج القنوات المألوفة بقنوات جديدة تناسب اهتماماتك."
@@ -185,6 +186,7 @@ Home Page:
   Hide saved videos description: تظل الفيديوهات المحفوظة تؤثر في توصياتك.
   Hide music: "إخفاء الموسيقى"
   Hide music description: "يخفي الأغاني والفيديوهات الموسيقية، بما فيها تلك التي يقترحها YouTube بسبب استماعك على YouTube Music."
+  Hide music in recommendations description: "يخفي الأغاني والفيديوهات الموسيقية. ولن تعود الموسيقى التي شاهدتها أو حفظتها تؤثر في توصياتك."
   Related to: "مرتبط بـ {title}"
   More from: "المزيد من {channel}"
   Matches interest: "يطابق اهتمامك بـ {topic}"
@@ -647,6 +649,11 @@ Settings:
       Navigation: التنقل
       Customize Navigation: تخصيص التنقل
       Add Item: إضافة عنصر
+      Phone History Buttons:
+        Phone History Buttons: زرا الرجوع والتقدم
+        Hidden: مخفية
+        Forward Only: التقدم فقط
+        Back and Forward: الرجوع والتقدم
     Date Format: تنسيق التاريخ
     Time Format: تنسيق الوقت
     Language Default: الإعداد الافتراضي للغة
@@ -1004,6 +1011,7 @@ Settings:
       Dim Only: "تعتيم فقط"
     Click Scrollbar Track to Scroll: "النقر على شريط التمرير للتمرير"
   Player Settings:
+    Navigation Keys Follow Focus: "مفاتيح التنقل تتبع التركيز"
     Video Volume Interval: "خطوات مستوى الصوت"
     Rewind on Resume: "الترجيع عند الاستئناف"
     Minimum Pause Before Rewinding: "الحد الأدنى للإيقاف قبل الترجيع"
@@ -1519,6 +1527,8 @@ Settings:
       Other Platforms: منصات أخرى
       Enable Twitch Page: تفعيل صفحة Twitch
       Notify When Live: الإشعار عند بدء بث قنوات Twitch المتابَعة
+      PeerTube Search Server: خادم البحث في PeerTube
+      Invalid PeerTube Search Server: أدخل عنوان مثيل PeerTube أو فهرس بحث.
       Auto Refresh Interval: الفاصل الزمني للتحديث التلقائي للمنصات الأخرى
     Track Removed Videos: تتبّع الفيديوهات المُزالة
     Notify About Removed Videos: الإشعار بالفيديوهات المُزالة
@@ -2211,6 +2221,7 @@ Video:
   PaidContent: 'يتطلب مشاهدة هذا الفيديو الدفع.'
   PaidContentRegionRestricted: 'يتطلب مشاهدة هذا الفيديو الدفع، ولا يوفّره YouTube في بلدك.'
   PaidContentAvailableIn: 'يتطلب مشاهدة هذا الفيديو الدفع، ولا يوفّره YouTube إلا في {countries}.'
+  PaidContentTrailer: "أنت تشاهد المقطع الدعائي"
   Live videos cannot be marked as watched: 'لا يمكن وضع علامة مشاهدة على البث المباشر والفيديوهات القادمة إلا بعد انتهائها'
   Play in Background: "تشغيل في الخلفية"
   Info panel source: 'المصدر: {source}'
@@ -2603,6 +2614,7 @@ Video:
   Muted Duration: 'مكتوم: {duration}'
   Video Title Unavailable: عنوان الفيديو غير متاح
 Playlist:
+  Jump to Current Video: "الانتقال إلى الفيديو الحالي"
   Sort Loading Progress: "جارٍ تحميل الفيديوهات للفرز: {loaded} من {total}"
   Playlist Already Preloaded: "تم تحميل جميع فيديوهات قائمة التشغيل مسبقًا بالفعل"
   Playlist Preload Progress: "جارٍ تحميل الفيديوهات مسبقًا: {completed} من {requested}"
@@ -2929,6 +2941,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: مسار ملف البرنامج النصي الذي سيتم تشغيله عند اكتشاف حظر IP. ينتظر OpenTubeX انتهاء الفيديو، ثم يعيد تحميله. إذا تم تمكين الإجراء الاحتياطي، فسيتم تشغيله فقط عند فشل الإجراء الاحتياطي أيضًا.
   Player Settings:
+    Navigation Keys Follow Focus: "تتحكم مفاتيح التنقل، مثل مفاتيح الأسهم، في المشغّل إلى أن تنقر خارجه، مثلًا في التعليقات. بعد ذلك تمرّر الصفحة إلى أن تنقر على المشغّل مرة أخرى."
     Video Volume Interval: "مقدار ارتفاع مستوى الصوت أو انخفاضه في كل مرة تضغط فيها على مفتاح السهم لأعلى أو لأسفل أو تمرر لتغييره."
     Rewind on Resume: "يرجع بهذا العدد من الثواني عند استئناف فيديو متوقف مؤقتًا، لتتمكن من مشاهدة اللحظات الأخيرة مرة أخرى. اضبطه على 0 لإيقافه."
     Minimum Pause Before Rewinding: "لا يرجع إلا إذا كان الفيديو متوقفًا مؤقتًا لهذه المدة على الأقل. اضبطه على 0 للترجيع بعد كل إيقاف مؤقت."
@@ -3014,6 +3027,7 @@ Tooltips:
     Show Collaborations From Other Channels: "يعرض أيضًا الفيديوهات التي صنعتها القنوات التي تشترك فيها مع قناة أخرى قامت برفعها. لا يعرض YouTube هذه الفيديوهات إلا في علامة التبويب الرئيسية للقناة، لذا لا يفحص تحديث الفيديوهات سوى بضع قنوات على الأكثر، وقد يستغرق ظهور الجديد منها يومًا أو أكثر. لا يُعثر إلا على أحدث التعاونات المعروضة هناك، وبعض القنوات لا تعرض أيًا منها، وتواريخ نشرها تقريبية. غير متاح مع واجهة Invidious البرمجية."
     Platforms Auto Refresh Interval: عدد مرات تحديث OpenTubeX للقنوات التي تتابعها على منصات أخرى تلقائيًا أثناء فتح التطبيق.
     Enable Twitch Page: "يضيف صفحة Twitch إلى التنقل ولوحة الأوامر لتصفح الفئات والقنوات المباشرة والبحث في Twitch."
+    PeerTube Search Server: مثيل PeerTube أو فهرس البحث الذي يبحث في PeerTube نيابةً عنك، مثل المثيل الذي تستخدمه. اتركه فارغًا للبحث باستخدام SepiaSearch، فهرس البحث عبر المثيلات.
     Twitch Notify When Live: "يُعلمك عندما تبدأ قناة Twitch تتابعها البث. يتحقق كل بضع دقائق أثناء فتحه، وأثناء إغلاقه إذا كانت التحديثات في الخلفية مفعّلة."
     Track Removed Videos: عندما يختفي فيديو من أحدث التحميلات لقناة مشترك فيها، يتحقق منه OpenTubeX مرتين ويدرجه ضمن الفيديوهات المُزالة إذا كان قد حُذف أو جُعل خاصًا أو أُلغي إدراجه أو لم يعد متاحًا. لا يمكنه ملاحظة إلا الفيديوهات التي ظهرت سابقًا في الخلاصات، ويتحقق من الأقدم منها من حين لآخر. يمكنك إيقافه لقناة ما من إعدادات اشتراكها. يتطلب سجل البيانات الوصفية، الذي يُفعَّل معه. يحتفظ السجل بعناوينها وصورها المصغرة، ومسحه يمسح الفيديوهات المُزالة أيضًا.
     Check Older Videos: عدد مرات تحقق OpenTubeX من بعض الفيديوهات التي لم تعد ضمن أحدث تحميلات القنوات المتتبَّعة، ومن إجمالي عدد مشاهدات بعض القنوات. عندما ينخفض عدد مشاهدات قناة، يُتحقق من فيديوهاتها في وقت أقرب، لكن التحقق من كل فيديو وحده هو ما يحدد ما إذا كان قد أُزيل.

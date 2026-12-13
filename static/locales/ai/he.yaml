@@ -158,6 +158,7 @@ Stats:
   Hours: '{hours} שע׳'
   Hours and minutes: '{hours} שע׳ {minutes} דק׳'
 Home Page:
+  Overview: סקירה כללית
   Keep disabled and hide this section: "להשאיר מושבת ולהסתיר את המקטע הזה"
   Familiar description: "העדפת סרטונים שטרם נצפו מערוצים שכבר אהבת."
   Balanced description: "שילוב ערוצים מוכרים עם ערוצים חדשים שתואמים לתחומי העניין שלך."
@@ -185,6 +186,7 @@ Home Page:
   Hide saved videos description: סרטונים שמורים עדיין משפיעים על ההמלצות שלך.
   Hide music: "הסתרת מוזיקה"
   Hide music description: "מסתיר שירים וקליפים, כולל כאלה ש־YouTube מציע בעקבות ההאזנה שלך ב־YouTube Music."
+  Hide music in recommendations description: "מסתיר שירים וקליפים. מוזיקה שצפית בה או ששמרת כבר לא משפיעה על ההמלצות שלך."
   Related to: "קשור ל־{title}"
   More from: "עוד מאת {channel}"
   Matches interest: "תואם לעניין שלך בנושא {topic}"
@@ -647,6 +649,11 @@ Settings:
       Navigation: ניווט
       Customize Navigation: התאמה אישית של הניווט
       Add Item: הוספת פריט
+      Phone History Buttons:
+        Phone History Buttons: כפתורי אחורה וקדימה
+        Hidden: מוסתרים
+        Forward Only: קדימה בלבד
+        Back and Forward: אחורה וקדימה
     Date Format: תבנית תאריך
     Time Format: תבנית שעה
     Language Default: ברירת המחדל של השפה
@@ -1004,6 +1011,7 @@ Settings:
       Dim Only: "הכהיה בלבד"
     Click Scrollbar Track to Scroll: "גלילה בלחיצה על פס הגלילה"
   Player Settings:
+    Navigation Keys Follow Focus: "מקשי הניווט עוקבים אחר המיקוד"
     Video Volume Interval: "צעדי עוצמת שמע"
     Rewind on Resume: "הרצה לאחור בעת המשך"
     Minimum Pause Before Rewinding: "השהיה מינימלית לפני הרצה לאחור"
@@ -1523,6 +1531,8 @@ Settings:
       Other Platforms: פלטפורמות אחרות
       Enable Twitch Page: הפעלת דף Twitch
       Notify When Live: להודיע כשערוצי Twitch במעקב מתחילים שידור חי
+      PeerTube Search Server: שרת חיפוש של PeerTube
+      Invalid PeerTube Search Server: יש להזין כתובת של שרת PeerTube או של אינדקס חיפוש.
       Auto Refresh Interval: מרווח ריענון אוטומטי של פלטפורמות אחרות
     Track Removed Videos: מעקב אחר סרטונים שהוסרו
     Notify About Removed Videos: התראה על סרטונים שהוסרו
@@ -2215,6 +2225,7 @@ Video:
   PaidContent: 'צפייה בסרטון הזה כרוכה בתשלום.'
   PaidContentRegionRestricted: 'צפייה בסרטון הזה כרוכה בתשלום, ו־YouTube לא מציע אותו במדינה שלך.'
   PaidContentAvailableIn: 'צפייה בסרטון הזה כרוכה בתשלום, ו־YouTube מציע אותו רק במדינות הבאות: {countries}.'
+  PaidContentTrailer: "אתם צופים בטריילר"
   Live videos cannot be marked as watched: 'אי אפשר לסמן שידורים חיים וסרטונים עתידיים כנצפו עד שהם מסתיימים'
   Play in Background: "הפעלה ברקע"
   Info panel source: 'מקור: {source}'
@@ -2609,6 +2620,7 @@ Video:
   Muted Duration: 'מושתק: {duration}'
   Video Title Unavailable: כותרת הסרטון אינה זמינה
 Playlist:
+  Jump to Current Video: "מעבר לסרטון הנוכחי"
   Sort Loading Progress: "טוען סרטונים למיון: {loaded} מתוך {total}"
   Playlist Already Preloaded: "כל סרטוני הפלייליסט כבר נטענו מראש"
   Playlist Preload Progress: "טוען סרטונים מראש: {completed} מתוך {requested}"
@@ -2930,6 +2942,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: נתיב לקובץ סקריפט שיופעל כשמזוהה חסימה של כתובת IP. OpenTubeX ממתין לסיום הסקריפט ואז טוען מחדש את הסרטון. אם החלופה מופעלת, הסקריפט יופעל רק אם גם החלופה נכשלת.
   Player Settings:
+    Navigation Keys Follow Focus: "מקשי הניווט, כמו מקשי החיצים, שולטים בנגן עד שלוחצים מחוץ לו, למשל בתגובות. לאחר מכן הם גוללים את הדף עד שלוחצים שוב על הנגן."
     Video Volume Interval: "בכמה עוצמת השמע עולה או יורדת בכל פעם שלוחצים על מקש החץ למעלה או למטה או גוללים כדי לשנות אותה."
     Rewind on Resume: "חוזר אחורה במספר שניות זה כשממשיכים סרטון מושהה, כדי שתוכלו לראות שוב את הרגעים האחרונים. הגדירו ל־0 כדי לכבות."
     Minimum Pause Before Rewinding: "חוזר אחורה רק אם הסרטון היה מושהה לפחות זמן זה. הגדירו ל־0 כדי לחזור אחורה אחרי כל השהיה."
@@ -3013,6 +3026,7 @@ Tooltips:
     Show Collaborations From Other Channels: "מציג גם סרטונים שערוצים שאתם רשומים אליהם יצרו יחד עם ערוץ אחר שהעלה אותם. YouTube מציג אותם רק בכרטיסיית דף הבית של הערוץ, ולכן רענון סרטונים בודק לכל היותר כמה ערוצים, וייתכן שחדשים יופיעו רק אחרי יום או יותר. נמצאים רק שיתופי הפעולה האחרונים שמוצגים שם, חלק מהערוצים לא מציגים אף אחד, ותאריכי הפרסום שלהם משוערים. לא זמין עם ה־API של Invidious."
     Platforms Auto Refresh Interval: באיזו תדירות OpenTubeX מרענן אוטומטית את הערוצים שבמעקב בפלטפורמות אחרות כשהיישום פתוח.
     Enable Twitch Page: "מוסיף דף Twitch לניווט וללוח הפקודות לעיון בקטגוריות ובערוצים בשידור חי ולחיפוש ב־Twitch."
+    PeerTube Search Server: שרת PeerTube או אינדקס החיפוש שמחפש עבורך ב־PeerTube, כמו השרת שבו משתמשים. יש להשאיר ריק כדי לחפש באמצעות SepiaSearch, אינדקס החיפוש במגוון שרתים.
     Twitch Notify When Live: "מודיע כשערוץ Twitch שבמעקב מתחיל לשדר. בודק כל כמה דקות כשהאפליקציה פתוחה, וגם כשהיא סגורה אם רענונים ברקע מופעלים."
     Track Removed Videos: כשסרטון נעלם מההעלאות האחרונות של ערוץ שנרשמת אליו, OpenTubeX בודק אותו פעמיים ומציג אותו תחת סרטונים שהוסרו אם הוא נמחק, הפך לפרטי, הפך ללא מופיע או כבר לא זמין. הוא יכול להבחין רק בסרטונים שהפידים הציגו קודם, ובודק את הישנים יותר מדי פעם. אפשר לכבות זאת לערוץ בהגדרות המינוי שלו. דורש את היסטוריית המטא-נתונים, שמופעלת יחד איתו. היא שומרת את הכותרות והתמונות הממוזערות שלהם, וניקוי שלה מנקה גם את הסרטונים שהוסרו.
     Check Older Videos: באיזו תדירות OpenTubeX בודק חלק מהסרטונים שכבר אינם נמנים עם ההעלאות האחרונות של ערוצים במעקב, ואת סך הצפיות של חלק מהערוצים. כשמספר הצפיות של ערוץ יורד, הסרטונים שלו נבדקים מוקדם יותר, אבל רק הבדיקה של כל סרטון קובעת אם הוא הוסר.

@@ -158,6 +158,7 @@ Stats:
   Hours: '{hours} uur'
   Hours and minutes: '{hours} uur {minutes} min'
 Home Page:
+  Overview: Overzicht
   Keep disabled and hide this section: "Uitgeschakeld houden en deze sectie verbergen"
   Familiar description: "Geef voorrang aan onbekeken video’s van kanalen die je al leuk vindt."
   Balanced description: "Combineer vertrouwde kanalen met nieuwe die bij je interesses passen."
@@ -185,6 +186,7 @@ Home Page:
   Hide saved videos description: Opgeslagen video’s blijven je aanbevelingen bepalen.
   Hide music: "Muziek verbergen"
   Hide music description: "Verbergt nummers en muziekvideo’s, ook die YouTube voorstelt op basis van wat je luistert op YouTube Music."
+  Hide music in recommendations description: "Verbergt nummers en muziekvideo’s. Muziek die je hebt bekeken of opgeslagen, beïnvloedt je aanbevelingen niet meer."
   Related to: "Gerelateerd aan {title}"
   More from: "Meer van {channel}"
   Matches interest: "Past bij je interesse in {topic}"
@@ -647,6 +649,11 @@ Settings:
       Navigation: Navigatie
       Customize Navigation: Navigatie aanpassen
       Add Item: Item toevoegen
+      Phone History Buttons:
+        Phone History Buttons: Terug- en vooruitknoppen
+        Hidden: Verborgen
+        Forward Only: Alleen vooruit
+        Back and Forward: Terug en vooruit
     Date Format: Datumnotatie
     Time Format: Tijdnotatie
     Language Default: Standaard voor taal
@@ -1004,6 +1011,7 @@ Settings:
       Dim Only: "Alleen dimmen"
     Click Scrollbar Track to Scroll: "Scrollen door op de schuifbalk te klikken"
   Player Settings:
+    Navigation Keys Follow Focus: "Navigatietoetsen volgen de focus"
     Video Volume Interval: "Volumestappen"
     Rewind on Resume: "Terugspoelen bij hervatten"
     Minimum Pause Before Rewinding: "Minimale pauze voor terugspoelen"
@@ -1523,6 +1531,8 @@ Settings:
       Other Platforms: Andere platforms
       Enable Twitch Page: Twitch-pagina inschakelen
       Notify When Live: Melden wanneer gevolgde Twitch-kanalen live gaan
+      PeerTube Search Server: PeerTube-zoekserver
+      Invalid PeerTube Search Server: Voer het adres van een PeerTube-instantie of zoekindex in.
       Auto Refresh Interval: Interval voor automatisch vernieuwen van andere platforms
     Track Removed Videos: Verwijderde video's bijhouden
     Notify About Removed Videos: Melden bij verwijderde video's
@@ -2218,6 +2228,7 @@ Video:
   PaidContent: 'Voor deze video moet je betalen.'
   PaidContentRegionRestricted: 'Voor deze video moet je betalen, en YouTube biedt hem niet aan in jouw land.'
   PaidContentAvailableIn: 'Voor deze video moet je betalen, en YouTube biedt hem alleen aan in {countries}.'
+  PaidContentTrailer: "Je kijkt naar de trailer"
   Live videos cannot be marked as watched: 'Livestreams en aankomende video''s kunnen pas als bekeken worden gemarkeerd als ze zijn afgelopen'
   Play in Background: "Op de achtergrond afspelen"
   Info panel source: 'Bron: {source}'
@@ -2618,6 +2629,7 @@ Video:
   Muted Duration: 'Gedempt: {duration}'
   Video Title Unavailable: Videotitel niet beschikbaar
 Playlist:
+  Jump to Current Video: "Naar huidige video springen"
   Sort Loading Progress: "Video’s laden om te sorteren: {loaded} van {total}"
   Playlist Already Preloaded: "Alle video's in de afspeellijst zijn al vooraf geladen"
   Playlist Preload Progress: "Video's vooraf laden: {completed} van {requested}"
@@ -2939,6 +2951,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Pad naar het scriptbestand dat wordt uitgevoerd wanneer een IP-blokkade wordt gedetecteerd. OpenTubeX wacht tot het klaar is en laadt daarna de video opnieuw. Als terugvallen is ingeschakeld, wordt het alleen uitgevoerd wanneer ook dat mislukt.
   Player Settings:
+    Navigation Keys Follow Focus: "Navigatietoetsen, zoals de pijltjestoetsen, bedienen de speler totdat je erbuiten klikt, bijvoorbeeld in de reacties. Daarna scrollen ze de pagina totdat je weer op de speler klikt."
     Video Volume Interval: "Hoeveel het volume omhoog of omlaag gaat elke keer dat je op de pijl-omhoog- of pijl-omlaagtoets drukt of scrolt om het te wijzigen."
     Rewind on Resume: "Springt dit aantal seconden terug wanneer je een gepauzeerde video hervat, zodat je de laatste momenten opnieuw kunt zien. Stel in op 0 om dit uit te schakelen."
     Minimum Pause Before Rewinding: "Spoelt alleen terug als de video minstens zo lang gepauzeerd was. Stel in op 0 om na elke pauze terug te spoelen."
@@ -3022,6 +3035,7 @@ Tooltips:
     Show Collaborations From Other Channels: "Toont ook video's die kanalen waarop je bent geabonneerd hebben gemaakt samen met een ander kanaal dat ze heeft geüpload. YouTube toont deze alleen op het tabblad Home van een kanaal, dus een vernieuwing van video's controleert hooguit een paar kanalen, en nieuwe kunnen een dag of langer nodig hebben om te verschijnen. Alleen de nieuwste samenwerkingen die daar worden getoond, worden gevonden, sommige kanalen tonen er geen en hun publicatiedatums zijn bij benadering. Niet beschikbaar met de Invidious-API."
     Platforms Auto Refresh Interval: Hoe vaak OpenTubeX de kanalen die je op andere platforms volgt automatisch vernieuwt terwijl de app geopend is.
     Enable Twitch Page: "Voegt een Twitch-pagina toe aan de navigatie en het opdrachtpalet om categorieën en live kanalen te bekijken en op Twitch te zoeken."
+    PeerTube Search Server: De PeerTube-instantie of zoekindex die PeerTube voor je doorzoekt, zoals de instantie die je gebruikt. Laat leeg om te zoeken met SepiaSearch, de zoekindex over instanties heen.
     Twitch Notify When Live: "Geeft een melding wanneer een gevolgd Twitch-kanaal live gaat. Controleert om de paar minuten terwijl de app open is, en ook als die gesloten is wanneer verversen op de achtergrond aan staat."
     Track Removed Videos: Als een video verdwijnt uit de nieuwste uploads van een kanaal waarop je bent geabonneerd, controleert OpenTubeX de video twee keer en toont hem onder Verwijderde video's als hij is verwijderd, privé of verborgen is gemaakt, of niet meer beschikbaar is. Alleen video's die de feeds eerder toonden, kunnen worden opgemerkt, en oudere video's worden af en toe gecontroleerd. Je kunt het voor een kanaal uitschakelen in de abonnementsinstellingen ervan. Vereist de metadatageschiedenis, die hiermee wordt ingeschakeld. Die bewaart hun titels en miniaturen, en als je hem wist, worden ook de verwijderde video's gewist.
     Check Older Videos: Hoe vaak OpenTubeX een deel van de video's controleert die niet meer bij de nieuwste uploads van bijgehouden kanalen horen, en het totale aantal weergaven van sommige kanalen. Als het aantal weergaven van een kanaal daalt, worden de video's ervan eerder gecontroleerd, maar alleen de controle van elke video bepaalt of hij is verwijderd.

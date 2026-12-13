@@ -158,6 +158,7 @@ Stats:
   Hours: '{hours} 小时'
   Hours and minutes: '{hours} 小时 {minutes} 分钟'
 Home Page:
+  Overview: 概览
   Keep disabled and hide this section: "保持禁用并隐藏此部分"
   Familiar description: "优先推荐你已喜欢的频道中尚未观看的视频。"
   Balanced description: "混合推荐熟悉的频道和符合你兴趣的新频道。"
@@ -185,6 +186,7 @@ Home Page:
   Hide saved videos description: 已保存的视频仍会影响你的推荐。
   Hide music: "隐藏音乐"
   Hide music description: "隐藏歌曲和音乐视频，包括 YouTube 根据你在 YouTube Music 上的收听记录推荐的内容。"
+  Hide music in recommendations description: "隐藏歌曲和音乐视频。你看过或保存的音乐将不再影响你的推荐。"
   Related to: "与 {title} 相关"
   More from: "来自 {channel} 的更多内容"
   Matches interest: "符合你对 {topic} 的兴趣"
@@ -642,6 +644,11 @@ Settings:
       Navigation: 导航
       Customize Navigation: 自定义导航
       Add Item: 添加项目
+      Phone History Buttons:
+        Phone History Buttons: 后退和前进按钮
+        Hidden: 隐藏
+        Forward Only: 仅前进
+        Back and Forward: 后退和前进
     Date Format: 日期格式
     Time Format: 时间格式
     Language Default: 语言默认
@@ -999,6 +1006,7 @@ Settings:
       Dim Only: "仅变暗"
     Click Scrollbar Track to Scroll: "点击滚动条轨道进行滚动"
   Player Settings:
+    Navigation Keys Follow Focus: "导航键跟随焦点"
     Video Volume Interval: "音量步长"
     Rewind on Resume: "恢复播放时后退"
     Minimum Pause Before Rewinding: "后退前的最短暂停时间"
@@ -1508,6 +1516,8 @@ Settings:
       Other Platforms: 其他平台
       Enable Twitch Page: 启用 Twitch 页面
       Notify When Live: 关注的 Twitch 频道开播时通知
+      PeerTube Search Server: PeerTube 搜索服务器
+      Invalid PeerTube Search Server: 请输入 PeerTube 实例或搜索索引的地址。
       Auto Refresh Interval: 其他平台自动刷新间隔
     Track Removed Videos: 跟踪已移除的视频
     Notify About Removed Videos: 已移除视频通知
@@ -2170,6 +2180,7 @@ Video:
   PaidContent: '此视频需要付费观看。'
   PaidContentRegionRestricted: '此视频需要付费观看，且 YouTube 未在你所在的国家/地区提供。'
   PaidContentAvailableIn: '此视频需要付费观看，且 YouTube 仅在以下国家/地区提供：{countries}。'
+  PaidContentTrailer: "你正在观看预告片"
   Live videos cannot be marked as watched: '直播和即将发布的视频要等结束后才能标记为已观看'
   Play in Background: "后台播放"
   Info panel source: '来源：{source}'
@@ -2552,6 +2563,7 @@ Video:
   Muted Duration: 静音：{duration}
   Video Title Unavailable: 视频标题不可用
 Playlist:
+  Jump to Current Video: "跳转到当前视频"
   Sort Loading Progress: "正在加载要排序的视频：{loaded}/{total}"
   Playlist Already Preloaded: "播放列表中的所有视频均已预加载"
   Playlist Preload Progress: "正在预加载视频：{completed}/{requested}"
@@ -2871,6 +2883,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: 检测到 IP 被封锁时要运行的脚本文件路径。OpenTubeX 会等待脚本运行完毕，然后重新加载视频。如果启用了备用方案，则仅在备用方案也失败时运行脚本。
   Player Settings:
+    Navigation Keys Follow Focus: "方向键等导航键会控制播放器，直到你在播放器外点击（例如在评论中）。之后它们会滚动页面，直到你再次点击播放器。"
     Video Volume Interval: "每次按向上或向下方向键或滚动以调整音量时，音量升高或降低的幅度。"
     Rewind on Resume: "恢复播放已暂停的视频时后退这么多秒，方便你重新看到最后的片段。设为 0 可关闭此功能。"
     Minimum Pause Before Rewinding: "仅当视频暂停至少这么久时才后退。设为 0 则每次暂停后都后退。"
@@ -2954,6 +2967,7 @@ Tooltips:
     Show Collaborations From Other Channels: "同时显示你订阅的频道与上传这些视频的其他频道合作制作的视频。YouTube 只在频道的首页标签中列出这些视频，因此每次刷新视频最多只检查少数几个频道，新的合作视频可能需要一天或更久才会出现。只能找到那里显示的最新合作视频，有些频道不显示任何合作视频，且其发布日期为大致时间。使用 Invidious API 时不可用。"
     Platforms Auto Refresh Interval: 应用打开时 OpenTubeX 自动刷新你在其他平台上关注的频道的频率。
     Enable Twitch Page: "在导航和命令面板中添加 Twitch 页面，用于浏览分类和直播频道以及搜索 Twitch。"
+    PeerTube Search Server: 代你搜索 PeerTube 的 PeerTube 实例或搜索索引,例如你使用的实例。留空则使用 SepiaSearch(跨实例的搜索索引)进行搜索。
     Twitch Notify When Live: "你关注的 Twitch 频道开播时通知你。应用打开时每隔几分钟检查一次；如果开启了后台刷新，关闭时也会检查。"
     Track Removed Videos: 当某个视频从已订阅频道的最新上传中消失时，OpenTubeX 会检查两次；如果该视频已被删除、设为私密、设为不公开列出或已不可用，就会将其列入“已移除的视频”。它只能发现之前在订阅源中出现过的视频，并会不时检查较早的视频。你可以在频道的订阅设置中为该频道关闭此功能。需要元数据历史记录，开启此选项时会一并开启。元数据历史记录会保留视频的标题和缩略图，清除它也会清除已移除的视频。
     Check Older Videos: OpenTubeX 检查部分已不在所跟踪频道最新上传之列的视频以及部分频道总观看次数的频率。当某个频道的观看次数下降时，会更早检查其视频，但视频是否已被移除只由对每个视频的检查来决定。

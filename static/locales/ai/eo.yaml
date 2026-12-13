@@ -185,6 +185,7 @@ Stats:
   Hours: '{hours} h'
   Hours and minutes: '{hours} h {minutes} min'
 Home Page:
+  Overview: Superrigardo
   Keep disabled and hide this section: Lasi malŝaltita kaj kaŝi ĉi tiun sekcion
   Familiar description: Preferi nespektitajn videaĵojn de kanaloj, kiujn vi jam ŝatas.
   Balanced description: Miksi konatajn kanalojn kun novaj, kiuj kongruas kun viaj interesoj.
@@ -212,6 +213,7 @@ Home Page:
   Hide saved videos description: Konservitaj videoj ankoraŭ influas viajn rekomendojn.
   Hide music: "Kaŝi muzikon"
   Hide music description: "Kaŝas kantojn kaj muzikajn videojn, inkluzive de tiuj, kiujn YouTube proponas pro via aŭskultado en YouTube Music."
+  Hide music in recommendations description: "Kaŝas kantojn kaj muzikajn videojn. Muziko, kiun vi spektis aŭ konservis, ne plu influas viajn rekomendojn."
   Related to: Rilata al {title}
   More from: Pli de {channel}
   Matches interest: Kongruas kun via intereso pri {topic}
@@ -691,6 +693,11 @@ Settings:
       Navigation: Navigado
       Customize Navigation: Personecigi navigadon
       Add Item: Aldoni eron
+      Phone History Buttons:
+        Phone History Buttons: Butonoj reen kaj antaŭen
+        Hidden: Kaŝitaj
+        Forward Only: Nur antaŭen
+        Back and Forward: Reen kaj antaŭen
     Mobile Layout:
       Mobile Layout: Poŝaparata aranĝo
       Automatic: Aŭtomata
@@ -1052,6 +1059,7 @@ Settings:
       Dim Only: "Nur malheligi"
     Click Scrollbar Track to Scroll: "Rulumi per klako sur la rulumskalo"
   Player Settings:
+    Navigation Keys Follow Focus: "Navigaj klavoj sekvas la fokuson"
     Video Volume Interval: "Laŭtecaj paŝoj"
     Rewind on Resume: "Malantaŭeniri je daŭrigo"
     Minimum Pause Before Rewinding: "Minimuma paŭzo antaŭ malantaŭeniro"
@@ -1561,6 +1569,8 @@ Settings:
       Other Platforms: Aliaj platformoj
       Enable Twitch Page: Ŝalti la Twitch-paĝon
       Notify When Live: Sciigi kiam sekvataj Twitch-kanaloj komencas rektan elsendon
+      PeerTube Search Server: Serĉservilo de PeerTube
+      Invalid PeerTube Search Server: Enigu la adreson de PeerTube-nodo aŭ serĉindekso.
       Auto Refresh Interval: Intervalo de aŭtomata aktualigo de aliaj platformoj
     Track Removed Videos: Spuri forigitajn videaĵojn
     Notify About Removed Videos: Sciigi pri forigitaj videaĵoj
@@ -2227,6 +2237,7 @@ Video:
   PaidContent: 'Necesas pagi por spekti ĉi tiun videon.'
   PaidContentRegionRestricted: 'Necesas pagi por spekti ĉi tiun videon, kaj YouTube ne proponas ĝin en via lando.'
   PaidContentAvailableIn: 'Necesas pagi por spekti ĉi tiun videon, kaj YouTube proponas ĝin nur en {countries}.'
+  PaidContentTrailer: "Vi spektas la antaŭfilmon"
   Live videos cannot be marked as watched: 'Rektaj elsendoj kaj venontaj videoj ne povas esti markitaj kiel spektitaj antaŭ ol ili finiĝas'
   Play in Background: "Ludi fone"
   Mark As Fully Watched: Marki kiel tute spektita
@@ -2619,6 +2630,7 @@ Video:
   Muted Duration: 'Silentigita: {duration}'
   Video Title Unavailable: Videotitolo ne disponeblas
 Playlist:
+  Jump to Current Video: "Salti al la nuna video"
   Sort Loading Progress: "Ŝargante videojn por ordigi: {loaded} el {total}"
   Close Playlist: Fermi ludliston
   Add Playlist to Queue: Aldoni ludliston al la vico
@@ -2938,6 +2950,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Vojo al skriptodosiero rulota kiam IP-bloko estas detektita. OpenTubeX atendas ĝis ĝi finiĝas, poste reŝargas la videaĵon. Se retropaŝo estas ŝaltita, ĝi ruliĝas nur kiam ankaŭ la retropaŝo malsukcesas.
   Player Settings:
+    Navigation Keys Follow Focus: "Navigaj klavoj, kiel la sagoklavoj, regas la ludilon ĝis vi klakas ekster ĝi, ekzemple en la komentoj. Poste ili rulumas la paĝon ĝis vi denove klakas la ludilon."
     Video Volume Interval: "Kiom la laŭteco altiĝas aŭ malaltiĝas ĉiufoje kiam vi premas la sagoklavon supren aŭ malsupren aŭ rulumas por ŝanĝi ĝin."
     Rewind on Resume: "Saltas tiom da sekundoj malantaŭen kiam vi daŭrigas paŭzitan videon, por ke vi revidu la lastajn momentojn. Agordu al 0 por malŝalti."
     Minimum Pause Before Rewinding: "Malantaŭeniras nur kiam la video estis paŭzita almenaŭ tiom longe. Agordu al 0 por malantaŭeniri post ĉiu paŭzo."
@@ -3021,6 +3034,7 @@ Tooltips:
     Show Collaborations From Other Channels: "Ankaŭ montras videojn, kiujn kanaloj abonitaj de vi faris kune kun alia kanalo, kiu alŝutis ilin. YouTube listigas ilin nur en la langeto Hejmo de kanalo, do aktualigo de videoj kontrolas maksimume kelkajn kanalojn, kaj novaj povas aperi nur post tago aŭ pli. Troviĝas nur la plej novaj kunlaboraĵoj montritaj tie, kelkaj kanaloj montras neniun, kaj iliaj publikigaj datoj estas proksimumaj. Ne disponebla kun la API de Invidious."
     Platforms Auto Refresh Interval: Kiom ofte OpenTubeX aŭtomate aktualigas la kanalojn, kiujn vi sekvas en aliaj platformoj, dum la aplikaĵo estas malfermita.
     Enable Twitch Page: "Aldonas Twitch-paĝon al la navigado kaj la komanda paletro por foliumi kategoriojn kaj rektajn kanalojn kaj serĉi en Twitch."
+    PeerTube Search Server: La PeerTube-nodo aŭ serĉindekso, kiu serĉas en PeerTube por vi, ekzemple la nodo, kiun vi uzas. Lasu ĝin malplena por serĉi per SepiaSearch, la serĉindekso tra multaj nodoj.
     Twitch Notify When Live: "Sciigas vin kiam sekvata Twitch-kanalo komencas elsendi. Kontrolas ĉiujn kelkajn minutojn dum malfermita, kaj dum fermita, se fonaj aktualigoj estas ŝaltitaj."
     Track Removed Videos: Kiam videaĵo malaperas el la plej novaj alŝutoj de abonita kanalo, OpenTubeX kontrolas ĝin dufoje kaj listigas ĝin sub Forigitaj videaĵoj, se ĝi estis forviŝita, privatigita, nelistigita aŭ ne plu disponeblas. Ĝi povas rimarki nur videaĵojn, kiujn la fluoj antaŭe listigis, kaj de tempo al tempo kontrolas la pli malnovajn. Vi povas malŝalti ĝin por kanalo en ĝiaj abonaj agordoj. Postulas la historion de metadatumoj, kiu ŝaltiĝas kune. La historio konservas iliajn titolojn kaj bildetojn, kaj vakigi ĝin ankaŭ vakigas la forigitajn videaĵojn.
     Check Older Videos: Kiom ofte OpenTubeX kontrolas kelkajn el la videaĵoj, kiuj ne plu estas inter la plej novaj alŝutoj de spurataj kanaloj, kaj la tutan nombron de spektoj de kelkaj kanaloj. Kiam la nombro de spektoj de kanalo malpliiĝas, ĝiaj videaĵoj estas kontrolataj pli frue, sed nur la kontrolo de ĉiu videaĵo decidas, ĉu ĝi estis forigita.

@@ -158,6 +158,7 @@ Stats:
   Hours: '{hours} giờ'
   Hours and minutes: '{hours} giờ {minutes} phút'
 Home Page:
+  Overview: Tổng quan
   Keep disabled and hide this section: "Giữ trạng thái tắt và ẩn mục này"
   Familiar description: "Ưu tiên video chưa xem từ các kênh bạn đã yêu thích."
   Balanced description: "Kết hợp các kênh quen thuộc với kênh mới phù hợp với sở thích của bạn."
@@ -185,6 +186,7 @@ Home Page:
   Hide saved videos description: Video đã lưu vẫn tiếp tục định hình đề xuất của bạn.
   Hide music: "Ẩn nhạc"
   Hide music description: "Ẩn bài hát và video nhạc, kể cả những nội dung YouTube đề xuất dựa trên những gì bạn nghe trên YouTube Music."
+  Hide music in recommendations description: "Ẩn bài hát và video nhạc. Nhạc bạn đã xem hoặc lưu sẽ không còn ảnh hưởng đến đề xuất của bạn."
   Related to: "Liên quan đến {title}"
   More from: "Thêm từ {channel}"
   Matches interest: "Phù hợp với sự quan tâm của bạn về {topic}"
@@ -642,6 +644,11 @@ Settings:
       Navigation: Điều hướng
       Customize Navigation: Tùy chỉnh điều hướng
       Add Item: Thêm mục
+      Phone History Buttons:
+        Phone History Buttons: Nút quay lại và tiến tới
+        Hidden: Ẩn
+        Forward Only: Chỉ tiến tới
+        Back and Forward: Quay lại và tiến tới
     Date Format: Định dạng ngày
     Time Format: Định dạng thời gian
     Language Default: Mặc định theo ngôn ngữ
@@ -999,6 +1006,7 @@ Settings:
       Dim Only: "Chỉ làm tối"
     Click Scrollbar Track to Scroll: "Cuộn bằng cách nhấp vào thanh cuộn"
   Player Settings:
+    Navigation Keys Follow Focus: "Phím điều hướng theo tiêu điểm"
     Video Volume Interval: "Bước âm lượng"
     Rewind on Resume: "Tua lại khi tiếp tục"
     Minimum Pause Before Rewinding: "Thời gian tạm dừng tối thiểu trước khi tua lại"
@@ -1508,6 +1516,8 @@ Settings:
       Other Platforms: Nền tảng khác
       Enable Twitch Page: Bật trang Twitch
       Notify When Live: Thông báo khi các kênh Twitch đang theo dõi bắt đầu phát trực tiếp
+      PeerTube Search Server: Máy chủ tìm kiếm PeerTube
+      Invalid PeerTube Search Server: Nhập địa chỉ của một máy chủ PeerTube hoặc chỉ mục tìm kiếm.
       Auto Refresh Interval: Khoảng tự động làm mới nền tảng khác
     Track Removed Videos: Theo dõi video đã bị gỡ
     Notify About Removed Videos: Thông báo về video đã bị gỡ
@@ -2179,6 +2189,7 @@ Video:
   PaidContent: 'Bạn cần trả phí để xem video này.'
   PaidContentRegionRestricted: 'Bạn cần trả phí để xem video này và YouTube không cung cấp video này ở quốc gia của bạn.'
   PaidContentAvailableIn: 'Bạn cần trả phí để xem video này và YouTube chỉ cung cấp video này ở {countries}.'
+  PaidContentTrailer: "Bạn đang xem đoạn giới thiệu"
   Live videos cannot be marked as watched: 'Chỉ có thể đánh dấu đã xem cho video phát trực tiếp và video sắp ra mắt sau khi chúng kết thúc'
   Play in Background: "Phát trong nền"
   Info panel source: 'Nguồn: {source}'
@@ -2567,6 +2578,7 @@ Video:
   Muted Duration: 'Bị tắt tiếng: {duration}'
   Video Title Unavailable: Không có tiêu đề video
 Playlist:
+  Jump to Current Video: "Chuyển đến video hiện tại"
   Sort Loading Progress: "Đang tải video để sắp xếp: {loaded}/{total}"
   Playlist Already Preloaded: "Tất cả video trong danh sách phát đã được tải trước"
   Playlist Preload Progress: "Đang tải trước video: {completed}/{requested}"
@@ -2888,6 +2900,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Đường dẫn tệp tập lệnh sẽ chạy khi phát hiện bị chặn IP. OpenTubeX chờ tập lệnh chạy xong rồi tải lại video. Nếu bật phương án dự phòng, tập lệnh chỉ chạy khi phương án đó cũng thất bại.
   Player Settings:
+    Navigation Keys Follow Focus: "Các phím điều hướng, như phím mũi tên, điều khiển trình phát cho đến khi bạn nhấp ra ngoài nó, chẳng hạn vào phần bình luận. Sau đó chúng cuộn trang cho đến khi bạn nhấp lại vào trình phát."
     Video Volume Interval: "Mức âm lượng tăng hoặc giảm mỗi lần bạn nhấn phím mũi tên lên hoặc xuống hoặc cuộn để thay đổi."
     Rewind on Resume: "Lùi lại số giây này khi bạn tiếp tục một video đang tạm dừng, để bạn có thể xem lại những khoảnh khắc cuối. Đặt thành 0 để tắt."
     Minimum Pause Before Rewinding: "Chỉ tua lại khi video đã tạm dừng ít nhất trong khoảng thời gian này. Đặt thành 0 để tua lại sau mỗi lần tạm dừng."
@@ -2971,6 +2984,7 @@ Tooltips:
     Show Collaborations From Other Channels: "Cũng hiển thị các video mà kênh bạn đăng ký đã thực hiện cùng một kênh khác đã tải chúng lên. YouTube chỉ liệt kê chúng trên thẻ Trang chủ của kênh, nên mỗi lần làm mới video chỉ kiểm tra tối đa một vài kênh và nội dung cộng tác mới có thể mất một ngày hoặc lâu hơn mới xuất hiện. Chỉ tìm thấy các nội dung cộng tác mới nhất hiển thị ở đó, một số kênh không hiển thị nội dung nào và ngày đăng của chúng chỉ là ước tính. Không khả dụng với API Invidious."
     Platforms Auto Refresh Interval: Tần suất OpenTubeX tự động làm mới các kênh bạn theo dõi trên các nền tảng khác khi ứng dụng đang mở.
     Enable Twitch Page: "Thêm trang Twitch vào thanh điều hướng và bảng lệnh để duyệt danh mục, kênh đang phát trực tiếp và tìm kiếm trên Twitch."
+    PeerTube Search Server: Máy chủ PeerTube hoặc chỉ mục tìm kiếm thay bạn tìm trên PeerTube, chẳng hạn máy chủ bạn đang dùng. Để trống để tìm bằng SepiaSearch, chỉ mục tìm kiếm trên nhiều máy chủ.
     Twitch Notify When Live: "Thông báo khi một kênh Twitch bạn theo dõi bắt đầu phát trực tiếp. Kiểm tra vài phút một lần khi ứng dụng đang mở, và cả khi đã đóng nếu bật làm mới trong nền."
     Track Removed Videos: Khi một video biến mất khỏi nội dung tải lên mới nhất của kênh bạn đăng ký, OpenTubeX sẽ kiểm tra hai lần và liệt kê video đó trong Video đã bị gỡ nếu video đã bị xóa, chuyển sang riêng tư, không liệt kê hoặc không còn khả dụng. Tính năng này chỉ nhận ra được các video mà nguồn cấp đã liệt kê trước đó, và thỉnh thoảng kiểm tra các video cũ hơn. Bạn có thể tắt tính năng này cho một kênh trong phần cài đặt đăng ký của kênh đó. Cần có lịch sử siêu dữ liệu, tính năng này sẽ được bật cùng. Lịch sử này lưu tiêu đề và hình thu nhỏ của video, và khi xóa lịch sử thì các video đã bị gỡ cũng bị xóa.
     Check Older Videos: Tần suất OpenTubeX kiểm tra một số video không còn nằm trong nội dung tải lên mới nhất của các kênh được theo dõi, cùng tổng lượt xem của một số kênh. Khi lượt xem của một kênh giảm, video của kênh đó sẽ được kiểm tra sớm hơn, nhưng chỉ lần kiểm tra từng video mới quyết định video đó có bị gỡ hay không.

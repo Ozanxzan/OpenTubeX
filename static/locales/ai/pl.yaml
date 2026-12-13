@@ -14,6 +14,7 @@ Search Listing:
     Members Only: Tylko dla wspierających
     Possibly AI-generated: Możliwie wygenerowane przez AI
 Home Page:
+  Overview: Przegląd
   Keep disabled and hide this section: "Pozostaw wyłączone i ukryj tę sekcję"
   Familiar description: "Preferuj nieobejrzane filmy z kanałów, które już lubisz."
   Balanced description: "Łącz znane kanały z nowymi, pasującymi do Twoich zainteresowań."
@@ -41,6 +42,7 @@ Home Page:
   Hide saved videos description: Zapisane filmy nadal wpływają na Twoje rekomendacje.
   Hide music: "Ukryj muzykę"
   Hide music description: "Ukrywa utwory i teledyski, w tym te, które YouTube proponuje na podstawie Twojego słuchania w YouTube Music."
+  Hide music in recommendations description: "Ukrywa utwory i teledyski. Muzyka, którą obejrzałeś lub zapisałeś, nie wpływa już na Twoje rekomendacje."
   Related to: "Powiązane z {title}"
   More from: "Więcej od {channel}"
   Matches interest: "Pasuje do Twojego zainteresowania tematem {topic}"
@@ -423,6 +425,11 @@ Settings:
       Navigation: Nawigacja
       Customize Navigation: Dostosuj nawigację
       Add Item: Dodaj element
+      Phone History Buttons:
+        Phone History Buttons: Przyciski Wstecz i Naprzód
+        Hidden: Ukryte
+        Forward Only: Tylko Naprzód
+        Back and Forward: Wstecz i Naprzód
     Date Format: Format daty
     Time Format: Format czasu
     Language Default: Domyślny dla języka
@@ -650,6 +657,7 @@ Settings:
       Dim Only: "Tylko przyciemnij"
     Click Scrollbar Track to Scroll: "Przewijaj kliknięciem paska przewijania"
   Player Settings:
+    Navigation Keys Follow Focus: "Klawisze nawigacji podążają za fokusem"
     Video Volume Interval: "Kroki głośności"
     Hold to Speed Up:
       Hold to Speed Up: Przytrzymaj, aby przyspieszyć
@@ -1009,6 +1017,8 @@ Settings:
       Other Platforms: Inne platformy
       Enable Twitch Page: Włącz stronę Twitch
       Notify When Live: Powiadamiaj, gdy obserwowane kanały Twitch rozpoczną transmisję
+      PeerTube Search Server: Serwer wyszukiwania PeerTube
+      Invalid PeerTube Search Server: Wpisz adres instancji PeerTube lub indeksu wyszukiwania.
       Auto Refresh Interval: Interwał odświeżania innych platform
     Track Removed Videos: Śledź usunięte filmy
     Notify About Removed Videos: Powiadamiaj o usuniętych filmach
@@ -1609,6 +1619,7 @@ Video:
   PaidContent: 'Obejrzenie tego filmu wymaga płatności.'
   PaidContentRegionRestricted: 'Obejrzenie tego filmu wymaga płatności, a YouTube nie oferuje go w Twoim kraju.'
   PaidContentAvailableIn: 'Obejrzenie tego filmu wymaga płatności, a YouTube oferuje go tylko w następujących krajach: {countries}.'
+  PaidContentTrailer: "Oglądasz zwiastun"
   Live videos cannot be marked as watched: 'Transmisje na żywo i nadchodzące filmy można oznaczyć jako obejrzane dopiero po ich zakończeniu'
   Play in Background: "Odtwarzaj w tle"
   Info panel source: 'Źródło: {source}'
@@ -2081,6 +2092,7 @@ Tooltips:
     Untranslated Languages: „Języki, które rozumiesz” zachowuje tłumaczenia YouTube dla tytułów, opisów i rozdziałów filmów oraz opisów kanałów w innych językach. Rozumiesz język aplikacji, język treści oraz języki dodane w sekcji „Tłumaczenie”. Język filmu jest pobierany z jego dźwięku, gdy YouTube go podaje, a w przeciwnym razie wykrywany z tekstu. Nazwy kanałów zawsze zachowują oryginalny tekst.
     Platforms You Use: OpenTubeX oferuje wyszukiwanie, strony kanałów i obserwowanie tylko dla zaznaczonych platform. Kanały obserwowane na pozostałych zostają zapisane i wracają, gdy ponownie zaznaczysz ich platformę. YouTube jest zawsze włączony.
   Player Settings:
+    Navigation Keys Follow Focus: "Klawisze nawigacji, takie jak strzałki, sterują odtwarzaczem, dopóki nie klikniesz poza nim, na przykład w komentarzach. Potem przewijają stronę, dopóki ponownie nie klikniesz odtwarzacza."
     Video Volume Interval: "O ile zwiększa się lub zmniejsza głośność za każdym naciśnięciem klawisza strzałki w górę lub w dół albo przewinięciem w celu jej zmiany."
     Hold to Speed Up: Przytrzymaj klawisz spacji lub lewy przycisk myszy nad odtwarzaczem, aby tymczasowo pomnożyć aktualną prędkość odtwarzania przez wybraną wartość.
     Rewind on Resume: "Cofa o tyle sekund po wznowieniu wstrzymanego filmu, aby można było ponownie zobaczyć ostatnie chwile. Ustaw 0, aby wyłączyć."
@@ -2149,6 +2161,7 @@ Tooltips:
     Show Collaborations From Other Channels: "Pokazuje także filmy, które subskrybowane kanały nagrały razem z innym kanałem, który je przesłał. YouTube wyświetla je tylko na karcie Główna kanału, więc odświeżenie filmów sprawdza najwyżej kilka kanałów, a nowe mogą pojawić się dopiero po dniu lub później. Znajdowane są tylko najnowsze współprace widoczne w tym miejscu, niektóre kanały nie pokazują żadnych, a daty publikacji są przybliżone. Niedostępne z API Invidious."
     Platforms Auto Refresh Interval: Jak często OpenTubeX automatycznie odświeża kanały, które obserwujesz na innych platformach, gdy aplikacja jest otwarta.
     Enable Twitch Page: "Dodaje stronę Twitch do nawigacji i palety poleceń, aby przeglądać kategorie i kanały na żywo oraz wyszukiwać na Twitchu."
+    PeerTube Search Server: Instancja PeerTube lub indeks wyszukiwania, który przeszukuje PeerTube za Ciebie, na przykład instancja, z której korzystasz. Pozostaw puste, aby wyszukiwać za pomocą SepiaSearch, indeksu wyszukiwania obejmującego wiele instancji.
     Twitch Notify When Live: "Powiadamia, gdy obserwowany kanał Twitch rozpocznie transmisję. Sprawdza co kilka minut, gdy aplikacja jest otwarta, a po jej zamknięciu, jeśli włączone jest odświeżanie w tle."
     Track Removed Videos: Gdy film zniknie z najnowszych przesłanych filmów subskrybowanego kanału, OpenTubeX sprawdza go dwukrotnie i wyświetla w sekcji Usunięte filmy, jeśli został usunięty, ustawiony jako prywatny lub niepubliczny albo nie jest już dostępny. Wykrywa tylko filmy, które wcześniej pojawiły się w kanałach subskrypcji, a starsze sprawdza od czasu do czasu. Możesz to wyłączyć dla kanału w jego ustawieniach subskrypcji. Wymaga historii metadanych, która włącza się razem z tą opcją. Historia przechowuje ich tytuły i miniatury, a jej wyczyszczenie czyści również listę usuniętych filmów.
     Check Older Videos: Jak często OpenTubeX sprawdza część filmów, które nie należą już do najnowszych przesłanych filmów śledzonych kanałów, oraz łączną liczbę wyświetleń niektórych kanałów. Gdy liczba wyświetleń kanału spada, jego filmy są sprawdzane wcześniej, ale o tym, czy film został usunięty, decyduje tylko sprawdzenie każdego filmu.
@@ -2368,6 +2381,7 @@ Downloads:
   Waiting for Charging: "Oczekiwanie na ładowarkę"
   Remove File Failed: Nie można usunąć pobranego pliku.
 Playlist:
+  Jump to Current Video: "Przejdź do bieżącego filmu"
   Sort Loading Progress: "Wczytywanie filmów do sortowania: {loaded} z {total}"
   Playlist Already Preloaded: "Wszystkie filmy z playlisty są już wstępnie wczytane"
   Playlist Preload Progress: "Wstępne wczytywanie filmów: {completed} z {requested}"

@@ -30,7 +30,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref, shallowRef, useTemplateRef, watch } from 'vue'
+import { computed, onMounted, ref, shallowRef, toRaw, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtStatusMessage from '../FtStatusMessage/FtStatusMessage.vue'
@@ -86,7 +86,7 @@ const activeSubscriptionList = computed(() => (
 ))
 
 const cacheEntriesForAllActiveProfileChannels = computed(() => {
-  const postsCache = store.getters.getPostsCache
+  const postsCache = store.state.subscriptionCache.postsCache
   const entries = []
 
   activeSubscriptionList.value.forEach((channel) => {
@@ -115,10 +115,20 @@ const postCacheForAllActiveProfileChannelsPresent = computed(() => {
   })
 })
 
-const lastPostsRefreshTimestamp = computed(() => {
+const isPostsRefreshOrImportActive = computed(() => (
+  (store.getters.getSubscriptionFeedRefreshInProgress && store.getters.getSubscriptionFeedRefreshTab === 'posts') ||
+  store.getters.getSubscriptionFeedImportTab === 'posts'
+))
+
+// The channels the last update label was computed for
+let lastPostsRefreshTimestampList = null
+const lastPostsRefreshTimestamp = computed((previous) => {
+  const channels = activeSubscriptionList.value
+  const sameChannels = channels === lastPostsRefreshTimestampList
+  lastPostsRefreshTimestampList = channels
   // A feed without channels has nothing that could be updated, even though
   // refreshing it completes
-  if (activeSubscriptionList.value.length === 0) {
+  if (channels.length === 0) {
     return ''
   }
 
@@ -127,6 +137,12 @@ const lastPostsRefreshTimestamp = computed(() => {
     // A later refresh elsewhere, such as an imported closed-app one, completes the feed too
     const timestamp = Math.max(lastRemoteRefreshSuccessTimestamp.value, store.getters.getSubscriptionPostsLastRefreshTimestamp ?? 0)
     return getRelativeTimeFromDate(timestamp, true, true, now.value)
+  }
+
+  // Avoid scanning every channel's cache entry on every channel update during
+  // a refresh, unless another profile or group shows other channels.
+  if (isPostsRefreshOrImportActive.value && previous !== undefined && sameChannels) {
+    return previous
   }
 
   if (
@@ -208,10 +224,7 @@ watch(() => activeSubscriptionList.value.map((channel) => channel.id).join(','),
 })
 
 watch(
-  [
-    () => store.getters.getSubscriptionPostsLastRefreshTimestamp,
-    () => store.getters.getSubscriptionSeenPosts
-  ],
+  () => store.getters.getSubscriptionPostsLastRefreshTimestamp,
   () => {
     // A refresh that ends during a tab swipe must not stall it
     afterPageGestures(() => {
@@ -285,7 +298,7 @@ function loadPostsFromCacheSometimes() {
 
 function loadPostsFromCacheForAllActiveProfileChannels() {
   const postList_ = cacheEntriesForAllActiveProfileChannels.value
-    .flatMap(cacheEntry => cacheEntry.posts ?? [])
+    .flatMap(cacheEntry => toRaw(cacheEntry.posts ?? []))
 
   postList_.sort((a, b) => {
     return b.publishedTime - a.publishedTime

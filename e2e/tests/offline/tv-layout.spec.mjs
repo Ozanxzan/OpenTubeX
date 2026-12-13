@@ -1,4 +1,4 @@
-import { expect, getViewport, goTo, setWindowSize, test } from '../../helpers/app.mjs'
+import { expect, getViewport, goTo, goToSettingsSection, setWindowSize, test } from '../../helpers/app.mjs'
 import { activeTab, expectDockedToBottomRight, findWatchComponent, waitForPlayback } from '../../helpers/player.mjs'
 import { fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
 import { mockPlayableWatchPage, watchHistoryEntry } from '../../helpers/watch.mjs'
@@ -220,4 +220,157 @@ test('the mini player docks in the corner after the video leaves the whole scree
   await page.mouse.wheel(0, 1500)
   await expect(player).toHaveClass(/\bscrollMiniPlayer\b/)
   await expectDockedToBottomRight(player, await getViewport(page))
+})
+
+test('a held remote key stops moving the focus once it is released, also after a slow press', async ({ page }) => {
+  await goTo(page, 'home')
+  const cards = page.locator(`${activeTab} [data-home-section="continueWatching"] .mediaGrid a`)
+  await page.keyboard.press('ArrowRight')
+  await pressUntilFocused(page, 'ArrowDown', cards)
+  await pressUntilFocused(page, 'ArrowLeft', cards.first())
+
+  // A slow TV box is still busy with the press when the held key repeats,
+  // so the repeats wait until the press is done.
+  await page.evaluate(() => window.addEventListener('keydown', () => {
+    const end = performance.now() + 500
+    while (performance.now() < end);
+  }, { capture: true, once: true }))
+  const session = await page.context().newCDPSession(page)
+  const key = { key: 'ArrowRight', code: 'ArrowRight', windowsVirtualKeyCode: 39, nativeVirtualKeyCode: 39 }
+  await Promise.all([
+    session.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', ...key }),
+    ...Array.from({ length: 5 }, () => session.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', autoRepeat: true, ...key })),
+    session.send('Input.dispatchKeyEvent', { type: 'keyUp', ...key }),
+  ])
+  await expect(cards.nth(1)).toBeFocused()
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+  await expect(cards.nth(1)).toBeFocused()
+
+  // The next press moves on as usual.
+  await page.keyboard.press('ArrowRight')
+  await expect(cards.nth(2)).toBeFocused()
+})
+
+/**
+ * Turns on the TV remote's handling of the D-pad's center, as MainActivity.java
+ * does once a TV box's remote is used.
+ * @param {import('@playwright/test').Page} page
+ */
+async function useRemote(page) {
+  await page.evaluate(() => window.dispatchEvent(new Event('opentubex:remote-used')))
+  await expect(page.locator('html')).toHaveClass(/\bappTelevision\b/)
+}
+
+test('a remote reaches the buttons of a toast over the page and over settings', async ({ page }) => {
+  await goTo(page, 'home')
+  await useRemote(page)
+  const prompt = page.locator('.toast', { hasText: 'An update is available for yt-dlp.' })
+  const cancel = prompt.getByRole('button', { name: 'Cancel' })
+  const update = prompt.getByRole('button', { name: 'Update' })
+  const showPrompt = async () => {
+    await page.evaluate(() => window.dispatchEvent(new CustomEvent('opentubex:preview-managed-tools-update', {
+      detail: ['yt-dlp']
+    })))
+    await expect(prompt).toBeVisible()
+  }
+
+  await showPrompt()
+  await page.keyboard.press('ArrowRight')
+  await pressUntilFocused(page, 'ArrowDown', prompt.getByRole('button'))
+  await pressUntilFocused(page, 'ArrowRight', update)
+  await page.keyboard.press('ArrowLeft')
+  await expect(cancel).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(prompt).toHaveCount(0)
+
+  // Settings open beside the toasts, which stay within reach.
+  await goToSettingsSection(page, 'general')
+  await showPrompt()
+  // The prompt lies beside the end of the section list.
+  await page.locator('.settingsMenu .title.active').focus()
+  await pressUntilFocused(page, 'ArrowDown', page.locator('.settingsMenu .title').last())
+  await page.keyboard.press('ArrowRight')
+  await expect(prompt.locator('button:focus')).toHaveCount(1)
+  await cancel.focus()
+  await page.keyboard.press('Enter')
+  await expect(prompt).toHaveCount(0)
+})
+
+test('a remote reaches the close button and the header of the player\'s settings', async ({ app, page }) => {
+  await mockPlayableWatchPage(app, page, { captionTranslations: true })
+  await goTo(page, 'home')
+  await useRemote(page)
+  await page.locator(`${activeTab} [data-home-section="continueWatching"] .mediaGrid a`).first().focus()
+  await page.keyboard.press('Enter')
+  const player = page.locator(`${activeTab} .ftVideoPlayer`)
+  await expect(player).toHaveClass(/\bfullWindow\b/)
+  await waitForPlayback(page)
+  const sheet = player.locator('.phonePlayerOptions[open]')
+  const close = sheet.locator('.phonePlayerOptionsClose')
+  const captions = sheet.locator('.shaka-overflow-menu > .shaka-caption-button')
+  // Loading the captions builds the controls again, which can take the focus from the button.
+  await expect(async () => {
+    await player.locator('.shaka-overflow-menu-button').focus()
+    await page.keyboard.press('Enter')
+    await expect(captions).toBeVisible({ timeout: 1000 })
+  }).toPass()
+
+  // The close button lies above the menu's first row.
+  await captions.focus()
+  await pressUntilFocused(page, 'ArrowUp', close)
+
+  // A submenu's back button and its action lie in the sheet's header, above the submenu.
+  await captions.focus()
+  await page.keyboard.press('Enter')
+  const options = sheet.locator('.ft-caption-options-button')
+  await expect(options).toBeVisible()
+  await expect(sheet).toHaveAttribute('data-header-action')
+  const back = sheet.locator(':scope > .shaka-back-to-overflow-button')
+  await pressUntilFocused(page, 'ArrowUp', back.or(options))
+  await pressUntilFocused(page, 'ArrowLeft', back)
+  await page.keyboard.press('ArrowRight')
+  await expect(options).toBeFocused()
+  await page.keyboard.press('ArrowRight')
+  await expect(close).toBeFocused()
+  await pressUntilFocused(page, 'ArrowLeft', back)
+  await page.keyboard.press('Enter')
+  await expect(options).toBeHidden()
+  await expect(captions).toBeVisible()
+
+  await close.focus()
+  await page.keyboard.press('Enter')
+  await expect(sheet).toHaveCount(0)
+})
+
+test.describe('with a long row', () => {
+  const longHistory = Array.from({ length: 40 }, (_, index) => ({
+    ...watchHistoryEntry,
+    _id: `tvlongrow${String(index).padStart(2, '0')}`,
+    videoId: `tvlongrow${String(index).padStart(2, '0')}`,
+    title: `Long row video ${index + 1}`,
+    timeWatched: now - index * 60_000,
+  }))
+
+  test.use({
+    seed: {
+      settings: { tvLayout: true },
+      history: longHistory,
+    },
+  })
+
+  test('a remote reaches every item of a row that renders only its start at first', async ({ page }) => {
+    await goTo(page, 'home')
+    const cards = page.locator(`${activeTab} [data-home-section="continueWatching"] .mediaGrid a`)
+    await expect(cards.first()).toBeVisible()
+    expect(await cards.count()).toBeLessThan(longHistory.length)
+
+    await page.keyboard.press('ArrowRight')
+    await pressUntilFocused(page, 'ArrowDown', cards)
+    await pressUntilFocused(page, 'ArrowLeft', cards.first())
+    for (let index = 1; index < longHistory.length; index++) {
+      await page.keyboard.press('ArrowRight')
+      await expect(cards.nth(index)).toBeFocused()
+    }
+    await expect(cards).toHaveCount(longHistory.length)
+  })
 })

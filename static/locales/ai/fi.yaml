@@ -158,6 +158,7 @@ Stats:
   Hours: '{hours} t'
   Hours and minutes: '{hours} t {minutes} min'
 Home Page:
+  Overview: Yleiskatsaus
   Keep disabled and hide this section: "Pidä poissa käytöstä ja piilota tämä osio"
   Familiar description: "Suosi katsomattomia videoita kanavilta, joista jo pidät."
   Balanced description: "Yhdistä tuttuja kanavia uusiin, kiinnostuksenkohteitasi vastaaviin kanaviin."
@@ -185,6 +186,7 @@ Home Page:
   Hide saved videos description: Tallennetut videot vaikuttavat edelleen suosituksiisi.
   Hide music: "Piilota musiikki"
   Hide music description: "Piilottaa kappaleet ja musiikkivideot, myös ne, joita YouTube ehdottaa YouTube Musicin kuuntelusi perusteella."
+  Hide music in recommendations description: "Piilottaa kappaleet ja musiikkivideot. Katsomasi tai tallentamasi musiikki ei enää vaikuta suosituksiisi."
   Related to: "Liittyy videoon {title}"
   More from: "Lisää kanavalta {channel}"
   Matches interest: "Vastaa kiinnostustasi aiheeseen {topic}"
@@ -642,6 +644,11 @@ Settings:
       Navigation: Navigointi
       Customize Navigation: Mukauta navigointia
       Add Item: Lisää kohde
+      Phone History Buttons:
+        Phone History Buttons: Takaisin- ja eteenpäin-painikkeet
+        Hidden: Piilotettu
+        Forward Only: Vain eteenpäin
+        Back and Forward: Takaisin ja eteenpäin
     Date Format: Päivämäärän muoto
     Time Format: Ajan muoto
     Language Default: Kielen oletus
@@ -999,6 +1006,7 @@ Settings:
       Dim Only: "Vain himmennä"
     Click Scrollbar Track to Scroll: "Vieritä napsauttamalla vierityspalkkia"
   Player Settings:
+    Navigation Keys Follow Focus: "Siirtymisnäppäimet seuraavat kohdistusta"
     Video Volume Interval: "Äänenvoimakkuuden askeleet"
     Rewind on Resume: "Kelaa taaksepäin jatkettaessa"
     Minimum Pause Before Rewinding: "Vähimmäistauko ennen kelausta"
@@ -1508,6 +1516,8 @@ Settings:
       Other Platforms: Muut alustat
       Enable Twitch Page: Ota Twitch-sivu käyttöön
       Notify When Live: Ilmoita, kun seuratut Twitch-kanavat aloittavat suoratoiston
+      PeerTube Search Server: PeerTube-hakupalvelin
+      Invalid PeerTube Search Server: Anna PeerTube-instanssin tai hakuindeksin osoite.
       Auto Refresh Interval: Muiden alustojen automaattisen päivityksen aikaväli
     Track Removed Videos: Seuraa kadonneita videoita
     Notify About Removed Videos: Ilmoita kadonneista videoista
@@ -2176,6 +2186,7 @@ Video:
   PaidContent: 'Tämän videon katsominen on maksullista.'
   PaidContentRegionRestricted: 'Tämän videon katsominen on maksullista, eikä YouTube tarjoa sitä maassasi.'
   PaidContentAvailableIn: 'Tämän videon katsominen on maksullista, ja YouTube tarjoaa sitä vain näissä maissa: {countries}.'
+  PaidContentTrailer: "Katsot traileria"
   Live videos cannot be marked as watched: 'Suoria lähetyksiä ja tulevia videoita voi merkitä katsotuiksi vasta niiden päätyttyä'
   Play in Background: "Toista taustalla"
   Info panel source: 'Lähde: {source}'
@@ -2561,6 +2572,7 @@ Video:
   Muted Duration: 'Mykistetty: {duration}'
   Video Title Unavailable: Videon nimeä ei ole saatavilla
 Playlist:
+  Jump to Current Video: "Siirry nykyiseen videoon"
   Sort Loading Progress: "Ladataan videoita lajittelua varten: {loaded}/{total}"
   Playlist Already Preloaded: "Kaikki soittolistan videot on jo esiladattu"
   Playlist Preload Progress: "Esiladataan videoita: {completed}/{requested}"
@@ -2880,6 +2892,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Komentosarjatiedosto, joka suoritetaan IP-eston havaitsemisen jälkeen. OpenTubeX odottaa suorituksen päättymistä ja lataa sitten videon uudelleen. Jos varamenetelmä on käytössä, komentosarja suoritetaan vain, jos myös varamenetelmä epäonnistuu.
   Player Settings:
+    Navigation Keys Follow Focus: "Siirtymisnäppäimet, kuten nuolinäppäimet, ohjaavat soitinta, kunnes napsautat sen ulkopuolelle, esimerkiksi kommentteihin. Sen jälkeen ne vierittävät sivua, kunnes napsautat soitinta uudelleen."
     Video Volume Interval: "Kuinka paljon äänenvoimakkuus nousee tai laskee aina, kun painat ylä- tai alanuolinäppäintä tai vierität sen muuttamiseksi."
     Rewind on Resume: "Hyppää näin monta sekuntia taaksepäin, kun jatkat keskeytettyä videota, jotta näet viimeiset hetket uudelleen. Poista käytöstä asettamalla arvoksi 0."
     Minimum Pause Before Rewinding: "Kelaa taaksepäin vain, jos video oli keskeytettynä vähintään näin kauan. Aseta arvoksi 0, jos haluat kelata jokaisen tauon jälkeen."
@@ -2963,6 +2976,7 @@ Tooltips:
     Show Collaborations From Other Channels: "Näyttää myös videot, jotka tilaamasi kanavat ovat tehneet yhdessä toisen, ne ladanneen kanavan kanssa. YouTube näyttää ne vain kanavan Etusivu-välilehdellä, joten videoiden päivitys tarkistaa enintään muutaman kanavan, ja uusien näkyminen voi kestää päivän tai kauemmin. Vain siellä näkyvät uusimmat yhteistyöt löytyvät, jotkin kanavat eivät näytä niitä lainkaan, ja niiden julkaisupäivät ovat likimääräisiä. Ei käytettävissä Invidious-rajapinnan kanssa."
     Platforms Auto Refresh Interval: Kuinka usein OpenTubeX päivittää muilla alustoilla seuraamasi kanavat automaattisesti, kun sovellus on auki.
     Enable Twitch Page: "Lisää navigointiin ja komentopalettiin Twitch-sivun, jolla voit selata luokkia ja suoria kanavia sekä hakea Twitchistä."
+    PeerTube Search Server: PeerTube-instanssi tai hakuindeksi, joka hakee PeerTubesta puolestasi, kuten käyttämäsi instanssi. Jätä tyhjäksi, jos haluat hakea SepiaSearchilla, joka on useiden instanssien hakuindeksi.
     Twitch Notify When Live: "Ilmoittaa, kun seuraamasi Twitch-kanava aloittaa lähetyksen. Tarkistaa muutaman minuutin välein sovelluksen ollessa auki, ja suljettuna, jos taustapäivitykset ovat käytössä."
     Track Removed Videos: Kun video katoaa tilatun kanavan uusimmista latauksista, OpenTubeX tarkistaa sen kahdesti ja lisää sen Kadonneet videot -luetteloon, jos se on poistettu, muutettu yksityiseksi tai listaamattomaksi tai se ei ole enää saatavilla. Se huomaa vain videot, jotka syötteet ovat aiemmin listanneet, ja tarkistaa vanhemmat ajoittain. Voit poistaa sen käytöstä kanavalta sen tilausasetuksissa. Vaatii metatietohistorian, joka otetaan käyttöön samalla. Historia säilyttää videoiden otsikot ja pikkukuvat, ja sen tyhjentäminen tyhjentää myös kadonneet videot.
     Check Older Videos: Kuinka usein OpenTubeX tarkistaa osan videoista, jotka eivät enää ole seurattujen kanavien uusimpien latausten joukossa, sekä joidenkin kanavien katselukertojen kokonaismäärän. Kun kanavan katselukerrat vähenevät, sen videot tarkistetaan aiemmin, mutta vain kunkin videon oma tarkistus ratkaisee, onko se poistettu.

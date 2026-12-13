@@ -18,6 +18,7 @@ import {
   onMounted,
   ref,
   shallowRef,
+  toRaw,
   useTemplateRef,
   watch
 } from 'vue'
@@ -72,7 +73,7 @@ const activeSubscriptionList = computed(() => (
 ))
 
 const cacheEntriesForAllActiveProfileChannels = computed(() => {
-  const liveCache = store.getters.getLiveCache
+  const liveCache = store.state.subscriptionCache.liveCache
   const entries = []
 
   activeSubscriptionList.value.forEach((channel) => {
@@ -101,10 +102,20 @@ const videoCacheForAllActiveProfileChannelsPresent = computed(() => {
   })
 })
 
-const lastLiveRefreshTimestamp = computed(() => {
+const isLiveRefreshOrImportActive = computed(() => (
+  (store.getters.getSubscriptionFeedRefreshInProgress && store.getters.getSubscriptionFeedRefreshTab === 'live') ||
+  store.getters.getSubscriptionFeedImportTab === 'live'
+))
+
+// The channels the last update label was computed for
+let lastLiveRefreshTimestampList = null
+const lastLiveRefreshTimestamp = computed((previous) => {
+  const channels = activeSubscriptionList.value
+  const sameChannels = channels === lastLiveRefreshTimestampList
+  lastLiveRefreshTimestampList = channels
   // A feed without channels has nothing that could be updated, even though
   // refreshing it completes
-  if (activeSubscriptionList.value.length === 0) {
+  if (channels.length === 0) {
     return ''
   }
 
@@ -113,6 +124,12 @@ const lastLiveRefreshTimestamp = computed(() => {
     // A later refresh elsewhere, such as an imported closed-app one, completes the feed too
     const timestamp = Math.max(lastRemoteRefreshSuccessTimestamp.value, store.getters.getSubscriptionLiveLastRefreshTimestamp ?? 0)
     return getRelativeTimeFromDate(timestamp, true, true, now.value)
+  }
+
+  // Avoid scanning every channel's cache entry on every channel update during
+  // a refresh, unless another profile or group shows other channels.
+  if (isLiveRefreshOrImportActive.value && previous !== undefined && sameChannels) {
+    return previous
   }
 
   if (
@@ -194,10 +211,7 @@ watch(() => activeSubscriptionList.value.map((channel) => channel.id).join(','),
 })
 
 watch(
-  [
-    () => store.getters.getSubscriptionLiveLastRefreshTimestamp,
-    () => store.getters.getSubscriptionSeenVideos
-  ],
+  () => store.getters.getSubscriptionLiveLastRefreshTimestamp,
   () => {
     // A refresh that ends during a tab swipe must not stall it
     afterPageGestures(() => {
@@ -306,7 +320,7 @@ function loadVideosFromCacheSometimes() {
 
 function loadVideosFromCacheForAllActiveProfileChannels() {
   const videoList_ = cacheEntriesForAllActiveProfileChannels.value.flatMap((cacheEntry) => {
-    return cacheEntry.videos ?? []
+    return toRaw(cacheEntry.videos ?? [])
   })
 
   const currentTime = Date.now()

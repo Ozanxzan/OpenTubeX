@@ -158,6 +158,7 @@ Stats:
   Hours: '{hours} saat'
   Hours and minutes: '{hours} saat {minutes} dəq'
 Home Page:
+  Overview: İcmal
   Keep disabled and hide this section: Qapalı saxla və bu bölməni gizlət
   Familiar description: Artıq bəyəndiyiniz kanalların baxılmamış videolarına üstünlük verin.
   Balanced description: Tanış kanalları maraqlarınıza uyğun yeni kanallarla qarışdırın.
@@ -185,6 +186,7 @@ Home Page:
   Hide saved videos description: Saxlanmış videolar tövsiyələrinizə təsir etməyə davam edir.
   Hide music: "Musiqini gizlət"
   Hide music description: "Mahnıları və musiqi videolarını, o cümlədən YouTube Music-də dinlədiklərinizə görə YouTube-un təklif etdiklərini gizlədir."
+  Hide music in recommendations description: "Mahnıları və musiqi videolarını gizlədir. Baxdığınız və ya yadda saxladığınız musiqi artıq tövsiyələrinizə təsir etmir."
   Related to: "{title} ilə əlaqəli"
   More from: "{channel} kanalından daha çox"
   Matches interest: "{topic} mövzusuna marağınıza uyğundur"
@@ -654,6 +656,11 @@ Settings:
       Navigation: Naviqasiya
       Customize Navigation: Naviqasiyanı fərdiləşdir
       Add Item: Element əlavə et
+      Phone History Buttons:
+        Phone History Buttons: Geri və irəli düymələri
+        Hidden: Gizli
+        Forward Only: Yalnız irəli
+        Back and Forward: Geri və irəli
     Mobile Layout:
       Mobile Layout: Mobil düzülüş
       Automatic: Avtomatik
@@ -1011,6 +1018,7 @@ Settings:
       Dim Only: "Yalnız qaralt"
     Click Scrollbar Track to Scroll: "Sürüşdürmək üçün sürüşdürmə zolağına klikləyin"
   Player Settings:
+    Navigation Keys Follow Focus: "Naviqasiya düymələri fokusu izləyir"
     Video Volume Interval: "Səs səviyyəsi addımları"
     Rewind on Resume: "Davam etdikdə geri çək"
     Minimum Pause Before Rewinding: "Geri çəkməzdən əvvəl minimum fasilə"
@@ -1520,6 +1528,8 @@ Settings:
       Other Platforms: Digər platformalar
       Enable Twitch Page: Twitch səhifəsini aktiv et
       Notify When Live: İzlənilən Twitch kanalları canlı yayına başlayanda bildiriş göndər
+      PeerTube Search Server: PeerTube axtarış serveri
+      Invalid PeerTube Search Server: PeerTube nümunəsinin və ya axtarış indeksinin ünvanını daxil edin.
       Auto Refresh Interval: Digər platformaların avtomatik yenilənmə aralığı
     Track Removed Videos: Silinmiş videoları izlə
     Notify About Removed Videos: Silinmiş videolar barədə bildiriş göndər
@@ -2182,6 +2192,7 @@ Video:
   PaidContent: 'Bu videoya baxmaq üçün ödəniş tələb olunur.'
   PaidContentRegionRestricted: 'Bu videoya baxmaq üçün ödəniş tələb olunur və YouTube onu ölkənizdə təklif etmir.'
   PaidContentAvailableIn: 'Bu videoya baxmaq üçün ödəniş tələb olunur və YouTube onu yalnız bu ölkələrdə təklif edir: {countries}.'
+  PaidContentTrailer: "Siz treyleri izləyirsiniz"
   Live videos cannot be marked as watched: 'Canlı yayımlar və gələcək videolar yalnız bitdikdən sonra baxılmış kimi qeyd edilə bilər'
   Play in Background: "Arxa planda oynat"
   Info panel source: 'Mənbə: {source}'
@@ -2573,6 +2584,7 @@ Video:
   Muted Duration: 'Səssiz: {duration}'
   Video Title Unavailable: Video başlığı mövcud deyil
 Playlist:
+  Jump to Current Video: "Cari videoya keç"
   Sort Loading Progress: "Çeşidləmək üçün videolar yüklənir: {loaded} / {total}"
   Close Playlist: Pleylisti bağla
   Preload Playlist: Bütün videoları öncədən yüklə
@@ -2893,6 +2905,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: IP bloklanması aşkarlandıqda icra ediləcək skript faylının yolu. OpenTubeX onun bitməsini gözləyir, sonra videonu yenidən yükləyir. Ehtiyat mənbəyə keçid aktivdirsə, skript yalnız həmin keçid də uğursuz olduqda icra edilir.
   Player Settings:
+    Navigation Keys Follow Focus: "Ox düymələri kimi naviqasiya düymələri siz pleyerdən kənarda, məsələn, şərhlərdə klikləyənə qədər pleyeri idarə edir. Sonra yenidən pleyerə klikləyənə qədər səhifəni sürüşdürür."
     Video Volume Interval: "Yuxarı və ya Aşağı ox düyməsini hər dəfə basdıqda və ya onu dəyişmək üçün sürüşdürdükdə səs səviyyəsinin nə qədər artıb-azalacağı."
     Rewind on Resume: "Fasilə verilmiş videonu davam etdirdikdə bu qədər saniyə geri qayıdır ki, son anları yenidən görə biləsiniz. Söndürmək üçün 0 təyin edin."
     Minimum Pause Before Rewinding: "Yalnız video ən azı bu qədər fasilədə olduqda geri çəkir. Hər fasilədən sonra geri çəkmək üçün 0 təyin edin."
@@ -2976,6 +2989,7 @@ Tooltips:
     Show Collaborations From Other Channels: "Abunə olduğunuz kanalların onları yükləyən başqa kanalla birlikdə hazırladığı videoları da göstərir. YouTube bunları yalnız kanalın Əsas səhifə tabında göstərir, buna görə video yeniləməsi ən çoxu bir neçə kanalı yoxlayır və yeniləri görünmək üçün bir gün və ya daha çox çəkə bilər. Yalnız orada göstərilən ən son əməkdaşlıqlar tapılır, bəzi kanallar heç birini göstərmir və onların dərc tarixləri təxminidir. Invidious API ilə mövcud deyil."
     Platforms Auto Refresh Interval: Tətbiq açıq olarkən OpenTubeX-in digər platformalarda izlədiyiniz kanalları nə qədər tez-tez avtomatik yenilədiyi.
     Enable Twitch Page: "Kateqoriyalara və canlı kanallara baxmaq və Twitch-də axtarış etmək üçün naviqasiyaya və əmr palitrasına Twitch səhifəsi əlavə edir."
+    PeerTube Search Server: Sizin üçün PeerTube-da axtarış aparan PeerTube nümunəsi və ya axtarış indeksi, məsələn, istifadə etdiyiniz nümunə. Nümunələr üzrə axtarış indeksi olan SepiaSearch ilə axtarmaq üçün boş buraxın.
     Twitch Notify When Live: "İzlədiyiniz Twitch kanalı yayına başlayanda sizə bildiriş göndərir. Açıq olarkən hər bir neçə dəqiqədən bir yoxlayır, arxa plan yeniləmələri aktivdirsə, bağlı olarkən də."
     Track Removed Videos: Abunə olduğunuz kanalın son yükləmələrindən video yox olduqda, OpenTubeX onu iki dəfə yoxlayır və video silinibsə, şəxsi edilibsə, siyahıdan çıxarılıbsa və ya artıq mövcud deyilsə, onu Silinmiş videolar bölməsində göstərir. Yalnız lentlərin əvvəllər göstərdiyi videoları aşkar edə bilər və köhnələrini vaxtaşırı yoxlayır. Kanal üçün bunu onun abunəlik ayarlarında söndürə bilərsiniz. Metaməlumat tarixçəsi tələb olunur və bununla birlikdə aktivləşir. Tarixçə videoların başlıqlarını və miniatürlərini saxlayır, onu təmizləmək silinmiş videoları da təmizləyir.
     Check Older Videos: OpenTubeX-in izlənən kanalların son yükləmələri arasında artıq olmayan videoların bir qismini və bəzi kanalların ümumi baxış sayını nə qədər tez-tez yoxladığı. Kanalın baxış sayı azaldıqda onun videoları daha tez yoxlanılır, lakin videonun silinib-silinmədiyinə yalnız hər videonun öz yoxlanışı qərar verir.

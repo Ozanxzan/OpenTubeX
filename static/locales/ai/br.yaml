@@ -158,6 +158,7 @@ Stats:
   Hours: "{hours} e"
   Hours and minutes: "{hours} e {minutes} min"
 Home Page:
+  Overview: Alberz
   Keep disabled and hide this section: "Lezel diweredekaet ha kuzhat ar rann-mañ"
   Familiar description: "Roit ar c'hentañ plas d'ar videoioù n'ho peus ket gwelet eus chadennoù a blij deoc'h dija."
   Balanced description: "Meskit chadennoù anavezet gant re nevez a glot gant ho tec'hoù."
@@ -185,6 +186,7 @@ Home Page:
   Hide saved videos description: Ar videoioù enrollet a levezon c’hoazh hoc’h erbedadennoù.
   Hide music: "Kuzhat ar sonerezh"
   Hide music description: "Kuzhat a ra ar c’hanaouennoù hag ar c’hlipoù, en o zouez ar re a ginnig YouTube abalamour d’ar pezh a selaouit war YouTube Music."
+  Hide music in recommendations description: "Kuzhat a ra ar c’hanaouennoù hag ar c’hlipoù. Ar sonerezh ho peus sellet outañ pe enrollet ne levio ket ken hoc’h erbedadennoù."
   Related to: "Liammet ouzh {title}"
   More from: "Muioc’h digant {channel}"
   Matches interest: "Klotañ a ra gant hoc’h dedenn evit {topic}"
@@ -642,6 +644,11 @@ Settings:
       Navigation: Merdeiñ
       Customize Navigation: Personelaat ar merdeiñ
       Add Item: Ouzhpennañ un elfenn
+      Phone History Buttons:
+        Phone History Buttons: Boutonoù distreiñ ha war-raok
+        Hidden: Kuzhet
+        Forward Only: War-raok hepken
+        Back and Forward: Distreiñ ha war-raok
     Date Format: Mentrezh an deiziad
     Time Format: Mentrezh an eur
     Language Default: Dre ziouer ar yezh
@@ -999,6 +1006,7 @@ Settings:
       Dim Only: "Teñvalaat hepken"
     Click Scrollbar Track to Scroll: "Klikañ war ar varrenn dibunañ evit dibunañ"
   Player Settings:
+    Navigation Keys Follow Focus: "An alc'hwezioù merdeiñ a heuilh ar fokus"
     Video Volume Interval: "Pazennoù an ampled"
     Rewind on Resume: "Distreiñ en ur adkregiñ"
     Minimum Pause Before Rewinding: "Ehan izek a-raok distreiñ"
@@ -1508,6 +1516,8 @@ Settings:
       Other Platforms: Savennoù all
       Enable Twitch Page: Gweredekaat pajenn Twitch
       Notify When Live: Kemenn pa grog ar chadennoù Twitch heuliet da skignañ war-eeun
+      PeerTube Search Server: Servijer klask PeerTube
+      Invalid PeerTube Search Server: Skrivit chomlec’h un istañs PeerTube pe ur meneger klask.
       Auto Refresh Interval: Etrevez adkargañ emgefreek ar savennoù all
     Track Removed Videos: Heuliañ ar videoioù dilamet
     Notify About Removed Videos: Rebuadiñ diwar-benn ar videoioù dilamet
@@ -2172,6 +2182,7 @@ Video:
   PaidContent: 'Ret eo paeañ evit sellet ouzh ar video-mañ.'
   PaidContentRegionRestricted: 'Ret eo paeañ evit sellet ouzh ar video-mañ, ha ne ginnig ket YouTube anezhañ en ho pro.'
   PaidContentAvailableIn: 'Ret eo paeañ evit sellet ouzh ar video-mañ, ha ne ginnig YouTube anezhañ nemet e {countries}.'
+  PaidContentTrailer: "Emaoc'h o sellet ouzh an trailer"
   Live videos cannot be marked as watched: 'N''haller ket merkañ ar skignadennoù war-eeun hag ar videoioù da zont evel sellet a-raok ma vint echu'
   Play in Background: "Lenn en drekleur"
   Info panel source: 'Mammenn: {source}'
@@ -2563,6 +2574,7 @@ Video:
   Muted Duration: 'Mut: {duration}'
   Video Title Unavailable: N'eo ket hegerz titl ar video
 Playlist:
+  Jump to Current Video: "Lammat d’ar video red"
   Sort Loading Progress: "O kargañ ar videoioù da rummañ: {loaded} diwar {total}"
   Playlist Already Preloaded: "Karget eo bet holl videoioù ar roll-lenn en a-raok"
   Playlist Preload Progress: "O kargañ videoioù en a-raok: {completed} diwar {requested}"
@@ -2882,6 +2894,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: "Hent ar restr skript da erounit pa vez dinoet ur stankadur IP. Gortoz a ra OpenTubeX ma vo echu, hag adkargañ a ra ar video. Ma vez gweredekaet an diskoulm erlec'hiañ ne vez erounit ar skript nemet pa c'hwit an diskoulm-se ivez."
   Player Settings:
+    Navigation Keys Follow Focus: "An alc'hwezioù merdeiñ, evel ar biroù, a ren al lenner betek ma klikit er-maez anezhañ, da skouer en evezhiadennoù. Goude-se e tibunont ar bajenn betek ma klikit war al lenner en-dro."
     Video Volume Interval: "Pegement e kresk pe e tigresk an ampled bep tro ma pouezez war an alc'hwez bir d'an nec'h pe d'an traoñ pe ma ruilhez evit e cheñch."
     Rewind on Resume: "Distreiñ a ra kement-se a eilennoù pa adkregit gant ur video ehanet, evit gwelet ar mareoù diwezhañ en-dro. Lakait 0 evit e lazhañ."
     Minimum Pause Before Rewinding: "Distreiñ a ra hepken pa oa ehanet ar video da nebeutañ e-pad an amzer-se. Lakait 0 evit distreiñ goude pep ehan."
@@ -2965,6 +2978,7 @@ Tooltips:
     Show Collaborations From Other Channels: "Diskouez a ra ivez ar videoioù graet gant ar chadennoù m'emaoc'h koumanantet dezho asambles gant ur chadenn all he deus o fellgaset. YouTube ne ziskouez anezho nemet war ivinell Degemer ur chadenn, setu ne wiri ur freskadenn videoioù nemet un nebeud chadennoù d'ar muiañ, ha gallout a ra ar re nevez kemer un devezh pe muioc'h evit dont war wel. N'eus kavet nemet ar c'henlabouradennoù nevesañ diskouezet eno, chadennoù zo ne ziskouezont hini ebet, ha brasjedet eo o deiziadoù embann. N'eo ket hegerz gant API Invidious."
     Platforms Auto Refresh Interval: Pegen alies e vez adkarget ar chadennoù a heuliit war savennoù all ent emgefreek gant OpenTubeX e-pad ma vez digor an arload.
     Enable Twitch Page: "Ouzhpennañ a ra ur bajenn Twitch d'ar merdeiñ ha d'ar paled arc'hadoù evit furchal er rummadoù hag er chadennoù war-eeun ha klask war Twitch."
+    PeerTube Search Server: An istañs PeerTube pe ar meneger klask a glask war PeerTube evidoc’h, evel an istañs a implijit. Lezit goullo evit klask gant SepiaSearch, ar meneger klask a-dreuz an istañsoù.
     Twitch Notify When Live: "Ho kemenn a ra pa grog ur chadenn Twitch heuliet da skignañ. Gwiriañ a ra bep un nebeud munutennoù e-keit ha ma vez digor, ha pa vez serret ma vez gweredekaet an hizivadurioù en drekleur."
     Track Removed Videos: Pa steuz ur video eus pellgasadennoù nevesañ ur chadenn m'emaoc'h koumanantet dezhi, e wir OpenTubeX anezhañ div wech hag e laka anezhañ e-touez ar Videoioù dilamet m'eo bet diverket, lakaet prevez, anlistennet pe ma n'eo ket hegerz ken. N'hall merzout nemet ar videoioù a oa bet diskouezet gant ar gwazhioù a-raok, hag e wir ar re goshañ a-wechoù. Gallout a rit e lazhañ evit ur chadenn en he arventennoù koumanant. Ret eo kaout istor ar metaroadennoù, a vez gweredekaet gant an arc'hweladur-mañ. Mirout a ra o titloù hag o skeudennigoù, ha skarzhañ anezhañ a skarzh ivez ar videoioù dilamet.
     Check Older Videos: Pegen alies e wir OpenTubeX lod eus ar videoioù n'emaint ket ken e-touez pellgasadennoù nevesañ ar chadennoù heuliet, hag an niver a wellerezhioù en holl evit chadennoù zo. Pa zigresk niver a wellerezhioù ur chadenn, e vez gwiriet he videoioù abretoc'h, met gwiriadur pep video hepken a zivizo hag-eñ eo bet dilamet.

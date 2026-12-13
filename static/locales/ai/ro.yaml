@@ -158,6 +158,7 @@ Stats:
   Hours: '{hours} h'
   Hours and minutes: '{hours} h {minutes} min'
 Home Page:
+  Overview: Prezentare generală
   Keep disabled and hide this section: "Păstrează dezactivat și ascunde această secțiune"
   Familiar description: "Preferă videoclipuri nevizionate de la canale care îți plac deja."
   Balanced description: "Combină canale cunoscute cu unele noi care corespund intereselor tale."
@@ -185,6 +186,7 @@ Home Page:
   Hide saved videos description: Videoclipurile salvate influențează în continuare recomandările tale.
   Hide music: "Ascunde muzica"
   Hide music description: "Ascunde melodiile și videoclipurile muzicale, inclusiv pe cele sugerate de YouTube pe baza ascultărilor tale pe YouTube Music."
+  Hide music in recommendations description: "Ascunde melodiile și videoclipurile muzicale. Muzica pe care ai vizionat-o sau salvat-o nu îți mai influențează recomandările."
   Related to: "Legat de {title}"
   More from: "Mai multe de la {channel}"
   Matches interest: "Corespunde interesului tău pentru {topic}"
@@ -642,6 +644,11 @@ Settings:
       Navigation: Navigare
       Customize Navigation: Personalizează navigarea
       Add Item: Adaugă element
+      Phone History Buttons:
+        Phone History Buttons: Butoane Înapoi și Înainte
+        Hidden: Ascunse
+        Forward Only: Doar Înainte
+        Back and Forward: Înapoi și Înainte
     Date Format: Formatul datei
     Time Format: Formatul orei
     Language Default: Valoarea implicită a limbii
@@ -999,6 +1006,7 @@ Settings:
       Dim Only: "Doar întunecare"
     Click Scrollbar Track to Scroll: "Derulare prin clic pe bara de derulare"
   Player Settings:
+    Navigation Keys Follow Focus: "Tastele de navigare urmează focalizarea"
     Video Volume Interval: "Pașii volumului"
     Rewind on Resume: "Derulează înapoi la reluare"
     Minimum Pause Before Rewinding: "Pauză minimă înainte de derulare"
@@ -1510,6 +1518,8 @@ Settings:
       Other Platforms: Alte platforme
       Enable Twitch Page: Activează pagina Twitch
       Notify When Live: Notifică atunci când canalele Twitch urmărite intră live
+      PeerTube Search Server: Server de căutare PeerTube
+      Invalid PeerTube Search Server: Introduceți adresa unei instanțe PeerTube sau a unui index de căutare.
       Auto Refresh Interval: Interval de reîmprospătare automată a altor platforme
     Track Removed Videos: Urmărește videoclipurile eliminate
     Notify About Removed Videos: Notifică despre videoclipurile eliminate
@@ -2205,6 +2215,7 @@ Video:
   PaidContent: 'Vizionarea acestui videoclip necesită plată.'
   PaidContentRegionRestricted: 'Vizionarea acestui videoclip necesită plată, iar YouTube nu îl oferă în țara ta.'
   PaidContentAvailableIn: 'Vizionarea acestui videoclip necesită plată, iar YouTube îl oferă doar în {countries}.'
+  PaidContentTrailer: "Urmărești trailerul"
   Live videos cannot be marked as watched: 'Transmisiunile live și videoclipurile viitoare pot fi marcate ca vizionate doar după ce se termină'
   Play in Background: "Redă în fundal"
   Info panel source: 'Sursă: {source}'
@@ -2601,6 +2612,7 @@ Video:
   Muted Duration: 'Fără sonor: {duration}'
   Video Title Unavailable: Titlul videoclipului nu este disponibil
 Playlist:
+  Jump to Current Video: "Salt la videoclipul curent"
   Sort Loading Progress: "Se încarcă videoclipurile pentru sortare: {loaded} din {total}"
   Playlist Already Preloaded: "Toate videoclipurile din lista de redare sunt deja preîncărcate"
   Playlist Preload Progress: "Se preîncarcă videoclipurile: {completed} din {requested}"
@@ -2926,6 +2938,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Calea fișierului script care se rulează când este detectată blocarea IP-ului. OpenTubeX așteaptă finalizarea acestuia, apoi reîncarcă videoclipul. Dacă este activată sursa de rezervă, scriptul rulează numai când și aceasta eșuează.
   Player Settings:
+    Navigation Keys Follow Focus: "Tastele de navigare, cum ar fi săgețile, controlează playerul până când faceți clic în afara lui, de exemplu în comentarii. Apoi derulează pagina până când faceți din nou clic pe player."
     Video Volume Interval: "Cât crește sau scade volumul de fiecare dată când apeși tasta săgeată sus sau jos ori derulezi pentru a-l schimba."
     Rewind on Resume: "Sare înapoi cu atâtea secunde când reiei un videoclip pus pe pauză, ca să poți revedea ultimele momente. Setează la 0 pentru a dezactiva."
     Minimum Pause Before Rewinding: "Derulează înapoi doar dacă videoclipul a fost pe pauză cel puțin atât timp. Setează la 0 pentru a derula după fiecare pauză."
@@ -3009,6 +3022,7 @@ Tooltips:
     Show Collaborations From Other Channels: "Afișează și videoclipurile pe care canalele la care ești abonat le-au făcut împreună cu un alt canal care le-a încărcat. YouTube le afișează doar în fila Pagina principală a unui canal, așa că o reîmprospătare a videoclipurilor verifică cel mult câteva canale, iar cele noi pot apărea abia după o zi sau mai mult. Sunt găsite doar cele mai noi colaborări afișate acolo, unele canale nu afișează niciuna, iar datele lor de publicare sunt aproximative. Indisponibil cu API-ul Invidious."
     Platforms Auto Refresh Interval: Cât de des reîmprospătează OpenTubeX automat canalele pe care le urmărești pe alte platforme cât timp aplicația este deschisă.
     Enable Twitch Page: "Adaugă o pagină Twitch în navigare și în paleta de comenzi pentru a răsfoi categorii și canale live și a căuta pe Twitch."
+    PeerTube Search Server: Instanța PeerTube sau indexul de căutare care caută pe PeerTube în locul dvs., cum ar fi instanța pe care o folosiți. Lăsați gol pentru a căuta cu SepiaSearch, indexul de căutare din mai multe instanțe.
     Twitch Notify When Live: "Vă anunță când un canal Twitch urmărit intră live. Verifică la fiecare câteva minute cât timp aplicația este deschisă, și cu aplicația închisă dacă reîmprospătările în fundal sunt activate."
     Track Removed Videos: Când un videoclip dispare din cele mai recente încărcări ale unui canal la care ești abonat, OpenTubeX îl verifică de două ori și îl afișează la Videoclipuri eliminate dacă a fost șters, făcut privat sau nelistat ori nu mai este disponibil. Poate observa doar videoclipurile pe care fluxurile le-au afișat anterior, iar pe cele mai vechi le verifică din când în când. Îl poți dezactiva pentru un canal din setările de abonament ale acestuia. Necesită istoricul metadatelor, care se activează odată cu această opțiune. Acesta păstrează titlurile și miniaturile lor, iar golirea lui elimină și videoclipurile eliminate.
     Check Older Videos: Cât de des verifică OpenTubeX o parte dintre videoclipurile care nu mai sunt printre cele mai recente încărcări ale canalelor urmărite, precum și numărul total de vizualizări al unor canale. Când numărul de vizualizări al unui canal scade, videoclipurile lui sunt verificate mai devreme, dar doar verificarea fiecărui videoclip decide dacă a fost eliminat.

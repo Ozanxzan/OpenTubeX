@@ -2281,6 +2281,7 @@ import { bindAndroidMediaErrors } from '../../helpers/player/androidMediaErrors'
 import { getUndecodablePacketSkip, isRejectedPacketError } from '../../helpers/player/undecodablePackets'
 import { androidRotationFullscreenHandoffs, bindAndroidFullscreen } from '../../helpers/player/androidFullscreen'
 import { bindIosFullscreen } from '../../helpers/player/iosFullscreen'
+import { bindMacFullscreen } from '../../helpers/player/macFullscreen'
 import { bindIosNativeCaptions } from '../../helpers/player/iosNativeCaptions'
 import { bindNativeCaptionTiming } from '../../helpers/player/nativeCaptionTiming'
 import { createIOSMediaTransport, getIOSMediaElementUrl } from '../../helpers/player/iosMediaTransport'
@@ -2835,6 +2836,11 @@ const props = defineProps({
     type: Boolean,
     default: false
   },
+  // A whitelisted channel also gets no skip prompts.
+  sponsorBlockChannelWhitelisted: {
+    type: Boolean,
+    default: false
+  },
   commentsAvailable: {
     type: Boolean,
     default: false
@@ -3165,6 +3171,7 @@ const seekBarTooltipLabels = new WeakMap()
 const hidePopularityGraph = computed(() => store.getters.getHidePopularityGraph)
 let iosFullscreenCleanup = null
 let androidFullscreenCleanup = null
+let macFullscreenCleanup = null
 let androidFullscreenEntering = false
 let androidFullscreenEntryCovered = false
 let iosCaptionsCleanup = null
@@ -7451,7 +7458,16 @@ let mediaSessionStopped = false
 // tab icon, is starting, so it may play without a mini player.
 let backgroundPlayRequested = false
 
+const NAVIGATION_KEYS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown', 'Home', 'End']
+// Whether the last click or focus was outside the video, such as in the
+// comments, which with navigationKeysFollowFocus gives the page its
+// navigation keys back. The panels docked over a full window video count as
+// outside it.
+let pageHasNavigationKeys = false
+
 watch(() => props.videoId, () => {
+  // A new video gets the keys, even though the click that opened it was on the page.
+  pageHasNavigationKeys = false
   sponsorBlockRequestGeneration++
   sponsorBlockLoadedVideoId = null
   sponsorBlockInfoLoading.value = false
@@ -7530,6 +7546,15 @@ watch(useSponsorBlock, enabled => {
 watch(() => props.sponsorBlockAutoSkipDisabled, disabled => {
   syncSponsorBlockMuteSegments(video.value?.currentTime ?? 0, !disabled)
   scheduleSponsorBlockSkip()
+})
+
+watch(() => props.sponsorBlockChannelWhitelisted, whitelisted => {
+  // Clear even while the player reloads, when it can't seek
+  if (whitelisted) {
+    promptSponsorBlockSegments.value = []
+  } else if (useSponsorBlock.value && canSeek()) {
+    syncPromptSponsorBlockSegments(video.value?.currentTime ?? 0)
+  }
 })
 
 watch(sponsorSkips, scheduleSponsorBlockSkip)
@@ -12872,6 +12897,31 @@ function seekByShortcut(event, direction, intervals = 1) {
   heldSeekKey = event.repeat ? event.code : null
 }
 
+/** @param {PointerEvent | FocusEvent} event */
+function trackNavigationKeysOwner(event) {
+  const target = event.target
+  if (!(target instanceof Element)) return
+  const inPlayer = container.value?.contains(target) ?? false
+  const inDock = inPlayer && target.closest('.fullscreenDockTheme') !== null
+  // Dialogs and menus come and go over whatever had the keys, and so do the
+  // backdrops that dismiss modal dialogs. In fullscreen, modal dialogs and
+  // their backdrops open inside the player, so a modal one counts there too.
+  if (!inDock && (document.querySelector('[aria-modal="true"]') ||
+    (!inPlayer && target.closest('[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [popover]')))) return
+  // Typing into a field, such as the search box, does not choose the page.
+  if (isEditableTarget(target)) return
+  pageHasNavigationKeys = !inPlayer || inDock
+}
+
+/**
+ * @param {KeyboardEvent} event
+ */
+function isPageNavigationKey(event) {
+  return pageHasNavigationKeys && NAVIGATION_KEYS.includes(event.key) &&
+    !event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey &&
+    store.getters.getNavigationKeysFollowFocus && !store.getters.getTelevision
+}
+
 /**
  * @param {KeyboardEvent} event
  */
@@ -12890,7 +12940,7 @@ async function keyboardShortcutHandler(event) {
     return
   }
 
-  if (isEditableTarget(event.target) || isEditableTarget(document.activeElement)) {
+  if (isEditableTarget(event.target) || isEditableTarget(document.activeElement) || isPageNavigationKey(event)) {
     return
   }
 
@@ -13979,6 +14029,9 @@ let releasePlaybackStartup = () => {}
 
 onMounted(async () => {
   releasePlaybackStartup = holdForPlaybackStartup(tabId ?? null)
+  // Before the awaits below, so a click on the page during them still counts
+  document.addEventListener('pointerdown', trackNavigationKeysOwner, true)
+  document.addEventListener('focusin', trackNavigationKeysOwner, true)
   const videoElement = video.value
   if (process.env.IS_CAPACITOR && !process.env.IS_IOS) {
     unbindAndroidMediaErrors = bindAndroidMediaErrors(videoElement)
@@ -14072,6 +14125,12 @@ onMounted(async () => {
           setLandscapeOrientation(false).catch(() => {})
         }
       },
+    })
+  }
+  if (process.env.IS_ELECTRON && process.platform === 'darwin') {
+    macFullscreenCleanup = bindMacFullscreen(controls, {
+      enterWindowFullscreen: () => window.ftElectron.enterWindowFullscreenForVideo(),
+      leaveWindowFullscreen: () => window.ftElectron.leaveWindowFullscreenForVideo(),
     })
   }
   if (process.env.IS_IOS) {
@@ -15189,6 +15248,8 @@ onBeforeUnmount(() => {
   screenWakeBinding = null
   androidFullscreenCleanup?.()
   androidFullscreenCleanup = null
+  macFullscreenCleanup?.()
+  macFullscreenCleanup = null
   iosFullscreenCleanup?.()
   iosFullscreenCleanup = null
   iosCaptionsCleanup?.()
@@ -15226,6 +15287,8 @@ onBeforeUnmount(() => {
   }
 
   document.removeEventListener('keydown', keyboardShortcutHandler)
+  document.removeEventListener('pointerdown', trackNavigationKeysOwner, true)
+  document.removeEventListener('focusin', trackNavigationKeysOwner, true)
   document.removeEventListener('mousemove', handleSeekBarMouseChange)
   document.removeEventListener('mouseup', handleSeekBarMouseChange)
   document.removeEventListener('keyup', keyboardShortcutKeyupHandler)
@@ -15678,6 +15741,8 @@ async function destroyPlayerRuntime({ preservePoster = true } = {}) {
   screenWakeBinding = null
   androidFullscreenCleanup?.()
   androidFullscreenCleanup = null
+  macFullscreenCleanup?.()
+  macFullscreenCleanup = null
   iosFullscreenCleanup?.()
   iosFullscreenCleanup = null
   iosCaptionsCleanup?.()

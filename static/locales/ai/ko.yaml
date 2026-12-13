@@ -172,6 +172,7 @@ Stats:
   Hours: '{hours}시간'
   Hours and minutes: '{hours}시간 {minutes}분'
 Home Page:
+  Overview: 개요
   Keep disabled and hide this section: "비활성화 상태를 유지하고 이 섹션 숨기기"
   Familiar description: "이미 좋아하는 채널의 아직 보지 않은 동영상을 우선합니다."
   Balanced description: "익숙한 채널과 관심사에 맞는 새로운 채널을 섞어 추천합니다."
@@ -199,6 +200,7 @@ Home Page:
   Hide saved videos description: 저장한 동영상은 계속 추천에 반영됩니다.
   Hide music: "음악 숨기기"
   Hide music description: "YouTube Music 감상 기록 때문에 YouTube가 추천하는 항목을 포함해 노래와 뮤직비디오를 숨깁니다."
+  Hide music in recommendations description: "노래와 뮤직비디오를 숨깁니다. 시청하거나 저장한 음악은 더 이상 추천에 반영되지 않습니다."
   Related to: "{title} 관련"
   More from: "{channel}의 다른 동영상"
   Matches interest: "{topic}에 대한 관심과 일치"
@@ -736,6 +738,11 @@ Settings:
       Navigation: 탐색
       Customize Navigation: 탐색 맞춤 설정
       Add Item: 항목 추가
+      Phone History Buttons:
+        Phone History Buttons: 뒤로 및 앞으로 버튼
+        Hidden: 숨김
+        Forward Only: 앞으로만
+        Back and Forward: 뒤로 및 앞으로
     Date Format: 날짜 형식
     Time Format: 시간 형식
     Language Default: 언어 기본값
@@ -1161,6 +1168,7 @@ Settings:
       Dim Only: "어둡게만"
     Click Scrollbar Track to Scroll: "스크롤바를 클릭하여 스크롤"
   Player Settings:
+    Navigation Keys Follow Focus: "탐색 키가 포커스를 따름"
     Video Volume Interval: "볼륨 단계"
     Rewind on Resume: "재개 시 되감기"
     Minimum Pause Before Rewinding: "되감기 전 최소 일시 정지 시간"
@@ -1705,6 +1713,8 @@ Settings:
       Other Platforms: 다른 플랫폼
       Enable Twitch Page: Twitch 페이지 사용
       Notify When Live: 팔로우한 Twitch 채널이 방송을 시작하면 알림
+      PeerTube Search Server: PeerTube 검색 서버
+      Invalid PeerTube Search Server: PeerTube 인스턴스 또는 검색 색인의 주소를 입력하세요.
       Auto Refresh Interval: 다른 플랫폼 자동 새로 고침 간격
     Track Removed Videos: 사라진 동영상 추적
     Notify About Removed Videos: 사라진 동영상 알림
@@ -2477,6 +2487,7 @@ Video:
   PaidContent: '이 동영상을 보려면 결제해야 합니다.'
   PaidContentRegionRestricted: '이 동영상을 보려면 결제해야 하며, YouTube에서 사용자의 국가에는 제공하지 않습니다.'
   PaidContentAvailableIn: '이 동영상을 보려면 결제해야 하며, YouTube에서 {countries}에서만 제공합니다.'
+  PaidContentTrailer: "예고편을 보고 있습니다"
   Live videos cannot be marked as watched: '실시간 스트림과 예정된 동영상은 끝난 후에만 시청함으로 표시할 수 있습니다'
   Play in Background: "백그라운드에서 재생"
   Info panel source: '출처: {source}'
@@ -2915,6 +2926,7 @@ Video:
   Muted Duration: '음소거: {duration}'
   Video Title Unavailable: 동영상 제목을 확인할 수 없습니다
 Playlist:
+  Jump to Current Video: "현재 동영상으로 이동"
   Sort Loading Progress: "정렬할 동영상 불러오는 중: {total}개 중 {loaded}개"
   Playlist Already Preloaded: "재생목록의 모든 동영상을 이미 미리 불러왔습니다"
   Playlist Preload Progress: "동영상 미리 불러오는 중: {requested}개 중 {completed}개"
@@ -3258,6 +3270,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: IP 차단이 감지될 때 실행할 스크립트 파일 경로입니다. OpenTubeX는 실행이 끝날 때까지 기다린 후 동영상을 다시 불러옵니다. 대체 사용이 활성화된 경우 대체 방식도 실패했을 때만 실행합니다.
   Player Settings:
+    Navigation Keys Follow Focus: "화살표 키 같은 탐색 키는 플레이어 바깥(예: 댓글)을 클릭할 때까지 플레이어를 조작합니다. 그 후에는 플레이어를 다시 클릭할 때까지 페이지를 스크롤합니다."
     Video Volume Interval: "위쪽 또는 아래쪽 화살표 키를 누르거나 스크롤하여 볼륨을 바꿀 때마다 볼륨이 올라가거나 내려가는 정도입니다."
     Rewind on Resume: "일시 정지한 동영상을 다시 재생할 때 이 시간(초)만큼 뒤로 이동해 마지막 장면을 다시 볼 수 있습니다. 끄려면 0으로 설정하세요."
     Minimum Pause Before Rewinding: "동영상이 이 시간 이상 일시 정지된 경우에만 되감습니다. 매번 되감으려면 0으로 설정하세요."
@@ -3346,6 +3359,7 @@ Tooltips:
     Show Collaborations From Other Channels: "구독한 채널이 해당 동영상을 업로드한 다른 채널과 함께 만든 동영상도 표시합니다. YouTube는 이러한 동영상을 채널의 홈 탭에만 표시하므로 동영상을 새로고침할 때 최대 몇 개 채널만 확인하며, 새 콜라보가 표시되기까지 하루 이상 걸릴 수 있습니다. 그곳에 표시되는 최신 콜라보만 찾을 수 있고, 일부 채널은 아무것도 표시하지 않으며, 게시 날짜는 대략적입니다. Invidious API에서는 사용할 수 없습니다."
     Platforms Auto Refresh Interval: 앱이 열려 있는 동안 OpenTubeX가 다른 플랫폼에서 팔로우한 채널을 자동으로 새로 고치는 빈도입니다.
     Enable Twitch Page: "탐색 메뉴와 명령 팔레트에 Twitch 페이지를 추가하여 카테고리와 라이브 채널을 둘러보고 Twitch를 검색할 수 있게 합니다."
+    PeerTube Search Server: 사용 중인 인스턴스처럼 대신 PeerTube를 검색하는 PeerTube 인스턴스 또는 검색 색인입니다. 비워 두면 여러 인스턴스를 아우르는 검색 색인인 SepiaSearch로 검색합니다.
     Twitch Notify When Live: "팔로우한 Twitch 채널이 방송을 시작하면 알려 줍니다. 앱이 열려 있는 동안 몇 분마다 확인하며, 백그라운드 새로 고침이 켜져 있으면 앱이 닫혀 있어도 확인합니다."
     Track Removed Videos: 구독한 채널의 최신 업로드에서 동영상이 사라지면 OpenTubeX가 두 번 확인한 후, 삭제되었거나 비공개 또는 일부 공개로 전환되었거나 더 이상 사용할 수 없는 경우 사라진 동영상에 표시합니다. 이전에 피드에 표시된 적이 있는 동영상만 감지할 수 있으며, 오래된 동영상도 때때로 확인합니다. 채널의 구독 설정에서 해당 채널에 대해 끌 수 있습니다. 메타데이터 기록이 필요하며, 이 설정과 함께 켜집니다. 메타데이터 기록에는 동영상의 제목과 썸네일이 보관되며, 기록을 지우면 사라진 동영상도 지워집니다.
     Check Older Videos: 추적 중인 채널의 최신 업로드에 더 이상 포함되지 않는 동영상 일부와 일부 채널의 총 조회수를 OpenTubeX가 확인하는 빈도입니다. 채널의 조회수가 줄어들면 해당 채널의 동영상을 더 일찍 확인하지만, 동영상이 사라졌는지는 각 동영상의 확인 결과로만 판단합니다.

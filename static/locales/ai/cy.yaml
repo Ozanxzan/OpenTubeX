@@ -158,6 +158,7 @@ Stats:
   Hours: '{hours} awr'
   Hours and minutes: '{hours} awr {minutes} mun'
 Home Page:
+  Overview: Trosolwg
   Keep disabled and hide this section: "Cadw wedi ei analluogi a chuddio’r adran hon"
   Familiar description: "Ffafrio fideos heb eu gwylio o sianeli rydych eisoes yn eu mwynhau."
   Balanced description: "Cymysgu sianeli cyfarwydd â rhai newydd sy’n cyd-fynd â’ch diddordebau."
@@ -185,6 +186,7 @@ Home Page:
   Hide saved videos description: Mae fideos wedi’u cadw yn dal i lunio eich argymhellion.
   Hide music: "Cuddio cerddoriaeth"
   Hide music description: "Yn cuddio caneuon a fideos cerddoriaeth, gan gynnwys y rhai mae YouTube yn eu hawgrymu oherwydd eich gwrando ar YouTube Music."
+  Hide music in recommendations description: "Yn cuddio caneuon a fideos cerddoriaeth. Nid yw cerddoriaeth rydych wedi’i gwylio neu ei chadw yn llywio eich argymhellion mwyach."
   Related to: "Yn gysylltiedig â {title}"
   More from: "Mwy gan {channel}"
   Matches interest: "Yn cyfateb i’ch diddordeb yn {topic}"
@@ -643,6 +645,11 @@ Settings:
       Navigation: Llywio
       Customize Navigation: Addasu'r llywio
       Add Item: Ychwanegu eitem
+      Phone History Buttons:
+        Phone History Buttons: Botymau nôl ac ymlaen
+        Hidden: Cudd
+        Forward Only: Ymlaen yn unig
+        Back and Forward: Nôl ac ymlaen
     Date Format: Fformat dyddiad
     Time Format: Fformat amser
     Language Default: Rhagosodiad yr iaith
@@ -1000,6 +1007,7 @@ Settings:
       Dim Only: "Pylu yn unig"
     Click Scrollbar Track to Scroll: "Clicio'r bar sgrolio i sgrolio"
   Player Settings:
+    Navigation Keys Follow Focus: "Bysellau llywio yn dilyn y ffocws"
     Video Volume Interval: "Camau sain"
     Rewind on Resume: "Ailddirwyn wrth ailddechrau"
     Minimum Pause Before Rewinding: "Saib lleiaf cyn ailddirwyn"
@@ -1511,6 +1519,8 @@ Settings:
       Other Platforms: Llwyfannau Eraill
       Enable Twitch Page: Galluogi Tudalen Twitch
       Notify When Live: Hysbysu Pan Fydd Sianeli Twitch a Ddilynir yn Mynd yn Fyw
+      PeerTube Search Server: Gweinydd chwilio PeerTube
+      Invalid PeerTube Search Server: Rhowch gyfeiriad enghraifft PeerTube neu fynegai chwilio.
       Auto Refresh Interval: Cyfwng adnewyddu llwyfannau eraill yn awtomatig
     Track Removed Videos: Tracio fideos wedi'u tynnu
     Notify About Removed Videos: Hysbysu am fideos wedi'u tynnu
@@ -2188,6 +2198,7 @@ Video:
   PaidContent: 'Mae angen talu i wylio''r fideo hwn.'
   PaidContentRegionRestricted: 'Mae angen talu i wylio''r fideo hwn, ac nid yw YouTube yn ei gynnig yn eich gwlad.'
   PaidContentAvailableIn: 'Mae angen talu i wylio''r fideo hwn, a dim ond yn {countries} y mae YouTube yn ei gynnig.'
+  PaidContentTrailer: "Rydych chi'n gwylio'r rhaghysbyseb"
   Live videos cannot be marked as watched: 'Ni ellir marcio ffrydiau byw a fideos sydd ar ddod fel rhai a wyliwyd nes iddynt orffen'
   Play in Background: "Chwarae yn y cefndir"
   Info panel source: 'Ffynhonnell: {source}'
@@ -2588,6 +2599,7 @@ Video:
   Muted Duration: 'Wedi’i dawelu: {duration}'
   Video Title Unavailable: Nid yw teitl y fideo ar gael
 Playlist:
+  Jump to Current Video: "Neidio i’r fideo cyfredol"
   Sort Loading Progress: "Wrthi’n llwytho fideos i’w trefnu: {loaded} o {total}"
   Playlist Already Preloaded: "Mae holl fideos y rhestr chwarae eisoes wedi'u rhaglwytho"
   Playlist Preload Progress: "Yn rhaglwytho fideos: {completed} o {requested}"
@@ -2909,6 +2921,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Llwybr y ffeil sgript i'w rhedeg pan ganfyddir rhwystr IP. Mae OpenTubeX yn aros iddi orffen, yna'n ail-lwytho'r fideo. Os yw'r darparwr wrth gefn wedi'i alluogi, dim ond pan fydd y darparwr hwnnw hefyd yn methu y bydd y sgript yn rhedeg.
   Player Settings:
+    Navigation Keys Follow Focus: "Mae bysellau llywio, fel y bysellau saeth, yn rheoli'r chwaraewr nes i chi glicio y tu allan iddo, er enghraifft yn y sylwadau. Yna maen nhw'n sgrolio'r dudalen nes i chi glicio'r chwaraewr eto."
     Video Volume Interval: "Faint mae'r sain yn codi neu'n gostwng bob tro rydych chi'n pwyso'r fysell saeth i fyny neu i lawr neu'n sgrolio i'w newid."
     Rewind on Resume: "Neidio’n ôl hyn o eiliadau pan fyddwch yn ailddechrau fideo sydd wedi’i oedi, fel y gallwch weld yr eiliadau olaf eto. Gosodwch i 0 i’w ddiffodd."
     Minimum Pause Before Rewinding: "Dim ond yn ailddirwyn pan fu’r fideo wedi’i oedi am o leiaf mor hir â hyn. Gosodwch i 0 i ailddirwyn ar ôl pob saib."
@@ -2992,6 +3005,7 @@ Tooltips:
     Show Collaborations From Other Channels: "Mae hefyd yn dangos fideos a wnaeth sianeli rydych wedi tanysgrifio iddynt ar y cyd â sianel arall a'u huwchlwythodd. Dim ond ar dab Cartref sianel y mae YouTube yn eu rhestru, felly mae adnewyddiad fideos yn gwirio ychydig o sianeli ar y mwyaf, a gall rhai newydd gymryd diwrnod neu fwy i ymddangos. Dim ond y cydweithrediadau diweddaraf a ddangosir yno a geir, nid yw rhai sianeli yn dangos unrhyw rai, ac mae eu dyddiadau cyhoeddi yn fras. Ddim ar gael gydag API Invidious."
     Platforms Auto Refresh Interval: Pa mor aml mae OpenTubeX yn adnewyddu'r sianeli rydych chi'n eu dilyn ar lwyfannau eraill yn awtomatig tra bod yr ap ar agor.
     Enable Twitch Page: "Yn ychwanegu tudalen Twitch at y llywio a'r palet gorchmynion ar gyfer pori categorïau a sianeli byw a chwilio Twitch."
+    PeerTube Search Server: Yr enghraifft PeerTube neu’r mynegai chwilio sy’n chwilio PeerTube ar eich rhan, fel yr enghraifft rydych yn ei defnyddio. Gadewch yn wag i chwilio gyda SepiaSearch, y mynegai chwilio ar draws enghreifftiau.
     Twitch Notify When Live: "Yn eich hysbysu pan fydd sianel Twitch rydych yn ei dilyn yn dechrau ffrydio. Mae'n gwirio bob ychydig funudau tra bo ar agor, a thra bo ar gau os yw adnewyddu cefndirol ymlaen."
     Track Removed Videos: Pan fydd fideo'n diflannu o uwchlwythiadau diweddaraf sianel rydych chi wedi tanysgrifio iddi, mae OpenTubeX yn ei wirio ddwywaith ac yn ei restru o dan Fideos wedi'u tynnu os cafodd ei ddileu, ei wneud yn breifat, ei dynnu o'r rhestr, neu os nad yw ar gael mwyach. Dim ond fideos a ymddangosodd yn y ffrydiau o'r blaen y gall sylwi arnyn nhw, ac mae'n gwirio'r rhai hŷn o bryd i'w gilydd. Gallwch ei ddiffodd ar gyfer sianel yn ei gosodiadau tanysgrifio. Mae angen yr hanes metadata, sy'n cael ei droi ymlaen gyda hyn. Mae'n cadw eu teitlau a'u mân-luniau, ac mae ei glirio hefyd yn clirio'r fideos wedi'u tynnu.
     Check Older Videos: Pa mor aml mae OpenTubeX yn gwirio rhai o'r fideos nad ydyn nhw bellach ymhlith uwchlwythiadau diweddaraf sianeli sy'n cael eu tracio, a chyfanswm golygon rhai sianeli. Pan fydd cyfrif golygon sianel yn gostwng, caiff ei fideos eu gwirio'n gynt, ond dim ond gwiriad pob fideo sy'n penderfynu a gafodd ei dynnu.

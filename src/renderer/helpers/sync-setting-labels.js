@@ -57,6 +57,7 @@ export const SYNC_SETTING_LABELS = {
   closeWindowWithLastTab: 'Settings.General Settings.Close Window With Last Tab',
   commentTranslationIgnoredLanguages: 'Settings.General Settings.Comment Translation.Never Translate',
   navigationBarLabels: 'Settings.General Settings.Navigation.Navigation Bar Labels',
+  phoneHistoryButtons: 'Settings.General Settings.Navigation.Phone History Buttons.Phone History Buttons',
   confirmCloseApp: 'Settings.General Settings.Confirmation Options.Closing App',
   confirmCloseMultipleTabs: 'Settings.General Settings.Confirmation Options.Closing Tabs',
   confirmCloseWindowWithMultipleTabs: 'Settings.General Settings.Confirmation Options.Closing Window',
@@ -233,6 +234,7 @@ export const SYNC_SETTING_LABELS = {
     'Subscriptions.New Content',
     'Global.Sort By'
   ],
+  navigationKeysFollowFocus: 'Settings.Player Settings.Navigation Keys Follow Focus',
   newSubscriptionFeedView: [
     'Subscriptions.New Content',
     'Settings.General Settings.Video View Type.Video View Type'
@@ -286,7 +288,8 @@ export const SYNC_SETTING_LABELS = {
   quickSettings: 'Settings.Quick Settings.Quick Settings',
   recommendationExploration: 'Home Page.Discovery',
   hideSavedRecommendations: 'Home Page.Hide saved videos',
-  hideMusicInYouTubeRecommendations: 'Home Page.Hide music',
+  hideMusicInRecommendations: ['Home Page.Recommended for you', 'Home Page.Hide music'],
+  hideMusicInYouTubeRecommendations: ['YouTube Account.Recommendations', 'Home Page.Hide music'],
   reducedMotion: 'Settings.General Settings.Reduced Motion.Reduced Motion',
   region: 'Settings.General Settings.Region for Trending',
   rememberHistory: 'Settings.Privacy Settings.Remember History',
@@ -477,6 +480,7 @@ export const SYNC_SETTING_LABELS = {
   toastPosition: 'Settings.Theme Settings.Toast Position.Toast Position',
   twitchLiveNotifications: 'Settings.Subscription Settings.Platforms.Notify When Live',
   enableTwitchPage: 'Settings.Subscription Settings.Platforms.Enable Twitch Page',
+  peerTubeSearchServer: 'Settings.Subscription Settings.Platforms.PeerTube Search Server',
   disabledPlatforms: 'Settings.General Settings.Platforms You Use',
   uiDensity: 'Settings.Theme Settings.UI Density.UI Density',
   uiRoundness: 'Settings.Theme Settings.UI Roundness',
@@ -619,6 +623,7 @@ export const SYNC_SETTING_VALUE_LABELS = {
   playlistGridColumns: { 0: `${general}Grid Columns.Auto` },
   playlistViewType: { grid: `${general}Video View Type.Grid`, fullWidth: `${general}Video View Type.Full Width`, list: `${general}Video View Type.List` },
   navigationBarLabels: { all: `${general}Navigation.All Labels`, active: `${general}Navigation.Current Page Label`, none: `${general}Navigation.No Labels` },
+  phoneHistoryButtons: { none: `${general}Navigation.Phone History Buttons.Hidden`, forward: `${general}Navigation.Phone History Buttons.Forward Only`, both: `${general}Navigation.Phone History Buttons.Back and Forward` },
   notificationMode: { both: `${general}Notifications.System and In-App`, system: `${general}Notifications.System Only`, off: `${general}Notifications.Off` },
   reducedMotion: { system: `${general}Reduced Motion.System`, on: `${general}Reduced Motion.Force On`, off: `${general}Reduced Motion.Force Off` },
   screenshotMode: { prompt_folder: `${player}Screenshot.Modes.Ask Path`, default_folder: `${player}Screenshot.Modes.Save To Folder`, clipboard: `${player}Screenshot.Modes.Clipboard` },
