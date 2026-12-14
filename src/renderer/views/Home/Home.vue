@@ -248,9 +248,11 @@
                 :exploration="recommendationExploration"
                 :hide-saved="recommendationHideSaved"
                 :hide-music="recommendationHideMusic"
+                :hide-subscribed="recommendationHideSubscribed"
                 @update:exploration="setRecommendationExploration"
                 @update:hide-saved="setRecommendationHideSaved"
                 @update:hide-music="setRecommendationHideMusic"
+                @update:hide-subscribed="setRecommendationHideSubscribed"
                 @reset="resetRecommendations"
                 @disable="setRecommendationsEnabled(false)"
               />
@@ -785,7 +787,7 @@
             </div>
             <div>
               <span>{{ t('Stats.This week') }}</span>
-              <strong>{{ formatDuration(currentWeekWatchSeconds) }}</strong>
+              <strong>{{ formatDuration(weekWatchSeconds) }}</strong>
             </div>
           </div>
         </FtCard>
@@ -843,11 +845,14 @@ import { isSignedInToYouTube } from '../../helpers/youtube-account-state'
 import { getPostTabTitle } from '../../helpers/tabTitles'
 import thumbnailPlaceholder from '../../assets/img/thumbnail_placeholder.svg'
 import { formatDateTime } from '../../helpers/dateFormat'
+import { formatWatchDuration } from '../../helpers/digitalWellbeing'
+import { currentWeekWatchSeconds, toDateKey } from '../../helpers/watchStatsPeriods'
 import { useHomeRecommendations } from '../../composables/useHomeRecommendations'
 import { useHomeYouTubeRecommendations } from '../../composables/useHomeYouTubeRecommendations'
 import { useAutoLoadRevision } from '../../composables/useAutoLoadRevision'
 import { useOrderedItemReorder } from '../../composables/useOrderedItemReorder'
 import { moveItemByVisibleOffset } from '../../../orderedItems'
+import { isVideoId } from '../../../sharedUtils.js'
 
 const { locale, t } = useI18n()
 const IS_ELECTRON = process.env.IS_ELECTRON
@@ -894,6 +899,8 @@ const {
   setHideSaved: setRecommendationHideSaved,
   hideMusic: recommendationHideMusic,
   setHideMusic: setRecommendationHideMusic,
+  hideSubscribed: recommendationHideSubscribed,
+  setHideSubscribed: setRecommendationHideSubscribed,
   reset: resetRecommendations,
   feedback: recommendationFeedback,
   recordImpression: recordRecommendationImpression,
@@ -1091,12 +1098,7 @@ const newSubscriptionFeedRoute = Object.freeze({
 const watchSecondsByDate = computed(() => store.getters.getWatchSecondsByDate)
 const todayWatchSeconds = computed(() => watchSecondsByDate.value[toDateKey(new Date())] ?? 0)
 const statsWeekStartsOn = computed(() => Number(store.getters.getStatsWeekStartsOn))
-const currentWeekWatchSeconds = computed(() => {
-  const weekStart = toDateKey(startOfWeek(new Date()))
-  return Object.entries(watchSecondsByDate.value).reduce((total, [date, seconds]) => {
-    return date >= weekStart ? total + seconds : total
-  }, 0)
-})
+const weekWatchSeconds = computed(() => currentWeekWatchSeconds(watchSecondsByDate.value, statsWeekStartsOn.value))
 const hasWatchStats = computed(() => Object.values(watchSecondsByDate.value)
   .some(seconds => seconds > 0))
 const watchStatsAvailable = computed(() => (
@@ -1204,7 +1206,7 @@ const THUMBNAIL_FRAMES = new Set(['start', 'middle', 'end'])
 function videoThumbnail(video) {
   if (thumbnailPreference.value === 'hidden') { return thumbnailPlaceholder }
   // A chosen frame replaces the supplied thumbnail, as on video cards.
-  if (THUMBNAIL_FRAMES.has(thumbnailPreference.value) && /^[\w-]{11}$/.test(video.videoId)) {
+  if (THUMBNAIL_FRAMES.has(thumbnailPreference.value) && isVideoId(video.videoId)) {
     return getVideoThumbnailUrl(video.videoId, store.getters.getBackendPreference,
       store.getters.getCurrentInvidiousInstanceUrl, thumbnailPreference.value)
   }
@@ -1372,33 +1374,8 @@ const {
   announceMoved: announceSectionMoved,
 })
 
-function toDateKey(date) {
-  return [
-    date.getFullYear(),
-    String(date.getMonth() + 1).padStart(2, '0'),
-    String(date.getDate()).padStart(2, '0'),
-  ].join('-')
-}
-
-function startOfWeek(date) {
-  const result = new Date(date)
-  const daysSinceStart = (result.getDay() - statsWeekStartsOn.value + 7) % 7
-  result.setDate(result.getDate() - daysSinceStart)
-  result.setHours(0, 0, 0, 0)
-  return result
-}
-
 function formatDuration(seconds) {
-  if (seconds < 60) {
-    return seconds > 0 ? t('Stats.Less than a minute') : t('Stats.Minutes', { minutes: 0 })
-  }
-
-  const totalMinutes = Math.round(seconds / 60)
-  const hours = Math.floor(totalMinutes / 60)
-  const minutes = totalMinutes % 60
-  if (hours === 0) { return t('Stats.Minutes', { minutes }) }
-  if (minutes === 0) { return t('Stats.Hours', { hours }) }
-  return t('Stats.Hours and minutes', { hours, minutes })
+  return formatWatchDuration(t, seconds)
 }
 
 function downloadStatus(download) {

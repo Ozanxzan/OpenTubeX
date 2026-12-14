@@ -755,6 +755,10 @@
     "ri": "user-follow-line",
     "material": "person-check-outline"
   },
+  "user-check-filled": {
+    "ri": "user-follow-fill",
+    "material": "person-check"
+  },
   "verified": {
     "ri": "checkbox-circle-fill",
     "material": "check-circle-rounded"
@@ -1202,5 +1206,25 @@
   "hourglass-end": {
     "ri": "hourglass-2-line",
     "material": "hourglass-bottom-rounded"
+  },
+  "shapes": {
+    "ri": "shapes-line",
+    "material": "category-outline-rounded"
+  },
+  "seek-bar-marker": {
+    "ri": "git-commit-line",
+    "material": "linear-scale-rounded"
+  },
+  "star": {
+    "ri": "star-line",
+    "material": "star-outline"
+  },
+  "gift": {
+    "ri": "gift-line",
+    "material": "featured-seasonal-and-gifts-outline"
+  },
+  "gem": {
+    "ri": "vip-diamond-line",
+    "material": "diamond-outline"
   }
 }

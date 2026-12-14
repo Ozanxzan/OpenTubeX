@@ -731,6 +731,8 @@ test('mobile speed holds pass through hidden center buttons and restore playback
 
 test('keeps video zoom within its tab', async ({ app, page, attachScreenshot }) => {
   const video = await openDemoVideo({ app, page })
+  // The shortcuts zoom into the mouse when it is over the player.
+  await page.mouse.move(1, 1)
 
   await page.locator('body').press('z')
   await expect(video).toHaveCSS('transform', 'matrix(1.25, 0, 0, 1.25, 0, 0)')
@@ -773,6 +775,8 @@ test('pinch zoom starts over the paused player controls without toggling playbac
   await expect.poll(() => page.evaluate(() => window.devicePixelRatio)).toBeCloseTo(0.95, 2)
   await page.locator('.app').evaluate(element => element.classList.add('capacitorTabs'))
 
+  // Zooms around the center, which the shortcuts do away from the mouse.
+  await page.mouse.move(1, 1)
   for (let step = 0; step < 4; step++) await page.locator('body').press('z')
   await expect(video).toHaveCSS('transform', 'matrix(2, 0, 0, 2, 0, 0)')
   const player = page.locator(`${activeTab} .ftVideoPlayer`)
@@ -1518,7 +1522,7 @@ test('keeps mobile double-tap seek zones on the video beside the fullscreen queu
   await expect(player).toHaveClass(/fullWindow/)
   const surface = player.locator('.shaka-controls-container')
   const watch = await page.evaluateHandle(findWatchComponent)
-  await watch.evaluate(component => component.proxy.$refs.player.setFullscreenQueue(true))
+  await watch.evaluate(component => component.proxy.$refs.player.setDockedPanel('queue', true))
   await expect(player.locator('.fullscreenQueueOverlay.open')).toBeVisible()
   await expect.poll(() => player.evaluate(element => (
     element.querySelector('.shaka-controls-container').getBoundingClientRect().right -
@@ -1597,7 +1601,7 @@ test('handles mobile title taps before Shaka can toggle fullscreen in tablet lay
   await expect.poll(() => player.evaluate(element => document.fullscreenElement === element)).toBe(true)
 
   const watchComponent = await page.evaluateHandle(findWatchComponent)
-  await watchComponent.evaluate(component => component.proxy.$refs.player.setFullscreenMetadata(false))
+  await watchComponent.evaluate(component => component.proxy.$refs.player.setDockedPanel('metadata', false))
   await expect(player).not.toHaveClass(/fullscreenMetadataOpen/)
 
   expect(await tapAt(clientX, clientY, '.playerFullscreenTitleOverlay')).toBe(true)
@@ -1638,6 +1642,40 @@ test.describe('scroll mini player', () => {
       await expect(control).not.toHaveClass(/isHidden/)
     }
     await expect.poll(() => video.evaluate(element => element.paused)).toBe(false)
+  })
+
+  test('keeps play/pause clickable beside the collapsed volume control in the smallest mini player', async ({ app, page }) => {
+    const video = await openDemoVideo({ app, page })
+    await video.evaluate(element => element.pause())
+    const player = page.locator('.ftVideoPlayer')
+    await scrollBelowPlayer(player)
+    await expect(player).toHaveClass(/scrollMiniPlayer/)
+    await expect(player).not.toHaveClass(/scrollMiniPlayerAnimating/)
+
+    // Dragging the resize handle across the player shrinks it to its minimum width.
+    const handle = await player.locator('.scrollMiniResizeHandle').boundingBox()
+    const bounds = await player.boundingBox()
+    const start = { x: handle.x + handle.width / 2, y: handle.y + handle.height / 2 }
+    const towardCenter = {
+      x: Math.sign(bounds.x + bounds.width / 2 - start.x),
+      y: Math.sign(bounds.y + bounds.height / 2 - start.y)
+    }
+    await page.mouse.move(start.x, start.y)
+    await page.mouse.down()
+    await page.mouse.move(start.x + towardCenter.x * bounds.width, start.y + towardCenter.y * bounds.height, { steps: 5 })
+    await page.mouse.up()
+    await expect.poll(async () => Math.round((await player.boundingBox()).width)).toBe(240)
+
+    const volume = await video.evaluate(element => element.volume)
+    const playPause = player.locator('.scrollMiniPlayPause')
+    await expect(playPause).not.toHaveClass(/isHidden/)
+    // The edge facing the volume control, where its hidden slider used to reach.
+    const button = await playPause.boundingBox()
+    await page.mouse.click(button.x + 6, button.y + button.height / 2)
+
+    await expect.poll(() => video.evaluate(element => element.paused)).toBe(false)
+    await expect(player.locator('.scrollMiniVolume')).not.toHaveClass(/isExpanded/)
+    expect(await video.evaluate(element => element.volume)).toBe(volume)
   })
 
   test('keeps a phone mini player above the bottom navigation', async ({ app, page }) => {

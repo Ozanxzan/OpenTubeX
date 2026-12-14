@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import vm from 'node:vm'
 
+import { captureLoad } from '../helpers/watch-capture-load.mjs'
+import { loadPlayerErrorRecoveryMethods } from '../helpers/watch-player-error-recovery.mjs'
 import {
   VISIONOS_STREAMS_RETRY_DELAY_MS,
   getVisionOsStreamsFallbackReason,
@@ -10,11 +10,13 @@ import {
   isVisionOsStreamsEnabled,
   recordVisionOsStreamsRefusal
 } from '../../src/renderer/helpers/api/visionos-streams.js'
+import { applySource } from '../../src/renderer/helpers/player/playbackSource.js'
 
 const playable = {
   playabilityStatus: { status: 'OK' },
   videoDetails: { videoId: 'testVideo01' },
-  streamingData: { adaptiveFormats: [{ itag: 137, url: 'https://rr1---sn-test.googlevideo.com/videoplayback?c=VISIONOS' }] },
+  // The control group of the experiment below plays in full
+  streamingData: { adaptiveFormats: [{ itag: 137, url: 'https://rr1---sn-test.googlevideo.com/videoplayback?c=VISIONOS&fexp=51565115%2C52227521' }] },
 }
 
 test('a playable visionOS response provides the streams', () => {
@@ -30,6 +32,7 @@ for (const [name, response, videoId = 'testVideo01'] of [
   ['formats that need deciphering', { ...playable, streamingData: { adaptiveFormats: [{ itag: 137, signatureCipher: 's=a&url=b' }] } }],
   ['DRM protected formats', { ...playable, streamingData: { adaptiveFormats: [{ ...playable.streamingData.adaptiveFormats[0], drmFamilies: ['WIDEVINE'] }] } }],
   ['missing formats', { ...playable, streamingData: {} }],
+  ['streams that googlevideo stops after a minute without a PO token', { ...playable, streamingData: { adaptiveFormats: [{ itag: 137, url: 'https://rr1---sn-test.googlevideo.com/videoplayback?c=VISIONOS&fexp=51565115%2C52227522' }] } }],
 ]) {
   test(`${name} keeps the WEB streams`, () => {
     assert.equal(typeof getVisionOsStreamsFallbackReason(response, videoId), 'string')
@@ -66,11 +69,8 @@ test('a refused video only plays itself through the WEB streams, until a second 
   assert.equal(isVisionOsStreamsEnabled('otherVideo1'), true)
 })
 
-const watchSource = readFileSync(new URL('../../src/renderer/views/Watch/Watch.js', import.meta.url), 'utf8')
-const refreshStart = watchSource.indexOf('    refreshVisionOsPlaybackStreams: async function')
-const refreshVisionOsPlaybackStreams = vm.runInNewContext(
-  `({${watchSource.slice(refreshStart, watchSource.indexOf('\n    /**', refreshStart))}}).refreshVisionOsPlaybackStreams`,
-  { MANIFEST_TYPE_DASH: 'application/dash+xml', URL, console: { warn () {} } }
+const { refreshVisionOsPlaybackStreams } = loadPlayerErrorRecoveryMethods(
+  { MANIFEST_TYPE_DASH: 'application/dash+xml', URL, applySource, console: { warn () {} } }
 )
 
 function createRefreshView(refreshedCaptionTracks) {
@@ -89,6 +89,7 @@ function createRefreshView(refreshedCaptionTracks) {
     $refs: { player },
     captions: [{ id: '.en', language: 'en', url: 'https://www.youtube.com/api/timedtext?lang=en&expire=1' }],
     captionTranslations: [],
+    captureLoad,
     isCurrentVideoLoad (generation, videoId) { return generation === this.videoLoadGeneration && videoId === this.videoId },
     createLocalDashManifest: async () => 'fresh-manifest',
     showStreamRecoveryNotice () {},

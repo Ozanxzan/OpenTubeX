@@ -96,8 +96,8 @@
                   <span
                     class="profileOptionText"
                     dir="auto"
-                    :title="translateProfileName(profile)"
-                  >{{ translateProfileName(profile) }}</span>
+                    :title="translateProfileName(profile, t)"
+                  >{{ translateProfileName(profile, t) }}</span>
                   <FtIcon
                     v-if="profile.separate === true"
                     class="separateProfileIcon"
@@ -141,7 +141,7 @@
                 :fallback="activeProfileInitial"
               />
               <span class="profileSummaryText">
-                <strong dir="auto">{{ translateProfileName(activeProfile) }}</strong>
+                <strong dir="auto">{{ translateProfileName(activeProfile, t) }}</strong>
                 <template v-if="!store.getters.getOpenProfileListFirst && !gamepadInputLast">
                   <small v-if="store.getters.getTelevision">{{ t('Settings.Quick Settings.Profile Selector Remote Hint') }}</small>
                   <small v-else>{{ IS_CAPACITOR ? t('Settings.Quick Settings.Profile Selector Touch Hint') : t('Settings.Quick Settings.Profile Selector Hint') }}</small>
@@ -491,6 +491,7 @@ import FtSlider from '../FtSlider/FtSlider.vue'
 import FtToggleSwitch from '../FtToggleSwitch/FtToggleSwitch.vue'
 import FtQuickSettingControl from '../FtQuickSettingControl/FtQuickSettingControl.vue'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
+import { useScrollClamp } from '../../composables/useScrollClamp'
 import FtProfileIcon from '../FtProfileIcon/FtProfileIcon.vue'
 
 import store from '../../store/index'
@@ -511,7 +512,7 @@ import {
 } from '../../constants/thumbnailSize'
 import { getAutoQualityFallback, playbackEngineSupportsAutoQuality } from '../../helpers/player/autoQuality'
 import { getFirstCharacter } from '../../helpers/strings'
-import { clampOverlayScrollTop, restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
+import { restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
 import {
   createQuickSettingCatalog,
   createQuickSettingSections,
@@ -520,7 +521,7 @@ import {
 import { defaultUpdaterId } from '../../store/modules/settings'
 import { PLAYBACK_RATE_SLIDER_MIN, PLAYBACK_RATE_SLIDER_STEP } from '../../helpers/player/playbackRates'
 import { gamepadInputLast } from '../../helpers/gamepadInput'
-import { switchActiveProfile, translateProfileName as getTranslatedProfileName } from '../../helpers/profileSwitching'
+import { switchActiveProfile, translateProfileName } from '../../helpers/profileSwitching'
 import { getThemeClassification, hasFixedThemeColors } from '../../../appearanceSettings'
 
 const quickHeaderActions = useTemplateRef('quickHeaderActions')
@@ -559,17 +560,17 @@ const menuRef = useTemplateRef('menuRef')
 const mainScrollRef = useTemplateRef('mainScrollRef')
 const mainContentRef = useTemplateRef('mainContentRef')
 const profileScrollRef = useTemplateRef('profileScrollRef')
-let mainContentResizeObserver = null
+const clampMainContentScroll = useScrollClamp(mainScrollRef, mainContentRef, { enabled: () => props.open || props.preview })
 
 const profileList = computed(() => store.getters.getProfileList)
 const activeProfile = computed(() => store.getters.getActiveProfile)
 
 const activeProfileInitial = computed(() => activeProfile.value?.name
-  ? getFirstCharacter(translateProfileName(activeProfile.value), locale.value)
+  ? getFirstCharacter(translateProfileName(activeProfile.value, t), locale.value)
   : '')
 const profileInitials = computed(() => profileList.value.reduce((initials, profile) => {
   initials[profile._id] = profile?.name
-    ? getFirstCharacter(translateProfileName(profile), locale.value)
+    ? getFirstCharacter(translateProfileName(profile, t), locale.value)
     : ''
   return initials
 }, {}))
@@ -718,7 +719,6 @@ function handleOpened() {
     focusMenuStart()
     const scrollViewport = props.profilePanelOpen ? profileScrollRef.value : mainScrollRef.value
     if (scrollViewport) restoreOverlayScrollTop(scrollViewport, 0)
-    if (!props.profilePanelOpen) observeMainContent()
   })
 }
 
@@ -728,34 +728,12 @@ watch(() => props.open, open => {
 
 function handleMenuAfterLeave() {
   if (!props.open) {
-    stopObservingMainContent()
     if (!phoneLayout.value) emit('closed')
   }
 }
 
 function handleSheetClosed() {
-  stopObservingMainContent()
   emit('closed')
-}
-
-function clampMainContentScroll() {
-  const scrollViewport = mainScrollRef.value
-  const content = mainContentRef.value
-  if (scrollViewport && content) clampOverlayScrollTop(scrollViewport, content)
-}
-
-function observeMainContent() {
-  stopObservingMainContent()
-  const content = mainContentRef.value
-  if (!content) return
-  mainContentResizeObserver = new ResizeObserver(clampMainContentScroll)
-  mainContentResizeObserver.observe(content)
-  clampMainContentScroll()
-}
-
-function stopObservingMainContent() {
-  mainContentResizeObserver?.disconnect()
-  mainContentResizeObserver = null
 }
 
 async function focusMenu() {
@@ -804,7 +782,6 @@ onMounted(() => {
   document.addEventListener('pointerup', handleDocumentPointerUp, true)
   document.addEventListener('pointercancel', handleDocumentPointerUp, true)
   if (props.open) handleOpened()
-  else if (props.preview) nextTick(observeMainContent)
 })
 onBeforeUnmount(() => {
   pendingPhoneAction = null
@@ -814,16 +791,13 @@ onBeforeUnmount(() => {
   document.removeEventListener('pointerdown', handleDocumentPointerDown, true)
   document.removeEventListener('pointerup', handleDocumentPointerUp, true)
   document.removeEventListener('pointercancel', handleDocumentPointerUp, true)
-  stopObservingMainContent()
 })
 
 watch(() => props.profilePanelOpen, async (profileOpen) => {
   if (!props.open) return
-  stopObservingMainContent()
   await nextTick()
   const scrollViewport = profileOpen ? profileScrollRef.value : mainScrollRef.value
   if (scrollViewport) restoreOverlayScrollTop(scrollViewport, 0)
-  if (!profileOpen) observeMainContent()
 })
 
 watch(() => props.focusRequest, () => {
@@ -996,10 +970,6 @@ function runPhoneAction(open, { keepBehind = false } = {}) {
 
 function openOverlayFromOverflow(open) {
   runPhoneAction(open, { keepBehind: true })
-}
-
-function translateProfileName(profile) {
-  return getTranslatedProfileName(profile, t)
 }
 
 function setActiveProfile(profile) {

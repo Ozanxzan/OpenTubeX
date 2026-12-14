@@ -39,6 +39,8 @@ Close Confirmation:
   Message: Ar tikrai norite išeiti iš OpenTubeX?
   Quit: Išeiti
   Never Ask Again: Daugiau neklausti
+  Running Downloads Message: 'Vis dar vykstantys atsisiuntimai: {count}. Ar tikrai norite išeiti iš OpenTubeX? | Vis dar vykstantys atsisiuntimai: {count}. Ar tikrai norite išeiti iš OpenTubeX? | Vis dar vykstantys atsisiuntimai: {count}. Ar tikrai norite išeiti iš OpenTubeX?'
+  Downloads Continue Later: 'Atsisiuntimai tęsiami nuo ten, kur sustojo, kai OpenTubeX vėl atidaroma. Tiesioginių transliacijų įrašai sustoja ir išsaugo tai, kas jau įrašyta.'
 Close Window Confirmation:
   Title: Užverti langą?
   Message: Šiame lange atverta {count} kortelė. Ar tikrai norite jį užverti? | Šiame lange atvertos {count} kortelės. Ar tikrai norite jį užverti? | Šiame lange atverta {count} kortelių. Ar tikrai norite jį užverti?
@@ -243,6 +245,8 @@ Home Page:
   Empty description: Čia bus rodomi pradėti vaizdo įrašai, naudoti grojaraščiai, atsisiuntimai ir priminimai.
   All sections hidden: Visi skyriai paslėpti
   All sections hidden description: Tinkinkite pradžios puslapį, kad vėl būtų rodomas skyrius.
+  Hide subscribed channels: Slėpti prenumeruojamus kanalus
+  Hide subscribed channels description: Slepia vaizdo įrašus iš kanalų, kuriuos prenumeruojate, kad naujiems kanalams liktų daugiau vietos.
 Subscriptions:
   Refresh Cancel Failed: "Nepavyko atšaukti atnaujinimo. Bandykite dar kartą."
   Channel Errors:
@@ -326,6 +330,17 @@ Subscriptions:
     All Feeds Already Followed: Jau sekate visus šio failo kanalus.
     YouTube Channels Skipped: „YouTube“ kanalai praleisti. Norėdami juos prenumeruoti, importuokite failą skiltyje „Duomenys ir saugykla“.
     Feeds Exported: Jūsų RSS kanalai eksportuoti.
+    Search Feeds: Ieškoti kanalų
+    No Matching Feeds: Nė vienas kanalas neatitinka jūsų paieškos.
+    Feed Count: '{count} kanalas | {count} kanalai | {count} kanalų'
+    Selected Count: Pasirinktas {count} | Pasirinkti {count} | Pasirinkta {count}
+    Select Feed: Pasirinkti {feed}
+    Rename Feed: Pervadinti {feed}
+    Feed Name: Kanalo pavadinimas
+    Feeds Removed: Pašalintas {count} kanalas. | Pašalinti {count} kanalai. | Pašalinta {count} kanalų.
+    Sort By:
+      Latest Item Newest: Naujausias elementas (naujausi)
+      Latest Item Oldest: Naujausias elementas (seniausi)
     Podcasts:
       Open: Ieškoti tinklalaidžių
       Title: Rasti tinklalaidę
@@ -751,10 +766,12 @@ Settings:
     Blur Thumbnails: Sulieti miniatiūras
     Navigation:
       Always Show Navigation Bar: Visada rodyti naršymo juostą, kai ji yra apačioje
+      Hide Navigation Bar On Scroll: Slėpti apatinę naršymo juostą slenkant žemyn
       Navigation Bar Labels: Naršymo juostos etiketės, kai ji yra apačioje
       All Labels: Rodyti visas
       Current Page Label: Tik dabartinis puslapis
       No Labels: Slėpti (kompaktiška juosta)
+      Floating Navigation Bar: Slankioji apatinė naršymo juosta
       Show Active Subscriptions: Rodyti aktyvias prenumeratas šoninėje juostoje
       Navigation: Naršymas
       Customize Navigation: Tinkinti naršymą
@@ -779,6 +796,7 @@ Settings:
       Loading Tabs: Įkeliant kelis skirtukus
       Unloading Tabs: Iškeliant kelis skirtukus
       Refreshing All Feeds: Atnaujinant daug prenumeratų
+      Quitting With Running Downloads: 'Išėjimas ar paleidimas iš naujo, kai vyksta atsisiuntimai'
     Open Deep Links In New Window: „OpenTubeX“ perduotus URL atverti naujame lange
     Remember Tab Navigation History: "Įsiminti skirtukų naršymo atgal ir pirmyn istoriją"
     Auto Load Next Page:
@@ -1869,6 +1887,7 @@ Settings:
       Paid Promotion Badge: Mokamos reklamos ženklelis
       A-B Repeat: A–B kartojimas
       Full Screen Video Title: Vaizdo įrašo pavadinimas viso lango ir viso ekrano režimu
+      Subscribed Channels: Prenumeruojamų kanalų vaizdo įrašai
     Show Watch Dates: Rodyti žiūrėjimo datas
     Minimum Views in Search Results: Mažiausias peržiūrų skaičius paieškos rezultatuose
     Level:
@@ -1878,6 +1897,8 @@ Settings:
       Light: "Lengvas"
       Strict: "Griežtas"
       Custom: "Pasirinktinai"
+    Hide Subscribed in Up Next: Slėpti prenumeruojamų kanalų vaizdo įrašus skiltyje „Sekantis“
+    Hide Videos: Paslėpti vaizdo įrašai
   Data Settings:
     Backup separate profile data: "Šioje atsarginėje kopijoje taip pat yra {count} atskiro profilio duomenys, kurie atkuriami į tą profilį. | Šioje atsarginėje kopijoje taip pat yra {count} atskirų profilių duomenys, kurie atkuriami į tuos profilius. | Šioje atsarginėje kopijoje taip pat yra {count} atskirų profilių duomenys, kurie atkuriami į tuos profilius."
     Subscription cache file: "Šiame faile talpinami tik jūsų prenumeratų vaizdo įrašai, o ne kanalai. Vietoj jo pasirinkite profiles.db arba prenumeratų eksportą."
@@ -2192,6 +2213,24 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Visada rodyti DeArrow ženklelį
     Segment Categories: Segmentų kategorijos
+    Segment Categories Description: "Kiekvienam segmento tipui pasirinkite, ar jį praleisti automatiškai, pirmiau paklausti, ar tik pažymėti peržiūros progreso juostoje, ir jo spalvą."
+    Color Palette: "Spalvų paletė"
+    Color Palettes:
+      Standard: "Standartinė"
+      Everforest Dark: "Everforest tamsi"
+      Everforest Light: "Everforest šviesi"
+      Solarized: "Solarized"
+    Category Descriptions:
+      sponsor: "Mokamas reklamavimas, mokamos rekomendacijos ir tiesioginės reklamos."
+      self-promotion: "Nemokamas reklamavimas, pavyzdžiui, kūrėjo atributikos, aukų ar kitų kanalų."
+      interaction: "Trumpi priminimai pamėgti, prenumeruoti ar sekti turinio viduryje."
+      intro: "Dalys be turinio, pavyzdžiui, pauzės, statiški kadrai ar pasikartojančios animacijos."
+      outro: "Titrai ir pabaigos kortelės po turinio."
+      recap: "Klipai, kurie rodo, kas bus vėliau šiame vaizdo įraše, arba kartoja ankstesnes serialo serijas."
+      hook: "Įgarsinti vaizdo įrašo anonsai, pasisveikinimai ir atsisveikinimai."
+      music offtopic: "Muzikinių vaizdo įrašų dalys be muzikos, kurių neapima jokia kita kategorija."
+      filler: "Nukrypimai nuo temos ir juokeliai, kurių nereikia norint sekti pagrindinį turinį."
+      highlight: "Vaizdo įrašo dalis, kurios ieško dauguma žmonių, siūloma kaip vieta, į kurią peršokti."
     Enable SponsorBlock Description: "Praleidžia rėmėjų segmentus, įžangas ir kitas vaizdo įrašų dalis, kurias pažymėjo SponsorBlock bendruomenė."
     Enable SponsorBlock Submission Description: "Leidžia grotuve pažymėti segmentus ir pasidalyti jais su kitais žiūrovais."
   Return YouTube Dislike Settings:
@@ -2265,6 +2304,8 @@ Settings:
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "reklamos, rėmėjai, praleisti rėmėjus, įžangos, pabaigos, savireklama"
+      Segment Categories: "automatinis praleidimas, praleisti segmentus, segmentų spalvos, įžangos, pabaigos"
+      Color Palette: "segmentų spalvos, spalvų paletė, Catppuccin, Dracula, Everforest, Gruvbox, Solarized"
       UseDeArrowTitles: "clickbait, masalas paspaudimams, klaidinantys pavadinimai"
       UseDeArrowThumbnails: "clickbait, masalas paspaudimams, klaidinančios miniatiūros"
     Return YouTube Dislike Settings:
@@ -2959,6 +3000,8 @@ Video:
   Expires: Baigsis {time}
   Muted Duration: 'Nutildyta: {duration}'
   Video Title Unavailable: Vaizdo įrašo pavadinimas nepasiekiamas
+  Hide Video: Slėpti vaizdo įrašą
+  Unhide Video: Rodyti vaizdo įrašą
 Playlist:
   Jump to Current Video: "Pereiti prie dabartinio vaizdo įrašo"
   Sort Loading Progress: "Įkeliami vaizdo įrašai rikiavimui: {loaded} iš {total}"
@@ -3380,6 +3423,8 @@ Tooltips:
     Hide Videos on Watch: Prenumeratų ir kanalų puslapių kortelėse Vaizdo įrašai, Shorts ir Tiesiogiai slepia peržiūrėtus vaizdo įrašus. Tai neturi įtakos kanalų puslapių kortelei Pradžia
     Show Watch Dates: Vaizdo įrašų sąrašuose po peržiūrėtais vaizdo įrašais rodo, kada paskutinį kartą juos žiūrėjote.
     Minimum Views in Search Results: "Paslepia paieškos rezultatuose vaizdo įrašus, turinčius mažiau peržiūrų. Tiesioginės transliacijos, būsimos premjeros ir vaizdo įrašai be peržiūrų skaičiaus lieka matomi."
+    Hide Subscribed in Up Next: Slepia prenumeruojamų kanalų vaizdo įrašus peržiūros puslapio skiltyje „Sekantis“, įskaitant pabaigos ekrano ir viso ekrano rekomendacijas. Automatinis paleidimas juos taip pat praleidžia.
+    Hide Videos: Vaizdo įrašai, kuriuos paslepiate per jų meniu, nerodomi paieškos rezultatuose, skiltyse „Dabar populiaru“, „Populiariausia“ ir rekomendacijose. Istorija, jūsų grojaraščiai ir kanalų puslapiai juos vis tiek rodo.
   Subscription Settings:
     Pin Header While Scrolling: "Slenkant laiko Prenumeratų puslapio skirtukus ir grupes viršuje. Telefonuose jie pasislepia slenkant žemyn."
     Refresh These Feeds Together: "Kai atnaujinate vieną iš pažymėtų kanalų, kiti pažymėti kanalai atnaujinami iškart po jo. Automatiniai atnaujinimai ir toliau vyksta pagal kiekvieno kanalo intervalą."
@@ -3856,6 +3901,8 @@ Storage Startup Error:
   Message: "Atlaisvinkite vietos įrenginyje ir bandykite dar kartą. Sinchronizavimas pristabdytas, kol bus įkelti jūsų duomenys."
   Web Message: "Jei OpenTubeX atidaryta kitame skirtuke, uždarykite jį ir bandykite dar kartą."
   Insecure Web Message: "OpenTubeX gali saugoti jūsų duomenis tik atidaryta per HTTPS arba per localhost. Verčiau atidarykite šį adresą su https://."
+  Unavailable Web Message: "Naršyklė negali atidaryti savo saugyklos šiai svetainei. Ją galėjo sugadinti strigtis ar elektros dingimas, arba naršyklė čia blokuoja svetainių duomenis. Išvalius šios svetainės duomenis naršyklėje sugadinta saugykla sutaisoma, bet ištrinama šioje naršyklėje išsaugota biblioteka. Jei turite atsarginę kopiją arba naudojate sinchronizavimą, vėliau iš jos atkurkite biblioteką."
+  Details: "Išsami informacija"
   Retry: "Bandyti dar kartą"
   In Use Title: "OpenTubeX atidaryta kitame skirtuke"
   In Use Message: "OpenTubeX vienu metu galima naudoti tik viename skirtuke. Jei naudosite jį čia, kitame skirtuke jis bus uždarytas."
@@ -3928,6 +3975,7 @@ Subscription Groups:
   Groups: Grupės
   All: Visi
   New Group: Nauja grupė
+  Add to Group: Pridėti prie grupės
   Edit Group: Redaguoti grupę
   Group Name: Grupės pavadinimas
   Create: Sukurti
@@ -4213,6 +4261,40 @@ Twitch Chat:
   Sent In: "Išsiųsta {name} pokalbyje"
   Message Deleted: "Žinutę ištrynė moderatorius"
   Chat Cleared: "Moderatorius išvalė pokalbį."
+  Notices:
+    Subscribed: "{name} užsiprenumeravo {tier} lygio prenumeratą."
+    Subscribed With Prime: "{name} užsiprenumeravo su Prime."
+    Subscription Months: "Prenumeruoja jau {count} mėnesį. | Prenumeruoja jau {count} mėnesius. | Prenumeruoja jau {count} mėnesių."
+    Gifted Subscription: "{name} padovanojo {tier} lygio prenumeratą {recipient}."
+    Gifting Subscriptions: "{name} dovanoja bendruomenei {count} prenumeratą ({tier} lygio). | {name} dovanoja bendruomenei {count} prenumeratas ({tier} lygio). | {name} dovanoja bendruomenei {count} prenumeratų ({tier} lygio)."
+    Raid: "{name} rengia reidą su {count} žiūrovu. | {name} rengia reidą su {count} žiūrovais. | {name} rengia reidą su {count} žiūrovų."
+    New Chatter: "{name} rašo pirmą kartą. Pasisveikinkite!"
+    Watch Streak: "{name} žiūrėjo {count} transliaciją iš eilės. | {name} žiūrėjo {count} transliacijas iš eilės. | {name} žiūrėjo {count} transliacijų iš eilės."
+    Bits Badge: "{name} gavo naują {count} Bits ženklelį!"
+    Announcement: "Skelbimas"
+    Anonymous Gifter: "Anoniminis žiūrovas"
+    Timed Out: "{name} gavo laikiną draudimą: {duration}."
+    Banned: "{name} gavo draudimą."
+  First Message: "Pirmoji žinutė"
+  Highlighted Message: "Paryškinta žinutė"
+  Redeemed Reward: "Iškeista: {reward}"
+  Redeemed A Reward: "Iškeistas apdovanojimas"
+  Close User Card: "Uždaryti profilį"
+  Account Created: "Paskyra sukurta {date}"
+  Following Since: "Seka nuo {date}"
+  Subscribed Months: "Prenumeruoja {count} mėnesį | Prenumeruoja {count} mėnesius | Prenumeruoja {count} mėnesių"
+  Mention: "Paminėti"
+  Open Channel: "Atidaryti kanalą"
+  Messages In This Chat: "Žinutės šiame pokalbyje"
+  No Messages In This Chat: "{name} nieko nerašė šiame pokalbyje nuo tada, kai jį atidarėte."
+  Emote Suggestions: "Jaustukų pasiūlymai"
+  Command Suggestions: "Komandų pasiūlymai"
+  Commands:
+    Me: "Siųsti žinutę jūsų vardo spalva"
+    Color: "Pakeisti jūsų vardo spalvą, pavyzdžiui, /color HotPink arba /color #1E90FF"
+  Color Changed: "Jūsų vardo spalva dabar {color}."
+  Color Failed: "Nepavyko pakeisti jūsų vardo spalvos: {error}"
+  Characters Left: "Liko {count} simbolis | Liko {count} simboliai | Liko {count} simbolių"
 Emote Picker:
   Emotes: Jaustukai
   Search Emotes: Ieškoti jaustukų
@@ -4220,6 +4302,7 @@ Emote Picker:
   Subscriber Emote: "{name}, {tier} lygio prenumeratoriams"
   Follower Emote: "{name}, sekėjams"
   Search Results: 'Paieškos rezultatai'
+  Frequently Used: "Dažnai naudojami"
 Date Picker:
   Choose Month: Pasirinkti mėnesį ir metus
   Previous Month: Ankstesnis mėnuo
@@ -4228,3 +4311,8 @@ Date Picker:
   Next Year: Kiti metai
   Today: Šiandien
   Clear: Išvalyti
+Restart Confirmation:
+  Title: 'Paleisti OpenTubeX iš naujo?'
+  Message: 'Vis dar vykstantys atsisiuntimai: {count}. Vis tiek paleisti OpenTubeX iš naujo? | Vis dar vykstantys atsisiuntimai: {count}. Vis tiek paleisti OpenTubeX iš naujo? | Vis dar vykstantys atsisiuntimai: {count}. Vis tiek paleisti OpenTubeX iš naujo?'
+Video Hidden: Vaizdo įrašas paslėptas iš paieškos ir rekomendacijų
+Video Unhidden: Vaizdo įrašas vėl rodomas paieškoje ir rekomendacijose

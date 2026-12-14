@@ -39,6 +39,8 @@ Close Confirmation:
   Hide Window: ونڈو چھپائیں
   Quit: باہر نکلیں
   Never Ask Again: دوبارہ کبھی نہ پوچھیں
+  Running Downloads Message: 'ایک ڈاؤن لوڈ ابھی جاری ہے۔ کیا آپ واقعی OpenTubeX سے باہر نکلنا چاہتے ہیں؟ | ابھی جاری ڈاؤن لوڈز: {count}۔ کیا آپ واقعی OpenTubeX سے باہر نکلنا چاہتے ہیں؟'
+  Downloads Continue Later: 'جب OpenTubeX دوبارہ کھلے گا تو ڈاؤن لوڈز وہیں سے جاری رہیں گے جہاں رکے تھے۔ لائیو ریکارڈنگز رک جاتی ہیں اور جو ریکارڈ ہو چکا ہے اسے محفوظ رکھتی ہیں۔'
 Older Version Changes:
   Title: پرانے ورژن کی تبدیلیاں
   Message: OpenTubeX کے پرانے ورژن میں کی گئی آپ کی تبدیلیاں آپ کی لائبریری پر لاگو کر دی گئیں۔
@@ -250,6 +252,8 @@ Home Page:
   Empty description: آپ کی شروع کردہ ویڈیوز، استعمال کردہ پلے لسٹس، ڈاؤن لوڈز اور یاد دہانیاں یہاں ظاہر ہوں گی۔
   All sections hidden: تمام سیکشن پوشیدہ ہیں
   All sections hidden description: کسی سیکشن کو دوبارہ دکھانے کے لیے ہوم کو حسب ضرورت بنائیں۔
+  Hide subscribed channels: سبسکرائب کیے گئے چینلز چھپائیں
+  Hide subscribed channels description: ان چینلز کی ویڈیوز چھپاتا ہے جنہیں آپ نے سبسکرائب کیا ہے، تاکہ نئے چینلز کو زیادہ جگہ ملے۔
 Subscriptions:
   Refresh Cancel Failed: "ریفریش منسوخ نہیں ہو سکا۔ دوبارہ کوشش کریں۔"
   Channel Errors:
@@ -330,6 +334,17 @@ Subscriptions:
     All Feeds Already Followed: آپ اس فائل کی تمام فیڈز پہلے ہی فالو کر رہے ہیں۔
     YouTube Channels Skipped: YouTube چینلز چھوڑ دیے گئے۔ انہیں سبسکرائب کرنے کے لیے فائل کو ڈیٹا اور اسٹوریج میں درآمد کریں۔
     Feeds Exported: آپ کی RSS فیڈز برآمد کر دی گئیں۔
+    Search Feeds: فیڈز تلاش کریں
+    No Matching Feeds: آپ کی تلاش سے کوئی فیڈ مطابقت نہیں رکھتی۔
+    Feed Count: 1 فیڈ | {count} فیڈز
+    Selected Count: '{count} منتخب | {count} منتخب'
+    Select Feed: '{feed} منتخب کریں'
+    Rename Feed: '{feed} کا نام تبدیل کریں'
+    Feed Name: فیڈ کا نام
+    Feeds Removed: 1 فیڈ ہٹا دی گئی۔ | {count} فیڈز ہٹا دی گئیں۔
+    Sort By:
+      Latest Item Newest: تازہ ترین آئٹم (جدید ترین)
+      Latest Item Oldest: تازہ ترین آئٹم (قدیم ترین)
     Podcasts:
       Open: پوڈکاسٹ تلاش کریں
       Title: پوڈکاسٹ ڈھونڈیں
@@ -382,6 +397,7 @@ Subscription Groups:
   Groups: گروپس
   All: تمام
   New Group: نیا گروپ
+  Add to Group: گروپ میں شامل کریں
   Edit Group: گروپ ایڈٹ کریں
   Group Name: گروپ کا نام
   Create: بنائیں
@@ -699,10 +715,12 @@ Settings:
     Blur Thumbnails: تھمب نیلز دھندلے کریں
     Navigation:
       Always Show Navigation Bar: نیویگیشن بار نیچے ہونے پر اسے ہمیشہ دکھائیں
+      Hide Navigation Bar On Scroll: نیچے اسکرول کرتے وقت نیچے والی نیویگیشن بار چھپائیں
       Navigation Bar Labels: نیویگیشن بار نیچے ہونے پر اس کے لیبل
       All Labels: سب دکھائیں
       Current Page Label: صرف موجودہ صفحہ
       No Labels: چھپائیں (مختصر بار)
+      Floating Navigation Bar: تیرتی ہوئی نیچے والی نیویگیشن بار
       Show Active Subscriptions: سائیڈ بار میں فعال سبسکرپشنز دکھائیں
       Navigation: نیویگیشن
       Customize Navigation: نیویگیشن کو حسب ضرورت بنائیں
@@ -730,6 +748,7 @@ Settings:
       Loading Tabs: متعدد ٹیبز لوڈ کرنا
       Unloading Tabs: متعدد ٹیبز ان لوڈ کرنا
       Refreshing All Feeds: بہت سی سبسکرپشنز ریفریش کرنا
+      Quitting With Running Downloads: 'ڈاؤن لوڈز جاری ہونے کے دوران باہر نکلنا یا دوبارہ شروع کرنا'
     Always Use Backup Media Server: ہمیشہ بیک اپ میڈیا سرور استعمال کریں
     Switch to New Tabs: "نئے ٹیبز پر جائیں"
     Close Window With Last Tab: آخری ٹیب بند کرنے پر ونڈو بند کریں
@@ -1711,6 +1730,7 @@ Settings:
       Paid Promotion Badge: معاوضہ شدہ تشہیر کا بیج
       A-B Repeat: A-B ریپیٹ
       Full Screen Video Title: پوری ونڈو اور فل اسکرین میں ویڈیو کا عنوان
+      Subscribed Channels: سبسکرائب کیے گئے چینلز کی ویڈیوز
     Show Watch Dates: دیکھنے کی تاریخیں دکھائیں
     Minimum Views in Search Results: تلاش کے نتائج میں کم از کم ویوز
     Level:
@@ -1720,6 +1740,8 @@ Settings:
       Light: "ہلکا"
       Strict: "سخت"
       Custom: "حسب ضرورت"
+    Hide Subscribed in Up Next: اگلا میں سبسکرائب کیے گئے چینلز کی ویڈیوز چھپائیں
+    Hide Videos: چھپائی گئی ویڈیوز
   Data Settings:
     Backup separate profile data: "اس بیک اپ میں {count} الگ پروفائل کا ڈیٹا بھی شامل ہے، جو اسی پروفائل میں بحال کیا جائے گا۔ | اس بیک اپ میں {count} الگ پروفائلز کا ڈیٹا بھی شامل ہے، جو انہی پروفائلز میں بحال کیا جائے گا۔"
     Subscription cache file: "یہ فائل صرف آپ کی سبسکرپشنز کی ویڈیوز کو کیش کرتی ہے، چینلز کو نہیں۔ اس کے بجائے profiles.db یا سبسکرپشنز کی ایکسپورٹ منتخب کریں۔"
@@ -2022,6 +2044,24 @@ Settings:
       Tooltip: کسی چینل کی ویڈیوز میں SponsorBlock سیگمنٹس کو اسکیپ ہونے سے روکنے کے لیے اس چینل کی ID درج کریں۔ ID بالکل مماثل ہونی چاہیے اور اس میں بڑے اور چھوٹے حروف کا فرق ہوتا ہے۔
     Always Show DeArrow Badge: DeArrow بیج ہمیشہ دکھائیں
     Segment Categories: حصوں کے زمرے
+    Segment Categories Description: "ہر قسم کے حصے کے لیے منتخب کریں کہ اسے خودکار طور پر چھوڑا جائے، پہلے پوچھا جائے یا صرف سیک بار میں نشان زد کیا جائے، اور اس کا رنگ بھی۔"
+    Color Palette: "رنگ پیلیٹ"
+    Color Palettes:
+      Standard: "معیاری"
+      Everforest Dark: "Everforest ڈارک"
+      Everforest Light: "Everforest لائٹ"
+      Solarized: "Solarized"
+    Category Descriptions:
+      sponsor: "معاوضہ شدہ تشہیر، معاوضہ شدہ حوالہ جات اور براہ راست اشتہارات۔"
+      self-promotion: "بلا معاوضہ تشہیر، جیسے تخلیق کار کے سامان، عطیات یا دوسرے چینلز کے لیے۔"
+      interaction: "مواد کے درمیان لائک، سبسکرائب یا فالو کرنے کی مختصر یاد دہانیاں۔"
+      intro: "بغیر مواد کے حصے، جیسے وقفے، ساکن فریم یا دہرائی جانے والی اینیمیشنز۔"
+      outro: "مواد کے بعد کریڈٹس اور اختتامی کارڈز۔"
+      recap: "ایسے کلپس جو دکھاتے ہیں کہ اس ویڈیو میں آگے کیا آئے گا یا کسی سیریز کی پچھلی اقساط دہراتے ہیں۔"
+      hook: "ویڈیو کے بیان کردہ ٹیزرز، سلام اور الوداع۔"
+      music offtopic: "میوزک ویڈیوز کے بغیر موسیقی والے حصے جو کسی اور زمرے میں نہیں آتے۔"
+      filler: "ضمنی باتیں اور لطیفے جو مرکزی مواد کو سمجھنے کے لیے ضروری نہیں۔"
+      highlight: "ویڈیو کا وہ حصہ جسے زیادہ تر لوگ تلاش کرتے ہیں، جس پر براہ راست جانے کی سہولت دی جاتی ہے۔"
     Enable SponsorBlock Description: "ویڈیوز کے سپانسر حصے، انٹرو اور دوسرے حصے چھوڑ دیتا ہے جنہیں SponsorBlock کمیونٹی نے نشان زد کیا ہے۔"
     Enable SponsorBlock Submission Description: "آپ کو پلیئر میں حصے نشان زد کرنے دیتا ہے تاکہ آپ انہیں دوسرے ناظرین کے ساتھ شیئر کر سکیں۔"
   Return YouTube Dislike Settings:
@@ -2090,6 +2130,8 @@ Settings:
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "اشتہارات, سپانسرز, سپانسر چھوڑیں, انٹرو, آؤٹرو, خود تشہیر"
+      Segment Categories: "آٹو اسکیپ, حصے چھوڑیں, حصوں کے رنگ, انٹرو, آؤٹرو"
+      Color Palette: "حصوں کے رنگ, رنگ پیلیٹ, Catppuccin, Dracula, Everforest, Gruvbox, Solarized"
       UseDeArrowTitles: "کلک بیٹ, گمراہ کن عنوانات, clickbait"
       UseDeArrowThumbnails: "کلک بیٹ, گمراہ کن تھمب نیلز, clickbait"
     Return YouTube Dislike Settings:
@@ -2695,6 +2737,8 @@ Video:
   Expires: '{time} ختم ہو جائے گا'
   Muted Duration: 'خاموش: {duration}'
   Video Title Unavailable: ویڈیو کا عنوان دستیاب نہیں
+  Hide Video: ویڈیو چھپائیں
+  Unhide Video: ویڈیو دکھائیں
 Playlist:
   Jump to Current Video: "موجودہ ویڈیو پر جائیں"
   Sort Loading Progress: "ترتیب دینے کے لیے ویڈیوز لوڈ ہو رہی ہیں: {total} میں سے {loaded}"
@@ -3085,6 +3129,8 @@ Tooltips:
     Blocked Items: چھپائیں نیچے دی گئی فہرستوں سے مطابقت رکھنے والی ویڈیوز، پلے لسٹس اور چینلز کو ہٹا دیتا ہے۔ دھندلا کریں انہیں اس وقت تک دھندلا دکھاتا ہے جب تک آپ انہیں ظاہر نہ کریں۔ دکھائیں فہرستوں کو نظر انداز کرتا ہے۔
     Show Watch Dates: ویڈیو فہرستوں میں دیکھی گئی ویڈیوز کے نیچے دکھاتا ہے کہ آپ نے انہیں آخری بار کب دیکھا۔
     Minimum Views in Search Results: "کم ویوز والی ویڈیوز کو تلاش کے نتائج سے چھپاتا ہے۔ لائیو اسٹریمز، آنے والے پریمیئرز اور ویو کاؤنٹ کے بغیر ویڈیوز نظر آتی رہتی ہیں۔"
+    Hide Subscribed in Up Next: واچ پیج پر اگلا میں ان چینلز کی ویڈیوز چھپاتا ہے جنہیں آپ نے سبسکرائب کیا ہے، بشمول اختتامی اسکرین اور فل اسکرین کی تجاویز۔ آٹو پلے بھی انہیں چھوڑ دیتا ہے۔
+    Hide Videos: جو ویڈیوز آپ ان کے مینو سے چھپاتے ہیں وہ تلاش کے نتائج، ٹرینڈنگ، سب سے زیادہ مقبول اور تجاویز میں نظر نہیں آتیں۔ ہسٹری، آپ کی پلے لسٹس اور چینل صفحات انہیں اب بھی دکھاتے ہیں۔
   Subscription Settings:
     Pin Header While Scrolling: "اسکرول کرتے وقت سبسکرپشنز صفحے کے ٹیبز اور گروپس کو اوپر رکھتا ہے۔ فونز پر نیچے اسکرول کرتے وقت یہ چھپ جاتے ہیں۔"
     Refresh These Feeds Together: "جب آپ نشان زدہ فیڈز میں سے کسی ایک کو ریفریش کرتے ہیں، تو باقی نشان زدہ فیڈز اس کے فوراً بعد ریفریش ہو جاتی ہیں۔ خودکار ریفریش اب بھی ہر فیڈ کے اپنے وقفے پر چلتے ہیں۔"
@@ -3473,6 +3519,8 @@ Storage Startup Error:
   Message: ڈیوائس کی اسٹوریج خالی کر کے دوبارہ کوشش کریں۔ آپ کا ڈیٹا لوڈ ہونے تک سنک رکی ہوئی ہے۔
   Web Message: "اگر OpenTubeX کسی دوسرے ٹیب میں کھلا ہے تو اسے بند کریں اور دوبارہ کوشش کریں۔"
   Insecure Web Message: "OpenTubeX آپ کا ڈیٹا صرف اسی وقت محفوظ کر سکتا ہے جب اسے HTTPS کے ذریعے یا localhost پر کھولا جائے۔ اس کے بجائے یہ پتہ https:// کے ساتھ کھولیں۔"
+  Unavailable Web Message: "آپ کا براؤزر اس سائٹ کے لیے اپنا اسٹوریج نہیں کھول سکتا۔ کریش یا بجلی جانے سے یہ خراب ہو سکتا ہے، یا ہو سکتا ہے براؤزر یہاں سائٹ کا ڈیٹا بلاک کر رہا ہو۔ براؤزر میں اس سائٹ کا ڈیٹا صاف کرنے سے خراب اسٹوریج ٹھیک ہو جاتا ہے، لیکن اس براؤزر میں محفوظ لائبریری حذف ہو جاتی ہے۔ اگر آپ کے پاس بیک اپ ہے یا آپ سنک استعمال کرتے ہیں، تو اس کے بعد لائبریری کو اس سے بحال کریں۔"
+  Details: "تفصیلات"
   Retry: دوبارہ کوشش کریں
   In Use Title: "OpenTubeX کسی دوسرے ٹیب میں کھلا ہے"
   In Use Message: "OpenTubeX ایک وقت میں صرف ایک ٹیب میں استعمال ہو سکتا ہے۔ اسے یہاں استعمال کرنے سے یہ دوسرے ٹیب میں بند ہو جائے گا۔"
@@ -3781,6 +3829,40 @@ Twitch Chat:
   Sent In: "{name} کی چیٹ میں بھیجا گیا"
   Message Deleted: "پیغام ایک ماڈریٹر نے حذف کیا"
   Chat Cleared: "ایک ماڈریٹر نے چیٹ صاف کر دی۔"
+  Notices:
+    Subscribed: '{name} نے درجہ {tier} پر سبسکرائب کیا۔'
+    Subscribed With Prime: '{name} نے Prime کے ساتھ سبسکرائب کیا۔'
+    Subscription Months: 'وہ {count} مہینوں سے سبسکرائبر ہیں۔'
+    Gifted Subscription: '{name} نے {recipient} کو درجہ {tier} کی سبسکرپشن تحفے میں دی۔'
+    Gifting Subscriptions: '{name} کمیونٹی کو درجہ {tier} کی {count} سبسکرپشن تحفے میں دے رہے ہیں۔ | {name} کمیونٹی کو درجہ {tier} کی {count} سبسکرپشنز تحفے میں دے رہے ہیں۔'
+    Raid: '{name} {count} ناظر کے ساتھ ریڈ کر رہے ہیں۔ | {name} {count} ناظرین کے ساتھ ریڈ کر رہے ہیں۔'
+    New Chatter: '{name} یہاں نئے ہیں۔ ہیلو کہیں!'
+    Watch Streak: '{name} نے لگاتار {count} اسٹریم دیکھی۔ | {name} نے لگاتار {count} اسٹریمز دیکھیں۔'
+    Bits Badge: '{name} نے {count} Bits کا نیا بیج حاصل کیا!'
+    Announcement: 'اعلان'
+    Anonymous Gifter: 'ایک گمنام ناظر'
+    Timed Out: '{name} کو {duration} کے لیے ٹائم آؤٹ کیا گیا۔'
+    Banned: '{name} پر پابندی لگا دی گئی۔'
+  First Message: 'پہلا پیغام'
+  Highlighted Message: 'نمایاں پیغام'
+  Redeemed Reward: '{reward} حاصل کیا'
+  Redeemed A Reward: 'ایک انعام حاصل کیا'
+  Close User Card: 'پروفائل بند کریں'
+  Account Created: 'اکاؤنٹ {date} کو بنایا گیا'
+  Following Since: '{date} سے فالو کر رہے ہیں'
+  Subscribed Months: '{count} مہینے سے سبسکرائبر | {count} مہینوں سے سبسکرائبر'
+  Mention: 'ذکر کریں'
+  Open Channel: 'چینل کھولیں'
+  Messages In This Chat: 'اس چیٹ میں پیغامات'
+  No Messages In This Chat: 'آپ کے یہ چیٹ کھولنے کے بعد سے {name} نے یہاں کچھ نہیں لکھا۔'
+  Emote Suggestions: 'ایموٹ کی تجاویز'
+  Command Suggestions: 'کمانڈ کی تجاویز'
+  Commands:
+    Me: 'اپنا پیغام اپنے نام کے رنگ میں بھیجیں'
+    Color: 'اپنے نام کا رنگ تبدیل کریں، مثلاً /color HotPink یا /color #1E90FF'
+  Color Changed: 'آپ کے نام کا رنگ اب {color} ہے۔'
+  Color Failed: 'آپ کے نام کا رنگ تبدیل نہیں ہو سکا: {error}'
+  Characters Left: '{count} حرف باقی | {count} حروف باقی'
 Emote Picker:
   Emotes: ایموٹس
   Search Emotes: ایموٹس تلاش کریں
@@ -3788,6 +3870,7 @@ Emote Picker:
   Subscriber Emote: "{name}، درجہ {tier} کے سبسکرائبرز کے لیے"
   Follower Emote: "{name}، فالوورز کے لیے"
   Search Results: 'تلاش کے نتائج'
+  Frequently Used: 'اکثر استعمال شدہ'
 Hashtag:
   Load Error: اس ہیش ٹیگ کی ویڈیوز لوڈ نہیں ہو سکیں۔
 Date Picker:
@@ -3798,3 +3881,8 @@ Date Picker:
   Next Year: اگلا سال
   Today: آج
   Clear: صاف کریں
+Restart Confirmation:
+  Title: 'OpenTubeX دوبارہ شروع کریں؟'
+  Message: 'ایک ڈاؤن لوڈ ابھی جاری ہے۔ پھر بھی OpenTubeX دوبارہ شروع کریں؟ | ابھی جاری ڈاؤن لوڈز: {count}۔ پھر بھی OpenTubeX دوبارہ شروع کریں؟'
+Video Hidden: ویڈیو تلاش اور تجاویز سے چھپا دی گئی
+Video Unhidden: ویڈیو دوبارہ تلاش اور تجاویز میں دکھائی جا رہی ہے

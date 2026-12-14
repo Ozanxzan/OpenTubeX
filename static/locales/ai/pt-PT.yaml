@@ -166,6 +166,8 @@ Home Page:
   Empty description: Os vídeos que começar, as listas de reprodução que utilizar, as transferências e os lembretes aparecerão aqui.
   All sections hidden: Todas as secções estão ocultas
   All sections hidden description: Personalize a página inicial para voltar a mostrar uma secção.
+  Hide subscribed channels: Ocultar canais subscritos
+  Hide subscribed channels description: Oculta os vídeos dos canais que subscreve, para que os canais novos tenham mais espaço.
 Subscriptions:
   Refresh Cancel Failed: "Não foi possível cancelar a atualização. Tente novamente."
   Channel Errors:
@@ -246,6 +248,17 @@ Subscriptions:
     All Feeds Already Followed: Já segue todos os feeds deste ficheiro.
     YouTube Channels Skipped: Os canais do YouTube foram ignorados. Para os subscrever, importe o ficheiro em Dados e armazenamento.
     Feeds Exported: Os seus feeds RSS foram exportados.
+    Search Feeds: Pesquisar feeds
+    No Matching Feeds: Nenhum feed corresponde à sua pesquisa.
+    Feed Count: 1 feed | {count} de feeds | {count} feeds
+    Selected Count: '{count} selecionado | {count} de selecionados | {count} selecionados'
+    Select Feed: Selecionar {feed}
+    Rename Feed: Mudar o nome de {feed}
+    Feed Name: Nome do feed
+    Feeds Removed: 1 feed removido. | {count} de feeds removidos. | {count} feeds removidos.
+    Sort By:
+      Latest Item Newest: Último item (mais recente)
+      Latest Item Oldest: Último item (mais antigo)
     Podcasts:
       Open: Pesquisar podcasts
       Title: Encontrar um podcast
@@ -593,10 +606,12 @@ Settings:
     Blur Thumbnails: Desfocar miniaturas
     Navigation:
       Always Show Navigation Bar: Mostrar sempre a barra de navegação quando está na parte inferior
+      Hide Navigation Bar On Scroll: Ocultar a barra de navegação inferior ao deslocar para baixo
       Navigation Bar Labels: Etiquetas da barra de navegação quando está na parte inferior
       All Labels: Mostrar todas
       Current Page Label: Apenas a página atual
       No Labels: Ocultar (barra compacta)
+      Floating Navigation Bar: Barra de navegação inferior flutuante
       Show Active Subscriptions: Mostrar subscrições ativas na barra lateral
       Navigation: Navegação
       Customize Navigation: Personalizar navegação
@@ -621,6 +636,7 @@ Settings:
       Loading Tabs: Carregar vários separadores
       Unloading Tabs: Descarregar vários separadores
       Refreshing All Feeds: Atualizar muitas subscrições
+      Quitting With Running Downloads: 'Sair ou reiniciar com transferências em curso'
     Remember Tab Navigation History: "Memorizar o histórico de recuar e avançar dos separadores"
     New Tab Position:
       New Tab Position: Abrir novos separadores
@@ -1597,6 +1613,7 @@ Settings:
       Paid Promotion Badge: Emblema de promoção paga
       A-B Repeat: Repetição A-B
       Full Screen Video Title: Título do vídeo em janela inteira e ecrã inteiro
+      Subscribed Channels: Vídeos de canais subscritos
     Show Watch Dates: Mostrar datas de visualização
     Minimum Views in Search Results: Visualizações mínimas nos resultados de pesquisa
     Level:
@@ -1606,6 +1623,8 @@ Settings:
       Light: "Leve"
       Strict: "Rigoroso"
       Custom: "Personalizado"
+    Hide Subscribed in Up Next: Ocultar vídeos de canais subscritos em Próximo
+    Hide Videos: Vídeos ocultos
   Data Settings:
     Backup separate profile data: "Esta cópia de segurança também contém os dados de {count} perfil separado, que são restaurados nesse perfil. | Esta cópia de segurança também contém os dados de {count} de perfis separados, que são restaurados nesses perfis. | Esta cópia de segurança também contém os dados de {count} perfis separados, que são restaurados nesses perfis."
     Subscription cache file: "Este ficheiro só guarda em cache os vídeos das suas subscrições, não os canais. Escolha antes profiles.db ou uma exportação de subscrições."
@@ -1908,6 +1927,24 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Mostrar sempre o distintivo do DeArrow
     Segment Categories: Categorias de segmentos
+    Segment Categories Description: "Escolha para cada tipo de segmento se é ignorado automaticamente, se é perguntado primeiro ou se é apenas marcado na barra de progresso, e a respetiva cor."
+    Color Palette: "Paleta de cores"
+    Color Palettes:
+      Standard: "Padrão"
+      Everforest Dark: "Everforest Escuro"
+      Everforest Light: "Everforest Claro"
+      Solarized: "Solarized"
+    Category Descriptions:
+      sponsor: "Promoções pagas, referências pagas e anúncios diretos."
+      self-promotion: "Promoções não pagas, como de produtos do criador, donativos ou outros canais."
+      interaction: "Lembretes curtos para pôr gosto, subscrever ou seguir a meio do conteúdo."
+      intro: "Partes sem conteúdo, como pausas, imagens estáticas ou animações repetidas."
+      outro: "Créditos e ecrãs finais depois do conteúdo."
+      recap: "Excertos que mostram o que vem mais à frente neste vídeo ou repetem episódios anteriores de uma série."
+      hook: "Teasers narrados do vídeo, saudações e despedidas."
+      music offtopic: "Partes de videoclipes sem música que nenhuma outra categoria abrange."
+      filler: "Divagações e piadas que não são necessárias para acompanhar o conteúdo principal."
+      highlight: "A parte do vídeo que a maioria das pessoas procura, oferecida como ponto para onde saltar."
     Enable SponsorBlock Description: "Salta segmentos de patrocínio, introduções e outras partes dos vídeos marcadas pela comunidade do SponsorBlock."
     Enable SponsorBlock Submission Description: "Permite marcar segmentos no leitor para os partilhar com outros espectadores."
   Return YouTube Dislike Settings:
@@ -1970,6 +2007,8 @@ Settings:
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "anúncios, publicidade, patrocinadores, saltar patrocínios, introduções, encerramentos, autopromoção"
+      Segment Categories: "ignorar automaticamente, saltar segmentos, cores dos segmentos, introduções, encerramentos"
+      Color Palette: "cores dos segmentos, paleta de cores, Catppuccin, Dracula, Everforest, Gruvbox, Solarized"
       UseDeArrowTitles: "clickbait, isco de cliques, títulos enganadores"
       UseDeArrowThumbnails: "clickbait, isco de cliques, miniaturas enganadoras"
     Return YouTube Dislike Settings:
@@ -2562,6 +2601,8 @@ Video:
   Expires: Expira {time}
   Muted Duration: 'Sem som: {duration}'
   Video Title Unavailable: Título do vídeo indisponível
+  Hide Video: Ocultar vídeo
+  Unhide Video: Mostrar vídeo
 Playlist:
   Jump to Current Video: "Ir para o vídeo atual"
   Sort Loading Progress: "A carregar vídeos para ordenar: {loaded} de {total}"
@@ -2951,6 +2992,8 @@ Tooltips:
     Blocked Items: Ocultar remove os vídeos, listas de reprodução e canais que correspondem às listas abaixo. Desfocar mostra-os desfocados até os revelar. Mostrar ignora as listas.
     Show Watch Dates: Mostra por baixo dos vídeos vistos nas listas de vídeos quando os viu pela última vez.
     Minimum Views in Search Results: "Oculta dos resultados de pesquisa os vídeos com menos visualizações. As transmissões em direto, as próximas estreias e os vídeos sem contagem de visualizações continuam visíveis."
+    Hide Subscribed in Up Next: Oculta os vídeos dos canais que subscreve em Próximo na página de reprodução, incluindo as recomendações do ecrã final e em ecrã inteiro. A reprodução automática também os ignora.
+    Hide Videos: Os vídeos que oculta a partir do respetivo menu não aparecem nos resultados da pesquisa, em Tendências, em Mais populares nem nas recomendações. O histórico, as suas playlists e as páginas dos canais continuam a mostrá-los.
   Subscription Settings:
     Pin Header While Scrolling: "Mantém os separadores e os grupos da página Subscrições no topo enquanto desloca. Nos telemóveis, ocultam-se quando desloca para baixo."
     Refresh These Feeds Together: "Ao atualizar um dos feeds assinalados, os outros feeds assinalados são atualizados logo a seguir. As atualizações automáticas continuam a seguir o intervalo de cada feed."
@@ -3355,6 +3398,8 @@ Storage Startup Error:
   Message: "Liberte espaço no dispositivo e tente novamente. A sincronização está em pausa até os seus dados serem carregados."
   Web Message: "Se o OpenTubeX estiver aberto noutro separador, feche-o e tente novamente."
   Insecure Web Message: "O OpenTubeX só pode guardar os seus dados quando é aberto através de HTTPS ou em localhost. Abra este endereço com https://."
+  Unavailable Web Message: "O navegador não consegue abrir o respetivo armazenamento para este site. Uma falha ou um corte de energia podem tê-lo danificado, ou o navegador pode estar a bloquear aqui os dados dos sites. Limpar os dados deste site no navegador corrige o armazenamento danificado, mas elimina a biblioteca guardada neste navegador. Se tiver uma cópia de segurança ou usar a sincronização, restaure depois a biblioteca a partir dela."
+  Details: "Detalhes"
   Retry: "Tentar novamente"
   In Use Title: "O OpenTubeX está aberto noutro separador"
   In Use Message: "O OpenTubeX só pode ser utilizado num separador de cada vez. Utilizá-lo aqui fecha-o no outro separador."
@@ -3419,6 +3464,7 @@ Subscription Groups:
   Groups: Grupos
   All: Todos
   New Group: Novo grupo
+  Add to Group: Adicionar a um grupo
   Edit Group: Editar grupo
   Group Name: Nome do grupo
   Create: Criar
@@ -3704,6 +3750,40 @@ Twitch Chat:
   Sent In: "Enviado no chat de {name}"
   Message Deleted: "Mensagem eliminada por um moderador"
   Chat Cleared: "Um moderador limpou o chat."
+  Notices:
+    Subscribed: "{name} fez uma subscrição de nível {tier}."
+    Subscribed With Prime: "{name} fez uma subscrição com Prime."
+    Subscription Months: "Subscreve há {count} de meses. | Subscreve há {count} meses."
+    Gifted Subscription: "{name} ofereceu uma subscrição de nível {tier} a {recipient}."
+    Gifting Subscriptions: "{name} está a oferecer {count} subscrição de nível {tier} à comunidade. | {name} está a oferecer {count} de subscrições de nível {tier} à comunidade. | {name} está a oferecer {count} subscrições de nível {tier} à comunidade."
+    Raid: "{name} está a fazer um raid com {count} espetador. | {name} está a fazer um raid com {count} de espetadores. | {name} está a fazer um raid com {count} espetadores."
+    New Chatter: "É a primeira mensagem de {name} no chat. Diga olá!"
+    Watch Streak: "{name} viu {count} transmissão seguida. | {name} viu {count} de transmissões seguidas. | {name} viu {count} transmissões seguidas."
+    Bits Badge: "{name} ganhou um novo emblema de {count} Bits!"
+    Announcement: "Anúncio"
+    Anonymous Gifter: "Um espetador anónimo"
+    Timed Out: "{name} recebeu uma suspensão de {duration}."
+    Banned: "{name} recebeu um banimento."
+  First Message: "Primeira mensagem"
+  Highlighted Message: "Mensagem destacada"
+  Redeemed Reward: "Resgatou {reward}"
+  Redeemed A Reward: "Resgatou uma recompensa"
+  Close User Card: "Fechar perfil"
+  Account Created: "Conta criada a {date}"
+  Following Since: "Segue desde {date}"
+  Subscribed Months: "Subscreve há {count} mês | Subscreve há {count} de meses | Subscreve há {count} meses"
+  Mention: "Mencionar"
+  Open Channel: "Abrir canal"
+  Messages In This Chat: "Mensagens neste chat"
+  No Messages In This Chat: "{name} não escreveu neste chat desde que o abriu."
+  Emote Suggestions: "Sugestões de emotes"
+  Command Suggestions: "Sugestões de comandos"
+  Commands:
+    Me: "Enviar a mensagem na cor do seu nome"
+    Color: "Alterar a cor do seu nome, por exemplo /color HotPink ou /color #1E90FF"
+  Color Changed: "O seu nome tem agora a cor {color}."
+  Color Failed: "Não foi possível alterar a cor do seu nome: {error}"
+  Characters Left: "Resta {count} caráter | Restam {count} de carateres | Restam {count} carateres"
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Pesquisar emotes
@@ -3711,6 +3791,7 @@ Emote Picker:
   Subscriber Emote: "{name}, para subscritores de nível {tier}"
   Follower Emote: "{name}, para seguidores"
   Search Results: 'Resultados da pesquisa'
+  Frequently Used: "Usados frequentemente"
 Hashtag:
   Load Error: Não foi possível carregar os vídeos desta hashtag.
 Older Version Changes:
@@ -3725,3 +3806,11 @@ Date Picker:
   Next Year: Ano seguinte
   Today: Hoje
   Clear: Limpar
+Close Confirmation:
+  Running Downloads Message: 'Ainda está a decorrer uma transferência. Tem a certeza de que pretende sair do OpenTubeX? | Transferências ainda a decorrer: {count}. Tem a certeza de que pretende sair do OpenTubeX? | Transferências ainda a decorrer: {count}. Tem a certeza de que pretende sair do OpenTubeX?'
+  Downloads Continue Later: 'As transferências continuam a partir de onde pararam quando o OpenTubeX voltar a ser aberto. As gravações em direto param e mantêm o que já gravaram.'
+Restart Confirmation:
+  Title: 'Reiniciar o OpenTubeX?'
+  Message: 'Ainda está a decorrer uma transferência. Reiniciar o OpenTubeX mesmo assim? | Transferências ainda a decorrer: {count}. Reiniciar o OpenTubeX mesmo assim? | Transferências ainda a decorrer: {count}. Reiniciar o OpenTubeX mesmo assim?'
+Video Hidden: Vídeo ocultado da pesquisa e das recomendações
+Video Unhidden: Vídeo novamente mostrado na pesquisa e nas recomendações

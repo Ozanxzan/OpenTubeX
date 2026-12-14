@@ -39,6 +39,8 @@ Close Confirmation:
   Message: مطمئنید می‌خواهید از OpenTubeX خارج شوید؟
   Quit: خروج
   Never Ask Again: دیگر نپرس
+  Running Downloads Message: 'دانلودهای در حال اجرا: {count}. آیا مطمئنید که می‌خواهید از OpenTubeX خارج شوید؟ | دانلودهای در حال اجرا: {count}. آیا مطمئنید که می‌خواهید از OpenTubeX خارج شوید؟'
+  Downloads Continue Later: 'دانلودها وقتی OpenTubeX دوباره باز شود، از همان جایی که متوقف شده‌اند ادامه می‌یابند. ضبط‌های زنده متوقف می‌شوند و آنچه را ضبط کرده‌اند نگه می‌دارند.'
 Close Window Confirmation:
   Title: پنجره بسته شود؟
   Message: این پنجره {count} زبانه دارد. مطمئنید می‌خواهید آن را ببندید؟
@@ -231,6 +233,8 @@ Home Page:
   Empty description: ویدیوهایی که شروع می‌کنید، فهرست‌های پخشی که استفاده می‌کنید، بارگیری‌ها و یادآوری‌ها اینجا نمایش داده می‌شوند.
   All sections hidden: همهٔ بخش‌ها پنهان هستند
   All sections hidden description: صفحهٔ اصلی را سفارشی کنید تا بخشی دوباره نمایش داده شود.
+  Hide subscribed channels: پنهان کردن کانال‌های دنبال‌شده
+  Hide subscribed channels description: ویدیوهای کانال‌هایی را که دنبال می‌کنید پنهان می‌کند تا کانال‌های جدید جای بیشتری داشته باشند.
 Subscriptions:
   Refresh Cancel Failed: "لغو بازخوانی ممکن نشد. دوباره تلاش کنید."
   Channel Errors:
@@ -311,6 +315,17 @@ Subscriptions:
     All Feeds Already Followed: شما همه خوراک‌های این پرونده را از قبل دنبال می‌کنید.
     YouTube Channels Skipped: کانال‌های YouTube نادیده گرفته شدند. برای اشتراک در آن‌ها، پرونده را در «داده و فضای ذخیره‌سازی» درون‌ریزی کنید.
     Feeds Exported: خوراک‌های RSS شما برون‌بری شدند.
+    Search Feeds: جستجوی خوراک‌ها
+    No Matching Feeds: هیچ خوراکی با جستجوی شما مطابقت ندارد.
+    Feed Count: '{count} خوراک | {count} خوراک'
+    Selected Count: '{count} مورد انتخاب شد | {count} مورد انتخاب شد'
+    Select Feed: انتخاب {feed}
+    Rename Feed: تغییر نام {feed}
+    Feed Name: نام خوراک
+    Feeds Removed: '{count} خوراک حذف شد. | {count} خوراک حذف شد.'
+    Sort By:
+      Latest Item Newest: جدیدترین مورد (جدیدترین)
+      Latest Item Oldest: جدیدترین مورد (قدیمی‌ترین)
     Podcasts:
       Open: جست‌وجوی پادکست‌ها
       Title: یافتن پادکست
@@ -660,10 +675,12 @@ Settings:
     Blur Thumbnails: تار کردن تصاویر بندانگشتی
     Navigation:
       Always Show Navigation Bar: همیشه نوار پیمایش را وقتی در پایین است نمایش بده
+      Hide Navigation Bar On Scroll: پنهان کردن نوار پیمایش پایین هنگام پیمایش به پایین
       Navigation Bar Labels: برچسب‌های نوار پیمایش وقتی در پایین است
       All Labels: نمایش همه
       Current Page Label: فقط صفحهٔ فعلی
       No Labels: پنهان (نوار فشرده)
+      Floating Navigation Bar: نوار پیمایش پایین شناور
       Show Active Subscriptions: نمایش اشتراک‌های فعال در نوار کناری
       Navigation: پیمایش
       Customize Navigation: سفارشی‌سازی پیمایش
@@ -688,6 +705,7 @@ Settings:
       Loading Tabs: بارگذاری چند زبانه
       Unloading Tabs: خارج کردن چند زبانه از حافظه
       Refreshing All Feeds: تازه‌سازی اشتراک‌های زیاد
+      Quitting With Running Downloads: 'خروج یا راه‌اندازی دوباره هنگام اجرای دانلودها'
     Remember Tab Navigation History: "به خاطر سپردن تاریخچه عقب و جلوی زبانه‌ها"
     New Tab Position:
       New Tab Position: باز کردن زبانه‌های جدید
@@ -1671,6 +1689,7 @@ Settings:
       Paid Promotion Badge: نشان تبلیغ پولی
       A-B Repeat: تکرار A-B
       Full Screen Video Title: عنوان ویدیو در پنجرهٔ کامل و تمام‌صفحه
+      Subscribed Channels: ویدیوهای کانال‌های دنبال‌شده
     Show Watch Dates: نمایش تاریخ تماشا
     Minimum Views in Search Results: حداقل بازدید در نتایج جستجو
     Level:
@@ -1680,6 +1699,8 @@ Settings:
       Light: "ملایم"
       Strict: "سخت‌گیرانه"
       Custom: "سفارشی"
+    Hide Subscribed in Up Next: پنهان کردن ویدیوهای کانال‌های دنبال‌شده در «تا بعدی»
+    Hide Videos: ویدیوهای پنهان‌شده
   Data Settings:
     Backup separate profile data: "این پشتیبان شامل داده‌های {count} نمایهٔ جدا نیز هست که در همان نمایه بازیابی می‌شود. | این پشتیبان شامل داده‌های {count} نمایهٔ جدا نیز هست که در همان نمایه‌ها بازیابی می‌شوند."
     Subscription cache file: "این فایل فقط ویدیوهای اشتراک‌های شما را در حافظهٔ پنهان نگه می‌دارد، نه خود کانال‌ها را. به‌جای آن profiles.db یا یک خروجی اشتراک‌ها را انتخاب کنید."
@@ -1988,6 +2009,24 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: همیشه نمایش نشان DeArrow
     Segment Categories: دسته‌های بخش‌ها
+    Segment Categories Description: "برای هر نوع بخش انتخاب کنید که به‌طور خودکار رد شود، ابتدا پرسیده شود یا فقط در نوار پیشرفت علامت‌گذاری شود، و رنگ آن را هم انتخاب کنید."
+    Color Palette: "پالت رنگ"
+    Color Palettes:
+      Standard: "استاندارد"
+      Everforest Dark: "Everforest تاریک"
+      Everforest Light: "Everforest روشن"
+      Solarized: "Solarized"
+    Category Descriptions:
+      sponsor: "تبلیغات پولی، معرفی‌های پولی و آگهی‌های مستقیم."
+      self-promotion: "تبلیغات بدون دستمزد، مانند تبلیغ محصولات سازنده، کمک‌های مالی یا کانال‌های دیگر."
+      interaction: "یادآوری‌های کوتاه برای لایک، اشتراک یا دنبال کردن در میانهٔ محتوا."
+      intro: "بخش‌های بدون محتوا، مانند مکث‌ها، فریم‌های ثابت یا انیمیشن‌های تکراری."
+      outro: "تیتراژ و کارت‌های پایانی پس از محتوا."
+      recap: "کلیپ‌هایی که نشان می‌دهند در ادامهٔ این ویدیو چه می‌آید یا قسمت‌های قبلی یک مجموعه را تکرار می‌کنند."
+      hook: "پیش‌نمایش‌های روایت‌شدهٔ ویدیو، سلام‌ها و خداحافظی‌ها."
+      music offtopic: "بخش‌هایی از موزیک‌ویدیوها بدون موسیقی که هیچ دستهٔ دیگری آن‌ها را پوشش نمی‌دهد."
+      filler: "حاشیه‌روی‌ها و شوخی‌هایی که برای دنبال کردن محتوای اصلی لازم نیستند."
+      highlight: "بخشی از ویدیو که بیشتر افراد دنبال آن هستند و به‌عنوان جایی برای پرش به آن ارائه می‌شود."
     Enable SponsorBlock Description: "بخش‌های اسپانسری، مقدمه‌ها و دیگر قسمت‌هایی از ویدیوها را که جامعه SponsorBlock علامت زده است، رد می‌کند."
     Enable SponsorBlock Submission Description: "به شما امکان می‌دهد بخش‌هایی را در پخش‌کننده علامت بزنید تا با بینندگان دیگر به اشتراک بگذارید."
   Return YouTube Dislike Settings:
@@ -2051,63 +2090,65 @@ Settings:
   Turn On Elsewhere: "برای تغییر این مورد، «{setting}» را در {location} روشن کنید."
   Search Keywords:
     SponsorBlock Settings:
-      Enable SponsorBlock: "تبلیغات، اسپانسر، رد کردن اسپانسر، تیتراژ آغازین، تیتراژ پایانی، تبلیغ شخصی"
-      UseDeArrowTitles: "کلیک‌بیت، طعمه کلیک، عنوان‌های گمراه‌کننده"
-      UseDeArrowThumbnails: "کلیک‌بیت، طعمه کلیک، تصاویر بندانگشتی گمراه‌کننده"
+      Enable SponsorBlock: "تبلیغات, اسپانسر, رد کردن اسپانسر, تیتراژ آغازین, تیتراژ پایانی, تبلیغ شخصی"
+      Segment Categories: "پرش خودکار, رد کردن بخش‌ها, رنگ بخش‌ها, تیتراژ آغازین, تیتراژ پایانی"
+      Color Palette: "رنگ بخش‌ها, پالت رنگ, Catppuccin, Dracula, Everforest, Gruvbox, Solarized"
+      UseDeArrowTitles: "کلیک‌بیت, طعمه کلیک, عنوان‌های گمراه‌کننده"
+      UseDeArrowThumbnails: "کلیک‌بیت, طعمه کلیک, تصاویر بندانگشتی گمراه‌کننده"
     Return YouTube Dislike Settings:
-      Enable Return YouTube Dislike: "دیسلایک، نپسندیدن، تعداد نپسندیدن‌ها، امتیاز"
+      Enable Return YouTube Dislike: "دیسلایک, نپسندیدن, تعداد نپسندیدن‌ها, امتیاز"
     Theme Settings:
-      Theme and Colors: "حالت تاریک، حالت روشن، حالت شب، رنگ‌ها، پوسته، تم"
-      Font Size: "اندازه متن، متن بزرگ‌تر، متن کوچک‌تر، فونت، قلم"
-      UI Scale: "زوم، بزرگ‌نمایی، اندازه، بزرگ‌تر، کوچک‌تر"
-      TV Layout: "تلویزیون، کنترل از راه دور، ریموت، مبل"
+      Theme and Colors: "حالت تاریک, حالت روشن, حالت شب, رنگ‌ها, پوسته, تم"
+      Font Size: "اندازه متن, متن بزرگ‌تر, متن کوچک‌تر, فونت, قلم"
+      UI Scale: "زوم, بزرگ‌نمایی, اندازه, بزرگ‌تر, کوچک‌تر"
+      TV Layout: "تلویزیون, کنترل از راه دور, ریموت, مبل"
     Parental Control Settings:
-      Show Family Friendly Only: "کودکان، بچه‌ها، خانواده، امنیت کودک، کنترل والدین"
+      Show Family Friendly Only: "کودکان, بچه‌ها, خانواده, امنیت کودک, کنترل والدین"
     General Settings:
-      Locale Preference: "زبان، زبان نمایش، فارسی"
+      Locale Preference: "زبان, زبان نمایش, فارسی"
       Reduced Motion:
-        Reduced Motion: "انیمیشن، پویانمایی، حرکت، حالت تهوع"
-      Data Saver Thumbnails: "اینترنت همراه، داده موبایل، صرفه‌جویی در داده، حجم محدود"
-      Check for Updates: "به‌روزرسانی، آپدیت، نسخه جدید"
-      Default Landing Page: "صفحه اصلی، صفحه شروع"
+        Reduced Motion: "انیمیشن, پویانمایی, حرکت, حالت تهوع"
+      Data Saver Thumbnails: "اینترنت همراه, داده موبایل, صرفه‌جویی در داده, حجم محدود"
+      Check for Updates: "به‌روزرسانی, آپدیت, نسخه جدید"
+      Default Landing Page: "صفحه اصلی, صفحه شروع"
     Player Settings:
       Default Quality:
-        Default Quality: "وضوح، کیفیت، HD، 1080p، 4K"
+        Default Quality: "وضوح, کیفیت, HD, 1080p, 4K"
       Data Saver:
-        Data Saver: "اینترنت همراه، حجم محدود، پهنای باند، صرفه‌جویی در داده، اینترنت کند"
+        Data Saver: "اینترنت همراه, حجم محدود, پهنای باند, صرفه‌جویی در داده, اینترنت کند"
       Buffering:
-        Preset: "قطع و وصل، لگ، کندی، پخش روان، اینترنت همراه"
-      Turn on Subtitles by Default: "زیرنویس، کپشن، CC"
-      Play Next Video: "پخش خودکار، ویدیوی بعدی، بعدی"
-      Autoplay Videos: "پخش خودکار، شروع پخش"
-      Use YouTube-style Shorts: "ریلز، ویدیوهای کوتاه، ویدیوهای عمودی"
-      Default Playback Rate: "سرعت، سریع‌تر، آهسته‌تر"
+        Preset: "قطع و وصل, لگ, کندی, پخش روان, اینترنت همراه"
+      Turn on Subtitles by Default: "زیرنویس, کپشن, CC"
+      Play Next Video: "پخش خودکار, ویدیوی بعدی, بعدی"
+      Autoplay Videos: "پخش خودکار, شروع پخش"
+      Use YouTube-style Shorts: "ریلز, ویدیوهای کوتاه, ویدیوهای عمودی"
+      Default Playback Rate: "سرعت, سریع‌تر, آهسته‌تر"
       Auto Picture in Picture:
-        Auto Picture in Picture: "PiP، پنجره شناور، تصویر در تصویر، پخش‌کننده کوچک"
-      Normalize Loudness: "صدا، بلندی صدا، بلند، آهسته"
+        Auto Picture in Picture: "PiP, پنجره شناور, تصویر در تصویر, پخش‌کننده کوچک"
+      Normalize Loudness: "صدا, بلندی صدا, بلند, آهسته"
     Privacy Settings:
-      Remember History: "تاریخچه تماشا، ردیابی، حریم خصوصی"
+      Remember History: "تاریخچه تماشا, ردیابی, حریم خصوصی"
     Proxy Settings:
-      Enable Tor / Proxy: "VPN، فیلترشکن، Tor، تور، سانسور، پراکسی"
+      Enable Tor / Proxy: "VPN, فیلترشکن, Tor, تور, سانسور, پراکسی"
     Download Settings:
-      Enable Downloads: "آفلاین، ذخیره ویدیو، دانلود، بارگیری"
+      Enable Downloads: "آفلاین, ذخیره ویدیو, دانلود, بارگیری"
     Password Settings:
-      Set Password: "قفل، PIN، رمز، محافظت از تنظیمات"
+      Set Password: "قفل, PIN, رمز, محافظت از تنظیمات"
     Distraction Free Settings:
       Level:
-        Level: "حالت تمرکز، مینیمال، پیشنهادها، نظرات"
+        Level: "حالت تمرکز, مینیمال, پیشنهادها, نظرات"
       Digital Wellbeing:
-        Grayscale: "سیاه و سفید، خاکستری"
-        Daily Watch Time Limit: "زمان استفاده از صفحه، محدودیت زمانی"
-        Take a Break Reminder: "زمان استفاده از صفحه، استراحت، توقف"
-        Bedtime Reminder: "خواب، شب، زمان خواب"
+        Grayscale: "سیاه و سفید, خاکستری"
+        Daily Watch Time Limit: "زمان استفاده از صفحه, محدودیت زمانی"
+        Take a Break Reminder: "زمان استفاده از صفحه, استراحت, توقف"
+        Bedtime Reminder: "خواب, شب, زمان خواب"
       Blocked Items:
-        Blocked Items: "مسدود کردن، بلاک، فهرست مسدودها"
-      Hide Channels: "مسدود کردن کانال، بلاک کانال، فهرست مسدودها"
+        Blocked Items: "مسدود کردن, بلاک, فهرست مسدودها"
+      Hide Channels: "مسدود کردن کانال, بلاک کانال, فهرست مسدودها"
     Sync Settings:
-      Enable Sync: "دستگاه‌های دیگر، گوشی، تلفن، کامپیوتر، رایانه"
+      Enable Sync: "دستگاه‌های دیگر, گوشی, تلفن, کامپیوتر, رایانه"
     Data Settings:
-      Export backup: "انتقال به دستگاه جدید، پشتیبان، بکاپ، ذخیره داده‌ها"
+      Export backup: "انتقال به دستگاه جدید, پشتیبان, بکاپ, ذخیره داده‌ها"
 Tutorial:
   Skip: ردکردن
   Next: بعدی
@@ -2658,6 +2699,8 @@ Video:
   Expires: '{time} منقضی می‌شود'
   Muted Duration: 'بی‌صدا: {duration}'
   Video Title Unavailable: عنوان ویدیو در دسترس نیست
+  Hide Video: مخفی‌کردن ویدیو
+  Unhide Video: نمایش ویدیو
 Playlist:
   Jump to Current Video: "رفتن به ویدیوی فعلی"
   Sort Loading Progress: "در حال بارگیری ویدیوها برای مرتب‌سازی: {loaded} از {total}"
@@ -3052,6 +3095,8 @@ Tooltips:
     Blocked Items: پنهان کردن ویدیوها، فهرست‌های پخش و کانال‌هایی را که با فهرست‌های زیر مطابقت دارند حذف می‌کند. تار کردن آن‌ها را تا زمانی که نمایانشان کنید تار نشان می‌دهد. نمایش فهرست‌ها را نادیده می‌گیرد.
     Show Watch Dates: زیر ویدیوهای دیده‌شده در فهرست‌های ویدیو نشان می‌دهد آخرین بار چه زمانی آن‌ها را تماشا کرده‌اید.
     Minimum Views in Search Results: "ویدیوهای با بازدید کمتر را از نتایج جستجو پنهان می‌کند. پخش‌های زنده، اولین پخش‌های آینده و ویدیوهای بدون تعداد بازدید نمایان می‌مانند."
+    Hide Subscribed in Up Next: ویدیوهای کانال‌هایی را که دنبال می‌کنید از بخش «تا بعدی» در صفحه تماشا پنهان می‌کند، از جمله پیشنهادهای صفحهٔ پایانی و حالت تمام‌صفحه. پخش خودکار نیز از آن‌ها رد می‌شود.
+    Hide Videos: ویدیوهایی که از منوی خودشان پنهان می‌کنید در نتایج جستجو، پربازدید ها، پر طرفدارترین ها و پیشنهادها نمایش داده نمی‌شوند. تاریخچه، لیست‌های پخش شما و صفحه‌های کانال همچنان آن‌ها را نشان می‌دهند.
   Subscription Settings:
     Pin Header While Scrolling: "زبانه‌ها و گروه‌های صفحهٔ دنبال کرده ها را هنگام پیمایش در بالا نگه می‌دارد. در تلفن‌ها، هنگام پیمایش به پایین پنهان می‌شوند."
     Refresh These Feeds Together: "وقتی یکی از خوراک‌های علامت‌خورده را به‌روز می‌کنید، خوراک‌های علامت‌خوردهٔ دیگر بلافاصله بعد از آن به‌روز می‌شوند. به‌روزرسانی‌های خودکار همچنان از بازهٔ هر خوراک پیروی می‌کنند."
@@ -3451,6 +3496,8 @@ Storage Startup Error:
   Message: "فضای ذخیره‌سازی دستگاه را آزاد کنید و دوباره تلاش کنید. همگام‌سازی تا بارگیری داده‌های شما متوقف است."
   Web Message: "اگر OpenTubeX در زبانهٔ دیگری باز است، آن را ببندید و دوباره تلاش کنید."
   Insecure Web Message: "OpenTubeX فقط زمانی می‌تواند داده‌های شما را ذخیره کند که از طریق HTTPS یا روی localhost باز شده باشد. به‌جای آن، این نشانی را با https:// باز کنید."
+  Unavailable Web Message: "مرورگر شما نمی‌تواند فضای ذخیره‌سازی خود را برای این سایت باز کند. خرابی یا قطع برق ممکن است به آن آسیب زده باشد، یا شاید مرورگر داده‌های سایت را در اینجا مسدود کند. پاک کردن داده‌های این سایت در مرورگر، فضای ذخیره‌سازی آسیب‌دیده را درست می‌کند، اما کتابخانهٔ ذخیره‌شده در این مرورگر را حذف می‌کند. اگر نسخهٔ پشتیبان دارید یا از همگام‌سازی استفاده می‌کنید، پس از آن کتابخانه را از آن بازیابی کنید."
+  Details: "جزئیات"
   Retry: "تلاش دوباره"
   In Use Title: "OpenTubeX در زبانهٔ دیگری باز است"
   In Use Message: "OpenTubeX را در هر لحظه فقط در یک زبانه می‌توان استفاده کرد. استفاده از آن در اینجا، آن را در زبانهٔ دیگر می‌بندد."
@@ -3523,6 +3570,7 @@ Subscription Groups:
   Groups: گروه‌ها
   All: همه
   New Group: گروه جدید
+  Add to Group: افزودن به گروه
   Edit Group: ویرایش گروه
   Group Name: نام گروه
   Create: ایجاد
@@ -3808,6 +3856,40 @@ Twitch Chat:
   Sent In: "ارسال‌شده در گفتگوی {name}"
   Message Deleted: "پیام توسط یک ناظر حذف شد"
   Chat Cleared: "یک ناظر گفتگو را پاک کرد."
+  Notices:
+    Subscribed: '{name} اشتراک سطح {tier} گرفت.'
+    Subscribed With Prime: '{name} با Prime مشترک شد.'
+    Subscription Months: '{count} ماه است که مشترک است.'
+    Gifted Subscription: '{name} یک اشتراک سطح {tier} به {recipient} هدیه داد.'
+    Gifting Subscriptions: '{name} در حال هدیه دادن {count} اشتراک سطح {tier} به جامعه است. | {name} در حال هدیه دادن {count} اشتراک سطح {tier} به جامعه است.'
+    Raid: '{name} با {count} بیننده رید می‌کند. | {name} با {count} بیننده رید می‌کند.'
+    New Chatter: '{name} تازه به اینجا آمده است. سلام کنید!'
+    Watch Streak: '{name} {count} پخش زنده را پشت سر هم تماشا کرده است. | {name} {count} پخش زنده را پشت سر هم تماشا کرده است.'
+    Bits Badge: '{name} نشان جدید {count} Bits را به دست آورد!'
+    Announcement: 'اطلاعیه'
+    Anonymous Gifter: 'یک بینندهٔ ناشناس'
+    Timed Out: '{name} به مدت {duration} موقتاً محروم شد.'
+    Banned: '{name} مسدود شد.'
+  First Message: 'اولین پیام'
+  Highlighted Message: 'پیام برجسته'
+  Redeemed Reward: '{reward} را بازخرید کرد'
+  Redeemed A Reward: 'یک جایزه را بازخرید کرد'
+  Close User Card: 'بستن نمایه'
+  Account Created: 'تاریخ ساخت حساب: {date}'
+  Following Since: 'دنبال‌کننده از {date}'
+  Subscribed Months: '{count} ماه اشتراک | {count} ماه اشتراک'
+  Mention: 'اشاره'
+  Open Channel: 'باز کردن کانال'
+  Messages In This Chat: 'پیام‌ها در این گفتگو'
+  No Messages In This Chat: '{name} از زمانی که این گفتگو را باز کرده‌اید چیزی در آن ننوشته است.'
+  Emote Suggestions: 'پیشنهادهای شکلک'
+  Command Suggestions: 'پیشنهادهای فرمان'
+  Commands:
+    Me: 'ارسال پیام با رنگ نام شما'
+    Color: 'تغییر رنگ نام شما، مانند /color HotPink یا /color #1E90FF'
+  Color Changed: 'رنگ نام شما اکنون {color} است.'
+  Color Failed: 'تغییر رنگ نام شما ممکن نشد: {error}'
+  Characters Left: '{count} نویسه باقی مانده | {count} نویسه باقی مانده'
 Emote Picker:
   Emotes: شکلک‌ها
   Search Emotes: جستجوی شکلک‌ها
@@ -3815,6 +3897,7 @@ Emote Picker:
   Subscriber Emote: "{name}، برای مشترکان سطح {tier}"
   Follower Emote: "{name}، برای دنبال‌کنندگان"
   Search Results: 'نتایج جستجو'
+  Frequently Used: 'پرکاربرد'
 Hashtag:
   Load Error: ویدیوهای این هشتگ بارگیری نشدند.
 Date Picker:
@@ -3825,3 +3908,8 @@ Date Picker:
   Next Year: سال بعد
   Today: امروز
   Clear: پاک کردن
+Restart Confirmation:
+  Title: 'OpenTubeX دوباره راه‌اندازی شود؟'
+  Message: 'دانلودهای در حال اجرا: {count}. با این حال OpenTubeX دوباره راه‌اندازی شود؟ | دانلودهای در حال اجرا: {count}. با این حال OpenTubeX دوباره راه‌اندازی شود؟'
+Video Hidden: ویدیو از جستجو و پیشنهادها پنهان شد
+Video Unhidden: ویدیو دوباره در جستجو و پیشنهادها نمایش داده می‌شود

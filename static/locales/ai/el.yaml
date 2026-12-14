@@ -39,6 +39,8 @@ Close Confirmation:
   Message: Θέλετε σίγουρα να κλείσετε το OpenTubeX;
   Quit: Έξοδος
   Never Ask Again: Να μην εμφανιστεί ξανά
+  Running Downloads Message: 'Μια λήψη εκτελείται ακόμη. Θέλετε σίγουρα να κλείσετε το OpenTubeX; | Λήψεις που εκτελούνται ακόμη: {count}. Θέλετε σίγουρα να κλείσετε το OpenTubeX;'
+  Downloads Continue Later: 'Οι λήψεις συνεχίζονται από εκεί που σταμάτησαν όταν το OpenTubeX ανοίξει ξανά. Οι ζωντανές εγγραφές σταματούν και κρατούν ό,τι έχουν καταγράψει.'
 Close Window Confirmation:
   Title: Κλείσιμο παραθύρου;
   Message: Αυτό το παράθυρο περιέχει {count} καρτέλες. Θέλετε σίγουρα να το κλείσετε;
@@ -214,6 +216,8 @@ Home Page:
   Empty description: Τα βίντεο που αρχίζετε, οι λίστες αναπαραγωγής που χρησιμοποιείτε, οι λήψεις και οι υπενθυμίσεις θα εμφανίζονται εδώ.
   All sections hidden: Όλες οι ενότητες είναι κρυφές
   All sections hidden description: Προσαρμόστε την αρχική για να εμφανίσετε ξανά μια ενότητα.
+  Hide subscribed channels: Απόκρυψη καναλιών συνδρομών
+  Hide subscribed channels description: Αποκρύπτει βίντεο από κανάλια στα οποία είστε εγγεγραμμένοι, ώστε τα νέα κανάλια να έχουν περισσότερο χώρο.
 Subscriptions:
   Refresh Cancel Failed: "Δεν ήταν δυνατή η ακύρωση της ανανέωσης. Δοκιμάστε ξανά."
   Channel Errors:
@@ -292,6 +296,17 @@ Subscriptions:
     All Feeds Already Followed: Ακολουθείτε ήδη όλες τις ροές αυτού του αρχείου.
     YouTube Channels Skipped: Τα κανάλια YouTube παραλείφθηκαν. Για να εγγραφείτε σε αυτά, εισαγάγετε το αρχείο στην ενότητα «Δεδομένα και αποθηκευτικός χώρος».
     Feeds Exported: Οι ροές RSS σας εξήχθησαν.
+    Search Feeds: Αναζήτηση ροών
+    No Matching Feeds: Καμία ροή δεν ταιριάζει με την αναζήτησή σας.
+    Feed Count: 1 ροή | {count} ροές
+    Selected Count: '{count} επιλεγμένη | {count} επιλεγμένες'
+    Select Feed: Επιλογή {feed}
+    Rename Feed: Μετονομασία {feed}
+    Feed Name: Όνομα ροής
+    Feeds Removed: Αφαιρέθηκε 1 ροή. | Αφαιρέθηκαν {count} ροές.
+    Sort By:
+      Latest Item Newest: Πιο πρόσφατο στοιχείο (Νεότερο)
+      Latest Item Oldest: Πιο πρόσφατο στοιχείο (Παλαιότερο)
     Podcasts:
       Open: Αναζήτηση podcast
       Title: Εύρεση podcast
@@ -636,10 +651,12 @@ Settings:
     Blur Thumbnails: Θόλωση μικρογραφιών
     Navigation:
       Always Show Navigation Bar: Να εμφανίζεται πάντα η γραμμή πλοήγησης όταν βρίσκεται στο κάτω μέρος
+      Hide Navigation Bar On Scroll: Απόκρυψη της κάτω γραμμής πλοήγησης κατά την κύλιση προς τα κάτω
       Navigation Bar Labels: Ετικέτες γραμμής πλοήγησης όταν βρίσκεται στο κάτω μέρος
       All Labels: Εμφάνιση όλων
       Current Page Label: Μόνο η τρέχουσα σελίδα
       No Labels: Απόκρυψη (συμπαγής γραμμή)
+      Floating Navigation Bar: Αιωρούμενη κάτω γραμμή πλοήγησης
       Show Active Subscriptions: Εμφάνιση ενεργών συνδρομών στην πλαϊνή γραμμή
       Navigation: Πλοήγηση
       Customize Navigation: Προσαρμογή πλοήγησης
@@ -664,6 +681,7 @@ Settings:
       Loading Tabs: Φόρτωση πολλών καρτελών
       Unloading Tabs: Αποφόρτωση πολλών καρτελών
       Refreshing All Feeds: Ανανέωση πολλών συνδρομών
+      Quitting With Running Downloads: 'Έξοδος ή επανεκκίνηση ενώ εκτελούνται λήψεις'
     Remember Tab Navigation History: "Απομνημόνευση του ιστορικού πίσω και εμπρός των καρτελών"
     New Tab Position:
       New Tab Position: Άνοιγμα νέων καρτελών
@@ -1632,6 +1650,7 @@ Settings:
       Paid Promotion Badge: Σήμα πληρωμένης προώθησης
       A-B Repeat: Επανάληψη A-B
       Full Screen Video Title: Τίτλος βίντεο σε πλήρες παράθυρο και πλήρη οθόνη
+      Subscribed Channels: Βίντεο από κανάλια συνδρομών
     Show Watch Dates: Εμφάνιση ημερομηνιών παρακολούθησης
     Minimum Views in Search Results: Ελάχιστες προβολές στα αποτελέσματα αναζήτησης
     Level:
@@ -1641,6 +1660,8 @@ Settings:
       Light: "Ελαφρύ"
       Strict: "Αυστηρό"
       Custom: "Προσαρμοσμένο"
+    Hide Subscribed in Up Next: Απόκρυψη βίντεο από κανάλια συνδρομών στο «Επόμενο»
+    Hide Videos: Κρυφά βίντεο
   Data Settings:
     Backup separate profile data: "Αυτό το αντίγραφο ασφαλείας περιέχει επίσης τα δεδομένα {count} χωριστού προφίλ, τα οποία επαναφέρονται σε αυτό το προφίλ. | Αυτό το αντίγραφο ασφαλείας περιέχει επίσης τα δεδομένα {count} χωριστών προφίλ, τα οποία επαναφέρονται σε αυτά τα προφίλ."
     Subscription cache file: "Αυτό το αρχείο αποθηκεύει προσωρινά μόνο τα βίντεο από τις συνδρομές σας, όχι τα κανάλια. Επιλέξτε profiles.db ή μια εξαγωγή συνδρομών."
@@ -1934,6 +1955,24 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Πάντα εμφάνιση σήματος DeArrow
     Segment Categories: Κατηγορίες τμημάτων
+    Segment Categories Description: "Επιλέξτε για κάθε είδος τμήματος αν θα παραλείπεται αυτόματα, αν θα ερωτάστε πρώτα ή αν θα επισημαίνεται μόνο στη γραμμή προόδου, καθώς και το χρώμα του."
+    Color Palette: "Παλέτα χρωμάτων"
+    Color Palettes:
+      Standard: "Τυπική"
+      Everforest Dark: "Everforest Σκούρο"
+      Everforest Light: "Everforest Ανοιχτό"
+      Solarized: "Solarized"
+    Category Descriptions:
+      sponsor: "Πληρωμένες προωθήσεις, πληρωμένες παραπομπές και άμεσες διαφημίσεις."
+      self-promotion: "Απλήρωτες προωθήσεις, όπως για τα προϊόντα του δημιουργού, δωρεές ή άλλα κανάλια."
+      interaction: "Σύντομες υπενθυμίσεις για like, εγγραφή ή ακολούθηση στη μέση του περιεχομένου."
+      intro: "Τμήματα χωρίς περιεχόμενο, όπως παύσεις, στατικά καρέ ή επαναλαμβανόμενα κινούμενα σχέδια."
+      outro: "Τίτλοι τέλους και κάρτες τέλους μετά το περιεχόμενο."
+      recap: "Αποσπάσματα που δείχνουν τι ακολουθεί αργότερα σε αυτό το βίντεο ή επαναλαμβάνουν προηγούμενα επεισόδια μιας σειράς."
+      hook: "Αφηγημένα teaser για το βίντεο, χαιρετισμοί και αποχαιρετισμοί."
+      music offtopic: "Τμήματα μουσικών βίντεο χωρίς μουσική που δεν καλύπτει καμία άλλη κατηγορία."
+      filler: "Παρεκβάσεις και αστεία που δεν χρειάζονται για να παρακολουθήσετε το κύριο περιεχόμενο."
+      highlight: "Το μέρος του βίντεο που αναζητούν οι περισσότεροι, διαθέσιμο ως σημείο μετάβασης."
     Enable SponsorBlock Description: "Παραλείπει τμήματα χορηγών, εισαγωγές και άλλα μέρη των βίντεο που έχει επισημάνει η κοινότητα του SponsorBlock."
     Enable SponsorBlock Submission Description: "Σας επιτρέπει να επισημαίνετε τμήματα στο πρόγραμμα αναπαραγωγής για να τα μοιραστείτε με άλλους θεατές."
   Return YouTube Dislike Settings:
@@ -1998,6 +2037,8 @@ Settings:
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "διαφημίσεις, χορηγοί, παράλειψη χορηγών, εισαγωγή, κλείσιμο, αυτοπροβολή"
+      Segment Categories: "αυτόματη παράλειψη, παράλειψη τμημάτων, χρώματα τμημάτων, εισαγωγές, κλεισίματα"
+      Color Palette: "χρώματα τμημάτων, παλέτα, Catppuccin, Dracula, Everforest, Gruvbox, Solarized"
       UseDeArrowTitles: "clickbait, παραπλανητικοί τίτλοι"
       UseDeArrowThumbnails: "clickbait, παραπλανητικές μικρογραφίες"
     Return YouTube Dislike Settings:
@@ -2578,6 +2619,8 @@ Video:
   Expires: Λήγει {time}
   Muted Duration: 'Σε σίγαση: {duration}'
   Video Title Unavailable: Ο τίτλος του βίντεο δεν είναι διαθέσιμος
+  Hide Video: Απόκρυψη βίντεο
+  Unhide Video: Εμφάνιση βίντεο
 Playlist:
   Jump to Current Video: "Μετάβαση στο τρέχον βίντεο"
   Sort Loading Progress: "Φόρτωση βίντεο για ταξινόμηση: {loaded} από {total}"
@@ -2966,6 +3009,8 @@ Tooltips:
     Blocked Items: Η απόκρυψη αφαιρεί βίντεο, λίστες αναπαραγωγής και κανάλια που ταιριάζουν με τις παρακάτω λίστες. Η θόλωση τα εμφανίζει θολά μέχρι να τα αποκαλύψετε. Η εμφάνιση αγνοεί τις λίστες.
     Show Watch Dates: Εμφανίζει κάτω από τα βίντεο που έχετε παρακολουθήσει στις λίστες βίντεο πότε τα παρακολουθήσατε τελευταία φορά.
     Minimum Views in Search Results: "Αποκρύπτει από τα αποτελέσματα αναζήτησης τα βίντεο με λιγότερες προβολές. Οι ζωντανές μεταδόσεις, οι επερχόμενες πρεμιέρες και τα βίντεο χωρίς αριθμό προβολών παραμένουν ορατά."
+    Hide Subscribed in Up Next: Αποκρύπτει βίντεο από κανάλια στα οποία είστε εγγεγραμμένοι από το «Επόμενο» στη σελίδα αναπαραγωγής, μαζί με τις προτάσεις στην οθόνη τέλους και σε πλήρη οθόνη. Η αυτόματη αναπαραγωγή τα παραλείπει επίσης.
+    Hide Videos: Τα βίντεο που αποκρύπτετε από το μενού τους δεν εμφανίζονται στα αποτελέσματα αναζήτησης, στις Τάσεις, στα Δημοφιλέστερα και στις προτάσεις. Το Ιστορικό, οι λίστες αναπαραγωγής σας και οι σελίδες καναλιών εξακολουθούν να τα εμφανίζουν.
   Subscription Settings:
     Pin Header While Scrolling: "Διατηρεί τις καρτέλες και τις ομάδες της σελίδας Συνδρομές στο πάνω μέρος κατά την κύλιση. Στα τηλέφωνα κρύβονται όταν κάνετε κύλιση προς τα κάτω."
     Refresh These Feeds Together: "Όταν ανανεώνετε μία από τις επιλεγμένες ροές, οι υπόλοιπες επιλεγμένες ροές ανανεώνονται αμέσως μετά. Οι αυτόματες ανανεώσεις εξακολουθούν να ακολουθούν το διάστημα κάθε ροής."
@@ -3368,6 +3413,8 @@ Storage Startup Error:
   Message: "Ελευθερώστε χώρο στη συσκευή και δοκιμάστε ξανά. Ο συγχρονισμός έχει τεθεί σε παύση μέχρι να φορτωθούν τα δεδομένα σας."
   Web Message: "Αν το OpenTubeX είναι ανοιχτό σε άλλη καρτέλα, κλείστε την και δοκιμάστε ξανά."
   Insecure Web Message: "Το OpenTubeX μπορεί να αποθηκεύει τα δεδομένα σας μόνο όταν ανοίγει μέσω HTTPS ή στο localhost. Ανοίξτε αυτή τη διεύθυνση με https://."
+  Unavailable Web Message: "Το πρόγραμμα περιήγησής σας δεν μπορεί να ανοίξει τον χώρο αποθήκευσής του για αυτόν τον ιστότοπο. Μια κατάρρευση ή διακοπή ρεύματος μπορεί να τον έχει καταστρέψει, ή το πρόγραμμα περιήγησης ίσως αποκλείει εδώ τα δεδομένα ιστοτόπων. Η εκκαθάριση των δεδομένων αυτού του ιστότοπου στο πρόγραμμα περιήγησης επιδιορθώνει τον κατεστραμμένο χώρο αποθήκευσης, αλλά διαγράφει τη βιβλιοθήκη που είναι αποθηκευμένη σε αυτό το πρόγραμμα περιήγησης. Αν έχετε αντίγραφο ασφαλείας ή χρησιμοποιείτε συγχρονισμό, επαναφέρετε στη συνέχεια τη βιβλιοθήκη από αυτό."
+  Details: "Λεπτομέρειες"
   Retry: "Δοκιμή ξανά"
   In Use Title: "Το OpenTubeX είναι ανοιχτό σε άλλη καρτέλα"
   In Use Message: "Το OpenTubeX μπορεί να χρησιμοποιείται μόνο σε μία καρτέλα κάθε φορά. Αν το χρησιμοποιήσετε εδώ, θα κλείσει στην άλλη καρτέλα."
@@ -3440,6 +3487,7 @@ Subscription Groups:
   Groups: Ομάδες
   All: Όλα
   New Group: Νέα ομάδα
+  Add to Group: Προσθήκη σε ομάδα
   Edit Group: Επεξεργασία ομάδας
   Group Name: Όνομα ομάδας
   Create: Δημιουργία
@@ -3725,6 +3773,40 @@ Twitch Chat:
   Sent In: "Στάλθηκε στη συνομιλία του {name}"
   Message Deleted: "Το μήνυμα διαγράφηκε από συντονιστή"
   Chat Cleared: "Ένας συντονιστής εκκαθάρισε τη συνομιλία."
+  Notices:
+    Subscribed: '{name} έκανε συνδρομή επιπέδου {tier}.'
+    Subscribed With Prime: '{name} έκανε συνδρομή με Prime.'
+    Subscription Months: 'Έχει συνδρομή εδώ και {count} μήνες.'
+    Gifted Subscription: '{name} χάρισε μια συνδρομή επιπέδου {tier} σε {recipient}.'
+    Gifting Subscriptions: '{name} χαρίζει {count} συνδρομή επιπέδου {tier} στην κοινότητα. | {name} χαρίζει {count} συνδρομές επιπέδου {tier} στην κοινότητα.'
+    Raid: '{name} κάνει raid με {count} θεατή. | {name} κάνει raid με {count} θεατές.'
+    New Chatter: 'Πρώτη φορά εδώ για {name}. Πείτε γεια!'
+    Watch Streak: '{name} παρακολούθησε {count} μετάδοση στη σειρά. | {name} παρακολούθησε {count} μεταδόσεις στη σειρά.'
+    Bits Badge: '{name} κέρδισε νέο σήμα {count} Bits!'
+    Announcement: 'Ανακοίνωση'
+    Anonymous Gifter: 'Ένας ανώνυμος θεατής'
+    Timed Out: '{name} έλαβε χρονικό αποκλεισμό για {duration}.'
+    Banned: '{name} αποκλείστηκε.'
+  First Message: 'Πρώτο μήνυμα'
+  Highlighted Message: 'Επισημασμένο μήνυμα'
+  Redeemed Reward: 'Εξαργύρωσε: {reward}'
+  Redeemed A Reward: 'Εξαργύρωσε μια ανταμοιβή'
+  Close User Card: 'Κλείσιμο προφίλ'
+  Account Created: 'Ο λογαριασμός δημιουργήθηκε στις {date}'
+  Following Since: 'Ακολουθεί από {date}'
+  Subscribed Months: 'Συνδρομή για {count} μήνα | Συνδρομή για {count} μήνες'
+  Mention: 'Αναφορά'
+  Open Channel: 'Άνοιγμα καναλιού'
+  Messages In This Chat: 'Μηνύματα σε αυτήν τη συνομιλία'
+  No Messages In This Chat: '{name} δεν έχει γράψει σε αυτήν τη συνομιλία από τότε που την ανοίξατε.'
+  Emote Suggestions: 'Προτάσεις emotes'
+  Command Suggestions: 'Προτάσεις εντολών'
+  Commands:
+    Me: 'Αποστολή μηνύματος στο χρώμα του ονόματός σας'
+    Color: 'Αλλαγή του χρώματος του ονόματός σας, π.χ. /color HotPink ή /color #1E90FF'
+  Color Changed: 'Το χρώμα του ονόματός σας είναι πλέον {color}.'
+  Color Failed: 'Δεν ήταν δυνατή η αλλαγή του χρώματος του ονόματός σας: {error}'
+  Characters Left: 'Απομένει {count} χαρακτήρας | Απομένουν {count} χαρακτήρες'
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Αναζήτηση emotes
@@ -3732,6 +3814,7 @@ Emote Picker:
   Subscriber Emote: "{name}, για συνδρομητές επιπέδου {tier}"
   Follower Emote: "{name}, για ακολούθους"
   Search Results: 'Αποτελέσματα αναζήτησης'
+  Frequently Used: 'Συχνά χρησιμοποιούμενα'
 Hashtag:
   Load Error: Δεν ήταν δυνατή η φόρτωση των βίντεο αυτού του hashtag.
 Date Picker:
@@ -3742,3 +3825,8 @@ Date Picker:
   Next Year: Επόμενο έτος
   Today: Σήμερα
   Clear: Εκκαθάριση
+Restart Confirmation:
+  Title: 'Επανεκκίνηση του OpenTubeX;'
+  Message: 'Μια λήψη εκτελείται ακόμη. Επανεκκίνηση του OpenTubeX παρ'' όλα αυτά; | Λήψεις που εκτελούνται ακόμη: {count}. Επανεκκίνηση του OpenTubeX παρ'' όλα αυτά;'
+Video Hidden: Το βίντεο αποκρύφτηκε από την αναζήτηση και τις προτάσεις
+Video Unhidden: Το βίντεο εμφανίζεται ξανά στην αναζήτηση και στις προτάσεις

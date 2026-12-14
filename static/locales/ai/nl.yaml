@@ -39,6 +39,8 @@ Close Confirmation:
   Message: Weet je zeker dat je OpenTubeX wilt afsluiten?
   Quit: Afsluiten
   Never Ask Again: Niet meer vragen
+  Running Downloads Message: 'Er loopt nog een download. Weet je zeker dat je OpenTubeX wilt afsluiten? | Downloads die nog lopen: {count}. Weet je zeker dat je OpenTubeX wilt afsluiten?'
+  Downloads Continue Later: 'Downloads gaan verder waar ze gebleven waren wanneer OpenTubeX weer wordt geopend. Live-opnames stoppen en behouden wat ze al hebben opgenomen.'
 Close Window Confirmation:
   Title: Venster sluiten?
   Message: Dit venster bevat {count} tabbladen. Weet je zeker dat je het wilt sluiten?
@@ -214,6 +216,8 @@ Home Page:
   Empty description: Video's die je start, afspeellijsten die je gebruikt, downloads en herinneringen verschijnen hier.
   All sections hidden: Alle secties zijn verborgen
   All sections hidden description: Pas de startpagina aan om weer een sectie te tonen.
+  Hide subscribed channels: Geabonneerde kanalen verbergen
+  Hide subscribed channels description: Verbergt video’s van kanalen waarop je bent geabonneerd, zodat nieuwe kanalen meer ruimte krijgen.
 Subscriptions:
   Refresh Cancel Failed: "Het vernieuwen kon niet worden geannuleerd. Probeer het opnieuw."
   Channel Errors:
@@ -294,6 +298,17 @@ Subscriptions:
     All Feeds Already Followed: Je volgt alle feeds in dit bestand al.
     YouTube Channels Skipped: YouTube-kanalen zijn overgeslagen. Importeer het bestand onder Gegevens en opslag om je erop te abonneren.
     Feeds Exported: Je RSS-feeds zijn geëxporteerd.
+    Search Feeds: Feeds zoeken
+    No Matching Feeds: Geen feeds komen overeen met je zoekopdracht.
+    Feed Count: 1 feed | {count} feeds
+    Selected Count: '{count} geselecteerd | {count} geselecteerd'
+    Select Feed: '{feed} selecteren'
+    Rename Feed: '{feed} hernoemen'
+    Feed Name: Feednaam
+    Feeds Removed: 1 feed verwijderd. | {count} feeds verwijderd.
+    Sort By:
+      Latest Item Newest: Nieuwste item (nieuwste)
+      Latest Item Oldest: Nieuwste item (oudste)
     Podcasts:
       Open: Podcasts zoeken
       Title: Een podcast vinden
@@ -641,10 +656,12 @@ Settings:
     Blur Thumbnails: Miniaturen vervagen
     Navigation:
       Always Show Navigation Bar: Navigatiebalk altijd tonen wanneer deze onderaan staat
+      Hide Navigation Bar On Scroll: Onderste navigatiebalk verbergen bij omlaag scrollen
       Navigation Bar Labels: Labels van de navigatiebalk wanneer deze onderaan staat
       All Labels: Alle tonen
       Current Page Label: Alleen huidige pagina
       No Labels: Verbergen (compacte balk)
+      Floating Navigation Bar: Zwevende onderste navigatiebalk
       Show Active Subscriptions: Actieve abonnementen in de zijbalk tonen
       Navigation: Navigatie
       Customize Navigation: Navigatie aanpassen
@@ -669,6 +686,7 @@ Settings:
       Loading Tabs: Meerdere tabbladen laden
       Unloading Tabs: Meerdere tabbladen uit het geheugen verwijderen
       Refreshing All Feeds: Veel abonnementen vernieuwen
+      Quitting With Running Downloads: 'Afsluiten of herstarten terwijl er downloads lopen'
     Remember Tab Navigation History: "Terug- en vooruitgeschiedenis van tabbladen onthouden"
     New Tab Position:
       New Tab Position: Nieuwe tabbladen openen
@@ -1649,6 +1667,7 @@ Settings:
       Paid Promotion Badge: Label voor betaalde promotie
       A-B Repeat: A-B-herhaling
       Full Screen Video Title: Videotitel in volledig venster en volledig scherm
+      Subscribed Channels: Video’s van geabonneerde kanalen
     Show Watch Dates: Kijkdatums weergeven
     Minimum Views in Search Results: Minimaal aantal weergaven in zoekresultaten
     Level:
@@ -1658,6 +1677,8 @@ Settings:
       Light: "Licht"
       Strict: "Streng"
       Custom: "Aangepast"
+    Hide Subscribed in Up Next: Video’s van geabonneerde kanalen verbergen bij Volgende
+    Hide Videos: Verborgen video’s
   Data Settings:
     Backup separate profile data: "Deze back-up bevat ook de gegevens van {count} apart profiel, die in dat profiel worden hersteld. | Deze back-up bevat ook de gegevens van {count} aparte profielen, die in die profielen worden hersteld."
     Subscription cache file: "Dit bestand bevat alleen een cache van de video's van je abonnementen, niet de kanalen. Kies in plaats daarvan profiles.db of een export van abonnementen."
@@ -1960,6 +1981,24 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: DeArrow-badge altijd tonen
     Segment Categories: Segmentcategorieën
+    Segment Categories Description: "Kies voor elk soort segment of het automatisch wordt overgeslagen, of er eerst wordt gevraagd of dat het alleen in de voortgangsbalk wordt gemarkeerd, en de kleur ervan."
+    Color Palette: "Kleurenpalet"
+    Color Palettes:
+      Standard: "Standaard"
+      Everforest Dark: "Everforest donker"
+      Everforest Light: "Everforest licht"
+      Solarized: "Solarized"
+    Category Descriptions:
+      sponsor: "Betaalde promoties, betaalde verwijzingen en directe advertenties."
+      self-promotion: "Onbetaalde promoties, zoals voor merchandise van de maker, donaties of andere kanalen."
+      interaction: "Korte herinneringen om te liken, te abonneren of te volgen midden in de inhoud."
+      intro: "Delen zonder inhoud, zoals pauzes, stilstaande beelden of herhalende animaties."
+      outro: "Aftiteling en eindkaarten na de inhoud."
+      recap: "Fragmenten die laten zien wat later in deze video komt of eerdere afleveringen van een serie herhalen."
+      hook: "Ingesproken teasers voor de video, begroetingen en afscheid."
+      music offtopic: "Delen van muziekvideo's zonder muziek die door geen andere categorie worden gedekt."
+      filler: "Uitweidingen en grappen die niet nodig zijn om de hoofdinhoud te volgen."
+      highlight: "Het deel van de video waar de meeste mensen naar zoeken, aangeboden als plek om naartoe te springen."
     Enable SponsorBlock Description: "Slaat sponsorsegmenten, intro's en andere delen van video's over die de SponsorBlock-community heeft gemarkeerd."
     Enable SponsorBlock Submission Description: "Hiermee kun je in de speler segmenten markeren om ze met andere kijkers te delen."
   Return YouTube Dislike Settings:
@@ -2024,6 +2063,8 @@ Settings:
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "reclame, advertenties, sponsors, sponsors overslaan, intro's, outro's, zelfpromotie"
+      Segment Categories: "automatisch overslaan, segmenten overslaan, segmentkleuren, intro's, outro's"
+      Color Palette: "segmentkleuren, kleurenpalet, Catppuccin, Dracula, Everforest, Gruvbox, Solarized"
       UseDeArrowTitles: "clickbait, misleidende titels, sensationele titels"
       UseDeArrowThumbnails: "clickbait, misleidende miniaturen, thumbnails"
     Return YouTube Dislike Settings:
@@ -2628,6 +2669,8 @@ Video:
   Expires: Verloopt {time}
   Muted Duration: 'Gedempt: {duration}'
   Video Title Unavailable: Videotitel niet beschikbaar
+  Hide Video: Video verbergen
+  Unhide Video: Video tonen
 Playlist:
   Jump to Current Video: "Naar huidige video springen"
   Sort Loading Progress: "Video’s laden om te sorteren: {loaded} van {total}"
@@ -3018,6 +3061,8 @@ Tooltips:
     Blocked Items: Verbergen verwijdert video’s, afspeellijsten en kanalen die overeenkomen met de lijsten hieronder. Vervagen toont ze vervaagd totdat je ze onthult. Tonen negeert de lijsten.
     Show Watch Dates: Toont onder bekeken video's in videolijsten wanneer je ze voor het laatst hebt bekeken.
     Minimum Views in Search Results: "Verbergt video's met minder weergaven in de zoekresultaten. Livestreams, aankomende premières en video's zonder aantal weergaven blijven zichtbaar."
+    Hide Subscribed in Up Next: Verbergt video’s van kanalen waarop je bent geabonneerd bij Volgende op de afspeelpagina, inclusief aanbevelingen op het eindscherm en in volledig scherm. Automatisch afspelen slaat ze ook over.
+    Hide Videos: Video’s die je via hun menu verbergt, verschijnen niet in zoekresultaten, trending, populairste en aanbevelingen. De geschiedenis, je afspeellijsten en kanaalpagina’s tonen ze nog wel.
   Subscription Settings:
     Pin Header While Scrolling: "Houdt de tabbladen en groepen van de pagina Abonnementen bovenaan terwijl je scrolt. Op telefoons verdwijnen ze als je omlaag scrolt."
     Refresh These Feeds Together: "Wanneer je een van de aangevinkte feeds vernieuwt, worden de andere aangevinkte feeds direct daarna vernieuwd. Automatische vernieuwingen volgen nog steeds het eigen interval van elke feed."
@@ -3426,6 +3471,8 @@ Storage Startup Error:
   Message: "Maak opslagruimte vrij op het apparaat en probeer het opnieuw. Synchronisatie is gepauzeerd totdat je gegevens zijn geladen."
   Web Message: "Als OpenTubeX in een ander tabblad open is, sluit dat dan en probeer het opnieuw."
   Insecure Web Message: "OpenTubeX kan je gegevens alleen opslaan als het via HTTPS of op localhost wordt geopend. Open dit adres in plaats daarvan met https://."
+  Unavailable Web Message: "Je browser kan zijn opslag voor deze site niet openen. Een crash of stroomstoring kan die hebben beschadigd, of de browser blokkeert hier mogelijk sitegegevens. Het wissen van de gegevens van deze site in je browser herstelt beschadigde opslag, maar verwijdert de bibliotheek die in deze browser is opgeslagen. Als je een back-up hebt of synchronisatie gebruikt, zet de bibliotheek daarna daaruit terug."
+  Details: "Details"
   Retry: "Opnieuw proberen"
   In Use Title: "OpenTubeX is geopend in een ander tabblad"
   In Use Message: "OpenTubeX kan maar in één tabblad tegelijk worden gebruikt. Als je het hier gebruikt, wordt het in het andere tabblad gesloten."
@@ -3498,6 +3545,7 @@ Subscription Groups:
   Groups: Groepen
   All: Alles
   New Group: Nieuwe groep
+  Add to Group: Toevoegen aan groep
   Edit Group: Groep bewerken
   Group Name: Groepsnaam
   Create: Aanmaken
@@ -3783,6 +3831,40 @@ Twitch Chat:
   Sent In: "Verzonden in de chat van {name}"
   Message Deleted: "Bericht verwijderd door een moderator"
   Chat Cleared: "Een moderator heeft de chat gewist."
+  Notices:
+    Subscribed: "{name} heeft een abonnement van niveau {tier} genomen."
+    Subscribed With Prime: "{name} heeft zich met Prime geabonneerd."
+    Subscription Months: "Al {count} maanden geabonneerd."
+    Gifted Subscription: "{name} heeft {recipient} een abonnement van niveau {tier} cadeau gedaan."
+    Gifting Subscriptions: "{name} geeft {count} abonnement van niveau {tier} weg aan de community. | {name} geeft {count} abonnementen van niveau {tier} weg aan de community."
+    Raid: "{name} raidt met {count} kijker. | {name} raidt met {count} kijkers."
+    New Chatter: "{name} is hier nieuw. Zeg hallo!"
+    Watch Streak: "{name} heeft {count} stream op rij gekeken. | {name} heeft {count} streams op rij gekeken."
+    Bits Badge: "{name} heeft een nieuwe badge voor {count} Bits verdiend!"
+    Announcement: "Aankondiging"
+    Anonymous Gifter: "Een anonieme kijker"
+    Timed Out: "{name} heeft een time-out van {duration} gekregen."
+    Banned: "{name} is verbannen."
+  First Message: "Eerste bericht"
+  Highlighted Message: "Gemarkeerd bericht"
+  Redeemed Reward: "{reward} ingewisseld"
+  Redeemed A Reward: "Beloning ingewisseld"
+  Close User Card: "Profiel sluiten"
+  Account Created: "Account aangemaakt op {date}"
+  Following Since: "Volgt sinds {date}"
+  Subscribed Months: "{count} maand geabonneerd | {count} maanden geabonneerd"
+  Mention: "Vermelden"
+  Open Channel: "Kanaal openen"
+  Messages In This Chat: "Berichten in deze chat"
+  No Messages In This Chat: "{name} heeft niets in deze chat geschreven sinds je hem hebt geopend."
+  Emote Suggestions: "Emote-suggesties"
+  Command Suggestions: "Opdrachtsuggesties"
+  Commands:
+    Me: "Je bericht verzenden in de kleur van je naam"
+    Color: "De kleur van je naam wijzigen, bijvoorbeeld /color HotPink of /color #1E90FF"
+  Color Changed: "Je naam heeft nu de kleur {color}."
+  Color Failed: "Kan de kleur van je naam niet wijzigen: {error}"
+  Characters Left: "Nog {count} teken | Nog {count} tekens"
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Emotes zoeken
@@ -3790,6 +3872,7 @@ Emote Picker:
   Subscriber Emote: "{name}, voor abonnees van niveau {tier}"
   Follower Emote: "{name}, voor volgers"
   Search Results: 'Zoekresultaten'
+  Frequently Used: "Vaak gebruikt"
 Hashtag:
   Load Error: De video’s van deze hashtag kunnen niet worden geladen.
 Date Picker:
@@ -3800,3 +3883,8 @@ Date Picker:
   Next Year: Volgend jaar
   Today: Vandaag
   Clear: Wissen
+Restart Confirmation:
+  Title: 'OpenTubeX herstarten?'
+  Message: 'Er loopt nog een download. OpenTubeX toch herstarten? | Downloads die nog lopen: {count}. OpenTubeX toch herstarten?'
+Video Hidden: Video verborgen in zoekresultaten en aanbevelingen
+Video Unhidden: Video weer zichtbaar in zoekresultaten en aanbevelingen

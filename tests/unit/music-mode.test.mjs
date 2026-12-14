@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import vm from 'node:vm'
+import { channelPreferences } from '../helpers/channel-preferences.mjs'
 
 const source = readFileSync(new URL('../../src/renderer/views/Watch/Watch.js', import.meta.url), 'utf8')
 function watchMethod(name, globals = {}) {
@@ -10,7 +11,7 @@ function watchMethod(name, globals = {}) {
   return vm.runInNewContext(`({ ${source.slice(start, end)}\n} })`, globals)
 }
 const { startTimeSeconds } = watchMethod('startTimeSeconds:')
-const { initializePlaybackRate } = watchMethod('initializePlaybackRate()')
+const { initializePlaybackRate } = watchMethod('initializePlaybackRate()', { getSavedChannelPreference: channelPreferences.getSavedChannelPreference })
 const view = {
   isLoading: false,
   isLive: false,
@@ -76,13 +77,13 @@ test('music mode overrides global, channel, and recovery speeds without changing
     musicMode: true,
     channelId: 'channel',
     isMusicVideo: false,
-    sabrReloadState: { playbackRate: 3 },
+    playerHandoffState: { playbackRate: 3 },
     $store: { getters: settings },
   }
   initializePlaybackRate.call(watch)
   assert.equal(watch.currentPlaybackRate, 1)
   watch.musicMode = false
-  watch.sabrReloadState = null
+  watch.playerHandoffState = null
   initializePlaybackRate.call(watch)
   assert.equal(watch.currentPlaybackRate, 2.5)
   settings.getEnableChannelSettings = false

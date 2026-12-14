@@ -39,6 +39,8 @@ Close Confirmation:
   Message: Ziur OpenTubeX aplikaziotik irten nahi duzula?
   Quit: Irten
   Never Ask Again: Ez galdetu berriro
+  Running Downloads Message: 'Deskarga bat abian dago oraindik. Ziur OpenTubeX-etik irten nahi duzula? | Oraindik abian dauden deskargak: {count}. Ziur OpenTubeX-etik irten nahi duzula?'
+  Downloads Continue Later: 'Deskargek gelditu ziren tokitik jarraituko dute OpenTubeX berriro irekitzean. Zuzeneko grabazioak gelditu egiten dira eta grabatutakoa gordetzen dute.'
 Close Window Confirmation:
   Title: Leihoa itxi?
   Message: Leiho honek {count} fitxa ditu. Ziur itxi nahi duzula?
@@ -214,6 +216,8 @@ Home Page:
   Empty description: Hasten dituzun bideoak, erabiltzen dituzun erreprodukzio-zerrendak, deskargak eta gogorarazpenak hemen agertuko dira.
   All sections hidden: Atal guztiak ezkutatuta daude
   All sections hidden description: Pertsonalizatu hasiera atal bat berriro erakusteko.
+  Hide subscribed channels: Ezkutatu harpidetutako kanalak
+  Hide subscribed channels description: Harpidetuta zauden kanaletako bideoak ezkutatzen ditu, kanal berriek leku gehiago izan dezaten.
 Subscriptions:
   Refresh Cancel Failed: "Ezin izan da freskatzea bertan behera utzi. Saiatu berriro."
   Channel Errors:
@@ -292,6 +296,17 @@ Subscriptions:
     All Feeds Already Followed: Dagoeneko fitxategi honetako jario guztiak jarraitzen dituzu.
     YouTube Channels Skipped: YouTube kanalak saltatu egin dira. Haietara harpidetzeko, inportatu fitxategia Datuak eta biltegiratzea atalean.
     Feeds Exported: Zure RSS jarioak esportatu dira.
+    Search Feeds: Bilatu jarioak
+    No Matching Feeds: Ez dago zure bilaketarekin bat datorren jariorik.
+    Feed Count: Jario 1 | {count} jario
+    Selected Count: '{count} hautatuta | {count} hautatuta'
+    Select Feed: Hautatu {feed}
+    Rename Feed: Aldatu {feed} izena
+    Feed Name: Jarioaren izena
+    Feeds Removed: Jario 1 kendu da. | {count} jario kendu dira.
+    Sort By:
+      Latest Item Newest: Elementu berriena (berriena)
+      Latest Item Oldest: Elementu berriena (zaharrena)
     Podcasts:
       Open: Bilatu podcastak
       Title: Aurkitu podcast bat
@@ -636,10 +651,12 @@ Settings:
     Blur Thumbnails: Lausotu koadro txikiak
     Navigation:
       Always Show Navigation Bar: Erakutsi beti nabigazio-barra behealdean dagoenean
+      Hide Navigation Bar On Scroll: Ezkutatu beheko nabigazio-barra behera korritzean
       Navigation Bar Labels: Nabigazio-barraren etiketak behealdean dagoenean
       All Labels: Erakutsi guztiak
       Current Page Label: Uneko orria soilik
       No Labels: Ezkutatu (barra trinkoa)
+      Floating Navigation Bar: Beheko nabigazio-barra flotatzailea
       Show Active Subscriptions: Erakutsi harpidetza aktiboak alboko barran
       Navigation: Nabigazioa
       Customize Navigation: Pertsonalizatu nabigazioa
@@ -664,6 +681,7 @@ Settings:
       Loading Tabs: Hainbat fitxa kargatzea
       Unloading Tabs: Hainbat fitxa memoriatik kentzea
       Refreshing All Feeds: Harpidetza asko freskatzea
+      Quitting With Running Downloads: 'Irtetea edo berrabiaraztea deskargak abian daudenean'
     Remember Tab Navigation History: "Gogoratu fitxen atzera eta aurrera historia"
     New Tab Position:
       New Tab Position: Ireki fitxa berriak
@@ -1631,6 +1649,7 @@ Settings:
       Paid Promotion Badge: Ordainpeko sustapenaren bereizgarria
       A-B Repeat: A-B errepikapena
       Full Screen Video Title: Bideoaren izenburua leiho osoan eta pantaila osoan
+      Subscribed Channels: Harpidetutako kanaletako bideoak
     Show Watch Dates: Erakutsi ikusteko datak
     Minimum Views in Search Results: Gutxieneko ikustaldiak bilaketa-emaitzetan
     Level:
@@ -1640,6 +1659,8 @@ Settings:
       Light: "Arina"
       Strict: "Zorrotza"
       Custom: "Pertsonalizatua"
+    Hide Subscribed in Up Next: Ezkutatu harpidetutako kanaletako bideoak Hurrengoa atalean
+    Hide Videos: Ezkutatutako bideoak
   Data Settings:
     Backup separate profile data: "Babeskopia honek {count} profil bereizien datuak ere badauzka, eta profil horretan leheneratzen dira. | Babeskopia honek {count} profil bereizien datuak ere badauzka, eta profil horietan leheneratzen dira."
     Subscription cache file: "Fitxategi honek zure harpidetzetako bideoak soilik gordetzen ditu cachean, ez kanalak. Aukeratu profiles.db edo harpidetzen esportazio bat."
@@ -1929,6 +1950,24 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Erakutsi beti DeArrow bereizgarria
     Segment Categories: Segmentu-kategoriak
+    Segment Categories Description: "Aukeratu segmentu mota bakoitzerako automatikoki saltatu, lehenik galdetu edo aurrerapen-barran soilik markatu behar den, eta haren kolorea."
+    Color Palette: "Kolore-paleta"
+    Color Palettes:
+      Standard: "Estandarra"
+      Everforest Dark: "Everforest iluna"
+      Everforest Light: "Everforest argia"
+      Solarized: "Solarized"
+    Category Descriptions:
+      sponsor: "Ordaindutako sustapenak, ordaindutako erreferentziak eta iragarki zuzenak."
+      self-promotion: "Ordaindu gabeko sustapenak, hala nola sortzailearen produktuenak, dohaintzenak edo beste kanal batzuenak."
+      interaction: "Edukiaren erdian gustuko egiteko, harpidetzeko edo jarraitzeko oroigarri laburrak."
+      intro: "Edukirik gabeko zatiak, hala nola etenaldiak, irudi finkoak edo errepikatzen diren animazioak."
+      outro: "Kredituak eta amaierako txartelak edukiaren ondoren."
+      recap: "Bideo honetan geroago zer datorren erakusten duten edo serie bateko aurreko atalak errepikatzen dituzten klipak."
+      hook: "Bideoaren aurrerapen kontatuak, agurrak eta azken agurrak."
+      music offtopic: "Beste kategoriarik estaltzen ez dituen musika-bideoetako musikarik gabeko zatiak."
+      filler: "Eduki nagusia jarraitzeko beharrezkoak ez diren gai-aldaketak eta txisteak."
+      highlight: "Jende gehienak bilatzen duen bideoaren zatia, jauzi egiteko leku gisa eskainia."
     Enable SponsorBlock Description: "SponsorBlock komunitateak markatutako babesle-segmentuak, sarrerak eta bideoetako beste zati batzuk saltatzen ditu."
     Enable SponsorBlock Submission Description: "Erreproduzitzailean segmentuak markatzeko aukera ematen dizu, beste ikusle batzuekin partekatzeko."
   Return YouTube Dislike Settings:
@@ -1988,6 +2027,8 @@ Settings:
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "iragarkiak, publizitatea, babesleak, saltatu babesleak, sarrerak, amaierak, autopromozioa"
+      Segment Categories: "saltatze automatikoa, saltatu segmentuak, segmentuen koloreak, sarrerak, amaierak"
+      Color Palette: "segmentuen koloreak, paleta, Catppuccin, Dracula, Everforest, Gruvbox, Solarized"
       UseDeArrowTitles: "clickbait, klik-amua, izenburu engainagarriak"
       UseDeArrowThumbnails: "clickbait, klik-amua, miniatura engainagarriak"
     Return YouTube Dislike Settings:
@@ -2572,6 +2613,8 @@ Video:
   Expires: '{time} iraungiko da'
   Muted Duration: 'Isilarazita: {duration}'
   Video Title Unavailable: Bideoaren izenburua ez dago erabilgarri
+  Hide Video: Ezkutatu bideoa
+  Unhide Video: Erakutsi bideoa
 Playlist:
   Jump to Current Video: "Joan uneko bideora"
   Sort Loading Progress: "Ordenatzeko bideoak kargatzen: {loaded}/{total}"
@@ -2960,6 +3003,8 @@ Tooltips:
     Blocked Items: Ezkutatu aukerak behean dauden zerrendekin bat datozen bideoak, erreprodukzio-zerrendak eta kanalak kentzen ditu. Lausotu aukerak lausotuta erakusten ditu agerian jarri arte. Erakutsi aukerak zerrendei ez die jaramonik egiten.
     Show Watch Dates: Bideo-zerrendetan ikusitako bideoen azpian azkenekoz noiz ikusi zenituen erakusten du.
     Minimum Views in Search Results: "Ikustaldi gutxiago dituzten bideoak ezkutatzen ditu bilaketa-emaitzetatik. Zuzeneko emanaldiak, datozen estreinaldiak eta ikustaldi-kopururik gabeko bideoak ikusgai geratzen dira."
+    Hide Subscribed in Up Next: Harpidetuta zauden kanaletako bideoak ezkutatzen ditu ikusteko orriko Hurrengoa ataletik, amaierako pantailako eta pantaila osoko gomendioak barne. Erreprodukzio automatikoak ere saltatu egiten ditu.
+    Hide Videos: Menutik ezkutatzen dituzun bideoak ez dira agertzen bilaketa-emaitzetan, Joeretan, Ikusienetan eta gomendioetan. Historiak, zure erreprodukzio-zerrendek eta kanalen orriek erakusten jarraitzen dute.
   Subscription Settings:
     Pin Header While Scrolling: "Harpidetzak orriaren fitxak eta taldeak goialdean mantentzen ditu korritzen duzun bitartean. Telefonoetan, behera korritzean ezkutatzen dira."
     Refresh These Feeds Together: "Markatutako jarioetako bat freskatzean, markatutako beste jarioak berehala freskatzen dira haren ondoren. Freskatze automatikoek jario bakoitzaren tartea jarraitzen dute."
@@ -3358,6 +3403,8 @@ Storage Startup Error:
   Message: "Askatu biltegiratze-lekua gailuan eta saiatu berriro. Sinkronizazioa etenda dago zure datuak kargatu arte."
   Web Message: "OpenTubeX beste fitxa batean irekita badago, itxi eta saiatu berriro."
   Insecure Web Message: "OpenTubeX-ek zure datuak HTTPS bidez edo localhost-en irekitzen denean bakarrik gorde ditzake. Ireki helbide hau https:// erabiliz."
+  Unavailable Web Message: "Arakatzaileak ezin du gune honetarako biltegiratzea ireki. Huts batek edo argindar-etete batek kaltetu dezake, edo baliteke arakatzaileak hemen guneen datuak blokeatzea. Gune honen datuak arakatzailean garbitzeak kaltetutako biltegiratzea konpontzen du, baina arakatzaile honetan gordetako liburutegia ezabatzen du. Babeskopia baduzu edo sinkronizazioa erabiltzen baduzu, leheneratu liburutegia handik ondoren."
+  Details: "Xehetasunak"
   Retry: "Saiatu berriro"
   In Use Title: "OpenTubeX beste fitxa batean irekita dago"
   In Use Message: "OpenTubeX fitxa bakarrean erabil daiteke aldi berean. Hemen erabiltzen baduzu, beste fitxan itxiko da."
@@ -3435,6 +3482,7 @@ Subscription Groups:
   Groups: Taldeak
   All: Guztiak
   New Group: Talde berria
+  Add to Group: Gehitu taldera
   Edit Group: Editatu taldea
   Group Name: Taldearen izena
   Create: Sortu
@@ -3720,6 +3768,40 @@ Twitch Chat:
   Sent In: "{name} kanalaren txatean bidalia"
   Message Deleted: "Moderatzaile batek ezabatutako mezua"
   Chat Cleared: "Moderatzaile batek txata garbitu du."
+  Notices:
+    Subscribed: '{name}(e)k {tier}. mailako harpidetza egin du.'
+    Subscribed With Prime: '{name}(e)k Primerekin harpidetza egin du.'
+    Subscription Months: '{count} hilabete daramatza harpidetuta.'
+    Gifted Subscription: '{name}(e)k {tier}. mailako harpidetza bat oparitu dio {recipient}(r)i.'
+    Gifting Subscriptions: '{name}(e)k {tier}. mailako {count} harpidetza oparitzen dio komunitateari. | {name}(e)k {tier}. mailako {count} harpidetza oparitzen dizkio komunitateari.'
+    Raid: '{name}(e)k raid bat egiten du {count} ikuslerekin. | {name}(e)k raid bat egiten du {count} ikuslerekin.'
+    New Chatter: '{name} berria da hemen. Agurtu!'
+    Watch Streak: '{name}(e)k {count} zuzeneko ikusi du jarraian. | {name}(e)k {count} zuzeneko ikusi ditu jarraian.'
+    Bits Badge: '{name}(e)k {count} Bitseko intsignia berri bat lortu du!'
+    Announcement: 'Iragarpena'
+    Anonymous Gifter: 'Ikusle anonimo bat'
+    Timed Out: '{name} aldi baterako kanporatu dute ({duration}).'
+    Banned: '{name} debekatu dute.'
+  First Message: 'Lehen mezua'
+  Highlighted Message: 'Nabarmendutako mezua'
+  Redeemed Reward: '{reward} trukatu du'
+  Redeemed A Reward: 'Sari bat trukatu du'
+  Close User Card: 'Itxi profila'
+  Account Created: 'Kontua sortua: {date}'
+  Following Since: 'Jarraitzen {date} geroztik'
+  Subscribed Months: '{count} hilabetez harpidetuta | {count} hilabetez harpidetuta'
+  Mention: 'Aipatu'
+  Open Channel: 'Ireki kanala'
+  Messages In This Chat: 'Txat honetako mezuak'
+  No Messages In This Chat: '{name}(e)k ez du ezer idatzi txat honetan ireki zenuenetik.'
+  Emote Suggestions: 'Emote-iradokizunak'
+  Command Suggestions: 'Komando-iradokizunak'
+  Commands:
+    Me: 'Bidali mezua zure izenaren kolorean'
+    Color: 'Aldatu zure izenaren kolorea, adibidez /color HotPink edo /color #1E90FF'
+  Color Changed: 'Zure izenaren kolorea {color} da orain.'
+  Color Failed: 'Ezin izan da zure izenaren kolorea aldatu: {error}'
+  Characters Left: '{count} karaktere geratzen da | {count} karaktere geratzen dira'
 Emote Picker:
   Emotes: Emoteak
   Search Emotes: Bilatu emoteak
@@ -3727,6 +3809,7 @@ Emote Picker:
   Subscriber Emote: "{name}, {tier}. mailako harpidedunentzat"
   Follower Emote: "{name}, jarraitzaileentzat"
   Search Results: 'Bilaketaren emaitzak'
+  Frequently Used: 'Maiz erabiliak'
 Hashtag:
   Load Error: Ezin izan dira traola honetako bideoak kargatu.
 Date Picker:
@@ -3737,3 +3820,8 @@ Date Picker:
   Next Year: Hurrengo urtea
   Today: Gaur
   Clear: Garbitu
+Restart Confirmation:
+  Title: 'OpenTubeX berrabiarazi?'
+  Message: 'Deskarga bat abian dago oraindik. OpenTubeX berrabiarazi hala ere? | Oraindik abian dauden deskargak: {count}. OpenTubeX berrabiarazi hala ere?'
+Video Hidden: Bideoa bilaketatik eta gomendioetatik ezkutatu da
+Video Unhidden: Bideoa berriro erakusten da bilaketan eta gomendioetan

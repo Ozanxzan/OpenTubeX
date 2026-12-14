@@ -39,6 +39,8 @@ Close Confirmation:
   Message: Segur que voleu sortir de l'OpenTubeX?
   Quit: Surt
   Never Ask Again: No ho tornis a preguntar
+  Running Downloads Message: 'Encara hi ha una baixada en curs. Segur que voleu sortir d''OpenTubeX? | Baixades encara en curs: {count}. Segur que voleu sortir d''OpenTubeX? | Baixades encara en curs: {count}. Segur que voleu sortir d''OpenTubeX?'
+  Downloads Continue Later: 'Les baixades continuen des d''on s''han aturat quan OpenTubeX es torna a obrir. Els enregistraments en directe s''aturen i conserven el que han enregistrat.'
 Close Window Confirmation:
   Title: Voleu tancar la finestra?
   Message: Aquesta finestra conté {count} pestanya. Segur que la voleu tancar? | Aquesta finestra conté {count} pestanyes. Segur que la voleu tancar?
@@ -254,6 +256,8 @@ Home Page:
   Empty description: Aquí apareixeran els vídeos que comenceu, les llistes de reproducció que utilitzeu, les baixades i els recordatoris.
   All sections hidden: Totes les seccions estan ocultes
   All sections hidden description: Personalitzeu l'inici per tornar a mostrar una secció.
+  Hide subscribed channels: Oculta els canals subscrits
+  Hide subscribed channels description: Oculta els vídeos dels canals als quals esteu subscrit, perquè els canals nous tinguin més espai.
 Subscriptions:
   Refresh Cancel Failed: "No s'ha pogut cancel·lar l'actualització. Torneu-ho a provar."
   Channel Errors:
@@ -340,6 +344,17 @@ Subscriptions:
     All Feeds Already Followed: Ja segueixes tots els canals d'aquest fitxer.
     YouTube Channels Skipped: S'han omès els canals de YouTube. Per subscriure-t'hi, importa el fitxer a Dades i emmagatzematge.
     Feeds Exported: S'han exportat els teus canals RSS.
+    Search Feeds: Cerca canals
+    No Matching Feeds: Cap canal coincideix amb la teva cerca.
+    Feed Count: 1 canal | {count} de canals | {count} canals
+    Selected Count: '{count} seleccionat | {count} de seleccionats | {count} seleccionats'
+    Select Feed: Selecciona {feed}
+    Rename Feed: Canvia el nom de {feed}
+    Feed Name: Nom del canal
+    Feeds Removed: S'ha eliminat 1 canal. | S'han eliminat {count} de canals. | S'han eliminat {count} canals.
+    Sort By:
+      Latest Item Newest: Últim element (més recent)
+      Latest Item Oldest: Últim element (més antic)
     Podcasts:
       Open: Cerca pòdcasts
       Title: Troba un pòdcast
@@ -781,10 +796,12 @@ Settings:
     Blur Thumbnails: Difumina les miniatures
     Navigation:
       Always Show Navigation Bar: Mostra sempre la barra de navegació quan és a la part inferior
+      Hide Navigation Bar On Scroll: Amaga la barra de navegació inferior en desplaçar-se cap avall
       Navigation Bar Labels: Etiquetes de la barra de navegació quan és a la part inferior
       All Labels: Mostra-les totes
       Current Page Label: Només la pàgina actual
       No Labels: Amaga-les (barra compacta)
+      Floating Navigation Bar: Barra de navegació inferior flotant
       Show Active Subscriptions: Mostra les subscripcions actives a la barra lateral
       Navigation: Navegació
       Customize Navigation: Personalitza la navegació
@@ -809,6 +826,7 @@ Settings:
       Loading Tabs: Carregar diverses pestanyes
       Unloading Tabs: Descarregar diverses pestanyes
       Refreshing All Feeds: Actualitzar moltes subscripcions
+      Quitting With Running Downloads: 'Sortir o reiniciar amb baixades en curs'
     Open Deep Links In New Window: Obre en una finestra nova els URL passats a l'OpenTubeX
     Remember Tab Navigation History: "Recorda l'historial d'enrere i endavant de les pestanyes"
     Auto Load Next Page:
@@ -1947,6 +1965,7 @@ Settings:
       Paid Promotion Badge: Insígnia de promoció de pagament
       A-B Repeat: Repetició A-B
       Full Screen Video Title: Títol del vídeo a finestra completa i pantalla completa
+      Subscribed Channels: Vídeos de canals subscrits
     Show Watch Dates: Mostra les dates de visualització
     Minimum Views in Search Results: Visualitzacions mínimes als resultats de cerca
     Level:
@@ -1956,6 +1975,8 @@ Settings:
       Light: "Lleuger"
       Strict: "Estricte"
       Custom: "Personalitzat"
+    Hide Subscribed in Up Next: Oculta els vídeos de canals subscrits a A continuació
+    Hide Videos: Vídeos ocults
   Data Settings:
     Backup separate profile data: "Aquesta còpia de seguretat també conté les dades de {count} perfil separat, que es restaura en aquest perfil. | Aquesta còpia de seguretat també conté les dades de {count} de perfils separats, que es restauren en aquests perfils. | Aquesta còpia de seguretat també conté les dades de {count} perfils separats, que es restauren en aquests perfils."
     Subscription cache file: "Aquest fitxer només desa a la memòria cau els vídeos de les teves subscripcions, no els canals. Tria profiles.db o una exportació de subscripcions."
@@ -2272,7 +2293,7 @@ Settings:
     Skip Options:
       Skip Option: Opció d'omissió
       Auto Skip: Omet automàticament
-      Show In Seek Bar: Mostra a la barra de cerca
+      Show In Seek Bar: Mostra a la barra de progrés
       Prompt To Skip: Pregunta abans d'ometre
       Do Nothing: No facis res
     Category Color: Color de la categoria
@@ -2280,6 +2301,24 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Mostra sempre la insígnia de DeArrow
     Segment Categories: Categories de segments
+    Segment Categories Description: "Trieu per a cada tipus de segment si s'omet automàticament, si es pregunta abans o si només es marca a la barra de progrés, i el seu color."
+    Color Palette: "Paleta de colors"
+    Color Palettes:
+      Standard: "Estàndard"
+      Everforest Dark: "Everforest fosc"
+      Everforest Light: "Everforest clar"
+      Solarized: "Solarized"
+    Category Descriptions:
+      sponsor: "Promocions pagades, referències pagades i anuncis directes."
+      self-promotion: "Promocions no pagades, com ara del marxandatge del creador, donacions o altres canals."
+      interaction: "Recordatoris breus per fer m'agrada, subscriure's o seguir enmig del contingut."
+      intro: "Parts sense contingut, com ara pauses, imatges estàtiques o animacions que es repeteixen."
+      outro: "Crèdits i pantalles finals després del contingut."
+      recap: "Clips que mostren què passarà més endavant en aquest vídeo o que repeteixen episodis anteriors d'una sèrie."
+      hook: "Avançaments narrats del vídeo, salutacions i comiats."
+      music offtopic: "Parts de vídeos musicals sense música que no cobreix cap altra categoria."
+      filler: "Digressions i acudits que no calen per seguir el contingut principal."
+      highlight: "La part del vídeo que busca la majoria de la gent, oferta com a punt on saltar."
     Enable SponsorBlock Description: "Salta els segments de patrocini, les introduccions i altres parts dels vídeos que la comunitat de SponsorBlock ha marcat."
     Enable SponsorBlock Submission Description: "Us permet marcar segments al reproductor per compartir-los amb altres espectadors."
   Return YouTube Dislike Settings:
@@ -2362,6 +2401,8 @@ Settings:
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "anuncis, publicitat, patrocinadors, saltar patrocinis, introduccions, finals, autopromoció"
+      Segment Categories: "omissió automàtica, saltar segments, colors dels segments, introduccions, finals"
+      Color Palette: "colors dels segments, paleta, Catppuccin, Dracula, Everforest, Gruvbox, Solarized"
       UseDeArrowTitles: "clickbait, esquer de clics, títols enganyosos"
       UseDeArrowThumbnails: "clickbait, esquer de clics, miniatures enganyoses"
     Return YouTube Dislike Settings:
@@ -3067,6 +3108,8 @@ Video:
   Expires: Caduca {time}
   Muted Duration: 'Silenciat: {duration}'
   Video Title Unavailable: El títol del vídeo no està disponible
+  Hide Video: Oculta el vídeo
+  Unhide Video: Mostra el vídeo
 Playlist:
   Jump to Current Video: "Salta al vídeo actual"
   Sort Loading Progress: "S’estan carregant els vídeos per ordenar: {loaded} de {total}"
@@ -3524,6 +3567,8 @@ Tooltips:
     Hide Videos on Watch: Oculta els vídeos vistos de les pestanyes Vídeos, Vídeos curts i En directe de les pàgines de subscripcions i canals. No afecta la pestanya Inici de les pàgines dels canals
     Show Watch Dates: Mostra sota els vídeos visualitzats de les llistes de vídeos quan els vau veure per última vegada.
     Minimum Views in Search Results: "Amaga dels resultats de cerca els vídeos amb menys visualitzacions. Les emissions en directe, les properes estrenes i els vídeos sense recompte de visualitzacions continuen visibles."
+    Hide Subscribed in Up Next: Oculta els vídeos dels canals als quals esteu subscrit a A continuació de la pàgina de reproducció, incloses les recomanacions de la pantalla final i de pantalla completa. La reproducció automàtica també se’ls salta.
+    Hide Videos: Els vídeos que oculteu des del seu menú no apareixen als resultats de la cerca, a Tendències, a Més populars ni a les recomanacions. L’historial, les vostres llistes de reproducció i les pàgines dels canals els continuen mostrant.
   Subscription Settings:
     Pin Header While Scrolling: "Manté les pestanyes i els grups de la pàgina de Subscripcions a la part superior mentre et desplaces. Als telèfons, s'amaguen quan et desplaces cap avall."
     Refresh These Feeds Together: "Quan actualitzes un dels canals marcats, els altres canals marcats s'actualitzen just després. Les actualitzacions automàtiques continuen seguint l'interval de cada canal."
@@ -4004,6 +4049,8 @@ Storage Startup Error:
   Message: "Allibereu espai al dispositiu i torneu-ho a provar. La sincronització està en pausa fins que es carreguin les dades."
   Web Message: "Si OpenTubeX està obert en una altra pestanya, tanqueu-la i torneu-ho a provar."
   Insecure Web Message: "OpenTubeX només pot desar les vostres dades quan s'obre per HTTPS o a localhost. Obriu aquesta adreça amb https://."
+  Unavailable Web Message: "El navegador no pot obrir el seu emmagatzematge per a aquest lloc. Una fallada o un tall de corrent el poden haver malmès, o potser el navegador bloqueja aquí les dades dels llocs. Esborrar les dades d'aquest lloc al navegador repara l'emmagatzematge malmès, però elimina la biblioteca desada en aquest navegador. Si teniu una còpia de seguretat o feu servir la sincronització, restaureu-hi la biblioteca després."
+  Details: "Detalls"
   Retry: "Torna-ho a provar"
   In Use Title: "OpenTubeX està obert en una altra pestanya"
   In Use Message: "OpenTubeX només es pot utilitzar en una pestanya alhora. Si l'utilitzeu aquí, es tancarà a l'altra pestanya."
@@ -4076,6 +4123,7 @@ Subscription Groups:
   Groups: Grups
   All: Tots
   New Group: Grup nou
+  Add to Group: Afegeix a un grup
   Edit Group: Edita el grup
   Group Name: Nom del grup
   Create: Crea
@@ -4357,6 +4405,40 @@ Twitch Chat:
   Sent In: "Enviat al xat de {name}"
   Message Deleted: "Missatge eliminat per un moderador"
   Chat Cleared: "Un moderador ha buidat el xat."
+  Notices:
+    Subscribed: '{name} s''ha subscrit amb el nivell {tier}.'
+    Subscribed With Prime: '{name} s''ha subscrit amb Prime.'
+    Subscription Months: 'Porta {count} de mesos de subscripció. | Porta {count} mesos de subscripció.'
+    Gifted Subscription: '{name} ha regalat una subscripció de nivell {tier} a {recipient}.'
+    Gifting Subscriptions: '{name} regala {count} subscripció de nivell {tier} a la comunitat. | {name} regala {count} de subscripcions de nivell {tier} a la comunitat. | {name} regala {count} subscripcions de nivell {tier} a la comunitat.'
+    Raid: '{name} fa un raid amb {count} espectador. | {name} fa un raid amb {count} d''espectadors. | {name} fa un raid amb {count} espectadors.'
+    New Chatter: 'És el primer cop de {name} per aquí. Saluda!'
+    Watch Streak: '{name} ha vist {count} directe seguit. | {name} ha vist {count} de directes seguits. | {name} ha vist {count} directes seguits.'
+    Bits Badge: '{name} ha aconseguit una nova insígnia de {count} Bits!'
+    Announcement: 'Anunci'
+    Anonymous Gifter: 'Un espectador anònim'
+    Timed Out: 'S''ha expulsat temporalment {name} durant {duration}.'
+    Banned: 'S''ha bandejat {name}.'
+  First Message: 'Primer missatge'
+  Highlighted Message: 'Missatge destacat'
+  Redeemed Reward: 'Ha bescanviat {reward}'
+  Redeemed A Reward: 'Ha bescanviat una recompensa'
+  Close User Card: 'Tanca el perfil'
+  Account Created: 'Compte creat el {date}'
+  Following Since: 'Segueix des del {date}'
+  Subscribed Months: 'Subscripció de {count} mes | Subscripció de {count} de mesos | Subscripció de {count} mesos'
+  Mention: 'Menciona'
+  Open Channel: 'Obre el canal'
+  Messages In This Chat: 'Missatges en aquest xat'
+  No Messages In This Chat: '{name} no ha escrit en aquest xat des que l''has obert.'
+  Emote Suggestions: 'Suggeriments d''emotes'
+  Command Suggestions: 'Suggeriments d''ordres'
+  Commands:
+    Me: 'Envia el missatge amb el color del teu nom'
+    Color: 'Canvia el color del teu nom, per exemple /color HotPink o /color #1E90FF'
+  Color Changed: 'El color del teu nom ara és {color}.'
+  Color Failed: 'No s''ha pogut canviar el color del teu nom: {error}'
+  Characters Left: 'Queda {count} caràcter | Queden {count} de caràcters | Queden {count} caràcters'
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Cerca emotes
@@ -4364,6 +4446,7 @@ Emote Picker:
   Subscriber Emote: "{name}, per a subscriptors de nivell {tier}"
   Follower Emote: "{name}, per a seguidors"
   Search Results: 'Resultats de la cerca'
+  Frequently Used: 'Usats sovint'
 Date Picker:
   Choose Month: Tria el mes i l’any
   Previous Month: Mes anterior
@@ -4372,3 +4455,8 @@ Date Picker:
   Next Year: Any següent
   Today: Avui
   Clear: Esborra
+Restart Confirmation:
+  Title: 'Voleu reiniciar OpenTubeX?'
+  Message: 'Encara hi ha una baixada en curs. Voleu reiniciar OpenTubeX igualment? | Baixades encara en curs: {count}. Voleu reiniciar OpenTubeX igualment? | Baixades encara en curs: {count}. Voleu reiniciar OpenTubeX igualment?'
+Video Hidden: S’ha ocultat el vídeo de la cerca i les recomanacions
+Video Unhidden: El vídeo torna a aparèixer a la cerca i les recomanacions

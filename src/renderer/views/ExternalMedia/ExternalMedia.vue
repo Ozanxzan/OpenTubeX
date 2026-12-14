@@ -506,12 +506,12 @@
             />
           </WatchSidebarPanel>
           <WatchSidebarPanel
-            :dock-target="fullscreenTranscriptOpen ? fullscreenTranscriptTarget : null"
+            :dock-target="fullscreenDocks.transcript.target"
             :phone-enabled="phonePanelsEnabled"
             :phone-open="mobilePanel === 'transcript'"
             :title="t('Video.Transcript.Title')"
             custom-header
-            @close="reason => closeSidebarPanel(reason, fullscreenTranscriptOpen, closeTranscript)"
+            @close="reason => closeSidebarPanel(reason, fullscreenDocks.transcript.open, closeTranscript)"
           >
             <WatchVideoTranscript
               v-if="transcriptPanelOpen"
@@ -519,19 +519,19 @@
               :current-time="getCurrentTime"
               :preferred-caption-index="preferredTranscriptCaptionIndex"
               :video-title="info.title ?? ''"
-              :fullscreen-overlay="fullscreenTranscriptOpen"
+              :fullscreen-overlay="fullscreenDocks.transcript.open"
               class="watchVideoSideBar watchVideoTranscript"
               @close="closeTranscript"
               @timestamp-event="playTranscriptSegment"
             />
           </WatchSidebarPanel>
           <WatchSidebarPanel
-            :dock-target="fullscreenLiveChatOpen ? fullscreenLiveChatTarget : null"
+            :dock-target="fullscreenDocks.liveChat.target"
             :phone-enabled="phonePanelsEnabled"
             :phone-open="mobilePanel === 'chat'"
             :title="twitchChatTarget?.type === 'replay' ? t('Video.Live Chat Replay') : t('Video.Live Chat')"
             custom-header
-            @close="reason => closeSidebarPanel(reason, fullscreenLiveChatOpen, closeChat)"
+            @close="reason => closeSidebarPanel(reason, fullscreenDocks.liveChat.open, closeChat)"
           >
             <TwitchChat
               v-if="chatAvailable && chatOpen"
@@ -542,24 +542,24 @@
               :current-time="getCurrentTime"
               :seek-count="seekCount"
               :seeking="seeking"
-              :fullscreen-overlay="fullscreenLiveChatOpen"
+              :fullscreen-overlay="fullscreenDocks.liveChat.open"
               @close="closeChat"
             />
           </WatchSidebarPanel>
           <WatchSidebarPanel
-            :dock-target="fullscreenQueueOpen ? fullscreenQueueTarget : null"
+            :dock-target="fullscreenDocks.queue.target"
             :phone-enabled="phonePanelsEnabled"
             :phone-open="mobilePanel === 'queue'"
             :title="t('Video.Queue')"
             custom-header
-            @close="reason => closeSidebarPanel(reason, fullscreenQueueOpen, closeQueue)"
+            @close="reason => closeSidebarPanel(reason, fullscreenDocks.queue.open, closeQueue)"
           >
             <WatchVideoQueue
               v-if="queueAvailable"
               ref="watchVideoQueue"
-              :fullscreen-overlay="fullscreenQueueOpen"
+              :fullscreen-overlay="fullscreenDocks.queue.open"
               class="watchVideoSideBar watchVideoQueue"
-              @close="player?.closeFullscreenQueue()"
+              @close="player?.setDockedPanel('queue', false)"
               @pause-player="player?.pause()"
             />
           </WatchSidebarPanel>
@@ -579,7 +579,7 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref, shallowRef, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, provide, reactive, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { FtIcon } from '@opentubex/icons'
@@ -627,10 +627,10 @@ import { hasConfiguredRestrictedPlaybackAuthentication } from '../../helpers/res
 import { usesYtDlpCookiesFor } from '../../../ytDlpCookieUses'
 import { buildChaptersVttFile, formatDurationAsTimestamp, formatViewCount, getRelativeTimeFromDate, openInExternalPlayer as openInExternalPlayerHelper, showToast } from '../../helpers/utils'
 import {
+  autoSaveChannelPreference,
   CHANNEL_PREFERENCE_TYPES,
   getPlatformChannelPreferenceKey,
-  parseChannelPreferences,
-  saveChannelPreference,
+  getSavedChannelPreference,
   saveChannelPreferenceWithToast
 } from '../../helpers/channel-preferences'
 import { formatDate } from '../../helpers/dateFormat'
@@ -800,15 +800,15 @@ let theatreModeToggledManually = false
 const layoutAnimator = createWatchLayoutAnimator()
 const theatreLayoutAvailable = ref(isTheatreLayoutAvailable(store))
 const showTranscript = ref(false)
-const fullscreenLiveChatOpen = ref(false)
-const fullscreenLiveChatTarget = shallowRef(null)
-const fullscreenTranscriptOpen = ref(false)
-const fullscreenTranscriptTarget = shallowRef(null)
-const fullscreenQueueOpen = ref(false)
-const fullscreenQueueTarget = shallowRef(null)
+// The player only offers the live chat, transcript and queue docks for external
+// media. Like on the watch page, a dock's target is only set while it is open.
+const fullscreenDocks = reactive({
+  liveChat: { open: false, target: null },
+  transcript: { open: false, target: null },
+  queue: { open: false, target: null },
+})
 // Like on the watch page, phones show the panels as sheets over the page.
-const phonePanelsEnabled = computed(() => phoneLayout.value && !fullscreenLiveChatOpen.value &&
-  !fullscreenTranscriptOpen.value && !fullscreenQueueOpen.value)
+const phonePanelsEnabled = computed(() => phoneLayout.value && !Object.values(fullscreenDocks).some(dock => dock.open))
 let loadGeneration = 0
 // Whether the media plays from yt-dlp's metadata of an earlier load, which may have gone stale
 let sourceFromCache = false
@@ -1029,7 +1029,7 @@ function closeSidebarPanel(reason, docked, close) {
 function closeChat() {
   if (mobilePanel.value === 'chat') mobilePanel.value = null
   chatOpen.value = false
-  player.value?.closeFullscreenLiveChat()
+  player.value?.setDockedPanel('liveChat', false)
 }
 
 function toggleChat() {
@@ -1047,29 +1047,25 @@ watch(queueAvailable, available => {
 
 function closeQueue() {
   if (mobilePanel.value === 'queue') mobilePanel.value = null
-  player.value?.closeFullscreenQueue()
+  player.value?.setDockedPanel('queue', false)
 }
 
 const watchVideoQueue = useTemplateRef('watchVideoQueue')
 // Like on the watch page, the docked queue and the sidebar keep their own positions.
 const queueScrollPositions = { sidebar: 0, fullscreen: 0 }
 
-/** The player only offers the live chat, transcript and queue docks for external media. */
 function handleDockPanelChange({ panel, open, target }) {
+  const dock = fullscreenDocks[panel]
+  if (!dock) return
+  const queue = watchVideoQueue.value
+  if (panel === 'queue') queueScrollPositions[dock.open ? 'fullscreen' : 'sidebar'] = queue?.getScrollTop() ?? 0
+  dock.open = open && target !== null
+  dock.target = dock.open ? target : null
   if (panel === 'queue') {
-    const queue = watchVideoQueue.value
-    queueScrollPositions[fullscreenQueueOpen.value ? 'fullscreen' : 'sidebar'] = queue?.getScrollTop() ?? 0
-    fullscreenQueueTarget.value = open ? target : null
-    fullscreenQueueOpen.value = open && target !== null
-    const position = queueScrollPositions[fullscreenQueueOpen.value ? 'fullscreen' : 'sidebar']
+    const position = queueScrollPositions[dock.open ? 'fullscreen' : 'sidebar']
     nextTick(() => queue?.restoreScrollTop(position))
-  } else if (panel === 'transcript') {
-    fullscreenTranscriptTarget.value = open ? target : null
-    fullscreenTranscriptOpen.value = open && target !== null
-  } else if (panel === 'liveChat') {
-    fullscreenLiveChatTarget.value = open ? target : null
-    fullscreenLiveChatOpen.value = open && target !== null
-    if (fullscreenLiveChatOpen.value) chatOpen.value = true
+  } else if (panel === 'liveChat' && dock.open) {
+    chatOpen.value = true
   }
 }
 
@@ -1712,23 +1708,13 @@ function updateVolume(volume) {
   if (companionAudio.value) companionAudio.value.volume = volume
 }
 
-/**
- * @param {string} type
- * @returns {unknown} undefined without a saved value
- */
-function getSavedChannelPreference(type) {
-  if (!store.getters.getEnableChannelSettings || !channelPreferenceKey.value) return undefined
-  const { valuesKey } = CHANNEL_PREFERENCE_TYPES.find(preference => preference.type === type)
-  return parseChannelPreferences(store.state.settings[valuesKey], valuesKey)[channelPreferenceKey.value]
-}
-
 /** The player applies the channel's subtitles state and volume on its own. */
 function applyChannelPreferences() {
   if (channelPreferencesApplied) return
   channelPreferencesApplied = true
-  const speed = Number.parseFloat(String(getSavedChannelPreference('playbackSpeed')))
+  const speed = Number.parseFloat(String(getSavedChannelPreference(store, channelPreferenceKey.value, 'playbackSpeed')))
   currentPlaybackRate.value = Number.isFinite(speed) && speed > 0 ? speed : defaultPlaybackRate.value
-  const quality = getSavedChannelPreference('videoQuality') ?? store.getters.getDefaultQuality
+  const quality = getSavedChannelPreference(store, channelPreferenceKey.value, 'videoQuality') ?? store.getters.getDefaultQuality
   // The player lowers it on metered networks, and raises it again when the network changes
   currentVideoQuality.value = String(quality)
 }
@@ -1739,10 +1725,7 @@ function applyChannelPreferences() {
  * @param {unknown} value
  */
 function handleChannelPreferenceUserSet(type, value) {
-  const { autoUpdateKey } = CHANNEL_PREFERENCE_TYPES.find(preference => preference.type === type)
-  if (store.getters.getEnableChannelSettings && store.getters[`get${autoUpdateKey[0].toUpperCase()}${autoUpdateKey.slice(1)}`]) {
-    saveChannelPreference(store, channelPreferenceKey.value, type, value)
-  }
+  autoSaveChannelPreference(store, channelPreferenceKey.value, type, value)
 }
 
 /** @param {boolean} enabled */
@@ -2083,10 +2066,7 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
   chatOpen.value = true
   useTheatreMode.value = store.getters.getDefaultViewingMode === 'theatre'
   theatreModeToggledManually = false
-  fullscreenLiveChatOpen.value = false
-  fullscreenLiveChatTarget.value = null
-  fullscreenTranscriptOpen.value = false
-  fullscreenTranscriptTarget.value = null
+  for (const panel of ['liveChat', 'transcript']) Object.assign(fullscreenDocks[panel], { open: false, target: null })
   setTabTitle(hostname.value || 'Watch', { placeholder: true })
 
   if (!isExternalMediaUrl(url)) {

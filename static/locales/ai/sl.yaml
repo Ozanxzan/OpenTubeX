@@ -23,6 +23,8 @@ Close Confirmation:
   Message: Ali res želite zapreti OpenTubeX?
   Quit: Zapri
   Never Ask Again: Ne vprašaj več
+  Running Downloads Message: 'Prenosi, ki še potekajo: {count}. Ali res želite zapreti OpenTubeX? | Prenosi, ki še potekajo: {count}. Ali res želite zapreti OpenTubeX? | Prenosi, ki še potekajo: {count}. Ali res želite zapreti OpenTubeX? | Prenosi, ki še potekajo: {count}. Ali res želite zapreti OpenTubeX?'
+  Downloads Continue Later: 'Prenosi se nadaljujejo tam, kjer so se ustavili, ko se OpenTubeX znova odpre. Snemanja v živo se ustavijo in ohranijo, kar so posnela.'
 Close Window Confirmation:
   Title: Želite zapreti okno?
   Message: To okno vsebuje {count} zavihek. Ali ga res želite zapreti? | To okno vsebuje {count} zavihka. Ali ga res želite zapreti? | To okno vsebuje {count} zavihke. Ali ga res želite zapreti? | To okno vsebuje {count} zavihkov. Ali ga res želite zapreti?
@@ -238,6 +240,8 @@ Home Page:
   Empty description: Tukaj se bodo prikazali videoposnetki, ki jih začnete gledati, uporabljeni seznami predvajanja, prenosi in opomniki.
   All sections hidden: Vsi razdelki so skriti
   All sections hidden description: Prilagodite domačo stran, da znova prikažete razdelek.
+  Hide subscribed channels: Skrij naročene kanale
+  Hide subscribed channels description: Skrije videoposnetke s kanalov, na katere ste naročeni, da imajo novi kanali več prostora.
 Subscriptions:
   Refresh Cancel Failed: "Osveževanja ni bilo mogoče preklicati. Poskusite znova."
   Channel Errors:
@@ -322,6 +326,17 @@ Subscriptions:
     All Feeds Already Followed: Vse vire v tej datoteki že spremljate.
     YouTube Channels Skipped: Kanali YouTube so bili preskočeni. Če se želite nanje naročiti, uvozite datoteko v razdelku Podatki in shramba.
     Feeds Exported: Vaši viri RSS so bili izvoženi.
+    Search Feeds: Išči po virih
+    No Matching Feeds: Nobeden vir ne ustreza vašemu iskanju.
+    Feed Count: '{count} vir | {count} vira | {count} viri | {count} virov'
+    Selected Count: '{count} izbran | {count} izbrana | {count} izbrani | {count} izbranih'
+    Select Feed: Izberi {feed}
+    Rename Feed: Preimenuj {feed}
+    Feed Name: Ime vira
+    Feeds Removed: Odstranjen je {count} vir. | Odstranjena sta {count} vira. | Odstranjeni so {count} viri. | Odstranjenih je {count} virov.
+    Sort By:
+      Latest Item Newest: Najnovejši element (najnovejše)
+      Latest Item Oldest: Najnovejši element (najstarejše)
     Podcasts:
       Open: Iskanje podkastov
       Title: Poišči podkast
@@ -748,10 +763,12 @@ Settings:
     Blur Thumbnails: Zamegli sličice
     Navigation:
       Always Show Navigation Bar: Vedno prikaži navigacijsko vrstico, ko je na dnu
+      Hide Navigation Bar On Scroll: Skrij spodnjo vrstico za krmarjenje med pomikanjem navzdol
       Navigation Bar Labels: Oznake navigacijske vrstice, ko je na dnu
       All Labels: Prikaži vse
       Current Page Label: Samo trenutna stran
       No Labels: Skrij (strnjena vrstica)
+      Floating Navigation Bar: Lebdeča spodnja vrstica za krmarjenje
       Show Active Subscriptions: Prikaži aktivne naročnine v stranski vrstici
       Navigation: Krmarjenje
       Customize Navigation: Prilagodi krmarjenje
@@ -776,6 +793,7 @@ Settings:
       Loading Tabs: nalaganjem več zavihkov
       Unloading Tabs: sproščanjem več zavihkov
       Refreshing All Feeds: osveževanjem številnih naročnin
+      Quitting With Running Downloads: 'Zapiranje ali ponovni zagon med potekajočimi prenosi'
     Open Deep Links In New Window: Odpri URL-je, posredovane aplikaciji OpenTubeX, v novem oknu
     Remember Tab Navigation History: "Zapomni si zgodovino premikanja nazaj in naprej v zavihkih"
     Auto Load Next Page:
@@ -1882,6 +1900,7 @@ Settings:
       Paid Promotion Badge: Oznaka plačane promocije
       A-B Repeat: Ponavljanje A-B
       Full Screen Video Title: Naslov videoposnetka v celotnem oknu in celozaslonskem načinu
+      Subscribed Channels: Videoposnetki z naročenih kanalov
     Show Watch Dates: Prikaži datume ogleda
     Minimum Views in Search Results: Najmanjše število ogledov v rezultatih iskanja
     Level:
@@ -1891,6 +1910,8 @@ Settings:
       Light: "Blago"
       Strict: "Strogo"
       Custom: "Po meri"
+    Hide Subscribed in Up Next: Skrij videoposnetke z naročenih kanalov v razdelku Naslednje na sporedu
+    Hide Videos: Skriti videoposnetki
   Data Settings:
     Backup separate profile data: "Ta varnostna kopija vsebuje tudi podatke {count} ločenega profila, ki se obnovijo v ta profil. | Ta varnostna kopija vsebuje tudi podatke {count} ločenih profilov, ki se obnovijo v ta profila. | Ta varnostna kopija vsebuje tudi podatke {count} ločenih profilov, ki se obnovijo v te profile. | Ta varnostna kopija vsebuje tudi podatke {count} ločenih profilov, ki se obnovijo v te profile."
     Subscription cache file: "Ta datoteka hrani v predpomnilniku samo videoposnetke iz vaših naročnin, ne kanalov. Namesto nje izberite profiles.db ali izvoz naročnin."
@@ -2223,6 +2244,24 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Vedno prikaži značko DeArrow
     Segment Categories: Kategorije segmentov
+    Segment Categories Description: "Za vsako vrsto segmenta izberite, ali naj se samodejno preskoči, ali naj se najprej vpraša ali naj se samo označi v vrstici za previjanje, ter njegovo barvo."
+    Color Palette: "Barvna paleta"
+    Color Palettes:
+      Standard: "Standardna"
+      Everforest Dark: "Everforest temna"
+      Everforest Light: "Everforest svetla"
+      Solarized: "Solarized"
+    Category Descriptions:
+      sponsor: "Plačane promocije, plačana priporočila in neposredni oglasi."
+      self-promotion: "Neplačane promocije, na primer za ustvarjalčeve izdelke, donacije ali druge kanale."
+      interaction: "Kratki opomniki za všeček, naročnino ali sledenje sredi vsebine."
+      intro: "Deli brez vsebine, kot so premori, statične sličice ali ponavljajoče se animacije."
+      outro: "Odjavna špica in končne kartice po vsebini."
+      recap: "Posnetki, ki prikazujejo, kaj pride pozneje v tem videoposnetku, ali ponavljajo prejšnje epizode serije."
+      hook: "Pripovedovani napovedniki videoposnetka, pozdravi in poslovitve."
+      music offtopic: "Deli glasbenih videoposnetkov brez glasbe, ki jih ne pokriva nobena druga kategorija."
+      filler: "Odmiki od teme in šale, ki niso potrebni za spremljanje glavne vsebine."
+      highlight: "Del videoposnetka, ki ga išče večina ljudi, ponujen kot mesto, na katero lahko skočite."
     Enable SponsorBlock Description: "Preskoči sponzorirane dele, uvode in druge dele videoposnetkov, ki jih je označila skupnost SponsorBlock."
     Enable SponsorBlock Submission Description: "Omogoča, da v predvajalniku označite dele in jih delite z drugimi gledalci."
   Return YouTube Dislike Settings:
@@ -2305,6 +2344,8 @@ Settings:
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "oglasi, sponzorji, preskoči sponzorje, uvodi, odjave, samopromocija, reklame"
+      Segment Categories: "samodejno preskakovanje, preskoči segmente, barve segmentov, uvodi, odjave"
+      Color Palette: "barve segmentov, barvna paleta, Catppuccin, Dracula, Everforest, Gruvbox, Solarized"
       UseDeArrowTitles: "vaba za klike, clickbait, zavajajoči naslovi"
       UseDeArrowThumbnails: "vaba za klike, clickbait, zavajajoče sličice"
     Return YouTube Dislike Settings:
@@ -3020,6 +3061,8 @@ Video:
   Expires: Poteče {time}
   Muted Duration: 'Utišano: {duration}'
   Video Title Unavailable: Naslov videoposnetka ni na voljo
+  Hide Video: Skrij videoposnetek
+  Unhide Video: Prikaži videoposnetek
 Playlist:
   Jump to Current Video: "Skoči na trenutni videoposnetek"
   Sort Loading Progress: "Nalaganje videoposnetkov za razvrščanje: {loaded} od {total}"
@@ -3459,6 +3502,8 @@ Tooltips:
     Hide Videos on Watch: Skrije ogledane videoposnetke z zavihkov Videoposnetki, Shorts in V živo na straneh naročnin in kanalov. To ne vpliva na zavihek Domov na straneh kanalov
     Show Watch Dates: Pod ogledanimi videoposnetki na seznamih videoposnetkov prikaže, kdaj ste si jih nazadnje ogledali.
     Minimum Views in Search Results: "Iz rezultatov iskanja skrije videoposnetke z manj ogledi. Prenosi v živo, prihajajoče premiere in videoposnetki brez števila ogledov ostanejo vidni."
+    Hide Subscribed in Up Next: Skrije videoposnetke s kanalov, na katere ste naročeni, iz razdelka Naslednje na sporedu na strani za ogled, vključno s priporočili na končnem zaslonu in v celozaslonskem načinu. Samodejno predvajanje jih prav tako preskoči.
+    Hide Videos: Videoposnetki, ki jih skrijete prek njihovega menija, se ne prikazujejo v rezultatih iskanja, priljubljenih, najbolj popularnih in priporočilih. Zgodovina, vaši seznami predvajanja in strani kanalov jih še vedno prikazujejo.
   Subscription Settings:
     Pin Header While Scrolling: "Med drsenjem ohranja zavihke in skupine strani Naročnine na vrhu. Na telefonih se med drsenjem navzdol skrijejo."
     Refresh These Feeds Together: "Ko osvežite enega od označenih virov, se drugi označeni viri osvežijo takoj za njim. Samodejne osvežitve še vedno sledijo intervalu posameznega vira."
@@ -3939,6 +3984,8 @@ Storage Startup Error:
   Message: "Sprostite prostor v napravi in poskusite znova. Sinhronizacija je začasno ustavljena, dokler se podatki ne naložijo."
   Web Message: "Če je OpenTubeX odprt v drugem zavihku, ga zaprite in poskusite znova."
   Insecure Web Message: "OpenTubeX lahko shrani vaše podatke le, ko je odprt prek HTTPS ali na localhost. Namesto tega odprite ta naslov s https://."
+  Unavailable Web Message: "Brskalnik ne more odpreti svoje shrambe za to spletno mesto. Morda jo je poškodovalo sesutje ali izpad elektrike ali pa brskalnik tukaj blokira podatke spletnih mest. Brisanje podatkov tega spletnega mesta v brskalniku popravi poškodovano shrambo, vendar izbriše knjižnico, shranjeno v tem brskalniku. Če imate varnostno kopijo ali uporabljate sinhronizacijo, nato iz nje obnovite knjižnico."
+  Details: "Podrobnosti"
   Retry: "Poskusi znova"
   In Use Title: "OpenTubeX je odprt v drugem zavihku"
   In Use Message: "OpenTubeX je mogoče hkrati uporabljati le v enem zavihku. Če ga uporabite tukaj, se bo v drugem zavihku zaprl."
@@ -4011,6 +4058,7 @@ Subscription Groups:
   Groups: Skupine
   All: Vse
   New Group: Nova skupina
+  Add to Group: Dodaj v skupino
   Edit Group: Uredi skupino
   Group Name: Ime skupine
   Create: Ustvari
@@ -4290,6 +4338,40 @@ Twitch Chat:
   Sent In: "Poslano v klepetu kanala {name}"
   Message Deleted: "Sporočilo je izbrisal moderator"
   Chat Cleared: "Moderator je počistil klepet."
+  Notices:
+    Subscribed: '{name} sklene naročnino stopnje {tier}.'
+    Subscribed With Prime: '{name} sklene naročnino s Prime.'
+    Subscription Months: 'Naročnina traja že {count} mesec. | Naročnina traja že {count} meseca. | Naročnina traja že {count} mesece. | Naročnina traja že {count} mesecev.'
+    Gifted Subscription: '{name} podari naročnino stopnje {tier} uporabniku {recipient}.'
+    Gifting Subscriptions: '{name} podarja skupnosti {count} naročnino stopnje {tier}. | {name} podarja skupnosti {count} naročnini stopnje {tier}. | {name} podarja skupnosti {count} naročnine stopnje {tier}. | {name} podarja skupnosti {count} naročnin stopnje {tier}.'
+    Raid: '{name} izvaja raid z {count} gledalcem. | {name} izvaja raid z {count} gledalcema. | {name} izvaja raid z {count} gledalci. | {name} izvaja raid z {count} gledalci.'
+    New Chatter: '{name} je tu prvič. Pozdravite!'
+    Watch Streak: '{name} gleda že {count} prenos zapored. | {name} gleda že {count} prenosa zapored. | {name} gleda že {count} prenose zapored. | {name} gleda že {count} prenosov zapored.'
+    Bits Badge: '{name} prejme novo značko {count} Bits!'
+    Announcement: 'Obvestilo'
+    Anonymous Gifter: 'Anonimni gledalec'
+    Timed Out: 'Uporabnik {name} je začasno utišan za {duration}.'
+    Banned: 'Uporabnik {name} je blokiran.'
+  First Message: 'Prvo sporočilo'
+  Highlighted Message: 'Poudarjeno sporočilo'
+  Redeemed Reward: 'Unovčena nagrada: {reward}'
+  Redeemed A Reward: 'Unovčena nagrada'
+  Close User Card: 'Zapri profil'
+  Account Created: 'Račun ustvarjen {date}'
+  Following Since: 'Sledi od {date}'
+  Subscribed Months: 'Naročnina: {count} mesec | Naročnina: {count} meseca | Naročnina: {count} mesece | Naročnina: {count} mesecev'
+  Mention: 'Omeni'
+  Open Channel: 'Odpri kanal'
+  Messages In This Chat: 'Sporočila v tem klepetu'
+  No Messages In This Chat: 'Odkar ste odprli ta klepet, od uporabnika {name} ni sporočil.'
+  Emote Suggestions: 'Predlogi emotikonov'
+  Command Suggestions: 'Predlogi ukazov'
+  Commands:
+    Me: 'Pošlji sporočilo v barvi svojega imena'
+    Color: 'Spremeni barvo svojega imena, na primer /color HotPink ali /color #1E90FF'
+  Color Changed: 'Barva vašega imena je zdaj {color}.'
+  Color Failed: 'Barve imena ni bilo mogoče spremeniti: {error}'
+  Characters Left: 'Še {count} znak | Še {count} znaka | Še {count} znaki | Še {count} znakov'
 Emote Picker:
   Emotes: Emotikoni
   Search Emotes: Iskanje emotikonov
@@ -4297,6 +4379,7 @@ Emote Picker:
   Subscriber Emote: "{name}, za naročnike stopnje {tier}"
   Follower Emote: "{name}, za sledilce"
   Search Results: 'Rezultati iskanja'
+  Frequently Used: 'Pogosto uporabljeni'
 Date Picker:
   Choose Month: Izberi mesec in leto
   Previous Month: Prejšnji mesec
@@ -4305,3 +4388,8 @@ Date Picker:
   Next Year: Naslednje leto
   Today: Danes
   Clear: Počisti
+Restart Confirmation:
+  Title: 'Želite znova zagnati OpenTubeX?'
+  Message: 'Prenosi, ki še potekajo: {count}. Želite vseeno znova zagnati OpenTubeX? | Prenosi, ki še potekajo: {count}. Želite vseeno znova zagnati OpenTubeX? | Prenosi, ki še potekajo: {count}. Želite vseeno znova zagnati OpenTubeX? | Prenosi, ki še potekajo: {count}. Želite vseeno znova zagnati OpenTubeX?'
+Video Hidden: Videoposnetek je skrit iz iskanja in priporočil
+Video Unhidden: Videoposnetek je znova prikazan v iskanju in priporočilih

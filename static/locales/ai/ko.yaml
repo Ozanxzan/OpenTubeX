@@ -39,6 +39,8 @@ Close Confirmation:
   Message: OpenTubeX를 종료하시겠습니까?
   Quit: 종료
   Never Ask Again: 다시 묻지 않기
+  Running Downloads Message: '아직 다운로드 {count}개가 진행 중입니다. OpenTubeX를 종료하시겠습니까?'
+  Downloads Continue Later: '다운로드는 OpenTubeX를 다시 열면 중단된 지점부터 이어집니다. 라이브 녹화는 중지되며 지금까지 녹화한 내용은 유지됩니다.'
 Close Window Confirmation:
   Title: 창을 닫으시겠습니까?
   Message: 이 창에 탭이 {count}개 있습니다. 창을 닫으시겠습니까?
@@ -228,6 +230,8 @@ Home Page:
   Empty description: 시청을 시작한 동영상, 사용한 재생목록, 다운로드 및 알림이 여기에 표시됩니다.
   All sections hidden: 모든 섹션이 숨겨져 있습니다
   All sections hidden description: 홈을 맞춤 설정하여 섹션을 다시 표시하세요.
+  Hide subscribed channels: 구독 채널 숨기기
+  Hide subscribed channels description: 구독한 채널의 동영상을 숨겨 새 채널에 더 많은 자리를 줍니다.
 Subscriptions:
   Refresh Cancel Failed: "새로 고침을 취소하지 못했습니다. 다시 시도하세요."
   Channel Errors:
@@ -308,6 +312,17 @@ Subscriptions:
     All Feeds Already Followed: 이 파일의 모든 피드를 이미 팔로우하고 있습니다.
     YouTube Channels Skipped: YouTube 채널은 건너뛰었습니다. 구독하려면 '데이터 및 저장 공간'에서 파일을 가져오세요.
     Feeds Exported: RSS 피드를 내보냈습니다.
+    Search Feeds: 피드 검색
+    No Matching Feeds: 검색과 일치하는 피드가 없습니다.
+    Feed Count: 피드 {count}개
+    Selected Count: '{count}개 선택됨'
+    Select Feed: '{feed} 선택'
+    Rename Feed: '{feed} 이름 바꾸기'
+    Feed Name: 피드 이름
+    Feeds Removed: 피드 {count}개를 삭제했습니다.
+    Sort By:
+      Latest Item Newest: 최신 항목 (최신순)
+      Latest Item Oldest: 최신 항목 (오래된순)
     Podcasts:
       Open: 팟캐스트 검색
       Title: 팟캐스트 찾기
@@ -730,10 +745,12 @@ Settings:
     Blur Thumbnails: 썸네일 흐리게 표시
     Navigation:
       Always Show Navigation Bar: 탐색 막대가 하단에 있을 때 항상 표시
+      Hide Navigation Bar On Scroll: 아래로 스크롤할 때 하단 탐색 바 숨기기
       Navigation Bar Labels: 탐색 막대가 하단에 있을 때의 라벨
       All Labels: 모두 표시
       Current Page Label: 현재 페이지만
       No Labels: 숨기기(간소화된 막대)
+      Floating Navigation Bar: 플로팅 하단 탐색 바
       Show Active Subscriptions: 사이드바에 활성 구독 표시
       Navigation: 탐색
       Customize Navigation: 탐색 맞춤 설정
@@ -758,6 +775,7 @@ Settings:
       Loading Tabs: 여러 탭 불러오기
       Unloading Tabs: 여러 탭 언로드
       Refreshing All Feeds: 많은 구독 새로 고침
+      Quitting With Running Downloads: '다운로드가 진행 중일 때 종료하거나 다시 시작하기'
     Open Deep Links In New Window: OpenTubeX로 전달된 URL을 새 창에서 열기
     Remember Tab Navigation History: "탭의 뒤로 및 앞으로 기록 저장"
     Auto Load Next Page:
@@ -1856,6 +1874,7 @@ Settings:
       Paid Promotion Badge: 유료 프로모션 배지
       A-B Repeat: A-B 반복
       Full Screen Video Title: 전체 창 및 전체 화면의 동영상 제목
+      Subscribed Channels: 구독 채널의 동영상
     Show Watch Dates: 시청 날짜 표시
     Minimum Views in Search Results: 검색 결과의 최소 조회수
     Level:
@@ -1865,6 +1884,8 @@ Settings:
       Light: "약함"
       Strict: "엄격함"
       Custom: "사용자 지정"
+    Hide Subscribed in Up Next: 다음 동영상에서 구독 채널의 동영상 숨기기
+    Hide Videos: 숨긴 동영상
   Data Settings:
     Backup separate profile data: "이 백업에는 독립 프로필 {count}개의 데이터도 포함되어 있으며, 해당 프로필로 복원됩니다."
     Subscription cache file: "이 파일에는 구독한 채널의 동영상 캐시만 있고 채널 자체는 없습니다. 대신 profiles.db 또는 구독 내보내기 파일을 선택하세요."
@@ -2179,6 +2200,24 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: DeArrow 배지 항상 표시
     Segment Categories: 구간 카테고리
+    Segment Categories Description: "구간 종류마다 자동으로 건너뛸지, 먼저 물어볼지, 탐색 막대에 표시만 할지와 색상을 선택합니다."
+    Color Palette: "색상 팔레트"
+    Color Palettes:
+      Standard: "기본"
+      Everforest Dark: "Everforest 다크"
+      Everforest Light: "Everforest 라이트"
+      Solarized: "Solarized"
+    Category Descriptions:
+      sponsor: "유료 홍보, 유료 추천 링크 및 직접 광고."
+      self-promotion: "크리에이터의 굿즈, 후원, 다른 채널 등 대가 없는 홍보."
+      interaction: "콘텐츠 중간에 좋아요, 구독, 팔로우를 요청하는 짧은 알림."
+      intro: "일시 정지, 정지 화면, 반복되는 애니메이션 등 내용이 없는 부분."
+      outro: "콘텐츠 뒤의 크레딧과 최종 화면."
+      recap: "이 동영상에서 나중에 나올 내용을 보여 주거나 시리즈의 이전 에피소드를 다시 보여 주는 클립."
+      hook: "동영상의 내레이션 티저, 인사말과 작별 인사."
+      music offtopic: "다른 카테고리에 해당하지 않는 뮤직비디오의 음악 없는 부분."
+      filler: "주요 콘텐츠를 따라가는 데 필요하지 않은 딴 이야기와 농담."
+      highlight: "대부분의 사람들이 찾는 동영상 부분으로, 바로 이동할 수 있는 지점으로 제공됩니다."
     Enable SponsorBlock Description: "SponsorBlock 커뮤니티가 표시한 스폰서 구간, 인트로 및 기타 동영상 부분을 건너뜁니다."
     Enable SponsorBlock Submission Description: "플레이어에서 구간을 표시해 다른 시청자와 공유할 수 있습니다."
   Return YouTube Dislike Settings:
@@ -2244,6 +2283,8 @@ Settings:
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "광고, 스폰서, 스폰서 건너뛰기, 인트로, 아웃트로, 자기 홍보, 뒷광고"
+      Segment Categories: "자동 건너뛰기, 구간 건너뛰기, 구간 색상, 인트로, 아웃트로"
+      Color Palette: "구간 색상, 색상 팔레트, Catppuccin, Dracula, Everforest, Gruvbox, Solarized"
       UseDeArrowTitles: "낚시, 낚시 제목, 어그로, 클릭베이트, 오해의 소지가 있는 제목"
       UseDeArrowThumbnails: "낚시, 낚시 썸네일, 어그로, 클릭베이트, 오해의 소지가 있는 썸네일"
     Return YouTube Dislike Settings:
@@ -2925,6 +2966,8 @@ Video:
   Expires: '{time} 만료'
   Muted Duration: '음소거: {duration}'
   Video Title Unavailable: 동영상 제목을 확인할 수 없습니다
+  Hide Video: 동영상 숨기기
+  Unhide Video: 동영상 표시
 Playlist:
   Jump to Current Video: "현재 동영상으로 이동"
   Sort Loading Progress: "정렬할 동영상 불러오는 중: {total}개 중 {loaded}개"
@@ -3342,6 +3385,8 @@ Tooltips:
     Hide Videos on Watch: 구독 및 채널 페이지의 동영상, Shorts 및 실시간 탭에서 시청한 동영상을 숨깁니다. 채널 페이지의 홈 탭에는 영향을 주지 않습니다
     Show Watch Dates: 동영상 목록에서 시청한 동영상 아래에 마지막으로 시청한 날짜를 표시합니다.
     Minimum Views in Search Results: "조회수가 이보다 적은 동영상을 검색 결과에서 숨깁니다. 실시간 스트림, 예정된 최초 공개 및 조회수가 없는 동영상은 계속 표시됩니다."
+    Hide Subscribed in Up Next: 시청 페이지의 다음 동영상에서 종료 화면과 전체 화면 추천을 포함해 구독한 채널의 동영상을 숨깁니다. 자동 재생도 이 동영상을 건너뜁니다.
+    Hide Videos: 메뉴에서 숨긴 동영상은 검색 결과, 트렌딩, 인기 동영상, 추천에 표시되지 않습니다. 기록, 내 재생목록, 채널 페이지에는 계속 표시됩니다.
   Subscription Settings:
     Pin Header While Scrolling: "스크롤하는 동안 구독 페이지의 탭과 그룹을 상단에 고정합니다. 휴대폰에서는 아래로 스크롤하면 숨겨집니다."
     Refresh These Feeds Together: "선택한 피드 중 하나를 새로고침하면 선택한 다른 피드도 바로 이어서 새로고침됩니다. 자동 새로고침은 계속 각 피드의 간격을 따릅니다."
@@ -3810,6 +3855,8 @@ Storage Startup Error:
   Message: "기기의 저장 공간을 확보한 후 다시 시도하세요. 데이터를 불러올 때까지 동기화가 일시 중지됩니다."
   Web Message: "다른 탭에서 OpenTubeX가 열려 있다면 해당 탭을 닫고 다시 시도하세요."
   Insecure Web Message: "OpenTubeX는 HTTPS 또는 localhost에서 열었을 때만 데이터를 저장할 수 있습니다. 대신 https://로 이 주소를 여세요."
+  Unavailable Web Message: "브라우저가 이 사이트의 저장소를 열 수 없습니다. 비정상 종료나 정전으로 손상되었거나 브라우저가 여기서 사이트 데이터를 차단하고 있을 수 있습니다. 브라우저에서 이 사이트의 데이터를 지우면 손상된 저장소가 복구되지만 이 브라우저에 저장된 라이브러리가 삭제됩니다. 백업이 있거나 동기화를 사용하는 경우 그 후 거기에서 라이브러리를 복원하세요."
+  Details: "세부 정보"
   Retry: "다시 시도"
   In Use Title: "OpenTubeX가 다른 탭에서 열려 있습니다"
   In Use Message: "OpenTubeX는 한 번에 하나의 탭에서만 사용할 수 있습니다. 여기에서 사용하면 다른 탭에서는 닫힙니다."
@@ -3882,6 +3929,7 @@ Subscription Groups:
   Groups: 그룹
   All: 전체
   New Group: 새 그룹
+  Add to Group: 그룹에 추가
   Edit Group: 그룹 편집
   Group Name: 그룹 이름
   Create: 만들기
@@ -4167,6 +4215,40 @@ Twitch Chat:
   Sent In: "{name} 채팅에서 보냄"
   Message Deleted: "관리자가 삭제한 메시지"
   Chat Cleared: "관리자가 채팅을 지웠습니다."
+  Notices:
+    Subscribed: "{name}님이 {tier}티어 구독을 시작했습니다."
+    Subscribed With Prime: "{name}님이 Prime으로 구독했습니다."
+    Subscription Months: "{count}개월째 구독 중입니다."
+    Gifted Subscription: "{name}님이 {recipient}님에게 {tier}티어 구독을 선물했습니다."
+    Gifting Subscriptions: "{name}님이 커뮤니티에 {tier}티어 구독 {count}개를 선물하고 있습니다."
+    Raid: "{name}님이 시청자 {count}명과 함께 레이드 중입니다."
+    New Chatter: "{name}님이 처음으로 채팅했습니다. 인사해 보세요!"
+    Watch Streak: "{name}님이 방송을 {count}회 연속 시청했습니다."
+    Bits Badge: "{name}님이 새로운 {count} Bits 배지를 획득했습니다!"
+    Announcement: "공지"
+    Anonymous Gifter: "익명의 시청자"
+    Timed Out: "{name}님이 {duration} 동안 타임아웃되었습니다."
+    Banned: "{name}님이 차단되었습니다."
+  First Message: "첫 메시지"
+  Highlighted Message: "강조된 메시지"
+  Redeemed Reward: "{reward} 교환함"
+  Redeemed A Reward: "보상 교환함"
+  Close User Card: "프로필 닫기"
+  Account Created: "계정 생성일: {date}"
+  Following Since: "팔로우 시작일: {date}"
+  Subscribed Months: "{count}개월 구독"
+  Mention: "멘션"
+  Open Channel: "채널 열기"
+  Messages In This Chat: "이 채팅의 메시지"
+  No Messages In This Chat: "채팅을 연 후 {name}님이 이 채팅에 작성한 메시지가 없습니다."
+  Emote Suggestions: "이모트 제안"
+  Command Suggestions: "명령어 제안"
+  Commands:
+    Me: "이름 색상으로 메시지 보내기"
+    Color: "이름 색상 변경(예: /color HotPink 또는 /color #1E90FF)"
+  Color Changed: "이름 색상이 {color}(으)로 변경되었습니다."
+  Color Failed: "이름 색상을 변경할 수 없습니다: {error}"
+  Characters Left: "{count}자 남음"
 Emote Picker:
   Emotes: 이모트
   Search Emotes: 이모트 검색
@@ -4174,6 +4256,7 @@ Emote Picker:
   Subscriber Emote: "{name}, {tier}티어 구독자 전용"
   Follower Emote: "{name}, 팔로워 전용"
   Search Results: '검색 결과'
+  Frequently Used: "자주 사용함"
 Date Picker:
   Choose Month: 연도 및 월 선택
   Previous Month: 이전 달
@@ -4182,3 +4265,8 @@ Date Picker:
   Next Year: 다음 연도
   Today: 오늘
   Clear: 지우기
+Restart Confirmation:
+  Title: 'OpenTubeX를 다시 시작하시겠습니까?'
+  Message: '아직 다운로드 {count}개가 진행 중입니다. 그래도 OpenTubeX를 다시 시작하시겠습니까?'
+Video Hidden: 검색 및 추천에서 동영상을 숨겼습니다
+Video Unhidden: 검색 및 추천에 동영상을 다시 표시합니다

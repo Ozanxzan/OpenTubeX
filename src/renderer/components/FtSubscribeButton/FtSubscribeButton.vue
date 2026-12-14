@@ -194,35 +194,10 @@
                     />
                     {{ $t('Subscription Groups.Groups') }}
                   </p>
-                  <div class="preferenceChips">
-                    <button
-                      v-for="group in subscriptionGroups"
-                      :key="group.id"
-                      type="button"
-                      class="preferenceChip"
-                      role="checkbox"
-                      :aria-checked="isInGroup(group)"
-                      @click="toggleGroup(group)"
-                    >
-                      <FtIcon
-                        v-if="isInGroup(group) || group.icon"
-                        :icon="isInGroup(group) ? ['fas', 'check'] : getGroupIconProp(group.icon)"
-                        aria-hidden="true"
-                      />
-                      <bdi>{{ group.name }}</bdi>
-                    </button>
-                    <button
-                      type="button"
-                      class="preferenceChip newGroupChip"
-                      @click="openGroupEditor"
-                    >
-                      <FtIcon
-                        :icon="['fas', 'plus']"
-                        aria-hidden="true"
-                      />
-                      <bdi>{{ $t('Subscription Groups.New Group') }}</bdi>
-                    </button>
-                  </div>
+                  <FtSubscriptionGroupChips
+                    :channel-id="channelId"
+                    @new-group="openGroupEditor"
+                  />
                 </div>
               </div>
             </div>
@@ -247,6 +222,7 @@ import FtButton from '../FtButton/FtButton.vue'
 import FtMobileSheet from '../FtMobileSheet/FtMobileSheet.vue'
 import FtPrompt from '../FtPrompt/FtPrompt.vue'
 import FtProfileIcon from '../FtProfileIcon/FtProfileIcon.vue'
+import FtSubscriptionGroupChips from '../FtSubscriptionGroupChips/FtSubscriptionGroupChips.vue'
 import FtSubscriptionGroupEditor from '../FtSubscriptionGroupEditor/FtSubscriptionGroupEditor.vue'
 import FtSubscriptionPreferences from '../FtSubscriptionPreferences/FtSubscriptionPreferences.vue'
 
@@ -262,10 +238,10 @@ import {
 } from '../../helpers/channel-subscriptions'
 import { getFirstCharacter } from '../../helpers/strings'
 import { translateProfileName } from '../../helpers/profileSwitching'
-import { clampOverlayScrollTop } from '../../helpers/overlayScrollbars'
 import { getAnchoredPosition, supportsAnchorPositioning } from '../../helpers/anchoredPosition'
 import { useAnchoredViewportBounds } from '../../composables/useAnchoredViewportBounds'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
+import { useScrollClamp } from '../../composables/useScrollClamp'
 import { hasConfiguredRestrictedPlaybackAuthentication } from '../../helpers/restricted-playback'
 import {
   getSubscriptionFeedTypeOptions,
@@ -276,7 +252,6 @@ import {
 } from '../../helpers/subscription-channels'
 import { isRendered } from '../../helpers/rendered'
 import { getViewportHeight, getViewportWidth } from '../../helpers/viewport'
-import { getGroupIconProp } from '../../helpers/groups'
 
 const { locale, t } = useI18n()
 
@@ -397,9 +372,6 @@ const isProfileDropdownEnabled = computed(() => {
   return !props.hideProfileDropdownToggle && profileList.value.length > 1
 })
 
-/** @type {import('vue').ComputedRef<import('../../helpers/subscription-groups').SubscriptionGroup[]>} */
-const subscriptionGroups = computed(() => store.getters.getSubscriptionGroupList)
-
 // Always listed, so that the first group can be created from here
 const isGroupListEnabled = computed(() => !props.hideProfileDropdownToggle)
 
@@ -413,23 +385,6 @@ function openGroupEditor() {
   closeProfileDropdown()
   // After the toggle has focus again, so that closing the editor returns there
   nextTick(() => { groupEditorOpen.value = true })
-}
-
-/** @param {import('../../helpers/subscription-groups').SubscriptionGroup} group */
-function isInGroup(group) {
-  return group.channelIds.includes(props.channelId)
-}
-
-/** @param {import('../../helpers/subscription-groups').SubscriptionGroup} group */
-async function toggleGroup(group) {
-  const saved = await store.dispatch('setChannelInSubscriptionGroup', {
-    groupId: group.id,
-    channelId: props.channelId,
-    included: !isInGroup(group)
-  })
-  if (!saved) {
-    showToast({ message: t('Subscription Groups.Save Failed'), icon: ['fas', 'circle-exclamation'] })
-  }
 }
 
 const isSubscriptionOptionsEnabled = computed(() => {
@@ -485,6 +440,9 @@ const preferencesScroller = useTemplateRef('preferencesScroller')
 const preferencesContent = useTemplateRef('preferencesContent')
 const profileDropdownScroller = useTemplateRef('profileDropdownScroller')
 const profileListContent = useTemplateRef('profileListContent')
+// Both sections shrink in short windows; hiding or removing rows shortens them.
+useScrollClamp(preferencesScroller, preferencesContent)
+useScrollClamp(profileDropdownScroller, profileListContent)
 const profileDropdownStyle = ref({ left: '8px', top: '8px' })
 const profileDropdownAnchoredLeftEdge = ref(false)
 const isProfileDropdownPositioned = ref(false)
@@ -520,7 +478,6 @@ function handOffProfileSheet(openDialog) {
   }
 }
 
-let scrollAreaResizeObserver = null
 let profileListObservationGeneration = 0
 let profileDropdownPositionMutationObserver = null
 let profileDropdownPositionResizeObserver = null
@@ -528,7 +485,6 @@ let profileDropdownPositionFrame = null
 
 watch(isProfileDropdownOpen, async (open) => {
   const generation = ++profileListObservationGeneration
-  stopObservingScrollAreas()
   removeProfileDropdownPositionTracking()
   if (!open) return
 
@@ -537,29 +493,7 @@ watch(isProfileDropdownOpen, async (open) => {
     !isProfileDropdownOpen.value || profileDropdown.value === null) return
 
   if (!profileSheet.value) await trackProfileDropdownPosition(generation)
-  if (generation !== profileListObservationGeneration ||
-    !isProfileDropdownOpen.value || profileDropdown.value === null) return
-
-  observeScrollAreas()
 })
-
-function observeScrollAreas() {
-  stopObservingScrollAreas()
-  // Both sections shrink in short windows; hiding or removing rows shortens them.
-  const scrollAreas = [
-    [preferencesScroller.value, preferencesContent.value],
-    [profileDropdownScroller.value, profileListContent.value]
-  ].filter(([scroller, content]) => scroller && content)
-  const clampScroll = () => {
-    for (const [scroller, content] of scrollAreas) clampOverlayScrollTop(scroller, content)
-  }
-  scrollAreaResizeObserver = new ResizeObserver(clampScroll)
-  for (const [scroller, content] of scrollAreas) {
-    scrollAreaResizeObserver.observe(scroller)
-    scrollAreaResizeObserver.observe(content)
-  }
-  clampScroll()
-}
 
 /** @param {number} generation */
 async function trackProfileDropdownPosition(generation) {
@@ -647,16 +581,6 @@ watch(isSubscribed, (subscribed) => {
     optimisticChannelSettings.value = null
   } else if (!isOptionsToggleEnabled.value) {
     isProfileDropdownOpen.value = false
-    return
-  }
-
-  // The open options gain or lose the channel's settings, whose scroll area
-  // the observer must follow.
-  if (isProfileDropdownOpen.value) {
-    const generation = profileListObservationGeneration
-    nextTick(() => {
-      if (generation === profileListObservationGeneration && isProfileDropdownOpen.value) observeScrollAreas()
-    })
   }
 })
 
@@ -676,14 +600,8 @@ watch(rootProfileId, () => {
 onBeforeUnmount(() => {
   clearTimeout(justToggledTimeoutId)
   profileListObservationGeneration += 1
-  stopObservingScrollAreas()
   removeProfileDropdownPositionTracking()
 })
-
-function stopObservingScrollAreas() {
-  scrollAreaResizeObserver?.disconnect()
-  scrollAreaResizeObserver = null
-}
 
 function positionProfileDropdown() {
   const dropdown = profileDropdown.value
@@ -855,17 +773,20 @@ function handleSubscription(profile) {
       handleUnsubscription(profile)
     }
   } else {
+    const opensDropdown = isProfileDropdownEnabled.value && props.openDropdownOnSubscribe && !isProfileDropdownOpen.value
     subscribeToChannel(profile, {
       id: props.channelId,
       name: props.channelName,
       thumbnail: props.channelThumbnail,
       handle: props.channelHandle
-    }, t, activeChannelSettings.value)
+    }, t, {
+      settings: activeChannelSettings.value,
+      // The open dropdown already lists the groups
+      offerGroups: !opensDropdown && !isProfileDropdownOpen.value
+    })
     emit('subscribed')
 
-    if (isProfileDropdownEnabled.value && props.openDropdownOnSubscribe && !isProfileDropdownOpen.value) {
-      toggleProfileDropdown()
-    }
+    if (opensDropdown) toggleProfileDropdown()
   }
 }
 

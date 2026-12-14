@@ -2,6 +2,9 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import { runInNewContext } from 'node:vm'
+import { isVideoId } from '../../src/sharedUtils.js'
+import { applySource } from '../../src/renderer/helpers/player/playbackSource.js'
+import { loadVideoInfoLoadMethods } from '../helpers/watch-video-info-load.mjs'
 
 const source = await readFile(new URL('../../src/renderer/views/Watch/Watch.js', import.meta.url), 'utf8')
 function method(name, next) {
@@ -25,6 +28,7 @@ for (const [android, backend, mode] of [[false, 'Local', 'video'], [true, 'Invid
       process: { env: { IS_CAPACITOR: android } },
       Capacitor: { convertFileSrc: path => path.replace('content:/', 'https://localhost/_capacitor_content_') },
       DOWNLOADED_MEDIA_MIME_TYPES: { mp4: 'video/mp4' },
+      applySource,
       getConnectionState: () => 'offline',
       initializeNetworkRecovery: () => ({ ready: Promise.resolve(false) }),
       getLocalVideoInfo: pendingMetadata,
@@ -139,14 +143,16 @@ for (const backend of ['Local', 'Invidious']) {
       initializeNetworkRecovery: () => ({ ready: Promise.resolve(true) }),
       getLocalVideoInfo: pendingMetadata,
       invidiousGetVideoInformation: pendingMetadata,
-      process: { env: { SUPPORTS_LOCAL_API: true } },
-      usesInvidiousApi: () => backend === 'Invidious',
-      console: { error() {} },
     })
     let localLoads = 0
     const watch = {
       getAfterPlaybackStarts: () => async () => {},
       ...methods,
+      ...loadVideoInfoLoadMethods({
+        process: { env: { SUPPORTS_LOCAL_API: true } },
+        usesInvidiousApi: () => backend === 'Invidious',
+        console: { error() {} },
+      }),
       firstLoad: true,
       isLoading: true,
       videoLoadGeneration: 1,
@@ -290,6 +296,7 @@ for (const android of [false]) {
       process: { env: { IS_CAPACITOR: android } },
       Capacitor: { convertFileSrc: path => `native:${path}` },
       DOWNLOADED_MEDIA_MIME_TYPES: { webm: 'video/webm' },
+      applySource,
     })
     const files = [
       { videoId: 'dupevideo01', path: '/downloads/First.webm', available: true, title: 'First local take', author: 'First Channel', authorId: 'first-channel' },
@@ -340,7 +347,7 @@ test('Electron protocol lookup accepts only the requested file recorded in the d
   ]
   const existing = new Set([...files.map(file => file.path), '/private/unrecorded.webm'])
   const lookup = runInNewContext(`${mainSource.slice(start, mainSource.indexOf('\n/**', start)).replace('export ', '')}\ngetYtDlpDownloadFile`, {
-    ID_REGEX: /^[\w-]{11}$/,
+    isVideoId,
     loadDownloadRecords: async () => {},
     downloadRecords: new Map([[43, { status: 'completed', mode: 'video', files }]]),
     getDownloadFiles: record => record.files,

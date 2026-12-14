@@ -148,6 +148,8 @@ Home Page:
   Hide music: "Musik ausblenden"
   Hide music description: "Blendet Songs und Musikvideos aus, auch solche, die YouTube dir wegen deines Hörverlaufs in YouTube Music vorschlägt."
   Hide music in recommendations description: "Blendet Songs und Musikvideos aus. Musik, die du angesehen oder gespeichert hast, beeinflusst deine Empfehlungen nicht mehr."
+  Hide subscribed channels: "Abonnierte Kanäle ausblenden"
+  Hide subscribed channels description: "Blendet Videos von Kanälen aus, die du abonniert hast, damit neue Kanäle mehr Platz bekommen."
   Related to: "Ähnlich wie {title}"
   More from: "Mehr von {channel}"
   Matches interest: "Passend zu deinem Interesse an {topic}"
@@ -270,6 +272,17 @@ Subscriptions:
     All Feeds Already Followed: Du hast bereits alle Feeds in dieser Datei abonniert.
     YouTube Channels Skipped: YouTube-Kanäle wurden übersprungen. Um sie zu abonnieren, importiere die Datei unter Daten & Speicher.
     Feeds Exported: Deine RSS-Feeds wurden exportiert.
+    Search Feeds: Feeds durchsuchen
+    No Matching Feeds: Keine Feeds entsprechen deiner Suche.
+    Feed Count: 1 Feed | {count} Feeds
+    Selected Count: '{count} ausgewählt | {count} ausgewählt'
+    Select Feed: '{feed} auswählen'
+    Rename Feed: '{feed} umbenennen'
+    Feed Name: Name des Feeds
+    Feeds Removed: 1 Feed entfernt. | {count} Feeds entfernt.
+    Sort By:
+      Latest Item Newest: Letzter Eintrag (Neueste)
+      Latest Item Oldest: Letzter Eintrag (Älteste)
     Podcasts:
       Open: Podcasts suchen
       Title: Podcast finden
@@ -763,10 +776,12 @@ Settings:
     General Settings: Allgemein
     Navigation:
       Always Show Navigation Bar: Navigationsleiste immer anzeigen, wenn sie unten ist
+      Hide Navigation Bar On Scroll: Untere Navigationsleiste beim Herunterscrollen ausblenden
       Navigation Bar Labels: Beschriftungen der unteren Navigationsleiste
       All Labels: Alle anzeigen
       Current Page Label: Nur aktuelle Seite
       No Labels: Ausblenden (kompakte Leiste)
+      Floating Navigation Bar: Schwebende untere Navigationsleiste
       Phone History Buttons:
         Phone History Buttons: Zurück- und Vorwärtspfeile
         Hidden: Ausgeblendet
@@ -935,6 +950,7 @@ Settings:
     Confirm Before: Bestätigen vor…
     Confirmation Options:
       Closing App: Schließen von OpenTubeX
+      Quitting With Running Downloads: Beenden oder Neustarten während laufender Downloads
       Closing Window: Schließen eines Fensters mit mehreren Tabs
       Closing Tabs: Schließen mehrerer Tabs
       Loading Tabs: Laden mehrerer Tabs
@@ -1932,6 +1948,7 @@ Settings:
     Hide Sharing Actions: Aktionen zum Teilen ausblenden
     Hide Videos on Watch: Bereits angesehene Videos ausblenden
     Hide Watched in Search and Recommendations: Angesehene Videos in Suche und Empfehlungen ausblenden
+    Hide Subscribed in Up Next: Videos abonnierter Kanäle unter „Nächster Titel“ ausblenden
     Hide Chapters: Kapitel ausblenden
     Hide Popularity Graph: Beliebtheitsdiagramm ausblenden
     Disable A-B Repeat: A-B-Wiederholung deaktivieren
@@ -1943,6 +1960,7 @@ Settings:
       Show: Anzeigen
     Hide Channels: Videos aus Kanälen ausblenden
     Hide Channels Placeholder: Kanal-ID
+    Hide Videos: Ausgeblendete Videos
     Display Titles Without Excessive Capitalisation: Titel ohne übermäßige Großschreibung und Zeichensetzung anzeigen
     Hide Channel Playlists: 'Tab „Playlists“ im Kanal ausblenden'
     Hide Channel Shorts: 'Tab „Shorts“ im Kanal ausblenden'
@@ -1975,6 +1993,7 @@ Settings:
       Sharing Actions: Aktionen zum Teilen
       Watched in Subscriptions: Angesehene Videos in Abos
       Watched in Search and Recommendations: Angesehene Videos in Suche und Empfehlungen
+      Subscribed Channels: Videos abonnierter Kanäle
       Startup Splash: Startbildschirm
       Header Sync Indicator: "Synchronisierungsstatus"
       Featured Channels: Hervorgehobene Kanäle
@@ -2062,6 +2081,24 @@ Settings:
     Notify when sponsor segment is skipped: Hinweis nach dem Überspringen eines Segments anzeigen
     Skip notification timeout: Timeout für Benachrichtigung bei Überspringen
     Segment Categories: Segmentkategorien
+    Segment Categories Description: "Lege für jede Art von Segment fest, ob es automatisch übersprungen, erst nachgefragt oder nur in der Zeitleiste markiert wird, und welche Farbe es hat."
+    Color Palette: Farbpalette
+    Color Palettes:
+      Standard: Standard
+      Everforest Dark: Everforest-Dunkel
+      Everforest Light: Everforest-Hell
+      Solarized: Solarized
+    Category Descriptions:
+      sponsor: "Bezahlte Werbung, bezahlte Empfehlungen und direkte Anzeigen."
+      self-promotion: "Unbezahlte Werbung, etwa für Merchandise, Spenden oder andere Kanäle der Creator."
+      interaction: "Kurze Erinnerungen mitten im Inhalt, zu liken, zu abonnieren oder zu folgen."
+      intro: "Abschnitte ohne Inhalt, etwa Pausen, Standbilder oder sich wiederholende Animationen."
+      outro: "Abspann und Endkarten nach dem Inhalt."
+      recap: "Ausschnitte, die zeigen, was später im Video kommt, oder frühere Folgen einer Reihe wiederholen."
+      hook: "Gesprochene Teaser für das Video, Begrüßungen und Verabschiedungen."
+      music offtopic: "Abschnitte von Musikvideos ohne Musik, die keine andere Kategorie abdeckt."
+      filler: "Abschweifungen und Witze, die man für den Hauptinhalt nicht braucht."
+      highlight: "Der Teil des Videos, den die meisten suchen, als Sprungziel angeboten."
     'SponsorBlock API Url (Default is https://sponsor.ajay.app)': SponsorBlock-API-URL
     Enable SponsorBlock: SponsorBlock aktivieren
     Enable SponsorBlock Submission: SponsorBlock-Einreichung aktivieren
@@ -2074,9 +2111,9 @@ Settings:
     Generated SponsorBlock User ID Copied: Erzeugte SponsorBlock-Benutzer-ID in die Zwischenablage kopiert
     SponsorBlock Settings: SponsorBlock
     Skip Options:
-      Skip Option: Option überspringen
+      Skip Option: Überspringverhalten
       Auto Skip: Automatisch überspringen
-      Show In Seek Bar: In Suchleiste anzeigen
+      Show In Seek Bar: In der Zeitleiste anzeigen
       Prompt To Skip: Zum Überspringen auffordern
       Do Nothing: Nichts tun
     Category Color: Kategoriefarbe
@@ -2598,6 +2635,8 @@ Settings:
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "werbung, sponsoren, sponsoren überspringen, intro, outro, eigenwerbung"
+      Segment Categories: "automatisch überspringen, segmente überspringen, segmentfarben, intro, outro"
+      Color Palette: "segmentfarben, Catppuccin, Dracula, Everforest, Gruvbox, Solarized"
       UseDeArrowTitles: "clickbait, reißerische titel, irreführende titel"
       UseDeArrowThumbnails: "clickbait, irreführende vorschaubilder, thumbnails"
     Return YouTube Dislike Settings:
@@ -2940,6 +2979,8 @@ Video:
   Upcoming: Demnächst
   'Live Chat is unavailable for this stream. It may have been disabled by the uploader.': Live-Chat ist für diesen Stream nicht verfügbar. Möglicherweise wurde er vom Uploader deaktiviert.
   Unhide Channel: Kanal anzeigen
+  Hide Video: Video ausblenden
+  Unhide Video: Video anzeigen
   Hide Channel: Kanal ausblenden
   More Options: Weitere Optionen
   Player:
@@ -3801,6 +3842,8 @@ Tooltips:
     Hide Videos, Playlists and Channels Containing Text: Gib ein Wort, einen Teil eines Wortes oder einen Satz ein (Groß-/Kleinschreibung wird ignoriert), um alle Videos und Playlists, welche es in ihren Originaltiteln enthalten, auf ganz OpenTubeX auszublenden. Dein Verlauf, deine eigenen Playlists und Videos innerhalb Playlists sind davon nicht betroffen.
     Hide Videos on Watch: Blendet bereits angesehene Videos aus den Tabs „Videos“, „Shorts“ und „Live“ der Abo- und Kanalseiten aus. Beeinflusst nicht den „Home“-Tab der Kanalseiten
     Hide Watched in Search and Recommendations: Blendet bereits angesehene Videos in Suchergebnissen, unter „Nächster Titel“ auf der Videoseite und in den YouTube-Empfehlungen auf der Startseite aus. Die automatische Wiedergabe überspringt sie ebenfalls.
+    Hide Subscribed in Up Next: Blendet Videos von Kanälen, die du abonniert hast, unter „Nächster Titel“ auf der Videoseite aus, auch auf dem Endbildschirm und in den Vollbild-Empfehlungen. Die automatische Wiedergabe überspringt sie ebenfalls.
+    Hide Videos: Videos, die du über ihr Menü ausblendest, erscheinen nicht in Suchergebnissen, Trends, den beliebtesten Videos und Empfehlungen. Der Verlauf, deine Playlists und Kanalseiten zeigen sie weiterhin.
     Hide Playlist Stats: Blendet die Anzahl der Videos, die Aufrufe, das Datum der letzten Aktualisierung und die Gesamtdauer auf Playlist-Seiten aus.
     Shorten View Counts: "Zeigt Zahlen, die YouTube bereits gerundet hat, gekürzt an, z. B. 1,4 Mio. statt 1.400.000. Genaue Zahlen bleiben vollständig."
     Show Watch Dates: Zeigt unter angesehenen Videos in Videolisten an, wann du sie zuletzt angesehen hast.
@@ -3882,6 +3925,7 @@ Subscription Groups:
   Groups: Gruppen
   All: Alle
   New Group: Neue Gruppe
+  Add to Group: Zu Gruppe hinzufügen
   Edit Group: Gruppe bearbeiten
   Group Name: Gruppenname
   Create: Erstellen
@@ -3919,6 +3963,8 @@ Hashtag:
 Channel Hidden: '{channel} wurde zum Kanalfilter hinzugefügt'
 Go to page: Zu {page} gehen
 Channel Unhidden: '{channel} wurde aus dem Kanalfilter entfernt'
+Video Hidden: Video in Suche und Empfehlungen ausgeblendet
+Video Unhidden: Video wird in Suche und Empfehlungen wieder angezeigt
 Trimmed input must be at least N characters long: Gekürzte Eingaben müssen mindestens 1 Zeichen lang sein | Gekürzte Eingaben müssen mindestens {length} Zeichen lang sein
 Tag already exists: Das Schlagwort „{tagName}“ existiert bereits
 Close Banner: Banner schließen
@@ -4088,6 +4134,14 @@ Close Confirmation:
   Hide Window: Fenster ausblenden
   Quit: Beenden
   Never Ask Again: Nicht erneut fragen
+  Running Downloads Message: Ein Download läuft noch. Bist du sicher, dass du OpenTubeX beenden möchtest?
+    | {count} Downloads laufen noch. Bist du sicher, dass du OpenTubeX beenden möchtest?
+  Downloads Continue Later: Downloads werden dort fortgesetzt, wo sie angehalten wurden, wenn OpenTubeX wieder
+    geöffnet wird. Live-Aufnahmen werden beendet und behalten, was sie bisher aufgenommen haben.
+Restart Confirmation:
+  Title: OpenTubeX neu starten?
+  Message: Ein Download läuft noch. OpenTubeX trotzdem neu starten? | {count} Downloads laufen noch.
+    OpenTubeX trotzdem neu starten?
 Older Version Changes:
   Title: Änderungen aus einer älteren Version
   Message: Änderungen, die du in einer älteren Version von OpenTubeX vorgenommen hast, wurden in deine Bibliothek übernommen.
@@ -4702,6 +4756,8 @@ Storage Startup Error:
   Message: "Gib Speicherplatz auf dem Gerät frei und versuche es erneut. Die Synchronisierung bleibt pausiert, bis deine Daten geladen sind."
   Web Message: "Wenn OpenTubeX in einem anderen Tab geöffnet ist, schließe ihn und versuche es erneut."
   Insecure Web Message: "OpenTubeX kann deine Daten nur speichern, wenn es über HTTPS oder auf localhost geöffnet wird. Öffne diese Adresse stattdessen mit https://."
+  Unavailable Web Message: "Dein Browser kann seinen Speicher für diese Website nicht öffnen. Ein Absturz oder Stromausfall kann ihn beschädigt haben, oder der Browser blockiert hier Website-Daten. Wenn du die Daten dieser Website in deinem Browser löschst, wird beschädigter Speicher repariert, aber die in diesem Browser gespeicherte Bibliothek gelöscht. Wenn du eine Sicherung hast oder die Synchronisierung nutzt, stelle die Bibliothek danach daraus wieder her."
+  Details: "Details"
   Retry: "Erneut versuchen"
   In Use Title: "OpenTubeX ist in einem anderen Tab geöffnet"
   In Use Message: "OpenTubeX kann nur in einem Tab gleichzeitig verwendet werden. Wenn du es hier verwendest, wird es im anderen Tab geschlossen."
@@ -4863,6 +4919,7 @@ Emote Picker:
   Subscriber Emote: "{name}, für Abonnenten der Stufe {tier}"
   Follower Emote: "{name}, für Follower"
   Search Results: "Suchergebnisse"
+  Frequently Used: "Häufig verwendet"
 Twitch Account:
   Send a Message: "Nachricht als {name} senden"
   Send: "Senden"
@@ -4919,6 +4976,40 @@ Twitch Chat:
   Sent In: "Im Chat von {name} gesendet"
   Message Deleted: "Nachricht von einem Moderator gelöscht"
   Chat Cleared: "Ein Moderator hat den Chat geleert."
+  Notices:
+    Subscribed: "{name} hat ein Abo der Stufe {tier} abgeschlossen."
+    Subscribed With Prime: "{name} hat mit Prime abonniert."
+    Subscription Months: "Abonniert seit {count} Monaten."
+    Gifted Subscription: "{name} hat {recipient} ein Abo der Stufe {tier} geschenkt."
+    Gifting Subscriptions: "{name} verschenkt {count} Abo der Stufe {tier} an die Community. | {name} verschenkt {count} Abos der Stufe {tier} an die Community."
+    Raid: "{name} raidet mit {count} Zuschauer. | {name} raidet mit {count} Zuschauenden."
+    New Chatter: "{name} ist neu hier. Sag Hallo!"
+    Watch Streak: "{name} hat {count} Stream in Folge geschaut. | {name} hat {count} Streams in Folge geschaut."
+    Bits Badge: "{name} hat ein neues Abzeichen für {count} Bits erhalten!"
+    Announcement: "Ankündigung"
+    Anonymous Gifter: "Eine anonyme Person"
+    Timed Out: "{name} hat einen Timeout für {duration} erhalten."
+    Banned: "{name} wurde gebannt."
+  First Message: "Erste Nachricht"
+  Highlighted Message: "Hervorgehobene Nachricht"
+  Redeemed Reward: "{reward} eingelöst"
+  Redeemed A Reward: "Belohnung eingelöst"
+  Close User Card: "Profil schließen"
+  Account Created: "Konto erstellt am {date}"
+  Following Since: "Folgt seit {date}"
+  Subscribed Months: "Abonniert seit {count} Monat | Abonniert seit {count} Monaten"
+  Mention: "Erwähnen"
+  Open Channel: "Kanal öffnen"
+  Messages In This Chat: "Nachrichten in diesem Chat"
+  No Messages In This Chat: "{name} hat in diesem Chat nichts geschrieben, seit du ihn geöffnet hast."
+  Emote Suggestions: "Emote-Vorschläge"
+  Command Suggestions: "Befehlsvorschläge"
+  Commands:
+    Me: "Nachricht in der Farbe deines Namens senden"
+    Color: "Farbe deines Namens ändern, zum Beispiel /color HotPink oder /color #1E90FF"
+  Color Changed: "Dein Name hat jetzt die Farbe {color}."
+  Color Failed: "Die Farbe deines Namens konnte nicht geändert werden: {error}"
+  Characters Left: "Noch {count} Zeichen | Noch {count} Zeichen"
 Twitch Page:
   Twitch: "Twitch"
   Search: "Twitch durchsuchen"

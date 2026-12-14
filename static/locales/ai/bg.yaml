@@ -35,6 +35,8 @@ Close Confirmation:
   Message: Наистина ли искате да излезете от OpenTubeX?
   Quit: Изход
   Never Ask Again: Да не се пита отново
+  Running Downloads Message: 'Едно изтегляне все още се изпълнява. Наистина ли искате да излезете от OpenTubeX? | Изтегляния, които все още се изпълняват: {count}. Наистина ли искате да излезете от OpenTubeX?'
+  Downloads Continue Later: 'Изтеглянията продължават оттам, където са спрели, когато OpenTubeX се отвори отново. Записите на живо спират и запазват записаното досега.'
 Close Window Confirmation:
   Title: Затваряне на прозореца?
   Message: Този прозорец съдържа {count} раздела. Наистина ли искате да го затворите?
@@ -202,6 +204,8 @@ Home Page:
   Empty description: Тук ще се показват започнатите видеоклипове, използваните плейлисти, изтеглянията и напомнянията.
   All sections hidden: Всички раздели са скрити
   All sections hidden description: Персонализирайте началната страница, за да покажете отново раздел.
+  Hide subscribed channels: Скриване на абонираните канали
+  Hide subscribed channels description: Скрива видеата от канали, за които сте абонирани, за да има повече място за нови канали.
 Subscriptions:
   Refresh Cancel Failed: "Опресняването не можа да бъде отменено. Опитайте отново."
   Channel Errors:
@@ -282,6 +286,17 @@ Subscriptions:
     All Feeds Already Followed: Вече следвате всички емисии в този файл.
     YouTube Channels Skipped: Каналите в YouTube бяха пропуснати. За да се абонирате за тях, импортирайте файла в „Данни и хранилище“.
     Feeds Exported: Вашите RSS емисии бяха експортирани.
+    Search Feeds: Търсене на емисии
+    No Matching Feeds: Няма емисии, които съвпадат с търсенето ви.
+    Feed Count: 1 емисия | {count} емисии
+    Selected Count: '{count} избрана | {count} избрани'
+    Select Feed: Избиране на {feed}
+    Rename Feed: Преименуване на {feed}
+    Feed Name: Име на емисията
+    Feeds Removed: Премахната е 1 емисия. | Премахнати са {count} емисии.
+    Sort By:
+      Latest Item Newest: Най-нов елемент (най-нови)
+      Latest Item Oldest: Най-нов елемент (най-стари)
     Podcasts:
       Open: Търсене на подкасти
       Title: Намиране на подкаст
@@ -627,10 +642,12 @@ Settings:
     Blur Thumbnails: Замъгляване на миниатюрите
     Navigation:
       Always Show Navigation Bar: Винаги показвай навигационната лента, когато е отдолу
+      Hide Navigation Bar On Scroll: Скриване на долната навигационна лента при превъртане надолу
       Navigation Bar Labels: Етикети на навигационната лента, когато е отдолу
       All Labels: Показване на всички
       Current Page Label: Само текущата страница
       No Labels: Скриване (компактна лента)
+      Floating Navigation Bar: Плаваща долна навигационна лента
       Show Active Subscriptions: Показване на активните абонаменти в страничната лента
       Navigation: Навигация
       Customize Navigation: Персонализиране на навигацията
@@ -655,6 +672,7 @@ Settings:
       Loading Tabs: Зареждане на няколко раздела
       Unloading Tabs: Освобождаване на няколко раздела
       Refreshing All Feeds: Обновяване на много абонаменти
+      Quitting With Running Downloads: 'Излизане или рестартиране, докато се изпълняват изтегляния'
     Remember Tab Navigation History: "Запомняне на историята назад и напред в разделите"
     New Tab Position:
       New Tab Position: Отваряне на нови раздели
@@ -1627,6 +1645,7 @@ Settings:
       Paid Promotion Badge: Значка за платена реклама
       A-B Repeat: Повторение A-B
       Full Screen Video Title: Заглавие на видеото в цял прозорец и цял екран
+      Subscribed Channels: Видеа от абонирани канали
     Show Watch Dates: Показване на датите на гледане
     Minimum Views in Search Results: Минимум гледания в резултатите от търсенето
     Level:
@@ -1636,6 +1655,8 @@ Settings:
       Light: "Леко"
       Strict: "Строго"
       Custom: "Персонализирано"
+    Hide Subscribed in Up Next: Скриване на видеата от абонирани канали в „Следващ“
+    Hide Videos: Скрити видеа
   Data Settings:
     Backup separate profile data: "Това архивно копие съдържа и данните на {count} отделен профил, които се възстановяват в този профил. | Това архивно копие съдържа и данните на {count} отделни профила, които се възстановяват в тези профили."
     Subscription cache file: "Този файл само кешира видеоклиповете от абонаментите ви, не каналите. Изберете profiles.db или експорт на абонаменти."
@@ -1929,6 +1950,24 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Винаги показване на значка DeArrow
     Segment Categories: Категории сегменти
+    Segment Categories Description: "Изберете за всеки вид сегмент дали да се пропуска автоматично, първо да се пита, или само да се отбелязва в лентата за превъртане, както и цвета му."
+    Color Palette: "Цветова палитра"
+    Color Palettes:
+      Standard: "Стандартна"
+      Everforest Dark: "Everforest тъмна"
+      Everforest Light: "Everforest светла"
+      Solarized: "Solarized"
+    Category Descriptions:
+      sponsor: "Платени промоции, платени препоръки и директни реклами."
+      self-promotion: "Неплатени промоции, например за стоките на автора, дарения или други канали."
+      interaction: "Кратки напомняния за харесване, абониране или следване по средата на съдържанието."
+      intro: "Части без съдържание, като паузи, статични кадри или повтарящи се анимации."
+      outro: "Надписи и крайни картички след съдържанието."
+      recap: "Клипове, които показват какво предстои по-нататък във видеото или повтарят предишни епизоди от поредица."
+      hook: "Озвучени тийзъри за видеото, поздрави и сбогувания."
+      music offtopic: "Части от музикални видеа без музика, които не попадат в друга категория."
+      filler: "Отклонения и шеги, които не са нужни, за да се следи основното съдържание."
+      highlight: "Частта от видеото, която повечето хора търсят, предложена като място, към което да се премине."
     Enable SponsorBlock Description: "Пропуска спонсорски сегменти, интро и други части от видеата, отбелязани от общността на SponsorBlock."
     Enable SponsorBlock Submission Description: "Позволява ви да отбелязвате сегменти в плейъра, за да ги споделите с другите зрители."
   Return YouTube Dislike Settings:
@@ -1991,6 +2030,8 @@ Settings:
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "реклами, спонсори, пропускане на спонсори, интро, аутро, самореклама"
+      Segment Categories: "автоматично пропускане, пропускане на сегменти, цветове на сегменти, интро, аутро"
+      Color Palette: "цветове на сегменти, палитра, Catppuccin, Dracula, Everforest, Gruvbox, Solarized"
       UseDeArrowTitles: "кликбейт, подвеждащи заглавия"
       UseDeArrowThumbnails: "кликбейт, подвеждащи миниатюри"
     Return YouTube Dislike Settings:
@@ -2582,6 +2623,8 @@ Video:
   Expires: Изтича {time}
   Muted Duration: 'Без звук: {duration}'
   Video Title Unavailable: Заглавието на видеото не е налично
+  Hide Video: Скриване на видеото
+  Unhide Video: Показване на видеото
 Playlist:
   Jump to Current Video: "Към текущото видео"
   Sort Loading Progress: "Зареждане на видеоклипове за сортиране: {loaded} от {total}"
@@ -2972,6 +3015,8 @@ Tooltips:
     Blocked Items: „Скриване“ премахва видеата, плейлистите и каналите, които отговарят на списъците по-долу. „Замъгляване“ ги показва замъглени, докато не ги разкриете. „Показване“ пренебрегва списъците.
     Show Watch Dates: Показва под гледаните видеоклипове в списъците с видеоклипове кога сте ги гледали за последно.
     Minimum Views in Search Results: "Скрива видеоклиповете с по-малко гледания от резултатите от търсенето. Излъчванията на живо, предстоящите премиери и видеоклиповете без брой гледания остават видими."
+    Hide Subscribed in Up Next: Скрива видеата от канали, за които сте абонирани, в „Следващ“ на страницата за гледане, включително препоръките на крайния екран и на цял екран. Автоматичното възпроизвеждане също ги пропуска.
+    Hide Videos: Видеата, които скриете от менюто им, не се показват в резултатите от търсенето, популярните, най-популярните и препоръките. Историята, вашите плейлисти и страниците на каналите продължават да ги показват.
   Subscription Settings:
     Pin Header While Scrolling: "Задържа разделите и групите на страницата „Абонаменти“ горе, докато превъртате. На телефони те се скриват при превъртане надолу."
     Refresh These Feeds Together: "Когато обновите една от отметнатите емисии, другите отметнати емисии се обновяват веднага след нея. Автоматичните обновявания продължават да следват интервала на всяка емисия."
@@ -3378,6 +3423,8 @@ Storage Startup Error:
   Message: "Освободете място на устройството и опитайте отново. Синхронизирането е на пауза, докато данните ви се заредят."
   Web Message: "Ако OpenTubeX е отворен в друг раздел, затворете го и опитайте отново."
   Insecure Web Message: "OpenTubeX може да запазва данните ви само когато е отворен през HTTPS или на localhost. Вместо това отворете този адрес с https://."
+  Unavailable Web Message: "Браузърът ви не може да отвори хранилището си за този сайт. Срив или спиране на тока може да са го повредили, или браузърът блокира данните на сайтове тук. Изчистването на данните на този сайт в браузъра поправя повреденото хранилище, но изтрива библиотеката, запазена в този браузър. Ако имате резервно копие или използвате синхронизиране, след това възстановете библиотеката от него."
+  Details: "Подробности"
   Retry: "Опитай отново"
   In Use Title: "OpenTubeX е отворен в друг раздел"
   In Use Message: "OpenTubeX може да се използва само в един раздел наведнъж. Ако го използвате тук, той ще се затвори в другия раздел."
@@ -3450,6 +3497,7 @@ Subscription Groups:
   Groups: Групи
   All: Всички
   New Group: Нова група
+  Add to Group: Добавяне към група
   Edit Group: Редактиране на група
   Group Name: Име на групата
   Create: Създаване
@@ -3733,6 +3781,40 @@ Twitch Chat:
   Sent In: "Изпратено в чата на {name}"
   Message Deleted: "Съобщението е изтрито от модератор"
   Chat Cleared: "Модератор изчисти чата."
+  Notices:
+    Subscribed: '{name} се абонира на ниво {tier}.'
+    Subscribed With Prime: '{name} се абонира с Prime.'
+    Subscription Months: 'Абонамент от {count} месеца.'
+    Gifted Subscription: '{name} подари абонамент от ниво {tier} на {recipient}.'
+    Gifting Subscriptions: '{name} подарява {count} абонамент от ниво {tier} на общността. | {name} подарява {count} абонамента от ниво {tier} на общността.'
+    Raid: '{name} прави рейд с {count} зрител. | {name} прави рейд с {count} зрители.'
+    New Chatter: '{name} е тук за първи път. Поздравете!'
+    Watch Streak: '{name} изгледа {count} излъчване подред. | {name} изгледа {count} излъчвания подред.'
+    Bits Badge: '{name} получи нова значка за {count} Bits!'
+    Announcement: 'Съобщение'
+    Anonymous Gifter: 'Анонимен зрител'
+    Timed Out: '{name} получи таймаут за {duration}.'
+    Banned: '{name} беше блокиран.'
+  First Message: 'Първо съобщение'
+  Highlighted Message: 'Акцентирано съобщение'
+  Redeemed Reward: 'Осребрено: {reward}'
+  Redeemed A Reward: 'Осребрена награда'
+  Close User Card: 'Затваряне на профила'
+  Account Created: 'Профилът е създаден на {date}'
+  Following Since: 'Следва от {date}'
+  Subscribed Months: 'Абонамент от {count} месец | Абонамент от {count} месеца'
+  Mention: 'Споменаване'
+  Open Channel: 'Отваряне на канала'
+  Messages In This Chat: 'Съобщения в този чат'
+  No Messages In This Chat: '{name} не е писал в този чат, откакто сте го отворили.'
+  Emote Suggestions: 'Предложения за емоути'
+  Command Suggestions: 'Предложения за команди'
+  Commands:
+    Me: 'Изпращане на съобщението в цвета на името ви'
+    Color: 'Промяна на цвета на името ви, например /color HotPink или /color #1E90FF'
+  Color Changed: 'Цветът на името ви вече е {color}.'
+  Color Failed: 'Цветът на името ви не можа да бъде променен: {error}'
+  Characters Left: 'Остава {count} знак | Остават {count} знака'
 Emote Picker:
   Emotes: Емоути
   Search Emotes: Търсене на емоути
@@ -3740,6 +3822,7 @@ Emote Picker:
   Subscriber Emote: "{name}, за абонати от ниво {tier}"
   Follower Emote: "{name}, за последователи"
   Search Results: 'Резултати от търсенето'
+  Frequently Used: 'Често използвани'
 Hashtag:
   Load Error: Видеоклиповете с този хаштаг не можаха да бъдат заредени.
 Date Picker:
@@ -3750,3 +3833,8 @@ Date Picker:
   Next Year: Следваща година
   Today: Днес
   Clear: Изчистване
+Restart Confirmation:
+  Title: 'Рестартиране на OpenTubeX?'
+  Message: 'Едно изтегляне все още се изпълнява. Рестартиране на OpenTubeX въпреки това? | Изтегляния, които все още се изпълняват: {count}. Рестартиране на OpenTubeX въпреки това?'
+Video Hidden: Видеото е скрито от търсенето и препоръките
+Video Unhidden: Видеото отново се показва в търсенето и препоръките

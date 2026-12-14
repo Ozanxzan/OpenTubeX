@@ -1,22 +1,7 @@
 import { areJsonValuesEqual } from './jsonValues.js'
 import { resolveBaseTheme, resolveSystemTheme } from '../../appearanceSettings.js'
 import { CUSTOM_THEMES_SYNC_KEY, customThemeIdFromValue, normalizeCustomThemes } from '../../customTheme.js'
-import {
-  blockedItemsModeFromSwitches,
-  fixedTabWidthFromSwitch,
-  hasReplacedSettingId,
-  listFromSwitches,
-  SWITCH_LISTS,
-  holdPlaybackRateMultiplierFromSwitch,
-  keepPlayerVisibleOnScrollFromLegacy,
-  migrateSettingIds,
-  navigationBarLabelsFromCompactSwitch,
-  phoneMiniPlayerControlsFromCompactSwitch,
-  thumbnailDataSaverModeFromSwitch,
-  thumbnailPreviewModeFromSwitch,
-  titleLineLimitFromSwitch,
-  ytDlpPreloadCountFromSwitch,
-} from '../../datastores/settingsMigrations.js'
+import { isRecord } from '../../sharedUtils.js'
 
 export function areSyncSettingValuesEqual(key, left, right) {
   if (key === CUSTOM_THEMES_SYNC_KEY) {
@@ -39,99 +24,8 @@ export function resolveMergedThemeEntry(entry, themes, previousThemes, now) {
   return value === entry.value ? entry : { ...entry, value, updatedAt: Math.max(now, entry.updatedAt) }
 }
 
-/**
- * Older app versions sync switches that selects replaced, such as Hide Video
- * Description instead of the Video descriptions select. Until a device syncs
- * the select, read it from that entry, so new and upgraded devices keep the
- * account's choice. Pinned Quick Settings follow the new ids. Applies to server
- * entries and the last synced snapshot.
- * @param {Record<string, { key: string, value: unknown, updatedAt: number }>} remote
- */
-export function migrateLegacySyncedSettings(remote) {
-  const migrated = { ...remote }
-  const legacy = remote.hideVideoDescription
-  if (legacy && !remote.videoDescriptionMode) {
-    migrated.videoDescriptionMode = {
-      ...legacy, key: 'videoDescriptionMode', value: legacy.value === true ? 'hide' : 'collapsed',
-    }
-  }
-  const scrollPlayer = remote.scrollPlayerMode ?? remote.scrollMiniPlayerEnabled
-  if (scrollPlayer && !remote.keepPlayerVisibleOnScroll) {
-    migrated.keepPlayerVisibleOnScroll = {
-      ...scrollPlayer, key: 'keepPlayerVisibleOnScroll', value: keepPlayerVisibleOnScrollFromLegacy(scrollPlayer.value),
-    }
-  }
-  const limitTitles = remote.limitTitlesToTwoLines
-  if (limitTitles && !remote.titleLineLimit) {
-    migrated.titleLineLimit = {
-      ...limitTitles, key: 'titleLineLimit', value: titleLineLimitFromSwitch(limitTitles.value),
-    }
-  }
-  const holdToDouble = remote.holdToDoublePlaybackSpeed
-  if (holdToDouble && !remote.holdPlaybackRateMultiplier) {
-    migrated.holdPlaybackRateMultiplier = {
-      ...holdToDouble, key: 'holdPlaybackRateMultiplier', value: holdPlaybackRateMultiplierFromSwitch(holdToDouble.value),
-    }
-  }
-  const thumbnailDataSaver = remote.thumbnailDataSaver
-  if (thumbnailDataSaver && !remote.thumbnailDataSaverMode) {
-    migrated.thumbnailDataSaverMode = {
-      ...thumbnailDataSaver, key: 'thumbnailDataSaverMode', value: thumbnailDataSaverModeFromSwitch(thumbnailDataSaver.value),
-    }
-  }
-  const compactNavigationLabels = remote.compactNavigationLabels
-  if (compactNavigationLabels && !remote.navigationBarLabels) {
-    migrated.navigationBarLabels = {
-      ...compactNavigationLabels, key: 'navigationBarLabels', value: navigationBarLabelsFromCompactSwitch(compactNavigationLabels.value),
-    }
-  }
-  const enableBlockLists = remote.enableBlockLists
-  const blurBlockedItems = remote.blurBlockedItems
-  if ((enableBlockLists || blurBlockedItems) && !remote.blockedItemsMode) {
-    migrated.blockedItemsMode = {
-      key: 'blockedItemsMode',
-      value: blockedItemsModeFromSwitches(enableBlockLists?.value, blurBlockedItems?.value),
-      updatedAt: Math.max(enableBlockLists?.updatedAt ?? -Infinity, blurBlockedItems?.updatedAt ?? -Infinity),
-    }
-  }
-  for (const [listKey, switches] of Object.entries(SWITCH_LISTS)) {
-    const entries = Object.keys(switches).map(key => remote[key]).filter(Boolean)
-    if (entries.length === 0 || remote[listKey]) continue
-    migrated[listKey] = {
-      key: listKey,
-      value: listFromSwitches(listKey, key => remote[key]?.value),
-      updatedAt: Math.max(...entries.map(entry => entry.updatedAt)),
-    }
-  }
-  // Older versions keep syncing the switches that turned these values on and
-  // off, so a switch edited after the value decides it.
-  for (const [switchKey, valueKey, fromSwitch] of [
-    ['useFixedTabWidth', 'fixedTabWidth', fixedTabWidthFromSwitch],
-    ['ytDlpPreloadEnabled', 'ytDlpPreloadCount', ytDlpPreloadCountFromSwitch],
-    ['showThumbnailPreviews', 'thumbnailPreviewMode', thumbnailPreviewModeFromSwitch],
-    ['compactMobileMiniPlayer', 'phoneMiniPlayerControls', phoneMiniPlayerControlsFromCompactSwitch],
-  ]) {
-    const formerSwitch = remote[switchKey]
-    const value = remote[valueKey]
-    if (formerSwitch && !(formerSwitch.updatedAt < value?.updatedAt)) {
-      migrated[valueKey] = {
-        key: valueKey, value: fromSwitch(formerSwitch.value, value?.value), updatedAt: formerSwitch.updatedAt,
-      }
-    }
-  }
-  // Auto Load Next Page used to control comments too.
-  const autoLoadNextPage = remote.generalAutoLoadMorePaginatedItemsEnabled
-  if (autoLoadNextPage && !remote.autoLoadComments) {
-    migrated.autoLoadComments = {
-      ...autoLoadNextPage, key: 'autoLoadComments', value: autoLoadNextPage.value !== false,
-    }
-  }
-  const quickSettings = remote.quickSettings
-  if (hasReplacedSettingId(quickSettings?.value)) {
-    migrated.quickSettings = { ...quickSettings, value: migrateSettingIds(quickSettings.value) }
-  }
-  return migrated
-}
+// Sync reads the settings that older versions sync, see `LEGACY_SETTING_RULES`.
+export { migrateLegacySyncedSettings } from '../../datastores/settingsMigrations.js'
 
 export function mergeSettingEntry({ key, value, old, remoteEntry, localUpdatedAt, now }) {
   const localChanged = old !== undefined && !areSyncSettingValuesEqual(key, value, old.value)
@@ -152,6 +46,7 @@ export function mergeSettingEntry({ key, value, old, remoteEntry, localUpdatedAt
 // server list older than the synced one, which an overlapping sync can upload.
 const LIST_SETTINGS = {
   channelsHidden: { json: true, id: item => typeof item === 'string' ? item : item?.name },
+  videosHidden: { json: true, id: item => item?.videoId },
   forbiddenTitles: { json: true, id: item => item },
   sponsorBlockChannelWhitelist: { json: false, id: item => item },
   // The later edit of a note wins
@@ -295,8 +190,6 @@ function mergeGroupsEntry(options) {
   return { key, value: groups, updatedAt: Math.max(editedAt, remoteEntry.updatedAt) }
 }
 
-const isSettingsObject = value => value !== null && typeof value === 'object' && !Array.isArray(value)
-
 /**
  * When each of the own settings of a profile in a synced entry was last
  * edited, by setting, also for those that went back to the shared value.
@@ -306,7 +199,7 @@ const isSettingsObject = value => value !== null && typeof value === 'object' &&
  * @returns {Record<string, number>}
  */
 export function profileSettingTimesOf(entry) {
-  const times = Object.fromEntries(Object.entries(isSettingsObject(entry.settingsUpdatedAt) ? entry.settingsUpdatedAt : {})
+  const times = Object.fromEntries(Object.entries(isRecord(entry.settingsUpdatedAt) ? entry.settingsUpdatedAt : {})
     .filter(([, editedAt]) => Number.isFinite(editedAt)))
   for (const settingId of Object.keys(entry.value)) {
     if (!Object.hasOwn(times, settingId)) times[settingId] = entry.updatedAt
@@ -333,7 +226,7 @@ export function mergeProfileSettingsEntry(options) {
     key, value, old, remoteEntry, localUpdatedAt, localSettingUpdatedAt = () => undefined,
     localSettingIds = [], syncsSetting = () => true, now,
   } = options
-  if (!isSettingsObject(value) || !isSettingsObject(remoteEntry?.value) || !isSettingsObject(old?.value)) {
+  if (!isRecord(value) || !isRecord(remoteEntry?.value) || !isRecord(old?.value)) {
     return mergeSettingEntry(options)
   }
 
@@ -343,7 +236,7 @@ export function mergeProfileSettingsEntry(options) {
   const baseTimes = profileSettingTimesOf(old)
   // Only times that devices recorded for a setting show an edit that went
   // back to the synced value; fallback times are those of the whole entry.
-  const remoteSettingTimes = isSettingsObject(remoteEntry.settingsUpdatedAt) ? remoteEntry.settingsUpdatedAt : {}
+  const remoteSettingTimes = isRecord(remoteEntry.settingsUpdatedAt) ? remoteEntry.settingsUpdatedAt : {}
   // Also settings that only edit times name: those a device set and reset
   // to the shared value since this device last synced.
   const settingIds = new Set([

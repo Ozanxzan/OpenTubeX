@@ -39,6 +39,8 @@ Close Confirmation:
   Message: OpenTubeX-dən çıxmaq istədiyinizə əminsiniz?
   Quit: Çıx
   Never Ask Again: Bir daha soruşma
+  Running Downloads Message: 'Bir endirmə hələ davam edir. OpenTubeX-dən çıxmaq istədiyinizə əminsiniz? | Hələ davam edən endirmələr: {count}. OpenTubeX-dən çıxmaq istədiyinizə əminsiniz?'
+  Downloads Continue Later: 'Endirmələr OpenTubeX yenidən açıldıqda dayandıqları yerdən davam edir. Canlı yazılar dayanır və indiyədək yazılanları saxlayır.'
 Close Window Confirmation:
   Title: Pəncərə bağlansın?
   Message: Bu pəncərədə {count} vərəq var. Onu bağlamaq istədiyinizə əminsiniz?
@@ -214,6 +216,8 @@ Home Page:
   Empty description: Başladığınız videolar, istifadə etdiyiniz pleylistlər, yükləmələr və xatırlatmalar burada görünəcək.
   All sections hidden: Bütün bölmələr gizlədilib
   All sections hidden description: Bölməni yenidən göstərmək üçün ana səhifəni fərdiləşdirin.
+  Hide subscribed channels: Abunə olunmuş kanalları gizlət
+  Hide subscribed channels description: Abunə olduğunuz kanalların videolarını gizlədir ki, yeni kanallara daha çox yer qalsın.
 Subscriptions:
   Refresh Cancel Failed: "Yeniləmə ləğv edilə bilmədi. Yenidən cəhd edin."
   Channel Errors:
@@ -292,6 +296,17 @@ Subscriptions:
     All Feeds Already Followed: Bu fayldakı bütün lentləri artıq izləyirsiniz.
     YouTube Channels Skipped: YouTube kanalları ötürüldü. Onlara abunə olmaq üçün faylı Məlumat və yaddaş bölməsində idxal edin.
     Feeds Exported: RSS lentləriniz ixrac edildi.
+    Search Feeds: Lentləri axtar
+    No Matching Feeds: Axtarışınıza uyğun lent yoxdur.
+    Feed Count: 1 lent | {count} lent
+    Selected Count: '{count} seçildi | {count} seçildi'
+    Select Feed: '{feed} seç'
+    Rename Feed: '{feed} adını dəyiş'
+    Feed Name: Lent adı
+    Feeds Removed: 1 lent silindi. | {count} lent silindi.
+    Sort By:
+      Latest Item Newest: Ən son element (Ən yeni)
+      Latest Item Oldest: Ən son element (Ən köhnə)
     Podcasts:
       Open: Podkastları axtar
       Title: Podkast tap
@@ -648,10 +663,12 @@ Settings:
     Blur Thumbnails: Miniatürləri bulanıqlaşdır
     Navigation:
       Always Show Navigation Bar: Naviqasiya paneli aşağıda olduqda onu həmişə göstər
+      Hide Navigation Bar On Scroll: Aşağı sürüşdürərkən aşağı naviqasiya panelini gizlət
       Navigation Bar Labels: Naviqasiya paneli aşağıda olduqda etiketlər
       All Labels: Hamısını göstər
       Current Page Label: Yalnız cari səhifə
       No Labels: Gizlət (yığcam panel)
+      Floating Navigation Bar: Üzən aşağı naviqasiya paneli
       Show Active Subscriptions: Aktiv abunəlikləri yan paneldə göstər
       Navigation: Naviqasiya
       Customize Navigation: Naviqasiyanı fərdiləşdir
@@ -678,6 +695,7 @@ Settings:
       Loading Tabs: Bir neçə vərəq yüklənərkən
       Unloading Tabs: Bir neçə vərəq yaddaşdan çıxarılarkən
       Refreshing All Feeds: Çoxlu abunəlik yenilənərkən
+      Quitting With Running Downloads: 'Endirmələr davam edərkən çıxış və ya yenidən başlatma'
     Remember Tab Navigation History: "Vərəqlərin geri və irəli tarixçəsini yadda saxla"
     New Tab Position:
       New Tab Position: Yeni vərəqlərin açılması
@@ -1643,6 +1661,7 @@ Settings:
       Paid Promotion Badge: Ödənişli tanıtım nişanı
       A-B Repeat: A-B təkrarı
       Full Screen Video Title: Tam pəncərədə və tam ekranda video başlığı
+      Subscribed Channels: Abunə olunmuş kanalların videoları
     Show Watch Dates: İzləmə tarixlərini göstər
     Minimum Views in Search Results: Axtarış nəticələrində minimum baxış sayı
     Level:
@@ -1652,6 +1671,8 @@ Settings:
       Light: "Yüngül"
       Strict: "Sərt"
       Custom: "Fərdi"
+    Hide Subscribed in Up Next: Növbəti bölməsində abunə olunmuş kanalların videolarını gizlət
+    Hide Videos: Gizlədilmiş videolar
   Data Settings:
     Backup separate profile data: "Bu ehtiyat nüsxə həmçinin {count} ayrı profilin məlumatlarını ehtiva edir, bunlar həmin profilə bərpa olunur. | Bu ehtiyat nüsxə həmçinin {count} ayrı profilin məlumatlarını ehtiva edir, bunlar həmin profillərə bərpa olunur."
     Subscription cache file: "Bu fayl yalnız abunəliklərinizin videolarını keşləyir, kanalları yox. Bunun əvəzinə profiles.db və ya abunəlik ixracını seçin."
@@ -1941,6 +1962,24 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: DeArrow nişanını həmişə göstər
     Segment Categories: Seqment kateqoriyaları
+    Segment Categories Description: "Hər seqment növü üçün onun avtomatik ötürülməsini, əvvəlcə soruşulmasını və ya yalnız çəkmə cizgisində işarələnməsini, həmçinin rəngini seçin."
+    Color Palette: "Rəng palitrası"
+    Color Palettes:
+      Standard: "Standart"
+      Everforest Dark: "Everforest Qaranlıq"
+      Everforest Light: "Everforest İşıq"
+      Solarized: "Solarized"
+    Category Descriptions:
+      sponsor: "Ödənişli reklamlar, ödənişli tövsiyələr və birbaşa reklam elanları."
+      self-promotion: "Ödənişsiz reklamlar, məsələn, müəllifin məhsulları, ianələr və ya digər kanallar üçün."
+      interaction: "Məzmunun ortasında bəyənmək, abunə olmaq və ya izləmək üçün qısa xatırlatmalar."
+      intro: "Məzmunu olmayan hissələr, məsələn, fasilələr, statik kadrlar və ya təkrarlanan animasiyalar."
+      outro: "Məzmundan sonra gələn titrlər və son kartlar."
+      recap: "Bu videoda sonra nə olacağını göstərən və ya serialın əvvəlki epizodlarını təkrarlayan kliplər."
+      hook: "Video üçün səsləndirilmiş anonslar, salamlaşma və vidalaşma."
+      music offtopic: "Musiqi videolarının başqa heç bir kateqoriyaya aid olmayan musiqisiz hissələri."
+      filler: "Əsas məzmunu izləmək üçün lazım olmayan yan mövzular və zarafatlar."
+      highlight: "Videonun insanların çoxunun axtardığı hissəsi, keçid yeri kimi təklif olunur."
     Enable SponsorBlock Description: "SponsorBlock icmasının işarələdiyi sponsor seqmentlərini, girişləri və videoların digər hissələrini keçir."
     Enable SponsorBlock Submission Description: "Seqmentləri digər izləyicilərlə paylaşmaq üçün onları oynadıcıda işarələməyə imkan verir."
   Return YouTube Dislike Settings:
@@ -2000,6 +2039,8 @@ Settings:
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "reklam, sponsorlar, sponsoru keç, giriş, son hissə, özünü reklam"
+      Segment Categories: "avtomatik ötür, seqmentləri keç, seqment rəngləri, giriş, son hissə"
+      Color Palette: "seqment rəngləri, rəng palitrası, Catppuccin, Dracula, Everforest, Gruvbox, Solarized"
       UseDeArrowTitles: "klikbeyt, aldadıcı başlıqlar"
       UseDeArrowThumbnails: "klikbeyt, aldadıcı miniatürlər"
     Return YouTube Dislike Settings:
@@ -2583,6 +2624,8 @@ Video:
   Expires: Müddəti {time} bitir
   Muted Duration: 'Səssiz: {duration}'
   Video Title Unavailable: Video başlığı mövcud deyil
+  Hide Video: Videonu Gizlət
+  Unhide Video: Videonu Göstər
 Playlist:
   Jump to Current Video: "Cari videoya keç"
   Sort Loading Progress: "Çeşidləmək üçün videolar yüklənir: {loaded} / {total}"
@@ -2972,6 +3015,8 @@ Tooltips:
     Blocked Items: Gizlət aşağıdakı siyahılara uyğun gələn videoları, pleylistləri və kanalları silir. Bulanıqlaşdır onları siz açana qədər bulanıq göstərir. Göstər siyahılara məhəl qoymur.
     Show Watch Dates: Video siyahılarında izlənilmiş videoların altında onlara sonuncu dəfə nə vaxt baxdığınızı göstərir.
     Minimum Views in Search Results: "Daha az baxışı olan videoları axtarış nəticələrindən gizlədir. Canlı yayımlar, yaxınlaşan premyeralar və baxış sayı olmayan videolar görünən qalır."
+    Hide Subscribed in Up Next: Baxış səhifəsindəki Növbəti bölməsində, o cümlədən son ekran və tam ekran tövsiyələrində abunə olduğunuz kanalların videolarını gizlədir. Avtomatik oxutma da onları ötürür.
+    Hide Videos: Menyusundan gizlətdiyiniz videolar axtarış nəticələrində, trendlərdə, ən məşhurlarda və tövsiyələrdə görünmür. Tarixçə, pleylistləriniz və kanal səhifələri onları göstərməyə davam edir.
   Subscription Settings:
     Pin Header While Scrolling: "Sürüşdürərkən Abunəliklər səhifəsinin nişanlarını və qruplarını yuxarıda saxlayır. Telefonlarda aşağı sürüşdürdükdə gizlənirlər."
     Refresh These Feeds Together: "Seçilmiş axınlardan birini yenilədikdə, digər seçilmiş axınlar dərhal ondan sonra yenilənir. Avtomatik yeniləmələr hər axının öz intervalına uyğun davam edir."
@@ -3357,6 +3402,8 @@ Storage Startup Error:
   Message: "Cihazda yaddaş sahəsi boşaldın və yenidən cəhd edin. Məlumatlarınız yüklənənədək sinxronizasiya dayandırılıb."
   Web Message: "OpenTubeX başqa vərəqdə açıqdırsa, onu bağlayın və yenidən cəhd edin."
   Insecure Web Message: "OpenTubeX məlumatlarınızı yalnız HTTPS üzərindən və ya localhost-da açıldıqda saxlaya bilər. Bu ünvanı əvəzinə https:// ilə açın."
+  Unavailable Web Message: "Brauzeriniz bu sayt üçün yaddaşını aça bilmir. Çökmə və ya elektrik kəsilməsi onu zədələyə bilər, ya da brauzer burada sayt məlumatlarını bloklaya bilər. Bu saytın məlumatlarını brauzerinizdə təmizləmək zədələnmiş yaddaşı düzəldir, lakin bu brauzerdə saxlanan kitabxananı silir. Ehtiyat nüsxəniz varsa və ya sinxronizasiyadan istifadə edirsinizsə, sonra kitabxananı oradan bərpa edin."
+  Details: "Təfərrüatlar"
   Retry: "Yenidən cəhd et"
   In Use Title: "OpenTubeX başqa vərəqdə açıqdır"
   In Use Message: "OpenTubeX eyni anda yalnız bir vərəqdə istifadə oluna bilər. Onu burada istifadə etsəniz, digər vərəqdə bağlanacaq."
@@ -3434,6 +3481,7 @@ Subscription Groups:
   Groups: Qruplar
   All: Hamısı
   New Group: Yeni Qrup
+  Add to Group: Qrupa əlavə et
   Edit Group: Qrupa Düzəliş Et
   Group Name: Qrup Adı
   Create: Yarat
@@ -3719,6 +3767,40 @@ Twitch Chat:
   Sent In: "{name} söhbətində göndərilib"
   Message Deleted: "Mesaj moderator tərəfindən silinib"
   Chat Cleared: "Moderator söhbəti təmizlədi."
+  Notices:
+    Subscribed: '{name} {tier}-ci səviyyədə abunə oldu.'
+    Subscribed With Prime: '{name} Prime ilə abunə oldu.'
+    Subscription Months: '{count} aydır abunədir.'
+    Gifted Subscription: '{name} {recipient} üçün {tier}-ci səviyyə abunəlik hədiyyə etdi.'
+    Gifting Subscriptions: '{name} icmaya {count} ədəd {tier}-ci səviyyə abunəlik hədiyyə edir. | {name} icmaya {count} ədəd {tier}-ci səviyyə abunəlik hədiyyə edir.'
+    Raid: '{name} {count} izləyici ilə reyd edir. | {name} {count} izləyici ilə reyd edir.'
+    New Chatter: '{name} burada yenidir. Salam deyin!'
+    Watch Streak: '{name} ardıcıl {count} yayım izlədi. | {name} ardıcıl {count} yayım izlədi.'
+    Bits Badge: '{name} yeni {count} Bits nişanı qazandı!'
+    Announcement: 'Elan'
+    Anonymous Gifter: 'Anonim izləyici'
+    Timed Out: '{name} {duration} müddətinə susduruldu.'
+    Banned: '{name} qadağan edildi.'
+  First Message: 'İlk mesaj'
+  Highlighted Message: 'Seçilmiş mesaj'
+  Redeemed Reward: 'Alındı: {reward}'
+  Redeemed A Reward: 'Mükafat alındı'
+  Close User Card: 'Profili bağla'
+  Account Created: 'Hesab yaradılıb: {date}'
+  Following Since: 'İzləyir: {date}'
+  Subscribed Months: '{count} aydır abunədir | {count} aydır abunədir'
+  Mention: 'Qeyd et'
+  Open Channel: 'Kanalı aç'
+  Messages In This Chat: 'Bu söhbətdəki mesajlar'
+  No Messages In This Chat: 'Siz bu söhbəti açandan bəri {name} burada yazmayıb.'
+  Emote Suggestions: 'Emout təklifləri'
+  Command Suggestions: 'Əmr təklifləri'
+  Commands:
+    Me: 'Mesajınızı adınızın rəngində göndərin'
+    Color: 'Adınızın rəngini dəyişin, məsələn /color HotPink və ya /color #1E90FF'
+  Color Changed: 'Adınızın rəngi indi {color}.'
+  Color Failed: 'Adınızın rəngini dəyişmək mümkün olmadı: {error}'
+  Characters Left: '{count} simvol qalıb | {count} simvol qalıb'
 Emote Picker:
   Emotes: Emoutlar
   Search Emotes: Emoutları axtar
@@ -3726,6 +3808,7 @@ Emote Picker:
   Subscriber Emote: "{name}, {tier}-ci səviyyə abunəçiləri üçün"
   Follower Emote: "{name}, izləyicilər üçün"
   Search Results: 'Axtarış nəticələri'
+  Frequently Used: 'Tez-tez istifadə olunan'
 Hashtag:
   Load Error: Bu heşteqin videoları yüklənə bilmədi.
 Date Picker:
@@ -3736,3 +3819,8 @@ Date Picker:
   Next Year: Növbəti il
   Today: Bu gün
   Clear: Təmizlə
+Restart Confirmation:
+  Title: 'OpenTubeX yenidən başladılsın?'
+  Message: 'Bir endirmə hələ davam edir. Yenə də OpenTubeX yenidən başladılsın? | Hələ davam edən endirmələr: {count}. Yenə də OpenTubeX yenidən başladılsın?'
+Video Hidden: Video axtarışdan və tövsiyələrdən gizlədildi
+Video Unhidden: Video yenidən axtarışda və tövsiyələrdə göstərilir

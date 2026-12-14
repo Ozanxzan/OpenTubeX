@@ -30,6 +30,29 @@ test('new windows move from the app header to the tab bar context menu', async (
   await expect(page).not.toHaveURL(/#\/history/)
 })
 
+test('moves a tab from its context menu to a new window', async ({ app, page }) => {
+  const tabIds = async target => (await target.evaluate(() => window.ftElectron.tabs.getState())).tabs.map(tab => tab.id)
+  const moved = await page.evaluate(() => window.ftElectron.tabs.create({
+    route: '/history', makeActive: false, lazyLoad: true
+  }))
+  await page.evaluate(id => window.ftElectron.tabs.setColor(id, 'purple'), moved.id)
+  const [remainingTabId] = (await tabIds(page)).filter(id => id !== moved.id)
+
+  await expectTabStripSettled(page)
+  await page.locator(`.tab[data-tab-id="${moved.id}"]`).click({ button: 'right' })
+  await page.getByRole('menuitem', { name: 'Move Tab to Window', exact: true }).click()
+  const newWindowPromise = app.electronApp.waitForEvent('window')
+  await page.getByRole('menuitem', { name: /^New [Ww]indow$/ }).click()
+  const newWindow = await newWindowPromise
+  await waitForAppReady(newWindow)
+
+  // The new window holds only the moved tab, which keeps its metadata.
+  await expect.poll(() => tabIds(newWindow)).toEqual([moved.id])
+  await expect(newWindow).toHaveURL(/#\/history/)
+  expect((await newWindow.evaluate(() => window.ftElectron.tabs.getState())).tabs[0].color).toBe('purple')
+  await expect.poll(() => tabIds(page)).toEqual([remainingTabId])
+})
+
 async function openSecondWindowWithTwoTabs(app, page) {
   const existingWindowIds = await app.electronApp.evaluate(({ BrowserWindow }) => (
     BrowserWindow.getAllWindows().map(window => window.id)
@@ -324,6 +347,27 @@ test.describe('disabled multi-tab window close confirmation', () => {
         .toBe(before.tabs.findIndex(tab => tab.id === before.activeTabId))
     })
   }
+
+  test('reopens a window closed before a restart', async ({ app, page }) => {
+    const { newWindow, windowId } = await openSecondWindowWithTwoTabs(app, page)
+    await newWindow.locator('.sideNav a[href="#/history"]:visible').first().click()
+    await expect(newWindow).toHaveURL(/#\/history/)
+    const closedTabUrls = (await newWindow.evaluate(() => window.ftElectron.tabs.getState())).tabs.map(tab => tab.url)
+    const closed = newWindow.waitForEvent('close')
+    await app.electronApp.evaluate(({ BrowserWindow }, id) => BrowserWindow.fromId(id)?.close(), windowId)
+    await closed
+
+    const { electronApp, page: restartedPage } = await app.relaunch()
+    // Only the window that stayed open comes back by itself
+    await expect.poll(() => electronApp.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().length)).toBe(1)
+    const reopenedPromise = electronApp.waitForEvent('window')
+    await restartedPage.evaluate(() => window.ftElectron.reopenClosedWindow())
+    const reopened = await reopenedPromise
+    await waitForAppReady(reopened)
+    await expect(reopened).toHaveURL(/#\/history/)
+    expect((await reopened.evaluate(() => window.ftElectron.tabs.getState())).tabs.map(tab => tab.url))
+      .toEqual(closedTabUrls)
+  })
 
   test('reopened window keeps one session across a failed retry and restart', async ({ app, page }) => {
     const source = await openNewWindowFromTabBar(app, page)

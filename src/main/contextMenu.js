@@ -1,7 +1,7 @@
 import * as http from 'node:http'
 import * as https from 'node:https'
 import { isIP } from 'node:net'
-import { clipboard, ipcMain, net, session, shell } from 'electron'
+import { clipboard, net, session, shell } from 'electron'
 
 import { IpcChannels } from '../constants'
 import * as baseHandlers from '../datastores/handlers/base'
@@ -15,7 +15,7 @@ import {
 import { releaseForegroundLock } from './backgroundExternalLink'
 import { fetchCastMedia } from './castMediaServer'
 import { requestWithoutRedirects, resolveSearchEngineIcon } from './favicon'
-import { handleTrusted, isTrustedSender } from './ipc'
+import { handleTrusted } from './ipc'
 import {
   isSubscriptionAutoRefreshInProgress,
   requestSubscriptionAutoRefreshCancellation
@@ -318,6 +318,10 @@ export function setupContextMenu(contextMenuOptions, { createWindow, confirmClos
     const contextMenuTabIds = contextMenuTab != null && manager != null
       ? Array.from(manager.tabs.keys())
       : []
+    // Moving every tab of the window to a new one would only replace the window
+    const canMoveContextMenuTabsToNewWindow = contextMenuTab != null &&
+      contextMenuTabs.length < contextMenuTabIds.length
+    const canMoveContextMenuTabs = canMoveContextMenuTabsToNewWindow || moveTargets.length > 0
     const contextMenuTabIndex = contextMenuTabIds.indexOf(contextMenuTab?.id)
     const selectedTabIndexes = contextMenuTabs
       .map(tab => contextMenuTabIds.indexOf(tab.id))
@@ -589,6 +593,36 @@ export function setupContextMenu(contextMenuOptions, { createWindow, confirmClos
         ]
       },
       {
+        label: contextMenuLabel(isBulkTabAction ? 'Move Tabs to Window' : 'Move Tab to Window'),
+        visible: canMoveContextMenuTabs,
+        submenu: [
+          {
+            label: contextMenuLabel('New Window'),
+            visible: canMoveContextMenuTabsToNewWindow,
+            click: async () => {
+              await TabManager.moveTabsToNewWindow(
+                contextMenuTabs.map(tab => tab.id),
+                () => createWindow({ replaceMainWindow: false, withoutTabs: true })
+              ).catch(error => {
+                console.error('Failed to move tabs to a new window:', error)
+              })
+            }
+          },
+          { type: 'separator' },
+          ...moveTargets.map(({ windowId, label }) => ({
+            label,
+            click: async () => {
+              if (!contextMenuTab) {
+                return
+              }
+              for (const tab of contextMenuTabs) {
+                await TabManager.moveTabToWindow(tab.id, windowId)
+              }
+            }
+          }))
+        ]
+      },
+      {
         label: contextMenuLabel('Collapse Group'),
         visible: contextMenuTab != null && selectedTabGroup != null && !selectedTabGroup.isCollapsed,
         click: () => {
@@ -778,25 +812,6 @@ export function setupContextMenu(contextMenuOptions, { createWindow, confirmClos
       },
       {
         type: 'separator',
-        visible: contextMenuTab != null && moveTargets.length > 0
-      },
-      {
-        label: contextMenuLabel(isBulkTabAction ? 'Move Tabs to Window' : 'Move Tab to Window'),
-        visible: contextMenuTab != null && moveTargets.length > 0,
-        submenu: moveTargets.map(({ windowId, label }) => ({
-          label,
-          click: async () => {
-            if (!contextMenuTab) {
-              return
-            }
-            for (const tab of contextMenuTabs) {
-              await TabManager.moveTabToWindow(tab.id, windowId)
-            }
-          }
-        }))
-      },
-      {
-        type: 'separator',
         visible: contextMenuTab != null
       }
     ]
@@ -901,15 +916,15 @@ export function setupContextMenu(contextMenuOptions, { createWindow, confirmClos
     return typeof result?.id === 'string' ? { tabId: result.id } : null
   })
 
-  ipcMain.handle(IpcChannels.RESOLVE_FAVICON, async (event, url) => {
-    if (!isTrustedSender(event) || typeof url !== 'string') return ''
+  handleTrusted(IpcChannels.RESOLVE_FAVICON, async (_event, url) => {
+    if (typeof url !== 'string') return ''
 
     if (!(await getConfiguredSearchEngines()).some(engine => engine.enabled && engine.url === url)) {
       return ''
     }
 
     return resolveSearchEngineFavicon(url)
-  })
+  }, '')
 
   return {
     createTabItems,

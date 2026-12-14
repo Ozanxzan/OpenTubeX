@@ -39,6 +39,8 @@ Close Confirmation:
   Message: Naozaj chcete ukončiť OpenTubeX?
   Quit: Ukončiť
   Never Ask Again: Nabudúce sa nepýtať
+  Running Downloads Message: 'Sťahovanie stále prebieha. Naozaj chcete ukončiť OpenTubeX? | Prebiehajúce sťahovania: {count}. Naozaj chcete ukončiť OpenTubeX? | Prebiehajúce sťahovania: {count}. Naozaj chcete ukončiť OpenTubeX?'
+  Downloads Continue Later: 'Sťahovania budú pokračovať tam, kde skončili, keď sa OpenTubeX znova otvorí. Živé nahrávky sa zastavia a ponechajú si to, čo už nahrali.'
 Close Window Confirmation:
   Title: Zavrieť okno?
   Message: Toto okno obsahuje {count} kartu. Naozaj ho chcete zavrieť? | Toto okno obsahuje {count} kariet. Naozaj ho chcete zavrieť?
@@ -214,6 +216,8 @@ Home Page:
   Empty description: Tu sa zobrazia videá, ktoré začnete sledovať, používané zoznamy videí, stiahnuté súbory a pripomienky.
   All sections hidden: Všetky sekcie sú skryté
   All sections hidden description: Prispôsobte domovskú stránku a znova zobrazte sekciu.
+  Hide subscribed channels: Skryť odoberané kanály
+  Hide subscribed channels description: Skryje videá z kanálov, ktoré odoberáte, aby nové kanály dostali viac priestoru.
 Subscriptions:
   Refresh Cancel Failed: "Obnovenie sa nepodarilo zrušiť. Skúste to znova."
   Channel Errors:
@@ -292,6 +296,17 @@ Subscriptions:
     All Feeds Already Followed: Všetky kanály v tomto súbore už sledujete.
     YouTube Channels Skipped: Kanály YouTube sa preskočili. Ak ich chcete odoberať, importujte súbor v sekcii Údaje a úložisko.
     Feeds Exported: Vaše kanály RSS sa exportovali.
+    Search Feeds: Hľadať kanály
+    No Matching Feeds: Vášmu hľadaniu nezodpovedajú žiadne kanály.
+    Feed Count: 1 kanál | {count} kanály | {count} kanálov
+    Selected Count: '{count} vybraný | {count} vybrané | {count} vybraných'
+    Select Feed: Vybrať {feed}
+    Rename Feed: Premenovať {feed}
+    Feed Name: Názov kanála
+    Feeds Removed: Odstránil sa 1 kanál. | Odstránili sa {count} kanály. | Odstránilo sa {count} kanálov.
+    Sort By:
+      Latest Item Newest: Najnovšia položka (najnovšie)
+      Latest Item Oldest: Najnovšia položka (najstaršie)
     Podcasts:
       Open: Hľadať podcasty
       Title: Nájsť podcast
@@ -636,10 +651,12 @@ Settings:
     Blur Thumbnails: Rozmazať miniatúry
     Navigation:
       Always Show Navigation Bar: Vždy zobrazovať navigačnú lištu, keď je dole
+      Hide Navigation Bar On Scroll: Skryť spodnú navigačnú lištu pri posúvaní nadol
       Navigation Bar Labels: Popisy navigačnej lišty, keď je dole
       All Labels: Zobraziť všetky
       Current Page Label: Iba aktuálna stránka
       No Labels: Skryť (kompaktná lišta)
+      Floating Navigation Bar: Plávajúca spodná navigačná lišta
       Show Active Subscriptions: Zobraziť aktívne odbery v bočnom paneli
       Navigation: Navigácia
       Customize Navigation: Prispôsobiť navigáciu
@@ -664,6 +681,7 @@ Settings:
       Loading Tabs: Načítaním viacerých kariet
       Unloading Tabs: Uvoľnením viacerých kariet
       Refreshing All Feeds: Obnovením mnohých odberov
+      Quitting With Running Downloads: 'Ukončenie alebo reštart počas prebiehajúceho sťahovania'
     Remember Tab Navigation History: "Zapamätať si históriu Späť a Dopredu na kartách"
     New Tab Position:
       New Tab Position: Otvárať nové karty
@@ -1631,6 +1649,7 @@ Settings:
       Paid Promotion Badge: Označenie platenej propagácie
       A-B Repeat: Opakovanie A-B
       Full Screen Video Title: Názov videa v režime celého okna a celej obrazovky
+      Subscribed Channels: Videá z odoberaných kanálov
     Show Watch Dates: Zobrazovať dátumy pozretia
     Minimum Views in Search Results: Minimálny počet zhliadnutí vo výsledkoch vyhľadávania
     Level:
@@ -1640,6 +1659,8 @@ Settings:
       Light: "Mierne"
       Strict: "Prísne"
       Custom: "Vlastné"
+    Hide Subscribed in Up Next: Skryť videá z odoberaných kanálov v časti Ďalšie
+    Hide Videos: Skryté videá
   Data Settings:
     Backup separate profile data: "Táto záloha obsahuje aj údaje {count} samostatného profilu, ktoré sa obnovia do tohto profilu. | Táto záloha obsahuje aj údaje {count} samostatných profilov, ktoré sa obnovia do týchto profilov. | Táto záloha obsahuje aj údaje {count} samostatných profilov, ktoré sa obnovia do týchto profilov."
     Subscription cache file: "Tento súbor obsahuje iba vyrovnávaciu pamäť videí z vašich odberov, nie samotné kanály. Namiesto neho vyberte profiles.db alebo export odberov."
@@ -1929,6 +1950,24 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Vždy zobraziť štítok DeArrow
     Segment Categories: Kategórie segmentov
+    Segment Categories Description: "Vyberte pre každý druh segmentu, či sa má preskočiť automaticky, najprv sa opýtať alebo ho len označiť na posúvači, a jeho farbu."
+    Color Palette: "Farebná paleta"
+    Color Palettes:
+      Standard: "Štandardná"
+      Everforest Dark: "Everforest tmavá"
+      Everforest Light: "Everforest svetlá"
+      Solarized: "Solarized"
+    Category Descriptions:
+      sponsor: "Platená propagácia, platené odporúčania a priame reklamy."
+      self-promotion: "Neplatená propagácia, napríklad merchu tvorcu, darov alebo iných kanálov."
+      interaction: "Krátke pripomienky uprostred obsahu, aby ste dali páči sa mi, prihlásili sa na odber alebo sledovali."
+      intro: "Časti bez obsahu, napríklad prestávky, statické zábery alebo opakujúce sa animácie."
+      outro: "Titulky a koncové karty po skončení obsahu."
+      recap: "Klipy, ktoré ukazujú, čo príde neskôr v tomto videu, alebo opakujú skoršie diely seriálu."
+      hook: "Nahovorené upútavky na video, pozdravy a rozlúčky."
+      music offtopic: "Časti hudobných videí bez hudby, ktoré nepokrýva žiadna iná kategória."
+      filler: "Odbočky a vtipy, ktoré nie sú potrebné na sledovanie hlavného obsahu."
+      highlight: "Časť videa, ktorú hľadá väčšina ľudí, ponúknutá ako miesto, kam preskočiť."
     Enable SponsorBlock Description: "Preskakuje sponzorované úseky, úvody a ďalšie časti videí, ktoré označila komunita SponsorBlock."
     Enable SponsorBlock Submission Description: "Umožňuje označovať úseky v prehrávači a zdieľať ich s ostatnými divákmi."
   Return YouTube Dislike Settings:
@@ -1988,6 +2027,8 @@ Settings:
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "reklamy, sponzori, preskočiť sponzorov, intro, outro, sebapropagácia"
+      Segment Categories: "automatické preskočenie, preskočiť segmenty, farby segmentov, intro, outro"
+      Color Palette: "farby segmentov, paleta, Catppuccin, Dracula, Everforest, Gruvbox, Solarized"
       UseDeArrowTitles: "clickbait, zavádzajúce názvy, návnada"
       UseDeArrowThumbnails: "clickbait, zavádzajúce miniatúry, náhľady"
     Return YouTube Dislike Settings:
@@ -2562,6 +2603,8 @@ Video:
   Expires: Vyprší {time}
   Muted Duration: 'Stlmené: {duration}'
   Video Title Unavailable: Názov videa nie je dostupný
+  Hide Video: Skryť video
+  Unhide Video: Zobraziť video
 Playlist:
   Jump to Current Video: "Prejsť na aktuálne video"
   Sort Loading Progress: "Načítavajú sa videá na zoradenie: {loaded} z {total}"
@@ -2950,6 +2993,8 @@ Tooltips:
     Blocked Items: Skryť odstráni videá, zoznamy skladieb a kanály, ktoré zodpovedajú zoznamom nižšie. Rozmazať ich zobrazí rozmazané, kým ich neodkryjete. Zobraziť zoznamy ignoruje.
     Show Watch Dates: Pri pozretých videách v zoznamoch videí zobrazuje, kedy ste ich naposledy pozerali.
     Minimum Views in Search Results: "Skryje z výsledkov vyhľadávania videá s menším počtom zhliadnutí. Živé prenosy, nadchádzajúce premiéry a videá bez počtu zhliadnutí zostanú viditeľné."
+    Hide Subscribed in Up Next: Skryje videá z kanálov, ktoré odoberáte, z časti Ďalšie na stránke prehrávania vrátane odporúčaní na záverečnej obrazovke a na celej obrazovke. Automatické prehrávanie ich tiež preskočí.
+    Hide Videos: Videá, ktoré skryjete z ich ponuky, sa nezobrazujú vo výsledkoch vyhľadávania, trendoch, najpopulárnejších ani odporúčaniach. História, vaše playlisty a stránky kanálov ich zobrazujú aj naďalej.
   Subscription Settings:
     Pin Header While Scrolling: "Pri posúvaní drží karty a skupiny stránky Odbery hore. Na telefónoch sa pri posúvaní nadol skryjú."
     Refresh These Feeds Together: "Keď obnovíte jeden zo zaškrtnutých kanálov, ostatné zaškrtnuté kanály sa obnovia hneď po ňom. Automatické obnovovanie sa naďalej riadi vlastným intervalom každého kanála."
@@ -3348,6 +3393,8 @@ Storage Startup Error:
   Message: "Uvoľnite miesto v zariadení a skúste to znova. Synchronizácia je pozastavená, kým sa údaje nenačítajú."
   Web Message: "Ak je OpenTubeX otvorený na inej karte, zatvorte ju a skúste to znova."
   Insecure Web Message: "OpenTubeX môže ukladať vaše údaje, len keď je otvorený cez HTTPS alebo na localhost. Otvorte radšej túto adresu cez https://."
+  Unavailable Web Message: "Prehliadač nemôže otvoriť svoje úložisko pre túto stránku. Mohol ho poškodiť pád alebo výpadok prúdu, alebo prehliadač tu blokuje údaje stránok. Vymazanie údajov tejto stránky v prehliadači opraví poškodené úložisko, ale odstráni knižnicu uloženú v tomto prehliadači. Ak máte zálohu alebo používate synchronizáciu, potom z nej knižnicu obnovte."
+  Details: "Podrobnosti"
   Retry: "Skúsiť znova"
   In Use Title: "OpenTubeX je otvorený na inej karte"
   In Use Message: "OpenTubeX možno používať naraz len na jednej karte. Ak ho použijete tu, na druhej karte sa zatvorí."
@@ -3425,6 +3472,7 @@ Subscription Groups:
   Groups: Skupiny
   All: Všetko
   New Group: Nová skupina
+  Add to Group: Pridať do skupiny
   Edit Group: Upraviť skupinu
   Group Name: Názov skupiny
   Create: Vytvoriť
@@ -3710,6 +3758,40 @@ Twitch Chat:
   Sent In: "Odoslané v chate kanála {name}"
   Message Deleted: "Správu odstránil moderátor"
   Chat Cleared: "Moderátor vymazal chat."
+  Notices:
+    Subscribed: '{name} odoberá na úrovni {tier}.'
+    Subscribed With Prime: '{name} odoberá s Prime.'
+    Subscription Months: 'Odoberá už {count} mesiace. | Odoberá už {count} mesiacov.'
+    Gifted Subscription: '{name} daruje odber úrovne {tier} používateľovi {recipient}.'
+    Gifting Subscriptions: '{name} daruje komunite {count} odber úrovne {tier}. | {name} daruje komunite {count} odbery úrovne {tier}. | {name} daruje komunite {count} odberov úrovne {tier}.'
+    Raid: '{name} podniká nájazd s {count} divákom. | {name} podniká nájazd s {count} divákmi. | {name} podniká nájazd s {count} divákmi.'
+    New Chatter: '{name} je tu prvýkrát. Pozdravte!'
+    Watch Streak: '{name} sleduje už {count} stream za sebou. | {name} sleduje už {count} streamy za sebou. | {name} sleduje už {count} streamov za sebou.'
+    Bits Badge: '{name} získava nový odznak {count} Bits!'
+    Announcement: 'Oznámenie'
+    Anonymous Gifter: 'Anonymný divák'
+    Timed Out: 'Používateľ {name} je dočasne zablokovaný na {duration}.'
+    Banned: 'Používateľ {name} je zablokovaný.'
+  First Message: 'Prvá správa'
+  Highlighted Message: 'Zvýraznená správa'
+  Redeemed Reward: 'Uplatnená odmena: {reward}'
+  Redeemed A Reward: 'Uplatnená odmena'
+  Close User Card: 'Zavrieť profil'
+  Account Created: 'Účet vytvorený {date}'
+  Following Since: 'Sleduje od {date}'
+  Subscribed Months: 'Odoberá {count} mesiac | Odoberá {count} mesiace | Odoberá {count} mesiacov'
+  Mention: 'Zmieniť'
+  Open Channel: 'Otvoriť kanál'
+  Messages In This Chat: 'Správy v tomto chate'
+  No Messages In This Chat: 'Od otvorenia tohto chatu tu od používateľa {name} nie sú žiadne správy.'
+  Emote Suggestions: 'Návrhy emotov'
+  Command Suggestions: 'Návrhy príkazov'
+  Commands:
+    Me: 'Odoslať správu vo farbe vášho mena'
+    Color: 'Zmeniť farbu vášho mena, napríklad /color HotPink alebo /color #1E90FF'
+  Color Changed: 'Farba vášho mena je teraz {color}.'
+  Color Failed: 'Farbu mena sa nepodarilo zmeniť: {error}'
+  Characters Left: 'Zostáva {count} znak | Zostávajú {count} znaky | Zostáva {count} znakov'
 Emote Picker:
   Emotes: Emoty
   Search Emotes: Hľadať emoty
@@ -3717,6 +3799,7 @@ Emote Picker:
   Subscriber Emote: "{name}, pre odberateľov úrovne {tier}"
   Follower Emote: "{name}, pre sledujúcich"
   Search Results: 'Výsledky vyhľadávania'
+  Frequently Used: 'Často používané'
 Hashtag:
   Load Error: Videá s týmto hashtagom sa nepodarilo načítať.
 Date Picker:
@@ -3727,3 +3810,8 @@ Date Picker:
   Next Year: Nasledujúci rok
   Today: Dnes
   Clear: Vymazať
+Restart Confirmation:
+  Title: 'Reštartovať OpenTubeX?'
+  Message: 'Sťahovanie stále prebieha. Napriek tomu reštartovať OpenTubeX? | Prebiehajúce sťahovania: {count}. Napriek tomu reštartovať OpenTubeX? | Prebiehajúce sťahovania: {count}. Napriek tomu reštartovať OpenTubeX?'
+Video Hidden: Video skryté z vyhľadávania a odporúčaní
+Video Unhidden: Video sa znova zobrazuje vo vyhľadávaní a odporúčaniach

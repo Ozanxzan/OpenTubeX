@@ -39,6 +39,8 @@ Close Confirmation:
   Message: Bạn có chắc muốn thoát OpenTubeX không?
   Quit: Thoát
   Never Ask Again: Không hỏi lại
+  Running Downloads Message: 'Còn {count} lượt tải xuống đang chạy. Bạn có chắc muốn thoát OpenTubeX không?'
+  Downloads Continue Later: 'Các lượt tải xuống sẽ tiếp tục từ chỗ đã dừng khi OpenTubeX mở lại. Các bản ghi trực tiếp sẽ dừng và giữ lại phần đã ghi.'
 Close Window Confirmation:
   Title: Đóng cửa sổ?
   Message: Cửa sổ này có {count} thẻ. Bạn có chắc muốn đóng không?
@@ -214,6 +216,8 @@ Home Page:
   Empty description: Video bạn bắt đầu xem, danh sách phát bạn dùng, tệp tải xuống và lời nhắc sẽ xuất hiện tại đây.
   All sections hidden: Tất cả các mục đều bị ẩn
   All sections hidden description: Tùy chỉnh Trang chủ để hiển thị lại một mục.
+  Hide subscribed channels: Ẩn các kênh đã đăng ký
+  Hide subscribed channels description: Ẩn video từ các kênh bạn đã đăng ký để các kênh mới có thêm chỗ.
 Subscriptions:
   Refresh Cancel Failed: "Không thể hủy làm mới. Hãy thử lại."
   Channel Errors:
@@ -292,6 +296,17 @@ Subscriptions:
     All Feeds Already Followed: Bạn đã theo dõi mọi nguồn cấp trong tệp này.
     YouTube Channels Skipped: Đã bỏ qua các kênh YouTube. Để đăng ký các kênh đó, hãy nhập tệp trong Dữ liệu và bộ nhớ.
     Feeds Exported: Đã xuất nguồn cấp RSS của bạn.
+    Search Feeds: Tìm nguồn cấp
+    No Matching Feeds: Không có nguồn cấp nào khớp với tìm kiếm của bạn.
+    Feed Count: '{count} nguồn cấp'
+    Selected Count: Đã chọn {count}
+    Select Feed: Chọn {feed}
+    Rename Feed: Đổi tên {feed}
+    Feed Name: Tên nguồn cấp
+    Feeds Removed: Đã xóa {count} nguồn cấp.
+    Sort By:
+      Latest Item Newest: Mục mới nhất (Mới nhất)
+      Latest Item Oldest: Mục mới nhất (Cũ nhất)
     Podcasts:
       Open: Tìm podcast
       Title: Tìm một podcast
@@ -636,10 +651,12 @@ Settings:
     Blur Thumbnails: Làm mờ hình thu nhỏ
     Navigation:
       Always Show Navigation Bar: Luôn hiển thị thanh điều hướng khi nó ở phía dưới
+      Hide Navigation Bar On Scroll: Ẩn thanh điều hướng dưới cùng khi cuộn xuống
       Navigation Bar Labels: Nhãn của thanh điều hướng khi nó ở phía dưới
       All Labels: Hiện tất cả
       Current Page Label: Chỉ trang hiện tại
       No Labels: Ẩn (thanh thu gọn)
+      Floating Navigation Bar: Thanh điều hướng dưới cùng dạng nổi
       Show Active Subscriptions: Hiển thị các kênh đăng ký đang hoạt động trong thanh bên
       Navigation: Điều hướng
       Customize Navigation: Tùy chỉnh điều hướng
@@ -664,6 +681,7 @@ Settings:
       Loading Tabs: Tải nhiều thẻ
       Unloading Tabs: Dỡ nhiều thẻ
       Refreshing All Feeds: Làm mới nhiều kênh đăng ký
+      Quitting With Running Downloads: 'Thoát hoặc khởi động lại khi có lượt tải xuống đang chạy'
     Remember Tab Navigation History: "Ghi nhớ lịch sử quay lại và tiến tới của thẻ"
     New Tab Position:
       New Tab Position: Mở thẻ mới
@@ -1632,6 +1650,7 @@ Settings:
       Paid Promotion Badge: Huy hiệu quảng cáo trả phí
       A-B Repeat: Lặp A-B
       Full Screen Video Title: Tiêu đề video ở chế độ toàn cửa sổ và toàn màn hình
+      Subscribed Channels: Video từ các kênh đã đăng ký
     Show Watch Dates: Hiển thị ngày xem
     Minimum Views in Search Results: Lượt xem tối thiểu trong kết quả tìm kiếm
     Level:
@@ -1641,6 +1660,8 @@ Settings:
       Light: "Nhẹ"
       Strict: "Nghiêm ngặt"
       Custom: "Tùy chỉnh"
+    Hide Subscribed in Up Next: Ẩn video từ các kênh đã đăng ký trong Tiếp theo
+    Hide Videos: Video đã ẩn
   Data Settings:
     Backup separate profile data: "Bản sao lưu này cũng chứa dữ liệu của {count} hồ sơ riêng biệt, sẽ được khôi phục vào các hồ sơ đó."
     Subscription cache file: "Tệp này chỉ lưu bộ nhớ đệm video từ các kênh bạn đăng ký, không phải bản thân các kênh. Hãy chọn profiles.db hoặc tệp xuất danh sách đăng ký."
@@ -1934,6 +1955,24 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Luôn hiện huy hiệu DeArrow
     Segment Categories: Danh mục phân đoạn
+    Segment Categories Description: "Chọn cho từng loại phân đoạn là tự động bỏ qua, hỏi trước hay chỉ đánh dấu trên thanh tiến trình, cùng với màu của nó."
+    Color Palette: "Bảng màu"
+    Color Palettes:
+      Standard: "Tiêu chuẩn"
+      Everforest Dark: "Everforest Tối"
+      Everforest Light: "Everforest Sáng"
+      Solarized: "Solarized"
+    Category Descriptions:
+      sponsor: "Quảng cáo trả phí, giới thiệu có trả phí và quảng cáo trực tiếp."
+      self-promotion: "Quảng bá không trả phí, chẳng hạn cho hàng lưu niệm của nhà sáng tạo, quyên góp hoặc các kênh khác."
+      interaction: "Lời nhắc ngắn giữa nội dung để thích, đăng ký hoặc theo dõi."
+      intro: "Các phần không có nội dung, chẳng hạn như khoảng dừng, khung hình tĩnh hoặc hoạt ảnh lặp lại."
+      outro: "Danh đề và màn hình kết thúc sau nội dung."
+      recap: "Các đoạn cho thấy những gì sẽ đến sau trong video này hoặc nhắc lại các tập trước của một loạt video."
+      hook: "Đoạn giới thiệu có lời dẫn cho video, lời chào và lời tạm biệt."
+      music offtopic: "Các phần không có nhạc trong video ca nhạc mà không danh mục nào khác bao gồm."
+      filler: "Những đoạn lạc đề và câu đùa không cần thiết để theo dõi nội dung chính."
+      highlight: "Phần của video mà hầu hết mọi người đang tìm, được đưa ra như một vị trí để nhảy tới."
     Enable SponsorBlock Description: "Bỏ qua các đoạn tài trợ, đoạn mở đầu và những phần khác của video mà cộng đồng SponsorBlock đã đánh dấu."
     Enable SponsorBlock Submission Description: "Cho phép bạn đánh dấu các đoạn trong trình phát để chia sẻ với người xem khác."
   Return YouTube Dislike Settings:
@@ -1994,6 +2033,8 @@ Settings:
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "quảng cáo, nhà tài trợ, bỏ qua tài trợ, đoạn mở đầu, đoạn kết, tự quảng bá"
+      Segment Categories: "tự động bỏ qua, bỏ qua phân đoạn, màu phân đoạn, đoạn mở đầu, đoạn kết"
+      Color Palette: "màu phân đoạn, bảng màu, Catppuccin, Dracula, Everforest, Gruvbox, Solarized"
       UseDeArrowTitles: "giật tít, câu view, tiêu đề gây hiểu lầm, clickbait"
       UseDeArrowThumbnails: "giật tít, câu view, ảnh thu nhỏ gây hiểu lầm, clickbait"
     Return YouTube Dislike Settings:
@@ -2577,6 +2618,8 @@ Video:
   Expires: Hết hạn {time}
   Muted Duration: 'Bị tắt tiếng: {duration}'
   Video Title Unavailable: Không có tiêu đề video
+  Hide Video: Ẩn video này
+  Unhide Video: Hiển thị video này
 Playlist:
   Jump to Current Video: "Chuyển đến video hiện tại"
   Sort Loading Progress: "Đang tải video để sắp xếp: {loaded}/{total}"
@@ -2967,6 +3010,8 @@ Tooltips:
     Blocked Items: Ẩn sẽ loại bỏ video, danh sách phát và kênh khớp với các danh sách bên dưới. Làm mờ hiển thị chúng ở dạng mờ cho đến khi bạn mở. Hiện bỏ qua các danh sách.
     Show Watch Dates: Hiển thị bên dưới các video đã xem trong danh sách video thời điểm bạn xem chúng lần gần nhất.
     Minimum Views in Search Results: "Ẩn các video có ít lượt xem hơn khỏi kết quả tìm kiếm. Sự kiện phát trực tiếp, video sắp ra mắt và video không rõ số lượt xem vẫn hiển thị."
+    Hide Subscribed in Up Next: Ẩn video từ các kênh bạn đã đăng ký trong mục Tiếp theo trên trang xem, kể cả đề xuất trên màn hình kết thúc và ở chế độ toàn màn hình. Tự động phát cũng bỏ qua chúng.
+    Hide Videos: Những video bạn ẩn từ menu của chúng sẽ không xuất hiện trong kết quả tìm kiếm, Xu hướng, Phổ biến nhất và đề xuất. Lịch sử, danh sách phát của bạn và trang kênh vẫn hiển thị chúng.
   Subscription Settings:
     Pin Header While Scrolling: "Giữ các thẻ và nhóm của trang Đăng ký ở trên cùng khi bạn cuộn. Trên điện thoại, chúng ẩn đi khi bạn cuộn xuống."
     Refresh These Feeds Together: "Khi bạn làm mới một trong các bảng tin đã chọn, các bảng tin đã chọn khác sẽ được làm mới ngay sau đó. Việc làm mới tự động vẫn theo khoảng thời gian riêng của từng bảng tin."
@@ -3371,6 +3416,8 @@ Storage Startup Error:
   Message: "Giải phóng bộ nhớ thiết bị rồi thử lại. Đồng bộ hóa bị tạm dừng cho đến khi dữ liệu của bạn được tải."
   Web Message: "Nếu OpenTubeX đang mở trong một thẻ khác, hãy đóng thẻ đó rồi thử lại."
   Insecure Web Message: "OpenTubeX chỉ có thể lưu dữ liệu của bạn khi được mở qua HTTPS hoặc trên localhost. Thay vào đó, hãy mở địa chỉ này bằng https://."
+  Unavailable Web Message: "Trình duyệt không thể mở bộ nhớ của nó cho trang này. Sự cố treo hoặc mất điện có thể đã làm hỏng bộ nhớ, hoặc trình duyệt có thể đang chặn dữ liệu trang web tại đây. Xóa dữ liệu của trang này trong trình duyệt sẽ sửa bộ nhớ bị hỏng nhưng cũng xóa thư viện đã lưu trong trình duyệt này. Nếu bạn có bản sao lưu hoặc dùng đồng bộ hóa, hãy khôi phục thư viện từ đó sau."
+  Details: "Chi tiết"
   Retry: "Thử lại"
   In Use Title: "OpenTubeX đang mở trong một thẻ khác"
   In Use Message: "OpenTubeX chỉ có thể dùng trong một thẻ tại một thời điểm. Dùng ở đây sẽ đóng nó trong thẻ kia."
@@ -3443,6 +3490,7 @@ Subscription Groups:
   Groups: Nhóm
   All: Tất cả
   New Group: Nhóm mới
+  Add to Group: Thêm vào nhóm
   Edit Group: Chỉnh sửa nhóm
   Group Name: Tên nhóm
   Create: Tạo
@@ -3728,6 +3776,40 @@ Twitch Chat:
   Sent In: "Đã gửi trong trò chuyện của {name}"
   Message Deleted: "Tin nhắn đã bị người kiểm duyệt xóa"
   Chat Cleared: "Một người kiểm duyệt đã xóa trò chuyện."
+  Notices:
+    Subscribed: '{name} đã đăng ký bậc {tier}.'
+    Subscribed With Prime: '{name} đã đăng ký bằng Prime.'
+    Subscription Months: 'Đã đăng ký được {count} tháng.'
+    Gifted Subscription: '{name} đã tặng một gói đăng ký bậc {tier} cho {recipient}.'
+    Gifting Subscriptions: '{name} đang tặng {count} gói đăng ký bậc {tier} cho cộng đồng.'
+    Raid: '{name} đang raid cùng {count} người xem.'
+    New Chatter: '{name} mới đến đây. Hãy chào nhé!'
+    Watch Streak: '{name} đã xem {count} buổi phát trực tiếp liên tiếp.'
+    Bits Badge: '{name} đã nhận huy hiệu {count} Bits mới!'
+    Announcement: 'Thông báo'
+    Anonymous Gifter: 'Một người xem ẩn danh'
+    Timed Out: '{name} đã bị tạm cấm chat trong {duration}.'
+    Banned: '{name} đã bị cấm.'
+  First Message: 'Tin nhắn đầu tiên'
+  Highlighted Message: 'Tin nhắn được làm nổi bật'
+  Redeemed Reward: 'Đã đổi {reward}'
+  Redeemed A Reward: 'Đã đổi một phần thưởng'
+  Close User Card: 'Đóng hồ sơ'
+  Account Created: 'Tạo tài khoản vào {date}'
+  Following Since: 'Theo dõi từ {date}'
+  Subscribed Months: 'Đã đăng ký {count} tháng'
+  Mention: 'Nhắc đến'
+  Open Channel: 'Mở kênh'
+  Messages In This Chat: 'Tin nhắn trong cuộc trò chuyện này'
+  No Messages In This Chat: '{name} chưa nhắn gì trong cuộc trò chuyện này kể từ khi bạn mở nó.'
+  Emote Suggestions: 'Gợi ý biểu tượng cảm xúc'
+  Command Suggestions: 'Gợi ý lệnh'
+  Commands:
+    Me: 'Gửi tin nhắn bằng màu tên của bạn'
+    Color: 'Đổi màu tên của bạn, ví dụ /color HotPink hoặc /color #1E90FF'
+  Color Changed: 'Màu tên của bạn giờ là {color}.'
+  Color Failed: 'Không thể đổi màu tên của bạn: {error}'
+  Characters Left: 'Còn {count} ký tự'
 Emote Picker:
   Emotes: Biểu tượng cảm xúc
   Search Emotes: Tìm biểu tượng cảm xúc
@@ -3735,6 +3817,7 @@ Emote Picker:
   Subscriber Emote: "{name}, dành cho người đăng ký bậc {tier}"
   Follower Emote: "{name}, dành cho người theo dõi"
   Search Results: 'Kết quả tìm kiếm'
+  Frequently Used: 'Thường dùng'
 Hashtag:
   Load Error: Không thể tải video của hashtag này.
 Date Picker:
@@ -3745,3 +3828,8 @@ Date Picker:
   Next Year: Năm sau
   Today: Hôm nay
   Clear: Xóa
+Restart Confirmation:
+  Title: 'Khởi động lại OpenTubeX?'
+  Message: 'Còn {count} lượt tải xuống đang chạy. Vẫn khởi động lại OpenTubeX?'
+Video Hidden: Đã ẩn video khỏi tìm kiếm và đề xuất
+Video Unhidden: Video đã hiển thị lại trong tìm kiếm và đề xuất

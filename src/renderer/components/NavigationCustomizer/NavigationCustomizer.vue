@@ -133,39 +133,46 @@
   >
     {{ reorderStatus }}
   </p>
-  <div
-    ref="fixedNavigationOptionsRef"
-    class="fixedNavigationOptions"
-  >
+  <div class="fixedNavigationOptions">
+    <template v-if="props.layout === 'mobile'">
+      <FtToggleSwitch
+        :label="t('Settings.General Settings.Navigation.Hide Navigation Bar On Scroll')"
+        :compact="true"
+        :default-value="!alwaysShowNavigationBar"
+        setting-key="alwaysShowNavigationBar"
+        @change="store.dispatch('updateAlwaysShowNavigationBar', !$event)"
+      />
+      <FtToggleSwitch
+        :label="t('Settings.General Settings.Navigation.Floating Navigation Bar')"
+        :compact="true"
+        :default-value="floatingNavigationBar"
+        setting-key="floatingNavigationBar"
+        @change="store.dispatch('updateFloatingNavigationBar', $event)"
+      />
+      <FtSelect
+        class="navigationBarLabelsSelect"
+        :placeholder="t('Settings.General Settings.Navigation.Navigation Bar Labels')"
+        :value="navigationBarLabels"
+        :select-names="navigationBarLabelNames"
+        :select-values="NAVIGATION_BAR_LABEL_VALUES"
+        :icon="['fas', 'font']"
+        setting-key="navigationBarLabels"
+        @change="store.dispatch('updateNavigationBarLabels', $event)"
+      />
+      <FtSelect
+        v-if="showPhoneHistoryButtons"
+        class="phoneHistoryButtonsSelect"
+        :placeholder="t('Settings.General Settings.Navigation.Phone History Buttons.Phone History Buttons')"
+        :value="phoneHistoryButtons"
+        :select-names="phoneHistoryButtonNames"
+        :select-values="PHONE_HISTORY_BUTTON_VALUES"
+        :icon="['fas', 'arrow-right']"
+        setting-key="phoneHistoryButtons"
+        @change="store.dispatch('updatePhoneHistoryButtons', $event)"
+      />
+    </template>
     <FtToggleSwitch
-      :label="t('Settings.General Settings.Navigation.Always Show Navigation Bar')"
-      :compact="true"
-      :default-value="alwaysShowNavigationBar"
-      setting-key="alwaysShowNavigationBar"
-      @change="store.dispatch('updateAlwaysShowNavigationBar', $event)"
-    />
-    <FtSelect
-      class="navigationBarLabelsSelect"
-      :placeholder="t('Settings.General Settings.Navigation.Navigation Bar Labels')"
-      :value="navigationBarLabels"
-      :select-names="navigationBarLabelNames"
-      :select-values="NAVIGATION_BAR_LABEL_VALUES"
-      :icon="['fas', 'font']"
-      setting-key="navigationBarLabels"
-      @change="store.dispatch('updateNavigationBarLabels', $event)"
-    />
-    <FtSelect
-      v-if="showPhoneHistoryButtons"
-      class="phoneHistoryButtonsSelect"
-      :placeholder="t('Settings.General Settings.Navigation.Phone History Buttons.Phone History Buttons')"
-      :value="phoneHistoryButtons"
-      :select-names="phoneHistoryButtonNames"
-      :select-values="PHONE_HISTORY_BUTTON_VALUES"
-      :icon="['fas', 'arrow-right']"
-      setting-key="phoneHistoryButtons"
-      @change="store.dispatch('updatePhoneHistoryButtons', $event)"
-    />
-    <FtToggleSwitch
+      v-else
       :label="t('Settings.General Settings.Navigation.Show Active Subscriptions')"
       :compact="true"
       :default-value="!hideActiveSubscriptions"
@@ -178,7 +185,7 @@
 <script setup>
 import FtIconButton from '../FtIconButton/FtIconButton.vue'
 import { FtIcon } from '@opentubex/icons'
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
@@ -192,6 +199,7 @@ import { listenForOutsidePress } from '../../helpers/outsidePress'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { useOrderedItemReorder } from '../../composables/useOrderedItemReorder'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
+import { useScrollClamp } from '../../composables/useScrollClamp'
 import { usesCapacitorTabletLayout } from '../../helpers/capacitorLayout'
 import { useSettingsOverlay } from '../../composables/useSettingsOverlay'
 import { moveItemByVisibleOffset } from '../../../orderedItems'
@@ -199,6 +207,15 @@ import {
   DEFAULT_NAVIGATION_ITEMS,
   NAVIGATION_ITEM_DEFINITIONS,
 } from '../../../navigationItems'
+
+const props = defineProps({
+  // The navigation the preview shows, whose options are listed.
+  layout: {
+    type: String,
+    default: 'desktop',
+    validator: value => ['desktop', 'mobile'].includes(value)
+  }
+})
 
 const { locale, t } = useI18n()
 const route = useRoute()
@@ -209,10 +226,8 @@ const itemPickerId = `navigation-item-picker-${useId().replaceAll(':', '')}`
 const itemPickerAnchorRef = useTemplateRef('itemPickerAnchorRef')
 const itemPickerListRef = useTemplateRef('itemPickerListRef')
 const itemPickerContentRef = useTemplateRef('itemPickerContentRef')
-const fixedNavigationOptionsRef = useTemplateRef('fixedNavigationOptionsRef')
-let itemPickerResizeObserver = null
-let navigationResizeObserver = null
 const settingsOverlayActive = useSettingsOverlay(closeItemPicker)
+useScrollClamp(itemPickerListRef, itemPickerContentRef, { enabled: settingsOverlayActive })
 
 const catalog = computed(() => NAVIGATION_ITEM_DEFINITIONS
   .filter(item => (!item.requiresLocalApi || process.env.SUPPORTS_LOCAL_API) && (!item.requiresYtDlp || supportsYtDlp))
@@ -235,6 +250,7 @@ const navigationBarLabelNames = computed(() => [
   t('Settings.General Settings.Navigation.Current Page Label'),
   t('Settings.General Settings.Navigation.No Labels'),
 ])
+const floatingNavigationBar = computed(() => store.getters.getFloatingNavigationBar)
 // The phone layout hides the history arrows to save space, since the system
 // Back gesture goes back. Tablets and desktop windows always show them, so
 // only the phone layout offers the choice.
@@ -300,48 +316,9 @@ function clampItemPickerScroll() {
   }
 }
 
-function stopObservingItemPicker() {
-  itemPickerResizeObserver?.disconnect()
-  itemPickerResizeObserver = null
-}
-
-function clampNavigationScroll() {
-  const content = fixedNavigationOptionsRef.value?.parentElement
-  const scroller = content?.closest('.customizerEditorScroll')
-  if (scroller) clampOverlayScrollTop(scroller, content)
-}
-
-watch(fixedNavigationOptionsRef, (options) => {
-  navigationResizeObserver?.disconnect()
-  navigationResizeObserver = null
-  if (!options) return
-
-  navigationResizeObserver = new ResizeObserver(clampNavigationScroll)
-  navigationResizeObserver.observe(options.parentElement)
-  navigationResizeObserver.observe(options.closest('.customizerEditorScroll'))
-  clampNavigationScroll()
-})
-
-watch(itemPickerOpen, async (isOpen) => {
-  stopObservingItemPicker()
-  if (!isOpen) return
-
-  await nextTick()
-  if (!settingsOverlayActive.value || !itemPickerOpen.value || itemPickerListRef.value === null || itemPickerContentRef.value === null) return
-
-  itemPickerResizeObserver = new ResizeObserver(clampItemPickerScroll)
-  itemPickerResizeObserver.observe(itemPickerListRef.value)
-  itemPickerResizeObserver.observe(itemPickerContentRef.value)
-  clampItemPickerScroll()
-})
-
 let stopOutsidePress = null
 onMounted(() => { stopOutsidePress = listenForOutsidePress(closeItemPickerFromOutside) })
-onBeforeUnmount(() => {
-  stopObservingItemPicker()
-  navigationResizeObserver?.disconnect()
-  stopOutsidePress?.()
-})
+onBeforeUnmount(() => stopOutsidePress?.())
 
 async function updateItems(items) {
   const saved = await store.dispatch('updateNavigationItems', items)

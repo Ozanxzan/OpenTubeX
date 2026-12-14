@@ -95,6 +95,9 @@ const DEPENDENT_SETTINGS = {
   'Settings.Distraction Free Settings.Hide Comment Likes': getters => !getters.getHideComments,
   'Settings.Distraction Free Settings.Hide Profile Pictures in Comments': getters => !getters.getHideComments,
   'Settings.Distraction Free Settings.Hide End-Screen Recommendations': getters => !getters.getHideRecommendedVideos,
+  'Settings.Distraction Free Settings.Hide Subscribed in Up Next': getters => !getters.getHideRecommendedVideos,
+  // The list only shows once a video is hidden from its menu.
+  'Settings.Distraction Free Settings.Hide Videos': getters => getters.getVideosHiddenParsed.length > 0,
 }
 
 /**
@@ -114,7 +117,7 @@ function isDependentSettingShown(key, getters) {
  * command palette. Visibility follows the controls currently rendered by the
  * active settings state.
  * @param {object} options
- * @returns {Map<string, Array<{label: string, tab?: string, subpage?: string, subpageTab?: string}>>}
+ * @returns {Map<string, Array<{label: string, tab?: string, subpage?: string, subpageTab?: string, subpagePreviewMode?: string}>>}
  */
 export function createSettingsSearchIndex(options) {
   const {
@@ -155,6 +158,7 @@ export function createSettingsSearchIndex(options) {
           ...(source.tab === undefined ? {} : { tab: source.tab }),
           ...(source.subpage === undefined ? {} : { subpage: source.subpage }),
           ...(source.subpageTab === undefined ? {} : { subpageTab: source.subpageTab }),
+          ...(source.subpagePreviewModes?.[path[0]] === undefined ? {} : { subpagePreviewMode: source.subpagePreviewModes[path[0]] }),
           ...(settingKeys.has(label) ? { settingKey: settingKeys.get(label) } : {})
         }))
       }),
@@ -274,6 +278,7 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
     usingElectron,
     isCapacitor = false,
     phoneLayout = false,
+    capacitorTabletLayout = false,
     isIos = false,
     supportsLocalApi,
     isLinuxWayland,
@@ -382,6 +387,11 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
     return store.getters.getBackendPreference === 'yattee'
   }
 
+  // Like NavigationCustomizer, only the phone layout offers the history buttons.
+  if (sectionType === 'navigation' && group === 'Phone History Buttons') {
+    return isCapacitor && !capacitorTabletLayout && !store.getters.getTvLayout
+  }
+
   if (sectionType === 'general') {
     if (group === 'Grid Columns') {
       return store.getters[item === 'Playlist Grid Columns' ? 'getPlaylistViewType' : 'getListType'] === 'grid'
@@ -475,8 +485,11 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
       'Excluded Channels',
       'Notify when sponsor segment is skipped',
       'Skip notification timeout',
+      'Segment Categories',
+      'Color Palette',
       'Skip Options',
-      'Category Color'
+      'Category Color',
+      'Custom Color'
     ].includes(group)) {
       return useSponsorBlock
     }
@@ -571,6 +584,7 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
     if (group === 'Hide Startup Splash') return usingElectron
     if (group === 'Show Added Items') {
       return store.getters.getChannelsHiddenParsed.length > 0 ||
+        store.getters.getVideosHiddenParsed.length > 0 ||
         store.getters.getForbiddenTitlesParsed.length > 0
     }
   }
@@ -829,5 +843,12 @@ export function findSettingsSearchTarget(index, labels, settingKey) {
       return { section, match: settingKey ? { ...match, settingKey } : match }
     }
   }
-  return null
+  // A label that names the stored value rather than the control, such as
+  // sync's label for an inverted switch, still finds the control by its setting.
+  const targets = settingKey
+    ? [...index].flatMap(([section, matches]) =>
+        matches.filter(match => match.settingKey === settingKey).map(match => ({ section, match }))
+      )
+    : []
+  return targets.length === 1 ? targets[0] : null
 }

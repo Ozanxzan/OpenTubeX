@@ -146,6 +146,8 @@ Home Page:
   Empty description: Siin kuvatakse videod, mille vaatamist alustad, kasutatud esitusloendid, allalaadimised ja meeldetuletused.
   All sections hidden: Kõik jaotised on peidetud
   All sections hidden description: Kohanda avalehte, et mõni jaotis uuesti kuvada.
+  Hide subscribed channels: Peida tellitud kanalid
+  Hide subscribed channels description: Peidab videod kanalitelt, mille oled tellinud, et uued kanalid saaksid rohkem ruumi.
 Subscriptions:
   Refresh Cancel Failed: "Värskendamist ei õnnestunud tühistada. Proovige uuesti."
   Channel Errors:
@@ -224,6 +226,17 @@ Subscriptions:
     All Feeds Already Followed: Sa jälgid juba kõiki selle faili vooge.
     YouTube Channels Skipped: YouTube'i kanalid jäeti vahele. Nende tellimiseks impordi fail jaotises Andmed ja salvestusruum.
     Feeds Exported: Sinu RSS-vood on eksporditud.
+    Search Feeds: Otsi voogusid
+    No Matching Feeds: Ükski voog ei vasta sinu otsingule.
+    Feed Count: 1 voog | {count} voogu
+    Selected Count: '{count} valitud | {count} valitud'
+    Select Feed: Vali {feed}
+    Rename Feed: Nimeta {feed} ümber
+    Feed Name: Voo nimi
+    Feeds Removed: 1 voog eemaldati. | {count} voogu eemaldati.
+    Sort By:
+      Latest Item Newest: Uusim kirje (uusimad)
+      Latest Item Oldest: Uusim kirje (vanimad)
     Podcasts:
       Open: Otsi taskuhäälingusaateid
       Title: Leia taskuhäälingusaade
@@ -568,10 +581,12 @@ Settings:
     Blur Thumbnails: Hägusta pisipildid
     Navigation:
       Always Show Navigation Bar: Kuva navigeerimisriba alati, kui see on allosas
+      Hide Navigation Bar On Scroll: Peida alumine navigeerimisriba allapoole kerimisel
       Navigation Bar Labels: Navigeerimisriba sildid, kui see on allosas
       All Labels: Kuva kõik
       Current Page Label: Ainult praegune leht
       No Labels: Peida (kompaktne riba)
+      Floating Navigation Bar: Hõljuv alumine navigeerimisriba
       Show Active Subscriptions: Näita aktiivseid tellimusi külgribal
       Navigation: Navigeerimine
       Customize Navigation: Kohanda navigeerimist
@@ -596,6 +611,7 @@ Settings:
       Loading Tabs: Mitme vahekaardi laadimist
       Unloading Tabs: Mitme vahekaardi mälust eemaldamist
       Refreshing All Feeds: Paljude tellimuste värskendamist
+      Quitting With Running Downloads: 'Väljumine või taaskäivitamine pooleliolevate allalaadimiste ajal'
     Remember Tab Navigation History: "Jäta vahekaartide edasi-tagasi liikumise ajalugu meelde"
     New Tab Position:
       New Tab Position: Ava uued vahekaardid
@@ -1562,6 +1578,7 @@ Settings:
       Paid Promotion Badge: Tasulise reklaami märk
       A-B Repeat: A-B-kordus
       Full Screen Video Title: Video pealkiri täisaknas ja täisekraanil
+      Subscribed Channels: Tellitud kanalite videod
     Show Watch Dates: Näita vaatamise kuupäevi
     Minimum Views in Search Results: Minimaalne vaatamiste arv otsingutulemustes
     Level:
@@ -1571,6 +1588,8 @@ Settings:
       Light: "Kerge"
       Strict: "Range"
       Custom: "Kohandatud"
+    Hide Subscribed in Up Next: Peida tellitud kanalite videod jaotises Järgmisena
+    Hide Videos: Peidetud videod
   Data Settings:
     Backup separate profile data: "See varukoopia sisaldab ka {count} eraldi profiili andmeid, mis taastatakse sellesse profiili. | See varukoopia sisaldab ka {count} eraldi profiili andmeid, mis taastatakse neisse profiilidesse."
     Subscription cache file: "See fail puhverdab ainult sinu tellimuste videoid, mitte kanaleid. Vali selle asemel profiles.db või tellimuste eksport."
@@ -1860,6 +1879,24 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Näita DeArrow märki alati
     Segment Categories: Segmendikategooriad
+    Segment Categories Description: "Vali iga segmendiliigi jaoks, kas see jäetakse automaatselt vahele, kas enne küsitakse või märgitakse see ainult kerimisribal, ning selle värv."
+    Color Palette: "Värvipalett"
+    Color Palettes:
+      Standard: "Standardne"
+      Everforest Dark: "Everforest tume"
+      Everforest Light: "Everforest hele"
+      Solarized: "Solarized"
+    Category Descriptions:
+      sponsor: "Tasulised reklaamid, tasulised soovitused ja otsereklaamid."
+      self-promotion: "Tasustamata reklaam, näiteks looja kaupade, annetuste või teiste kanalite kohta."
+      interaction: "Lühikesed meeldetuletused sisu keskel, et video meeldivaks märkida, kanal tellida või seda jälgida."
+      intro: "Sisuta osad, näiteks pausid, liikumatud kaadrid või korduvad animatsioonid."
+      outro: "Lõputiitrid ja lõpukaardid pärast sisu."
+      recap: "Klipid, mis näitavad, mis selles videos hiljem tuleb, või kordavad sarja varasemaid osi."
+      hook: "Jutustatud teaserid video kohta, tervitused ja hüvastijätud."
+      music offtopic: "Muusikavideote muusikata osad, mida ükski teine kategooria ei kata."
+      filler: "Kõrvalepõiked ja naljad, mida pole põhisisu jälgimiseks vaja."
+      highlight: "Video osa, mida enamik inimesi otsib, pakutuna kohana, kuhu hüpata."
     Enable SponsorBlock Description: "Jätab vahele sponsorlõigud, sissejuhatused ja muud videoosad, mille SponsorBlocki kogukond on märkinud."
     Enable SponsorBlock Submission Description: "Võimaldab pleieris lõike märkida, et neid teiste vaatajatega jagada."
   Return YouTube Dislike Settings:
@@ -1919,6 +1956,8 @@ Settings:
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "reklaamid, sponsorid, sponsorite vahelejätmine, intro, outro, enesereklaam"
+      Segment Categories: "automaatne vahelejätmine, segmentide vahelejätmine, segmentide värvid, intro, outro"
+      Color Palette: "segmentide värvid, värvipalett, Catppuccin, Dracula, Everforest, Gruvbox, Solarized"
       UseDeArrowTitles: "klikimagnet, clickbait, eksitavad pealkirjad"
       UseDeArrowThumbnails: "klikimagnet, clickbait, eksitavad pisipildid"
     Return YouTube Dislike Settings:
@@ -2495,6 +2534,8 @@ Video:
   Expires: Aegub {time}
   Muted Duration: 'Vaigistatud: {duration}'
   Video Title Unavailable: Video pealkiri pole saadaval
+  Hide Video: Peida video
+  Unhide Video: Näita videot
 Playlist:
   Jump to Current Video: "Mine praeguse video juurde"
   Sort Loading Progress: "Sortimiseks videote laadimine: {loaded}/{total}"
@@ -2884,6 +2925,8 @@ Tooltips:
     Blocked Items: Peida eemaldab videod, esitusloendid ja kanalid, mis vastavad allolevatele loenditele. Hägusta näitab neid hägusana, kuni sa need avad. Näita eirab loendeid.
     Show Watch Dates: Näitab videoloendites vaadatud videote all, millal sa neid viimati vaatasid.
     Minimum Views in Search Results: "Peidab otsingutulemustest vähemate vaatamistega videod. Otseülekanded, tulevased esilinastused ja vaatamiste arvuta videod jäävad nähtavaks."
+    Hide Subscribed in Up Next: Peidab tellitud kanalite videod vaatamislehe jaotisest Järgmisena, sealhulgas lõpuekraani ja täisekraani soovitustest. Automaatesitus jätab need samuti vahele.
+    Hide Videos: Videod, mille peidad nende menüüst, ei ilmu otsingutulemustes, populaarsust koguvates videotes, populaarseimates ega soovitustes. Ajalugu, sinu esitusloendid ja kanalilehed näitavad neid endiselt.
   Subscription Settings:
     Pin Header While Scrolling: "Hoiab lehe Tellimused vahekaardid ja rühmad kerimise ajal üleval. Telefonides peituvad need allapoole kerimisel."
     Refresh These Feeds Together: "Kui värskendad üht märgitud voogu, värskendatakse teisi märgitud vooge kohe pärast seda. Automaatsed värskendused järgivad endiselt iga voo enda intervalli."
@@ -3281,6 +3324,8 @@ Storage Startup Error:
   Message: "Vabasta seadmes salvestusruumi ja proovi uuesti. Sünkroonimine on peatatud, kuni andmed on laaditud."
   Web Message: "Kui OpenTubeX on avatud teisel vahekaardil, sulge see ja proovi uuesti."
   Insecure Web Message: "OpenTubeX saab sinu andmeid salvestada ainult siis, kui see on avatud HTTPS-i kaudu või localhostis. Ava see aadress hoopis https:// abil."
+  Unavailable Web Message: "Brauser ei saa selle saidi jaoks oma salvestusruumi avada. Krahh või voolukatkestus võib seda kahjustada või brauser blokeerib siin saidiandmeid. Selle saidi andmete kustutamine brauseris parandab kahjustatud salvestusruumi, kuid kustutab sellesse brauserisse salvestatud kogu. Kui sul on varukoopia või kasutad sünkroonimist, taasta kogu hiljem sealt."
+  Details: "Üksikasjad"
   Retry: "Proovi uuesti"
   In Use Title: "OpenTubeX on avatud teisel vahekaardil"
   In Use Message: "OpenTubeXi saab korraga kasutada ainult ühel vahekaardil. Kui kasutad seda siin, suletakse see teisel vahekaardil."
@@ -3352,6 +3397,7 @@ Subscription Groups:
   Groups: Rühmad
   All: Kõik
   New Group: Uus rühm
+  Add to Group: Lisa rühma
   Edit Group: Muuda rühma
   Group Name: Rühma nimi
   Create: Loo
@@ -3634,6 +3680,40 @@ Twitch Chat:
   Sent In: "Saadetud kanali {name} vestluses"
   Message Deleted: "Moderaator kustutas sõnumi"
   Chat Cleared: "Moderaator tühjendas vestluse."
+  Notices:
+    Subscribed: '{name} tellis {tier}. taseme tellimuse.'
+    Subscribed With Prime: '{name} tellis Prime''iga.'
+    Subscription Months: 'Tellinud {count} kuud.'
+    Gifted Subscription: '{name} kinkis kasutajale {recipient} {tier}. taseme tellimuse.'
+    Gifting Subscriptions: '{name} kingib kogukonnale {count} {tier}. taseme tellimuse. | {name} kingib kogukonnale {count} {tier}. taseme tellimust.'
+    Raid: '{name} reidib {count} vaatajaga. | {name} reidib {count} vaatajaga.'
+    New Chatter: '{name} on siin uus. Ütle tere!'
+    Watch Streak: '{name} vaatas {count} striimi järjest. | {name} vaatas {count} striimi järjest.'
+    Bits Badge: '{name} teenis uue {count} Bitsi märgi!'
+    Announcement: 'Teadaanne'
+    Anonymous Gifter: 'Anonüümne vaataja'
+    Timed Out: '{name} eemaldati vestlusest ajaks {duration}.'
+    Banned: '{name} keelustati.'
+  First Message: 'Esimene sõnum'
+  Highlighted Message: 'Esiletõstetud sõnum'
+  Redeemed Reward: 'Lunastas preemia {reward}'
+  Redeemed A Reward: 'Lunastas preemia'
+  Close User Card: 'Sulge profiil'
+  Account Created: 'Konto loodud {date}'
+  Following Since: 'Jälgib alates {date}'
+  Subscribed Months: 'Tellinud {count} kuu | Tellinud {count} kuud'
+  Mention: 'Maini'
+  Open Channel: 'Ava kanal'
+  Messages In This Chat: 'Sõnumid selles vestluses'
+  No Messages In This Chat: '{name} pole selles vestluses kirjutanud pärast seda, kui selle avasid.'
+  Emote Suggestions: 'Emotikonide soovitused'
+  Command Suggestions: 'Käskude soovitused'
+  Commands:
+    Me: 'Saada sõnum oma nime värviga'
+    Color: 'Muuda oma nime värvi, näiteks /color HotPink või /color #1E90FF'
+  Color Changed: 'Sinu nime värv on nüüd {color}.'
+  Color Failed: 'Nime värvi ei õnnestunud muuta: {error}'
+  Characters Left: 'Alles {count} märk | Alles {count} märki'
 Emote Picker:
   Emotes: Emotikonid
   Search Emotes: Otsi emotikone
@@ -3641,6 +3721,7 @@ Emote Picker:
   Subscriber Emote: "{name}, {tier}. taseme tellijatele"
   Follower Emote: "{name}, jälgijatele"
   Search Results: 'Otsingutulemused'
+  Frequently Used: 'Sageli kasutatud'
 Hashtag:
   Load Error: Selle teemaviite videoid ei õnnestunud laadida.
 Date Picker:
@@ -3651,3 +3732,11 @@ Date Picker:
   Next Year: Järgmine aasta
   Today: Täna
   Clear: Tühjenda
+Close Confirmation:
+  Running Downloads Message: 'Üks allalaadimine on veel pooleli. Kas soovid kindlasti OpenTubeX-ist väljuda? | Pooleliolevaid allalaadimisi: {count}. Kas soovid kindlasti OpenTubeX-ist väljuda?'
+  Downloads Continue Later: 'Allalaadimised jätkuvad sealt, kus need peatusid, kui OpenTubeX uuesti avatakse. Otseülekannete salvestamine peatub ja seni salvestatu jääb alles.'
+Restart Confirmation:
+  Title: 'Kas taaskäivitada OpenTubeX?'
+  Message: 'Üks allalaadimine on veel pooleli. Kas taaskäivitada OpenTubeX ikkagi? | Pooleliolevaid allalaadimisi: {count}. Kas taaskäivitada OpenTubeX ikkagi?'
+Video Hidden: Video on otsingust ja soovitustest peidetud
+Video Unhidden: Video kuvatakse otsingus ja soovitustes taas

@@ -1,17 +1,17 @@
 import {
-  buildYtDlpDownloadArguments, ID_REGEX, PLAYLIST_ID_REGEX, DOWNLOAD_TITLE_FILENAME_BYTE_LIMIT,
+  buildYtDlpDownloadArguments, PLAYLIST_ID_REGEX, DOWNLOAD_TITLE_FILENAME_BYTE_LIMIT,
   SUBTITLE_FORMATS, MAX_LOCAL_PLAYLIST_VIDEOS, isDeniedCustomArgument, splitArguments, isYtDlpMediaUrl,
   isSafeDownloadFilenameTemplate, DOT_FIELD_PATTERN, playlistDownloadPartLimit, splitDownloadArguments,
   expectedDownloadDuration, YT_DLP_UTF8_OUTPUT_ARGUMENTS, PROCESSING_PREFIX,
 } from '../ytDlpArguments'
 import { execFile, spawn } from 'node:child_process'
 import { existsSync } from 'node:fs'
-import { mkdtemp, readdir, readFile, rm, stat, statfs, unlink, writeFile } from 'node:fs/promises'
-import { isAbsolute, join, relative, resolve, sep } from 'node:path'
+import { lstat, mkdtemp, readdir, readFile, rm, stat, statfs, unlink, writeFile } from 'node:fs/promises'
+import { basename, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { promisify } from 'node:util'
 import { app, powerMonitor, shell } from 'electron'
 import { settings } from '../datastores/handlers/base'
-import { isTrustedSender } from './ipc'
+import { isTrustedSender, sendToAppWindows } from './ipc'
 import { IpcChannels } from '../constants'
 import { createSerialQueue } from './serialQueue'
 import { readJsonState } from './readJsonState'
@@ -30,7 +30,6 @@ import {
   updatePendingDownloadStatuses,
 } from './downloadQueue'
 import {
-  broadcastToRenderers,
   downloadManagedFfmpeg,
   downloadManagedYtDlp,
   prependJsRuntimeArgument,
@@ -43,6 +42,7 @@ import { pushYtDlpPlaybackAuthenticationArguments } from './ytDlpPlayback'
 import { checkOutYtDlpCookies } from './ytDlpCookieFile'
 import { usesYtDlpCookiesFor } from '../ytDlpCookieUses'
 import { authorizeAutomaticDownload, showAutomaticDownloadNotification } from './ytDlpAutomaticDownloads'
+import { isVideoId } from '../sharedUtils'
 
 const execFileAsync = promisify(execFile)
 
@@ -136,6 +136,8 @@ const execFileAsync = promisify(execFile)
  * @property {number} [estimatedSizeBytes]
  * @property {number} [availableSpaceBytes]
  * @property {'unknown-estimate' | 'space-check-unavailable' | null} [spaceWarning]
+ * @property {string} [temporaryFolder] where yt-dlp keeps the partial files of a queued, paused,
+ *   or running download, so a download stopped by quitting continues from them
  * @property {string | null} errorMessage
  */
 
@@ -160,6 +162,8 @@ const MAX_LOG_LINES = 1000
 // Logs stay in memory until the app quits, so only the latest downloads keep theirs
 const MAX_LOGGED_DOWNLOADS = 50
 const STOP_UNANSWERED_MS = 10_000
+// How long quitting waits for a stopped live recording to finish its file
+const SHUTDOWN_RECORDING_STOP_MS = 60_000
 const DOWNLOAD_STOPPED_ERROR = 'DOWNLOAD_STOPPED_UNEXPECTEDLY'
 const TEMPORARY_FOLDER_PREFIX = 'opentubex-download-'
 // Names the process whose download uses a temporary folder
@@ -196,10 +200,12 @@ async function isTemporaryDownloadFolderInUse(folder) {
 
 /**
  * Removes the temporary folders of downloads that a crash or forced quit left
- * behind, which can hold gigabytes of partial media.
+ * behind, which can hold gigabytes of partial media. Queued and paused
+ * downloads keep theirs to continue from their partial files.
  * @param {string} downloadFolder
+ * @param {Set<string>} keptFolders
  */
-async function removeStaleTemporaryDownloadFolders(downloadFolder) {
+async function removeStaleTemporaryDownloadFolders(downloadFolder, keptFolders) {
   for (const [folder, prefix] of [[downloadFolder, `.${TEMPORARY_FOLDER_PREFIX}`], [app.getPath('temp'), TEMPORARY_FOLDER_PREFIX]]) {
     let entries
     try {
@@ -211,11 +217,81 @@ async function removeStaleTemporaryDownloadFolders(downloadFolder) {
       // Symbolic links are not directories here, so their targets stay untouched
       if (!entry.isDirectory() || !entry.name.startsWith(prefix)) continue
       const temporaryFolder = join(folder, entry.name)
-      if (await isTemporaryDownloadFolderInUse(temporaryFolder)) continue
+      if (keptFolders.has(resolve(temporaryFolder)) || await isTemporaryDownloadFolderInUse(temporaryFolder)) continue
       await rm(temporaryFolder, { recursive: true, force: true })
         .catch(error => console.warn('Could not remove a left over temporary download folder', error))
     }
   }
+}
+
+function getDownloadFolder() {
+  return settings._findOne('ytDlpDownloadFolderPath').then(setting => setting?.value || app.getPath('downloads'))
+}
+
+/**
+ * Whether a path names a temporary folder the app made for a download, in the
+ * download folder or the app's temporary folder, so a corrupted download record
+ * cannot reuse or remove another folder.
+ * @param {unknown} folder
+ * @param {string} downloadFolder
+ * @returns {folder is string}
+ */
+function isTemporaryDownloadFolderPath(folder, downloadFolder) {
+  // `..` after a symbolic link would resolve elsewhere than its lexical parent
+  if (typeof folder !== 'string' || !isAbsolute(folder) || resolve(folder) !== folder) return false
+  const parent = resolve(folder, '..')
+  const name = basename(folder)
+  return (parent === resolve(downloadFolder) && name.startsWith(`.${TEMPORARY_FOLDER_PREFIX}`)) ||
+    (parent === resolve(app.getPath('temp')) && name.startsWith(TEMPORARY_FOLDER_PREFIX))
+}
+
+/**
+ * The temporary folder an earlier run of a download left behind, which yt-dlp
+ * continues the partial files in instead of starting over.
+ * @param {unknown} folder
+ * @param {string} downloadFolder
+ * @returns {Promise<string | null>}
+ */
+async function findReusableTemporaryDownloadFolder(folder, downloadFolder) {
+  if (!isTemporaryDownloadFolderPath(folder, downloadFolder)) return null
+  try {
+    // A symbolic link could point yt-dlp's partial files anywhere
+    if (!(await lstat(folder)).isDirectory()) return null
+  } catch {
+    return null
+  }
+  // Another instance that shares the download folder may still use it
+  const owner = await readFile(join(folder, TEMPORARY_FOLDER_OWNER_FILE), 'utf8').catch(() => '')
+  if (Number.parseInt(owner, 10) !== process.pid && await isTemporaryDownloadFolderInUse(folder)) return null
+  return folder
+}
+
+/**
+ * How much of a download its kept temporary folder already holds.
+ * @param {string} folder
+ */
+async function getTemporaryDownloadFolderSize(folder) {
+  let size = 0
+  try {
+    for (const entry of await readdir(folder, { recursive: true, withFileTypes: true })) {
+      if (entry.isFile()) size += (await lstat(join(entry.parentPath, entry.name)).catch(() => null))?.size ?? 0
+    }
+  } catch {}
+  return size
+}
+
+/**
+ * Deletes the partial files of a download that will not continue.
+ * @param {YtDlpDownloadStatus} record
+ */
+function discardTemporaryDownloadFolder(record) {
+  const folder = record.temporaryFolder
+  delete record.temporaryFolder
+  if (folder === undefined) return
+  getDownloadFolder()
+    .then(downloadFolder => isTemporaryDownloadFolderPath(folder, downloadFolder) &&
+      rm(folder, { recursive: true, force: true }))
+    .catch(error => console.warn('Could not remove temporary download folder', error))
 }
 
 /**
@@ -376,7 +452,7 @@ function appendDownloadLog(id, line) {
  * @returns {string[] | null} null when this session has not run the download
  */
 export function handleYtDlpGetDownloadLog(event, id) {
-  if (!isTrustedSender(event) || !Number.isInteger(id)) return null
+  if (!Number.isInteger(id)) return null
   const log = downloadLogs.get(id)
   return log ? [...log] : null
 }
@@ -390,7 +466,7 @@ function sharedRecord(record) {
 }
 
 function broadcastDownloadStatus(record) {
-  broadcastToRenderers(IpcChannels.YT_DLP_DOWNLOAD_STATUS, sharedRecord(record))
+  sendToAppWindows(IpcChannels.YT_DLP_DOWNLOAD_STATUS, sharedRecord(record))
   if (['completed', 'failed', 'cancelled', 'skipped'].includes(record.status) && endedDownloadListener) {
     Promise.resolve(endedDownloadListener(record.id))
       .catch(error => console.error('Failed to handle an ended download', error))
@@ -603,6 +679,45 @@ export function flushYtDlpDownloadRecords() {
   return enqueueDownloadRecordsSave(() => {})
 }
 
+/**
+ * Downloads that quitting would interrupt. Paused ones continue later just the same.
+ * @returns {number}
+ */
+export function getRunningYtDlpDownloadCount() {
+  if (shuttingDownDownloads) return 0
+  return [...activeDownloads.values()].filter(entry => !entry.paused).length
+}
+
+/**
+ * Stops live recordings like their Stop button, so yt-dlp keeps what they
+ * recorded, and terminates a recording that ignores the interrupt or takes
+ * too long to finish its file.
+ * @param {{ child?: import('node:child_process').ChildProcess, phase: string, done?: boolean, stopRequestedAt?: number }[]} parts
+ */
+async function stopLiveRecordings(parts) {
+  const requestedAt = Date.now()
+  const deadline = requestedAt + SHUTDOWN_RECORDING_STOP_MS
+  await Promise.all(parts.map(async (part) => {
+    const child = /** @type {import('node:child_process').ChildProcess} */ (part.child)
+    const closed = new Promise(resolve => child.once('close', resolve))
+    // A recording that its Stop button or the stream's end already stops only finishes its file
+    if (part.phase !== 'processing' && part.stopRequestedAt === undefined) {
+      part.stopRequestedAt = requestedAt
+      part.phase = 'processing'
+      if (!await interruptProcess(child)) {
+        signalProcessTree(child)
+        return
+      }
+    }
+    // The progress handling sets the phase back once FFmpeg keeps recording
+    // past STOP_UNANSWERED_MS, while finishing the file reports no progress.
+    while (!part.done && part.phase !== 'downloading' && Date.now() < deadline) {
+      await Promise.race([closed, new Promise(resolve => setTimeout(resolve, 250))])
+    }
+    if (!part.done) signalProcessTree(child)
+  }))
+}
+
 export async function shutdownYtDlpDownloads() {
   shuttingDownDownloads = true
   const children = [...activeDownloads.values()].flatMap(({ children }) => [...children])
@@ -612,6 +727,14 @@ export async function shutdownYtDlpDownloads() {
   }))
 
   for (const [id, entry] of activeDownloads) {
+    // A live recording ends with what it recorded instead of starting over,
+    // unless other videos of its playlist download still run beside it.
+    const unfinishedParts = (entry.parts ?? []).filter(part => !part.done)
+    if (!entry.paused && unfinishedParts.length > 0 && unfinishedParts.every(part => part.live === true)) {
+      stopLiveRecordings(unfinishedParts.filter(part => part.child))
+        .catch(error => console.warn('Could not stop a live recording', error))
+      continue
+    }
     entry.restarting = true
     const record = downloadRecords.get(id)
     entry.restartStatus = record && ['paused', 'pausing'].includes(record.status) ? 'paused' : 'queued'
@@ -643,6 +766,8 @@ async function startYtDlpDownload(
   previouslyAccepted = false,
   restartedRecord
 ) {
+  // Retries get here after awaiting other work, during which the frame can
+  // navigate away, so the sender is checked again.
   if ((!previouslyAccepted && !(event && isTrustedSender(event))) ||
     typeof incomingPayload !== 'object' || incomingPayload === null) {
     return null
@@ -685,7 +810,7 @@ async function startYtDlpDownload(
   }
 
   if (payload.videoIds !== undefined && (!Array.isArray(payload.videoIds) ||
-    payload.videoIds.some(videoId => typeof videoId !== 'string' || !ID_REGEX.test(videoId)))) {
+    payload.videoIds.some(videoId => !isVideoId(videoId)))) {
     return { error: 'invalid-video-ids' }
   }
 
@@ -697,7 +822,7 @@ async function startYtDlpDownload(
   }
   const isRemotePlaylist = payload.isPlaylist === true && typeof payload.playlistId === 'string' &&
     PLAYLIST_ID_REGEX.test(payload.playlistId) && videoIds.length === 0
-  const isSingleVideo = typeof payload.videoId === 'string' && ID_REGEX.test(payload.videoId)
+  const isSingleVideo = isVideoId(payload.videoId)
 
   const isExternalMedia = payload.externalUrl !== undefined
   if (isExternalMedia && (!isYtDlpMediaUrl(payload.externalUrl) || payload.automatic === true || payload.isPlaylist === true || isSingleVideo || videoIds.length > 0)) {
@@ -831,6 +956,8 @@ async function startYtDlpDownload(
       : undefined,
     availableSpaceBytes: undefined,
     spaceWarning: null,
+    // A live recording would join two parts of the stream, so it starts over in a new folder
+    temporaryFolder: restartedRecord?.live === true ? undefined : restartedRecord?.temporaryFolder,
     errorMessage: null
   }
   downloadRecords.set(id, status)
@@ -894,22 +1021,34 @@ async function startYtDlpDownload(
   // sandbox's capacity-limited runtime directory does not hold the media data.
   // Audio extraction otherwise reuses and then deletes an existing video file
   // when both variants have the same source extension.
-  let temporaryDownloadFolder
-  try {
-    temporaryDownloadFolder = await mkdtemp(join(downloadFolder, `.${TEMPORARY_FOLDER_PREFIX}`))
-  } catch {
+  // A download stopped by quitting continues in the folder of its earlier run
+  let temporaryDownloadFolder = await findReusableTemporaryDownloadFolder(status.temporaryFolder, downloadFolder)
+  // Partial files beside the destination become part of it, so they need no more space
+  const continuedBytes = temporaryDownloadFolder !== null && resolve(temporaryDownloadFolder, '..') === resolve(downloadFolder)
+    ? await getTemporaryDownloadFolderSize(temporaryDownloadFolder)
+    : 0
+  if (temporaryDownloadFolder === null) {
     try {
-      temporaryDownloadFolder = await mkdtemp(join(app.getPath('temp'), TEMPORARY_FOLDER_PREFIX))
-    } catch (error) {
-      preparingDownloadIds.delete(id)
-      individuallyResumedDownloadIds.delete(id)
-      status.status = 'failed'
-      status.errorMessage = error.code === 'ENOENT' ? 'ENOENT' : error.message
-      sendStatus(true)
-      releaseDownloadSlot(slots)
-      await saveDownloadRecords()
-      return { id }
+      temporaryDownloadFolder = await mkdtemp(join(downloadFolder, `.${TEMPORARY_FOLDER_PREFIX}`))
+    } catch {
+      try {
+        temporaryDownloadFolder = await mkdtemp(join(app.getPath('temp'), TEMPORARY_FOLDER_PREFIX))
+      } catch (error) {
+        preparingDownloadIds.delete(id)
+        individuallyResumedDownloadIds.delete(id)
+        status.status = 'failed'
+        status.errorMessage = error.code === 'ENOENT' ? 'ENOENT' : error.message
+        delete status.temporaryFolder
+        sendStatus(true)
+        releaseDownloadSlot(slots)
+        await saveDownloadRecords()
+        return { id }
+      }
     }
+    // An unused earlier folder is removed at the next launch, once no record keeps it
+    status.temporaryFolder = temporaryDownloadFolder
+    // Saved now, so a download that a crash or a system shutdown stops also continues
+    saveDownloadRecords().catch(error => console.warn('Could not save download history', error))
   }
   // Without the owner, another instance would remove the folder only once it is a day old
   await writeFile(join(temporaryDownloadFolder, TEMPORARY_FOLDER_OWNER_FILE), String(process.pid))
@@ -927,14 +1066,14 @@ async function startYtDlpDownload(
     status.availableSpaceBytes = fileSystem.bavail * fileSystem.bsize
     if (status.estimatedSizeBytes === undefined) {
       status.spaceWarning = 'unknown-estimate'
-    } else if (status.availableSpaceBytes < status.estimatedSizeBytes) {
+    } else if (status.availableSpaceBytes < status.estimatedSizeBytes - continuedBytes) {
       preparingDownloadIds.delete(id)
       individuallyResumedDownloadIds.delete(id)
       status.status = 'failed'
       status.errorMessage = 'INSUFFICIENT_SPACE'
       sendStatus(true)
       releaseDownloadSlot(slots)
-      await rm(temporaryDownloadFolder, { recursive: true, force: true })
+      discardTemporaryDownloadFolder(status)
       await saveDownloadRecords()
       return { id }
     }
@@ -958,7 +1097,8 @@ async function startYtDlpDownload(
       sendStatus(true)
     }
     releaseDownloadSlot(slots)
-    await rm(temporaryDownloadFolder, { recursive: true, force: true })
+    // A download that stays queued keeps the partial files of its earlier run
+    if (!['queued', 'paused'].includes(status.status)) discardTemporaryDownloadFolder(status)
     await saveDownloadRecords()
     return { id }
   }
@@ -1181,7 +1321,7 @@ async function startYtDlpDownload(
       try { title = JSON.parse(rawTitle) } catch {}
       const index = Number.parseInt(rawIndex, 10)
       const count = Number.parseInt(rawCount, 10)
-      part.currentVideoId = ID_REGEX.test(videoId) ? videoId : ''
+      part.currentVideoId = isVideoId(videoId) ? videoId : ''
       part.currentTitle = typeof title === 'string' ? title.slice(0, 255) : ''
       part.playlistIndex = index > 0 ? index : null
       part.playlistCount = count > 0 ? count : null
@@ -1338,7 +1478,7 @@ async function startYtDlpDownload(
       if (status.destination !== '' && !status.destinations.includes(status.destination)) {
         status.destinations.push(status.destination)
       }
-      if (ID_REGEX.test(videoId) && status.destination !== '' &&
+      if (isVideoId(videoId) && status.destination !== '' &&
         !status.files.some(file => file.videoId === videoId && file.path === status.destination)) {
         const duration = hasMediaMetadata ? Number(rawDuration) : NaN
         const width = hasMediaMetadata ? Number(rawWidth) : NaN
@@ -1419,8 +1559,9 @@ async function startYtDlpDownload(
     delete status.step
     delete status.output
     delete status.stepStartedAt
-    rm(temporaryDownloadFolder, { recursive: true, force: true })
-      .catch(error => console.warn('Could not remove temporary download folder', error))
+    // yt-dlp continues the partial files of a download stopped by quitting on
+    // the next launch. A live recording would join two parts of the stream.
+    if (!entry.restarting || parts.some(part => part.live === true)) discardTemporaryDownloadFolder(status)
 
     if (entry.restarting) {
       status.status = entry.restartStatus
@@ -1631,6 +1772,7 @@ async function restartPersistedDownload(event, record, statusBeforeResume) {
   individuallyResumedDownloadIds.delete(record.id)
   record.status = 'failed'
   record.errorMessage = result && 'error' in result ? result.error : 'download-queue-failed'
+  discardTemporaryDownloadFolder(record)
   broadcastDownloadStatus(record)
   await saveDownloadRecords()
   return result
@@ -1670,8 +1812,11 @@ async function restorePersistedDownloadQueue(event) {
     // while they wait for their turn.
     for (const record of persisted) startingDownloadIds.add(record.id)
     try {
-      const downloadFolder = (await settings._findOne('ytDlpDownloadFolderPath'))?.value || app.getPath('downloads')
-      await removeStaleTemporaryDownloadFolders(downloadFolder)
+      const downloadFolder = await getDownloadFolder()
+      const keptFolders = new Set([...downloadRecords.values()]
+        .filter(record => ['queued', 'paused'].includes(record.status) && typeof record.temporaryFolder === 'string')
+        .map(record => resolve(record.temporaryFolder)))
+      await removeStaleTemporaryDownloadFolders(downloadFolder, keptFolders)
     } catch (error) {
       console.warn('Could not remove left over temporary download folders', error)
     }
@@ -1703,6 +1848,8 @@ export async function handleYtDlpDownload(event, payload, retryDownloadId, autom
     return queueYtDlpDownload(event, payload, automaticDownloadAuthorized)
   }
 
+  // Retrying all failed downloads calls this for each one, after the earlier
+  // ones were awaited, so the sender is checked again.
   if (!isTrustedSender(event) || !event.sender.isFocused() ||
     !Number.isInteger(retryDownloadId)) {
     return null
@@ -1723,7 +1870,7 @@ export async function handleYtDlpDownload(event, payload, retryDownloadId, autom
     const result = await queueYtDlpDownload(event, retryPayload, true, retryRecord.automatic === true)
     if (result && 'id' in result) {
       downloadRecords.delete(retryDownloadId)
-      broadcastToRenderers(IpcChannels.YT_DLP_DOWNLOADS_REMOVED, [retryDownloadId])
+      sendToAppWindows(IpcChannels.YT_DLP_DOWNLOADS_REMOVED, [retryDownloadId])
       await saveDownloadRecords()
         .catch(error => console.warn('Could not save download history', error))
     }
@@ -1738,10 +1885,6 @@ export async function handleYtDlpDownload(event, payload, retryDownloadId, autom
  * @param {number} id
  */
 export function handleYtDlpCancelDownload(event, id) {
-  if (!isTrustedSender(event)) {
-    return
-  }
-
   const entry = activeDownloads.get(id)
   if (entry) {
     entry.cancelled = true
@@ -1756,6 +1899,7 @@ export function handleYtDlpCancelDownload(event, id) {
     record.status = 'cancelled'
     record.speed = null
     record.eta = null
+    discardTemporaryDownloadFolder(record)
     broadcastDownloadStatus(record)
     saveDownloadRecords().catch(error => console.warn('Could not save download history', error))
     requestDownloadQueueDrain().catch(error => console.warn('Could not schedule downloads', error))
@@ -1778,7 +1922,7 @@ function clearQueuePauseAfterLastIndividualResume() {
  * @param {number} [value]
  */
 export async function handleYtDlpControlDownload(event, id, action, value) {
-  if (!isTrustedSender(event) || !event.sender.isFocused() || !Number.isInteger(id)) return false
+  if (!Number.isInteger(id)) return false
   await loadDownloadRecords()
   const record = downloadRecords.get(id)
   if (!record) return false
@@ -1884,7 +2028,6 @@ export async function handleYtDlpControlDownload(event, id, action, value) {
  * @param {'pause-all' | 'resume-all' | 'retry-all' | 'refresh'} action
  */
 export async function handleYtDlpQueueAction(event, action) {
-  if (!isTrustedSender(event) || !event.sender.isFocused()) return false
   await loadDownloadRecords()
   if (action === 'refresh') {
     await requestDownloadQueueDrain()
@@ -1979,7 +2122,7 @@ async function moveToTrash(destination) {
  * @param {number} id
  */
 export async function handleYtDlpOpenDownload(event, id) {
-  if (!isTrustedSender(event) || !event.sender.isFocused() || !Number.isInteger(id)) {
+  if (!Number.isInteger(id)) {
     return false
   }
 
@@ -2005,7 +2148,7 @@ export async function handleYtDlpOpenDownload(event, id) {
  * @param {boolean} [permanent]
  */
 export async function handleYtDlpRemoveDownload(event, id, permanent = false) {
-  if (!isTrustedSender(event) || !event.sender.isFocused() || !Number.isInteger(id) || typeof permanent !== 'boolean') {
+  if (!Number.isInteger(id) || typeof permanent !== 'boolean') {
     return false
   }
 
@@ -2032,7 +2175,7 @@ export async function handleYtDlpRemoveDownload(event, id, permanent = false) {
 
   downloadRecords.delete(id)
   await saveDownloadRecords()
-  broadcastToRenderers(IpcChannels.YT_DLP_DOWNLOADS_REMOVED, [id])
+  sendToAppWindows(IpcChannels.YT_DLP_DOWNLOADS_REMOVED, [id])
   return true
 }
 
@@ -2040,7 +2183,6 @@ export async function handleYtDlpRemoveDownload(event, id, permanent = false) {
  * @param {import('electron').IpcMainInvokeEvent} event
  */
 export async function handleYtDlpListDownloads(event) {
-  if (!isTrustedSender(event)) return []
   await loadDownloadRecords()
   // Restarting every queued download takes a while. The list shows them
   // meanwhile, and their controls reach them throughout.
@@ -2104,9 +2246,9 @@ export async function handleYtDlpListDownloads(event) {
  */
 function getDownloadFiles(record) {
   if (Array.isArray(record.files) && record.files.length > 0) {
-    return record.files.filter(file => ID_REGEX.test(file?.videoId) && typeof file.path === 'string')
+    return record.files.filter(file => isVideoId(file?.videoId) && typeof file.path === 'string')
   }
-  if (['video', 'audio'].includes(record.mode) && ID_REGEX.test(record.videoId) && typeof record.destination === 'string') {
+  if (['video', 'audio'].includes(record.mode) && isVideoId(record.videoId) && typeof record.destination === 'string') {
     return [{ videoId: record.videoId, path: record.destination }]
   }
   return []
@@ -2120,7 +2262,7 @@ function getDownloadFiles(record) {
  * @param {string | null} [filePath] an exact path from this download's recorded files
  */
 export async function getYtDlpDownloadFile(id, videoId, filePath = null) {
-  if (!Number.isInteger(id) || !ID_REGEX.test(videoId) || (filePath !== null && typeof filePath !== 'string')) return null
+  if (!Number.isInteger(id) || !isVideoId(videoId) || (filePath !== null && typeof filePath !== 'string')) return null
   await loadDownloadRecords()
   const record = downloadRecords.get(id)
   if (record?.status !== 'completed' || !['video', 'audio'].includes(record.mode)) return null
@@ -2135,8 +2277,7 @@ export async function getYtDlpDownloadFile(id, videoId, filePath = null) {
  * @param {number[]} ids
  */
 export async function handleYtDlpClearDownloads(event, ids) {
-  if (!isTrustedSender(event) || !event.sender.isFocused() ||
-    !Array.isArray(ids) || ids.some(id => !Number.isInteger(id))) {
+  if (!Array.isArray(ids) || ids.some(id => !Number.isInteger(id))) {
     return false
   }
   await loadDownloadRecords()
@@ -2151,6 +2292,6 @@ export async function handleYtDlpClearDownloads(event, ids) {
     }
   }
   await saveDownloadRecords()
-  if (removedIds.length > 0) broadcastToRenderers(IpcChannels.YT_DLP_DOWNLOADS_REMOVED, removedIds)
+  if (removedIds.length > 0) sendToAppWindows(IpcChannels.YT_DLP_DOWNLOADS_REMOVED, removedIds)
   return true
 }

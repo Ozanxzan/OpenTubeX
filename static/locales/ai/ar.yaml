@@ -39,6 +39,8 @@ Close Confirmation:
   Message: هل أنت متأكد أنك تريد إنهاء OpenTubeX؟
   Quit: 'إنهاء'
   Never Ask Again: لا تسأل مرة أخرى
+  Running Downloads Message: 'التنزيلات التي لا تزال قيد التشغيل: {count}. هل أنت متأكد من أنك تريد إنهاء OpenTubeX؟ | لا يزال أحد التنزيلات قيد التشغيل. هل أنت متأكد من أنك تريد إنهاء OpenTubeX؟ | التنزيلات التي لا تزال قيد التشغيل: {count}. هل أنت متأكد من أنك تريد إنهاء OpenTubeX؟ | التنزيلات التي لا تزال قيد التشغيل: {count}. هل أنت متأكد من أنك تريد إنهاء OpenTubeX؟ | التنزيلات التي لا تزال قيد التشغيل: {count}. هل أنت متأكد من أنك تريد إنهاء OpenTubeX؟ | التنزيلات التي لا تزال قيد التشغيل: {count}. هل أنت متأكد من أنك تريد إنهاء OpenTubeX؟'
+  Downloads Continue Later: 'تستأنف التنزيلات من حيث توقفت عند فتح OpenTubeX مرة أخرى. تتوقف التسجيلات المباشرة وتحتفظ بما سجلته.'
 Close Window Confirmation:
   Title: إغلاق النافذة؟
   Message: 'تحتوي هذه النافذة على علامتي تبويب ({count}). هل تريد إغلاقها؟ | تحتوي هذه النافذة على {count} علامات تبويب. هل تريد إغلاقها؟ | تحتوي هذه النافذة على {count} علامة تبويب. هل تريد إغلاقها؟ | تحتوي هذه النافذة على {count} علامة تبويب. هل تريد إغلاقها؟'
@@ -214,6 +216,8 @@ Home Page:
   Empty description: ستظهر هنا مقاطع الفيديو التي تبدأ مشاهدتها وقوائم التشغيل التي تستخدمها والتنزيلات والتذكيرات.
   All sections hidden: جميع الأقسام مخفية
   All sections hidden description: خصّص الصفحة الرئيسية لإظهار قسم من جديد.
+  Hide subscribed channels: إخفاء القنوات المشترك فيها
+  Hide subscribed channels description: يخفي الفيديوهات من القنوات التي اشتركت فيها، لتحصل القنوات الجديدة على مساحة أكبر.
 Subscriptions:
   Refresh Cancel Failed: "تعذّر إلغاء التحديث. حاول مرة أخرى."
   Channel Errors:
@@ -294,6 +298,17 @@ Subscriptions:
     All Feeds Already Followed: أنت تتابع بالفعل كل خلاصات هذا الملف.
     YouTube Channels Skipped: تم تخطي قنوات YouTube. للاشتراك فيها، استورد الملف من البيانات والتخزين.
     Feeds Exported: تم تصدير خلاصات RSS.
+    Search Feeds: البحث في الخلاصات
+    No Matching Feeds: لا توجد خلاصات تطابق بحثك.
+    Feed Count: لا توجد خلاصات ({count}) | خلاصة واحدة | خلاصتان ({count}) | {count} خلاصات | {count} خلاصةً | {count} خلاصة
+    Selected Count: لم تُحدَّد أي خلاصة ({count}) | تم تحديد خلاصة واحدة ({count}) | تم تحديد خلاصتين ({count}) | تم تحديد {count} خلاصات | تم تحديد {count} خلاصةً | تم تحديد {count} خلاصة
+    Select Feed: تحديد {feed}
+    Rename Feed: إعادة تسمية {feed}
+    Feed Name: اسم الخلاصة
+    Feeds Removed: لم تُزَل أي خلاصة ({count}). | أُزيلت خلاصة واحدة. | أُزيلت خلاصتان ({count}). | أُزيلت {count} خلاصات. | أُزيلت {count} خلاصةً. | أُزيلت {count} خلاصة.
+    Sort By:
+      Latest Item Newest: أحدث عنصر (الأحدث)
+      Latest Item Oldest: أحدث عنصر (الأقدم)
     Podcasts:
       Open: البحث عن بودكاست
       Title: العثور على بودكاست
@@ -641,10 +656,12 @@ Settings:
     Blur Thumbnails: تمويه الصور المصغرة
     Navigation:
       Always Show Navigation Bar: إظهار شريط التنقل دائمًا عندما يكون في الأسفل
+      Hide Navigation Bar On Scroll: إخفاء شريط التنقل السفلي عند التمرير لأسفل
       Navigation Bar Labels: تسميات شريط التنقل عندما يكون في الأسفل
       All Labels: إظهار الكل
       Current Page Label: الصفحة الحالية فقط
       No Labels: إخفاء (شريط مضغوط)
+      Floating Navigation Bar: شريط تنقل سفلي عائم
       Show Active Subscriptions: إظهار الاشتراكات النشطة في الشريط الجانبي
       Navigation: التنقل
       Customize Navigation: تخصيص التنقل
@@ -669,6 +686,7 @@ Settings:
       Loading Tabs: تحميل علامات تبويب متعددة
       Unloading Tabs: تفريغ علامات تبويب متعددة
       Refreshing All Feeds: تحديث عدد كبير من الاشتراكات
+      Quitting With Running Downloads: 'الإنهاء أو إعادة التشغيل أثناء وجود تنزيلات جارية'
     Remember Tab Navigation History: "تذكّر سجل الرجوع والتقدم في علامات التبويب"
     New Tab Position:
       New Tab Position: فتح علامات التبويب الجديدة
@@ -1645,6 +1663,7 @@ Settings:
       Paid Promotion Badge: شارة الترويج المدفوعة
       A-B Repeat: تكرار A-B
       Full Screen Video Title: عنوان الفيديو في النافذة الكاملة والشاشة الكاملة
+      Subscribed Channels: فيديوهات القنوات المشترك فيها
     Show Watch Dates: إظهار تواريخ المشاهدة
     Minimum Views in Search Results: الحد الأدنى للمشاهدات في نتائج البحث
     Level:
@@ -1654,6 +1673,8 @@ Settings:
       Light: "خفيف"
       Strict: "صارم"
       Custom: "مخصص"
+    Hide Subscribed in Up Next: إخفاء فيديوهات القنوات المشترك فيها من «التالي»
+    Hide Videos: الفيديوهات المخفية
   Data Settings:
     Backup separate profile data: "تحتوي هذه النسخة الاحتياطية أيضًا على بيانات {count} ملف شخصي منفصل، وستُستعاد إلى تلك الملفات الشخصية. | تحتوي هذه النسخة الاحتياطية أيضًا على بيانات ملف شخصي منفصل واحد ({count})، وستُستعاد إلى ذلك الملف الشخصي. | تحتوي هذه النسخة الاحتياطية أيضًا على بيانات ملفين شخصيين منفصلين ({count})، وستُستعاد إلى هذين الملفين الشخصيين. | تحتوي هذه النسخة الاحتياطية أيضًا على بيانات {count} ملفات شخصية منفصلة، وستُستعاد إلى تلك الملفات الشخصية. | تحتوي هذه النسخة الاحتياطية أيضًا على بيانات {count} ملفًا شخصيًا منفصلًا، وستُستعاد إلى تلك الملفات الشخصية. | تحتوي هذه النسخة الاحتياطية أيضًا على بيانات {count} ملف شخصي منفصل، وستُستعاد إلى تلك الملفات الشخصية."
     Subscription cache file: "يخزّن هذا الملف مقاطع الفيديو من اشتراكاتك مؤقتًا فقط، وليس القنوات. اختر profiles.db أو ملف تصدير للاشتراكات بدلًا منه."
@@ -1956,6 +1977,24 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: إظهار شارة DeArrow دائمًا
     Segment Categories: فئات المقاطع
+    Segment Categories Description: "اختر لكل نوع من المقاطع ما إذا كان سيُتخطّى تلقائيًا، أو يُسأل عنه أولًا، أو يُكتفى بتمييزه في شريط التقدم، واختر لونه أيضًا."
+    Color Palette: "لوحة الألوان"
+    Color Palettes:
+      Standard: "قياسي"
+      Everforest Dark: "Everforest داكن"
+      Everforest Light: "Everforest فاتح"
+      Solarized: "Solarized"
+    Category Descriptions:
+      sponsor: "العروض الترويجية المدفوعة والإحالات المدفوعة والإعلانات المباشرة."
+      self-promotion: "العروض الترويجية غير المدفوعة، مثل الترويج لمنتجات صانع المحتوى أو التبرعات أو قنوات أخرى."
+      interaction: "تذكيرات قصيرة بالإعجاب أو الاشتراك أو المتابعة في منتصف المحتوى."
+      intro: "أجزاء بلا محتوى، مثل فترات التوقف أو اللقطات الثابتة أو الرسوم المتحركة المتكررة."
+      outro: "الشكر والتقدير وشاشات النهاية بعد المحتوى."
+      recap: "مقاطع تعرض ما سيأتي لاحقًا في هذا الفيديو أو تعيد حلقات سابقة من سلسلة."
+      hook: "مقدمات تشويقية مرويّة للفيديو، والتحيات وعبارات الوداع."
+      music offtopic: "أجزاء من الفيديوهات الموسيقية بلا موسيقى لا تشملها أي فئة أخرى."
+      filler: "استطرادات ونكات ليست ضرورية لمتابعة المحتوى الرئيسي."
+      highlight: "الجزء من الفيديو الذي يبحث عنه معظم الناس، ويُعرض كموضع يمكن الانتقال إليه."
     Enable SponsorBlock Description: "يتخطى مقاطع الرعاة والمقدمات وأجزاء أخرى من الفيديوهات حدّدها مجتمع SponsorBlock."
     Enable SponsorBlock Submission Description: "يتيح لك تحديد المقاطع في المشغل لمشاركتها مع المشاهدين الآخرين."
   Return YouTube Dislike Settings:
@@ -2020,6 +2059,8 @@ Settings:
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "إعلانات, رعاة, تخطي الرعاة, مقدمات, خاتمات, ترويج ذاتي"
+      Segment Categories: "تخطي تلقائي, تخطي المقاطع, ألوان المقاطع, مقدمات, خاتمات"
+      Color Palette: "ألوان المقاطع, لوحة الألوان, Catppuccin, Dracula, Everforest, Gruvbox, Solarized"
       UseDeArrowTitles: "طعم النقرات, كليك بيت, عناوين مضللة"
       UseDeArrowThumbnails: "طعم النقرات, كليك بيت, صور مصغرة مضللة"
     Return YouTube Dislike Settings:
@@ -2613,6 +2654,8 @@ Video:
   Expires: تنتهي صلاحيته {time}
   Muted Duration: 'مكتوم: {duration}'
   Video Title Unavailable: عنوان الفيديو غير متاح
+  Hide Video: إخفاء الفيديو
+  Unhide Video: عرض الفيديو
 Playlist:
   Jump to Current Video: "الانتقال إلى الفيديو الحالي"
   Sort Loading Progress: "جارٍ تحميل الفيديوهات للفرز: {loaded} من {total}"
@@ -3010,6 +3053,8 @@ Tooltips:
     Blocked Items: يزيل الإخفاء الفيديوهات وقوائم التشغيل والقنوات المطابقة للقوائم أدناه. يعرضها التمويه مموّهة حتى تكشفها. يتجاهل الإظهار القوائم.
     Show Watch Dates: يعرض أسفل الفيديوهات المُشاهدة في قوائم الفيديو آخر مرة شاهدتها فيها.
     Minimum Views in Search Results: "يخفي الفيديوهات ذات المشاهدات الأقل من نتائج البحث. يبقى البث المباشر والعروض الأولى القادمة والفيديوهات التي لا يُعرف عدد مشاهداتها ظاهرة."
+    Hide Subscribed in Up Next: يخفي الفيديوهات من القنوات التي اشتركت فيها في قسم «التالي» بصفحة المشاهدة، بما في ذلك التوصيات في شاشة النهاية وفي وضع ملء الشاشة. ويتخطاها التشغيل التلقائي أيضًا.
+    Hide Videos: الفيديوهات التي تخفيها من قائمتها لا تظهر في نتائج البحث والمحتوى الرائج والأكثر شعبية والتوصيات. ويظل السجلّ وقوائم التشغيل الخاصة بك وصفحات القنوات تعرضها.
   Subscription Settings:
     Pin Header While Scrolling: "يُبقي علامات التبويب والمجموعات في صفحة الاشتراكات أعلى الشاشة أثناء التمرير. على الهواتف، تختفي عند التمرير لأسفل."
     Refresh These Feeds Together: "عند تحديث إحدى الخلاصات المحددة، تُحدَّث الخلاصات المحددة الأخرى بعدها مباشرةً. تظل التحديثات التلقائية تتبع الفاصل الزمني الخاص بكل خلاصة."
@@ -3416,6 +3461,8 @@ Storage Startup Error:
   Message: "حرّر مساحة تخزين على الجهاز وحاول مجددًا. المزامنة متوقفة مؤقتًا حتى يتم تحميل بياناتك."
   Web Message: "إذا كان OpenTubeX مفتوحًا في علامة تبويب أخرى، فأغلقها وحاول مرة أخرى."
   Insecure Web Message: "لا يمكن لـ OpenTubeX حفظ بياناتك إلا عند فتحه عبر HTTPS أو على localhost. افتح هذا العنوان باستخدام https:// بدلًا من ذلك."
+  Unavailable Web Message: "لا يستطيع متصفحك فتح مساحة التخزين الخاصة بهذا الموقع. قد يؤدي تعطل أو انقطاع في الكهرباء إلى إتلافها، أو قد يحظر المتصفح بيانات المواقع هنا. يؤدي مسح بيانات هذا الموقع في متصفحك إلى إصلاح التخزين التالف، لكنه يحذف المكتبة المحفوظة في هذا المتصفح. إذا كانت لديك نسخة احتياطية أو كنت تستخدم المزامنة، فاستعد المكتبة منها بعد ذلك."
+  Details: "التفاصيل"
   Retry: "إعادة المحاولة"
   In Use Title: "OpenTubeX مفتوح في علامة تبويب أخرى"
   In Use Message: "لا يمكن استخدام OpenTubeX إلا في علامة تبويب واحدة في كل مرة. استخدامه هنا يغلقه في علامة التبويب الأخرى."
@@ -3488,6 +3535,7 @@ Subscription Groups:
   Groups: المجموعات
   All: الكل
   New Group: مجموعة جديدة
+  Add to Group: إضافة إلى مجموعة
   Edit Group: تعديل المجموعة
   Group Name: اسم المجموعة
   Create: إنشاء
@@ -3773,6 +3821,40 @@ Twitch Chat:
   Sent In: "أُرسلت في دردشة {name}"
   Message Deleted: "حذف مشرف هذه الرسالة"
   Chat Cleared: "مسح أحد المشرفين الدردشة."
+  Notices:
+    Subscribed: '{name} اشترك في المستوى {tier}.'
+    Subscribed With Prime: '{name} اشترك باستخدام Prime.'
+    Subscription Months: 'مشترك منذ {count} شهرين. | مشترك منذ {count} أشهر. | مشترك منذ {count} شهرًا. | مشترك منذ {count} شهر.'
+    Gifted Subscription: '{name} أهدى اشتراكًا من المستوى {tier} إلى {recipient}.'
+    Gifting Subscriptions: '{name} يهدي {count} اشتراك من المستوى {tier} إلى المجتمع. | {name} يهدي {count} اشتراك من المستوى {tier} إلى المجتمع. | {name} يهدي {count} اشتراكين من المستوى {tier} إلى المجتمع. | {name} يهدي {count} اشتراكات من المستوى {tier} إلى المجتمع. | {name} يهدي {count} اشتراكًا من المستوى {tier} إلى المجتمع. | {name} يهدي {count} اشتراك من المستوى {tier} إلى المجتمع.'
+    Raid: '{name} يشنّ غارة مع {count} مشاهد. | {name} يشنّ غارة مع {count} مشاهد. | {name} يشنّ غارة مع {count} مشاهدَين. | {name} يشنّ غارة مع {count} مشاهدين. | {name} يشنّ غارة مع {count} مشاهدًا. | {name} يشنّ غارة مع {count} مشاهد.'
+    New Chatter: '{name} جديد هنا. ألقِ التحية!'
+    Watch Streak: '{name} شاهد {count} بث متتالي. | {name} شاهد {count} بث متتالي. | {name} شاهد {count} بثين متتاليين. | {name} شاهد {count} بثوث متتالية. | {name} شاهد {count} بثًا متتاليًا. | {name} شاهد {count} بث متتالي.'
+    Bits Badge: '{name} حصل على شارة {count} Bits جديدة!'
+    Announcement: 'إعلان'
+    Anonymous Gifter: 'مشاهد مجهول'
+    Timed Out: 'تم إيقاف {name} مؤقتًا لمدة {duration}.'
+    Banned: 'تم حظر {name}.'
+  First Message: 'أول رسالة'
+  Highlighted Message: 'رسالة مميزة'
+  Redeemed Reward: 'استبدل {reward}'
+  Redeemed A Reward: 'استبدل مكافأة'
+  Close User Card: 'إغلاق الملف الشخصي'
+  Account Created: 'تم إنشاء الحساب في {date}'
+  Following Since: 'متابع منذ {date}'
+  Subscribed Months: 'مشترك منذ {count} شهر | مشترك منذ {count} شهر | مشترك منذ {count} شهرين | مشترك منذ {count} أشهر | مشترك منذ {count} شهرًا | مشترك منذ {count} شهر'
+  Mention: 'إشارة'
+  Open Channel: 'فتح القناة'
+  Messages In This Chat: 'الرسائل في هذه الدردشة'
+  No Messages In This Chat: 'لم يكتب {name} في هذه الدردشة منذ أن فتحتها.'
+  Emote Suggestions: 'اقتراحات الرموز التعبيرية'
+  Command Suggestions: 'اقتراحات الأوامر'
+  Commands:
+    Me: 'أرسل رسالتك بلون اسمك'
+    Color: 'غيّر لون اسمك، مثل /color HotPink أو /color #1E90FF'
+  Color Changed: 'أصبح لون اسمك الآن {color}.'
+  Color Failed: 'تعذر تغيير لون اسمك: {error}'
+  Characters Left: 'الأحرف المتبقية: {count} | الأحرف المتبقية: {count} | الأحرف المتبقية: {count} | الأحرف المتبقية: {count} | الأحرف المتبقية: {count} | الأحرف المتبقية: {count}'
 Emote Picker:
   Emotes: الرموز التعبيرية
   Search Emotes: البحث في الرموز التعبيرية
@@ -3780,6 +3862,7 @@ Emote Picker:
   Subscriber Emote: "{name}، لمشتركي المستوى {tier}"
   Follower Emote: "{name}، للمتابعين"
   Search Results: 'نتائج البحث'
+  Frequently Used: 'الأكثر استخدامًا'
 Hashtag:
   Load Error: تعذّر تحميل فيديوهات هذا الوسم.
 Date Picker:
@@ -3790,3 +3873,8 @@ Date Picker:
   Next Year: السنة التالية
   Today: اليوم
   Clear: مسح
+Restart Confirmation:
+  Title: 'إعادة تشغيل OpenTubeX؟'
+  Message: 'التنزيلات التي لا تزال قيد التشغيل: {count}. هل تريد إعادة تشغيل OpenTubeX على أي حال؟ | لا يزال أحد التنزيلات قيد التشغيل. هل تريد إعادة تشغيل OpenTubeX على أي حال؟ | التنزيلات التي لا تزال قيد التشغيل: {count}. هل تريد إعادة تشغيل OpenTubeX على أي حال؟ | التنزيلات التي لا تزال قيد التشغيل: {count}. هل تريد إعادة تشغيل OpenTubeX على أي حال؟ | التنزيلات التي لا تزال قيد التشغيل: {count}. هل تريد إعادة تشغيل OpenTubeX على أي حال؟ | التنزيلات التي لا تزال قيد التشغيل: {count}. هل تريد إعادة تشغيل OpenTubeX على أي حال؟'
+Video Hidden: تم إخفاء الفيديو من البحث والتوصيات
+Video Unhidden: عاد الفيديو للظهور في البحث والتوصيات

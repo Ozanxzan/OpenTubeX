@@ -173,6 +173,8 @@ Home Page:
   Empty description: Здесь появятся начатые видео, использованные плейлисты, загрузки и напоминания.
   All sections hidden: Все разделы скрыты
   All sections hidden description: Настройте главную, чтобы снова показать раздел.
+  Hide subscribed channels: Скрывать каналы из подписок
+  Hide subscribed channels description: Скрывает видео с каналов, на которые вы подписаны, чтобы новым каналам доставалось больше места.
 Subscriptions:
   Refresh Cancel Failed: "Не удалось отменить обновление. Повторите попытку."
   Channel Errors:
@@ -251,6 +253,17 @@ Subscriptions:
     All Feeds Already Followed: Вы уже подписаны на все ленты из этого файла.
     YouTube Channels Skipped: Каналы YouTube пропущены. Чтобы подписаться на них, импортируйте файл в разделе «Данные и хранилище».
     Feeds Exported: Ваши RSS-ленты экспортированы.
+    Search Feeds: Поиск лент
+    No Matching Feeds: Нет лент, соответствующих вашему запросу.
+    Feed Count: '{count} лента | {count} ленты | {count} лент'
+    Selected Count: Выбрано {count} | Выбрано {count} | Выбрано {count}
+    Select Feed: Выбрать {feed}
+    Rename Feed: Переименовать {feed}
+    Feed Name: Название ленты
+    Feeds Removed: Удалена {count} лента. | Удалено {count} ленты. | Удалено {count} лент.
+    Sort By:
+      Latest Item Newest: Последний элемент (сначала новые)
+      Latest Item Oldest: Последний элемент (сначала старые)
     Podcasts:
       Open: Искать подкасты
       Title: Найти подкаст
@@ -595,10 +608,12 @@ Settings:
     Blur Thumbnails: Размывать миниатюры
     Navigation:
       Always Show Navigation Bar: Всегда показывать панель навигации, когда она внизу
+      Hide Navigation Bar On Scroll: Скрывать нижнюю панель навигации при прокрутке вниз
       Navigation Bar Labels: Подписи панели навигации, когда она внизу
       All Labels: Показывать все
       Current Page Label: Только текущая страница
       No Labels: Скрывать (компактная панель)
+      Floating Navigation Bar: Плавающая нижняя панель навигации
       Show Active Subscriptions: Показывать активные подписки в боковой панели
       Navigation: Навигация
       Customize Navigation: Настроить навигацию
@@ -623,6 +638,7 @@ Settings:
       Loading Tabs: Загрузкой нескольких вкладок
       Unloading Tabs: Выгрузкой нескольких вкладок
       Refreshing All Feeds: Обновлением множества подписок
+      Quitting With Running Downloads: 'Выход или перезапуск во время загрузок'
     Remember Tab Navigation History: "Запоминать историю переходов «Назад» и «Вперёд» во вкладках"
     New Tab Position:
       New Tab Position: Открывать новые вкладки
@@ -1591,6 +1607,7 @@ Settings:
       Paid Promotion Badge: Метка платной рекламы
       A-B Repeat: Повтор A-B
       Full Screen Video Title: Название видео в полнооконном и полноэкранном режимах
+      Subscribed Channels: Видео с каналов из подписок
     Show Watch Dates: Показывать даты просмотра
     Minimum Views in Search Results: Минимум просмотров в результатах поиска
     Level:
@@ -1600,6 +1617,8 @@ Settings:
       Light: "Мягкий"
       Strict: "Строгий"
       Custom: "Особый"
+    Hide Subscribed in Up Next: Скрывать видео с каналов из подписок в блоке «Следующий»
+    Hide Videos: Скрытые видео
   Data Settings:
     Backup separate profile data: "Эта резервная копия также содержит данные {count} отдельного профиля, которые будут восстановлены в этот профиль. | Эта резервная копия также содержит данные {count} отдельных профилей, которые будут восстановлены в эти профили. | Эта резервная копия также содержит данные {count} отдельных профилей, которые будут восстановлены в эти профили."
     Subscription cache file: "Этот файл лишь кеширует видео из ваших подписок, а не сами каналы. Выберите вместо него profiles.db или экспорт подписок."
@@ -1890,6 +1909,24 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Всегда показывать значок DeArrow
     Segment Categories: Категории сегментов
+    Segment Categories Description: "Выберите для каждого вида сегментов, пропускать ли его автоматически, сначала спрашивать или только отмечать на полосе перемотки, а также его цвет."
+    Color Palette: "Цветовая палитра"
+    Color Palettes:
+      Standard: "Стандартная"
+      Everforest Dark: "Everforest Тёмный"
+      Everforest Light: "Everforest Светлый"
+      Solarized: "Solarized"
+    Category Descriptions:
+      sponsor: "Платное продвижение, платные реферальные ссылки и прямая реклама."
+      self-promotion: "Бесплатное продвижение, например мерча автора, пожертвований или других каналов."
+      interaction: "Короткие напоминания поставить лайк, подписаться или следить за каналом посреди видео."
+      intro: "Части без содержания, например паузы, статичные кадры или повторяющиеся анимации."
+      outro: "Титры и конечные заставки после основного содержания."
+      recap: "Фрагменты, которые показывают, что будет дальше в этом видео, или повторяют предыдущие эпизоды серии."
+      hook: "Озвученные анонсы видео, приветствия и прощания."
+      music offtopic: "Части музыкальных клипов без музыки, которые не относятся ни к одной другой категории."
+      filler: "Отступления и шутки, которые не нужны, чтобы следить за основным содержанием."
+      highlight: "Часть видео, которую ищет большинство зрителей, предлагаемая как место для перехода."
     Enable SponsorBlock Description: "Пропускает спонсорские вставки, заставки и другие части видео, отмеченные сообществом SponsorBlock."
     Enable SponsorBlock Submission Description: "Позволяет отмечать фрагменты в проигрывателе, чтобы делиться ими с другими зрителями."
   Return YouTube Dislike Settings:
@@ -1950,6 +1987,8 @@ Settings:
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "реклама, спонсоры, пропуск спонсоров, интро, аутро, самореклама"
+      Segment Categories: "автопропуск, пропуск сегментов, цвета сегментов, интро, аутро"
+      Color Palette: "цвета сегментов, палитра, Catppuccin, Dracula, Everforest, Gruvbox, Solarized"
       UseDeArrowTitles: "кликбейт, обманные заголовки, вводящие в заблуждение названия"
       UseDeArrowThumbnails: "кликбейт, обманные превью, вводящие в заблуждение миниатюры"
     Return YouTube Dislike Settings:
@@ -2530,6 +2569,8 @@ Video:
   Expires: Будет удалено {time}
   Muted Duration: 'Без звука: {duration}'
   Video Title Unavailable: Название видео недоступно
+  Hide Video: Скрыть видео
+  Unhide Video: Показать видео
 Playlist:
   Jump to Current Video: "Перейти к текущему видео"
   Sort Loading Progress: "Загрузка видео для сортировки: {loaded} из {total}"
@@ -2918,6 +2959,8 @@ Tooltips:
     Blocked Items: «Скрывать» убирает видео, плейлисты и каналы, соответствующие спискам ниже. «Размывать» показывает их размытыми, пока вы их не откроете. «Показывать» игнорирует списки.
     Show Watch Dates: Показывает под просмотренными видео в списках видео, когда вы в последний раз их смотрели.
     Minimum Views in Search Results: "Скрывает из результатов поиска видео с меньшим числом просмотров. Трансляции, предстоящие премьеры и видео без числа просмотров остаются видимыми."
+    Hide Subscribed in Up Next: Скрывает видео с каналов, на которые вы подписаны, в блоке «Следующий» на странице просмотра, включая рекомендации на конечном экране и в полноэкранном режиме. Автовоспроизведение также их пропускает.
+    Hide Videos: Видео, скрытые через их меню, не появляются в результатах поиска, разделах «В тренде» и «Самые популярные» и в рекомендациях. История, ваши плейлисты и страницы каналов по-прежнему их показывают.
   Subscription Settings:
     Pin Header While Scrolling: "Удерживает вкладки и группы страницы «Подписки» вверху при прокрутке. На телефонах они скрываются при прокрутке вниз."
     Refresh These Feeds Together: "Когда вы обновляете одну из отмеченных лент, остальные отмеченные ленты обновляются сразу после неё. Автоматические обновления по-прежнему идут с интервалом каждой ленты."
@@ -3270,6 +3313,8 @@ Tray:
 Close Confirmation:
   Background Sync Warning: Выход из приложения остановит фоновое обновление подписок.
   Hide Window: Скрыть окно
+  Running Downloads Message: 'Незавершённых загрузок: {count}. Вы уверены, что хотите выйти из OpenTubeX? | Незавершённых загрузок: {count}. Вы уверены, что хотите выйти из OpenTubeX? | Незавершённых загрузок: {count}. Вы уверены, что хотите выйти из OpenTubeX?'
+  Downloads Continue Later: 'Загрузки продолжатся с того места, где остановились, когда OpenTubeX откроется снова. Записи прямых трансляций останавливаются и сохраняют уже записанное.'
 
 Tray Icon:
   Title: "Значок в трее"
@@ -3322,6 +3367,8 @@ Storage Startup Error:
   Message: "Освободите место на устройстве и попробуйте снова. Синхронизация приостановлена до загрузки ваших данных."
   Web Message: "Если OpenTubeX открыт в другой вкладке, закройте её и повторите попытку."
   Insecure Web Message: "OpenTubeX может сохранять ваши данные, только если он открыт по HTTPS или на localhost. Откройте этот адрес через https://."
+  Unavailable Web Message: "Браузер не может открыть своё хранилище для этого сайта. Его мог повредить сбой или отключение электричества, либо браузер блокирует здесь данные сайтов. Очистка данных этого сайта в браузере исправляет повреждённое хранилище, но удаляет библиотеку, сохранённую в этом браузере. Если у вас есть резервная копия или вы пользуетесь синхронизацией, затем восстановите библиотеку из неё."
+  Details: "Подробности"
   Retry: "Повторить"
   In Use Title: "OpenTubeX открыт в другой вкладке"
   In Use Message: "OpenTubeX можно использовать только в одной вкладке одновременно. Если использовать его здесь, он закроется в другой вкладке."
@@ -3394,6 +3441,7 @@ Subscription Groups:
   Groups: Группы
   All: Все
   New Group: Новая группа
+  Add to Group: Добавить в группу
   Edit Group: Изменить группу
   Group Name: Название группы
   Create: Создать
@@ -3695,6 +3743,40 @@ Twitch Chat:
   Sent In: "Отправлено в чате {name}"
   Message Deleted: "Сообщение удалено модератором"
   Chat Cleared: "Модератор очистил чат."
+  Notices:
+    Subscribed: '{name} оформляет подписку уровня {tier}.'
+    Subscribed With Prime: '{name} оформляет подписку с Prime.'
+    Subscription Months: 'Подписка оформлена уже {count} месяц. | Подписка оформлена уже {count} месяца. | Подписка оформлена уже {count} месяцев.'
+    Gifted Subscription: '{name} дарит подписку уровня {tier} пользователю {recipient}.'
+    Gifting Subscriptions: '{name} дарит сообществу {count} подписку уровня {tier}. | {name} дарит сообществу {count} подписки уровня {tier}. | {name} дарит сообществу {count} подписок уровня {tier}.'
+    Raid: '{name} устраивает рейд с {count} зрителем. | {name} устраивает рейд с {count} зрителями. | {name} устраивает рейд с {count} зрителями.'
+    New Chatter: '{name} здесь впервые. Поздоровайтесь!'
+    Watch Streak: '{name} смотрит уже {count} трансляцию подряд. | {name} смотрит уже {count} трансляции подряд. | {name} смотрит уже {count} трансляций подряд.'
+    Bits Badge: '{name} получает новый значок {count} Bits!'
+    Announcement: 'Объявление'
+    Anonymous Gifter: 'Анонимный зритель'
+    Timed Out: 'Пользователь {name} получает тайм-аут на {duration}.'
+    Banned: 'Пользователь {name} заблокирован.'
+  First Message: 'Первое сообщение'
+  Highlighted Message: 'Выделенное сообщение'
+  Redeemed Reward: 'Активирована награда «{reward}»'
+  Redeemed A Reward: 'Активирована награда'
+  Close User Card: 'Закрыть профиль'
+  Account Created: 'Аккаунт создан {date}'
+  Following Since: 'Отслеживает с {date}'
+  Subscribed Months: 'Подписка: {count} месяц | Подписка: {count} месяца | Подписка: {count} месяцев'
+  Mention: 'Упомянуть'
+  Open Channel: 'Открыть канал'
+  Messages In This Chat: 'Сообщения в этом чате'
+  No Messages In This Chat: 'С тех пор как вы открыли чат, от {name} не было сообщений.'
+  Emote Suggestions: 'Варианты эмоутов'
+  Command Suggestions: 'Варианты команд'
+  Commands:
+    Me: 'Отправить сообщение цветом вашего имени'
+    Color: 'Изменить цвет вашего имени, например /color HotPink или /color #1E90FF'
+  Color Changed: 'Цвет вашего имени теперь {color}.'
+  Color Failed: 'Не удалось изменить цвет имени: {error}'
+  Characters Left: 'Остался {count} символ | Осталось {count} символа | Осталось {count} символов'
 Emote Picker:
   Emotes: Эмоуты
   Search Emotes: Поиск эмоутов
@@ -3702,6 +3784,7 @@ Emote Picker:
   Subscriber Emote: "{name}, для подписчиков уровня {tier}"
   Follower Emote: "{name}, для фолловеров"
   Search Results: 'Результаты поиска'
+  Frequently Used: 'Часто используемые'
 Hashtag:
   Load Error: Не удалось загрузить видео с этим хештегом.
 Date Picker:
@@ -3712,3 +3795,8 @@ Date Picker:
   Next Year: Следующий год
   Today: Сегодня
   Clear: Очистить
+Restart Confirmation:
+  Title: 'Перезапустить OpenTubeX?'
+  Message: 'Незавершённых загрузок: {count}. Всё равно перезапустить OpenTubeX? | Незавершённых загрузок: {count}. Всё равно перезапустить OpenTubeX? | Незавершённых загрузок: {count}. Всё равно перезапустить OpenTubeX?'
+Video Hidden: Видео скрыто из поиска и рекомендаций
+Video Unhidden: Видео снова показывается в поиске и рекомендациях

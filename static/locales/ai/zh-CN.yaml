@@ -39,6 +39,8 @@ Close Confirmation:
   Message: 确定要退出 OpenTubeX 吗？
   Quit: 退出
   Never Ask Again: 不再询问
+  Running Downloads Message: '仍有 {count} 个下载正在进行。确定要退出 OpenTubeX 吗？'
+  Downloads Continue Later: '再次打开 OpenTubeX 时，下载会从中断处继续。直播录制会停止，并保留已录制的内容。'
 Close Window Confirmation:
   Title: 要关闭窗口吗？
   Message: 此窗口包含 {count} 个标签页。确定要关闭吗？
@@ -214,6 +216,8 @@ Home Page:
   Empty description: 您开始观看的视频、使用的播放列表、下载和提醒会显示在这里。
   All sections hidden: 所有版块均已隐藏
   All sections hidden description: 自定义首页以重新显示版块。
+  Hide subscribed channels: 隐藏已订阅的频道
+  Hide subscribed channels description: 隐藏你已订阅频道的视频，为新频道腾出更多空间。
 Subscriptions:
   Refresh Cancel Failed: "无法取消刷新。请重试。"
   Channel Errors:
@@ -292,6 +296,17 @@ Subscriptions:
     All Feeds Already Followed: 你已关注此文件中的所有订阅源。
     YouTube Channels Skipped: 已跳过 YouTube 频道。如需订阅这些频道，请在“数据和存储”中导入此文件。
     Feeds Exported: 你的 RSS 订阅源已导出。
+    Search Feeds: 搜索订阅源
+    No Matching Feeds: 没有与搜索匹配的订阅源。
+    Feed Count: '{count} 个订阅源'
+    Selected Count: 已选择 {count} 个
+    Select Feed: 选择 {feed}
+    Rename Feed: 重命名 {feed}
+    Feed Name: 订阅源名称
+    Feeds Removed: 已移除 {count} 个订阅源。
+    Sort By:
+      Latest Item Newest: 最新内容（最新）
+      Latest Item Oldest: 最新内容（最早）
     Podcasts:
       Open: 搜索播客
       Title: 查找播客
@@ -636,10 +651,12 @@ Settings:
     Blur Thumbnails: 模糊缩略图
     Navigation:
       Always Show Navigation Bar: 导航栏位于底部时始终显示
+      Hide Navigation Bar On Scroll: 向下滚动时隐藏底部导航栏
       Navigation Bar Labels: 导航栏位于底部时的标签
       All Labels: 全部显示
       Current Page Label: 仅当前页面
       No Labels: 隐藏（紧凑布局）
+      Floating Navigation Bar: 悬浮底部导航栏
       Show Active Subscriptions: 在侧边栏显示活跃订阅
       Navigation: 导航
       Customize Navigation: 自定义导航
@@ -664,6 +681,7 @@ Settings:
       Loading Tabs: 加载多个标签页
       Unloading Tabs: 卸载多个标签页
       Refreshing All Feeds: 刷新大量订阅
+      Quitting With Running Downloads: '在下载进行中时退出或重启'
     Remember Tab Navigation History: "记住标签页的后退和前进历史"
     New Tab Position:
       New Tab Position: 新标签页打开位置
@@ -1631,6 +1649,7 @@ Settings:
       Paid Promotion Badge: 付费推广徽章
       A-B Repeat: A-B 循环
       Full Screen Video Title: 全窗口和全屏时的视频标题
+      Subscribed Channels: 已订阅频道的视频
     Show Watch Dates: 显示观看日期
     Minimum Views in Search Results: 搜索结果的最低观看次数
     Level:
@@ -1640,6 +1659,8 @@ Settings:
       Light: "轻度"
       Strict: "严格"
       Custom: "自定义"
+    Hide Subscribed in Up Next: 在“接下来播放”中隐藏已订阅频道的视频
+    Hide Videos: 已隐藏的视频
   Data Settings:
     Backup separate profile data: "此备份还包含 {count} 个独立个人资料的数据，这些数据将恢复到对应的个人资料中。"
     Subscription cache file: "此文件只缓存了你订阅中的视频，不包含频道本身。请改为选择 profiles.db 或订阅导出文件。"
@@ -1929,6 +1950,24 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: 始终显示 DeArrow 标记
     Segment Categories: 片段类别
+    Segment Categories Description: "为每种片段选择是自动跳过、先询问还是仅在进度条中标记，以及它的颜色。"
+    Color Palette: "调色板"
+    Color Palettes:
+      Standard: "标准"
+      Everforest Dark: "Everforest 深色"
+      Everforest Light: "Everforest 浅色"
+      Solarized: "Solarized"
+    Category Descriptions:
+      sponsor: "付费推广、付费推荐和直接广告。"
+      self-promotion: "无偿推广，例如创作者的周边商品、捐赠或其他频道。"
+      interaction: "内容中途提醒点赞、订阅或关注的简短片段。"
+      intro: "没有内容的部分，例如暂停、静止画面或重复的动画。"
+      outro: "内容之后的致谢名单和片尾画面。"
+      recap: "展示本视频稍后内容或回顾系列之前剧集的片段。"
+      hook: "视频的旁白预告、问候和告别。"
+      music offtopic: "音乐视频中没有音乐、且不属于其他任何类别的部分。"
+      filler: "对理解主要内容并非必要的离题内容和笑话。"
+      highlight: "视频中大多数人想看的部分，作为可直接跳转的位置提供。"
     Enable SponsorBlock Description: "跳过 SponsorBlock 社区标记的赞助片段、片头以及视频中的其他部分。"
     Enable SponsorBlock Submission Description: "允许你在播放器中标记片段，与其他观众分享。"
   Return YouTube Dislike Settings:
@@ -1988,6 +2027,8 @@ Settings:
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "广告, 赞助, 跳过赞助, 片头, 片尾, 自我推广, 恰饭"
+      Segment Categories: "自动跳过, 跳过片段, 片段颜色, 片头, 片尾"
+      Color Palette: "片段颜色, 调色板, 配色, Catppuccin, Dracula, Everforest, Gruvbox, Solarized"
       UseDeArrowTitles: "标题党, 误导性标题, 震惊体"
       UseDeArrowThumbnails: "标题党, 封面党, 误导性封面"
     Return YouTube Dislike Settings:
@@ -2562,6 +2603,8 @@ Video:
   Expires: '{time}过期'
   Muted Duration: 静音：{duration}
   Video Title Unavailable: 视频标题不可用
+  Hide Video: 隐藏视频
+  Unhide Video: 显示视频
 Playlist:
   Jump to Current Video: "跳转到当前视频"
   Sort Loading Progress: "正在加载要排序的视频：{loaded}/{total}"
@@ -2950,6 +2993,8 @@ Tooltips:
     Blocked Items: “隐藏”会移除与下方列表匹配的视频、播放列表和频道。“模糊”会将它们模糊显示，直到你点开查看。“显示”会忽略这些列表。
     Show Watch Dates: 在视频列表中已观看的视频下方显示你上次观看它们的时间。
     Minimum Views in Search Results: "从搜索结果中隐藏观看次数较少的视频。直播、即将到来的首映和观看次数未知的视频仍会显示。"
+    Hide Subscribed in Up Next: 在播放页面的“接下来播放”中隐藏你已订阅频道的视频，包括片尾画面和全屏推荐。自动播放也会跳过这些视频。
+    Hide Videos: 通过菜单隐藏的视频不会出现在搜索结果、热门、最流行和推荐中。历史记录、你的播放列表和频道页面仍会显示它们。
   Subscription Settings:
     Pin Header While Scrolling: "滚动时将订阅页面的标签页和分组保持在顶部。在手机上，向下滚动时会隐藏。"
     Refresh These Feeds Together: "刷新任一已勾选的订阅源时，其他已勾选的订阅源会紧接着刷新。自动刷新仍按各订阅源自己的间隔进行。"
@@ -3348,6 +3393,8 @@ Storage Startup Error:
   Message: "请释放设备存储空间后重试。在数据加载完成前，同步将暂停。"
   Web Message: "如果 OpenTubeX 已在其他标签页中打开，请关闭该标签页后重试。"
   Insecure Web Message: "只有通过 HTTPS 或在 localhost 上打开时，OpenTubeX 才能保存你的数据。请改用 https:// 打开此地址。"
+  Unavailable Web Message: "浏览器无法打开此网站的存储。崩溃或断电可能已损坏它，或者浏览器在此处阻止了网站数据。在浏览器中清除此网站的数据可以修复损坏的存储，但会删除保存在此浏览器中的资料库。如果你有备份或使用同步，之后请从中恢复资料库。"
+  Details: "详细信息"
   Retry: "重试"
   In Use Title: "OpenTubeX 已在其他标签页中打开"
   In Use Message: "OpenTubeX 一次只能在一个标签页中使用。在此处使用会将其在另一个标签页中关闭。"
@@ -3425,6 +3472,7 @@ Subscription Groups:
   Groups: 分组
   All: 全部
   New Group: 新建分组
+  Add to Group: 添加到分组
   Edit Group: 编辑分组
   Group Name: 分组名称
   Create: 创建
@@ -3710,6 +3758,40 @@ Twitch Chat:
   Sent In: "发送于 {name} 的聊天"
   Message Deleted: "消息已被管理员删除"
   Chat Cleared: "管理员清空了聊天。"
+  Notices:
+    Subscribed: '{name} 订阅了 {tier} 级。'
+    Subscribed With Prime: '{name} 使用 Prime 订阅了。'
+    Subscription Months: '已累计订阅 {count} 个月。'
+    Gifted Subscription: '{name} 向 {recipient} 赠送了一份 {tier} 级订阅。'
+    Gifting Subscriptions: '{name} 正在向社区赠送 {count} 份 {tier} 级订阅。'
+    Raid: '{name} 正带着 {count} 名观众发起突袭。'
+    New Chatter: '{name} 是新来的，快打个招呼吧！'
+    Watch Streak: '{name} 已连续观看 {count} 场直播。'
+    Bits Badge: '{name} 获得了新的 {count} Bits 徽章！'
+    Announcement: '公告'
+    Anonymous Gifter: '一位匿名观众'
+    Timed Out: '{name} 已被禁言 {duration}。'
+    Banned: '{name} 已被封禁。'
+  First Message: '首条消息'
+  Highlighted Message: '突出显示的消息'
+  Redeemed Reward: '已兑换 {reward}'
+  Redeemed A Reward: '已兑换奖励'
+  Close User Card: '关闭个人资料'
+  Account Created: '账号创建于 {date}'
+  Following Since: '自 {date} 起关注'
+  Subscribed Months: '已订阅 {count} 个月'
+  Mention: '提及'
+  Open Channel: '打开频道'
+  Messages In This Chat: '此聊天中的消息'
+  No Messages In This Chat: '自你打开此聊天以来，{name} 尚未在此发言。'
+  Emote Suggestions: '表情建议'
+  Command Suggestions: '命令建议'
+  Commands:
+    Me: '以你的名字颜色发送消息'
+    Color: '更改你的名字颜色，例如 /color HotPink 或 /color #1E90FF'
+  Color Changed: '你的名字颜色现在是 {color}。'
+  Color Failed: '无法更改你的名字颜色：{error}'
+  Characters Left: '还剩 {count} 个字符'
 Emote Picker:
   Emotes: 表情
   Search Emotes: 搜索表情
@@ -3717,6 +3799,7 @@ Emote Picker:
   Subscriber Emote: "{name}，{tier} 级订阅者专用"
   Follower Emote: "{name}，关注者专用"
   Search Results: '搜索结果'
+  Frequently Used: '常用'
 Hashtag:
   Load Error: 无法加载此话题标签的视频。
 Date Picker:
@@ -3727,3 +3810,8 @@ Date Picker:
   Next Year: 下一年
   Today: 今天
   Clear: 清除
+Restart Confirmation:
+  Title: '重启 OpenTubeX？'
+  Message: '仍有 {count} 个下载正在进行。仍要重启 OpenTubeX 吗？'
+Video Hidden: 已在搜索和推荐中隐藏该视频
+Video Unhidden: 已在搜索和推荐中重新显示该视频

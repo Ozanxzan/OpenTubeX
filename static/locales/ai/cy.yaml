@@ -39,6 +39,8 @@ Close Confirmation:
   Message: Ydych chi'n siŵr eich bod am adael OpenTubeX?
   Quit: Gadael
   Never Ask Again: Peidio â gofyn eto
+  Running Downloads Message: 'Llwythi i lawr sy''n dal i redeg: {count}. Ydych chi''n siŵr eich bod am gau OpenTubeX? | Mae llwytho i lawr yn dal i redeg. Ydych chi''n siŵr eich bod am gau OpenTubeX? | Llwythi i lawr sy''n dal i redeg: {count}. Ydych chi''n siŵr eich bod am gau OpenTubeX? | Llwythi i lawr sy''n dal i redeg: {count}. Ydych chi''n siŵr eich bod am gau OpenTubeX? | Llwythi i lawr sy''n dal i redeg: {count}. Ydych chi''n siŵr eich bod am gau OpenTubeX? | Llwythi i lawr sy''n dal i redeg: {count}. Ydych chi''n siŵr eich bod am gau OpenTubeX?'
+  Downloads Continue Later: 'Bydd llwythi i lawr yn parhau o''r man lle daethant i ben pan fydd OpenTubeX yn agor eto. Mae recordiadau byw yn stopio ac yn cadw''r hyn y maen nhw wedi''i recordio.'
 Close Window Confirmation:
   Title: Cau'r ffenestr?
   Message: Mae'r ffenestr hon yn cynnwys {count} o dabiau. Ydych chi'n siŵr eich bod am ei chau? | Mae'r ffenestr hon yn cynnwys {count} tab. Ydych chi'n siŵr eich bod am ei chau? | Mae'r ffenestr hon yn cynnwys {count} dab. Ydych chi'n siŵr eich bod am ei chau? | Mae'r ffenestr hon yn cynnwys {count} thab. Ydych chi'n siŵr eich bod am ei chau? | Mae'r ffenestr hon yn cynnwys {count} thab. Ydych chi'n siŵr eich bod am ei chau? | Mae'r ffenestr hon yn cynnwys {count} tab. Ydych chi'n siŵr eich bod am ei chau?
@@ -214,6 +216,8 @@ Home Page:
   Empty description: Bydd fideos rydych chi'n eu dechrau, rhestrau chwarae rydych chi'n eu defnyddio, lawrlwythiadau a nodiadau atgoffa yn ymddangos yma.
   All sections hidden: Mae pob adran wedi'i chuddio
   All sections hidden description: Addaswch yr hafan i ddangos adran eto.
+  Hide subscribed channels: Cuddio sianeli rydych wedi tanysgrifio iddynt
+  Hide subscribed channels description: Yn cuddio fideos o sianeli rydych wedi tanysgrifio iddynt, fel bod sianeli newydd yn cael mwy o le.
 Subscriptions:
   Refresh Cancel Failed: "Nid oedd modd canslo'r adnewyddu. Rhowch gynnig arall arni."
   Channel Errors:
@@ -292,6 +296,17 @@ Subscriptions:
     All Feeds Already Followed: Rydych chi eisoes yn dilyn pob ffrwd yn y ffeil hon.
     YouTube Channels Skipped: Cafodd sianeli YouTube eu hepgor. I danysgrifio iddyn nhw, mewnforiwch y ffeil o dan Data a storfa.
     Feeds Exported: Mae eich ffrydiau RSS wedi'u hallforio.
+    Search Feeds: Chwilio ffrydiau
+    No Matching Feeds: Does dim ffrydiau'n cyfateb i'ch chwiliad.
+    Feed Count: '{count} o ffrydiau | 1 ffrwd | {count} ffrwd | {count} ffrwd | {count} ffrwd | {count} o ffrydiau'
+    Selected Count: '{count} wedi''u dewis | {count} wedi''i ddewis | {count} wedi''u dewis | {count} wedi''u dewis | {count} wedi''u dewis | {count} wedi''u dewis'
+    Select Feed: Dewis {feed}
+    Rename Feed: Ailenwi {feed}
+    Feed Name: Enw'r ffrwd
+    Feeds Removed: Dilëwyd {count} o ffrydiau. | Dilëwyd 1 ffrwd. | Dilëwyd {count} ffrwd. | Dilëwyd {count} ffrwd. | Dilëwyd {count} ffrwd. | Dilëwyd {count} o ffrydiau.
+    Sort By:
+      Latest Item Newest: Eitem ddiweddaraf (Mwyaf Newydd)
+      Latest Item Oldest: Eitem ddiweddaraf (Hynaf)
     Podcasts:
       Open: Chwilio podlediadau
       Title: Dod o hyd i bodlediad
@@ -637,10 +652,12 @@ Settings:
     Blur Thumbnails: Niwlio mân-luniau
     Navigation:
       Always Show Navigation Bar: Dangos y bar llywio bob amser pan fydd ar y gwaelod
+      Hide Navigation Bar On Scroll: "Cuddio'r bar llywio gwaelod wrth sgrolio i lawr"
       Navigation Bar Labels: Labeli'r bar llywio pan fydd ar y gwaelod
       All Labels: Dangos y cyfan
       Current Page Label: Y dudalen gyfredol yn unig
       No Labels: Cuddio (bar cryno)
+      Floating Navigation Bar: Bar llywio gwaelod arnofiol
       Show Active Subscriptions: Dangos tanysgrifiadau gweithredol yn y bar ochr
       Navigation: Llywio
       Customize Navigation: Addasu'r llywio
@@ -665,6 +682,7 @@ Settings:
       Loading Tabs: Llwytho mwy nag un tab
       Unloading Tabs: Dadlwytho mwy nag un tab
       Refreshing All Feeds: Adnewyddu llawer o danysgrifiadau
+      Quitting With Running Downloads: 'Gadael neu ailgychwyn tra bod llwythi i lawr yn rhedeg'
     Remember Tab Navigation History: "Cofio hanes yn ôl ac ymlaen y tabiau"
     New Tab Position:
       New Tab Position: Agor tabiau newydd
@@ -1635,6 +1653,7 @@ Settings:
       Paid Promotion Badge: Bathodyn hyrwyddiad taledig
       A-B Repeat: Ailadrodd A-B
       Full Screen Video Title: Teitl y fideo mewn ffenestr lawn a sgrin lawn
+      Subscribed Channels: Fideos o sianeli rydych wedi tanysgrifio iddynt
     Show Watch Dates: Dangos dyddiadau gwylio
     Minimum Views in Search Results: Isafswm golygon yng nghanlyniadau chwilio
     Level:
@@ -1644,6 +1663,8 @@ Settings:
       Light: "Ysgafn"
       Strict: "Llym"
       Custom: "Personol"
+    Hide Subscribed in Up Next: Cuddio fideos o sianeli rydych wedi tanysgrifio iddynt yn Nesaf
+    Hide Videos: Fideos cudd
   Data Settings:
     Backup separate profile data: "Mae'r copi wrth gefn hwn hefyd yn cynnwys data {count} proffil ar wahân, sy'n cael ei adfer i'r proffiliau hynny. | Mae'r copi wrth gefn hwn hefyd yn cynnwys data {count} proffil ar wahân, sy'n cael ei adfer i'r proffil hwnnw. | Mae'r copi wrth gefn hwn hefyd yn cynnwys data {count} broffil ar wahân, sy'n cael ei adfer i'r proffiliau hynny. | Mae'r copi wrth gefn hwn hefyd yn cynnwys data {count} phroffil ar wahân, sy'n cael ei adfer i'r proffiliau hynny. | Mae'r copi wrth gefn hwn hefyd yn cynnwys data {count} proffil ar wahân, sy'n cael ei adfer i'r proffiliau hynny. | Mae'r copi wrth gefn hwn hefyd yn cynnwys data {count} proffil ar wahân, sy'n cael ei adfer i'r proffiliau hynny."
     Subscription cache file: "Mae'r ffeil hon ond yn storio fideos o'ch tanysgrifiadau, nid y sianeli. Dewiswch profiles.db neu allforiad tanysgrifiadau yn lle."
@@ -1936,6 +1957,24 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Dangos bathodyn DeArrow bob amser
     Segment Categories: Categorïau segmentau
+    Segment Categories Description: "Dewiswch ar gyfer pob math o segment a ddylid ei hepgor yn awtomatig, gofyn yn gyntaf neu ddim ond ei farcio yn y bar chwilio, a’i liw."
+    Color Palette: "Palet lliwiau"
+    Color Palettes:
+      Standard: "Safonol"
+      Everforest Dark: "Everforest Tywyll"
+      Everforest Light: "Everforest Golau"
+      Solarized: "Solarized"
+    Category Descriptions:
+      sponsor: "Hyrwyddiadau â thâl, atgyfeiriadau â thâl a hysbysebion uniongyrchol."
+      self-promotion: "Hyrwyddiadau di-dâl, fel ar gyfer nwyddau’r crëwr, rhoddion neu sianeli eraill."
+      interaction: "Nodiadau atgoffa byr i hoffi, tanysgrifio neu ddilyn yng nghanol y cynnwys."
+      intro: "Rhannau heb gynnwys, fel seibiau, fframiau llonydd neu animeiddiadau sy’n ailadrodd."
+      outro: "Credydau a chardiau diwedd ar ôl y cynnwys."
+      recap: "Clipiau sy’n dangos beth sy’n dod yn nes ymlaen yn y fideo hwn neu’n ailadrodd penodau cynharach cyfres."
+      hook: "Rhagflasau wedi’u hadrodd ar gyfer y fideo, cyfarchion a ffarweliau."
+      music offtopic: "Rhannau o fideos cerddoriaeth heb gerddoriaeth nad oes categori arall yn eu cwmpasu."
+      filler: "Crwydriadau a jôcs nad oes eu hangen i ddilyn y prif gynnwys."
+      highlight: "Y rhan o’r fideo y mae’r rhan fwyaf o bobl yn chwilio amdani, wedi’i chynnig fel man i neidio iddo."
     Enable SponsorBlock Description: "Yn hepgor rhannau noddedig, cyflwyniadau a rhannau eraill o fideos y mae cymuned SponsorBlock wedi’u marcio."
     Enable SponsorBlock Submission Description: "Yn gadael i chi farcio rhannau yn y chwaraewr i’w rhannu â gwylwyr eraill."
   Return YouTube Dislike Settings:
@@ -1998,6 +2037,8 @@ Settings:
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "hysbysebion, noddwyr, hepgor noddwyr, cyflwyniadau, diweddgloeon, hunan-hyrwyddo"
+      Segment Categories: "awto-hepgor, hepgor segmentau, lliwiau segmentau, cyflwyniadau, diweddgloeon"
+      Color Palette: "lliwiau segmentau, palet, Catppuccin, Dracula, Everforest, Gruvbox, Solarized"
       UseDeArrowTitles: "clickbait, abwyd clicio, teitlau camarweiniol"
       UseDeArrowThumbnails: "clickbait, abwyd clicio, mân-luniau camarweiniol"
     Return YouTube Dislike Settings:
@@ -2598,6 +2639,8 @@ Video:
   Expires: Yn dod i ben {time}
   Muted Duration: 'Wedi’i dawelu: {duration}'
   Video Title Unavailable: Nid yw teitl y fideo ar gael
+  Hide Video: Cuddio Fideo
+  Unhide Video: Dangos Fideo
 Playlist:
   Jump to Current Video: "Neidio i’r fideo cyfredol"
   Sort Loading Progress: "Wrthi’n llwytho fideos i’w trefnu: {loaded} o {total}"
@@ -2988,6 +3031,8 @@ Tooltips:
     Blocked Items: Mae Cuddio yn tynnu fideos, rhestrau chwarae a sianeli sy'n cyfateb i'r rhestrau isod. Mae Niwlio yn eu dangos yn niwlog nes i chi eu datgelu. Mae Dangos yn anwybyddu'r rhestrau.
     Show Watch Dates: Yn dangos o dan fideos sydd wedi'u gwylio mewn rhestrau fideo pryd y gwnaethoch eu gwylio ddiwethaf.
     Minimum Views in Search Results: "Yn cuddio fideos â llai o olygon o ganlyniadau chwilio. Mae ffrydiau byw, premières i ddod a fideos heb gyfrif golygon yn aros yn weladwy."
+    Hide Subscribed in Up Next: Yn cuddio fideos o sianeli rydych wedi tanysgrifio iddynt yn Nesaf ar y dudalen wylio, gan gynnwys argymhellion y sgrin ddiwedd a’r sgrin lawn. Mae chwarae awtomatig yn eu hepgor hefyd.
+    Hide Videos: Nid yw fideos rydych yn eu cuddio o’u dewislen yn ymddangos mewn canlyniadau chwilio, Trendio, Poblogaidd nac argymhellion. Mae Hanes, eich rhestrau chwarae a thudalennau sianeli yn dal i’w dangos.
   Subscription Settings:
     Pin Header While Scrolling: "Yn cadw tabiau a grwpiau'r dudalen Tanysgrifiadau ar y brig wrth i chi sgrolio. Ar ffonau, maen nhw'n cuddio pan fyddwch yn sgrolio i lawr."
     Refresh These Feeds Together: "Pan fyddwch yn adnewyddu un o'r ffrydiau a dicwyd, mae'r ffrydiau eraill a dicwyd yn adnewyddu yn syth wedyn. Mae adnewyddiadau awtomatig yn dal i ddilyn cyfwng pob ffrwd ei hun."
@@ -3392,6 +3437,8 @@ Storage Startup Error:
   Message: "Rhyddhewch le storio ar y ddyfais a cheisiwch eto. Mae cysoni wedi'i oedi nes bod eich data wedi'i lwytho."
   Web Message: "Os yw OpenTubeX ar agor mewn tab arall, caewch ef a rhowch gynnig arall arni."
   Insecure Web Message: "Dim ond pan gaiff ei agor dros HTTPS neu ar localhost y gall OpenTubeX gadw eich data. Agorwch y cyfeiriad hwn gyda https:// yn lle hynny."
+  Unavailable Web Message: "Ni all eich porwr agor ei storfa ar gyfer y wefan hon. Gall chwalfa neu doriad pŵer ei difrodi, neu efallai fod y porwr yn rhwystro data gwefannau yma. Mae clirio data'r wefan hon yn eich porwr yn trwsio storfa sydd wedi'i difrodi, ond mae'n dileu'r llyfrgell sydd wedi'i chadw yn y porwr hwn. Os oes gennych gopi wrth gefn neu os ydych yn defnyddio cysoni, adferwch y llyfrgell ohono wedyn."
+  Details: "Manylion"
   Retry: "Ceisio eto"
   In Use Title: "Mae OpenTubeX ar agor mewn tab arall"
   In Use Message: "Dim ond mewn un tab ar y tro y gellir defnyddio OpenTubeX. Bydd ei ddefnyddio yma yn ei gau yn y tab arall."
@@ -3464,6 +3511,7 @@ Subscription Groups:
   Groups: Grwpiau
   All: Pob un
   New Group: Grŵp Newydd
+  Add to Group: Ychwanegu at Grŵp
   Edit Group: Golygu Grŵp
   Group Name: Enw Grŵp
   Create: Creu
@@ -3749,6 +3797,40 @@ Twitch Chat:
   Sent In: "Anfonwyd yn sgwrs {name}"
   Message Deleted: "Neges wedi'i dileu gan gymedrolwr"
   Chat Cleared: "Mae cymedrolwr wedi clirio'r sgwrs."
+  Notices:
+    Subscribed: 'Tanysgrifiodd {name} ar haen {tier}.'
+    Subscribed With Prime: 'Tanysgrifiodd {name} gyda Prime.'
+    Subscription Months: 'Wedi tanysgrifio ers {count} mis. | Wedi tanysgrifio ers {count} mis. | Wedi tanysgrifio ers {count} mis. | Wedi tanysgrifio ers {count} mis.'
+    Gifted Subscription: 'Rhoddodd {name} danysgrifiad haen {tier} i {recipient}.'
+    Gifting Subscriptions: 'Mae {name} yn rhoi {count} tanysgrifiad haen {tier} i''r gymuned. | Mae {name} yn rhoi {count} tanysgrifiad haen {tier} i''r gymuned. | Mae {name} yn rhoi {count} tanysgrifiad haen {tier} i''r gymuned. | Mae {name} yn rhoi {count} tanysgrifiad haen {tier} i''r gymuned. | Mae {name} yn rhoi {count} tanysgrifiad haen {tier} i''r gymuned. | Mae {name} yn rhoi {count} tanysgrifiad haen {tier} i''r gymuned.'
+    Raid: 'Mae {name} yn gwneud cyrch gyda {count} gwyliwr. | Mae {name} yn gwneud cyrch gyda {count} gwyliwr. | Mae {name} yn gwneud cyrch gyda {count} gwyliwr. | Mae {name} yn gwneud cyrch gyda {count} gwyliwr. | Mae {name} yn gwneud cyrch gyda {count} gwyliwr. | Mae {name} yn gwneud cyrch gyda {count} gwyliwr.'
+    New Chatter: 'Mae {name} yn newydd yma. Dywedwch helo!'
+    Watch Streak: 'Gwyliodd {name} {count} ffrwd yn olynol. | Gwyliodd {name} {count} ffrwd yn olynol. | Gwyliodd {name} {count} ffrwd yn olynol. | Gwyliodd {name} {count} ffrwd yn olynol. | Gwyliodd {name} {count} ffrwd yn olynol. | Gwyliodd {name} {count} ffrwd yn olynol.'
+    Bits Badge: 'Enillodd {name} fathodyn {count} Bits newydd!'
+    Announcement: 'Cyhoeddiad'
+    Anonymous Gifter: 'Gwyliwr dienw'
+    Timed Out: 'Ataliwyd {name} am {duration}.'
+    Banned: 'Gwaharddwyd {name}.'
+  First Message: 'Neges gyntaf'
+  Highlighted Message: 'Neges wedi''i hamlygu'
+  Redeemed Reward: 'Wedi hawlio {reward}'
+  Redeemed A Reward: 'Wedi hawlio gwobr'
+  Close User Card: 'Cau''r proffil'
+  Account Created: 'Crëwyd y cyfrif ar {date}'
+  Following Since: 'Yn dilyn ers {date}'
+  Subscribed Months: 'Wedi tanysgrifio ers {count} mis | Wedi tanysgrifio ers {count} mis | Wedi tanysgrifio ers {count} mis | Wedi tanysgrifio ers {count} mis | Wedi tanysgrifio ers {count} mis | Wedi tanysgrifio ers {count} mis'
+  Mention: 'Crybwyll'
+  Open Channel: 'Agor y sianel'
+  Messages In This Chat: 'Negeseuon yn y sgwrs hon'
+  No Messages In This Chat: 'Nid yw {name} wedi ysgrifennu yn y sgwrs hon ers i chi ei hagor.'
+  Emote Suggestions: 'Awgrymiadau emotes'
+  Command Suggestions: 'Awgrymiadau gorchmynion'
+  Commands:
+    Me: 'Anfon eich neges yn lliw eich enw'
+    Color: 'Newid lliw eich enw, er enghraifft /color HotPink neu /color #1E90FF'
+  Color Changed: 'Lliw eich enw nawr yw {color}.'
+  Color Failed: 'Methu newid lliw eich enw: {error}'
+  Characters Left: '{count} nod ar ôl | {count} nod ar ôl | {count} nod ar ôl | {count} nod ar ôl | {count} nod ar ôl | {count} nod ar ôl'
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Chwilio am emotes
@@ -3756,6 +3838,7 @@ Emote Picker:
   Subscriber Emote: "{name}, ar gyfer tanysgrifwyr haen {tier}"
   Follower Emote: "{name}, ar gyfer dilynwyr"
   Search Results: 'Canlyniadau chwilio'
+  Frequently Used: 'Defnyddir yn aml'
 Hashtag:
   Load Error: Nid oedd modd llwytho fideos yr hashnod hwn.
 Date Picker:
@@ -3766,3 +3849,8 @@ Date Picker:
   Next Year: Blwyddyn nesaf
   Today: Heddiw
   Clear: Clirio
+Restart Confirmation:
+  Title: 'Ailgychwyn OpenTubeX?'
+  Message: 'Llwythi i lawr sy''n dal i redeg: {count}. Ailgychwyn OpenTubeX beth bynnag? | Mae llwytho i lawr yn dal i redeg. Ailgychwyn OpenTubeX beth bynnag? | Llwythi i lawr sy''n dal i redeg: {count}. Ailgychwyn OpenTubeX beth bynnag? | Llwythi i lawr sy''n dal i redeg: {count}. Ailgychwyn OpenTubeX beth bynnag? | Llwythi i lawr sy''n dal i redeg: {count}. Ailgychwyn OpenTubeX beth bynnag? | Llwythi i lawr sy''n dal i redeg: {count}. Ailgychwyn OpenTubeX beth bynnag?'
+Video Hidden: Fideo wedi’i guddio o chwiliadau ac argymhellion
+Video Unhidden: Fideo i’w weld eto mewn chwiliadau ac argymhellion

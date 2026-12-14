@@ -55,6 +55,7 @@ import {
 import { normalizeLegacyTabTitle } from '../../legacyTabTitle.js'
 import { isExternalBrowserUrl, isOpenTubeXUrl } from '../utils.js'
 import { releaseForegroundLock } from '../backgroundExternalLink.js'
+import { withTimeoutFallback } from '../../sharedUtils.js'
 
 /** @type {Map<number, TabManager>} windowId -> TabManager */
 const tabManagers = new Map()
@@ -269,6 +270,34 @@ export class TabManager {
   }
 
   /**
+   * Move tabs into a window opened for them.
+   * @param {string[]} tabIds
+   * @param {() => Promise<import('electron').BrowserWindow>} openWindow Opens a window without tabs
+   * @returns {Promise<number>} The number of moved tabs
+   */
+  static async moveTabsToNewWindow(tabIds, openWindow) {
+    const browserWindow = await openWindow()
+    const target = TabManager.getForWindow(browserWindow.id)
+    let moved = 0
+    // The mount timeout of each move starts when the tab is staged, so it
+    // shouldn't also cover the new renderer's startup.
+    if (target && await withTimeoutFallback(target._rendererReadyPromise.then(() => true), TAB_TRANSFER_MOUNT_TIMEOUT_MS, false)) {
+      for (const tabId of tabIds) {
+        if (await TabManager.moveTabToWindow(tabId, browserWindow.id)) moved += 1
+      }
+    }
+    // A link can open in the window while the tabs move, so it may not be empty
+    if (moved === 0 && !browserWindow.isDestroyed() && (target?.tabs.size ?? 0) === 0) {
+      // Destroy skips the close handler, so the empty window isn't remembered
+      // as a recently closed window. Destroy it before awaiting anything, so
+      // no tab can open in it in between.
+      browserWindow.destroy()
+      await target?.clearSession()
+    }
+    return moved
+  }
+
+  /**
    * @param {string} tabId
    * @param {number} targetWindowId
    */
@@ -361,6 +390,8 @@ export class TabManager {
     this._setWindowTitle = title => setTitle(formatWindowTitle(title))
     this.rootAppUrl = rootAppUrl
     this.sessionId = sessionId || randomUUID()
+    /** @type {string | null} the session before a pending sync claim, while its replacement has not started */
+    this._sessionIdBeforeSyncClaim = null
     /**
      * The own settings of the window's active profile, which its renderer
      * reports, or null until it does.
@@ -437,6 +468,10 @@ export class TabManager {
     this._initialPresentationPromise = new Promise(resolve => {
       this._resolveInitialPresentation = resolve
     })
+    /** Settles once the renderer has first booted its tab runtime. */
+    this._rendererReadyPromise = new Promise(resolve => {
+      this._resolveRendererReady = resolve
+    })
 
     tabManagers.set(browserWindow.id, this)
     this._installNavigationHandlers()
@@ -501,6 +536,7 @@ export class TabManager {
 
   markRendererReady() {
     this.bridge.markReady()
+    this._resolveRendererReady()
     this._broadcastStateUpdate()
   }
 
@@ -513,14 +549,7 @@ export class TabManager {
       return true
     }
 
-    let timeoutId
-    const timedOut = new Promise(resolve => {
-      timeoutId = setTimeout(() => resolve(false), timeoutMs)
-    })
-    const presented = this._initialPresentationPromise.then(() => true)
-    const result = await Promise.race([presented, timedOut])
-    clearTimeout(timeoutId)
-    return result
+    return await withTimeoutFallback(this._initialPresentationPromise.then(() => true), timeoutMs, false)
   }
 
   /**
@@ -1112,7 +1141,8 @@ export class TabManager {
 
   /**
    * @param {string} tabId
-   * @param {boolean} [loadedOnly]
+   * @param {boolean} [loadedOnly] leave out unloaded tabs, so the replacement
+   * does not load a tab that is not loaded or loading already
    * @param {Set<string> | null} [excludedTabIds] tabs that are about to be closed
    * or unloaded as part of the same bulk operation
    * @returns {string | null}
@@ -1132,7 +1162,7 @@ export class TabManager {
     const isSelectable = candidateId =>
       excludedTabIds?.has(candidateId) !== true &&
       this.tabs.get(candidateId)?.isTransferStaged !== true &&
-      (!loadedOnly || this.tabs.get(candidateId)?.loadState === 'loaded') &&
+      (!loadedOnly || !['unloaded', 'unloading'].includes(this.tabs.get(candidateId)?.loadState)) &&
       !this._deferredCloseTabIds.has(candidateId) &&
       !this._deferredUnloadTabIds.has(candidateId)
 
@@ -2689,6 +2719,38 @@ export class TabManager {
   }
 
   /**
+   * Takes a synced session before its tabs replace this window's, and holds
+   * this window's saves until then. Neither a window that opens meanwhile nor
+   * a pending save of this window's current tabs can then write to it.
+   * @param {unknown} sessionId
+   */
+  claimSyncSession(sessionId) {
+    clearTimeout(this._sessionSaveTimer)
+    this._sessionSaveTimer = null
+    this._lastSessionSaveContent = null
+    this._sessionPersistenceDisabled = true
+    this._sessionIdBeforeSyncClaim ??= this.sessionId
+    if (typeof sessionId === 'string') this.sessionId = sessionId
+  }
+
+  /**
+   * Lets a window that claimed a synced session save again. One whose
+   * replacement never started still has its own tabs, so it goes back to its
+   * own session, or a new one if another window has taken that meanwhile.
+   */
+  releaseSyncSessionClaim() {
+    const previousSessionId = this._sessionIdBeforeSyncClaim
+    this._sessionIdBeforeSyncClaim = null
+    if (previousSessionId != null) {
+      this.sessionId = Array.from(tabManagers.values())
+        .some(manager => manager !== this && manager.sessionId === previousSessionId)
+        ? randomUUID()
+        : previousSessionId
+    }
+    this._sessionPersistenceDisabled = false
+  }
+
+  /**
    * Reconcile this window's live tabs with a synced session.
    * Existing tab objects stay alive so their mounted renderer state is not
    * discarded when another device only adds, removes, or selects a tab.
@@ -2699,11 +2761,9 @@ export class TabManager {
     if (!sessionData || !Array.isArray(sessionData.tabs) || sessionData.tabs.length === 0) {
       return false
     }
-    clearTimeout(this._sessionSaveTimer)
-    this._sessionSaveTimer = null
-    this._lastSessionSaveContent = null
-
-    this._sessionPersistenceDisabled = true
+    this.claimSyncSession(sessionData.sessionId)
+    // The synced tabs may replace this window's from here on, so it keeps the synced session
+    this._sessionIdBeforeSyncClaim = null
     try {
       const restoreNavigationHistory = await getStoredRememberTabNavigationHistory()
       this._restoreTabGroups(sessionData.groups)

@@ -359,7 +359,10 @@
               v-if="showChannelAvatar"
               :thumbnails="channelThumbnails"
             />
-            <span class="channelNameText">{{ channelName }}</span>
+            <span class="channelNameText"><FtVerifiedBadge
+              :name="channelName"
+              :subscribed="channelSubscribed"
+            /></span>
           </button>
           <component
             :is="disableChannelLinks ? 'span' : 'router-link'"
@@ -379,6 +382,7 @@
               :name="channelName"
               :verified="data.authorVerified"
               :artist="data.authorVerifiedArtist"
+              :subscribed="channelSubscribed"
             /></span>
           </component>
           <bdi
@@ -393,6 +397,7 @@
               :name="channelName"
               :verified="data.authorVerified"
               :artist="data.authorVerifiedArtist"
+              :subscribed="channelSubscribed"
             /></span>
           </bdi>
           <FtInlineMetadata
@@ -628,6 +633,7 @@ import FtEmbeddedProgress from '../FtEmbeddedProgress/FtEmbeddedProgress.vue'
 import FtIconButton from '../FtIconButton/FtIconButton.vue'
 import FtNewContentDot from '../FtNewContentDot/FtNewContentDot.vue'
 import FtVerifiedBadge from '../FtVerifiedBadge/FtVerifiedBadge.vue'
+import { subscribedBadgesKey } from '../../helpers/subscribedBadges'
 import { vSaferHtml } from '../../directives/vSaferHtml.js'
 import { isCollaborativeVideoAuthor } from '../../helpers/video-collaborators'
 
@@ -679,6 +685,7 @@ import { getYoutubeVideoShareUrl } from '../../helpers/share'
 import { isTileMarkShortcut, tileKeyboardShortcutsKey } from '../../helpers/tileNavigation'
 import { playInBackgroundKey, useIncognitoTab, watchNavigationKey } from '../../tabs/TabContext'
 import thumbnailPlaceholder from '../../assets/img/thumbnail_placeholder.svg'
+import { withTimeoutFallback } from '../../../sharedUtils.js'
 
 const DownloadRemovePrompt = defineAsyncComponent(() => import('../DownloadRemovePrompt/DownloadRemovePrompt.vue'))
 const FtCollaboratorsPrompt = defineAsyncComponent(() => import('../FtCollaboratorsPrompt/FtCollaboratorsPrompt.vue'))
@@ -786,6 +793,11 @@ const props = defineProps({
   rowMenuItems: {
     type: Array,
     default: () => [],
+  },
+  // Lists that remove hidden videos, such as search results and recommendations, offer to hide this one.
+  canHideVideo: {
+    type: Boolean,
+    default: false,
   },
 })
 
@@ -976,6 +988,15 @@ const tileKeyboardShortcuts = inject(tileKeyboardShortcutsKey, false)
 const playInBackground = inject(playInBackgroundKey, null)
 // Videos listed on a Watch page would replace the video that the page plays.
 const listedOnWatchPage = inject(watchNavigationKey, null) !== null
+const showSubscribedBadge = inject(subscribedBadgesKey, false)
+// Any subscribed channel of a collaboration marks its byline.
+const channelSubscribed = computed(() => {
+  if (!showSubscribedBadge) return false
+  /** @type {Set<string>} */
+  const subscribedChannelIds = store.getters.getActiveSubscribedChannelIdSet
+  return (channelId.value !== null && subscribedChannelIds.has(channelId.value)) ||
+    channelCollaborators.value.some(channel => subscribedChannelIds.has(channel.id))
+})
 // Full width grid cards form a single column, so moving them goes up and down.
 const verticalMoveControls = computed(() => {
   return effectiveListTypeIsList.value ||
@@ -1477,14 +1498,25 @@ const videoMenuOptions = computed(() => {
     )
   }
 
+  const hideOptions = []
+  if (props.canHideVideo && id.value) {
+    hideOptions.push(store.getters.getVideosHiddenIds.has(id.value)
+      ? {
+          label: t('Video.Unhide Video'),
+          value: 'unhideVideo',
+          icon: ['fas', 'eye']
+        }
+      : {
+          label: t('Video.Hide Video'),
+          value: 'hideVideo',
+          icon: ['fas', 'eye-slash']
+        })
+  }
+
   if (channelId.value !== null && !inSubscriptions.value) {
     const channelShouldBeHidden = store.getters.getChannelsHiddenNames.has(channelId.value)
 
-    options.push(
-      {
-        type: 'divider'
-      },
-
+    hideOptions.push(
       channelShouldBeHidden
         ? {
             label: t('Video.Unhide Channel'),
@@ -1497,6 +1529,10 @@ const videoMenuOptions = computed(() => {
             icon: ['fas', 'user-lock']
           }
     )
+  }
+
+  if (hideOptions.length > 0) {
+    options.push({ type: 'divider' }, ...hideOptions)
   }
 
   const normalizedOptions = []
@@ -1525,8 +1561,7 @@ async function getLiveReminderPayload() {
   // premiere, and a reminder for a past start cannot be scheduled.
   if (store.getters.getAvoidTranslation === 'entire_app' &&
     premiereTimestamp.value - Date.now() > LIVE_REMINDER_TITLE_TIMEOUT_MS) {
-    const timeout = new Promise(resolve => setTimeout(resolve, LIVE_REMINDER_TITLE_TIMEOUT_MS, null))
-    videoTitle = await Promise.race([getPreferredVideoTitle(videoId, props.data.title), timeout]) ?? videoTitle
+    videoTitle = await withTimeoutFallback(getPreferredVideoTitle(videoId, props.data.title), LIVE_REMINDER_TITLE_TIMEOUT_MS, null) ?? videoTitle
   }
   return {
     videoId,
@@ -2075,6 +2110,12 @@ function handleOptionsClick(option) {
       break
     case 'openInvidiousChannel':
       openExternalLink(getInvidiousChannelUrl())
+      break
+    case 'hideVideo':
+      hideVideo()
+      break
+    case 'unhideVideo':
+      unhideVideo(id.value)
       break
     case 'hideChannel': {
       const name = channelCollaborators.value.length > 0 ? channelCollaborators.value[0].name : channelName.value
@@ -3006,6 +3047,37 @@ const addToPlaylistVideoData = computed(() => ({
   // Lets Home's recommendations leave saved music out
   ...(isMusic.value ? { isMusic: true } : {}),
 }))
+
+async function hideVideo() {
+  // The time tells this hide apart from a later one, which Undo must keep.
+  const video = { videoId: id.value, title: title.value, author: channelName.value ?? '', hiddenAt: Date.now() }
+  // Edit the saved list, which sync or another window may have changed.
+  // A failed save restores the list, so the video stays and nothing is announced.
+  const saved = await store.dispatch('updateVideosHidden', saved => JSON.stringify([
+    ...JSON.parse(saved).filter(item => item?.videoId !== video.videoId),
+    video
+  ]))
+  if (!saved) return
+
+  showToast({
+    message: t('Video Hidden'),
+    time: 5000,
+    icon: ['fas', 'eye-slash'],
+    buttons: [{
+      label: t('Undo'),
+      icon: ['fas', 'arrow-rotate-left'],
+      primary: true,
+      action: () => store.dispatch('updateVideosHidden', saved => JSON.stringify(JSON.parse(saved)
+        .filter(item => item?.videoId !== video.videoId || item.hiddenAt !== video.hiddenAt))),
+    }],
+  })
+}
+
+/** @param {string} videoId */
+async function unhideVideo(videoId) {
+  if (!await store.dispatch('updateVideosHidden', saved => JSON.stringify(JSON.parse(saved).filter(item => item?.videoId !== videoId)))) return
+  showToast({ message: t('Video Unhidden'), icon: ['fas', 'eye'] })
+}
 
 /**
  * @param {string} channelName

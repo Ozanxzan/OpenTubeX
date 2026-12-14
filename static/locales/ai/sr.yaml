@@ -39,6 +39,8 @@ Close Confirmation:
   Message: Желите ли заиста да изађете из програма OpenTubeX?
   Quit: Изађи
   Never Ask Again: Не питај поново
+  Running Downloads Message: 'Преузимања која су још у току: {count}. Да ли сте сигурни да желите да затворите OpenTubeX? | Преузимања која су још у току: {count}. Да ли сте сигурни да желите да затворите OpenTubeX? | Преузимања која су још у току: {count}. Да ли сте сигурни да желите да затворите OpenTubeX?'
+  Downloads Continue Later: 'Преузимања се настављају тамо где су стала када се OpenTubeX поново отвори. Снимања уживо се заустављају и задржавају оно што су снимила.'
 Close Window Confirmation:
   Title: Затворити прозор?
   Message: Овај прозор садржи {count} картицу. Желите ли заиста да га затворите? | Овај прозор садржи {count} картице. Желите ли заиста да га затворите? | Овај прозор садржи {count} картица. Желите ли заиста да га затворите?
@@ -216,6 +218,8 @@ Home Page:
   Empty description: Видео-снимци које започнете, листе за репродукцију које користите, преузимања и подсетници појавиће се овде.
   All sections hidden: Сви одељци су сакривени
   All sections hidden description: Прилагодите почетну страницу да бисте поново приказали одељак.
+  Hide subscribed channels: Сакриј праћене канале
+  Hide subscribed channels description: Скрива видео снимке са канала које пратите, како би нови канали добили више простора.
 Subscriptions:
   Refresh Cancel Failed: "Освежавање није могло да се откаже. Покушајте поново."
   Channel Errors:
@@ -296,6 +300,17 @@ Subscriptions:
     All Feeds Already Followed: Већ пратите све фидове из ове датотеке.
     YouTube Channels Skipped: YouTube канали су прескочени. Да бисте се претплатили на њих, увезите датотеку у одељку Подаци и складиште.
     Feeds Exported: Ваши RSS фидови су извезени.
+    Search Feeds: Претражи фидове
+    No Matching Feeds: Ниједан фид не одговара вашој претрази.
+    Feed Count: '{count} фид | {count} фида | {count} фидова'
+    Selected Count: '{count} изабран | {count} изабрана | {count} изабраних'
+    Select Feed: Изабери {feed}
+    Rename Feed: Преименуј {feed}
+    Feed Name: Назив фида
+    Feeds Removed: Уклоњен је {count} фид. | Уклоњена су {count} фида. | Уклоњено је {count} фидова.
+    Sort By:
+      Latest Item Newest: Најновија ставка (најновија)
+      Latest Item Oldest: Најновија ставка (најстарија)
     Podcasts:
       Open: Претражи подкасте
       Title: Пронађи подкаст
@@ -646,10 +661,12 @@ Settings:
     Blur Thumbnails: Замагли сличице
     Navigation:
       Always Show Navigation Bar: Увек прикажи траку за навигацију када је на дну
+      Hide Navigation Bar On Scroll: Сакриј доњу траку за навигацију при померању надоле
       Navigation Bar Labels: Ознаке траке за навигацију када је на дну
       All Labels: Прикажи све
       Current Page Label: Само тренутна страница
       No Labels: Сакриј (компактна трака)
+      Floating Navigation Bar: Плутајућа доња трака за навигацију
       Show Active Subscriptions: Прикажи активне претплате у бочној траци
       Navigation: Навигација
       Customize Navigation: Прилагоди навигацију
@@ -674,6 +691,7 @@ Settings:
       Loading Tabs: Учитавања више картица
       Unloading Tabs: Уклањања више картица из меморије
       Refreshing All Feeds: Освежавања многих претплата
+      Quitting With Running Downloads: 'Затварање или поновно покретање док су преузимања у току'
     Remember Tab Navigation History: "Памти историју кретања назад и напред по картицама"
     New Tab Position:
       New Tab Position: Отварање нових картица
@@ -1657,6 +1675,7 @@ Settings:
       Paid Promotion Badge: Ознака плаћене промоције
       A-B Repeat: A-B понављање
       Full Screen Video Title: Наслов видео-снимка у целом прозору и преко целог екрана
+      Subscribed Channels: Видео снимци са праћених канала
     Show Watch Dates: Прикажи датуме гледања
     Minimum Views in Search Results: Минимални број прегледа у резултатима претраге
     Level:
@@ -1666,6 +1685,8 @@ Settings:
       Light: "Благо"
       Strict: "Строго"
       Custom: "Прилагођено"
+    Hide Subscribed in Up Next: Сакриј видео снимке са праћених канала у одељку Следеће
+    Hide Videos: Сакривени видео снимци
   Data Settings:
     Backup separate profile data: "Ова резервна копија садржи и податке {count} одвојеног профила, који се враћају у тај профил. | Ова резервна копија садржи и податке за {count} одвојена профила, који се враћају у те профиле. | Ова резервна копија садржи и податке за {count} одвојених профила, који се враћају у те профиле."
     Subscription cache file: "Ова датотека само кешира видео снимке из ваших претплата, не и канале. Уместо ње изаберите profiles.db или извоз претплата."
@@ -1976,6 +1997,24 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Увек прикажи DeArrow ознаку
     Segment Categories: Категорије сегмената
+    Segment Categories Description: "Изаберите за сваку врсту сегмента да ли да се аутоматски прескочи, да се прво пита или да се само означи на траци за премотавање, као и његову боју."
+    Color Palette: "Палета боја"
+    Color Palettes:
+      Standard: "Стандардна"
+      Everforest Dark: "Everforest тамна"
+      Everforest Light: "Everforest светла"
+      Solarized: "Solarized"
+    Category Descriptions:
+      sponsor: "Плаћене промоције, плаћене препоруке и директни огласи."
+      self-promotion: "Неплаћене промоције, на пример за ауторову робу, донације или друге канале."
+      interaction: "Кратки подсетници за лајк, праћење или претплату усред садржаја."
+      intro: "Делови без садржаја, као што су паузе, статични кадрови или анимације које се понављају."
+      outro: "Одјавна шпица и завршне картице после садржаја."
+      recap: "Исечци који приказују шта следи касније у овом видеу или понављају раније епизоде серијала."
+      hook: "Испричани тизери за видео, поздрави и опроштаји."
+      music offtopic: "Делови музичких видеа без музике које не покрива ниједна друга категорија."
+      filler: "Дигресије и шале које нису потребне за праћење главног садржаја."
+      highlight: "Део видеа који већина људи тражи, понуђен као место на које се може скочити."
     Enable SponsorBlock Description: "Прескаче спонзорске делове, уводе и друге делове видео снимака које је означила SponsorBlock заједница."
     Enable SponsorBlock Submission Description: "Омогућава вам да означите делове у плејеру и поделите их са другим гледаоцима."
   Return YouTube Dislike Settings:
@@ -2040,6 +2079,8 @@ Settings:
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "огласи, рекламе, спонзори, прескочи спонзоре, уводи, одјаве, самопромоција"
+      Segment Categories: "аутоматско прескакање, прескакање сегмената, боје сегмената, уводи, одјаве"
+      Color Palette: "боје сегмената, палета, Catppuccin, Dracula, Everforest, Gruvbox, Solarized"
       UseDeArrowTitles: "мамац за кликове, clickbait, обмањујући наслови"
       UseDeArrowThumbnails: "мамац за кликове, clickbait, обмањујуће сличице"
     Return YouTube Dislike Settings:
@@ -2640,6 +2681,8 @@ Video:
   Expires: Истиче {time}
   Muted Duration: 'Без звука: {duration}'
   Video Title Unavailable: Наслов видео снимка није доступан
+  Hide Video: Сакриј видео снимак
+  Unhide Video: Прикажи видео снимак
 Playlist:
   Jump to Current Video: "Пређи на тренутни видео"
   Sort Loading Progress: "Учитавање видео-снимака за сортирање: {loaded} од {total}"
@@ -3034,6 +3077,8 @@ Tooltips:
     Blocked Items: „Сакриј” уклања снимке, плејлисте и канале који се подударају са листама испод. „Замагли” их приказује замагљене док их не откријете. „Прикажи” занемарује листе.
     Show Watch Dates: Испод одгледаних видео-снимака на листама видео-снимака приказује када сте их последњи пут гледали.
     Minimum Views in Search Results: "Скрива из резултата претраге видео снимке са мање прегледа. Преноси уживо, предстојеће премијере и видео снимци без броја прегледа остају видљиви."
+    Hide Subscribed in Up Next: Скрива видео снимке са канала које пратите из одељка Следеће на страници за гледање, укључујући препоруке на завршном екрану и преко целог екрана. Аутоматска репродукција их такође прескаче.
+    Hide Videos: Видео снимци које сакријете из њиховог менија не појављују се у резултатима претраге, трендовима, најпопуларнијим и препорукама. Историја, ваше плејлисте и странице канала их и даље приказују.
   Subscription Settings:
     Pin Header While Scrolling: "Задржава картице и групе странице „Праћења“ на врху док померате. На телефонима се сакривају док померате надоле."
     Refresh These Feeds Together: "Када освежите један од означених извора, остали означени извори се освежавају одмах после њега. Аутоматска освежавања и даље прате интервал сваког извора."
@@ -3442,6 +3487,8 @@ Storage Startup Error:
   Message: "Ослободите простор на уређају и покушајте поново. Синхронизација је паузирана док се ваши подаци не учитају."
   Web Message: "Ако је OpenTubeX отворен у другој картици, затворите је и покушајте поново."
   Insecure Web Message: "OpenTubeX може да чува ваше податке само када је отворен преко HTTPS-а или на localhost-у. Уместо тога отворите ову адресу са https://."
+  Unavailable Web Message: "Прегледач не може да отвори своје складиште за овај сајт. Пад или нестанак струје су могли да га оштете, или прегледач овде блокира податке сајтова. Брисање података овог сајта у прегледачу поправља оштећено складиште, али брише библиотеку сачувану у овом прегледачу. Ако имате резервну копију или користите синхронизацију, након тога из ње вратите библиотеку."
+  Details: "Детаљи"
   Retry: "Покушај поново"
   In Use Title: "OpenTubeX је отворен у другој картици"
   In Use Message: "OpenTubeX може да се користи само у једној картици истовремено. Ако га користите овде, затвориће се у другој картици."
@@ -3514,6 +3561,7 @@ Subscription Groups:
   Groups: Групе
   All: Све
   New Group: Нова група
+  Add to Group: Додај у групу
   Edit Group: Измени групу
   Group Name: Назив групе
   Create: Направи
@@ -3799,6 +3847,40 @@ Twitch Chat:
   Sent In: "Послато у ћаскању канала {name}"
   Message Deleted: "Поруку је избрисао модератор"
   Chat Cleared: "Модератор је очистио ћаскање."
+  Notices:
+    Subscribed: '{name} се претплаћује на нивоу {tier}.'
+    Subscribed With Prime: '{name} се претплаћује уз Prime.'
+    Subscription Months: 'Претплата траје већ {count} месец. | Претплата траје већ {count} месеца. | Претплата траје већ {count} месеци.'
+    Gifted Subscription: '{name} поклања претплату нивоа {tier} кориснику {recipient}.'
+    Gifting Subscriptions: '{name} поклања заједници {count} претплату нивоа {tier}. | {name} поклања заједници {count} претплате нивоа {tier}. | {name} поклања заједници {count} претплата нивоа {tier}.'
+    Raid: '{name} покреће рејд са {count} гледаоцем. | {name} покреће рејд са {count} гледаоца. | {name} покреће рејд са {count} гледалаца.'
+    New Chatter: '{name} је овде први пут. Поздравите!'
+    Watch Streak: '{name} гледа већ {count} стрим заредом. | {name} гледа већ {count} стрима заредом. | {name} гледа већ {count} стримова заредом.'
+    Bits Badge: '{name} добија нову значку {count} Bits!'
+    Announcement: 'Обавештење'
+    Anonymous Gifter: 'Анонимни гледалац'
+    Timed Out: 'Корисник {name} је привремено искључен на {duration}.'
+    Banned: 'Корисник {name} је блокиран.'
+  First Message: 'Прва порука'
+  Highlighted Message: 'Истакнута порука'
+  Redeemed Reward: 'Искоришћена награда: {reward}'
+  Redeemed A Reward: 'Искоришћена награда'
+  Close User Card: 'Затвори профил'
+  Account Created: 'Налог направљен {date}'
+  Following Since: 'Прати од {date}'
+  Subscribed Months: 'Претплата: {count} месец | Претплата: {count} месеца | Претплата: {count} месеци'
+  Mention: 'Помени'
+  Open Channel: 'Отвори канал'
+  Messages In This Chat: 'Поруке у овом ћаскању'
+  No Messages In This Chat: 'Откако сте отворили ово ћаскање, нема порука од корисника {name}.'
+  Emote Suggestions: 'Предлози емотикона'
+  Command Suggestions: 'Предлози команди'
+  Commands:
+    Me: 'Пошаљи поруку у боји свог имена'
+    Color: 'Промени боју свог имена, на пример /color HotPink или /color #1E90FF'
+  Color Changed: 'Боја вашег имена је сада {color}.'
+  Color Failed: 'Није могуће променити боју имена: {error}'
+  Characters Left: 'Преостао је {count} знак | Преостала су {count} знака | Преостало је {count} знакова'
 Emote Picker:
   Emotes: Емотикони
   Search Emotes: Претражи емотиконе
@@ -3806,6 +3888,7 @@ Emote Picker:
   Subscriber Emote: "{name}, за претплатнике нивоа {tier}"
   Follower Emote: "{name}, за пратиоце"
   Search Results: 'Резултати претраге'
+  Frequently Used: 'Често коришћени'
 Hashtag:
   Load Error: Видео-снимци са овим хештегом нису могли да се учитају.
 Date Picker:
@@ -3816,3 +3899,8 @@ Date Picker:
   Next Year: Следећа година
   Today: Данас
   Clear: Обриши
+Restart Confirmation:
+  Title: 'Поново покренути OpenTubeX?'
+  Message: 'Преузимања која су још у току: {count}. Ипак поново покренути OpenTubeX? | Преузимања која су још у току: {count}. Ипак поново покренути OpenTubeX? | Преузимања која су још у току: {count}. Ипак поново покренути OpenTubeX?'
+Video Hidden: Видео снимак је сакривен из претраге и препорука
+Video Unhidden: Видео снимак се поново приказује у претрази и препорукама

@@ -537,6 +537,8 @@ import Downloads from '../Downloads/Downloads.vue'
 
 import store from '../../store/index'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
+import { useScrollClamp } from '../../composables/useScrollClamp'
+import { usesCapacitorTabletLayout } from '../../helpers/capacitorLayout'
 import { settingsSubpageKey } from '../../components/FtSettingsSubpage/settingsSubpage'
 import {
   clampOverlayScrollTop,
@@ -547,6 +549,7 @@ import {
 import { initializePlatformInfo, isLinuxWayland, supportsAutoPictureInPictureMinimize } from '../../helpers/platform'
 import { getWindowFieldPlacement } from '../../helpers/fixedBackground'
 import { getViewportHeight, getViewportWidth } from '../../helpers/viewport'
+import { createFrameWrite } from '../../helpers/frameWrite'
 import {
   createSettingsSearchIndex,
   findSettingsSearchTab,
@@ -565,6 +568,7 @@ const USING_ELECTRON = !!process.env.IS_ELECTRON
 const SETTINGS_SEARCH_RESULT_PAGE_SIZE = 50
 const IS_CAPACITOR = !!process.env.IS_CAPACITOR
 const phoneLayout = usePhoneLayout()
+const automaticTabletViewport = usePhoneLayout('(min-width: 768px)')
 const SUPPORTS_LOCAL_API = !!process.env.SUPPORTS_LOCAL_API
 const IS_MAC = process.platform === 'darwin'
 const SETTINGS_DESKTOP_WIDTH_THRESHOLD = 760
@@ -711,15 +715,12 @@ function restoreParentSubpageScroll() {
 }
 let settingsResizeObserver = null
 let settingsSectionResizeObserver = null
-let profileManagerResizeObserver = null
-let standaloneContentResizeObserver = null
 let observationScheduled = false
 let boundsSaveTimer = null
 let boundsAnimation = null
 let searchHighlightTimer = null
 /** @type {Element | null} */
 let searchHighlightTarget = null
-let standaloneClampFrame = null
 let pendingContentScrollTop = null
 /** Scroll offset of the settings section that opened a view Back returns from */
 let settingsReturnScrollTop = 0
@@ -1033,6 +1034,7 @@ const settingsSearchableValues = computed(() => createSettingsSearchIndex({
   usingElectron: USING_ELECTRON,
   isCapacitor: IS_CAPACITOR,
   phoneLayout: phoneLayout.value,
+  capacitorTabletLayout: usesCapacitorTabletLayout(store.getters.getCapacitorLayoutMode, automaticTabletViewport.value),
   isIos: !!process.env.IS_IOS,
   supportsLocalApi: SUPPORTS_LOCAL_API,
   isMac: IS_MAC,
@@ -1263,7 +1265,6 @@ onBeforeUnmount(() => {
   if (searchHighlightTimer !== null) {
     clearTimeout(searchHighlightTimer)
   }
-  cancelStandaloneScrollClamp()
 })
 
 // A reduced-motion morph removes the window without a leave transition, so deactivation is too late
@@ -1272,18 +1273,12 @@ watch(settingsWindowMorphing, (morphing) => {
 })
 
 watch(isProfileManagerOpen, (open) => {
-  if (!open) {
-    stopObservingProfileManager()
-    setInitialSection()
-  } else {
-    nextTick(observeProfileManager)
-  }
+  if (!open) setInitialSection()
 })
 watch(() => store.getters.getSettingsWindowView, async (view, previousView) => {
   if (['about', 'downloads'].includes(view) && !['about', 'downloads'].includes(previousView)) {
     preserveScrollPositions(false)
   }
-  stopObservingStandaloneContent()
   if (['downloads', 'profile'].includes(view) && returnsToSettingsSection.value) {
     settingsReturnScrollTop = settingsContentRef.value?.scrollTop ?? 0
   }
@@ -1295,7 +1290,6 @@ watch(() => store.getters.getSettingsWindowView, async (view, previousView) => {
   }
   const scrollViewport = standaloneScrollRef.value
   if (scrollViewport) restoreOverlayScrollTop(scrollViewport, 0)
-  observeStandaloneContent()
 })
 watch(activeSection, (section) => {
   clearPendingContentScrollTop()
@@ -1345,8 +1339,6 @@ function handleMounted() {
   updateNarrowLayout()
   handleResize(settingsWindowRef.value?.clientWidth ?? windowBounds.value.width)
   setInitialSection()
-  nextTick(observeProfileManager)
-  nextTick(observeStandaloneContent)
   nextTick(() => {
     if (!unlocked.value) {
       passwordDialogRef.value?.focus()
@@ -1399,50 +1391,20 @@ function stopObserving() {
   observationScheduled = false
   settingsResizeObserver?.disconnect()
   settingsResizeObserver = null
-  cancelStandaloneScrollClamp()
   clearPendingContentScrollTop()
   settingsSectionResizeObserver?.disconnect()
   settingsSectionResizeObserver = null
-  stopObservingProfileManager()
-  stopObservingStandaloneContent()
   window.removeEventListener('resize', handleViewportResize)
 }
 
-function observeProfileManager() {
-  stopObservingProfileManager()
-  const content = profileManagerScrollRef.value
-  const profileManager = content?.firstElementChild
-  if (!content || !(profileManager instanceof HTMLElement)) return
-
-  profileManagerResizeObserver = new ResizeObserver(() => {
-    if (resizeSession === null) clampOverlayScrollTop(content, profileManager)
-  })
-  profileManagerResizeObserver.observe(profileManager)
-  clampOverlayScrollTop(content, profileManager)
-}
-
-function stopObservingProfileManager() {
-  profileManagerResizeObserver?.disconnect()
-  profileManagerResizeObserver = null
-}
-
-function observeStandaloneContent() {
-  stopObservingStandaloneContent()
-  const scrollViewport = standaloneScrollRef.value
-  const content = scrollViewport?.firstElementChild
-  if (!scrollViewport || !(content instanceof HTMLElement)) return
-
-  standaloneContentResizeObserver = new ResizeObserver(() => {
-    if (resizeSession === null) scheduleStandaloneScrollClamp()
-  })
-  standaloneContentResizeObserver.observe(content)
-  scheduleStandaloneScrollClamp()
-}
-
-function stopObservingStandaloneContent() {
-  standaloneContentResizeObserver?.disconnect()
-  standaloneContentResizeObserver = null
-}
+// A closed window does no work, and stopResizing clamps both views once a
+// resize gesture ends.
+useScrollClamp(profileManagerScrollRef, () => profileManagerScrollRef.value?.firstElementChild, {
+  enabled: () => windowActive.value && protectedSettingsVisible.value && resizeSession === null
+})
+const scheduleStandaloneScrollClamp = useScrollClamp(standaloneScrollRef, () => standaloneScrollRef.value?.firstElementChild, {
+  enabled: () => windowActive.value && resizeSession === null
+})
 
 /**
  * Clamping reads layout after the scrollbars restyled for the new size, which
@@ -1508,24 +1470,6 @@ function clampSettingsContentScroll(event) {
   if (!contentEnd) return
   if (isOverlayScrollTopOutOfBounds(content, contentEnd)) {
     clampOverlayScrollTop(content, contentEnd)
-  }
-}
-
-function scheduleStandaloneScrollClamp() {
-  cancelStandaloneScrollClamp()
-  standaloneClampFrame = requestAnimationFrame(() => {
-    standaloneClampFrame = null
-    const scrollViewport = standaloneScrollRef.value
-    if (scrollViewport) {
-      clampOverlayScrollTop(scrollViewport, scrollViewport.firstElementChild)
-    }
-  })
-}
-
-function cancelStandaloneScrollClamp() {
-  if (standaloneClampFrame !== null) {
-    cancelAnimationFrame(standaloneClampFrame)
-    standaloneClampFrame = null
   }
 }
 
@@ -1718,6 +1662,10 @@ async function openSearchResult(sectionType, match) {
     await nextTick()
     if (match.subpageTab) {
       settingsSubpageContentRef.value?.querySelector(`[data-settings-subpage-tab="${match.subpageTab}"]`)?.click()
+      await nextTick()
+    }
+    if (match.subpagePreviewMode) {
+      settingsSubpageContentRef.value?.querySelector(`[data-preview-mode="${match.subpagePreviewMode}"]`)?.click()
       await nextTick()
     }
   }
@@ -2325,11 +2273,13 @@ function dragWindow(event) {
   })
   // Updating reactive bounds here also rerenders the settings controls and their
   // scrollbar directives. Only commit the final bounds when the drag stops.
-  applyLiveBounds(false)
+  dragLiveBoundsWrite.schedule(() => applyLiveBounds(false))
 }
 
 /** @type {number | null} */
 let resizeLiveBoundsFrame = null
+// The window follows the latest drag position once per frame.
+const dragLiveBoundsWrite = createFrameWrite()
 
 function applyLiveBounds(includeSize = true) {
   if (!liveBounds || !settingsWindowRef.value) return
@@ -2347,9 +2297,12 @@ function flushResizeLiveBounds() {
 }
 
 function commitLiveBounds() {
+  // The committed bounds render only where they differ from the last ones,
+  // so the window must already show the final bounds.
+  dragLiveBoundsWrite.flush()
   if (resizeLiveBoundsFrame !== null) {
     cancelAnimationFrame(resizeLiveBoundsFrame)
-    resizeLiveBoundsFrame = null
+    flushResizeLiveBounds()
   }
   if (liveBounds === null) return
   windowBounds.value = liveBounds

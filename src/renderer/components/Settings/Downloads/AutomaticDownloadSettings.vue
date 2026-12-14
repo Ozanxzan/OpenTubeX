@@ -275,7 +275,7 @@
 <script setup>
 import FtRetryImage from '../../FtRetryImage.vue'
 import { FtIcon } from '@opentubex/icons'
-import { computed, nextTick, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue'
+import { computed, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtAutoLoadNextPageWrapper from '../../FtAutoLoadNextPageWrapper.vue'
@@ -298,8 +298,9 @@ import {
 import { DEFAULT_DOWNLOAD_TEMPLATES } from '../../../helpers/downloadTemplates'
 import { supportsThumbnailFolder } from '../../../helpers/thumbnailSaving'
 import { supportsYtDlp } from '../../../helpers/ytDlpCapabilities'
-import { clampOverlayScrollTop } from '../../../helpers/overlayScrollbars'
+import { CHANNEL_SEARCH_FIELDS, filterBySearch } from '../../../helpers/localSearch'
 import { useListPagination } from '../../../composables/useListPagination'
+import { useScrollClamp } from '../../../composables/useScrollClamp'
 
 const { locale, t } = useI18n()
 // Rules can save thumbnails without downloading media, and the other way around.
@@ -330,38 +331,11 @@ const searchQuery = ref('')
 const channelsPerPage = 24
 const automaticDownloadsScroller = useTemplateRef('automaticDownloadsScroller')
 const automaticDownloadsContent = useTemplateRef('automaticDownloadsContent')
+useScrollClamp(automaticDownloadsScroller, automaticDownloadsContent)
 
-let contentResizeObserver = null
-let observationGeneration = 0
-
-watch(showManager, async (open) => {
-  const generation = ++observationGeneration
-  stopObservingContent()
-  if (!open) return
-  resetChannelPage()
-
-  await nextTick()
-  if (generation !== observationGeneration || !showManager.value) return
-  const scroller = automaticDownloadsScroller.value
-  const content = automaticDownloadsContent.value
-  if (!scroller || !content) return
-
-  const clampScroll = () => clampOverlayScrollTop(scroller, content)
-  contentResizeObserver = new ResizeObserver(clampScroll)
-  contentResizeObserver.observe(scroller)
-  contentResizeObserver.observe(content)
-  clampScroll()
+watch(showManager, (open) => {
+  if (open) resetChannelPage()
 })
-
-onBeforeUnmount(() => {
-  observationGeneration += 1
-  stopObservingContent()
-})
-
-function stopObservingContent() {
-  contentResizeObserver?.disconnect()
-  contentResizeObserver = null
-}
 
 const pendingRules = ref(null)
 let ruleUpdateSequence = 0
@@ -372,13 +346,7 @@ const channels = computed(() => {
     .sort((a, b) => collator.compare(a.name || a.id, b.name || b.id))
 })
 const enabledRuleCount = computed(() => channels.value.filter(channel => rules.value[channel.id] !== undefined).length)
-const visibleChannels = computed(() => {
-  const query = searchQuery.value.trim().toLocaleLowerCase()
-  if (query === '') return channels.value
-  return channels.value.filter(channel => (
-    (channel.name || '').toLocaleLowerCase().includes(query) || channel.id.toLocaleLowerCase().includes(query)
-  ))
-})
+const visibleChannels = computed(() => filterBySearch(channels.value, searchQuery.value, CHANNEL_SEARCH_FIELDS, { locale: locale.value }))
 
 const { page: channelPage, hasMore: hasMoreChannels, displayedItems: displayedChannels, reset: resetChannelPage, loadMore: loadMoreChannels } = useListPagination(visibleChannels, {
   pageSize: channelsPerPage,

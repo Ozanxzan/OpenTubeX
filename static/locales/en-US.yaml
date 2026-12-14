@@ -73,6 +73,14 @@ Close Confirmation:
   Hide Window: Hide Window
   Quit: Quit
   Never Ask Again: Never ask again
+  Running Downloads Message: A download is still running. Are you sure you want to quit OpenTubeX?
+    | {count} downloads are still running. Are you sure you want to quit OpenTubeX?
+  Downloads Continue Later: Downloads continue where they stopped when OpenTubeX opens again. Live recordings
+    stop and keep what they have recorded.
+Restart Confirmation:
+  Title: Restart OpenTubeX?
+  Message: A download is still running. Restart OpenTubeX anyway? | {count} downloads are still running.
+    Restart OpenTubeX anyway?
 Older Version Changes:
   Title: Changes from an older version
   Message: Changes you made in an older version of OpenTubeX were applied to your library.
@@ -337,6 +345,8 @@ Home Page:
   Hide music: "Hide music"
   Hide music description: "Hides songs and music videos, including those YouTube suggests because of your YouTube Music listening."
   Hide music in recommendations description: "Hides songs and music videos. Music you watched or saved no longer shapes your recommendations."
+  Hide subscribed channels: "Hide subscribed channels"
+  Hide subscribed channels description: "Hides videos from channels you subscribe to, so new channels get more room."
   Related to: "Related to {title}"
   More from: "More from {channel}"
   Matches interest: "Matches your interest in {topic}"
@@ -459,6 +469,17 @@ Subscriptions:
     All Feeds Already Followed: You already follow every feed in this file.
     YouTube Channels Skipped: "YouTube channels were skipped. To subscribe to them, import the file under Data & storage."
     Feeds Exported: Your RSS feeds have been exported.
+    Search Feeds: Search feeds
+    No Matching Feeds: No feeds match your search.
+    Feed Count: 1 feed | {count} feeds
+    Selected Count: '{count} selected | {count} selected'
+    Select Feed: Select {feed}
+    Rename Feed: Rename {feed}
+    Feed Name: Feed name
+    Feeds Removed: 1 feed removed. | {count} feeds removed.
+    Sort By:
+      Latest Item Newest: Latest item (Newest)
+      Latest Item Oldest: Latest item (Oldest)
     Podcasts:
       Open: Search Podcasts
       Title: Find a podcast
@@ -516,6 +537,7 @@ Subscription Groups:
   Groups: Groups
   All: All
   New Group: New Group
+  Add to Group: Add to Group
   Edit Group: Edit Group
   Group Name: Group Name
   Create: Create
@@ -985,6 +1007,8 @@ Settings:
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: ads, sponsors, skip sponsors, intros, outros, self-promotion
+      Segment Categories: auto skip, skip segments, segment colors, intros, outros
+      Color Palette: segment colors, Catppuccin, Dracula, Everforest, Gruvbox, Solarized
       UseDeArrowTitles: clickbait, misleading titles
       UseDeArrowThumbnails: clickbait, misleading thumbnails
     Return YouTube Dislike Settings:
@@ -1111,10 +1135,12 @@ Settings:
     General Settings: General
     Navigation:
       Always Show Navigation Bar: Always show navigation bar when it's at the bottom
+      Hide Navigation Bar On Scroll: Hide bottom navigation bar when scrolling down
       Navigation Bar Labels: Bottom navigation bar labels
       All Labels: Show all
       Current Page Label: Current page only
       No Labels: Hide (compact bar)
+      Floating Navigation Bar: Floating bottom navigation bar
       Phone History Buttons:
         Phone History Buttons: Back and forward buttons
         Hidden: Hidden
@@ -1142,6 +1168,7 @@ Settings:
     Confirm Before: Confirm before…
     Confirmation Options:
       Closing App: Closing OpenTubeX
+      Quitting With Running Downloads: Quitting or restarting while downloads are running
       Closing Window: Closing a window with multiple tabs
       Closing Tabs: Closing multiple tabs
       Loading Tabs: Loading multiple tabs
@@ -2342,6 +2369,7 @@ Settings:
       Sharing Actions: "Sharing actions"
       Watched in Subscriptions: "Watched videos in subscriptions"
       Watched in Search and Recommendations: "Watched videos in search and recommendations"
+      Subscribed Channels: "Videos from subscribed channels"
       Startup Splash: "Startup splash"
       Header Sync Indicator: "Sync status"
       Featured Channels: "Featured channels"
@@ -2380,6 +2408,7 @@ Settings:
     Hide Sharing Actions: "Hide sharing actions"
     Hide Videos on Watch: "Hide videos on watch"
     Hide Watched in Search and Recommendations: "Hide watched videos in search and recommendations"
+    Hide Subscribed in Up Next: "Hide videos from subscribed channels in Up Next"
     Hide Chapters: "Hide chapters"
     Hide Popularity Graph: "Hide popularity graph"
     Disable A-B Repeat: "Disable A-B repeat"
@@ -2398,6 +2427,7 @@ Settings:
     Hide Channels Invalid: Channel ID provided was invalid
     Hide Channels API Error: Error retrieving user with the ID provided. Please check again if the ID is correct.
     Hide Channels Already Exists: Channel ID already exists
+    Hide Videos: "Hidden videos"
     Hide Featured Channels: "Hide featured channels"
     Hide Channel Playlists: "Hide channel \"Playlists\" tab"
     Hide Channel Posts: "Hide channel \"Posts\" tab"
@@ -2783,6 +2813,24 @@ Settings:
     Notify when sponsor segment is skipped: Show notice after a segment is skipped
     Skip notification timeout: Skip notification timeout
     Segment Categories: Segment categories
+    Segment Categories Description: "Choose for each kind of segment whether to skip it automatically, ask first or only mark it in the seek bar, and its color."
+    Color Palette: "Color palette"
+    Color Palettes:
+      Standard: Standard
+      Everforest Dark: Everforest Dark
+      Everforest Light: Everforest Light
+      Solarized: Solarized
+    Category Descriptions:
+      sponsor: "Paid promotions, paid referrals and direct advertisements."
+      self-promotion: "Unpaid promotions, such as for the creator's merchandise, donations or other channels."
+      interaction: "Short reminders to like, subscribe or follow in the middle of the content."
+      intro: "Parts without content, such as pauses, static frames or repeating animations."
+      outro: "Credits and end cards after the content."
+      recap: "Clips that show what comes later in this video or repeat earlier episodes of a series."
+      hook: "Narrated teasers for the video, greetings and goodbyes."
+      music offtopic: "Parts of music videos without music that no other category covers."
+      filler: "Tangents and jokes that aren't needed to follow the main content."
+      highlight: "The part of the video most people are looking for, offered as a place to jump to."
     DeArrow Settings: DeArrow
     UseDeArrowTitles: "Use DeArrow video titles"
     UseDeArrowThumbnails: Use DeArrow for thumbnails
@@ -3262,6 +3310,8 @@ Video:
   Copy Invidious Channel Link: Copy Invidious Channel Link
   Hide Channel: Hide Channel
   Unhide Channel: Show Channel
+  Hide Video: Hide Video
+  Unhide Video: Show Video
   Views: Views
   Loop Playlist: Loop Playlist
   Shuffle Playlist: Shuffle Playlist
@@ -4172,6 +4222,8 @@ Tooltips:
     Hide Videos, Playlists and Channels Containing Text: Enter a word, word fragment, or phrase (case insensitive) to hide all videos, playlists and channels whose original titles contain it throughout all of OpenTubeX, excluding only History, Your Playlists, and videos inside of playlists.
     Hide Videos on Watch: 'Hides watched videos from the Videos, Shorts, and Live tabs on the Subscription and Channel pages. This does not affect the Home tab on Channel pages'
     Hide Watched in Search and Recommendations: Hides watched videos from search results, Up Next on the watch page, and YouTube recommendations on Home. Autoplay skips them as well.
+    Hide Subscribed in Up Next: Hides videos from channels you subscribe to in Up Next on the watch page, including the end screen and full screen recommendations. Autoplay skips them as well.
+    Hide Videos: Videos you hide from their menu don't appear in search results, trending, most popular, and recommendations. History, your playlists, and channel pages still show them.
     Hide Playlist Stats: Hides the video count, view count, last updated date and total duration on playlist pages.
   Subscription Settings:
     Fetch Feeds from RSS: When enabled, OpenTubeX will use RSS instead of its default
@@ -4284,6 +4336,8 @@ Automatic Thumbnail Save Failed: 'Could not save the thumbnail of "{title}"'
 Screenshot Clipboard Error: Screenshot copy to clipboard failed
 Channel Hidden: '{channel} added to channel filter'
 Channel Unhidden: '{channel} removed from channel filter'
+Video Hidden: Video hidden from search and recommendations
+Video Unhidden: Video shown in search and recommendations again
 Trimmed input must be at least N characters long: Trimmed input must be at least 1 character long | Trimmed input must be at least {length} characters long
 Tag already exists: '"{tagName}" tag already exists'
 
@@ -4701,6 +4755,8 @@ Storage Startup Error:
   Message: "Free up device storage and try again. Sync is paused until your data is loaded."
   Web Message: "If OpenTubeX is open in another tab, close it and try again."
   Insecure Web Message: "OpenTubeX can only store your data when it is opened over HTTPS or on localhost. Open this address with https:// instead."
+  Unavailable Web Message: "Your browser cannot open its storage for this site. A crash or power loss can damage it, or the browser may block site data here. Clearing this site's data in your browser fixes damaged storage but deletes the library saved in this browser. If you have a backup or use sync, restore the library from it afterwards."
+  Details: "Details"
   Retry: "Retry"
   In Use Title: "OpenTubeX is open in another tab"
   In Use Message: "OpenTubeX can only be used in one tab at a time. Using it here closes it in the other tab."
@@ -4863,6 +4919,7 @@ Emote Picker:
   Subscriber Emote: "{name}, for tier {tier} subscribers"
   Follower Emote: "{name}, for followers"
   Search Results: "Search results"
+  Frequently Used: "Frequently used"
 Twitch Account:
   Send a Message: "Send a message as {name}"
   Send: "Send"
@@ -4919,6 +4976,40 @@ Twitch Chat:
   Sent In: "Sent in {name}'s chat"
   Message Deleted: "Message deleted by a moderator"
   Chat Cleared: "A moderator cleared the chat."
+  Notices:
+    Subscribed: "{name} subscribed at Tier {tier}."
+    Subscribed With Prime: "{name} subscribed with Prime."
+    Subscription Months: "They've subscribed for {count} months."
+    Gifted Subscription: "{name} gifted a Tier {tier} sub to {recipient}."
+    Gifting Subscriptions: "{name} is gifting {count} Tier {tier} sub to the community. | {name} is gifting {count} Tier {tier} subs to the community."
+    Raid: "{name} is raiding with {count} viewer. | {name} is raiding with {count} viewers."
+    New Chatter: "{name} is new here. Say hello!"
+    Watch Streak: "{name} watched {count} stream in a row. | {name} watched {count} streams in a row."
+    Bits Badge: "{name} earned a new {count} Bits badge!"
+    Announcement: "Announcement"
+    Anonymous Gifter: "An anonymous viewer"
+    Timed Out: "{name} was timed out for {duration}."
+    Banned: "{name} was banned."
+  First Message: "First message"
+  Highlighted Message: "Highlighted message"
+  Redeemed Reward: "Redeemed {reward}"
+  Redeemed A Reward: "Redeemed a reward"
+  Close User Card: "Close profile"
+  Account Created: "Account created on {date}"
+  Following Since: "Following since {date}"
+  Subscribed Months: "Subscribed for {count} month | Subscribed for {count} months"
+  Mention: "Mention"
+  Open Channel: "Open channel"
+  Messages In This Chat: "Messages in this chat"
+  No Messages In This Chat: "{name} hasn't written in this chat since you opened it."
+  Emote Suggestions: "Emote suggestions"
+  Command Suggestions: "Command suggestions"
+  Commands:
+    Me: "Send your message in the color of your name"
+    Color: "Change the color of your name, such as /color HotPink or /color #1E90FF"
+  Color Changed: "Your name color is now {color}."
+  Color Failed: "Could not change your name color: {error}"
+  Characters Left: "{count} character left | {count} characters left"
 Twitch Page:
   Twitch: "Twitch"
   Search: "Search Twitch"

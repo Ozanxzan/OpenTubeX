@@ -98,9 +98,9 @@ import store from '../../store/index'
 
 import { useListPagination } from '../../composables/useListPagination'
 import { deepCopy, showToast } from '../../helpers/utils'
-import { matchesChannelQuery } from '../../helpers/subscription-channels'
+import { CHANNEL_SEARCH_FIELDS, filterBySearch } from '../../helpers/localSearch'
+import { translateProfileName } from '../../helpers/profileSwitching'
 import { youtubeImageUrlToInvidious } from '../../helpers/api/invidious'
-import { MAIN_PROFILE_ID } from '../../../constants'
 
 /**
  * @typedef {object} Profile
@@ -208,11 +208,7 @@ watch(() => props.profile, (profile, oldProfile) => {
 
 watch(filteredProfileIndex, loadChannels)
 
-const visibleChannels = computed(() => {
-  const query = props.query.trim().toLowerCase()
-  if (query === '') return channels.value
-  return channels.value.filter(channel => matchesChannelQuery(channel, query))
-})
+const visibleChannels = computed(() => filterBySearch(channels.value, props.query, CHANNEL_SEARCH_FIELDS, { locale: locale.value }))
 
 const channelGrid = useTemplateRef('channelGrid')
 const { page: channelPage, displayedItems: displayedChannels, hasMore: hasMoreChannels, loadMore: loadMoreChannels } = useListPagination(visibleChannels, {
@@ -260,14 +256,7 @@ function fillProfileList() {
   const profiles = profileList.value.filter((profile) => profile._id !== props.profile._id && profile.separate !== true)
 
   profileIdList.value = profiles.map((profile) => profile._id)
-  profileNameList.value = profiles.map(translateProfileName)
-}
-
-/**
- * @param {Profile} profile
- */
-function translateProfileName(profile) {
-  return profile._id === MAIN_PROFILE_ID ? t('Profile.All Channels') : profile.name
+  profileNameList.value = profiles.map(profile => translateProfileName(profile, t))
 }
 
 /**

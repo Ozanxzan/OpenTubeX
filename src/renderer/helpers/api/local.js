@@ -39,15 +39,18 @@ import { parseLocalVideoSummary } from '../video-summary'
 
 import { evaluatePlayerScript, generateContentPoToken, mintContentPoTokenFromAttestation, prewarmPlayerScriptEvaluator } from './local-api-platform'
 import { getDirectPlayerFallbackReason, isAgeRestrictedPlayability, isDirectPlayerEnabled, recordDirectPlayerRefusal } from './direct-player.js'
-import { getVisionOsStreamsFallbackReason, isVisionOsStreamsEnabled } from './visionos-streams.js'
+import { STREAMS_TOKEN_EXPERIMENT_REASON, getVisionOsStreamsFallbackReason, isVisionOsStreamsEnabled } from './visionos-streams.js'
 import { classifyRequestFailure } from './requestDiagnostics.js'
 import { withoutNetworkRecovery } from '../networkRecovery.js'
+import { waitUnlessAborted } from '../abortable.js'
 import { avoidUnreachableGoogleVideoHost } from '../player/googleVideoFallback.js'
 import { clearMediaPrefixCache, prefetchVisionOsMedia, setMediaIntentVideo } from '../player/mediaPrefixCache.js'
 import { limitQualityOnMeteredNetwork } from '../player/meteredNetworkQuality.js'
 import { supportsYtDlp } from '../ytDlpCapabilities.js'
+import { getSavedChannelPreference } from '../channel-preferences.js'
 import { isSignedInToYouTube } from '../youtube-account-state.js'
 import { calculatePublishedDate, deepCopy, extractNumberFromString, getChannelPlaylistId, getRelativeTimeFromDate } from '../utils'
+import { withTimeoutFallback } from '../../../sharedUtils.js'
 
 // Linking every comment of a page with a new instance rebuilds its matchers each time
 const commentAutolinker = new Autolinker()
@@ -983,61 +986,80 @@ async function requestVisionOsStreams(videoId, fallbackReason = getVisionOsStrea
     const timeout = AbortSignal.timeout(VISIONOS_STREAMS_TIMEOUT_MS)
     const signal = previewSignal ? AbortSignal.any([previewSignal, timeout]) : timeout
     // Keep canceled previews out of the visitor pool and its speculative refill.
-    const visitor = previewSignal
+    const nextVisitor = () => previewSignal
       ? withoutNetworkRecovery(() => fetchVisitorData({ recover: false, signal }))
       : takeVisitorData()
-    const [visitorData, session] = await Promise.all([visitor, getVisionOsActionsSession()])
-    // Build the request like youtubei.js does for `client: 'VISIONOS'`, but on a
-    // copy, so the shared session never carries a video's visitor data.
-    const visionOs = Constants.CLIENTS.VISIONOS
-    const context = JSON.parse(JSON.stringify(session.context))
-    Object.assign(context.client, {
-      clientName: visionOs.NAME,
-      clientVersion: visionOs.VERSION,
-      deviceMake: visionOs.DEVICE_MAKE,
-      deviceModel: visionOs.DEVICE_MODEL,
-      platform: 'MOBILE',
-      osName: visionOs.OS_NAME,
-      osVersion: visionOs.OS_VERSION,
-      userAgent: visionOs.USER_AGENT,
-      // The shared session keeps the content language it was created with
-      hl: getLocalContentLanguage(),
-      visitorData,
-    })
-    delete context.client.browserName
-    delete context.client.browserVersion
-    // The session already requests the content language, which the watch page may predate
-    if (lastWatchPageClient?.client?.gl !== undefined) context.client.gl = lastWatchPageClient.client.gl
-
-    const fetchPlayer = () => localApiFetch('https://www.youtube.com/youtubei/v1/player?prettyPrint=false&alt=json', {
-      method: 'POST',
-      ...(previewSignal && { skipNetworkRecovery: true }),
-      headers: {
-        Accept: '*/*',
-        'Accept-Language': '*',
-        'Content-Type': 'application/json',
-        'User-Agent': visionOs.USER_AGENT,
-        'X-Goog-Visitor-Id': visitorData,
-        'X-Youtube-Client-Name': Constants.CLIENT_NAME_IDS.VISIONOS,
-        'X-Youtube-Client-Version': visionOs.VERSION,
-      },
-      body: JSON.stringify({ videoId, racyCheckOk: true, contentCheckOk: true, context }),
-      signal,
-    })
-    const response = await (previewSignal ? withoutNetworkRecovery(fetchPlayer) : fetchPlayer())
-    if (!response.ok) throw new Error(`visionOS /player responded with HTTP ${response.status}`)
-    const data = await response.json()
-    const reason = fallbackReason(data, videoId)
+    let response = await requestVisionOsPlayer(videoId, nextVisitor(), signal, previewSignal)
+    let reason = fallbackReason(response.data, videoId)
+    // YouTube assigns the experiment per visitor, so another one usually plays in full
+    if (reason === STREAMS_TOKEN_EXPERIMENT_REASON) {
+      response = await requestVisionOsPlayer(videoId, nextVisitor(), signal, previewSignal)
+      reason = fallbackReason(response.data, videoId)
+    }
     if (reason !== null) {
       console.warn(`Using the WEB streams for ${videoId}: ${reason}`)
       return null
     }
-    return { data, session, receivedAt: Date.now(), parsedInfo: null }
+    return { data: response.data, session: response.session, receivedAt: Date.now(), parsedInfo: null }
   } catch (error) {
     if (previewSignal?.aborted) return null
     console.warn('Using the WEB streams for %s, as the visionOS request failed', videoId, error)
     return null
   }
+}
+
+/**
+ * Sends one visionOS /player request with the given visitor data.
+ * @param {string} videoId
+ * @param {Promise<string>} visitor
+ * @param {AbortSignal} signal
+ * @param {AbortSignal} [previewSignal]
+ * @returns {Promise<{ data: any, session: import('youtubei.js').Session }>}
+ */
+async function requestVisionOsPlayer(videoId, visitor, signal, previewSignal) {
+  const [visitorData, session] = await Promise.all([waitUnlessAborted(visitor, signal), getVisionOsActionsSession()])
+  // The pooled visitor request keeps running for the next video
+  signal.throwIfAborted()
+  // Build the request like youtubei.js does for `client: 'VISIONOS'`, but on a
+  // copy, so the shared session never carries a video's visitor data.
+  const visionOs = Constants.CLIENTS.VISIONOS
+  const context = JSON.parse(JSON.stringify(session.context))
+  Object.assign(context.client, {
+    clientName: visionOs.NAME,
+    clientVersion: visionOs.VERSION,
+    deviceMake: visionOs.DEVICE_MAKE,
+    deviceModel: visionOs.DEVICE_MODEL,
+    platform: 'MOBILE',
+    osName: visionOs.OS_NAME,
+    osVersion: visionOs.OS_VERSION,
+    userAgent: visionOs.USER_AGENT,
+    // The shared session keeps the content language it was created with
+    hl: getLocalContentLanguage(),
+    visitorData,
+  })
+  delete context.client.browserName
+  delete context.client.browserVersion
+  // The session already requests the content language, which the watch page may predate
+  if (lastWatchPageClient?.client?.gl !== undefined) context.client.gl = lastWatchPageClient.client.gl
+
+  const fetchPlayer = () => localApiFetch('https://www.youtube.com/youtubei/v1/player?prettyPrint=false&alt=json', {
+    method: 'POST',
+    ...(previewSignal && { skipNetworkRecovery: true }),
+    headers: {
+      Accept: '*/*',
+      'Accept-Language': '*',
+      'Content-Type': 'application/json',
+      'User-Agent': visionOs.USER_AGENT,
+      'X-Goog-Visitor-Id': visitorData,
+      'X-Youtube-Client-Name': Constants.CLIENT_NAME_IDS.VISIONOS,
+      'X-Youtube-Client-Version': visionOs.VERSION,
+    },
+    body: JSON.stringify({ videoId, racyCheckOk: true, contentCheckOk: true, context }),
+    signal,
+  })
+  const response = await (previewSignal ? withoutNetworkRecovery(fetchPlayer) : fetchPlayer())
+  if (!response.ok) throw new Error(`visionOS /player responded with HTTP ${response.status}`)
+  return { data: await response.json(), session }
 }
 
 /**
@@ -1248,14 +1270,7 @@ function warmGoogleVideoConnection(data, videoId = data?.videoDetails?.videoId ?
     const startTime = options.startTime === undefined ? historyStartTime : Number(options.startTime)
     const saveData = store.getters.getBufferAhead <= 15 || Boolean(globalThis.navigator?.connection?.saveData)
     // Start with the quality the player will, as in the watch view's initializeVideoQuality
-    let quality = String(store.getters.getDefaultQuality)
-    const channelId = data?.videoDetails?.channelId
-    if (channelId && store.getters.getEnableChannelSettings) {
-      try {
-        const channelQuality = JSON.parse(store.getters.getChannelVideoQualities || '{}')[channelId]
-        if (channelQuality != null) quality = String(channelQuality)
-      } catch {}
-    }
+    const quality = String(getSavedChannelPreference(store, data?.videoDetails?.channelId, 'videoQuality') ?? store.getters.getDefaultQuality)
     prefetchVisionOsMedia(videoId, data, {
       kind,
       startTime,
@@ -1632,10 +1647,11 @@ export async function getLocalAppleTvVideoInfo(id) {
     // visionOS calls paid videos, such as movies, unavailable or blocked in the viewer's country.
     // Only the WEB client tells, which mustn't hold up the error for long.
     const webPlayer = status === 'UNPLAYABLE'
-      ? await Promise.race([
+      ? await withTimeoutFallback(
           visionOsStreams.session.actions.execute('/player', { videoId: id, racyCheckOk: true, contentCheckOk: true, parse: false }).catch(() => null),
-          new Promise(resolve => setTimeout(resolve, APPLE_TV_PAID_CHECK_MS, null))
-        ])
+          APPLE_TV_PAID_CHECK_MS,
+          null
+        )
       : null
     if (getPaidContentAvailability(webPlayer?.data, null) !== null) {
       info.playability_status.reason = 'This video requires payment to watch'

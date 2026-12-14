@@ -39,6 +39,8 @@ Close Confirmation:
   Message: Anda yakin ingin keluar dari OpenTubeX?
   Quit: Keluar
   Never Ask Again: Jangan tanyakan lagi
+  Running Downloads Message: 'Unduhan yang masih berjalan: {count}. Yakin ingin keluar dari OpenTubeX?'
+  Downloads Continue Later: 'Unduhan berlanjut dari titik terakhir saat OpenTubeX dibuka lagi. Rekaman siaran langsung berhenti dan menyimpan apa yang sudah direkam.'
 Close Window Confirmation:
   Title: Tutup jendela?
   Message: Jendela ini berisi {count} tab. Anda yakin ingin menutupnya?
@@ -214,6 +216,8 @@ Home Page:
   Empty description: Video yang mulai Anda tonton, daftar putar yang Anda gunakan, unduhan, dan pengingat akan muncul di sini.
   All sections hidden: Semua bagian disembunyikan
   All sections hidden description: Sesuaikan Beranda untuk menampilkan kembali bagian.
+  Hide subscribed channels: Sembunyikan saluran yang dilanggan
+  Hide subscribed channels description: Menyembunyikan video dari saluran yang Anda langgani, agar saluran baru mendapat lebih banyak ruang.
 Subscriptions:
   Refresh Cancel Failed: "Penyegaran tidak dapat dibatalkan. Coba lagi."
   Channel Errors:
@@ -292,6 +296,17 @@ Subscriptions:
     All Feeds Already Followed: Anda sudah mengikuti semua feed dalam file ini.
     YouTube Channels Skipped: Saluran YouTube dilewati. Untuk berlangganan, impor file di Data & Penyimpanan.
     Feeds Exported: Feed RSS Anda telah diekspor.
+    Search Feeds: Cari feed
+    No Matching Feeds: Tidak ada feed yang cocok dengan pencarian Anda.
+    Feed Count: '{count} feed'
+    Selected Count: '{count} dipilih'
+    Select Feed: Pilih {feed}
+    Rename Feed: Ganti nama {feed}
+    Feed Name: Nama feed
+    Feeds Removed: '{count} feed dihapus.'
+    Sort By:
+      Latest Item Newest: Item terbaru (Terbaru)
+      Latest Item Oldest: Item terbaru (Terlama)
     Podcasts:
       Open: Cari podcast
       Title: Temukan podcast
@@ -636,10 +651,12 @@ Settings:
     Blur Thumbnails: Buramkan gambar mini
     Navigation:
       Always Show Navigation Bar: Selalu tampilkan bilah navigasi saat berada di bagian bawah
+      Hide Navigation Bar On Scroll: Sembunyikan bilah navigasi bawah saat menggulir ke bawah
       Navigation Bar Labels: Label bilah navigasi saat berada di bagian bawah
       All Labels: Tampilkan semua
       Current Page Label: Hanya halaman saat ini
       No Labels: Sembunyikan (bilah ringkas)
+      Floating Navigation Bar: Bilah navigasi bawah mengambang
       Show Active Subscriptions: Tampilkan langganan aktif di bilah samping
       Navigation: Navigasi
       Customize Navigation: Sesuaikan navigasi
@@ -664,6 +681,7 @@ Settings:
       Loading Tabs: Memuat beberapa tab
       Unloading Tabs: Membongkar beberapa tab dari memori
       Refreshing All Feeds: Memperbarui banyak langganan
+      Quitting With Running Downloads: 'Keluar atau memulai ulang saat unduhan sedang berjalan'
     Remember Tab Navigation History: "Ingat riwayat mundur dan maju pada tab"
     New Tab Position:
       New Tab Position: Buka Tab Baru
@@ -1632,6 +1650,7 @@ Settings:
       Paid Promotion Badge: Lencana promosi berbayar
       A-B Repeat: Pengulangan A-B
       Full Screen Video Title: Judul video dalam jendela penuh dan layar penuh
+      Subscribed Channels: Video dari saluran yang dilanggan
     Show Watch Dates: Tampilkan Tanggal Ditonton
     Minimum Views in Search Results: Penayangan minimum di hasil pencarian
     Level:
@@ -1641,6 +1660,8 @@ Settings:
       Light: "Ringan"
       Strict: "Ketat"
       Custom: "Kustom"
+    Hide Subscribed in Up Next: Sembunyikan video dari saluran yang dilanggan di Akan Datang
+    Hide Videos: Video yang disembunyikan
   Data Settings:
     Backup separate profile data: "Cadangan ini juga berisi data {count} profil terpisah, yang dipulihkan ke profil tersebut."
     Subscription cache file: "File ini hanya menyimpan cache video dari langganan Anda, bukan salurannya. Pilih profiles.db atau ekspor langganan sebagai gantinya."
@@ -1930,6 +1951,24 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Selalu tampilkan lencana DeArrow
     Segment Categories: Kategori segmen
+    Segment Categories Description: "Pilih untuk setiap jenis segmen apakah akan dilewati secara otomatis, ditanyakan dulu, atau hanya ditandai di seek bar, serta warnanya."
+    Color Palette: "Palet warna"
+    Color Palettes:
+      Standard: "Standar"
+      Everforest Dark: "Everforest gelap"
+      Everforest Light: "Everforest terang"
+      Solarized: "Solarized"
+    Category Descriptions:
+      sponsor: "Promosi berbayar, rujukan berbayar, dan iklan langsung."
+      self-promotion: "Promosi tidak berbayar, misalnya untuk merchandise kreator, donasi, atau kanal lain."
+      interaction: "Pengingat singkat untuk menyukai, berlangganan, atau mengikuti di tengah konten."
+      intro: "Bagian tanpa konten, seperti jeda, bingkai diam, atau animasi berulang."
+      outro: "Kredit dan kartu akhir setelah konten."
+      recap: "Klip yang menunjukkan apa yang muncul nanti di video ini atau mengulang episode sebelumnya dari sebuah seri."
+      hook: "Cuplikan pengantar berupa narasi untuk video, sapaan, dan salam perpisahan."
+      music offtopic: "Bagian video musik tanpa musik yang tidak tercakup kategori lain."
+      filler: "Topik sampingan dan candaan yang tidak diperlukan untuk mengikuti konten utama."
+      highlight: "Bagian video yang paling dicari kebanyakan orang, ditawarkan sebagai tempat untuk melompat."
     Enable SponsorBlock Description: "Melewati segmen sponsor, intro, dan bagian video lain yang ditandai oleh komunitas SponsorBlock."
     Enable SponsorBlock Submission Description: "Memungkinkan Anda menandai segmen di pemutar untuk dibagikan kepada penonton lain."
   Return YouTube Dislike Settings:
@@ -1989,6 +2028,8 @@ Settings:
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "iklan, sponsor, lewati sponsor, intro, outro, promosi diri"
+      Segment Categories: "lewati otomatis, lewati segmen, warna segmen, intro, outro"
+      Color Palette: "warna segmen, palet warna, Catppuccin, Dracula, Everforest, Gruvbox, Solarized"
       UseDeArrowTitles: "clickbait, umpan klik, judul menyesatkan"
       UseDeArrowThumbnails: "clickbait, umpan klik, thumbnail menyesatkan, gambar mini menyesatkan"
     Return YouTube Dislike Settings:
@@ -2578,6 +2619,8 @@ Video:
   Expires: Kedaluwarsa {time}
   Muted Duration: 'Dibisukan: {duration}'
   Video Title Unavailable: Judul video tidak tersedia
+  Hide Video: Sembunyikan Video
+  Unhide Video: Tampilkan Video
 Playlist:
   Jump to Current Video: "Lompat ke video saat ini"
   Sort Loading Progress: "Memuat video untuk diurutkan: {loaded} dari {total}"
@@ -2966,6 +3009,8 @@ Tooltips:
     Blocked Items: Sembunyikan menghapus video, daftar putar, dan saluran yang cocok dengan daftar di bawah. Buramkan menampilkannya secara buram hingga Anda membukanya. Tampilkan mengabaikan daftar tersebut.
     Show Watch Dates: Menampilkan kapan terakhir kali Anda menonton video yang sudah ditonton di bawahnya dalam daftar video.
     Minimum Views in Search Results: "Menyembunyikan video dengan penayangan lebih sedikit dari hasil pencarian. Siaran langsung, tayangan perdana mendatang, dan video tanpa jumlah penayangan tetap terlihat."
+    Hide Subscribed in Up Next: Menyembunyikan video dari saluran yang Anda langgani di Akan Datang pada halaman tonton, termasuk rekomendasi layar akhir dan layar penuh. Putar otomatis juga melewatinya.
+    Hide Videos: Video yang Anda sembunyikan dari menunya tidak muncul di hasil pencarian, Sedang Tren, Paling Populer, dan rekomendasi. Riwayat, playlist Anda, dan halaman saluran tetap menampilkannya.
   Subscription Settings:
     Pin Header While Scrolling: "Menjaga tab dan grup halaman Langganan tetap di atas saat Anda menggulir. Di ponsel, keduanya disembunyikan saat Anda menggulir ke bawah."
     Refresh These Feeds Together: "Saat Anda menyegarkan salah satu umpan yang dicentang, umpan lain yang dicentang langsung disegarkan setelahnya. Penyegaran otomatis tetap mengikuti interval masing-masing umpan."
@@ -3364,6 +3409,8 @@ Storage Startup Error:
   Message: "Kosongkan ruang penyimpanan perangkat dan coba lagi. Sinkronisasi dijeda hingga data Anda dimuat."
   Web Message: "Jika OpenTubeX terbuka di tab lain, tutup tab tersebut dan coba lagi."
   Insecure Web Message: "OpenTubeX hanya dapat menyimpan data Anda jika dibuka melalui HTTPS atau di localhost. Buka alamat ini dengan https://."
+  Unavailable Web Message: "Browser Anda tidak dapat membuka penyimpanannya untuk situs ini. Crash atau listrik padam dapat merusaknya, atau browser mungkin memblokir data situs di sini. Menghapus data situs ini di browser memperbaiki penyimpanan yang rusak, tetapi menghapus pustaka yang tersimpan di browser ini. Jika Anda memiliki cadangan atau menggunakan sinkronisasi, pulihkan pustaka dari sana setelahnya."
+  Details: "Detail"
   Retry: "Coba lagi"
   In Use Title: "OpenTubeX terbuka di tab lain"
   In Use Message: "OpenTubeX hanya dapat digunakan di satu tab dalam satu waktu. Menggunakannya di sini akan menutupnya di tab lain."
@@ -3441,6 +3488,7 @@ Subscription Groups:
   Groups: Grup
   All: Semua
   New Group: Grup Baru
+  Add to Group: Tambahkan ke Grup
   Edit Group: Sunting Grup
   Group Name: Nama Grup
   Create: Buat
@@ -3726,6 +3774,40 @@ Twitch Chat:
   Sent In: "Dikirim di obrolan {name}"
   Message Deleted: "Pesan dihapus oleh moderator"
   Chat Cleared: "Moderator mengosongkan obrolan."
+  Notices:
+    Subscribed: '{name} berlangganan Tingkat {tier}.'
+    Subscribed With Prime: '{name} berlangganan dengan Prime.'
+    Subscription Months: 'Telah berlangganan selama {count} bulan.'
+    Gifted Subscription: '{name} menghadiahkan langganan Tingkat {tier} kepada {recipient}.'
+    Gifting Subscriptions: '{name} menghadiahkan {count} langganan Tingkat {tier} kepada komunitas.'
+    Raid: '{name} melakukan raid bersama {count} penonton.'
+    New Chatter: '{name} baru di sini. Sapa dia!'
+    Watch Streak: '{name} menonton {count} siaran berturut-turut.'
+    Bits Badge: '{name} mendapatkan lencana {count} Bits baru!'
+    Announcement: 'Pengumuman'
+    Anonymous Gifter: 'Penonton anonim'
+    Timed Out: '{name} diberi timeout selama {duration}.'
+    Banned: '{name} dilarang dari obrolan.'
+  First Message: 'Pesan pertama'
+  Highlighted Message: 'Pesan yang disorot'
+  Redeemed Reward: 'Menukarkan {reward}'
+  Redeemed A Reward: 'Menukarkan hadiah'
+  Close User Card: 'Tutup profil'
+  Account Created: 'Akun dibuat pada {date}'
+  Following Since: 'Mengikuti sejak {date}'
+  Subscribed Months: 'Berlangganan selama {count} bulan'
+  Mention: 'Sebut'
+  Open Channel: 'Buka saluran'
+  Messages In This Chat: 'Pesan di obrolan ini'
+  No Messages In This Chat: '{name} belum menulis di obrolan ini sejak Anda membukanya.'
+  Emote Suggestions: 'Saran emote'
+  Command Suggestions: 'Saran perintah'
+  Commands:
+    Me: 'Kirim pesan dengan warna nama Anda'
+    Color: 'Ubah warna nama Anda, misalnya /color HotPink atau /color #1E90FF'
+  Color Changed: 'Warna nama Anda sekarang {color}.'
+  Color Failed: 'Tidak dapat mengubah warna nama Anda: {error}'
+  Characters Left: 'Sisa {count} karakter'
 Emote Picker:
   Emotes: Emote
   Search Emotes: Cari emote
@@ -3733,6 +3815,7 @@ Emote Picker:
   Subscriber Emote: "{name}, untuk pelanggan tingkat {tier}"
   Follower Emote: "{name}, untuk pengikut"
   Search Results: 'Hasil penelusuran'
+  Frequently Used: 'Sering digunakan'
 Hashtag:
   Load Error: Video dari tagar ini tidak dapat dimuat.
 Date Picker:
@@ -3743,3 +3826,8 @@ Date Picker:
   Next Year: Tahun berikutnya
   Today: Hari ini
   Clear: Hapus
+Restart Confirmation:
+  Title: 'Mulai ulang OpenTubeX?'
+  Message: 'Unduhan yang masih berjalan: {count}. Tetap mulai ulang OpenTubeX?'
+Video Hidden: Video disembunyikan dari pencarian dan rekomendasi
+Video Unhidden: Video ditampilkan lagi di pencarian dan rekomendasi

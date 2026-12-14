@@ -59,6 +59,9 @@ import { COLLAPSE_SPRING, createSpring, createVelocityTracker, EXPAND_SPRING } f
 import { useScrollMiniPlayerControls } from './useScrollMiniPlayerControls'
 
 const SCROLL_MINI_DRAG_HANDLE_CONTRAST_MS = 400
+// --mobile-nav-float-gap and --mobile-mini-bar-float-gap in App.css
+const FLOATING_MINI_BAR_INSET = 12
+const FLOATING_MINI_BAR_GAP = 8
 const SCROLL_MINI_LAYOUT_ANIMATION_DURATION_MS = 300
 // A restore scroll that has not moved for this long was stopped by a touch.
 const SCROLL_MINI_RESTORE_SCROLL_STALL_MS = 300
@@ -94,6 +97,7 @@ function markPinnedLayout(layout, player, pinned) {
  *   container: import('vue').Ref<HTMLDivElement | null>,
  *   mobileMiniBarOverlay: import('vue').Ref<HTMLDivElement | null>,
  *   fullWindowEnabled: import('vue').Ref<boolean>,
+ *   isFullscreenOrFullWindow: () => boolean,
  *   inlineSixteenByNine: import('vue').ComputedRef<boolean>,
  *   getUi: () => import('shaka-player').ui.Overlay | null,
  *   getSeekRange: () => { start: number, end: number } | null | undefined,
@@ -106,7 +110,7 @@ function markPinnedLayout(layout, player, pinned) {
  *   video: import('vue').Ref<HTMLVideoElement | null>
  * }} options
  */
-export function useScrollMiniPlayer({ container, mobileMiniBarOverlay, fullWindowEnabled, inlineSixteenByNine, getUi, getSeekRange, isActiveTab, isPlayerSuspended = null, miniPlayerStartPending = null, pictureInPictureActive, props, tabId = null, video }) {
+export function useScrollMiniPlayer({ container, mobileMiniBarOverlay, fullWindowEnabled, isFullscreenOrFullWindow, inlineSixteenByNine, getUi, getSeekRange, isActiveTab, isPlayerSuspended = null, miniPlayerStartPending = null, pictureInPictureActive, props, tabId = null, video }) {
   const watchNavigation = inject(watchNavigationKey, null)
   const playerSuspended = computed(() => isPlayerSuspended?.value === true)
   const scrollMiniVideoAspectRatio = ref(DEFAULT_ASPECT_RATIO)
@@ -180,11 +184,13 @@ export function useScrollMiniPlayer({ container, mobileMiniBarOverlay, fullWindo
   function getMobileMiniBarRect(revealSideNav = false) {
     const insets = getViewportInsets({ includeSideNav: true, revealSideNav })
     const height = mobileMiniBarHeight.value
-    const left = Math.max(0, insets.left - MARGIN)
-    const right = Math.max(0, insets.right - MARGIN)
+    // Above a floating navigation bar, the bar floats too (see App.css).
+    const floating = getWindowInnerWidth() <= 680 && store.getters.getFloatingNavigationBar
+    const left = Math.max(floating ? FLOATING_MINI_BAR_INSET : 0, insets.left - MARGIN)
+    const right = Math.max(floating ? FLOATING_MINI_BAR_INSET : 0, insets.right - MARGIN)
     return {
       left,
-      top: getViewportHeight() - height - Math.max(0, insets.bottom - MARGIN),
+      top: getViewportHeight() - height - Math.max(0, insets.bottom - MARGIN) - (floating ? FLOATING_MINI_BAR_GAP : 0),
       width: Math.max(0, getViewportWidth() - left - right),
       height,
       dock: 'left',
@@ -652,10 +658,6 @@ export function useScrollMiniPlayer({ container, mobileMiniBarOverlay, fullWindo
     updateScrollMiniPlayer({ animateActivation: false, animateDeactivation: false })
   }
 
-  function isNativeFullscreenActive() {
-    return Boolean(getUi()?.getControls?.()?.isFullScreenEnabled?.())
-  }
-
   function restoreScrollMiniPlayerBeforeFullscreen() {
     if (!scrollMiniPlayerActive.value) {
       return
@@ -705,8 +707,7 @@ export function useScrollMiniPlayer({ container, mobileMiniBarOverlay, fullWindo
     // An explicit swipe can minimize through panels and after playback ends.
     if (!explicitGesture && container.value?.hasAttribute('data-phone-panel-video')) return false
     if (props.format === 'audio' && !usesMobileMiniBar()) return false
-    if (fullWindowEnabled.value) return false
-    if (isNativeFullscreenActive()) return false
+    if (isFullscreenOrFullWindow()) return false
     if (isNativePipActive()) return false
     const videoElement = video.value
     if (!videoElement) return false
@@ -1271,7 +1272,7 @@ export function useScrollMiniPlayer({ container, mobileMiniBarOverlay, fullWindo
     dockOrigin = null
     const element = container.value
     if (!element || scrollMiniPlayerActive.value || inlineDrag || usesMobileMiniBar() ||
-      fullWindowEnabled.value || isNativeFullscreenActive() || isReducedMotionEnabled()) return
+      isFullscreenOrFullWindow() || isReducedMotionEnabled()) return
     const rect = element.getBoundingClientRect()
     if (rect.width > 0 && rect.bottom > 0 && rect.top < getViewportHeight()) dockOrigin = rect
   }
@@ -2095,7 +2096,6 @@ export function useScrollMiniPlayer({ container, mobileMiniBarOverlay, fullWindo
     handleScrollMiniVolumePointerDown,
     handleScrollMiniWindowResize,
     handleScrollMiniWindowScroll,
-    isNativeFullscreenActive,
     rememberDockOrigin,
     rememberInlinePlayerLayoutHeight,
     scheduleScrollMiniPlayerUpdate,

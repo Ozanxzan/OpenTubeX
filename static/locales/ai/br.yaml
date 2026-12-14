@@ -39,6 +39,8 @@ Close Confirmation:
   Message: "Ha sur oc'h e faot deoc'h kuitaat OpenTubeX?"
   Quit: "Kuitaat"
   Never Ask Again: "Na c'houlenn ken"
+  Running Downloads Message: 'Pellgargadurioù o vont en-dro c''hoazh: {count}. Ha sur oc''h e fell deoc''h kuitaat OpenTubeX? | Pellgargadurioù o vont en-dro c''hoazh: {count}. Ha sur oc''h e fell deoc''h kuitaat OpenTubeX? | Pellgargadurioù o vont en-dro c''hoazh: {count}. Ha sur oc''h e fell deoc''h kuitaat OpenTubeX? | Pellgargadurioù o vont en-dro c''hoazh: {count}. Ha sur oc''h e fell deoc''h kuitaat OpenTubeX? | Pellgargadurioù o vont en-dro c''hoazh: {count}. Ha sur oc''h e fell deoc''h kuitaat OpenTubeX?'
+  Downloads Continue Later: 'Ar pellgargadurioù a gendalc''ho eus al lec''h ma oant chomet a-sav pa vo digoret OpenTubeX en-dro. An enrolladurioù war-eeun a ehano hag a viro ar pezh o deus enrollet.'
 Close Window Confirmation:
   Title: "Serriñ ar prenestr?"
   Message: "Bez ez eus {count} ivinell er prenestr-mañ. Ha sur oc'h e faot deoc'h e serriñ? | Bez ez eus {count} ivinell er prenestr-mañ. Ha sur oc'h e faot deoc'h e serriñ? | Bez ez eus {count} ivinell er prenestr-mañ. Ha sur oc'h e faot deoc'h e serriñ? | Bez ez eus {count} ivinell er prenestr-mañ. Ha sur oc'h e faot deoc'h e serriñ? | Bez ez eus {count} ivinell er prenestr-mañ. Ha sur oc'h e faot deoc'h e serriñ?"
@@ -214,6 +216,8 @@ Home Page:
   Empty description: "Amañ e vo diskouezet ar videoioù krog ganeoc'h, ar rolloù-lenn implijet, ar pellgargadurioù hag ar c'hounadurioù."
   All sections hidden: Kuzhet eo an holl rannoù
   All sections hidden description: Personelait ar bajenn degemer evit diskouez ur rann en-dro.
+  Hide subscribed channels: Kuzhat ar chadennoù koumanantet
+  Hide subscribed channels description: Kuzhat a ra videoioù ar chadennoù m’emaoc’h koumanantet dezho, evit reiñ muioc’h a blas d’ar chadennoù nevez.
 Subscriptions:
   Refresh Cancel Failed: "N'eus ket bet gallet nullañ an adkargañ. Klaskit en-dro."
   Channel Errors:
@@ -292,6 +296,17 @@ Subscriptions:
     All Feeds Already Followed: Heuliañ a rit dija an holl lanvoù er restr-mañ.
     YouTube Channels Skipped: Lammet eo bet ar chadennoù YouTube. Evit koumanantiñ dezho, enporzhiit ar restr e Roadennoù ha kadaviñ.
     Feeds Exported: Ezporzhiet eo bet ho lanvoù RSS.
+    Search Feeds: Klask lanvoù
+    No Matching Feeds: Lanv ebet ne glot gant ho klask.
+    Feed Count: '{count} lanv | {count} lanv | {count} lanv | {count} a lanvoù | {count} lanv'
+    Selected Count: '{count} diuzet | {count} diuzet | {count} diuzet | {count} diuzet | {count} diuzet'
+    Select Feed: Diuzañ {feed}
+    Rename Feed: Adenvel {feed}
+    Feed Name: Anv al lanv
+    Feeds Removed: '{count} lanv dilamet. | {count} lanv dilamet. | {count} lanv dilamet. | {count} a lanvoù dilamet. | {count} lanv dilamet.'
+    Sort By:
+      Latest Item Newest: Elfenn nevesañ (Nevesañ)
+      Latest Item Oldest: Elfenn nevesañ (Koshañ)
     Podcasts:
       Open: Klask podkastoù
       Title: Kavout ur podkast
@@ -636,10 +651,12 @@ Settings:
     Blur Thumbnails: Lakaat ar skeudennoùigoù da vezañ dispis
     Navigation:
       Always Show Navigation Bar: Diskouez ar varrenn verdeiñ atav pa vez en traoñ
+      Hide Navigation Bar On Scroll: "Kuzhat ar varrenn verdeiñ en traoñ en ur dibunañ d'an traoñ"
       Navigation Bar Labels: Tikedennoù ar varrenn verdeiñ pa vez en traoñ
       All Labels: Diskouez an holl
       Current Page Label: Ar bajenn vremanel hepken
       No Labels: Kuzhat (barrenn gompakt)
+      Floating Navigation Bar: Barrenn verdeiñ en traoñ o neuñviñ
       Show Active Subscriptions: Diskouez ar c’houmanantoù oberiant er varrenn gostez
       Navigation: Merdeiñ
       Customize Navigation: Personelaat ar merdeiñ
@@ -664,6 +681,7 @@ Settings:
       Loading Tabs: "Kargañ meur a ivinell"
       Unloading Tabs: "Diskargañ meur a ivinell"
       Refreshing All Feeds: "Freskaat kalz a goumanantoù"
+      Quitting With Running Downloads: 'Kuitaat pe adloc''hañ e-pad ma ez eus pellgargadurioù o vont en-dro'
     Remember Tab Navigation History: "Derc'hel soñj eus istor a-dreñv hag a-raok an ivinelloù"
     New Tab Position:
       New Tab Position: "Digeriñ an ivinelloù nevez"
@@ -1631,6 +1649,7 @@ Settings:
       Paid Promotion Badge: Badj bruderezh paeet
       A-B Repeat: Adlenn A-B
       Full Screen Video Title: Titl ar video er prenestr leun hag er skramm leun
+      Subscribed Channels: Videoioù ar chadennoù koumanantet
     Show Watch Dates: Diskouez deiziadoù ar sellout
     Minimum Views in Search Results: Niver gweladennoù izelañ en disoc'hoù klask
     Level:
@@ -1640,6 +1659,8 @@ Settings:
       Light: "Skañv"
       Strict: "Strizh"
       Custom: "Personelaet"
+    Hide Subscribed in Up Next: Kuzhat videoioù ar chadennoù koumanantet e Da-heul
+    Hide Videos: Videoioù kuzhet
   Data Settings:
     Backup separate profile data: "Er gopi wareziñ-mañ emañ ivez roadennoù {count} profil distag, a vo assavet er profil-se. | Er gopi wareziñ-mañ emañ ivez roadennoù {count} brofil distag, a vo assavet er profiloù-se. | Er gopi wareziñ-mañ emañ ivez roadennoù {count} profil distag, a vo assavet er profiloù-se. | Er gopi wareziñ-mañ emañ ivez roadennoù {count} a brofiloù distag, a vo assavet er profiloù-se. | Er gopi wareziñ-mañ emañ ivez roadennoù {count} profil distag, a vo assavet er profiloù-se."
     Subscription cache file: "Ar restr-mañ a vir ar videoioù eus ho koumanantoù hepken, ket ar chadennoù. Dibabit profiles.db pe un ezporzhiadur koumanantoù en e lec'h."
@@ -1930,6 +1951,24 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Diskouez atav ar badj DeArrow
     Segment Categories: Rummadoù rannoù
+    Segment Categories Description: "Dibabit evit pep seurt rann hag-eñ e vo lammet emgefreek, goulennet da gentañ pe merket hepken er varenn glask, hag e liv."
+    Color Palette: "Livaoueg"
+    Color Palettes:
+      Standard: "Boutin"
+      Everforest Dark: "Everforest Teñval"
+      Everforest Light: "Everforest Sklaer"
+      Solarized: "Solarized"
+    Category Descriptions:
+      sponsor: "Bruderezh paeet, kasadennoù paeet ha bruderezh war-eeun."
+      self-promotion: "Bruderezh dibae, evel evit marc’hadourezh ar c’hrouer, an donezonoù pe chadennoù all."
+      interaction: "Degasoù-da-soñj berr da blijout, koumanantiñ pe heuliañ e-kreiz an endalc’had."
+      intro: "Lodennoù hep endalc’had, evel ehanoù, skeudennoù difiñv pe bevaatoù adlavaret."
+      outro: "Roll an dud o deus kemeret perzh ha kartennoù dibenn goude an endalc’had."
+      recap: "Klipoù a ziskouez petra a zeuio diwezhatoc’h er video-mañ pe a adlavar rannoù kent un heuliad."
+      hook: "Tizerioù displeget evit ar video, saludoù ha kenavoioù."
+      music offtopic: "Lodennoù eus videoioù sonerezh hep sonerezh ha n’int goloet gant rummad all ebet."
+      filler: "Distroioù ha fentoù ha n’int ket ret evit heuliañ an endalc’had pennañ."
+      highlight: "Al lodenn eus ar video a vez klasket gant an darn vrasañ eus an dud, kinniget evel ul lec’h da lammat betek ennañ."
     Enable SponsorBlock Description: "Tremen a ra dreist ar rannoù sponsor, an digoroadurioù ha lodennoù all eus ar videoioù merket gant kumuniezh SponsorBlock."
     Enable SponsorBlock Submission Description: "Gant se e c'hallit merkañ rannoù el lenner evit o rannañ gant ar sellerien all."
   Return YouTube Dislike Settings:
@@ -1990,6 +2029,8 @@ Settings:
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "bruderezh, sponsor, tremen ar vruderezh, digoroadur, klozadur, emvruderezh"
+      Segment Categories: "lamm emgefreek, lammat rannoù, livioù ar rannoù, digoroadurioù, klozadurioù"
+      Color Palette: "livioù ar rannoù, livaoueg, Catppuccin, Dracula, Everforest, Gruvbox, Solarized"
       UseDeArrowTitles: "pakadenn-klik, clickbait, titloù touellus"
       UseDeArrowThumbnails: "pakadenn-klik, clickbait, skeudennigoù touellus"
     Return YouTube Dislike Settings:
@@ -2573,6 +2614,8 @@ Video:
   Expires: Dilamet e vo {time}
   Muted Duration: 'Mut: {duration}'
   Video Title Unavailable: N'eo ket hegerz titl ar video
+  Hide Video: Kuzhat ar video
+  Unhide Video: Diskouez ar video
 Playlist:
   Jump to Current Video: "Lammat d’ar video red"
   Sort Loading Progress: "O kargañ ar videoioù da rummañ: {loaded} diwar {total}"
@@ -2961,6 +3004,8 @@ Tooltips:
     Blocked Items: Kuzhat a lam kuit ar videoioù, ar rolloù lenn hag ar chadennoù a glot gant ar rolloù dindan. Dispisaat a ziskouez anezho dispis betek ma tiskouezot anezho. Diskouez ne ra van ebet ouzh ar rolloù.
     Show Watch Dates: Diskouez a ra dindan ar videoioù sellet er rolloù videoioù pegoulz ho peus sellet outo da ziwezhañ.
     Minimum Views in Search Results: "Kuzhat a ra ar videoioù gant nebeutoc'h a weladennoù diouzh an disoc'hoù klask. Ar skignadennoù war-eeun, ar c'hentañ skignadennoù da zont hag ar videoioù hep niver gweladennoù a chom gwelus."
+    Hide Subscribed in Up Next: Kuzhat a ra videoioù ar chadennoù m’emaoc’h koumanantet dezho e Da-heul war ar bajenn sellet, en o zouez an erbedadennoù war ar skramm echuiñ hag e skramm leun. Ar lenn emgefre a lamm dreist dezho ivez.
+    Hide Videos: Ar videoioù a guzhit diouzh o lañser ne vezont ket diskouezet e disoc’hoù ar c’hlask, Diouzh ar c’hiz, Ar muiañ a verzh ganto hag an erbedadennoù. O diskouez a ra c’hoazh ar roll istor, ho rolloù videoioù ha pajennoù ar chadennoù.
   Subscription Settings:
     Pin Header While Scrolling: "Mirout a ra ivinelloù ha strolladoù pajenn ar Koumanantoù e krec'h en ur ruilhal. War ar pellgomzerioù e vezont kuzhet pa ruilhit war-draoñ."
     Refresh These Feeds Together: "Pa freskaez unan eus ar gwazhioù merket, e vez freskaet ar gwazhioù merket all diouzhtu war he lerc'h. Ar freskadurioù emgefre a heuilh atav etrezamzer pep gwazh."
@@ -3359,6 +3404,8 @@ Storage Startup Error:
   Message: "Dieubit plas war an trevnad ha klaskit en-dro. Ehanet eo ar goubredañ betek ma vo karget ho roadennoù."
   Web Message: "Ma'z eo digor OpenTubeX en ivinell all, serrit anezhi hag klaskit en-dro."
   Insecure Web Message: "Ne c'hall OpenTubeX enrollañ ho roadennoù nemet pa vez digoret dre HTTPS pe war localhost. Digorit ar chomlec'h-mañ gant https:// e-lec'h."
+  Unavailable Web Message: "N'hall ket ho merdeer digeriñ e stokañ evit al lec'hienn-mañ. Ur c'hrac'h pe un troc'h tredan a c'hall bezañ en deus e wastet, pe marteze e stank ar merdeer roadennoù al lec'hiennoù amañ. Skarzhañ roadennoù al lec'hienn-mañ en ho merdeer a ratre ar stokañ gwastet, met dilemel a ra al levraoueg enrollet er merdeer-mañ. M'ho peus un eilenn surentez pe m'implijit ar goubredañ, assavit al levraoueg diouti goude."
+  Details: "Munudoù"
   Retry: "Klask en-dro"
   In Use Title: "Digor eo OpenTubeX en ivinell all"
   In Use Message: "N'haller implijout OpenTubeX nemet en un ivinell war un dro. Ma implijit anezhañ amañ e vo serret en ivinell all."
@@ -3436,6 +3483,7 @@ Subscription Groups:
   Groups: Strolladoù
   All: An holl
   New Group: Strollad nevez
+  Add to Group: "Ouzhpennañ d'ur strollad"
   Edit Group: Kemmañ ar strollad
   Group Name: Anv ar strollad
   Create: Krouiñ
@@ -3721,6 +3769,40 @@ Twitch Chat:
   Sent In: "Kaset e flap {name}"
   Message Deleted: "Kemennadenn dilamet gant ur c'hemedour"
   Chat Cleared: "Ur c'hemedour en deus skarzhet ar flap."
+  Notices:
+    Subscribed: '{name} a goumanant e live {tier}.'
+    Subscribed With Prime: '{name} a goumanant gant Prime.'
+    Subscription Months: 'Koumanantet abaoe {count} miz. | Koumanantet abaoe {count} miz. | Koumanantet abaoe {count} miz. | Koumanantet abaoe {count} miz. | Koumanantet abaoe {count} miz.'
+    Gifted Subscription: '{name} a ro ur c''houmanant live {tier} da {recipient}.'
+    Gifting Subscriptions: '{name} a ro {count} koumanant live {tier} d''ar gumuniezh. | {name} a ro {count} koumanant live {tier} d''ar gumuniezh. | {name} a ro {count} koumanant live {tier} d''ar gumuniezh. | {name} a ro {count} koumanant live {tier} d''ar gumuniezh. | {name} a ro {count} koumanant live {tier} d''ar gumuniezh.'
+    Raid: '{name} a ra ur raid gant {count} arvester. | {name} a ra ur raid gant {count} arvester. | {name} a ra ur raid gant {count} arvester. | {name} a ra ur raid gant {count} arvester. | {name} a ra ur raid gant {count} arvester.'
+    New Chatter: 'Nevez eo {name} amañ. Lavarit demat!'
+    Watch Streak: '{name} zo bet o sellet ouzh {count} skignadenn diouzh renk. | {name} zo bet o sellet ouzh {count} skignadenn diouzh renk. | {name} zo bet o sellet ouzh {count} skignadenn diouzh renk. | {name} zo bet o sellet ouzh {count} skignadenn diouzh renk. | {name} zo bet o sellet ouzh {count} skignadenn diouzh renk.'
+    Bits Badge: 'Ur badj {count} Bits nevez evit {name}!'
+    Announcement: 'Kemenn'
+    Anonymous Gifter: 'Un arvester dizanv'
+    Timed Out: '{name} zo bet ehanet e-pad {duration}.'
+    Banned: '{name} zo bet forbannet.'
+  First Message: 'Kentañ kemennadenn'
+  Highlighted Message: 'Kemennadenn lakaet war wel'
+  Redeemed Reward: 'Eskemmet: {reward}'
+  Redeemed A Reward: 'Ur gopr eskemmet'
+  Close User Card: 'Serriñ ar profil'
+  Account Created: 'Kont krouet: {date}'
+  Following Since: 'O heuliañ abaoe {date}'
+  Subscribed Months: 'Koumanantet abaoe {count} miz | Koumanantet abaoe {count} miz | Koumanantet abaoe {count} miz | Koumanantet abaoe {count} miz | Koumanantet abaoe {count} miz'
+  Mention: 'Menegiñ'
+  Open Channel: 'Digeriñ ar chadenn'
+  Messages In This Chat: 'Kemennadennoù er flap-mañ'
+  No Messages In This Chat: 'N''eus bet skrivet netra gant {name} er flap-mañ abaoe m''ho peus e zigoret.'
+  Emote Suggestions: 'Kinnigoù emojioù'
+  Command Suggestions: 'Kinnigoù urzhioù'
+  Commands:
+    Me: 'Kas ho kemennadenn e liv hoc''h anv'
+    Color: 'Cheñch liv hoc''h anv, evel /color HotPink pe /color #1E90FF'
+  Color Changed: 'Liv hoc''h anv zo {color} bremañ.'
+  Color Failed: 'N''eus ket bet gallet cheñch liv hoc''h anv: {error}'
+  Characters Left: '{count} arouezenn a chom | {count} arouezenn a chom | {count} arouezenn a chom | {count} arouezenn a chom | {count} arouezenn a chom'
 Emote Picker:
   Emotes: Emojioù
   Search Emotes: Klask emojioù
@@ -3728,6 +3810,7 @@ Emote Picker:
   Subscriber Emote: "{name}, evit ar goumananterien live {tier}"
   Follower Emote: "{name}, evit an heulierien"
   Search Results: 'Disoc''hoù an enklask'
+  Frequently Used: 'Implijet alies'
 Hashtag:
   Load Error: N’eus ket bet gallet kargañ videoioù an hashtag-mañ.
 Date Picker:
@@ -3738,3 +3821,8 @@ Date Picker:
   Next Year: Bloaz war-lerc’h
   Today: Hiziv
   Clear: Skarzhañ
+Restart Confirmation:
+  Title: 'Adloc''hañ OpenTubeX?'
+  Message: 'Pellgargadurioù o vont en-dro c''hoazh: {count}. Adloc''hañ OpenTubeX memes tra? | Pellgargadurioù o vont en-dro c''hoazh: {count}. Adloc''hañ OpenTubeX memes tra? | Pellgargadurioù o vont en-dro c''hoazh: {count}. Adloc''hañ OpenTubeX memes tra? | Pellgargadurioù o vont en-dro c''hoazh: {count}. Adloc''hañ OpenTubeX memes tra? | Pellgargadurioù o vont en-dro c''hoazh: {count}. Adloc''hañ OpenTubeX memes tra?'
+Video Hidden: Video kuzhet diouzh ar c’hlask hag an erbedadennoù
+Video Unhidden: Video diskouezet en-dro er c’hlask hag en erbedadennoù

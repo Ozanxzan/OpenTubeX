@@ -38,6 +38,8 @@ Close Confirmation:
   Message: Are you sure you want to quit OpenTubeX?
   Quit: Quit
   Never Ask Again: Never ask again
+  Running Downloads Message: 'A download is still running. Are you sure you want to quit OpenTubeX? | {count} downloads are still running. Are you sure you want to quit OpenTubeX?'
+  Downloads Continue Later: 'Downloads continue where they stopped when OpenTubeX opens again. Live recordings stop and keep what they have recorded.'
 Close Window Confirmation:
   Title: Close window?
   Message: This window contains {count} tabs. Are you sure you want to close it?
@@ -213,6 +215,8 @@ Home Page:
   Empty description: Videos you start, playlists you use, downloads, and reminders will appear here.
   All sections hidden: All sections are hidden
   All sections hidden description: Customise Home to show a section again.
+  Hide subscribed channels: Hide subscribed channels
+  Hide subscribed channels description: Hides videos from channels you subscribe to, so new channels get more room.
 Subscriptions:
   Refresh Cancel Failed: "The refresh could not be cancelled. Try again."
   Channel Errors:
@@ -291,6 +295,17 @@ Subscriptions:
     All Feeds Already Followed: You already follow every feed in this file.
     YouTube Channels Skipped: "YouTube channels were skipped. To subscribe to them, import the file under Data & storage."
     Feeds Exported: Your RSS feeds have been exported.
+    Search Feeds: Search feeds
+    No Matching Feeds: No feeds match your search.
+    Feed Count: 1 feed | {count} feeds
+    Selected Count: '{count} selected | {count} selected'
+    Select Feed: Select {feed}
+    Rename Feed: Rename {feed}
+    Feed Name: Feed name
+    Feeds Removed: 1 feed removed. | {count} feeds removed.
+    Sort By:
+      Latest Item Newest: Latest item (Newest)
+      Latest Item Oldest: Latest item (Oldest)
     Podcasts:
       Open: Search Podcasts
       Title: Find a podcast
@@ -631,10 +646,12 @@ Settings:
     Blur Thumbnails: Blur thumbnails
     Navigation:
       Always Show Navigation Bar: Always show navigation bar when it's at the bottom
+      Hide Navigation Bar On Scroll: Hide bottom navigation bar when scrolling down
       Navigation Bar Labels: Bottom navigation bar labels
       All Labels: Show all
       Current Page Label: Current page only
       No Labels: Hide (compact bar)
+      Floating Navigation Bar: Floating bottom navigation bar
       Show Active Subscriptions: Show active subscriptions in sidebar
       Navigation: Navigation
       Customize Navigation: Customise navigation
@@ -660,6 +677,7 @@ Settings:
       Loading Tabs: Loading multiple tabs
       Unloading Tabs: Unloading multiple tabs
       Refreshing All Feeds: Refreshing many subscriptions
+      Quitting With Running Downloads: 'Quitting or restarting while downloads are running'
     New Tab Position:
       New Tab Position: "Open new tabs"
       At the end: At the end
@@ -1576,8 +1594,11 @@ Settings:
       Paid Promotion Badge: Paid promotion badge
       A-B Repeat: A-B repeat
       Full Screen Video Title: Video title in full window and full screen
+      Subscribed Channels: Videos from subscribed channels
     Show Watch Dates: "Show watch dates"
     Minimum Views in Search Results: "Minimum views in search results"
+    Hide Subscribed in Up Next: Hide videos from subscribed channels in Up Next
+    Hide Videos: Hidden videos
   Data Settings:
     Backup separate profile data: "This backup also contains the data of {count} separate profile, which is restored into that profile. | This backup also contains the data of {count} separate profiles, which is restored into those profiles."
     Subscription cache file: "This file only caches the videos from your subscriptions, not the channels. Choose profiles.db or a subscriptions export instead."
@@ -1868,6 +1889,24 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Always show DeArrow badge
     Segment Categories: Segment categories
+    Segment Categories Description: "Choose for each kind of segment whether to skip it automatically, ask first or only mark it in the seek bar, and its colour."
+    Color Palette: "Colour palette"
+    Color Palettes:
+      Standard: "Standard"
+      Everforest Dark: "Everforest Dark"
+      Everforest Light: "Everforest Light"
+      Solarized: "Solarized"
+    Category Descriptions:
+      sponsor: "Paid promotions, paid referrals and direct advertisements."
+      self-promotion: "Unpaid promotions, such as for the creator's merchandise, donations or other channels."
+      interaction: "Short reminders to like, subscribe or follow in the middle of the content."
+      intro: "Parts without content, such as pauses, static frames or repeating animations."
+      outro: "Credits and end cards after the content."
+      recap: "Clips that show what comes later in this video or repeat earlier episodes of a series."
+      hook: "Narrated teasers for the video, greetings and goodbyes."
+      music offtopic: "Parts of music videos without music that no other category covers."
+      filler: "Tangents and jokes that aren't needed to follow the main content."
+      highlight: "The part of the video most people are looking for, offered as a place to jump to."
   Return YouTube Dislike Settings:
     Return YouTube Dislike Settings: Return YouTube Dislike
     Enable Return YouTube Dislike: Enable Return YouTube Dislike
@@ -1916,6 +1955,10 @@ Settings:
     Earn Channel Points: "Earn channel points and watch streaks"
     Synced: Synced with Twitch
     Sync Failed: "Could not sync with Twitch: {error}"
+  Search Keywords:
+    SponsorBlock Settings:
+      Segment Categories: "auto skip, skip segments, segment colours, intros, outros"
+      Color Palette: "segment colours, Catppuccin, Dracula, Everforest, Gruvbox, Solarized"
 Tutorial:
   Skip: Skip
   Next: Next
@@ -2436,6 +2479,8 @@ Video:
   Expires: Expires {time}
   Muted Duration: '{duration} muted'
   Video Title Unavailable: Video title unavailable
+  Hide Video: Hide video
+  Unhide Video: Show video
 Playlist:
   Jump to Current Video: "Jump to current video"
   Sort Loading Progress: "Loading videos to sort: {loaded} of {total}"
@@ -2821,6 +2866,8 @@ Tooltips:
     Blocked Items: Hide removes videos, playlists and channels that match the lists below. Blur shows them blurred until you reveal them. Show ignores the lists.
     Show Watch Dates: Shows below watched videos in video lists when you last watched them.
     Minimum Views in Search Results: "Hides videos with fewer views from search results. Live streams, upcoming premieres, and videos without a view count stay visible."
+    Hide Subscribed in Up Next: Hides videos from channels you subscribe to in Up Next on the watch page, including the end screen and full screen recommendations. Autoplay skips them as well.
+    Hide Videos: Videos you hide from their menu don't appear in search results, trending, most popular, and recommendations. History, your playlists, and channel pages still show them.
   Subscription Settings:
     Pin Header While Scrolling: "Keeps the tabs and groups of the Subscriptions page at the top while you scroll. On phones, they hide while you scroll down."
     Refresh These Feeds Together: "When you refresh one of the ticked feeds, the other ticked feeds refresh right after it. Automatic refreshes still follow each feed's own interval."
@@ -3210,6 +3257,8 @@ Storage Startup Error:
   Message: "Free up device storage and try again. Sync is paused until your data is loaded."
   Web Message: "If OpenTubeX is open in another tab, close it and try again."
   Insecure Web Message: "OpenTubeX can only store your data when it is opened over HTTPS or on localhost. Open this address with https:// instead."
+  Unavailable Web Message: "Your browser cannot open its storage for this site. A crash or power cut can damage it, or the browser may block site data here. Clearing this site's data in your browser fixes damaged storage but deletes the library saved in this browser. If you have a backup or use sync, restore the library from it afterwards."
+  Details: "Details"
   Retry: "Retry"
   In Use Title: "OpenTubeX is open in another tab"
   In Use Message: "OpenTubeX can only be used in one tab at a time. Using it here closes it in the other tab."
@@ -3282,6 +3331,7 @@ Subscription Groups:
   Groups: Groups
   All: All
   New Group: New Group
+  Add to Group: Add to Group
   Edit Group: Edit Group
   Group Name: Group name
   Create: Create
@@ -3567,6 +3617,40 @@ Twitch Chat:
   Sent In: "Sent in {name}'s chat"
   Message Deleted: "Message deleted by a moderator"
   Chat Cleared: "A moderator cleared the chat."
+  Notices:
+    Subscribed: '{name} subscribed at Tier {tier}.'
+    Subscribed With Prime: '{name} subscribed with Prime.'
+    Subscription Months: 'They''ve subscribed for {count} months.'
+    Gifted Subscription: '{name} gifted a Tier {tier} sub to {recipient}.'
+    Gifting Subscriptions: '{name} is gifting {count} Tier {tier} sub to the community. | {name} is gifting {count} Tier {tier} subs to the community.'
+    Raid: '{name} is raiding with {count} viewer. | {name} is raiding with {count} viewers.'
+    New Chatter: '{name} is new here. Say hello!'
+    Watch Streak: '{name} watched {count} stream in a row. | {name} watched {count} streams in a row.'
+    Bits Badge: '{name} earned a new {count} Bits badge!'
+    Announcement: 'Announcement'
+    Anonymous Gifter: 'An anonymous viewer'
+    Timed Out: '{name} was timed out for {duration}.'
+    Banned: '{name} was banned.'
+  First Message: 'First message'
+  Highlighted Message: 'Highlighted message'
+  Redeemed Reward: 'Redeemed {reward}'
+  Redeemed A Reward: 'Redeemed a reward'
+  Close User Card: 'Close profile'
+  Account Created: 'Account created on {date}'
+  Following Since: 'Following since {date}'
+  Subscribed Months: 'Subscribed for {count} month | Subscribed for {count} months'
+  Mention: 'Mention'
+  Open Channel: 'Open channel'
+  Messages In This Chat: 'Messages in this chat'
+  No Messages In This Chat: '{name} hasn''t written in this chat since you opened it.'
+  Emote Suggestions: 'Emote suggestions'
+  Command Suggestions: 'Command suggestions'
+  Commands:
+    Me: 'Send your message in the colour of your name'
+    Color: 'Change the colour of your name, such as /color HotPink or /color #1E90FF'
+  Color Changed: 'Your name colour is now {color}.'
+  Color Failed: 'Could not change your name colour: {error}'
+  Characters Left: '{count} character left | {count} characters left'
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Search emotes
@@ -3574,6 +3658,7 @@ Emote Picker:
   Subscriber Emote: "{name}, for tier {tier} subscribers"
   Follower Emote: "{name}, for followers"
   Search Results: 'Search results'
+  Frequently Used: 'Frequently used'
 Hashtag:
   Load Error: The videos of this hashtag could not be loaded.
 Channels:
@@ -3595,3 +3680,8 @@ Date Picker:
   Next Year: Next year
   Today: Today
   Clear: Clear
+Restart Confirmation:
+  Title: 'Restart OpenTubeX?'
+  Message: 'A download is still running. Restart OpenTubeX anyway? | {count} downloads are still running. Restart OpenTubeX anyway?'
+Video Hidden: Video hidden from search and recommendations
+Video Unhidden: Video shown in search and recommendations again

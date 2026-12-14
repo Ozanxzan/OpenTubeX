@@ -233,7 +233,7 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, ref, shallowRef, useTemplateRef, watch } from 'vue'
+import { computed, ref, shallowRef, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { FtIcon } from '@opentubex/icons'
 
@@ -248,8 +248,8 @@ import ScheduledBackupSettings from './ScheduledBackupSettings.vue'
 
 import store from '../../../store/index'
 import { defaultUpdaterId, NON_TRANSFERABLE_SETTINGS, withSharedSettings } from '../../../store/modules/settings'
-import { migrateLegacySettings } from '../../../helpers/settings-migrations'
-import { clampOverlayScrollTop } from '../../../helpers/overlayScrollbars'
+import { migrateLegacySettings } from '../../../../datastores/settingsMigrations.js'
+import { useScrollClamp } from '../../../composables/useScrollClamp'
 import { startProgressBarOperation } from '../../../helpers/progressBar'
 
 import { MAIN_PROFILE_ID } from '../../../../constants'
@@ -300,6 +300,7 @@ import {
   normalizeSearchSettings,
   parseExportedSearchHistoryEntry,
 } from '../../../../search-history'
+import { isRecord } from '../../../../sharedUtils.js'
 
 defineProps({
   /** Leaves out exports, scheduled backups, and advanced imports, for onboarding */
@@ -364,19 +365,8 @@ const dataItems = computed(() => [{
 }])
 const backupImportContent = useTemplateRef('backupImportContent')
 const takeoutImportContent = useTemplateRef('takeoutImportContent')
-let importContentObserver
-watch([backupImportContent, takeoutImportContent], ([backup, takeout]) => {
-  importContentObserver?.disconnect()
-  const content = (backup ?? takeout)?.closest('.settingsSubpageContent')
-  const viewport = content?.closest('.settingsSubpageScroll')
-  if (!content || !viewport) return
-  const clampScroll = () => clampOverlayScrollTop(viewport, content)
-  importContentObserver = new ResizeObserver(clampScroll)
-  importContentObserver.observe(content)
-  importContentObserver.observe(viewport)
-  clampScroll()
-}, { flush: 'post' })
-onBeforeUnmount(() => importContentObserver?.disconnect())
+const importSubpageContent = () => (backupImportContent.value ?? takeoutImportContent.value)?.closest('.settingsSubpageContent')
+useScrollClamp(() => importSubpageContent()?.closest('.settingsSubpageScroll'), importSubpageContent)
 
 const backupBusy = ref(false)
 const showBackupImport = ref(false)
@@ -879,14 +869,6 @@ function createImportWarnings() {
 }
 
 /**
- * @param {unknown} value
- * @returns {value is Record<string, unknown>}
- */
-function isJsonObject(value) {
-  return value !== null && typeof value === 'object' && !Array.isArray(value)
-}
-
-/**
  * Reads one kind of data from a NewPipe backup ZIP, or shows that the file is none.
  * @param {File} file
  * @param {'subscriptions' | 'history' | 'playlists' | 'searchHistory'} section
@@ -1064,8 +1046,8 @@ function convertOldFreeTubeFormatToNew(oldData) {
  */
 function isSubscriptionCacheFile(records) {
   const feedKeys = ['videosTimestamp', 'liveStreamsTimestamp', 'shortsTimestamp', 'communityPostsTimestamp']
-  return records.some(record => isJsonObject(record) && feedKeys.some(key => Object.hasOwn(record, key))) &&
-    !records.some(record => isJsonObject(record) && Object.hasOwn(record, 'subscriptions'))
+  return records.some(record => isRecord(record) && feedKeys.some(key => Object.hasOwn(record, key))) &&
+    !records.some(record => isRecord(record) && Object.hasOwn(record, 'subscriptions'))
 }
 
 /**
@@ -1074,7 +1056,7 @@ function isSubscriptionCacheFile(records) {
  */
 function importedProfileChannels(subscriptions) {
   if (!Array.isArray(subscriptions)) return null
-  return subscriptions.filter(channel => isJsonObject(channel) && typeof channel.id === 'string' && channel.id !== '')
+  return subscriptions.filter(channel => isRecord(channel) && typeof channel.id === 'string' && channel.id !== '')
 }
 
 /**
@@ -1093,7 +1075,7 @@ async function importFreeTubeSubscriptions(profileRecords) {
   const warn = createImportWarnings()
   const firstEntry = profileRecords[0]
   if (
-    isJsonObject(firstEntry) &&
+    isRecord(firstEntry) &&
     firstEntry.channelId &&
     firstEntry.channelName &&
     firstEntry.channelThumbnail &&
@@ -1130,7 +1112,7 @@ async function importFreeTubeSubscriptions(profileRecords) {
     // however we want to limit the possibility of malicious data being sent
     // to the app, so we'll only grab the data we need here.
 
-    if (!isJsonObject(profileData)) {
+    if (!isRecord(profileData)) {
       warn(t('Settings.Data Settings.Profile object has insufficient data, skipping item'))
       return
     }
@@ -1637,7 +1619,7 @@ async function importFreeTubeWatchHistory(historyRecords) {
     // however we want to limit the possibility of malicious data being sent
     // to the app, so we'll only grab the data we need here.
 
-    if (!isJsonObject(historyData)) {
+    if (!isRecord(historyData)) {
       warn(t('Settings.Data Settings.History object has insufficient data, skipping item'))
       console.error('Invalid history record:', historyData)
       return
@@ -1896,7 +1878,7 @@ async function importExternalPlaylist(playlist, videoKey = video => `${video.vid
 }
 
 async function normalizeImportedPlaylistThumbnail(playlist) {
-  if (!isJsonObject(playlist) || !Object.hasOwn(playlist, 'customThumbnail') || playlist.customThumbnail === '') return
+  if (!isRecord(playlist) || !Object.hasOwn(playlist, 'customThumbnail') || playlist.customThumbnail === '') return
   try {
     playlist.customThumbnail = await normalizePlaylistThumbnail(playlist.customThumbnail)
   } catch (error) {
@@ -1973,7 +1955,7 @@ function parseJsonObject(content) {
   if (!content.trimStart().startsWith('{')) return null
   try {
     const data = JSON.parse(content)
-    return isJsonObject(data) ? data : null
+    return isRecord(data) ? data : null
   } catch {
     return null
   }
@@ -2133,7 +2115,7 @@ async function importPlaylistDatabase(data, scope = getDataScope()) {
     // however we want to limit the possibility of malicious data being sent
     // to the app, so we'll only grab the data we need here.
 
-    if (!isJsonObject(playlistData) || !Array.isArray(playlistData.videos)) {
+    if (!isRecord(playlistData) || !Array.isArray(playlistData.videos)) {
       warn(t('Settings.Data Settings.Playlist insufficient data', { playlist: '' }))
       return
     }
@@ -2148,7 +2130,7 @@ async function importPlaylistDatabase(data, scope = getDataScope()) {
       } else if (key === 'videos') {
         const videoArray = []
         playlistData.videos.forEach((video) => {
-          if (!isJsonObject(video)) {
+          if (!isRecord(video)) {
             return
           }
 
@@ -2579,20 +2561,20 @@ async function importSettings() {
 
   // A database containing one row is also valid JSON. Treat it like the
   // rows of a multi-setting export, not a settings object with _id/value keys.
-  if (isJsonObject(importedSettings) && Object.hasOwn(importedSettings, '_id')) {
+  if (isRecord(importedSettings) && Object.hasOwn(importedSettings, '_id')) {
     rows = [importedSettings]
   }
   if (rows) {
     const warn = createImportWarnings()
     importedSettings = Object.fromEntries(rows.filter((entry) => {
-      if (isJsonObject(entry) && typeof entry._id === 'string' && Object.hasOwn(entry, 'value')) {
+      if (isRecord(entry) && typeof entry._id === 'string' && Object.hasOwn(entry, 'value')) {
         return true
       }
       warn(t('Settings.Data Settings.Setting object has insufficient data, skipping item'))
       return false
     }).map(entry => [entry._id, entry.value]))
   }
-  if (!isJsonObject(importedSettings) || Object.keys(importedSettings).length === 0) {
+  if (!isRecord(importedSettings) || Object.keys(importedSettings).length === 0) {
     showToast({
       message: t('Settings.Data Settings.Unable to read file'),
       icon: ['fas', 'circle-exclamation'],

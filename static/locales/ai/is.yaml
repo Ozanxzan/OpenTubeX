@@ -39,6 +39,8 @@ Close Confirmation:
   Message: Viltu örugglega hætta í OpenTubeX?
   Quit: Hætta
   Never Ask Again: Ekki spyrja aftur
+  Running Downloads Message: 'Niðurhöl enn í gangi: {count}. Ertu viss um að þú viljir hætta í OpenTubeX? | Niðurhöl enn í gangi: {count}. Ertu viss um að þú viljir hætta í OpenTubeX?'
+  Downloads Continue Later: 'Niðurhal heldur áfram þar sem það stöðvaðist þegar OpenTubeX opnast aftur. Beinar upptökur stöðvast og halda því sem þegar hefur verið tekið upp.'
 Close Window Confirmation:
   Title: Loka glugga?
   Message: Í þessum glugga er {count} flipi. Viltu örugglega loka honum? | Í þessum glugga eru {count} flipar. Viltu örugglega loka honum?
@@ -214,6 +216,8 @@ Home Page:
   Empty description: Myndbönd sem þú byrjar á, spilunarlistar sem þú notar, niðurhöl og áminningar birtast hér.
   All sections hidden: Allir hlutar eru faldir
   All sections hidden description: Sérsníddu heimasíðuna til að sýna hluta aftur.
+  Hide subscribed channels: Fela rásir sem þú ert áskrifandi að
+  Hide subscribed channels description: Felur myndskeið frá rásum sem þú ert áskrifandi að, svo nýjar rásir fái meira pláss.
 Subscriptions:
   Refresh Cancel Failed: "Ekki tókst að hætta við endurnýjunina. Reyndu aftur."
   Channel Errors:
@@ -292,6 +296,17 @@ Subscriptions:
     All Feeds Already Followed: Þú fylgir nú þegar öllum straumum í þessari skrá.
     YouTube Channels Skipped: YouTube-rásum var sleppt. Til að gerast áskrifandi að þeim skaltu flytja skrána inn undir Gögn og geymsla.
     Feeds Exported: RSS-straumarnir þínir hafa verið fluttir út.
+    Search Feeds: Leita í straumum
+    No Matching Feeds: Engir straumar passa við leitina þína.
+    Feed Count: '{count} straumur | {count} straumar'
+    Selected Count: '{count} valinn | {count} valdir'
+    Select Feed: Velja {feed}
+    Rename Feed: Endurnefna {feed}
+    Feed Name: Heiti straums
+    Feeds Removed: '{count} straumur fjarlægður. | {count} straumar fjarlægðir.'
+    Sort By:
+      Latest Item Newest: Nýjasta atriði (nýjast)
+      Latest Item Oldest: Nýjasta atriði (elst)
     Podcasts:
       Open: Leita að hlaðvörpum
       Title: Finna hlaðvarp
@@ -636,10 +651,12 @@ Settings:
     Blur Thumbnails: Þoka smámyndir
     Navigation:
       Always Show Navigation Bar: Sýna alltaf leiðsögustikuna þegar hún er neðst
+      Hide Navigation Bar On Scroll: Fela neðri leiðsagnarstikuna þegar skrunað er niður
       Navigation Bar Labels: Merkingar leiðsögustiku þegar hún er neðst
       All Labels: Sýna allar
       Current Page Label: Aðeins núverandi síða
       No Labels: Fela (þétt stika)
+      Floating Navigation Bar: Fljótandi neðri leiðsagnarstika
       Show Active Subscriptions: Sýna virkar áskriftir í hliðarstikunni
       Navigation: Leiðsögn
       Customize Navigation: Sérsníða leiðsögn
@@ -664,6 +681,7 @@ Settings:
       Loading Tabs: Hlaða inn mörgum flipum
       Unloading Tabs: Losa marga flipa úr minni
       Refreshing All Feeds: Endurnýja margar áskriftir
+      Quitting With Running Downloads: 'Hætta eða endurræsa á meðan niðurhöl eru í gangi'
     Remember Tab Navigation History: "Muna feril fram og til baka í flipum"
     New Tab Position:
       New Tab Position: Opna nýja flipa
@@ -1633,6 +1651,7 @@ Settings:
       Paid Promotion Badge: Merki um greidda kynningu
       A-B Repeat: A-B-endurtekning
       Full Screen Video Title: Heiti myndskeiðs í heilum glugga og á öllum skjánum
+      Subscribed Channels: Myndskeið frá áskriftarrásum
     Show Watch Dates: Sýna áhorfsdagsetningar
     Minimum Views in Search Results: Lágmarksáhorf í leitarniðurstöðum
     Level:
@@ -1642,6 +1661,8 @@ Settings:
       Light: "Vægt"
       Strict: "Strangt"
       Custom: "Sérsniðið"
+    Hide Subscribed in Up Next: Fela myndskeið frá áskriftarrásum í Næst í spilun
+    Hide Videos: Falin myndskeið
   Data Settings:
     Backup separate profile data: "Þetta afrit inniheldur einnig gögn {count} aðskilins notandasniðs, sem eru endurheimt í það notandasnið. | Þetta afrit inniheldur einnig gögn {count} aðskilinna notandasniða, sem eru endurheimt í þau notandasnið."
     Subscription cache file: "Þessi skrá geymir aðeins myndskeið úr áskriftunum þínum í skyndiminni, ekki rásirnar. Veldu frekar profiles.db eða útflutning áskrifta."
@@ -1935,6 +1956,24 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Sýna alltaf DeArrow-merki
     Segment Categories: Flokkar búta
+    Segment Categories Description: "Veldu fyrir hverja tegund búta hvort honum sé sleppt sjálfkrafa, spurt fyrst eða hann aðeins merktur á framvindustikunni, og lit hans."
+    Color Palette: "Litaspjald"
+    Color Palettes:
+      Standard: "Staðlað"
+      Everforest Dark: "Everforest dökkt"
+      Everforest Light: "Everforest ljóst"
+      Solarized: "Solarized"
+    Category Descriptions:
+      sponsor: "Greiddar kynningar, greiddar tilvísanir og beinar auglýsingar."
+      self-promotion: "Ógreiddar kynningar, t.d. á varningi höfundar, framlögum eða öðrum rásum."
+      interaction: "Stuttar áminningar um að líka við, gerast áskrifandi eða fylgja í miðju efninu."
+      intro: "Hlutar án efnis, svo sem hlé, kyrrmyndir eða endurteknar hreyfimyndir."
+      outro: "Kreditlistar og lokaspjöld á eftir efninu."
+      recap: "Myndbrot sem sýna hvað kemur síðar í þessu myndskeiði eða endurtaka fyrri þætti í þáttaröð."
+      hook: "Lesnar stiklur fyrir myndskeiðið, kveðjur og kveðjuorð."
+      music offtopic: "Hlutar tónlistarmyndbanda án tónlistar sem enginn annar flokkur nær yfir."
+      filler: "Útúrdúrar og brandarar sem ekki þarf til að fylgja aðalefninu."
+      highlight: "Sá hluti myndskeiðsins sem flestir leita að, í boði sem staður til að hoppa á."
     Enable SponsorBlock Description: "Sleppir kostuðum hlutum, kynningum og öðrum hlutum myndskeiða sem SponsorBlock-samfélagið hefur merkt."
     Enable SponsorBlock Submission Description: "Gerir þér kleift að merkja hluta í spilaranum til að deila þeim með öðrum áhorfendum."
   Return YouTube Dislike Settings:
@@ -1994,6 +2033,8 @@ Settings:
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "auglýsingar, kostendur, sleppa kostun, kynningar, lokakaflar, sjálfskynning"
+      Segment Categories: "sleppa sjálfkrafa, sleppa bútum, litir búta, kynningar, lokakaflar"
+      Color Palette: "litir búta, litaspjald, Catppuccin, Dracula, Everforest, Gruvbox, Solarized"
       UseDeArrowTitles: "smellbeita, villandi titlar, clickbait"
       UseDeArrowThumbnails: "smellbeita, villandi smámyndir, clickbait"
     Return YouTube Dislike Settings:
@@ -2578,6 +2619,8 @@ Video:
   Expires: Rennur út {time}
   Muted Duration: 'Þaggað: {duration}'
   Video Title Unavailable: Titill myndskeiðs er ekki tiltækur
+  Hide Video: Fela myndskeið
+  Unhide Video: Birta myndskeið
 Playlist:
   Jump to Current Video: "Fara í núverandi myndskeið"
   Sort Loading Progress: "Hleð myndskeiðum til röðunar: {loaded} af {total}"
@@ -2966,6 +3009,8 @@ Tooltips:
     Blocked Items: Fela fjarlægir myndskeið, spilunarlista og rásir sem passa við listana hér fyrir neðan. Þoka sýnir þau þokukennd þar til þú birtir þau. Sýna hunsar listana.
     Show Watch Dates: Sýnir undir myndskeiðum sem búið er að horfa á í myndskeiðalistum hvenær þú horfðir síðast á þau.
     Minimum Views in Search Results: "Felur myndskeið með færri áhorfum úr leitarniðurstöðum. Beinar útsendingar, væntanlegar frumsýningar og myndskeið án áhorfsfjölda eru áfram sýnileg."
+    Hide Subscribed in Up Next: Felur myndskeið frá rásum sem þú ert áskrifandi að í Næst í spilun á áhorfssíðunni, þar á meðal tillögur á lokaskjá og í fullum skjá. Sjálfvirk spilun sleppir þeim líka.
+    Hide Videos: Myndskeið sem þú felur úr valmynd þeirra birtast ekki í leitarniðurstöðum, Í umræðunni, Vinsælast og meðmælum. Ferill, spilunarlistarnir þínir og rásasíður sýna þau áfram.
   Subscription Settings:
     Pin Header While Scrolling: "Heldur flipum og hópum Áskriftasíðunnar efst á meðan þú skrunar. Í símum hverfa þeir þegar þú skrunar niður."
     Refresh These Feeds Together: "Þegar þú uppfærir eina af merktu veitunum eru hinar merktu veiturnar uppfærðar strax á eftir. Sjálfvirkar uppfærslur fylgja áfram tímabili hverrar veitu."
@@ -3364,6 +3409,8 @@ Storage Startup Error:
   Message: "Losaðu geymslupláss í tækinu og reyndu aftur. Samstilling er í bið þar til gögnin þín hafa verið hlaðin."
   Web Message: "Ef OpenTubeX er opið í öðrum flipa skaltu loka honum og reyna aftur."
   Insecure Web Message: "OpenTubeX getur aðeins vistað gögnin þín þegar það er opnað yfir HTTPS eða á localhost. Opnaðu þetta vistfang frekar með https://."
+  Unavailable Web Message: "Vafrinn getur ekki opnað geymslu sína fyrir þetta vefsvæði. Hrun eða rafmagnsleysi getur hafa skemmt hana, eða vafrinn lokar kannski á gögn vefsvæða hér. Ef þú hreinsar gögn þessa vefsvæðis í vafranum lagast skemmd geymsla, en safninu sem er vistað í þessum vafra er eytt. Ef þú átt öryggisafrit eða notar samstillingu skaltu endurheimta safnið þaðan á eftir."
+  Details: "Nánar"
   Retry: "Reyna aftur"
   In Use Title: "OpenTubeX er opið í öðrum flipa"
   In Use Message: "Aðeins er hægt að nota OpenTubeX í einum flipa í einu. Ef þú notar það hér lokast það í hinum flipanum."
@@ -3441,6 +3488,7 @@ Subscription Groups:
   Groups: Hópar
   All: Allt
   New Group: Nýr hópur
+  Add to Group: Bæta í hóp
   Edit Group: Breyta hópi
   Group Name: Heiti hóps
   Create: Búa til
@@ -3726,6 +3774,40 @@ Twitch Chat:
   Sent In: "Sent í spjalli {name}"
   Message Deleted: "Stjórnandi eyddi skilaboðunum"
   Chat Cleared: "Stjórnandi hreinsaði spjallið."
+  Notices:
+    Subscribed: "{name} gerðist áskrifandi á stigi {tier}."
+    Subscribed With Prime: "{name} gerðist áskrifandi með Prime."
+    Subscription Months: "Hefur verið áskrifandi í {count} mánuð. | Hefur verið áskrifandi í {count} mánuði."
+    Gifted Subscription: "{name} gaf {recipient} áskrift á stigi {tier}."
+    Gifting Subscriptions: "{name} gefur samfélaginu {count} áskrift á stigi {tier}. | {name} gefur samfélaginu {count} áskriftir á stigi {tier}."
+    Raid: "{name} gerir árás með {count} áhorfanda. | {name} gerir árás með {count} áhorfendum."
+    New Chatter: "{name} spjallar hér í fyrsta sinn. Segðu hæ!"
+    Watch Streak: "{name} horfði á {count} streymi í röð. | {name} horfði á {count} streymi í röð."
+    Bits Badge: "{name} vann sér inn nýtt {count} Bits-merki!"
+    Announcement: "Tilkynning"
+    Anonymous Gifter: "Nafnlaus áhorfandi"
+    Timed Out: "{name} fékk tímabundið bann í {duration}."
+    Banned: "{name} fékk bann."
+  First Message: "Fyrstu skilaboð"
+  Highlighted Message: "Auðkennd skilaboð"
+  Redeemed Reward: "Innleysti {reward}"
+  Redeemed A Reward: "Innleysti verðlaun"
+  Close User Card: "Loka prófíl"
+  Account Created: "Aðgangur stofnaður {date}"
+  Following Since: "Fylgir síðan {date}"
+  Subscribed Months: "Áskrifandi í {count} mánuð | Áskrifandi í {count} mánuði"
+  Mention: "Nefna"
+  Open Channel: "Opna rás"
+  Messages In This Chat: "Skilaboð í þessu spjalli"
+  No Messages In This Chat: "{name} hefur ekki skrifað í þetta spjall síðan þú opnaðir það."
+  Emote Suggestions: "Tillögur að tjáknmyndum"
+  Command Suggestions: "Tillögur að skipunum"
+  Commands:
+    Me: "Senda skilaboðin í lit nafnsins þíns"
+    Color: "Breyta lit nafnsins þíns, t.d. /color HotPink eða /color #1E90FF"
+  Color Changed: "Nafnið þitt er nú í litnum {color}."
+  Color Failed: "Ekki tókst að breyta lit nafnsins þíns: {error}"
+  Characters Left: "{count} stafur eftir | {count} stafir eftir"
 Emote Picker:
   Emotes: Tjáknmyndir
   Search Emotes: Leita í tjáknmyndum
@@ -3733,6 +3815,7 @@ Emote Picker:
   Subscriber Emote: "{name}, fyrir áskrifendur á stigi {tier}"
   Follower Emote: "{name}, fyrir fylgjendur"
   Search Results: 'Leitarniðurstöður'
+  Frequently Used: "Oft notaðar"
 Hashtag:
   Load Error: Ekki tókst að hlaða inn myndskeiðum þessa myllumerkis.
 Date Picker:
@@ -3743,3 +3826,8 @@ Date Picker:
   Next Year: Næsta ár
   Today: Í dag
   Clear: Hreinsa
+Restart Confirmation:
+  Title: 'Endurræsa OpenTubeX?'
+  Message: 'Niðurhöl enn í gangi: {count}. Endurræsa OpenTubeX samt? | Niðurhöl enn í gangi: {count}. Endurræsa OpenTubeX samt?'
+Video Hidden: Myndskeið falið í leit og meðmælum
+Video Unhidden: Myndskeið birtist aftur í leit og meðmælum

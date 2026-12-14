@@ -39,6 +39,8 @@ Close Confirmation:
   Message: Er du sikker på, at du vil afslutte OpenTubeX?
   Quit: Afslut
   Never Ask Again: Spørg ikke igen
+  Running Downloads Message: 'En download kører stadig. Er du sikker på, at du vil afslutte OpenTubeX? | Downloads, der stadig kører: {count}. Er du sikker på, at du vil afslutte OpenTubeX?'
+  Downloads Continue Later: 'Downloads fortsætter, hvor de stoppede, når OpenTubeX åbnes igen. Liveoptagelser stopper og beholder det, de har optaget.'
 Close Window Confirmation:
   Title: Luk vinduet?
   Message: Dette vindue indeholder {count} faner. Er du sikker på, at du vil lukke det?
@@ -216,6 +218,8 @@ Home Page:
   Empty description: Videoer, du starter, playlister, du bruger, downloads og påmindelser vises her.
   All sections hidden: Alle sektioner er skjult
   All sections hidden description: Tilpas startsiden for at vise en sektion igen.
+  Hide subscribed channels: Skjul abonnerede kanaler
+  Hide subscribed channels description: Skjuler videoer fra kanaler, du abonnerer på, så nye kanaler får mere plads.
 Subscriptions:
   Refresh Cancel Failed: "Opdateringen kunne ikke annulleres. Prøv igen."
   Channel Errors:
@@ -296,6 +300,17 @@ Subscriptions:
     All Feeds Already Followed: Du følger allerede alle feeds i denne fil.
     YouTube Channels Skipped: YouTube-kanaler blev sprunget over. Importér filen under Data og lager for at abonnere på dem.
     Feeds Exported: Dine RSS-feeds er blevet eksporteret.
+    Search Feeds: Søg i feeds
+    No Matching Feeds: Ingen feeds matcher din søgning.
+    Feed Count: 1 feed | {count} feeds
+    Selected Count: '{count} valgt | {count} valgt'
+    Select Feed: Vælg {feed}
+    Rename Feed: Omdøb {feed}
+    Feed Name: Feednavn
+    Feeds Removed: 1 feed fjernet. | {count} feeds fjernet.
+    Sort By:
+      Latest Item Newest: Seneste element (nyeste)
+      Latest Item Oldest: Seneste element (ældste)
     Podcasts:
       Open: Søg efter podcasts
       Title: Find en podcast
@@ -647,10 +662,12 @@ Settings:
     Blur Thumbnails: Slør miniaturebilleder
     Navigation:
       Always Show Navigation Bar: Vis altid navigationslinjen, når den er nederst
+      Hide Navigation Bar On Scroll: Skjul nederste navigationslinje ved rulning nedad
       Navigation Bar Labels: Navigationslinjens etiketter, når den er nederst
       All Labels: Vis alle
       Current Page Label: Kun aktuel side
       No Labels: Skjul (kompakt linje)
+      Floating Navigation Bar: Svævende nederste navigationslinje
       Show Active Subscriptions: Vis aktive abonnementer i sidepanelet
       Navigation: Navigation
       Customize Navigation: Tilpas navigation
@@ -675,6 +692,7 @@ Settings:
       Loading Tabs: Flere faner indlæses
       Unloading Tabs: Flere faner frigøres
       Refreshing All Feeds: Mange abonnementer opdateres
+      Quitting With Running Downloads: 'Afslutning eller genstart, mens downloads kører'
     Remember Tab Navigation History: "Husk fanernes tilbage- og frem-historik"
     New Tab Position:
       New Tab Position: Åbn nye faner
@@ -1659,6 +1677,7 @@ Settings:
       Paid Promotion Badge: Mærkat for betalt promovering
       A-B Repeat: A-B-gentagelse
       Full Screen Video Title: Videotitel i helt vindue og fuld skærm
+      Subscribed Channels: Videoer fra abonnerede kanaler
     Show Watch Dates: Vis visningsdatoer
     Minimum Views in Search Results: Mindste antal visninger i søgeresultater
     Level:
@@ -1668,6 +1687,8 @@ Settings:
       Light: "Let"
       Strict: "Streng"
       Custom: "Brugerdefineret"
+    Hide Subscribed in Up Next: Skjul videoer fra abonnerede kanaler i Næste
+    Hide Videos: Skjulte videoer
   Data Settings:
     Backup separate profile data: "Denne sikkerhedskopi indeholder også data fra {count} adskilt profil, som gendannes i den profil. | Denne sikkerhedskopi indeholder også data fra {count} adskilte profiler, som gendannes i de profiler."
     Subscription cache file: "Denne fil gemmer kun videoerne fra dine abonnementer i cachen, ikke kanalerne. Vælg profiles.db eller en eksport af abonnementer i stedet."
@@ -1978,6 +1999,24 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Vis altid DeArrow-mærke
     Segment Categories: Segmentkategorier
+    Segment Categories Description: "Vælg for hver slags segment, om det skal springes over automatisk, om du skal spørges først, eller om det kun skal markeres i statuslinjen, samt dets farve."
+    Color Palette: "Farvepalet"
+    Color Palettes:
+      Standard: "Standard"
+      Everforest Dark: "Everforest Mørk"
+      Everforest Light: "Everforest Lys"
+      Solarized: "Solarized"
+    Category Descriptions:
+      sponsor: "Betalte promoveringer, betalte henvisninger og direkte reklamer."
+      self-promotion: "Ubetalte promoveringer, f.eks. for skaberens merchandise, donationer eller andre kanaler."
+      interaction: "Korte påmindelser om at like, abonnere eller følge midt i indholdet."
+      intro: "Dele uden indhold, såsom pauser, stillbilleder eller gentagne animationer."
+      outro: "Rulletekster og slutkort efter indholdet."
+      recap: "Klip, der viser, hvad der kommer senere i denne video, eller gentager tidligere afsnit af en serie."
+      hook: "Fortalte teasere til videoen, hilsner og farveller."
+      music offtopic: "Dele af musikvideoer uden musik, som ingen anden kategori dækker."
+      filler: "Sidespor og vittigheder, der ikke er nødvendige for at følge hovedindholdet."
+      highlight: "Den del af videoen, som de fleste leder efter, tilbudt som et sted at springe til."
     Enable SponsorBlock Description: "Springer sponsorsegmenter, introer og andre dele af videoer over, som SponsorBlock-fællesskabet har markeret."
     Enable SponsorBlock Submission Description: "Lader dig markere segmenter i afspilleren for at dele dem med andre seere."
   Return YouTube Dislike Settings:
@@ -2043,6 +2082,8 @@ Settings:
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "reklamer, sponsorer, spring sponsorer over, intro, outro, selvpromovering"
+      Segment Categories: "spring over automatisk, spring segmenter over, segmentfarver, intro, outro"
+      Color Palette: "segmentfarver, farvepalet, Catppuccin, Dracula, Everforest, Gruvbox, Solarized"
       UseDeArrowTitles: "clickbait, vildledende titler"
       UseDeArrowThumbnails: "clickbait, vildledende miniaturebilleder, thumbnails"
     Return YouTube Dislike Settings:
@@ -2645,6 +2686,8 @@ Video:
   Expires: Udløber {time}
   Muted Duration: 'Uden lyd: {duration}'
   Video Title Unavailable: Videotitlen er ikke tilgængelig
+  Hide Video: Skjul video
+  Unhide Video: Vis video
 Playlist:
   Jump to Current Video: "Gå til den aktuelle video"
   Sort Loading Progress: "Indlæser videoer til sortering: {loaded} af {total}"
@@ -3040,6 +3083,8 @@ Tooltips:
     Hide Videos on Watch: Skjuler sete videoer fra fanerne Videoer, Shorts og Live på abonnements- og kanalsiderne. Dette påvirker ikke fanen Start på kanalsider
     Show Watch Dates: Viser under sete videoer i videolister, hvornår du sidst så dem.
     Minimum Views in Search Results: "Skjuler videoer med færre visninger fra søgeresultaterne. Livestreams, kommende premierer og videoer uden antal visninger forbliver synlige."
+    Hide Subscribed in Up Next: Skjuler videoer fra kanaler, du abonnerer på, i Næste på afspilningssiden, også anbefalinger på slutskærmen og i fuld skærm. Automatisk afspilning springer dem også over.
+    Hide Videos: Videoer, du skjuler via deres menu, vises ikke i søgeresultater, Hot lige nu, Mest populære og anbefalinger. Historik, dine playlister og kanalsider viser dem stadig.
   Subscription Settings:
     Pin Header While Scrolling: "Holder fanerne og grupperne på siden Abonnementer øverst, mens du ruller. På telefoner skjules de, når du ruller ned."
     Refresh These Feeds Together: "Når du opdaterer et af de markerede feeds, opdateres de andre markerede feeds lige efter. Automatiske opdateringer følger stadig hvert feeds eget interval."
@@ -3450,6 +3495,8 @@ Storage Startup Error:
   Message: "Frigør lagerplads på enheden, og prøv igen. Synkronisering er sat på pause, indtil dine data er indlæst."
   Web Message: "Hvis OpenTubeX er åben i en anden fane, så luk den og prøv igen."
   Insecure Web Message: "OpenTubeX kan kun gemme dine data, når den åbnes via HTTPS eller på localhost. Åbn i stedet denne adresse med https://."
+  Unavailable Web Message: "Din browser kan ikke åbne sit lager for dette websted. Et nedbrud eller strømsvigt kan have beskadiget det, eller browseren blokerer måske webstedsdata her. Hvis du rydder dette websteds data i din browser, repareres beskadiget lager, men biblioteket, der er gemt i denne browser, slettes. Hvis du har en sikkerhedskopi eller bruger synkronisering, kan du gendanne biblioteket derfra bagefter."
+  Details: "Detaljer"
   Retry: "Prøv igen"
   In Use Title: "OpenTubeX er åben i en anden fane"
   In Use Message: "OpenTubeX kan kun bruges i én fane ad gangen. Hvis du bruger det her, lukkes det i den anden fane."
@@ -3522,6 +3569,7 @@ Subscription Groups:
   Groups: Grupper
   All: Alle
   New Group: Ny gruppe
+  Add to Group: Føj til gruppe
   Edit Group: Rediger gruppe
   Group Name: Gruppenavn
   Create: Opret
@@ -3807,6 +3855,40 @@ Twitch Chat:
   Sent In: "Sendt i {name}s chat"
   Message Deleted: "Besked slettet af en moderator"
   Chat Cleared: "En moderator har ryddet chatten."
+  Notices:
+    Subscribed: '{name} abonnerede på niveau {tier}.'
+    Subscribed With Prime: '{name} abonnerede med Prime.'
+    Subscription Months: 'Har abonneret i {count} måneder.'
+    Gifted Subscription: '{name} gav et niveau {tier}-abonnement til {recipient}.'
+    Gifting Subscriptions: '{name} giver {count} niveau {tier}-abonnement til fællesskabet. | {name} giver {count} niveau {tier}-abonnementer til fællesskabet.'
+    Raid: '{name} raider med {count} seer. | {name} raider med {count} seere.'
+    New Chatter: '{name} er ny her. Sig hej!'
+    Watch Streak: '{name} har set {count} stream i træk. | {name} har set {count} streams i træk.'
+    Bits Badge: '{name} har optjent et nyt {count} Bits-badge!'
+    Announcement: 'Meddelelse'
+    Anonymous Gifter: 'En anonym seer'
+    Timed Out: '{name} fik timeout i {duration}.'
+    Banned: '{name} blev udelukket.'
+  First Message: 'Første besked'
+  Highlighted Message: 'Fremhævet besked'
+  Redeemed Reward: 'Indløste {reward}'
+  Redeemed A Reward: 'Indløste en belønning'
+  Close User Card: 'Luk profil'
+  Account Created: 'Konto oprettet den {date}'
+  Following Since: 'Følger siden {date}'
+  Subscribed Months: 'Abonneret i {count} måned | Abonneret i {count} måneder'
+  Mention: 'Nævn'
+  Open Channel: 'Åbn kanal'
+  Messages In This Chat: 'Beskeder i denne chat'
+  No Messages In This Chat: '{name} har ikke skrevet i denne chat, siden du åbnede den.'
+  Emote Suggestions: 'Emote-forslag'
+  Command Suggestions: 'Kommandoforslag'
+  Commands:
+    Me: 'Send din besked i farven på dit navn'
+    Color: 'Skift farven på dit navn, f.eks. /color HotPink eller /color #1E90FF'
+  Color Changed: 'Dit navn har nu farven {color}.'
+  Color Failed: 'Kunne ikke ændre farven på dit navn: {error}'
+  Characters Left: '{count} tegn tilbage | {count} tegn tilbage'
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Søg i emotes
@@ -3814,6 +3896,7 @@ Emote Picker:
   Subscriber Emote: "{name}, til abonnenter på niveau {tier}"
   Follower Emote: "{name}, til følgere"
   Search Results: 'Søgeresultater'
+  Frequently Used: 'Ofte brugt'
 Hashtag:
   Load Error: Videoerne med dette hashtag kunne ikke indlæses.
 Date Picker:
@@ -3824,3 +3907,8 @@ Date Picker:
   Next Year: Næste år
   Today: I dag
   Clear: Ryd
+Restart Confirmation:
+  Title: 'Genstart OpenTubeX?'
+  Message: 'En download kører stadig. Genstart OpenTubeX alligevel? | Downloads, der stadig kører: {count}. Genstart OpenTubeX alligevel?'
+Video Hidden: Video skjult fra søgning og anbefalinger
+Video Unhidden: Video vises igen i søgning og anbefalinger

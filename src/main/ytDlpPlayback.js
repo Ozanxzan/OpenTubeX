@@ -1,5 +1,5 @@
 import { historyRepairYtDlpArguments, historyRepairYtDlpError } from '../historyRepair'
-import { ID_REGEX, YT_DLP_UTF8_OUTPUT_ARGUMENTS, extractWithRateLimitFallback, isRateLimitedExtraction, playbackClientArguments, playbackImpersonationArguments, playbackSubtitleArguments, jsRuntimeArguments, ytDlpMediaInput } from '../ytDlpArguments'
+import { YT_DLP_UTF8_OUTPUT_ARGUMENTS, extractWithRateLimitFallback, isRateLimitedExtraction, playbackClientArguments, playbackImpersonationArguments, playbackSubtitleArguments, jsRuntimeArguments, ytDlpMediaInput } from '../ytDlpArguments'
 import { EXTERNAL_PLAYBACK_FORMAT_SELECTOR, PLAYBACK_INFO_OUTPUT_TEMPLATE, PLAYBACK_INFO_WITH_COOKIES_OUTPUT_TEMPLATE, parseYtDlpPlaybackInfo, toFiniteNumber, toNonEmptyString, mapPlaybackFormat, mapPlaybackCaptions, getOriginalAudioLanguage, mapExternalPlaybackMetadata, getExternalStreamRequests, toReusableStreamRequests } from '../ytDlpMetadata'
 import { getCreatorUrl, resolveYtDlpCreatorAvatarUrl } from './ytDlpCreatorAvatar'
 import { execFile } from 'node:child_process'
@@ -9,7 +9,6 @@ import { join } from 'node:path'
 import { promisify } from 'node:util'
 import { app, net } from 'electron'
 import { settings } from '../datastores/handlers/base'
-import { isTrustedSender } from './ipc'
 import { buildYtDlpStoryboardVtt } from './ytDlpStoryboard'
 import { downloadYtDlpSubtitle } from './ytDlpSubtitle'
 import { isYouTubeSubtitleUrl } from '../youtubeSubtitle'
@@ -18,6 +17,7 @@ import { downloadManagedYtDlp, getYtDlpVersion, pushProxyArgument, resolveExecut
 import { registerExternalStreamCookies, registerExternalStreamHeaders } from './ytDlpExternalStreams'
 import { withYtDlpCookies } from './ytDlpCookieFile'
 import { usesYtDlpCookiesFor } from '../ytDlpCookieUses'
+import { isVideoId } from '../sharedUtils'
 
 const execFileAsync = promisify(execFile)
 
@@ -183,7 +183,7 @@ const subtitleRequests = new Map()
  * @returns {Promise<string | { error: string } | null>}
  */
 export async function handleYtDlpGetSubtitle(event, url) {
-  if (!isTrustedSender(event) || !isYouTubeSubtitleUrl(url)) return null
+  if (!isYouTubeSubtitleUrl(url)) return null
 
   if (!usesYtDlpCookiesFor((await settings._findOne('ytDlpCookieUses'))?.value, 'subtitles')) return null
 
@@ -232,9 +232,6 @@ export async function handleYtDlpGetPlaybackInfo(
   liveFromStart = false,
   preferHls = false
 ) {
-  if (!isTrustedSender(event)) {
-    return null
-  }
   // Taken before any setup awaits, which the renderer can exit during.
   const signal = senderSignal(event.sender)
 
@@ -274,7 +271,7 @@ async function getPlaybackInfo(event, signal, videoId, useAuthentication, includ
     return null
   }
 
-  const isYouTubeVideo = ID_REGEX.test(videoId)
+  const isYouTubeVideo = isVideoId(videoId)
   let mediaUrl = `https://www.youtube.com/watch?v=${videoId}`
   if (!isYouTubeVideo) {
     try {
@@ -482,7 +479,6 @@ function isOptionalString(value) {
  */
 export function handleYtDlpRegisterStreamRequests(event, requests) {
   if (
-    !isTrustedSender(event) ||
     !Array.isArray(requests) ||
     requests.length > MAX_STREAM_REQUESTS ||
     !requests.every(request => request !== null && typeof request === 'object' &&
@@ -501,12 +497,11 @@ export function handleYtDlpRegisterStreamRequests(event, requests) {
 const historyMetadataRequests = new Map()
 
 export function handleYtDlpCancelHistoryRepair(event) {
-  if (!isTrustedSender(event)) return
   for (const controller of historyMetadataRequests.get(event.sender.id) ?? []) controller.abort()
 }
 
 export async function handleYtDlpGetHistoryMetadata(event, videoId) {
-  if (!isTrustedSender(event) || typeof videoId !== 'string' || !ID_REGEX.test(videoId)) return null
+  if (!isVideoId(videoId)) return null
   const closed = senderSignal(event.sender)
   const senderId = event.sender.id
   const controller = new AbortController()
@@ -541,7 +536,6 @@ export async function handleYtDlpGetHistoryMetadata(event, videoId) {
 }
 
 export async function handleYtDlpSearch(event, query, params, page) {
-  if (!isTrustedSender(event)) return null
   const closed = senderSignal(event.sender)
   try {
     const args = buildYtDlpSearchArguments(query, params, page)
@@ -592,11 +586,7 @@ export async function handleYtDlpSearch(event, query, params, page) {
  * @returns {Promise<YtDlpRecommendation[] | { error: string } | null>}
  */
 export async function handleYtDlpGetRecommendations(event, currentVideoId) {
-  if (!isTrustedSender(event)) {
-    return null
-  }
-
-  if (typeof currentVideoId !== 'string' || !ID_REGEX.test(currentVideoId)) {
+  if (!isVideoId(currentVideoId)) {
     return null
   }
   const closed = senderSignal(event.sender)
@@ -656,7 +646,7 @@ export async function handleYtDlpGetRecommendations(event, currentVideoId) {
 
     const videoId = toNonEmptyString(rawEntry.id)
     const title = toNonEmptyString(rawEntry.title)
-    if (videoId === null || !ID_REGEX.test(videoId) || videoId === currentVideoId || title === null) return []
+    if (videoId === null || !isVideoId(videoId) || videoId === currentVideoId || title === null) return []
 
     const duration = toFiniteNumber(rawEntry.duration)
     const timestamp = toFiniteNumber(rawEntry.timestamp)

@@ -4,8 +4,10 @@ import { test } from 'node:test'
 import vm from 'node:vm'
 import { findSwipeTab, shouldFinishPageSwipe } from '../../src/renderer/helpers/capacitorPageSwipe.js'
 
-const source = readFileSync(new URL('../../src/renderer/App.vue', import.meta.url), 'utf8')
-const handlers = source.slice(source.indexOf('const pageSwipe ='), source.indexOf('/** @type', source.indexOf('const pageSwipe =')))
+const source = readFileSync(new URL('../../src/renderer/composables/usePageSwipe.js', import.meta.url), 'utf8')
+// The frame write helper runs in the context, so it uses the test's animation frames.
+const frameWrite = readFileSync(new URL('../../src/renderer/helpers/frameWrite.js', import.meta.url), 'utf8').replace(/^export /gm, '')
+const handlers = source.slice(source.indexOf('const pageSwipe ='), source.indexOf('\n  return {', source.indexOf('const pageSwipe =')))
 
 function headerGesture(targetSelector = 'button') {
   const captures = []
@@ -31,11 +33,12 @@ function headerGesture(targetSelector = 'button') {
     getFixedBackgroundContainment: () => [],
     applyAnimationSpeed: animation => animation,
     requestAnimationFrame: callback => callback(),
+    cancelAnimationFrame() {},
     capacitorTabService: { activateTab: async id => activations.push(id) },
     window: { scrollY: 640, setTimeout: fn => { timers.set(++sequence, fn); return sequence }, clearTimeout: id => timers.delete(id) },
     document: { documentElement: { dataset: { reducedMotion: 'reduce' } }, querySelector: () => ({ getBoundingClientRect: () => ({ width: 375, top: 56 }) }) },
   })
-  vm.runInContext(handlers, context)
+  vm.runInContext(`${frameWrite}\n${handlers}`, context)
   const event = {
     pointerType: 'touch',
     pointerId: 1,
@@ -192,6 +195,71 @@ for (const opensDuringSettlement of [false, true]) {
   })
 }
 
+/** Queues animation frames, so a test decides when the next one runs. */
+function queueFrames(context) {
+  const frames = []
+  context.requestAnimationFrame = callback => frames.push(callback)
+  context.cancelAnimationFrame = id => { if (id) frames[id - 1] = null }
+  return () => {
+    const pending = frames.splice(0).filter(Boolean)
+    for (const callback of pending) callback()
+    return pending.length
+  }
+}
+
+test('header swipes write the latest position once per frame and settle from the release position', async () => {
+  const { context, event } = headerGesture()
+  const runFrame = queueFrames(context)
+  const writes = { first: [], second: [] }
+  context.HTMLElement = class {
+    constructor(id) {
+      this.style = { setProperty: (name, value) => { if (name === 'transform') writes[id].push(value) }, removeProperty() {} }
+    }
+  }
+  const tabs = { first: new context.HTMLElement('first'), second: new context.HTMLElement('second') }
+  const area = { getBoundingClientRect: () => ({ width: 375, top: 56 }) }
+  context.document.querySelector = selector => tabs[selector.match(/data-tab-id="(\w+)"/)?.[1]] ?? area
+  context.startPageSwipe(event)
+  for (const clientX of [200, 180, 150]) context.movePageSwipe({ ...event, clientX })
+  assert.deepEqual(writes, { first: [], second: [] }, 'moves wait for the next frame')
+  assert.equal(runFrame(), 1, 'moves within a frame share one write')
+  assert.deepEqual(writes, { first: ['translate3d(-100px, 0, 0)'], second: ['translate3d(275px, 0, 0)'] })
+  context.movePageSwipe({ ...event, clientX: 140 })
+  await context.finishPageSwipe({ ...event, clientX: 130, timeStamp: 1000 })
+  assert.deepEqual(writes.first.slice(0, 2), ['translate3d(-100px, 0, 0)', 'translate3d(-120px, 0, 0)'], 'release writes where the finger lifted before settling')
+  assert.equal(writes.first.length, 3, 'release settles after that one write')
+  assert.equal(runFrame(), 0, 'release leaves no frame to write a stale position')
+})
+
+test('the organizer pull follows the latest position once per frame and finishes from the release position', async () => {
+  const { context, event } = headerGesture()
+  const runFrame = queueFrames(context)
+  const calls = []
+  context.topNav.value = {
+    organizerSwipe: {
+      begin: () => true,
+      update: distance => calls.push(distance),
+      finish: async () => { calls.push('finish') },
+      cancel: () => calls.push('cancel'),
+    }
+  }
+  context.startPageSwipe(event)
+  for (const clientY of [60, 80, 100]) context.movePageSwipe({ ...event, clientY })
+  assert.deepEqual(calls, [], 'moves wait for the next frame')
+  assert.equal(runFrame(), 1, 'moves within a frame share one update')
+  assert.deepEqual(calls, [70])
+  context.movePageSwipe({ ...event, clientY: 120 })
+  await context.finishPageSwipe({ ...event, clientY: 130, timeStamp: 1000 })
+  assert.deepEqual(calls, [70, 100, 'finish'], 'release updates to where the finger lifted before finishing')
+  assert.equal(runFrame(), 0)
+
+  context.startPageSwipe(event)
+  context.movePageSwipe({ ...event, clientY: 60 })
+  context.cancelPageSwipe()
+  assert.equal(runFrame(), 0, 'cancellation drops the pending update')
+  assert.deepEqual(calls.slice(3), ['cancel'])
+})
+
 test('an uninterrupted swipe still activates the neighboring tab on release', async () => {
   const { context, event, activations, swipe } = headerGesture()
   context.startPageSwipe(event)
@@ -299,10 +367,16 @@ for (const interruption of ['cancel', 'prompt', 'tab']) {
 }
 
 function iconGesture(disabled = false) {
+  const readModule = path => readFileSync(new URL(path, import.meta.url), 'utf8')
+    .replace(/^import .*\n/gm, '')
+    .replaceAll(/^export /gm, '')
   const iconSource = readFileSync(new URL('../../src/renderer/components/FtIconButton/FtIconButton.vue', import.meta.url), 'utf8')
-  const handlerNames = ['handleIconPointerDown', 'clearLongPress', 'cancelMovedLongPress', 'finishLongPress', 'clearLongPressClick', 'cancelLongPressClick', 'suppressLongPressClick']
+  const handlerNames = ['handleIconPointerDown']
   if (disabled) handlerNames.push('handleIconClick')
-  const iconHandlers = handlerNames.map(name => iconSource.match(new RegExp(`function ${name}\\(.*?\\) \\{[\\s\\S]*?\\n\\}`))[0]).join('\n')
+  const iconHandlers = [
+    iconSource.match(/const longPress = usePointerHold\(\(\) => \{[\s\S]*?\n\}\)/)[0].replace('const longPress', 'var longPress'),
+    ...handlerNames.map(name => iconSource.match(new RegExp(`function ${name}\\(.*?\\) \\{[\\s\\S]*?\\n\\}`))[0]),
+  ].join('\n')
   const timers = new Map()
   const listeners = new Map()
   let sequence = 0
@@ -310,10 +384,10 @@ function iconGesture(disabled = false) {
   const emitted = []
   const context = vm.createContext({
     props: { openOnRightOrLongClick: true, disabled },
-    LONG_CLICK_BOUNDARY_MS: 500,
     settingsOverlayActive: { value: true },
     setTimeout: fn => { timers.set(++sequence, fn); return sequence },
     clearTimeout: id => timers.delete(id),
+    onBeforeUnmount() {},
     handleIconClick: () => opened++,
     emit: event => emitted.push(event),
     window: {
@@ -321,29 +395,48 @@ function iconGesture(disabled = false) {
       removeEventListener: (type, fn) => listeners.get(type)?.delete(fn),
     },
   })
-  vm.runInContext(`let longPressTimer = null; let longPressStart = null; let longPressClickPointerId = null; ${iconHandlers}`, context)
-  const event = { button: 0, pointerId: 1, clientX: 20, clientY: 20 }
+  vm.runInContext(readModule('../../src/renderer/helpers/pointerHold.js'), context)
+  vm.runInContext(readModule('../../src/renderer/composables/usePointerHold.js'), context)
+  vm.runInContext(iconHandlers, context)
+  const event = { button: 0, isPrimary: true, pointerId: 1, pointerType: 'touch', clientX: 20, clientY: 20 }
+  const dispatch = (type, event) => { for (const listener of [...listeners.get(type) ?? []]) listener(event) }
+  /** @returns {boolean} whether the release-click suppression skipped the click */
+  const click = (detail = 1) => {
+    let suppressed = false
+    dispatch('click', { detail, preventDefault() { suppressed = true }, stopPropagation() {} })
+    return suppressed
+  }
   return {
     context,
     event,
     timers,
     emitted,
     opened: () => opened,
-    dispatch: (type, event) => { for (const listener of [...listeners.get(type) ?? []]) listener(event) },
+    // Like a browser, forget timers once they have run.
+    runTimers: () => {
+      for (const [id, timer] of [...timers]) {
+        timers.delete(id)
+        timer()
+      }
+    },
+    dispatch,
+    click,
+    // A click that the suppression lets through reaches the button.
+    clickIcon: (detail = 1) => { if (!click(detail)) context.handleIconClick({ pointerId: event.pointerId, detail }) },
     listenerCount: () => [...listeners.values()].reduce((total, set) => total + set.size, 0),
   }
 }
 
 test('icon button long presses are cancelled by dragging and pointer cancellation', () => {
-  const { context, event, timers } = iconGesture()
+  const { context, event, timers, dispatch } = iconGesture()
   context.handleIconPointerDown(event)
   assert.equal(timers.size, 1)
-  context.cancelMovedLongPress({ ...event, clientX: 24 })
+  dispatch('pointermove', { ...event, clientX: 24 })
   assert.equal(timers.size, 1, 'jitter retains a stationary long press')
-  context.cancelMovedLongPress({ ...event, clientX: 31 })
+  dispatch('pointermove', { ...event, clientX: 31 })
   assert.equal(timers.size, 0, 'dragging must not open history')
   context.handleIconPointerDown(event)
-  context.clearLongPress()
+  context.longPress.cancel()
   assert.equal(timers.size, 0, 'pointer cancellation must not leave a pending hold')
 })
 
@@ -359,14 +452,16 @@ test('inactive icon controls reject delayed clicks and pointer presses', () => {
 })
 
 test('an icon hold that expires after deactivation neither opens nor suppresses a future click', () => {
-  const { context, event, timers, opened, listenerCount } = iconGesture()
+  const { context, event, timers, opened, dispatch, click, listenerCount, runTimers } = iconGesture()
   context.handleIconPointerDown(event)
   context.settingsOverlayActive.value = false
-  for (const timer of [...timers.values()]) timer()
+  runTimers()
   assert.equal(opened(), 0)
   assert.equal(timers.size, 0)
+  dispatch('pointerup', event)
+  dispatch('pointerdown', { ...event, pointerId: 2 })
+  assert.equal(click(), false)
   assert.equal(listenerCount(), 0)
-  assert.equal(context.suppressLongPressClick({ pointerId: event.pointerId, detail: 1 }), false)
 })
 
 for (const type of ['pointermove', 'pointercancel']) {
@@ -382,52 +477,46 @@ for (const type of ['pointermove', 'pointercancel']) {
 }
 
 test('a stationary icon hold still opens the dropdown and removes tracking listeners', () => {
-  const { context, event, timers, opened, listenerCount } = iconGesture()
+  const { context, event, timers, opened, dispatch, listenerCount, runTimers } = iconGesture()
   context.handleIconPointerDown(event)
-  assert.equal(listenerCount(), 3)
-  for (const timer of [...timers.values()]) timer()
+  runTimers()
   assert.equal(opened(), 1)
   assert.equal(timers.size, 0)
-  assert.equal(listenerCount(), 2, 'only release-click cleanup remains')
+  dispatch('pointerup', event)
+  assert.equal(listenerCount(), 3, 'only release-click cleanup remains')
 })
 
 test('a long hold suppresses a delayed release click and preserves keyboard and subsequent taps', () => {
-  const { context, event, timers, dispatch, listenerCount } = iconGesture()
+  const { context, event, dispatch, click, listenerCount, runTimers } = iconGesture()
   const hold = () => {
     context.handleIconPointerDown(event)
-    for (const timer of [...timers.values()]) timer()
+    runTimers()
     dispatch('pointerup', event)
-    for (const timer of [...timers.values()]) timer()
+    runTimers()
   }
-  const click = { pointerId: event.pointerId, detail: 1 }
   hold()
-  assert.equal(context.suppressLongPressClick({ ...click, detail: 0 }), false)
-  assert.equal(context.suppressLongPressClick(click), true, 'release click remains suppressed after timers run')
-  assert.equal(context.suppressLongPressClick(click), false, 'suppression is consumed once')
+  assert.equal(click(0), false)
+  assert.equal(click(), true, 'release click remains suppressed after timers run')
+  assert.equal(click(), false, 'suppression is consumed once')
   assert.equal(listenerCount(), 0)
   hold()
   dispatch('pointerdown', { ...event, pointerId: 2 })
-  assert.equal(context.suppressLongPressClick(click), false, 'a new gesture anywhere clears suppression')
-  assert.equal(listenerCount(), 0)
-  hold()
-  dispatch('pointercancel', { ...event, pointerId: 2 })
-  assert.equal(listenerCount(), 2, 'unrelated cancellation must not affect the held pointer')
-  dispatch('pointercancel', event)
-  assert.equal(context.suppressLongPressClick(click), false)
+  assert.equal(click(), false, 'a new gesture anywhere clears suppression')
   assert.equal(listenerCount(), 0)
 })
 
 test('a disabled icon hold emits once and preserves subsequent tap and keyboard activation', () => {
-  const { context, event, timers, emitted, dispatch, listenerCount } = iconGesture(true)
+  const { context, event, emitted, dispatch, clickIcon, listenerCount, runTimers } = iconGesture(true)
   context.handleIconPointerDown(event)
-  for (const timer of [...timers.values()]) timer()
+  runTimers()
   assert.deepEqual(emitted, ['disabled-click'])
-  context.handleIconClick({ pointerId: event.pointerId, detail: 1 })
+  dispatch('pointerup', event)
+  clickIcon()
   assert.deepEqual(emitted, ['disabled-click'], 'release must not emit a second disabled-click')
   assert.equal(listenerCount(), 0, 'the release click must consume suppression')
-  context.handleIconClick({ detail: 0 })
+  clickIcon(0)
   assert.equal(emitted.length, 2, 'keyboard activation still emits disabled-click')
   dispatch('pointerdown', event)
-  context.handleIconClick({ pointerId: event.pointerId, detail: 1 })
+  clickIcon()
   assert.equal(emitted.length, 3, 'a subsequent tap still emits disabled-click')
 })

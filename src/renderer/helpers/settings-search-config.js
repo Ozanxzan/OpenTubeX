@@ -209,7 +209,9 @@ const QUICK_PLAYBACK_SPEED_ITEM_KEYS = new Set([
 ])
 
 // SponsorBlock strings shown on its segment categories subpage.
-const SPONSORBLOCK_CATEGORY_KEYS = new Set(['Segment Categories', 'Skip Options', 'Category Color', 'Custom Color'])
+const SPONSORBLOCK_CATEGORY_KEYS = new Set([
+  'Segment Categories', 'Skip Options', 'Category Color', 'Custom Color', 'Color Palette', 'Color Palettes', 'Category Descriptions'
+])
 
 const YT_DLP_STREAMING_KEYS = new Set([
   'yt-dlp Streaming',
@@ -325,9 +327,17 @@ export const SETTINGS_SEARCH_SOURCES = {
   }, {
     type: 'navigation',
     key: 'Settings.General Settings.Navigation',
-    include: new Set(['Navigation', 'Customize Navigation', 'Show Active Subscriptions', 'Add Item', 'Always Show Navigation Bar', 'Navigation Bar Labels']),
+    include: new Set(['Navigation', 'Customize Navigation', 'Show Active Subscriptions', 'Add Item', 'Hide Navigation Bar On Scroll', 'Navigation Bar Labels', 'Floating Navigation Bar', 'Phone History Buttons']),
     subpage: 'customize-interface',
     subpageTab: 'navigation',
+    // The options of one layout only show in its preview.
+    subpagePreviewModes: {
+      'Show Active Subscriptions': 'desktop',
+      'Hide Navigation Bar On Scroll': 'mobile',
+      'Navigation Bar Labels': 'mobile',
+      'Floating Navigation Bar': 'mobile',
+      'Phone History Buttons': 'mobile',
+    },
     tab: 'layout'
   }, {
     type: 'quick-settings',
@@ -579,6 +589,10 @@ export const SETTINGS_SEARCH_SOURCES = {
 // Search labels, by source type, whose control shows a shorter label, mapped to the control's
 // setting key so a result can still highlight it.
 export const SETTINGS_SEARCH_SETTING_KEYS = {
+  // The switch shows the inverse of the setting, which sync names by its stored value.
+  navigation: {
+    'Settings.General Settings.Navigation.Hide Navigation Bar On Scroll': 'alwaysShowNavigationBar'
+  },
   subscription: {
     'Settings.Subscription Settings.Platforms.Auto Refresh Interval': 'platformFeedAutoRefreshInterval',
     'Settings.Subscription Settings.RSS Feeds Auto Refresh Interval': 'rssFeedsAutoRefreshInterval',
@@ -645,6 +659,10 @@ export const SETTINGS_SEARCH_SUBPAGE_TITLES = {
 }
 
 export const SETTINGS_SEARCH_SELECT_GROUP_LABELS = {
+  // Leaves out the select's options, such as Hidden.
+  navigation: {
+    'Phone History Buttons': ['Phone History Buttons']
+  },
   // Leaves out the menus' options, such as Off and 90° right.
   'player-control-labels': {
     'Volume Boost': ['Volume Boost'],
@@ -782,7 +800,7 @@ export const SETTINGS_SEARCH_SELECT_GROUP_LABELS = {
   },
   distraction: { 'Blocked Items': ['Blocked Items'], Level: ['Level'], 'Video Description Modes': [] },
   privacy: { 'Watched Progress Saving Mode.Modes': [] },
-  'sponsor-block': { 'Skip Options': ['Skip Option'] }
+  'sponsor-block': { 'Skip Options': ['Skip Option'], 'Color Palettes': [], 'Category Descriptions': [] }
 }
 
 export const SETTINGS_SEARCH_EXCLUDED_MESSAGE_PATHS = {

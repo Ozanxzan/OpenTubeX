@@ -39,6 +39,8 @@ Close Confirmation:
   Hide Window: Versteek venster
   Quit: Verlaat
   Never Ask Again: Moet nooit weer vra nie
+  Running Downloads Message: '''n Aflaai loop nog. Is jy seker jy wil OpenTubeX afsluit? | Aflaaie wat nog loop: {count}. Is jy seker jy wil OpenTubeX afsluit?'
+  Downloads Continue Later: 'Aflaaie gaan voort waar hulle gestop het wanneer OpenTubeX weer oopmaak. Regstreekse opnames stop en hou wat hulle reeds opgeneem het.'
 Older Version Changes:
   Title: Veranderinge van ’n ouer weergawe
   Message: Veranderinge wat u in ’n ouer weergawe van OpenTubeX gemaak het, is op u biblioteek toegepas.
@@ -252,6 +254,8 @@ Home Page:
   Empty description: Video’s wat u begin, afspeellyste wat u gebruik, aflaaie en herinneringe sal hier verskyn.
   All sections hidden: Alle afdelings is versteek
   All sections hidden description: Pas Tuis aan om ’n afdeling weer te wys.
+  Hide subscribed channels: Versteek ingetekende kanale
+  Hide subscribed channels description: Versteek video’s van kanale waarop u ingeteken is, sodat nuwe kanale meer ruimte kry.
 Subscriptions:
   Refresh Cancel Failed: "Die herlaai kon nie gekanselleer word nie. Probeer weer."
   Channel Errors:
@@ -341,6 +345,17 @@ Subscriptions:
     All Feeds Already Followed: Jy volg reeds elke voer in hierdie lêer.
     YouTube Channels Skipped: YouTube-kanale is oorgeslaan. Voer die lêer onder Data en berging in om op hulle in te teken.
     Feeds Exported: Jou RSS-voere is uitgevoer.
+    Search Feeds: Soek voere
+    No Matching Feeds: Geen voere pas by jou soektog nie.
+    Feed Count: 1 voer | {count} voere
+    Selected Count: '{count} gekies | {count} gekies'
+    Select Feed: Kies {feed}
+    Rename Feed: Hernoem {feed}
+    Feed Name: Voernaam
+    Feeds Removed: 1 voer verwyder. | {count} voere verwyder.
+    Sort By:
+      Latest Item Newest: Nuutste item (nuutste)
+      Latest Item Oldest: Nuutste item (oudste)
     Podcasts:
       Open: Soek podsendings
       Title: Vind ’n podsending
@@ -399,6 +414,7 @@ Subscription Groups:
   Groups: Groepe
   All: Alles
   New Group: Nuwe groep
+  Add to Group: Voeg by groep
   Edit Group: Wysig groep
   Group Name: Groepnaam
   Create: Skep
@@ -811,10 +827,12 @@ Settings:
     General Settings: Algemeen
     Navigation:
       Always Show Navigation Bar: Wys altyd die navigasiebalk wanneer dit onderaan is
+      Hide Navigation Bar On Scroll: Versteek die onderste navigasiebalk wanneer jy afrol
       Navigation Bar Labels: Navigasiebalk-etikette wanneer dit onderaan is
       All Labels: Wys almal
       Current Page Label: Slegs huidige bladsy
       No Labels: Versteek (kompakte balk)
+      Floating Navigation Bar: Swewende onderste navigasiebalk
       Show Active Subscriptions: Wys aktiewe intekeninge in systaaf
       Navigation: Navigasie
       Customize Navigation: Pas navigasie aan
@@ -843,6 +861,7 @@ Settings:
       Loading Tabs: Veelvuldige oortjies gelaai word
       Unloading Tabs: Veelvuldige oortjies ontlaai word
       Refreshing All Feeds: Baie intekeninge verfris word
+      Quitting With Running Downloads: 'Afsluit of herbegin terwyl aflaaie loop'
     Always Use Backup Media Server: Gebruik altyd rugsteunmediabediener
     Switch to New Tabs: "Skakel na nuwe oortjies"
     Close Window With Last Tab: Sluit venster wanneer die laaste oortjie gesluit word
@@ -1836,6 +1855,7 @@ Settings:
       Paid Promotion Badge: Kenteken vir betaalde promosie
       A-B Repeat: A-B-herhaling
       Full Screen Video Title: Videotitel in volle venster en volskerm
+      Subscribed Channels: Video’s van ingetekende kanale
     Show Watch Dates: Wys kykdatums
     Minimum Views in Search Results: Minimum kyke in soekresultate
     Level:
@@ -1845,6 +1865,8 @@ Settings:
       Light: "Lig"
       Strict: "Streng"
       Custom: "Pasgemaak"
+    Hide Subscribed in Up Next: Versteek video’s van ingetekende kanale in Volgende
+    Hide Videos: Versteekte video’s
   Data Settings:
     Backup separate profile data: "Hierdie rugsteun bevat ook die data van {count} afsonderlike profiel, wat in daardie profiel herstel word. | Hierdie rugsteun bevat ook die data van {count} afsonderlike profiele, wat in daardie profiele herstel word."
     Subscription cache file: "Hierdie lêer kas net die video's van jou intekeninge, nie die kanale nie. Kies eerder profiles.db of 'n uitvoer van intekeninge."
@@ -2155,6 +2177,24 @@ Settings:
       Tooltip: Voer ’n kanaal-ID in om te verhoed dat SponsorBlock-segmente in video’s van daardie kanaal oorgeslaan word. Die ID moet presies ooreenstem en is hooflettersensitief.
     Always Show DeArrow Badge: Wys DeArrow-kenteken altyd
     Segment Categories: Segmentkategorieë
+    Segment Categories Description: "Kies vir elke soort segment of dit outomaties oorgeslaan word, of daar eers gevra word of dat dit net in die soekbalk gemerk word, en watter kleur dit kry."
+    Color Palette: "Kleurpalet"
+    Color Palettes:
+      Standard: "Standaard"
+      Everforest Dark: "Everforest donker"
+      Everforest Light: "Everforest lig"
+      Solarized: "Solarized"
+    Category Descriptions:
+      sponsor: "Betaalde promosies, betaalde verwysings en direkte advertensies."
+      self-promotion: "Onbetaalde promosies, soos vir die skepper se handelsware, donasies of ander kanale."
+      interaction: "Kort herinneringe in die middel van die inhoud om van die video te hou, in te teken of te volg."
+      intro: "Dele sonder inhoud, soos pouses, stilstaande beelde of herhalende animasies."
+      outro: "Krediete en eindkaarte ná die inhoud."
+      recap: "Snitte wat wys wat later in hierdie video kom of vorige episodes van ’n reeks herhaal."
+      hook: "Vertelde lokkers vir die video, groete en afskeid."
+      music offtopic: "Dele van musiekvideo’s sonder musiek wat geen ander kategorie dek nie."
+      filler: "Uitweidings en grappe wat nie nodig is om die hoofinhoud te volg nie."
+      highlight: "Die deel van die video waarna die meeste mense soek, aangebied as ’n plek om na toe te spring."
     Enable SponsorBlock Description: "Slaan borgsegmente, inleidings en ander dele van video’s oor wat die SponsorBlock-gemeenskap gemerk het."
     Enable SponsorBlock Submission Description: "Laat jou toe om segmente in die speler te merk om dit met ander kykers te deel."
   Return YouTube Dislike Settings:
@@ -2224,6 +2264,8 @@ Settings:
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "advertensies, borge, slaan borge oor, inleidings, afsluitings, selfpromosie"
+      Segment Categories: "outomaties oorslaan, segmente oorslaan, segmentkleure, inleidings, afsluitings"
+      Color Palette: "segmentkleure, kleurpalet, Catppuccin, Dracula, Everforest, Gruvbox, Solarized"
       UseDeArrowTitles: "klikaas, misleidende titels"
       UseDeArrowThumbnails: "klikaas, misleidende duimnaels"
     Return YouTube Dislike Settings:
@@ -2836,6 +2878,8 @@ Video:
   Expires: Verval {time}
   Muted Duration: 'Gedemp: {duration}'
   Video Title Unavailable: Videotitel nie beskikbaar nie
+  Hide Video: Versteek video
+  Unhide Video: Toon video
 Playlist:
   Jump to Current Video: "Spring na huidige video"
   Sort Loading Progress: "Laai video’s om te sorteer: {loaded} van {total}"
@@ -3225,6 +3269,8 @@ Tooltips:
     Blocked Items: Versteek verwyder video’s, afspeellyste en kanale wat by die lyste hieronder pas. Vervaag wys hulle vervaag totdat jy hulle onthul. Wys ignoreer die lyste.
     Show Watch Dates: Wys onder gekykte video's in videolyste wanneer jy hulle laas gekyk het.
     Minimum Views in Search Results: "Versteek video's met minder kyke uit soekresultate. Regstreekse uitsendings, komende premières en video's sonder 'n kykgetal bly sigbaar."
+    Hide Subscribed in Up Next: Versteek video’s van kanale waarop u ingeteken is in Volgende op die kykblad, insluitend aanbevelings op die eindskerm en in volskerm. Outospeel slaan hulle ook oor.
+    Hide Videos: Video’s wat u via hul kieslys versteek, verskyn nie in soekresultate, stygend, gewildste en aanbevelings nie. Geskiedenis, u afspeellyste en kanaalblaaie wys hulle steeds.
   Subscription Settings:
     Pin Header While Scrolling: "Hou die oortjies en groepe van die Intekeninge-bladsy bo-aan terwyl jy blaai. Op fone verdwyn hulle wanneer jy afblaai."
     Refresh These Feeds Together: "Wanneer jy een van die gemerkte voere verfris, word die ander gemerkte voere direk daarna verfris. Outomatiese verfrissings volg steeds elke voer se eie interval."
@@ -3613,6 +3659,8 @@ Storage Startup Error:
   Message: Maak toestelberging vry en probeer weer. Sinkronisering is gepouseer totdat u data gelaai is.
   Web Message: "As OpenTubeX in 'n ander oortjie oop is, maak dit toe en probeer weer."
   Insecure Web Message: "OpenTubeX kan jou data slegs stoor wanneer dit oor HTTPS of op localhost oopgemaak word. Maak hierdie adres eerder met https:// oop."
+  Unavailable Web Message: "Jou blaaier kan nie sy berging vir hierdie werf oopmaak nie. 'n Ineenstorting of kragonderbreking kan dit beskadig, of die blaaier blokkeer dalk werfdata hier. As jy hierdie werf se data in jou blaaier uitvee, herstel dit beskadigde berging, maar dit vee die biblioteek uit wat in hierdie blaaier gestoor is. As jy 'n rugsteun het of sinkronisering gebruik, herstel die biblioteek daarna daaruit."
+  Details: "Besonderhede"
   Retry: Probeer weer
   In Use Title: "OpenTubeX is in 'n ander oortjie oop"
   In Use Message: "OpenTubeX kan net in een oortjie op 'n slag gebruik word. As jy dit hier gebruik, word dit in die ander oortjie toegemaak."
@@ -3921,6 +3969,40 @@ Twitch Chat:
   Sent In: "Gestuur in {name} se klets"
   Message Deleted: "Boodskap deur 'n moderator uitgevee"
   Chat Cleared: "'n Moderator het die klets skoongemaak."
+  Notices:
+    Subscribed: '{name} het op vlak {tier} ingeteken.'
+    Subscribed With Prime: '{name} het met Prime ingeteken.'
+    Subscription Months: 'Al {count} maande ingeteken.'
+    Gifted Subscription: '{name} het ’n vlak {tier}-intekening aan {recipient} geskenk.'
+    Gifting Subscriptions: '{name} skenk {count} vlak {tier}-intekening aan die gemeenskap. | {name} skenk {count} vlak {tier}-intekeninge aan die gemeenskap.'
+    Raid: '{name} raid met {count} kyker. | {name} raid met {count} kykers.'
+    New Chatter: '{name} is nuut hier. Sê hallo!'
+    Watch Streak: '{name} het {count} stroom agtereenvolgens gekyk. | {name} het {count} strome agtereenvolgens gekyk.'
+    Bits Badge: '{name} het ’n nuwe {count} Bits-kenteken verdien!'
+    Announcement: 'Aankondiging'
+    Anonymous Gifter: '’n Anonieme kyker'
+    Timed Out: '{name} het ’n time-out van {duration} gekry.'
+    Banned: '{name} is verban.'
+  First Message: 'Eerste boodskap'
+  Highlighted Message: 'Uitgeligte boodskap'
+  Redeemed Reward: '{reward} ingewissel'
+  Redeemed A Reward: '’n Beloning ingewissel'
+  Close User Card: 'Sluit profiel'
+  Account Created: 'Rekening geskep op {date}'
+  Following Since: 'Volg sedert {date}'
+  Subscribed Months: '{count} maand ingeteken | {count} maande ingeteken'
+  Mention: 'Noem'
+  Open Channel: 'Maak kanaal oop'
+  Messages In This Chat: 'Boodskappe in hierdie klets'
+  No Messages In This Chat: '{name} het nie in hierdie klets geskryf sedert jy dit oopgemaak het nie.'
+  Emote Suggestions: 'Emote-voorstelle'
+  Command Suggestions: 'Opdragvoorstelle'
+  Commands:
+    Me: 'Stuur jou boodskap in die kleur van jou naam'
+    Color: 'Verander die kleur van jou naam, soos /color HotPink of /color #1E90FF'
+  Color Changed: 'Jou naamkleur is nou {color}.'
+  Color Failed: 'Kon nie jou naamkleur verander nie: {error}'
+  Characters Left: '{count} karakter oor | {count} karakters oor'
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Soek emotes
@@ -3928,6 +4010,7 @@ Emote Picker:
   Subscriber Emote: "{name}, vir vlak {tier}-intekenaars"
   Follower Emote: "{name}, vir volgers"
   Search Results: 'Soekresultate'
+  Frequently Used: 'Gereeld gebruik'
 Hashtag:
   Load Error: Die video’s van hierdie hutsmerker kon nie gelaai word nie.
 Date Picker:
@@ -3938,3 +4021,8 @@ Date Picker:
   Next Year: Volgende jaar
   Today: Vandag
   Clear: Maak skoon
+Restart Confirmation:
+  Title: 'Herbegin OpenTubeX?'
+  Message: '''n Aflaai loop nog. Herbegin OpenTubeX in elk geval? | Aflaaie wat nog loop: {count}. Herbegin OpenTubeX in elk geval?'
+Video Hidden: Video versteek uit soektogte en aanbevelings
+Video Unhidden: Video weer gewys in soektogte en aanbevelings

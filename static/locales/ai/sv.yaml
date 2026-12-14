@@ -39,6 +39,8 @@ Close Confirmation:
   Message: Vill du avsluta OpenTubeX?
   Quit: Avsluta
   Never Ask Again: Fråga inte igen
+  Running Downloads Message: 'En nedladdning pågår fortfarande. Är du säker på att du vill avsluta OpenTubeX? | Nedladdningar som fortfarande pågår: {count}. Är du säker på att du vill avsluta OpenTubeX?'
+  Downloads Continue Later: 'Nedladdningar fortsätter där de stoppade när OpenTubeX öppnas igen. Liveinspelningar stoppas och behåller det de har spelat in.'
 Close Window Confirmation:
   Title: Stäng fönstret?
   Message: Det här fönstret innehåller {count} flikar. Vill du stänga det?
@@ -214,6 +216,8 @@ Home Page:
   Empty description: Videor du börjar titta på, spellistor du använder, nedladdningar och påminnelser visas här.
   All sections hidden: Alla avsnitt är dolda
   All sections hidden description: Anpassa startsidan för att visa ett avsnitt igen.
+  Hide subscribed channels: Dölj kanaler du prenumererar på
+  Hide subscribed channels description: Döljer videor från kanaler du prenumererar på, så att nya kanaler får mer utrymme.
 Subscriptions:
   Refresh Cancel Failed: "Uppdateringen kunde inte avbrytas. Försök igen."
   Channel Errors:
@@ -292,6 +296,17 @@ Subscriptions:
     All Feeds Already Followed: Du följer redan alla flöden i den här filen.
     YouTube Channels Skipped: YouTube-kanaler hoppades över. Importera filen under Data och lagring för att prenumerera på dem.
     Feeds Exported: Dina RSS-flöden har exporterats.
+    Search Feeds: Sök bland flöden
+    No Matching Feeds: Inga flöden matchar din sökning.
+    Feed Count: 1 flöde | {count} flöden
+    Selected Count: '{count} vald | {count} valda'
+    Select Feed: Välj {feed}
+    Rename Feed: Byt namn på {feed}
+    Feed Name: Flödesnamn
+    Feeds Removed: 1 flöde togs bort. | {count} flöden togs bort.
+    Sort By:
+      Latest Item Newest: Senaste objekt (nyast)
+      Latest Item Oldest: Senaste objekt (äldst)
     Podcasts:
       Open: Sök efter poddar
       Title: Hitta en podd
@@ -636,10 +651,12 @@ Settings:
     Blur Thumbnails: Gör miniatyrbilder suddiga
     Navigation:
       Always Show Navigation Bar: Visa alltid navigeringsfältet när det är längst ned
+      Hide Navigation Bar On Scroll: Dölj nedre navigeringsfältet vid rullning nedåt
       Navigation Bar Labels: Etiketter i navigeringsfältet när det är längst ned
       All Labels: Visa alla
       Current Page Label: Endast aktuell sida
       No Labels: Dölj (kompakt fält)
+      Floating Navigation Bar: Flytande nedre navigeringsfält
       Show Active Subscriptions: Visa aktiva prenumerationer i sidofältet
       Navigation: Navigering
       Customize Navigation: Anpassa navigeringen
@@ -664,6 +681,7 @@ Settings:
       Loading Tabs: Flera flikar läses in
       Unloading Tabs: Flera flikar frigörs
       Refreshing All Feeds: Många prenumerationer uppdateras
+      Quitting With Running Downloads: 'Avsluta eller starta om medan nedladdningar pågår'
     Remember Tab Navigation History: "Kom ihåg flikarnas bakåt- och framåthistorik"
     New Tab Position:
       New Tab Position: Öppna nya flikar
@@ -1631,6 +1649,7 @@ Settings:
       Paid Promotion Badge: Märket för betald marknadsföring
       A-B Repeat: A-B-upprepning
       Full Screen Video Title: Videotitel i helfönster och helskärm
+      Subscribed Channels: Videor från kanaler du prenumererar på
     Show Watch Dates: Visa visningsdatum
     Minimum Views in Search Results: Minsta antal visningar i sökresultat
     Level:
@@ -1640,6 +1659,8 @@ Settings:
       Light: "Lätt"
       Strict: "Strikt"
       Custom: "Anpassat"
+    Hide Subscribed in Up Next: Dölj videor från kanaler du prenumererar på i Kommer härnäst
+    Hide Videos: Dolda videor
   Data Settings:
     Backup separate profile data: "Den här säkerhetskopian innehåller också data från {count} separat profil, som återställs till den profilen. | Den här säkerhetskopian innehåller också data från {count} separata profiler, som återställs till de profilerna."
     Subscription cache file: "Den här filen cachar bara videorna från dina prenumerationer, inte kanalerna. Välj profiles.db eller en export av prenumerationer i stället."
@@ -1929,6 +1950,24 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Visa alltid DeArrow-märke
     Segment Categories: Segmentkategorier
+    Segment Categories Description: "Välj för varje typ av segment om det ska hoppas över automatiskt, om du ska tillfrågas först eller om det bara ska markeras på tidslinjen, samt dess färg."
+    Color Palette: "Färgpalett"
+    Color Palettes:
+      Standard: "Standard"
+      Everforest Dark: "Everforest mörk"
+      Everforest Light: "Everforest ljus"
+      Solarized: "Solarized"
+    Category Descriptions:
+      sponsor: "Betald marknadsföring, betalda hänvisningar och direkt reklam."
+      self-promotion: "Obetald marknadsföring, till exempel för skaparens produkter, donationer eller andra kanaler."
+      interaction: "Korta påminnelser om att gilla, prenumerera eller följa mitt i innehållet."
+      intro: "Delar utan innehåll, till exempel pauser, stillbilder eller upprepade animationer."
+      outro: "Eftertexter och slutkort efter innehållet."
+      recap: "Klipp som visar vad som kommer senare i den här videon eller upprepar tidigare avsnitt av en serie."
+      hook: "Berättade teasers för videon, hälsningar och avsked."
+      music offtopic: "Delar av musikvideor utan musik som ingen annan kategori täcker."
+      filler: "Utvikningar och skämt som inte behövs för att följa huvudinnehållet."
+      highlight: "Den del av videon som de flesta letar efter, erbjuden som en plats att hoppa till."
     Enable SponsorBlock Description: "Hoppar över sponsrade segment, intron och andra delar av videor som SponsorBlock-gemenskapen har markerat."
     Enable SponsorBlock Submission Description: "Låter dig markera segment i spelaren och dela dem med andra tittare."
   Return YouTube Dislike Settings:
@@ -1988,6 +2027,8 @@ Settings:
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "annonser, reklam, sponsorer, hoppa över sponsorer, intron, outron, egenreklam"
+      Segment Categories: "hoppa över automatiskt, hoppa över segment, segmentfärger, intron, outron"
+      Color Palette: "segmentfärger, färgpalett, Catppuccin, Dracula, Everforest, Gruvbox, Solarized"
       UseDeArrowTitles: "klickbete, clickbait, vilseledande titlar"
       UseDeArrowThumbnails: "klickbete, clickbait, vilseledande miniatyrbilder"
     Return YouTube Dislike Settings:
@@ -2563,6 +2604,8 @@ Video:
   Expires: Upphör {time}
   Muted Duration: 'Ljudlöst: {duration}'
   Video Title Unavailable: Videotiteln är inte tillgänglig
+  Hide Video: Dölj videon
+  Unhide Video: Visa videon igen
 Playlist:
   Jump to Current Video: "Gå till aktuell video"
   Sort Loading Progress: "Läser in videor för sortering: {loaded} av {total}"
@@ -2951,6 +2994,8 @@ Tooltips:
     Blocked Items: Dölj tar bort videor, spellistor och kanaler som matchar listorna nedan. Gör suddig visar dem suddiga tills du visar dem. Visa ignorerar listorna.
     Show Watch Dates: Visar under sedda videor i videolistor när du senast såg dem.
     Minimum Views in Search Results: "Döljer videor med färre visningar från sökresultaten. Livesändningar, kommande premiärer och videor utan visningsantal förblir synliga."
+    Hide Subscribed in Up Next: Döljer videor från kanaler du prenumererar på i Kommer härnäst på uppspelningssidan, även rekommendationer på slutskärmen och i helskärm. Automatisk uppspelning hoppar också över dem.
+    Hide Videos: Videor som du döljer via deras meny visas inte i sökresultat, Populärt just nu, Mest populärt och rekommendationer. Historik, dina spellistor och kanalsidor visar dem fortfarande.
   Subscription Settings:
     Pin Header While Scrolling: "Håller flikarna och grupperna på sidan Prenumerationer högst upp medan du rullar. På telefoner döljs de när du rullar nedåt."
     Refresh These Feeds Together: "När du uppdaterar ett av de markerade flödena uppdateras de andra markerade flödena direkt efteråt. Automatiska uppdateringar följer fortfarande varje flödes eget intervall."
@@ -3353,6 +3398,8 @@ Storage Startup Error:
   Message: "Frigör lagringsutrymme på enheten och försök igen. Synkroniseringen är pausad tills dina data har lästs in."
   Web Message: "Om OpenTubeX är öppen i en annan flik stänger du den och försöker igen."
   Insecure Web Message: "OpenTubeX kan bara spara dina data när den öppnas via HTTPS eller på localhost. Öppna den här adressen med https:// i stället."
+  Unavailable Web Message: "Webbläsaren kan inte öppna sin lagring för den här webbplatsen. En krasch eller ett strömavbrott kan ha skadat den, eller så blockerar webbläsaren webbplatsdata här. Om du rensar den här webbplatsens data i webbläsaren repareras skadad lagring, men biblioteket som sparats i den här webbläsaren raderas. Om du har en säkerhetskopia eller använder synkronisering kan du återställa biblioteket därifrån efteråt."
+  Details: "Detaljer"
   Retry: "Försök igen"
   In Use Title: "OpenTubeX är öppen i en annan flik"
   In Use Message: "OpenTubeX kan bara användas i en flik åt gången. Om du använder det här stängs det i den andra fliken."
@@ -3425,6 +3472,7 @@ Subscription Groups:
   Groups: Grupper
   All: Alla
   New Group: Ny grupp
+  Add to Group: Lägg till i grupp
   Edit Group: Redigera grupp
   Group Name: Gruppnamn
   Create: Skapa
@@ -3710,6 +3758,40 @@ Twitch Chat:
   Sent In: "Skickat i {name}s chatt"
   Message Deleted: "Meddelandet raderades av en moderator"
   Chat Cleared: "En moderator har rensat chatten."
+  Notices:
+    Subscribed: '{name} prenumererar på nivå {tier}.'
+    Subscribed With Prime: '{name} prenumererar med Prime.'
+    Subscription Months: 'Har prenumererat i {count} månader.'
+    Gifted Subscription: '{name} gav bort en prenumeration på nivå {tier} till {recipient}.'
+    Gifting Subscriptions: '{name} ger bort {count} prenumeration på nivå {tier} till communityn. | {name} ger bort {count} prenumerationer på nivå {tier} till communityn.'
+    Raid: '{name} gör en räd med {count} tittare. | {name} gör en räd med {count} tittare.'
+    New Chatter: '{name} är ny här. Säg hej!'
+    Watch Streak: '{name} har tittat på {count} stream i rad. | {name} har tittat på {count} streamar i rad.'
+    Bits Badge: '{name} fick ett nytt märke för {count} Bits!'
+    Announcement: 'Meddelande'
+    Anonymous Gifter: 'En anonym tittare'
+    Timed Out: '{name} fick timeout i {duration}.'
+    Banned: '{name} blev bannlyst.'
+  First Message: 'Första meddelandet'
+  Highlighted Message: 'Markerat meddelande'
+  Redeemed Reward: 'Löste in {reward}'
+  Redeemed A Reward: 'Löste in en belöning'
+  Close User Card: 'Stäng profil'
+  Account Created: 'Kontot skapades {date}'
+  Following Since: 'Följer sedan {date}'
+  Subscribed Months: 'Har prenumererat i {count} månad | Har prenumererat i {count} månader'
+  Mention: 'Nämn'
+  Open Channel: 'Öppna kanal'
+  Messages In This Chat: 'Meddelanden i den här chatten'
+  No Messages In This Chat: '{name} har inte skrivit i den här chatten sedan du öppnade den.'
+  Emote Suggestions: 'Förslag på emotes'
+  Command Suggestions: 'Förslag på kommandon'
+  Commands:
+    Me: 'Skicka meddelandet i samma färg som ditt namn'
+    Color: 'Ändra färgen på ditt namn, till exempel /color HotPink eller /color #1E90FF'
+  Color Changed: 'Ditt namn har nu färgen {color}.'
+  Color Failed: 'Det gick inte att ändra färgen på ditt namn: {error}'
+  Characters Left: '{count} tecken kvar | {count} tecken kvar'
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Sök emotes
@@ -3717,6 +3799,7 @@ Emote Picker:
   Subscriber Emote: "{name}, för prenumeranter på nivå {tier}"
   Follower Emote: "{name}, för följare"
   Search Results: 'Sökresultat'
+  Frequently Used: 'Ofta använda'
 Hashtag:
   Load Error: Videorna med den här hashtaggen kunde inte läsas in.
 Date Picker:
@@ -3727,3 +3810,8 @@ Date Picker:
   Next Year: Nästa år
   Today: Idag
   Clear: Rensa
+Restart Confirmation:
+  Title: 'Starta om OpenTubeX?'
+  Message: 'En nedladdning pågår fortfarande. Starta om OpenTubeX ändå? | Nedladdningar som fortfarande pågår: {count}. Starta om OpenTubeX ändå?'
+Video Hidden: Videon döljs i sökningar och rekommendationer
+Video Unhidden: Videon visas i sökningar och rekommendationer igen

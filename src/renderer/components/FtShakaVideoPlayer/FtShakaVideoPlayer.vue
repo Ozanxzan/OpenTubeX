@@ -73,11 +73,11 @@
       :data-submenu-opened="isSubMenuOpened"
       :inert="scrollMiniPlayerDismissed"
       :aria-hidden="scrollMiniPlayerDismissed ? 'true' : undefined"
-      :class="{
+      :class="[dockedPanelClasses, {
         downloadedPlayer: downloaded,
         autoQualityUnavailable: !autoQualitySupported,
         classicPlayerControls: !useFrostedGlassPlayerUi,
-        fullWindow: fullWindowEnabled || androidFullscreenHostActive,
+        fullWindow: fullWindowLayout,
         tvUpNextShown: showTvUpNext && $slots['tv-up-next'] !== undefined,
         shortsPlayer,
         shortsPaused: shortsPaused && hasLoaded,
@@ -92,14 +92,6 @@
         scrollMiniPlayerStashedRight: scrollMiniPlayerStashedSide === 'right',
         scrollMiniPlayerAnimating,
         scrollMiniPlayerDismissed,
-        fullscreenMetadataOpen: showFullscreenMetadata,
-        fullscreenTranscriptOpen: showFullscreenTranscript,
-        fullscreenSponsorBlockOpen: showFullscreenSponsorBlock,
-        fullscreenCommentsOpen: showFullscreenComments,
-        fullscreenLiveChatOpen: showFullscreenLiveChat,
-        fullscreenPlaylistOpen: showFullscreenPlaylist,
-        fullscreenQueueOpen: showFullscreenQueue,
-        fullscreenRecommendationsOpen: showFullscreenRecommendations,
         chaptersOverlayOpen: showChaptersOverlay && chapters.length > 0,
         endedScreenVisible,
         fullscreenDockLayoutOpen,
@@ -130,7 +122,7 @@
         hideFullscreenVideoTitle,
         hideFullscreenActionsWhenPaused: !showFullscreenActionsWhenPaused,
         captionsUseAppFont
-      }"
+      }]"
       :style="[
         captionPlayerVariables,
         fullscreenDockWidthStyle,
@@ -149,6 +141,7 @@
       @mouseleave="handlePlayerMouseLeave"
       @pointerenter="handleVideoZoomPointerEnter"
       @pointerleave="handleVideoZoomPointerLeave"
+      @pointermove.passive="trackVideoZoomHover"
       @pointerdown.capture="handleVideoZoomPointerDown"
       @touchmove.capture="handleMobilePlayerTouchMove"
       @touchend.capture="handlePlayerTouchEnd"
@@ -676,11 +669,11 @@
               v-if="action === 'queue'"
               type="button"
               class="fullscreenAction fullscreenQueueToggle"
-              :class="{ open: showFullscreenQueue }"
+              :class="{ open: dockedPanels.queue.shown }"
               :aria-label="$t('Video.Queue')"
               :title="$t('Video.Queue')"
-              :aria-expanded="String(showFullscreenQueue)"
-              @click="setFullscreenQueue(!showFullscreenQueue)"
+              :aria-expanded="String(dockedPanels.queue.shown)"
+              @click="toggleDockedPanel('queue')"
             >
               <FtIcon :icon="['fas', 'queue']" />
             </button>
@@ -688,11 +681,11 @@
               v-else-if="action === 'recommendations'"
               type="button"
               class="fullscreenAction fullscreenRecommendationsToggle"
-              :class="{ open: showFullscreenRecommendations }"
+              :class="{ open: dockedPanels.recommendations.shown }"
               :aria-label="$t('Settings.Fullscreen Actions.Recommended Videos')"
               :title="$t('Settings.Fullscreen Actions.Recommended Videos')"
-              :aria-expanded="String(showFullscreenRecommendations)"
-              @click="setFullscreenRecommendations(!showFullscreenRecommendations)"
+              :aria-expanded="String(dockedPanels.recommendations.shown)"
+              @click="toggleDockedPanel('recommendations')"
             >
               <FtIcon :icon="['fas', 'circle-play']" />
             </button>
@@ -710,11 +703,11 @@
               v-else-if="action === 'playlist'"
               type="button"
               class="fullscreenAction fullscreenPlaylistToggle"
-              :class="{ open: showFullscreenPlaylist }"
+              :class="{ open: dockedPanels.playlist.shown }"
               :aria-label="$t('Playlist.Playlist')"
               :title="$t('Playlist.Playlist')"
-              :aria-expanded="String(showFullscreenPlaylist)"
-              @click="shortsPhonePanels ? requestShortsPhonePanel('playlist') : setFullscreenPlaylist(!showFullscreenPlaylist)"
+              :aria-expanded="String(dockedPanels.playlist.shown)"
+              @click="shortsPhonePanels ? requestShortsPhonePanel('playlist') : toggleDockedPanel('playlist')"
             >
               <FtIcon :icon="['fas', 'list']" />
             </button>
@@ -722,11 +715,11 @@
               v-else-if="action === 'liveChat'"
               type="button"
               class="fullscreenAction fullscreenLiveChatToggle"
-              :class="{ open: showFullscreenLiveChat }"
+              :class="{ open: dockedPanels.liveChat.shown }"
               :aria-label="$t('Video.Live Chat')"
               :title="$t('Video.Live Chat')"
-              :aria-expanded="String(showFullscreenLiveChat)"
-              @click="shortsPhonePanels ? requestShortsPhonePanel('chat') : setFullscreenLiveChat(!showFullscreenLiveChat)"
+              :aria-expanded="String(dockedPanels.liveChat.shown)"
+              @click="shortsPhonePanels ? requestShortsPhonePanel('chat') : toggleDockedPanel('liveChat')"
             >
               <FtIcon :icon="['fas', 'message']" />
             </button>
@@ -734,11 +727,11 @@
               v-else-if="action === 'comments'"
               type="button"
               class="fullscreenAction fullscreenCommentsToggle"
-              :class="{ open: showFullscreenComments }"
+              :class="{ open: dockedPanels.comments.shown }"
               :aria-label="$t('Comments.Comments')"
               :title="$t('Comments.Comments')"
-              :aria-expanded="String(showFullscreenComments)"
-              @click="shortsPhonePanels ? requestShortsPhonePanel('comments') : setFullscreenComments(!showFullscreenComments)"
+              :aria-expanded="String(dockedPanels.comments.shown)"
+              @click="shortsPhonePanels ? requestShortsPhonePanel('comments') : toggleDockedPanel('comments')"
             >
               <FtIcon :icon="['fas', 'comment']" />
             </button>
@@ -746,14 +739,14 @@
               v-else-if="action === 'sponsorBlock'"
               type="button"
               class="fullscreenAction fullscreenSponsorBlockToggle"
-              :class="{ open: showFullscreenSponsorBlock }"
-              :aria-label="showFullscreenSponsorBlock
+              :class="{ open: dockedPanels.sponsorBlock.shown }"
+              :aria-label="dockedPanels.sponsorBlock.shown
                 ? $t('Video.Player.SponsorBlock.CloseInfoPanel')
                 : $t('Video.Player.SponsorBlock.OpenInfoPanel')"
-              :title="showFullscreenSponsorBlock
+              :title="dockedPanels.sponsorBlock.shown
                 ? $t('Video.Player.SponsorBlock.CloseInfoPanel')
                 : $t('Video.Player.SponsorBlock.OpenInfoPanel')"
-              :aria-expanded="String(showFullscreenSponsorBlock)"
+              :aria-expanded="String(dockedPanels.sponsorBlock.shown)"
               @click="toggleFullscreenSponsorBlock"
             >
               <FtIcon :icon="['fas', 'shield-halved']" />
@@ -762,14 +755,14 @@
               v-else-if="action === 'transcript'"
               type="button"
               class="fullscreenAction fullscreenTranscriptToggle"
-              :class="{ open: showFullscreenTranscript }"
-              :aria-label="showFullscreenTranscript
+              :class="{ open: dockedPanels.transcript.shown }"
+              :aria-label="dockedPanels.transcript.shown
                 ? $t('Video.Transcript.Hide')
                 : $t('Video.Transcript.Show')"
-              :title="showFullscreenTranscript
+              :title="dockedPanels.transcript.shown
                 ? $t('Video.Transcript.Hide')
                 : $t('Video.Transcript.Show')"
-              :aria-expanded="String(showFullscreenTranscript)"
+              :aria-expanded="String(dockedPanels.transcript.shown)"
               @click="toggleFullscreenTranscript"
             >
               <FtIcon :icon="['fas', 'file-lines']" />
@@ -871,7 +864,7 @@
           @leave="finishTransition"
         >
           <aside
-            v-if="showChaptersOverlay && (isFullscreen || fullWindowEnabled) && chapters.length > 0"
+            v-if="showChaptersOverlay && fullscreenOrFullWindow && chapters.length > 0"
             ref="chapterOverlay"
             class="chapterOverlay fullscreenDockTheme shaka-no-propagation"
             :class="{ fullscreenDockReorderable: fullscreenDockCanReorder('chapters') }"
@@ -941,306 +934,68 @@
           </aside>
         </Transition>
         <aside
-          ref="fullscreenMetadataOverlay"
-          class="fullscreenMetadataOverlay fullscreenDockTheme shaka-no-propagation"
-          :class="{
-            open: showFullscreenMetadata,
-            fullscreenDockReorderable: fullscreenDockCanReorder('metadata')
-          }"
-          :style="fullscreenDockStyle('metadata')"
+          v-for="(panel, name) in dockedPanels"
+          :key="name"
+          :ref="name === 'comments' ? dockedPanelTargetRefs.comments : undefined"
+          class="fullscreenDockTheme shaka-no-propagation"
+          :class="[`${DOCKED_PANELS[name].className}Overlay`, {
+            open: panel.shown,
+            fullscreenDockReorderable: fullscreenDockCanReorder(name)
+          }]"
+          :style="fullscreenDockStyle(name)"
           tabindex="-1"
           :role="portraitFullscreenDocks ? 'presentation' : 'dialog'"
-          :aria-label="$t('Video.Metadata', 'Video information')"
-          :aria-hidden="String(!showFullscreenMetadata)"
-          :inert="!showFullscreenMetadata"
+          :aria-label="DOCKED_PANELS[name].title($t)"
+          :aria-hidden="String(!panel.shown)"
+          :inert="!panel.shown"
           @click.stop="handleDocumentClick"
-          @dblclick.capture="handleFullscreenDockHeaderDoubleClick($event, 'metadata')"
+          @dblclick.capture="handleFullscreenDockHeaderDoubleClick($event, name)"
           @dblclick.stop
-          @pointerdown.capture="handleFullscreenDockReorderPointerDown($event, 'metadata')"
+          @pointerdown.capture="handleFullscreenDockReorderPointerDown($event, name)"
           @pointerdown.stop
           @wheel.stop
-          @keydown.esc.stop="closeOnEscape($event, closeFullscreenMetadata)"
+          @keydown.esc.stop="closeOnEscape($event, () => closeDockedPanel(name))"
         >
           <button
-            v-if="fullscreenDockCanResize('metadata')"
+            v-if="fullscreenDockCanResize(name)"
             type="button"
             class="fullscreenDockResizeHandle"
             :aria-label="$t('Video.Player.Resize dock', 'Resize dock')"
             :title="$t('Video.Player.Resize dock', 'Resize dock')"
-            @pointerdown="handleFullscreenDockResizePointerDown($event, 'metadata')"
-            @keydown="handleFullscreenDockResizeKeydown($event, 'metadata')"
+            @pointerdown="handleFullscreenDockResizePointerDown($event, name)"
+            @keydown="handleFullscreenDockResizeKeydown($event, name)"
             @dblclick.stop.prevent="resetFullscreenDockHeights"
           />
-          <header class="fullscreenMetadataHeader">
-            <h2 class="fullscreenDockHeading">
-              <FtIcon
-                class="fullscreenDockHeadingIcon"
-                :icon="['fas', 'circle-info']"
-              />
-              {{ $t('Video.Metadata', 'Video information') }}
-            </h2>
-            <button
-              type="button"
-              class="fullscreenMetadataClose"
-              :aria-label="$t('Video.Close Metadata', 'Close video information')"
-              :title="$t('Video.Close Metadata', 'Close video information')"
-              @click="closeFullscreenMetadata"
-            >
-              <FtIcon :icon="['fas', 'xmark']" />
-            </button>
-          </header>
+          <template v-if="name === 'metadata'">
+            <header class="fullscreenMetadataHeader">
+              <h2 class="fullscreenDockHeading">
+                <FtIcon
+                  class="fullscreenDockHeadingIcon"
+                  :icon="['fas', 'circle-info']"
+                />
+                {{ $t('Video.Metadata', 'Video information') }}
+              </h2>
+              <button
+                type="button"
+                class="fullscreenMetadataClose"
+                :aria-label="$t('Video.Close Metadata', 'Close video information')"
+                :title="$t('Video.Close Metadata', 'Close video information')"
+                @click="closeDockedPanel('metadata')"
+              >
+                <FtIcon :icon="['fas', 'xmark']" />
+              </button>
+            </header>
+            <div
+              :ref="dockedPanelTargetRefs.metadata"
+              v-overlay-scrollbars
+              class="fullscreenMetadataTarget"
+            />
+          </template>
+          <!-- The page teleports the comments into the dock itself. -->
           <div
-            ref="fullscreenMetadataTarget"
-            v-overlay-scrollbars
-            class="fullscreenMetadataTarget"
-          />
-        </aside>
-        <aside
-          ref="fullscreenTranscriptOverlay"
-          class="fullscreenTranscriptOverlay fullscreenDockTheme shaka-no-propagation"
-          :class="{
-            open: showFullscreenTranscript,
-            fullscreenDockReorderable: fullscreenDockCanReorder('transcript')
-          }"
-          :style="fullscreenDockStyle('transcript')"
-          tabindex="-1"
-          :role="portraitFullscreenDocks ? 'presentation' : 'dialog'"
-          :aria-label="$t('Video.Transcript.Title')"
-          :aria-hidden="String(!showFullscreenTranscript)"
-          :inert="!showFullscreenTranscript"
-          @click.stop="handleDocumentClick"
-          @dblclick.capture="handleFullscreenDockHeaderDoubleClick($event, 'transcript')"
-          @dblclick.stop
-          @pointerdown.capture="handleFullscreenDockReorderPointerDown($event, 'transcript')"
-          @pointerdown.stop
-          @wheel.stop
-          @keydown.esc.stop="closeOnEscape($event, closeFullscreenTranscript)"
-        >
-          <button
-            v-if="fullscreenDockCanResize('transcript')"
-            type="button"
-            class="fullscreenDockResizeHandle"
-            :aria-label="$t('Video.Player.Resize dock', 'Resize dock')"
-            :title="$t('Video.Player.Resize dock', 'Resize dock')"
-            @pointerdown="handleFullscreenDockResizePointerDown($event, 'transcript')"
-            @keydown="handleFullscreenDockResizeKeydown($event, 'transcript')"
-            @dblclick.stop.prevent="resetFullscreenDockHeights"
-          />
-          <div
-            ref="fullscreenTranscriptTarget"
-            class="fullscreenTranscriptTarget"
-          />
-        </aside>
-        <aside
-          ref="fullscreenSponsorBlockOverlay"
-          class="fullscreenSponsorBlockOverlay fullscreenDockTheme shaka-no-propagation"
-          :class="{
-            open: showFullscreenSponsorBlock,
-            fullscreenDockReorderable: fullscreenDockCanReorder('sponsorBlock')
-          }"
-          :style="fullscreenDockStyle('sponsorBlock')"
-          tabindex="-1"
-          :role="portraitFullscreenDocks ? 'presentation' : 'dialog'"
-          :aria-label="$t('Settings.SponsorBlock Settings.SponsorBlock Settings')"
-          :aria-hidden="String(!showFullscreenSponsorBlock)"
-          :inert="!showFullscreenSponsorBlock"
-          @click.stop="handleDocumentClick"
-          @dblclick.capture="handleFullscreenDockHeaderDoubleClick($event, 'sponsorBlock')"
-          @dblclick.stop
-          @pointerdown.capture="handleFullscreenDockReorderPointerDown($event, 'sponsorBlock')"
-          @pointerdown.stop
-          @wheel.stop
-          @keydown.esc.stop="closeOnEscape($event, closeFullscreenSponsorBlock)"
-        >
-          <button
-            v-if="fullscreenDockCanResize('sponsorBlock')"
-            type="button"
-            class="fullscreenDockResizeHandle"
-            :aria-label="$t('Video.Player.Resize dock', 'Resize dock')"
-            :title="$t('Video.Player.Resize dock', 'Resize dock')"
-            @pointerdown="handleFullscreenDockResizePointerDown($event, 'sponsorBlock')"
-            @keydown="handleFullscreenDockResizeKeydown($event, 'sponsorBlock')"
-            @dblclick.stop.prevent="resetFullscreenDockHeights"
-          />
-          <div
-            ref="fullscreenSponsorBlockTarget"
-            class="fullscreenSponsorBlockTarget"
-          />
-        </aside>
-        <aside
-          ref="fullscreenLiveChatOverlay"
-          class="fullscreenLiveChatOverlay fullscreenDockTheme shaka-no-propagation"
-          :class="{
-            open: showFullscreenLiveChat,
-            fullscreenDockReorderable: fullscreenDockCanReorder('liveChat')
-          }"
-          :style="fullscreenDockStyle('liveChat')"
-          tabindex="-1"
-          :role="portraitFullscreenDocks ? 'presentation' : 'dialog'"
-          :aria-label="$t('Video.Live Chat')"
-          :aria-hidden="String(!showFullscreenLiveChat)"
-          :inert="!showFullscreenLiveChat"
-          @click.stop="handleDocumentClick"
-          @dblclick.capture="handleFullscreenDockHeaderDoubleClick($event, 'liveChat')"
-          @dblclick.stop
-          @pointerdown.capture="handleFullscreenDockReorderPointerDown($event, 'liveChat')"
-          @pointerdown.stop
-          @wheel.stop
-          @keydown.esc.stop="closeOnEscape($event, closeFullscreenLiveChat)"
-        >
-          <button
-            v-if="fullscreenDockCanResize('liveChat')"
-            type="button"
-            class="fullscreenDockResizeHandle"
-            :aria-label="$t('Video.Player.Resize dock', 'Resize dock')"
-            :title="$t('Video.Player.Resize dock', 'Resize dock')"
-            @pointerdown="handleFullscreenDockResizePointerDown($event, 'liveChat')"
-            @keydown="handleFullscreenDockResizeKeydown($event, 'liveChat')"
-            @dblclick.stop.prevent="resetFullscreenDockHeights"
-          />
-          <div
-            ref="fullscreenLiveChatTarget"
-            class="fullscreenLiveChatTarget"
-          />
-        </aside>
-        <aside
-          ref="fullscreenCommentsOverlay"
-          class="fullscreenCommentsOverlay fullscreenDockTheme shaka-no-propagation"
-          :class="{
-            open: showFullscreenComments,
-            fullscreenDockReorderable: fullscreenDockCanReorder('comments')
-          }"
-          :style="fullscreenDockStyle('comments')"
-          tabindex="-1"
-          :role="portraitFullscreenDocks ? 'presentation' : 'dialog'"
-          :aria-label="$t('Comments.Comments')"
-          :aria-hidden="String(!showFullscreenComments)"
-          :inert="!showFullscreenComments"
-          @click.stop="handleDocumentClick"
-          @dblclick.capture="handleFullscreenDockHeaderDoubleClick($event, 'comments')"
-          @dblclick.stop
-          @pointerdown.capture="handleFullscreenDockReorderPointerDown($event, 'comments')"
-          @pointerdown.stop
-          @wheel.stop
-          @keydown.esc.stop="closeOnEscape($event, closeFullscreenComments)"
-        >
-          <button
-            v-if="fullscreenDockCanResize('comments')"
-            type="button"
-            class="fullscreenDockResizeHandle"
-            :aria-label="$t('Video.Player.Resize dock', 'Resize dock')"
-            :title="$t('Video.Player.Resize dock', 'Resize dock')"
-            @pointerdown="handleFullscreenDockResizePointerDown($event, 'comments')"
-            @keydown="handleFullscreenDockResizeKeydown($event, 'comments')"
-            @dblclick.stop.prevent="resetFullscreenDockHeights"
-          />
-        </aside>
-        <aside
-          ref="fullscreenPlaylistOverlay"
-          class="fullscreenPlaylistOverlay fullscreenDockTheme shaka-no-propagation"
-          :class="{
-            open: showFullscreenPlaylist,
-            fullscreenDockReorderable: fullscreenDockCanReorder('playlist')
-          }"
-          :style="fullscreenDockStyle('playlist')"
-          tabindex="-1"
-          :role="portraitFullscreenDocks ? 'presentation' : 'dialog'"
-          :aria-label="$t('Playlist.Playlist')"
-          :aria-hidden="String(!showFullscreenPlaylist)"
-          :inert="!showFullscreenPlaylist"
-          @click.stop="handleDocumentClick"
-          @dblclick.capture="handleFullscreenDockHeaderDoubleClick($event, 'playlist')"
-          @dblclick.stop
-          @pointerdown.capture="handleFullscreenDockReorderPointerDown($event, 'playlist')"
-          @pointerdown.stop
-          @wheel.stop
-          @keydown.esc.stop="closeOnEscape($event, closeFullscreenPlaylist)"
-        >
-          <button
-            v-if="fullscreenDockCanResize('playlist')"
-            type="button"
-            class="fullscreenDockResizeHandle"
-            :aria-label="$t('Video.Player.Resize dock', 'Resize dock')"
-            :title="$t('Video.Player.Resize dock', 'Resize dock')"
-            @pointerdown="handleFullscreenDockResizePointerDown($event, 'playlist')"
-            @keydown="handleFullscreenDockResizeKeydown($event, 'playlist')"
-            @dblclick.stop.prevent="resetFullscreenDockHeights"
-          />
-          <div
-            ref="fullscreenPlaylistTarget"
-            class="fullscreenPlaylistTarget"
-          />
-        </aside>
-        <aside
-          ref="fullscreenQueueOverlay"
-          class="fullscreenQueueOverlay fullscreenDockTheme shaka-no-propagation"
-          :class="{
-            open: showFullscreenQueue,
-            fullscreenDockReorderable: fullscreenDockCanReorder('queue')
-          }"
-          :style="fullscreenDockStyle('queue')"
-          tabindex="-1"
-          :role="portraitFullscreenDocks ? 'presentation' : 'dialog'"
-          :aria-label="$t('Video.Queue')"
-          :aria-hidden="String(!showFullscreenQueue)"
-          :inert="!showFullscreenQueue"
-          @click.stop="handleDocumentClick"
-          @dblclick.capture="handleFullscreenDockHeaderDoubleClick($event, 'queue')"
-          @dblclick.stop
-          @pointerdown.capture="handleFullscreenDockReorderPointerDown($event, 'queue')"
-          @pointerdown.stop
-          @wheel.stop
-          @keydown.esc.stop="closeOnEscape($event, closeFullscreenQueue)"
-        >
-          <button
-            v-if="fullscreenDockCanResize('queue')"
-            type="button"
-            class="fullscreenDockResizeHandle"
-            :aria-label="$t('Video.Player.Resize dock', 'Resize dock')"
-            :title="$t('Video.Player.Resize dock', 'Resize dock')"
-            @pointerdown="handleFullscreenDockResizePointerDown($event, 'queue')"
-            @keydown="handleFullscreenDockResizeKeydown($event, 'queue')"
-            @dblclick.stop.prevent="resetFullscreenDockHeights"
-          />
-          <div
-            ref="fullscreenQueueTarget"
-            class="fullscreenQueueTarget"
-          />
-        </aside>
-        <aside
-          ref="fullscreenRecommendationsOverlay"
-          class="fullscreenRecommendationsOverlay fullscreenDockTheme shaka-no-propagation"
-          :class="{
-            open: showFullscreenRecommendations,
-            fullscreenDockReorderable: fullscreenDockCanReorder('recommendations')
-          }"
-          :style="fullscreenDockStyle('recommendations')"
-          tabindex="-1"
-          :role="portraitFullscreenDocks ? 'presentation' : 'dialog'"
-          :aria-label="$t('Settings.Fullscreen Actions.Recommended Videos')"
-          :aria-hidden="String(!showFullscreenRecommendations)"
-          :inert="!showFullscreenRecommendations"
-          @click.stop="handleDocumentClick"
-          @dblclick.capture="handleFullscreenDockHeaderDoubleClick($event, 'recommendations')"
-          @dblclick.stop
-          @pointerdown.capture="handleFullscreenDockReorderPointerDown($event, 'recommendations')"
-          @pointerdown.stop
-          @wheel.stop
-          @keydown.esc.stop="closeOnEscape($event, closeFullscreenRecommendations)"
-        >
-          <button
-            v-if="fullscreenDockCanResize('recommendations')"
-            type="button"
-            class="fullscreenDockResizeHandle"
-            :aria-label="$t('Video.Player.Resize dock', 'Resize dock')"
-            :title="$t('Video.Player.Resize dock', 'Resize dock')"
-            @pointerdown="handleFullscreenDockResizePointerDown($event, 'recommendations')"
-            @keydown="handleFullscreenDockResizeKeydown($event, 'recommendations')"
-            @dblclick.stop.prevent="resetFullscreenDockHeights"
-          />
-          <div
-            ref="fullscreenRecommendationsTarget"
-            class="fullscreenRecommendationsTarget"
+            v-else-if="name !== 'comments'"
+            :ref="dockedPanelTargetRefs[name]"
+            :class="`${DOCKED_PANELS[name].className}Target`"
           />
         </aside>
       </FtMobileSheet>
@@ -2268,6 +2023,7 @@ import FtMobileSheet from '../FtMobileSheet/FtMobileSheet.vue'
 import FtLoader from '../FtLoader/FtLoader.vue'
 import { useThumbnailPlayback } from '../../composables/useThumbnailPlayback'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
+import { useScrollClamp } from '../../composables/useScrollClamp'
 import SponsorBlockSegmentEditor from '../WatchVideoSponsorBlock/SponsorBlockSegmentEditor.vue'
 import shaka from 'shaka-player'
 import { getCodecPrefixes, getVideoCodecPreferences, preferredVideoDecodingAttributes } from '../../helpers/player/videoCodecPreference'
@@ -2288,7 +2044,7 @@ import { createIOSMediaTransport, getIOSMediaElementUrl } from '../../helpers/pl
 import { createCachedMediaTransport } from '../../helpers/player/mediaPrefixCache'
 import { registerIOSMedia } from '../../helpers/ytDlp'
 import { retainIosMediaSources } from '../../helpers/player/dlnaCast'
-import { retryWaitingRequests, withoutNetworkRecovery } from '../../helpers/networkRecovery'
+import { retryWaitingRequestsVisibly, withoutNetworkRecovery } from '../../helpers/networkRecovery'
 import { holdForPlaybackStartup } from '../../helpers/playbackStartup'
 import { useI18n } from 'vue-i18n'
 import { createPopularityPath, isMostReplayed } from '../../helpers/player/videoPopularity'
@@ -2302,59 +2058,26 @@ import { enableTwitchTsVideoGap } from '../../helpers/player/twitchTsVideoGap'
 import LightsOffOverlay from './LightsOffOverlay.vue'
 import LiveRegion from './opentubex/LiveRegion'
 import LiveText from './opentubex/LiveText'
-import { BooleanSettingButton } from './player-components/BooleanSettingButton'
-import { KeyboardShortcuts, PlayerIcons, ZOOM_IN_ICON_VIEWBOX } from '../../../constants'
+import { KeyboardShortcuts } from '../../../constants'
 import { useTabContext, useTabLifecycle } from '../../tabs/TabContext'
 import { tabMediaCoordinator } from '../../tabs/TabMediaCoordinator'
-import { AmbientModeButton } from './player-components/AmbientModeButton'
-import {
-  AbRepeatControl,
-  setAbRepeatContext,
-} from './player-components/AbRepeatControl'
+import { setAbRepeatContext } from './player-components/AbRepeatControl'
 import { AudioTrackSelection } from './player-components/AudioTrackSelection'
-import {
-  CAPTION_BACKGROUND_OPACITY_SLIDER,
-  CAPTION_FONT_SIZE_SLIDER,
-  CaptionStyleSlider,
-} from './player-components/CaptionStyleSlider'
-import { CaptionSelection } from './player-components/CaptionSelection'
-import { CaptionStyleResetButton } from './player-components/CaptionStyleResetButton'
-import { CaptionToggleButton, CLOSED_CAPTIONS_OUTLINED } from './player-components/CaptionToggleButton'
-import { ChapterOverlayButton } from './player-components/ChapterOverlayButton'
-import { CopyVideoUrlButton, setCopyVideoUrlContext } from './player-components/CopyVideoUrlButton'
+import { CLOSED_CAPTIONS_OUTLINED } from './player-components/CaptionToggleButton'
+import { setCopyVideoUrlContext } from './player-components/CopyVideoUrlButton'
 import { FullWindowButton } from './player-components/FullWindowButton'
-import { AndroidPictureInPictureButton } from './player-components/AndroidPictureInPictureButton'
-import { PictureInPictureButton } from './player-components/PictureInPictureButton'
 import { LegacyQualitySelection } from './player-components/LegacyQualitySelection'
-import { QualitySelection } from './player-components/QualitySelection'
-import { LoopButton, setLoopButtonContext } from './player-components/LoopButton'
-import { MusicVisualizerButton } from './player-components/MusicVisualizerButton'
-import { QuickPlaybackRateBar, setQuickPlaybackRateBarContext } from './player-components/QuickPlaybackRateBar'
+import { setLoopButtonContext } from './player-components/LoopButton'
+import { setQuickPlaybackRateBarContext } from './player-components/QuickPlaybackRateBar'
 import './player-components/SeekPreviewBar'
 import { ScreenshotButton } from './player-components/ScreenshotButton'
-import { TimestampNoteButton } from './player-components/TimestampNoteButton'
-import { TimestampMarkerButton } from './player-components/TimestampMarkerButton'
-import { SkipSilenceButton } from './player-components/SkipSilenceButton'
-import { LevelSelection } from './player-components/LevelSelection'
-import { ROTATION_LABELS, VideoRotationSelection } from './player-components/VideoRotationSelection'
-import { VoiceOverTranslationButton } from './player-components/VoiceOverTranslationButton'
+import { ROTATION_LABELS } from './player-components/VideoRotationSelection'
 import { supportsVoiceOverTranslation } from '../../helpers/voiceOverTranslation'
 import { createImagePreloader } from '../../helpers/videoThumbnail.js'
-import { SleepTimer } from './player-components/SleepTimer'
-import { SeekHistoryMenu } from './player-components/SeekHistoryMenu'
-import { VideoInfoButton } from './player-components/VideoInfoButton'
-import { LockControlsButton } from './player-components/LockControlsButton'
-import { SponsorBlockCancelButton } from './player-components/SponsorBlockCancelButton'
-import { SponsorBlockClearButton } from './player-components/SponsorBlockClearButton'
-import { SponsorBlockEndButton } from './player-components/SponsorBlockEndButton'
-import { SponsorBlockHighlightButton } from './player-components/SponsorBlockHighlightButton'
-import { SponsorBlockOpenMenuButton } from './player-components/SponsorBlockOpenMenuButton'
-import { SponsorBlockStartButton } from './player-components/SponsorBlockStartButton'
 import { StatsButton } from './player-components/StatsButton'
 import { TheatreModeButton } from './player-components/TheatreModeButton'
 import { AutoplayToggle } from './player-components/AutoplayToggle'
 import { SkipButton } from './player-components/SkipButton'
-import { FtPlaybackAdjustedTime } from './player-components/FtPlaybackAdjustedTime'
 import {
   deduplicateAudioTracks,
   findMostSimilarAudioBandwidth,
@@ -2385,7 +2108,6 @@ import { isHexColor } from '../../helpers/colors'
 import { applyAnimationSpeed, finishTransition, getAnimationSpeedMultiplier } from '../../helpers/animationSpeed'
 import {
   addOverlayScrollbars,
-  clampOverlayScrollTop,
   removeOverlayScrollbars,
   updateOverlayScrollbars,
 } from '../../helpers/overlayScrollbars'
@@ -2427,13 +2149,13 @@ import {
 import { getRememberedPlayerVolume, setRememberedPlayerVolume } from '../../helpers/player/volume-storage'
 import { createPauseWhenMutedController } from '../../helpers/player/pauseWhenMuted'
 import { getDeviceMediaVolume, watchDeviceMediaVolumeMuted } from '../../helpers/androidMediaSession'
-import { parseChannelPreferences, removeChannelPreference } from '../../helpers/channel-preferences'
+import { getSavedChannelPreference, removeChannelPreference } from '../../helpers/channel-preferences'
 import { findLegacyFormatForQuality } from '../../helpers/player/legacyFormats'
 import { waitForYtDlpFormatAvailability } from '../../helpers/player/ytDlpFormatAvailability'
 import { getDashQualityFromDimensions } from '../../helpers/player/videoQuality'
-import { DEFAULT_VIDEO_ZOOM, formatVideoZoom, VIDEO_ZOOM_LEVELS, VIDEO_ZOOM_STEP } from '../../helpers/player/videoZoom'
+import { DEFAULT_VIDEO_ZOOM } from '../../helpers/player/videoZoom'
 import { getVideoRotationFit, turnVideoRotation } from '../../helpers/player/videoRotation'
-import { DEFAULT_VOLUME_BOOST, sanitizeVolumeBoost, VOLUME_BOOST_LEVELS, VOLUME_BOOST_STEP } from '../../helpers/player/volumeBoost'
+import { DEFAULT_VOLUME_BOOST, sanitizeVolumeBoost } from '../../helpers/player/volumeBoost'
 import { getActiveAudioLoudnessDb, getLoudnessNormalizationGain } from '../../helpers/player/loudnessNormalization'
 import { shouldStartPaidPromotionTimer } from '../../helpers/player/paidPromotion'
 import { updateSponsorBlockSeekBarState } from '../../helpers/player/sponsorBlockSeekBar'
@@ -2456,9 +2178,12 @@ import {
   parseCaptionSettings,
 } from '../../helpers/player/caption-settings'
 import { AB_REPEAT_VALUE_CHANGE_ICON, useAbRepeat } from './opentubex/useAbRepeat'
+import { registerOwnElements } from './opentubex/ownElements'
 import { useAdaptiveControlPanelLayout } from './opentubex/useAdaptiveControlPanelLayout'
 import { useAmbientMode } from './opentubex/useAmbientMode'
-import { createDockedPanelMemory, DOCKED_PANEL_CLOSE_ORDER, DOCKED_PANEL_RESTORE_ORDER } from './opentubex/dockedPanels'
+import { CHAPTERS_DOCK, DOCKED_PANEL_CLOSE_ORDER, DOCKED_PANELS } from './opentubex/dockedPanels'
+import { useDockedPanels } from './opentubex/useDockedPanels'
+import { usePlayerPresentation } from './opentubex/usePlayerPresentation'
 import { NORMAL_PLAYBACK_RATE, normalizePlaybackRate, usePlaybackRate } from './opentubex/usePlaybackRate'
 import { PLAYBACK_RATE_SLIDER_MIN, PLAYBACK_RATE_SLIDER_STEP, getPlaybackRatePresets } from '../../helpers/player/playbackRates'
 import { useAutoPictureInPicture } from './opentubex/useAutoPictureInPicture'
@@ -2881,7 +2606,7 @@ const props = defineProps({
     type: Boolean,
     default: false
   },
-  sabrReloadState: {
+  playerHandoffState: {
     type: Object,
     default: null
   },
@@ -3263,12 +2988,18 @@ const vrCanvas = useTemplateRef('vrCanvas')
 
 const chapterOverlay = useTemplateRef('chapterOverlay')
 const showChaptersOverlay = ref(false)
-// Reactive mirror of the native fullscreen state, so the template can
-// decide where the chapters render (in-player panel vs the watch sidebar).
-const isFullscreen = ref(false)
+const {
+  isFullscreen,
+  fullWindowEnabled,
+  androidFullscreenHostActive,
+  fullscreenOrFullWindow,
+  fullWindowLayout,
+  isNativeFullscreenActive,
+  isFullscreenOrFullWindow,
+  isPlayerFullscreenOrFullWindow,
+} = usePlayerPresentation({ getUi: () => ui })
 const pictureInPictureActive = ref(false)
 const mobileAdjustmentsVisible = ref(!isAppHidden())
-const androidFullscreenHostActive = ref(false)
 let androidFullscreenHost = null
 const playerPaused = ref(true)
 const pausedInterfaceRevealed = ref(false)
@@ -3314,14 +3045,7 @@ watch(fullscreenActionsElement, (element, _previous, onCleanup) => {
   observer.observe(element)
   onCleanup(() => observer.disconnect())
 })
-watch(fullscreenActionsContent, (content, _previous, onCleanup) => {
-  const scroller = fullscreenActionsElement.value
-  if (!content || !scroller) return
-  const observer = new ResizeObserver(() => clampOverlayScrollTop(scroller, content))
-  observer.observe(content)
-  observer.observe(scroller)
-  onCleanup(() => observer.disconnect())
-}, { flush: 'post' })
+useScrollClamp(fullscreenActionsElement, fullscreenActionsContent)
 const endedScreenElement = useTemplateRef('endedScreenElement')
 /** @type {import('vue').Ref<{ top: number, bottom: number } | null>} */
 const endedScreenInsets = ref(null)
@@ -3368,7 +3092,7 @@ const playerControlsShown = computed(() => (
     !playerPaused.value ||
     showPlayerControlsWhenPaused.value ||
     pausedInterfaceRevealed.value ||
-    (!isFullscreen.value && !fullWindowEnabled.value)
+    !fullscreenOrFullWindow.value
   )
 ))
 const actionDockVisible = computed(() => (
@@ -3391,7 +3115,7 @@ function clearPausedInterfaceReveal() {
 }
 
 function revealPausedInterface() {
-  if (!playerPaused.value || (!isFullscreen.value && !fullWindowEnabled.value)) {
+  if (!playerPaused.value || !fullscreenOrFullWindow.value) {
     return
   }
 
@@ -3433,36 +3157,35 @@ function suppressPanelTransitions(duration) {
     presentationModeChanging.value = false
   }, duration)
 }
-const fullscreenMetadataOverlay = useTemplateRef('fullscreenMetadataOverlay')
-const fullscreenMetadataTarget = useTemplateRef('fullscreenMetadataTarget')
-const showFullscreenMetadata = ref(false)
-const fullscreenTranscriptOverlay = useTemplateRef('fullscreenTranscriptOverlay')
-const fullscreenTranscriptTarget = useTemplateRef('fullscreenTranscriptTarget')
-const showFullscreenTranscript = ref(false)
-const fullscreenSponsorBlockOverlay = useTemplateRef('fullscreenSponsorBlockOverlay')
-const fullscreenSponsorBlockTarget = useTemplateRef('fullscreenSponsorBlockTarget')
-const showFullscreenSponsorBlock = ref(false)
-const fullscreenCommentsOverlay = useTemplateRef('fullscreenCommentsOverlay')
-const showFullscreenComments = ref(false)
-const fullscreenLiveChatOverlay = useTemplateRef('fullscreenLiveChatOverlay')
-const fullscreenLiveChatTarget = useTemplateRef('fullscreenLiveChatTarget')
-const showFullscreenLiveChat = ref(false)
-const fullscreenPlaylistOverlay = useTemplateRef('fullscreenPlaylistOverlay')
-const fullscreenPlaylistTarget = useTemplateRef('fullscreenPlaylistTarget')
-const showFullscreenPlaylist = ref(false)
-const fullscreenQueueOverlay = useTemplateRef('fullscreenQueueOverlay')
-const fullscreenQueueTarget = useTemplateRef('fullscreenQueueTarget')
-const showFullscreenQueue = ref(false)
-const fullscreenRecommendationsOverlay = useTemplateRef('fullscreenRecommendationsOverlay')
-const fullscreenRecommendationsTarget = useTemplateRef('fullscreenRecommendationsTarget')
-const showFullscreenRecommendations = ref(false)
-const fullscreenDockOpen = computed(() => {
-  return showFullscreenMetadata.value || showFullscreenTranscript.value ||
-    showFullscreenSponsorBlock.value || showFullscreenComments.value ||
-    showFullscreenLiveChat.value || showFullscreenPlaylist.value ||
-    showFullscreenQueue.value || showFullscreenRecommendations.value ||
-    (showChaptersOverlay.value && props.chapters.length > 0)
+const {
+  closeAllDockedPanels,
+  closeDockedPanel,
+  dismissFullscreenTranscript,
+  dockedPanelMemory,
+  dockedPanels,
+  dockedPanelTargetRefs,
+  getDockedPanelsForNextVideo,
+  rememberAndCloseDockedPanels,
+  reopenClosingDockPanel,
+  restoreDockedPanels,
+  setDockedPanel,
+} = useDockedPanels({
+  props,
+  emit,
+  isPresentationActive: isFullscreenOrFullWindow,
+  presentationModeChanging,
+  chapters: {
+    shown: () => showChaptersOverlay.value,
+    set: open => events.dispatchEvent(new CustomEvent('setChaptersOverlay', {
+      detail: open && props.chapters.length > 0
+    })),
+  },
+  expandDock: panel => expandCollapsedFullscreenDock(panel),
 })
+const dockedPanelClasses = computed(() => Object.fromEntries(Object.entries(dockedPanels)
+  .map(([panel, { shown }]) => [`${DOCKED_PANELS[panel].className}Open`, shown])))
+const fullscreenDockOpen = computed(() => Object.values(dockedPanels).some(panel => panel.shown) ||
+  isFullscreenDockOpen('chapters'))
 const {
   expandCollapsedFullscreenDock,
   fullscreenDockCanReorder,
@@ -3544,18 +3267,9 @@ const visibleFullscreenActions = computed(() => getAvailableFullscreenActions(st
 const isInAnyPlaylist = computed(() => store.getters.getPlaylistVideoCounts.has(props.videoId))
 
 function isFullscreenDockOpen(dock) {
-  switch (dock) {
-    case 'metadata': return showFullscreenMetadata.value
-    case 'transcript': return showFullscreenTranscript.value
-    case 'sponsorBlock': return showFullscreenSponsorBlock.value
-    case 'comments': return showFullscreenComments.value
-    case 'liveChat': return showFullscreenLiveChat.value
-    case 'queue': return showFullscreenQueue.value
-    case 'recommendations': return showFullscreenRecommendations.value
-    case 'playlist': return showFullscreenPlaylist.value
-    case 'chapters': return showChaptersOverlay.value && props.chapters.length > 0
-    default: return false
-  }
+  return dock === 'chapters'
+    ? showChaptersOverlay.value && props.chapters.length > 0
+    : dockedPanels[dock]?.shown ?? false
 }
 
 function getShareTimestamp() {
@@ -3761,7 +3475,7 @@ const captionSources = new WeakMap()
  * Subtitle files the user loaded for this video, added again whenever the player reloads it.
  * @type {import('vue').ShallowRef<{ url: string, label: string, language: string, mimeType: string }[]>}
  */
-const localCaptions = shallowRef(props.sabrReloadState?.localCaptions ?? [])
+const localCaptions = shallowRef(props.playerHandoffState?.localCaptions ?? [])
 
 function findMatchingTextTrack(textTracks, caption) {
   if (!caption) {
@@ -3785,47 +3499,31 @@ const onlyUseOverFlowMenu = ref(false)
 
 const activeLegacyFormat = shallowRef(null)
 
-const fullWindowEnabled = ref(false)
 // Slots aren't reactive, so the template checks for the row's content itself.
 const showTvUpNext = computed(() => store.getters.getTvLayout && fullWindowEnabled.value && !props.shortsPlayer &&
   !fullscreenDockOpen.value)
 const portraitLayout = usePhoneLayout('(orientation: portrait)')
-const portraitFullscreenDocks = computed(() => portraitLayout.value && (isFullscreen.value || fullWindowEnabled.value))
-const fullscreenDockTitles = computed(() => ({
-  metadata: t('Video.Metadata'),
-  transcript: t('Video.Transcript.Title'),
-  sponsorBlock: t('Settings.SponsorBlock Settings.SponsorBlock Settings'),
-  liveChat: t('Video.Live Chat'),
-  comments: t('Comments.Comments'),
-  queue: t('Video.Queue'),
-  playlist: t('Playlist.Playlist'),
-  recommendations: t('Settings.Fullscreen Actions.Recommended Videos'),
-  chapters: t('Chapters.Chapters'),
-}))
+const portraitFullscreenDocks = computed(() => portraitLayout.value && fullscreenOrFullWindow.value)
 const activePortraitDock = ref(null)
-const fullscreenDockTitle = computed(() => activePortraitDock.value
-  ? fullscreenDockTitles.value[activePortraitDock.value]
-  : '')
-const fullscreenDockClosers = {
-  metadata: closeFullscreenMetadata,
-  transcript: closeFullscreenTranscript,
-  sponsorBlock: closeFullscreenSponsorBlock,
-  liveChat: closeFullscreenLiveChat,
-  comments: closeFullscreenComments,
-  queue: closeFullscreenQueue,
-  playlist: closeFullscreenPlaylist,
-  recommendations: closeFullscreenRecommendations,
-  chapters: closeChaptersOverlay,
+const fullscreenDockTitle = computed(() => {
+  const dock = activePortraitDock.value
+  if (!dock) return ''
+  return (dock === 'chapters' ? CHAPTERS_DOCK : DOCKED_PANELS[dock]).title(t)
+})
+/** @param {import('./opentubex/dockedPanels').DockedPanel} dock */
+function closeFullscreenDock(dock) {
+  if (dock === 'chapters') closeChaptersOverlay()
+  else closeDockedPanel(dock)
 }
 function closePortraitFullscreenDock() {
-  if (activePortraitDock.value) fullscreenDockClosers[activePortraitDock.value]()
+  if (activePortraitDock.value) closeFullscreenDock(activePortraitDock.value)
 }
 watch(() => [portraitFullscreenDocks.value, ...fullscreenDockOrder.filter(isFullscreenDockOpen)], ([portrait, ...open], previous = []) => {
   if (!portrait) return
   const newlyOpened = open.find(dock => !previous.slice(1).includes(dock))
   activePortraitDock.value = newlyOpened ?? (open.includes(activePortraitDock.value) ? activePortraitDock.value : open[0]) ?? null
   for (const dock of open) {
-    if (dock !== activePortraitDock.value) fullscreenDockClosers[dock]()
+    if (dock !== activePortraitDock.value) closeFullscreenDock(dock)
   }
 })
 watch(activePortraitDock, async dock => {
@@ -3839,7 +3537,7 @@ watch(activePortraitDock, async dock => {
   }
 })
 const annotationVideoFit = computed(() => {
-  return props.shortsPlayer && !isFullscreen.value && !fullWindowEnabled.value
+  return props.shortsPlayer && !fullscreenOrFullWindow.value
     ? 'cover'
     : 'contain'
 })
@@ -3857,7 +3555,6 @@ let startInPip = props.startInPip
 // The next video restores the Picture-in-Picture window of the previous
 // one, also while its Watch page is hidden.
 const pictureInPictureStartPending = ref(startInPip)
-const dockedPanelMemory = createDockedPanelMemory(props.startWithDockedPanels)
 let exitFullscreenCleanup = null
 let syncingChapterOverlayButton = false
 
@@ -3866,20 +3563,12 @@ let syncingChapterOverlayButton = false
  * @returns {boolean | null}
  */
 function getSavedChannelSubtitlesState() {
-  if (!store.getters.getEnableChannelSettings || props.channelId === '') {
-    return null
-  }
-
-  const value = parseChannelPreferences(
-    store.getters.getChannelSubtitlesStates,
-    'channelSubtitlesStates'
-  )[props.channelId]
-
+  const value = getSavedChannelPreference(store, props.channelId, 'subtitlesState')
   return typeof value === 'boolean' ? value : null
 }
 
 /** @type {number|null} */
-let restoreCaptionIndex = props.sabrReloadState?.captionIndex ?? null
+let restoreCaptionIndex = props.playerHandoffState?.captionIndex ?? null
 // An auto-translation picked in the menu, which isn't in props.captions and has to be added again
 let restoreCaptionTranslation = null
 
@@ -3978,10 +3667,6 @@ if (isActiveTab.value) {
   pictureInPictureStartPending.value = false
 }
 
-function isPlayerFullscreenOrFullWindow() {
-  return isNativeFullscreenActive() || fullWindowEnabled.value || androidFullscreenHostActive.value
-}
-
 const touchControlsUnlockButton = useTemplateRef('touchControlsUnlockButton')
 const {
   touchControlsLocked,
@@ -3990,7 +3675,7 @@ const {
   lockTouchControls,
   unlockTouchControls,
 } = useTouchControlsLock({
-  isAvailable: () => isActiveTab.value && (isFullscreen.value || fullWindowEnabled.value || androidFullscreenHostActive.value),
+  isAvailable: () => isActiveTab.value && (fullscreenOrFullWindow.value || androidFullscreenHostActive.value),
   getUnlockButton: () => touchControlsUnlockButton.value,
   onLock() {
     cancelMobileFullscreenGesture()
@@ -4163,7 +3848,7 @@ const captionStyle = computed(() => getCaptionStyle(captionSettings.value))
 const captionsUseAppFont = computed(() => captionSettings.value.fontFamily === 'DEFAULT')
 const secondaryCaptionPosition = computed(() => getSecondaryCaptionPosition(captionSettings.value.positionArea))
 // Timing belongs to the current video, rather than the saved appearance settings.
-let captionTimingOffset = props.sabrReloadState?.captionTimingOffset ?? 0
+let captionTimingOffset = props.playerHandoffState?.captionTimingOffset ?? 0
 
 const twitchLiveRewind = useTwitchLiveRewind({
   getControls: () => ui?.getControls() ?? null,
@@ -4309,8 +3994,8 @@ const unlimitedVideoQuality = computed(() => {
  * The metered network limit leaves their choice alone until the network changes.
  * A reload keeps it, unless the network became metered again in the meantime.
  */
-const meteredQualityLimitOverridden = ref(props.sabrReloadState?.meteredQualityLimitOverridden === true &&
-  props.sabrReloadState.meteredConnection === getMeteredConnection())
+const meteredQualityLimitOverridden = ref(props.playerHandoffState?.meteredQualityLimitOverridden === true &&
+  props.playerHandoffState.meteredConnection === getMeteredConnection())
 
 /** @type {import('vue').ComputedRef<number>} */
 const preferredVideoQuality = computed(() => {
@@ -4440,12 +4125,7 @@ const enableChannelSettings = computed(() => {
  * @type {import('vue').ComputedRef<number | null>}
  */
 const savedChannelVolume = computed(() => {
-  if (!enableChannelSettings.value || props.channelId === '') {
-    return null
-  }
-
-  const value = parseChannelPreferences(store.getters.getChannelVolumes, 'channelVolumes')[props.channelId]
-
+  const value = getSavedChannelPreference(store, props.channelId, 'volume')
   return typeof value === 'number' && Number.isFinite(value) ? Math.min(Math.max(value, 0), 1) : null
 })
 
@@ -4466,11 +4146,6 @@ watch(defaultPlaybackRate, (newValue) => {
 
 const maxVideoPlaybackRate = computed(() => {
   return parseInt(store.getters.getMaxVideoPlaybackRate)
-})
-
-/** @type {import('vue').ComputedRef<string>} */
-const channelPlaybackSpeeds = computed(() => {
-  return store.getters.getChannelPlaybackSpeeds
 })
 
 /** @type {import('vue').ComputedRef<boolean>} */
@@ -4508,27 +4183,9 @@ const quickPlaybackSpeedBarOptions = computed(() => {
 
 /** @type {import('vue').ComputedRef<number | null>} */
 const savedChannelPlaybackRate = computed(() => {
-  if (!enableChannelSettings.value || props.channelId === '') {
-    return null
-  }
-
-  try {
-    const channelSpeeds = JSON.parse(channelPlaybackSpeeds.value || '{}')
-    const value = channelSpeeds[props.channelId]
-
-    if (typeof value === 'number' && Number.isFinite(value)) {
-      return value
-    }
-
-    if (typeof value === 'string') {
-      const parsedValue = Number.parseFloat(value)
-      return Number.isFinite(parsedValue) ? parsedValue : null
-    }
-  } catch (error) {
-    console.error('Failed to parse channel playback speeds for quick playback speed bar:', error)
-  }
-
-  return null
+  const value = getSavedChannelPreference(store, props.channelId, 'playbackSpeed')
+  const rate = typeof value === 'string' ? Number.parseFloat(value) : value
+  return typeof rate === 'number' && Number.isFinite(rate) ? rate : null
 })
 
 /** @type {import('vue').ComputedRef<boolean>} */
@@ -5467,6 +5124,7 @@ const {
   settleVideoRotation,
   startVideoZoomGesture,
   suppressVideoZoomClick,
+  trackVideoZoomHover,
   updateVideoZoom,
   videoZoom,
   videoZoomPanReady,
@@ -5651,15 +5309,15 @@ function syncRepeatStatsMode() {
 
 watch([abRepeatStart, abRepeatEnd, abRepeatEnabled, isLive], syncRepeatStatsMode)
 onMounted(() => {
-  if (typeof props.sabrReloadState?.loopEnabled === 'boolean') {
-    video.value.loop = props.sabrReloadState.loopEnabled
+  if (typeof props.playerHandoffState?.loopEnabled === 'boolean') {
+    video.value.loop = props.playerHandoffState.loopEnabled
   }
-  const restoredAbRepeat = props.sabrReloadState?.abRepeat
+  const restoredAbRepeat = props.playerHandoffState?.abRepeat
   abRepeatStart.value = Number.isFinite(restoredAbRepeat?.start) ? restoredAbRepeat.start : null
   abRepeatEnd.value = Number.isFinite(restoredAbRepeat?.end) ? restoredAbRepeat.end : null
   abRepeatEnabled.value = restoredAbRepeat?.enabled === true
   repeatStatsTracker = createRepeatStatsTracker(video.value, stats => Object.assign(repeatStats, stats))
-  repeatStatsTracker.restore(props.sabrReloadState?.repeatStats)
+  repeatStatsTracker.restore(props.playerHandoffState?.repeatStats)
   repeatStatsLoopObserver = new MutationObserver(syncRepeatStatsMode)
   repeatStatsLoopObserver.observe(video.value, { attributes: true, attributeFilter: ['loop'] })
   syncRepeatStatsMode()
@@ -6282,7 +5940,7 @@ function closeChaptersOverlay() {
 function syncChapterOverlayButton() {
   syncingChapterOverlayButton = true
   events.dispatchEvent(new CustomEvent('setChaptersOverlay', {
-    detail: isNativeFullscreenActive() || fullWindowEnabled.value
+    detail: isFullscreenOrFullWindow()
       ? showChaptersOverlay.value
       : props.sidebarChaptersOpen
   }))
@@ -6541,7 +6199,7 @@ const {
   commitPendingSeek,
   showAllControls,
   isFullscreenActive: () => isNativeFullscreenActive() || androidRotationFullscreen,
-  isFullscreenMetadataShown: () => showFullscreenMetadata.value,
+  isFullscreenMetadataShown: () => dockedPanels.metadata.shown,
   isFullscreenSwipeEnabled: () => enableMobileFullscreenSwipe.value,
   isSeekSwipeEnabled: () => store.getters.getEnableMobileFullscreenSeek,
   isPlaybackEnded: () => video.value?.ended === true,
@@ -6581,7 +6239,7 @@ const {
     restore: () => restoreScrollMiniPlayerFromTap(),
     cancel: () => cancelScrollMiniPlayerDrag(),
   },
-  setFullscreenMetadata,
+  setFullscreenMetadata: open => setDockedPanel('metadata', open),
   setShowUiOnPaused,
   showOverlayControls,
   togglePlayerFullScreen: () => {
@@ -7183,7 +6841,7 @@ function addUICustomizations() {
     fullscreenTitleOverlay.role = 'button'
     fullscreenTitleOverlay.tabIndex = 0
     fullscreenTitleOverlay.ariaLabel = `${t('Video.Metadata', 'Video information')}: ${props.title}`
-    fullscreenTitleOverlay.ariaExpanded = String(showFullscreenMetadata.value)
+    fullscreenTitleOverlay.ariaExpanded = String(dockedPanels.metadata.shown)
 
     const toggleFullscreenMetadata = (event) => {
       event.stopPropagation()
@@ -7195,7 +6853,7 @@ function addUICustomizations() {
         rememberFullscreenTitleClick(event)
       }
       if (props.shortsPhonePanels) requestShortsPhonePanel('metadata')
-      else setFullscreenMetadata(!showFullscreenMetadata.value)
+      else setDockedPanel('metadata', !dockedPanels.metadata.shown)
     }
     fullscreenTitleOverlay.addEventListener('click', toggleFullscreenMetadata)
     fullscreenTitleOverlay.addEventListener('keydown', (event) => {
@@ -8634,7 +8292,6 @@ const {
   handleScrollMiniVolumePointerDown,
   handleScrollMiniWindowResize,
   handleScrollMiniWindowScroll,
-  isNativeFullscreenActive,
   rememberDockOrigin,
   rememberInlinePlayerLayoutHeight,
   scheduleScrollMiniPlayerUpdate,
@@ -8680,6 +8337,7 @@ const {
   container,
   mobileMiniBarOverlay,
   fullWindowEnabled,
+  isFullscreenOrFullWindow,
   inlineSixteenByNine: computed(() => audioPlayerMode.value || (!props.shortsPlayer && !videoLayoutReady.value)),
   getUi: () => ui,
   getSeekRange: () => hasLoaded.value ? player?.seekRange() : null,
@@ -9409,11 +9067,11 @@ function ensureSabrStream() {
       suspendedShortsSabrReload = { reloadPlaybackContext, mediaWithheld }
       return
     }
-    emit('player-reload-requested', { ...getSabrReloadState(), reloadPlaybackContext, mediaWithheld })
+    emit('player-reload-requested', { ...getPlayerHandoffState(), reloadPlaybackContext, mediaWithheld })
   })
   sabrStream.onAttestationFailed(() => {
     // A suspended Short meets the withheld media once it plays again
-    if (!shortsNavigationSuspended.value) emit('sabr-attestation-failed', getSabrReloadState())
+    if (!shortsNavigationSuspended.value) emit('sabr-attestation-failed', getPlayerHandoffState())
   })
 }
 
@@ -10184,6 +9842,124 @@ function reRegisterOwnElements() {
   }
 }
 
+/**
+ * Connects OpenTubeX's own controls to this player and registers them from
+ * the table in `opentubex/ownElements.js`. FreeTube's controls keep their own
+ * register functions in this file.
+ */
+function registerOwnControls() {
+  events.addEventListener('setChaptersOverlay', handleSetChaptersOverlay)
+  events.addEventListener('setSleepTimerDuration', (/** @type {CustomEvent} */ event) => {
+    sleepTimer.startDuration(event.detail)
+  })
+  events.addEventListener('setSleepTimerEndOfVideo', () => {
+    sleepTimer.startEndOfVideo()
+  })
+  events.addEventListener('setSleepTimerEndOfChapter', (/** @type {CustomEvent} */ event) => {
+    sleepTimer.startEndOfChapter(event.detail)
+  })
+  events.addEventListener('cancelSleepTimer', () => {
+    sleepTimer.cancel()
+  })
+  events.addEventListener('seekHistorySelect', selectSeekHistoryEntry)
+  if (process.env.IS_CAPACITOR && !process.env.IS_IOS) {
+    events.addEventListener('enterAndroidPictureInPicture', () => {
+      enterAndroidPictureInPicture(video.value).catch(error => {
+        console.error('Failed to enter Android Picture-in-Picture:', error)
+      })
+    })
+    events.addEventListener('lockTouchControls', lockTouchControls)
+  }
+  events.addEventListener('toggleVideoInfo', () => {
+    if (props.shortsPlayer) emit('toggle-shorts-metadata')
+    else if (props.shortsPhonePanels) requestShortsPhonePanel('metadata')
+    else setDockedPanel('metadata', !dockedPanels.metadata.shown)
+  })
+  events.addEventListener('takeTimestampNote', () => {
+    takeTimestampNote()
+  })
+  events.addEventListener('addTimestampMarker', () => {
+    addTimestampMarker()
+  })
+  events.addEventListener('startSponsorBlockSegment', () => {
+    startSponsorBlockDraft()
+  })
+  events.addEventListener('endSponsorBlockSegment', () => {
+    endSponsorBlockDraft()
+  })
+  events.addEventListener('toggleSponsorBlockSubmissionMenu', () => {
+    if (sponsorBlockSubmissionMenuOpen.value) {
+      closeSponsorBlockSubmissionMenu()
+    } else {
+      openSponsorBlockSubmissionMenu()
+    }
+  })
+  events.addEventListener('cancelSponsorBlockSegment', () => {
+    cancelCurrentSponsorBlockDraft()
+  })
+  events.addEventListener('clearSponsorBlockSegments', () => {
+    clearSponsorBlockDrafts()
+  })
+  events.addEventListener('skipToSponsorBlockHighlight', () => {
+    skipToSponsorBlockHighlight()
+  })
+
+  provideAbRepeatContexts()
+  provideCopyVideoUrlContext()
+  setUpQuickPlaybackRateBar()
+
+  registerOwnElements({
+    events,
+    props,
+    mediaTabId,
+    mediaKey,
+    isLive,
+    isFullscreenOrFullWindow,
+    isPlayerFullscreenOrFullWindow,
+    findMatchingTextTrack,
+    selectCaptionTranslation,
+    isShownAsMainCaption,
+    getSecondaryCaption,
+    selectSecondaryCaption,
+    loadLocalCaption,
+    getCaptionTimingOffset: () => captionTimingOffset,
+    updateCaptionTiming,
+    resetCaptionSettings,
+    toggleCaptions,
+    currentChapterTitle,
+    chaptersAvailable,
+    showChaptersOverlay,
+    currentChapterEndSeconds,
+    ambientMode,
+    updateAmbientMode,
+    musicVisualizer,
+    updateMusicVisualizer,
+    musicMode,
+    videoZoom,
+    updateVideoZoom,
+    volumeBoost,
+    updateVolumeBoost,
+    monoAudio,
+    lightsOff,
+    hideVideo,
+    updateHideVideo,
+    mirrorVideo,
+    videoRotation,
+    setVideoRotation,
+    skipSilence,
+    updateSkipSilence,
+    voiceOverTranslation,
+    sleepTimer,
+    seekHistory,
+    seekHistoryChapters,
+    getSponsorBlockHighlightState,
+    showPlaybackRateAdjustedTimestamp,
+  }, registerOwnElement)
+
+  updateSponsorBlockSubmissionState()
+  updateSponsorBlockHighlightState()
+}
+
 function registerAudioTrackSelection() {
   /** @implements {shaka.extern.IUIElement.Factory} */
   class AudioTrackSelectionFactory {
@@ -10196,111 +9972,6 @@ function registerAudioTrackSelection() {
 
   registerOwnElement(shakaControls, 'ft_audio_tracks', audioTrackSelectionFactory)
   registerOwnElement(shakaOverflowMenu, 'ft_audio_tracks', audioTrackSelectionFactory)
-}
-
-function registerQualitySelection() {
-  /** @implements {shaka.extern.IUIElement.Factory} */
-  class QualitySelectionFactory {
-    create(rootElement, controls) {
-      return new QualitySelection(events, rootElement, controls)
-    }
-  }
-
-  const qualitySelectionFactory = new QualitySelectionFactory()
-
-  registerOwnElement(shakaControls, 'quality', qualitySelectionFactory)
-  registerOwnElement(shakaOverflowMenu, 'quality', qualitySelectionFactory)
-}
-
-function registerCaptionSelection() {
-  /** @implements {shaka.extern.IUIElement.Factory} */
-  class CaptionSelectionFactory {
-    create(rootElement, controls) {
-      // Shaka's factory registry is process-global, so this factory can be
-      // invoked briefly while another player instance is being created.
-      // Always use the player belonging to these controls instead of the
-      // component's player, which may already have been destroyed.
-      return new CaptionSelection(
-        events,
-        () => controls.getPlayer().isLive() ? [] : props.captionTranslations,
-        caption => Boolean(findMatchingTextTrack(controls.getPlayer().getTextTracks(), caption)?.active),
-        caption => selectCaptionTranslation(caption, controls.getPlayer()),
-        {
-          getOptions: () => {
-            if (controls.getPlayer().isLive()) return []
-            // The main track can't be shown a second time
-            const activeTrack = controls.getPlayer().getTextTracks().find(track => track.active)
-            return props.captions.filter(caption => !isShownAsMainCaption(caption, activeTrack))
-          },
-          isAvailable: () => {
-            if (controls.getPlayer().isLive() || props.captions.length === 0) return false
-            const activeTrack = controls.getPlayer().getTextTracks().find(track => track.active)
-            // A translated main track leaves even a video's only original track free to show as the second one,
-            // and a remembered secondary track always needs a way to turn it off
-            return getSecondaryCaption() !== null || (activeTrack
-              ? props.captions.some(caption => !isShownAsMainCaption(caption, activeTrack))
-              : props.captions.length > 1)
-          },
-          isSelected: caption => caption === getSecondaryCaption(),
-          select: caption => selectSecondaryCaption(caption),
-        },
-        {
-          // Shaka can only add text tracks to a loaded video that isn't live
-          isAvailable: () => {
-            const captionPlayer = controls.getPlayer()
-            const loadMode = captionPlayer.getLoadMode()
-            return (loadMode === shaka.Player.LoadMode.MEDIA_SOURCE || loadMode === shaka.Player.LoadMode.SRC_EQUALS) &&
-              !captionPlayer.isLive()
-          },
-          load: () => loadLocalCaption(controls.getPlayer()),
-        },
-        { getOffset: () => captionTimingOffset, setOffset: updateCaptionTiming },
-        rootElement,
-        controls
-      )
-    }
-  }
-
-  const captionSelectionFactory = new CaptionSelectionFactory()
-
-  registerOwnElement(shakaControls, 'captions', captionSelectionFactory)
-  registerOwnElement(shakaOverflowMenu, 'captions', captionSelectionFactory)
-
-  /** @implements {shaka.extern.IUIElement.Factory} */
-  class CaptionStyleResetButtonFactory {
-    create(rootElement, controls) {
-      return new CaptionStyleResetButton(resetCaptionSettings, rootElement, controls)
-    }
-  }
-
-  // Shaka's reset would restore its own defaults, which don't keep the position
-  const captionStyleResetButtonFactory = new CaptionStyleResetButtonFactory()
-
-  registerOwnElement(shakaControls, 'captions-style-reset', captionStyleResetButtonFactory)
-  registerOwnElement(shakaOverflowMenu, 'captions-style-reset', captionStyleResetButtonFactory)
-
-  /** @implements {shaka.extern.IUIElement.Factory} */
-  class CaptionStyleSliderFactory {
-    /** @param {import('./player-components/CaptionStyleSlider').CaptionStyleSliderOptions} options */
-    constructor(options) {
-      this.options = options
-    }
-
-    create(rootElement, controls) {
-      return new CaptionStyleSlider(this.options, rootElement, controls)
-    }
-  }
-
-  // Shaka's font size and background opacity menus only offer a few fixed values
-  for (const [name, options] of [
-    ['captions-size', CAPTION_FONT_SIZE_SLIDER],
-    ['captions-background-opacity', CAPTION_BACKGROUND_OPACITY_SLIDER],
-  ]) {
-    const captionStyleSliderFactory = new CaptionStyleSliderFactory(options)
-
-    registerOwnElement(shakaControls, name, captionStyleSliderFactory)
-    registerOwnElement(shakaOverflowMenu, name, captionStyleSliderFactory)
-  }
 }
 
 /**
@@ -10747,141 +10418,36 @@ function toggleShortsFullscreen() {
   togglePlayerFullScreen()
 }
 
-function registerCaptionToggleButton() {
-  /** @implements {shaka.extern.IUIElement.Factory} */
-  class CaptionToggleButtonFactory {
-    create(rootElement, controls) {
-      return new CaptionToggleButton(toggleCaptions, events, rootElement, controls)
-    }
-  }
-
-  registerOwnElement(shakaControls, 'ft_caption_toggle', new CaptionToggleButtonFactory())
-}
-
-function registerChapterOverlayButton() {
-  events.addEventListener('setChaptersOverlay', (/** @type {CustomEvent} */ event) => {
-    if (syncingChapterOverlayButton) {
-      return
-    }
-
-    const shouldOpen = event.detail && props.chapters.length > 0
-    if (shouldOpen && props.shortsPhonePanels) {
-      requestShortsPhonePanel('chapters')
-      return
-    }
-
-    if (!isNativeFullscreenActive() && !fullWindowEnabled.value) {
-      if (shouldOpen) ui?.getControls().hideSettingsMenus()
-      emit('chapters-overlay-change', shouldOpen)
-      return
-    }
-
-    showChaptersOverlay.value = shouldOpen
-
-    if (shouldOpen) {
-      ui?.getControls().hideSettingsMenus()
-      nextTick(() => chapterOverlay.value?.focus({ preventScroll: true }))
-    }
-  })
-
-  /** @implements {shaka.extern.IUIElement.Factory} */
-  class ChapterOverlayButtonFactory {
-    create(rootElement, controls) {
-      return new ChapterOverlayButton(
-        currentChapterTitle,
-        chaptersAvailable,
-        isNativeFullscreenActive() || fullWindowEnabled.value
-          ? showChaptersOverlay.value
-          : props.sidebarChaptersOpen,
-        events,
-        rootElement,
-        controls
-      )
-    }
-  }
-
-  const chapterOverlayButtonFactory = new ChapterOverlayButtonFactory()
-
-  registerOwnElement(shakaControls, 'ft_chapters', chapterOverlayButtonFactory)
-  registerOwnElement(shakaOverflowMenu, 'ft_chapters', chapterOverlayButtonFactory)
-}
-
-/** @type {Map<string, { change: object, cancelled: boolean }>} */
-const pendingDockPanelCloses = new Map()
-let unmountingDockPanels = false
-
-/**
- * Reports a dock change to the page, which teleports the dock's content. A
- * closing dock reports only after it has slid out, so its content leaves with
- * it instead of emptying the panel at the start of the slide.
- * @param {{ panel: string, open: boolean, target: HTMLElement | null, presentationActive?: boolean }} change
- */
-async function emitDockPanelChange(change) {
-  const pending = pendingDockPanelCloses.get(change.panel)
-  if (pending) {
-    pending.cancelled = true
-    pendingDockPanelCloses.delete(change.panel)
-  }
-
-  if (change.open || !change.target || presentationModeChanging.value || unmountingDockPanels ||
-    (!isNativeFullscreenActive() && !fullWindowEnabled.value)) {
-    emit('dock-panel-change', change)
+/** @param {CustomEvent} event */
+function handleSetChaptersOverlay(event) {
+  if (syncingChapterOverlayButton) {
     return
   }
 
-  const close = { change, cancelled: false }
-  pendingDockPanelCloses.set(change.panel, close)
-  await nextTick()
-  const slides = change.target.closest('aside')?.getAnimations()
-    .filter(animation => animation instanceof CSSTransition && animation.transitionProperty === 'transform') ?? []
-  await Promise.allSettled(slides.map(animation => animation.finished))
-  if (close.cancelled) return
-  pendingDockPanelCloses.delete(change.panel)
-  emit('dock-panel-change', change)
-}
-
-// Registered before the teardown below, so the docks it closes report at once
-// instead of after a slide that outlives the player.
-onBeforeUnmount(() => {
-  unmountingDockPanels = true
-  for (const close of pendingDockPanelCloses.values()) {
-    close.cancelled = true
-    emit('dock-panel-change', close.change)
+  const shouldOpen = event.detail && props.chapters.length > 0
+  if (shouldOpen && props.shortsPhonePanels) {
+    requestShortsPhonePanel('chapters')
+    return
   }
-  pendingDockPanelCloses.clear()
-})
 
-function setFullscreenComments(shouldOpen) {
-  const open = Boolean(
-    shouldOpen && props.commentsAvailable &&
-    (isNativeFullscreenActive() || fullWindowEnabled.value)
-  )
-  showFullscreenComments.value = open
-  events.dispatchEvent(new CustomEvent('setFullscreenComments', { detail: open }))
-  emitDockPanelChange({
-    panel: 'comments',
-    open,
-    target: fullscreenCommentsOverlay.value
-  })
+  if (!isFullscreenOrFullWindow()) {
+    if (shouldOpen) ui?.getControls().hideSettingsMenus()
+    emit('chapters-overlay-change', shouldOpen)
+    return
+  }
+
+  showChaptersOverlay.value = shouldOpen
+
+  if (shouldOpen) {
+    ui?.getControls().hideSettingsMenus()
+    nextTick(() => chapterOverlay.value?.focus({ preventScroll: true }))
+  }
 }
 
 function requestShortsPhonePanel(panel) {
   if (isNativeFullscreenActive()) ui?.getControls().toggleFullScreen()
   if (fullWindowEnabled.value) events.dispatchEvent(new CustomEvent('setFullWindow', { detail: false }))
   emit('open-phone-panel', panel)
-}
-
-function setFullscreenLiveChat(shouldOpen) {
-  const open = Boolean(
-    shouldOpen && props.liveChatAvailable &&
-    (isNativeFullscreenActive() || fullWindowEnabled.value)
-  )
-  showFullscreenLiveChat.value = open
-  emitDockPanelChange({
-    panel: 'liveChat',
-    open,
-    target: fullscreenLiveChatTarget.value
-  })
 }
 
 /**
@@ -10896,84 +10462,27 @@ function closeOnEscape(event, close) {
   close()
 }
 
-function closeFullscreenLiveChat() {
-  setFullscreenLiveChat(false)
+/** @param {import('./opentubex/dockedPanels').PageDockedPanel} panel */
+function toggleDockedPanel(panel) {
+  setDockedPanel(panel, !dockedPanels[panel].shown)
 }
 
-function closeFullscreenComments() {
-  setFullscreenComments(false)
-}
-
-function setFullscreenMetadata(shouldOpen) {
-  const presentationActive = isNativeFullscreenActive() || fullWindowEnabled.value
-  const open = Boolean(
-    shouldOpen && !props.externalUrl && presentationActive
-  )
-  showFullscreenMetadata.value = open
-  if (fullscreenTitleOverlay) {
-    fullscreenTitleOverlay.ariaExpanded = String(open)
-  }
-  emitDockPanelChange({
-    panel: 'metadata',
-    open,
-    target: fullscreenMetadataTarget.value,
-    presentationActive
-  })
-}
-
-function closeFullscreenMetadata() {
-  setFullscreenMetadata(false)
-}
-
-function setFullscreenTranscript(shouldOpen) {
-  const open = Boolean(
-    shouldOpen && props.captions.length > 0 &&
-    (isNativeFullscreenActive() || fullWindowEnabled.value)
-  )
-  showFullscreenTranscript.value = open
-  emitDockPanelChange({
-    panel: 'transcript',
-    open,
-    target: fullscreenTranscriptTarget.value
-  })
-}
-
-function closeFullscreenTranscript() {
-  setFullscreenTranscript(false)
-}
-
-function dismissFullscreenTranscript() {
-  dockedPanelMemory.set('transcript', false)
-  closeFullscreenTranscript()
-}
+// The title shows whether it opened the video information.
+watch(() => dockedPanels.metadata.shown, open => {
+  if (fullscreenTitleOverlay) fullscreenTitleOverlay.ariaExpanded = String(open)
+}, { flush: 'sync' })
 
 function toggleFullscreenTranscript() {
   if (props.shortsPhonePanels) {
     requestShortsPhonePanel('transcript')
     return
   }
-  const shouldOpen = !showFullscreenTranscript.value
+  const shouldOpen = !dockedPanels.transcript.shown
 
   if (shouldOpen !== props.transcriptOpen) {
     emit('toggle-transcript')
   }
-  setFullscreenTranscript(shouldOpen)
-}
-
-function setFullscreenSponsorBlock(shouldOpen) {
-  const open = Boolean(
-    shouldOpen && (isNativeFullscreenActive() || fullWindowEnabled.value)
-  )
-  showFullscreenSponsorBlock.value = open
-  emitDockPanelChange({
-    panel: 'sponsorBlock',
-    open,
-    target: fullscreenSponsorBlockTarget.value
-  })
-}
-
-function closeFullscreenSponsorBlock() {
-  setFullscreenSponsorBlock(false)
+  setDockedPanel('transcript', shouldOpen)
 }
 
 function toggleFullscreenSponsorBlock() {
@@ -10981,151 +10490,29 @@ function toggleFullscreenSponsorBlock() {
     requestShortsPhonePanel('sponsorBlock')
     return
   }
-  const shouldOpen = !showFullscreenSponsorBlock.value
+  const shouldOpen = !dockedPanels.sponsorBlock.shown
 
   if (shouldOpen !== sponsorBlockInfoOpen.value) {
     toggleSponsorBlockInfo()
   }
-  setFullscreenSponsorBlock(shouldOpen)
+  setDockedPanel('sponsorBlock', shouldOpen)
 }
-
-function setFullscreenPlaylist(shouldOpen) {
-  const open = Boolean(
-    shouldOpen && props.watchingPlaylist &&
-    (isNativeFullscreenActive() || fullWindowEnabled.value)
-  )
-  showFullscreenPlaylist.value = open
-  emitDockPanelChange({
-    panel: 'playlist',
-    open,
-    target: fullscreenPlaylistTarget.value
-  })
-}
-
-function closeFullscreenPlaylist() {
-  setFullscreenPlaylist(false)
-}
-
-function setFullscreenQueue(shouldOpen) {
-  const open = Boolean(shouldOpen && props.queueAvailable &&
-    (isNativeFullscreenActive() || fullWindowEnabled.value))
-  showFullscreenQueue.value = open
-  emitDockPanelChange({ panel: 'queue', open, target: fullscreenQueueTarget.value })
-}
-
-function closeFullscreenQueue() {
-  setFullscreenQueue(false)
-}
-
-function setFullscreenRecommendations(shouldOpen) {
-  const open = Boolean(shouldOpen && props.recommendationsAvailable &&
-    (isNativeFullscreenActive() || fullWindowEnabled.value))
-  showFullscreenRecommendations.value = open
-  emitDockPanelChange({ panel: 'recommendations', open, target: fullscreenRecommendationsTarget.value })
-}
-
-function closeFullscreenRecommendations() {
-  setFullscreenRecommendations(false)
-}
-
-/** @type {Record<import('./opentubex/dockedPanels').DockedPanel, { shown: import('vue').Ref<boolean>, set: (open: boolean) => void }>} */
-const dockedPanels = {
-  chapters: {
-    shown: showChaptersOverlay,
-    set: open => events.dispatchEvent(new CustomEvent('setChaptersOverlay', {
-      detail: open && props.chapters.length > 0
-    }))
-  },
-  comments: { shown: showFullscreenComments, set: setFullscreenComments },
-  liveChat: { shown: showFullscreenLiveChat, set: setFullscreenLiveChat },
-  metadata: { shown: showFullscreenMetadata, set: setFullscreenMetadata },
-  transcript: { shown: showFullscreenTranscript, set: setFullscreenTranscript },
-  sponsorBlock: { shown: showFullscreenSponsorBlock, set: setFullscreenSponsorBlock },
-  queue: { shown: showFullscreenQueue, set: setFullscreenQueue },
-  recommendations: { shown: showFullscreenRecommendations, set: setFullscreenRecommendations },
-  playlist: { shown: showFullscreenPlaylist, set: setFullscreenPlaylist },
-}
-
-/**
- * Reopens a dock that is still sliding out, which the page still reports as
- * open, so a toggle on the page reopens it instead of closing it again.
- * @param {Exclude<import('./opentubex/dockedPanels').DockedPanel, 'chapters'>} panel
- * @returns {boolean} whether the dock was closing
- */
-function reopenClosingDockPanel(panel) {
-  if (!pendingDockPanelCloses.has(panel)) return false
-  expandCollapsedFullscreenDock(panel)
-  dockedPanels[panel].set(true)
-  return true
-}
-
-function rememberAndCloseDockedPanels() {
-  for (const panel of DOCKED_PANEL_CLOSE_ORDER) {
-    dockedPanelMemory.set(panel, dockedPanels[panel].shown.value)
-  }
-  for (const panel of DOCKED_PANEL_CLOSE_ORDER) {
-    dockedPanels[panel].set(false)
-  }
-}
-
-function restoreDockedPanels() {
-  if (!isNativeFullscreenActive() && !fullWindowEnabled.value) {
-    return
-  }
-
-  for (const panel of DOCKED_PANEL_RESTORE_ORDER) {
-    if (dockedPanelMemory.take(panel)) dockedPanels[panel].set(true)
-  }
-}
-
-watch(() => props.commentsAvailable, available => {
-  if (!available && showFullscreenComments.value) {
-    closeFullscreenComments()
-  }
-})
-
-watch(() => props.liveChatAvailable, available => {
-  if (!available && showFullscreenLiveChat.value) closeFullscreenLiveChat()
-})
-
-watch(() => props.captions.length, captionCount => {
-  if (captionCount === 0 && showFullscreenTranscript.value) {
-    dismissFullscreenTranscript()
-  }
-})
-
-watch(() => props.queueAvailable, available => {
-  if (!available) {
-    dockedPanelMemory.set('queue', false)
-    if (showFullscreenQueue.value) closeFullscreenQueue()
-  }
-})
-
-watch(() => props.recommendationsAvailable, available => {
-  if (!available && showFullscreenRecommendations.value) closeFullscreenRecommendations()
-})
-
-watch(() => props.watchingPlaylist, watching => {
-  if (!watching && showFullscreenPlaylist.value) {
-    closeFullscreenPlaylist()
-  }
-})
 
 watch(() => props.shortsMetadataOpen, open => {
   if (!props.shortsPlayer || props.shortsPhonePanels) {
     return
   }
 
-  if (isNativeFullscreenActive() || fullWindowEnabled.value) {
+  if (isFullscreenOrFullWindow()) {
     if (open) expandCollapsedFullscreenDock('metadata')
-    setFullscreenMetadata(open)
+    setDockedPanel('metadata', open)
   } else {
     dockedPanelMemory.set('metadata', open)
   }
 }, { immediate: true })
 
 watch(() => props.sidebarChaptersOpen, () => {
-  if (!isNativeFullscreenActive() && !fullWindowEnabled.value) {
+  if (!isFullscreenOrFullWindow()) {
     syncChapterOverlayButton()
   }
 })
@@ -11390,73 +10777,6 @@ function registerFullWindowButton() {
   registerOwnElement(shakaOverflowMenu, 'ft_full_window', fullWindowButtonFactory)
 }
 
-function registerAndroidPictureInPictureButton() {
-  if (!process.env.IS_CAPACITOR || process.env.IS_IOS) return
-
-  events.addEventListener('enterAndroidPictureInPicture', () => {
-    enterAndroidPictureInPicture(video.value).catch(error => {
-      console.error('Failed to enter Android Picture-in-Picture:', error)
-    })
-  })
-
-  class AndroidPictureInPictureButtonFactory {
-    create(rootElement, controls) {
-      return new AndroidPictureInPictureButton(events, rootElement, controls)
-    }
-  }
-
-  const factory = new AndroidPictureInPictureButtonFactory()
-  registerOwnElement(shakaControls, 'ft_android_picture_in_picture', factory)
-  registerOwnElement(shakaOverflowMenu, 'ft_android_picture_in_picture', factory)
-}
-
-function registerPictureInPictureButton() {
-  /** @implements {shaka.extern.IUIElement.Factory} */
-  class PictureInPictureButtonFactory {
-    create(rootElement, controls) {
-      return new PictureInPictureButton(rootElement, controls)
-    }
-  }
-
-  const factory = new PictureInPictureButtonFactory()
-  registerOwnElement(shakaControls, 'ft_picture_in_picture', factory)
-  registerOwnElement(shakaOverflowMenu, 'ft_picture_in_picture', factory)
-}
-
-function registerVideoInfoButton() {
-  events.addEventListener('toggleVideoInfo', () => {
-    if (props.shortsPlayer) emit('toggle-shorts-metadata')
-    else if (props.shortsPhonePanels) requestShortsPhonePanel('metadata')
-    else setFullscreenMetadata(!showFullscreenMetadata.value)
-  })
-
-  /** @implements {shaka.extern.IUIElement.Factory} */
-  class VideoInfoButtonFactory {
-    create(rootElement, controls) {
-      // Outside full screen and full window, the information is on the page.
-      return new VideoInfoButton(events, rootElement, controls,
-        () => props.shortsPlayer || isNativeFullscreenActive() || fullWindowEnabled.value)
-    }
-  }
-
-  registerOwnElement(
-    shakaOverflowMenu,
-    'ft_video_info',
-    new VideoInfoButtonFactory()
-  )
-}
-
-function registerLockControlsButton() {
-  if (!process.env.IS_CAPACITOR || process.env.IS_IOS) return
-
-  events.addEventListener('lockTouchControls', lockTouchControls)
-  registerOwnElement(shakaOverflowMenu, 'ft_lock_controls', {
-    create(rootElement, controls) {
-      return new LockControlsButton(events, rootElement, controls, isPlayerFullscreenOrFullWindow)
-    }
-  })
-}
-
 /** Settles once the latest legacy format has loaded or failed to */
 let legacyFormatSelection = Promise.resolve()
 
@@ -11642,273 +10962,8 @@ function registerStatsButton() {
   registerOwnElement(shakaContextMenu, 'ft_stats', new StatsButtonFactory())
 }
 
-function registerAmbientModeButton() {
-  /**
-   * @implements {shaka.extern.IUIElement.Factory}
-   */
-  class AmbientModeButtonFactory {
-    create(rootElement, controls) {
-      return new AmbientModeButton(
-        ambientMode,
-        updateAmbientMode,
-        events,
-        rootElement,
-        controls
-      )
-    }
-  }
-
-  registerOwnElement(shakaOverflowMenu, 'ft_ambient_mode', new AmbientModeButtonFactory())
-}
-
-function registerMusicVisualizerButton() {
-  /** @implements {shaka.extern.IUIElement.Factory} */
-  class MusicVisualizerButtonFactory {
-    create(rootElement, controls) {
-      return new MusicVisualizerButton(
-        musicVisualizer,
-        updateMusicVisualizer,
-        events,
-        rootElement,
-        controls
-      )
-    }
-  }
-
-  registerOwnElement(
-    shakaOverflowMenu,
-    'ft_music_visualizer',
-    new MusicVisualizerButtonFactory()
-  )
-}
-
-function registerVideoZoomSelection() {
-  /** @implements {shaka.extern.IUIElement.Factory} */
-  class VideoZoomSelectionFactory {
-    create(rootElement, controls) {
-      return new LevelSelection(
-        {
-          value: videoZoom,
-          updateValue: updateVideoZoom,
-          levels: VIDEO_ZOOM_LEVELS,
-          step: VIDEO_ZOOM_STEP,
-          defaultLevel: DEFAULT_VIDEO_ZOOM,
-          formatLevel: zoom => zoom === DEFAULT_VIDEO_ZOOM ? t('Video.Player.Zoom.Off') : formatVideoZoom(zoom),
-          getLabel: () => t('Video.Player.Zoom.Zoom'),
-          icon: { path: PlayerIcons.ZOOM_IN_ROUNDED, viewBox: ZOOM_IN_ICON_VIEWBOX },
-          className: 'video-zoom',
-        },
-        events,
-        rootElement,
-        controls
-      )
-    }
-  }
-
-  registerOwnElement(shakaOverflowMenu, 'ft_video_zoom', new VideoZoomSelectionFactory())
-}
-
-function registerVolumeBoostSelection() {
-  /** @implements {shaka.extern.IUIElement.Factory} */
-  class VolumeBoostSelectionFactory {
-    create(rootElement, controls) {
-      return new LevelSelection(
-        {
-          value: volumeBoost,
-          updateValue: updateVolumeBoost,
-          levels: VOLUME_BOOST_LEVELS,
-          step: VOLUME_BOOST_STEP,
-          defaultLevel: DEFAULT_VOLUME_BOOST,
-          formatLevel: boost => boost === DEFAULT_VOLUME_BOOST
-            ? t('Video.Player.Volume Boost.Off')
-            : `${Math.round(boost * 100)}%`,
-          getLabel: () => t('Video.Player.Volume Boost.Volume Boost'),
-          mappedIcon: 'volume-high',
-          className: 'volume-boost',
-        },
-        events,
-        rootElement,
-        controls
-      )
-    }
-  }
-
-  registerOwnElement(shakaOverflowMenu, 'ft_volume_boost', new VolumeBoostSelectionFactory())
-}
-
-function registerMonoAudioButton() {
-  registerOwnElement(shakaOverflowMenu, 'ft_mono_audio', {
-    create(rootElement, controls) {
-      return new BooleanSettingButton({
-        value: monoAudio,
-        updateValue: value => store.commit('setTabMonoAudio', { tabId: mediaTabId, value }),
-        events,
-        className: 'mono-audio-button',
-        mappedIcon: 'speaker',
-        getLabel: () => t('Settings.Player Settings.Mono Audio'),
-      }, rootElement, controls)
-    }
-  })
-}
-
 function updateHideVideo(value) {
   store.commit('setTabHideVideo', { tabId: mediaTabId, value })
-}
-
-function registerHideVideoButton() {
-  const factory = {
-    create(rootElement, controls) {
-      return new BooleanSettingButton({
-        value: hideVideo,
-        updateValue: updateHideVideo,
-        events,
-        className: 'hide-video-button',
-        // Like the caption toggle, the icon shows whether the video is visible.
-        mappedIcon: 'video',
-        activeMappedIcon: 'video-slash',
-        getLabel: () => {
-          const label = t('Video.Player.Hide Video')
-          const shortcut = KeyboardShortcuts.VIDEO_PLAYER.GENERAL.TOGGLE_HIDE_VIDEO
-          return shortcut ? addKeyboardShortcutToActionTitle(label, shortcut) : label
-        },
-      }, rootElement, controls)
-    }
-  }
-  registerOwnElement(shakaControls, 'ft_hide_video', factory)
-  registerOwnElement(shakaOverflowMenu, 'ft_hide_video', factory)
-}
-
-function registerLightsOffButton() {
-  registerOwnElement(shakaOverflowMenu, 'ft_lights_off', {
-    create(rootElement, controls) {
-      return new BooleanSettingButton({
-        value: lightsOff,
-        updateValue: value => store.commit('setTabLightsOff', { tabId: mediaTabId, value }),
-        events,
-        className: 'lights-off-button',
-        mappedIcon: 'moon',
-        getLabel: () => t('Settings.Player Settings.Lights Off'),
-      }, rootElement, controls)
-    }
-  })
-}
-
-function registerMirrorVideoButton() {
-  registerOwnElement(shakaOverflowMenu, 'ft_mirror_video', {
-    create(rootElement, controls) {
-      return new BooleanSettingButton({
-        value: mirrorVideo,
-        updateValue: value => store.commit('setTabMirrorVideo', { tabId: mediaTabId, videoId: mediaKey.value, value }),
-        events,
-        className: 'mirror-video-button',
-        mappedIcon: 'flip-horizontal',
-        getLabel: () => t('Settings.Player Settings.Mirror Video'),
-      }, rootElement, controls)
-    }
-  })
-}
-
-function registerRotateVideoSelection() {
-  registerOwnElement(shakaOverflowMenu, 'ft_rotate_video', {
-    create(rootElement, controls) {
-      return new VideoRotationSelection({
-        value: videoRotation,
-        updateValue: setVideoRotation,
-        events,
-      }, rootElement, controls)
-    }
-  })
-}
-
-function registerMusicModeButton() {
-  registerOwnElement(shakaOverflowMenu, 'ft_music_mode', {
-    create(rootElement, controls) {
-      return new BooleanSettingButton({
-        value: musicMode,
-        updateValue: value => store.commit('setTabMusicMode', { tabId: mediaTabId, value }),
-        events,
-        className: 'music-mode-button',
-        mappedIcon: 'headphones',
-        getLabel: () => t('Video.Player.Music Mode'),
-      }, rootElement, controls)
-    }
-  })
-}
-
-function registerSkipSilenceButton() {
-  /** @implements {shaka.extern.IUIElement.Factory} */
-  class SkipSilenceButtonFactory {
-    create(rootElement, controls) {
-      return new SkipSilenceButton(
-        skipSilence,
-        updateSkipSilence,
-        events,
-        rootElement,
-        controls
-      )
-    }
-  }
-
-  registerOwnElement(shakaOverflowMenu, 'ft_skip_silence', new SkipSilenceButtonFactory())
-}
-
-function registerVoiceOverTranslationButton() {
-  /** @implements {shaka.extern.IUIElement.Factory} */
-  class VoiceOverTranslationButtonFactory {
-    create(rootElement, controls) {
-      return new VoiceOverTranslationButton(
-        voiceOverTranslation.state,
-        voiceOverTranslation.enabled,
-        voiceOverTranslation.toggle,
-        events,
-        rootElement,
-        controls
-      )
-    }
-  }
-
-  registerOwnElement(
-    shakaOverflowMenu,
-    'ft_voice_over_translation',
-    new VoiceOverTranslationButtonFactory()
-  )
-}
-
-function registerSleepTimer() {
-  events.addEventListener('setSleepTimerDuration', (/** @type {CustomEvent} */ event) => {
-    sleepTimer.startDuration(event.detail)
-  })
-  events.addEventListener('setSleepTimerEndOfVideo', () => {
-    sleepTimer.startEndOfVideo()
-  })
-  events.addEventListener('setSleepTimerEndOfChapter', (/** @type {CustomEvent} */ event) => {
-    sleepTimer.startEndOfChapter(event.detail)
-  })
-  events.addEventListener('cancelSleepTimer', () => {
-    sleepTimer.cancel()
-  })
-
-  /** @implements {shaka.extern.IUIElement.Factory} */
-  class SleepTimerFactory {
-    create(rootElement, controls) {
-      return new SleepTimer(sleepTimer, !isLive.value, currentChapterEndSeconds, events, rootElement, controls)
-    }
-  }
-
-  registerOwnElement(shakaOverflowMenu, 'ft_sleep_timer', new SleepTimerFactory())
-}
-
-function registerSeekHistoryMenu() {
-  events.addEventListener('seekHistorySelect', selectSeekHistoryEntry)
-
-  /** @implements {shaka.extern.IUIElement.Factory} */
-  class SeekHistoryMenuFactory {
-    create(rootElement, controls) {
-      return new SeekHistoryMenu(seekHistory, seekHistoryChapters, events, rootElement, controls)
-    }
-  }
-
-  registerOwnElement(shakaOverflowMenu, 'ft_seek_history', new SeekHistoryMenuFactory())
 }
 
 /** @type {(() => void) | null} */
@@ -11916,7 +10971,8 @@ let removeAbRepeatContext = null
 /** @type {(() => void) | null} */
 let removeLoopButtonContext = null
 
-function registerAbRepeatControl() {
+/** Lets this player's A-B repeat and loop controls resolve its state, see setAbRepeatContext(). */
+function provideAbRepeatContexts() {
   const controls = ui?.getControls()
   if (controls) {
     removeAbRepeatContext?.()
@@ -11952,14 +11008,6 @@ function registerAbRepeatControl() {
       },
     })
   }
-
-  class AbRepeatControlFactory {
-    create(rootElement, controls) {
-      return new AbRepeatControl(rootElement, controls)
-    }
-  }
-
-  registerOwnElement(shakaOverflowMenu, 'ft_ab_repeat', new AbRepeatControlFactory())
 }
 
 /** @type {(() => void) | null} */
@@ -11968,7 +11016,7 @@ let removeCopyVideoUrlContext = null
 /** @type {(() => void) | null} */
 let removeQuickPlaybackRateBarContext = null
 
-function registerContextMenuButtons() {
+function provideCopyVideoUrlContext() {
   /**
    * @returns {number}
    */
@@ -12029,29 +11077,6 @@ function registerContextMenuButtons() {
     return `${baseLabel} (${t('Share.Include Timestamp')})`
   }
 
-  /**
-   * @implements {shaka.extern.IUIElement.Factory}
-   */
-  class CopyVideoUrlButtonFactory {
-    /**
-     * @param {'youtube' | 'invidious'} backend
-     * @param {boolean} includeTimestamp
-     */
-    constructor(backend, includeTimestamp) {
-      this.backend = backend
-      this.includeTimestamp = includeTimestamp
-    }
-
-    create(rootElement, controls) {
-      return new CopyVideoUrlButton(
-        this.backend,
-        this.includeTimestamp,
-        rootElement,
-        controls
-      )
-    }
-  }
-
   // The button factory is registered on shaka's renderer-global element
   // registry, so it can't close over this instance's state. Expose this
   // instance's URL/label resolvers keyed by its own `Controls` object, which
@@ -12065,26 +11090,6 @@ function registerContextMenuButtons() {
       getSuccessMessage: getCopySuccessMessage
     })
   }
-
-  /**
-   * @implements {shaka.extern.IUIElement.Factory}
-   */
-  class LoopButtonFactory {
-    create(rootElement, controls) {
-      return new LoopButton(rootElement, controls)
-    }
-  }
-
-  registerOwnElement(shakaContextMenu, 'ft_copy_youtube_video_url', new CopyVideoUrlButtonFactory('youtube', false))
-  registerOwnElement(shakaContextMenu, 'ft_copy_youtube_video_url_at_current_time', new CopyVideoUrlButtonFactory('youtube', true))
-  registerOwnElement(shakaContextMenu, 'ft_copy_invidious_video_url', new CopyVideoUrlButtonFactory('invidious', false))
-  registerOwnElement(shakaContextMenu, 'ft_copy_invidious_video_url_at_current_time', new CopyVideoUrlButtonFactory('invidious', true))
-
-  const loopButtonFactory = new LoopButtonFactory()
-
-  registerOwnElement(shakaContextMenu, 'ft_loop', loopButtonFactory)
-  registerOwnElement(shakaOverflowMenu, 'ft_loop', loopButtonFactory)
-  registerOwnElement(shakaControls, 'ft_loop', loopButtonFactory)
 }
 
 function registerScreenshotButton() {
@@ -12105,121 +11110,6 @@ function registerScreenshotButton() {
 
   registerOwnElement(shakaControls, 'ft_screenshot', screenshotButtonFactory)
   registerOwnElement(shakaOverflowMenu, 'ft_screenshot', screenshotButtonFactory)
-}
-
-function registerTimestampNoteButton() {
-  events.addEventListener('takeTimestampNote', () => {
-    takeTimestampNote()
-  })
-
-  /**
-   * @implements {shaka.extern.IUIElement.Factory}
-   */
-  class TimestampNoteButtonFactory {
-    create(rootElement, controls) {
-      return new TimestampNoteButton(events, rootElement, controls)
-    }
-  }
-
-  const timestampNoteButtonFactory = new TimestampNoteButtonFactory()
-
-  registerOwnElement(shakaControls, 'ft_timestamp_note', timestampNoteButtonFactory)
-  registerOwnElement(shakaOverflowMenu, 'ft_timestamp_note', timestampNoteButtonFactory)
-}
-
-function registerTimestampMarkerButton() {
-  events.addEventListener('addTimestampMarker', () => {
-    addTimestampMarker()
-  })
-
-  /**
-   * @implements {shaka.extern.IUIElement.Factory}
-   */
-  class TimestampMarkerButtonFactory {
-    create(rootElement, controls) {
-      return new TimestampMarkerButton(events, rootElement, controls)
-    }
-  }
-
-  const timestampMarkerButtonFactory = new TimestampMarkerButtonFactory()
-
-  registerOwnElement(shakaControls, 'ft_timestamp_marker', timestampMarkerButtonFactory)
-  registerOwnElement(shakaOverflowMenu, 'ft_timestamp_marker', timestampMarkerButtonFactory)
-}
-
-function registerSponsorBlockSubmissionButtons() {
-  events.addEventListener('startSponsorBlockSegment', () => {
-    startSponsorBlockDraft()
-  })
-  events.addEventListener('endSponsorBlockSegment', () => {
-    endSponsorBlockDraft()
-  })
-  events.addEventListener('toggleSponsorBlockSubmissionMenu', () => {
-    if (sponsorBlockSubmissionMenuOpen.value) {
-      closeSponsorBlockSubmissionMenu()
-    } else {
-      openSponsorBlockSubmissionMenu()
-    }
-  })
-  events.addEventListener('cancelSponsorBlockSegment', () => {
-    cancelCurrentSponsorBlockDraft()
-  })
-  events.addEventListener('clearSponsorBlockSegments', () => {
-    clearSponsorBlockDrafts()
-  })
-
-  class SponsorBlockStartButtonFactory {
-    create(rootElement, controls) {
-      return new SponsorBlockStartButton(events, rootElement, controls)
-    }
-  }
-
-  class SponsorBlockEndButtonFactory {
-    create(rootElement, controls) {
-      return new SponsorBlockEndButton(events, rootElement, controls)
-    }
-  }
-
-  class SponsorBlockOpenMenuButtonFactory {
-    create(rootElement, controls) {
-      return new SponsorBlockOpenMenuButton(events, rootElement, controls)
-    }
-  }
-
-  class SponsorBlockCancelButtonFactory {
-    create(rootElement, controls) {
-      return new SponsorBlockCancelButton(events, rootElement, controls)
-    }
-  }
-
-  class SponsorBlockClearButtonFactory {
-    create(rootElement, controls) {
-      return new SponsorBlockClearButton(events, rootElement, controls)
-    }
-  }
-
-  registerOwnElement(shakaControls, 'ft_sponsorblock_start', new SponsorBlockStartButtonFactory())
-  registerOwnElement(shakaControls, 'ft_sponsorblock_end', new SponsorBlockEndButtonFactory())
-  registerOwnElement(shakaControls, 'ft_sponsorblock_open_menu', new SponsorBlockOpenMenuButtonFactory())
-  registerOwnElement(shakaControls, 'ft_sponsorblock_cancel', new SponsorBlockCancelButtonFactory())
-  registerOwnElement(shakaControls, 'ft_sponsorblock_clear', new SponsorBlockClearButtonFactory())
-
-  updateSponsorBlockSubmissionState()
-}
-
-function registerSponsorBlockHighlightButton() {
-  events.addEventListener('skipToSponsorBlockHighlight', () => {
-    skipToSponsorBlockHighlight()
-  })
-
-  class SponsorBlockHighlightButtonFactory {
-    create(rootElement, controls) {
-      return new SponsorBlockHighlightButton(events, rootElement, controls, getSponsorBlockHighlightState())
-    }
-  }
-
-  registerOwnElement(shakaControls, 'ft_sponsorblock_highlight', new SponsorBlockHighlightButtonFactory())
-  updateSponsorBlockHighlightState()
 }
 
 function registerSkipButtons() {
@@ -12263,23 +11153,7 @@ function registerSkipButtons() {
   registerOwnElement(shakaOverflowMenu, 'ft_skip_previous', skipPreviousButtonFactory)
 }
 
-function registerPlaybackAdjustedTime() {
-  /** @implements {shaka.extern.IUIElement.Factory} */
-  class PlaybackAdjustedTimeFactory {
-    create(rootElement, controls) {
-      return new FtPlaybackAdjustedTime(
-        () => showPlaybackRateAdjustedTimestamp.value,
-        events,
-        rootElement,
-        controls
-      )
-    }
-  }
-
-  registerOwnElement(shakaControls, 'ft_playback_adjusted_time', new PlaybackAdjustedTimeFactory())
-}
-
-function registerQuickPlaybackRateBar() {
+function setUpQuickPlaybackRateBar() {
   events.addEventListener('quickPlaybackRateUserSet', (/** @type {CustomEvent} */ event) => {
     const playbackRate = normalizePlaybackRate(event.detail)
 
@@ -12309,15 +11183,6 @@ function registerQuickPlaybackRateBar() {
       events
     })
   }
-
-  /** @implements {shaka.extern.IUIElement.Factory} */
-  class QuickPlaybackRateBarFactory {
-    create(rootElement, controls) {
-      return new QuickPlaybackRateBar(rootElement, controls)
-    }
-  }
-
-  registerOwnElement(shakaControls, 'ft_quick_playback_rate_bar', new QuickPlaybackRateBarFactory())
 }
 
 /**
@@ -13030,7 +11895,7 @@ async function keyboardShortcutHandler(event) {
         event.preventDefault()
         // Panels beside the video, such as the comments, close first.
         if (fullscreenDockOpen.value) {
-          for (const panel of DOCKED_PANEL_RESTORE_ORDER) dockedPanels[panel]?.set(false)
+          closeAllDockedPanels()
           container.value?.focus({ focusVisible: true })
           break
         }
@@ -13998,8 +12863,7 @@ async function retryConnection() {
   if (retryingConnection.value) return
   retryingConnection.value = true
   try {
-    // A failure can come back at once, so keep the spinner long enough to notice
-    await Promise.all([retryWaitingRequests(), new Promise(resolve => setTimeout(resolve, 1000))])
+    await retryWaitingRequestsVisibly()
   } finally {
     retryingConnection.value = false
   }
@@ -14290,36 +13154,12 @@ onMounted(async () => {
   videoResizeObserver.observe(videoElement)
 
   registerScreenshotButton()
-  registerTimestampNoteButton()
-  registerTimestampMarkerButton()
   registerAudioTrackSelection()
-  registerQualitySelection()
-  registerCaptionSelection()
-  registerCaptionToggleButton()
-  registerChapterOverlayButton()
   registerAutoplayToggle()
-  registerAmbientModeButton()
-  registerMusicVisualizerButton()
-  registerMusicModeButton()
-  registerVideoZoomSelection()
-  registerVolumeBoostSelection()
-  registerMonoAudioButton()
-  registerLightsOffButton()
-  registerHideVideoButton()
-  registerMirrorVideoButton()
-  registerRotateVideoSelection()
-  registerSkipSilenceButton()
-  registerVoiceOverTranslationButton()
-  registerSleepTimer()
-  registerSeekHistoryMenu()
-  registerAbRepeatControl()
+  registerOwnControls()
 
   registerTheatreModeButton()
   registerFullWindowButton()
-  registerAndroidPictureInPictureButton()
-  registerPictureInPictureButton()
-  registerVideoInfoButton()
-  registerLockControlsButton()
 
   if (
     props.autoOpenChapters &&
@@ -14331,13 +13171,8 @@ onMounted(async () => {
   }
 
   registerLegacyQualityControls()
-  registerContextMenuButtons()
   registerStatsButton()
-  registerSponsorBlockSubmissionButtons()
-  registerSponsorBlockHighlightButton()
   registerSkipButtons()
-  registerPlaybackAdjustedTime()
-  registerQuickPlaybackRateBar()
 
   registeredCustomControls = true
   liveCustomControlPlayers.add(reRegisterOwnElements)
@@ -15271,14 +14106,7 @@ onBeforeUnmount(() => {
   resumeAutoplayAfterSeek = false
   initialAutoplayCanceled = false
   if (!shortsNavigationSuspended.value) {
-    closeFullscreenMetadata()
-    closeFullscreenTranscript()
-    closeFullscreenSponsorBlock()
-    closeFullscreenLiveChat()
-    closeFullscreenComments()
-    closeFullscreenPlaylist()
-    closeFullscreenQueue()
-    closeFullscreenRecommendations()
+    for (const panel of DOCKED_PANEL_CLOSE_ORDER) closeDockedPanel(panel)
     if (document.body.dataset.playerFullWindowOwner === mediaTabId) {
       delete document.body.dataset.playerFullWindowOwner
       document.body.classList.remove('playerFullWindow')
@@ -15493,7 +14321,7 @@ onActivated(() => {
     suspendedShortsSabrReload = null
     // An error from the aborted transport is part of this same recovery.
     suspendedShortsError = null
-    emit('player-reload-requested', { ...getSabrReloadState(), ...reloadContext, wasPlaying: resume })
+    emit('player-reload-requested', { ...getPlayerHandoffState(), ...reloadContext, wasPlaying: resume })
     return
   }
   // Fullscreen may have ended while suspended, so restore the bars and docks first.
@@ -15668,7 +14496,8 @@ function getSabrUrl() {
   return sabrStream?.getUrl() ?? null
 }
 
-function getSabrReloadState() {
+/** The player's state for the player that replaces it after a reload or engine switch */
+function getPlayerHandoffState() {
   // A failed initial load has not emitted playing yet. Preserve its pending
   // autoplay through recovery unless the user canceled it.
   const pendingAutoplay = video.value?.autoplay === true &&
@@ -15800,9 +14629,7 @@ async function destroyPlayerRuntime({ preservePoster = true } = {}) {
         autoPictureInPictureState: isCurrentPlayerInPip
           ? getAutoPictureInPictureState()
           : null,
-        // The transcript and SponsorBlock panels stay closed for the next video.
-        dockedPanels: DOCKED_PANEL_RESTORE_ORDER.filter(panel =>
-          panel !== 'transcript' && panel !== 'sponsorBlock' && dockedPanels[panel].shown.value)
+        dockedPanels: getDockedPanelsForNextVideo()
       }
     }
 
@@ -15858,27 +14685,15 @@ defineExpose({
   isRepeating,
   getCurrentPlaybackRate,
   setCurrentTime,
-  getSabrReloadState,
+  getPlayerHandoffState,
   getSabrUrl,
   deferErrorUntilActivated,
   getActiveCaption,
   retryStreaming,
   prepareRecoverySourceSwitch,
-  setFullscreenMetadata,
-  closeFullscreenMetadata,
+  setDockedPanel,
   reopenClosingDockPanel,
-  setFullscreenTranscript,
-  closeFullscreenTranscript,
   dismissFullscreenTranscript,
-  setFullscreenSponsorBlock,
-  closeFullscreenSponsorBlock,
-  closeFullscreenComments,
-  closeFullscreenLiveChat,
-  closeFullscreenPlaylist,
-  setFullscreenQueue,
-  closeFullscreenQueue,
-  setFullscreenRecommendations,
-  closeFullscreenRecommendations,
   closeChaptersOverlay,
   toggleSponsorBlockInfo,
   closeSponsorBlockInfo,

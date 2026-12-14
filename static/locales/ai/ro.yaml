@@ -39,6 +39,8 @@ Close Confirmation:
   Message: Sigur doriți să închideți OpenTubeX?
   Quit: Închide
   Never Ask Again: Nu mai întreba
+  Running Downloads Message: 'O descărcare este încă în desfășurare. Sigur doriți să închideți OpenTubeX? | Descărcări încă în desfășurare: {count}. Sigur doriți să închideți OpenTubeX? | Descărcări încă în desfășurare: {count}. Sigur doriți să închideți OpenTubeX?'
+  Downloads Continue Later: 'Descărcările continuă de unde s-au oprit când OpenTubeX se deschide din nou. Înregistrările în direct se opresc și păstrează ce au înregistrat.'
 Close Window Confirmation:
   Title: Închideți fereastra?
   Message: Această fereastră conține {count} filă. Sigur doriți să o închideți? | Această fereastră conține {count} file. Sigur doriți să o închideți?
@@ -214,6 +216,8 @@ Home Page:
   Empty description: Videoclipurile pe care le începi, listele de redare pe care le folosești, descărcările și mementourile vor apărea aici.
   All sections hidden: Toate secțiunile sunt ascunse
   All sections hidden description: Personalizează pagina principală pentru a afișa din nou o secțiune.
+  Hide subscribed channels: Ascunde canalele la care ești abonat
+  Hide subscribed channels description: Ascunde videoclipurile de pe canalele la care ești abonat, ca să rămână mai mult loc pentru canale noi.
 Subscriptions:
   Refresh Cancel Failed: "Reîmprospătarea nu a putut fi anulată. Încercați din nou."
   Channel Errors:
@@ -292,6 +296,17 @@ Subscriptions:
     All Feeds Already Followed: Urmărești deja toate fluxurile din acest fișier.
     YouTube Channels Skipped: Canalele YouTube au fost omise. Pentru a te abona la ele, importă fișierul în Date și spațiu de stocare.
     Feeds Exported: Fluxurile tale RSS au fost exportate.
+    Search Feeds: Caută fluxuri
+    No Matching Feeds: Niciun flux nu corespunde căutării tale.
+    Feed Count: 1 flux | {count} fluxuri | {count} de fluxuri
+    Selected Count: '{count} selectat | {count} selectate | {count} de selectate'
+    Select Feed: Selectează {feed}
+    Rename Feed: Redenumește {feed}
+    Feed Name: Numele fluxului
+    Feeds Removed: A fost eliminat 1 flux. | Au fost eliminate {count} fluxuri. | Au fost eliminate {count} de fluxuri.
+    Sort By:
+      Latest Item Newest: Cel mai nou element (cel mai nou)
+      Latest Item Oldest: Cel mai nou element (cel mai vechi)
     Podcasts:
       Open: Caută podcasturi
       Title: Găsește un podcast
@@ -636,10 +651,12 @@ Settings:
     Blur Thumbnails: Estompează miniaturile
     Navigation:
       Always Show Navigation Bar: Afișează întotdeauna bara de navigare când este în partea de jos
+      Hide Navigation Bar On Scroll: Ascunde bara de navigare de jos la derularea în jos
       Navigation Bar Labels: Etichetele barei de navigare când este în partea de jos
       All Labels: Afișează toate
       Current Page Label: Doar pagina curentă
       No Labels: Ascunde (bară compactă)
+      Floating Navigation Bar: Bară de navigare de jos plutitoare
       Show Active Subscriptions: Afișează abonamentele active în bara laterală
       Navigation: Navigare
       Customize Navigation: Personalizează navigarea
@@ -664,6 +681,7 @@ Settings:
       Loading Tabs: Încărcarea mai multor file
       Unloading Tabs: Descărcarea din memorie a mai multor file
       Refreshing All Feeds: Reîmprospătarea multor abonamente
+      Quitting With Running Downloads: 'Închiderea sau repornirea în timp ce descărcările sunt în desfășurare'
     Remember Tab Navigation History: "Reține istoricul Înapoi și Înainte al filelor"
     New Tab Position:
       New Tab Position: Deschide filele noi
@@ -1103,8 +1121,6 @@ Settings:
         Magenta: Magenta
         Red: Roșu
         Black: Negru
-    Default Viewing Mode:
-      Tooltip: Majoritatea modurilor de vizionare implicite se aplică numai la începutul fiecărei sesiuni de vizionare. Modificările făcute în timpul sesiunii se păstrează până la încheierea acesteia. Modurile de vizionare permanente se aplică de fiecare dată când treceți la un videoclip nou, indiferent de modificările făcute în timpul vizionării videoclipului anterior.
     Auto Picture in Picture:
       Auto Picture in Picture: Intră automat în modul Imagine în imagine
       On Tab Change: La schimbarea filelor
@@ -1600,9 +1616,6 @@ Settings:
     Show Video Title: Afișează titlul videoclipului
     Show Bottom Right Actions Dock: "Afișează acțiunile din dreapta jos"
     Paused Interface Hide Delay: "Ascunde comenzile în pauză după"
-    Add: Adaugă
-    Remove: Elimină
-    Hide Channel Shows: Ascunde fila „Emisiuni” a canalului
     Rows:
       Video Lists: Liste de videoclipuri
       Video Lists Description: Fluxuri, rezultate de căutare, pagini de canale și În continuare
@@ -1636,6 +1649,7 @@ Settings:
       Paid Promotion Badge: Insigna de promovare plătită
       A-B Repeat: Repetare A-B
       Full Screen Video Title: Titlul videoclipului în fereastră completă și pe ecran complet
+      Subscribed Channels: Videoclipuri de pe canalele abonate
     Show Watch Dates: Afișează datele vizionării
     Minimum Views in Search Results: Număr minim de vizionări în rezultatele căutării
     Level:
@@ -1645,6 +1659,8 @@ Settings:
       Light: "Ușor"
       Strict: "Strict"
       Custom: "Personalizat"
+    Hide Subscribed in Up Next: Ascunde videoclipurile de pe canalele abonate din În continuare
+    Hide Videos: Videoclipuri ascunse
   Data Settings:
     Backup separate profile data: "Această copie de rezervă conține și datele unui profil separat ({count}), care sunt restaurate în acel profil. | Această copie de rezervă conține și datele a {count} profiluri separate, care sunt restaurate în acele profiluri. | Această copie de rezervă conține și datele a {count} de profiluri separate, care sunt restaurate în acele profiluri."
     Subscription cache file: "Acest fișier stochează în cache doar videoclipurile din abonamentele tale, nu și canalele. Alege în schimb profiles.db sau un export al abonamentelor."
@@ -1694,13 +1710,6 @@ Settings:
     Profile Directory: Directorul profilului
     Open Profile Directory: Deschide directorul profilului
     Invalid JSON row, skipping item: JSON nevalid la rândul {row}, elementul este omis
-    All search history has been successfully imported: Întregul istoric al căutărilor a fost importat
-    All search history has been successfully exported: Întregul istoric al căutărilor a fost exportat
-    All settings have been successfully imported: Toate setările au fost importate
-    All settings have been successfully exported: Toate setările au fost exportate
-    Setting object has insufficient data, skipping item: Obiectul de setare nu conține suficiente date, elementul este omis
-    Unknown setting key: 'Cheie de setare necunoscută: {key}'
-    Non-transferable setting key: 'Cheie de setare netransferabilă: {key}'
     Import subscriptions formats: 'Formate acceptate: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv, .json, .opml), NewPipe (.json), copie de rezervă NewPipe (.zip), copie de rezervă LibreTube sau export FreeTube (.json)'
     Import history formats: 'Formate acceptate: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), copie de rezervă LibreTube (.json), Invidious (.json), copie de rezervă NewPipe (.zip)'
     Import playlists formats: 'Formate acceptate: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv), Invidious (.json), copie de rezervă NewPipe (.zip), LibreTube (.json), Piped (.json)'
@@ -1712,7 +1721,6 @@ Settings:
     Invalid channel playback speeds file: "Nu s-au găsit viteze de redare ale canalelor în acest fișier"
     Channel playback speeds imported: "A fost importată viteza de redare pentru {count} canal | Au fost importate vitezele de redare pentru {count} canale | Au fost importate vitezele de redare pentru {count} de canale"
     Channels not found: "{count} canal nu a putut fi găsit | {count} canale nu au putut fi găsite | {count} de canale nu au putut fi găsite"
-    Playlists have been successfully imported: "1/{total} playlist importat cu succes | {count}/{total} playlisturi importate cu succes | {count}/{total} de playlisturi importate cu succes"
     Import subscription groups hint: Pentru a sorta canalele în grupuri, adaugă o coloană după titlul canalului într-un fișier .csv cu numele grupurilor separate prin punct și virgulă sau importă un fișier .opml cu dosare. Grupurile lipsă sunt create.
     Takeout description: "Importă abonamente, playlisturi, istoricul vizionărilor și istoricul căutărilor dintr-un fișier ZIP Google Takeout."
     Individual data: "Date individuale"
@@ -1931,9 +1939,6 @@ Settings:
     IP block recovery script finished, reloading video: Scriptul de recuperare după blocarea IP-ului s-a încheiat, se reîncarcă videoclipul
     Failed to select IP block recovery script: Scriptul de recuperare după blocarea IP-ului nu a putut fi selectat
   SponsorBlock Settings:
-    Excluded Channels:
-      Excluded Channels: "Canale excluse"
-      Tooltip: "Introdu ID-ul unui canal pentru a împiedica omiterea segmentelor SponsorBlock din videoclipurile sale. ID-ul trebuie să corespundă exact și diferențiază literele mari de cele mici."
     Enable SponsorBlock Submission: Activează trimiterea către SponsorBlock
     SponsorBlock Private User ID (optional): ID privat de utilizator (opțional)
     SponsorBlock Private User ID Tooltip: Lipiți ID-ul privat de utilizator SponsorBlock din extensia de browser. Lăsați câmpul gol pentru a folosi un ID generat de aplicație.
@@ -1947,6 +1952,24 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Afișează întotdeauna insigna DeArrow
     Segment Categories: Categorii de segmente
+    Segment Categories Description: "Alegeți pentru fiecare tip de segment dacă să fie sărit automat, dacă să fiți întrebat mai întâi sau doar să fie marcat în bara de derulare, precum și culoarea lui."
+    Color Palette: "Paletă de culori"
+    Color Palettes:
+      Standard: "Standard"
+      Everforest Dark: "Everforest Întunecat"
+      Everforest Light: "Everforest Luminos"
+      Solarized: "Solarized"
+    Category Descriptions:
+      sponsor: "Promovări plătite, recomandări plătite și reclame directe."
+      self-promotion: "Promovări neplătite, de exemplu pentru produsele creatorului, donații sau alte canale."
+      interaction: "Mementouri scurte de a aprecia, a vă abona sau a urmări, în mijlocul conținutului."
+      intro: "Părți fără conținut, cum ar fi pauze, cadre statice sau animații repetitive."
+      outro: "Generice și carduri de final după conținut."
+      recap: "Clipuri care arată ce urmează mai târziu în acest videoclip sau reiau episoade anterioare dintr-o serie."
+      hook: "Teasere narate pentru videoclip, salutări și rămas-bun."
+      music offtopic: "Părți din videoclipurile muzicale fără muzică pe care nu le acoperă nicio altă categorie."
+      filler: "Digresiuni și glume care nu sunt necesare pentru a urmări conținutul principal."
+      highlight: "Partea videoclipului pe care o caută cei mai mulți oameni, oferită ca loc la care să săriți."
     Enable SponsorBlock Description: "Sare peste segmentele sponsorizate, introduceri și alte părți ale videoclipurilor marcate de comunitatea SponsorBlock."
     Enable SponsorBlock Submission Description: "Îți permite să marchezi segmente în player pentru a le împărtăși cu alți spectatori."
   Return YouTube Dislike Settings:
@@ -1954,16 +1977,11 @@ Settings:
     Enable Return YouTube Dislike: Activează Return YouTube Dislike
     Return YouTube Dislike Url: URL API
     Enable Return YouTube Dislike Description: "Afișează numărul estimat de dislike-uri din proiectul Return YouTube Dislike."
-  Parental Control Settings:
-    Disable Channel Links: Dezactivează linkurile canalelor
   Password Dialog:
     Incorrect Password: Parolă incorectă
     Unlock: Deblochează
     Unlocking: Se deblochează…
-  Search Settings: Caută în setări
   No Settings Found: Nu s-au găsit setări
-  Experimental Settings:
-    Disable Hardware Acceleration: Dezactivează accelerarea hardware
   Interface Customizer:
     Customize Interface: "Personalizează interfața"
     Preview: "Previzualizare"
@@ -2011,6 +2029,8 @@ Settings:
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "reclame, sponsori, sări peste sponsori, intro, outro, autopromovare"
+      Segment Categories: "sărire automată, sari peste segmente, culori segmente, intro, outro"
+      Color Palette: "culori segmente, paletă de culori, Catppuccin, Dracula, Everforest, Gruvbox, Solarized"
       UseDeArrowTitles: "clickbait, momeală, titluri înșelătoare"
       UseDeArrowThumbnails: "clickbait, momeală, miniaturi înșelătoare"
     Return YouTube Dislike Settings:
@@ -2110,11 +2130,8 @@ About:
   Downloads: Descărcări
   Changelog: Jurnal de modificări
   Commit: Commit
-  Licensed under the {licenseLink}: Licențiat conform {licenseLink}
   Matrix: Matrix
   Email: E-mail
-  Please read the {roomRulesLink}: Citiți {roomRulesLink}
-  OpenTubeX is made possible by {creditsPageLink}: OpenTubeX este posibil datorită {creditsPageLink}
   Show tutorial: Afișează tutorialul
 Profile:
   Keep Data Separate: "Păstrează datele separate"
@@ -2150,7 +2167,6 @@ Profile:
   Use Initial: Folosește inițiala
   The selected image could not be loaded: Imaginea selectată nu a putut fi încărcată
   Theme Color: Culoarea temei
-  Go To Profile Manager: Deschide gestionarea profilurilor
   Keep Settings Separate: "Păstrează setările separat"
   Keep Settings Separate Tooltip: "Oferă acestui profil propriile setări, care la început sunt aceleași cu setările comune. Cât timp acest profil este activ, modificările din Setări se aplică doar lui. Setările acestui dispozitiv, cum ar fi sincronizarea, proxy-ul, copiile de rezervă și folderele de descărcare, rămân comune."
   Own Settings: "Setări proprii"
@@ -2166,8 +2182,6 @@ Channel:
   More videos per day: "Mai multe videoclipuri pe zi"
   Verified: Verificat
   Official Artist Channel: Canal oficial de artist
-  About:
-    Links: Linkuri
   Subscription settings: Setări abonament
   Failed to save subscription settings: Setările canalului nu au putut fi salvate
   Videos per day: Videoclipuri pe zi
@@ -2184,7 +2198,6 @@ Channel:
   Channel Name Unavailable: Numele canalului nu este disponibil
   Search Result Types: Tipuri de rezultate ale căutării
   All Results: Toate
-  View All: Vezi tot
   Videos:
     This channel has videos but none could be displayed, try fetching more: "Acest canal are videoclipuri, dar niciunul nu a putut fi afișat. Încearcă să încarci mai multe"
   Posts:
@@ -2196,9 +2209,6 @@ Channel:
     Incorrect: "Greșit"
     Post Load Error: Postarea nu a putut fi încărcată.
     Search Posts: Căutați în postări
-  Shows:
-    Shows: Emisiuni
-    This channel does not currently have any shows: Acest canal nu are momentan emisiuni
   Show refresh errors: "Afișează erorile de reîmprospătare"
   Track removed videos: Urmărește videoclipurile eliminate
   Tab Load Error: Această filă nu a putut fi încărcată.
@@ -2279,9 +2289,6 @@ Video:
   Configure Restricted Playback Cookies Hint: "Configurați cookie-urile în Setări → Avansat → Software extern → Cookie-uri yt-dlp."
   Try With Configured Cookies: Încearcă folosind cookie-urile configurate
   Restricted Playback Authentication Failed Template: 'yt-dlp nu a putut accesa acest videoclip cu cookie-urile configurate: {error}'
-  Private: Videoclipurile private nu pot fi vizionate în OpenTubeX deoarece necesită autentificarea la Google și dreptul de proprietate asupra videoclipului.
-  Collapse Playlist: Restrânge lista de redare
-  Expand Playlist: Extinde lista de redare
   Unmark As Watched: Anulează marcarea ca vizionat
   Video has been unmarked as watched: Marcarea videoclipului ca vizionat a fost anulată
   Save Channel Playback Speed: Salvează viteza de redare pentru canal
@@ -2306,8 +2313,6 @@ Video:
   Notification unavailable: Notificările de sistem nu sunt disponibile
   Scheduled video starting: Videoclipul programat începe
   Live notification body: '{videoTitle} începe acum'
-  Premiere: Premieră
-  AI: IA
   AI-generated content: Conținut generat de IA
   Collaborators: Colaboratori
   Live Chat Replay: Reluarea chatului în direct
@@ -2327,7 +2332,6 @@ Video:
   Chat Filter: Filtru pentru chat
   Top Chat: Mesaje importante
   All Messages: Toate mesajele
-  Popout Live Chat: Deschide chatul separat
   Live chat replay is enabled. Chat messages will appear here as the video plays.: Reluarea chatului în direct este activată. Mesajele vor apărea aici pe măsură ce se redă videoclipul.
   Premiere started: Premiera este în curs. A început {timeAgo}
   Player:
@@ -2562,12 +2566,6 @@ Video:
       Note at {time}: Notă la {time}
       Note: Notă
     Hide Video: Ascunde videoclipul
-  Watch:
-    'Remaining preroll-ad time: {remindingTimeSeconds}s': 'Timp rămas din reclama de început: {remindingTimeSeconds}s'
-    'Remaining SABR backoff time: {remindingTimeSeconds}s': 'Timp rămas din așteptarea SABR: {remindingTimeSeconds}s'
-  Station: Stație
-  Playlist:
-    Unavailable videos are hidden: 1 videoclip indisponibil este ascuns | {count} videoclipuri indisponibile sunt ascunse | {count} de videoclipuri indisponibile sunt ascunse
   External Media:
     Open Local Network Link: "Deschizi {url}? Acest link indică spre acest computer sau spre rețeaua ta locală."
     Dislikes: "Apreciere negativă | Aprecieri negative | Aprecieri negative"
@@ -2594,7 +2592,6 @@ Video:
       subscriber_only: "Numai abonații"
       needs_auth: "Este necesară conectarea"
       unlisted: "Nelistat"
-  How this was made: Cum a fost creat
   Save Queue to Playlist: "Salvează coada într-o listă de redare"
   Live Chat is currently not supported with the Yattee server. A direct connection to YouTube is required.: Chatul în direct nu este acceptat în prezent cu serverul Yattee. Este necesară o conexiune directă la YouTube.
   External Player:
@@ -2611,6 +2608,8 @@ Video:
   Expires: Expiră {time}
   Muted Duration: 'Fără sonor: {duration}'
   Video Title Unavailable: Titlul videoclipului nu este disponibil
+  Hide Video: Ascunde videoclipul
+  Unhide Video: Arată videoclipul
 Playlist:
   Jump to Current Video: "Salt la videoclipul curent"
   Sort Loading Progress: "Se încarcă videoclipurile pentru sortare: {loaded} din {total}"
@@ -2624,7 +2623,6 @@ Playlist:
   Playlist Preload Complete: "Videoclipuri preîncărcate: {count}."
   Playlist Preload Partial: "S-au preîncărcat {preloaded} din {requested} videoclipuri. {failed} nu au putut fi preîncărcate."
   Playlist Preload Pagination Failed: "Lista completă nu a putut fi încărcată, așa că preîncărcarea a fost anulată."
-  Unavailable videos are hidden: Videoclipurile indisponibile sunt ascunse
   Add Playlist to Queue: "Adaugă lista de redare în coadă"
   Playlist Added to Queue: "Lista de redare a fost adăugată în coadă"
   Sort By:
@@ -2664,7 +2662,6 @@ Share:
   Playlist Not Found: Creează o listă de redare în care să salvezi videoclipurile distribuite.
   Share Link: "Distribuie linkul"
   Share failed: "Linkul nu a putut fi distribuit"
-  Share Post: Distribuie postarea
   Timestamp Link Copied: Linkul cu marcaj temporal a fost copiat în clipboard
 Context Menu:
   Opened in a Background Tab: "Deschis într-o filă în fundal"
@@ -2842,9 +2839,6 @@ Comments:
   Reload Comments: Reîncarcă comentariile
   Reply Count: 1 răspuns | {replyCount} răspunsuri | {replyCount} de răspunsuri
   Hide {replyCount} replies: Ascunde 1 răspuns | Ascunde {replyCount} răspunsuri | Ascunde {replyCount} de răspunsuri
-  View 1 reply from {channelName}: Vezi 1 răspuns de la {channelName}
-  View {replyCount} replies from {channelName} and others: Vezi {replyCount} răspunsuri de la {channelName} și alții
-  Comments are turned off: Comentariile sunt dezactivate
   YouTube did not provide advertised replies: YouTube a indicat că acest comentariu are răspunsuri, dar nu le-a furnizat. Este posibil să fi fost șterse sau ascunse, așa că butonul de răspuns a fost eliminat.
   YouTube did not return comments: "YouTube nu a returnat niciun comentariu. Încearcă din nou mai târziu."
   YouTube refused comments: "YouTube a refuzat să încarce comentariile de la adresa ta IP, cum face adesea pentru VPN-uri, proxy-uri și Tor. Încearcă din nou mai târziu sau trece la alt VPN sau proxy."
@@ -3005,6 +2999,8 @@ Tooltips:
     Blocked Items: Ascunde elimină videoclipurile, playlisturile și canalele care se potrivesc cu listele de mai jos. Estompează le afișează estompate până când le dezvălui. Afișează ignoră listele.
     Show Watch Dates: Afișează sub videoclipurile vizionate din listele de videoclipuri când le-ați vizionat ultima dată.
     Minimum Views in Search Results: "Ascunde din rezultatele căutării videoclipurile cu mai puține vizionări. Transmisiunile live, premierele viitoare și videoclipurile fără număr de vizionări rămân vizibile."
+    Hide Subscribed in Up Next: Ascunde videoclipurile de pe canalele la care ești abonat din În continuare pe pagina de redare, inclusiv recomandările de pe ecranul de final și pe tot ecranul. Redarea automată le omite și ea.
+    Hide Videos: Videoclipurile pe care le ascunzi din meniul lor nu apar în rezultatele căutării, În tendințe, Cele mai populare și recomandări. Istoricul, playlisturile tale și paginile canalelor le afișează în continuare.
   Subscription Settings:
     Pin Header While Scrolling: "Păstrează filele și grupurile paginii Abonamente în partea de sus în timp ce derulați. Pe telefoane, se ascund când derulați în jos."
     Refresh These Feeds Together: "Când reîmprospătezi unul dintre fluxurile bifate, celelalte fluxuri bifate se reîmprospătează imediat după el. Reîmprospătările automate respectă în continuare intervalul fiecărui flux."
@@ -3046,8 +3042,6 @@ Tooltips:
     Use Grid Player Menu: Aranjează meniul de setări al playerului video ca o grilă de dale, în locul unei liste de rânduri.
     Modal Backdrop: "Stabilește cum arată aplicația în spatele dialogurilor și meniurilor. Estomparea poate fi lentă pe dispozitivele mai puțin performante."
     Click Scrollbar Track to Scroll: "Un clic pe o bară de derulare în afara cursorului ei derulează aproximativ o pagină în direcția clicului. Cât timp opțiunea este activată, o bară de derulare vizibilă preia clicurile destinate elementelor de sub ea. Bara de derulare a barei de file funcționează întotdeauna așa."
-  Experimental Settings:
-    Disable Hardware Acceleration: Dezactivează accelerarea hardware a GPU-ului. Poate rezolva problemele grafice, dar probabil va reduce performanța.
   SponsorBlock Settings:
     Always Show DeArrow Badge: Păstrează butonul DeArrow vizibil pe videoclipurile al căror titlu sau miniatură a fost înlocuit de DeArrow, în loc să apară doar la trecerea cursorului.
   Twitch Account Settings:
@@ -3055,8 +3049,6 @@ Tooltips:
     Earn Channel Points: "Raportează lui Twitch în fiecare minut transmisiunea live pe care o urmăriți, cu excepția filelor incognito, pentru a câștiga puncte de canal, a păstra seriile și a revendica bonusuri."
 The playlist is at the beginning. Enable loop to continue playing: Playlistul este la început. Activați redarea în buclă pentru a continua
 External link opening has been disabled in Settings → Privacy: Deschiderea linkurilor externe a fost dezactivată în Setări → Confidențialitate
-Screenshot Clipboard Success: Captura de ecran a fost salvată în clipboard
-Screenshot Clipboard Error: Copierea capturii de ecran în clipboard a eșuat
 KeyboardShortcutPrompt:
   Mark Seen or Watched: "Marchează elementul selectat ca văzut sau comută dacă este vizionat"
   Toggle Quick Bookmark: Adaugă în sau elimină din playlistul pentru marcaj rapid
@@ -3411,6 +3403,8 @@ Storage Startup Error:
   Message: "Eliberează spațiu pe dispozitiv și încearcă din nou. Sincronizarea este suspendată până la încărcarea datelor."
   Web Message: "Dacă OpenTubeX este deschis în altă filă, închide-o și încearcă din nou."
   Insecure Web Message: "OpenTubeX îți poate salva datele doar când este deschis prin HTTPS sau pe localhost. Deschide această adresă cu https://."
+  Unavailable Web Message: "Browserul nu își poate deschide spațiul de stocare pentru acest site. O blocare sau o pană de curent l-ar fi putut deteriora, sau browserul blochează aici datele site-urilor. Ștergerea datelor acestui site în browser repară stocarea deteriorată, dar șterge biblioteca salvată în acest browser. Dacă ai o copie de rezervă sau folosești sincronizarea, restaurează apoi biblioteca din aceasta."
+  Details: "Detalii"
   Retry: "Încearcă din nou"
   In Use Title: "OpenTubeX este deschis în altă filă"
   In Use Message: "OpenTubeX poate fi folosit doar într-o singură filă odată. Dacă îl folosești aici, se va închide în cealaltă filă."
@@ -3483,6 +3477,7 @@ Subscription Groups:
   Groups: Grupuri
   All: Toate
   New Group: Grup nou
+  Add to Group: Adaugă la grup
   Edit Group: Editare grup
   Group Name: Numele grupului
   Create: Creați
@@ -3768,6 +3763,40 @@ Twitch Chat:
   Sent In: "Trimis în chatul lui {name}"
   Message Deleted: "Mesaj șters de un moderator"
   Chat Cleared: "Un moderator a golit chatul."
+  Notices:
+    Subscribed: "{name} s-a abonat la nivelul {tier}."
+    Subscribed With Prime: "{name} s-a abonat cu Prime."
+    Subscription Months: "Abonament activ de {count} luni. | Abonament activ de {count} de luni."
+    Gifted Subscription: "{name} i-a oferit lui {recipient} un abonament de nivel {tier}."
+    Gifting Subscriptions: "{name} oferă comunității {count} abonament de nivel {tier}. | {name} oferă comunității {count} abonamente de nivel {tier}. | {name} oferă comunității {count} de abonamente de nivel {tier}."
+    Raid: "{name} face un raid cu {count} spectator. | {name} face un raid cu {count} spectatori. | {name} face un raid cu {count} de spectatori."
+    New Chatter: "{name} scrie pentru prima dată în chat. Salută!"
+    Watch Streak: "{name} a urmărit {count} transmisiune la rând. | {name} a urmărit {count} transmisiuni la rând. | {name} a urmărit {count} de transmisiuni la rând."
+    Bits Badge: "{name} a obținut o nouă insignă de {count} Bits!"
+    Announcement: "Anunț"
+    Anonymous Gifter: "Un spectator anonim"
+    Timed Out: "{name} a primit timeout pentru {duration}."
+    Banned: "{name} a primit ban."
+  First Message: "Primul mesaj"
+  Highlighted Message: "Mesaj evidențiat"
+  Redeemed Reward: "A revendicat {reward}"
+  Redeemed A Reward: "A revendicat o recompensă"
+  Close User Card: "Închide profilul"
+  Account Created: "Cont creat pe {date}"
+  Following Since: "Urmărește din {date}"
+  Subscribed Months: "Abonat de {count} lună | Abonat de {count} luni | Abonat de {count} de luni"
+  Mention: "Menționează"
+  Open Channel: "Deschide canalul"
+  Messages In This Chat: "Mesaje în acest chat"
+  No Messages In This Chat: "{name} nu a scris în acest chat de când l-ai deschis."
+  Emote Suggestions: "Sugestii de emoticoane"
+  Command Suggestions: "Sugestii de comenzi"
+  Commands:
+    Me: "Trimite mesajul în culoarea numelui tău"
+    Color: "Schimbă culoarea numelui tău, de exemplu /color HotPink sau /color #1E90FF"
+  Color Changed: "Numele tău are acum culoarea {color}."
+  Color Failed: "Nu s-a putut schimba culoarea numelui tău: {error}"
+  Characters Left: "{count} caracter rămas | {count} caractere rămase | {count} de caractere rămase"
 Emote Picker:
   Emotes: Emoticoane
   Search Emotes: Caută emoticoane
@@ -3775,6 +3804,7 @@ Emote Picker:
   Subscriber Emote: "{name}, pentru abonații de nivel {tier}"
   Follower Emote: "{name}, pentru urmăritori"
   Search Results: 'Rezultatele căutării'
+  Frequently Used: "Folosite frecvent"
 Hashtag:
   Load Error: Videoclipurile acestui hashtag nu au putut fi încărcate.
 Date Picker:
@@ -3785,3 +3815,8 @@ Date Picker:
   Next Year: Anul următor
   Today: Astăzi
   Clear: Șterge
+Restart Confirmation:
+  Title: 'Reporniți OpenTubeX?'
+  Message: 'O descărcare este încă în desfășurare. Reporniți totuși OpenTubeX? | Descărcări încă în desfășurare: {count}. Reporniți totuși OpenTubeX? | Descărcări încă în desfășurare: {count}. Reporniți totuși OpenTubeX?'
+Video Hidden: Videoclip ascuns din căutare și recomandări
+Video Unhidden: Videoclipul apare din nou în căutare și recomandări

@@ -39,6 +39,8 @@ Close Confirmation:
   Message: Haluatko varmasti lopettaa OpenTubeX-sovelluksen?
   Quit: Lopeta
   Never Ask Again: Älä kysy uudelleen
+  Running Downloads Message: 'Lataus on vielä käynnissä. Haluatko varmasti sulkea OpenTubeX:n? | Käynnissä olevia latauksia: {count}. Haluatko varmasti sulkea OpenTubeX:n?'
+  Downloads Continue Later: 'Lataukset jatkuvat siitä, mihin ne jäivät, kun OpenTubeX avataan uudelleen. Suorien lähetysten tallennukset pysähtyvät, ja jo tallennettu osa säilyy.'
 Close Window Confirmation:
   Title: Suljetaanko ikkuna?
   Message: Tässä ikkunassa on {count} välilehteä. Haluatko varmasti sulkea sen?
@@ -214,6 +216,8 @@ Home Page:
   Empty description: Aloittamasi videot, käyttämäsi soittolistat, lataukset ja muistutukset näkyvät täällä.
   All sections hidden: Kaikki osiot on piilotettu
   All sections hidden description: Mukauta etusivua, jotta voit näyttää osion uudelleen.
+  Hide subscribed channels: Piilota tilatut kanavat
+  Hide subscribed channels description: Piilottaa videot tilaamiltasi kanavilta, jotta uudet kanavat saavat enemmän tilaa.
 Subscriptions:
   Refresh Cancel Failed: "Päivitystä ei voitu peruuttaa. Yritä uudelleen."
   Channel Errors:
@@ -292,6 +296,17 @@ Subscriptions:
     All Feeds Already Followed: Seuraat jo kaikkia tämän tiedoston syötteitä.
     YouTube Channels Skipped: YouTube-kanavat ohitettiin. Tilaa ne tuomalla tiedosto kohdassa Tiedot ja tallennustila.
     Feeds Exported: RSS-syötteesi on viety.
+    Search Feeds: Hae syötteitä
+    No Matching Feeds: Mikään syöte ei vastaa hakuasi.
+    Feed Count: 1 syöte | {count} syötettä
+    Selected Count: '{count} valittu | {count} valittua'
+    Select Feed: Valitse {feed}
+    Rename Feed: Nimeä {feed} uudelleen
+    Feed Name: Syötteen nimi
+    Feeds Removed: 1 syöte poistettiin. | {count} syötettä poistettiin.
+    Sort By:
+      Latest Item Newest: Uusin kohde (uusin)
+      Latest Item Oldest: Uusin kohde (vanhin)
     Podcasts:
       Open: Hae podcasteja
       Title: Etsi podcast
@@ -636,10 +651,12 @@ Settings:
     Blur Thumbnails: Sumenna pikkukuvat
     Navigation:
       Always Show Navigation Bar: Näytä navigointipalkki aina, kun se on alareunassa
+      Hide Navigation Bar On Scroll: Piilota alanavigointipalkki alaspäin vieritettäessä
       Navigation Bar Labels: Navigointipalkin nimet, kun se on alareunassa
       All Labels: Näytä kaikki
       Current Page Label: Vain nykyinen sivu
       No Labels: Piilota (tiivis palkki)
+      Floating Navigation Bar: Kelluva alanavigointipalkki
       Show Active Subscriptions: Näytä aktiiviset tilaukset sivupalkissa
       Navigation: Navigointi
       Customize Navigation: Mukauta navigointia
@@ -664,6 +681,7 @@ Settings:
       Loading Tabs: Useiden välilehtien lataamista
       Unloading Tabs: Useiden välilehtien poistamista muistista
       Refreshing All Feeds: Monien tilausten päivittämistä
+      Quitting With Running Downloads: 'Sulkeminen tai uudelleenkäynnistys latausten ollessa käynnissä'
     Remember Tab Navigation History: "Muista välilehtien edellinen ja seuraava -historia"
     New Tab Position:
       New Tab Position: Avaa uudet välilehdet
@@ -1632,6 +1650,7 @@ Settings:
       Paid Promotion Badge: Maksetun mainonnan tunnus
       A-B Repeat: A-B-toisto
       Full Screen Video Title: Videon nimi koko ikkunan ja koko näytön tilassa
+      Subscribed Channels: Videot tilatuilta kanavilta
     Show Watch Dates: Näytä katselupäivät
     Minimum Views in Search Results: Hakutulosten vähimmäiskatselukerrat
     Level:
@@ -1641,6 +1660,8 @@ Settings:
       Light: "Kevyt"
       Strict: "Tiukka"
       Custom: "Mukautettu"
+    Hide Subscribed in Up Next: Piilota tilattujen kanavien videot Seuraavaksi-osiosta
+    Hide Videos: Piilotetut videot
   Data Settings:
     Backup separate profile data: "Tämä varmuuskopio sisältää myös {count} erillisen profiilin tiedot, jotka palautetaan kyseiseen profiiliin. | Tämä varmuuskopio sisältää myös {count} erillisen profiilin tiedot, jotka palautetaan kyseisiin profiileihin."
     Subscription cache file: "Tämä tiedosto tallentaa välimuistiin vain tilaustesi videot, ei kanavia. Valitse sen sijaan profiles.db tai tilausten vienti."
@@ -1931,6 +1952,24 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: Näytä DeArrow-merkki aina
     Segment Categories: Segmenttiluokat
+    Segment Categories Description: "Valitse jokaiselle segmenttityypille, ohitetaanko se automaattisesti, kysytäänkö ensin vai merkitäänkö se vain edistymispalkkiin, sekä sen väri."
+    Color Palette: "Väripaletti"
+    Color Palettes:
+      Standard: "Vakio"
+      Everforest Dark: "Everforest Tumma"
+      Everforest Light: "Everforest Valo"
+      Solarized: "Solarized"
+    Category Descriptions:
+      sponsor: "Maksettu markkinointi, maksetut suositukset ja suorat mainokset."
+      self-promotion: "Maksuton markkinointi, kuten tekijän oheistuotteille, lahjoituksille tai muille kanaville."
+      interaction: "Lyhyet muistutukset tykätä, tilata tai seurata kesken sisällön."
+      intro: "Osat ilman sisältöä, kuten tauot, pysäytyskuvat tai toistuvat animaatiot."
+      outro: "Lopputekstit ja loppukortit sisällön jälkeen."
+      recap: "Leikkeet, jotka näyttävät, mitä tässä videossa tulee myöhemmin, tai kertaavat sarjan aiempia jaksoja."
+      hook: "Kerrotut ennakot videosta, tervehdykset ja hyvästit."
+      music offtopic: "Musiikkivideoiden musiikittomat osat, joita mikään muu luokka ei kata."
+      filler: "Sivupolut ja vitsit, joita ei tarvita pääsisällön seuraamiseen."
+      highlight: "Videon kohta, jota useimmat etsivät, tarjottuna kohtana, johon hypätä."
     Enable SponsorBlock Description: "Ohittaa sponsoroidut osiot, introt ja muut videoiden osat, jotka SponsorBlock-yhteisö on merkinnyt."
     Enable SponsorBlock Submission Description: "Voit merkitä soittimessa osioita ja jakaa ne muiden katsojien kanssa."
   Return YouTube Dislike Settings:
@@ -1991,6 +2030,8 @@ Settings:
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "mainokset, sponsorit, ohita sponsorit, introt, outrot, itsensä mainostaminen"
+      Segment Categories: "automaattinen ohitus, ohita segmentit, segmenttien värit, introt, outrot"
+      Color Palette: "segmenttien värit, väripaletti, Catppuccin, Dracula, Everforest, Gruvbox, Solarized"
       UseDeArrowTitles: "klikkiotsikot, clickbait, harhaanjohtavat otsikot"
       UseDeArrowThumbnails: "klikkien kalastelu, clickbait, harhaanjohtavat pikkukuvat"
     Return YouTube Dislike Settings:
@@ -2571,6 +2612,8 @@ Video:
   Expires: Vanhenee {time}
   Muted Duration: 'Mykistetty: {duration}'
   Video Title Unavailable: Videon nimeä ei ole saatavilla
+  Hide Video: Piilota video
+  Unhide Video: Näytä video
 Playlist:
   Jump to Current Video: "Siirry nykyiseen videoon"
   Sort Loading Progress: "Ladataan videoita lajittelua varten: {loaded}/{total}"
@@ -2959,6 +3002,8 @@ Tooltips:
     Blocked Items: Piilota poistaa alla olevia listoja vastaavat videot, soittolistat ja kanavat. Sumenna näyttää ne sumennettuina, kunnes paljastat ne. Näytä ohittaa listat.
     Show Watch Dates: Näyttää videoluetteloissa katsottujen videoiden alla, milloin katsoit ne viimeksi.
     Minimum Views in Search Results: "Piilottaa hakutuloksista videot, joilla on vähemmän katselukertoja. Suorat lähetykset, tulevat ensiesitykset ja videot ilman katselukertojen määrää pysyvät näkyvissä."
+    Hide Subscribed in Up Next: Piilottaa tilaamiesi kanavien videot toistosivun Seuraavaksi-osiosta, myös loppunäytön ja koko näytön suosituksista. Automaattinen toisto ohittaa ne myös.
+    Hide Videos: Videot, jotka piilotat niiden valikosta, eivät näy hakutuloksissa, Nousussa- ja Suosituimmat-osioissa eivätkä suosituksissa. Historia, soittolistasi ja kanavasivut näyttävät ne edelleen.
   Subscription Settings:
     Pin Header While Scrolling: "Pitää Tilaukset-sivun välilehdet ja ryhmät yläreunassa vierittäessäsi. Puhelimissa ne piiloutuvat, kun vierität alas."
     Refresh These Feeds Together: "Kun päivität yhden valituista syötteistä, muut valitut syötteet päivittyvät heti sen jälkeen. Automaattiset päivitykset noudattavat edelleen kunkin syötteen omaa väliä."
@@ -3362,6 +3407,8 @@ Storage Startup Error:
   Message: "Vapauta laitteen tallennustilaa ja yritä uudelleen. Synkronointi on keskeytetty, kunnes tietosi on ladattu."
   Web Message: "Jos OpenTubeX on auki toisessa välilehdessä, sulje se ja yritä uudelleen."
   Insecure Web Message: "OpenTubeX voi tallentaa tietosi vain, kun se avataan HTTPS-yhteydellä tai localhostissa. Avaa tämä osoite sen sijaan https://-alkuisena."
+  Unavailable Web Message: "Selaimesi ei voi avata tämän sivuston tallennustilaa. Kaatuminen tai sähkökatko on voinut vahingoittaa sitä, tai selain saattaa estää sivustojen tiedot täällä. Tämän sivuston tietojen tyhjentäminen selaimesta korjaa vahingoittuneen tallennustilan, mutta poistaa tähän selaimeen tallennetun kirjaston. Jos sinulla on varmuuskopio tai käytät synkronointia, palauta kirjasto siitä jälkeenpäin."
+  Details: "Tiedot"
   Retry: "Yritä uudelleen"
   In Use Title: "OpenTubeX on auki toisessa välilehdessä"
   In Use Message: "OpenTubeXia voi käyttää vain yhdessä välilehdessä kerrallaan. Jos käytät sitä tässä, se suljetaan toisessa välilehdessä."
@@ -3434,6 +3481,7 @@ Subscription Groups:
   Groups: Ryhmät
   All: Kaikki
   New Group: Uusi ryhmä
+  Add to Group: Lisää ryhmään
   Edit Group: Muokkaa ryhmää
   Group Name: Ryhmän nimi
   Create: Luo
@@ -3719,6 +3767,40 @@ Twitch Chat:
   Sent In: "Lähetetty kanavan {name} chatissa"
   Message Deleted: "Moderaattori poisti viestin"
   Chat Cleared: "Moderaattori tyhjensi chatin."
+  Notices:
+    Subscribed: '{name} tilasi tason {tier} tilauksen.'
+    Subscribed With Prime: '{name} tilasi Primella.'
+    Subscription Months: 'Tilannut {count} kuukautta.'
+    Gifted Subscription: '{name} lahjoitti tason {tier} tilauksen käyttäjälle {recipient}.'
+    Gifting Subscriptions: '{name} lahjoittaa {count} tason {tier} tilauksen yhteisölle. | {name} lahjoittaa {count} tason {tier} tilausta yhteisölle.'
+    Raid: '{name} raidaa {count} katsojan kanssa. | {name} raidaa {count} katsojan kanssa.'
+    New Chatter: '{name} on uusi täällä. Sano hei!'
+    Watch Streak: '{name} katsoi {count} striimin putkeen. | {name} katsoi {count} striimiä putkeen.'
+    Bits Badge: '{name} ansaitsi uuden {count} Bitsin merkin!'
+    Announcement: 'Ilmoitus'
+    Anonymous Gifter: 'Anonyymi katsoja'
+    Timed Out: '{name} sai jäähyn ajaksi {duration}.'
+    Banned: '{name} sai porttikiellon.'
+  First Message: 'Ensimmäinen viesti'
+  Highlighted Message: 'Korostettu viesti'
+  Redeemed Reward: 'Lunasti palkinnon {reward}'
+  Redeemed A Reward: 'Lunasti palkinnon'
+  Close User Card: 'Sulje profiili'
+  Account Created: 'Tili luotu {date}'
+  Following Since: 'Seurannut {date} alkaen'
+  Subscribed Months: 'Tilannut {count} kuukauden | Tilannut {count} kuukautta'
+  Mention: 'Mainitse'
+  Open Channel: 'Avaa kanava'
+  Messages In This Chat: 'Viestit tässä chatissa'
+  No Messages In This Chat: '{name} ei ole kirjoittanut tähän chattiin sen jälkeen, kun avasit sen.'
+  Emote Suggestions: 'Hymiöehdotukset'
+  Command Suggestions: 'Komentoehdotukset'
+  Commands:
+    Me: 'Lähetä viesti nimesi värillä'
+    Color: 'Vaihda nimesi väriä, esimerkiksi /color HotPink tai /color #1E90FF'
+  Color Changed: 'Nimesi väri on nyt {color}.'
+  Color Failed: 'Nimesi värin vaihtaminen epäonnistui: {error}'
+  Characters Left: '{count} merkki jäljellä | {count} merkkiä jäljellä'
 Emote Picker:
   Emotes: Hymiöt
   Search Emotes: Hae hymiöitä
@@ -3726,6 +3808,7 @@ Emote Picker:
   Subscriber Emote: "{name}, tason {tier} tilaajille"
   Follower Emote: "{name}, seuraajille"
   Search Results: 'Hakutulokset'
+  Frequently Used: 'Usein käytetyt'
 Hashtag:
   Load Error: Tämän aihetunnisteen videoita ei voitu ladata.
 Date Picker:
@@ -3736,3 +3819,8 @@ Date Picker:
   Next Year: Seuraava vuosi
   Today: Tänään
   Clear: Tyhjennä
+Restart Confirmation:
+  Title: 'Käynnistetäänkö OpenTubeX uudelleen?'
+  Message: 'Lataus on vielä käynnissä. Käynnistetäänkö OpenTubeX silti uudelleen? | Käynnissä olevia latauksia: {count}. Käynnistetäänkö OpenTubeX silti uudelleen?'
+Video Hidden: Video piilotettu hausta ja suosituksista
+Video Unhidden: Video näkyy taas haussa ja suosituksissa

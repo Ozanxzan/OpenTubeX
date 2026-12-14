@@ -8,6 +8,27 @@ import AVKit
 @testable import App
 
 extension AppTests {
+    /// Configures downloads for a test. Once the startup splash is gone, the app sends
+    /// the configuration from its settings, in the step that also starts listening for
+    /// yt-dlp updates. Waiting for that step keeps the settings from replacing the
+    /// test's configuration while the test runs.
+    private func configureYtDlp(_ configuration: [String: Any]) async throws {
+        let bridge = try XCTUnwrap((rootController as? OpenTubeXViewController)?.bridge as? CapacitorBridge)
+        let plugin = try XCTUnwrap(bridge.plugin(withName: "YtDlp"))
+        var listening = false
+        for _ in 0..<240 {
+            // The bridge queue registers listeners and starts plugin calls in the order the page sent them.
+            listening = await withCheckedContinuation { continuation in
+                bridge.dispatchQueue.async { continuation.resume(returning: plugin.hasListeners("binaryUpdated")) }
+            }
+            if listening { break }
+            try await Task.sleep(nanoseconds: 250_000_000)
+        }
+        XCTAssertTrue(listening, "The app did not set up yt-dlp after its startup splash")
+        _ = try await webView.callPageScript(
+            "await Capacitor.Plugins.YtDlp.configure({configuration})", arguments: ["configuration": configuration])
+    }
+
     func testYtDlpExportRemainsResponsiveAndRollsBackCancellation() async throws {
         try await verifyExportInterruption("cancel")
     }
@@ -38,38 +59,60 @@ extension AppTests {
         let oldDelegate = FileManager.default.delegate
         FileManager.default.delegate = observer
         defer { release.signal(); FileManager.default.delegate = oldDelegate }
-        _ = try await webView.callPageScript("await Capacitor.Plugins.YtDlp.configure({configuration:{enabled:true,folder,concurrency:1}})", arguments: ["folder": reference])
+        try await configureYtDlp(["enabled": true, "folder": reference, "concurrency": 1])
         let response = try await webView.callPageScript("return await Capacitor.Plugins.YtDlp.download({args:['--no-playlist','--output','Playlist/Subfolder/fixture.%(ext)s',url],payload:{mode:'video',externalUrl:url,title:'Export cancellation regression'}})", arguments: ["url": "http://127.0.0.1:\(try XCTUnwrap(listener.port).rawValue)/fixture.mp4"]) as? [String: Any]
         let id = try XCTUnwrap(response?["id"] as? Int)
-        await fulfillment(of: [copied], timeout: 15)
+        // Every step below goes through the WebView and the main thread, which stalled
+        // for tens of seconds on CI while WebKit replaced a hung GPU process. The
+        // waits have deadlines such a stall fits in, not fixed short budgets.
+        func downloads() async -> String {
+            // This download and those that may hold the only slot, with yt-dlp's latest output
+            let script = "return JSON.stringify({now: Date.now(), downloads: (await Capacitor.Plugins.YtDlp.list()).downloads.filter(d => d.id === id || !['completed', 'failed', 'cancelled', 'paused'].includes(d.status)).map(({id, status, step, percent, stepStartedAt, errorMessage}) => ({id, status, step, percent, stepStartedAt, errorMessage})), log: (await Capacitor.Plugins.YtDlp.log({id})).lines?.slice(-20)})"
+            return (try? await webView.callPageScript(script, arguments: ["id": id], timeout: 10) as? String) ?? "unavailable"
+        }
+        if await XCTWaiter().fulfillment(of: [copied], timeout: 60) != .completed {
+            let report = await downloads()
+            XCTFail("The export copy did not start within 60 seconds: \(report)")
+        }
         XCTAssertFalse(observer.onMain, "A slow File Provider copy must not block the main thread")
-        let cancelled = try await webView.callPageScript("return await Promise.race([Capacitor.Plugins.YtDlp.control({id,action}),new Promise(resolve=>setTimeout(()=>resolve({ok:false}),1000))])", arguments: ["id": id, "action": action]) as? [String: Any]
-        XCTAssertEqual(cancelled?["ok"] as? Bool, true)
+        let controlled = try await webView.callPageScript("return await Capacitor.Plugins.YtDlp.control({id,action})", arguments: ["id": id, "action": action]) as? [String: Any]
+        // The observer holds the copy until release, so a reply that waited for
+        // the export arrives only once the hold has timed out.
+        XCTAssertTrue(observer.isHolding, "The \(action) reply must not wait for the File Provider copy")
+        XCTAssertEqual(controlled?["ok"] as? Bool, true)
         release.signal()
         var status: String?
-        for _ in 0..<60 {
+        var deadline = Date().addingTimeInterval(60)
+        while Date() < deadline {
             status = try await webView.callPageScript("return (await Capacitor.Plugins.YtDlp.list()).downloads.find(d=>d.id===id)?.status", arguments: ["id": id]) as? String
             if status == (action == "pause" ? "paused" : "cancelled") { break }
             try await Task.sleep(nanoseconds: 100_000_000)
         }
-        XCTAssertEqual(status, action == "pause" ? "paused" : "cancelled")
+        let report = status == (action == "pause" ? "paused" : "cancelled") ? "" : await downloads()
+        XCTAssertEqual(status, action == "pause" ? "paused" : "cancelled", report)
         FileManager.default.delegate = oldDelegate
         if action == "pause" {
             XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: folder.path), ["keep.mp4"])
             let resumed = try await webView.callPageScript("return (await Capacitor.Plugins.YtDlp.control({id,action:'resume'})).ok", arguments: ["id": id]) as? Bool
             XCTAssertEqual(resumed, true)
             var destination: String?
-            for _ in 0..<100 {
+            deadline = Date().addingTimeInterval(60)
+            while Date() < deadline {
                 destination = try await webView.callPageScript("return (await Capacitor.Plugins.YtDlp.list()).downloads.find(d=>d.id===id && d.status==='completed')?.destination ?? null", arguments: ["id": id]) as? String
                 if destination != nil { break }
                 try await Task.sleep(nanoseconds: 100_000_000)
+            }
+            if destination == nil {
+                let report = await downloads()
+                XCTFail("The resumed download did not complete within 60 seconds: \(report)")
             }
             XCTAssertEqual(try Data(contentsOf: URL(fileURLWithPath: XCTUnwrap(destination))), media)
             _ = try await webView.callPageScript("return await Capacitor.Plugins.YtDlp.remove({id})", arguments: ["id": id])
             try FileManager.default.removeItem(at: folder.appendingPathComponent("Playlist"))
         }
         var removed = false
-        for _ in 0..<60 {
+        deadline = Date().addingTimeInterval(60)
+        while Date() < deadline {
             removed = try await webView.callPageScript("await Capacitor.Plugins.YtDlp.clear({ids:[id]}); return !(await Capacitor.Plugins.YtDlp.list()).downloads.some(d=>d.id===id)", arguments: ["id": id]) as? Bool == true
             if removed { break }
             try await Task.sleep(nanoseconds: 100_000_000)
@@ -94,8 +137,7 @@ extension AppTests {
         defer { try? FileManager.default.removeItem(at: folder) }
         let bookmark = try folder.bookmarkData(options: .minimalBookmark, includingResourceValuesForKeys: nil, relativeTo: nil)
         let reference = try JSONSerialization.data(withJSONObject: ["name": folder.lastPathComponent, "bookmark": bookmark.base64EncodedString()])
-        _ = try await webView.callPageScript("await Capacitor.Plugins.YtDlp.configure({configuration})",
-            arguments: ["configuration": ["enabled": true, "folder": String(decoding: reference, as: UTF8.self), "concurrency": 1]])
+        try await configureYtDlp(["enabled": true, "folder": String(decoding: reference, as: UTF8.self), "concurrency": 1])
         let url = "http://127.0.0.1:\(try XCTUnwrap(listener.port).rawValue)/fixture.mp4"
         let started = try await webView.callPageScript(
             "return await Capacitor.Plugins.YtDlp.download({payload:{mode:'video',externalUrl:url,title:'Palette native fixture'},args:['--no-playlist',url]})",
@@ -204,8 +246,7 @@ extension AppTests {
         defer { try? FileManager.default.removeItem(at: folder) }
         let bookmark = try folder.bookmarkData(options: .minimalBookmark, includingResourceValuesForKeys: nil, relativeTo: nil)
         let reference = try JSONSerialization.data(withJSONObject: ["name": folder.lastPathComponent, "bookmark": bookmark.base64EncodedString()])
-        _ = try await webView.callPageScript("await Capacitor.Plugins.YtDlp.configure({configuration})",
-            arguments: ["configuration": ["enabled": true, "folder": String(decoding: reference, as: UTF8.self), "concurrency": 1]])
+        try await configureYtDlp(["enabled": true, "folder": String(decoding: reference, as: UTF8.self), "concurrency": 1])
         let url = "http://127.0.0.1:\(try XCTUnwrap(listener.port).rawValue)/fixture.m4a"
         let response = try await webView.callPageScript("return await Capacitor.Plugins.YtDlp.download({payload:{mode:'audio',externalUrl:url},args:['--no-playlist','--extract-audio','--audio-format','mp3','--embed-metadata','--output','Playlist/Converted with spaces.%(ext)s',url]})",
             arguments: ["url": url]) as? [String: Any]
@@ -247,8 +288,7 @@ extension AppTests {
         try FileManager.default.createDirectory(at: target, withIntermediateDirectories: true)
         let bookmark = try target.bookmarkData(options: .minimalBookmark, includingResourceValuesForKeys: nil, relativeTo: nil)
         let reference = try JSONSerialization.data(withJSONObject: ["name": target.lastPathComponent, "bookmark": bookmark.base64EncodedString()])
-        _ = try await webView.callPageScript("await Capacitor.Plugins.YtDlp.configure({configuration})",
-            arguments: ["configuration": ["enabled": true, "folder": String(decoding: reference, as: UTF8.self)]])
+        try await configureYtDlp(["enabled": true, "folder": String(decoding: reference, as: UTF8.self)])
         let url = "http://127.0.0.1:\(try XCTUnwrap(listener.port).rawValue)/source.opus"
         for (format, extensionName) in [("", "m4a"), ("opus", "opus")] {
             let response = try await webView.callPageScript("""
@@ -605,9 +645,7 @@ extension AppTests {
         let bookmark = try folder.bookmarkData(options: .minimalBookmark, includingResourceValuesForKeys: nil, relativeTo: nil)
         let reference = try JSONSerialization.data(withJSONObject: ["name": folder.lastPathComponent,
                                                                      "bookmark": bookmark.base64EncodedString()])
-        _ = try await webView.callPageScript(
-            "await Capacitor.Plugins.YtDlp.configure({configuration})",
-            arguments: ["configuration": ["enabled": true, "folder": String(decoding: reference, as: UTF8.self), "concurrency": 1]])
+        try await configureYtDlp(["enabled": true, "folder": String(decoding: reference, as: UTF8.self), "concurrency": 1])
         let url = "http://127.0.0.1:\(try XCTUnwrap(listener.port).rawValue)/blocked.mp4"
         var ids: [Int] = []
         for index in 1...3 {
@@ -695,9 +733,7 @@ extension AppTests {
 
     func testYtDlpRejectsUnsafeDownloadURL() async throws {
         try await openApplication()
-        _ = try await webView.callPageScript(
-            "await Capacitor.Plugins.YtDlp.configure({configuration: {enabled: true}})",
-            arguments: [:])
+        try await configureYtDlp(["enabled": true])
         for url in ["file:///etc/passwd", "ftp://example.org/video", "http://user:pass@example.org/video",
                     "https://example.org/" + String(repeating: "a", count: 8192)] {
             let result = try await webView.callPageScript(
@@ -765,9 +801,7 @@ extension AppTests {
         let reference = try JSONSerialization.data(withJSONObject: ["name": folder.lastPathComponent,
                                                                      "bookmark": bookmark.base64EncodedString()])
         let configuration: [String: Any] = ["enabled": true, "folder": String(decoding: reference, as: UTF8.self), "concurrency": 1]
-        _ = try await webView.callPageScript(
-            "await Capacitor.Plugins.YtDlp.configure({configuration})",
-            arguments: ["configuration": configuration])
+        try await configureYtDlp(configuration)
         let started = try await webView.callPageScript(
             "return await Capacitor.Plugins.YtDlp.download({args: ['--no-playlist',url], payload: {mode: 'video', externalUrl: url, title: 'Fixture'}})",
             arguments: ["url": url]) as? [String: Any]
@@ -913,9 +947,7 @@ extension AppTests {
         let bookmark = try folder.bookmarkData(options: .minimalBookmark, includingResourceValuesForKeys: nil, relativeTo: nil)
         let reference = try JSONSerialization.data(withJSONObject: ["name": folder.lastPathComponent,
                                                                      "bookmark": bookmark.base64EncodedString()])
-        _ = try await webView.callPageScript(
-            "await Capacitor.Plugins.YtDlp.configure({configuration})",
-            arguments: ["configuration": ["enabled": true, "folder": String(decoding: reference, as: UTF8.self), "concurrency": 1]])
+        try await configureYtDlp(["enabled": true, "folder": String(decoding: reference, as: UTF8.self), "concurrency": 1])
         let payload: [String: Any] = ["mode": "video", "externalUrl": url, "title": "Slow fixture"]
         let started = try await webView.callPageScript(
             "return await Capacitor.Plugins.YtDlp.download({payload, args: ['--no-playlist',payload.externalUrl]})",
@@ -1126,9 +1158,7 @@ extension AppTests {
         let bookmark = try folder.bookmarkData(options: .minimalBookmark, includingResourceValuesForKeys: nil, relativeTo: nil)
         let reference = try JSONSerialization.data(withJSONObject: ["name": folder.lastPathComponent,
                                                                      "bookmark": bookmark.base64EncodedString()])
-        _ = try await webView.callPageScript(
-            "await Capacitor.Plugins.YtDlp.configure({configuration})",
-            arguments: ["configuration": ["enabled": true, "folder": String(decoding: reference, as: UTF8.self), "concurrency": 1]])
+        try await configureYtDlp(["enabled": true, "folder": String(decoding: reference, as: UTF8.self), "concurrency": 1])
         let url = "http://127.0.0.1:\(try XCTUnwrap(listener.port).rawValue)/slow.mp4"
         let started = try await webView.callPageScript(
             "return await Capacitor.Plugins.YtDlp.download({args: ['--no-playlist',url], payload: {mode: 'video', externalUrl: url, title: 'Concurrent fixture'}})",
@@ -1195,9 +1225,7 @@ extension AppTests {
         let bookmark = try folder.bookmarkData(options: .minimalBookmark, includingResourceValuesForKeys: nil, relativeTo: nil)
         let reference = try JSONSerialization.data(withJSONObject: ["name": folder.lastPathComponent,
                                                                      "bookmark": bookmark.base64EncodedString()])
-        _ = try await webView.callPageScript(
-            "await Capacitor.Plugins.YtDlp.configure({configuration})",
-            arguments: ["configuration": ["enabled": true, "folder": String(decoding: reference, as: UTF8.self), "concurrency": 1]])
+        try await configureYtDlp(["enabled": true, "folder": String(decoding: reference, as: UTF8.self), "concurrency": 1])
         _ = try await webView.callPageScript(
             "window.iosProcessingEvents = []; window.iosProcessingListener = await Capacitor.Plugins.YtDlp.addListener('downloadStatus', record => { if (record.status === 'processing') iosProcessingEvents.push(record) })",
             arguments: [:])
@@ -1285,9 +1313,7 @@ extension AppTests {
         let bookmark = try folder.bookmarkData(options: .minimalBookmark, includingResourceValuesForKeys: nil, relativeTo: nil)
         let reference = try JSONSerialization.data(withJSONObject: ["name": folder.lastPathComponent,
                                                                      "bookmark": bookmark.base64EncodedString()])
-        _ = try await webView.callPageScript(
-            "await Capacitor.Plugins.YtDlp.configure({configuration})",
-            arguments: ["configuration": ["enabled": true, "folder": String(decoding: reference, as: UTF8.self), "concurrency": 1]])
+        try await configureYtDlp(["enabled": true, "folder": String(decoding: reference, as: UTF8.self), "concurrency": 1])
         let started = try await webView.callPageScript(
             "return await Capacitor.Plugins.YtDlp.download({args: ['--no-playlist',url], payload: {mode: 'video', externalUrl: url, title: 'Persistence fixture'}})",
             arguments: ["url": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"]) as? [String: Any]
@@ -1387,15 +1413,21 @@ private final class BlockingCopyObserver: NSObject, FileManagerDelegate {
     let release: DispatchSemaphore
     private let lock = NSLock()
     private var copiedOnMain = false
+    private var holding = false
     var onMain: Bool { lock.lock(); defer { lock.unlock() }; return copiedOnMain }
+    /// Whether the copy still waits for the test to release it
+    var isHolding: Bool { lock.lock(); defer { lock.unlock() }; return holding }
     init(target: URL, reached: XCTestExpectation, release: DispatchSemaphore) {
         self.target = target; self.reached = reached; self.release = release
     }
     func fileManager(_ fileManager: FileManager, shouldCopyItemAt srcURL: URL, to dstURL: URL) -> Bool {
         if dstURL.deletingLastPathComponent().standardizedFileURL == target.standardizedFileURL {
-            lock.lock(); copiedOnMain = Thread.isMainThread; lock.unlock()
+            lock.lock(); copiedOnMain = Thread.isMainThread; holding = !copiedOnMain; lock.unlock()
             reached.fulfill()
-            if !Thread.isMainThread { _ = release.wait(timeout: .now() + 10) }
+            // Hold the copy until the test has paused or cancelled the job, however
+            // long a stalled WebView delays that. The timeout only ends a broken run.
+            if !Thread.isMainThread { _ = release.wait(timeout: .now() + 60) }
+            lock.lock(); holding = false; lock.unlock()
         }
         return true
     }

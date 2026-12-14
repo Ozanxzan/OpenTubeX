@@ -26,9 +26,11 @@
             {{ t('History.History') }}
           </h2>
         </template>
-        <template #filters>
+        <template
+          v-if="historyCacheSorted.length > 0"
+          #filters
+        >
           <FtButton
-            v-if="historyCacheSorted.length > 0"
             :aria-label="t('Search Filters.Search Filters')"
             :title="t('Search Filters.Search Filters')"
             :icon="['fas', 'filter']"
@@ -419,7 +421,7 @@ import FtStatusMessage from '../../components/FtStatusMessage/FtStatusMessage.vu
 import store from '../../store'
 
 import { needsHistoryRepair } from '../../../historyRepair'
-import { filterVideosWithQueryAsync } from '../../helpers/historySearch'
+import { filterBySearchAsync, VIDEO_SEARCH_FIELDS } from '../../helpers/localSearch'
 import { filterHistoryByDateAndChannel, getHistoryChannels, parseHistoryDate } from '../../helpers/historyBrowse'
 import { canMarkHistoryEntryAsWatched } from '../../helpers/history'
 import { historyRepairState, metadataRepairBusy, repairCookiesConfigured, startHistoryRepair, cancelHistoryRepair } from '../../helpers/historyRepair'
@@ -729,8 +731,8 @@ async function filterHistory() {
   const source = browseData.value
   const filteredQuery = sameInputs && source === completedSearchSource
     ? completedSearchResults
-    : await filterVideosWithQueryAsync(
-        source, query.value, doCaseSensitiveSearch.value, locale.value,
+    : await filterBySearchAsync(
+        source, query.value, VIDEO_SEARCH_FIELDS, { caseSensitive: doCaseSensitiveSearch.value, locale: locale.value },
         () => generation !== searchGeneration,
       )
   if (!filteredQuery || generation !== searchGeneration) return

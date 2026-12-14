@@ -39,6 +39,8 @@ Close Confirmation:
   Message: OpenTubeXを終了してもよろしいですか？
   Quit: 終了
   Never Ask Again: 今後は確認しない
+  Running Downloads Message: '{count} 件のダウンロードがまだ実行中です。OpenTubeX を終了してもよろしいですか？'
+  Downloads Continue Later: 'ダウンロードは、OpenTubeX を再び開いたときに中断したところから再開します。ライブ録画は停止し、それまでに録画した内容は保持されます。'
 Close Window Confirmation:
   Title: ウィンドウを閉じますか？
   Message: このウィンドウには{count}個のタブがあります。閉じてもよろしいですか？
@@ -214,6 +216,8 @@ Home Page:
   Empty description: 視聴を始めた動画、使用したプレイリスト、ダウンロード、リマインダーがここに表示されます。
   All sections hidden: すべてのセクションが非表示です
   All sections hidden description: ホームをカスタマイズして、セクションを再表示してください。
+  Hide subscribed channels: 登録チャンネルを非表示
+  Hide subscribed channels description: 登録しているチャンネルの動画を非表示にして、新しいチャンネルが表示される余地を広げます。
 Subscriptions:
   Refresh Cancel Failed: "更新をキャンセルできませんでした。もう一度お試しください。"
   Channel Errors:
@@ -292,6 +296,17 @@ Subscriptions:
     All Feeds Already Followed: このファイルのフィードはすべてフォロー済みです。
     YouTube Channels Skipped: YouTube チャンネルはスキップされました。登録するには、「データとストレージ」でファイルをインポートしてください。
     Feeds Exported: RSS フィードをエクスポートしました。
+    Search Feeds: フィードを検索
+    No Matching Feeds: 検索に一致するフィードはありません。
+    Feed Count: '{count} 件のフィード'
+    Selected Count: '{count} 件を選択中'
+    Select Feed: '{feed} を選択'
+    Rename Feed: '{feed} の名前を変更'
+    Feed Name: フィード名
+    Feeds Removed: '{count} 件のフィードを削除しました。'
+    Sort By:
+      Latest Item Newest: 最新の項目 (新しい順)
+      Latest Item Oldest: 最新の項目 (古い順)
     Podcasts:
       Open: ポッドキャストを検索
       Title: ポッドキャストを探す
@@ -636,10 +651,12 @@ Settings:
     Blur Thumbnails: サムネイルをぼかす
     Navigation:
       Always Show Navigation Bar: ナビゲーションバーが下部にあるときは常に表示
+      Hide Navigation Bar On Scroll: 下にスクロールしたときに下部ナビゲーションバーを隠す
       Navigation Bar Labels: ナビゲーションバーが下部にあるときのラベル
       All Labels: すべて表示
       Current Page Label: 現在のページのみ
       No Labels: 非表示（コンパクト表示）
+      Floating Navigation Bar: フローティング下部ナビゲーションバー
       Show Active Subscriptions: サイドバーにアクティブな登録チャンネルを表示
       Navigation: ナビゲーション
       Customize Navigation: ナビゲーションをカスタマイズ
@@ -664,6 +681,7 @@ Settings:
       Loading Tabs: 複数のタブを読み込むとき
       Unloading Tabs: 複数のタブを解放するとき
       Refreshing All Feeds: 多数の登録チャンネルを更新するとき
+      Quitting With Running Downloads: 'ダウンロードの実行中に終了または再起動するとき'
     Remember Tab Navigation History: "タブの「戻る」「進む」の履歴を記憶"
     New Tab Position:
       New Tab Position: 新しいタブを開く位置
@@ -1631,6 +1649,7 @@ Settings:
       Paid Promotion Badge: 有料プロモーションのバッジ
       A-B Repeat: A-Bリピート
       Full Screen Video Title: 全ウィンドウ表示・全画面表示での動画タイトル
+      Subscribed Channels: 登録チャンネルの動画
     Show Watch Dates: 視聴日を表示
     Minimum Views in Search Results: 検索結果の最低視聴回数
     Level:
@@ -1640,6 +1659,8 @@ Settings:
       Light: "弱"
       Strict: "強"
       Custom: "カスタム"
+    Hide Subscribed in Up Next: 「次の動画」で登録チャンネルの動画を非表示
+    Hide Videos: 非表示にした動画
   Data Settings:
     Backup separate profile data: "このバックアップには、独立した {count} 件のプロフィールのデータも含まれており、それぞれのプロフィールに復元されます。"
     Subscription cache file: "このファイルには登録チャンネルの動画のキャッシュだけが含まれ、チャンネル自体は含まれません。代わりに profiles.db または登録チャンネルのエクスポートを選択してください。"
@@ -1929,6 +1950,24 @@ Settings:
     DeArrow Settings: DeArrow
     Always Show DeArrow Badge: DeArrow バッジを常に表示
     Segment Categories: セグメントのカテゴリ
+    Segment Categories Description: "区間の種類ごとに、自動でスキップするか、先に確認するか、進行バーに表示するだけにするかと、その色を選びます。"
+    Color Palette: "カラーパレット"
+    Color Palettes:
+      Standard: "標準"
+      Everforest Dark: "Everforest ダーク"
+      Everforest Light: "Everforest ライト"
+      Solarized: "Solarized"
+    Category Descriptions:
+      sponsor: "有料の宣伝、有料の紹介、直接的な広告。"
+      self-promotion: "クリエイターのグッズ、寄付、他のチャンネルなど、報酬のない宣伝。"
+      interaction: "コンテンツの途中に入る、高評価、チャンネル登録、フォローを促す短いお願い。"
+      intro: "休止、静止画、繰り返しのアニメーションなど、内容のない部分。"
+      outro: "コンテンツの後のクレジットと終了画面。"
+      recap: "この動画で後から出てくる内容を見せたり、シリーズの過去のエピソードを振り返ったりするクリップ。"
+      hook: "ナレーション付きの動画の予告、挨拶、別れの挨拶。"
+      music offtopic: "他のどのカテゴリにも当てはまらない、音楽動画内の音楽のない部分。"
+      filler: "本編を追うのに必要のない脱線や冗談。"
+      highlight: "ほとんどの人が探している動画の部分で、ジャンプ先として提示されます。"
     Enable SponsorBlock Description: "SponsorBlock コミュニティがマークしたスポンサー区間、イントロ、その他の部分をスキップします。"
     Enable SponsorBlock Submission Description: "プレーヤーで区間をマークして、他の視聴者と共有できます。"
   Return YouTube Dislike Settings:
@@ -1988,6 +2027,8 @@ Settings:
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "広告, スポンサー, スポンサーをスキップ, イントロ, エンディング, 宣伝"
+      Segment Categories: "自動スキップ, 区間をスキップ, 区間の色, イントロ, エンディング"
+      Color Palette: "区間の色, カラーパレット, Catppuccin, Dracula, Everforest, Gruvbox, Solarized"
       UseDeArrowTitles: "釣り, 釣りタイトル, 誤解を招くタイトル, クリックベイト"
       UseDeArrowThumbnails: "釣り, 釣りサムネ, 誤解を招くサムネイル, クリックベイト"
     Return YouTube Dislike Settings:
@@ -2562,6 +2603,8 @@ Video:
   Expires: '{time}に期限切れ'
   Muted Duration: ミュート：{duration}
   Video Title Unavailable: 動画のタイトルを取得できません
+  Hide Video: 動画を非表示
+  Unhide Video: 動画を表示
 Playlist:
   Jump to Current Video: "再生中の動画に移動"
   Sort Loading Progress: "並べ替えのために動画を読み込み中: {total} 本中 {loaded} 本"
@@ -2950,6 +2993,8 @@ Tooltips:
     Blocked Items: 「非表示」は下のリストに一致する動画、再生リスト、チャンネルを取り除きます。「ぼかす」は表示するまでぼかして表示します。「表示」はリストを無視します。
     Show Watch Dates: 動画一覧で、視聴済みの動画の下に最後に視聴した日時を表示します。
     Minimum Views in Search Results: "視聴回数がこれより少ない動画を検索結果から非表示にします。ライブ配信、今後のプレミア公開、視聴回数のない動画は表示されたままです。"
+    Hide Subscribed in Up Next: 再生ページの「次の動画」から、終了画面や全画面表示のおすすめも含めて、登録しているチャンネルの動画を非表示にします。自動再生でもスキップされます。
+    Hide Videos: メニューから非表示にした動画は、検索結果、急上昇、一番人気、おすすめに表示されません。履歴、自分の再生リスト、チャンネル ページには引き続き表示されます。
   Subscription Settings:
     Pin Header While Scrolling: "スクロール中も、登録チャンネルページのタブとグループを上部に表示したままにします。スマートフォンでは、下にスクロールすると隠れます。"
     Refresh These Feeds Together: "チェックしたフィードのいずれかを更新すると、チェックした他のフィードもその直後に更新されます。自動更新は引き続き各フィードの間隔に従います。"
@@ -3348,6 +3393,8 @@ Storage Startup Error:
   Message: "端末の空き容量を増やしてから、もう一度お試しください。データの読み込みが完了するまで同期は一時停止されます。"
   Web Message: "OpenTubeX が別のタブで開いている場合は、そのタブを閉じてからもう一度お試しください。"
   Insecure Web Message: "OpenTubeX がデータを保存できるのは、HTTPS 経由または localhost で開いた場合のみです。代わりに https:// でこのアドレスを開いてください。"
+  Unavailable Web Message: "ブラウザーがこのサイトのストレージを開けません。クラッシュや停電で破損したか、ブラウザーがここでサイトデータをブロックしている可能性があります。ブラウザーでこのサイトのデータを消去すると破損したストレージは直りますが、このブラウザーに保存されたライブラリは削除されます。バックアップがあるか同期を使っている場合は、その後そこからライブラリを復元してください。"
+  Details: "詳細"
   Retry: "再試行"
   In Use Title: "OpenTubeX は別のタブで開いています"
   In Use Message: "OpenTubeX は一度に 1 つのタブでのみ使用できます。ここで使用すると、もう一方のタブでは閉じられます。"
@@ -3425,6 +3472,7 @@ Subscription Groups:
   Groups: グループ
   All: すべて
   New Group: 新しいグループ
+  Add to Group: グループに追加
   Edit Group: グループの編集
   Group Name: グループ名
   Create: 作成
@@ -3710,6 +3758,40 @@ Twitch Chat:
   Sent In: "{name} のチャットで送信"
   Message Deleted: "モデレーターがメッセージを削除しました"
   Chat Cleared: "モデレーターがチャットを消去しました。"
+  Notices:
+    Subscribed: "{name} がティア{tier}でサブスクしました。"
+    Subscribed With Prime: "{name} がPrimeでサブスクしました。"
+    Subscription Months: "{count}か月間サブスクしています。"
+    Gifted Subscription: "{name} が {recipient} にティア{tier}のサブスクをギフトしました。"
+    Gifting Subscriptions: "{name} がコミュニティにティア{tier}のサブスクを{count}件ギフトしています。"
+    Raid: "{name} が{count}人の視聴者とレイドしています。"
+    New Chatter: "{name} は初めてのチャットです。あいさつしましょう！"
+    Watch Streak: "{name} が{count}回連続で配信を視聴しました。"
+    Bits Badge: "{name} が新しい{count} Bitsバッジを獲得しました！"
+    Announcement: "お知らせ"
+    Anonymous Gifter: "匿名の視聴者"
+    Timed Out: "{name} は{duration}のタイムアウトになりました。"
+    Banned: "{name} はBANされました。"
+  First Message: "初めてのメッセージ"
+  Highlighted Message: "ハイライトされたメッセージ"
+  Redeemed Reward: "{reward}を引き換えました"
+  Redeemed A Reward: "特典を引き換えました"
+  Close User Card: "プロフィールを閉じる"
+  Account Created: "アカウント作成日: {date}"
+  Following Since: "フォロー開始日: {date}"
+  Subscribed Months: "{count}か月間サブスク中"
+  Mention: "メンション"
+  Open Channel: "チャンネルを開く"
+  Messages In This Chat: "このチャットでのメッセージ"
+  No Messages In This Chat: "チャットを開いてから、{name} はこのチャットに書き込んでいません。"
+  Emote Suggestions: "エモートの候補"
+  Command Suggestions: "コマンドの候補"
+  Commands:
+    Me: "名前の色でメッセージを送信"
+    Color: "名前の色を変更（例: /color HotPink、/color #1E90FF）"
+  Color Changed: "名前の色を{color}に変更しました。"
+  Color Failed: "名前の色を変更できませんでした: {error}"
+  Characters Left: "残り{count}文字"
 Emote Picker:
   Emotes: エモート
   Search Emotes: エモートを検索
@@ -3717,6 +3799,7 @@ Emote Picker:
   Subscriber Emote: "{name}（ティア{tier}のサブスクライバー向け）"
   Follower Emote: "{name}（フォロワー向け）"
   Search Results: '検索結果'
+  Frequently Used: "よく使うエモート"
 Hashtag:
   Load Error: このハッシュタグの動画を読み込めませんでした。
 Date Picker:
@@ -3727,3 +3810,8 @@ Date Picker:
   Next Year: 次の年
   Today: 今日
   Clear: クリア
+Restart Confirmation:
+  Title: 'OpenTubeX を再起動しますか？'
+  Message: '{count} 件のダウンロードがまだ実行中です。それでも OpenTubeX を再起動しますか？'
+Video Hidden: 動画を検索とおすすめに表示しないようにしました
+Video Unhidden: 動画を検索とおすすめに再び表示するようにしました
