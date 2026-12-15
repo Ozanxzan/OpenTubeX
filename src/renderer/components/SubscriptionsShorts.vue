@@ -69,8 +69,7 @@ const cacheEntriesForAllActiveProfileChannels = computed(() => {
 const {
   cacheForAllActiveProfileChannelsPresent: videoCacheForAllActiveProfileChannelsPresent,
   lastRefreshTimestamp,
-  nextAutoRefreshTimestamp,
-  nextAutoRefreshTooltip
+  nextAutoRefreshTimestamp
 } = useSubscriptionFeedStatus({
   feed: 'shorts',
   activeSubscriptionList,
@@ -197,8 +196,8 @@ async function loadVideosForSubscriptionsFromRemote(automatic = false) {
 
   let refreshedVideos = null
   try {
-    const { refreshSubscriptionFeed } = await import('../helpers/subscriptionFeedRefresh')
-    refreshedVideos = await refreshSubscriptionFeed('shorts', {
+    const { refreshSubscriptionFeedTogether } = await import('../helpers/feedsRefreshedTogether')
+    refreshedVideos = await refreshSubscriptionFeedTogether('shorts', {
       t,
       automatic
     })
@@ -222,7 +221,6 @@ defineExpose({
   isLoading,
   lastRefreshTimestamp,
   nextAutoRefreshTimestamp,
-  nextAutoRefreshTooltip,
   refreshTitle,
   hasNewContent
 })

@@ -103,6 +103,7 @@ Search Listing:
 Search Filters:
   Possible Age Restriction Hint: "És possible que YouTube hagi aplicat una restricció d’edat a aquesta consulta de cerca."
   Cookie Search Failed: "La cerca amb les galetes configurades ha fallat."
+  Account Search Failed: "La cerca amb el vostre compte de YouTube ha fallat."
   Showing results for: "Es mostren resultats de {query}"
   Search instead for: "Cerca {query} en lloc d'això"
   Including results for: "Inclou resultats de {query}"
@@ -270,10 +271,7 @@ Subscriptions:
     Hide Channel: "Amaga els errors de {channel}"
     Channel Hidden: "S'han amagat els errors de {channel}. Pots tornar-los a mostrar a la configuració de subscripció del canal. Fes clic per desfer-ho."
   Cache Load Error: 'No s''han pogut carregar els vostres canals de subscripcions desats.'
-  New video from {channel}: Vídeo nou de {channel}
-  New short from {channel}: Curt nou de {channel}
   '{channel} is live': "{channel} està en directe"
-  New post from {channel}: Publicació nova de {channel}
   Mark As Unseen: Marca com a no vist
   Copy Error Details: "Copia els detalls tècnics"
   Never show {type} from this channel in feeds again: No tornis a mostrar {type} d’aquest canal als canals de contingut
@@ -350,6 +348,9 @@ Subscriptions:
     Selected Count: '{count} seleccionat | {count} de seleccionats | {count} seleccionats'
     Select Feed: Selecciona {feed}
     Rename Feed: Canvia el nom de {feed}
+    Notify About New Items: 'Notifica sobre elements nous de {feed}'
+    Item Notifications On: 'Rebràs notificacions sobre elements nous de {feed} quan s''actualitzin els teus canals RSS'
+    Item Notifications Off: 'Ja no rebràs notificacions sobre elements nous de {feed}'
     Feed Name: Nom del canal
     Feeds Removed: S'ha eliminat 1 canal. | S'han eliminat {count} de canals. | S'han eliminat {count} canals.
     Sort By:
@@ -557,6 +558,8 @@ User Playlists:
     Checking {playlistName} for unavailable videos: 'S''està comprovant si hi ha vídeos no disponibles a {playlistName} ({checked}/{total})'
   Synced with YouTube: "Sincronitzada amb YouTube"
   Delete YouTube Playlist Confirmation: "Vols suprimir aquesta llista de reproducció aquí i a YouTube? Aquesta acció no es pot desfer."
+  YouTube Playlists Only Take YouTube Videos: Les llistes de reproducció de YouTube només accepten vídeos de YouTube
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} és una llista de reproducció de YouTube, que només accepta vídeos de YouTube"
 History:
   From Date: 'Des de'
   To Date: 'Fins a'
@@ -1564,6 +1567,7 @@ Settings:
       Download Automatically Only: Baixa automàticament només
       On Unmetered Networks: En xarxes sense límit de dades
       While Charging: Mentre es carrega
+    Remove Listened Episodes: Elimina les baixades d'episodis després d'escoltar-los
   Thumbnail Saving:
     Thumbnail Saving: Miniatures
     Enable: Activa el desament de miniatures
@@ -3110,6 +3114,7 @@ Video:
   Video Title Unavailable: El títol del vídeo no està disponible
   Hide Video: Oculta el vídeo
   Unhide Video: Mostra el vídeo
+  Up Next Filters Hide All: Els teus filtres amaguen tots els vídeos recomanats.
 Playlist:
   Jump to Current Video: "Salta al vídeo actual"
   Sort Loading Progress: "S’estan carregant els vídeos per ordenar: {loaded} de {total}"
@@ -3180,6 +3185,7 @@ Share:
   Share Channel: Comparteix el canal
   YouTube Channel URL copied to clipboard: S'ha copiat al porta-retalls l'URL del canal de YouTube
   Timestamp Link Copied: S'ha copiat al porta-retalls l'enllaç amb la marca de temps
+  No Media Link: El text compartit no conté cap enllaç a un vídeo o episodi que es pugui desar.
 Clipboard:
   Copy failed: No s'ha pogut copiar al porta-retalls
   Cannot access clipboard without a secure connection: No es pot accedir al porta-retalls sense una connexió segura
@@ -3436,7 +3442,7 @@ Tooltips:
       Automàtic reprodueix la majoria de vídeos amb el client visionOS de YouTube, que comença més ràpid i admet la qualitat automàtica. Les emissions en directe i els vídeos que no pot reproduir fan servir SABR.
       Només SABR sempre fa servir el client web de YouTube, que comença més lentament i no té qualitat automàtica.
     Title Lines: "Escurça els títols de vídeos i llistes de reproducció de les llistes i quadrícules al nombre de línies triat amb punts suspensius, perquè les targetes siguin més uniformes. Passeu el cursor per sobre d'un títol per veure'l sencer."
-    Switch to New Tabs: "«Obre en una pestanya nova» canvia a la pestanya nova en lloc d’obrir-la en segon pla. Fer clic amb el botó del mig en un enllaç encara l’obre en segon pla."
+    Switch to New Tabs: "«Obre en una pestanya nova» i {modifier}+clic en un enllaç canvien a la pestanya nova en lloc d’obrir-la en segon pla. Fer clic amb el botó del mig en un enllaç encara l’obre en segon pla."
     Close Window With Last Tab: 'Si està desactivat, en tancar l’última pestanya se n’obre una de nova i la finestra continua oberta fins que la tanquis.'
     Preferred Video Codec: |
       El mode automàtic prefereix els còdecs que el dispositiu pot descodificar per maquinari.
@@ -3499,7 +3505,7 @@ Tooltips:
     Proxy Videos Through Invidious: Es connecta a Invidious per servir els vídeos en lloc de connectar-se directament a YouTube.
     Default Media Format: Defineix els formats utilitzats en reproduir un vídeo. Els formats DASH poden reproduir qualitats més altes. Els formats antics estan limitats a 360p com a màxim, però utilitzen menys amplada de banda. Els formats d'àudio només contenen fluxos d'àudio.
     Use Quick Playback Speed Bar: Mostra una barra ràpida de velocitat de reproducció als controls de la dreta del reproductor. Si està activat el desament manual de la velocitat per canal, la barra també inclou el botó per desar la velocitat del canal actual.
-    Scroll Playback Rate Over Video Player: Amb el cursor sobre el vídeo, manteniu premuda la tecla Control (Ordre al Mac) i gireu la roda del ratolí endavant o enrere per controlar la velocitat de reproducció. Manteniu premuda la tecla Control (Ordre al Mac) i feu clic amb el botó esquerre per tornar ràpidament a la velocitat predeterminada (1x, tret que s'hagi canviat a la configuració).
+    Scroll Playback Rate Over Video Player: Amb el cursor sobre el vídeo, manteniu premuda la tecla {modifier} i gireu la roda del ratolí endavant o enrere per controlar la velocitat de reproducció. Manteniu premuda la tecla {modifier} i feu clic amb el botó esquerre per tornar ràpidament a la velocitat predeterminada (1x, tret que s'hagi canviat a la configuració).
     Skip by Scrolling Over Video Player: Utilitzeu la roda de desplaçament per saltar pel vídeo, a l'estil de MPV.
     Multiply Seek Interval by Playback Rate: Si s'activa, els intervals de salt (tecles de fletxa i J/L) es multipliquen per la velocitat de reproducció actual. Si es desactiva, els intervals es mantenen constants independentment de la velocitat.
     Show Playback Rate Adjusted Timestamp: Si s'activa i la velocitat de reproducció és diferent d'1x, el reproductor mostra entre parèntesis les marques de temps ajustades a la velocitat després de les normals.
@@ -3536,6 +3542,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Arguments addicionals de la línia d'ordres que es passen a yt-dlp per a cada baixada, per exemple --cookies-from-browser firefox.
     Concurrent Downloads: Nombre màxim de tasques de yt-dlp que es poden executar alhora.
     Bandwidth Limit: Limita la velocitat de transferència combinada de la cua dividint aquest límit entre les tasques simultànies. Introduïu 0 per no limitar-la.
+    Remove Listened Episodes: Suprimeix la baixada d'un episodi RSS o de pòdcast quan compta com a vist, en arribar al llindar de visualització o en marcar-lo com a vist. Un episodi que s'està reproduint se suprimeix quan en surts. Les altres baixades es mantenen.
+    Remove Listened Episodes To Trash: Mou a la paperera la baixada d'un episodi RSS o de pòdcast quan compta com a vist, en arribar al llindar de visualització o en marcar-lo com a vist. Un episodi que s'està reproduint es mou quan en surts. Les altres baixades es mantenen.
   External Software Settings:
     yt-dlp Source: L'OpenTubeX pot utilitzar el yt-dlp instal·lat al sistema o baixar i gestionar-ne una còpia pròpia, que es desa al directori de dades de l'usuari.
     yt-dlp Channel: Seleccioneu quin canal de versions de yt-dlp baixa i gestiona l'OpenTubeX. Es recomana Estable per a la majoria d'usuaris.
@@ -3571,7 +3579,7 @@ Tooltips:
     Hide Videos: Els vídeos que oculteu des del seu menú no apareixen als resultats de la cerca, a Tendències, a Més populars ni a les recomanacions. L’historial, les vostres llistes de reproducció i les pàgines dels canals els continuen mostrant.
   Subscription Settings:
     Pin Header While Scrolling: "Manté les pestanyes i els grups de la pàgina de Subscripcions a la part superior mentre et desplaces. Als telèfons, s'amaguen quan et desplaces cap avall."
-    Refresh These Feeds Together: "Quan actualitzes un dels canals marcats, els altres canals marcats s'actualitzen just després. Les actualitzacions automàtiques continuen seguint l'interval de cada canal."
+    Refresh These Feeds Together: "Quan actualitzes un dels canals marcats, els altres canals marcats també s'actualitzen: els de YouTube un rere l'altre, i els canals RSS i les altres plataformes alhora. Les actualitzacions automàtiques continuen seguint l'interval de cada canal."
     Show in New Content Feed: "La pestanya Nou i la secció Nou des de l'última visita de l'inici només mostren els tipus de contingut marcats."
     Fetch Feeds from RSS: Si s'activa, l'OpenTubeX utilitza RSS en lloc del mètode predeterminat per obtenir el canal de subscripcions. RSS és més ràpid i evita els bloqueigs d'IP, però no proporciona algunes dades, com ara la durada dels vídeos, l'estat en directe o les publicacions
     Fetch Feed on Startup: Si s'activa, l'OpenTubeX obté automàticament el canal de subscripcions en iniciar-se i en obrir una finestra nova.
@@ -3959,6 +3967,7 @@ Downloads:
   Waiting for Unmetered Network: "S'està esperant una xarxa sense límit de dades"
   Waiting for Charging: "S'està esperant un carregador"
   Remove File Failed: No s’ha pogut eliminar el fitxer baixat.
+  Removed Listened Episode: S'ha eliminat la baixada de «{title}» després d'escoltar-lo
 Theme Discovery:
   Discover Themes: "Descobreix temes"
   Refresh: "Actualitza"

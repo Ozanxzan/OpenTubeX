@@ -50,10 +50,13 @@ test.use({
   }
 })
 
-/** Serves the channel until `state.offline` is set, then fails like a lost connection */
+/**
+ * Serves the channel until `state.offline` is set, then fails like a lost
+ * connection, unless `state.isBackOnline` resolves to true
+ */
 async function mockChannel(page, state) {
-  await page.route('https://invidious.test/api/v1/channels/**', route => {
-    if (state.offline) return route.abort('internetdisconnected')
+  await page.route('https://invidious.test/api/v1/channels/**', async route => {
+    if (state.offline && !await state.isBackOnline?.()) return route.abort('internetdisconnected')
     const url = new URL(route.request().url())
     const channelId = url.pathname.split('/')[4]
     const tab = url.pathname.split('/')[5]
@@ -118,10 +121,17 @@ test('a channel that cannot load shows its saved copy, and the command palette f
   await expect(page.locator('.commandPaletteGroup', { has: option })).toHaveAttribute('aria-label', 'Subscriptions')
   await page.keyboard.press('Escape')
 
-  // Back online, the channel loads again with the search
-  state.offline = false
+  // Back online, the channel loads again with the search. The connection returns
+  // with the click on Retry, as the request that waits for it retries on its own
+  // after a backoff, which would load the channel before the click.
+  await page.evaluate(() => document.addEventListener('pointerdown', (event) => {
+    if (event.target.closest('.savedChannelNotice button')) window.e2eRetried = true
+  }, { capture: true }))
+  state.isBackOnline = () => page.evaluate(() => window.e2eRetried === true)
   await content.locator('.savedChannelNotice').getByRole('button', { name: 'Retry' }).click()
   await expect(content.locator('.savedChannelNotice')).toBeHidden()
+  // The search results stay shown, not only in the DOM
+  await expect(content.locator('.channelSearchResults')).toBeVisible()
   await expect(content.locator('.channelSearchResults').getByRole('heading', { level: 3 })).toHaveText(['Winter garden tour'])
   await page.locator('.channelDetails:visible #videosTab').click()
   await expect(content.locator('#videoPanel').getByRole('heading', { level: 3 })).toHaveText(VIDEOS.map(item => item.title))
@@ -172,17 +182,17 @@ test('a channel opened in an incognito tab or while saving channel data is off i
   await expect(page.locator(`.tab[data-tab-id="${later.id}"]`)).toHaveClass(/\bactive\b/)
   await expect(titles).toHaveText(VIDEOS.map(item => item.title))
   await page.evaluate(() => window.$store.dispatch('updateSaveChannelData', true))
-  // The channel index's GET_CHANNELS and GET_CHANNEL actions, see DBActions in src/constants.js
-  const savedChannels = () => page.evaluate(ids => window.ftElectron.dbChannelIndex(25, ids), [incognitoId, offId, laterId])
+  // The channel index's methods, see src/datastores/opentubex/api.js
+  const savedChannels = () => page.evaluate(ids => window.ftElectron.dbChannelIndex('getChannels', [ids]), [incognitoId, offId, laterId])
   await expect.poll(async () => (await savedChannels()).map(doc => [doc.channelId, doc.name])).toContainEqual([laterId, 'Garden Channel'])
   await expect.poll(async () => {
-    const { items } = await page.evaluate(id => window.ftElectron.dbChannelIndex(24, id), laterId)
+    const { items } = await page.evaluate(id => window.ftElectron.dbChannelIndex('getChannel', [id]), laterId)
     return items.length
   }).toBe(VIDEOS.length)
 
   expect((await savedChannels()).map(doc => doc.channelId)).toEqual([laterId])
   for (const channelId of [incognitoId, offId]) {
-    const { items } = await page.evaluate(id => window.ftElectron.dbChannelIndex(24, id), channelId)
+    const { items } = await page.evaluate(id => window.ftElectron.dbChannelIndex('getChannel', [id]), channelId)
     expect(items).toEqual([])
   }
 })

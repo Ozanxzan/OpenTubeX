@@ -109,6 +109,7 @@ Search Listing:
 Search Filters:
   Possible Age Restriction Hint: YouTube het moontlik ’n ouderdomsbeperking op hierdie soektog geplaas.
   Cookie Search Failed: Soektog het met die opgestelde koekies misluk.
+  Account Search Failed: "Soektog met jou YouTube-rekening het misluk."
   Showing results for: Wys resultate vir {query}
   Search instead for: Soek eerder vir {query}
   Including results for: Sluit resultate in vir {query}
@@ -268,10 +269,7 @@ Subscriptions:
     Hide Channel: "Versteek foute van {channel}"
     Channel Hidden: "Foute van {channel} is versteek. Jy kan hulle weer in die kanaal se intekeninginstellings wys. Klik om te ontdoen."
   Cache Load Error: Jou gestoorde intekeningvoere kon nie gelaai word nie.
-  New video from {channel}: Nuwe video van {channel}
-  New short from {channel}: Nuwe kortvideo van {channel}
   '{channel} is live': '{channel} is regstreeks'
-  New post from {channel}: Nuwe plasing van {channel}
   Mark As Unseen: Merk as ongesien
   Copy Error Details: Kopieer tegniese besonderhede
   Never show {type} from this channel in feeds again: Moet nooit weer {type} van hierdie kanaal in voere wys nie
@@ -351,6 +349,9 @@ Subscriptions:
     Selected Count: '{count} gekies | {count} gekies'
     Select Feed: Kies {feed}
     Rename Feed: Hernoem {feed}
+    Notify About New Items: 'Stel in kennis oor nuwe items van {feed}'
+    Item Notifications On: 'Jy sal in kennis gestel word van nuwe items van {feed} wanneer jou RSS-feeds verfris'
+    Item Notifications Off: 'Jy sal nie meer in kennis gestel word van nuwe items van {feed} nie'
     Feed Name: Voernaam
     Feeds Removed: 1 voer verwyder. | {count} voere verwyder.
     Sort By:
@@ -585,6 +586,8 @@ User Playlists:
     Checking {playlistName} for unavailable videos: 'Kontroleer {playlistName} vir onbeskikbare video''s ({checked}/{total})'
   Synced with YouTube: "Met YouTube gesinkroniseer"
   Delete YouTube Playlist Confirmation: "Skrap hierdie afspeellys hier en op YouTube? Dit kan nie ontdoen word nie."
+  YouTube Playlists Only Take YouTube Videos: YouTube-snitlyste neem slegs YouTube-video's
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} is 'n YouTube-snitlys wat slegs YouTube-video's neem"
 History:
   From Date: Van
   To Date: Tot
@@ -1495,6 +1498,7 @@ Settings:
     Title Includes: Titel bevat
     Title Excludes: Titel bevat nie
     Title Filter Hint: Skei veelvuldige titelterme met kommas. ’n Video moet by ten minste een ingeslote term en geen uitgeslote terme pas nie.
+    Remove Listened Episodes: Verwyder episode-aflaaie ná luister
   Thumbnail Saving:
     Thumbnail Saving: Duimnaels
     Enable: Aktiveer bewaring van duimnaels
@@ -2880,6 +2884,7 @@ Video:
   Video Title Unavailable: Videotitel nie beskikbaar nie
   Hide Video: Versteek video
   Unhide Video: Toon video
+  Up Next Filters Hide All: Jou filters versteek elke aanbevole video.
 Playlist:
   Jump to Current Video: "Spring na huidige video"
   Sort Loading Progress: "Laai video’s om te sorteer: {loaded} van {total}"
@@ -2934,6 +2939,7 @@ Share:
   Share Link: Deel skakel
   Share failed: Kon nie die skakel deel nie
   Timestamp Link Copied: Tydstempelskakel na knipbord gekopieer
+  No Media Link: Die gedeelde teks bevat nie 'n skakel na 'n video of episode wat gestoor kan word nie.
 Context Menu:
   Opened in a Background Tab: In ’n agtergrondoortjie oopgemaak
   Open in a Background Tab: Maak oop in ’n agtergrondoortjie
@@ -3190,7 +3196,7 @@ Tooltips:
       Laai voorheen gelaaide oortjies herlaai die oortjies wat gelaai was toe OpenTubeX gesluit het en hou die ander ontlaai.
       Laai laaste aktiewe oortjie herstel die vorige sessie met die ander oortjies oop maar ontlaai; hulle laai wanneer u daarop klik.
       Begin met ’n leë sessie slaan die gestoorde oortjies oor en maak ’n nuwe venster oop.
-    Switch to New Tabs: "“Maak oop in ’n nuwe oortjie” skakel na die nuwe oortjie in plaas daarvan om dit in die agtergrond oop te maak. ’n Middelklik op ’n skakel maak dit steeds in die agtergrond oop."
+    Switch to New Tabs: "“Maak oop in ’n nuwe oortjie” en {modifier}+klik op ’n skakel skakel na die nuwe oortjie in plaas daarvan om dit in die agtergrond oop te maak. ’n Middelklik op ’n skakel maak dit steeds in die agtergrond oop."
     Close Window With Last Tab: Wanneer af, maak die sluiting van die laaste oortjie eerder ’n nuwe oortjie oop, sodat die venster oop bly totdat u dit sluit.
     Remember Tab Navigation History: Elke oortjie se terug- en vorentoe-navigasiegeskiedenis word gestoor en herstel wanneer OpenTubeX herbegin.
     Notifications: Kies hoe OpenTubeX jou van regstreekse uitsendings, nuwe oplaaie en outomatiese aflaaie in kennis stel. Met Stelsel en in die app verskyn kennisgewings in OpenTubeX terwyl jy dit gebruik, andersins as stelselkennisgewings, en die klok hou hulle. Af versteek ook die kennisgewingopsies.
@@ -3242,6 +3248,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Bykomende opdragreëlargumente wat vir elke aflaai aan yt-dlp deurgegee word, byvoorbeeld --cookies-from-browser firefox.
     Concurrent Downloads: Die maksimum aantal yt-dlp-take wat gelyktydig mag loop.
     Bandwidth Limit: Beperk die tou se gekombineerde oordragtempo deur hierdie limiet tussen gelyktydige take te verdeel. Voer 0 in vir geen limiet.
+    Remove Listened Episodes: Vee die aflaai van 'n RSS- of podsending-episode uit sodra dit as gekyk tel, wanneer jy die gekyk-drempel bereik of dit as gekyk merk. 'n Episode wat speel, word uitgevee sodra jy dit verlaat. Ander aflaaie bly.
+    Remove Listened Episodes To Trash: Skuif die aflaai van 'n RSS- of podsending-episode na die asblik sodra dit as gekyk tel, wanneer jy die gekyk-drempel bereik of dit as gekyk merk. 'n Episode wat speel, word geskuif sodra jy dit verlaat. Ander aflaaie bly.
   External Software Settings:
     yt-dlp Source: OpenTubeX kan óf die yt-dlp gebruik wat op u stelsel geïnstalleer is, óf sy eie kopie van yt-dlp aflaai en bestuur, wat in die gebruikersdatagids gestoor word.
     yt-dlp Channel: Kies watter yt-dlp-vrystellingskanaal OpenTubeX aflaai en bestuur. Stable word vir die meeste gebruikers aanbeveel.
@@ -3273,7 +3281,7 @@ Tooltips:
     Hide Videos: Video’s wat u via hul kieslys versteek, verskyn nie in soekresultate, stygend, gewildste en aanbevelings nie. Geskiedenis, u afspeellyste en kanaalblaaie wys hulle steeds.
   Subscription Settings:
     Pin Header While Scrolling: "Hou die oortjies en groepe van die Intekeninge-bladsy bo-aan terwyl jy blaai. Op fone verdwyn hulle wanneer jy afblaai."
-    Refresh These Feeds Together: "Wanneer jy een van die gemerkte voere verfris, word die ander gemerkte voere direk daarna verfris. Outomatiese verfrissings volg steeds elke voer se eie interval."
+    Refresh These Feeds Together: "Wanneer jy een van die gemerkte voere verfris, word die ander gemerkte voere ook verfris: YouTube-voere een na die ander, RSS-voere en ander platforms terselfdertyd. Outomatiese verfrissings volg steeds elke voer se eie interval."
     Show in New Content Feed: "Die Nuut-oortjie en die afdeling Nuut sedert laaste besoek op die tuisblad wys slegs die gemerkte soorte inhoud."
     Fetch Feed on Startup: Wanneer geaktiveer, sal OpenTubeX u intekeningvoer outomaties by opstart ophaal en wanneer ’n nuwe venster oopgemaak word.
     Show New Content Feed: Wys ’n Nuut-oortjie met intekeningvoeritems wat nie tydens die vorige ophaal teenwoordig was nie.
@@ -3575,6 +3583,7 @@ Downloads:
     Audio Format: Oudio - {format}
     Subtitles Format: Onderskrifte - {format}
   Remove File Failed: Kon nie die afgelaaide lêer verwyder nie.
+  Removed Listened Episode: Aflaai van "{title}" verwyder nadat jy daarna geluister het
 Theme Discovery:
   Discover Themes: Ontdek temas
   Refresh: Verfris

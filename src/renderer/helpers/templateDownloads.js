@@ -1,7 +1,9 @@
 import store from '../store/index'
 import { ytDlp } from './ytDlp'
+import { folders } from '../platform/folders'
 import { showToast } from './utils'
 import { downloadStartFailedMessage } from './downloadErrors'
+import { withTimeoutFallback } from '../../sharedUtils.js'
 import {
   baseDownloadOptions,
   DEFAULT_DOWNLOAD_TEMPLATES,
@@ -9,6 +11,25 @@ import {
   normalizeDownloadOptions,
   parseCustomDownloadTemplates
 } from './downloadTemplates'
+
+const RSS_EPISODE_LOOKUP_MS = 1000
+
+/**
+ * @param {string} externalUrl
+ * @returns {Promise<{ rssFeedUrl?: string }>}
+ */
+export function getRssEpisodeDownloadFields(externalUrl) {
+  // Only loaded for the media of other sites, which RSS feeds link to
+  const lookup = import('./rssFeeds.js')
+    .then(rssFeeds => rssFeeds.getRssEpisodeDownloadFields(externalUrl))
+    .catch((error) => {
+      console.error('Failed to find the feed of an episode', error)
+      return {}
+    })
+  // A download needs the click's user activation, which only lasts a few
+  // seconds, so a slow lookup leaves out the feed rather than the download
+  return withTimeoutFallback(lookup, RSS_EPISODE_LOOKUP_MS, {})
+}
 
 const ACTIVE_DOWNLOAD_STATUSES = new Set(['queued', 'preparing', 'downloading', 'processing', 'pausing', 'paused'])
 
@@ -109,7 +130,7 @@ async function requestTemplateDownload(templateValue, target, { t, locale }) {
   if (folderRequired) {
     let folder = null
     try {
-      folder = await ytDlp.ytDlpChooseDownloadFolder()
+      folder = await folders.choose('ytDlpDownloadFolderPath')
     } catch (error) {
       showToast({ message: error?.message || t('Settings.Data Settings.Unable to write file'), icon: ['fas', 'circle-exclamation'] })
     }
@@ -154,7 +175,7 @@ export async function downloadWithTemplate(templateValue, target, locale, { reme
     result = await ytDlp.ytDlpDownload({
       ...options,
       videoId: target.videoId ?? '',
-      ...(target.externalUrl ? { externalUrl: target.externalUrl } : {}),
+      ...(target.externalUrl ? { externalUrl: target.externalUrl, ...await getRssEpisodeDownloadFields(target.externalUrl) } : {}),
       videoIds: [...(target.videoIds ?? [])],
       playlistId: target.playlistId ?? '',
       playlistKey: target.playlistKey ?? '',

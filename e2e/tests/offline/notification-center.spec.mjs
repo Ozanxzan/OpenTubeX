@@ -110,8 +110,8 @@ test('the bell lists system notifications and opens them', async ({ app, page })
   const [first, second] = await announceUploads(page, ['b', 'a'])
   // The bell keeps a copy; the system still shows every notification, once its thumbnail loaded or failed.
   await expect.poll(() => shownNotifications(app)).toStrictEqual([
-    { title: 'New video from Alpha Channel', body: `Upload ${first}` },
-    { title: 'New video from Alpha Channel', body: `Upload ${second}` }
+    { title: 'Alpha Channel', body: `Upload ${first}` },
+    { title: 'Alpha Channel', body: `Upload ${second}` }
   ])
 
   // Video notifications keep their thumbnails, which follow the thumbnail settings.
@@ -128,7 +128,7 @@ test('the bell lists system notifications and opens them', async ({ app, page })
   await expect(entries).toHaveCount(2)
   await expect(entries.locator('.notificationThumbnail')).toHaveCount(2)
   // The newest notification comes first.
-  await expect(entries.nth(0)).toContainText('New video from Alpha Channel')
+  await expect(entries.nth(0)).toContainText('Alpha Channel')
   await expect(entries.nth(0)).toContainText(`Upload ${second}`)
   await expect(entries.nth(1)).toContainText(`Upload ${first}`)
   // Looking at the list leaves its entries unread.
@@ -189,12 +189,20 @@ test('middle and Ctrl clicks open notifications in new tabs', async ({ app, page
       return { action: 'deny' }
     })
   })
+  // Ctrl or Cmd+click opens a background tab too, unless new tabs switch.
   await entries.nth(0).click({ modifiers: [shortcutModifier] })
   await expect(page.locator(sel.tabs)).toHaveCount(3)
   expect(await app.electronApp.evaluate(() => globalThis.windowOpenRequests)).toBe(0)
+  await expect(page.locator(sel.tabs).first()).toHaveClass(/active/)
+  expect(page.url()).toBe(startUrl)
+  await expect(entries).toHaveCount(2)
+  await expect(bell).not.toHaveAttribute('data-unread-count')
+
+  await page.evaluate(() => window.$store.dispatch('updateSwitchToNewTabs', true))
+  await entries.nth(0).click({ modifiers: [shortcutModifier] })
+  await expect(page.locator(sel.tabs)).toHaveCount(4)
   await expect(page).toHaveURL(new RegExp(`#/watch/${second}$`))
   await expect(dropdown).toHaveCount(0)
-  await expect(bell).not.toHaveAttribute('data-unread-count')
 })
 
 test('the list stays open behind the context menu of a notification', async ({ app, page }) => {
@@ -276,7 +284,7 @@ test('notifications appear in the app instead of the system while it is in use',
   const [upload] = await announceUploads(page, ['a'])
   expect(await shownNotifications(app)).toStrictEqual([])
 
-  const toast = page.locator('.toast', { hasText: `New video from Alpha Channel: Upload ${upload}` })
+  const toast = page.locator('.toast', { hasText: `Alpha Channel: Upload ${upload}` })
   await expect(toast).toBeVisible()
   await expect(page.locator('.notificationCenter')).toHaveAttribute('data-unread-count', '1')
   await toast.click()
@@ -713,7 +721,7 @@ test.describe('with system notifications only', () => {
   test('the system shows every notification and the app keeps none', async ({ app, page }) => {
     await mockSystemNotifications(app, { foreground: true })
     const [upload] = await announceUploads(page, ['a'], async () => (await shownNotifications(app)).length)
-    expect(await shownNotifications(app)).toStrictEqual([{ title: 'New video from Alpha Channel', body: `Upload ${upload}` }])
+    expect(await shownNotifications(app)).toStrictEqual([{ title: 'Alpha Channel', body: `Upload ${upload}` }])
     expect(await page.evaluate(() => window.ftElectron.notificationHistory.list())).toStrictEqual([])
     await expect(page.locator('.notificationCenter')).toHaveCount(0)
     await expect(page.locator('.toast', { hasText: `Upload ${upload}` })).toHaveCount(0)

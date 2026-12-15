@@ -113,8 +113,9 @@ import { followsItemChannel } from '../../helpers/platformFeed'
 import { subscribedBadgesKey } from '../../helpers/subscribedBadges'
 import { useCardContextMenu } from '../../composables/useCardContextMenu'
 import { usePlatformChannelAvatar } from '../../composables/usePlatformChannelAvatar'
-import { copyToClipboard, openExternalLink, openInternalPath, shareLink } from '../../helpers/utils'
-import { getPlatform, getPlatformChannelRoute, getPlatformPlaylistRoute, PLATFORM_ICONS } from '../../../platforms/index'
+import { copyToClipboard, openExternalLink, openInternalPath } from '../../helpers/utils'
+import { share } from '../../platform/share'
+import { findPlatformMetadata, getPlatformChannelRoute, getPlatformPlaylistRoute, PLATFORM_ICONS } from '../../../platforms/routes'
 
 const props = defineProps({
   /** @type {import('vue').PropType<import('../../../platforms/types').PlatformPlaylist>} */
@@ -131,7 +132,7 @@ const props = defineProps({
 const blurThumbnails = computed(() => store.getters.getBlurThumbnails)
 // Titles cut to a few lines show in full on hover
 const titleLineLimit = computed(() => store.getters.getTitleLineLimit)
-const platform = computed(() => getPlatform(props.playlist.platform))
+const platform = computed(() => findPlatformMetadata(props.playlist.platform))
 const route = computed(() => getPlatformPlaylistRoute(props.playlist.platform, props.playlist.id))
 const showSubscribedBadge = inject(subscribedBadgesKey, false)
 const channelFollowed = computed(() => showSubscribedBadge && followsItemChannel(props.playlist))
@@ -185,7 +186,7 @@ const menuItems = computed(() => {
     run: () => openExternalLink(props.playlist.url)
   })
   if (process.env.IS_CAPACITOR) {
-    items.push({ label: t('Share.Share Link'), icon: ['fas', 'share-nodes'], run: () => shareLink(props.playlist.url) })
+    items.push({ label: t('Share.Share Link'), icon: ['fas', 'share-nodes'], run: () => share.shareLink(props.playlist.url) })
   }
   return items.map(item => item.type === 'separator' ? item : { enabled: true, ...item })
 })

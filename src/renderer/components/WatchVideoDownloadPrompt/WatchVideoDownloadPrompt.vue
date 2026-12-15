@@ -490,6 +490,7 @@
 <script setup>
 import { displayAndroidPath } from '../../helpers/androidStorage'
 import { ytDlp } from '../../helpers/ytDlp'
+import { folders } from '../../platform/folders'
 import { FtIcon } from '@opentubex/icons'
 import { computed, nextTick, reactive, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -523,7 +524,7 @@ import {
 import { estimateDownloadSize } from '../../helpers/downloadSize'
 import { hasConfiguredRestrictedPlaybackAuthentication } from '../../helpers/restricted-playback'
 import { usesYtDlpCookiesFor } from '../../../ytDlpCookieUses'
-import { findActiveDownload } from '../../helpers/templateDownloads'
+import { findActiveDownload, getRssEpisodeDownloadFields } from '../../helpers/templateDownloads'
 import { showToast } from '../../helpers/utils'
 import { canStopRecording, recordingStatusText } from '../../helpers/downloadRecording'
 import { downloadActivityStart, downloadActivityText, downloadOutputLine, downloadTransferText, hasDownloadDetailLine } from '../../helpers/downloadActivity'
@@ -808,7 +809,7 @@ const downloadFolderDisplay = computed(() => displayAndroidPath(downloadFolderPa
 
 async function chooseDownloadFolder() {
   try {
-    return await ytDlp.ytDlpChooseDownloadFolder()
+    return await folders.choose('ytDlpDownloadFolderPath')
   } catch (error) {
     showToast({
       message: error?.message || t('Settings.Data Settings.Unable to write file'),
@@ -820,7 +821,8 @@ async function chooseDownloadFolder() {
 async function startDownload() {
   if (!videoSelectionValid.value) return
   const selection = partialVideoSelection.value ? selectedVideos.value : null
-  const result = await ytDlp.ytDlpDownload({
+  // What the prompt shows on the click, which can change while the feed is read
+  const request = {
     ...normalizeOptions(options),
     videoId: props.videoId,
     ...(props.externalUrl ? { externalUrl: props.externalUrl } : {}),
@@ -835,7 +837,9 @@ async function startDownload() {
     thumbnail: props.thumbnail,
     // edited options no longer describe the template they started from
     template: isDirty.value ? '' : selectedTemplate.value
-  })
+  }
+  const episodeFields = request.externalUrl ? await getRssEpisodeDownloadFields(request.externalUrl) : {}
+  const result = await ytDlp.ytDlpDownload({ ...request, ...episodeFields })
   if (result != null && 'id' in result) downloadId.value = result.id
   else if (result != null && 'error' in result) {
     showToast({ message: downloadStartFailedMessage(result, options.customArgs, store.getters.getYtDlpDownloadCustomArgs, t), icon: ['fas', 'circle-exclamation'] })

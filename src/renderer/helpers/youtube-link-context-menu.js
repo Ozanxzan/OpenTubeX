@@ -1,7 +1,7 @@
 import store from '../store/index'
 import { videoLinkDownloadPrompt } from './contextMenuPrompts'
 import { usesInvidiousInstance } from '../../apiBackends'
-import { getPlatformChannelRoute } from '../../platforms/index'
+import { getPlatformChannelRoute } from '../../platforms/routes'
 import { findEnabledPlatformChannel } from './enabledPlatforms'
 import { getDataScope } from '../../datastores/handlers/dataScope.js'
 import { canMarkHistoryEntryAsWatched, isHistoryEntryWatched } from './history'
@@ -14,9 +14,9 @@ import {
   getVideoThumbnailUrl,
   openExternalLink,
   openInternalPath,
-  shareLink,
   showToast
 } from './utils'
+import { share } from '../platform/share'
 import { supportsYtDlp } from './ytDlpCapabilities'
 import { isVideoId } from '../../sharedUtils.js'
 
@@ -395,7 +395,7 @@ export function getVideoLinkMenuItems({ videoId, title, query, avatar = null }, 
     items.push({
       label: t('Share.Share Link'),
       icon: ['fas', 'share-nodes'],
-      run: () => shareLink(youTubeShareUrl)
+      run: () => share.shareLink(youTubeShareUrl)
     })
   }
 

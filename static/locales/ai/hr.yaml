@@ -230,10 +230,7 @@ Subscriptions:
     Hide Channel: "Sakrij pogreške kanala {channel}"
     Channel Hidden: "Pogreške kanala {channel} su skrivene. Možete ih ponovno prikazati u postavkama pretplate kanala. Kliknite za poništavanje."
   Cache Load Error: Spremljeni feedovi pretplata nisu se mogli učitati.
-  New video from {channel}: Novi video s kanala {channel}
-  New short from {channel}: Novi kratki video s kanala {channel}
   '{channel} is live': "{channel} emitira uživo"
-  New post from {channel}: Nova objava s kanala {channel}
   Mark As Unseen: Označi kao neviđeno
   Copy Error Details: "Kopiraj tehničke pojedinosti"
   Never show {type} from this channel in feeds again: Nikad više ne prikazuj {type} s ovog kanala u sažecima sadržaja
@@ -304,6 +301,9 @@ Subscriptions:
     Selected Count: '{count} odabran | {count} odabrana | {count} odabranih'
     Select Feed: Odaberi {feed}
     Rename Feed: Preimenuj {feed}
+    Notify About New Items: 'Obavijesti o novim stavkama od {feed}'
+    Item Notifications On: 'Primat ćete obavijesti o novim stavkama od {feed} kad se vaši RSS kanali osvježe'
+    Item Notifications Off: 'Više nećete primati obavijesti o novim stavkama od {feed}'
     Feed Name: Naziv feeda
     Feeds Removed: Uklonjen je {count} feed. | Uklonjena su {count} feeda. | Uklonjeno je {count} feedova.
     Sort By:
@@ -414,6 +414,8 @@ User Playlists:
   Delete YouTube Playlist Confirmation: "Izbrisati ovu zbirku ovdje i na YouTubeu? To se ne može poništiti."
   CreatePlaylistPrompt:
     Create on YouTube: "Stvori i na YouTubeu"
+  YouTube Playlists Only Take YouTube Videos: YouTube popisi za reprodukciju primaju samo YouTube videozapise
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} je YouTube popis za reprodukciju koji prima samo YouTube videozapise"
 History:
   From Date: 'Od'
   To Date: 'Do'
@@ -1303,6 +1305,7 @@ Settings:
       Download Automatically Only: Automatski preuzimaj samo
       On Unmetered Networks: Na mrežama bez ograničenja podataka
       While Charging: Tijekom punjenja
+    Remove Listened Episodes: Ukloni preuzete epizode nakon slušanja
   Thumbnail Saving:
     Thumbnail Saving: Minijature
     Enable: Aktiviraj spremanje minijatura
@@ -2637,6 +2640,7 @@ Video:
   Video Title Unavailable: Naslov videa nije dostupan
   Hide Video: Sakrij video
   Unhide Video: Prikaži video
+  Up Next Filters Hide All: Vaši filtri skrivaju sve preporučene videozapise.
 Playlist:
   Jump to Current Video: "Skoči na trenutačni videozapis"
   Sort Loading Progress: "Učitavanje videozapisa za sortiranje: {loaded} od {total}"
@@ -2691,6 +2695,7 @@ Share:
   Share Link: "Podijeli poveznicu"
   Share failed: "Poveznicu nije moguće podijeliti"
   Timestamp Link Copied: Poveznica s vremenskom oznakom kopirana je u međuspremnik
+  No Media Link: Dijeljeni tekst ne sadrži poveznicu na videozapis ili epizodu koju je moguće spremiti.
 Context Menu:
   Opened in a Background Tab: "Otvoreno u pozadinskoj kartici"
   Open in a Background Tab: "Otvori u kartici u pozadini"
@@ -2920,7 +2925,7 @@ Tooltips:
       Automatski način reproducira većinu videozapisa putem YouTubeova visionOS klijenta, koji se pokreće brže i podržava automatsku kvalitetu. Prijenosi uživo i videozapisi koje ne može reproducirati koriste SABR.
       Samo SABR uvijek koristi YouTubeov web-klijent, koji se pokreće sporije i nema automatsku kvalitetu.
     Title Lines: "Skraćuje naslove videozapisa i popisa za reprodukciju u popisima i rešetkama na odabrani broj redaka s trotočjem, za ujednačenije kartice. Zadržite pokazivač iznad naslova da biste ga vidjeli u cijelosti."
-    Switch to New Tabs: "„Otvori u novoj kartici” prebacuje se na novu karticu umjesto da je otvori u pozadini. Klik srednjom tipkom na poveznicu i dalje je otvara u pozadini."
+    Switch to New Tabs: "„Otvori u novoj kartici” i {modifier}+klik na poveznicu prebacuju se na novu karticu umjesto da je otvore u pozadini. Klik srednjom tipkom na poveznicu i dalje je otvara u pozadini."
     Close Window With Last Tab: 'Kada je isključeno, zatvaranje posljednje kartice umjesto toga otvara novu karticu, pa prozor ostaje otvoren dok ga ne zatvorite.'
     Preferred Video Codec: |
       Automatski način daje prednost kodecima koje vaš uređaj može hardverski dekodirati.
@@ -3000,6 +3005,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Dodatni argumenti naredbenog retka koji se prosljeđuju alatu yt-dlp pri svakom preuzimanju, primjerice --cookies-from-browser firefox.
     Concurrent Downloads: Najveći broj yt-dlp zadataka koji se mogu istodobno izvoditi.
     Bandwidth Limit: Ograničava ukupnu brzinu prijenosa reda čekanja dijeljenjem ovog ograničenja među istodobnim zadacima. Unesite 0 za neograničenu brzinu.
+    Remove Listened Episodes: Briše preuzimanje RSS ili podcast epizode čim se računa kao pogledana, kad dosegnete prag gledanja ili je označite kao pogledanu. Epizoda koja se reproducira briše se kad je napustite. Ostala preuzimanja ostaju.
+    Remove Listened Episodes To Trash: Premješta preuzimanje RSS ili podcast epizode u smeće čim se računa kao pogledana, kad dosegnete prag gledanja ili je označite kao pogledanu. Epizoda koja se reproducira premješta se kad je napustite. Ostala preuzimanja ostaju.
   External Software Settings:
     yt-dlp Source: OpenTubeX može upotrebljavati yt-dlp instaliran na sustavu ili preuzeti vlastitu kopiju alata yt-dlp, upravljati njome i pohraniti je u mapu korisničkih podataka.
     yt-dlp Channel: Odaberite kanal izdanja alata yt-dlp koji OpenTubeX preuzima i kojim upravlja. Stabilni kanal preporučuje se većini korisnika.
@@ -3031,7 +3038,7 @@ Tooltips:
     Hide Videos: Videozapisi koje sakrijete putem njihova izbornika ne pojavljuju se u rezultatima pretraživanja, trendovima, najpopularnijima ni preporukama. Povijest, vaše zbirke i stranice kanala i dalje ih prikazuju.
   Subscription Settings:
     Pin Header While Scrolling: "Drži kartice i grupe stranice Pretplate na vrhu dok se pomičete. Na telefonima se skrivaju kada se pomičete prema dolje."
-    Refresh These Feeds Together: "Kada osvježite jedan od označenih sažetaka, ostali označeni sažeci osvježavaju se odmah nakon njega. Automatska osvježavanja i dalje prate vlastiti interval svakog sažetka."
+    Refresh These Feeds Together: "Kada osvježite jedan od označenih sažetaka, osvježavaju se i ostali označeni sažeci: sažeci YouTubea jedan za drugim, a RSS sažeci i ostale platforme istodobno. Automatska osvježavanja i dalje prate vlastiti interval svakog sažetka."
     Show in New Content Feed: "Kartica Novo i odjeljak Novo od zadnjeg posjeta na početnoj stranici prikazuju samo označene vrste sadržaja."
     Fetch Feed on Startup: Kada je omogućeno, OpenTubeX automatski dohvaća sažetak pretplata pri pokretanju i otvaranju novog prozora.
     Show New Content Feed: Prikazuje karticu Novo sa stavkama sažetka pretplata kojih nije bilo pri prethodnom dohvaćanju.
@@ -3318,6 +3325,7 @@ Downloads:
   Waiting for Unmetered Network: "Čeka se mreža bez ograničenja podataka"
   Waiting for Charging: "Čeka se punjač"
   Remove File Failed: Nije moguće ukloniti preuzetu datoteku.
+  Removed Listened Episode: Preuzimanje „{title}” uklonjeno je nakon slušanja
 Channels:
   Load More Channels: "Učitaj više kanala"
   Activity: Aktivnost
@@ -3422,6 +3430,7 @@ Form Inputs:
 Search Filters:
   Possible Age Restriction Hint: "YouTube je možda postavio dobno ograničenje za ovaj upit za pretraživanje."
   Cookie Search Failed: "Pretraživanje s konfiguriranim kolačićima nije uspjelo."
+  Account Search Failed: "Pretraživanje s vašim YouTube računom nije uspjelo."
   Showing results for: "Prikazuju se rezultati za {query}"
   Search instead for: "Umjesto toga traži {query}"
   Including results for: "Uključujući rezultate za {query}"

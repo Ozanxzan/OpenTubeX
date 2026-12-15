@@ -230,10 +230,7 @@ Subscriptions:
     Hide Channel: "隱藏 {channel} 的錯誤"
     Channel Hidden: "已隱藏 {channel} 的錯誤。你可以在該頻道的訂閱設定中重新顯示。點擊以復原。"
   Cache Load Error: 無法載入已儲存的訂閱內容動態。
-  New video from {channel}: "{channel} 發布了新影片"
-  New short from {channel}: "{channel} 發布了新短片"
   '{channel} is live': "{channel} 正在直播"
-  New post from {channel}: "{channel} 發布了新貼文"
   Mark As Unseen: 標記為未看過
   Copy Error Details: "複製技術詳細資訊"
   Never show {type} from this channel in feeds again: 不再於動態中顯示此頻道的{type}
@@ -302,6 +299,9 @@ Subscriptions:
     Selected Count: 已選取 {count} 個
     Select Feed: 選取 {feed}
     Rename Feed: 重新命名 {feed}
+    Notify About New Items: '{feed} 有新內容時通知我'
+    Item Notifications On: 'RSS 訂閱源重新整理時，你將收到 {feed} 新內容的通知'
+    Item Notifications Off: '你將不再收到 {feed} 新內容的通知'
     Feed Name: 訂閱源名稱
     Feeds Removed: 已移除 {count} 個訂閱源。
     Sort By:
@@ -412,6 +412,8 @@ User Playlists:
     Loading videos from {playlistName}: '正在從 {playlistName} 載入影片'
     Adding missing videos to {playlistName}: '正在將缺少的影片加入 {playlistName}'
     Checking {playlistName} for unavailable videos: '正在檢查 {playlistName} 中無法使用的影片 ({checked}/{total})'
+  YouTube Playlists Only Take YouTube Videos: YouTube 播放清單只能儲存 YouTube 影片
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} 是 YouTube 播放清單，只能儲存 YouTube 影片"
 History:
   From Date: '開始日期'
   To Date: '結束日期'
@@ -1301,6 +1303,7 @@ Settings:
       Download Automatically Only: 僅在以下情況自動下載
       On Unmetered Networks: 非計量付費網路
       While Charging: 充電時
+    Remove Listened Episodes: 收聽後移除單集下載
   Thumbnail Saving:
     Thumbnail Saving: 縮圖
     Enable: 啟用縮圖儲存
@@ -2608,6 +2611,7 @@ Video:
   Video Title Unavailable: 無法取得影片標題
   Hide Video: 隱藏影片
   Unhide Video: 顯示影片
+  Up Next Filters Hide All: 你的篩選條件隱藏了所有推薦影片。
 Playlist:
   Jump to Current Video: "跳至目前影片"
   Sort Loading Progress: "正在載入要排序的影片：{loaded}/{total}"
@@ -2661,6 +2665,7 @@ Share:
   Share Link: "分享連結"
   Share failed: "無法分享連結"
   Timestamp Link Copied: 已將時間戳記連結複製到剪貼簿
+  No Media Link: 分享的文字中沒有可儲存的影片或單集連結。
 Context Menu:
   Opened in a Background Tab: "已在背景分頁中開啟"
   Open in a Background Tab: "在背景分頁中開啟"
@@ -2889,7 +2894,7 @@ Tooltips:
       自動模式透過 YouTube 的 visionOS 用戶端播放大多數影片，啟動更快並支援自動畫質。直播和它無法播放的影片會使用 SABR。
       僅 SABR 一律使用 YouTube 的網頁用戶端，啟動較慢且沒有自動畫質。
     Title Lines: "將清單和格狀檢視中的影片與播放清單標題縮短為所選行數並以省略號結尾，讓卡片更整齊。將游標停留在標題上即可查看完整標題。"
-    Switch to New Tabs: "「在新分頁開啟」會切換到新分頁，而不是在背景開啟。用滑鼠中鍵點擊連結仍會在背景開啟。"
+    Switch to New Tabs: "「在新分頁開啟」和按住 {modifier} 點擊連結會切換到新分頁，而不是在背景開啟。用滑鼠中鍵點擊連結仍會在背景開啟。"
     Close Window With Last Tab: '關閉後，關閉最後一個分頁時會改為開啟新分頁，視窗會保持開啟，直到你將其關閉。'
     Preferred Video Codec: |
       自動模式優先使用裝置可以硬體解碼的編解碼器。
@@ -2969,6 +2974,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: 每次下載時傳遞給 yt-dlp 的額外命令列引數，例如 --cookies-from-browser firefox。
     Concurrent Downloads: 可同時執行的 yt-dlp 工作數量上限。
     Bandwidth Limit: 將此上限分配給同時執行的工作，以限制佇列的總傳輸速率。輸入 0 表示不設限。
+    Remove Listened Episodes: 當 RSS 或 Podcast 單集算作已觀看時（達到已觀看門檻或將其標示為已觀看），刪除其下載。正在播放的單集會在你離開後刪除。其他下載會保留。
+    Remove Listened Episodes To Trash: 當 RSS 或 Podcast 單集算作已觀看時（達到已觀看門檻或將其標示為已觀看），將其下載移到垃圾桶。正在播放的單集會在你離開後移動。其他下載會保留。
   External Software Settings:
     yt-dlp Source: OpenTubeX 可使用系統中安裝的 yt-dlp，也可下載並管理自己的 yt-dlp 副本。該副本會儲存在使用者資料目錄中。
     yt-dlp Channel: 選擇 OpenTubeX 要下載及管理的 yt-dlp 發行頻道。建議大多數使用者選用 Stable。
@@ -3000,7 +3007,7 @@ Tooltips:
     Hide Videos: 透過選單隱藏的影片不會出現在搜尋結果、發燒影片、最受歡迎和推薦中。觀看記錄、你的播放清單和頻道頁面仍會顯示它們。
   Subscription Settings:
     Pin Header While Scrolling: "捲動時將訂閱頁面的分頁和群組保持在頂端。在手機上，向下捲動時會隱藏。"
-    Refresh These Feeds Together: "重新整理任一已勾選的動態消息時，其他已勾選的動態消息會緊接著重新整理。自動重新整理仍依各動態消息自己的間隔進行。"
+    Refresh These Feeds Together: "重新整理任一已勾選的動態消息時，其他已勾選的動態消息也會重新整理：YouTube 動態消息依序重新整理，RSS 動態消息和其他平台同時重新整理。自動重新整理仍依各動態消息自己的間隔進行。"
     Show in New Content Feed: "「新內容」分頁和首頁的「自上次造訪以來的新內容」區段只會顯示勾選的內容類型。"
     Fetch Feed on Startup: 啟用後，OpenTubeX 會在啟動及開啟新視窗時自動擷取您的訂閱動態消息。
     Show New Content Feed: 顯示「新增」分頁，其中包含上次擷取時尚未出現的訂閱動態消息項目。
@@ -3285,6 +3292,7 @@ Downloads:
   Waiting for Unmetered Network: "正在等待非計量付費網路"
   Waiting for Charging: "正在等待充電器"
   Remove File Failed: 無法移除已下載的檔案。
+  Removed Listened Episode: 已在收聽後移除「{title}」的下載
 Channels:
   Load More Channels: "載入更多頻道"
   Activity: 活動
@@ -3385,6 +3393,7 @@ Form Inputs:
 Search Filters:
   Possible Age Restriction Hint: "YouTube 可能對此搜尋查詢設定了年齡限制。"
   Cookie Search Failed: "使用已設定的 Cookie 搜尋失敗。"
+  Account Search Failed: "使用您的 YouTube 帳戶搜尋失敗。"
   Showing results for: "顯示「{query}」的搜尋結果"
   Search instead for: "改為搜尋：{query}"
   Including results for: "包含「{query}」的搜尋結果"

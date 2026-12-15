@@ -88,6 +88,7 @@ Search Listing:
 Search Filters:
   Possible Age Restriction Hint: "ممکن است YouTube برای این عبارت جستجو محدودیت سنی اعمال کرده باشد."
   Cookie Search Failed: "جستجو با کوکی‌های تنظیم‌شده ناموفق بود."
+  Account Search Failed: "جستجو با حساب YouTube شما ناموفق بود."
   Showing results for: "نمایش نتایج برای {query}"
   Search instead for: "به‌جای آن جستجو برای {query}"
   Including results for: "شامل نتایج برای {query}"
@@ -247,10 +248,7 @@ Subscriptions:
     Hide Channel: "پنهان کردن خطاهای {channel}"
     Channel Hidden: "خطاهای {channel} پنهان شدند. می‌توانید آن‌ها را دوباره در تنظیمات اشتراک کانال نمایش دهید. برای واگرد کلیک کنید."
   Cache Load Error: فیدهای اشتراک ذخیره‌شده شما بارگیری نشدند.
-  New video from {channel}: ویدئوی جدید از {channel}
-  New short from {channel}: ویدئوی کوتاه جدید از {channel}
   '{channel} is live': "{channel} در حال پخش زنده است"
-  New post from {channel}: پست جدید از {channel}
   Mark As Unseen: علامت‌گذاری به‌عنوان دیده‌نشده
   Copy Error Details: "کپی جزئیات فنی"
   Never show {type} from this channel in feeds again: دیگر هرگز {type} این کانال را در خوراک‌ها نشان نده
@@ -321,6 +319,9 @@ Subscriptions:
     Selected Count: '{count} مورد انتخاب شد | {count} مورد انتخاب شد'
     Select Feed: انتخاب {feed}
     Rename Feed: تغییر نام {feed}
+    Notify About New Items: 'اطلاع‌رسانی دربارهٔ موارد جدید از {feed}'
+    Item Notifications On: 'هنگام تازه‌سازی خوراک‌های RSS، دربارهٔ موارد جدید از {feed} به شما اطلاع داده می‌شود'
+    Item Notifications Off: 'دیگر دربارهٔ موارد جدید از {feed} به شما اطلاع داده نمی‌شود'
     Feed Name: نام خوراک
     Feeds Removed: '{count} خوراک حذف شد. | {count} خوراک حذف شد.'
     Sort By:
@@ -436,6 +437,8 @@ User Playlists:
   Delete YouTube Playlist Confirmation: "این لیست پخش هم اینجا و هم در YouTube حذف شود؟ این کار قابل واگرد نیست."
   CreatePlaylistPrompt:
     Create on YouTube: "در YouTube هم ایجاد شود"
+  YouTube Playlists Only Take YouTube Videos: فهرست‌های پخش YouTube فقط ویدیوهای YouTube را می‌پذیرند
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} یک فهرست پخش YouTube است که فقط ویدیوهای YouTube را می‌پذیرد"
 History:
   From Date: 'از'
   To Date: 'تا'
@@ -1338,6 +1341,7 @@ Settings:
       Download Automatically Only: بارگیری خودکار فقط
       On Unmetered Networks: در شبکه‌های بدون محدودیت
       While Charging: هنگام شارژ
+    Remove Listened Episodes: حذف دانلود قسمت‌ها پس از گوش دادن
   Thumbnail Saving:
     Thumbnail Saving: تصاویر بندانگشتی
     Enable: فعال‌سازی ذخیره تصاویر بندانگشتی
@@ -2701,6 +2705,7 @@ Video:
   Video Title Unavailable: عنوان ویدیو در دسترس نیست
   Hide Video: مخفی‌کردن ویدیو
   Unhide Video: نمایش ویدیو
+  Up Next Filters Hide All: فیلترهای شما همه ویدیوهای پیشنهادی را پنهان می‌کنند.
 Playlist:
   Jump to Current Video: "رفتن به ویدیوی فعلی"
   Sort Loading Progress: "در حال بارگیری ویدیوها برای مرتب‌سازی: {loaded} از {total}"
@@ -2756,6 +2761,7 @@ Share:
   Share failed: "اشتراک‌گذاری پیوند ممکن نشد"
   Share Post: هم‌رسانی پست
   Timestamp Link Copied: پیوند زمان‌دار در بریده‌دان کپی شد
+  No Media Link: متن هم‌رسانی‌شده پیوندی به ویدیو یا قسمتی که بتوان ذخیره کرد ندارد.
 Context Menu:
   Opened in a Background Tab: "در یک زبانه در پس‌زمینه باز شد"
   Open in a Background Tab: "باز کردن در زبانه‌ای در پس‌زمینه"
@@ -2988,7 +2994,7 @@ Tooltips:
       حالت خودکار بیشتر ویدیوها را با کلاینت visionOS یوتیوب پخش می‌کند که سریع‌تر شروع می‌شود و از کیفیت خودکار پشتیبانی می‌کند. پخش‌های زنده و ویدیوهایی که نمی‌تواند پخش کند از SABR استفاده می‌کنند.
       حالت فقط SABR همیشه از کلاینت وب یوتیوب استفاده می‌کند که کندتر شروع می‌شود و کیفیت خودکار ندارد.
     Title Lines: "عنوان ویدیوها و فهرست‌های پخش را در فهرست‌ها و شبکه‌ها با سه‌نقطه به تعداد خط انتخاب‌شده کوتاه می‌کند تا کارت‌ها یکدست‌تر باشند. برای دیدن عنوان کامل، نشانگر را روی آن نگه دارید."
-    Switch to New Tabs: "«باز کردن در زبانهٔ جدید» به‌جای باز کردن زبانهٔ جدید در پس‌زمینه، به آن می‌رود. کلیک وسط روی پیوند همچنان آن را در پس‌زمینه باز می‌کند."
+    Switch to New Tabs: "«باز کردن در زبانهٔ جدید» و {modifier}+کلیک روی پیوند به‌جای باز کردن زبانهٔ جدید در پس‌زمینه، به آن می‌روند. کلیک وسط روی پیوند همچنان آن را در پس‌زمینه باز می‌کند."
     Close Window With Last Tab: 'وقتی خاموش باشد، بستن آخرین زبانه به‌جای آن یک زبانهٔ جدید باز می‌کند تا پنجره تا زمانی که آن را ببندید باز بماند.'
     Preferred Video Codec: |
       حالت خودکار کدک‌هایی را ترجیح می‌دهد که دستگاه شما می‌تواند به‌صورت سخت‌افزاری رمزگشایی کند.
@@ -3068,6 +3074,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: آرگومان‌های اضافی خط فرمان که برای هر بارگیری به yt-dlp فرستاده می‌شوند؛ برای مثال --cookies-from-browser firefox.
     Concurrent Downloads: بیشترین تعداد کارهای yt-dlp که می‌توانند هم‌زمان اجرا شوند.
     Bandwidth Limit: با تقسیم این حد میان کارهای هم‌زمان، نرخ انتقال مجموع صف را محدود می‌کند. برای نامحدودبودن، 0 وارد کنید.
+    Remove Listened Episodes: دانلود یک قسمت RSS یا پادکست را وقتی تماشاشده به حساب بیاید حذف می‌کند، یعنی وقتی به آستانهٔ تماشا برسید یا آن را تماشاشده علامت بزنید. قسمتی که در حال پخش است وقتی آن را ترک کنید حذف می‌شود. دانلودهای دیگر باقی می‌مانند.
+    Remove Listened Episodes To Trash: دانلود یک قسمت RSS یا پادکست را وقتی تماشاشده به حساب بیاید به سطل زباله منتقل می‌کند، یعنی وقتی به آستانهٔ تماشا برسید یا آن را تماشاشده علامت بزنید. قسمتی که در حال پخش است وقتی آن را ترک کنید منتقل می‌شود. دانلودهای دیگر باقی می‌مانند.
   External Software Settings:
     yt-dlp Source: OpenTubeX می‌تواند از yt-dlp نصب‌شده روی سیستم استفاده کند یا نسخه خودش را بارگیری و مدیریت کند که در پوشه داده‌های کاربر نگهداری می‌شود.
     yt-dlp Channel: کانال انتشار yt-dlp را که OpenTubeX بارگیری و مدیریت می‌کند انتخاب کنید. کانال Stable برای بیشتر کاربران پیشنهاد می‌شود.
@@ -3099,7 +3107,7 @@ Tooltips:
     Hide Videos: ویدیوهایی که از منوی خودشان پنهان می‌کنید در نتایج جستجو، پربازدید ها، پر طرفدارترین ها و پیشنهادها نمایش داده نمی‌شوند. تاریخچه، لیست‌های پخش شما و صفحه‌های کانال همچنان آن‌ها را نشان می‌دهند.
   Subscription Settings:
     Pin Header While Scrolling: "زبانه‌ها و گروه‌های صفحهٔ دنبال کرده ها را هنگام پیمایش در بالا نگه می‌دارد. در تلفن‌ها، هنگام پیمایش به پایین پنهان می‌شوند."
-    Refresh These Feeds Together: "وقتی یکی از خوراک‌های علامت‌خورده را به‌روز می‌کنید، خوراک‌های علامت‌خوردهٔ دیگر بلافاصله بعد از آن به‌روز می‌شوند. به‌روزرسانی‌های خودکار همچنان از بازهٔ هر خوراک پیروی می‌کنند."
+    Refresh These Feeds Together: "وقتی یکی از خوراک‌های علامت‌خورده را به‌روز می‌کنید، خوراک‌های علامت‌خوردهٔ دیگر هم به‌روز می‌شوند: خوراک‌های YouTube یکی پس از دیگری، و خوراک‌های RSS و سکوهای دیگر هم‌زمان. به‌روزرسانی‌های خودکار همچنان از بازهٔ هر خوراک پیروی می‌کنند."
     Show in New Content Feed: "زبانه «جدید» و بخش «جدید از آخرین بازدید» در صفحه اصلی فقط انواع محتوای علامت‌خورده را نشان می‌دهند."
     Fetch Feed on Startup: در صورت فعال بودن، OpenTubeX هنگام راه‌اندازی و بازشدن پنجره‌ای جدید، خوراک اشتراک‌های شما را خودکار دریافت می‌کند.
     Show New Content Feed: زبانه «جدید» را نشان می‌دهد که حاوی مواردی از خوراک اشتراک‌هاست که هنگام دریافت قبلی وجود نداشتند.
@@ -3388,6 +3396,7 @@ Downloads:
   Waiting for Unmetered Network: "در انتظار شبکهٔ بدون محدودیت"
   Waiting for Charging: "در انتظار شارژر"
   Remove File Failed: حذف فایل بارگیری‌شده ممکن نشد.
+  Removed Listened Episode: دانلود «{title}» پس از گوش دادن به آن حذف شد
 Channels:
   Load More Channels: "بارگیری کانال‌های بیشتر"
   Activity: فعالیت

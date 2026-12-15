@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 import { compileFunction } from 'node:vm'
-import { createSerialQueue } from '../../src/main/serialQueue.js'
+import { createSerialQueue } from '../../src/serialQueue.js'
 import { writeFileAtomic } from '../../src/main/writeFileAtomic.js'
 import { isVideoId } from '../../src/sharedUtils.js'
 
@@ -240,7 +240,7 @@ async function loadPersistentCache (directory, stringified, maxTotalBytes = null
     rm,
     writeFileAtomic,
     join,
-    settings: { _findOne: async () => ({ value: DEFAULT_YT_DLP_PLAYBACK_CACHE_MAX_ENTRY_SIZE_MB }) },
+    readSetting: async () => DEFAULT_YT_DLP_PLAYBACK_CACHE_MAX_ENTRY_SIZE_MB,
     DEFAULT_YT_DLP_PLAYBACK_CACHE_MAX_ENTRY_SIZE_MB,
     normalizeYtDlpPlaybackCacheMaxEntrySize,
     TabManager: { getOpenVideoIds: () => new Set() },

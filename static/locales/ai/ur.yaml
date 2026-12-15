@@ -107,6 +107,7 @@ Search Listing:
 Search Filters:
   Possible Age Restriction Hint: ہو سکتا ہے YouTube نے اس تلاش پر عمر کی پابندی لگا دی ہو۔
   Cookie Search Failed: ترتیب دی گئی کوکیز کے ساتھ تلاش ناکام ہو گئی۔
+  Account Search Failed: "آپ کے YouTube اکاؤنٹ کے ساتھ تلاش ناکام ہو گئی۔"
   Showing results for: '{query} کے نتائج دکھائے جا رہے ہیں'
   Search instead for: اس کے بجائے {query} تلاش کریں
   Including results for: '{query} کے نتائج بھی شامل ہیں'
@@ -266,10 +267,7 @@ Subscriptions:
     Hide Channel: "{channel} کی خرابیاں چھپائیں"
     Channel Hidden: "{channel} کی خرابیاں چھپا دی گئی ہیں۔ آپ انہیں چینل کی سبسکرپشن ترتیبات میں دوبارہ دکھا سکتے ہیں۔ کالعدم کرنے کے لیے کلک کریں۔"
   Cache Load Error: آپ کی محفوظ کردہ سبسکرپشن فیڈز لوڈ نہیں ہو سکیں۔
-  New video from {channel}: '{channel} کی نئی ویڈیو'
-  New short from {channel}: '{channel} کا نیا شارٹ'
   '{channel} is live': '{channel} لائیو ہے'
-  New post from {channel}: '{channel} کی نئی پوسٹ'
   Mark As Unseen: نہ دیکھا گیا نشان زد کریں
   Copy Error Details: تکنیکی تفصیلات کاپی کریں
   Never show {type} from this channel in feeds again: اس چینل کی {type} فیڈز میں دوبارہ کبھی نہ دکھائیں
@@ -340,6 +338,9 @@ Subscriptions:
     Selected Count: '{count} منتخب | {count} منتخب'
     Select Feed: '{feed} منتخب کریں'
     Rename Feed: '{feed} کا نام تبدیل کریں'
+    Notify About New Items: '{feed} سے نئے آئٹمز کی اطلاع دیں'
+    Item Notifications On: 'جب آپ کی RSS فیڈز ریفریش ہوں گی تو آپ کو {feed} سے نئے آئٹمز کی اطلاع دی جائے گی'
+    Item Notifications Off: 'آپ کو اب {feed} سے نئے آئٹمز کی اطلاع نہیں دی جائے گی'
     Feed Name: فیڈ کا نام
     Feeds Removed: 1 فیڈ ہٹا دی گئی۔ | {count} فیڈز ہٹا دی گئیں۔
     Sort By:
@@ -484,6 +485,8 @@ User Playlists:
     Loading videos from {playlistName}: '{playlistName} سے ویڈیوز لوڈ ہو رہی ہیں'
     Adding missing videos to {playlistName}: 'غائب ویڈیوز {playlistName} میں شامل کی جا رہی ہیں'
     Checking {playlistName} for unavailable videos: '{playlistName} میں دستیاب نہ ہونے والی ویڈیوز کی جانچ ہو رہی ہے ({checked}/{total})'
+  YouTube Playlists Only Take YouTube Videos: YouTube پلے لسٹس صرف YouTube ویڈیوز قبول کرتی ہیں
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} ایک YouTube پلے لسٹ ہے، جو صرف YouTube ویڈیوز قبول کرتی ہے"
 History:
   From Date: سے
   To Date: تک
@@ -1379,6 +1382,7 @@ Settings:
     Title Includes: عنوان میں شامل ہو
     Title Excludes: عنوان میں شامل نہ ہو
     Title Filter Hint: عنوان کی متعدد اصطلاحات کو کوما سے الگ کریں۔ ویڈیو کو کم از کم ایک شامل اصطلاح سے مماثل ہونا چاہیے اور کسی خارج اصطلاح سے نہیں۔
+    Remove Listened Episodes: سننے کے بعد قسطوں کے ڈاؤن لوڈ ہٹائیں
   Thumbnail Saving:
     Thumbnail Saving: تھمب نیلز
     Enable: تھمب نیل محفوظ کرنا فعال کریں
@@ -2739,6 +2743,7 @@ Video:
   Video Title Unavailable: ویڈیو کا عنوان دستیاب نہیں
   Hide Video: ویڈیو چھپائیں
   Unhide Video: ویڈیو دکھائیں
+  Up Next Filters Hide All: آپ کے فلٹرز تمام تجویز کردہ ویڈیوز چھپا رہے ہیں۔
 Playlist:
   Jump to Current Video: "موجودہ ویڈیو پر جائیں"
   Sort Loading Progress: "ترتیب دینے کے لیے ویڈیوز لوڈ ہو رہی ہیں: {total} میں سے {loaded}"
@@ -2793,6 +2798,7 @@ Share:
   Share Link: لنک شیئر کریں
   Share failed: لنک شیئر نہیں ہو سکا
   Timestamp Link Copied: ٹائم اسٹیمپ لنک کلپ بورڈ پر کاپی ہو گیا
+  No Media Link: شیئر کردہ متن میں کسی ایسی ویڈیو یا قسط کا لنک نہیں ہے جسے محفوظ کیا جا سکے۔
 Context Menu:
   Opened in a Background Tab: پس منظر کے ٹیب میں کھولا گیا
   Open in a Background Tab: پس منظر کے ٹیب میں کھولیں
@@ -3050,7 +3056,7 @@ Tooltips:
       پہلے لوڈ شدہ ٹیبز لوڈ کریں ان ٹیبز کو دوبارہ لوڈ کرتا ہے جو OpenTubeX بند ہوتے وقت لوڈ تھے اور باقی کو ان لوڈ رکھتا ہے۔
       آخری فعال ٹیب لوڈ کریں پچھلا سیشن بحال کرتا ہے جس میں دوسرے ٹیبز کھلے لیکن ان لوڈ ہوتے ہیں؛ وہ کلک کرنے پر لوڈ ہوتے ہیں۔
       خالی سیشن سے شروع کریں محفوظ ٹیبز کو چھوڑ کر نئی ونڈو کھولتا ہے۔
-    Switch to New Tabs: "\"نئے ٹیب میں کھولیں\" نئے ٹیب کو پس منظر میں کھولنے کے بجائے اس پر چلا جاتا ہے۔ کسی لنک پر درمیانی کلک اب بھی اسے پس منظر میں کھولتا ہے۔"
+    Switch to New Tabs: "\"نئے ٹیب میں کھولیں\" اور کسی لنک پر {modifier}+کلک نئے ٹیب کو پس منظر میں کھولنے کے بجائے اس پر چلے جاتے ہیں۔ کسی لنک پر درمیانی کلک اب بھی اسے پس منظر میں کھولتا ہے۔"
     Close Window With Last Tab: بند ہونے پر، آخری ٹیب بند کرنے سے اس کے بجائے نیا ٹیب کھل جاتا ہے، اس لیے ونڈو آپ کے بند کرنے تک کھلی رہتی ہے۔
     Remember Tab Navigation History: ہر ٹیب کی پیچھے اور آگے کی نیویگیشن ہسٹری محفوظ ہوتی ہے اور OpenTubeX دوبارہ شروع ہونے پر بحال ہو جاتی ہے۔
     Notifications: منتخب کریں کہ OpenTubeX آپ کو لائیو اسٹریمز، نئے اپ لوڈز اور خودکار ڈاؤن لوڈز کی اطلاع کیسے دے۔ سسٹم اور ایپ میں کے ساتھ، اطلاعات OpenTubeX استعمال کرتے وقت اس کے اندر اور بصورت دیگر سسٹم اطلاعات کے طور پر ظاہر ہوتی ہیں، اور گھنٹی انہیں محفوظ رکھتی ہے۔ بند اطلاعات کے اختیارات کو بھی چھپا دیتا ہے۔
@@ -3102,6 +3108,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: ہر ڈاؤن لوڈ کے لیے yt-dlp کو دیے جانے والے اضافی کمانڈ لائن آرگیومینٹس، مثلاً --cookies-from-browser firefox۔
     Concurrent Downloads: yt-dlp جابز کی زیادہ سے زیادہ تعداد جو ایک ساتھ چل سکتی ہیں۔
     Bandwidth Limit: اس حد کو بیک وقت جابز میں تقسیم کر کے قطار کی مجموعی منتقلی کی شرح محدود کرتا ہے۔ کوئی حد نہ رکھنے کے لیے 0 درج کریں۔
+    Remove Listened Episodes: کسی RSS یا پوڈکاسٹ قسط کا ڈاؤن لوڈ اس وقت حذف کرتا ہے جب وہ دیکھی ہوئی شمار ہو، یعنی جب آپ دیکھنے کی حد تک پہنچیں یا اسے دیکھی ہوئی کے طور پر نشان زد کریں۔ چلتی ہوئی قسط اسے چھوڑنے پر حذف ہوتی ہے۔ دوسرے ڈاؤن لوڈ برقرار رہتے ہیں۔
+    Remove Listened Episodes To Trash: کسی RSS یا پوڈکاسٹ قسط کا ڈاؤن لوڈ اس وقت ردی کی ٹوکری میں منتقل کرتا ہے جب وہ دیکھی ہوئی شمار ہو، یعنی جب آپ دیکھنے کی حد تک پہنچیں یا اسے دیکھی ہوئی کے طور پر نشان زد کریں۔ چلتی ہوئی قسط اسے چھوڑنے پر منتقل ہوتی ہے۔ دوسرے ڈاؤن لوڈ برقرار رہتے ہیں۔
   External Software Settings:
     yt-dlp Source: OpenTubeX یا تو آپ کے سسٹم پر انسٹال شدہ yt-dlp استعمال کر سکتا ہے یا yt-dlp کی اپنی کاپی ڈاؤن لوڈ اور منظم کر سکتا ہے، جو صارف ڈیٹا ڈائریکٹری میں محفوظ ہوتی ہے۔
     yt-dlp Channel: منتخب کریں کہ OpenTubeX کون سا yt-dlp ریلیز چینل ڈاؤن لوڈ اور منظم کرے۔ زیادہ تر صارفین کے لیے Stable تجویز کیا جاتا ہے۔
@@ -3133,7 +3141,7 @@ Tooltips:
     Hide Videos: جو ویڈیوز آپ ان کے مینو سے چھپاتے ہیں وہ تلاش کے نتائج، ٹرینڈنگ، سب سے زیادہ مقبول اور تجاویز میں نظر نہیں آتیں۔ ہسٹری، آپ کی پلے لسٹس اور چینل صفحات انہیں اب بھی دکھاتے ہیں۔
   Subscription Settings:
     Pin Header While Scrolling: "اسکرول کرتے وقت سبسکرپشنز صفحے کے ٹیبز اور گروپس کو اوپر رکھتا ہے۔ فونز پر نیچے اسکرول کرتے وقت یہ چھپ جاتے ہیں۔"
-    Refresh These Feeds Together: "جب آپ نشان زدہ فیڈز میں سے کسی ایک کو ریفریش کرتے ہیں، تو باقی نشان زدہ فیڈز اس کے فوراً بعد ریفریش ہو جاتی ہیں۔ خودکار ریفریش اب بھی ہر فیڈ کے اپنے وقفے پر چلتے ہیں۔"
+    Refresh These Feeds Together: "جب آپ نشان زدہ فیڈز میں سے کسی ایک کو ریفریش کرتے ہیں، تو باقی نشان زدہ فیڈز بھی ریفریش ہوتی ہیں: YouTube فیڈز ایک کے بعد ایک، اور RSS فیڈز اور دیگر پلیٹ فارمز ایک ساتھ۔ خودکار ریفریش اب بھی ہر فیڈ کے اپنے وقفے پر چلتے ہیں۔"
     Show in New Content Feed: "نیا ٹیب اور ہوم پر آخری وزٹ کے بعد سے نیا سیکشن صرف نشان زدہ مواد کی اقسام دکھاتے ہیں۔"
     Fetch Feed on Startup: فعال ہونے پر OpenTubeX آغاز پر اور نئی ونڈو کھلنے پر آپ کی سبسکرپشن فیڈ خود بخود حاصل کرے گا۔
     Show New Content Feed: ایک نیا ٹیب دکھاتا ہے جس میں سبسکرپشن فیڈ کے وہ آئٹمز ہوتے ہیں جو پچھلی بار حاصل کرتے وقت موجود نہیں تھے۔
@@ -3435,6 +3443,7 @@ Downloads:
     Audio Format: آڈیو - {format}
     Subtitles Format: سب ٹائٹلز - {format}
   Remove File Failed: ڈاؤن لوڈ کی گئی فائل ہٹائی نہیں جا سکی۔
+  Removed Listened Episode: '"{title}" سننے کے بعد اس کا ڈاؤن لوڈ ہٹا دیا گیا'
 Theme Discovery:
   Discover Themes: تھیمز دریافت کریں
   Refresh: ریفریش کریں

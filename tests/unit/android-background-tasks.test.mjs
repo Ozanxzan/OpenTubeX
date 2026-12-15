@@ -23,7 +23,7 @@ const [{ runAndroidBackgroundTasks }] = await importWithStubs([sourceUrl('src/re
     syncsOnlyBeforeAndroidNotifications: false,
   },
   [sourceUrl('src/renderer/helpers/commentReplyNotifications.js')]: { checkCommentRepliesInBackground: () => checkReplies() },
-  [sourceUrl('src/renderer/helpers/platformFeed.js')]: { checkTwitchLiveInBackground: async () => calls.push('twitch') },
+  [sourceUrl('src/renderer/helpers/twitchLiveNotifications.js')]: { checkTwitchLiveInBackground: async () => calls.push('twitch') },
   [sourceUrl('src/renderer/helpers/androidStorage.js')]: { handleRestoredAndroidAppData: async () => calls.push('restore check') },
   [sourceUrl('src/renderer/helpers/androidNotificationSuppressions.js')]: {
     suppressWatchedAndroidNotifications: async () => calls.push('suppress watched'),
@@ -243,8 +243,9 @@ let helpersImport
 /** The notification helpers on Android, imported once as the module stays cached. */
 function importHelpers() {
   helpersImport ??= (async () => {
-    const { IS_CAPACITOR, IS_IOS } = process.env
+    const { IS_CAPACITOR, IS_IOS, IS_ANDROID } = process.env
     process.env.IS_CAPACITOR = 'true'
+    process.env.IS_ANDROID = 'true'
     delete process.env.IS_IOS
     globalThis.window ??= /** @type {any} */ ({})
     try {
@@ -257,6 +258,8 @@ function importHelpers() {
       if (IS_CAPACITOR === undefined) delete process.env.IS_CAPACITOR
       else process.env.IS_CAPACITOR = IS_CAPACITOR
       if (IS_IOS !== undefined) process.env.IS_IOS = IS_IOS
+      if (IS_ANDROID === undefined) delete process.env.IS_ANDROID
+      else process.env.IS_ANDROID = IS_ANDROID
     }
   })()
   return helpersImport

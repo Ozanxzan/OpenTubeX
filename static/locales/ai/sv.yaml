@@ -230,10 +230,7 @@ Subscriptions:
     Hide Channel: "Dölj fel från {channel}"
     Channel Hidden: "Fel från {channel} är dolda. Du kan visa dem igen i kanalens prenumerationsinställningar. Klicka för att ångra."
   Cache Load Error: Dina sparade prenumerationsflöden kunde inte läsas in.
-  New video from {channel}: Ny video från {channel}
-  New short from {channel}: Ny Short från {channel}
   '{channel} is live': "{channel} sänder live"
-  New post from {channel}: Nytt inlägg från {channel}
   Mark As Unseen: Markera som osedd
   Copy Error Details: "Kopiera tekniska detaljer"
   Never show {type} from this channel in feeds again: Visa aldrig {type} från den här kanalen i flöden igen
@@ -302,6 +299,9 @@ Subscriptions:
     Selected Count: '{count} vald | {count} valda'
     Select Feed: Välj {feed}
     Rename Feed: Byt namn på {feed}
+    Notify About New Items: 'Meddela om nya objekt från {feed}'
+    Item Notifications On: 'Du får aviseringar om nya objekt från {feed} när dina RSS-flöden uppdateras'
+    Item Notifications Off: 'Du får inte längre aviseringar om nya objekt från {feed}'
     Feed Name: Flödesnamn
     Feeds Removed: 1 flöde togs bort. | {count} flöden togs bort.
     Sort By:
@@ -412,6 +412,8 @@ User Playlists:
     Loading videos from {playlistName}: 'Läser in videor från {playlistName}'
     Adding missing videos to {playlistName}: 'Lägger till saknade videor i {playlistName}'
     Checking {playlistName} for unavailable videos: 'Söker efter otillgängliga videor i {playlistName} ({checked}/{total})'
+  YouTube Playlists Only Take YouTube Videos: YouTube-spellistor tar bara YouTube-videor
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} är en YouTube-spellista, som bara tar YouTube-videor"
 History:
   From Date: 'Från'
   To Date: 'Till'
@@ -1301,6 +1303,7 @@ Settings:
       Download Automatically Only: Ladda ner automatiskt endast
       On Unmetered Networks: På obegränsade nätverk
       While Charging: Under laddning
+    Remove Listened Episodes: Ta bort avsnittsnedladdningar efter lyssning
   Thumbnail Saving:
     Thumbnail Saving: Miniatyrbilder
     Enable: Aktivera sparande av miniatyrbilder
@@ -2606,6 +2609,7 @@ Video:
   Video Title Unavailable: Videotiteln är inte tillgänglig
   Hide Video: Dölj videon
   Unhide Video: Visa videon igen
+  Up Next Filters Hide All: Dina filter döljer alla rekommenderade videor.
 Playlist:
   Jump to Current Video: "Gå till aktuell video"
   Sort Loading Progress: "Läser in videor för sortering: {loaded} av {total}"
@@ -2659,6 +2663,7 @@ Share:
   Share Link: "Dela länk"
   Share failed: "Kunde inte dela länken"
   Timestamp Link Copied: Länken med tidsstämpeln har kopierats till urklipp
+  No Media Link: Den delade texten innehåller ingen länk till en video eller ett avsnitt som kan sparas.
 Context Menu:
   Opened in a Background Tab: "Öppnat i en bakgrundsflik"
   Open in a Background Tab: "Öppna i en flik i bakgrunden"
@@ -2887,7 +2892,7 @@ Tooltips:
       Automatiskt spelar de flesta videor via YouTubes visionOS-klient, som startar snabbare och stöder automatisk kvalitet. Direktsändningar och videor som den inte kan spela upp använder SABR.
       Endast SABR använder alltid YouTubes webbklient, som startar långsammare och saknar automatisk kvalitet.
     Title Lines: "Kortar video- och spellisttitlar i listor och rutnät till valt antal rader med en ellips, för mer enhetliga kort. Håll pekaren över en titel för att se hela."
-    Switch to New Tabs: "”Öppna i ny flik” växlar till den nya fliken i stället för att öppna den i bakgrunden. Ett mittenklick på en länk öppnar den fortfarande i bakgrunden."
+    Switch to New Tabs: "”Öppna i ny flik” och {modifier}+klick på en länk växlar till den nya fliken i stället för att öppna den i bakgrunden. Ett mittenklick på en länk öppnar den fortfarande i bakgrunden."
     Close Window With Last Tab: 'När detta är av öppnar stängning av den sista fliken en ny flik i stället, så att fönstret förblir öppet tills du stänger det.'
     Preferred Video Codec: |
       Automatiskt föredrar kodekar som din enhet kan avkoda med hårdvara.
@@ -2967,6 +2972,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Extra kommandoradsargument som skickas till yt-dlp vid varje nedladdning, exempelvis --cookies-from-browser firefox.
     Concurrent Downloads: Det högsta antalet yt-dlp-jobb som får köras samtidigt.
     Bandwidth Limit: Begränsar köns sammanlagda överföringshastighet genom att dela gränsen mellan samtidiga jobb. Ange 0 för obegränsad hastighet.
+    Remove Listened Episodes: Raderar nedladdningen av ett RSS- eller poddavsnitt när det räknas som sett, när du når gränsen för sett eller markerar det som sett. Ett avsnitt som spelas raderas när du lämnar det. Andra nedladdningar finns kvar.
+    Remove Listened Episodes To Trash: Flyttar nedladdningen av ett RSS- eller poddavsnitt till papperskorgen när det räknas som sett, när du når gränsen för sett eller markerar det som sett. Ett avsnitt som spelas flyttas när du lämnar det. Andra nedladdningar finns kvar.
   External Software Settings:
     yt-dlp Source: OpenTubeX kan antingen använda yt-dlp som är installerat på systemet eller ladda ned och hantera en egen kopia som lagras i mappen för användardata.
     yt-dlp Channel: Välj vilken utgivningskanal för yt-dlp som OpenTubeX ska ladda ned och hantera. Stabil rekommenderas för de flesta användare.
@@ -2998,7 +3005,7 @@ Tooltips:
     Hide Videos: Videor som du döljer via deras meny visas inte i sökresultat, Populärt just nu, Mest populärt och rekommendationer. Historik, dina spellistor och kanalsidor visar dem fortfarande.
   Subscription Settings:
     Pin Header While Scrolling: "Håller flikarna och grupperna på sidan Prenumerationer högst upp medan du rullar. På telefoner döljs de när du rullar nedåt."
-    Refresh These Feeds Together: "När du uppdaterar ett av de markerade flödena uppdateras de andra markerade flödena direkt efteråt. Automatiska uppdateringar följer fortfarande varje flödes eget intervall."
+    Refresh These Feeds Together: "När du uppdaterar ett av de markerade flödena uppdateras även de andra markerade flödena: YouTube-flöden ett i taget, RSS-flöden och andra plattformar samtidigt. Automatiska uppdateringar följer fortfarande varje flödes eget intervall."
     Show in New Content Feed: "Fliken Nytt och avsnittet Nytt sedan senaste besöket på startsidan visar bara de markerade innehållstyperna."
     Fetch Feed on Startup: När funktionen är aktiverad hämtar OpenTubeX automatiskt ditt prenumerationsflöde vid start och när ett nytt fönster öppnas.
     Show New Content Feed: Visar en flik med namnet Nytt som innehåller poster i prenumerationsflödet som inte fanns vid föregående hämtning.
@@ -3283,6 +3290,7 @@ Downloads:
   Waiting for Unmetered Network: "Väntar på ett obegränsat nätverk"
   Waiting for Charging: "Väntar på en laddare"
   Remove File Failed: Det gick inte att ta bort den nedladdade filen.
+  Removed Listened Episode: Nedladdningen av ”{title}” togs bort efter att du lyssnat på det
 Channels:
   Load More Channels: "Läs in fler kanaler"
   Activity: Aktivitet
@@ -3387,6 +3395,7 @@ Form Inputs:
 Search Filters:
   Possible Age Restriction Hint: "YouTube kan ha åldersbegränsat den här sökfrågan."
   Cookie Search Failed: "Sökning med de konfigurerade kakorna misslyckades."
+  Account Search Failed: "Sökning med ditt YouTube-konto misslyckades."
   Showing results for: "Visar resultat för {query}"
   Search instead for: "Sök i stället efter {query}"
   Including results for: "Inklusive resultat för {query}"

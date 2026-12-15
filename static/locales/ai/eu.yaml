@@ -230,10 +230,7 @@ Subscriptions:
     Hide Channel: "Ezkutatu {channel} kanalaren erroreak"
     Channel Hidden: "{channel} kanalaren erroreak ezkutatu dira. Kanalaren harpidetza-ezarpenetan berriro erakuts ditzakezu. Egin klik desegiteko."
   Cache Load Error: Ezin izan dira gordetako harpidetza-jarioak kargatu.
-  New video from {channel}: "{channel} kanalaren bideo berria"
-  New short from {channel}: "{channel} kanalaren labur berria"
   '{channel} is live': "{channel} zuzenean dago"
-  New post from {channel}: "{channel} kanalaren argitalpen berria"
   Mark As Unseen: Markatu ikusi gabeko gisa
   Copy Error Details: "Kopiatu xehetasun teknikoak"
   Never show {type} from this channel in feeds again: Ez erakutsi berriro kanal honetako {type} jarioetan
@@ -302,6 +299,9 @@ Subscriptions:
     Selected Count: '{count} hautatuta | {count} hautatuta'
     Select Feed: Hautatu {feed}
     Rename Feed: Aldatu {feed} izena
+    Notify About New Items: 'Jakinarazi {feed} jarioko elementu berriei buruz'
+    Item Notifications On: '{feed} jarioko elementu berrien jakinarazpenak jasoko dituzu zure RSS jarioak freskatzen direnean'
+    Item Notifications Off: 'Ez duzu gehiago {feed} jarioko elementu berrien jakinarazpenik jasoko'
     Feed Name: Jarioaren izena
     Feeds Removed: Jario 1 kendu da. | {count} jario kendu dira.
     Sort By:
@@ -412,6 +412,8 @@ User Playlists:
   Delete YouTube Playlist Confirmation: "Erreprodukzio-zerrenda hau hemen eta YouTube-n ezabatu? Hau ezin da desegin."
   CreatePlaylistPrompt:
     Create on YouTube: "Sortu YouTube-n ere"
+  YouTube Playlists Only Take YouTube Videos: YouTubeko erreprodukzio-zerrendek YouTubeko bideoak soilik onartzen dituzte
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} YouTubeko erreprodukzio-zerrenda bat da, eta YouTubeko bideoak soilik onartzen ditu"
 History:
   From Date: 'Hasiera'
   To Date: 'Amaiera'
@@ -1301,6 +1303,7 @@ Settings:
       Download Automatically Only: Deskargatu automatikoki soilik
       On Unmetered Networks: Neurtu gabeko sareetan
       While Charging: Kargatzen ari denean
+    Remove Listened Episodes: Kendu atalen deskargak entzun ondoren
   Thumbnail Saving:
     Thumbnail Saving: Miniaturak
     Enable: Gaitu miniaturak gordetzea
@@ -2615,6 +2618,7 @@ Video:
   Video Title Unavailable: Bideoaren izenburua ez dago erabilgarri
   Hide Video: Ezkutatu bideoa
   Unhide Video: Erakutsi bideoa
+  Up Next Filters Hide All: Zure iragazkiek gomendatutako bideo guztiak ezkutatzen dituzte.
 Playlist:
   Jump to Current Video: "Joan uneko bideora"
   Sort Loading Progress: "Ordenatzeko bideoak kargatzen: {loaded}/{total}"
@@ -2668,6 +2672,7 @@ Share:
   Share Link: "Partekatu esteka"
   Share failed: "Ezin izan da esteka partekatu"
   Timestamp Link Copied: Denbora-markaren esteka arbelean kopiatu da
+  No Media Link: Partekatutako testuak ez du gorde daitekeen bideo edo atal baterako estekarik.
 Context Menu:
   Opened in a Background Tab: "Atzeko planoko fitxa batean irekita"
   Open in a Background Tab: "Ireki atzeko planoko fitxa batean"
@@ -2896,7 +2901,7 @@ Tooltips:
       Automatikoak bideo gehienak YouTuberen visionOS bezeroaren bidez erreproduzitzen ditu; azkarrago hasten da eta kalitate automatikoa onartzen du. Zuzeneko emanaldiek eta erreproduzitu ezin dituen bideoek SABR erabiltzen dute.
       SABR soilik aukerak beti YouTuberen web bezeroa erabiltzen du; motelago hasten da eta ez du kalitate automatikorik.
     Title Lines: "Zerrenda eta saretetako bideo eta erreprodukzio-zerrenden izenburuak aukeratutako lerro kopurura laburtzen ditu eten-puntuekin, txartelak uniformeagoak izan daitezen. Pasatu kurtsorea izenburu baten gainetik osorik ikusteko."
-    Switch to New Tabs: "«Ireki fitxa berri batean» aukerak fitxa berrira aldatzen du, atzeko planoan ireki beharrean. Esteka batean erdiko botoiarekin klik eginez gero, atzeko planoan irekitzen da oraindik."
+    Switch to New Tabs: "«Ireki fitxa berri batean» aukerak eta esteka batean {modifier}+klik egiteak fitxa berrira aldatzen dute, atzeko planoan ireki beharrean. Esteka batean erdiko botoiarekin klik eginez gero, atzeko planoan irekitzen da oraindik."
     Close Window With Last Tab: 'Desaktibatuta dagoenean, azken fitxa itxiz gero fitxa berri bat irekitzen da, eta leihoak irekita jarraitzen du zuk itxi arte.'
     Preferred Video Codec: |
       Modu automatikoak zure gailuak hardware bidez deskodetu ditzakeen kodekak hobesten ditu.
@@ -2976,6 +2981,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Deskarga bakoitzean yt-dlp-ri emandako komando-lerroko argumentu gehigarriak; adibidez, --cookies-from-browser firefox.
     Concurrent Downloads: Aldi berean exekuta daitezkeen yt-dlp lanen gehieneko kopurua.
     Bandwidth Limit: Ilararen transferentzia-tasa bateratua mugatzen du balio hau aldibereko lanen artean zatituta. Idatzi 0 mugarik ez ezartzeko.
+    Remove Listened Episodes: RSS edo podcast atal baten deskarga ezabatzen du ikusitzat jotzen denean, ikusteko atalasera iristen zarenean edo ikusitzat markatzen duzunean. Erreproduzitzen ari den atala ezabatu egiten da hura uzten duzunean. Beste deskargak mantentzen dira.
+    Remove Listened Episodes To Trash: RSS edo podcast atal baten deskarga zakarrontzira eramaten du ikusitzat jotzen denean, ikusteko atalasera iristen zarenean edo ikusitzat markatzen duzunean. Erreproduzitzen ari den atala hura uzten duzunean eramaten da. Beste deskargak mantentzen dira.
   External Software Settings:
     yt-dlp Source: OpenTubeX aplikazioak sisteman instalatutako yt-dlp erabil dezake, edo yt-dlp-ren berezko kopia deskargatu eta kudeatu. Kopia hori erabiltzaile-datuen direktorioan gordetzen da.
     yt-dlp Channel: Hautatu OpenTubeX aplikazioak deskargatu eta kudeatuko duen yt-dlp argitalpen-kanala. Stable kanala gomendatzen da erabiltzaile gehienentzat.
@@ -3007,7 +3014,7 @@ Tooltips:
     Hide Videos: Menutik ezkutatzen dituzun bideoak ez dira agertzen bilaketa-emaitzetan, Joeretan, Ikusienetan eta gomendioetan. Historiak, zure erreprodukzio-zerrendek eta kanalen orriek erakusten jarraitzen dute.
   Subscription Settings:
     Pin Header While Scrolling: "Harpidetzak orriaren fitxak eta taldeak goialdean mantentzen ditu korritzen duzun bitartean. Telefonoetan, behera korritzean ezkutatzen dira."
-    Refresh These Feeds Together: "Markatutako jarioetako bat freskatzean, markatutako beste jarioak berehala freskatzen dira haren ondoren. Freskatze automatikoek jario bakoitzaren tartea jarraitzen dute."
+    Refresh These Feeds Together: "Markatutako jarioetako bat freskatzean, markatutako beste jarioak ere freskatzen dira: YouTube-ko jarioak bata bestearen atzetik, eta RSS jarioak eta beste plataformak aldi berean. Freskatze automatikoek jario bakoitzaren tartea jarraitzen dute."
     Show in New Content Feed: "Berria fitxak eta hasierako Azken bisitatik berria atalak markatutako eduki motak soilik erakusten dituzte."
     Fetch Feed on Startup: Gaituta dagoenean, OpenTubeX aplikazioak harpidetza-jarioa automatikoki eskuratuko du abioan eta leiho berri bat irekitzean.
     Show New Content Feed: Berria fitxa erakusten du, aurreko eskuratzean ez zeuden harpidetza-jarioko elementuekin.
@@ -3292,6 +3299,7 @@ Downloads:
   Waiting for Unmetered Network: "Neurtu gabeko sare baten zain"
   Waiting for Charging: "Kargagailu baten zain"
   Remove File Failed: Ezin izan da deskargatutako fitxategia kendu.
+  Removed Listened Episode: '"{title}" atalaren deskarga kendu da entzun ondoren'
 Channels:
   Load More Channels: "Kargatu kanal gehiago"
   Activity: Jarduera
@@ -3392,6 +3400,7 @@ Form Inputs:
 Search Filters:
   Possible Age Restriction Hint: "Baliteke YouTube-k bilaketa-kontsulta honi adin-murrizketa ezarri izana."
   Cookie Search Failed: "Konfiguratutako cookieekin egindako bilaketak huts egin du."
+  Account Search Failed: "Zure YouTube kontuarekin egindako bilaketak huts egin du."
   Showing results for: "{query} bilaketaren emaitzak erakusten"
   Search instead for: "Bilatu {query} horren ordez"
   Including results for: "{query} bilaketaren emaitzak barne"

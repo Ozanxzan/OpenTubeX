@@ -84,10 +84,7 @@ Subscriptions:
     Hide Channel: "Ukryj błędy kanału {channel}"
     Channel Hidden: "Błędy kanału {channel} są ukryte. Możesz je ponownie wyświetlić w ustawieniach subskrypcji kanału. Kliknij, aby cofnąć."
   Cache Load Error: Nie udało się wczytać zapisanych kanałów subskrypcji.
-  New video from {channel}: Nowy film od {channel}
-  New short from {channel}: Nowy film Short od {channel}
   '{channel} is live': "{channel} nadaje na żywo"
-  New post from {channel}: Nowy wpis od {channel}
   Mark As Unseen: Oznacz jako niewidziane
   Copy Error Details: "Kopiuj szczegóły techniczne"
   Never show {type} from this channel in feeds again: Nigdy więcej nie pokazuj treści typu {type} z tego kanału w strumieniach
@@ -143,6 +140,9 @@ Subscriptions:
     Selected Count: Wybrano {count} | Wybrano {count} | Wybrano {count}
     Select Feed: Wybierz {feed}
     Rename Feed: Zmień nazwę {feed}
+    Notify About New Items: 'Powiadamiaj o nowych elementach z {feed}'
+    Item Notifications On: 'Otrzymasz powiadomienia o nowych elementach z {feed} podczas odświeżania kanałów RSS'
+    Item Notifications Off: 'Nie będziesz już otrzymywać powiadomień o nowych elementach z {feed}'
     Feed Name: Nazwa kanału
     Feeds Removed: Usunięto 1 kanał. | Usunięto {count} kanały. | Usunięto {count} kanałów.
     Sort By:
@@ -245,6 +245,8 @@ User Playlists:
     Loading videos from {playlistName}: 'Wczytywanie filmów z {playlistName}'
     Adding missing videos to {playlistName}: 'Dodawanie brakujących filmów do {playlistName}'
     Checking {playlistName} for unavailable videos: 'Sprawdzanie niedostępnych filmów w {playlistName} ({checked}/{total})'
+  YouTube Playlists Only Take YouTube Videos: Playlisty YouTube przyjmują tylko filmy z YouTube
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} to playlista YouTube, która przyjmuje tylko filmy z YouTube"
 Settings:
   Restart Required: 'Wymagane ponowne uruchomienie'
   Experimental Badge: Eksperymentalne
@@ -845,6 +847,7 @@ Settings:
       While Charging: Podczas ładowania
     Automatic Downloads Save Thumbnails: Zapisuj miniatury
     No Media Download: Nie pobieraj multimediów
+    Remove Listened Episodes: Usuwaj pobrane odcinki po wysłuchaniu
   Thumbnail Saving:
     Thumbnail Saving: Miniatury
     Enable: Włącz zapisywanie miniatur
@@ -1921,6 +1924,7 @@ Video:
   Video Title Unavailable: Tytuł filmu jest niedostępny
   Hide Video: Ukryj film
   Unhide Video: Pokaż film
+  Up Next Filters Hide All: Twoje filtry ukrywają wszystkie polecane filmy.
 Change Format:
   yt-dlp Error Template: "yt-dlp nie mógł dostarczyć strumieni: {error}"
   Local Video File: Lokalny plik filmu
@@ -2107,7 +2111,7 @@ Tooltips:
       Tryb automatyczny odtwarza większość filmów przez klienta visionOS YouTube, który uruchamia się szybciej i obsługuje automatyczną jakość. Transmisje na żywo i filmy, których nie może odtworzyć, używają SABR.
       Tylko SABR zawsze używa klienta internetowego YouTube, który uruchamia się wolniej i nie ma automatycznej jakości.
     Title Lines: "Skraca tytuły filmów i playlist na listach i w siatkach do wybranej liczby wierszy z wielokropkiem, aby karty były bardziej jednolite. Najedź kursorem na tytuł, aby zobaczyć go w całości."
-    Switch to New Tabs: "„Otwórz w nowej karcie” przełącza na nową kartę zamiast otwierać ją w tle. Kliknięcie łącza środkowym przyciskiem nadal otwiera je w tle."
+    Switch to New Tabs: "„Otwórz w nowej karcie” i {modifier}+kliknięcie łącza przełączają na nową kartę zamiast otwierać ją w tle. Kliknięcie łącza środkowym przyciskiem nadal otwiera je w tle."
     Close Window With Last Tab: 'Gdy wyłączone, zamknięcie ostatniej karty otwiera zamiast tego nową kartę, więc okno pozostaje otwarte, dopóki go nie zamkniesz.'
     Preferred Video Codec: |
       Tryb automatyczny preferuje kodeki, które urządzenie może dekodować sprzętowo.
@@ -2167,6 +2171,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Dodatkowe argumenty wiersza poleceń przekazywane do yt-dlp przy każdym pobieraniu, na przykład --cookies-from-browser firefox.
     Concurrent Downloads: Maksymalna liczba zadań yt-dlp wykonywanych jednocześnie.
     Bandwidth Limit: Ogranicza łączną szybkość transferu kolejki, dzieląc limit między równoczesne zadania. Wpisz 0, aby wyłączyć limit.
+    Remove Listened Episodes: Usuwa pobrany odcinek RSS lub podcastu, gdy zostanie uznany za obejrzany, czyli po osiągnięciu progu obejrzenia lub oznaczeniu go jako obejrzany. Odtwarzany odcinek zostanie usunięty po jego opuszczeniu. Pozostałe pobrane pliki zostają.
+    Remove Listened Episodes To Trash: Przenosi pobrany odcinek RSS lub podcastu do kosza, gdy zostanie uznany za obejrzany, czyli po osiągnięciu progu obejrzenia lub oznaczeniu go jako obejrzany. Odtwarzany odcinek zostanie przeniesiony po jego opuszczeniu. Pozostałe pobrane pliki zostają.
   External Software Settings:
     Managed Tool Updates: Wybierz, czy zarządzane narzędzia mają aktualizować się automatycznie, pytać przed aktualizacją czy korzystać tylko z przycisków aktualizacji ręcznej. Brakujące narzędzia nadal będą pobierane, gdy okażą się potrzebne.
     Cookie Source: Wybierz, czy yt-dlp ma odczytywać plik ciasteczek w formacie Netscape, czy ciasteczka z zainstalowanej przeglądarki na potrzeby uwierzytelnionego odtwarzania.
@@ -2193,7 +2199,7 @@ Tooltips:
     Hide Videos: Filmy ukryte z ich menu nie pojawiają się w wynikach wyszukiwania, sekcjach Na czasie i Popularne ani w rekomendacjach. Historia, Twoje playlisty i strony kanałów nadal je pokazują.
   Subscription Settings:
     Pin Header While Scrolling: "Utrzymuje karty i grupy strony Subskrypcje u góry podczas przewijania. Na telefonach ukrywają się podczas przewijania w dół."
-    Refresh These Feeds Together: "Gdy odświeżysz jeden z zaznaczonych kanałów, pozostałe zaznaczone kanały odświeżą się zaraz po nim. Automatyczne odświeżanie nadal działa według interwału każdego kanału."
+    Refresh These Feeds Together: "Gdy odświeżysz jeden z zaznaczonych kanałów, odświeżą się też pozostałe zaznaczone kanały: kanały YouTube po kolei, a kanały RSS i inne platformy jednocześnie. Automatyczne odświeżanie nadal działa według interwału każdego kanału."
     Show in New Content Feed: "Karta Nowe i sekcja Nowe od ostatniej wizyty na stronie głównej pokazują tylko zaznaczone typy treści."
     Show Scheduled Live Streams / Premieres First: Umieszcza nadchodzące transmisje na żywo i premiery na górze kanału subskrypcji. Po wyłączeniu pozostają na pozycji zgodnej z datą ogłoszenia aż do rozpoczęcia. Po wyłączeniu odśwież kanał subskrypcji, aby pobrać daty ogłoszenia istniejących zaplanowanych pozycji.
     Refresh Subscriptions While App Is Closed: "Odświeża kanały w tle. Na komputerze OpenTubeX pozostaje w zasobniku systemowym do zamknięcia programu; na Androidzie o czasie decyduje system."
@@ -2423,6 +2429,7 @@ Downloads:
   Waiting for Unmetered Network: "Oczekiwanie na sieć bez pomiaru użycia danych"
   Waiting for Charging: "Oczekiwanie na ładowarkę"
   Remove File Failed: Nie można usunąć pobranego pliku.
+  Removed Listened Episode: Usunięto pobrany odcinek „{title}” po wysłuchaniu
 Playlist:
   Jump to Current Video: "Przejdź do bieżącego filmu"
   Sort Loading Progress: "Wczytywanie filmów do sortowania: {loaded} z {total}"
@@ -2468,6 +2475,7 @@ Share:
   Playlist Not Found: Utwórz playlistę, na której będą zapisywane udostępnione filmy.
   Share Link: "Udostępnij link"
   Share failed: "Nie udało się udostępnić linku"
+  No Media Link: Udostępniony tekst nie zawiera linku do filmu ani odcinka, który można zapisać.
 Theme Discovery:
   Discover Themes: "Odkryj motywy"
   Refresh: "Odśwież"
@@ -2631,6 +2639,7 @@ Form Inputs:
 Search Filters:
   Possible Age Restriction Hint: "YouTube mógł nałożyć ograniczenie wiekowe na to zapytanie wyszukiwania."
   Cookie Search Failed: "Wyszukiwanie z użyciem skonfigurowanych plików cookie nie powiodło się."
+  Account Search Failed: "Wyszukiwanie za pomocą Twojego konta YouTube nie powiodło się."
   Showing results for: "Wyświetlane są wyniki dla {query}"
   Search instead for: "Zamiast tego wyszukaj {query}"
   Including results for: "Uwzględniono wyniki dla {query}"
@@ -2865,12 +2874,6 @@ YouTube Account:
   "{author} hearted your comment": "{author} daje serduszko Twojemu komentarzowi"
   Your comment got {count} likes: "Twój komentarz otrzymał {count} polubienie | Twój komentarz otrzymał {count} polubienia | Twój komentarz otrzymał {count} polubień"
 App Menu:
-  About App: O programie {appName}
-  Services: Usługi
-  Hide App: Ukryj {appName}
-  Hide Others: Ukryj pozostałe
-  Show All: Pokaż wszystkie
-  Quit App: Zakończ {appName}
   Reopen Closed Window: Otwórz ponownie zamknięte okno
   Paste and Match Style: Wklej i dopasuj styl
   View: Widok
@@ -3073,14 +3076,6 @@ Emote Picker:
   Frequently Used: "Często używane"
 Hashtag:
   Load Error: Nie udało się wczytać filmów z tym hashtagiem.
-Date Picker:
-  Choose Month: Wybierz miesiąc i rok
-  Previous Month: Poprzedni miesiąc
-  Next Month: Następny miesiąc
-  Previous Year: Poprzedni rok
-  Next Year: Następny rok
-  Today: Dzisiaj
-  Clear: Wyczyść
 Restart Confirmation:
   Title: 'Uruchomić ponownie OpenTubeX?'
   Message: 'Pobieranie wciąż trwa. Mimo to uruchomić ponownie OpenTubeX? | Trwające pobierania: {count}. Mimo to uruchomić ponownie OpenTubeX? | Trwające pobierania: {count}. Mimo to uruchomić ponownie OpenTubeX?'

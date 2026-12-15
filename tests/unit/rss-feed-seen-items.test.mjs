@@ -9,6 +9,7 @@ import * as rssSeenItems from '../../src/renderer/helpers/rssFeedSeenItems.js'
 import * as seenMarks from '../../src/seenMarks.js'
 import { seenMarksState, withSeenMarkChanges } from '../../src/renderer/helpers/seenMarksState.js'
 import { memoryDatastore } from '../helpers/memory-datastore.mjs'
+import { createSerialQueue } from '../../src/serialQueue.js'
 
 const {
   MAX_RSS_FEED_SEEN_ITEMS,
@@ -26,7 +27,7 @@ async function settingsDatabase() {
   const source = await readFile(new URL('../../src/datastores/handlers/base.js', import.meta.url), 'utf8')
   const db = { settings: memoryDatastore('settings') }
   const Settings = vm.runInNewContext(source.slice(source.indexOf('class Settings {'), source.indexOf('\nclass History {')) +
-    '\nSettings', { db, ...rssSeenItems, ...seenMarks, ...secretSettings, getSecretCipher, migrateStoredSettings })
+    '\nSettings', { db, createSerialQueue, ...rssSeenItems, ...seenMarks, ...secretSettings, getSecretCipher, migrateStoredSettings })
   return { db, Settings }
 }
 
@@ -196,4 +197,44 @@ test('merges parse the saved list once, report only their changes and evict like
   assert.equal(saved.length, MAX_RSS_FEED_SEEN_ITEMS)
   assert.deepEqual(mergeRssFeedSeenItems(shown, []), saved)
   assert.equal(toRssFeedSeenMarks(seenMarksState(RSS_FEED_SEEN_ITEM_MARKS, saved)).get('feed\n00005'), false)
+})
+
+test('the marks make items new or not new, and leave the feed as it is without changes', () => {
+  const { applySeenMarks } = rssSeenItems
+  const keyOf = item => `feed\n${item.id}`
+  const items = [{ id: 'seen', isNew: true }, { id: 'unseen' }, { id: 'unmarked', isNew: true }, { id: 'old', isNew: false }]
+  const marks = toRssFeedSeenMarks(seenMarksState(RSS_FEED_SEEN_ITEM_MARKS, [
+    { key: 'feed\nseen', seenAt: 2 },
+    { key: 'feed\nunseen', seenAt: 1, unseenAt: 2 },
+    { key: 'feed\nold', seenAt: 2 },
+  ]))
+  const marked = applySeenMarks(items, marks, keyOf)
+  assert.deepEqual(marked, [{ id: 'seen' }, { id: 'unseen', isNew: true }, { id: 'unmarked', isNew: true }, { id: 'old', isNew: false }])
+  assert.equal(marked[2], items[2])
+  assert.equal(marked[3], items[3])
+  // Marks that are applied already change nothing, so the feed isn't saved again
+  assert.equal(applySeenMarks(marked, marks, keyOf), marked)
+  assert.equal(applySeenMarks(items, new Map(), keyOf), items)
+})
+
+test('marking items changes only the shown ones whose state differs', () => {
+  const { getChangedSeenKeys } = rssSeenItems
+  const keyOf = item => item.id
+  const shown = [{ id: 'a', isNew: true }, { id: 'b' }, { id: 'c', isNew: true }]
+  const marked = [{ id: 'a' }, { id: 'b' }, { id: 'gone' }]
+  assert.deepEqual(getChangedSeenKeys(marked, shown, true, keyOf), ['a'])
+  // An unseen mark also outlasts an older seen mark from another device
+  assert.deepEqual(getChangedSeenKeys(marked, shown, false, keyOf), ['a', 'b'])
+})
+
+test('an unseen mark unwatches the items it is later than', () => {
+  const { unwatchMarkedUnseen } = rssSeenItems
+  const unwatched = []
+  unwatchMarkedUnseen(
+    [{ id: 'a', url: 'https://a.example.test/' }, { id: 'b', url: 'https://b.example.test/' }, { id: 'c', url: 'https://c.example.test/' }],
+    parseRssFeedSeenItems([{ key: 'a', seenAt: 1, unseenAt: 5 }, { key: 'b', seenAt: 5, unseenAt: 1 }]),
+    item => item.id,
+    (url, unseenAt) => unwatched.push([url, unseenAt])
+  )
+  assert.deepEqual(unwatched, [['https://a.example.test/', 5]])
 })

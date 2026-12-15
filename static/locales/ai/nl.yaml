@@ -230,10 +230,7 @@ Subscriptions:
     Hide Channel: "Fouten van {channel} verbergen"
     Channel Hidden: "Fouten van {channel} zijn verborgen. Je kunt ze opnieuw tonen in de abonnementsinstellingen van het kanaal. Klik om ongedaan te maken."
   Cache Load Error: Je opgeslagen abonnementsfeeds konden niet worden geladen.
-  New video from {channel}: Nieuwe video van {channel}
-  New short from {channel}: Nieuwe Short van {channel}
   '{channel} is live': "{channel} is live"
-  New post from {channel}: Nieuwe post van {channel}
   Mark As Unseen: Markeren als ongezien
   Copy Error Details: "Technische details kopiëren"
   Never show {type} from this channel in feeds again: Nooit meer {type} van dit kanaal in feeds tonen
@@ -304,6 +301,9 @@ Subscriptions:
     Selected Count: '{count} geselecteerd | {count} geselecteerd'
     Select Feed: '{feed} selecteren'
     Rename Feed: '{feed} hernoemen'
+    Notify About New Items: 'Melden bij nieuwe items van {feed}'
+    Item Notifications On: 'Je krijgt een melding over nieuwe items van {feed} wanneer je RSS-feeds worden vernieuwd'
+    Item Notifications Off: 'Je krijgt geen meldingen meer over nieuwe items van {feed}'
     Feed Name: Feednaam
     Feeds Removed: 1 feed verwijderd. | {count} feeds verwijderd.
     Sort By:
@@ -417,6 +417,8 @@ User Playlists:
   Delete YouTube Playlist Confirmation: "Deze afspeellijst hier en op YouTube verwijderen? Dit kan niet ongedaan worden gemaakt."
   CreatePlaylistPrompt:
     Create on YouTube: "Ook op YouTube aanmaken"
+  YouTube Playlists Only Take YouTube Videos: YouTube-afspeellijsten nemen alleen YouTube-video's op
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} is een YouTube-afspeellijst, die alleen YouTube-video's opneemt"
 History:
   From Date: 'Van'
   To Date: 'Tot'
@@ -1316,6 +1318,7 @@ Settings:
       Download Automatically Only: Alleen automatisch downloaden
       On Unmetered Networks: Op netwerken zonder datalimiet
       While Charging: Tijdens opladen
+    Remove Listened Episodes: Afleveringsdownloads na het luisteren verwijderen
   Thumbnail Saving:
     Thumbnail Saving: Miniaturen
     Enable: Miniaturen opslaan inschakelen
@@ -2671,6 +2674,7 @@ Video:
   Video Title Unavailable: Videotitel niet beschikbaar
   Hide Video: Video verbergen
   Unhide Video: Video tonen
+  Up Next Filters Hide All: Je filters verbergen alle aanbevolen video's.
 Playlist:
   Jump to Current Video: "Naar huidige video springen"
   Sort Loading Progress: "Video’s laden om te sorteren: {loaded} van {total}"
@@ -2725,6 +2729,7 @@ Share:
   Share Link: "Link delen"
   Share failed: "Kan de link niet delen"
   Timestamp Link Copied: Link met tijdsaanduiding naar klembord gekopieerd
+  No Media Link: De gedeelde tekst bevat geen link naar een video of aflevering die kan worden opgeslagen.
 Context Menu:
   Opened in a Background Tab: "Geopend in een tabblad op de achtergrond"
   Open in a Background Tab: "Openen in een tabblad op de achtergrond"
@@ -2954,7 +2959,7 @@ Tooltips:
       Automatisch speelt de meeste video's af via de visionOS-client van YouTube, die sneller start en automatische kwaliteit ondersteunt. Livestreams en video's die hij niet kan afspelen, gebruiken SABR.
       Alleen SABR gebruikt altijd de webclient van YouTube, die langzamer start en geen automatische kwaliteit heeft.
     Title Lines: "Kort titels van video's en afspeellijsten in lijsten en rasters in tot het gekozen aantal regels met een beletselteken, voor gelijkmatigere kaarten. Beweeg de muis over een titel om deze volledig te zien."
-    Switch to New Tabs: "‘Openen in nieuw tabblad’ schakelt over naar het nieuwe tabblad in plaats van het op de achtergrond te openen. Met de middelste muisknop op een link klikken opent deze nog steeds op de achtergrond."
+    Switch to New Tabs: "‘Openen in nieuw tabblad’ en {modifier}+klikken op een link schakelen over naar het nieuwe tabblad in plaats van het op de achtergrond te openen. Met de middelste muisknop op een link klikken opent deze nog steeds op de achtergrond."
     Close Window With Last Tab: 'Indien uitgeschakeld, opent het sluiten van het laatste tabblad in plaats daarvan een nieuw tabblad, zodat het venster open blijft totdat je het sluit.'
     Preferred Video Codec: |
       Automatisch geeft de voorkeur aan codecs die je apparaat met hardware kan decoderen.
@@ -3034,6 +3039,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Aanvullende opdrachtregelargumenten die bij elke download aan yt-dlp worden doorgegeven, bijvoorbeeld --cookies-from-browser firefox.
     Concurrent Downloads: Het maximale aantal yt-dlp-taken dat tegelijk mag worden uitgevoerd.
     Bandwidth Limit: Beperkt de totale overdrachtssnelheid van de wachtrij door deze limiet over gelijktijdige taken te verdelen. Voer 0 in voor geen limiet.
+    Remove Listened Episodes: Verwijdert de download van een RSS- of podcastaflevering zodra die als bekeken telt, wanneer je de drempel voor bekeken bereikt of hem als bekeken markeert. Een aflevering die wordt afgespeeld, wordt verwijderd zodra je hem verlaat. Andere downloads blijven.
+    Remove Listened Episodes To Trash: Verplaatst de download van een RSS- of podcastaflevering naar de prullenbak zodra die als bekeken telt, wanneer je de drempel voor bekeken bereikt of hem als bekeken markeert. Een aflevering die wordt afgespeeld, wordt verplaatst zodra je hem verlaat. Andere downloads blijven.
   External Software Settings:
     yt-dlp Source: OpenTubeX kan de yt-dlp-installatie op je systeem gebruiken of een eigen exemplaar van yt-dlp downloaden en beheren. Dit exemplaar wordt in de map met gebruikersgegevens bewaard.
     yt-dlp Channel: Selecteer welk releasekanaal van yt-dlp OpenTubeX downloadt en beheert. Stable wordt voor de meeste gebruikers aanbevolen.
@@ -3065,7 +3072,7 @@ Tooltips:
     Hide Videos: Video’s die je via hun menu verbergt, verschijnen niet in zoekresultaten, trending, populairste en aanbevelingen. De geschiedenis, je afspeellijsten en kanaalpagina’s tonen ze nog wel.
   Subscription Settings:
     Pin Header While Scrolling: "Houdt de tabbladen en groepen van de pagina Abonnementen bovenaan terwijl je scrolt. Op telefoons verdwijnen ze als je omlaag scrolt."
-    Refresh These Feeds Together: "Wanneer je een van de aangevinkte feeds vernieuwt, worden de andere aangevinkte feeds direct daarna vernieuwd. Automatische vernieuwingen volgen nog steeds het eigen interval van elke feed."
+    Refresh These Feeds Together: "Wanneer je een van de aangevinkte feeds vernieuwt, worden de andere aangevinkte feeds ook vernieuwd: YouTube-feeds na elkaar, RSS-feeds en andere platforms tegelijk. Automatische vernieuwingen volgen nog steeds het eigen interval van elke feed."
     Show in New Content Feed: "Het tabblad Nieuw en het onderdeel Nieuw sinds je laatste bezoek op de startpagina tonen alleen de aangevinkte soorten inhoud."
     Fetch Feed on Startup: Als dit is ingeschakeld, haalt OpenTubeX je abonnementsfeed automatisch op bij het opstarten en wanneer een nieuw venster wordt geopend.
     Show New Content Feed: Toont een tabblad Nieuw met items uit de abonnementsfeed die bij de vorige ophaalactie nog niet aanwezig waren.
@@ -3354,6 +3361,7 @@ Downloads:
   Waiting for Unmetered Network: "Wachten op een netwerk zonder datalimiet"
   Waiting for Charging: "Wachten op een oplader"
   Remove File Failed: Kan het gedownloade bestand niet verwijderen.
+  Removed Listened Episode: Download van ‘{title}’ verwijderd nadat je ernaar hebt geluisterd
 Channels:
   Load More Channels: "Meer kanalen laden"
   Activity: Activiteit
@@ -3460,6 +3468,7 @@ Form Inputs:
 Search Filters:
   Possible Age Restriction Hint: "YouTube heeft mogelijk een leeftijdsbeperking ingesteld voor deze zoekopdracht."
   Cookie Search Failed: "Zoeken met de ingestelde cookies is mislukt."
+  Account Search Failed: "Zoeken met je YouTube-account is mislukt."
   Showing results for: "Resultaten voor {query} worden weergegeven"
   Search instead for: "In plaats daarvan zoeken naar {query}"
   Including results for: "Inclusief resultaten voor {query}"

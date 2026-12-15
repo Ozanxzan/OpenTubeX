@@ -230,10 +230,7 @@ Subscriptions:
     Hide Channel: "Ẩn lỗi của {channel}"
     Channel Hidden: "Đã ẩn lỗi của {channel}. Bạn có thể hiển thị lại trong cài đặt đăng ký của kênh. Nhấp để hoàn tác."
   Cache Load Error: Không thể tải các nguồn cấp dữ liệu kênh đăng ký đã lưu của bạn.
-  New video from {channel}: Video mới từ {channel}
-  New short from {channel}: Shorts mới từ {channel}
   '{channel} is live': "{channel} đang phát trực tiếp"
-  New post from {channel}: Bài đăng mới từ {channel}
   Mark As Unseen: Đánh dấu là chưa xem
   Copy Error Details: "Sao chép chi tiết kỹ thuật"
   Never show {type} from this channel in feeds again: Không bao giờ hiển thị {type} từ kênh này trong bảng tin nữa
@@ -302,6 +299,9 @@ Subscriptions:
     Selected Count: Đã chọn {count}
     Select Feed: Chọn {feed}
     Rename Feed: Đổi tên {feed}
+    Notify About New Items: 'Thông báo về mục mới từ {feed}'
+    Item Notifications On: 'Bạn sẽ được thông báo về các mục mới từ {feed} khi nguồn cấp RSS của bạn được làm mới'
+    Item Notifications Off: 'Bạn sẽ không còn được thông báo về các mục mới từ {feed}'
     Feed Name: Tên nguồn cấp
     Feeds Removed: Đã xóa {count} nguồn cấp.
     Sort By:
@@ -412,6 +412,8 @@ User Playlists:
     Loading videos from {playlistName}: 'Đang tải video từ {playlistName}'
     Adding missing videos to {playlistName}: 'Đang thêm video còn thiếu vào {playlistName}'
     Checking {playlistName} for unavailable videos: 'Đang kiểm tra video không khả dụng trong {playlistName} ({checked}/{total})'
+  YouTube Playlists Only Take YouTube Videos: Danh sách phát YouTube chỉ nhận video YouTube
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} là danh sách phát YouTube, chỉ nhận video YouTube"
 History:
   From Date: 'Từ'
   To Date: 'Đến'
@@ -1301,6 +1303,7 @@ Settings:
       Download Automatically Only: Chỉ tự động tải xuống
       On Unmetered Networks: Trên mạng không đo lưu lượng
       While Charging: Khi đang sạc
+    Remove Listened Episodes: Xóa bản tải xuống của tập sau khi nghe
   Thumbnail Saving:
     Thumbnail Saving: Hình thu nhỏ
     Enable: Bật lưu hình thu nhỏ
@@ -2620,6 +2623,7 @@ Video:
   Video Title Unavailable: Không có tiêu đề video
   Hide Video: Ẩn video này
   Unhide Video: Hiển thị video này
+  Up Next Filters Hide All: Bộ lọc của bạn đang ẩn mọi video được đề xuất.
 Playlist:
   Jump to Current Video: "Chuyển đến video hiện tại"
   Sort Loading Progress: "Đang tải video để sắp xếp: {loaded}/{total}"
@@ -2674,6 +2678,7 @@ Share:
   Share Link: "Chia sẻ liên kết"
   Share failed: "Không thể chia sẻ liên kết"
   Timestamp Link Copied: Đã sao chép liên kết có mốc thời gian vào bảng nhớ tạm
+  No Media Link: Văn bản được chia sẻ không chứa liên kết tới video hoặc tập có thể lưu.
 Context Menu:
   Opened in a Background Tab: "Đã mở trong thẻ nền"
   Open in a Background Tab: "Mở trong thẻ nền"
@@ -2903,7 +2908,7 @@ Tooltips:
       Tự động phát hầu hết video qua ứng dụng khách visionOS của YouTube, khởi động nhanh hơn và hỗ trợ chất lượng tự động. Các buổi phát trực tiếp và video mà nó không phát được sẽ dùng SABR.
       Chỉ SABR luôn dùng ứng dụng khách web của YouTube, khởi động chậm hơn và không có chất lượng tự động.
     Title Lines: "Rút gọn tiêu đề video và danh sách phát trong danh sách và lưới theo số dòng đã chọn kèm dấu chấm lửng, để các thẻ đồng đều hơn. Di chuột lên tiêu đề để xem đầy đủ."
-    Switch to New Tabs: "\"Mở trong thẻ mới\" chuyển sang thẻ mới thay vì mở thẻ đó trong nền. Nhấp chuột giữa vào liên kết vẫn mở liên kết đó trong nền."
+    Switch to New Tabs: "\"Mở trong thẻ mới\" và {modifier}+nhấp vào liên kết chuyển sang thẻ mới thay vì mở thẻ đó trong nền. Nhấp chuột giữa vào liên kết vẫn mở liên kết đó trong nền."
     Close Window With Last Tab: 'Khi tắt, việc đóng thẻ cuối cùng sẽ mở một thẻ mới thay vào đó, nên cửa sổ vẫn mở cho đến khi bạn đóng nó.'
     Preferred Video Codec: |
       Chế độ tự động ưu tiên các codec mà thiết bị của bạn có thể giải mã bằng phần cứng.
@@ -2983,6 +2988,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Đối số dòng lệnh bổ sung được chuyển cho yt-dlp trong mọi lượt tải, ví dụ --cookies-from-browser firefox.
     Concurrent Downloads: Số tác vụ yt-dlp tối đa có thể chạy cùng lúc.
     Bandwidth Limit: Giới hạn tổng tốc độ truyền của hàng đợi bằng cách chia giới hạn này cho các tác vụ đồng thời. Nhập 0 để không giới hạn.
+    Remove Listened Episodes: Xóa bản tải xuống của một tập RSS hoặc podcast khi tập đó được tính là đã xem, tức là khi bạn đạt ngưỡng đã xem hoặc đánh dấu là đã xem. Tập đang phát sẽ bị xóa khi bạn rời khỏi tập đó. Các bản tải xuống khác được giữ lại.
+    Remove Listened Episodes To Trash: Chuyển bản tải xuống của một tập RSS hoặc podcast vào thùng rác khi tập đó được tính là đã xem, tức là khi bạn đạt ngưỡng đã xem hoặc đánh dấu là đã xem. Tập đang phát sẽ được chuyển khi bạn rời khỏi tập đó. Các bản tải xuống khác được giữ lại.
   External Software Settings:
     yt-dlp Source: OpenTubeX có thể dùng yt-dlp đã cài trên hệ thống hoặc tải và quản lý bản yt-dlp riêng trong thư mục dữ liệu người dùng.
     yt-dlp Channel: Chọn kênh phát hành yt-dlp mà OpenTubeX sẽ tải và quản lý. Kênh ổn định phù hợp với hầu hết người dùng.
@@ -3014,7 +3021,7 @@ Tooltips:
     Hide Videos: Những video bạn ẩn từ menu của chúng sẽ không xuất hiện trong kết quả tìm kiếm, Xu hướng, Phổ biến nhất và đề xuất. Lịch sử, danh sách phát của bạn và trang kênh vẫn hiển thị chúng.
   Subscription Settings:
     Pin Header While Scrolling: "Giữ các thẻ và nhóm của trang Đăng ký ở trên cùng khi bạn cuộn. Trên điện thoại, chúng ẩn đi khi bạn cuộn xuống."
-    Refresh These Feeds Together: "Khi bạn làm mới một trong các bảng tin đã chọn, các bảng tin đã chọn khác sẽ được làm mới ngay sau đó. Việc làm mới tự động vẫn theo khoảng thời gian riêng của từng bảng tin."
+    Refresh These Feeds Together: "Khi bạn làm mới một trong các bảng tin đã chọn, các bảng tin đã chọn khác cũng được làm mới: các bảng tin YouTube lần lượt từng cái, còn bảng tin RSS và các nền tảng khác cùng lúc. Việc làm mới tự động vẫn theo khoảng thời gian riêng của từng bảng tin."
     Show in New Content Feed: "Thẻ Mới và mục Mới kể từ lần truy cập trước trên Trang chủ chỉ hiển thị các loại nội dung đã chọn."
     Fetch Feed on Startup: Khi bật, OpenTubeX sẽ tự động tải bảng tin đăng ký lúc khởi động và khi mở cửa sổ mới.
     Show New Content Feed: Hiện thẻ Mới chứa các mục trong bảng tin đăng ký chưa có ở lần tải trước.
@@ -3301,6 +3308,7 @@ Downloads:
   Waiting for Unmetered Network: "Đang chờ mạng không đo lưu lượng"
   Waiting for Charging: "Đang chờ bộ sạc"
   Remove File Failed: Không thể xóa tệp đã tải xuống.
+  Removed Listened Episode: Đã xóa bản tải xuống của "{title}" sau khi bạn nghe
 Channels:
   Load More Channels: "Tải thêm kênh"
   Activity: Hoạt động
@@ -3405,6 +3413,7 @@ Form Inputs:
 Search Filters:
   Possible Age Restriction Hint: "YouTube có thể đã áp dụng giới hạn độ tuổi cho truy vấn tìm kiếm này."
   Cookie Search Failed: "Tìm kiếm bằng cookie đã cấu hình thất bại."
+  Account Search Failed: "Tìm kiếm bằng tài khoản YouTube của bạn thất bại."
   Showing results for: "Đang hiển thị kết quả cho {query}"
   Search instead for: "Thay vào đó, tìm kiếm {query}"
   Including results for: "Bao gồm kết quả cho {query}"

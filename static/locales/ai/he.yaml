@@ -230,10 +230,7 @@ Subscriptions:
     Hide Channel: "הסתרת שגיאות של {channel}"
     Channel Hidden: "השגיאות של {channel} מוסתרות. אפשר להציג אותן שוב בהגדרות המינוי של הערוץ. יש ללחוץ כדי לבטל."
   Cache Load Error: לא ניתן היה לטעון את פידי המינויים השמורים שלך.
-  New video from {channel}: סרטון חדש מ־{channel}
-  New short from {channel}: Short חדש מ־{channel}
   '{channel} is live': "{channel} בשידור חי"
-  New post from {channel}: פוסט חדש מ־{channel}
   Mark As Unseen: סימון כלא נצפה
   Copy Error Details: "העתקת פרטים טכניים"
   Never show {type} from this channel in feeds again: לא להציג שוב תוכן מסוג {type} מהערוץ הזה בפידים
@@ -304,6 +301,9 @@ Subscriptions:
     Selected Count: נבחר {count} | נבחרו {count} | נבחרו {count}
     Select Feed: בחירת {feed}
     Rename Feed: שינוי שם של {feed}
+    Notify About New Items: 'להודיע על פריטים חדשים מ־{feed}'
+    Item Notifications On: 'תקבלו הודעה על פריטים חדשים מ־{feed} כשעדכוני ה־RSS שלכם מתרעננים'
+    Item Notifications Off: 'לא תקבלו עוד הודעות על פריטים חדשים מ־{feed}'
     Feed Name: שם הפיד
     Feeds Removed: פיד אחד הוסר. | {count} פידים הוסרו. | {count} פידים הוסרו.
     Sort By:
@@ -417,6 +417,8 @@ User Playlists:
   Delete YouTube Playlist Confirmation: "למחוק את רשימת הנגינה הזו כאן וגם ב־YouTube? זאת פעולה בלתי הפיכה."
   CreatePlaylistPrompt:
     Create on YouTube: "ליצור גם ב־YouTube"
+  YouTube Playlists Only Take YouTube Videos: פלייליסטים של YouTube מקבלים רק סרטונים מ-YouTube
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} הוא פלייליסט של YouTube, שמקבל רק סרטונים מ-YouTube"
 History:
   From Date: 'מתאריך'
   To Date: 'עד תאריך'
@@ -1316,6 +1318,7 @@ Settings:
       Download Automatically Only: הורדה אוטומטית רק
       On Unmetered Networks: ברשתות ללא הגבלת נתונים
       While Charging: בזמן טעינה
+    Remove Listened Episodes: הסרת הורדות של פרקים לאחר האזנה
   Thumbnail Saving:
     Thumbnail Saving: תמונות ממוזערות
     Enable: הפעלת שמירת תמונות ממוזערות
@@ -2662,6 +2665,7 @@ Video:
   Video Title Unavailable: כותרת הסרטון אינה זמינה
   Hide Video: הסתר סרטון
   Unhide Video: הצג סרטון
+  Up Next Filters Hide All: המסננים שלך מסתירים את כל הסרטונים המומלצים.
 Playlist:
   Jump to Current Video: "מעבר לסרטון הנוכחי"
   Sort Loading Progress: "טוען סרטונים למיון: {loaded} מתוך {total}"
@@ -2716,6 +2720,7 @@ Share:
   Share Link: "שיתוף קישור"
   Share failed: "לא ניתן לשתף את הקישור"
   Timestamp Link Copied: הקישור לנקודת הזמן הועתק ללוח
+  No Media Link: הטקסט המשותף אינו מכיל קישור לסרטון או לפרק שניתן לשמור.
 Context Menu:
   Opened in a Background Tab: "נפתח בלשונית ברקע"
   Open in a Background Tab: "פתיחה בלשונית ברקע"
@@ -2945,7 +2950,7 @@ Tooltips:
       מצב אוטומטי מנגן את רוב הסרטונים דרך לקוח visionOS של YouTube, שמתחיל מהר יותר ותומך באיכות אוטומטית. שידורים חיים וסרטונים שהוא לא יכול לנגן משתמשים ב־SABR.
       ‏SABR בלבד משתמש תמיד בלקוח האינטרנט של YouTube, שמתחיל לאט יותר ואין בו איכות אוטומטית.
     Title Lines: "מקצר כותרות של סרטונים ורשימות השמעה ברשימות וברשתות למספר השורות שנבחר עם שלוש נקודות, לכרטיסים אחידים יותר. העבירו את הסמן מעל כותרת כדי לראות אותה במלואה."
-    Switch to New Tabs: "„פתיחה בכרטיסייה חדשה” עוברת לכרטיסייה החדשה במקום לפתוח אותה ברקע. לחיצה אמצעית על קישור עדיין פותחת אותו ברקע."
+    Switch to New Tabs: "„פתיחה בכרטיסייה חדשה” ו־{modifier}+לחיצה על קישור עוברות לכרטיסייה החדשה במקום לפתוח אותה ברקע. לחיצה אמצעית על קישור עדיין פותחת אותו ברקע."
     Close Window With Last Tab: 'כשהאפשרות כבויה, סגירת הלשונית האחרונה פותחת במקום זאת לשונית חדשה, כך שהחלון נשאר פתוח עד שתסגרו אותו.'
     Preferred Video Codec: |
       המצב האוטומטי מעדיף מקודדים שהמכשיר שלך יכול לפענח בחומרה.
@@ -3025,6 +3030,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: ארגומנטים נוספים לשורת הפקודה שיועברו אל yt-dlp בכל הורדה, לדוגמה --cookies-from-browser firefox.
     Concurrent Downloads: המספר המרבי של משימות yt-dlp שיכולות לפעול במקביל.
     Bandwidth Limit: מגביל את קצב ההעברה הכולל של התור ומחלק את המכסה בין משימות מקבילות. הזינו 0 ללא הגבלה.
+    Remove Listened Episodes: מוחק את ההורדה של פרק RSS או פודקאסט ברגע שהוא נחשב כנצפה, כשמגיעים לסף הצפייה או מסמנים אותו כנצפה. פרק שמתנגן נמחק כשעוזבים אותו. הורדות אחרות נשארות.
+    Remove Listened Episodes To Trash: מעביר את ההורדה של פרק RSS או פודקאסט לאשפה ברגע שהוא נחשב כנצפה, כשמגיעים לסף הצפייה או מסמנים אותו כנצפה. פרק שמתנגן מועבר כשעוזבים אותו. הורדות אחרות נשארות.
   External Software Settings:
     yt-dlp Source: OpenTubeX יכולה להשתמש ב-yt-dlp המותקן במערכת, או להוריד ולנהל עותק משלה בתיקיית נתוני המשתמש.
     yt-dlp Channel: בחרו איזה ערוץ הפצה של yt-dlp יורד וינוהל בידי OpenTubeX. הערוץ היציב מומלץ לרוב המשתמשים.
@@ -3056,7 +3063,7 @@ Tooltips:
     Hide Videos: סרטונים שהסתרת מהתפריט שלהם לא מופיעים בתוצאות החיפוש, בסרטונים החמים, ב„הכי פופולרי” ובהמלצות. ההיסטוריה, רשימות ההשמעה שלך ודפי הערוצים עדיין מציגים אותם.
   Subscription Settings:
     Pin Header While Scrolling: "שומר את הלשוניות והקבוצות של עמוד המינויים בראש המסך בזמן הגלילה. בטלפונים, הן מוסתרות בגלילה למטה."
-    Refresh These Feeds Together: "כשמרעננים אחד מהפידים המסומנים, שאר הפידים המסומנים מתרעננים מיד אחריו. רענונים אוטומטיים עדיין פועלים לפי המרווח של כל פיד."
+    Refresh These Feeds Together: "כשמרעננים אחד מהפידים המסומנים, גם שאר הפידים המסומנים מתרעננים: פידים של YouTube בזה אחר זה, ופידי RSS ופלטפורמות אחרות בו־זמנית. רענונים אוטומטיים עדיין פועלים לפי המרווח של כל פיד."
     Show in New Content Feed: "הלשונית „חדש” והמקטע „חדש מאז הביקור האחרון” בדף הבית מציגים רק את סוגי התוכן המסומנים."
     Fetch Feed on Startup: כשהאפשרות מופעלת, OpenTubeX תטען אוטומטית את פיד המינויים עם ההפעלה ובפתיחת חלון חדש.
     Show New Content Feed: מציג לשונית בשם חדש ובה פריטים מפיד המינויים שלא היו בטעינה הקודמת.
@@ -3345,6 +3352,7 @@ Downloads:
   Waiting for Unmetered Network: "ממתין לרשת ללא הגבלת נתונים"
   Waiting for Charging: "ממתין למטען"
   Remove File Failed: לא ניתן להסיר את הקובץ שהורד.
+  Removed Listened Episode: ההורדה של "{title}" הוסרה לאחר שהאזנת לו
 Channels:
   Load More Channels: "טעינת ערוצים נוספים"
   Activity: פעילות
@@ -3451,6 +3459,7 @@ Form Inputs:
 Search Filters:
   Possible Age Restriction Hint: "ייתכן ש-YouTube החיל הגבלת גיל על שאילתת החיפוש הזו."
   Cookie Search Failed: "החיפוש באמצעות קובצי העוגיות שהוגדרו נכשל."
+  Account Search Failed: "החיפוש באמצעות חשבון YouTube שלך נכשל."
   Showing results for: "מוצגות תוצאות עבור {query}"
   Search instead for: "לחפש במקום זאת את {query}"
   Including results for: "כולל תוצאות עבור {query}"

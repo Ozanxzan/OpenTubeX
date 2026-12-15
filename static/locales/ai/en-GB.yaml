@@ -229,10 +229,7 @@ Subscriptions:
     Hide Channel: "Hide errors from {channel}"
     Channel Hidden: "Errors from {channel} are hidden. You can show them again in the channel's subscription settings. Click to undo."
   Cache Load Error: Your saved subscription feeds could not be loaded.
-  New video from {channel}: New video from {channel}
-  New short from {channel}: New short from {channel}
   '{channel} is live': "{channel} is live"
-  New post from {channel}: New post from {channel}
   Mark As Unseen: Mark As Unseen
   Copy Error Details: "Copy technical details"
   Never show {type} from this channel in feeds again: Never show {type} from this channel in feeds again
@@ -301,6 +298,9 @@ Subscriptions:
     Selected Count: '{count} selected | {count} selected'
     Select Feed: Select {feed}
     Rename Feed: Rename {feed}
+    Notify About New Items: 'Notify about new items from {feed}'
+    Item Notifications On: 'You''ll be notified about new items from {feed} when your RSS feeds refresh'
+    Item Notifications Off: 'You won''t be notified about new items from {feed}'
     Feed Name: Feed name
     Feeds Removed: 1 feed removed. | {count} feeds removed.
     Sort By:
@@ -411,6 +411,8 @@ User Playlists:
   Delete YouTube Playlist Confirmation: "Delete this playlist here and on YouTube? This cannot be undone."
   CreatePlaylistPrompt:
     Create on YouTube: "Also create on YouTube"
+  YouTube Playlists Only Take YouTube Videos: YouTube playlists only take YouTube videos
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} is a YouTube playlist, which only takes YouTube videos"
 History:
   From Date: 'From'
   To Date: 'To'
@@ -1258,6 +1260,7 @@ Settings:
       Download Automatically Only: "Download automatically only"
       On Unmetered Networks: On unmetered networks
       While Charging: While charging
+    Remove Listened Episodes: Remove episode downloads after listening
   Thumbnail Saving:
     Thumbnail Saving: Thumbnails
     Enable: Enable thumbnail saving
@@ -2481,6 +2484,7 @@ Video:
   Video Title Unavailable: Video title unavailable
   Hide Video: Hide video
   Unhide Video: Show video
+  Up Next Filters Hide All: Your filters hide every recommended video.
 Playlist:
   Jump to Current Video: "Jump to current video"
   Sort Loading Progress: "Loading videos to sort: {loaded} of {total}"
@@ -2535,6 +2539,7 @@ Share:
   Share Link: "Share Link"
   Share failed: "Could not share the link"
   Timestamp Link Copied: Timestamp link copied to clipboard
+  No Media Link: The shared text does not contain a link to a video or episode that can be saved.
 Context Menu:
   Opened in a Background Tab: "Opened in a background tab"
   Open in a Background Tab: "Open in a Background Tab"
@@ -2764,7 +2769,7 @@ Tooltips:
       Automatic plays most videos through YouTube's visionOS client, which starts faster and supports automatic quality. Live streams and videos it can't play use SABR.
       SABR only always uses YouTube's web client, which starts slower and has no automatic quality.
     Title Lines: "Shortens video and playlist titles in lists and grids to the chosen number of lines with an ellipsis, for more uniform cards. Hover over a title to see it in full."
-    Switch to New Tabs: "\"Open in a New Tab\" switches to the new tab instead of opening it in the background. Middle-clicking a link still opens it in the background."
+    Switch to New Tabs: "\"Open in a New Tab\" and {modifier}+clicking a link switch to the new tab instead of opening it in the background. Middle-clicking a link still opens it in the background."
     Close Window With Last Tab: 'When off, closing the last tab opens a new tab instead, so the window stays open until you close it.'
     Preferred Video Codec: |
       Auto prefers codecs that your device can decode in hardware.
@@ -2839,6 +2844,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Additional command line arguments passed to yt-dlp for every download, for example --cookies-from-browser firefox.
     Concurrent Downloads: The maximum number of yt-dlp jobs that may run at once.
     Bandwidth Limit: Caps the queue's combined transfer rate by dividing this limit between concurrent jobs. Enter 0 for no limit.
+    Remove Listened Episodes: Deletes the download of an RSS or podcast episode once it counts as watched, when you reach the watched threshold or mark it as watched. An episode that is playing is deleted once you leave it. Other downloads stay.
+    Remove Listened Episodes To Trash: Moves the download of an RSS or podcast episode to the bin once it counts as watched, when you reach the watched threshold or mark it as watched. An episode that is playing is moved once you leave it. Other downloads stay.
   External Software Settings:
     yt-dlp Source: OpenTubeX can either use the yt-dlp installed on your system or download and manage its own copy of yt-dlp, which is stored in the user data directory.
     yt-dlp Channel: Select which yt-dlp release channel OpenTubeX downloads and manages. Stable is recommended for most users.
@@ -2870,7 +2877,7 @@ Tooltips:
     Hide Videos: Videos you hide from their menu don't appear in search results, trending, most popular, and recommendations. History, your playlists, and channel pages still show them.
   Subscription Settings:
     Pin Header While Scrolling: "Keeps the tabs and groups of the Subscriptions page at the top while you scroll. On phones, they hide while you scroll down."
-    Refresh These Feeds Together: "When you refresh one of the ticked feeds, the other ticked feeds refresh right after it. Automatic refreshes still follow each feed's own interval."
+    Refresh These Feeds Together: "When you refresh one of the ticked feeds, the other ticked feeds refresh too: YouTube feeds one after another, RSS feeds and other platforms at the same time. Automatic refreshes still follow each feed's own interval."
     Show in New Content Feed: "The New tab and the New since last visit section on Home only show the checked types of content."
     Show New Content Feed: Shows a New tab containing subscription feed items that were not present during the previous fetch.
     Enable RSS Feeds: Shows an RSS tab on the Subscriptions page with the items of RSS or Atom feeds, so you can follow creators on other platforms. Its items open with yt-dlp.
@@ -3154,6 +3161,7 @@ Downloads:
   Waiting for Unmetered Network: "Waiting for an unmetered network"
   Waiting for Charging: "Waiting for a charger"
   Remove File Failed: Could not remove the downloaded file.
+  Removed Listened Episode: Removed the download of "{title}" after you listened to it
 Search Bar:
   Use Suggestion: Use suggestion
   Video Link: "Video: {title}"
@@ -3246,6 +3254,7 @@ Form Inputs:
 Search Filters:
   Possible Age Restriction Hint: "YouTube may have age-restricted this search query."
   Cookie Search Failed: "Search failed with the configured cookies."
+  Account Search Failed: "Search failed with your YouTube account."
   Showing results for: "Showing results for {query}"
   Search instead for: "Search instead for {query}"
   Including results for: "Including results for {query}"

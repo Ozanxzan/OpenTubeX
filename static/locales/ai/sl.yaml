@@ -99,6 +99,7 @@ Search Listing:
 Search Filters:
   Possible Age Restriction Hint: "YouTube je morda za to iskalno poizvedbo nastavil starostno omejitev."
   Cookie Search Failed: "Iskanje z nastavljenimi piškotki ni uspelo."
+  Account Search Failed: "Iskanje z vašim računom YouTube ni uspelo."
   Showing results for: "Prikazani so rezultati za {query}"
   Search instead for: "Namesto tega išči {query}"
   Including results for: "Vključno z rezultati za {query}"
@@ -254,10 +255,7 @@ Subscriptions:
     Hide Channel: "Skrij napake kanala {channel}"
     Channel Hidden: "Napake kanala {channel} so skrite. Znova jih lahko prikažete v nastavitvah naročnine kanala. Kliknite za razveljavitev."
   Cache Load Error: Shranjenih virov naročnin ni bilo mogoče naložiti.
-  New video from {channel}: Nov videoposnetek kanala {channel}
-  New short from {channel}: Nov posnetek Shorts kanala {channel}
   '{channel} is live': "{channel} predvaja v živo"
-  New post from {channel}: Nova objava kanala {channel}
   Mark As Unseen: Označi kot nevideno
   Copy Error Details: "Kopiraj tehnične podrobnosti"
   Never show {type} from this channel in feeds again: Nikoli več ne prikazuj vsebine vrste {type} s tega kanala v virih
@@ -332,6 +330,9 @@ Subscriptions:
     Selected Count: '{count} izbran | {count} izbrana | {count} izbrani | {count} izbranih'
     Select Feed: Izberi {feed}
     Rename Feed: Preimenuj {feed}
+    Notify About New Items: 'Obveščaj o novih elementih iz {feed}'
+    Item Notifications On: 'Prejemali boste obvestila o novih elementih iz {feed}, ko se vaši viri RSS osvežijo'
+    Item Notifications Off: 'Ne boste več prejemali obvestil o novih elementih iz {feed}'
     Feed Name: Ime vira
     Feeds Removed: Odstranjen je {count} vir. | Odstranjena sta {count} vira. | Odstranjeni so {count} viri. | Odstranjenih je {count} virov.
     Sort By:
@@ -524,6 +525,8 @@ User Playlists:
     Loading videos from {playlistName}: 'Nalaganje videoposnetkov iz {playlistName}'
     Adding missing videos to {playlistName}: 'Dodajanje manjkajočih videoposnetkov v {playlistName}'
     Checking {playlistName} for unavailable videos: 'Preverjanje nedostopnih videoposnetkov v {playlistName} ({checked}/{total})'
+  YouTube Playlists Only Take YouTube Videos: Seznami predvajanja YouTube sprejemajo samo videoposnetke YouTube
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} je seznam predvajanja YouTube, ki sprejema samo videoposnetke YouTube"
 History:
   From Date: 'Od'
   To Date: 'Do'
@@ -1506,6 +1509,7 @@ Settings:
       Download Automatically Only: Samodejno prenesi samo
       On Unmetered Networks: V omrežjih brez omejitve prenosa
       While Charging: Med polnjenjem
+    Remove Listened Episodes: Odstrani prenose epizod po poslušanju
   Thumbnail Saving:
     Thumbnail Saving: Sličice
     Enable: Omogoči shranjevanje sličic
@@ -3063,6 +3067,7 @@ Video:
   Video Title Unavailable: Naslov videoposnetka ni na voljo
   Hide Video: Skrij videoposnetek
   Unhide Video: Prikaži videoposnetek
+  Up Next Filters Hide All: Vaši filtri skrijejo vse priporočene videoposnetke.
 Playlist:
   Jump to Current Video: "Skoči na trenutni videoposnetek"
   Sort Loading Progress: "Nalaganje videoposnetkov za razvrščanje: {loaded} od {total}"
@@ -3130,6 +3135,7 @@ Share:
   Share failed: "Povezave ni bilo mogoče deliti"
   Share Post: Deli objavo
   Timestamp Link Copied: Povezava s časovnim žigom je kopirana v odložišče
+  No Media Link: Deljeno besedilo ne vsebuje povezave do videoposnetka ali epizode, ki bi jo bilo mogoče shraniti.
 Clipboard:
   Copy failed: Kopiranje v odložišče ni uspelo
   Cannot access clipboard without a secure connection: Brez varne povezave dostop do odložišča ni mogoč
@@ -3373,7 +3379,7 @@ Tooltips:
       Samodejni način predvaja večino videoposnetkov prek YouTubovega odjemalca visionOS, ki se zažene hitreje in podpira samodejno kakovost. Prenosi v živo in videoposnetki, ki jih ne more predvajati, uporabljajo SABR.
       Samo SABR vedno uporablja YouTubov spletni odjemalec, ki se zažene počasneje in nima samodejne kakovosti.
     Title Lines: "Skrajša naslove videoposnetkov in seznamov predvajanja na seznamih in v mrežah na izbrano število vrstic s tropičjem, za enotnejše kartice. Premaknite kazalec nad naslov, da ga vidite v celoti."
-    Switch to New Tabs: "»Odpri v novem zavihku« preklopi na novi zavihek, namesto da bi ga odprlo v ozadju. Klik s srednjim gumbom na povezavo jo še vedno odpre v ozadju."
+    Switch to New Tabs: "»Odpri v novem zavihku« in {modifier}+klik na povezavo preklopita na novi zavihek, namesto da bi ga odprla v ozadju. Klik s srednjim gumbom na povezavo jo še vedno odpre v ozadju."
     Close Window With Last Tab: 'Ko je izklopljeno, zaprtje zadnjega zavihka namesto tega odpre nov zavihek, zato okno ostane odprto, dokler ga ne zaprete.'
     Preferred Video Codec: |
       Samodejni način daje prednost kodekom, ki jih vaša naprava lahko dekodira strojno.
@@ -3435,7 +3441,7 @@ Tooltips:
     Proxy Videos Through Invidious: Za posredovanje videoposnetkov se poveže z Invidiousom namesto neposredno z YouTubom.
     Default Media Format: Nastavite oblike zapisa za predvajanje videoposnetkov. Oblike DASH omogočajo višjo kakovost. Starejše oblike so omejene na največ 360p, vendar porabijo manj pasovne širine. Zvočne oblike vsebujejo le zvočni pretok.
     Use Quick Playback Speed Bar: Na desni strani kontrolnikov predvajalnika prikaže vrstico za hitro spreminjanje hitrosti predvajanja. Če je omogočeno ročno shranjevanje hitrosti predvajanja za posamezne kanale, vrstica vsebuje tudi gumb za shranjevanje hitrosti trenutnega kanala.
-    Scroll Playback Rate Over Video Player: Ko je kazalec nad videoposnetkom, pridržite tipko Control (tipko Command v računalnikih Mac) in zavrtite miškin kolešček naprej ali nazaj, da spremenite hitrost predvajanja. Za hitro vrnitev na privzeto hitrost predvajanja pridržite tipko Control (tipko Command v računalnikih Mac) in kliknite levi miškin gumb (1x, razen če je bila hitrost spremenjena v nastavitvah).
+    Scroll Playback Rate Over Video Player: Ko je kazalec nad videoposnetkom, pridržite tipko {modifier} in zavrtite miškin kolešček naprej ali nazaj, da spremenite hitrost predvajanja. Za hitro vrnitev na privzeto hitrost predvajanja pridržite tipko {modifier} in kliknite levi miškin gumb (1x, razen če je bila hitrost spremenjena v nastavitvah).
     Multiply Seek Interval by Playback Rate: Ko je možnost omogočena, se presledki preskakovanja (smerne tipke in J/L) pomnožijo s trenutno hitrostjo predvajanja. Ko je onemogočena, ostanejo enaki ne glede na hitrost predvajanja.
     Show Playback Rate Adjusted Timestamp: Ko je možnost omogočena in hitrost predvajanja ni 1x, predvajalnik za običajnim prikazom časovnega žiga v oklepaju prikaže časovni žig, prilagojen hitrosti predvajanja.
     Use YouTube-style Shorts: Videoposnetke Shorts prikaže v pokončni mreži na straneh naročnin in kanalov ter uporabi predvajalnik Shorts v slogu YouTuba.
@@ -3471,6 +3477,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Dodatni argumenti ukazne vrstice, posredovani yt-dlp pri vsakem prenosu, na primer --cookies-from-browser firefox.
     Concurrent Downloads: Največje število opravil yt-dlp, ki se lahko izvajajo hkrati.
     Bandwidth Limit: Omeji skupno hitrost prenosa čakalne vrste tako, da omejitev razdeli med sočasna opravila. Za neomejeno hitrost vnesite 0.
+    Remove Listened Episodes: Izbriše prenos epizode RSS ali podkasta, ko šteje za ogledano, torej ko dosežete prag ogleda ali jo označite kot ogledano. Epizoda, ki se predvaja, se izbriše, ko jo zapustite. Drugi prenosi ostanejo.
+    Remove Listened Episodes To Trash: Premakne prenos epizode RSS ali podkasta v koš, ko šteje za ogledano, torej ko dosežete prag ogleda ali jo označite kot ogledano. Epizoda, ki se predvaja, se premakne, ko jo zapustite. Drugi prenosi ostanejo.
   External Software Settings:
     yt-dlp Source: OpenTubeX lahko uporabi yt-dlp, nameščen v sistemu, ali prenese in upravlja svojo kopijo yt-dlp, shranjeno v mapi z uporabniškimi podatki.
     yt-dlp Channel: Izberite kanal izdaj yt-dlp, ki ga OpenTubeX prenaša in upravlja. Za večino uporabnikov je priporočljiv stabilni kanal.
@@ -3506,7 +3514,7 @@ Tooltips:
     Hide Videos: Videoposnetki, ki jih skrijete prek njihovega menija, se ne prikazujejo v rezultatih iskanja, priljubljenih, najbolj popularnih in priporočilih. Zgodovina, vaši seznami predvajanja in strani kanalov jih še vedno prikazujejo.
   Subscription Settings:
     Pin Header While Scrolling: "Med drsenjem ohranja zavihke in skupine strani Naročnine na vrhu. Na telefonih se med drsenjem navzdol skrijejo."
-    Refresh These Feeds Together: "Ko osvežite enega od označenih virov, se drugi označeni viri osvežijo takoj za njim. Samodejne osvežitve še vedno sledijo intervalu posameznega vira."
+    Refresh These Feeds Together: "Ko osvežite enega od označenih virov, se osvežijo tudi drugi označeni viri: viri YouTube eden za drugim, viri RSS in druge platforme hkrati. Samodejne osvežitve še vedno sledijo intervalu posameznega vira."
     Show in New Content Feed: "Zavihek Novo in razdelek Novo od zadnjega obiska na domači strani prikazujeta samo označene vrste vsebine."
     Fetch Feed on Startup: Ko je možnost omogočena, OpenTubeX samodejno pridobi vir naročnin ob zagonu in odprtju novega okna.
     Show New Content Feed: Prikaže zavihek Novo z elementi vira naročnin, ki ob prejšnjem pridobivanju še niso bili prisotni.
@@ -3882,6 +3890,7 @@ Downloads:
   Waiting for Unmetered Network: "Čakanje na omrežje brez omejitve prenosa"
   Waiting for Charging: "Čakanje na polnilnik"
   Remove File Failed: Prenesene datoteke ni bilo mogoče odstraniti.
+  Removed Listened Episode: Prenos »{title}« je bil odstranjen, ko ste ga poslušali
 Channels:
   Load More Channels: "Naloži več kanalov"
   Activity: Dejavnost

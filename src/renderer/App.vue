@@ -887,7 +887,7 @@ function scheduleIdleStartupWork() {
         cleanup?.()
       }
     }
-    removeGamepadNavigation = process.env.IS_CAPACITOR && !process.env.IS_IOS
+    removeGamepadNavigation = process.env.IS_ANDROID
       ? whileAndroidGamepadConnected(startGamepadNavigation)
       : startGamepadNavigation()
   }
@@ -2342,7 +2342,8 @@ function handleInternalLinkShortcut(event, link) {
     avatar: getLinkTabAvatar(link),
     doCreateNewWindow: event.shiftKey,
     doCreateNewTab: !event.shiftKey,
-    makeActive: isCtrlOrCmdClick,
+    // Like in browsers, Ctrl/Cmd+click keeps the current tab in front unless the user chose to switch to new tabs
+    makeActive: isCtrlOrCmdClick && !store.getters.getOpenNewTabsInBackground,
     lazyLoad: isUnloadedBackgroundTabClick(event),
     morphFrom: link
   })
@@ -2544,13 +2545,15 @@ async function handleLinkClick(event, link) {
   // Shift opens a window, also with Ctrl/Cmd or the middle button, as for internal links
   const doCreateNewWindow = event.shiftKey
   const doCreateNewTab = (ctrlOrCmdPressed || isMiddleClick) && !doCreateNewWindow
+  // Like in browsers, only Ctrl/Cmd+click can switch to the new tab, and only when the user chose to
+  const background = isMiddleClick || (doCreateNewTab && store.getters.getOpenNewTabsInBackground)
   const lazyLoad = isUnloadedBackgroundTabClick(event)
 
   if (isYoutubeLink) {
     handleYoutubeLink(href, {
       doCreateNewWindow,
       doCreateNewTab,
-      isMiddleClick,
+      background,
       lazyLoad,
       title: getLinkTabTitle(link) ?? undefined,
       morphFrom: link
@@ -2564,14 +2567,15 @@ async function handleLinkClick(event, link) {
     if (platformChannel) {
       const route = getPlatformChannelRoute(platformChannel.platform, platformChannel.id)
       if (navigation && sourceTabId && sourceTabId !== navigation.getPresentedTabId() && !doCreateNewWindow && !doCreateNewTab) {
-        navigation.push(sourceTabId, { path: route.path, query: route.query })
+        const title = getLinkTabTitle(link)
+        navigation.push(sourceTabId, { path: route.path, query: route.query, state: title ? { tabTitle: title } : undefined })
       } else {
         openInternalPath({
           ...route,
           title: getLinkTabTitle(link) ?? undefined,
           doCreateNewWindow,
           doCreateNewTab,
-          makeActive: !isMiddleClick,
+          makeActive: !background,
           lazyLoad,
           incognito,
           morphFrom: link
@@ -2597,7 +2601,7 @@ async function getLinkedPlatformChannel(href) {
 async function handleYoutubeLink(href, {
   doCreateNewWindow = false,
   doCreateNewTab = false,
-  isMiddleClick = false,
+  background = false,
   lazyLoad = false,
   title = undefined,
   tabId = null,
@@ -2607,8 +2611,7 @@ async function handleYoutubeLink(href, {
   const sourceTabId = tabId ?? (navigation ? navigation.getPresentedTabId() : null)
   const incognito = store.getters.getTabIncognito(sourceTabId)
   const result = await store.dispatch('getYoutubeUrlInfo', tabId ? { url: href, tabId } : href)
-  // Middle clicks should open tabs in background (not make them active)
-  const makeActive = !isMiddleClick
+  const makeActive = !background
   const openPath = (options) => {
     if (navigation && sourceTabId && !options.doCreateNewWindow && !options.doCreateNewTab) {
       // A closed source tab opens nothing

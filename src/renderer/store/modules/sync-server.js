@@ -2,6 +2,7 @@ import { runBackgroundJob } from '../../helpers/background-jobs.js'
 import { SyncLiveConnectionState, SyncCollectionCache, createSyncActivity, validateDeviceRequest, watchSyncChanges } from '../../helpers/sync-server-live'
 import i18n from '../../i18n/index'
 import { openExternalLink, showToast, showToastOnAllTabs } from '../../helpers/utils'
+import { tabs as platformTabs } from '../../platform/tabs'
 import { isAppHidden } from '../../helpers/appVisibility.js'
 import { afterPageGestures } from '../../helpers/pageGestures'
 import {
@@ -60,7 +61,7 @@ import {
   loadSyncServerDevices,
 } from '../../helpers/sync-server-sessions'
 import { mergePlaylistBookmarkConflict } from '../../helpers/playlist-bookmarks'
-import { getPreviousSyncSessions, getSyncTabRoute, removeSyncDeviceSessions, removeSyncSession } from '../../helpers/sync-sessions'
+import { getPreviousSyncSessions, removeSyncDeviceSessions, removeSyncSession } from '../../helpers/sync-sessions'
 import {
   AUTO_SYNC_INTERVAL_MS,
   dispatchRemoteSyncAction,
@@ -93,8 +94,15 @@ import {
   unsentSyncDeletionMarks,
   withRemoteSyncDeletions,
 } from '../../helpers/sync-deletions.js'
+import { withLock } from '../../helpers/locks.js'
 import {
+  LEGACY_SYNC_COLLECTIONS,
   SCOPED_SYNC_COLLECTIONS,
+  enabledSyncCollections,
+  syncCollection,
+  syncCollectionOfDeletionList,
+} from '../../helpers/sync-collections.js'
+import {
   supportsSeparateProfiles,
   dataScopeLoading,
   fromSharedSyncDeletionMarks,
@@ -115,13 +123,6 @@ import {
 } from '../../helpers/sync-server-oidc'
 
 const ENCRYPTED_SYNC_RETRIES = 3
-const LEGACY_ENCRYPTED_COLLECTIONS = [
-  'subscriptions',
-  'playlists',
-  'history',
-  'profiles',
-  'playlistBookmarks',
-]
 
 const collectionCache = new SyncCollectionCache()
 const oidcCallbacks = new SyncServerOidcCallbacks()
@@ -390,10 +391,7 @@ async function persistUploadedHistoryRepairs(entries, store) {
 }
 
 function withSyncLock(callback) {
-  if (typeof navigator !== 'undefined' && navigator.locks) {
-    return navigator.locks.request('opentubex-sync-server', callback)
-  }
-  return callback()
+  return withLock('opentubex-sync-server', callback)
 }
 
 function requiresEncryptedSync(settings) {
@@ -475,18 +473,21 @@ function getSyncAccount(settings) {
     settings.syncServerPrivacyKey, settings.syncServerPrivacySalt]
 }
 
-// Nested lists share their parent's sync setting.
-const DELETION_MARK_STAGES = { playlistVideos: 'playlists', profileChannels: 'profiles' }
+/**
+ * The stage that merges the items of a deletion list. Nested lists share
+ * their parent's.
+ * @param {string} list
+ */
+function deletionListStage(list) {
+  return syncCollectionOfDeletionList(list)?.name ?? list
+}
 
 function isSameSyncAccount(settings, account) {
   return getSyncAccount(settings).every((value, index) => value === account[index])
 }
 
-const syncsNotifications = process.env.IS_ELECTRON || process.env.IS_CAPACITOR
-// The renderer that syncs while the Android app is closed leaves out live
-// reminders, because the notification plugin that schedules them belongs to
-// the app's renderer.
-const syncsLiveReminders = syncsNotifications && !isAndroidBackgroundRenderer
+/** @type {import('../../helpers/sync-collections.js').SyncPlatform} */
+const SYNC_PLATFORM = { native: Boolean(process.env.IS_NATIVE), backgroundRenderer: isAndroidBackgroundRenderer }
 
 /** @param {boolean} allTabs false for a window that learns of a sync other windows announced */
 function showDataLossToast(allTabs) {
@@ -659,34 +660,9 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
       await dispatch('updateSyncServerSnapshot', JSON.stringify({ ...saved, settings }), { root: true })
     },
   }
-  // Separate profiles only sync with encryption.
-  const syncsScope = dataScope === null || encrypted
   const stages = [
     ...(encrypted ? ['download'] : []),
-    ...(settings.syncServerSyncSubscriptions && syncsScope ? ['subscriptions'] : []),
-    ...(settings.syncServerSyncPlaylists && syncsScope ? ['playlists'] : []),
-    ...(settings.syncServerSyncPlaylists && syncsScope ? ['playlistBookmarks'] : []),
-    ...(settings.syncServerSyncHistory && syncsScope ? ['history'] : []),
-    ...(encrypted && settings.syncServerSyncWatchStats ? ['watchStats'] : []),
-    ...(syncsLiveReminders && encrypted &&
-      settings.syncServerSyncLiveReminders
-      ? ['liveReminders']
-      : []),
-    ...(syncsNotifications && encrypted && settings.syncServerSyncNotifications
-      ? ['notificationDismissals']
-      : []),
-    ...(settings.syncServerSyncProfiles ? ['profiles'] : []),
-    ...(encrypted && settings.syncServerSyncProfiles ? ['separateProfiles'] : []),
-    ...((process.env.IS_ELECTRON || process.env.IS_CAPACITOR) &&
-      encrypted &&
-      settings.syncServerSyncSessions
-      ? ['sessionsV2']
-      : []),
-    // The settings collection also holds the settings of channels and
-    // playlists, which sync with them.
-    ...(encrypted && (settings.syncServerSyncSettings || settings.syncServerSyncSubscriptions || settings.syncServerSyncPlaylists)
-      ? ['settings']
-      : []),
+    ...enabledSyncCollections(settings, { encrypted, dataScope, platform: SYNC_PLATFORM }),
     ...(encrypted ? ['upload'] : []),
     'finishing',
   ]
@@ -717,9 +693,7 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
 
   async function runStage(stage, callback) {
     assertSyncStillActive()
-    const progressStage = ['seenVideos', 'seenPosts', 'seenRssItems'].includes(stage)
-      ? 'history'
-      : stage === 'separateProfiles' ? 'profiles' : stage
+    const progressStage = syncCollection(stage)?.progressStage ?? stage
     if (progressStarted) {
       commit('setSyncServerProgress', {
         stage: progressStage,
@@ -889,6 +863,7 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
     }
   }
 
+  // Merges each collection of `SYNC_COLLECTIONS` with its own function.
   async function applyCollection(collection, targetClient) {
     const onRetryBaseline = getBaseline => { retryBaselines[collection] = getBaseline }
     switch (collection) {
@@ -917,8 +892,9 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
           store,
           baseline(collection),
           // Takeout only supplies video IDs. Encrypted sync can carry unknown
-          // uploaders; the legacy server requires real channel metadata.
-          { allowDataLoss, deletions: mergeDeletions, allowMissingUploader: encrypted, onRetryBaseline }
+          // uploaders; the legacy server requires real channel metadata. Like
+          // the history, media from other sites only syncs with encryption.
+          { allowDataLoss, deletions: mergeDeletions, allowMissingUploader: encrypted, allowExternalMedia: encrypted, onRetryBaseline }
         )
         result.playlists = Object.keys(next.playlists).length
         break
@@ -1038,6 +1014,8 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
         }
         break
       }
+      default:
+        throw new Error(`No merge for the sync collection ${collection}`)
     }
   }
 
@@ -1146,7 +1124,7 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
             : createEmptySyncDocument()
         // Legacy data is the shared data, which migrates while a shared profile is active.
         const uploadCollections = manifest.legacy_data || legacyEncrypted?.payload
-          ? Array.from(new Set([...enabledCollections, ...LEGACY_ENCRYPTED_COLLECTIONS
+          ? Array.from(new Set([...enabledCollections, ...LEGACY_SYNC_COLLECTIONS
               .filter(collection => remoteName(collection) === collection)]))
           : enabledCollections
         const hasLegacyPlaybackSpeeds = manifest.collections.some(
@@ -1270,7 +1248,7 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
         if (encryptedCollections.shareDeletions) {
           const includeKey = key => {
             const collection = parseSyncDeletionListKey(key)?.[1].split(':', 1)[0] ?? ''
-            return encryptedCollections.enabled.includes(DELETION_MARK_STAGES[collection] ?? collection)
+            return encryptedCollections.enabled.includes(deletionListStage(collection))
           }
           const unsent = unsentSyncDeletionMarks.read(deletionMarksAccount)
           const { deletionMarks } = encryptedCollections
@@ -1472,7 +1450,7 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
     }
     // Lists this sync didn't merge keep their decisions for a sync that does.
     const merged = ([key]) => {
-      const stage = DELETION_MARK_STAGES[key.split(':', 1)[0]] ?? key.split(':', 1)[0]
+      const stage = deletionListStage(key.split(':', 1)[0])
       return appliedCollections.has(stage) && !skippedCollections.has(stage)
     }
     syncDeletions.release(Object.fromEntries(commonDeletions.filter(merged)))
@@ -1541,11 +1519,11 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
  * @param {{ dispatch: Function, rootState: any }} context
  */
 function installSyncServerListeners({ dispatch, rootState }) {
-  if (!reminderSyncListenerStarted && (process.env.IS_ELECTRON || process.env.IS_CAPACITOR)) {
+  if (!reminderSyncListenerStarted && process.env.IS_NATIVE) {
     reminderSyncListenerStarted = true
     liveReminder.onUpdated(() => dispatch('scheduleSyncServer', 'liveReminders'))
   }
-  if (!notificationSyncListenerStarted && (process.env.IS_ELECTRON || process.env.IS_CAPACITOR)) {
+  if (!notificationSyncListenerStarted && process.env.IS_NATIVE) {
     notificationSyncListenerStarted = true
     notificationHistory.onDismissed(() => dispatch('scheduleSyncServer', 'notificationDismissals'))
   }
@@ -1765,7 +1743,7 @@ const actions = {
             }
           }
         } else if (event.recipient === settings.syncServerDeviceId &&
-            (process.env.IS_ELECTRON || process.env.IS_CAPACITOR) &&
+            process.env.IS_NATIVE &&
             !(process.env.IS_CAPACITOR && (isAppHidden() || rootState.settings.enableMobileTabs === false))) {
           const receiptKey = `sync-received:${JSON.stringify([settings.syncServerUrl, settings.syncServerUsername, settings.syncServerDeviceId])}`
           let receipts = []
@@ -1781,12 +1759,7 @@ const actions = {
             localStorage.setItem(receiptKey, JSON.stringify([...receipts, [requestId, value.expiresAt]]))
             let opened
             try {
-              if (process.env.IS_CAPACITOR) {
-                const { getCapacitorTabService } = await import('../../tabs/CapacitorTabService')
-                opened = await getCapacitorTabService().createTab(route, value.title, false)
-              } else {
-                opened = await window.ftElectron.tabs.create({ route, title: value.title, makeActive: false })
-              }
+              opened = await platformTabs.create({ route, title: value.title, makeActive: false })
             } finally {
               if (!opened) localStorage.setItem(receiptKey, JSON.stringify(receipts))
             }
@@ -1857,20 +1830,7 @@ const actions = {
   async openSyncServerSession(_context, session) {
     if (!Array.isArray(session?.tabs) || session.tabs.length === 0) return false
 
-    if (process.env.IS_CAPACITOR) {
-      const { getCapacitorTabService } = await import('../../tabs/CapacitorTabService')
-      return getCapacitorTabService().openSyncedSession(session)
-    }
-    if (!process.env.IS_ELECTRON) return false
-
-    for (const [index, tab] of session.tabs.entries()) {
-      await window.ftElectron.tabs.create({
-        route: getSyncTabRoute(tab.url),
-        title: tab.title ?? '',
-        makeActive: index === session.tabs.length - 1,
-      })
-    }
-    return true
+    return await platformTabs.openSyncedSession(session)
   },
 
   deleteSyncServerSession({ dispatch }, session) {

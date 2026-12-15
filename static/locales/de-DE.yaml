@@ -71,6 +71,7 @@ Search / Go to URL: Suchen / URL öffnen
 Search Filters:
   Possible Age Restriction Hint: "YouTube hat diese Suchanfrage möglicherweise mit einer Altersbeschränkung versehen."
   Cookie Search Failed: "Die Suche mit den konfigurierten Cookies ist fehlgeschlagen."
+  Account Search Failed: "Die Suche mit deinem YouTube-Konto ist fehlgeschlagen."
   Showing results for: "Ergebnisse für {query} werden angezeigt"
   Search instead for: "Stattdessen nach {query} suchen"
   Including results for: "Einschließlich Ergebnissen für {query}"
@@ -181,10 +182,7 @@ Home Page:
 
 Subscriptions:
   Refresh Cancel Failed: Die Aktualisierung konnte nicht abgebrochen werden. Versuche es erneut.
-  New video from {channel}: Neues Video von {channel}
-  New short from {channel}: Neuer Short von {channel}
   '{channel} is live': '{channel} ist live'
-  New post from {channel}: Neuer Beitrag von {channel}
   Mark As Unseen: Als ungesehen markieren
   Copy Error Details: "Technische Details kopieren"
   Channel Errors:
@@ -279,6 +277,9 @@ Subscriptions:
     Select Feed: '{feed} auswählen'
     Rename Feed: '{feed} umbenennen'
     Feed Name: Name des Feeds
+    Notify About New Items: Über neue Einträge von {feed} benachrichtigen
+    Item Notifications On: Du wirst über neue Einträge von {feed} benachrichtigt, wenn deine RSS-Feeds aktualisiert werden
+    Item Notifications Off: Du wirst nicht mehr über neue Einträge von {feed} benachrichtigt
     Feeds Removed: 1 Feed entfernt. | {count} Feeds entfernt.
     Sort By:
       Latest Item Newest: Letzter Eintrag (Neueste)
@@ -436,6 +437,8 @@ User Playlists:
   Remove: Entfernen
   Add to Favorites: Hinzufügen zu {playlistName}
   Remove from Favorites: Löschen aus {playlistName}
+  YouTube Playlists Only Take YouTube Videos: YouTube-Playlists nehmen nur YouTube-Videos auf
+  Only YouTube Videos Can Be Saved In {playlistName}: '{playlistName} ist eine YouTube-Playlist und nimmt nur YouTube-Videos auf'
   Enable Quick Bookmark With This Playlist: Schnelle Lesezeichen für diese Playlist aktivieren
   Playlists with Matching Videos: Playlists mit passenden Videos
   Quick Bookmark Enabled: Schnelle Lesezeichen aktiviert
@@ -2149,6 +2152,7 @@ Settings:
     Global Additional yt-dlp Arguments: Zusätzliche yt-dlp-Argumente
     Concurrent Downloads: Parallele Downloads
     Bandwidth Limit: Bandbreitenlimit (KiB/s)
+    Remove Listened Episodes: Folgen-Downloads nach dem Anhören entfernen
     Templates Hint: Benutzerdefinierte Download-Vorlagen können im Download-Dialog erstellt und verwaltet werden, der sich unterhalb des Video-Players befindet.
     External Software Hint: yt-dlp und FFmpeg werden in den Einstellungen für externe Software konfiguriert.
     Enable Downloads: Downloads aktivieren
@@ -2983,6 +2987,7 @@ Video:
   Unhide Video: Video anzeigen
   Hide Channel: Kanal ausblenden
   More Options: Weitere Optionen
+  Up Next Filters Hide All: Deine Filter blenden alle empfohlenen Videos aus.
   Player:
     Stream Recovery:
       DASH Fallback: "Der Audiostream ist fehlgeschlagen, es wird zu DASH-Formaten gewechselt: {error}"
@@ -3435,6 +3440,7 @@ Share:
   Loading Video Information: "Videoinformationen werden geladen…"
   Video Information Failed: "Videoinformationen konnten nicht geladen werden. Versuche es erneut oder öffne den Link."
   No YouTube Video: "Der geteilte Text enthält keinen Link zu einem YouTube-Video."
+  No Media Link: "Der geteilte Text enthält keinen Link zu einem Video oder einer Folge, die gespeichert werden kann."
   Playlist Not Found: "Erstelle eine Playlist, in der geteilte Videos gespeichert werden."
   Share Link: "Link teilen"
   Share failed: "Link konnte nicht geteilt werden"
@@ -3697,7 +3703,7 @@ Tooltips:
     Platforms You Use: OpenTubeX bietet die Suche, Kanalseiten und das Folgen nur für die ausgewählten Plattformen an. Kanäle, denen du auf den anderen folgst, bleiben gespeichert und erscheinen wieder, sobald du ihre Plattform erneut auswählst. YouTube bleibt immer aktiviert.
     Open Deep Links In New Window: URLs, die an OpenTubeX übergeben werden, z. B. durch Redirect-Browser-Erweiterungen oder Befehlszeilenargumente, werden in einem neuen Fenster geöffnet.
     Close Window With Last Tab: Wenn deaktiviert, öffnet das Schließen des letzten Tabs stattdessen einen neuen Tab, sodass das Fenster geöffnet bleibt, bis du es schließt.
-    Switch to New Tabs: „In neuem Tab öffnen“ wechselt zum neuen Tab, statt ihn im Hintergrund zu öffnen. Ein Mittelklick auf einen Link öffnet ihn weiterhin im Hintergrund.
+    Switch to New Tabs: „In neuem Tab öffnen“ und {modifier}+Klick auf einen Link wechseln zum neuen Tab, statt ihn im Hintergrund zu öffnen. Ein Mittelklick auf einen Link öffnet ihn weiterhin im Hintergrund.
     Remember Tab Navigation History: Der Vor- und Zurück-Navigationsverlauf jedes Tabs wird gespeichert und beim Neustart von OpenTubeX wiederhergestellt.
     Content Language: "Die Sprache, in die YouTube Titel und Beschreibungen übersetzt und in der es Daten und Zahlen anzeigt. Nur mit der lokalen API."
     Avoid translation: |
@@ -3734,7 +3740,7 @@ Tooltips:
     Notify About New Uploads: "Zeigt auf diesem Gerät Systembenachrichtigungen für Kanäle, deren Benachrichtigungen du in ihren Abo-Einstellungen aktiviert hast. OpenTubeX sucht beim Aktualisieren der Abos nach neuen Inhalten, wähle daher ein automatisches Aktualisierungsintervall. Um auch bei geschlossener App benachrichtigt zu werden, aktiviere zusätzlich die Aktualisierung bei geschlossener App."
     Track Removed Videos: "Verschwindet ein Video aus den neuesten Uploads eines abonnierten Kanals, prüft OpenTubeX es zweimal und führt es unter Entfernte Videos auf, wenn es gelöscht, privat gestellt, nicht gelistet oder nicht mehr verfügbar ist. Es kann nur Videos bemerken, die die Feeds zuvor aufgeführt haben, und prüft die älteren von Zeit zu Zeit. In den Abo-Einstellungen eines Kanals kannst du es für ihn ausschalten. Benötigt den Metadatenverlauf, der damit eingeschaltet wird. Er speichert ihre Titel und Vorschaubilder, und wenn du ihn löschst, werden auch die entfernten Videos gelöscht."
     Check Older Videos: "Wie oft OpenTubeX einige der Videos prüft, die nicht mehr zu den neuesten Uploads verfolgter Kanäle gehören, und die Gesamtaufrufe einiger Kanäle. Sinken die Aufrufe eines Kanals, werden seine Videos früher geprüft, aber erst die Prüfung jedes einzelnen Videos entscheidet, ob es entfernt wurde."
-    Refresh These Feeds Together: Wenn du einen der ausgewählten Feeds aktualisierst, werden die anderen ausgewählten Feeds direkt danach aktualisiert. Automatische Aktualisierungen folgen weiterhin dem Intervall des jeweiligen Feeds.
+    Refresh These Feeds Together: "Wenn du einen der ausgewählten Feeds aktualisierst, werden auch die anderen ausgewählten Feeds aktualisiert: YouTube-Feeds nacheinander, RSS-Feeds und andere Plattformen gleichzeitig. Automatische Aktualisierungen folgen weiterhin dem Intervall des jeweiligen Feeds."
     Show in New Content Feed: Die Registerkarte „Neu“ und der Abschnitt „Neu seit deinem letzten Besuch“ auf der Startseite zeigen nur die ausgewählten Inhaltstypen.
     Faster Subscription Refresh: Prüft zuerst den RSS-Feed jedes Kanals und lädt Videos, Shorts und Livestreams nur von Kanälen mit neuen Uploads. Automatische Aktualisierungen überspringen außerdem Kanäle, die in den letzten 10 Minuten geladen wurden. Bei Kanälen ohne neue Uploads werden Aufrufzahlen, entfernte Videos und geänderte Titel nur alle paar Stunden aktualisiert, und neue Uploads können später erscheinen, wenn der RSS-Feed hinterherhinkt. Mit der Invidious-API nicht verfügbar.
     Save Channel Data: "Speichert die YouTube-Kanäle, Playlists und Feeds, die OpenTubeX lädt, damit sich Kanalseiten offline öffnen lassen und die Befehlspalette die Videos deiner Abos durchsuchen kann."
@@ -3747,7 +3753,7 @@ Tooltips:
     Default Media Format: Lege die Formate fest, die bei der Wiedergabe eines Videos verwendet werden. DASH-Formate können höhere Auflösungen wiedergeben. Altformate sind auf maximal 360p beschränkt, verbrauchen aber weniger Bandbreite. Audioformate sind reine Audiostreams.
     Proxy Videos Through Invidious: Stellt eine Verbindung mit Invidious her, um Videos bereitzustellen, anstatt eine direkte Verbindung mit YouTube herzustellen.
     Use Quick Playback Speed Bar: Zeigt in den Player-Steuerelementen auf der rechten Seite eine schnelle Wiedergabegeschwindigkeitsleiste an. Wenn das manuelle Speichern der kanalbezogenen Wiedergabegeschwindigkeit aktiviert ist, enthält die Leiste außerdem die Schaltfläche, um die Geschwindigkeit für den aktuellen Kanal zu speichern.
-    Scroll Playback Rate Over Video Player: Während sich der Cursor über dem Video befindet, halte die Strg-Taste (Befehlstaste auf dem Mac) gedrückt und bewege das Mausrad vorwärts oder rückwärts, um die Abspielgeschwindigkeit zu steuern. Halte die Strg-Taste (Befehlstaste auf dem Mac) gedrückt und klicke mit der linken Maustaste, um schnell zur Standard-Wiedergabegeschwindigkeit zurückzukehren (1x, sofern sie nicht in den Einstellungen geändert wurde).
+    Scroll Playback Rate Over Video Player: Während sich der Cursor über dem Video befindet, halte {modifier} gedrückt und bewege das Mausrad vorwärts oder rückwärts, um die Abspielgeschwindigkeit zu steuern. Halte {modifier} gedrückt und klicke mit der linken Maustaste, um schnell zur Standard-Wiedergabegeschwindigkeit zurückzukehren (1x, sofern sie nicht in den Einstellungen geändert wurde).
     Skip by Scrolling Over Video Player: Verwende das Scrollrad, um durch das Video zu springen, MPV-Stil.
     Navigation Keys Follow Focus: Navigationstasten wie die Pfeiltasten steuern den Player, bis du außerhalb davon klickst, zum Beispiel in die Kommentare. Danach scrollen sie die Seite, bis du wieder auf den Player klickst.
     Multiply Seek Interval by Playback Rate: Wenn aktiviert, werden Sprungintervalle (Pfeiltasten und J/L) mit der aktuellen Wiedergabegeschwindigkeit multipliziert. Wenn deaktiviert, bleiben die Sprungintervalle unabhängig von der Wiedergabegeschwindigkeit konstant.
@@ -3812,6 +3818,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Zusätzliche Befehlszeilenargumente, die bei jedem Download an yt-dlp übergeben werden, zum Beispiel --cookies-from-browser firefox.
     Concurrent Downloads: Die maximale Anzahl von yt-dlp-Downloads, die gleichzeitig ausgeführt werden dürfen.
     Bandwidth Limit: Begrenzt die gesamte Übertragungsrate der Warteschlange, indem das Limit auf parallele Downloads verteilt wird. Gib 0 für kein Limit ein.
+    Remove Listened Episodes: Löscht den Download einer Folge eines RSS-Feeds oder Podcasts, sobald sie als angesehen gilt, weil du die Schwelle dafür erreichst oder sie als angesehen markierst. Eine Folge, die gerade läuft, wird gelöscht, sobald du sie verlässt. Andere Downloads bleiben erhalten.
+    Remove Listened Episodes To Trash: Verschiebt den Download einer Folge eines RSS-Feeds oder Podcasts in den Papierkorb, sobald sie als angesehen gilt, weil du die Schwelle dafür erreichst oder sie als angesehen markierst. Eine Folge, die gerade läuft, wird verschoben, sobald du sie verlässt. Andere Downloads bleiben erhalten.
   External Software Settings:
     yt-dlp Source: OpenTubeX kann entweder das auf deinem System installierte yt-dlp verwenden oder eine eigene Kopie von yt-dlp herunterladen und verwalten, die im Benutzerdatenverzeichnis gespeichert wird.
     yt-dlp Channel: Wähle aus, welchen yt-dlp-Veröffentlichungskanal OpenTubeX herunterlädt und verwaltet. Für die meisten Benutzer wird „Stable“ empfohlen.
@@ -4542,6 +4550,7 @@ Downloads:
   Delete Permanently: Endgültig löschen
   File Not Found: Die heruntergeladene Datei wurde nicht gefunden.
   Remove File Failed: Die heruntergeladene Datei konnte nicht entfernt werden.
+  Removed Listened Episode: 'Download von „{title}“ entfernt, da du die Folge angehört hast'
   Files Missing: >-
     Die heruntergeladene Datei ist im Dateisystem nicht mehr verfügbar. | Die heruntergeladenen Dateien sind im
     Dateisystem nicht mehr verfügbar.

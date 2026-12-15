@@ -230,10 +230,7 @@ Subscriptions:
     Hide Channel: "Skjul feil fra {channel}"
     Channel Hidden: "Feil fra {channel} er skjult. Du kan vise dem igjen i abonnementsinnstillingene for kanalen. Klikk for å angre."
   Cache Load Error: Kunne ikke laste inn de lagrede abonnementsstrømmene dine.
-  New video from {channel}: Ny video fra {channel}
-  New short from {channel}: Ny Shorts-video fra {channel}
   '{channel} is live': "{channel} sender direkte"
-  New post from {channel}: Nytt innlegg fra {channel}
   Mark As Unseen: Merk som ikke sett
   Copy Error Details: "Kopier tekniske detaljer"
   Never show {type} from this channel in feeds again: Vis aldri {type} fra denne kanalen i strømmer igjen
@@ -302,6 +299,9 @@ Subscriptions:
     Selected Count: '{count} valgt | {count} valgt'
     Select Feed: Velg {feed}
     Rename Feed: Gi {feed} nytt navn
+    Notify About New Items: 'Varsle om nye elementer fra {feed}'
+    Item Notifications On: 'Du blir varslet om nye elementer fra {feed} når RSS-feedene dine oppdateres'
+    Item Notifications Off: 'Du blir ikke lenger varslet om nye elementer fra {feed}'
     Feed Name: Feednavn
     Feeds Removed: 1 feed fjernet. | {count} feeder fjernet.
     Sort By:
@@ -412,6 +412,8 @@ User Playlists:
   Delete YouTube Playlist Confirmation: "Vil du slette denne spillelisten her og på YouTube? Dette kan ikke angres."
   CreatePlaylistPrompt:
     Create on YouTube: "Opprett også på YouTube"
+  YouTube Playlists Only Take YouTube Videos: YouTube-spillelister tar bare YouTube-videoer
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} er en YouTube-spilleliste, som bare tar YouTube-videoer"
 History:
   From Date: 'Fra'
   To Date: 'Til'
@@ -1301,6 +1303,7 @@ Settings:
       Download Automatically Only: Last ned automatisk bare
       On Unmetered Networks: På nettverk uten datamåling
       While Charging: Under lading
+    Remove Listened Episodes: Fjern episodenedlastinger etter lytting
   Thumbnail Saving:
     Thumbnail Saving: Miniatyrbilder
     Enable: Aktiver lagring av miniatyrbilder
@@ -2610,6 +2613,7 @@ Video:
   Video Title Unavailable: Videotittelen er ikke tilgjengelig
   Hide Video: Skjul video
   Unhide Video: Vis video
+  Up Next Filters Hide All: Filtrene dine skjuler alle anbefalte videoer.
 Playlist:
   Jump to Current Video: "Gå til gjeldende video"
   Sort Loading Progress: "Laster inn videoer for sortering: {loaded} av {total}"
@@ -2663,6 +2667,7 @@ Share:
   Share Link: "Del lenke"
   Share failed: "Kunne ikke dele lenken"
   Timestamp Link Copied: Lenken med tidsstempel er kopiert til utklippstavlen
+  No Media Link: Den delte teksten inneholder ingen lenke til en video eller episode som kan lagres.
 Context Menu:
   Opened in a Background Tab: "Åpnet i en bakgrunnsfane"
   Open in a Background Tab: "Åpne i en fane i bakgrunnen"
@@ -2891,7 +2896,7 @@ Tooltips:
       Automatisk spiller de fleste videoer via YouTubes visionOS-klient, som starter raskere og støtter automatisk kvalitet. Direktesendinger og videoer den ikke kan spille av, bruker SABR.
       Bare SABR bruker alltid YouTubes nettklient, som starter tregere og ikke har automatisk kvalitet.
     Title Lines: "Forkorter video- og spillelistetitler i lister og rutenett til valgt antall linjer med en ellipse, for mer ensartede kort. Hold pekeren over en tittel for å se hele."
-    Switch to New Tabs: "«Åpne i en ny fane» bytter til den nye fanen i stedet for å åpne den i bakgrunnen. Midtklikk på en lenke åpner den fortsatt i bakgrunnen."
+    Switch to New Tabs: "«Åpne i en ny fane» og {modifier}+klikk på en lenke bytter til den nye fanen i stedet for å åpne den i bakgrunnen. Midtklikk på en lenke åpner den fortsatt i bakgrunnen."
     Close Window With Last Tab: 'Når dette er av, åpner lukking av den siste fanen en ny fane i stedet, slik at vinduet holder seg åpent til du lukker det.'
     Preferred Video Codec: |
       Automatisk foretrekker kodeker som enheten din kan dekode med maskinvare.
@@ -2971,6 +2976,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Ekstra kommandolinjeargumenter som sendes til yt-dlp for hver nedlasting, for eksempel --cookies-from-browser firefox.
     Concurrent Downloads: Det høyeste antallet yt-dlp-jobber som kan kjøre samtidig.
     Bandwidth Limit: Begrenser den samlede overføringshastigheten til køen ved å fordele grensen mellom samtidige jobber. Skriv inn 0 for ingen grense.
+    Remove Listened Episodes: Sletter nedlastingen av en RSS- eller podkastepisode når den regnes som sett, når du når grensen for sett eller markerer den som sett. En episode som spilles av, slettes når du forlater den. Andre nedlastinger blir værende.
+    Remove Listened Episodes To Trash: Flytter nedlastingen av en RSS- eller podkastepisode til papirkurven når den regnes som sett, når du når grensen for sett eller markerer den som sett. En episode som spilles av, flyttes når du forlater den. Andre nedlastinger blir værende.
   External Software Settings:
     yt-dlp Source: OpenTubeX kan enten bruke yt-dlp som er installert på systemet, eller laste ned og administrere sin egen kopi av yt-dlp, som lagres i mappen for brukerdata.
     yt-dlp Channel: Velg hvilken utgivelseskanal for yt-dlp OpenTubeX skal laste ned og administrere. Stabil anbefales for de fleste brukere.
@@ -3002,7 +3009,7 @@ Tooltips:
     Hide Videos: Videoer du skjuler fra menyen deres, vises ikke i søkeresultater, På vei opp, Mest populære og anbefalinger. Historikk, spillelistene dine og kanalsider viser dem fortsatt.
   Subscription Settings:
     Pin Header While Scrolling: "Holder fanene og gruppene på Abonnementer-siden øverst mens du ruller. På telefoner skjules de når du ruller ned."
-    Refresh These Feeds Together: "Når du oppdaterer én av de avkryssede innholdsstrømmene, oppdateres de andre avkryssede rett etterpå. Automatiske oppdateringer følger fortsatt hver innholdsstrøms eget intervall."
+    Refresh These Feeds Together: "Når du oppdaterer én av de avkryssede innholdsstrømmene, oppdateres også de andre avkryssede: YouTube-strømmer én etter én, RSS-strømmer og andre plattformer samtidig. Automatiske oppdateringer følger fortsatt hver innholdsstrøms eget intervall."
     Show in New Content Feed: "Fanen Nytt og delen Nytt siden forrige besøk på startsiden viser bare de avkryssede innholdstypene."
     Fetch Feed on Startup: Når dette er slått på, henter OpenTubeX automatisk abonnementsstrømmen ved oppstart og når et nytt vindu åpnes.
     Show New Content Feed: Viser en Ny-fane med elementer i abonnementsstrømmen som ikke var med forrige gang den ble hentet.
@@ -3287,6 +3294,7 @@ Downloads:
   Waiting for Unmetered Network: "Venter på et nettverk uten datamåling"
   Waiting for Charging: "Venter på en lader"
   Remove File Failed: Kunne ikke fjerne den nedlastede filen.
+  Removed Listened Episode: Nedlastingen av «{title}» ble fjernet etter at du lyttet til den
 Channels:
   Load More Channels: "Last inn flere kanaler"
   Activity: Aktivitet
@@ -3391,6 +3399,7 @@ Form Inputs:
 Search Filters:
   Possible Age Restriction Hint: "YouTube kan ha satt en aldersgrense for dette søket."
   Cookie Search Failed: "Søk med de konfigurerte informasjonskapslene mislyktes."
+  Account Search Failed: "Søk med YouTube-kontoen din mislyktes."
   Showing results for: "Viser resultater for {query}"
   Search instead for: "Søk i stedet etter {query}"
   Including results for: "Inkluderer resultater for {query}"

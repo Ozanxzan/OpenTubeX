@@ -10,11 +10,11 @@ import { generateAudioTrackField } from '../api/local'
 import { waitForYtDlpFormatAvailability } from './ytDlpFormatAvailability'
 import { getEarliestYtDlpFormatExpiry, getExternalYtDlpPlaybackInfoExpiry, YtDlpPlaybackSourceCache } from './ytDlpPlaybackCache'
 import { capacitorHttpFetch } from '../api/capacitor-http'
-import { fetchTwitchLiveVod, fetchTwitchSubOnlyVod, fetchTwitchVodDetails, fetchTwitchVodManifestUrl, getTwitchVodId } from '../../../twitchSubOnlyVod'
+import { fetchTwitchLiveVod, fetchTwitchSubOnlyVod, fetchTwitchVodDetails, fetchTwitchVodManifestUrl } from '../../../twitchSubOnlyVod'
 import { fetchTwitchAdFreeLivePlaylist } from '../../../twitchLiveAds'
-import { parseTwitchChannelLogin } from '../../../twitchFollows'
+import { parseTwitchChannelLogin, parseTwitchVodId } from '../../../twitchUrls'
 import { getTwitchAccessToken } from '../twitchAccount'
-import { appFetch } from '../rssHub'
+import { appFetch } from '../appFetch'
 import { mapExternalPlaybackMetadata } from '../../../ytDlpMetadata'
 import { probeHlsManifest as probeYtDlpHlsManifest, probeVrHlsManifest } from './hlsManifest'
 
@@ -403,7 +403,7 @@ async function getExternalYtDlpPlaybackSourceFromInfo(info, liveManifestRequest,
     })
   }
   const audioOnly = info.formats.length > 0 && info.formats.every(format =>
-    format.vcodec === 'none' && (isAudioFormat(format) || isExternalProgressiveAudioFormat(format))
+    hasNoVideo(format) && (isAudioFormat(format) || isExternalProgressiveAudioFormat(format))
   )
   const httpFormats = info.formats.filter(format =>
     ['http', 'https'].includes(format.protocol) &&
@@ -487,7 +487,7 @@ async function getExternalYtDlpPlaybackSourceFromInfo(info, liveManifestRequest,
     let separateAudioUrl = null
     if (legacyFormats.some(format => videoOnlyUrls.has(format.url))) {
       const audioFormats = preferredHttpFormats.filter(format =>
-        format.vcodec === 'none' && isAudioFormat(format)
+        hasNoVideo(format) && isAudioFormat(format)
       ).toSorted((a, b) => (b.bitrate ?? 0) - (a.bitrate ?? 0))
       for (const format of audioFormats) {
         if (await waitForYtDlpFormatAvailability(format) && await probeYtDlpUrl(format.url)) {
@@ -515,7 +515,7 @@ async function getExternalYtDlpPlaybackSourceFromInfo(info, liveManifestRequest,
  * @returns {Promise<string | null>}
  */
 async function registerTwitchVod(playlist) {
-  if (!process.env.IS_CAPACITOR || process.env.IS_IOS) return null
+  if (!process.env.IS_ANDROID) return null
   const registration = await ytDlp.ytDlpRegisterTwitchVod(playlist.split('\n').filter(line => line.startsWith('https://')))
   return registration.id
 }
@@ -588,7 +588,7 @@ function withTwitchStreamTitle(info) {
  */
 export async function getExternalYtDlpPlaybackSource(url, useAuthentication = false, cache = null) {
   const twitchLogin = parseTwitchChannelLogin(url)
-  const twitchVodId = getTwitchVodId(url)
+  const twitchVodId = parseTwitchVodId(url)
   // Requested alongside yt-dlp, whose live playlist only covers the last few seconds
   const liveVodRequest = twitchLogin === null ? null : getTwitchLiveVod(twitchLogin)
   // iOS cannot play yt-dlp's playlists, which other platforms keep when every session has ads
@@ -702,9 +702,14 @@ function isAudioFormat(format) {
   return format.acodec !== null && format.acodec !== 'none'
 }
 
+/** Some extractors, such as Spreaker's, leave the video codec of audio files unset. */
+function hasNoVideo(format) {
+  return format.vcodec === 'none' || (format.vcodec === null && ['m4a', 'mp3', 'opus'].includes(format.ext))
+}
+
 /** Direct audio files, such as podcast episodes in M4A or Ogg, have no codec names. */
 function isExternalProgressiveAudioFormat(format) {
-  return format.vcodec === 'none' && format.acodec === null && ['m4a', 'mp3', 'ogg', 'opus'].includes(format.ext)
+  return hasNoVideo(format) && format.acodec === null && ['m4a', 'mp3', 'ogg', 'opus'].includes(format.ext)
 }
 
 /** Some extractors omit codec names for otherwise playable progressive video. */

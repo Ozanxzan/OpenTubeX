@@ -1,14 +1,86 @@
 import { DOWNLOADED_MEDIA_MIME_TYPES } from '../../constants.js'
+import { parseDownloadTimestamp } from '../../ytDlpArguments.js'
 import { isYouTubeMediaUrl } from './externalMediaUrlChecks.js'
+import { getExternalMediaHistoryId } from './externalMediaHistory.js'
 import { withTabTitle } from './tabTitles.js'
 
 const IOS_PLAYABLE_EXTENSIONS = new Set(['mp4', 'm4a', 'mp3', 'mov', 'aac'])
 
+/**
+ * Whether the download is of media from another site than YouTube, such as a
+ * podcast episode, which plays on the external media page.
+ */
+export function isExternalMediaDownload(download) {
+  const url = download?.retryPayload?.externalUrl
+  return typeof url === 'string' && url !== '' && !isYouTubeMediaUrl(url)
+}
+
+/** Whether the download is of an episode of a followed RSS feed, which the feed's card started. */
+export function isRssEpisodeDownload(download) {
+  return isExternalMediaDownload(download) && typeof download.retryPayload.rssFeedUrl === 'string' &&
+    download.retryPayload.rssFeedUrl !== ''
+}
+
+/**
+ * Whether the download saved only a section of its media, such as its first
+ * minutes, which can't stand in for the whole media.
+ */
+export function isSectionDownload(download) {
+  const { startTime, endTime } = download?.retryPayload ?? {}
+  // Like the download, which ignores times it can't read. A range from the
+  // start to the end, such as a start time of 00:00 alone, saves the whole media.
+  return (parseDownloadTimestamp(startTime) ?? 0) > 0 || parseDownloadTimestamp(endTime) !== null
+}
+
 /** Platform and status gates shared by download actions; files are checked separately. */
 export function isDownloadPlaybackSupported(download) {
-  return (process.env.IS_IOS || !download.retryPayload?.externalUrl || isYouTubeMediaUrl(download.retryPayload.externalUrl)) &&
-    (download.status === 'completed' || (process.env.IS_CAPACITOR && !process.env.IS_IOS && download.status === 'failed')) &&
+  return (download.status === 'completed' || (process.env.IS_ANDROID && download.status === 'failed')) &&
     ['video', 'audio'].includes(download.mode)
+}
+
+/**
+ * The type the player gets for a downloaded file, or undefined for files it can't play.
+ * @param {{ mode: string }} download
+ * @param {{ path?: string, extension?: string }} file
+ * @returns {string | undefined}
+ */
+export function downloadedFileMimeType(download, file) {
+  const extension = (file.extension ?? file.path?.split('.').at(-1) ?? '').toLowerCase()
+  if (download.mode === 'audio' && extension === 'webm') return 'audio/webm'
+  if (download.mode === 'audio' && extension === 'mp4') return 'audio/mp4'
+  // Not the inherited properties of the map, which a file name can end in
+  return Object.hasOwn(DOWNLOADED_MEDIA_MIME_TYPES, extension) ? DOWNLOADED_MEDIA_MIME_TYPES[extension] : undefined
+}
+
+/**
+ * The download that plays the external media at `url` from this device: the
+ * one the route names, or else the newest completed download of the whole RSS
+ * episode. Other media opened without a download streams, since its page
+ * knows more than its file.
+ * @param {Record<string, object>} downloads
+ * @param {string} url
+ * @param {{ downloadId?: unknown, filePath?: unknown }} [route]
+ * @returns {{ download: object, file: object } | null}
+ */
+export function findExternalMediaDownload(downloads, url, { downloadId, filePath } = {}) {
+  const historyId = getExternalMediaHistoryId(url)
+  if (historyId === null) return null
+  // Like on the watch page, Android plays what a failed download saved when Downloads opens it
+  const playableFile = (download, routed = false) => download &&
+    (routed ? isDownloadPlaybackSupported(download) : download.status === 'completed' && ['video', 'audio'].includes(download.mode)) &&
+    isExternalMediaDownload(download) && getExternalMediaHistoryId(download.retryPayload.externalUrl) === historyId
+    ? download.files?.find(file => playsDownloadFile(download, file) &&
+      (typeof filePath !== 'string' || file.path === filePath))
+    : undefined
+  const routeId = Number(downloadId)
+  if (downloadId !== undefined && Number.isInteger(routeId)) {
+    const file = playableFile(downloads[routeId], true)
+    if (file) return { download: downloads[routeId], file }
+  }
+  const episode = Object.values(downloads)
+    .filter(download => isRssEpisodeDownload(download) && !isSectionDownload(download) && playableFile(download))
+    .sort((a, b) => b.id - a.id)[0]
+  return episode ? { download: episode, file: playableFile(episode) } : null
 }
 
 export async function refreshDownloadRecords(api, store) {
@@ -21,7 +93,7 @@ export async function refreshDownloadRecords(api, store) {
 export async function playDownloadedFile(downloadId, selectedFile, { refreshDownloads, playNative, navigate, fileNotFound }) {
   const download = (await refreshDownloads()).find(record => record.id === downloadId)
   const file = download && isDownloadPlaybackSupported(download)
-    ? download.files?.find(file => file.available && isPlayableDownloadFile(file) && (
+    ? download.files?.find(file => file.available && playsDownloadFile(download, file) && (
         !selectedFile || (selectedFile.path ? file.path === selectedFile.path : file.videoId === selectedFile.videoId)
       ))
     : null
@@ -33,8 +105,8 @@ export async function playDownloadedFile(downloadId, selectedFile, { refreshDown
     if (!await playNative(download.id, file.path).catch(() => false)) fileNotFound()
     return
   }
-  const route = downloadWatchRoute(download, file.videoId, file.path)
-  if (typeof file.isShort === 'boolean') route.query.short = String(file.isShort)
+  const route = downloadFileRoute(download, file)
+  if (typeof file.isShort === 'boolean' && !isExternalMediaDownload(download)) route.query.short = String(file.isShort)
   return navigate(withTabTitle(route, downloadFileTitle(download, file)))
 }
 
@@ -44,18 +116,29 @@ export function isPlayableDownloadFile(file) {
 }
 
 /**
+ * Whether the page of the download plays the file: the media page of another
+ * site's download only plays files with a type, not its subtitles or images.
+ */
+export function playsDownloadFile(download, file) {
+  return isPlayableDownloadFile(file) &&
+    (!isExternalMediaDownload(download) || downloadedFileMimeType(download, file) !== undefined)
+}
+
+/**
  * Maps each video ID to the download that plays it locally, preferring video
- * files over audio and newer downloads over older ones.
+ * files over audio and newer downloads over older ones. Downloads of a section
+ * only play when chosen, so they don't mark the video as downloaded.
  * @returns {Map<string, number>}
  */
 export function localPlaybackDownloadIds(downloads) {
   const best = new Map()
   for (const download of Object.values(downloads)) {
-    if (!isDownloadPlaybackSupported(download)) continue
+    // Files of other sites have their extractor's IDs, and a section isn't the whole video.
+    if (!isDownloadPlaybackSupported(download) || isExternalMediaDownload(download) || isSectionDownload(download)) continue
     for (const file of download.files ?? []) {
       const extension = file.extension ?? file.path?.split('.').at(-1)?.toLowerCase() ?? ''
       // The watch page only plays formats it has a MIME type for.
-      if (!file.videoId || !isPlayableDownloadFile(file) || !DOWNLOADED_MEDIA_MIME_TYPES[extension]) continue
+      if (!file.videoId || !isPlayableDownloadFile(file) || !Object.hasOwn(DOWNLOADED_MEDIA_MIME_TYPES, extension)) continue
       const current = best.get(file.videoId)
       if (current === undefined || (download.mode === 'video') > (current.mode === 'video') ||
         (download.mode === current.mode && download.id > current.id)) {
@@ -110,6 +193,8 @@ export function watchRouteForVideo(getters, video) {
 }
 
 export function downloadFileTitle(download, file) {
+  // yt-dlp names media files after their file, while the feed or page that started the download knows their title
+  if (isExternalMediaDownload(download) && download.files?.length === 1 && download.title) return download.title
   return file.title || (download.videoId && download.videoId === file.videoId ? download.title : '') ||
     file.path?.split(/[/\\]/).at(-1)?.replace(/\.[^.]+$/, '') || file.videoId
 }
@@ -127,15 +212,44 @@ export function downloadWatchRoute(download, videoId, filePath) {
   return { path: `/watch/${videoId}`, query }
 }
 
+/**
+ * The media page of another site's download plays its file under the media's
+ * address, so that its progress and history match the media's.
+ */
+export function externalMediaDownloadRoute(download, filePath) {
+  return {
+    path: '/external-media',
+    query: {
+      url: download.retryPayload.externalUrl,
+      downloadId: String(download.id),
+      ...(typeof filePath === 'string' ? { downloadFilePath: filePath } : {})
+    }
+  }
+}
+
+/** The page that plays a downloaded file */
+export function downloadFileRoute(download, file) {
+  return isExternalMediaDownload(download)
+    ? externalMediaDownloadRoute(download, file.path)
+    : downloadWatchRoute(download, file.videoId, file.path)
+}
+
 export function downloadQueueVideos(download) {
+  const external = isExternalMediaDownload(download)
+  // Like the media page, the queue knows external media by its address
+  const externalId = external ? getExternalMediaHistoryId(download.retryPayload.externalUrl) : null
+  if (external && externalId === null) return []
   return (download.files ?? [])
-    .filter(file => file.videoId && isPlayableDownloadFile(file))
+    .filter(file => (external || file.videoId) && playsDownloadFile(download, file))
+    // The media page plays one file of its address
+    .slice(0, external ? 1 : undefined)
     .map(file => ({
-      videoId: file.videoId,
+      videoId: externalId ?? file.videoId,
       title: downloadFileTitle(download, file),
       author: file.author || download.author || '',
-      authorId: file.authorId || download.authorId || '',
+      authorId: external ? '' : file.authorId || download.authorId || '',
       thumbnail: download.thumbnail,
-      route: downloadWatchRoute(download, file.videoId, file.path)
+      ...(external && file.duration > 0 ? { lengthSeconds: file.duration } : {}),
+      route: downloadFileRoute(download, file)
     }))
 }

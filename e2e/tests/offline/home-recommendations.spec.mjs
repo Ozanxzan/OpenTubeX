@@ -126,6 +126,9 @@ async function mockCandidates(page) {
     failures: new Set(),
     channelVideos: [channelCandidate, ...excludedCandidates],
     searchVideos: [searchCandidate, channelCandidate, ...excludedCandidates],
+    // Each search takes the next queued page before falling back to searchVideos,
+    // so pages the app loads on its own get them however quickly it asks.
+    searchPages: [],
     holdResponses(source = null) {
       let release
       heldSource = source
@@ -179,7 +182,7 @@ async function mockCandidates(page) {
         ? { recommendedVideos: backend.relatedVideos }
         : source === 'channel'
           ? { videos: backend.channelVideos, continuation: null }
-          : backend.searchVideos)
+          : backend.searchPages.shift() ?? backend.searchVideos)
     if (gate && (heldSource === null || heldSource === source)) await gate
     const wasAborted = () => /abort|cancel/i.test(route.request().failure()?.errorText ?? '')
     if (wasAborted()) return
@@ -1049,7 +1052,7 @@ test.describe('recommendation grid and list', () => {
 test.describe('feed tab with automatic loading', () => {
   test.use({ seed: { settings: { ...settings, generalAutoLoadMorePaginatedItemsEnabled: true }, history } })
 
-  test('previews a row on the overview and loads more in its tab until a page adds nothing', async ({ page }) => {
+  test('previews a row on the overview and loads more in its tab past failed sources until pages add nothing', async ({ page }) => {
     const backend = await mockCandidates(page)
     backend.channelVideos = gridVideos
     backend.searchVideos = []
@@ -1062,15 +1065,28 @@ test.describe('feed tab with automatic loading', () => {
     expect(await entries.count()).toBeLessThan(gridVideos.length)
     await expect(section.getByRole('button', { name: 'Load more videos', exact: true })).toHaveCount(0)
 
-    const extraVideos = ['wallpapers', 'icon themes'].map((title, i) => video(`recmore${String(i).padStart(4, '0')}`, `Linux desktop ${title}`, `UCmore${String(i).padStart(18, '0')}`))
-    backend.searchVideos = extraVideos
+    const moreVideo = (title, i) => video(`recmore${String(i).padStart(4, '0')}`, `Linux desktop ${title}`, `UCmore${String(i).padStart(18, '0')}`)
+    const extraVideos = ['wallpapers', 'icon themes'].map(moreVideo)
+    const laterVideos = ['cursor themes', 'fonts'].map((title, i) => moreVideo(title, i + extraVideos.length))
+    // A page too short to move the end of the feed out of view loads the next one
+    // right away, so both pages are queued before the first one loads. Later
+    // pages repeat the last one and add nothing.
+    backend.searchPages = [extraVideos, laterVideos]
+    backend.searchVideos = laterVideos
+    // One failing source leaves the others to add their cards.
+    backend.failures = new Set(['channel'])
     await section.getByRole('link', { name: 'View all', exact: true }).click()
     await expect(page.getByRole('tab', { name: 'Recommended for you', exact: true })).toHaveAttribute('aria-selected', 'true')
     await expect(page).toHaveURL(/#\/home\?tab=recommendations$/)
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
-    await expect(entries).toHaveCount(gridVideos.length + extraVideos.length)
+    // The failed source doesn't stop automatic loading. The next page may already
+    // have loaded on its own, before scrolling asks for it.
+    await expect.poll(() => entries.count()).toBeGreaterThanOrEqual(gridVideos.length + extraVideos.length)
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
-    // The next page adds nothing, so the button takes over instead of a loop of requests.
+    await expect(entries).toHaveCount(gridVideos.length + extraVideos.length + laterVideos.length)
+    await expect(section.getByRole('button', { name: 'Load more videos', exact: true })).toHaveCount(0)
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+    // The next pages add nothing, so the button takes over instead of a loop of requests.
     const loadMore = section.getByRole('button', { name: 'Load more videos', exact: true })
     await expect(loadMore).toBeVisible()
     await backend.settled()

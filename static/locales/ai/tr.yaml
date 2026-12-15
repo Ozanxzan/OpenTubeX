@@ -230,10 +230,7 @@ Subscriptions:
     Hide Channel: "{channel} kanalının hatalarını gizle"
     Channel Hidden: "{channel} kanalının hataları gizlendi. Bunları kanalın abonelik ayarlarında yeniden gösterebilirsiniz. Geri almak için tıklayın."
   Cache Load Error: Kaydedilmiş abonelik akışlarınız yüklenemedi.
-  New video from {channel}: "{channel} kanalından yeni video"
-  New short from {channel}: "{channel} kanalından yeni kısa video"
   '{channel} is live': "{channel} canlı yayında"
-  New post from {channel}: "{channel} kanalından yeni gönderi"
   Mark As Unseen: Görülmedi olarak işaretle
   Copy Error Details: "Teknik ayrıntıları kopyala"
   Never show {type} from this channel in feeds again: Bu kanalın {type} içeriklerini akışlarda bir daha gösterme
@@ -302,6 +299,9 @@ Subscriptions:
     Selected Count: '{count} seçildi | {count} seçildi'
     Select Feed: '{feed} öğesini seç'
     Rename Feed: '{feed} öğesini yeniden adlandır'
+    Notify About New Items: '{feed} kaynağındaki yeni öğeleri bildir'
+    Item Notifications On: 'RSS akışlarınız yenilendiğinde {feed} kaynağındaki yeni öğeler size bildirilecek'
+    Item Notifications Off: '{feed} kaynağındaki yeni öğeler artık size bildirilmeyecek'
     Feed Name: Akış adı
     Feeds Removed: 1 akış kaldırıldı. | {count} akış kaldırıldı.
     Sort By:
@@ -412,6 +412,8 @@ User Playlists:
     Loading videos from {playlistName}: '{playlistName} listesinden videolar yükleniyor'
     Adding missing videos to {playlistName}: 'Eksik videolar {playlistName} listesine ekleniyor'
     Checking {playlistName} for unavailable videos: '{playlistName} listesinde kullanılamayan videolar denetleniyor ({checked}/{total})'
+  YouTube Playlists Only Take YouTube Videos: YouTube oynatma listeleri yalnızca YouTube videolarını kabul eder
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} bir YouTube oynatma listesidir ve yalnızca YouTube videolarını kabul eder"
 History:
   From Date: 'Başlangıç'
   To Date: 'Bitiş'
@@ -1301,6 +1303,7 @@ Settings:
       Download Automatically Only: Yalnızca şu durumlarda otomatik indir
       On Unmetered Networks: Sınırsız ağlarda
       While Charging: Şarj olurken
+    Remove Listened Episodes: Dinledikten sonra bölüm indirmelerini kaldır
   Thumbnail Saving:
     Thumbnail Saving: Küçük Resimler
     Enable: Küçük Resim Kaydetmeyi Etkinleştir
@@ -2605,6 +2608,7 @@ Video:
   Video Title Unavailable: Video başlığı kullanılamıyor
   Hide Video: Videoyu Gizle
   Unhide Video: Videoyu Göster
+  Up Next Filters Hide All: Filtreleriniz önerilen tüm videoları gizliyor.
 Playlist:
   Jump to Current Video: "Geçerli videoya git"
   Sort Loading Progress: "Sıralamak için videolar yükleniyor: {loaded}/{total}"
@@ -2658,6 +2662,7 @@ Share:
   Share Link: "Bağlantıyı paylaş"
   Share failed: "Bağlantı paylaşılamadı"
   Timestamp Link Copied: Zaman damgası bağlantısı panoya kopyalandı
+  No Media Link: Paylaşılan metin, kaydedilebilecek bir video veya bölüm bağlantısı içermiyor.
 Context Menu:
   Opened in a Background Tab: "Arka plan sekmesinde açıldı"
   Open in a Background Tab: "Arka plan sekmesinde aç"
@@ -2886,7 +2891,7 @@ Tooltips:
       Otomatik, çoğu videoyu YouTube'un visionOS istemcisiyle oynatır; bu istemci daha hızlı başlar ve otomatik kaliteyi destekler. Canlı yayınlar ve oynatamadığı videolar SABR kullanır.
       Yalnızca SABR her zaman YouTube'un web istemcisini kullanır; bu istemci daha yavaş başlar ve otomatik kalite sunmaz.
     Title Lines: "Listelerde ve ızgaralarda video ve oynatma listesi başlıklarını üç nokta ile seçilen satır sayısına kısaltır, böylece kartlar daha düzenli görünür. Başlığın tamamını görmek için imleci üzerine getirin."
-    Switch to New Tabs: "\"Yeni Sekmede Aç\", yeni sekmeyi arka planda açmak yerine ona geçer. Bir bağlantıya orta tıklamak onu yine arka planda açar."
+    Switch to New Tabs: "\"Yeni Sekmede Aç\" ve bir bağlantıya {modifier}+tıklama, yeni sekmeyi arka planda açmak yerine ona geçer. Bir bağlantıya orta tıklamak onu yine arka planda açar."
     Close Window With Last Tab: 'Kapalıyken son sekmeyi kapatmak bunun yerine yeni bir sekme açar; böylece pencere siz kapatana kadar açık kalır.'
     Preferred Video Codec: |
       Otomatik mod, cihazınızın donanımla çözebildiği kodekleri tercih eder.
@@ -2966,6 +2971,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Her indirmede yt-dlp'ye iletilen ek komut satırı argümanları, örneğin --cookies-from-browser firefox.
     Concurrent Downloads: Aynı anda çalışabilecek en fazla yt-dlp işi sayısı.
     Bandwidth Limit: Bu sınırı eş zamanlı işler arasında bölerek kuyruğun toplam aktarım hızını sınırlar. Sınır koymamak için 0 girin.
+    Remove Listened Episodes: Bir RSS veya podcast bölümünün indirmesini, izlendi sayıldığında, yani izlenme eşiğine ulaştığınızda veya izlendi olarak işaretlediğinizde siler. Oynatılan bir bölüm, ondan ayrıldığınızda silinir. Diğer indirmeler kalır.
+    Remove Listened Episodes To Trash: Bir RSS veya podcast bölümünün indirmesini, izlendi sayıldığında, yani izlenme eşiğine ulaştığınızda veya izlendi olarak işaretlediğinizde çöp kutusuna taşır. Oynatılan bir bölüm, ondan ayrıldığınızda taşınır. Diğer indirmeler kalır.
   External Software Settings:
     yt-dlp Source: OpenTubeX sisteminizde yüklü yt-dlp'yi kullanabilir veya kullanıcı verileri dizininde saklanan kendi yt-dlp kopyasını indirip yönetebilir.
     yt-dlp Channel: OpenTubeX'in indirip yöneteceği yt-dlp yayın kanalını seçin. Çoğu kullanıcı için Kararlı önerilir.
@@ -2997,7 +3004,7 @@ Tooltips:
     Hide Videos: Menüsünden gizlediğiniz videolar arama sonuçlarında, Öne Çıkanlar’da, Popüler Olanlar’da ve önerilerde görünmez. Geçmiş, oynatma listeleriniz ve kanal sayfaları bunları göstermeye devam eder.
   Subscription Settings:
     Pin Header While Scrolling: "Kaydırırken Abonelikler sayfasının sekmelerini ve gruplarını üstte tutar. Telefonlarda aşağı kaydırırken gizlenirler."
-    Refresh These Feeds Together: "İşaretli akışlardan birini yenilediğinizde, diğer işaretli akışlar hemen ardından yenilenir. Otomatik yenilemeler her akışın kendi aralığını izlemeye devam eder."
+    Refresh These Feeds Together: "İşaretli akışlardan birini yenilediğinizde, diğer işaretli akışlar da yenilenir: YouTube akışları birbiri ardına, RSS akışları ve diğer platformlar aynı anda. Otomatik yenilemeler her akışın kendi aralığını izlemeye devam eder."
     Show in New Content Feed: "Yeni sekmesi ve Ana sayfadaki Son ziyaretten beri yeni bölümü yalnızca işaretli içerik türlerini gösterir."
     Fetch Feed on Startup: Etkinleştirildiğinde OpenTubeX, başlangıçta ve yeni pencere açıldığında abonelik akışınızı otomatik olarak getirir.
     Show New Content Feed: Önceki getirme sırasında bulunmayan abonelik akışı öğelerini içeren Yeni sekmesini gösterir.
@@ -3282,6 +3289,7 @@ Downloads:
   Waiting for Unmetered Network: "Sınırsız bir ağ bekleniyor"
   Waiting for Charging: "Şarj cihazı bekleniyor"
   Remove File Failed: İndirilen dosya kaldırılamadı.
+  Removed Listened Episode: '"{title}" dinlendikten sonra indirmesi kaldırıldı'
 Channels:
   Load More Channels: "Daha fazla kanal yükle"
   Activity: Etkinlik
@@ -3382,6 +3390,7 @@ Form Inputs:
 Search Filters:
   Possible Age Restriction Hint: "YouTube bu arama sorgusuna yaş kısıtlaması uygulamış olabilir."
   Cookie Search Failed: "Yapılandırılan çerezlerle arama başarısız oldu."
+  Account Search Failed: "YouTube hesabınızla arama başarısız oldu."
   Showing results for: "{query} için sonuçlar gösteriliyor"
   Search instead for: "Bunun yerine {query} için ara"
   Including results for: "{query} için sonuçlar dahil"

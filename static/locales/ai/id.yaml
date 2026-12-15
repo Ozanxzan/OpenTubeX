@@ -230,10 +230,7 @@ Subscriptions:
     Hide Channel: "Sembunyikan galat dari {channel}"
     Channel Hidden: "Galat dari {channel} disembunyikan. Anda dapat menampilkannya lagi di pengaturan langganan saluran. Klik untuk membatalkan."
   Cache Load Error: Feed langganan tersimpan Anda tidak dapat dimuat.
-  New video from {channel}: Video baru dari {channel}
-  New short from {channel}: Video singkat baru dari {channel}
   '{channel} is live': "{channel} sedang siaran langsung"
-  New post from {channel}: Postingan baru dari {channel}
   Mark As Unseen: Tandai sebagai belum dilihat
   Copy Error Details: "Salin detail teknis"
   Never show {type} from this channel in feeds again: Jangan pernah tampilkan {type} dari channel ini di feed lagi
@@ -302,6 +299,9 @@ Subscriptions:
     Selected Count: '{count} dipilih'
     Select Feed: Pilih {feed}
     Rename Feed: Ganti nama {feed}
+    Notify About New Items: 'Beri tahu tentang item baru dari {feed}'
+    Item Notifications On: 'Anda akan diberi tahu tentang item baru dari {feed} saat feed RSS Anda dimuat ulang'
+    Item Notifications Off: 'Anda tidak akan diberi tahu lagi tentang item baru dari {feed}'
     Feed Name: Nama feed
     Feeds Removed: '{count} feed dihapus.'
     Sort By:
@@ -412,6 +412,8 @@ User Playlists:
   Delete YouTube Playlist Confirmation: "Hapus daftar putar ini di sini dan di YouTube? Tindakan ini tidak dapat dibatalkan."
   CreatePlaylistPrompt:
     Create on YouTube: "Buat juga di YouTube"
+  YouTube Playlists Only Take YouTube Videos: Playlist YouTube hanya menerima video YouTube
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} adalah playlist YouTube, yang hanya menerima video YouTube"
 History:
   From Date: 'Dari'
   To Date: 'Sampai'
@@ -1301,6 +1303,7 @@ Settings:
       Download Automatically Only: Unduh otomatis hanya
       On Unmetered Networks: Di jaringan tidak terukur
       While Charging: Saat mengisi daya
+    Remove Listened Episodes: Hapus unduhan episode setelah didengarkan
   Thumbnail Saving:
     Thumbnail Saving: Thumbnail
     Enable: Aktifkan Penyimpanan Thumbnail
@@ -2621,6 +2624,7 @@ Video:
   Video Title Unavailable: Judul video tidak tersedia
   Hide Video: Sembunyikan Video
   Unhide Video: Tampilkan Video
+  Up Next Filters Hide All: Filter Anda menyembunyikan semua video yang direkomendasikan.
 Playlist:
   Jump to Current Video: "Lompat ke video saat ini"
   Sort Loading Progress: "Memuat video untuk diurutkan: {loaded} dari {total}"
@@ -2674,6 +2678,7 @@ Share:
   Share Link: "Bagikan tautan"
   Share failed: "Tidak dapat membagikan tautan"
   Timestamp Link Copied: Tautan stempel waktu disalin ke papan klip
+  No Media Link: Teks yang dibagikan tidak berisi tautan ke video atau episode yang dapat disimpan.
 Context Menu:
   Opened in a Background Tab: "Dibuka di tab latar belakang"
   Open in a Background Tab: "Buka di tab latar belakang"
@@ -2902,7 +2907,7 @@ Tooltips:
       Otomatis memutar sebagian besar video melalui klien visionOS YouTube, yang dimulai lebih cepat dan mendukung kualitas otomatis. Siaran langsung dan video yang tidak dapat diputarnya menggunakan SABR.
       Hanya SABR selalu menggunakan klien web YouTube, yang dimulai lebih lambat dan tidak memiliki kualitas otomatis.
     Title Lines: "Memendekkan judul video dan playlist di daftar dan kisi menjadi jumlah baris yang dipilih dengan elipsis, agar kartu lebih seragam. Arahkan kursor ke judul untuk melihatnya secara lengkap."
-    Switch to New Tabs: "\"Buka di Tab Baru\" beralih ke tab baru alih-alih membukanya di latar belakang. Klik tengah pada tautan tetap membukanya di latar belakang."
+    Switch to New Tabs: "\"Buka di Tab Baru\" dan {modifier}+klik pada tautan beralih ke tab baru alih-alih membukanya di latar belakang. Klik tengah pada tautan tetap membukanya di latar belakang."
     Close Window With Last Tab: 'Jika dinonaktifkan, menutup tab terakhir akan membuka tab baru, sehingga jendela tetap terbuka sampai Anda menutupnya.'
     Preferred Video Codec: |
       Mode otomatis mengutamakan codec yang dapat didekode perangkat Anda secara hardware.
@@ -2982,6 +2987,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Argumen baris perintah tambahan yang diteruskan ke yt-dlp untuk setiap unduhan, misalnya --cookies-from-browser firefox.
     Concurrent Downloads: Jumlah maksimum tugas yt-dlp yang dapat berjalan sekaligus.
     Bandwidth Limit: Membatasi total laju transfer antrean dengan membagi batas ini di antara tugas yang berjalan serentak. Masukkan 0 untuk tanpa batas.
+    Remove Listened Episodes: Menghapus unduhan episode RSS atau podcast setelah dianggap sudah ditonton, saat Anda mencapai ambang ditonton atau menandainya sebagai sudah ditonton. Episode yang sedang diputar dihapus setelah Anda meninggalkannya. Unduhan lain tetap ada.
+    Remove Listened Episodes To Trash: Memindahkan unduhan episode RSS atau podcast ke tempat sampah setelah dianggap sudah ditonton, saat Anda mencapai ambang ditonton atau menandainya sebagai sudah ditonton. Episode yang sedang diputar dipindahkan setelah Anda meninggalkannya. Unduhan lain tetap ada.
   External Software Settings:
     yt-dlp Source: OpenTubeX dapat menggunakan yt-dlp yang terpasang di sistem atau mengunduh dan mengelola salinan yt-dlp sendiri yang disimpan di direktori data pengguna.
     yt-dlp Channel: Pilih kanal rilis yt-dlp yang akan diunduh dan dikelola OpenTubeX. Stabil disarankan untuk sebagian besar pengguna.
@@ -3013,7 +3020,7 @@ Tooltips:
     Hide Videos: Video yang Anda sembunyikan dari menunya tidak muncul di hasil pencarian, Sedang Tren, Paling Populer, dan rekomendasi. Riwayat, playlist Anda, dan halaman saluran tetap menampilkannya.
   Subscription Settings:
     Pin Header While Scrolling: "Menjaga tab dan grup halaman Langganan tetap di atas saat Anda menggulir. Di ponsel, keduanya disembunyikan saat Anda menggulir ke bawah."
-    Refresh These Feeds Together: "Saat Anda menyegarkan salah satu umpan yang dicentang, umpan lain yang dicentang langsung disegarkan setelahnya. Penyegaran otomatis tetap mengikuti interval masing-masing umpan."
+    Refresh These Feeds Together: "Saat Anda menyegarkan salah satu umpan yang dicentang, umpan lain yang dicentang juga disegarkan: umpan YouTube satu per satu, umpan RSS dan platform lain secara bersamaan. Penyegaran otomatis tetap mengikuti interval masing-masing umpan."
     Show in New Content Feed: "Tab Baru dan bagian Baru sejak kunjungan terakhir di Beranda hanya menampilkan jenis konten yang dicentang."
     Fetch Feed on Startup: Jika diaktifkan, OpenTubeX otomatis mengambil umpan langganan saat aplikasi dimulai dan ketika jendela baru dibuka.
     Show New Content Feed: Menampilkan tab Baru yang berisi item umpan langganan yang belum ada saat pengambilan sebelumnya.
@@ -3298,6 +3305,7 @@ Downloads:
   Waiting for Unmetered Network: "Menunggu jaringan tidak terukur"
   Waiting for Charging: "Menunggu pengisi daya"
   Remove File Failed: Tidak dapat menghapus file yang diunduh.
+  Removed Listened Episode: Unduhan "{title}" dihapus setelah Anda mendengarkannya
 Channels:
   Load More Channels: "Muat lebih banyak channel"
   Activity: Aktivitas
@@ -3398,6 +3406,7 @@ Form Inputs:
 Search Filters:
   Possible Age Restriction Hint: "YouTube mungkin telah menerapkan batasan usia pada kueri pencarian ini."
   Cookie Search Failed: "Pencarian dengan cookie yang dikonfigurasi gagal."
+  Account Search Failed: "Pencarian dengan akun YouTube Anda gagal."
   Showing results for: "Menampilkan hasil untuk {query}"
   Search instead for: "Telusuri {query} sebagai gantinya"
   Including results for: "Termasuk hasil untuk {query}"

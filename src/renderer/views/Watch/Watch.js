@@ -83,11 +83,12 @@ import { markVideoNotificationsRead, removeDownloadNotifications, withThumbnail 
 import { markWatchedThreadOpened } from '../../helpers/commentReplyNotifications'
 import { getYouTubeChannelKey, isSignedInToYouTube, supportsYouTubeAccount } from '../../helpers/youtube-account-state'
 import { addToYouTubeWatchHistory } from '../../helpers/api/youtube-account'
-import { DOWNLOADED_MEDIA_MIME_TYPES } from '../../../constants'
 import { isVideoHiddenByPreferences } from '../../helpers/subscriptions'
 import { getSubscribedChannelMatcher, isFromSubscribedChannel } from '../../helpers/subscriptionFilters'
-import { downloadWatchRoute, isPlayableDownloadFile, watchRouteForVideo } from '../../helpers/downloadPlayback'
+import { getSavedVideoIds } from '../../helpers/playlist-video-counts'
+import { downloadedFileMimeType, downloadWatchRoute, isExternalMediaDownload, isPlayableDownloadFile, isSectionDownload, watchRouteForVideo } from '../../helpers/downloadPlayback'
 import { requestQueuedPlayback, takeQueuedPlayback } from '../../helpers/queuedPlayback'
+import { queuedRoutePath as getQueuedRoutePath } from '../../helpers/playlistSession'
 import { parseLocalVideoGames } from '../../helpers/video-games'
 import { parseLocalVideoDescriptionSections } from '../../helpers/video-description-sections'
 import { getDescriptionText } from '../../helpers/descriptionLinks'
@@ -199,6 +200,7 @@ import { getLoadedIconData } from '../../icons/registerMappedIcons'
 import { resolveIconifyId } from '../../icons/resolveIconifyId'
 import { holdForPlaybackStartup, waitForBackgroundPlaybackTurn } from '../../helpers/playbackStartup'
 import { withTimeoutFallback } from '../../../sharedUtils.js'
+import { isExternalMediaHistoryId, savedVideoRoute } from '../../helpers/externalMediaHistory'
 
 /**
  * @typedef {{
@@ -570,6 +572,10 @@ export default defineComponent({
       playbackSourceKey: 0,
       localPlaybackDownloadId: null,
       localPlaybackFilePath: null,
+      // Kept with the source, since clearing the download from the list keeps its file playing
+      localPlaybackIsSection: false,
+      // The section's own length, which digital wellbeing limits count
+      localPlaybackSectionSeconds: null,
       // Whether the user switched this video to its online stream.
       onlinePlaybackChosen: false,
       sabrPlaybackLoaded: false,
@@ -646,12 +652,6 @@ export default defineComponent({
       // The video whose queued copy was last looked for when it started playing
       queueCheckedVideoId: null,
       openedFromQueue: false,
-      /**
-       * The playlist video to continue with once the watch queue, which interrupted
-       * the playlist, has played its videos
-       * @type {{ route: object, queuedPath: string } | null}
-       */
-      playlistAfterQueue: null,
       autoplayCountdown: null,
       waitingForPlaylistContinuation: false,
       blockVideoAutoplay: false,
@@ -821,13 +821,15 @@ export default defineComponent({
       return id === undefined ? null : { id, filePath: null }
     },
     localPlaybackDownloads: function (_vm, previous) {
+      const activeDownloadId = this.localFilePlayback ? this.localPlaybackDownloadId : null
       const downloads = Object.values(this.$store.getters.getYtDlpDownloads)
         .filter(download => download.status === 'completed' && ['video', 'audio'].includes(download.mode))
-        .filter(download => download.files?.some(file => (
-          file.videoId === this.videoId && file.available !== false
-        )))
+        // Files of other sites have their extractor's IDs, which aren't YouTube's.
+        // A section only stands for the video while it plays.
+        .filter(download => !isExternalMediaDownload(download) &&
+          (download.id === activeDownloadId || !isSectionDownload(download)))
+        .filter(download => download.files?.some(file => file.videoId === this.videoId && file.available !== false))
         .toSorted((a, b) => b.id - a.id)
-      const activeDownloadId = this.localFilePlayback ? this.localPlaybackDownloadId : null
 
       const result = ['video', 'audio'].flatMap(mode => {
         const download = downloads.find(download => (
@@ -849,7 +851,10 @@ export default defineComponent({
     offlineDownloadSuggestions: function () {
       const seen = new Set([this.videoId])
       return Object.values(this.$store.getters.getYtDlpDownloads)
-        .filter(download => download.status === 'completed' && ['video', 'audio'].includes(download.mode))
+        // Media of other sites plays on its own page, not among YouTube videos,
+        // and a section isn't the video it is part of.
+        .filter(download => download.status === 'completed' && ['video', 'audio'].includes(download.mode) &&
+          !isExternalMediaDownload(download) && !isSectionDownload(download))
         .toSorted((a, b) => b.id - a.id)
         .flatMap(download => (download.files ?? []).filter(isPlayableDownloadFile).map(file => ({
           videoId: file.videoId,
@@ -872,11 +877,22 @@ export default defineComponent({
           })
         })
     },
+    unfilteredRecommendedVideos() {
+      return withoutWatchedDiscoveryVideos(this.recommendedVideos, this.$store.getters)
+    },
+    // Up Next's own filters, which autoplay and the end screen follow too.
     shownRecommendedVideos() {
-      const videos = withoutWatchedDiscoveryVideos(this.recommendedVideos, this.$store.getters)
-      if (!this.$store.getters.getHideSubscribedInUpNext) return videos
-      const subscribed = getSubscribedChannelMatcher(this.$store.getters)
-      return videos.filter(video => !isFromSubscribedChannel(video, subscribed))
+      const getters = this.$store.getters
+      const saved = getSavedVideoIds(getters, getters.getHideSavedInUpNext)
+      const subscribed = getters.getHideSubscribedInUpNext ? getSubscribedChannelMatcher(getters) : null
+      if (!saved && !subscribed) return this.unfilteredRecommendedVideos
+      return this.unfilteredRecommendedVideos.filter(video => !saved?.has(video.videoId) &&
+        !(subscribed && isFromSubscribedChannel(video, subscribed)))
+    },
+    // Keeps Up Next and its filter menu on screen when the filters leave nothing to show.
+    upNextFiltersHideAll() {
+      return !this.isOffline && !this.shownRecommendedVideos.some(this.isListedRecommendation) &&
+        this.unfilteredRecommendedVideos.some(this.isListedRecommendation)
     },
     displayedRecommendations() {
       return this.isOffline ? this.offlineDownloadSuggestions : this.shownRecommendedVideos
@@ -965,6 +981,14 @@ export default defineComponent({
     },
     rememberHistory: function () {
       return this.$store.getters.getRememberHistory && !this.isIncognitoTab
+    },
+    /** Whether a download of only a section of the video plays, whose timeline isn't the video's */
+    playsSectionDownload: function () {
+      return this.localFilePlayback && this.localPlaybackIsSection
+    },
+    /** Whether playback saves the video's history; the end of a section doesn't mean the video was watched. */
+    savesHistory: function () {
+      return this.rememberHistory && !this.playsSectionDownload
     },
     /**
      * The loaded video's channels and whether it is members-only, once the
@@ -1406,6 +1430,20 @@ export default defineComponent({
       return this.watchingPlaylist || this.returnsToPlaylist ? this.autoplayNextPlaylistVideo : this.autoplayNextRecommendedVideo
     },
     /**
+     * The playlist video to continue with once the watch queue, which interrupted
+     * the playlist, has played its videos. The tab keeps it, as the queue can play
+     * media from other sites on its own page.
+     * @type {{ route: object, queuedPath: string, video: object | null } | null}
+     */
+    playlistAfterQueue: {
+      get: function () {
+        return this.$store.getters.getPlaylistAfterQueue(this.tabId ?? 'web')
+      },
+      set: function (value) {
+        this.$store.commit('setPlaylistAfterQueue', { tabId: this.tabId ?? 'web', value })
+      }
+    },
+    /**
      * Whether a queued video plays that interrupted a playlist, which continues after it,
      * even when the queued video opened with a playlist of its own
      */
@@ -1457,14 +1495,7 @@ export default defineComponent({
     fullscreenRecommendationsAvailable() {
       if (this.isLoading || this.hideRecommendedVideos || (this.isFamilyFriendly === false && this.showFamilyFriendlyOnly)) return false
       if (this.isOffline) return this.offlineDownloadSuggestions.length > 0
-      return this.shownRecommendedVideos.some(video => !isVideoHiddenByPreferences(video, {
-        hiddenChannelNames: this.$store.getters.getChannelsHiddenNamesToRemove,
-        hiddenVideoIds: this.$store.getters.getVideosHiddenIdsToRemove,
-        aiSlopChannels: this.$store.getters.getAiSlopBlockedChannels,
-        forbiddenTitles: this.$store.getters.getForbiddenTitlesToRemove,
-        hideChannelsBasedOnText: false,
-        membersOnlyChannelIds: this.$store.getters.getMembersOnlyChannelIdSet,
-      }))
+      return this.shownRecommendedVideos.some(this.isListedRecommendation)
     },
     hideRecommendedVideos: function () {
       return this.$store.getters.getHideRecommendedVideos
@@ -1586,7 +1617,9 @@ export default defineComponent({
       const currentEntry = playingItem == null
         ? playlist.isRoutedEntry(nextVideo)
         : playlist.isSameEntry(nextVideo, playingItem)
-      return currentEntry ? null : nextVideo
+      if (currentEntry) return null
+      // Media from other sites opens its own page, which the prompt checks for.
+      return isExternalMediaHistoryId(nextVideo.videoId) ? { ...nextVideo, route: savedVideoRoute(nextVideo.videoId) } : nextVideo
     },
     canSkipToPreviousVideo: function () {
       // see `handleSkipToPrev`
@@ -1654,6 +1687,12 @@ export default defineComponent({
         !this.isHiddenVideo(video)
       ).slice(0, 6)
     },
+    /** Whether Up Next still allows the video an autoplay countdown opens. */
+    autoplayCountdownTargetAllowed() {
+      const videoId = this.autoplayCountdown?.video?.videoId
+      if (videoId == null || this.watchingPlaylist || this.isOffline) return true
+      return this.shownRecommendedVideos.some(item => item.videoId === videoId && !this.isHiddenVideo(item))
+    },
     nextRecommendedVideo: function () {
       if (this.isOffline) return undefined
       return this.shownRecommendedVideos.find((video) =>
@@ -1681,7 +1720,7 @@ export default defineComponent({
         return this.timestamp
       } else if (this.musicMode) {
         return 0
-      } else if (this.watchedProgressSavingEnabled && this.historyEntryExists) {
+      } else if (this.watchedProgressSavingEnabled && this.historyEntryExists && !this.playsSectionDownload) {
         // For UX consistency, no progress reading if writing disabled
 
         /** @type {number} */
@@ -1724,7 +1763,7 @@ export default defineComponent({
     },
 
     canSaveWatchProgress() {
-      if (this.isUpcoming || this.isPaidTrailer || this.isLive) { return false }
+      if (this.isUpcoming || this.isPaidTrailer || this.isLive || this.playsSectionDownload) { return false }
 
       // `this.$refs.player?.hasLoaded` cannot be used in computed property.
       // While the streams are still being extracted there is no player to read a
@@ -1749,6 +1788,17 @@ export default defineComponent({
     }
   },
   watch: {
+    // Changing Up Next's filters or hiding a video during the countdown counts
+    // down to the next video they still allow, or cancels it if none is left.
+    autoplayCountdownTargetAllowed(allowed) {
+      if (allowed) return
+      if (this.nextRecommendedVideo?.videoId) {
+        this.abortAutoplayCountdown(true)
+        if (!this.continueAfterVideoEnded()) this.stopAfterVideoEnded()
+      } else {
+        this.abortAutoplayCountdown()
+      }
+    },
     // Opening a video marks it as seen even before the feeds list it, such as
     // a new upload sent from another device before this one refreshed its feeds.
     subscriptionSeenVideo(video) {
@@ -1994,6 +2044,13 @@ export default defineComponent({
     rememberHistory() {
       this.watchTimeTracker.clear()
     },
+    // The whole video playing after a section starts the history the section
+    // held back. A reached limit let only the section finish, not the video.
+    playsSectionDownload(section) {
+      if (section) return
+      this.wellbeingFinishing = false
+      this.startPlaybackHistory()
+    },
     '$store.getters.getEnableWatchStats'() {
       this.watchTimeTracker.clear()
     },
@@ -2117,7 +2174,7 @@ export default defineComponent({
     window.addEventListener('resize', this.updateShortsViewportHeight)
     window.addEventListener('resize', this.updateTheatreLayoutAvailability)
     document.addEventListener('visibilitychange', this.handleAppVisibilityChange)
-    if (process.env.IS_CAPACITOR && !process.env.IS_IOS) {
+    if (process.env.IS_ANDROID) {
       // Recents keeps the app visible until a swipe there ends it.
       window.addEventListener('opentubex:android-window-blur', this.saveBeforeAppHides)
     }
@@ -3264,6 +3321,8 @@ export default defineComponent({
       this.vrStreamsPending = false
       this.legacyFormats = []
       this.localFilePlayback = false
+      this.localPlaybackIsSection = false
+      this.localPlaybackSectionSeconds = null
       this.downloadedPlaybackWithoutMetadata = false
       this.downloadedMetadataLoading = false
       this.captions = []
@@ -3318,12 +3377,7 @@ export default defineComponent({
         : null
       if (!file) return false
 
-      const extension = file.extension ?? file.path.split('.').at(-1)?.toLowerCase() ?? ''
-      const mimeType = download.mode === 'audio' && extension === 'webm'
-        ? 'audio/webm'
-        : download.mode === 'audio' && extension === 'mp4'
-          ? 'audio/mp4'
-          : DOWNLOADED_MEDIA_MIME_TYPES[extension]
+      const mimeType = downloadedFileMimeType(download, file)
       if (mimeType === undefined) return false
 
       this.cacheOnlinePlaybackSource()
@@ -3360,7 +3414,8 @@ export default defineComponent({
         this.activeFormat = 'legacy'
       }
       applySource(this, source)
-      if (Number.isFinite(file.duration) && file.duration > 0) {
+      // A section's length isn't the video's, which its history records
+      if (Number.isFinite(file.duration) && file.duration > 0 && !isSectionDownload(download)) {
         this.videoLengthSeconds = file.duration
       }
       this.thumbnail = download.thumbnail || this.thumbnail
@@ -3379,9 +3434,17 @@ export default defineComponent({
         this.isLoading = false
         this.updateTitle()
       }
+      // A reached limit let only the section that played finish
+      if (this.localPlaybackIsSection && (this.localPlaybackDownloadId !== downloadId || this.localPlaybackFilePath !== filePath)) {
+        this.wellbeingFinishing = false
+      }
       this.localFilePlayback = true
       this.localPlaybackDownloadId = downloadId
       this.localPlaybackFilePath = filePath
+      this.localPlaybackIsSection = isSectionDownload(download)
+      this.localPlaybackSectionSeconds = this.localPlaybackIsSection && Number.isFinite(file.duration) && file.duration > 0
+        ? file.duration
+        : null
       this.playbackSourceKey++
       return file
     },
@@ -3411,6 +3474,8 @@ export default defineComponent({
       this.localFilePlayback = false
       this.localPlaybackDownloadId = null
       this.localPlaybackFilePath = null
+      this.localPlaybackIsSection = false
+      this.localPlaybackSectionSeconds = null
       this.playbackSourceKey++
       return true
     },
@@ -3430,9 +3495,7 @@ export default defineComponent({
 
     /** The route of a queued video, which a reload at its playback position keeps */
     queuedRoutePath: function (fullPath) {
-      const url = new URL(this.watchRouteWithoutTimestamp(fullPath), 'https://opentubex.invalid')
-      url.searchParams.delete('oneTimeTimestamp')
-      return `${url.pathname}${url.search}${url.hash}`
+      return getQueuedRoutePath(fullPath)
     },
 
     replacePlaybackSourceRoute: async function (downloadId = null) {
@@ -3727,7 +3790,7 @@ export default defineComponent({
         avatar,
         doCreateNewWindow: event.shiftKey,
         doCreateNewTab: !event.shiftKey,
-        makeActive: !isMiddleClick,
+        makeActive: !isMiddleClick && !this.$store.getters.getOpenNewTabsInBackground,
         lazyLoad: isUnloadedBackgroundTabClick(event),
         morphFrom: event.currentTarget
       })
@@ -4049,8 +4112,9 @@ export default defineComponent({
         const nextVideo = this.watchingPlaylist ? this.$refs.watchVideoPlaylist?.nextVideo : this.nextRecommendedVideo
         nextVideoId = nextVideo?.videoId
       }
-      // Recommendations that arrive later can still provide the next video
-      if (typeof nextVideoId !== 'string' || nextVideoId === this.videoId) return
+      // Recommendations that arrive later can still provide the next video. Playlist
+      // entries of media from other sites play on their own page.
+      if (typeof nextVideoId !== 'string' || nextVideoId === this.videoId || isExternalMediaHistoryId(nextVideoId)) return
       this.nextVideoStreamsPreloaded = true
       // It only plays after the countdown, so its connection would close before then
       prefetchLocalVideoStreams(nextVideoId, { warmConnection: false })
@@ -4897,7 +4961,7 @@ export default defineComponent({
           this.watchNextPending = false
           this.updateVideoMetadataCache()
           // Playback may have saved the /player title, description, and date already.
-          if (this.rememberHistory && this.playbackHistoryStarted) {
+          if (this.savesHistory && this.playbackHistoryStarted) {
             this.refreshHistoryMetadata(loadGeneration, videoId)
           }
         } else if (watchNextPromise) {
@@ -5134,7 +5198,7 @@ export default defineComponent({
           this.videoChapters = chapters
           this.videoChaptersKind = 'chapters'
 
-          if (isYattee && !metadataOnly && process.env.IS_CAPACITOR && !process.env.IS_IOS && !isYatteeServerPlayableOnAndroid(this.apiServerUrl)) {
+          if (isYattee && !metadataOnly && process.env.IS_ANDROID && !isYatteeServerPlayableOnAndroid(this.apiServerUrl)) {
             throw new Error(this.t('Yattee Server.Errors.HTTPS required'))
           }
 
@@ -5601,7 +5665,7 @@ export default defineComponent({
       this.shortsPlaybackAfterSeekSeconds = shortsCompletion.playbackAfterSeekSeconds
 
       // Faster playback moves further between time updates
-      if (!this.skipNextPlaybackTick && !this.historyEngaged && this.videoPlayerLoaded && elapsedSeconds > 0 &&
+      if (!this.skipNextPlaybackTick && !this.historyEngaged && !this.playsSectionDownload && this.videoPlayerLoaded && elapsedSeconds > 0 &&
         elapsedSeconds <= MAX_PLAYBACK_TICK_SECONDS * Math.max(1, this.currentPlaybackRate ?? 1) &&
         !this.isPlaybackPaused()) {
         this.historyPlaybackSeconds += elapsedSeconds
@@ -5635,7 +5699,7 @@ export default defineComponent({
       this.preloadNextVideoStreams(currentSeconds)
 
       if (
-        this.rememberHistory &&
+        this.savesHistory &&
         this.customShortsPlayerActive &&
         !this.shortsPlaybackCompleted &&
         !this.isUpcoming &&
@@ -5696,7 +5760,8 @@ export default defineComponent({
       if (this.historyEntry === undefined && this.$store.state.history.historyDeferred) {
         const videoId = this.videoId
         this.latestHistoryWrite = trackAppExitWrite(this.$store.dispatch('ensureHistoryEntries', [videoId]).then(
-          // History may have been turned off meanwhile.
+          // History may have been turned off meanwhile. A section that plays
+          // meanwhile keeps the record that the whole video started.
           () => videoId === this.videoId && this.rememberHistory ? this.writeHistory(watchProgress, isWatched) : false,
           error => {
             console.error('Failed to read the history entry', error)
@@ -5766,8 +5831,9 @@ export default defineComponent({
      */
     engageHistory(chosenSeconds) {
       // A paid video's trailer stays out of its history, and a saved download
-      // that plays again afterwards engages it then
-      if (this.isPaidTrailer) return
+      // that plays again afterwards engages it then. A section's time and
+      // positions aren't the video's either.
+      if (this.isPaidTrailer || this.playsSectionDownload) return
       this.historyEngaged = true
       // A seek before the player has loaded still decides the first write
       if (chosenSeconds !== undefined) this.historyChosenSeconds = chosenSeconds
@@ -5775,10 +5841,11 @@ export default defineComponent({
     },
 
     startPlaybackHistory() {
-      if (this.playbackHistoryStarted || !this.historyEngaged || !this.videoPlayerLoaded) { return }
+      // A section's playback holds the history back until the whole video plays
+      if (this.playbackHistoryStarted || !this.historyEngaged || !this.videoPlayerLoaded || this.playsSectionDownload) { return }
       this.playbackHistoryStarted = true
 
-      if (this.rememberHistory) {
+      if (this.savesHistory) {
         // At a 0% threshold, joining the history already counts as watched, even
         // when the viewer pauses or leaves before the next time update could mark it.
         const marksWatched = this.watchedPercentageThreshold === 0 && !this.isUpcoming && !this.isLive &&
@@ -5807,7 +5874,7 @@ export default defineComponent({
 
       // Restoring or reloading the tab later resumes from the history instead.
       // Until then, reloading the player keeps starting at the timestamp.
-      if ((process.env.IS_ELECTRON || process.env.IS_CAPACITOR) && this.timestamp !== null) {
+      if (process.env.IS_NATIVE && this.timestamp !== null) {
         this.consumeTimestamp()
       }
     },
@@ -5815,7 +5882,7 @@ export default defineComponent({
     keepHistoryEntryAlive(currentSeconds) {
       const now = Date.now()
       if (
-        !this.rememberHistory ||
+        !this.savesHistory ||
         !this.historyRetentionEnabled ||
         !this.playbackHistoryStarted ||
         this.isUpcoming ||
@@ -5840,7 +5907,7 @@ export default defineComponent({
     saveWatchProgressWhilePlaying() {
       const now = Date.now()
       if (
-        !this.rememberHistory ||
+        !this.savesHistory ||
         !this.autosaveWatchedProgress ||
         !this.playbackHistoryStarted ||
         // Until the first write reaches the cache, a save would write a whole record
@@ -5863,7 +5930,7 @@ export default defineComponent({
       if (isFinished && this.historyPlaybackSeconds > 0) this.engageHistory()
 
       if (
-        !this.rememberHistory ||
+        !this.savesHistory ||
         !this.playbackHistoryStarted ||
         this.isUpcoming ||
         // Switching from a saved download to the trailer keeps the started history
@@ -5906,7 +5973,7 @@ export default defineComponent({
      * @param {boolean} isFinished
      */
     markWatchTimeCompleted(currentSeconds, isFinished) {
-      if (this.isUpcoming || this.isPaidTrailer || this.isLive) return
+      if (this.isUpcoming || this.isPaidTrailer || this.isLive || this.playsSectionDownload) return
       if (!isFinished && (this.isPlaybackPaused() || !hasReachedWatchedThreshold(
         currentSeconds,
         this.videoLengthSeconds,
@@ -5929,6 +5996,8 @@ export default defineComponent({
       if (
         playlist?.removeWatchedVideos !== true ||
         this.isIncognitoTab ||
+        // The end of a section isn't the end of the video
+        this.playsSectionDownload ||
         this.isUpcoming ||
         this.isPaidTrailer ||
         this.isLive ||
@@ -6011,7 +6080,7 @@ export default defineComponent({
       saveChannelPreferenceWithToast(this.$store, this.channelId, type, value, this.t)
     },
     handleWatchProgressAutoSave() {
-      if (!this.rememberHistory || !this.autosaveWatchedProgress || !this.historyEngaged) { return }
+      if (!this.savesHistory || !this.autosaveWatchedProgress || !this.historyEngaged) { return }
       this._saveWatchProgress()
     },
     /**
@@ -6029,7 +6098,7 @@ export default defineComponent({
       await this.flushWatchTime()
     },
     handleWatchProgressAutoSaveWhenProgressEnabled() {
-      if (!this.rememberHistory || !this.watchedProgressSavingEnabled || !this.historyEngaged) { return }
+      if (!this.savesHistory || !this.watchedProgressSavingEnabled || !this.historyEngaged) { return }
       this._saveWatchProgress()
     },
     handleVideoPause() {
@@ -6105,8 +6174,10 @@ export default defineComponent({
      * @returns {number | null} null for live streams, which have no end
      */
     getWellbeingPlaybackSeconds(position = this.$refs.player?.getCurrentTime() ?? this.currentTime ?? 0) {
-      if (this.isLive || this.isPostLiveDvr || this.isUpcoming || !(this.videoLengthSeconds > 0)) return null
-      return Math.max(0, this.videoLengthSeconds - position) / Math.max(this.currentPlaybackRate ?? 1, 0.01)
+      // A section is a file of its own length, also of a stream
+      const length = this.localPlaybackIsSection ? this.localPlaybackSectionSeconds : this.videoLengthSeconds
+      if ((!this.localPlaybackIsSection && (this.isLive || this.isPostLiveDvr || this.isUpcoming)) || !(length > 0)) return null
+      return Math.max(0, length - position) / Math.max(this.currentPlaybackRate ?? 1, 0.01)
     },
     /**
      * Pauses playback and shows the prompt when a digital wellbeing limit blocks it.
@@ -6300,7 +6371,7 @@ export default defineComponent({
     /** The playlist to save with this video's history entry, or null when none is saved */
     lastViewedPlaylistUpdate: function () {
       // Only save playlist ID if enabled, and it's not special video types
-      if (!(this.rememberHistory && this.saveVideoHistoryWithLastViewedPlaylist)) { return null }
+      if (!(this.savesHistory && this.saveVideoHistoryWithLastViewedPlaylist)) { return null }
       if (this.isUpcoming || this.isPaidTrailer || this.isLive) { return null }
 
       return {
@@ -6376,10 +6447,15 @@ export default defineComponent({
         }
       }
 
+      if (this.localPlaybackIsSection && Number.isFinite(mediaMetadata?.duration) && mediaMetadata.duration > 0) {
+        this.localPlaybackSectionSeconds = mediaMetadata.duration
+      }
       if (
         Number.isFinite(mediaMetadata?.duration) &&
         mediaMetadata.duration > 0 &&
-        // A recently ended stream may only keep its last hours available
+        // A recently ended stream may only keep its last hours available,
+        // and a section's length isn't the video's, which its history records.
+        !this.localPlaybackIsSection &&
         (this.localFilePlayback || this.isPostLiveDvr || !Number.isFinite(this.videoLengthSeconds) || this.videoLengthSeconds <= 0)
       ) {
         this.videoLengthSeconds = mediaMetadata.duration
@@ -6855,7 +6931,8 @@ export default defineComponent({
       if (nextVideoInterval > 0) {
         const autoplayVideo = { ...nextVideo }
 
-        if (this.$store.getters.getAvoidTranslation === 'entire_app') {
+        // Media from other sites has no YouTube title
+        if (this.$store.getters.getAvoidTranslation === 'entire_app' && !isExternalMediaHistoryId(nextVideo.videoId)) {
           const cachedTitle = getCachedPreferredVideoTitle(nextVideo.videoId, nextVideo.title)
           if (cachedTitle !== null) {
             autoplayVideo.title = cachedTitle
@@ -7002,8 +7079,14 @@ export default defineComponent({
         } else if (this.watchingPlaylist) {
           const playlist = this.$refs.watchVideoPlaylist
           const playlistRoute = playlist?.getNextVideoRoute() ?? null
-          // The video lets the Up Next card offer the playlist's return.
-          this.playlistAfterQueue = playlistRoute && { route: playlistRoute, queuedPath, video: playlist.nextVideo }
+          const video = playlist?.nextVideo ?? null
+          // The video lets the Up Next card offer the playlist's return. Media
+          // from other sites opens its own page, which the card checks for.
+          this.playlistAfterQueue = playlistRoute && {
+            route: playlistRoute,
+            queuedPath,
+            video: video && isExternalMediaHistoryId(video.videoId) ? { ...video, route: playlistRoute } : video
+          }
         }
         this.queuedPlaybackVideoId = nextVideo.videoId
         // Other media plays on its own page.
@@ -7024,7 +7107,11 @@ export default defineComponent({
       if (!this.returnsToPlaylist) return false
       const { route } = this.playlistAfterQueue
       this.playlistAfterQueue = null
-      if (autoplay) this.queuedPlaybackVideoId = route.path.slice('/watch/'.length)
+      if (autoplay) {
+        // Media from other sites plays on its own page, which starts it.
+        if (route.path.startsWith('/watch/')) this.queuedPlaybackVideoId = route.path.slice('/watch/'.length)
+        else requestQueuedPlayback(this.tabId, this.tabRouter.resolve(route).fullPath)
+      }
       this.tabRouter.push(route)
       showToast({ message: this.t('Playing Next Video'), icon: ['fas', 'forward-step'] })
       return true
@@ -7068,7 +7155,7 @@ export default defineComponent({
     handleSkipToPrev: function () {
       const keepPlaying = this.skipKeepsPlaying()
       if (this.watchingPlaylist) {
-        const previousVideoId = this.$refs.watchVideoPlaylist?.playPreviousVideo() ?? null
+        const previousVideoId = this.$refs.watchVideoPlaylist?.playPreviousVideo({ autoplay: keepPlaying }) ?? null
         if (keepPlaying && previousVideoId !== null) this.queuedPlaybackVideoId = previousVideoId
       } else if (this.previousTabVideoRoute) {
         if (keepPlaying) {
@@ -7082,6 +7169,19 @@ export default defineComponent({
         }
         this.tabRouter.back()
       }
+    },
+
+    /** Whether Up Next lists the recommendation, which leaves out what the preferences hide. */
+    isListedRecommendation: function (video) {
+      const getters = this.$store.getters
+      return !isVideoHiddenByPreferences(video, {
+        hiddenChannelNames: getters.getChannelsHiddenNamesToRemove,
+        hiddenVideoIds: getters.getVideosHiddenIdsToRemove,
+        aiSlopChannels: getters.getAiSlopBlockedChannels,
+        forbiddenTitles: getters.getForbiddenTitlesToRemove,
+        hideChannelsBasedOnText: false,
+        membersOnlyChannelIds: getters.getMembersOnlyChannelIdSet,
+      })
     },
 
     abortAutoplayCountdown: function (hideToast = false) {

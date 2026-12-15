@@ -105,6 +105,7 @@ Search Listing:
 Search Filters:
   Possible Age Restriction Hint: YouTube eble aĝolimigis ĉi tiun serĉpeton.
   Cookie Search Failed: Serĉo malsukcesis kun la agorditaj kuketoj.
+  Account Search Failed: "Serĉo malsukcesis kun via YouTube-konto."
   Showing results for: Montrante rezultojn por {query}
   Search instead for: Serĉi anstataŭe {query}
   Including results for: Inkluzivante rezultojn por {query}
@@ -257,10 +258,7 @@ Subscriptions:
     Hide Channel: "Kaŝi erarojn de {channel}"
     Channel Hidden: "Eraroj de {channel} estas kaŝitaj. Vi povas remontri ilin en la abonaj agordoj de la kanalo. Alklaku por malfari."
   Cache Load Error: Viaj konservitaj abonaj fluoj ne povis esti ŝargitaj.
-  New video from {channel}: Nova videaĵo de {channel}
-  New short from {channel}: Nova videaĵeto de {channel}
   '{channel} is live': '{channel} nun tujelsendas'
-  New post from {channel}: Nova afiŝo de {channel}
   Mark As Unseen: Marki kiel nevidita
   Copy Error Details: Kopii teknikajn detalojn
   Never show {type} from this channel in feeds again: Neniam plu montri {type} de ĉi tiu kanalo en fluoj
@@ -329,6 +327,9 @@ Subscriptions:
     Selected Count: '{count} elektita | {count} elektitaj'
     Select Feed: Elekti {feed}
     Rename Feed: Alinomi {feed}
+    Notify About New Items: 'Sciigi pri novaj eroj de {feed}'
+    Item Notifications On: 'Vi estos sciigita pri novaj eroj de {feed} kiam viaj RSS-fluoj refreŝiĝas'
+    Item Notifications Off: 'Vi ne plu estos sciigita pri novaj eroj de {feed}'
     Feed Name: Nomo de fluo
     Feeds Removed: 1 fluo forigita. | {count} fluoj forigitaj.
     Sort By:
@@ -470,6 +471,8 @@ User Playlists:
   Delete YouTube Playlist Confirmation: "Ĉu forigi ĉi tiun ludliston ĉi tie kaj ĉe YouTube? Tio ne malfareblas."
   CreatePlaylistPrompt:
     Create on YouTube: "Krei ankaŭ ĉe YouTube"
+  YouTube Playlists Only Take YouTube Videos: YouTube-ludlistoj akceptas nur YouTube-videojn
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} estas YouTube-ludlisto, kiu akceptas nur YouTube-videojn"
 History:
   From Date: De
   To Date: Ĝis
@@ -1355,6 +1358,7 @@ Settings:
     Title Includes: Titolo enhavas
     Title Excludes: Titolo ne enhavas
     Title Filter Hint: Apartigu plurajn titolajn terminojn per komoj. Videaĵo devas kongrui kun almenaŭ unu inkluzivita termino kaj kun neniu ekskluzivita termino.
+    Remove Listened Episodes: Forigi elŝutitajn epizodojn post aŭskultado
   Thumbnail Saving:
     Thumbnail Saving: Bildetoj
     Enable: Ebligi konservadon de bildetoj
@@ -2673,6 +2677,7 @@ Video:
   Video Title Unavailable: Videotitolo ne disponeblas
   Hide Video: Kaŝi videaĵon
   Unhide Video: Montri videaĵon
+  Up Next Filters Hide All: Viaj filtriloj kaŝas ĉiujn rekomenditajn videojn.
 Playlist:
   Jump to Current Video: "Salti al la nuna video"
   Sort Loading Progress: "Ŝargante videojn por ordigi: {loaded} el {total}"
@@ -2726,6 +2731,7 @@ Share:
   Share Link: Kunhavigi ligilon
   Share failed: Ne eblis kunhavigi la ligilon
   Timestamp Link Copied: Ligilo kun tempindiko kopiita al la tondujo
+  No Media Link: La kunhavigita teksto ne enhavas ligilon al video aŭ epizodo konservebla.
 Context Menu:
   Opened in a Background Tab: Malfermita en fona langeto
   Open in a Background Tab: Malfermi en fona langeto
@@ -2982,7 +2988,7 @@ Tooltips:
       Ŝargi antaŭe ŝargitajn langetojn reŝargas la langetojn, kiuj estis ŝargitaj kiam OpenTubeX fermiĝis, kaj lasas la aliajn malŝargitaj.
       Ŝargi la lastan aktivan langeton restarigas la antaŭan seancon kun la aliaj langetoj malfermitaj sed malŝargitaj; ili ŝargiĝas kiam vi alklakas ilin.
       Komenci kun malplena seanco preterlasas la konservitajn langetojn kaj malfermas novan fenestron.
-    Switch to New Tabs: "“Malfermi en nova langeto” ŝaltas al la nova langeto anstataŭ malfermi ĝin fone. Meza klako sur ligilo ankoraŭ malfermas ĝin fone."
+    Switch to New Tabs: "“Malfermi en nova langeto” kaj {modifier}+klako sur ligilo ŝaltas al la nova langeto anstataŭ malfermi ĝin fone. Meza klako sur ligilo ankoraŭ malfermas ĝin fone."
     Close Window With Last Tab: Kiam malŝaltita, fermi la lastan langeton anstataŭe malfermas novan langeton, do la fenestro restas malfermita ĝis vi fermas ĝin.
     Remember Tab Navigation History: La reena kaj antaŭena navigada historio de ĉiu langeto estas konservata kaj restarigata kiam OpenTubeX restartas.
     Notifications: Elektu kiel OpenTubeX sciigas vin pri rektaj elsendoj, novaj alŝutoj kaj aŭtomataj elŝutoj. Kun Sistemo kaj en la aplikaĵo, sciigoj aperas en OpenTubeX dum vi uzas ĝin kaj alie kiel sistemaj sciigoj, kaj la sonorilo konservas ilin. Malŝaltitaj ankaŭ kaŝas la sciigajn agordojn.
@@ -3034,6 +3040,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Aldonaj komandliniaj argumentoj donataj al yt-dlp por ĉiu elŝuto, ekzemple --cookies-from-browser firefox.
     Concurrent Downloads: La maksimuma nombro de yt-dlp-taskoj, kiuj povas ruliĝi samtempe.
     Bandwidth Limit: Limigas la kunigitan transigan rapidon de la vico dividante ĉi tiun limon inter samtempaj taskoj. Enigu 0 por neniu limo.
+    Remove Listened Episodes: Forigas la elŝuton de RSS- aŭ podkasta epizodo, kiam ĝi validas kiel spektita, kiam vi atingas la sojlon de spektado aŭ markas ĝin kiel spektitan. Ludata epizodo foriĝas, kiam vi forlasas ĝin. Aliaj elŝutoj restas.
+    Remove Listened Episodes To Trash: Movas la elŝuton de RSS- aŭ podkasta epizodo al la rubujo, kiam ĝi validas kiel spektita, kiam vi atingas la sojlon de spektado aŭ markas ĝin kiel spektitan. Ludata epizodo moviĝas, kiam vi forlasas ĝin. Aliaj elŝutoj restas.
   External Software Settings:
     yt-dlp Source: OpenTubeX povas aŭ uzi la yt-dlp instalitan en via sistemo aŭ elŝuti kaj administri sian propran kopion de yt-dlp, kiu estas konservata en la dosierujo de uzantaj datumoj.
     yt-dlp Channel: Elektu kiun eldonkanalon de yt-dlp OpenTubeX elŝutas kaj administras. Stabila estas rekomendata por plej multaj uzantoj.
@@ -3065,7 +3073,7 @@ Tooltips:
     Hide Videos: Videaĵoj, kiujn vi kaŝas per ilia menuo, ne aperas en serĉrezultoj, tendencoj, plej popularaj kaj rekomendoj. Historio, viaj ludlistoj kaj kanalaj paĝoj ankoraŭ montras ilin.
   Subscription Settings:
     Pin Header While Scrolling: "Tenas la langetojn kaj grupojn de la paĝo Abonoj ĉe la supro dum vi rulumas. Ĉe telefonoj ili kaŝiĝas kiam vi rulumas malsupren."
-    Refresh These Feeds Together: "Kiam vi refreŝigas unu el la markitaj fluoj, la aliaj markitaj fluoj refreŝiĝas tuj poste. Aŭtomataj refreŝigoj ankoraŭ sekvas la propran intervalon de ĉiu fluo."
+    Refresh These Feeds Together: "Kiam vi refreŝigas unu el la markitaj fluoj, ankaŭ la aliaj markitaj fluoj refreŝiĝas: la fluoj de YouTube unu post la alia, la RSS-fluoj kaj aliaj platformoj samtempe. Aŭtomataj refreŝigoj ankoraŭ sekvas la propran intervalon de ĉiu fluo."
     Show in New Content Feed: "La langeto Nova kaj la sekcio Nova ekde la lasta vizito en la hejmpaĝo montras nur la markitajn specojn de enhavo."
     Fetch Feed on Startup: Kiam ŝaltita, OpenTubeX aŭtomate venigos vian abonfluon je startigo kaj kiam nova fenestro malfermiĝas.
     Show New Content Feed: Montras langeton "Nova" kun eroj de la abonfluo, kiuj ne ĉeestis dum la antaŭa venigo.
@@ -3363,6 +3371,7 @@ Downloads:
     Audio Format: Sono - {format}
     Subtitles Format: Subtekstoj - {format}
   Remove File Failed: Ne eblis forigi la elŝutitan dosieron.
+  Removed Listened Episode: La elŝuto de "{title}" estis forigita post kiam vi aŭskultis ĝin
 Theme Discovery:
   Discover Themes: Malkovri etosojn
   Refresh: Aktualigi

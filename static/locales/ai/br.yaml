@@ -230,10 +230,7 @@ Subscriptions:
     Hide Channel: "Kuzhat fazioù {channel}"
     Channel Hidden: "Kuzhet eo fazioù {channel}. Gallout a rit o diskouez en-dro e arventennoù koumanant ar chadenn. Klikit evit dizober."
   Cache Load Error: 'N''eus ket bet gallet kargañ ho lanvioù koumanantoù enrollet.'
-  New video from {channel}: Video nevez gant {channel}
-  New short from {channel}: Video berr nevez gant {channel}
   '{channel} is live': "{channel} zo war-eeun"
-  New post from {channel}: Pennad nevez gant {channel}
   Mark As Unseen: Merkañ evel nann gwelet
   Copy Error Details: "Eilañ ar munudoù teknikel"
   Never show {type} from this channel in feeds again: Na ziskouez biken {type} eus ar chadenn-mañ er gwazhioù en-dro
@@ -302,6 +299,9 @@ Subscriptions:
     Selected Count: '{count} diuzet | {count} diuzet | {count} diuzet | {count} diuzet | {count} diuzet'
     Select Feed: Diuzañ {feed}
     Rename Feed: Adenvel {feed}
+    Notify About New Items: 'Kemenn diwar-benn elfennoù nevez eus {feed}'
+    Item Notifications On: 'Kemennet e voc''h diwar-benn elfennoù nevez eus {feed} pa vez freskaet ho lanvoù RSS'
+    Item Notifications Off: 'Ne vo ket kemennet ac''hanoc''h ken diwar-benn elfennoù nevez eus {feed}'
     Feed Name: Anv al lanv
     Feeds Removed: '{count} lanv dilamet. | {count} lanv dilamet. | {count} lanv dilamet. | {count} a lanvoù dilamet. | {count} lanv dilamet.'
     Sort By:
@@ -412,6 +412,8 @@ User Playlists:
   Delete YouTube Playlist Confirmation: "Dilemel ar roll-videoioù-mañ amañ ha war YouTube ? Ne vo ket moaien da nullañ war-lerc'h."
   CreatePlaylistPrompt:
     Create on YouTube: "Krouiñ war YouTube ivez"
+  YouTube Playlists Only Take YouTube Videos: Ne zegemer ar rolloù-lenn YouTube nemet videoioù YouTube
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} a zo ur roll-lenn YouTube, ha ne zegemer nemet videoioù YouTube"
 History:
   From Date: 'Adalek'
   To Date: 'Betek'
@@ -1301,6 +1303,7 @@ Settings:
       Download Automatically Only: Pellgargañ emgefreek hepken
       On Unmetered Networks: War ar rouedadoù hep muzuliañ
       While Charging: E-pad ar c'hargañ
+    Remove Listened Episodes: Dilemel pellgargadurioù ar rannoù goude bezañ selaouet
   Thumbnail Saving:
     Thumbnail Saving: Skeudennoùigoù
     Enable: Gweredekaat enrolladur ar skeudennoùigoù
@@ -2616,6 +2619,7 @@ Video:
   Video Title Unavailable: N'eo ket hegerz titl ar video
   Hide Video: Kuzhat ar video
   Unhide Video: Diskouez ar video
+  Up Next Filters Hide All: Kuzhet eo an holl videoioù erbedet gant ho siloù.
 Playlist:
   Jump to Current Video: "Lammat d’ar video red"
   Sort Loading Progress: "O kargañ ar videoioù da rummañ: {loaded} diwar {total}"
@@ -2669,6 +2673,7 @@ Share:
   Share Link: "Rannañ al liamm"
   Share failed: "N’eus ket bet gallet rannañ al liamm"
   Timestamp Link Copied: "Eilet eo bet al liamm gant ar mare er golver"
+  No Media Link: N'eus ere ebet ouzh ur video pe ur rann a c'haller enrollañ en destenn rannet.
 Context Menu:
   Opened in a Background Tab: "Digoret en un ivinell en drekleur"
   Open in a Background Tab: "Digeriñ en un ivinell en drekleur"
@@ -2897,7 +2902,7 @@ Tooltips:
       Emgefreek a lenn al lodenn vrasañ eus ar videoioù dre arval visionOS YouTube, a grog buanoc'h hag a skor ar perzhded emgefreek. Ar froudoù war-eeun hag ar videoioù n'hall ket lenn a implij SABR.
       SABR hepken a implij atav arval web YouTube, a grog gorrekoc'h ha n'en deus perzhded emgefreek ebet.
     Title Lines: "Berraat a ra titloù ar videoioù hag al listennoù lenn er rolloù hag er c'hrilhoù d'an niver a linennoù dibabet gant poentoù kendalc'h, evit kartennoù unvanoc'h. Lakait al logodenn war un titl evit e welet en e bezh."
-    Switch to New Tabs: "“Digeriñ en un ivinell nevez” a ya d’an ivinell nevez e-lec’h he digeriñ en drekleur. Ur c’hlik kreiz war ul liamm a zigor anezhañ en drekleur c’hoazh."
+    Switch to New Tabs: "“Digeriñ en un ivinell nevez” ha {modifier}+klik war ul liamm a ya d’an ivinell nevez e-lec’h he digeriñ en drekleur. Ur c’hlik kreiz war ul liamm a zigor anezhañ en drekleur c’hoazh."
     Close Window With Last Tab: 'Pa vez lazhet, serriñ an ivinell ziwezhañ a zigor un ivinell nevez e-lec’h, ha chom a ra digor ar prenestr betek ma vo serret ganeoc’h.'
     Preferred Video Codec: |
       Ar mod emgefreek a ro lañs d'ar c'hodekoù a c'hall bezañ digodet gant periant ho trevnad.
@@ -2977,6 +2982,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: "Arventennoù arc'had ouzhpenn tremenet da yt-dlp evit pep pellgargadenn, da skouer --cookies-from-browser firefox."
     Concurrent Downloads: "Niver brasañ a labourioù yt-dlp a c'hall bezañ erounit war un dro."
     Bandwidth Limit: "Bevenniñ a ra fonnder treuzkas bodaet al lost en ur rannañ ar vevenn-mañ etre al labourioù war un dro. Lakait 0 evit chom hep bevenn."
+    Remove Listened Episodes: Dilemel a ra pellgargadur ur rann RSS pe podkast kerkent ha ma vez sellet outi evel gwelet, pa dizhit ar vevenn gwelet pe pa merkit anezhi evel gwelet. Ur rann o vezañ lennet a vez dilamet kerkent ha ma kuitait anezhi. Ar pellgargadurioù all a chom.
+    Remove Listened Episodes To Trash: Kas a ra pellgargadur ur rann RSS pe podkast d'ar boubellenn kerkent ha ma vez sellet outi evel gwelet, pa dizhit ar vevenn gwelet pe pa merkit anezhi evel gwelet. Ur rann o vezañ lennet a vez kaset kerkent ha ma kuitait anezhi. Ar pellgargadurioù all a chom.
   External Software Settings:
     yt-dlp Source: "Gallout a ra OpenTubeX implijout yt-dlp staliet war ho reizhiad, pe bellgargañ ha merañ e eiladenn dezhañ e-unan. Kadavet e vez e teuliad roadennoù an implijer."
     yt-dlp Channel: "Dibabit kanol stummoù yt-dlp pellgarget ha meret gant OpenTubeX. Ar ganol stabil zo erbedet evit an darn vrasañ eus an implijerien."
@@ -3008,7 +3015,7 @@ Tooltips:
     Hide Videos: Ar videoioù a guzhit diouzh o lañser ne vezont ket diskouezet e disoc’hoù ar c’hlask, Diouzh ar c’hiz, Ar muiañ a verzh ganto hag an erbedadennoù. O diskouez a ra c’hoazh ar roll istor, ho rolloù videoioù ha pajennoù ar chadennoù.
   Subscription Settings:
     Pin Header While Scrolling: "Mirout a ra ivinelloù ha strolladoù pajenn ar Koumanantoù e krec'h en ur ruilhal. War ar pellgomzerioù e vezont kuzhet pa ruilhit war-draoñ."
-    Refresh These Feeds Together: "Pa freskaez unan eus ar gwazhioù merket, e vez freskaet ar gwazhioù merket all diouzhtu war he lerc'h. Ar freskadurioù emgefre a heuilh atav etrezamzer pep gwazh."
+    Refresh These Feeds Together: "Pa freskaez unan eus ar gwazhioù merket, e vez freskaet ar gwazhioù merket all ivez: gwazhioù YouTube an eil war-lerc'h egile, ar gwazhioù RSS hag ar savelennoù all war un dro. Ar freskadurioù emgefre a heuilh atav etrezamzer pep gwazh."
     Show in New Content Feed: "An ivinell Nevez hag ar rann Nevez abaoe ar weladenn ziwezhañ war an degemer a ziskouez nemet ar seurtoù danvez merket."
     Fetch Feed on Startup: "Pa vez gweredekaet e adtap OpenTubeX gwazh ho koumanantoù ent emgefreek el loc'hañ ha pa vez digoret ur prenestr nevez."
     Show New Content Feed: "Diskouez un ivinell Nevez gant elfennoù eus gwazh ar c'houmanantoù na oant ket aze en adtapout kent."
@@ -3293,6 +3300,7 @@ Downloads:
   Waiting for Unmetered Network: "O c'hortoz ur rouedad hep muzuliañ"
   Waiting for Charging: "O c'hortoz ur garger"
   Remove File Failed: N’eus ket bet gallet dilemel ar restr pellgarget.
+  Removed Listened Episode: Dilamet eo bet pellgargadur "{title}" goude ma ho peus selaouet outañ
 Channels:
   Load More Channels: "Kargañ muioc'h a chadennoù"
   Activity: Oberiantiz
@@ -3393,6 +3401,7 @@ Form Inputs:
 Search Filters:
   Possible Age Restriction Hint: "YouTube en deus marteze lakaet un harz oad war ar goulenn klask-mañ."
   Cookie Search Failed: "Cʼhwitet eo ar cʼhlask gant an toupinoù kefluniet."
+  Account Search Failed: "Cʼhwitet eo ar cʼhlask gant ho kont YouTube."
   Showing results for: "O tiskouez disoc'hoù evit {query}"
   Search instead for: "Klask {query} kentoc'h"
   Including results for: "En ur lakaat disoc'hoù evit {query}"

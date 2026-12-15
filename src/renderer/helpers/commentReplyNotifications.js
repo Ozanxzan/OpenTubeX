@@ -17,7 +17,7 @@ import { clearLegacyAndroidNotificationChecks, readLegacyAndroidWatchedComments 
 import { isAppHidden } from './appVisibility'
 import { capacitorNotificationHistory } from './capacitorNotificationHistory'
 import { getCommentLocalNotificationId } from './capacitorSystemNotifications'
-import { openNotificationEntry, showInAppNotification, withThumbnail } from './notificationHistory'
+import { showInAppNotification, withThumbnail } from './notificationHistory'
 import { requestCapacitorNotificationPermission } from './platformFeed'
 import { getSelectedYouTubeProfile, isSignedInToYouTube } from './youtube-account-state'
 import {
@@ -45,7 +45,7 @@ const CHECK_INTERVAL_MS = 15 * 60 * 1000
 // Reply pages hold 10 replies each.
 const MAX_REPLY_PAGES = 10
 const CHANNEL_ID = 'comment-replies'
-const isAndroid = !!process.env.IS_CAPACITOR && !process.env.IS_IOS
+const isAndroid = !!process.env.IS_ANDROID
 
 /** @typedef {import('../../commentReplyTracking.js').TrackedCommentThread} TrackedCommentThread */
 /** @typedef {import('./api/youtube-account-parsers.js').YouTubeCommentTarget} YouTubeCommentTarget */
@@ -610,7 +610,6 @@ export function startCommentReplyNotifications() {
     if (!isAppHidden() && timer !== null && Date.now() - lastCheck >= CHECK_INTERVAL_MS) check()
   }
 
-  let removeTapListener = null
   let stopBackgroundChecks = null
   if (isAndroid) {
     document.addEventListener('visibilitychange', checkWhenVisible)
@@ -622,24 +621,14 @@ export function startCommentReplyNotifications() {
       await checkOnce()
     })
   } else if (process.env.IS_CAPACITOR) {
+    // useCapacitorIntegrations opens the notifications
     document.addEventListener('visibilitychange', checkWhenVisible)
-    LocalNotifications.addListener('localNotificationActionPerformed', ({ actionId, notification }) => {
-      const target = notification?.extra?.commentReplyTarget
-      const checked = getCommentNotificationTarget(target?.kind, target?.path?.split('/')[2], target?.query?.commentId, target?.query?.likes)
-      if (!checked) return
-      capacitorNotificationHistory.markTargetsRead([checked])
-      if (actionId !== 'dismiss') openNotificationEntry({ ...checked, read: true })
-    }).then(handle => {
-      if (stopped) handle.remove()
-      else removeTapListener = () => handle.remove()
-    })
   }
 
   return () => {
     stopped = true
     clearTimeout(timer)
     window.removeEventListener('storage', reloadWatchedComments)
-    removeTapListener?.()
     stopBackgroundChecks?.()
     document.removeEventListener('visibilitychange', checkWhenVisible)
   }

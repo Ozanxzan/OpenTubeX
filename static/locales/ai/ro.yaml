@@ -230,10 +230,7 @@ Subscriptions:
     Hide Channel: "Ascunde erorile de la {channel}"
     Channel Hidden: "Erorile de la {channel} sunt ascunse. Le poți afișa din nou în setările de abonare ale canalului. Fă clic pentru a anula."
   Cache Load Error: Fluxurile de abonamente salvate nu au putut fi încărcate.
-  New video from {channel}: Videoclip nou de la {channel}
-  New short from {channel}: Short nou de la {channel}
   '{channel} is live': "{channel} transmite live"
-  New post from {channel}: Postare nouă de la {channel}
   Mark As Unseen: Marchează ca nevăzut
   Copy Error Details: "Copiază detaliile tehnice"
   Never show {type} from this channel in feeds again: Nu mai afișa niciodată conținut de tip {type} de pe acest canal în fluxuri
@@ -302,6 +299,9 @@ Subscriptions:
     Selected Count: '{count} selectat | {count} selectate | {count} de selectate'
     Select Feed: Selectează {feed}
     Rename Feed: Redenumește {feed}
+    Notify About New Items: 'Notifică despre elemente noi de la {feed}'
+    Item Notifications On: 'Vei primi notificări despre elemente noi de la {feed} când fluxurile tale RSS se reîmprospătează'
+    Item Notifications Off: 'Nu vei mai primi notificări despre elemente noi de la {feed}'
     Feed Name: Numele fluxului
     Feeds Removed: A fost eliminat 1 flux. | Au fost eliminate {count} fluxuri. | Au fost eliminate {count} de fluxuri.
     Sort By:
@@ -412,6 +412,8 @@ User Playlists:
     Loading videos from {playlistName}: 'Se încarcă videoclipurile din {playlistName}'
     Adding missing videos to {playlistName}: 'Se adaugă videoclipurile lipsă în {playlistName}'
     Checking {playlistName} for unavailable videos: 'Se caută videoclipuri indisponibile în {playlistName} ({checked}/{total})'
+  YouTube Playlists Only Take YouTube Videos: Listele de redare YouTube acceptă doar videoclipuri YouTube
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} este o listă de redare YouTube, care acceptă doar videoclipuri YouTube"
 History:
   From Date: 'De la'
   To Date: 'Până la'
@@ -1301,6 +1303,7 @@ Settings:
       Download Automatically Only: Descarcă automat doar
       On Unmetered Networks: În rețele necontorizate
       While Charging: În timpul încărcării
+    Remove Listened Episodes: Elimină descărcările episoadelor după ascultare
   Thumbnail Saving:
     Thumbnail Saving: Miniaturi
     Enable: Activează salvarea miniaturilor
@@ -2610,6 +2613,7 @@ Video:
   Video Title Unavailable: Titlul videoclipului nu este disponibil
   Hide Video: Ascunde videoclipul
   Unhide Video: Arată videoclipul
+  Up Next Filters Hide All: Filtrele tale ascund toate videoclipurile recomandate.
 Playlist:
   Jump to Current Video: "Salt la videoclipul curent"
   Sort Loading Progress: "Se încarcă videoclipurile pentru sortare: {loaded} din {total}"
@@ -2663,6 +2667,7 @@ Share:
   Share Link: "Distribuie linkul"
   Share failed: "Linkul nu a putut fi distribuit"
   Timestamp Link Copied: Linkul cu marcaj temporal a fost copiat în clipboard
+  No Media Link: Textul partajat nu conține un link către un videoclip sau un episod care poate fi salvat.
 Context Menu:
   Opened in a Background Tab: "Deschis într-o filă în fundal"
   Open in a Background Tab: "Deschide într-o filă în fundal"
@@ -2892,7 +2897,7 @@ Tooltips:
       Modul automat redă majoritatea videoclipurilor prin clientul visionOS al YouTube, care pornește mai repede și acceptă calitatea automată. Transmisiunile live și videoclipurile pe care nu le poate reda folosesc SABR.
       Doar SABR folosește întotdeauna clientul web al YouTube, care pornește mai încet și nu are calitate automată.
     Title Lines: "Scurtează titlurile videoclipurilor și playlisturilor din liste și grile la numărul de rânduri ales, cu puncte de suspensie, pentru carduri mai uniforme. Treci cursorul peste un titlu pentru a-l vedea complet."
-    Switch to New Tabs: "„Deschide într-o filă nouă” comută la fila nouă în loc să o deschidă în fundal. Un clic cu butonul din mijloc pe un link îl deschide în continuare în fundal."
+    Switch to New Tabs: "„Deschide într-o filă nouă” și {modifier}+clic pe un link comută la fila nouă în loc să o deschidă în fundal. Un clic cu butonul din mijloc pe un link îl deschide în continuare în fundal."
     Close Window With Last Tab: 'Când este dezactivat, închiderea ultimei file deschide în schimb o filă nouă, astfel încât fereastra rămâne deschisă până când o închideți.'
     Preferred Video Codec: |
       Modul automat preferă codecurile pe care dispozitivul le poate decoda hardware.
@@ -2972,6 +2977,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Argumente suplimentare de linie de comandă transmise către yt-dlp pentru fiecare descărcare, de exemplu --cookies-from-browser firefox.
     Concurrent Downloads: Numărul maxim de activități yt-dlp care pot rula simultan.
     Bandwidth Limit: Limitează rata de transfer combinată a cozii împărțind această limită între activitățile simultane. Introduceți 0 pentru eliminarea limitei.
+    Remove Listened Episodes: Șterge descărcarea unui episod RSS sau podcast după ce contează ca vizionat, când atingi pragul de vizionare sau îl marchezi ca vizionat. Un episod care rulează este șters când îl părăsești. Celelalte descărcări rămân.
+    Remove Listened Episodes To Trash: Mută în coșul de gunoi descărcarea unui episod RSS sau podcast după ce contează ca vizionat, când atingi pragul de vizionare sau îl marchezi ca vizionat. Un episod care rulează este mutat când îl părăsești. Celelalte descărcări rămân.
   External Software Settings:
     yt-dlp Source: OpenTubeX poate folosi yt-dlp instalat în sistem sau poate descărca și gestiona propria copie yt-dlp, stocată în directorul cu datele utilizatorului.
     yt-dlp Channel: Selectați canalul de lansare yt-dlp pe care OpenTubeX îl descarcă și îl gestionează. Canalul stabil este recomandat pentru majoritatea utilizatorilor.
@@ -3003,7 +3010,7 @@ Tooltips:
     Hide Videos: Videoclipurile pe care le ascunzi din meniul lor nu apar în rezultatele căutării, În tendințe, Cele mai populare și recomandări. Istoricul, playlisturile tale și paginile canalelor le afișează în continuare.
   Subscription Settings:
     Pin Header While Scrolling: "Păstrează filele și grupurile paginii Abonamente în partea de sus în timp ce derulați. Pe telefoane, se ascund când derulați în jos."
-    Refresh These Feeds Together: "Când reîmprospătezi unul dintre fluxurile bifate, celelalte fluxuri bifate se reîmprospătează imediat după el. Reîmprospătările automate respectă în continuare intervalul fiecărui flux."
+    Refresh These Feeds Together: "Când reîmprospătezi unul dintre fluxurile bifate, se reîmprospătează și celelalte fluxuri bifate: fluxurile YouTube unul după altul, iar fluxurile RSS și celelalte platforme în același timp. Reîmprospătările automate respectă în continuare intervalul fiecărui flux."
     Show in New Content Feed: "Fila Nou și secțiunea Nou de la ultima vizită de pe pagina principală afișează doar tipurile de conținut bifate."
     Fetch Feed on Startup: Când opțiunea este activată, OpenTubeX preia automat fluxul de abonamente la pornire și la deschiderea unei ferestre noi.
     Show New Content Feed: Afișează o filă Nou cu elementele din fluxul de abonamente care nu existau la preluarea anterioară.
@@ -3288,6 +3295,7 @@ Downloads:
   Waiting for Unmetered Network: "Se așteaptă o rețea necontorizată"
   Waiting for Charging: "Se așteaptă un încărcător"
   Remove File Failed: Fișierul descărcat nu a putut fi eliminat.
+  Removed Listened Episode: Descărcarea „{title}” a fost eliminată după ce l-ai ascultat
 Channels:
   Load More Channels: "Încarcă mai multe canale"
   Activity: Activitate
@@ -3392,6 +3400,7 @@ Form Inputs:
 Search Filters:
   Possible Age Restriction Hint: "Este posibil ca YouTube să fi aplicat o restricție de vârstă pentru această căutare."
   Cookie Search Failed: "Căutarea cu modulele cookie configurate a eșuat."
+  Account Search Failed: "Căutarea folosind contul tău YouTube a eșuat."
   Showing results for: "Se afișează rezultate pentru {query}"
   Search instead for: "Caută în schimb {query}"
   Including results for: "Include rezultate pentru {query}"

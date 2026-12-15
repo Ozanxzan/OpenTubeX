@@ -2,7 +2,8 @@ import { MAIN_PROFILE_ID } from '../../constants.js'
 import { PLAYLIST_PREFERENCE_TIMESTAMP_KEYS, stampPlaylistPreferenceEdits } from './playlist-preferences-sync.js'
 import { Unzip, UnzipInflate, zipSync, strToU8, strFromU8 } from 'fflate'
 import { isValidSeparateProfileId } from '../../datastores/profileDatastoreNames.js'
-import { isRecord } from '../../sharedUtils.js'
+import { isPlainObject, isRecord } from '../../sharedUtils.js'
+import { normalizeImportedPlaylistVideos, playlistTakesVideo } from './externalMediaHistory.js'
 
 export const BACKUP_SECTIONS = ['settings', 'profiles', 'playlists', 'history', 'searchHistory', 'watchStats']
 /** The sections a separate profile keeps for itself */
@@ -66,7 +67,11 @@ function withRestoredPreferencesTime(playlist, current) {
   return restored
 }
 
-export function mergeBackupPlaylist(current, imported) {
+export function mergeBackupPlaylist(current, backup) {
+  // Media from other sites must be a plain web address, which the media page
+  // opens, and playlists synced with YouTube only take YouTube videos.
+  const linkedTo = { ...current, ...backup }
+  const imported = { ...backup, videos: normalizeImportedPlaylistVideos(backup.videos).filter(video => playlistTakesVideo(linkedTo, video.videoId)) }
   if (!current) return withRestoredPreferencesTime(imported)
   const videos = [...current.videos]
   // Indexed, as comparing every imported video with every saved one takes
@@ -236,11 +241,10 @@ export async function readUnifiedBackup(file) {
 }
 
 export function validateBackupWatchStats(backup) {
-  const plainObject = value => value !== null && typeof value === 'object' && !Array.isArray(value) && Object.getPrototypeOf(value) === Object.prototype
-  if (!plainObject(backup) || !Array.isArray(backup.records) ||
-    !backup.records.every(record => plainObject(record) && /^\d{4}-\d{2}-\d{2}$/.test(record.date) && Number.isFinite(record.seconds) && record.seconds >= 0 &&
+  if (!isPlainObject(backup) || !Array.isArray(backup.records) ||
+    !backup.records.every(record => isPlainObject(record) && /^\d{4}-\d{2}-\d{2}$/.test(record.date) && Number.isFinite(record.seconds) && record.seconds >= 0 &&
       (record.channels === undefined || Array.isArray(record.channels))) ||
-    (backup.adjustment !== null && !plainObject(backup.adjustment))) {
+    (backup.adjustment !== null && !isPlainObject(backup.adjustment))) {
     throw new Error('Invalid backup watchStats')
   }
 }

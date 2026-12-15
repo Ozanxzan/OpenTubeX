@@ -92,6 +92,7 @@ Search Listing:
 Search Filters:
   Possible Age Restriction Hint: "YouTube galėjo pritaikyti amžiaus apribojimą šiai paieškos užklausai."
   Cookie Search Failed: "Paieška su sukonfigūruotais slapukais nepavyko."
+  Account Search Failed: "Paieška naudojant jūsų YouTube paskyrą nepavyko."
   Showing results for: "Rodomi rezultatai pagal {query}"
   Search instead for: "Vietoj to ieškoti {query}"
   Including results for: "Įtraukiami rezultatai pagal {query}"
@@ -259,10 +260,7 @@ Subscriptions:
     Hide Channel: "Slėpti kanalo {channel} klaidas"
     Channel Hidden: "Kanalo {channel} klaidos paslėptos. Jas vėl galite rodyti kanalo prenumeratos nustatymuose. Spustelėkite, kad atšauktumėte."
   Cache Load Error: Nepavyko įkelti išsaugotų prenumeratų sklaidos kanalų.
-  New video from {channel}: Naujas vaizdo įrašas iš {channel}
-  New short from {channel}: Naujas šortas iš {channel}
   '{channel} is live': "{channel} transliuoja tiesiogiai"
-  New post from {channel}: Naujas įrašas iš {channel}
   Mark As Unseen: Pažymėti kaip nematytą
   Copy Error Details: "Kopijuoti techninę informaciją"
   Never show {type} from this channel in feeds again: Daugiau niekada nerodyti šio kanalo {type} turinio srautuose
@@ -336,6 +334,9 @@ Subscriptions:
     Selected Count: Pasirinktas {count} | Pasirinkti {count} | Pasirinkta {count}
     Select Feed: Pasirinkti {feed}
     Rename Feed: Pervadinti {feed}
+    Notify About New Items: 'Pranešti apie naujus elementus iš {feed}'
+    Item Notifications On: 'Gausite pranešimus apie naujus elementus iš {feed}, kai bus atnaujinami jūsų RSS srautai'
+    Item Notifications Off: 'Nebegausite pranešimų apie naujus elementus iš {feed}'
     Feed Name: Kanalo pavadinimas
     Feeds Removed: Pašalintas {count} kanalas. | Pašalinti {count} kanalai. | Pašalinta {count} kanalų.
     Sort By:
@@ -527,6 +528,8 @@ User Playlists:
     Checking {playlistName} for unavailable videos: 'Tikrinama, ar {playlistName} yra nepasiekiamų vaizdo įrašų ({checked}/{total})'
   Synced with YouTube: "Sinchronizuota su YouTube"
   Delete YouTube Playlist Confirmation: "Ištrinti šį grojaraštį čia ir YouTube? Šio veiksmo anuliuoti negalima."
+  YouTube Playlists Only Take YouTube Videos: YouTube grojaraščiai priima tik YouTube vaizdo įrašus
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} yra YouTube grojaraštis, priimantis tik YouTube vaizdo įrašus"
 History:
   From Date: 'Nuo'
   To Date: 'Iki'
@@ -1502,6 +1505,7 @@ Settings:
       Download Automatically Only: Automatiškai atsisiųsti tik
       On Unmetered Networks: Nematuojamuose tinkluose
       While Charging: Kraunant
+    Remove Listened Episodes: Pašalinti epizodų atsisiuntimus po klausymo
   Thumbnail Saving:
     Thumbnail Saving: Miniatiūros
     Enable: Įgalinti miniatiūrų išsaugojimą
@@ -3002,6 +3006,7 @@ Video:
   Video Title Unavailable: Vaizdo įrašo pavadinimas nepasiekiamas
   Hide Video: Slėpti vaizdo įrašą
   Unhide Video: Rodyti vaizdo įrašą
+  Up Next Filters Hide All: Jūsų filtrai slepia visus rekomenduojamus vaizdo įrašus.
 Playlist:
   Jump to Current Video: "Pereiti prie dabartinio vaizdo įrašo"
   Sort Loading Progress: "Įkeliami vaizdo įrašai rikiavimui: {loaded} iš {total}"
@@ -3069,6 +3074,7 @@ Share:
   Share failed: "Nepavyko bendrinti nuorodos"
   Share Post: Bendrinti įrašą
   Timestamp Link Copied: Nuoroda su laiko žyma nukopijuota į iškarpinę
+  No Media Link: Bendrinamame tekste nėra nuorodos į vaizdo įrašą ar epizodą, kurį galima išsaugoti.
 Context Menu:
   Opened in a Background Tab: "Atverta foninėje kortelėje"
   Open in a Background Tab: "Atverti kortelėje fone"
@@ -3308,7 +3314,7 @@ Tooltips:
       Automatinis režimas daugumą vaizdo įrašų leidžia per YouTube visionOS klientą, kuris paleidžia greičiau ir palaiko automatinę kokybę. Tiesioginės transliacijos ir vaizdo įrašai, kurių jis negali paleisti, naudoja SABR.
       Tik SABR visada naudoja YouTube žiniatinklio klientą, kuris paleidžia lėčiau ir neturi automatinės kokybės.
     Title Lines: "Sąrašuose ir tinkleliuose sutrumpina vaizdo įrašų ir grojaraščių pavadinimus iki pasirinkto eilučių skaičiaus su daugtaškiu, kad kortelės būtų vienodesnės. Užveskite žymeklį ant pavadinimo, kad pamatytumėte visą."
-    Switch to New Tabs: "„Atverti naujoje kortelėje“ pereina į naują kortelę, užuot atvėrusi ją fone. Spustelėjus nuorodą viduriniu mygtuku, ji vis tiek atveriama fone."
+    Switch to New Tabs: "„Atverti naujoje kortelėje“ ir {modifier}+spustelėjimas ant nuorodos pereina į naują kortelę, užuot atvėrę ją fone. Spustelėjus nuorodą viduriniu mygtuku, ji vis tiek atveriama fone."
     Close Window With Last Tab: 'Išjungus, uždarius paskutinį skirtuką vietoj to atidaromas naujas skirtukas, todėl langas lieka atidarytas, kol jį uždarysite.'
     Preferred Video Codec: |
       Automatinis režimas teikia pirmenybę kodekams, kuriuos jūsų įrenginys gali dekoduoti aparatiškai.
@@ -3392,6 +3398,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Papildomi komandų eilutės argumentai, perduodami yt-dlp kiekvienam atsisiuntimui, pavyzdžiui, --cookies-from-browser firefox.
     Concurrent Downloads: Didžiausias vienu metu vykdomų yt-dlp užduočių skaičius.
     Bandwidth Limit: Apriboja bendrą eilės perdavimo spartą, paskirstant šį limitą vienu metu vykdomoms užduotims. Jei apribojimo nereikia, įveskite 0.
+    Remove Listened Episodes: Ištrina RSS ar tinklalaidės epizodo atsisiuntimą, kai jis laikomas peržiūrėtu, t. y. kai pasiekiate peržiūros ribą arba pažymite jį kaip peržiūrėtą. Leidžiamas epizodas ištrinamas, kai jį paliekate. Kiti atsisiuntimai lieka.
+    Remove Listened Episodes To Trash: Perkelia RSS ar tinklalaidės epizodo atsisiuntimą į šiukšlinę, kai jis laikomas peržiūrėtu, t. y. kai pasiekiate peržiūros ribą arba pažymite jį kaip peržiūrėtą. Leidžiamas epizodas perkeliamas, kai jį paliekate. Kiti atsisiuntimai lieka.
   External Software Settings:
     yt-dlp Source: OpenTubeX gali naudoti sistemoje įdiegtą yt-dlp arba atsisiųsti ir tvarkyti savo yt-dlp kopiją, saugomą naudotojo duomenų kataloge.
     yt-dlp Channel: Pasirinkite, kurį yt-dlp leidimų kanalą OpenTubeX atsisiųs ir tvarkys. Daugumai naudotojų rekomenduojamas stabilus kanalas.
@@ -3427,7 +3435,7 @@ Tooltips:
     Hide Videos: Vaizdo įrašai, kuriuos paslepiate per jų meniu, nerodomi paieškos rezultatuose, skiltyse „Dabar populiaru“, „Populiariausia“ ir rekomendacijose. Istorija, jūsų grojaraščiai ir kanalų puslapiai juos vis tiek rodo.
   Subscription Settings:
     Pin Header While Scrolling: "Slenkant laiko Prenumeratų puslapio skirtukus ir grupes viršuje. Telefonuose jie pasislepia slenkant žemyn."
-    Refresh These Feeds Together: "Kai atnaujinate vieną iš pažymėtų kanalų, kiti pažymėti kanalai atnaujinami iškart po jo. Automatiniai atnaujinimai ir toliau vyksta pagal kiekvieno kanalo intervalą."
+    Refresh These Feeds Together: "Kai atnaujinate vieną iš pažymėtų kanalų, atnaujinami ir kiti pažymėti kanalai: „YouTube“ kanalai vienas po kito, RSS kanalai ir kitos platformos tuo pačiu metu. Automatiniai atnaujinimai ir toliau vyksta pagal kiekvieno kanalo intervalą."
     Show in New Content Feed: "Skirtukas „Nauja“ ir pradžios puslapio skiltis „Nauja nuo paskutinio apsilankymo“ rodo tik pažymėtus turinio tipus."
     Fetch Feed on Startup: Įjungus OpenTubeX automatiškai gaus prenumeratų sklaidos kanalą paleidžiant programą ir atvėrus naują langą.
     Show New Content Feed: Rodo kortelę Nauja su prenumeratų sklaidos kanalo elementais, kurių nebuvo gaunant ankstesnį kartą.
@@ -3793,6 +3801,7 @@ Downloads:
   Waiting for Unmetered Network: "Laukiama nematuojamo tinklo"
   Waiting for Charging: "Laukiama įkroviklio"
   Remove File Failed: Nepavyko pašalinti atsisiųsto failo.
+  Removed Listened Episode: „{title}“ atsisiuntimas pašalintas jums jį išklausius
 Channels:
   Load More Channels: "Įkelti daugiau kanalų"
   Activity: Aktyvumas

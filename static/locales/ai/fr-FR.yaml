@@ -203,10 +203,7 @@ Subscriptions:
     Hide Channel: "Masquer les erreurs de {channel}"
     Channel Hidden: "Les erreurs de {channel} sont masquées. Vous pouvez les afficher à nouveau dans les paramètres d’abonnement de la chaîne. Cliquez pour annuler."
   Cache Load Error: 'Impossible de charger vos flux d''abonnements enregistrés.'
-  New video from {channel}: Nouvelle vidéo de {channel}
-  New short from {channel}: Nouveau Short de {channel}
   '{channel} is live': "{channel} est en direct"
-  New post from {channel}: Nouveau post de {channel}
   Mark As Unseen: Marquer comme non vu
   Copy Error Details: "Copier les détails techniques"
   Never show {type} from this channel in feeds again: Ne plus jamais afficher les contenus de type {type} de cette chaîne dans les flux
@@ -275,6 +272,9 @@ Subscriptions:
     Selected Count: '{count} sélectionné | {count} de sélectionnés | {count} sélectionnés'
     Select Feed: Sélectionner {feed}
     Rename Feed: Renommer {feed}
+    Notify About New Items: 'Être notifié des nouveaux éléments de {feed}'
+    Item Notifications On: 'Vous serez notifié des nouveaux éléments de {feed} lors de l''actualisation de vos flux RSS'
+    Item Notifications Off: 'Vous ne serez plus notifié des nouveaux éléments de {feed}'
     Feed Name: Nom du flux
     Feeds Removed: '{count} flux supprimé. | {count} de flux supprimés. | {count} flux supprimés.'
     Sort By:
@@ -385,6 +385,8 @@ User Playlists:
   Delete YouTube Playlist Confirmation: "Supprimer cette playlist ici et sur YouTube ? Cette opération ne peut pas être annulée."
   CreatePlaylistPrompt:
     Create on YouTube: "Créer aussi sur YouTube"
+  YouTube Playlists Only Take YouTube Videos: Les playlists YouTube n’acceptent que des vidéos YouTube
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} est une playlist YouTube, qui n’accepte que des vidéos YouTube"
 History:
   From Date: 'Du'
   To Date: 'Au'
@@ -1274,6 +1276,7 @@ Settings:
       Download Automatically Only: Télécharger automatiquement uniquement
       On Unmetered Networks: Sur les réseaux non limités
       While Charging: Pendant la charge
+    Remove Listened Episodes: Supprimer les épisodes téléchargés après écoute
   Thumbnail Saving:
     Thumbnail Saving: Miniatures
     Enable: Activer l’enregistrement des miniatures
@@ -2577,6 +2580,7 @@ Video:
   Video Title Unavailable: Titre de la vidéo indisponible
   Hide Video: Cacher la vidéo
   Unhide Video: Rétablir la vidéo
+  Up Next Filters Hide All: Vos filtres masquent toutes les vidéos recommandées.
 Playlist:
   Jump to Current Video: "Aller à la vidéo en cours"
   Sort Loading Progress: "Chargement des vidéos à trier : {loaded} sur {total}"
@@ -2630,6 +2634,7 @@ Share:
   Share Link: "Partager le lien"
   Share failed: "Impossible de partager le lien"
   Timestamp Link Copied: Lien horodaté copié dans le presse-papiers
+  No Media Link: Le texte partagé ne contient aucun lien vers une vidéo ou un épisode pouvant être enregistré.
 Context Menu:
   Opened in a Background Tab: "Ouvert dans un onglet en arrière-plan"
   Open in a Background Tab: "Ouvrir dans un onglet en arrière-plan"
@@ -2857,7 +2862,7 @@ Tooltips:
       Automatique lit la plupart des vidéos via le client visionOS de YouTube, qui démarre plus vite et prend en charge la qualité automatique. Les diffusions en direct et les vidéos qu’il ne peut pas lire utilisent SABR.
       SABR uniquement utilise toujours le client web de YouTube, qui démarre plus lentement et n’a pas de qualité automatique.
     Title Lines: "Raccourcit les titres des vidéos et des playlists dans les listes et les grilles au nombre de lignes choisi avec des points de suspension, pour des cartes plus uniformes. Survolez un titre pour le voir en entier."
-    Switch to New Tabs: "« Ouvrir dans un nouvel onglet » bascule vers le nouvel onglet au lieu de l’ouvrir en arrière-plan. Un clic du milieu sur un lien l’ouvre toujours en arrière-plan."
+    Switch to New Tabs: "« Ouvrir dans un nouvel onglet » et {modifier}+clic sur un lien basculent vers le nouvel onglet au lieu de l’ouvrir en arrière-plan. Un clic du milieu sur un lien l’ouvre toujours en arrière-plan."
     Close Window With Last Tab: 'Si désactivé, fermer le dernier onglet en ouvre un nouveau à la place, et la fenêtre reste ouverte jusqu’à ce que vous la fermiez.'
     Preferred Video Codec: |
       Le mode automatique privilégie les codecs que votre appareil peut décoder matériellement.
@@ -2937,6 +2942,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Arguments de ligne de commande supplémentaires transmis à yt-dlp pour chaque téléchargement, par exemple --cookies-from-browser firefox.
     Concurrent Downloads: Nombre maximal de tâches yt-dlp pouvant s’exécuter simultanément.
     Bandwidth Limit: Limite le débit de transfert total de la file d’attente en répartissant cette valeur entre les tâches simultanées. Saisissez 0 pour ne définir aucune limite.
+    Remove Listened Episodes: Supprime le téléchargement d'un épisode RSS ou de podcast dès qu'il compte comme vu, lorsque vous atteignez le seuil de visionnage ou le marquez comme vu. Un épisode en cours de lecture est supprimé lorsque vous le quittez. Les autres téléchargements sont conservés.
+    Remove Listened Episodes To Trash: Déplace le téléchargement d'un épisode RSS ou de podcast vers la corbeille dès qu'il compte comme vu, lorsque vous atteignez le seuil de visionnage ou le marquez comme vu. Un épisode en cours de lecture est déplacé lorsque vous le quittez. Les autres téléchargements sont conservés.
   External Software Settings:
     yt-dlp Source: OpenTubeX peut utiliser le programme yt-dlp installé sur votre système ou télécharger et gérer sa propre copie, stockée dans le dossier des données utilisateur.
     yt-dlp Channel: Sélectionnez le canal de publication de yt-dlp qu’OpenTubeX doit télécharger et gérer. Le canal Stable est recommandé pour la plupart des utilisateurs.
@@ -2968,7 +2975,7 @@ Tooltips:
     Hide Videos: Les vidéos que vous masquez depuis leur menu n’apparaissent pas dans les résultats de recherche, les tendances, les plus populaires et les recommandations. L’historique, vos playlists et les pages des chaînes les affichent toujours.
   Subscription Settings:
     Pin Header While Scrolling: "Garde les onglets et les groupes de la page Abonnements en haut pendant le défilement. Sur les téléphones, ils se masquent quand vous faites défiler vers le bas."
-    Refresh These Feeds Together: "Lorsque vous actualisez l'un des flux cochés, les autres flux cochés sont actualisés juste après. Les actualisations automatiques suivent toujours l'intervalle propre à chaque flux."
+    Refresh These Feeds Together: "Lorsque vous actualisez l'un des flux cochés, les autres flux cochés sont aussi actualisés : les flux YouTube l'un après l'autre, les flux RSS et les autres plateformes en même temps. Les actualisations automatiques suivent toujours l'intervalle propre à chaque flux."
     Show in New Content Feed: "L'onglet Nouveau et la section Nouveau depuis votre dernière visite de l'accueil n'affichent que les types de contenu cochés."
     Fetch Feed on Startup: Lorsque cette option est activée, OpenTubeX récupère automatiquement votre flux d’abonnements au démarrage et à l’ouverture d’une nouvelle fenêtre.
     Show New Content Feed: Affiche un onglet Nouveau contenant les éléments du flux d’abonnements qui n’étaient pas présents lors de la récupération précédente.
@@ -3253,6 +3260,7 @@ Downloads:
   Waiting for Unmetered Network: "En attente d'un réseau non limité"
   Waiting for Charging: "En attente d'un chargeur"
   Remove File Failed: Impossible de supprimer le fichier téléchargé.
+  Removed Listened Episode: Téléchargement de « {title} » supprimé après l'écoute
 Channels:
   Load More Channels: "Charger plus de chaînes"
   Activity: Activité
@@ -3353,6 +3361,7 @@ Form Inputs:
 Search Filters:
   Possible Age Restriction Hint: "YouTube a peut-être appliqué une restriction d’âge à cette recherche."
   Cookie Search Failed: "La recherche avec les cookies configurés a échoué."
+  Account Search Failed: "La recherche avec votre compte YouTube a échoué."
   Showing results for: "Résultats pour {query}"
   Search instead for: "Rechercher plutôt {query}"
   Including results for: "Y compris les résultats pour {query}"

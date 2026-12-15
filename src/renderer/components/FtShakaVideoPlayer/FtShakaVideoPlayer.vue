@@ -2006,10 +2006,12 @@ import { setupPhoneOptionsMenu } from '../../helpers/player/phoneOptionsMenu'
 import { CONTROL_BAR_MENUS, setupSubmenuScrolling } from '../../helpers/player/submenuScrolling'
 import { setupMenuTransitions } from '../../helpers/player/menuTransitions'
 import { mirrorControlStates } from '../../helpers/player/controlStateAttributes'
+import { getFocusedControlPath, restoreControlFocus } from '../../helpers/player/controlFocus'
 import { isEnteringIosPictureInPicture } from '../../helpers/player/iosAutoPictureInPicture'
 import { keepControlsShown } from '../../helpers/player/keepControlsShown'
 import { setupCaptionCueLayout } from '../../helpers/player/captionCueLayout'
-import { chooseAndroidDirectory } from '../../helpers/androidStorage'
+import { files as platformFiles } from '../../platform/files'
+import { folders } from '../../platform/folders'
 import { isAppHidden, getAndroidAppActive, waitForAndroidAppState } from '../../helpers/appVisibility.js'
 import { normalizeHoldPlaybackRateMultiplier } from '../../helpers/holdPlaybackRate.js'
 import { playbackScreenWake } from '../../helpers/playbackScreenWake'
@@ -2094,8 +2096,7 @@ import { createLocalCaption, LOCAL_CAPTION_FILE_TYPES, normalizeLocalCaptionText
 import {
   addKeyboardShortcutToActionTitle,
   formatDurationAsTimestamp,
-  getVideoThumbnailUrl,
-  pickFileWithPicker,
+  getSavedVideoThumbnailUrl,
   showToast,
   writeFileWithPicker,
   throttle,
@@ -2847,15 +2848,19 @@ watch(() => props.autoplayCountdown?.endsAt, (endsAt) => {
   autoplayCountdownTimer = setInterval(tick, 250)
 }, { immediate: true })
 onBeforeUnmount(() => clearInterval(autoplayCountdownTimer))
-const autoplayThumbnail = computed(() => getRecommendationThumbnail(autoplayNextVideo.value?.videoId))
+const autoplayThumbnail = computed(() => getRecommendationThumbnail(autoplayNextVideo.value?.videoId, autoplayNextVideo.value))
 
-function getRecommendationThumbnail(videoId) {
+/**
+ * @param {string | undefined} videoId
+ * @param {{ thumbnail?: string } | null} [video] a playlist entry of media from another site keeps its thumbnail
+ */
+function getRecommendationThumbnail(videoId, video = null) {
   if (!videoId) {
     return thumbnailPlaceholder
   }
 
-  return getVideoThumbnailUrl(
-    videoId,
+  return getSavedVideoThumbnailUrl(
+    { videoId, thumbnail: video?.thumbnail },
     store.getters.getBackendPreference,
     store.getters.getCurrentInvidiousInstanceUrl,
     store.getters.getThumbnailPreference
@@ -4084,7 +4089,7 @@ const enableMobileFullscreenSwipe = computed(() => {
 const fullscreenOnRotationEnabled = computed(() => {
   // iOS can emit an orientation change while moving to Home. Shaka exits
   // PiP before entering fullscreen, so only allow rotation while inline.
-  return (!process.env.IS_CAPACITOR || process.env.IS_IOS) && enterFullscreenOnDisplayRotate.value &&
+  return !process.env.IS_ANDROID && enterFullscreenOnDisplayRotate.value &&
     (!process.env.IS_IOS || (mobileAdjustmentsVisible.value && !pictureInPictureActive.value))
 })
 
@@ -4219,7 +4224,7 @@ const usePlayerMenuGrid = computed(() => {
 /** @type {import('vue').ComputedRef<string>} */
 const screenshotMode = computed(() => {
   const mode = store.getters.getScreenshotMode
-  return !process.env.IS_ELECTRON && !process.env.IS_CAPACITOR && mode === 'default_folder' ? 'prompt_folder' : mode
+  return !process.env.IS_NATIVE && mode === 'default_folder' ? 'prompt_folder' : mode
 })
 
 /** @type {import('vue').ComputedRef<string>} */
@@ -5552,7 +5557,7 @@ const uiConfig = computed(() => {
     vrSideBySide: props.vrProjection === 'VR180',
   }
 
-  const pictureInPictureElement = process.env.IS_CAPACITOR && !process.env.IS_IOS
+  const pictureInPictureElement = process.env.IS_ANDROID
     ? 'ft_android_picture_in_picture'
     : 'ft_picture_in_picture'
   const qualityElement = props.format === 'legacy' ? 'ft_legacy_quality' : 'quality'
@@ -5738,7 +5743,7 @@ const uiConfig = computed(() => {
   }
 
   // Shorts swipe between videos instead of entering full screen.
-  if (!process.env.IS_CAPACITOR || process.env.IS_IOS || props.shortsPlayer) {
+  if (!process.env.IS_ANDROID || props.shortsPlayer) {
     removeFromArrayIfExists(uiConfig.overflowMenuButtons, 'ft_lock_controls')
   }
 
@@ -5785,10 +5790,12 @@ const uiConfig = computed(() => {
  * @param {boolean} firstTime
  */
 function configureUI(firstTime = false) {
-  configurePlayerControls(() => applyUIConfiguration(firstTime))
+  configurePlayerControls(focusPath => applyUIConfiguration(firstTime, focusPath))
 }
 
-/** @param {() => void} configure */
+const OVERFLOW_MENU_BUTTON_SELECTOR = '.shaka-overflow-menu-button'
+
+/** @param {(focusPath: ReturnType<typeof getFocusedControlPath>) => void} configure */
 function configurePlayerControls(configure) {
   // DASH and audio start loading before this player registers its controls.
   // A rebuild in that gap would use another player's factories, whose
@@ -5805,15 +5812,23 @@ function configurePlayerControls(configure) {
     return
   }
   configuringCustomPlayerControls = true
+  // The rebuild replaces the focused control, and the focus would fall to the
+  // page, where a TV remote's center press pauses the video instead.
+  const focusPath = getFocusedControlPath(container.value)
   try {
     reRegisterOwnElements()
-    configure()
+    configure(focusPath)
   } finally {
     configuringCustomPlayerControls = false
   }
+  restoreControlFocus(container.value, focusPath, OVERFLOW_MENU_BUTTON_SELECTOR)
 }
 
-function applyUIConfiguration(firstTime) {
+/**
+ * @param {boolean} firstTime
+ * @param {ReturnType<typeof getFocusedControlPath>} [focusPath]
+ */
+function applyUIConfiguration(firstTime, focusPath = null) {
   // Shaka rebuilds every control element on configure, and several of them
   // dereference the attached player immediately (e.g. the playback rate
   // selection reads player.getPlaybackRate()). While the player is detached
@@ -5873,7 +5888,7 @@ function applyUIConfiguration(firstTime) {
       fullScreenElement: androidFullscreenHost ?? container.value,
       // Android rotation is owned by the native orientation preference.
       // A second WebView lock races it and ignores portrait-only fullscreen.
-      forceLandscapeOnFullscreen: !(process.env.IS_CAPACITOR && !process.env.IS_IOS),
+      forceLandscapeOnFullscreen: !process.env.IS_ANDROID,
       playbackRateSliderMax: maxVideoPlaybackRate.value,
       // The slider is finer than the interval, which the - and + buttons use.
       playbackRateSliderMin: PLAYBACK_RATE_SLIDER_MIN,
@@ -5910,7 +5925,11 @@ function applyUIConfiguration(firstTime) {
       const menu = controlsContainer?.querySelector('.shaka-overflow-menu')
       if (menu?.classList.contains('shaka-hidden')) {
         ui.getControls().showUI()
-        controlsContainer.querySelector('.shaka-overflow-menu-button')?.click()
+        // The sheet then keeps the focus in the menu instead of focusing its close button.
+        if (focusPath) menu.dataset.ftMenuKeepFocus = ''
+        controlsContainer.querySelector(OVERFLOW_MENU_BUTTON_SELECTOR)?.click()
+        // Opening the menu focuses its first item.
+        restoreControlFocus(container.value, focusPath)
       }
     })
   }
@@ -8604,7 +8623,7 @@ let stopAndroidRotation = () => {}
 watch([enterFullscreenOnDisplayRotate, isActiveTab, fullscreenRotationIgnoresSystemLock], ([enabled, active, ignoreLock]) => {
   stopAndroidRotation()
   exitAndroidRotationFullscreen()
-  stopAndroidRotation = enabled && active && process.env.IS_CAPACITOR && !process.env.IS_IOS
+  stopAndroidRotation = enabled && active && process.env.IS_ANDROID
     ? (ignoreLock ? observeAndroidDeviceRotation : observeAndroidDisplayRotation)(handleAndroidRotation)
     : () => {}
 }, { immediate: true })
@@ -8663,7 +8682,7 @@ watch(() => [store.getters.getMobileLeftSwipeAction, store.getters.getMobileRigh
 function handleMobileAdjustmentsVisibility() {
   mobileAdjustmentsVisible.value = !isAppHidden()
   // A Full Screen start that arrived while hidden waits for the app to return.
-  if (process.env.IS_CAPACITOR && !process.env.IS_IOS && mobileAdjustmentsVisible.value) applyPendingPresentationModes()
+  if (process.env.IS_ANDROID && mobileAdjustmentsVisible.value) applyPendingPresentationModes()
   if (process.env.IS_IOS && !mobileAdjustmentsVisible.value && !store.getters.getContinuePlaybackWhenScreenIsLocked) {
     pauseWhenMuted.cancelResume()
     video.value?.pause()
@@ -9520,7 +9539,7 @@ async function takeScreenshot() {
   const wasPlaying = !video_.paused
   const needsFilePicker = screenshotMode.value === 'prompt_folder' ||
     (process.env.IS_CAPACITOR && screenshotMode.value === 'default_folder' && !store.getters.getScreenshotFolderPath)
-  const pauseForScreenshot = needsFilePicker || (!process.env.IS_ELECTRON && !process.env.IS_CAPACITOR)
+  const pauseForScreenshot = needsFilePicker || !process.env.IS_NATIVE
   if (pauseForScreenshot && wasPlaying) {
     actionPausePending = true
     video_.pause()
@@ -9562,12 +9581,8 @@ async function takeScreenshot() {
       if (!process.env.IS_ELECTRON || screenshotMode.value === 'prompt_folder') {
         let directory
         if (process.env.IS_CAPACITOR && screenshotMode.value === 'default_folder') {
-          directory = store.getters.getScreenshotFolderPath
-          if (!directory) {
-            directory = await chooseAndroidDirectory()
-            if (!directory) return
-            await store.dispatch('updateScreenshotFolderPath', directory)
-          }
+          directory = store.getters.getScreenshotFolderPath || await folders.choose('screenshotFolderPath')
+          if (!directory) return
         }
         const saved = await writeFileWithPicker(
           filenameWithExtension,
@@ -9862,7 +9877,7 @@ function registerOwnControls() {
     sleepTimer.cancel()
   })
   events.addEventListener('seekHistorySelect', selectSeekHistoryEntry)
-  if (process.env.IS_CAPACITOR && !process.env.IS_IOS) {
+  if (process.env.IS_ANDROID) {
     events.addEventListener('enterAndroidPictureInPicture', () => {
       enterAndroidPictureInPicture(video.value).catch(error => {
         console.error('Failed to enter Android Picture-in-Picture:', error)
@@ -9981,7 +9996,11 @@ function registerAudioTrackSelection() {
  */
 async function loadLocalCaption(captionPlayer) {
   try {
-    const file = await pickFileWithPicker(t('Video.Player.Subtitle File.Subtitle Files'), LOCAL_CAPTION_FILE_TYPES, 'local-captions')
+    const file = await platformFiles.pickFile({
+      description: t('Video.Player.Subtitle File.Subtitle Files'),
+      acceptedTypes: LOCAL_CAPTION_FILE_TYPES,
+      rememberDirectoryId: 'local-captions',
+    })
     if (file === null || captionPlayer !== player) {
       return false
     }
@@ -12647,7 +12666,7 @@ function fullscreenChangeHandler() {
   const fullscreen = isNativeFullscreenActive()
   const wasFullscreen = isFullscreen.value
   const retainDuringRotation = !shortsNavigationSuspended.value && isActiveTab.value &&
-    wasFullscreen && !fullscreen && process.env.IS_CAPACITOR && !process.env.IS_IOS &&
+    wasFullscreen && !fullscreen && process.env.IS_ANDROID &&
     !!androidFullscreenHost && androidFullscreenRotationRequested
   // A fullscreen swipe's preview ends in the first frame of the new
   // presentation. The retained exit surface keeps it until rotation.
@@ -12897,7 +12916,7 @@ onMounted(async () => {
   document.addEventListener('pointerdown', trackNavigationKeysOwner, true)
   document.addEventListener('focusin', trackNavigationKeysOwner, true)
   const videoElement = video.value
-  if (process.env.IS_CAPACITOR && !process.env.IS_IOS) {
+  if (process.env.IS_ANDROID) {
     unbindAndroidMediaErrors = bindAndroidMediaErrors(videoElement)
   }
   // Before Shaka's listener, which would recover by decoding the same packet again
@@ -12965,7 +12984,7 @@ onMounted(async () => {
   if (!playerVisible.value) ui.setEnabled(false)
   const controls = ui.getControls()
   captionCueLayoutCleanup = setupCaptionCueLayout(container.value)
-  if (process.env.IS_CAPACITOR && !process.env.IS_IOS) {
+  if (process.env.IS_ANDROID) {
     androidFullscreenCleanup = bindAndroidFullscreen(controls, {
       isActive: () => isActiveTab.value,
       prepareEnter: async () => {
@@ -13284,7 +13303,7 @@ async function loadPlaybackSource(url, startTime, mimeType) {
   foregroundLoadAbortController?.abort()
   const loadingPlayer = player
   const mediaElement = video.value
-  if (process.env.IS_CAPACITOR && !process.env.IS_IOS &&
+  if (process.env.IS_ANDROID &&
     !props.localFilePlayback && mimeType === MANIFEST_TYPE_SABR &&
     mediaElement.autoplay && !initialAutoplayCanceled &&
     mediaElement.played.length === 0 && isActiveTab.value &&

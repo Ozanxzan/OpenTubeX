@@ -230,10 +230,7 @@ Subscriptions:
     Hide Channel: "إخفاء أخطاء {channel}"
     Channel Hidden: "أُخفيت أخطاء {channel}. يمكنك إظهارها مجددًا في إعدادات الاشتراك الخاصة بالقناة. انقر للتراجع."
   Cache Load Error: تعذّر تحميل خلاصات الاشتراكات المحفوظة.
-  New video from {channel}: فيديو جديد من {channel}
-  New short from {channel}: فيديو قصير جديد من {channel}
   '{channel} is live': "{channel} يبث مباشرةً الآن"
-  New post from {channel}: منشور جديد من {channel}
   Mark As Unseen: وضع علامة كغير مُشاهَد
   Copy Error Details: "نسخ التفاصيل التقنية"
   Never show {type} from this channel in feeds again: عدم عرض {type} من هذه القناة في الخلاصات مجددًا
@@ -304,6 +301,9 @@ Subscriptions:
     Selected Count: لم تُحدَّد أي خلاصة ({count}) | تم تحديد خلاصة واحدة ({count}) | تم تحديد خلاصتين ({count}) | تم تحديد {count} خلاصات | تم تحديد {count} خلاصةً | تم تحديد {count} خلاصة
     Select Feed: تحديد {feed}
     Rename Feed: إعادة تسمية {feed}
+    Notify About New Items: 'الإشعار بالعناصر الجديدة من {feed}'
+    Item Notifications On: 'سيتم إشعارك بالعناصر الجديدة من {feed} عند تحديث خلاصات RSS'
+    Item Notifications Off: 'لن يتم إشعارك بالعناصر الجديدة من {feed}'
     Feed Name: اسم الخلاصة
     Feeds Removed: لم تُزَل أي خلاصة ({count}). | أُزيلت خلاصة واحدة. | أُزيلت خلاصتان ({count}). | أُزيلت {count} خلاصات. | أُزيلت {count} خلاصةً. | أُزيلت {count} خلاصة.
     Sort By:
@@ -417,6 +417,8 @@ User Playlists:
   Delete YouTube Playlist Confirmation: "هل تريد حذف قائمة التشغيل هذه هنا وعلى YouTube؟ لا يمكن التراجع عن هذا الإجراء."
   CreatePlaylistPrompt:
     Create on YouTube: "إنشاؤها على YouTube أيضًا"
+  YouTube Playlists Only Take YouTube Videos: قوائم تشغيل YouTube تقبل فيديوهات YouTube فقط
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} قائمة تشغيل على YouTube تقبل فيديوهات YouTube فقط"
 History:
   From Date: 'من'
   To Date: 'إلى'
@@ -1312,6 +1314,7 @@ Settings:
       Download Automatically Only: التنزيل التلقائي فقط
       On Unmetered Networks: على الشبكات غير المحدودة
       While Charging: أثناء الشحن
+    Remove Listened Episodes: إزالة تنزيلات الحلقات بعد الاستماع
   Thumbnail Saving:
     Thumbnail Saving: الصور المصغرة
     Enable: تفعيل حفظ الصور المصغرة
@@ -2656,6 +2659,7 @@ Video:
   Video Title Unavailable: عنوان الفيديو غير متاح
   Hide Video: إخفاء الفيديو
   Unhide Video: عرض الفيديو
+  Up Next Filters Hide All: تُخفي عوامل التصفية كل الفيديوهات المقترحة.
 Playlist:
   Jump to Current Video: "الانتقال إلى الفيديو الحالي"
   Sort Loading Progress: "جارٍ تحميل الفيديوهات للفرز: {loaded} من {total}"
@@ -2710,6 +2714,7 @@ Share:
   Share Link: "مشاركة الرابط"
   Share failed: "تعذرت مشاركة الرابط"
   Timestamp Link Copied: تم نسخ رابط الطابع الزمني إلى الحافظة
+  No Media Link: لا يحتوي النص المشترك على رابط لفيديو أو حلقة يمكن حفظها.
 Context Menu:
   Opened in a Background Tab: "تم الفتح في علامة تبويب في الخلفية"
   Open in a Background Tab: "فتح في علامة تبويب في الخلفية"
@@ -2939,7 +2944,7 @@ Tooltips:
       يشغّل الوضع التلقائي معظم الفيديوهات عبر عميل visionOS من YouTube، الذي يبدأ أسرع ويدعم الجودة التلقائية. تستخدم البثوث المباشرة والفيديوهات التي لا يستطيع تشغيلها SABR.
       يستخدم وضع SABR فقط دائمًا عميل الويب من YouTube، الذي يبدأ أبطأ ولا يدعم الجودة التلقائية.
     Title Lines: "يختصر عناوين الفيديوهات وقوائم التشغيل في القوائم والشبكات إلى عدد الأسطر المختار مع علامة حذف، لتبدو البطاقات أكثر تناسقًا. مرّر المؤشر فوق العنوان لرؤيته كاملًا."
-    Switch to New Tabs: "ينتقل «افتح في علامة تبويب جديدة» إلى علامة التبويب الجديدة بدلًا من فتحها في الخلفية. لا يزال النقر بالزر الأوسط على رابط يفتحه في الخلفية."
+    Switch to New Tabs: "ينتقل «افتح في علامة تبويب جديدة» والنقر على رابط مع {modifier} إلى علامة التبويب الجديدة بدلًا من فتحها في الخلفية. لا يزال النقر بالزر الأوسط على رابط يفتحه في الخلفية."
     Close Window With Last Tab: 'عند الإيقاف، يؤدي إغلاق آخر علامة تبويب إلى فتح علامة تبويب جديدة بدلًا من ذلك، فتبقى النافذة مفتوحة حتى تغلقها.'
     Preferred Video Codec: |
       يفضّل الوضع التلقائي الترميزات التي يستطيع جهازك فك ترميزها بالعتاد.
@@ -3026,6 +3031,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: يتم تمرير وسيطات سطر الأوامر الإضافية إلى yt-dlp لكل عملية تنزيل، على سبيل المثال --cookies-from-browser Firefox.
     Concurrent Downloads: الحد الأقصى لعدد مهام yt-dlp التي يمكن تشغيلها مرة واحدة.
     Bandwidth Limit: يحدد معدل النقل المدمج لقائمة الانتظار عن طريق تقسيم هذا الحد بين المهام المتزامنة. أدخل 0 بلا حدود.
+    Remove Listened Episodes: يحذف تنزيل حلقة RSS أو بودكاست عندما تُعدّ مشاهَدة، أي عند بلوغ حد المشاهدة أو وضع علامة مشاهَدة عليها. تُحذف الحلقة قيد التشغيل عند مغادرتها. تبقى التنزيلات الأخرى.
+    Remove Listened Episodes To Trash: ينقل تنزيل حلقة RSS أو بودكاست إلى سلة المهملات عندما تُعدّ مشاهَدة، أي عند بلوغ حد المشاهدة أو وضع علامة مشاهَدة عليها. تُنقل الحلقة قيد التشغيل عند مغادرتها. تبقى التنزيلات الأخرى.
   External Software Settings:
     yt-dlp Source: يمكن لـ OpenTubeX إما استخدام yt-dlp المثبت على نظامك أو تنزيل نسخته الخاصة من yt-dlp وإدارتها، والمخزنة في دليل بيانات المستخدم.
     yt-dlp Channel: حدد قناة إصدار yt-dlp التي يقوم OpenTubeX بتنزيلها وإدارتها. يوصى بالاستقرار لمعظم المستخدمين.
@@ -3057,7 +3064,7 @@ Tooltips:
     Hide Videos: الفيديوهات التي تخفيها من قائمتها لا تظهر في نتائج البحث والمحتوى الرائج والأكثر شعبية والتوصيات. ويظل السجلّ وقوائم التشغيل الخاصة بك وصفحات القنوات تعرضها.
   Subscription Settings:
     Pin Header While Scrolling: "يُبقي علامات التبويب والمجموعات في صفحة الاشتراكات أعلى الشاشة أثناء التمرير. على الهواتف، تختفي عند التمرير لأسفل."
-    Refresh These Feeds Together: "عند تحديث إحدى الخلاصات المحددة، تُحدَّث الخلاصات المحددة الأخرى بعدها مباشرةً. تظل التحديثات التلقائية تتبع الفاصل الزمني الخاص بكل خلاصة."
+    Refresh These Feeds Together: "عند تحديث إحدى الخلاصات المحددة، تُحدَّث الخلاصات المحددة الأخرى أيضًا: خلاصات YouTube واحدة تلو الأخرى، وخلاصات RSS والمنصات الأخرى في الوقت نفسه. تظل التحديثات التلقائية تتبع الفاصل الزمني الخاص بكل خلاصة."
     Show in New Content Feed: "لا تعرض علامة التبويب «جديد» وقسم «جديد منذ آخر زيارة» في الصفحة الرئيسية إلا أنواع المحتوى المحددة."
     Fetch Feed on Startup: عند تمكينه، سيقوم OpenTubeX تلقائيًا بجلب موجز اشتراكك عند بدء التشغيل وعند فتح نافذة جديدة.
     Show New Content Feed: تعرض علامة تبويب جديدة تحتوي على عناصر موجز الاشتراك التي لم تكن موجودة أثناء عملية الجلب السابقة.
@@ -3344,6 +3351,7 @@ Downloads:
   Waiting for Unmetered Network: "في انتظار شبكة غير محدودة"
   Waiting for Charging: "في انتظار الشاحن"
   Remove File Failed: تعذّرت إزالة الملف الذي تم تنزيله.
+  Removed Listened Episode: أُزيل تنزيل "{title}" بعد أن استمعت إليه
 Channels:
   Load More Channels: "تحميل المزيد من القنوات"
   Activity: النشاط
@@ -3450,6 +3458,7 @@ Form Inputs:
 Search Filters:
   Possible Age Restriction Hint: "قد يكون YouTube قد فرض قيدًا عمريًا على عبارة البحث هذه."
   Cookie Search Failed: "فشل البحث باستخدام ملفات تعريف الارتباط المحددة."
+  Account Search Failed: "فشل البحث باستخدام حسابك على YouTube."
   Showing results for: "عرض النتائج لـ {query}"
   Search instead for: "البحث بدلاً من ذلك عن {query}"
   Including results for: "تتضمن نتائج لـ {query}"

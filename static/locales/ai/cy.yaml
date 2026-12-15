@@ -230,10 +230,7 @@ Subscriptions:
     Hide Channel: "Cuddio gwallau gan {channel}"
     Channel Hidden: "Mae gwallau gan {channel} wedi'u cuddio. Gallwch eu dangos eto yng ngosodiadau tanysgrifio'r sianel. Cliciwch i ddadwneud."
   Cache Load Error: 'Nid oedd modd llwytho''ch ffrydiau tanysgrifio a gadwyd.'
-  New video from {channel}: Fideo newydd gan {channel}
-  New short from {channel}: Byr newydd gan {channel}
   '{channel} is live': Mae {channel} yn fyw
-  New post from {channel}: Postiad newydd gan {channel}
   Mark As Unseen: Marcio fel heb ei weld
   Copy Error Details: "Copïo manylion technegol"
   Never show {type} from this channel in feeds again: Peidio byth â dangos {type} o’r sianel hon mewn ffrydiau eto
@@ -302,6 +299,9 @@ Subscriptions:
     Selected Count: '{count} wedi''u dewis | {count} wedi''i ddewis | {count} wedi''u dewis | {count} wedi''u dewis | {count} wedi''u dewis | {count} wedi''u dewis'
     Select Feed: Dewis {feed}
     Rename Feed: Ailenwi {feed}
+    Notify About New Items: 'Hysbysu am eitemau newydd gan {feed}'
+    Item Notifications On: 'Byddwch yn cael eich hysbysu am eitemau newydd gan {feed} pan fydd eich ffrydiau RSS yn adnewyddu'
+    Item Notifications Off: 'Ni fyddwch yn cael eich hysbysu am eitemau newydd gan {feed} mwyach'
     Feed Name: Enw'r ffrwd
     Feeds Removed: Dilëwyd {count} o ffrydiau. | Dilëwyd 1 ffrwd. | Dilëwyd {count} ffrwd. | Dilëwyd {count} ffrwd. | Dilëwyd {count} ffrwd. | Dilëwyd {count} o ffrydiau.
     Sort By:
@@ -413,6 +413,8 @@ User Playlists:
   Delete YouTube Playlist Confirmation: "Dileu'r rhestr chwarae hon yma ac ar YouTube? Nid oes modd dadwneud hyn."
   CreatePlaylistPrompt:
     Create on YouTube: "Creu ar YouTube hefyd"
+  YouTube Playlists Only Take YouTube Videos: Dim ond fideos YouTube y mae rhestrau chwarae YouTube yn eu derbyn
+  Only YouTube Videos Can Be Saved In {playlistName}: Mae {playlistName} yn rhestr chwarae YouTube, sydd ond yn derbyn fideos YouTube
 History:
   From Date: 'O'
   To Date: 'Hyd at'
@@ -1304,6 +1306,7 @@ Settings:
       Download Automatically Only: Lawrlwytho'n awtomatig dim ond
       On Unmetered Networks: Ar rwydweithiau heb fesurydd
       While Charging: Wrth wefru
+    Remove Listened Episodes: Tynnu llwythiadau penodau ar ôl gwrando
   Thumbnail Saving:
     Thumbnail Saving: Mân-luniau
     Enable: Galluogi Cadw Mân-luniau
@@ -2641,6 +2644,7 @@ Video:
   Video Title Unavailable: Nid yw teitl y fideo ar gael
   Hide Video: Cuddio Fideo
   Unhide Video: Dangos Fideo
+  Up Next Filters Hide All: Mae eich hidlwyr yn cuddio pob fideo a argymhellir.
 Playlist:
   Jump to Current Video: "Neidio i’r fideo cyfredol"
   Sort Loading Progress: "Wrthi’n llwytho fideos i’w trefnu: {loaded} o {total}"
@@ -2695,6 +2699,7 @@ Share:
   Share Link: "Rhannu dolen"
   Share failed: "Methu rhannu’r ddolen"
   Timestamp Link Copied: Wedi copïo dolen y stamp amser i'r clipfwrdd
+  No Media Link: Nid yw'r testun a rannwyd yn cynnwys dolen i fideo neu bennod y gellir ei chadw.
 Context Menu:
   Opened in a Background Tab: "Agorwyd mewn tab cefndir"
   Open in a Background Tab: "Agor mewn tab yn y cefndir"
@@ -2924,7 +2929,7 @@ Tooltips:
       Mae Awtomatig yn chwarae'r rhan fwyaf o fideos drwy gleient visionOS YouTube, sy'n cychwyn yn gynt ac yn cefnogi ansawdd awtomatig. Mae ffrydiau byw a fideos na all eu chwarae yn defnyddio SABR.
       Mae SABR yn unig bob amser yn defnyddio cleient gwe YouTube, sy'n cychwyn yn arafach ac nad oes ganddo ansawdd awtomatig.
     Title Lines: "Yn byrhau teitlau fideos a rhestrau chwarae mewn rhestrau a gridiau i'r nifer o linellau a ddewiswyd gydag elipsis, ar gyfer cardiau mwy unffurf. Hofran dros deitl i'w weld yn llawn."
-    Switch to New Tabs: "Mae “Agor mewn tab newydd” yn newid i’r tab newydd yn lle ei agor yn y cefndir. Mae clicio canol ar ddolen yn dal i’w hagor yn y cefndir."
+    Switch to New Tabs: "Mae “Agor mewn tab newydd” a {modifier}+clicio ar ddolen yn newid i’r tab newydd yn lle ei agor yn y cefndir. Mae clicio canol ar ddolen yn dal i’w hagor yn y cefndir."
     Close Window With Last Tab: 'Pan fydd i ffwrdd, mae cau’r tab olaf yn agor tab newydd yn lle hynny, felly mae’r ffenestr yn aros ar agor nes i chi ei chau.'
     Preferred Video Codec: |
       Mae'r modd awtomatig yn ffafrio codecs y gall eich dyfais eu datgodio â chaledwedd.
@@ -3004,6 +3009,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Ymresymiadau llinell orchymyn ychwanegol a drosglwyddir i yt-dlp ar gyfer pob lawrlwythiad, er enghraifft --cookies-from-browser firefox.
     Concurrent Downloads: Uchafswm nifer y tasgau yt-dlp a all redeg ar unwaith.
     Bandwidth Limit: Mae'n cyfyngu cyfradd drosglwyddo gyfun y ciw drwy rannu'r terfyn hwn rhwng tasgau cydamserol. Rhowch 0 am ddim terfyn.
+    Remove Listened Episodes: Yn dileu llwythiad pennod RSS neu bodlediad unwaith y mae'n cyfrif fel wedi'i gwylio, pan fyddwch yn cyrraedd y trothwy gwylio neu'n ei marcio fel wedi'i gwylio. Mae pennod sy'n chwarae yn cael ei dileu pan fyddwch yn ei gadael. Mae llwythiadau eraill yn aros.
+    Remove Listened Episodes To Trash: Yn symud llwythiad pennod RSS neu bodlediad i'r bin sbwriel unwaith y mae'n cyfrif fel wedi'i gwylio, pan fyddwch yn cyrraedd y trothwy gwylio neu'n ei marcio fel wedi'i gwylio. Mae pennod sy'n chwarae yn cael ei symud pan fyddwch yn ei gadael. Mae llwythiadau eraill yn aros.
   External Software Settings:
     yt-dlp Source: Gall OpenTubeX ddefnyddio'r yt-dlp sydd wedi'i osod ar eich system neu lawrlwytho a rheoli ei gopi ei hun o yt-dlp, a gaiff ei storio yng nghyfeiriadur data'r defnyddiwr.
     yt-dlp Channel: Dewiswch pa sianel ryddhau yt-dlp y mae OpenTubeX yn ei lawrlwytho a'i rheoli. Argymhellir Sefydlog ar gyfer y rhan fwyaf o ddefnyddwyr.
@@ -3035,7 +3042,7 @@ Tooltips:
     Hide Videos: Nid yw fideos rydych yn eu cuddio o’u dewislen yn ymddangos mewn canlyniadau chwilio, Trendio, Poblogaidd nac argymhellion. Mae Hanes, eich rhestrau chwarae a thudalennau sianeli yn dal i’w dangos.
   Subscription Settings:
     Pin Header While Scrolling: "Yn cadw tabiau a grwpiau'r dudalen Tanysgrifiadau ar y brig wrth i chi sgrolio. Ar ffonau, maen nhw'n cuddio pan fyddwch yn sgrolio i lawr."
-    Refresh These Feeds Together: "Pan fyddwch yn adnewyddu un o'r ffrydiau a dicwyd, mae'r ffrydiau eraill a dicwyd yn adnewyddu yn syth wedyn. Mae adnewyddiadau awtomatig yn dal i ddilyn cyfwng pob ffrwd ei hun."
+    Refresh These Feeds Together: "Pan fyddwch yn adnewyddu un o'r ffrydiau a dicwyd, mae'r ffrydiau eraill a dicwyd yn adnewyddu hefyd: ffrydiau YouTube un ar ôl y llall, a ffrydiau RSS a llwyfannau eraill ar yr un pryd. Mae adnewyddiadau awtomatig yn dal i ddilyn cyfwng pob ffrwd ei hun."
     Show in New Content Feed: "Mae'r tab Newydd a'r adran Newydd ers yr ymweliad diwethaf ar yr hafan yn dangos y mathau o gynnwys sydd wedi'u ticio yn unig."
     Fetch Feed on Startup: Pan fydd wedi'i alluogi, bydd OpenTubeX yn cyrchu eich ffrwd tanysgrifiadau'n awtomatig wrth gychwyn a phan agorir ffenestr newydd.
     Show New Content Feed: Mae'n dangos tab Newydd sy'n cynnwys eitemau o'r ffrwd tanysgrifiadau nad oeddent yn bresennol yn ystod y cyrchiad blaenorol.
@@ -3322,6 +3329,7 @@ Downloads:
   Waiting for Unmetered Network: "Yn aros am rwydwaith heb fesurydd"
   Waiting for Charging: "Yn aros am wefrydd"
   Remove File Failed: Methu tynnu’r ffeil a lwythwyd i lawr.
+  Removed Listened Episode: Wedi tynnu llwythiad "{title}" ar ôl i chi wrando arno
 Channels:
   Load More Channels: "Llwytho mwy o sianeli"
   Activity: Gweithgarwch
@@ -3426,6 +3434,7 @@ Form Inputs:
 Search Filters:
   Possible Age Restriction Hint: "Mae’n bosibl bod YouTube wedi gosod cyfyngiad oedran ar yr ymholiad chwilio hwn."
   Cookie Search Failed: "Methodd y chwiliad gyda’r cwcis wedi’u ffurfweddu."
+  Account Search Failed: "Methodd y chwiliad gyda’ch cyfrif YouTube."
   Showing results for: "Yn dangos canlyniadau ar gyfer {query}"
   Search instead for: "Chwilio am {query} yn lle hynny"
   Including results for: "Yn cynnwys canlyniadau ar gyfer {query}"

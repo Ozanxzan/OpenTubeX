@@ -230,10 +230,7 @@ Subscriptions:
     Hide Channel: "Nascondi errori di {channel}"
     Channel Hidden: "Gli errori di {channel} sono nascosti. Puoi mostrarli di nuovo nelle impostazioni di iscrizione del canale. Fai clic per annullare."
   Cache Load Error: Impossibile caricare i feed delle iscrizioni salvati.
-  New video from {channel}: Nuovo video da {channel}
-  New short from {channel}: Nuovo video breve da {channel}
   '{channel} is live': "{channel} è in diretta"
-  New post from {channel}: Nuovo post da {channel}
   Mark As Unseen: Segna come non visto
   Copy Error Details: "Copia dettagli tecnici"
   Never show {type} from this channel in feeds again: Non mostrare più contenuti di tipo {type} di questo canale nei feed
@@ -302,6 +299,9 @@ Subscriptions:
     Selected Count: '{count} selezionato | {count} di selezionati | {count} selezionati'
     Select Feed: Seleziona {feed}
     Rename Feed: Rinomina {feed}
+    Notify About New Items: 'Notifica i nuovi elementi di {feed}'
+    Item Notifications On: 'Riceverai notifiche sui nuovi elementi di {feed} quando i tuoi feed RSS si aggiornano'
+    Item Notifications Off: 'Non riceverai più notifiche sui nuovi elementi di {feed}'
     Feed Name: Nome del feed
     Feeds Removed: 1 feed rimosso. | {count} di feed rimossi. | {count} feed rimossi.
     Sort By:
@@ -412,6 +412,8 @@ User Playlists:
   Delete YouTube Playlist Confirmation: "Eliminare questa playlist qui e su YouTube? Questa operazione non può essere annullata."
   CreatePlaylistPrompt:
     Create on YouTube: "Crea anche su YouTube"
+  YouTube Playlists Only Take YouTube Videos: Le playlist di YouTube accettano solo video di YouTube
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} è una playlist di YouTube, che accetta solo video di YouTube"
 History:
   From Date: 'Dal'
   To Date: 'Al'
@@ -1301,6 +1303,7 @@ Settings:
       Download Automatically Only: Scarica automaticamente solo
       On Unmetered Networks: Su reti non a consumo
       While Charging: Durante la ricarica
+    Remove Listened Episodes: Rimuovi i download degli episodi dopo l'ascolto
   Thumbnail Saving:
     Thumbnail Saving: Miniature
     Enable: Abilita salvataggio miniature
@@ -2605,6 +2608,7 @@ Video:
   Video Title Unavailable: Titolo del video non disponibile
   Hide Video: Nascondi video
   Unhide Video: Mostra video
+  Up Next Filters Hide All: I tuoi filtri nascondono tutti i video consigliati.
 Playlist:
   Jump to Current Video: "Vai al video in riproduzione"
   Sort Loading Progress: "Caricamento dei video da ordinare: {loaded} di {total}"
@@ -2658,6 +2662,7 @@ Share:
   Share Link: "Condividi link"
   Share failed: "Impossibile condividere il link"
   Timestamp Link Copied: Link con indicazione temporale copiato negli appunti
+  No Media Link: Il testo condiviso non contiene un link a un video o a un episodio che si possa salvare.
 Context Menu:
   Opened in a Background Tab: "Aperto in una scheda in secondo piano"
   Open in a Background Tab: "Apri in una scheda in secondo piano"
@@ -2886,7 +2891,7 @@ Tooltips:
       Automatico riproduce la maggior parte dei video tramite il client visionOS di YouTube, che si avvia più rapidamente e supporta la qualità automatica. Le dirette e i video che non può riprodurre usano SABR.
       Solo SABR usa sempre il client web di YouTube, che si avvia più lentamente e non ha la qualità automatica.
     Title Lines: "Accorcia i titoli di video e playlist in elenchi e griglie al numero di righe scelto con i puntini di sospensione, per schede più uniformi. Passa il puntatore su un titolo per vederlo per intero."
-    Switch to New Tabs: "«Apri in una nuova scheda» passa alla nuova scheda invece di aprirla in background. Il clic centrale su un link lo apre ancora in background."
+    Switch to New Tabs: "«Apri in una nuova scheda» e {modifier}+clic su un link passano alla nuova scheda invece di aprirla in background. Il clic centrale su un link lo apre ancora in background."
     Close Window With Last Tab: 'Se disattivato, chiudere l’ultima scheda ne apre una nuova e la finestra resta aperta finché non la chiudi.'
     Preferred Video Codec: |
       La modalità automatica preferisce i codec che il dispositivo può decodificare via hardware.
@@ -2966,6 +2971,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Argomenti aggiuntivi della riga di comando passati a yt-dlp per ogni download, ad esempio --cookies-from-browser firefox.
     Concurrent Downloads: Numero massimo di processi yt-dlp eseguibili contemporaneamente.
     Bandwidth Limit: Limita la velocità di trasferimento complessiva della coda dividendo questo valore tra i processi simultanei. Inserisci 0 per non imporre limiti.
+    Remove Listened Episodes: Elimina il download di un episodio RSS o podcast quando conta come visto, cioè quando raggiungi la soglia di visione o lo contrassegni come visto. Un episodio in riproduzione viene eliminato quando lo lasci. Gli altri download restano.
+    Remove Listened Episodes To Trash: Sposta nel cestino il download di un episodio RSS o podcast quando conta come visto, cioè quando raggiungi la soglia di visione o lo contrassegni come visto. Un episodio in riproduzione viene spostato quando lo lasci. Gli altri download restano.
   External Software Settings:
     yt-dlp Source: OpenTubeX può usare yt-dlp installato nel sistema oppure scaricarne e gestirne una copia, salvata nella cartella dei dati utente.
     yt-dlp Channel: Seleziona il canale di rilascio di yt-dlp che OpenTubeX deve scaricare e gestire. Stabile è consigliato per la maggior parte degli utenti.
@@ -2997,7 +3004,7 @@ Tooltips:
     Hide Videos: I video che nascondi dal loro menu non compaiono nei risultati di ricerca, nelle tendenze, nei più popolari e nei consigli. La cronologia, le tue playlist e le pagine dei canali continuano a mostrarli.
   Subscription Settings:
     Pin Header While Scrolling: "Mantiene in alto le schede e i gruppi della pagina Iscrizioni mentre scorri. Sui telefoni si nascondono quando scorri verso il basso."
-    Refresh These Feeds Together: "Quando aggiorni uno dei feed selezionati, gli altri feed selezionati vengono aggiornati subito dopo. Gli aggiornamenti automatici seguono comunque l'intervallo di ciascun feed."
+    Refresh These Feeds Together: "Quando aggiorni uno dei feed selezionati, vengono aggiornati anche gli altri feed selezionati: i feed di YouTube uno dopo l'altro, i feed RSS e le altre piattaforme contemporaneamente. Gli aggiornamenti automatici seguono comunque l'intervallo di ciascun feed."
     Show in New Content Feed: "La scheda Nuovi e la sezione Novità dall'ultima visita nella Home mostrano solo i tipi di contenuto selezionati."
     Fetch Feed on Startup: Se abilitato, OpenTubeX recupera automaticamente il feed delle iscrizioni all'avvio e all'apertura di una nuova finestra.
     Show New Content Feed: Mostra una scheda Nuovi con gli elementi del feed delle iscrizioni assenti durante il recupero precedente.
@@ -3282,6 +3289,7 @@ Downloads:
   Waiting for Unmetered Network: "In attesa di una rete non a consumo"
   Waiting for Charging: "In attesa di un caricabatterie"
   Remove File Failed: Impossibile rimuovere il file scaricato.
+  Removed Listened Episode: Download di "{title}" rimosso dopo l'ascolto
 Channels:
   Load More Channels: "Carica altri canali"
   Activity: Attività
@@ -3382,6 +3390,7 @@ Form Inputs:
 Search Filters:
   Possible Age Restriction Hint: "YouTube potrebbe aver applicato una restrizione di età a questa ricerca."
   Cookie Search Failed: "La ricerca con i cookie configurati non è riuscita."
+  Account Search Failed: "La ricerca con il tuo account YouTube non è riuscita."
   Showing results for: "Sono mostrati i risultati per {query}"
   Search instead for: "Cerca invece {query}"
   Including results for: "Sono inclusi i risultati per {query}"

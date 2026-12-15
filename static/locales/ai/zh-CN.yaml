@@ -230,10 +230,7 @@ Subscriptions:
     Hide Channel: "隐藏 {channel} 的错误"
     Channel Hidden: "已隐藏 {channel} 的错误。你可以在该频道的订阅设置中重新显示。点击撤销。"
   Cache Load Error: 无法加载已保存的订阅源。
-  New video from {channel}: "{channel} 发布了新视频"
-  New short from {channel}: "{channel} 发布了新短视频"
   '{channel} is live': "{channel} 正在直播"
-  New post from {channel}: "{channel} 发布了新帖子"
   Mark As Unseen: 标记为未看过
   Copy Error Details: "复制技术详情"
   Never show {type} from this channel in feeds again: 不再在动态中显示此频道的{type}
@@ -302,6 +299,9 @@ Subscriptions:
     Selected Count: 已选择 {count} 个
     Select Feed: 选择 {feed}
     Rename Feed: 重命名 {feed}
+    Notify About New Items: '{feed} 有新内容时通知我'
+    Item Notifications On: 'RSS 订阅源刷新时，你将收到 {feed} 新内容的通知'
+    Item Notifications Off: '你将不再收到 {feed} 新内容的通知'
     Feed Name: 订阅源名称
     Feeds Removed: 已移除 {count} 个订阅源。
     Sort By:
@@ -412,6 +412,8 @@ User Playlists:
     Loading videos from {playlistName}: '正在从 {playlistName} 加载视频'
     Adding missing videos to {playlistName}: '正在将缺失的视频添加到 {playlistName}'
     Checking {playlistName} for unavailable videos: '正在检查 {playlistName} 中不可用的视频 ({checked}/{total})'
+  YouTube Playlists Only Take YouTube Videos: YouTube 播放列表只能保存 YouTube 视频
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} 是 YouTube 播放列表，只能保存 YouTube 视频"
 History:
   From Date: '开始日期'
   To Date: '结束日期'
@@ -1301,6 +1303,7 @@ Settings:
       Download Automatically Only: 仅在以下情况自动下载
       On Unmetered Networks: 不按流量计费的网络
       While Charging: 充电时
+    Remove Listened Episodes: 收听后移除单集下载
   Thumbnail Saving:
     Thumbnail Saving: 缩略图
     Enable: 启用缩略图保存
@@ -2605,6 +2608,7 @@ Video:
   Video Title Unavailable: 视频标题不可用
   Hide Video: 隐藏视频
   Unhide Video: 显示视频
+  Up Next Filters Hide All: 你的筛选条件隐藏了所有推荐视频。
 Playlist:
   Jump to Current Video: "跳转到当前视频"
   Sort Loading Progress: "正在加载要排序的视频：{loaded}/{total}"
@@ -2658,6 +2662,7 @@ Share:
   Share Link: "分享链接"
   Share failed: "无法分享链接"
   Timestamp Link Copied: 已将带时间戳的链接复制到剪贴板
+  No Media Link: 分享的文本中没有可保存的视频或节目链接。
 Context Menu:
   Opened in a Background Tab: "已在后台标签页中打开"
   Open in a Background Tab: "在后台标签页中打开"
@@ -2886,7 +2891,7 @@ Tooltips:
       自动模式通过 YouTube 的 visionOS 客户端播放大多数视频，启动更快并支持自动画质。直播和它无法播放的视频使用 SABR。
       仅 SABR 始终使用 YouTube 的网页客户端，启动较慢且没有自动画质。
     Title Lines: "将列表和网格中的视频与播放列表标题缩短为所选行数并以省略号结尾，使卡片更整齐。将指针悬停在标题上可查看完整标题。"
-    Switch to New Tabs: "“在新标签页中打开”会切换到新标签页，而不是在后台打开它。用鼠标中键点击链接仍会在后台打开。"
+    Switch to New Tabs: "“在新标签页中打开”和按住 {modifier} 点击链接会切换到新标签页，而不是在后台打开它。用鼠标中键点击链接仍会在后台打开。"
     Close Window With Last Tab: '关闭后，关闭最后一个标签页会改为打开一个新标签页，窗口会一直保持打开，直到你关闭它。'
     Preferred Video Codec: |
       自动模式优先使用设备可以硬件解码的编解码器。
@@ -2966,6 +2971,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: 每次下载时传递给 yt-dlp 的额外命令行参数，例如 --cookies-from-browser firefox。
     Concurrent Downloads: 可同时运行的 yt-dlp 任务数上限。
     Bandwidth Limit: 限制队列的总传输速率，此限制会在并发任务之间分配。输入 0 表示不限制。
+    Remove Listened Episodes: 当 RSS 或播客单集计为已观看时（达到已观看阈值或将其标记为已观看），删除其下载。正在播放的单集会在你离开后删除。其他下载会保留。
+    Remove Listened Episodes To Trash: 当 RSS 或播客单集计为已观看时（达到已观看阈值或将其标记为已观看），将其下载移到回收站。正在播放的单集会在你离开后移动。其他下载会保留。
   External Software Settings:
     yt-dlp Source: OpenTubeX 可以使用系统中安装的 yt-dlp，也可以下载并管理自己的 yt-dlp 副本，该副本存储在用户数据目录中。
     yt-dlp Channel: 选择 OpenTubeX 下载并管理的 yt-dlp 发布渠道。建议大多数用户选择 Stable。
@@ -2997,7 +3004,7 @@ Tooltips:
     Hide Videos: 通过菜单隐藏的视频不会出现在搜索结果、热门、最流行和推荐中。历史记录、你的播放列表和频道页面仍会显示它们。
   Subscription Settings:
     Pin Header While Scrolling: "滚动时将订阅页面的标签页和分组保持在顶部。在手机上，向下滚动时会隐藏。"
-    Refresh These Feeds Together: "刷新任一已勾选的订阅源时，其他已勾选的订阅源会紧接着刷新。自动刷新仍按各订阅源自己的间隔进行。"
+    Refresh These Feeds Together: "刷新任一已勾选的订阅源时，其他已勾选的订阅源也会刷新：YouTube 订阅源依次刷新，RSS 订阅源和其他平台同时刷新。自动刷新仍按各订阅源自己的间隔进行。"
     Show in New Content Feed: "“新内容”标签页和首页的“自上次访问以来的新内容”部分只显示勾选的内容类型。"
     Fetch Feed on Startup: 启用后，OpenTubeX 会在启动时和打开新窗口时自动获取订阅动态。
     Show New Content Feed: 显示“新内容”标签页，其中包含上次获取时尚未出现的订阅动态项目。
@@ -3282,6 +3289,7 @@ Downloads:
   Waiting for Unmetered Network: "正在等待不按流量计费的网络"
   Waiting for Charging: "正在等待充电器"
   Remove File Failed: 无法删除已下载的文件。
+  Removed Listened Episode: 已在收听后移除“{title}”的下载
 Channels:
   Load More Channels: "加载更多频道"
   Activity: 活动
@@ -3382,6 +3390,7 @@ Form Inputs:
 Search Filters:
   Possible Age Restriction Hint: "YouTube 可能对此搜索查询设置了年龄限制。"
   Cookie Search Failed: "使用已配置的 Cookie 搜索失败。"
+  Account Search Failed: "使用您的 YouTube 账号搜索失败。"
   Showing results for: "正在显示“{query}”的搜索结果"
   Search instead for: "仍然搜索：{query}"
   Including results for: "包含“{query}”的搜索结果"

@@ -98,14 +98,13 @@ import FtLazyListFeedItem from '../FtListFeedItem/FtLazyListFeedItem.vue'
 import FtSkeletonGrid from '../FtSkeletonGrid/FtSkeletonGrid.vue'
 import FtStatusMessage from '../FtStatusMessage/FtStatusMessage.vue'
 
-import store from '../../store/index'
 import { useListType } from '../../composables/useListType'
 import { useFeedFirstScreenItemCount } from '../FtListFeedItem/feedFirstScreen'
 import { useFeedRefreshShortcut } from '../../composables/useFeedRefreshShortcut'
 import { useFollowedRssFeedItems } from '../../composables/useFollowedRssFeedItems'
 import { useKeepAliveEffectScope } from '../../composables/useKeepAliveEffectScope'
-import { useRelativeTimeClock } from '../../composables/useRelativeTimeClock'
-import { formatShortDateTime } from '../../helpers/dateFormat'
+import { useFeedRefreshStatus } from '../../composables/useSubscriptionFeedStatus'
+import { refreshFeedTogether } from '../../helpers/feedsRefreshedTogether'
 import {
   activeRssFeedFilter,
   getRssFeedItemKey,
@@ -118,15 +117,12 @@ import {
   rssFeedsNextAutoRefresh,
   rssFeedsRefreshing
 } from '../../helpers/rssFeeds'
-import { getCachedRelativeTimeFormat, getRelativeTimeFromDate } from '../../helpers/utils'
 import { useTabContext } from '../../tabs/TabContext'
 
-const { locale, t } = useI18n()
+const { t } = useI18n()
 useKeepAliveEffectScope()
 
-const now = useRelativeTimeClock()
-
-const { feeds, feedUrls, feedAvatars, items: followedItems } = useFollowedRssFeedItems()
+const { feeds, feedUrls, feedAvatars, items: followedItems, cacheLoading } = useFollowedRssFeedItems()
 // The items of the feed that the header's filter picks
 const items = computed(() => activeRssFeedFilter.value === 'all'
   ? followedItems.value
@@ -151,7 +147,8 @@ const errorFeedUrls = computed(() => rssFeedErrors.value.filter(url => feedUrls.
 const shownFeedsFailed = computed(() => activeRssFeedFilter.value === 'all'
   ? errorFeedUrls.value.length === feeds.value.length
   : errorFeedUrls.value.includes(activeRssFeedFilter.value))
-const isLoading = computed(() => rssFeedsRefreshing.value)
+// The feeds that the cache lacks start loading once it loaded, so it doesn't show them empty before
+const isLoading = computed(() => rssFeedsRefreshing.value || cacheLoading.value)
 
 const panelRef = useTemplateRef('panelRef')
 const bannerRef = useTemplateRef('bannerRef')
@@ -174,22 +171,10 @@ const listType = useListType()
 const layout = computed(() => listType.value === 'list' ? 'list' : 'grid')
 const getFirstScreenItemCount = useFeedFirstScreenItemCount(() => layout.value)
 
-const lastRefreshTimestamp = computed(() => rssFeedsLastRefresh.value === null
-  ? ''
-  : getRelativeTimeFromDate(rssFeedsLastRefresh.value, true, true, now.value))
-
-const nextAutoRefresh = computed(() => getRssFeedsAutoRefreshInterval() > 0 ? rssFeedsNextAutoRefresh.value : null)
-
-const nextAutoRefreshTimestamp = computed(() => nextAutoRefresh.value === null
-  ? ''
-  : formatShortDateTime(nextAutoRefresh.value, locale.value, store.getters.getDateFormat, store.getters.getTimeFormat))
-
-const nextAutoRefreshTooltip = computed(() => {
-  if (nextAutoRefresh.value === null) return ''
-  const remainingMinutes = Math.round((nextAutoRefresh.value - now.value) / 60000)
-  return Math.abs(remainingMinutes) < 60
-    ? getCachedRelativeTimeFormat(locale.value, 'auto').format(remainingMinutes, 'minute')
-    : getCachedRelativeTimeFormat(locale.value, 'auto').format(Math.round(remainingMinutes / 60), 'hour')
+const { lastRefreshTimestamp, nextAutoRefreshTimestamp } = useFeedRefreshStatus({
+  lastRefresh: rssFeedsLastRefresh,
+  nextAutoRefresh: rssFeedsNextAutoRefresh,
+  getAutoRefreshInterval: getRssFeedsAutoRefreshInterval
 })
 
 /** The new items that the panel shows, which Mark all as seen marks */
@@ -197,7 +182,7 @@ const shownNewItems = computed(() => items.value.filter(item => item.isNew === t
 const hasNewContent = computed(() => shownNewItems.value.length > 0)
 
 function refresh() {
-  return refreshRssFeeds(feeds.value)
+  return refreshFeedTogether('feeds', () => refreshRssFeeds(feeds.value))
 }
 
 useFeedRefreshShortcut(() => feeds.value.length > 0 && !isLoading.value, refresh)
@@ -207,7 +192,6 @@ defineExpose({
   isLoading,
   lastRefreshTimestamp,
   nextAutoRefreshTimestamp,
-  nextAutoRefreshTooltip,
   refreshTitle: computed(() => t('Subscriptions.RSS Feeds.Tab')),
   hasNewContent,
   shownNewItems

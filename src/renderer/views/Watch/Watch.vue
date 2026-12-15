@@ -1363,6 +1363,7 @@
           ref="watchVideoPlaylist"
           :watch-view-loading="isLoading"
           :auto-skip-unavailable="skipUnavailablePlaylistVideo && $store.getters.getSkipUnavailablePlaylistVideos"
+          :autoplay-skipped-unavailable="queuedPlaybackVideoId === videoId"
           :playlist-id="playlistId"
           :playlist-type="playlistType"
           :playlist-sort-order="playlistSortOrder"
@@ -1387,11 +1388,12 @@
         :disabled="!fullscreenDocks.recommendations.open"
       >
         <watch-video-recommendations
-          v-if="!isLoading && secondaryContentReady && !hideRecommendedVideos && displayedRecommendations.length > 0"
+          v-if="!isLoading && secondaryContentReady && !hideRecommendedVideos && (displayedRecommendations.length > 0 || upNextFiltersHideAll)"
           ref="watchVideoRecommendations"
           :fullscreen-overlay="fullscreenDocks.recommendations.open"
           :data="displayedRecommendations"
           :offline="isOffline"
+          :filters-hide-all="upNextFiltersHideAll"
           class="watchVideoSideBar watchVideoRecommendations"
           :class="{
             theatreRecommendations: useTheatreMode,

@@ -2,40 +2,34 @@ import { computed, shallowRef } from 'vue'
 import { LocalNotifications } from '@capacitor/local-notifications'
 
 import store from '../store/index'
-import i18n from '../i18n/index'
 import { getPlatformFetch } from './platformFetch'
-import {
-  deliverAndroidNotification,
-  holdAndroidBackgroundWork,
-  onPeriodicBackgroundTask,
-  setPeriodicBackgroundTask
-} from './androidBackgroundSync.js'
-import { isAppHidden } from './appVisibility'
+import { holdAndroidBackgroundWork } from './androidBackgroundSync.js'
 import { afterPageGestures } from './pageGestures'
-import { capacitorNotificationHistory } from './capacitorNotificationHistory'
-import { getTwitchLocalNotificationId } from './capacitorSystemNotifications'
-import { markFeedNotificationsRead, notificationThumbnailsAllowed, openNotificationEntry, showInAppNotification } from './notificationHistory'
-import { isRssFeedItemSeen, onRssFeedSeenItemsSynced, parseRssFeedSeenItems, toRssFeedSeenMarks } from './rssFeedSeenItems'
+import { markFeedNotificationsRead } from './notificationHistory'
+import { isPlatformEnabled } from './platformEnabled'
+import {
+  applySeenMarks,
+  getChangedSeenKeys,
+  onRssFeedSeenItemsSynced,
+  parseRssFeedSeenItems,
+  toRssFeedSeenMarks,
+  unwatchMarkedUnseen,
+  withNew
+} from './rssFeedSeenItems'
 import { unwatchExternalMediaMarkedUnseen } from './externalMediaHistory'
 import { supportsYtDlp } from './ytDlpCapabilities'
 import { forEachConcurrently } from './forEachConcurrently'
-import { createFeedCacheMirror } from './feedCacheStore.js'
+import { createFeedCacheMirror, loadMigratedFeedCache } from './feedCacheStore.js'
+import { createCrossWindowRefresh, storedTimestamp } from './feedRefreshState.js'
 import { PLATFORM_FEED_CACHE_PREFIX } from '../../feedCache.js'
 import {
+  findPlatformMetadata,
   getLoadedPlatform,
   getPlatformChannelKey,
   getPlatformItemKey,
   PLATFORM_METADATA
 } from '../../platforms/routes'
-import {
-  fetchTwitchChannels,
-  getTwitchLiveNotificationTarget,
-  getTwitchNotificationId,
-  parseTwitchChannelLogin,
-  sortNewestFirst,
-  takeNewTwitchStreams
-} from '../../twitchFollows'
-import { mirrorTwitchFollow, syncTwitchFollowsBeforeRefresh } from './twitchFollowSync'
+import { sortNewestFirst } from '../../platforms/normalize.js'
 
 /**
  * @typedef {import('../../platforms/types').Platform} Platform
@@ -44,57 +38,55 @@ import { mirrorTwitchFollow, syncTwitchFollowsBeforeRefresh } from './twitchFoll
  * @typedef {{ platform: string, id: string, name: string, url: string, avatar?: string }} FollowedChannel
  * @typedef {{ live: PlatformItem[], videos: PlatformItem[], clips: PlatformItem[], channelKeys: string[] }} PlatformFeedCache
  * the items, and the channels they were loaded for
- * @typedef {{ enabled: boolean, channels: { id: string, login: string, name: string }[], title: string }} TwitchLiveConfiguration
+ * @typedef {object} PlatformFeedHooks the renderer's own work of a platform
+ * @property {() => Promise<unknown> | null} [beforeRefresh] runs before the feed refreshes, which waits for it
+ * @property {(channel: FollowedChannel) => void} [onFollow] runs once a channel of the platform is followed
+ * @property {(channel: FollowedChannel) => void} [onUnfollow] runs once a channel of the platform is unfollowed
  */
 
-const LAST_REFRESH_STORAGE_KEY = 'platformFeedLastRefresh'
-const NEXT_AUTO_REFRESH_STORAGE_KEY = 'platformFeedNextAutoRefresh'
 const FILTER_STORAGE_KEY = 'platformFeedFilter'
 const MAX_HISTORY_PER_CHANNEL = 300
-/** The streams of each channel at the last check, on mobile, where the app checks on its own */
-const KNOWN_STREAMS_STORAGE_KEY = 'twitchKnownStreams'
-// Turning notifications off counts up, so checks that started before keep no streams.
-let knownStreamsGeneration = 0
-const LIVE_CHECK_INTERVAL_MS = 3 * 60_000
 /**
  * Channels of platforms without batch requests that load at once from one
  * server, and from all servers of a platform, such as PeerTube instances
  */
 const CHANNEL_CONCURRENCY = 4
 const PLATFORM_CONCURRENCY = 12
-const isAndroid = process.env.IS_CAPACITOR && !process.env.IS_IOS
 
 /**
- * @param {string} key
- * @returns {number | null}
+ * The hooks of the platforms that have any, which load once the feed needs them.
+ * @type {Record<string, () => Promise<PlatformFeedHooks>>}
  */
-function loadTimestamp(key) {
-  try {
-    const timestamp = Number(localStorage.getItem(key))
-    return timestamp > 0 ? timestamp : null
-  } catch {
-    return null
-  }
+const PLATFORM_FEED_HOOKS = {
+  twitch: async () => (await import('./twitchFollowSync')).twitchPlatformFeedHooks
 }
 
-/** @returns {number | null} */
-function loadLastRefresh() {
-  return loadTimestamp(LAST_REFRESH_STORAGE_KEY)
+/**
+ * @param {string} platformId
+ * @returns {Promise<PlatformFeedHooks>}
+ */
+async function getPlatformFeedHooks(platformId) {
+  return Object.hasOwn(PLATFORM_FEED_HOOKS, platformId) ? await PLATFORM_FEED_HOOKS[platformId]() : {}
 }
 
-/** @returns {number | null} */
-export function loadPlatformFeedNextAutoRefresh() {
-  return loadTimestamp(NEXT_AUTO_REFRESH_STORAGE_KEY)
-}
+// Other windows refresh the feed too
+const lastRefresh = storedTimestamp('platformFeedLastRefresh', 'the last platform feed refresh')
+/** The deadline is shared, so that only one window refreshes the feed. */
+const nextAutoRefresh = storedTimestamp('platformFeedNextAutoRefresh', 'the next platform feed refresh')
+const crossWindowRefresh = createCrossWindowRefresh('platform-feed')
+
+export const loadPlatformFeedNextAutoRefresh = nextAutoRefresh.load
+export const setPlatformFeedNextAutoRefresh = nextAutoRefresh.set
 
 /** The cached items of the followed channels, so they show right away after a restart */
 export const platformFeed = shallowRef(/** @type {PlatformFeedCache} */ ({ live: [], videos: [], clips: [], channelKeys: [] }))
-export const platformFeedLastRefresh = shallowRef(loadLastRefresh())
-export const platformFeedRefreshing = shallowRef(false)
+export const platformFeedLastRefresh = lastRefresh.ref
+/** Whether this or another window refreshes the feed */
+export const platformFeedRefreshing = crossWindowRefresh.refreshing
 /** The channels that failed in the last refresh, by key */
 export const platformFeedFailedChannels = shallowRef(/** @type {string[]} */ ([]))
 /** When a window refreshes the feed next on its own */
-export const platformFeedNextAutoRefresh = shallowRef(loadPlatformFeedNextAutoRefresh())
+export const platformFeedNextAutoRefresh = nextAutoRefresh.ref
 /** The platform whose items the feed shows, or `all` */
 export const platformFeedFilter = shallowRef(localStorage.getItem(FILTER_STORAGE_KEY) ?? 'all')
 
@@ -128,20 +120,6 @@ export const platformFeedCategories = computed(() => {
     ...(platforms.some(platform => platform.channelTabs.includes('clips')) ? /** @type {const} */ (['clips']) : [])
   ]
 })
-
-/**
- * The deadline is shared, so that only one window refreshes the feed.
- * @param {number | null} timestamp
- */
-export function setPlatformFeedNextAutoRefresh(timestamp) {
-  platformFeedNextAutoRefresh.value = timestamp
-  try {
-    if (timestamp === null) localStorage.removeItem(NEXT_AUTO_REFRESH_STORAGE_KEY)
-    else localStorage.setItem(NEXT_AUTO_REFRESH_STORAGE_KEY, String(timestamp))
-  } catch (error) {
-    console.error('Failed to save the next platform feed refresh', error)
-  }
-}
 
 /**
  * The auto refresh interval in milliseconds, 0 while it doesn't apply.
@@ -198,28 +176,21 @@ function applyCachedChannels(documents) {
   sortLive(feed.live)
   sortNewestFirst(feed.videos)
   sortNewestFirst(feed.clips)
-  platformFeed.value = applySeenMarks(feed, toRssFeedSeenMarks(store.getters.getRssFeedSeenItems))
+  platformFeed.value = applyFeedSeenMarks(feed, toRssFeedSeenMarks(store.getters.getRssFeedSeenItems))
   channelHistory = nextHistory
 }
 
-// Earlier versions kept the cache in the local storage
-const LOCAL_STORAGE_CACHE_KEYS = { feedKey: 'platformFeed', historyKey: 'platformFeedHistory' }
-
-/** @returns {Map<string, PlatformFeedCacheDocument> | null} */
-function readLocalStorageCache() {
-  const { feedKey, historyKey } = LOCAL_STORAGE_CACHE_KEYS
-  try {
-    if (localStorage.getItem(feedKey) === null && localStorage.getItem(historyKey) === null) return null
-    const feed = JSON.parse(localStorage.getItem(feedKey) ?? 'null')
-    const storedHistory = JSON.parse(localStorage.getItem(historyKey) ?? '{}')
-    const valid = ['live', 'videos', 'clips', 'channelKeys'].every(key => Array.isArray(feed?.[key]))
-    return toCacheDocuments(
-      valid ? feed : { live: [], videos: [], clips: [], channelKeys: [] },
-      storedHistory !== null && typeof storedHistory === 'object' && !Array.isArray(storedHistory) ? storedHistory : {}
-    )
-  } catch {
-    return new Map()
-  }
+/**
+ * The cache that earlier versions kept in the local storage
+ * @param {any} feed
+ * @param {any} storedHistory
+ */
+function fromLocalStorageCache(feed, storedHistory) {
+  const valid = ['live', 'videos', 'clips', 'channelKeys'].every(key => Array.isArray(feed?.[key]))
+  return toCacheDocuments(
+    valid ? feed : { live: [], videos: [], clips: [], channelKeys: [] },
+    storedHistory !== null && typeof storedHistory === 'object' && !Array.isArray(storedHistory) ? storedHistory : {}
+  )
 }
 
 /**
@@ -254,30 +225,23 @@ function toCacheDocuments(feed, historyByChannel) {
  * module does not open the feed-cache datastore when no channels are followed.
  */
 let platformFeedCacheLoadPromise = null
+/**
+ * Whether the cache loaded, also when that failed. Until then, the feed can't
+ * tell whether it is empty or still has to load.
+ */
+export const platformFeedCacheReady = shallowRef(false)
 function loadPlatformFeedCache() {
-  platformFeedCacheLoadPromise ??= feedCache.loaded.then((documents) => {
-    const migrated = documents.size === 0 ? readLocalStorageCache() : null
-    applyCachedChannels(/** @type {Map<string, PlatformFeedCacheDocument>} */ (migrated ?? documents))
-    // Kept until the datastore has them, so a failed write loses nothing
-    if (migrated) {
-      savePlatformFeedCache().then((saved) => { if (saved) removeLocalStorageCache() })
-    } else {
-      removeLocalStorageCache()
-    }
-  })
+  platformFeedCacheLoadPromise ??= loadMigratedFeedCache(feedCache, {
+    localStorageKeys: ['platformFeed', 'platformFeedHistory'],
+    toDocuments: fromLocalStorageCache,
+    apply: documents => applyCachedChannels(/** @type {Map<string, PlatformFeedCacheDocument>} */ (documents)),
+    save: savePlatformFeedCache
+  }).finally(() => { platformFeedCacheReady.value = true })
   return platformFeedCacheLoadPromise
 }
 export const platformFeedCacheLoaded = {
   then(onFulfilled, onRejected) {
     return loadPlatformFeedCache().then(onFulfilled, onRejected)
-  }
-}
-
-function removeLocalStorageCache() {
-  try {
-    for (const key of Object.values(LOCAL_STORAGE_CACHE_KEYS)) localStorage.removeItem(key)
-  } catch {
-    // Without access, there is nothing to remove either
   }
 }
 
@@ -290,14 +254,6 @@ function savePlatformFeedCache() {
 function setFeed(feed) {
   platformFeed.value = feed
   return savePlatformFeedCache()
-}
-
-if (typeof window !== 'undefined') {
-  // Other windows refresh the feed too
-  window.addEventListener('storage', (event) => {
-    if (event.key === null || event.key === LAST_REFRESH_STORAGE_KEY) platformFeedLastRefresh.value = loadLastRefresh()
-    if (event.key === null || event.key === NEXT_AUTO_REFRESH_STORAGE_KEY) platformFeedNextAutoRefresh.value = loadPlatformFeedNextAutoRefresh()
-  })
 }
 
 /**
@@ -319,13 +275,14 @@ export function getFollowedChannels() {
 }
 
 /**
- * PeerTube finds channel names regardless of case, so a channel followed by
- * its address can differ in case from the name in search results.
+ * Platforms like PeerTube find channels regardless of the case of their IDs,
+ * so a channel followed by its address can differ in case from the one in
+ * search results.
  * @param {string} platform
  * @param {string} id
  */
 function followLookupKey(platform, id) {
-  return getPlatformChannelKey({ platform, id: platform === 'peertube' ? id.toLowerCase() : id })
+  return getPlatformChannelKey({ platform, id: findPlatformMetadata(platform)?.caseInsensitiveIds ? id.toLowerCase() : id })
 }
 
 const followedChannelKeys = computed(() => new Set(getFollowedChannels().map(channel => followLookupKey(channel.platform, channel.id))))
@@ -360,19 +317,6 @@ export function findFollowedChannel(platformId, id) {
 }
 
 /**
- * @param {PlatformItem} item
- * @param {boolean} isNew
- * @returns {PlatformItem}
- */
-function withNew(item, isNew) {
-  if (isNew) return item.isNew ? item : { ...item, isNew: true }
-  if (!item.isNew) return item
-  const copy = { ...item }
-  delete copy.isNew
-  return copy
-}
-
-/**
  * Live streams and uploads that appeared since their channel loaded before are
  * new until they are seen. The first load of a channel has nothing to compare
  * to. The video that records a live stream isn't new again once the stream ends.
@@ -404,20 +348,15 @@ function reconcileNewItems(items, channelKeys) {
 }
 
 /**
+ * Clips come from viewers, so only live streams and uploads are new.
  * @param {PlatformFeedCache} feed
  * @param {import('./rssFeedSeenItems').RssFeedSeenMarks} marks whether each marked item is seen
- * @returns {PlatformFeedCache}
+ * @returns {PlatformFeedCache} `feed` itself when no item changed
  */
-function applySeenMarks(feed, marks) {
-  let changed = false
-  const apply = (/** @type {PlatformItem[]} */ items) => items.map((item) => {
-    const seen = marks.get(getPlatformItemKey(item))
-    const next = seen === undefined ? item : withNew(item, !seen)
-    if (next !== item) changed = true
-    return next
-  })
-  const next = { ...feed, live: apply(feed.live), videos: apply(feed.videos) }
-  return changed ? next : feed
+function applyFeedSeenMarks(feed, marks) {
+  const live = applySeenMarks(feed.live, marks, getPlatformItemKey)
+  const videos = applySeenMarks(feed.videos, marks, getPlatformItemKey)
+  return live === feed.live && videos === feed.videos ? feed : { ...feed, live, videos }
 }
 
 /**
@@ -439,18 +378,13 @@ export function markPlatformItemsAsUnseen(items) {
  * @param {boolean} seen
  */
 function setPlatformItemsSeen(items, seen) {
-  const keys = new Set(items.map(getPlatformItemKey))
   const { live, videos } = platformFeed.value
-  const changed = [...live, ...videos].filter(item => (!seen || item.isNew === true) && keys.has(getPlatformItemKey(item)))
-  if (changed.length === 0) return
-  const changedKeys = changed.map(getPlatformItemKey)
-  if (seen) {
-    markFeedNotificationsRead({ twitchStreamIds: changed.filter(item => item.platform === 'twitch' && item.isLive === true).map(item => item.id) })
-  }
+  const changedKeys = getChangedSeenKeys(items, [...live, ...videos], seen, getPlatformItemKey)
+  if (changedKeys.length === 0) return
   store.dispatch('mergeRssFeedSeenItems', { keys: changedKeys, seen }).catch((error) => {
     console.error('Failed to save the seen platform items', error)
   })
-  setFeed(applySeenMarks(platformFeed.value, new Map(changedKeys.map(key => [key, seen]))))
+  setFeed(applyFeedSeenMarks(platformFeed.value, new Map(changedKeys.map(key => [key, seen]))))
 }
 
 /** For the cards of live streams and uploads */
@@ -458,28 +392,36 @@ export const platformSeenMarks = { markSeen: markPlatformItemsAsSeen, markUnseen
 
 // Marks also change in other windows and with syncs
 store.watch((_, getters) => getters.getRssFeedSeenItems, (value) => {
-  const feed = applySeenMarks(platformFeed.value, toRssFeedSeenMarks(value))
+  const feed = applyFeedSeenMarks(platformFeed.value, toRssFeedSeenMarks(value))
   if (feed !== platformFeed.value) setFeed(feed)
 })
 
+// Seeing Twitch streams sees their news, also when a device without it saw
+// them. Marks from this window, other windows, and syncs all arrive as
+// changes, whose keys name the streams, which may have ended since.
+store.subscribe(({ type, payload }) => {
+  if (type !== 'applySeenMarkChanges' || payload?.setting !== 'rssFeedSeenItems') return
+  // By the marks that win, as an older change can arrive after a newer one
+  const marks = toRssFeedSeenMarks(store.getters.getRssFeedSeenItems)
+  markFeedNotificationsRead({
+    twitchStreamIds: parseRssFeedSeenItems(payload.changes?.upserts)
+      .filter(({ key }) => key.startsWith('twitch:') && marks.get(key) === true)
+      .map(({ key }) => key.slice(key.indexOf('\n') + 1))
+  })
+})
+
 /**
- * Devices can watch an upload and mark it as unseen without knowing about each
- * other. As with RSS items, the later change wins, so an unseen mark after the
- * upload was last saved as watched unmarks it as watched, and brings it back to
- * the New feed. Live streams have no watched state.
- * @param {PlatformItem[]} items
+ * As with RSS items, an unseen mark after an upload was last saved as watched
+ * unmarks it as watched. Live streams have no watched state, so only the
+ * uploads count.
+ * @param {PlatformItem[]} videos
  * @param {import('./rssFeedSeenItems').RssFeedSeenItem[]} entries
  */
-function unwatchItemsMarkedUnseen(items, entries) {
-  const unseenAt = new Map(entries.filter(entry => !isRssFeedItemSeen(entry)).map(entry => [entry.key, entry.unseenAt ?? 0]))
-  if (unseenAt.size === 0) return
-  for (const item of items) {
-    const timestamp = item.isLive ? undefined : unseenAt.get(getPlatformItemKey(item))
-    if (timestamp !== undefined) unwatchExternalMediaMarkedUnseen(store, item.url, timestamp)
-  }
+function unwatchUploadsMarkedUnseen(videos, entries) {
+  unwatchMarkedUnseen(videos, entries, getPlatformItemKey, (url, unseenAt) => unwatchExternalMediaMarkedUnseen(store, url, unseenAt))
 }
 
-onRssFeedSeenItemsSynced(entries => unwatchItemsMarkedUnseen(platformFeed.value.videos, entries))
+onRssFeedSeenItemsSynced(entries => unwatchUploadsMarkedUnseen(platformFeed.value.videos, entries))
 
 /**
  * @param {PlatformItem[]} items
@@ -519,15 +461,16 @@ function splitLoadedItems(items, channelKeys) {
 }
 
 /**
- * Updates the live streams of Twitch channels, which the app checks more often
- * than the rest.
- * @param {PlatformItem[]} live the live streams of the followed Twitch channels
+ * Updates the live streams of a platform's channels, which the app can check
+ * more often than the rest, as it does for Twitch.
+ * @param {string} platformId
+ * @param {PlatformItem[]} live the live streams of the followed channels of the platform
  */
-export async function applyTwitchLiveStreams(live) {
+export async function applyPlatformLiveStreams(platformId, live) {
   await platformFeedCacheLoaded
-  // A check that ends after Twitch was turned off keeps the cached streams, and with them their new marks
-  if (store.getters.getDisabledPlatforms.includes('twitch')) return
-  const keys = new Set(getFollowedChannels().filter(channel => channel.platform === 'twitch').map(getPlatformChannelKey))
+  // A check that ends after the platform was turned off keeps the cached streams, and with them their new marks
+  if (!isPlatformEnabled(platformId)) return
+  const keys = new Set(getFollowedChannels().filter(channel => channel.platform === platformId).map(getPlatformChannelKey))
   // Channels that never loaded start comparing when their uploads load
   const loadedKeys = [...keys].filter(key => Array.isArray(channelHistory[key]))
   const followedLive = live.filter(stream => keys.has(itemChannelKey(stream)))
@@ -535,7 +478,7 @@ export async function applyTwitchLiveStreams(live) {
   await setFeed({
     ...current,
     live: sortLive([
-      ...current.live.filter(item => item.platform !== 'twitch'),
+      ...current.live.filter(item => item.platform !== platformId),
       ...reconcileNewItems(followedLive, loadedKeys)
     ])
   })
@@ -553,8 +496,19 @@ export function platformFeedNeedsRefresh() {
   const followed = getFollowedChannels()
   if (followed.length === 0) return false
   if (!refreshedHere && (store.getters.getFetchSubscriptionsAutomatically || platformFeedLastRefresh.value === null)) return true
+  return platformFeedMissesChannels()
+}
+
+/**
+ * Whether followed channels have no cached items yet
+ * @param {ReadonlySet<string>} [skipped] channels that don't count, by key
+ */
+function platformFeedMissesChannels(skipped = new Set()) {
   const cached = new Set(platformFeed.value.channelKeys)
-  return followed.some(channel => !cached.has(getPlatformChannelKey(channel)))
+  return getFollowedChannels().some((channel) => {
+    const key = getPlatformChannelKey(channel)
+    return !cached.has(key) && !skipped.has(key)
+  })
 }
 
 /**
@@ -563,7 +517,20 @@ export function platformFeedNeedsRefresh() {
 export async function refreshPlatformFeedIfNeeded() {
   if (getFollowedChannels().length === 0) return
   await platformFeedCacheLoaded
-  if (!platformFeedRefreshing.value && platformFeedNeedsRefresh()) refreshPlatformFeed()
+  if (!platformFeedNeedsRefresh()) return
+  if (!platformFeedRefreshing.value) {
+    refreshPlatformFeed()
+    return
+  }
+  // The running refresh, also one of another window, counts as the startup
+  // one, which keeps a canceled refresh canceled
+  refreshedHere = true
+  // It loads the channels that were followed when it started, so the feed
+  // checks again once it ends. Channels that it or a later one tried to load
+  // and failed don't refresh the feed again.
+  crossWindowRefresh.checkWhenIdle((attempted) => {
+    if (platformFeedMissesChannels(attempted)) refreshPlatformFeed()
+  })
 }
 
 /**
@@ -618,26 +585,33 @@ async function loadChannelItems(platform, channel, signal) {
   return items.map(item => ({ ...item, platform: platform.id, channelId: channel.id }))
 }
 
-let activeRefresh = null
-
 /**
  * Loads the live streams, uploads and clips of every followed channel. Channels
  * that fail keep their previous items.
  */
 export async function refreshPlatformFeed() {
-  activeRefresh?.abort()
-  const controller = new AbortController()
-  activeRefresh = controller
-  platformFeedRefreshing.value = true
+  const refresh = crossWindowRefresh.start()
+  const { signal } = refresh
   // Keep a hidden Android app running until the refresh ends
   const releaseBackgroundHold = holdAndroidBackgroundWork()
+  // Named before the platforms sync, so that windows waiting for a refresh
+  // canceled meanwhile don't start another one for channels that failed before
+  refresh.attempt(getFollowedChannels().map(getPlatformChannelKey))
   try {
-    // Channels followed or unfollowed on Twitch come in first.
-    await syncTwitchFollowsBeforeRefresh()
-    if (controller.signal.aborted) return
+    // Channels followed or unfollowed on the platforms, such as with a Twitch account, come in first.
+    // Their sync is optional, so the feed still refreshes the local follows without it.
+    await Promise.all(Object.keys(PLATFORM_FEED_HOOKS).filter(isPlatformEnabled).map(async platformId => {
+      try {
+        await (await getPlatformFeedHooks(platformId)).beforeRefresh?.()
+      } catch (error) {
+        console.error(`Failed to sync the channels followed on ${platformId}`, error)
+      }
+    }))
+    if (signal.aborted) return
     const followed = getFollowedChannels()
+    refresh.attempt(followed.map(getPlatformChannelKey))
     const { getPlatform } = await import('../../platforms/index')
-    if (controller.signal.aborted) return
+    if (signal.aborted) return
     /** @type {Map<string, FollowedChannel[]>} */
     const byPlatform = new Map()
     for (const channel of followed) {
@@ -656,24 +630,24 @@ export async function refreshPlatformFeed() {
       const platform = /** @type {Platform} */ (getPlatform(platformId))
       if (platform.getFeed) {
         try {
-          const result = await platform.getFeed(getPlatformFetch(platform.id), channels, controller.signal)
+          const result = await platform.getFeed(getPlatformFetch(platform.id), channels, signal)
           items.push(...result.items)
           clips.push(...result.clips)
           details.push(...result.channels)
           for (const id of result.failed ?? []) failed.add(getPlatformChannelKey({ platform: platform.id, id }))
           for (const id of result.failedClips ?? []) failedClips.add(getPlatformChannelKey({ platform: platform.id, id }))
         } catch (error) {
-          if (!controller.signal.aborted) console.error(`Failed to refresh the ${platform.name} channels`, error)
+          if (!signal.aborted) console.error(`Failed to refresh the ${platform.name} channels`, error)
           channels.forEach(channel => failed.add(getPlatformChannelKey(channel)))
         }
         return
       }
       const limits = { limit: PLATFORM_CONCURRENCY, perGroup: CHANNEL_CONCURRENCY, group: channelServer }
-      await forEachConcurrently(channels, controller.signal, async (channel) => {
+      await forEachConcurrently(channels, signal, async (channel) => {
         try {
-          items.push(...await loadChannelItems(platform, channel, controller.signal))
+          items.push(...await loadChannelItems(platform, channel, signal))
         } catch (error) {
-          if (!controller.signal.aborted) console.error(`Failed to refresh the ${platform.name} channel ${channel.id}`, error)
+          if (!signal.aborted) console.error(`Failed to refresh the ${platform.name} channel ${channel.id}`, error)
           failed.add(getPlatformChannelKey(channel))
         }
       }, limits)
@@ -681,7 +655,7 @@ export async function refreshPlatformFeed() {
     await platformFeedCacheLoaded
     // Publishing the items during a tab swipe would make it stutter
     await new Promise(resolve => afterPageGestures(resolve))
-    if (controller.signal.aborted) return
+    if (signal.aborted) return
 
     refreshedHere = true
     // Channels unfollowed during the refresh stay removed, with their items and history
@@ -694,13 +668,12 @@ export async function refreshPlatformFeed() {
       .map(({ authorAvatar, ...item }) => item)
     const { live, videos } = splitLoadedItems(ofLoadedChannels(items), loadedKeys)
     // Uploads can be marked on another device before they load here
-    unwatchItemsMarkedUnseen(videos, parseRssFeedSeenItems(store.getters.getRssFeedSeenItems))
+    unwatchUploadsMarkedUnseen(videos, parseRssFeedSeenItems(store.getters.getRssFeedSeenItems))
     // Channels whose clips failed keep the ones they had
     const keptClips = platformFeed.value.clips.filter(item => failedClips.has(itemChannelKey(item)))
     const saved = replaceChannelItems(loaded, { live, videos, clips: [...ofLoadedChannels(clips), ...ofLoadedChannels(keptClips)] })
     platformFeedFailedChannels.value = [...failed].filter(key => stillFollowed.has(key))
-    platformFeedLastRefresh.value = Date.now()
-    localStorage.setItem(LAST_REFRESH_STORAGE_KEY, String(platformFeedLastRefresh.value))
+    lastRefresh.set(Date.now())
     const interval = getPlatformFeedAutoRefreshInterval()
     setPlatformFeedNextAutoRefresh(interval > 0 ? Date.now() + interval : null)
     await updateChannelDetails(details)
@@ -708,16 +681,15 @@ export async function refreshPlatformFeed() {
     await saved
   } finally {
     releaseBackgroundHold()
-    if (activeRefresh === controller) {
-      activeRefresh = null
-      platformFeedRefreshing.value = false
-    }
+    refresh.end()
   }
 }
 
-export function cancelPlatformFeedRefresh() {
-  activeRefresh?.abort()
-}
+/**
+ * Stops the running refreshes of every window. Their channels keep their
+ * previous items.
+ */
+export const cancelPlatformFeedRefresh = crossWindowRefresh.cancel
 
 /** Thrown for input that is no channel address of a supported platform */
 export class PlatformChannelInputError extends Error {}
@@ -733,6 +705,8 @@ export async function followPlatformChannel(platformId, id) {
   const { getPlatform } = await import('../../platforms/index')
   const platform = getPlatform(platformId)
   if (!platform) throw new PlatformChannelInputError('Unknown platform')
+  // Loaded before the follow is saved, so a saved follow always reaches the platform
+  const hooks = await getPlatformFeedHooks(platformId)
   // Lets the channel load and save in a hidden Android app
   const releaseBackgroundHold = holdAndroidBackgroundWork()
   let followedChannel
@@ -772,10 +746,7 @@ export async function followPlatformChannel(platformId, id) {
   } finally {
     releaseBackgroundHold()
   }
-  if (platformId === 'twitch') {
-    mirrorTwitchFollow(followedChannel.id, true, followedChannel.name)
-    if (process.env.IS_CAPACITOR && store.getters.getTwitchLiveNotifications) requestCapacitorNotificationPermission()
-  }
+  hooks.onFollow?.(followedChannel)
   return { channel: followedChannel, followed: true }
 }
 
@@ -795,10 +766,14 @@ export async function followChannelByUrl(input) {
  */
 export async function unfollowPlatformChannel(channel) {
   const key = getPlatformChannelKey(channel)
-  const name = getFollowedChannels().find(entry => getPlatformChannelKey(entry) === key)?.name ?? channel.id
+  const followedChannel = getFollowedChannels().find(entry => getPlatformChannelKey(entry) === key) ??
+    { platform: channel.platform, id: channel.id, name: channel.id, url: '' }
+  // Loaded before the unfollow is saved, so a saved unfollow always reaches the platform
+  const hooks = await getPlatformFeedHooks(channel.platform)
   // Forgotten once the setting changes, like channels unfollowed elsewhere
   const saved = await store.dispatch('updateFollowedChannels', followed => followed.filter(entry => getPlatformChannelKey(entry) !== key))
-  if (saved !== false && channel.platform === 'twitch') mirrorTwitchFollow(channel.id, false, name)
+  if (saved === false) return
+  hooks.onUnfollow?.(followedChannel)
 }
 
 /**
@@ -833,219 +808,5 @@ export async function requestCapacitorNotificationPermission() {
   } catch (error) {
     console.error('Failed to request the notification permission', error)
     return false
-  }
-}
-
-/**
- * Which channels to check, and how to announce their streams.
- * @returns {TwitchLiveConfiguration}
- */
-function getLiveConfiguration() {
-  const channels = getFollowedChannels().flatMap(({ platform, id, name, url }) => {
-    const login = platform === 'twitch' ? parseTwitchChannelLogin(url) : null
-    return login ? [{ id, login, name }] : []
-  })
-  return {
-    enabled: store.getters.getTwitchLiveNotifications && store.getters.getNotificationMode !== 'off' && channels.length > 0,
-    channels,
-    title: i18n.global.t('Subscriptions.{channel} is live', { channel: '{channel}' })
-  }
-}
-
-/**
- * Announces a stream on mobile, where the app checks on its own.
- * @param {TwitchLiveConfiguration} configuration
- * @param {PlatformItem} stream
- */
-async function announceStream(configuration, stream) {
-  const channel = configuration.channels.find(({ id }) => id === stream.channelId)
-  const target = channel ? getTwitchLiveNotificationTarget(channel.login, stream.id) : null
-  if (!target) return
-  const notification = {
-    title: configuration.title.replaceAll('{channel}', channel.name),
-    body: stream.title,
-    ...(stream.thumbnail && notificationThumbnailsAllowed() ? { thumbnail: stream.thumbnail } : {})
-  }
-  if (store.getters.getNotificationMode === 'off') return
-  if (isAndroid) {
-    // Android shows it like an upload, or leaves it to the visible app, which
-    // adds it to the history.
-    await deliverAndroidNotification({
-      feedType: 'twitch',
-      id: getTwitchNotificationId(channel.login, stream.id),
-      live: true,
-      ...notification,
-      history: store.getters.getNotificationMode === 'both'
-    })
-    return
-  }
-  // Checked first, as the system suspends hidden apps, also during the check,
-  // so the app may be visible again once it returns
-  const granted = (await LocalNotifications.checkPermissions()).display === 'granted'
-  if (store.getters.getNotificationMode === 'both') {
-    const [entry] = capacitorNotificationHistory.add([{ ...notification, ...target }])
-    // Read on another device already
-    if (!entry || entry.read) return
-    if (!isAppHidden()) {
-      showInAppNotification(entry)
-      return
-    }
-  }
-  if (!granted) return
-  await LocalNotifications.schedule({
-    notifications: [{
-      id: getTwitchLocalNotificationId(stream.id),
-      title: notification.title,
-      body: notification.body,
-      // Shown right away, so it needs no exact alarm, which the system would ask the user to allow
-      isExactNotification: false,
-      extra: { twitchLiveTarget: target }
-    }]
-  })
-}
-
-/**
- * Checks which followed channels are live while the app is in use. Android
- * also checks while the app is hidden or closed, and desktop apps check in the
- * main process.
- * @param {TwitchLiveConfiguration} configuration
- */
-async function checkLiveStreams(configuration) {
-  const channelIds = configuration.channels.map(channel => channel.id)
-  const generation = knownStreamsGeneration
-  try {
-    const { feed } = await fetchTwitchChannels(getPlatformFetch('twitch'), channelIds, { liveOnly: true })
-    await applyTwitchLiveStreams(feed.live)
-    if (generation !== knownStreamsGeneration) return
-    let known = {}
-    try {
-      known = JSON.parse(localStorage.getItem(KNOWN_STREAMS_STORAGE_KEY) ?? '{}') ?? {}
-    } catch { }
-    const fresh = takeNewTwitchStreams(known, channelIds, feed.live)
-    localStorage.setItem(KNOWN_STREAMS_STORAGE_KEY, JSON.stringify(known))
-    for (const stream of fresh) {
-      // Nothing is announced once notifications are off, nor for channels unfollowed meanwhile
-      const current = getLiveConfiguration()
-      if (!current.enabled || generation !== knownStreamsGeneration) return
-      await announceStream(current, stream).catch(error => console.error('Failed to announce a Twitch stream', error))
-    }
-  } catch (error) {
-    console.error('Failed to check the live Twitch channels', error)
-  }
-}
-
-/**
- * Whether Android checks while the app is hidden or closed, which it does when
- * it may refresh subscriptions then.
- */
-function checksWhileClosed() {
-  return Boolean(isAndroid) && getLiveConfiguration().enabled && store.getters.getEnableClosedAppSubscriptionRefresh
-}
-
-/**
- * Checks the followed channels once in the renderer that the periodic job
- * loads while the Android app is closed.
- */
-export async function checkTwitchLiveInBackground() {
-  if (!supportsPlatformFollows || !checksWhileClosed()) {
-    setPeriodicBackgroundTask('twitchLive', false)
-    return
-  }
-  await checkLiveStreams(getLiveConfiguration())
-}
-
-/**
- * Keeps the live stream checks configured, and checks while the app is in use
- * on mobile. Android's periodic job checks while the app is hidden, also
- * after it was closed, if it may refresh subscriptions then.
- * @returns {() => void} stops the checks
- */
-export function startTwitchLiveNotifications() {
-  if (!supportsPlatformFollows) return () => {}
-  let stopped = false
-  let timer = null
-  let lastCheck = 0
-  /** @type {Promise<void> | null} */
-  let running = null
-  let checkAgain = false
-
-  // One check at a time. A check requested during another, such as after a
-  // change of the channels, runs once that ends, with the configuration then.
-  const check = async () => {
-    clearTimeout(timer)
-    timer = null
-    if (running) {
-      checkAgain = true
-      return
-    }
-    running = (async () => {
-      do {
-        checkAgain = false
-        const configuration = getLiveConfiguration()
-        if (!stopped && configuration.enabled && !isAppHidden()) {
-          lastCheck = Date.now()
-          await checkLiveStreams(configuration)
-        }
-      } while (checkAgain)
-    })().finally(() => { running = null })
-    await running
-    if (!stopped) timer = setTimeout(check, LIVE_CHECK_INTERVAL_MS)
-  }
-  // The checks pause while the app is hidden, and catch up when it returns
-  const checkWhenVisible = () => {
-    if (!isAppHidden() && timer !== null && Date.now() - lastCheck >= LIVE_CHECK_INTERVAL_MS) check()
-  }
-
-  const stopConfiguring = store.watch(() => JSON.stringify(getLiveConfiguration()), (value) => {
-    const configuration = JSON.parse(value)
-    if (process.env.IS_ELECTRON) {
-      window.ftElectron.configureTwitchLiveNotifications(configuration)
-        .catch(error => console.error('Failed to configure the Twitch live checks', error))
-    } else if (!configuration.enabled) {
-      // Turning notifications on again starts from the streams that are live then
-      knownStreamsGeneration++
-      localStorage.removeItem(KNOWN_STREAMS_STORAGE_KEY)
-    }
-    if (process.env.IS_CAPACITOR && configuration.enabled && !stopped) check()
-  }, { immediate: true })
-
-  let removeLiveListener = null
-  let removeTapListener = null
-  let stopBackgroundChecks = null
-  if (isAndroid) {
-    stopBackgroundChecks = store.watch(checksWhileClosed, enabled => setPeriodicBackgroundTask('twitchLive', enabled), { immediate: true })
-    // While the app is hidden, but not yet closed
-    onPeriodicBackgroundTask(async () => {
-      if (stopped || !checksWhileClosed()) return
-      // A check that started before the app was hidden keeps the app awake until it ends.
-      if (running) await running
-      else await checkLiveStreams(getLiveConfiguration())
-    })
-  }
-  if (process.env.IS_ELECTRON) {
-    removeLiveListener = window.ftElectron.onTwitchLiveUpdated(applyTwitchLiveStreams)
-  } else if (process.env.IS_CAPACITOR) {
-    document.addEventListener('visibilitychange', checkWhenVisible)
-    // iOS notifications; Android shows them like uploads
-    LocalNotifications.addListener('localNotificationActionPerformed', ({ actionId, notification }) => {
-      const target = notification?.extra?.twitchLiveTarget
-      const checked = getTwitchLiveNotificationTarget(parseTwitchChannelLogin(target?.query?.url), target?.query?.stream)
-      if (!checked) return
-      capacitorNotificationHistory.markTargetsRead([checked])
-      if (actionId !== 'dismiss') openNotificationEntry({ ...checked, read: true })
-    }).then(handle => {
-      if (stopped) handle.remove()
-      else removeTapListener = () => handle.remove()
-    })
-  }
-
-  return () => {
-    stopped = true
-    clearTimeout(timer)
-    stopConfiguring()
-    stopBackgroundChecks?.()
-    removeLiveListener?.()
-    removeTapListener?.()
-    document.removeEventListener('visibilitychange', checkWhenVisible)
   }
 }

@@ -230,10 +230,7 @@ Subscriptions:
     Hide Channel: "Skrýt chyby kanálu {channel}"
     Channel Hidden: "Chyby kanálu {channel} jsou skryté. Znovu je můžete zobrazit v nastavení odběru kanálu. Kliknutím akci vrátíte zpět."
   Cache Load Error: Uložené kanály odběrů se nepodařilo načíst.
-  New video from {channel}: Nové video od {channel}
-  New short from {channel}: Nový Short od {channel}
   '{channel} is live': "{channel} vysílá živě"
-  New post from {channel}: Nový příspěvek od {channel}
   Mark As Unseen: Označit jako neviděné
   Copy Error Details: "Kopírovat technické podrobnosti"
   Never show {type} from this channel in feeds again: Už nikdy nezobrazovat {type} z tohoto kanálu ve feedech
@@ -302,6 +299,9 @@ Subscriptions:
     Selected Count: '{count} vybrán | {count} vybrány | {count} vybráno'
     Select Feed: Vybrat {feed}
     Rename Feed: Přejmenovat {feed}
+    Notify About New Items: 'Upozorňovat na nové položky z {feed}'
+    Item Notifications On: 'Budete upozorněni na nové položky z {feed}, když se vaše RSS kanály obnoví'
+    Item Notifications Off: 'Už nebudete upozorňováni na nové položky z {feed}'
     Feed Name: Název kanálu
     Feeds Removed: Byl odebrán 1 kanál. | Byly odebrány {count} kanály. | Bylo odebráno {count} kanálů.
     Sort By:
@@ -412,6 +412,8 @@ User Playlists:
   Delete YouTube Playlist Confirmation: "Odstranit tento playlist zde i na YouTube? Tato akce je nevratná."
   CreatePlaylistPrompt:
     Create on YouTube: "Vytvořit také na YouTube"
+  YouTube Playlists Only Take YouTube Videos: Playlisty YouTube přijímají jen videa z YouTube
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} je playlist YouTube, který přijímá jen videa z YouTube"
 History:
   From Date: 'Od'
   To Date: 'Do'
@@ -1301,6 +1303,7 @@ Settings:
       Download Automatically Only: Automaticky stahovat pouze
       On Unmetered Networks: V neměřených sítích
       While Charging: Během nabíjení
+    Remove Listened Episodes: Odebrat stažené epizody po poslechu
   Thumbnail Saving:
     Thumbnail Saving: Miniatury
     Enable: Povolit ukládání miniatur
@@ -2605,6 +2608,7 @@ Video:
   Video Title Unavailable: Název videa není dostupný
   Hide Video: Skrýt video
   Unhide Video: Zobrazit video
+  Up Next Filters Hide All: Vaše filtry skrývají všechna doporučená videa.
 Playlist:
   Jump to Current Video: "Přejít na aktuální video"
   Sort Loading Progress: "Načítání videí k seřazení: {loaded} z {total}"
@@ -2658,6 +2662,7 @@ Share:
   Share Link: "Sdílet odkaz"
   Share failed: "Odkaz se nepodařilo sdílet"
   Timestamp Link Copied: Odkaz s časovým údajem byl zkopírován do schránky
+  No Media Link: Sdílený text neobsahuje odkaz na video ani epizodu, kterou lze uložit.
 Context Menu:
   Opened in a Background Tab: "Otevřeno na kartě na pozadí"
   Open in a Background Tab: "Otevřít na kartě na pozadí"
@@ -2886,7 +2891,7 @@ Tooltips:
       Automatický režim přehrává většinu videí přes klienta visionOS od YouTube, který začíná rychleji a podporuje automatickou kvalitu. Živé přenosy a videa, která nedokáže přehrát, používají SABR.
       Pouze SABR vždy používá webového klienta YouTube, který začíná pomaleji a nemá automatickou kvalitu.
     Title Lines: "Zkracuje názvy videí a playlistů v seznamech a mřížkách na zvolený počet řádků s výpustkou, aby karty působily jednotněji. Celý název zobrazíte najetím kurzorem."
-    Switch to New Tabs: "„Otevřít na nové kartě“ přepne na novou kartu, místo aby ji otevřelo na pozadí. Kliknutí prostředním tlačítkem na odkaz jej stále otevře na pozadí."
+    Switch to New Tabs: "„Otevřít na nové kartě“ a {modifier}+kliknutí na odkaz přepnou na novou kartu, místo aby ji otevřely na pozadí. Kliknutí prostředním tlačítkem na odkaz jej stále otevře na pozadí."
     Close Window With Last Tab: 'Když je vypnuto, zavření poslední karty místo toho otevře novou kartu, takže okno zůstane otevřené, dokud ho nezavřete.'
     Preferred Video Codec: |
       Automatický režim upřednostňuje kodeky, které vaše zařízení umí dekódovat hardwarově.
@@ -2966,6 +2971,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Další argumenty příkazového řádku předávané nástroji yt-dlp při každém stahování, například --cookies-from-browser firefox.
     Concurrent Downloads: Maximální počet úloh yt-dlp, které mohou běžet současně.
     Bandwidth Limit: Omezí celkovou přenosovou rychlost fronty rozdělením limitu mezi souběžné úlohy. Hodnota 0 znamená bez omezení.
+    Remove Listened Episodes: Smaže stažení epizody RSS nebo podcastu, jakmile se počítá jako zhlédnutá, tedy když dosáhnete prahu zhlédnutí nebo ji označíte jako zhlédnutou. Přehrávaná epizoda se smaže, jakmile ji opustíte. Ostatní stažení zůstanou.
+    Remove Listened Episodes To Trash: Přesune stažení epizody RSS nebo podcastu do koše, jakmile se počítá jako zhlédnutá, tedy když dosáhnete prahu zhlédnutí nebo ji označíte jako zhlédnutou. Přehrávaná epizoda se přesune, jakmile ji opustíte. Ostatní stažení zůstanou.
   External Software Settings:
     yt-dlp Source: OpenTubeX může použít nástroj yt-dlp nainstalovaný v systému nebo stáhnout a spravovat vlastní kopii uloženou ve složce uživatelských dat.
     yt-dlp Channel: Vyberte kanál vydání yt-dlp, který má OpenTubeX stahovat a spravovat. Pro většinu uživatelů se doporučuje stabilní kanál.
@@ -2997,7 +3004,7 @@ Tooltips:
     Hide Videos: Videa, která skryjete z jejich nabídky, se nezobrazují ve výsledcích vyhledávání, trendech, populárních ani doporučeních. Historie, vaše playlisty a stránky kanálů je zobrazují i nadále.
   Subscription Settings:
     Pin Header While Scrolling: "Při posouvání drží karty a skupiny stránky Odběry nahoře. Na telefonech se při posouvání dolů skryjí."
-    Refresh These Feeds Together: "Když obnovíte jeden ze zaškrtnutých kanálů, ostatní zaškrtnuté kanály se obnoví hned po něm. Automatické obnovování se dál řídí vlastním intervalem každého kanálu."
+    Refresh These Feeds Together: "Když obnovíte jeden ze zaškrtnutých kanálů, obnoví se i ostatní zaškrtnuté kanály: kanály YouTube jeden po druhém, kanály RSS a ostatní platformy současně. Automatické obnovování se dál řídí vlastním intervalem každého kanálu."
     Show in New Content Feed: "Karta Nové a sekce Nové od poslední návštěvy na domovské stránce zobrazují jen zaškrtnuté typy obsahu."
     Fetch Feed on Startup: Pokud je funkce zapnutá, OpenTubeX automaticky načte kanál odběrů při spuštění a při otevření nového okna.
     Show New Content Feed: Zobrazí kartu Nové s položkami kanálu odběrů, které při předchozím načtení nebyly dostupné.
@@ -3282,6 +3289,7 @@ Downloads:
   Waiting for Unmetered Network: "Čeká se na neměřenou síť"
   Waiting for Charging: "Čeká se na nabíječku"
   Remove File Failed: Stažený soubor se nepodařilo odstranit.
+  Removed Listened Episode: Stažení „{title}“ bylo po poslechu odebráno
 Channels:
   Load More Channels: "Načíst další kanály"
   Activity: Aktivita
@@ -3382,6 +3390,7 @@ Form Inputs:
 Search Filters:
   Possible Age Restriction Hint: "YouTube mohl pro tento vyhledávací dotaz nastavit věkové omezení."
   Cookie Search Failed: "Vyhledávání s nastavenými cookies selhalo."
+  Account Search Failed: "Vyhledávání pomocí vašeho účtu YouTube selhalo."
   Showing results for: "Zobrazují se výsledky pro {query}"
   Search instead for: "Místo toho hledat {query}"
   Including results for: "Včetně výsledků pro {query}"

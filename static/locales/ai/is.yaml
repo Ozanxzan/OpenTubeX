@@ -230,10 +230,7 @@ Subscriptions:
     Hide Channel: "Fela villur frá {channel}"
     Channel Hidden: "Villur frá {channel} eru faldar. Þú getur sýnt þær aftur í áskriftarstillingum rásarinnar. Smelltu til að afturkalla."
   Cache Load Error: Ekki tókst að hlaða vistuðum áskriftarstraumum þínum.
-  New video from {channel}: Nýtt myndskeið frá {channel}
-  New short from {channel}: Ný símamynd frá {channel}
   '{channel} is live': "{channel} er í beinni"
-  New post from {channel}: Ný færsla frá {channel}
   Mark As Unseen: Merkja sem óséð
   Copy Error Details: "Afrita tæknilegar upplýsingar"
   Never show {type} from this channel in feeds again: Aldrei sýna aftur efni af gerðinni {type} frá þessari rás í straumum
@@ -302,6 +299,9 @@ Subscriptions:
     Selected Count: '{count} valinn | {count} valdir'
     Select Feed: Velja {feed}
     Rename Feed: Endurnefna {feed}
+    Notify About New Items: 'Láta vita af nýjum færslum frá {feed}'
+    Item Notifications On: 'Þú færð tilkynningar um nýjar færslur frá {feed} þegar RSS-straumarnir þínir uppfærast'
+    Item Notifications Off: 'Þú færð ekki lengur tilkynningar um nýjar færslur frá {feed}'
     Feed Name: Heiti straums
     Feeds Removed: '{count} straumur fjarlægður. | {count} straumar fjarlægðir.'
     Sort By:
@@ -412,6 +412,8 @@ User Playlists:
   Delete YouTube Playlist Confirmation: "Eyða þessum spilunarlista hér og á YouTube? Aðgerðin er ekki afturkallanleg."
   CreatePlaylistPrompt:
     Create on YouTube: "Búa einnig til á YouTube"
+  YouTube Playlists Only Take YouTube Videos: YouTube-spilunarlistar taka aðeins við YouTube-myndskeiðum
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} er YouTube-spilunarlisti sem tekur aðeins við YouTube-myndskeiðum"
 History:
   From Date: 'Frá'
   To Date: 'Til'
@@ -1303,6 +1305,7 @@ Settings:
       Download Automatically Only: Sækja sjálfkrafa aðeins
       On Unmetered Networks: Á ómældum netum
       While Charging: Meðan verið er að hlaða
+    Remove Listened Episodes: Fjarlægja niðurhal þátta eftir hlustun
   Thumbnail Saving:
     Thumbnail Saving: Smámyndir
     Enable: Virkja vistun smámynda
@@ -2621,6 +2624,7 @@ Video:
   Video Title Unavailable: Titill myndskeiðs er ekki tiltækur
   Hide Video: Fela myndskeið
   Unhide Video: Birta myndskeið
+  Up Next Filters Hide All: Síurnar þínar fela öll ráðlögð myndskeið.
 Playlist:
   Jump to Current Video: "Fara í núverandi myndskeið"
   Sort Loading Progress: "Hleð myndskeiðum til röðunar: {loaded} af {total}"
@@ -2674,6 +2678,7 @@ Share:
   Share Link: "Deila tengli"
   Share failed: "Ekki tókst að deila tenglinum"
   Timestamp Link Copied: Tengill með tímamerki afritaður á klippispjald
+  No Media Link: Deildi textinn inniheldur ekki tengil á myndskeið eða þátt sem hægt er að vista.
 Context Menu:
   Opened in a Background Tab: "Opnað í bakgrunnsflipa"
   Open in a Background Tab: "Opna í flipa í bakgrunni"
@@ -2902,7 +2907,7 @@ Tooltips:
       Sjálfvirkt spilar flest myndskeið í gegnum visionOS-biðlara YouTube, sem byrjar hraðar og styður sjálfvirk gæði. Beinar útsendingar og myndskeið sem hann getur ekki spilað nota SABR.
       Aðeins SABR notar alltaf vefbiðlara YouTube, sem byrjar hægar og hefur engin sjálfvirk gæði.
     Title Lines: "Styttir titla myndskeiða og spilunarlista í listum og reitum í valinn fjölda lína með úrfellingarmerki, svo spjöldin verði samræmdari. Haltu bendlinum yfir titli til að sjá hann allan."
-    Switch to New Tabs: "„Opna í nýjum flipa“ skiptir yfir í nýja flipann í stað þess að opna hann í bakgrunni. Miðsmellur á tengil opnar hann samt í bakgrunni."
+    Switch to New Tabs: "„Opna í nýjum flipa“ og {modifier}+smellur á tengil skipta yfir í nýja flipann í stað þess að opna hann í bakgrunni. Miðsmellur á tengil opnar hann samt í bakgrunni."
     Close Window With Last Tab: 'Þegar slökkt er á þessu opnar lokun síðasta flipans nýjan flipa í staðinn, svo glugginn helst opinn þar til þú lokar honum.'
     Preferred Video Codec: |
       Sjálfvirk stilling tekur fram kóðara sem tækið þitt getur afkóðað með vélbúnaði.
@@ -2982,6 +2987,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Viðbótarviðföng skipanalínu sem eru send til yt-dlp við hvert niðurhal, til dæmis --cookies-from-browser firefox.
     Concurrent Downloads: Hámarksfjöldi yt-dlp-verka sem mega keyra samtímis.
     Bandwidth Limit: Takmarkar samanlagðan flutningshraða biðraðarinnar með því að skipta þessum mörkum milli verka sem keyra samtímis. Sláðu inn 0 fyrir engin mörk.
+    Remove Listened Episodes: Eyðir niðurhali RSS- eða hlaðvarpsþáttar þegar hann telst skoðaður, þegar þú nærð áhorfsmörkunum eða merkir hann sem skoðaðan. Þáttur í spilun er eytt þegar þú yfirgefur hann. Önnur niðurhöl haldast.
+    Remove Listened Episodes To Trash: Færir niðurhal RSS- eða hlaðvarpsþáttar í ruslið þegar hann telst skoðaður, þegar þú nærð áhorfsmörkunum eða merkir hann sem skoðaðan. Þáttur í spilun er færður þegar þú yfirgefur hann. Önnur niðurhöl haldast.
   External Software Settings:
     yt-dlp Source: OpenTubeX getur annaðhvort notað yt-dlp sem er uppsett á kerfinu eða sótt eigið eintak af yt-dlp, haldið því við og geymt það í notandagagnamöppunni.
     yt-dlp Channel: Veldu hvaða útgáfurás yt-dlp OpenTubeX notar við niðurhal og viðhald. Stöðug útgáfa hentar flestum notendum.
@@ -3013,7 +3020,7 @@ Tooltips:
     Hide Videos: Myndskeið sem þú felur úr valmynd þeirra birtast ekki í leitarniðurstöðum, Í umræðunni, Vinsælast og meðmælum. Ferill, spilunarlistarnir þínir og rásasíður sýna þau áfram.
   Subscription Settings:
     Pin Header While Scrolling: "Heldur flipum og hópum Áskriftasíðunnar efst á meðan þú skrunar. Í símum hverfa þeir þegar þú skrunar niður."
-    Refresh These Feeds Together: "Þegar þú uppfærir eina af merktu veitunum eru hinar merktu veiturnar uppfærðar strax á eftir. Sjálfvirkar uppfærslur fylgja áfram tímabili hverrar veitu."
+    Refresh These Feeds Together: "Þegar þú uppfærir eina af merktu veitunum eru hinar merktu veiturnar líka uppfærðar: YouTube-veitur hver á eftir annarri, RSS-veitur og aðrir vettvangar samtímis. Sjálfvirkar uppfærslur fylgja áfram tímabili hverrar veitu."
     Show in New Content Feed: "Flipinn Nýtt og hlutinn Nýtt frá síðustu heimsókn á upphafssíðunni sýna aðeins merktar tegundir efnis."
     Fetch Feed on Startup: Þegar þetta er virkt sækir OpenTubeX áskriftarstreymið sjálfkrafa við ræsingu og þegar nýr gluggi er opnaður.
     Show New Content Feed: Sýnir flipann Nýtt með færslum í áskriftarstreymi sem voru ekki til staðar þegar það var síðast sótt.
@@ -3298,6 +3305,7 @@ Downloads:
   Waiting for Unmetered Network: "Bíður eftir ómældu neti"
   Waiting for Charging: "Bíður eftir hleðslutæki"
   Remove File Failed: Ekki tókst að fjarlægja sóttu skrána.
+  Removed Listened Episode: Niðurhal „{title}“ var fjarlægt eftir að þú hlustaðir á það
 Channels:
   Load More Channels: "Hlaða fleiri rásum"
   Activity: Virkni
@@ -3398,6 +3406,7 @@ Form Inputs:
 Search Filters:
   Possible Age Restriction Hint: "YouTube gæti hafa sett aldurstakmörk á þessa leitarfyrirspurn."
   Cookie Search Failed: "Leit með stilltum vafrakökum mistókst."
+  Account Search Failed: "Leit með YouTube-reikningnum þínum mistókst."
   Showing results for: "Sýnir niðurstöður fyrir {query}"
   Search instead for: "Leita frekar að {query}"
   Including results for: "Inniheldur niðurstöður fyrir {query}"

@@ -190,6 +190,7 @@ Search Listing:
 Search Filters:
   Possible Age Restriction Hint: "YouTube may have age-restricted this search query."
   Cookie Search Failed: "Search failed with the configured cookies."
+  Account Search Failed: "Search failed with your YouTube account."
   Showing results for: "Showing results for {query}"
   Search instead for: "Search instead for {query}"
   Including results for: "Including results for {query}"
@@ -377,10 +378,7 @@ Home Page:
   All sections hidden description: Customize Home to show a section again.
 
 Subscriptions:
-  New video from {channel}: New video from {channel}
-  New short from {channel}: New short from {channel}
   '{channel} is live': '{channel} is live'
-  New post from {channel}: New post from {channel}
   Mark As Unseen: Mark As Unseen
   Copy Error Details: "Copy technical details"
   Channel Errors:
@@ -476,6 +474,9 @@ Subscriptions:
     Select Feed: Select {feed}
     Rename Feed: Rename {feed}
     Feed Name: Feed name
+    Notify About New Items: Notify about new items from {feed}
+    Item Notifications On: "You'll be notified about new items from {feed} when your RSS feeds refresh"
+    Item Notifications Off: "You won't be notified about new items from {feed}"
     Feeds Removed: 1 feed removed. | {count} feeds removed.
     Sort By:
       Latest Item Newest: Latest item (Newest)
@@ -602,6 +603,8 @@ User Playlists:
   Save to: Save to…
   Add to Favorites: Add to {playlistName}
   Remove from Favorites: Remove from {playlistName}
+  YouTube Playlists Only Take YouTube Videos: YouTube playlists only take YouTube videos
+  Only YouTube Videos Can Be Saved In {playlistName}: '{playlistName} is a YouTube playlist, which only takes YouTube videos'
 
   Move Video Up: Move Video Up
   Move Video Down: Move Video Down
@@ -1980,6 +1983,7 @@ Settings:
     Global Additional yt-dlp Arguments: Additional yt-dlp arguments
     Concurrent Downloads: Concurrent downloads
     Bandwidth Limit: Bandwidth limit (KiB/s)
+    Remove Listened Episodes: Remove episode downloads after listening
     Download Templates: "Download templates"
     Manage Download Templates: "Manage download templates ({templateCount})"
     New Template: "New template"
@@ -3269,6 +3273,7 @@ Video:
       unlisted: Unlisted
   Private: Private videos cannot be watched in OpenTubeX as they require Google login and ownership of the video.
   More Options: More Options
+  Up Next Filters Hide All: Your filters hide every recommended video.
   Mark As Watched: Mark As Watched
   Unmark As Watched: Unmark As Watched
   Remove From History: Remove From History
@@ -3775,6 +3780,7 @@ Share:
   Loading Video Information: "Loading video information…"
   Video Information Failed: "Could not load video information. Try again or open the link."
   No YouTube Video: "The shared text does not contain a YouTube video link."
+  No Media Link: "The shared text does not contain a link to a video or episode that can be saved."
   Playlist Not Found: "Create a playlist to save shared videos to."
   Share Link: "Share Link"
   Share failed: "Could not share the link"
@@ -4114,8 +4120,9 @@ Tooltips:
       browser extensions or command line arguments, are opened in a new window.
     Close Window With Last Tab: When off, closing the last tab opens a new tab instead,
       so the window stays open until you close it.
-    Switch to New Tabs: '"Open in a New Tab" switches to the new tab instead of opening
-      it in the background. Middle-clicking a link still opens it in the background.'
+    Switch to New Tabs: '"Open in a New Tab" and {modifier}+clicking a link switch to
+      the new tab instead of opening it in the background. Middle-clicking a link still
+      opens it in the background.'
     Remember Tab Navigation History: Each tab's back and forward navigation history
       is saved and restored when OpenTubeX restarts.
     Notifications: Choose how OpenTubeX notifies you about live streams, new uploads, and automatic downloads. With System and in-app, notifications appear inside OpenTubeX while you use it and as system notifications otherwise, and the bell keeps them. Off also hides the notification options.
@@ -4131,9 +4138,9 @@ Tooltips:
       bandwidth. Audio formats are audio only streams.
     Use Quick Playback Speed Bar: Shows a quick playback speed bar in the player controls on the right side. If manual per-channel playback speed saving is enabled, the bar also includes the button to save the speed for the current channel.
     Scroll Playback Rate Over Video Player: While the cursor is over the video, press and
-      hold the Control key (Command Key on Mac) and scroll the mouse wheel forwards or backwards to control
-      the playback rate. Press and hold the Control key (Command Key on Mac) and left click the mouse
-      to quickly return to the default playback rate (1x unless it has been changed in the settings).
+      hold {modifier} and scroll the mouse wheel forwards or backwards to control the playback
+      rate. Press and hold {modifier} and left click the mouse to quickly return to the default
+      playback rate (1x unless it has been changed in the settings).
     Skip by Scrolling Over Video Player: Use the scroll wheel to skip through the video, MPV style.
     Navigation Keys Follow Focus: Navigation keys, such as the arrow keys, control the player until you click outside it, for example in the comments. Then they scroll the page until you click the player again.
     Multiply Seek Interval by Playback Rate: When enabled, seek intervals (arrow keys and J/L) are multiplied by the current playback rate. When disabled, seek intervals remain constant regardless of playback rate.
@@ -4185,6 +4192,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Additional command line arguments passed to yt-dlp for every download, for example --cookies-from-browser firefox.
     Concurrent Downloads: The maximum number of yt-dlp jobs that may run at once.
     Bandwidth Limit: Caps the queue's combined transfer rate by dividing this limit between concurrent jobs. Enter 0 for no limit.
+    Remove Listened Episodes: Deletes the download of an RSS or podcast episode once it counts as watched, when you reach the watched threshold or mark it as watched. An episode that is playing is deleted once you leave it. Other downloads stay.
+    Remove Listened Episodes To Trash: Moves the download of an RSS or podcast episode to the trash once it counts as watched, when you reach the watched threshold or mark it as watched. An episode that is playing is moved once you leave it. Other downloads stay.
   External Software Settings:
     yt-dlp Source: OpenTubeX can either use the yt-dlp installed on your system or download
       and manage its own copy of yt-dlp, which is stored in the user data directory.
@@ -4246,7 +4255,7 @@ Tooltips:
     Notify About New Uploads: "Shows system notifications on this device for channels whose notifications you turned on in their subscription settings. OpenTubeX checks for new content when subscriptions refresh, so choose an auto refresh interval. To be notified while the app is closed, also enable refreshing while the app is closed."
     Track Removed Videos: "When a video disappears from the latest uploads of a subscribed channel, OpenTubeX checks it twice and lists it under Removed Videos if it was deleted, made private, unlisted, or is no longer available. It can only notice videos that the feeds listed before, and checks the older ones from time to time. You can turn it off for a channel in its subscription settings. Requires the metadata history, which turns on with it. It keeps their titles and thumbnails, and clearing it also clears the removed videos."
     Check Older Videos: "How often OpenTubeX checks some of the videos that are no longer among the latest uploads of tracked channels, and the total view counts of some channels. When a channel's view count drops, its videos are checked sooner, but only the check of each video decides whether it was removed."
-    Refresh These Feeds Together: When you refresh one of the checked feeds, the other checked feeds refresh right after it. Automatic refreshes still follow each feed's own interval.
+    Refresh These Feeds Together: "When you refresh one of the checked feeds, the other checked feeds refresh too: YouTube feeds one after another, RSS feeds and other platforms at the same time. Automatic refreshes still follow each feed's own interval."
     Show in New Content Feed: The New tab and the New since last visit section on Home only show the checked types of content.
     Faster Subscription Refresh: Checks each channel's RSS feed first and only loads the videos, Shorts and live streams of channels with new uploads. Automatic refreshes also skip channels loaded in the last 10 minutes. For channels without new uploads, view counts, removed videos and changed titles only update every few hours, and new uploads may appear later when the RSS feed lags behind. Not available with the Invidious API.
     Save Channel Data: "Saves the YouTube channels, playlists, and feeds that OpenTubeX loads, so channel pages open offline and the command palette can search your subscriptions' videos."
@@ -4556,6 +4565,7 @@ Downloads:
   Delete Permanently: Delete Permanently
   File Not Found: The downloaded file could not be found.
   Remove File Failed: Could not remove the downloaded file.
+  Removed Listened Episode: 'Removed the download of "{title}" after you listened to it'
   Files Missing: The downloaded file is no longer available on the filesystem. | The downloaded files are no longer available on the filesystem.
   Files Available: '{available} of {total} downloaded files are available.'
   More Files: 1 more file | {count} more files

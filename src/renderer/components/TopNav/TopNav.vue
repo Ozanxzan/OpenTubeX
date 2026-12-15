@@ -345,7 +345,7 @@ const appKeyboardShortcuts = computed(() => getConfiguredKeyboardShortcuts(
 ).APP.GENERAL)
 const router = useRouter()
 const route = useRoute()
-const usesLogicalTabs = process.env.IS_ELECTRON || process.env.IS_CAPACITOR
+const usesLogicalTabs = process.env.IS_NATIVE
 const navigation = usesLogicalTabs ? getTabNavigationService() : null
 
 const automaticTabletViewport = usePhoneLayout('(min-width: 768px)')
@@ -1105,9 +1105,11 @@ async function goToSearch(queryText, { event, dataListProperty }) {
     (process.platform === 'darwin' && event.metaKey))
   const isMiddleClick = event?.type === 'auxclick' && event.button === 1
   const doCreateNewTab = (ctrlOrCmdPressed || isMiddleClick) && !doCreateNewWindow
-  const makeActive = !isMiddleClick
+  // Ctrl/Cmd+Enter switches to the new tab, but clicks open it like links do
+  const background = isMiddleClick || (doCreateNewTab && event?.type === 'click' && store.getters.getOpenNewTabsInBackground)
+  const makeActive = !background
 
-  if (!isMiddleClick) {
+  if (!background) {
     if (phoneLayout.value) {
       searchInput.value?.blur()
       showSearchContainer.value = false

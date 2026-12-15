@@ -230,10 +230,7 @@ Subscriptions:
     Hide Channel: "Piilota kanavan {channel} virheet"
     Channel Hidden: "Kanavan {channel} virheet on piilotettu. Voit näyttää ne uudelleen kanavan tilausasetuksissa. Kumoa napsauttamalla."
   Cache Load Error: Tallennettuja tilaussyötteitä ei voitu ladata.
-  New video from {channel}: Uusi video kanavalta {channel}
-  New short from {channel}: Uusi Short kanavalta {channel}
   '{channel} is live': "{channel} on livenä"
-  New post from {channel}: Uusi postaus kanavalta {channel}
   Mark As Unseen: Merkitse näkemättömäksi
   Copy Error Details: "Kopioi tekniset tiedot"
   Never show {type} from this channel in feeds again: Älä enää näytä tämän kanavan sisältöä tyypillä {type} syötteissä
@@ -302,6 +299,9 @@ Subscriptions:
     Selected Count: '{count} valittu | {count} valittua'
     Select Feed: Valitse {feed}
     Rename Feed: Nimeä {feed} uudelleen
+    Notify About New Items: 'Ilmoita uusista kohteista syötteestä {feed}'
+    Item Notifications On: 'Saat ilmoituksen uusista kohteista syötteestä {feed}, kun RSS-syötteesi päivittyvät'
+    Item Notifications Off: 'Et saa enää ilmoituksia uusista kohteista syötteestä {feed}'
     Feed Name: Syötteen nimi
     Feeds Removed: 1 syöte poistettiin. | {count} syötettä poistettiin.
     Sort By:
@@ -412,6 +412,8 @@ User Playlists:
   Delete YouTube Playlist Confirmation: "Poistetaanko tämä soittolista täältä ja YouTubesta? Toimintoa ei voi perua."
   CreatePlaylistPrompt:
     Create on YouTube: "Luo myös YouTubeen"
+  YouTube Playlists Only Take YouTube Videos: YouTube-soittolistoihin voi tallentaa vain YouTube-videoita
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} on YouTube-soittolista, johon voi tallentaa vain YouTube-videoita"
 History:
   From Date: 'Alkaen'
   To Date: 'Asti'
@@ -1301,6 +1303,7 @@ Settings:
       Download Automatically Only: Lataa automaattisesti vain
       On Unmetered Networks: Rajoittamattomissa verkoissa
       While Charging: Latauksen aikana
+    Remove Listened Episodes: Poista jaksojen lataukset kuuntelun jälkeen
   Thumbnail Saving:
     Thumbnail Saving: Pikkukuvat
     Enable: Ota pikkukuvien tallennus käyttöön
@@ -2614,6 +2617,7 @@ Video:
   Video Title Unavailable: Videon nimeä ei ole saatavilla
   Hide Video: Piilota video
   Unhide Video: Näytä video
+  Up Next Filters Hide All: Suodattimesi piilottavat kaikki suositellut videot.
 Playlist:
   Jump to Current Video: "Siirry nykyiseen videoon"
   Sort Loading Progress: "Ladataan videoita lajittelua varten: {loaded}/{total}"
@@ -2667,6 +2671,7 @@ Share:
   Share Link: "Jaa linkki"
   Share failed: "Linkin jakaminen epäonnistui"
   Timestamp Link Copied: Aikaleiman sisältävä linkki kopioitiin leikepöydälle
+  No Media Link: Jaettu teksti ei sisällä linkkiä videoon tai jaksoon, jonka voi tallentaa.
 Context Menu:
   Opened in a Background Tab: "Avattu taustavälilehdelle"
   Open in a Background Tab: "Avaa taustavälilehdessä"
@@ -2895,7 +2900,7 @@ Tooltips:
       Automaattinen toistaa useimmat videot YouTuben visionOS-asiakasohjelman kautta, joka käynnistyy nopeammin ja tukee automaattista laatua. Suorat lähetykset ja videot, joita se ei voi toistaa, käyttävät SABRia.
       Vain SABR käyttää aina YouTuben verkkoasiakasohjelmaa, joka käynnistyy hitaammin eikä tue automaattista laatua.
     Title Lines: "Lyhentää videoiden ja soittolistojen otsikot luetteloissa ja ruudukoissa valittuun rivimäärään kolmella pisteellä, jotta kortit ovat yhtenäisempiä. Näet koko otsikon viemällä osoittimen sen päälle."
-    Switch to New Tabs: "”Avaa uudessa välilehdessä” siirtyy uuteen välilehteen sen sijaan, että avaisi sen taustalle. Linkin keskipainikkeella napsauttaminen avaa sen edelleen taustalle."
+    Switch to New Tabs: "”Avaa uudessa välilehdessä” ja linkin {modifier}+napsautus siirtyvät uuteen välilehteen sen sijaan, että avaisivat sen taustalle. Linkin keskipainikkeella napsauttaminen avaa sen edelleen taustalle."
     Close Window With Last Tab: 'Kun tämä on pois päältä, viimeisen välilehden sulkeminen avaa sen sijaan uuden välilehden, joten ikkuna pysyy auki, kunnes suljet sen.'
     Preferred Video Codec: |
       Automaattinen tila suosii koodekkeja, joita laitteesi voi purkaa laitteistolla.
@@ -2975,6 +2980,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Kaikissa latauksissa yt-dlp:lle välitettävät komentorivin lisäargumentit, esimerkiksi --cookies-from-browser firefox.
     Concurrent Downloads: Samanaikaisesti suoritettavien yt-dlp-töiden enimmäismäärä.
     Bandwidth Limit: Rajoittaa jonon yhteenlaskettua siirtonopeutta jakamalla tämän rajan samanaikaisten töiden kesken. Arvo 0 poistaa rajoituksen.
+    Remove Listened Episodes: Poistaa RSS- tai podcast-jakson latauksen, kun se lasketaan katsotuksi eli kun saavutat katsotuksi merkitsemisen rajan tai merkitset sen katsotuksi. Toistossa oleva jakso poistetaan, kun poistut siitä. Muut lataukset säilyvät.
+    Remove Listened Episodes To Trash: Siirtää RSS- tai podcast-jakson latauksen roskakoriin, kun se lasketaan katsotuksi eli kun saavutat katsotuksi merkitsemisen rajan tai merkitset sen katsotuksi. Toistossa oleva jakso siirretään, kun poistut siitä. Muut lataukset säilyvät.
   External Software Settings:
     yt-dlp Source: OpenTubeX voi käyttää järjestelmään asennettua yt-dlp:tä tai ladata ja ylläpitää omaa yt-dlp-kopiotaan, joka tallennetaan käyttäjätietokansioon.
     yt-dlp Channel: Valitse OpenTubeX:n lataaman ja ylläpitämän yt-dlp-julkaisun kanava. Stable sopii useimmille käyttäjille.
@@ -3006,7 +3013,7 @@ Tooltips:
     Hide Videos: Videot, jotka piilotat niiden valikosta, eivät näy hakutuloksissa, Nousussa- ja Suosituimmat-osioissa eivätkä suosituksissa. Historia, soittolistasi ja kanavasivut näyttävät ne edelleen.
   Subscription Settings:
     Pin Header While Scrolling: "Pitää Tilaukset-sivun välilehdet ja ryhmät yläreunassa vierittäessäsi. Puhelimissa ne piiloutuvat, kun vierität alas."
-    Refresh These Feeds Together: "Kun päivität yhden valituista syötteistä, muut valitut syötteet päivittyvät heti sen jälkeen. Automaattiset päivitykset noudattavat edelleen kunkin syötteen omaa väliä."
+    Refresh These Feeds Together: "Kun päivität yhden valituista syötteistä, myös muut valitut syötteet päivittyvät: YouTube-syötteet yksi kerrallaan, RSS-syötteet ja muut alustat samaan aikaan. Automaattiset päivitykset noudattavat edelleen kunkin syötteen omaa väliä."
     Show in New Content Feed: "Uudet-välilehti ja aloitussivun Uutta edellisen käynnin jälkeen -osio näyttävät vain valitut sisältötyypit."
     Fetch Feed on Startup: Kun asetus on käytössä, OpenTubeX hakee tilausnäkymän automaattisesti käynnistyessään ja uuden ikkunan avautuessa.
     Show New Content Feed: Näyttää Uudet-välilehden, joka sisältää tilausnäkymän kohteet, joita ei ollut edellisellä hakukerralla.
@@ -3291,6 +3298,7 @@ Downloads:
   Waiting for Unmetered Network: "Odotetaan rajoittamatonta verkkoa"
   Waiting for Charging: "Odotetaan laturia"
   Remove File Failed: Ladattua tiedostoa ei voitu poistaa.
+  Removed Listened Episode: Jakson ”{title}” lataus poistettiin kuuntelun jälkeen
 Channels:
   Load More Channels: "Lataa lisää kanavia"
   Activity: Aktiivisuus
@@ -3396,6 +3404,7 @@ Form Inputs:
 Search Filters:
   Possible Age Restriction Hint: "YouTube on saattanut asettaa tälle hakukyselylle ikärajoituksen."
   Cookie Search Failed: "Haku määritetyillä evästeillä epäonnistui."
+  Account Search Failed: "Haku YouTube-tililläsi epäonnistui."
   Showing results for: "Näytetään tulokset haulle {query}"
   Search instead for: "Hae sen sijaan {query}"
   Including results for: "Sisältää tuloksia haulle {query}"

@@ -230,10 +230,7 @@ Subscriptions:
     Hide Channel: "{channel} kanalının xətalarını gizlət"
     Channel Hidden: "{channel} kanalının xətaları gizlədildi. Onları kanalın abunəlik ayarlarında yenidən göstərə bilərsiniz. Geri qaytarmaq üçün klikləyin."
   Cache Load Error: Saxlanmış abunəlik lentləriniz yüklənə bilmədi.
-  New video from {channel}: "{channel} kanalından yeni video"
-  New short from {channel}: "{channel} kanalından yeni Shorts"
   '{channel} is live': "{channel} canlı yayımdadır"
-  New post from {channel}: "{channel} kanalından yeni post"
   Mark As Unseen: Görülməmiş kimi işarələ
   Copy Error Details: "Texniki təfərrüatları kopyala"
   Never show {type} from this channel in feeds again: Bu kanaldan {type} məzmununu lentlərdə bir daha göstərmə
@@ -302,6 +299,9 @@ Subscriptions:
     Selected Count: '{count} seçildi | {count} seçildi'
     Select Feed: '{feed} seç'
     Rename Feed: '{feed} adını dəyiş'
+    Notify About New Items: '{feed} kanalından yeni elementlər haqqında bildiriş göndər'
+    Item Notifications On: 'RSS lentləriniz yeniləndikdə {feed} kanalından yeni elementlər haqqında bildiriş alacaqsınız'
+    Item Notifications Off: '{feed} kanalından yeni elementlər haqqında bildiriş almayacaqsınız'
     Feed Name: Lent adı
     Feeds Removed: 1 lent silindi. | {count} lent silindi.
     Sort By:
@@ -424,6 +424,8 @@ User Playlists:
   Delete YouTube Playlist Confirmation: "Bu pleylist burada və YouTube-da silinsin? Bu geri alına bilməz."
   CreatePlaylistPrompt:
     Create on YouTube: "YouTube-da da yarat"
+  YouTube Playlists Only Take YouTube Videos: YouTube pleylistləri yalnız YouTube videolarını qəbul edir
+  Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} YouTube pleylistidir və yalnız YouTube videolarını qəbul edir"
 History:
   From Date: 'Başlanğıc'
   To Date: 'Son'
@@ -1313,6 +1315,7 @@ Settings:
       Download Automatically Only: Yalnız bu hallarda avtomatik endir
       On Unmetered Networks: Limitsiz şəbəkələrdə
       While Charging: Şarj olunarkən
+    Remove Listened Episodes: Dinlədikdən sonra epizod yükləmələrini sil
   Thumbnail Saving:
     Thumbnail Saving: Miniatürlər
     Enable: Miniatür Saxlamanı Aktivləşdir
@@ -2626,6 +2629,7 @@ Video:
   Video Title Unavailable: Video başlığı mövcud deyil
   Hide Video: Videonu Gizlət
   Unhide Video: Videonu Göstər
+  Up Next Filters Hide All: Filtrləriniz bütün tövsiyə olunan videoları gizlədir.
 Playlist:
   Jump to Current Video: "Cari videoya keç"
   Sort Loading Progress: "Çeşidləmək üçün videolar yüklənir: {loaded} / {total}"
@@ -2679,6 +2683,7 @@ Share:
   Share Link: Linki paylaş
   Share failed: Link paylaşıla bilmədi
   Timestamp Link Copied: Vaxt göstəricili link buferə köçürüldü
+  No Media Link: Paylaşılan mətndə saxlanıla bilən video və ya epizod keçidi yoxdur.
 Context Menu:
   Opened in a Background Tab: "Arxa planda tabda açıldı"
   Open in a Background Tab: "Arxa planda tabda aç"
@@ -2908,7 +2913,7 @@ Tooltips:
       Avtomatik rejim əksər videoları YouTube-un visionOS müştərisi ilə oynadır; o, daha tez başlayır və avtomatik keyfiyyəti dəstəkləyir. Canlı yayımlar və onun oynada bilmədiyi videolar SABR istifadə edir.
       Yalnız SABR həmişə YouTube-un veb müştərisindən istifadə edir; o, daha gec başlayır və avtomatik keyfiyyət yoxdur.
     Title Lines: "Siyahı və şəbəkələrdəki video və pleylist başlıqlarını üç nöqtə ilə seçilmiş sətir sayına qədər qısaldır ki, kartlar daha vahid görünsün. Başlığın tam mətnini görmək üçün kursoru onun üzərinə gətirin."
-    Switch to New Tabs: "“Yeni vərəqdə aç” yeni vərəqi arxa planda açmaq əvəzinə ona keçir. Keçidə orta düymə ilə klikləmək onu yenə də arxa planda açır."
+    Switch to New Tabs: "“Yeni vərəqdə aç” və keçidə {modifier}+klik yeni vərəqi arxa planda açmaq əvəzinə ona keçir. Keçidə orta düymə ilə klikləmək onu yenə də arxa planda açır."
     Close Window With Last Tab: 'Söndürüldükdə son tabı bağlamaq əvəzinə yeni tab açır, beləliklə pəncərə siz onu bağlayana qədər açıq qalır.'
     Preferred Video Codec: |
       Avtomatik rejim cihazınızın aparat səviyyəsində deşifrə edə bildiyi kodekləri üstün tutur.
@@ -2988,6 +2993,8 @@ Tooltips:
     Global Additional yt-dlp Arguments: Hər endirmədə yt-dlp-yə ötürülən əlavə əmr sətri arqumentləri, məsələn --cookies-from-browser firefox.
     Concurrent Downloads: Eyni anda icra edilə bilən yt-dlp tapşırıqlarının maksimum sayı.
     Bandwidth Limit: Bu həddi eyni vaxtda işləyən tapşırıqlar arasında bölərək növbənin ümumi ötürmə sürətini məhdudlaşdırır. Məhdudiyyət qoymamaq üçün 0 daxil edin.
+    Remove Listened Episodes: RSS və ya podkast epizodunun yükləməsini baxılmış sayıldıqda, yəni baxılma həddinə çatdıqda və ya onu baxılmış kimi işarələdikdə silir. Oxudulan epizod ondan çıxdıqda silinir. Digər yükləmələr qalır.
+    Remove Listened Episodes To Trash: RSS və ya podkast epizodunun yükləməsini baxılmış sayıldıqda, yəni baxılma həddinə çatdıqda və ya onu baxılmış kimi işarələdikdə zibil qutusuna köçürür. Oxudulan epizod ondan çıxdıqda köçürülür. Digər yükləmələr qalır.
   External Software Settings:
     yt-dlp Source: OpenTubeX sisteminizdə quraşdırılmış yt-dlp-dən istifadə edə və ya istifadəçi məlumatları qovluğunda saxlanacaq öz yt-dlp nüsxəsini endirib idarə edə bilər.
     yt-dlp Channel: OpenTubeX-in endirib idarə edəcəyi yt-dlp buraxılış kanalını seçin. Əksər istifadəçilərə sabit kanal tövsiyə olunur.
@@ -3019,7 +3026,7 @@ Tooltips:
     Hide Videos: Menyusundan gizlətdiyiniz videolar axtarış nəticələrində, trendlərdə, ən məşhurlarda və tövsiyələrdə görünmür. Tarixçə, pleylistləriniz və kanal səhifələri onları göstərməyə davam edir.
   Subscription Settings:
     Pin Header While Scrolling: "Sürüşdürərkən Abunəliklər səhifəsinin nişanlarını və qruplarını yuxarıda saxlayır. Telefonlarda aşağı sürüşdürdükdə gizlənirlər."
-    Refresh These Feeds Together: "Seçilmiş axınlardan birini yenilədikdə, digər seçilmiş axınlar dərhal ondan sonra yenilənir. Avtomatik yeniləmələr hər axının öz intervalına uyğun davam edir."
+    Refresh These Feeds Together: "Seçilmiş axınlardan birini yenilədikdə, digər seçilmiş axınlar da yenilənir: YouTube axınları bir-birinin ardınca, RSS axınları və digər platformalar eyni vaxtda. Avtomatik yeniləmələr hər axının öz intervalına uyğun davam edir."
     Show in New Content Feed: "Yeni tabı və Ana səhifədəki Son ziyarətdən bəri yeni bölməsi yalnız işarələnmiş məzmun növlərini göstərir."
     Fetch Feed on Startup: Aktivləşdirildikdə OpenTubeX başlanğıcda və yeni pəncərə açıldıqda abunəlik axınınızı avtomatik alır.
     Show New Content Feed: Əvvəlki alınma zamanı olmayan abunəlik axını elementlərini ehtiva edən Yeni səhifəsini göstərir.
@@ -3304,6 +3311,7 @@ Downloads:
   Waiting for Unmetered Network: "Limitsiz şəbəkə gözlənilir"
   Waiting for Charging: "Şarj cihazı gözlənilir"
   Remove File Failed: Endirilmiş fayl silinə bilmədi.
+  Removed Listened Episode: '"{title}" dinlənildikdən sonra yükləməsi silindi'
 Theme Discovery:
   Discover Themes: Mövzuları kəşf et
   Refresh: Yenilə
@@ -3391,6 +3399,7 @@ Form Inputs:
 Search Filters:
   Possible Age Restriction Hint: "YouTube bu axtarış sorğusuna yaş məhdudiyyəti qoymuş ola bilər."
   Cookie Search Failed: "Konfiqurasiya edilmiş kukilərlə axtarış alınmadı."
+  Account Search Failed: "YouTube hesabınızla axtarış alınmadı."
   Showing results for: "{query} üçün nəticələr göstərilir"
   Search instead for: "Bunun əvəzinə {query} axtarın"
   Including results for: "{query} üçün nəticələr daxil edilir"

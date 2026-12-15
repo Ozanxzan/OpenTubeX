@@ -56,7 +56,7 @@ pacman_retry -Syu --noconfirm \
 	zsync
 
 mkdir -p /usr/local/bin
-TOOLS_SOURCE=https://raw.githubusercontent.com/pkgforge-dev/Anylinux-AppImages/696fe8cdd5d8e9f8118ace2ac2334785cffe2f23/useful-tools
+TOOLS_SOURCE=https://raw.githubusercontent.com/pkgforge-dev/Anylinux-AppImages/2d94896577bd91c1ddaffa908f5395d55afd196b/useful-tools
 wget --retry-connrefused --retry-on-http-error=429,500,502,503,504 --tries=30 \
 	"$TOOLS_SOURCE"/quick-sharun.sh -O /usr/local/bin/quick-sharun
 wget --retry-connrefused --retry-on-http-error=429,500,502,503,504 --tries=30 \
@@ -85,9 +85,10 @@ cp -v  "$extracted_deb"/usr/share/icons/hicolor/scalable/apps/opentubex.svg ./Ap
 cp -v  "$extracted_deb"/usr/share/icons/hicolor/scalable/apps/opentubex.svg ./AppDir/
 cp -v  "$extracted_deb"/usr/share/applications/opentubex.desktop  ./AppDir/
 
-# use the .deb name as reference for the name of the final appimage
-# replace .deb for .AppImage and replace _ for -
-OUTNAME=$(basename "$DEB_PATH" .deb | sed 's/_/-/g').AppImage
+# Name the AppImage after the .deb unless OUTNAME is set: replace .deb for
+# .AppImage and _ for -. Set OUTNAME to the name the AppImage is published
+# under, because its .zsync file refers to the AppImage by this name.
+OUTNAME=${OUTNAME:-$(basename "$DEB_PATH" .deb | sed 's/_/-/g').AppImage}
 
 ARCH=$(uname -m)
 export ARCH
