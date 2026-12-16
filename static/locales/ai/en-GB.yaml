@@ -61,6 +61,7 @@ Unload Multiple Tabs Confirmation:
   Unload Tabs: Unload {count} Tabs
 Tabs Unloaded To Free Memory: 'Unloaded {count} tab you haven''t used recently to free memory | Unloaded {count} tabs you haven''t used recently to free memory'
 Resize Tab Bar: Resize Tab Bar
+Resize Panel: Resize Panel
 Find in page: Find in page
 Previous match: Previous match
 Next match: Next match
@@ -328,7 +329,6 @@ Subscriptions:
     Platform Description: Follow channels on {platform} to see their uploads in the Platforms tab of your subscriptions. Find channels with the search, or add them by the address of their page. Their media plays with yt-dlp.
     Add Channel: Add channel
     Search Or Paste Channel: Search or paste a channel address
-    Invalid Channel: Enter the address of a channel page on Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion or media.ccc.de.
     Channel Not Found: There is no channel at this address.
     Channel Already Followed: You already follow this channel.
     Channel Could Not Be Loaded: The channel could not be loaded.
@@ -496,7 +496,8 @@ Settings:
     Keep Playlists: "Keep playlists"
     Remove Playlists: "Remove from this device"
     Keep Playlists Failed: "Could not keep the playlists: {error}"
-    Rate Videos: "Like and dislike videos and posts"
+    Show Ratings From YouTube: "Show your likes and dislikes from YouTube"
+    Ratings Notice: "When off, only the likes and dislikes you make in OpenTubeX show, not the ones from other YouTube apps."
     Sync Now: "Sync now"
     Synced: "Synced with YouTube"
     Sync Failed: "Could not sync with YouTube: {error}"
@@ -564,12 +565,12 @@ Settings:
     Profile Selector Touch Hint: You can also tap and hold the profile icon to switch profiles
     Profile Selector Remote Hint: You can also press and hold the profile icon to switch profiles
   Categories:
-    General Description: Language, startup, tabs, and translation
+    General Description: Startup, tabs, notifications, and language
     Appearance: Appearance
     Appearance Description: Theme, layout, navigation, and video lists
     Content appearance: Video lists and thumbnails
     Layout: Layout
-    Subscriptions Description: Feed refresh, upload notifications, and RSS feeds
+    Subscriptions Description: Feed refresh, other platforms, RSS feeds, and per-channel settings
     Downloads Description: Download folder, templates, automatic downloads and thumbnails
     Focus: Focus
     Focus Description: Hidden content, watch limits, reminders, and parental controls
@@ -583,7 +584,11 @@ Settings:
     Advanced: Advanced
     Alternative providers: Video and metadata providers
     Providers: Providers
-    System: System
+    Troubleshooting: Troubleshooting
+    Behavior: Behaviour
+    Controls: Controls
+    Viewing: Viewing
+    Feeds: Feeds
   Performance Impact:
     Show Performance Impact: Show performance impact indicators
     Moderate: Moderate impact
@@ -712,6 +717,15 @@ Settings:
       Choose Language: Choose a language
       Description: Text in the app language is already excluded. Add any other languages you can read. Untranslated video text and automatic dubs use this list too.
       Remove Language: Translate {language} text again
+      Enable Live Chat Translations: "Enable live chat translations"
+      Auto-translate Live Chat: "Translate live chat automatically"
+      Translation Service: "Translation service"
+      YouTube: "YouTube"
+      On This Device: "On this device"
+      Device Description: "Translates without sending text anywhere, using Mozilla's language models. Each language's model downloads from {host} the first time you translate that language."
+      Language Models: "Downloaded language models"
+      No Language Models: "None yet"
+      Delete Language Model: "Delete the {source} to {target} language model"
     Avoid translation:
       Avoid translation: Prefer untranslated video text
       Disabled: Disabled
@@ -770,10 +784,13 @@ Settings:
     Ignore System Haptics Setting: Ignore system haptics setting
     Share Menu Playlist: Playlist for shared videos
     Sections:
-      Startup and Tabs: Startup and tabs
       Language and Region: Language and region
       System: System
       Browsing: Browsing
+      Startup: Startup
+      System Notifications: System notifications
+      In-App Notifications: In-app notifications
+      Notify About: What to notify about
     Platforms You Use: Platforms you use
   Context Menu Search Settings:
     Description: Choose which search engines appear when you right-click selected text. Searches open in your default browser.
@@ -799,7 +816,6 @@ Settings:
       Interface: "Interface"
       Side Bar and Header: "Side bar & header"
       Tabs: "Tabs"
-      Player: "Player"
       Scrolling: "Scrolling"
       Notifications: "Notifications"
     Only Show Important Notifications: Only show important notifications
@@ -1215,6 +1231,10 @@ Settings:
     Video Quality: "Video quality"
     Subtitles Enabled: "Subtitles enabled"
     Volume: Volume
+    Sections:
+      Playback Per Channel: Playback per channel
+      Feeds Per Channel: Feeds per channel
+      Feeds Per Channel Description: Choose for each subscribed channel which of its uploads show in your feeds and which notify you.
   Download Settings:
     Download Settings: Downloads
     Enable Downloads: "Enable downloads"
@@ -1647,6 +1667,7 @@ Settings:
     Select Takeout data: "Select the data to import"
     Import selected data: "Import selected data"
     No supported Takeout data: "No supported YouTube data was found in this ZIP."
+    Unsupported ZIP compression: "This ZIP file uses a compression method that OpenTubeX cannot read. Import the original file, or repack it with standard ZIP compression."
     Data And Storage: "Data & storage"
     Profile Directory: Profile directory
     Open Profile Directory: Open profile directory
@@ -1920,7 +1941,7 @@ Settings:
     Unlocking: Unlocking…
   No Settings Found: No settings found
   Interface Customizer:
-    Customize Interface: "Customise interface"
+    Customize Player: "Customise player"
     Preview: "Preview"
     Desktop: "Desktop"
     Mobile: "Mobile"
@@ -1940,6 +1961,7 @@ Settings:
   Highlight Changed Settings Label: Changed
   Subscription Tabs:
     Title: "Subscription tabs"
+    Customize: "Customise subscription tabs"
     Hint: "Change the order of the tabs on the Subscriptions page. Hidden tabs keep their place for when you show them again."
     Hidden: "(hidden)"
   Profile Setting: "Only used by {profile}. Select to use the shared value instead."
@@ -1962,6 +1984,7 @@ Settings:
     SponsorBlock Settings:
       Segment Categories: "auto skip, skip segments, segment colours, intros, outros"
       Color Palette: "segment colours, Catppuccin, Dracula, Everforest, Gruvbox, Solarized"
+  Turn On Above: Turn on "{setting}" above to change this.
 Tutorial:
   Skip: Skip
   Next: Next
@@ -2485,6 +2508,15 @@ Video:
   Hide Video: Hide video
   Unhide Video: Show video
   Up Next Filters Hide All: Your filters hide every recommended video.
+  Stream Together:
+    Title: "Stream Together"
+    Live With: "Live with"
+    More Channels: "+{count}"
+    Total Viewers: "1 watching in total | {count} watching in total"
+  Translate Chat Automatically: "Translate messages automatically"
+  Translate Chat Message: "Translate message"
+  Show Original Chat Message: "Show original message"
+  Translating Chat Message: "Translating message"
 Playlist:
   Jump to Current Video: "Jump to current video"
   Sort Loading Progress: "Loading videos to sort: {loaded} of {total}"
@@ -2754,12 +2786,12 @@ Description:
   Music: Music
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "Comments you post here are watched for replies automatically, as long as reply notifications are on in the comment settings."
+    Watch Posted Comments: "Comments you post here are watched for replies automatically, as long as reply notifications are on in the notification settings."
     Sync Subscriptions: "Keeps All Channels and your YouTube subscriptions in sync, in both directions. Unsubscribing on YouTube removes a channel from every profile."
     Sync Playlists: "Your YouTube playlists, Watch later and Liked videos appear in Your playlists, and changes you make to them here are made on YouTube too. They are not synced to your other devices or included when you export all playlists or back up your data. When you turn this off or sign out, you can keep them on this device as regular playlists. They stay on YouTube either way."
     Add to YouTube Watch History: "Adds the videos you play to your YouTube watch history, so recommendations learn from them, unless it's paused on YouTube."
     YouTube Watch History: "Whether YouTube saves the videos you watch with this channel, on every device. Turning this off pauses the watch history on YouTube."
-    Rate Videos: "Shows like and dislike buttons on videos and posts. To show your rating, each video you open is looked up on YouTube with your account, so YouTube learns which videos you open, even when they are not added to your watch history. Ratings of posts are not looked up, so only the ones you make here show."
+    Show Ratings From YouTube: "Likes and dislikes you make here always show. This also shows the ones you made elsewhere, on videos, comments, and a channel's newest posts. To find them, the videos, comments, and posts you open are looked up on YouTube with your account, so YouTube learns what you open, even when it is not added to your watch history. Votes in polls and likes of older posts can't be looked up."
     Play With Account: "Retries videos that YouTube blocks when signed out, such as age-restricted ones, with your account right away. YouTube then sees that you play them."
   General Settings:
     Translate Automatically: "Every translation is a request to YouTube. Translating automatically sends many more of them, which makes it more likely that YouTube temporarily limits requests from your connection."
@@ -3115,6 +3147,7 @@ Downloads:
     Moving Files: 'Moving files…'
     Saving: 'Saving to the download folder…'
     Fixing File: 'Fixing the media file…'
+    Time Left: '{time} left'
   Log:
     Show: 'Show yt-dlp log'
     Title: 'yt-dlp log'
@@ -3166,6 +3199,10 @@ Search Bar:
   Use Suggestion: Use suggestion
   Video Link: "Video: {title}"
   Channel Link: "Channel: {title}"
+  Open in New Tabs: Open in New Tabs
+  Videos Added to Queue: '{count} video added to queue | {count} videos added to queue'
+  Videos Failed to Load: '{count} video could not be loaded and was left out | {count} videos could not be loaded and were left out'
+  Opened Videos in Background Tabs: 'Opened {count} video in a background tab | Opened {count} videos in background tabs'
 Theme Discovery:
   Discover Themes: "Discover themes"
   Refresh: "Refresh"
@@ -3355,6 +3392,8 @@ Subscription Groups:
   Show Channels in All: Show channels in All
   Show Channels in All Description: When disabled, channels only in this group are hidden from the All subscription feed.
   All Hidden From All: All channels in the current profile are hidden from the All feed.
+  Ungrouped: Ungrouped
+  No Ungrouped Channels: Every channel in the current profile is in a group.
 Yattee Server:
   API Error (Click to copy): Yattee Server Error (Click to copy)
   Unsupported page: This page is not available with the Yattee server. Turn on ‘{fallbackSetting}’ to load it with the local API.
@@ -3376,6 +3415,7 @@ Download for Apple Silicon: 'Download for Apple silicon'
 x64 Build on Windows on Arm: 'You''re using the x64 version on a Windows PC with an Arm processor, so the app runs slower. Install the Arm64 version instead.'
 Download for Arm64: 'Download for Arm64'
 Outdated WebView: 'Android System WebView {version} is too old for OpenTubeX, so parts of the app may look broken or not work. Update Android System WebView to version {minimum} or newer, or choose a newer WebView implementation in Developer options.'
+Update WebView: Update
 Digital Wellbeing:
   Watch time limit almost reached: "{duration} left of your daily watch time limit"
   Shorts limit almost reached: "{duration} left of your daily Shorts limit"
@@ -3490,6 +3530,11 @@ Incognito Tab: Incognito tab
 Text Translation:
   Translating, please wait: Translating, please wait
   Translation failed: Translation failed
+  Downloading Language Model: "Downloading the {source} to {target} language model ({size}) from {host}"
+  Language Not Available On Device: "{language} can't be translated on this device"
+  Unknown Language: "The language of this text is unknown"
+  Already In Language: "This message is already in {language}"
+  Browser Not Allowed To Download: "Mozilla only lets Firefox and Safari download its language models. Open the web app in one of them to translate on the device."
 Invidious:
   Errors:
     Not configured: No Invidious instance is configured. Select one in Settings → Advanced.
@@ -3640,6 +3685,11 @@ Twitch Chat:
     Anonymous Gifter: 'An anonymous viewer'
     Timed Out: '{name} was timed out for {duration}.'
     Banned: '{name} was banned.'
+    Gift Upgrade: "{name} is continuing the gift sub they got from {gifter}."
+    Anonymous Gift Upgrade: "{name} is continuing the gift sub they got from an anonymous viewer."
+    Prime Upgrade: "{name} upgraded their Prime sub to Tier {tier}."
+    Paying Forward: "{name} is paying forward a gift sub to the community."
+    Paying Forward To: "{name} is paying forward a gift sub to {recipient}."
   First Message: 'First message'
   Highlighted Message: 'Highlighted message'
   Redeemed Reward: 'Redeemed {reward}'
@@ -3660,6 +3710,33 @@ Twitch Chat:
   Color Changed: 'Your name colour is now {color}.'
   Color Failed: 'Could not change your name colour: {error}'
   Characters Left: '{count} character left | {count} characters left'
+  Chat Notices:
+    Followers Only: "This chat is for followers only. Follow {channel} to chat."
+    Followers Only Followed: "You need to follow {channel} for at least {duration} to chat here."
+    Subscribers Only: "This chat is for subscribers only. Subscribe to {channel} to chat."
+    Emote Only: "This chat is in emote-only mode, so your messages can only contain emotes."
+    Slow Mode: "This chat is in slow mode. You can send your next message in {duration}."
+    Unique Only: "This chat only allows unique messages, and yours was sent before."
+    Duplicate: "Your message wasn't sent because it's the same as the one you sent less than 30 seconds ago."
+    Rate Limited: "Your message wasn't sent because you're sending messages too quickly."
+    Timed Out: "You're timed out for another {duration}."
+    Banned: "You're banned from {channel}'s chat."
+    Channel Suspended: "This channel doesn't exist or has been suspended."
+    Verified Email: "This chat requires a verified email address. You can verify yours in your Twitch security settings."
+    Verified Phone: "This chat requires a verified phone number. You can verify yours in your Twitch security settings."
+    Held: "The moderators are reviewing your message, so it hasn't been sent yet."
+    Rejected: "Your message wasn't sent because of the channel's moderation settings."
+    Not In Good Standing: "Your message wasn't sent because your account isn't in good standing in this channel."
+    No Permission: "You don't have permission to do that."
+    Bad Characters: "Your message wasn't sent because it contains characters Twitch can't process."
+    Unknown Command: "Twitch doesn't know this command."
+  Translate Your Messages: "Translate your messages"
+  Stop Translating Your Messages: "Stop translating your messages"
+  Translate Into: "Translate into"
+  Sends As: "Sends:"
+  Translation Preview Hint: "Your messages are sent in this language."
+  Translation Failed: "Your message wasn't sent because it couldn't be translated: {error}"
+  Translation Preview Hint YouTube: "Send translates your message with YouTube and shows it here. Press Send again to send it."
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Search emotes
@@ -3678,9 +3755,19 @@ Channels:
   Last Upload: Last upload {time}
   Inactive Channels: Inactive channels
   Inactive Notification: 1 subscribed channel has not uploaded anything for {period} | {count} subscribed channels have not uploaded anything for {period}
+  Last Upload Unknown: Last upload unknown
+  Refresh Failed: Refresh failed
+  List View: List view
+  Grid View: Grid view
+  Channel Column: Channel
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Unsubscribe from 1 channel? | Unsubscribe from {count} channels?
+  Selected Channels Hidden: 1 of them isn't shown with the current search, filter or group. | {count} of them aren't shown with the current search, filter or group.
+  Unsubscribed From Channels: Unsubscribed from 1 channel | Unsubscribed from {count} channels
   Sort By:
     Last Upload Newest: Last Upload (Newest)
     Last Upload Oldest: Last Upload (Oldest)
+    Recently Added: Recently Added
 Date Picker:
   Choose Month: Choose month and year
   Previous Month: Previous month

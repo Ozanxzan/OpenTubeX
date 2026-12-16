@@ -62,6 +62,7 @@ Unload Multiple Tabs Confirmation:
   Unload Tabs: Dỡ {count} thẻ
 Tabs Unloaded To Free Memory: Đã dỡ {count} thẻ bạn không dùng gần đây để giải phóng bộ nhớ
 Resize Tab Bar: Đổi kích thước thanh thẻ
+Resize Panel: Đổi kích thước bảng
 Find in page: Tìm trong trang
 Previous match: Kết quả trước
 Next match: Kết quả sau
@@ -329,7 +330,6 @@ Subscriptions:
     Platform Description: Theo dõi các kênh trên {platform} để xem nội dung họ tải lên trong thẻ Nền tảng của mục đăng ký. Tìm kênh bằng tính năng tìm kiếm hoặc thêm kênh bằng địa chỉ trang của kênh. Nội dung của các kênh được phát bằng yt-dlp.
     Add Channel: Thêm kênh
     Search Or Paste Channel: Tìm kiếm hoặc dán địa chỉ kênh
-    Invalid Channel: Nhập địa chỉ trang của một kênh trên Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion hoặc media.ccc.de.
     Channel Not Found: Không có kênh nào ở địa chỉ này.
     Channel Already Followed: Bạn đã theo dõi kênh này rồi.
     Channel Could Not Be Loaded: Không thể tải kênh.
@@ -497,7 +497,8 @@ Settings:
     Keep Playlists: "Giữ lại danh sách phát"
     Remove Playlists: "Xóa khỏi thiết bị này"
     Keep Playlists Failed: "Không thể giữ lại danh sách phát: {error}"
-    Rate Videos: "Thích và không thích video và bài đăng"
+    Show Ratings From YouTube: "Hiển thị lượt thích và không thích của bạn từ YouTube"
+    Ratings Notice: "Khi tắt, chỉ hiển thị lượt thích và không thích bạn thực hiện trong OpenTubeX, không hiển thị những lượt từ các ứng dụng YouTube khác."
     Sync Now: "Đồng bộ ngay"
     Synced: "Đã đồng bộ với YouTube"
     Sync Failed: "Không thể đồng bộ với YouTube: {error}"
@@ -565,13 +566,13 @@ Settings:
     Profile Selector Touch Hint: Bạn cũng có thể nhấn giữ biểu tượng hồ sơ để chuyển hồ sơ
     Profile Selector Remote Hint: Bạn cũng có thể nhấn giữ biểu tượng hồ sơ để chuyển hồ sơ
   Categories:
-    General Description: Ngôn ngữ, khởi động, thẻ và bản dịch
+    General Description: Khởi động, thẻ, thông báo và ngôn ngữ
     Appearance: Giao diện
     Appearance Description: Chủ đề, bố cục, điều hướng và danh sách video
     Content appearance: Danh sách video và hình thu nhỏ
     Layout: Bố cục
-    Playback Description: "Chất lượng, bộ đệm, điều khiển trình phát, phụ đề và cài đặt theo từng kênh"
-    Subscriptions Description: Làm mới bảng tin, thông báo video mới và nguồn cấp RSS
+    Playback Description: "Chất lượng, bộ đệm, điều khiển, cử chỉ, chế độ xem và phụ đề"
+    Subscriptions Description: Làm mới bảng tin, nền tảng khác, nguồn cấp RSS và cài đặt theo từng kênh
     Downloads Description: Thư mục tải xuống, mẫu, tải xuống tự động và hình thu nhỏ
     Focus: Tập trung
     Focus Description: Nội dung bị ẩn, giới hạn xem, lời nhắc và kiểm soát của phụ huynh
@@ -586,7 +587,11 @@ Settings:
     Advanced Description: "Phần phụ trợ, công cụ bên ngoài, proxy và chẩn đoán"
     Alternative providers: Nhà cung cấp video và siêu dữ liệu
     Providers: Nhà cung cấp
-    System: Hệ thống
+    Troubleshooting: Khắc phục sự cố
+    Behavior: Hành vi
+    Controls: Điều khiển
+    Viewing: Xem
+    Feeds: Bảng tin
   Highlight Changed Settings: Đánh dấu cài đặt khác mặc định
   Reset Setting to Default: Đặt lại cài đặt này về mặc định
   Performance Impact:
@@ -723,6 +728,15 @@ Settings:
       Choose Language: Chọn ngôn ngữ
       Description: Văn bản bằng ngôn ngữ của ứng dụng đã được loại trừ. Hãy thêm các ngôn ngữ khác mà bạn đọc được. Nội dung video chưa dịch và bản lồng tiếng tự động cũng dùng danh sách này.
       Remove Language: Dịch lại văn bản bằng {language}
+      Enable Live Chat Translations: "Bật dịch chat trực tiếp"
+      Auto-translate Live Chat: "Tự động dịch chat trực tiếp"
+      Translation Service: "Dịch vụ dịch"
+      YouTube: "YouTube"
+      On This Device: "Trên thiết bị này"
+      Device Description: "Dịch bằng các mô hình ngôn ngữ của Mozilla mà không gửi văn bản đi bất cứ đâu. Mô hình của mỗi ngôn ngữ được tải xuống từ {host} vào lần đầu bạn dịch ngôn ngữ đó."
+      Language Models: "Mô hình ngôn ngữ đã tải xuống"
+      No Language Models: "Chưa có"
+      Delete Language Model: "Xóa mô hình ngôn ngữ {source} sang {target}"
     Avoid translation:
       Avoid translation: Ưu tiên nội dung video chưa dịch
       Disabled: Tắt
@@ -791,10 +805,13 @@ Settings:
     Ignore System Haptics Setting: Bỏ qua cài đặt xúc giác của hệ thống
     Share Menu Playlist: Danh sách phát cho video được chia sẻ
     Sections:
-      Startup and Tabs: Khởi động và thẻ
       Language and Region: Ngôn ngữ và khu vực
       System: Hệ thống
       Browsing: Duyệt
+      Startup: Khởi động
+      System Notifications: Thông báo hệ thống
+      In-App Notifications: Thông báo trong ứng dụng
+      Notify About: Nội dung cần thông báo
     Content Language:
       Content Language: Ngôn ngữ nội dung
       App Language: Ngôn ngữ ứng dụng
@@ -824,7 +841,6 @@ Settings:
       Interface: "Giao diện"
       Side Bar and Header: "Thanh bên và tiêu đề"
       Tabs: "Thẻ"
-      Player: "Trình phát"
       Scrolling: "Cuộn"
       Notifications: "Thông báo"
     Only Show Important Notifications: Chỉ hiển thị thông báo quan trọng
@@ -1258,6 +1274,10 @@ Settings:
     Video Quality: Chất lượng video
     Subtitles Enabled: Đã bật phụ đề
     Volume: Âm lượng
+    Sections:
+      Playback Per Channel: Phát theo kênh
+      Feeds Per Channel: Bảng tin theo kênh
+      Feeds Per Channel Description: Chọn cho từng kênh đã đăng ký những video tải lên nào xuất hiện trong bảng tin của bạn và những video nào sẽ thông báo cho bạn.
   Download Settings:
     Download Settings: Tải xuống
     Enable Downloads: Bật tải xuống
@@ -1710,6 +1730,7 @@ Settings:
     Select Takeout data: "Chọn dữ liệu cần nhập"
     Import selected data: "Nhập dữ liệu đã chọn"
     No supported Takeout data: "Không tìm thấy dữ liệu YouTube được hỗ trợ trong ZIP này."
+    Unsupported ZIP compression: "Tệp ZIP này dùng phương thức nén mà OpenTubeX không đọc được. Hãy nhập tệp gốc, hoặc nén lại tệp bằng phương thức nén ZIP tiêu chuẩn."
     Data And Storage: Dữ liệu và bộ nhớ
     Profile Directory: Thư mục hồ sơ
     Open Profile Directory: Mở thư mục hồ sơ
@@ -1990,7 +2011,7 @@ Settings:
   Search Settings: Tìm trong cài đặt
   No Settings Found: Không tìm thấy cài đặt
   Interface Customizer:
-    Customize Interface: "Tùy chỉnh giao diện"
+    Customize Player: "Tùy chỉnh trình phát"
     Preview: "Xem trước"
     Desktop: "Máy tính"
     Mobile: "Di động"
@@ -2011,6 +2032,7 @@ Settings:
   Highlight Changed Settings Label: Đã thay đổi
   Subscription Tabs:
     Title: "Thẻ đăng ký"
+    Customize: "Tùy chỉnh thẻ đăng ký"
     Hint: "Thay đổi thứ tự các thẻ trên trang Đăng ký. Các thẻ bị ẩn vẫn giữ vị trí cho đến khi bạn hiển thị lại."
     Hidden: "(đã ẩn)"
   Profile Setting: "Chỉ {profile} sử dụng. Chọn để dùng giá trị dùng chung thay thế."
@@ -2032,7 +2054,6 @@ Settings:
   Advanced Options: "Tùy chọn nâng cao"
   Related Settings: "Cài đặt liên quan"
   Turn Off Elsewhere: "Tắt “{setting}” trong {location} để thay đổi mục này."
-  Turn On Elsewhere: "Bật “{setting}” trong {location} để thay đổi mục này."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "quảng cáo, nhà tài trợ, bỏ qua tài trợ, đoạn mở đầu, đoạn kết, tự quảng bá"
@@ -2094,6 +2115,7 @@ Settings:
       Enable Sync: "thiết bị khác, điện thoại, máy tính"
     Data Settings:
       Export backup: "chuyển sang thiết bị mới, lưu dữ liệu, sao lưu"
+  Turn On Above: Bật “{setting}” ở trên để thay đổi mục này.
 Tutorial:
   Skip: Bỏ qua
   Next: Tiếp
@@ -2624,6 +2646,15 @@ Video:
   Hide Video: Ẩn video này
   Unhide Video: Hiển thị video này
   Up Next Filters Hide All: Bộ lọc của bạn đang ẩn mọi video được đề xuất.
+  Stream Together:
+    Title: "Cùng phát trực tiếp"
+    Live With: "Đang phát cùng"
+    More Channels: "+{count}"
+    Total Viewers: "Tổng cộng {count} người đang xem"
+  Translate Chat Automatically: "Tự động dịch tin nhắn"
+  Translate Chat Message: "Dịch tin nhắn"
+  Show Original Chat Message: "Hiện tin nhắn gốc"
+  Translating Chat Message: "Đang dịch tin nhắn"
 Playlist:
   Jump to Current Video: "Chuyển đến video hiện tại"
   Sort Loading Progress: "Đang tải video để sắp xếp: {loaded}/{total}"
@@ -2893,12 +2924,12 @@ Description:
   Music: Âm nhạc
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "Bình luận bạn đăng ở đây sẽ được tự động theo dõi phản hồi, miễn là thông báo phản hồi đang bật trong phần cài đặt bình luận."
+    Watch Posted Comments: "Bình luận bạn đăng ở đây sẽ được tự động theo dõi phản hồi, miễn là thông báo phản hồi đang bật trong phần cài đặt thông báo."
     Sync Subscriptions: "Đồng bộ hai chiều Tất cả kênh và các kênh đăng ký YouTube của bạn. Hủy đăng ký trên YouTube sẽ xóa kênh khỏi mọi hồ sơ."
     Sync Playlists: "Danh sách phát YouTube, Xem sau và Video đã thích của bạn sẽ xuất hiện trong Danh sách phát của bạn, và những thay đổi bạn thực hiện với chúng tại đây cũng được áp dụng trên YouTube. Chúng không được đồng bộ sang các thiết bị khác của bạn và không được bao gồm khi bạn xuất tất cả danh sách phát hoặc sao lưu dữ liệu. Khi bạn tắt tùy chọn này hoặc đăng xuất, bạn có thể giữ chúng trên thiết bị này dưới dạng danh sách phát thông thường. Dù thế nào, chúng vẫn còn trên YouTube."
     Add to YouTube Watch History: "Thêm video bạn phát vào lịch sử xem YouTube của bạn để đề xuất học hỏi từ đó, trừ khi lịch sử đang bị tạm dừng trên YouTube."
     YouTube Watch History: "YouTube có lưu các video bạn xem bằng kênh này trên mọi thiết bị hay không. Tắt tùy chọn này sẽ tạm dừng lịch sử xem trên YouTube."
-    Rate Videos: "Hiển thị nút thích và không thích trên video và bài đăng. Để hiển thị đánh giá của bạn, mỗi video bạn mở sẽ được tra cứu trên YouTube bằng tài khoản của bạn, vì vậy YouTube biết bạn mở những video nào, kể cả khi chúng không được thêm vào nhật ký xem. Đánh giá bài đăng không được tra cứu, nên chỉ những đánh giá bạn thực hiện ở đây mới hiển thị."
+    Show Ratings From YouTube: "Lượt thích và không thích bạn thực hiện ở đây luôn hiển thị. Tùy chọn này cũng hiển thị những lượt bạn đã thực hiện ở nơi khác, trên video, bình luận và các bài đăng mới nhất của kênh. Để tìm chúng, các video, bình luận và bài đăng bạn mở sẽ được tra cứu trên YouTube bằng tài khoản của bạn, vì vậy YouTube biết bạn mở những gì, kể cả khi chúng không được thêm vào nhật ký xem. Không thể tra cứu phiếu bầu trong cuộc thăm dò ý kiến và lượt thích của các bài đăng cũ hơn."
     Play With Account: "Thử lại ngay bằng tài khoản của bạn các video YouTube chặn khi chưa đăng nhập, như video giới hạn độ tuổi. Khi đó YouTube sẽ thấy bạn phát chúng."
   General Settings:
     Translate Automatically: "Mỗi bản dịch là một yêu cầu gửi tới YouTube. Tự động dịch sẽ gửi nhiều yêu cầu hơn hẳn, khiến YouTube dễ tạm thời giới hạn các yêu cầu từ kết nối của bạn hơn."
@@ -3262,6 +3293,7 @@ Downloads:
     Moving Files: 'Đang di chuyển các tệp…'
     Saving: 'Đang lưu vào thư mục tải xuống…'
     Fixing File: 'Đang sửa tệp đa phương tiện…'
+    Time Left: 'còn {time}'
   Log:
     Show: 'Hiện nhật ký yt-dlp'
     Title: 'Nhật ký yt-dlp'
@@ -3318,13 +3350,27 @@ Channels:
   Last Upload: Lần tải lên gần nhất {time}
   Inactive Channels: Kênh không hoạt động
   Inactive Notification: '{count} kênh đã đăng ký không tải lên gì trong {period}'
+  Last Upload Unknown: Không rõ lần tải lên gần nhất
+  Refresh Failed: Không thể làm mới
+  List View: Chế độ danh sách
+  Grid View: Chế độ lưới
+  Channel Column: Kênh
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Hủy đăng ký {count} kênh?
+  Selected Channels Hidden: '{count} kênh trong số đó không hiển thị với tìm kiếm, bộ lọc hoặc nhóm hiện tại.'
+  Unsubscribed From Channels: Đã hủy đăng ký {count} kênh
   Sort By:
     Last Upload Newest: Lần tải lên gần nhất (Mới nhất)
     Last Upload Oldest: Lần tải lên gần nhất (Cũ nhất)
+    Recently Added: Mới thêm gần đây
 Search Bar:
   Use Suggestion: Dùng gợi ý
   Video Link: "Video: {title}"
   Channel Link: "Kênh: {title}"
+  Open in New Tabs: Mở trong các thẻ mới
+  Videos Added to Queue: 'Đã thêm {count} video vào hàng đợi'
+  Videos Failed to Load: 'Không thể tải {count} video nên đã bỏ qua'
+  Opened Videos in Background Tabs: 'Đã mở {count} video trong các thẻ nền'
 Theme Discovery:
   Discover Themes: "Khám phá giao diện"
   Refresh: "Làm mới"
@@ -3514,6 +3560,8 @@ Subscription Groups:
   Show Channels in All: Hiển thị kênh trong Tất cả
   Show Channels in All Description: Khi tắt, các kênh chỉ thuộc nhóm này sẽ bị ẩn khỏi nguồn cấp đăng ký Tất cả.
   All Hidden From All: Tất cả kênh trong hồ sơ hiện tại đều đang bị ẩn khỏi nguồn cấp Tất cả.
+  Ungrouped: Chưa phân nhóm
+  No Ungrouped Channels: Mọi kênh trong hồ sơ hiện tại đều đã thuộc một nhóm.
 Yattee Server:
   API Error (Click to copy): Lỗi máy chủ Yattee (Nhấn để copy)
   Unsupported page: Trang này không khả dụng với máy chủ Yattee. Hãy bật “{fallbackSetting}” để tải trang bằng API cục bộ.
@@ -3535,6 +3583,7 @@ Download for Apple Silicon: 'Tải xuống cho Apple silicon'
 x64 Build on Windows on Arm: 'Bạn đang dùng phiên bản x64 trên máy tính Windows dùng bộ xử lý Arm nên ứng dụng chạy chậm hơn. Hãy cài đặt phiên bản Arm64 thay thế.'
 Download for Arm64: 'Tải xuống cho Arm64'
 Outdated WebView: 'Android System WebView {version} quá cũ đối với OpenTubeX, nên một số phần của ứng dụng có thể hiển thị lỗi hoặc không hoạt động. Hãy cập nhật Android System WebView lên phiên bản {minimum} trở lên, hoặc chọn một bản triển khai WebView mới hơn trong Tùy chọn cho nhà phát triển.'
+Update WebView: Cập nhật
 Digital Wellbeing:
   Watch time limit almost reached: "Còn {duration} là đạt giới hạn thời gian xem hằng ngày của bạn"
   Shorts limit almost reached: "Còn {duration} là đạt giới hạn Shorts hằng ngày của bạn"
@@ -3649,6 +3698,11 @@ Incognito Tab: Thẻ ẩn danh
 Text Translation:
   Translating, please wait: Đang dịch, vui lòng chờ
   Translation failed: Không thể dịch
+  Downloading Language Model: "Đang tải xuống mô hình ngôn ngữ {source} sang {target} ({size}) từ {host}"
+  Language Not Available On Device: "Không thể dịch {language} trên thiết bị này"
+  Unknown Language: "Không xác định được ngôn ngữ của văn bản này"
+  Already In Language: "Tin nhắn này đã bằng {language}"
+  Browser Not Allowed To Download: "Mozilla chỉ cho phép Firefox và Safari tải xuống các mô hình ngôn ngữ của mình. Hãy mở ứng dụng web bằng một trong hai trình duyệt này để dịch trên thiết bị."
 Invidious:
   Errors:
     Not configured: Chưa cấu hình máy chủ Invidious nào. Hãy chọn một máy chủ trong Cài đặt → Nâng cao.
@@ -3799,6 +3853,11 @@ Twitch Chat:
     Anonymous Gifter: 'Một người xem ẩn danh'
     Timed Out: '{name} đã bị tạm cấm chat trong {duration}.'
     Banned: '{name} đã bị cấm.'
+    Gift Upgrade: "{name} đang tiếp tục gói đăng ký quà tặng nhận từ {gifter}."
+    Anonymous Gift Upgrade: "{name} đang tiếp tục gói đăng ký quà tặng nhận từ một người xem ẩn danh."
+    Prime Upgrade: "{name} đã nâng cấp gói đăng ký Prime lên Bậc {tier}."
+    Paying Forward: "{name} đang tặng tiếp một gói đăng ký quà tặng cho cộng đồng."
+    Paying Forward To: "{name} đang tặng tiếp một gói đăng ký quà tặng cho {recipient}."
   First Message: 'Tin nhắn đầu tiên'
   Highlighted Message: 'Tin nhắn được làm nổi bật'
   Redeemed Reward: 'Đã đổi {reward}'
@@ -3819,6 +3878,33 @@ Twitch Chat:
   Color Changed: 'Màu tên của bạn giờ là {color}.'
   Color Failed: 'Không thể đổi màu tên của bạn: {error}'
   Characters Left: 'Còn {count} ký tự'
+  Chat Notices:
+    Followers Only: "Cuộc trò chuyện này chỉ dành cho người theo dõi. Hãy theo dõi {channel} để trò chuyện."
+    Followers Only Followed: "Bạn cần theo dõi {channel} ít nhất {duration} để trò chuyện ở đây."
+    Subscribers Only: "Cuộc trò chuyện này chỉ dành cho người đăng ký. Hãy đăng ký {channel} để trò chuyện."
+    Emote Only: "Cuộc trò chuyện này đang ở chế độ chỉ biểu tượng cảm xúc, nên tin nhắn của bạn chỉ được chứa biểu tượng cảm xúc."
+    Slow Mode: "Cuộc trò chuyện này đang ở chế độ chậm. Bạn có thể gửi tin nhắn tiếp theo sau {duration}."
+    Unique Only: "Cuộc trò chuyện này chỉ cho phép tin nhắn không trùng lặp, và tin nhắn của bạn đã được gửi trước đó."
+    Duplicate: "Tin nhắn của bạn chưa được gửi vì trùng với tin nhắn bạn đã gửi chưa đầy 30 giây trước."
+    Rate Limited: "Tin nhắn của bạn chưa được gửi vì bạn đang gửi tin nhắn quá nhanh."
+    Timed Out: "Bạn đang bị tạm cấm trò chuyện thêm {duration}."
+    Banned: "Bạn đã bị cấm khỏi phòng trò chuyện của {channel}."
+    Channel Suspended: "Kênh này không tồn tại hoặc đã bị đình chỉ."
+    Verified Email: "Cuộc trò chuyện này yêu cầu địa chỉ email đã xác minh. Bạn có thể xác minh trong cài đặt bảo mật Twitch."
+    Verified Phone: "Cuộc trò chuyện này yêu cầu số điện thoại đã xác minh. Bạn có thể xác minh trong cài đặt bảo mật Twitch."
+    Held: "Người kiểm duyệt đang xem xét tin nhắn của bạn nên tin nhắn chưa được gửi."
+    Rejected: "Tin nhắn của bạn chưa được gửi do cài đặt kiểm duyệt của kênh."
+    Not In Good Standing: "Tin nhắn của bạn chưa được gửi vì tài khoản của bạn không ở trạng thái tốt trên kênh này."
+    No Permission: "Bạn không có quyền làm việc đó."
+    Bad Characters: "Tin nhắn của bạn chưa được gửi vì chứa ký tự mà Twitch không thể xử lý."
+    Unknown Command: "Twitch không nhận ra lệnh này."
+  Translate Your Messages: "Dịch tin nhắn của bạn"
+  Stop Translating Your Messages: "Ngừng dịch tin nhắn của bạn"
+  Translate Into: "Dịch sang"
+  Sends As: "Sẽ gửi:"
+  Translation Preview Hint: "Tin nhắn của bạn được gửi bằng ngôn ngữ này."
+  Translation Failed: "Tin nhắn của bạn chưa được gửi vì không thể dịch: {error}"
+  Translation Preview Hint YouTube: "Gửi sẽ dịch tin nhắn của bạn bằng YouTube và hiển thị tại đây. Nhấn Gửi lần nữa để gửi tin nhắn."
 Emote Picker:
   Emotes: Biểu tượng cảm xúc
   Search Emotes: Tìm biểu tượng cảm xúc

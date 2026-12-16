@@ -22,7 +22,7 @@
     <span class="inputWrapper">
       <component
         :is="multiline ? 'textarea' : 'input'"
-        v-bind="inputAttributes"
+        v-bind="{ ...comboboxAttributes(), ...inputAttributes }"
         :id="id"
         ref="inputRef"
         :data-setting-key="settingKey || undefined"
@@ -196,9 +196,12 @@
     </span>
     <div class="options">
       <ul
-        v-if="showOptions && (visibleDataList.length > 0 || $slots.preview)"
+        v-if="optionsListShown()"
+        :id="optionsListId"
         ref="optionsList"
         v-overlay-scrollbars
+        :role="hasComboboxSemantics() ? 'listbox' : undefined"
+        :aria-label="hasComboboxSemantics() ? (label || placeholder) : undefined"
         data-scrollbar-always-visible
         class="list"
         data-settings-escape-scope
@@ -208,9 +211,19 @@
       >
         <!-- eslint-disable vuejs-accessibility/click-events-have-key-events -->
         <!-- Enter in the field already opens what the preview shows. A TV
-             remote moves the focus to it instead, see handleKeyDown(). -->
+             remote moves the focus to it instead, see handleKeyDown(). A
+             preview with actions of its own opens nothing itself, and closes
+             once one of them runs. -->
         <li
-          v-if="$slots.preview"
+          v-if="$slots.preview && previewHasActions"
+          class="previewOption previewActions"
+          @pointerdown.prevent
+          @click="closeOptions"
+        >
+          <slot name="preview" />
+        </li>
+        <li
+          v-else-if="$slots.preview"
           class="previewOption"
           :tabindex="television ? 0 : undefined"
           :role="television ? 'button' : undefined"
@@ -224,9 +237,14 @@
         </li>
         <li
           v-for="(entry, index) in renderedDataList"
+          :id="`${optionsListId}-${index}`"
           :key="index"
           v-first-visible="index === renderedDataList.length - 1 && index < visibleDataList.length - 1 ? renderMoreRows : false"
           :class="{ hover: searchState.selectedOption === index }"
+          :role="hasComboboxSemantics() ? 'option' : undefined"
+          :aria-selected="hasComboboxSemantics() ? searchState.selectedOption === index : undefined"
+          :aria-setsize="hasComboboxSemantics() ? visibleDataList.length : undefined"
+          :aria-posinset="hasComboboxSemantics() ? index + 1 : undefined"
           @mouseenter="searchState.selectedOption = index"
           @mouseleave="resetSelectedOption"
         >
@@ -292,7 +310,7 @@
 
 <script setup>
 import { FtIcon } from '@opentubex/icons'
-import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, shallowRef, useId, useTemplateRef, watch } from 'vue'
+import { computed, getCurrentInstance, nextTick, onBeforeUnmount, onMounted, reactive, ref, shallowRef, useId, useSlots, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtTooltip from '../FtTooltip/FtTooltip.vue'
@@ -407,6 +425,11 @@ const props = defineProps({
     type: Boolean,
     default: false
   },
+  /** The preview slot has buttons of its own instead of opening the text. */
+  previewHasActions: {
+    type: Boolean,
+    default: false
+  },
   tooltip: {
     type: String,
     default: ''
@@ -435,6 +458,7 @@ const props = defineProps({
 const emit = defineEmits(['blur', 'change', 'clear', 'click', 'focus', 'input', 'input-click', 'keydown', 'remove'])
 
 const id = useId()
+const slots = useSlots()
 // A TV remote focuses the options themselves, see handleKeyDown().
 const television = computed(() => store.getters.getTelevision)
 // Rounded fields are compact search and filter fields, so they show their
@@ -589,6 +613,34 @@ const actionButtonIconName = shallowRef(props.forceActionButtonIconName ?? ['fas
 const showOptions = computed(() => {
   return (inputData.value !== '' || props.showDataWhenEmpty) && searchState.showOptions
 })
+
+// Slots are not reactive, so these run during render instead of in computed
+// values, which would keep the result from before a preview slot appeared.
+const optionsListShown = () => showOptions.value && (visibleDataList.value.length > 0 || slots.preview !== undefined)
+const optionsListId = `${id}-options`
+// Fields that get a list, also an empty one, offer suggestions
+const offersSuggestions = Object.keys(getCurrentInstance()?.vnode.props ?? {}).some(name => name === 'dataList' || name === 'data-list')
+// The field keeps the focus and the arrow keys pick an option, so assistive
+// technology reads the list as the field's suggestions. A TV remote moves the
+// focus into the list instead, see handleKeyDown(). Options cannot hold
+// controls, so rows with links, fill or remove buttons, and previews, keep
+// their own semantics instead.
+const hasComboboxSemantics = () => !props.multiline && !television.value && offersSuggestions &&
+  !props.showSuggestionFillButton && slots.preview === undefined &&
+  !props.dataListProperties.some(entry => entry?.isLink || entry?.isRemoveable)
+const comboboxAttributes = () => {
+  if (!hasComboboxSemantics()) return null
+  const shown = optionsListShown()
+  return {
+    role: 'combobox',
+    'aria-autocomplete': 'list',
+    'aria-expanded': shown,
+    'aria-controls': shown ? optionsListId : undefined,
+    'aria-activedescendant': shown && searchState.selectedOption !== -1
+      ? `${optionsListId}-${searchState.selectedOption}`
+      : undefined
+  }
+}
 
 const searchStateKeyboardSelectedOptionValue = computed(() => {
   return searchState.keyboardSelectedOptionIndex === -1
@@ -1145,6 +1197,11 @@ function dismissOptions() {
   searchState.isPointerInList = false
   searchState.keyboardSelectedOptionIndex = -1
   resetSelectedOption()
+}
+
+function closeOptions() {
+  searchState.showOptions = false
+  searchState.isPointerInList = false
 }
 
 function handleFocusOut(event) {

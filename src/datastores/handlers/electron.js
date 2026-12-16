@@ -106,6 +106,7 @@ async function stringifyArgs(args) {
  */
 function createSender(invoke, { ordered = false, scoped = false } = {}) {
   let previous = Promise.resolve()
+  let pendingOrdered = 0
   /**
    * @param {number | string} action
    * @param {unknown} [data]
@@ -117,8 +118,8 @@ function createSender(invoke, { ordered = false, scoped = false } = {}) {
       beforeSend?.()
       return invoke(action, value, { scope, replacesState, serialized: inWorker })
     }
-    if (!ordered && !inWorker) {
-      // Sent right away, so the context bridge copies the data.
+    if (!inWorker && (!ordered || pendingOrdered === 0)) {
+      // Sent right away, so the context bridge copies the data without an extra structuredClone.
       try {
         return Promise.resolve(send(raw ? data : toPlain(data))).catch(throwDatastoreError)
       } catch (error) {
@@ -127,8 +128,11 @@ function createSender(invoke, { ordered = false, scoped = false } = {}) {
     }
     // Sent after earlier requests, so it takes a copy.
     const payload = !inWorker ? (raw ? data : toPlain(data, true)) : args ? stringifyArgs(data) : runBackgroundJob('stringify', { value: data })
+    if (ordered) pendingOrdered++
     const sent = Promise.all([ordered ? previous : null, payload]).then(([, value]) => ({ response: send(value) }))
-    if (ordered) previous = sent.then(() => {}, () => {})
+    if (ordered) {
+      previous = sent.then(() => { pendingOrdered-- }, () => { pendingOrdered-- })
+    }
     return sent.then(({ response }) => response).catch(throwDatastoreError)
   }
   /** Resolves once every request made so far has been sent. */
@@ -350,6 +354,15 @@ const feedCache = installDatastoreProxy({
 
 const channelIndex = installDatastoreProxy({}, datastoreApi.channelIndex, createSender((...args) => window.ftElectron.dbChannelIndex(...args)))
 
+const accountRatings = installDatastoreProxy({
+  /**
+   * Changes of other windows. Call after the first `find`, which contains the
+   * changes before it.
+   * @param {(event: number, data: any) => void} listener
+   */
+  onChange: listener => window.ftElectron.handleSyncAccountRatings(listener),
+}, datastoreApi.accountRatings, createSender((...args) => window.ftElectron.dbAccountRatings(...args)))
+
 // Subscription cache requests reach the main process in the order they were
 // made, so a deletion cannot be undone by a write made before it.
 let subscriptionCacheRequests = Promise.resolve()
@@ -451,6 +464,7 @@ export {
   SubscriptionCache as subscriptionCache,
   feedCache,
   channelIndex,
+  accountRatings,
   compactAllDatastores,
   backupLibrary,
 }

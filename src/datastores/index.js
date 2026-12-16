@@ -52,14 +52,14 @@ if (process.env.IS_ELECTRON_MAIN) {
       ...DATASTORE_OPTIONS[name],
       // The notice about older versions' changes points to the profile folder.
       backupDirectory: userDataPath,
-      createDriver,
+      createDriver: (filename, backupDirectory) => createDriver(filename, backupDirectory, name),
       onLegacyChanges: change => legacyChangeListeners.forEach(listener => listener({ name, ...change })),
       onLegacyImported: imported => legacyImportListeners.forEach(listener => listener({ name, ...imported })),
     })
   }
   createNewDatastore = (name, kind) => createDesktopDatastore(join(userDataPath, `${name}.sqlite`), null, {
     ...DATASTORE_OPTIONS[kind],
-    createDriver,
+    createDriver: (filename, backupDirectory) => createDriver(filename, backupDirectory, kind),
   })
 } else {
   const { createBrowserDatastore, preinspectBrowserDatastores } = require('./sqliteBrowser.js')
@@ -97,6 +97,8 @@ export const feedCache = createDatastore('feed-cache')
 export const channelIndex = createNewDatastore('channel-index', 'channel-index')
 // The sync server snapshot, see syncSnapshotStore.js
 export const syncSnapshot = createNewDatastore('sync-snapshot', 'sync-snapshot')
+// The ratings of the YouTube account, see src/accountRatings.js
+export const accountRatings = createNewDatastore('account-ratings', 'account-ratings')
 
 const profileStores = new Map()
 

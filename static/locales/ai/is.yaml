@@ -62,6 +62,7 @@ Unload Multiple Tabs Confirmation:
   Unload Tabs: Losa {count} flipa úr minni | Losa {count} flipa úr minni
 Tabs Unloaded To Free Memory: '{count} flipi sem þú hefur ekki notað nýlega var losaður úr minni | {count} flipar sem þú hefur ekki notað nýlega voru losaðir úr minni'
 Resize Tab Bar: Breyta stærð flipastiku
+Resize Panel: Breyta stærð spjalds
 Find in page: Finna á síðu
 Previous match: Fyrri samsvörun
 Next match: Næsta samsvörun
@@ -329,7 +330,6 @@ Subscriptions:
     Platform Description: Fylgdu rásum á {platform} til að sjá það sem þær hlaða upp í flipanum Vettvangar í áskriftunum þínum. Finndu rásir með leitinni eða bættu þeim við með slóð síðunnar þeirra. Efni þeirra er spilað með yt-dlp.
     Add Channel: Bæta við rás
     Search Or Paste Channel: Leitaðu eða límdu inn slóð rásar
-    Invalid Channel: Sláðu inn slóð á rásarsíðu á Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion eða media.ccc.de.
     Channel Not Found: Engin rás er á þessari slóð.
     Channel Already Followed: Þú fylgir þessari rás nú þegar.
     Channel Could Not Be Loaded: Ekki tókst að hlaða rásinni.
@@ -495,7 +495,8 @@ Settings:
     Keep Playlists: "Halda spilunarlistum"
     Remove Playlists: "Fjarlægja úr þessu tæki"
     Keep Playlists Failed: "Ekki tókst að halda spilunarlistunum: {error}"
-    Rate Videos: "Líka við og líka ekki við myndskeið og færslur"
+    Show Ratings From YouTube: "Sýna það sem þú hefur líkað við og ekki líkað við á YouTube"
+    Ratings Notice: "Þegar slökkt er á þessu birtist aðeins það sem þú líkar við og líkar ekki við í OpenTubeX, ekki það sem þú gerðir í öðrum YouTube-forritum."
     Sync Subscriptions: "Samstilla áskriftir við YouTube"
     Sync Playlists: "Samstilla spilunarlista við YouTube"
     Sync Now: "Samstilla núna"
@@ -565,13 +566,13 @@ Settings:
     Profile Selector Touch Hint: Þú getur einnig haldið fingri á tákni notandasniðsins til að skipta um snið
     Profile Selector Remote Hint: Þú getur einnig ýtt lengi á tákn notandasniðsins til að skipta um snið
   Categories:
-    General Description: Tungumál, ræsing, flipar og þýðingar
+    General Description: Ræsing, flipar, tilkynningar og tungumál
     Appearance: Útlit
     Appearance Description: Þema, framsetning, leiðsögn og myndskeiðalistar
     Content appearance: Myndbandalistar og smámyndir
     Layout: Framsetning
-    Playback Description: "Gæði, biðminni, stýringar spilara, skjátextar og stillingar fyrir hverja rás"
-    Subscriptions Description: Endurnýjun strauma, tilkynningar um ný myndskeið og RSS-straumar
+    Playback Description: "Gæði, biðminni, stýringar, bendingar, skoðunarhamir og skjátextar"
+    Subscriptions Description: Endurnýjun strauma, aðrar veitur, RSS-straumar og stillingar fyrir hverja rás
     Downloads Description: Niðurhalsmappa, sniðmát, sjálfvirkt niðurhal og smámyndir
     Focus: Einbeiting
     Focus Description: Falið efni, áhorfstakmörk, áminningar og foreldrastýringar
@@ -586,7 +587,11 @@ Settings:
     Advanced Description: "Bakendar, ytri verkfæri, milliþjónn og greining"
     Alternative providers: Veitur myndbanda og lýsigagna
     Providers: Veitur
-    System: Kerfi
+    Troubleshooting: Úrræðaleit
+    Behavior: Hegðun
+    Controls: Stýringar
+    Viewing: Áhorf
+    Feeds: Straumar
   Highlight Changed Settings: Auðkenna stillingar sem víkja frá sjálfgefnum gildum
   Reset Setting to Default: Endurstilla á sjálfgefið gildi
   Performance Impact:
@@ -723,6 +728,15 @@ Settings:
       Choose Language: Veldu tungumál
       Description: Texti á tungumáli forritsins er þegar undanskilinn. Bættu við öðrum tungumálum sem þú getur lesið. Óþýddur myndbandstexti og sjálfvirk talsetning nota einnig þennan lista.
       Remove Language: Þýða texta á {language} aftur
+      Enable Live Chat Translations: "Virkja þýðingar á spjalli í beinni"
+      Auto-translate Live Chat: "Þýða spjall í beinni sjálfkrafa"
+      Translation Service: "Þýðingaþjónusta"
+      YouTube: "YouTube"
+      On This Device: "Á þessu tæki"
+      Device Description: "Þýðir án þess að senda texta neitt, með tungumálalíkönum frá Mozilla. Líkan hvers tungumáls er sótt frá {host} í fyrsta skipti sem þú þýðir það tungumál."
+      Language Models: "Sótt tungumálalíkön"
+      No Language Models: "Engin enn"
+      Delete Language Model: "Eyða tungumálalíkaninu {source} → {target}"
     Avoid translation:
       Avoid translation: Kjósa óþýddan myndbandstexta
       Disabled: Óvirkt
@@ -791,10 +805,13 @@ Settings:
     Ignore System Haptics Setting: Hunsa kerfisstillingu snertisvörunar
     Share Menu Playlist: Spilunarlisti fyrir samnýtt myndskeið
     Sections:
-      Startup and Tabs: Ræsing og flipar
       Language and Region: Tungumál og svæði
       System: Kerfi
       Browsing: Vafur
+      Startup: Ræsing
+      System Notifications: Kerfistilkynningar
+      In-App Notifications: Tilkynningar í forritinu
+      Notify About: Um hvað á að tilkynna
     Content Language:
       Content Language: Tungumál efnis
       App Language: Tungumál forritsins
@@ -824,7 +841,6 @@ Settings:
       Interface: "Viðmót"
       Side Bar and Header: "Hliðarstika og haus"
       Tabs: "Flipar"
-      Player: "Spilari"
       Scrolling: "Skrun"
       Notifications: "Tilkynningar"
     Only Show Important Notifications: Sýna aðeins mikilvægar tilkynningar
@@ -1260,6 +1276,10 @@ Settings:
     Video Quality: Myndgæði
     Subtitles Enabled: Skjátextar virkir
     Volume: Hljóðstyrkur
+    Sections:
+      Playback Per Channel: Spilun eftir rásum
+      Feeds Per Channel: Straumar eftir rásum
+      Feeds Per Channel Description: Veldu fyrir hverja rás sem þú ert áskrifandi að hvaða upphleðslur hennar birtast í straumunum þínum og um hverjar þú færð tilkynningu.
   Download Settings:
     Download Settings: Niðurhal
     Enable Downloads: Virkja niðurhal
@@ -1711,6 +1731,7 @@ Settings:
     Select Takeout data: "Veldu gögnin sem á að flytja inn"
     Import selected data: "Flytja inn valin gögn"
     No supported Takeout data: "Engin studd YouTube-gögn fundust í þessari ZIP-skrá."
+    Unsupported ZIP compression: "Þessi ZIP-skrá notar þjöppunaraðferð sem OpenTubeX getur ekki lesið. Flyttu inn upprunalegu skrána eða pakkaðu henni aftur með venjulegri ZIP-þjöppun."
     Data And Storage: Gögn og geymsla
     Profile Directory: Mappa notandasniðs
     Open Profile Directory: Opna möppu notandasniðs
@@ -1990,7 +2011,7 @@ Settings:
     Unlocking: Aflæsi…
   No Settings Found: Engar stillingar fundust
   Interface Customizer:
-    Customize Interface: "Sérsníða viðmót"
+    Customize Player: "Sérsníða spilara"
     Preview: "Forskoðun"
     Desktop: "Tölva"
     Mobile: "Farsími"
@@ -2011,6 +2032,7 @@ Settings:
   Highlight Changed Settings Label: Breytt
   Subscription Tabs:
     Title: "Áskriftaflipar"
+    Customize: "Sérsníða áskriftaflipa"
     Hint: "Breyttu röð flipanna á síðunni Áskriftir. Faldir flipar halda sæti sínu þar til þú birtir þá aftur."
     Hidden: "(falið)"
   Profile Setting: "Aðeins notað af {profile}. Veldu til að nota sameiginlega gildið í staðinn."
@@ -2032,7 +2054,6 @@ Settings:
   Advanced Options: "Ítarlegri valkostir"
   Related Settings: "Tengdar stillingar"
   Turn Off Elsewhere: "Slökktu á „{setting}“ í flokknum {location} til að breyta þessu."
-  Turn On Elsewhere: "Kveiktu á „{setting}“ í flokknum {location} til að breyta þessu."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "auglýsingar, kostendur, sleppa kostun, kynningar, lokakaflar, sjálfskynning"
@@ -2094,6 +2115,7 @@ Settings:
       Enable Sync: "önnur tæki, sími, tölva"
     Data Settings:
       Export backup: "flytja í nýtt tæki, vista gögn, öryggisafrit"
+  Turn On Above: Kveiktu á „{setting}“ hér fyrir ofan til að breyta þessu.
 Tutorial:
   Skip: Sleppa
   Next: Næsta
@@ -2625,6 +2647,15 @@ Video:
   Hide Video: Fela myndskeið
   Unhide Video: Birta myndskeið
   Up Next Filters Hide All: Síurnar þínar fela öll ráðlögð myndskeið.
+  Stream Together:
+    Title: "Streymt saman"
+    Live With: "Í beinni með"
+    More Channels: "+{count}"
+    Total Viewers: "{count} horfir samtals | {count} horfa samtals"
+  Translate Chat Automatically: "Þýða skilaboð sjálfkrafa"
+  Translate Chat Message: "Þýða skilaboð"
+  Show Original Chat Message: "Sýna upprunaleg skilaboð"
+  Translating Chat Message: "Þýði skilaboð"
 Playlist:
   Jump to Current Video: "Fara í núverandi myndskeið"
   Sort Loading Progress: "Hleð myndskeiðum til röðunar: {loaded} af {total}"
@@ -2892,10 +2923,10 @@ Description:
   Music: Tónlist
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "Athugasemdir sem þú birtir hér eru vaktaðar sjálfkrafa fyrir svör, svo lengi sem kveikt er á tilkynningum um svör í stillingum athugasemda."
+    Watch Posted Comments: "Athugasemdir sem þú birtir hér eru vaktaðar sjálfkrafa fyrir svör, svo lengi sem kveikt er á tilkynningum um svör í tilkynningastillingum."
     Add to YouTube Watch History: "Bætir myndskeiðum sem þú spilar við áhorfsferilinn þinn á YouTube, svo meðmæli læri af þeim, nema ferillinn sé í bið á YouTube."
     YouTube Watch History: "Hvort YouTube vistar myndskeiðin sem þú horfir á með þessari rás, á öllum tækjum. Ef slökkt er á þessu er gert hlé á áhorfsferlinum á YouTube."
-    Rate Videos: "Sýnir hnappa til að líka við og líka ekki við myndskeið og færslur. Til að sýna einkunnina þína er hvert myndskeið sem þú opnar flett upp á YouTube með reikningnum þínum, svo YouTube veit hvaða myndskeið þú opnar, jafnvel þegar þeim er ekki bætt við áhorfsferilinn þinn. Einkunnum færslna er ekki flett upp, svo aðeins þær sem þú gefur hér birtast."
+    Show Ratings From YouTube: "Það sem þú líkar við og líkar ekki við hér birtist alltaf. Þetta sýnir líka það sem þú gerðir annars staðar, á myndskeiðum, athugasemdum og nýjustu færslum rásar. Til að finna það er myndskeiðum, athugasemdum og færslum sem þú opnar flett upp á YouTube með reikningnum þínum, svo YouTube veit hvað þú opnar, jafnvel þegar því er ekki bætt við áhorfsferilinn þinn. Ekki er hægt að fletta upp atkvæðum í könnunum og því sem þú líkaðir við í eldri færslum."
     Sync Subscriptions: "Samstillir „Allar rásir“ og YouTube-áskriftirnar þínar, í báðar áttir. Ef þú segir upp áskrift á YouTube er rásin fjarlægð úr öllum notkunarsniðum."
     Sync Playlists: "YouTube-spilunarlistarnir þínir, „Horfa síðar“ og „Myndskeið sem mér líkar“ birtast í „Spilunarlistarnir þínir“, og breytingar sem þú gerir á þeim hér eru einnig gerðar á YouTube. Þeir eru ekki samstilltir við önnur tæki þín og eru ekki teknir með þegar þú flytur út alla spilunarlista eða tekur afrit af gögnunum þínum. Þegar þú slekkur á þessu eða skráir þig út geturðu haldið þeim á þessu tæki sem venjulegum spilunarlistum. Þeir verða áfram á YouTube hvort sem er."
     Play With Account: "Reynir strax aftur með reikningnum þínum við myndskeið sem YouTube lokar á án innskráningar, t.d. aldurstakmörkuð myndskeið. YouTube sér þá að þú spilar þau."
@@ -3259,6 +3290,7 @@ Downloads:
     Moving Files: 'Færi skrár…'
     Saving: 'Vista í niðurhalsmöppuna…'
     Fixing File: 'Laga miðlaskrána…'
+    Time Left: '{time} eftir'
   Log:
     Show: 'Sýna yt-dlp-annál'
     Title: 'yt-dlp-annáll'
@@ -3315,9 +3347,19 @@ Channels:
   Last Upload: Síðasta upphleðsla {time}
   Inactive Channels: Óvirkar rásir
   Inactive Notification: '{period} án upphleðslu: {count} rás í áskrift | {period} án upphleðslu: {count} rásir í áskrift'
+  Last Upload Unknown: Síðasta upphleðsla óþekkt
+  Refresh Failed: Uppfærsla mistókst
+  List View: Listasýn
+  Grid View: Reitasýn
+  Channel Column: Rás
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Hætta áskrift að {count} rás? | Hætta áskrift að {count} rásum?
+  Selected Channels Hidden: '{count} þeirra er ekki sýnd með núverandi leit, síu eða hópi. | {count} þeirra eru ekki sýndar með núverandi leit, síu eða hópi.'
+  Unsubscribed From Channels: Hætt í áskrift að {count} rás | Hætt í áskrift að {count} rásum
   Sort By:
     Last Upload Newest: Síðasta upphleðsla (nýjast)
     Last Upload Oldest: Síðasta upphleðsla (elst)
+    Recently Added: Nýlega bætt við
 Theme Discovery:
   Discover Themes: "Finna þemu"
   Refresh: "Endurhlaða"
@@ -3428,6 +3470,10 @@ Search Bar:
   Use Suggestion: Nota tillögu
   Video Link: "Myndskeið: {title}"
   Channel Link: "Rás: {title}"
+  Open in New Tabs: Opna í nýjum flipum
+  Videos Added to Queue: '{count} myndskeiði bætt í biðröð | {count} myndskeiðum bætt í biðröð'
+  Videos Failed to Load: 'Ekki tókst að hlaða {count} myndskeiði og því var sleppt | Ekki tókst að hlaða {count} myndskeiðum og þeim var sleppt'
+  Opened Videos in Background Tabs: '{count} myndskeið opnað í bakgrunnsflipa | {count} myndskeið opnuð í bakgrunnsflipum'
 
 Native Permissions:
   Local Network Denied: "Leyfi fyrir nálæg tæki var hafnað."
@@ -3512,6 +3558,8 @@ Subscription Groups:
   Show Channels in All: Sýna rásir í Allt
   Show Channels in All Description: Þegar slökkt er á þessu eru rásir sem tilheyra aðeins þessum hópi faldar í áskriftarstraumnum Allt.
   All Hidden From All: Allar rásir í núverandi sniði eru faldar í straumnum Allt.
+  Ungrouped: Án hóps
+  No Ungrouped Channels: Allar rásir í núverandi sniði eru í hópi.
 Yattee Server:
   API Error (Click to copy): Villa í Yattee-netþjóni (smella til að afrita)
   Unsupported page: Þessi síða er ekki tiltæk með Yattee-netþjóninum. Kveiktu á „{fallbackSetting}“ til að sækja hana með staðværa API-kerfisviðmótinu.
@@ -3533,6 +3581,7 @@ Download for Apple Silicon: 'Sækja fyrir Apple silicon'
 x64 Build on Windows on Arm: 'Þú notar x64-útgáfuna á Windows-tölvu með Arm-örgjörva, svo forritið keyrir hægar. Settu frekar upp Arm64-útgáfuna.'
 Download for Arm64: 'Sækja fyrir Arm64'
 Outdated WebView: 'Android System WebView {version} er of gamalt fyrir OpenTubeX, svo hlutar forritsins gætu litið út fyrir að vera bilaðir eða ekki virkað. Uppfærðu Android System WebView í útgáfu {minimum} eða nýrri, eða veldu nýrri WebView-útfærslu í forritunarvalkostum.'
+Update WebView: Uppfæra
 Digital Wellbeing:
   Watch time limit almost reached: "{duration} eftir af daglegu hámarki áhorfstíma"
   Shorts limit almost reached: "{duration} eftir af daglegu hámarki Shorts-myndbanda"
@@ -3647,6 +3696,11 @@ Incognito Tab: Huliðsflipi
 Text Translation:
   Translating, please wait: Þýði, bíddu aðeins
   Translation failed: Ekki tókst að þýða
+  Downloading Language Model: "Sæki tungumálalíkanið {source} → {target} ({size}) frá {host}"
+  Language Not Available On Device: "Ekki er hægt að þýða texta á {language} á þessu tæki"
+  Unknown Language: "Tungumál þessa texta er óþekkt"
+  Already In Language: "Þessi skilaboð eru þegar á {language}"
+  Browser Not Allowed To Download: "Mozilla leyfir aðeins Firefox og Safari að sækja tungumálalíkön sín. Opnaðu vefforritið í öðrum hvorum til að þýða í tækinu."
 Invidious:
   Errors:
     Not configured: Ekkert Invidious-tilvik er stillt. Veldu eitt í Stillingar → Ítarlegt.
@@ -3797,6 +3851,11 @@ Twitch Chat:
     Anonymous Gifter: "Nafnlaus áhorfandi"
     Timed Out: "{name} fékk tímabundið bann í {duration}."
     Banned: "{name} fékk bann."
+    Gift Upgrade: "{name} heldur áfram með gjafaáskriftina frá {gifter}."
+    Anonymous Gift Upgrade: "{name} heldur áfram með gjafaáskriftina frá nafnlausum áhorfanda."
+    Prime Upgrade: "{name} uppfærði Prime-áskriftina sína í þrep {tier}."
+    Paying Forward: "{name} gefur gjafaáskrift áfram til samfélagsins."
+    Paying Forward To: "{name} gefur gjafaáskrift áfram til {recipient}."
   First Message: "Fyrstu skilaboð"
   Highlighted Message: "Auðkennd skilaboð"
   Redeemed Reward: "Innleysti {reward}"
@@ -3817,6 +3876,33 @@ Twitch Chat:
   Color Changed: "Nafnið þitt er nú í litnum {color}."
   Color Failed: "Ekki tókst að breyta lit nafnsins þíns: {error}"
   Characters Left: "{count} stafur eftir | {count} stafir eftir"
+  Chat Notices:
+    Followers Only: "Þetta spjall er aðeins fyrir fylgjendur. Fylgdu {channel} til að spjalla."
+    Followers Only Followed: "Til að spjalla hér þarftu að hafa fylgt {channel} nógu lengi (lágmark: {duration})."
+    Subscribers Only: "Þetta spjall er aðeins fyrir áskrifendur. Gerstu áskrifandi að {channel} til að spjalla."
+    Emote Only: "Í þessu spjalli eru aðeins tjáningartákn leyfð, svo skilaboðin þín mega aðeins innihalda tjáningartákn."
+    Slow Mode: "Þetta spjall er í hægum ham. Tími þar til þú getur sent næstu skilaboð: {duration}."
+    Unique Only: "Þetta spjall leyfir aðeins einstök skilaboð og þín hafa verið send áður."
+    Duplicate: "Skilaboðin þín voru ekki send því þau eru eins og þau sem þú sendir fyrir innan við 30 sekúndum."
+    Rate Limited: "Skilaboðin þín voru ekki send því þú sendir skilaboð of hratt."
+    Timed Out: "Þú ert í tímabundnu banni. Tími eftir: {duration}."
+    Banned: "Þú ert í banni á spjalli {channel}."
+    Channel Suspended: "Þessi rás er ekki til eða hefur verið lokuð."
+    Verified Email: "Þetta spjall krefst staðfests netfangs. Þú getur staðfest þitt í öryggisstillingum Twitch."
+    Verified Phone: "Þetta spjall krefst staðfests símanúmers. Þú getur staðfest þitt í öryggisstillingum Twitch."
+    Held: "Umsjónarmenn eru að fara yfir skilaboðin þín, svo þau hafa ekki enn verið send."
+    Rejected: "Skilaboðin þín voru ekki send vegna umsjónarstillinga rásarinnar."
+    Not In Good Standing: "Skilaboðin þín voru ekki send því aðgangurinn þinn er ekki í góðri stöðu á þessari rás."
+    No Permission: "Þú hefur ekki heimild til að gera þetta."
+    Bad Characters: "Skilaboðin þín voru ekki send því þau innihalda stafi sem Twitch getur ekki unnið úr."
+    Unknown Command: "Twitch þekkir ekki þessa skipun."
+  Translate Your Messages: "Þýða skilaboðin þín"
+  Stop Translating Your Messages: "Hætta að þýða skilaboðin þín"
+  Translate Into: "Þýða á"
+  Sends As: "Verður sent:"
+  Translation Preview Hint: "Skilaboðin þín eru send á þessu tungumáli."
+  Translation Failed: "Skilaboðin þín voru ekki send því ekki tókst að þýða þau: {error}"
+  Translation Preview Hint YouTube: "Senda þýðir skilaboðin þín með YouTube og sýnir þau hér. Ýttu aftur á Senda til að senda þau."
 Emote Picker:
   Emotes: Tjáknmyndir
   Search Emotes: Leita í tjáknmyndum

@@ -28,6 +28,7 @@ import { profileSettingsOf } from '../profileSettings.js'
 import { SHARED_ONLY_SETTINGS } from '../settingTraits.js'
 import { applySyncServerUserAgent } from '../syncServerUserAgent'
 import { applyYouTubeUserAgent } from '../youTubeUserAgent'
+import { TRANSLATION_ATTACHMENTS_HOST, TRANSLATION_DOWNLOAD_USER_AGENT } from '../translationDownloads'
 import * as baseHandlers from '../datastores/handlers/base'
 import { liveReminders, profileDatastorePrefix, waitForDatastores } from '../datastores'
 import { createImageCacheHandler, ImageCache } from './ImageCache'
@@ -200,6 +201,8 @@ function runApp() {
 
   const devServerPort = process.env.OPENTUBEX_DEV_SERVER_PORT ?? '9080'
   const ROOT_APP_URL = process.env.NODE_ENV === 'development' ? `http://localhost:${devServerPort}` : 'app://bundle/index.html'
+  // URL leaves custom schemes such as app: without an origin.
+  const ROOT_APP_ORIGIN = process.env.NODE_ENV === 'development' ? `http://localhost:${devServerPort}` : 'app://bundle'
 
   let backendPreference = settingDefault('backendPreference')
   let backendFallback = settingDefault('backendFallback')
@@ -863,16 +866,31 @@ function runApp() {
         const openDeepLinksInNewWindow = await readSetting('openDeepLinksInNewWindow')
         // Launching the app again without a URL is not a deep link
         if (!openDeepLinksInNewWindow || !newStartupUrl) {
-          // Just focus the main window (instead of starting a new instance)
-          if (!mainWindow.isVisible() || mainWindow.isMinimized()) {
-            if (tray.isHidden(mainWindow)) {
-              tray.showWindow(mainWindow)
-            } else {
-              mainWindow.restore()
+          let targetWindow = mainWindow
+          if (!newStartupUrl) {
+            // Minimized windows count as visible, so they're excluded here.
+            const isOnScreen = window => window.isVisible() && !window.isMinimized()
+            const onScreenWindow = TabManager.getWindows().find(isOnScreen)
+            if (!onScreenWindow) {
+              // Launching the app while no window is on screen brings back the ones
+              // hidden to the tray, like the Dock does, so none of them looks lost.
+              tray.showHiddenWindows()
+            } else if (!isOnScreen(mainWindow)) {
+              // Windows hidden or minimized on purpose stay that way while
+              // another one is on screen
+              targetWindow = onScreenWindow
             }
           }
-          mainWindow.focus()
-          openUrlInWindow(mainWindow, newStartupUrl)
+          // Just focus the main window (instead of starting a new instance)
+          if (!targetWindow.isVisible() || targetWindow.isMinimized()) {
+            if (tray.isHidden(targetWindow)) {
+              tray.showWindow(targetWindow)
+            } else {
+              targetWindow.restore()
+            }
+          }
+          targetWindow.focus()
+          openUrlInWindow(targetWindow, newStartupUrl)
           return
         }
 
@@ -1129,6 +1147,10 @@ function runApp() {
         applyYouTubeUserAgent(url, requestHeaders)
       }
 
+      if (urlObj.hostname === TRANSLATION_ATTACHMENTS_HOST) {
+        requestHeaders['User-Agent'] = TRANSLATION_DOWNLOAD_USER_AGENT
+      }
+
       if (url.startsWith('https://www.youtube.com/youtubei/')) {
         // make InnerTube requests work with the fetch function
         // InnerTube rejects requests if the referer isn't YouTube or empty
@@ -1215,12 +1237,11 @@ function runApp() {
     const httpRequestFilter = { urls: ['https://*/*', 'http://*/*'] }
     session.defaultSession.webRequest.onHeadersReceived(httpRequestFilter, (details, callback) => {
       const { url, responseHeaders } = details
-      const parsedUrl = URL.parse(url)
-      if (responseHeaders && (
+      if (responseHeaders && url.startsWith('https://www.youtube.com/') && (
         url === 'https://www.youtube.com/sw.js_data' ||
         url === 'https://www.youtube.com/iframe_api' ||
         url.startsWith('https://www.youtube.com/watch?') ||
-        (parsedUrl?.origin === 'https://www.youtube.com' && parsedUrl.pathname === '/')
+        URL.parse(url)?.pathname === '/'
       )) {
         delete responseHeaders['set-cookie']
         delete responseHeaders['content-security-policy']
@@ -2378,11 +2399,12 @@ function runApp() {
         // quit during the lookup would otherwise lose their alerts.
         uploadNotifier.settle(),
         session.defaultSession.clearCache(),
+        // The app's own file system keeps the translation models it downloaded.
+        session.defaultSession.clearData({ dataTypes: ['fileSystems'], excludeOrigins: [ROOT_APP_ORIGIN] }),
         session.defaultSession.clearStorageData({
           storages: [
             'appcache',
             'cookies',
-            'filesystem',
             'indexdb',
             'shadercache',
             'websql',

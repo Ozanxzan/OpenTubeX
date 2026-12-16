@@ -62,6 +62,7 @@ Unload Multiple Tabs Confirmation:
   Unload Tabs: 卸載 {count} 個分頁
 Tabs Unloaded To Free Memory: 為釋放記憶體，已卸載 {count} 個最近未使用的分頁
 Resize Tab Bar: 調整分頁列大小
+Resize Panel: 調整面板大小
 Find in page: 在頁面中尋找
 Previous match: 上一個相符項目
 Next match: 下一個相符項目
@@ -329,7 +330,6 @@ Subscriptions:
     Platform Description: 追隨 {platform} 上的頻道，即可在訂閱內容的「平台」分頁中查看其上傳內容。您可以透過搜尋尋找頻道，或以頻道頁面的網址新增。其媒體會使用 yt-dlp 播放。
     Add Channel: 新增頻道
     Search Or Paste Channel: 搜尋或貼上頻道網址
-    Invalid Channel: 請輸入 Twitch、SoundCloud、PeerTube、Rumble、Odysee、Dailymotion 或 media.ccc.de 上頻道頁面的網址。
     Channel Not Found: 這個網址沒有頻道。
     Channel Already Followed: 您已追隨這個頻道。
     Channel Could Not Be Loaded: 無法載入頻道。
@@ -497,7 +497,8 @@ Settings:
     Keep Playlists: "保留播放清單"
     Remove Playlists: "從這部裝置移除"
     Keep Playlists Failed: "無法保留播放清單：{error}"
-    Rate Videos: "對影片和貼文表示喜歡和不喜歡"
+    Show Ratings From YouTube: "顯示你在 YouTube 上的喜歡和不喜歡"
+    Ratings Notice: "關閉時，只會顯示你在 OpenTubeX 中表示的喜歡和不喜歡，不會顯示其他 YouTube 應用程式中的。"
     Sync Now: "立即同步"
     Synced: "已與 YouTube 同步"
     Sync Failed: "無法與 YouTube 同步：{error}"
@@ -565,13 +566,13 @@ Settings:
     Profile Selector Touch Hint: 您也可以長按個人檔案圖示來切換個人檔案
     Profile Selector Remote Hint: 您也可以長按個人檔案圖示來切換個人檔案
   Categories:
-    General Description: 語言、啟動、分頁與翻譯
+    General Description: 啟動、分頁、通知與語言
     Appearance: 外觀
     Appearance Description: 主題、版面配置、導覽與影片清單
     Content appearance: 影片清單與縮圖
     Layout: 版面配置
-    Playback Description: "畫質、緩衝、播放器控制項、字幕與各頻道設定"
-    Subscriptions Description: 動態消息重新整理、新影片通知與 RSS 訂閱源
+    Playback Description: "畫質、緩衝、控制項、手勢、觀看模式與字幕"
+    Subscriptions Description: 動態消息重新整理、其他平台、RSS 摘要與各頻道設定
     Downloads Description: 下載資料夾、範本、自動下載與縮圖
     Focus: 專注
     Focus Description: 隱藏的內容、觀看限制、提醒與家長控制
@@ -586,7 +587,11 @@ Settings:
     Advanced Description: "後端、外部工具、代理伺服器與診斷"
     Alternative providers: 影片與中繼資料提供者
     Providers: 提供者
-    System: 系統
+    Troubleshooting: 疑難排解
+    Behavior: 行為
+    Controls: 控制項
+    Viewing: 觀看
+    Feeds: 動態消息
   Highlight Changed Settings: 標示與預設值不同的設定
   Reset Setting to Default: 將此設定重設為預設值
   Performance Impact:
@@ -723,6 +728,15 @@ Settings:
       Choose Language: 選擇語言
       Description: 系統已排除使用應用程式語言的文字。請加入其他您看得懂的語言。未翻譯的影片文字與自動配音也會使用這份清單。
       Remove Language: 恢復翻譯 {language} 的文字
+      Enable Live Chat Translations: "啟用直播聊天室翻譯"
+      Auto-translate Live Chat: "自動翻譯直播聊天室"
+      Translation Service: "翻譯服務"
+      YouTube: "YouTube"
+      On This Device: "在這部裝置上"
+      Device Description: "使用 Mozilla 的語言模型翻譯，不會將文字傳送到任何地方。首次翻譯某種語言時，會從 {host} 下載該語言的模型。"
+      Language Models: "已下載的語言模型"
+      No Language Models: "尚無"
+      Delete Language Model: "刪除{source}到{target}的語言模型"
     Avoid translation:
       Avoid translation: 優先顯示未翻譯的影片文字
       Disabled: 停用
@@ -791,10 +805,13 @@ Settings:
     Ignore System Haptics Setting: 忽略系統觸覺設定
     Share Menu Playlist: 用於分享影片的播放清單
     Sections:
-      Startup and Tabs: 啟動與分頁
       Language and Region: 語言與地區
       System: 系統
       Browsing: 瀏覽
+      Startup: 啟動
+      System Notifications: 系統通知
+      In-App Notifications: 應用程式內通知
+      Notify About: 通知內容
     Content Language:
       Content Language: 內容語言
       App Language: 應用程式語言
@@ -824,7 +841,6 @@ Settings:
       Interface: "介面"
       Side Bar and Header: "側邊欄和標題列"
       Tabs: "分頁"
-      Player: "播放器"
       Scrolling: "捲動"
       Notifications: "通知"
     Only Show Important Notifications: 僅顯示重要通知
@@ -1258,6 +1274,10 @@ Settings:
     Video Quality: 影片畫質
     Subtitles Enabled: 字幕已啟用
     Volume: 音量
+    Sections:
+      Playback Per Channel: 各頻道的播放
+      Feeds Per Channel: 各頻道的動態消息
+      Feeds Per Channel Description: 為每個已訂閱的頻道選擇哪些上傳要顯示在動態消息中，哪些要通知你。
   Download Settings:
     Download Settings: 下載
     Enable Downloads: 啟用下載
@@ -1709,6 +1729,7 @@ Settings:
     Select Takeout data: "選取要匯入的資料"
     Import selected data: "匯入所選資料"
     No supported Takeout data: "此 ZIP 中找不到支援的 YouTube 資料。"
+    Unsupported ZIP compression: "此 ZIP 檔案使用了 OpenTubeX 無法讀取的壓縮方式。請匯入原始檔案，或使用標準 ZIP 壓縮重新封裝。"
     Data And Storage: 資料與儲存空間
     Profile Directory: 設定檔資料夾
     Open Profile Directory: 開啟設定檔資料夾
@@ -1984,7 +2005,7 @@ Settings:
     Unlocking: 正在解鎖…
   No Settings Found: 找不到設定
   Interface Customizer:
-    Customize Interface: "自訂介面"
+    Customize Player: "自訂播放器"
     Preview: "預覽"
     Desktop: "桌面"
     Mobile: "行動裝置"
@@ -2005,6 +2026,7 @@ Settings:
   Highlight Changed Settings Label: 已變更
   Subscription Tabs:
     Title: "訂閱分頁"
+    Customize: "自訂訂閱分頁"
     Hint: "變更「訂閱」頁面上分頁的順序。隱藏的分頁會保留其位置，以便再次顯示。"
     Hidden: "（已隱藏）"
   Profile Setting: "僅 {profile} 使用。選取以改用共用值。"
@@ -2026,7 +2048,6 @@ Settings:
   Advanced Options: "進階選項"
   Related Settings: "相關設定"
   Turn Off Elsewhere: "在{location}中關閉「{setting}」即可變更此項目。"
-  Turn On Elsewhere: "在{location}中開啟「{setting}」即可變更此項目。"
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "廣告, 贊助, 跳過贊助, 片頭, 片尾, 自我宣傳, 業配"
@@ -2088,6 +2109,7 @@ Settings:
       Enable Sync: "其他裝置, 手機, 電腦"
     Data Settings:
       Export backup: "移轉到新裝置, 換機, 儲存資料, 備份"
+  Turn On Above: 在上方開啟「{setting}」即可變更此項目。
 Tutorial:
   Skip: 略過
   Next: 下一步
@@ -2612,6 +2634,15 @@ Video:
   Hide Video: 隱藏影片
   Unhide Video: 顯示影片
   Up Next Filters Hide All: 你的篩選條件隱藏了所有推薦影片。
+  Stream Together:
+    Title: "一起直播"
+    Live With: "同場直播"
+    More Channels: "+{count}"
+    Total Viewers: "共 {count} 人觀看"
+  Translate Chat Automatically: "自動翻譯訊息"
+  Translate Chat Message: "翻譯訊息"
+  Show Original Chat Message: "顯示原始訊息"
+  Translating Chat Message: "正在翻譯訊息"
 Playlist:
   Jump to Current Video: "跳至目前影片"
   Sort Loading Progress: "正在載入要排序的影片：{loaded}/{total}"
@@ -2879,12 +2910,12 @@ Description:
   Music: 音樂
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "只要在留言設定中開啟回覆通知，你在這裡發布的留言就會自動追蹤回覆。"
+    Watch Posted Comments: "只要在通知設定中開啟回覆通知，你在這裡發布的留言就會自動追蹤回覆。"
     Sync Subscriptions: "雙向同步「所有頻道」和您的 YouTube 訂閱。在 YouTube 上取消訂閱會將頻道從所有設定檔中移除。"
     Sync Playlists: "您的 YouTube 播放清單、「稍後觀看」和「喜歡的影片」會顯示在「您的播放清單」中，您在這裡對它們所做的變更也會套用到 YouTube。它們不會同步到您的其他裝置，在您匯出所有播放清單或備份資料時也不會包含在內。關閉此選項或登出時，您可以將它們以一般播放清單的形式保留在這部裝置上。無論如何，它們都會保留在 YouTube 上。"
     Add to YouTube Watch History: "將您播放的影片加入您的 YouTube 觀看紀錄，讓推薦內容從中學習，除非您已在 YouTube 上暫停觀看紀錄。"
     YouTube Watch History: "YouTube 是否在所有裝置上儲存您使用此頻道觀看的影片。關閉此選項會暫停 YouTube 上的觀看紀錄。"
-    Rate Videos: "在影片和貼文上顯示喜歡和不喜歡按鈕。為了顯示你的評價，你開啟的每部影片都會用你的帳戶在 YouTube 上查詢，因此即使影片沒有加入觀看記錄，YouTube 也會知道你開啟了哪些影片。貼文的評價不會被查詢，因此只會顯示你在這裡做出的評價。"
+    Show Ratings From YouTube: "你在這裡表示的喜歡和不喜歡一律會顯示。此選項也會顯示你在其他地方對影片、留言和頻道最新貼文表示的喜歡和不喜歡。為了找到它們，你開啟的影片、留言和貼文都會用你的帳戶在 YouTube 上查詢，因此即使沒有加入觀看記錄，YouTube 也會知道你開啟了什麼。你在投票中的選擇和對較舊貼文表示的喜歡無法查詢。"
     Play With Account: "對於 YouTube 在未登入時封鎖的影片（例如有年齡限制的影片），立即使用你的帳戶重試。YouTube 會因此得知你播放了它們。"
   General Settings:
     Translate Automatically: "每次翻譯都會向 YouTube 傳送一個請求。自動翻譯會傳送多得多的請求，使 YouTube 更有可能暫時限制來自你的網路連線的請求。"
@@ -3246,6 +3277,7 @@ Downloads:
     Moving Files: '正在移動檔案…'
     Saving: '正在儲存到下載資料夾…'
     Fixing File: '正在修復媒體檔案…'
+    Time Left: '剩餘 {time}'
   Log:
     Show: '顯示 yt-dlp 記錄'
     Title: 'yt-dlp 記錄'
@@ -3302,9 +3334,19 @@ Channels:
   Last Upload: 最後上傳 {time}
   Inactive Channels: 不活躍的頻道
   Inactive Notification: '{count} 個已訂閱的頻道已有 {period}未上傳任何內容'
+  Last Upload Unknown: 最後上傳時間不明
+  Refresh Failed: 重新整理失敗
+  List View: 清單檢視
+  Grid View: 格狀檢視
+  Channel Column: 頻道
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: 要取消訂閱 {count} 個頻道嗎？
+  Selected Channels Hidden: 其中 {count} 個在目前的搜尋、篩選條件或群組下不會顯示。
+  Unsubscribed From Channels: 已取消訂閱 {count} 個頻道
   Sort By:
     Last Upload Newest: 最後上傳（最新）
     Last Upload Oldest: 最後上傳（最舊）
+    Recently Added: 最近新增
 Theme Discovery:
   Discover Themes: "探索佈景主題"
   Refresh: "重新整理"
@@ -3415,6 +3457,10 @@ Search Bar:
   Use Suggestion: 使用建議
   Video Link: "影片：{title}"
   Channel Link: "頻道：{title}"
+  Open in New Tabs: 在新分頁中開啟
+  Videos Added to Queue: '已將 {count} 部影片加入佇列'
+  Videos Failed to Load: '{count} 部影片無法載入，已略過'
+  Opened Videos in Background Tabs: '已在背景分頁中開啟 {count} 部影片'
 
 Native Permissions:
   Local Network Denied: "附近裝置權限已遭拒絕。"
@@ -3499,6 +3545,8 @@ Subscription Groups:
   Show Channels in All: 在「全部」中顯示頻道
   Show Channels in All Description: 停用後，僅屬於此群組的頻道將不會顯示在「全部」訂閱動態中。
   All Hidden From All: 目前設定檔中的所有頻道皆已從「全部」動態中隱藏。
+  Ungrouped: 未分組
+  No Ungrouped Channels: 目前設定檔中的每個頻道都已在群組中。
 Yattee Server:
   API Error (Click to copy): Yattee 伺服器錯誤（點擊複製）
   Unsupported page: 使用 Yattee 伺服器時無法開啟此頁面。請開啟「{fallbackSetting}」以透過本機 API 載入。
@@ -3520,6 +3568,7 @@ Download for Apple Silicon: '下載 Apple 晶片版本'
 x64 Build on Windows on Arm: '你正在搭載 Arm 處理器的 Windows 電腦上使用 x64 版本，因此 App 執行速度較慢。請改為安裝 Arm64 版本。'
 Download for Arm64: '下載 Arm64 版本'
 Outdated WebView: 'Android System WebView {version} 對 OpenTubeX 而言太舊，應用程式的部分內容可能顯示異常或無法運作。請將 Android System WebView 更新至 {minimum} 或更新版本，或在開發人員選項中選擇較新的 WebView 實作。'
+Update WebView: 更新
 Digital Wellbeing:
   Watch time limit almost reached: "距離每日觀看時間上限還剩 {duration}"
   Shorts limit almost reached: "距離每日 Shorts 上限還剩 {duration}"
@@ -3634,6 +3683,11 @@ Incognito Tab: 無痕分頁
 Text Translation:
   Translating, please wait: 正在翻譯，請稍候
   Translation failed: 翻譯失敗
+  Downloading Language Model: "正在從 {host} 下載{source}到{target}的語言模型（{size}）"
+  Language Not Available On Device: "無法在這部裝置上翻譯{language}"
+  Unknown Language: "無法辨識這段文字的語言"
+  Already In Language: "這則訊息已經是{language}"
+  Browser Not Allowed To Download: "Mozilla 只允許 Firefox 與 Safari 下載其語言模型。請在其中一個瀏覽器中開啟網頁應用程式，以便在裝置上翻譯。"
 Invidious:
   Errors:
     Not configured: 尚未設定 Invidious 執行個體。請在「設定 → 進階」中選擇一個。
@@ -3784,6 +3838,11 @@ Twitch Chat:
     Anonymous Gifter: '一位匿名觀眾'
     Timed Out: '{name} 已被禁言 {duration}。'
     Banned: '{name} 已被封鎖。'
+    Gift Upgrade: "{name} 正在延續從 {gifter} 獲得的贈送訂閱。"
+    Anonymous Gift Upgrade: "{name} 正在延續從匿名觀眾獲得的贈送訂閱。"
+    Prime Upgrade: "{name} 已將 Prime 訂閱升級為第 {tier} 層。"
+    Paying Forward: "{name} 正在將贈送訂閱傳遞給社群。"
+    Paying Forward To: "{name} 正在將贈送訂閱傳遞給 {recipient}。"
   First Message: '第一則訊息'
   Highlighted Message: '醒目訊息'
   Redeemed Reward: '已兌換 {reward}'
@@ -3804,6 +3863,33 @@ Twitch Chat:
   Color Changed: '你的名稱顏色現在是 {color}。'
   Color Failed: '無法變更你的名稱顏色：{error}'
   Characters Left: '還剩 {count} 個字元'
+  Chat Notices:
+    Followers Only: "此聊天室僅限追隨者。追隨 {channel} 即可聊天。"
+    Followers Only Followed: "你必須追隨 {channel} 至少 {duration} 才能在此聊天。"
+    Subscribers Only: "此聊天室僅限訂閱者。訂閱 {channel} 即可聊天。"
+    Emote Only: "此聊天室處於僅限表情符號模式，你的訊息只能包含表情符號。"
+    Slow Mode: "此聊天室處於慢速模式。你可以在 {duration} 後傳送下一則訊息。"
+    Unique Only: "此聊天室只允許不重複的訊息，而你的訊息先前已傳送過。"
+    Duplicate: "你的訊息未傳送，因為它與你不到 30 秒前傳送的訊息相同。"
+    Rate Limited: "你的訊息未傳送，因為你傳送訊息的速度太快。"
+    Timed Out: "你還會被禁言 {duration}。"
+    Banned: "你已被 {channel} 的聊天室封鎖。"
+    Channel Suspended: "此頻道不存在或已被停權。"
+    Verified Email: "此聊天室需要已驗證的電子郵件地址。你可以在 Twitch 安全性設定中進行驗證。"
+    Verified Phone: "此聊天室需要已驗證的手機號碼。你可以在 Twitch 安全性設定中進行驗證。"
+    Held: "管理員正在審核你的訊息，因此尚未傳送。"
+    Rejected: "由於頻道的管理設定，你的訊息未傳送。"
+    Not In Good Standing: "你的訊息未傳送，因為你的帳號在此頻道中的狀態不佳。"
+    No Permission: "你沒有執行此操作的權限。"
+    Bad Characters: "你的訊息未傳送，因為其中包含 Twitch 無法處理的字元。"
+    Unknown Command: "Twitch 無法辨識此指令。"
+  Translate Your Messages: "翻譯你的訊息"
+  Stop Translating Your Messages: "停止翻譯你的訊息"
+  Translate Into: "翻譯成"
+  Sends As: "將傳送："
+  Translation Preview Hint: "你的訊息會以這個語言傳送。"
+  Translation Failed: "由於無法翻譯，你的訊息未傳送：{error}"
+  Translation Preview Hint YouTube: "「傳送」會用 YouTube 翻譯你的訊息並顯示在這裡。再按一次「傳送」即可送出。"
 Emote Picker:
   Emotes: 表情符號
   Search Emotes: 搜尋表情符號

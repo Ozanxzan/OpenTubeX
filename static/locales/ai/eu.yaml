@@ -62,6 +62,7 @@ Unload Multiple Tabs Confirmation:
   Unload Tabs: Kendu {count} fitxa memoriatik
 Tabs Unloaded To Free Memory: Memoria askatzeko, azkenaldian erabili ez duzun fitxa {count} memoriatik kendu da | Memoria askatzeko, azkenaldian erabili ez dituzun {count} fitxa memoriatik kendu dira
 Resize Tab Bar: Aldatu fitxa-barraren tamaina
+Resize Panel: Aldatu panelaren tamaina
 Find in page: Bilatu orrian
 Previous match: Aurreko bat-etortzea
 Next match: Hurrengo bat-etortzea
@@ -329,7 +330,6 @@ Subscriptions:
     Platform Description: Jarraitu {platform} plataformako kanalei, haien igoerak zure harpidetzetako Plataformak fitxan ikusteko. Bilatu kanalak bilaketarekin, edo gehitu haien orriaren helbidearekin. Haien multimedia yt-dlp bidez erreproduzitzen da.
     Add Channel: Gehitu kanala
     Search Or Paste Channel: Bilatu edo itsatsi kanal baten helbidea
-    Invalid Channel: Idatzi Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion edo media.ccc.de plataformako kanal-orri baten helbidea.
     Channel Not Found: Ez dago kanalik helbide honetan.
     Channel Already Followed: Dagoeneko jarraitzen diozu kanal honi.
     Channel Could Not Be Loaded: Ezin izan da kanala kargatu.
@@ -495,7 +495,8 @@ Settings:
     Keep Playlists: "Mantendu zerrendak"
     Remove Playlists: "Kendu gailu honetatik"
     Keep Playlists Failed: "Ezin izan dira mantendu erreprodukzio-zerrendak: {error}"
-    Rate Videos: "Bideoak eta argitalpenak gustuko edo ez gustuko markatu"
+    Show Ratings From YouTube: "Erakutsi YouTuben gustuko eta ez gustuko markatu dituzunak"
+    Ratings Notice: "Desgaituta dagoenean, OpenTubeX-en gustuko edo ez gustuko markatzen duzuna bakarrik erakusten da, ez YouTuberen beste aplikazio batzuetan markatutakoa."
     Sync Subscriptions: "Sinkronizatu harpidetzak YouTube-rekin"
     Sync Playlists: "Sinkronizatu erreprodukzio-zerrendak YouTube-rekin"
     Sync Now: "Sinkronizatu orain"
@@ -565,13 +566,13 @@ Settings:
     Profile Selector Touch Hint: Profil batetik bestera aldatzeko, profilaren ikonoa sakatuta ere eduki dezakezu
     Profile Selector Remote Hint: Profil batetik bestera aldatzeko, profilaren ikonoa sakatuta ere eduki dezakezu
   Categories:
-    General Description: Hizkuntza, abioa, fitxak eta itzulpena
+    General Description: Abioa, fitxak, jakinarazpenak eta hizkuntza
     Appearance: Itxura
     Appearance Description: Gaia, diseinua, nabigazioa eta bideo-zerrendak
     Content appearance: Bideo-zerrendak eta koadro txikiak
     Layout: Diseinua
-    Playback Description: "Kalitatea, bufferra, erreproduzitzailearen kontrolak, azpitituluak eta kanal bakoitzeko ezarpenak"
-    Subscriptions Description: Jarioen freskatzea, bideo berrien jakinarazpenak eta RSS jarioak
+    Playback Description: "Kalitatea, bufferra, kontrolak, keinuak, ikuspegi moduak eta azpitituluak"
+    Subscriptions Description: Jarioen freskatzea, beste plataforma batzuk, RSS jarioak eta kanal bakoitzeko ezarpenak
     Downloads Description: Deskargen karpeta, txantiloiak, deskarga automatikoak eta miniaturak
     Focus: Kontzentrazioa
     Focus Description: Ezkutatutako edukia, ikusteko mugak, gogorarazpenak eta gurasoen kontrola
@@ -586,7 +587,11 @@ Settings:
     Advanced Description: "Backendak, kanpoko tresnak, proxya eta diagnostikoa"
     Alternative providers: Bideoen eta metadatuen hornitzaileak
     Providers: Hornitzaileak
-    System: Sistema
+    Troubleshooting: Arazoak konpontzea
+    Behavior: Portaera
+    Controls: Kontrolak
+    Viewing: Ikuspegia
+    Feeds: Jarioak
   Highlight Changed Settings: Nabarmendu lehenetsitako balioetatik aldatutako ezarpenak
   Reset Setting to Default: Berrezarri ezarpen honen balio lehenetsia
   Performance Impact:
@@ -723,6 +728,15 @@ Settings:
       Choose Language: Aukeratu hizkuntza
       Description: Aplikazioaren hizkuntzako testua baztertuta dago dagoeneko. Gehitu irakur ditzakezun gainerako hizkuntzak. Itzuli gabeko bideo-testuak eta bikoizketa automatikoek ere zerrenda hau erabiltzen dute.
       Remove Language: Itzuli berriro {language} hizkuntzako testua
+      Enable Live Chat Translations: "Gaitu zuzeneko txataren itzulpena"
+      Auto-translate Live Chat: "Itzuli zuzeneko txata automatikoki"
+      Translation Service: "Itzulpen-zerbitzua"
+      YouTube: "YouTube"
+      On This Device: "Gailu honetan"
+      Device Description: "Testua inora bidali gabe itzultzen du, Mozillaren hizkuntza-ereduak erabiliz. Hizkuntza bakoitzaren eredua {host} gunetik deskargatzen da hizkuntza hori lehen aldiz itzultzen duzunean."
+      Language Models: "Deskargatutako hizkuntza-ereduak"
+      No Language Models: "Bat ere ez oraindik"
+      Delete Language Model: "Ezabatu {source} → {target} hizkuntza-eredua"
     Avoid translation:
       Avoid translation: Hobetsi itzuli gabeko bideo-testua
       Disabled: Desgaituta
@@ -791,10 +805,13 @@ Settings:
     Ignore System Haptics Setting: Ez ikusi egin sistemaren ezarpen haptikoari
     Share Menu Playlist: Partekatutako bideoetarako erreprodukzio-zerrenda
     Sections:
-      Startup and Tabs: Abioa eta fitxak
       Language and Region: Hizkuntza eta eskualdea
       System: Sistema
       Browsing: Nabigazioa
+      Startup: Abioa
+      System Notifications: Sistemaren jakinarazpenak
+      In-App Notifications: Aplikazioko jakinarazpenak
+      Notify About: Zeri buruz jakinarazi
     Content Language:
       Content Language: Edukiaren hizkuntza
       App Language: Aplikazioaren hizkuntza
@@ -824,7 +841,6 @@ Settings:
       Interface: "Interfazea"
       Side Bar and Header: "Alboko barra eta goiburua"
       Tabs: "Fitxak"
-      Player: "Erreproduzigailua"
       Scrolling: "Korritzea"
       Notifications: "Jakinarazpenak"
     Only Show Important Notifications: Erakutsi jakinarazpen garrantzitsuak soilik
@@ -1258,6 +1274,10 @@ Settings:
     Video Quality: Bideo-kalitatea
     Subtitles Enabled: Azpitituluak gaituta
     Volume: Bolumena
+    Sections:
+      Playback Per Channel: Kanal bakoitzeko erreprodukzioa
+      Feeds Per Channel: Kanal bakoitzeko jarioak
+      Feeds Per Channel Description: Aukeratu harpidetutako kanal bakoitzerako zein igoera agertzen diren zure jarioetan eta zeinek jakinarazten dizuten.
   Download Settings:
     Download Settings: Deskargak
     Enable Downloads: Gaitu deskargak
@@ -1709,6 +1729,7 @@ Settings:
     Select Takeout data: "Hautatu inportatu beharreko datuak"
     Import selected data: "Inportatu hautatutako datuak"
     No supported Takeout data: "Ez da aurkitu onartutako YouTube daturik ZIP honetan."
+    Unsupported ZIP compression: "ZIP fitxategi honek OpenTubeX-ek irakurri ezin duen konpresio-metodo bat erabiltzen du. Inportatu jatorrizko fitxategia, edo paketatu berriro ZIP konpresio estandarrarekin."
     Data And Storage: Datuak eta biltegiratzea
     Profile Directory: Profilaren direktorioa
     Open Profile Directory: Ireki profilaren direktorioa
@@ -1984,7 +2005,7 @@ Settings:
     Unlocking: Desblokeatzen…
   No Settings Found: Ez da ezarpenik aurkitu
   Interface Customizer:
-    Customize Interface: "Pertsonalizatu interfazea"
+    Customize Player: "Pertsonalizatu erreproduzigailua"
     Preview: "Aurrebista"
     Desktop: "Mahaigaina"
     Mobile: "Mugikorra"
@@ -2005,6 +2026,7 @@ Settings:
   Highlight Changed Settings Label: Aldatuak
   Subscription Tabs:
     Title: "Harpidetzen fitxak"
+    Customize: "Pertsonalizatu harpidetzen fitxak"
     Hint: "Aldatu Harpidetzak orriko fitxen ordena. Ezkutatutako fitxek beren lekua gordetzen dute berriro erakusten dituzunerako."
     Hidden: "(ezkutatuta)"
   Profile Setting: "{profile} profilak bakarrik erabiltzen du. Hautatu balio partekatua erabiltzeko."
@@ -2026,7 +2048,6 @@ Settings:
   Advanced Options: "Aukera aurreratuak"
   Related Settings: "Erlazionatutako ezarpenak"
   Turn Off Elsewhere: "Hau aldatzeko, desaktibatu «{setting}» {location} atalean."
-  Turn On Elsewhere: "Hau aldatzeko, aktibatu «{setting}» {location} atalean."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "iragarkiak, publizitatea, babesleak, saltatu babesleak, sarrerak, amaierak, autopromozioa"
@@ -2088,6 +2109,7 @@ Settings:
       Enable Sync: "beste gailuak, telefonoa, mugikorra, ordenagailua"
     Data Settings:
       Export backup: "gailu berrira eraman, babeskopia, gorde datuak"
+  Turn On Above: Hau aldatzeko, aktibatu goiko «{setting}».
 Tutorial:
   Skip: Saltatu
   Next: Hurrengoa
@@ -2619,6 +2641,15 @@ Video:
   Hide Video: Ezkutatu bideoa
   Unhide Video: Erakutsi bideoa
   Up Next Filters Hide All: Zure iragazkiek gomendatutako bideo guztiak ezkutatzen dituzte.
+  Stream Together:
+    Title: "Transmisio bateratua"
+    Live With: "Zuzenean hauekin"
+    More Channels: "+{count}"
+    Total Viewers: "1 ikusle guztira | {count} ikusle guztira"
+  Translate Chat Automatically: "Itzuli mezuak automatikoki"
+  Translate Chat Message: "Itzuli mezua"
+  Show Original Chat Message: "Erakutsi jatorrizko mezua"
+  Translating Chat Message: "Mezua itzultzen"
 Playlist:
   Jump to Current Video: "Joan uneko bideora"
   Sort Loading Progress: "Ordenatzeko bideoak kargatzen: {loaded}/{total}"
@@ -2886,10 +2917,10 @@ Description:
   Music: Musika
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "Hemen argitaratzen dituzun iruzkinen erantzunak automatikoki jarraitzen dira, iruzkinen ezarpenetan erantzunen jakinarazpenak aktibatuta dauden bitartean."
+    Watch Posted Comments: "Hemen argitaratzen dituzun iruzkinen erantzunak automatikoki jarraitzen dira, jakinarazpenen ezarpenetan erantzunen jakinarazpenak aktibatuta dauden bitartean."
     Add to YouTube Watch History: "Erreproduzitzen dituzun bideoak zure YouTube-ko ikustaldi-historikora gehitzen ditu, gomendioek haietatik ikas dezaten, historikoa YouTube-n pausatuta ez badago."
     YouTube Watch History: "YouTube-k kanal honekin ikusten dituzun bideoak gordetzen dituen ala ez, gailu guztietan. Hau desaktibatzean, YouTube-ko ikustaldi-historikoa pausatu egiten da."
-    Rate Videos: "Bideoetan eta argitalpenetan gustuko dut eta ez dut gustuko botoiak erakusten ditu. Zure balorazioa erakusteko, irekitzen duzun bideo bakoitza zure kontuarekin bilatzen da YouTuben, beraz YouTubek badaki zein bideo irekitzen dituzun, ikusitakoen historian gehitzen ez badira ere. Argitalpenen balorazioak ez dira bilatzen, beraz hemen ematen dituzunak bakarrik erakusten dira."
+    Show Ratings From YouTube: "Hemen gustuko edo ez gustuko markatzen duzuna beti erakusten da. Honek beste leku batzuetan markatu dituzunak ere erakusten ditu, bideoetan, iruzkinetan eta kanal baten argitalpen berrienetan. Horiek aurkitzeko, irekitzen dituzun bideoak, iruzkinak eta argitalpenak zure kontuarekin bilatzen dira YouTuben, beraz YouTubek badaki zer irekitzen duzun, ikusitakoen historian gehitzen ez bada ere. Ezin dira bilatu inkestetako botoak eta argitalpen zaharragoetako gustuko markak."
     Sync Subscriptions: "«Kanal guztiak» eta zure YouTube harpidetzak sinkronizatuta mantentzen ditu, bi norabideetan. YouTube-n harpidetza kentzeak kanala profil guztietatik kentzen du."
     Sync Playlists: "Zure YouTube-ko erreprodukzio-zerrendak, «Ikusi geroago» eta «Gustuko bideoak» «Zure erreprodukzio-zerrendak» atalean agertzen dira, eta hemen haietan egiten dituzun aldaketak YouTube-n ere egiten dira. Ez dira zure beste gailuekin sinkronizatzen, eta ez dira sartzen erreprodukzio-zerrenda guztiak esportatzen dituzunean edo zure datuen babeskopia egiten duzunean. Hau desaktibatzean edo saioa amaitzean, gailu honetan erreprodukzio-zerrenda arrunt gisa mantendu ditzakezu. Edonola ere, YouTube-n jarraitzen dute."
     Play With Account: "YouTube-k saioa hasi gabe blokeatzen dituen bideoak, adibidez adin-murrizketa dutenak, berehala kargatzen ditu berriro zure kontuarekin. Orduan, YouTube-k ikusten du erreproduzitzen dituzula."
@@ -3253,6 +3284,7 @@ Downloads:
     Moving Files: 'Fitxategiak mugitzen…'
     Saving: 'Deskarga-karpetan gordetzen…'
     Fixing File: 'Multimedia-fitxategia konpontzen…'
+    Time Left: '{time} falta dira'
   Log:
     Show: 'Erakutsi yt-dlp erregistroa'
     Title: 'yt-dlp erregistroa'
@@ -3309,9 +3341,19 @@ Channels:
   Last Upload: Azken igoera {time}
   Inactive Channels: Kanal inaktiboak
   Inactive Notification: '{period} igoerarik gabe: harpidetutako kanal 1 | {period} igoerarik gabe: harpidetutako {count} kanal'
+  Last Upload Unknown: Azken igoera ezezaguna
+  Refresh Failed: Freskatzeak huts egin du
+  List View: Zerrenda-ikuspegia
+  Grid View: Sareta-ikuspegia
+  Channel Column: Kanala
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Kanal baten harpidetza kendu? | {count} kanalen harpidetza kendu?
+  Selected Channels Hidden: Horietako bat ez da ikusten uneko bilaketarekin, iragazkiarekin edo taldearekin. | Horietako {count} ez dira ikusten uneko bilaketarekin, iragazkiarekin edo taldearekin.
+  Unsubscribed From Channels: Kanal baten harpidetza kendu da | {count} kanalen harpidetza kendu da
   Sort By:
     Last Upload Newest: Azken igoera (berriena)
     Last Upload Oldest: Azken igoera (zaharrena)
+    Recently Added: Duela gutxi gehituak
 Theme Discovery:
   Discover Themes: "Aurkitu gaiak"
   Refresh: "Freskatu"
@@ -3422,6 +3464,10 @@ Search Bar:
   Use Suggestion: Erabili iradokizuna
   Video Link: "Bideoa: {title}"
   Channel Link: "Kanala: {title}"
+  Open in New Tabs: Ireki fitxa berrietan
+  Videos Added to Queue: 'Bideo {count} ilarara gehitu da | {count} bideo ilarara gehitu dira'
+  Videos Failed to Load: 'Ezin izan da bideo {count} kargatu eta kanpoan utzi da | Ezin izan dira {count} bideo kargatu eta kanpoan utzi dira'
+  Opened Videos in Background Tabs: 'Bideo {count} atzeko planoko fitxa batean ireki da | {count} bideo atzeko planoko fitxetan ireki dira'
 
 Native Permissions:
   Local Network Denied: "Inguruko gailuetarako baimena ukatu da."
@@ -3506,6 +3552,8 @@ Subscription Groups:
   Show Channels in All: Erakutsi kanalak Guztiak atalean
   Show Channels in All Description: Desgaituta dagoenean, talde honetan soilik dauden kanalak Guztiak harpidetzen jarioko bistatik ezkutatzen dira.
   All Hidden From All: Uneko profileko kanal guztiak Guztiak jarioko bistatik ezkutatuta daude.
+  Ungrouped: Talderik gabe
+  No Ungrouped Channels: Uneko profileko kanal guztiak talde batean daude.
 Yattee Server:
   API Error (Click to copy): Yattee zerbitzariak huts egin du (klikatu kopiatzeko)
   Unsupported page: Orri hau ez dago erabilgarri Yattee zerbitzariarekin. Gaitu «{fallbackSetting}» tokiko APIarekin kargatzeko.
@@ -3527,6 +3575,7 @@ Download for Apple Silicon: 'Deskargatu Apple siliconentzat'
 x64 Build on Windows on Arm: 'x64 bertsioa erabiltzen ari zara Arm prozesadorea duen Windows ordenagailu batean, eta horregatik aplikazioa motelago dabil. Instalatu Arm64 bertsioa.'
 Download for Arm64: 'Deskargatu Arm64rentzat'
 Outdated WebView: 'Android System WebView {version} zaharregia da OpenTubeX-entzat, eta, beraz, aplikazioaren zati batzuk hondatuta ikus daitezke edo ez dute funtzionatuko. Eguneratu Android System WebView {minimum} bertsiora edo berriago batera, edo aukeratu WebView inplementazio berriago bat Garatzaileentzako aukeretan.'
+Update WebView: Eguneratu
 Digital Wellbeing:
   Watch time limit almost reached: "{duration} geratzen zaizu eguneko ikusteko denbora-mugara iristeko"
   Shorts limit almost reached: "{duration} geratzen zaizu eguneko Shorts bideoen mugara iristeko"
@@ -3641,6 +3690,11 @@ Incognito Tab: Ezkutuko fitxa
 Text Translation:
   Translating, please wait: Itzultzen; itxaron
   Translation failed: Ezin izan da itzuli
+  Downloading Language Model: "{source} → {target} hizkuntza-eredua ({size}) deskargatzen {host} gunetik"
+  Language Not Available On Device: "Ezin da {language} hizkuntza gailu honetan itzuli"
+  Unknown Language: "Testu honen hizkuntza ezezaguna da"
+  Already In Language: "Mezu hau {language} hizkuntzan dago dagoeneko"
+  Browser Not Allowed To Download: "Mozillak Firefoxi eta Safariri soilik uzten die bere hizkuntza-ereduak deskargatzen. Ireki web-aplikazioa haietako batean gailuan itzultzeko."
 Invidious:
   Errors:
     Not configured: Ez dago Invidious instantziarik konfiguratuta. Hautatu bat Ezarpenak → Aurreratua atalean.
@@ -3791,6 +3845,11 @@ Twitch Chat:
     Anonymous Gifter: 'Ikusle anonimo bat'
     Timed Out: '{name} aldi baterako kanporatu dute ({duration}).'
     Banned: '{name} debekatu dute.'
+    Gift Upgrade: "{name} erabiltzaileak {gifter} erabiltzaileak oparitu zion harpidetzarekin jarraitzen du."
+    Anonymous Gift Upgrade: "{name} erabiltzaileak ikusle anonimo batek oparitu zion harpidetzarekin jarraitzen du."
+    Prime Upgrade: "{name} erabiltzaileak bere Prime harpidetza {tier}. mailara igo du."
+    Paying Forward: "{name} erabiltzaileak jasotako oparia itzultzen du, komunitateari harpidetza bat oparituz."
+    Paying Forward To: "{name} erabiltzaileak jasotako oparia itzultzen du, {recipient} erabiltzaileari harpidetza bat oparituz."
   First Message: 'Lehen mezua'
   Highlighted Message: 'Nabarmendutako mezua'
   Redeemed Reward: '{reward} trukatu du'
@@ -3811,6 +3870,33 @@ Twitch Chat:
   Color Changed: 'Zure izenaren kolorea {color} da orain.'
   Color Failed: 'Ezin izan da zure izenaren kolorea aldatu: {error}'
   Characters Left: '{count} karaktere geratzen da | {count} karaktere geratzen dira'
+  Chat Notices:
+    Followers Only: "Txat hau jarraitzaileentzat soilik da. Jarraitu {channel} txateatzeko."
+    Followers Only Followed: "Hemen txateatzeko, {channel} jarraitzen gutxienez {duration} eman behar duzu."
+    Subscribers Only: "Txat hau harpidedunentzat soilik da. Harpidetu {channel} kanalera txateatzeko."
+    Emote Only: "Txat hau emote soileko moduan dago, beraz zure mezuek emoteak soilik izan ditzakete."
+    Slow Mode: "Txat hau modu motelean dago. Hurrengo mezua bidaltzeko {duration} itxaron behar duzu."
+    Unique Only: "Txat honek mezu bakarrak soilik onartzen ditu, eta zurea lehenago bidali da."
+    Duplicate: "Zure mezua ez da bidali, duela 30 segundo baino gutxiago bidali zenuenaren berdina delako."
+    Rate Limited: "Zure mezua ez da bidali, mezuak azkarregi bidaltzen ari zarelako."
+    Timed Out: "Aldi baterako kanporatuta zaude. Falta den denbora: {duration}."
+    Banned: "{channel} kanalaren txatetik debekatuta zaude."
+    Channel Suspended: "Kanal hau ez da existitzen edo etenda dago."
+    Verified Email: "Txat honek egiaztatutako helbide elektronikoa behar du. Zurea Twitch-eko segurtasun-ezarpenetan egiazta dezakezu."
+    Verified Phone: "Txat honek egiaztatutako telefono-zenbakia behar du. Zurea Twitch-eko segurtasun-ezarpenetan egiazta dezakezu."
+    Held: "Moderatzaileak zure mezua berrikusten ari dira, beraz oraindik ez da bidali."
+    Rejected: "Zure mezua ez da bidali kanalaren moderazio-ezarpenengatik."
+    Not In Good Standing: "Zure mezua ez da bidali, zure kontuak ez duelako egoera onik kanal honetan."
+    No Permission: "Ez duzu hori egiteko baimenik."
+    Bad Characters: "Zure mezua ez da bidali, Twitch-ek prozesatu ezin dituen karaktereak dituelako."
+    Unknown Command: "Twitch-ek ez du komando hau ezagutzen."
+  Translate Your Messages: "Itzuli zure mezuak"
+  Stop Translating Your Messages: "Utzi zure mezuak itzultzeari"
+  Translate Into: "Itzuli hizkuntza honetara"
+  Sends As: "Bidaliko da:"
+  Translation Preview Hint: "Zure mezuak hizkuntza honetan bidaltzen dira."
+  Translation Failed: "Zure mezua ez da bidali, ezin izan delako itzuli: {error}"
+  Translation Preview Hint YouTube: "Bidali botoiak zure mezua YouTube-rekin itzultzen du eta hemen erakusten du. Sakatu berriro Bidali hura bidaltzeko."
 Emote Picker:
   Emotes: Emoteak
   Search Emotes: Bilatu emoteak

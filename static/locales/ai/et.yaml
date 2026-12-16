@@ -10,6 +10,7 @@ Confirmations:
   Settings Hint: Selle kinnituse saab uuesti sisse lülitada jaotises Seaded → Üldine → Küsi kinnitust enne…
 Tabs Unloaded To Free Memory: Mälu vabastamiseks laaditi välja {count} vahekaart, mida te pole hiljuti kasutanud | Mälu vabastamiseks laaditi välja {count} vahekaarti, mida te pole hiljuti kasutanud
 Resize Tab Bar: Muuda vahekaardiriba suurust
+Resize Panel: Muuda paneeli suurust
 Global:
   Ambient Mode: Ümbrusrežiim
   Loading More: Laaditakse juurde
@@ -28,16 +29,6 @@ Stats:
   Combined watch time: "Ühendatud vaatamisaeg"
   Replacement changed: "Vaatamisaeg muutus. Sulge eelvaade ja ava see uuesti, et vaadata uusi summasid."
   Replacement success: "Seadmete statistika ühendatud"
-  All devices: Kõik seadmed
-  Stats: Statistika
-  Watch time summary: Vaatamisaja kokkuvõte
-  Today: Täna
-  This week: Sel nädalal
-  Total watch time: Vaatamisaeg kokku
-  Daily average: Päevane keskmine
-  So far today: Täna seni
-  Since: Alates {day}
-  All recorded time: Kogu salvestatud aeg
   Per calendar day: Kalendripäeva kohta
   Day by day: Päevade kaupa
   Highest: 'Pikim: {duration}'
@@ -142,7 +133,6 @@ Home Page:
   Move section up: Liiguta {section} üles
   Move section down: Liiguta {section} alla
   Section moved: '{section} liigutati kohale {position}/{total}.'
-  Nothing here yet: Siin pole veel midagi
   Empty description: Siin kuvatakse videod, mille vaatamist alustad, kasutatud esitusloendid, allalaadimised ja meeldetuletused.
   All sections hidden: Kõik jaotised on peidetud
   All sections hidden description: Kohanda avalehte, et mõni jaotis uuesti kuvada.
@@ -154,9 +144,6 @@ Subscriptions:
     Summary: "1 kanalit ei õnnestunud värskendada. | {count} kanalit ei õnnestunud värskendada."
     Toast: "Mõnda tellitud kanalit ei õnnestunud värskendada. Klõpsa nende vaatamiseks."
     Retry Channel: "Proovi uuesti: {channel}"
-    Retry All: "Proovi kõiki uuesti"
-    Show All: "Näita kõiki"
-    Show Fewer: "Näita vähem"
     Hide Channel: "Peida kanali {channel} vead"
     Channel Hidden: "Kanali {channel} vead on peidetud. Saad need kanali tellimuse seadetes uuesti kuvada. Klõpsa tagasivõtmiseks."
   Cache Load Error: Salvestatud tellimuste vooge ei õnnestunud laadida.
@@ -259,7 +246,6 @@ Subscriptions:
     Platform Description: Jälgi kanaleid platvormil {platform}, et näha nende üleslaadimisi oma tellimuste vahekaardil Platvormid. Leia kanaleid otsingu abil või lisa need nende lehe aadressi järgi. Nende meediat esitatakse yt-dlp abil.
     Add Channel: Lisa kanal
     Search Or Paste Channel: Otsi või kleebi kanali aadress
-    Invalid Channel: Sisesta kanalilehe aadress platvormil Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion või media.ccc.de.
     Channel Not Found: Sellel aadressil pole kanalit.
     Channel Already Followed: Sa juba jälgid seda kanalit.
     Channel Could Not Be Loaded: Kanalit ei õnnestunud laadida.
@@ -427,7 +413,8 @@ Settings:
     Keep Playlists: "Jäta esitusloendid alles"
     Remove Playlists: "Eemalda sellest seadmest"
     Keep Playlists Failed: "Esitusloendite allesjätmine nurjus: {error}"
-    Rate Videos: "Videote ja postituste meeldimine ja mittemeeldimine"
+    Show Ratings From YouTube: "Oma YouTube'i meeldimiste ja mittemeeldimiste näitamine"
+    Ratings Notice: "Kui see on väljas, näidatakse ainult meeldimisi ja mittemeeldimisi, mille sa OpenTubeXis annad, mitte teistes YouTube'i rakendustes antuid."
     Sync Now: "Sünkrooni kohe"
     Synced: "YouTube'iga sünkroonitud"
     Sync Failed: "YouTube'iga sünkroonimine nurjus: {error}"
@@ -495,13 +482,13 @@ Settings:
     Profile Selector Touch Hint: Profiili vahetamiseks võib profiiliikoonile ka pikalt vajutada
     Profile Selector Remote Hint: Profiili vahetamiseks võib profiiliikooni ka all hoida
   Categories:
-    General Description: Keel, käivitamine, vahekaardid ja tõlkimine
+    General Description: Käivitamine, vahekaardid, teavitused ja keel
     Appearance: Välimus
     Appearance Description: Teema, paigutus, navigeerimine ja videoloendid
     Content appearance: Videoloendid ja pisipildid
     Layout: Paigutus
-    Playback Description: "Kvaliteet, puhverdamine, pleieri juhtnupud, subtiitrid ja kanalipõhised seaded"
-    Subscriptions Description: Voogude värskendamine, uute videote teavitused ja RSS-vood
+    Playback Description: "Kvaliteet, puhverdamine, juhtnupud, žestid, vaaterežiimid ja subtiitrid"
+    Subscriptions Description: Voogude värskendamine, muud platvormid, RSS-vood ja kanalipõhised seaded
     Downloads Description: Allalaadimiskaust, mallid, automaatsed allalaadimised ja pisipildid
     Focus: Keskendumine
     Focus Description: Peidetud sisu, vaatamispiirangud, meeldetuletused ja vanemlik järelevalve
@@ -516,7 +503,11 @@ Settings:
     Advanced Description: "Taustateenused, välised tööriistad, puhverserver ja diagnostika"
     Alternative providers: Video- ja metaandmete pakkujad
     Providers: Teenusepakkujad
-    System: Süsteem
+    Troubleshooting: Tõrkeotsing
+    Behavior: Käitumine
+    Controls: Juhtnupud
+    Viewing: Vaatamine
+    Feeds: Vood
   Highlight Changed Settings: Tõsta esile vaikeseadetest erinevad seaded
   Reset Setting to Default: Lähtesta see seade vaikeväärtusele
   Performance Impact:
@@ -653,6 +644,15 @@ Settings:
       Choose Language: Vali keel
       Description: Rakenduse keeles tekst on juba välja jäetud. Lisage muud keeled, mida oskate lugeda. Seda loendit kasutavad ka tõlkimata videotekst ja automaatsed dublaažid.
       Remove Language: Tõlgi jälle {language} keeles teksti
+      Enable Live Chat Translations: "Luba otsevestluse tõlkimine"
+      Auto-translate Live Chat: "Tõlgi otsevestlus automaatselt"
+      Translation Service: "Tõlketeenus"
+      YouTube: "YouTube"
+      On This Device: "Selles seadmes"
+      Device Description: "Tõlgib Mozilla keelemudelitega, ilma teksti kuhugi saatmata. Iga keele mudel laaditakse alla aadressilt {host}, kui te seda keelt esimest korda tõlgite."
+      Language Models: "Allalaaditud keelemudelid"
+      No Language Models: "Veel pole ühtegi"
+      Delete Language Model: "Kustuta keelemudel {source} → {target}"
     Avoid translation:
       Avoid translation: Eelista tõlkimata videoteksti
       Disabled: Väljas
@@ -721,10 +721,13 @@ Settings:
     Ignore System Haptics Setting: Eira süsteemi haptika seadet
     Share Menu Playlist: Esitusloend jagatud videote jaoks
     Sections:
-      Startup and Tabs: Käivitamine ja vahekaardid
       Language and Region: Keel ja piirkond
       System: Süsteem
       Browsing: Sirvimine
+      Startup: Käivitamine
+      System Notifications: Süsteemi teavitused
+      In-App Notifications: Rakendusesisesed teavitused
+      Notify About: Millest teavitada
     Content Language:
       Content Language: Sisu keel
       App Language: Rakenduse keel
@@ -754,7 +757,6 @@ Settings:
       Interface: "Liides"
       Side Bar and Header: "Külgriba ja päis"
       Tabs: "Vahekaardid"
-      Player: "Pleier"
       Scrolling: "Kerimine"
       Notifications: "Teavitused"
     Only Show Important Notifications: Kuva ainult olulised teavitused
@@ -1187,6 +1189,10 @@ Settings:
     Video Quality: Video kvaliteet
     Subtitles Enabled: Subtiitrid lubatud
     Volume: Helitugevus
+    Sections:
+      Playback Per Channel: Taasesitus kanalite kaupa
+      Feeds Per Channel: Vood kanalite kaupa
+      Feeds Per Channel Description: Vali iga tellitud kanali puhul, millised selle üleslaadimised sinu voogudes kuvatakse ja millistest sind teavitatakse.
   Download Settings:
     Download Settings: Allalaadimised
     Enable Downloads: Luba allalaadimised
@@ -1638,6 +1644,7 @@ Settings:
     Select Takeout data: "Vali imporditavad andmed"
     Import selected data: "Impordi valitud andmed"
     No supported Takeout data: "Sellest ZIP-failist ei leitud toetatud YouTube’i andmeid."
+    Unsupported ZIP compression: "See ZIP-fail kasutab tihendusmeetodit, mida OpenTubeX ei suuda lugeda. Impordi algne fail või paki see uuesti tavalise ZIP-tihendusega."
     Data And Storage: Andmed ja salvestusruum
     Profile Directory: Profiilikaust
     Open Profile Directory: Ava profiilikaust
@@ -1913,7 +1920,7 @@ Settings:
     Unlocking: Avamine…
   No Settings Found: Seadeid ei leitud
   Interface Customizer:
-    Customize Interface: "Kohanda liidest"
+    Customize Player: "Kohanda pleierit"
     Preview: "Eelvaade"
     Desktop: "Arvuti"
     Mobile: "Mobiil"
@@ -1934,6 +1941,7 @@ Settings:
   Highlight Changed Settings Label: Muudetud
   Subscription Tabs:
     Title: "Tellimuste vahekaardid"
+    Customize: "Kohanda tellimuste vahekaarte"
     Hint: "Muuda vahekaartide järjekorda lehel Tellimused. Peidetud vahekaardid säilitavad oma koha, kui need uuesti kuvad."
     Hidden: "(peidetud)"
   Profile Setting: "Kasutab ainult {profile}. Vali, et kasutada selle asemel ühist väärtust."
@@ -1955,7 +1963,6 @@ Settings:
   Advanced Options: "Täpsemad valikud"
   Related Settings: "Seotud seaded"
   Turn Off Elsewhere: "Selle muutmiseks lülita jaotises {location} välja „{setting}“."
-  Turn On Elsewhere: "Selle muutmiseks lülita jaotises {location} sisse „{setting}“."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "reklaamid, sponsorid, sponsorite vahelejätmine, intro, outro, enesereklaam"
@@ -2017,6 +2024,7 @@ Settings:
       Enable Sync: "teised seadmed, telefon, arvuti"
     Data Settings:
       Export backup: "uude seadmesse kolimine, varukoopia, andmete salvestamine"
+  Turn On Above: Selle muutmiseks lülita ülal sisse „{setting}“.
 Tutorial:
   Skip: Jäta vahele
   Next: Edasi
@@ -2540,6 +2548,15 @@ Video:
   Hide Video: Peida video
   Unhide Video: Näita videot
   Up Next Filters Hide All: Sinu filtrid peidavad kõik soovitatud videod.
+  Stream Together:
+    Title: "Ühisülekanne"
+    Live With: "Otse koos"
+    More Channels: "+{count}"
+    Total Viewers: "Kokku 1 vaataja | Kokku {count} vaatajat"
+  Translate Chat Automatically: "Tõlgi sõnumid automaatselt"
+  Translate Chat Message: "Tõlgi sõnum"
+  Show Original Chat Message: "Näita algset sõnumit"
+  Translating Chat Message: "Sõnumi tõlkimine"
 Playlist:
   Jump to Current Video: "Mine praeguse video juurde"
   Sort Loading Progress: "Sortimiseks videote laadimine: {loaded}/{total}"
@@ -2808,12 +2825,12 @@ Description:
   Music: Muusika
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "Kommentaare, mille siin postitad, jälgitakse automaatselt uute vastuste suhtes, kui vastuste teavitused on kommentaaride seadetes sisse lülitatud."
+    Watch Posted Comments: "Kommentaare, mille siin postitad, jälgitakse automaatselt uute vastuste suhtes, kui vastuste teavitused on teavituste seadetes sisse lülitatud."
     Sync Subscriptions: "Hoiab jaotise „Kõik kanalid“ ja sinu YouTube'i tellimused mõlemas suunas sünkroonis. Tellimuse tühistamine YouTube'is eemaldab kanali kõigist profiilidest."
     Sync Playlists: "Sinu YouTube'i esitusloendid, „Vaata hiljem“ ja „Meeldivad videod“ kuvatakse jaotises „Sinu esitusloendid“ ning neis siin tehtud muudatused tehakse ka YouTube'is. Neid ei sünkroonita sinu teistesse seadmetesse ega kaasata, kui ekspordid kõik esitusloendid või varundad oma andmed. Kui lülitad selle välja või logid välja, saad need sellesse seadmesse tavaliste esitusloenditena alles jätta. Igal juhul jäävad need YouTube'i alles."
     Add to YouTube Watch History: "Lisab esitatud videod sinu YouTube'i vaatamiste ajalukku, et soovitused neist õpiksid, välja arvatud siis, kui ajalugu on YouTube'is peatatud."
     YouTube Watch History: "Kas YouTube salvestab videod, mida sa selle kanaliga vaatad, kõigis seadmetes. Selle väljalülitamine peatab YouTube'is vaatamiste ajaloo."
-    Rate Videos: "Näitab videotel ja postitustel meeldimise ja mittemeeldimise nuppe. Sinu hinnangu näitamiseks otsitakse iga avatud video sinu kontoga YouTube'ist üles, nii et YouTube saab teada, milliseid videoid sa avad, isegi kui neid sinu vaatamisajalukku ei lisata. Postituste hinnanguid ei otsita, seega näidatakse ainult neid, mille sa siin annad."
+    Show Ratings From YouTube: "Siin antud meeldimisi ja mittemeeldimisi näidatakse alati. See näitab ka neid, mille sa andsid mujal, videotel, kommentaaridel ja kanali uusimatel postitustel. Nende leidmiseks otsitakse sinu avatud videod, kommentaarid ja postitused sinu kontoga YouTube'ist üles, nii et YouTube saab teada, mida sa avad, isegi kui seda sinu vaatamisajalukku ei lisata. Hääli küsitlustes ja vanemate postituste meeldimisi ei saa üles otsida."
     Play With Account: "Laadib videod, mida YouTube ilma sisselogimiseta blokeerib, näiteks vanusepiiranguga videod, kohe uuesti sinu kontoga. Siis näeb YouTube, et sa neid esitad."
   General Settings:
     Translate Automatically: "Iga tõlge on päring YouTube'ile. Automaatne tõlkimine saadab neid palju rohkem, mistõttu on tõenäolisem, et YouTube piirab ajutiselt sinu ühenduse päringuid."
@@ -3175,6 +3192,7 @@ Downloads:
     Moving Files: 'Failide teisaldamine…'
     Saving: 'Allalaadimiskausta salvestamine…'
     Fixing File: 'Meediafaili parandamine…'
+    Time Left: 'jäänud {time}'
   Log:
     Show: 'Kuva yt-dlp logi'
     Title: 'yt-dlp logi'
@@ -3231,9 +3249,19 @@ Channels:
   Last Upload: Viimane üleslaadimine {time}
   Inactive Channels: Mitteaktiivsed kanalid
   Inactive Notification: 1 tellitud kanal pole {period} midagi üles laadinud | {count} tellitud kanalit pole {period} midagi üles laadinud
+  Last Upload Unknown: Viimane üleslaadimine teadmata
+  Refresh Failed: Värskendamine ebaõnnestus
+  List View: Loendivaade
+  Grid View: Ruudustikuvaade
+  Channel Column: Kanal
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Kas lõpetada 1 kanali tellimus? | Kas lõpetada {count} kanali tellimus?
+  Selected Channels Hidden: 1 neist pole praeguse otsingu, filtri või rühmaga nähtav. | {count} neist pole praeguse otsingu, filtri või rühmaga nähtavad.
+  Unsubscribed From Channels: 1 kanali tellimus lõpetatud | {count} kanali tellimus lõpetatud
   Sort By:
     Last Upload Newest: Viimane üleslaadimine (uusimad)
     Last Upload Oldest: Viimane üleslaadimine (vanimad)
+    Recently Added: Hiljuti lisatud
 Theme Discovery:
   Discover Themes: "Avasta teemasid"
   Refresh: "Värskenda"
@@ -3421,6 +3449,8 @@ Subscription Groups:
   Show Channels in All: Kuva kanaleid vaates Kõik
   Show Channels in All Description: Kui see on keelatud, peidetakse ainult sellesse gruppi kuuluvad kanalid tellimuste voost Kõik.
   All Hidden From All: Kõik praeguse profiili kanalid on voost Kõik peidetud.
+  Ungrouped: Rühmata
+  No Ungrouped Channels: Iga praeguse profiili kanal kuulub rühma.
 Yattee Server:
   API Error (Click to copy): Yattee serveri viga (kopeerimiseks klõpsi)
   Unsupported page: See leht pole Yattee serveriga saadaval. Lülita sisse „{fallbackSetting}“, et laadida see kohaliku API kaudu.
@@ -3441,6 +3471,7 @@ Intel Build on Apple Silicon: 'Kasutad Apple silicon’iga Macis Inteli versioon
 x64 Build on Windows on Arm: 'Kasutad Arm-protsessoriga Windowsi arvutis x64 versiooni, seega töötab rakendus aeglasemalt. Paigalda selle asemel Arm64 versioon.'
 Download for Arm64: 'Laadi alla Arm64 jaoks'
 Outdated WebView: 'Android System WebView {version} on OpenTubeX jaoks liiga vana, seega võivad rakenduse osad paista katkised või mitte töötada. Värskendage Android System WebView versioonile {minimum} või uuemale või valige arendaja valikutes uuem WebView rakendus.'
+Update WebView: Uuenda
 Digital Wellbeing:
   Watch time limit almost reached: "Sinu päevase vaatamisaja limiidini on jäänud {duration}"
   Shorts limit almost reached: "Sinu päevase Shorts-videote limiidini on jäänud {duration}"
@@ -3553,6 +3584,11 @@ Twitch Page:
 Text Translation:
   Translating, please wait: Tõlkimine, palun oota
   Translation failed: Tõlge nurjus
+  Downloading Language Model: "Keelemudeli {source} → {target} ({size}) allalaadimine aadressilt {host}"
+  Language Not Available On Device: "Selles seadmes ei saa {language} keeles teksti tõlkida"
+  Unknown Language: "Selle teksti keel on teadmata"
+  Already In Language: "See sõnum on juba {language} keeles"
+  Browser Not Allowed To Download: "Mozilla lubab oma keelemudeleid alla laadida ainult Firefoxis ja Safaris. Seadmes tõlkimiseks ava veebirakendus ühes neist."
 Invidious:
   Errors:
     Not configured: Ühtegi Invidious-i eksemplari pole seadistatud. Vali üks jaotises Seaded → Täpsemad.
@@ -3703,6 +3739,11 @@ Twitch Chat:
     Anonymous Gifter: 'Anonüümne vaataja'
     Timed Out: '{name} eemaldati vestlusest ajaks {duration}.'
     Banned: '{name} keelustati.'
+    Gift Upgrade: "{name} jätkab tellimust, mille ta sai kingituseks kasutajalt {gifter}."
+    Anonymous Gift Upgrade: "{name} jätkab tellimust, mille ta sai kingituseks anonüümselt vaatajalt."
+    Prime Upgrade: "{name} uuendas oma Prime'i tellimuse tasemele {tier}."
+    Paying Forward: "{name} annab kingitud tellimuse edasi kogukonnale."
+    Paying Forward To: "{name} annab kingitud tellimuse edasi kasutajale {recipient}."
   First Message: 'Esimene sõnum'
   Highlighted Message: 'Esiletõstetud sõnum'
   Redeemed Reward: 'Lunastas preemia {reward}'
@@ -3723,6 +3764,33 @@ Twitch Chat:
   Color Changed: 'Sinu nime värv on nüüd {color}.'
   Color Failed: 'Nime värvi ei õnnestunud muuta: {error}'
   Characters Left: 'Alles {count} märk | Alles {count} märki'
+  Chat Notices:
+    Followers Only: "See vestlus on ainult jälgijatele. Vestlemiseks jälgi kanalit {channel}."
+    Followers Only Followed: "Siin vestlemiseks pead jälgima kanalit {channel} vähemalt {duration}."
+    Subscribers Only: "See vestlus on ainult tellijatele. Vestlemiseks telli kanal {channel}."
+    Emote Only: "See vestlus on ainult emotikonide režiimis, seega võivad sinu sõnumid sisaldada ainult emotikone."
+    Slow Mode: "See vestlus on aeglases režiimis. Järgmise sõnumi saad saata, kui on möödunud {duration}."
+    Unique Only: "See vestlus lubab ainult unikaalseid sõnumeid ja sinu sõnum on juba varem saadetud."
+    Duplicate: "Sinu sõnumit ei saadetud, sest see on sama mis sõnum, mille saatsid vähem kui 30 sekundit tagasi."
+    Rate Limited: "Sinu sõnumit ei saadetud, sest saadad sõnumeid liiga kiiresti."
+    Timed Out: "Sul on ajutine vestluskeeld veel {duration}."
+    Banned: "Sul on kanali {channel} vestluses keeld."
+    Channel Suspended: "Seda kanalit ei ole olemas või see on peatatud."
+    Verified Email: "See vestlus nõuab kinnitatud e-posti aadressi. Saad oma aadressi kinnitada Twitchi turvaseadetes."
+    Verified Phone: "See vestlus nõuab kinnitatud telefoninumbrit. Saad oma numbri kinnitada Twitchi turvaseadetes."
+    Held: "Moderaatorid vaatavad sinu sõnumi üle, seega pole seda veel saadetud."
+    Rejected: "Sinu sõnumit ei saadetud kanali modereerimisseadete tõttu."
+    Not In Good Standing: "Sinu sõnumit ei saadetud, sest sinu kontol on selles kanalis piirangud."
+    No Permission: "Sul pole selleks õigust."
+    Bad Characters: "Sinu sõnumit ei saadetud, sest see sisaldab märke, mida Twitch ei suuda töödelda."
+    Unknown Command: "Twitch ei tunne seda käsku."
+  Translate Your Messages: "Tõlgi oma sõnumeid"
+  Stop Translating Your Messages: "Lõpeta oma sõnumite tõlkimine"
+  Translate Into: "Tõlgi keelde"
+  Sends As: "Saadetakse:"
+  Translation Preview Hint: "Sinu sõnumid saadetakse selles keeles."
+  Translation Failed: "Sinu sõnumit ei saadetud, sest seda ei õnnestunud tõlkida: {error}"
+  Translation Preview Hint YouTube: "Saada tõlgib sinu sõnumi YouTube'iga ja näitab seda siin. Selle saatmiseks vajuta uuesti Saada."
 Emote Picker:
   Emotes: Emotikonid
   Search Emotes: Otsi emotikone
@@ -3749,3 +3817,8 @@ Restart Confirmation:
   Message: 'Üks allalaadimine on veel pooleli. Kas taaskäivitada OpenTubeX ikkagi? | Pooleliolevaid allalaadimisi: {count}. Kas taaskäivitada OpenTubeX ikkagi?'
 Video Hidden: Video on otsingust ja soovitustest peidetud
 Video Unhidden: Video kuvatakse otsingus ja soovitustes taas
+Search Bar:
+  Open in New Tabs: Ava uutel vahelehtedel
+  Videos Added to Queue: '{count} video lisati järjekorda | {count} videot lisati järjekorda'
+  Videos Failed to Load: '{count} videot ei õnnestunud laadida ja see jäeti välja | {count} videot ei õnnestunud laadida ja need jäeti välja'
+  Opened Videos in Background Tabs: '{count} video avati taustal vahelehel | {count} videot avati taustal vahelehtedel'

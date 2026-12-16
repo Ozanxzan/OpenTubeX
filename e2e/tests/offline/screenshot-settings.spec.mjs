@@ -5,8 +5,9 @@ async function expectValidScrollRange(content) {
     const section = element.querySelector(':scope > .section, :scope > .settingsSearchResults')
     const end = section.getBoundingClientRect().bottom - element.getBoundingClientRect().top + element.scrollTop +
       Number.parseFloat(getComputedStyle(element).paddingBottom)
-    return element.scrollTop - Math.max(0, end - element.clientHeight)
-  })).toBeLessThanOrEqual(1)
+    // Scroll offsets snap to device pixels, so fractional UI Scale can stop up to one short of `end`.
+    return (element.scrollTop - Math.max(0, end - element.clientHeight)) * devicePixelRatio
+  })).toBeLessThanOrEqual(2)
   await content.evaluate(element => { element.scrollTop = element.scrollHeight })
   await expect.poll(() => content.evaluate(element => {
     const section = element.querySelector(':scope > .section, :scope > .settingsSearchResults')
@@ -20,7 +21,7 @@ async function expectValidScrollRange(content) {
     const thumb = handle.getBoundingClientRect()
     const expectedHeight = Math.max(Number.parseFloat(getComputedStyle(handle).minHeight) || 0,
       track.height * element.clientHeight / end)
-    return Math.abs(element.scrollTop - maxScroll) <= 1 &&
+    return Math.abs(element.scrollTop - maxScroll) * devicePixelRatio <= 2 &&
       !scrollbar.classList.contains('os-scrollbar-unusable') &&
       Math.abs(track.bottom - thumb.bottom) <= 1 && Math.abs(thumb.height - expectedHeight) <= 1
   })).toBe(true)
@@ -31,7 +32,7 @@ test.describe('screenshot settings', { tag: '@scale' }, () => {
 
   test('clamps the bottom offset and updates the scrollbar when screenshot settings shorten', async ({ app, page }) => {
     await setWindowSize(app, page, { width: 375, height: 850 })
-    await goToSettingsSection(page, 'player')
+    await goToSettingsSection(page, 'player-viewing')
     const content = page.locator('.settingsContent')
     const update = values => page.evaluate(async values => {
       const store = window.$store
@@ -67,7 +68,7 @@ test.describe('screenshot settings', { tag: '@scale' }, () => {
 
   test('keeps screenshot controls inside the settings viewport on narrow screens', async ({ app, page }, testInfo) => {
     await setWindowSize(app, page, { width: 375, height: 850 })
-    await goToSettingsSection(page, 'player')
+    await goToSettingsSection(page, 'player-viewing')
     const content = page.locator('.settingsContent')
     const mode = content.locator('.select').filter({ hasText: 'Screenshot mode' }).locator('select')
     for (const value of ['prompt_folder', 'default_folder', 'clipboard', 'prompt_folder']) {

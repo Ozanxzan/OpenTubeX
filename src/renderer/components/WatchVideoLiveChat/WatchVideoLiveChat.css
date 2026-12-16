@@ -322,6 +322,7 @@
 
 .comment {
   contain: layout style;
+  position: relative;
   inline-size: 100%;
   min-inline-size: 0;
   padding-block: 5px 7px;
@@ -638,4 +639,81 @@
   font-size: 0.6875rem;
   font-style: normal;
   opacity: 0.8;
+}
+
+/* In the sidebar the card takes its height from its resize handle, and the
+   messages fill what the title and Super Chats leave. */
+.card.sidebarLiveChat:not(.hasError) {
+  display: flex;
+  flex-direction: column;
+  block-size: var(--panel-resize-size, 500px);
+}
+
+.sidebarLiveChat > .relative {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-block-size: 0;
+}
+
+.sidebarLiveChat > .liveChatMessage {
+  flex: 1 1 auto;
+  block-size: auto;
+}
+
+.sidebarLiveChat .liveChatComments {
+  flex: 1 1 auto;
+  min-block-size: 0;
+}
+
+/* The translation shows under the message, in the message's column. */
+.chatTranslation {
+  grid-column: 2;
+  margin-block: 0 2px;
+  color: var(--secondary-text-color);
+  font-size: 12px;
+  overflow-wrap: break-word;
+}
+
+.superChatTranslation {
+  margin: 0;
+  padding-block: 0 8px;
+  padding-inline: 16px;
+  color: inherit;
+  opacity: 0.8;
+}
+
+.chatTranslationIcon {
+  margin-inline-end: 4px;
+  vertical-align: -2px;
+}
+
+/* The one Translate button, which shows in the message that is hovered, tapped or focused. */
+.chatTranslateButton {
+  position: absolute;
+  inset-block-start: 2px;
+  inset-inline-end: 0;
+  display: grid;
+  place-items: center;
+  block-size: 26px;
+  inline-size: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--shape-corner-small);
+  background-color: var(--card-bg-color);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 30%);
+  color: var(--primary-text-color);
+  cursor: pointer;
+}
+
+.chatTranslateButton:hover {
+  background-color: var(--side-nav-hover-color);
+}
+
+.chatTranslateButton.active {
+  color: var(--accent-color);
+}
+
+.chatTranslateButton:disabled {
+  cursor: progress;
 }

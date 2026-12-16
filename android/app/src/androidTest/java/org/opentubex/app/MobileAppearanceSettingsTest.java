@@ -48,11 +48,15 @@ public class MobileAppearanceSettingsTest {
                             store.commit('setUiScale', %d);
                         })()
                         """, scale));
-                    for (String[] target : new String[][] {{"playback", ambientSwitch}, {"general", rowSwitch}}) {
+                    // Categories whose tab labels don't fit on one line list their tabs instead.
+                    for (String[] target : new String[][] {{"playback", "playback", ambientSwitch}, {"general", "behavior", rowSwitch}}) {
                         evaluate(view, "document.querySelector('.settingsMenu [data-section=" + target[0] + "]').click()");
+                        String tab = ".settingsSectionTabList [data-settings-subsection=" + target[1] + "]";
+                        awaitCondition(view, "!!document.querySelector('" + tab + "') || !!" + target[2]);
+                        evaluate(view, "document.querySelector('" + tab + "')?.click()");
                         awaitCondition(view, "Math.abs(window.visualViewport.scale - " + scale / 100.0 + ") < 0.01 && !!" +
-                            target[1] + "?.closest('.settingsRow').querySelector('.settingsRowTitle .performanceImpact')");
-                        assertRowSwitchLayout(view, target[1], target[0] + " at " + scale + "%");
+                            target[2] + "?.closest('.settingsRow').querySelector('.settingsRowTitle .performanceImpact')");
+                        assertRowSwitchLayout(view, target[2], target[0] + " at " + scale + "%");
                     }
                 }
                 // On a 320dp phone at 150%, the switch still fits beside the text.
@@ -116,9 +120,9 @@ public class MobileAppearanceSettingsTest {
             try {
                 evaluate(view, "document.querySelector('#app').__vue_app__.config.globalProperties.$store.dispatch('showSettingsWindow')");
                 for (String target : new String[] {
-                    ".settingsMenu [data-section=appearance]",
-                    ".settingsWindow [data-settings-tab=layout]",
-                    "[data-settings-subpage=customize-interface]",
+                    ".settingsMenu [data-section=playback]",
+                    ".settingsWindow [data-settings-tab=controls]",
+                    "[data-settings-subpage=customize-player]",
                     // On phones the control bar tab previews the player menu.
                     ".interfaceCustomizer [data-settings-subpage-tab=controlBar]",
                     ".interfaceCustomizer [data-preview-mode=menu]",

@@ -74,7 +74,7 @@
               :icon="['fas', 'angle-right']"
             />
             <button
-              v-if="subpageTitle"
+              v-if="subpageTitle || openSectionTabItem"
               type="button"
               class="settingsBreadcrumbParent"
               @click="returnToCategory"
@@ -98,6 +98,36 @@
                 aria-hidden="true"
               />
               <span class="settingsBreadcrumbText">{{ currentSectionTitle }}</span>
+            </span>
+          </template>
+          <template v-if="unlocked && !isStandaloneViewOpen && openSectionTabItem">
+            <FtIcon
+              class="settingsBreadcrumbSeparator"
+              :icon="['fas', 'angle-right']"
+            />
+            <button
+              v-if="subpageTitle"
+              type="button"
+              class="settingsBreadcrumbParent"
+              @click="closeAllSubpages"
+            >
+              <FtIcon
+                class="settingsBreadcrumbCategoryIcon"
+                :icon="openSectionTabItem.icon"
+                aria-hidden="true"
+              />
+              <span class="settingsBreadcrumbText">{{ openSectionTabItem.label }}</span>
+            </button>
+            <span
+              v-else
+              class="settingsBreadcrumbLabel"
+            >
+              <FtIcon
+                class="settingsBreadcrumbCategoryIcon"
+                :icon="openSectionTabItem.icon"
+                aria-hidden="true"
+              />
+              <span class="settingsBreadcrumbText">{{ openSectionTabItem.label }}</span>
             </span>
           </template>
           <template v-if="unlocked && !isStandaloneViewOpen && subpageTitle">
@@ -307,16 +337,20 @@
             ref="settingsContentPaneRef"
             class="settingsContentPane"
           >
+            <!-- Stays laid out behind the subsection list, to tell when its labels fit again. -->
             <div
               v-if="activeSettingsSection?.tabs"
               ref="settingsContentHeaderRef"
               class="settingsContentHeader"
+              :class="{ settingsContentHeaderMeasuring: showsSectionTabList }"
+              :inert="showsSectionTabList"
             >
               <FtTabs
                 class="settingsSectionTabs"
-                :style="{ '--settings-section-tab-count': activeSettingsSection.tabs.length }"
                 variant="segmented"
+                fit-labels
                 :aria-label="activeSettingsSection.title"
+                @labels-fit="handleSectionTabsFit"
               >
                 <button
                   v-for="(tab, index) in activeSettingsSection.tabs"
@@ -340,7 +374,7 @@
                     :icon="tab.icon"
                     aria-hidden="true"
                   />
-                  {{ tab.label }}
+                  <span class="materialTabLabel">{{ tab.label }}</span>
                 </button>
               </FtTabs>
             </div>
@@ -365,17 +399,27 @@
                 settings
                 class="profileSettingsNotice"
               />
+              <FtSettingsMenu
+                v-if="isSectionTabListOpen"
+                ref="sectionTabListRef"
+                class="settingsSectionTabList"
+                :class="{ mobileSettingsMenu: !isInDesktopView }"
+                :settings-sections="sectionTabListItems"
+                item-attribute="settings-subsection"
+                :aria-label="activeSettingsSection.title"
+                @navigate-to-section="openSectionTab"
+              />
               <component
                 :is="activeSettingsSection.component"
-                v-if="activeSettingsSection"
+                v-else-if="activeSettingsSection"
                 :id="activeSettingsSection.tabs ? sectionTabPanelId : undefined"
                 :key="activeSettingsSection.renderKey ?? activeSettingsSection.type"
                 :active-tab="activeSectionTab"
                 class="section"
                 :style="{ '--settings-icon-hue': activeSettingsSection.hue }"
                 :data-section="activeSettingsSection.type"
-                :role="activeSettingsSection.tabs ? 'tabpanel' : undefined"
-                :aria-labelledby="activeSettingsSection.tabs ? `${sectionTabIdPrefix}-${activeSectionTab}` : undefined"
+                :role="activeSettingsSection.tabs && !showsSectionTabList ? 'tabpanel' : undefined"
+                :aria-labelledby="activeSettingsSection.tabs && !showsSectionTabList ? `${sectionTabIdPrefix}-${activeSectionTab}` : undefined"
               />
               <div
                 v-else-if="settingsSearchQuery !== ''"
@@ -491,6 +535,7 @@ import { supportsThumbnailSaving } from '../../helpers/thumbnailSaving'
 import { supportsYouTubeAccount } from '../../helpers/youtube-account-state'
 import { supportsTwitchAccount } from '../../helpers/twitchAccount'
 import { isPlatformEnabled } from '../../helpers/enabledPlatforms'
+import { getSettingsCategories, resolveSettingsSection } from '../../helpers/settingsCategories'
 import { useRootClass } from '../../helpers/rootClasses'
 import { applyAnimationSpeed } from '../../helpers/animationSpeed'
 import { registerAndroidBackView } from '../../helpers/androidBackGesture'
@@ -593,26 +638,6 @@ const showKeyboardShortcutAction = computed(() => (
   USING_ELECTRON || (IS_CAPACITOR && props.hardwareKeyboardAttached)
 ))
 const emit = defineEmits(['search-target-opened'])
-const LEGACY_SETTINGS_SECTION_MAP = {
-  theme: 'appearance',
-  player: 'playback',
-  'caption-appearance': 'playback',
-  channel: 'playback',
-  subscription: 'subscriptions',
-  distraction: 'focus',
-  'parental-control': 'focus',
-  'sponsor-block': 'add-ons',
-  'return-youtube-dislike': 'add-ons',
-  'external-player': 'advanced',
-  'external-software': 'advanced',
-  sync: 'sync',
-  'youtube-account': 'sync',
-  'twitch-account': 'sync',
-  proxy: 'advanced',
-  'context-menu-search': 'general',
-  storage: 'data',
-  experimental: 'advanced'
-}
 
 const { locale, t } = useI18n()
 const normalizeSearchText = value => normalizeSettingsSearchText(value, locale.value)
@@ -625,33 +650,20 @@ const settingsSearchSubsectionTargets = computed(() => ({
   data: [{
     search: t('Settings.Privacy Settings.Clear Search History and Cache'),
     target: t('Settings.Storage Settings.Search History')
+  }],
+  // The heading credits the translation service after the title.
+  'add-ons': [{
+    search: t('Settings.Player Settings.Voice-over Translation.Title'),
+    target: `${t('Settings.Player Settings.Voice-over Translation.Title')} ${t('Settings.Player Settings.Voice-over Translation.Attribution')}`
   }]
 }))
 const isMaximized = ref(false)
 const isNarrowLayout = ref(getViewportWidth() < SETTINGS_DESKTOP_WIDTH_THRESHOLD)
 const activeSection = ref(
-  LEGACY_SETTINGS_SECTION_MAP[store.getters.getSettingsWindowSection] ??
-  store.getters.getSettingsWindowSection
+  store.getters.getSettingsWindowSection === null
+    ? null
+    : resolveSettingsSection(store.getters.getSettingsWindowSection).category
 )
-// Legacy sections that are tabs of their category open on that tab.
-const LEGACY_SETTINGS_SECTION_TABS = {
-  theme: 'theme',
-  'external-player': 'external',
-  'external-software': 'external',
-  proxy: 'providers',
-  experimental: 'system',
-  // Links to the old Player Settings section, such as for casting, open the
-  // Player tab with the player's controls.
-  player: 'player',
-  'caption-appearance': 'captions',
-  channel: 'channels',
-  storage: 'storage',
-  sync: 'sync',
-  'youtube-account': 'youtube-account',
-  'twitch-account': 'twitch-account',
-  distraction: 'distraction',
-  'parental-control': 'parental'
-}
 /** @type {import('vue').Ref<Record<string, string>>} */
 const activeSectionTabs = ref(sectionTabFor(store.getters.getSettingsWindowSection) ?? {})
 const settingsSearchQuery = ref('')
@@ -670,6 +682,7 @@ const settingsSearchResultListRef = useTemplateRef('settingsSearchResultListRef'
 const passwordDialogRef = useTemplateRef('passwordDialogRef')
 const settingsCloseButtonRef = useTemplateRef('settingsCloseButtonRef')
 const menuRef = useTemplateRef('menuRef')
+const sectionTabListRef = useTemplateRef('sectionTabListRef')
 const subpageTargetId = `settings-subpage-${useId().replaceAll(':', '')}`
 const subpageBreadcrumbTargetId = `settings-subpage-breadcrumb-${useId().replaceAll(':', '')}`
 const pinnedTargetId = `settings-pinned-${useId().replaceAll(':', '')}`
@@ -788,245 +801,47 @@ const standaloneViewIcon = computed(() => isDownloadsOpen.value
   ? ['fas', 'download']
   : ['fas', 'circle-info'])
 
-const settingsComponentsData = computed(() => [
-  {
-    type: 'appearance',
-    title: t('Settings.Categories.Appearance'),
-    description: t('Settings.Categories.Appearance Description'),
-    icon: ['fas', 'display'],
-    hue: 300,
-    group: 1,
-    component: AppearanceSection,
-    tabs: [
-      {
-        id: 'theme',
-        label: t('Settings.Theme Settings.Theme Settings'),
-        icon: ['fas', 'palette']
-      },
-      {
-        id: 'layout',
-        label: t('Settings.Categories.Layout'),
-        icon: ['fas', 'table-columns']
-      },
-      {
-        id: 'content',
-        label: t('Settings.Quick Settings.Content'),
-        icon: ['fas', 'photo-film']
-      }
-    ]
-  },
-  {
-    type: 'playback',
-    title: t('Settings.Quick Settings.Playback'),
-    description: t('Settings.Categories.Playback Description'),
-    icon: ['fas', 'circle-play'],
-    hue: 25,
-    group: 1,
-    component: PlaybackSection,
-    tabs: [
-      {
-        id: 'playback',
-        label: t('Settings.Player Settings.Sections.Playback'),
-        icon: ['fas', 'circle-play']
-      },
-      {
-        id: 'player',
-        label: t('Settings.Player Settings.Player Settings'),
-        icon: ['fas', 'control-bar']
-      },
-      {
-        id: 'captions',
-        label: t('Settings.Player Settings.Caption Appearance.Captions'),
-        icon: ['fas', 'closed-captioning']
-      },
-      {
-        id: 'channels',
-        label: t('Settings.Channel Settings.Channel Settings'),
-        icon: ['fas', 'users']
-      }
-    ]
-  },
-  {
-    type: 'add-ons',
-    renderKey: 'add-ons-standalone-voice-over',
-    title: t('Settings.Categories.Add-ons'),
-    description: t('Settings.Categories.Add-ons Description'),
-    icon: ['fas', 'puzzle-piece'],
-    hue: 145,
-    group: 1,
-    component: AddOnsSection
-  },
-  {
-    type: 'subscriptions',
-    title: t('Subscriptions.Subscriptions'),
-    description: t('Settings.Categories.Subscriptions Description'),
-    icon: ['fas', 'users'],
-    hue: 60,
-    group: 2,
-    component: SubscriptionsSection
-  },
+const SETTINGS_SECTION_COMPONENTS = {
+  general: GeneralSection,
+  appearance: AppearanceSection,
+  playback: PlaybackSection,
+  'add-ons': AddOnsSection,
+  subscriptions: SubscriptionsSection,
+  download: DownloadsSection,
+  focus: FocusSection,
+  privacy: PrivacySection,
+  data: DataSection,
+  sync: AccountsSection,
+  advanced: AdvancedSection
+}
+// Keys that make the kept-alive category render again after a change to what it shows
+const SETTINGS_SECTION_RENDER_KEYS = {
+  general: 'general-without-navigation-history',
+  'add-ons': 'add-ons-standalone-voice-over',
+  privacy: 'privacy-with-navigation-history'
+}
+const settingsSectionComponents = computed(() => getSettingsCategories({
   // Builds without yt-dlp still save thumbnails
-  ...(supportsThumbnailSaving
-    ? [{
-        type: 'download',
-        title: t('Settings.Download Settings.Download Settings'),
-        description: t('Settings.Categories.Downloads Description'),
-        icon: ['fas', 'download'],
-        hue: 195,
-        group: 2,
-        component: DownloadsSection
-      }]
-    : []),
-  {
-    type: 'focus',
-    title: t('Settings.Categories.Focus'),
-    description: t('Settings.Categories.Focus Description'),
-    icon: ['fas', 'bullseye'],
-    hue: 275,
-    group: 2,
-    component: FocusSection,
-    tabs: [
-      {
-        id: 'distraction',
-        label: t('Settings.Distraction Free Settings.Distraction Free Settings'),
-        icon: ['fas', 'eye-slash']
-      },
-      {
-        id: 'wellbeing',
-        label: t('Settings.Distraction Free Settings.Sections.Digital Wellbeing'),
-        icon: ['fas', 'heart']
-      },
-      {
-        id: 'parental',
-        label: t('Settings.Parental Control Settings.Parental Control Settings'),
-        icon: ['fas', 'shield-halved']
-      }
-    ]
-  },
-  {
-    type: 'privacy',
-    renderKey: 'privacy-with-navigation-history',
-    title: t('Settings.Privacy Settings.Privacy Settings'),
-    description: t('Settings.Categories.Privacy Description'),
-    icon: ['fas', 'lock'],
-    hue: 95,
-    group: 3,
-    component: PrivacySection
-  },
-  {
-    type: 'data',
-    title: t('Settings.Data Settings.Data And Storage'),
-    description: t('Settings.Categories.Data And Storage Description'),
-    icon: ['fas', 'box-archive'],
-    hue: 220,
-    group: 3,
-    component: DataSection,
-    tabs: [
-      {
-        id: 'data',
-        label: t('Settings.Data Settings.Data Settings'),
-        icon: ['fas', 'layer-group']
-      },
-      {
-        id: 'storage',
-        label: t('Settings.Storage Settings.Storage'),
-        icon: ['fas', 'database']
-      }
-    ]
-  },
-  {
-    type: 'sync',
-    title: supportsYouTubeAccount
-      ? t('Settings.Categories.Accounts and Sync')
-      : t('Settings.Sync Settings.Sync Settings'),
-    description: supportsYouTubeAccount
-      ? t('Settings.Categories.Accounts and Sync Description')
-      : t('Settings.Categories.Sync Description'),
-    icon: ['fas', 'arrows-rotate'],
-    hue: 170,
-    group: 3,
-    component: AccountsSection,
-    ...(supportsYouTubeAccount && {
-      tabs: [
-        {
-          id: 'sync',
-          label: t('Settings.Sync Settings.Sync Settings'),
-          icon: ['fas', 'arrows-rotate']
-        },
-        {
-          id: 'youtube-account',
-          label: t('Settings.YouTube Account Settings.YouTube Account Settings'),
-          icon: ['fab', 'youtube']
-        },
-        // Shown while the user uses Twitch, like the rest of its settings
-        ...(supportsTwitchAccount && isPlatformEnabled('twitch')
-          ? [{
-              id: 'twitch-account',
-              label: t('Settings.Twitch Account Settings.Twitch Account Settings'),
-              icon: ['fab', 'twitch']
-            }]
-          : [])
-      ]
-    })
-  },
-  {
-    type: 'advanced',
-    title: t('Settings.Categories.Advanced'),
-    description: t('Settings.Categories.Advanced Description'),
-    icon: ['fas', 'flask'],
-    hue: 345,
-    group: 3,
-    component: AdvancedSection,
-    tabs: [
-      {
-        id: 'providers',
-        label: t('Settings.Categories.Providers'),
-        icon: ['fas', 'server']
-      },
-      // Builds without a desktop or Android app have no external tools.
-      ...(USING_ELECTRON || (IS_CAPACITOR && !process.env.IS_IOS && supportsYtDlp)
-        ? [{
-            id: 'external',
-            label: t('Settings.External Software Settings.External Software Settings'),
-            icon: ['fas', 'cube']
-          }]
-        : []),
-      {
-        id: 'system',
-        label: t('Settings.Categories.System'),
-        icon: ['fas', 'gear']
-      }
-    ]
-  }
-])
-
-const settingsSectionComponents = computed(() => [{
-  type: 'general',
-  renderKey: 'general-without-navigation-history',
-  title: t('Settings.General Settings.General Settings'),
-  description: t('Settings.Categories.General Description'),
-  icon: ['fas', 'border-all'],
-  hue: 250,
-  group: 1,
-  component: GeneralSection,
-  tabs: [
-    {
-      id: 'browsing',
-      label: t('Settings.General Settings.Sections.Browsing'),
-      icon: ['fas', 'list']
-    },
-    {
-      id: 'language',
-      label: t('Settings.General Settings.Sections.Language and Region'),
-      icon: ['fas', 'language']
-    },
-    {
-      id: 'system',
-      label: t('Settings.Categories.System'),
-      icon: ['fas', 'gear']
-    }
-  ]
-}, ...settingsComponentsData.value])
+  supportsDownloads: supportsThumbnailSaving,
+  supportsYouTubeAccount,
+  // Shown while the user uses Twitch, like the rest of its settings
+  showTwitchAccount: supportsTwitchAccount && isPlatformEnabled('twitch'),
+  // Builds without a desktop or Android app have no external tools.
+  supportsExternalSoftware: USING_ELECTRON || (IS_CAPACITOR && !process.env.IS_IOS && supportsYtDlp),
+  supportsTabs: USING_ELECTRON || IS_CAPACITOR
+}).map(({ titleKey, descriptionKey, tabs, aliases: _aliases, ...category }) => ({
+  ...category,
+  renderKey: SETTINGS_SECTION_RENDER_KEYS[category.type],
+  // eslint-disable-next-line @intlify/vue-i18n/no-dynamic-keys
+  title: t(titleKey),
+  // eslint-disable-next-line @intlify/vue-i18n/no-dynamic-keys
+  description: t(descriptionKey),
+  component: SETTINGS_SECTION_COMPONENTS[category.type],
+  ...(tabs && {
+    // eslint-disable-next-line @intlify/vue-i18n/no-dynamic-keys
+    tabs: tabs.map(({ labelKey, ...tab }) => ({ ...tab, label: t(labelKey) }))
+  })
+})))
 const settingsSearchableValues = computed(() => createSettingsSearchIndex({
   sections: settingsSectionComponents.value,
   tm: tmWithFallback,
@@ -1133,6 +948,27 @@ const activeSectionTab = computed(() => {
   const remembered = activeSectionTabs.value[section.type]
   return section.tabs.some(tab => tab.id === remembered) ? remembered : section.tabs[0].id
 })
+/**
+ * Whether the shown category's tab bar fits its labels on one line. Where it
+ * doesn't, the category lists its tabs and opens them like subpages instead.
+ */
+const sectionTabsFit = ref(true)
+/** Whether a category that lists its tabs shows one of them instead of the list */
+const sectionTabOpen = ref(false)
+const showsSectionTabList = computed(() => !sectionTabsFit.value && Boolean(activeSettingsSection.value?.tabs))
+const isSectionTabListOpen = computed(() => showsSectionTabList.value && !sectionTabOpen.value)
+// Keyboard Shortcuts and the Profile Manager replace the open tab, which shows again once they close
+const openSectionTabItem = computed(() => showsSectionTabList.value && sectionTabOpen.value &&
+  !isKeyboardShortcutPromptOpen.value && !isProfileManagerOpen.value
+  ? activeSettingsSection.value.tabs.find(({ id }) => id === activeSectionTab.value) ?? null
+  : null)
+const sectionTabListItems = computed(() => activeSettingsSection.value?.tabs?.map(tab => ({
+  type: tab.id,
+  title: tab.label,
+  icon: tab.icon,
+  hue: activeSettingsSection.value.hue,
+  group: 0
+})) ?? [])
 const currentSectionTitle = computed(() => {
   if (isKeyboardShortcutPromptOpen.value) {
     return t('KeyboardShortcutPrompt.Keyboard Shortcuts')
@@ -1157,7 +993,7 @@ const showBackButton = computed(() => {
   if (!unlocked.value) return false
 
   return isKeyboardShortcutPromptOpen.value || isProfileManagerOpen.value || subpageTitle.value !== '' ||
-    (!isInDesktopView.value && activeSection.value !== null)
+    openSectionTabItem.value !== null || (!isInDesktopView.value && activeSection.value !== null)
 })
 
 const unlocked = ref(store.getters.getSettingsPassword === '')
@@ -1298,6 +1134,8 @@ watch(activeSection, (section) => {
   }
   nextTick(observeActiveSettingsSection)
 })
+// The tab list and the tab it opens replace each other in the content viewport
+watch(isSectionTabListOpen, () => nextTick(observeActiveSettingsSection))
 let handledSectionRequest = null
 watch([
   () => store.getters.getSettingsWindowSectionRequest,
@@ -1309,14 +1147,16 @@ watch([
   if (!canNavigateSettings.value || request !== store.getters.getSettingsWindowSectionRequest || request === handledSectionRequest || props.searchTarget) return
   handledSectionRequest = request
   const { section } = request
-  const normalizedSection = LEGACY_SETTINGS_SECTION_MAP[section] ?? section
-  if (settingsSectionComponents.value.some(candidate => candidate.type === normalizedSection)) {
-    navigateToSection(normalizedSection)
+  const location = resolveSettingsSection(section, request.subpage)
+  if (settingsSectionComponents.value.some(candidate => candidate.type === location.category)) {
+    navigateToSection(location.category)
   }
-  if (LEGACY_SETTINGS_SECTION_TABS[section]) {
-    await activateSectionTab(LEGACY_SETTINGS_SECTION_TABS[section])
+  const tab = request.tab ?? location.tab
+  if (tab) {
+    await activateSectionTab(tab)
   }
   if (request.subpage) {
+    sectionTabOpen.value = true
     await nextTick()
     settingsContentRef.value?.querySelector(`[data-settings-subpage="${request.subpage}"]`)?.click()
     // The subpage replaces the focused search field, so keep focus in the window for Escape
@@ -1456,7 +1296,7 @@ function observeActiveSettingsSection() {
       clampOverlayScrollTop(content, contentEnd)
     }
   })
-  content.querySelectorAll(':scope > .section, :scope > .settingsSearchResults').forEach(element => {
+  content.querySelectorAll(':scope > .section, :scope > .settingsSectionTabList, :scope > .settingsSearchResults').forEach(element => {
     settingsSectionResizeObserver.observe(element)
   })
   // Desktop keeps this pane visible between categories; reconcile its retained
@@ -1506,7 +1346,7 @@ function clearPendingContentScrollTop() {
 
 function getSettingsContentEnd(content) {
   const sections = content?.querySelectorAll(
-    ':scope > .section, :scope > .settingsSearchResults'
+    ':scope > .section, :scope > .settingsSectionTabList, :scope > .settingsSearchResults'
   )
   return sections?.[sections.length - 1] ?? null
 }
@@ -1527,8 +1367,9 @@ function setInitialSection() {
 }
 
 function getRememberedSection() {
-  const rememberedSection = LEGACY_SETTINGS_SECTION_MAP[store.getters.getSettingsWindowSection] ??
-    store.getters.getSettingsWindowSection
+  const rememberedSection = store.getters.getSettingsWindowSection === null
+    ? null
+    : resolveSettingsSection(store.getters.getSettingsWindowSection).category
   return settingsSectionComponents.value.some(({ type }) => type === rememberedSection)
     ? rememberedSection
     : settingsSectionComponents.value[0].type
@@ -1543,6 +1384,7 @@ function navigateToSection(sectionType) {
   // A category replaces the search results, so the query no longer applies.
   settingsSearchQuery.value = ''
   activeSection.value = sectionType
+  sectionTabOpen.value = false
   if (resetScroll) {
     // Reconcile retained scrollbars after replacing an existing category.
     // Opening a fresh viewport from the phone menu needs no forced update.
@@ -1567,7 +1409,9 @@ function navigateToSection(sectionType) {
       'settingsCompactSlideForward'
     )
     nextTick(() => {
-      const selectedTab = settingsContentHeaderRef.value?.querySelector('[role="tab"][aria-selected="true"]')
+      const selectedTab = showsSectionTabList.value
+        ? sectionTabListRef.value?.$el.querySelector('button')
+        : settingsContentHeaderRef.value?.querySelector('[role="tab"][aria-selected="true"]')
       const focusTarget = selectedTab ?? settingsContentRef.value
       focusTarget?.focus({ preventScroll: true })
     })
@@ -1584,6 +1428,7 @@ async function activateSectionTab(tab, focus = false) {
   const changed = activeSectionTab.value !== tab
   if (changed) clearPendingContentScrollTop()
   activeSectionTabs.value[section.type] = tab
+  sectionTabOpen.value = true
   await nextTick()
 
   if (focus) {
@@ -1594,10 +1439,46 @@ async function activateSectionTab(tab, focus = false) {
   }
 }
 
+/**
+ * Where the tabs stop fitting because the window narrowed, the open tab stays
+ * open instead of giving way to the list. A category that opens or relabels
+ * its tabs starts at the list.
+ * @param {boolean} fits
+ * @param {boolean} resized
+ */
+function handleSectionTabsFit(fits, resized) {
+  if (!fits && resized && sectionTabsFit.value) sectionTabOpen.value = true
+  sectionTabsFit.value = fits
+}
+
+/** @param {string} tab */
+async function openSectionTab(tab) {
+  clearPendingContentScrollTop()
+  await activateSectionTab(tab)
+  const content = settingsContentRef.value
+  if (!content) return
+  restoreOverlayScrollTop(content, 0)
+  content.focus({ preventScroll: true })
+  animateSettingsElement(settingsContentRef, settingsContentTransitionClass, 'settingsCompactSlideForward')
+}
+
+function closeSectionTab() {
+  const tab = activeSectionTab.value
+  clearPendingContentScrollTop()
+  sectionTabOpen.value = false
+  const content = settingsContentRef.value
+  nextTick(() => {
+    if (content) restoreOverlayScrollTop(content, 0)
+    sectionTabListRef.value?.focusLink(tab)
+  })
+  animateSettingsElement(settingsContentRef, settingsContentTransitionClass, 'settingsCompactSlideBackward')
+}
+
 /** @returns {Record<string, string> | null} the category tab a legacy section opens */
 function sectionTabFor(section) {
-  const tab = LEGACY_SETTINGS_SECTION_TABS[section]
-  return tab ? { [LEGACY_SETTINGS_SECTION_MAP[section]]: tab } : null
+  if (section === null) return null
+  const { category, tab } = resolveSettingsSection(section)
+  return tab ? { [category]: tab } : null
 }
 
 /**
@@ -1647,6 +1528,8 @@ async function openSearchResult(sectionType, match) {
   clearPendingContentScrollTop()
   preservedScrollPositions = preservedScrollPositions.filter(({ element }) => element !== settingsContentRef.value)
   navigateToSection(sectionType)
+  // Results are on a tab, so a category that lists its tabs opens one to search it
+  sectionTabOpen.value = true
   await nextTick()
 
   const { label } = match
@@ -1690,8 +1573,12 @@ async function openSearchResult(sectionType, match) {
     let target = settingControl ?? (isSectionMatch
       ? content.querySelector(`.section[data-section="${sectionType}"]`)
       : null)
-    if (match.subpage && normalizeSearchText(subpageTitle.value) === normalizedLabel) {
+    // Labels that name the whole subpage, like its title, highlight its content.
+    if (match.subpage && (match.targetsSubpage || normalizeSearchText(subpageTitle.value) === normalizedLabel)) {
       target = content.querySelector('.settingsSubpageContent')
+    }
+    if (match.targetsSubpageTab) {
+      target = content.querySelector(`[data-settings-subpage-tab="${match.subpageTab}"]`)
     }
     if (target === null) {
       const subsectionTarget = settingsSearchSubsectionTargets.value[sectionType]?.find(
@@ -1709,12 +1596,18 @@ async function openSearchResult(sectionType, match) {
         'label, button, input[aria-label], p, h1, h2, h3, h4, span, legend, div'
       )]
         .filter(isShown)
+      const ariaLabel = element => normalizeSearchText(element.getAttribute('aria-label') ?? '')
       const labelElement = visibleTextElements
-        .find(element => normalizeSearchText(element.getAttribute('aria-label') ?? '') === normalizedLabel) ?? visibleTextElements
+        .find(element => ariaLabel(element) === normalizedLabel) ?? visibleTextElements
         .filter(element => getSearchTargetText(element) === normalizedLabel)
         .at(-1) ?? visibleTextElements
         .filter(element => getSearchTargetText(element).startsWith(`${normalizedLabel}:`))
-        .at(-1)
+        .at(-1) ??
+        // Names that add what a control shows, like a chip's short label, or
+        // the row of a list that repeats the control in each row, like the
+        // color of each SponsorBlock category.
+        visibleTextElements.find(element => ariaLabel(element).startsWith(`${normalizedLabel}:`)) ??
+        visibleTextElements.find(element => ariaLabel(element).endsWith(`: ${normalizedLabel}`))
       // A heading highlights what it titles: its checkbox list or labeled
       // group, or else its whole section.
       const headedTarget = labelElement?.matches('h1, h2, h3, h4')
@@ -1874,6 +1767,8 @@ function goBack() {
     returnToSettingsMenu()
   } else if (currentSubpage.value) {
     closeSubpagesFrom(subpageStack.value.length - 1)
+  } else if (openSectionTabItem.value) {
+    closeSectionTab()
   } else {
     returnToSettingsMenu()
   }
@@ -1969,6 +1864,8 @@ function getAndroidBackTarget() {
     },
     reveal: previous ? shown => setBackReveal(shown ? previous : null, position) : undefined,
     getEntering: async () => {
+      // The gesture slides in the view Back shows, like the tab list, so that view's own slide stays off.
+      if (settingsContentTransitionClass.value === 'settingsCompactSlideBackward') settingsContentTransitionClass.value = ''
       await nextTick()
       return getVisibleSettingsView(page)
     }
@@ -1985,6 +1882,8 @@ function getVisibleSettingsView(page) {
 function getAndroidBackReveal() {
   if (!protectedSettingsVisible.value || isProfileManagerOpen.value || isKeyboardShortcutPromptOpen.value) return null
   if (subpageStack.value.length > 0) return subpageStack.value.length === 1 ? settingsContentPaneRef.value : null
+  // The tab list leaves the viewport the tab replaces it in
+  if (openSectionTabItem.value) return null
   return activeSection.value !== null && settingsSearchQuery.value === '' ? menuRef.value?.$el ?? null : null
 }
 
@@ -2008,6 +1907,7 @@ async function setBackReveal(view, position) {
 
 function returnToCategory() {
   closeAllSubpages()
+  if (openSectionTabItem.value) closeSectionTab()
 }
 
 function showKeyboardShortcutPrompt() {

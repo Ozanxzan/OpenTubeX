@@ -72,6 +72,7 @@ Tabs Unloaded To Free Memory: '{count} oortjie wat u onlangs nie gebruik het nie
 Compact side navigation: Kompakte synavigasie
 Expand side navigation: Vou synavigasie uit
 Resize Tab Bar: Verander grootte van oortjiebalk
+Resize Panel: Verander grootte van paneel
 Find in page: Soek op bladsy
 Previous match: Vorige treffer
 Next match: Volgende treffer
@@ -88,6 +89,7 @@ Download for Apple Silicon: 'Laai af vir Apple silicon'
 x64 Build on Windows on Arm: 'Jy gebruik die x64-weergawe op ’n Windows-rekenaar met ’n Arm-verwerker, dus loop die toep stadiger. Installeer eerder die Arm64-weergawe.'
 Download for Arm64: 'Laai af vir Arm64'
 Outdated WebView: 'Android System WebView {version} is te oud vir OpenTubeX, dus kan dele van die app gebreek lyk of nie werk nie. Dateer Android System WebView op na weergawe {minimum} of nuwer, of kies ''n nuwer WebView-implementering in Ontwikkelaaropsies.'
+Update WebView: Werk by
 Global:
   Ambient Mode: Omgewingsmodus
   Loading More: Laai meer
@@ -102,6 +104,10 @@ Search Bar:
   Search: Soek
   Video Link: "Video: {title}"
   Channel Link: "Kanaal: {title}"
+  Open in New Tabs: Maak in nuwe oortjies oop
+  Videos Added to Queue: '{count} video by die tou gevoeg | {count} video''s by die tou gevoeg'
+  Videos Failed to Load: '{count} video kon nie gelaai word nie en is weggelaat | {count} video''s kon nie gelaai word nie en is weggelaat'
+  Opened Videos in Background Tabs: '{count} video in ''n agtergrondoortjie oopgemaak | {count} video''s in agtergrondoortjies oopgemaak'
 Search Listing:
   Label:
     Members Only: Slegs lede
@@ -379,7 +385,6 @@ Subscriptions:
     Platform Description: Volg kanale op {platform} om hul oplaaie in die Platforms-oortjie van u intekeninge te sien. Vind kanale met die soekfunksie, of voeg hulle by met die adres van hul bladsy. Hul media speel met yt-dlp.
     Add Channel: Voeg kanaal by
     Search Or Paste Channel: Soek of plak ’n kanaaladres
-    Invalid Channel: Voer die adres van ’n kanaalbladsy op Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion of media.ccc.de in.
     Channel Not Found: Daar is geen kanaal by hierdie adres nie.
     Channel Already Followed: U volg reeds hierdie kanaal.
     Channel Could Not Be Loaded: Die kanaal kon nie gelaai word nie.
@@ -408,9 +413,19 @@ Channels:
   Last Upload: Laaste oplaai {time}
   Inactive Channels: Onaktiewe kanale
   Inactive Notification: 1 ingetekende kanaal het al {period} lank niks opgelaai nie | {count} ingetekende kanale het al {period} lank niks opgelaai nie
+  Last Upload Unknown: Laaste oplaai onbekend
+  Refresh Failed: Verfrissing het misluk
+  List View: Lysaansig
+  Grid View: Roosteraansig
+  Channel Column: Kanaal
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Teken by 1 kanaal uit? | Teken by {count} kanale uit?
+  Selected Channels Hidden: 1 daarvan word nie met die huidige soektog, filter of groep gewys nie. | {count} daarvan word nie met die huidige soektog, filter of groep gewys nie.
+  Unsubscribed From Channels: By 1 kanaal uitgeteken | By {count} kanale uitgeteken
   Sort By:
     Last Upload Newest: Laaste oplaai (nuutste)
     Last Upload Oldest: Laaste oplaai (oudste)
+    Recently Added: Onlangs bygevoeg
 Subscription Groups:
   Groups: Groepe
   All: Alles
@@ -430,6 +445,8 @@ Subscription Groups:
   Show Channels in All: Wys kanale in Alles
   Show Channels in All Description: Wanneer gedeaktiveer, word kanale wat net in hierdie groep is, uit die Alles-intekeningstroom versteek.
   All Hidden From All: Alle kanale in die huidige profiel word uit die Alles-stroom versteek.
+  Ungrouped: Sonder groep
+  No Ungrouped Channels: Elke kanaal in die huidige profiel is in 'n groep.
 Trending:
   Trending: Stygend
   Music: Musiek
@@ -678,7 +695,8 @@ Settings:
     Keep Playlists: "Hou afspeellyste"
     Remove Playlists: "Verwyder van hierdie toestel"
     Keep Playlists Failed: "Kon nie die afspeellyste hou nie: {error}"
-    Rate Videos: "Hou van en hou nie van video's en plasings nie"
+    Show Ratings From YouTube: "Wys waarvan jy op YouTube hou en nie hou nie"
+    Ratings Notice: "Wanneer dit af is, word net gewys waarvan jy in OpenTubeX hou of nie hou nie, nie dié van ander YouTube-apps nie."
     Sync Now: "Sinkroniseer nou"
     Synced: "Met YouTube gesinkroniseer"
     Sync Failed: "Kon nie met YouTube sinkroniseer nie: {error}"
@@ -690,7 +708,7 @@ Settings:
     Automatic unloading help: Ontlaai die oudste agtergrondoortjies om geheue vry te maak. Aktiewe en spelende oortjies bly gelaai.
     Memory threshold help: Persentasie van die weergeër se geheuelimiet, nie die totale stelsel-RAM nie.
   Interface Customizer:
-    Customize Interface: Pas koppelvlak aan
+    Customize Player: "Pas speler aan"
     Preview: Voorskou
     Desktop: Rekenaar
     Mobile: Selfoon
@@ -742,13 +760,13 @@ Settings:
     Profile Selector Touch Hint: U kan ook die profielikoon druk en hou om profiele te wissel
     Profile Selector Remote Hint: U kan ook die profielikoon ingedruk hou om profiele te wissel
   Categories:
-    General Description: Taal, opstart, oortjies en vertaling
+    General Description: Opstart, oortjies, kennisgewings en taal
     Appearance: Voorkoms
     Appearance Description: Tema, uitleg, navigasie en videolyste
     Content appearance: Videolyste en duimnaels
     Layout: Uitleg
-    Playback Description: "Kwaliteit, buffering, spelerkontroles, onderskrifte en instellings per kanaal"
-    Subscriptions Description: Voerverfrissing, kennisgewings oor nuwe video’s en RSS-voere
+    Playback Description: "Kwaliteit, buffering, kontroles, gebare, kykmodusse en onderskrifte"
+    Subscriptions Description: Voerverfrissing, ander platforms, RSS-voere en instellings per kanaal
     Downloads Description: Aflaaivouer, sjablone, outomatiese aflaaie en duimnaels
     Focus: Fokus
     Focus Description: Versteekte inhoud, kyklimiete, herinneringe en ouerbeheer
@@ -763,7 +781,11 @@ Settings:
     Advanced Description: "Agterente, eksterne gereedskap, instaanbediener en diagnostiek"
     Alternative providers: Video- en metadataverskaffers
     Providers: Verskaffers
-    System: Stelsel
+    Troubleshooting: Probleemoplossing
+    Behavior: Gedrag
+    Controls: Kontroles
+    Viewing: Kyk
+    Feeds: Voere
   Highlight Changed Settings: Merk instellings uit wat van die verstek verander is
   Reset Setting to Default: Stel hierdie instelling terug na die verstek
   Performance Impact:
@@ -910,6 +932,15 @@ Settings:
       Choose Language: Kies ’n taal
       Description: Teks in die toeptaal word reeds uitgesluit. Voeg enige ander tale by wat u kan lees. Onvertaalde videoteks en outomatiese oorklankings gebruik ook hierdie lys.
       Remove Language: Vertaal {language}-teks weer
+      Enable Live Chat Translations: "Aktiveer regstreekse kletsvertalings"
+      Auto-translate Live Chat: "Vertaal regstreekse klets outomaties"
+      Translation Service: "Vertaaldiens"
+      YouTube: "YouTube"
+      On This Device: "Op hierdie toestel"
+      Device Description: "Vertaal sonder om teks enige plek heen te stuur, met Mozilla se taalmodelle. Elke taal se model word van {host} afgelaai die eerste keer dat u daardie taal vertaal."
+      Language Models: "Afgelaaide taalmodelle"
+      No Language Models: "Nog geen"
+      Delete Language Model: "Verwyder die taalmodel vir {source} na {target}"
     Avoid translation:
       Avoid translation: Verkies onvertaalde videoteks
       Disabled: Gedeaktiveer
@@ -973,10 +1004,13 @@ Settings:
     Ignore System Haptics Setting: Ignoreer stelsel se haptiese instelling
     Share Menu Playlist: Afspeellys vir gedeelde video’s
     Sections:
-      Startup and Tabs: Opstart en oortjies
       Language and Region: Taal en streek
       System: Stelsel
       Browsing: Blaai
+      Startup: Opstart
+      System Notifications: Stelselkennisgewings
+      In-App Notifications: Kennisgewings in die app
+      Notify About: Waaroor om kennis te gee
     Content Language:
       Content Language: Inhoudtaal
       App Language: Programtaal
@@ -1006,7 +1040,6 @@ Settings:
       Interface: "Koppelvlak"
       Side Bar and Header: "Sybalk en kopstuk"
       Tabs: "Oortjies"
-      Player: "Speler"
       Scrolling: "Rollees"
       Notifications: "Kennisgewings"
     Only Show Important Notifications: Wys slegs belangrike kennisgewings
@@ -1453,6 +1486,10 @@ Settings:
     Video Quality: Videokwaliteit
     Subtitles Enabled: Onderskrifte geaktiveer
     Volume: Volume
+    Sections:
+      Playback Per Channel: Afspeel per kanaal
+      Feeds Per Channel: Voere per kanaal
+      Feeds Per Channel Description: Kies vir elke kanaal waarop u ingeteken is watter van sy oplaaie in u voere verskyn en oor watter u in kennis gestel word.
   Download Settings:
     Download Settings: Aflaaie
     Enable Downloads: Aktiveer aflaaie
@@ -1916,6 +1953,7 @@ Settings:
     Select Takeout data: Kies die data om in te voer
     Import selected data: Voer gekose data in
     No supported Takeout data: Geen ondersteunde YouTube-data is in hierdie ZIP gevind nie.
+    Unsupported ZIP compression: "Hierdie ZIP-lêer gebruik 'n kompressiemetode wat OpenTubeX nie kan lees nie. Voer die oorspronklike lêer in, of pak dit weer met standaard ZIP-kompressie."
     Data And Storage: Data en berging
     Profile Directory: Profielgids
     Open Profile Directory: Maak profielgids oop
@@ -2243,6 +2281,7 @@ Settings:
   Highlight Changed Settings Label: Verander
   Subscription Tabs:
     Title: "Intekeningoortjies"
+    Customize: "Pas intekeningoortjies aan"
     Hint: "Verander die volgorde van die oortjies op die Intekeninge-bladsy. Versteekte oortjies behou hul plek vir wanneer jy hulle weer wys."
     Hidden: "(versteek)"
   Profile Setting: "Word net deur {profile} gebruik. Kies om eerder die gedeelde waarde te gebruik."
@@ -2264,7 +2303,6 @@ Settings:
   Advanced Options: "Gevorderde opsies"
   Related Settings: "Verwante instellings"
   Turn Off Elsewhere: "Skakel “{setting}” in {location} af om dit te verander."
-  Turn On Elsewhere: "Skakel “{setting}” in {location} aan om dit te verander."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "advertensies, borge, slaan borge oor, inleidings, afsluitings, selfpromosie"
@@ -2326,6 +2364,7 @@ Settings:
       Enable Sync: "ander toestelle, foon, selfoon, rekenaar"
     Data Settings:
       Export backup: "skuif na nuwe toestel, rugsteun, stoor data, oordra"
+  Turn On Above: Skakel “{setting}” hierbo aan om dit te verander.
 Tutorial:
   Skip: Slaan oor
   Next: Volgende
@@ -2885,6 +2924,15 @@ Video:
   Hide Video: Versteek video
   Unhide Video: Toon video
   Up Next Filters Hide All: Jou filters versteek elke aanbevole video.
+  Stream Together:
+    Title: "Stroom saam"
+    Live With: "Regstreeks saam met"
+    More Channels: "+{count}"
+    Total Viewers: "1 kyk in totaal | {count} kyk in totaal"
+  Translate Chat Automatically: "Vertaal boodskappe outomaties"
+  Translate Chat Message: "Vertaal boodskap"
+  Show Original Chat Message: "Wys oorspronklike boodskap"
+  Translating Chat Message: "Vertaal tans boodskap"
 Playlist:
   Jump to Current Video: "Spring na huidige video"
   Sort Loading Progress: "Laai video’s om te sorteer: {loaded} van {total}"
@@ -3153,12 +3201,12 @@ Description:
   Music: Musiek
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "Kommentaar wat jy hier plaas, word outomaties vir antwoorde gevolg, solank antwoordkennisgewings in die kommentaarinstellings aangeskakel is."
+    Watch Posted Comments: "Kommentaar wat jy hier plaas, word outomaties vir antwoorde gevolg, solank antwoordkennisgewings in die kennisgewinginstellings aangeskakel is."
     Sync Subscriptions: "Hou “Alle kanale” en u YouTube-intekeninge in beide rigtings gesinchroniseer. As u op YouTube uitteken, word die kanaal uit elke profiel verwyder."
     Sync Playlists: "U YouTube-afspeellyste, “Kyk later” en “Video’s waarvan gehou is” verskyn in “U afspeellyste”, en veranderinge wat u hier daaraan aanbring, word ook op YouTube aangebring. Hulle word nie na u ander toestelle gesinkroniseer of ingesluit wanneer u alle afspeellyste uitvoer of u data rugsteun nie. As u dit afskakel of afmeld, kan u hulle as gewone afspeellyste op hierdie toestel hou. Hulle bly in elk geval op YouTube."
     Add to YouTube Watch History: "Voeg die video’s wat u speel by u YouTube-kykgeskiedenis, sodat aanbevelings daaruit leer, tensy dit op YouTube onderbreek is."
     YouTube Watch History: "Of YouTube die video’s wat u met hierdie kanaal kyk, op elke toestel stoor. As u dit afskakel, word die kykgeskiedenis op YouTube onderbreek."
-    Rate Videos: "Wys knoppies om van video's en plasings te hou of nie te hou nie. Om jou gradering te wys, word elke video wat jy oopmaak met jou rekening op YouTube opgesoek, sodat YouTube leer watter video's jy oopmaak, selfs wanneer hulle nie by jou kykgeskiedenis gevoeg word nie. Graderings van plasings word nie opgesoek nie, so net dié wat jy hier gee, word gewys."
+    Show Ratings From YouTube: "Waarvan jy hier hou of nie hou nie, word altyd gewys. Dit wys ook dié wat jy elders gegee het, op video's, kommentaar en 'n kanaal se nuutste plasings. Om hulle te vind, word die video's, kommentaar en plasings wat jy oopmaak met jou rekening op YouTube opgesoek, sodat YouTube leer wat jy oopmaak, selfs wanneer dit nie by jou kykgeskiedenis gevoeg word nie. Stemme in peilings en hou-van's op ouer plasings kan nie opgesoek word nie."
     Play With Account: "Probeer video’s wat YouTube sonder aanmelding blokkeer, soos dié met ’n ouderdomsbeperking, dadelik weer met jou rekening. YouTube sien dan dat jy hulle speel."
   General Settings:
     Translate Automatically: "Elke vertaling is 'n versoek aan YouTube. Outomatiese vertaling stuur baie meer daarvan, wat dit meer waarskynlik maak dat YouTube versoeke van jou verbinding tydelik beperk."
@@ -3537,6 +3585,7 @@ Downloads:
     Moving Files: 'Skuif lêers…'
     Saving: 'Stoor in die aflaaivouer…'
     Fixing File: 'Herstel die medialêer…'
+    Time Left: 'nog {time}'
   Log:
     Show: 'Wys yt-dlp-logboek'
     Title: 'yt-dlp-logboek'
@@ -3842,6 +3891,11 @@ Incognito Tab: Incognito-oortjie
 Text Translation:
   Translating, please wait: Vertaal tans, wag asseblief
   Translation failed: Vertaling het misluk
+  Downloading Language Model: "Laai tans die taalmodel vir {source} na {target} ({size}) van {host} af"
+  Language Not Available On Device: "{language} kan nie op hierdie toestel vertaal word nie"
+  Unknown Language: "Die taal van hierdie teks is onbekend"
+  Already In Language: "Hierdie boodskap is reeds in {language}"
+  Browser Not Allowed To Download: "Mozilla laat slegs Firefox en Safari toe om sy taalmodelle af te laai. Maak die webtoepassing in een daarvan oop om op die toestel te vertaal."
 Invidious:
   Errors:
     Not configured: Geen Invidious-instansie is gekonfigureer nie. Kies een onder Instellings → Gevorderd.
@@ -3992,6 +4046,11 @@ Twitch Chat:
     Anonymous Gifter: '’n Anonieme kyker'
     Timed Out: '{name} het ’n time-out van {duration} gekry.'
     Banned: '{name} is verban.'
+    Gift Upgrade: "{name} gaan voort met die geskenk-intekening wat hulle van {gifter} gekry het."
+    Anonymous Gift Upgrade: "{name} gaan voort met die geskenk-intekening wat hulle van 'n anonieme kyker gekry het."
+    Prime Upgrade: "{name} het hul Prime-intekening na Vlak {tier} opgegradeer."
+    Paying Forward: "{name} gee 'n geskenk-intekening verder aan die gemeenskap."
+    Paying Forward To: "{name} gee 'n geskenk-intekening verder aan {recipient}."
   First Message: 'Eerste boodskap'
   Highlighted Message: 'Uitgeligte boodskap'
   Redeemed Reward: '{reward} ingewissel'
@@ -4012,6 +4071,33 @@ Twitch Chat:
   Color Changed: 'Jou naamkleur is nou {color}.'
   Color Failed: 'Kon nie jou naamkleur verander nie: {error}'
   Characters Left: '{count} karakter oor | {count} karakters oor'
+  Chat Notices:
+    Followers Only: "Hierdie klets is slegs vir volgers. Volg {channel} om te klets."
+    Followers Only Followed: "Jy moet {channel} vir minstens {duration} volg om hier te klets."
+    Subscribers Only: "Hierdie klets is slegs vir intekenaars. Teken in op {channel} om te klets."
+    Emote Only: "Hierdie klets is in slegs-emote-modus, so jou boodskappe kan slegs emotes bevat."
+    Slow Mode: "Hierdie klets is in stadige modus. Jy kan jou volgende boodskap oor {duration} stuur."
+    Unique Only: "Hierdie klets laat slegs unieke boodskappe toe, en joune is al voorheen gestuur."
+    Duplicate: "Jou boodskap is nie gestuur nie omdat dit dieselfde is as die een wat jy minder as 30 sekondes gelede gestuur het."
+    Rate Limited: "Jou boodskap is nie gestuur nie omdat jy boodskappe te vinnig stuur."
+    Timed Out: "Jy is vir nog {duration} tydelik geblokkeer."
+    Banned: "Jy is uit {channel} se klets verban."
+    Channel Suspended: "Hierdie kanaal bestaan nie of is opgeskort."
+    Verified Email: "Hierdie klets vereis 'n geverifieerde e-posadres. Jy kan joune in jou Twitch-sekuriteitsinstellings verifieer."
+    Verified Phone: "Hierdie klets vereis 'n geverifieerde foonnommer. Jy kan joune in jou Twitch-sekuriteitsinstellings verifieer."
+    Held: "Die moderators hersien jou boodskap, so dit is nog nie gestuur nie."
+    Rejected: "Jou boodskap is nie gestuur nie weens die kanaal se moderasie-instellings."
+    Not In Good Standing: "Jou boodskap is nie gestuur nie omdat jou rekening nie in goeie aansien in hierdie kanaal is nie."
+    No Permission: "Jy het nie toestemming om dit te doen nie."
+    Bad Characters: "Jou boodskap is nie gestuur nie omdat dit karakters bevat wat Twitch nie kan verwerk nie."
+    Unknown Command: "Twitch ken nie hierdie opdrag nie."
+  Translate Your Messages: "Vertaal jou boodskappe"
+  Stop Translating Your Messages: "Hou op om jou boodskappe te vertaal"
+  Translate Into: "Vertaal na"
+  Sends As: "Stuur:"
+  Translation Preview Hint: "Jou boodskappe word in hierdie taal gestuur."
+  Translation Failed: "Jou boodskap is nie gestuur nie omdat dit nie vertaal kon word nie: {error}"
+  Translation Preview Hint YouTube: "Stuur vertaal jou boodskap met YouTube en wys dit hier. Druk weer Stuur om dit te stuur."
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Soek emotes

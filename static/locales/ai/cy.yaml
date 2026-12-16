@@ -62,6 +62,7 @@ Unload Multiple Tabs Confirmation:
   Unload Tabs: Dadlwytho {count} o dabiau | Dadlwytho {count} tab | Dadlwytho {count} dab | Dadlwytho {count} thab | Dadlwytho {count} thab | Dadlwytho {count} tab
 Tabs Unloaded To Free Memory: 'Wedi dadlwytho {count} o dabiau nad ydych wedi''u defnyddio''n ddiweddar i ryddhau cof | Wedi dadlwytho {count} tab nad ydych wedi''i ddefnyddio''n ddiweddar i ryddhau cof | Wedi dadlwytho {count} dab nad ydych wedi''u defnyddio''n ddiweddar i ryddhau cof | Wedi dadlwytho {count} thab nad ydych wedi''u defnyddio''n ddiweddar i ryddhau cof | Wedi dadlwytho {count} thab nad ydych wedi''u defnyddio''n ddiweddar i ryddhau cof | Wedi dadlwytho {count} tab nad ydych wedi''u defnyddio''n ddiweddar i ryddhau cof'
 Resize Tab Bar: Newid maint y bar tabiau
+Resize Panel: Newid maint y panel
 Find in page: Canfod ar y dudalen
 Previous match: Cydweddiad blaenorol
 Next match: Cydweddiad nesaf
@@ -329,7 +330,6 @@ Subscriptions:
     Platform Description: Dilynwch sianeli ar {platform} i weld eu huwchlwythiadau yn y tab Llwyfannau yn eich tanysgrifiadau. Dewch o hyd i sianeli gyda'r chwiliad, neu ychwanegwch nhw drwy gyfeiriad eu tudalen. Mae eu cyfryngau'n chwarae gyda yt-dlp.
     Add Channel: Ychwanegu Sianel
     Search Or Paste Channel: Chwiliwch neu gludwch gyfeiriad sianel
-    Invalid Channel: Rhowch gyfeiriad tudalen sianel ar Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion neu media.ccc.de.
     Channel Not Found: Does dim sianel yn y cyfeiriad hwn.
     Channel Already Followed: Rydych eisoes yn dilyn y sianel hon.
     Channel Could Not Be Loaded: Doedd dim modd llwytho'r sianel.
@@ -498,7 +498,8 @@ Settings:
     Keep Playlists: "Cadw rhestrau chwarae"
     Remove Playlists: "Tynnu o'r ddyfais hon"
     Keep Playlists Failed: "Methu cadw'r rhestrau chwarae: {error}"
-    Rate Videos: "Hoffi a pheidio â hoffi fideos a phostiadau"
+    Show Ratings From YouTube: "Dangos yr hyn rydych chi wedi'i hoffi a pheidio â'i hoffi ar YouTube"
+    Ratings Notice: "Pan fydd i ffwrdd, dim ond yr hyn rydych chi'n ei hoffi a pheidio â'i hoffi yn OpenTubeX sy'n cael ei ddangos, nid y rhai o apiau YouTube eraill."
     Sync Now: "Cysoni nawr"
     Synced: "Wedi cysoni â YouTube"
     Sync Failed: "Methu cysoni â YouTube: {error}"
@@ -566,13 +567,13 @@ Settings:
     Profile Selector Touch Hint: Gallwch hefyd dapio a dal eicon y proffil i newid proffil
     Profile Selector Remote Hint: Gallwch hefyd bwyso a dal eicon y proffil i newid proffil
   Categories:
-    General Description: Iaith, cychwyn, tabiau a chyfieithu
+    General Description: Cychwyn, tabiau, hysbysiadau ac iaith
     Appearance: Golwg
     Appearance Description: Thema, cynllun, llywio a rhestrau fideos
     Content appearance: Rhestrau fideos a mân-luniau
     Layout: Cynllun
-    Playback Description: "Ansawdd, byffro, rheolyddion y chwaraewr, capsiynau a gosodiadau fesul sianel"
-    Subscriptions Description: Adnewyddu ffrydiau, hysbysiadau fideos newydd a ffrydiau RSS
+    Playback Description: "Ansawdd, byffro, rheolyddion, ystumiau, moddau gwylio a chapsiynau"
+    Subscriptions Description: Adnewyddu ffrydiau, platfformau eraill, ffrydiau RSS a gosodiadau fesul sianel
     Downloads Description: Ffolder llwytho i lawr, templedi, llwytho i lawr awtomatig a mân-luniau
     Focus: Ffocws
     Focus Description: Cynnwys cudd, terfynau gwylio, nodiadau atgoffa a rheolaeth rhieni
@@ -587,7 +588,11 @@ Settings:
     Advanced Description: "Cefnlenni, offer allanol, dirprwy a diagnosteg"
     Alternative providers: Darparwyr fideo a metadata
     Providers: Darparwyr
-    System: System
+    Troubleshooting: Datrys problemau
+    Behavior: Ymddygiad
+    Controls: Rheolyddion
+    Viewing: Gwylio
+    Feeds: Ffrydiau
   Highlight Changed Settings: Amlygu gosodiadau sydd wedi newid o'r rhagosodiadau
   Reset Setting to Default: Ailosod y gosodiad hwn i'w ragosodiad
   Performance Impact:
@@ -724,6 +729,15 @@ Settings:
       Choose Language: Dewis iaith
       Description: Mae testun yn iaith yr ap eisoes wedi'i hepgor. Ychwanegwch unrhyw ieithoedd eraill rydych yn gallu eu darllen. Mae testun fideo heb ei gyfieithu a throsleisio awtomatig hefyd yn defnyddio'r rhestr hon.
       Remove Language: Cyfieithu testun {language} eto
+      Enable Live Chat Translations: "Galluogi cyfieithiadau sgwrs fyw"
+      Auto-translate Live Chat: "Cyfieithu'r sgwrs fyw'n awtomatig"
+      Translation Service: "Gwasanaeth cyfieithu"
+      YouTube: "YouTube"
+      On This Device: "Ar y ddyfais hon"
+      Device Description: "Yn cyfieithu heb anfon testun i unman, gan ddefnyddio modelau iaith Mozilla. Mae model pob iaith yn cael ei lawrlwytho o {host} y tro cyntaf rydych yn cyfieithu'r iaith honno."
+      Language Models: "Modelau iaith wedi'u lawrlwytho"
+      No Language Models: "Dim un eto"
+      Delete Language Model: "Dileu'r model iaith {source} i {target}"
     Avoid translation:
       Avoid translation: Rhoi blaenoriaeth i destun fideo heb ei gyfieithu
       Disabled: Analluog
@@ -792,10 +806,13 @@ Settings:
     Ignore System Haptics Setting: Anwybyddu gosodiad haptig y system
     Share Menu Playlist: Rhestr chwarae ar gyfer fideos a rannwyd
     Sections:
-      Startup and Tabs: Cychwyn a thabiau
       Language and Region: Iaith a rhanbarth
       System: System
       Browsing: Pori
+      Startup: Cychwyn
+      System Notifications: Hysbysiadau system
+      In-App Notifications: Hysbysiadau yn yr ap
+      Notify About: Am beth i hysbysu
     Content Language:
       Content Language: Iaith y cynnwys
       App Language: Iaith yr ap
@@ -825,7 +842,6 @@ Settings:
       Interface: "Rhyngwyneb"
       Side Bar and Header: "Bar ochr a phennawd"
       Tabs: "Tabiau"
-      Player: "Chwaraewr"
       Scrolling: "Sgrolio"
       Notifications: "Hysbysiadau"
     Only Show Important Notifications: Dangos hysbysiadau pwysig yn unig
@@ -1261,6 +1277,10 @@ Settings:
     Video Quality: Ansawdd fideo
     Subtitles Enabled: Isdeitlau wedi'u galluogi
     Volume: Lefel y sain
+    Sections:
+      Playback Per Channel: Chwarae fesul sianel
+      Feeds Per Channel: Ffrydiau fesul sianel
+      Feeds Per Channel Description: Dewiswch ar gyfer pob sianel rydych wedi tanysgrifio iddi pa rai o'i huwchlwythiadau sy'n ymddangos yn eich ffrydiau a pha rai sy'n eich hysbysu.
   Download Settings:
     Download Settings: Lawrlwythiadau
     Enable Downloads: Galluogi lawrlwythiadau
@@ -1713,6 +1733,7 @@ Settings:
     Select Takeout data: "Dewiswch y data i’w mewnforio"
     Import selected data: "Mewnforio’r data a ddewiswyd"
     No supported Takeout data: "Ni chanfuwyd data YouTube a gefnogir yn y ZIP hwn."
+    Unsupported ZIP compression: "Mae'r ffeil ZIP hon yn defnyddio dull cywasgu na all OpenTubeX ei ddarllen. Mewnforiwch y ffeil wreiddiol, neu ei hailbacio gyda chywasgiad ZIP safonol."
     Data And Storage: Data a storfa
     Profile Directory: Cyfeiriadur y proffil
     Open Profile Directory: Agor cyfeiriadur y proffil
@@ -1994,7 +2015,7 @@ Settings:
   Experimental Settings:
     Disable Hardware Acceleration: Analluogi cyflymiad caledwedd
   Interface Customizer:
-    Customize Interface: "Addasu'r rhyngwyneb"
+    Customize Player: "Addasu'r chwaraewr"
     Preview: "Rhagolwg"
     Desktop: "Bwrdd gwaith"
     Mobile: "Symudol"
@@ -2015,6 +2036,7 @@ Settings:
   Highlight Changed Settings Label: Wedi newid
   Subscription Tabs:
     Title: "Tabiau tanysgrifio"
+    Customize: "Addasu'r tabiau tanysgrifio"
     Hint: "Newidiwch drefn y tabiau ar y dudalen Tanysgrifiadau. Mae tabiau cudd yn cadw eu lle ar gyfer pan fyddwch yn eu dangos eto."
     Hidden: "(cudd)"
   Profile Setting: "Dim ond {profile} sy'n ei ddefnyddio. Dewiswch i ddefnyddio'r gwerth a rennir yn lle."
@@ -2036,7 +2058,6 @@ Settings:
   Advanced Options: "Dewisiadau uwch"
   Related Settings: "Gosodiadau cysylltiedig"
   Turn Off Elsewhere: "Diffoddwch ‘{setting}’ yn {location} i newid hyn."
-  Turn On Elsewhere: "Trowch ‘{setting}’ ymlaen yn {location} i newid hyn."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "hysbysebion, noddwyr, hepgor noddwyr, cyflwyniadau, diweddgloeon, hunan-hyrwyddo"
@@ -2098,6 +2119,7 @@ Settings:
       Enable Sync: "dyfeisiau eraill, ffôn, cyfrifiadur"
     Data Settings:
       Export backup: "symud i ddyfais newydd, cadw data, copi wrth gefn"
+  Turn On Above: Trowch ‘{setting}’ ymlaen uchod i newid hyn.
 Tutorial:
   Skip: Hepgor
   Next: Nesaf
@@ -2645,6 +2667,15 @@ Video:
   Hide Video: Cuddio Fideo
   Unhide Video: Dangos Fideo
   Up Next Filters Hide All: Mae eich hidlwyr yn cuddio pob fideo a argymhellir.
+  Stream Together:
+    Title: "Ffrydio Gyda'n Gilydd"
+    Live With: "Yn fyw gyda"
+    More Channels: "+{count}"
+    Total Viewers: "{count} yn gwylio i gyd | 1 yn gwylio i gyd | {count} yn gwylio i gyd | {count} yn gwylio i gyd | {count} yn gwylio i gyd | {count} yn gwylio i gyd"
+  Translate Chat Automatically: "Cyfieithu negeseuon yn awtomatig"
+  Translate Chat Message: "Cyfieithu'r neges"
+  Show Original Chat Message: "Dangos y neges wreiddiol"
+  Translating Chat Message: "Wrthi'n cyfieithu'r neges"
 Playlist:
   Jump to Current Video: "Neidio i’r fideo cyfredol"
   Sort Loading Progress: "Wrthi’n llwytho fideos i’w trefnu: {loaded} o {total}"
@@ -2914,12 +2945,12 @@ Description:
   Music: Cerddoriaeth
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "Caiff sylwadau rydych chi'n eu postio yma eu dilyn yn awtomatig am atebion, cyn belled â bod hysbysiadau atebion wedi'u troi ymlaen yng ngosodiadau'r sylwadau."
+    Watch Posted Comments: "Caiff sylwadau rydych chi'n eu postio yma eu dilyn yn awtomatig am atebion, cyn belled â bod hysbysiadau atebion wedi'u troi ymlaen yng ngosodiadau'r hysbysiadau."
     Sync Subscriptions: "Mae'n cadw “Pob Sianel” a'ch tanysgrifiadau YouTube mewn cysondeb, i'r ddau gyfeiriad. Mae dad-danysgrifio ar YouTube yn tynnu sianel o bob proffil."
     Sync Playlists: "Mae eich rhestrau chwarae YouTube, “Gwylio Nes Ymlaen” a “Fideos a hoffwyd” yn ymddangos yn “Eich Rhestrau Chwarae”, ac mae newidiadau rydych chi'n eu gwneud iddyn nhw yma yn cael eu gwneud ar YouTube hefyd. Dydyn nhw ddim yn cael eu cysoni â'ch dyfeisiau eraill na'u cynnwys pan fyddwch chi'n allforio pob rhestr chwarae neu'n gwneud copi wrth gefn o'ch data. Pan fyddwch chi'n diffodd hyn neu'n allgofnodi, gallwch chi eu cadw ar y ddyfais hon fel rhestrau chwarae arferol. Maen nhw'n aros ar YouTube y naill ffordd neu'r llall."
     Add to YouTube Watch History: "Mae'n ychwanegu'r fideos rydych chi'n eu chwarae at eich hanes gwylio YouTube, fel bod argymhellion yn dysgu ohonyn nhw, oni bai ei fod wedi'i oedi ar YouTube."
     YouTube Watch History: "A yw YouTube yn cadw'r fideos rydych chi'n eu gwylio gyda'r sianel hon, ar bob dyfais. Mae diffodd hyn yn oedi'r hanes gwylio ar YouTube."
-    Rate Videos: "Yn dangos botymau hoffi a pheidio â hoffi ar fideos a phostiadau. I ddangos eich sgôr, mae pob fideo rydych chi'n ei agor yn cael ei chwilio ar YouTube gyda'ch cyfrif, felly mae YouTube yn dysgu pa fideos rydych chi'n eu hagor, hyd yn oed pan nad ydyn nhw'n cael eu hychwanegu at eich hanes gwylio. Nid yw sgoriau postiadau'n cael eu chwilio, felly dim ond y rhai rydych chi'n eu rhoi yma sy'n cael eu dangos."
+    Show Ratings From YouTube: "Mae'r hyn rydych chi'n ei hoffi a pheidio â'i hoffi yma bob amser yn cael ei ddangos. Mae hyn hefyd yn dangos y rhai a wnaethoch mewn mannau eraill, ar fideos, sylwadau a phostiadau diweddaraf sianel. I ddod o hyd iddyn nhw, mae'r fideos, y sylwadau a'r postiadau rydych chi'n eu hagor yn cael eu chwilio ar YouTube gyda'ch cyfrif, felly mae YouTube yn dysgu beth rydych chi'n ei agor, hyd yn oed pan nad yw'n cael ei ychwanegu at eich hanes gwylio. Does dim modd chwilio pleidleisiau mewn polau na hoffi postiadau hŷn."
     Play With Account: "Mae'n rhoi cynnig arall ar unwaith gyda'ch cyfrif ar fideos y mae YouTube yn eu rhwystro heb fewngofnodi, fel rhai â chyfyngiad oedran. Yna mae YouTube yn gweld eich bod yn eu chwarae."
   General Settings:
     Translate Automatically: "Mae pob cyfieithiad yn gais i YouTube. Mae cyfieithu'n awtomatig yn anfon llawer mwy ohonynt, sy'n ei gwneud yn fwy tebygol y bydd YouTube yn cyfyngu ceisiadau o'ch cysylltiad dros dro."
@@ -3283,6 +3314,7 @@ Downloads:
     Moving Files: 'Wrthi''n symud ffeiliau…'
     Saving: 'Wrthi''n cadw yn y ffolder lawrlwytho…'
     Fixing File: 'Wrthi''n trwsio''r ffeil gyfryngau…'
+    Time Left: '{time} ar ôl'
   Log:
     Show: 'Dangos log yt-dlp'
     Title: 'Log yt-dlp'
@@ -3339,13 +3371,27 @@ Channels:
   Last Upload: Uwchlwythiad diwethaf {time}
   Inactive Channels: Sianeli anweithredol
   Inactive Notification: Nid yw {count} sianel rydych wedi tanysgrifio iddynt wedi uwchlwytho dim ers {period} | Nid yw 1 sianel rydych wedi tanysgrifio iddi wedi uwchlwytho dim ers {period} | Nid yw {count} sianel rydych wedi tanysgrifio iddynt wedi uwchlwytho dim ers {period} | Nid yw {count} sianel rydych wedi tanysgrifio iddynt wedi uwchlwytho dim ers {period} | Nid yw {count} sianel rydych wedi tanysgrifio iddynt wedi uwchlwytho dim ers {period} | Nid yw {count} sianel rydych wedi tanysgrifio iddynt wedi uwchlwytho dim ers {period}
+  Last Upload Unknown: Uwchlwythiad diwethaf yn anhysbys
+  Refresh Failed: Methwyd adnewyddu
+  List View: Golwg rhestr
+  Grid View: Golwg grid
+  Channel Column: Sianel
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Dad-danysgrifio o {count} sianel? | Dad-danysgrifio o 1 sianel? | Dad-danysgrifio o {count} sianel? | Dad-danysgrifio o {count} sianel? | Dad-danysgrifio o {count} sianel? | Dad-danysgrifio o {count} sianel?
+  Selected Channels Hidden: Nid yw {count} ohonynt yn cael eu dangos gyda'r chwiliad, yr hidlydd na'r grŵp presennol. | Nid yw 1 ohonynt yn cael ei dangos gyda'r chwiliad, yr hidlydd na'r grŵp presennol. | Nid yw {count} ohonynt yn cael eu dangos gyda'r chwiliad, yr hidlydd na'r grŵp presennol. | Nid yw {count} ohonynt yn cael eu dangos gyda'r chwiliad, yr hidlydd na'r grŵp presennol. | Nid yw {count} ohonynt yn cael eu dangos gyda'r chwiliad, yr hidlydd na'r grŵp presennol. | Nid yw {count} ohonynt yn cael eu dangos gyda'r chwiliad, yr hidlydd na'r grŵp presennol.
+  Unsubscribed From Channels: Wedi dad-danysgrifio o {count} sianel | Wedi dad-danysgrifio o 1 sianel | Wedi dad-danysgrifio o {count} sianel | Wedi dad-danysgrifio o {count} sianel | Wedi dad-danysgrifio o {count} sianel | Wedi dad-danysgrifio o {count} sianel
   Sort By:
     Last Upload Newest: Uwchlwythiad Diwethaf (Mwyaf Newydd)
     Last Upload Oldest: Uwchlwythiad Diwethaf (Hynaf)
+    Recently Added: Ychwanegwyd yn Ddiweddar
 Search Bar:
   Use Suggestion: Defnyddio’r awgrym
   Video Link: "Fideo: {title}"
   Channel Link: "Sianel: {title}"
+  Open in New Tabs: Agor mewn tabiau newydd
+  Videos Added to Queue: '{count} o fideos wedi''u hychwanegu at y ciw | {count} fideo wedi''i ychwanegu at y ciw | {count} fideo wedi''u hychwanegu at y ciw | {count} fideo wedi''u hychwanegu at y ciw | {count} fideo wedi''u hychwanegu at y ciw | {count} o fideos wedi''u hychwanegu at y ciw'
+  Videos Failed to Load: 'Methu llwytho {count} o fideos, felly cawsant eu hepgor | Methu llwytho {count} fideo, felly cafodd ei hepgor | Methu llwytho {count} fideo, felly cawsant eu hepgor | Methu llwytho {count} fideo, felly cawsant eu hepgor | Methu llwytho {count} fideo, felly cawsant eu hepgor | Methu llwytho {count} o fideos, felly cawsant eu hepgor'
+  Opened Videos in Background Tabs: '{count} o fideos wedi''u hagor mewn tabiau cefndir | {count} fideo wedi''i agor mewn tab cefndir | {count} fideo wedi''u hagor mewn tabiau cefndir | {count} fideo wedi''u hagor mewn tabiau cefndir | {count} fideo wedi''u hagor mewn tabiau cefndir | {count} o fideos wedi''u hagor mewn tabiau cefndir'
 Theme Discovery:
   Discover Themes: "Darganfod themâu"
   Refresh: "Adnewyddu"
@@ -3535,6 +3581,8 @@ Subscription Groups:
   Show Channels in All: Dangos sianeli yn Pob un
   Show Channels in All Description: Pan gaiff ei analluogi, mae sianeli sydd yn y grŵp hwn yn unig yn cael eu cuddio o’r ffrwd tanysgrifiadau Pob un.
   All Hidden From All: Mae pob sianel yn y proffil cyfredol wedi’i chuddio o’r ffrwd Pob un.
+  Ungrouped: Heb grŵp
+  No Ungrouped Channels: Mae pob sianel yn y proffil cyfredol mewn grŵp.
 Yattee Server:
   API Error (Click to copy): Gwall Gweinydd Yattee (Cliciwch i'w gopïo)
   Unsupported page: Nid yw'r dudalen hon ar gael gyda'r gweinydd Yattee. Trowch “{fallbackSetting}” ymlaen i'w llwytho gyda'r API lleol.
@@ -3556,6 +3604,7 @@ Download for Apple Silicon: 'Llwytho i lawr ar gyfer Apple silicon'
 x64 Build on Windows on Arm: 'Rydych chi’n defnyddio’r fersiwn x64 ar gyfrifiadur Windows gyda phrosesydd Arm, felly mae’r ap yn rhedeg yn arafach. Gosodwch y fersiwn Arm64 yn lle hynny.'
 Download for Arm64: 'Llwytho i lawr ar gyfer Arm64'
 Outdated WebView: 'Mae Android System WebView {version} yn rhy hen i OpenTubeX, felly gall rhannau o''r ap edrych wedi torri neu beidio â gweithio. Diweddarwch Android System WebView i fersiwn {minimum} neu''n fwy diweddar, neu dewiswch weithrediad WebView mwy newydd yn yr Opsiynau datblygwr.'
+Update WebView: Diweddaru
 Digital Wellbeing:
   Watch time limit almost reached: "{duration} ar ôl tan eich terfyn amser gwylio dyddiol"
   Shorts limit almost reached: "{duration} ar ôl tan eich terfyn Byrion dyddiol"
@@ -3670,6 +3719,11 @@ Incognito Tab: Tab incognito
 Text Translation:
   Translating, please wait: Wrthi'n cyfieithu; arhoswch
   Translation failed: Methodd y cyfieithu
+  Downloading Language Model: "Wrthi'n lawrlwytho'r model iaith {source} i {target} ({size}) o {host}"
+  Language Not Available On Device: "Does dim modd cyfieithu {language} ar y ddyfais hon"
+  Unknown Language: "Mae iaith y testun hwn yn anhysbys"
+  Already In Language: "Mae'r neges hon eisoes yn {language}"
+  Browser Not Allowed To Download: "Dim ond Firefox a Safari y mae Mozilla yn eu caniatáu i lwytho ei modelau iaith i lawr. Agorwch yr ap gwe yn un ohonyn nhw i gyfieithu ar y ddyfais."
 Invidious:
   Errors:
     Not configured: Nid oes enghraifft Invidious wedi’i ffurfweddu. Dewiswch un yn Gosodiadau → Uwch.
@@ -3820,6 +3874,11 @@ Twitch Chat:
     Anonymous Gifter: 'Gwyliwr dienw'
     Timed Out: 'Ataliwyd {name} am {duration}.'
     Banned: 'Gwaharddwyd {name}.'
+    Gift Upgrade: "Mae {name} yn parhau â'r tanysgrifiad rhodd a gafodd gan {gifter}."
+    Anonymous Gift Upgrade: "Mae {name} yn parhau â'r tanysgrifiad rhodd a gafodd gan wyliwr dienw."
+    Prime Upgrade: "Mae {name} wedi uwchraddio tanysgrifiad Prime i Haen {tier}."
+    Paying Forward: "Mae {name} yn rhoi tanysgrifiad rhodd ymlaen i'r gymuned."
+    Paying Forward To: "Mae {name} yn rhoi tanysgrifiad rhodd ymlaen i {recipient}."
   First Message: 'Neges gyntaf'
   Highlighted Message: 'Neges wedi''i hamlygu'
   Redeemed Reward: 'Wedi hawlio {reward}'
@@ -3840,6 +3899,33 @@ Twitch Chat:
   Color Changed: 'Lliw eich enw nawr yw {color}.'
   Color Failed: 'Methu newid lliw eich enw: {error}'
   Characters Left: '{count} nod ar ôl | {count} nod ar ôl | {count} nod ar ôl | {count} nod ar ôl | {count} nod ar ôl | {count} nod ar ôl'
+  Chat Notices:
+    Followers Only: "Mae'r sgwrs hon ar gyfer dilynwyr yn unig. Dilyna {channel} i sgwrsio."
+    Followers Only Followed: "Mae angen i ti ddilyn {channel} am o leiaf {duration} i sgwrsio yma."
+    Subscribers Only: "Mae'r sgwrs hon ar gyfer tanysgrifwyr yn unig. Tanysgrifia i {channel} i sgwrsio."
+    Emote Only: "Mae'r sgwrs hon yn y modd emotes yn unig, felly dim ond emotes gall dy negeseuon eu cynnwys."
+    Slow Mode: "Mae'r sgwrs hon yn y modd araf. Gelli di anfon dy neges nesaf ymhen {duration}."
+    Unique Only: "Mae'r sgwrs hon yn caniatáu negeseuon unigryw yn unig, ac mae dy un di wedi'i hanfon o'r blaen."
+    Duplicate: "Chafodd dy neges mo'i hanfon am ei bod yr un fath â'r un a anfonaist lai na 30 eiliad yn ôl."
+    Rate Limited: "Chafodd dy neges mo'i hanfon am dy fod yn anfon negeseuon yn rhy gyflym."
+    Timed Out: "Rwyt ti wedi dy atal am {duration} arall."
+    Banned: "Rwyt ti wedi dy wahardd o sgwrs {channel}."
+    Channel Suspended: "Dyw'r sianel hon ddim yn bodoli neu mae wedi'i hatal."
+    Verified Email: "Mae'r sgwrs hon angen cyfeiriad e-bost wedi'i ddilysu. Gelli di ddilysu dy un di yng ngosodiadau diogelwch Twitch."
+    Verified Phone: "Mae'r sgwrs hon angen rhif ffôn wedi'i ddilysu. Gelli di ddilysu dy un di yng ngosodiadau diogelwch Twitch."
+    Held: "Mae'r cymedrolwyr yn adolygu dy neges, felly dyw hi ddim wedi'i hanfon eto."
+    Rejected: "Chafodd dy neges mo'i hanfon oherwydd gosodiadau cymedroli'r sianel."
+    Not In Good Standing: "Chafodd dy neges mo'i hanfon am nad yw dy gyfrif mewn sefyllfa dda yn y sianel hon."
+    No Permission: "Does gen ti ddim caniatâd i wneud hynny."
+    Bad Characters: "Chafodd dy neges mo'i hanfon am ei bod yn cynnwys nodau na all Twitch eu prosesu."
+    Unknown Command: "Dyw Twitch ddim yn adnabod y gorchymyn hwn."
+  Translate Your Messages: "Cyfieithu dy negeseuon"
+  Stop Translating Your Messages: "Rhoi'r gorau i gyfieithu dy negeseuon"
+  Translate Into: "Cyfieithu i"
+  Sends As: "I'w anfon:"
+  Translation Preview Hint: "Mae dy negeseuon yn cael eu hanfon yn yr iaith hon."
+  Translation Failed: "Chafodd dy neges mo'i hanfon am nad oedd modd ei chyfieithu: {error}"
+  Translation Preview Hint YouTube: "Mae Anfon yn cyfieithu eich neges gyda YouTube ac yn ei dangos yma. Pwyswch Anfon eto i'w hanfon."
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Chwilio am emotes

@@ -70,6 +70,7 @@ Unload Multiple Tabs Confirmation:
   Unload Tabs: '{count} ٹیبز ان لوڈ کریں'
 Tabs Unloaded To Free Memory: میموری خالی کرنے کے لیے {count} ٹیب ان لوڈ کیا گیا جسے آپ نے حال ہی میں استعمال نہیں کیا | میموری خالی کرنے کے لیے {count} ٹیبز ان لوڈ کیے گئے جنہیں آپ نے حال ہی میں استعمال نہیں کیا
 Resize Tab Bar: ٹیب بار کا سائز بدلیں
+Resize Panel: پینل کا سائز تبدیل کریں
 Find in page: صفحے میں تلاش کریں
 Previous match: پچھلا نتیجہ
 Next match: اگلا نتیجہ
@@ -86,6 +87,7 @@ Download for Apple Silicon: 'Apple silicon کے لیے ڈاؤن لوڈ کریں'
 x64 Build on Windows on Arm: 'آپ Arm پروسیسر والے Windows PC پر x64 ورژن استعمال کر رہے ہیں، اس لیے ایپ سست چلتی ہے۔ اس کی بجائے Arm64 ورژن انسٹال کریں۔'
 Download for Arm64: 'Arm64 کے لیے ڈاؤن لوڈ کریں'
 Outdated WebView: 'Android System WebView {version} OpenTubeX کے لیے بہت پرانا ہے، اس لیے ایپ کے کچھ حصے خراب نظر آ سکتے ہیں یا کام نہیں کر سکتے۔ Android System WebView کو ورژن {minimum} یا نئے ورژن پر اپ ڈیٹ کریں، یا ڈویلپر کے اختیارات میں نیا WebView نفاذ منتخب کریں۔'
+Update WebView: اپ ڈیٹ کریں
 Global:
   Ambient Mode: ایمبیئنٹ موڈ
   Loading More: مزید لوڈ ہو رہا ہے
@@ -100,6 +102,10 @@ Search Bar:
   Search: تلاش کریں
   Video Link: "ویڈیو: {title}"
   Channel Link: "چینل: {title}"
+  Open in New Tabs: نئے ٹیبز میں کھولیں
+  Videos Added to Queue: '{count} ویڈیو قطار میں شامل کر دی گئی | {count} ویڈیوز قطار میں شامل کر دی گئیں'
+  Videos Failed to Load: '{count} ویڈیو لوڈ نہیں ہو سکی اور چھوڑ دی گئی | {count} ویڈیوز لوڈ نہیں ہو سکیں اور چھوڑ دی گئیں'
+  Opened Videos in Background Tabs: '{count} ویڈیو پس منظر کے ٹیب میں کھولی گئی | {count} ویڈیوز پس منظر کے ٹیبز میں کھولی گئیں'
 Search Listing:
   Label:
     Members Only: صرف ممبران کے لیے
@@ -368,7 +374,6 @@ Subscriptions:
     Platform Description: '{platform} پر چینلز کو فالو کریں تاکہ ان کے اپ لوڈز اپنی سبسکرپشنز کے پلیٹ فارمز ٹیب میں دیکھ سکیں۔ تلاش کے ذریعے چینلز ڈھونڈیں، یا ان کے صفحے کے پتے سے انہیں شامل کریں۔ ان کا میڈیا yt-dlp کے ساتھ چلتا ہے۔'
     Add Channel: چینل شامل کریں
     Search Or Paste Channel: تلاش کریں یا کسی چینل کا پتا چسپاں کریں
-    Invalid Channel: Twitch، SoundCloud، PeerTube، Rumble، Odysee، Dailymotion یا media.ccc.de پر کسی چینل صفحے کا پتا درج کریں۔
     Channel Not Found: اس پتے پر کوئی چینل نہیں ہے۔
     Channel Already Followed: آپ پہلے ہی اس چینل کو فالو کر رہے ہیں۔
     Channel Could Not Be Loaded: چینل لوڈ نہیں ہو سکا۔
@@ -391,9 +396,19 @@ Channels:
   Last Upload: آخری اپ لوڈ {time}
   Inactive Channels: غیر فعال چینلز
   Inactive Notification: سبسکرائب کیے گئے 1 چینل نے {period} سے کچھ اپ لوڈ نہیں کیا | سبسکرائب کیے گئے {count} چینلز نے {period} سے کچھ اپ لوڈ نہیں کیا
+  Last Upload Unknown: آخری اپ لوڈ نامعلوم
+  Refresh Failed: ریفریش ناکام ہو گیا
+  List View: فہرست منظر
+  Grid View: گرڈ منظر
+  Channel Column: چینل
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: 1 چینل سے ان سبسکرائب کریں؟ | {count} چینلز سے ان سبسکرائب کریں؟
+  Selected Channels Hidden: ان میں سے 1 موجودہ تلاش، فلٹر یا گروپ کے ساتھ نہیں دکھایا جا رہا۔ | ان میں سے {count} موجودہ تلاش، فلٹر یا گروپ کے ساتھ نہیں دکھائے جا رہے۔
+  Unsubscribed From Channels: 1 چینل سے ان سبسکرائب ہو گئے | {count} چینلز سے ان سبسکرائب ہو گئے
   Sort By:
     Last Upload Newest: آخری اپ لوڈ (جدید ترین)
     Last Upload Oldest: آخری اپ لوڈ (قدیم ترین)
+    Recently Added: حال ہی میں شامل کردہ
 Subscription Groups:
   Groups: گروپس
   All: تمام
@@ -413,6 +428,8 @@ Subscription Groups:
   Show Channels in All: '"تمام" میں چینلز دکھائیں'
   Show Channels in All Description: 'غیر فعال ہونے پر، صرف اس گروپ میں شامل چینلز "تمام" سبسکرپشن فیڈ سے پوشیدہ رہتے ہیں۔'
   All Hidden From All: 'موجودہ پروفائل کے تمام چینلز "تمام" فیڈ سے پوشیدہ ہیں۔'
+  Ungrouped: بغیر گروپ
+  No Ungrouped Channels: موجودہ پروفائل کا ہر چینل کسی گروپ میں ہے۔
 Trending:
   Music: موسیقی
   Load Error: ٹرینڈنگ لوڈ نہیں ہو سکی۔
@@ -570,7 +587,8 @@ Settings:
     Keep Playlists: "پلے لسٹس رکھیں"
     Remove Playlists: "اس ڈیوائس سے ہٹائیں"
     Keep Playlists Failed: "پلے لسٹس نہیں رکھی جا سکیں: {error}"
-    Rate Videos: "ویڈیوز اور پوسٹس کو پسند اور ناپسند کریں"
+    Show Ratings From YouTube: "YouTube سے اپنی پسند اور ناپسند دکھائیں"
+    Ratings Notice: "بند ہونے پر صرف وہی پسند اور ناپسند دکھائی جاتی ہیں جو آپ OpenTubeX میں دیتے ہیں، دوسری YouTube ایپس والی نہیں۔"
     Sync Now: "ابھی سنک کریں"
     Synced: "YouTube کے ساتھ سنک ہو گیا"
     Sync Failed: "YouTube کے ساتھ سنک نہیں ہو سکا: {error}"
@@ -582,7 +600,7 @@ Settings:
     Automatic unloading help: میموری خالی کرنے کے لیے سب سے پرانے پس منظر کے ٹیبز ان لوڈ کریں۔ فعال اور چلنے والے ٹیبز لوڈ رہتے ہیں۔
     Memory threshold help: رینڈرر کی میموری حد کا فیصد، نہ کہ سسٹم کی کل RAM کا۔
   Interface Customizer:
-    Customize Interface: انٹرفیس کو حسب ضرورت بنائیں
+    Customize Player: "پلیئر کو حسب ضرورت بنائیں"
     Preview: پیش نظارہ
     Desktop: ڈیسک ٹاپ
     Mobile: موبائل
@@ -634,13 +652,13 @@ Settings:
     Profile Selector Touch Hint: پروفائل تبدیل کرنے کے لیے آپ پروفائل آئیکن کو دبا کر بھی رکھ سکتے ہیں
     Profile Selector Remote Hint: پروفائل تبدیل کرنے کے لیے آپ پروفائل آئیکن کو دبا کر بھی رکھ سکتے ہیں
   Categories:
-    General Description: زبان، آغاز، ٹیبز اور ترجمہ
+    General Description: آغاز، ٹیبز، اطلاعات اور زبان
     Appearance: ظاہری شکل
     Appearance Description: تھیم، لے آؤٹ، نیویگیشن اور ویڈیو فہرستیں
     Content appearance: ویڈیو فہرستیں اور تھمب نیلز
     Layout: لے آؤٹ
-    Playback Description: "کوالٹی، بفرنگ، پلیئر کنٹرولز، کیپشنز اور ہر چینل کی سیٹنگز"
-    Subscriptions Description: فیڈ ریفریش، نئی ویڈیوز کی اطلاعات اور RSS فیڈز
+    Playback Description: "کوالٹی، بفرنگ، کنٹرولز، اشارے، دیکھنے کے موڈز اور کیپشنز"
+    Subscriptions Description: فیڈ ریفریش، دیگر پلیٹ فارمز، RSS فیڈز اور ہر چینل کی سیٹنگز
     Downloads Description: ڈاؤن لوڈ فولڈر، ٹیمپلیٹس، خودکار ڈاؤن لوڈز اور تھمب نیلز
     Focus: توجہ
     Focus Description: پوشیدہ مواد، دیکھنے کی حدیں، یاد دہانیاں اور والدین کا کنٹرول
@@ -655,7 +673,11 @@ Settings:
     Advanced Description: "بیک اینڈز، بیرونی ٹولز، پراکسی اور تشخیص"
     Alternative providers: ویڈیو اور میٹا ڈیٹا فراہم کنندگان
     Providers: فراہم کنندگان
-    System: سسٹم
+    Troubleshooting: مسائل کا حل
+    Behavior: رویہ
+    Controls: کنٹرولز
+    Viewing: دیکھنا
+    Feeds: فیڈز
   Highlight Changed Settings: ڈیفالٹ سے تبدیل شدہ سیٹنگز کو نمایاں کریں
   Reset Setting to Default: اس سیٹنگ کو ڈیفالٹ پر ری سیٹ کریں
   Performance Impact:
@@ -797,6 +819,15 @@ Settings:
       Choose Language: زبان منتخب کریں
       Description: ایپ کی زبان کا متن پہلے ہی خارج ہے۔ کوئی دوسری زبانیں شامل کریں جو آپ پڑھ سکتے ہیں۔ ویڈیو کا غیر ترجمہ شدہ متن اور خودکار ڈب بھی یہی فہرست استعمال کرتے ہیں۔
       Remove Language: '{language} متن کا دوبارہ ترجمہ کریں'
+      Enable Live Chat Translations: "لائیو چیٹ کے ترجمے فعال کریں"
+      Auto-translate Live Chat: "لائیو چیٹ کا خودکار ترجمہ کریں"
+      Translation Service: "ترجمے کی سروس"
+      YouTube: "YouTube"
+      On This Device: "اس ڈیوائس پر"
+      Device Description: "Mozilla کے لینگویج ماڈلز استعمال کرتے ہوئے متن کہیں بھیجے بغیر ترجمہ کرتا ہے۔ ہر زبان کا ماڈل اس وقت {host} سے ڈاؤن لوڈ ہوتا ہے جب آپ پہلی بار اس زبان کا ترجمہ کرتے ہیں۔"
+      Language Models: "ڈاؤن لوڈ شدہ لینگویج ماڈلز"
+      No Language Models: "ابھی کوئی نہیں"
+      Delete Language Model: "{source} سے {target} لینگویج ماڈل ڈیلیٹ کریں"
     Avoid translation:
       Avoid translation: ویڈیو کے غیر ترجمہ شدہ متن کو ترجیح دیں
       Disabled: غیر فعال
@@ -860,10 +891,13 @@ Settings:
     Ignore System Haptics Setting: سسٹم کی ہیپٹک ترتیب نظر انداز کریں
     Share Menu Playlist: شیئر کی گئی ویڈیوز کے لیے پلے لسٹ
     Sections:
-      Startup and Tabs: آغاز اور ٹیبز
       Language and Region: زبان اور خطہ
       System: سسٹم
       Browsing: براؤزنگ
+      Startup: آغاز
+      System Notifications: سسٹم اطلاعات
+      In-App Notifications: ایپ کے اندر اطلاعات
+      Notify About: کن چیزوں کی اطلاع دی جائے
     Content Language:
       Content Language: مواد کی زبان
       App Language: ایپ کی زبان
@@ -893,7 +927,6 @@ Settings:
       Interface: "انٹرفیس"
       Side Bar and Header: "سائیڈ بار اور ہیڈر"
       Tabs: "ٹیبز"
-      Player: "پلیئر"
       Scrolling: "اسکرولنگ"
       Notifications: "اطلاعات"
     Only Show Important Notifications: صرف اہم اطلاعات دکھائیں
@@ -1337,6 +1370,10 @@ Settings:
     Video Quality: ویڈیو کوالٹی
     Subtitles Enabled: سب ٹائٹلز فعال
     Volume: والیوم
+    Sections:
+      Playback Per Channel: ہر چینل کا پلے بیک
+      Feeds Per Channel: ہر چینل کی فیڈز
+      Feeds Per Channel Description: ہر سبسکرائب کردہ چینل کے لیے منتخب کریں کہ اس کی کون سی اپ لوڈز آپ کی فیڈز میں دکھائی دیں اور کن کی آپ کو اطلاع دی جائے۔
   Download Settings:
     Download Settings: ڈاؤن لوڈز
     Enable Downloads: ڈاؤن لوڈز فعال کریں
@@ -1791,6 +1828,7 @@ Settings:
     Select Takeout data: امپورٹ کرنے کے لیے ڈیٹا منتخب کریں
     Import selected data: منتخب ڈیٹا امپورٹ کریں
     No supported Takeout data: اس ZIP میں کوئی معاون YouTube ڈیٹا نہیں ملا۔
+    Unsupported ZIP compression: "یہ ZIP فائل ایسا کمپریشن طریقہ استعمال کرتی ہے جسے OpenTubeX نہیں پڑھ سکتا۔ اصل فائل درآمد کریں، یا اسے معیاری ZIP کمپریشن کے ساتھ دوبارہ پیک کریں۔"
     Data And Storage: ڈیٹا اور اسٹوریج
     Profile Directory: پروفائل ڈائریکٹری
     Open Profile Directory: پروفائل ڈائریکٹری کھولیں
@@ -2109,6 +2147,7 @@ Settings:
   Highlight Changed Settings Label: تبدیل شدہ
   Subscription Tabs:
     Title: "سبسکرپشن ٹیبز"
+    Customize: "سبسکرپشن ٹیبز کو حسب ضرورت بنائیں"
     Hint: "سبسکرپشنز صفحے پر ٹیبز کی ترتیب تبدیل کریں۔ چھپے ہوئے ٹیبز دوبارہ دکھانے کے لیے اپنی جگہ برقرار رکھتے ہیں۔"
     Hidden: "(چھپا ہوا)"
   Profile Setting: "صرف {profile} استعمال کرتا ہے۔ اس کے بجائے مشترکہ قدر استعمال کرنے کے لیے منتخب کریں۔"
@@ -2130,7 +2169,6 @@ Settings:
   Advanced Options: "ایڈوانسڈ آپشنز"
   Related Settings: "متعلقہ سیٹنگز"
   Turn Off Elsewhere: "اسے بدلنے کے لیے {location} میں “{setting}” بند کریں۔"
-  Turn On Elsewhere: "اسے بدلنے کے لیے {location} میں “{setting}” آن کریں۔"
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "اشتہارات, سپانسرز, سپانسر چھوڑیں, انٹرو, آؤٹرو, خود تشہیر"
@@ -2192,6 +2230,7 @@ Settings:
       Enable Sync: "دوسرے آلات, فون, کمپیوٹر"
     Data Settings:
       Export backup: "نئے آلے پر منتقل کریں, ڈیٹا محفوظ کریں, بیک اپ"
+  Turn On Above: اسے بدلنے کے لیے اوپر “{setting}” آن کریں۔
 Tutorial:
   Skip: چھوڑیں
   Next: اگلا
@@ -2744,6 +2783,15 @@ Video:
   Hide Video: ویڈیو چھپائیں
   Unhide Video: ویڈیو دکھائیں
   Up Next Filters Hide All: آپ کے فلٹرز تمام تجویز کردہ ویڈیوز چھپا رہے ہیں۔
+  Stream Together:
+    Title: "ایک ساتھ اسٹریم"
+    Live With: "ساتھ میں لائیو"
+    More Channels: "+{count}"
+    Total Viewers: "کل 1 ناظر دیکھ رہا ہے | کل {count} ناظرین دیکھ رہے ہیں"
+  Translate Chat Automatically: "پیغامات کا خودکار ترجمہ کریں"
+  Translate Chat Message: "پیغام کا ترجمہ کریں"
+  Show Original Chat Message: "اصل پیغام دکھائیں"
+  Translating Chat Message: "پیغام کا ترجمہ ہو رہا ہے"
 Playlist:
   Jump to Current Video: "موجودہ ویڈیو پر جائیں"
   Sort Loading Progress: "ترتیب دینے کے لیے ویڈیوز لوڈ ہو رہی ہیں: {total} میں سے {loaded}"
@@ -3013,12 +3061,12 @@ Description:
   Music: موسیقی
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "یہاں پوسٹ کیے گئے آپ کے تبصرے جوابات کے لیے خود بخود زیرِ نگرانی رکھے جاتے ہیں، جب تک کمنٹس کی ترتیبات میں جوابات کی اطلاعات آن ہوں۔"
+    Watch Posted Comments: "یہاں پوسٹ کیے گئے آپ کے تبصرے جوابات کے لیے خود بخود زیرِ نگرانی رکھے جاتے ہیں، جب تک اطلاعات کی ترتیبات میں جوابات کی اطلاعات آن ہوں۔"
     Sync Subscriptions: "تمام چینلز اور آپ کی YouTube سبسکرپشنز کو دونوں سمتوں میں سنک رکھتا ہے۔ YouTube پر ان سبسکرائب کرنے سے چینل ہر پروفائل سے ہٹ جاتا ہے۔"
     Sync Playlists: "آپ کی YouTube پلے لسٹس، بعد میں دیکھیں، اور پسند کردہ ویڈیوز آپ کی پلے لسٹس میں نظر آتی ہیں، اور یہاں ان میں کی گئی تبدیلیاں YouTube پر بھی ہو جاتی ہیں۔ یہ آپ کی دوسری ڈیوائسز کے ساتھ سنک نہیں ہوتیں، اور تمام پلے لسٹس ایکسپورٹ کرنے یا اپنے ڈیٹا کا بیک اپ لینے پر شامل نہیں ہوتیں۔ اسے بند کرنے یا سائن آؤٹ کرنے پر آپ انہیں اس ڈیوائس پر عام پلے لسٹس کے طور پر رکھ سکتے ہیں۔ دونوں صورتوں میں، یہ YouTube پر موجود رہتی ہیں۔"
     Add to YouTube Watch History: "آپ جو ویڈیوز چلاتے ہیں انہیں آپ کی YouTube واچ ہسٹری میں شامل کرتا ہے تاکہ تجاویز ان سے سیکھیں، جب تک کہ YouTube پر یہ موقوف نہ ہو۔"
     YouTube Watch History: "آیا YouTube ان ویڈیوز کو محفوظ کرتا ہے جو آپ اس چینل کے ساتھ دیکھتے ہیں، ہر ڈیوائس پر۔ اسے بند کرنے سے YouTube پر واچ ہسٹری موقوف ہو جاتی ہے۔"
-    Rate Videos: "ویڈیوز اور پوسٹس پر پسند اور ناپسند کے بٹن دکھاتا ہے۔ آپ کی درجہ بندی دکھانے کے لیے، آپ کی کھولی ہوئی ہر ویڈیو آپ کے اکاؤنٹ کے ساتھ YouTube پر تلاش کی جاتی ہے، اس لیے YouTube جان لیتا ہے کہ آپ کون سی ویڈیوز کھولتے ہیں، چاہے وہ آپ کی دیکھنے کی سرگزشت میں شامل نہ ہوں۔ پوسٹس کی درجہ بندی تلاش نہیں کی جاتی، اس لیے صرف وہی دکھائی دیتی ہیں جو آپ یہاں دیتے ہیں۔"
+    Show Ratings From YouTube: "یہاں آپ کی دی گئی پسند اور ناپسند ہمیشہ دکھائی دیتی ہیں۔ یہ وہ بھی دکھاتا ہے جو آپ نے کہیں اور ویڈیوز، تبصروں اور کسی چینل کی تازہ ترین پوسٹس پر دی ہیں۔ انہیں تلاش کرنے کے لیے، آپ کی کھولی ہوئی ویڈیوز، تبصرے اور پوسٹس آپ کے اکاؤنٹ کے ساتھ YouTube پر تلاش کی جاتی ہیں، اس لیے YouTube جان لیتا ہے کہ آپ کیا کھولتے ہیں، چاہے وہ آپ کی دیکھنے کی سرگزشت میں شامل نہ ہو۔ پولز میں ووٹ اور پرانی پوسٹس کی پسند تلاش نہیں کی جا سکتیں۔"
     Play With Account: "جو ویڈیوز YouTube سائن ان کیے بغیر بلاک کرتا ہے، جیسے عمر کی پابندی والی، انہیں فوراً آپ کے اکاؤنٹ کے ساتھ دوبارہ آزماتا ہے۔ پھر YouTube دیکھتا ہے کہ آپ انہیں چلاتے ہیں۔"
   General Settings:
     Translate Automatically: "ہر ترجمہ YouTube کو بھیجی گئی ایک درخواست ہے۔ خودکار ترجمہ کہیں زیادہ درخواستیں بھیجتا ہے، جس سے اس بات کا امکان بڑھ جاتا ہے کہ YouTube آپ کے کنکشن سے آنے والی درخواستوں کو عارضی طور پر محدود کر دے۔"
@@ -3397,6 +3445,7 @@ Downloads:
     Moving Files: 'فائلیں منتقل کی جا رہی ہیں…'
     Saving: 'ڈاؤن لوڈ فولڈر میں محفوظ کیا جا رہا ہے…'
     Fixing File: 'میڈیا فائل درست کی جا رہی ہے…'
+    Time Left: '{time} باقی'
   Log:
     Show: 'yt-dlp لاگ دکھائیں'
     Title: 'yt-dlp لاگ'
@@ -3702,6 +3751,11 @@ Incognito Tab: پوشیدگی ٹیب
 Text Translation:
   Translating, please wait: ترجمہ ہو رہا ہے، براہ کرم انتظار کریں
   Translation failed: ترجمہ ناکام ہو گیا
+  Downloading Language Model: "{source} سے {target} لینگویج ماڈل ({size}) {host} سے ڈاؤن لوڈ ہو رہا ہے"
+  Language Not Available On Device: "اس ڈیوائس پر {language} کا ترجمہ نہیں ہو سکتا"
+  Unknown Language: "اس متن کی زبان معلوم نہیں"
+  Already In Language: "یہ پیغام پہلے ہی {language} میں ہے"
+  Browser Not Allowed To Download: "Mozilla اپنے زبان کے ماڈلز صرف Firefox اور Safari میں ڈاؤن لوڈ کرنے دیتا ہے۔ آلے پر ترجمہ کرنے کے لیے ویب ایپ ان میں سے کسی ایک میں کھولیں۔"
 Invidious:
   Errors:
     Not configured: کوئی Invidious انسٹینس ترتیب نہیں دیا گیا ہے۔ ترتیبات ← جدید میں سے ایک منتخب کریں۔
@@ -3852,6 +3906,11 @@ Twitch Chat:
     Anonymous Gifter: 'ایک گمنام ناظر'
     Timed Out: '{name} کو {duration} کے لیے ٹائم آؤٹ کیا گیا۔'
     Banned: '{name} پر پابندی لگا دی گئی۔'
+    Gift Upgrade: "{name} وہ تحفے والی سبسکرپشن جاری رکھ رہے ہیں جو انہیں {gifter} سے ملی۔"
+    Anonymous Gift Upgrade: "{name} وہ تحفے والی سبسکرپشن جاری رکھ رہے ہیں جو انہیں ایک گمنام ناظر سے ملی۔"
+    Prime Upgrade: "{name} نے اپنی Prime سبسکرپشن کو ٹیئر {tier} پر اپ گریڈ کیا۔"
+    Paying Forward: "{name} تحفے والی سبسکرپشن آگے کمیونٹی کو دے رہے ہیں۔"
+    Paying Forward To: "{name} تحفے والی سبسکرپشن آگے {recipient} کو دے رہے ہیں۔"
   First Message: 'پہلا پیغام'
   Highlighted Message: 'نمایاں پیغام'
   Redeemed Reward: '{reward} حاصل کیا'
@@ -3872,6 +3931,33 @@ Twitch Chat:
   Color Changed: 'آپ کے نام کا رنگ اب {color} ہے۔'
   Color Failed: 'آپ کے نام کا رنگ تبدیل نہیں ہو سکا: {error}'
   Characters Left: '{count} حرف باقی | {count} حروف باقی'
+  Chat Notices:
+    Followers Only: "یہ چیٹ صرف فالوورز کے لیے ہے۔ چیٹ کرنے کے لیے {channel} کو فالو کریں۔"
+    Followers Only Followed: "یہاں چیٹ کرنے کے لیے آپ کو {channel} کو کم از کم {duration} سے فالو کرنا ضروری ہے۔"
+    Subscribers Only: "یہ چیٹ صرف سبسکرائبرز کے لیے ہے۔ چیٹ کرنے کے لیے {channel} کو سبسکرائب کریں۔"
+    Emote Only: "یہ چیٹ صرف ایموٹ موڈ میں ہے، اس لیے آپ کے پیغامات میں صرف ایموٹس ہو سکتے ہیں۔"
+    Slow Mode: "یہ چیٹ سست موڈ میں ہے۔ آپ اپنا اگلا پیغام {duration} بعد بھیج سکتے ہیں۔"
+    Unique Only: "یہ چیٹ صرف منفرد پیغامات کی اجازت دیتی ہے، اور آپ کا پیغام پہلے بھیجا جا چکا ہے۔"
+    Duplicate: "آپ کا پیغام نہیں بھیجا گیا کیونکہ یہ اس پیغام جیسا ہے جو آپ نے 30 سیکنڈ سے کم پہلے بھیجا تھا۔"
+    Rate Limited: "آپ کا پیغام نہیں بھیجا گیا کیونکہ آپ بہت تیزی سے پیغامات بھیج رہے ہیں۔"
+    Timed Out: "آپ مزید {duration} کے لیے ٹائم آؤٹ ہیں۔"
+    Banned: "آپ پر {channel} کی چیٹ میں پابندی ہے۔"
+    Channel Suspended: "یہ چینل موجود نہیں ہے یا معطل کر دیا گیا ہے۔"
+    Verified Email: "اس چیٹ کے لیے تصدیق شدہ ای میل پتہ درکار ہے۔ آپ اپنی Twitch سیکیورٹی ترتیبات میں اس کی تصدیق کر سکتے ہیں۔"
+    Verified Phone: "اس چیٹ کے لیے تصدیق شدہ فون نمبر درکار ہے۔ آپ اپنی Twitch سیکیورٹی ترتیبات میں اس کی تصدیق کر سکتے ہیں۔"
+    Held: "ماڈریٹرز آپ کے پیغام کا جائزہ لے رہے ہیں، اس لیے یہ ابھی تک نہیں بھیجا گیا۔"
+    Rejected: "چینل کی ماڈریشن ترتیبات کی وجہ سے آپ کا پیغام نہیں بھیجا گیا۔"
+    Not In Good Standing: "آپ کا پیغام نہیں بھیجا گیا کیونکہ اس چینل میں آپ کا اکاؤنٹ اچھی حیثیت میں نہیں ہے۔"
+    No Permission: "آپ کو ایسا کرنے کی اجازت نہیں ہے۔"
+    Bad Characters: "آپ کا پیغام نہیں بھیجا گیا کیونکہ اس میں ایسے حروف ہیں جنہیں Twitch پروسیس نہیں کر سکتا۔"
+    Unknown Command: "Twitch اس کمانڈ کو نہیں جانتا۔"
+  Translate Your Messages: "اپنے پیغامات کا ترجمہ کریں"
+  Stop Translating Your Messages: "اپنے پیغامات کا ترجمہ بند کریں"
+  Translate Into: "اس زبان میں ترجمہ کریں"
+  Sends As: "بھیجا جائے گا:"
+  Translation Preview Hint: "آپ کے پیغامات اس زبان میں بھیجے جاتے ہیں۔"
+  Translation Failed: "آپ کا پیغام نہیں بھیجا گیا کیونکہ اس کا ترجمہ نہیں ہو سکا: {error}"
+  Translation Preview Hint YouTube: "بھیجیں آپ کے پیغام کا YouTube سے ترجمہ کر کے اسے یہاں دکھاتا ہے۔ اسے بھیجنے کے لیے دوبارہ بھیجیں دبائیں۔"
 Emote Picker:
   Emotes: ایموٹس
   Search Emotes: ایموٹس تلاش کریں

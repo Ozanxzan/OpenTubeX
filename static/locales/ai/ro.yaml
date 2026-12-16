@@ -62,6 +62,7 @@ Unload Multiple Tabs Confirmation:
   Unload Tabs: Descarcă {count} filă din memorie | Descarcă {count} file din memorie
 Tabs Unloaded To Free Memory: Pentru a elibera memorie, s-a descărcat {count} filă pe care nu ați mai folosit-o recent | Pentru a elibera memorie, s-au descărcat {count} file pe care nu le-ați mai folosit recent | Pentru a elibera memorie, s-au descărcat {count} de file pe care nu le-ați mai folosit recent
 Resize Tab Bar: Redimensionează bara de file
+Resize Panel: Redimensionează panoul
 Find in page: Caută în pagină
 Previous match: Potrivirea anterioară
 Next match: Potrivirea următoare
@@ -329,7 +330,6 @@ Subscriptions:
     Platform Description: Urmărește canale de pe {platform} pentru a vedea ce încarcă în fila Platforme a abonamentelor tale. Găsește canale prin căutare sau adaugă-le după adresa paginii lor. Conținutul lor este redat cu yt-dlp.
     Add Channel: Adaugă canal
     Search Or Paste Channel: Căutați sau lipiți adresa unui canal
-    Invalid Channel: Introdu adresa paginii unui canal de pe Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion sau media.ccc.de.
     Channel Not Found: Nu există niciun canal la această adresă.
     Channel Already Followed: Urmărești deja acest canal.
     Channel Could Not Be Loaded: Canalul nu a putut fi încărcat.
@@ -497,7 +497,8 @@ Settings:
     Keep Playlists: "Păstrați listele de redare"
     Remove Playlists: "Eliminați de pe acest dispozitiv"
     Keep Playlists Failed: "Listele de redare nu au putut fi păstrate: {error}"
-    Rate Videos: "Apreciază și nu aprecia videoclipuri și postări"
+    Show Ratings From YouTube: "Afișează aprecierile și neaprecierile tale de pe YouTube"
+    Ratings Notice: "Când este dezactivată, se afișează doar aprecierile și neaprecierile pe care le dați în OpenTubeX, nu și cele din alte aplicații YouTube."
     Sync Now: "Sincronizați acum"
     Synced: "Sincronizat cu YouTube"
     Sync Failed: "Sincronizarea cu YouTube nu a reușit: {error}"
@@ -565,13 +566,13 @@ Settings:
     Profile Selector Touch Hint: Puteți schimba profilul și apăsând lung pe pictograma profilului
     Profile Selector Remote Hint: Puteți schimba profilul și apăsând lung pe pictograma profilului
   Categories:
-    General Description: Limbă, pornire, file și traducere
+    General Description: Pornire, file, notificări și limbă
     Appearance: Aspect
     Appearance Description: Temă, aspect, navigare și liste de videoclipuri
     Content appearance: Liste de videoclipuri și miniaturi
     Layout: Aranjament
-    Playback Description: "Calitate, memorie tampon, comenzile playerului, subtitrări și setări pentru fiecare canal"
-    Subscriptions Description: Reîmprospătarea fluxurilor, notificări despre videoclipuri noi și fluxuri RSS
+    Playback Description: "Calitate, memorie tampon, comenzi, gesturi, moduri de vizualizare și subtitrări"
+    Subscriptions Description: Reîmprospătarea fluxurilor, alte platforme, fluxuri RSS și setări pentru fiecare canal
     Downloads Description: Dosar de descărcare, șabloane, descărcări automate și miniaturi
     Focus: Concentrare
     Focus Description: Conținut ascuns, limite de vizionare, mementouri și control parental
@@ -586,7 +587,11 @@ Settings:
     Advanced Description: "Backenduri, instrumente externe, proxy și diagnosticare"
     Alternative providers: Furnizori de videoclipuri și metadate
     Providers: Furnizori
-    System: Sistem
+    Troubleshooting: Depanare
+    Behavior: Comportament
+    Controls: Comenzi
+    Viewing: Vizualizare
+    Feeds: Fluxuri
   Highlight Changed Settings: Evidențiază setările diferite de valorile implicite
   Reset Setting to Default: Resetează această setare la valoarea implicită
   Performance Impact:
@@ -723,6 +728,15 @@ Settings:
       Choose Language: Alegeți o limbă
       Description: Textul în limba aplicației este deja exclus. Adăugați orice alte limbi pe care le puteți citi. Textul netradus al videoclipurilor și dublajele automate folosesc și ele această listă.
       Remove Language: Tradu din nou textul în {language}
+      Enable Live Chat Translations: "Activează traducerea discuției în direct"
+      Auto-translate Live Chat: "Tradu automat discuția în direct"
+      Translation Service: "Serviciu de traducere"
+      YouTube: "YouTube"
+      On This Device: "Pe acest dispozitiv"
+      Device Description: "Traduce fără a trimite textul nicăieri, folosind modelele lingvistice Mozilla. Modelul fiecărei limbi se descarcă de pe {host} prima dată când traduceți din limba respectivă."
+      Language Models: "Modele lingvistice descărcate"
+      No Language Models: "Niciunul încă"
+      Delete Language Model: "Șterge modelul lingvistic din {source} în {target}"
     Avoid translation:
       Avoid translation: Preferă textul netradus al videoclipurilor
       Disabled: Dezactivată
@@ -791,10 +805,13 @@ Settings:
     Ignore System Haptics Setting: Ignoră setarea haptică a sistemului
     Share Menu Playlist: Listă de redare pentru videoclipurile distribuite
     Sections:
-      Startup and Tabs: Pornire și file
       Language and Region: Limbă și regiune
       System: Sistem
       Browsing: Navigare
+      Startup: Pornire
+      System Notifications: Notificări de sistem
+      In-App Notifications: Notificări în aplicație
+      Notify About: Despre ce să primești notificări
     Content Language:
       Content Language: Limba conținutului
       App Language: Limba aplicației
@@ -824,7 +841,6 @@ Settings:
       Interface: "Interfață"
       Side Bar and Header: "Bară laterală și antet"
       Tabs: "File"
-      Player: "Player"
       Scrolling: "Derulare"
       Notifications: "Notificări"
     Only Show Important Notifications: Afișează doar notificările importante
@@ -1258,6 +1274,10 @@ Settings:
     Video Quality: Calitate video
     Subtitles Enabled: Subtitrări activate
     Volume: Volum
+    Sections:
+      Playback Per Channel: Redare pe canal
+      Feeds Per Channel: Fluxuri pe canal
+      Feeds Per Channel Description: Alege pentru fiecare canal la care te-ai abonat care dintre încărcările sale apar în fluxurile tale și despre care ești notificat.
   Download Settings:
     Download Settings: Descărcări
     Enable Downloads: Activează descărcările
@@ -1709,6 +1729,7 @@ Settings:
     Select Takeout data: "Selectează datele de importat"
     Import selected data: "Importă datele selectate"
     No supported Takeout data: "Nu s-au găsit date YouTube acceptate în acest ZIP."
+    Unsupported ZIP compression: "Acest fișier ZIP folosește o metodă de compresie pe care OpenTubeX nu o poate citi. Importați fișierul original sau rearhivați-l cu compresia ZIP standard."
     Data And Storage: Date și spațiu de stocare
     Profile Directory: Directorul profilului
     Open Profile Directory: Deschide directorul profilului
@@ -1986,7 +2007,7 @@ Settings:
     Unlocking: Se deblochează…
   No Settings Found: Nu s-au găsit setări
   Interface Customizer:
-    Customize Interface: "Personalizează interfața"
+    Customize Player: "Personalizează playerul"
     Preview: "Previzualizare"
     Desktop: "Computer"
     Mobile: "Mobil"
@@ -2007,6 +2028,7 @@ Settings:
   Highlight Changed Settings Label: Modificate
   Subscription Tabs:
     Title: "File abonamente"
+    Customize: "Personalizează filele abonamentelor"
     Hint: "Schimbați ordinea filelor de pe pagina Abonamente. Filele ascunse își păstrează locul pentru când le afișați din nou."
     Hidden: "(ascunsă)"
   Profile Setting: "Folosit doar de {profile}. Selectează pentru a folosi valoarea comună."
@@ -2028,7 +2050,6 @@ Settings:
   Advanced Options: "Opțiuni avansate"
   Related Settings: "Setări asociate"
   Turn Off Elsewhere: "Dezactivează „{setting}” în {location} pentru a modifica această opțiune."
-  Turn On Elsewhere: "Activează „{setting}” în {location} pentru a modifica această opțiune."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "reclame, sponsori, sări peste sponsori, intro, outro, autopromovare"
@@ -2090,6 +2111,7 @@ Settings:
       Enable Sync: "alte dispozitive, telefon, calculator, sincronizare"
     Data Settings:
       Export backup: "mutare pe un dispozitiv nou, salvare date, copie de rezervă"
+  Turn On Above: Activează „{setting}” mai sus pentru a modifica această opțiune.
 Tutorial:
   Skip: Omite
   Next: Înainte
@@ -2614,6 +2636,15 @@ Video:
   Hide Video: Ascunde videoclipul
   Unhide Video: Arată videoclipul
   Up Next Filters Hide All: Filtrele tale ascund toate videoclipurile recomandate.
+  Stream Together:
+    Title: "Streaming împreună"
+    Live With: "Live cu"
+    More Channels: "+{count}"
+    Total Viewers: "1 spectator în total | {count} spectatori în total | {count} de spectatori în total"
+  Translate Chat Automatically: "Tradu automat mesajele"
+  Translate Chat Message: "Tradu mesajul"
+  Show Original Chat Message: "Afișează mesajul original"
+  Translating Chat Message: "Se traduce mesajul"
 Playlist:
   Jump to Current Video: "Salt la videoclipul curent"
   Sort Loading Progress: "Se încarcă videoclipurile pentru sortare: {loaded} din {total}"
@@ -2882,12 +2913,12 @@ Description:
   Music: Muzică
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "Comentariile pe care le postezi aici sunt urmărite automat pentru răspunsuri, cât timp notificările despre răspunsuri sunt activate în setările comentariilor."
+    Watch Posted Comments: "Comentariile pe care le postezi aici sunt urmărite automat pentru răspunsuri, cât timp notificările despre răspunsuri sunt activate în setările notificărilor."
     Sync Subscriptions: "Sincronizează în ambele sensuri „Toate canalele” și abonamentele dvs. YouTube. Dezabonarea pe YouTube elimină canalul din toate profilurile."
     Sync Playlists: "Listele dvs. de redare de pe YouTube, „Vizionează mai târziu” și „Videoclipuri apreciate” apar în „Listele tale de redare”, iar modificările pe care le faceți aici în ele se fac și pe YouTube. Acestea nu sunt sincronizate cu celelalte dispozitive ale dvs. și nu sunt incluse când exportați toate listele de redare sau faceți o copie de rezervă a datelor. Când dezactivați această opțiune sau vă deconectați, le puteți păstra pe acest dispozitiv ca liste de redare obișnuite. În orice caz, ele rămân pe YouTube."
     Add to YouTube Watch History: "Adaugă videoclipurile pe care le redați în istoricul vizionărilor YouTube, astfel încât recomandările să învețe din ele, cu excepția cazului în care istoricul este întrerupt pe YouTube."
     YouTube Watch History: "Dacă YouTube salvează videoclipurile pe care le vizionați cu acest canal, pe toate dispozitivele. Dezactivarea acestei opțiuni întrerupe istoricul vizionărilor pe YouTube."
-    Rate Videos: "Afișează butoanele de apreciere și neapreciere pe videoclipuri și postări. Pentru a-ți afișa evaluarea, fiecare videoclip pe care îl deschizi este căutat pe YouTube cu contul tău, așa că YouTube află ce videoclipuri deschizi, chiar și atunci când nu sunt adăugate în istoricul de vizionare. Evaluările postărilor nu sunt căutate, așa că apar doar cele pe care le dai aici."
+    Show Ratings From YouTube: "Aprecierile și neaprecierile pe care le dai aici apar mereu. Această opțiune le afișează și pe cele date în altă parte, pe videoclipuri, comentarii și cele mai noi postări ale unui canal. Pentru a le găsi, videoclipurile, comentariile și postările pe care le deschizi sunt căutate pe YouTube cu contul tău, așa că YouTube află ce deschizi, chiar și atunci când nu este adăugat în istoricul de vizionare. Voturile din sondaje și aprecierile postărilor mai vechi nu pot fi căutate."
     Play With Account: "Reîncearcă imediat cu contul dvs. videoclipurile pe care YouTube le blochează fără conectare, cum ar fi cele cu restricție de vârstă. YouTube vede apoi că le redați."
   General Settings:
     Translate Automatically: "Fiecare traducere este o cerere către YouTube. Traducerea automată trimite mult mai multe cereri, ceea ce face mai probabil ca YouTube să limiteze temporar cererile de la conexiunea ta."
@@ -3249,6 +3280,7 @@ Downloads:
     Moving Files: 'Se mută fișierele…'
     Saving: 'Se salvează în folderul de descărcare…'
     Fixing File: 'Se repară fișierul media…'
+    Time Left: 'au mai rămas {time}'
   Log:
     Show: 'Afișează jurnalul yt-dlp'
     Title: 'Jurnal yt-dlp'
@@ -3305,13 +3337,27 @@ Channels:
   Last Upload: Ultima încărcare {time}
   Inactive Channels: Canale inactive
   Inactive Notification: 1 canal la care sunteți abonat nu a mai încărcat nimic de {period} | {count} canale la care sunteți abonat nu au mai încărcat nimic de {period} | {count} de canale la care sunteți abonat nu au mai încărcat nimic de {period}
+  Last Upload Unknown: Ultima încărcare necunoscută
+  Refresh Failed: Reîmprospătarea a eșuat
+  List View: Vizualizare listă
+  Grid View: Vizualizare grilă
+  Channel Column: Canal
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Vă dezabonați de la 1 canal? | Vă dezabonați de la {count} canale? | Vă dezabonați de la {count} de canale?
+  Selected Channels Hidden: 1 dintre ele nu este afișat cu căutarea, filtrul sau grupul curent. | {count} dintre ele nu sunt afișate cu căutarea, filtrul sau grupul curent. | {count} dintre ele nu sunt afișate cu căutarea, filtrul sau grupul curent.
+  Unsubscribed From Channels: V-ați dezabonat de la 1 canal | V-ați dezabonat de la {count} canale | V-ați dezabonat de la {count} de canale
   Sort By:
     Last Upload Newest: Ultima încărcare (cea mai nouă)
     Last Upload Oldest: Ultima încărcare (cea mai veche)
+    Recently Added: Adăugate recent
 Search Bar:
   Use Suggestion: Folosește sugestia
   Video Link: "Videoclip: {title}"
   Channel Link: "Canal: {title}"
+  Open in New Tabs: Deschide în file noi
+  Videos Added to Queue: '{count} videoclip a fost adăugat în coadă | {count} videoclipuri au fost adăugate în coadă | {count} de videoclipuri au fost adăugate în coadă'
+  Videos Failed to Load: '{count} videoclip nu a putut fi încărcat și a fost omis | {count} videoclipuri nu au putut fi încărcate și au fost omise | {count} de videoclipuri nu au putut fi încărcate și au fost omise'
+  Opened Videos in Background Tabs: '{count} videoclip a fost deschis într-o filă în fundal | {count} videoclipuri au fost deschise în file în fundal | {count} de videoclipuri au fost deschise în file în fundal'
 Theme Discovery:
   Discover Themes: "Descoperă teme"
   Refresh: "Reîncarcă"
@@ -3501,6 +3547,8 @@ Subscription Groups:
   Show Channels in All: Afișează canalele în Toate
   Show Channels in All Description: Când este dezactivată, canalele care aparțin doar acestui grup sunt ascunse din fluxul de abonamente Toate.
   All Hidden From All: Toate canalele din profilul curent sunt ascunse din fluxul Toate.
+  Ungrouped: Fără grup
+  No Ungrouped Channels: Fiecare canal din profilul curent face parte dintr-un grup.
 Yattee Server:
   API Error (Click to copy): Eroare server Yattee (Faceți clic pentru a copia)
   Unsupported page: Această pagină nu este disponibilă cu serverul Yattee. Activați „{fallbackSetting}” pentru a o încărca prin API-ul local.
@@ -3521,7 +3569,8 @@ Intel Build on Apple Silicon: 'Folosești versiunea pentru Intel pe un Mac cu Ap
 Download for Apple Silicon: 'Descarcă pentru Apple silicon'
 x64 Build on Windows on Arm: 'Folosești versiunea x64 pe un PC cu Windows și procesor Arm, așa că aplicația rulează mai lent. Instalează în schimb versiunea Arm64.'
 Download for Arm64: 'Descarcă pentru Arm64'
-Outdated WebView: 'Android System WebView {version} este prea vechi pentru OpenTubeX, așa că unele părți ale aplicației pot arăta defect sau nu pot funcționa. Actualizați Android System WebView la versiunea {minimum} sau una mai nouă ori alegeți o implementare WebView mai nouă în Opțiunile pentru dezvoltatori.'
+Outdated WebView: 'Android System WebView {version} este prea vechi pentru OpenTubeX, așa că unele părți ale aplicației pot părea defecte sau pot să nu funcționeze. Actualizați Android System WebView la versiunea {minimum} sau una mai nouă ori alegeți o implementare WebView mai nouă în Opțiunile pentru dezvoltatori.'
+Update WebView: Actualizează
 Digital Wellbeing:
   Watch time limit almost reached: "Au mai rămas {duration} până la limita zilnică de vizionare"
   Shorts limit almost reached: "Au mai rămas {duration} până la limita zilnică pentru Shorts"
@@ -3636,6 +3685,11 @@ Incognito Tab: Filă incognito
 Text Translation:
   Translating, please wait: Se traduce, așteptați
   Translation failed: Traducerea a eșuat
+  Downloading Language Model: "Se descarcă modelul lingvistic din {source} în {target} ({size}) de pe {host}"
+  Language Not Available On Device: "Limba {language} nu poate fi tradusă pe acest dispozitiv"
+  Unknown Language: "Limba acestui text este necunoscută"
+  Already In Language: "Acest mesaj este deja în limba {language}"
+  Browser Not Allowed To Download: "Mozilla permite descărcarea modelelor sale lingvistice doar în Firefox și Safari. Deschideți aplicația web într-unul dintre ele pentru a traduce pe dispozitiv."
 Invidious:
   Errors:
     Not configured: Nu este configurată nicio instanță Invidious. Selectează una în Setări → Avansat.
@@ -3786,6 +3840,11 @@ Twitch Chat:
     Anonymous Gifter: "Un spectator anonim"
     Timed Out: "{name} a primit timeout pentru {duration}."
     Banned: "{name} a primit ban."
+    Gift Upgrade: "{name} continuă abonamentul primit cadou de la {gifter}."
+    Anonymous Gift Upgrade: "{name} continuă abonamentul primit cadou de la un spectator anonim."
+    Prime Upgrade: "{name} și-a trecut abonamentul Prime la nivelul {tier}."
+    Paying Forward: "{name} dă mai departe un abonament cadou comunității."
+    Paying Forward To: "{name} dă mai departe un abonament cadou către {recipient}."
   First Message: "Primul mesaj"
   Highlighted Message: "Mesaj evidențiat"
   Redeemed Reward: "A revendicat {reward}"
@@ -3806,6 +3865,33 @@ Twitch Chat:
   Color Changed: "Numele tău are acum culoarea {color}."
   Color Failed: "Nu s-a putut schimba culoarea numelui tău: {error}"
   Characters Left: "{count} caracter rămas | {count} caractere rămase | {count} de caractere rămase"
+  Chat Notices:
+    Followers Only: "Acest chat este doar pentru urmăritori. Urmărește {channel} ca să scrii în chat."
+    Followers Only Followed: "Trebuie să urmărești {channel} de cel puțin {duration} ca să scrii aici."
+    Subscribers Only: "Acest chat este doar pentru abonați. Abonează-te la {channel} ca să scrii în chat."
+    Emote Only: "Acest chat este în modul doar emoticoane, așa că mesajele tale pot conține doar emoticoane."
+    Slow Mode: "Acest chat este în modul lent. Poți trimite următorul mesaj peste {duration}."
+    Unique Only: "Acest chat permite doar mesaje unice, iar al tău a mai fost trimis."
+    Duplicate: "Mesajul tău nu a fost trimis pentru că este la fel ca cel trimis de tine acum mai puțin de 30 de secunde."
+    Rate Limited: "Mesajul tău nu a fost trimis pentru că trimiți mesaje prea repede."
+    Timed Out: "Ești suspendat temporar din chat încă {duration}."
+    Banned: "Ai fost banat din chatul lui {channel}."
+    Channel Suspended: "Acest canal nu există sau a fost suspendat."
+    Verified Email: "Acest chat necesită o adresă de e-mail verificată. Poți verifica adresa ta în setările de securitate Twitch."
+    Verified Phone: "Acest chat necesită un număr de telefon verificat. Poți verifica numărul tău în setările de securitate Twitch."
+    Held: "Moderatorii îți verifică mesajul, așa că nu a fost trimis încă."
+    Rejected: "Mesajul tău nu a fost trimis din cauza setărilor de moderare ale canalului."
+    Not In Good Standing: "Mesajul tău nu a fost trimis pentru că contul tău nu are o situație bună pe acest canal."
+    No Permission: "Nu ai permisiunea să faci asta."
+    Bad Characters: "Mesajul tău nu a fost trimis pentru că conține caractere pe care Twitch nu le poate procesa."
+    Unknown Command: "Twitch nu cunoaște această comandă."
+  Translate Your Messages: "Tradu-ți mesajele"
+  Stop Translating Your Messages: "Oprește traducerea mesajelor tale"
+  Translate Into: "Tradu în"
+  Sends As: "Se trimite:"
+  Translation Preview Hint: "Mesajele tale sunt trimise în această limbă."
+  Translation Failed: "Mesajul tău nu a fost trimis, deoarece nu a putut fi tradus: {error}"
+  Translation Preview Hint YouTube: "Trimite traduce mesajul cu YouTube și îl afișează aici. Apasă din nou Trimite pentru a-l trimite."
 Emote Picker:
   Emotes: Emoticoane
   Search Emotes: Caută emoticoane

@@ -62,6 +62,7 @@ Unload Multiple Tabs Confirmation:
   Unload Tabs: Bongkar {count} Tab
 Tabs Unloaded To Free Memory: '{count} tab yang belum Anda gunakan baru-baru ini dibongkar untuk mengosongkan memori'
 Resize Tab Bar: Ubah Ukuran Bilah Tab
+Resize Panel: Ubah ukuran panel
 Find in page: Cari di halaman
 Previous match: Hasil sebelumnya
 Next match: Hasil berikutnya
@@ -329,7 +330,6 @@ Subscriptions:
     Platform Description: Ikuti kanal di {platform} untuk melihat unggahan mereka di tab Platform pada langganan Anda. Temukan kanal melalui pencarian, atau tambahkan menggunakan alamat halamannya. Media mereka diputar dengan yt-dlp.
     Add Channel: Tambah Kanal
     Search Or Paste Channel: Cari atau tempel alamat kanal
-    Invalid Channel: Masukkan alamat halaman kanal di Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, atau media.ccc.de.
     Channel Not Found: Tidak ada kanal di alamat ini.
     Channel Already Followed: Anda sudah mengikuti kanal ini.
     Channel Could Not Be Loaded: Kanal tidak dapat dimuat.
@@ -495,7 +495,8 @@ Settings:
     Keep Playlists: "Simpan daftar putar"
     Remove Playlists: "Hapus dari perangkat ini"
     Keep Playlists Failed: "Tidak dapat menyimpan daftar putar: {error}"
-    Rate Videos: "Menyukai dan tidak menyukai video dan postingan"
+    Show Ratings From YouTube: "Tampilkan suka dan tidak suka Anda dari YouTube"
+    Ratings Notice: "Jika nonaktif, hanya suka dan tidak suka yang Anda berikan di OpenTubeX yang ditampilkan, bukan yang dari aplikasi YouTube lain."
     Sync Subscriptions: "Selaraskan langganan dengan YouTube"
     Sync Playlists: "Selaraskan daftar putar dengan YouTube"
     Sync Now: "Selaraskan sekarang"
@@ -565,13 +566,13 @@ Settings:
     Profile Selector Touch Hint: Anda juga dapat mengetuk lama ikon profil untuk berganti profil
     Profile Selector Remote Hint: Anda juga dapat menekan lama ikon profil untuk berganti profil
   Categories:
-    General Description: Bahasa, saat mulai, tab, dan terjemahan
+    General Description: Saat mulai, tab, notifikasi, dan bahasa
     Appearance: Tampilan
     Appearance Description: Tema, tata letak, navigasi, dan daftar video
     Content appearance: Daftar video dan gambar mini
     Layout: Tata letak
-    Playback Description: "Kualitas, buffering, kontrol pemutar, takarir, dan pengaturan per kanal"
-    Subscriptions Description: Pembaruan umpan, notifikasi video baru, dan umpan RSS
+    Playback Description: "Kualitas, buffering, kontrol, gestur, mode tampilan, dan takarir"
+    Subscriptions Description: Pembaruan umpan, platform lain, umpan RSS, dan pengaturan per saluran
     Downloads Description: Folder unduhan, templat, unduhan otomatis, dan thumbnail
     Focus: Fokus
     Focus Description: Konten tersembunyi, batas menonton, pengingat, dan kontrol orang tua
@@ -586,7 +587,11 @@ Settings:
     Advanced Description: "Backend, alat eksternal, proksi, dan diagnostik"
     Alternative providers: Penyedia video dan metadata
     Providers: Penyedia
-    System: Sistem
+    Troubleshooting: Pemecahan masalah
+    Behavior: Perilaku
+    Controls: Kontrol
+    Viewing: Tampilan
+    Feeds: Umpan
   Highlight Changed Settings: Sorot pengaturan yang berbeda dari nilai bawaan
   Reset Setting to Default: Atur ulang pengaturan ini ke nilai bawaan
   Performance Impact:
@@ -723,6 +728,15 @@ Settings:
       Choose Language: Pilih bahasa
       Description: Teks dalam bahasa aplikasi sudah dikecualikan. Tambahkan bahasa lain yang dapat Anda baca. Teks video tanpa terjemahan dan sulih suara otomatis juga menggunakan daftar ini.
       Remove Language: Terjemahkan kembali teks berbahasa {language}
+      Enable Live Chat Translations: "Aktifkan terjemahan obrolan langsung"
+      Auto-translate Live Chat: "Terjemahkan obrolan langsung secara otomatis"
+      Translation Service: "Layanan terjemahan"
+      YouTube: "YouTube"
+      On This Device: "Di perangkat ini"
+      Device Description: "Menerjemahkan tanpa mengirim teks ke mana pun, menggunakan model bahasa dari Mozilla. Model untuk setiap bahasa diunduh dari {host} saat pertama kali Anda menerjemahkan bahasa tersebut."
+      Language Models: "Model bahasa yang diunduh"
+      No Language Models: "Belum ada"
+      Delete Language Model: "Hapus model bahasa {source} ke {target}"
     Avoid translation:
       Avoid translation: Utamakan teks video tanpa terjemahan
       Disabled: Nonaktif
@@ -791,10 +805,13 @@ Settings:
     Ignore System Haptics Setting: Abaikan setelan haptik sistem
     Share Menu Playlist: Daftar putar untuk video yang dibagikan
     Sections:
-      Startup and Tabs: Mulai aplikasi dan tab
       Language and Region: Bahasa dan wilayah
       System: Sistem
       Browsing: Penjelajahan
+      Startup: Saat mulai
+      System Notifications: Notifikasi sistem
+      In-App Notifications: Notifikasi dalam aplikasi
+      Notify About: Hal yang diberi notifikasi
     Content Language:
       Content Language: Bahasa Konten
       App Language: Bahasa Aplikasi
@@ -824,7 +841,6 @@ Settings:
       Interface: "Antarmuka"
       Side Bar and Header: "Bilah Samping & Header"
       Tabs: "Tab"
-      Player: "Pemutar"
       Scrolling: "Gulir"
       Notifications: "Notifikasi"
     Only Show Important Notifications: Hanya tampilkan notifikasi penting
@@ -1258,6 +1274,10 @@ Settings:
     Video Quality: Kualitas Video
     Subtitles Enabled: Takarir Diaktifkan
     Volume: Volume
+    Sections:
+      Playback Per Channel: Pemutaran per saluran
+      Feeds Per Channel: Umpan per saluran
+      Feeds Per Channel Description: Pilih untuk setiap saluran yang Anda langgani unggahan mana yang muncul di umpan Anda dan mana yang memberi Anda notifikasi.
   Download Settings:
     Download Settings: Unduhan
     Enable Downloads: Aktifkan Unduhan
@@ -1710,6 +1730,7 @@ Settings:
     Select Takeout data: "Pilih data yang akan diimpor"
     Import selected data: "Impor data yang dipilih"
     No supported Takeout data: "Tidak ada data YouTube yang didukung dalam ZIP ini."
+    Unsupported ZIP compression: "File ZIP ini menggunakan metode kompresi yang tidak dapat dibaca OpenTubeX. Impor file aslinya, atau kemas ulang dengan kompresi ZIP standar."
     Data And Storage: Data & Penyimpanan
     Profile Directory: Direktori profil
     Open Profile Directory: Buka direktori profil
@@ -1985,7 +2006,7 @@ Settings:
     Unlocking: Membuka kunci…
   No Settings Found: Pengaturan tidak ditemukan
   Interface Customizer:
-    Customize Interface: "Sesuaikan antarmuka"
+    Customize Player: "Sesuaikan pemutar"
     Preview: "Pratinjau"
     Desktop: "Desktop"
     Mobile: "Seluler"
@@ -2006,6 +2027,7 @@ Settings:
   Highlight Changed Settings Label: Diubah
   Subscription Tabs:
     Title: "Tab langganan"
+    Customize: "Sesuaikan tab langganan"
     Hint: "Ubah urutan tab di halaman Langganan. Tab yang disembunyikan tetap di tempatnya untuk saat Anda menampilkannya lagi."
     Hidden: "(disembunyikan)"
   Profile Setting: "Hanya digunakan oleh {profile}. Pilih untuk menggunakan nilai bersama."
@@ -2027,7 +2049,6 @@ Settings:
   Advanced Options: "Opsi lanjutan"
   Related Settings: "Pengaturan terkait"
   Turn Off Elsewhere: "Matikan \"{setting}\" di {location} untuk mengubah ini."
-  Turn On Elsewhere: "Nyalakan \"{setting}\" di {location} untuk mengubah ini."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "iklan, sponsor, lewati sponsor, intro, outro, promosi diri"
@@ -2089,6 +2110,7 @@ Settings:
       Enable Sync: "perangkat lain, ponsel, HP, komputer"
     Data Settings:
       Export backup: "pindah ke perangkat baru, simpan data, cadangan"
+  Turn On Above: Nyalakan "{setting}" di atas untuk mengubah ini.
 Tutorial:
   Skip: Lewati
   Next: Berikutnya
@@ -2625,6 +2647,15 @@ Video:
   Hide Video: Sembunyikan Video
   Unhide Video: Tampilkan Video
   Up Next Filters Hide All: Filter Anda menyembunyikan semua video yang direkomendasikan.
+  Stream Together:
+    Title: "Streaming Bersama"
+    Live With: "Live bersama"
+    More Channels: "+{count}"
+    Total Viewers: "Total {count} penonton"
+  Translate Chat Automatically: "Terjemahkan pesan secara otomatis"
+  Translate Chat Message: "Terjemahkan pesan"
+  Show Original Chat Message: "Tampilkan pesan asli"
+  Translating Chat Message: "Menerjemahkan pesan"
 Playlist:
   Jump to Current Video: "Lompat ke video saat ini"
   Sort Loading Progress: "Memuat video untuk diurutkan: {loaded} dari {total}"
@@ -2892,10 +2923,10 @@ Description:
   Music: Musik
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "Komentar yang Anda posting di sini otomatis dipantau untuk balasan, selama notifikasi balasan diaktifkan di pengaturan komentar."
+    Watch Posted Comments: "Komentar yang Anda posting di sini otomatis dipantau untuk balasan, selama notifikasi balasan diaktifkan di pengaturan notifikasi."
     Add to YouTube Watch History: "Menambahkan video yang Anda putar ke riwayat tontonan YouTube Anda, sehingga rekomendasi belajar darinya, kecuali riwayat dijeda di YouTube."
     YouTube Watch History: "Apakah YouTube menyimpan video yang Anda tonton dengan kanal ini, di semua perangkat. Menonaktifkan ini akan menjeda riwayat tontonan di YouTube."
-    Rate Videos: "Menampilkan tombol suka dan tidak suka pada video dan postingan. Untuk menampilkan rating Anda, setiap video yang Anda buka dicari di YouTube dengan akun Anda, sehingga YouTube mengetahui video mana yang Anda buka, meskipun video tersebut tidak ditambahkan ke histori tontonan Anda. Rating postingan tidak dicari, jadi hanya rating yang Anda berikan di sini yang ditampilkan."
+    Show Ratings From YouTube: "Suka dan tidak suka yang Anda berikan di sini selalu ditampilkan. Ini juga menampilkan yang Anda berikan di tempat lain, pada video, komentar, dan postingan terbaru kanal. Untuk menemukannya, video, komentar, dan postingan yang Anda buka dicari di YouTube dengan akun Anda, sehingga YouTube mengetahui apa yang Anda buka, meskipun tidak ditambahkan ke histori tontonan Anda. Suara dalam polling dan suka pada postingan lama tidak dapat dicari."
     Sync Subscriptions: "Menyelaraskan “Semua Kanal” dan langganan YouTube Anda, ke dua arah. Berhenti berlangganan di YouTube menghapus kanal dari setiap profil."
     Sync Playlists: "Daftar putar YouTube Anda, “Tonton Nanti”, dan “Video yang disukai” muncul di “Daftar Putar Anda”, dan perubahan yang Anda buat padanya di sini juga diterapkan di YouTube. Semuanya tidak diselaraskan ke perangkat Anda yang lain dan tidak disertakan saat Anda mengekspor semua daftar putar atau mencadangkan data Anda. Saat Anda menonaktifkan ini atau keluar, Anda dapat menyimpannya di perangkat ini sebagai daftar putar biasa. Apa pun pilihannya, semuanya tetap ada di YouTube."
     Play With Account: "Langsung memuat ulang dengan akun Anda video yang diblokir YouTube tanpa masuk, seperti video dengan batasan usia. YouTube kemudian melihat bahwa Anda memutarnya."
@@ -3259,6 +3290,7 @@ Downloads:
     Moving Files: 'Memindahkan berkas…'
     Saving: 'Menyimpan ke folder unduhan…'
     Fixing File: 'Memperbaiki berkas media…'
+    Time Left: '{time} lagi'
   Log:
     Show: 'Tampilkan log yt-dlp'
     Title: 'Log yt-dlp'
@@ -3315,9 +3347,19 @@ Channels:
   Last Upload: Unggahan terakhir {time}
   Inactive Channels: Kanal tidak aktif
   Inactive Notification: '{count} kanal langganan tidak mengunggah apa pun selama {period}'
+  Last Upload Unknown: Unggahan terakhir tidak diketahui
+  Refresh Failed: Gagal menyegarkan
+  List View: Tampilan daftar
+  Grid View: Tampilan kisi
+  Channel Column: Kanal
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Berhenti berlangganan {count} kanal?
+  Selected Channels Hidden: '{count} di antaranya tidak ditampilkan dengan pencarian, filter, atau grup saat ini.'
+  Unsubscribed From Channels: Berhenti berlangganan {count} kanal
   Sort By:
     Last Upload Newest: Unggahan Terakhir (Terbaru)
     Last Upload Oldest: Unggahan Terakhir (Terlama)
+    Recently Added: Baru Ditambahkan
 Theme Discovery:
   Discover Themes: "Jelajahi tema"
   Refresh: "Muat ulang"
@@ -3428,6 +3470,10 @@ Search Bar:
   Use Suggestion: Gunakan saran
   Video Link: "Video: {title}"
   Channel Link: "Kanal: {title}"
+  Open in New Tabs: Buka di Tab Baru
+  Videos Added to Queue: '{count} video ditambahkan ke antrean'
+  Videos Failed to Load: '{count} video tidak dapat dimuat dan dilewati'
+  Opened Videos in Background Tabs: '{count} video dibuka di tab latar belakang'
 
 Native Permissions:
   Local Network Denied: "Izin perangkat di sekitar ditolak."
@@ -3512,6 +3558,8 @@ Subscription Groups:
   Show Channels in All: Tampilkan saluran di Semua
   Show Channels in All Description: Saat dinonaktifkan, saluran yang hanya ada di grup ini disembunyikan dari umpan langganan Semua.
   All Hidden From All: Semua saluran di profil saat ini disembunyikan dari umpan Semua.
+  Ungrouped: Tanpa grup
+  No Ungrouped Channels: Setiap kanal di profil saat ini sudah berada dalam grup.
 Yattee Server:
   API Error (Click to copy): Galat Server Yattee (Klik untuk menyalin)
   Unsupported page: Halaman ini tidak tersedia dengan server Yattee. Aktifkan “{fallbackSetting}” untuk memuatnya dengan API lokal.
@@ -3533,6 +3581,7 @@ Download for Apple Silicon: 'Unduh untuk Apple silicon'
 x64 Build on Windows on Arm: 'Anda menggunakan versi x64 di PC Windows dengan prosesor Arm, sehingga aplikasi berjalan lebih lambat. Pasang versi Arm64 sebagai gantinya.'
 Download for Arm64: 'Unduh untuk Arm64'
 Outdated WebView: 'Android System WebView {version} terlalu lama untuk OpenTubeX, sehingga beberapa bagian aplikasi mungkin terlihat rusak atau tidak berfungsi. Perbarui Android System WebView ke versi {minimum} atau yang lebih baru, atau pilih implementasi WebView yang lebih baru di Opsi developer.'
+Update WebView: Perbarui
 Digital Wellbeing:
   Watch time limit almost reached: "Tersisa {duration} dari batas waktu tonton harian Anda"
   Shorts limit almost reached: "Tersisa {duration} dari batas Shorts harian Anda"
@@ -3647,6 +3696,11 @@ Incognito Tab: Tab penyamaran
 Text Translation:
   Translating, please wait: Menerjemahkan, harap tunggu
   Translation failed: Terjemahan gagal
+  Downloading Language Model: "Mengunduh model bahasa {source} ke {target} ({size}) dari {host}"
+  Language Not Available On Device: "Bahasa {language} tidak dapat diterjemahkan di perangkat ini"
+  Unknown Language: "Bahasa teks ini tidak diketahui"
+  Already In Language: "Pesan ini sudah dalam bahasa {language}"
+  Browser Not Allowed To Download: "Mozilla hanya mengizinkan Firefox dan Safari mengunduh model bahasanya. Buka aplikasi web di salah satunya untuk menerjemahkan di perangkat."
 Invidious:
   Errors:
     Not configured: Belum ada instans Invidious yang dikonfigurasi. Pilih satu di Pengaturan → Lanjutan.
@@ -3797,6 +3851,11 @@ Twitch Chat:
     Anonymous Gifter: 'Penonton anonim'
     Timed Out: '{name} diberi timeout selama {duration}.'
     Banned: '{name} dilarang dari obrolan.'
+    Gift Upgrade: "{name} melanjutkan langganan hadiah yang diterimanya dari {gifter}."
+    Anonymous Gift Upgrade: "{name} melanjutkan langganan hadiah yang diterimanya dari penonton anonim."
+    Prime Upgrade: "{name} meningkatkan langganan Prime-nya ke Tingkat {tier}."
+    Paying Forward: "{name} meneruskan kebaikan dengan menghadiahkan langganan kepada komunitas."
+    Paying Forward To: "{name} meneruskan kebaikan dengan menghadiahkan langganan kepada {recipient}."
   First Message: 'Pesan pertama'
   Highlighted Message: 'Pesan yang disorot'
   Redeemed Reward: 'Menukarkan {reward}'
@@ -3817,6 +3876,33 @@ Twitch Chat:
   Color Changed: 'Warna nama Anda sekarang {color}.'
   Color Failed: 'Tidak dapat mengubah warna nama Anda: {error}'
   Characters Left: 'Sisa {count} karakter'
+  Chat Notices:
+    Followers Only: "Obrolan ini hanya untuk pengikut. Ikuti {channel} untuk mengobrol."
+    Followers Only Followed: "Kamu harus mengikuti {channel} setidaknya selama {duration} untuk mengobrol di sini."
+    Subscribers Only: "Obrolan ini hanya untuk pelanggan. Berlangganan ke {channel} untuk mengobrol."
+    Emote Only: "Obrolan ini dalam mode khusus emote, jadi pesanmu hanya boleh berisi emote."
+    Slow Mode: "Obrolan ini dalam mode lambat. Kamu dapat mengirim pesan berikutnya dalam {duration}."
+    Unique Only: "Obrolan ini hanya mengizinkan pesan unik, dan pesanmu sudah pernah dikirim."
+    Duplicate: "Pesanmu tidak terkirim karena sama dengan pesan yang kamu kirim kurang dari 30 detik yang lalu."
+    Rate Limited: "Pesanmu tidak terkirim karena kamu mengirim pesan terlalu cepat."
+    Timed Out: "Kamu dibisukan sementara selama {duration} lagi."
+    Banned: "Kamu diblokir dari obrolan {channel}."
+    Channel Suspended: "Saluran ini tidak ada atau telah ditangguhkan."
+    Verified Email: "Obrolan ini memerlukan alamat email terverifikasi. Kamu dapat memverifikasinya di pengaturan keamanan Twitch."
+    Verified Phone: "Obrolan ini memerlukan nomor telepon terverifikasi. Kamu dapat memverifikasinya di pengaturan keamanan Twitch."
+    Held: "Moderator sedang meninjau pesanmu, jadi pesan tersebut belum dikirim."
+    Rejected: "Pesanmu tidak terkirim karena pengaturan moderasi saluran."
+    Not In Good Standing: "Pesanmu tidak terkirim karena akunmu tidak dalam status baik di saluran ini."
+    No Permission: "Kamu tidak memiliki izin untuk melakukan itu."
+    Bad Characters: "Pesanmu tidak terkirim karena berisi karakter yang tidak dapat diproses Twitch."
+    Unknown Command: "Twitch tidak mengenali perintah ini."
+  Translate Your Messages: "Terjemahkan pesan Anda"
+  Stop Translating Your Messages: "Berhenti menerjemahkan pesan Anda"
+  Translate Into: "Terjemahkan ke"
+  Sends As: "Akan dikirim:"
+  Translation Preview Hint: "Pesan Anda dikirim dalam bahasa ini."
+  Translation Failed: "Pesan Anda tidak terkirim karena tidak dapat diterjemahkan: {error}"
+  Translation Preview Hint YouTube: "Kirim menerjemahkan pesan Anda dengan YouTube dan menampilkannya di sini. Tekan Kirim lagi untuk mengirimkannya."
 Emote Picker:
   Emotes: Emote
   Search Emotes: Cari emote

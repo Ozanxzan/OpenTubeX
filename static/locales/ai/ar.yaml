@@ -62,6 +62,7 @@ Unload Multiple Tabs Confirmation:
   Unload Tabs: 'تفريغ علامتي تبويب ({count}) | تفريغ {count} علامات تبويب | تفريغ {count} علامة تبويب | تفريغ {count} علامة تبويب'
 Tabs Unloaded To Free Memory: تم تفريغ {count} علامة تبويب لم تستخدمها مؤخرًا لتحرير الذاكرة | تم تفريغ علامة تبويب واحدة ({count}) لم تستخدمها مؤخرًا لتحرير الذاكرة | تم تفريغ علامتي تبويب ({count}) لم تستخدمهما مؤخرًا لتحرير الذاكرة | تم تفريغ {count} علامات تبويب لم تستخدمها مؤخرًا لتحرير الذاكرة | تم تفريغ {count} علامة تبويب لم تستخدمها مؤخرًا لتحرير الذاكرة | تم تفريغ {count} علامة تبويب لم تستخدمها مؤخرًا لتحرير الذاكرة
 Resize Tab Bar: تغيير حجم شريط علامات التبويب
+Resize Panel: تغيير حجم اللوحة
 Find in page: البحث في الصفحة
 Previous match: 'النتيجة السابقة'
 Next match: 'النتيجة التالية'
@@ -331,7 +332,6 @@ Subscriptions:
     Platform Description: تابع قنوات على {platform} لترى ما تنشره في علامة تبويب المنصات ضمن اشتراكاتك. ابحث عن القنوات باستخدام البحث، أو أضفها بعنوان صفحتها. يتم تشغيل وسائطها باستخدام yt-dlp.
     Add Channel: إضافة قناة
     Search Or Paste Channel: ابحث أو الصق عنوان قناة
-    Invalid Channel: أدخل عنوان صفحة قناة على Twitch أو SoundCloud أو PeerTube أو Rumble أو Odysee أو Dailymotion أو media.ccc.de.
     Channel Not Found: لا توجد قناة على هذا العنوان.
     Channel Already Followed: أنت تتابع هذه القناة بالفعل.
     Channel Could Not Be Loaded: تعذّر تحميل القناة.
@@ -502,7 +502,8 @@ Settings:
     Keep Playlists: "الاحتفاظ بقوائم التشغيل"
     Remove Playlists: "إزالة من هذا الجهاز"
     Keep Playlists Failed: "تعذّر الاحتفاظ بقوائم التشغيل: {error}"
-    Rate Videos: "الإعجاب بالفيديوهات والمنشورات وعدم الإعجاب بها"
+    Show Ratings From YouTube: "عرض إعجاباتك وعدم إعجاباتك من YouTube"
+    Ratings Notice: "عند إيقافه، تظهر فقط الإعجابات وعدم الإعجابات التي تضعها في OpenTubeX، وليس تلك من تطبيقات YouTube الأخرى."
     Sync Now: "المزامنة الآن"
     Synced: "تمت المزامنة مع YouTube"
     Sync Failed: "تعذّرت المزامنة مع YouTube: {error}"
@@ -570,13 +571,13 @@ Settings:
     Profile Selector Touch Hint: يمكنك أيضًا النقر مع الاستمرار على رمز الملف الشخصي لتبديل الملفات الشخصية
     Profile Selector Remote Hint: يمكنك أيضًا الضغط مع الاستمرار على رمز الملف الشخصي لتبديل الملفات الشخصية
   Categories:
-    General Description: اللغة وبدء التشغيل وعلامات التبويب والترجمة
+    General Description: بدء التشغيل وعلامات التبويب والإشعارات واللغة
     Appearance: مظهر
     Appearance Description: السمة والتخطيط والتنقل وقوائم الفيديو
     Content appearance: قوائم الفيديو والصور المصغرة
     Layout: تَخطِيط
-    Playback Description: "الجودة والتخزين المؤقت وعناصر التحكم في المشغل والتسميات التوضيحية وإعدادات كل قناة"
-    Subscriptions Description: تحديث الخلاصات وإشعارات المقاطع الجديدة وخلاصات RSS
+    Playback Description: "الجودة والتخزين المؤقت وعناصر التحكم والإيماءات وأوضاع العرض والتسميات التوضيحية"
+    Subscriptions Description: تحديث الخلاصات والمنصات الأخرى وخلاصات RSS وإعدادات كل قناة
     Downloads Description: مجلد التنزيل والقوالب والتنزيلات التلقائية والصور المصغرة
     Focus: التركيز
     Focus Description: المحتوى المخفي وحدود المشاهدة والتذكيرات والرقابة الأبوية
@@ -591,7 +592,11 @@ Settings:
     Advanced Description: "الواجهات الخلفية والأدوات الخارجية والوكيل والتشخيص"
     Alternative providers: موفري الفيديو والبيانات الوصفية
     Providers: المزوّدون
-    System: النظام
+    Troubleshooting: استكشاف الأخطاء وإصلاحها
+    Behavior: السلوك
+    Controls: عناصر التحكم
+    Viewing: العرض
+    Feeds: الخلاصات
   Highlight Changed Settings: تم تغيير إعدادات التمييز عن الإعدادات الافتراضية
   Reset Setting to Default: قم بإعادة ضبط هذا الإعداد إلى وضعه الافتراضي
   Performance Impact:
@@ -728,6 +733,15 @@ Settings:
       Choose Language: اختر لغة
       Description: النصوص بلغة التطبيق مستبعدة بالفعل. أضف أي لغات أخرى يمكنك قراءتها. يستخدم نص الفيديو غير المترجم والدبلجة التلقائية هذه القائمة أيضًا.
       Remove Language: السماح بترجمة النصوص باللغة {language} مرة أخرى
+      Enable Live Chat Translations: "تمكين ترجمات الدردشة المباشرة"
+      Auto-translate Live Chat: "ترجمة الدردشة المباشرة تلقائيًا"
+      Translation Service: "خدمة الترجمة"
+      YouTube: "YouTube"
+      On This Device: "على هذا الجهاز"
+      Device Description: "يترجم دون إرسال النص إلى أي مكان، باستخدام نماذج اللغة من Mozilla. يُنزَّل نموذج كل لغة من {host} في المرة الأولى التي تترجم فيها تلك اللغة."
+      Language Models: "نماذج اللغة المنزّلة"
+      No Language Models: "لا شيء بعد"
+      Delete Language Model: "حذف نموذج اللغة من {source} إلى {target}"
     Avoid translation:
       Avoid translation: تفضل نص الفيديو غير المترجم
       Disabled: معطّل
@@ -796,10 +810,13 @@ Settings:
     Ignore System Haptics Setting: تجاهل إعداد الاهتزاز اللمسي في النظام
     Share Menu Playlist: قائمة التشغيل للفيديوهات المشتركة
     Sections:
-      Startup and Tabs: بدء التشغيل وعلامات التبويب
       Language and Region: اللغة والمنطقة
       System: النظام
       Browsing: التصفح
+      Startup: بدء التشغيل
+      System Notifications: إشعارات النظام
+      In-App Notifications: الإشعارات داخل التطبيق
+      Notify About: ما يتم الإشعار به
     Content Language:
       Content Language: لغة المحتوى
       App Language: لغة التطبيق
@@ -829,7 +846,6 @@ Settings:
       Interface: "الواجهة"
       Side Bar and Header: "الشريط الجانبي والترويسة"
       Tabs: "علامات التبويب"
-      Player: "المشغّل"
       Scrolling: "التمرير"
       Notifications: "الإشعارات"
     Only Show Important Notifications: إظهار الإشعارات المهمة فقط
@@ -1269,6 +1285,10 @@ Settings:
     Video Quality: جودة الفيديو
     Subtitles Enabled: تم تمكين الترجمات
     Volume: مستوى الصوت
+    Sections:
+      Playback Per Channel: التشغيل لكل قناة
+      Feeds Per Channel: الخلاصات لكل قناة
+      Feeds Per Channel Description: اختر لكل قناة مشترك فيها أيّ فيديوهاتها المرفوعة يظهر في خلاصاتك وأيّها يرسل إليك إشعارًا.
   Download Settings:
     Download Settings: التنزيلات
     Enable Downloads: تمكين التنزيلات
@@ -1723,6 +1743,7 @@ Settings:
     Select Takeout data: "اختر البيانات التي تريد استيرادها"
     Import selected data: "استيراد البيانات المحددة"
     No supported Takeout data: "لم يتم العثور على بيانات YouTube مدعومة في هذا الملف المضغوط."
+    Unsupported ZIP compression: "يستخدم ملف ZIP هذا طريقة ضغط لا يستطيع OpenTubeX قراءتها. استورد الملف الأصلي، أو أعد ضغطه باستخدام ضغط ZIP القياسي."
     Data And Storage: البيانات والتخزين
     Profile Directory: دليل الملف الشخصي
     Open Profile Directory: افتح دليل الملف الشخصي
@@ -2016,7 +2037,7 @@ Settings:
   Experimental Settings:
     Disable Hardware Acceleration: تعطيل تسريع الأجهزة
   Interface Customizer:
-    Customize Interface: "تخصيص الواجهة"
+    Customize Player: "تخصيص المشغّل"
     Preview: "معاينة"
     Desktop: "سطح المكتب"
     Mobile: "الجوّال"
@@ -2037,6 +2058,7 @@ Settings:
   Highlight Changed Settings Label: المُغيَّرة
   Subscription Tabs:
     Title: "تبويبات الاشتراكات"
+    Customize: "تخصيص تبويبات الاشتراكات"
     Hint: "غيّر ترتيب التبويبات في صفحة الاشتراكات. تحتفظ التبويبات المخفية بمكانها لحين إظهارها مجددًا."
     Hidden: "(مخفي)"
   Profile Setting: "يستخدمها {profile} فقط. اختر لاستخدام القيمة المشتركة بدلًا منها."
@@ -2058,7 +2080,6 @@ Settings:
   Advanced Options: "خيارات متقدمة"
   Related Settings: "إعدادات ذات صلة"
   Turn Off Elsewhere: "أوقف «{setting}» في {location} لتغيير هذا الإعداد."
-  Turn On Elsewhere: "فعّل «{setting}» في {location} لتغيير هذا الإعداد."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "إعلانات, رعاة, تخطي الرعاة, مقدمات, خاتمات, ترويج ذاتي"
@@ -2120,6 +2141,7 @@ Settings:
       Enable Sync: "أجهزة أخرى, هاتف, جوال, كمبيوتر"
     Data Settings:
       Export backup: "النقل إلى جهاز جديد, حفظ البيانات, نسخة احتياطية"
+  Turn On Above: فعّل «{setting}» أعلاه لتغيير هذا الإعداد.
 Tutorial:
   Skip: تخطي
   Next: التالي
@@ -2660,6 +2682,15 @@ Video:
   Hide Video: إخفاء الفيديو
   Unhide Video: عرض الفيديو
   Up Next Filters Hide All: تُخفي عوامل التصفية كل الفيديوهات المقترحة.
+  Stream Together:
+    Title: "البث معًا"
+    Live With: "بث مباشر مع"
+    More Channels: "+{count}"
+    Total Viewers: "{count} مشاهد إجمالاً | مشاهد واحد إجمالاً | {count} مشاهدان إجمالاً | {count} مشاهدين إجمالاً | {count} مشاهدًا إجمالاً | {count} مشاهد إجمالاً"
+  Translate Chat Automatically: "ترجمة الرسائل تلقائيًا"
+  Translate Chat Message: "ترجمة الرسالة"
+  Show Original Chat Message: "عرض الرسالة الأصلية"
+  Translating Chat Message: "جارٍ ترجمة الرسالة"
 Playlist:
   Jump to Current Video: "الانتقال إلى الفيديو الحالي"
   Sort Loading Progress: "جارٍ تحميل الفيديوهات للفرز: {loaded} من {total}"
@@ -2929,12 +2960,12 @@ Description:
   Music: الموسيقى
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "تتم متابعة الردود على التعليقات التي تنشرها هنا تلقائيًا، طالما أن الإعلام بالردود مفعّل في إعدادات التعليقات."
+    Watch Posted Comments: "تتم متابعة الردود على التعليقات التي تنشرها هنا تلقائيًا، طالما أن الإعلام بالردود مفعّل في إعدادات الإشعارات."
     Sync Subscriptions: "يزامن «جميع القنوات» واشتراكاتك على YouTube في الاتجاهين. إلغاء الاشتراك على YouTube يزيل القناة من كل الملفات الشخصية."
     Sync Playlists: "تظهر قوائم التشغيل الخاصة بك على YouTube و«المشاهدة لاحقًا» و«الفيديوهات التي أعجبتني» في «قوائم التشغيل الخاصة بك»، وتُطبَّق التغييرات التي تجريها عليها هنا على YouTube أيضًا. لا تتم مزامنتها مع أجهزتك الأخرى، ولا تُضمَّن عند تصدير جميع قوائم التشغيل أو نسخ بياناتك احتياطيًا. عند إيقاف هذا الخيار أو تسجيل الخروج، يمكنك الاحتفاظ بها على هذا الجهاز كقوائم تشغيل عادية. وفي كلتا الحالتين، تبقى على YouTube."
     Add to YouTube Watch History: "يضيف مقاطع الفيديو التي تشغّلها إلى سجلّ المشاهدات في YouTube، فتتعلّم منها الاقتراحات، ما لم يكن السجلّ متوقفًا مؤقتًا على YouTube."
     YouTube Watch History: "يحدّد ما إذا كان YouTube يحفظ الفيديوهات التي تشاهدها بهذه القناة، على جميع الأجهزة. يؤدي إيقاف هذا الخيار إلى إيقاف سجلّ المشاهدات على YouTube مؤقتًا."
-    Rate Videos: "يعرض زرَّي الإعجاب وعدم الإعجاب في الفيديوهات والمنشورات. لعرض تقييمك، يُبحث عن كل فيديو تفتحه على YouTube باستخدام حسابك، فيعرف YouTube الفيديوهات التي تفتحها حتى إن لم تُضَف إلى سجل المشاهدة. لا يُبحث عن تقييمات المنشورات، لذا تظهر فقط التقييمات التي تضعها هنا."
+    Show Ratings From YouTube: "تظهر دائمًا الإعجابات وعدم الإعجابات التي تضعها هنا. ويعرض هذا الخيار أيضًا ما وضعته في أماكن أخرى، على الفيديوهات والتعليقات وأحدث منشورات القناة. للعثور عليها، يُبحث عن الفيديوهات والتعليقات والمنشورات التي تفتحها على YouTube باستخدام حسابك، فيعرف YouTube ما تفتحه حتى إن لم يُضَف إلى سجل المشاهدة. لا يمكن البحث عن الأصوات في الاستطلاعات ولا عن الإعجابات بالمنشورات الأقدم."
     Play With Account: "يعيد فورًا تشغيل الفيديوهات التي يحظرها YouTube دون تسجيل الدخول، مثل المقيدة بالعمر، باستخدام حسابك. وبذلك يرى YouTube أنك تشغّلها."
   General Settings:
     Translate Automatically: "كل ترجمة هي طلب يُرسل إلى YouTube. ترسل الترجمة التلقائية طلبات أكثر بكثير، مما يزيد احتمال أن يقيّد YouTube الطلبات الواردة من اتصالك مؤقتًا."
@@ -3305,6 +3336,7 @@ Downloads:
     Moving Files: 'جارٍ نقل الملفات…'
     Saving: 'جارٍ الحفظ في مجلد التنزيل…'
     Fixing File: 'جارٍ إصلاح ملف الوسائط…'
+    Time Left: 'متبقٍ {time}'
   Log:
     Show: 'عرض سجل yt-dlp'
     Title: 'سجل yt-dlp'
@@ -3361,15 +3393,29 @@ Channels:
   Last Upload: آخر رفع {time}
   Inactive Channels: القنوات غير النشطة
   Inactive Notification: لم ترفع {count} قناة مشترك بها أي شيء منذ {period} | لم ترفع قناة واحدة مشترك بها أي شيء منذ {period} | لم ترفع قناتان مشترك بهما ({count}) أي شيء منذ {period} | لم ترفع {count} قنوات مشترك بها أي شيء منذ {period} | لم ترفع {count} قناة مشترك بها أي شيء منذ {period} | لم ترفع {count} قناة مشترك بها أي شيء منذ {period}
+  Last Upload Unknown: آخر رفع غير معروف
+  Refresh Failed: فشل التحديث
+  List View: عرض القائمة
+  Grid View: عرض الشبكة
+  Channel Column: القناة
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: إلغاء الاشتراك في {count} قناة؟ | إلغاء الاشتراك في قناة واحدة؟ | إلغاء الاشتراك في قناتين ({count})؟ | إلغاء الاشتراك في {count} قنوات؟ | إلغاء الاشتراك في {count} قناة؟ | إلغاء الاشتراك في {count} قناة؟
+  Selected Channels Hidden: لا تظهر {count} قناة منها مع البحث أو التصفية أو المجموعة الحالية. | لا تظهر قناة واحدة منها مع البحث أو التصفية أو المجموعة الحالية. | لا تظهر قناتان ({count}) منها مع البحث أو التصفية أو المجموعة الحالية. | لا تظهر {count} قنوات منها مع البحث أو التصفية أو المجموعة الحالية. | لا تظهر {count} قناة منها مع البحث أو التصفية أو المجموعة الحالية. | لا تظهر {count} قناة منها مع البحث أو التصفية أو المجموعة الحالية.
+  Unsubscribed From Channels: تم إلغاء الاشتراك في {count} قناة | تم إلغاء الاشتراك في قناة واحدة | تم إلغاء الاشتراك في قناتين ({count}) | تم إلغاء الاشتراك في {count} قنوات | تم إلغاء الاشتراك في {count} قناة | تم إلغاء الاشتراك في {count} قناة
   Sort By:
     Last Upload Newest: آخر رفع (الأحدث)
     Last Upload Oldest: آخر رفع (الأقدم)
+    Recently Added: المضافة حديثًا
 Search Bar:
   Use Suggestion: استخدام الاقتراح
   Open Search Container: فتح مربع البحث
   Search: بحث
   Video Link: "فيديو: {title}"
   Channel Link: "قناة: {title}"
+  Open in New Tabs: فتح في علامات تبويب جديدة
+  Videos Added to Queue: 'تمت إضافة {count} فيديو إلى قائمة الانتظار | تمت إضافة {count} فيديو إلى قائمة الانتظار | تمت إضافة {count} فيديو إلى قائمة الانتظار | تمت إضافة {count} فيديوهات إلى قائمة الانتظار | تمت إضافة {count} فيديو إلى قائمة الانتظار | تمت إضافة {count} فيديو إلى قائمة الانتظار'
+  Videos Failed to Load: 'تعذّر تحميل {count} فيديو وتم استبعادها | تعذّر تحميل {count} فيديو وتم استبعاده | تعذّر تحميل {count} فيديو وتم استبعادهما | تعذّر تحميل {count} فيديوهات وتم استبعادها | تعذّر تحميل {count} فيديو وتم استبعادها | تعذّر تحميل {count} فيديو وتم استبعادها'
+  Opened Videos in Background Tabs: 'تم فتح {count} فيديو في علامات تبويب في الخلفية | تم فتح {count} فيديو في علامة تبويب في الخلفية | تم فتح {count} فيديو في علامتي تبويب في الخلفية | تم فتح {count} فيديوهات في علامات تبويب في الخلفية | تم فتح {count} فيديو في علامات تبويب في الخلفية | تم فتح {count} فيديو في علامات تبويب في الخلفية'
 Theme Discovery:
   Discover Themes: "استكشاف السمات"
   Refresh: "تحديث"
@@ -3559,6 +3605,8 @@ Subscription Groups:
   Show Channels in All: إظهار القنوات في الكل
   Show Channels in All Description: عند تعطيله، تُخفى القنوات الموجودة في هذه المجموعة فقط من خلاصة الاشتراكات «الكل».
   All Hidden From All: جميع القنوات في الملف الشخصي الحالي مخفية من خلاصة «الكل».
+  Ungrouped: بلا مجموعة
+  No Ungrouped Channels: كل قناة في الملف الشخصي الحالي ضمن مجموعة.
 Yattee Server:
   API Error (Click to copy): خطأ خادم Yattee (انقر للنسخ)
   Unsupported page: هذه الصفحة غير متاحة مع خادم Yattee. فعّل «{fallbackSetting}» لتحميلها باستخدام الواجهة البرمجية المحلية.
@@ -3580,6 +3628,7 @@ Download for Apple Silicon: 'تنزيل لـ Apple silicon'
 x64 Build on Windows on Arm: 'أنت تستخدم إصدار x64 على جهاز Windows بمعالج Arm، لذا يعمل التطبيق ببطء أكبر. ثبّت إصدار Arm64 بدلًا منه.'
 Download for Arm64: 'تنزيل لـ Arm64'
 Outdated WebView: 'إصدار Android System WebView {version} قديم جدًا بالنسبة إلى OpenTubeX، لذا قد تبدو أجزاء من التطبيق معطلة أو لا تعمل. حدّث Android System WebView إلى الإصدار {minimum} أو أحدث، أو اختر تنفيذ WebView أحدث من خيارات المطوّرين.'
+Update WebView: تحديث
 Digital Wellbeing:
   Watch time limit almost reached: "تبقى {duration} من حدك اليومي لوقت المشاهدة"
   Shorts limit almost reached: "تبقى {duration} من حدك اليومي لـ Shorts"
@@ -3694,6 +3743,11 @@ Incognito Tab: علامة تبويب للتصفح المتخفي
 Text Translation:
   Translating, please wait: جارٍ الترجمة، يرجى الانتظار
   Translation failed: فشلت الترجمة
+  Downloading Language Model: "جارٍ تنزيل نموذج اللغة من {source} إلى {target} ({size}) من {host}"
+  Language Not Available On Device: "لا يمكن ترجمة النصوص باللغة {language} على هذا الجهاز"
+  Unknown Language: "لغة هذا النص غير معروفة"
+  Already In Language: "هذه الرسالة مكتوبة بالفعل باللغة {language}"
+  Browser Not Allowed To Download: "لا تسمح Mozilla بتنزيل نماذجها اللغوية إلا في Firefox وSafari. افتح تطبيق الويب في أحدهما للترجمة على الجهاز."
 Invidious:
   Errors:
     Not configured: لم يتم إعداد أي خادم Invidious. اختر واحدًا من الإعدادات ← متقدم.
@@ -3844,6 +3898,11 @@ Twitch Chat:
     Anonymous Gifter: 'مشاهد مجهول'
     Timed Out: 'تم إيقاف {name} مؤقتًا لمدة {duration}.'
     Banned: 'تم حظر {name}.'
+    Gift Upgrade: "يواصل {name} الاشتراك الهدية الذي حصل عليه من {gifter}."
+    Anonymous Gift Upgrade: "يواصل {name} الاشتراك الهدية الذي حصل عليه من مشاهد مجهول."
+    Prime Upgrade: "رقّى {name} اشتراك Prime الخاص به إلى المستوى {tier}."
+    Paying Forward: "يردّ {name} الجميل بإهداء اشتراك إلى المجتمع."
+    Paying Forward To: "يردّ {name} الجميل بإهداء اشتراك إلى {recipient}."
   First Message: 'أول رسالة'
   Highlighted Message: 'رسالة مميزة'
   Redeemed Reward: 'استبدل {reward}'
@@ -3864,6 +3923,33 @@ Twitch Chat:
   Color Changed: 'أصبح لون اسمك الآن {color}.'
   Color Failed: 'تعذر تغيير لون اسمك: {error}'
   Characters Left: 'الأحرف المتبقية: {count} | الأحرف المتبقية: {count} | الأحرف المتبقية: {count} | الأحرف المتبقية: {count} | الأحرف المتبقية: {count} | الأحرف المتبقية: {count}'
+  Chat Notices:
+    Followers Only: "هذه الدردشة للمتابعين فقط. تابع {channel} للدردشة."
+    Followers Only Followed: "يجب أن تتابع {channel} لمدة {duration} على الأقل للدردشة هنا."
+    Subscribers Only: "هذه الدردشة للمشتركين فقط. اشترك في {channel} للدردشة."
+    Emote Only: "هذه الدردشة في وضع الرموز التعبيرية فقط، لذا يمكن أن تحتوي رسائلك على رموز تعبيرية فقط."
+    Slow Mode: "هذه الدردشة في الوضع البطيء. يمكنك إرسال رسالتك التالية بعد {duration}."
+    Unique Only: "تسمح هذه الدردشة بالرسائل الفريدة فقط، وقد أُرسلت رسالتك من قبل."
+    Duplicate: "لم تُرسل رسالتك لأنها مطابقة للرسالة التي أرسلتها قبل أقل من 30 ثانية."
+    Rate Limited: "لم تُرسل رسالتك لأنك ترسل الرسائل بسرعة كبيرة."
+    Timed Out: "أنت موقوف مؤقتًا لمدة {duration} أخرى."
+    Banned: "أنت محظور من دردشة {channel}."
+    Channel Suspended: "هذه القناة غير موجودة أو تم تعليقها."
+    Verified Email: "تتطلب هذه الدردشة عنوان بريد إلكتروني موثّقًا. يمكنك توثيق بريدك في إعدادات الأمان في Twitch."
+    Verified Phone: "تتطلب هذه الدردشة رقم هاتف موثّقًا. يمكنك توثيق رقمك في إعدادات الأمان في Twitch."
+    Held: "يراجع المشرفون رسالتك، لذا لم تُرسل بعد."
+    Rejected: "لم تُرسل رسالتك بسبب إعدادات الإشراف في القناة."
+    Not In Good Standing: "لم تُرسل رسالتك لأن حسابك ليس في وضع جيد في هذه القناة."
+    No Permission: "ليس لديك إذن للقيام بذلك."
+    Bad Characters: "لم تُرسل رسالتك لأنها تحتوي على أحرف لا يستطيع Twitch معالجتها."
+    Unknown Command: "لا يعرف Twitch هذا الأمر."
+  Translate Your Messages: "ترجمة رسائلك"
+  Stop Translating Your Messages: "إيقاف ترجمة رسائلك"
+  Translate Into: "الترجمة إلى"
+  Sends As: "سيُرسَل:"
+  Translation Preview Hint: "تُرسَل رسائلك بهذه اللغة."
+  Translation Failed: "لم تُرسل رسالتك لأنه تعذرت ترجمتها: {error}"
+  Translation Preview Hint YouTube: "يترجم الإرسال رسالتك باستخدام YouTube ويعرضها هنا. اضغط على إرسال مرة أخرى لإرسالها."
 Emote Picker:
   Emotes: الرموز التعبيرية
   Search Emotes: البحث في الرموز التعبيرية

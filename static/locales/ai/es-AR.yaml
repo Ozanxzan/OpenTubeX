@@ -64,6 +64,7 @@ Tabs Unloaded To Free Memory: Para liberar memoria, se descargó {count} pestañ
 Compact side navigation: Navegación lateral compacta
 Expand side navigation: Expandir navegación lateral
 Resize Tab Bar: Cambiar el tamaño de la barra de pestañas
+Resize Panel: Cambiar el tamaño del panel
 Find in page: Buscar en la página
 Previous match: Coincidencia anterior
 Next match: Coincidencia siguiente
@@ -347,7 +348,6 @@ Subscriptions:
     Platform Description: Seguí canales de {platform} para ver sus publicaciones en la pestaña Plataformas de tus suscripciones. Buscá canales con la búsqueda o agregalos con la dirección de su página. Su contenido se reproduce con yt-dlp.
     Add Channel: Agregar canal
     Search Or Paste Channel: Buscá o pegá la dirección de un canal
-    Invalid Channel: Ingresá la dirección de la página de un canal de Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion o media.ccc.de.
     Channel Not Found: No hay ningún canal en esta dirección.
     Channel Already Followed: Ya seguís este canal.
     Channel Could Not Be Loaded: No se pudo cargar el canal.
@@ -525,7 +525,8 @@ Settings:
     Keep Playlists: "Conservar listas"
     Remove Playlists: "Quitar de este dispositivo"
     Keep Playlists Failed: "No se pudieron conservar las listas de reproducción: {error}"
-    Rate Videos: "Indicar si te gustan o no los videos y las publicaciones"
+    Show Ratings From YouTube: "Mostrar tus me gusta y no me gusta de YouTube"
+    Ratings Notice: "Si está desactivado, solo se muestran los me gusta y no me gusta que hacés en OpenTubeX, no los de otras aplicaciones de YouTube."
     Sync Now: "Sincronizar ahora"
     Synced: "Sincronizado con YouTube"
     Sync Failed: "No se pudo sincronizar con YouTube: {error}"
@@ -589,13 +590,13 @@ Settings:
     Profile Selector Touch Hint: También podés mantener presionado el icono del perfil para cambiar de perfil
     Profile Selector Remote Hint: También podés mantener presionado el icono del perfil para cambiar de perfil
   Categories:
-    General Description: Idioma, inicio, pestañas y traducción
+    General Description: Inicio, pestañas, notificaciones e idioma
     Appearance: Apariencia
     Appearance Description: Tema, diseño, navegación y listas de videos
     Content appearance: Listas de videos y miniaturas
     Layout: Disposición
-    Playback Description: "Calidad, búfer, controles del reproductor, subtítulos y ajustes por canal"
-    Subscriptions Description: Actualización de fuentes, notificaciones de videos nuevos y fuentes RSS
+    Playback Description: "Calidad, búfer, controles, gestos, modos de visualización y subtítulos"
+    Subscriptions Description: Actualización de feeds, otras plataformas, feeds RSS y ajustes por canal
     Downloads Description: Carpeta de descargas, plantillas, descargas automáticas y miniaturas
     Focus: Concentración
     Focus Description: Contenido oculto, límites de visualización, recordatorios y control parental
@@ -610,7 +611,11 @@ Settings:
     Advanced Description: "Backends, herramientas externas, proxy y diagnóstico"
     Alternative providers: Proveedores de videos y metadatos
     Providers: Proveedores
-    System: Sistema
+    Troubleshooting: Solución de problemas
+    Behavior: Comportamiento
+    Controls: Controles
+    Viewing: Visualización
+    Feeds: Feeds
   Highlight Changed Settings: Resaltar ajustes distintos de los predeterminados
   Reset Setting to Default: Restablecer este ajuste a su valor predeterminado
   Performance Impact:
@@ -747,6 +752,15 @@ Settings:
       Choose Language: Elegir un idioma
       Description: El texto en el idioma de la aplicación ya se excluye. Agregá los demás idiomas que puedas leer. El texto sin traducir de los videos y los doblajes automáticos también usan esta lista.
       Remove Language: Volver a traducir el texto en {language}
+      Enable Live Chat Translations: "Activar la traducción del chat en vivo"
+      Auto-translate Live Chat: "Traducir el chat en vivo automáticamente"
+      Translation Service: "Servicio de traducción"
+      YouTube: "YouTube"
+      On This Device: "En este dispositivo"
+      Device Description: "Traduce sin enviar el texto a ningún lado, con los modelos de idioma de Mozilla. El modelo de cada idioma se descarga de {host} la primera vez que traducís ese idioma."
+      Language Models: "Modelos de idioma descargados"
+      No Language Models: "Ninguno todavía"
+      Delete Language Model: "Eliminar el modelo de idioma de {source} a {target}"
     Avoid translation:
       Avoid translation: Preferir el texto del video sin traducir
       Disabled: Desactivado
@@ -815,10 +829,13 @@ Settings:
     Ignore System Haptics Setting: Ignorar la configuración háptica del sistema
     Share Menu Playlist: Lista de reproducción para videos compartidos
     Sections:
-      Startup and Tabs: Inicio y pestañas
       Language and Region: Idioma y región
       System: Sistema
       Browsing: Navegación
+      Startup: Inicio
+      System Notifications: Notificaciones del sistema
+      In-App Notifications: Notificaciones en la app
+      Notify About: Sobre qué notificar
     Content Language:
       Content Language: Idioma del contenido
       App Language: Idioma de la aplicación
@@ -848,7 +865,6 @@ Settings:
       Interface: "Interfaz"
       Side Bar and Header: "Barra lateral y encabezado"
       Tabs: "Pestañas"
-      Player: "Reproductor"
       Scrolling: "Desplazamiento"
       Notifications: "Notificaciones"
     Only Show Important Notifications: Mostrar solo las notificaciones importantes
@@ -1345,6 +1361,10 @@ Settings:
     Video Quality: Calidad de video
     Subtitles Enabled: Subtítulos activados
     Volume: Volumen
+    Sections:
+      Playback Per Channel: Reproducción por canal
+      Feeds Per Channel: Feeds por canal
+      Feeds Per Channel Description: Elegí para cada canal suscrito cuáles de sus subidas aparecen en tus feeds y cuáles te notifican.
   Download Settings:
     Download Settings: Descargas
     Enable Downloads: Activar descargas
@@ -1801,6 +1821,7 @@ Settings:
     Select Takeout data: "Seleccioná los datos que querés importar"
     Import selected data: "Importar los datos seleccionados"
     No supported Takeout data: "No se encontraron datos de YouTube compatibles en este ZIP."
+    Unsupported ZIP compression: "Este archivo ZIP usa un método de compresión que OpenTubeX no puede leer. Importá el archivo original o volvé a comprimirlo con la compresión ZIP estándar."
     Data And Storage: Datos y almacenamiento
     Profile Directory: Directorio del perfil
     Open Profile Directory: Abrir directorio del perfil
@@ -2119,7 +2140,7 @@ Settings:
     Set Password: Establecer contraseña
     Remove Password: Eliminar contraseña
   Interface Customizer:
-    Customize Interface: "Personalizar interfaz"
+    Customize Player: "Personalizar reproductor"
     Preview: "Vista previa"
     Desktop: "Computadora"
     Mobile: "Celular"
@@ -2140,6 +2161,7 @@ Settings:
   Highlight Changed Settings Label: Modificados
   Subscription Tabs:
     Title: "Pestañas de suscripciones"
+    Customize: "Personalizar pestañas de suscripciones"
     Hint: "Cambiá el orden de las pestañas de la página Suscripciones. Las pestañas ocultas conservan su lugar para cuando vuelvas a mostrarlas."
     Hidden: "(oculta)"
   Profile Setting: "Solo la usa {profile}. Seleccioná para usar el valor compartido."
@@ -2161,7 +2183,6 @@ Settings:
   Advanced Options: "Opciones avanzadas"
   Related Settings: "Configuraciones relacionadas"
   Turn Off Elsewhere: "Desactivá «{setting}» en {location} para cambiar esto."
-  Turn On Elsewhere: "Activá «{setting}» en {location} para cambiar esto."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "anuncios, publicidad, patrocinadores, saltar patrocinios, intros, autopromoción"
@@ -2223,6 +2244,7 @@ Settings:
       Enable Sync: "otros dispositivos, celular, teléfono, computadora"
     Data Settings:
       Export backup: "pasar a un dispositivo nuevo, copia de seguridad, guardar datos"
+  Turn On Above: Activá «{setting}» arriba para cambiar esto.
 Tutorial:
   Skip: Omitir
   Next: Siguiente
@@ -2992,6 +3014,15 @@ Video:
   Hide Video: Ocultar el video
   Unhide Video: Mostrar el video
   Up Next Filters Hide All: Tus filtros ocultan todos los videos recomendados.
+  Stream Together:
+    Title: "Transmisión conjunta"
+    Live With: "En vivo con"
+    More Channels: "+{count}"
+    Total Viewers: "1 espectador en total | {count} espectadores en total | {count} espectadores en total"
+  Translate Chat Automatically: "Traducir mensajes automáticamente"
+  Translate Chat Message: "Traducir mensaje"
+  Show Original Chat Message: "Mostrar mensaje original"
+  Translating Chat Message: "Traduciendo mensaje"
 Playlist:
   Jump to Current Video: "Ir al video actual"
   Sort Loading Progress: "Cargando videos para ordenar: {loaded} de {total}"
@@ -3324,12 +3355,12 @@ Description:
   Music: Música
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "Los comentarios que publiques acá se siguen automáticamente para ver si reciben respuestas, siempre que los avisos de respuestas estén activados en la configuración de comentarios."
+    Watch Posted Comments: "Los comentarios que publiques acá se siguen automáticamente para ver si reciben respuestas, siempre que los avisos de respuestas estén activados en la configuración de notificaciones."
     Sync Subscriptions: "Mantiene sincronizados en ambos sentidos “Todos los canales” y tus suscripciones de YouTube. Cancelar una suscripción en YouTube quita el canal de todos los perfiles."
     Sync Playlists: "Tus listas de reproducción de YouTube, “Ver más tarde” y “Videos que me gustan” aparecen en “Tus listas de reproducción”, y los cambios que les hacés acá también se hacen en YouTube. No se sincronizan con tus otros dispositivos ni se incluyen cuando exportás todas las listas de reproducción o hacés una copia de seguridad de tus datos. Cuando desactivás esta opción o cerrás sesión, podés conservarlas en este dispositivo como listas de reproducción comunes. En cualquier caso, siguen en YouTube."
     Add to YouTube Watch History: "Agrega los videos que reproducís a tu historial de reproducciones de YouTube, para que las recomendaciones aprendan de ellos, salvo que esté en pausa en YouTube."
     YouTube Watch History: "Si YouTube guarda los videos que mirás con este canal, en todos los dispositivos. Si desactivás esta opción, el historial de reproducciones de YouTube se pausa."
-    Rate Videos: "Muestra los botones de me gusta y no me gusta en los videos y las publicaciones. Para mostrar tu calificación, cada video que abrís se consulta en YouTube con tu cuenta, así que YouTube sabe qué videos abrís, aunque no se agreguen a tu historial de reproducciones. Las calificaciones de las publicaciones no se consultan, así que solo se muestran las que hacés acá."
+    Show Ratings From YouTube: "Los me gusta y no me gusta que hacés acá siempre se muestran. Esto también muestra los que hiciste en otros lugares, en videos, comentarios y las publicaciones más recientes de un canal. Para encontrarlos, los videos, comentarios y publicaciones que abrís se consultan en YouTube con tu cuenta, así que YouTube sabe qué abrís, aunque no se agregue a tu historial de reproducciones. Los votos en encuestas y los me gusta de publicaciones más antiguas no se pueden consultar."
     Play With Account: "Vuelve a cargar enseguida con tu cuenta los videos que YouTube bloquea sin iniciar sesión, como los que tienen restricción de edad. YouTube ve entonces que los reproducís."
   General Settings:
     Translate Automatically: "Cada traducción es una solicitud a YouTube. La traducción automática envía muchas más, lo que aumenta la probabilidad de que YouTube limite temporalmente las solicitudes de tu conexión."
@@ -3820,6 +3851,7 @@ Downloads:
     Moving Files: 'Moviendo archivos…'
     Saving: 'Guardando en la carpeta de descargas…'
     Fixing File: 'Reparando el archivo multimedia…'
+    Time Left: 'quedan {time}'
   Log:
     Show: 'Mostrar el registro de yt-dlp'
     Title: 'Registro de yt-dlp'
@@ -3876,15 +3908,29 @@ Channels:
   Last Upload: Última subida {time}
   Inactive Channels: Canales inactivos
   Inactive Notification: 1 canal suscrito no subió nada desde hace {period} | {count} de canales suscritos no subieron nada desde hace {period} | {count} canales suscritos no subieron nada desde hace {period}
+  Last Upload Unknown: Última subida desconocida
+  Refresh Failed: Error al actualizar
+  List View: Vista de lista
+  Grid View: Vista de cuadrícula
+  Channel Column: Canal
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: ¿Anular la suscripción a 1 canal? | ¿Anular la suscripción a {count} de canales? | ¿Anular la suscripción a {count} canales?
+  Selected Channels Hidden: 1 de ellos no se muestra con la búsqueda, el filtro o el grupo actuales. | {count} de ellos no se muestran con la búsqueda, el filtro o el grupo actuales. | {count} de ellos no se muestran con la búsqueda, el filtro o el grupo actuales.
+  Unsubscribed From Channels: Se anuló la suscripción a 1 canal | Se anuló la suscripción a {count} de canales | Se anuló la suscripción a {count} canales
   Sort By:
     Last Upload Newest: Última subida (más reciente)
     Last Upload Oldest: Última subida (más antigua)
+    Recently Added: Agregados recientemente
 Search Bar:
   Use Suggestion: Usar sugerencia
   Open Search Container: Abrir el campo de búsqueda
   Search: Buscar
   Video Link: "Video: {title}"
   Channel Link: "Canal: {title}"
+  Open in New Tabs: Abrir en pestañas nuevas
+  Videos Added to Queue: 'Se agregó {count} video a la cola | Se agregaron {count} de videos a la cola | Se agregaron {count} videos a la cola'
+  Videos Failed to Load: 'No se pudo cargar {count} video y se omitió | No se pudieron cargar {count} de videos y se omitieron | No se pudieron cargar {count} videos y se omitieron'
+  Opened Videos in Background Tabs: 'Se abrió {count} video en una pestaña en segundo plano | Se abrieron {count} de videos en pestañas en segundo plano | Se abrieron {count} videos en pestañas en segundo plano'
 Theme Discovery:
   Discover Themes: "Descubrir temas"
   Refresh: "Actualizar"
@@ -4064,6 +4110,8 @@ Subscription Groups:
   Show Channels in All: Mostrar canales en Todos
   Show Channels in All Description: Cuando está desactivado, los canales que solo están en este grupo se ocultan del feed de suscripciones Todos.
   All Hidden From All: Todos los canales del perfil actual están ocultos del feed Todos.
+  Ungrouped: Sin grupo
+  No Ungrouped Channels: Todos los canales del perfil actual están en un grupo.
 Yattee Server:
   API Error (Click to copy): Error del servidor de Yattee (Clic para copiar el código)
   Unsupported page: Esta página no está disponible con el servidor de Yattee. Activá «{fallbackSetting}» para cargarla con la API local.
@@ -4085,6 +4133,7 @@ Download for Apple Silicon: 'Descargar para Apple silicon'
 x64 Build on Windows on Arm: 'Estás usando la versión x64 en una PC con Windows y procesador Arm, por eso la aplicación anda más lenta. Instalá la versión Arm64.'
 Download for Arm64: 'Descargar para Arm64'
 Outdated WebView: 'Android System WebView {version} es demasiado antiguo para OpenTubeX, por lo que algunas partes de la aplicación pueden verse mal o no funcionar. Actualizá Android System WebView a la versión {minimum} o posterior, o elegí una implementación de WebView más reciente en las Opciones para desarrolladores.'
+Update WebView: Actualizar
 Digital Wellbeing:
   Watch time limit almost reached: "Te quedan {duration} de tu límite diario de tiempo de reproducción"
   Shorts limit almost reached: "Te quedan {duration} de tu límite diario de Shorts"
@@ -4199,6 +4248,11 @@ Incognito Tab: Pestaña de incógnito
 Text Translation:
   Translating, please wait: Traduciendo; esperá
   Translation failed: No se pudo traducir
+  Downloading Language Model: "Descargando el modelo de idioma de {source} a {target} ({size}) de {host}"
+  Language Not Available On Device: "El texto en {language} no se puede traducir en este dispositivo"
+  Unknown Language: "Se desconoce el idioma de este texto"
+  Already In Language: "Este mensaje ya está en {language}"
+  Browser Not Allowed To Download: "Mozilla solo permite que Firefox y Safari descarguen sus modelos de idioma. Abrí la aplicación web en uno de ellos para traducir en el dispositivo."
 Invidious:
   Errors:
     Not configured: No hay ninguna instancia de Invidious configurada. Seleccioná una en Configuración → Avanzado.
@@ -4345,6 +4399,11 @@ Twitch Chat:
     Anonymous Gifter: 'Un espectador anónimo'
     Timed Out: 'Se expulsó temporalmente a {name} durante {duration}.'
     Banned: 'Se expulsó a {name}.'
+    Gift Upgrade: "{name} continúa la suscripción de regalo que recibió de {gifter}."
+    Anonymous Gift Upgrade: "{name} continúa la suscripción de regalo que recibió de un espectador anónimo."
+    Prime Upgrade: "{name} mejoró su suscripción Prime al nivel {tier}."
+    Paying Forward: "{name} devuelve el favor regalando una suscripción a la comunidad."
+    Paying Forward To: "{name} devuelve el favor regalando una suscripción a {recipient}."
   First Message: 'Primer mensaje'
   Highlighted Message: 'Mensaje destacado'
   Redeemed Reward: 'Canjeó {reward}'
@@ -4365,6 +4424,33 @@ Twitch Chat:
   Color Changed: 'El color de tu nombre ahora es {color}.'
   Color Failed: 'No se pudo cambiar el color de tu nombre: {error}'
   Characters Left: 'Queda {count} carácter | Quedan {count} caracteres | Quedan {count} caracteres'
+  Chat Notices:
+    Followers Only: "Este chat es solo para seguidores. Seguí a {channel} para chatear."
+    Followers Only Followed: "Tenés que seguir a {channel} durante al menos {duration} para chatear acá."
+    Subscribers Only: "Este chat es solo para suscriptores. Suscribite a {channel} para chatear."
+    Emote Only: "Este chat está en modo solo emotes, así que tus mensajes solo pueden contener emotes."
+    Slow Mode: "Este chat está en modo lento. Podés enviar tu próximo mensaje en {duration}."
+    Unique Only: "Este chat solo permite mensajes únicos, y el tuyo ya se envió antes."
+    Duplicate: "Tu mensaje no se envió porque es igual al que enviaste hace menos de 30 segundos."
+    Rate Limited: "Tu mensaje no se envió porque estás enviando mensajes demasiado rápido."
+    Timed Out: "Estás suspendido temporalmente del chat por {duration} más."
+    Banned: "Estás vetado del chat de {channel}."
+    Channel Suspended: "Este canal no existe o fue suspendido."
+    Verified Email: "Este chat requiere una dirección de correo electrónico verificada. Podés verificar la tuya en la configuración de seguridad de Twitch."
+    Verified Phone: "Este chat requiere un número de teléfono verificado. Podés verificar el tuyo en la configuración de seguridad de Twitch."
+    Held: "Los moderadores están revisando tu mensaje, así que todavía no se envió."
+    Rejected: "Tu mensaje no se envió debido a la configuración de moderación del canal."
+    Not In Good Standing: "Tu mensaje no se envió porque tu cuenta no está en regla en este canal."
+    No Permission: "No tenés permiso para hacer eso."
+    Bad Characters: "Tu mensaje no se envió porque contiene caracteres que Twitch no puede procesar."
+    Unknown Command: "Twitch no reconoce este comando."
+  Translate Your Messages: "Traducir tus mensajes"
+  Stop Translating Your Messages: "Dejar de traducir tus mensajes"
+  Translate Into: "Traducir a"
+  Sends As: "Se enviará:"
+  Translation Preview Hint: "Tus mensajes se envían en este idioma."
+  Translation Failed: "Tu mensaje no se envió porque no se pudo traducir: {error}"
+  Translation Preview Hint YouTube: "Enviar traduce tu mensaje con YouTube y lo muestra acá. Volvé a tocar Enviar para mandarlo."
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Buscar emotes

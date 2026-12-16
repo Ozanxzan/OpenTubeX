@@ -260,8 +260,8 @@
     <FtSubscriptionGroupPrompt
       v-if="channelGroupPrompt"
       :key="channelGroupPrompt.channelId"
-      :channel-id="channelGroupPrompt.channelId"
-      :channel-name="channelGroupPrompt.channelName"
+      :channel-ids="[channelGroupPrompt.channelId]"
+      :description="channelGroupPrompt.channelName"
       @close="closeChannelGroupPrompt"
     />
     <WatchVideoDownloadPrompt
@@ -421,7 +421,7 @@ import {
   setLastUsedVersion,
 } from './helpers/tutorialState'
 import { shouldShowAutoSyncNotice } from './helpers/sync-auto-sync-notice'
-import { showOutdatedWebViewNotice, showPreviousAutoSyncNotice } from './startup/startupNotices'
+import { reportOutdatedWebViewStart, showPreviousAutoSyncNotice } from './startup/startupNotices'
 import { getStartupFeedHistoryVideoIds } from './startup/startupHistory'
 import { getTabNavigationService } from './tabs/TabNavigationService'
 import { isPlayerRoutePath } from './tabs/playerDockDestination'
@@ -1080,7 +1080,7 @@ onMounted(async () => {
     const canUseSnapshot = FEEDLESS_LANDING_PAGES.has(path) ||
       ((path === '/subscriptions' || path === '/home') &&
         (store.getters.getCurrentSubTab === 'new' ||
-          (store.getters.getActiveProfile?._id === MAIN_PROFILE_ID && store.getters.getActiveSubscriptionGroup === null)))
+          (store.getters.getActiveProfile?._id === MAIN_PROFILE_ID && store.getters.getActiveSubscriptionGroupId === null)))
     return store.dispatch('grabAllSubscriptions', { useStartupSnapshot: canUseSnapshot })
   })
   // Signs restored app data out of sync before any sync can start, without
@@ -1268,7 +1268,7 @@ onMounted(async () => {
     await nextTick()
     if (showAutoSyncNotice) showPreviousAutoSyncNotice(store, t)
     if (runningUnderArm64Translation) showArm64TranslationNotice()
-    showOutdatedWebViewNotice(t)
+    reportOutdatedWebViewStart()
     if (tutorialPending) store.commit('setTutorialStep', 0)
 
     setTimeout(() => {
@@ -2204,7 +2204,7 @@ function setTouchInput(value) {
 function handlePointerDown(event) {
   focusKey = null
   setTouchInput(event.pointerType === 'touch')
-  store.dispatch('hideOutlines')
+  if (!outlinesHidden.value) store.dispatch('hideOutlines')
 }
 
 /** @param {PointerEvent} event */

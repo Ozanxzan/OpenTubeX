@@ -70,6 +70,7 @@ Unload Multiple Tabs Confirmation:
   Unload Tabs: Malŝargi {count} langetojn
 Tabs Unloaded To Free Memory: Malŝargis {count} langeton, kiun vi ne uzis lastatempe, por liberigi memoron | Malŝargis {count} langetojn, kiujn vi ne uzis lastatempe, por liberigi memoron
 Resize Tab Bar: Ŝanĝi grandecon de langetobreto
+Resize Panel: Ŝanĝi grandon de panelo
 Find in page: Serĉi en paĝo
 Previous match: Antaŭa trafo
 Next match: Sekva trafo
@@ -86,6 +87,7 @@ Download for Apple Silicon: 'Elŝuti por Apple silicon'
 x64 Build on Windows on Arm: 'Vi uzas la x64-version en Windows-komputilo kun Arm-procesoro, do la aplikaĵo funkcias pli malrapide. Instalu anstataŭe la Arm64-version.'
 Download for Arm64: 'Elŝuti por Arm64'
 Outdated WebView: 'Android System WebView {version} estas tro malnova por OpenTubeX, do partoj de la aplikaĵo povas aspekti difektitaj aŭ ne funkcii. Ĝisdatigu Android System WebView al versio {minimum} aŭ pli nova, aŭ elektu pli novan WebView-realigon en la Programistaj agordoj.'
+Update WebView: Ĝisdatigi
 Global:
   Ambient Mode: Ĉirkaŭa reĝimo
   Loading More: Ŝargado de pli
@@ -98,6 +100,10 @@ Search Bar:
   Use Suggestion: Uzi proponon
   Video Link: "Video: {title}"
   Channel Link: "Kanalo: {title}"
+  Open in New Tabs: Malfermi en novaj langetoj
+  Videos Added to Queue: '{count} video aldoniĝis al la vico | {count} videoj aldoniĝis al la vico'
+  Videos Failed to Load: '{count} video ne ŝargeblis kaj estis preterlasita | {count} videoj ne ŝargeblis kaj estis preterlasitaj'
+  Opened Videos in Background Tabs: '{count} video malfermiĝis en fona langeto | {count} videoj malfermiĝis en fonaj langetoj'
 Search Listing:
   Label:
     Members Only: Nur por membroj
@@ -357,7 +363,6 @@ Subscriptions:
     Platform Description: Sekvu kanalojn en {platform} por vidi iliajn alŝutaĵojn en la langeto Platformoj de viaj abonoj. Trovu kanalojn per la serĉo, aŭ aldonu ilin per la adreso de ilia paĝo. Iliaj aŭdvidaĵoj ludiĝas per yt-dlp.
     Add Channel: Aldoni kanalon
     Search Or Paste Channel: Serĉu aŭ algluu adreson de kanalo
-    Invalid Channel: Enigu la adreson de kanala paĝo en Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion aŭ media.ccc.de.
     Channel Not Found: Ne estas kanalo ĉe ĉi tiu adreso.
     Channel Already Followed: Vi jam sekvas ĉi tiun kanalon.
     Channel Could Not Be Loaded: Ne eblis ŝargi la kanalon.
@@ -380,9 +385,19 @@ Channels:
   Last Upload: Lasta alŝuto {time}
   Inactive Channels: Neaktivaj kanaloj
   Inactive Notification: 1 abonata kanalo alŝutis nenion dum {period} | {count} abonataj kanaloj alŝutis nenion dum {period}
+  Last Upload Unknown: Lasta alŝuto nekonata
+  Refresh Failed: Refreŝigo malsukcesis
+  List View: Lista vido
+  Grid View: Krada vido
+  Channel Column: Kanalo
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Ĉu malaboni 1 kanalon? | Ĉu malaboni {count} kanalojn?
+  Selected Channels Hidden: 1 el ili ne montriĝas kun la nuna serĉo, filtrilo aŭ grupo. | {count} el ili ne montriĝas kun la nuna serĉo, filtrilo aŭ grupo.
+  Unsubscribed From Channels: Malabonis 1 kanalon | Malabonis {count} kanalojn
   Sort By:
     Last Upload Newest: Lasta alŝuto (plej nova)
     Last Upload Oldest: Lasta alŝuto (plej malnova)
+    Recently Added: Lastatempe aldonitaj
 Subscription Groups:
   Groups: Grupoj
   All: Ĉiuj
@@ -402,6 +417,8 @@ Subscription Groups:
   Show Channels in All: Montri kanalojn en Ĉiuj
   Show Channels in All Description: Kiam malŝaltita, kanaloj nur en ĉi tiu grupo estas kaŝitaj de la abona fluo Ĉiuj.
   All Hidden From All: Ĉiuj kanaloj en la nuna profilo estas kaŝitaj de la fluo Ĉiuj.
+  Ungrouped: Sen grupo
+  No Ungrouped Channels: Ĉiu kanalo en la nuna profilo estas en grupo.
 Trending:
   Music: Muziko
   Load Error: Ne eblis ŝargi tendencojn.
@@ -556,7 +573,8 @@ Settings:
     Keep Playlists: "Teni ludlistojn"
     Remove Playlists: "Forigi el ĉi tiu aparato"
     Keep Playlists Failed: "Ne eblis teni la ludlistojn: {error}"
-    Rate Videos: "Ŝati kaj malŝati videojn kaj afiŝojn"
+    Show Ratings From YouTube: "Montri viajn ŝatojn kaj malŝatojn el YouTube"
+    Ratings Notice: "Kiam malŝaltita, montriĝas nur la ŝatoj kaj malŝatoj, kiujn vi faras en OpenTubeX, ne tiuj el aliaj YouTube-aplikaĵoj."
     Sync Now: "Sinkronigi nun"
     Synced: "Sinkronigita kun YouTube"
     Sync Failed: "Ne eblis sinkronigi kun YouTube: {error}"
@@ -568,7 +586,7 @@ Settings:
     Automatic unloading help: Malŝargi la plej malnovajn fonajn langetojn por liberigi memoron. Aktivaj kaj ludantaj langetoj restas ŝargitaj.
     Memory threshold help: Procento de la memorlimo de la bildigilo, ne de la tuta sistema RAM.
   Interface Customizer:
-    Customize Interface: Personecigi interfacon
+    Customize Player: "Personecigi ludilon"
     Preview: Antaŭrigardo
     Desktop: Labortablo
     Mobile: Poŝaparato
@@ -620,13 +638,13 @@ Settings:
     Profile Selector Touch Hint: Vi ankaŭ povas longe tuŝi la profilan piktogramon por ŝanĝi profilon
     Profile Selector Remote Hint: Vi ankaŭ povas premi kaj teni la profilan piktogramon por ŝanĝi profilon
   Categories:
-    General Description: Lingvo, startigo, langetoj kaj tradukado
+    General Description: Startigo, langetoj, sciigoj kaj lingvo
     Appearance: Aspekto
     Appearance Description: Etoso, aranĝo, navigado kaj videaĵlistoj
     Content appearance: Videaĵlistoj kaj bildetoj
     Layout: Aranĝo
-    Playback Description: "Kvalito, bufrado, ludilaj regiloj, apudskribo kaj agordoj por ĉiu kanalo"
-    Subscriptions Description: Aktualigo de fluoj, sciigoj pri novaj videaĵoj kaj RSS-fluoj
+    Playback Description: "Kvalito, bufrado, regiloj, gestoj, spektoreĝimoj kaj apudskribo"
+    Subscriptions Description: Aktualigo de fluoj, aliaj platformoj, RSS-fluoj kaj agordoj por ĉiu kanalo
     Downloads Description: Elŝuta dosierujo, ŝablonoj, aŭtomataj elŝutoj kaj bildetoj
     Focus: Fokuso
     Focus Description: Kaŝita enhavo, spektolimoj, memorigiloj kaj gepatra kontrolo
@@ -641,7 +659,11 @@ Settings:
     Advanced Description: "Internaj API-oj, eksteraj iloj, prokurilo kaj diagnozo"
     Alternative providers: Provizantoj de videaĵoj kaj metadatumoj
     Providers: Provizantoj
-    System: Sistemo
+    Troubleshooting: Problemsolvado
+    Behavior: Konduto
+    Controls: Regiloj
+    Viewing: Spektado
+    Feeds: Fluoj
   Highlight Changed Settings: Emfazi agordojn ŝanĝitajn de la defaŭltoj
   Reset Setting to Default: Restarigi ĉi tiun agordon al ĝia defaŭlto
   Performance Impact:
@@ -783,6 +805,15 @@ Settings:
       Choose Language: Elektu lingvon
       Description: Teksto en la lingvo de la aplikaĵo jam estas ekskluzivita. Aldonu aliajn lingvojn, kiujn vi povas legi. Netradukita teksto de videaĵoj kaj aŭtomataj dublaĵoj ankaŭ uzas ĉi tiun liston.
       Remove Language: Denove traduki tekston en {language}
+      Enable Live Chat Translations: "Ŝalti tradukojn de tujelsenda babilejo"
+      Auto-translate Live Chat: "Aŭtomate traduki tujelsendan babilejon"
+      Translation Service: "Traduka servo"
+      YouTube: "YouTube"
+      On This Device: "En ĉi tiu aparato"
+      Device Description: "Tradukas per la lingvomodeloj de Mozilla, sen sendi tekston ien ajn. La modelo de ĉiu lingvo elŝutiĝas de {host} la unuan fojon, kiam vi tradukas tiun lingvon."
+      Language Models: "Elŝutitaj lingvomodeloj"
+      No Language Models: "Ankoraŭ neniuj"
+      Delete Language Model: "Forigi la lingvomodelon {source} → {target}"
     Avoid translation:
       Avoid translation: Preferi netradukitan tekston de videaĵoj
       Disabled: Malŝaltita
@@ -846,10 +877,13 @@ Settings:
     Ignore System Haptics Setting: Ignori la sisteman agordon pri haptiko
     Share Menu Playlist: Ludlisto por kunhavigitaj videaĵoj
     Sections:
-      Startup and Tabs: Startigo kaj langetoj
       Language and Region: Lingvo kaj regiono
       System: Sistemo
       Browsing: Foliumado
+      Startup: Startigo
+      System Notifications: Sistemaj sciigoj
+      In-App Notifications: Sciigoj en la aplikaĵo
+      Notify About: Pri kio sciigi
     Content Language:
       Content Language: Lingvo de enhavo
       App Language: Lingvo de la aplikaĵo
@@ -879,7 +913,6 @@ Settings:
       Interface: "Fasado"
       Side Bar and Header: "Flanka breto kaj kapo"
       Tabs: "Langetoj"
-      Player: "Ludilo"
       Scrolling: "Rulumado"
       Notifications: "Sciigoj"
     Only Show Important Notifications: Montri nur gravajn sciigojn
@@ -1313,6 +1346,10 @@ Settings:
     Video Quality: Videokvalito
     Subtitles Enabled: Subtekstoj ŝaltitaj
     Volume: Laŭteco
+    Sections:
+      Playback Per Channel: Ludado laŭ kanalo
+      Feeds Per Channel: Fluoj laŭ kanalo
+      Feeds Per Channel Description: Elektu por ĉiu abonita kanalo, kiuj el ĝiaj alŝutoj aperu en viaj fluoj kaj pri kiuj vi estu sciigita.
   Download Settings:
     Download Settings: Elŝutoj
     Enable Downloads: Ŝalti elŝutojn
@@ -1764,6 +1801,7 @@ Settings:
     Select Takeout data: Elektu la datumojn enportotajn
     Import selected data: Enporti elektitajn datumojn
     No supported Takeout data: Neniuj subtenataj datumoj de YouTube troviĝis en ĉi tiu ZIP-dosiero.
+    Unsupported ZIP compression: "Ĉi tiu ZIP-dosiero uzas densigan metodon, kiun OpenTubeX ne povas legi. Enportu la originalan dosieron aŭ repaku ĝin per norma ZIP-densigo."
     Data And Storage: Datumoj kaj konservejo
     Profile Directory: Profila dosierujo
     Open Profile Directory: Malfermi profilan dosierujon
@@ -2064,6 +2102,7 @@ Settings:
   Highlight Changed Settings Label: Ŝanĝitaj
   Subscription Tabs:
     Title: "Abonaj langetoj"
+    Customize: "Personecigi abonajn langetojn"
     Hint: "Ŝanĝu la ordon de la langetoj en la paĝo Abonoj. Kaŝitaj langetoj konservas sian lokon por kiam vi denove montros ilin."
     Hidden: "(kaŝita)"
   Profile Setting: "Uzata nur de {profile}. Elektu por uzi la komunan valoron anstataŭe."
@@ -2085,7 +2124,6 @@ Settings:
   Advanced Options: "Altnivelaj opcioj"
   Related Settings: "Rilataj agordoj"
   Turn Off Elsewhere: "Malŝaltu \"{setting}\" en {location} por ŝanĝi ĉi tion."
-  Turn On Elsewhere: "Ŝaltu \"{setting}\" en {location} por ŝanĝi ĉi tion."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "reklamoj, sponsoroj, preterlasi sponsorojn, enkondukoj, finaĵoj, memreklamo"
@@ -2147,6 +2185,7 @@ Settings:
       Enable Sync: "aliaj aparatoj, telefono, komputilo"
     Data Settings:
       Export backup: "translokiĝi al nova aparato, savkopio, konservi datumojn"
+  Turn On Above: Ŝaltu "{setting}" supre por ŝanĝi ĉi tion.
 Tutorial:
   Skip: Preterlasi
   Next: Sekva
@@ -2678,6 +2717,15 @@ Video:
   Hide Video: Kaŝi videaĵon
   Unhide Video: Montri videaĵon
   Up Next Filters Hide All: Viaj filtriloj kaŝas ĉiujn rekomenditajn videojn.
+  Stream Together:
+    Title: "Komuna elsendo"
+    Live With: "Viva kun"
+    More Channels: "+{count}"
+    Total Viewers: "Entute 1 spektanto | Entute {count} spektantoj"
+  Translate Chat Automatically: "Aŭtomate traduki mesaĝojn"
+  Translate Chat Message: "Traduki mesaĝon"
+  Show Original Chat Message: "Montri la originalan mesaĝon"
+  Translating Chat Message: "Tradukante mesaĝon"
 Playlist:
   Jump to Current Video: "Salti al la nuna video"
   Sort Loading Progress: "Ŝargante videojn por ordigi: {loaded} el {total}"
@@ -2945,12 +2993,12 @@ Description:
   Music: Muziko
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "Komentoj, kiujn vi afiŝas ĉi tie, estas aŭtomate observataj por respondoj, kondiĉe ke sciigoj pri respondoj estas ŝaltitaj en la komentaj agordoj."
+    Watch Posted Comments: "Komentoj, kiujn vi afiŝas ĉi tie, estas aŭtomate observataj por respondoj, kondiĉe ke sciigoj pri respondoj estas ŝaltitaj en la sciigaj agordoj."
     Sync Subscriptions: "Tenas sinkronigitaj ambaŭdirekte “Ĉiuj kanaloj” kaj viajn YouTube-abonojn. Malaboni ĉe YouTube forigas la kanalon el ĉiuj profiloj."
     Sync Playlists: "Viaj YouTube-ludlistoj, “Spekti poste” kaj “Ŝatitaj videaĵoj” aperas en “Viaj ludlistoj”, kaj ŝanĝoj, kiujn vi faras al ili ĉi tie, fariĝas ankaŭ ĉe YouTube. Ili ne estas sinkronigataj al viaj aliaj aparatoj nek inkluzivataj, kiam vi eksportas ĉiujn ludlistojn aŭ savkopias viajn datumojn. Kiam vi malŝaltas ĉi tion aŭ elsalutas, vi povas teni ilin en ĉi tiu aparato kiel ordinarajn ludlistojn. Ĉiuokaze ili restas ĉe YouTube."
     Add to YouTube Watch History: "Aldonas la videaĵojn, kiujn vi ludas, al via YouTube-spekthistorio, por ke la rekomendoj lernu el ili, krom se ĝi estas paŭzigita ĉe YouTube."
     YouTube Watch History: "Ĉu YouTube konservas la videaĵojn, kiujn vi spektas per ĉi tiu kanalo, en ĉiuj aparatoj. Malŝalto de ĉi tio paŭzigas la spekthistorion ĉe YouTube."
-    Rate Videos: "Montras butonojn por ŝati kaj malŝati videojn kaj afiŝojn. Por montri vian takson, ĉiu video, kiun vi malfermas, estas serĉata ĉe YouTube per via konto, do YouTube ekscias, kiujn videojn vi malfermas, eĉ se ili ne estas aldonitaj al via spekta historio. Taksoj de afiŝoj ne estas serĉataj, do montriĝas nur tiuj, kiujn vi faras ĉi tie."
+    Show Ratings From YouTube: "Ŝatoj kaj malŝatoj, kiujn vi faras ĉi tie, ĉiam montriĝas. Ĉi tio montras ankaŭ tiujn, kiujn vi faris aliloke, ĉe videoj, komentoj kaj la plej novaj afiŝoj de kanalo. Por trovi ilin, la videoj, komentoj kaj afiŝoj, kiujn vi malfermas, estas serĉataj ĉe YouTube per via konto, do YouTube ekscias, kion vi malfermas, eĉ se ĝi ne estas aldonita al via spekta historio. Voĉdonoj en enketoj kaj ŝatoj de pli malnovaj afiŝoj ne estas serĉeblaj."
     Play With Account: "Tuj reprovas per via konto videaĵojn, kiujn YouTube blokas sen ensaluto, ekzemple aĝolimigitajn. Tiam YouTube vidas, ke vi ludas ilin."
   General Settings:
     Translate Automatically: "Ĉiu traduko estas peto al YouTube. Aŭtomata tradukado sendas multe pli da ili, kio pliigas la ŝancon, ke YouTube provizore limigos petojn de via konekto."
@@ -3325,6 +3373,7 @@ Downloads:
     Moving Files: 'Movado de dosieroj…'
     Saving: 'Konservado en la elŝuta dosierujo…'
     Fixing File: 'Riparado de la aŭdvida dosiero…'
+    Time Left: 'restas {time}'
   Log:
     Show: 'Montri la protokolon de yt-dlp'
     Title: 'Protokolo de yt-dlp'
@@ -3630,6 +3679,11 @@ Incognito Tab: Inkognita langeto
 Text Translation:
   Translating, please wait: Tradukado, bonvolu atendi
   Translation failed: Traduko malsukcesis
+  Downloading Language Model: "Elŝutante la lingvomodelon {source} → {target} ({size}) de {host}"
+  Language Not Available On Device: "Teksto en {language} ne tradukeblas en ĉi tiu aparato"
+  Unknown Language: "La lingvo de ĉi tiu teksto estas nekonata"
+  Already In Language: "Ĉi tiu mesaĝo jam estas en {language}"
+  Browser Not Allowed To Download: "Mozilla permesas elŝuti siajn lingvomodelojn nur per Firefox kaj Safari. Malfermu la retaplikaĵon en unu el ili por traduki en la aparato."
 Invidious:
   Errors:
     Not configured: Neniu Invidious-instanco estas agordita. Elektu unu en Agordoj → Altnivelaj.
@@ -3780,6 +3834,11 @@ Twitch Chat:
     Anonymous Gifter: 'Anonima spektanto'
     Timed Out: '{name} estis provizore silentigita por {duration}.'
     Banned: '{name} estis forbarita.'
+    Gift Upgrade: "{name} daŭrigas la abonon donacitan de {gifter}."
+    Anonymous Gift Upgrade: "{name} daŭrigas la abonon donacitan de anonima spektanto."
+    Prime Upgrade: "{name} altigis sian Prime-abonon al nivelo {tier}."
+    Paying Forward: "{name} pludonas donacitan abonon al la komunumo."
+    Paying Forward To: "{name} pludonas donacitan abonon al {recipient}."
   First Message: 'Unua mesaĝo'
   Highlighted Message: 'Elstarigita mesaĝo'
   Redeemed Reward: 'Elaĉetis {reward}'
@@ -3800,6 +3859,33 @@ Twitch Chat:
   Color Changed: 'Via nomkoloro nun estas {color}.'
   Color Failed: 'Ne eblis ŝanĝi vian nomkoloron: {error}'
   Characters Left: 'Restas {count} signo | Restas {count} signoj'
+  Chat Notices:
+    Followers Only: "Ĉi tiu babilejo estas nur por sekvantoj. Sekvu {channel} por babili."
+    Followers Only Followed: "Vi devas sekvi {channel} dum almenaŭ {duration} por babili ĉi tie."
+    Subscribers Only: "Ĉi tiu babilejo estas nur por abonantoj. Abonu {channel} por babili."
+    Emote Only: "Ĉi tiu babilejo estas en nur-emoĝia reĝimo, do viaj mesaĝoj povas enhavi nur emoĝiojn."
+    Slow Mode: "Ĉi tiu babilejo estas en malrapida reĝimo. Vi povos sendi vian sekvan mesaĝon post {duration}."
+    Unique Only: "Ĉi tiu babilejo permesas nur unikajn mesaĝojn, kaj via jam estis sendita antaŭe."
+    Duplicate: "Via mesaĝo ne estis sendita, ĉar ĝi samas al tiu, kiun vi sendis antaŭ malpli ol 30 sekundoj."
+    Rate Limited: "Via mesaĝo ne estis sendita, ĉar vi sendas mesaĝojn tro rapide."
+    Timed Out: "Vi estas provizore silentigita dum ankoraŭ {duration}."
+    Banned: "Vi estas forbarita de la babilejo de {channel}."
+    Channel Suspended: "Ĉi tiu kanalo ne ekzistas aŭ estis suspendita."
+    Verified Email: "Ĉi tiu babilejo postulas kontrolitan retpoŝtadreson. Vi povas kontroli la vian en viaj sekurecaj agordoj de Twitch."
+    Verified Phone: "Ĉi tiu babilejo postulas kontrolitan telefonnumeron. Vi povas kontroli la vian en viaj sekurecaj agordoj de Twitch."
+    Held: "La moderigantoj kontrolas vian mesaĝon, do ĝi ankoraŭ ne estis sendita."
+    Rejected: "Via mesaĝo ne estis sendita pro la moderigaj agordoj de la kanalo."
+    Not In Good Standing: "Via mesaĝo ne estis sendita, ĉar via konto ne havas bonan staton en ĉi tiu kanalo."
+    No Permission: "Vi ne havas permeson fari tion."
+    Bad Characters: "Via mesaĝo ne estis sendita, ĉar ĝi enhavas signojn, kiujn Twitch ne povas trakti."
+    Unknown Command: "Twitch ne konas ĉi tiun komandon."
+  Translate Your Messages: "Traduki viajn mesaĝojn"
+  Stop Translating Your Messages: "Ĉesi traduki viajn mesaĝojn"
+  Translate Into: "Traduki al"
+  Sends As: "Sendiĝos:"
+  Translation Preview Hint: "Viaj mesaĝoj sendiĝas en ĉi tiu lingvo."
+  Translation Failed: "Via mesaĝo ne estis sendita, ĉar ĝi ne tradukeblis: {error}"
+  Translation Preview Hint YouTube: "Sendi tradukas vian mesaĝon per YouTube kaj montras ĝin ĉi tie. Premu Sendi denove por sendi ĝin."
 Emote Picker:
   Emotes: Emociaĵoj
   Search Emotes: Serĉi emociaĵojn

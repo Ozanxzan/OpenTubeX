@@ -62,6 +62,7 @@ Unload Multiple Tabs Confirmation:
   Unload Tabs: '{count} Sekmeyi Bellekten Kaldır'
 Tabs Unloaded To Free Memory: Bellekte yer açmak için son zamanlarda kullanmadığınız {count} sekme bellekten kaldırıldı | Bellekte yer açmak için son zamanlarda kullanmadığınız {count} sekme bellekten kaldırıldı
 Resize Tab Bar: Sekme Çubuğunu Yeniden Boyutlandır
+Resize Panel: Paneli yeniden boyutlandır
 Find in page: Sayfada bul
 Previous match: Önceki eşleşme
 Next match: Sonraki eşleşme
@@ -329,7 +330,6 @@ Subscriptions:
     Platform Description: Aboneliklerinizin Platformlar sekmesinde yüklemelerini görmek için {platform} platformundaki kanalları takip edin. Kanalları aramayla bulun veya sayfalarının adresiyle ekleyin. Medyaları yt-dlp ile oynatılır.
     Add Channel: Kanal Ekle
     Search Or Paste Channel: Arayın veya bir kanal adresi yapıştırın
-    Invalid Channel: Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion veya media.ccc.de'deki bir kanal sayfasının adresini girin.
     Channel Not Found: Bu adreste kanal yok.
     Channel Already Followed: Bu kanalı zaten takip ediyorsunuz.
     Channel Could Not Be Loaded: Kanal yüklenemedi.
@@ -497,7 +497,8 @@ Settings:
     Keep Playlists: "Oynatma listelerini tut"
     Remove Playlists: "Bu cihazdan kaldır"
     Keep Playlists Failed: "Oynatma listeleri tutulamadı: {error}"
-    Rate Videos: "Videoları ve gönderileri beğen ve beğenme"
+    Show Ratings From YouTube: "YouTube'daki beğenilerinizi ve beğenmemelerinizi göster"
+    Ratings Notice: "Kapalıyken yalnızca OpenTubeX'te yaptığınız beğeniler ve beğenmemeler gösterilir, diğer YouTube uygulamalarındakiler gösterilmez."
     Sync Now: "Şimdi eşitle"
     Synced: "YouTube ile eşitlendi"
     Sync Failed: "YouTube ile eşitlenemedi: {error}"
@@ -565,13 +566,13 @@ Settings:
     Profile Selector Touch Hint: Profil değiştirmek için profil simgesine uzun da basabilirsiniz
     Profile Selector Remote Hint: Profil değiştirmek için profil simgesine uzun da basabilirsiniz
   Categories:
-    General Description: Dil, başlangıç, sekmeler ve çeviri
+    General Description: Başlangıç, sekmeler, bildirimler ve dil
     Appearance: Görünüm
     Appearance Description: Tema, düzen, gezinme ve video listeleri
     Content appearance: Video listeleri ve küçük resimler
     Layout: Düzen
-    Playback Description: "Kalite, arabelleğe alma, oynatıcı denetimleri, altyazılar ve kanal bazında ayarlar"
-    Subscriptions Description: Akış yenileme, yeni video bildirimleri ve RSS akışları
+    Playback Description: "Kalite, arabelleğe alma, denetimler, hareketler, görüntüleme modları ve altyazılar"
+    Subscriptions Description: Akış yenileme, diğer platformlar, RSS akışları ve kanal bazında ayarlar
     Downloads Description: İndirme klasörü, şablonlar, otomatik indirmeler ve küçük resimler
     Focus: Odak
     Focus Description: Gizlenen içerik, izleme sınırları, hatırlatıcılar ve ebeveyn denetimi
@@ -586,7 +587,11 @@ Settings:
     Advanced Description: "Arka uçlar, harici araçlar, vekil sunucu ve tanılama"
     Alternative providers: Video ve meta veri sağlayıcıları
     Providers: Sağlayıcılar
-    System: Sistem
+    Troubleshooting: Sorun giderme
+    Behavior: Davranış
+    Controls: Denetimler
+    Viewing: Görüntüleme
+    Feeds: Akışlar
   Highlight Changed Settings: Varsayılanlardan farklı ayarları vurgula
   Reset Setting to Default: Bu ayarı varsayılanına sıfırla
   Performance Impact:
@@ -723,6 +728,15 @@ Settings:
       Choose Language: Bir dil seçin
       Description: Uygulama dilindeki metinler zaten çevrilmez. Okuyabildiğiniz diğer dilleri ekleyin. Çevrilmemiş video metni ve otomatik dublajlar da bu listeyi kullanır.
       Remove Language: '{language} dilindeki metinleri yeniden çevir'
+      Enable Live Chat Translations: "Canlı sohbet çevirilerini etkinleştir"
+      Auto-translate Live Chat: "Canlı sohbeti otomatik çevir"
+      Translation Service: "Çeviri hizmeti"
+      YouTube: "YouTube"
+      On This Device: "Bu cihazda"
+      Device Description: "Mozilla'nın dil modellerini kullanarak metni hiçbir yere göndermeden çevirir. Her dilin modeli, o dili ilk kez çevirdiğinizde {host} adresinden indirilir."
+      Language Models: "İndirilen dil modelleri"
+      No Language Models: "Henüz yok"
+      Delete Language Model: "{source} → {target} dil modelini sil"
     Avoid translation:
       Avoid translation: Çevrilmemiş video metnini tercih et
       Disabled: Devre dışı
@@ -791,10 +805,13 @@ Settings:
     Ignore System Haptics Setting: Sistemin dokunsal ayarını yok say
     Share Menu Playlist: Paylaşılan videolar için oynatma listesi
     Sections:
-      Startup and Tabs: Başlangıç ve sekmeler
       Language and Region: Dil ve bölge
       System: Sistem
       Browsing: Gezinme
+      Startup: Başlangıç
+      System Notifications: Sistem bildirimleri
+      In-App Notifications: Uygulama içi bildirimler
+      Notify About: Neler için bildirim gönderilsin
     Content Language:
       Content Language: İçerik dili
       App Language: Uygulama dili
@@ -824,7 +841,6 @@ Settings:
       Interface: "Arayüz"
       Side Bar and Header: "Kenar Çubuğu ve Üst Bilgi"
       Tabs: "Sekmeler"
-      Player: "Oynatıcı"
       Scrolling: "Kaydırma"
       Notifications: "Bildirimler"
     Only Show Important Notifications: Yalnızca önemli bildirimleri göster
@@ -1258,6 +1274,10 @@ Settings:
     Video Quality: Video Kalitesi
     Subtitles Enabled: Alt Yazılar Etkin
     Volume: Ses Düzeyi
+    Sections:
+      Playback Per Channel: Kanal bazında oynatma
+      Feeds Per Channel: Kanal bazında akışlar
+      Feeds Per Channel Description: Abone olduğunuz her kanal için hangi yüklemelerinin akışlarınızda görüneceğini ve hangilerinin size bildirileceğini seçin.
   Download Settings:
     Download Settings: İndirilenler
     Enable Downloads: İndirmeleri Etkinleştir
@@ -1709,6 +1729,7 @@ Settings:
     Select Takeout data: "İçe aktarılacak verileri seçin"
     Import selected data: "Seçilen verileri içe aktar"
     No supported Takeout data: "Bu ZIP dosyasında desteklenen YouTube verisi bulunamadı."
+    Unsupported ZIP compression: "Bu ZIP dosyası, OpenTubeX'in okuyamadığı bir sıkıştırma yöntemi kullanıyor. Özgün dosyayı içe aktarın veya standart ZIP sıkıştırmasıyla yeniden paketleyin."
     Data And Storage: Veri ve Depolama
     Profile Directory: Profil dizini
     Open Profile Directory: Profil dizinini aç
@@ -1984,7 +2005,7 @@ Settings:
     Unlocking: Kilit açılıyor…
   No Settings Found: Ayar bulunamadı
   Interface Customizer:
-    Customize Interface: "Arayüzü özelleştir"
+    Customize Player: "Oynatıcıyı özelleştir"
     Preview: "Önizleme"
     Desktop: "Masaüstü"
     Mobile: "Mobil"
@@ -2005,6 +2026,7 @@ Settings:
   Highlight Changed Settings Label: Değiştirilenler
   Subscription Tabs:
     Title: "Abonelik sekmeleri"
+    Customize: "Abonelik sekmelerini özelleştir"
     Hint: "Abonelikler sayfasındaki sekmelerin sırasını değiştirin. Gizlenen sekmeler, yeniden gösterdiğinizde yerlerini korur."
     Hidden: "(gizli)"
   Profile Setting: "Yalnızca {profile} kullanır. Bunun yerine ortak değeri kullanmak için seçin."
@@ -2026,7 +2048,6 @@ Settings:
   Advanced Options: "Gelişmiş seçenekler"
   Related Settings: "İlgili ayarlar"
   Turn Off Elsewhere: "Bunu değiştirmek için {location} bölümünde “{setting}” ayarını kapatın."
-  Turn On Elsewhere: "Bunu değiştirmek için {location} bölümünde “{setting}” ayarını açın."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "reklamlar, sponsorlar, sponsoru atla, giriş, kapanış, kendi reklamı, tanıtım"
@@ -2088,6 +2109,7 @@ Settings:
       Enable Sync: "diğer cihazlar, telefon, bilgisayar"
     Data Settings:
       Export backup: "yeni cihaza taşı, verileri kaydet, yedek"
+  Turn On Above: Bunu değiştirmek için yukarıdaki “{setting}” ayarını açın.
 Tutorial:
   Skip: Atla
   Next: İleri
@@ -2609,6 +2631,15 @@ Video:
   Hide Video: Videoyu Gizle
   Unhide Video: Videoyu Göster
   Up Next Filters Hide All: Filtreleriniz önerilen tüm videoları gizliyor.
+  Stream Together:
+    Title: "Birlikte Yayın"
+    Live With: "Birlikte canlı"
+    More Channels: "+{count}"
+    Total Viewers: "Toplam 1 kişi izliyor | Toplam {count} kişi izliyor"
+  Translate Chat Automatically: "Mesajları otomatik çevir"
+  Translate Chat Message: "Mesajı çevir"
+  Show Original Chat Message: "Orijinal mesajı göster"
+  Translating Chat Message: "Mesaj çevriliyor"
 Playlist:
   Jump to Current Video: "Geçerli videoya git"
   Sort Loading Progress: "Sıralamak için videolar yükleniyor: {loaded}/{total}"
@@ -2876,12 +2907,12 @@ Description:
   Music: Müzik
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "Yorum ayarlarında yanıt bildirimleri açık olduğu sürece, burada paylaştığınız yorumlar yanıtlar için otomatik olarak izlenir."
+    Watch Posted Comments: "Bildirim ayarlarında yanıt bildirimleri açık olduğu sürece, burada paylaştığınız yorumlar yanıtlar için otomatik olarak izlenir."
     Sync Subscriptions: "Tüm Kanallar ile YouTube aboneliklerinizi iki yönlü olarak eşitler. YouTube'da abonelikten çıkmak kanalı tüm profillerden kaldırır."
     Sync Playlists: "YouTube oynatma listeleriniz, Daha sonra izle ve Beğenilen videolar, Oynatma Listelerin bölümünde görünür ve burada bunlarda yaptığınız değişiklikler YouTube'da da yapılır. Diğer cihazlarınızla eşitlenmez ve tüm oynatma listelerini dışa aktardığınızda veya verilerinizi yedeklediğinizde dahil edilmez. Bunu kapattığınızda veya oturumu kapattığınızda onları bu cihazda normal oynatma listeleri olarak tutabilirsiniz. Her iki durumda da YouTube'da kalırlar."
     Add to YouTube Watch History: "Oynattığınız videoları YouTube izleme geçmişinize ekler, böylece öneriler bunlardan öğrenir; geçmiş YouTube'da duraklatılmışsa eklemez."
     YouTube Watch History: "YouTube'un bu kanalla izlediğiniz videoları tüm cihazlarda kaydedip kaydetmeyeceği. Bunu kapatmak YouTube'daki izleme geçmişini duraklatır."
-    Rate Videos: "Videolarda ve gönderilerde beğen ve beğenme düğmelerini gösterir. Puanınızı göstermek için açtığınız her video hesabınızla YouTube'da sorgulanır; bu nedenle YouTube, izleme geçmişinize eklenmeseler bile hangi videoları açtığınızı öğrenir. Gönderi puanları sorgulanmaz, bu yüzden yalnızca burada verdikleriniz gösterilir."
+    Show Ratings From YouTube: "Burada yaptığınız beğeniler ve beğenmemeler her zaman gösterilir. Bu seçenek, başka yerlerde videolara, yorumlara ve bir kanalın en yeni gönderilerine yaptıklarınızı da gösterir. Bunları bulmak için açtığınız videolar, yorumlar ve gönderiler hesabınızla YouTube'da sorgulanır; bu nedenle YouTube, izleme geçmişinize eklenmese bile neyi açtığınızı öğrenir. Anketlerdeki oylar ve eski gönderilerin beğenileri sorgulanamaz."
     Play With Account: "YouTube'un oturum açmadan engellediği videoları, örneğin yaş kısıtlamalı olanları, hemen hesabınızla yeniden dener. YouTube bu durumda onları oynattığınızı görür."
   General Settings:
     Translate Automatically: "Her çeviri YouTube'a gönderilen bir istektir. Otomatik çeviri çok daha fazla istek gönderir ve bu da YouTube'un bağlantınızdan gelen istekleri geçici olarak sınırlama olasılığını artırır."
@@ -3243,6 +3274,7 @@ Downloads:
     Moving Files: 'Dosyalar taşınıyor…'
     Saving: 'İndirme klasörüne kaydediliyor…'
     Fixing File: 'Medya dosyası onarılıyor…'
+    Time Left: '{time} kaldı'
   Log:
     Show: 'yt-dlp günlüğünü göster'
     Title: 'yt-dlp günlüğü'
@@ -3299,9 +3331,19 @@ Channels:
   Last Upload: Son yükleme {time}
   Inactive Channels: Etkin olmayan kanallar
   Inactive Notification: Abone olunan 1 kanal {period} boyunca hiçbir şey yüklemedi | Abone olunan {count} kanal {period} boyunca hiçbir şey yüklemedi
+  Last Upload Unknown: Son yükleme bilinmiyor
+  Refresh Failed: Yenileme başarısız
+  List View: Liste görünümü
+  Grid View: Izgara görünümü
+  Channel Column: Kanal
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: 1 kanalın aboneliğinden çıkılsın mı? | {count} kanalın aboneliğinden çıkılsın mı?
+  Selected Channels Hidden: Bunlardan 1 tanesi geçerli arama, filtre veya grupla gösterilmiyor. | Bunlardan {count} tanesi geçerli arama, filtre veya grupla gösterilmiyor.
+  Unsubscribed From Channels: 1 kanalın aboneliğinden çıkıldı | {count} kanalın aboneliğinden çıkıldı
   Sort By:
     Last Upload Newest: Son Yükleme (En Yeni)
     Last Upload Oldest: Son Yükleme (En Eski)
+    Recently Added: Son Eklenenler
 Theme Discovery:
   Discover Themes: "Temaları keşfet"
   Refresh: "Yenile"
@@ -3412,6 +3454,10 @@ Search Bar:
   Use Suggestion: Öneriyi kullan
   Video Link: "Video: {title}"
   Channel Link: "Kanal: {title}"
+  Open in New Tabs: Yeni sekmelerde aç
+  Videos Added to Queue: '{count} video sıraya eklendi | {count} video sıraya eklendi'
+  Videos Failed to Load: '{count} video yüklenemedi ve dışarıda bırakıldı | {count} video yüklenemedi ve dışarıda bırakıldı'
+  Opened Videos in Background Tabs: '{count} video arka plan sekmesinde açıldı | {count} video arka plan sekmelerinde açıldı'
 
 Native Permissions:
   Local Network Denied: "Yakındaki cihazlar izni reddedildi."
@@ -3496,6 +3542,8 @@ Subscription Groups:
   Show Channels in All: Kanalları Tümü bölümünde göster
   Show Channels in All Description: Devre dışı bırakıldığında, yalnızca bu grupta yer alan kanallar Tümü abonelik akışından gizlenir.
   All Hidden From All: Geçerli profildeki tüm kanallar Tümü akışından gizlendi.
+  Ungrouped: Grupsuz
+  No Ungrouped Channels: Geçerli profildeki her kanal bir grupta.
 Yattee Server:
   API Error (Click to copy): Yattee Sunucusu Hatası (Kopyalamak için tıklayın)
   Unsupported page: Bu sayfa Yattee sunucusu ile kullanılamıyor. Yerel API ile yüklemek için “{fallbackSetting}” ayarını açın.
@@ -3517,6 +3565,7 @@ Download for Apple Silicon: 'Apple silicon için indir'
 x64 Build on Windows on Arm: 'Arm işlemcili bir Windows bilgisayarda x64 sürümünü kullanıyorsunuz, bu yüzden uygulama daha yavaş çalışıyor. Bunun yerine Arm64 sürümünü yükleyin.'
 Download for Arm64: 'Arm64 için indir'
 Outdated WebView: 'Android System WebView {version}, OpenTubeX için çok eski olduğundan uygulamanın bazı bölümleri bozuk görünebilir veya çalışmayabilir. Android System WebView''u {minimum} veya daha yeni bir sürüme güncelleyin ya da Geliştirici seçeneklerinden daha yeni bir WebView uygulaması seçin.'
+Update WebView: Güncelle
 Digital Wellbeing:
   Watch time limit almost reached: "Günlük izleme süresi sınırınıza {duration} kaldı"
   Shorts limit almost reached: "Günlük kısa video sınırınıza {duration} kaldı"
@@ -3631,6 +3680,11 @@ Incognito Tab: Gizli sekme
 Text Translation:
   Translating, please wait: Çevriliyor, lütfen bekleyin
   Translation failed: Çeviri başarısız oldu
+  Downloading Language Model: "{source} → {target} dil modeli ({size}) {host} adresinden indiriliyor"
+  Language Not Available On Device: "{language} bu cihazda çevrilemiyor"
+  Unknown Language: "Bu metnin dili bilinmiyor"
+  Already In Language: "Bu mesaj zaten {language} dilinde"
+  Browser Not Allowed To Download: "Mozilla, dil modellerinin yalnızca Firefox ve Safari ile indirilmesine izin veriyor. Cihazda çeviri yapmak için web uygulamasını bunlardan birinde açın."
 Invidious:
   Errors:
     Not configured: Yapılandırılmış bir Invidious örneği yok. Ayarlar → Gelişmiş bölümünden bir tane seçin.
@@ -3781,6 +3835,11 @@ Twitch Chat:
     Anonymous Gifter: 'Anonim bir izleyici'
     Timed Out: '{name}, {duration} süreyle uzaklaştırıldı.'
     Banned: '{name} yasaklandı.'
+    Gift Upgrade: "{name}, {gifter} tarafından hediye edilen aboneliği sürdürüyor."
+    Anonymous Gift Upgrade: "{name}, anonim bir izleyici tarafından hediye edilen aboneliği sürdürüyor."
+    Prime Upgrade: "{name}, Prime aboneliğini {tier}. seviyeye yükseltti."
+    Paying Forward: "{name}, hediye abonelik iyiliğini topluluğa aktarıyor."
+    Paying Forward To: "{name}, hediye abonelik iyiliğini {recipient} kullanıcısına aktarıyor."
   First Message: 'İlk mesaj'
   Highlighted Message: 'Vurgulanan mesaj'
   Redeemed Reward: '{reward} kullanıldı'
@@ -3801,6 +3860,33 @@ Twitch Chat:
   Color Changed: 'Adınızın rengi artık {color}.'
   Color Failed: 'Adınızın rengi değiştirilemedi: {error}'
   Characters Left: '{count} karakter kaldı | {count} karakter kaldı'
+  Chat Notices:
+    Followers Only: "Bu sohbet yalnızca takipçilere açık. Sohbet etmek için {channel} kanalını takip et."
+    Followers Only Followed: "Burada sohbet etmek için {channel} kanalını en az {duration} takip etmiş olman gerekiyor."
+    Subscribers Only: "Bu sohbet yalnızca abonelere açık. Sohbet etmek için {channel} kanalına abone ol."
+    Emote Only: "Bu sohbet yalnızca ifade modunda, bu yüzden mesajların yalnızca ifade içerebilir."
+    Slow Mode: "Bu sohbet yavaş modda. Sonraki mesajını {duration} sonra gönderebilirsin."
+    Unique Only: "Bu sohbet yalnızca benzersiz mesajlara izin veriyor ve seninki daha önce gönderilmiş."
+    Duplicate: "Mesajın gönderilmedi çünkü 30 saniyeden kısa süre önce gönderdiğin mesajla aynı."
+    Rate Limited: "Mesajın gönderilmedi çünkü çok hızlı mesaj gönderiyorsun."
+    Timed Out: "{duration} daha zaman aşımındasın."
+    Banned: "{channel} kanalının sohbetinden yasaklandın."
+    Channel Suspended: "Bu kanal mevcut değil veya askıya alındı."
+    Verified Email: "Bu sohbet doğrulanmış bir e-posta adresi gerektiriyor. Adresini Twitch güvenlik ayarlarından doğrulayabilirsin."
+    Verified Phone: "Bu sohbet doğrulanmış bir telefon numarası gerektiriyor. Numaranı Twitch güvenlik ayarlarından doğrulayabilirsin."
+    Held: "Moderatörler mesajını inceliyor, bu yüzden henüz gönderilmedi."
+    Rejected: "Mesajın, kanalın moderasyon ayarları nedeniyle gönderilmedi."
+    Not In Good Standing: "Mesajın gönderilmedi çünkü hesabının bu kanaldaki durumu iyi değil."
+    No Permission: "Bunu yapma iznin yok."
+    Bad Characters: "Mesajın gönderilmedi çünkü Twitch'in işleyemediği karakterler içeriyor."
+    Unknown Command: "Twitch bu komutu tanımıyor."
+  Translate Your Messages: "Mesajlarınızı çevir"
+  Stop Translating Your Messages: "Mesajlarınızı çevirmeyi durdur"
+  Translate Into: "Çevrilecek dil"
+  Sends As: "Gönderilecek:"
+  Translation Preview Hint: "Mesajlarınız bu dilde gönderilir."
+  Translation Failed: "Mesajınız çevrilemediği için gönderilmedi: {error}"
+  Translation Preview Hint YouTube: "Gönder, mesajınızı YouTube ile çevirip burada gösterir. Göndermek için Gönder'e tekrar basın."
 Emote Picker:
   Emotes: Emote'lar
   Search Emotes: Emote ara

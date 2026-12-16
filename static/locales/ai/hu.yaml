@@ -62,6 +62,7 @@ Unload Multiple Tabs Confirmation:
   Unload Tabs: Lapok kiürítése ({count})
 Tabs Unloaded To Free Memory: '{count} nemrég nem használt lap kiürítve a memória felszabadításához | {count} nemrég nem használt lap kiürítve a memória felszabadításához'
 Resize Tab Bar: Lapsáv átméretezése
+Resize Panel: Panel átméretezése
 Find in page: Keresés az oldalon
 Previous match: Előző találat
 Next match: Következő találat
@@ -329,7 +330,6 @@ Subscriptions:
     Platform Description: Kövessen csatornákat a {platform} platformon, hogy feltöltéseiket a feliratkozásai Platformok lapján lássa. Keressen csatornákat a keresővel, vagy adja hozzá őket az oldaluk címével. Médiatartalmaik a yt-dlp segítségével játszhatók le.
     Add Channel: Csatorna hozzáadása
     Search Or Paste Channel: Keressen, vagy illesszen be egy csatornacímet
-    Invalid Channel: Adja meg egy Twitch-, SoundCloud-, PeerTube-, Rumble-, Odysee-, Dailymotion- vagy media.ccc.de-csatornaoldal címét.
     Channel Not Found: Ezen a címen nincs csatorna.
     Channel Already Followed: Már követi ezt a csatornát.
     Channel Could Not Be Loaded: A csatornát nem sikerült betölteni.
@@ -495,7 +495,8 @@ Settings:
     Keep Playlists: "Lejátszási listák megtartása"
     Remove Playlists: "Eltávolítás erről az eszközről"
     Keep Playlists Failed: "Nem sikerült megtartani a lejátszási listákat: {error}"
-    Rate Videos: "Videók és bejegyzések kedvelése és nem kedvelése"
+    Show Ratings From YouTube: "A YouTube-on adott Tetszik és Nem tetszik értékeléseid megjelenítése"
+    Ratings Notice: "Kikapcsolva csak az OpenTubeX-ben adott Tetszik és Nem tetszik értékelések jelennek meg, a többi YouTube-alkalmazásban adottak nem."
     Sync Subscriptions: "Feliratkozások szinkronizálása a YouTube-bal"
     Sync Playlists: "Lejátszási listák szinkronizálása a YouTube-bal"
     Sync Now: "Szinkronizálás most"
@@ -565,13 +566,13 @@ Settings:
     Profile Selector Touch Hint: A profilok között a profilikon hosszú megnyomásával is válthat
     Profile Selector Remote Hint: A profilok között a profilikon nyomva tartásával is válthat
   Categories:
-    General Description: Nyelv, indítás, lapok és fordítás
+    General Description: Indítás, lapok, értesítések és nyelv
     Appearance: Megjelenés
     Appearance Description: Téma, elrendezés, navigáció és videólisták
     Content appearance: Videólisták és bélyegképek
     Layout: Elrendezés
-    Playback Description: "Minőség, pufferelés, lejátszóvezérlők, feliratok és csatornánkénti beállítások"
-    Subscriptions Description: Hírfolyam-frissítés, értesítések új videókról és RSS-hírcsatornák
+    Playback Description: "Minőség, pufferelés, vezérlők, kézmozdulatok, megtekintési módok és feliratok"
+    Subscriptions Description: Hírfolyam-frissítés, más platformok, RSS-hírcsatornák és csatornánkénti beállítások
     Downloads Description: Letöltési mappa, sablonok, automatikus letöltések és bélyegképek
     Focus: Fókusz
     Focus Description: Elrejtett tartalom, nézési korlátok, emlékeztetők és szülői felügyelet
@@ -586,7 +587,11 @@ Settings:
     Advanced Description: "Háttérszolgáltatások, külső eszközök, proxy és diagnosztika"
     Alternative providers: Videó- és metaadat-szolgáltatók
     Providers: Szolgáltatók
-    System: Rendszer
+    Troubleshooting: Hibaelhárítás
+    Behavior: Viselkedés
+    Controls: Vezérlők
+    Viewing: Megtekintés
+    Feeds: Hírfolyamok
   Highlight Changed Settings: Az alapértéktől eltérő beállítások kiemelése
   Reset Setting to Default: A beállítás alapértékének visszaállítása
   Performance Impact:
@@ -723,6 +728,15 @@ Settings:
       Choose Language: Nyelv kiválasztása
       Description: Az alkalmazás nyelvén írt szövegek már ki vannak zárva. Adja hozzá az összes többi nyelvet, amelyen tud olvasni. A fordítatlan videószövegek és az automatikus szinkronok is ezt a listát használják.
       Remove Language: A(z) {language} nyelvű szövegek ismételt fordítása
+      Enable Live Chat Translations: "Élő csevegés fordításának engedélyezése"
+      Auto-translate Live Chat: "Élő csevegés automatikus fordítása"
+      Translation Service: "Fordítási szolgáltatás"
+      YouTube: "YouTube"
+      On This Device: "Ezen az eszközön"
+      Device Description: "A Mozilla nyelvi modelljeivel fordít, anélkül hogy bárhová szöveget küldene. Az egyes nyelvek modellje akkor töltődik le a(z) {host} címről, amikor először fordít az adott nyelvről."
+      Language Models: "Letöltött nyelvi modellek"
+      No Language Models: "Még nincs"
+      Delete Language Model: "A(z) {source}–{target} nyelvi modell törlése"
     Avoid translation:
       Avoid translation: Fordítatlan videószöveg előnyben részesítése
       Disabled: Kikapcsolva
@@ -791,10 +805,13 @@ Settings:
     Ignore System Haptics Setting: Rendszer haptikus beállításának figyelmen kívül hagyása
     Share Menu Playlist: Lejátszási lista a megosztott videókhoz
     Sections:
-      Startup and Tabs: Indítás és lapok
       Language and Region: Nyelv és régió
       System: Rendszer
       Browsing: Böngészés
+      Startup: Indítás
+      System Notifications: Rendszerértesítések
+      In-App Notifications: Alkalmazáson belüli értesítések
+      Notify About: Miről kapjon értesítést
     Content Language:
       Content Language: Tartalom nyelve
       App Language: Alkalmazás nyelve
@@ -824,7 +841,6 @@ Settings:
       Interface: "Felület"
       Side Bar and Header: "Oldalsáv és fejléc"
       Tabs: "Lapok"
-      Player: "Lejátszó"
       Scrolling: "Görgetés"
       Notifications: "Értesítések"
     Only Show Important Notifications: Csak a fontos értesítések megjelenítése
@@ -1258,6 +1274,10 @@ Settings:
     Video Quality: Videóminőség
     Subtitles Enabled: Feliratok engedélyezve
     Volume: Hangerő
+    Sections:
+      Playback Per Channel: Csatornánkénti lejátszás
+      Feeds Per Channel: Csatornánkénti hírfolyamok
+      Feeds Per Channel Description: Válaszd ki minden feliratkozott csatornánál, mely feltöltései jelenjenek meg a hírfolyamaidban, és melyekről kapj értesítést.
   Download Settings:
     Download Settings: Letöltések
     Enable Downloads: Letöltések engedélyezése
@@ -1709,6 +1729,7 @@ Settings:
     Select Takeout data: "Válassza ki az importálandó adatokat"
     Import selected data: "Kijelölt adatok importálása"
     No supported Takeout data: "Ebben a ZIP-ben nem találhatók támogatott YouTube-adatok."
+    Unsupported ZIP compression: "Ez a ZIP-fájl olyan tömörítési módszert használ, amelyet az OpenTubeX nem tud olvasni. Importálja az eredeti fájlt, vagy csomagolja újra szabványos ZIP-tömörítéssel."
     Data And Storage: Adatok és tárhely
     Profile Directory: Profilmappa
     Open Profile Directory: Profilmappa megnyitása
@@ -1984,7 +2005,7 @@ Settings:
     Unlocking: Feloldás…
   No Settings Found: Nem találhatók beállítások
   Interface Customizer:
-    Customize Interface: "Felület testreszabása"
+    Customize Player: "Lejátszó testreszabása"
     Preview: "Előnézet"
     Desktop: "Asztali"
     Mobile: "Mobil"
@@ -2005,6 +2026,7 @@ Settings:
   Highlight Changed Settings Label: Módosított
   Subscription Tabs:
     Title: "Feliratkozások lapjai"
+    Customize: "Feliratkozások lapjainak testreszabása"
     Hint: "Módosítsd a lapok sorrendjét a Feliratkozások oldalon. A rejtett lapok megtartják a helyüket arra az esetre, ha újra megjeleníted őket."
     Hidden: "(rejtett)"
   Profile Setting: "Csak {profile} használja. Válaszd ki a közös érték használatához."
@@ -2026,7 +2048,6 @@ Settings:
   Advanced Options: "Speciális beállítások"
   Related Settings: "Kapcsolódó beállítások"
   Turn Off Elsewhere: "A módosításhoz kapcsolja ki a(z) „{setting}” beállítást itt: {location}."
-  Turn On Elsewhere: "A módosításhoz kapcsolja be a(z) „{setting}” beállítást itt: {location}."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "reklámok, szponzorok, szponzorált részek átugrása, intrók, outrók, önreklám"
@@ -2088,6 +2109,7 @@ Settings:
       Enable Sync: "más eszközök, telefon, számítógép"
     Data Settings:
       Export backup: "átköltözés új eszközre, adatok mentése, biztonsági mentés"
+  Turn On Above: A módosításhoz kapcsolja be fent a(z) „{setting}” beállítást.
 Tutorial:
   Skip: Kihagyás
   Next: Tovább
@@ -2609,6 +2631,15 @@ Video:
   Hide Video: Videó elrejtése
   Unhide Video: Videó megjelenítése
   Up Next Filters Hide All: A szűrőid minden ajánlott videót elrejtenek.
+  Stream Together:
+    Title: "Közös stream"
+    Live With: "Élőben együtt"
+    More Channels: "+{count}"
+    Total Viewers: "Összesen 1 néző | Összesen {count} néző"
+  Translate Chat Automatically: "Üzenetek automatikus fordítása"
+  Translate Chat Message: "Üzenet fordítása"
+  Show Original Chat Message: "Eredeti üzenet megjelenítése"
+  Translating Chat Message: "Üzenet fordítása folyamatban"
 Playlist:
   Jump to Current Video: "Ugrás az aktuális videóhoz"
   Sort Loading Progress: "Videók betöltése a rendezéshez: {loaded} / {total}"
@@ -2877,10 +2908,10 @@ Description:
   Music: Zene
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "Az itt közzétett hozzászólásaidra érkező válaszokat automatikusan figyeljük, amíg a válaszértesítések be vannak kapcsolva a hozzászólások beállításaiban."
+    Watch Posted Comments: "Az itt közzétett hozzászólásaidra érkező válaszokat automatikusan figyeljük, amíg a válaszértesítések be vannak kapcsolva az értesítések beállításaiban."
     Add to YouTube Watch History: "Hozzáadja a lejátszott videókat a YouTube megtekintési előzményeihez, hogy az ajánlások tanuljanak belőlük, kivéve ha az előzmények szüneteltetve vannak a YouTube-on."
     YouTube Watch History: "Mentse-e a YouTube az ezzel a csatornával megnézett videókat minden eszközön. Ha kikapcsolja, a megtekintési előzmények szünetelnek a YouTube-on."
-    Rate Videos: "Megjeleníti a videóknál és bejegyzéseknél a Tetszik és Nem tetszik gombokat. Az értékelésed megjelenítéséhez minden megnyitott videót lekérdez a YouTube-on a fiókoddal, így a YouTube megtudja, mely videókat nyitod meg, akkor is, ha nem kerülnek be a megtekintési előzményeidbe. A bejegyzések értékelését nem kérdezi le, így csak az itt adott értékelések jelennek meg."
+    Show Ratings From YouTube: "Az itt adott Tetszik és Nem tetszik értékelések mindig megjelennek. Ez a máshol adottakat is megjeleníti videóknál, hozzászólásoknál és egy csatorna legújabb bejegyzéseinél. Megtalálásukhoz a megnyitott videókat, hozzászólásokat és bejegyzéseket lekérdezi a YouTube-on a fiókoddal, így a YouTube megtudja, mit nyitsz meg, akkor is, ha az nem kerül be a megtekintési előzményeidbe. A szavazásokon leadott szavazatokat és a régebbi bejegyzések kedveléseit nem lehet lekérdezni."
     Sync Subscriptions: "Mindkét irányban szinkronban tartja az „Összes csatorna” profilt és a YouTube-feliratkozásait. A YouTube-on való leiratkozás minden profilból eltávolítja a csatornát."
     Sync Playlists: "A YouTube-lejátszási listái, a „Megnézendő” és a „Kedvelt videók” megjelennek a „Saját lejátszási listák” között, és az itt rajtuk végzett módosítások a YouTube-on is megtörténnek. Nem szinkronizálódnak a többi eszközére, és nem kerülnek bele, amikor az összes lejátszási listát exportálja, vagy biztonsági mentést készít az adatairól. Ha ezt kikapcsolja vagy kijelentkezik, hagyományos lejátszási listaként megtarthatja őket ezen az eszközön. A YouTube-on mindenképpen megmaradnak."
     Play With Account: "A YouTube által bejelentkezés nélkül letiltott videókat, például a korhatárosakat, azonnal újra betölti a fiókoddal. A YouTube így látja, hogy lejátszod őket."
@@ -3244,6 +3275,7 @@ Downloads:
     Moving Files: 'Fájlok áthelyezése…'
     Saving: 'Mentés a letöltési mappába…'
     Fixing File: 'A médiafájl javítása…'
+    Time Left: 'még {time}'
   Log:
     Show: 'A yt-dlp-napló megjelenítése'
     Title: 'yt-dlp-napló'
@@ -3300,9 +3332,19 @@ Channels:
   Last Upload: Utolsó feltöltés {time}
   Inactive Channels: Inaktív csatornák
   Inactive Notification: 1 feliratkozott csatorna {period} óta nem töltött fel semmit | {count} feliratkozott csatorna {period} óta nem töltött fel semmit
+  Last Upload Unknown: Utolsó feltöltés ismeretlen
+  Refresh Failed: A frissítés sikertelen
+  List View: Listanézet
+  Grid View: Rácsnézet
+  Channel Column: Csatorna
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Leiratkozik 1 csatornáról? | Leiratkozik {count} csatornáról?
+  Selected Channels Hidden: Közülük 1 nem látható a jelenlegi kereséssel, szűrővel vagy csoporttal. | Közülük {count} nem látható a jelenlegi kereséssel, szűrővel vagy csoporttal.
+  Unsubscribed From Channels: Leiratkozott 1 csatornáról | Leiratkozott {count} csatornáról
   Sort By:
     Last Upload Newest: Utolsó feltöltés (legújabb)
     Last Upload Oldest: Utolsó feltöltés (legrégebbi)
+    Recently Added: Nemrég hozzáadott
 Theme Discovery:
   Discover Themes: "Témák felfedezése"
   Refresh: "Frissítés"
@@ -3413,6 +3455,10 @@ Search Bar:
   Use Suggestion: Javaslat használata
   Video Link: "Videó: {title}"
   Channel Link: "Csatorna: {title}"
+  Open in New Tabs: Megnyitás új lapokon
+  Videos Added to Queue: '{count} videó hozzáadva a lejátszási sorhoz | {count} videó hozzáadva a lejátszási sorhoz'
+  Videos Failed to Load: '{count} videót nem sikerült betölteni, ezért kimaradt | {count} videót nem sikerült betölteni, ezért kimaradtak'
+  Opened Videos in Background Tabs: '{count} videó megnyitva háttérlapon | {count} videó megnyitva háttérlapokon'
 
 Native Permissions:
   Local Network Denied: "A közeli eszközök engedélye megtagadva."
@@ -3497,6 +3543,8 @@ Subscription Groups:
   Show Channels in All: Csatornák megjelenítése az Összes lapon
   Show Channels in All Description: Kikapcsolva a csak ehhez a csoporthoz tartozó csatornák rejtve maradnak az Összes feliratkozási hírfolyamban.
   All Hidden From All: Az aktuális profil összes csatornája rejtve van az Összes hírfolyamból.
+  Ungrouped: Csoport nélkül
+  No Ungrouped Channels: Az aktuális profil minden csatornája csoportban van.
 Yattee Server:
   API Error (Click to copy): Yattee-kiszolgáló hiba (Kattintson a másoláshoz)
   Unsupported page: Ez az oldal nem érhető el a Yattee-kiszolgálóval. Kapcsolja be a(z) „{fallbackSetting}” beállítást, hogy a helyi API-val töltődjön be.
@@ -3518,6 +3566,7 @@ Download for Apple Silicon: 'Letöltés Apple siliconra'
 x64 Build on Windows on Arm: 'Az x64-es verziót használod egy Arm processzoros Windows-gépen, ezért az alkalmazás lassabban fut. Telepítsd helyette az Arm64-es verziót.'
 Download for Arm64: 'Letöltés Arm64-re'
 Outdated WebView: 'Az Android System WebView {version} túl régi az OpenTubeX-hez, ezért az alkalmazás egyes részei hibásan jelenhetnek meg vagy nem működhetnek. Frissítse az Android System WebView-t a(z) {minimum} vagy újabb verzióra, vagy válasszon újabb WebView-megvalósítást a Fejlesztői beállításokban.'
+Update WebView: Frissítés
 Digital Wellbeing:
   Watch time limit almost reached: "Még {duration} van hátra a napi nézési időkorlátjából"
   Shorts limit almost reached: "Még {duration} van hátra a napi Shorts-korlátjából"
@@ -3632,6 +3681,11 @@ Incognito Tab: Inkognitólap
 Text Translation:
   Translating, please wait: Fordítás folyamatban, kis türelmet
   Translation failed: Nem sikerült a fordítás
+  Downloading Language Model: "A(z) {source}–{target} nyelvi modell ({size}) letöltése innen: {host}"
+  Language Not Available On Device: "A(z) {language} nyelv nem fordítható ezen az eszközön"
+  Unknown Language: "A szöveg nyelve ismeretlen"
+  Already In Language: "Ez az üzenet már {language} nyelvű"
+  Browser Not Allowed To Download: "A Mozilla csak a Firefoxban és a Safariban engedi letölteni a nyelvi modelljeit. Nyissa meg a webalkalmazást az egyikben az eszközön történő fordításhoz."
 Invidious:
   Errors:
     Not configured: Nincs beállítva Invidious-példány. Válassz egyet a Beállítások → Haladó menüben.
@@ -3782,6 +3836,11 @@ Twitch Chat:
     Anonymous Gifter: 'Egy névtelen néző'
     Timed Out: '{name} ideiglenes kitiltást kapott: {duration}.'
     Banned: '{name} ki lett tiltva.'
+    Gift Upgrade: "{name} folytatja az ajándék-előfizetést, amelyet {gifter} felhasználótól kapott."
+    Anonymous Gift Upgrade: "{name} folytatja az ajándék-előfizetést, amelyet egy névtelen nézőtől kapott."
+    Prime Upgrade: "{name} {tier}. szintre frissítette Prime-előfizetését."
+    Paying Forward: "{name} továbbadja a kapott ajándékot: egy előfizetést ajándékoz a közösségnek."
+    Paying Forward To: "{name} továbbadja a kapott ajándékot: egy előfizetést ajándékoz {recipient} felhasználónak."
   First Message: 'Első üzenet'
   Highlighted Message: 'Kiemelt üzenet'
   Redeemed Reward: 'Beváltotta: {reward}'
@@ -3802,6 +3861,33 @@ Twitch Chat:
   Color Changed: 'A neved színe mostantól: {color}.'
   Color Failed: 'Nem sikerült módosítani a neved színét: {error}'
   Characters Left: '{count} karakter maradt | {count} karakter maradt'
+  Chat Notices:
+    Followers Only: "Ez a csevegés csak követőknek szól. Kövesd a(z) {channel} csatornát a csevegéshez."
+    Followers Only Followed: "Legalább {duration} óta követned kell a(z) {channel} csatornát, hogy itt csevegj."
+    Subscribers Only: "Ez a csevegés csak előfizetőknek szól. Fizess elő a(z) {channel} csatornára a csevegéshez."
+    Emote Only: "Ez a csevegés csak hangulatjel módban van, így az üzeneteid csak hangulatjeleket tartalmazhatnak."
+    Slow Mode: "Ez a csevegés lassú módban van. A következő üzenetedet {duration} múlva küldheted el."
+    Unique Only: "Ez a csevegés csak egyedi üzeneteket enged, és a tiédet már korábban elküldted."
+    Duplicate: "Az üzeneted nem lett elküldve, mert megegyezik azzal, amelyet kevesebb mint 30 másodperce küldtél."
+    Rate Limited: "Az üzeneted nem lett elküldve, mert túl gyorsan küldesz üzeneteket."
+    Timed Out: "Az ideiglenes kitiltásodból még {duration} van hátra."
+    Banned: "Ki vagy tiltva a(z) {channel} csatorna csevegéséből."
+    Channel Suspended: "Ez a csatorna nem létezik, vagy fel van függesztve."
+    Verified Email: "Ehhez a csevegéshez megerősített e-mail-cím szükséges. A sajátodat a Twitch biztonsági beállításaiban erősítheted meg."
+    Verified Phone: "Ehhez a csevegéshez megerősített telefonszám szükséges. A sajátodat a Twitch biztonsági beállításaiban erősítheted meg."
+    Held: "A moderátorok átnézik az üzenetedet, ezért még nem lett elküldve."
+    Rejected: "Az üzeneted nem lett elküldve a csatorna moderálási beállításai miatt."
+    Not In Good Standing: "Az üzeneted nem lett elküldve, mert a fiókod nincs jó állásban ezen a csatornán."
+    No Permission: "Nincs jogosultságod ehhez."
+    Bad Characters: "Az üzeneted nem lett elküldve, mert olyan karaktereket tartalmaz, amelyeket a Twitch nem tud feldolgozni."
+    Unknown Command: "A Twitch nem ismeri ezt a parancsot."
+  Translate Your Messages: "Saját üzenetek fordítása"
+  Stop Translating Your Messages: "Saját üzenetek fordításának leállítása"
+  Translate Into: "Célnyelv"
+  Sends As: "Elküldendő szöveg:"
+  Translation Preview Hint: "Üzenetei ezen a nyelven lesznek elküldve."
+  Translation Failed: "Az üzenet nem lett elküldve, mert nem sikerült lefordítani: {error}"
+  Translation Preview Hint YouTube: "A Küldés lefordítja az üzenetét a YouTube-bal, és itt megjeleníti. Az elküldéshez nyomja meg újra a Küldés gombot."
 Emote Picker:
   Emotes: Emote-ok
   Search Emotes: Emote-ok keresése

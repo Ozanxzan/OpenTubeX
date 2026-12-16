@@ -121,6 +121,7 @@
             :data-list-properties="activeDataListProperties"
             :style="{ '--visible-search-suggestions': visibleSearchSuggestions }"
             show-data-when-empty
+            :preview-has-actions="!!linkPreview?.videoIds"
             :value="currentSearchText"
             @input="getSearchSuggestionsDebounce"
             @focus="getSearchSuggestionsDebounce(currentSearchText)"
@@ -148,7 +149,51 @@
               v-if="linkPreview"
               #preview
             >
+              <div
+                v-if="linkPreview.videoIds"
+                class="linkBatch"
+              >
+                <span class="linkPreview">
+                  <span
+                    v-if="linkBatchThumbnails.length > 0"
+                    class="linkBatchThumbnails"
+                  >
+                    <img
+                      v-for="thumbnail in linkBatchThumbnails"
+                      :key="thumbnail"
+                      class="linkBatchThumbnail"
+                      :src="thumbnail"
+                      alt=""
+                    >
+                  </span>
+                  <span
+                    class="linkPreviewTitle"
+                    aria-live="polite"
+                  >{{ linkBatchLabel }}</span>
+                </span>
+                <span
+                  class="linkBatchActions"
+                  role="group"
+                  :aria-label="linkBatchLabel"
+                >
+                  <button
+                    v-for="action in linkBatchActions"
+                    :key="action.id"
+                    type="button"
+                    class="linkBatchAction"
+                    @click="runLinkBatchAction(action.id)"
+                  >
+                    <FtIcon
+                      class="linkBatchActionIcon"
+                      :icon="action.icon"
+                      aria-hidden="true"
+                    />
+                    <span class="linkBatchActionLabel">{{ action.label }}</span>
+                  </button>
+                </span>
+              </div>
               <a
+                v-else
                 class="linkPreview"
                 :href="getSearchResultHref(linkPreview.queryText)"
               >
@@ -396,36 +441,58 @@ function measureHeader() {
     return
   }
   const headerStyle = getComputedStyle(header.value.firstElementChild)
-  const measureActions = (element, outerMargin, excludeShortcuts = false) => {
-    const children = [...element.children].filter(child =>
-      !child.classList.contains('navSearchButton') &&
-      (!excludeShortcuts || !child.matches('.downloadsButton, .settingsButton')) &&
-      child.getBoundingClientRect().width > 0)
+  const headerPaddingStart = parseFloat(headerStyle.paddingInlineStart) || 12
+  const measureGroup = (element, outerMargin, splitShortcuts = false) => {
     const style = getComputedStyle(element)
-    return children.reduce((total, child) => {
+    const gap = parseFloat(style.columnGap) || 0
+    const chrome = (parseFloat(style.paddingInlineStart) || 0) +
+      (parseFloat(style.paddingInlineEnd) || 0) +
+      (parseFloat(style[outerMargin]) || 0) +
+      headerPaddingStart
+    let total = 0
+    let count = 0
+    let withoutShortcutsTotal = 0
+    let withoutShortcutsCount = 0
+    for (const child of element.children) {
+      if (child.classList.contains('navSearchButton')) continue
+      const childWidth = child.getBoundingClientRect().width
+      if (!(childWidth > 0)) continue
       const childStyle = getComputedStyle(child)
-      return total + child.getBoundingClientRect().width +
-        (parseFloat(childStyle.marginInlineStart) || 0) + (parseFloat(childStyle.marginInlineEnd) || 0)
-    }, 0) + Math.max(0, children.length - 1) * (parseFloat(style.columnGap) || 0) +
-      (parseFloat(style.paddingInlineStart) || 0) + (parseFloat(style.paddingInlineEnd) || 0) +
-      (parseFloat(style[outerMargin]) || 0) + (parseFloat(headerStyle.paddingInlineStart) || 12)
+      const itemSize = childWidth +
+        (parseFloat(childStyle.marginInlineStart) || 0) +
+        (parseFloat(childStyle.marginInlineEnd) || 0)
+      total += itemSize
+      count++
+      if (splitShortcuts && !child.matches('.downloadsButton, .settingsButton')) {
+        withoutShortcutsTotal += itemSize
+        withoutShortcutsCount++
+      }
+    }
+    const all = total + Math.max(0, count - 1) * gap + chrome
+    if (!splitShortcuts) return all
+    return {
+      all,
+      withoutShortcuts: withoutShortcutsTotal + Math.max(0, withoutShortcutsCount - 1) * gap + chrome
+    }
   }
   const text = navigationActions.value.querySelector('.logoText')
   const textStyle = text && getComputedStyle(text)
   const logoText = textStyle ? parseFloat(textStyle.inlineSize) + parseFloat(textStyle.marginInlineStart) : 0
-  const navigationWidth = measureActions(navigationActions.value, 'marginInlineStart')
+  const navigationWidth = /** @type {number} */ (measureGroup(navigationActions.value, 'marginInlineStart'))
   const navigationSpace = navigationWidth -
     (text?.getBoundingClientRect().width > 0 ? logoText : 0)
   const sectionGap = parseFloat(headerStyle.columnGap) || 0
+  const { all: actionsWidth, withoutShortcuts: actionsWithoutShortcuts } =
+    /** @type {{ all: number, withoutShortcuts: number }} */ (measureGroup(headerActions.value, 'marginInlineEnd', true))
   headerMetrics.value = {
     width,
     navigation: navigationSpace,
-    actions: measureActions(headerActions.value, 'marginInlineEnd'),
+    actions: actionsWidth,
     logoText,
     // Reserve a 48px touch target plus the 4px gap for search and each shortcut.
     // Budget phone shortcuts against the icon so hiding the name cannot make
     // shortcuts appear again and repeatedly toggle the layout.
-    shortcutSpace: width - (phoneLayout.value ? navigationSpace : navigationWidth) - sectionGap - measureActions(headerActions.value, 'marginInlineEnd', true) -
+    shortcutSpace: width - (phoneLayout.value ? navigationSpace : navigationWidth) - sectionGap - actionsWithoutShortcuts -
       (hideSearchBar.value ? 0 : 52)
   }
 }
@@ -454,13 +521,32 @@ const navigationHistoryDropdownOptions = computed(() => {
 const searchSuggestionsDataList = shallowRef([])
 // Shows which video or channel a link or handle opens before it is submitted. It
 // belongs to the search suggestions, as both request data for text that was not submitted.
-/** @type {import('vue').ShallowRef<{ queryText: string, videoId?: string, avatar?: string | null, title?: string, details?: string } | null>} */
+// Text with links to several videos shows them together with actions for all of them.
+/** @type {import('vue').ShallowRef<{ queryText: string, videoId?: string, videoIds?: string[], avatar?: string | null, title?: string, details?: string } | null>} */
 const linkPreview = shallowRef(null)
 // Video thumbnails follow the thumbnail settings, which can change while a preview is loaded.
 const linkPreviewThumbnail = computed(() => {
   if (!linkPreview.value) return null
   return linkPreview.value.videoId ? getNotificationThumbnailUrl(linkPreview.value.videoId) : linkPreview.value.avatar
 })
+const linkBatchLabel = computed(() => {
+  const count = linkPreview.value?.videoIds?.length ?? 0
+  return t('Global.Counts.Video Count', { count }, count)
+})
+// The thumbnails load from the video host, like the preview of one link, which
+// only shows with search suggestions.
+const linkBatchThumbnails = computed(() => {
+  if (!enableSearchSuggestions.value) return []
+  return linkPreview.value?.videoIds?.slice(0, 3).map(getNotificationThumbnailUrl).filter(Boolean) ?? []
+})
+// The web build opens tabs in the browser, whose popup blocker stops all but the first.
+const linkBatchActions = computed(() => [
+  { id: 'queue', label: t('Video.Add to Queue'), icon: ['fas', 'add-to-queue'] },
+  { id: 'playlist', label: t('User Playlists.Add to Playlist'), icon: ['fas', 'playlist-add'] },
+  ...process.env.IS_NATIVE && store.getters.getTabsEnabled
+    ? [{ id: 'tabs', label: t('Search Bar.Open in New Tabs'), icon: ['fas', 'arrow-up-right-from-square'] }]
+    : []
+])
 /** The text whose preview is shown or loading. */
 let linkPreviewQuery = null
 let linkPreviewController = null
@@ -1034,10 +1120,18 @@ function isPlainSearchText(queryText) {
 }
 
 /**
+ * @param {string} text
+ */
+function containsWebLink(text) {
+  return /https?:\/\/\S/i.test(text)
+}
+
+/**
+ * Whether the text may link to several videos, such as links copied from a chat.
  * @param {string} queryText trimmed text
  */
-function isWebLink(queryText) {
-  return /^https?:\/\/\S/i.test(queryText)
+function mayContainLinkBatch(queryText) {
+  return (queryText.match(/https?:\/\/\S/gi)?.length ?? 0) >= 2
 }
 
 // Links are resolved only for the rows FtInput renders, as the complete search
@@ -1224,8 +1318,8 @@ function getSearchSuggestionsDebounce(query) {
   cancelSearchSuggestions()
   completedSuggestionQuery = null
   lastSuggestionQuery.value = query
-  // Suggestions for a link are never useful, and would send it to the suggestion service.
-  if (!enableSearchSuggestions.value || query.trim() === '' || isWebLink(query.trim())) {
+  // Suggestions for links are never useful, and would send them to the suggestion service.
+  if (!enableSearchSuggestions.value || query.trim() === '' || containsWebLink(query)) {
     searchSuggestionsDataList.value = []
     return
   }
@@ -1289,7 +1383,8 @@ function updateLinkPreview(query) {
   if (queryText === linkPreviewQuery) return
 
   resetLinkPreview()
-  if (!enableSearchSuggestions.value || isPlainSearchText(queryText)) return
+  // Unlike the preview of one link, the actions for several make no requests until chosen.
+  if (isPlainSearchText(queryText) || (!enableSearchSuggestions.value && !mayContainLinkBatch(queryText))) return
 
   const controller = new AbortController()
   linkPreviewQuery = queryText
@@ -1331,6 +1426,17 @@ async function loadLinkPreview(queryText, signal) {
   await new Promise(resolve => setTimeout(resolve, 250))
   if (signal.aborted) return
 
+  if (mayContainLinkBatch(queryText)) {
+    const { extractLinkedVideoIds } = await import('../../helpers/videoLinks')
+    if (signal.aborted) return
+    const videoIds = extractLinkedVideoIds(queryText)
+    if (videoIds.length >= 2) {
+      linkPreview.value = { queryText, videoIds }
+      return
+    }
+    if (!enableSearchSuggestions.value) return
+  }
+
   let result
   try {
     result = await store.dispatch('getYoutubeUrlInfo', queryText)
@@ -1367,6 +1473,23 @@ async function loadVideoLinkPreview(queryText, videoId, signal) {
     linkPreviewQuery = null
     linkPreview.value = null
     throw error
+  }
+}
+
+/**
+ * @param {'queue' | 'playlist' | 'tabs'} action
+ */
+async function runLinkBatchAction(action) {
+  const videoIds = linkPreview.value?.videoIds
+  if (!videoIds) return
+  searchInput.value?.blur()
+  if (phoneLayout.value) showSearchContainer.value = false
+  const { addLinkedVideosToPlaylist, addLinkedVideosToQueue, openLinkedVideosInTabs } = await import('../../helpers/videoLinkBatch')
+  const run = { queue: addLinkedVideosToQueue, playlist: addLinkedVideosToPlaylist, tabs: openLinkedVideosInTabs }[action]
+  try {
+    await run(videoIds)
+  } catch (error) {
+    console.error('Unable to use the pasted links', error)
   }
 }
 
@@ -1421,7 +1544,7 @@ async function loadChannelLinkPreview(queryText, { channelId, url }, signal) {
     throw error
   }
   if (channel === null) {
-    // Resolving a handle also fails like this without a connection, so focusing the search again retries.
+    // Focusing the search again retries.
     if (!signal.aborted) linkPreviewQuery = null
     return
   }

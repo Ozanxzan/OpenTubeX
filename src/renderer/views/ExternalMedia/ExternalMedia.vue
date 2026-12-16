@@ -78,6 +78,7 @@
         <FtCard
           v-if="loading && chatAvailable && chatOpen"
           class="watchVideoSideBar externalMediaChatSkeleton"
+          :style="twitchChatSize ? { blockSize: `${twitchChatSize}px` } : null"
           aria-hidden="true"
         >
           <div class="externalMediaChatSkeletonTitle ft-shimmer" />
@@ -272,11 +273,54 @@
                     class="statIcon"
                     aria-hidden="true"
                   />{{ formattedViewCount }}</span>
-                  <span v-if="concurrentViewCount !== null"><FtIcon
+                  <!-- Like on Twitch, the viewers of a stream with other channels count them all, and list each one's
+                       on hover or when pressed -->
+                  <button
+                    v-if="concurrentViewCount !== null && streamCollaborators.length > 0"
+                    ref="streamTogetherTrigger"
+                    type="button"
+                    class="streamTogetherViewers"
+                  >
+                    <FtIcon
+                      :icon="['fas', 'users']"
+                      class="statIcon"
+                      aria-hidden="true"
+                    />{{ t('Global.Counts.Watching Count', { count: formattedConcurrentViewCount }, concurrentViewCount) }}<FtIcon
+                      :icon="['fas', 'angle-down']"
+                      class="streamTogetherViewersChevron"
+                      aria-hidden="true"
+                    />
+                  </button>
+                  <span v-else-if="concurrentViewCount !== null"><FtIcon
                     :icon="['fas', 'users']"
                     class="statIcon"
                     aria-hidden="true"
                   />{{ t('Global.Counts.Watching Count', { count: formattedConcurrentViewCount }, concurrentViewCount) }}</span>
+                  <!-- With hidden view counts, the label lists the channels instead -->
+                  <button
+                    v-if="streamCollaborators.length > 0 && concurrentViewCount === null"
+                    ref="streamTogetherTrigger"
+                    type="button"
+                    class="streamTogetherLabel streamTogetherViewers"
+                  >
+                    <FtIcon
+                      :icon="['fas', 'tower-broadcast']"
+                      class="statIcon"
+                      aria-hidden="true"
+                    />{{ t('Video.Stream Together.Title') }}<FtIcon
+                      :icon="['fas', 'angle-down']"
+                      class="streamTogetherViewersChevron"
+                      aria-hidden="true"
+                    />
+                  </button>
+                  <span
+                    v-else-if="streamCollaborators.length > 0"
+                    class="streamTogetherLabel"
+                  ><FtIcon
+                    :icon="['fas', 'tower-broadcast']"
+                    class="statIcon"
+                    aria-hidden="true"
+                  />{{ t('Video.Stream Together.Title') }}</span>
                   <span
                     v-if="liveCategory"
                     class="liveCategory"
@@ -330,21 +374,30 @@
               >
                 <!-- Channels of the platforms the user uses open in the app. The name is the link's tab stop,
                      so the avatar only shows beside it. -->
-                <component
-                  :is="creatorLinkTag"
+                <!-- Like on Twitch, the avatar of a live channel says so -->
+                <span
                   v-if="creatorAvatarUrl && creatorName"
-                  class="externalMediaCreatorAvatarLink"
-                  tabindex="-1"
-                  aria-hidden="true"
-                  v-bind="creatorLinkAttributes"
+                  class="externalMediaCreatorAvatarFrame"
                 >
-                  <FtRetryImage
-                    :fallback-icon="['fas', 'circle-user']"
-                    :src="creatorAvatarUrl"
-                    class="externalMediaCreatorAvatar"
-                    alt=""
-                  />
-                </component>
+                  <component
+                    :is="creatorLinkTag"
+                    class="externalMediaCreatorAvatarLink"
+                    tabindex="-1"
+                    aria-hidden="true"
+                    v-bind="creatorLinkAttributes"
+                  >
+                    <FtRetryImage
+                      :fallback-icon="['fas', 'circle-user']"
+                      :src="creatorAvatarUrl"
+                      class="externalMediaCreatorAvatar"
+                      alt=""
+                    />
+                  </component>
+                  <span
+                    v-if="isLiveNow"
+                    class="externalMediaLiveBadge"
+                  >{{ t('Video.Live') }}</span>
+                </span>
                 <div>
                   <component
                     :is="creatorLinkTag"
@@ -355,6 +408,28 @@
                   >
                     {{ creatorName }}
                   </component>
+                  <!-- Like on Twitch, the channels it streams with open their cards -->
+                  <p
+                    v-if="streamCollaborators.length > 0"
+                    class="externalMediaLiveWith"
+                  >
+                    <span class="externalMediaLiveWithLabel">{{ t('Video.Stream Together.Live With') }}</span>
+                    <button
+                      v-for="collaborator in streamCollaborators"
+                      :key="collaborator.id"
+                      type="button"
+                      class="externalMediaLiveWithChannel"
+                      @click="openStreamCollaborator(collaborator, $event)"
+                    >
+                      <FtRetryImage
+                        :fallback-icon="['fas', 'circle-user']"
+                        :src="collaborator.avatar ?? ''"
+                        class="externalMediaLiveWithAvatar"
+                        alt=""
+                      />
+                      <bdi>{{ collaborator.name }}</bdi>
+                    </button>
+                  </p>
                   <PlatformFollowButton
                     v-if="followableCreatorChannel"
                     :platform="followableCreatorChannel.platform"
@@ -558,6 +633,7 @@
           >
             <TwitchChat
               v-if="chatAvailable && chatOpen"
+              ref="twitchChat"
               :key="`${twitchChatTarget.type}:${twitchChatTarget.id}`"
               class="watchVideoSideBar phoneLiveChat"
               :target="twitchChatTarget"
@@ -589,6 +665,13 @@
         </aside>
       </div>
     </template>
+    <FtStreamTogetherPopover
+      v-if="streamCollaborators.length > 0"
+      :target="streamTogetherTrigger"
+      :channels="streamTogetherRows"
+      platform="twitch"
+      :summary="streamTogetherSummary"
+    />
     <WatchVideoDownloadPrompt
       v-if="enableDownloads && showDownloadPrompt"
       :key="mediaUrl"
@@ -617,6 +700,7 @@ import FtIconButton from '../../components/FtIconButton/FtIconButton.vue'
 import FtAddToPlaylistDropdown from '../../components/FtAddToPlaylistDropdown/FtAddToPlaylistDropdown.vue'
 import FtLoader from '../../components/FtLoader/FtLoader.vue'
 import FtRetryImage from '../../components/FtRetryImage.vue'
+import FtStreamTogetherPopover from '../../components/FtStreamTogetherPopover/FtStreamTogetherPopover.vue'
 import FtShareButton from '../../components/FtShareButton/FtShareButton.vue'
 import FtShakaVideoPlayer from '../../components/FtShakaVideoPlayer/FtShakaVideoPlayer.vue'
 import WatchVideoDescription from '../../components/WatchVideoDescription/WatchVideoDescription.vue'
@@ -635,7 +719,8 @@ import FtPhonePanel from '../../components/FtPhonePanel/FtPhonePanel.vue'
 import TwitchChat from './TwitchChat.vue'
 import PlatformFollowButton from '../../components/PlatformFollowButton/PlatformFollowButton.vue'
 import WatchChannelSettingsButton from '../../components/WatchChannelSettingsButton/WatchChannelSettingsButton.vue'
-import { getTwitchChatTarget } from '../../../twitchUrls'
+import { getTwitchChatTarget, parseTwitchChannelLogin } from '../../../twitchUrls'
+import { getStreamTogetherRows } from '../../helpers/streamTogether'
 import { addAppExitTask, removeAppExitTask, trackAppExitWrite } from '../../helpers/appExit.js'
 import { isAppInBackground } from '../../helpers/appVisibility.js'
 import { markFeedItemNotificationsRead } from '../../helpers/notificationHistory'
@@ -647,6 +732,7 @@ import { createWatchLayoutAnimator, isTheatreLayoutAvailable } from '../../helpe
 import { useRootClass } from '../../helpers/rootClasses'
 import { getPreferredCaption } from '../../../captionLanguages'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
+import { usePanelSize } from '../../composables/usePanelSize'
 import { hasConfiguredRestrictedPlaybackAuthentication } from '../../helpers/restricted-playback'
 import { usesYtDlpCookiesFor } from '../../../ytDlpCookieUses'
 import { buildChaptersVttFile, formatDurationAsTimestamp, formatViewCount, getRelativeTimeFromDate, openInExternalPlayer as openInExternalPlayerHelper, showToast } from '../../helpers/utils'
@@ -694,6 +780,8 @@ import { leaveTvPlayback } from '../../helpers/tvPlayback'
 const route = useRoute()
 const router = useRouter()
 const { t, locale } = useI18n()
+// The chat skeleton takes the height the chat was resized to.
+const twitchChatSize = usePanelSize('opentubex-twitch-chat-panel-height')
 const relativeTimeNow = useRelativeTimeClock()
 const setTabTitle = useTabTitle()
 const setTabAvatar = useTabAvatar()
@@ -1290,13 +1378,57 @@ watch(() => [historyEntry.value?.title, info.value?.title], ([savedTitle, title]
   if (!historyAdded || !savesHistory.value || !title || savedTitle === undefined || savedTitle === title) return
   trackAppExitWrite(store.dispatch('updateSubscriptionHistory', { metadata: [{ videoId: historyEntry.value.videoId, title }] }))
 })
+/** The other channels the Twitch stream streams together with */
+const streamCollaborators = computed(() => liveStreamInfo.value?.collaborators ?? [])
+const streamTogetherTrigger = useTemplateRef('streamTogetherTrigger')
 const concurrentViewCount = computed(() => {
   if (store.getters.getHideVideoViews) return null
+  // Like on Twitch, the viewers of all the channels that stream together
+  if (streamCollaborators.value.length > 0 && Number.isFinite(liveStreamInfo.value.collaborationViewerCount)) {
+    return liveStreamInfo.value.collaborationViewerCount
+  }
   return metadata.value.concurrentViewCount ??
     liveStreamInfo.value?.viewerCount ??
     (twitchLiveLogin.value !== null && Number.isFinite(info.value?.viewCount) ? info.value.viewCount : null)
 })
 const formattedConcurrentViewCount = computed(() => new Intl.NumberFormat(locale.value).format(concurrentViewCount.value ?? 0))
+const streamTogetherRows = computed(() => getStreamTogetherRows(
+  {
+    id: liveStreamInfo.value?.channelId ?? '',
+    name: creatorName.value,
+    avatar: creatorAvatarUrl.value,
+    viewerCount: liveStreamInfo.value?.viewerCount
+  },
+  streamCollaborators.value,
+  store.getters.getHideVideoViews
+    ? null
+    : count => t('Global.Counts.Watching Count', { count: new Intl.NumberFormat(locale.value).format(count) }, count)
+))
+const streamTogetherSummary = computed(() => {
+  // Only a total of all the channels, not the fallback to this channel's viewers
+  const count = liveStreamInfo.value?.collaborationViewerCount
+  if (store.getters.getHideVideoViews || !Number.isFinite(count)) return ''
+  return t('Video.Stream Together.Total Viewers', { count: new Intl.NumberFormat(locale.value).format(count) }, count)
+})
+const twitchChat = useTemplateRef('twitchChat')
+
+/**
+ * Opens the card of a channel the stream streams together with in the chat,
+ * like the cards of the chat's viewers, or the channel's page without the chat.
+ * @param {import('../../../platforms/types').PlatformCollaborator} collaborator
+ * @param {MouseEvent} event
+ */
+async function openStreamCollaborator(collaborator, event) {
+  const opener = /** @type {HTMLElement} */ (event.currentTarget)
+  const login = parseTwitchChannelLogin(collaborator.url)
+  if (!login || !chatAvailable.value) {
+    router.push(getPlatformChannelRoute('twitch', collaborator.id))
+    return
+  }
+  if (!chatShown.value) toggleChat()
+  await nextTick()
+  twitchChat.value?.openUser({ login, name: collaborator.name, color: '' }, opener)
+}
 const liveCategory = twitchLive.category
 function parseYtDlpDate(value) {
   if (typeof value !== 'string' || !/^\d{8}$/.test(value)) return ''
@@ -1333,9 +1465,11 @@ const publishedDateLabel = computed(() => {
     ? t('Video.Streamed on')
     : t('Video.Published on')
 })
+const isLiveNow = computed(() => info.value?.liveStatus === 'is_live')
 const statusBadges = computed(() => {
   const badges = []
-  if (info.value?.liveStatus === 'is_live') badges.push(t('Video.Live Now'))
+  // The avatar says so where it shows
+  if (info.value?.liveStatus === 'is_live' && !(creatorAvatarUrl.value && creatorName.value)) badges.push(t('Video.Live Now'))
   if (info.value?.liveStatus === 'is_upcoming') badges.push(t('Video.Upcoming'))
   if (metadata.value.availability === 'unlisted') badges.push(t('Video.Unlisted'))
   if (metadata.value.ageLimit > 0) badges.push(t('Video.Age Restricted Badge'))

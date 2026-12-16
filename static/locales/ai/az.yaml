@@ -62,6 +62,7 @@ Unload Multiple Tabs Confirmation:
   Unload Tabs: "{count} vərəqi yaddaşdan çıxar"
 Tabs Unloaded To Free Memory: Yaddaşı boşaltmaq üçün son vaxtlar istifadə etmədiyiniz {count} vərəq yaddaşdan çıxarıldı | Yaddaşı boşaltmaq üçün son vaxtlar istifadə etmədiyiniz {count} vərəq yaddaşdan çıxarıldı
 Resize Tab Bar: Vərəq panelinin ölçüsünü dəyiş
+Resize Panel: Panelin ölçüsünü dəyiş
 Find in page: Səhifədə tap
 Previous match: Əvvəlki uyğunluq
 Next match: Növbəti uyğunluq
@@ -329,7 +330,6 @@ Subscriptions:
     Platform Description: Abunəliklərinizin Platformalar tabında yükləmələrini görmək üçün {platform} platformasındakı kanalları izləyin. Kanalları axtarışla tapın və ya səhifələrinin ünvanı ilə əlavə edin. Onların mediası yt-dlp ilə oynadılır.
     Add Channel: Kanal əlavə et
     Search Or Paste Channel: Axtarın və ya kanal ünvanını yapışdırın
-    Invalid Channel: Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion və ya media.ccc.de platformasında kanal səhifəsinin ünvanını daxil edin.
     Channel Not Found: Bu ünvanda kanal yoxdur.
     Channel Already Followed: Bu kanalı artıq izləyirsiniz.
     Channel Could Not Be Loaded: Kanal yüklənə bilmədi.
@@ -352,9 +352,19 @@ Channels:
   Last Upload: Son yükləmə {time}
   Inactive Channels: Qeyri-fəal kanallar
   Inactive Notification: Abunə olduğunuz 1 kanal {period} ərzində heç nə yükləməyib | Abunə olduğunuz {count} kanal {period} ərzində heç nə yükləməyib
+  Last Upload Unknown: Son yükləmə naməlum
+  Refresh Failed: Yeniləmə alınmadı
+  List View: Siyahı görünüşü
+  Grid View: Şəbəkə görünüşü
+  Channel Column: Kanal
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: 1 kanaldan abunəlik ləğv edilsin? | {count} kanaldan abunəlik ləğv edilsin?
+  Selected Channels Hidden: Onlardan 1 kanal cari axtarış, filtr və ya qrupla göstərilmir. | Onlardan {count} kanal cari axtarış, filtr və ya qrupla göstərilmir.
+  Unsubscribed From Channels: 1 kanaldan abunəlik ləğv edildi | {count} kanaldan abunəlik ləğv edildi
   Sort By:
     Last Upload Newest: Son yükləmə (Ən yeni)
     Last Upload Oldest: Son yükləmə (Ən köhnə)
+    Recently Added: Son əlavə edilənlər
 Trending:
   Music: Musiqi
   Load Error: Trend məzmununu yükləmək mümkün olmadı.
@@ -509,7 +519,8 @@ Settings:
     Keep Playlists: "Pleylistləri saxla"
     Remove Playlists: "Bu cihazdan sil"
     Keep Playlists Failed: "Pleylistləri saxlamaq mümkün olmadı: {error}"
-    Rate Videos: "Videoları və paylaşımları bəyənmək və bəyənməmək"
+    Show Ratings From YouTube: "YouTube-dakı bəyənmə və bəyənməmələrinizi göstərmək"
+    Ratings Notice: "Söndürüldükdə yalnız OpenTubeX-də etdiyiniz bəyənmə və bəyənməmələr göstərilir, digər YouTube tətbiqlərindəkilər yox."
     Sync Now: "İndi sinxronlaşdır"
     Synced: "YouTube ilə sinxronlaşdırıldı"
     Sync Failed: "YouTube ilə sinxronlaşdırmaq mümkün olmadı: {error}"
@@ -577,13 +588,13 @@ Settings:
     Profile Selector Touch Hint: Profilləri dəyişmək üçün profil nişanına basıb saxlaya da bilərsiniz
     Profile Selector Remote Hint: Profilləri dəyişmək üçün profil nişanını basıb saxlaya da bilərsiniz
   Categories:
-    General Description: Dil, başlanğıc, tablar və tərcümə
+    General Description: Başlanğıc, tablar, bildirişlər və dil
     Appearance: Görünüş
     Appearance Description: Tema, tərtibat, naviqasiya və video siyahıları
     Content appearance: Video siyahıları və miniatürlər
     Layout: Düzülüş
-    Playback Description: "Keyfiyyət, buferləmə, oynadıcı idarəetmələri, titrlər və kanal üzrə ayarlar"
-    Subscriptions Description: Lent yeniləməsi, yeni video bildirişləri və RSS lentləri
+    Playback Description: "Keyfiyyət, buferləmə, idarəetmələr, jestlər, baxış rejimləri və titrlər"
+    Subscriptions Description: Lent yeniləməsi, digər platformalar, RSS lentləri və kanal üzrə ayarlar
     Downloads Description: Endirmə qovluğu, şablonlar, avtomatik endirmələr və miniatürlər
     Focus: Fokus
     Focus Description: Gizlədilmiş məzmun, baxış limitləri, xatırlatmalar və valideyn nəzarəti
@@ -598,7 +609,11 @@ Settings:
     Advanced Description: "Backend-lər, xarici alətlər, proksi və diaqnostika"
     Alternative providers: Video və metaməlumat təminatçıları
     Providers: Provayderlər
-    System: Sistem
+    Troubleshooting: Problemlərin həlli
+    Behavior: Davranış
+    Controls: İdarəetmə
+    Viewing: Baxış
+    Feeds: Lentlər
   Highlight Changed Settings: İlkin dəyərlərindən dəyişdirilmiş tənzimləmələri vurğula
   Reset Setting to Default: Bu tənzimləməni ilkin dəyərinə qaytar
   Performance Impact:
@@ -740,6 +755,15 @@ Settings:
       Choose Language: Dil seçin
       Description: Tətbiq dilindəki mətnlər artıq istisna edilib. Oxuya bildiyiniz digər dilləri əlavə edin. Tərcümə edilməmiş video mətni və avtomatik dublyaj da bu siyahıdan istifadə edir.
       Remove Language: '{language} dilindəki mətnləri yenidən tərcümə et'
+      Enable Live Chat Translations: "Canlı söhbət tərcümələrini aktivləşdir"
+      Auto-translate Live Chat: "Canlı söhbəti avtomatik tərcümə et"
+      Translation Service: "Tərcümə xidməti"
+      YouTube: "YouTube"
+      On This Device: "Bu cihazda"
+      Device Description: "Mətni heç yerə göndərmədən, Mozilla-nın dil modelləri ilə tərcümə edir. Hər dilin modeli həmin dili ilk dəfə tərcümə etdiyiniz zaman {host} ünvanından endirilir."
+      Language Models: "Endirilmiş dil modelləri"
+      No Language Models: "Hələ yoxdur"
+      Delete Language Model: "{source} → {target} dil modelini sil"
     Avoid translation:
       Avoid translation: Tərcümə edilməmiş video mətninə üstünlük ver
       Disabled: Qapalı
@@ -803,10 +827,13 @@ Settings:
     Ignore System Haptics Setting: Sistemin haptik ayarına məhəl qoyma
     Share Menu Playlist: Paylaşılan videolar üçün pleylist
     Sections:
-      Startup and Tabs: Başlanğıc və vərəqlər
       Language and Region: Dil və bölgə
       System: Sistem
       Browsing: Gəzinti
+      Startup: Başlanğıc
+      System Notifications: Sistem bildirişləri
+      In-App Notifications: Tətbiqdaxili bildirişlər
+      Notify About: Nə barədə bildiriş göndərilsin
     Content Language:
       Content Language: Məzmun dili
       App Language: Tətbiq dili
@@ -836,7 +863,6 @@ Settings:
       Interface: "İnterfeys"
       Side Bar and Header: "Yan panel və başlıq"
       Tabs: "Vərəqlər"
-      Player: "Oynadıcı"
       Scrolling: "Sürüşdürmə"
       Notifications: "Bildirişlər"
     Only Show Important Notifications: Yalnız vacib bildirişləri göstər
@@ -1270,6 +1296,10 @@ Settings:
     Video Quality: Video keyfiyyəti
     Subtitles Enabled: Titrlər aktivdir
     Volume: Səs səviyyəsi
+    Sections:
+      Playback Per Channel: Kanal üzrə oxutma
+      Feeds Per Channel: Kanal üzrə lentlər
+      Feeds Per Channel Description: Abunə olduğunuz hər kanal üçün onun hansı yükləmələrinin lentlərinizdə görünəcəyini və hansıları barədə bildiriş alacağınızı seçin.
   Download Settings:
     Download Settings: Endirmələr
     Enable Downloads: Endirmələri aktivləşdir
@@ -1721,6 +1751,7 @@ Settings:
     Select Takeout data: "İdxal ediləcək məlumatları seçin"
     Import selected data: "Seçilmiş məlumatları idxal et"
     No supported Takeout data: "Bu ZIP faylında dəstəklənən YouTube məlumatı tapılmadı."
+    Unsupported ZIP compression: "Bu ZIP faylı OpenTubeX-in oxuya bilmədiyi sıxışdırma üsulundan istifadə edir. Orijinal faylı idxal edin və ya onu standart ZIP sıxışdırması ilə yenidən paketləyin."
     Data And Storage: Məlumat və yaddaş
     Profile Directory: Profil qovluğu
     Open Profile Directory: Profil qovluğunu aç
@@ -1996,7 +2027,7 @@ Settings:
     Unlocking: Kilid açılır…
   No Settings Found: Tənzimləmə tapılmadı
   Interface Customizer:
-    Customize Interface: "İnterfeysi fərdiləşdir"
+    Customize Player: "Oynadıcını fərdiləşdir"
     Preview: "Önizləmə"
     Desktop: "Masaüstü"
     Mobile: "Mobil"
@@ -2017,6 +2048,7 @@ Settings:
   Highlight Changed Settings Label: Dəyişdirilmiş
   Subscription Tabs:
     Title: "Abunəlik vərəqləri"
+    Customize: "Abunəlik vərəqlərini fərdiləşdir"
     Hint: "Abunəliklər səhifəsindəki vərəqlərin sırasını dəyişin. Gizlədilmiş vərəqlər yenidən göstərildikdə öz yerlərini saxlayır."
     Hidden: "(gizli)"
   Profile Setting: "Yalnız {profile} istifadə edir. Əvəzində ortaq dəyərdən istifadə etmək üçün seçin."
@@ -2038,7 +2070,6 @@ Settings:
   Advanced Options: "Qabaqcıl seçimlər"
   Related Settings: "Əlaqəli tənzimləmələr"
   Turn Off Elsewhere: "Bunu dəyişmək üçün {location} bölməsində «{setting}» ayarını söndürün."
-  Turn On Elsewhere: "Bunu dəyişmək üçün {location} bölməsində «{setting}» ayarını aktivləşdirin."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "reklam, sponsorlar, sponsoru keç, giriş, son hissə, özünü reklam"
@@ -2100,6 +2131,7 @@ Settings:
       Enable Sync: "digər cihazlar, telefon, kompüter"
     Data Settings:
       Export backup: "yeni cihaza köçür, məlumatları saxla, ehtiyat nüsxə"
+  Turn On Above: Bunu dəyişmək üçün yuxarıda «{setting}» ayarını aktivləşdirin.
 Tutorial:
   Skip: Ötür
   Next: Növbəti
@@ -2630,6 +2662,15 @@ Video:
   Hide Video: Videonu Gizlət
   Unhide Video: Videonu Göstər
   Up Next Filters Hide All: Filtrləriniz bütün tövsiyə olunan videoları gizlədir.
+  Stream Together:
+    Title: "Birgə yayım"
+    Live With: "Birgə canlı"
+    More Channels: "+{count}"
+    Total Viewers: "Cəmi 1 izləyici | Cəmi {count} izləyici"
+  Translate Chat Automatically: "Mesajları avtomatik tərcümə et"
+  Translate Chat Message: "Mesajı tərcümə et"
+  Show Original Chat Message: "Orijinal mesajı göstər"
+  Translating Chat Message: "Mesaj tərcümə edilir"
 Playlist:
   Jump to Current Video: "Cari videoya keç"
   Sort Loading Progress: "Çeşidləmək üçün videolar yüklənir: {loaded} / {total}"
@@ -2898,12 +2939,12 @@ Description:
   Music: Musiqi
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "Şərh ayarlarında cavab bildirişləri aktiv olduqca, burada yazdığınız şərhlər cavablar üçün avtomatik izlənir."
+    Watch Posted Comments: "Bildiriş ayarlarında cavab bildirişləri aktiv olduqca, burada yazdığınız şərhlər cavablar üçün avtomatik izlənir."
     Sync Subscriptions: "“Bütün Kanallar” bölməsini və YouTube abunəliklərinizi hər iki istiqamətdə sinxron saxlayır. YouTube-da abunəlikdən çıxmaq kanalı bütün profillərdən silir."
     Sync Playlists: "YouTube pleylistləriniz, “Sonra baxın” və “Bəyənilən videolar” “Pleylistləriniz” bölməsində görünür və burada onlara etdiyiniz dəyişikliklər YouTube-da da edilir. Onlar digər cihazlarınızla sinxronlaşdırılmır və bütün pleylistləri ixrac etdikdə və ya məlumatlarınızın ehtiyat nüsxəsini çıxardıqda daxil edilmir. Bunu söndürdükdə və ya çıxış etdikdə onları bu cihazda adi pleylistlər kimi saxlaya bilərsiniz. Hər iki halda onlar YouTube-da qalır."
     Add to YouTube Watch History: "Oxutduğunuz videoları YouTube baxış tarixçənizə əlavə edir ki, tövsiyələr onlardan öyrənsin, əgər tarixçə YouTube-da dayandırılmayıbsa."
     YouTube Watch History: "YouTube-un bu kanalla baxdığınız videoları bütün cihazlarda yadda saxlayıb-saxlamaması. Bunu söndürmək YouTube-da baxış tarixçəsini dayandırır."
-    Rate Videos: "Videolarda və paylaşımlarda bəyən və bəyənmə düymələrini göstərir. Qiymətləndirmənizi göstərmək üçün açdığınız hər video hesabınızla YouTube-da yoxlanılır, buna görə YouTube hansı videoları açdığınızı öyrənir, hətta onlar baxış tarixçənizə əlavə edilməsə belə. Paylaşımların qiymətləndirmələri yoxlanılmır, ona görə yalnız burada verdikləriniz göstərilir."
+    Show Ratings From YouTube: "Burada etdiyiniz bəyənmə və bəyənməmələr həmişə göstərilir. Bu, başqa yerlərdə videolarda, şərhlərdə və kanalın ən yeni paylaşımlarında etdiklərinizi də göstərir. Onları tapmaq üçün açdığınız videolar, şərhlər və paylaşımlar hesabınızla YouTube-da yoxlanılır, buna görə YouTube nə açdığınızı öyrənir, hətta baxış tarixçənizə əlavə edilməsə belə. Sorğulardakı səslər və köhnə paylaşımların bəyənmələri yoxlanıla bilməz."
     Play With Account: "YouTube-un daxil olmadan blokladığı videoları, məsələn yaş məhdudiyyətli olanları, dərhal hesabınızla yenidən sınayır. Bu zaman YouTube onları oynatdığınızı görür."
   General Settings:
     Translate Automatically: "Hər tərcümə YouTube-a göndərilən bir sorğudur. Avtomatik tərcümə daha çox sorğu göndərir və bu, YouTube-un bağlantınızdan gələn sorğuları müvəqqəti məhdudlaşdırması ehtimalını artırır."
@@ -3265,6 +3306,7 @@ Downloads:
     Moving Files: 'Fayllar köçürülür…'
     Saving: 'Endirmə qovluğuna saxlanılır…'
     Fixing File: 'Media faylı düzəldilir…'
+    Time Left: '{time} qalıb'
   Log:
     Show: 'yt-dlp jurnalını göstər'
     Title: 'yt-dlp jurnalı'
@@ -3421,6 +3463,10 @@ Search Bar:
   Use Suggestion: Təklifi istifadə et
   Video Link: "Video: {title}"
   Channel Link: "Kanal: {title}"
+  Open in New Tabs: Yeni tablarda aç
+  Videos Added to Queue: '{count} video növbəyə əlavə edildi | {count} video növbəyə əlavə edildi'
+  Videos Failed to Load: '{count} video yüklənə bilmədi və buraxıldı | {count} video yüklənə bilmədi və buraxıldı'
+  Opened Videos in Background Tabs: '{count} video arxa fon tabında açıldı | {count} video arxa fon tablarında açıldı'
 
 Native Permissions:
   Local Network Denied: "Yaxınlıqdakı cihazlara giriş icazəsi rədd edildi."
@@ -3505,6 +3551,8 @@ Subscription Groups:
   Show Channels in All: Kanalları Hamısı bölməsində göstər
   Show Channels in All Description: Deaktiv edildikdə, yalnız bu qrupda olan kanallar Hamısı abunəlik lentindən gizlədilir.
   All Hidden From All: Cari profildəki bütün kanallar Hamısı lentindən gizlədilib.
+  Ungrouped: Qrupsuz
+  No Ungrouped Channels: Cari profildəki hər kanal bir qrupdadır.
 Yattee Server:
   API Error (Click to copy): Yattee Server Xətası (Köçürmək üçün kliklə)
   Unsupported page: Bu səhifə Yattee serveri ilə əlçatan deyil. Onu yerli API ilə yükləmək üçün “{fallbackSetting}” seçimini aktiv edin.
@@ -3526,6 +3574,7 @@ Download for Apple Silicon: 'Apple silicon üçün endir'
 x64 Build on Windows on Arm: 'Arm prosessorlu Windows kompüterində x64 versiyasından istifadə edirsiniz, buna görə tətbiq daha yavaş işləyir. Əvəzində Arm64 versiyasını quraşdırın.'
 Download for Arm64: 'Arm64 üçün endir'
 Outdated WebView: 'Android System WebView {version} OpenTubeX üçün çox köhnədir, buna görə tətbiqin bəzi hissələri pozulmuş görünə və ya işləməyə bilər. Android System WebView-u {minimum} və ya daha yeni versiyaya yeniləyin, ya da Tərtibatçı seçimlərində daha yeni WebView tətbiqini seçin.'
+Update WebView: Yenilə
 Digital Wellbeing:
   Watch time limit almost reached: "Gündəlik baxış vaxtı limitinizə {duration} qalıb"
   Shorts limit almost reached: "Gündəlik Shorts limitinizə {duration} qalıb"
@@ -3640,6 +3689,11 @@ Incognito Tab: Gizli vərəq
 Text Translation:
   Translating, please wait: Tərcümə edilir, zəhmət olmasa gözləyin
   Translation failed: Tərcümə alınmadı
+  Downloading Language Model: "{source} → {target} dil modeli ({size}) {host} ünvanından endirilir"
+  Language Not Available On Device: "{language} dilindəki mətnlər bu cihazda tərcümə edilə bilməz"
+  Unknown Language: "Bu mətnin dili məlum deyil"
+  Already In Language: "Bu mesaj artıq {language} dilindədir"
+  Browser Not Allowed To Download: "Mozilla dil modellərini yalnız Firefox və Safari-də yükləməyə icazə verir. Cihazda tərcümə etmək üçün veb tətbiqi onlardan birində açın."
 Invidious:
   Errors:
     Not configured: Heç bir Invidious instansiyası quraşdırılmayıb. Ayarlar → Əlavə bölməsindən birini seçin.
@@ -3790,6 +3844,11 @@ Twitch Chat:
     Anonymous Gifter: 'Anonim izləyici'
     Timed Out: '{name} {duration} müddətinə susduruldu.'
     Banned: '{name} qadağan edildi.'
+    Gift Upgrade: "{name} {gifter} tərəfindən hədiyyə edilmiş abunəliyi davam etdirir."
+    Anonymous Gift Upgrade: "{name} anonim izləyici tərəfindən hədiyyə edilmiş abunəliyi davam etdirir."
+    Prime Upgrade: "{name} Prime abunəliyini Səviyyə {tier} abunəliyinə yüksəltdi."
+    Paying Forward: "{name} hədiyyə abunəliyi icmaya ötürür."
+    Paying Forward To: "{name} hədiyyə abunəliyi {recipient} adlı izləyiciyə ötürür."
   First Message: 'İlk mesaj'
   Highlighted Message: 'Seçilmiş mesaj'
   Redeemed Reward: 'Alındı: {reward}'
@@ -3810,6 +3869,33 @@ Twitch Chat:
   Color Changed: 'Adınızın rəngi indi {color}.'
   Color Failed: 'Adınızın rəngini dəyişmək mümkün olmadı: {error}'
   Characters Left: '{count} simvol qalıb | {count} simvol qalıb'
+  Chat Notices:
+    Followers Only: "Bu söhbət yalnız izləyənlər üçündür. Söhbət etmək üçün {channel} kanalını izlə."
+    Followers Only Followed: "Burada söhbət etmək üçün {channel} kanalını ən azı {duration} izləməlisən."
+    Subscribers Only: "Bu söhbət yalnız abunəçilər üçündür. Söhbət etmək üçün {channel} kanalına abunə ol."
+    Emote Only: "Bu söhbət yalnız emote rejimindədir, ona görə mesajlarında yalnız emote ola bilər."
+    Slow Mode: "Bu söhbət yavaş rejimdədir. Növbəti mesajını {duration} sonra göndərə bilərsən."
+    Unique Only: "Bu söhbət yalnız unikal mesajlara icazə verir, səninki isə əvvəl göndərilib."
+    Duplicate: "Mesajın göndərilmədi, çünki 30 saniyədən az əvvəl göndərdiyin mesajla eynidir."
+    Rate Limited: "Mesajın göndərilmədi, çünki mesajları çox tez göndərirsən."
+    Timed Out: "Daha {duration} müddətinə susdurulmusan."
+    Banned: "{channel} kanalının söhbətindən qadağan olunmusan."
+    Channel Suspended: "Bu kanal mövcud deyil və ya dayandırılıb."
+    Verified Email: "Bu söhbət təsdiqlənmiş e-poçt ünvanı tələb edir. Onu Twitch təhlükəsizlik ayarlarında təsdiqləyə bilərsən."
+    Verified Phone: "Bu söhbət təsdiqlənmiş telefon nömrəsi tələb edir. Onu Twitch təhlükəsizlik ayarlarında təsdiqləyə bilərsən."
+    Held: "Moderatorlar mesajını yoxlayır, ona görə o hələ göndərilməyib."
+    Rejected: "Kanalın moderasiya ayarlarına görə mesajın göndərilmədi."
+    Not In Good Standing: "Mesajın göndərilmədi, çünki hesabının bu kanalda vəziyyəti qənaətbəxş deyil."
+    No Permission: "Bunu etməyə icazən yoxdur."
+    Bad Characters: "Mesajın göndərilmədi, çünki Twitch-in emal edə bilmədiyi simvollar var."
+    Unknown Command: "Twitch bu əmri tanımır."
+  Translate Your Messages: "Mesajlarını tərcümə et"
+  Stop Translating Your Messages: "Mesajlarını tərcümə etməyi dayandır"
+  Translate Into: "Tərcümə dili"
+  Sends As: "Göndəriləcək:"
+  Translation Preview Hint: "Mesajların bu dildə göndərilir."
+  Translation Failed: "Mesajın göndərilmədi, çünki onu tərcümə etmək mümkün olmadı: {error}"
+  Translation Preview Hint YouTube: "Göndər mesajınızı YouTube ilə tərcümə edib burada göstərir. Göndərmək üçün yenidən Göndər düyməsini basın."
 Emote Picker:
   Emotes: Emoutlar
   Search Emotes: Emoutları axtar

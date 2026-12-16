@@ -29,6 +29,7 @@ import { DEFAULT_PROFILE_ICON } from '../../renderer/helpers/profileIcons'
 import { copySubscriptionChannelSettings, getChannelWithUpdatedSettings } from '../../renderer/helpers/subscription-channels'
 import { getProfileWithUpdatedSubscriptionDetails } from '../../renderer/helpers/subscription-profile-details'
 import { profileSyncSnapshot } from '../../renderer/helpers/profileSyncSnapshot'
+import { MAX_ACCOUNT_RATINGS } from '../../accountRatings.js'
 import { assignChannelIndexRanks, renumberChannelIndexRanks, channelDocumentId, channelIndexItemId, channelIndexItemPublished, channelIndexItemTitle, channelIndexLiveState, channelIndexPlaylistVideos, CHANNEL_INDEX_VIDEO_TABS, countChannelIndexPlaylist, findUnlistedVideos, hasCompleteChannelIndexVideos, itemDocumentId, latestChannelIndexUpload, playlistDocumentId } from '../../channelIndex'
 
 const recommendations = createRecommendationStore(db.recommendations)
@@ -799,20 +800,36 @@ class History {
   static deleteOlderThan(cutoff, excludedVideoIds = []) {
     // Queue with the history writes, so a video watched again meanwhile isn't removed.
     return Settings.runSeenStateUpdate(async () => {
-      const query = { timeWatched: { $lt: cutoff } }
-      if (excludedVideoIds.length > 0) {
-        query.videoId = { $nin: excludedVideoIds }
+      let recordIds
+      let videoIds
+      if (typeof this.db.history.findFieldsAsync === 'function' && typeof cutoff === 'number' && Number.isFinite(cutoff)) {
+        const rows = await this.db.history.findFieldsAsync({ timeWatched: { $lt: cutoff } }, ['_id', 'videoId'])
+        const excluded = excludedVideoIds.length > 0 ? new Set(excludedVideoIds) : null
+        const matched = excluded ? rows.filter(([, videoId]) => !excluded.has(videoId)) : rows
+        recordIds = matched.map(([id]) => id)
+        videoIds = matched.map(([, videoId]) => videoId)
+      } else {
+        const query = { timeWatched: { $lt: cutoff } }
+        if (excludedVideoIds.length > 0) {
+          query.videoId = { $nin: excludedVideoIds }
+        }
+        const records = await this.db.history.findAsync(query, { _id: 1, videoId: 1 })
+        recordIds = records.map(record => record._id)
+        videoIds = records.map(record => record.videoId)
       }
 
-      const records = await this.db.history.findAsync(query)
-      const videoIds = records.map(record => record.videoId)
-
-      if (videoIds.length > 0) {
-        await this.recommendations.remove(videoIds)
-        await this.db.history.removeAsync(createIdQuery('videoId', videoIds), { multi: true })
-      }
-
-      return videoIds
+      if (videoIds.length === 0) return videoIds
+      // A video with a newer record than the removed ones stays in history.
+      // Found before removing anything, so a failed step can be retried.
+      const removedRecords = new Set(recordIds)
+      const surviving = new Set((await this.db.history.findAsync(createIdQuery('videoId', videoIds), { _id: 1, videoId: 1 }))
+        .filter(record => !removedRecords.has(record._id))
+        .map(record => record.videoId))
+      const listed = new Set()
+      const removedVideoIds = videoIds.filter(videoId => !surviving.has(videoId) && !listed.has(videoId) && listed.add(videoId))
+      if (removedVideoIds.length > 0) await this.recommendations.remove(removedVideoIds)
+      await this.db.history.removeAsync(createIdQuery('_id', recordIds), { multi: true })
+      return removedVideoIds
     })
   }
 
@@ -1892,9 +1909,14 @@ class SubscriptionCache {
       }
 
       let hasUpdates = false
+      const entriesByVideoId = new Map()
+      for (let i = 0; i < entries.length; i++) {
+        const short = entries[i]
+        if (!entriesByVideoId.has(short.videoId)) entriesByVideoId.set(short.videoId, short)
+      }
 
       doc.shorts.forEach(cachedVideo => {
-        const channelVideo = entries.find(short => cachedVideo.videoId === short.videoId)
+        const channelVideo = entriesByVideoId.get(cachedVideo.videoId)
         if (!channelVideo) { return }
 
         hasUpdates = true
@@ -2275,6 +2297,53 @@ class ChannelIndex {
   }
 }
 
+/**
+ * The ratings YouTube confirmed for the signed-in account, see
+ * `src/accountRatings.js`. A save reads what it may drop first, so writes run
+ * one at a time.
+ */
+class AccountRatings {
+  static runWrite = createSerialQueue()
+
+  static find() {
+    return db.accountRatings.findAsync({})
+  }
+
+  /**
+   * Saves a rating, dropping the oldest ones beyond the limit.
+   * @param {import('../../accountRatings.js').AccountRating} rating
+   * @returns {Promise<string[]>} the IDs of the dropped ratings
+   */
+  static save(rating) {
+    return this.runWrite(async () => {
+      /** @type {string[]} */
+      let removed = []
+      // Most saves are below the limit, which counting finds without reading.
+      if (await db.accountRatings.countAsync({}) >= MAX_ACCOUNT_RATINGS) {
+        const others = (await db.accountRatings.findAsync({}, { _id: 1, ratedAt: 1 })).filter(doc => doc._id !== rating._id)
+        removed = others.sort((a, b) => a.ratedAt - b.ratedAt)
+          .slice(0, Math.max(0, others.length + 1 - MAX_ACCOUNT_RATINGS))
+          .map(doc => doc._id)
+      }
+      await db.accountRatings.replaceManyAsync([rating], removed)
+      return removed
+    })
+  }
+
+  /** @param {string[]} ids */
+  static delete(ids) {
+    return this.runWrite(() => db.accountRatings.removeAsync(createIdQuery('_id', ids), { multi: true }))
+  }
+
+  /**
+   * Deletes the ratings of a sign-in that ended, keeping those of a later one.
+   * @param {string} signInId
+   */
+  static deleteSignIn(signInId) {
+    return this.runWrite(() => db.accountRatings.removeAsync({ signInId }, { multi: true }))
+  }
+}
+
 class TabSession {
   static async load(sessionId = 'session') {
     const doc = await db.tabSession.findOneAsync({ _id: sessionId })
@@ -2486,6 +2555,7 @@ function compactAllDatastores() {
     db.feedCache.compactDatafileAsync(),
     db.channelIndex.compactDatafileAsync(),
     db.syncSnapshot.compactDatafileAsync(),
+    db.accountRatings.compactDatafileAsync(),
   ])
 }
 
@@ -2510,6 +2580,7 @@ export {
   SubscriptionCache as subscriptionCache,
   FeedCache as feedCache,
   ChannelIndex as channelIndex,
+  AccountRatings as accountRatings,
   TabSession as tabSession,
 
   scopedHandlers,

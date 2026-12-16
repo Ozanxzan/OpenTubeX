@@ -62,6 +62,7 @@ Unload Multiple Tabs Confirmation:
   Unload Tabs: Last ut {count} faner
 Tabs Unloaded To Free Memory: '{count} fane du ikkje har brukt nyleg, vart lasta ut for å frigjere minne | {count} faner du ikkje har brukt nyleg, vart lasta ut for å frigjere minne'
 Resize Tab Bar: Endre storleik på fanelinja
+Resize Panel: Endre storleik på panelet
 Find in page: Finn på sida
 Previous match: Førre treff
 Next match: Neste treff
@@ -329,7 +330,6 @@ Subscriptions:
     Platform Description: Følg kanalar på {platform} for å sjå opplastingane deira i Plattformer-fana i abonnementa dine. Finn kanalar med søket, eller legg dei til med adressa til sida deira. Media deira vert spela av med yt-dlp.
     Add Channel: Legg til kanal
     Search Or Paste Channel: Søk, eller lim inn ei kanaladresse
-    Invalid Channel: Skriv inn adressa til ei kanalside på Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion eller media.ccc.de.
     Channel Not Found: Det finst ingen kanal på denne adressa.
     Channel Already Followed: Du følgjer allereie denne kanalen.
     Channel Could Not Be Loaded: Kunne ikkje lasta inn kanalen.
@@ -506,7 +506,8 @@ Settings:
     Keep Playlists: "Behald spelelister"
     Remove Playlists: "Fjern frå denne eininga"
     Keep Playlists Failed: "Klarte ikkje å behalde spelelistene: {error}"
-    Rate Videos: "Lik og mislik videoar og innlegg"
+    Show Ratings From YouTube: "Vis det du har likt og mislikt på YouTube"
+    Ratings Notice: "Når dette er av, blir berre det du likar og mislikar i OpenTubeX vist, ikkje det du har likt og mislikt i andre YouTube-appar."
     Sync Subscriptions: "Synkroniser abonnement med YouTube"
     Sync Playlists: "Synkroniser spelelister med YouTube"
     Sync Now: "Synkroniser no"
@@ -576,13 +577,13 @@ Settings:
     Profile Selector Touch Hint: Du kan òg trykke lenge på profilikonet for å byte profil
     Profile Selector Remote Hint: Du kan òg trykkje og halde på profilikonet for å byte profil
   Categories:
-    General Description: Språk, oppstart, faner og omsetjing
+    General Description: Oppstart, faner, varsel og språk
     Appearance: Utsjånad
     Appearance Description: Tema, oppsett, navigasjon og videolister
     Content appearance: Videolister og miniatyrbilete
     Layout: Oppsett
-    Playback Description: "Kvalitet, bufring, avspelarkontrollar, undertekstar og innstillingar per kanal"
-    Subscriptions Description: Oppdatering av straumar, varsel om nye videoar og RSS-straumar
+    Playback Description: "Kvalitet, bufring, kontrollar, rørsler, visingsmodusar og undertekstar"
+    Subscriptions Description: Oppdatering av straumar, andre plattformer, RSS-straumar og innstillingar per kanal
     Downloads Description: Nedlastingsmappe, malar, automatiske nedlastingar og miniatyrbilete
     Focus: Fokus
     Focus Description: Skjult innhald, visingsgrenser, påminningar og foreldrekontroll
@@ -597,7 +598,11 @@ Settings:
     Advanced Description: "Bakgrunnstenester, eksterne verktøy, mellomtenar og diagnostikk"
     Alternative providers: Tilbydarar av video og metadata
     Providers: Leverandørar
-    System: System
+    Troubleshooting: Feilsøking
+    Behavior: Åtferd
+    Controls: Kontrollar
+    Viewing: Vising
+    Feeds: Straumar
   Highlight Changed Settings: Framhev innstillingar som er endra frå standardverdiane
   Reset Setting to Default: Still denne innstillinga tilbake til standardverdien
   Performance Impact:
@@ -740,6 +745,15 @@ Settings:
       Choose Language: Vel eit språk
       Description: Tekst på appspråket er allereie utelaten. Legg til andre språk du kan lese. Uomsett videotekst og automatisk dubbing brukar òg denne lista.
       Remove Language: Omset tekst på {language} igjen
+      Enable Live Chat Translations: "Slå på omsetjing av direktechat"
+      Auto-translate Live Chat: "Omset direktechat automatisk"
+      Translation Service: "Omsetjingsteneste"
+      YouTube: "YouTube"
+      On This Device: "På denne eininga"
+      Device Description: "Omset utan å sende tekst nokon stad, med språkmodellane til Mozilla. Modellen for kvart språk vert lasta ned frå {host} første gongen du omset det språket."
+      Language Models: "Nedlasta språkmodellar"
+      No Language Models: "Ingen enno"
+      Delete Language Model: "Slett språkmodellen {source} til {target}"
     Avoid translation:
       Avoid translation: Føretrekk uomsett videotekst
       Disabled: Av
@@ -809,10 +823,13 @@ Settings:
     Ignore System Haptics Setting: Ignorer systeminnstillinga for haptisk tilbakemelding
     Share Menu Playlist: Speleliste for delte videoar
     Sections:
-      Startup and Tabs: Oppstart og faner
       Language and Region: Språk og region
       System: System
       Browsing: Navigering
+      Startup: Oppstart
+      System Notifications: Systemvarsel
+      In-App Notifications: Varsel i appen
+      Notify About: Kva du skal varslast om
     Content Language:
       Content Language: Innhaldsspråk
       App Language: Appspråk
@@ -842,7 +859,6 @@ Settings:
       Interface: "Grensesnitt"
       Side Bar and Header: "Sidefelt og topptekst"
       Tabs: "Faner"
-      Player: "Avspelar"
       Scrolling: "Rulling"
       Notifications: "Varsel"
     Only Show Important Notifications: Vis berre viktige varsel
@@ -1355,6 +1371,10 @@ Settings:
     Video Quality: Videokvalitet
     Subtitles Enabled: Undertekstar på
     Volume: Lydstyrke
+    Sections:
+      Playback Per Channel: Avspeling per kanal
+      Feeds Per Channel: Straumar per kanal
+      Feeds Per Channel Description: Vel for kvar kanal du abonnerer på kva for opplastingar som blir viste i straumane dine, og kva for nokre du blir varsla om.
   External Player Settings:
     Ignore Default Arguments: Ignorer standardargument
   Download Settings:
@@ -1853,6 +1873,7 @@ Settings:
     Select Takeout data: "Vel dataa som skal importerast"
     Import selected data: "Importer valde data"
     No supported Takeout data: "Fann ingen støtta YouTube-data i denne ZIP-fila."
+    Unsupported ZIP compression: "Denne ZIP-fila brukar ein komprimeringsmetode som OpenTubeX ikkje kan lese. Importer den opphavlege fila, eller pakk ho på nytt med standard ZIP-komprimering."
     Data And Storage: Data og lagring
     Profile Directory: Profilmappe
     Open Profile Directory: Opna profilmappa
@@ -2159,7 +2180,7 @@ Settings:
   Experimental Settings:
     Disable Hardware Acceleration: Slå av maskinvareakselerasjon
   Interface Customizer:
-    Customize Interface: "Tilpass grensesnitt"
+    Customize Player: "Tilpass avspelaren"
     Preview: "Førehandsvising"
     Desktop: "Datamaskin"
     Mobile: "Mobil"
@@ -2180,6 +2201,7 @@ Settings:
   Highlight Changed Settings Label: Endra
   Subscription Tabs:
     Title: "Abonnementsfaner"
+    Customize: "Tilpass abonnementsfaner"
     Hint: "Endra rekkjefølgja på fanene på Abonnement-sida. Gøymde faner held på plassen sin til du viser dei att."
     Hidden: "(gøymd)"
   Profile Setting: "Berre brukt av {profile}. Vel for å bruke den delte verdien i staden."
@@ -2201,7 +2223,6 @@ Settings:
   Advanced Options: "Avanserte alternativ"
   Related Settings: "Relaterte innstillingar"
   Turn Off Elsewhere: "Slå av «{setting}» under {location} for å endre dette."
-  Turn On Elsewhere: "Slå på «{setting}» under {location} for å endre dette."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "reklame, annonsar, sponsorar, hopp over sponsorar, intro, outro, sjølvpromotering"
@@ -2263,6 +2284,7 @@ Settings:
       Enable Sync: "andre einingar, telefon, datamaskin, synkronisere"
     Data Settings:
       Export backup: "flytte til ny eining, lagre data, tryggingskopi"
+  Turn On Above: Slå på «{setting}» ovanfor for å endre dette.
 Tutorial:
   Skip: Hopp over
   Next: Neste
@@ -2896,6 +2918,15 @@ Video:
   Hide Video: Gøym videoen
   Unhide Video: Vis videoen
   Up Next Filters Hide All: Filtera dine gøymer alle tilrådde videoar.
+  Stream Together:
+    Title: "Strøym saman"
+    Live With: "Direkte med"
+    More Channels: "+{count}"
+    Total Viewers: "1 sjåar totalt | {count} sjåarar totalt"
+  Translate Chat Automatically: "Omset meldingar automatisk"
+  Translate Chat Message: "Omset melding"
+  Show Original Chat Message: "Vis opphavleg melding"
+  Translating Chat Message: "Meldinga vert omsett"
 Playlist:
   Jump to Current Video: "Gå til gjeldande video"
   Sort Loading Progress: "Lastar inn videoar for sortering: {loaded} av {total}"
@@ -3186,10 +3217,10 @@ Description:
   Music: Musikk
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "Kommentarar du legg ut her, vert automatisk overvaka for svar så lenge svarvarsel er slått på i kommentarinnstillingane."
+    Watch Posted Comments: "Kommentarar du legg ut her, vert automatisk overvaka for svar så lenge svarvarsel er slått på i varslingsinnstillingane."
     Add to YouTube Watch History: "Legg til videoane du spelar av, i visingshistorikken din på YouTube, slik at tilrådingane lærer av dei, med mindre han er sett på pause på YouTube."
     YouTube Watch History: "Om YouTube lagrar videoane du ser med denne kanalen, på alle einingar. Om du slår av dette, blir visingshistorikken på YouTube sett på pause."
-    Rate Videos: "Viser knappar for å like og mislike videoar og innlegg. For å vise vurderinga di blir kvar video du opnar, slått opp på YouTube med kontoen din, så YouTube får vite kva videoar du opnar, også når dei ikkje blir lagde til i sjåarloggen din. Vurderingar av innlegg blir ikkje slått opp, så berre dei du gjev her, blir viste."
+    Show Ratings From YouTube: "Det du likar og mislikar her, blir alltid vist. Dette viser også det du har likt og mislikt andre stader, på videoar, kommentarar og dei nyaste innlegga til ein kanal. For å finne dei blir videoane, kommentarane og innlegga du opnar, slått opp på YouTube med kontoen din, så YouTube får vite kva du opnar, også når det ikkje blir lagt til i sjåarloggen din. Røyster i avstemmingar og likarklikk på eldre innlegg kan ikkje slåast opp."
     Sync Subscriptions: "Held «Alle kanalar» og YouTube-abonnementa dine synkroniserte, i begge retningar. Avsluttar du eit abonnement på YouTube, blir kanalen fjerna frå alle profilar."
     Sync Playlists: "YouTube-spelelistene dine, «Sjå seinare» og «Lika videoar» blir viste i «Dine spelelistar», og endringar du gjer i dei her, blir òg gjorde på YouTube. Dei blir ikkje synkroniserte til dei andre einingane dine og blir ikkje tekne med når du eksporterer alle spelelistene eller tek sikkerheitskopi av dataa dine. Når du slår av dette eller loggar ut, kan du behalde dei på denne eininga som vanlege spelelister. Dei blir verande på YouTube uansett."
     Play With Account: "Prøver videoar som YouTube blokkerer utan innlogging, til dømes aldersavgrensa videoar, på nytt med kontoen din med ein gong. YouTube ser då at du spelar dei av."
@@ -3639,6 +3670,7 @@ Downloads:
     Moving Files: 'Flyttar filer…'
     Saving: 'Lagrar i nedlastingsmappa…'
     Fixing File: 'Reparerer mediefila…'
+    Time Left: '{time} att'
   Log:
     Show: 'Vis yt-dlp-logg'
     Title: 'yt-dlp-logg'
@@ -3695,9 +3727,19 @@ Channels:
   Last Upload: Siste opplasting {time}
   Inactive Channels: Inaktive kanalar
   Inactive Notification: 1 abonnert kanal har ikkje lasta opp noko på {period} | {count} abonnerte kanalar har ikkje lasta opp noko på {period}
+  Last Upload Unknown: Siste opplasting ukjend
+  Refresh Failed: Oppdateringa mislukkast
+  List View: Listevising
+  Grid View: Rutenettvising
+  Channel Column: Kanal
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Avslutte abonnementet på 1 kanal? | Avslutte abonnementa på {count} kanalar?
+  Selected Channels Hidden: 1 av dei blir ikkje vist med gjeldande søk, filter eller gruppe. | {count} av dei blir ikkje viste med gjeldande søk, filter eller gruppe.
+  Unsubscribed From Channels: Avslutta abonnementet på 1 kanal | Avslutta abonnementa på {count} kanalar
   Sort By:
     Last Upload Newest: Siste opplasting (nyaste)
     Last Upload Oldest: Siste opplasting (eldste)
+    Recently Added: Nyleg lagt til
 Theme Discovery:
   Discover Themes: "Finn tema"
   Refresh: "Last inn på nytt"
@@ -3808,6 +3850,10 @@ Search Bar:
   Use Suggestion: Bruk framlegg
   Video Link: "Video: {title}"
   Channel Link: "Kanal: {title}"
+  Open in New Tabs: Opne i nye faner
+  Videos Added to Queue: '{count} video lagd til i køen | {count} videoar lagde til i køen'
+  Videos Failed to Load: '{count} video kunne ikkje lastast inn og vart utelaten | {count} videoar kunne ikkje lastast inn og vart utelatne'
+  Opened Videos in Background Tabs: '{count} video opna i ei bakgrunnsfane | {count} videoar opna i bakgrunnsfaner'
 
 Native Permissions:
   Local Network Denied: "Løyve til einingar i nærleiken vart avvist."
@@ -3892,6 +3938,8 @@ Subscription Groups:
   Show Channels in All: Vis kanalar i Alle
   Show Channels in All Description: Når dette er slått av, blir kanalar som berre høyrer til denne gruppa skjulte frå abonnementsstraumen Alle.
   All Hidden From All: Alle kanalar i den gjeldande profilen er skjulte frå straumen Alle.
+  Ungrouped: Utan gruppe
+  No Ungrouped Channels: Alle kanalar i den gjeldande profilen er i ei gruppe.
 Yattee Server:
   API Error (Click to copy): Yattee-tenarfeil (Klikk her for å kopiere)
   Unsupported page: Denne sida er ikkje tilgjengeleg med Yattee-tenaren. Slå på «{fallbackSetting}» for å laste henne inn med det lokale API-et.
@@ -3913,6 +3961,7 @@ Download for Apple Silicon: 'Last ned for Apple silicon'
 x64 Build on Windows on Arm: 'Du brukar x64-versjonen på ein Windows-PC med Arm-prosessor, så appen køyrer saktare. Installer Arm64-versjonen i staden.'
 Download for Arm64: 'Last ned for Arm64'
 Outdated WebView: 'Android System WebView {version} er for gammal for OpenTubeX, så delar av appen kan sjå øydelagde ut eller ikkje fungere. Oppdater Android System WebView til versjon {minimum} eller nyare, eller vel ein nyare WebView-implementering i Utviklaralternativ.'
+Update WebView: Oppdater
 Digital Wellbeing:
   Watch time limit almost reached: "{duration} att av den daglege sjåtidsgrensa di"
   Shorts limit almost reached: "{duration} att av den daglege Shorts-grensa di"
@@ -4027,6 +4076,11 @@ Incognito Tab: Inkognitofane
 Text Translation:
   Translating, please wait: Omset, vent litt
   Translation failed: Klarte ikkje å omsetje teksten
+  Downloading Language Model: "Lastar ned språkmodellen {source} til {target} ({size}) frå {host}"
+  Language Not Available On Device: "Tekst på {language} kan ikkje omsetjast på denne eininga"
+  Unknown Language: "Språket i denne teksten er ukjent"
+  Already In Language: "Denne meldinga er allereie på {language}"
+  Browser Not Allowed To Download: "Mozilla lèt berre Firefox og Safari lasta ned språkmodellane sine. Opna nettappen i ein av dei for å omsetja på eininga."
 Invidious:
   Errors:
     Not configured: Ingen Invidious-instans er sett opp. Vel ein under Innstillingar → Avansert.
@@ -4177,6 +4231,11 @@ Twitch Chat:
     Anonymous Gifter: "Ein anonym sjåar"
     Timed Out: "{name} fekk timeout i {duration}."
     Banned: "{name} vart utestengd."
+    Gift Upgrade: "{name} held fram med gåveabonnementet dei fekk frå {gifter}."
+    Anonymous Gift Upgrade: "{name} held fram med gåveabonnementet dei fekk frå ein anonym sjåar."
+    Prime Upgrade: "{name} oppgraderte Prime-abonnementet sitt til nivå {tier}."
+    Paying Forward: "{name} gjev eit gåveabonnement vidare til fellesskapet."
+    Paying Forward To: "{name} gjev eit gåveabonnement vidare til {recipient}."
   First Message: "Første melding"
   Highlighted Message: "Utheva melding"
   Redeemed Reward: "Løyste inn {reward}"
@@ -4197,6 +4256,33 @@ Twitch Chat:
   Color Changed: "Namnet ditt har no fargen {color}."
   Color Failed: "Kunne ikkje endra fargen på namnet ditt: {error}"
   Characters Left: "{count} teikn att | {count} teikn att"
+  Chat Notices:
+    Followers Only: "Denne chatten er berre for følgjarar. Følg {channel} for å chatte."
+    Followers Only Followed: "Du må ha følgt {channel} i minst {duration} for å chatte her."
+    Subscribers Only: "Denne chatten er berre for abonnentar. Abonner på {channel} for å chatte."
+    Emote Only: "Denne chatten er i berre emotes-modus, så meldingane dine kan berre innehalde emotes."
+    Slow Mode: "Denne chatten er i sakte modus. Du kan sende neste melding om {duration}."
+    Unique Only: "Denne chatten tillèt berre unike meldingar, og di er send før."
+    Duplicate: "Meldinga di vart ikkje send fordi ho er lik den du sende for under 30 sekund sidan."
+    Rate Limited: "Meldinga di vart ikkje send fordi du sender meldingar for fort."
+    Timed Out: "Du er mellombels utestengd i {duration} til."
+    Banned: "Du er utestengd frå chatten til {channel}."
+    Channel Suspended: "Denne kanalen finst ikkje eller er suspendert."
+    Verified Email: "Denne chatten krev ei stadfesta e-postadresse. Du kan stadfeste di i tryggleiksinnstillingane på Twitch."
+    Verified Phone: "Denne chatten krev eit stadfesta telefonnummer. Du kan stadfeste ditt i tryggleiksinnstillingane på Twitch."
+    Held: "Moderatorane går gjennom meldinga di, så ho er ikkje send enno."
+    Rejected: "Meldinga di vart ikkje send på grunn av modereringsinnstillingane til kanalen."
+    Not In Good Standing: "Meldinga di vart ikkje send fordi kontoen din ikkje har god status i denne kanalen."
+    No Permission: "Du har ikkje løyve til å gjere det."
+    Bad Characters: "Meldinga di vart ikkje send fordi ho inneheld teikn som Twitch ikkje kan handsame."
+    Unknown Command: "Twitch kjenner ikkje denne kommandoen."
+  Translate Your Messages: "Omset meldingane dine"
+  Stop Translating Your Messages: "Slutt å omsetje meldingane dine"
+  Translate Into: "Omset til"
+  Sends As: "Vert sendt:"
+  Translation Preview Hint: "Meldingane dine vert sende på dette språket."
+  Translation Failed: "Meldinga di vart ikkje sendt fordi ho ikkje kunne omsetjast: {error}"
+  Translation Preview Hint YouTube: "Send omset meldinga di med YouTube og viser ho her. Trykk på Send igjen for å senda ho."
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Søk etter emotes

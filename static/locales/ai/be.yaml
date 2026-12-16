@@ -64,6 +64,7 @@ Tabs Unloaded To Free Memory: Каб вызваліць памяць, выгру
 Compact side navigation: Згарнуць бакавую навігацыю
 Expand side navigation: Разгарнуць бакавую навігацыю
 Resize Tab Bar: Змяніць памер панэлі ўкладак
+Resize Panel: Змяніць памер панэлі
 Find in page: Знайсці на старонцы
 Previous match: Папярэдняе супадзенне
 Next match: Наступнае супадзенне
@@ -345,7 +346,6 @@ Subscriptions:
     Platform Description: Адсочвайце каналы на {platform}, каб бачыць іх новыя публікацыі на ўкладцы «Платформы» ў вашых падпісках. Знаходзьце каналы праз пошук або дадавайце іх па адрасе іх старонкі. Іх медыя прайграюцца праз yt-dlp.
     Add Channel: Дадаць канал
     Search Or Paste Channel: Шукайце або ўстаўце адрас канала
-    Invalid Channel: Увядзіце адрас старонкі канала на Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion або media.ccc.de.
     Channel Not Found: Па гэтым адрасе няма канала.
     Channel Already Followed: Вы ўжо адсочваеце гэты канал.
     Channel Could Not Be Loaded: Не ўдалося загрузіць канал.
@@ -521,7 +521,8 @@ Settings:
     Keep Playlists: "Захаваць плэй-лісты"
     Remove Playlists: "Выдаліць з гэтай прылады"
     Keep Playlists Failed: "Не ўдалося захаваць плэй-лісты: {error}"
-    Rate Videos: "Ставіць адзнакі «Падабаецца» і «Не падабаецца» відэа і допісам"
+    Show Ratings From YouTube: "Паказваць вашы адзнакі «Падабаецца» і «Не падабаецца» з YouTube"
+    Ratings Notice: "Калі выключана, паказваюцца толькі адзнакі «Падабаецца» і «Не падабаецца», пастаўленыя ў OpenTubeX, а не з іншых праграм YouTube."
     Sync Now: "Сінхранізаваць зараз"
     Synced: "Сінхранізавана з YouTube"
     Sync Failed: "Не ўдалося сінхранізаваць з YouTube: {error}"
@@ -589,13 +590,13 @@ Settings:
     Profile Selector Touch Hint: Пераключыць профіль можна таксама доўгім націскам на значок профілю
     Profile Selector Remote Hint: Пераключыць профіль можна таксама, націснуўшы і ўтрымліваючы значок профілю
   Categories:
-    General Description: Мова, запуск, укладкі і пераклад
+    General Description: Запуск, укладкі, апавяшчэнні і мова
     Appearance: Выгляд
     Appearance Description: Тэма, макет, навігацыя і спісы відэа
     Content appearance: Спісы відэа і мініяцюры
     Layout: Кампаноўка
-    Playback Description: "Якасць, буферызацыя, кіраванне прайгравальнікам, субцітры і налады для кожнага канала"
-    Subscriptions Description: Абнаўленне стужак, апавяшчэнні пра новыя відэа і RSS-стужкі
+    Playback Description: "Якасць, буферызацыя, кіраванне, жэсты, рэжымы прагляду і субцітры"
+    Subscriptions Description: Абнаўленне стужак, іншыя платформы, RSS-стужкі і налады для кожнага канала
     Downloads Description: Папка спампоўвання, шаблоны, аўтаматычныя спампоўванні і мініяцюры
     Focus: Фокус
     Focus Description: Схаваны змест, абмежаванні прагляду, напаміны і бацькоўскі кантроль
@@ -610,7 +611,11 @@ Settings:
     Advanced Description: "Бэкенды, знешнія інструменты, проксі і дыягностыка"
     Alternative providers: Пастаўшчыкі відэа і метаданых
     Providers: Пастаўшчыкі
-    System: Сістэма
+    Troubleshooting: Выпраўленне непаладак
+    Behavior: Паводзіны
+    Controls: Кіраванне
+    Viewing: Прагляд
+    Feeds: Стужкі
   Highlight Changed Settings: Вылучаць налады, змененыя адносна прадвызначаных
   Reset Setting to Default: Вярнуць прадвызначанае значэнне гэтай налады
   Performance Impact:
@@ -747,6 +752,15 @@ Settings:
       Choose Language: Выбраць мову
       Description: Тэкст на мове праграмы ўжо выключаны з перакладу. Дадайце іншыя мовы, якія вы разумееце. Гэты спіс таксама выкарыстоўваюць неперакладзены тэкст відэа і аўтаматычны дубляж.
       Remove Language: Зноў перакладаць тэкст на мове {language}
+      Enable Live Chat Translations: "Уключыць пераклад жывога чата"
+      Auto-translate Live Chat: "Аўтаматычна перакладаць жывы чат"
+      Translation Service: "Сэрвіс перакладу"
+      YouTube: "YouTube"
+      On This Device: "На гэтай прыладзе"
+      Device Description: "Перакладае з дапамогай моўных мадэляў Mozilla, нікуды не адпраўляючы тэкст. Мадэль кожнай мовы спампоўваецца з {host}, калі гэта мова ўпершыню спатрэбіцца для перакладу."
+      Language Models: "Спампаваныя моўныя мадэлі"
+      No Language Models: "Пакуль няма"
+      Delete Language Model: "Выдаліць моўную мадэль {source} → {target}"
     Avoid translation:
       Avoid translation: Аддаваць перавагу неперакладзенаму тэксту відэа
       Disabled: Выключана
@@ -815,10 +829,13 @@ Settings:
     Ignore System Haptics Setting: Ігнараваць сістэмную наладу тактыльнага водгуку
     Share Menu Playlist: Плэй-ліст для абагуленых відэа
     Sections:
-      Startup and Tabs: Запуск і ўкладкі
       Language and Region: Мова і рэгіён
       System: Сістэма
       Browsing: Навігацыя
+      Startup: Запуск
+      System Notifications: Сістэмныя апавяшчэнні
+      In-App Notifications: Апавяшчэнні ў праграме
+      Notify About: Пра што апавяшчаць
     Content Language:
       Content Language: Мова змесціва
       App Language: Мова праграмы
@@ -848,7 +865,6 @@ Settings:
       Interface: "Інтэрфейс"
       Side Bar and Header: "Бакавая панэль і загаловак"
       Tabs: "Укладкі"
-      Player: "Прайгравальнік"
       Scrolling: "Пракрутка"
       Notifications: "Апавяшчэнні"
     Only Show Important Notifications: Паказваць толькі важныя апавяшчэнні
@@ -1293,6 +1309,10 @@ Settings:
     Video Quality: Якасць відэа
     Subtitles Enabled: Субцітры ўключаныя
     Volume: Гучнасць
+    Sections:
+      Playback Per Channel: Прайграванне па каналах
+      Feeds Per Channel: Стужкі па каналах
+      Feeds Per Channel Description: Выберыце для кожнага канала, на які вы падпісаны, якія яго загрузкі паказваюцца ў вашых стужках, а пра якія вы атрымліваеце апавяшчэнні.
   Download Settings:
     Download Settings: Спампоўванні
     Enable Downloads: Уключыць спампоўванне
@@ -1747,6 +1767,7 @@ Settings:
     Select Takeout data: "Выберыце даныя для імпарту"
     Import selected data: "Імпартаваць выбраныя даныя"
     No supported Takeout data: "У гэтым ZIP не знойдзены падтрымліваемыя даныя YouTube."
+    Unsupported ZIP compression: "Гэты ZIP-файл выкарыстоўвае метад сціскання, які OpenTubeX не можа прачытаць. Імпартуйце арыгінальны файл або перапакуйце яго са стандартным сцісканнем ZIP."
     Data And Storage: Даныя і сховішча
     Profile Directory: Папка профілю
     Open Profile Directory: Адкрыць папку профілю
@@ -2049,7 +2070,7 @@ Settings:
   Experimental Settings:
     Disable Hardware Acceleration: Адключыць апаратнае паскарэнне
   Interface Customizer:
-    Customize Interface: "Наладзіць інтэрфейс"
+    Customize Player: "Наладзіць прайгравальнік"
     Preview: "Папярэдні прагляд"
     Desktop: "Камп’ютар"
     Mobile: "Мабільны"
@@ -2070,6 +2091,7 @@ Settings:
   Highlight Changed Settings Label: Змененыя
   Subscription Tabs:
     Title: "Укладкі падпісак"
+    Customize: "Наладзіць укладкі падпісак"
     Hint: "Змяніце парадак укладак на старонцы «Падпіскі». Схаваныя ўкладкі захоўваюць сваё месца, калі вы зноў іх пакажаце."
     Hidden: "(схавана)"
   Profile Setting: "Выкарыстоўваецца толькі ў {profile}. Выберыце, каб выкарыстоўваць агульнае значэнне."
@@ -2091,7 +2113,6 @@ Settings:
   Advanced Options: "Дадатковыя параметры"
   Related Settings: "Звязаныя налады"
   Turn Off Elsewhere: "Каб змяніць гэта, выключыце «{setting}» у раздзеле {location}."
-  Turn On Elsewhere: "Каб змяніць гэта, уключыце «{setting}» у раздзеле {location}."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "рэклама, спонсары, прапусціць спонсараў, уступ, заканчэнне, самарэклама"
@@ -2153,6 +2174,7 @@ Settings:
       Enable Sync: "іншыя прылады, тэлефон, камп’ютар"
     Data Settings:
       Export backup: "перанос на новую прыладу, захаваць даныя, рэзервовая копія"
+  Turn On Above: Каб змяніць гэта, уключыце «{setting}» вышэй.
 Tutorial:
   Skip: Прапусціць
   Next: Далей
@@ -2707,6 +2729,15 @@ Video:
   Hide Video: Схаваць відэа
   Unhide Video: Паказаць відэа
   Up Next Filters Hide All: Вашы фільтры хаваюць усе рэкамендаваныя відэа.
+  Stream Together:
+    Title: "Сумесная трансляцыя"
+    Live With: "У эфіры з"
+    More Channels: "+{count}"
+    Total Viewers: "{count} глядач усяго | {count} гледачы ўсяго | {count} гледачоў усяго"
+  Translate Chat Automatically: "Аўтаматычна перакладаць паведамленні"
+  Translate Chat Message: "Перакласці паведамленне"
+  Show Original Chat Message: "Паказаць арыгінальнае паведамленне"
+  Translating Chat Message: "Пераклад паведамлення"
 Playlist:
   Jump to Current Video: "Перайсці да бягучага відэа"
   Sort Loading Progress: "Загрузка відэа для сартавання: {loaded} з {total}"
@@ -2980,12 +3011,12 @@ Description:
   Music: Музыка
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "Каментарыі, якія вы пішаце тут, аўтаматычна адсочваюцца на новыя адказы, пакуль у наладах каментарыяў уключаны апавяшчэнні пра адказы."
+    Watch Posted Comments: "Каментарыі, якія вы пішаце тут, аўтаматычна адсочваюцца на новыя адказы, пакуль у наладах апавяшчэнняў уключаны апавяшчэнні пра адказы."
     Sync Subscriptions: "Сінхранізуе «Усе каналы» і вашы падпіскі YouTube у абодва бакі. Адпіска на YouTube выдаляе канал з усіх профіляў."
     Sync Playlists: "Вашы плэй-лісты YouTube, «Глядзець пазней» і «Відэа, якія спадабаліся» з’яўляюцца ў раздзеле «Вашы плэй-лісты», а змены, якія вы ўносіце ў іх тут, уносяцца і на YouTube. Яны не сінхранізуюцца з іншымі вашымі прыладамі і не ўключаюцца, калі вы экспартуеце ўсе плэй-лісты або ствараеце рэзервовую копію даных. Калі вы выключыце гэта або выйдзеце, іх можна захаваць на гэтай прыладзе як звычайныя плэй-лісты. У любым выпадку яны застануцца на YouTube."
     Add to YouTube Watch History: "Дадае відэа, якія вы прайграеце, у вашу гісторыю прагляду YouTube, каб рэкамендацыі ўлічвалі іх, калі гісторыя не прыпынена на YouTube."
     YouTube Watch History: "Ці захоўвае YouTube відэа, якія вы глядзіце з гэтым каналам, на ўсіх прыладах. Калі выключыць гэта, гісторыя прагляду на YouTube будзе прыпынена."
-    Rate Videos: "Паказвае кнопкі «Падабаецца» і «Не падабаецца» на відэа і допісах. Каб паказаць вашу адзнаку, кожнае адкрытае відэа правяраецца на YouTube праз ваш уліковы запіс, таму YouTube даведваецца, якія відэа вы адкрываеце, нават калі яны не дадаюцца ў гісторыю праглядаў. Адзнакі допісаў не правяраюцца, таму паказваюцца толькі тыя, што вы ставіце тут."
+    Show Ratings From YouTube: "Адзнакі «Падабаецца» і «Не падабаецца», пастаўленыя тут, паказваюцца заўсёды. Гэта таксама паказвае тыя, што вы паставілі ў іншых месцах: на відэа, каментарыях і найноўшых допісах канала. Каб знайсці іх, адкрытыя вамі відэа, каментарыі і допісы правяраюцца на YouTube праз ваш уліковы запіс, таму YouTube даведваецца, што вы адкрываеце, нават калі гэта не дадаецца ў гісторыю праглядаў. Галасы ў апытаннях і адзнакі «Падабаецца» старэйшых допісаў праверыць нельга."
     Play With Account: "Адразу паўтарае з вашым уліковым запісам відэа, якія YouTube блакуе без уваходу, напрыклад з узроставым абмежаваннем. Тады YouTube бачыць, што вы іх прайграеце."
   General Settings:
     Translate Automatically: "Кожны пераклад — гэта запыт да YouTube. Аўтаматычны пераклад адпраўляе значна больш запытаў, таму павялічваецца верагоднасць, што YouTube часова абмяжуе запыты з вашага злучэння."
@@ -3354,6 +3385,7 @@ Downloads:
     Moving Files: 'Перамяшчэнне файлаў…'
     Saving: 'Захаванне ў папку спампоўванняў…'
     Fixing File: 'Выпраўленне медыяфайла…'
+    Time Left: 'засталося {time}'
   Log:
     Show: 'Паказаць журнал yt-dlp'
     Title: 'Журнал yt-dlp'
@@ -3410,15 +3442,29 @@ Channels:
   Last Upload: Апошняя загрузка {time}
   Inactive Channels: Неактыўныя каналы
   Inactive Notification: '{count} канал з падпісак нічога не загружаў ужо {period} | {count} каналы з падпісак нічога не загружалі ўжо {period} | {count} каналаў з падпісак нічога не загружалі ўжо {period}'
+  Last Upload Unknown: Апошняя загрузка невядомая
+  Refresh Failed: Не ўдалося абнавіць
+  List View: Выгляд спісам
+  Grid View: Выгляд сеткай
+  Channel Column: Канал
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Адпісацца ад {count} канала? | Адпісацца ад {count} каналаў? | Адпісацца ад {count} каналаў?
+  Selected Channels Hidden: '{count} з іх не паказваецца пры бягучым пошуку, фільтры або групе. | {count} з іх не паказваюцца пры бягучым пошуку, фільтры або групе. | {count} з іх не паказваюцца пры бягучым пошуку, фільтры або групе.'
+  Unsubscribed From Channels: Вы адпісаліся ад {count} канала | Вы адпісаліся ад {count} каналаў | Вы адпісаліся ад {count} каналаў
   Sort By:
     Last Upload Newest: Апошняя загрузка (з навейшых)
     Last Upload Oldest: Апошняя загрузка (са старэйшых)
+    Recently Added: Нядаўна дададзеныя
 Search Bar:
   Use Suggestion: Выкарыстаць падказку
   Open Search Container: Адкрыць поле пошуку
   Search: Пошук
   Video Link: "Відэа: {title}"
   Channel Link: "Канал: {title}"
+  Open in New Tabs: Адкрыць у новых укладках
+  Videos Added to Queue: '{count} відэа дададзена ў чаргу | {count} відэа дададзена ў чаргу | {count} відэа дададзена ў чаргу'
+  Videos Failed to Load: 'Не ўдалося загрузіць {count} відэа, яго прапушчана | Не ўдалося загрузіць {count} відэа, іх прапушчана | Не ўдалося загрузіць {count} відэа, іх прапушчана'
+  Opened Videos in Background Tabs: '{count} відэа адкрыта ў фонавай укладцы | {count} відэа адкрыта ў фонавых укладках | {count} відэа адкрыта ў фонавых укладках'
 Theme Discovery:
   Discover Themes: "Знайсці тэмы"
   Refresh: "Абнавіць"
@@ -3598,6 +3644,8 @@ Subscription Groups:
   Show Channels in All: Паказваць каналы ва «Усе»
   Show Channels in All Description: Калі адключана, каналы, якія знаходзяцца толькі ў гэтай групе, хаваюцца са стужкі падпісак «Усе».
   All Hidden From All: Усе каналы з бягучага профілю схаваны са стужкі «Усе».
+  Ungrouped: Без групы
+  No Ungrouped Channels: Кожны канал бягучага профілю ўваходзіць у групу.
 Yattee Server:
   API Error (Click to copy): Памылка сервера Yattee (Націсніце, каб скапіяваць)
   Unsupported page: Гэтая старонка недаступная з серверам Yattee. Уключыце «{fallbackSetting}», каб загрузіць яе праз лакальны API.
@@ -3619,6 +3667,7 @@ Download for Apple Silicon: 'Спампаваць для Apple silicon'
 x64 Build on Windows on Arm: 'Вы карыстаецеся версіяй x64 на камп’ютары з Windows і працэсарам Arm, таму праграма працуе павольней. Усталюйце замест яе версію Arm64.'
 Download for Arm64: 'Спампаваць для Arm64'
 Outdated WebView: 'Android System WebView {version} занадта стары для OpenTubeX, таму часткі праграмы могуць выглядаць зламанымі або не працаваць. Абнавіце Android System WebView да версіі {minimum} або навейшай ці выберыце навейшую рэалізацыю WebView у параметрах распрацоўшчыка.'
+Update WebView: Абнавіць
 Digital Wellbeing:
   Watch time limit almost reached: "Да Вашага дзённага ліміту часу прагляду засталося {duration}"
   Shorts limit almost reached: "Да Вашага дзённага ліміту Shorts засталося {duration}"
@@ -3733,6 +3782,11 @@ Incognito Tab: Укладка інкогніта
 Text Translation:
   Translating, please wait: Пераклад, пачакайце
   Translation failed: Не ўдалося перакласці
+  Downloading Language Model: "Спампоўванне моўнай мадэлі {source} → {target} ({size}) з {host}"
+  Language Not Available On Device: "Тэкст на мове {language} нельга перакласці на гэтай прыладзе"
+  Unknown Language: "Мова гэтага тэксту невядомая"
+  Already In Language: "Гэта паведамленне ўжо на мове {language}"
+  Browser Not Allowed To Download: "Mozilla дазваляе спампоўваць свае моўныя мадэлі толькі ў Firefox і Safari. Адкрыйце вэб-праграму ў адным з іх, каб перакладаць на прыладзе."
 Invidious:
   Errors:
     Not configured: Інстанс Invidious не наладжаны. Выберыце яго ў Наладах → Дадаткова.
@@ -3883,6 +3937,11 @@ Twitch Chat:
     Anonymous Gifter: 'Ананімны глядач'
     Timed Out: '{name} атрымаў тайм-аўт на {duration}.'
     Banned: '{name} заблакаваны.'
+    Gift Upgrade: "{name} працягвае падарункавую падпіску ад {gifter}."
+    Anonymous Gift Upgrade: "{name} працягвае падарункавую падпіску ад ананімнага гледача."
+    Prime Upgrade: "{name}: падпіска Prime палепшана да ўзроўню {tier}."
+    Paying Forward: "{name} перадае падарункавую падпіску далей супольнасці."
+    Paying Forward To: "{name} перадае падарункавую падпіску далей карыстальніку {recipient}."
   First Message: 'Першае паведамленне'
   Highlighted Message: 'Вылучанае паведамленне'
   Redeemed Reward: 'Атрымана: {reward}'
@@ -3903,6 +3962,33 @@ Twitch Chat:
   Color Changed: 'Колер вашага імя цяпер {color}.'
   Color Failed: 'Не ўдалося змяніць колер імя: {error}'
   Characters Left: 'Застаўся {count} сімвал | Засталося {count} сімвалы | Засталося {count} сімвалаў'
+  Chat Notices:
+    Followers Only: "Гэты чат толькі для тых, хто адсочвае канал. Адсочвай {channel}, каб пісаць у чат."
+    Followers Only Followed: "Каб пісаць тут, трэба адсочваць {channel} не менш за {duration}."
+    Subscribers Only: "Гэты чат толькі для падпісчыкаў. Аформі падпіску на {channel}, каб пісаць у чат."
+    Emote Only: "Гэты чат у рэжыме толькі эмоцый, таму твае паведамленні могуць змяшчаць толькі эмоцыі."
+    Slow Mode: "Гэты чат у павольным рэжыме. Наступнае паведамленне можна адправіць праз {duration}."
+    Unique Only: "Гэты чат дазваляе толькі ўнікальныя паведамленні, а тваё ўжо адпраўлялася раней."
+    Duplicate: "Тваё паведамленне не адпраўлена, бо яно такое ж, як папярэдняе, адпраўленае менш за 30 секунд таму."
+    Rate Limited: "Тваё паведамленне не адпраўлена, бо ты адпраўляеш паведамленні занадта хутка."
+    Timed Out: "Доступ да чата абмежаваны яшчэ на {duration}."
+    Banned: "Доступ да чата {channel} табе забаронены."
+    Channel Suspended: "Гэтага канала не існуе або ён быў заблакаваны."
+    Verified Email: "Гэты чат патрабуе пацверджаны адрас электроннай пошты. Пацвердзіць яго можна ў наладах бяспекі Twitch."
+    Verified Phone: "Гэты чат патрабуе пацверджаны нумар тэлефона. Пацвердзіць яго можна ў наладах бяспекі Twitch."
+    Held: "Мадэратары правяраюць тваё паведамленне, таму яно яшчэ не адпраўлена."
+    Rejected: "Тваё паведамленне не адпраўлена з-за налад мадэрацыі канала."
+    Not In Good Standing: "Тваё паведамленне не адпраўлена, бо твой уліковы запіс мае парушэнні ў гэтым канале."
+    No Permission: "У цябе няма дазволу на гэта."
+    Bad Characters: "Тваё паведамленне не адпраўлена, бо яно змяшчае сімвалы, якія Twitch не можа апрацаваць."
+    Unknown Command: "Twitch не ведае гэтай каманды."
+  Translate Your Messages: "Перакладаць свае паведамленні"
+  Stop Translating Your Messages: "Спыніць пераклад сваіх паведамленняў"
+  Translate Into: "Перакладаць на"
+  Sends As: "Будзе адпраўлена:"
+  Translation Preview Hint: "Твае паведамленні адпраўляюцца на гэтай мове."
+  Translation Failed: "Тваё паведамленне не адпраўлена, бо яго не ўдалося перакласці: {error}"
+  Translation Preview Hint YouTube: "«Адправіць» перакладае ваша паведамленне з дапамогай YouTube і паказвае яго тут. Націсніце «Адправіць» яшчэ раз, каб адправіць яго."
 Emote Picker:
   Emotes: Эмоўты
   Search Emotes: Пошук эмоўтаў

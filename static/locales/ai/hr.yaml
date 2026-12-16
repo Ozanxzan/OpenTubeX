@@ -62,6 +62,7 @@ Unload Multiple Tabs Confirmation:
   Unload Tabs: Ukloni {count} karticu iz memorije | Ukloni {count} kartice iz memorije | Ukloni {count} kartica iz memorije
 Tabs Unloaded To Free Memory: Radi oslobađanja memorije uklonjena je {count} kartica koju niste nedavno koristili | Radi oslobađanja memorije uklonjene su {count} kartice koje niste nedavno koristili | Radi oslobađanja memorije uklonjeno je {count} kartica koje niste nedavno koristili
 Resize Tab Bar: Promijeni veličinu trake kartica
+Resize Panel: Promijeni veličinu ploče
 Find in page: Pronađi na stranici
 Previous match: Prethodno podudaranje
 Next match: Sljedeće podudaranje
@@ -331,7 +332,6 @@ Subscriptions:
     Platform Description: Pratite kanale na platformi {platform} kako biste vidjeli njihove objave na kartici Platforme u svojim pretplatama. Pronađite kanale pretraživanjem ili ih dodajte prema adresi njihove stranice. Njihovi se mediji reproduciraju pomoću yt-dlp.
     Add Channel: Dodaj kanal
     Search Or Paste Channel: Pretražite ili zalijepite adresu kanala
-    Invalid Channel: Unesite adresu stranice kanala na platformi Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion ili media.ccc.de.
     Channel Not Found: Na ovoj adresi nema kanala.
     Channel Already Followed: Već pratite ovaj kanal.
     Channel Could Not Be Loaded: Kanal se nije mogao učitati.
@@ -497,7 +497,8 @@ Settings:
     Keep Playlists: "Zadrži zbirke"
     Remove Playlists: "Ukloni s ovog uređaja"
     Keep Playlists Failed: "Zadržavanje zbirki nije uspjelo: {error}"
-    Rate Videos: "Označavanje videozapisa i objava sa sviđa mi se i ne sviđa mi se"
+    Show Ratings From YouTube: "Prikaz tvojih oznaka Sviđa mi se i Ne sviđa mi se s YouTubea"
+    Ratings Notice: "Kad je isključeno, prikazuju se samo oznake Sviđa mi se i Ne sviđa mi se koje daš u OpenTubeXu, a ne one iz drugih YouTube aplikacija."
     Sync Subscriptions: "Sinkroniziraj pretplate s YouTubeom"
     Sync Playlists: "Sinkroniziraj zbirke s YouTubeom"
     Sync Now: "Sinkroniziraj sada"
@@ -567,13 +568,13 @@ Settings:
     Profile Selector Touch Hint: Profil možete promijeniti i dugim pritiskom na ikonu profila
     Profile Selector Remote Hint: Profil možete promijeniti i dugim pritiskom na ikonu profila
   Categories:
-    General Description: Jezik, pokretanje, kartice i prijevod
+    General Description: Pokretanje, kartice, obavijesti i jezik
     Appearance: Izgled
     Appearance Description: Tema, raspored, navigacija i popisi videozapisa
     Content appearance: Popisi videozapisa i minijature
     Layout: Raspored
-    Playback Description: "Kvaliteta, međuspremanje, kontrole playera, titlovi i postavke po kanalu"
-    Subscriptions Description: Osvježavanje izvora, obavijesti o novim videozapisima i RSS izvori
+    Playback Description: "Kvaliteta, međuspremanje, kontrole, geste, načini prikaza i titlovi"
+    Subscriptions Description: Osvježavanje izvora, ostale platforme, RSS izvori i postavke po kanalu
     Downloads Description: Mapa za preuzimanja, predlošci, automatska preuzimanja i minijature
     Focus: Fokus
     Focus Description: Skriveni sadržaj, ograničenja gledanja, podsjetnici i roditeljski nadzor
@@ -588,7 +589,11 @@ Settings:
     Advanced Description: "Pozadinski servisi, vanjski alati, proxy i dijagnostika"
     Alternative providers: Pružatelji videozapisa i metapodataka
     Providers: Pružatelji
-    System: Sustav
+    Troubleshooting: Rješavanje problema
+    Behavior: Ponašanje
+    Controls: Kontrole
+    Viewing: Prikaz
+    Feeds: Izvori
   Highlight Changed Settings: Istakni postavke koje se razlikuju od zadanih
   Reset Setting to Default: Vrati ovu postavku na zadanu vrijednost
   Performance Impact:
@@ -725,6 +730,15 @@ Settings:
       Choose Language: Odaberi jezik
       Description: Tekst na jeziku aplikacije već je izuzet. Dodajte druge jezike koje razumijete. Neprevedeni tekst videozapisa i automatske sinkronizacije također koriste ovaj popis.
       Remove Language: Ponovno prevodi tekst ({language})
+      Enable Live Chat Translations: "Omogući prijevode razgovora uživo"
+      Auto-translate Live Chat: "Automatski prevodi razgovor uživo"
+      Translation Service: "Usluga prevođenja"
+      YouTube: "YouTube"
+      On This Device: "Na ovom uređaju"
+      Device Description: "Prevodi bez slanja teksta bilo kamo, pomoću Mozillinih jezičnih modela. Model svakog jezika preuzima se s poslužitelja {host} kada prvi put prevodite s tog jezika."
+      Language Models: "Preuzeti jezični modeli"
+      No Language Models: "Još nema nijednog"
+      Delete Language Model: "Izbriši jezični model {source} → {target}"
     Avoid translation:
       Avoid translation: Daj prednost neprevedenom tekstu videozapisa
       Disabled: Onemogućeno
@@ -793,10 +807,13 @@ Settings:
     Ignore System Haptics Setting: Zanemari postavku haptike sustava
     Share Menu Playlist: Zbirka za dijeljene videozapise
     Sections:
-      Startup and Tabs: Pokretanje i kartice
       Language and Region: Jezik i regija
       System: Sustav
       Browsing: Pregledavanje
+      Startup: Pokretanje
+      System Notifications: Obavijesti sustava
+      In-App Notifications: Obavijesti u aplikaciji
+      Notify About: O čemu obavještavati
     Content Language:
       Content Language: Jezik sadržaja
       App Language: Jezik aplikacije
@@ -826,7 +843,6 @@ Settings:
       Interface: "Sučelje"
       Side Bar and Header: "Bočna traka i zaglavlje"
       Tabs: "Kartice"
-      Player: "Player"
       Scrolling: "Pomicanje"
       Notifications: "Obavijesti"
     Only Show Important Notifications: Prikaži samo važne obavijesti
@@ -1260,6 +1276,10 @@ Settings:
     Video Quality: Kvaliteta videozapisa
     Subtitles Enabled: Titlovi su omogućeni
     Volume: Glasnoća
+    Sections:
+      Playback Per Channel: Reprodukcija po kanalu
+      Feeds Per Channel: Izvori po kanalu
+      Feeds Per Channel Description: Odaberite za svaki pretplaćeni kanal koje se njegove objave prikazuju u vašim izvorima, a o kojima primate obavijesti.
   Download Settings:
     Download Settings: Preuzimanja
     Enable Downloads: Omogući preuzimanja
@@ -1714,6 +1734,7 @@ Settings:
     Select Takeout data: "Odaberite podatke za uvoz"
     Import selected data: "Uvezi odabrane podatke"
     No supported Takeout data: "U ovom ZIP-u nisu pronađeni podržani YouTube podaci."
+    Unsupported ZIP compression: "Ova ZIP datoteka koristi metodu sažimanja koju OpenTubeX ne može pročitati. Uvezite izvornu datoteku ili je ponovno zapakirajte standardnim ZIP sažimanjem."
     Data And Storage: Podaci i pohrana
     Profile Directory: Mapa profila
     Open Profile Directory: Otvori mapu profila
@@ -1995,7 +2016,7 @@ Settings:
   Experimental Settings:
     Disable Hardware Acceleration: Onemogući hardversko ubrzanje
   Interface Customizer:
-    Customize Interface: "Prilagodi sučelje"
+    Customize Player: "Prilagodi reproduktor"
     Preview: "Pregled"
     Desktop: "Računalo"
     Mobile: "Mobitel"
@@ -2016,6 +2037,7 @@ Settings:
   Highlight Changed Settings Label: Promijenjene
   Subscription Tabs:
     Title: "Kartice pretplata"
+    Customize: "Prilagodi kartice pretplata"
     Hint: "Promijenite redoslijed kartica na stranici Pretplate. Skrivene kartice zadržavaju svoje mjesto za kada ih ponovno prikažete."
     Hidden: "(skriveno)"
   Profile Setting: "Koristi ga samo {profile}. Odaberi za korištenje zajedničke vrijednosti."
@@ -2037,7 +2059,6 @@ Settings:
   Advanced Options: "Napredne opcije"
   Related Settings: "Povezane postavke"
   Turn Off Elsewhere: "Isključite „{setting}“ u kategoriji {location} da biste ovo promijenili."
-  Turn On Elsewhere: "Uključite „{setting}“ u kategoriji {location} da biste ovo promijenili."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "reklame, oglasi, sponzori, preskakanje sponzora, uvod, odjava, samopromocija"
@@ -2099,6 +2120,7 @@ Settings:
       Enable Sync: "drugi uređaji, mobitel, računalo"
     Data Settings:
       Export backup: "prelazak na novi uređaj, spremanje podataka, sigurnosna kopija"
+  Turn On Above: Uključite „{setting}“ iznad da biste ovo promijenili.
 Tutorial:
   Skip: Preskoči
   Next: Dalje
@@ -2641,6 +2663,15 @@ Video:
   Hide Video: Sakrij video
   Unhide Video: Prikaži video
   Up Next Filters Hide All: Vaši filtri skrivaju sve preporučene videozapise.
+  Stream Together:
+    Title: "Zajedničko streamanje"
+    Live With: "Uživo zajedno"
+    More Channels: "+{count}"
+    Total Viewers: "{count} gledatelj ukupno | {count} gledatelja ukupno | {count} gledatelja ukupno"
+  Translate Chat Automatically: "Automatski prevodi poruke"
+  Translate Chat Message: "Prevedi poruku"
+  Show Original Chat Message: "Prikaži izvornu poruku"
+  Translating Chat Message: "Prevođenje poruke"
 Playlist:
   Jump to Current Video: "Skoči na trenutačni videozapis"
   Sort Loading Progress: "Učitavanje videozapisa za sortiranje: {loaded} od {total}"
@@ -2910,10 +2941,10 @@ Description:
   Music: Glazba
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "Komentari koje ovdje objavite automatski se prate radi odgovora, sve dok su obavijesti o odgovorima uključene u postavkama komentara."
+    Watch Posted Comments: "Komentari koje ovdje objavite automatski se prate radi odgovora, sve dok su obavijesti o odgovorima uključene u postavkama obavijesti."
     Add to YouTube Watch History: "Dodaje videozapise koje pokrećeš u tvoju povijest gledanja na YouTubeu kako bi preporuke učile iz njih, osim ako je povijest pauzirana na YouTubeu."
     YouTube Watch History: "Sprema li YouTube videozapise koje gledaš s ovim kanalom, na svim uređajima. Isključivanjem ovoga pauzira se povijest gledanja na YouTubeu."
-    Rate Videos: "Prikazuje gumbe Sviđa mi se i Ne sviđa mi se na videozapisima i objavama. Kako bi se prikazala tvoja ocjena, svaki videozapis koji otvoriš provjerava se na YouTubeu s tvojim računom, pa YouTube saznaje koje videozapise otvaraš, čak i kad se ne dodaju u povijest gledanja. Ocjene objava ne provjeravaju se, pa se prikazuju samo one koje daš ovdje."
+    Show Ratings From YouTube: "Oznake Sviđa mi se i Ne sviđa mi se koje daš ovdje uvijek se prikazuju. Ovo prikazuje i one dane drugdje, na videozapisima, komentarima i najnovijim objavama kanala. Kako bi se pronašle, videozapisi, komentari i objave koje otvoriš provjeravaju se na YouTubeu s tvojim računom, pa YouTube saznaje što otvaraš, čak i kad se to ne doda u povijest gledanja. Glasovi u anketama i oznake Sviđa mi se na starijim objavama ne mogu se provjeriti."
     Sync Subscriptions: "Usklađuje „Svi kanali” i tvoje YouTube pretplate u oba smjera. Otkazivanje pretplate na YouTubeu uklanja kanal iz svih profila."
     Sync Playlists: "Tvoje YouTube zbirke, „Pogledaj kasnije” i „Videozapisi koji mi se sviđaju” prikazuju se u „Tvoje zbirke”, a promjene koje u njima ovdje napraviš primjenjuju se i na YouTubeu. Ne sinkroniziraju se s tvojim drugim uređajima i nisu uključene kada izvoziš sve zbirke ili izrađuješ sigurnosnu kopiju svojih podataka. Kada ovo isključiš ili se odjaviš, možeš ih zadržati na ovom uređaju kao obične zbirke. U svakom slučaju ostaju na YouTubeu."
     Play With Account: "Videozapise koje YouTube blokira bez prijave, poput dobno ograničenih, odmah ponovno učitava tvojim računom. YouTube tada vidi da ih reproduciraš."
@@ -3279,6 +3310,7 @@ Downloads:
     Moving Files: 'Premještanje datoteka…'
     Saving: 'Spremanje u mapu za preuzimanja…'
     Fixing File: 'Popravljanje medijske datoteke…'
+    Time Left: 'preostalo {time}'
   Log:
     Show: 'Prikaži yt-dlp zapisnik'
     Title: 'yt-dlp zapisnik'
@@ -3335,13 +3367,27 @@ Channels:
   Last Upload: Zadnja objava {time}
   Inactive Channels: Neaktivni kanali
   Inactive Notification: '{period} bez objava: {count} pretplaćeni kanal | {period} bez objava: {count} pretplaćena kanala | {period} bez objava: {count} pretplaćenih kanala'
+  Last Upload Unknown: Zadnja objava nepoznata
+  Refresh Failed: Osvježavanje nije uspjelo
+  List View: Prikaz popisa
+  Grid View: Prikaz mreže
+  Channel Column: Kanal
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Otkazati pretplatu na {count} kanal? | Otkazati pretplatu na {count} kanala? | Otkazati pretplatu na {count} kanala?
+  Selected Channels Hidden: '{count} od njih nije prikazan uz trenutno pretraživanje, filtar ili grupu. | {count} od njih nisu prikazana uz trenutno pretraživanje, filtar ili grupu. | {count} od njih nije prikazano uz trenutno pretraživanje, filtar ili grupu.'
+  Unsubscribed From Channels: Otkazana pretplata na {count} kanal | Otkazana pretplata na {count} kanala | Otkazana pretplata na {count} kanala
   Sort By:
     Last Upload Newest: Zadnja objava (najnovija)
     Last Upload Oldest: Zadnja objava (najstarija)
+    Recently Added: Nedavno dodani
 Search Bar:
   Use Suggestion: Upotrijebi prijedlog
   Video Link: "Video: {title}"
   Channel Link: "Kanal: {title}"
+  Open in New Tabs: Otvori u novim karticama
+  Videos Added to Queue: '{count} videozapis dodan je u red | {count} videozapisa dodana su u red | {count} videozapisa dodano je u red'
+  Videos Failed to Load: '{count} videozapis nije se mogao učitati pa je izostavljen | {count} videozapisa nisu se mogla učitati pa su izostavljena | {count} videozapisa nije se moglo učitati pa su izostavljeni'
+  Opened Videos in Background Tabs: '{count} videozapis otvoren je u kartici u pozadini | {count} videozapisa otvorena su u karticama u pozadini | {count} videozapisa otvoreno je u karticama u pozadini'
 Theme Discovery:
   Discover Themes: "Otkrij teme"
   Refresh: "Osvježi"
@@ -3531,6 +3577,8 @@ Subscription Groups:
   Show Channels in All: Prikaži kanale u Sve
   Show Channels in All Description: Kada je isključeno, kanali koji pripadaju samo ovoj grupi sakriveni su iz sažetka pretplata Sve.
   All Hidden From All: Svi kanali u trenutnom profilu sakriveni su iz sažetka Sve.
+  Ungrouped: Bez grupe
+  No Ungrouped Channels: Svaki kanal u trenutnom profilu nalazi se u grupi.
 Yattee Server:
   API Error (Click to copy): Greška Yattee poslužitelja (pritisni za kopiranje)
   Unsupported page: Ova stranica nije dostupna s Yattee poslužiteljem. Uključite „{fallbackSetting}” kako biste je učitali lokalnim sučeljem.
@@ -3552,6 +3600,7 @@ Download for Apple Silicon: 'Preuzmi za Apple silicon'
 x64 Build on Windows on Arm: 'Koristite x64 verziju na Windows računalu s Arm procesorom, pa aplikacija radi sporije. Umjesto nje instalirajte Arm64 verziju.'
 Download for Arm64: 'Preuzmi za Arm64'
 Outdated WebView: 'Android System WebView {version} prestar je za OpenTubeX, pa dijelovi aplikacije mogu izgledati neispravno ili ne raditi. Ažurirajte Android System WebView na verziju {minimum} ili noviju ili odaberite noviju implementaciju WebViewa u Opcijama za razvojne programere.'
+Update WebView: Ažuriraj
 Digital Wellbeing:
   Watch time limit almost reached: "Do dnevnog ograničenja vremena gledanja preostalo je {duration}"
   Shorts limit almost reached: "Do dnevnog ograničenja Shorts videozapisa preostalo je {duration}"
@@ -3666,6 +3715,11 @@ Incognito Tab: Anonimna kartica
 Text Translation:
   Translating, please wait: Pričekajte, prevodi se
   Translation failed: Prevođenje nije uspjelo
+  Downloading Language Model: "Preuzimanje jezičnog modela {source} → {target} ({size}) s poslužitelja {host}"
+  Language Not Available On Device: "Tekst ({language}) ne može se prevesti na ovom uređaju"
+  Unknown Language: "Jezik ovog teksta nije poznat"
+  Already In Language: "Ova je poruka već na jeziku: {language}"
+  Browser Not Allowed To Download: "Mozilla dopušta preuzimanje svojih jezičnih modela samo u Firefoxu i Safariju. Otvorite web-aplikaciju u jednom od njih za prevođenje na uređaju."
 Invidious:
   Errors:
     Not configured: Nijedna Invidious instanca nije postavljena. Odaberite jednu u Postavke → Napredno.
@@ -3816,6 +3870,11 @@ Twitch Chat:
     Anonymous Gifter: 'Anonimni gledatelj'
     Timed Out: '{name} je privremeno isključen na {duration}.'
     Banned: '{name} je trajno isključen.'
+    Gift Upgrade: "{name} nastavlja pretplatu koju je dobio na dar od korisnika {gifter}."
+    Anonymous Gift Upgrade: "{name} nastavlja pretplatu koju je dobio na dar od anonimnog gledatelja."
+    Prime Upgrade: "{name} nadogradio je svoju Prime pretplatu na razinu {tier}."
+    Paying Forward: "{name} prosljeđuje darovanu pretplatu zajednici."
+    Paying Forward To: "{name} prosljeđuje darovanu pretplatu korisniku {recipient}."
   First Message: 'Prva poruka'
   Highlighted Message: 'Istaknuta poruka'
   Redeemed Reward: 'Iskorištena nagrada: {reward}'
@@ -3836,6 +3895,33 @@ Twitch Chat:
   Color Changed: 'Boja vašeg imena sada je {color}.'
   Color Failed: 'Nije moguće promijeniti boju vašeg imena: {error}'
   Characters Left: 'Preostao je {count} znak | Preostala su {count} znaka | Preostalo je {count} znakova'
+  Chat Notices:
+    Followers Only: "Ovaj chat je samo za pratitelje. Zaprati kanal {channel} za sudjelovanje u chatu."
+    Followers Only Followed: "Za chatanje ovdje moraš pratiti kanal {channel} najmanje {duration}."
+    Subscribers Only: "Ovaj chat je samo za pretplatnike. Pretplati se na kanal {channel} za sudjelovanje u chatu."
+    Emote Only: "Ovaj chat je u načinu samo emotikona, pa tvoje poruke mogu sadržavati samo emotikone."
+    Slow Mode: "Ovaj chat je u sporom načinu. Sljedeću poruku možeš poslati za {duration}."
+    Unique Only: "Ovaj chat dopušta samo jedinstvene poruke, a tvoja je već poslana ranije."
+    Duplicate: "Tvoja poruka nije poslana jer je ista kao ona koju si poslao prije manje od 30 sekundi."
+    Rate Limited: "Tvoja poruka nije poslana jer prebrzo šalješ poruke."
+    Timed Out: "Privremeno si isključen još {duration}."
+    Banned: "Zabranjen ti je pristup chatu kanala {channel}."
+    Channel Suspended: "Ovaj kanal ne postoji ili je suspendiran."
+    Verified Email: "Ovaj chat zahtijeva potvrđenu adresu e-pošte. Svoju možeš potvrditi u sigurnosnim postavkama Twitcha."
+    Verified Phone: "Ovaj chat zahtijeva potvrđeni broj telefona. Svoj možeš potvrditi u sigurnosnim postavkama Twitcha."
+    Held: "Moderatori pregledavaju tvoju poruku pa još nije poslana."
+    Rejected: "Tvoja poruka nije poslana zbog postavki moderiranja kanala."
+    Not In Good Standing: "Tvoja poruka nije poslana jer tvoj račun nema dobar status na ovom kanalu."
+    No Permission: "Nemaš dopuštenje za to."
+    Bad Characters: "Tvoja poruka nije poslana jer sadrži znakove koje Twitch ne može obraditi."
+    Unknown Command: "Twitch ne prepoznaje ovu naredbu."
+  Translate Your Messages: "Prevodi vaše poruke"
+  Stop Translating Your Messages: "Prestani prevoditi vaše poruke"
+  Translate Into: "Prevedi na"
+  Sends As: "Šalje se:"
+  Translation Preview Hint: "Vaše se poruke šalju na ovom jeziku."
+  Translation Failed: "Vaša poruka nije poslana jer se nije mogla prevesti: {error}"
+  Translation Preview Hint YouTube: "Pošalji prevodi vašu poruku pomoću YouTubea i prikazuje je ovdje. Ponovno pritisnite Pošalji da biste je poslali."
 Emote Picker:
   Emotes: Emotikoni
   Search Emotes: Pretraži emotikone

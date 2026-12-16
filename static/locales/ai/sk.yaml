@@ -62,6 +62,7 @@ Unload Multiple Tabs Confirmation:
   Unload Tabs: Uvoľniť {count} kartu | Uvoľniť {count} kariet
 Tabs Unloaded To Free Memory: Kvôli nedostatku pamäte sa uvoľnila {count} karta, ktorú ste nedávno nepoužili | Kvôli nedostatku pamäte sa uvoľnili {count} karty, ktoré ste nedávno nepoužili | Kvôli nedostatku pamäte sa uvoľnilo {count} kariet, ktoré ste nedávno nepoužili
 Resize Tab Bar: Zmeniť veľkosť panela kariet
+Resize Panel: Zmeniť veľkosť panela
 Find in page: Hľadať na stránke
 Previous match: Predchádzajúca zhoda
 Next match: Nasledujúca zhoda
@@ -329,7 +330,6 @@ Subscriptions:
     Platform Description: Sledujte kanály na platforme {platform} a ich novo nahraný obsah uvidíte na karte Platformy vo svojich odberoch. Kanály nájdete pomocou vyhľadávania alebo ich pridajte podľa adresy ich stránky. Ich médiá sa prehrávajú pomocou yt-dlp.
     Add Channel: Pridať kanál
     Search Or Paste Channel: Hľadajte alebo vložte adresu kanála
-    Invalid Channel: Zadajte adresu stránky kanála na platforme Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion alebo media.ccc.de.
     Channel Not Found: Na tejto adrese nie je žiadny kanál.
     Channel Already Followed: Tento kanál už sledujete.
     Channel Could Not Be Loaded: Kanál sa nepodarilo načítať.
@@ -497,7 +497,8 @@ Settings:
     Keep Playlists: "Ponechať playlisty"
     Remove Playlists: "Odstrániť z tohto zariadenia"
     Keep Playlists Failed: "Playlisty sa nepodarilo ponechať: {error}"
-    Rate Videos: "Označovať videá a príspevky ako páči a nepáči"
+    Show Ratings From YouTube: "Zobrazovať vaše hodnotenia Páči sa mi a Nepáči sa mi z YouTube"
+    Ratings Notice: "Keď je vypnuté, zobrazujú sa len hodnotenia Páči sa mi a Nepáči sa mi, ktoré zadáte v OpenTubeX, nie tie z iných aplikácií YouTube."
     Sync Now: "Synchronizovať teraz"
     Synced: "Synchronizované s YouTube"
     Sync Failed: "Synchronizácia s YouTube zlyhala: {error}"
@@ -565,13 +566,13 @@ Settings:
     Profile Selector Touch Hint: Profil môžete prepnúť aj podržaním prsta na ikone profilu
     Profile Selector Remote Hint: Profil môžete prepnúť aj stlačením a podržaním ikony profilu
   Categories:
-    General Description: Jazyk, spustenie, karty a preklad
+    General Description: Spustenie, karty, upozornenia a jazyk
     Appearance: Vzhľad
     Appearance Description: Motív, rozloženie, navigácia a zoznamy videí
     Content appearance: Zoznamy videí a miniatúry
     Layout: Rozloženie
-    Playback Description: "Kvalita, vyrovnávacia pamäť, ovládanie prehrávača, titulky a nastavenia pre jednotlivé kanály"
-    Subscriptions Description: Obnovenie kanálov, upozornenia na nové videá a kanály RSS
+    Playback Description: "Kvalita, vyrovnávacia pamäť, ovládanie, gestá, režimy zobrazenia a titulky"
+    Subscriptions Description: Obnovenie zdrojov, ďalšie platformy, kanály RSS a nastavenia pre jednotlivé kanály
     Downloads Description: Priečinok na sťahovanie, šablóny, automatické sťahovanie a miniatúry
     Focus: Sústredenie
     Focus Description: Skrytý obsah, limity sledovania, pripomienky a rodičovská kontrola
@@ -586,7 +587,11 @@ Settings:
     Advanced Description: "Backendy, externé nástroje, proxy a diagnostika"
     Alternative providers: Poskytovatelia videí a metaúdajov
     Providers: Poskytovatelia
-    System: Systém
+    Troubleshooting: Riešenie problémov
+    Behavior: Správanie
+    Controls: Ovládanie
+    Viewing: Zobrazenie
+    Feeds: Zdroje
   Highlight Changed Settings: Zvýrazniť nastavenia odlišné od predvolených
   Reset Setting to Default: Obnoviť predvolenú hodnotu tohto nastavenia
   Performance Impact:
@@ -723,6 +728,15 @@ Settings:
       Choose Language: Vyberte jazyk
       Description: Text v jazyku aplikácie je už vynechaný. Pridajte ďalšie jazyky, ktorým rozumiete. Tento zoznam používa aj nepreložený text videí a automatický dabing.
       Remove Language: Znova prekladať text v jazyku {language}
+      Enable Live Chat Translations: "Zapnúť preklady živého chatu"
+      Auto-translate Live Chat: "Automaticky prekladať živý chat"
+      Translation Service: "Prekladová služba"
+      YouTube: "YouTube"
+      On This Device: "V tomto zariadení"
+      Device Description: "Prekladá pomocou jazykových modelov od Mozilly bez odosielania textu kamkoľvek. Model každého jazyka sa stiahne z {host}, keď z daného jazyka prvýkrát prekladáte."
+      Language Models: "Stiahnuté jazykové modely"
+      No Language Models: "Zatiaľ žiadne"
+      Delete Language Model: "Vymazať jazykový model {source} → {target}"
     Avoid translation:
       Avoid translation: Uprednostniť nepreložený text videí
       Disabled: Vypnuté
@@ -791,10 +805,13 @@ Settings:
     Ignore System Haptics Setting: Ignorovať systémové nastavenie haptiky
     Share Menu Playlist: Playlist pre zdieľané videá
     Sections:
-      Startup and Tabs: Spustenie a karty
       Language and Region: Jazyk a oblasť
       System: Systém
       Browsing: Prehliadanie
+      Startup: Spustenie
+      System Notifications: Systémové upozornenia
+      In-App Notifications: Upozornenia v aplikácii
+      Notify About: Na čo upozorňovať
     Content Language:
       Content Language: Jazyk obsahu
       App Language: Jazyk aplikácie
@@ -824,7 +841,6 @@ Settings:
       Interface: "Rozhranie"
       Side Bar and Header: "Bočný panel a hlavička"
       Tabs: "Karty"
-      Player: "Prehrávač"
       Scrolling: "Posúvanie"
       Notifications: "Upozornenia"
     Only Show Important Notifications: Zobrazovať iba dôležité upozornenia
@@ -1258,6 +1274,10 @@ Settings:
     Video Quality: Kvalita videa
     Subtitles Enabled: Titulky zapnuté
     Volume: Hlasitosť
+    Sections:
+      Playback Per Channel: Prehrávanie podľa kanálov
+      Feeds Per Channel: Zdroje podľa kanálov
+      Feeds Per Channel Description: Pri každom odoberanom kanáli vyberte, ktoré jeho nahrané videá sa zobrazia vo vašich zdrojoch a na ktoré budete upozornení.
   Download Settings:
     Download Settings: Sťahovanie
     Enable Downloads: Zapnúť sťahovanie
@@ -1709,6 +1729,7 @@ Settings:
     Select Takeout data: "Vyberte údaje na import"
     Import selected data: "Importovať vybrané údaje"
     No supported Takeout data: "V tomto ZIP sa nenašli podporované údaje YouTube."
+    Unsupported ZIP compression: "Tento súbor ZIP používa metódu kompresie, ktorú OpenTubeX nedokáže prečítať. Importujte pôvodný súbor alebo ho znova zbaľte so štandardnou kompresiou ZIP."
     Data And Storage: Údaje a úložisko
     Profile Directory: Priečinok profilu
     Open Profile Directory: Otvoriť priečinok profilu
@@ -1984,7 +2005,7 @@ Settings:
     Unlocking: Odomyká sa…
   No Settings Found: Nenašli sa žiadne nastavenia
   Interface Customizer:
-    Customize Interface: "Prispôsobiť rozhranie"
+    Customize Player: "Prispôsobiť prehrávač"
     Preview: "Ukážka"
     Desktop: "Počítač"
     Mobile: "Mobil"
@@ -2005,6 +2026,7 @@ Settings:
   Highlight Changed Settings Label: Zmenené
   Subscription Tabs:
     Title: "Karty odberov"
+    Customize: "Prispôsobiť karty odberov"
     Hint: "Zmeňte poradie kariet na stránke Odbery. Skryté karty si ponechajú svoje miesto pre prípad, že ich znova zobrazíte."
     Hidden: "(skryté)"
   Profile Setting: "Používa len {profile}. Vyberte na použitie zdieľanej hodnoty."
@@ -2026,7 +2048,6 @@ Settings:
   Advanced Options: "Rozšírené možnosti"
   Related Settings: "Súvisiace nastavenia"
   Turn Off Elsewhere: "Ak to chcete zmeniť, vypnite „{setting}“ v sekcii {location}."
-  Turn On Elsewhere: "Ak to chcete zmeniť, zapnite „{setting}“ v sekcii {location}."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "reklamy, sponzori, preskočiť sponzorov, intro, outro, sebapropagácia"
@@ -2088,6 +2109,7 @@ Settings:
       Enable Sync: "iné zariadenia, telefón, počítač, synchronizácia"
     Data Settings:
       Export backup: "presun na nové zariadenie, uložiť údaje, záloha"
+  Turn On Above: Ak to chcete zmeniť, zapnite vyššie „{setting}“.
 Tutorial:
   Skip: Preskočiť
   Next: Ďalej
@@ -2609,6 +2631,15 @@ Video:
   Hide Video: Skryť video
   Unhide Video: Zobraziť video
   Up Next Filters Hide All: Vaše filtre skrývajú všetky odporúčané videá.
+  Stream Together:
+    Title: "Spoločný stream"
+    Live With: "Naživo s"
+    More Channels: "+{count}"
+    Total Viewers: "Celkovo sleduje 1 divák | Celkovo sledujú {count} diváci | Celkovo sleduje {count} divákov"
+  Translate Chat Automatically: "Automaticky prekladať správy"
+  Translate Chat Message: "Preložiť správu"
+  Show Original Chat Message: "Zobraziť pôvodnú správu"
+  Translating Chat Message: "Správa sa prekladá"
 Playlist:
   Jump to Current Video: "Prejsť na aktuálne video"
   Sort Loading Progress: "Načítavajú sa videá na zoradenie: {loaded} z {total}"
@@ -2876,12 +2907,12 @@ Description:
   Music: Hudba
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "Komentáre, ktoré tu uverejníte, sa automaticky sledujú kvôli odpovediam, pokiaľ máte v nastaveniach komentárov zapnuté upozornenia na odpovede."
+    Watch Posted Comments: "Komentáre, ktoré tu uverejníte, sa automaticky sledujú kvôli odpovediam, pokiaľ máte v nastaveniach upozornení zapnuté upozornenia na odpovede."
     Sync Subscriptions: "Synchronizuje profil Všetky kanály a vaše odbery na YouTube oboma smermi. Zrušenie odberu na YouTube odstráni kanál zo všetkých profilov."
     Sync Playlists: "Vaše playlisty z YouTube, Pozrieť neskôr a Videá, ktoré sa mi páčia, sa zobrazia v sekcii Vaše playlisty a zmeny, ktoré v nich tu urobíte, sa urobia aj na YouTube. Nesynchronizujú sa s vašimi ďalšími zariadeniami a nie sú zahrnuté, keď exportujete všetky playlisty alebo zálohujete svoje údaje. Keď túto možnosť vypnete alebo sa odhlásite, môžete si ich v tomto zariadení ponechať ako bežné playlisty. Na YouTube zostanú v každom prípade."
     Add to YouTube Watch History: "Pridáva prehrávané videá do vašej histórie pozerania na YouTube, aby sa z nich učili odporúčania, pokiaľ nie je na YouTube pozastavená."
     YouTube Watch History: "Či YouTube ukladá videá, ktoré pozeráte s týmto kanálom, na všetkých zariadeniach. Vypnutím tejto možnosti sa história pozerania na YouTube pozastaví."
-    Rate Videos: "Zobrazuje pri videách a príspevkoch tlačidlá Páči sa mi a Nepáči sa mi. Aby sa zobrazilo vaše hodnotenie, každé otvorené video sa vyhľadá na YouTube s vaším účtom, takže YouTube zistí, ktoré videá otvárate, aj keď sa nepridajú do histórie pozerania. Hodnotenia príspevkov sa nevyhľadávajú, takže sa zobrazia len tie, ktoré zadáte tu."
+    Show Ratings From YouTube: "Hodnotenia Páči sa mi a Nepáči sa mi, ktoré zadáte tu, sa zobrazujú vždy. Táto možnosť zobrazí aj tie, ktoré ste zadali inde, pri videách, komentároch a najnovších príspevkoch kanála. Aby sa našli, otvorené videá, komentáre a príspevky sa vyhľadajú na YouTube s vaším účtom, takže YouTube zistí, čo otvárate, aj keď sa to nepridá do histórie pozerania. Hlasy v anketách a hodnotenia Páči sa mi pri starších príspevkoch sa vyhľadať nedajú."
     Play With Account: "Videá, ktoré YouTube bez prihlásenia blokuje, napríklad s vekovým obmedzením, hneď skúsi znova s vaším účtom. YouTube potom vidí, že ich prehrávate."
   General Settings:
     Translate Automatically: "Každý preklad je požiadavka na YouTube. Automatické prekladanie ich odosiela oveľa viac, takže je pravdepodobnejšie, že YouTube dočasne obmedzí požiadavky z vášho pripojenia."
@@ -3243,6 +3274,7 @@ Downloads:
     Moving Files: 'Presúvajú sa súbory…'
     Saving: 'Ukladá sa do priečinka sťahovania…'
     Fixing File: 'Opravuje sa mediálny súbor…'
+    Time Left: 'zostáva {time}'
   Log:
     Show: 'Zobraziť záznam yt-dlp'
     Title: 'Záznam yt-dlp'
@@ -3299,9 +3331,19 @@ Channels:
   Last Upload: Naposledy nahrané {time}
   Inactive Channels: Neaktívne kanály
   Inactive Notification: 1 odoberaný kanál už {period} nič nenahral | {count} odoberané kanály už {period} nič nenahrali | {count} odoberaných kanálov už {period} nič nenahralo
+  Last Upload Unknown: Posledné nahranie neznáme
+  Refresh Failed: Obnovenie zlyhalo
+  List View: Zobrazenie zoznamu
+  Grid View: Zobrazenie mriežky
+  Channel Column: Kanál
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Zrušiť odber 1 kanála? | Zrušiť odber {count} kanálov? | Zrušiť odber {count} kanálov?
+  Selected Channels Hidden: 1 z nich sa pri aktuálnom vyhľadávaní, filtri alebo skupine nezobrazuje. | {count} z nich sa pri aktuálnom vyhľadávaní, filtri alebo skupine nezobrazujú. | {count} z nich sa pri aktuálnom vyhľadávaní, filtri alebo skupine nezobrazuje.
+  Unsubscribed From Channels: Odber 1 kanála bol zrušený | Odber {count} kanálov bol zrušený | Odber {count} kanálov bol zrušený
   Sort By:
     Last Upload Newest: Posledné nahranie (najnovšie)
     Last Upload Oldest: Posledné nahranie (najstaršie)
+    Recently Added: Nedávno pridané
 Theme Discovery:
   Discover Themes: "Objavovať motívy"
   Refresh: "Obnoviť"
@@ -3412,6 +3454,10 @@ Search Bar:
   Use Suggestion: Použiť návrh
   Video Link: "Video: {title}"
   Channel Link: "Kanál: {title}"
+  Open in New Tabs: Otvoriť na nových kartách
+  Videos Added to Queue: '{count} video pridané do frontu | {count} videá pridané do frontu | {count} videí pridaných do frontu'
+  Videos Failed to Load: '{count} video sa nepodarilo načítať a bolo vynechané | {count} videá sa nepodarilo načítať a boli vynechané | {count} videí sa nepodarilo načítať a boli vynechané'
+  Opened Videos in Background Tabs: '{count} video otvorené na karte na pozadí | {count} videá otvorené na kartách na pozadí | {count} videí otvorených na kartách na pozadí'
 
 Native Permissions:
   Local Network Denied: "Povolenie pre zariadenia v okolí bolo zamietnuté."
@@ -3496,6 +3542,8 @@ Subscription Groups:
   Show Channels in All: Zobrazovať kanály vo Všetko
   Show Channels in All Description: Ak je vypnuté, kanály zaradené iba v tejto skupine sa skryjú z informačného kanála odberov Všetko.
   All Hidden From All: Všetky kanály v aktuálnom profile sú skryté z informačného kanála Všetko.
+  Ungrouped: Bez skupiny
+  No Ungrouped Channels: Každý kanál v aktuálnom profile je v skupine.
 Yattee Server:
   API Error (Click to copy): Chyba servera Yattee (kliknite pre kopírovanie)
   Unsupported page: Táto stránka nie je so serverom Yattee dostupná. Zapnite možnosť „{fallbackSetting}“, aby sa načítala pomocou lokálneho API.
@@ -3516,7 +3564,8 @@ Intel Build on Apple Silicon: 'Používate verziu pre Intel na Macu s Apple sili
 Download for Apple Silicon: 'Stiahnuť pre Apple silicon'
 x64 Build on Windows on Arm: 'Používate verziu x64 na počítači s Windows a procesorom Arm, preto aplikácia beží pomalšie. Namiesto nej nainštalujte verziu Arm64.'
 Download for Arm64: 'Stiahnuť pre Arm64'
-Outdated WebView: 'Android System WebView {version} je pre OpenTubeX príliš starý, takže časti aplikácie môžu vyzerať pokazene alebo nefungovať. Aktualizujte Android System WebView na verziu {minimum} alebo novšiu, prípadne v Možnostiach pre vývojárov vyberte novšiu implementáciu WebView.'
+Outdated WebView: 'Android System WebView {version} je pre OpenTubeX príliš starý, takže časti aplikácie môžu vyzerať pokazené alebo nefungovať. Aktualizujte Android System WebView na verziu {minimum} alebo novšiu, prípadne v Možnostiach pre vývojárov vyberte novšiu implementáciu WebView.'
+Update WebView: Aktualizovať
 Digital Wellbeing:
   Watch time limit almost reached: "Zostáva {duration} do vášho denného limitu času sledovania"
   Shorts limit almost reached: "Zostáva {duration} do vášho denného limitu krátkych videí"
@@ -3631,6 +3680,11 @@ Incognito Tab: Karta inkognito
 Text Translation:
   Translating, please wait: Prekladá sa, čakajte
   Translation failed: Preklad zlyhal
+  Downloading Language Model: "Sťahuje sa jazykový model {source} → {target} ({size}) z {host}"
+  Language Not Available On Device: "Text v jazyku {language} nie je možné v tomto zariadení preložiť"
+  Unknown Language: "Jazyk tohto textu nie je známy"
+  Already In Language: "Táto správa už je v jazyku {language}"
+  Browser Not Allowed To Download: "Mozilla umožňuje sťahovať svoje jazykové modely len vo Firefoxe a Safari. Na preklad v zariadení otvorte webovú aplikáciu v jednom z nich."
 Invidious:
   Errors:
     Not configured: Nie je nastavená žiadna inštancia Invidious. Vyberte ju v Nastavenia → Pokročilé.
@@ -3781,6 +3835,11 @@ Twitch Chat:
     Anonymous Gifter: 'Anonymný divák'
     Timed Out: 'Používateľ {name} je dočasne zablokovaný na {duration}.'
     Banned: 'Používateľ {name} je zablokovaný.'
+    Gift Upgrade: "{name} pokračuje v darovanom predplatnom od {gifter}."
+    Anonymous Gift Upgrade: "{name} pokračuje v darovanom predplatnom od anonymného diváka."
+    Prime Upgrade: "{name}: predplatné Prime zvýšené na úroveň {tier}."
+    Paying Forward: "{name} posúva darované predplatné ďalej komunite."
+    Paying Forward To: "{name} posúva darované predplatné ďalej používateľovi {recipient}."
   First Message: 'Prvá správa'
   Highlighted Message: 'Zvýraznená správa'
   Redeemed Reward: 'Uplatnená odmena: {reward}'
@@ -3801,6 +3860,33 @@ Twitch Chat:
   Color Changed: 'Farba vášho mena je teraz {color}.'
   Color Failed: 'Farbu mena sa nepodarilo zmeniť: {error}'
   Characters Left: 'Zostáva {count} znak | Zostávajú {count} znaky | Zostáva {count} znakov'
+  Chat Notices:
+    Followers Only: "Tento chat je len pre sledujúcich. Ak chceš chatovať, sleduj {channel}."
+    Followers Only Followed: "Ak chceš chatovať tu, musíš sledovať {channel} aspoň {duration}."
+    Subscribers Only: "Tento chat je len pre predplatiteľov. Ak chceš chatovať, predplať si {channel}."
+    Emote Only: "Tento chat je v režime len emotikonov, takže tvoje správy môžu obsahovať len emotikony."
+    Slow Mode: "Tento chat je v pomalom režime. Ďalšiu správu môžeš poslať o {duration}."
+    Unique Only: "Tento chat povoľuje len jedinečné správy a tvoja už bola odoslaná predtým."
+    Duplicate: "Tvoja správa nebola odoslaná, pretože je rovnaká ako tvoja predchádzajúca správa spred menej ako 30 sekúnd."
+    Rate Limited: "Tvoja správa nebola odoslaná, pretože posielaš správy príliš rýchlo."
+    Timed Out: "Máš časový zákaz ešte {duration}."
+    Banned: "Máš zákaz v chate kanála {channel}."
+    Channel Suspended: "Tento kanál neexistuje alebo bol pozastavený."
+    Verified Email: "Tento chat vyžaduje overenú e-mailovú adresu. Overiť ju môžeš v nastaveniach zabezpečenia Twitch."
+    Verified Phone: "Tento chat vyžaduje overené telefónne číslo. Overiť ho môžeš v nastaveniach zabezpečenia Twitch."
+    Held: "Moderátori kontrolujú tvoju správu, preto ešte nebola odoslaná."
+    Rejected: "Tvoja správa nebola odoslaná kvôli nastaveniam moderovania kanála."
+    Not In Good Standing: "Tvoja správa nebola odoslaná, pretože tvoj účet nemá v tomto kanáli dobrú povesť."
+    No Permission: "Na to nemáš povolenie."
+    Bad Characters: "Tvoja správa nebola odoslaná, pretože obsahuje znaky, ktoré Twitch nedokáže spracovať."
+    Unknown Command: "Twitch tento príkaz nepozná."
+  Translate Your Messages: "Prekladať vaše správy"
+  Stop Translating Your Messages: "Prestať prekladať vaše správy"
+  Translate Into: "Prekladať do"
+  Sends As: "Odošle sa:"
+  Translation Preview Hint: "Vaše správy sa odosielajú v tomto jazyku."
+  Translation Failed: "Vaša správa nebola odoslaná, pretože ju nebolo možné preložiť: {error}"
+  Translation Preview Hint YouTube: "Odoslať preloží vašu správu pomocou YouTube a zobrazí ju tu. Ďalším stlačením Odoslať ju odošlete."
 Emote Picker:
   Emotes: Emoty
   Search Emotes: Hľadať emoty

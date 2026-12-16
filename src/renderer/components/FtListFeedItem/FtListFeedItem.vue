@@ -127,11 +127,11 @@
           {{ thumbnailIndex + 1 }}
         </div>
         <div
-          v-if="data.isLive || durationText"
+          v-if="data.isLive || isUpcoming || durationText"
           class="videoDuration"
-          :class="{ live: data.isLive }"
+          :class="{ live: data.isLive, upcoming: isUpcoming }"
         >
-          {{ data.isLive ? t('Video.Live') : durationText }}
+          {{ data.isLive ? t('Video.Live') : isUpcoming ? t('Video.Upcoming') : durationText }}
         </div>
         <div
           v-if="showWatchedStyle && watchProgress?.watched"
@@ -241,16 +241,22 @@
           </h3>
         </RouterLink>
         <div class="infoLine">
+          <!-- Like on Twitch, a stream with other channels lists them all on hover or when pressed -->
           <component
-            :is="channelRoute ? 'router-link' : 'bdi'"
+            :is="collaborators.length > 0 ? 'button' : channelRoute ? 'router-link' : 'bdi'"
             v-if="data.author || platform"
+            ref="channelNameRef"
             class="channelName"
+            :class="{ streamTogetherButton: collaborators.length > 0 }"
             dir="auto"
-            :to="channelRoute ?? undefined"
-            :data-tab-title="data.author"
+            v-bind="channelNameAttributes"
           >
+            <FtChannelAvatarStack
+              v-if="showChannelAvatar && collaborators.length > 0"
+              :thumbnails="streamTogetherAvatars"
+            />
             <FtChannelAvatar
-              v-if="showChannelAvatar"
+              v-else-if="showChannelAvatar"
               :thumbnail="channelAvatar"
             />
             <span class="channelNameText"><FtVerifiedBadge
@@ -258,6 +264,10 @@
               :subscribed="channelFollowed"
               :subscribed-label="t('Subscriptions.Platforms.Following')"
             /></span>
+            <span
+              v-if="collaborators.length > 0"
+              class="streamTogetherCount"
+            >{{ t('Video.Stream Together.More Channels', { count: formatNumber(collaborators.length) }) }}</span>
             <FtIcon
               v-if="platform"
               class="platformIcon"
@@ -379,6 +389,13 @@
           />
         </div>
       </div>
+      <FtStreamTogetherPopover
+        v-if="collaborators.length > 0"
+        :target="streamTogetherTarget"
+        :channels="streamTogetherRows"
+        :platform="data.platform"
+        :summary="streamTogetherSummary"
+      />
       <WatchVideoDownloadPrompt
         v-if="canDownload && showDownloadPrompt"
         :external-url="data.url"
@@ -410,7 +427,9 @@ import { useI18n } from 'vue-i18n'
 import { FtIcon } from '@opentubex/icons'
 
 import FtChannelAvatar from '../FtChannelAvatar/FtChannelAvatar.vue'
+import FtChannelAvatarStack from '../FtChannelAvatar/FtChannelAvatarStack.vue'
 import FtVerifiedBadge from '../FtVerifiedBadge/FtVerifiedBadge.vue'
+import FtStreamTogetherPopover from '../FtStreamTogetherPopover/FtStreamTogetherPopover.vue'
 import FtEmbeddedProgress from '../FtEmbeddedProgress/FtEmbeddedProgress.vue'
 import FtIconButton from '../FtIconButton/FtIconButton.vue'
 import FtInlineMetadata from '../FtInlineMetadata/FtInlineMetadata.vue'
@@ -457,13 +476,14 @@ import { useIncognitoTab } from '../../tabs/TabContext'
 import { findPlatformMetadata, getPlatformCategoryRoute, getPlatformChannelRoute, PLATFORM_ICONS } from '../../../platforms/routes'
 import { isPlatformEnabled } from '../../helpers/platformEnabled'
 import { withTabTitle } from '../../helpers/tabTitles'
+import { getStreamTogetherRows } from '../../helpers/streamTogether'
 
 const props = defineProps({
   /**
    * Items from other platforms can also say how long they are, how often they
    * were viewed, whether they are live, what their channel's avatar is, and
    * details like chapters, see PlatformItem.
-   * @type {import('vue').PropType<import('../../helpers/rssFeeds').RssFeedItem & Partial<Pick<import('../../../platforms/types').PlatformItem, 'duration' | 'viewCount' | 'authorAvatar' | 'chapters' | 'mutedSeconds' | 'expires' | 'previewStrip' | 'category' | 'categoryId'>> & { isLive?: boolean }>}
+   * @type {import('vue').PropType<import('../../helpers/rssFeeds').RssFeedItem & Partial<Pick<import('../../../platforms/types').PlatformItem, 'duration' | 'viewCount' | 'authorAvatar' | 'chapters' | 'mutedSeconds' | 'expires' | 'previewStrip' | 'category' | 'categoryId' | 'collaborators' | 'collaborationViewerCount'>> & { isLive?: boolean, isUpcoming?: boolean }>}
    */
   data: {
     type: Object,
@@ -650,6 +670,43 @@ const publishedText = computed(() => {
     : getRelativeTimeFromDate(props.data.published, false, true, now.value)
 })
 const durationText = computed(() => props.data.duration > 0 ? formatDurationAsTimestamp(props.data.duration) : '')
+// Like YouTube's, scheduled streams say so until they start
+const isUpcoming = computed(() => props.data.isUpcoming === true && !props.data.isLive &&
+  (props.data.published === null || props.data.published > now.value))
+
+/** The other channels the live stream streams together with */
+const collaborators = computed(() => props.data.isLive && Array.isArray(props.data.collaborators) ? props.data.collaborators : [])
+const channelNameRef = useTemplateRef('channelNameRef')
+// The byline is a link until the stream gains collaborators, so only its button opens the list
+const streamTogetherTarget = computed(() => collaborators.value.length > 0 && channelNameRef.value instanceof HTMLButtonElement ? channelNameRef.value : null)
+const streamTogetherAvatars = computed(() => [channelAvatar.value, ...collaborators.value.slice(0, 2).map(channel => channel.avatar ?? '')])
+const channelNameAttributes = computed(() => {
+  if (collaborators.value.length > 0) {
+    return {
+      type: 'button',
+      // The popover opens on its own, and the card behind must not open the stream
+      onClick: (/** @type {MouseEvent} */ event) => {
+        event.preventDefault()
+        event.stopPropagation()
+      }
+    }
+  }
+  return channelRoute.value ? { to: channelRoute.value, 'data-tab-title': props.data.author } : {}
+})
+/** @param {number} count */
+function watchingText(count) {
+  return t('Global.Counts.Watching Count', { count: formatViewCount(count, store.getters.getShortenViewCounts) }, count)
+}
+const streamTogetherRows = computed(() => getStreamTogetherRows(
+  { id: props.data.channelId, name: props.data.author, avatar: channelAvatar.value, viewerCount: props.data.viewCount },
+  collaborators.value,
+  store.getters.getHideVideoViews ? null : watchingText
+))
+const streamTogetherSummary = computed(() => {
+  const count = props.data.collaborationViewerCount
+  if (store.getters.getHideVideoViews || !Number.isFinite(count)) return ''
+  return t('Video.Stream Together.Total Viewers', { count: formatViewCount(count, store.getters.getShortenViewCounts) }, count)
+})
 const viewCountText = computed(() => {
   const count = props.data.viewCount
   if (!Number.isFinite(count) || store.getters.getHideVideoViews) return ''

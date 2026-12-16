@@ -6,6 +6,7 @@ import PhoneCommentsButton from '../../components/PhoneCommentsButton/PhoneComme
 import PhoneDescriptionButton from '../../components/PhoneDescriptionButton/PhoneDescriptionButton.vue'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
 import { useOwnRoute } from '../../composables/useOwnRoute'
+import { usePanelSize } from '../../composables/usePanelSize'
 import { isVerticalTabBarPosition } from '../../constants/tabBarPosition'
 import { normalizeScrollbarThumbWidth } from '../../constants/scrollbar'
 import { holdRootClass } from '../../helpers/rootClasses'
@@ -93,7 +94,7 @@ import { parseLocalVideoGames } from '../../helpers/video-games'
 import { parseLocalVideoDescriptionSections } from '../../helpers/video-description-sections'
 import { getDescriptionText } from '../../helpers/descriptionLinks'
 import { escapeHTML, parseViewCountText } from '../../helpers/feed-metadata'
-import { getYouTubeTextLanguage, parseInRequestLanguage, parseYouTubeDate } from '../../helpers/youtube-text'
+import { getRequestLanguage, getYouTubeTextLanguage, parseInRequestLanguage, parseYouTubeDate } from '../../helpers/youtube-text'
 import { isAppInBackground } from '../../helpers/appVisibility.js'
 import { addAppExitTask, removeAppExitTask, trackAppExitWrite } from '../../helpers/appExit.js'
 import { parseLocalVideoMusicTracks, parseVideoMusicTracks } from '../../helpers/video-music'
@@ -115,6 +116,7 @@ import {
   areLocalCommentsDisabled,
   generateAudioTrackField,
   getLocalShortLinkedVideo,
+  getLocalVideoDescription,
   getLocalVideoInfo,
   getPlayabilitySubreason,
   mapLocalLegacyFormat,
@@ -368,6 +370,8 @@ export default defineComponent({
     const showTabToast = useTabToast()
     const relativeTimeNow = useRelativeTimeClock()
     const liveChat = shallowRef(null)
+    // The playlist skeleton takes the height the playlist was resized to.
+    const playlistPanelSize = usePanelSize('opentubex-playlist-panel-height')
     // Opening a video marks it as seen in the New feed however it was opened
     watch([() => tabRoute.params.id, () => store.getters.getSubscriptionCacheReady], ([videoId, cacheReady]) => {
       if (cacheReady && !isIncognitoTab.value && isOwnRoute()) {
@@ -377,6 +381,7 @@ export default defineComponent({
 
     return {
       t,
+      playlistPanelSize,
       isElectron: process.env.IS_ELECTRON,
       isCapacitor: process.env.IS_CAPACITOR,
       supportsChromecast: supportsCasting,
@@ -469,6 +474,8 @@ export default defineComponent({
       shortsCompletionBlockedBySeek: false,
       shortsPlaybackAfterSeekSeconds: 0,
       shortsPlaybackCache: markRaw(new ShortsPlaybackCache()),
+      /** @type {import('../../helpers/api/reload-player-metadata.js').PlaybackMetadata} */
+      playbackMetadata: markRaw(new Map()),
       shortsPreloadGeneration: 0,
       // Bumped per Short when its player is torn down, so the player cache
       // never reactivates it while the other buffered Shorts stay cached.
@@ -2377,6 +2384,7 @@ export default defineComponent({
         }
         return getLocalVideoInfo(videoId, {
           reloadPlaybackContext,
+          playbackMetadata: this.playbackMetadata,
           lateWatchNext: true,
           useYouTubeAccount: videoId === this.youTubeAccountPlaybackVideoId,
           shouldGeneratePoToken: () => !process.env.IS_CAPACITOR || !useYtDlp,
@@ -4135,6 +4143,7 @@ export default defineComponent({
         this.isCurrentVideoLoad(loadGeneration, videoId) && getConnectionState() !== 'offline'
           ? getLocalVideoInfo(videoId, {
               reloadPlaybackContext,
+              playbackMetadata: this.playbackMetadata,
               lateWatchNext: true,
               afterPlaybackStarts,
               useYouTubeAccount: videoId === this.youTubeAccountPlaybackVideoId,
@@ -4195,6 +4204,7 @@ export default defineComponent({
           // A failed prefetch is retried here, like one that never started.
           : (await videoInfoPrefetch?.catch(() => null)) ?? await getLocalVideoInfo(videoId, {
               reloadPlaybackContext,
+              playbackMetadata: this.playbackMetadata,
               lateWatchNext: true,
               afterPlaybackStarts,
               useYouTubeAccount: videoId === this.youTubeAccountPlaybackVideoId,
@@ -4230,6 +4240,7 @@ export default defineComponent({
           androidLiveDashManifestUrl,
           watchNextPromise,
           musicMediaTypePromise,
+          metadataFromPlayback,
         } = videoInfo
         if (!lateWatchNext) this.watchNextPending = !!watchNextPromise
 
@@ -4452,14 +4463,22 @@ export default defineComponent({
           }
         }
         const localizedDescriptionText = parsedDescription ?? shortDescription
-        // The parsed description shows YouTube's link titles and icons, so keep it unless it is translated
+        const hasOriginalDescription = typeof result.basic_info.short_description === 'string'
+        // The parsed description shows YouTube's link titles and icons, so keep it unless it is translated.
+        // Without the original, the parsed one is all there is.
         const originalDescription = parsedDescription !== null &&
-          isOriginalLocalText(localizedDescription.runs, result.basic_info.short_description ?? '')
+          (!hasOriginalDescription || isOriginalLocalText(localizedDescription.runs, result.basic_info.short_description))
           ? parsedDescription
           : shortDescription
         this.videoDescription = avoidTranslation ? originalDescription : localizedDescriptionText
+        // The metadata history must not record the possibly translated description as the original,
+        // nor details that YouTube left out of a reload's response as if it had confirmed them.
+        // The early visionOS response can lack the description, which the late metadata has.
+        if ((!hasOriginalDescription && (lateWatchNext || !watchNextPromise)) || metadataFromPlayback) {
+          this.videoMetadataIncomplete = true
+        }
         // Without the player response, the original texts are unknown.
-        this.videoMetadataTexts = result.basic_info.title?.trim() && typeof result.basic_info.short_description === 'string'
+        this.videoMetadataTexts = result.basic_info.title?.trim() && hasOriginalDescription
           ? {
               title: originalTitle,
               description: result.basic_info.short_description,
@@ -4468,6 +4487,24 @@ export default defineComponent({
               localizedDescriptionHtml: localizedDescriptionText
             }
           : null
+
+        // YouTube translates descriptions for English requests, but not into their own language,
+        // so the original runs with their link titles and icons come from a request in that language
+        const originalLanguage = getOriginalVideoLanguage(result)
+        const requestLanguage = getRequestLanguage(result)
+        if (avoidTranslation && parsedDescription !== null && originalDescription !== parsedDescription && shortDescription &&
+            originalLanguage && originalLanguage.split('-')[0] !== requestLanguage?.split('-')[0]) {
+          getLocalVideoDescription(videoId, originalLanguage).then((description) => {
+            if (!description?.runs || this.videoDescription !== shortDescription || !this.isCurrentVideoLoad(loadGeneration, videoId) ||
+                !isOriginalLocalText(description.runs, result.basic_info.short_description)) {
+              return
+            }
+            this.videoDescription = parseLocalTextRuns(description.runs)
+            if (this.videoMetadataTexts) {
+              this.videoMetadataTexts = { ...this.videoMetadataTexts, descriptionHtml: this.videoDescription }
+            }
+          }).catch(error => console.error('Failed to load the original description', error))
+        }
 
         switch (this.thumbnailPreference) {
           case 'start':
@@ -4585,7 +4622,7 @@ export default defineComponent({
                 : 'keyMoments'
             } else {
               const chapterDescription = avoidTranslation
-                ? result.basic_info.short_description
+                ? result.basic_info.short_description ?? localizedDescription?.text
                 : localizedDescription?.text || result.basic_info.short_description
               chapters = this.extractChaptersFromDescription(chapterDescription ?? '')
             }
@@ -4854,7 +4891,7 @@ export default defineComponent({
               })
               ?.projection_type ?? null
             // The panoramic HLS rendition of VR180 videos is a flat view, so their
-            // mesh streams, which pack both eyes' half spheres, are shown instead
+            // mesh streams, which hold a half sphere, are shown instead
             if (this.vrProjection === 'MESH' && videoInfo.isVr180) {
               this.vrProjection = 'VR180'
             }
@@ -5127,6 +5164,8 @@ export default defineComponent({
           this.isUpcoming = result.isUpcoming === true
           this.isLiveDvrEnabled = null
           this.isPremiere = this.isLive && result.premiereTimestamp > 0
+          // Invidious only tells streams apart from premieres while they are live
+          this.isLiveContent = this.isLive && !this.isPremiere
           this.isFamilyFriendly = result.isFamilyFriendly
           this.isPostLiveDvr = !!result.isPostLiveDvr
           this.contentDisclosures = null

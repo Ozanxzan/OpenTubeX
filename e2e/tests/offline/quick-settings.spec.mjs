@@ -345,7 +345,7 @@ test.describe('quick system themes', () => {
   test('adds light and dark selectors and persists their choices across restart', async ({ app, page }, testInfo) => {
     await openInterfaceCustomizer(page, 'quick settings')
     await page.getByRole('button', { name: 'Add setting' }).click()
-    const search = page.getByLabel('Search settings')
+    const search = page.getByRole('combobox', { name: 'Search settings' })
     for (const label of ['Light theme', 'Dark theme']) {
       await search.fill(label)
       await page.locator('.settingPicker .optionWrapper').getByText(label, { exact: true }).click()
@@ -446,7 +446,7 @@ test.describe('additional quick settings', () => {
         return result
       }
     })
-    const search = page.getByLabel('Search settings')
+    const search = page.getByRole('combobox', { name: 'Search settings' })
     await search.fill('Remember watch history')
     await page.locator('.settingPicker .optionWrapper').getByText('Remember watch history', { exact: true }).click()
     await search.fill('Use DeArrow video titles')
@@ -460,7 +460,7 @@ test.describe('additional quick settings', () => {
     test.setTimeout(120_000)
     await openInterfaceCustomizer(page, 'quick settings')
     await page.getByRole('button', { name: 'Add setting' }).click()
-    const search = page.getByLabel('Search settings')
+    const search = page.getByRole('combobox', { name: 'Search settings' })
     for (const [, label] of ADDITIONAL_QUICK_SETTINGS) {
       await search.fill(label)
       await page.locator('.settingPicker .optionWrapper').getByText(new RegExp(`^${label}$`, 'i')).click()
@@ -927,12 +927,7 @@ test.describe('customizable quick settings', () => {
   })
 
   test('adds basic controls from Appearance and resets them', async ({ app, page }) => {
-    const appearance = await goToSettingsSection(page, 'layout')
-    const launcher = appearance.locator('.customizerLauncher')
-    await expect(launcher.getByRole('button')).toHaveCount(1)
-    await expect(launcher.getByRole('button', { name: 'Customize interface', exact: true })).toBeVisible()
     await openInterfaceCustomizer(page, 'quick settings')
-    await expect(page.locator('.settingsBreadcrumb')).toContainText('Customize interface')
 
     const selectedSettings = page.locator('.selectedSettings')
     await expect(selectedSettings.locator('.selectedSetting')).toHaveCount(DEFAULT_QUICK_SETTINGS.length)
@@ -960,7 +955,7 @@ test.describe('customizable quick settings', () => {
     await expect(selectedSettings).not.toContainText('Hide Comments')
 
     await page.getByRole('button', { name: 'Add setting' }).click()
-    const settingPicker = page.getByLabel('Search settings')
+    const settingPicker = page.getByRole('combobox', { name: 'Search settings' })
     const settingPopover = page.getByRole('dialog', { name: 'Add setting' })
     await expect(settingPopover).toBeVisible()
     await expect(settingPopover).toHaveCSS('position', 'absolute')
@@ -996,7 +991,6 @@ test.describe('customizable quick settings', () => {
     })).toContain('127.0.0.1:9050')
 
     await menu.getByRole('button', { name: 'All Settings' }).click()
-    await expect(page.locator('.settingsBreadcrumb')).toContainText('Customize interface')
     await page.getByRole('button', { name: 'Reset to defaults' }).click()
     await expect(page.locator('.selectedSetting')).toHaveCount(DEFAULT_QUICK_SETTINGS.length)
     await expect(page.locator('.selectedSettings')).toContainText(/Base theme/i)
@@ -1063,7 +1057,6 @@ test.describe('customizable quick settings', () => {
     ))).toEqual(contentFirst)
 
     await menu.getByRole('button', { name: 'All Settings' }).click()
-    await expect(page.locator('.settingsBreadcrumb')).toContainText('Customize interface')
     await expect(selectedSettings).toBeVisible()
     await expect.poll(settingIds).toEqual(contentFirst)
   })
@@ -1135,7 +1128,7 @@ test.describe('quick settings customization at fractional UI scale', () => {
     await openInterfaceCustomizer(page, 'quick settings')
     await page.getByRole('button', { name: 'Add setting' }).click()
 
-    const settingPicker = page.getByLabel('Search settings')
+    const settingPicker = page.getByRole('combobox', { name: 'Search settings' })
     const settingPopover = page.getByRole('dialog', { name: 'Add setting' })
     const options = page.locator('.settingPicker .list')
     const scrollbar = options.locator('.os-scrollbar-vertical')

@@ -62,6 +62,7 @@ Unload Multiple Tabs Confirmation:
   Unload Tabs: '{count}個のタブを解放する'
 Tabs Unloaded To Free Memory: メモリを確保するため、最近使っていない{count}個のタブを解放しました
 Resize Tab Bar: タブバーのサイズを変更
+Resize Panel: パネルのサイズを変更
 Find in page: ページ内検索
 Previous match: 前の一致
 Next match: 次の一致
@@ -329,7 +330,6 @@ Subscriptions:
     Platform Description: '{platform} のチャンネルをフォローすると、その投稿が登録チャンネルの「プラットフォーム」タブに表示されます。チャンネルは検索で見つけるか、ページのアドレスで追加できます。メディアは yt-dlp で再生されます。'
     Add Channel: チャンネルを追加
     Search Or Paste Channel: 検索するか、チャンネルのアドレスを貼り付け
-    Invalid Channel: Twitch、SoundCloud、PeerTube、Rumble、Odysee、Dailymotion、media.ccc.de のチャンネルページのアドレスを入力してください。
     Channel Not Found: このアドレスにチャンネルはありません。
     Channel Already Followed: このチャンネルは既にフォローしています。
     Channel Could Not Be Loaded: チャンネルを読み込めませんでした。
@@ -495,7 +495,8 @@ Settings:
     Keep Playlists: "再生リストを残す"
     Remove Playlists: "このデバイスから削除"
     Keep Playlists Failed: "再生リストを残せませんでした: {error}"
-    Rate Videos: "動画と投稿を高く評価・低く評価する"
+    Show Ratings From YouTube: "YouTube での高評価と低評価を表示する"
+    Ratings Notice: "オフの場合は、OpenTubeX で付けた高評価と低評価のみが表示され、他の YouTube アプリで付けた評価は表示されません。"
     Sync Subscriptions: "登録チャンネルを YouTube と同期する"
     Sync Playlists: "再生リストを YouTube と同期する"
     Sync Now: "今すぐ同期"
@@ -565,13 +566,13 @@ Settings:
     Profile Selector Touch Hint: プロフィールアイコンを長押ししてプロフィールを切り替えることもできます
     Profile Selector Remote Hint: プロフィールアイコンを長押ししてプロフィールを切り替えることもできます
   Categories:
-    General Description: 言語、起動、タブ、翻訳
+    General Description: 起動、タブ、通知、言語
     Appearance: 外観
     Appearance Description: テーマ、レイアウト、ナビゲーション、動画リスト
     Content appearance: 動画一覧とサムネイル
     Layout: レイアウト
-    Playback Description: "画質、バッファリング、プレーヤーの操作、字幕、チャンネルごとの設定"
-    Subscriptions Description: フィードの更新、新着動画の通知、RSS フィード
+    Playback Description: "画質、バッファリング、コントロール、ジェスチャー、表示モード、字幕"
+    Subscriptions Description: フィードの更新、ほかのプラットフォーム、RSS フィード、チャンネルごとの設定
     Downloads Description: ダウンロード先フォルダー、テンプレート、自動ダウンロード、サムネイル
     Focus: 集中
     Focus Description: 非表示のコンテンツ、視聴制限、リマインダー、保護者による制限
@@ -586,7 +587,11 @@ Settings:
     Advanced Description: "バックエンド、外部ツール、プロキシ、診断"
     Alternative providers: 動画とメタデータのプロバイダー
     Providers: プロバイダー
-    System: システム
+    Troubleshooting: トラブルシューティング
+    Behavior: 動作
+    Controls: コントロール
+    Viewing: 表示
+    Feeds: フィード
   Highlight Changed Settings: 既定値から変更した設定を強調表示
   Reset Setting to Default: この設定を既定値に戻す
   Performance Impact:
@@ -723,6 +728,15 @@ Settings:
       Choose Language: 言語を選択
       Description: アプリの表示言語のテキストはすでに除外されています。ほかに読める言語を追加してください。動画の原文表示と自動吹き替えにもこのリストが使われます。
       Remove Language: '{language}のテキストを再び翻訳する'
+      Enable Live Chat Translations: "ライブチャットの翻訳を有効化"
+      Auto-translate Live Chat: "ライブチャットを自動で翻訳"
+      Translation Service: "翻訳サービス"
+      YouTube: "YouTube"
+      On This Device: "このデバイス上"
+      Device Description: "テキストをどこにも送信せず、Mozilla の言語モデルを使って翻訳します。各言語のモデルは、その言語を初めて翻訳するときに {host} からダウンロードされます。"
+      Language Models: "ダウンロード済みの言語モデル"
+      No Language Models: "まだありません"
+      Delete Language Model: "{source}→{target}の言語モデルを削除"
     Avoid translation:
       Avoid translation: 動画の原文を優先
       Disabled: 無効
@@ -791,10 +805,13 @@ Settings:
     Ignore System Haptics Setting: システムの触覚フィードバック設定を無視
     Share Menu Playlist: 共有された動画の保存先再生リスト
     Sections:
-      Startup and Tabs: 起動とタブ
       Language and Region: 言語と地域
       System: システム
       Browsing: 閲覧
+      Startup: 起動
+      System Notifications: システム通知
+      In-App Notifications: アプリ内通知
+      Notify About: 通知する内容
     Content Language:
       Content Language: コンテンツの言語
       App Language: アプリの言語
@@ -824,7 +841,6 @@ Settings:
       Interface: "インターフェース"
       Side Bar and Header: "サイドバーとヘッダー"
       Tabs: "タブ"
-      Player: "プレーヤー"
       Scrolling: "スクロール"
       Notifications: "通知"
     Only Show Important Notifications: 重要な通知のみ表示
@@ -1258,6 +1274,10 @@ Settings:
     Video Quality: 動画品質
     Subtitles Enabled: 字幕を有効化
     Volume: 音量
+    Sections:
+      Playback Per Channel: チャンネルごとの再生
+      Feeds Per Channel: チャンネルごとのフィード
+      Feeds Per Channel Description: 登録チャンネルごとに、どのアップロードをフィードに表示し、どれを通知するかを選択します。
   Download Settings:
     Download Settings: ダウンロード
     Enable Downloads: ダウンロードを有効化
@@ -1709,6 +1729,7 @@ Settings:
     Select Takeout data: "インポートするデータを選択"
     Import selected data: "選択したデータをインポート"
     No supported Takeout data: "この ZIP 内に対応する YouTube データが見つかりませんでした。"
+    Unsupported ZIP compression: "この ZIP ファイルは OpenTubeX が読み取れない圧縮方式を使用しています。元のファイルをインポートするか、標準の ZIP 圧縮で再圧縮してください。"
     Data And Storage: データとストレージ
     Profile Directory: プロフィールディレクトリ
     Open Profile Directory: プロフィールディレクトリを開く
@@ -1984,7 +2005,7 @@ Settings:
     Unlocking: ロックを解除中…
   No Settings Found: 設定が見つかりません
   Interface Customizer:
-    Customize Interface: "インターフェースをカスタマイズ"
+    Customize Player: "プレーヤーをカスタマイズ"
     Preview: "プレビュー"
     Desktop: "デスクトップ"
     Mobile: "モバイル"
@@ -2005,6 +2026,7 @@ Settings:
   Highlight Changed Settings Label: 変更済み
   Subscription Tabs:
     Title: "登録チャンネルのタブ"
+    Customize: "登録チャンネルのタブをカスタマイズ"
     Hint: "登録チャンネル ページのタブの順序を変更します。非表示のタブは、再表示したときのために位置が保持されます。"
     Hidden: "（非表示）"
   Profile Setting: "{profile} のみで使用されます。選択すると共有の値を使用します。"
@@ -2026,7 +2048,6 @@ Settings:
   Advanced Options: "詳細オプション"
   Related Settings: "関連する設定"
   Turn Off Elsewhere: "変更するには、{location}の「{setting}」をオフにしてください。"
-  Turn On Elsewhere: "変更するには、{location}の「{setting}」をオンにしてください。"
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "広告, スポンサー, スポンサーをスキップ, イントロ, エンディング, 宣伝"
@@ -2088,6 +2109,7 @@ Settings:
       Enable Sync: "他のデバイス, スマホ, パソコン"
     Data Settings:
       Export backup: "機種変更, 新しいデバイスに移行, データ保存, バックアップ"
+  Turn On Above: 変更するには、上の「{setting}」をオンにしてください。
 Tutorial:
   Skip: スキップ
   Next: 次へ
@@ -2609,6 +2631,15 @@ Video:
   Hide Video: 動画を非表示
   Unhide Video: 動画を表示
   Up Next Filters Hide All: フィルターによって、おすすめの動画がすべて非表示になっています。
+  Stream Together:
+    Title: "一緒に配信"
+    Live With: "一緒に配信中"
+    More Channels: "+{count}"
+    Total Viewers: "合計 {count} 人が視聴中"
+  Translate Chat Automatically: "メッセージを自動で翻訳"
+  Translate Chat Message: "メッセージを翻訳"
+  Show Original Chat Message: "元のメッセージを表示"
+  Translating Chat Message: "メッセージを翻訳中"
 Playlist:
   Jump to Current Video: "再生中の動画に移動"
   Sort Loading Progress: "並べ替えのために動画を読み込み中: {total} 本中 {loaded} 本"
@@ -2876,10 +2907,10 @@ Description:
   Music: 音楽
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "ここで投稿したコメントは、コメント設定で返信通知がオンになっている間、自動的に返信が監視されます。"
+    Watch Posted Comments: "ここで投稿したコメントは、通知設定で返信通知がオンになっている間、自動的に返信が監視されます。"
     Add to YouTube Watch History: "再生した動画を YouTube の視聴履歴に追加し、おすすめに反映させます。YouTube で履歴が一時停止されている場合は追加しません。"
     YouTube Watch History: "このチャンネルで視聴した動画を、すべてのデバイスで YouTube に保存するかどうかを設定します。オフにすると、YouTube の視聴履歴が一時停止されます。"
-    Rate Videos: "動画と投稿に高評価と低評価のボタンを表示します。評価を表示するため、開いた動画はすべてアカウントを使って YouTube で照会されます。そのため、再生履歴に追加されない場合でも、どの動画を開いたかが YouTube に伝わります。投稿の評価は照会されないため、ここで付けた評価だけが表示されます。"
+    Show Ratings From YouTube: "ここで付けた高評価と低評価は常に表示されます。この設定では、他の場所で動画、コメント、チャンネルの最新の投稿に付けた評価も表示されます。それらを見つけるため、開いた動画、コメント、投稿はアカウントを使って YouTube で照会されます。そのため、再生履歴に追加されない場合でも、何を開いたかが YouTube に伝わります。アンケートの投票と古い投稿への高評価は照会できません。"
     Sync Subscriptions: "「すべてのチャンネル」と YouTube の登録チャンネルを双方向に同期します。YouTube で登録解除すると、すべてのプロファイルからそのチャンネルが削除されます。"
     Sync Playlists: "YouTube の再生リスト、「後で見る」、「高く評価した動画」が「あなたの再生リスト」に表示され、ここで加えた変更は YouTube にも反映されます。これらは他のデバイスに同期されず、すべての再生リストのエクスポートやデータのバックアップにも含まれません。この設定をオフにするかログアウトするときに、通常の再生リストとしてこのデバイスに残すことができます。どちらの場合も YouTube からは削除されません。"
     Play With Account: "年齢制限付きなど、ログインなしでは YouTube がブロックする動画を、すぐにお使いのアカウントで再試行します。再生したことは YouTube に伝わります。"
@@ -3243,6 +3274,7 @@ Downloads:
     Moving Files: 'ファイルを移動しています…'
     Saving: 'ダウンロードフォルダーに保存しています…'
     Fixing File: 'メディアファイルを修復しています…'
+    Time Left: '残り {time}'
   Log:
     Show: 'yt-dlp ログを表示'
     Title: 'yt-dlp ログ'
@@ -3299,9 +3331,19 @@ Channels:
   Last Upload: '最終アップロード: {time}'
   Inactive Channels: 非アクティブなチャンネル
   Inactive Notification: 登録チャンネルのうち {count} チャンネルが {period}間何もアップロードしていません
+  Last Upload Unknown: 最終アップロード不明
+  Refresh Failed: 更新に失敗しました
+  List View: リスト表示
+  Grid View: グリッド表示
+  Channel Column: チャンネル
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: '{count} チャンネルの登録を解除しますか？'
+  Selected Channels Hidden: そのうち {count} チャンネルは、現在の検索、フィルター、グループでは表示されていません。
+  Unsubscribed From Channels: '{count} チャンネルの登録を解除しました'
   Sort By:
     Last Upload Newest: 最終アップロード (新しい順)
     Last Upload Oldest: 最終アップロード (古い順)
+    Recently Added: 最近追加した順
 Theme Discovery:
   Discover Themes: "テーマを探す"
   Refresh: "再読み込み"
@@ -3412,6 +3454,10 @@ Search Bar:
   Use Suggestion: 候補を入力
   Video Link: "動画：{title}"
   Channel Link: "チャンネル：{title}"
+  Open in New Tabs: 新しいタブで開く
+  Videos Added to Queue: '{count} 本の動画をキューに追加しました'
+  Videos Failed to Load: '{count} 本の動画を読み込めなかったため、除外しました'
+  Opened Videos in Background Tabs: '{count} 本の動画をバックグラウンドのタブで開きました'
 
 Native Permissions:
   Local Network Denied: "付近のデバイスへのアクセス権限が拒否されました。"
@@ -3496,6 +3542,8 @@ Subscription Groups:
   Show Channels in All: 「すべて」にチャンネルを表示
   Show Channels in All Description: 無効にすると、このグループのみに属するチャンネルは「すべて」の登録チャンネルフィードから非表示になります。
   All Hidden From All: 現在のプロファイルのすべてのチャンネルが「すべて」フィードから非表示になっています。
+  Ungrouped: グループなし
+  No Ungrouped Channels: 現在のプロファイルのすべてのチャンネルがグループに入っています。
 Yattee Server:
   API Error (Click to copy): Yattee Server エラー（クリックしてコピー）
   Unsupported page: このページは Yattee サーバーでは利用できません。内部 API で読み込むには「{fallbackSetting}」をオンにしてください。
@@ -3517,6 +3565,7 @@ Download for Apple Silicon: 'Apple シリコン版をダウンロード'
 x64 Build on Windows on Arm: 'Arm プロセッサ搭載の Windows PC で x64 版を使用しているため、アプリの動作が遅くなっています。代わりに Arm64 版をインストールしてください。'
 Download for Arm64: 'Arm64 版をダウンロード'
 Outdated WebView: 'Android System WebView {version} は OpenTubeX には古すぎるため、アプリの一部が正しく表示されなかったり動作しなかったりする場合があります。Android System WebView をバージョン {minimum} 以降に更新するか、開発者向けオプションで新しい WebView 実装を選択してください。'
+Update WebView: 更新
 Digital Wellbeing:
   Watch time limit almost reached: "1日の視聴時間の上限まで残り{duration}"
   Shorts limit almost reached: "1日のショート動画の上限まで残り{duration}"
@@ -3631,6 +3680,11 @@ Incognito Tab: シークレット タブ
 Text Translation:
   Translating, please wait: 翻訳中です。しばらくお待ちください
   Translation failed: 翻訳に失敗しました
+  Downloading Language Model: "{source}→{target}の言語モデル（{size}）を {host} からダウンロード中"
+  Language Not Available On Device: "{language}はこのデバイスでは翻訳できません"
+  Unknown Language: "このテキストの言語は不明です"
+  Already In Language: "このメッセージはすでに{language}です"
+  Browser Not Allowed To Download: "Mozilla は Firefox と Safari にのみ言語モデルのダウンロードを許可しています。デバイス上で翻訳するには、どちらかでウェブアプリを開いてください。"
 Invidious:
   Errors:
     Not configured: Invidious インスタンスが設定されていません。設定 → 詳細設定 から選択してください。
@@ -3781,6 +3835,11 @@ Twitch Chat:
     Anonymous Gifter: "匿名の視聴者"
     Timed Out: "{name} は{duration}のタイムアウトになりました。"
     Banned: "{name} はBANされました。"
+    Gift Upgrade: "{name} さんが {gifter} さんから贈られたギフトサブを継続しています。"
+    Anonymous Gift Upgrade: "{name} さんが匿名の視聴者から贈られたギフトサブを継続しています。"
+    Prime Upgrade: "{name} さんが Prime サブをティア {tier} にアップグレードしました。"
+    Paying Forward: "{name} さんがギフトサブの恩送りとしてコミュニティにサブをギフトしています。"
+    Paying Forward To: "{name} さんがギフトサブの恩送りとして {recipient} さんにサブをギフトしています。"
   First Message: "初めてのメッセージ"
   Highlighted Message: "ハイライトされたメッセージ"
   Redeemed Reward: "{reward}を引き換えました"
@@ -3801,6 +3860,33 @@ Twitch Chat:
   Color Changed: "名前の色を{color}に変更しました。"
   Color Failed: "名前の色を変更できませんでした: {error}"
   Characters Left: "残り{count}文字"
+  Chat Notices:
+    Followers Only: "このチャットはフォロワー限定です。チャットするには {channel} をフォローしてください。"
+    Followers Only Followed: "このチャットで発言するには、{channel} を {duration} 以上フォローしている必要があります。"
+    Subscribers Only: "このチャットはサブスクライバー限定です。チャットするには {channel} をサブスクライブしてください。"
+    Emote Only: "このチャットはエモート限定モードのため、メッセージにはエモートのみ使用できます。"
+    Slow Mode: "このチャットは低速モードです。次のメッセージは {duration} 後に送信できます。"
+    Unique Only: "このチャットでは重複しないメッセージのみ送信できます。このメッセージは以前に送信済みです。"
+    Duplicate: "30 秒以内に送信したメッセージと同じ内容のため、メッセージは送信されませんでした。"
+    Rate Limited: "メッセージの送信が速すぎるため、メッセージは送信されませんでした。"
+    Timed Out: "タイムアウト中です。残り時間: {duration}"
+    Banned: "{channel} のチャットから BAN されています。"
+    Channel Suspended: "このチャンネルは存在しないか、停止されています。"
+    Verified Email: "このチャットには認証済みのメールアドレスが必要です。Twitch のセキュリティ設定で認証できます。"
+    Verified Phone: "このチャットには認証済みの電話番号が必要です。Twitch のセキュリティ設定で認証できます。"
+    Held: "モデレーターがメッセージを確認しているため、まだ送信されていません。"
+    Rejected: "チャンネルのモデレーション設定により、メッセージは送信されませんでした。"
+    Not In Good Standing: "このチャンネルでのアカウントの状態に問題があるため、メッセージは送信されませんでした。"
+    No Permission: "この操作を行う権限がありません。"
+    Bad Characters: "Twitch が処理できない文字が含まれているため、メッセージは送信されませんでした。"
+    Unknown Command: "Twitch はこのコマンドを認識できません。"
+  Translate Your Messages: "自分のメッセージを翻訳"
+  Stop Translating Your Messages: "自分のメッセージの翻訳を停止"
+  Translate Into: "翻訳先の言語"
+  Sends As: "送信内容："
+  Translation Preview Hint: "メッセージはこの言語で送信されます。"
+  Translation Failed: "翻訳できなかったため、メッセージは送信されませんでした：{error}"
+  Translation Preview Hint YouTube: "送信すると、メッセージが YouTube で翻訳されてここに表示されます。もう一度送信すると送られます。"
 Emote Picker:
   Emotes: エモート
   Search Emotes: エモートを検索

@@ -64,6 +64,7 @@ Tabs Unloaded To Free Memory: Ради ослобађања меморије у�
 Compact side navigation: Скупи бочну навигацију
 Expand side navigation: Прошири бочну навигацију
 Resize Tab Bar: Промени величину траке картица
+Resize Panel: Промени величину панела
 Find in page: Пронађи на страници
 Previous match: Претходно подударање
 Next match: Следеће подударање
@@ -333,7 +334,6 @@ Subscriptions:
     Platform Description: Пратите канале на платформи {platform} да бисте видели њихове објаве на картици Платформе у својим претплатама. Пронађите канале претрагом или их додајте помоћу адресе њихове странице. Њихови медији се репродукују помоћу yt-dlp.
     Add Channel: Додај канал
     Search Or Paste Channel: Претражите или налепите адресу канала
-    Invalid Channel: Унесите адресу странице канала на платформи Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion или media.ccc.de.
     Channel Not Found: На овој адреси нема канала.
     Channel Already Followed: Већ пратите овај канал.
     Channel Could Not Be Loaded: Канал није могао да се учита.
@@ -507,7 +507,8 @@ Settings:
     Keep Playlists: "Задржи плејлисте"
     Remove Playlists: "Уклони са овог уређаја"
     Keep Playlists Failed: "Задржавање плејлиста није успело: {error}"
-    Rate Videos: "Означавање видео снимака и објава са свиђа ми се и не свиђа ми се"
+    Show Ratings From YouTube: "Приказ ваших ознака Свиђа ми се и Не свиђа ми се са YouTube-а"
+    Ratings Notice: "Када је искључено, приказују се само ознаке Свиђа ми се и Не свиђа ми се које дате у OpenTubeX-у, а не оне из других YouTube апликација."
     Sync Now: "Синхронизуј сада"
     Synced: "Синхронизовано са YouTube-ом"
     Sync Failed: "Синхронизација са YouTube-ом није успела: {error}"
@@ -575,13 +576,13 @@ Settings:
     Profile Selector Touch Hint: Профил можете променити и дугим притиском на икону профила
     Profile Selector Remote Hint: Профил можете променити и дугим притиском на икону профила
   Categories:
-    General Description: Језик, покретање, картице и превод
+    General Description: Покретање, картице, обавештења и језик
     Appearance: Изглед
     Appearance Description: Тема, распоред, навигација и листе видео-снимака
     Content appearance: Листе видео-снимака и сличице
     Layout: Распоред
-    Playback Description: "Квалитет, баферовање, контроле плејера, титлови и подешавања по каналу"
-    Subscriptions Description: Освежавање извора, обавештења о новим видео-снимцима и RSS извори
+    Playback Description: "Квалитет, баферовање, контроле, покрети, режими приказа и титлови"
+    Subscriptions Description: Освежавање фидова, друге платформе, RSS фидови и подешавања по каналу
     Downloads Description: Фасцикла за преузимања, шаблони, аутоматска преузимања и сличице
     Focus: Фокус
     Focus Description: Скривени садржај, ограничења гледања, подсетници и родитељска контрола
@@ -596,7 +597,11 @@ Settings:
     Advanced Description: "Позадински сервиси, спољни алати, прокси и дијагностика"
     Alternative providers: Добављачи видео-снимака и метаподатака
     Providers: Добављачи
-    System: Систем
+    Troubleshooting: Решавање проблема
+    Behavior: Понашање
+    Controls: Контроле
+    Viewing: Приказ
+    Feeds: Фидови
   Highlight Changed Settings: Истакни подешавања која се разликују од подразумеваних
   Reset Setting to Default: Врати ово подешавање на подразумевано
   Performance Impact:
@@ -733,6 +738,15 @@ Settings:
       Choose Language: Изаберите језик
       Description: Текст на језику апликације већ је изузет. Додајте све остале језике које разумете. Ову листу користе и непреведени текст видео-снимака и аутоматска синхронизација.
       Remove Language: Поново преводи текст на језику {language}
+      Enable Live Chat Translations: "Укључи превођење ћаскања уживо"
+      Auto-translate Live Chat: "Аутоматски преводи ћаскање уживо"
+      Translation Service: "Услуга превођења"
+      YouTube: "YouTube"
+      On This Device: "На овом уређају"
+      Device Description: "Преводи помоћу језичких модела компаније Mozilla, без слања текста било где. Модел сваког језика се преузима са {host} када први пут преводите са тог језика."
+      Language Models: "Преузети језички модели"
+      No Language Models: "Још ниједан"
+      Delete Language Model: "Избриши језички модел {source} → {target}"
     Avoid translation:
       Avoid translation: Дај предност непреведеном тексту видео-снимака
       Disabled: Искључено
@@ -801,10 +815,13 @@ Settings:
     Ignore System Haptics Setting: Занемари системско подешавање хаптике
     Share Menu Playlist: Плејлиста за дељене видео снимке
     Sections:
-      Startup and Tabs: Покретање и картице
       Language and Region: Језик и регион
       System: Систем
       Browsing: Прегледање
+      Startup: Покретање
+      System Notifications: Системска обавештења
+      In-App Notifications: Обавештења у апликацији
+      Notify About: О чему обавештавати
     Content Language:
       Content Language: Језик садржаја
       App Language: Језик апликације
@@ -834,7 +851,6 @@ Settings:
       Interface: "Интерфејс"
       Side Bar and Header: "Бочна трака и заглавље"
       Tabs: "Картице"
-      Player: "Плејер"
       Scrolling: "Померање"
       Notifications: "Обавештења"
     Only Show Important Notifications: Прикажи само важна обавештења
@@ -1281,6 +1297,10 @@ Settings:
     Video Quality: Квалитет видео-снимка
     Subtitles Enabled: Титлови укључени
     Volume: Јачина звука
+    Sections:
+      Playback Per Channel: Репродукција по каналу
+      Feeds Per Channel: Фидови по каналу
+      Feeds Per Channel Description: Изаберите за сваки канал на који сте претплаћени која се његова отпремања приказују у вашим фидовима, а о којима добијате обавештења.
   Download Settings:
     Download Settings: Преузимања
     Enable Downloads: Омогући преузимања
@@ -1735,6 +1755,7 @@ Settings:
     Select Takeout data: "Изаберите податке за увоз"
     Import selected data: "Увези изабране податке"
     No supported Takeout data: "У овом ZIP-у нису пронађени подржани YouTube подаци."
+    Unsupported ZIP compression: "Ова ZIP датотека користи метод компресије који OpenTubeX не може да прочита. Увезите оригиналну датотеку или је поново спакујте стандардном ZIP компресијом."
     Data And Storage: Подаци и складиште
     Profile Directory: Фасцикла профила
     Open Profile Directory: Отвори фасциклу профила
@@ -2036,7 +2057,7 @@ Settings:
   Experimental Settings:
     Disable Hardware Acceleration: Онемогући хардверско убрзање
   Interface Customizer:
-    Customize Interface: "Прилагоди интерфејс"
+    Customize Player: "Прилагоди плејер"
     Preview: "Преглед"
     Desktop: "Рачунар"
     Mobile: "Мобилни"
@@ -2057,6 +2078,7 @@ Settings:
   Highlight Changed Settings Label: Измењена
   Subscription Tabs:
     Title: "Картице праћења"
+    Customize: "Прилагоди картице праћења"
     Hint: "Промените редослед картица на страници Праћења. Скривене картице задржавају своје место за када их поново прикажете."
     Hidden: "(скривено)"
   Profile Setting: "Користи га само {profile}. Изаберите да бисте користили заједничку вредност."
@@ -2078,7 +2100,6 @@ Settings:
   Advanced Options: "Напредне опције"
   Related Settings: "Сродна подешавања"
   Turn Off Elsewhere: "Искључите „{setting}“ у одељку {location} да бисте ово променили."
-  Turn On Elsewhere: "Укључите „{setting}“ у одељку {location} да бисте ово променили."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "огласи, рекламе, спонзори, прескочи спонзоре, уводи, одјаве, самопромоција"
@@ -2140,6 +2161,7 @@ Settings:
       Enable Sync: "други уређаји, телефон, рачунар"
     Data Settings:
       Export backup: "пренос на нови уређај, сачувај податке, резервна копија"
+  Turn On Above: Укључите „{setting}“ изнад да бисте ово променили.
 Tutorial:
   Skip: Прескочи
   Next: Даље
@@ -2687,6 +2709,15 @@ Video:
   Hide Video: Сакриј видео снимак
   Unhide Video: Прикажи видео снимак
   Up Next Filters Hide All: Ваши филтери скривају све препоручене видео-снимке.
+  Stream Together:
+    Title: "Заједнички стрим"
+    Live With: "Уживо са"
+    More Channels: "+{count}"
+    Total Viewers: "Укупно гледа {count} гледалац | Укупно гледају {count} гледаоца | Укупно гледа {count} гледалаца"
+  Translate Chat Automatically: "Аутоматски преводи поруке"
+  Translate Chat Message: "Преведи поруку"
+  Show Original Chat Message: "Прикажи оригиналну поруку"
+  Translating Chat Message: "Порука се преводи"
 Playlist:
   Jump to Current Video: "Пређи на тренутни видео"
   Sort Loading Progress: "Учитавање видео-снимака за сортирање: {loaded} од {total}"
@@ -2960,12 +2991,12 @@ Description:
   Music: Музика
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "Коментари које овде објавите аутоматски се прате ради одговора, све док су обавештења о одговорима укључена у подешавањима коментара."
+    Watch Posted Comments: "Коментари које овде објавите аутоматски се прате ради одговора, све док су обавештења о одговорима укључена у подешавањима обавештења."
     Sync Subscriptions: "Синхронизује профил Сви канали и ваша YouTube праћења у оба смера. Прекид праћења на YouTube-у уклања канал из свих профила."
     Sync Playlists: "Ваше YouTube плејлисте, Погледај касније и Видео снимци који ми се свиђају приказују се у одељку Ваше плејлисте, а измене које овде направите у њима примењују се и на YouTube-у. Не синхронизују се са вашим другим уређајима и нису укључене када извозите све плејлисте или правите резервну копију података. Када искључите ову опцију или се одјавите, можете да их задржите на овом уређају као обичне плејлисте. У сваком случају остају на YouTube-у."
     Add to YouTube Watch History: "Додаје видео снимке које пуштате у вашу YouTube историју гледања, да би препоруке училе на основу њих, осим ако је паузирана на YouTube-у."
     YouTube Watch History: "Да ли YouTube чува видео снимке које гледате са овим каналом, на свим уређајима. Искључивањем ове опције паузира се историја гледања на YouTube-у."
-    Rate Videos: "Приказује дугмад Свиђа ми се и Не свиђа ми се на видео снимцима и објавама. Да би се приказала ваша оцена, сваки видео снимак који отворите проверава се на YouTube-у помоћу вашег налога, па YouTube сазнаје које видео снимке отварате, чак и када се не додају у историју гледања. Оцене објава се не проверавају, па се приказују само оне које дате овде."
+    Show Ratings From YouTube: "Ознаке Свиђа ми се и Не свиђа ми се које дате овде увек се приказују. Ово приказује и оне које сте дали другде, на видео снимцима, коментарима и најновијим објавама канала. Да би се пронашле, видео снимци, коментари и објаве које отворите проверавају се на YouTube-у помоћу вашег налога, па YouTube сазнаје шта отварате, чак и када се то не дода у историју гледања. Гласови у анкетама и ознаке Свиђа ми се на старијим објавама не могу да се провере."
     Play With Account: "Видео-снимке које YouTube блокира без пријаве, на пример оне са старосним ограничењем, одмах поново покушава вашим налогом. YouTube тада види да их пуштате."
   General Settings:
     Translate Automatically: "Сваки превод је захтев ка YouTube-у. Аутоматско превођење шаље много више захтева, па је вероватније да ће YouTube привремено ограничити захтеве са ваше везе."
@@ -3331,6 +3362,7 @@ Downloads:
     Moving Files: 'Премештање датотека…'
     Saving: 'Чување у фасциклу за преузимања…'
     Fixing File: 'Поправљање медијске датотеке…'
+    Time Left: 'преостало {time}'
   Log:
     Show: 'Прикажи yt-dlp дневник'
     Title: 'yt-dlp дневник'
@@ -3387,15 +3419,29 @@ Channels:
   Last Upload: Последње отпремање {time}
   Inactive Channels: Неактивни канали
   Inactive Notification: '{period} без отпремања: {count} праћени канал | {period} без отпремања: {count} праћена канала | {period} без отпремања: {count} праћених канала'
+  Last Upload Unknown: Последње отпремање непознато
+  Refresh Failed: Освежавање није успело
+  List View: Приказ листе
+  Grid View: Приказ мреже
+  Channel Column: Канал
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Прекинути праћење {count} канала? | Прекинути праћење {count} канала? | Прекинути праћење {count} канала?
+  Selected Channels Hidden: '{count} од њих се не приказује уз тренутну претрагу, филтер или групу. | {count} од њих се не приказују уз тренутну претрагу, филтер или групу. | {count} од њих се не приказује уз тренутну претрагу, филтер или групу.'
+  Unsubscribed From Channels: Прекинуто праћење {count} канала | Прекинуто праћење {count} канала | Прекинуто праћење {count} канала
   Sort By:
     Last Upload Newest: Последње отпремање (најновије)
     Last Upload Oldest: Последње отпремање (најстарије)
+    Recently Added: Недавно додати
 Search Bar:
   Use Suggestion: Користи предлог
   Open Search Container: Отвори поље за претрагу
   Search: Претрага
   Video Link: "Видео: {title}"
   Channel Link: "Канал: {title}"
+  Open in New Tabs: Отвори у новим картицама
+  Videos Added to Queue: '{count} видео је додат у ред | {count} видеа су додата у ред | {count} видеа је додато у ред'
+  Videos Failed to Load: '{count} видео није могао да се учита и изостављен је | {count} видеа нису могла да се учитају и изостављена су | {count} видеа није могло да се учита и изостављено је'
+  Opened Videos in Background Tabs: '{count} видео је отворен у картици у позадини | {count} видеа су отворена у картицама у позадини | {count} видеа је отворено у картицама у позадини'
 Theme Discovery:
   Discover Themes: "Откриј теме"
   Refresh: "Освежи"
@@ -3585,6 +3631,8 @@ Subscription Groups:
   Show Channels in All: Прикажи канале у Све
   Show Channels in All Description: Када је онемогућено, канали који припадају само овој групи сакривени су из фида претплата Све.
   All Hidden From All: Сви канали у тренутном профилу су сакривени из фида Све.
+  Ungrouped: Без групе
+  No Ungrouped Channels: Сваки канал у тренутном профилу је у групи.
 Yattee Server:
   API Error (Click to copy): Грешка Yattee сервера (Кликнути за копирање)
   Unsupported page: Ова страница није доступна са Yattee сервером. Укључите „{fallbackSetting}“ да бисте је учитали помоћу локалног API-ја.
@@ -3606,6 +3654,7 @@ Download for Apple Silicon: 'Преузми за Apple silicon'
 x64 Build on Windows on Arm: 'Користите x64 верзију на Windows рачунару са Arm процесором, па апликација ради спорије. Уместо ње инсталирајте Arm64 верзију.'
 Download for Arm64: 'Преузми за Arm64'
 Outdated WebView: 'Android System WebView {version} је превише стар за OpenTubeX, па делови апликације могу изгледати неисправно или не радити. Ажурирајте Android System WebView на верзију {minimum} или новију или изаберите новију примену WebView-а у Опцијама за програмере.'
+Update WebView: Ажурирај
 Digital Wellbeing:
   Watch time limit almost reached: "Преостало {duration} до вашег дневног ограничења времена гледања"
   Shorts limit almost reached: "Преостало {duration} до вашег дневног ограничења за Shorts"
@@ -3720,6 +3769,11 @@ Incognito Tab: Картица без архивирања
 Text Translation:
   Translating, please wait: Превођење, сачекајте
   Translation failed: Превођење није успело
+  Downloading Language Model: "Преузимање језичког модела {source} → {target} ({size}) са {host}"
+  Language Not Available On Device: "Текст на језику {language} не може да се преведе на овом уређају"
+  Unknown Language: "Језик овог текста није познат"
+  Already In Language: "Ова порука је већ на језику {language}"
+  Browser Not Allowed To Download: "Mozilla дозвољава преузимање својих језичких модела само у Firefox-у и Safari-ју. Отворите веб апликацију у једном од њих да бисте преводили на уређају."
 Invidious:
   Errors:
     Not configured: Ниједна Invidious инстанца није подешена. Изаберите једну у Подешавања → Напредно.
@@ -3870,6 +3924,11 @@ Twitch Chat:
     Anonymous Gifter: 'Анонимни гледалац'
     Timed Out: 'Корисник {name} је привремено искључен на {duration}.'
     Banned: 'Корисник {name} је блокиран.'
+    Gift Upgrade: "{name} наставља поклоњену претплату од корисника {gifter}."
+    Anonymous Gift Upgrade: "{name} наставља поклоњену претплату од анонимног гледаоца."
+    Prime Upgrade: "{name}: Prime претплата је надограђена на ниво {tier}."
+    Paying Forward: "{name} прослеђује поклоњену претплату заједници."
+    Paying Forward To: "{name} прослеђује поклоњену претплату кориснику {recipient}."
   First Message: 'Прва порука'
   Highlighted Message: 'Истакнута порука'
   Redeemed Reward: 'Искоришћена награда: {reward}'
@@ -3890,6 +3949,33 @@ Twitch Chat:
   Color Changed: 'Боја вашег имена је сада {color}.'
   Color Failed: 'Није могуће променити боју имена: {error}'
   Characters Left: 'Преостао је {count} знак | Преостала су {count} знака | Преостало је {count} знакова'
+  Chat Notices:
+    Followers Only: "Ово ћаскање је само за пратиоце. Запрати {channel} за ћаскање."
+    Followers Only Followed: "За ћаскање овде мораш да пратиш {channel} најмање {duration}."
+    Subscribers Only: "Ово ћаскање је само за претплатнике. Претплати се на {channel} за ћаскање."
+    Emote Only: "Ово ћаскање је у режиму само емотикона, па твоје поруке могу да садрже само емотиконе."
+    Slow Mode: "Ово ћаскање је у спором режиму. Следећу поруку можеш да пошаљеш за {duration}."
+    Unique Only: "Ово ћаскање дозвољава само јединствене поруке, а твоја је већ послата раније."
+    Duplicate: "Твоја порука није послата јер је иста као твоја претходна порука од пре мање од 30 секунди."
+    Rate Limited: "Твоја порука није послата јер шаљеш поруке пребрзо."
+    Timed Out: "Привремено ти је забрањено ћаскање још {duration}."
+    Banned: "Забрањен ти је приступ ћаскању канала {channel}."
+    Channel Suspended: "Овај канал не постоји или је суспендован."
+    Verified Email: "Ово ћаскање захтева потврђену имејл адресу. Можеш да је потврдиш у безбедносним подешавањима за Twitch."
+    Verified Phone: "Ово ћаскање захтева потврђен број телефона. Можеш да га потврдиш у безбедносним подешавањима за Twitch."
+    Held: "Модератори прегледају твоју поруку, па још није послата."
+    Rejected: "Твоја порука није послата због подешавања модерације канала."
+    Not In Good Standing: "Твоја порука није послата јер твој налог нема добар статус на овом каналу."
+    No Permission: "Немаш дозволу за то."
+    Bad Characters: "Твоја порука није послата јер садржи знакове које Twitch не може да обради."
+    Unknown Command: "Twitch не познаје ову команду."
+  Translate Your Messages: "Преводи своје поруке"
+  Stop Translating Your Messages: "Заустави превођење својих порука"
+  Translate Into: "Преведи на"
+  Sends As: "Шаље се:"
+  Translation Preview Hint: "Ваше поруке се шаљу на овом језику."
+  Translation Failed: "Ваша порука није послата јер није могла да се преведе: {error}"
+  Translation Preview Hint YouTube: "„Пошаљи“ преводи вашу поруку помоћу YouTube-а и приказује је овде. Поново притисните „Пошаљи“ да бисте је послали."
 Emote Picker:
   Emotes: Емотикони
   Search Emotes: Претражи емотиконе

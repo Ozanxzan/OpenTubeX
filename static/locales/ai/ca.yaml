@@ -62,6 +62,7 @@ Unload Multiple Tabs Confirmation:
   Unload Tabs: Descarrega {count} pestanya | Descarrega {count} pestanyes
 Tabs Unloaded To Free Memory: 'S''ha descarregat {count} pestanya que no heu fet servir recentment per alliberar memòria | S''han descarregat {count} de pestanyes que no heu fet servir recentment per alliberar memòria | S''han descarregat {count} pestanyes que no heu fet servir recentment per alliberar memòria'
 Resize Tab Bar: Redimensiona la barra de pestanyes
+Resize Panel: Canvia la mida del tauler
 Find in page: Cerca a la pàgina
 Previous match: Coincidència anterior
 Next match: Coincidència següent
@@ -90,6 +91,10 @@ Search Bar:
   Search: Cerca
   Video Link: "Vídeo: {title}"
   Channel Link: "Canal: {title}"
+  Open in New Tabs: Obre en pestanyes noves
+  Videos Added to Queue: 'S''ha afegit {count} vídeo a la cua | S''han afegit {count} de vídeos a la cua | S''han afegit {count} vídeos a la cua'
+  Videos Failed to Load: 'No s''ha pogut carregar {count} vídeo i s''ha omès | No s''han pogut carregar {count} de vídeos i s''han omès | No s''han pogut carregar {count} vídeos i s''han omès'
+  Opened Videos in Background Tabs: 'S''ha obert {count} vídeo en una pestanya en segon pla | S''han obert {count} de vídeos en pestanyes en segon pla | S''han obert {count} vídeos en pestanyes en segon pla'
 Search character limit: La consulta supera el límit de {searchCharacterLimit} caràcters
 Search Listing:
   Label:
@@ -378,7 +383,6 @@ Subscriptions:
     Platform Description: Seguiu canals de {platform} per veure'n les publicacions a la pestanya Plataformes de les vostres subscripcions. Cerqueu canals amb el cercador o afegiu-los amb l'adreça de la seva pàgina. El seu contingut es reprodueix amb yt-dlp.
     Add Channel: Afegeix un canal
     Search Or Paste Channel: Cerqueu o enganxeu l'adreça d'un canal
-    Invalid Channel: Introduïu l'adreça de la pàgina d'un canal de Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion o media.ccc.de.
     Channel Not Found: No hi ha cap canal en aquesta adreça.
     Channel Already Followed: Ja seguiu aquest canal.
     Channel Could Not Be Loaded: No s'ha pogut carregar el canal.
@@ -404,9 +408,19 @@ Channels:
   Last Upload: Última pujada {time}
   Inactive Channels: Canals inactius
   Inactive Notification: 1 canal subscrit no ha pujat res des de fa {period} | {count} de canals subscrits no han pujat res des de fa {period} | {count} canals subscrits no han pujat res des de fa {period}
+  Last Upload Unknown: Última pujada desconeguda
+  Refresh Failed: No s'ha pogut actualitzar
+  List View: Vista de llista
+  Grid View: Vista de quadrícula
+  Channel Column: Canal
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: Voleu cancel·lar la subscripció a 1 canal? | Voleu cancel·lar la subscripció a {count} de canals? | Voleu cancel·lar la subscripció a {count} canals?
+  Selected Channels Hidden: 1 d'ells no es mostra amb la cerca, el filtre o el grup actuals. | {count} d'ells no es mostren amb la cerca, el filtre o el grup actuals. | {count} d'ells no es mostren amb la cerca, el filtre o el grup actuals.
+  Unsubscribed From Channels: S'ha cancel·lat la subscripció a 1 canal | S'ha cancel·lat la subscripció a {count} de canals | S'ha cancel·lat la subscripció a {count} canals
   Sort By:
     Last Upload Newest: Última pujada (més recent)
     Last Upload Oldest: Última pujada (més antiga)
+    Recently Added: Afegits recentment
 Trending:
   Music: Música
   Sports: Esports
@@ -645,7 +659,8 @@ Settings:
     Keep Playlists: "Conserva les llistes"
     Remove Playlists: "Suprimeix d'aquest dispositiu"
     Keep Playlists Failed: "No s'han pogut conservar les llistes de reproducció: {error}"
-    Rate Videos: "Indicar que t'agraden o no els vídeos i les publicacions"
+    Show Ratings From YouTube: "Mostrar els teus m'agrada i no m'agrada de YouTube"
+    Ratings Notice: "Si està desactivat, només es mostren els m'agrada i no m'agrada que fas a OpenTubeX, no els d'altres aplicacions de YouTube."
     Sync Now: "Sincronitza ara"
     Synced: "S'ha sincronitzat amb YouTube"
     Sync Failed: "No s'ha pogut sincronitzar amb YouTube: {error}"
@@ -709,13 +724,13 @@ Settings:
     Profile Selector Touch Hint: També podeu mantenir premuda la icona del perfil per canviar de perfil
     Profile Selector Remote Hint: També podeu mantenir premuda la icona del perfil per canviar de perfil
   Categories:
-    General Description: Idioma, inici, pestanyes i traducció
+    General Description: Inici, pestanyes, notificacions i idioma
     Appearance: Aparança
     Appearance Description: Tema, disposició, navegació i llistes de vídeos
     Content appearance: Llistes de vídeos i miniatures
     Layout: Disposició
-    Playback Description: "Qualitat, memòria intermèdia, controls del reproductor, subtítols i configuració per canal"
-    Subscriptions Description: Actualització dels canals, notificacions de vídeos nous i canals RSS
+    Playback Description: "Qualitat, memòria intermèdia, controls, gestos, modes de visualització i subtítols"
+    Subscriptions Description: Actualització de les fonts, altres plataformes, canals RSS i configuració per canal
     Downloads Description: Carpeta de baixades, plantilles, baixades automàtiques i miniatures
     Focus: Concentració
     Focus Description: Contingut amagat, límits de visualització, recordatoris i control parental
@@ -730,7 +745,11 @@ Settings:
     Advanced Description: "Backends, eines externes, servidor intermediari i diagnòstic"
     Alternative providers: Proveïdors de vídeo i metadades
     Providers: Proveïdors
-    System: Sistema
+    Troubleshooting: Resolució de problemes
+    Behavior: Comportament
+    Controls: Controls
+    Viewing: Visualització
+    Feeds: Fonts
   Highlight Changed Settings: Ressalta la configuració diferent dels valors predeterminats
   Reset Setting to Default: Restableix el valor predeterminat d'aquesta opció
   Performance Impact:
@@ -873,6 +892,15 @@ Settings:
       Choose Language: Trieu una llengua
       Description: El text en la llengua de l'aplicació ja s'exclou. Afegiu-hi altres llengües que entengueu. El text dels vídeos sense traduir i els doblatges automàtics també fan servir aquesta llista.
       Remove Language: Torna a traduir el text en {language}
+      Enable Live Chat Translations: "Activa la traducció del xat en directe"
+      Auto-translate Live Chat: "Tradueix el xat en directe automàticament"
+      Translation Service: "Servei de traducció"
+      YouTube: "YouTube"
+      On This Device: "En aquest dispositiu"
+      Device Description: "Tradueix sense enviar el text enlloc, amb els models de llengua de Mozilla. El model de cada llengua es baixa de {host} la primera vegada que traduïu aquella llengua."
+      Language Models: "Models de llengua baixats"
+      No Language Models: "Encara no n'hi ha cap"
+      Delete Language Model: "Suprimeix el model de llengua {source} → {target}"
     Avoid translation:
       Avoid translation: Prefereix el text dels vídeos sense traduir
       Disabled: Desactivat
@@ -942,10 +970,13 @@ Settings:
     Ignore System Haptics Setting: Ignora la configuració hàptica del sistema
     Share Menu Playlist: Llista de reproducció per als vídeos compartits
     Sections:
-      Startup and Tabs: Inici i pestanyes
       Language and Region: Llengua i regió
       System: Sistema
       Browsing: Navegació
+      Startup: Inici
+      System Notifications: Notificacions del sistema
+      In-App Notifications: Notificacions a l'aplicació
+      Notify About: De què cal notificar
     Content Language:
       Content Language: Idioma del contingut
       App Language: Idioma de l'aplicació
@@ -975,7 +1006,6 @@ Settings:
       Interface: "Interfície"
       Side Bar and Header: "Barra lateral i capçalera"
       Tabs: "Pestanyes"
-      Player: "Reproductor"
       Scrolling: "Desplaçament"
       Notifications: "Notificacions"
     Only Show Important Notifications: Mostra només les notificacions importants
@@ -1517,6 +1547,10 @@ Settings:
     Video Quality: Qualitat del vídeo
     Subtitles Enabled: Subtítols activats
     Volume: Volum
+    Sections:
+      Playback Per Channel: Reproducció per canal
+      Feeds Per Channel: Fonts per canal
+      Feeds Per Channel Description: Trieu per a cada canal subscrit quines de les seves pujades es mostren a les vostres fonts i de quines rebeu notificacions.
   External Player Settings:
     Ignore Default Arguments: Ignora els arguments predeterminats
     Players:
@@ -2026,6 +2060,7 @@ Settings:
     Select Takeout data: "Selecciona les dades que vols importar"
     Import selected data: "Importa les dades seleccionades"
     No supported Takeout data: "No s’han trobat dades de YouTube compatibles en aquest ZIP."
+    Unsupported ZIP compression: "Aquest fitxer ZIP utilitza un mètode de compressió que OpenTubeX no pot llegir. Importeu el fitxer original o torneu a empaquetar-lo amb la compressió ZIP estàndard."
     Data And Storage: Dades i emmagatzematge
     Profile Directory: Directori del perfil
     Open Profile Directory: Obre el directori del perfil
@@ -2359,7 +2394,7 @@ Settings:
     Set Password: Defineix la contrasenya
     Remove Password: Suprimeix la contrasenya
   Interface Customizer:
-    Customize Interface: "Personalitza la interfície"
+    Customize Player: "Personalitza el reproductor"
     Preview: "Previsualització"
     Desktop: "Escriptori"
     Mobile: "Mòbil"
@@ -2380,6 +2415,7 @@ Settings:
   Highlight Changed Settings Label: Canviats
   Subscription Tabs:
     Title: "Pestanyes de subscripcions"
+    Customize: "Personalitza les pestanyes de subscripcions"
     Hint: "Canvieu l'ordre de les pestanyes de la pàgina Subscripcions. Les pestanyes amagades conserven el seu lloc per quan les torneu a mostrar."
     Hidden: "(amagada)"
   Profile Setting: "Només l'utilitza {profile}. Selecciona per utilitzar el valor compartit."
@@ -2401,7 +2437,6 @@ Settings:
   Advanced Options: "Opcions avançades"
   Related Settings: "Configuració relacionada"
   Turn Off Elsewhere: "Desactiva «{setting}» a {location} per canviar-ho."
-  Turn On Elsewhere: "Activa «{setting}» a {location} per canviar-ho."
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "anuncis, publicitat, patrocinadors, saltar patrocinis, introduccions, finals, autopromoció"
@@ -2463,6 +2498,7 @@ Settings:
       Enable Sync: "altres dispositius, mòbil, telèfon, ordinador"
     Data Settings:
       Export backup: "passar a un dispositiu nou, desar dades, còpia de seguretat"
+  Turn On Above: Activa «{setting}» a dalt per canviar-ho.
 Tutorial:
   Skip: Omet
   Next: Següent
@@ -3115,6 +3151,15 @@ Video:
   Hide Video: Oculta el vídeo
   Unhide Video: Mostra el vídeo
   Up Next Filters Hide All: Els teus filtres amaguen tots els vídeos recomanats.
+  Stream Together:
+    Title: "Emissió conjunta"
+    Live With: "En directe amb"
+    More Channels: "+{count}"
+    Total Viewers: "1 espectador en total | {count} d'espectadors en total | {count} espectadors en total"
+  Translate Chat Automatically: "Tradueix els missatges automàticament"
+  Translate Chat Message: "Tradueix el missatge"
+  Show Original Chat Message: "Mostra el missatge original"
+  Translating Chat Message: "S'està traduint el missatge"
 Playlist:
   Jump to Current Video: "Salta al vídeo actual"
   Sort Loading Progress: "S’estan carregant els vídeos per ordenar: {loaded} de {total}"
@@ -3427,12 +3472,12 @@ Description:
   Music: Música
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "Els comentaris que publiquis aquí se segueixen automàticament per si reben respostes, sempre que els avisos de respostes estiguin activats a la configuració dels comentaris."
+    Watch Posted Comments: "Els comentaris que publiquis aquí se segueixen automàticament per si reben respostes, sempre que els avisos de respostes estiguin activats a la configuració de les notificacions."
     Sync Subscriptions: "Manté sincronitzats en totes dues direccions «Tots els canals» i les teves subscripcions de YouTube. Donar-se de baixa a YouTube suprimeix el canal de tots els perfils."
     Sync Playlists: "Les teves llistes de reproducció de YouTube, «Mira més tard» i «Vídeos que m'agraden» apareixen a «Les teves llistes de reproducció», i els canvis que hi facis aquí també es fan a YouTube. No se sincronitzen amb els teus altres dispositius ni s'inclouen quan exportes totes les llistes de reproducció o fas una còpia de seguretat de les teves dades. Quan desactives aquesta opció o tanques la sessió, pots conservar-les en aquest dispositiu com a llistes de reproducció normals. En qualsevol cas, es mantenen a YouTube."
     Add to YouTube Watch History: "Afegeix els vídeos que reprodueixes al teu historial de visualitzacions de YouTube, perquè les recomanacions n'aprenguin, tret que estigui en pausa a YouTube."
     YouTube Watch History: "Si YouTube desa els vídeos que mires amb aquest canal, a tots els dispositius. Si ho desactives, l'historial de visualitzacions de YouTube es posa en pausa."
-    Rate Videos: "Mostra els botons de m'agrada i no m'agrada als vídeos i a les publicacions. Per mostrar la teva valoració, cada vídeo que obres es consulta a YouTube amb el teu compte, de manera que YouTube sap quins vídeos obres, encara que no s'afegeixin a l'historial de visualitzacions. Les valoracions de les publicacions no es consulten, així que només es mostren les que fas aquí."
+    Show Ratings From YouTube: "Els m'agrada i no m'agrada que fas aquí sempre es mostren. Això també mostra els que has fet en altres llocs, en vídeos, comentaris i les publicacions més recents d'un canal. Per trobar-los, els vídeos, comentaris i publicacions que obres es consulten a YouTube amb el teu compte, de manera que YouTube sap què obres, encara que no s'afegeixi a l'historial de visualitzacions. Els vots a les enquestes i els m'agrada de publicacions més antigues no es poden consultar."
     Play With Account: "Torna a provar immediatament amb el teu compte els vídeos que YouTube bloqueja sense iniciar la sessió, com els restringits per edat. Aleshores YouTube veu que els reprodueixes."
   General Settings:
     Translate Automatically: "Cada traducció és una sol·licitud a YouTube. La traducció automàtica n'envia moltes més, de manera que és més probable que YouTube limiti temporalment les sol·licituds de la vostra connexió."
@@ -3921,6 +3966,7 @@ Downloads:
     Moving Files: 'S''estan movent els fitxers…'
     Saving: 'S''està desant a la carpeta de baixades…'
     Fixing File: 'S''està reparant el fitxer multimèdia…'
+    Time Left: 'queden {time}'
   Log:
     Show: 'Mostra el registre de yt-dlp'
     Title: 'Registre de yt-dlp'
@@ -4147,6 +4193,8 @@ Subscription Groups:
   Show Channels in All: Mostra els canals a Tots
   Show Channels in All Description: Si està desactivat, els canals que només són en aquest grup s'oculten del canal de subscripcions Tots.
   All Hidden From All: Tots els canals del perfil actual estan ocults del canal Tots.
+  Ungrouped: Sense grup
+  No Ungrouped Channels: Tots els canals del perfil actual són en un grup.
 Yattee Server:
   API Error (Click to copy): S'ha produït un error en el servidor Yattee (feu clic per copiar-lo)
   Unsupported page: Aquesta pàgina no està disponible amb el servidor Yattee. Activeu «{fallbackSetting}» per carregar-la amb l'API local.
@@ -4168,6 +4216,7 @@ Download for Apple Silicon: 'Baixa per a Apple silicon'
 x64 Build on Windows on Arm: 'Esteu utilitzant la versió x64 en un PC amb Windows i processador Arm, per això l’aplicació funciona més lenta. Instal·leu la versió Arm64.'
 Download for Arm64: 'Baixa per a Arm64'
 Outdated WebView: 'L''Android System WebView {version} és massa antic per a OpenTubeX, de manera que algunes parts de l''aplicació poden semblar trencades o no funcionar. Actualitzeu l''Android System WebView a la versió {minimum} o posterior, o trieu una implementació de WebView més nova a les Opcions per a desenvolupadors.'
+Update WebView: Actualitza
 Digital Wellbeing:
   Watch time limit almost reached: "Queden {duration} per arribar al vostre límit diari de temps de visualització"
   Shorts limit almost reached: "Queden {duration} per arribar al vostre límit diari de vídeos curts"
@@ -4282,6 +4331,11 @@ Incognito Tab: Pestanya d’incògnit
 Text Translation:
   Translating, please wait: S'està traduint; espereu
   Translation failed: Ha fallat la traducció
+  Downloading Language Model: "S'està baixant el model de llengua {source} → {target} ({size}) de {host}"
+  Language Not Available On Device: "El text en {language} no es pot traduir en aquest dispositiu"
+  Unknown Language: "Es desconeix la llengua d'aquest text"
+  Already In Language: "Aquest missatge ja és en {language}"
+  Browser Not Allowed To Download: "Mozilla només permet que Firefox i Safari baixin els seus models de llengua. Obriu l'aplicació web en un d'ells per traduir al dispositiu."
 Invidious:
   Errors:
     Not configured: No hi ha cap instància d’Invidious configurada. Seleccioneu-ne una a Configuració → Avançat.
@@ -4428,6 +4482,11 @@ Twitch Chat:
     Anonymous Gifter: 'Un espectador anònim'
     Timed Out: 'S''ha expulsat temporalment {name} durant {duration}.'
     Banned: 'S''ha bandejat {name}.'
+    Gift Upgrade: "{name} continua la subscripció de regal que li va fer {gifter}."
+    Anonymous Gift Upgrade: "{name} continua la subscripció de regal que li va fer un espectador anònim."
+    Prime Upgrade: "{name} ha millorat la seva subscripció Prime al nivell {tier}."
+    Paying Forward: "{name} regala una subscripció a la comunitat per tornar el favor."
+    Paying Forward To: "{name} regala una subscripció a {recipient} per tornar el favor."
   First Message: 'Primer missatge'
   Highlighted Message: 'Missatge destacat'
   Redeemed Reward: 'Ha bescanviat {reward}'
@@ -4448,6 +4507,33 @@ Twitch Chat:
   Color Changed: 'El color del teu nom ara és {color}.'
   Color Failed: 'No s''ha pogut canviar el color del teu nom: {error}'
   Characters Left: 'Queda {count} caràcter | Queden {count} de caràcters | Queden {count} caràcters'
+  Chat Notices:
+    Followers Only: "Aquest xat és només per a seguidors. Segueix {channel} per xatejar."
+    Followers Only Followed: "Has de seguir {channel} durant almenys {duration} per xatejar aquí."
+    Subscribers Only: "Aquest xat és només per a subscriptors. Subscriu-te a {channel} per xatejar."
+    Emote Only: "Aquest xat està en mode només emotes, així que els teus missatges només poden contenir emotes."
+    Slow Mode: "Aquest xat està en mode lent. Pots enviar el teu missatge següent d'aquí a {duration}."
+    Unique Only: "Aquest xat només permet missatges únics, i el teu ja s'havia enviat abans."
+    Duplicate: "El teu missatge no s'ha enviat perquè és igual que el que has enviat fa menys de 30 segons."
+    Rate Limited: "El teu missatge no s'ha enviat perquè estàs enviant missatges massa ràpid."
+    Timed Out: "Tens una expulsió temporal durant {duration} més."
+    Banned: "Tens prohibit l'accés al xat de {channel}."
+    Channel Suspended: "Aquest canal no existeix o ha estat suspès."
+    Verified Email: "Aquest xat requereix una adreça electrònica verificada. Pots verificar la teva a la configuració de seguretat de Twitch."
+    Verified Phone: "Aquest xat requereix un número de telèfon verificat. Pots verificar el teu a la configuració de seguretat de Twitch."
+    Held: "Els moderadors estan revisant el teu missatge, així que encara no s'ha enviat."
+    Rejected: "El teu missatge no s'ha enviat a causa de la configuració de moderació del canal."
+    Not In Good Standing: "El teu missatge no s'ha enviat perquè el teu compte no té una bona reputació en aquest canal."
+    No Permission: "No tens permís per fer això."
+    Bad Characters: "El teu missatge no s'ha enviat perquè conté caràcters que Twitch no pot processar."
+    Unknown Command: "Twitch no coneix aquesta ordre."
+  Translate Your Messages: "Tradueix els teus missatges"
+  Stop Translating Your Messages: "Deixa de traduir els teus missatges"
+  Translate Into: "Tradueix a"
+  Sends As: "S'enviarà:"
+  Translation Preview Hint: "Els teus missatges s'envien en aquesta llengua."
+  Translation Failed: "El teu missatge no s'ha enviat perquè no s'ha pogut traduir: {error}"
+  Translation Preview Hint YouTube: "Envia tradueix el missatge amb YouTube i el mostra aquí. Torneu a prémer Envia per enviar-lo."
 Emote Picker:
   Emotes: Emotes
   Search Emotes: Cerca emotes

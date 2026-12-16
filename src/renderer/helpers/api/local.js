@@ -4,6 +4,7 @@ import { createLocalFeedParsers, getAuthorVerification, getChannelHandleFromEndp
 import { createOriginalChannelNameResolver } from './original-channel-name'
 import { fetchMissingVideoMetadata } from './missing-video-metadata.js'
 import { runBackgroundJob } from '../background-jobs.js'
+import { mightContainAutolink } from '../descriptionLinks.js'
 import { ClientType, Constants, Innertube, Mixins, Parser, Platform, Session, UniversalCache, Utils, YT, YTNodes } from 'youtubei.js'
 import Autolinker from 'autolinker'
 import { parseLooseJSON } from 'bgutils-js/utils'
@@ -40,8 +41,9 @@ import { parseLocalVideoSummary } from '../video-summary'
 import { evaluatePlayerScript, generateContentPoToken, mintContentPoTokenFromAttestation, prewarmPlayerScriptEvaluator } from './local-api-platform'
 import { getDirectPlayerFallbackReason, isAgeRestrictedPlayability, isDirectPlayerEnabled, recordDirectPlayerRefusal } from './direct-player.js'
 import { STREAMS_TOKEN_EXPERIMENT_REASON, getVisionOsStreamsFallbackReason, isVisionOsStreamsEnabled } from './visionos-streams.js'
+import { withPlaybackMetadata } from './reload-player-metadata.js'
 import { classifyRequestFailure } from './requestDiagnostics.js'
-import { withoutNetworkRecovery } from '../networkRecovery.js'
+import { isRecoverableNetworkError, withoutNetworkRecovery } from '../networkRecovery.js'
 import { waitUnlessAborted } from '../abortable.js'
 import { avoidUnreachableGoogleVideoHost } from '../player/googleVideoFallback.js'
 import { clearMediaPrefixCache, prefetchVisionOsMedia, setMediaIntentVideo } from '../player/mediaPrefixCache.js'
@@ -1801,6 +1803,8 @@ function createVisionOsVideoInfo(id, streams, fullInfo) {
  *   asks to sign in, even when the setting that does so for every video is off
  * @property {number} [startTime] where playback starts, for prefetching its media, when it
  *   doesn't start at the video's history position
+ * @property {import('./reload-player-metadata.js').PlaybackMetadata} [playbackMetadata] the
+ *   caller's record of its playbacks' metadata, which fills in what a reload's response lacks
  */
 
 /**
@@ -1841,8 +1845,11 @@ function createVisionOsVideoInfo(id, streams, fullInfo) {
  *   infoPanels: LocalInfoPanel[] | null,
  *   musicMediaType: import('../player/musicMediaType').MusicMediaType,
  *   musicMediaTypePromise?: Promise<import('../player/musicMediaType').MusicMediaType>,
- *   watchNextPromise?: Promise<{ info: import('youtubei.js').YT.VideoInfo, contentDisclosures: { label: string, description: string, attribution: string }[] | null, infoPanels: LocalInfoPanel[] | null }>
+ *   watchNextPromise?: Promise<{ info: import('youtubei.js').YT.VideoInfo, contentDisclosures: { label: string, description: string, attribution: string }[] | null, infoPanels: LocalInfoPanel[] | null }>,
+ *   metadataFromPlayback?: boolean
  * }>}
+ *   `metadataFromPlayback` means that the reload's response lacked metadata that the
+ *   response of the playback it reloads filled in, so YouTube did not just confirm it.
  */
 export async function getLocalVideoInfo(id, options = {}) {
   const { shouldGeneratePoToken = () => true, reloadPlaybackContext, lateWatchNext = false, afterPlaybackStarts = async () => {} } = options
@@ -1914,7 +1921,7 @@ export async function getLocalVideoInfo(id, options = {}) {
  * @param {LocalVideoInfoOptions} options
  * @param {Promise<VisionOsStreams | null>} visionOsStreamsRequest
  */
-async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, reloadPlaybackContext, lateWatchNext = false, afterPlaybackStarts = async () => {}, useYouTubeAccount = false }, visionOsStreamsRequest) {
+async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, reloadPlaybackContext, lateWatchNext = false, afterPlaybackStarts = async () => {}, useYouTubeAccount = false, playbackMetadata }, visionOsStreamsRequest) {
   let responseTime
   let paidPromotionDurationMs = null
   let isPremiere
@@ -2192,6 +2199,9 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
     throw error
   })
   if (playerResponse.data?.playabilityStatus?.status !== 'OK') await rejectPostId()
+  const { response: completedPlayerResponse, filledIn: metadataFromPlayback } =
+    withPlaybackMetadata(id, playerResponse.data, !!reloadPlaybackContext, playbackMetadata)
+  playerResponse.data = completedPlayerResponse
 
   const context = htmlExtracts.session.context
 
@@ -2383,7 +2393,7 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
   }
   const streamPoToken = usesVisionOsStreams || usesAccountStreams ? undefined : contentPoToken
 
-  // VR180 videos' mesh streams pack both eyes' half spheres side by side
+  // VR180 videos' mesh streams hold a half sphere, for one eye or both eyes side by side
   let isVr180 = playerResponse.data.playerConfig?.vrConfig?.partialSpherical === true
 
   if (hasTrailer && info.playability_status.status !== 'OK') {
@@ -2448,6 +2458,7 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
     // The account's streams play despite the blocked watch page
     watchPageIpBlocked: watchPageIpBlocked && accountClient === null,
     triedYouTubeAccount,
+    metadataFromPlayback,
     paidTrailer,
     availableCountries: paidTrailer ? playerResponse.data.microformat?.playerMicroformatRenderer?.availableCountries ?? [] : [],
     musicMediaType,
@@ -2667,13 +2678,14 @@ const WATCH_NEXT_LOOKUP_TIMEOUT_MS = 25_000
  * playback requests, and paid-promotion metadata.
  * @template T
  * @param {(response: any) => T} parse
- * @returns {(id: string) => Promise<T>}
+ * @returns {(id: string, language?: string) => Promise<T>} takes the YouTube `hl` code to request, instead of the content language
  */
 function createWatchNextLookup(parse) {
   const cache = new Map()
 
-  return (id) => {
-    const cachedRequest = cache.get(id)
+  return (id, language = undefined) => {
+    const key = language ? `${id}\n${language}` : id
+    const cachedRequest = cache.get(key)
     if (cachedRequest) {
       return cachedRequest
     }
@@ -2682,7 +2694,7 @@ function createWatchNextLookup(parse) {
       // A deadline for the whole lookup, as result lists share a small request queue
       const signal = AbortSignal.timeout(WATCH_NEXT_LOOKUP_TIMEOUT_MS)
       const fetchFunc = (input, init) => localApiFetch(input, { ...init, signal })
-      const innertube = await createInnertube({ fetchFunc })
+      const innertube = await createInnertube({ fetchFunc, language })
       const { data } = await loadWatchNext(
         id,
         () => innertube.actions.execute('/next', { videoId: id, racyCheckOk: true, contentCheckOk: true }),
@@ -2691,13 +2703,13 @@ function createWatchNextLookup(parse) {
       )
       return parseInRequestLanguage(innertube, () => parse(Parser.parseResponse(data)))
     })().catch((error) => {
-      if (cache.get(id) === request) {
-        cache.delete(id)
+      if (cache.get(key) === request) {
+        cache.delete(key)
       }
       throw error
     })
 
-    cache.set(id, request)
+    cache.set(key, request)
     if (cache.size > WATCH_NEXT_LOOKUP_CACHE_SIZE) {
       cache.delete(cache.keys().next().value)
     }
@@ -2712,6 +2724,23 @@ function createWatchNextLookup(parse) {
 export const getLocalVideoChannels = createWatchNextLookup(response => parseLocalVideoChannels({
   secondary_info: response.contents_memo?.getType(YTNodes.VideoSecondaryInfo)[0]
 }))
+
+/**
+ * Loads a video's description as text runs. Pass the video's own language to get the original
+ * runs with their link titles and icons: YouTube machine-translates descriptions for requests
+ * in other languages, currently only English ones, and these translations can drop links.
+ * @type {(id: string, language?: string) => Promise<import('youtubei.js').Misc.Text | undefined>}
+ */
+export const getLocalVideoDescription = createWatchNextLookup((response) => {
+  const description = response.contents_memo?.getType(YTNodes.VideoSecondaryInfo)[0]?.description
+  if (description?.text?.trim()) return description
+
+  // YouTube can omit the main watch panels while retaining the description in the description panel
+  /** @type {YTNodes.StructuredDescriptionContent | undefined} */
+  const structuredDescription = response.engagement_panels
+    ?.find(panel => panel.panel_identifier === 'engagement-panel-structured-description')?.content
+  return structuredDescription?.items?.find(item => item.is(YTNodes.ExpandableVideoDescriptionBody))?.attributed_description_body_text
+})
 
 /**
  * Loads YouTube's AI summary of a video, or an empty list if it has none.
@@ -2978,11 +3007,15 @@ async function getLocalPostIdOfVideoId(videoId) {
 
 /**
  * @param {string} url
- * @param {boolean} doLogError
+ * @param {object} [options]
+ * @param {boolean} [options.throwOnRequestFailure] whether a failed connection throws
+ *   instead of reading as an address without a channel. YouTube answers
+ *   addresses without channels with HTTP errors, so those don't throw.
+ * @param {AbortSignal} [options.signal]
  */
-export async function getLocalChannelId(url, doLogError = false) {
+export async function getLocalChannelId(url, { throwOnRequestFailure = false, signal } = {}) {
   try {
-    const innertube = await createInnertube()
+    const innertube = await createInnertube({ signal })
 
     // Resolve URL and allow 1 redirect, as YouTube should just do 1
     // We want to avoid an endless loop
@@ -3000,9 +3033,7 @@ export async function getLocalChannelId(url, doLogError = false) {
       }
     }
   } catch (e) {
-    if (doLogError) {
-      console.error(e)
-    }
+    if (signal?.aborted || (throwOnRequestFailure && isRecoverableNetworkError(e))) throw e
   }
 
   return null
@@ -3924,7 +3955,11 @@ export function parseLocalComment(comment, commentThread = undefined) {
     isOwner: !!comment.author_is_channel_owner,
     isMember: !!comment.is_member,
     // Timed comments can start with the space around a timestamp.
-    text: commentAutolinker.link(parseLocalTextRuns(commentTextRuns, 16, { looseChannelNameDetection: true }).trim()),
+    // Skip Autolinker on plain comments without URL/email/phone markers.
+    text: (() => {
+      const parsed = parseLocalTextRuns(commentTextRuns, 16, { looseChannelNameDetection: true }).trim()
+      return mightContainAutolink(parsed) ? commentAutolinker.link(parsed) : parsed
+    })(),
     translationText: getCommentTranslationSource(commentTextRuns),
     imageAttachment: parseLocalCommentImageAttachment(comment.image_attachment),
     isHearted: !!comment.is_hearted,

@@ -216,7 +216,7 @@ test.describe('settings', () => {
     await pressSettingsShortcut(app)
 
     await page.locator('.settingsMenu [data-section="appearance"]').click()
-    await page.locator('.settingsWindow [data-settings-tab="layout"]').click()
+    await page.locator('.settingsWindow [data-settings-tab="video-lists"]').click()
     const content = page.locator('.settingsContent')
     await content.evaluate(element => { element.scrollTop = element.scrollHeight })
     await expect.poll(() => content.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
@@ -397,7 +397,7 @@ test.describe('settings', () => {
   })
 
   test('moves Downloads and Settings from Quick Settings into the app header', async ({ page }) => {
-    const themeSection = await goToSettingsSection(page, 'layout')
+    const themeSection = await goToSettingsSection(page, 'appearance-navigation')
     const downloadsToggle = themeSection.getByRole('checkbox', {
       name: 'Move downloads to app header'
     })
@@ -651,6 +651,37 @@ test.describe('settings', () => {
     expect(await aboutPage.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(0)
   })
 
+  test('lists the tabs of a category whose tab bar labels do not fit on one line @scale', async ({ page }) => {
+    await page.setViewportSize({ width: 1200, height: 800 })
+    await goToSettingsSection(page, 'general')
+    const tabBar = page.getByRole('tablist', { name: 'General' })
+    const tabList = page.locator('.settingsSectionTabList')
+    const content = page.locator('.settingsContent > [data-section="general"]')
+    const breadcrumb = page.locator('.settingsBreadcrumb')
+    await expect(tabBar.getByRole('tab', { name: 'Language and region' })).toBeVisible()
+    await expect(tabList).toHaveCount(0)
+
+    // Narrowing the window keeps the open tab and steps back to the list
+    await tabBar.getByRole('tab', { name: 'Notifications' }).click()
+    await page.setViewportSize({ width: 340, height: 600 })
+    await expect(tabBar).toBeHidden()
+    await expect(content).toBeVisible()
+    await expect(breadcrumb).toContainText('Notifications')
+    await page.locator('.settingsBackButton').click()
+    await expect(tabList.getByRole('button', { name: 'Notifications' })).toBeFocused()
+    await expect(breadcrumb).not.toContainText('Notifications')
+
+    await tabList.getByRole('button', { name: 'Language and region' }).click()
+    await expect(content).toBeVisible()
+    await expect(breadcrumb).toContainText('Language and region')
+
+    // Widening shows the opened tab in the tab bar again
+    await page.setViewportSize({ width: 1200, height: 800 })
+    await expect(tabBar.getByRole('tab', { name: 'Language and region' })).toHaveAttribute('aria-selected', 'true')
+    await expect(tabList).toHaveCount(0)
+    await expect(page.locator('.settingsBackButton')).toHaveCount(0)
+  })
+
   test('keeps narrow settings maximized below the status bar after viewport height changes', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 800 })
     await page.evaluate(() => {
@@ -752,7 +783,7 @@ test.describe('settings', () => {
     await page.getByRole('searchbox', { name: 'Search settings' }).fill('')
     await expect(page.locator('.settingsMenu')).toBeVisible()
     await recordAnimations(page)
-    await page.locator('.settingsMenu [data-section="playback"]').click()
+    await page.locator('.settingsMenu [data-section="subscriptions"]').click()
     await page.locator('.settingsWindow [data-settings-tab="channels"]').click()
     await expectAnimation(page, 'settings-compact-slide-forward')
     await page.getByRole('button', { name: /Manage saved channels/ }).click()

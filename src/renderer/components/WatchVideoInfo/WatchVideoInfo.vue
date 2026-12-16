@@ -153,18 +153,24 @@
           @auxclick.middle.prevent="showCollaboratorsPrompt = true"
         >
           <span class="collaboratorSummaryThumbnails">
-            <span
-              v-for="collaborator in channelCollaborators"
-              :key="collaborator.id"
-              class="channelThumbnail collaboratorThumbnail"
-            >
-              <FtRetryImage
-                :fallback-icon="['fas', 'circle-user']"
-                :src="collaborator.thumbnail"
-                class="collaboratorThumbnailImage"
-                alt=""
-              />
+            <span class="collaboratorSummaryStack">
+              <span
+                v-for="collaborator in channelCollaborators"
+                :key="collaborator.id"
+                class="channelThumbnail collaboratorThumbnail"
+              >
+                <FtRetryImage
+                  :fallback-icon="['fas', 'circle-user']"
+                  :src="collaborator.thumbnail"
+                  class="collaboratorThumbnailImage"
+                  alt=""
+                />
+              </span>
             </span>
+            <span
+              v-if="isLive && isLiveContent"
+              class="channelLiveBadge"
+            >{{ t('Video.Live') }}</span>
           </span>
           <span
             class="channelName collaboratorSummaryName"
@@ -177,6 +183,7 @@
         <template v-else>
           <div
             v-if="!hideUploader"
+            class="channelAvatarFrame"
           >
             <component
               :is="enableChannelLinks ? 'RouterLink' : 'div'"
@@ -196,6 +203,11 @@
                 alt=""
               />
             </component>
+            <!-- Like on Twitch, the avatar of a live channel says so -->
+            <span
+              v-if="isLive && isLiveContent"
+              class="channelLiveBadge"
+            >{{ t('Video.Live') }}</span>
           </div>
           <div class="channelDetails">
             <div
@@ -861,8 +873,7 @@ const useReturnYoutubeDislikes = computed(() => store.getters.getUseReturnYouTub
 /** @type {import('vue').ComputedRef<boolean>} */
 const hideVideoLikesAndDislikes = computed(() => store.getters.getHideVideoLikesAndDislikes)
 
-const canRateLikes = computed(() => !props.offline && props.id !== '' &&
-  isSignedInToYouTube(store.getters) && store.getters.getYouTubeAccountVideoRatings)
+const canRateLikes = computed(() => !props.offline && props.id !== '' && isSignedInToYouTube(store.getters))
 
 const showChannelSkeleton = computed(() => props.metadataPending && !hasMultipleCollaborators.value && !props.channelThumbnail)
 

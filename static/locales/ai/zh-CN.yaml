@@ -62,6 +62,7 @@ Unload Multiple Tabs Confirmation:
   Unload Tabs: 卸载 {count} 个标签页
 Tabs Unloaded To Free Memory: 为释放内存，已卸载 {count} 个最近未使用的标签页
 Resize Tab Bar: 调整标签栏大小
+Resize Panel: 调整面板大小
 Find in page: 在页面中查找
 Previous match: 上一个匹配项
 Next match: 下一个匹配项
@@ -329,7 +330,6 @@ Subscriptions:
     Platform Description: 关注 {platform} 上的频道，即可在订阅的“平台”标签页中查看其上传内容。可通过搜索查找频道，也可通过频道页面的地址添加。其媒体使用 yt-dlp 播放。
     Add Channel: 添加频道
     Search Or Paste Channel: 搜索或粘贴频道地址
-    Invalid Channel: 请输入 Twitch、SoundCloud、PeerTube、Rumble、Odysee、Dailymotion 或 media.ccc.de 上频道页面的地址。
     Channel Not Found: 此地址没有频道。
     Channel Already Followed: 你已关注此频道。
     Channel Could Not Be Loaded: 无法加载该频道。
@@ -497,7 +497,8 @@ Settings:
     Keep Playlists: "保留播放列表"
     Remove Playlists: "从此设备中移除"
     Keep Playlists Failed: "无法保留播放列表：{error}"
-    Rate Videos: "顶和踩视频与帖子"
+    Show Ratings From YouTube: "显示你在 YouTube 上的顶和踩"
+    Ratings Notice: "关闭时，只显示你在 OpenTubeX 中的顶和踩，不显示其他 YouTube 应用中的。"
     Sync Now: "立即同步"
     Synced: "已与 YouTube 同步"
     Sync Failed: "无法与 YouTube 同步：{error}"
@@ -565,13 +566,13 @@ Settings:
     Profile Selector Touch Hint: 也可以长按配置文件图标来切换配置文件
     Profile Selector Remote Hint: 也可以长按配置文件图标来切换配置文件
   Categories:
-    General Description: 语言、启动、标签页和翻译
+    General Description: 启动、标签页、通知和语言
     Appearance: 外观
     Appearance Description: 主题、布局、导航和视频列表
     Content appearance: 视频列表和缩略图
     Layout: 布局
-    Playback Description: "画质、缓冲、播放器控件、字幕和按频道设置"
-    Subscriptions Description: 订阅源刷新、新视频通知和 RSS 订阅源
+    Playback Description: "画质、缓冲、控件、手势、观看模式和字幕"
+    Subscriptions Description: 订阅源刷新、其他平台、RSS 订阅源和按频道设置
     Downloads Description: 下载文件夹、模板、自动下载和缩略图
     Focus: 专注
     Focus Description: 隐藏的内容、观看限制、提醒和家长控制
@@ -586,7 +587,11 @@ Settings:
     Advanced Description: "后端、外部工具、代理和诊断"
     Alternative providers: 视频和元数据提供方
     Providers: 提供方
-    System: 系统
+    Troubleshooting: 故障排除
+    Behavior: 行为
+    Controls: 控件
+    Viewing: 观看
+    Feeds: 订阅源
   Highlight Changed Settings: 突出显示与默认值不同的设置
   Reset Setting to Default: 将此设置恢复为默认值
   Performance Impact:
@@ -723,6 +728,15 @@ Settings:
       Choose Language: 选择语言
       Description: 已自动排除使用应用语言的文本。请添加您能读懂的其他语言。未翻译的视频文本和自动配音也会使用此列表。
       Remove Language: 重新翻译{language}文本
+      Enable Live Chat Translations: "启用在线聊天翻译"
+      Auto-translate Live Chat: "自动翻译在线聊天"
+      Translation Service: "翻译服务"
+      YouTube: "YouTube"
+      On This Device: "在此设备上"
+      Device Description: "使用 Mozilla 的语言模型进行翻译，不会将文本发送到任何地方。首次翻译某种语言时，会从 {host} 下载该语言的模型。"
+      Language Models: "已下载的语言模型"
+      No Language Models: "暂无"
+      Delete Language Model: "删除{source}到{target}的语言模型"
     Avoid translation:
       Avoid translation: 优先显示未翻译的视频文本
       Disabled: 已禁用
@@ -791,10 +805,13 @@ Settings:
     Ignore System Haptics Setting: 忽略系统触感设置
     Share Menu Playlist: 用于分享视频的播放列表
     Sections:
-      Startup and Tabs: 启动和标签页
       Language and Region: 语言和地区
       System: 系统
       Browsing: 浏览
+      Startup: 启动
+      System Notifications: 系统通知
+      In-App Notifications: 应用内通知
+      Notify About: 通知内容
     Content Language:
       Content Language: 内容语言
       App Language: 应用语言
@@ -824,7 +841,6 @@ Settings:
       Interface: "界面"
       Side Bar and Header: "侧边栏和标题栏"
       Tabs: "标签页"
-      Player: "播放器"
       Scrolling: "滚动"
       Notifications: "通知"
     Only Show Important Notifications: 仅显示重要通知
@@ -1258,6 +1274,10 @@ Settings:
     Video Quality: 视频画质
     Subtitles Enabled: 字幕已启用
     Volume: 音量
+    Sections:
+      Playback Per Channel: 各频道的播放
+      Feeds Per Channel: 各频道的订阅源
+      Feeds Per Channel Description: 为每个已订阅的频道选择哪些上传显示在订阅源中，哪些会通知你。
   Download Settings:
     Download Settings: 下载
     Enable Downloads: 启用下载
@@ -1709,6 +1729,7 @@ Settings:
     Select Takeout data: "选择要导入的数据"
     Import selected data: "导入所选数据"
     No supported Takeout data: "此 ZIP 中未找到受支持的 YouTube 数据。"
+    Unsupported ZIP compression: "此 ZIP 文件使用了 OpenTubeX 无法读取的压缩方式。请导入原始文件，或使用标准 ZIP 压缩重新打包。"
     Data And Storage: 数据和存储
     Profile Directory: 配置文件文件夹
     Open Profile Directory: 打开配置文件文件夹
@@ -1984,7 +2005,7 @@ Settings:
     Unlocking: 正在解锁…
   No Settings Found: 未找到设置
   Interface Customizer:
-    Customize Interface: "自定义界面"
+    Customize Player: "自定义播放器"
     Preview: "预览"
     Desktop: "桌面"
     Mobile: "移动设备"
@@ -2005,6 +2026,7 @@ Settings:
   Highlight Changed Settings Label: 已更改
   Subscription Tabs:
     Title: "订阅标签页"
+    Customize: "自定义订阅标签页"
     Hint: "更改“订阅”页面上标签页的顺序。隐藏的标签页会保留其位置，以便再次显示。"
     Hidden: "（已隐藏）"
   Profile Setting: "仅 {profile} 使用。选择以改用共享值。"
@@ -2026,7 +2048,6 @@ Settings:
   Advanced Options: "高级选项"
   Related Settings: "相关设置"
   Turn Off Elsewhere: "在{location}中关闭“{setting}”即可更改此项。"
-  Turn On Elsewhere: "在{location}中开启“{setting}”即可更改此项。"
   Search Keywords:
     SponsorBlock Settings:
       Enable SponsorBlock: "广告, 赞助, 跳过赞助, 片头, 片尾, 自我推广, 恰饭"
@@ -2088,6 +2109,7 @@ Settings:
       Enable Sync: "其他设备, 手机, 电脑"
     Data Settings:
       Export backup: "迁移到新设备, 换机, 保存数据, 备份"
+  Turn On Above: 在上方开启“{setting}”即可更改此项。
 Tutorial:
   Skip: 跳过
   Next: 下一步
@@ -2609,6 +2631,15 @@ Video:
   Hide Video: 隐藏视频
   Unhide Video: 显示视频
   Up Next Filters Hide All: 你的筛选条件隐藏了所有推荐视频。
+  Stream Together:
+    Title: "一起直播"
+    Live With: "同场直播"
+    More Channels: "+{count}"
+    Total Viewers: "共 {count} 人观看"
+  Translate Chat Automatically: "自动翻译消息"
+  Translate Chat Message: "翻译消息"
+  Show Original Chat Message: "显示原始消息"
+  Translating Chat Message: "正在翻译消息"
 Playlist:
   Jump to Current Video: "跳转到当前视频"
   Sort Loading Progress: "正在加载要排序的视频：{loaded}/{total}"
@@ -2876,12 +2907,12 @@ Description:
   Music: 音乐
 Tooltips:
   YouTube Account Settings:
-    Watch Posted Comments: "只要在评论设置中开启了回复通知，你在此处发布的评论就会自动关注回复。"
+    Watch Posted Comments: "只要在通知设置中开启了回复通知，你在此处发布的评论就会自动关注回复。"
     Sync Subscriptions: "双向同步“所有频道”和你的 YouTube 订阅。在 YouTube 上取消订阅会将频道从所有配置文件中移除。"
     Sync Playlists: "你的 YouTube 播放列表、“稍后观看”和“赞过的视频”会显示在“您的播放列表”中，你在此处对它们所做的更改也会在 YouTube 上生效。它们不会同步到你的其他设备，在你导出所有播放列表或备份数据时也不会包含在内。关闭此选项或退出登录时，你可以将它们作为普通播放列表保留在此设备上。无论如何，它们都会保留在 YouTube 上。"
     Add to YouTube Watch History: "将你播放的视频添加到你的 YouTube 观看历史记录中，让推荐据此学习，除非你在 YouTube 上暂停了历史记录。"
     YouTube Watch History: "YouTube 是否在所有设备上保存你使用此频道观看的视频。关闭此选项会暂停 YouTube 上的观看历史记录。"
-    Rate Videos: "在视频和帖子上显示顶和踩按钮。为了显示你的评价，你打开的每个视频都会用你的账号在 YouTube 上查询，因此即使视频没有添加到观看记录中，YouTube 也会知道你打开了哪些视频。帖子的评价不会被查询，因此只显示你在这里做出的评价。"
+    Show Ratings From YouTube: "你在这里的顶和踩始终会显示。此选项还会显示你在其他地方对视频、评论和频道最新帖子的顶和踩。为了找到它们，你打开的视频、评论和帖子都会用你的账号在 YouTube 上查询，因此即使没有添加到观看记录中，YouTube 也会知道你打开了什么。你在投票中的选择和对较早帖子的顶无法查询。"
     Play With Account: "对于 YouTube 在未登录时屏蔽的视频（例如有年龄限制的视频），立即使用你的账号重试。YouTube 会因此看到你播放了它们。"
   General Settings:
     Translate Automatically: "每次翻译都会向 YouTube 发送一个请求。自动翻译会发送多得多的请求，使 YouTube 更有可能暂时限制来自你的网络连接的请求。"
@@ -3243,6 +3274,7 @@ Downloads:
     Moving Files: '正在移动文件…'
     Saving: '正在保存到下载文件夹…'
     Fixing File: '正在修复媒体文件…'
+    Time Left: '剩余 {time}'
   Log:
     Show: '显示 yt-dlp 日志'
     Title: 'yt-dlp 日志'
@@ -3299,9 +3331,19 @@ Channels:
   Last Upload: 最近上传 {time}
   Inactive Channels: 不活跃的频道
   Inactive Notification: '{count} 个已订阅的频道已有 {period}没有上传任何内容'
+  Last Upload Unknown: 最近上传时间未知
+  Refresh Failed: 刷新失败
+  List View: 列表视图
+  Grid View: 网格视图
+  Channel Column: 频道
+  More Groups: +{count}
+  Unsubscribe Selected Prompt: 要取消订阅 {count} 个频道吗？
+  Selected Channels Hidden: 其中 {count} 个在当前搜索、筛选或分组下不显示。
+  Unsubscribed From Channels: 已取消订阅 {count} 个频道
   Sort By:
     Last Upload Newest: 最近上传（最新）
     Last Upload Oldest: 最近上传（最早）
+    Recently Added: 最近添加
 Theme Discovery:
   Discover Themes: "发现主题"
   Refresh: "刷新"
@@ -3412,6 +3454,10 @@ Search Bar:
   Use Suggestion: 使用建议
   Video Link: "视频：{title}"
   Channel Link: "频道：{title}"
+  Open in New Tabs: 在新标签页中打开
+  Videos Added to Queue: '已将 {count} 个视频加入队列'
+  Videos Failed to Load: '{count} 个视频无法加载，已略过'
+  Opened Videos in Background Tabs: '已在后台标签页中打开 {count} 个视频'
 
 Native Permissions:
   Local Network Denied: "附近设备权限已被拒绝。"
@@ -3496,6 +3542,8 @@ Subscription Groups:
   Show Channels in All: 在“全部”中显示频道
   Show Channels in All Description: 禁用后，仅属于此分组的频道将不会显示在“全部”订阅动态中。
   All Hidden From All: 当前配置文件中的所有频道均已从“全部”动态中隐藏。
+  Ungrouped: 未分组
+  No Ungrouped Channels: 当前配置文件中的每个频道都已分组。
 Yattee Server:
   API Error (Click to copy): Yattee 服务器错误（点击复制）
   Unsupported page: 使用 Yattee 服务器时无法打开此页面。开启“{fallbackSetting}”即可通过本地 API 加载。
@@ -3517,6 +3565,7 @@ Download for Apple Silicon: '下载 Apple 芯片版本'
 x64 Build on Windows on Arm: '你正在搭载 Arm 处理器的 Windows 电脑上使用 x64 版本，因此应用运行较慢。请改为安装 Arm64 版本。'
 Download for Arm64: '下载 Arm64 版本'
 Outdated WebView: 'Android System WebView {version} 对 OpenTubeX 来说太旧，应用的部分内容可能显示异常或无法使用。请将 Android System WebView 更新到 {minimum} 或更高版本，或在开发者选项中选择较新的 WebView 实现。'
+Update WebView: 更新
 Digital Wellbeing:
   Watch time limit almost reached: "距离每日观看时长限额还剩 {duration}"
   Shorts limit almost reached: "距离每日 Shorts 限额还剩 {duration}"
@@ -3631,6 +3680,11 @@ Incognito Tab: 无痕标签页
 Text Translation:
   Translating, please wait: 正在翻译，请稍候
   Translation failed: 翻译失败
+  Downloading Language Model: "正在从 {host} 下载{source}到{target}的语言模型（{size}）"
+  Language Not Available On Device: "无法在此设备上翻译{language}"
+  Unknown Language: "无法识别此文本的语言"
+  Already In Language: "此消息已是{language}"
+  Browser Not Allowed To Download: "Mozilla 只允许 Firefox 和 Safari 下载其语言模型。请在其中一个浏览器中打开网页应用，以便在设备上翻译。"
 Invidious:
   Errors:
     Not configured: 未配置 Invidious 实例。请在“设置 → 高级”中选择一个实例。
@@ -3781,6 +3835,11 @@ Twitch Chat:
     Anonymous Gifter: '一位匿名观众'
     Timed Out: '{name} 已被禁言 {duration}。'
     Banned: '{name} 已被封禁。'
+    Gift Upgrade: "{name} 正在延续从 {gifter} 那里获得的赠送订阅。"
+    Anonymous Gift Upgrade: "{name} 正在延续从匿名观众那里获得的赠送订阅。"
+    Prime Upgrade: "{name} 将 Prime 订阅升级为等级 {tier}。"
+    Paying Forward: "{name} 正在将赠送订阅传递给社区。"
+    Paying Forward To: "{name} 正在将赠送订阅传递给 {recipient}。"
   First Message: '首条消息'
   Highlighted Message: '突出显示的消息'
   Redeemed Reward: '已兑换 {reward}'
@@ -3801,6 +3860,33 @@ Twitch Chat:
   Color Changed: '你的名字颜色现在是 {color}。'
   Color Failed: '无法更改你的名字颜色：{error}'
   Characters Left: '还剩 {count} 个字符'
+  Chat Notices:
+    Followers Only: "此聊天室仅限关注者。关注 {channel} 即可聊天。"
+    Followers Only Followed: "你需要关注 {channel} 至少 {duration} 才能在此聊天。"
+    Subscribers Only: "此聊天室仅限订阅者。订阅 {channel} 即可聊天。"
+    Emote Only: "此聊天室处于仅表情模式，你的消息只能包含表情。"
+    Slow Mode: "此聊天室处于慢速模式。你可以在 {duration} 后发送下一条消息。"
+    Unique Only: "此聊天室只允许发送不重复的消息，而你的消息之前已发送过。"
+    Duplicate: "你的消息未发送，因为它与你不到 30 秒前发送的消息相同。"
+    Rate Limited: "你的消息未发送，因为你发送消息的速度过快。"
+    Timed Out: "你还将被禁言 {duration}。"
+    Banned: "你已被 {channel} 的聊天室封禁。"
+    Channel Suspended: "此频道不存在或已被停用。"
+    Verified Email: "此聊天室要求已验证的电子邮件地址。你可以在 Twitch 安全设置中进行验证。"
+    Verified Phone: "此聊天室要求已验证的手机号码。你可以在 Twitch 安全设置中进行验证。"
+    Held: "管理员正在审核你的消息，因此尚未发送。"
+    Rejected: "由于频道的管理设置，你的消息未发送。"
+    Not In Good Standing: "你的消息未发送，因为你的账号在此频道中状态不良。"
+    No Permission: "你没有执行此操作的权限。"
+    Bad Characters: "你的消息未发送，因为其中包含 Twitch 无法处理的字符。"
+    Unknown Command: "Twitch 无法识别此命令。"
+  Translate Your Messages: "翻译你的消息"
+  Stop Translating Your Messages: "停止翻译你的消息"
+  Translate Into: "翻译为"
+  Sends As: "将发送："
+  Translation Preview Hint: "你的消息将以此语言发送。"
+  Translation Failed: "由于无法翻译，你的消息未发送：{error}"
+  Translation Preview Hint YouTube: "“发送”会用 YouTube 翻译你的消息并在此显示。再次按“发送”即可发送。"
 Emote Picker:
   Emotes: 表情
   Search Emotes: 搜索表情

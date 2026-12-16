@@ -2,10 +2,11 @@
   <div class="chaptersList">
     <div
       ref="chaptersWrapper"
-      v-observe-visibility="observeVisibilityOptions"
+      v-visibility="observeVisibilityOptions"
       v-overlay-scrollbars
       class="chaptersWrapper"
       :class="{ compact }"
+      :style="{ '--panel-resize-size': listSize ? `${listSize}px` : null }"
       role="list"
       @wheel.passive="handleWheel"
       @scrollend="continueToEnd"
@@ -89,7 +90,7 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { FtIcon } from '@opentubex/icons'
-import { ObserveVisibility as vObserveVisibility } from 'vue-observe-visibility'
+import { vVisibility } from '../../directives/vVisibility.js'
 
 import WatchPanelSyncButton from '../WatchPanelSyncButton/WatchPanelSyncButton.vue'
 import { getCenteredChapterScrollTop } from './chapterScroll'
@@ -125,6 +126,11 @@ const props = defineProps({
   themedSyncButton: {
     type: Boolean,
     default: false
+  },
+  /** The height the sidebar panel's resize handle gave the list, if any. */
+  listSize: {
+    type: Number,
+    default: null
   }
 })
 
@@ -272,7 +278,6 @@ const observeVisibilityOptions = {
   intersection: {
     rootMargin: '0% 0% 0% 0%',
   },
-  once: false,
 }
 
 /**

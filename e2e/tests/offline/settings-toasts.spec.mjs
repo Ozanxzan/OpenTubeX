@@ -1,5 +1,5 @@
 import { DBActions, IpcChannels } from '../../../src/constants.js'
-import { chooseSelectOption, test, expect, goTo, setWindowSize } from '../../helpers/app.mjs'
+import { chooseSelectOption, test, expect, goToSettingsSection, setWindowSize } from '../../helpers/app.mjs'
 
 async function waitForToastsToSettle(page) {
   await expect.poll(() => page.locator('.toast-holder').evaluate(async holder => {
@@ -11,12 +11,10 @@ async function waitForToastsToSettle(page) {
 
 test.describe('settings', () => {
   test('positions toasts and dismisses them towards the configured edge', async ({ page }) => {
-    await goTo(page, 'settings')
-    await page.locator('.settingsMenu [data-section="appearance"]').click()
-    await page.locator('.settingsWindow [data-settings-tab="layout"]').click()
+    await goToSettingsSection(page, 'general-notifications')
 
-    const themeSection = page.locator('[data-section="appearance"]')
-    const positionSelect = themeSection.locator('.select')
+    const notificationSettings = page.locator('[data-section="general"]')
+    const positionSelect = notificationSettings.locator('.select')
       .filter({ hasText: 'Pop-up message position' })
       .locator('select')
     const holder = page.locator('.toast-holder')
@@ -171,10 +169,8 @@ test.describe('settings', () => {
 
   test('keeps a reset after position changes made during a pending save', async ({ app, page }) => {
     await page.evaluate(() => window.$store.dispatch('updateToastPosition', 'top-left'))
-    await goTo(page, 'settings')
-    await page.locator('.settingsMenu [data-section="appearance"]').click()
-    await page.locator('.settingsWindow [data-settings-tab="layout"]').click()
-    const setting = page.locator('[data-section="appearance"] .select').filter({ hasText: 'Pop-up message position' })
+    await goToSettingsSection(page, 'general-notifications')
+    const setting = page.locator('[data-section="general"] .select').filter({ hasText: 'Pop-up message position' })
     const select = setting.locator('select')
     await app.electronApp.evaluate(({ ipcMain }, { channel, upsert }) => {
       const original = ipcMain._invokeHandlers.get(channel)
@@ -216,14 +212,12 @@ test.describe('settings', () => {
   })
 
   test('only shows important notifications when enabled', async ({ page }) => {
-    await goTo(page, 'settings')
-    await page.locator('.settingsMenu [data-section="appearance"]').click()
-    await page.locator('.settingsWindow [data-settings-tab="layout"]').click()
+    await goToSettingsSection(page, 'general-notifications')
 
-    const appearanceSection = page.locator('[data-section="appearance"]')
-    const importantToggle = appearanceSection.getByRole('checkbox', { name: 'Only show important notifications' })
-    const importantLabel = appearanceSection.locator('.switch-label', { hasText: 'Only show important notifications' })
-    const progressToggle = appearanceSection.getByRole('checkbox', { name: 'Show progress as notification' })
+    const notificationSettings = page.locator('[data-section="general"]')
+    const importantToggle = notificationSettings.getByRole('checkbox', { name: 'Only show important notifications' })
+    const importantLabel = notificationSettings.locator('.switch-label', { hasText: 'Only show important notifications' })
+    const progressToggle = notificationSettings.getByRole('checkbox', { name: 'Show progress as notification' })
     await expect(importantToggle).not.toBeChecked()
     await expect(progressToggle).toBeEnabled()
     await expect(progressToggle).toBeChecked()
@@ -246,7 +240,7 @@ test.describe('settings', () => {
     await expect(holder.locator('.toast', { hasText: 'Routine toast' })).toHaveCount(0)
 
     // Testing the toast position must work regardless
-    await appearanceSection.getByRole('button', { name: 'Show a test message' }).click()
+    await notificationSettings.getByRole('button', { name: 'Show a test message' }).click()
     await expect(holder.locator('.toast', { hasText: 'Show a test message' })).toBeVisible()
 
     await importantLabel.click()
@@ -263,9 +257,7 @@ test.describe('settings', () => {
     const phoneSafeArea = { top: 24, bottom: 16 }
     const layoutTolerance = 0.05
     await setWindowSize(app, page, { width: 375, height: 700 })
-    await goTo(page, 'settings')
-    await page.locator('.settingsMenu [data-section="appearance"]').click()
-    await page.locator('.settingsWindow [data-settings-tab="layout"]').click()
+    await goToSettingsSection(page, 'general-notifications')
     await page.locator('.app').evaluate((element, safeArea) => {
       document.documentElement.style.setProperty('--safe-area-inset-top', `${safeArea.top}px`)
       document.documentElement.style.setProperty('--safe-area-inset-bottom', `${safeArea.bottom}px`)
@@ -273,7 +265,7 @@ test.describe('settings', () => {
       element.classList.add('capacitorTabs', 'capacitorPhoneLayout')
     }, phoneSafeArea)
 
-    const positionSelect = page.locator('[data-section="appearance"] .select')
+    const positionSelect = page.locator('[data-section="general"] .select')
       .filter({ hasText: 'Pop-up message position' })
       .locator('select')
     const holder = page.locator('.toast-holder')
@@ -391,15 +383,13 @@ test.describe('settings', () => {
 
   test('keeps top toasts below the Android tablet app header', async ({ app, page }) => {
     await setWindowSize(app, page, { width: 375, height: 700 })
-    await goTo(page, 'settings')
-    await page.locator('.settingsMenu [data-section="appearance"]').click()
-    await page.locator('.settingsWindow [data-settings-tab="layout"]').click()
+    await goToSettingsSection(page, 'general-notifications')
     await page.locator('.app').evaluate((app) => {
       app.classList.add('capacitorTabletLayout', 'topTabs')
       app.style.setProperty('--top-tab-bar-height', '48px')
     })
 
-    const toastPositionRow = page.locator('[data-section="appearance"] .settingsRow')
+    const toastPositionRow = page.locator('[data-section="general"] .settingsRow')
       .filter({ hasText: 'Pop-up message position' })
     await chooseSelectOption(toastPositionRow.locator('.select')
       .filter({ hasText: 'Pop-up message position' })
@@ -437,14 +427,11 @@ test.describe('settings', () => {
   })
 
   test('configures the toast timeout indicator and pauses toasts on hover', async ({ page }) => {
-    await goTo(page, 'settings')
-    await page.locator('.settingsMenu [data-section="appearance"]').click()
-    await page.locator('.settingsWindow [data-settings-tab="layout"]').click()
+    await goToSettingsSection(page, 'general-notifications')
 
-    const themeSection = page.locator('[data-section="appearance"]')
-    const indicatorToggle = themeSection.getByRole('checkbox', { name: 'Show how long pop-up messages stay' })
+    const notificationSettings = page.locator('[data-section="general"]')
+    const indicatorToggle = notificationSettings.getByRole('checkbox', { name: 'Show how long pop-up messages stay' })
     await expect(indicatorToggle).toBeChecked()
-    await expect(themeSection.getByRole('checkbox', { name: 'Show tab icons' })).toBeVisible()
     await expect(page.locator('[data-section="general"]').getByRole('checkbox', {
       name: /Show (toast timeout indicator|Tab Icons)/
     })).toHaveCount(0)
