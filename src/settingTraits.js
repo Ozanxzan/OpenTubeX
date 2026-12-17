@@ -16,6 +16,8 @@
  *   Exports and backups keep it.
  * @property {'syncServerSyncProfiles' | 'syncServerSyncPlaylists'} [requires]
  *   Syncs only while this sync option is on too.
+ * @property {'syncServerSyncSubscriptions'} [syncsWith] Syncs with this sync
+ *   option instead of the Settings option.
  */
 
 /** @type {Readonly<Record<string, Readonly<SettingTraits>>>} */
@@ -44,6 +46,8 @@ export const SETTING_TRAITS = Object.freeze({
   scheduledBackupInterval: { transferable: false },
   scheduledBackupKeepCount: { transferable: false },
   scheduledBackupStatus: { transferable: false },
+  // It names the language models downloaded on this device, and its memory.
+  translationModelsKeptLoaded: { transferable: false },
   // Installed fonts are specific to the current operating system.
   appFont: { transferable: false },
   // Diagnostic logging is for troubleshooting this device.
@@ -129,6 +133,8 @@ export const SETTING_TRAITS = Object.freeze({
   syncServerSyncWatchStats: { transferable: false },
   syncServerSyncLiveReminders: { transferable: false },
   syncServerSyncNotifications: { transferable: false },
+  syncServerSyncSearchHistory: { transferable: false },
+  syncServerSyncCommentPins: { transferable: false },
   syncServerSyncProfiles: { transferable: false },
   syncServerSyncSessions: { transferable: false },
   syncServerSharedTabs: { transferable: false },
@@ -235,8 +241,9 @@ export const SETTING_TRAITS = Object.freeze({
   videosHidden: { sharedOnly: true },
   forbiddenTitles: { sharedOnly: true },
   sponsorBlockChannelWhitelist: { sharedOnly: true },
-  followedRssFeeds: { sharedOnly: true },
-  followedChannels: { sharedOnly: true },
+  // Followed like subscriptions, so they sync with them.
+  followedRssFeeds: { sharedOnly: true, syncsWith: 'syncServerSyncSubscriptions' },
+  followedChannels: { sharedOnly: true, syncsWith: 'syncServerSyncSubscriptions' },
   subscriptionGroups: { sharedOnly: true },
   timestampNotes: { sharedOnly: true },
   subscribedChannelsCustomOrder: { sharedOnly: true },

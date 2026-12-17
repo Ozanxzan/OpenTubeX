@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import { ALLOWED_PREFIXES, DENIED_CUSTOM_ARGS, DENIED_SHORT_ARGS, SHORT_ARGS_WITH_VALUES, buildYtDlpDownloadArguments, isSafeDownloadFilenameTemplate, jsRuntimeArguments, playbackImpersonationArguments, splitDownloadArguments } from '../../src/ytDlpArguments.js'
+import { ALLOWED_PREFIXES, DENIED_CUSTOM_ARGS, DENIED_SHORT_ARGS, EMBEDDED_SUBTITLES_COMPAT_OPTION, SHORT_ARGS_WITH_VALUES, buildYtDlpDownloadArguments, isSafeDownloadFilenameTemplate, jsRuntimeArguments, playbackImpersonationArguments, splitDownloadArguments } from '../../src/ytDlpArguments.js'
 import { EXTERNAL_PLAYBACK_INFO_OUTPUT_TEMPLATE, PLAYBACK_INFO_OUTPUT_TEMPLATE, mapExternalPlaybackMetadata, mapPlaybackCaptions, mapPlaybackFormat } from '../../src/ytDlpMetadata.js'
-import { estimateDownloadSize } from '../../src/renderer/helpers/downloadSize.js'
+import { describeVideoFormat, estimateDownloadSize, listDownloadAudioTracks, selectDownloadVideo } from '../../src/renderer/helpers/downloadSize.js'
 
 const videoId = 'jNQXAC9IVRw'
 
@@ -65,10 +65,21 @@ test('desktop and Android download options preserve format, subtitles, clipping,
     ['--download-sections', '*0:10-0:15']]) {
     assert.equal(args[args.indexOf(option) + 1], value)
   }
-  assert.ok(args.includes('--embed-subs'))
+  assert.equal(args[args.indexOf('--embed-subs') + 2], EMBEDDED_SUBTITLES_COMPAT_OPTION)
   assert.ok(args.includes('--embed-thumbnail'))
   assert.ok(args.includes('--embed-metadata'))
   assert.equal(args.at(-1), `https://www.youtube.com/watch?v=${videoId}`)
+})
+
+test('embedded subtitles keep an existing file of the same name that yt-dlp embeds instead of downloading', () => {
+  const payload = { videoId, mode: 'video', includeSubtitles: true, embedSubtitles: true }
+  // With `--no-overwrites`, which automatic downloads also pass, the embedded file can be an earlier download's
+  for (const options of [{ customArgs: '-iw' }, { customArgs: '--no-overwr' }, { automatic: true, channelId: 'UCxxxxxxxxxxxxxxxxxxxxxx' }]) {
+    const { args } = buildYtDlpDownloadArguments({ ...payload, ...options })
+    assert.ok(args.includes('--embed-subs'), JSON.stringify(options))
+    assert.ok(!args.includes(EMBEDDED_SUBTITLES_COMPAT_OPTION), JSON.stringify(options))
+  }
+  assert.ok(buildYtDlpDownloadArguments(payload, '-w').args.every(arg => arg !== EMBEDDED_SUBTITLES_COMPAT_OPTION))
 })
 
 test('YouTube downloads ask for the rate-limit fallback client without overriding custom extractor arguments', () => {
@@ -269,6 +280,80 @@ test('download estimates combine separate streams and respect the resolution cap
   assert.equal(estimateDownloadSize({ ...info, isLive: true }, video, ''), null)
 })
 
+test('downloads pick audio tracks by validated language and tag merged tracks with theirs', () => {
+  const argsFor = (payload) => buildYtDlpDownloadArguments({ videoId, filenameTemplate: '{title}.{ext}', ...payload }).args
+  const valueAfter = (args, option) => args[args.indexOf(option) + 1]
+
+  const video = argsFor({ mode: 'video', audioLanguages: ['de-DE', 'en-US-desc', 'de-DE', 'fr]+ba', 'x', 7] })
+  assert.equal(valueAfter(video, '-f'), 'bv+ba[language=de-DE]+ba[language=en-US-desc]/bv*+ba/b')
+  assert.ok(video.includes('--audio-multistreams'))
+  // Only the metadata switch embeds the title and description that come with the language labels
+  assert.ok(!video.includes('--embed-metadata'))
+
+  const single = argsFor({ mode: 'video', audioLanguages: ['de'] })
+  assert.equal(valueAfter(single, '-f'), 'bv+ba[language=de]/bv*+ba/b')
+  assert.ok(!single.includes('--audio-multistreams'))
+
+  assert.equal(valueAfter(argsFor({ mode: 'audio', audioLanguages: ['ja', 'de'] }), '-f'), 'ba[language=ja]/ba/b')
+  for (const audioLanguages of [undefined, [], ['de;rm'], 'de']) {
+    assert.ok(!argsFor({ mode: 'video', audioLanguages }).includes('-f'))
+  }
+  // A format the custom arguments select wins, even a global one set before the picked tracks
+  const custom = buildYtDlpDownloadArguments({ videoId, filenameTemplate: '{title}.{ext}', mode: 'video', audioLanguages: ['de', 'en'] }, '-f best').args
+  assert.deepEqual(custom.filter(argument => argument === '-f' || argument === '--audio-multistreams'), ['-f'])
+  assert.ok(!argsFor({ mode: 'video', audioLanguages: ['de'], customArgs: '--format=bv' }).some(argument => argument.includes('language=')))
+})
+
+test('download audio tracks list each language once with the default track first', () => {
+  const formats = [
+    { vcodec: 'none', acodec: 'opus', language: 'de-DE', format_note: 'German (Germany), low', filesize: 1000000 },
+    { vcodec: 'none', acodec: 'opus', language: 'en-US-desc', format_note: 'English (United States) descriptive, medium', filesize: 3000000 },
+    { vcodec: 'none', acodec: 'opus', language: 'de-DE', format_note: 'German (Germany), medium', filesize: 2000000 },
+    { vcodec: 'none', acodec: 'opus', language: 'en-US', format_note: 'English (United States) original (default), medium', filesize: 4000000 },
+    // Downloads can't select a language that isn't a language tag
+    { vcodec: 'none', acodec: 'opus', language: 'English [CC]', filesize: 3000000 },
+    { vcodec: 'vp9', acodec: 'none', width: 1280, height: 720, filesize: 10000000 },
+    { vcodec: 'avc1.640028', acodec: 'mp4a.40.2', width: 1920, height: 1080, filesize: 50000000 }
+  ].map(mapPlaybackFormat)
+  const info = { formats }
+  assert.deepEqual(listDownloadAudioTracks(info), [
+    { language: 'en-US', kind: 'original' },
+    { language: 'de-DE', kind: '' },
+    { language: 'en-US-desc', kind: 'descriptive' }
+  ])
+  // yt-dlp keeps the audio of the combined format, so picked tracks join the video-only one
+  assert.equal(estimateDownloadSize(info, { mode: 'video' }, ''), 50000000)
+  const picked = { mode: 'video', audioLanguages: ['de-DE', 'en-US'] }
+  assert.equal(selectDownloadVideo(info, picked, '').height, 720)
+  assert.equal(estimateDownloadSize(info, picked, ''), 16000000)
+  // A missing track falls back to yt-dlp's default selection
+  assert.equal(estimateDownloadSize(info, { mode: 'video', audioLanguages: ['fr'] }, ''), 50000000)
+  // A codec preference ranks each language's audio codecs, like yt-dlp's `-S codec:…`
+  const dubbed = {
+    formats: [
+      { vcodec: 'none', acodec: 'opus', language: 'de-DE', filesize: 1000000 },
+      { vcodec: 'none', acodec: 'mp4a.40.2', language: 'de-DE', audio_channels: 6, filesize: 2000000 },
+      { vcodec: 'avc1.640028', acodec: 'none', width: 1280, height: 720, filesize: 10000000 }
+    ].map(mapPlaybackFormat)
+  }
+  assert.equal(estimateDownloadSize(dubbed, { mode: 'video', audioLanguages: ['de-DE'] }, ''), 12000000)
+  assert.equal(estimateDownloadSize(dubbed, { mode: 'video', videoCodec: 'h264', audioLanguages: ['de-DE'] }, ''), 11000000)
+  assert.equal(estimateDownloadSize(info, { mode: 'audio', audioLanguages: ['de-DE'] }, ''), 2000000)
+})
+
+test('download resolution choices name the stream yt-dlp picks like YouTube does', () => {
+  const formats = [
+    { vcodec: 'avc1.640028', acodec: 'none', width: 1920, height: 800, fps: 30 },
+    { vcodec: 'vp09.02.51.10', acodec: 'none', width: 3840, height: 1600, fps: 59.94, dynamic_range: 'HDR10' }
+  ].map(mapPlaybackFormat)
+  const info = { formats }
+  const portrait = mapPlaybackFormat({ vcodec: 'av01.0.08M.08', acodec: 'none', width: 1080, height: 1920, fps: 30 })
+  assert.deepEqual(describeVideoFormat(selectDownloadVideo(info, { mode: 'video' }, '1080')), { quality: '1080p', codec: 'H.264' })
+  assert.deepEqual(describeVideoFormat(selectDownloadVideo(info, { mode: 'video' }, '')), { quality: '2160p60 HDR', codec: 'VP9' })
+  assert.deepEqual(describeVideoFormat(portrait), { quality: '1080p', codec: 'AV1' })
+  assert.equal(selectDownloadVideo(info, { mode: 'audio' }, '1080'), null)
+})
+
 test('a video codec preference also prioritizes audio codec over frame rate and channel count', () => {
   const video = { mode: 'video' }
   const h264 = { ...video, videoCodec: 'h264' }
@@ -391,10 +476,11 @@ test('download phase hooks keep real downloads enabled and override custom progr
 
 test('Android and iOS check custom arguments against the same options as desktop', () => {
   const nativeLists = {
-    'android/app/src/main/java/org/opentubex/app/YtDlpArguments.java': /(DENIED_CUSTOM_ARGS|ALLOWED_PREFIXES) = asList\(([^)]*)\)|(DENIED_SHORT_ARGS|SHORT_ARGS_WITH_VALUES) = "([^"]*)"/g,
-    'ios/App/App/opentubex_ios_ytdlp.py': /_(DENIED_CUSTOM_ARGS|ALLOWED_PREFIXES) = \(([^)]*)\)|_(DENIED_SHORT_ARGS|SHORT_ARGS_WITH_VALUES) = '([^']*)'/g
+    'android/app/src/main/java/org/opentubex/app/YtDlpArguments.java': /(DENIED_CUSTOM_ARGS|ALLOWED_PREFIXES) = asList\(([^)]*)\)|(DENIED_SHORT_ARGS|SHORT_ARGS_WITH_VALUES|EMBEDDED_SUBTITLES_COMPAT_OPTION) = "([^"]*)"/g,
+    'ios/App/App/opentubex_ios_ytdlp.py': /_(DENIED_CUSTOM_ARGS|ALLOWED_PREFIXES) = \(([^)]*)\)|_(DENIED_SHORT_ARGS|SHORT_ARGS_WITH_VALUES|EMBEDDED_SUBTITLES_COMPAT_OPTION) = '([^']*)'/g
   }
-  const expected = { DENIED_CUSTOM_ARGS, ALLOWED_PREFIXES, DENIED_SHORT_ARGS, SHORT_ARGS_WITH_VALUES }
+  // The native checks also accept the compatibility option that embedded subtitles add
+  const expected = { DENIED_CUSTOM_ARGS, ALLOWED_PREFIXES, DENIED_SHORT_ARGS, SHORT_ARGS_WITH_VALUES, EMBEDDED_SUBTITLES_COMPAT_OPTION }
   for (const [file, pattern] of Object.entries(nativeLists)) {
     const lists = {}
     for (const match of readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8').matchAll(pattern)) {

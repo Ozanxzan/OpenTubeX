@@ -47,8 +47,12 @@ function mountPost(t, backend, fallback = true) {
       }
     },
     usesInvidiousApi: value => value !== 'local',
+    localFallbackSignal: (_options, signal) => signal,
+    preferredApiSignal: (_options, signal) => signal,
+    requestLocalWithFallback: (_options, signal, request) => request(signal),
     getLocalCommunityPost: request('local'),
     getInvidiousCommunityPost: request('invidious'),
+    invidiousFallbackSignal: () => undefined,
     YatteeUnsupportedError: class extends Error {},
     getInvidiousApiErrorMessage: value => value,
     getPostTabTitle,

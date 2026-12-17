@@ -22,10 +22,14 @@ for (const [backend, failFirst] of [['local', false], ['invidious', false], ['lo
       store: { getters: { getBackendPreference: backend, getBackendFallback: false } },
       getTabAvatarUrl: tab => tab.avatarUrl ?? null,
       mapConcurrently,
+      localFallbackSignal: (_options, signal) => signal,
+      preferredApiSignal: (_options, signal) => signal,
+      requestLocalWithFallback: (_options, signal, request) => request(signal),
       getLocalVideoInfo: async () => ({ info: { avatar: 'https://images.test/avatar.png' } }),
       getLocalVideoAvatarUrl: info => info.avatar,
       invidiousGetVideoInformation: async () => ({ authorThumbnails: [{ url: 'https://images.test/avatar.png' }] }),
       youtubeImageUrlToInvidious: url => url,
+      invidiousFallbackSignal: () => undefined,
       cacheTabAvatar: async () => {
         const requestNumber = ++started
         active++

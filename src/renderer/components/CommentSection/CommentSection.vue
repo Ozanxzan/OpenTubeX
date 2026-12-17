@@ -402,6 +402,7 @@ import FtSelect from '../FtSelect/FtSelect.vue'
 
 import store from '../../store/index'
 import { usesInvidiousApi } from '../../../apiBackends'
+import { invidiousFallbackSignal, requestLocalWithFallback } from '../../helpers/api/fallback'
 import { getSelectedYouTubeProfile, getYouTubeChannelKey, isSignedInToYouTube } from '../../helpers/youtube-account-state'
 import { createPostedComment, getEditedCommentFields, getRootCommentId, youTubeCommentsKey } from './youTubeComments'
 import { useAccountCommentRatings } from './accountCommentRatings'
@@ -428,6 +429,7 @@ import {
   getCommentReplyPinMarker,
   hasPinnedCommentReply,
   loadCommentPins,
+  onCommentPinsChanged,
   mergePinnedCommentSnapshots,
   saveCommentPins
 } from '../../helpers/commentPins'
@@ -681,14 +683,21 @@ function addReplyToPinnedSnapshot(parentId, reply) {
  * @param {(snapshot: Comment) => Comment} update
  */
 function updatePinnedSnapshot(rootId, update) {
+  changeCommentPins(() => updateLoadedPinnedSnapshot(rootId, update))
+}
+
+/**
+ * @param {string} rootId
+ * @param {(snapshot: Comment) => Comment} update
+ */
+function updateLoadedPinnedSnapshot(rootId, update) {
   const snapshot = personalPinnedCommentSnapshots.value.find(comment => comment.id === rootId)
   if (!snapshot) return
 
   const updated = createCommentPinSnapshot(update(snapshot))
   const commentIds = new Set(personalPinnedCommentIds.value)
   const commentSnapshots = personalPinnedCommentSnapshots.value.map(comment => comment.id === rootId ? updated : comment)
-  personalPinnedCommentSnapshots.value = commentSnapshots
-  saveCommentPins(commentPinStorageKey.value, { commentIds, commentSnapshots })
+  setCommentPins({ commentIds, commentSnapshots })
 }
 
 /**
@@ -811,6 +820,10 @@ function withLocalCommentChanges(comments) {
  * @param {string} rootId
  */
 function forgetDeletedCommentPins(commentId, rootId) {
+  changeCommentPins(() => forgetLoadedDeletedCommentPins(commentId, rootId))
+}
+
+function forgetLoadedDeletedCommentPins(commentId, rootId) {
   const snapshot = personalPinnedCommentSnapshots.value.find(comment => comment.id === rootId)
   const commentIds = new Set(personalPinnedCommentIds.value)
   commentIds.delete(commentId)
@@ -823,9 +836,7 @@ function forgetDeletedCommentPins(commentId, rootId) {
     commentSnapshots.push(createCommentPinSnapshot(thread))
   }
 
-  personalPinnedCommentIds.value = commentIds
-  personalPinnedCommentSnapshots.value = commentSnapshots
-  saveCommentPins(commentPinStorageKey.value, { commentIds, commentSnapshots })
+  setCommentPins({ commentIds, commentSnapshots })
 }
 
 /**
@@ -870,9 +881,87 @@ const activeProfileId = computed(() => store.getters.getActiveProfile._id)
 const commentPinStorageKey = computed(() => {
   return getCommentPinStorageKey(activeProfileId.value, props.id, props.isPostComments)
 })
-const initialCommentPinState = loadCommentPins(commentPinStorageKey.value)
-const personalPinnedCommentIds = ref(initialCommentPinState.commentIds)
-const personalPinnedCommentSnapshots = ref(initialCommentPinState.commentSnapshots)
+const personalPinnedCommentIds = ref(new Set())
+const personalPinnedCommentSnapshots = ref([])
+// The data scope of the shown profile, which becomes active only once a
+// profile switch has loaded it
+const commentPinScope = computed(() => store.getters.getActiveDataScope ?? null)
+// Bumped by each change of the pins shown, so a read that finishes later
+// cannot undo a pin made meanwhile.
+let commentPinRevision = 0
+// The key whose saved pins are shown. Until then, a save would replace them.
+let loadedCommentPinKey = null
+
+function showCommentPins({ commentIds, commentSnapshots }, contentKey = commentPinStorageKey.value) {
+  commentPinRevision++
+  loadedCommentPinKey = contentKey
+  personalPinnedCommentIds.value = commentIds
+  personalPinnedCommentSnapshots.value = commentSnapshots
+}
+
+/** The pending read of the shown key's saved pins, or null */
+let commentPinRead = null
+
+function readCommentPins(contentKey) {
+  const revision = ++commentPinRevision
+  const read = loadCommentPins(contentKey, commentPinScope.value).then(pins => {
+    if (revision === commentPinRevision && contentKey === commentPinStorageKey.value) showCommentPins(pins, contentKey)
+  }, error => console.error('Unable to load the pinned comments', error)).finally(() => {
+    if (commentPinRead === read) commentPinRead = null
+  })
+  commentPinRead = read
+  return read
+}
+
+/**
+ * Runs a change of the pins once the shown key's saved pins have loaded, so
+ * it applies to them instead of replacing them. A change made while they
+ * load waits for them.
+ * @param {() => void} change
+ */
+function changeCommentPins(change) {
+  const contentKey = commentPinStorageKey.value
+  if (loadedCommentPinKey === contentKey) {
+    change()
+    return
+  }
+  // A read that failed is tried again.
+  const read = commentPinRead ?? readCommentPins(contentKey)
+  read.then(() => {
+    if (loadedCommentPinKey === contentKey && commentPinStorageKey.value === contentKey) change()
+  })
+}
+
+/**
+ * Shows and saves the pins of the comments shown, see `changeCommentPins`.
+ * @param {{ commentIds: Set<string>, commentSnapshots: Comment[] }} pins
+ */
+function setCommentPins(pins) {
+  const contentKey = commentPinStorageKey.value
+  if (loadedCommentPinKey !== contentKey) return
+  showCommentPins(pins, contentKey)
+  const save = saveCommentPins(contentKey, pins, commentPinScope.value)
+    .catch(error => console.error('Unable to save the pinned comments', error))
+  lastCommentPinSave = save
+}
+
+/** The last save of the pins shown. The datastore applies saves in order. */
+let lastCommentPinSave = Promise.resolve()
+
+readCommentPins(commentPinStorageKey.value)
+// Sync and other windows can pin or unpin comments of this video meanwhile.
+// Their change can predate a save of this window that has not finished, so
+// the saved pins are read again once it has.
+onBeforeUnmount(onCommentPinsChanged(() => commentPinStorageKey.value, async () => {
+  const contentKey = commentPinStorageKey.value
+  // Saves started while waiting also come first.
+  let save
+  do {
+    save = lastCommentPinSave
+    await save
+  } while (save !== lastCommentPinSave)
+  if (commentPinStorageKey.value === contentKey) readCommentPins(contentKey)
+}))
 let fullscreenScrollTop = 0
 // Bumped whenever the loaded list is replaced, so responses for the previous
 // list (another sort order, a reload, another highlighted comment) are dropped.
@@ -1228,6 +1317,10 @@ function isCommentPersonallyPinned(commentId) {
 }
 
 function togglePersonalCommentPin(commentId, rootComment) {
+  changeCommentPins(() => toggleLoadedPersonalCommentPin(commentId, rootComment))
+}
+
+function toggleLoadedPersonalCommentPin(commentId, rootComment) {
   const commentIds = new Set(personalPinnedCommentIds.value)
   const isReply = commentId !== rootComment.id
   if (commentIds.has(commentId)) {
@@ -1248,9 +1341,7 @@ function togglePersonalCommentPin(commentId, rootComment) {
     commentSnapshots.push(createCommentPinSnapshot(rootComment))
   }
 
-  personalPinnedCommentIds.value = commentIds
-  personalPinnedCommentSnapshots.value = commentSnapshots
-  saveCommentPins(commentPinStorageKey.value, { commentIds, commentSnapshots })
+  setCommentPins({ commentIds, commentSnapshots })
   clampCommentsScrollAfterRender()
 }
 
@@ -1291,9 +1382,8 @@ function closeSortSheet() {
 }
 
 watch(commentPinStorageKey, (contentKey) => {
-  const pinState = loadCommentPins(contentKey)
-  personalPinnedCommentIds.value = pinState.commentIds
-  personalPinnedCommentSnapshots.value = pinState.commentSnapshots
+  showCommentPins({ commentIds: new Set(), commentSnapshots: [] }, null)
+  readCommentPins(contentKey)
   commentFilterMenuOpen.value = false
   creatorCommentsOnly.value = false
   ownCommentsOnly.value = false
@@ -2388,12 +2478,9 @@ async function getCommentDataLocal(more = false) {
       )
     } else {
       const sortBy = sortNewest.value ? 'NEWEST_FIRST' : undefined
-      const { signal } = commentLoadController
-      if (props.isPostComments) {
-        comments = await getLocalCommunityPostComments(props.id, props.postAuthorId, sortBy, getHighlightedRootCommentId() ?? undefined, undefined, { signal })
-      } else {
-        comments = await getLocalComments(props.id, sortBy, getHighlightedRootCommentId() ?? undefined, { signal })
-      }
+      comments = await requestLocalWithFallback({ backend: backendPreference.value, fallback: backendFallback.value }, commentLoadController.signal, signal => props.isPostComments
+        ? getLocalCommunityPostComments(props.id, props.postAuthorId, sortBy, getHighlightedRootCommentId() ?? undefined, undefined, { signal })
+        : getLocalComments(props.id, sortBy, getHighlightedRootCommentId() ?? undefined, { signal }))
 
       const selectedSortIndex = comments.header?.sort_menu?.sub_menu_items?.findIndex(item => item.selected)
       if (selectedSortIndex === 0 || selectedSortIndex === 1) loadedSortNewest = selectedSortIndex === 1
@@ -2705,7 +2792,9 @@ async function getCommentDataInvidious() {
     let { response, commentData: comments } = await invidiousGetComments({
       id: props.id,
       nextPageToken: nextPageToken.value,
-      sortNewest: sortNewest.value
+      sortNewest: sortNewest.value,
+      // Only the first page falls back
+      signal: more ? undefined : invidiousFallbackSignal({ backend: backendPreference.value, fallback: backendFallback.value }),
     })
 
     if (generation !== commentListGeneration) {
@@ -2846,7 +2935,12 @@ function getPostCommentsInvidious() {
   const generation = commentListGeneration
   const more = nextPageToken.value != null
   const fetchComments = nextPageToken.value == null
-    ? getInvidiousCommunityPostComments({ postId: props.id, authorId: props.postAuthorId })
+    // Only the first page falls back
+    ? getInvidiousCommunityPostComments({
+        postId: props.id,
+        authorId: props.postAuthorId,
+        signal: invidiousFallbackSignal({ backend: backendPreference.value, fallback: backendFallback.value }),
+      })
     : getInvidiousCommunityPostCommentReplies({ postId: props.id, replyToken: nextPageToken.value, authorId: props.postAuthorId })
 
   return fetchComments.then(({ response, commentData: comments, continuation }) => {

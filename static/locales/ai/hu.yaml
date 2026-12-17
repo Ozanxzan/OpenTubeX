@@ -161,6 +161,9 @@ Stats:
   Hours: '{hours} óra'
   Hours and minutes: '{hours} óra {minutes} perc'
 Home Page:
+  Show in full on the overview: 'Teljes megjelenítés az áttekintésben'
+  Show in full on the overview description: 'Egy sor helyett itt jeleníti meg a teljes hírfolyamot, saját lap nélkül.'
+  Show in full on the overview only section description: 'A kezdőlap csak ezt a szakaszt mutatja, ezért mindig a teljes hírfolyamot jeleníti meg.'
   Overview: Áttekintés
   Keep disabled and hide this section: "Maradjon kikapcsolva, és rejtse el ezt a szakaszt"
   Familiar description: "Még nem látott videók előnyben részesítése már kedvelt csatornákról."
@@ -195,7 +198,6 @@ Home Page:
   Matches interest: "Megfelel a(z) {topic} iránti érdeklődésednek"
   Related discovery privacy: "A kapcsolódó videók kereséséhez videóazonosítók is elküldésre kerülnek."
   Home: Kezdőlap
-  Description: Folytassa onnan, ahol abbahagyta, és tekintse meg a legutóbbi tevékenységeket.
   Customize: Kezdőlap testreszabása
   Done: Kész
   Customize description: Válassza ki a megjelenő szakaszokat, és rendezze őket a kívánt sorrendbe.
@@ -224,11 +226,10 @@ Subscriptions:
   Channel Errors:
     Summary: "1 csatornát nem sikerült frissíteni. | {count} csatornát nem sikerült frissíteni."
     Toast: "Néhány feliratkozott csatornát nem sikerült frissíteni. Kattintson a megtekintésükhöz."
-    Retry Channel: "{channel} újrapróbálása"
     Retry All: "Összes újrapróbálása"
     Show All: "Összes megjelenítése"
     Show Fewer: "Kevesebb megjelenítése"
-    Hide Channel: "{channel} hibáinak elrejtése"
+    Hide Errors: "Hibák elrejtése"
     Channel Hidden: "{channel} hibái el vannak rejtve. A csatorna feliratkozási beállításaiban újra megjelenítheted őket. Kattints a visszavonáshoz."
   Cache Load Error: A mentett feliratkozási hírfolyamokat nem sikerült betölteni.
   '{channel} is live': "{channel} élőben közvetít"
@@ -295,6 +296,7 @@ Subscriptions:
     YouTube Channels Skipped: A YouTube-csatornák kimaradtak. Ha fel szeretne iratkozni rájuk, importálja a fájlt a(z) Adatok és tárhely részben.
     Feeds Exported: Az RSS-csatornái exportálva.
     Search Feeds: Hírcsatornák keresése
+    Search Or Paste Feed: Keressen, vagy illesszen be egy hírcsatornacímet
     No Matching Feeds: Nincs a keresésnek megfelelő hírcsatorna.
     Feed Count: 1 hírcsatorna | {count} hírcsatorna
     Selected Count: '{count} kiválasztva | {count} kiválasztva'
@@ -326,7 +328,7 @@ Subscriptions:
     Platform: Platform
     All Platforms: Összes platform
     Followed Channels: Követett csatornák más platformokon
-    Description: Kövessen csatornákat a Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion és media.ccc.de platformon, hogy feltöltéseiket a feliratkozásai Platformok lapján lássa. Keressen csatornákat a keresővel, vagy adja hozzá őket az oldaluk címével. Médiatartalmaik a yt-dlp segítségével játszhatók le.
+    Description: Kövessen csatornákat a Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, Bilibili és media.ccc.de platformon, hogy feltöltéseiket a feliratkozásai Platformok lapján lássa. Keressen csatornákat a keresővel, vagy adja hozzá őket az oldaluk címével. Médiatartalmaik a yt-dlp segítségével játszhatók le.
     Platform Description: Kövessen csatornákat a {platform} platformon, hogy feltöltéseiket a feliratkozásai Platformok lapján lássa. Keressen csatornákat a keresővel, vagy adja hozzá őket az oldaluk címével. Médiatartalmaik a yt-dlp segítségével játszhatók le.
     Add Channel: Csatorna hozzáadása
     Search Or Paste Channel: Keressen, vagy illesszen be egy csatornacímet
@@ -382,6 +384,7 @@ User Playlists:
   Repair Description: Állítsa vissza a hiányzó videóadatokat lejátszási listák importálása után. A listák sorrendje nem változik.
   Remove Unavailable Videos: "Távolítsa el a nem elérhető videókat"
   Remove Unavailable Videos Confirmation: "Eltávolítja a nem elérhető videókat? Talált: {count}. Nem sikerült ellenőrizni: {uncertain}. A nem ellenőrzött videók megmaradnak."
+  No Unavailable Videos Found With Unchecked Videos: "Nem található nem elérhető videó. Nem sikerült ellenőrizni: {uncertain}."
   Add Missing Videos: "Hiányzó videók hozzáadása a forráslejátszási listából"
   Source Playlist: "Forráslejátszási lista"
   Save Playlist: "Lejátszási lista mentése"
@@ -697,6 +700,7 @@ Settings:
       After current tab in opened order: Az aktuális lap után, megnyitási sorrendben
     Tab Close Focus:
       Last active tab: "Legutóbb aktív lap"
+      Last active tab Description: 'Ha végigmész az egy oldalról megnyitott lapokon, egy lap bezárása a következőt mutatja, az utolsó bezárása pedig visszavisz arra az oldalra.'
       Next tab in tab order: "Következő lap a lapok sorrendjében"
       Previous tab in tab order: "Előző lap a lapok sorrendjében"
       Tab Close Focus: Az aktív lap bezárása után
@@ -737,6 +741,12 @@ Settings:
       Language Models: "Letöltött nyelvi modellek"
       No Language Models: "Még nincs"
       Delete Language Model: "A(z) {source}–{target} nyelvi modell törlése"
+      Download Language: "Nyelv letöltése"
+      Download Language Description: "Letölti a nyelv és az angol közötti modelleket, így a fordításához később nem kell letöltés. A két másik nyelv közötti fordítások az angolon keresztül történnek."
+      Downloading Language: "Letöltés: {language}"
+      Keep Language Model Loaded: "A(z) {source}–{target} nyelvi modell betöltve tartása"
+      Keep Loaded Description: "A kitűzött modellek az alkalmazás indulásakor betöltődnek és a memóriában maradnak, így a fordításaik azonnal elindulnak."
+      Language Download Failed: "Nem sikerült letölteni a következő nyelv modelljeit: {language}"
     Avoid translation:
       Avoid translation: Fordítatlan videószöveg előnyben részesítése
       Disabled: Kikapcsolva
@@ -794,6 +804,7 @@ Settings:
     Notifications:
       Notifications: Értesítések
       System and In-App: Rendszer és alkalmazáson belül
+      In-App Only: Csak alkalmazáson belül
       System Only: Csak rendszer
       Off: Ki
     Auto Load Next Page:
@@ -1530,6 +1541,8 @@ Settings:
     Clear Channel Index: Mentett csatornák törlése
     Clear Channel Index Confirmation: Törli a mentett csatornákat?
     Channel Index Effect: A csatornaoldalak többé nem nyílnak meg offline, és a parancspaletta nem találja meg a feliratkozásaid videóit, amíg újra nem lesznek mentve. A feliratkozásaid nem változnak.
+    Comment Pins: Kitűzött hozzászólások
+    Comment Pins Description: A videókhoz és bejegyzésekhez kitűzött hozzászólásaid.
   Subscription Settings:
     Advanced: Speciális
     Pin Header While Scrolling: "Oldalfejléc rögzítése görgetéskor"
@@ -1952,6 +1965,8 @@ Settings:
     Continue in Browser: 'Folytasd a böngészőben. Az OpenTubeX folytatja, amikor végeztél.'
     Connected with Single Sign-On: 'Egyszeri bejelentkezéssel csatlakoztatva'
     Delete Single Sign-On Account Hint: 'Megnyílik a böngésző, hogy a bejelentkezési szolgáltatódnál megerősíthesd a törlést.'
+    Syncing search history: Keresési előzmények szinkronizálása…
+    Syncing pinned comments: Kitűzött hozzászólások szinkronizálása…
   Proxy Settings:
     IP Block Recovery Script Path: IP-blokkolás helyreállítási szkriptje
     Running IP block recovery script: IP-tiltás helyreállító parancsfájljának futtatása
@@ -1960,6 +1975,7 @@ Settings:
     Reloading video after IP block recovery: Videó újratöltése az IP-tiltás helyreállítása után
     IP block recovery script finished, reloading video: Az IP-tiltás helyreállító parancsfájlja befejeződött, a videó újratöltése folyamatban
     Failed to select IP block recovery script: Nem sikerült kiválasztani az IP-tiltás helyreállító parancsfájlját
+    Proxy May Be Blocked: "Lehet, hogy a webhely letiltja a proxyt. Próbáljon ki egy másik proxykiszolgálót, vagy kapcsolja ki a proxyt."
   SponsorBlock Settings:
     Enable SponsorBlock Submission: SponsorBlock-beküldések engedélyezése
     SponsorBlock Private User ID (optional): Privát felhasználói azonosító (opcionális)
@@ -2019,7 +2035,7 @@ Settings:
   AiSList Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Gyenge minőségű MI-videókat közzétevő csatornák elrejtése"
-    Hide AI Slop Channels Tooltip: Elrejti a közösség által karbantartott AiSList tiltólistán (aisloplist.com) szereplő csatornákat a keresési eredményekből, a felkapott videók közül és az ajánlásokból, valamint megjelöli a figyelmeztető listáján szereplő csatornák videóit. A feliratkozásokat nem érinti. A listák naponta egyszer töltődnek le a GitHubról, és csak a helyi API-val betöltött találatokra vonatkoznak.
+    Hide AI Slop Channels Tooltip: Elrejti a közösség által karbantartott AiSList tiltólistán (aisloplist.com) szereplő csatornákat a keresési eredményekből, a felkapott videók közül és az ajánlásokból, valamint megjelöli a figyelmeztető listáján szereplő csatornák videóit. A feliratkozásokat nem érinti. A listák naponta egyszer töltődnek le a GitHubról.
     Downloading: Listák letöltése…
     Failed to Download: Nem sikerült letölteni a listákat
     Loaded Status: "Letiltott csatornák: {blocked} · Megjelölt csatornák: {warned} · Frissítve: {date}"
@@ -2954,7 +2970,7 @@ Tooltips:
     Remember Tab Navigation History: Az egyes lapok vissza- és előrelépési előzményeinek mentése, majd visszaállítása az OpenTubeX újraindításakor.
     Yattee Server: Az a yattee-server-példány, amelyről az OpenTubeX a videókat, csatornákat, lejátszási listákat és keresési találatokat tölti be. A felhasználónév és a jelszó csak ezen az eszközön tárolódik.
     Proxy Videos Through Yattee Server: A videó- és hangadatfolyamokat a kiszolgálón keresztül továbbítja. Hagyja bekapcsolva, kivéve ha a kiszolgáló ugyanazt az internetkapcsolatot használja, mint Ön, mert a YouTube csak annak a címnek küldi az adatfolyamokat, amely kérte őket. A bélyegképek mindig közvetlenül a YouTube-ról töltődnek be.
-    Notifications: Válaszd ki, hogyan értesítsen az OpenTubeX élő közvetítésekről, új feltöltésekről és automatikus letöltésekről. A Rendszer és alkalmazáson belül beállításnál az értesítések használat közben az OpenTubeX-ben jelennek meg, egyébként rendszerértesítésként, és a csengő megőrzi őket. A Ki az értesítési beállításokat is elrejti.
+    Notifications: Válaszd ki, hogyan értesítsen az OpenTubeX élő közvetítésekről, új feltöltésekről és automatikus letöltésekről. A Rendszer és alkalmazáson belül beállításnál az értesítések használat közben az OpenTubeX-ben jelennek meg, egyébként rendszerértesítésként, és a csengő megőrzi őket. A Csak alkalmazáson belül beállításnál az értesítések csak az OpenTubeX-ben jelennek meg, és a csengő megőrzi azokat, amelyekről lemaradtál. A Ki az értesítési beállításokat is elrejti.
     Ignore System Haptics Setting: Rezgés hosszú nyomáskor és kézmozdulatoknál akkor is, ha az érintési visszajelzés ki van kapcsolva az Android beállításaiban.
     Share Menu Playlist: A rendszer megosztási menüjének lejátszásilista-bejegyzése ebbe a lejátszási listába menti a videókat.
     Content Language: "A nyelv, amelyet a YouTube a lefordított címekhez és leírásokhoz, a dátumokhoz és a számokhoz használ. Csak helyi API."
@@ -3045,7 +3061,7 @@ Tooltips:
     Show Scheduled Live Streams / Premieres First: A közelgő élő közvetítések és premierek a feliratkozási hírfolyam tetején maradnak. Kikapcsolva a kezdésükig a bejelentésük helyén maradnak. Kikapcsolás után frissítse egyszer a feliratkozási hírfolyamot a meglévő ütemezett bejegyzések bejelentési dátumának lekéréséhez.
     Auto Refresh Interval: "Milyen gyakran frissítse automatikusan az OpenTubeX a feliratkozási hírfolyamot, amíg az alkalmazás nyitva van. Androidon a nullától eltérő időköz akkor is frissíti a hírfolyamot, amikor az alkalmazás be van zárva."
     Refresh Subscriptions While App Is Closed: "Háttérben frissíti a hírcsatornákat. Számítógépen az OpenTubeX kilépésig a rendszertálcán marad; Androidon a rendszer dönti el, mikor."
-    Notify About New Uploads: Rendszerértesítéseket jelenít meg ezen az eszközön azokról a csatornákról, amelyeknek a feliratkozási beállításaiban bekapcsolta az értesítéseket. Az OpenTubeX a feliratkozások frissítésekor keres új tartalmat, ezért válasszon automatikus frissítési időközt. Ha bezárt alkalmazásnál is értesítést szeretne kapni, kapcsolja be a bezárt alkalmazásnál történő frissítést is.
+    Notify About New Uploads: Értesítéseket jelenít meg ezen az eszközön azokról a csatornákról, amelyeknek a feliratkozási beállításaiban bekapcsolta az értesítéseket. Az OpenTubeX a feliratkozások frissítésekor keres új tartalmat, ezért válasszon automatikus frissítési időközt. Ha bezárt alkalmazásnál is értesítést szeretne kapni, kapcsolja be a bezárt alkalmazásnál történő frissítést is.
     RSS Feeds Auto Refresh Interval: Milyen gyakran frissíti automatikusan az OpenTubeX az RSS-hírcsatornáidat, amíg az alkalmazás nyitva van.
     Faster Subscription Refresh: "Először minden csatorna RSS-hírcsatornáját ellenőrzi, és csak az új feltöltéssel rendelkező csatornák videóit, Shorts-videóit és élő közvetítéseit tölti be. Az automatikus frissítések az elmúlt 10 percben betöltött csatornákat is kihagyják. Az új feltöltés nélküli csatornáknál a megtekintések száma, az eltávolított videók és a módosított címek csak néhány óránként frissülnek, és az új feltöltések később jelenhetnek meg, ha az RSS-hírcsatorna lemarad. Az Invidious API-val nem érhető el."
     Show Collaborations From Other Channels: "Azokat a videókat is megjeleníti, amelyeket a feliratkozott csatornák egy másik, azokat feltöltő csatornával közösen készítettek. A YouTube ezeket csak a csatorna Kezdőlap lapján listázza, ezért egy videófrissítés legfeljebb néhány csatornát ellenőriz, és az újak megjelenése egy napig vagy tovább is tarthat. Csak az ott megjelenő legújabb közös videók találhatók meg, egyes csatornák egyet sem mutatnak, és a közzétételi dátumuk hozzávetőleges. Az Invidious API-val nem érhető el."
@@ -3239,6 +3255,11 @@ Downloads:
   Subtitle Format: Feliratformátum
   Subtitle Languages: Feliratok nyelve
   Subtitle Languages Help: 'Vesszővel elválasztott yt-dlp nyelvválasztók, például: en.*,de.*'
+  No Subtitles Available: Nincs elérhető felirat
+  Audio Track:
+    Original: '{language} (eredeti)'
+    Dubbed: '{language} (szinkronizált)'
+    Descriptive: '{language} (hangos leírás)'
   Embed Cover Art: Bélyegkép beágyazása borítóképként
   Embed Metadata: Cím, szerző, leírás és fejezetek beágyazása
   Additional yt-dlp Arguments: További yt-dlp-argumentumok
@@ -3561,6 +3582,17 @@ Yattee Server:
 Yattee Fallback Warning: Ez a kérés megkerüli a beállított Yattee-kiszolgálót, és közvetlenül a YouTube-hoz csatlakozik, felfedve az IP-címét.
 Update With Package Manager: 'Frissítés a(z) {packageManager} segítségével:'
 Update Command Copied: 'Frissítési parancs másolva'
+App Update:
+  Update: Frissítés
+  Downloading: A frissítés letöltése… {percent}%
+  Installing: A frissítés telepítése. Az OpenTubeX bezárul, amíg az Android telepíti.
+  Updated By App: A(z) {app} naprakészen tartja az OpenTubeX-et.
+  Open App: '{app} megnyitása'
+  Permission Denied: Engedélyezd az OpenTubeX-nek az ismeretlen alkalmazások telepítését a frissítés telepítéséhez.
+  Not Enough Storage: Nincs elég szabad tárhely a frissítés letöltéséhez.
+  Download Failed: Nem sikerült letölteni a frissítést.
+  Verification Failed: A letöltött frissítés nem ment át az ellenőrzésen, ezért nem lett telepítve.
+  Install Failed: 'Az Android nem tudta telepíteni a frissítést: {error}'
 Intel Build on Apple Silicon: 'Az Intel-verziót használod egy Apple siliconos Macen, ezért az alkalmazás lassabban fut. Telepítsd helyette az Apple silicon-verziót.'
 Download for Apple Silicon: 'Letöltés Apple siliconra'
 x64 Build on Windows on Arm: 'Az x64-es verziót használod egy Arm processzoros Windows-gépen, ezért az alkalmazás lassabban fut. Telepítsd helyette az Arm64-es verziót.'
@@ -3682,6 +3714,7 @@ Text Translation:
   Translating, please wait: Fordítás folyamatban, kis türelmet
   Translation failed: Nem sikerült a fordítás
   Downloading Language Model: "A(z) {source}–{target} nyelvi modell ({size}) letöltése innen: {host}"
+  Downloading Language Models: "A következő nyelv modelljeinek letöltése: {language} ({size}), innen: {host}"
   Language Not Available On Device: "A(z) {language} nyelv nem fordítható ezen az eszközön"
   Unknown Language: "A szöveg nyelve ismeretlen"
   Already In Language: "Ez az üzenet már {language} nyelvű"

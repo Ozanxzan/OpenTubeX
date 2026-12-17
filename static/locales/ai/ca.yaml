@@ -206,6 +206,9 @@ Stats:
   Hours: '{hours} h'
   Hours and minutes: '{hours} h {minutes} min'
 Home Page:
+  Show in full on the overview: 'Mostra sencer al resum'
+  Show in full on the overview description: 'Mostra totes les recomanacions aquí en lloc d’una fila, sense pestanya pròpia.'
+  Show in full on the overview only section description: 'L’inici només mostra aquesta secció, així que sempre mostra totes les recomanacions.'
   Overview: Resum
   Keep disabled and hide this section: "Mantén les recomanacions desactivades i amaga aquesta secció"
   Familiar description: "Prioritza vídeos no vistos de canals que ja t’agraden."
@@ -240,7 +243,6 @@ Home Page:
   Matches interest: "Coincideix amb el teu interès en {topic}"
   Related discovery privacy: "També s’envien identificadors de vídeos per trobar vídeos relacionats."
   Home: Inici
-  Description: Continueu des d'on ho vau quedar i consulteu l'activitat recent.
   Customize: Personalitza l'inici
   Done: Fet
   Customize description: Trieu quines seccions es mostren i ordeneu-les com vulgueu.
@@ -269,11 +271,10 @@ Subscriptions:
   Channel Errors:
     Summary: "No s'ha pogut actualitzar 1 canal. | No s'han pogut actualitzar {count} canals. | No s'han pogut actualitzar {count} canals."
     Toast: "No s'han pogut actualitzar alguns canals subscrits. Feu clic per veure'ls."
-    Retry Channel: "Torna-ho a provar amb {channel}"
     Retry All: "Torna-ho a provar amb tots"
     Show All: "Mostra-ho tot"
     Show Fewer: "Mostra'n menys"
-    Hide Channel: "Amaga els errors de {channel}"
+    Hide Errors: "Amaga els errors"
     Channel Hidden: "S'han amagat els errors de {channel}. Pots tornar-los a mostrar a la configuració de subscripció del canal. Fes clic per desfer-ho."
   Cache Load Error: 'No s''han pogut carregar els vostres canals de subscripcions desats.'
   '{channel} is live': "{channel} està en directe"
@@ -348,6 +349,7 @@ Subscriptions:
     YouTube Channels Skipped: S'han omès els canals de YouTube. Per subscriure-t'hi, importa el fitxer a Dades i emmagatzematge.
     Feeds Exported: S'han exportat els teus canals RSS.
     Search Feeds: Cerca canals
+    Search Or Paste Feed: 'Cerqueu o enganxeu l''adreça d''un canal de notícies'
     No Matching Feeds: Cap canal coincideix amb la teva cerca.
     Feed Count: 1 canal | {count} de canals | {count} canals
     Selected Count: '{count} seleccionat | {count} de seleccionats | {count} seleccionats'
@@ -379,7 +381,7 @@ Subscriptions:
     Platform: Plataforma
     All Platforms: Totes les plataformes
     Followed Channels: Canals seguits en altres plataformes
-    Description: Seguiu canals de Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion i media.ccc.de per veure'n les publicacions a la pestanya Plataformes de les vostres subscripcions. Cerqueu canals amb el cercador o afegiu-los amb l'adreça de la seva pàgina. El seu contingut es reprodueix amb yt-dlp.
+    Description: Seguiu canals de Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, Bilibili i media.ccc.de per veure'n les publicacions a la pestanya Plataformes de les vostres subscripcions. Cerqueu canals amb el cercador o afegiu-los amb l'adreça de la seva pàgina. El seu contingut es reprodueix amb yt-dlp.
     Platform Description: Seguiu canals de {platform} per veure'n les publicacions a la pestanya Plataformes de les vostres subscripcions. Cerqueu canals amb el cercador o afegiu-los amb l'adreça de la seva pàgina. El seu contingut es reprodueix amb yt-dlp.
     Add Channel: Afegeix un canal
     Search Or Paste Channel: Cerqueu o enganxeu l'adreça d'un canal
@@ -464,6 +466,7 @@ User Playlists:
   Repair Description: Restaura les dades que falten dels vídeos després d’importar llistes de reproducció. L’ordre dels vídeos a les llistes de reproducció es manté.
   Remove Unavailable Videos: "Suprimeix els vídeos no disponibles"
   Remove Unavailable Videos Confirmation: "Vols suprimir els vídeos no disponibles? Trobats: {count}. No s'han pogut comprovar: {uncertain}. Els vídeos no comprovats es mantindran."
+  No Unavailable Videos Found With Unchecked Videos: "No s'han trobat vídeos no disponibles. No s'han pogut comprovar: {uncertain}."
   Add Missing Videos: "Afegeix els vídeos que falten de la llista de reproducció original"
   Source Playlist: "Llista de reproducció original"
   Save Playlist: "Desa la llista de reproducció"
@@ -861,6 +864,7 @@ Settings:
       After current tab in opened order: Després de la pestanya actual, en l'ordre d'obertura
     Tab Close Focus:
       Last active tab: "Darrera pestanya activa"
+      Last active tab Description: 'Quan recorres les pestanyes que has obert des d''una pàgina, en tancar-ne una es mostra la següent, i en tancar l''última tornes a aquella pàgina.'
       Next tab in tab order: "Pestanya següent en l’ordre de pestanyes"
       Previous tab in tab order: "Pestanya anterior en l’ordre de pestanyes"
       Tab Close Focus: Després de tancar la pestanya activa
@@ -901,6 +905,12 @@ Settings:
       Language Models: "Models de llengua baixats"
       No Language Models: "Encara no n'hi ha cap"
       Delete Language Model: "Suprimeix el model de llengua {source} → {target}"
+      Download Language: "Baixa una llengua"
+      Download Language Description: "Baixa els models entre una llengua i l'anglès, de manera que traduir-la més endavant no requereixi cap baixada. Les traduccions entre dues altres llengües passen per l'anglès."
+      Downloading Language: "S'està baixant: {language}"
+      Keep Language Model Loaded: "Mantén carregat el model de llengua {source} → {target}"
+      Keep Loaded Description: "Els models fixats es carreguen quan s'inicia l'aplicació i es queden a la memòria, de manera que les seves traduccions comencen de seguida."
+      Language Download Failed: "No s'han pogut baixar els models de llengua de: {language}"
     Avoid translation:
       Avoid translation: Prefereix el text dels vídeos sense traduir
       Disabled: Desactivat
@@ -961,6 +971,7 @@ Settings:
     Notifications:
       Notifications: Notificacions
       System and In-App: Sistema i a l’aplicació
+      In-App Only: Només a l’aplicació
       System Only: Només sistema
       Off: Desactivades
     Auto Load Comments:
@@ -1822,6 +1833,8 @@ Settings:
     Clear Channel Index: Esborra els canals desats
     Clear Channel Index Confirmation: Voleu esborrar els canals desats?
     Channel Index Effect: Les pàgines dels canals ja no es podran obrir sense connexió, i la paleta d'ordres no trobarà els vídeos de les vostres subscripcions fins que es tornin a desar. Les subscripcions no canviaran.
+    Comment Pins: Comentaris fixats
+    Comment Pins Description: Comentaris que has fixat en vídeos i publicacions.
   Subscription Settings:
     Advanced: Avançat
     Pin Header While Scrolling: "Fixa la capçalera de la pàgina en desplaçar-te"
@@ -2302,6 +2315,8 @@ Settings:
     Continue in Browser: 'Continueu al navegador. OpenTubeX continuarà quan acabeu.'
     Connected with Single Sign-On: 'Connectat amb inici de sessió únic'
     Delete Single Sign-On Account Hint: 'S''obrirà el navegador perquè pugueu confirmar la supressió amb el vostre proveïdor d''inici de sessió.'
+    Syncing search history: S'està sincronitzant l'historial de cerca…
+    Syncing pinned comments: S'estan sincronitzant els comentaris fixats…
   Proxy Settings:
     Proxy Warning: L'OpenTubeX no té cap servidor intermediari integrat, però es pot connectar a un d'extern, com ara Tor executant-se al vostre ordinador o un servidor intermediari SOCKS5 proporcionat per algunes VPN. Si l'activeu, assegureu-vos que el servidor intermediari o Tor estigui ben configurat; altrament, l'OpenTubeX no podrà obtenir dades.
     Proxy Username: Nom d'usuari del servidor intermediari
@@ -2313,6 +2328,7 @@ Settings:
     Reloading video after IP block recovery: S'està tornant a carregar el vídeo després de recuperar-se del bloqueig d'IP
     IP block recovery script finished, reloading video: Ha acabat l'script de recuperació del bloqueig d'IP, s'està tornant a carregar el vídeo
     Failed to select IP block recovery script: No s'ha pogut seleccionar l'script de recuperació del bloqueig d'IP
+    Proxy May Be Blocked: "És possible que el lloc estigui bloquejant el vostre servidor intermediari. Proveu un altre servidor intermediari o desactiveu-lo."
   SponsorBlock Settings:
     Excluded Channels:
       Excluded Channels: "Canals exclosos"
@@ -2408,7 +2424,7 @@ Settings:
   AiSList Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Amaga els canals que publiquen vídeos d'IA de poca qualitat"
-    Hide AI Slop Channels Tooltip: Amaga els canals de la llista de bloqueig AiSList mantinguda per la comunitat (aisloplist.com) dels resultats de la cerca, les tendències i les recomanacions, i etiqueta els vídeos dels canals de la seva llista d'advertència. Les subscripcions no es veuen afectades. Les llistes es baixen de GitHub un cop al dia i només s'apliquen als resultats carregats amb l'API local.
+    Hide AI Slop Channels Tooltip: Amaga els canals de la llista de bloqueig AiSList mantinguda per la comunitat (aisloplist.com) dels resultats de la cerca, les tendències i les recomanacions, i etiqueta els vídeos dels canals de la seva llista d'advertència. Les subscripcions no es veuen afectades. Les llistes es baixen de GitHub un cop al dia.
     Downloading: S'estan baixant les llistes…
     Failed to Download: No s'han pogut baixar les llistes
     Loaded Status: "Canals bloquejats: {blocked} · Canals marcats: {warned} · Actualitzat: {date}"
@@ -3527,7 +3543,7 @@ Tooltips:
     Remember Tab Navigation History: L'historial de navegació enrere i endavant de cada pestanya es desa i es restaura en reiniciar l'OpenTubeX.
     Yattee Server: La instància de yattee-server des de la qual l'OpenTubeX carrega vídeos, canals, llistes de reproducció i resultats de cerca. El nom d'usuari i la contrasenya només es desen en aquest dispositiu.
     Proxy Videos Through Yattee Server: Retransmet els fluxos de vídeo i àudio a través del servidor. Deixeu-ho activat tret que el servidor comparteixi la vostra connexió a Internet, perquè YouTube només serveix els fluxos a l'adreça que els ha sol·licitat. Les miniatures sempre es carreguen directament de YouTube.
-    Notifications: Trieu com us avisa OpenTubeX dels directes, els vídeos nous i les baixades automàtiques. Amb Sistema i a l’aplicació, les notificacions apareixen dins d’OpenTubeX mentre l’utilitzeu i com a notificacions del sistema en cas contrari, i la campana les conserva. Desactivades també amaga les opcions de notificació.
+    Notifications: Trieu com us avisa OpenTubeX dels directes, els vídeos nous i les baixades automàtiques. Amb Sistema i a l’aplicació, les notificacions apareixen dins d’OpenTubeX mentre l’utilitzeu i com a notificacions del sistema en cas contrari, i la campana les conserva. Amb Només a l’aplicació, apareixen només dins d’OpenTubeX, i la campana conserva les que us heu perdut. Desactivades també amaga les opcions de notificació.
     Ignore System Haptics Setting: Vibra en mantenir premut i amb gestos fins i tot quan la resposta tàctil està desactivada a la configuració d’Android.
     Share Menu Playlist: L’entrada de llista de reproducció del menú de compartir del sistema desa els vídeos en aquesta llista.
     Content Language: "L'idioma que YouTube fa servir per als títols i les descripcions traduïts, les dates i els recomptes. Només l'API local."
@@ -3634,7 +3650,7 @@ Tooltips:
     Show Scheduled Live Streams / Premieres First: Manté les properes emissions en directe i estrenes a dalt del canal de subscripcions. Si es desactiva, romanen a la posició de l'anunci fins que comencen. Després de desactivar-ho, actualitzeu el canal una vegada per obtenir les dates d'anunci de les entrades programades existents.
     Auto Refresh Interval: "Freqüència amb què l'OpenTubeX actualitza automàticament el canal de subscripcions mentre l'aplicació està oberta. A Android, un interval diferent de zero també actualitza el canal quan l’aplicació està tancada."
     Refresh Subscriptions While App Is Closed: "Actualitza els canals en segon pla. A l’escriptori, OpenTubeX es manté a la safata del sistema fins que en sortiu; a Android, el sistema decideix quan."
-    Notify About New Uploads: Mostra notificacions del sistema en aquest dispositiu per als canals dels quals heu activat les notificacions a la seva configuració de subscripció. OpenTubeX cerca contingut nou quan s'actualitzen les subscripcions, així que trieu un interval d'actualització automàtica. Per rebre notificacions amb l'aplicació tancada, activeu també l'actualització amb l'aplicació tancada.
+    Notify About New Uploads: Mostra notificacions en aquest dispositiu per als canals dels quals heu activat les notificacions a la seva configuració de subscripció. OpenTubeX cerca contingut nou quan s'actualitzen les subscripcions, així que trieu un interval d'actualització automàtica. Per rebre notificacions amb l'aplicació tancada, activeu també l'actualització amb l'aplicació tancada.
     RSS Feeds Auto Refresh Interval: Amb quina freqüència OpenTubeX actualitza automàticament els vostres canals RSS mentre l'aplicació és oberta.
     Faster Subscription Refresh: "Primer comprova el canal RSS de cada canal i només carrega els vídeos, els Shorts i les emissions en directe dels canals amb pujades noves. Les actualitzacions automàtiques també ometen els canals carregats en els últims 10 minuts. Als canals sense pujades noves, el nombre de visualitzacions, els vídeos eliminats i els títols canviats només s'actualitzen cada poques hores, i les pujades noves poden aparèixer més tard quan el canal RSS va endarrerit. No disponible amb l'API d'Invidious."
     Show Collaborations From Other Channels: "També mostra els vídeos que els canals als quals esteu subscrit han fet juntament amb un altre canal que els ha penjat. YouTube només els mostra a la pestanya Inici d'un canal, de manera que una actualització de vídeos comprova com a màxim uns quants canals, i les noves poden trigar un dia o més a aparèixer. Només es troben les col·laboracions més recents que s'hi mostren, alguns canals no en mostren cap i les dates de publicació són aproximades. No disponible amb l'API d'Invidious."
@@ -3930,6 +3946,11 @@ Downloads:
   Subtitle Format: Format dels subtítols
   Subtitle Languages: Llengües dels subtítols
   Subtitle Languages Help: 'Selectors de llengua de yt-dlp separats per comes, per exemple: en.*,de.*'
+  No Subtitles Available: No hi ha subtítols disponibles
+  Audio Track:
+    Original: '{language} (original)'
+    Dubbed: '{language} (doblat)'
+    Descriptive: '{language} (audiodescripció)'
   Embed Cover Art: Incrusta la miniatura com a portada
   Embed Metadata: Incrusta el títol, l'autor, la descripció i els capítols
   Additional yt-dlp Arguments: Arguments addicionals de yt-dlp
@@ -4211,6 +4232,17 @@ Yattee Server:
 Yattee Fallback Warning: Aquesta sol·licitud omet el servidor Yattee que heu configurat i es connecta directament a YouTube, exposant la vostra adreça IP.
 Update With Package Manager: 'Actualitza amb {packageManager}:'
 Update Command Copied: 'S''ha copiat l''ordre d''actualització'
+App Update:
+  Update: Actualitza
+  Downloading: S'està baixant l'actualització… {percent}%
+  Installing: S'està instal·lant l'actualització. OpenTubeX es tanca mentre Android la instal·la.
+  Updated By App: '{app} manté OpenTubeX actualitzat.'
+  Open App: Obre {app}
+  Permission Denied: Permet que OpenTubeX instal·li aplicacions desconegudes per instal·lar l'actualització.
+  Not Enough Storage: No hi ha prou emmagatzematge lliure per baixar l'actualització.
+  Download Failed: No s'ha pogut baixar l'actualització.
+  Verification Failed: L'actualització baixada no ha superat la verificació, així que no s'ha instal·lat.
+  Install Failed: 'Android no ha pogut instal·lar l''actualització: {error}'
 Intel Build on Apple Silicon: 'Esteu utilitzant la versió per a Intel en un Mac amb Apple silicon, per això l’aplicació funciona més lenta. Instal·leu la versió per a Apple silicon.'
 Download for Apple Silicon: 'Baixa per a Apple silicon'
 x64 Build on Windows on Arm: 'Esteu utilitzant la versió x64 en un PC amb Windows i processador Arm, per això l’aplicació funciona més lenta. Instal·leu la versió Arm64.'
@@ -4332,6 +4364,7 @@ Text Translation:
   Translating, please wait: S'està traduint; espereu
   Translation failed: Ha fallat la traducció
   Downloading Language Model: "S'està baixant el model de llengua {source} → {target} ({size}) de {host}"
+  Downloading Language Models: "S'estan baixant els models de llengua de {language} ({size}) de {host}"
   Language Not Available On Device: "El text en {language} no es pot traduir en aquest dispositiu"
   Unknown Language: "Es desconeix la llengua d'aquest text"
   Already In Language: "Aquest missatge ja és en {language}"

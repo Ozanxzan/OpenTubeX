@@ -18,6 +18,13 @@ export function isRemoteSyncDispatch() {
 
 export const AUTO_SYNC_INTERVAL_MS = 5 * 60 * 1000
 
+/** The reason to schedule a sync with for an edit of a setting, by the sync option it syncs with */
+export const SYNC_OPTION_REASONS = Object.freeze({
+  syncServerSyncSettings: 'settings',
+  syncServerSyncSubscriptions: 'subscriptionSettings',
+  syncServerSyncPlaylists: 'playlists',
+})
+
 export const SYNC_ACTION_REASONS = new Map([
   ['addChannelToProfiles', 'profilesOrSubscriptions'],
   ['addPlaylist', 'playlists'],
@@ -67,6 +74,10 @@ export const SYNC_ACTION_REASONS = new Map([
   ['recordWatchTime', 'watchStats'],
   ['adjustHistoricalWatchTime', 'watchStats'],
   ['clearWatchStats', 'watchStats'],
+  ['updateSearchHistoryEntry', 'searchHistory'],
+  ['importSearchHistory', 'searchHistory'],
+  ['removeSearchHistoryEntry', 'searchHistory'],
+  ['removeAllSearchHistoryEntries', 'searchHistory'],
 ])
 
 export const SYNC_MUTATION_REASONS = new Map([
@@ -113,6 +124,9 @@ export const SYNC_MUTATION_REASONS = new Map([
   ['addWatchTime', 'watchStats'],
   ['setWatchStats', 'watchStats'],
   ['resetWatchStats', 'watchStats'],
+  ['upsertSearchHistoryEntryToList', 'searchHistory'],
+  ['removeSearchHistoryEntryFromList', 'searchHistory'],
+  ['setSearchHistoryEntries', 'searchHistory'],
 ])
 
 export function isSyncReasonEnabled(settings, reason) {
@@ -130,6 +144,10 @@ export function isSyncReasonEnabled(settings, reason) {
       return settings.syncServerPrivacyMode === 'enhanced' && settings.syncServerSyncLiveReminders
     case 'notificationDismissals':
       return settings.syncServerPrivacyMode === 'enhanced' && settings.syncServerSyncNotifications
+    case 'searchHistory':
+      return settings.syncServerPrivacyMode === 'enhanced' && settings.syncServerSyncSearchHistory && settings.rememberSearchHistory
+    case 'commentPins':
+      return settings.syncServerPrivacyMode === 'enhanced' && settings.syncServerSyncCommentPins
     case 'profiles':
       return settings.syncServerSyncProfiles
     case 'profilesOrSubscriptions':
@@ -152,6 +170,8 @@ export function isSyncReasonEnabled(settings, reason) {
         (settings.syncServerPrivacyMode === 'enhanced' && settings.syncServerSyncWatchStats) ||
         (settings.syncServerPrivacyMode === 'enhanced' && settings.syncServerSyncLiveReminders) ||
         (settings.syncServerPrivacyMode === 'enhanced' && settings.syncServerSyncNotifications) ||
+        (settings.syncServerPrivacyMode === 'enhanced' && settings.syncServerSyncSearchHistory && settings.rememberSearchHistory) ||
+        (settings.syncServerPrivacyMode === 'enhanced' && settings.syncServerSyncCommentPins) ||
         settings.syncServerSyncProfiles ||
         (settings.syncServerPrivacyMode === 'enhanced' && (
           settings.syncServerSyncSessions || settings.syncServerSyncSettings

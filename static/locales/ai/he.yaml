@@ -161,6 +161,9 @@ Stats:
   Hours: '{hours} שע׳'
   Hours and minutes: '{hours} שע׳ {minutes} דק׳'
 Home Page:
+  Show in full on the overview: 'הצגה מלאה בסקירה הכללית'
+  Show in full on the overview description: 'מציג כאן את כל הפיד במקום שורה אחת, בלי כרטיסייה משלו.'
+  Show in full on the overview only section description: 'דף הבית מציג רק את המקטע הזה, ולכן תמיד מוצג כל הפיד.'
   Overview: סקירה כללית
   Keep disabled and hide this section: "להשאיר מושבת ולהסתיר את המקטע הזה"
   Familiar description: "העדפת סרטונים שטרם נצפו מערוצים שכבר אהבת."
@@ -195,7 +198,6 @@ Home Page:
   Matches interest: "תואם לעניין שלך בנושא {topic}"
   Related discovery privacy: "גם מזהי סרטונים נשלחים כדי למצוא סרטונים קשורים."
   Home: דף הבית
-  Description: המשיכו מהמקום שבו הפסקתם וצפו בפעילות האחרונה.
   Customize: התאמה אישית של דף הבית
   Done: סיום
   Customize description: בחרו אילו מקטעים יוצגו וסדרו אותם בסדר הרצוי.
@@ -224,11 +226,10 @@ Subscriptions:
   Channel Errors:
     Summary: "לא ניתן היה לרענן ערוץ אחד. | לא ניתן היה לרענן {count} ערוצים. | לא ניתן היה לרענן {count} ערוצים."
     Toast: "לא ניתן היה לרענן חלק מהערוצים שנרשמת אליהם. יש ללחוץ כדי להציג אותם."
-    Retry Channel: "לנסות שוב את {channel}"
     Retry All: "לנסות שוב את כולם"
     Show All: "להציג הכול"
     Show Fewer: "להציג פחות"
-    Hide Channel: "הסתרת שגיאות של {channel}"
+    Hide Errors: "הסתרת שגיאות"
     Channel Hidden: "השגיאות של {channel} מוסתרות. אפשר להציג אותן שוב בהגדרות המינוי של הערוץ. יש ללחוץ כדי לבטל."
   Cache Load Error: לא ניתן היה לטעון את פידי המינויים השמורים שלך.
   '{channel} is live': "{channel} בשידור חי"
@@ -297,6 +298,7 @@ Subscriptions:
     YouTube Channels Skipped: ערוצי YouTube דולגו. כדי להירשם אליהם, יש לייבא את הקובץ תחת נתונים ואחסון.
     Feeds Exported: פידי ה־RSS שלך יוצאו.
     Search Feeds: חיפוש פידים
+    Search Or Paste Feed: חפשו או הדביקו כתובת של פיד
     No Matching Feeds: אין פידים שתואמים לחיפוש שלך.
     Feed Count: פיד אחד | {count} פידים | {count} פידים
     Selected Count: נבחר {count} | נבחרו {count} | נבחרו {count}
@@ -328,7 +330,7 @@ Subscriptions:
     Platform: פלטפורמה
     All Platforms: כל הפלטפורמות
     Followed Channels: ערוצים במעקב בפלטפורמות אחרות
-    Description: אפשר לעקוב אחר ערוצים ב־Twitch, ב־SoundCloud, ב־PeerTube, ב־Rumble, ב־Odysee, ב־Dailymotion וב־media.ccc.de כדי לראות את ההעלאות שלהם בלשונית פלטפורמות שבמינויים. אפשר למצוא ערוצים בחיפוש, או להוסיף אותם לפי כתובת הדף שלהם. המדיה שלהם מתנגנת באמצעות yt-dlp.
+    Description: אפשר לעקוב אחר ערוצים ב־Twitch, ב־SoundCloud, ב־PeerTube, ב־Rumble, ב־Odysee, ב־Dailymotion, ב־Bilibili וב־media.ccc.de כדי לראות את ההעלאות שלהם בלשונית פלטפורמות שבמינויים. אפשר למצוא ערוצים בחיפוש, או להוסיף אותם לפי כתובת הדף שלהם. המדיה שלהם מתנגנת באמצעות yt-dlp.
     Platform Description: אפשר לעקוב אחר ערוצים ב־{platform} כדי לראות את ההעלאות שלהם בלשונית פלטפורמות שבמינויים. אפשר למצוא ערוצים בחיפוש, או להוסיף אותם לפי כתובת הדף שלהם. המדיה שלהם מתנגנת באמצעות yt-dlp.
     Add Channel: הוספת ערוץ
     Search Or Paste Channel: חפשו או הדביקו כתובת של ערוץ
@@ -385,6 +387,7 @@ User Playlists:
   Repair Description: שחזור פרטי סרטונים חסרים לאחר ייבוא רשימות השמעה. סדר רשימות ההשמעה נשאר ללא שינוי.
   Remove Unavailable Videos: "הסר סרטונים לא זמינים"
   Remove Unavailable Videos Confirmation: "להסיר סרטונים לא זמינים? נמצאו: {count}. לא ניתן לבדוק: {uncertain}. סרטונים שלא נבדקו יישמרו."
+  No Unavailable Videos Found With Unchecked Videos: "לא נמצאו סרטונים לא זמינים. לא ניתן לבדוק: {uncertain}."
   Add Missing Videos: "הוספת סרטונים חסרים מרשימת ההשמעה המקורית"
   Source Playlist: "רשימת ההשמעה המקורית"
   Save Playlist: "שמירת הפלייליסט"
@@ -702,6 +705,7 @@ Settings:
       After current tab in opened order: אחרי הכרטיסייה הנוכחית, לפי סדר הפתיחה
     Tab Close Focus:
       Last active tab: "הכרטיסייה הפעילה האחרונה"
+      Last active tab Description: 'כשעוברים על כרטיסיות שנפתחו מדף אחד, סגירת אחת מציגה את הבאה מהן, וסגירת האחרונה מחזירה לאותו דף.'
       Next tab in tab order: "הכרטיסייה הבאה בסדר הכרטיסיות"
       Previous tab in tab order: "הכרטיסייה הקודמת בסדר הכרטיסיות"
       Tab Close Focus: אחרי סגירת הכרטיסייה הפעילה
@@ -742,6 +746,12 @@ Settings:
       Language Models: "מודלי שפה שהורדו"
       No Language Models: "אין עדיין"
       Delete Language Model: "מחיקת מודל השפה מ־{source} ל־{target}"
+      Download Language: "הורדת שפה"
+      Download Language Description: "מוריד את המודלים בין שפה לאנגלית, כך שתרגום שלה לא ידרוש הורדה בהמשך. תרגומים בין שתי שפות אחרות עוברים דרך אנגלית."
+      Downloading Language: "מתבצעת הורדה של {language}"
+      Keep Language Model Loaded: "השארת מודל השפה מ־{source} ל־{target} טעון"
+      Keep Loaded Description: "מודלים מוצמדים נטענים כשהאפליקציה מופעלת ונשארים בזיכרון, כך שהתרגומים שלהם מתחילים מיד."
+      Language Download Failed: "לא ניתן היה להוריד את מודלי השפה של {language}"
     Avoid translation:
       Avoid translation: העדפת טקסט סרטון ללא תרגום
       Disabled: מושבת
@@ -799,6 +809,7 @@ Settings:
     Notifications:
       Notifications: התראות
       System and In-App: מערכת ובתוך האפליקציה
+      In-App Only: רק בתוך האפליקציה
       System Only: מערכת בלבד
       Off: כבויות
     Auto Load Next Page:
@@ -1545,6 +1556,8 @@ Settings:
     Clear Channel Index: ניקוי הערוצים השמורים
     Clear Channel Index Confirmation: לנקות את הערוצים השמורים?
     Channel Index Effect: דפי ערוצים לא ייפתחו עוד במצב לא מקוון, ולוח הפקודות לא ימצא את הסרטונים של המינויים שלך עד שיישמרו שוב. המינויים שלך לא ישתנו.
+    Comment Pins: תגובות מוצמדות
+    Comment Pins Description: תגובות שהצמדת בסרטונים ובפוסטים.
   Subscription Settings:
     Advanced: מתקדם
     Pin Header While Scrolling: "הצמדת כותרת העמוד בזמן גלילה"
@@ -1980,6 +1993,8 @@ Settings:
     Continue in Browser: 'יש להמשיך בדפדפן. OpenTubeX ימשיך כשתסיימו.'
     Connected with Single Sign-On: 'מחובר עם כניסה אחידה'
     Delete Single Sign-On Account Hint: 'הדפדפן ייפתח כדי שתוכלו לאשר את המחיקה אצל ספק ההתחברות שלכם.'
+    Syncing search history: מסנכרן את היסטוריית החיפוש…
+    Syncing pinned comments: מסנכרן תגובות מוצמדות…
   Proxy Settings:
     IP Block Recovery Script Path: סקריפט שחזור מחסימת IP
     Running IP block recovery script: סקריפט ההתאוששות מחסימת IP פועל
@@ -1988,6 +2003,7 @@ Settings:
     Reloading video after IP block recovery: הסרטון נטען מחדש לאחר התאוששות מחסימת IP
     IP block recovery script finished, reloading video: סקריפט ההתאוששות מחסימת IP הסתיים, הסרטון נטען מחדש
     Failed to select IP block recovery script: בחירת סקריפט ההתאוששות מחסימת IP נכשלה
+    Proxy May Be Blocked: "ייתכן שהאתר חוסם את שרת המתווך שלך. נסו שרת מתווך אחר או כבו את שרת המתווך."
   SponsorBlock Settings:
     Excluded Channels:
       Excluded Channels: "ערוצים מוחרגים"
@@ -2055,7 +2071,7 @@ Settings:
   AiSList Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "הסתרת ערוצים שמפרסמים סרטוני AI באיכות ירודה"
-    Hide AI Slop Channels Tooltip: מסתיר ערוצים שמופיעים ברשימת החסימה AiSList המתוחזקת על ידי הקהילה (aisloplist.com) מתוצאות חיפוש, מהסרטונים החמים ומההמלצות, ומסמן סרטונים מערוצים שמופיעים ברשימת האזהרה שלה. המינויים אינם מושפעים. הרשימות מורדות מ־GitHub פעם ביום וחלות רק על תוצאות שנטענו באמצעות ה־API המקומי.
+    Hide AI Slop Channels Tooltip: מסתיר ערוצים שמופיעים ברשימת החסימה AiSList המתוחזקת על ידי הקהילה (aisloplist.com) מתוצאות חיפוש, מהסרטונים החמים ומההמלצות, ומסמן סרטונים מערוצים שמופיעים ברשימת האזהרה שלה. המינויים אינם מושפעים. הרשימות מורדות מ־GitHub פעם ביום.
     Downloading: הרשימות בהורדה…
     Failed to Download: לא ניתן היה להוריד את הרשימות
     Loaded Status: "ערוצים חסומים: {blocked} · ערוצים מסומנים: {warned} · עודכן: {date}"
@@ -3012,7 +3028,7 @@ Tooltips:
     Remember Tab Navigation History: היסטוריית הניווט קדימה ואחורה של כל כרטיסייה נשמרת ומשוחזרת בעת הפעלה מחדש של OpenTubeX.
     Yattee Server: עותק yattee-server שממנו OpenTubeX טוען סרטונים, ערוצים, רשימות נגינה ותוצאות חיפוש. שם המשתמש והסיסמה נשמרים במכשיר זה בלבד.
     Proxy Videos Through Yattee Server: מעביר את סטרימי הווידאו והשמע דרך השרת. מומלץ להשאיר אפשרות זו פעילה, אלא אם השרת חולק את חיבור האינטרנט שלך, כי YouTube מגיש סטרימים רק לכתובת שביקשה אותם. תמונות ממוזערות נטענות תמיד ישירות מ־YouTube.
-    Notifications: בחירה איך OpenTubeX יודיע לך על שידורים חיים, העלאות חדשות והורדות אוטומטיות. באפשרות מערכת ובתוך האפליקציה, ההתראות מופיעות בתוך OpenTubeX בזמן השימוש בו, ואחרת כהתראות מערכת, והפעמון שומר אותן. כבויות מסתיר גם את אפשרויות ההתראות.
+    Notifications: בחירה איך OpenTubeX יודיע לך על שידורים חיים, העלאות חדשות והורדות אוטומטיות. באפשרות מערכת ובתוך האפליקציה, ההתראות מופיעות בתוך OpenTubeX בזמן השימוש בו, ואחרת כהתראות מערכת, והפעמון שומר אותן. באפשרות רק בתוך האפליקציה, ההתראות מופיעות רק בתוך OpenTubeX, והפעמון שומר את אלה שפספסת. כבויות מסתיר גם את אפשרויות ההתראות.
     Ignore System Haptics Setting: רטט בלחיצה ארוכה ובמחוות גם כאשר משוב המגע כבוי בהגדרות Android.
     Share Menu Playlist: הפריט של רשימת הנגינה בתפריט השיתוף של המערכת שומר סרטונים ברשימת נגינה זו.
     Content Language: "השפה ש־YouTube משתמש בה לכותרות ולתיאורים מתורגמים, לתאריכים ולמספרים. ב־API המקומי בלבד."
@@ -3103,7 +3119,7 @@ Tooltips:
     Show Scheduled Live Streams / Premieres First: משאיר שידורים חיים והקרנות בכורה עתידיים בראש פיד המינויים. כשהאפשרות מושבתת, הם נשארים במיקום ההכרזה עד שיתחילו. לאחר ההשבתה, רעננו את פיד המינויים פעם אחת כדי לאחזר את תאריכי ההכרזה של פריטים מתוזמנים קיימים.
     Auto Refresh Interval: "התדירות שבה OpenTubeX מרעננת אוטומטית את פיד המינויים כשהיישום פתוח. ב-Android, מרווח שאינו אפס מרענן את הפיד גם כשהיישום סגור."
     Refresh Subscriptions While App Is Closed: "מרענן את הפידים ברקע. במחשב, OpenTubeX נשאר במגש המערכת עד ליציאה; ב־Android, המערכת קובעת מתי."
-    Notify About New Uploads: מציג התראות מערכת במכשיר זה עבור ערוצים שהפעלת את ההתראות שלהם בהגדרות המינוי שלהם. OpenTubeX בודק אם יש תוכן חדש בעת רענון המינויים, לכן יש לבחור מרווח ריענון אוטומטי. כדי לקבל התראות כשהיישום סגור, יש להפעיל גם ריענון כשהיישום סגור.
+    Notify About New Uploads: מציג התראות במכשיר זה עבור ערוצים שהפעלת את ההתראות שלהם בהגדרות המינוי שלהם. OpenTubeX בודק אם יש תוכן חדש בעת רענון המינויים, לכן יש לבחור מרווח ריענון אוטומטי. כדי לקבל התראות כשהיישום סגור, יש להפעיל גם ריענון כשהיישום סגור.
     RSS Feeds Auto Refresh Interval: באיזו תדירות OpenTubeX מרענן אוטומטית את פידי ה-RSS שלך כשהיישום פתוח.
     Faster Subscription Refresh: "בודק תחילה את הזנת ה־RSS של כל ערוץ וטוען סרטונים, Shorts ושידורים חיים רק מערוצים עם העלאות חדשות. רענונים אוטומטיים גם מדלגים על ערוצים שנטענו ב־10 הדקות האחרונות. בערוצים ללא העלאות חדשות, מספר הצפיות, סרטונים שהוסרו וכותרות ששונו מתעדכנים רק כל כמה שעות, והעלאות חדשות עשויות להופיע מאוחר יותר כשהזנת ה־RSS מפגרת. לא זמין עם ה־API של Invidious."
     Show Collaborations From Other Channels: "מציג גם סרטונים שערוצים שאתם רשומים אליהם יצרו יחד עם ערוץ אחר שהעלה אותם. YouTube מציג אותם רק בכרטיסיית דף הבית של הערוץ, ולכן רענון סרטונים בודק לכל היותר כמה ערוצים, וייתכן שחדשים יופיעו רק אחרי יום או יותר. נמצאים רק שיתופי הפעולה האחרונים שמוצגים שם, חלק מהערוצים לא מציגים אף אחד, ותאריכי הפרסום שלהם משוערים. לא זמין עם ה־API של Invidious."
@@ -3301,6 +3317,11 @@ Downloads:
   Subtitle Format: תבנית כתוביות
   Subtitle Languages: שפות כתוביות
   Subtitle Languages Help: 'בוררי שפה של yt-dlp, מופרדים בפסיקים, לדוגמה: en.*,de.*'
+  No Subtitles Available: אין כתוביות זמינות
+  Audio Track:
+    Original: '{language} (מקורי)'
+    Dubbed: '{language} (מדובב)'
+    Descriptive: '{language} (תיאור קולי)'
   Embed Cover Art: הטמעת התמונה הממוזערת כתמונת עטיפה
   Embed Metadata: הטמעת כותרת, מחבר, תיאור ופרקים
   Additional yt-dlp Arguments: ארגומנטים נוספים של yt-dlp
@@ -3624,6 +3645,17 @@ Yattee Server:
 Yattee Fallback Warning: בקשה זו עוקפת את שרת Yattee שהגדרת ומתחברת ישירות ל־YouTube, תוך חשיפת כתובת ה־IP שלך.
 Update With Package Manager: 'עדכון באמצעות {packageManager}:'
 Update Command Copied: 'פקודת העדכון הועתקה'
+App Update:
+  Update: עדכון
+  Downloading: העדכון בהורדה… {percent}%
+  Installing: העדכון מותקן. OpenTubeX נסגרת בזמן ש־Android מתקינה אותו.
+  Updated By App: '{app} שומרת על OpenTubeX מעודכנת.'
+  Open App: פתיחת {app}
+  Permission Denied: יש לאפשר ל־OpenTubeX להתקין אפליקציות לא מוכרות כדי להתקין את העדכון.
+  Not Enough Storage: אין מספיק נפח אחסון פנוי כדי להוריד את העדכון.
+  Download Failed: לא ניתן היה להוריד את העדכון.
+  Verification Failed: העדכון שהורד לא עבר אימות ולכן לא הותקן.
+  Install Failed: 'ל־Android לא הייתה אפשרות להתקין את העדכון: {error}'
 Intel Build on Apple Silicon: 'אתם משתמשים בגרסת Intel ב־Mac עם Apple silicon, ולכן היישום פועל לאט יותר. התקינו במקומה את גרסת Apple silicon.'
 Download for Apple Silicon: 'הורדה עבור Apple silicon'
 x64 Build on Windows on Arm: 'אתם משתמשים בגרסת x64 במחשב Windows עם מעבד Arm, ולכן היישום פועל לאט יותר. התקינו במקומה את גרסת Arm64.'
@@ -3745,6 +3777,7 @@ Text Translation:
   Translating, please wait: מתבצע תרגום, נא להמתין
   Translation failed: התרגום נכשל
   Downloading Language Model: "מתבצעת הורדה של מודל השפה מ־{source} ל־{target} ({size}) מ־{host}"
+  Downloading Language Models: "מתבצעת הורדה של מודלי השפה של {language} ({size}) מ־{host}"
   Language Not Available On Device: "אי אפשר לתרגם טקסט ב־{language} במכשיר הזה"
   Unknown Language: "שפת הטקסט הזה אינה ידועה"
   Already In Language: "ההודעה הזו כבר ב־{language}"

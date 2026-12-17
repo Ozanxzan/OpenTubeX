@@ -163,6 +163,9 @@ Stats:
   Hours: '{hours} t.'
   Hours and minutes: '{hours} t. {minutes} min.'
 Home Page:
+  Show in full on the overview: 'Vis helt i oversigten'
+  Show in full on the overview description: 'Viser hele feedet her i stedet for en række, uden en egen fane.'
+  Show in full on the overview only section description: 'Startsiden viser kun denne sektion, så den viser altid hele feedet.'
   Overview: Oversigt
   Keep disabled and hide this section: "Behold deaktiveret, og skjul denne sektion"
   Familiar description: "Foretræk videoer, du ikke har set, fra kanaler, du allerede kan lide."
@@ -197,7 +200,6 @@ Home Page:
   Matches interest: "Matcher din interesse for {topic}"
   Related discovery privacy: "Video-id’er sendes også for at finde relaterede videoer."
   Home: Startside
-  Description: Fortsæt, hvor du slap, og se den seneste aktivitet.
   Customize: Tilpas startsiden
   Done: Færdig
   Customize description: Vælg, hvilke sektioner der vises, og arranger dem i den ønskede rækkefølge.
@@ -226,11 +228,10 @@ Subscriptions:
   Channel Errors:
     Summary: "1 kanal kunne ikke opdateres. | {count} kanaler kunne ikke opdateres."
     Toast: "Nogle abonnerede kanaler kunne ikke opdateres. Klik for at se dem."
-    Retry Channel: "Prøv {channel} igen"
     Retry All: "Prøv alle igen"
     Show All: "Vis alle"
     Show Fewer: "Vis færre"
-    Hide Channel: "Skjul fejl fra {channel}"
+    Hide Errors: "Skjul fejl"
     Channel Hidden: "Fejl fra {channel} er skjult. Du kan vise dem igen i kanalens abonnementsindstillinger. Klik for at fortryde."
   Cache Load Error: Dine gemte abonnementsfeeds kunne ikke indlæses.
   '{channel} is live': "{channel} sender live"
@@ -299,6 +300,7 @@ Subscriptions:
     YouTube Channels Skipped: YouTube-kanaler blev sprunget over. Importér filen under Data og lager for at abonnere på dem.
     Feeds Exported: Dine RSS-feeds er blevet eksporteret.
     Search Feeds: Søg i feeds
+    Search Or Paste Feed: Søg, eller indsæt en feedadresse
     No Matching Feeds: Ingen feeds matcher din søgning.
     Feed Count: 1 feed | {count} feeds
     Selected Count: '{count} valgt | {count} valgt'
@@ -330,7 +332,7 @@ Subscriptions:
     Platform: Platform
     All Platforms: Alle platforme
     Followed Channels: Fulgte kanaler på andre platforme
-    Description: Følg kanaler på Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion og media.ccc.de for at se deres uploads under fanen Platforme i dine abonnementer. Find kanaler med søgningen, eller tilføj dem med adressen på deres side. Deres medier afspilles med yt-dlp.
+    Description: Følg kanaler på Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, Bilibili og media.ccc.de for at se deres uploads under fanen Platforme i dine abonnementer. Find kanaler med søgningen, eller tilføj dem med adressen på deres side. Deres medier afspilles med yt-dlp.
     Platform Description: Følg kanaler på {platform} for at se deres uploads under fanen Platforme i dine abonnementer. Find kanaler med søgningen, eller tilføj dem med adressen på deres side. Deres medier afspilles med yt-dlp.
     Add Channel: Tilføj kanal
     Search Or Paste Channel: Søg, eller indsæt en kanaladresse
@@ -387,6 +389,7 @@ User Playlists:
   Repair Description: Gendan manglende videooplysninger efter import af afspilningslister. Rækkefølgen i afspilningslisterne ændres ikke.
   Remove Unavailable Videos: "Fjern utilgængelige videoer"
   Remove Unavailable Videos Confirmation: "Vil du fjerne utilgængelige videoer? Fundet: {count}. Kunne ikke kontrollere: {uncertain}. Videoer, der ikke blev kontrolleret, vil blive bevaret."
+  No Unavailable Videos Found With Unchecked Videos: "Der blev ikke fundet nogen utilgængelige videoer. Kunne ikke kontrollere: {uncertain}."
   Add Missing Videos: "Tilføj manglende videoer fra den oprindelige afspilningsliste"
   Source Playlist: "Oprindelig afspilningsliste"
   Save Playlist: "Gem playliste"
@@ -708,6 +711,7 @@ Settings:
       After current tab in opened order: Efter den aktuelle fane i den rækkefølge, de åbnes
     Tab Close Focus:
       Last active tab: "Senest aktive fane"
+      Last active tab Description: 'Når du går gennem faner, du har åbnet fra én side, viser lukning af en fane den næste af dem, og lukning af den sidste fører dig tilbage til siden.'
       Next tab in tab order: "Næste fane i fanerækkefølgen"
       Previous tab in tab order: "Forrige fane i fanerækkefølgen"
       Tab Close Focus: Når den aktive fane er lukket
@@ -748,6 +752,12 @@ Settings:
       Language Models: "Downloadede sprogmodeller"
       No Language Models: "Ingen endnu"
       Delete Language Model: "Slet sprogmodellen fra {source} til {target}"
+      Download Language: "Download et sprog"
+      Download Language Description: "Downloader modellerne mellem et sprog og engelsk, så oversættelse af det ikke kræver en download senere. Oversættelser mellem to andre sprog går gennem engelsk."
+      Downloading Language: "Downloader {language}"
+      Keep Language Model Loaded: "Hold sprogmodellen fra {source} til {target} indlæst"
+      Keep Loaded Description: "Fastgjorte modeller indlæses, når appen starter, og bliver i hukommelsen, så deres oversættelser starter med det samme."
+      Language Download Failed: "Sprogmodellerne for {language} kunne ikke downloades"
     Avoid translation:
       Avoid translation: Foretræk uoversat videotekst
       Disabled: Slået fra
@@ -805,6 +815,7 @@ Settings:
     Notifications:
       Notifications: Notifikationer
       System and In-App: System og i appen
+      In-App Only: Kun i appen
       System Only: Kun system
       Off: Fra
     Auto Load Next Page:
@@ -1554,6 +1565,8 @@ Settings:
     Clear Channel Index: Ryd gemte kanaler
     Clear Channel Index Confirmation: Ryd de gemte kanaler?
     Channel Index Effect: Kanalsider kan ikke længere åbnes offline, og kommandopaletten finder ikke videoerne fra dine abonnementer, før de er gemt igen. Dine abonnementer ændres ikke.
+    Comment Pins: Fastgjorte kommentarer
+    Comment Pins Description: Kommentarer, du har fastgjort på videoer og opslag.
   Subscription Settings:
     Advanced: Avanceret
     Pin Header While Scrolling: "Fastgør sidehovedet under rulning"
@@ -1996,6 +2009,8 @@ Settings:
     Continue in Browser: 'Fortsæt i din browser. OpenTubeX fortsætter, når du er færdig.'
     Connected with Single Sign-On: 'Forbundet med single sign-on'
     Delete Single Sign-On Account Hint: 'Din browser åbnes, så du kan bekræfte sletningen hos din login-udbyder.'
+    Syncing search history: Synkroniserer søgehistorik…
+    Syncing pinned comments: Synkroniserer fastgjorte kommentarer…
   Proxy Settings:
     Proxy Username: Proxybrugernavn
     Proxy Password: Proxyadgangskode
@@ -2006,6 +2021,7 @@ Settings:
     Reloading video after IP block recovery: Genindlæser video efter genoprettelse fra IP-blokering
     IP block recovery script finished, reloading video: Scriptet til genoprettelse efter IP-blokering er færdigt, genindlæser video
     Failed to select IP block recovery script: Scriptet til genoprettelse efter IP-blokering kunne ikke vælges
+    Proxy May Be Blocked: "Siden blokerer muligvis din proxy. Prøv en anden proxyserver, eller slå proxyen fra."
   SponsorBlock Settings:
     Excluded Channels:
       Excluded Channels: "Undtagne kanaler"
@@ -2074,7 +2090,7 @@ Settings:
   AiSList Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Skjul kanaler, der lægger AI-videoer af lav kvalitet op"
-    Hide AI Slop Channels Tooltip: Skjuler kanaler på den fællesskabsvedligeholdte AiSList-blokeringsliste (aisloplist.com) i søgeresultater, Hot lige nu og anbefalinger og markerer videoer fra kanaler på dens advarselsliste. Abonnementer påvirkes ikke. Listerne downloades fra GitHub én gang om dagen og gælder kun for resultater, der er indlæst med den lokale API.
+    Hide AI Slop Channels Tooltip: Skjuler kanaler på den fællesskabsvedligeholdte AiSList-blokeringsliste (aisloplist.com) i søgeresultater, Hot lige nu og anbefalinger og markerer videoer fra kanaler på dens advarselsliste. Abonnementer påvirkes ikke. Listerne downloades fra GitHub én gang om dagen.
     Downloading: Downloader listerne…
     Failed to Download: Listerne kunne ikke downloades
     Loaded Status: "Blokerede kanaler: {blocked} · Markerede kanaler: {warned} · Opdateret: {date}"
@@ -3042,7 +3058,7 @@ Tooltips:
     Remember Tab Navigation History: Hver fanes navigationshistorik frem og tilbage gemmes og gendannes, når OpenTubeX genstartes.
     Yattee Server: Den yattee-server-instans, som OpenTubeX henter videoer, kanaler, playlister og søgeresultater fra. Brugernavn og adgangskode gemmes kun på denne enhed.
     Proxy Videos Through Yattee Server: Videresender video- og lydstreams gennem serveren. Lad den være slået til, medmindre serveren deler din internetforbindelse, da YouTube kun leverer streams til den adresse, der anmodede om dem. Miniaturebilleder indlæses altid direkte fra YouTube.
-    Notifications: Vælg, hvordan OpenTubeX giver dig besked om livestreams, nye uploads og automatiske downloads. Med System og i appen vises notifikationer i OpenTubeX, mens du bruger det, og ellers som systemnotifikationer, og klokken gemmer dem. Fra skjuler også notifikationsindstillingerne.
+    Notifications: Vælg, hvordan OpenTubeX giver dig besked om livestreams, nye uploads og automatiske downloads. Med System og i appen vises notifikationer i OpenTubeX, mens du bruger det, og ellers som systemnotifikationer, og klokken gemmer dem. Med Kun i appen vises de kun i OpenTubeX, og klokken gemmer dem, du er gået glip af. Fra skjuler også notifikationsindstillingerne.
     Ignore System Haptics Setting: Vibrer ved lange tryk og bevægelser, selv når berøringsfeedback er slået fra i Androids indstillinger.
     Share Menu Playlist: Playliste-punktet i systemets delingsmenu gemmer videoer på denne playliste.
     Content Language: "Det sprog, YouTube bruger til oversatte titler og beskrivelser, datoer og antal. Kun lokal API."
@@ -3134,7 +3150,7 @@ Tooltips:
     Show Scheduled Live Streams / Premieres First: Beholder kommende livestreams og premierer øverst i abonnementsfeedet. Når funktionen er slået fra, bliver de på deres annoncerede placering, indtil de starter. Opdater abonnementsfeedet én gang efter deaktivering for at hente annonceringsdatoer for eksisterende planlagte elementer.
     Auto Refresh Interval: "Hvor ofte OpenTubeX automatisk opdaterer dit abonnementsfeed, mens appen er åben. På Android opdaterer et interval over nul også feedet, mens appen er lukket."
     Refresh Subscriptions While App Is Closed: "Opdaterer feeds i baggrunden. På computeren forbliver OpenTubeX i systembakken, indtil du afslutter; på Android bestemmer systemet hvornår."
-    Notify About New Uploads: Viser systemmeddelelser på denne enhed for kanaler, hvor du har slået meddelelser til i deres abonnementsindstillinger. OpenTubeX søger efter nyt indhold, når abonnementer opdateres, så vælg et interval for automatisk opdatering. Hvis du vil have besked, mens appen er lukket, skal du også aktivere opdatering, mens appen er lukket.
+    Notify About New Uploads: Viser meddelelser på denne enhed for kanaler, hvor du har slået meddelelser til i deres abonnementsindstillinger. OpenTubeX søger efter nyt indhold, når abonnementer opdateres, så vælg et interval for automatisk opdatering. Hvis du vil have besked, mens appen er lukket, skal du også aktivere opdatering, mens appen er lukket.
     RSS Feeds Auto Refresh Interval: Hvor ofte OpenTubeX automatisk opdaterer dine RSS-feeds, mens appen er åben.
     Faster Subscription Refresh: "Tjekker først hver kanals RSS-feed og indlæser kun videoer, Shorts og livestreams fra kanaler med nye uploads. Automatiske opdateringer springer også kanaler over, der er indlæst inden for de sidste 10 minutter. For kanaler uden nye uploads opdateres visningstal, fjernede videoer og ændrede titler kun med nogle timers mellemrum, og nye uploads kan dukke op senere, når RSS-feedet halter bagefter. Ikke tilgængelig med Invidious API."
     Show Collaborations From Other Channels: "Viser også videoer, som kanaler, du abonnerer på, har lavet sammen med en anden kanal, der har uploadet dem. YouTube viser dem kun på en kanals Hjem-fane, så en opdatering af videoer tjekker højst nogle få kanaler, og nye kan tage en dag eller mere om at dukke op. Kun de nyeste samarbejder, der vises der, findes, nogle kanaler viser ingen, og deres udgivelsesdatoer er omtrentlige. Ikke tilgængelig med Invidious-API'et."
@@ -3334,6 +3350,11 @@ Downloads:
   Subtitle Format: Undertekstformat
   Subtitle Languages: Undertekstsprog
   Subtitle Languages Help: 'Kommaseparerede sprogvælgere til yt-dlp, f.eks.: en.*,de.*'
+  No Subtitles Available: Ingen undertekster tilgængelige
+  Audio Track:
+    Original: '{language} (original)'
+    Dubbed: '{language} (eftersynkroniseret)'
+    Descriptive: '{language} (synstolkning)'
   Embed Cover Art: Integrer miniaturebillede som omslag
   Embed Metadata: Integrer titel, forfatter, beskrivelse og kapitler
   Additional yt-dlp Arguments: Yderligere argumenter til yt-dlp
@@ -3657,6 +3678,17 @@ Yattee Server:
 Yattee Fallback Warning: Denne anmodning omgår din konfigurerede Yattee-server og opretter forbindelse direkte til YouTube, hvilket afslører din IP-adresse.
 Update With Package Manager: 'Opdater med {packageManager}:'
 Update Command Copied: 'Opdateringskommando kopieret'
+App Update:
+  Update: Opdater
+  Downloading: Downloader opdateringen… {percent} %
+  Installing: Installerer opdateringen. OpenTubeX lukkes, mens Android installerer den.
+  Updated By App: '{app} holder OpenTubeX opdateret.'
+  Open App: Åbn {app}
+  Permission Denied: Tillad OpenTubeX at installere ukendte apps for at installere opdateringen.
+  Not Enough Storage: Der er ikke nok ledig lagerplads til at downloade opdateringen.
+  Download Failed: Opdateringen kunne ikke downloades.
+  Verification Failed: Den downloadede opdatering bestod ikke kontrollen og blev derfor ikke installeret.
+  Install Failed: 'Android kunne ikke installere opdateringen: {error}'
 Intel Build on Apple Silicon: 'Du bruger Intel-versionen på en Mac med Apple silicon, så appen kører langsommere. Installer Apple silicon-versionen i stedet.'
 Download for Apple Silicon: 'Download til Apple silicon'
 x64 Build on Windows on Arm: 'Du bruger x64-versionen på en Windows-pc med en Arm-processor, så appen kører langsommere. Installer Arm64-versionen i stedet.'
@@ -3778,6 +3810,7 @@ Text Translation:
   Translating, please wait: Oversætter. Vent venligst
   Translation failed: Oversættelsen mislykkedes
   Downloading Language Model: "Downloader sprogmodellen fra {source} til {target} ({size}) fra {host}"
+  Downloading Language Models: "Downloader sprogmodellerne for {language} ({size}) fra {host}"
   Language Not Available On Device: "Tekst på {language} kan ikke oversættes på denne enhed"
   Unknown Language: "Sproget i denne tekst er ukendt"
   Already In Language: "Denne besked er allerede på {language}"

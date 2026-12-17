@@ -161,6 +161,9 @@ Stats:
   Hours: '{hours} h'
   Hours and minutes: '{hours} h {minutes} min'
 Home Page:
+  Show in full on the overview: 'Afișează integral în prezentarea generală'
+  Show in full on the overview description: 'Afișează aici tot fluxul în loc de un rând, fără o filă proprie.'
+  Show in full on the overview only section description: 'Pagina principală afișează doar această secțiune, așa că afișează mereu tot fluxul.'
   Overview: Prezentare generală
   Keep disabled and hide this section: "Păstrează dezactivat și ascunde această secțiune"
   Familiar description: "Preferă videoclipuri nevizionate de la canale care îți plac deja."
@@ -195,7 +198,6 @@ Home Page:
   Matches interest: "Corespunde interesului tău pentru {topic}"
   Related discovery privacy: "Identificatorii videoclipurilor sunt trimiși și pentru a găsi videoclipuri similare."
   Home: Acasă
-  Description: Continuă de unde ai rămas și vezi activitatea recentă.
   Customize: Personalizează pagina principală
   Done: Gata
   Customize description: Alege secțiunile afișate și aranjează-le în ordinea dorită.
@@ -224,11 +226,10 @@ Subscriptions:
   Channel Errors:
     Summary: "1 canal nu a putut fi reîmprospătat. | {count} canale nu au putut fi reîmprospătate. | {count} de canale nu au putut fi reîmprospătate."
     Toast: "Unele canale la care v-ați abonat nu au putut fi reîmprospătate. Faceți clic pentru a le vedea."
-    Retry Channel: "Reîncearcă {channel}"
     Retry All: "Reîncearcă toate"
     Show All: "Afișează tot"
     Show Fewer: "Afișează mai puțin"
-    Hide Channel: "Ascunde erorile de la {channel}"
+    Hide Errors: "Ascunde erorile"
     Channel Hidden: "Erorile de la {channel} sunt ascunse. Le poți afișa din nou în setările de abonare ale canalului. Fă clic pentru a anula."
   Cache Load Error: Fluxurile de abonamente salvate nu au putut fi încărcate.
   '{channel} is live': "{channel} transmite live"
@@ -295,6 +296,7 @@ Subscriptions:
     YouTube Channels Skipped: Canalele YouTube au fost omise. Pentru a te abona la ele, importă fișierul în Date și spațiu de stocare.
     Feeds Exported: Fluxurile tale RSS au fost exportate.
     Search Feeds: Caută fluxuri
+    Search Or Paste Feed: Căutați sau lipiți adresa unui flux
     No Matching Feeds: Niciun flux nu corespunde căutării tale.
     Feed Count: 1 flux | {count} fluxuri | {count} de fluxuri
     Selected Count: '{count} selectat | {count} selectate | {count} de selectate'
@@ -326,7 +328,7 @@ Subscriptions:
     Platform: Platformă
     All Platforms: Toate platformele
     Followed Channels: Canale urmărite pe alte platforme
-    Description: Urmărește canale de pe Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion și media.ccc.de pentru a vedea ce încarcă în fila Platforme a abonamentelor tale. Găsește canale prin căutare sau adaugă-le după adresa paginii lor. Conținutul lor este redat cu yt-dlp.
+    Description: Urmărește canale de pe Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, Bilibili și media.ccc.de pentru a vedea ce încarcă în fila Platforme a abonamentelor tale. Găsește canale prin căutare sau adaugă-le după adresa paginii lor. Conținutul lor este redat cu yt-dlp.
     Platform Description: Urmărește canale de pe {platform} pentru a vedea ce încarcă în fila Platforme a abonamentelor tale. Găsește canale prin căutare sau adaugă-le după adresa paginii lor. Conținutul lor este redat cu yt-dlp.
     Add Channel: Adaugă canal
     Search Or Paste Channel: Căutați sau lipiți adresa unui canal
@@ -386,6 +388,7 @@ User Playlists:
   Repair Description: Restabilește detaliile video lipsă după importarea listelor de redare. Ordinea listelor de redare rămâne neschimbată.
   Remove Unavailable Videos: "Eliminați videoclipurile indisponibile"
   Remove Unavailable Videos Confirmation: "Eliminați videoclipurile indisponibile? Găsite: {count}. Nu s-a putut verifica: {uncertain}. Videoclipurile neverificate vor fi păstrate."
+  No Unavailable Videos Found With Unchecked Videos: "Nu s-au găsit videoclipuri indisponibile. Nu s-a putut verifica: {uncertain}."
   Add Missing Videos: "Adaugă videoclipurile lipsă din lista de redare sursă"
   Source Playlist: "Lista de redare sursă"
   Save Playlist: "Salvează lista de redare"
@@ -697,6 +700,7 @@ Settings:
       After current tab in opened order: După fila curentă, în ordinea deschiderii
     Tab Close Focus:
       Last active tab: "Ultima filă activă"
+      Last active tab Description: 'Când parcurgi filele deschise dintr-o pagină, închiderea uneia o afișează pe următoarea dintre ele, iar închiderea ultimei te readuce la acea pagină.'
       Next tab in tab order: "Fila următoare în ordinea filelor"
       Previous tab in tab order: "Fila anterioară în ordinea filelor"
       Tab Close Focus: După închiderea filei active
@@ -737,6 +741,12 @@ Settings:
       Language Models: "Modele lingvistice descărcate"
       No Language Models: "Niciunul încă"
       Delete Language Model: "Șterge modelul lingvistic din {source} în {target}"
+      Download Language: "Descarcă o limbă"
+      Download Language Description: "Descarcă modelele dintre o limbă și engleză, ca traducerea ei să nu mai necesite descărcări ulterior. Traducerile dintre alte două limbi trec prin engleză."
+      Downloading Language: "Se descarcă: {language}"
+      Keep Language Model Loaded: "Păstrează încărcat modelul lingvistic din {source} în {target}"
+      Keep Loaded Description: "Modelele fixate se încarcă la pornirea aplicației și rămân în memorie, astfel încât traducerile lor încep imediat."
+      Language Download Failed: "Nu s-au putut descărca modelele lingvistice pentru: {language}"
     Avoid translation:
       Avoid translation: Preferă textul netradus al videoclipurilor
       Disabled: Dezactivată
@@ -794,6 +804,7 @@ Settings:
     Notifications:
       Notifications: Notificări
       System and In-App: Sistem și în aplicație
+      In-App Only: Doar în aplicație
       System Only: Doar sistem
       Off: Dezactivate
     Auto Load Next Page:
@@ -1530,6 +1541,8 @@ Settings:
     Clear Channel Index: Ștergeți canalele salvate
     Clear Channel Index Confirmation: Ștergeți canalele salvate?
     Channel Index Effect: Paginile canalelor nu se vor mai putea deschide offline, iar paleta de comenzi nu va găsi videoclipurile abonamentelor până când nu vor fi salvate din nou. Abonamentele dvs. nu vor fi modificate.
+    Comment Pins: Comentarii fixate
+    Comment Pins Description: Comentariile pe care le-ai fixat la videoclipuri și postări.
   Subscription Settings:
     Advanced: Avansat
     Pin Header While Scrolling: "Fixează antetul paginii la derulare"
@@ -1952,6 +1965,8 @@ Settings:
     Continue in Browser: 'Continuă în browser. OpenTubeX va continua după ce termini.'
     Connected with Single Sign-On: 'Conectat cu autentificare unică'
     Delete Single Sign-On Account Hint: 'Browserul se deschide ca să poți confirma ștergerea la furnizorul tău de autentificare.'
+    Syncing search history: Se sincronizează istoricul căutărilor…
+    Syncing pinned comments: Se sincronizează comentariile fixate…
   Proxy Settings:
     Proxy Username: Nume de utilizator pentru proxy
     Proxy Password: Parolă pentru proxy
@@ -1962,6 +1977,7 @@ Settings:
     Reloading video after IP block recovery: Se reîncarcă videoclipul după recuperarea în urma blocării IP-ului
     IP block recovery script finished, reloading video: Scriptul de recuperare după blocarea IP-ului s-a încheiat, se reîncarcă videoclipul
     Failed to select IP block recovery script: Scriptul de recuperare după blocarea IP-ului nu a putut fi selectat
+    Proxy May Be Blocked: "Este posibil ca site-ul să vă blocheze proxy-ul. Încercați alt server proxy sau dezactivați proxy-ul."
   SponsorBlock Settings:
     Enable SponsorBlock Submission: Activează trimiterea către SponsorBlock
     SponsorBlock Private User ID (optional): ID privat de utilizator (opțional)
@@ -2021,7 +2037,7 @@ Settings:
   AiSList Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Ascunde canalele care publică videoclipuri IA făcute fără efort"
-    Hide AI Slop Channels Tooltip: Ascunde canalele de pe lista de blocare AiSList întreținută de comunitate (aisloplist.com) din rezultatele căutării, tendințe și recomandări și etichetează videoclipurile canalelor de pe lista sa de avertizare. Abonamentele nu sunt afectate. Listele sunt descărcate de pe GitHub o dată pe zi și se aplică doar rezultatelor încărcate cu API-ul local.
+    Hide AI Slop Channels Tooltip: Ascunde canalele de pe lista de blocare AiSList întreținută de comunitate (aisloplist.com) din rezultatele căutării, tendințe și recomandări și etichetează videoclipurile canalelor de pe lista sa de avertizare. Abonamentele nu sunt afectate. Listele sunt descărcate de pe GitHub o dată pe zi.
     Downloading: Se descarcă listele…
     Failed to Download: Listele nu au putut fi descărcate
     Loaded Status: "Canale blocate: {blocked} · Canale semnalate: {warned} · Actualizat: {date}"
@@ -2959,7 +2975,7 @@ Tooltips:
     Remember Tab Navigation History: Istoricul navigării înapoi și înainte al fiecărei file este salvat și restaurat la repornirea OpenTubeX.
     Yattee Server: Instanța yattee-server din care OpenTubeX încarcă videoclipuri, canale, liste de redare și rezultate ale căutării. Numele de utilizator și parola sunt stocate doar pe acest dispozitiv.
     Proxy Videos Through Yattee Server: Transmite fluxurile video și audio prin server. Lăsați opțiunea activată, cu excepția cazului în care serverul folosește aceeași conexiune la internet ca dvs., deoarece YouTube livrează fluxurile doar adresei care le-a solicitat. Miniaturile se încarcă întotdeauna direct de pe YouTube.
-    Notifications: Alege cum te anunță OpenTubeX despre transmisiunile live, încărcările noi și descărcările automate. Cu Sistem și în aplicație, notificările apar în OpenTubeX cât timp îl folosești, iar altfel ca notificări de sistem, iar clopoțelul le păstrează. Dezactivate ascunde și opțiunile de notificare.
+    Notifications: Alege cum te anunță OpenTubeX despre transmisiunile live, încărcările noi și descărcările automate. Cu Sistem și în aplicație, notificările apar în OpenTubeX cât timp îl folosești, iar altfel ca notificări de sistem, iar clopoțelul le păstrează. Cu Doar în aplicație, apar doar în OpenTubeX, iar clopoțelul le păstrează pe cele pe care le-ai ratat. Dezactivate ascunde și opțiunile de notificare.
     Ignore System Haptics Setting: Vibrează la apăsări lungi și gesturi chiar și când feedbackul la atingere este dezactivat în setările Android.
     Share Menu Playlist: Opțiunea de listă de redare din meniul de distribuire al sistemului salvează videoclipurile în această listă.
     Content Language: "Limba pe care YouTube o folosește pentru titlurile și descrierile traduse, date și numere. Doar API-ul local."
@@ -3050,7 +3066,7 @@ Tooltips:
     Show Scheduled Live Streams / Premieres First: Păstrează viitoarele transmisiuni în direct și premiere în partea de sus a fluxului de abonamente. Când opțiunea este dezactivată, acestea rămân la poziția anunțului până când încep. Reîmprospătați o dată fluxul de abonamente după dezactivare pentru a prelua datele anunțurilor înregistrărilor programate existente.
     Auto Refresh Interval: "Frecvența cu care OpenTubeX reîmprospătează automat fluxul de abonamente cât timp aplicația este deschisă. Pe Android, un interval diferit de zero actualizează fluxul și când aplicația este închisă."
     Refresh Subscriptions While App Is Closed: "Actualizează fluxurile în fundal. Pe desktop, OpenTubeX rămâne în zona de notificare până când ieșiți; pe Android, sistemul decide când."
-    Notify About New Uploads: Afișează notificări de sistem pe acest dispozitiv pentru canalele ale căror notificări le-ați activat în setările lor de abonament. OpenTubeX caută conținut nou când abonamentele se reîmprospătează, așa că alegeți un interval de reîmprospătare automată. Pentru a primi notificări când aplicația este închisă, activați și reîmprospătarea când aplicația este închisă.
+    Notify About New Uploads: Afișează notificări pe acest dispozitiv pentru canalele ale căror notificări le-ați activat în setările lor de abonament. OpenTubeX caută conținut nou când abonamentele se reîmprospătează, așa că alegeți un interval de reîmprospătare automată. Pentru a primi notificări când aplicația este închisă, activați și reîmprospătarea când aplicația este închisă.
     RSS Feeds Auto Refresh Interval: Cât de des reîmprospătează OpenTubeX automat fluxurile RSS cât timp aplicația este deschisă.
     Faster Subscription Refresh: "Verifică mai întâi fluxul RSS al fiecărui canal și încarcă videoclipurile, Shorts și transmisiunile live doar de la canalele cu încărcări noi. Reîmprospătările automate omit și canalele încărcate în ultimele 10 minute. Pentru canalele fără încărcări noi, numărul de vizionări, videoclipurile eliminate și titlurile modificate se actualizează doar la câteva ore, iar încărcările noi pot apărea mai târziu când fluxul RSS rămâne în urmă. Indisponibil cu API-ul Invidious."
     Show Collaborations From Other Channels: "Afișează și videoclipurile pe care canalele la care ești abonat le-au făcut împreună cu un alt canal care le-a încărcat. YouTube le afișează doar în fila Pagina principală a unui canal, așa că o reîmprospătare a videoclipurilor verifică cel mult câteva canale, iar cele noi pot apărea abia după o zi sau mai mult. Sunt găsite doar cele mai noi colaborări afișate acolo, unele canale nu afișează niciuna, iar datele lor de publicare sunt aproximative. Indisponibil cu API-ul Invidious."
@@ -3244,6 +3260,11 @@ Downloads:
   Subtitle Format: Formatul subtitrărilor
   Subtitle Languages: Limbile subtitrărilor
   Subtitle Languages Help: 'Selectoare de limbă yt-dlp separate prin virgule, de exemplu: en.*,de.*'
+  No Subtitles Available: Nu există subtitrări disponibile
+  Audio Track:
+    Original: '{language} (original)'
+    Dubbed: '{language} (dublat)'
+    Descriptive: '{language} (audiodescriere)'
   Embed Cover Art: Încorporează miniatura drept copertă
   Embed Metadata: Încorporează titlul, autorul, descrierea și capitolele
   Additional yt-dlp Arguments: Argumente yt-dlp suplimentare
@@ -3565,6 +3586,17 @@ Yattee Server:
 Yattee Fallback Warning: Această cerere ocolește serverul Yattee configurat și se conectează direct la YouTube, expunându-vă adresa IP.
 Update With Package Manager: 'Actualizează cu {packageManager}:'
 Update Command Copied: 'Comanda de actualizare a fost copiată'
+App Update:
+  Update: Actualizează
+  Downloading: Se descarcă actualizarea… {percent}%
+  Installing: Se instalează actualizarea. OpenTubeX se închide cât timp Android o instalează.
+  Updated By App: '{app} menține OpenTubeX actualizat.'
+  Open App: Deschide {app}
+  Permission Denied: Permite-i lui OpenTubeX să instaleze aplicații necunoscute pentru a instala actualizarea.
+  Not Enough Storage: Nu există suficient spațiu liber pentru a descărca actualizarea.
+  Download Failed: Actualizarea nu a putut fi descărcată.
+  Verification Failed: Actualizarea descărcată nu a trecut verificarea, așa că nu a fost instalată.
+  Install Failed: 'Android nu a putut instala actualizarea: {error}'
 Intel Build on Apple Silicon: 'Folosești versiunea pentru Intel pe un Mac cu Apple silicon, așa că aplicația rulează mai lent. Instalează în schimb versiunea pentru Apple silicon.'
 Download for Apple Silicon: 'Descarcă pentru Apple silicon'
 x64 Build on Windows on Arm: 'Folosești versiunea x64 pe un PC cu Windows și procesor Arm, așa că aplicația rulează mai lent. Instalează în schimb versiunea Arm64.'
@@ -3686,6 +3718,7 @@ Text Translation:
   Translating, please wait: Se traduce, așteptați
   Translation failed: Traducerea a eșuat
   Downloading Language Model: "Se descarcă modelul lingvistic din {source} în {target} ({size}) de pe {host}"
+  Downloading Language Models: "Se descarcă modelele lingvistice pentru {language} ({size}) de pe {host}"
   Language Not Available On Device: "Limba {language} nu poate fi tradusă pe acest dispozitiv"
   Unknown Language: "Limba acestui text este necunoscută"
   Already In Language: "Acest mesaj este deja în limba {language}"

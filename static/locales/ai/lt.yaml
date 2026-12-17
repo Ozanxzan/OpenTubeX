@@ -191,6 +191,9 @@ Stats:
   Hours: '{hours} val.'
   Hours and minutes: '{hours} val. {minutes} min.'
 Home Page:
+  Show in full on the overview: 'Rodyti visą apžvalgoje'
+  Show in full on the overview description: 'Čia rodo visą srautą vietoj vienos eilutės, be atskiro skirtuko.'
+  Show in full on the overview only section description: 'Pradžios puslapyje rodoma tik ši skiltis, todėl visada rodomas visas srautas.'
   Overview: Apžvalga
   Keep disabled and hide this section: "Palikti išjungtą ir slėpti šią skiltį"
   Familiar description: "Teikti pirmenybę nežiūrėtiems vaizdo įrašams iš jau mėgstamų kanalų."
@@ -225,7 +228,6 @@ Home Page:
   Matches interest: "Atitinka jūsų susidomėjimą tema {topic}"
   Related discovery privacy: "Susijusiems vaizdo įrašams rasti taip pat siunčiami vaizdo įrašų identifikatoriai."
   Home: Pradžia
-  Description: Tęskite nuo ten, kur baigėte, ir peržiūrėkite naujausią veiklą.
   Customize: Tinkinti pradžios puslapį
   Done: Baigta
   Customize description: Pasirinkite, kuriuos skyrius rodyti, ir išdėstykite juos norima tvarka.
@@ -254,11 +256,10 @@ Subscriptions:
   Channel Errors:
     Summary: "Nepavyko atnaujinti {count} kanalo. | Nepavyko atnaujinti {count} kanalų. | Nepavyko atnaujinti {count} kanalų."
     Toast: "Nepavyko atnaujinti kai kurių prenumeruojamų kanalų. Spustelėkite, kad juos peržiūrėtumėte."
-    Retry Channel: "Bandyti dar kartą: {channel}"
     Retry All: "Bandyti dar kartą visus"
     Show All: "Rodyti visus"
     Show Fewer: "Rodyti mažiau"
-    Hide Channel: "Slėpti kanalo {channel} klaidas"
+    Hide Errors: "Slėpti klaidas"
     Channel Hidden: "Kanalo {channel} klaidos paslėptos. Jas vėl galite rodyti kanalo prenumeratos nustatymuose. Spustelėkite, kad atšauktumėte."
   Cache Load Error: Nepavyko įkelti išsaugotų prenumeratų sklaidos kanalų.
   '{channel} is live': "{channel} transliuoja tiesiogiai"
@@ -330,6 +331,7 @@ Subscriptions:
     YouTube Channels Skipped: „YouTube“ kanalai praleisti. Norėdami juos prenumeruoti, importuokite failą skiltyje „Duomenys ir saugykla“.
     Feeds Exported: Jūsų RSS kanalai eksportuoti.
     Search Feeds: Ieškoti kanalų
+    Search Or Paste Feed: Ieškokite arba įklijuokite sklaidos kanalo adresą
     No Matching Feeds: Nė vienas kanalas neatitinka jūsų paieškos.
     Feed Count: '{count} kanalas | {count} kanalai | {count} kanalų'
     Selected Count: Pasirinktas {count} | Pasirinkti {count} | Pasirinkta {count}
@@ -361,7 +363,7 @@ Subscriptions:
     Platform: Platforma
     All Platforms: Visos platformos
     Followed Channels: Sekami kanalai kitose platformose
-    Description: Sekite kanalus Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion ir media.ccc.de platformose, kad jų įkeltą turinį matytumėte savo prenumeratų skirtuke „Platformos“. Raskite kanalus paieška arba pridėkite juos pagal jų puslapio adresą. Jų medija atkuriama naudojant yt-dlp.
+    Description: Sekite kanalus Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, Bilibili ir media.ccc.de platformose, kad jų įkeltą turinį matytumėte savo prenumeratų skirtuke „Platformos“. Raskite kanalus paieška arba pridėkite juos pagal jų puslapio adresą. Jų medija atkuriama naudojant yt-dlp.
     Platform Description: Sekite kanalus {platform} platformoje, kad jų įkeltą turinį matytumėte savo prenumeratų skirtuke „Platformos“. Raskite kanalus paieška arba pridėkite juos pagal jų puslapio adresą. Jų medija atkuriama naudojant yt-dlp.
     Add Channel: Pridėti kanalą
     Search Or Paste Channel: Ieškokite arba įklijuokite kanalo adresą
@@ -420,6 +422,7 @@ User Playlists:
   Repair Description: Atkurkite trūkstamus vaizdo įrašų duomenis importavę grojaraščius. Grojaraščių tvarka nesikeičia.
   Remove Unavailable Videos: "Pašalinti nepasiekiamus vaizdo įrašus"
   Remove Unavailable Videos Confirmation: "Pašalinti nepasiekiamus vaizdo įrašus? Rasta: {count}. Nepavyko patikrinti: {uncertain}. Nepatikrinti vaizdo įrašai bus išsaugoti."
+  No Unavailable Videos Found With Unchecked Videos: "Nepasiekiamų vaizdo įrašų nerasta. Nepavyko patikrinti: {uncertain}."
   Add Missing Videos: "Pridėti trūkstamus vaizdo įrašus iš šaltinio grojaraščio"
   Source Playlist: "Šaltinio grojaraštis"
   Save Playlist: "Išsaugoti grojaraštį"
@@ -817,6 +820,7 @@ Settings:
       After current tab in opened order: Po dabartinio skirtuko, atidarymo eilės tvarka
     Tab Close Focus:
       Last active tab: "Paskutinis aktyvus skirtukas"
+      Last active tab Description: 'Kai peržiūrite iš vieno puslapio atidarytas korteles, uždarius vieną parodoma kita iš jų, o uždarius paskutinę grįžtama į tą puslapį.'
       Next tab in tab order: "Kitas skirtukas skirtukų eilėje"
       Previous tab in tab order: "Ankstesnis skirtukas skirtukų eilėje"
       Tab Close Focus: Užvėrus aktyvų skirtuką
@@ -857,6 +861,12 @@ Settings:
       Language Models: "Atsisiųsti kalbos modeliai"
       No Language Models: "Kol kas nėra"
       Delete Language Model: "Ištrinti kalbos modelį {source} → {target}"
+      Download Language: "Atsisiųsti kalbą"
+      Download Language Description: "Atsisiunčia modelius tarp kalbos ir anglų kalbos, kad vėliau ją verčiant nereikėtų nieko atsisiųsti. Vertimai tarp dviejų kitų kalbų eina per anglų kalbą."
+      Downloading Language: "Atsisiunčiama: {language}"
+      Keep Language Model Loaded: "Laikyti kalbos modelį {source} → {target} įkeltą"
+      Keep Loaded Description: "Prisegti modeliai įkeliami paleidžiant programėlę ir lieka atmintyje, todėl jų vertimai prasideda iškart."
+      Language Download Failed: "Nepavyko atsisiųsti kalbos modelių: {language}"
     Avoid translation:
       Avoid translation: Teikti pirmenybę neverstam vaizdo įrašo tekstui
       Disabled: Išjungta
@@ -917,6 +927,7 @@ Settings:
     Notifications:
       Notifications: Pranešimai
       System and In-App: Sistemos ir programoje
+      In-App Only: Tik programoje
       System Only: Tik sistemos
       Off: Išjungta
     Auto Load Comments:
@@ -1745,6 +1756,8 @@ Settings:
     Clear Channel Index: Išvalyti išsaugotus kanalus
     Clear Channel Index Confirmation: Išvalyti išsaugotus kanalus?
     Channel Index Effect: Kanalų puslapių nebebus galima atidaryti neprisijungus, o komandų paletė neras jūsų prenumeratų vaizdo įrašų, kol jie nebus išsaugoti iš naujo. Jūsų prenumeratos nebus pakeistos.
+    Comment Pins: Prisegti komentarai
+    Comment Pins Description: Komentarai, kuriuos prisegėte prie vaizdo įrašų ir įrašų.
   Subscription Settings:
     Advanced: Išplėstiniai
     Pin Header While Scrolling: "Prisegti puslapio antraštę slenkant"
@@ -2207,6 +2220,8 @@ Settings:
     Continue in Browser: 'Tęskite naršyklėje. OpenTubeX tęs, kai baigsite.'
     Connected with Single Sign-On: 'Prisijungta vieningu prisijungimu'
     Delete Single Sign-On Account Hint: 'Atsidarys naršyklė, kad galėtumėte patvirtinti ištrynimą savo prisijungimo teikėjo svetainėje.'
+    Syncing search history: Sinchronizuojama paieškos istorija…
+    Syncing pinned comments: Sinchronizuojami prisegti komentarai…
   Proxy Settings:
     Proxy Warning: OpenTubeX neturi integruoto įgaliotojo serverio, tačiau gali prisijungti prie išorinio, pavyzdžiui, šiame kompiuteryje veikiančio Tor arba kai kurių VPN teikiamo SOCKS5 įgaliotojo serverio. Įjungę įsitikinkite, kad įgaliotasis serveris arba Tor tinkamai sukonfigūruotas, kitaip OpenTubeX negalės gauti duomenų.
     Proxy Username: Įgaliotojo serverio naudotojo vardas
@@ -2218,6 +2233,7 @@ Settings:
     Reloading video after IP block recovery: Po IP blokavimo atkūrimo vaizdo įrašas įkeliamas iš naujo
     IP block recovery script finished, reloading video: IP blokavimo atkūrimo scenarijus baigtas, vaizdo įrašas įkeliamas iš naujo
     Failed to select IP block recovery script: Nepavyko pasirinkti IP blokavimo atkūrimo scenarijaus
+    Proxy May Be Blocked: "Svetainė gali blokuoti jūsų tarpinį serverį. Išbandykite kitą tarpinį serverį arba išjunkite tarpinį serverį."
   SponsorBlock Settings:
     Excluded Channels:
       Excluded Channels: "Neįtraukti kanalai"
@@ -2297,7 +2313,7 @@ Settings:
   AiSList Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Slėpti kanalus, skelbiančius prastos kokybės DI vaizdo įrašus"
-    Hide AI Slop Channels Tooltip: Paslepia bendruomenės prižiūrimame AiSList blokavimo sąraše (aisloplist.com) esančius kanalus paieškos rezultatuose, populiariuose vaizdo įrašuose ir rekomendacijose bei pažymi vaizdo įrašus iš kanalų, esančių jo įspėjimų sąraše. Prenumeratoms tai neturi įtakos. Sąrašai atsisiunčiami iš GitHub kartą per dieną ir taikomi tik rezultatams, įkeltiems naudojant vietinį API.
+    Hide AI Slop Channels Tooltip: Paslepia bendruomenės prižiūrimame AiSList blokavimo sąraše (aisloplist.com) esančius kanalus paieškos rezultatuose, populiariuose vaizdo įrašuose ir rekomendacijose bei pažymi vaizdo įrašus iš kanalų, esančių jo įspėjimų sąraše. Prenumeratoms tai neturi įtakos. Sąrašai atsisiunčiami iš GitHub kartą per dieną.
     Downloading: Atsisiunčiami sąrašai…
     Failed to Download: Nepavyko atsisiųsti sąrašų
     Loaded Status: "Užblokuoti kanalai: {blocked} · Pažymėti kanalai: {warned} · Atnaujinta: {date}"
@@ -3377,7 +3393,7 @@ Tooltips:
     Remember Tab Navigation History: Kiekvienos kortelės naršymo pirmyn ir atgal istorija išsaugoma ir atkuriama iš naujo paleidus OpenTubeX.
     Yattee Server: Tai yattee-server egzempliorius, iš kurio OpenTubeX įkelia vaizdo įrašus, kanalus, grojaraščius ir paieškos rezultatus. Naudotojo vardas ir slaptažodis saugomi tik šiame įrenginyje.
     Proxy Videos Through Yattee Server: Perduoda vaizdo ir garso srautus per serverį. Palikite įjungtą, nebent serveris naudoja tą patį interneto ryšį kaip jūs, nes YouTube srautus teikia tik tam adresui, iš kurio jų buvo užklausta. Miniatiūros visada įkeliamos tiesiai iš YouTube.
-    Notifications: Pasirinkite, kaip OpenTubeX praneš apie tiesiogines transliacijas, naujus įkėlimus ir automatinius atsisiuntimus. Pasirinkus Sistemos ir programoje, pranešimai rodomi OpenTubeX, kol juo naudojatės, kitu atveju – kaip sistemos pranešimai, o varpelis juos išsaugo. Išjungta taip pat paslepia pranešimų parinktis.
+    Notifications: Pasirinkite, kaip OpenTubeX praneš apie tiesiogines transliacijas, naujus įkėlimus ir automatinius atsisiuntimus. Pasirinkus Sistemos ir programoje, pranešimai rodomi OpenTubeX, kol juo naudojatės, kitu atveju – kaip sistemos pranešimai, o varpelis juos išsaugo. Pasirinkus Tik programoje, pranešimai rodomi tik OpenTubeX, o varpelis išsaugo praleistus. Išjungta taip pat paslepia pranešimų parinktis.
     Ignore System Haptics Setting: Vibruoti ilgai paspaudus ir atliekant gestus, net kai lietimo atsakas išjungtas Android nustatymuose.
     Share Menu Playlist: Sistemos bendrinimo meniu grojaraščio įrašas išsaugo vaizdo įrašus į šį grojaraštį.
     Content Language: "Kalba, kurią „YouTube“ naudoja išverstiems pavadinimams ir aprašams, datoms bei skaičiams. Tik vietinė API."
@@ -3475,7 +3491,7 @@ Tooltips:
     Show Scheduled Live Streams / Premieres First: Būsimas tiesiogines transliacijas ir premjeras rodo prenumeratų sklaidos kanalo viršuje. Išjungus iki pradžios jos lieka ten, kur buvo paskelbtos. Išjungę vieną kartą atnaujinkite prenumeratų sklaidos kanalą, kad gautumėte esamų suplanuotų elementų paskelbimo datas.
     Auto Refresh Interval: "Kaip dažnai OpenTubeX automatiškai atnaujina prenumeratų sklaidos kanalą, kol programa atverta. „Android“ sistemoje nenulinis intervalas atnaujina sklaidos kanalą ir tada, kai programa uždaryta."
     Refresh Subscriptions While App Is Closed: "Atnaujina srautus fone. Kompiuteryje OpenTubeX lieka sistemos dėkle, kol išeinate; Android įrenginiuose laiką nustato sistema."
-    Notify About New Uploads: Šiame įrenginyje rodo sistemos pranešimus apie kanalus, kurių pranešimus įjungėte jų prenumeratos nustatymuose. OpenTubeX naujo turinio ieško atnaujindama prenumeratas, todėl pasirinkite automatinio atnaujinimo intervalą. Kad gautumėte pranešimus, kai programa uždaryta, taip pat įjunkite atnaujinimą, kai programa uždaryta.
+    Notify About New Uploads: Šiame įrenginyje rodo pranešimus apie kanalus, kurių pranešimus įjungėte jų prenumeratos nustatymuose. OpenTubeX naujo turinio ieško atnaujindama prenumeratas, todėl pasirinkite automatinio atnaujinimo intervalą. Kad gautumėte pranešimus, kai programa uždaryta, taip pat įjunkite atnaujinimą, kai programa uždaryta.
     RSS Feeds Auto Refresh Interval: Kaip dažnai OpenTubeX automatiškai atnaujina jūsų RSS sklaidos kanalus, kol programa atidaryta.
     Faster Subscription Refresh: "Pirmiausia patikrina kiekvieno kanalo RSS sklaidos kanalą ir įkelia vaizdo įrašus, Shorts ir tiesiogines transliacijas tik iš kanalų su naujais įkėlimais. Automatiniai atnaujinimai taip pat praleidžia kanalus, įkeltus per pastarąsias 10 minučių. Kanaluose be naujų įkėlimų peržiūrų skaičiai, pašalinti vaizdo įrašai ir pakeisti pavadinimai atnaujinami tik kas kelias valandas, o nauji įkėlimai gali pasirodyti vėliau, kai RSS sklaidos kanalas vėluoja. Nepasiekiama naudojant Invidious API."
     Show Collaborations From Other Channels: "Taip pat rodo vaizdo įrašus, kuriuos prenumeruojami kanalai sukūrė kartu su kitu juos įkėlusiu kanalu. „YouTube“ juos rodo tik kanalo skirtuke „Pagrindinis“, todėl vaizdo įrašų atnaujinimas patikrina daugiausia kelis kanalus, o nauji gali pasirodyti tik po dienos ar vėliau. Randami tik ten rodomi naujausi bendradarbiavimai, kai kurie kanalai jų visai nerodo, o jų paskelbimo datos yra apytikslės. Nepasiekiama su „Invidious“ API."
@@ -3750,6 +3766,11 @@ Downloads:
   Subtitle Format: Subtitrų formatas
   Subtitle Languages: Subtitrų kalbos
   Subtitle Languages Help: 'Kableliais atskirti yt-dlp kalbų parinkikliai, pavyzdžiui: en.*,de.*'
+  No Subtitles Available: Subtitrų nėra
+  Audio Track:
+    Original: '{language} (originalas)'
+    Dubbed: '{language} (dubliuota)'
+    Descriptive: '{language} (garsinis vaizdavimas)'
   Embed Cover Art: Įterpti miniatiūrą kaip viršelį
   Embed Metadata: Įterpti pavadinimą, autorių, aprašą ir skyrius
   Additional yt-dlp Arguments: Papildomi yt-dlp argumentai
@@ -4063,6 +4084,17 @@ Yattee Server:
 Yattee Fallback Warning: Ši užklausa apeina jūsų sukonfigūruotą Yattee serverį ir jungiasi tiesiogiai prie YouTube, atskleisdama jūsų IP adresą.
 Update With Package Manager: 'Atnaujinti naudojant {packageManager}:'
 Update Command Copied: 'Atnaujinimo komanda nukopijuota'
+App Update:
+  Update: Atnaujinti
+  Downloading: Atsisiunčiamas naujinys… {percent} %
+  Installing: Diegiamas naujinys. OpenTubeX užsidaro, kol Android jį diegia.
+  Updated By App: '{app} palaiko OpenTubeX atnaujintą.'
+  Open App: Atidaryti {app}
+  Permission Denied: Leiskite OpenTubeX diegti nežinomas programas, kad būtų įdiegtas naujinys.
+  Not Enough Storage: Nepakanka laisvos vietos naujiniui atsisiųsti.
+  Download Failed: Nepavyko atsisiųsti naujinio.
+  Verification Failed: Atsisiųstas naujinys nepraėjo patikros, todėl nebuvo įdiegtas.
+  Install Failed: 'Android nepavyko įdiegti naujinio: {error}'
 Intel Build on Apple Silicon: 'Naudojate „Intel“ versiją „Mac“ kompiuteryje su „Apple silicon“, todėl programa veikia lėčiau. Vietoj jos įdiekite „Apple silicon“ versiją.'
 Download for Apple Silicon: 'Atsisiųsti „Apple silicon“ versiją'
 x64 Build on Windows on Arm: 'Naudojate x64 versiją „Windows“ kompiuteryje su „Arm“ procesoriumi, todėl programa veikia lėčiau. Vietoj jos įdiekite Arm64 versiją.'
@@ -4184,6 +4216,7 @@ Text Translation:
   Translating, please wait: Verčiama, palaukite
   Translation failed: Nepavyko išversti
   Downloading Language Model: "Atsisiunčiamas kalbos modelis {source} → {target} ({size}) iš {host}"
+  Downloading Language Models: "Atsisiunčiami kalbos modeliai: {language} ({size}) iš {host}"
   Language Not Available On Device: "Teksto {language} kalba šiame įrenginyje išversti negalima"
   Unknown Language: "Šio teksto kalba nežinoma"
   Already In Language: "Ši žinutė jau parašyta {language} kalba"

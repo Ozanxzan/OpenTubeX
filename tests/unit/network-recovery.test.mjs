@@ -48,6 +48,84 @@ test('a stalled route pauses concurrent requests, probes with backoff, and resum
   assert.equal(states.at(-1), 'online')
 })
 
+test('a request with a fallback fails at once when only its server is unreachable, but waits out an outage', async t => {
+  const { recovery, connect } = setup(t)
+  let fail = true
+  const task = async () => { if (fail) throw new TypeError('Failed to fetch'); return 'ok' }
+  // Requests without a fallback still wait for the server.
+  let settled = false
+  const other = recovery.run('https://invidious.example', task).finally(() => { settled = true })
+  await flush()
+  assert.equal(settled, false)
+  // Even while the origin waits for its next attempt
+  await assert.rejects(recovery.run('https://invidious.example', task, { failOver: true }), { name: 'TypeError' })
+
+  // The other backend can't answer while the internet is down either.
+  connect(false)
+  const duringOutage = recovery.run('https://invidious.example', task, { failOver: true })
+  await flush()
+  fail = false
+  connect(true)
+  t.mock.timers.tick(5000)
+  assert.deepEqual(await Promise.all([duringOutage, other]), ['ok', 'ok'])
+})
+
+test('a request with a fallback that waited out an outage fails once the internet is back but its server is not', async t => {
+  const { recovery, connect } = setup(t, false)
+  let fail = true
+  const task = async () => { if (fail) throw new TypeError('Failed to fetch'); return 'ok' }
+  const withoutFallback = recovery.run('https://invidious.example', task)
+  await flush()
+  const withFallback = recovery.run('https://invidious.example', task, { failOver: true })
+  const rejected = assert.rejects(withFallback, { name: 'TypeError' })
+  await flush()
+  connect(true)
+  await rejected
+  fail = false
+  t.mock.timers.tick(60000)
+  assert.equal(await withoutFallback, 'ok')
+})
+
+test('an answer to a request with a fallback ends the backoff of later requests without one', async t => {
+  const { recovery } = setup(t)
+  let fail = true
+  let calls = 0
+  const task = async () => { calls++; if (fail) throw new TypeError('Failed to fetch'); return 'ok' }
+  // A cancelled probe leaves its origin marked as failed while another request keeps it alive
+  const controller = new AbortController()
+  const probe = assert.rejects(recovery.run('https://invidious.example', task, { signal: controller.signal }), { name: 'AbortError' })
+  await flush()
+  let releaseHeld
+  const held = recovery.run('https://invidious.example', async () => { await new Promise(resolve => { releaseHeld = resolve }); return 'held' }, { failOver: true })
+  await flush()
+  controller.abort()
+  await probe
+  fail = false
+  assert.equal(await recovery.run('https://invidious.example', task, { failOver: true }), 'ok')
+  calls = 0
+  // Without waiting for a backoff
+  assert.equal(await recovery.run('https://invidious.example', task), 'ok')
+  assert.equal(calls, 1)
+  releaseHeld()
+  assert.equal(await held, 'held')
+})
+
+test('an answer to a request with a fallback ends the wait of a probe in its backoff', async t => {
+  const { recovery } = setup(t)
+  let fail = true
+  let calls = 0
+  const task = async () => { calls++; if (fail) throw new TypeError('Failed to fetch'); return 'ok' }
+  const waiting = recovery.run('https://invidious.example', task)
+  await flush()
+  const following = recovery.run('https://invidious.example', task)
+  await flush()
+  fail = false
+  assert.equal(await recovery.run('https://invidious.example', task, { failOver: true }), 'ok')
+  // Without waiting for the probe's backoff
+  assert.deepEqual(await Promise.all([waiting, following]), ['ok', 'ok'])
+  assert.equal(calls, 4)
+})
+
 test('an unavailable optional host does not block other services or mistake their responses for its recovery', async t => {
   const { recovery, states } = setup(t)
   const controller = new AbortController()

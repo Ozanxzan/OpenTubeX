@@ -161,6 +161,9 @@ Stats:
   Hours: '{hours} ساعة'
   Hours and minutes: '{hours} ساعة {minutes} دقيقة'
 Home Page:
+  Show in full on the overview: 'العرض كاملًا في النظرة العامة'
+  Show in full on the overview description: 'يعرض الخلاصة كاملة هنا بدلًا من صف واحد، دون علامة تبويب خاصة بها.'
+  Show in full on the overview only section description: 'تعرض الصفحة الرئيسية هذا القسم فقط، لذا تعرض الخلاصة كاملة دائمًا.'
   Overview: نظرة عامة
   Keep disabled and hide this section: "إبقاء الاقتراحات معطلة وإخفاء هذا القسم"
   Familiar description: "فضّل الفيديوهات التي لم تشاهدها من قنوات تستمتع بها بالفعل."
@@ -195,7 +198,6 @@ Home Page:
   Matches interest: "يطابق اهتمامك بـ {topic}"
   Related discovery privacy: "تُرسل أيضًا معرّفات الفيديوهات للعثور على فيديوهات ذات صلة."
   Home: الرئيسية
-  Description: تابع من حيث توقفت واطّلع على النشاط الأخير.
   Customize: تخصيص الصفحة الرئيسية
   Done: تم
   Customize description: اختر الأقسام التي تظهر ورتّبها بالترتيب الذي تريده.
@@ -224,11 +226,10 @@ Subscriptions:
   Channel Errors:
     Summary: "تعذّر تحديث {count} قناة. | تعذّر تحديث قناة واحدة. | تعذّر تحديث قناتين ({count}). | تعذّر تحديث {count} قنوات. | تعذّر تحديث {count} قناةً. | تعذّر تحديث {count} قناة."
     Toast: "تعذّر تحديث بعض القنوات المشترك فيها. انقر لعرضها."
-    Retry Channel: "إعادة محاولة {channel}"
     Retry All: "إعادة محاولة الكل"
     Show All: "عرض الكل"
     Show Fewer: "عرض أقل"
-    Hide Channel: "إخفاء أخطاء {channel}"
+    Hide Errors: "إخفاء الأخطاء"
     Channel Hidden: "أُخفيت أخطاء {channel}. يمكنك إظهارها مجددًا في إعدادات الاشتراك الخاصة بالقناة. انقر للتراجع."
   Cache Load Error: تعذّر تحميل خلاصات الاشتراكات المحفوظة.
   '{channel} is live': "{channel} يبث مباشرةً الآن"
@@ -297,6 +298,7 @@ Subscriptions:
     YouTube Channels Skipped: تم تخطي قنوات YouTube. للاشتراك فيها، استورد الملف من البيانات والتخزين.
     Feeds Exported: تم تصدير خلاصات RSS.
     Search Feeds: البحث في الخلاصات
+    Search Or Paste Feed: ابحث أو الصق عنوان موجز
     No Matching Feeds: لا توجد خلاصات تطابق بحثك.
     Feed Count: لا توجد خلاصات ({count}) | خلاصة واحدة | خلاصتان ({count}) | {count} خلاصات | {count} خلاصةً | {count} خلاصة
     Selected Count: لم تُحدَّد أي خلاصة ({count}) | تم تحديد خلاصة واحدة ({count}) | تم تحديد خلاصتين ({count}) | تم تحديد {count} خلاصات | تم تحديد {count} خلاصةً | تم تحديد {count} خلاصة
@@ -328,7 +330,7 @@ Subscriptions:
     Platform: المنصة
     All Platforms: كل المنصات
     Followed Channels: القنوات المتابَعة على منصات أخرى
-    Description: تابع قنوات على Twitch وSoundCloud وPeerTube وRumble وOdysee وDailymotion وmedia.ccc.de لترى ما تنشره في علامة تبويب المنصات ضمن اشتراكاتك. ابحث عن القنوات باستخدام البحث، أو أضفها بعنوان صفحتها. يتم تشغيل وسائطها باستخدام yt-dlp.
+    Description: تابع قنوات على Twitch وSoundCloud وPeerTube وRumble وOdysee وDailymotion وBilibili وmedia.ccc.de لترى ما تنشره في علامة تبويب المنصات ضمن اشتراكاتك. ابحث عن القنوات باستخدام البحث، أو أضفها بعنوان صفحتها. يتم تشغيل وسائطها باستخدام yt-dlp.
     Platform Description: تابع قنوات على {platform} لترى ما تنشره في علامة تبويب المنصات ضمن اشتراكاتك. ابحث عن القنوات باستخدام البحث، أو أضفها بعنوان صفحتها. يتم تشغيل وسائطها باستخدام yt-dlp.
     Add Channel: إضافة قناة
     Search Or Paste Channel: ابحث أو الصق عنوان قناة
@@ -385,6 +387,7 @@ User Playlists:
   Repair Description: استعد تفاصيل الفيديو المفقودة بعد استيراد قوائم التشغيل. يبقى ترتيب قوائم التشغيل دون تغيير.
   Remove Unavailable Videos: "إزالة مقاطع الفيديو غير المتاحة"
   Remove Unavailable Videos Confirmation: "هل تريد إزالة مقاطع الفيديو غير المتوفرة؟ تم العثور على: {count}. تعذر التحقق من: {uncertain}. سيتم الاحتفاظ بمقاطع الفيديو التي لم يتم التحقق منها."
+  No Unavailable Videos Found With Unchecked Videos: "لم يتم العثور على مقاطع فيديو غير متوفرة. تعذر التحقق من: {uncertain}."
   Add Missing Videos: "إضافة الفيديوهات المفقودة من قائمة التشغيل المصدر"
   Source Playlist: "قائمة التشغيل المصدر"
   Save Playlist: "حفظ قائمة التشغيل"
@@ -702,6 +705,7 @@ Settings:
       After current tab in opened order: بعد علامة التبويب الحالية، بالترتيب المفتوح
     Tab Close Focus:
       Last active tab: "آخر علامة تبويب نشطة"
+      Last active tab Description: 'عندما تتنقل بين علامات التبويب التي فتحتها من صفحة واحدة، يؤدي إغلاق إحداها إلى عرض التالية منها، ويعيدك إغلاق الأخيرة إلى تلك الصفحة.'
       Next tab in tab order: "علامة التبويب التالية حسب الترتيب"
       Previous tab in tab order: "علامة التبويب السابقة حسب الترتيب"
       Tab Close Focus: بعد إغلاق علامة التبويب النشطة
@@ -742,6 +746,12 @@ Settings:
       Language Models: "نماذج اللغة المنزّلة"
       No Language Models: "لا شيء بعد"
       Delete Language Model: "حذف نموذج اللغة من {source} إلى {target}"
+      Download Language: "تنزيل لغة"
+      Download Language Description: "ينزّل النماذج بين لغة والإنجليزية، فلا تحتاج ترجمتها إلى تنزيل لاحقًا. تمر الترجمات بين لغتين أخريين عبر الإنجليزية."
+      Downloading Language: "جارٍ تنزيل {language}"
+      Keep Language Model Loaded: "إبقاء نموذج اللغة من {source} إلى {target} محمّلًا"
+      Keep Loaded Description: "تُحمَّل النماذج المثبّتة عند بدء التطبيق وتبقى في الذاكرة، فتبدأ ترجماتها فورًا."
+      Language Download Failed: "تعذّر تنزيل نماذج اللغة {language}"
     Avoid translation:
       Avoid translation: تفضل نص الفيديو غير المترجم
       Disabled: معطّل
@@ -799,6 +809,7 @@ Settings:
     Notifications:
       Notifications: "الإشعارات"
       System and In-App: "النظام وداخل التطبيق"
+      In-App Only: "داخل التطبيق فقط"
       System Only: "النظام فقط"
       Off: "إيقاف"
     Auto Load Next Page:
@@ -1541,6 +1552,8 @@ Settings:
     Clear Channel Index: مسح القنوات المحفوظة
     Clear Channel Index Confirmation: هل تريد مسح القنوات المحفوظة؟
     Channel Index Effect: لن تُفتح صفحات القنوات دون اتصال بعد الآن، ولن تجد لوحة الأوامر مقاطع فيديو اشتراكاتك حتى يتم حفظها مرة أخرى. لن يتم تغيير اشتراكاتك.
+    Comment Pins: التعليقات المثبتة
+    Comment Pins Description: التعليقات التي ثبّتّها على مقاطع الفيديو والمنشورات.
   Subscription Settings:
     Advanced: متقدم
     Pin Header While Scrolling: "تثبيت رأس الصفحة أثناء التمرير"
@@ -1976,6 +1989,8 @@ Settings:
     Continue in Browser: 'تابع في متصفحك. سيستأنف OpenTubeX عند الانتهاء.'
     Connected with Single Sign-On: 'متصل عبر تسجيل الدخول الموحّد'
     Delete Single Sign-On Account Hint: 'سيفتح متصفحك لتتمكن من تأكيد الحذف لدى مزوّد تسجيل الدخول.'
+    Syncing search history: جارٍ مزامنة سجل البحث…
+    Syncing pinned comments: جارٍ مزامنة التعليقات المثبتة…
   Proxy Settings:
     IP Block Recovery Script Path: برنامج استعادة حظر عنوان IP
     Running IP block recovery script: تشغيل البرنامج النصي لاسترداد كتلة IP
@@ -1984,6 +1999,7 @@ Settings:
     Reloading video after IP block recovery: إعادة تحميل الفيديو بعد استرداد حظر IP
     IP block recovery script finished, reloading video: انتهى البرنامج النصي لاستعادة حظر IP، جارٍ إعادة تحميل الفيديو
     Failed to select IP block recovery script: فشل في تحديد البرنامج النصي لاسترداد حظر IP
+    Proxy May Be Blocked: "ربما يحظر الموقع الوكيل الذي تستخدمه. جرّب خادم وكيل آخر أو أوقف تشغيل الوكيل."
   SponsorBlock Settings:
     Excluded Channels:
       Excluded Channels: "القنوات المستثناة"
@@ -2051,7 +2067,7 @@ Settings:
   AiSList Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "إخفاء القنوات التي تنشر فيديوهات رديئة مصنوعة بالذكاء الاصطناعي"
-    Hide AI Slop Channels Tooltip: يُخفي القنوات المدرجة في قائمة الحظر AiSList التي يديرها المجتمع (aisloplist.com) من نتائج البحث والمحتوى الرائج والمقترحات، ويضع تسمية على الفيديوهات من القنوات المدرجة في قائمة التحذير الخاصة بها. لا تتأثر الاشتراكات. تُنزَّل القوائم من GitHub مرة واحدة يوميًا ولا تنطبق إلا على النتائج المحمّلة باستخدام واجهة البرمجة المحلية.
+    Hide AI Slop Channels Tooltip: يُخفي القنوات المدرجة في قائمة الحظر AiSList التي يديرها المجتمع (aisloplist.com) من نتائج البحث والمحتوى الرائج والمقترحات، ويضع تسمية على الفيديوهات من القنوات المدرجة في قائمة التحذير الخاصة بها. لا تتأثر الاشتراكات. تُنزَّل القوائم من GitHub مرة واحدة يوميًا.
     Downloading: جارٍ تنزيل القوائم…
     Failed to Download: تعذّر تنزيل القوائم
     Loaded Status: "القنوات المحظورة: {blocked} · القنوات المُعلَّمة: {warned} · آخر تحديث: {date}"
@@ -3011,7 +3027,7 @@ Tooltips:
     Remember Tab Navigation History: يتم حفظ سجل التنقل ذهابًا وإيابًا لكل علامة تبويب واستعادته عند إعادة تشغيل OpenTubeX.
     Yattee Server: مثيل yattee-server الذي يحمّل منه OpenTubeX الفيديوهات والقنوات وقوائم التشغيل ونتائج البحث. يُخزَّن اسم المستخدم وكلمة المرور على هذا الجهاز فقط.
     Proxy Videos Through Yattee Server: يمرّر تدفقات الفيديو والصوت عبر الخادم. أبقِ هذا الخيار مفعّلًا ما لم يكن الخادم يستخدم اتصالك بالإنترنت نفسه، لأن YouTube لا يقدّم التدفقات إلا للعنوان الذي طلبها. تُحمَّل الصور المصغّرة دائمًا مباشرةً من YouTube.
-    Notifications: "اختر كيف يُعلمك OpenTubeX بالبث المباشر والفيديوهات الجديدة والتنزيلات التلقائية. مع خيار النظام وداخل التطبيق، تظهر الإشعارات داخل OpenTubeX أثناء استخدامه وكإشعارات نظام في غير ذلك، ويحتفظ بها الجرس. يُخفي خيار الإيقاف أيضًا خيارات الإشعارات."
+    Notifications: "اختر كيف يُعلمك OpenTubeX بالبث المباشر والفيديوهات الجديدة والتنزيلات التلقائية. مع خيار النظام وداخل التطبيق، تظهر الإشعارات داخل OpenTubeX أثناء استخدامه وكإشعارات نظام في غير ذلك، ويحتفظ بها الجرس. مع خيار داخل التطبيق فقط، تظهر الإشعارات داخل OpenTubeX فقط، ويحتفظ الجرس بما فاتك منها. يُخفي خيار الإيقاف أيضًا خيارات الإشعارات."
     Ignore System Haptics Setting: الاهتزاز عند الضغط المطوّل والإيماءات حتى عند إيقاف ملاحظات اللمس في إعدادات Android.
     Share Menu Playlist: يحفظ عنصر قائمة التشغيل في قائمة المشاركة بالنظام الفيديوهات في قائمة التشغيل هذه.
     Content Language: "اللغة التي يستخدمها YouTube للعناوين والأوصاف المترجمة والتواريخ والأعداد. واجهة API المحلية فقط."
@@ -3104,7 +3120,7 @@ Tooltips:
     Show Scheduled Live Streams / Premieres First: يحتفظ بأحداث البث المباشر والعروض الأولى القادمة في الجزء العلوي من خلاصة الاشتراك. عند تعطيلها، تظل في موضع الإعلان الخاص بها حتى تبدأ. قم بتحديث موجز الاشتراك مرة واحدة بعد التعطيل لاسترداد تواريخ الإعلان للإدخالات المجدولة الموجودة.
     Auto Refresh Interval: "عدد المرات التي يقوم فيها OpenTubeX بتحديث موجز اشتراكك تلقائيًا أثناء فتح التطبيق. على أندرويد، يؤدي اختيار فاصل زمني غير صفري أيضًا إلى تحديث الخلاصة عندما يكون التطبيق مغلقًا."
     Refresh Subscriptions While App Is Closed: "يحدّث الخلاصات في الخلفية. على سطح المكتب، يبقى OpenTubeX في علبة النظام حتى تنهيه؛ وعلى Android، يحدد النظام التوقيت."
-    Notify About New Uploads: يعرض إشعارات النظام على هذا الجهاز للقنوات التي فعّلت إشعاراتها في إعدادات اشتراكها. يتحقق OpenTubeX من وجود محتوى جديد عند تحديث الاشتراكات، لذا اختر فاصلًا زمنيًا للتحديث التلقائي. لتلقي الإشعارات أثناء إغلاق التطبيق، فعّل أيضًا تحديث الاشتراكات أثناء إغلاق التطبيق.
+    Notify About New Uploads: يعرض إشعارات على هذا الجهاز للقنوات التي فعّلت إشعاراتها في إعدادات اشتراكها. يتحقق OpenTubeX من وجود محتوى جديد عند تحديث الاشتراكات، لذا اختر فاصلًا زمنيًا للتحديث التلقائي. لتلقي الإشعارات أثناء إغلاق التطبيق، فعّل أيضًا تحديث الاشتراكات أثناء إغلاق التطبيق.
     RSS Feeds Auto Refresh Interval: عدد مرات تحديث OpenTubeX لخلاصات RSS تلقائيًا أثناء فتح التطبيق.
     Faster Subscription Refresh: "يتحقق أولاً من موجز RSS لكل قناة ولا يحمّل الفيديوهات وShorts والبث المباشر إلا من القنوات التي لديها رفعات جديدة. تتخطى التحديثات التلقائية أيضاً القنوات التي حُمّلت خلال آخر 10 دقائق. بالنسبة للقنوات التي ليس لديها رفعات جديدة، لا يتم تحديث عدد المشاهدات والفيديوهات المحذوفة والعناوين المتغيرة إلا كل بضع ساعات، وقد تظهر الرفعات الجديدة لاحقاً عندما يتأخر موجز RSS. غير متاح مع واجهة Invidious البرمجية."
     Show Collaborations From Other Channels: "يعرض أيضًا الفيديوهات التي صنعتها القنوات التي تشترك فيها مع قناة أخرى قامت برفعها. لا يعرض YouTube هذه الفيديوهات إلا في علامة التبويب الرئيسية للقناة، لذا لا يفحص تحديث الفيديوهات سوى بضع قنوات على الأكثر، وقد يستغرق ظهور الجديد منها يومًا أو أكثر. لا يُعثر إلا على أحدث التعاونات المعروضة هناك، وبعض القنوات لا تعرض أيًا منها، وتواريخ نشرها تقريبية. غير متاح مع واجهة Invidious البرمجية."
@@ -3300,6 +3316,11 @@ Downloads:
   Subtitle Format: تنسيق الترجمة
   Subtitle Languages: لغات الترجمة
   Subtitle Languages Help: 'محددات لغة yt-dlp مفصولة بفواصل، على سبيل المثال: en.*,de.*'
+  No Subtitles Available: لا تتوفر ترجمات
+  Audio Track:
+    Original: '{language} (الأصلي)'
+    Dubbed: '{language} (مدبلج)'
+    Descriptive: '{language} (وصف صوتي)'
   Embed Cover Art: تضمين الصورة المصغرة كغلاف فني
   Embed Metadata: تضمين العنوان والمؤلف والوصف والفصول
   Additional yt-dlp Arguments: وسيطات yt-dlp الإضافية
@@ -3623,6 +3644,17 @@ Yattee Server:
 Yattee Fallback Warning: يتجاوز هذا الطلب خادم Yattee الذي أعددته ويتصل مباشرةً بـ YouTube، مما يكشف عنوان IP الخاص بك.
 Update With Package Manager: 'التحديث باستخدام {packageManager}:'
 Update Command Copied: 'تم نسخ أمر التحديث'
+App Update:
+  Update: تحديث
+  Downloading: جارٍ تنزيل التحديث… {percent}%
+  Installing: جارٍ تثبيت التحديث. يُغلَق OpenTubeX أثناء تثبيت Android له.
+  Updated By App: يُبقي {app} تطبيق OpenTubeX محدّثًا.
+  Open App: فتح {app}
+  Permission Denied: اسمح لـ OpenTubeX بتثبيت التطبيقات غير المعروفة لتثبيت التحديث.
+  Not Enough Storage: لا توجد مساحة تخزين فارغة كافية لتنزيل التحديث.
+  Download Failed: تعذّر تنزيل التحديث.
+  Verification Failed: لم يجتز التحديث الذي تم تنزيله التحقق، لذا لم يُثبَّت.
+  Install Failed: 'تعذّر على Android تثبيت التحديث: {error}'
 Intel Build on Apple Silicon: 'أنت تستخدم إصدار Intel على جهاز Mac بمعالج Apple silicon، لذا يعمل التطبيق ببطء أكبر. ثبّت إصدار Apple silicon بدلًا منه.'
 Download for Apple Silicon: 'تنزيل لـ Apple silicon'
 x64 Build on Windows on Arm: 'أنت تستخدم إصدار x64 على جهاز Windows بمعالج Arm، لذا يعمل التطبيق ببطء أكبر. ثبّت إصدار Arm64 بدلًا منه.'
@@ -3744,6 +3776,7 @@ Text Translation:
   Translating, please wait: جارٍ الترجمة، يرجى الانتظار
   Translation failed: فشلت الترجمة
   Downloading Language Model: "جارٍ تنزيل نموذج اللغة من {source} إلى {target} ({size}) من {host}"
+  Downloading Language Models: "جارٍ تنزيل نماذج اللغة {language} ({size}) من {host}"
   Language Not Available On Device: "لا يمكن ترجمة النصوص باللغة {language} على هذا الجهاز"
   Unknown Language: "لغة هذا النص غير معروفة"
   Already In Language: "هذه الرسالة مكتوبة بالفعل باللغة {language}"

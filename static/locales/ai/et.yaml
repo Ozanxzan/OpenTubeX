@@ -81,6 +81,9 @@ Stats:
   Hours: '{hours} t'
   Hours and minutes: '{hours} t {minutes} min'
 Home Page:
+  Show in full on the overview: 'Näita ülevaates täielikult'
+  Show in full on the overview description: 'Näitab kogu voogu siin ühe rea asemel, ilma eraldi vahekaardita.'
+  Show in full on the overview only section description: 'Avaleht näitab ainult seda jaotist, seega näitab see alati kogu voogu.'
   Overview: Ülevaade
   Keep disabled and hide this section: "Jäta keelatuks ja peida see jaotis"
   Familiar description: "Eelista vaatamata videoid kanalitelt, mis sulle juba meeldivad."
@@ -115,7 +118,6 @@ Home Page:
   Matches interest: "Vastab sinu huvile teema {topic} vastu"
   Related discovery privacy: "Seotud videote leidmiseks saadetakse ka videote identifikaatoreid."
   Home: Avaleht
-  Description: Jätka sealt, kus pooleli jäid, ja vaata hiljutisi tegevusi.
   Customize: Kohanda avalehte
   Done: Valmis
   Customize description: Vali kuvatavad jaotised ja järjesta need soovitud viisil.
@@ -143,8 +145,7 @@ Subscriptions:
   Channel Errors:
     Summary: "1 kanalit ei õnnestunud värskendada. | {count} kanalit ei õnnestunud värskendada."
     Toast: "Mõnda tellitud kanalit ei õnnestunud värskendada. Klõpsa nende vaatamiseks."
-    Retry Channel: "Proovi uuesti: {channel}"
-    Hide Channel: "Peida kanali {channel} vead"
+    Hide Errors: "Peida vead"
     Channel Hidden: "Kanali {channel} vead on peidetud. Saad need kanali tellimuse seadetes uuesti kuvada. Klõpsa tagasivõtmiseks."
   Cache Load Error: Salvestatud tellimuste vooge ei õnnestunud laadida.
   '{channel} is live': "{channel} on otse-eetris"
@@ -211,6 +212,7 @@ Subscriptions:
     YouTube Channels Skipped: YouTube'i kanalid jäeti vahele. Nende tellimiseks impordi fail jaotises Andmed ja salvestusruum.
     Feeds Exported: Sinu RSS-vood on eksporditud.
     Search Feeds: Otsi voogusid
+    Search Or Paste Feed: Otsi või kleebi voo aadress
     No Matching Feeds: Ükski voog ei vasta sinu otsingule.
     Feed Count: 1 voog | {count} voogu
     Selected Count: '{count} valitud | {count} valitud'
@@ -242,7 +244,7 @@ Subscriptions:
     Platform: Platvorm
     All Platforms: Kõik platvormid
     Followed Channels: Jälgitavad kanalid teistel platvormidel
-    Description: Jälgi kanaleid platvormidel Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion ja media.ccc.de, et näha nende üleslaadimisi oma tellimuste vahekaardil Platvormid. Leia kanaleid otsingu abil või lisa need nende lehe aadressi järgi. Nende meediat esitatakse yt-dlp abil.
+    Description: Jälgi kanaleid platvormidel Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, Bilibili ja media.ccc.de, et näha nende üleslaadimisi oma tellimuste vahekaardil Platvormid. Leia kanaleid otsingu abil või lisa need nende lehe aadressi järgi. Nende meediat esitatakse yt-dlp abil.
     Platform Description: Jälgi kanaleid platvormil {platform}, et näha nende üleslaadimisi oma tellimuste vahekaardil Platvormid. Leia kanaleid otsingu abil või lisa need nende lehe aadressi järgi. Nende meediat esitatakse yt-dlp abil.
     Add Channel: Lisa kanal
     Search Or Paste Channel: Otsi või kleebi kanali aadress
@@ -298,6 +300,7 @@ User Playlists:
   Repair Description: Taasta puuduvad videoandmed pärast esitusloendite importimist. Esitusloendite järjekord ei muutu.
   Remove Unavailable Videos: "Eemalda kättesaamatud videod"
   Remove Unavailable Videos Confirmation: "Kas eemaldada kättesaamatud videod? Leitud: {count}. Ei saanud kontrollida: {uncertain}. Kontrollimata videod jäävad alles."
+  No Unavailable Videos Found With Unchecked Videos: "Kättesaamatuid videoid ei leitud. Ei saanud kontrollida: {uncertain}."
   Add Missing Videos: "Lisa algsest esitusloendist puuduvad videod"
   Source Playlist: "Algne esitusloend"
   Save Playlist: "Salvesta esitusloend"
@@ -613,6 +616,7 @@ Settings:
       After current tab in opened order: Praeguse vahekaardi järel avamisjärjekorras
     Tab Close Focus:
       Last active tab: "Viimati aktiivne vahekaart"
+      Last active tab Description: 'Kui liigud läbi ühelt lehelt avatud vahekaartide, näitab ühe sulgemine järgmist neist ja viimase sulgemine viib sind tagasi sellele lehele.'
       Next tab in tab order: "Järgmine vahekaart vahekaartide järjekorras"
       Previous tab in tab order: "Eelmine vahekaart vahekaartide järjekorras"
       Tab Close Focus: Pärast aktiivse vahekaardi sulgemist
@@ -653,6 +657,12 @@ Settings:
       Language Models: "Allalaaditud keelemudelid"
       No Language Models: "Veel pole ühtegi"
       Delete Language Model: "Kustuta keelemudel {source} → {target}"
+      Download Language: "Laadi keel alla"
+      Download Language Description: "Laadib alla mudelid keele ja inglise keele vahel, et selle tõlkimine ei vajaks hiljem allalaadimist. Tõlked kahe muu keele vahel käivad läbi inglise keele."
+      Downloading Language: "Allalaadimine: {language}"
+      Keep Language Model Loaded: "Hoia keelemudel {source} → {target} laaditud"
+      Keep Loaded Description: "Kinnitatud mudelid laaditakse rakenduse käivitumisel ja jäävad mällu, nii et nende tõlked algavad kohe."
+      Language Download Failed: "Keele {language} mudeleid ei õnnestunud alla laadida"
     Avoid translation:
       Avoid translation: Eelista tõlkimata videoteksti
       Disabled: Väljas
@@ -710,6 +720,7 @@ Settings:
     Notifications:
       Notifications: Teavitused
       System and In-App: Süsteem ja rakenduses
+      In-App Only: Ainult rakenduses
       System Only: Ainult süsteem
       Off: Väljas
     Auto Load Next Page:
@@ -1445,6 +1456,8 @@ Settings:
     Clear Channel Index: Tühjenda salvestatud kanalid
     Clear Channel Index Confirmation: Kas tühjendada salvestatud kanalid?
     Channel Index Effect: Kanalilehti ei saa enam võrguühenduseta avada ja käsupalett ei leia sinu tellimuste videoid enne, kui need on uuesti salvestatud. Sinu tellimusi ei muudeta.
+    Comment Pins: Kinnitatud kommentaarid
+    Comment Pins Description: Videote ja postituste juurde kinnitatud kommentaarid.
   Subscription Settings:
     Advanced: Täpsemad seaded
     Pin Header While Scrolling: "Kinnita lehe päis kerimisel"
@@ -1867,6 +1880,8 @@ Settings:
     Continue in Browser: 'Jätka brauseris. OpenTubeX jätkab, kui oled valmis.'
     Connected with Single Sign-On: 'Ühendatud ühekordse sisselogimisega'
     Delete Single Sign-On Account Hint: 'Brauser avaneb, et saaksid kustutamise oma sisselogimisteenuse pakkuja juures kinnitada.'
+    Syncing search history: Otsinguajaloo sünkroonimine…
+    Syncing pinned comments: Kinnitatud kommentaaride sünkroonimine…
   Proxy Settings:
     IP Block Recovery Script Path: IP-blokeeringust taastamise skript
     Running IP block recovery script: IP-blokeeringust taastamise skripti käivitamine
@@ -1875,6 +1890,7 @@ Settings:
     Reloading video after IP block recovery: Video uuesti laadimine pärast IP-blokeeringust taastamist
     IP block recovery script finished, reloading video: IP-blokeeringust taastamise skript lõpetas töö, video laaditakse uuesti
     Failed to select IP block recovery script: IP-blokeeringust taastamise skripti valimine nurjus
+    Proxy May Be Blocked: "Sait võib sinu puhverserverit blokeerida. Proovi teist puhverserverit või lülita puhverserver välja."
   SponsorBlock Settings:
     Enable SponsorBlock Submission: Luba SponsorBlocki andmete esitamine
     SponsorBlock Private User ID (optional): Privaatne kasutaja ID (valikuline)
@@ -1934,7 +1950,7 @@ Settings:
   AiSList Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Peida kanalid, mis postitavad vähese vaevaga tehtud tehisintellekti videoid"
-    Hide AI Slop Channels Tooltip: Peidab kogukonna hallatavas AiSListi blokeerimisloendis (aisloplist.com) olevad kanalid otsingutulemustest, populaarsust koguvate videote hulgast ja soovitustest ning märgistab videod, mis pärinevad selle hoiatusloendis olevatelt kanalitelt. Tellimusi see ei mõjuta. Loendid laaditakse GitHubist alla kord päevas ja need kehtivad ainult kohaliku API kaudu laaditud tulemustele.
+    Hide AI Slop Channels Tooltip: Peidab kogukonna hallatavas AiSListi blokeerimisloendis (aisloplist.com) olevad kanalid otsingutulemustest, populaarsust koguvate videote hulgast ja soovitustest ning märgistab videod, mis pärinevad selle hoiatusloendis olevatelt kanalitelt. Tellimusi see ei mõjuta. Loendid laaditakse GitHubist alla kord päevas.
     Downloading: Loendite allalaadimine…
     Failed to Download: Loendeid ei õnnestunud alla laadida
     Loaded Status: "Blokeeritud kanalid: {blocked} · Märgistatud kanalid: {warned} · Uuendatud: {date}"
@@ -2871,7 +2887,7 @@ Tooltips:
     Remember Tab Navigation History: Iga vahelehe edasi- ja tagasiliikumise ajalugu salvestatakse ning taastatakse OpenTubeX-i taaskäivitamisel.
     Yattee Server: Server, millel töötab yattee-server ja kust OpenTubeX laadib videoid, kanaleid, esitusloendeid ja otsingutulemusi. Kasutajanimi ja salasõna salvestatakse ainult selles seadmes.
     Proxy Videos Through Yattee Server: Edastab video- ja helivood serveri kaudu. Jäta see sisse lülitatuks, kui server just ei kasuta sinuga sama internetiühendust, sest YouTube edastab vooge ainult aadressile, mis neid küsis. Pisipildid laaditakse alati otse YouTube'ist.
-    Notifications: Vali, kuidas OpenTubeX sind otseülekannetest, uutest üleslaadimistest ja automaatsetest allalaadimistest teavitab. Valikuga Süsteem ja rakenduses ilmuvad teavitused OpenTubeXis selle kasutamise ajal, muidu süsteemiteavitustena, ja kell hoiab neid alles. Väljas peidab ka teavituste valikud.
+    Notifications: Vali, kuidas OpenTubeX sind otseülekannetest, uutest üleslaadimistest ja automaatsetest allalaadimistest teavitab. Valikuga Süsteem ja rakenduses ilmuvad teavitused OpenTubeXis selle kasutamise ajal, muidu süsteemiteavitustena, ja kell hoiab neid alles. Valikuga Ainult rakenduses ilmuvad need ainult OpenTubeXis ja kell hoiab alles need, mis sul kahe silma vahele jäid. Väljas peidab ka teavituste valikud.
     Ignore System Haptics Setting: Vibreeri pikkadel vajutustel ja žestidel isegi siis, kui puutetagasiside on Androidi seadetes välja lülitatud.
     Share Menu Playlist: Süsteemi jagamismenüü esitusloendi kirje salvestab videod sellesse esitusloendisse.
     Content Language: "Keel, mida YouTube kasutab tõlgitud pealkirjade ja kirjelduste, kuupäevade ja arvude jaoks. Ainult kohalik API."
@@ -2962,7 +2978,7 @@ Tooltips:
     Show Scheduled Live Streams / Premieres First: Hoiab eelseisvad otseülekanded ja esilinastused tellimuste voo alguses. Kui see on välja lülitatud, jäävad need ülekande alguseni oma väljakuulutamise kohale. Olemasolevate ajastatud kirjete väljakuulutamise kuupäevade hankimiseks värskenda pärast väljalülitamist üks kord tellimuste voogu.
     Auto Refresh Interval: "Kui tihti OpenTubeX rakenduse töötamise ajal tellimuste voogu automaatselt värskendab. Androidis värskendab nullist erinev intervall voogu ka siis, kui rakendus on suletud."
     Refresh Subscriptions While App Is Closed: "Värskendab vooge taustal. Arvutis jääb OpenTubeX süsteemisalve kuni väljumiseni; Androidis otsustab aja süsteem."
-    Notify About New Uploads: Kuvab selles seadmes süsteemiteavitusi kanalite kohta, mille teavitused oled nende tellimuse seadetes sisse lülitanud. OpenTubeX kontrollib uut sisu tellimuste värskendamisel, seega vali automaatse värskendamise intervall. Et saada teavitusi ka siis, kui rakendus on suletud, luba ka värskendamine suletud rakenduse korral.
+    Notify About New Uploads: Kuvab selles seadmes teavitusi kanalite kohta, mille teavitused oled nende tellimuse seadetes sisse lülitanud. OpenTubeX kontrollib uut sisu tellimuste värskendamisel, seega vali automaatse värskendamise intervall. Et saada teavitusi ka siis, kui rakendus on suletud, luba ka värskendamine suletud rakenduse korral.
     RSS Feeds Auto Refresh Interval: Kui sageli OpenTubeX sinu RSS-voogusid automaatselt värskendab, kui rakendus on avatud.
     Faster Subscription Refresh: "Kontrollib esmalt iga kanali RSS-voogu ja laadib videod, Shorts'id ja otseülekanded ainult uute üleslaadimistega kanalitest. Automaatsed värskendused jätavad vahele ka kanalid, mis laaditi viimase 10 minuti jooksul. Uute üleslaadimisteta kanalite puhul uuenevad vaatamiste arvud, eemaldatud videod ja muudetud pealkirjad vaid iga mõne tunni tagant ning uued üleslaadimised võivad ilmuda hiljem, kui RSS-voog jääb maha. Invidiouse API-ga pole saadaval."
     Show Collaborations From Other Channels: "Näitab ka videoid, mille tellitud kanalid tegid koos teise kanaliga, kes need üles laadis. YouTube näitab neid ainult kanali avalehe vahekaardil, seega kontrollib videote värskendus kõige rohkem mõnda kanalit ja uute ilmumine võib võtta päeva või kauem. Leitakse ainult seal näidatud uusimad koostööd, mõned kanalid ei näita ühtegi ja nende avaldamiskuupäevad on ligikaudsed. Pole Invidiouse API-ga saadaval."
@@ -3156,6 +3172,11 @@ Downloads:
   Subtitle Format: Subtiitrite vorming
   Subtitle Languages: Subtiitrite keeled
   Subtitle Languages Help: 'Komadega eraldatud yt-dlp keelevalijad, näiteks: en.*,de.*'
+  No Subtitles Available: Subtiitreid pole saadaval
+  Audio Track:
+    Original: '{language} (originaal)'
+    Dubbed: '{language} (dubleeritud)'
+    Descriptive: '{language} (kirjeldustõlge)'
   Embed Cover Art: Manusta pisipilt kaanepildina
   Embed Metadata: Manusta pealkiri, autor, kirjeldus ja peatükid
   Additional yt-dlp Arguments: Täiendavad yt-dlp argumendid
@@ -3467,6 +3488,17 @@ Yattee Server:
 Yattee Fallback Warning: See päring läheb sinu seadistatud Yattee serverist mööda ja ühendub otse YouTube'iga, avaldades sinu IP-aadressi.
 Update With Package Manager: 'Uuenda {packageManager} abil:'
 Update Command Copied: 'Uuenduskäsk kopeeriti'
+App Update:
+  Update: Uuenda
+  Downloading: Uuenduse allalaadimine… {percent}%
+  Installing: Uuenduse paigaldamine. OpenTubeX suletakse, kuni Android selle paigaldab.
+  Updated By App: '{app} hoiab OpenTubeX-i ajakohasena.'
+  Open App: Ava {app}
+  Permission Denied: Uuenduse paigaldamiseks luba OpenTubeX-il tundmatuid rakendusi installida.
+  Not Enough Storage: Uuenduse allalaadimiseks pole piisavalt vaba salvestusruumi.
+  Download Failed: Uuendust ei õnnestunud alla laadida.
+  Verification Failed: Allalaaditud uuendus ei läbinud kontrolli, seega seda ei paigaldatud.
+  Install Failed: 'Android ei saanud uuendust paigaldada: {error}'
 Intel Build on Apple Silicon: 'Kasutad Apple silicon’iga Macis Inteli versiooni, seega töötab rakendus aeglasemalt. Paigalda selle asemel Apple siliconi versioon.'
 x64 Build on Windows on Arm: 'Kasutad Arm-protsessoriga Windowsi arvutis x64 versiooni, seega töötab rakendus aeglasemalt. Paigalda selle asemel Arm64 versioon.'
 Download for Arm64: 'Laadi alla Arm64 jaoks'
@@ -3585,6 +3617,7 @@ Text Translation:
   Translating, please wait: Tõlkimine, palun oota
   Translation failed: Tõlge nurjus
   Downloading Language Model: "Keelemudeli {source} → {target} ({size}) allalaadimine aadressilt {host}"
+  Downloading Language Models: "Keele {language} mudelite ({size}) allalaadimine aadressilt {host}"
   Language Not Available On Device: "Selles seadmes ei saa {language} keeles teksti tõlkida"
   Unknown Language: "Selle teksti keel on teadmata"
   Already In Language: "See sõnum on juba {language} keeles"

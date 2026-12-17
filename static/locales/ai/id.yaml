@@ -161,6 +161,9 @@ Stats:
   Hours: '{hours} jam'
   Hours and minutes: '{hours} jam {minutes} mnt'
 Home Page:
+  Show in full on the overview: 'Tampilkan lengkap di ringkasan'
+  Show in full on the overview description: 'Menampilkan seluruh feed di sini, bukan satu baris, tanpa tab tersendiri.'
+  Show in full on the overview only section description: 'Beranda hanya menampilkan bagian ini, jadi selalu menampilkan seluruh feed.'
   Overview: Ringkasan
   Keep disabled and hide this section: "Tetap nonaktifkan dan sembunyikan bagian ini"
   Familiar description: "Utamakan video yang belum ditonton dari channel yang sudah Anda sukai."
@@ -195,7 +198,6 @@ Home Page:
   Matches interest: "Sesuai minat Anda pada {topic}"
   Related discovery privacy: "ID video juga dikirim untuk menemukan video terkait."
   Home: Beranda
-  Description: Lanjutkan dari bagian terakhir dan lihat aktivitas terbaru.
   Customize: Sesuaikan Beranda
   Done: Selesai
   Customize description: Pilih bagian yang ditampilkan dan atur sesuai urutan yang Anda inginkan.
@@ -224,11 +226,10 @@ Subscriptions:
   Channel Errors:
     Summary: "{count} saluran tidak dapat dimuat ulang."
     Toast: "Beberapa saluran langganan tidak dapat dimuat ulang. Klik untuk melihatnya."
-    Retry Channel: "Coba lagi {channel}"
     Retry All: "Coba lagi semua"
     Show All: "Tampilkan semua"
     Show Fewer: "Tampilkan lebih sedikit"
-    Hide Channel: "Sembunyikan galat dari {channel}"
+    Hide Errors: "Sembunyikan galat"
     Channel Hidden: "Galat dari {channel} disembunyikan. Anda dapat menampilkannya lagi di pengaturan langganan saluran. Klik untuk membatalkan."
   Cache Load Error: Feed langganan tersimpan Anda tidak dapat dimuat.
   '{channel} is live': "{channel} sedang siaran langsung"
@@ -295,6 +296,7 @@ Subscriptions:
     YouTube Channels Skipped: Saluran YouTube dilewati. Untuk berlangganan, impor file di Data & Penyimpanan.
     Feeds Exported: Feed RSS Anda telah diekspor.
     Search Feeds: Cari feed
+    Search Or Paste Feed: Cari atau tempel alamat feed
     No Matching Feeds: Tidak ada feed yang cocok dengan pencarian Anda.
     Feed Count: '{count} feed'
     Selected Count: '{count} dipilih'
@@ -326,7 +328,7 @@ Subscriptions:
     Platform: Platform
     All Platforms: Semua platform
     Followed Channels: Kanal yang diikuti di platform lain
-    Description: Ikuti kanal di Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, dan media.ccc.de untuk melihat unggahan mereka di tab Platform pada langganan Anda. Temukan kanal melalui pencarian, atau tambahkan menggunakan alamat halamannya. Media mereka diputar dengan yt-dlp.
+    Description: Ikuti kanal di Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, Bilibili, dan media.ccc.de untuk melihat unggahan mereka di tab Platform pada langganan Anda. Temukan kanal melalui pencarian, atau tambahkan menggunakan alamat halamannya. Media mereka diputar dengan yt-dlp.
     Platform Description: Ikuti kanal di {platform} untuk melihat unggahan mereka di tab Platform pada langganan Anda. Temukan kanal melalui pencarian, atau tambahkan menggunakan alamat halamannya. Media mereka diputar dengan yt-dlp.
     Add Channel: Tambah Kanal
     Search Or Paste Channel: Cari atau tempel alamat kanal
@@ -382,6 +384,7 @@ User Playlists:
   Repair Description: Pulihkan detail video yang hilang setelah mengimpor playlist. Urutan playlist tetap sama.
   Remove Unavailable Videos: "Hapus video yang tidak tersedia"
   Remove Unavailable Videos Confirmation: "Hapus video yang tidak tersedia? Ditemukan: {count}. Tidak dapat diperiksa: {uncertain}. Video yang tidak dapat diperiksa akan disimpan."
+  No Unavailable Videos Found With Unchecked Videos: "Tidak ditemukan video yang tidak tersedia. Tidak dapat diperiksa: {uncertain}."
   Add Missing Videos: "Tambahkan video yang belum ada dari playlist sumber"
   Source Playlist: "Playlist sumber"
   Save Playlist: "Simpan playlist"
@@ -697,6 +700,7 @@ Settings:
       After current tab in opened order: Setelah tab saat ini, sesuai urutan dibuka
     Tab Close Focus:
       Last active tab: "Tab aktif terakhir"
+      Last active tab Description: 'Saat Anda menelusuri tab yang dibuka dari satu halaman, menutup satu tab akan menampilkan tab berikutnya, dan menutup yang terakhir mengembalikan Anda ke halaman tersebut.'
       Next tab in tab order: "Tab berikutnya dalam urutan tab"
       Previous tab in tab order: "Tab sebelumnya dalam urutan tab"
       Tab Close Focus: Setelah Menutup Tab Aktif
@@ -737,6 +741,12 @@ Settings:
       Language Models: "Model bahasa yang diunduh"
       No Language Models: "Belum ada"
       Delete Language Model: "Hapus model bahasa {source} ke {target}"
+      Download Language: "Unduh bahasa"
+      Download Language Description: "Mengunduh model antara suatu bahasa dan bahasa Inggris, sehingga menerjemahkannya nanti tidak perlu mengunduh lagi. Terjemahan antara dua bahasa lain melalui bahasa Inggris."
+      Downloading Language: "Mengunduh {language}"
+      Keep Language Model Loaded: "Biarkan model bahasa {source} ke {target} tetap dimuat"
+      Keep Loaded Description: "Model yang disematkan dimuat saat aplikasi dimulai dan tetap berada di memori, sehingga terjemahannya langsung dimulai."
+      Language Download Failed: "Tidak dapat mengunduh model bahasa {language}"
     Avoid translation:
       Avoid translation: Utamakan teks video tanpa terjemahan
       Disabled: Nonaktif
@@ -794,6 +804,7 @@ Settings:
     Notifications:
       Notifications: Notifikasi
       System and In-App: Sistem dan di aplikasi
+      In-App Only: Hanya di aplikasi
       System Only: Hanya sistem
       Off: Nonaktif
     Auto Load Next Page:
@@ -1530,6 +1541,8 @@ Settings:
     Clear Channel Index: Hapus kanal tersimpan
     Clear Channel Index Confirmation: Hapus kanal tersimpan?
     Channel Index Effect: Halaman kanal tidak dapat dibuka secara luring lagi, dan palet perintah tidak akan menemukan video dari langganan Anda sampai disimpan kembali. Langganan Anda tidak akan diubah.
+    Comment Pins: Komentar yang disematkan
+    Comment Pins Description: Komentar yang Anda sematkan di video dan postingan.
   Subscription Settings:
     Advanced: Lanjutan
     Pin Header While Scrolling: "Sematkan Header Halaman saat Menggulir"
@@ -1953,6 +1966,8 @@ Settings:
     Continue in Browser: 'Lanjutkan di peramban Anda. OpenTubeX akan melanjutkan setelah Anda selesai.'
     Connected with Single Sign-On: 'Terhubung dengan sistem masuk tunggal'
     Delete Single Sign-On Account Hint: 'Peramban Anda akan terbuka agar Anda dapat mengonfirmasi penghapusan dengan penyedia masuk Anda.'
+    Syncing search history: Menyinkronkan riwayat pencarian…
+    Syncing pinned comments: Menyinkronkan komentar yang disematkan…
   Proxy Settings:
     IP Block Recovery Script Path: Skrip pemulihan blokir IP
     Running IP block recovery script: Menjalankan skrip pemulihan blokir IP
@@ -1961,6 +1976,7 @@ Settings:
     Reloading video after IP block recovery: Memuat ulang video setelah pemulihan blokir IP
     IP block recovery script finished, reloading video: Skrip pemulihan blokir IP selesai, memuat ulang video
     Failed to select IP block recovery script: Gagal memilih skrip pemulihan blokir IP
+    Proxy May Be Blocked: "Situs mungkin memblokir proksi Anda. Coba server proksi lain atau matikan proksi."
   SponsorBlock Settings:
     Enable SponsorBlock Submission: Aktifkan Pengiriman SponsorBlock
     SponsorBlock Private User ID (optional): ID pengguna pribadi (opsional)
@@ -2020,7 +2036,7 @@ Settings:
   AiSList Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Sembunyikan kanal yang mengunggah video AI asal-asalan"
-    Hide AI Slop Channels Tooltip: Menyembunyikan kanal yang ada di daftar blokir AiSList yang dikelola komunitas (aisloplist.com) dari hasil pencarian, video yang sedang tren, dan rekomendasi, serta memberi label pada video dari kanal yang ada di daftar peringatannya. Langganan tidak terpengaruh. Daftar diunduh dari GitHub sekali sehari dan hanya berlaku untuk hasil yang dimuat dengan API Lokal.
+    Hide AI Slop Channels Tooltip: Menyembunyikan kanal yang ada di daftar blokir AiSList yang dikelola komunitas (aisloplist.com) dari hasil pencarian, video yang sedang tren, dan rekomendasi, serta memberi label pada video dari kanal yang ada di daftar peringatannya. Langganan tidak terpengaruh. Daftar diunduh dari GitHub sekali sehari.
     Downloading: Mengunduh daftar…
     Failed to Download: Tidak dapat mengunduh daftar
     Loaded Status: "Kanal diblokir: {blocked} · Kanal ditandai: {warned} · Diperbarui: {date}"
@@ -2969,7 +2985,7 @@ Tooltips:
     Remember Tab Navigation History: Riwayat navigasi mundur dan maju setiap tab disimpan lalu dipulihkan saat OpenTubeX dimulai ulang.
     Yattee Server: Instans yattee-server tempat OpenTubeX memuat video, kanal, daftar putar, dan hasil pencarian. Nama pengguna dan kata sandi hanya disimpan di perangkat ini.
     Proxy Videos Through Yattee Server: Meneruskan stream video dan audio melalui server. Biarkan tetap aktif kecuali server menggunakan koneksi internet yang sama dengan Anda, karena YouTube hanya mengirim stream ke alamat yang memintanya. Thumbnail selalu dimuat langsung dari YouTube.
-    Notifications: Pilih cara OpenTubeX memberi tahu Anda tentang siaran langsung, unggahan baru, dan unduhan otomatis. Dengan Sistem dan di aplikasi, notifikasi muncul di dalam OpenTubeX saat Anda menggunakannya dan sebagai notifikasi sistem jika tidak, dan lonceng menyimpannya. Nonaktif juga menyembunyikan opsi notifikasi.
+    Notifications: Pilih cara OpenTubeX memberi tahu Anda tentang siaran langsung, unggahan baru, dan unduhan otomatis. Dengan Sistem dan di aplikasi, notifikasi muncul di dalam OpenTubeX saat Anda menggunakannya dan sebagai notifikasi sistem jika tidak, dan lonceng menyimpannya. Dengan Hanya di aplikasi, notifikasi hanya muncul di dalam OpenTubeX, dan lonceng menyimpan yang Anda lewatkan. Nonaktif juga menyembunyikan opsi notifikasi.
     Ignore System Haptics Setting: Bergetar saat tekan lama dan gestur meskipun umpan balik sentuhan dinonaktifkan di setelan Android.
     Share Menu Playlist: Entri daftar putar di menu berbagi sistem menyimpan video ke daftar putar ini.
     Content Language: "Bahasa yang digunakan YouTube untuk judul dan deskripsi terjemahan, tanggal, dan jumlah. Hanya API lokal."
@@ -3060,7 +3076,7 @@ Tooltips:
     Show Scheduled Live Streams / Premieres First: Mempertahankan siaran langsung dan premiere mendatang di bagian atas umpan langganan. Jika dinonaktifkan, item tetap pada posisi pengumuman hingga dimulai. Perbarui umpan langganan satu kali setelah menonaktifkannya untuk mengambil tanggal pengumuman entri terjadwal yang sudah ada.
     Auto Refresh Interval: "Frekuensi OpenTubeX memperbarui umpan langganan secara otomatis selama aplikasi terbuka. Di Android, interval bukan nol juga memperbarui feed saat aplikasi ditutup."
     Refresh Subscriptions While App Is Closed: "Menyegarkan umpan di latar belakang. Di desktop, OpenTubeX tetap di baki sistem sampai Anda keluar; di Android, sistem yang menentukan waktunya."
-    Notify About New Uploads: Menampilkan notifikasi sistem di perangkat ini untuk channel yang notifikasinya Anda aktifkan di pengaturan langganannya. OpenTubeX memeriksa konten baru saat langganan diperbarui, jadi pilih interval pembaruan otomatis. Agar tetap mendapat notifikasi saat aplikasi ditutup, aktifkan juga pembaruan saat aplikasi ditutup.
+    Notify About New Uploads: Menampilkan notifikasi di perangkat ini untuk channel yang notifikasinya Anda aktifkan di pengaturan langganannya. OpenTubeX memeriksa konten baru saat langganan diperbarui, jadi pilih interval pembaruan otomatis. Agar tetap mendapat notifikasi saat aplikasi ditutup, aktifkan juga pembaruan saat aplikasi ditutup.
     RSS Feeds Auto Refresh Interval: Seberapa sering OpenTubeX memperbarui umpan RSS Anda secara otomatis saat aplikasi terbuka.
     Faster Subscription Refresh: "Memeriksa umpan RSS setiap saluran terlebih dahulu dan hanya memuat video, Shorts, dan siaran langsung dari saluran yang memiliki unggahan baru. Penyegaran otomatis juga melewati saluran yang dimuat dalam 10 menit terakhir. Untuk saluran tanpa unggahan baru, jumlah penayangan, video yang dihapus, dan judul yang diubah hanya diperbarui setiap beberapa jam, dan unggahan baru mungkin muncul lebih lambat saat umpan RSS tertinggal. Tidak tersedia dengan API Invidious."
     Show Collaborations From Other Channels: "Juga menampilkan video yang dibuat oleh saluran yang Anda langgani bersama saluran lain yang mengunggahnya. YouTube hanya mencantumkannya di tab Beranda saluran, jadi penyegaran video memeriksa paling banyak beberapa saluran, dan yang baru bisa memerlukan waktu sehari atau lebih untuk muncul. Hanya kolaborasi terbaru yang ditampilkan di sana yang ditemukan, beberapa saluran tidak menampilkannya sama sekali, dan tanggal publikasinya merupakan perkiraan. Tidak tersedia dengan API Invidious."
@@ -3254,6 +3270,11 @@ Downloads:
   Subtitle Format: Format Takarir
   Subtitle Languages: Bahasa Takarir
   Subtitle Languages Help: 'Pemilih bahasa yt-dlp yang dipisahkan koma, misalnya: en.*,de.*'
+  No Subtitles Available: Tidak ada subtitle yang tersedia
+  Audio Track:
+    Original: '{language} (asli)'
+    Dubbed: '{language} (sulih suara)'
+    Descriptive: '{language} (deskripsi audio)'
   Embed Cover Art: Sematkan gambar mini sebagai sampul
   Embed Metadata: Sematkan judul, pembuat, deskripsi, dan bab
   Additional yt-dlp Arguments: Argumen Tambahan yt-dlp
@@ -3576,6 +3597,17 @@ Yattee Server:
 Yattee Fallback Warning: Permintaan ini melewati server Yattee yang Anda konfigurasi dan terhubung langsung ke YouTube, sehingga mengungkap alamat IP Anda.
 Update With Package Manager: 'Perbarui dengan {packageManager}:'
 Update Command Copied: 'Perintah pembaruan disalin'
+App Update:
+  Update: Perbarui
+  Downloading: Mengunduh pembaruan… {percent}%
+  Installing: Memasang pembaruan. OpenTubeX ditutup selama Android memasangnya.
+  Updated By App: '{app} menjaga OpenTubeX tetap terbaru.'
+  Open App: Buka {app}
+  Permission Denied: Izinkan OpenTubeX menginstal aplikasi tidak dikenal untuk memasang pembaruan.
+  Not Enough Storage: Penyimpanan kosong tidak cukup untuk mengunduh pembaruan.
+  Download Failed: Tidak dapat mengunduh pembaruan.
+  Verification Failed: Pembaruan yang diunduh tidak lolos verifikasi, jadi tidak dipasang.
+  Install Failed: 'Android tidak dapat memasang pembaruan: {error}'
 Intel Build on Apple Silicon: 'Anda menggunakan versi Intel di Mac dengan Apple silicon, sehingga aplikasi berjalan lebih lambat. Pasang versi Apple silicon sebagai gantinya.'
 Download for Apple Silicon: 'Unduh untuk Apple silicon'
 x64 Build on Windows on Arm: 'Anda menggunakan versi x64 di PC Windows dengan prosesor Arm, sehingga aplikasi berjalan lebih lambat. Pasang versi Arm64 sebagai gantinya.'
@@ -3697,6 +3729,7 @@ Text Translation:
   Translating, please wait: Menerjemahkan, harap tunggu
   Translation failed: Terjemahan gagal
   Downloading Language Model: "Mengunduh model bahasa {source} ke {target} ({size}) dari {host}"
+  Downloading Language Models: "Mengunduh model bahasa {language} ({size}) dari {host}"
   Language Not Available On Device: "Bahasa {language} tidak dapat diterjemahkan di perangkat ini"
   Unknown Language: "Bahasa teks ini tidak diketahui"
   Already In Language: "Pesan ini sudah dalam bahasa {language}"

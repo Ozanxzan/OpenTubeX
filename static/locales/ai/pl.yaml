@@ -15,6 +15,9 @@ Search Listing:
     Members Only: Tylko dla wspierających
     Possibly AI-generated: Możliwie wygenerowane przez AI
 Home Page:
+  Show in full on the overview: 'Pokaż w całości w przeglądzie'
+  Show in full on the overview description: 'Pokazuje tutaj wszystkie rekomendacje zamiast jednego rzędu, bez osobnej karty.'
+  Show in full on the overview only section description: 'Strona główna pokazuje tylko tę sekcję, więc zawsze pokazuje wszystkie rekomendacje.'
   Overview: Przegląd
   Keep disabled and hide this section: "Pozostaw wyłączone i ukryj tę sekcję"
   Familiar description: "Preferuj nieobejrzane filmy z kanałów, które już lubisz."
@@ -49,7 +52,6 @@ Home Page:
   Matches interest: "Pasuje do Twojego zainteresowania tematem {topic}"
   Related discovery privacy: "Identyfikatory filmów są również wysyłane w celu znalezienia powiązanych filmów."
   Home: Strona główna
-  Description: Kontynuuj od miejsca, w którym przerwano, i zobacz ostatnią aktywność.
   Customize: Dostosuj stronę główną
   Done: Gotowe
   Customize description: Wybierz wyświetlane sekcje i ustaw je w wybranej kolejności.
@@ -78,11 +80,10 @@ Subscriptions:
   Channel Errors:
     Summary: "Nie udało się odświeżyć 1 kanału. | Nie udało się odświeżyć {count} kanałów. | Nie udało się odświeżyć {count} kanałów."
     Toast: "Nie udało się odświeżyć niektórych subskrybowanych kanałów. Kliknij, aby je zobaczyć."
-    Retry Channel: "Ponów dla {channel}"
     Retry All: "Ponów dla wszystkich"
     Show All: "Pokaż wszystkie"
     Show Fewer: "Pokaż mniej"
-    Hide Channel: "Ukryj błędy kanału {channel}"
+    Hide Errors: "Ukryj błędy"
     Channel Hidden: "Błędy kanału {channel} są ukryte. Możesz je ponownie wyświetlić w ustawieniach subskrypcji kanału. Kliknij, aby cofnąć."
   Cache Load Error: Nie udało się wczytać zapisanych kanałów subskrypcji.
   '{channel} is live': "{channel} nadaje na żywo"
@@ -136,6 +137,7 @@ Subscriptions:
     YouTube Channels Skipped: Pominięto kanały YouTube. Aby je subskrybować, zaimportuj plik w sekcji Dane i pamięć.
     Feeds Exported: Twoje kanały RSS zostały wyeksportowane.
     Search Feeds: Szukaj kanałów
+    Search Or Paste Feed: Wyszukaj lub wklej adres kanału RSS
     No Matching Feeds: Żaden kanał nie pasuje do wyszukiwania.
     Feed Count: 1 kanał | {count} kanały | {count} kanałów
     Selected Count: Wybrano {count} | Wybrano {count} | Wybrano {count}
@@ -167,7 +169,7 @@ Subscriptions:
     Platform: Platforma
     All Platforms: Wszystkie platformy
     Followed Channels: Obserwowane kanały na innych platformach
-    Description: Obserwuj kanały na platformach Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion i media.ccc.de, aby widzieć ich nowe materiały na karcie Platformy w swoich subskrypcjach. Znajduj kanały za pomocą wyszukiwania lub dodawaj je po adresie ich strony. Ich multimedia są odtwarzane za pomocą yt-dlp.
+    Description: Obserwuj kanały na platformach Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, Bilibili i media.ccc.de, aby widzieć ich nowe materiały na karcie Platformy w swoich subskrypcjach. Znajduj kanały za pomocą wyszukiwania lub dodawaj je po adresie ich strony. Ich multimedia są odtwarzane za pomocą yt-dlp.
     Platform Description: Obserwuj kanały na platformie {platform}, aby widzieć ich nowe materiały na karcie Platformy w swoich subskrypcjach. Znajduj kanały za pomocą wyszukiwania lub dodawaj je po adresie ich strony. Ich multimedia są odtwarzane za pomocą yt-dlp.
     Add Channel: Dodaj kanał
     Search Or Paste Channel: Wyszukaj lub wklej adres kanału
@@ -224,6 +226,7 @@ User Playlists:
   Repair Description: Przywróć brakujące dane filmów po zaimportowaniu playlist. Kolejność na playlistach pozostaje bez zmian.
   Remove Unavailable Videos: "Usuń niedostępne filmy"
   Remove Unavailable Videos Confirmation: "Usunąć niedostępne filmy? Znaleziono: {count}. Nie można sprawdzić: {uncertain}. Niesprawdzone filmy zostaną zachowane."
+  No Unavailable Videos Found With Unchecked Videos: "Nie znaleziono niedostępnych filmów. Nie można sprawdzić: {uncertain}."
   Add Missing Videos: "Dodaj brakujące filmy ze źródłowej playlisty"
   Source Playlist: "Źródłowa playlista"
   Save Playlist: "Zapisz playlistę"
@@ -422,6 +425,7 @@ Settings:
     Data Saver Thumbnails: "Miniatury oszczędzające dane"
     Tab Close Focus:
       Last active tab: "Ostatnio aktywna karta"
+      Last active tab Description: 'Gdy przeglądasz karty otwarte z jednej strony, zamknięcie jednej pokazuje następną z nich, a zamknięcie ostatniej przenosi z powrotem na tę stronę.'
       Next tab in tab order: "Następna karta w kolejności kart"
       Previous tab in tab order: "Poprzednia karta w kolejności kart"
     System Tray:
@@ -481,6 +485,12 @@ Settings:
       Language Models: "Pobrane modele językowe"
       No Language Models: "Na razie brak"
       Delete Language Model: "Usuń model językowy {source} → {target}"
+      Download Language: "Pobierz język"
+      Download Language Description: "Pobiera modele między językiem a angielskim, aby późniejsze tłumaczenie nie wymagało pobierania. Tłumaczenia między dwoma innymi językami przechodzą przez angielski."
+      Downloading Language: "Pobieranie: {language}"
+      Keep Language Model Loaded: "Utrzymuj model językowy {source} → {target} wczytany"
+      Keep Loaded Description: "Przypięte modele wczytują się przy uruchomieniu aplikacji i pozostają w pamięci, więc ich tłumaczenia zaczynają się od razu."
+      Language Download Failed: "Nie udało się pobrać modeli językowych dla języka: {language}"
     Playlist View Type:
       Playlist View Type: "Układ playlist"
     Thumbnail Previews: Podglądy w miniaturach
@@ -526,6 +536,7 @@ Settings:
     Notifications:
       Notifications: Powiadomienia
       System and In-App: Systemowe i w aplikacji
+      In-App Only: Tylko w aplikacji
       System Only: Tylko systemowe
       Off: Wyłączone
     Auto Load Next Page:
@@ -1037,6 +1048,8 @@ Settings:
     Clear Channel Index: Wyczyść zapisane kanały
     Clear Channel Index Confirmation: Wyczyścić zapisane kanały?
     Channel Index Effect: Stron kanałów nie będzie już można otworzyć offline, a paleta poleceń nie znajdzie filmów z Twoich subskrypcji, dopóki nie zostaną ponownie zapisane. Twoje subskrypcje nie zostaną zmienione.
+    Comment Pins: Przypięte komentarze
+    Comment Pins Description: Komentarze przypięte pod filmami i postami.
   Subscription Settings:
     Advanced: Zaawansowane
     Pin Header While Scrolling: "Przypnij nagłówek strony podczas przewijania"
@@ -1404,8 +1417,11 @@ Settings:
     Use Custom Passphrase: "Użyj zamiast tego własnego hasła dostępu"
     Choose a Custom Passphrase: "Wybierz własne hasło dostępu"
     Use Generated Phrase: "Użyj zamiast tego wygenerowanej frazy"
+    Syncing search history: Synchronizowanie historii wyszukiwania…
+    Syncing pinned comments: Synchronizowanie przypiętych komentarzy…
   Proxy Settings:
     IP block recovery script finished, reloading video: Zakończono wykonywanie skryptu omijania blokady IP, przeładowywanie wideo
+    Proxy May Be Blocked: "Witryna może blokować Twój serwer proxy. Spróbuj innego serwera proxy lub wyłącz proxy."
   SponsorBlock Settings:
     Reveal Generated User ID: Pokaż wygenerowany identyfikator użytkownika
     Custom Color: Własny kolor
@@ -1453,7 +1469,7 @@ Settings:
   AiSList Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Ukryj kanały publikujące byle jakie filmy AI"
-    Hide AI Slop Channels Tooltip: Ukrywa kanały z prowadzonej przez społeczność listy blokowania AiSList (aisloplist.com) w wynikach wyszukiwania, sekcji Na czasie i rekomendacjach oraz oznacza filmy z kanałów z jej listy ostrzeżeń. Nie wpływa na subskrypcje. Listy są pobierane z GitHuba raz dziennie i dotyczą tylko wyników wczytanych za pomocą lokalnego API.
+    Hide AI Slop Channels Tooltip: Ukrywa kanały z prowadzonej przez społeczność listy blokowania AiSList (aisloplist.com) w wynikach wyszukiwania, sekcji Na czasie i rekomendacjach oraz oznacza filmy z kanałów z jej listy ostrzeżeń. Nie wpływa na subskrypcje. Listy są pobierane z GitHuba raz dziennie.
     Downloading: Pobieranie list…
     Failed to Download: Nie udało się pobrać list
     Loaded Status: "Zablokowane kanały: {blocked} · Oznaczone kanały: {warned} · Zaktualizowano: {date}"
@@ -1684,7 +1700,6 @@ Video:
   PaidContentRegionRestricted: 'Obejrzenie tego filmu wymaga płatności, a YouTube nie oferuje go w Twoim kraju.'
   PaidContentAvailableIn: 'Obejrzenie tego filmu wymaga płatności, a YouTube oferuje go tylko w następujących krajach: {countries}.'
   PaidContentTrailer: "Oglądasz zwiastun"
-  Live videos cannot be marked as watched: 'Transmisje na żywo i nadchodzące filmy można oznaczyć jako obejrzane dopiero po ich zakończeniu'
   Play in Background: "Odtwarzaj w tle"
   Info panel source: 'Źródło: {source}'
   Remove Video from Queue: Usuń z kolejki
@@ -1732,13 +1747,10 @@ Video:
   Notification cancelled: Powiadomienie o rozpoczęciu wyłączone
   Notification unavailable: Powiadomienia systemowe są niedostępne
   Scheduled video starting: Rozpoczyna się zaplanowany film
-  Live notification body: '{videoTitle} rozpoczyna się teraz'
-  Live Chat Replay: Powtórka czatu na żywo
   Show Live Chat: Pokaż czat na żywo
   Show Live Chat Replay: Pokaż powtórkę czatu na żywo
   Close Live Chat: Zamknij czat na żywo
   Close Live Chat Replay: Zamknij powtórkę czatu na żywo
-  Live Chat Settings: Ustawienia czatu na żywo
   Show Live Chat Timestamps: Pokazuj znaczniki czasu
   Click to Reveal: "Kliknij, aby pokazać"
   Show Chat Badges: Pokaż odznaki
@@ -2161,7 +2173,7 @@ Tooltips:
     Thumbnail Previews: Najedź kursorem na miniaturę, aby zobaczyć podgląd filmu. Podglądy są wyciszone i nie trafiają do historii oglądania.
     Yattee Server: Instancja yattee-server, z której OpenTubeX wczytuje filmy, kanały, playlisty i wyniki wyszukiwania. Nazwa użytkownika i hasło są przechowywane wyłącznie na tym urządzeniu.
     Proxy Videos Through Yattee Server: Przesyła strumienie wideo i audio przez serwer. Pozostaw tę opcję włączoną, chyba że serwer korzysta z tego samego połączenia internetowego co Ty, ponieważ YouTube udostępnia strumienie tylko adresowi, który o nie poprosił. Miniatury są zawsze wczytywane bezpośrednio z YouTube.
-    Notifications: Wybierz, jak OpenTubeX powiadamia o transmisjach na żywo, nowych filmach i automatycznych pobraniach. Przy opcji Systemowe i w aplikacji powiadomienia pojawiają się w OpenTubeX podczas korzystania z niego, a w przeciwnym razie jako powiadomienia systemowe, a dzwonek je przechowuje. Wyłączone ukrywa też opcje powiadomień.
+    Notifications: Wybierz, jak OpenTubeX powiadamia o transmisjach na żywo, nowych filmach i automatycznych pobraniach. Przy opcji Systemowe i w aplikacji powiadomienia pojawiają się w OpenTubeX podczas korzystania z niego, a w przeciwnym razie jako powiadomienia systemowe, a dzwonek je przechowuje. Przy opcji Tylko w aplikacji powiadomienia pojawiają się tylko w OpenTubeX, a dzwonek przechowuje te, które przegapiono. Wyłączone ukrywa też opcje powiadomień.
     Ignore System Haptics Setting: Wibruj przy długim naciśnięciu i gestach, nawet gdy reakcja na dotyk jest wyłączona w ustawieniach Androida.
     Share Menu Playlist: Pozycja playlisty w systemowym menu udostępniania zapisuje filmy na tej playliście.
     Content Language: "Język, którego YouTube używa dla przetłumaczonych tytułów i opisów, dat oraz liczb. Tylko lokalne API."
@@ -2234,7 +2246,7 @@ Tooltips:
     Show in New Content Feed: "Karta Nowe i sekcja Nowe od ostatniej wizyty na stronie głównej pokazują tylko zaznaczone typy treści."
     Show Scheduled Live Streams / Premieres First: Umieszcza nadchodzące transmisje na żywo i premiery na górze kanału subskrypcji. Po wyłączeniu pozostają na pozycji zgodnej z datą ogłoszenia aż do rozpoczęcia. Po wyłączeniu odśwież kanał subskrypcji, aby pobrać daty ogłoszenia istniejących zaplanowanych pozycji.
     Refresh Subscriptions While App Is Closed: "Odświeża kanały w tle. Na komputerze OpenTubeX pozostaje w zasobniku systemowym do zamknięcia programu; na Androidzie o czasie decyduje system."
-    Notify About New Uploads: Wyświetla na tym urządzeniu powiadomienia systemowe dla kanałów, dla których włączono powiadomienia w ich ustawieniach subskrypcji. OpenTubeX sprawdza nowe treści podczas odświeżania subskrypcji, więc wybierz interwał odświeżania. Aby otrzymywać powiadomienia, gdy aplikacja jest zamknięta, włącz także odświeżanie, gdy aplikacja jest zamknięta.
+    Notify About New Uploads: Wyświetla na tym urządzeniu powiadomienia dla kanałów, dla których włączono powiadomienia w ich ustawieniach subskrypcji. OpenTubeX sprawdza nowe treści podczas odświeżania subskrypcji, więc wybierz interwał odświeżania. Aby otrzymywać powiadomienia, gdy aplikacja jest zamknięta, włącz także odświeżanie, gdy aplikacja jest zamknięta.
     Enable RSS Feeds: Pokazuje zakładkę RSS na stronie Subskrypcje z elementami kanałów RSS lub Atom, aby można było obserwować twórców z innych platform. Jej elementy otwierają się za pomocą yt-dlp.
     RSS Feeds Auto Refresh Interval: Jak często OpenTubeX automatycznie odświeża Twoje kanały RSS, gdy aplikacja jest otwarta.
     Faster Subscription Refresh: "Najpierw sprawdza kanał RSS każdego kanału i wczytuje filmy, Shorts i transmisje na żywo tylko z kanałów z nowymi przesłanymi filmami. Automatyczne odświeżanie pomija też kanały wczytane w ciągu ostatnich 10 minut. W kanałach bez nowych filmów liczba wyświetleń, usunięte filmy i zmienione tytuły aktualizują się tylko co kilka godzin, a nowe filmy mogą pojawić się później, gdy kanał RSS jest opóźniony. Niedostępne z API Invidious."
@@ -2398,6 +2410,11 @@ Downloads:
   Subtitle Format: Format napisów
   Subtitle Languages: Języki napisów
   Subtitle Languages Help: 'Selektory języków yt-dlp rozdzielone przecinkami, na przykład: en.*,de.*'
+  No Subtitles Available: Brak dostępnych napisów
+  Audio Track:
+    Original: '{language} (oryginał)'
+    Dubbed: '{language} (dubbing)'
+    Descriptive: '{language} (audiodeskrypcja)'
   Embed Cover Art: Osadź miniaturę jako okładkę
   Embed Metadata: Osadź tytuł, autora, opis i rozdziały
   Additional yt-dlp Arguments: Dodatkowe argumenty yt-dlp
@@ -2809,6 +2826,17 @@ Yattee Server:
 Yattee Fallback Warning: To żądanie pomija skonfigurowany serwer Yattee i łączy się bezpośrednio z YouTube, ujawniając Twój adres IP.
 Update With Package Manager: 'Zaktualizuj za pomocą {packageManager}:'
 Update Command Copied: 'Skopiowano polecenie aktualizacji'
+App Update:
+  Update: Aktualizuj
+  Downloading: Pobieranie aktualizacji… {percent}%
+  Installing: Instalowanie aktualizacji. OpenTubeX zostanie zamknięty, gdy Android będzie ją instalować.
+  Updated By App: '{app} dba o aktualność OpenTubeX.'
+  Open App: Otwórz {app}
+  Permission Denied: Zezwól OpenTubeX na instalowanie nieznanych aplikacji, aby zainstalować aktualizację.
+  Not Enough Storage: Za mało wolnego miejsca, aby pobrać aktualizację.
+  Download Failed: Nie udało się pobrać aktualizacji.
+  Verification Failed: Pobrana aktualizacja nie przeszła weryfikacji, więc nie została zainstalowana.
+  Install Failed: 'Android nie mógł zainstalować aktualizacji: {error}'
 Intel Build on Apple Silicon: 'Używasz wersji dla procesorów Intel na Macu z Apple silicon, więc aplikacja działa wolniej. Zainstaluj zamiast niej wersję dla Apple silicon.'
 Download for Apple Silicon: 'Pobierz dla Apple silicon'
 x64 Build on Windows on Arm: 'Używasz wersji x64 na komputerze z systemem Windows i procesorem Arm, więc aplikacja działa wolniej. Zainstaluj zamiast niej wersję Arm64.'
@@ -2946,6 +2974,7 @@ Text Translation:
   Translating, please wait: Tłumaczenie, zaczekaj
   Translation failed: Nie udało się przetłumaczyć
   Downloading Language Model: "Pobieranie modelu językowego {source} → {target} ({size}) z {host}"
+  Downloading Language Models: "Pobieranie modeli językowych dla języka {language} ({size}) z {host}"
   Language Not Available On Device: "Tekstu w języku {language} nie można przetłumaczyć na tym urządzeniu"
   Unknown Language: "Język tego tekstu jest nieznany"
   Already In Language: "Ta wiadomość jest już w języku {language}"

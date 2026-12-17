@@ -266,7 +266,7 @@
             :icon="minimizedSettingsWindowIcon"
           />
         </button>
-        <FtNotificationCenter v-if="supportsNotificationHistory && store.getters.getNotificationMode === 'both' && !tvLayout" />
+        <FtNotificationCenter v-if="supportsNotificationHistory && showsInAppNotifications(store.getters.getNotificationMode) && !tvLayout" />
         <button
           v-if="showDownloadsButton && !headerShortcutsOverflow"
           type="button"
@@ -360,6 +360,7 @@ import CapacitorPhoneTabSwitcher from './CapacitorPhoneTabSwitcher.vue'
 
 import store from '../../store/index'
 import { usesInvidiousApi } from '../../../apiBackends'
+import { invidiousFallbackSignal } from '../../helpers/api/fallback'
 
 import { getConfiguredKeyboardShortcuts, SEARCH_RESULTS_DISPLAY_LIMIT } from '../../../constants'
 import { matchesKeyboardShortcut } from '../../helpers/keyboardShortcuts'
@@ -376,6 +377,7 @@ import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
 import { usesCapacitorTabletLayout } from '../../helpers/capacitorLayout'
 import { getNotificationThumbnailUrl, supportsNotificationHistory } from '../../helpers/notificationHistory'
+import { showsInAppNotifications } from '../../../notificationModes'
 import { waitForLoadedPageTitle } from '../../helpers/loadedPageTitles'
 import { getViewportWidth } from '../../helpers/viewport'
 
@@ -1353,7 +1355,8 @@ async function loadSearchSuggestions(query, controller) {
     if (!process.env.SUPPORTS_LOCAL_API || usesInvidiousApi(backendPreference.value)) {
       try {
         const { getInvidiousSearchSuggestions } = await import('../../helpers/api/invidious')
-        suggestions = (await getInvidiousSearchSuggestions(query, signal)).suggestions
+        const requestSignal = invidiousFallbackSignal({ backend: backendPreference.value, fallback: backendFallback.value }, signal)
+        suggestions = (await getInvidiousSearchSuggestions(query, requestSignal)).suggestions
       } catch (error) {
         if (signal.aborted || !process.env.SUPPORTS_LOCAL_API || !backendFallback.value) throw error
         showInvidiousFallbackToast(backendPreference.value)

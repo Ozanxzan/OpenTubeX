@@ -161,6 +161,9 @@ Stats:
   Hours: '{hours} tim'
   Hours and minutes: '{hours} tim {minutes} min'
 Home Page:
+  Show in full on the overview: 'Visa helt i översikten'
+  Show in full on the overview description: 'Visar hela flödet här i stället för en rad, utan en egen flik.'
+  Show in full on the overview only section description: 'Startsidan visar bara det här avsnittet, så den visar alltid hela flödet.'
   Overview: Översikt
   Keep disabled and hide this section: "Behåll inaktiverat och dölj det här avsnittet"
   Familiar description: "Prioritera osedda videor från kanaler du redan gillar."
@@ -195,7 +198,6 @@ Home Page:
   Matches interest: "Matchar ditt intresse för {topic}"
   Related discovery privacy: "Video-ID:n skickas också för att hitta relaterade videor."
   Home: Startsida
-  Description: Fortsätt där du slutade och se den senaste aktiviteten.
   Customize: Anpassa startsidan
   Done: Klar
   Customize description: Välj vilka avsnitt som ska visas och ordna dem i önskad ordning.
@@ -224,11 +226,10 @@ Subscriptions:
   Channel Errors:
     Summary: "1 kanal kunde inte uppdateras. | {count} kanaler kunde inte uppdateras."
     Toast: "Vissa prenumererade kanaler kunde inte uppdateras. Klicka för att visa dem."
-    Retry Channel: "Försök igen med {channel}"
     Retry All: "Försök igen med alla"
     Show All: "Visa alla"
     Show Fewer: "Visa färre"
-    Hide Channel: "Dölj fel från {channel}"
+    Hide Errors: "Dölj fel"
     Channel Hidden: "Fel från {channel} är dolda. Du kan visa dem igen i kanalens prenumerationsinställningar. Klicka för att ångra."
   Cache Load Error: Dina sparade prenumerationsflöden kunde inte läsas in.
   '{channel} is live': "{channel} sänder live"
@@ -295,6 +296,7 @@ Subscriptions:
     YouTube Channels Skipped: YouTube-kanaler hoppades över. Importera filen under Data och lagring för att prenumerera på dem.
     Feeds Exported: Dina RSS-flöden har exporterats.
     Search Feeds: Sök bland flöden
+    Search Or Paste Feed: Sök eller klistra in en flödesadress
     No Matching Feeds: Inga flöden matchar din sökning.
     Feed Count: 1 flöde | {count} flöden
     Selected Count: '{count} vald | {count} valda'
@@ -326,7 +328,7 @@ Subscriptions:
     Platform: Plattform
     All Platforms: Alla plattformar
     Followed Channels: Följda kanaler på andra plattformar
-    Description: Följ kanaler på Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion och media.ccc.de för att se deras uppladdningar på fliken Plattformar i dina prenumerationer. Hitta kanaler med sökningen eller lägg till dem med adressen till deras sida. Deras media spelas upp med yt-dlp.
+    Description: Följ kanaler på Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, Bilibili och media.ccc.de för att se deras uppladdningar på fliken Plattformar i dina prenumerationer. Hitta kanaler med sökningen eller lägg till dem med adressen till deras sida. Deras media spelas upp med yt-dlp.
     Platform Description: Följ kanaler på {platform} för att se deras uppladdningar på fliken Plattformar i dina prenumerationer. Hitta kanaler med sökningen eller lägg till dem med adressen till deras sida. Deras media spelas upp med yt-dlp.
     Add Channel: Lägg till kanal
     Search Or Paste Channel: Sök eller klistra in en kanaladress
@@ -386,6 +388,7 @@ User Playlists:
   Repair Description: Återställ saknade videouppgifter efter import av spellistor. Spellistornas ordning ändras inte.
   Remove Unavailable Videos: "Ta bort otillgängliga videor"
   Remove Unavailable Videos Confirmation: "Ta bort otillgängliga videor? Hittade: {count}. Kunde inte kontrollera: {uncertain}. Okontrollerade videor kommer att behållas."
+  No Unavailable Videos Found With Unchecked Videos: "Inga otillgängliga videor hittades. Kunde inte kontrollera: {uncertain}."
   Add Missing Videos: "Lägg till saknade videor från den ursprungliga spellistan"
   Source Playlist: "Ursprunglig spellista"
   Save Playlist: "Spara spellista"
@@ -697,6 +700,7 @@ Settings:
       After current tab in opened order: Efter aktuell flik, i öppningsordning
     Tab Close Focus:
       Last active tab: "Senast aktiva fliken"
+      Last active tab Description: 'När du går igenom flikar som du öppnat från en sida visar stängning av en flik nästa av dem, och stängning av den sista tar dig tillbaka till sidan.'
       Next tab in tab order: "Nästa flik i flikordningen"
       Previous tab in tab order: "Föregående flik i flikordningen"
       Tab Close Focus: När den aktiva fliken har stängts
@@ -737,6 +741,12 @@ Settings:
       Language Models: "Nedladdade språkmodeller"
       No Language Models: "Inga ännu"
       Delete Language Model: "Ta bort språkmodellen för {source} till {target}"
+      Download Language: "Ladda ned ett språk"
+      Download Language Description: "Laddar ned modellerna mellan ett språk och engelska, så att översättning av det inte behöver någon nedladdning senare. Översättningar mellan två andra språk går via engelska."
+      Downloading Language: "Laddar ned {language}"
+      Keep Language Model Loaded: "Håll språkmodellen för {source} till {target} inläst"
+      Keep Loaded Description: "Fästa modeller läses in när appen startar och stannar i minnet, så att deras översättningar börjar direkt."
+      Language Download Failed: "Det gick inte att ladda ned språkmodellerna för {language}"
     Avoid translation:
       Avoid translation: Föredra oöversatt videotext
       Disabled: Inaktiverat
@@ -794,6 +804,7 @@ Settings:
     Notifications:
       Notifications: Aviseringar
       System and In-App: System och i appen
+      In-App Only: Endast i appen
       System Only: Endast system
       Off: Av
     Auto Load Next Page:
@@ -1530,6 +1541,8 @@ Settings:
     Clear Channel Index: Rensa sparade kanaler
     Clear Channel Index Confirmation: Vill du rensa de sparade kanalerna?
     Channel Index Effect: Kanalsidor kan inte längre öppnas offline, och kommandopaletten hittar inte videorna från dina prenumerationer förrän de har sparats igen. Dina prenumerationer ändras inte.
+    Comment Pins: Fästa kommentarer
+    Comment Pins Description: Kommentarer som du har fäst på videor och inlägg.
   Subscription Settings:
     Advanced: Avancerat
     Pin Header While Scrolling: "Fäst sidhuvudet vid rullning"
@@ -1952,6 +1965,8 @@ Settings:
     Continue in Browser: 'Fortsätt i webbläsaren. OpenTubeX fortsätter när du är klar.'
     Connected with Single Sign-On: 'Ansluten med enkel inloggning'
     Delete Single Sign-On Account Hint: 'Webbläsaren öppnas så att du kan bekräfta borttagningen hos din inloggningsleverantör.'
+    Syncing search history: Synkroniserar sökhistorik…
+    Syncing pinned comments: Synkroniserar fästa kommentarer…
   Proxy Settings:
     IP Block Recovery Script Path: Skript för återställning efter IP-blockering
     Running IP block recovery script: Kör skript för återställning efter IP-blockering
@@ -1960,6 +1975,7 @@ Settings:
     Reloading video after IP block recovery: Läser in videon igen efter återställning från IP-blockering
     IP block recovery script finished, reloading video: Skriptet för återställning efter IP-blockering är klart, läser in videon igen
     Failed to select IP block recovery script: Det gick inte att välja skript för återställning efter IP-blockering
+    Proxy May Be Blocked: "Webbplatsen kanske blockerar din proxy. Prova en annan proxyserver eller stäng av proxyn."
   SponsorBlock Settings:
     Enable SponsorBlock Submission: Aktivera inskickning till SponsorBlock
     SponsorBlock Private User ID (optional): Privat användar-ID (valfritt)
@@ -2019,7 +2035,7 @@ Settings:
   AiSList Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Dölj kanaler som publicerar lågkvalitativa AI-videor"
-    Hide AI Slop Channels Tooltip: Döljer kanaler på den gemenskapsunderhållna AiSList-blockeringslistan (aisloplist.com) i sökresultat, Populärt just nu och rekommendationer, och märker videor från kanaler på dess varningslista. Prenumerationer påverkas inte. Listorna laddas ned från GitHub en gång om dagen och gäller bara resultat som läses in med det lokala API:et.
+    Hide AI Slop Channels Tooltip: Döljer kanaler på den gemenskapsunderhållna AiSList-blockeringslistan (aisloplist.com) i sökresultat, Populärt just nu och rekommendationer, och märker videor från kanaler på dess varningslista. Prenumerationer påverkas inte. Listorna laddas ned från GitHub en gång om dagen.
     Downloading: Laddar ned listorna…
     Failed to Download: Det gick inte att ladda ned listorna
     Loaded Status: "Blockerade kanaler: {blocked} · Flaggade kanaler: {warned} · Uppdaterad: {date}"
@@ -2954,7 +2970,7 @@ Tooltips:
     Remember Tab Navigation History: Varje fliks bakåt- och framåthistorik sparas och återställs när OpenTubeX startas om.
     Yattee Server: Den yattee-server-instans som OpenTubeX hämtar videor, kanaler, spellistor och sökresultat från. Användarnamnet och lösenordet lagras bara på den här enheten.
     Proxy Videos Through Yattee Server: Skickar video- och ljudströmmar via servern. Låt detta vara aktiverat om inte servern använder samma internetanslutning som du, eftersom YouTube bara levererar strömmar till den adress som begärde dem. Miniatyrbilder läses alltid in direkt från YouTube.
-    Notifications: Välj hur OpenTubeX meddelar dig om livesändningar, nya uppladdningar och automatiska nedladdningar. Med System och i appen visas aviseringar i OpenTubeX medan du använder det och annars som systemaviseringar, och klockan sparar dem. Av döljer även aviseringsalternativen.
+    Notifications: Välj hur OpenTubeX meddelar dig om livesändningar, nya uppladdningar och automatiska nedladdningar. Med System och i appen visas aviseringar i OpenTubeX medan du använder det och annars som systemaviseringar, och klockan sparar dem. Med Endast i appen visas de bara i OpenTubeX, och klockan sparar dem du har missat. Av döljer även aviseringsalternativen.
     Ignore System Haptics Setting: Vibrera vid långa tryck och gester även när beröringsåterkoppling är avstängd i Androids inställningar.
     Share Menu Playlist: Spellisteposten i systemets delningsmeny sparar videor i den här spellistan.
     Content Language: "Språket som YouTube använder för översatta titlar och beskrivningar, datum och antal. Bara lokalt API."
@@ -3045,7 +3061,7 @@ Tooltips:
     Show Scheduled Live Streams / Premieres First: Behåller kommande liveströmmar och premiärer högst upp i prenumerationsflödet. När funktionen är inaktiverad ligger de kvar på platsen för tillkännagivandet tills de startar. Uppdatera prenumerationsflödet en gång efter inaktiveringen för att hämta tillkännagivandedatum för befintliga schemalagda poster.
     Auto Refresh Interval: "Hur ofta OpenTubeX automatiskt uppdaterar prenumerationsflödet medan appen är öppen. På Android uppdaterar ett intervall över noll även flödet när appen är stängd."
     Refresh Subscriptions While App Is Closed: "Uppdaterar flöden i bakgrunden. På datorn stannar OpenTubeX i systemfältet tills du avslutar; på Android bestämmer systemet när."
-    Notify About New Uploads: Visar systemaviseringar på den här enheten för kanaler vars aviseringar du har aktiverat i deras prenumerationsinställningar. OpenTubeX söker efter nytt innehåll när prenumerationer uppdateras, så välj ett intervall för automatisk uppdatering. Om du vill få aviseringar medan appen är stängd aktiverar du även uppdatering medan appen är stängd.
+    Notify About New Uploads: Visar aviseringar på den här enheten för kanaler vars aviseringar du har aktiverat i deras prenumerationsinställningar. OpenTubeX söker efter nytt innehåll när prenumerationer uppdateras, så välj ett intervall för automatisk uppdatering. Om du vill få aviseringar medan appen är stängd aktiverar du även uppdatering medan appen är stängd.
     RSS Feeds Auto Refresh Interval: Hur ofta OpenTubeX automatiskt uppdaterar dina RSS-flöden medan appen är öppen.
     Faster Subscription Refresh: "Kontrollerar först varje kanals RSS-flöde och läser bara in videor, Shorts och livesändningar från kanaler med nya uppladdningar. Automatiska uppdateringar hoppar också över kanaler som lästs in de senaste 10 minuterna. För kanaler utan nya uppladdningar uppdateras visningar, borttagna videor och ändrade titlar bara med några timmars mellanrum, och nya uppladdningar kan dyka upp senare när RSS-flödet släpar efter. Inte tillgängligt med Invidious-API:t."
     Show Collaborations From Other Channels: "Visar även videor som kanaler du prenumererar på har gjort tillsammans med en annan kanal som laddade upp dem. YouTube visar dem bara på en kanals Hem-flik, så en uppdatering av videor kontrollerar högst några kanaler, och nya kan ta en dag eller mer att dyka upp. Bara de senaste samarbetena som visas där hittas, vissa kanaler visar inga, och deras publiceringsdatum är ungefärliga. Inte tillgängligt med Invidious-API:et."
@@ -3239,6 +3255,11 @@ Downloads:
   Subtitle Format: Undertextformat
   Subtitle Languages: Undertextspråk
   Subtitle Languages Help: 'Kommaseparerade språkväljare för yt-dlp, exempelvis: en.*,de.*'
+  No Subtitles Available: Inga undertexter tillgängliga
+  Audio Track:
+    Original: '{language} (original)'
+    Dubbed: '{language} (dubbat)'
+    Descriptive: '{language} (syntolkning)'
   Embed Cover Art: Bädda in miniatyrbilden som omslagsbild
   Embed Metadata: Bädda in titel, skapare, beskrivning och kapitel
   Additional yt-dlp Arguments: Extra argument för yt-dlp
@@ -3560,6 +3581,17 @@ Yattee Server:
 Yattee Fallback Warning: Den här begäran kringgår din konfigurerade Yattee-server och ansluter direkt till YouTube, vilket avslöjar din IP-adress.
 Update With Package Manager: 'Uppdatera med {packageManager}:'
 Update Command Copied: 'Uppdateringskommandot har kopierats'
+App Update:
+  Update: Uppdatera
+  Downloading: Laddar ner uppdateringen … {percent} %
+  Installing: Installerar uppdateringen. OpenTubeX stängs medan Android installerar den.
+  Updated By App: '{app} håller OpenTubeX uppdaterat.'
+  Open App: Öppna {app}
+  Permission Denied: Tillåt OpenTubeX att installera okända appar för att installera uppdateringen.
+  Not Enough Storage: Det finns inte tillräckligt med ledigt lagringsutrymme för att ladda ner uppdateringen.
+  Download Failed: Det gick inte att ladda ner uppdateringen.
+  Verification Failed: Den nedladdade uppdateringen klarade inte kontrollen och installerades därför inte.
+  Install Failed: 'Android kunde inte installera uppdateringen: {error}'
 Intel Build on Apple Silicon: 'Du använder Intel-versionen på en Mac med Apple silicon, så appen körs långsammare. Installera Apple silicon-versionen i stället.'
 Download for Apple Silicon: 'Hämta för Apple silicon'
 x64 Build on Windows on Arm: 'Du använder x64-versionen på en Windows-dator med Arm-processor, så appen körs långsammare. Installera Arm64-versionen i stället.'
@@ -3681,6 +3713,7 @@ Text Translation:
   Translating, please wait: Översätter, vänta
   Translation failed: Översättningen misslyckades
   Downloading Language Model: "Laddar ned språkmodellen för {source} till {target} ({size}) från {host}"
+  Downloading Language Models: "Laddar ned språkmodellerna för {language} ({size}) från {host}"
   Language Not Available On Device: "{language} kan inte översättas på den här enheten"
   Unknown Language: "Språket i den här texten är okänt"
   Already In Language: "Det här meddelandet är redan på {language}"

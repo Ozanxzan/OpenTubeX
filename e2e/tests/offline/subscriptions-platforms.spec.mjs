@@ -5,10 +5,12 @@ import { fileURLToPath } from 'node:url'
 import {
   choosePickerPaths,
   expect,
+  getViewport,
   goTo,
   goToSettingsSection,
   openNewWindowFromTabBar,
   sel,
+  setWindowSize,
   test,
   waitForAppReady
 } from '../../helpers/app.mjs'
@@ -419,6 +421,71 @@ test.describe('Channels on other platforms', () => {
       expect(loadsOfOther).toHaveLength(1)
     })
 
+    test('keeps the items and name of a channel followed again during a refresh that loaded it before', async ({ page }) => {
+      const users = { [CHANNEL.id]: twitchUser(CHANNEL) }
+      await mockTwitch(page, users)
+      await goTo(page, 'subscriptions')
+      await page.locator('[data-platforms-tab]').click()
+      const titles = page.locator('#subscriptionsPanel [data-platform-section="videos"] .h3Title')
+      await expect(titles).toHaveText(['Streamer newest VOD', 'Streamer older VOD'])
+
+      // The refresh gets its answer only after the channel is followed again
+      let refreshRoute
+      let refreshAnswer
+      await page.route('https://gql.twitch.tv/gql', route => {
+        const { variables } = route.request().postDataJSON()
+        if (refreshRoute || !variables.ids) return route.fallback()
+        refreshRoute = route
+        refreshAnswer = structuredClone({ data: { users: variables.ids.map(id => users[id] ?? null) } })
+      })
+      await page.locator('.subscriptionsHeader').getByRole('button', { name: /^Refresh Platforms/ }).click()
+      await expect.poll(() => refreshRoute).toBeTruthy()
+      await page.evaluate(() => window.$store.dispatch('updateFollowedChannels', () => []))
+      users[CHANNEL.id].videos.edges.unshift({ node: { id: '10013', title: 'Streamer brand new VOD', publishedAt: new Date(now - 60000).toISOString(), lengthSeconds: 90, previewThumbnailURL: 'https://twitch.example.test/vod.jpg' } })
+      users[CHANNEL.id].displayName = 'Streamer Renamed'
+      await goTo(page, 'subscribedchannels')
+      const input = page.getByRole('searchbox', { name: 'Search Channels' })
+      await input.fill('https://www.twitch.tv/Streamer')
+      await input.press('Enter')
+      await expect(input).toHaveValue('')
+      await refreshRoute.fulfill({ json: refreshAnswer })
+
+      await goTo(page, 'subscriptions')
+      await page.locator('[data-platforms-tab]').click()
+      await expect(page.locator('[data-platforms-tab] .tabLoadingIndicator')).toHaveCount(0)
+      await expect(titles).toHaveText(['Streamer brand new VOD', 'Streamer newest VOD', 'Streamer older VOD'])
+      expect(await page.evaluate(() => window.$store.getters.getFollowedChannels.map(channel => channel.name))).toEqual(['Streamer Renamed'])
+    })
+
+    test('loads a channel followed again through a sync during a refresh once that refresh ends', async ({ page }) => {
+      const users = { [CHANNEL.id]: twitchUser(CHANNEL) }
+      await mockTwitch(page, users)
+      await goTo(page, 'subscriptions')
+      await page.locator('[data-platforms-tab]').click()
+      const titles = page.locator('#subscriptionsPanel [data-platform-section="videos"] .h3Title')
+      await expect(titles).toHaveText(['Streamer newest VOD', 'Streamer older VOD'])
+
+      let refreshRoute
+      await page.route('https://gql.twitch.tv/gql', route => {
+        if (refreshRoute || !route.request().postDataJSON().variables.ids) return route.fallback()
+        refreshRoute = route
+      })
+      await page.locator('.subscriptionsHeader').getByRole('button', { name: /^Refresh Platforms/ }).click()
+      await expect.poll(() => refreshRoute).toBeTruthy()
+      // Synced follows come without the items that a follow here loads
+      await page.evaluate(() => window.$store.dispatch('updateFollowedChannels', () => []))
+      // The tab goes away without followed channels
+      await expect(page.locator('[data-platforms-tab]')).toHaveCount(0)
+      await page.evaluate(channel => window.$store.dispatch('updateFollowedChannels', followed => [...followed, channel]), followed(CHANNEL))
+      // Showing the tab waits for the running refresh, which loaded the channel before
+      await page.locator('[data-platforms-tab]').click()
+      users[CHANNEL.id].videos.edges.unshift({ node: { id: '10013', title: 'Streamer brand new VOD', publishedAt: new Date(now - 60000).toISOString(), lengthSeconds: 90, previewThumbnailURL: 'https://twitch.example.test/vod.jpg' } })
+      await refreshRoute.fallback()
+
+      await expect(titles).toHaveText(['Streamer brand new VOD', 'Streamer newest VOD', 'Streamer older VOD'])
+      await expect(page.locator('[data-platforms-tab] .tabLoadingIndicator')).toHaveCount(0)
+    })
+
     test('takes over the items and history that earlier versions cached', async ({ page }) => {
       const requests = await mockTwitch(page, { [CHANNEL.id]: twitchUser(CHANNEL) })
       const key = `twitch:${CHANNEL.id}`
@@ -662,7 +729,7 @@ test.describe('Channels on other platforms', () => {
     })
   })
 
-  test('searches Twitch for channels and videos, and follows a channel from the results', async ({ page }) => {
+  test('searches Twitch for channels and videos, and follows a channel from the results', async ({ app, page }) => {
     await mockTwitch(page, { [CHANNEL.id]: twitchUser(CHANNEL), [OTHER_CHANNEL.id]: twitchUser(OTHER_CHANNEL) })
     await page.locator(sel.searchInput).fill('stream')
     await page.locator(sel.searchInput).press('Enter')
@@ -686,6 +753,17 @@ test.describe('Channels on other platforms', () => {
     await expect(page.getByRole('combobox', { name: 'Platform' })).toContainText('Twitch')
     await expect(page.getByRole('combobox', { name: 'Type' })).toContainText('Channels')
     await expect(result.locator('.h3Title')).toHaveText('Other')
+
+    // Phones show both beside the title as icon buttons
+    const viewport = await getViewport(page)
+    await setWindowSize(app, page, { width: 375, height: 700 })
+    await expect(page.getByRole('combobox', { name: 'Type' })).toBeHidden()
+    await page.getByRole('button', { name: 'Type' }).click()
+    await page.getByRole('menuitemradio', { name: 'Videos' }).click()
+    await expect(page.locator('.platformSearch .ft-list-item .h3Title').first()).toBeVisible()
+    await expect(result).toHaveCount(0)
+    await setWindowSize(app, page, viewport)
+    await expect(page.getByRole('combobox', { name: 'Type' })).toContainText('Videos')
 
     // YouTube's search links search YouTube, and the next search Twitch again
     await page.locator(sel.searchInput).fill('https://www.youtube.com/results?search_query=example')

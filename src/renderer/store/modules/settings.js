@@ -17,6 +17,7 @@ import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { isTwitchPageEnabled, normalizeDisabledPlatforms } from '../../../disabledPlatforms.js'
 import { ANDROID_PROXY_SETTING_KEYS, configureAndroidProxy, readAndroidProxySettings } from '../../helpers/androidProxy'
 import { ensureAndroidLocalNetworkAccess } from '../../helpers/androidLocalNetwork'
+import { setNativeAppLocale } from '../../helpers/nativeAppLocale'
 import { getTabNavigationService } from '../../tabs/TabNavigationService'
 import { getSystemLocale, showToast } from '../../helpers/utils'
 import { normalizeTabBarPosition } from '../../constants/tabBarPosition'
@@ -37,6 +38,8 @@ import {
 import { SUBSCRIPTION_CHANNEL_SETTINGS_SYNC_KEY } from '../../helpers/subscription-settings-sync'
 import { PLAYLIST_PREFERENCES_SYNC_KEYS } from '../../helpers/playlist-preferences-sync'
 import { CUSTOM_THEMES_SYNC_KEY } from '../../../customTheme.js'
+import { emitCommentPinsChanged } from '../../helpers/sync-comment-pins.js'
+import { SYNC_OPTION_REASONS } from '../../helpers/sync-server-scheduling.js'
 import { normalizeQuickSettings } from '../../helpers/quickSettings.js'
 import { normalizeFullscreenActions } from '../../helpers/fullscreenActions.js'
 import { normalizeFloatingMiniPlayerControls, normalizePhoneMiniPlayerControls } from '../../helpers/miniPlayerControls.js'
@@ -276,6 +279,29 @@ function terminateUnusedTranslationLanguageDetector({ getters }, value, changedG
     .catch(() => {})
 }
 
+// Whether this window asked the translation engine to keep models loaded
+let keepsTranslationModelsLoaded = false
+
+/**
+ * Loads the language models that the user keeps loaded, once the app shows,
+ * and releases them when device translation is no longer used.
+ * @param {{ getters: Record<string, any> }} store
+ */
+function keepTranslationModelsLoaded({ getters }) {
+  // Side effects run before the setting is committed, so it is read after that.
+  whenStartupSplashHidden(() => queueMicrotask(() => {
+    const keys = getters.getTranslationService === 'device' && Array.isArray(getters.getTranslationModelsKeptLoaded)
+      ? getters.getTranslationModelsKeptLoaded
+      : []
+    // Most sessions never load the engine, which needs no release then.
+    if (keys.length === 0 && !keepsTranslationModelsLoaded) return
+    keepsTranslationModelsLoaded = keys.length > 0
+    import('../../helpers/translation/deviceTranslation')
+      .then(({ keepModelsLoaded }) => keepModelsLoaded(keys))
+      .catch(error => console.error('Could not load the language models', error))
+  }))
+}
+
 const sideEffectHandlers = {
   diagnosticLogging: (_store, value) => {
     setDiagnosticLogging(value === true)
@@ -286,12 +312,6 @@ const sideEffectHandlers = {
   },
 
   useAiSlopList: ({ dispatch, getters }, value) => {
-    // The list only matches local API results and the web build hides the setting,
-    // so a value synced from another platform must not download anything there
-    if (!process.env.SUPPORTS_LOCAL_API) {
-      return
-    }
-
     if (!value) {
       dispatch('clearAiSlopList')
       return
@@ -317,6 +337,8 @@ const sideEffectHandlers = {
     value !== 'disabled' && store.getters.getAvoidTranslationLanguages === 'readable', 'getAvoidTranslation'),
   avoidTranslationLanguages: (store, value) => terminateUnusedTranslationLanguageDetector(store,
     value === 'readable' && store.getters.getAvoidTranslation !== 'disabled', 'getAvoidTranslationLanguages'),
+  translationService: store => keepTranslationModelsLoaded(store),
+  translationModelsKeptLoaded: store => keepTranslationModelsLoaded(store),
 
   showVolumeBoostToggle: ({ commit }, value) => {
     // Turning the toggle back on must not resume an earlier boost
@@ -407,6 +429,8 @@ const sideEffectHandlers = {
     if (!isLatest()) return
     i18n.global.locale.value = targetLocale
     rememberStartupLocale(targetLocale)
+    // Native strings, such as home screen widgets, follow the same language.
+    setNativeAppLocale(value === 'system' ? '' : targetLocale).catch(console.error)
     // Region names are only needed in Settings and Trending pickers, so load
     // them without blocking startup readiness.
     dispatch('getRegionData', targetLocale).catch(console.error)
@@ -493,11 +517,20 @@ export function isSettingSyncable(settingKey) {
 
 /**
  * The sync option a setting syncs with. The settings of channels and playlists
- * sync with them, not with the app settings.
+ * sync with them, and followed feeds and channels with the subscriptions, not
+ * with the app settings.
  * @param {string} settingKey
  */
 export function settingSyncOption(settingKey) {
-  return ITEM_SETTINGS_SYNC_OPTIONS.get(settingKey) ?? 'syncServerSyncSettings'
+  return ITEM_SETTINGS_SYNC_OPTIONS.get(settingKey) ?? settingTraits(settingKey).syncsWith ?? 'syncServerSyncSettings'
+}
+
+/**
+ * The reason to schedule a sync with after an edit of a setting
+ * @param {string} settingKey
+ */
+export function settingSyncReason(settingKey) {
+  return SYNC_OPTION_REASONS[settingSyncOption(settingKey)]
 }
 
 export function isSettingSyncEnabled(settings, settingKey) {
@@ -507,10 +540,12 @@ export function isSettingSyncEnabled(settings, settingKey) {
   return isSettingSyncable(settingKey) && !excluded.includes(settingKey)
 }
 
+/** The settings that sync with the sync options turned on in `settings` */
 export function getSyncableSettingKeys(settings) {
   return Object.keys(state).filter(settingKey => {
     const { requires } = settingTraits(settingKey)
-    return isSettingSyncEnabled(settings, settingKey) && (requires === undefined || Boolean(settings[requires]))
+    return isSettingSyncEnabled(settings, settingKey) && Boolean(settings[settingSyncOption(settingKey)]) &&
+      (requires === undefined || Boolean(settings[requires]))
   })
 }
 
@@ -2269,6 +2304,14 @@ const customActions = {
           default:
             console.error('search history: invalid sync event received')
         }
+      })
+
+      // Keys name their profile, so the records of other data scopes match no
+      // comments shown. Only clearing every pin sends no records, which nothing
+      // shown needs. Installed by the first comment section instead, the
+      // handler kept it and its watch page from being collected.
+      window.ftElectron.handleSyncCommentPins((_event, records) => {
+        if (Array.isArray(records)) emitCommentPinsChanged(records)
       })
 
       window.ftElectron.handleSyncPlaylists((event, data, scope) => {

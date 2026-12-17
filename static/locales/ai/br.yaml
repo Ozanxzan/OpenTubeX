@@ -161,6 +161,9 @@ Stats:
   Hours: "{hours} e"
   Hours and minutes: "{hours} e {minutes} min"
 Home Page:
+  Show in full on the overview: 'Diskouez a-bezh en alberz'
+  Show in full on the overview description: 'Diskouez a ra ar gwazh a-bezh amañ e-lec’h ur renk, hep ivinell dezhañ.'
+  Show in full on the overview only section description: 'Ar bajenn-degemer a ziskouez ar rann-mañ hepken, setu e tiskouez ar gwazh a-bezh bepred.'
   Overview: Alberz
   Keep disabled and hide this section: "Lezel diweredekaet ha kuzhat ar rann-mañ"
   Familiar description: "Roit ar c'hentañ plas d'ar videoioù n'ho peus ket gwelet eus chadennoù a blij deoc'h dija."
@@ -195,7 +198,6 @@ Home Page:
   Matches interest: "Klotañ a ra gant hoc’h dedenn evit {topic}"
   Related discovery privacy: "Kaset e vez ivez anaouderioù videoioù evit kavout videoioù kar."
   Home: Degemer
-  Description: "Kenderc'hel adalek al lec'h ma oa bet paouezet ha gwelet an obererezh nevez."
   Customize: Personelaat ar bajenn degemer
   Done: Graet
   Customize description: "Dibabit ar rannoù da ziskouez hag urzhiit anezho evel ma fell deoc'h."
@@ -224,11 +226,10 @@ Subscriptions:
   Channel Errors:
     Summary: "N'eus ket bet gallet adkargañ {count} chadenn. | N'eus ket bet gallet adkargañ {count} chadenn. | N'eus ket bet gallet adkargañ {count} chadenn. | N'eus ket bet gallet adkargañ {count} a chadennoù. | N'eus ket bet gallet adkargañ {count} chadenn."
     Toast: "N'eus ket bet gallet adkargañ chadennoù koumanantet zo. Klikit evit o gwelout."
-    Retry Channel: "Klask en-dro {channel}"
     Retry All: "Klask en-dro an holl"
     Show All: "Diskouez pep tra"
     Show Fewer: "Diskouez nebeutoc'h"
-    Hide Channel: "Kuzhat fazioù {channel}"
+    Hide Errors: "Kuzhat ar fazioù"
     Channel Hidden: "Kuzhet eo fazioù {channel}. Gallout a rit o diskouez en-dro e arventennoù koumanant ar chadenn. Klikit evit dizober."
   Cache Load Error: 'N''eus ket bet gallet kargañ ho lanvioù koumanantoù enrollet.'
   '{channel} is live': "{channel} zo war-eeun"
@@ -295,6 +296,7 @@ Subscriptions:
     YouTube Channels Skipped: Lammet eo bet ar chadennoù YouTube. Evit koumanantiñ dezho, enporzhiit ar restr e Roadennoù ha kadaviñ.
     Feeds Exported: Ezporzhiet eo bet ho lanvoù RSS.
     Search Feeds: Klask lanvoù
+    Search Or Paste Feed: 'Klaskit pe pegit chomlec''h ul lanvad'
     No Matching Feeds: Lanv ebet ne glot gant ho klask.
     Feed Count: '{count} lanv | {count} lanv | {count} lanv | {count} a lanvoù | {count} lanv'
     Selected Count: '{count} diuzet | {count} diuzet | {count} diuzet | {count} diuzet | {count} diuzet'
@@ -326,7 +328,7 @@ Subscriptions:
     Platform: Savenn
     All Platforms: An holl savennoù
     Followed Channels: Chadennoù heuliet war savennoù all
-    Description: Heuliit chadennoù war Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion ha media.ccc.de evit gwelet ar pezh a embannont en ivinell Savennoù ho koumanantoù. Kavit chadennoù gant an enklask, pe ouzhpennit anezho gant chomlec'h o fajenn. Lennet e vez o mediaoù gant yt-dlp.
+    Description: Heuliit chadennoù war Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, Bilibili ha media.ccc.de evit gwelet ar pezh a embannont en ivinell Savennoù ho koumanantoù. Kavit chadennoù gant an enklask, pe ouzhpennit anezho gant chomlec'h o fajenn. Lennet e vez o mediaoù gant yt-dlp.
     Platform Description: Heuliit chadennoù war {platform} evit gwelet ar pezh a embannont en ivinell Savennoù ho koumanantoù. Kavit chadennoù gant an enklask, pe ouzhpennit anezho gant chomlec'h o fajenn. Lennet e vez o mediaoù gant yt-dlp.
     Add Channel: Ouzhpennañ ur chadenn
     Search Or Paste Channel: Klaskit pe pegit chomlec'h ur chadenn
@@ -382,6 +384,7 @@ User Playlists:
   Repair Description: Adkavit titouroù ar videoioù a vank goude enporzhiañ rolloù lenn. Urzh ar rolloù lenn a chom digemm.
   Remove Unavailable Videos: "Dilemel ar videoioù n'int ket hegerz"
   Remove Unavailable Videos Confirmation: "Dilemel ar videoioù n'int ket hegerz ? Kavet : {count}. N'haller ket gwiriañ : {uncertain}. Miret e vo ar videoioù na oant ket gwiriet."
+  No Unavailable Videos Found With Unchecked Videos: "N'eus bet kavet video dihegerz ebet. N'haller ket gwiriañ : {uncertain}."
   Add Missing Videos: "Ouzhpennañ ar videoioù a vank eus ar roll-lenn orin"
   Source Playlist: "Roll-lenn orin"
   Save Playlist: "Enrollañ ar roll-lenn"
@@ -697,6 +700,7 @@ Settings:
       After current tab in opened order: "War-lerc'h an ivinell vremanel, hervez urzh an digeriñ"
     Tab Close Focus:
       Last active tab: "Ivinell oberiant diwezhañ"
+      Last active tab Description: 'Pa dremenit dre ivinelloù digoret diwar ur bajenn, serriñ unan a ziskouez an hini da-heul, ha serriñ an hini diwezhañ a gas ac''hanoc''h en-dro d''ar bajenn-se.'
       Next tab in tab order: "Ivinell da-heul e urzh an ivinelloù"
       Previous tab in tab order: "Ivinell gent e urzh an ivinelloù"
       Tab Close Focus: Goude serriñ an ivinell oberiant
@@ -737,6 +741,12 @@ Settings:
       Language Models: "Patromoù yezh pellgarget"
       No Language Models: "Hini ebet c'hoazh"
       Delete Language Model: "Dilemel ar patrom yezh eus {source} da {target}"
+      Download Language: "Pellgargañ ur yezh"
+      Download Language Description: "Pellgargañ a ra ar patromoù etre ur yezh hag ar saozneg, evit ma ne vo ket ezhomm da bellgargañ pa vo troet diwezhatoc'h. An troidigezhioù etre div yezh all a dremen dre ar saozneg."
+      Downloading Language: "O pellgargañ {language}"
+      Keep Language Model Loaded: "Mirout karget ar patrom yezh eus {source} da {target}"
+      Keep Loaded Description: "Ar patromoù spilhennet a vez karget pa loc'h an arload hag a chom er memor, evit ma krogfe o zroidigezhioù diouzhtu."
+      Language Download Failed: "N'eus ket bet gallet pellgargañ ar patromoù yezh {language}"
     Avoid translation:
       Avoid translation: "Gwell eo kaout testenn ar videoioù hep treiñ"
       Disabled: "Diweredekaet"
@@ -794,6 +804,7 @@ Settings:
     Notifications:
       Notifications: Kemennoù
       System and In-App: Reizhiad hag en arload
+      In-App Only: En arload hepken
       System Only: Reizhiad hepken
       Off: Diweredekaet
     Auto Load Next Page:
@@ -1530,6 +1541,8 @@ Settings:
     Clear Channel Index: Skarzhañ ar chadennoù enrollet
     Clear Channel Index Confirmation: Skarzhañ ar chadennoù enrollet?
     Channel Index Effect: Ne vo ket mui digoret pajennoù ar chadennoù ezlinenn, ha ne gavo ket ar paled arc'hadoù videoioù ho koumanantoù betek ma vint enrollet en-dro. Ne vo ket kemmet ho koumanantoù.
+    Comment Pins: Evezhiadennoù spilhennet
+    Comment Pins Description: An evezhiadennoù ho peus spilhennet war ar videoioù hag an embannadennoù.
   Subscription Settings:
     Advanced: Araokaet
     Pin Header While Scrolling: "Spilhennañ talbenn ar bajenn en ur ruilhal"
@@ -1953,6 +1966,8 @@ Settings:
     Continue in Browser: 'Kendalc''hit en ho merdeer. OpenTubeX a gendalc''ho pa vo echu ganeoc''h.'
     Connected with Single Sign-On: 'Kevreet gant an anaouadur unel'
     Delete Single Sign-On Account Hint: 'Digoret e vo ho merdeer evit ma kadarnafec''h an dilemel gant ho pourchaser kevreañ.'
+    Syncing search history: O c'houbredañ roll istor ar c'hlaskoù…
+    Syncing pinned comments: O c'houbredañ an evezhiadennoù spilhennet…
   Proxy Settings:
     IP Block Recovery Script Path: Skript adtapout goude ur stankadur IP
     Running IP block recovery script: "Oc'h erounit ar skript adtapout goude ur stankadur IP"
@@ -1961,6 +1976,7 @@ Settings:
     Reloading video after IP block recovery: "Oc'h adkargañ ar video goude an adtapout diwar ur stankadur IP"
     IP block recovery script finished, reloading video: Echu eo ar skript adtapout goude ur stankadur IP, oc'h adkargañ ar video
     Failed to select IP block recovery script: "N'eus ket bet gallet dibab ar skript adtapout goude ur stankadur IP"
+    Proxy May Be Blocked: "Marteze e stank al lec'hienn ho proksi. Klaskit gant ur servijer proksi all pe lazhit ar proksi."
   SponsorBlock Settings:
     Enable SponsorBlock Submission: "Gweredekaat ar c'hasadennoù da SponsorBlock"
     SponsorBlock Private User ID (optional): ID prevez an implijer (diret)
@@ -2021,7 +2037,7 @@ Settings:
   AiSList Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Kuzhat ar chadennoù a embann videoioù IA dister"
-    Hide AI Slop Channels Tooltip: Kuzhat a ra ar chadennoù zo war roll-stankañ AiSList meret gant ar gumuniezh (aisloplist.com) en disoc'hoù klask, an traoù diouzh ar c'hiz hag ar c'hinnigoù, hag ouzhpennañ a ra ur skritellig d'ar videoioù eus ar chadennoù zo war e roll-diwall. N'eo ket tizhet ar c'houmanantoù. Pellgarget e vez ar rolloù diwar GitHub ur wech bemdez ha ne dalvezont nemet evit an disoc'hoù karget gant an API lec'hel.
+    Hide AI Slop Channels Tooltip: Kuzhat a ra ar chadennoù zo war roll-stankañ AiSList meret gant ar gumuniezh (aisloplist.com) en disoc'hoù klask, an traoù diouzh ar c'hiz hag ar c'hinnigoù, hag ouzhpennañ a ra ur skritellig d'ar videoioù eus ar chadennoù zo war e roll-diwall. N'eo ket tizhet ar c'houmanantoù. Pellgarget e vez ar rolloù diwar GitHub ur wech bemdez.
     Downloading: O pellgargañ ar rolloù…
     Failed to Download: N'eus ket bet gallet pellgargañ ar rolloù
     Loaded Status: "Chadennoù stanket: {blocked} · Chadennoù merket: {warned} · Hizivaet: {date}"
@@ -2964,7 +2980,7 @@ Tooltips:
     Remember Tab Navigation History: "Enrollet ha graet e vez assav eus istor merdeiñ war-raok ha war-gil pep ivinell pa vez adloc'het OpenTubeX."
     Yattee Server: An istañs yattee-server a vez implijet gant OpenTubeX evit kargañ videoioù, chadennoù, rolloù videoioù ha disoc'hoù klask. Ne vez enrollet an anv implijer hag ar ger-tremen nemet war an trevnad-mañ.
     Proxy Videos Through Yattee Server: Treuzkas a ra ar gwazhioù video ha son dre ar servijer. Lezit an dra-se gweredekaet nemet ma implij ar servijer an hevelep kennask internet ha c'hwi, rak YouTube ne gas ar gwazhioù nemet d'ar chomlec'h en deus o goulennet. Ar skeudennoùigoù a vez karget war-eeun diouzh YouTube bepred.
-    Notifications: Dibabit penaos e kas OpenTubeX kemennoù deoc’h diwar-benn ar c’hwitelladennoù war-eeun, ar pellgasadennoù nevez hag ar pellgargadennoù emgefreek. Gant Reizhiad hag en arload e teu ar c’hemennoù war wel en OpenTubeX e-pad ma implijit anezhañ, ha evel kemennoù reizhiad en un doare all, hag ar c’hloc’h a vir anezho. Diweredekaet a guzh ivez dibarzhioù ar c’hemennoù.
+    Notifications: Dibabit penaos e kas OpenTubeX kemennoù deoc’h diwar-benn ar c’hwitelladennoù war-eeun, ar pellgasadennoù nevez hag ar pellgargadennoù emgefreek. Gant Reizhiad hag en arload e teu ar c’hemennoù war wel en OpenTubeX e-pad ma implijit anezhañ, ha evel kemennoù reizhiad en un doare all, hag ar c’hloc’h a vir anezho. Gant En arload hepken e teu ar c’hemennoù war wel en OpenTubeX hepken, hag ar c’hloc’h a vir ar re ho peus c’hwitet. Diweredekaet a guzh ivez dibarzhioù ar c’hemennoù.
     Ignore System Haptics Setting: Bransellat pa vez pouezet pell hag e-pad ar jestroù, ha pa vez lazhet an adstumm stok en arventennoù Android zoken.
     Share Menu Playlist: Enankad ar roll-videoioù e lañser rannañ ar reizhiad a enroll ar videoioù er roll-videoioù-mañ.
     Content Language: "Ar yezh a implij YouTube evit an titloù hag an deskrivadurioù troet, an deiziadoù hag an niveroù. API lec'hel hepken."
@@ -3055,7 +3071,7 @@ Tooltips:
     Show Scheduled Live Streams / Premieres First: "Derc'hel ar skignadoù war-eeun hag ar c'hentañ skignadennoù da zont e penn gwazh ar c'houmanantoù. Pa vez diweredekaet e chomont el lec'h ma oant bet embannet betek ma krogont. Adkargit gwazh ar c'houmanantoù ur wech goude diweredekaat evit adtapout deiziadoù embann an elfennoù rakluniet a zo anezho dija."
     Auto Refresh Interval: "Alies ma adkarg OpenTubeX gwazh ho koumanantoù ent emgefreek pa vez digor an arload. War Android, un etremez anvannel a freska ar gwazh ivez pa vez serret an arload."
     Refresh Subscriptions While App Is Closed: "Hizivaat a ra al lanvioù en drekleur. War an urzhiataer e chom OpenTubeX e takad ar c'hemennoù betek kuitaat; war Android e tiviz ar reizhiad pegoulz."
-    Notify About New Uploads: Diskouez a ra rebuadoù reizhiad war an trevnad-mañ evit ar chadennoù ho peus gweredekaet o rebuadoù en o arventennoù koumanant. OpenTubeX a wir ha bez ez eus endalc'had nevez pa vez freskaet ar c'houmanantoù, setu dibabit un etrevez adkargañ emgefreek. Evit bezañ kelaouet pa vez serret an arload, gweredekait ivez ar freskañ pa vez serret an arload.
+    Notify About New Uploads: Diskouez a ra rebuadoù war an trevnad-mañ evit ar chadennoù ho peus gweredekaet o rebuadoù en o arventennoù koumanant. OpenTubeX a wir ha bez ez eus endalc'had nevez pa vez freskaet ar c'houmanantoù, setu dibabit un etrevez adkargañ emgefreek. Evit bezañ kelaouet pa vez serret an arload, gweredekait ivez ar freskañ pa vez serret an arload.
     RSS Feeds Auto Refresh Interval: Pegen alies e vez adkarget ho kwazhioù RSS ent emgefreek gant OpenTubeX e-pad ma vez digor an arload.
     Faster Subscription Refresh: "Gwiriañ a ra lanv RSS pep chadenn da gentañ ha ne garg nemet videoioù, Shorts ha skignadennoù war-eeun ar chadennoù o deus pellgasadennoù nevez. Ar freskadurioù emgefre a lez a-gostez ivez ar chadennoù karget e-pad an 10 munutenn diwezhañ. Evit ar chadennoù hep pellgasadennoù nevez, ne vez hizivaet an niver a selloù, ar videoioù dilamet hag an titloù kemmet nemet bep un nebeud eurioù, ha gallout a ra ar pellgasadennoù nevez dont war wel diwezhatoc'h pa vez dale gant al lanv RSS. N'eo ket hegerz gant API Invidious."
     Show Collaborations From Other Channels: "Diskouez a ra ivez ar videoioù graet gant ar chadennoù m'emaoc'h koumanantet dezho asambles gant ur chadenn all he deus o fellgaset. YouTube ne ziskouez anezho nemet war ivinell Degemer ur chadenn, setu ne wiri ur freskadenn videoioù nemet un nebeud chadennoù d'ar muiañ, ha gallout a ra ar re nevez kemer un devezh pe muioc'h evit dont war wel. N'eus kavet nemet ar c'henlabouradennoù nevesañ diskouezet eno, chadennoù zo ne ziskouezont hini ebet, ha brasjedet eo o deiziadoù embann. N'eo ket hegerz gant API Invidious."
@@ -3249,6 +3265,11 @@ Downloads:
   Subtitle Format: "Mentrezh an istitloù"
   Subtitle Languages: "Yezhoù an istitloù"
   Subtitle Languages Help: "Diuzerioù yezh yt-dlp dispartiet gant skejoù, da skouer: en.*,de.*"
+  No Subtitles Available: 'N''eus istitloù ebet'
+  Audio Track:
+    Original: '{language} (orin)'
+    Dubbed: '{language} (advouezet)'
+    Descriptive: '{language} (deskrivadur son)'
   Embed Cover Art: "Enframmañ ar skeudennig evel golo"
   Embed Metadata: "Enframmañ an titl, an aozer, an deskrivadur hag ar chabistroù"
   Additional yt-dlp Arguments: "Arventennoù yt-dlp ouzhpenn"
@@ -3571,6 +3592,17 @@ Yattee Server:
 Yattee Fallback Warning: An azgoulenn-mañ a dremen heb ho servijer Yattee kefluniet hag a gennask war-eeun ouzh YouTube, o tiskouez ho chomlec'h IP.
 Update With Package Manager: 'Hizivaat gant {packageManager}:'
 Update Command Copied: 'Eilet eo bet an urzhiad hizivaat'
+App Update:
+  Update: Hizivaat
+  Downloading: O pellgargañ an hizivadur… {percent}%
+  Installing: O staliañ an hizivadur. OpenTubeX a vez serret e-pad ma vez staliet gant Android.
+  Updated By App: '{app} a ra war-dro hizivaat OpenTubeX.'
+  Open App: Digeriñ {app}
+  Permission Denied: Aotreit OpenTubeX da staliañ arloadoù dianav evit staliañ an hizivadur.
+  Not Enough Storage: N'eus ket a-walc'h a lec'h dieub evit pellgargañ an hizivadur.
+  Download Failed: N'haller ket pellgargañ an hizivadur.
+  Verification Failed: N'eo ket bet gwiriet an hizivadur pellgarget, n'eo ket bet staliet neuze.
+  Install Failed: 'N''en deus ket gallet Android staliañ an hizivadur: {error}'
 Intel Build on Apple Silicon: 'Implijout a rit stumm Intel war ur Mac gant Apple silicon, setu e ya an arload gorrekoc’h. Staliit stumm Apple silicon e-lec’h.'
 Download for Apple Silicon: 'Pellgargañ evit Apple silicon'
 x64 Build on Windows on Arm: 'Implijout a rit stumm x64 war un urzhiataer Windows gant ur prosesor Arm, setu e ya an arload gorrekoc’h. Staliit stumm Arm64 e-lec’h.'
@@ -3692,6 +3724,7 @@ Text Translation:
   Translating, please wait: "O treiñ, gortozit"
   Translation failed: "C'hwitet eo an droidigezh"
   Downloading Language Model: "O pellgargañ ar patrom yezh eus {source} da {target} ({size}) eus {host}"
+  Downloading Language Models: "O pellgargañ ar patromoù yezh {language} ({size}) eus {host}"
   Language Not Available On Device: "N'haller ket treiñ an testennoù e {language} war ar benveg-mañ"
   Unknown Language: "Dianav eo yezh an destenn-mañ"
   Already In Language: "E {language} emañ ar gemennadenn-mañ dija"

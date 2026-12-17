@@ -82,6 +82,17 @@ Dismiss: نظر انداز کریں
 Update to {version}: '{version} پر اپ ڈیٹ کریں'
 Update With Package Manager: '{packageManager} کے ذریعے اپ ڈیٹ کریں:'
 Update Command Copied: اپ ڈیٹ کمانڈ کاپی ہو گئی
+App Update:
+  Update: اپ ڈیٹ کریں
+  Downloading: اپ ڈیٹ ڈاؤن لوڈ ہو رہی ہے… {percent}%
+  Installing: اپ ڈیٹ انسٹال ہو رہی ہے۔ Android کے انسٹال کرنے کے دوران OpenTubeX بند ہو جاتا ہے۔
+  Updated By App: '{app} OpenTubeX کو اپ ٹو ڈیٹ رکھتا ہے۔'
+  Open App: '{app} کھولیں'
+  Permission Denied: اپ ڈیٹ انسٹال کرنے کے لیے OpenTubeX کو نامعلوم ایپس انسٹال کرنے کی اجازت دیں۔
+  Not Enough Storage: اپ ڈیٹ ڈاؤن لوڈ کرنے کے لیے کافی خالی اسٹوریج نہیں ہے۔
+  Download Failed: اپ ڈیٹ ڈاؤن لوڈ نہیں ہو سکی۔
+  Verification Failed: ڈاؤن لوڈ کی گئی اپ ڈیٹ تصدیق میں ناکام رہی، اس لیے انسٹال نہیں کی گئی۔
+  Install Failed: 'Android اپ ڈیٹ انسٹال نہیں کر سکا: {error}'
 Intel Build on Apple Silicon: 'آپ Apple silicon والے Mac پر Intel ورژن استعمال کر رہے ہیں، اس لیے ایپ سست چلتی ہے۔ اس کی بجائے Apple silicon ورژن انسٹال کریں۔'
 Download for Apple Silicon: 'Apple silicon کے لیے ڈاؤن لوڈ کریں'
 x64 Build on Windows on Arm: 'آپ Arm پروسیسر والے Windows PC پر x64 ورژن استعمال کر رہے ہیں، اس لیے ایپ سست چلتی ہے۔ اس کی بجائے Arm64 ورژن انسٹال کریں۔'
@@ -203,6 +214,9 @@ Stats:
   Hours: '{hours} گھنٹے'
   Hours and minutes: '{hours} گھنٹے {minutes} منٹ'
 Home Page:
+  Show in full on the overview: 'جائزے میں مکمل دکھائیں'
+  Show in full on the overview description: 'ایک قطار کے بجائے پوری فیڈ یہاں دکھاتا ہے، اپنے الگ ٹیب کے بغیر۔'
+  Show in full on the overview only section description: 'ہوم صرف یہ سیکشن دکھاتا ہے، اس لیے ہمیشہ پوری فیڈ دکھاتا ہے۔'
   Overview: جائزہ
   Keep disabled and hide this section: غیر فعال رکھیں اور یہ سیکشن چھپائیں
   Familiar description: ان چینلز کی نہ دیکھی گئی ویڈیوز کو ترجیح دیں جو آپ پہلے سے پسند کرتے ہیں۔
@@ -237,7 +251,6 @@ Home Page:
   Matches interest: '{topic} میں آپ کی دلچسپی سے مطابقت رکھتی ہے'
   Related discovery privacy: متعلقہ ویڈیوز تلاش کرنے کے لیے ویڈیو IDs بھی بھیجی جاتی ہیں۔
   Home: ہوم
-  Description: وہیں سے شروع کریں جہاں آپ نے چھوڑا تھا اور حالیہ سرگرمی دیکھیں۔
   Customize: ہوم کو حسب ضرورت بنائیں
   Done: ہو گیا
   Customize description: منتخب کریں کہ کون سے سیکشن ظاہر ہوں اور انہیں اپنی مرضی کی ترتیب میں رکھیں۔
@@ -266,11 +279,10 @@ Subscriptions:
   Channel Errors:
     Summary: "1 چینل ریفریش نہیں ہو سکا۔ | {count} چینلز ریفریش نہیں ہو سکے۔"
     Toast: "کچھ سبسکرائب شدہ چینلز ریفریش نہیں ہو سکے۔ انہیں دیکھنے کے لیے کلک کریں۔"
-    Retry Channel: "{channel} دوبارہ آزمائیں"
     Retry All: "سب دوبارہ آزمائیں"
     Show All: "سب دکھائیں"
     Show Fewer: "کم دکھائیں"
-    Hide Channel: "{channel} کی خرابیاں چھپائیں"
+    Hide Errors: "خرابیاں چھپائیں"
     Channel Hidden: "{channel} کی خرابیاں چھپا دی گئی ہیں۔ آپ انہیں چینل کی سبسکرپشن ترتیبات میں دوبارہ دکھا سکتے ہیں۔ کالعدم کرنے کے لیے کلک کریں۔"
   Cache Load Error: آپ کی محفوظ کردہ سبسکرپشن فیڈز لوڈ نہیں ہو سکیں۔
   '{channel} is live': '{channel} لائیو ہے'
@@ -339,6 +351,7 @@ Subscriptions:
     YouTube Channels Skipped: YouTube چینلز چھوڑ دیے گئے۔ انہیں سبسکرائب کرنے کے لیے فائل کو ڈیٹا اور اسٹوریج میں درآمد کریں۔
     Feeds Exported: آپ کی RSS فیڈز برآمد کر دی گئیں۔
     Search Feeds: فیڈز تلاش کریں
+    Search Or Paste Feed: تلاش کریں یا کسی فیڈ کا پتا چسپاں کریں
     No Matching Feeds: آپ کی تلاش سے کوئی فیڈ مطابقت نہیں رکھتی۔
     Feed Count: 1 فیڈ | {count} فیڈز
     Selected Count: '{count} منتخب | {count} منتخب'
@@ -370,7 +383,7 @@ Subscriptions:
     Platform: پلیٹ فارم
     All Platforms: تمام پلیٹ فارمز
     Followed Channels: دیگر پلیٹ فارمز پر فالو کیے گئے چینلز
-    Description: Twitch، SoundCloud، PeerTube، Rumble، Odysee، Dailymotion اور media.ccc.de پر چینلز کو فالو کریں تاکہ ان کے اپ لوڈز اپنی سبسکرپشنز کے پلیٹ فارمز ٹیب میں دیکھ سکیں۔ تلاش کے ذریعے چینلز ڈھونڈیں، یا ان کے صفحے کے پتے سے انہیں شامل کریں۔ ان کا میڈیا yt-dlp کے ساتھ چلتا ہے۔
+    Description: Twitch، SoundCloud، PeerTube، Rumble، Odysee، Dailymotion، Bilibili اور media.ccc.de پر چینلز کو فالو کریں تاکہ ان کے اپ لوڈز اپنی سبسکرپشنز کے پلیٹ فارمز ٹیب میں دیکھ سکیں۔ تلاش کے ذریعے چینلز ڈھونڈیں، یا ان کے صفحے کے پتے سے انہیں شامل کریں۔ ان کا میڈیا yt-dlp کے ساتھ چلتا ہے۔
     Platform Description: '{platform} پر چینلز کو فالو کریں تاکہ ان کے اپ لوڈز اپنی سبسکرپشنز کے پلیٹ فارمز ٹیب میں دیکھ سکیں۔ تلاش کے ذریعے چینلز ڈھونڈیں، یا ان کے صفحے کے پتے سے انہیں شامل کریں۔ ان کا میڈیا yt-dlp کے ساتھ چلتا ہے۔'
     Add Channel: چینل شامل کریں
     Search Or Paste Channel: تلاش کریں یا کسی چینل کا پتا چسپاں کریں
@@ -476,6 +489,7 @@ User Playlists:
   Edit: ایڈٹ کریں
   Remove Unavailable Videos: غیر دستیاب ویڈیوز ہٹائیں
   Remove Unavailable Videos Confirmation: 'غیر دستیاب ویڈیوز ہٹائیں؟ ملیں: {count}۔ چیک نہیں ہو سکیں: {uncertain}۔ چیک نہ ہونے والی ویڈیوز برقرار رکھی جائیں گی۔'
+  No Unavailable Videos Found With Unchecked Videos: "کوئی غیر دستیاب ویڈیو نہیں ملی۔ چیک نہیں ہو سکیں: {uncertain}۔"
   Pin to Navigation: نیویگیشن میں پن کریں
   Unpin from Navigation: نیویگیشن سے ان پن کریں
   Pin to Top: "اوپر پن کریں"
@@ -785,6 +799,7 @@ Settings:
       After current tab in opened order: موجودہ ٹیب کے بعد، کھولنے کی ترتیب میں
     Tab Close Focus:
       Last active tab: آخری فعال ٹیب
+      Last active tab Description: 'جب آپ ایک صفحے سے کھولے گئے ٹیبز سے گزرتے ہیں تو ایک کو بند کرنے پر ان میں سے اگلا دکھایا جاتا ہے، اور آخری کو بند کرنے پر آپ اسی صفحے پر واپس آ جاتے ہیں۔'
       Next tab in tab order: ٹیب کی ترتیب میں اگلا ٹیب
       Previous tab in tab order: ٹیب کی ترتیب میں پچھلا ٹیب
       Tab Close Focus: فعال ٹیب بند کرنے کے بعد
@@ -828,6 +843,12 @@ Settings:
       Language Models: "ڈاؤن لوڈ شدہ لینگویج ماڈلز"
       No Language Models: "ابھی کوئی نہیں"
       Delete Language Model: "{source} سے {target} لینگویج ماڈل ڈیلیٹ کریں"
+      Download Language: "زبان ڈاؤن لوڈ کریں"
+      Download Language Description: "کسی زبان اور انگریزی کے درمیان ماڈلز ڈاؤن لوڈ کرتا ہے، تاکہ بعد میں اس کے ترجمے کے لیے ڈاؤن لوڈ کی ضرورت نہ ہو۔ دو دوسری زبانوں کے درمیان ترجمے انگریزی کے ذریعے ہوتے ہیں۔"
+      Downloading Language: "{language} ڈاؤن لوڈ ہو رہی ہے"
+      Keep Language Model Loaded: "{source} سے {target} لینگویج ماڈل لوڈ رکھیں"
+      Keep Loaded Description: "پن کیے گئے ماڈلز ایپ شروع ہونے پر لوڈ ہوتے ہیں اور میموری میں رہتے ہیں، تاکہ ان کے ترجمے فوراً شروع ہوں۔"
+      Language Download Failed: "{language} کے لینگویج ماڈلز ڈاؤن لوڈ نہیں ہو سکے"
     Avoid translation:
       Avoid translation: ویڈیو کے غیر ترجمہ شدہ متن کو ترجیح دیں
       Disabled: غیر فعال
@@ -880,6 +901,7 @@ Settings:
     Notifications:
       Notifications: اطلاعات
       System and In-App: سسٹم اور ایپ میں
+      In-App Only: صرف ایپ میں
       System Only: صرف سسٹم
       Off: بند
     Auto Load Next Page:
@@ -1626,6 +1648,8 @@ Settings:
     Clear Channel Index: محفوظ کردہ چینلز صاف کریں
     Clear Channel Index Confirmation: محفوظ کردہ چینلز صاف کریں؟
     Channel Index Effect: چینل صفحات اب آف لائن نہیں کھلیں گے، اور کمانڈ پیلیٹ آپ کی سبسکرپشنز کی ویڈیوز اس وقت تک نہیں ڈھونڈے گا جب تک وہ دوبارہ محفوظ نہ ہو جائیں۔ آپ کی سبسکرپشنز تبدیل نہیں ہوں گی۔
+    Comment Pins: پن کیے گئے تبصرے
+    Comment Pins Description: ویڈیوز اور پوسٹس پر آپ کے پن کیے گئے تبصرے۔
   Subscription Settings:
     Advanced: ایڈوانسڈ
     Pin Header While Scrolling: "اسکرول کرتے وقت صفحے کا ہیڈر پن کریں"
@@ -2061,6 +2085,8 @@ Settings:
     Continue in Browser: 'اپنے براؤزر میں جاری رکھیں۔ مکمل ہونے پر OpenTubeX دوبارہ شروع ہو جائے گا۔'
     Connected with Single Sign-On: 'سنگل سائن آن کے ساتھ منسلک'
     Delete Single Sign-On Account Hint: 'آپ کا براؤزر کھلے گا تاکہ آپ اپنے سائن ان فراہم کنندہ کے ساتھ حذف کی تصدیق کر سکیں۔'
+    Syncing search history: تلاش کی سرگزشت ہم آہنگ ہو رہی ہے…
+    Syncing pinned comments: پن کیے گئے تبصرے ہم آہنگ ہو رہے ہیں…
   Proxy Settings:
     IP Block Recovery Script Path: IP بلاک سے بحالی کا اسکرپٹ
     Running IP block recovery script: IP بلاک سے بحالی کا اسکرپٹ چل رہا ہے
@@ -2069,6 +2095,7 @@ Settings:
     Reloading video after IP block recovery: IP بلاک سے بحالی کے بعد ویڈیو دوبارہ لوڈ ہو رہی ہے
     IP block recovery script finished, reloading video: IP بلاک سے بحالی کا اسکرپٹ مکمل ہو گیا، ویڈیو دوبارہ لوڈ ہو رہی ہے
     Failed to select IP block recovery script: IP بلاک سے بحالی کا اسکرپٹ منتخب نہیں ہو سکا
+    Proxy May Be Blocked: "ممکن ہے سائٹ آپ کی پراکسی کو بلاک کر رہی ہو۔ کوئی دوسرا پراکسی سرور آزمائیں یا پراکسی بند کر دیں۔"
   SponsorBlock Settings:
     Enable SponsorBlock Submission: SponsorBlock میں جمع کرانا فعال کریں
     SponsorBlock Private User ID (optional): نجی صارف ID (اختیاری)
@@ -2114,7 +2141,7 @@ Settings:
   AiSList Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "کم محنت سے بنی AI ویڈیوز پوسٹ کرنے والے چینلز چھپائیں"
-    Hide AI Slop Channels Tooltip: کمیونٹی کے زیر انتظام AiSList بلاک لسٹ (aisloplist.com) کے چینلز کو تلاش کے نتائج، ٹرینڈنگ اور تجاویز سے چھپاتا ہے، اور اس کی وارننگ لسٹ کے چینلز کی ویڈیوز پر لیبل لگاتا ہے۔ سبسکرپشنز متاثر نہیں ہوتیں۔ فہرستیں دن میں ایک بار GitHub سے ڈاؤن لوڈ ہوتی ہیں اور صرف لوکل API سے لوڈ کیے گئے نتائج پر لاگو ہوتی ہیں۔
+    Hide AI Slop Channels Tooltip: کمیونٹی کے زیر انتظام AiSList بلاک لسٹ (aisloplist.com) کے چینلز کو تلاش کے نتائج، ٹرینڈنگ اور تجاویز سے چھپاتا ہے، اور اس کی وارننگ لسٹ کے چینلز کی ویڈیوز پر لیبل لگاتا ہے۔ سبسکرپشنز متاثر نہیں ہوتیں۔ فہرستیں دن میں ایک بار GitHub سے ڈاؤن لوڈ ہوتی ہیں۔
     Downloading: فہرستیں ڈاؤن لوڈ ہو رہی ہیں…
     Failed to Download: فہرستیں ڈاؤن لوڈ نہیں ہو سکیں
     Loaded Status: 'بلاک شدہ چینلز: {blocked} · نشان زد چینلز: {warned} · اپ ڈیٹ: {date}'
@@ -3107,7 +3134,7 @@ Tooltips:
     Switch to New Tabs: "\"نئے ٹیب میں کھولیں\" اور کسی لنک پر {modifier}+کلک نئے ٹیب کو پس منظر میں کھولنے کے بجائے اس پر چلے جاتے ہیں۔ کسی لنک پر درمیانی کلک اب بھی اسے پس منظر میں کھولتا ہے۔"
     Close Window With Last Tab: بند ہونے پر، آخری ٹیب بند کرنے سے اس کے بجائے نیا ٹیب کھل جاتا ہے، اس لیے ونڈو آپ کے بند کرنے تک کھلی رہتی ہے۔
     Remember Tab Navigation History: ہر ٹیب کی پیچھے اور آگے کی نیویگیشن ہسٹری محفوظ ہوتی ہے اور OpenTubeX دوبارہ شروع ہونے پر بحال ہو جاتی ہے۔
-    Notifications: منتخب کریں کہ OpenTubeX آپ کو لائیو اسٹریمز، نئے اپ لوڈز اور خودکار ڈاؤن لوڈز کی اطلاع کیسے دے۔ سسٹم اور ایپ میں کے ساتھ، اطلاعات OpenTubeX استعمال کرتے وقت اس کے اندر اور بصورت دیگر سسٹم اطلاعات کے طور پر ظاہر ہوتی ہیں، اور گھنٹی انہیں محفوظ رکھتی ہے۔ بند اطلاعات کے اختیارات کو بھی چھپا دیتا ہے۔
+    Notifications: منتخب کریں کہ OpenTubeX آپ کو لائیو اسٹریمز، نئے اپ لوڈز اور خودکار ڈاؤن لوڈز کی اطلاع کیسے دے۔ سسٹم اور ایپ میں کے ساتھ، اطلاعات OpenTubeX استعمال کرتے وقت اس کے اندر اور بصورت دیگر سسٹم اطلاعات کے طور پر ظاہر ہوتی ہیں، اور گھنٹی انہیں محفوظ رکھتی ہے۔ صرف ایپ میں کے ساتھ، اطلاعات صرف OpenTubeX کے اندر ظاہر ہوتی ہیں، اور گھنٹی چھوٹ جانے والی اطلاعات محفوظ رکھتی ہے۔ بند اطلاعات کے اختیارات کو بھی چھپا دیتا ہے۔
     Ignore System Haptics Setting: Android کی ترتیبات میں ٹچ فیڈبیک بند ہونے پر بھی لمبے دباؤ اور اشاروں پر وائبریٹ کریں۔
     Share Menu Playlist: سسٹم کے شیئر مینو میں پلے لسٹ کا اندراج ویڈیوز کو اس پلے لسٹ میں محفوظ کرتا ہے۔
     Content Language: "وہ زبان جو YouTube ترجمہ شدہ عنوانات اور تفصیلات، تاریخوں اور گنتیوں کے لیے استعمال کرتا ہے۔ صرف مقامی API۔"
@@ -3198,7 +3225,7 @@ Tooltips:
     Show Scheduled Live Streams / Premieres First: آنے والی لائیو اسٹریمز اور پریمیئرز کو سبسکرپشن فیڈ کے اوپر رکھتا ہے۔ غیر فعال ہونے پر وہ شروع ہونے تک اپنے اعلان کی جگہ پر رہتے ہیں۔ غیر فعال کرنے کے بعد موجودہ شیڈول شدہ اندراجات کی اعلان کی تاریخیں حاصل کرنے کے لیے سبسکرپشن فیڈ ایک بار ریفریش کریں۔
     Auto Refresh Interval: ایپ کھلی رہنے کے دوران OpenTubeX کتنی بار آپ کی سبسکرپشن فیڈ خود بخود ریفریش کرے۔ Android پر صفر کے علاوہ کوئی بھی وقفہ ایپ بند ہونے پر بھی اسے ریفریش کرتا ہے۔
     Refresh Subscriptions While App Is Closed: "پس منظر میں فیڈز ریفریش کرتا ہے۔ ڈیسک ٹاپ پر OpenTubeX باہر نکلنے تک سسٹم ٹرے میں رہتا ہے؛ Android پر سسٹم طے کرتا ہے کہ کب۔"
-    Notify About New Uploads: ان چینلز کے لیے اس ڈیوائس پر سسٹم نوٹیفکیشنز دکھاتا ہے جن کی اطلاعات آپ نے ان کی سبسکرپشن سیٹنگز میں آن کی ہیں۔ OpenTubeX سبسکرپشنز ریفریش ہونے پر نیا مواد چیک کرتا ہے، اس لیے خودکار ریفریش کا وقفہ منتخب کریں۔ ایپ بند ہونے پر اطلاع پانے کے لیے ایپ بند ہونے پر ریفریش کرنا بھی فعال کریں۔
+    Notify About New Uploads: ان چینلز کے لیے اس ڈیوائس پر نوٹیفکیشنز دکھاتا ہے جن کی اطلاعات آپ نے ان کی سبسکرپشن سیٹنگز میں آن کی ہیں۔ OpenTubeX سبسکرپشنز ریفریش ہونے پر نیا مواد چیک کرتا ہے، اس لیے خودکار ریفریش کا وقفہ منتخب کریں۔ ایپ بند ہونے پر اطلاع پانے کے لیے ایپ بند ہونے پر ریفریش کرنا بھی فعال کریں۔
     RSS Feeds Auto Refresh Interval: ایپ کھلی ہونے کے دوران OpenTubeX آپ کی RSS فیڈز کو کتنی بار خودکار طور پر ریفریش کرتا ہے۔
     Faster Subscription Refresh: "پہلے ہر چینل کی RSS فیڈ چیک کرتا ہے اور صرف نئے اپ لوڈز والے چینلز کی ویڈیوز، Shorts اور لائیو اسٹریمز لوڈ کرتا ہے۔ خودکار تازہ کاریاں پچھلے 10 منٹ میں لوڈ کیے گئے چینلز کو بھی چھوڑ دیتی ہیں۔ نئے اپ لوڈز کے بغیر چینلز کے لیے، ویوز کی تعداد، ہٹائی گئی ویڈیوز اور تبدیل شدہ عنوانات صرف ہر چند گھنٹوں بعد اپ ڈیٹ ہوتے ہیں، اور RSS فیڈ پیچھے رہنے پر نئے اپ لوڈز بعد میں ظاہر ہو سکتے ہیں۔ Invidious API کے ساتھ دستیاب نہیں۔"
     Show Collaborations From Other Channels: "وہ ویڈیوز بھی دکھاتا ہے جو آپ کے سبسکرائب کردہ چینلز نے کسی دوسرے چینل کے ساتھ مل کر بنائیں جس نے انہیں اپ لوڈ کیا۔ YouTube انہیں صرف چینل کے ہوم ٹیب پر دکھاتا ہے، اس لیے ایک ویڈیو ریفریش زیادہ سے زیادہ چند چینلز چیک کرتا ہے، اور نئے اشتراکات ظاہر ہونے میں ایک دن یا زیادہ لگ سکتا ہے۔ وہاں دکھائے گئے صرف تازہ ترین اشتراکات ملتے ہیں، کچھ چینلز کوئی نہیں دکھاتے، اور ان کی اشاعت کی تاریخیں تخمینی ہیں۔ Invidious API کے ساتھ دستیاب نہیں۔"
@@ -3409,6 +3436,11 @@ Downloads:
   Subtitle Format: سب ٹائٹل فارمیٹ
   Subtitle Languages: سب ٹائٹل زبانیں
   Subtitle Languages Help: 'کوما سے الگ کیے گئے yt-dlp زبان سلیکٹرز، مثلاً: en.*,de.*'
+  No Subtitles Available: کوئی سب ٹائٹلز دستیاب نہیں
+  Audio Track:
+    Original: '{language} (اصل)'
+    Dubbed: '{language} (ڈب شدہ)'
+    Descriptive: '{language} (آڈیو وضاحت)'
   Embed Cover Art: تھمب نیل کو کور آرٹ کے طور پر شامل کریں
   Embed Metadata: عنوان، مصنف، تفصیل اور چیپٹرز شامل کریں
   Additional yt-dlp Arguments: اضافی yt-dlp آرگیومینٹس
@@ -3752,6 +3784,7 @@ Text Translation:
   Translating, please wait: ترجمہ ہو رہا ہے، براہ کرم انتظار کریں
   Translation failed: ترجمہ ناکام ہو گیا
   Downloading Language Model: "{source} سے {target} لینگویج ماڈل ({size}) {host} سے ڈاؤن لوڈ ہو رہا ہے"
+  Downloading Language Models: "{language} کے لینگویج ماڈلز ({size}) {host} سے ڈاؤن لوڈ ہو رہے ہیں"
   Language Not Available On Device: "اس ڈیوائس پر {language} کا ترجمہ نہیں ہو سکتا"
   Unknown Language: "اس متن کی زبان معلوم نہیں"
   Already In Language: "یہ پیغام پہلے ہی {language} میں ہے"

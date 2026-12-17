@@ -152,12 +152,14 @@ Home Page:
   Hide music in recommendations description: "Blendet Songs und Musikvideos aus. Musik, die du angesehen oder gespeichert hast, beeinflusst deine Empfehlungen nicht mehr."
   Hide subscribed channels: "Abonnierte Kanäle ausblenden"
   Hide subscribed channels description: "Blendet Videos von Kanälen aus, die du abonniert hast, damit neue Kanäle mehr Platz bekommen."
+  Show in full on the overview: 'Vollständig in der Übersicht anzeigen'
+  Show in full on the overview description: 'Zeigt den ganzen Feed hier statt einer Reihe, ohne eigenen Tab.'
+  Show in full on the overview only section description: 'Die Startseite zeigt nur diesen Abschnitt, daher immer den ganzen Feed.'
   Related to: "Ähnlich wie {title}"
   More from: "Mehr von {channel}"
   Matches interest: "Passend zu deinem Interesse an {topic}"
   Related discovery privacy: "Auch Video-IDs werden gesendet, um ähnliche Videos zu finden."
   Home: Startseite
-  Description: Setze dort fort, wo du aufgehört hast, und sieh dir deine letzten Aktivitäten an.
   Customize: Startseite anpassen
   Done: Fertig
   Customize description: Wähle aus, welche Bereiche angezeigt werden, und lege ihre Reihenfolge fest.
@@ -189,11 +191,10 @@ Subscriptions:
   Channel Errors:
     Summary: 1 Kanal konnte nicht aktualisiert werden. | {count} Kanäle konnten nicht aktualisiert werden.
     Toast: Einige abonnierte Kanäle konnten nicht aktualisiert werden. Klicken, um sie anzuzeigen.
-    Retry Channel: '{channel} erneut versuchen'
     Retry All: Alle erneut versuchen
     Show All: Alle anzeigen
     Show Fewer: Weniger anzeigen
-    Hide Channel: Fehler von {channel} ausblenden
+    Hide Errors: Fehler ausblenden
     Channel Hidden: Fehler von {channel} werden ausgeblendet. Du kannst sie in den Abo-Einstellungen des Kanals wieder einblenden. Klicken, um dies rückgängig zu machen.
   Never show {type} from this channel in feeds again: Nie wieder {type} von diesem Kanal in Feeds anzeigen
     # On Subscriptions Page
@@ -272,6 +273,7 @@ Subscriptions:
     YouTube Channels Skipped: YouTube-Kanäle wurden übersprungen. Um sie zu abonnieren, importiere die Datei unter Daten & Speicher.
     Feeds Exported: Deine RSS-Feeds wurden exportiert.
     Search Feeds: Feeds durchsuchen
+    Search Or Paste Feed: Suchen oder Feed-Adresse einfügen
     No Matching Feeds: Keine Feeds entsprechen deiner Suche.
     Feed Count: 1 Feed | {count} Feeds
     Selected Count: '{count} ausgewählt | {count} ausgewählt'
@@ -301,7 +303,7 @@ Subscriptions:
     Platform: Plattform
     All Platforms: Alle Plattformen
     Followed Channels: Gefolgte Kanäle auf anderen Plattformen
-    Description: Folge Kanälen auf Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion und media.ccc.de, um ihre Uploads im Plattformen-Tab deiner Abos zu sehen. Finde Kanäle über die Suche oder füge sie über die Adresse ihrer Seite hinzu. Ihre Medien werden mit yt-dlp abgespielt.
+    Description: Folge Kanälen auf Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, Bilibili und media.ccc.de, um ihre Uploads im Plattformen-Tab deiner Abos zu sehen. Finde Kanäle über die Suche oder füge sie über die Adresse ihrer Seite hinzu. Ihre Medien werden mit yt-dlp abgespielt.
     Platform Description: Folge Kanälen auf {platform}, um ihre Uploads im Plattformen-Tab deiner Abos zu sehen. Finde Kanäle über die Suche oder füge sie über die Adresse ihrer Seite hinzu. Ihre Medien werden mit yt-dlp abgespielt.
     Add Channel: Kanal hinzufügen
     Search Or Paste Channel: Suchen oder Kanaladresse einfügen
@@ -369,6 +371,7 @@ User Playlists:
   Remove Watched Videos: Angesehene Videos entfernen
   Remove Unavailable Videos: Nicht verfügbare Videos entfernen
   Remove Unavailable Videos Confirmation: 'Nicht verfügbare Videos entfernen? Gefunden: {count}. Nicht überprüfbar: {uncertain}. Nicht überprüfte Videos bleiben erhalten.'
+  No Unavailable Videos Found With Unchecked Videos: 'Keine nicht verfügbaren Videos gefunden. Nicht überprüfbar: {uncertain}.'
   Background Tasks:
     Loading videos from {playlistName}: Videos aus {playlistName} werden geladen
     Adding missing videos to {playlistName}: Fehlende Videos werden zu {playlistName} hinzugefügt
@@ -907,6 +910,12 @@ Settings:
       Language Models: "Heruntergeladene Sprachmodelle"
       No Language Models: "Noch keine"
       Delete Language Model: "Sprachmodell {source} nach {target} löschen"
+      Download Language: "Eine Sprache herunterladen"
+      Download Language Description: "Lädt die Modelle zwischen einer Sprache und Englisch herunter, damit ihre Übersetzung später keinen Download braucht. Übersetzungen zwischen zwei anderen Sprachen laufen über Englisch."
+      Downloading Language: "{language} wird heruntergeladen"
+      Keep Language Model Loaded: "Sprachmodell {source} nach {target} geladen lassen"
+      Keep Loaded Description: "Angeheftete Modelle werden beim Start der App geladen und bleiben im Speicher, damit ihre Übersetzungen sofort beginnen."
+      Language Download Failed: "Die Sprachmodelle für {language} konnten nicht heruntergeladen werden"
     Current instance will be randomized on startup: Beim Start wird eine zufällige Instanz festgelegt
     No default instance has been set: Es wurde keine Standardinstanz festgelegt
     The currently set default instance is {instance}: Die aktuelle Standardinstanz ist {instance}
@@ -979,12 +988,14 @@ Settings:
       Refreshing All Feeds: Aktualisieren vieler Abos
     Tab Close Focus:
       Last active tab: "Zuletzt aktiver Tab"
+      Last active tab Description: Wenn du Tabs durchgehst, die du von einer Seite aus geöffnet hast, zeigt das Schließen eines Tabs den nächsten davon, und das Schließen des letzten führt zurück zu dieser Seite.
       Next tab in tab order: "Nächster Tab in der Tab-Reihenfolge"
       Previous tab in tab order: "Vorheriger Tab in der Tab-Reihenfolge"
       Tab Close Focus: Nach dem Schließen des aktiven Tabs
     Notifications:
       Notifications: Benachrichtigungen
       System and In-App: System und in der App
+      In-App Only: Nur in der App
       System Only: Nur System
       Off: Aus
   Theme Settings:
@@ -1774,6 +1785,8 @@ Settings:
     Watch Statistics Effect: Tägliche Wiedergabezeiten werden gelöscht. Der Wiedergabeverlauf bleibt erhalten.
     Search History: Suchverlauf
     Search History Description: Speichert Suchanfragen, die du behalten möchtest.
+    Comment Pins: Angeheftete Kommentare
+    Comment Pins Description: Kommentare, die du unter Videos und Beiträgen angeheftet hast.
     Delete Search History: Suchverlauf löschen
     Delete Search History Confirmation: Den gesamten gespeicherten Suchverlauf löschen?
     Search History Effect: Gespeicherte Suchvorschläge aus früheren Suchanfragen verschwinden. Der Cache der aktuellen Sitzung bleibt erhalten.
@@ -2094,6 +2107,7 @@ Settings:
     Reloading video after IP block recovery: Video wird nach IP-Block-Wiederherstellung neu geladen
     IP block recovery script finished, reloading video: IP-Block-Wiederherstellungsskript abgeschlossen, Video wird neu geladen
     Failed to select IP block recovery script: Auswahl der IP-Block-Wiederherstellungsskriptdatei fehlgeschlagen
+    Proxy May Be Blocked: Die Website blockiert möglicherweise deinen Proxy. Versuche einen anderen Proxy-Server oder schalte den Proxy aus.
   SponsorBlock Settings:
     Excluded Channels:
       Excluded Channels: Ausgenommene Kanäle
@@ -2355,7 +2369,7 @@ Settings:
   AiSList Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Kanäle mit lieblosen KI-Videos ausblenden"
-    Hide AI Slop Channels Tooltip: Blendet Kanäle von der durch die Community gepflegten AiSList-Sperrliste (aisloplist.com) in Suchergebnissen, Trends und Empfehlungen aus und kennzeichnet Videos von Kanälen auf ihrer Warnliste. Abonnements sind nicht betroffen. Die Listen werden einmal täglich von GitHub heruntergeladen und gelten nur für Ergebnisse, die über die lokale API geladen werden.
+    Hide AI Slop Channels Tooltip: Blendet Kanäle von der durch die Community gepflegten AiSList-Sperrliste (aisloplist.com) in Suchergebnissen, Trends und Empfehlungen aus und kennzeichnet Videos von Kanälen auf ihrer Warnliste. Abonnements sind nicht betroffen. Die Listen werden einmal täglich von GitHub heruntergeladen.
     Downloading: Listen werden heruntergeladen …
     Failed to Download: Die Listen konnten nicht heruntergeladen werden
     Loaded Status: 'Gesperrte Kanäle: {blocked} · Markierte Kanäle: {warned} · Aktualisiert: {date}'
@@ -2613,6 +2627,8 @@ Settings:
     Syncing playlists: Wiedergabelisten werden synchronisiert…
     Syncing history: Wiedergabeverlauf wird synchronisiert…
     Syncing statistics: Wiedergabestatistik wird synchronisiert…
+    Syncing search history: Suchverlauf wird synchronisiert…
+    Syncing pinned comments: Angeheftete Kommentare werden synchronisiert…
     Syncing profiles: Profile werden synchronisiert…
     Syncing open tabs: Offene Tabs und Sitzung werden synchronisiert…
     Syncing settings: Einstellungen werden synchronisiert…
@@ -3679,6 +3695,17 @@ The playlist has been reversed: Die Playlist wurde umgedreht
 Download From Site: Von der Website herunterladen
 Update With Package Manager: 'Mit {packageManager} aktualisieren:'
 Update Command Copied: Aktualisierungsbefehl kopiert
+App Update:
+  Update: Aktualisieren
+  Downloading: Update wird heruntergeladen … {percent} %
+  Installing: Update wird installiert. OpenTubeX wird geschlossen, während Android es installiert.
+  Updated By App: '{app} hält OpenTubeX auf dem neuesten Stand.'
+  Open App: '{app} öffnen'
+  Permission Denied: Erlaube OpenTubeX, unbekannte Apps zu installieren, um das Update zu installieren.
+  Not Enough Storage: Es ist nicht genug freier Speicher vorhanden, um das Update herunterzuladen.
+  Download Failed: Das Update konnte nicht heruntergeladen werden.
+  Verification Failed: Das heruntergeladene Update hat die Prüfung nicht bestanden und wurde nicht installiert.
+  Install Failed: 'Android konnte das Update nicht installieren: {error}'
 Intel Build on Apple Silicon: Du verwendest die Intel-Version auf einem Mac mit Apple Silicon, daher läuft die App langsamer. Installiere stattdessen die Apple-Silicon-Version.
 Download for Apple Silicon: Für Apple Silicon herunterladen
 x64 Build on Windows on Arm: Du verwendest die x64-Version auf einem Windows-PC mit Arm-Prozessor, daher läuft die App langsamer. Installiere stattdessen die Arm64-Version.
@@ -3751,7 +3778,7 @@ Tooltips:
     Built-in Streams: |
       „Automatisch“ spielt die meisten Videos über den visionOS-Client von YouTube ab, der schneller startet und die automatische Qualität unterstützt. Livestreams und Videos, die er nicht abspielen kann, nutzen SABR.
       „Nur SABR“ nutzt immer den Web-Client von YouTube, der langsamer startet und keine automatische Qualität bietet.
-    Notifications: Lege fest, wie OpenTubeX dich über Livestreams, neue Uploads und automatische Downloads benachrichtigt. Mit „System und in der App“ erscheinen Benachrichtigungen in OpenTubeX, während du es verwendest, sonst als Systembenachrichtigungen, und die Glocke bewahrt sie auf. „Aus“ blendet auch die Benachrichtigungsoptionen aus.
+    Notifications: Lege fest, wie OpenTubeX dich über Livestreams, neue Uploads und automatische Downloads benachrichtigt. Mit „System und in der App“ erscheinen Benachrichtigungen in OpenTubeX, während du es verwendest, sonst als Systembenachrichtigungen, und die Glocke bewahrt sie auf. Mit „Nur in der App“ erscheinen sie nur in OpenTubeX, und die Glocke bewahrt die verpassten auf. „Aus“ blendet auch die Benachrichtigungsoptionen aus.
   Proxy Settings:
     IP Block Recovery Script Path: Pfad zur Skriptdatei, die bei erkannter IP-Sperre ausgeführt wird. OpenTubeX wartet bis zum Abschluss und lädt danach das Video neu. Wenn der Fallback aktiviert ist, wird das Skript nur ausgeführt, wenn auch der Fallback fehlschlägt.
   Subscription Settings:
@@ -3769,7 +3796,7 @@ Tooltips:
     PeerTube Search Server: "Die PeerTube-Instanz oder der Suchindex, der PeerTube für dich durchsucht, etwa die Instanz, die du nutzt. Lass das Feld leer, um mit SepiaSearch zu suchen, dem instanzübergreifenden Suchindex."
     Twitch Notify When Live: "Benachrichtigt dich, wenn ein gefolgter Twitch-Kanal live geht. Prüft alle paar Minuten, solange die App offen ist, und bei geschlossener App, wenn Hintergrund-Aktualisierungen aktiv sind."
     Refresh Subscriptions While App Is Closed: "Aktualisiert Feeds im Hintergrund. Am Desktop bleibt OpenTubeX bis zum Beenden im Infobereich; auf Android entscheidet das System, wann."
-    Notify About New Uploads: "Zeigt auf diesem Gerät Systembenachrichtigungen für Kanäle, deren Benachrichtigungen du in ihren Abo-Einstellungen aktiviert hast. OpenTubeX sucht beim Aktualisieren der Abos nach neuen Inhalten, wähle daher ein automatisches Aktualisierungsintervall. Um auch bei geschlossener App benachrichtigt zu werden, aktiviere zusätzlich die Aktualisierung bei geschlossener App."
+    Notify About New Uploads: "Zeigt auf diesem Gerät Benachrichtigungen für Kanäle, deren Benachrichtigungen du in ihren Abo-Einstellungen aktiviert hast. OpenTubeX sucht beim Aktualisieren der Abos nach neuen Inhalten, wähle daher ein automatisches Aktualisierungsintervall. Um auch bei geschlossener App benachrichtigt zu werden, aktiviere zusätzlich die Aktualisierung bei geschlossener App."
     Track Removed Videos: "Verschwindet ein Video aus den neuesten Uploads eines abonnierten Kanals, prüft OpenTubeX es zweimal und führt es unter Entfernte Videos auf, wenn es gelöscht, privat gestellt, nicht gelistet oder nicht mehr verfügbar ist. Es kann nur Videos bemerken, die die Feeds zuvor aufgeführt haben, und prüft die älteren von Zeit zu Zeit. In den Abo-Einstellungen eines Kanals kannst du es für ihn ausschalten. Benötigt den Metadatenverlauf, der damit eingeschaltet wird. Er speichert ihre Titel und Vorschaubilder, und wenn du ihn löschst, werden auch die entfernten Videos gelöscht."
     Check Older Videos: "Wie oft OpenTubeX einige der Videos prüft, die nicht mehr zu den neuesten Uploads verfolgter Kanäle gehören, und die Gesamtaufrufe einiger Kanäle. Sinken die Aufrufe eines Kanals, werden seine Videos früher geprüft, aber erst die Prüfung jedes einzelnen Videos entscheidet, ob es entfernt wurde."
     Refresh These Feeds Together: "Wenn du einen der ausgewählten Feeds aktualisierst, werden auch die anderen ausgewählten Feeds aktualisiert: YouTube-Feeds nacheinander, RSS-Feeds und andere Plattformen gleichzeitig. Automatische Aktualisierungen folgen weiterhin dem Intervall des jeweiligen Feeds."
@@ -4630,6 +4657,11 @@ Downloads:
   Subtitle Format: Untertitelformat
   Subtitle Languages: Untertitelsprachen
   Subtitle Languages Help: 'Durch Kommas getrennte yt-dlp-Sprachauswahlen, zum Beispiel: en.*,de.*'
+  No Subtitles Available: Keine Untertitel verfügbar
+  Audio Track:
+    Original: '{language} (Original)'
+    Dubbed: '{language} (synchronisiert)'
+    Descriptive: '{language} (Audiodeskription)'
   Embed Cover Art: Vorschaubild als Cover einbetten
   Embed Metadata: Titel, Autor, Beschreibung und Kapitel einbetten
   Additional yt-dlp Arguments: Zusätzliche yt-dlp-Argumente
@@ -5112,6 +5144,7 @@ Text Translation:
   Translating, please wait: Wird übersetzt, bitte warten
   Translation failed: Text konnte nicht übersetzt werden
   Downloading Language Model: "Sprachmodell {source} nach {target} ({size}) wird von {host} heruntergeladen"
+  Downloading Language Models: "Sprachmodelle für {language} ({size}) werden von {host} heruntergeladen"
   Language Not Available On Device: "{language} kann auf diesem Gerät nicht übersetzt werden"
   Unknown Language: "Die Sprache dieses Textes ist unbekannt"
   Already In Language: "Diese Nachricht ist bereits auf {language}"

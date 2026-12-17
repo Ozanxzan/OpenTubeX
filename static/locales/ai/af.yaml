@@ -84,6 +84,17 @@ Dismiss: Maak toe
 Update to {version}: Werk by na {version}
 Update With Package Manager: 'Werk by met {packageManager}:'
 Update Command Copied: Bywerkopdrag gekopieer
+App Update:
+  Update: Werk by
+  Downloading: Laai die bywerking af… {percent}%
+  Installing: Installeer die bywerking. OpenTubeX maak toe terwyl Android dit installeer.
+  Updated By App: '{app} hou OpenTubeX op datum.'
+  Open App: Maak {app} oop
+  Permission Denied: Laat OpenTubeX toe om onbekende programme te installeer om die bywerking te installeer.
+  Not Enough Storage: Daar is nie genoeg vrye berging om die bywerking af te laai nie.
+  Download Failed: Kon nie die bywerking aflaai nie.
+  Verification Failed: Die afgelaaide bywerking het nie die verifikasie geslaag nie en is nie geïnstalleer nie.
+  Install Failed: 'Android kon nie die bywerking installeer nie: {error}'
 Intel Build on Apple Silicon: 'Jy gebruik die Intel-weergawe op ’n Mac met Apple silicon, dus loop die toep stadiger. Installeer eerder die Apple silicon-weergawe.'
 Download for Apple Silicon: 'Laai af vir Apple silicon'
 x64 Build on Windows on Arm: 'Jy gebruik die x64-weergawe op ’n Windows-rekenaar met ’n Arm-verwerker, dus loop die toep stadiger. Installeer eerder die Arm64-weergawe.'
@@ -205,6 +216,9 @@ Stats:
   Hours: '{hours} uur'
   Hours and minutes: '{hours} uur {minutes} min'
 Home Page:
+  Show in full on the overview: 'Wys volledig in die oorsig'
+  Show in full on the overview description: 'Wys die hele voer hier in plaas van ’n ry, sonder ’n eie oortjie.'
+  Show in full on the overview only section description: 'Tuis wys net hierdie afdeling, so dit wys altyd die hele voer.'
   Overview: Oorsig
   Keep disabled and hide this section: Hou gedeaktiveer en versteek hierdie afdeling
   Familiar description: Verkies ongekykte video’s van kanale waarvan u reeds hou.
@@ -239,7 +253,6 @@ Home Page:
   Matches interest: Pas by u belangstelling in {topic}
   Related discovery privacy: Video-ID’s word ook gestuur om verwante video’s te vind.
   Home: Tuis
-  Description: Gaan voort waar u opgehou het en sien onlangse aktiwiteit.
   Customize: Pas Tuis aan
   Done: Klaar
   Customize description: Kies watter afdelings verskyn en rangskik hulle in die volgorde wat u wil hê.
@@ -268,11 +281,10 @@ Subscriptions:
   Channel Errors:
     Summary: "1 kanaal kon nie herlaai word nie. | {count} kanale kon nie herlaai word nie."
     Toast: "Sommige ingetekende kanale kon nie herlaai word nie. Klik om hulle te sien."
-    Retry Channel: "Probeer {channel} weer"
     Retry All: "Probeer almal weer"
     Show All: "Wys alles"
     Show Fewer: "Wys minder"
-    Hide Channel: "Versteek foute van {channel}"
+    Hide Errors: "Versteek foute"
     Channel Hidden: "Foute van {channel} is versteek. Jy kan hulle weer in die kanaal se intekeninginstellings wys. Klik om te ontdoen."
   Cache Load Error: Jou gestoorde intekeningvoere kon nie gelaai word nie.
   '{channel} is live': '{channel} is regstreeks'
@@ -350,6 +362,7 @@ Subscriptions:
     YouTube Channels Skipped: YouTube-kanale is oorgeslaan. Voer die lêer onder Data en berging in om op hulle in te teken.
     Feeds Exported: Jou RSS-voere is uitgevoer.
     Search Feeds: Soek voere
+    Search Or Paste Feed: Soek of plak ’n voeradres
     No Matching Feeds: Geen voere pas by jou soektog nie.
     Feed Count: 1 voer | {count} voere
     Selected Count: '{count} gekies | {count} gekies'
@@ -381,7 +394,7 @@ Subscriptions:
     Platform: Platform
     All Platforms: Alle platforms
     Followed Channels: Gevolgde kanale op ander platforms
-    Description: Volg kanale op Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion en media.ccc.de om hul oplaaie in die Platforms-oortjie van u intekeninge te sien. Vind kanale met die soekfunksie, of voeg hulle by met die adres van hul bladsy. Hul media speel met yt-dlp.
+    Description: Volg kanale op Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, Bilibili en media.ccc.de om hul oplaaie in die Platforms-oortjie van u intekeninge te sien. Vind kanale met die soekfunksie, of voeg hulle by met die adres van hul bladsy. Hul media speel met yt-dlp.
     Platform Description: Volg kanale op {platform} om hul oplaaie in die Platforms-oortjie van u intekeninge te sien. Vind kanale met die soekfunksie, of voeg hulle by met die adres van hul bladsy. Hul media speel met yt-dlp.
     Add Channel: Voeg kanaal by
     Search Or Paste Channel: Soek of plak ’n kanaaladres
@@ -519,6 +532,7 @@ User Playlists:
   Remove Watched Videos: Verwyder gekykte video’s
   Remove Unavailable Videos: Verwyder onbeskikbare video’s
   Remove Unavailable Videos Confirmation: 'Verwyder onbeskikbare video’s? Gevind: {count}. Kon nie nagaan nie: {uncertain}. Video’s wat nie nagegaan is nie, sal behou word.'
+  No Unavailable Videos Found With Unchecked Videos: "Geen onbeskikbare video’s gevind nie. Kon nie nagaan nie: {uncertain}."
   Enable Quick Bookmark With This Playlist: Aktiveer vinnige boekmerk met hierdie afspeellys
   Quick Bookmark Enabled: Vinnige boekmerk geaktiveer
   Pin to Navigation: Speld aan navigasie vas
@@ -898,6 +912,7 @@ Settings:
       After current tab in opened order: Na huidige oortjie, in volgorde van oopmaak
     Tab Close Focus:
       Last active tab: Laaste aktiewe oortjie
+      Last active tab Description: 'As jy deur oortjies gaan wat jy vanaf een bladsy oopgemaak het, wys die sluiting van een die volgende daarvan, en die sluiting van die laaste neem jou terug na daardie bladsy.'
       Next tab in tab order: Volgende oortjie in oortjievolgorde
       Previous tab in tab order: Vorige oortjie in oortjievolgorde
       Tab Close Focus: Nadat die aktiewe oortjie gesluit is
@@ -941,6 +956,12 @@ Settings:
       Language Models: "Afgelaaide taalmodelle"
       No Language Models: "Nog geen"
       Delete Language Model: "Verwyder die taalmodel vir {source} na {target}"
+      Download Language: "Laai ’n taal af"
+      Download Language Description: "Laai die modelle tussen ’n taal en Engels af, sodat die vertaling daarvan later geen aflaai nodig het nie. Vertalings tussen twee ander tale gaan deur Engels."
+      Downloading Language: "Laai tans {language} af"
+      Keep Language Model Loaded: "Hou die taalmodel vir {source} na {target} gelaai"
+      Keep Loaded Description: "Vasgespelde modelle laai wanneer die app begin en bly in die geheue, sodat hul vertalings dadelik begin."
+      Language Download Failed: "Kon nie die taalmodelle vir {language} aflaai nie"
     Avoid translation:
       Avoid translation: Verkies onvertaalde videoteks
       Disabled: Gedeaktiveer
@@ -993,6 +1014,7 @@ Settings:
     Notifications:
       Notifications: Kennisgewings
       System and In-App: Stelsel en in die app
+      In-App Only: Slegs in die app
       System Only: Slegs stelsel
       Off: Af
     Auto Load Next Page:
@@ -1748,6 +1770,8 @@ Settings:
     Clear Channel Index: Wis gestoorde kanale
     Clear Channel Index Confirmation: Wis die gestoorde kanale?
     Channel Index Effect: Kanaalblaaie kan nie meer vanlyn oopgemaak word nie, en die opdragpalet sal die video’s van u intekeninge nie vind voordat hulle weer gestoor is nie. U intekeninge sal nie verander word nie.
+    Comment Pins: Vasgespelde kommentaar
+    Comment Pins Description: Kommentaar wat jy op video's en plasings vasgespeld het.
   Subscription Settings:
     Advanced: Gevorderd
     Pin Header While Scrolling: "Speld bladsykop vas tydens blaai"
@@ -2192,6 +2216,8 @@ Settings:
     Continue in Browser: 'Gaan voort in jou blaaier. OpenTubeX gaan voort wanneer jy klaar is.'
     Connected with Single Sign-On: 'Gekoppel met enkelaanmelding'
     Delete Single Sign-On Account Hint: 'Jou blaaier maak oop sodat jy die skrapping by jou aanmeldverskaffer kan bevestig.'
+    Syncing search history: Soekgeskiedenis word gesinchroniseer…
+    Syncing pinned comments: Vasgespelde kommentaar word gesinchroniseer…
   Proxy Settings:
     Proxy Username: Gebruikersnaam vir instaanbediener
     Proxy Password: Wagwoord vir instaanbediener
@@ -2202,6 +2228,7 @@ Settings:
     Reloading video after IP block recovery: Herlaai video na herstel van IP-blokkering
     IP block recovery script finished, reloading video: Herstelskrip vir IP-blokkering voltooi, video word herlaai
     Failed to select IP block recovery script: Kon nie herstelskrip vir IP-blokkering kies nie
+    Proxy May Be Blocked: "Die webwerf blokkeer moontlik jou instaanbediener. Probeer 'n ander instaanbediener of skakel die instaanbediener af."
   SponsorBlock Settings:
     Enable SponsorBlock Submission: Aktiveer SponsorBlock-indienings
     SponsorBlock Private User ID (optional): Private gebruikers-ID (opsioneel)
@@ -2247,7 +2274,7 @@ Settings:
   AiSList Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Versteek kanale wat lae-moeite KI-video’s plaas"
-    Hide AI Slop Channels Tooltip: Versteek kanale op die AiSList-bloklys (aisloplist.com), wat deur die gemeenskap onderhou word, uit soekresultate, stygend en aanbevelings, en merk video’s van kanale op die waarskuwingslys. Intekeninge word nie geraak nie. Die lyste word een keer per dag van GitHub afgelaai en geld slegs vir resultate wat met die lokale API gelaai is.
+    Hide AI Slop Channels Tooltip: Versteek kanale op die AiSList-bloklys (aisloplist.com), wat deur die gemeenskap onderhou word, uit soekresultate, stygend en aanbevelings, en merk video’s van kanale op die waarskuwingslys. Intekeninge word nie geraak nie. Die lyste word een keer per dag van GitHub afgelaai.
     Downloading: Laai die lyste af…
     Failed to Download: Kon nie die lyste aflaai nie
     Loaded Status: 'Geblokkeerde kanale: {blocked} · Gemerkte kanale: {warned} · Bygewerk: {date}'
@@ -3247,7 +3274,7 @@ Tooltips:
     Switch to New Tabs: "“Maak oop in ’n nuwe oortjie” en {modifier}+klik op ’n skakel skakel na die nuwe oortjie in plaas daarvan om dit in die agtergrond oop te maak. ’n Middelklik op ’n skakel maak dit steeds in die agtergrond oop."
     Close Window With Last Tab: Wanneer af, maak die sluiting van die laaste oortjie eerder ’n nuwe oortjie oop, sodat die venster oop bly totdat u dit sluit.
     Remember Tab Navigation History: Elke oortjie se terug- en vorentoe-navigasiegeskiedenis word gestoor en herstel wanneer OpenTubeX herbegin.
-    Notifications: Kies hoe OpenTubeX jou van regstreekse uitsendings, nuwe oplaaie en outomatiese aflaaie in kennis stel. Met Stelsel en in die app verskyn kennisgewings in OpenTubeX terwyl jy dit gebruik, andersins as stelselkennisgewings, en die klok hou hulle. Af versteek ook die kennisgewingopsies.
+    Notifications: Kies hoe OpenTubeX jou van regstreekse uitsendings, nuwe oplaaie en outomatiese aflaaie in kennis stel. Met Stelsel en in die app verskyn kennisgewings in OpenTubeX terwyl jy dit gebruik, andersins as stelselkennisgewings, en die klok hou hulle. Met Slegs in die app verskyn hulle net in OpenTubeX, en die klok hou dié wat jy gemis het. Af versteek ook die kennisgewingopsies.
     Ignore System Haptics Setting: Vibreer by lang drukke en gebare, selfs wanneer aanraakterugvoer in Android se instellings af is.
     Share Menu Playlist: Die afspeellysinskrywing in die stelsel se deelkieslys stoor video’s in hierdie afspeellys.
     Content Language: "Die taal wat YouTube vir vertaalde titels en beskrywings, datums en tellings gebruik. Slegs plaaslike API."
@@ -3338,7 +3365,7 @@ Tooltips:
     Show Scheduled Live Streams / Premieres First: Hou komende regstreekse uitsendings en premières bo-aan die intekeningvoer. Wanneer gedeaktiveer, bly hulle op hul aankondigingsposisie totdat hulle begin. Verfris die intekeningvoer een keer nadat u dit gedeaktiveer het om aankondigingsdatums vir bestaande geskeduleerde inskrywings op te haal.
     Auto Refresh Interval: Hoe gereeld OpenTubeX u intekeningvoer outomaties verfris terwyl die toep oop is. Op Android verfris ’n interval wat nie nul is nie dit ook terwyl die toep gesluit is.
     Refresh Subscriptions While App Is Closed: "Verfris voere in die agtergrond. Op rekenaars bly OpenTubeX in die stelselbak totdat u dit verlaat; op Android besluit die stelsel wanneer."
-    Notify About New Uploads: Wys stelselkennisgewings op hierdie toestel vir kanale waarvoor u kennisgewings in hul intekeninginstellings aangeskakel het. OpenTubeX kyk vir nuwe inhoud wanneer intekeninge verfris, dus kies ’n outomatiese verfrissingsinterval. Om in kennis gestel te word terwyl die toep gesluit is, aktiveer ook verfrissing terwyl die toep gesluit is.
+    Notify About New Uploads: Wys kennisgewings op hierdie toestel vir kanale waarvoor u kennisgewings in hul intekeninginstellings aangeskakel het. OpenTubeX kyk vir nuwe inhoud wanneer intekeninge verfris, dus kies ’n outomatiese verfrissingsinterval. Om in kennis gestel te word terwyl die toep gesluit is, aktiveer ook verfrissing terwyl die toep gesluit is.
     RSS Feeds Auto Refresh Interval: Hoe gereeld OpenTubeX jou RSS-voere outomaties verfris terwyl die toep oop is.
     Faster Subscription Refresh: "Gaan eers elke kanaal se RSS-voer na en laai slegs die video's, Shorts en regstreekse uitsendings van kanale met nuwe oplaaisels. Outomatiese verfrissings slaan ook kanale oor wat in die afgelope 10 minute gelaai is. Vir kanale sonder nuwe oplaaisels word kyktellings, verwyderde video's en veranderde titels slegs elke paar uur bygewerk, en nuwe oplaaisels kan later verskyn wanneer die RSS-voer agterloop. Nie beskikbaar met die Invidious-API nie."
     Show Collaborations From Other Channels: "Wys ook video's wat kanale waarop jy ingeteken is saam met 'n ander kanaal gemaak het wat dit opgelaai het. YouTube lys dit net op 'n kanaal se Tuis-oortjie, so 'n video-verfrissing gaan hoogstens 'n paar kanale na, en nuwes kan 'n dag of langer neem om te verskyn. Net die nuutste samewerkings wat daar gewys word, word gevind, sommige kanale wys geen nie, en hul publikasiedatums is benaderd. Nie beskikbaar met die Invidious-API nie."
@@ -3549,6 +3576,11 @@ Downloads:
   Subtitle Format: Onderskrifformaat
   Subtitle Languages: Onderskriftale
   Subtitle Languages Help: 'Kommageskeide yt-dlp-taalkeusers, byvoorbeeld: en.*,de.*'
+  No Subtitles Available: Geen onderskrifte beskikbaar nie
+  Audio Track:
+    Original: '{language} (oorspronklik)'
+    Dubbed: '{language} (oorgeklank)'
+    Descriptive: '{language} (oudiobeskrywing)'
   Embed Cover Art: Bed duimnael as omslagkuns in
   Embed Metadata: Bed titel, outeur, beskrywing en hoofstukke in
   Additional yt-dlp Arguments: Bykomende yt-dlp-argumente
@@ -3892,6 +3924,7 @@ Text Translation:
   Translating, please wait: Vertaal tans, wag asseblief
   Translation failed: Vertaling het misluk
   Downloading Language Model: "Laai tans die taalmodel vir {source} na {target} ({size}) van {host} af"
+  Downloading Language Models: "Laai tans die taalmodelle vir {language} ({size}) van {host} af"
   Language Not Available On Device: "{language} kan nie op hierdie toestel vertaal word nie"
   Unknown Language: "Die taal van hierdie teks is onbekend"
   Already In Language: "Hierdie boodskap is reeds in {language}"

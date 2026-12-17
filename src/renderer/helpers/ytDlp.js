@@ -5,7 +5,7 @@ import store from '../store/index'
 import { getDownloadTemplateOptions } from './downloadTemplates'
 import { normalizeAutomaticDownloadRule, parseAutomaticDownloadRules } from './automaticDownloadRules'
 import { buildYtDlpDownloadArguments, extractWithRateLimitFallback, isRateLimitedExtraction, playbackClientArguments, playbackSubtitleArguments, playlistDownloadPartLimit, ytDlpMediaInput } from '../../ytDlpArguments'
-import { EXTERNAL_PLAYBACK_FORMAT_SELECTOR, PLAYBACK_INFO_OUTPUT_TEMPLATE, EXTERNAL_PLAYBACK_INFO_OUTPUT_TEMPLATE, parseYtDlpPlaybackInfo, mapPlaybackFormat, mapPlaybackCaptions, getOriginalAudioLanguage, mapExternalPlaybackMetadata, toFiniteNumber, toNonEmptyString, getExternalStreamRequests, toReusableStreamRequests } from '../../ytDlpMetadata'
+import { EXTERNAL_PLAYBACK_FORMAT_SELECTOR, PLAYBACK_INFO_OUTPUT_TEMPLATE, EXTERNAL_PLAYBACK_INFO_OUTPUT_TEMPLATE, parseYtDlpPlaybackInfo, mapPlaybackFormat, mapPlaybackCaptions, mapDownloadSubtitleLanguages, getOriginalAudioLanguage, mapExternalPlaybackMetadata, toFiniteNumber, toNonEmptyString, getExternalStreamRequests, toReusableStreamRequests } from '../../ytDlpMetadata'
 import { buildYtDlpStoryboardVtt } from '../../main/ytDlpStoryboard'
 import { appFetch } from './appFetch'
 import { isYouTubeSubtitleUrl } from '../../youtubeSubtitle'
@@ -86,7 +86,7 @@ function loadCreatorAvatarLookup() {
 }
 
 /** The lookup for YouTube media, whose creators other platforms don't know */
-const NO_CREATOR_LOOKUP = { getCreatorUrl: () => null, resolveYtDlpCreatorAvatarUrl: async () => null }
+const NO_CREATOR_LOOKUP = { completeYtDlpCreator: async info => info, getCreatorUrl: () => null, resolveYtDlpCreatorAvatarUrl: async () => null }
 
 const capacitor = {
   isBundledIosRuntime: !!process.env.IS_IOS,
@@ -222,7 +222,7 @@ const capacitor = {
       return historyRepairYtDlpError(error.message)
     }
   },
-  async ytDlpGetPlaybackInfo(videoId, useAuthentication = false, includeSubtitles = true, liveFromStart = false, preferHls = false) {
+  async ytDlpGetPlaybackInfo(videoId, useAuthentication = false, includeSubtitles = true, liveFromStart = false, preferHls = false, forDownload = false) {
     const isYouTubeVideo = isVideoId(videoId)
     if (!isYouTubeVideo) {
       try {
@@ -234,7 +234,7 @@ const capacitor = {
     try {
       const extractWithClients = (clientArguments) => {
         const args = ['--no-playlist', '--no-progress', '--socket-timeout', '15', '--ignore-no-formats-error', '--format', isYouTubeVideo ? 'sb0/sb1/sb2/sb3' : EXTERNAL_PLAYBACK_FORMAT_SELECTOR, '--print', isYouTubeVideo ? PLAYBACK_INFO_OUTPUT_TEMPLATE : EXTERNAL_PLAYBACK_INFO_OUTPUT_TEMPLATE]
-        if (includeSubtitles) args.push(...playbackSubtitleArguments(isYouTubeVideo))
+        if (includeSubtitles) args.push(...playbackSubtitleArguments(isYouTubeVideo, forDownload))
         if (isYouTubeVideo && liveFromStart) args.push('--live-from-start')
         args.push(...clientArguments, isYouTubeVideo ? `https://www.youtube.com/watch?v=${videoId}` : ytDlpMediaInput(videoId))
         return extract(args, useAuthentication, !isYouTubeVideo, (stdout, stderr) => ({ ...parseYtDlpPlaybackInfo(stdout, stderr), stderr }), true)
@@ -246,7 +246,7 @@ const capacitor = {
         : isRateLimitedExtraction(String(result?.message ?? ''), null))
       const extractPlaybackInfo = () => extractWithRateLimitFallback(extractWithClients, isYouTubeVideo ? playbackClientArguments(useAuthentication, preferHls) : [], isRateLimited)
       const [extraction, binaries] = await Promise.all([extractPlaybackInfo(), native.info()])
-      const info = extraction.result
+      let info = extraction.result
       rateLimitFallback = extraction.rateLimitFallback
       const playbackCaptions = mapPlaybackCaptions(info.requested_subtitles, info.subtitles, !isYouTubeVideo, isYouTubeVideo ? getOriginalAudioLanguage(info.formats) : null)
       let formats = Array.isArray(info.formats) ? info.formats : []
@@ -292,7 +292,8 @@ const capacitor = {
       // Like on desktop, creators of other sites get their profile link and
       // avatar, which load the modules of the platforms that look them up.
       // YouTube's metadata links its channels already.
-      const { getCreatorUrl, resolveYtDlpCreatorAvatarUrl } = isYouTubeVideo ? NO_CREATOR_LOOKUP : await loadCreatorAvatarLookup()
+      const { completeYtDlpCreator, getCreatorUrl, resolveYtDlpCreatorAvatarUrl } = isYouTubeVideo ? NO_CREATOR_LOOKUP : await loadCreatorAvatarLookup()
+      info = await completeYtDlpCreator(info, appFetch)
       const creatorAvatarUrl = await resolveYtDlpCreatorAvatarUrl(info, appFetch)
       return {
         version: binaries.ytDlp.version,
@@ -318,6 +319,7 @@ const capacitor = {
         hlsManifestUrl: toNonEmptyString(info.manifest_url) ?? formats.find(format => format.protocol === 'm3u8_native' && format.manifest_url)?.manifest_url ?? null,
         storyboardVtt: buildYtDlpStoryboardVtt([info.storyboard], toFiniteNumber(info.duration)),
         ...playbackCaptions,
+        subtitleLanguages: includeSubtitles ? mapDownloadSubtitleLanguages(info.requested_subtitles, info.subtitles, isYouTubeVideo) : null,
         formats: formats.filter(format => format.protocol !== 'mhtml').map(mapPlaybackFormat),
         streamRequests,
         mediaRequests,

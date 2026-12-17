@@ -161,6 +161,9 @@ Stats:
   Hours: '{hours} klst.'
   Hours and minutes: '{hours} klst. {minutes} mín.'
 Home Page:
+  Show in full on the overview: 'Sýna í heild í yfirlitinu'
+  Show in full on the overview description: 'Sýnir allt streymið hér í stað einnar raðar, án sérstaks flipa.'
+  Show in full on the overview only section description: 'Heimasíðan sýnir aðeins þennan hluta, svo hún sýnir alltaf allt streymið.'
   Overview: Yfirlit
   Keep disabled and hide this section: "Halda óvirku og fela þennan hluta"
   Familiar description: "Veldu frekar óséð myndskeið frá rásum sem þér líkar þegar við."
@@ -195,7 +198,6 @@ Home Page:
   Matches interest: "Passar við áhuga þinn á {topic}"
   Related discovery privacy: "Auðkenni myndskeiða eru einnig send til að finna tengd myndskeið."
   Home: Heim
-  Description: Haltu áfram þar sem frá var horfið og skoðaðu nýlegar aðgerðir.
   Customize: Sérsníða heimasíðu
   Done: Lokið
   Customize description: Veldu hvaða hlutar birtast og raðaðu þeim í þá röð sem þú vilt.
@@ -224,11 +226,10 @@ Subscriptions:
   Channel Errors:
     Summary: "Ekki tókst að endurnýja {count} rás. | Ekki tókst að endurnýja {count} rásir."
     Toast: "Ekki tókst að endurnýja sumar áskriftarrásir. Smelltu til að skoða þær."
-    Retry Channel: "Reyna aftur: {channel}"
     Retry All: "Reyna aftur við allar"
     Show All: "Sýna allt"
     Show Fewer: "Sýna færri"
-    Hide Channel: "Fela villur frá {channel}"
+    Hide Errors: "Fela villur"
     Channel Hidden: "Villur frá {channel} eru faldar. Þú getur sýnt þær aftur í áskriftarstillingum rásarinnar. Smelltu til að afturkalla."
   Cache Load Error: Ekki tókst að hlaða vistuðum áskriftarstraumum þínum.
   '{channel} is live': "{channel} er í beinni"
@@ -295,6 +296,7 @@ Subscriptions:
     YouTube Channels Skipped: YouTube-rásum var sleppt. Til að gerast áskrifandi að þeim skaltu flytja skrána inn undir Gögn og geymsla.
     Feeds Exported: RSS-straumarnir þínir hafa verið fluttir út.
     Search Feeds: Leita í straumum
+    Search Or Paste Feed: Leitaðu eða límdu inn slóð straums
     No Matching Feeds: Engir straumar passa við leitina þína.
     Feed Count: '{count} straumur | {count} straumar'
     Selected Count: '{count} valinn | {count} valdir'
@@ -326,7 +328,7 @@ Subscriptions:
     Platform: Vettvangur
     All Platforms: Allir vettvangar
     Followed Channels: Rásir sem þú fylgir á öðrum vettvöngum
-    Description: Fylgdu rásum á Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion og media.ccc.de til að sjá það sem þær hlaða upp í flipanum Vettvangar í áskriftunum þínum. Finndu rásir með leitinni eða bættu þeim við með slóð síðunnar þeirra. Efni þeirra er spilað með yt-dlp.
+    Description: Fylgdu rásum á Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, Bilibili og media.ccc.de til að sjá það sem þær hlaða upp í flipanum Vettvangar í áskriftunum þínum. Finndu rásir með leitinni eða bættu þeim við með slóð síðunnar þeirra. Efni þeirra er spilað með yt-dlp.
     Platform Description: Fylgdu rásum á {platform} til að sjá það sem þær hlaða upp í flipanum Vettvangar í áskriftunum þínum. Finndu rásir með leitinni eða bættu þeim við með slóð síðunnar þeirra. Efni þeirra er spilað með yt-dlp.
     Add Channel: Bæta við rás
     Search Or Paste Channel: Leitaðu eða límdu inn slóð rásar
@@ -382,6 +384,7 @@ User Playlists:
   Repair Description: Endurheimtu upplýsingar sem vantar um myndskeið eftir innflutning spilunarlista. Röð spilunarlista helst óbreytt.
   Remove Unavailable Videos: "Fjarlægðu ótiltæk myndbönd"
   Remove Unavailable Videos Confirmation: "Fjarlægja ótiltæk myndbönd? Fundin: {count}. Ekki tókst að athuga: {uncertain}. Myndbönd sem ekki voru athuguð verða varðveitt."
+  No Unavailable Videos Found With Unchecked Videos: "Engin ótiltæk myndbönd fundust. Ekki tókst að athuga: {uncertain}."
   Add Missing Videos: "Bæta við myndböndum sem vantar úr upprunalega spilunarlistanum"
   Source Playlist: "Upprunalegur spilunarlisti"
   Save Playlist: "Vista spilunarlista"
@@ -697,6 +700,7 @@ Settings:
       After current tab in opened order: Á eftir núverandi flipa, í opnunarröð
     Tab Close Focus:
       Last active tab: "Síðasti virki flipinn"
+      Last active tab Description: 'Þegar þú ferð í gegnum flipa sem þú opnaðir frá einni síðu sýnir lokun eins þann næsta, og lokun þess síðasta fer aftur á þá síðu.'
       Next tab in tab order: "Næsti flipi í fliparöð"
       Previous tab in tab order: "Fyrri flipi í fliparöð"
       Tab Close Focus: Eftir að virka flipanum er lokað
@@ -737,6 +741,12 @@ Settings:
       Language Models: "Sótt tungumálalíkön"
       No Language Models: "Engin enn"
       Delete Language Model: "Eyða tungumálalíkaninu {source} → {target}"
+      Download Language: "Sækja tungumál"
+      Download Language Description: "Sækir líkönin milli tungumáls og ensku, svo að þýðing þess þurfi ekki niðurhal síðar. Þýðingar milli tveggja annarra tungumála fara í gegnum ensku."
+      Downloading Language: "Sæki {language}"
+      Keep Language Model Loaded: "Halda tungumálalíkaninu {source} → {target} hlöðnu"
+      Keep Loaded Description: "Fest líkön hlaðast þegar forritið ræsist og haldast í minni, svo að þýðingar þeirra hefjast strax."
+      Language Download Failed: "Ekki tókst að sækja tungumálalíkönin fyrir {language}"
     Avoid translation:
       Avoid translation: Kjósa óþýddan myndbandstexta
       Disabled: Óvirkt
@@ -794,6 +804,7 @@ Settings:
     Notifications:
       Notifications: Tilkynningar
       System and In-App: Kerfi og í forritinu
+      In-App Only: Aðeins í forritinu
       System Only: Aðeins kerfi
       Off: Slökkt
     Auto Load Next Page:
@@ -1532,6 +1543,8 @@ Settings:
     Clear Channel Index: Hreinsa vistaðar rásir
     Clear Channel Index Confirmation: Hreinsa vistuðu rásirnar?
     Channel Index Effect: Ekki verður lengur hægt að opna rásasíður án nettengingar og skipanaspjaldið finnur ekki myndskeið áskriftanna þinna fyrr en þau hafa verið vistuð aftur. Áskriftunum þínum verður ekki breytt.
+    Comment Pins: Festar athugasemdir
+    Comment Pins Description: Athugasemdir sem þú festir við myndskeið og færslur.
   Subscription Settings:
     Advanced: Ítarlegt
     Pin Header While Scrolling: "Festa síðuhaus við skrun"
@@ -1956,6 +1969,8 @@ Settings:
     Continue in Browser: 'Haltu áfram í vafranum. OpenTubeX heldur áfram þegar þú ert búin(n).'
     Connected with Single Sign-On: 'Tengt með einskráningu'
     Delete Single Sign-On Account Hint: 'Vafrinn opnast svo þú getir staðfest eyðinguna hjá innskráningarveitunni þinni.'
+    Syncing search history: Samstillir leitarferil…
+    Syncing pinned comments: Samstillir festar athugasemdir…
   Proxy Settings:
     IP Block Recovery Script Path: Skrifta fyrir endurheimt eftir IP-lokun
     Running IP block recovery script: Keyri endurheimtarskriftu fyrir IP-lokun
@@ -1964,6 +1979,7 @@ Settings:
     Reloading video after IP block recovery: Endurhleð myndbandi eftir endurheimt úr IP-lokun
     IP block recovery script finished, reloading video: Keyrslu endurheimtarskriftu fyrir IP-lokun lokið, endurhleð myndbandi
     Failed to select IP block recovery script: Ekki tókst að velja endurheimtarskriftu fyrir IP-lokun
+    Proxy May Be Blocked: "Vefsvæðið gæti verið að loka á milliþjóninn þinn. Prófaðu annan milliþjón eða slökktu á milliþjóninum."
   SponsorBlock Settings:
     Excluded Channels:
       Tooltip: "Sláðu inn auðkenni rásar til að koma í veg fyrir að SponsorBlock-hlutum sé sleppt í myndskeiðum hennar. Auðkennið verður að passa nákvæmlega og há- og lágstafir skipta máli."
@@ -2025,7 +2041,7 @@ Settings:
   AiSList Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Fela rásir sem birta léleg gervigreindarmyndskeið"
-    Hide AI Slop Channels Tooltip: Felur rásir á bannlista AiSList sem samfélagið heldur úti (aisloplist.com) í leitarniðurstöðum, vinsælu efni og tillögum og merkir myndskeið frá rásum á viðvörunarlista þess. Áskriftir verða ekki fyrir áhrifum. Listarnir eru sóttir frá GitHub einu sinni á dag og eiga aðeins við um niðurstöður sem hlaðið er inn með staðværa API-kerfisviðmótinu.
+    Hide AI Slop Channels Tooltip: Felur rásir á bannlista AiSList sem samfélagið heldur úti (aisloplist.com) í leitarniðurstöðum, vinsælu efni og tillögum og merkir myndskeið frá rásum á viðvörunarlista þess. Áskriftir verða ekki fyrir áhrifum. Listarnir eru sóttir frá GitHub einu sinni á dag.
     Downloading: Sæki listana…
     Failed to Download: Ekki tókst að sækja listana
     Loaded Status: "Útilokaðar rásir: {blocked} · Merktar rásir: {warned} · Uppfært: {date}"
@@ -2969,7 +2985,7 @@ Tooltips:
     Remember Tab Navigation History: Ferill fyrir aftur- og áframflakk hvers flipa er vistaður og endurheimtur þegar OpenTubeX er endurræst.
     Yattee Server: Tilvik yattee-server sem OpenTubeX sækir myndskeið, rásir, spilunarlista og leitarniðurstöður frá. Notandanafnið og lykilorðið eru aðeins geymd á þessu tæki.
     Proxy Videos Through Yattee Server: Beinir mynd- og hljóðstreymum í gegnum netþjóninn. Hafðu kveikt á þessu nema netþjónninn deili nettengingunni þinni, því YouTube afhendir streymi aðeins því vistfangi sem bað um þau. Smámyndir hlaðast alltaf beint frá YouTube.
-    Notifications: Veldu hvernig OpenTubeX lætur þig vita af beinum útsendingum, nýjum myndskeiðum og sjálfvirkum niðurhölum. Með Kerfi og í forritinu birtast tilkynningar í OpenTubeX á meðan þú notar það og annars sem kerfistilkynningar, og bjallan geymir þær. Slökkt felur einnig tilkynningavalkostina.
+    Notifications: Veldu hvernig OpenTubeX lætur þig vita af beinum útsendingum, nýjum myndskeiðum og sjálfvirkum niðurhölum. Með Kerfi og í forritinu birtast tilkynningar í OpenTubeX á meðan þú notar það og annars sem kerfistilkynningar, og bjallan geymir þær. Með Aðeins í forritinu birtast þær aðeins í OpenTubeX, og bjallan geymir þær sem þú misstir af. Slökkt felur einnig tilkynningavalkostina.
     Ignore System Haptics Setting: Titra við langt ýtt og bendingar jafnvel þegar slökkt er á snertisvörun í stillingum Android.
     Share Menu Playlist: Spilunarlistafærslan í deilivalmynd kerfisins vistar myndskeið á þennan spilunarlista.
     Content Language: "Tungumálið sem YouTube notar fyrir þýdda titla og lýsingar, dagsetningar og fjölda. Aðeins staðbundna API-ið."
@@ -3060,7 +3076,7 @@ Tooltips:
     Show Scheduled Live Streams / Premieres First: Heldur væntanlegum beinum útsendingum og frumsýningum efst í áskriftarstreymi. Ef slökkt er á þessu haldast þær á upprunalegum stað í röðinni þar til þær hefjast. Endurnýjaðu áskriftarstreymið einu sinni eftir að slökkt er á þessu til að sækja tilkynningardagsetningar fyrir fyrirliggjandi tímasettar færslur.
     Auto Refresh Interval: "Hversu oft OpenTubeX endurnýjar áskriftarstreymið sjálfkrafa meðan forritið er opið. Í Android endurnýjar bil sem er ekki núll einnig veituna þegar appið er lokað."
     Refresh Subscriptions While App Is Closed: "Endurnýjar efnisveitur í bakgrunni. Á tölvu helst OpenTubeX í kerfisbakkanum þar til þú hættir; á Android ákveður kerfið hvenær."
-    Notify About New Uploads: Birtir kerfistilkynningar á þessu tæki fyrir rásir sem þú hefur kveikt á tilkynningum fyrir í áskriftarstillingum þeirra. OpenTubeX athugar hvort nýtt efni sé komið þegar áskriftir eru uppfærðar, svo veldu bil milli sjálfvirkra uppfærslna. Til að fá tilkynningar þegar forritið er lokað skaltu einnig virkja uppfærslu þegar forritið er lokað.
+    Notify About New Uploads: Birtir tilkynningar á þessu tæki fyrir rásir sem þú hefur kveikt á tilkynningum fyrir í áskriftarstillingum þeirra. OpenTubeX athugar hvort nýtt efni sé komið þegar áskriftir eru uppfærðar, svo veldu bil milli sjálfvirkra uppfærslna. Til að fá tilkynningar þegar forritið er lokað skaltu einnig virkja uppfærslu þegar forritið er lokað.
     RSS Feeds Auto Refresh Interval: Hversu oft OpenTubeX uppfærir RSS-straumana þína sjálfvirkt á meðan forritið er opið.
     Faster Subscription Refresh: "Athugar fyrst RSS-straum hverrar rásar og hleður aðeins myndskeiðum, Shorts og beinum útsendingum frá rásum með nýjum upphleðslum. Sjálfvirkar uppfærslur sleppa einnig rásum sem hlaðið var á síðustu 10 mínútum. Fyrir rásir án nýrra upphleðslna uppfærast áhorfstölur, fjarlægð myndskeið og breyttir titlar aðeins á nokkurra klukkustunda fresti, og nýjar upphleðslur geta birst síðar þegar RSS-straumurinn er á eftir. Ekki í boði með Invidious API."
     Show Collaborations From Other Channels: "Sýnir einnig myndskeið sem rásir sem þú ert áskrifandi að gerðu ásamt annarri rás sem hlóð þeim upp. YouTube sýnir þau aðeins á Heim-flipa rásar, svo uppfærsla myndskeiða athugar í mesta lagi nokkrar rásir og nýtt samstarf getur tekið dag eða lengur að birtast. Aðeins nýjasta samstarfið sem sýnt er þar finnst, sumar rásir sýna ekkert og útgáfudagsetningar eru áætlaðar. Ekki í boði með Invidious API."
@@ -3254,6 +3270,11 @@ Downloads:
   Subtitle Format: Snið skjátexta
   Subtitle Languages: Tungumál skjátexta
   Subtitle Languages Help: 'Tungumálsveljarar yt-dlp aðskildir með kommum, til dæmis: en.*,de.*'
+  No Subtitles Available: Engir skjátextar í boði
+  Audio Track:
+    Original: '{language} (upprunalegt)'
+    Dubbed: '{language} (talsett)'
+    Descriptive: '{language} (hljóðlýsing)'
   Embed Cover Art: Fella smámynd inn sem umslagsmynd
   Embed Metadata: Fella inn titil, höfund, lýsingu og kafla
   Additional yt-dlp Arguments: Viðbótarviðföng yt-dlp
@@ -3576,6 +3597,17 @@ Yattee Server:
 Yattee Fallback Warning: Þessi beiðni fer fram hjá Yattee-netþjóninum sem þú stilltir og tengist beint við YouTube, sem afhjúpar IP-töluna þína.
 Update With Package Manager: 'Uppfæra með {packageManager}:'
 Update Command Copied: 'Uppfærsluskipun afrituð'
+App Update:
+  Update: Uppfæra
+  Downloading: Sæki uppfærsluna… {percent}%
+  Installing: Set upp uppfærsluna. OpenTubeX lokast á meðan Android setur hana upp.
+  Updated By App: '{app} heldur OpenTubeX uppfærðu.'
+  Open App: Opna {app}
+  Permission Denied: Leyfðu OpenTubeX að setja upp óþekkt forrit til að setja upp uppfærsluna.
+  Not Enough Storage: Ekki er nóg laust geymslupláss til að sækja uppfærsluna.
+  Download Failed: Ekki tókst að sækja uppfærsluna.
+  Verification Failed: Sótta uppfærslan stóðst ekki sannprófun og var því ekki sett upp.
+  Install Failed: 'Android gat ekki sett upp uppfærsluna: {error}'
 Intel Build on Apple Silicon: 'Þú notar Intel-útgáfuna á Mac með Apple silicon, svo forritið keyrir hægar. Settu frekar upp Apple silicon-útgáfuna.'
 Download for Apple Silicon: 'Sækja fyrir Apple silicon'
 x64 Build on Windows on Arm: 'Þú notar x64-útgáfuna á Windows-tölvu með Arm-örgjörva, svo forritið keyrir hægar. Settu frekar upp Arm64-útgáfuna.'
@@ -3697,6 +3729,7 @@ Text Translation:
   Translating, please wait: Þýði, bíddu aðeins
   Translation failed: Ekki tókst að þýða
   Downloading Language Model: "Sæki tungumálalíkanið {source} → {target} ({size}) frá {host}"
+  Downloading Language Models: "Sæki tungumálalíkönin fyrir {language} ({size}) frá {host}"
   Language Not Available On Device: "Ekki er hægt að þýða texta á {language} á þessu tæki"
   Unknown Language: "Tungumál þessa texta er óþekkt"
   Already In Language: "Þessi skilaboð eru þegar á {language}"

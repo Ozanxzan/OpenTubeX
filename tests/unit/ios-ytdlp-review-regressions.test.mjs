@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import vm from 'node:vm'
 
-import { getOriginalAudioLanguage, mapPlaybackCaptions } from '../../src/ytDlpMetadata.js'
+import { getOriginalAudioLanguage, mapDownloadSubtitleLanguages, mapPlaybackCaptions } from '../../src/ytDlpMetadata.js'
 import { buildYtDlpDownloadArguments, extractWithRateLimitFallback, isRateLimitedExtraction, ytDlpMediaInput } from '../../src/ytDlpArguments.js'
 import { isVideoId } from '../../src/sharedUtils.js'
 
@@ -81,7 +81,7 @@ test('iOS reports argument restoration failures and returns the updated native s
   }
 })
 
-test('iOS media byte-range probes send a Range header through the native proxy', async () => {
+test('byte-range probes send a Range header through the iOS proxy and to other CDNs than googlevideo', async () => {
   const source = await read('src/renderer/helpers/player/streamByteRanges.js')
   const start = source.indexOf('export async function probeStreamByteRanges(')
   const requests = []
@@ -105,6 +105,12 @@ test('iOS media byte-range probes send a Range header through the native proxy',
   await assert.rejects(context.probe('https://rr.googlevideo.com/videoplayback?token=fixture', false), /416 fixture/)
   assert.equal(requests[1].url, 'https://rr.googlevideo.com/videoplayback?token=fixture&range=0-16383')
   assert.equal(requests[1].options.headers, undefined)
+
+  // Other platforms' CDNs ignore the parameter, and their streams' headers are registered for the unchanged URL
+  const cdnUrl = 'https://cdn.example.test/video.m4s?token=fixture'
+  await assert.rejects(context.probe(cdnUrl, false), /416 fixture/)
+  assert.equal(requests[2].url, cdnUrl)
+  assert.equal(requests[2].options.headers.Range, 'bytes=0-16383')
 })
 
 test('iOS does not select an HLS manifest rejected by every probe', async () => {
@@ -164,11 +170,12 @@ test('iOS excludes external HLS manifests whose segments cannot use native trans
     parseYtDlpPlaybackInfo: value => value,
     mapPlaybackCaptions: () => ({ captions: [], captionTranslations: [] }),
     getOriginalAudioLanguage,
+    mapDownloadSubtitleLanguages,
     mapExternalPlaybackMetadata: () => null,
     mapPlaybackFormat: value => value,
     buildYtDlpStoryboardVtt: () => null,
-    loadCreatorAvatarLookup: async () => ({ getCreatorUrl: () => null, resolveYtDlpCreatorAvatarUrl: async () => null }),
-    NO_CREATOR_LOOKUP: { getCreatorUrl: () => null, resolveYtDlpCreatorAvatarUrl: async () => null },
+    loadCreatorAvatarLookup: async () => ({ completeYtDlpCreator: async info => info, getCreatorUrl: () => null, resolveYtDlpCreatorAvatarUrl: async () => null }),
+    NO_CREATOR_LOOKUP: { completeYtDlpCreator: async info => info, getCreatorUrl: () => null, resolveYtDlpCreatorAvatarUrl: async () => null },
     appFetch: async () => { throw new Error('Unexpected request') },
     toNonEmptyString: value => typeof value === 'string' && value.length > 0 ? value : null,
     toFiniteNumber: value => Number.isFinite(value) ? value : null,
@@ -218,11 +225,12 @@ test('iOS native subtitle registration retains translated and authored track ide
     parseYtDlpPlaybackInfo: value => value,
     mapPlaybackCaptions,
     getOriginalAudioLanguage,
+    mapDownloadSubtitleLanguages,
     mapExternalPlaybackMetadata: () => null,
     mapPlaybackFormat: value => value,
     buildYtDlpStoryboardVtt: () => null,
-    loadCreatorAvatarLookup: async () => ({ getCreatorUrl: () => null, resolveYtDlpCreatorAvatarUrl: async () => null }),
-    NO_CREATOR_LOOKUP: { getCreatorUrl: () => null, resolveYtDlpCreatorAvatarUrl: async () => null },
+    loadCreatorAvatarLookup: async () => ({ completeYtDlpCreator: async info => info, getCreatorUrl: () => null, resolveYtDlpCreatorAvatarUrl: async () => null }),
+    NO_CREATOR_LOOKUP: { completeYtDlpCreator: async info => info, getCreatorUrl: () => null, resolveYtDlpCreatorAvatarUrl: async () => null },
     appFetch: async () => { throw new Error('Unexpected request') },
     toNonEmptyString: value => typeof value === 'string' && value.length > 0 ? value : null,
     toFiniteNumber: value => Number.isFinite(value) ? value : null,
@@ -274,11 +282,12 @@ test('iOS routes YouTube playback formats through the native media bridge', asyn
     parseYtDlpPlaybackInfo: value => value,
     mapPlaybackCaptions: () => ({ captions: [], captionTranslations: [] }),
     getOriginalAudioLanguage,
+    mapDownloadSubtitleLanguages,
     mapExternalPlaybackMetadata: () => null,
     mapPlaybackFormat: value => value,
     buildYtDlpStoryboardVtt: () => null,
-    loadCreatorAvatarLookup: async () => ({ getCreatorUrl: () => null, resolveYtDlpCreatorAvatarUrl: async () => null }),
-    NO_CREATOR_LOOKUP: { getCreatorUrl: () => null, resolveYtDlpCreatorAvatarUrl: async () => null },
+    loadCreatorAvatarLookup: async () => ({ completeYtDlpCreator: async info => info, getCreatorUrl: () => null, resolveYtDlpCreatorAvatarUrl: async () => null }),
+    NO_CREATOR_LOOKUP: { completeYtDlpCreator: async info => info, getCreatorUrl: () => null, resolveYtDlpCreatorAvatarUrl: async () => null },
     appFetch: async () => { throw new Error('Unexpected request') },
     toNonEmptyString: value => typeof value === 'string' && value.length > 0 ? value : null,
     toFiniteNumber: value => Number.isFinite(value) ? value : null,
@@ -322,11 +331,12 @@ test('mobile playback retries YouTube extractions that YouTube rate-limited with
     parseYtDlpPlaybackInfo: stdout => JSON.parse(stdout),
     mapPlaybackCaptions: () => ({ captions: [], captionTranslations: [] }),
     getOriginalAudioLanguage,
+    mapDownloadSubtitleLanguages,
     mapExternalPlaybackMetadata: () => null,
     mapPlaybackFormat: value => value,
     buildYtDlpStoryboardVtt: () => null,
-    loadCreatorAvatarLookup: async () => ({ getCreatorUrl: () => null, resolveYtDlpCreatorAvatarUrl: async () => null }),
-    NO_CREATOR_LOOKUP: { getCreatorUrl: () => null, resolveYtDlpCreatorAvatarUrl: async () => null },
+    loadCreatorAvatarLookup: async () => ({ completeYtDlpCreator: async info => info, getCreatorUrl: () => null, resolveYtDlpCreatorAvatarUrl: async () => null }),
+    NO_CREATOR_LOOKUP: { completeYtDlpCreator: async info => info, getCreatorUrl: () => null, resolveYtDlpCreatorAvatarUrl: async () => null },
     appFetch: async () => { throw new Error('Unexpected request') },
     toNonEmptyString: value => typeof value === 'string' && value.length > 0 ? value : null,
     toFiniteNumber: value => Number.isFinite(value) ? value : null,

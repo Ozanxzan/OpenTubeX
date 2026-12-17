@@ -161,6 +161,9 @@ Stats:
   Hours: '{hours} giờ'
   Hours and minutes: '{hours} giờ {minutes} phút'
 Home Page:
+  Show in full on the overview: 'Hiển thị đầy đủ trong tổng quan'
+  Show in full on the overview description: 'Hiển thị toàn bộ nguồn cấp ở đây thay vì một hàng, không có thẻ riêng.'
+  Show in full on the overview only section description: 'Trang chủ chỉ hiển thị mục này, nên luôn hiển thị toàn bộ nguồn cấp.'
   Overview: Tổng quan
   Keep disabled and hide this section: "Giữ trạng thái tắt và ẩn mục này"
   Familiar description: "Ưu tiên video chưa xem từ các kênh bạn đã yêu thích."
@@ -195,7 +198,6 @@ Home Page:
   Matches interest: "Phù hợp với sự quan tâm của bạn về {topic}"
   Related discovery privacy: "Mã video cũng được gửi để tìm các video liên quan."
   Home: Trang chủ
-  Description: Tiếp tục từ nơi bạn dừng lại và xem hoạt động gần đây.
   Customize: Tùy chỉnh Trang chủ
   Done: Xong
   Customize description: Chọn các mục sẽ xuất hiện và sắp xếp chúng theo thứ tự bạn muốn.
@@ -224,11 +226,10 @@ Subscriptions:
   Channel Errors:
     Summary: "Không thể làm mới {count} kênh."
     Toast: "Không thể làm mới một số kênh đã đăng ký. Nhấp để xem."
-    Retry Channel: "Thử lại {channel}"
     Retry All: "Thử lại tất cả"
     Show All: "Hiển thị tất cả"
     Show Fewer: "Hiển thị ít hơn"
-    Hide Channel: "Ẩn lỗi của {channel}"
+    Hide Errors: "Ẩn lỗi"
     Channel Hidden: "Đã ẩn lỗi của {channel}. Bạn có thể hiển thị lại trong cài đặt đăng ký của kênh. Nhấp để hoàn tác."
   Cache Load Error: Không thể tải các nguồn cấp dữ liệu kênh đăng ký đã lưu của bạn.
   '{channel} is live': "{channel} đang phát trực tiếp"
@@ -295,6 +296,7 @@ Subscriptions:
     YouTube Channels Skipped: Đã bỏ qua các kênh YouTube. Để đăng ký các kênh đó, hãy nhập tệp trong Dữ liệu và bộ nhớ.
     Feeds Exported: Đã xuất nguồn cấp RSS của bạn.
     Search Feeds: Tìm nguồn cấp
+    Search Or Paste Feed: Tìm kiếm hoặc dán địa chỉ nguồn cấp
     No Matching Feeds: Không có nguồn cấp nào khớp với tìm kiếm của bạn.
     Feed Count: '{count} nguồn cấp'
     Selected Count: Đã chọn {count}
@@ -326,7 +328,7 @@ Subscriptions:
     Platform: Nền tảng
     All Platforms: Tất cả nền tảng
     Followed Channels: Kênh đang theo dõi trên các nền tảng khác
-    Description: Theo dõi các kênh trên Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion và media.ccc.de để xem nội dung họ tải lên trong thẻ Nền tảng của mục đăng ký. Tìm kênh bằng tính năng tìm kiếm hoặc thêm kênh bằng địa chỉ trang của kênh. Nội dung của các kênh được phát bằng yt-dlp.
+    Description: Theo dõi các kênh trên Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, Bilibili và media.ccc.de để xem nội dung họ tải lên trong thẻ Nền tảng của mục đăng ký. Tìm kênh bằng tính năng tìm kiếm hoặc thêm kênh bằng địa chỉ trang của kênh. Nội dung của các kênh được phát bằng yt-dlp.
     Platform Description: Theo dõi các kênh trên {platform} để xem nội dung họ tải lên trong thẻ Nền tảng của mục đăng ký. Tìm kênh bằng tính năng tìm kiếm hoặc thêm kênh bằng địa chỉ trang của kênh. Nội dung của các kênh được phát bằng yt-dlp.
     Add Channel: Thêm kênh
     Search Or Paste Channel: Tìm kiếm hoặc dán địa chỉ kênh
@@ -386,6 +388,7 @@ User Playlists:
   Repair Description: Khôi phục thông tin video bị thiếu sau khi nhập danh sách phát. Thứ tự danh sách phát không thay đổi.
   Remove Unavailable Videos: "Xóa video không có sẵn"
   Remove Unavailable Videos Confirmation: "Xóa video không có sẵn? Đã tìm thấy: {count}. Không thể kiểm tra: {uncertain}. Các video không được kiểm tra sẽ được giữ lại."
+  No Unavailable Videos Found With Unchecked Videos: "Không tìm thấy video không có sẵn. Không thể kiểm tra: {uncertain}."
   Add Missing Videos: "Thêm video còn thiếu từ danh sách phát nguồn"
   Source Playlist: "Danh sách phát nguồn"
   Save Playlist: "Lưu danh sách phát"
@@ -697,6 +700,7 @@ Settings:
       After current tab in opened order: Sau thẻ hiện tại, theo thứ tự mở
     Tab Close Focus:
       Last active tab: "Thẻ hoạt động gần nhất"
+      Last active tab Description: 'Khi bạn xem lần lượt các thẻ đã mở từ một trang, đóng một thẻ sẽ hiển thị thẻ tiếp theo trong số đó, và đóng thẻ cuối cùng sẽ đưa bạn trở lại trang đó.'
       Next tab in tab order: "Thẻ tiếp theo trong thứ tự thẻ"
       Previous tab in tab order: "Thẻ trước trong thứ tự thẻ"
       Tab Close Focus: Sau khi đóng thẻ đang hoạt động
@@ -737,6 +741,12 @@ Settings:
       Language Models: "Mô hình ngôn ngữ đã tải xuống"
       No Language Models: "Chưa có"
       Delete Language Model: "Xóa mô hình ngôn ngữ {source} sang {target}"
+      Download Language: "Tải xuống ngôn ngữ"
+      Download Language Description: "Tải xuống các mô hình giữa một ngôn ngữ và tiếng Anh, để sau này dịch ngôn ngữ đó không cần tải xuống nữa. Bản dịch giữa hai ngôn ngữ khác đi qua tiếng Anh."
+      Downloading Language: "Đang tải xuống {language}"
+      Keep Language Model Loaded: "Giữ mô hình ngôn ngữ {source} sang {target} luôn được tải"
+      Keep Loaded Description: "Các mô hình đã ghim được tải khi ứng dụng khởi động và ở lại trong bộ nhớ, để bản dịch của chúng bắt đầu ngay."
+      Language Download Failed: "Không thể tải xuống các mô hình ngôn ngữ {language}"
     Avoid translation:
       Avoid translation: Ưu tiên nội dung video chưa dịch
       Disabled: Tắt
@@ -794,6 +804,7 @@ Settings:
     Notifications:
       Notifications: Thông báo
       System and In-App: Hệ thống và trong ứng dụng
+      In-App Only: Chỉ trong ứng dụng
       System Only: Chỉ hệ thống
       Off: Tắt
     Auto Load Next Page:
@@ -1530,6 +1541,8 @@ Settings:
     Clear Channel Index: Xóa kênh đã lưu
     Clear Channel Index Confirmation: Xóa các kênh đã lưu?
     Channel Index Effect: Trang kênh sẽ không mở được khi ngoại tuyến nữa và bảng lệnh sẽ không tìm thấy video của các kênh đăng ký cho đến khi chúng được lưu lại. Các kênh đăng ký của bạn sẽ không bị thay đổi.
+    Comment Pins: Bình luận đã ghim
+    Comment Pins Description: Các bình luận bạn đã ghim trên video và bài đăng.
   Subscription Settings:
     Advanced: Nâng cao
     Pin Header While Scrolling: "Ghim phần đầu trang khi cuộn"
@@ -1957,6 +1970,8 @@ Settings:
     Continue in Browser: 'Tiếp tục trong trình duyệt. OpenTubeX sẽ tiếp tục khi bạn hoàn tất.'
     Connected with Single Sign-On: 'Đã kết nối bằng đăng nhập một lần'
     Delete Single Sign-On Account Hint: 'Trình duyệt sẽ mở để bạn xác nhận việc xóa với nhà cung cấp đăng nhập.'
+    Syncing search history: Đang đồng bộ lịch sử tìm kiếm…
+    Syncing pinned comments: Đang đồng bộ bình luận đã ghim…
   Proxy Settings:
     IP Block Recovery Script Path: Tập lệnh khôi phục chặn IP
     Running IP block recovery script: Đang chạy tập lệnh khôi phục khi bị chặn IP
@@ -1965,6 +1980,7 @@ Settings:
     Reloading video after IP block recovery: Đang tải lại video sau khi khôi phục từ lỗi chặn IP
     IP block recovery script finished, reloading video: Tập lệnh khôi phục khi bị chặn IP đã chạy xong, đang tải lại video
     Failed to select IP block recovery script: Không thể chọn tập lệnh khôi phục khi bị chặn IP
+    Proxy May Be Blocked: "Trang web có thể đang chặn proxy của bạn. Hãy thử máy chủ proxy khác hoặc tắt proxy."
   SponsorBlock Settings:
     Enable SponsorBlock Submission: Bật gửi dữ liệu lên SponsorBlock
     SponsorBlock Private User ID (optional): ID người dùng riêng tư (tùy chọn)
@@ -2025,7 +2041,7 @@ Settings:
   AiSList Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Ẩn các kênh đăng video AI kém chất lượng"
-    Hide AI Slop Channels Tooltip: Ẩn các kênh trong danh sách chặn AiSList do cộng đồng duy trì (aisloplist.com) khỏi kết quả tìm kiếm, xu hướng và đề xuất, đồng thời gắn nhãn cho video từ các kênh trong danh sách cảnh báo của nó. Không ảnh hưởng đến các kênh đã đăng ký. Danh sách được tải xuống từ GitHub mỗi ngày một lần và chỉ áp dụng cho kết quả được tải bằng API địa phương.
+    Hide AI Slop Channels Tooltip: Ẩn các kênh trong danh sách chặn AiSList do cộng đồng duy trì (aisloplist.com) khỏi kết quả tìm kiếm, xu hướng và đề xuất, đồng thời gắn nhãn cho video từ các kênh trong danh sách cảnh báo của nó. Không ảnh hưởng đến các kênh đã đăng ký. Danh sách được tải xuống từ GitHub mỗi ngày một lần.
     Downloading: Đang tải xuống danh sách…
     Failed to Download: Không thể tải xuống danh sách
     Loaded Status: "Kênh bị chặn: {blocked} · Kênh bị gắn cờ: {warned} · Cập nhật: {date}"
@@ -2970,7 +2986,7 @@ Tooltips:
     Remember Tab Navigation History: Lịch sử điều hướng tới và lui của từng thẻ sẽ được lưu và khôi phục khi OpenTubeX khởi động lại.
     Yattee Server: Máy chủ yattee-server mà OpenTubeX dùng để tải video, kênh, danh sách phát và kết quả tìm kiếm. Tên người dùng và mật khẩu chỉ được lưu trên thiết bị này.
     Proxy Videos Through Yattee Server: Chuyển tiếp luồng video và âm thanh qua máy chủ. Hãy giữ tùy chọn này bật, trừ khi máy chủ dùng chung kết nối Internet với bạn, vì YouTube chỉ cung cấp luồng cho địa chỉ đã yêu cầu chúng. Ảnh xem trước luôn được tải trực tiếp từ YouTube.
-    Notifications: Chọn cách OpenTubeX thông báo cho bạn về phát trực tiếp, video mới và tải xuống tự động. Với Hệ thống và trong ứng dụng, thông báo xuất hiện trong OpenTubeX khi bạn đang dùng và dưới dạng thông báo hệ thống trong trường hợp khác, và chuông sẽ lưu giữ chúng. Tắt cũng ẩn các tùy chọn thông báo.
+    Notifications: Chọn cách OpenTubeX thông báo cho bạn về phát trực tiếp, video mới và tải xuống tự động. Với Hệ thống và trong ứng dụng, thông báo xuất hiện trong OpenTubeX khi bạn đang dùng và dưới dạng thông báo hệ thống trong trường hợp khác, và chuông sẽ lưu giữ chúng. Với Chỉ trong ứng dụng, thông báo chỉ xuất hiện trong OpenTubeX, và chuông sẽ lưu giữ những thông báo bạn đã bỏ lỡ. Tắt cũng ẩn các tùy chọn thông báo.
     Ignore System Haptics Setting: Rung khi nhấn giữ và thực hiện cử chỉ ngay cả khi phản hồi chạm bị tắt trong cài đặt Android.
     Share Menu Playlist: Mục danh sách phát trong menu chia sẻ của hệ thống lưu video vào danh sách phát này.
     Content Language: "Ngôn ngữ YouTube dùng cho tiêu đề và mô tả đã dịch, ngày tháng và số đếm. Chỉ dành cho API cục bộ."
@@ -3061,7 +3077,7 @@ Tooltips:
     Show Scheduled Live Streams / Premieres First: Giữ luồng trực tiếp và buổi công chiếu sắp tới ở đầu bảng tin đăng ký. Khi tắt, chúng vẫn ở vị trí thông báo cho đến khi bắt đầu. Hãy làm mới bảng tin đăng ký một lần sau khi tắt để lấy ngày thông báo cho các mục đã lên lịch hiện có.
     Auto Refresh Interval: "Tần suất OpenTubeX tự động làm mới bảng tin đăng ký khi ứng dụng đang mở. Trên Android, khoảng thời gian khác 0 cũng làm mới bảng tin khi ứng dụng đã đóng."
     Refresh Subscriptions While App Is Closed: "Làm mới nguồn cấp trong nền. Trên máy tính, OpenTubeX ở trong khay hệ thống cho đến khi bạn thoát; trên Android, hệ thống quyết định thời điểm."
-    Notify About New Uploads: Hiện thông báo hệ thống trên thiết bị này cho các kênh mà bạn đã bật thông báo trong cài đặt đăng ký của kênh. OpenTubeX kiểm tra nội dung mới khi làm mới đăng ký, vì vậy hãy chọn khoảng thời gian tự động làm mới. Để nhận thông báo khi ứng dụng đã đóng, hãy bật thêm tùy chọn làm mới khi ứng dụng đã đóng.
+    Notify About New Uploads: Hiện thông báo trên thiết bị này cho các kênh mà bạn đã bật thông báo trong cài đặt đăng ký của kênh. OpenTubeX kiểm tra nội dung mới khi làm mới đăng ký, vì vậy hãy chọn khoảng thời gian tự động làm mới. Để nhận thông báo khi ứng dụng đã đóng, hãy bật thêm tùy chọn làm mới khi ứng dụng đã đóng.
     RSS Feeds Auto Refresh Interval: Tần suất OpenTubeX tự động làm mới các nguồn cấp RSS của bạn khi ứng dụng đang mở.
     Faster Subscription Refresh: "Trước tiên kiểm tra nguồn cấp RSS của từng kênh và chỉ tải video, Shorts và sự kiện trực tiếp từ các kênh có nội dung tải lên mới. Làm mới tự động cũng bỏ qua các kênh đã tải trong 10 phút qua. Với các kênh không có nội dung mới, lượt xem, video đã xóa và tiêu đề đã thay đổi chỉ được cập nhật vài giờ một lần, và nội dung mới có thể xuất hiện muộn hơn khi nguồn cấp RSS bị chậm. Không khả dụng với API Invidious."
     Show Collaborations From Other Channels: "Cũng hiển thị các video mà kênh bạn đăng ký đã thực hiện cùng một kênh khác đã tải chúng lên. YouTube chỉ liệt kê chúng trên thẻ Trang chủ của kênh, nên mỗi lần làm mới video chỉ kiểm tra tối đa một vài kênh và nội dung cộng tác mới có thể mất một ngày hoặc lâu hơn mới xuất hiện. Chỉ tìm thấy các nội dung cộng tác mới nhất hiển thị ở đó, một số kênh không hiển thị nội dung nào và ngày đăng của chúng chỉ là ước tính. Không khả dụng với API Invidious."
@@ -3257,6 +3273,11 @@ Downloads:
   Subtitle Format: Định dạng phụ đề
   Subtitle Languages: Ngôn ngữ phụ đề
   Subtitle Languages Help: 'Bộ chọn ngôn ngữ yt-dlp phân tách bằng dấu phẩy, ví dụ: en.*,de.*'
+  No Subtitles Available: Không có phụ đề
+  Audio Track:
+    Original: '{language} (gốc)'
+    Dubbed: '{language} (lồng tiếng)'
+    Descriptive: '{language} (mô tả âm thanh)'
   Embed Cover Art: Nhúng hình thu nhỏ làm ảnh bìa
   Embed Metadata: Nhúng tiêu đề, tác giả, mô tả và chương
   Additional yt-dlp Arguments: Đối số yt-dlp bổ sung
@@ -3578,6 +3599,17 @@ Yattee Server:
 Yattee Fallback Warning: Yêu cầu này bỏ qua máy chủ Yattee bạn đã cấu hình và kết nối trực tiếp đến YouTube, làm lộ địa chỉ IP của bạn.
 Update With Package Manager: 'Cập nhật bằng {packageManager}:'
 Update Command Copied: 'Đã sao chép lệnh cập nhật'
+App Update:
+  Update: Cập nhật
+  Downloading: Đang tải bản cập nhật… {percent}%
+  Installing: Đang cài đặt bản cập nhật. OpenTubeX sẽ đóng trong khi Android cài đặt.
+  Updated By App: '{app} giúp OpenTubeX luôn được cập nhật.'
+  Open App: Mở {app}
+  Permission Denied: Cho phép OpenTubeX cài đặt ứng dụng không xác định để cài đặt bản cập nhật.
+  Not Enough Storage: Không đủ dung lượng trống để tải bản cập nhật.
+  Download Failed: Không thể tải bản cập nhật.
+  Verification Failed: Bản cập nhật đã tải không vượt qua kiểm tra nên chưa được cài đặt.
+  Install Failed: 'Android không thể cài đặt bản cập nhật: {error}'
 Intel Build on Apple Silicon: 'Bạn đang dùng phiên bản Intel trên máy Mac dùng Apple silicon nên ứng dụng chạy chậm hơn. Hãy cài đặt phiên bản Apple silicon thay thế.'
 Download for Apple Silicon: 'Tải xuống cho Apple silicon'
 x64 Build on Windows on Arm: 'Bạn đang dùng phiên bản x64 trên máy tính Windows dùng bộ xử lý Arm nên ứng dụng chạy chậm hơn. Hãy cài đặt phiên bản Arm64 thay thế.'
@@ -3699,6 +3731,7 @@ Text Translation:
   Translating, please wait: Đang dịch, vui lòng chờ
   Translation failed: Không thể dịch
   Downloading Language Model: "Đang tải xuống mô hình ngôn ngữ {source} sang {target} ({size}) từ {host}"
+  Downloading Language Models: "Đang tải xuống các mô hình ngôn ngữ {language} ({size}) từ {host}"
   Language Not Available On Device: "Không thể dịch {language} trên thiết bị này"
   Unknown Language: "Không xác định được ngôn ngữ của văn bản này"
   Already In Language: "Tin nhắn này đã bằng {language}"

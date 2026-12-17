@@ -15,6 +15,9 @@ const QUALITY_REGEX = /^\d{3,4}$/
 const VIDEO_FORMATS = ['mp4', 'mkv', 'webm']
 const VIDEO_CODECS = ['h264', 'h265', 'vp9', 'av1']
 const AUDIO_FORMATS = ['mp3', 'm4a', 'opus', 'flac']
+// A language tag as yt-dlp reports it for an audio track, e.g. `de`, `en-US` or `en-US-desc`
+export const AUDIO_LANGUAGE_REGEX = /^[a-z]{2,3}(?:-[a-z0-9]{1,8}){0,3}$/i
+export const MAX_AUDIO_LANGUAGES = 20
 export const SUBTITLE_FORMATS = ['srt', 'vtt', 'ass', 'lrc']
 /**
  * yt-dlp writes to pipes in the system's code page, which on Windows is usually
@@ -107,9 +110,13 @@ export async function extractWithRateLimitFallback(extract, clientArguments, isR
     throw error
   }
 }
-export function playbackSubtitleArguments(isYouTubeVideo) {
+/**
+ * @param {boolean} isYouTubeVideo
+ * @param {boolean} [forDownload] lists YouTube's own tracks under the codes a download selects
+ */
+export function playbackSubtitleArguments(isYouTubeVideo, forDownload = false) {
   return [
-    ...(!isYouTubeVideo ? ['--write-subs'] : []),
+    ...(!isYouTubeVideo || forDownload ? ['--write-subs'] : []),
     '--write-auto-subs', '--sub-langs', 'all',
     '--sub-format', isYouTubeVideo ? 'vtt' : 'vtt/srt/ttml/dfxp'
   ]
@@ -272,6 +279,12 @@ export function splitDownloadArguments(payload, args, count) {
  * The native bridges accept `--parse-metadata` only with this value.
  */
 export const LOCAL_PLAYLIST_INDEX_METADATA = 'original_url:[?&]index=(?P<opentubex_playlist_index>[0-9]+)(?:&|$)'
+/**
+ * Deletes subtitle files after embedding them. The native bridges accept
+ * `--compat-options` only with this value, as others can turn off yt-dlp's
+ * file extension safety checks.
+ */
+export const EMBEDDED_SUBTITLES_COMPAT_OPTION = 'no-keep-subs'
 const TIME_REGEX = /^(?:\d+:)?[0-5]?\d:[0-5]\d(?:\.\d+)?$/
 /**
  * Parses a download section timestamp (`MM:SS` or `HH:MM:SS`, with optional
@@ -476,8 +489,22 @@ export function buildYtDlpDownloadArguments(payload, globalArguments = '') {
   args.push('--output', outputTemplate)
   if (!isRemotePlaylist && videoIds.length > 0) args.push('--parse-metadata', LOCAL_PLAYLIST_INDEX_METADATA)
 
+  // The audio tracks to download by language, instead of yt-dlp's choice of the original one.
+  // A format the custom arguments select takes precedence, even one set before ours.
+  const selectsFormat = [...globalCustomArgs, ...customArgs].some(argument => matchesOption(argument, ['--format'], 'f'))
+  const audioLanguages = !selectsFormat && Array.isArray(payload.audioLanguages)
+    ? [...new Set(payload.audioLanguages.filter(language => typeof language === 'string' && AUDIO_LANGUAGE_REGEX.test(language)))]
+        .slice(0, MAX_AUDIO_LANGUAGES)
+    : []
   switch (payload.mode) {
     case 'video': {
+      if (audioLanguages.length > 0) {
+        // A video-only stream, as yt-dlp would keep the audio of a combined one instead of the
+        // picked tracks. Falls back to the default selection when the video lacks one of them.
+        args.push('-f', `bv${audioLanguages.map(language => `+ba[language=${language}]`).join('')}/bv*+ba/b`)
+      }
+      // The metadata step labels each track with its language
+      if (audioLanguages.length > 1) args.push('--audio-multistreams')
       const formatSorting = []
       if (typeof payload.quality === 'string' && QUALITY_REGEX.test(payload.quality)) {
         formatSorting.push(`res:${payload.quality}`)
@@ -495,6 +522,7 @@ export function buildYtDlpDownloadArguments(payload, globalArguments = '') {
     }
     case 'audio':
       args.push('--extract-audio')
+      if (audioLanguages.length > 0) args.push('-f', `ba[language=${audioLanguages[0]}]/ba/b`)
       if (typeof payload.audioFormat === 'string' && AUDIO_FORMATS.includes(payload.audioFormat)) {
         args.push('--audio-format', payload.audioFormat)
       }
@@ -522,6 +550,12 @@ export function buildYtDlpDownloadArguments(payload, globalArguments = '') {
     args.push('--write-subs', '--write-auto-subs')
     if (!subtitlesOnly && payload.embedSubtitles === true) {
       args.push('--embed-subs')
+      // yt-dlp keeps the embedded subtitle files when `--write-subs` asked for
+      // them, unless this compatibility option is set. With `--no-overwrites`, it
+      // embeds an existing file of the same name instead, which isn't this download's.
+      const keepsExistingFiles = payload.automatic === true ||
+        [...globalCustomArgs, ...customArgs].some(arg => matchesOption(arg, ['--no-overwrites'], 'w'))
+      if (!keepsExistingFiles) args.push('--compat-options', EMBEDDED_SUBTITLES_COMPAT_OPTION)
     }
     if (typeof payload.subtitleLanguages === 'string' && payload.subtitleLanguages.trim() !== '') {
       args.push('--sub-langs', payload.subtitleLanguages.trim())

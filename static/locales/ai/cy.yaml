@@ -161,6 +161,9 @@ Stats:
   Hours: '{hours} awr'
   Hours and minutes: '{hours} awr {minutes} mun'
 Home Page:
+  Show in full on the overview: 'Dangos yn llawn yn y trosolwg'
+  Show in full on the overview description: 'Yn dangos y ffrwd gyfan yma yn lle rhes, heb dab ei hun.'
+  Show in full on the overview only section description: 'Mae’r Hafan yn dangos yr adran hon yn unig, felly mae bob amser yn dangos y ffrwd gyfan.'
   Overview: Trosolwg
   Keep disabled and hide this section: "Cadw wedi ei analluogi a chuddio’r adran hon"
   Familiar description: "Ffafrio fideos heb eu gwylio o sianeli rydych eisoes yn eu mwynhau."
@@ -195,7 +198,6 @@ Home Page:
   Matches interest: "Yn cyfateb i’ch diddordeb yn {topic}"
   Related discovery privacy: "Anfonir dynodwyr fideos hefyd i ddod o hyd i fideos cysylltiedig."
   Home: Hafan
-  Description: Parhewch o'r man lle gwnaethoch chi stopio a gweld gweithgarwch diweddar.
   Customize: Addasu'r hafan
   Done: Wedi gorffen
   Customize description: Dewiswch pa adrannau sy'n ymddangos a'u trefnu yn y drefn rydych chi ei heisiau.
@@ -224,11 +226,10 @@ Subscriptions:
   Channel Errors:
     Summary: "Methwyd adnewyddu {count} o sianeli. | Methwyd adnewyddu 1 sianel. | Methwyd adnewyddu {count} sianel. | Methwyd adnewyddu {count} sianel. | Methwyd adnewyddu {count} sianel. | Methwyd adnewyddu {count} o sianeli."
     Toast: "Methwyd adnewyddu rhai sianeli rydych wedi tanysgrifio iddynt. Cliciwch i'w gweld."
-    Retry Channel: "Ceisio {channel} eto"
     Retry All: "Ceisio pob un eto"
     Show All: "Dangos y cyfan"
     Show Fewer: "Dangos llai"
-    Hide Channel: "Cuddio gwallau gan {channel}"
+    Hide Errors: "Cuddio gwallau"
     Channel Hidden: "Mae gwallau gan {channel} wedi'u cuddio. Gallwch eu dangos eto yng ngosodiadau tanysgrifio'r sianel. Cliciwch i ddadwneud."
   Cache Load Error: 'Nid oedd modd llwytho''ch ffrydiau tanysgrifio a gadwyd.'
   '{channel} is live': Mae {channel} yn fyw
@@ -295,6 +296,7 @@ Subscriptions:
     YouTube Channels Skipped: Cafodd sianeli YouTube eu hepgor. I danysgrifio iddyn nhw, mewnforiwch y ffeil o dan Data a storfa.
     Feeds Exported: Mae eich ffrydiau RSS wedi'u hallforio.
     Search Feeds: Chwilio ffrydiau
+    Search Or Paste Feed: Chwiliwch neu gludwch gyfeiriad ffrwd
     No Matching Feeds: Does dim ffrydiau'n cyfateb i'ch chwiliad.
     Feed Count: '{count} o ffrydiau | 1 ffrwd | {count} ffrwd | {count} ffrwd | {count} ffrwd | {count} o ffrydiau'
     Selected Count: '{count} wedi''u dewis | {count} wedi''i ddewis | {count} wedi''u dewis | {count} wedi''u dewis | {count} wedi''u dewis | {count} wedi''u dewis'
@@ -326,7 +328,7 @@ Subscriptions:
     Platform: Llwyfan
     All Platforms: Pob llwyfan
     Followed Channels: Sianeli rydych chi'n eu dilyn ar lwyfannau eraill
-    Description: Dilynwch sianeli ar Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion a media.ccc.de i weld eu huwchlwythiadau yn y tab Llwyfannau yn eich tanysgrifiadau. Dewch o hyd i sianeli gyda'r chwiliad, neu ychwanegwch nhw drwy gyfeiriad eu tudalen. Mae eu cyfryngau'n chwarae gyda yt-dlp.
+    Description: Dilynwch sianeli ar Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, Bilibili a media.ccc.de i weld eu huwchlwythiadau yn y tab Llwyfannau yn eich tanysgrifiadau. Dewch o hyd i sianeli gyda'r chwiliad, neu ychwanegwch nhw drwy gyfeiriad eu tudalen. Mae eu cyfryngau'n chwarae gyda yt-dlp.
     Platform Description: Dilynwch sianeli ar {platform} i weld eu huwchlwythiadau yn y tab Llwyfannau yn eich tanysgrifiadau. Dewch o hyd i sianeli gyda'r chwiliad, neu ychwanegwch nhw drwy gyfeiriad eu tudalen. Mae eu cyfryngau'n chwarae gyda yt-dlp.
     Add Channel: Ychwanegu Sianel
     Search Or Paste Channel: Chwiliwch neu gludwch gyfeiriad sianel
@@ -383,6 +385,7 @@ User Playlists:
   Repair Description: Adfer manylion fideo coll ar ôl mewnforio rhestrau chwarae. Mae trefn y rhestrau chwarae yn aros yr un fath.
   Remove Unavailable Videos: "Dileu fideos nad ydynt ar gael"
   Remove Unavailable Videos Confirmation: "Dileu fideos nad ydynt ar gael? Wedi dod o hyd: {count}. Methu gwirio: {uncertain}. Bydd fideos heb eu gwirio yn cael eu cadw."
+  No Unavailable Videos Found With Unchecked Videos: "Heb ddod o hyd i fideos nad ydynt ar gael. Methu gwirio: {uncertain}."
   Add Missing Videos: "Ychwanegu fideos coll o’r rhestr chwarae wreiddiol"
   Source Playlist: "Rhestr chwarae wreiddiol"
   Save Playlist: "Cadw'r rhestr chwarae"
@@ -698,6 +701,7 @@ Settings:
       After current tab in opened order: Ar ôl y tab presennol, yn nhrefn agor
     Tab Close Focus:
       Last active tab: "Y tab gweithredol diwethaf"
+      Last active tab Description: 'Pan fyddwch yn mynd drwy dabiau a agoroch o un dudalen, mae cau un yn dangos yr un nesaf ohonynt, ac mae cau''r olaf yn eich dychwelyd i''r dudalen honno.'
       Next tab in tab order: "Y tab nesaf yn nhrefn y tabiau"
       Previous tab in tab order: "Y tab blaenorol yn nhrefn y tabiau"
       Tab Close Focus: Ar ôl cau’r tab gweithredol
@@ -738,6 +742,12 @@ Settings:
       Language Models: "Modelau iaith wedi'u lawrlwytho"
       No Language Models: "Dim un eto"
       Delete Language Model: "Dileu'r model iaith {source} i {target}"
+      Download Language: "Lawrlwytho iaith"
+      Download Language Description: "Yn lawrlwytho'r modelau rhwng iaith a Saesneg, fel nad oes angen lawrlwytho wrth ei chyfieithu'n ddiweddarach. Mae cyfieithiadau rhwng dwy iaith arall yn mynd drwy'r Saesneg."
+      Downloading Language: "Wrthi'n lawrlwytho {language}"
+      Keep Language Model Loaded: "Cadw'r model iaith {source} i {target} wedi'i lwytho"
+      Keep Loaded Description: "Mae modelau wedi'u pinio yn llwytho pan fydd yr ap yn dechrau ac yn aros yn y cof, fel bod eu cyfieithiadau'n dechrau ar unwaith."
+      Language Download Failed: "Methu lawrlwytho'r modelau iaith {language}"
     Avoid translation:
       Avoid translation: Rhoi blaenoriaeth i destun fideo heb ei gyfieithu
       Disabled: Analluog
@@ -795,6 +805,7 @@ Settings:
     Notifications:
       Notifications: Hysbysiadau
       System and In-App: System ac yn yr ap
+      In-App Only: Yn yr ap yn unig
       System Only: System yn unig
       Off: I ffwrdd
     Auto Load Next Page:
@@ -1533,6 +1544,8 @@ Settings:
     Clear Channel Index: Clirio'r sianeli wedi'u cadw
     Clear Channel Index Confirmation: Clirio'r sianeli wedi'u cadw?
     Channel Index Effect: Ni fydd tudalennau sianeli'n agor all-lein mwyach, ac ni fydd y palet gorchmynion yn dod o hyd i fideos eich tanysgrifiadau nes iddynt gael eu cadw eto. Ni fydd eich tanysgrifiadau'n newid.
+    Comment Pins: Sylwadau wedi'u pinio
+    Comment Pins Description: Sylwadau rydych wedi'u pinio ar fideos a phostiadau.
   Subscription Settings:
     Advanced: Uwch
     Pin Header While Scrolling: "Pinio pennyn y dudalen wrth sgrolio"
@@ -1957,6 +1970,8 @@ Settings:
     Continue in Browser: 'Parhewch yn eich porwr. Bydd OpenTubeX yn ailddechrau pan fyddwch wedi gorffen.'
     Connected with Single Sign-On: 'Wedi cysylltu gydag un mewngofnod'
     Delete Single Sign-On Account Hint: 'Bydd eich porwr yn agor er mwyn i chi gadarnhau''r dileu gyda''ch darparwr mewngofnodi.'
+    Syncing search history: Yn cysoni hanes chwilio…
+    Syncing pinned comments: Yn cysoni sylwadau wedi'u pinio…
   Proxy Settings:
     IP Block Recovery Script Path: Sgript adfer bloc IP
     Running IP block recovery script: Wrthi'n rhedeg y sgript adfer ar ôl rhwystr IP
@@ -1965,6 +1980,7 @@ Settings:
     Reloading video after IP block recovery: Wrthi'n ail-lwytho'r fideo ar ôl adfer o rwystr IP
     IP block recovery script finished, reloading video: Mae'r sgript adfer ar ôl rhwystr IP wedi gorffen, wrthi'n ail-lwytho'r fideo
     Failed to select IP block recovery script: Methodd dewis y sgript adfer ar ôl rhwystr IP
+    Proxy May Be Blocked: "Efallai fod y wefan yn rhwystro eich dirprwy. Rhowch gynnig ar weinydd dirprwy arall neu diffoddwch y dirprwy."
   SponsorBlock Settings:
     Excluded Channels:
       Tooltip: "Rhowch ID sianel i atal hepgor segmentau SponsorBlock yn ei fideos. Rhaid i’r ID gyfateb yn union ac mae priflythrennau’n cyfrif."
@@ -2029,7 +2045,7 @@ Settings:
   AiSList Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Cuddio sianeli sy’n postio fideos AI di-ymdrech"
-    Hide AI Slop Channels Tooltip: Yn cuddio sianeli sydd ar restr rwystro AiSList a gynhelir gan y gymuned (aisloplist.com) o ganlyniadau chwilio, fideos sy'n trendio ac argymhellion, ac yn labelu fideos gan sianeli sydd ar ei rhestr rybuddio. Nid yw tanysgrifiadau'n cael eu heffeithio. Caiff y rhestrau eu llwytho i lawr o GitHub unwaith y dydd a dim ond i ganlyniadau a lwythwyd gyda'r API Lleol y maent yn berthnasol.
+    Hide AI Slop Channels Tooltip: Yn cuddio sianeli sydd ar restr rwystro AiSList a gynhelir gan y gymuned (aisloplist.com) o ganlyniadau chwilio, fideos sy'n trendio ac argymhellion, ac yn labelu fideos gan sianeli sydd ar ei rhestr rybuddio. Nid yw tanysgrifiadau'n cael eu heffeithio. Caiff y rhestrau eu llwytho i lawr o GitHub unwaith y dydd.
     Downloading: Yn llwytho'r rhestrau i lawr…
     Failed to Download: Methu llwytho'r rhestrau i lawr
     Loaded Status: "Sianeli wedi'u rhwystro: {blocked} · Sianeli wedi'u nodi: {warned} · Diweddarwyd: {date}"
@@ -2991,7 +3007,7 @@ Tooltips:
     Remember Tab Navigation History: Caiff hanes llywio yn ôl ac ymlaen pob tab ei gadw a'i adfer pan fydd OpenTubeX yn ailgychwyn.
     Yattee Server: Yr enghraifft yattee-server y mae OpenTubeX yn llwytho fideos, sianeli, rhestrau chwarae a chanlyniadau chwilio ohoni. Dim ond ar y ddyfais hon y caiff yr enw defnyddiwr a'r cyfrinair eu storio.
     Proxy Videos Through Yattee Server: Yn trosglwyddo ffrydiau fideo a sain drwy'r gweinydd. Gadewch hwn ymlaen oni bai bod y gweinydd yn rhannu eich cysylltiad rhyngrwyd, oherwydd dim ond i'r cyfeiriad a ofynnodd amdanynt y mae YouTube yn gweini ffrydiau. Mae lluniau bach bob amser yn llwytho'n uniongyrchol o YouTube.
-    Notifications: Dewiswch sut mae OpenTubeX yn eich hysbysu am ffrydiau byw, lanlwythiadau newydd a lawrlwythiadau awtomatig. Gyda System ac yn yr ap, mae hysbysiadau’n ymddangos yn OpenTubeX tra byddwch yn ei ddefnyddio ac fel hysbysiadau system fel arall, ac mae’r gloch yn eu cadw. Mae I ffwrdd hefyd yn cuddio’r dewisiadau hysbysu.
+    Notifications: Dewiswch sut mae OpenTubeX yn eich hysbysu am ffrydiau byw, lanlwythiadau newydd a lawrlwythiadau awtomatig. Gyda System ac yn yr ap, mae hysbysiadau’n ymddangos yn OpenTubeX tra byddwch yn ei ddefnyddio ac fel hysbysiadau system fel arall, ac mae’r gloch yn eu cadw. Gyda Yn yr ap yn unig, mae hysbysiadau’n ymddangos yn OpenTubeX yn unig, ac mae’r gloch yn cadw’r rhai a golloch. Mae I ffwrdd hefyd yn cuddio’r dewisiadau hysbysu.
     Ignore System Haptics Setting: Dirgrynu wrth bwyso’n hir ac ar ystumiau hyd yn oed pan fydd adborth cyffwrdd wedi’i ddiffodd yng ngosodiadau Android.
     Share Menu Playlist: Mae cofnod rhestr chwarae dewislen rannu’r system yn cadw fideos i’r rhestr chwarae hon.
     Content Language: "Yr iaith y mae YouTube yn ei defnyddio ar gyfer teitlau a disgrifiadau wedi'u cyfieithu, dyddiadau a rhifau. API lleol yn unig."
@@ -3082,7 +3098,7 @@ Tooltips:
     Show Scheduled Live Streams / Premieres First: Mae'n cadw ffrydiau byw a premières sydd ar ddod ar frig y ffrwd tanysgrifiadau. Pan fydd wedi'i analluogi, maent yn aros yn safle eu cyhoeddiad nes iddynt ddechrau. Adnewyddwch y ffrwd tanysgrifiadau unwaith ar ôl analluogi'r dewis i gyrchu dyddiadau cyhoeddi cofnodion sydd eisoes wedi'u hamserlennu.
     Auto Refresh Interval: "Pa mor aml y mae OpenTubeX yn adnewyddu eich ffrwd tanysgrifiadau'n awtomatig tra bo'r ap ar agor. Ar Android, mae cyfwng nad yw’n sero hefyd yn adnewyddu’r ffrwd pan fydd yr ap ar gau."
     Refresh Subscriptions While App Is Closed: "Yn adnewyddu ffrydiau yn y cefndir. Ar y bwrdd gwaith, mae OpenTubeX yn aros yn hambwrdd y system nes i chi adael; ar Android, y system sy’n penderfynu pryd."
-    Notify About New Uploads: Yn dangos hysbysiadau system ar y ddyfais hon ar gyfer sianeli rydych wedi troi eu hysbysiadau ymlaen yn eu gosodiadau tanysgrifio. Mae OpenTubeX yn gwirio am gynnwys newydd pan fydd tanysgrifiadau'n cael eu hadnewyddu, felly dewiswch gyfwng adnewyddu awtomatig. I gael hysbysiadau pan fydd yr ap ar gau, galluogwch adnewyddu pan fydd yr ap ar gau hefyd.
+    Notify About New Uploads: Yn dangos hysbysiadau ar y ddyfais hon ar gyfer sianeli rydych wedi troi eu hysbysiadau ymlaen yn eu gosodiadau tanysgrifio. Mae OpenTubeX yn gwirio am gynnwys newydd pan fydd tanysgrifiadau'n cael eu hadnewyddu, felly dewiswch gyfwng adnewyddu awtomatig. I gael hysbysiadau pan fydd yr ap ar gau, galluogwch adnewyddu pan fydd yr ap ar gau hefyd.
     RSS Feeds Auto Refresh Interval: Pa mor aml mae OpenTubeX yn adnewyddu eich ffrydiau RSS yn awtomatig tra bod yr ap ar agor.
     Faster Subscription Refresh: "Yn gwirio ffrwd RSS pob sianel yn gyntaf a dim ond yn llwytho fideos, Shorts a ffrydiau byw sianeli sydd ag uwchlwythiadau newydd. Mae adnewyddiadau awtomatig hefyd yn hepgor sianeli a lwythwyd yn ystod y 10 munud diwethaf. Ar gyfer sianeli heb uwchlwythiadau newydd, dim ond bob ychydig oriau y caiff nifer y gwyliadau, fideos a dynnwyd a theitlau a newidiwyd eu diweddaru, a gall uwchlwythiadau newydd ymddangos yn hwyrach pan fydd y ffrwd RSS ar ei hôl hi. Ddim ar gael gydag API Invidious."
     Show Collaborations From Other Channels: "Mae hefyd yn dangos fideos a wnaeth sianeli rydych wedi tanysgrifio iddynt ar y cyd â sianel arall a'u huwchlwythodd. Dim ond ar dab Cartref sianel y mae YouTube yn eu rhestru, felly mae adnewyddiad fideos yn gwirio ychydig o sianeli ar y mwyaf, a gall rhai newydd gymryd diwrnod neu fwy i ymddangos. Dim ond y cydweithrediadau diweddaraf a ddangosir yno a geir, nid yw rhai sianeli yn dangos unrhyw rai, ac mae eu dyddiadau cyhoeddi yn fras. Ddim ar gael gydag API Invidious."
@@ -3278,6 +3294,11 @@ Downloads:
   Subtitle Format: Fformat isdeitlau
   Subtitle Languages: Ieithoedd isdeitlau
   Subtitle Languages Help: 'Dewisyddion iaith yt-dlp wedi''u gwahanu â choma, er enghraifft: en.*,de.*'
+  No Subtitles Available: Does dim isdeitlau ar gael
+  Audio Track:
+    Original: '{language} (gwreiddiol)'
+    Dubbed: '{language} (wedi''i drosleisio)'
+    Descriptive: '{language} (disgrifiad sain)'
   Embed Cover Art: Mewnblannu'r mân-lun fel clawr
   Embed Metadata: Mewnblannu'r teitl, yr awdur, y disgrifiad a'r penodau
   Additional yt-dlp Arguments: Ymresymiadau yt-dlp ychwanegol
@@ -3599,6 +3620,17 @@ Yattee Server:
 Yattee Fallback Warning: Mae'r cais hwn yn osgoi'r gweinydd Yattee rydych wedi'i ffurfweddu ac yn cysylltu'n uniongyrchol â YouTube, gan ddatgelu eich cyfeiriad IP.
 Update With Package Manager: 'Diweddaru gyda {packageManager}:'
 Update Command Copied: 'Wedi copïo''r gorchymyn diweddaru'
+App Update:
+  Update: Diweddaru
+  Downloading: Yn llwytho'r diweddariad i lawr… {percent}%
+  Installing: Yn gosod y diweddariad. Mae OpenTubeX yn cau tra bod Android yn ei osod.
+  Updated By App: Mae {app} yn cadw OpenTubeX yn gyfredol.
+  Open App: Agor {app}
+  Permission Denied: Caniatewch i OpenTubeX osod apiau anhysbys i osod y diweddariad.
+  Not Enough Storage: Does dim digon o storfa rydd i lwytho'r diweddariad i lawr.
+  Download Failed: Methu llwytho'r diweddariad i lawr.
+  Verification Failed: Methodd y diweddariad a lwythwyd i lawr y gwiriad, felly ni chafodd ei osod.
+  Install Failed: 'Methodd Android osod y diweddariad: {error}'
 Intel Build on Apple Silicon: 'Rydych chi’n defnyddio’r fersiwn Intel ar Mac gydag Apple silicon, felly mae’r ap yn rhedeg yn arafach. Gosodwch y fersiwn Apple silicon yn lle hynny.'
 Download for Apple Silicon: 'Llwytho i lawr ar gyfer Apple silicon'
 x64 Build on Windows on Arm: 'Rydych chi’n defnyddio’r fersiwn x64 ar gyfrifiadur Windows gyda phrosesydd Arm, felly mae’r ap yn rhedeg yn arafach. Gosodwch y fersiwn Arm64 yn lle hynny.'
@@ -3720,6 +3752,7 @@ Text Translation:
   Translating, please wait: Wrthi'n cyfieithu; arhoswch
   Translation failed: Methodd y cyfieithu
   Downloading Language Model: "Wrthi'n lawrlwytho'r model iaith {source} i {target} ({size}) o {host}"
+  Downloading Language Models: "Wrthi'n lawrlwytho'r modelau iaith {language} ({size}) o {host}"
   Language Not Available On Device: "Does dim modd cyfieithu {language} ar y ddyfais hon"
   Unknown Language: "Mae iaith y testun hwn yn anhysbys"
   Already In Language: "Mae'r neges hon eisoes yn {language}"

@@ -161,6 +161,9 @@ Stats:
   Hours: '{hours} 小时'
   Hours and minutes: '{hours} 小时 {minutes} 分钟'
 Home Page:
+  Show in full on the overview: '在概览中完整显示'
+  Show in full on the overview description: '在此处显示整个推荐流而不是一行，且不再单独占用一个标签页。'
+  Show in full on the overview only section description: '主页只显示此部分，因此始终显示整个推荐流。'
   Overview: 概览
   Keep disabled and hide this section: "保持禁用并隐藏此部分"
   Familiar description: "优先推荐你已喜欢的频道中尚未观看的视频。"
@@ -195,7 +198,6 @@ Home Page:
   Matches interest: "符合你对 {topic} 的兴趣"
   Related discovery privacy: "还会发送视频 ID 以查找相关视频。"
   Home: 首页
-  Description: 从上次停止的位置继续，并查看最近的活动。
   Customize: 自定义首页
   Done: 完成
   Customize description: 选择要显示的版块，并按所需顺序排列。
@@ -224,11 +226,10 @@ Subscriptions:
   Channel Errors:
     Summary: "{count} 个频道无法刷新。"
     Toast: "部分已订阅频道无法刷新。点击查看。"
-    Retry Channel: "重试 {channel}"
     Retry All: "全部重试"
     Show All: "显示全部"
     Show Fewer: "收起"
-    Hide Channel: "隐藏 {channel} 的错误"
+    Hide Errors: "隐藏错误"
     Channel Hidden: "已隐藏 {channel} 的错误。你可以在该频道的订阅设置中重新显示。点击撤销。"
   Cache Load Error: 无法加载已保存的订阅源。
   '{channel} is live': "{channel} 正在直播"
@@ -295,6 +296,7 @@ Subscriptions:
     YouTube Channels Skipped: 已跳过 YouTube 频道。如需订阅这些频道，请在“数据和存储”中导入此文件。
     Feeds Exported: 你的 RSS 订阅源已导出。
     Search Feeds: 搜索订阅源
+    Search Or Paste Feed: 搜索或粘贴订阅源地址
     No Matching Feeds: 没有与搜索匹配的订阅源。
     Feed Count: '{count} 个订阅源'
     Selected Count: 已选择 {count} 个
@@ -326,7 +328,7 @@ Subscriptions:
     Platform: 平台
     All Platforms: 所有平台
     Followed Channels: 在其他平台上关注的频道
-    Description: 关注 Twitch、SoundCloud、PeerTube、Rumble、Odysee、Dailymotion 和 media.ccc.de 上的频道，即可在订阅的“平台”标签页中查看其上传内容。可通过搜索查找频道，也可通过频道页面的地址添加。其媒体使用 yt-dlp 播放。
+    Description: 关注 Twitch、SoundCloud、PeerTube、Rumble、Odysee、Dailymotion、Bilibili 和 media.ccc.de 上的频道，即可在订阅的“平台”标签页中查看其上传内容。可通过搜索查找频道，也可通过频道页面的地址添加。其媒体使用 yt-dlp 播放。
     Platform Description: 关注 {platform} 上的频道，即可在订阅的“平台”标签页中查看其上传内容。可通过搜索查找频道，也可通过频道页面的地址添加。其媒体使用 yt-dlp 播放。
     Add Channel: 添加频道
     Search Or Paste Channel: 搜索或粘贴频道地址
@@ -386,6 +388,7 @@ User Playlists:
   Repair Description: 导入播放列表后恢复缺失的视频信息。播放列表顺序保持不变。
   Remove Unavailable Videos: "删除不可用的视频"
   Remove Unavailable Videos Confirmation: "删除不可用的视频？找到：{count}。无法检查：{uncertain}。未检查的视频将被保留。"
+  No Unavailable Videos Found With Unchecked Videos: "未找到不可用的视频。无法检查：{uncertain}。"
   Add Missing Videos: "从来源播放列表添加缺少的视频"
   Source Playlist: "来源播放列表"
   Save Playlist: "保存播放列表"
@@ -697,6 +700,7 @@ Settings:
       After current tab in opened order: 按打开顺序排列在当前标签页之后
     Tab Close Focus:
       Last active tab: "最后使用的标签页"
+      Last active tab Description: '依次浏览从同一页面打开的标签页时，关闭一个会显示其中的下一个，关闭最后一个则返回该页面。'
       Next tab in tab order: "按标签页顺序选择下一个"
       Previous tab in tab order: "按标签页顺序选择上一个"
       Tab Close Focus: 关闭当前标签页后
@@ -737,6 +741,12 @@ Settings:
       Language Models: "已下载的语言模型"
       No Language Models: "暂无"
       Delete Language Model: "删除{source}到{target}的语言模型"
+      Download Language: "下载语言"
+      Download Language Description: "下载某种语言与英语之间的模型，这样以后翻译它就无需下载。两种其他语言之间的翻译会经过英语。"
+      Downloading Language: "正在下载{language}"
+      Keep Language Model Loaded: "保持{source}到{target}的语言模型处于加载状态"
+      Keep Loaded Description: "固定的模型会在应用启动时加载并保留在内存中，因此它们的翻译会立即开始。"
+      Language Download Failed: "无法下载{language}的语言模型"
     Avoid translation:
       Avoid translation: 优先显示未翻译的视频文本
       Disabled: 已禁用
@@ -794,6 +804,7 @@ Settings:
     Notifications:
       Notifications: 通知
       System and In-App: 系统和应用内
+      In-App Only: 仅应用内
       System Only: 仅系统
       Off: 关闭
     Auto Load Next Page:
@@ -1530,6 +1541,8 @@ Settings:
     Clear Channel Index: 清除已保存的频道
     Clear Channel Index Confirmation: 要清除已保存的频道吗？
     Channel Index Effect: 频道页面将无法再离线打开，命令面板在这些视频重新保存之前也找不到你订阅的视频。你的订阅不会改变。
+    Comment Pins: 已置顶的评论
+    Comment Pins Description: 你在视频和帖子中置顶的评论。
   Subscription Settings:
     Advanced: 高级
     Pin Header While Scrolling: "滚动时固定页面标题栏"
@@ -1952,6 +1965,8 @@ Settings:
     Continue in Browser: '请在浏览器中继续。完成后 OpenTubeX 将继续。'
     Connected with Single Sign-On: '已通过单点登录连接'
     Delete Single Sign-On Account Hint: '浏览器将打开，以便你在登录提供方处确认删除。'
+    Syncing search history: 正在同步搜索记录…
+    Syncing pinned comments: 正在同步已置顶的评论…
   Proxy Settings:
     IP Block Recovery Script Path: IP 封禁恢复脚本
     Running IP block recovery script: 正在运行 IP 封锁恢复脚本
@@ -1960,6 +1975,7 @@ Settings:
     Reloading video after IP block recovery: IP 封锁恢复后正在重新加载视频
     IP block recovery script finished, reloading video: IP 封锁恢复脚本运行完毕，正在重新加载视频
     Failed to select IP block recovery script: 无法选择 IP 封锁恢复脚本
+    Proxy May Be Blocked: "该网站可能屏蔽了你的代理。请尝试其他代理服务器或关闭代理。"
   SponsorBlock Settings:
     Enable SponsorBlock Submission: 启用 SponsorBlock 提交功能
     SponsorBlock Private User ID (optional): 私有用户 ID（可选）
@@ -2019,7 +2035,7 @@ Settings:
   AiSList Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "隐藏发布低质量 AI 视频的频道"
-    Hide AI Slop Channels Tooltip: 在搜索结果、热门和推荐中隐藏社区维护的 AiSList 屏蔽列表（aisloplist.com）中的频道，并为其警告列表中频道的视频添加标签。不影响订阅。列表每天从 GitHub 下载一次，仅适用于通过本地API加载的结果。
+    Hide AI Slop Channels Tooltip: 在搜索结果、热门和推荐中隐藏社区维护的 AiSList 屏蔽列表（aisloplist.com）中的频道，并为其警告列表中频道的视频添加标签。不影响订阅。列表每天从 GitHub 下载一次。
     Downloading: 正在下载列表…
     Failed to Download: 无法下载列表
     Loaded Status: 已屏蔽频道：{blocked} · 已标记频道：{warned} · 更新时间：{date}
@@ -2953,7 +2969,7 @@ Tooltips:
     Remember Tab Navigation History: 保存每个标签页的前进和后退导航历史，并在 OpenTubeX 重新启动时恢复。
     Yattee Server: OpenTubeX 用于加载视频、频道、播放列表和搜索结果的 yattee-server 实例。用户名和密码仅保存在此设备上。
     Proxy Videos Through Yattee Server: 通过服务器中转视频和音频流。除非服务器与你使用同一个互联网连接，否则请保持开启，因为 YouTube 只向请求流的地址提供流。缩略图始终直接从 YouTube 加载。
-    Notifications: 选择 OpenTubeX 如何通知你直播、新上传内容和自动下载。选择“系统和应用内”时，使用 OpenTubeX 期间通知显示在应用内，其他时候显示为系统通知，并保存在铃铛中。“关闭”还会隐藏通知选项。
+    Notifications: 选择 OpenTubeX 如何通知你直播、新上传内容和自动下载。选择“系统和应用内”时，使用 OpenTubeX 期间通知显示在应用内，其他时候显示为系统通知，并保存在铃铛中。选择“仅应用内”时，通知只显示在 OpenTubeX 内，错过的通知保存在铃铛中。“关闭”还会隐藏通知选项。
     Ignore System Haptics Setting: 即使在 Android 设置中关闭了触摸反馈，长按和手势时也会振动。
     Share Menu Playlist: 系统分享菜单中的播放列表选项会将视频保存到此播放列表。
     Content Language: "YouTube 用于翻译后的标题和说明、日期及数量的语言。仅限本地 API。"
@@ -3044,7 +3060,7 @@ Tooltips:
     Show Scheduled Live Streams / Premieres First: 将即将开始的直播和首映置于订阅动态顶部。禁用后，它们会保留在公告发布时的位置，直到开始。禁用后请刷新一次订阅动态，以获取现有预定项目的公告日期。
     Auto Refresh Interval: "OpenTubeX 在应用打开期间自动刷新订阅动态的频率。 在 Android 上，非零间隔还会在应用关闭时刷新订阅源。"
     Refresh Subscriptions While App Is Closed: "在后台刷新订阅源。在桌面端，OpenTubeX 会留在系统托盘中，直到你退出；在 Android 上，由系统决定何时刷新。"
-    Notify About New Uploads: 在此设备上为你在订阅设置中开启了通知的频道显示系统通知。OpenTubeX 会在刷新订阅时检查新内容，因此请选择自动刷新间隔。若要在应用关闭时也收到通知，请同时启用应用关闭时刷新订阅。
+    Notify About New Uploads: 在此设备上为你在订阅设置中开启了通知的频道显示通知。OpenTubeX 会在刷新订阅时检查新内容，因此请选择自动刷新间隔。若要在应用关闭时也收到通知，请同时启用应用关闭时刷新订阅。
     RSS Feeds Auto Refresh Interval: 应用打开时 OpenTubeX 自动刷新 RSS 订阅源的频率。
     Faster Subscription Refresh: "先检查每个频道的 RSS 订阅源，只加载有新上传内容的频道的视频、Shorts 和直播。自动刷新还会跳过过去 10 分钟内加载过的频道。对于没有新上传内容的频道，观看次数、已移除的视频和更改的标题每隔几小时才会更新一次，而且当 RSS 订阅源滞后时，新上传的内容可能会稍后才出现。使用 Invidious API 时不可用。"
     Show Collaborations From Other Channels: "同时显示你订阅的频道与上传这些视频的其他频道合作制作的视频。YouTube 只在频道的首页标签中列出这些视频，因此每次刷新视频最多只检查少数几个频道，新的合作视频可能需要一天或更久才会出现。只能找到那里显示的最新合作视频，有些频道不显示任何合作视频，且其发布日期为大致时间。使用 Invidious API 时不可用。"
@@ -3238,6 +3254,11 @@ Downloads:
   Subtitle Format: 字幕格式
   Subtitle Languages: 字幕语言
   Subtitle Languages Help: '以逗号分隔的 yt-dlp 语言选择器，例如：en.*,de.*'
+  No Subtitles Available: 没有可用的字幕
+  Audio Track:
+    Original: '{language}（原声）'
+    Dubbed: '{language}（配音）'
+    Descriptive: '{language}（口述影像）'
   Embed Cover Art: 将缩略图嵌入为封面
   Embed Metadata: 嵌入标题、作者、说明和章节
   Additional yt-dlp Arguments: 额外 yt-dlp 参数
@@ -3560,6 +3581,17 @@ Yattee Server:
 Yattee Fallback Warning: 此请求绕过了你配置的 Yattee 服务器，直接连接到 YouTube，从而暴露你的 IP 地址。
 Update With Package Manager: '使用 {packageManager} 更新：'
 Update Command Copied: '已复制更新命令'
+App Update:
+  Update: 更新
+  Downloading: 正在下载更新… {percent}%
+  Installing: 正在安装更新。Android 安装期间 OpenTubeX 会关闭。
+  Updated By App: '{app} 会让 OpenTubeX 保持最新。'
+  Open App: 打开 {app}
+  Permission Denied: 请允许 OpenTubeX 安装未知应用，以便安装更新。
+  Not Enough Storage: 可用存储空间不足，无法下载更新。
+  Download Failed: 无法下载更新。
+  Verification Failed: 下载的更新未通过验证，因此未安装。
+  Install Failed: Android 无法安装更新：{error}
 Intel Build on Apple Silicon: '你正在搭载 Apple 芯片的 Mac 上使用 Intel 版本，因此应用运行较慢。请改为安装 Apple 芯片版本。'
 Download for Apple Silicon: '下载 Apple 芯片版本'
 x64 Build on Windows on Arm: '你正在搭载 Arm 处理器的 Windows 电脑上使用 x64 版本，因此应用运行较慢。请改为安装 Arm64 版本。'
@@ -3681,6 +3713,7 @@ Text Translation:
   Translating, please wait: 正在翻译，请稍候
   Translation failed: 翻译失败
   Downloading Language Model: "正在从 {host} 下载{source}到{target}的语言模型（{size}）"
+  Downloading Language Models: "正在从 {host} 下载{language}的语言模型（{size}）"
   Language Not Available On Device: "无法在此设备上翻译{language}"
   Unknown Language: "无法识别此文本的语言"
   Already In Language: "此消息已是{language}"

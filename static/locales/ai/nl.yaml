@@ -161,6 +161,9 @@ Stats:
   Hours: '{hours} uur'
   Hours and minutes: '{hours} uur {minutes} min'
 Home Page:
+  Show in full on the overview: 'Volledig tonen in het overzicht'
+  Show in full on the overview description: 'Toont hier de hele feed in plaats van één rij, zonder een eigen tabblad.'
+  Show in full on the overview only section description: 'De startpagina toont alleen deze sectie, dus altijd de hele feed.'
   Overview: Overzicht
   Keep disabled and hide this section: "Uitgeschakeld houden en deze sectie verbergen"
   Familiar description: "Geef voorrang aan onbekeken video’s van kanalen die je al leuk vindt."
@@ -195,7 +198,6 @@ Home Page:
   Matches interest: "Past bij je interesse in {topic}"
   Related discovery privacy: "Ook video-ID’s worden verstuurd om gerelateerde video’s te vinden."
   Home: Start
-  Description: Ga verder waar je gebleven was en bekijk recente activiteit.
   Customize: Startpagina aanpassen
   Done: Gereed
   Customize description: Kies welke secties worden weergegeven en zet ze in de gewenste volgorde.
@@ -224,11 +226,10 @@ Subscriptions:
   Channel Errors:
     Summary: "1 kanaal kon niet worden vernieuwd. | {count} kanalen konden niet worden vernieuwd."
     Toast: "Sommige geabonneerde kanalen konden niet worden vernieuwd. Klik om ze te bekijken."
-    Retry Channel: "{channel} opnieuw proberen"
     Retry All: "Alles opnieuw proberen"
     Show All: "Alles tonen"
     Show Fewer: "Minder tonen"
-    Hide Channel: "Fouten van {channel} verbergen"
+    Hide Errors: "Fouten verbergen"
     Channel Hidden: "Fouten van {channel} zijn verborgen. Je kunt ze opnieuw tonen in de abonnementsinstellingen van het kanaal. Klik om ongedaan te maken."
   Cache Load Error: Je opgeslagen abonnementsfeeds konden niet worden geladen.
   '{channel} is live': "{channel} is live"
@@ -297,6 +298,7 @@ Subscriptions:
     YouTube Channels Skipped: YouTube-kanalen zijn overgeslagen. Importeer het bestand onder Gegevens en opslag om je erop te abonneren.
     Feeds Exported: Je RSS-feeds zijn geëxporteerd.
     Search Feeds: Feeds zoeken
+    Search Or Paste Feed: Zoek of plak een feedadres
     No Matching Feeds: Geen feeds komen overeen met je zoekopdracht.
     Feed Count: 1 feed | {count} feeds
     Selected Count: '{count} geselecteerd | {count} geselecteerd'
@@ -328,7 +330,7 @@ Subscriptions:
     Platform: Platform
     All Platforms: Alle platforms
     Followed Channels: Gevolgde kanalen op andere platforms
-    Description: Volg kanalen op Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion en media.ccc.de om hun uploads te zien op het tabblad Platforms van je abonnementen. Zoek kanalen met de zoekfunctie, of voeg ze toe via het adres van hun pagina. Hun media worden afgespeeld met yt-dlp.
+    Description: Volg kanalen op Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, Bilibili en media.ccc.de om hun uploads te zien op het tabblad Platforms van je abonnementen. Zoek kanalen met de zoekfunctie, of voeg ze toe via het adres van hun pagina. Hun media worden afgespeeld met yt-dlp.
     Platform Description: Volg kanalen op {platform} om hun uploads te zien op het tabblad Platforms van je abonnementen. Zoek kanalen met de zoekfunctie, of voeg ze toe via het adres van hun pagina. Hun media worden afgespeeld met yt-dlp.
     Add Channel: Kanaal toevoegen
     Search Or Paste Channel: Zoek of plak een kanaaladres
@@ -385,6 +387,7 @@ User Playlists:
   Repair Description: Herstel ontbrekende videogegevens na het importeren van afspeellijsten. De volgorde van video's in afspeellijsten blijft gelijk.
   Remove Unavailable Videos: "Verwijder niet-beschikbare video's"
   Remove Unavailable Videos Confirmation: "Niet-beschikbare video's verwijderen? Gevonden: {count}. Kon niet controleren: {uncertain}. Niet-gecontroleerde video's worden bewaard."
+  No Unavailable Videos Found With Unchecked Videos: "Geen niet-beschikbare video's gevonden. Kon niet controleren: {uncertain}."
   Add Missing Videos: "Ontbrekende video’s uit de bronafspeellijst toevoegen"
   Source Playlist: "Bronafspeellijst"
   Save Playlist: "Afspeellijst opslaan"
@@ -702,6 +705,7 @@ Settings:
       After current tab in opened order: Na het huidige tabblad, in volgorde van openen
     Tab Close Focus:
       Last active tab: "Laatst actieve tabblad"
+      Last active tab Description: 'Als je tabbladen doorloopt die je vanaf één pagina hebt geopend, toont het sluiten van een tabblad het volgende, en brengt het sluiten van het laatste je terug naar die pagina.'
       Next tab in tab order: "Volgend tabblad in de tabbladvolgorde"
       Previous tab in tab order: "Vorig tabblad in de tabbladvolgorde"
       Tab Close Focus: Na het sluiten van het actieve tabblad
@@ -742,6 +746,12 @@ Settings:
       Language Models: "Gedownloade taalmodellen"
       No Language Models: "Nog geen"
       Delete Language Model: "Taalmodel {source} naar {target} verwijderen"
+      Download Language: "Een taal downloaden"
+      Download Language Description: "Downloadt de modellen tussen een taal en Engels, zodat vertalen ervan later geen download nodig heeft. Vertalingen tussen twee andere talen lopen via het Engels."
+      Downloading Language: "{language} wordt gedownload"
+      Keep Language Model Loaded: "Taalmodel {source} naar {target} geladen houden"
+      Keep Loaded Description: "Vastgezette modellen worden geladen als de app start en blijven in het geheugen, zodat hun vertalingen meteen beginnen."
+      Language Download Failed: "Kan de taalmodellen voor {language} niet downloaden"
     Avoid translation:
       Avoid translation: Onvertaalde videotekst verkiezen
       Disabled: Uitgeschakeld
@@ -799,6 +809,7 @@ Settings:
     Notifications:
       Notifications: Meldingen
       System and In-App: Systeem en in de app
+      In-App Only: Alleen in de app
       System Only: Alleen systeem
       Off: Uit
     Auto Load Next Page:
@@ -1545,6 +1556,8 @@ Settings:
     Clear Channel Index: Opgeslagen kanalen wissen
     Clear Channel Index Confirmation: Opgeslagen kanalen wissen?
     Channel Index Effect: Kanaalpagina's kunnen niet meer offline worden geopend en het opdrachtpalet vindt de video's van je abonnementen pas weer als ze opnieuw zijn opgeslagen. Je abonnementen worden niet gewijzigd.
+    Comment Pins: Vastgezette reacties
+    Comment Pins Description: Reacties die je hebt vastgezet bij video's en posts.
   Subscription Settings:
     Advanced: Geavanceerd
     Pin Header While Scrolling: "Paginakop vastzetten tijdens scrollen"
@@ -1980,6 +1993,8 @@ Settings:
     Continue in Browser: 'Ga verder in je browser. OpenTubeX gaat verder zodra je klaar bent.'
     Connected with Single Sign-On: 'Verbonden met eenmalige aanmelding'
     Delete Single Sign-On Account Hint: 'Je browser wordt geopend zodat je het verwijderen kunt bevestigen bij je aanmeldprovider.'
+    Syncing search history: Zoekgeschiedenis synchroniseren…
+    Syncing pinned comments: Vastgezette reacties synchroniseren…
   Proxy Settings:
     IP Block Recovery Script Path: Script voor herstel na IP-blokkering
     Running IP block recovery script: Herstelscript voor IP-blokkade uitvoeren
@@ -1988,6 +2003,7 @@ Settings:
     Reloading video after IP block recovery: Video opnieuw laden na herstel van IP-blokkade
     IP block recovery script finished, reloading video: Herstelscript voor IP-blokkade voltooid, video wordt opnieuw geladen
     Failed to select IP block recovery script: Selecteren van herstelscript voor IP-blokkade mislukt
+    Proxy May Be Blocked: "De site blokkeert mogelijk je proxy. Probeer een andere proxyserver of schakel de proxy uit."
   SponsorBlock Settings:
     Excluded Channels:
       Excluded Channels: "Uitgesloten kanalen"
@@ -2055,7 +2071,7 @@ Settings:
   AiSList Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Kanalen verbergen die AI-video's van lage kwaliteit plaatsen"
-    Hide AI Slop Channels Tooltip: Verbergt kanalen op de door de community bijgehouden AiSList-blokkeerlijst (aisloplist.com) in zoekresultaten, trending en aanbevelingen, en labelt video's van kanalen op de waarschuwingslijst ervan. Abonnementen worden niet beïnvloed. De lijsten worden eenmaal per dag van GitHub gedownload en gelden alleen voor resultaten die met de lokale API zijn geladen.
+    Hide AI Slop Channels Tooltip: Verbergt kanalen op de door de community bijgehouden AiSList-blokkeerlijst (aisloplist.com) in zoekresultaten, trending en aanbevelingen, en labelt video's van kanalen op de waarschuwingslijst ervan. Abonnementen worden niet beïnvloed. De lijsten worden eenmaal per dag van GitHub gedownload.
     Downloading: Lijsten downloaden…
     Failed to Download: Kan de lijsten niet downloaden
     Loaded Status: "Geblokkeerde kanalen: {blocked} · Gemarkeerde kanalen: {warned} · Bijgewerkt: {date}"
@@ -3021,7 +3037,7 @@ Tooltips:
     Remember Tab Navigation History: De navigatiegeschiedenis voor vooruit en achteruit van elk tabblad wordt opgeslagen en hersteld wanneer OpenTubeX opnieuw wordt gestart.
     Yattee Server: De yattee-server-instantie waarvan OpenTubeX video's, kanalen, afspeellijsten en zoekresultaten laadt. De gebruikersnaam en het wachtwoord worden alleen op dit apparaat opgeslagen.
     Proxy Videos Through Yattee Server: Stuurt video- en audiostreams door via de server. Laat dit aan, tenzij de server je internetverbinding deelt, want YouTube levert streams alleen aan het adres dat ze heeft opgevraagd. Miniaturen worden altijd rechtstreeks van YouTube geladen.
-    Notifications: Kies hoe OpenTubeX je op de hoogte brengt van livestreams, nieuwe uploads en automatische downloads. Met Systeem en in de app verschijnen meldingen in OpenTubeX terwijl je het gebruikt en anders als systeemmeldingen, en de bel bewaart ze. Uit verbergt ook de meldingsopties.
+    Notifications: Kies hoe OpenTubeX je op de hoogte brengt van livestreams, nieuwe uploads en automatische downloads. Met Systeem en in de app verschijnen meldingen in OpenTubeX terwijl je het gebruikt en anders als systeemmeldingen, en de bel bewaart ze. Met Alleen in de app verschijnen ze alleen in OpenTubeX, en de bel bewaart de meldingen die je hebt gemist. Uit verbergt ook de meldingsopties.
     Ignore System Haptics Setting: Trillen bij lang indrukken en gebaren, ook als aanraakfeedback is uitgeschakeld in de instellingen van Android.
     Share Menu Playlist: Het afspeellijstitem in het deelmenu van het systeem slaat video’s op in deze afspeellijst.
     Content Language: "De taal die YouTube gebruikt voor vertaalde titels en beschrijvingen, datums en aantallen. Alleen lokale API."
@@ -3112,7 +3128,7 @@ Tooltips:
     Show Scheduled Live Streams / Premieres First: Houdt aankomende livestreams en premières bovenaan de abonnementsfeed. Als dit is uitgeschakeld, blijven ze tot hun start op de positie van hun aankondiging staan. Vernieuw na het uitschakelen de abonnementsfeed eenmaal om de aankondigingsdatums van bestaande geplande items op te halen.
     Auto Refresh Interval: "Hoe vaak OpenTubeX je abonnementsfeed automatisch vernieuwt terwijl de app geopend is. Op Android vernieuwt een interval dat niet nul is de feed ook wanneer de app gesloten is."
     Refresh Subscriptions While App Is Closed: "Ververst feeds op de achtergrond. Op de computer blijft OpenTubeX in het systeemvak totdat je afsluit; op Android bepaalt het systeem wanneer."
-    Notify About New Uploads: Toont systeemmeldingen op dit apparaat voor kanalen waarvan je de meldingen hebt ingeschakeld in hun abonnementsinstellingen. OpenTubeX controleert op nieuwe inhoud wanneer abonnementen worden vernieuwd, dus kies een interval voor automatisch vernieuwen. Om ook meldingen te krijgen terwijl de app gesloten is, schakel je ook vernieuwen terwijl de app gesloten is in.
+    Notify About New Uploads: Toont meldingen op dit apparaat voor kanalen waarvan je de meldingen hebt ingeschakeld in hun abonnementsinstellingen. OpenTubeX controleert op nieuwe inhoud wanneer abonnementen worden vernieuwd, dus kies een interval voor automatisch vernieuwen. Om ook meldingen te krijgen terwijl de app gesloten is, schakel je ook vernieuwen terwijl de app gesloten is in.
     RSS Feeds Auto Refresh Interval: Hoe vaak OpenTubeX je RSS-feeds automatisch vernieuwt terwijl de app geopend is.
     Faster Subscription Refresh: "Controleert eerst de RSS-feed van elk kanaal en laadt alleen de video's, Shorts en livestreams van kanalen met nieuwe uploads. Automatische vernieuwingen slaan ook kanalen over die in de afgelopen 10 minuten zijn geladen. Bij kanalen zonder nieuwe uploads worden weergaven, verwijderde video's en gewijzigde titels maar om de paar uur bijgewerkt, en nieuwe uploads kunnen later verschijnen als de RSS-feed achterloopt. Niet beschikbaar met de Invidious-API."
     Show Collaborations From Other Channels: "Toont ook video's die kanalen waarop je bent geabonneerd hebben gemaakt samen met een ander kanaal dat ze heeft geüpload. YouTube toont deze alleen op het tabblad Home van een kanaal, dus een vernieuwing van video's controleert hooguit een paar kanalen, en nieuwe kunnen een dag of langer nodig hebben om te verschijnen. Alleen de nieuwste samenwerkingen die daar worden getoond, worden gevonden, sommige kanalen tonen er geen en hun publicatiedatums zijn bij benadering. Niet beschikbaar met de Invidious-API."
@@ -3310,6 +3326,11 @@ Downloads:
   Subtitle Format: Ondertitelingsindeling
   Subtitle Languages: Ondertitelingstalen
   Subtitle Languages Help: 'Door komma''s gescheiden yt-dlp-taalselectoren, bijvoorbeeld: en.*,de.*'
+  No Subtitles Available: Geen ondertiteling beschikbaar
+  Audio Track:
+    Original: '{language} (origineel)'
+    Dubbed: '{language} (nagesynchroniseerd)'
+    Descriptive: '{language} (audiodescriptie)'
   Embed Cover Art: Miniatuur als albumhoes insluiten
   Embed Metadata: Titel, maker, beschrijving en hoofdstukken insluiten
   Additional yt-dlp Arguments: Aanvullende yt-dlp-argumenten
@@ -3633,6 +3654,17 @@ Yattee Server:
 Yattee Fallback Warning: Dit verzoek omzeilt je ingestelde Yattee-server en maakt rechtstreeks verbinding met YouTube, waardoor je IP-adres wordt blootgesteld.
 Update With Package Manager: 'Bijwerken met {packageManager}:'
 Update Command Copied: 'Bijwerkopdracht gekopieerd'
+App Update:
+  Update: Bijwerken
+  Downloading: Update downloaden… {percent}%
+  Installing: Update installeren. OpenTubeX sluit terwijl Android de update installeert.
+  Updated By App: '{app} houdt OpenTubeX up-to-date.'
+  Open App: '{app} openen'
+  Permission Denied: Sta OpenTubeX toe onbekende apps te installeren om de update te installeren.
+  Not Enough Storage: Er is niet genoeg vrije opslagruimte om de update te downloaden.
+  Download Failed: Kan de update niet downloaden.
+  Verification Failed: De gedownloade update heeft de verificatie niet doorstaan en is daarom niet geïnstalleerd.
+  Install Failed: 'Android kon de update niet installeren: {error}'
 Intel Build on Apple Silicon: 'Je gebruikt de Intel-versie op een Mac met Apple silicon, waardoor de app trager werkt. Installeer in plaats daarvan de Apple silicon-versie.'
 Download for Apple Silicon: 'Downloaden voor Apple silicon'
 x64 Build on Windows on Arm: 'Je gebruikt de x64-versie op een Windows-pc met een Arm-processor, waardoor de app trager werkt. Installeer in plaats daarvan de Arm64-versie.'
@@ -3754,6 +3786,7 @@ Text Translation:
   Translating, please wait: Vertalen, even geduld
   Translation failed: Vertalen mislukt
   Downloading Language Model: "Taalmodel {source} naar {target} ({size}) wordt gedownload van {host}"
+  Downloading Language Models: "Taalmodellen voor {language} ({size}) worden gedownload van {host}"
   Language Not Available On Device: "Tekst in het {language} kan op dit apparaat niet worden vertaald"
   Unknown Language: "De taal van deze tekst is onbekend"
   Already In Language: "Dit bericht is al in het {language}"

@@ -11,6 +11,7 @@ import { isVerticalTabBarPosition } from '../../constants/tabBarPosition'
 import { normalizeScrollbarThumbWidth } from '../../constants/scrollbar'
 import { holdRootClass } from '../../helpers/rootClasses'
 import { connectionEvents, initializeNetworkRecovery, getConnectionState, getWaitingOrigins, retryWaitingRequestsVisibly } from '../../helpers/networkRecovery'
+import { appendProxyBlockHint } from '../../helpers/proxyBlockHint'
 import { ytDlp } from '../../helpers/ytDlp'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { probeHlsManifest, probeVrHlsManifest } from '../../helpers/player/hlsManifest'
@@ -45,6 +46,7 @@ import WatchVideoLiveChat from '../../components/WatchVideoLiveChat/WatchVideoLi
 import WatchVideoPlaylist from '../../components/WatchVideoPlaylist/WatchVideoPlaylist.vue'
 import WatchVideoQueue from '../../components/WatchVideoQueue/WatchVideoQueue.vue'
 import PhoneQueueButton from '../../components/PhoneQueueButton/PhoneQueueButton.vue'
+import PhonePlaylistButton from '../../components/PhonePlaylistButton/PhonePlaylistButton.vue'
 import WatchVideoRecommendations from '../../components/WatchVideoRecommendations/WatchVideoRecommendations.vue'
 import WatchTvUpNext from '../../components/WatchTvUpNext/WatchTvUpNext.vue'
 import { leaveTvPlayback } from '../../helpers/tvPlayback'
@@ -168,6 +170,7 @@ import { forgetPreviousIpAddress } from '../../helpers/ipBlockRecovery'
 import { getYatteeStoryboard, getYatteeStreamExpiry, isYatteeServerPlayableOnAndroid } from '../../helpers/api/yattee'
 import { createYatteeDashManifest } from '../../helpers/player/yatteePlayback'
 import { usesInvidiousApi } from '../../../apiBackends'
+import { invidiousFallbackSignal, localFallbackSignal } from '../../helpers/api/fallback'
 import { getCompatibleAdaptiveFormats } from '../../helpers/player/compatibleAdaptiveFormats'
 import { getLiveDvrWindowSeconds } from '../../helpers/player/liveManifest'
 import { selectSponsorBlockFullVideoLabel } from '../../helpers/player/sponsorBlockFullVideo'
@@ -338,6 +341,7 @@ export default defineComponent({
     'watch-video-playlist': WatchVideoPlaylist,
     'watch-video-queue': WatchVideoQueue,
     PhoneQueueButton,
+    PhonePlaylistButton,
     'watch-video-recommendations': WatchVideoRecommendations,
     'ft-age-restricted': FtAgeRestricted,
     FtSubscribeButton,
@@ -2374,8 +2378,7 @@ export default defineComponent({
     getShortsVideoInformation(videoId, backend = this.backendPreference, reloadPlaybackContext = undefined) {
       const useYtDlp = this.isYtDlpPlaybackRequested()
       const key = this.getShortsExtractionKey(videoId, backend)
-      if (reloadPlaybackContext) this.shortsPlaybackCache.delete(key)
-      return this.shortsPlaybackCache.get(key, () => {
+      const load = () => {
         if (usesInvidiousApi(backend)) {
           return invidiousGetVideoInformation(videoId).then(result => {
             if (result.error) throw new Error(result.error)
@@ -2384,6 +2387,8 @@ export default defineComponent({
         }
         return getLocalVideoInfo(videoId, {
           reloadPlaybackContext,
+          // Opening a Short, preloaded or not, falls back to Invidious when its load fails
+          signal: reloadPlaybackContext ? undefined : localFallbackSignal({ backend: this.backendPreference, fallback: this.backendFallback }),
           playbackMetadata: this.playbackMetadata,
           lateWatchNext: true,
           useYouTubeAccount: videoId === this.youTubeAccountPlaybackVideoId,
@@ -2393,12 +2398,27 @@ export default defineComponent({
           // Only the Short that starts prefetches its media
           startTime: videoId === this.videoId ? this.getFeedShortStartTime(videoId) : undefined,
         }).then(result => {
-          if (result.watchPageIpBlocked || result.info?.playability_status?.status !== 'OK') {
+          if (!reloadPlaybackContext && (result.watchPageIpBlocked || result.info?.playability_status?.status !== 'OK')) {
             // Recovery and opening a preloaded failure require fresh metadata.
             this.shortsPlaybackCache.delete(key)
           }
           return result
         })
+      }
+      if (!reloadPlaybackContext) return this.shortsPlaybackCache.get(key, load)
+
+      // A reload waits for YouTube. Until it answers, opening the Short starts its own
+      // request, which can fall back, instead of waiting for the reload's.
+      this.shortsPlaybackCache.delete(key)
+      const { invalidations } = this.shortsPlaybackCache
+      return Promise.resolve().then(load).then(result => {
+        // Not after the cache dropped entries, such as for an IP block recovery or leaving the
+        // Shorts, nor over a newer load of the same Short
+        if (!result.watchPageIpBlocked && result.info?.playability_status?.status === 'OK' &&
+          this.shortsPlaybackCache.invalidations === invalidations && !this.shortsPlaybackCache.has(key)) {
+          this.shortsPlaybackCache.set(key, result)
+        }
+        return result
       })
     },
     /**
@@ -4052,9 +4072,12 @@ export default defineComponent({
           console.error(`Authenticated yt-dlp playback failed for ${videoId}`, error)
           this.setRestrictedPlaybackError(restrictedPlaybackError)
           this.showTabToast({
-            message: this.t('Video.Restricted Playback Authentication Failed Template', {
-              error: error.message
-            }),
+            message: appendProxyBlockHint(
+              this.t('Video.Restricted Playback Authentication Failed Template', { error: error.message }),
+              error.message,
+              this.$store.getters.getUseProxy,
+              this.t
+            ),
             time: 7000,
             icon: ['fas', 'circle-exclamation']
           })
@@ -4143,6 +4166,9 @@ export default defineComponent({
         this.isCurrentVideoLoad(loadGeneration, videoId) && getConnectionState() !== 'offline'
           ? getLocalVideoInfo(videoId, {
               reloadPlaybackContext,
+              // A first load falls back to Invidious when it fails, so it fails at once when YouTube is
+              // unreachable. A playback reload keeps waiting for YouTube instead of switching backends.
+              signal: reloadPlaybackContext ? undefined : localFallbackSignal({ backend: this.backendPreference, fallback: this.backendFallback }),
               playbackMetadata: this.playbackMetadata,
               lateWatchNext: true,
               afterPlaybackStarts,
@@ -4204,6 +4230,9 @@ export default defineComponent({
           // A failed prefetch is retried here, like one that never started.
           : (await videoInfoPrefetch?.catch(() => null)) ?? await getLocalVideoInfo(videoId, {
               reloadPlaybackContext,
+              // A first load falls back to Invidious when it fails, so it fails at once when YouTube is
+              // unreachable. A playback reload keeps waiting for YouTube instead of switching backends.
+              signal: reloadPlaybackContext ? undefined : localFallbackSignal({ backend: this.backendPreference, fallback: this.backendFallback }),
               playbackMetadata: this.playbackMetadata,
               lateWatchNext: true,
               afterPlaybackStarts,
@@ -4471,12 +4500,9 @@ export default defineComponent({
           ? parsedDescription
           : shortDescription
         this.videoDescription = avoidTranslation ? originalDescription : localizedDescriptionText
-        // The metadata history must not record the possibly translated description as the original,
-        // nor details that YouTube left out of a reload's response as if it had confirmed them.
-        // The early visionOS response can lack the description, which the late metadata has.
-        if ((!hasOriginalDescription && (lateWatchNext || !watchNextPromise)) || metadataFromPlayback) {
-          this.videoMetadataIncomplete = true
-        }
+        // The metadata history must not record details that YouTube left out of a reload's response
+        // as if it had confirmed them
+        if (metadataFromPlayback) this.videoMetadataIncomplete = true
         // Without the player response, the original texts are unknown.
         this.videoMetadataTexts = result.basic_info.title?.trim() && hasOriginalDescription
           ? {
@@ -5077,7 +5103,8 @@ export default defineComponent({
       let backendFailed = false
       return (this.customShortsPlayerActive && !metadataOnly
         ? this.getShortsVideoInformation(videoId, apiBackend)
-        : invidiousGetVideoInformation(videoId))
+        // As the preferred API, it fails at once when the server is unreachable, for the fallback
+        : invidiousGetVideoInformation(videoId, invidiousFallbackSignal({ backend: this.backendPreference, fallback: this.backendFallback })))
         .then(async result => {
           if (!this.isCurrentVideoLoad(loadGeneration, videoId)) { return }
           metadataOnly ||= this.settleDownloadedPlaybackFallback()
@@ -7425,11 +7452,16 @@ export default defineComponent({
         if (!load.isCurrent()) { return null }
 
         console.error(`yt-dlp could not provide streams for ${videoId}`, error)
-        const message = useAuthentication
-          ? this.t('Video.Restricted Playback Authentication Failed Template', { error: error.message })
-          : this.$store.getters.getPlaybackEngineFallback
-            ? this.t('Change Format.yt-dlp Fallback Template', { error: error.message })
-            : this.t('Change Format.yt-dlp Error Template', { error: error.message })
+        const message = appendProxyBlockHint(
+          useAuthentication
+            ? this.t('Video.Restricted Playback Authentication Failed Template', { error: error.message })
+            : this.$store.getters.getPlaybackEngineFallback
+              ? this.t('Change Format.yt-dlp Fallback Template', { error: error.message })
+              : this.t('Change Format.yt-dlp Error Template', { error: error.message }),
+          error.message,
+          this.$store.getters.getUseProxy,
+          this.t
+        )
         if (!this.$store.getters.getPlaybackEngineFallback && !cachedOnly) {
           this.errorMessage = message
         }

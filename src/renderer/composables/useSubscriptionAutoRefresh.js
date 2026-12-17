@@ -24,6 +24,7 @@ import {
 import { configureUploadNotifications } from '../helpers/uploadNotifications'
 import { getNotificationThumbnailUrl } from '../helpers/notificationHistory'
 import { createUploadNotificationConfiguration } from '../../newUploadNotifications'
+import { showsSystemNotifications } from '../../notificationModes'
 import { parseTimeOfDay } from '../helpers/digitalWellbeing'
 import {
   AndroidSubscriptionRefreshIncompleteError,
@@ -286,7 +287,9 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
     configuredUploadNotifications = fingerprint
     try {
       await configureUploadNotifications(configuration)
-      if (configuration.enabled && isCapacitor && await requestAndroidSubscriptionRefreshNotificationPermission()) {
+      // In-app only shows them without the permission.
+      if (configuration.enabled && isCapacitor && showsSystemNotifications(configuration.mode) &&
+        await requestAndroidSubscriptionRefreshNotificationPermission()) {
         showAndroidSubscriptionRefreshNotificationWarning()
       }
     } catch (error) {
@@ -1020,6 +1023,8 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
     const newErrors = []
     let feedType
     let importedChannels = 0
+    // A rate limit can fail every queued result, which would flood the log
+    const skipped = { count: 0, firstError: null }
     try {
       while (true) {
         if (isPageGestureActive.value) await waitForPageGestures()
@@ -1046,11 +1051,15 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
           // Results can take a while to apply, for example when Shorts need their dates
           // looked up, and their entries show up meanwhile like those of a refresh.
           store.commit('setSubscriptionFeedImportTab', result.feedType)
-          await processAndroidSubscriptionRefreshChannelResult(
+          const skipError = await processAndroidSubscriptionRefreshChannelResult(
             result,
             reconcileAndroidSubscriptionRefreshChannelResult,
             acknowledgeAndroidSubscriptionRefreshResult
           )
+          if (skipError !== null) {
+            skipped.firstError ??= { result, error: skipError }
+            skipped.count++
+          }
           continue
         } else if (result.kind === 'channelFailure') {
           if (importSubscriptionChannelFailure(result)) {
@@ -1081,6 +1090,10 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
     } catch (error) {
       console.error('Failed to reconcile closed-app subscription refresh data', error)
     } finally {
+      if (skipped.firstError !== null) {
+        const { result, error } = skipped.firstError
+        console.warn(`Skipped ${skipped.count} closed-app results that could not be completed, starting with ${result.feedType} of ${result.channelId}`, error)
+      }
       if (store.getters.getSubscriptionFeedImportTab !== null) store.commit('setSubscriptionFeedImportTab', null)
       notifyNewSubscriptionChannelErrors(newErrors, t)
     }
@@ -1184,7 +1197,7 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
       // Yattee Shorts are dated through the server like in foreground refreshes, not by YouTube
       entries = store.getters.getBackendPreference === 'yattee' && !result.payload?.backgroundFormat?.startsWith('local')
         ? await fillYatteeShortDates(entries, previousCache?.[config.entriesKey], invidiousGetVideoInformation)
-        : await enrichSubscriptionShortDates(entries, result.channelId).catch(error => {
+        : await enrichSubscriptionShortDates(entries, result.channelId, result.payload?.backgroundFormat === 'localPlaylist').catch(error => {
             throw new AndroidSubscriptionRefreshIncompleteError(error)
           })
     }

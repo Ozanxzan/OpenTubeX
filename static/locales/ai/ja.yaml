@@ -161,6 +161,9 @@ Stats:
   Hours: '{hours}時間'
   Hours and minutes: '{hours}時間{minutes}分'
 Home Page:
+  Show in full on the overview: '概要にすべて表示'
+  Show in full on the overview description: '1 行ではなくフィード全体をここに表示し、専用のタブは表示しません。'
+  Show in full on the overview only section description: 'ホームにはこのセクションしかないため、常にフィード全体を表示します。'
   Overview: 概要
   Keep disabled and hide this section: "無効のままこのセクションを非表示にする"
   Familiar description: "すでに気に入っているチャンネルの未視聴の動画を優先します。"
@@ -195,7 +198,6 @@ Home Page:
   Matches interest: "{topic} への興味に一致"
   Related discovery privacy: "関連動画を見つけるため、動画IDも送信されます。"
   Home: ホーム
-  Description: 前回の続きから再開し、最近のアクティビティを確認できます。
   Customize: ホームをカスタマイズ
   Done: 完了
   Customize description: 表示するセクションを選び、好きな順序に並べ替えます。
@@ -224,11 +226,10 @@ Subscriptions:
   Channel Errors:
     Summary: "{count} 件のチャンネルを更新できませんでした。"
     Toast: "一部の登録チャンネルを更新できませんでした。クリックして表示します。"
-    Retry Channel: "{channel} を再試行"
     Retry All: "すべて再試行"
     Show All: "すべて表示"
     Show Fewer: "表示を減らす"
-    Hide Channel: "{channel} のエラーを非表示"
+    Hide Errors: "エラーを非表示"
     Channel Hidden: "{channel} のエラーを非表示にしました。チャンネルの登録設定で再表示できます。クリックすると元に戻します。"
   Cache Load Error: 保存済みの登録チャンネルのフィードを読み込めませんでした。
   '{channel} is live': "{channel}がライブ配信中"
@@ -295,6 +296,7 @@ Subscriptions:
     YouTube Channels Skipped: YouTube チャンネルはスキップされました。登録するには、「データとストレージ」でファイルをインポートしてください。
     Feeds Exported: RSS フィードをエクスポートしました。
     Search Feeds: フィードを検索
+    Search Or Paste Feed: 検索するか、フィードのアドレスを貼り付け
     No Matching Feeds: 検索に一致するフィードはありません。
     Feed Count: '{count} 件のフィード'
     Selected Count: '{count} 件を選択中'
@@ -326,7 +328,7 @@ Subscriptions:
     Platform: プラットフォーム
     All Platforms: すべてのプラットフォーム
     Followed Channels: 他のプラットフォームでフォロー中のチャンネル
-    Description: Twitch、SoundCloud、PeerTube、Rumble、Odysee、Dailymotion、media.ccc.de のチャンネルをフォローすると、その投稿が登録チャンネルの「プラットフォーム」タブに表示されます。チャンネルは検索で見つけるか、ページのアドレスで追加できます。メディアは yt-dlp で再生されます。
+    Description: Twitch、SoundCloud、PeerTube、Rumble、Odysee、Dailymotion、Bilibili、media.ccc.de のチャンネルをフォローすると、その投稿が登録チャンネルの「プラットフォーム」タブに表示されます。チャンネルは検索で見つけるか、ページのアドレスで追加できます。メディアは yt-dlp で再生されます。
     Platform Description: '{platform} のチャンネルをフォローすると、その投稿が登録チャンネルの「プラットフォーム」タブに表示されます。チャンネルは検索で見つけるか、ページのアドレスで追加できます。メディアは yt-dlp で再生されます。'
     Add Channel: チャンネルを追加
     Search Or Paste Channel: 検索するか、チャンネルのアドレスを貼り付け
@@ -382,6 +384,7 @@ User Playlists:
   Repair Description: プレイリストをインポートした後、欠けている動画情報を復元します。プレイリストの順序は変わりません。
   Remove Unavailable Videos: "利用できない動画を削除する"
   Remove Unavailable Videos Confirmation: "利用できない動画を削除しますか？ 見つかった数: {count}。確認できなかった数: {uncertain}。確認できなかった動画は保持されます。"
+  No Unavailable Videos Found With Unchecked Videos: "利用できない動画は見つかりませんでした。確認できなかった数: {uncertain}。"
   Add Missing Videos: "コピー元の再生リストから不足している動画を追加"
   Source Playlist: "コピー元の再生リスト"
   Save Playlist: "再生リストを保存"
@@ -697,6 +700,7 @@ Settings:
       After current tab in opened order: 現在のタブの後ろに開いた順で配置
     Tab Close Focus:
       Last active tab: "最後にアクティブだったタブ"
+      Last active tab Description: '1 つのページから開いたタブを順に見ていくと、タブを閉じるたびにその中の次のタブが表示され、最後のタブを閉じると元のページに戻ります。'
       Next tab in tab order: "タブの並び順で次のタブ"
       Previous tab in tab order: "タブの並び順で前のタブ"
       Tab Close Focus: アクティブなタブを閉じた後
@@ -737,6 +741,12 @@ Settings:
       Language Models: "ダウンロード済みの言語モデル"
       No Language Models: "まだありません"
       Delete Language Model: "{source}→{target}の言語モデルを削除"
+      Download Language: "言語をダウンロード"
+      Download Language Description: "言語と英語の間のモデルをダウンロードし、後で翻訳するときにダウンロードが不要になります。他の 2 言語間の翻訳は英語を経由します。"
+      Downloading Language: "{language}をダウンロード中"
+      Keep Language Model Loaded: "{source}→{target}の言語モデルを読み込んだままにする"
+      Keep Loaded Description: "ピン留めしたモデルはアプリの起動時に読み込まれ、メモリに残るため、翻訳がすぐに始まります。"
+      Language Download Failed: "{language}の言語モデルをダウンロードできませんでした"
     Avoid translation:
       Avoid translation: 動画の原文を優先
       Disabled: 無効
@@ -794,6 +804,7 @@ Settings:
     Notifications:
       Notifications: 通知
       System and In-App: システムとアプリ内
+      In-App Only: アプリ内のみ
       System Only: システムのみ
       Off: オフ
     Auto Load Next Page:
@@ -1530,6 +1541,8 @@ Settings:
     Clear Channel Index: 保存済みチャンネルを消去
     Clear Channel Index Confirmation: 保存済みチャンネルを消去しますか？
     Channel Index Effect: チャンネルページはオフラインで開けなくなり、再び保存されるまでコマンドパレットで登録チャンネルの動画が見つからなくなります。登録チャンネルは変更されません。
+    Comment Pins: 固定したコメント
+    Comment Pins Description: 動画や投稿で固定したコメント。
   Subscription Settings:
     Advanced: 詳細設定
     Pin Header While Scrolling: "スクロール中にページのヘッダーを固定"
@@ -1952,6 +1965,8 @@ Settings:
     Continue in Browser: 'ブラウザーで続行してください。完了すると OpenTubeX が再開します。'
     Connected with Single Sign-On: 'シングルサインオンで接続済み'
     Delete Single Sign-On Account Hint: 'ブラウザーが開き、ログインプロバイダーで削除を確認できます。'
+    Syncing search history: 検索履歴を同期しています…
+    Syncing pinned comments: 固定したコメントを同期しています…
   Proxy Settings:
     IP Block Recovery Script Path: IPブロック復旧スクリプト
     Running IP block recovery script: IPブロック復旧スクリプトを実行中
@@ -1960,6 +1975,7 @@ Settings:
     Reloading video after IP block recovery: IPブロックの復旧後に動画を再読み込み中
     IP block recovery script finished, reloading video: IPブロック復旧スクリプトが完了しました。動画を再読み込み中
     Failed to select IP block recovery script: IPブロック復旧スクリプトを選択できませんでした
+    Proxy May Be Blocked: "サイトがプロキシをブロックしている可能性があります。別のプロキシサーバーを試すか、プロキシをオフにしてください。"
   SponsorBlock Settings:
     Enable SponsorBlock Submission: SponsorBlockへの送信を有効化
     SponsorBlock Private User ID (optional): 非公開ユーザーID（任意）
@@ -2019,7 +2035,7 @@ Settings:
   AiSList Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "手抜きの AI 動画を投稿するチャンネルを非表示"
-    Hide AI Slop Channels Tooltip: コミュニティが管理する AiSList のブロックリスト (aisloplist.com) に掲載されているチャンネルを検索結果、急上昇、おすすめから非表示にし、警告リストに掲載されているチャンネルの動画にラベルを付けます。登録チャンネルには影響しません。リストは 1 日 1 回 GitHub からダウンロードされ、内部 API で読み込まれた結果にのみ適用されます。
+    Hide AI Slop Channels Tooltip: コミュニティが管理する AiSList のブロックリスト (aisloplist.com) に掲載されているチャンネルを検索結果、急上昇、おすすめから非表示にし、警告リストに掲載されているチャンネルの動画にラベルを付けます。登録チャンネルには影響しません。リストは 1 日 1 回 GitHub からダウンロードされます。
     Downloading: リストをダウンロードしています…
     Failed to Download: リストをダウンロードできませんでした
     Loaded Status: "ブロック済みチャンネル: {blocked} · 警告対象チャンネル: {warned} · 更新日時: {date}"
@@ -2953,7 +2969,7 @@ Tooltips:
     Remember Tab Navigation History: 各タブの「戻る」と「進む」の履歴を保存し、OpenTubeXの再起動時に復元します。
     Yattee Server: OpenTubeX が動画、チャンネル、再生リスト、検索結果を読み込む yattee-server インスタンスです。ユーザー名とパスワードはこのデバイスにのみ保存されます。
     Proxy Videos Through Yattee Server: 動画と音声のストリームをサーバー経由で中継します。YouTube はリクエスト元のアドレスにのみストリームを提供するため、サーバーとインターネット接続を共有している場合を除き、オンのままにしてください。サムネイルは常に YouTube から直接読み込まれます。
-    Notifications: ライブ配信、新しいアップロード、自動ダウンロードを OpenTubeX がどのように通知するかを選択します。「システムとアプリ内」では、OpenTubeX を使用中はアプリ内に、それ以外はシステム通知として表示され、ベルに保存されます。「オフ」では通知の設定項目も非表示になります。
+    Notifications: ライブ配信、新しいアップロード、自動ダウンロードを OpenTubeX がどのように通知するかを選択します。「システムとアプリ内」では、OpenTubeX を使用中はアプリ内に、それ以外はシステム通知として表示され、ベルに保存されます。「アプリ内のみ」では、通知は OpenTubeX 内にのみ表示され、見逃した通知はベルに保存されます。「オフ」では通知の設定項目も非表示になります。
     Ignore System Haptics Setting: Android の設定でタッチ操作時のフィードバックがオフでも、長押しやジェスチャーで振動します。
     Share Menu Playlist: システムの共有メニューの再生リスト項目は、動画をこの再生リストに保存します。
     Content Language: "YouTube が翻訳済みのタイトルと説明、日付、回数に使用する言語です。ローカル API のみ。"
@@ -3044,7 +3060,7 @@ Tooltips:
     Show Scheduled Live Streams / Premieres First: 予定されているライブ配信とプレミア公開を登録チャンネルのフィード上部に表示します。無効にすると、開始するまで告知時の位置に表示されます。無効にした後、一度フィードを更新すると、既存の予定項目の告知日を取得できます。
     Auto Refresh Interval: "アプリの起動中にOpenTubeXが登録チャンネルのフィードを自動更新する間隔です。 Android では、0 以外の間隔を選ぶと、アプリを閉じている間もフィードが更新されます。"
     Refresh Subscriptions While App Is Closed: "バックグラウンドでフィードを更新します。デスクトップでは終了するまで OpenTubeX がシステムトレイに常駐し、Android では実行時刻をシステムが決めます。"
-    Notify About New Uploads: 登録設定で通知をオンにしたチャンネルについて、このデバイスにシステム通知を表示します。OpenTubeXは登録チャンネルの更新時に新着コンテンツを確認するため、自動更新の間隔を選択してください。アプリを閉じている間も通知を受け取るには、アプリを閉じている間の更新も有効にしてください。
+    Notify About New Uploads: 登録設定で通知をオンにしたチャンネルについて、このデバイスに通知を表示します。OpenTubeXは登録チャンネルの更新時に新着コンテンツを確認するため、自動更新の間隔を選択してください。アプリを閉じている間も通知を受け取るには、アプリを閉じている間の更新も有効にしてください。
     RSS Feeds Auto Refresh Interval: アプリを開いている間に OpenTubeX が RSS フィードを自動更新する間隔です。
     Faster Subscription Refresh: "最初に各チャンネルの RSS フィードを確認し、新しいアップロードがあるチャンネルの動画、ショート、ライブ配信だけを読み込みます。自動更新では、過去 10 分以内に読み込んだチャンネルもスキップします。新しいアップロードがないチャンネルでは、再生回数、削除された動画、変更されたタイトルが数時間ごとにしか更新されず、RSS フィードが遅れている場合は新しいアップロードの表示が遅れることがあります。Invidious API では利用できません。"
     Show Collaborations From Other Channels: "登録チャンネルが、アップロードした別のチャンネルと一緒に制作した動画も表示します。YouTube はこれらをチャンネルのホームタブにしか表示しないため、動画を更新しても確認するのは最大でいくつかのチャンネルだけです。新しいコラボが表示されるまで 1 日以上かかることがあります。そこに表示される最新のコラボだけが見つかり、一部のチャンネルは何も表示せず、公開日はおおよそです。Invidious API では利用できません。"
@@ -3238,6 +3254,11 @@ Downloads:
   Subtitle Format: 字幕形式
   Subtitle Languages: 字幕言語
   Subtitle Languages Help: 'コンマ区切りのyt-dlp言語セレクター。例: en.*,de.*'
+  No Subtitles Available: 利用できる字幕はありません
+  Audio Track:
+    Original: '{language}（オリジナル）'
+    Dubbed: '{language}（吹き替え）'
+    Descriptive: '{language}（音声解説）'
   Embed Cover Art: サムネイルをカバーアートとして埋め込む
   Embed Metadata: タイトル、作成者、説明、チャプターを埋め込む
   Additional yt-dlp Arguments: 追加のyt-dlp引数
@@ -3560,6 +3581,17 @@ Yattee Server:
 Yattee Fallback Warning: このリクエストは設定した Yattee サーバーを経由せず、YouTube に直接接続するため、IP アドレスが公開されます。
 Update With Package Manager: '{packageManager} で更新:'
 Update Command Copied: '更新コマンドをコピーしました'
+App Update:
+  Update: アップデート
+  Downloading: アップデートをダウンロード中… {percent}%
+  Installing: アップデートをインストール中です。Android がインストールする間、OpenTubeX は終了します。
+  Updated By App: '{app} が OpenTubeX を最新の状態に保ちます。'
+  Open App: '{app} を開く'
+  Permission Denied: アップデートをインストールするには、OpenTubeX に提供元不明のアプリのインストールを許可してください。
+  Not Enough Storage: アップデートをダウンロードするための空き容量が足りません。
+  Download Failed: アップデートをダウンロードできませんでした。
+  Verification Failed: ダウンロードしたアップデートは検証に失敗したため、インストールされませんでした。
+  Install Failed: 'Android はアップデートをインストールできませんでした: {error}'
 Intel Build on Apple Silicon: 'Apple シリコン搭載の Mac で Intel 版を使用しているため、アプリの動作が遅くなっています。代わりに Apple シリコン版をインストールしてください。'
 Download for Apple Silicon: 'Apple シリコン版をダウンロード'
 x64 Build on Windows on Arm: 'Arm プロセッサ搭載の Windows PC で x64 版を使用しているため、アプリの動作が遅くなっています。代わりに Arm64 版をインストールしてください。'
@@ -3681,6 +3713,7 @@ Text Translation:
   Translating, please wait: 翻訳中です。しばらくお待ちください
   Translation failed: 翻訳に失敗しました
   Downloading Language Model: "{source}→{target}の言語モデル（{size}）を {host} からダウンロード中"
+  Downloading Language Models: "{language}の言語モデル（{size}）を {host} からダウンロード中"
   Language Not Available On Device: "{language}はこのデバイスでは翻訳できません"
   Unknown Language: "このテキストの言語は不明です"
   Already In Language: "このメッセージはすでに{language}です"

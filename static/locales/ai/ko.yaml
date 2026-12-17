@@ -176,6 +176,9 @@ Stats:
   Hours: '{hours}시간'
   Hours and minutes: '{hours}시간 {minutes}분'
 Home Page:
+  Show in full on the overview: '개요에 전체 표시'
+  Show in full on the overview description: '한 줄 대신 전체 피드를 여기에 표시하며, 별도의 탭은 없습니다.'
+  Show in full on the overview only section description: '홈에 이 섹션만 표시되므로 항상 전체 피드를 표시합니다.'
   Overview: 개요
   Keep disabled and hide this section: "비활성화 상태를 유지하고 이 섹션 숨기기"
   Familiar description: "이미 좋아하는 채널의 아직 보지 않은 동영상을 우선합니다."
@@ -210,7 +213,6 @@ Home Page:
   Matches interest: "{topic}에 대한 관심과 일치"
   Related discovery privacy: "관련 동영상을 찾기 위해 동영상 ID도 전송됩니다."
   Home: 홈
-  Description: 중단한 부분부터 이어서 보고 최근 활동을 확인하세요.
   Customize: 홈 맞춤 설정
   Done: 완료
   Customize description: 표시할 섹션을 선택하고 원하는 순서로 정렬하세요.
@@ -239,11 +241,10 @@ Subscriptions:
   Channel Errors:
     Summary: "채널 {count}개를 새로고침할 수 없습니다."
     Toast: "일부 구독 채널을 새로고침할 수 없습니다. 클릭하여 확인하세요."
-    Retry Channel: "{channel} 다시 시도"
     Retry All: "모두 다시 시도"
     Show All: "모두 보기"
     Show Fewer: "간략히 보기"
-    Hide Channel: "{channel}의 오류 숨기기"
+    Hide Errors: "오류 숨기기"
     Channel Hidden: "{channel}의 오류를 숨겼습니다. 채널의 구독 설정에서 다시 표시할 수 있습니다. 클릭하여 실행 취소하세요."
   Cache Load Error: 저장된 구독 피드를 불러올 수 없습니다.
   '{channel} is live': "{channel}에서 라이브 방송 중"
@@ -312,6 +313,7 @@ Subscriptions:
     YouTube Channels Skipped: YouTube 채널은 건너뛰었습니다. 구독하려면 '데이터 및 저장 공간'에서 파일을 가져오세요.
     Feeds Exported: RSS 피드를 내보냈습니다.
     Search Feeds: 피드 검색
+    Search Or Paste Feed: 검색하거나 피드 주소 붙여넣기
     No Matching Feeds: 검색과 일치하는 피드가 없습니다.
     Feed Count: 피드 {count}개
     Selected Count: '{count}개 선택됨'
@@ -343,7 +345,7 @@ Subscriptions:
     Platform: 플랫폼
     All Platforms: 모든 플랫폼
     Followed Channels: 다른 플랫폼에서 팔로우한 채널
-    Description: Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, media.ccc.de의 채널을 팔로우하면 구독의 플랫폼 탭에서 업로드를 볼 수 있습니다. 검색으로 채널을 찾거나 채널 페이지 주소로 추가하세요. 미디어는 yt-dlp로 재생됩니다.
+    Description: Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, Bilibili, media.ccc.de의 채널을 팔로우하면 구독의 플랫폼 탭에서 업로드를 볼 수 있습니다. 검색으로 채널을 찾거나 채널 페이지 주소로 추가하세요. 미디어는 yt-dlp로 재생됩니다.
     Platform Description: '{platform}의 채널을 팔로우하면 구독의 플랫폼 탭에서 업로드를 볼 수 있습니다. 검색으로 채널을 찾거나 채널 페이지 주소로 추가하세요. 미디어는 yt-dlp로 재생됩니다.'
     Add Channel: 채널 추가
     Search Or Paste Channel: 검색하거나 채널 주소 붙여넣기
@@ -400,6 +402,7 @@ User Playlists:
   Repair Description: 재생목록을 가져온 후 누락된 동영상 정보를 복원합니다. 재생목록 순서는 변경되지 않습니다.
   Remove Unavailable Videos: "사용할 수 없는 동영상 삭제"
   Remove Unavailable Videos Confirmation: "사용할 수 없는 동영상을 삭제하시겠습니까? 발견: {count}. 확인할 수 없음: {uncertain}. 확인하지 않은 동영상은 보관됩니다."
+  No Unavailable Videos Found With Unchecked Videos: "사용할 수 없는 동영상이 없습니다. 확인할 수 없음: {uncertain}."
   Add Missing Videos: "원본 재생목록에서 누락된 동영상 추가"
   Source Playlist: "원본 재생목록"
   Save Playlist: "재생목록 저장"
@@ -796,6 +799,7 @@ Settings:
       After current tab in opened order: 현재 탭 뒤, 연 순서대로
     Tab Close Focus:
       Last active tab: "마지막 활성 탭"
+      Last active tab Description: '한 페이지에서 연 탭들을 차례로 볼 때 하나를 닫으면 그중 다음 탭이 표시되고, 마지막 탭을 닫으면 그 페이지로 돌아갑니다.'
       Next tab in tab order: "탭 순서상 다음 탭"
       Previous tab in tab order: "탭 순서상 이전 탭"
       Tab Close Focus: 활성 탭을 닫은 후
@@ -836,6 +840,12 @@ Settings:
       Language Models: "다운로드한 언어 모델"
       No Language Models: "아직 없음"
       Delete Language Model: "{source}→{target} 언어 모델 삭제"
+      Download Language: "언어 다운로드"
+      Download Language Description: "언어와 영어 사이의 모델을 다운로드하여 나중에 번역할 때 다운로드가 필요 없게 합니다. 다른 두 언어 사이의 번역은 영어를 거칩니다."
+      Downloading Language: "{language} 다운로드 중"
+      Keep Language Model Loaded: "{source}→{target} 언어 모델을 로드된 상태로 유지"
+      Keep Loaded Description: "고정한 모델은 앱이 시작될 때 로드되어 메모리에 남아 있으므로 번역이 바로 시작됩니다."
+      Language Download Failed: "{language} 언어 모델을 다운로드할 수 없습니다"
     Avoid translation:
       Avoid translation: 번역되지 않은 동영상 텍스트 우선 사용
       Disabled: 사용 안 함
@@ -896,6 +906,7 @@ Settings:
     Notifications:
       Notifications: 알림
       System and In-App: 시스템 및 앱 내
+      In-App Only: 앱 내만
       System Only: 시스템만
       Off: 끔
     Auto Load Comments:
@@ -1725,6 +1736,8 @@ Settings:
     Clear Channel Index: 저장된 채널 지우기
     Clear Channel Index Confirmation: 저장된 채널을 지우시겠습니까?
     Channel Index Effect: 채널 페이지를 더 이상 오프라인으로 열 수 없으며, 다시 저장될 때까지 명령 팔레트에서 구독 채널의 동영상을 찾을 수 없습니다. 구독은 변경되지 않습니다.
+    Comment Pins: 고정한 댓글
+    Comment Pins Description: 동영상과 게시물에서 고정한 댓글입니다.
   Subscription Settings:
     Advanced: 고급
     Pin Header While Scrolling: "스크롤할 때 페이지 헤더 고정"
@@ -2194,6 +2207,8 @@ Settings:
     Continue in Browser: '브라우저에서 계속하세요. 완료되면 OpenTubeX가 이어서 진행합니다.'
     Connected with Single Sign-On: '통합 인증으로 연결됨'
     Delete Single Sign-On Account Hint: '브라우저가 열리면 로그인 제공자에서 삭제를 확인할 수 있습니다.'
+    Syncing search history: 검색 기록 동기화 중…
+    Syncing pinned comments: 고정한 댓글 동기화 중…
   Proxy Settings:
     Proxy Warning: OpenTubeX에는 내장 프록시가 없지만 기기에서 실행 중인 Tor나 일부 VPN에서 제공하는 SOCKS5 프록시 같은 외부 프록시에 연결할 수 있습니다. 활성화한 경우 프록시 또는 Tor를 올바르게 설정해야 합니다. 그렇지 않으면 OpenTubeX에서 데이터를 가져올 수 없습니다.
     Proxy Username: 프록시 사용자 이름
@@ -2205,6 +2220,7 @@ Settings:
     Reloading video after IP block recovery: IP 차단 복구 후 동영상 다시 불러오는 중
     IP block recovery script finished, reloading video: IP 차단 복구 스크립트 완료, 동영상 다시 불러오는 중
     Failed to select IP block recovery script: IP 차단 복구 스크립트를 선택하지 못했습니다
+    Proxy May Be Blocked: "사이트에서 프록시를 차단하고 있을 수 있습니다. 다른 프록시 서버를 사용하거나 프록시를 끄세요."
   SponsorBlock Settings:
     Excluded Channels:
       Excluded Channels: "제외된 채널"
@@ -2276,7 +2292,7 @@ Settings:
   AiSList Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "성의 없는 AI 동영상을 올리는 채널 숨기기"
-    Hide AI Slop Channels Tooltip: 커뮤니티에서 관리하는 AiSList 차단 목록(aisloplist.com)에 있는 채널을 검색 결과, 트렌딩, 추천에서 숨기고, 경고 목록에 있는 채널의 동영상에 라벨을 표시합니다. 구독에는 영향을 주지 않습니다. 목록은 하루에 한 번 GitHub에서 다운로드되며 로컬 API로 불러온 결과에만 적용됩니다.
+    Hide AI Slop Channels Tooltip: 커뮤니티에서 관리하는 AiSList 차단 목록(aisloplist.com)에 있는 채널을 검색 결과, 트렌딩, 추천에서 숨기고, 경고 목록에 있는 채널의 동영상에 라벨을 표시합니다. 구독에는 영향을 주지 않습니다. 목록은 하루에 한 번 GitHub에서 다운로드됩니다.
     Downloading: 목록 다운로드 중…
     Failed to Download: 목록을 다운로드할 수 없습니다
     Loaded Status: "차단된 채널: {blocked} · 표시된 채널: {warned} · 업데이트: {date}"
@@ -3341,7 +3357,7 @@ Tooltips:
     Remember Tab Navigation History: 각 탭의 뒤로 및 앞으로 탐색 기록을 저장하고 OpenTubeX를 다시 시작할 때 복원합니다.
     Yattee Server: OpenTubeX가 동영상, 채널, 재생 목록, 검색 결과를 불러오는 yattee-server 인스턴스입니다. 사용자 이름과 비밀번호는 이 기기에만 저장됩니다.
     Proxy Videos Through Yattee Server: 동영상 및 오디오 스트림을 서버를 통해 중계합니다. YouTube는 스트림을 요청한 주소에만 제공하므로, 서버가 사용자의 인터넷 연결을 공유하는 경우가 아니면 켜 두세요. 썸네일은 항상 YouTube에서 직접 불러옵니다.
-    Notifications: OpenTubeX가 실시간 스트리밍, 새 업로드, 자동 다운로드를 알리는 방식을 선택합니다. 시스템 및 앱 내를 선택하면 OpenTubeX를 사용하는 동안에는 앱 안에, 그 외에는 시스템 알림으로 표시되고 벨에 보관됩니다. 끔을 선택하면 알림 옵션도 숨겨집니다.
+    Notifications: OpenTubeX가 실시간 스트리밍, 새 업로드, 자동 다운로드를 알리는 방식을 선택합니다. 시스템 및 앱 내를 선택하면 OpenTubeX를 사용하는 동안에는 앱 안에, 그 외에는 시스템 알림으로 표시되고 벨에 보관됩니다. 앱 내만을 선택하면 알림이 OpenTubeX 안에만 표시되고, 놓친 알림은 벨에 보관됩니다. 끔을 선택하면 알림 옵션도 숨겨집니다.
     Ignore System Haptics Setting: Android 설정에서 터치 피드백이 꺼져 있어도 길게 누르기와 제스처에 진동합니다.
     Share Menu Playlist: 시스템 공유 메뉴의 재생목록 항목은 동영상을 이 재생목록에 저장합니다.
     Content Language: "YouTube가 번역된 제목과 설명, 날짜 및 수치에 사용하는 언어입니다. 로컬 API 전용입니다."
@@ -3437,7 +3453,7 @@ Tooltips:
     Show Scheduled Live Streams / Premieres First: 예정된 실시간 스트림과 최초 공개를 구독 피드 맨 위에 유지합니다. 비활성화하면 시작될 때까지 공지된 위치에 유지됩니다. 비활성화한 후 구독 피드를 한 번 새로 고쳐 기존 예정 항목의 공지 날짜를 가져오세요.
     Auto Refresh Interval: "앱이 열려 있는 동안 OpenTubeX에서 구독 피드를 자동으로 새로 고칠 간격입니다. Android에서는 0이 아닌 간격을 선택하면 앱이 닫혀 있을 때도 피드를 새로 고칩니다."
     Refresh Subscriptions While App Is Closed: "백그라운드에서 피드를 새로고침합니다. 데스크톱에서는 종료할 때까지 OpenTubeX가 시스템 트레이에 남고, Android에서는 시스템이 시점을 결정합니다."
-    Notify About New Uploads: 구독 설정에서 알림을 켠 채널에 대해 이 기기에 시스템 알림을 표시합니다. OpenTubeX는 구독을 새로 고칠 때 새 콘텐츠를 확인하므로 자동 새로 고침 간격을 선택하세요. 앱이 닫혀 있을 때도 알림을 받으려면 앱이 닫혀 있을 때 새로 고침도 사용하도록 설정하세요.
+    Notify About New Uploads: 구독 설정에서 알림을 켠 채널에 대해 이 기기에 알림을 표시합니다. OpenTubeX는 구독을 새로 고칠 때 새 콘텐츠를 확인하므로 자동 새로 고침 간격을 선택하세요. 앱이 닫혀 있을 때도 알림을 받으려면 앱이 닫혀 있을 때 새로 고침도 사용하도록 설정하세요.
     RSS Feeds Auto Refresh Interval: 앱이 열려 있는 동안 OpenTubeX가 RSS 피드를 자동으로 새로 고치는 빈도입니다.
     Faster Subscription Refresh: "먼저 각 채널의 RSS 피드를 확인하고 새 업로드가 있는 채널의 동영상, Shorts, 라이브 스트림만 불러옵니다. 자동 새로 고침은 지난 10분 이내에 불러온 채널도 건너뜁니다. 새 업로드가 없는 채널은 조회수, 삭제된 동영상, 변경된 제목이 몇 시간마다만 업데이트되며, RSS 피드가 늦어지면 새 업로드가 늦게 표시될 수 있습니다. Invidious API에서는 사용할 수 없습니다."
     Show Collaborations From Other Channels: "구독한 채널이 해당 동영상을 업로드한 다른 채널과 함께 만든 동영상도 표시합니다. YouTube는 이러한 동영상을 채널의 홈 탭에만 표시하므로 동영상을 새로고침할 때 최대 몇 개 채널만 확인하며, 새 콜라보가 표시되기까지 하루 이상 걸릴 수 있습니다. 그곳에 표시되는 최신 콜라보만 찾을 수 있고, 일부 채널은 아무것도 표시하지 않으며, 게시 날짜는 대략적입니다. Invidious API에서는 사용할 수 없습니다."
@@ -3704,6 +3720,11 @@ Downloads:
   Subtitle Format: 자막 형식
   Subtitle Languages: 자막 언어
   Subtitle Languages Help: '쉼표로 구분한 yt-dlp 언어 선택자. 예: en.*,de.*'
+  No Subtitles Available: 사용 가능한 자막 없음
+  Audio Track:
+    Original: '{language} (원본)'
+    Dubbed: '{language} (더빙)'
+    Descriptive: '{language} (화면 해설)'
   Embed Cover Art: 썸네일을 표지 이미지로 삽입
   Embed Metadata: 제목, 작성자, 설명 및 챕터 삽입
   Additional yt-dlp Arguments: 추가 yt-dlp 인수
@@ -4017,6 +4038,17 @@ Yattee Server:
 Yattee Fallback Warning: 이 요청은 설정한 Yattee 서버를 우회하여 YouTube에 직접 연결하므로 IP 주소가 노출됩니다.
 Update With Package Manager: '{packageManager}(으)로 업데이트:'
 Update Command Copied: '업데이트 명령을 복사했습니다'
+App Update:
+  Update: 업데이트
+  Downloading: 업데이트 다운로드 중… {percent}%
+  Installing: 업데이트를 설치하는 중입니다. Android가 설치하는 동안 OpenTubeX가 종료됩니다.
+  Updated By App: '{app}에서 OpenTubeX를 최신 상태로 유지합니다.'
+  Open App: '{app} 열기'
+  Permission Denied: 업데이트를 설치하려면 OpenTubeX가 출처를 알 수 없는 앱을 설치하도록 허용하세요.
+  Not Enough Storage: 업데이트를 다운로드할 저장 공간이 부족합니다.
+  Download Failed: 업데이트를 다운로드하지 못했습니다.
+  Verification Failed: 다운로드한 업데이트가 검증을 통과하지 못해 설치되지 않았습니다.
+  Install Failed: 'Android에서 업데이트를 설치하지 못했습니다: {error}'
 Intel Build on Apple Silicon: 'Apple 실리콘 Mac에서 Intel 버전을 사용 중이므로 앱이 더 느리게 실행됩니다. 대신 Apple 실리콘 버전을 설치하세요.'
 Download for Apple Silicon: 'Apple 실리콘용 다운로드'
 x64 Build on Windows on Arm: 'Arm 프로세서가 탑재된 Windows PC에서 x64 버전을 사용 중이므로 앱이 더 느리게 실행됩니다. 대신 Arm64 버전을 설치하세요.'
@@ -4138,6 +4170,7 @@ Text Translation:
   Translating, please wait: 번역 중입니다. 잠시 기다려 주세요
   Translation failed: 번역에 실패했습니다
   Downloading Language Model: "{host}에서 {source}→{target} 언어 모델({size}) 다운로드 중"
+  Downloading Language Models: "{host}에서 {language} 언어 모델({size}) 다운로드 중"
   Language Not Available On Device: "이 기기에서는 {language}을(를) 번역할 수 없습니다"
   Unknown Language: "이 텍스트의 언어를 알 수 없습니다"
   Already In Language: "이 메시지는 이미 {language}(으)로 되어 있습니다"

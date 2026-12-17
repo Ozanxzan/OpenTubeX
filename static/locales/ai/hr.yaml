@@ -161,6 +161,9 @@ Stats:
   Hours: '{hours} h'
   Hours and minutes: '{hours} h {minutes} min'
 Home Page:
+  Show in full on the overview: 'Prikaži u cijelosti u pregledu'
+  Show in full on the overview description: 'Prikazuje cijeli feed ovdje umjesto jednog reda, bez vlastite kartice.'
+  Show in full on the overview only section description: 'Početna prikazuje samo ovaj odjeljak, pa uvijek prikazuje cijeli feed.'
   Overview: Pregled
   Keep disabled and hide this section: "Ostavi isključeno i sakrij ovaj odjeljak"
   Familiar description: "Daj prednost nepogledanim videozapisima s kanala koje već voliš."
@@ -195,7 +198,6 @@ Home Page:
   Matches interest: "Odgovara vašem interesu za {topic}"
   Related discovery privacy: "Šalju se i identifikatori videozapisa radi pronalaženja povezanih videozapisa."
   Home: Početna
-  Description: Nastavite gdje ste stali i pogledajte nedavnu aktivnost.
   Customize: Prilagodi početnu
   Done: Gotovo
   Customize description: Odaberite koji će se odjeljci prikazivati i rasporedite ih željenim redoslijedom.
@@ -224,11 +226,10 @@ Subscriptions:
   Channel Errors:
     Summary: "{count} kanal nije moguće osvježiti. | {count} kanala nije moguće osvježiti. | {count} kanala nije moguće osvježiti."
     Toast: "Neke pretplaćene kanale nije moguće osvježiti. Kliknite za prikaz."
-    Retry Channel: "Pokušaj ponovno: {channel}"
     Retry All: "Pokušaj ponovno sve"
     Show All: "Prikaži sve"
     Show Fewer: "Prikaži manje"
-    Hide Channel: "Sakrij pogreške kanala {channel}"
+    Hide Errors: "Sakrij pogreške"
     Channel Hidden: "Pogreške kanala {channel} su skrivene. Možete ih ponovno prikazati u postavkama pretplate kanala. Kliknite za poništavanje."
   Cache Load Error: Spremljeni feedovi pretplata nisu se mogli učitati.
   '{channel} is live': "{channel} emitira uživo"
@@ -297,6 +298,7 @@ Subscriptions:
     YouTube Channels Skipped: YouTube kanali su preskočeni. Da biste se pretplatili na njih, uvezite datoteku u odjeljku Podaci i pohrana.
     Feeds Exported: Vaši RSS feedovi su izvezeni.
     Search Feeds: Pretraži feedove
+    Search Or Paste Feed: Pretražite ili zalijepite adresu feeda
     No Matching Feeds: Nijedan feed ne odgovara vašoj pretrazi.
     Feed Count: '{count} feed | {count} feeda | {count} feedova'
     Selected Count: '{count} odabran | {count} odabrana | {count} odabranih'
@@ -328,7 +330,7 @@ Subscriptions:
     Platform: Platforma
     All Platforms: Sve platforme
     Followed Channels: Praćeni kanali na drugim platformama
-    Description: Pratite kanale na platformama Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion i media.ccc.de kako biste vidjeli njihove objave na kartici Platforme u svojim pretplatama. Pronađite kanale pretraživanjem ili ih dodajte prema adresi njihove stranice. Njihovi se mediji reproduciraju pomoću yt-dlp.
+    Description: Pratite kanale na platformama Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, Bilibili i media.ccc.de kako biste vidjeli njihove objave na kartici Platforme u svojim pretplatama. Pronađite kanale pretraživanjem ili ih dodajte prema adresi njihove stranice. Njihovi se mediji reproduciraju pomoću yt-dlp.
     Platform Description: Pratite kanale na platformi {platform} kako biste vidjeli njihove objave na kartici Platforme u svojim pretplatama. Pronađite kanale pretraživanjem ili ih dodajte prema adresi njihove stranice. Njihovi se mediji reproduciraju pomoću yt-dlp.
     Add Channel: Dodaj kanal
     Search Or Paste Channel: Pretražite ili zalijepite adresu kanala
@@ -384,6 +386,7 @@ User Playlists:
   Repair Description: Vrati nedostajuće podatke o videozapisima nakon uvoza popisa za reprodukciju. Redoslijed u popisima ostaje isti.
   Remove Unavailable Videos: "Uklonite nedostupne videozapise"
   Remove Unavailable Videos Confirmation: "Ukloniti nedostupne videozapise? Pronađeno: {count}. Nije moguće provjeriti: {uncertain}. Neprovjereni videozapisi će se zadržati."
+  No Unavailable Videos Found With Unchecked Videos: "Nisu pronađeni nedostupni videozapisi. Nije moguće provjeriti: {uncertain}."
   Add Missing Videos: "Dodaj videozapise koji nedostaju iz izvornog popisa za reprodukciju"
   Source Playlist: "Izvorni popis za reprodukciju"
   Save Playlist: "Spremi popis za reprodukciju"
@@ -699,6 +702,7 @@ Settings:
       After current tab in opened order: Nakon trenutačne kartice, redoslijedom otvaranja
     Tab Close Focus:
       Last active tab: "Posljednja aktivna kartica"
+      Last active tab Description: 'Kada prolazite kroz kartice otvorene s jedne stranice, zatvaranje jedne prikazuje sljedeću od njih, a zatvaranje posljednje vraća vas na tu stranicu.'
       Next tab in tab order: "Sljedeća kartica u redoslijedu kartica"
       Previous tab in tab order: "Prethodna kartica u redoslijedu kartica"
       Tab Close Focus: Nakon zatvaranja aktivne kartice
@@ -739,6 +743,12 @@ Settings:
       Language Models: "Preuzeti jezični modeli"
       No Language Models: "Još nema nijednog"
       Delete Language Model: "Izbriši jezični model {source} → {target}"
+      Download Language: "Preuzmi jezik"
+      Download Language Description: "Preuzima modele između jezika i engleskog, tako da njegovo prevođenje kasnije ne zahtijeva preuzimanje. Prijevodi između dva druga jezika idu preko engleskog."
+      Downloading Language: "Preuzimanje: {language}"
+      Keep Language Model Loaded: "Zadrži jezični model {source} → {target} učitanim"
+      Keep Loaded Description: "Prikvačeni modeli učitavaju se pri pokretanju aplikacije i ostaju u memoriji, pa njihovi prijevodi počinju odmah."
+      Language Download Failed: "Nije moguće preuzeti jezične modele za: {language}"
     Avoid translation:
       Avoid translation: Daj prednost neprevedenom tekstu videozapisa
       Disabled: Onemogućeno
@@ -796,6 +806,7 @@ Settings:
     Notifications:
       Notifications: Obavijesti
       System and In-App: Sustav i u aplikaciji
+      In-App Only: Samo u aplikaciji
       System Only: Samo sustav
       Off: Isključeno
     Auto Load Next Page:
@@ -1532,6 +1543,8 @@ Settings:
     Clear Channel Index: Očisti spremljene kanale
     Clear Channel Index Confirmation: Očistiti spremljene kanale?
     Channel Index Effect: Stranice kanala više se neće moći otvoriti izvan mreže, a paleta naredbi neće pronalaziti videozapise tvojih pretplata dok se ponovno ne spreme. Tvoje se pretplate neće promijeniti.
+    Comment Pins: Prikvačeni komentari
+    Comment Pins Description: Komentari koje ste prikvačili na videozapise i objave.
   Subscription Settings:
     Advanced: Napredno
     Pin Header While Scrolling: "Prikvači zaglavlje stranice pri pomicanju"
@@ -1958,6 +1971,8 @@ Settings:
     Continue in Browser: 'Nastavite u pregledniku. OpenTubeX nastavlja kada završite.'
     Connected with Single Sign-On: 'Povezano jedinstvenom prijavom'
     Delete Single Sign-On Account Hint: 'Otvorit će se preglednik kako biste brisanje potvrdili kod svog pružatelja prijave.'
+    Syncing search history: Sinkronizacija povijesti pretraživanja…
+    Syncing pinned comments: Sinkronizacija prikvačenih komentara…
   Proxy Settings:
     IP Block Recovery Script Path: Skripta za oporavak od blokiranja IP-a
     Running IP block recovery script: Izvršavanje skripte za oporavak nakon blokiranja IP adrese
@@ -1966,6 +1981,7 @@ Settings:
     Reloading video after IP block recovery: Ponovno učitavanje videozapisa nakon oporavka od blokiranja IP adrese
     IP block recovery script finished, reloading video: Skripta za oporavak nakon blokiranja IP adrese završila je s radom, videozapis se ponovno učitava
     Failed to select IP block recovery script: Odabir skripte za oporavak nakon blokiranja IP adrese nije uspio
+    Proxy May Be Blocked: "Web-mjesto možda blokira vaš proxy. Pokušajte s drugim proxy poslužiteljem ili isključite proxy."
   SponsorBlock Settings:
     Excluded Channels:
       Excluded Channels: "Izuzeti kanali"
@@ -2030,7 +2046,7 @@ Settings:
   AiSList Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Sakrij kanale koji objavljuju nekvalitetne AI videe"
-    Hide AI Slop Channels Tooltip: Skriva kanale s popisa blokiranja AiSList koji održava zajednica (aisloplist.com) iz rezultata pretrage, trendova i preporuka te označava videozapise kanala s njegova popisa upozorenja. Pretplate nisu obuhvaćene. Popisi se preuzimaju s GitHuba jednom dnevno i primjenjuju se samo na rezultate učitane putem lokalnog sučelja.
+    Hide AI Slop Channels Tooltip: Skriva kanale s popisa blokiranja AiSList koji održava zajednica (aisloplist.com) iz rezultata pretrage, trendova i preporuka te označava videozapise kanala s njegova popisa upozorenja. Pretplate nisu obuhvaćene. Popisi se preuzimaju s GitHuba jednom dnevno.
     Downloading: Preuzimanje popisa…
     Failed to Download: Nije moguće preuzeti popise
     Loaded Status: "Blokirani kanali: {blocked} · Označeni kanali: {warned} · Ažurirano: {date}"
@@ -2987,7 +3003,7 @@ Tooltips:
     Remember Tab Navigation History: Povijest kretanja unatrag i naprijed sprema se za svaku karticu i vraća pri ponovnom pokretanju aplikacije OpenTubeX.
     Yattee Server: yattee-server instanca iz koje OpenTubeX učitava videa, kanale, zbirke i rezultate pretraživanja. Korisničko ime i lozinka spremaju se samo na ovom uređaju.
     Proxy Videos Through Yattee Server: Prosljeđuje video i audio tokove putem poslužitelja. Ostavite ovo uključeno, osim ako poslužitelj dijeli vašu internetsku vezu, jer YouTube šalje tokove samo na adresu koja ih je zatražila. Minijature se uvijek učitavaju izravno s YouTubea.
-    Notifications: Odaberi kako te OpenTubeX obavještava o prijenosima uživo, novim videozapisima i automatskim preuzimanjima. Uz Sustav i u aplikaciji obavijesti se prikazuju u OpenTubeXu dok ga koristiš, a inače kao obavijesti sustava, i zvono ih čuva. Isključeno skriva i opcije obavijesti.
+    Notifications: Odaberi kako te OpenTubeX obavještava o prijenosima uživo, novim videozapisima i automatskim preuzimanjima. Uz Sustav i u aplikaciji obavijesti se prikazuju u OpenTubeXu dok ga koristiš, a inače kao obavijesti sustava, i zvono ih čuva. Uz Samo u aplikaciji obavijesti se prikazuju samo u OpenTubeXu, a zvono čuva one koje si propustio. Isključeno skriva i opcije obavijesti.
     Ignore System Haptics Setting: Vibriraj pri dugom pritisku i gestama čak i kada je povratna informacija na dodir isključena u postavkama Androida.
     Share Menu Playlist: Stavka zbirke u izborniku dijeljenja sustava sprema videozapise u ovu zbirku.
     Content Language: "Jezik koji YouTube koristi za prevedene naslove i opise, datume i brojeve. Samo lokalni API."
@@ -3078,7 +3094,7 @@ Tooltips:
     Show Scheduled Live Streams / Premieres First: Zadržava predstojeće prijenose uživo i premijere na vrhu sažetka pretplata. Kada je isključeno, ostaju na mjestu svoje najave sve do početka. Nakon isključivanja jednom osvježite sažetak pretplata kako biste dohvatili datume najave za postojeće zakazane stavke.
     Auto Refresh Interval: "Učestalost kojom OpenTubeX automatski osvježava sažetak pretplata dok je aplikacija otvorena. Na Androidu interval koji nije nula osvježava sažetak i dok je aplikacija zatvorena."
     Refresh Subscriptions While App Is Closed: "Osvježava izvore u pozadini. Na računalu OpenTubeX ostaje u sistemskoj traci do izlaska; na Androidu sustav odlučuje kada."
-    Notify About New Uploads: Prikazuje obavijesti sustava na ovom uređaju za kanale kojima ste uključili obavijesti u njihovim postavkama pretplate. OpenTubeX provjerava novi sadržaj pri osvježavanju pretplata, stoga odaberite razmak automatskog osvježavanja. Za obavijesti dok je aplikacija zatvorena uključite i osvježavanje dok je aplikacija zatvorena.
+    Notify About New Uploads: Prikazuje obavijesti na ovom uređaju za kanale kojima ste uključili obavijesti u njihovim postavkama pretplate. OpenTubeX provjerava novi sadržaj pri osvježavanju pretplata, stoga odaberite razmak automatskog osvježavanja. Za obavijesti dok je aplikacija zatvorena uključite i osvježavanje dok je aplikacija zatvorena.
     RSS Feeds Auto Refresh Interval: Koliko često OpenTubeX automatski osvježava vaše RSS izvore dok je aplikacija otvorena.
     Faster Subscription Refresh: "Najprije provjerava RSS feed svakog kanala i učitava videozapise, Shorts i prijenose uživo samo s kanala s novim sadržajem. Automatska osvježavanja također preskaču kanale učitane u posljednjih 10 minuta. Za kanale bez novog sadržaja broj pregleda, uklonjeni videozapisi i promijenjeni naslovi ažuriraju se samo svakih nekoliko sati, a novi sadržaj može se pojaviti kasnije kad RSS feed kasni. Nije dostupno s Invidious API-jem."
     Show Collaborations From Other Channels: "Prikazuje i videozapise koje su kanali na koje ste pretplaćeni napravili zajedno s drugim kanalom koji ih je prenio. YouTube ih navodi samo na kartici Početna kanala, pa osvježavanje videozapisa provjerava najviše nekoliko kanala, a novim suradnjama može trebati dan ili više da se pojave. Pronalaze se samo najnovije suradnje prikazane ondje, neki kanali ne prikazuju nijednu, a datumi objave su približni. Nije dostupno s Invidious API-jem."
@@ -3274,6 +3290,11 @@ Downloads:
   Subtitle Format: Format titlova
   Subtitle Languages: Jezici titlova
   Subtitle Languages Help: 'Odabirnici jezika za yt-dlp odvojeni zarezima, primjerice: en.*,de.*'
+  No Subtitles Available: Nema dostupnih titlova
+  Audio Track:
+    Original: '{language} (izvornik)'
+    Dubbed: '{language} (sinkronizirano)'
+    Descriptive: '{language} (zvučni opis)'
   Embed Cover Art: Ugradi minijaturu kao omot
   Embed Metadata: Ugradi naslov, autora, opis i poglavlja
   Additional yt-dlp Arguments: Dodatni argumenti za yt-dlp
@@ -3595,6 +3616,17 @@ Yattee Server:
 Yattee Fallback Warning: Ovaj zahtjev zaobilazi postavljeni Yattee poslužitelj i povezuje se izravno s YouTubeom, otkrivajući vašu IP adresu.
 Update With Package Manager: 'Ažuriraj pomoću {packageManager}:'
 Update Command Copied: 'Naredba za ažuriranje kopirana'
+App Update:
+  Update: Ažuriraj
+  Downloading: Preuzimanje ažuriranja… {percent} %
+  Installing: Instaliranje ažuriranja. OpenTubeX se zatvara dok ga Android instalira.
+  Updated By App: '{app} održava OpenTubeX ažurnim.'
+  Open App: Otvori {app}
+  Permission Denied: Dopusti OpenTubeXu instaliranje nepoznatih aplikacija kako bi instalirao ažuriranje.
+  Not Enough Storage: Nema dovoljno slobodne pohrane za preuzimanje ažuriranja.
+  Download Failed: Ažuriranje nije moguće preuzeti.
+  Verification Failed: Preuzeto ažuriranje nije prošlo provjeru pa nije instalirano.
+  Install Failed: 'Android nije mogao instalirati ažuriranje: {error}'
 Intel Build on Apple Silicon: 'Koristite verziju za Intel na Macu s Apple siliconom, pa aplikacija radi sporije. Umjesto nje instalirajte verziju za Apple silicon.'
 Download for Apple Silicon: 'Preuzmi za Apple silicon'
 x64 Build on Windows on Arm: 'Koristite x64 verziju na Windows računalu s Arm procesorom, pa aplikacija radi sporije. Umjesto nje instalirajte Arm64 verziju.'
@@ -3716,6 +3748,7 @@ Text Translation:
   Translating, please wait: Pričekajte, prevodi se
   Translation failed: Prevođenje nije uspjelo
   Downloading Language Model: "Preuzimanje jezičnog modela {source} → {target} ({size}) s poslužitelja {host}"
+  Downloading Language Models: "Preuzimanje jezičnih modela za {language} ({size}) s poslužitelja {host}"
   Language Not Available On Device: "Tekst ({language}) ne može se prevesti na ovom uređaju"
   Unknown Language: "Jezik ovog teksta nije poznat"
   Already In Language: "Ova je poruka već na jeziku: {language}"

@@ -161,6 +161,9 @@ Stats:
   Hours: '{hours} h'
   Hours and minutes: '{hours} h {minutes} min'
 Home Page:
+  Show in full on the overview: 'Zobraziť celé v prehľade'
+  Show in full on the overview description: 'Zobrazí tu všetky odporúčania namiesto jedného riadka, bez vlastnej karty.'
+  Show in full on the overview only section description: 'Domovská stránka zobrazuje len túto sekciu, preto vždy zobrazuje všetky odporúčania.'
   Overview: Prehľad
   Keep disabled and hide this section: "Ponechať vypnuté a skryť túto sekciu"
   Familiar description: "Uprednostniť nepozreté videá z kanálov, ktoré už máte radi."
@@ -195,7 +198,6 @@ Home Page:
   Matches interest: "Zodpovedá vášmu záujmu o {topic}"
   Related discovery privacy: "Na vyhľadanie súvisiacich videí sa odosielajú aj identifikátory videí."
   Home: Domov
-  Description: Pokračujte tam, kde ste prestali, a pozrite si nedávnu aktivitu.
   Customize: Prispôsobiť domovskú stránku
   Done: Hotovo
   Customize description: Vyberte sekcie, ktoré sa majú zobrazovať, a usporiadajte ich v požadovanom poradí.
@@ -224,11 +226,10 @@ Subscriptions:
   Channel Errors:
     Summary: "1 kanál sa nepodarilo obnoviť. | {count} kanály sa nepodarilo obnoviť. | {count} kanálov sa nepodarilo obnoviť."
     Toast: "Niektoré odoberané kanály sa nepodarilo obnoviť. Kliknutím ich zobrazíte."
-    Retry Channel: "Skúsiť znova {channel}"
     Retry All: "Skúsiť znova všetky"
     Show All: "Zobraziť všetko"
     Show Fewer: "Zobraziť menej"
-    Hide Channel: "Skryť chyby kanála {channel}"
+    Hide Errors: "Skryť chyby"
     Channel Hidden: "Chyby kanála {channel} sú skryté. Znova ich môžete zobraziť v nastaveniach odberu kanála. Kliknutím akciu vrátite späť."
   Cache Load Error: Uložené kanály odberov sa nepodarilo načítať.
   '{channel} is live': "{channel} vysiela naživo"
@@ -295,6 +296,7 @@ Subscriptions:
     YouTube Channels Skipped: Kanály YouTube sa preskočili. Ak ich chcete odoberať, importujte súbor v sekcii Údaje a úložisko.
     Feeds Exported: Vaše kanály RSS sa exportovali.
     Search Feeds: Hľadať kanály
+    Search Or Paste Feed: Hľadajte alebo vložte adresu kanála RSS
     No Matching Feeds: Vášmu hľadaniu nezodpovedajú žiadne kanály.
     Feed Count: 1 kanál | {count} kanály | {count} kanálov
     Selected Count: '{count} vybraný | {count} vybrané | {count} vybraných'
@@ -326,7 +328,7 @@ Subscriptions:
     Platform: Platforma
     All Platforms: Všetky platformy
     Followed Channels: Sledované kanály na iných platformách
-    Description: Sledujte kanály na platformách Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion a media.ccc.de a ich novo nahraný obsah uvidíte na karte Platformy vo svojich odberoch. Kanály nájdete pomocou vyhľadávania alebo ich pridajte podľa adresy ich stránky. Ich médiá sa prehrávajú pomocou yt-dlp.
+    Description: Sledujte kanály na platformách Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, Bilibili a media.ccc.de a ich novo nahraný obsah uvidíte na karte Platformy vo svojich odberoch. Kanály nájdete pomocou vyhľadávania alebo ich pridajte podľa adresy ich stránky. Ich médiá sa prehrávajú pomocou yt-dlp.
     Platform Description: Sledujte kanály na platforme {platform} a ich novo nahraný obsah uvidíte na karte Platformy vo svojich odberoch. Kanály nájdete pomocou vyhľadávania alebo ich pridajte podľa adresy ich stránky. Ich médiá sa prehrávajú pomocou yt-dlp.
     Add Channel: Pridať kanál
     Search Or Paste Channel: Hľadajte alebo vložte adresu kanála
@@ -386,6 +388,7 @@ User Playlists:
   Repair Description: Obnovte chýbajúce údaje o videách po importe playlistov. Poradie v playlistoch sa nezmení.
   Remove Unavailable Videos: "Odstráňte nedostupné videá"
   Remove Unavailable Videos Confirmation: "Chcete odstrániť nedostupné videá? Nájdených: {count}. Nepodarilo sa skontrolovať: {uncertain}. Neskontrolované videá sa zachovajú."
+  No Unavailable Videos Found With Unchecked Videos: "Nenašli sa žiadne nedostupné videá. Nepodarilo sa skontrolovať: {uncertain}."
   Add Missing Videos: "Pridať chýbajúce videá zo zdrojového zoznamu videí"
   Source Playlist: "Zdrojový zoznam videí"
   Save Playlist: "Uložiť playlist"
@@ -697,6 +700,7 @@ Settings:
       After current tab in opened order: Za aktuálnou kartou v poradí otvorenia
     Tab Close Focus:
       Last active tab: "Naposledy aktívna karta"
+      Last active tab Description: 'Keď prechádzate kartami otvorenými z jednej stránky, zatvorením jednej sa zobrazí ďalšia z nich a zatvorením poslednej sa vrátite na túto stránku.'
       Next tab in tab order: "Nasledujúca karta v poradí kariet"
       Previous tab in tab order: "Predchádzajúca karta v poradí kariet"
       Tab Close Focus: Po zavretí aktívnej karty
@@ -737,6 +741,12 @@ Settings:
       Language Models: "Stiahnuté jazykové modely"
       No Language Models: "Zatiaľ žiadne"
       Delete Language Model: "Vymazať jazykový model {source} → {target}"
+      Download Language: "Stiahnuť jazyk"
+      Download Language Description: "Stiahne modely medzi jazykom a angličtinou, aby jeho neskorší preklad nevyžadoval sťahovanie. Preklady medzi dvoma inými jazykmi idú cez angličtinu."
+      Downloading Language: "Sťahuje sa: {language}"
+      Keep Language Model Loaded: "Ponechať jazykový model {source} → {target} načítaný"
+      Keep Loaded Description: "Pripnuté modely sa načítajú pri spustení aplikácie a zostanú v pamäti, takže ich preklady začnú okamžite."
+      Language Download Failed: "Jazykové modely pre jazyk {language} sa nepodarilo stiahnuť"
     Avoid translation:
       Avoid translation: Uprednostniť nepreložený text videí
       Disabled: Vypnuté
@@ -794,6 +804,7 @@ Settings:
     Notifications:
       Notifications: Upozornenia
       System and In-App: Systém a v aplikácii
+      In-App Only: Iba v aplikácii
       System Only: Iba systém
       Off: Vypnuté
     Auto Load Next Page:
@@ -1530,6 +1541,8 @@ Settings:
     Clear Channel Index: Vymazať uložené kanály
     Clear Channel Index Confirmation: Vymazať uložené kanály?
     Channel Index Effect: Stránky kanálov sa už nebudú otvárať offline a paleta príkazov nenájde videá z vašich odberov, kým nebudú znova uložené. Vaše odbery sa nezmenia.
+    Comment Pins: Pripnuté komentáre
+    Comment Pins Description: Komentáre, ktoré ste pripli k videám a príspevkom.
   Subscription Settings:
     Advanced: Rozšírené
     Pin Header While Scrolling: "Pripnúť hlavičku stránky pri posúvaní"
@@ -1952,6 +1965,8 @@ Settings:
     Continue in Browser: 'Pokračujte v prehliadači. OpenTubeX bude pokračovať, keď skončíte.'
     Connected with Single Sign-On: 'Pripojené jednotným prihlásením'
     Delete Single Sign-On Account Hint: 'Otvorí sa prehliadač, aby ste mohli odstránenie potvrdiť u svojho poskytovateľa prihlásenia.'
+    Syncing search history: Synchronizuje sa história vyhľadávania…
+    Syncing pinned comments: Synchronizujú sa pripnuté komentáre…
   Proxy Settings:
     IP Block Recovery Script Path: Skript na obnovu po blokovaní IP
     Running IP block recovery script: Spúšťa sa skript na obnovenie po zablokovaní IP adresy
@@ -1960,6 +1975,7 @@ Settings:
     Reloading video after IP block recovery: Video sa po obnovení zo zablokovania IP adresy znova načítava
     IP block recovery script finished, reloading video: Skript na obnovenie po zablokovaní IP adresy bol dokončený, video sa znova načítava
     Failed to select IP block recovery script: Skript na obnovenie po zablokovaní IP adresy sa nepodarilo vybrať
+    Proxy May Be Blocked: "Stránka možno blokuje váš proxy server. Skúste iný proxy server alebo proxy vypnite."
   SponsorBlock Settings:
     Enable SponsorBlock Submission: Zapnúť odosielanie do SponsorBlock
     SponsorBlock Private User ID (optional): Súkromné ID používateľa (voliteľné)
@@ -2019,7 +2035,7 @@ Settings:
   AiSList Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Skryť kanály, ktoré zverejňujú odfláknuté AI videá"
-    Hide AI Slop Channels Tooltip: Skryje kanály z komunitou spravovaného blokovacieho zoznamu AiSList (aisloplist.com) vo výsledkoch vyhľadávania, trendoch a odporúčaniach a označí videá z kanálov na jeho zozname upozornení. Odbery nie sú ovplyvnené. Zoznamy sa sťahujú z GitHubu raz denne a platia iba pre výsledky načítané pomocou lokálneho API.
+    Hide AI Slop Channels Tooltip: Skryje kanály z komunitou spravovaného blokovacieho zoznamu AiSList (aisloplist.com) vo výsledkoch vyhľadávania, trendoch a odporúčaniach a označí videá z kanálov na jeho zozname upozornení. Odbery nie sú ovplyvnené. Zoznamy sa sťahujú z GitHubu raz denne.
     Downloading: Sťahovanie zoznamov…
     Failed to Download: Zoznamy sa nepodarilo stiahnuť
     Loaded Status: "Blokované kanály: {blocked} · Označené kanály: {warned} · Aktualizované: {date}"
@@ -2953,7 +2969,7 @@ Tooltips:
     Remember Tab Navigation History: História prechádzania späť a dopredu sa pre každú kartu uloží a obnoví po opätovnom spustení OpenTubeX.
     Yattee Server: Inštancia yattee-server, z ktorej OpenTubeX načítava videá, kanály, playlisty a výsledky vyhľadávania. Používateľské meno a heslo sa ukladajú iba v tomto zariadení.
     Proxy Videos Through Yattee Server: Smeruje video a zvukové streamy cez server. Nechajte túto možnosť zapnutú, pokiaľ server nepoužíva rovnaké internetové pripojenie ako vy, pretože YouTube poskytuje streamy iba adrese, ktorá si ich vyžiadala. Náhľady sa vždy načítavajú priamo z YouTube.
-    Notifications: Vyberte, ako vás OpenTubeX upozorňuje na živé prenosy, nové videá a automatické sťahovania. Pri možnosti Systém a v aplikácii sa upozornenia zobrazujú v OpenTubeX, keď ho používate, inak ako systémové upozornenia, a zvonček ich uchováva. Vypnuté skryje aj možnosti upozornení.
+    Notifications: Vyberte, ako vás OpenTubeX upozorňuje na živé prenosy, nové videá a automatické sťahovania. Pri možnosti Systém a v aplikácii sa upozornenia zobrazujú v OpenTubeX, keď ho používate, inak ako systémové upozornenia, a zvonček ich uchováva. Pri možnosti Iba v aplikácii sa upozornenia zobrazujú len v OpenTubeX a zvonček uchováva tie, ktoré ste zmeškali. Vypnuté skryje aj možnosti upozornení.
     Ignore System Haptics Setting: Vibrovať pri dlhom stlačení a gestách, aj keď je v nastaveniach Androidu vypnutá odozva pri dotyku.
     Share Menu Playlist: Položka playlistu v systémovej ponuke zdieľania ukladá videá do tohto playlistu.
     Content Language: "Jazyk, ktorý YouTube používa pre preložené názvy a popisy, dátumy a počty. Len lokálne API."
@@ -3044,7 +3060,7 @@ Tooltips:
     Show Scheduled Live Streams / Premieres First: Ponechá nadchádzajúce živé prenosy a premiéry v hornej časti kanála odberov. Po vypnutí zostanú až do začiatku na pozícii podľa oznámenia. Po vypnutí raz obnovte kanál odberov, aby sa načítali dátumy oznámenia existujúcich naplánovaných položiek.
     Auto Refresh Interval: "Určuje, ako často OpenTubeX automaticky obnoví kanál odberov, kým je aplikácia otvorená. V Androide nenulový interval obnovuje kanál aj vtedy, keď je aplikácia zatvorená."
     Refresh Subscriptions While App Is Closed: "Obnovuje kanály na pozadí. Na počítači zostáva OpenTubeX v oblasti oznámení až do ukončenia; v Androide rozhoduje o čase systém."
-    Notify About New Uploads: Zobrazuje na tomto zariadení systémové oznámenia pre kanály, pri ktorých ste v nastaveniach odberu zapli oznámenia. OpenTubeX kontroluje nový obsah pri obnovení odberov, preto zvoľte interval automatického obnovenia. Ak chcete dostávať oznámenia aj pri zatvorenej aplikácii, zapnite aj obnovovanie pri zatvorenej aplikácii.
+    Notify About New Uploads: Zobrazuje na tomto zariadení oznámenia pre kanály, pri ktorých ste v nastaveniach odberu zapli oznámenia. OpenTubeX kontroluje nový obsah pri obnovení odberov, preto zvoľte interval automatického obnovenia. Ak chcete dostávať oznámenia aj pri zatvorenej aplikácii, zapnite aj obnovovanie pri zatvorenej aplikácii.
     RSS Feeds Auto Refresh Interval: Ako často OpenTubeX automaticky obnovuje vaše RSS kanály, kým je aplikácia otvorená.
     Faster Subscription Refresh: "Najprv skontroluje RSS kanál každého kanála a videá, Shorts a živé prenosy načíta len z kanálov s novými nahratými videami. Automatické obnovenia navyše preskočia kanály načítané za posledných 10 minút. Pri kanáloch bez nových videí sa počty zhliadnutí, odstránené videá a zmenené názvy aktualizujú len raz za niekoľko hodín a nové videá sa môžu zobraziť neskôr, keď RSS kanál zaostáva. Nie je k dispozícii s Invidious API."
     Show Collaborations From Other Channels: "Zobrazuje aj videá, ktoré odoberané kanály natočili spolu s iným kanálom, ktorý ich nahral. YouTube ich uvádza iba na karte Domov kanála, takže aktualizácia videí skontroluje najviac niekoľko kanálov a nové sa môžu objaviť až o deň alebo neskôr. Nájdu sa iba najnovšie spolupráce, ktoré sa tam zobrazujú, niektoré kanály žiadne nezobrazujú a ich dátumy zverejnenia sú približné. Nie je k dispozícii s rozhraním Invidious API."
@@ -3238,6 +3254,11 @@ Downloads:
   Subtitle Format: Formát titulkov
   Subtitle Languages: Jazyky titulkov
   Subtitle Languages Help: 'Selektory jazykov yt-dlp oddeľte čiarkami, napríklad: en.*,de.*'
+  No Subtitles Available: Nie sú k dispozícii žiadne titulky
+  Audio Track:
+    Original: '{language} (originál)'
+    Dubbed: '{language} (dabing)'
+    Descriptive: '{language} (zvukový opis)'
   Embed Cover Art: Vložiť miniatúru ako obal
   Embed Metadata: Vložiť názov, autora, opis a kapitoly
   Additional yt-dlp Arguments: Dodatočné argumenty yt-dlp
@@ -3560,6 +3581,17 @@ Yattee Server:
 Yattee Fallback Warning: Táto požiadavka obchádza nastavený server Yattee a pripája sa priamo k YouTube, čím odhaľuje vašu IP adresu.
 Update With Package Manager: 'Aktualizovať pomocou {packageManager}:'
 Update Command Copied: 'Príkaz na aktualizáciu bol skopírovaný'
+App Update:
+  Update: Aktualizovať
+  Downloading: Sťahuje sa aktualizácia… {percent} %
+  Installing: Inštaluje sa aktualizácia. OpenTubeX sa počas inštalácie systémom Android zavrie.
+  Updated By App: '{app} udržiava OpenTubeX aktuálny.'
+  Open App: Otvoriť {app}
+  Permission Denied: Povoľte OpenTubeX inštalovať neznáme aplikácie, aby mohol nainštalovať aktualizáciu.
+  Not Enough Storage: Na stiahnutie aktualizácie nie je dosť voľného miesta.
+  Download Failed: Aktualizáciu sa nepodarilo stiahnuť.
+  Verification Failed: Stiahnutá aktualizácia neprešla overením, preto nebola nainštalovaná.
+  Install Failed: 'Android nemohol nainštalovať aktualizáciu: {error}'
 Intel Build on Apple Silicon: 'Používate verziu pre Intel na Macu s Apple silicon, preto aplikácia beží pomalšie. Namiesto nej nainštalujte verziu pre Apple silicon.'
 Download for Apple Silicon: 'Stiahnuť pre Apple silicon'
 x64 Build on Windows on Arm: 'Používate verziu x64 na počítači s Windows a procesorom Arm, preto aplikácia beží pomalšie. Namiesto nej nainštalujte verziu Arm64.'
@@ -3681,6 +3713,7 @@ Text Translation:
   Translating, please wait: Prekladá sa, čakajte
   Translation failed: Preklad zlyhal
   Downloading Language Model: "Sťahuje sa jazykový model {source} → {target} ({size}) z {host}"
+  Downloading Language Models: "Sťahujú sa jazykové modely pre jazyk {language} ({size}) z {host}"
   Language Not Available On Device: "Text v jazyku {language} nie je možné v tomto zariadení preložiť"
   Unknown Language: "Jazyk tohto textu nie je známy"
   Already In Language: "Táto správa už je v jazyku {language}"

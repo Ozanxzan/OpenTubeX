@@ -176,12 +176,47 @@
         {{ t('Update With Package Manager', { packageManager: packageManagerUpdate.packageManager }) }}
         <code dir="ltr">{{ packageManagerUpdate.command }}</code>
       </p>
+      <p
+        v-else-if="androidUpdate?.updater"
+        class="changeLogUpdateCommand"
+      >
+        {{ t('App Update.Updated By App', { app: androidUpdate.updater.label }) }}
+      </p>
+      <div
+        v-if="androidUpdateProgress"
+        class="changeLogUpdateProgress"
+      >
+        <FtLinearProgress
+          :value="androidUpdateProgress.percent"
+          :indeterminate="androidUpdateProgress.state === 'installing'"
+          aria-labelledby="changeLogUpdateProgressText"
+        />
+        <p
+          id="changeLogUpdateProgressText"
+          aria-live="polite"
+        >
+          {{ androidUpdateProgress.state === 'installing' ? t('App Update.Installing') : t('App Update.Downloading', { percent: androidUpdateProgress.percent }) }}
+        </p>
+      </div>
       <FtFlexBox>
         <FtButton
           v-if="packageManagerUpdate"
           :label="t('Copy')"
           :icon="['fas', 'copy']"
           @click="copyPackageManagerUpdateCommand"
+        />
+        <FtButton
+          v-else-if="androidUpdate?.updater"
+          :label="t('App Update.Open App', { app: androidUpdate.updater.label })"
+          :icon="['fas', 'arrow-up-right-from-square']"
+          @click="openUpdater"
+        />
+        <!-- One button that turns into Cancel keeps its focus. -->
+        <FtButton
+          v-else-if="androidUpdate?.apk"
+          :label="androidUpdateProgress ? t('Cancel') : t('App Update.Update')"
+          :icon="androidUpdateProgress ? ['fas', 'ban'] : ['fas', 'download']"
+          @click="androidUpdateProgress ? cancelUpdate() : installUpdate()"
         />
         <FtButton
           v-else
@@ -267,6 +302,7 @@
     <WatchVideoDownloadPrompt
       v-if="videoLinkDownloadPrompt && supportsYtDlp && store.getters.getEnableDownloads"
       :video-id="videoLinkDownloadPrompt.videoId"
+      :external-url="videoLinkDownloadPrompt.externalUrl"
       :title="videoLinkDownloadPrompt.title"
       :thumbnail="videoLinkDownloadPrompt.thumbnail"
       @close="closeVideoLinkDownloadPrompt"
@@ -340,6 +376,7 @@ import '@fontsource-variable/manrope'
 import '@fontsource-variable/plus-jakarta-sans'
 import { supportsYtDlp } from './helpers/ytDlpCapabilities'
 import { isAppHidden } from './helpers/appVisibility.js'
+import { migrateLegacyCommentPins } from './helpers/commentPins'
 import { initializeShimmerVisibility } from './helpers/shimmerVisibility.js'
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, provide, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { usePhoneLayout } from './composables/usePhoneLayout'
@@ -369,6 +406,7 @@ import FtFindBar from './components/FtFindBar/FtFindBar.vue'
 import TabSwitcherOverlay from './components/TabBar/TabSwitcherOverlay.vue'
 import { getConnectionState, initializeNetworkRecovery } from './helpers/networkRecovery'
 import FtProgressBar from './components/FtProgressBar/FtProgressBar.vue'
+import FtLinearProgress from './components/FtLinearProgress/FtLinearProgress.vue'
 
 import store from './store/index'
 import {
@@ -1199,6 +1237,10 @@ onMounted(async () => {
     const searchHistoryReady = process.env.IS_ELECTRON
       ? dataScopeReady.then(() => store.dispatch('grabSearchHistoryEntries'))
       : null
+    // Older versions kept the pins in the local storage. Sync waits for them.
+    // Without the profiles, separate profiles' pins can't find their data, so
+    // they stay where they are until a later start reads the profiles.
+    const commentPinsReady = profilesReady.then(profiles => profiles === null ? undefined : migrateLegacyCommentPins(store.getters.getProfileList), () => {})
     await Promise.all([initialLibraryReady, capacitorIntegrationsReady])
     // A launch link may have opened a page that shows what startup deferred,
     // including another one while those reads ran.
@@ -1219,7 +1261,7 @@ onMounted(async () => {
     if (process.env.IS_ELECTRON) {
       // The preload holds back other windows' changes until the app listens,
       // then passes on those that the reads above do not contain.
-      await searchHistoryReady
+      await Promise.all([searchHistoryReady, commentPinsReady])
       startLibraryServices()
     }
 
@@ -1248,6 +1290,7 @@ onMounted(async () => {
         dataScopeReady.then(() => store.dispatch('ensureHistoryLoaded')),
         dataScopeReady.then(() => store.dispatch('ensurePlaylistsLoaded')),
         searchHistoryReady ?? dataScopeReady.then(() => store.dispatch('grabSearchHistoryEntries')),
+        commentPinsReady,
       ])
       // Start the services even when a read failed: syncs, refreshes, and
       // writes read what is still missing again and stop while it is.
@@ -1530,6 +1573,11 @@ const {
   updateChangelog,
   changeLogAlertIconStyle,
   packageManagerUpdate,
+  androidUpdate,
+  androidUpdateProgress,
+  installUpdate,
+  cancelUpdate,
+  openUpdater,
   runningUnderArm64Translation,
   getArm64DownloadLabel,
   checkForNewUpdates,

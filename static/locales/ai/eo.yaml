@@ -82,6 +82,17 @@ Dismiss: Ignori
 Update to {version}: Ĝisdatigi al {version}
 Update With Package Manager: 'Ĝisdatigi per {packageManager}:'
 Update Command Copied: Ĝisdatiga komando kopiita
+App Update:
+  Update: Ĝisdatigi
+  Downloading: Elŝutante la ĝisdatigon… {percent}%
+  Installing: Instalante la ĝisdatigon. OpenTubeX fermiĝas dum Android instalas ĝin.
+  Updated By App: '{app} tenas OpenTubeX ĝisdata.'
+  Open App: Malfermi {app}
+  Permission Denied: Permesu al OpenTubeX instali nekonatajn aplikaĵojn por instali la ĝisdatigon.
+  Not Enough Storage: Ne estas sufiĉe da libera konservejo por elŝuti la ĝisdatigon.
+  Download Failed: Ne eblis elŝuti la ĝisdatigon.
+  Verification Failed: La elŝutita ĝisdatigo ne trapasis la kontrolon, do ĝi ne estis instalita.
+  Install Failed: 'Android ne povis instali la ĝisdatigon: {error}'
 Intel Build on Apple Silicon: 'Vi uzas la Intel-version en Mac kun Apple silicon, do la aplikaĵo funkcias pli malrapide. Instalu anstataŭe la Apple silicon-version.'
 Download for Apple Silicon: 'Elŝuti por Apple silicon'
 x64 Build on Windows on Arm: 'Vi uzas la x64-version en Windows-komputilo kun Arm-procesoro, do la aplikaĵo funkcias pli malrapide. Instalu anstataŭe la Arm64-version.'
@@ -194,6 +205,9 @@ Stats:
   Hours: '{hours} h'
   Hours and minutes: '{hours} h {minutes} min'
 Home Page:
+  Show in full on the overview: 'Montri plene en la superrigardo'
+  Show in full on the overview description: 'Montras la tutan fluon ĉi tie anstataŭ unu vico, sen propra langeto.'
+  Show in full on the overview only section description: 'La hejmpaĝo montras nur ĉi tiun sekcion, do ĝi ĉiam montras la tutan fluon.'
   Overview: Superrigardo
   Keep disabled and hide this section: Lasi malŝaltita kaj kaŝi ĉi tiun sekcion
   Familiar description: Preferi nespektitajn videaĵojn de kanaloj, kiujn vi jam ŝatas.
@@ -228,7 +242,6 @@ Home Page:
   Matches interest: Kongruas kun via intereso pri {topic}
   Related discovery privacy: Identigiloj de videaĵoj ankaŭ estas senditaj por trovi rilatajn videaĵojn.
   Home: Hejmo
-  Description: Daŭrigu de kie vi ĉesis kaj vidu lastatempan agadon.
   Customize: Personecigi hejmon
   Done: Farite
   Customize description: Elektu, kiuj sekcioj aperas, kaj aranĝu ilin laŭ la ordo, kiun vi volas.
@@ -257,11 +270,10 @@ Subscriptions:
   Channel Errors:
     Summary: "1 kanalo ne povis esti aktualigita. | {count} kanaloj ne povis esti aktualigitaj."
     Toast: "Kelkaj abonitaj kanaloj ne povis esti aktualigitaj. Alklaku por vidi ilin."
-    Retry Channel: "Reprovi {channel}"
     Retry All: "Reprovi ĉiujn"
     Show All: "Montri ĉiujn"
     Show Fewer: "Montri malpli"
-    Hide Channel: "Kaŝi erarojn de {channel}"
+    Hide Errors: "Kaŝi erarojn"
     Channel Hidden: "Eraroj de {channel} estas kaŝitaj. Vi povas remontri ilin en la abonaj agordoj de la kanalo. Alklaku por malfari."
   Cache Load Error: Viaj konservitaj abonaj fluoj ne povis esti ŝargitaj.
   '{channel} is live': '{channel} nun tujelsendas'
@@ -328,6 +340,7 @@ Subscriptions:
     YouTube Channels Skipped: YouTube-kanaloj estis preterlasitaj. Por aboni ilin, importu la dosieron en Datumoj kaj konservejo.
     Feeds Exported: Viaj RSS-fluoj estis eksportitaj.
     Search Feeds: Serĉi fluojn
+    Search Or Paste Feed: Serĉu aŭ algluu adreson de fluo
     No Matching Feeds: Neniu fluo kongruas kun via serĉo.
     Feed Count: 1 fluo | {count} fluoj
     Selected Count: '{count} elektita | {count} elektitaj'
@@ -359,7 +372,7 @@ Subscriptions:
     Platform: Platformo
     All Platforms: Ĉiuj platformoj
     Followed Channels: Sekvataj kanaloj en aliaj platformoj
-    Description: Sekvu kanalojn en Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion kaj media.ccc.de por vidi iliajn alŝutaĵojn en la langeto Platformoj de viaj abonoj. Trovu kanalojn per la serĉo, aŭ aldonu ilin per la adreso de ilia paĝo. Iliaj aŭdvidaĵoj ludiĝas per yt-dlp.
+    Description: Sekvu kanalojn en Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, Bilibili kaj media.ccc.de por vidi iliajn alŝutaĵojn en la langeto Platformoj de viaj abonoj. Trovu kanalojn per la serĉo, aŭ aldonu ilin per la adreso de ilia paĝo. Iliaj aŭdvidaĵoj ludiĝas per yt-dlp.
     Platform Description: Sekvu kanalojn en {platform} por vidi iliajn alŝutaĵojn en la langeto Platformoj de viaj abonoj. Trovu kanalojn per la serĉo, aŭ aldonu ilin per la adreso de ilia paĝo. Iliaj aŭdvidaĵoj ludiĝas per yt-dlp.
     Add Channel: Aldoni kanalon
     Search Or Paste Channel: Serĉu aŭ algluu adreson de kanalo
@@ -462,6 +475,7 @@ User Playlists:
   Edit: Redakti
   Remove Unavailable Videos: Forigi nedisponeblajn videaĵojn
   Remove Unavailable Videos Confirmation: 'Ĉu forigi nedisponeblajn videaĵojn? Trovitaj: {count}. Ne kontroleblaj: {uncertain}. Nekontrolitaj videaĵoj estos konservitaj.'
+  No Unavailable Videos Found With Unchecked Videos: "Neniuj nedisponeblaj videaĵoj troviĝis. Ne kontroleblaj: {uncertain}."
   Pin to Navigation: Alpingli al navigado
   Unpin from Navigation: Malalpingli el navigado
   Pin to Top: "Fiksi supre"
@@ -771,6 +785,7 @@ Settings:
       After current tab in opened order: Post la aktuala langeto, laŭ malferma ordo
     Tab Close Focus:
       Last active tab: Lasta aktiva langeto
+      Last active tab Description: 'Kiam vi trairas langetojn malfermitajn el unu paĝo, fermo de unu montras la sekvan el ili, kaj fermo de la lasta revenigas vin al tiu paĝo.'
       Next tab in tab order: Sekva langeto laŭ langeta ordo
       Previous tab in tab order: Antaŭa langeto laŭ langeta ordo
       Tab Close Focus: Post fermo de la aktiva langeto
@@ -814,6 +829,12 @@ Settings:
       Language Models: "Elŝutitaj lingvomodeloj"
       No Language Models: "Ankoraŭ neniuj"
       Delete Language Model: "Forigi la lingvomodelon {source} → {target}"
+      Download Language: "Elŝuti lingvon"
+      Download Language Description: "Elŝutas la modelojn inter lingvo kaj la angla, por ke ĝia traduko poste ne bezonu elŝuton. Tradukoj inter du aliaj lingvoj iras tra la angla."
+      Downloading Language: "Elŝutante: {language}"
+      Keep Language Model Loaded: "Teni la lingvomodelon {source} → {target} ŝargita"
+      Keep Loaded Description: "Alpinglitaj modeloj ŝargiĝas kiam la aplikaĵo startas kaj restas en la memoro, por ke iliaj tradukoj tuj komenciĝu."
+      Language Download Failed: "Ne eblis elŝuti la lingvomodelojn por: {language}"
     Avoid translation:
       Avoid translation: Preferi netradukitan tekston de videaĵoj
       Disabled: Malŝaltita
@@ -866,6 +887,7 @@ Settings:
     Notifications:
       Notifications: Sciigoj
       System and In-App: Sistemo kaj en la aplikaĵo
+      In-App Only: Nur en la aplikaĵo
       System Only: Nur sistemo
       Off: Malŝaltitaj
     Auto Load Next Page:
@@ -1602,6 +1624,8 @@ Settings:
     Clear Channel Index: Viŝi konservitajn kanalojn
     Clear Channel Index Confirmation: Ĉu viŝi la konservitajn kanalojn?
     Channel Index Effect: Kanalpaĝoj ne plu malfermiĝos senkonekte, kaj la komanda paletro ne trovos la videaĵojn de viaj abonoj ĝis ili estos denove konservitaj. Viaj abonoj ne estos ŝanĝitaj.
+    Comment Pins: Alpinglitaj komentoj
+    Comment Pins Description: Komentoj, kiujn vi alpinglis ĉe videoj kaj afiŝoj.
   Subscription Settings:
     Advanced: Altnivela
     Pin Header While Scrolling: "Fiksi la paĝokapon dum rulumado"
@@ -2024,6 +2048,8 @@ Settings:
     Continue in Browser: 'Daŭrigu en via retumilo. OpenTubeX daŭrigos kiam vi finos.'
     Connected with Single Sign-On: 'Konektita per unuopa ensaluto'
     Delete Single Sign-On Account Hint: 'Via retumilo malfermiĝos, por ke vi konfirmu la forigon ĉe via ensaluta provizanto.'
+    Syncing search history: Sinkronigado de serĉhistorio…
+    Syncing pinned comments: Sinkronigado de alpinglitaj komentoj…
   Proxy Settings:
     IP Block Recovery Script Path: Skripto por restariĝo post IP-bloko
     Running IP block recovery script: Rulado de skripto por restariĝo post IP-bloko
@@ -2032,6 +2058,7 @@ Settings:
     Reloading video after IP block recovery: Reŝargado de videaĵo post restariĝo de IP-bloko
     IP block recovery script finished, reloading video: Skripto por restariĝo post IP-bloko finiĝis, reŝargante la videaĵon
     Failed to select IP block recovery script: Malsukcesis elekti skripton por restariĝo post IP-bloko
+    Proxy May Be Blocked: "La retejo eble blokas vian prokurilon. Provu alian prokurilan servilon aŭ malŝaltu la prokurilon."
   SponsorBlock Settings:
     Enable SponsorBlock Submission: Ŝalti sendadon al SponsorBlock
     SponsorBlock Private User ID (optional): Privata uzantidentigilo (nedeviga)
@@ -2074,7 +2101,7 @@ Settings:
   AiSList Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Kaŝi kanalojn, kiuj afiŝas fuŝfaritajn AI-videaĵojn"
-    Hide AI Slop Channels Tooltip: Kaŝas kanalojn en la komunume prizorgata bloklisto AiSList (aisloplist.com) el serĉrezultoj, tendencoj kaj rekomendoj, kaj etikedas videaĵojn de kanaloj en ĝia avertlisto. Abonoj ne estas tuŝitaj. La listoj estas elŝutataj de GitHub unufoje tage kaj validas nur por rezultoj ŝargitaj per la loka API.
+    Hide AI Slop Channels Tooltip: Kaŝas kanalojn en la komunume prizorgata bloklisto AiSList (aisloplist.com) el serĉrezultoj, tendencoj kaj rekomendoj, kaj etikedas videaĵojn de kanaloj en ĝia avertlisto. Abonoj ne estas tuŝitaj. La listoj estas elŝutataj de GitHub unufoje tage.
     Downloading: Elŝutado de la listoj…
     Failed to Download: Ne eblis elŝuti la listojn
     Loaded Status: 'Blokitaj kanaloj: {blocked} · Markitaj kanaloj: {warned} · Ĝisdatigita: {date}'
@@ -3039,7 +3066,7 @@ Tooltips:
     Switch to New Tabs: "“Malfermi en nova langeto” kaj {modifier}+klako sur ligilo ŝaltas al la nova langeto anstataŭ malfermi ĝin fone. Meza klako sur ligilo ankoraŭ malfermas ĝin fone."
     Close Window With Last Tab: Kiam malŝaltita, fermi la lastan langeton anstataŭe malfermas novan langeton, do la fenestro restas malfermita ĝis vi fermas ĝin.
     Remember Tab Navigation History: La reena kaj antaŭena navigada historio de ĉiu langeto estas konservata kaj restarigata kiam OpenTubeX restartas.
-    Notifications: Elektu kiel OpenTubeX sciigas vin pri rektaj elsendoj, novaj alŝutoj kaj aŭtomataj elŝutoj. Kun Sistemo kaj en la aplikaĵo, sciigoj aperas en OpenTubeX dum vi uzas ĝin kaj alie kiel sistemaj sciigoj, kaj la sonorilo konservas ilin. Malŝaltitaj ankaŭ kaŝas la sciigajn agordojn.
+    Notifications: Elektu kiel OpenTubeX sciigas vin pri rektaj elsendoj, novaj alŝutoj kaj aŭtomataj elŝutoj. Kun Sistemo kaj en la aplikaĵo, sciigoj aperas en OpenTubeX dum vi uzas ĝin kaj alie kiel sistemaj sciigoj, kaj la sonorilo konservas ilin. Kun Nur en la aplikaĵo, ili aperas nur en OpenTubeX, kaj la sonorilo konservas tiujn, kiujn vi maltrafis. Malŝaltitaj ankaŭ kaŝas la sciigajn agordojn.
     Ignore System Haptics Setting: Vibri ĉe longaj premoj kaj gestoj, eĉ kiam tuŝa reago estas malŝaltita en la agordoj de Android.
     Share Menu Playlist: La ludlista ero de la sistema kunhaviga menuo konservas videaĵojn al ĉi tiu ludlisto.
     Content Language: "La lingvo, kiun YouTube uzas por tradukitaj titoloj kaj priskriboj, datoj kaj nombroj. Nur loka API."
@@ -3130,7 +3157,7 @@ Tooltips:
     Show Scheduled Live Streams / Premieres First: Tenas venontajn tujelsendojn kaj premierojn supre de la abonfluo. Kiam malŝaltita, ili restas ĉe sia anonca pozicio ĝis ili komenciĝas. Aktualigu la abonfluon unufoje post malŝalto por akiri anoncajn datojn de ekzistantaj planitaj eroj.
     Auto Refresh Interval: Kiom ofte OpenTubeX aŭtomate aktualigas vian abonfluon dum la aplikaĵo estas malfermita. Ĉe Android, nenula intervalo ankaŭ aktualigas ĝin dum la aplikaĵo estas fermita.
     Refresh Subscriptions While App Is Closed: "Aktualigas fluojn fone. Ĉe labortablo, OpenTubeX restas en la taskopleto ĝis vi eliras; ĉe Android, la sistemo decidas kiam."
-    Notify About New Uploads: Montras sistemajn sciigojn en ĉi tiu aparato por kanaloj, kies sciigojn vi ŝaltis en iliaj abonaj agordoj. OpenTubeX kontrolas novan enhavon kiam abonoj aktualiĝas, do elektu intervalon de aŭtomata aktualigo. Por esti sciigita dum la aplikaĵo estas fermita, ankaŭ ŝaltu aktualigadon dum la aplikaĵo estas fermita.
+    Notify About New Uploads: Montras sciigojn en ĉi tiu aparato por kanaloj, kies sciigojn vi ŝaltis en iliaj abonaj agordoj. OpenTubeX kontrolas novan enhavon kiam abonoj aktualiĝas, do elektu intervalon de aŭtomata aktualigo. Por esti sciigita dum la aplikaĵo estas fermita, ankaŭ ŝaltu aktualigadon dum la aplikaĵo estas fermita.
     RSS Feeds Auto Refresh Interval: Kiom ofte OpenTubeX aŭtomate aktualigas viajn RSS-fluojn dum la aplikaĵo estas malfermita.
     Faster Subscription Refresh: "Unue kontrolas la RSS-fluon de ĉiu kanalo kaj ŝargas videojn, Shorts kaj rektajn elsendojn nur de kanaloj kun novaj alŝutoj. Aŭtomataj aktualigoj ankaŭ preterlasas kanalojn ŝargitajn en la lastaj 10 minutoj. Por kanaloj sen novaj alŝutoj, spektokvantoj, forigitaj videoj kaj ŝanĝitaj titoloj ĝisdatiĝas nur ĉiujn kelkajn horojn, kaj novaj alŝutoj eble aperos poste, kiam la RSS-fluo malfruas. Ne disponebla kun la Invidious-API."
     Show Collaborations From Other Channels: "Ankaŭ montras videojn, kiujn kanaloj abonitaj de vi faris kune kun alia kanalo, kiu alŝutis ilin. YouTube listigas ilin nur en la langeto Hejmo de kanalo, do aktualigo de videoj kontrolas maksimume kelkajn kanalojn, kaj novaj povas aperi nur post tago aŭ pli. Troviĝas nur la plej novaj kunlaboraĵoj montritaj tie, kelkaj kanaloj montras neniun, kaj iliaj publikigaj datoj estas proksimumaj. Ne disponebla kun la API de Invidious."
@@ -3337,6 +3364,11 @@ Downloads:
   Subtitle Format: Subteksta formo
   Subtitle Languages: Subtekstaj lingvoj
   Subtitle Languages Help: 'Komo-apartigitaj lingvoelektiloj de yt-dlp, ekzemple: en.*,de.*'
+  No Subtitles Available: Neniuj subtekstoj disponeblas
+  Audio Track:
+    Original: '{language} (originala)'
+    Dubbed: '{language} (dublita)'
+    Descriptive: '{language} (aŭdpriskribo)'
   Embed Cover Art: Enkorpigi bildeton kiel kovrilbildon
   Embed Metadata: Enkorpigi titolon, aŭtoron, priskribon kaj ĉapitrojn
   Additional yt-dlp Arguments: Aldonaj argumentoj por yt-dlp
@@ -3680,6 +3712,7 @@ Text Translation:
   Translating, please wait: Tradukado, bonvolu atendi
   Translation failed: Traduko malsukcesis
   Downloading Language Model: "Elŝutante la lingvomodelon {source} → {target} ({size}) de {host}"
+  Downloading Language Models: "Elŝutante la lingvomodelojn por {language} ({size}) de {host}"
   Language Not Available On Device: "Teksto en {language} ne tradukeblas en ĉi tiu aparato"
   Unknown Language: "La lingvo de ĉi tiu teksto estas nekonata"
   Already In Language: "Ĉi tiu mesaĝo jam estas en {language}"

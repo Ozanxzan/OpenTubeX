@@ -114,6 +114,9 @@ Stats:
   Hours: '{hours} h'
   Hours and minutes: '{hours} h {minutes} min'
 Home Page:
+  Show in full on the overview: 'Mostrar completo na visão geral'
+  Show in full on the overview description: 'Mostra o feed inteiro aqui em vez de uma linha, sem uma aba própria.'
+  Show in full on the overview only section description: 'O início mostra apenas esta seção, então sempre mostra o feed inteiro.'
   Overview: Visão geral
   Keep disabled and hide this section: "Manter desativadas e ocultar esta seção"
   Familiar description: "Priorize vídeos não assistidos de canais que você já gosta."
@@ -148,7 +151,6 @@ Home Page:
   Matches interest: "Corresponde ao seu interesse em {topic}"
   Related discovery privacy: "Identificadores de vídeos também são enviados para encontrar vídeos relacionados."
   Home: Página inicial
-  Description: Continue de onde parou e veja a atividade recente.
   Customize: Personalizar página inicial
   Done: Concluído
   Customize description: Escolha quais seções serão exibidas e organize-as na ordem desejada.
@@ -177,11 +179,10 @@ Subscriptions:
   Channel Errors:
     Summary: "Não foi possível atualizar {count} canal. | Não foi possível atualizar {count} canais. | Não foi possível atualizar {count} canais."
     Toast: "Não foi possível atualizar alguns canais inscritos. Clique para vê-los."
-    Retry Channel: "Tentar novamente {channel}"
     Retry All: "Tentar novamente todos"
     Show All: "Mostrar tudo"
     Show Fewer: "Mostrar menos"
-    Hide Channel: "Ocultar erros de {channel}"
+    Hide Errors: "Ocultar erros"
     Channel Hidden: "Os erros de {channel} foram ocultados. Você pode mostrá-los novamente nas configurações de inscrição do canal. Clique para desfazer."
   Cache Load Error: Não foi possível carregar seus feeds de inscrições salvos.
   '{channel} is live': "{channel} está ao vivo"
@@ -248,6 +249,7 @@ Subscriptions:
     YouTube Channels Skipped: Os canais do YouTube foram ignorados. Para se inscrever neles, importe o arquivo em Dados e armazenamento.
     Feeds Exported: Seus feeds RSS foram exportados.
     Search Feeds: Pesquisar feeds
+    Search Or Paste Feed: Pesquise ou cole o endereço de um feed
     No Matching Feeds: Nenhum feed corresponde à sua pesquisa.
     Feed Count: '{count} feed | {count} de feeds | {count} feeds'
     Selected Count: '{count} selecionado | {count} de selecionados | {count} selecionados'
@@ -279,7 +281,7 @@ Subscriptions:
     Platform: Plataforma
     All Platforms: Todas as plataformas
     Followed Channels: Canais seguidos em outras plataformas
-    Description: Siga canais da Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion e media.ccc.de para ver as publicações deles na aba Plataformas das suas inscrições. Encontre canais pela pesquisa ou adicione-os pelo endereço da página deles. A mídia deles é reproduzida com yt-dlp.
+    Description: Siga canais da Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, Bilibili e media.ccc.de para ver as publicações deles na aba Plataformas das suas inscrições. Encontre canais pela pesquisa ou adicione-os pelo endereço da página deles. A mídia deles é reproduzida com yt-dlp.
     Platform Description: Siga canais de {platform} para ver as publicações deles na aba Plataformas das suas inscrições. Encontre canais pela pesquisa ou adicione-os pelo endereço da página deles. A mídia deles é reproduzida com yt-dlp.
     Add Channel: Adicionar canal
     Search Or Paste Channel: Pesquise ou cole o endereço de um canal
@@ -339,6 +341,7 @@ User Playlists:
   Repair Description: Restaure os detalhes ausentes dos vídeos após importar playlists. A ordem das playlists permanece igual.
   Remove Unavailable Videos: "Remover vídeos indisponíveis"
   Remove Unavailable Videos Confirmation: "Remover vídeos indisponíveis? Encontrados: {count}. Não foi possível verificar: {uncertain}. Os vídeos não verificados serão mantidos."
+  No Unavailable Videos Found With Unchecked Videos: "Nenhum vídeo indisponível encontrado. Não foi possível verificar: {uncertain}."
   Add Missing Videos: "Adicionar vídeos ausentes da playlist original"
   Source Playlist: "Playlist original"
   Save Playlist: "Salvar playlist"
@@ -650,6 +653,7 @@ Settings:
       After current tab in opened order: Depois da guia atual, pela ordem de abertura
     Tab Close Focus:
       Last active tab: "Última guia ativa"
+      Last active tab Description: 'Ao percorrer as abas que você abriu a partir de uma página, fechar uma mostra a próxima, e fechar a última volta para essa página.'
       Next tab in tab order: "Próxima guia na ordem das guias"
       Previous tab in tab order: "Guia anterior na ordem das guias"
       Tab Close Focus: Depois de fechar a guia ativa
@@ -690,6 +694,12 @@ Settings:
       Language Models: "Modelos de idioma baixados"
       No Language Models: "Nenhum ainda"
       Delete Language Model: "Excluir o modelo de idioma de {source} para {target}"
+      Download Language: "Baixar um idioma"
+      Download Language Description: "Baixa os modelos entre um idioma e o inglês, para que traduzi-lo depois não precise de download. Traduções entre dois outros idiomas passam pelo inglês."
+      Downloading Language: "Baixando {language}"
+      Keep Language Model Loaded: "Manter carregado o modelo de idioma de {source} para {target}"
+      Keep Loaded Description: "Os modelos fixados são carregados quando o app inicia e ficam na memória, para que suas traduções comecem na hora."
+      Language Download Failed: "Não foi possível baixar os modelos de idioma de {language}"
     Avoid translation:
       Avoid translation: Preferir texto de vídeos sem tradução
       Disabled: Desativado
@@ -747,6 +757,7 @@ Settings:
     Notifications:
       Notifications: Notificações
       System and In-App: Sistema e no app
+      In-App Only: Somente no app
       System Only: Somente sistema
       Off: Desativadas
     Auto Load Next Page:
@@ -1483,6 +1494,8 @@ Settings:
     Clear Channel Index: Limpar canais salvos
     Clear Channel Index Confirmation: Limpar os canais salvos?
     Channel Index Effect: As páginas dos canais não poderão mais ser abertas offline, e a paleta de comandos não encontrará os vídeos das suas inscrições até que sejam salvos novamente. Suas inscrições não serão alteradas.
+    Comment Pins: Comentários fixados
+    Comment Pins Description: Comentários que você fixou em vídeos e publicações.
   Subscription Settings:
     Advanced: Avançadas
     Pin Header While Scrolling: "Fixar o cabeçalho da página ao rolar"
@@ -1905,6 +1918,8 @@ Settings:
     Continue in Browser: 'Continue no navegador. O OpenTubeX continuará quando você terminar.'
     Connected with Single Sign-On: 'Conectado com login único'
     Delete Single Sign-On Account Hint: 'Seu navegador será aberto para você confirmar a exclusão com seu provedor de login.'
+    Syncing search history: Sincronizando o histórico de pesquisa…
+    Syncing pinned comments: Sincronizando os comentários fixados…
   Proxy Settings:
     IP Block Recovery Script Path: Script de recuperação do bloqueio de IP
     Running IP block recovery script: Executando o script de recuperação de bloqueio de IP
@@ -1913,6 +1928,7 @@ Settings:
     Reloading video after IP block recovery: A recarregar o vídeo após a recuperação do bloqueio de IP
     IP block recovery script finished, reloading video: Script de recuperação de bloqueio de IP concluído, recarregando o vídeo
     Failed to select IP block recovery script: Falha ao selecionar o script de recuperação de bloqueio de IP
+    Proxy May Be Blocked: "O site pode estar bloqueando seu proxy. Tente outro servidor proxy ou desative o proxy."
   SponsorBlock Settings:
     Enable SponsorBlock Submission: Ativar envio para o SponsorBlock
     SponsorBlock Private User ID (optional): ID privado de usuário (opcional)
@@ -1972,7 +1988,7 @@ Settings:
   AiSList Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Ocultar canais que publicam vídeos de IA feitos sem esforço"
-    Hide AI Slop Channels Tooltip: Oculta os canais da lista de bloqueio AiSList mantida pela comunidade (aisloplist.com) dos resultados da busca, do Em alta e das recomendações, e marca os vídeos de canais da lista de alerta dela. As inscrições não são afetadas. As listas são baixadas do GitHub uma vez por dia e só se aplicam aos resultados carregados com a API local.
+    Hide AI Slop Channels Tooltip: Oculta os canais da lista de bloqueio AiSList mantida pela comunidade (aisloplist.com) dos resultados da busca, do Em alta e das recomendações, e marca os vídeos de canais da lista de alerta dela. As inscrições não são afetadas. As listas são baixadas do GitHub uma vez por dia.
     Downloading: Baixando as listas…
     Failed to Download: Não foi possível baixar as listas
     Loaded Status: "Canais bloqueados: {blocked} · Canais sinalizados: {warned} · Atualizado em: {date}"
@@ -2907,7 +2923,7 @@ Tooltips:
     Remember Tab Navigation History: O histórico de navegação para trás e para a frente de cada guia é salvo e restaurado quando o OpenTubeX reinicia.
     Yattee Server: A instância do yattee-server da qual o OpenTubeX carrega vídeos, canais, playlists e resultados de pesquisa. O nome de usuário e a senha ficam armazenados apenas neste dispositivo.
     Proxy Videos Through Yattee Server: Retransmite os streams de vídeo e áudio pelo servidor. Mantenha esta opção ativada, a menos que o servidor use a mesma conexão de internet que você, pois o YouTube só envia streams para o endereço que os solicitou. As miniaturas são sempre carregadas diretamente do YouTube.
-    Notifications: Escolha como o OpenTubeX avisa você sobre transmissões ao vivo, novos envios e downloads automáticos. Com Sistema e no app, as notificações aparecem dentro do OpenTubeX enquanto você o usa e como notificações do sistema caso contrário, e o sino as guarda. Desativadas também oculta as opções de notificação.
+    Notifications: Escolha como o OpenTubeX avisa você sobre transmissões ao vivo, novos envios e downloads automáticos. Com Sistema e no app, as notificações aparecem dentro do OpenTubeX enquanto você o usa e como notificações do sistema caso contrário, e o sino as guarda. Com Somente no app, elas aparecem só dentro do OpenTubeX, e o sino guarda as que você perdeu. Desativadas também oculta as opções de notificação.
     Ignore System Haptics Setting: Vibrar ao tocar e manter pressionado e nos gestos, mesmo quando o feedback por toque estiver desativado nas configurações do Android.
     Share Menu Playlist: O item de playlist do menu de compartilhamento do sistema salva os vídeos nesta playlist.
     Content Language: "O idioma que o YouTube usa para títulos e descrições traduzidos, datas e contagens. Apenas API local."
@@ -2998,7 +3014,7 @@ Tooltips:
     Show Scheduled Live Streams / Premieres First: Mantém as próximas emissões ao vivo e estreias no início do feed de inscrições. Quando esta opção está desativada, permanecem na posição em que foram anunciadas até começarem. Depois de desativar, atualize uma vez o feed de inscrições parcarregando as datas de anúncio das entradas agendadas existentes.
     Auto Refresh Interval: "A frequência com que o OpenTubeX atualiza automaticamente o feed de inscrições enquanto o aplicativo está aberto. No Android, um intervalo diferente de zero também atualiza o feed enquanto o aplicativo está fechado."
     Refresh Subscriptions While App Is Closed: "Atualiza os feeds em segundo plano. No computador, o OpenTubeX permanece na bandeja do sistema até você sair; no Android, o sistema decide quando."
-    Notify About New Uploads: Mostra notificações do sistema neste dispositivo para os canais cujas notificações você ativou nas configurações de inscrição deles. O OpenTubeX verifica se há conteúdo novo quando as inscrições são atualizadas, então escolha um intervalo de atualização automática. Para receber notificações com o aplicativo fechado, ative também a atualização com o aplicativo fechado.
+    Notify About New Uploads: Mostra notificações neste dispositivo para os canais cujas notificações você ativou nas configurações de inscrição deles. O OpenTubeX verifica se há conteúdo novo quando as inscrições são atualizadas, então escolha um intervalo de atualização automática. Para receber notificações com o aplicativo fechado, ative também a atualização com o aplicativo fechado.
     RSS Feeds Auto Refresh Interval: Com que frequência o OpenTubeX atualiza automaticamente seus feeds RSS enquanto o aplicativo está aberto.
     Faster Subscription Refresh: "Primeiro verifica o feed RSS de cada canal e só carrega os vídeos, Shorts e transmissões ao vivo dos canais com novos envios. As atualizações automáticas também ignoram canais carregados nos últimos 10 minutos. Em canais sem novos envios, visualizações, vídeos removidos e títulos alterados só são atualizados a cada poucas horas, e novos envios podem aparecer mais tarde quando o feed RSS está atrasado. Indisponível com a API do Invidious."
     Show Collaborations From Other Channels: "Também mostra vídeos que os canais em que você está inscrito fizeram junto com outro canal que os enviou. O YouTube só os lista na guia Início de um canal, então uma atualização de vídeos verifica no máximo alguns canais, e as novas podem levar um dia ou mais para aparecer. Só são encontradas as colaborações mais recentes mostradas ali, alguns canais não mostram nenhuma e as datas de publicação são aproximadas. Não disponível com a API do Invidious."
@@ -3192,6 +3208,11 @@ Downloads:
   Subtitle Format: Formato das legendas
   Subtitle Languages: Idiomas das legendas
   Subtitle Languages Help: 'Seletores de idioma do yt-dlp separados por vírgulas, por exemplo: en.*,de.*'
+  No Subtitles Available: Nenhuma legenda disponível
+  Audio Track:
+    Original: '{language} (original)'
+    Dubbed: '{language} (dublado)'
+    Descriptive: '{language} (audiodescrição)'
   Embed Cover Art: Incorporar miniatura como capa
   Embed Metadata: Incorporar título, autor, descrição e capítulos
   Additional yt-dlp Arguments: Argumentos adicionais do yt-dlp
@@ -3506,6 +3527,17 @@ Yattee Server:
 Yattee Fallback Warning: Esta solicitação ignora o servidor Yattee configurado e se conecta diretamente ao YouTube, expondo seu endereço IP.
 Update With Package Manager: 'Atualizar com {packageManager}:'
 Update Command Copied: 'Comando de atualização copiado'
+App Update:
+  Update: Atualizar
+  Downloading: Baixando a atualização… {percent}%
+  Installing: Instalando a atualização. O OpenTubeX fecha enquanto o Android a instala.
+  Updated By App: O {app} mantém o OpenTubeX atualizado.
+  Open App: Abrir {app}
+  Permission Denied: Permita que o OpenTubeX instale apps desconhecidos para instalar a atualização.
+  Not Enough Storage: Não há armazenamento livre suficiente para baixar a atualização.
+  Download Failed: Não foi possível baixar a atualização.
+  Verification Failed: A atualização baixada não passou na verificação, então não foi instalada.
+  Install Failed: 'O Android não conseguiu instalar a atualização: {error}'
 Intel Build on Apple Silicon: 'Você está usando a versão para Intel em um Mac com Apple silicon, por isso o app fica mais lento. Instale a versão para Apple silicon.'
 Download for Apple Silicon: 'Baixar para Apple silicon'
 x64 Build on Windows on Arm: 'Você está usando a versão x64 em um PC com Windows e processador Arm, por isso o app fica mais lento. Instale a versão Arm64.'
@@ -3643,6 +3675,7 @@ Text Translation:
   Translating, please wait: Traduzindo. Aguarde
   Translation failed: Falha na tradução
   Downloading Language Model: "Baixando o modelo de idioma de {source} para {target} ({size}) de {host}"
+  Downloading Language Models: "Baixando os modelos de idioma de {language} ({size}) de {host}"
   Language Not Available On Device: "Não é possível traduzir {language} neste dispositivo"
   Unknown Language: "O idioma deste texto é desconhecido"
   Already In Language: "Esta mensagem já está em {language}"

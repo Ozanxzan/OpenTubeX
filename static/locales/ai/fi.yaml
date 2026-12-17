@@ -161,6 +161,9 @@ Stats:
   Hours: '{hours} t'
   Hours and minutes: '{hours} t {minutes} min'
 Home Page:
+  Show in full on the overview: 'Näytä kokonaan yleiskatsauksessa'
+  Show in full on the overview description: 'Näyttää koko syötteen tässä yhden rivin sijaan, ilman omaa välilehteä.'
+  Show in full on the overview only section description: 'Etusivu näyttää vain tämän osion, joten se näyttää aina koko syötteen.'
   Overview: Yleiskatsaus
   Keep disabled and hide this section: "Pidä poissa käytöstä ja piilota tämä osio"
   Familiar description: "Suosi katsomattomia videoita kanavilta, joista jo pidät."
@@ -195,7 +198,6 @@ Home Page:
   Matches interest: "Vastaa kiinnostustasi aiheeseen {topic}"
   Related discovery privacy: "Myös videotunnuksia lähetetään liittyvien videoiden löytämiseksi."
   Home: Etusivu
-  Description: Jatka siitä, mihin jäit, ja katso viimeaikaiset tapahtumat.
   Customize: Mukauta etusivua
   Done: Valmis
   Customize description: Valitse näytettävät osiot ja järjestä ne haluamaasi järjestykseen.
@@ -224,11 +226,10 @@ Subscriptions:
   Channel Errors:
     Summary: "1 kanavaa ei voitu päivittää. | {count} kanavaa ei voitu päivittää."
     Toast: "Joitakin tilattuja kanavia ei voitu päivittää. Näytä ne napsauttamalla."
-    Retry Channel: "Yritä uudelleen: {channel}"
     Retry All: "Yritä kaikkia uudelleen"
     Show All: "Näytä kaikki"
     Show Fewer: "Näytä vähemmän"
-    Hide Channel: "Piilota kanavan {channel} virheet"
+    Hide Errors: "Piilota virheet"
     Channel Hidden: "Kanavan {channel} virheet on piilotettu. Voit näyttää ne uudelleen kanavan tilausasetuksissa. Kumoa napsauttamalla."
   Cache Load Error: Tallennettuja tilaussyötteitä ei voitu ladata.
   '{channel} is live': "{channel} on livenä"
@@ -295,6 +296,7 @@ Subscriptions:
     YouTube Channels Skipped: YouTube-kanavat ohitettiin. Tilaa ne tuomalla tiedosto kohdassa Tiedot ja tallennustila.
     Feeds Exported: RSS-syötteesi on viety.
     Search Feeds: Hae syötteitä
+    Search Or Paste Feed: Hae tai liitä syötteen osoite
     No Matching Feeds: Mikään syöte ei vastaa hakuasi.
     Feed Count: 1 syöte | {count} syötettä
     Selected Count: '{count} valittu | {count} valittua'
@@ -326,7 +328,7 @@ Subscriptions:
     Platform: Alusta
     All Platforms: Kaikki alustat
     Followed Channels: Seuratut kanavat muilla alustoilla
-    Description: Seuraa kanavia palveluissa Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion ja media.ccc.de, niin näet niiden lataukset tilaustesi Alustat-välilehdellä. Etsi kanavia haulla tai lisää ne niiden sivun osoitteella. Niiden media toistetaan yt-dlp:llä.
+    Description: Seuraa kanavia palveluissa Twitch, SoundCloud, PeerTube, Rumble, Odysee, Dailymotion, Bilibili ja media.ccc.de, niin näet niiden lataukset tilaustesi Alustat-välilehdellä. Etsi kanavia haulla tai lisää ne niiden sivun osoitteella. Niiden media toistetaan yt-dlp:llä.
     Platform Description: Seuraa kanavia palvelussa {platform}, niin näet niiden lataukset tilaustesi Alustat-välilehdellä. Etsi kanavia haulla tai lisää ne niiden sivun osoitteella. Niiden media toistetaan yt-dlp:llä.
     Add Channel: Lisää kanava
     Search Or Paste Channel: Hae tai liitä kanavan osoite
@@ -382,6 +384,7 @@ User Playlists:
   Repair Description: Palauta puuttuvat videotiedot soittolistojen tuonnin jälkeen. Soittolistojen järjestys ei muutu.
   Remove Unavailable Videos: "Poista videot, jotka eivät ole käytettävissä"
   Remove Unavailable Videos Confirmation: "Poistetaanko videot, jotka eivät ole käytettävissä? Löytyi: {count}. Ei voitu tarkistaa: {uncertain}. Tarkistamattomat videot säilytetään."
+  No Unavailable Videos Found With Unchecked Videos: "Videoita, jotka eivät ole käytettävissä, ei löytynyt. Ei voitu tarkistaa: {uncertain}."
   Add Missing Videos: "Lisää puuttuvat videot alkuperäisestä soittolistasta"
   Source Playlist: "Alkuperäinen soittolista"
   Save Playlist: "Tallenna soittolista"
@@ -697,6 +700,7 @@ Settings:
       After current tab in opened order: Nykyisen välilehden jälkeen avaamisjärjestyksessä
     Tab Close Focus:
       Last active tab: "Viimeksi aktiivinen välilehti"
+      Last active tab Description: 'Kun käyt läpi yhdeltä sivulta avaamiasi välilehtiä, yhden sulkeminen näyttää niistä seuraavan, ja viimeisen sulkeminen palauttaa sinut kyseiselle sivulle.'
       Next tab in tab order: "Seuraava välilehti välilehtijärjestyksessä"
       Previous tab in tab order: "Edellinen välilehti välilehtijärjestyksessä"
       Tab Close Focus: Aktiivisen välilehden sulkemisen jälkeen
@@ -737,6 +741,12 @@ Settings:
       Language Models: "Ladatut kielimallit"
       No Language Models: "Ei vielä yhtään"
       Delete Language Model: "Poista kielimalli {source} → {target}"
+      Download Language: "Lataa kieli"
+      Download Language Description: "Lataa mallit kielen ja englannin välille, jotta sen kääntäminen ei myöhemmin vaadi latausta. Käännökset kahden muun kielen välillä kulkevat englannin kautta."
+      Downloading Language: "Ladataan: {language}"
+      Keep Language Model Loaded: "Pidä kielimalli {source} → {target} ladattuna"
+      Keep Loaded Description: "Kiinnitetyt mallit ladataan sovelluksen käynnistyessä ja ne pysyvät muistissa, joten niiden käännökset alkavat heti."
+      Language Download Failed: "Kielen {language} kielimalleja ei voitu ladata"
     Avoid translation:
       Avoid translation: Suosi kääntämättömiä videotekstejä
       Disabled: Ei käytössä
@@ -794,6 +804,7 @@ Settings:
     Notifications:
       Notifications: Ilmoitukset
       System and In-App: Järjestelmä ja sovelluksessa
+      In-App Only: Vain sovelluksessa
       System Only: Vain järjestelmä
       Off: Pois
     Auto Load Next Page:
@@ -1530,6 +1541,8 @@ Settings:
     Clear Channel Index: Tyhjennä tallennetut kanavat
     Clear Channel Index Confirmation: Tyhjennetäänkö tallennetut kanavat?
     Channel Index Effect: Kanavasivuja ei voi enää avata ilman verkkoyhteyttä, eikä komentopaletti löydä tilaustesi videoita ennen kuin ne on tallennettu uudelleen. Tilauksiasi ei muuteta.
+    Comment Pins: Kiinnitetyt kommentit
+    Comment Pins Description: Videoihin ja julkaisuihin kiinnittämäsi kommentit.
   Subscription Settings:
     Advanced: Lisäasetukset
     Pin Header While Scrolling: "Kiinnitä sivun otsikkoalue vierittäessä"
@@ -1954,6 +1967,8 @@ Settings:
     Continue in Browser: 'Jatka selaimessa. OpenTubeX jatkaa, kun olet valmis.'
     Connected with Single Sign-On: 'Yhdistetty kertakirjautumisella'
     Delete Single Sign-On Account Hint: 'Selain avautuu, jotta voit vahvistaa poiston kirjautumispalvelussasi.'
+    Syncing search history: Synkronoidaan hakuhistoriaa…
+    Syncing pinned comments: Synkronoidaan kiinnitettyjä kommentteja…
   Proxy Settings:
     IP Block Recovery Script Path: IP-eston palautusskripti
     Running IP block recovery script: Suoritetaan IP-eston palautuskomentosarjaa
@@ -1962,6 +1977,7 @@ Settings:
     Reloading video after IP block recovery: Ladataan video uudelleen IP-eston palautuksen jälkeen
     IP block recovery script finished, reloading video: IP-eston palautuskomentosarja valmistui, ladataan video uudelleen
     Failed to select IP block recovery script: IP-eston palautuskomentosarjan valitseminen epäonnistui
+    Proxy May Be Blocked: "Sivusto saattaa estää välityspalvelimesi. Kokeile toista välityspalvelinta tai poista välityspalvelin käytöstä."
   SponsorBlock Settings:
     Enable SponsorBlock Submission: Ota SponsorBlock-ilmoitusten lähetys käyttöön
     SponsorBlock Private User ID (optional): Yksityinen käyttäjätunnus (valinnainen)
@@ -2022,7 +2038,7 @@ Settings:
   AiSList Settings:
     AiSList Settings: AiSList
     Hide AI Slop Channels: "Piilota kanavat, jotka julkaisevat hätäisesti tehtyjä tekoälyvideoita"
-    Hide AI Slop Channels Tooltip: Piilottaa yhteisön ylläpitämällä AiSList-estolistalla (aisloplist.com) olevat kanavat hakutuloksista, Nousussa-osiosta ja suosituksista sekä merkitsee sen varoituslistalla olevien kanavien videot. Tilauksiin tämä ei vaikuta. Listat ladataan GitHubista kerran päivässä, ja ne koskevat vain paikallisella API:lla ladattuja tuloksia.
+    Hide AI Slop Channels Tooltip: Piilottaa yhteisön ylläpitämällä AiSList-estolistalla (aisloplist.com) olevat kanavat hakutuloksista, Nousussa-osiosta ja suosituksista sekä merkitsee sen varoituslistalla olevien kanavien videot. Tilauksiin tämä ei vaikuta. Listat ladataan GitHubista kerran päivässä.
     Downloading: Ladataan listoja…
     Failed to Download: Listojen lataaminen epäonnistui
     Loaded Status: "Estetyt kanavat: {blocked} · Merkityt kanavat: {warned} · Päivitetty: {date}"
@@ -2962,7 +2978,7 @@ Tooltips:
     Remember Tab Navigation History: Kunkin välilehden taakse- ja eteenpäin siirtymisen historia tallennetaan ja palautetaan, kun OpenTubeX käynnistyy uudelleen.
     Yattee Server: yattee-server-instanssi, josta OpenTubeX lataa videot, kanavat, soittolistat ja hakutulokset. Käyttäjänimi ja salasana tallennetaan vain tälle laitteelle.
     Proxy Videos Through Yattee Server: Välittää video- ja äänivirrat palvelimen kautta. Pidä tämä päällä, ellei palvelin käytä samaa internetyhteyttä kuin sinä, sillä YouTube toimittaa mediavirrat vain osoitteeseen, joka pyysi niitä. Pikkukuvat ladataan aina suoraan YouTubesta.
-    Notifications: Valitse, miten OpenTubeX ilmoittaa suoratoistoista, uusista latauksista ja automaattisista latauksista. Asetuksella Järjestelmä ja sovelluksessa ilmoitukset näkyvät OpenTubeXissa, kun käytät sitä, ja muuten järjestelmäilmoituksina, ja kello säilyttää ne. Pois piilottaa myös ilmoitusasetukset.
+    Notifications: Valitse, miten OpenTubeX ilmoittaa suoratoistoista, uusista latauksista ja automaattisista latauksista. Asetuksella Järjestelmä ja sovelluksessa ilmoitukset näkyvät OpenTubeXissa, kun käytät sitä, ja muuten järjestelmäilmoituksina, ja kello säilyttää ne. Asetuksella Vain sovelluksessa ilmoitukset näkyvät vain OpenTubeXissa, ja kello säilyttää ne, jotka jäivät sinulta huomaamatta. Pois piilottaa myös ilmoitusasetukset.
     Ignore System Haptics Setting: Värise pitkillä painalluksilla ja eleillä, vaikka kosketuspalaute olisi poistettu käytöstä Androidin asetuksista.
     Share Menu Playlist: Järjestelmän jakovalikon soittolistakohta tallentaa videot tähän soittolistaan.
     Content Language: "Kieli, jota YouTube käyttää käännetyissä nimissä ja kuvauksissa, päivämäärissä ja määrissä. Vain paikallinen API."
@@ -3053,7 +3069,7 @@ Tooltips:
     Show Scheduled Live Streams / Premieres First: Pitää tulevat suorat lähetykset ja ensi-illat tilausnäkymän alussa. Kun asetus on poistettu käytöstä, ne pysyvät ilmoitusajankohdan mukaisella paikallaan alkamiseensa asti. Päivitä tilausnäkymä kerran asetuksen poistamisen jälkeen, jotta olemassa olevien ajastettujen kohteiden ilmoituspäivät haetaan.
     Auto Refresh Interval: "Kuinka usein OpenTubeX päivittää tilausnäkymän automaattisesti sovelluksen ollessa avoinna. Androidissa nollasta poikkeava aikaväli päivittää syötteen myös sovelluksen ollessa suljettuna."
     Refresh Subscriptions While App Is Closed: "Päivittää syötteet taustalla. Tietokoneella OpenTubeX pysyy ilmoitusalueella lopettamiseen asti; Androidissa järjestelmä päättää ajankohdan."
-    Notify About New Uploads: Näyttää tällä laitteella järjestelmäilmoituksia kanavista, joiden ilmoitukset olet ottanut käyttöön niiden tilausasetuksissa. OpenTubeX tarkistaa uuden sisällön tilauksia päivitettäessä, joten valitse automaattisen päivityksen aikaväli. Jos haluat ilmoituksia myös sovelluksen ollessa suljettuna, ota käyttöön myös päivitys sovelluksen ollessa suljettuna.
+    Notify About New Uploads: Näyttää tällä laitteella ilmoituksia kanavista, joiden ilmoitukset olet ottanut käyttöön niiden tilausasetuksissa. OpenTubeX tarkistaa uuden sisällön tilauksia päivitettäessä, joten valitse automaattisen päivityksen aikaväli. Jos haluat ilmoituksia myös sovelluksen ollessa suljettuna, ota käyttöön myös päivitys sovelluksen ollessa suljettuna.
     RSS Feeds Auto Refresh Interval: Kuinka usein OpenTubeX päivittää RSS-syötteesi automaattisesti, kun sovellus on auki.
     Faster Subscription Refresh: "Tarkistaa ensin jokaisen kanavan RSS-syötteen ja lataa videot, Shorts-videot ja suoratoistot vain kanavilta, joilla on uusia latauksia. Automaattiset päivitykset ohittavat myös kanavat, jotka on ladattu viimeisen 10 minuutin aikana. Kanavilla, joilla ei ole uusia latauksia, katselukerrat, poistetut videot ja muuttuneet otsikot päivittyvät vain muutaman tunnin välein, ja uudet lataukset voivat näkyä myöhemmin, kun RSS-syöte on jäljessä. Ei käytettävissä Invidious-rajapinnan kanssa."
     Show Collaborations From Other Channels: "Näyttää myös videot, jotka tilaamasi kanavat ovat tehneet yhdessä toisen, ne ladanneen kanavan kanssa. YouTube näyttää ne vain kanavan Etusivu-välilehdellä, joten videoiden päivitys tarkistaa enintään muutaman kanavan, ja uusien näkyminen voi kestää päivän tai kauemmin. Vain siellä näkyvät uusimmat yhteistyöt löytyvät, jotkin kanavat eivät näytä niitä lainkaan, ja niiden julkaisupäivät ovat likimääräisiä. Ei käytettävissä Invidious-rajapinnan kanssa."
@@ -3247,6 +3263,11 @@ Downloads:
   Subtitle Format: Tekstitysmuoto
   Subtitle Languages: Tekstityskielet
   Subtitle Languages Help: 'Pilkuilla erotetut yt-dlp:n kielivalitsimet, esimerkiksi: en.*,de.*'
+  No Subtitles Available: Tekstityksiä ei ole saatavilla
+  Audio Track:
+    Original: '{language} (alkuperäinen)'
+    Dubbed: '{language} (jälkiäänitetty)'
+    Descriptive: '{language} (kuvailutulkkaus)'
   Embed Cover Art: Upota pikkukuva kansikuvaksi
   Embed Metadata: Upota nimi, tekijä, kuvaus ja luvut
   Additional yt-dlp Arguments: yt-dlp:n lisäargumentit
@@ -3569,6 +3590,17 @@ Yattee Server:
 Yattee Fallback Warning: Tämä pyyntö ohittaa määrittämäsi Yattee-palvelimen ja muodostaa yhteyden suoraan YouTubeen paljastaen IP-osoitteesi.
 Update With Package Manager: 'Päivitä käyttäen {packageManager}:'
 Update Command Copied: 'Päivityskomento kopioitu'
+App Update:
+  Update: Päivitä
+  Downloading: Ladataan päivitystä… {percent} %
+  Installing: Asennetaan päivitystä. OpenTubeX sulkeutuu, kun Android asentaa sen.
+  Updated By App: '{app} pitää OpenTubeX:n ajan tasalla.'
+  Open App: Avaa {app}
+  Permission Denied: Salli OpenTubeX:n asentaa tuntemattomia sovelluksia, jotta päivitys voidaan asentaa.
+  Not Enough Storage: Päivityksen lataamiseen ei ole tarpeeksi vapaata tallennustilaa.
+  Download Failed: Päivitystä ei voitu ladata.
+  Verification Failed: Ladattu päivitys ei läpäissyt tarkistusta, joten sitä ei asennettu.
+  Install Failed: 'Android ei voinut asentaa päivitystä: {error}'
 Intel Build on Apple Silicon: 'Käytät Intel-versiota Macissa, jossa on Apple silicon, joten sovellus toimii hitaammin. Asenna sen sijaan Apple silicon -versio.'
 Download for Apple Silicon: 'Lataa Apple siliconille'
 x64 Build on Windows on Arm: 'Käytät x64-versiota Windows-tietokoneessa, jossa on Arm-suoritin, joten sovellus toimii hitaammin. Asenna sen sijaan Arm64-versio.'
@@ -3690,6 +3722,7 @@ Text Translation:
   Translating, please wait: Käännetään, odota
   Translation failed: Kääntäminen epäonnistui
   Downloading Language Model: "Ladataan kielimallia {source} → {target} ({size}) osoitteesta {host}"
+  Downloading Language Models: "Ladataan kielen {language} kielimalleja ({size}) osoitteesta {host}"
   Language Not Available On Device: "Kieltä {language} ei voi kääntää tällä laitteella"
   Unknown Language: "Tämän tekstin kieli on tuntematon"
   Already In Language: "Tämä viesti on jo kielellä {language}"

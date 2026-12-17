@@ -77,6 +77,7 @@ const DEPENDENT_SETTINGS = {
   // The web build without the local API translates on the device only.
   'Settings.General Settings.Comment Translation.Translation Service': () => !!process.env.SUPPORTS_LOCAL_API,
   'Settings.General Settings.Comment Translation.Language Models': getters => getters.getTranslationService === 'device',
+  'Settings.General Settings.Comment Translation.Download Language': getters => getters.getTranslationService === 'device',
   'Settings.Player Settings.Switch to Audio in Background': getters => getters.getContinuePlaybackWhenScreenIsLocked,
   'Settings.Player Settings.Default Volume': getters => !getters.getRememberVolume,
   'Settings.Player Settings.Minimum Pause Before Rewinding': getters => getters.getRewindOnResume !== 0,
@@ -554,10 +555,6 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
       return useSponsorBlock && store.getters.getSponsorBlockEnableSubmission &&
         store.getters.getSponsorBlockGeneratedUserId !== ''
     }
-  }
-
-  if (sectionType === 'ai-slop-list') {
-    return supportsLocalApi
   }
 
   if (sectionType === 'return-youtube-dislike' && group === 'Return YouTube Dislike Url') {
