@@ -793,21 +793,28 @@ test.describe('with followed feeds', () => {
 
   test('shows the progress of watched items', async ({ page }) => {
     await mockFeeds(page)
-    await saveExternalHistoryEntry(page, 'https://www.twitch.tv/videos/3', { isWatched: true })
+    // A lower watched threshold counts it as watched halfway through
+    await saveExternalHistoryEntry(page, 'https://www.twitch.tv/videos/3', { isWatched: true, watchProgress: 60, lengthSeconds: 120 })
     await goTo(page, 'subscriptions')
     await page.locator('[data-rss-feeds-tab]').click()
     const items = page.locator('#subscriptionsPanel .ft-list-item')
     await expect(items).toHaveCount(2)
     await expect(items.first()).toHaveClass(/watched/)
     await expect(items.first().locator('.videoWatched')).toHaveText('Watched')
-    await expect(items.first().locator('.watchedProgressBar')).toBeVisible()
+    // Like on YouTube video cards, the line shows the saved position, not the whole length
+    await expect(items.first().locator('.watchedProgressBar')).toHaveAttribute('data-progress', '50')
     await expect(items.nth(1)).not.toHaveClass(/watched/)
     await expect(items.nth(1).locator('.watchedProgressBar')).toHaveCount(0)
 
     // Playback saves a position
     await saveExternalHistoryEntry(page, 'https://www.twitch.tv/videos/1', { watchProgress: 30, lengthSeconds: 120 })
-    await expect(items.nth(1).locator('.watchedProgressBar')).toBeVisible()
+    await expect(items.nth(1).locator('.watchedProgressBar')).toHaveAttribute('data-progress', '25')
     await expect(items.nth(1)).not.toHaveClass(/watched/)
+
+    // Marking it as watched without playing it leaves it without a position
+    await saveExternalHistoryEntry(page, 'https://www.twitch.tv/videos/1', { isWatched: true, lengthSeconds: 120 })
+    await expect(items.nth(1)).toHaveClass(/watched/)
+    await expect(items.nth(1).locator('.watchedProgressBar')).toHaveCount(0)
   })
 
   test('marks items as watched, copies their link, and downloads them from the context menu', async ({ app, page }) => {
@@ -1508,6 +1515,21 @@ test.describe('with new items', () => {
       await expect(titles).toHaveText(['New Atom video', 'Brand new VOD', 'Second new VOD', 'Newest VOD', 'Atom video', 'Older VOD'])
       await expect(newItems).toHaveCount(0)
 
+      // Like a channel's name, an item's feed name opens only the items of its feed,
+      // also once the filter changed while its address stayed open
+      const atomFeedName = panel.locator('.ft-list-item')
+        .filter({ has: page.locator('.h3Title', { hasText: /^Atom video$/ }) })
+        .locator('.channelName')
+      for (let index = 0; index < 2; index++) {
+        await atomFeedName.click()
+        await expect.poll(() => page.evaluate(() => window.$router.currentRoute.value.query.rssFeed)).toBe(ATOM_URL)
+        await expect(titles).toHaveText(['New Atom video', 'Atom video'])
+        await expect(filter).toContainText('PeerTube channel')
+        await filter.click()
+        await page.getByRole('option', { name: 'All feeds' }).click()
+        await expect(titles).toHaveCount(6)
+      }
+
       // Unfollowing the filtered feed shows the items of every feed again
       await filter.click()
       await page.getByRole('option', { name: 'PeerTube channel' }).click()
@@ -1596,7 +1618,7 @@ test.describe('with new items', () => {
       })
       const card = page.locator('#subscriptionsPanel .ft-list-item', { hasText: 'Brand new VOD' })
       await expect(card.locator('.newContentDot')).toHaveCount(0)
-      await expect(card.locator('.watchedProgressBar')).toBeVisible()
+      await expect(card).toHaveClass(/watched/)
 
       // The list stays open after the command
       await news.click({ button: 'right' })
@@ -1884,6 +1906,35 @@ test.describe('in the feed manager', () => {
     await manager.getByRole('button', { name: 'Remove Alpha news' }).click()
     await expect(rows).toHaveText([/Beta podcast/, /Gamma videos/])
     await expect(manager.getByRole('button', { name: 'Remove Gamma videos' })).toBeFocused()
+  })
+
+  test('asks before removing feeds when unsubscribing needs confirmation', async ({ page }) => {
+    await page.route(/^https?:\/\//, abortUnmockedRequest)
+    await page.evaluate(() => window.$store.dispatch('updateUnsubscriptionPopupStatus', true))
+    const manager = await openFeedManager(page)
+    const rows = manager.locator('.feedRow')
+    const prompt = page.getByRole('dialog', { name: 'Unsubscribe' })
+
+    // Canceling keeps the feed and the focus on its button
+    await manager.getByRole('button', { name: 'Remove Alpha news' }).click()
+    await expect(prompt).toContainText('Alpha news')
+    await prompt.getByRole('button', { name: 'No' }).click()
+    await expect(prompt).toBeHidden()
+    await expect(rows).toHaveText([/Beta podcast/, /Alpha news/, /Gamma videos/])
+    await expect(manager.getByRole('button', { name: 'Remove Alpha news' })).toBeFocused()
+
+    await manager.getByRole('button', { name: 'Remove Alpha news' }).click()
+    await prompt.getByRole('button', { name: 'Yes' }).click()
+    await expect(rows).toHaveText([/Beta podcast/, /Gamma videos/])
+    await expect(manager.getByRole('button', { name: 'Remove Gamma videos' })).toBeFocused()
+    await expect.poll(() => savedTitles(page)).toEqual(['Beta podcast', 'Gamma videos'])
+
+    await manager.locator('.selectAll label').click()
+    await manager.locator('.selectionBar').getByRole('button', { name: 'Remove' }).click()
+    await expect(prompt).toContainText('2 feeds')
+    await prompt.getByRole('button', { name: 'Yes' }).click()
+    await expect(rows).toHaveCount(0)
+    await expect.poll(() => savedTitles(page)).toEqual([])
   })
 })
 
@@ -2298,6 +2349,20 @@ test.describe('without followed feeds', () => {
         .find(entry => entry.videoId.includes(encodeURIComponent(url)) || entry.videoId.includes(url))
       return entry && { title: entry.title, thumbnail: entry.thumbnail }
     }, streamUrl)).toEqual({ title: 'Live stream', thumbnail: 'https://rss.example.test/stream.jpg' })
+
+    // The podcast's name opens its episodes, on the media page and in the history, whose entries don't save the feed
+    const showsPodcastEpisodes = async () => {
+      await expect.poll(() => page.evaluate(() => {
+        const { path, query } = window.$router.currentRoute.value
+        return { path, rssFeed: query.rssFeed }
+      })).toEqual({ path: '/subscriptions', rssFeed: 'https://rss.example.test/podcast.xml' })
+      await expect(page.locator('#subscriptionsPanel .ft-list-item .h3Title')).toHaveText(['Episode 1', 'Live stream'])
+    }
+    await page.locator(`${activeTab} .externalMediaCreatorProfile`).click()
+    await showsPodcastEpisodes()
+    await goTo(page, 'history')
+    await page.locator(`${activeTab} .ft-list-item`, { hasText: 'Episode 1' }).locator('.channelName').click()
+    await showsPodcastEpisodes()
   })
 
   test('imports and exports feeds as OPML from the RSS feed settings', async ({ page }) => {

@@ -7,7 +7,7 @@ import { computed, ref } from 'vue'
 import downloads from '../../src/renderer/store/modules/downloads.js'
 import { watchRouteForVideo } from '../../src/renderer/helpers/downloadPlayback.js'
 import { requestQueuedPlayback, takeQueuedPlayback } from '../../src/renderer/helpers/queuedPlayback.js'
-import { queuedRoutePath as getQueuedRoutePath } from '../../src/renderer/helpers/playlistSession.js'
+import { queuedRoutePath as getQueuedRoutePath, routePlaylistSessionKey } from '../../src/renderer/helpers/playlistSession.js'
 import { isExternalMediaHistoryId } from '../../src/renderer/helpers/externalMediaHistory.js'
 
 import watchQueue, {
@@ -212,7 +212,7 @@ function watchMethods(source, names) {
     const start = source.indexOf(`    ${name}:`)
     const end = source.indexOf('\n    },', start)
     return source.slice(start, end) + '\n}'
-  }).join(',')} })`, { showToast() {}, process: { env: {} }, URL, watchRouteForVideo, requestQueuedPlayback, getQueuedRoutePath, isExternalMediaHistoryId })
+  }).join(',')} })`, { showToast() {}, process: { env: {} }, URL, watchRouteForVideo, requestQueuedPlayback, getQueuedRoutePath, routePlaylistSessionKey, isExternalMediaHistoryId })
 }
 
 test('bedtime and the daily limit stop autoplay only after the queued videos', async () => {
@@ -247,6 +247,7 @@ test('the playlist a queue interrupted continues once, and starts when autoplay 
   const pushes = []
   const watch = {
     ...watchMethods(source, ['returnToPlaylistAfterQueue', 'handleSkipToNext', 'skipKeepsPlaying']),
+    $store: { commit() {} },
     playlistAfterQueue: { route, queuedPath: '/watch/queued' },
     queuedPlaybackVideoId: null,
     watchingPlaylist: false,
@@ -353,6 +354,7 @@ test('queued downloads explicitly start after loading even when general autoplay
     store: watch.$store,
     isActiveTab: { value: active },
     presentedOutsideTab: { value: presentedOutsideTab },
+    props: { playsSilentlyInBackground: false },
   })
   assert.equal(autoplay(true), true, 'the next queued file starts without enabling general autoplay')
   assert.equal(autoplay(false), false, 'a hidden tab must not start playing')
@@ -452,6 +454,7 @@ test('an explicit queue request starts a SABR replacement without re-enabling pr
     autoplayRequested,
     isActiveTab,
     presentedOutsideTab: { value: false },
+    props: { playsSilentlyInBackground: false },
     computed,
     suppressInitialAutoplay: true,
     store: { getters: { getAutoplayVideos: true } },
@@ -497,7 +500,7 @@ for (const format of ['dash', 'legacy']) {
           hasLoaded: ref(false),
           preferAutoQuality: ref(true),
           hasMultipleAudioTracks: ref(false),
-          player: { configure() {}, getVariantTracks: () => [] },
+          player: { configure() {}, getConfiguration: () => ({ abr: { enabled: true } }), getVariantTracks: () => [] },
           ui: {},
           ignoreErrors: false,
           foregroundLoadAbortController: null,

@@ -121,7 +121,7 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     defaultPlayback: 1,
     defaultProfile: MAIN_PROFILE_ID,
     preferredVideoCodec: 'auto',
-    defaultQuality: '720',
+    defaultQuality: '1080',
     meteredNetworkQualityLimit: 'none',
     defaultSkipInterval: 5,
     // Percentage points the volume shortcuts and scrolling over the player change the volume by
@@ -350,7 +350,7 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     hideFullscreenVideoTitle: false,
     showFullscreenActionsWhenPaused: true,
     pausedInterfaceHideDelay: 2.5,
-    playingInterfaceHideDelay: 3,
+    playingInterfaceHideDelay: 2.5,
     showLiveChatTimestamps: false,
     autoTranslateLiveChat: false,
     // Each service learns the channel and the user's IP address, so all are opt-in.
@@ -609,6 +609,8 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     // Excluded rather than included platforms, so platforms added later are on
     disabledPlatforms: [],
     twitchLiveNotifications: true,
+    // The IDs of the followed Twitch channels whose live streams the desktop app plays on its own
+    twitchAutoplayLiveChannels: [],
     enableTwitchPage: true,
     // Empty searches SepiaSearch
     peerTubeSearchServer: '',

@@ -29,7 +29,7 @@
     <div
       ref="card"
       class="ft-list-video ft-list-item"
-      :class="{ [appearance]: true, grid: layout === 'grid', list: layout === 'list', watched: showWatchedStyle && watchProgress?.watched }"
+      :class="{ [appearance]: true, grid: layout === 'grid', list: layout === 'list', watched: showWatchedStyle && position?.watched }"
       @contextmenu="openContextMenu"
       @keydown="handleTileKeydown"
       @pointerdown="startMenuHold"
@@ -107,9 +107,9 @@
             >
           </span>
           <FtEmbeddedProgress
-            v-if="watchProgress"
+            v-if="progress > 0"
             class="watchedProgressBar"
-            :progress="watchProgress.progress * 100"
+            :progress="progress * 100"
             :corner-radius="thumbnailProgressRadius"
             :end-arc-fraction="0.5"
             :line-width="3"
@@ -130,7 +130,7 @@
           {{ data.isLive ? t('Video.Live') : isUpcoming ? t('Video.Upcoming') : durationText }}
         </div>
         <div
-          v-if="showWatchedStyle && watchProgress?.watched"
+          v-if="showWatchedStyle && position?.watched"
           class="videoWatched"
         >
           {{ t('Video.Watched') }}
@@ -239,7 +239,7 @@
         <div class="infoLine">
           <!-- Like on Twitch, a stream with other channels lists them all on hover or when pressed -->
           <component
-            :is="collaborators.length > 0 ? 'button' : channelRoute ? 'router-link' : 'bdi'"
+            :is="collaborators.length > 0 ? 'button' : channelRoute || feedLinkAttributes ? 'router-link' : 'bdi'"
             v-if="data.author || platform"
             ref="channelNameRef"
             class="channelName"
@@ -444,7 +444,7 @@ import { useWatchDate } from '../../composables/useWatchDate'
 import { getAnimationSpeedMultiplier } from '../../helpers/animationSpeed'
 import { formatDate } from '../../helpers/dateFormat.js'
 import { externalMediaPlaylistEntry, getExternalMediaAuthorId, getExternalMediaHistoryId } from '../../helpers/externalMediaHistory'
-import { isHistoryEntryWatched } from '../../helpers/history'
+import { getHistoryEntryProgress, isHistoryEntryWatched } from '../../helpers/history'
 import { lightHaptic } from '../../helpers/mobileHaptics'
 import { isReducedMotionEnabled } from '../../helpers/reducedMotion'
 import { markRssFeedItemsAsSeen, markRssFeedItemsAsUnseen } from '../../helpers/rssFeeds'
@@ -473,6 +473,7 @@ import { findPlatformMetadata, getPlatformCategoryRoute, getPlatformChannelRoute
 import { isPlatformEnabled } from '../../helpers/platformEnabled'
 import { withTabTitle } from '../../helpers/tabTitles'
 import { getStreamTogetherRows } from '../../helpers/streamTogether'
+import { findMediaFileFeedUrl, getRssFeedLinkAttributes } from '../../helpers/rssFeedLinks'
 
 const props = defineProps({
   /**
@@ -620,12 +621,12 @@ const historyEntry = computed(() => historyId.value ? store.getters.getHistoryCa
 const position = computed(() => {
   const entry = historyEntry.value
   if (!entry || props.data.isLive) return null
-  const seconds = Number.isFinite(entry.watchProgress) ? entry.watchProgress : 0
-  if (isHistoryEntryWatched(entry)) return { watched: true, progress: 1, seconds }
-  const duration = entry.lengthSeconds > 0 ? entry.lengthSeconds : props.data.duration
-  return { watched: false, progress: duration > 0 ? Math.min(seconds / duration, 1) : 0, seconds }
+  return {
+    watched: isHistoryEntryWatched(entry),
+    seconds: Number.isFinite(entry.watchProgress) ? entry.watchProgress : 0
+  }
 })
-const watchProgress = computed(() => position.value?.progress > 0 ? position.value : null)
+const progress = computed(() => props.data.isLive ? 0 : getHistoryEntryProgress(historyEntry.value, props.data.duration))
 const watchDateText = useWatchDate(() => position.value?.watched ? historyEntry.value : null)
 const inUserPlaylist = computed(() => props.playlistType === 'user' && Boolean(props.playlistId))
 // Entries of a user playlist continue with the playlist, like YouTube videos in it
@@ -646,6 +647,13 @@ const channelFollowed = computed(() => showSubscribedBadge && followsItemChannel
 const channelRoute = computed(() => platform.value && props.data.channelId
   ? getPlatformChannelRoute(platform.value.id, props.data.channelId)
   : null)
+// Items of followed feeds, also podcast episodes in the history and playlists,
+// link to the items of their feed
+const feedLinkAttributes = computed(() => {
+  if (platform.value) return null
+  const feedUrl = props.data.feedUrl ?? findMediaFileFeedUrl(props.data.url)
+  return feedUrl ? getRssFeedLinkAttributes(feedUrl) : null
+})
 const channelAvatar = usePlatformChannelAvatar(
   () => ({ platform: props.data.platform, channelId: props.data.channelId, avatar: props.avatar || props.data.authorAvatar }),
   { enabled: () => !hideChannelAvatars.value }
@@ -687,7 +695,8 @@ const channelNameAttributes = computed(() => {
       }
     }
   }
-  return channelRoute.value ? { to: channelRoute.value, 'data-tab-title': props.data.author } : {}
+  if (channelRoute.value) return { to: channelRoute.value, 'data-tab-title': props.data.author }
+  return feedLinkAttributes.value ?? {}
 })
 /** @param {number} count */
 function watchingText(count) {
