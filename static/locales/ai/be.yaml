@@ -776,6 +776,8 @@ Settings:
       Keep Language Model Loaded: "Трымаць моўную мадэль {source} → {target} загружанай"
       Keep Loaded Description: "Замацаваныя мадэлі загружаюцца пры запуску праграмы і застаюцца ў памяці, таму іх пераклады пачынаюцца адразу."
       Language Download Failed: "Не ўдалося спампаваць моўныя мадэлі: {language}"
+      Download Models Automatically: "Спампоўваць моўныя мадэлі аўтаматычна"
+      Download Models Automatically Description: "Калі выключана, пераклады пытаюцца перад спампоўваннем, а спампаваныя мадэлі не абнаўляюцца."
     Avoid translation:
       Avoid translation: Аддаваць перавагу неперакладзенаму тэксту відэа
       Disabled: Выключана
@@ -1572,8 +1574,6 @@ Settings:
     Subscriptions And Profiles Effect: Усе падпіскі і дадатковыя профілі будуць выдалены назаўсёды. Даныя кэша стужкі таксама будуць ачышчаны.
     Playlists Description: Захоўвае назвы і апісанні спісаў прайгравання, а таксама захаваныя відэа.
     Playlists Effect: Кожны спіс прайгравання і пералік захаваных у ім відэа будуць выдалены назаўсёды. Спампаваныя медыяфайлы застануцца.
-    Settings And Sessions: Налады, сеансы ўкладак і напаміны
-    Settings And Sessions Description: "Налады праграмы, укладкі, якія можна аднавіць, і напаміны пра жывыя трансляцыі. Адкрыйце папку профілю, каб праглядзець іх або зрабіць рэзервовую копію."
     Cleanup Complete: Ачыстка сховішча завершана
     Cleanup Failed: Не ўдалося ачысціць сховішча
     Channel Index: Захаваныя каналы
@@ -1583,6 +1583,23 @@ Settings:
     Channel Index Effect: Старонкі каналаў больш не будуць адкрывацца па-за сеткай, а палітра каманд не знойдзе відэа з вашых падпісак, пакуль яны не будуць захаваны зноў. Вашы падпіскі не зменяцца.
     Comment Pins: Замацаваныя каментарыі
     Comment Pins Description: Каментарыі, якія вы замацавалі пад відэа і допісамі.
+    Managed Download Tools Hint: yt-dlp, FFmpeg і FFprobe, якія OpenTubeX спампаваў для спампоўванняў і прайгравання праз yt-dlp.
+    Language Models: Моўныя мадэлі
+    Language Models Description: Мадэлі, якія перакладаюць каментарыі і іншы тэкст на гэтай прыладзе, і рухавік, які іх запускае.
+    Manage Language Models: Кіраваць моўнымі мадэлямі
+    Delete Language Models: Выдаліць моўныя мадэлі
+    Delete Language Models Confirmation: Выдаліць усе спампаваныя моўныя мадэлі?
+    Delete Language Models Effect: Пераклад на прыладзе зноў спампуе мадэлі мовы, калі вы наступны раз будзеце перакладаць з яе.
+    Recommendation Data: Даныя для рэкамендацый
+    Recommendation Data Description: Відэа, якія вам паказваліся, якія вы адкрывалі, глядзелі, адзначалі «Падабаецца» або «Не цікавіць» і паводле якіх галоўная старонка ранжыруе свае рэкамендацыі.
+    Reset Recommendations Confirmation: Скінуць вашы рэкамендацыі?
+    Reset Recommendations Effect: Рэкамендацыі забудуць, чаму навучыліся з гэтых відэа і вашых водгукаў. Гісторыя прагляду захаваецца.
+    Settings Data: Налады і даныя ўліковага запісу
+    Settings Data Description: Налады праграмы, карыстальніцкія тэмы, стан сервера сінхранізацыі, а таксама адзнакі «Падабаецца» і «Не падабаецца» і галасы ў апытаннях, зробленыя тут. Адкрыйце папку профілю, каб праглядзець іх або зрабіць рэзервовую копію.
+    Tab Sessions: Сеансы ўкладак
+    Tab Sessions Description: Адкрытыя ўкладкі, якія OpenTubeX аднаўляе пры наступным запуску, і нядаўна закрытыя, якія можна адкрыць зноў.
+    Live Reminders: Напаміны пра жывыя трансляцыі
+    Live Reminders Description: Запланаваныя жывыя трансляцыі і прэм'еры, пра якія вы прасілі паведаміць.
   Subscription Settings:
     Advanced: Пашыраныя
     Pin Header While Scrolling: "Замацоўваць загаловак старонкі пры пракрутцы"
@@ -3833,6 +3850,7 @@ Text Translation:
   Language Not Available On Device: "Тэкст на мове {language} нельга перакласці на гэтай прыладзе"
   Unknown Language: "Мова гэтага тэксту невядомая"
   Already In Language: "Гэта паведамленне ўжо на мове {language}"
+  Confirm Download: "Для перакладу {source} → {target} на гэтай прыладзе патрэбныя моўныя мадэлі ({size}) з {host}."
   Browser Not Allowed To Download: "Mozilla дазваляе спампоўваць свае моўныя мадэлі толькі ў Firefox і Safari. Адкрыйце вэб-праграму ў адным з іх, каб перакладаць на прыладзе."
 Invidious:
   Errors:
@@ -3956,7 +3974,6 @@ Twitch Chat:
   Cancel Reply: 'Скасаваць адказ'
   Show Thread: 'Паказаць гутарку'
   Thread: 'Гутарка'
-  Close Thread: 'Закрыць гутарку'
   Thread Start Missing: 'Гэтая гутарка пачалася да таго, як вы адкрылі чат.'
   Mention Suggestions: 'Прапановы згадак'
   Followers Only: "Чат толькі для падпісчыкаў канала"
@@ -3993,7 +4010,6 @@ Twitch Chat:
   Highlighted Message: 'Вылучанае паведамленне'
   Redeemed Reward: 'Атрымана: {reward}'
   Redeemed A Reward: 'Атрымана ўзнагарода'
-  Close User Card: 'Закрыць профіль'
   Account Created: 'Уліковы запіс створаны {date}'
   Following Since: 'Сочыць з {date}'
   Subscribed Months: 'Падпісаны {count} месяц | Падпісаны {count} месяцы | Падпісаны {count} месяцаў'

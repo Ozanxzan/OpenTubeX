@@ -854,6 +854,8 @@ Settings:
       Keep Language Model Loaded: "{source} سے {target} لینگویج ماڈل لوڈ رکھیں"
       Keep Loaded Description: "پن کیے گئے ماڈلز ایپ شروع ہونے پر لوڈ ہوتے ہیں اور میموری میں رہتے ہیں، تاکہ ان کے ترجمے فوراً شروع ہوں۔"
       Language Download Failed: "{language} کے لینگویج ماڈلز ڈاؤن لوڈ نہیں ہو سکے"
+      Download Models Automatically: "لینگویج ماڈلز خود بخود ڈاؤن لوڈ کریں"
+      Download Models Automatically Description: "بند ہونے پر، ترجمے ڈاؤن لوڈ سے پہلے پوچھتے ہیں، اور ڈاؤن لوڈ شدہ ماڈلز اپ ڈیٹ نہیں ہوتے۔"
     Avoid translation:
       Avoid translation: ویڈیو کے غیر ترجمہ شدہ متن کو ترجیح دیں
       Disabled: غیر فعال
@@ -1644,8 +1646,6 @@ Settings:
     Subscriptions And Profiles Effect: تمام سبسکرپشنز اور اضافی پروفائلز مستقل طور پر حذف ہو جائیں گے۔ فیڈ کیش کا ڈیٹا بھی صاف ہو جائے گا۔
     Playlists Description: پلے لسٹس کے نام، تفصیلات اور محفوظ شدہ ویڈیوز محفوظ کرتا ہے۔
     Playlists Effect: ہر پلے لسٹ اور اس کی محفوظ شدہ ویڈیوز کی فہرست مستقل طور پر حذف ہو جائے گی۔ ڈاؤن لوڈ کردہ میڈیا فائلیں برقرار رہیں گی۔
-    Settings And Sessions: سیٹنگز، ٹیب سیشنز اور یاد دہانیاں
-    Settings And Sessions Description: "ایپ کی ترجیحات، بحال ہونے والے ٹیبز اور لائیو اسٹریم کی یاد دہانیاں۔ ان کا معائنہ یا بیک اپ کرنے کے لیے پروفائل ڈائریکٹری کھولیں۔"
     Cleanup Complete: اسٹوریج کی صفائی مکمل ہو گئی
     Cleanup Failed: اسٹوریج کی صفائی ناکام ہو گئی
     Channel Index: محفوظ کردہ چینلز
@@ -1655,6 +1655,23 @@ Settings:
     Channel Index Effect: چینل صفحات اب آف لائن نہیں کھلیں گے، اور کمانڈ پیلیٹ آپ کی سبسکرپشنز کی ویڈیوز اس وقت تک نہیں ڈھونڈے گا جب تک وہ دوبارہ محفوظ نہ ہو جائیں۔ آپ کی سبسکرپشنز تبدیل نہیں ہوں گی۔
     Comment Pins: پن کیے گئے تبصرے
     Comment Pins Description: ویڈیوز اور پوسٹس پر آپ کے پن کیے گئے تبصرے۔
+    Managed Download Tools Hint: وہ yt-dlp، FFmpeg اور FFprobe جو OpenTubeX نے ڈاؤن لوڈز اور yt-dlp پلے بیک کے لیے ڈاؤن لوڈ کیے۔
+    Language Models: لینگویج ماڈلز
+    Language Models Description: وہ ماڈلز جو اس ڈیوائس پر تبصروں اور دیگر متن کا ترجمہ کرتے ہیں، اور وہ انجن جو انہیں چلاتا ہے۔
+    Manage Language Models: لینگویج ماڈلز کا نظم کریں
+    Delete Language Models: لینگویج ماڈلز حذف کریں
+    Delete Language Models Confirmation: تمام ڈاؤن لوڈ شدہ لینگویج ماڈلز حذف کریں؟
+    Delete Language Models Effect: ڈیوائس پر ترجمہ اگلی بار جب آپ کسی زبان کا ترجمہ کریں گے تو اس کے ماڈلز دوبارہ ڈاؤن لوڈ کرے گا۔
+    Recommendation Data: تجاویز کا ڈیٹا
+    Recommendation Data Description: وہ ویڈیوز جو آپ کو دکھائی گئیں، جنہیں آپ نے کھولا، دیکھا، پسند کیا یا "دلچسپی نہیں" کے طور پر نشان زد کیا، اور جنہیں ہوم پیج اپنی تجاویز کی درجہ بندی کے لیے استعمال کرتا ہے۔
+    Reset Recommendations Confirmation: اپنی تجاویز ری سیٹ کریں؟
+    Reset Recommendations Effect: تجاویز وہ سب بھول جائیں گی جو انہوں نے ان ویڈیوز اور آپ کے تاثرات سے سیکھا۔ دیکھنے کی ہسٹری برقرار رہے گی۔
+    Settings Data: سیٹنگز اور اکاؤنٹ ڈیٹا
+    Settings Data Description: ایپ کی ترجیحات، حسب ضرورت تھیمز، سنک سرور کی حالت، اور وہ پسند، ناپسند اور پولز میں ووٹ جو آپ نے یہاں کیے۔ ان کا معائنہ یا بیک اپ کرنے کے لیے پروفائل فولڈر کھولیں۔
+    Tab Sessions: ٹیب سیشنز
+    Tab Sessions Description: وہ کھلے ٹیبز جنہیں OpenTubeX اگلی بار شروع ہونے پر بحال کرتا ہے، اور حال ہی میں بند کیے گئے ٹیبز جنہیں آپ دوبارہ کھول سکتے ہیں۔
+    Live Reminders: لائیو اسٹریم کی یاد دہانیاں
+    Live Reminders Description: طے شدہ لائیو اسٹریمز اور پریمیئرز جن کے بارے میں آپ نے مطلع کیے جانے کی درخواست کی۔
   Subscription Settings:
     Advanced: ایڈوانسڈ
     Pin Header While Scrolling: "اسکرول کرتے وقت صفحے کا ہیڈر پن کریں"
@@ -3802,6 +3819,7 @@ Text Translation:
   Language Not Available On Device: "اس ڈیوائس پر {language} کا ترجمہ نہیں ہو سکتا"
   Unknown Language: "اس متن کی زبان معلوم نہیں"
   Already In Language: "یہ پیغام پہلے ہی {language} میں ہے"
+  Confirm Download: "اس ڈیوائس پر {source} سے {target} ترجمے کے لیے {host} سے لینگویج ماڈلز ({size}) درکار ہیں۔"
   Browser Not Allowed To Download: "Mozilla اپنے زبان کے ماڈلز صرف Firefox اور Safari میں ڈاؤن لوڈ کرنے دیتا ہے۔ آلے پر ترجمہ کرنے کے لیے ویب ایپ ان میں سے کسی ایک میں کھولیں۔"
 Invidious:
   Errors:
@@ -3925,7 +3943,6 @@ Twitch Chat:
   Cancel Reply: 'جواب منسوخ کریں'
   Show Thread: 'تھریڈ دکھائیں'
   Thread: 'تھریڈ'
-  Close Thread: 'تھریڈ بند کریں'
   Thread Start Missing: 'یہ تھریڈ آپ کے چیٹ کھولنے سے پہلے شروع ہوا تھا۔'
   Mention Suggestions: 'ذکر کی تجاویز'
   Followers Only: "صرف فالوورز کے لیے چیٹ"
@@ -3962,7 +3979,6 @@ Twitch Chat:
   Highlighted Message: 'نمایاں پیغام'
   Redeemed Reward: '{reward} حاصل کیا'
   Redeemed A Reward: 'ایک انعام حاصل کیا'
-  Close User Card: 'پروفائل بند کریں'
   Account Created: 'اکاؤنٹ {date} کو بنایا گیا'
   Following Since: '{date} سے فالو کر رہے ہیں'
   Subscribed Months: '{count} مہینے سے سبسکرائبر | {count} مہینوں سے سبسکرائبر'

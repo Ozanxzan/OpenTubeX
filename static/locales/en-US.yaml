@@ -1297,6 +1297,8 @@ Settings:
       Keep Language Model Loaded: "Keep the {source} to {target} language model loaded"
       Keep Loaded Description: "Pinned models load when the app starts and stay in memory, so their translations start right away."
       Language Download Failed: "Could not download the {language} language models"
+      Download Models Automatically: Download language models automatically
+      Download Models Automatically Description: "When off, translations ask before downloading, and downloaded models aren't updated."
     Content Language:
       Content Language: "Content language"
       App Language: "App language"
@@ -2249,6 +2251,7 @@ Settings:
     Browser Runtime Data Hint: Chromium’s session and local storage, cookies, privacy and network state, and crash files.
     Download Tools: Download tools
     Download Tools Hint: yt-dlp, Python, and FFmpeg, which downloads and yt-dlp playback need. OpenTubeX unpacks them from the app.
+    Managed Download Tools Hint: The yt-dlp, FFmpeg, and FFprobe that OpenTubeX downloaded for downloads and yt-dlp playback.
     WebView Data Hint: The WebView’s databases, local storage, and cookies, including the subscription cache.
     Subscription Feed Cache: Subscription and feed cache
     Subscription Feed Cache Description: Stores fetched subscription videos, Shorts, live streams, and posts. OpenTubeX recreates it on the next feed refresh.
@@ -2285,6 +2288,12 @@ Settings:
     Clear Playback Caches Confirmation: Clear the yt-dlp and player caches?
     Playback Caches Effect: The next local playback request may take longer while stream and player data is fetched again.
     Clear Cache: Clear cache
+    Language Models: Language models
+    Language Models Description: Models that translate comments and other text on this device, and the engine that runs them.
+    Manage Language Models: Manage language models
+    Delete Language Models: Delete language models
+    Delete Language Models Confirmation: Delete all downloaded language models?
+    Delete Language Models Effect: On-device translation downloads a language's models again the next time you translate it.
     History Data: Stored histories
     Video Metadata Description: Stores past titles, thumbnails, and descriptions for supported videos. Old revisions cannot be recreated after deletion.
     Video Metadata Effect: Saved metadata revisions will be deleted permanently. Current video details can still be fetched again.
@@ -2295,6 +2304,10 @@ Settings:
     Watch History Effect: Viewed-video records and saved progress will be deleted. Watch statistics will remain.
     Clear Watch Statistics Confirmation: Delete all watch statistics?
     Watch Statistics Effect: Daily viewing totals will be deleted. Watch history will remain.
+    Recommendation Data: Recommendation data
+    Recommendation Data Description: Videos you were shown, opened, watched, liked, or marked as not interested, which the home page uses to rank its recommendations.
+    Reset Recommendations Confirmation: Reset your recommendations?
+    Reset Recommendations Effect: Recommendations forget what they learned from these videos and your feedback. Watch history will remain.
     Search History: Search history
     Search History Description: Stores searches you chose to remember.
     Comment Pins: Pinned comments
@@ -2312,8 +2325,12 @@ Settings:
     Subscriptions And Profiles Effect: All subscriptions and extra profiles will be deleted permanently. Feed cache data will also be cleared.
     Playlists Description: Stores playlist names, descriptions, and saved videos.
     Playlists Effect: Every playlist and its saved-video list will be deleted permanently. Downloaded media files will remain.
-    Settings And Sessions: Settings, tab sessions, and reminders
-    Settings And Sessions Description: "App preferences, restorable tabs, and live stream reminders. Open the profile folder to inspect or back them up."
+    Settings Data: Settings and account data
+    Settings Data Description: App preferences, custom themes, the sync server's state, and the likes, dislikes, and poll votes you made here. Open the profile folder to inspect or back them up.
+    Tab Sessions: Tab sessions
+    Tab Sessions Description: The open tabs that OpenTubeX restores at the next start, and the recently closed ones you can reopen.
+    Live Reminders: Live stream reminders
+    Live Reminders Description: Scheduled live streams and premieres you asked to be notified about.
     Cleanup Complete: Storage cleanup finished
     Cleanup Failed: Storage cleanup failed
   Subscription Settings:
@@ -5073,7 +5090,6 @@ Twitch Chat:
   Cancel Reply: "Cancel reply"
   Show Thread: "Show thread"
   Thread: "Thread"
-  Close Thread: "Close thread"
   Thread Start Missing: "This thread started before you opened the chat."
   Mention Suggestions: "Mention suggestions"
   Followers Only: "Followers-only chat"
@@ -5130,7 +5146,6 @@ Twitch Chat:
   Highlighted Message: "Highlighted message"
   Redeemed Reward: "Redeemed {reward}"
   Redeemed A Reward: "Redeemed a reward"
-  Close User Card: "Close profile"
   Account Created: "Account created on {date}"
   Following Since: "Following since {date}"
   Subscribed Months: "Subscribed for {count} month | Subscribed for {count} months"
@@ -5162,4 +5177,5 @@ Text Translation:
   Language Not Available On Device: "{language} can't be translated on this device"
   Unknown Language: The language of this text is unknown
   Already In Language: This message is already in {language}
+  Confirm Download: "Translating {source} into {target} on this device needs language models ({size}) from {host}."
   Browser Not Allowed To Download: Mozilla only lets Firefox and Safari download its language models. Open the web app in one of them to translate on the device.

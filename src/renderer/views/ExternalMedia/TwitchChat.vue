@@ -305,27 +305,24 @@
         :aria-labelledby="threadTitleId"
         @keydown.esc="closeThread"
       >
+        <!-- It goes back to the messages; a close button here would sit right below the chat's own. -->
         <header class="twitchChatThreadHeader">
+          <button
+            ref="threadBackButton"
+            type="button"
+            class="liveChatActionButton"
+            :aria-label="t('Back')"
+            :title="t('Back')"
+            @click="closeThread"
+          >
+            <FtIcon :icon="['fas', 'arrow-left']" />
+          </button>
           <h4
             :id="threadTitleId"
             class="twitchChatThreadTitle"
           >
-            <FtIcon
-              :icon="['fas', 'reply']"
-              aria-hidden="true"
-            />
             {{ t('Twitch Chat.Thread') }}
           </h4>
-          <button
-            ref="threadCloseButton"
-            type="button"
-            class="liveChatActionButton"
-            :aria-label="t('Twitch Chat.Close Thread')"
-            :title="t('Twitch Chat.Close Thread')"
-            @click="closeThread"
-          >
-            <FtIcon :icon="['fas', 'xmark']" />
-          </button>
         </header>
         <div
           ref="threadScrollport"
@@ -690,6 +687,7 @@ import TwitchChatComposer from './TwitchChatComposer.vue'
 import { MAX_AUTOMATIC_CANDIDATES, useChatTranslation } from '../../composables/useChatTranslation'
 import { useActiveChatRow } from '../../composables/useActiveChatRow'
 import { MODEL_LANGUAGES, toModelLanguage } from '../../helpers/translation/languages'
+import { TranslationDownloadNotConfirmedError } from '../../helpers/translation/downloadConfirmation'
 import { normalizeYouTubeCaptionLanguageCode } from '../../helpers/player/youtubeCaptionLanguages'
 import FtSelect from '../../components/FtSelect/FtSelect.vue'
 import { supportsAnchorPositioning } from '../../helpers/anchoredPosition'
@@ -1343,13 +1341,55 @@ function getMessageRenderer() {
 
 const renderedMessages = computed(() => visibleMessages.value.map(getMessageRenderer()))
 
+/** @type {{ key: string, promise: Promise<string>, language: string | null, failed: boolean } | null} */
+let broadcasterLanguage = null
+/**
+ * The language of the channel's streams, which most of its chat writes in.
+ * Asked only once someone translates, which most never do.
+ * @param {boolean} [retryFailed] asks again after a failed request
+ * @returns {Promise<string>} a language tag, or an empty string when unknown
+ */
+function loadBroadcasterLanguage(retryFailed = false) {
+  // A replay's target is the video, whose channel only its ID identifies
+  const channel = props.target.type === 'replay'
+    ? (channelId.value === null ? null : { id: channelId.value })
+    : { login: props.target.id }
+  if (channel === null) return Promise.resolve('')
+
+  const key = 'id' in channel ? `id:${channel.id}` : `login:${channel.login}`
+  if (broadcasterLanguage?.key !== key || (retryFailed && broadcasterLanguage.failed)) {
+    const entry = { key, promise: Promise.resolve(''), language: null, failed: false }
+    entry.promise = fetchTwitchBroadcasterLanguage(appFetch, channel)
+      .then((language) => {
+        entry.language = language
+        return language
+      }, (error) => {
+        console.warn('Could not load the language of the Twitch channel', error)
+        entry.failed = true
+        return ''
+      })
+    broadcasterLanguage = entry
+  }
+  return broadcasterLanguage.promise
+}
+
+/**
+ * The channel's language once it has loaded. Translations don't wait for it,
+ * as it only settles short messages that detection finds ambiguous.
+ * @returns {string | null}
+ */
+function getLoadedBroadcasterLanguage() {
+  loadBroadcasterLanguage()
+  return broadcasterLanguage?.language ?? null
+}
+
 const {
   enabled: translationEnabled,
   automatic: autoTranslateChat,
   translations: chatTranslations,
   toggleTranslation,
   translateAutomatically,
-} = useChatTranslation(() => isTabPresented?.value !== false)
+} = useChatTranslation(() => isTabPresented?.value !== false, getLoadedBroadcasterLanguage)
 
 const { activeRow, activateRow, leaveRows, blurRows } = useActiveChatRow()
 const activeTranslation = computed(() => activeRow.value ? chatTranslations.get(activeRow.value.dataset.messageId) : undefined)
@@ -1560,7 +1600,7 @@ const openThreadId = ref(null)
 const threadTitleId = useId()
 const threadScrollport = useTemplateRef('threadScrollport')
 const threadContent = useTemplateRef('threadContent')
-const threadCloseButton = useTemplateRef('threadCloseButton')
+const threadBackButton = useTemplateRef('threadBackButton')
 
 /**
  * @param {any} message
@@ -1636,7 +1676,7 @@ async function openThread(message) {
   }
   await nextTick()
   if (threadScrollport.value) scrollOverlayToEnd(threadScrollport.value, threadContent.value)
-  if (!canReply.value) threadCloseButton.value?.focus()
+  if (!canReply.value) threadBackButton.value?.focus()
 }
 
 /**
@@ -1766,14 +1806,8 @@ async function toggleOutgoingTranslation() {
   composer.value?.focus()
   if (!translateOutgoing.value || broadcasterLanguageRequested) return
 
-  // Asked only once someone translates their messages, which most never do.
   broadcasterLanguageRequested = true
-  let language = ''
-  try {
-    language = toModelLanguage(await fetchTwitchBroadcasterLanguage(appFetch, props.target.id))
-  } catch (error) {
-    console.warn('Could not load the language of the Twitch channel', error)
-  }
+  const language = toModelLanguage(await loadBroadcasterLanguage(true))
   if (outgoingLanguage.value === '') {
     outgoingLanguage.value = MODEL_LANGUAGES.includes(language) ? language : 'en'
   }
@@ -1782,13 +1816,15 @@ async function toggleOutgoingTranslation() {
 /**
  * @param {string} text
  * @param {'youtube' | 'device'} [service] the selected one by default
+ * @param {boolean} [automatic] whether the user didn't ask for it, such as a preview while typing
  */
-async function translateOutgoingText(text, service) {
+async function translateOutgoingText(text, service, automatic = false) {
   const { translateOwnChatMessage } = await import('../../helpers/translation/index')
   return toChatMessage(await translateOwnChatMessage(text, outgoingLanguage.value, {
     sourceLanguage: normalizeYouTubeCaptionLanguageCode(locale.value),
     protectedWords: composerEmotes.value,
     service,
+    automatic,
   }))
 }
 
@@ -1824,12 +1860,15 @@ function scheduleOutgoingPreview() {
     const language = outgoingLanguage.value
     try {
       // The preview stays on the device, even if the setting changes before it runs.
-      const text = await translateOutgoingText(typed, 'device')
+      // Previews ask for each download once a session, while Send asks again.
+      const text = await translateOutgoingText(typed, 'device', true)
       if (generation === outgoingGeneration) outgoingPreview.value = { source: typed, language, text }
     } catch (error) {
       if (generation === outgoingGeneration) {
         outgoingPreview.value = null
-        outgoingError.value = t('Twitch Chat.Translation Failed', { error: error instanceof Error ? error.message : String(error) })
+        if (!(error instanceof TranslationDownloadNotConfirmedError)) {
+          outgoingError.value = t('Twitch Chat.Translation Failed', { error: error instanceof Error ? error.message : String(error) })
+        }
       }
     } finally {
       if (generation === outgoingGeneration) outgoingLoading.value = false
@@ -1878,7 +1917,11 @@ async function sendComposerMessage(text) {
     if (generation === outgoingGeneration) outgoingPreview.value = { source: typed, language, text }
   } catch (error) {
     if (generation === outgoingGeneration) {
-      outgoingError.value = t('Twitch Chat.Translation Failed', { error: error instanceof Error ? error.message : String(error) })
+      outgoingPreview.value = null
+      // A download the user declined needs no message.
+      if (!(error instanceof TranslationDownloadNotConfirmedError)) {
+        outgoingError.value = t('Twitch Chat.Translation Failed', { error: error instanceof Error ? error.message : String(error) })
+      }
     }
   } finally {
     sendingTranslation = false

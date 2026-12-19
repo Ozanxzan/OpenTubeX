@@ -754,6 +754,8 @@ Settings:
       Keep Language Model Loaded: "Zadrži jezični model {source} → {target} učitanim"
       Keep Loaded Description: "Prikvačeni modeli učitavaju se pri pokretanju aplikacije i ostaju u memoriji, pa njihovi prijevodi počinju odmah."
       Language Download Failed: "Nije moguće preuzeti jezične modele za: {language}"
+      Download Models Automatically: "Automatski preuzimaj jezične modele"
+      Download Models Automatically Description: "Kad je isključeno, prijevodi pitaju prije preuzimanja, a preuzeti modeli se ne ažuriraju."
     Avoid translation:
       Avoid translation: Daj prednost neprevedenom tekstu videozapisa
       Disabled: Onemogućeno
@@ -1539,8 +1541,6 @@ Settings:
     Subscriptions And Profiles Effect: Sve pretplate i dodatni profili trajno će se izbrisati. Izbrisat će se i podaci predmemorije sažetka sadržaja.
     Playlists Description: Pohranjuje nazive i opise popisa za reprodukciju te spremljene videozapise.
     Playlists Effect: Svaki popis za reprodukciju i njegov popis spremljenih videozapisa trajno će se izbrisati. Preuzete medijske datoteke ostat će spremljene.
-    Settings And Sessions: Postavke, sesije kartica i podsjetnici
-    Settings And Sessions Description: "Postavke aplikacije, kartice koje se mogu obnoviti i podsjetnici na prijenose uživo. Otvorite mapu profila da biste ih pregledali ili sigurnosno kopirali."
     Cleanup Complete: Čišćenje prostora za pohranu dovršeno
     Cleanup Failed: Čišćenje prostora za pohranu nije uspjelo
     Channel Index: Spremljeni kanali
@@ -1550,6 +1550,23 @@ Settings:
     Channel Index Effect: Stranice kanala više se neće moći otvoriti izvan mreže, a paleta naredbi neće pronalaziti videozapise tvojih pretplata dok se ponovno ne spreme. Tvoje se pretplate neće promijeniti.
     Comment Pins: Prikvačeni komentari
     Comment Pins Description: Komentari koje ste prikvačili na videozapise i objave.
+    Managed Download Tools Hint: yt-dlp, FFmpeg i FFprobe koje je OpenTubeX preuzeo za preuzimanja i reprodukciju putem yt-dlp-a.
+    Language Models: Jezični modeli
+    Language Models Description: Modeli koji na ovom uređaju prevode komentare i drugi tekst te pogon koji ih pokreće.
+    Manage Language Models: Upravljaj jezičnim modelima
+    Delete Language Models: Izbriši jezične modele
+    Delete Language Models Confirmation: Izbrisati sve preuzete jezične modele?
+    Delete Language Models Effect: Prevođenje na uređaju ponovno preuzima modele jezika kada sljedeći put prevodiš s tog jezika.
+    Recommendation Data: Podaci za preporuke
+    Recommendation Data Description: Videozapisi koji su ti prikazani, otvoreni, pogledani ili označeni sa „Sviđa mi se” ili „Ne zanima me”, prema kojima početna stranica rangira svoje preporuke.
+    Reset Recommendations Confirmation: Poništiti tvoje preporuke?
+    Reset Recommendations Effect: Preporuke zaboravljaju što su naučile iz ovih videozapisa i tvojih povratnih informacija. Povijest gledanja ostaje.
+    Settings Data: Postavke i podaci računa
+    Settings Data Description: Postavke aplikacije, prilagođene teme, stanje poslužitelja za sinkronizaciju te sviđanja, nesviđanja i glasovi u anketama dani ovdje. Otvori mapu profila da ih pregledaš ili sigurnosno kopiraš.
+    Tab Sessions: Sesije kartica
+    Tab Sessions Description: Otvorene kartice koje OpenTubeX vraća pri sljedećem pokretanju i nedavno zatvorene kartice koje možeš ponovno otvoriti.
+    Live Reminders: Podsjetnici na prijenose uživo
+    Live Reminders Description: Zakazani prijenosi uživo i premijere o kojima želiš primiti obavijest.
   Subscription Settings:
     Advanced: Napredno
     Pin Header While Scrolling: "Prikvači zaglavlje stranice pri pomicanju"
@@ -3766,6 +3783,7 @@ Text Translation:
   Language Not Available On Device: "Tekst ({language}) ne može se prevesti na ovom uređaju"
   Unknown Language: "Jezik ovog teksta nije poznat"
   Already In Language: "Ova je poruka već na jeziku: {language}"
+  Confirm Download: "Za prijevod {source} → {target} na ovom uređaju potrebni su jezični modeli ({size}) s poslužitelja {host}."
   Browser Not Allowed To Download: "Mozilla dopušta preuzimanje svojih jezičnih modela samo u Firefoxu i Safariju. Otvorite web-aplikaciju u jednom od njih za prevođenje na uređaju."
 Invidious:
   Errors:
@@ -3889,7 +3907,6 @@ Twitch Chat:
   Cancel Reply: 'Odustani od odgovora'
   Show Thread: 'Prikaži nit'
   Thread: 'Nit'
-  Close Thread: 'Zatvori nit'
   Thread Start Missing: 'Ova je nit započela prije nego što ste otvorili chat.'
   Mention Suggestions: 'Prijedlozi spominjanja'
   Followers Only: "Chat samo za pratitelje"
@@ -3926,7 +3943,6 @@ Twitch Chat:
   Highlighted Message: 'Istaknuta poruka'
   Redeemed Reward: 'Iskorištena nagrada: {reward}'
   Redeemed A Reward: 'Iskorištena nagrada'
-  Close User Card: 'Zatvori profil'
   Account Created: 'Račun stvoren {date}'
   Following Since: 'Prati od {date}'
   Subscribed Months: 'Pretplata {count} mjesec | Pretplata {count} mjeseca | Pretplata {count} mjeseci'

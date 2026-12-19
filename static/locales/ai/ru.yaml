@@ -709,6 +709,8 @@ Settings:
       Keep Language Model Loaded: "Держать языковую модель {source} → {target} загруженной"
       Keep Loaded Description: "Закреплённые модели загружаются при запуске приложения и остаются в памяти, поэтому их переводы начинаются сразу."
       Language Download Failed: "Не удалось загрузить языковые модели: {language}"
+      Download Models Automatically: "Загружать языковые модели автоматически"
+      Download Models Automatically Description: "Если выключено, переводы спрашивают перед загрузкой, а загруженные модели не обновляются."
     Avoid translation:
       Avoid translation: Предпочитать исходный текст видео
       Disabled: Отключено
@@ -1494,8 +1496,6 @@ Settings:
     Subscriptions And Profiles Effect: Все подписки и дополнительные профили будут удалены безвозвратно. Данные кеша ленты также будут очищены.
     Playlists Description: Хранит названия и описания плейлистов, а также сохранённые видео.
     Playlists Effect: Все плейлисты и списки сохранённых в них видео будут удалены безвозвратно. Загруженные медиафайлы сохранятся.
-    Settings And Sessions: Настройки, сеансы вкладок и напоминания
-    Settings And Sessions Description: "Настройки приложения, восстанавливаемые вкладки и напоминания о прямых трансляциях. Откройте папку профиля, чтобы просмотреть их или создать резервную копию."
     Cleanup Complete: Очистка хранилища завершена
     Cleanup Failed: Не удалось очистить хранилище
     Channel Index: Сохранённые каналы
@@ -1505,6 +1505,23 @@ Settings:
     Channel Index Effect: Страницы каналов больше не будут открываться без подключения, а палитра команд не найдёт видео из ваших подписок, пока они не будут сохранены снова. Ваши подписки не изменятся.
     Comment Pins: Закреплённые комментарии
     Comment Pins Description: Комментарии, которые вы закрепили под видео и публикациями.
+    Managed Download Tools Hint: yt-dlp, FFmpeg и FFprobe, которые OpenTubeX скачал для загрузок и воспроизведения через yt-dlp.
+    Language Models: Языковые модели
+    Language Models Description: Модели, которые переводят комментарии и другой текст на этом устройстве, и движок, который их запускает.
+    Manage Language Models: Управление языковыми моделями
+    Delete Language Models: Удалить языковые модели
+    Delete Language Models Confirmation: Удалить все загруженные языковые модели?
+    Delete Language Models Effect: Перевод на устройстве снова загрузит модели языка при следующем переводе с этого языка.
+    Recommendation Data: Данные рекомендаций
+    Recommendation Data Description: Видео, которые вам показывали, которые вы открывали, смотрели, отметили как понравившиеся или как неинтересные. По ним главная страница ранжирует свои рекомендации.
+    Reset Recommendations Confirmation: Сбросить ваши рекомендации?
+    Reset Recommendations Effect: Рекомендации забудут всё, чему научились на этих видео и ваших отзывах. История просмотров сохранится.
+    Settings Data: Настройки и данные аккаунта
+    Settings Data Description: Настройки приложения, пользовательские темы, состояние сервера синхронизации, а также отметки «Нравится», «Не нравится» и голоса в опросах, оставленные здесь. Откройте папку профиля, чтобы просмотреть их или создать резервную копию.
+    Tab Sessions: Сеансы вкладок
+    Tab Sessions Description: Открытые вкладки, которые OpenTubeX восстановит при следующем запуске, и недавно закрытые, которые можно открыть снова.
+    Live Reminders: Напоминания о прямых трансляциях
+    Live Reminders Description: Запланированные прямые трансляции и премьеры, о которых вы попросили уведомить.
   Subscription Settings:
     Advanced: Дополнительно
     Pin Header While Scrolling: "Закреплять заголовок страницы при прокрутке"
@@ -3716,6 +3733,7 @@ Text Translation:
   Language Not Available On Device: "Текст на языке {language} нельзя перевести на этом устройстве"
   Unknown Language: "Язык этого текста неизвестен"
   Already In Language: "Это сообщение уже на языке {language}"
+  Confirm Download: "Для перевода {source} → {target} на этом устройстве нужны языковые модели ({size}) с {host}."
   Browser Not Allowed To Download: "Mozilla разрешает скачивать свои языковые модели только в Firefox и Safari. Откройте веб-приложение в одном из них, чтобы переводить на устройстве."
 Invidious:
   Errors:
@@ -3839,7 +3857,6 @@ Twitch Chat:
   Cancel Reply: 'Отменить ответ'
   Show Thread: 'Показать ветку'
   Thread: 'Ветка'
-  Close Thread: 'Закрыть ветку'
   Thread Start Missing: 'Эта ветка началась до того, как вы открыли чат.'
   Mention Suggestions: 'Варианты упоминаний'
   Followers Only: "Чат только для фолловеров"
@@ -3876,7 +3893,6 @@ Twitch Chat:
   Highlighted Message: 'Выделенное сообщение'
   Redeemed Reward: 'Активирована награда «{reward}»'
   Redeemed A Reward: 'Активирована награда'
-  Close User Card: 'Закрыть профиль'
   Account Created: 'Аккаунт создан {date}'
   Following Since: 'Отслеживает с {date}'
   Subscribed Months: 'Подписка: {count} месяц | Подписка: {count} месяца | Подписка: {count} месяцев'

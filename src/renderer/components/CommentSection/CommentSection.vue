@@ -412,7 +412,7 @@ import { getWatchedComments } from '../../helpers/commentReplyNotifications'
 
 import { debounce, formatDurationAsTimestamp, getInvidiousApiErrorMessage, showInvidiousFallbackToast, copyToClipboard, formatViewCount, showApiErrorToast, showToast } from '../../helpers/utils'
 import { useTextTranslationSettings } from '../../composables/useTextTranslation'
-import { queueAutomaticTranslation } from '../../helpers/comment-translations'
+import { likelyTextLanguageKey, queueAutomaticTranslation } from '../../helpers/comment-translations'
 import {
   getReplyContinuationToken,
   getReplyLoadState,
@@ -443,6 +443,7 @@ import {
   parseLocalSubscriberCount
 } from '../../helpers/api/local'
 import { translateCommentText } from '../../helpers/translation/index'
+import { TranslationDownloadNotConfirmedError } from '../../helpers/translation/downloadConfirmation'
 import { getRequestLanguage, parseInRequestLanguage, setRequestLanguage } from '../../helpers/youtube-text'
 import {
   getInvidiousCommunityPostCommentReplies,
@@ -452,6 +453,7 @@ import {
 } from '../../helpers/api/invidious'
 
 const phonePanelHeader = inject('phonePanelHeader', null)
+const getLikelyCommentLanguage = inject(likelyTextLanguageKey, null)
 // Only the fullscreen dock and the phone sheet scroll the comments themselves.
 // Elsewhere the page scrolls them, and a scroll container around them would
 // clip the margin in which Chromium renders the `content-visibility: auto`
@@ -1637,7 +1639,7 @@ async function toggleCommentTranslation(comment, automatically = false) {
   const request = Symbol('translation request')
   comment.translationRequest = request
   try {
-    const translatedText = await translateCommentText(source, targetLanguage)
+    const translatedText = await translateCommentText(source, targetLanguage, { automatic: automatically, likelyLanguage: getLikelyCommentLanguage?.() })
     // An edit saved meanwhile replaced the text this translates, or its translation is no longer offered.
     if (comment.translationText !== source || comment.translationRequest !== request) return
     comment.translatedText = translatedText
@@ -1645,7 +1647,8 @@ async function toggleCommentTranslation(comment, automatically = false) {
     comment.showTranslated = true
   } catch (error) {
     console.error(error)
-    if (!automatically) showApiErrorToast(t('Comments.Comment translation failed'), error)
+    // A download the user declined needs no message.
+    if (!automatically && !(error instanceof TranslationDownloadNotConfirmedError)) showApiErrorToast(t('Comments.Comment translation failed'), error)
   } finally {
     loadingTranslationIds.delete(comment.id)
 

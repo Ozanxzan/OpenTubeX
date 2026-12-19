@@ -485,8 +485,8 @@ test.describe('manual comment loading', () => {
 
     const translations = page.locator('.commentThread > .commentTranslation .commentTranslationButton')
     const translatedTexts = page.locator('.commentThread > .commentText').filter({ hasText: /^Translated comment text$/ })
-    // The first page has 16 comments whose language is detected as English
-    const offeredCount = 16
+    // The first page has 17 comments whose language is detected as English
+    const offeredCount = 17
     await expect(translations).toHaveCount(offeredCount)
     await expect(translatedTexts).toHaveCount(offeredCount)
     expect(translationRequestCount).toBe(offeredCount)
@@ -500,12 +500,77 @@ test.describe('manual comment loading', () => {
 
     // Detecting the language again offers the translation again, which must not undo Show original
     await page.evaluate(async () => {
-      await window.$store.dispatch('updateCommentTranslationIgnoredLanguages', ['fr'])
+      await window.$store.dispatch('updateCommentTranslationIgnoredLanguages', ['ja'])
     })
     await expect(translatedTexts).toHaveCount(offeredCount - 1)
     await expect(comment.locator(':scope > .commentTranslation .commentTranslationButton')).toBeVisible()
     await expect(commentText).not.toHaveText('Translated comment text')
     expect(translationRequestCount).toBe(offeredCount)
+  })
+
+  test('asks before downloading on-device language models when they do not download automatically', async ({ app, page }) => {
+    await mockPlayableWatchPage(app, page)
+
+    await page.evaluate(async () => {
+      const store = window.$store
+      await store.dispatch('updateCurrentLocale', 'de-DE')
+      await store.dispatch('updateTranslationService', 'device')
+      await store.dispatch('updateAutoDownloadTranslationModels', false)
+      await store.dispatch('updateAutoTranslateComments', true)
+    })
+
+    const file = fileType => ({
+      name: `${fileType}.bin`,
+      attachment: { location: `main-workspace/translations/${fileType}.zst`, hash: '0'.repeat(64), size: 1_000_000 },
+      decompressedHash: '0'.repeat(64),
+      decompressedSize: 2_000_000,
+    })
+    await page.route('https://firefox.settings.services.mozilla.com/**', (route) => {
+      const data = route.request().url().includes('/translations-wasm-v2/')
+        ? [{ ...file('engine'), name: 'bergamot-translator', version: '4.0' }]
+        : ['model', 'lex', 'vocab'].map(fileType => ({ ...file(fileType), sourceLanguage: 'en', targetLanguage: 'de', version: '3.0', fileType }))
+      return route.fulfill({ json: { data } })
+    })
+    const downloads = []
+    await page.route('https://firefox-settings-attachments.cdn.mozilla.net/**', (route) => {
+      downloads.push(route.request().url())
+      return route.fulfill({ status: 404 })
+    })
+
+    await openMockedVideo(page)
+
+    const loadComments = page.locator('.getCommentsTitle')
+    await loadComments.scrollIntoViewIfNeeded()
+    await loadComments.click()
+    await expect(page.locator('.commentsTitle')).toBeVisible({ timeout: 30_000 })
+
+    // Automatic translations ask once, in a toast, and wait for the answer without downloading.
+    const confirmation = page.locator('[data-sonner-toast]').filter({ hasText: 'firefox-settings-attachments.cdn.mozilla.net' })
+    await expect(confirmation).toHaveCount(1)
+    expect(downloads).toEqual([])
+    // Dismissing it declines, and the comments keep their Translate buttons.
+    await confirmation.focus()
+    await page.keyboard.press('Escape')
+    await expect(confirmation).toHaveCount(0)
+    const translate = page.locator('.commentThread > .commentTranslation .commentTranslationButton').first()
+    await expect(translate).toBeEnabled()
+    expect(downloads).toEqual([])
+
+    // Translations the user starts ask again, and declining them shows no error.
+    await translate.click()
+    await expect(confirmation).toHaveCount(1)
+    await confirmation.focus()
+    await page.keyboard.press('Escape')
+    await expect(page.locator('.toast')).toHaveCount(0)
+    await expect(translate).toBeEnabled()
+    expect(downloads).toEqual([])
+
+    await translate.click()
+    await confirmation.getByRole('button').click()
+    await expect.poll(() => downloads.length).toBeGreaterThan(0)
+    await expect(confirmation).toHaveCount(0)
+    // The mocked server has no files, which the translation reports.
+    await expect(page.locator('.toast')).toHaveCount(1)
   })
 
   test('loads collapsed replies from the video uploader while filtering', async ({ app, page, attachScreenshot }) => {

@@ -496,6 +496,8 @@ Settings:
       Keep Language Model Loaded: "Utrzymuj model językowy {source} → {target} wczytany"
       Keep Loaded Description: "Przypięte modele wczytują się przy uruchomieniu aplikacji i pozostają w pamięci, więc ich tłumaczenia zaczynają się od razu."
       Language Download Failed: "Nie udało się pobrać modeli językowych dla języka: {language}"
+      Download Models Automatically: "Pobieraj modele językowe automatycznie"
+      Download Models Automatically Description: "Gdy wyłączone, tłumaczenia pytają przed pobraniem, a pobrane modele nie są aktualizowane."
     Playlist View Type:
       Playlist View Type: "Układ playlist"
     Thumbnail Previews: Podglądy w miniaturach
@@ -1044,8 +1046,6 @@ Settings:
     Subscriptions And Profiles Effect: Wszystkie subskrypcje i dodatkowe profile zostaną trwale usunięte. Pamięć podręczna kanału również zostanie wyczyszczona.
     Playlists Description: Przechowuje nazwy i opisy playlist oraz zapisane filmy.
     Playlists Effect: Każda playlista wraz z listą zapisanych filmów zostanie trwale usunięta. Pobrane pliki multimedialne pozostaną na dysku.
-    Settings And Sessions: Ustawienia, sesje kart i przypomnienia
-    Settings And Sessions Description: "Ustawienia aplikacji, karty możliwe do przywrócenia i przypomnienia o transmisjach na żywo. Otwórz katalog profilu, aby je przejrzeć lub utworzyć ich kopię zapasową."
     Cleanup Complete: Czyszczenie pamięci zakończone
     Cleanup Failed: Czyszczenie pamięci nie powiodło się
     Channel Index: Zapisane kanały
@@ -1055,6 +1055,23 @@ Settings:
     Channel Index Effect: Stron kanałów nie będzie już można otworzyć offline, a paleta poleceń nie znajdzie filmów z Twoich subskrypcji, dopóki nie zostaną ponownie zapisane. Twoje subskrypcje nie zostaną zmienione.
     Comment Pins: Przypięte komentarze
     Comment Pins Description: Komentarze przypięte pod filmami i postami.
+    Managed Download Tools Hint: yt-dlp, FFmpeg i FFprobe pobrane przez OpenTubeX na potrzeby pobierania i odtwarzania przez yt-dlp.
+    Language Models: Modele językowe
+    Language Models Description: Modele, które tłumaczą komentarze i inny tekst na tym urządzeniu, oraz silnik, który je uruchamia.
+    Manage Language Models: Zarządzaj modelami językowymi
+    Delete Language Models: Usuń modele językowe
+    Delete Language Models Confirmation: Usunąć wszystkie pobrane modele językowe?
+    Delete Language Models Effect: Tłumaczenie na urządzeniu ponownie pobierze modele danego języka, gdy następnym razem będziesz z niego tłumaczyć.
+    Recommendation Data: Dane rekomendacji
+    Recommendation Data Description: Filmy wyświetlone, otwarte, obejrzane, polubione lub oznaczone jako „Nie interesuje mnie to”, na podstawie których strona główna ustala kolejność swoich rekomendacji.
+    Reset Recommendations Confirmation: Zresetować rekomendacje?
+    Reset Recommendations Effect: Rekomendacje zapomną, czego nauczyły się z tych filmów i Twoich opinii. Historia oglądania pozostanie bez zmian.
+    Settings Data: Ustawienia i dane konta
+    Settings Data Description: Ustawienia aplikacji, niestandardowe motywy, stan serwera synchronizacji oraz oddane tutaj oceny „Podoba mi się” i „Nie podoba mi się” i głosy w ankietach. Otwórz katalog profilu, aby je przejrzeć lub utworzyć ich kopię zapasową.
+    Tab Sessions: Sesje kart
+    Tab Sessions Description: Otwarte karty, które OpenTubeX przywraca przy następnym uruchomieniu, oraz ostatnio zamknięte karty, które można ponownie otworzyć.
+    Live Reminders: Przypomnienia o transmisjach na żywo
+    Live Reminders Description: Zaplanowane transmisje na żywo i premiery, o których chcesz otrzymać powiadomienie.
   Subscription Settings:
     Advanced: Zaawansowane
     Pin Header While Scrolling: "Przypnij nagłówek strony podczas przewijania"
@@ -2991,6 +3008,7 @@ Text Translation:
   Language Not Available On Device: "Tekstu w języku {language} nie można przetłumaczyć na tym urządzeniu"
   Unknown Language: "Język tego tekstu jest nieznany"
   Already In Language: "Ta wiadomość jest już w języku {language}"
+  Confirm Download: "Tłumaczenie {source} → {target} na tym urządzeniu wymaga modeli językowych ({size}) z {host}."
   Browser Not Allowed To Download: "Mozilla pozwala pobierać swoje modele językowe tylko w Firefoksie i Safari. Otwórz aplikację internetową w jednej z nich, aby tłumaczyć na urządzeniu."
 Invidious:
   Errors:
@@ -3114,7 +3132,6 @@ Twitch Chat:
   Cancel Reply: 'Anuluj odpowiedź'
   Show Thread: 'Pokaż wątek'
   Thread: 'Wątek'
-  Close Thread: 'Zamknij wątek'
   Thread Start Missing: 'Ten wątek zaczął się, zanim otworzono czat.'
   Mention Suggestions: 'Sugestie wzmianek'
   Followers Only: "Czat tylko dla obserwujących"
@@ -3151,7 +3168,6 @@ Twitch Chat:
   Highlighted Message: "Wyróżniona wiadomość"
   Redeemed Reward: "Odebrano: {reward}"
   Redeemed A Reward: "Odebrano nagrodę"
-  Close User Card: "Zamknij profil"
   Account Created: "Konto utworzone {date}"
   Following Since: "Obserwuje od {date}"
   Subscribed Months: "Subskrybuje od {count} miesiąca | Subskrybuje od {count} miesięcy | Subskrybuje od {count} miesięcy"

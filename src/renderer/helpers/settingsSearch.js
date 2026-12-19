@@ -78,6 +78,7 @@ const DEPENDENT_SETTINGS = {
   'Settings.General Settings.Comment Translation.Translation Service': () => !!process.env.SUPPORTS_LOCAL_API,
   'Settings.General Settings.Comment Translation.Language Models': getters => getters.getTranslationService === 'device',
   'Settings.General Settings.Comment Translation.Download Language': getters => getters.getTranslationService === 'device',
+  'Settings.General Settings.Comment Translation.Download Models Automatically': getters => getters.getTranslationService === 'device',
   'Settings.Player Settings.Switch to Audio in Background': getters => getters.getContinuePlaybackWhenScreenIsLocked,
   'Settings.Player Settings.Default Volume': getters => !getters.getRememberVolume,
   'Settings.Player Settings.Minimum Pause Before Rewinding': getters => getters.getRewindOnResume !== 0,
@@ -603,10 +604,11 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
     ].includes(group)) {
       return usingElectron
     }
-    if (['Unfinished Downloads', 'Download Tools', 'Other App Files'].includes(group)) return isCapacitor
+    if (['Unfinished Downloads', 'Other App Files'].includes(group)) return isCapacitor
     if (group === 'Delete Partial Files') return isCapacitor && !isLiteBuild
     if ([
       'Application Caches',
+      'Download Tools',
       'Browser Caches',
       'Stored App Data',
       'Browser Runtime Data',
