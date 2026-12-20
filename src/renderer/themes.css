@@ -43,6 +43,14 @@
   inherits: false;
 }
 
+/* How much of a card's color covers the ambient glow behind it. Expanded
+   Ambient Mode sets it on the cards themselves (App.css), which read it in
+   their ambient rules; inherited, it would restyle all of their content. */
+@property --ambient-card-opacity {
+  syntax: '*';
+  inherits: false;
+}
+
 /* getAnchoredPosition writes these to anchored popups whenever it places them.
    Only the popup reads them; inherited, each change would restyle all of its
    content, such as every notification when one is dismissed. */
@@ -181,6 +189,10 @@ body {
   min-block-size: 100vb;
   font-family: var(--app-font-family);
   font-size: 16px;
+
+  /* Written out, like the browser's own weights below, so that the Bold Text
+     adjustment (see postcssFontWeight.js) reaches them. */
+  font-weight: normal;
   color: var(--primary-text-color);
   background-color: var(--bg-color);
 
@@ -240,6 +252,14 @@ body {
   /* On the root, so the page's scroll-padding can reserve the tab bars' height. */
   --scrollbar-thumb-width: 6px;
   --scrollbar-track-width: calc(var(--scrollbar-thumb-width) + 4px);
+}
+
+:where(h1, h2, h3, h4, h5, h6, th, optgroup) {
+  font-weight: bold;
+}
+
+:where(button, input, select, textarea) {
+  font-weight: normal;
 }
 
 /* Color defaults that themes override or derive from. Theme previews
@@ -3019,12 +3039,15 @@ a:any-link {
   --logo-text: url('../../_icons/textWhiteSmall.svg');
 }
 
-/* Without background-clip: border-area (Firefox), a card can't hide its own
-   background behind FtFixedBackground, which hides itself there. Cards paint
-   the field with a fixed attachment instead, which Firefox composites. */
-@supports not (background-clip: border-area) {
+/* Without background-clip: border-area (Firefox before 162), a card can't hide
+   its own background behind FtFixedBackground, and Firefox's clip-path doesn't
+   round the layer's corners, so FtFixedBackground hides itself in both.
+   ::-moz-range-track detects Firefox. Cards paint the field with a fixed
+   attachment instead, which Firefox composites. */
+@supports (not (background-clip: border-area)) or selector(::-moz-range-track) {
   .openTubeXLight,
   .openTubeXDark {
+    --fixed-background-host-clip: border-box;
     --fixed-background-host-attachment: fixed;
   }
 }

@@ -10,8 +10,9 @@
   padding-inline: var(--tv-nav-rail-width) var(--safe-area-inset-inline-end);
 }
 
+/* The app's padding already keeps the page below the top inset. */
 :root.appTvLayout .app.tvLayout > .routerView {
-  margin-block: calc(var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) + 16px) calc(var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + 16px);
+  margin-block: 16px calc(var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + 16px);
   margin-inline: 16px 0;
 }
 
@@ -36,7 +37,7 @@
 
 /* Items in lists are a single stop, so the focus lifts the whole item. */
 :root.appTvLayout .ft-list-item {
-  transition: scale var(--motion-fast-effects), background-color var(--motion-fast-effects), box-shadow var(--motion-fast-effects);
+  transition: scale var(--motion-fast-effects);
 }
 
 :root.appTvLayout:not(.hideOutlines) .ft-list-item:has(.title:focus-visible):not(:has(.ft-list-item .title:focus-visible)) {
@@ -88,7 +89,7 @@
 :root.appTvLayout .mediaThumbnail {
   inline-size: 100%;
   border-radius: var(--shape-corner-medium);
-  transition: scale var(--motion-fast-effects), box-shadow var(--motion-fast-effects);
+  transition: scale var(--motion-fast-effects);
 }
 
 :root.appTvLayout:not(.hideOutlines) a:focus-visible > .mediaThumbnail {

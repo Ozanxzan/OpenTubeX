@@ -2,6 +2,7 @@
 const GENERAL_BEHAVIOR_TAB_KEYS = new Set([
   'Auto Load Comments',
   'Auto Load Next Page',
+  'Autoplay Comment Animations',
   'Check for Updates',
   'Confirm Before',
   'Confirmation Options',
@@ -164,6 +165,7 @@ const GENERAL_NOTIFICATIONS_TAB_SUBSCRIPTION_PATHS = new Set([
 // the others are on its Playback tab.
 const PLAYER_CONTROLS_TAB_KEYS = new Set([
   'Display Play Button In Video Player',
+  'Double-Tap the Sides to Skip',
   'Double-Tap With Two Fingers to Skip Chapters',
   'Enable DLNA Casting',
   'Enable FCast',
@@ -790,7 +792,7 @@ export const SETTINGS_SEARCH_SELECT_GROUP_LABELS = {
     'Reduced Motion': ['Reduced Motion'],
     'Avoid translation': ['Avoid translation', 'Untranslated Languages'],
     'Content Language': ['Content Language'],
-    'Comment Translation': ['Translation', 'Translation Service', 'Download Language', 'Download Models Automatically', 'Language Models', 'Offer Translations For', 'Translate Automatically', 'Never Translate'],
+    'Comment Translation': ['Translation', 'Translation Service', 'Download Language', 'Download Models', 'Language Models', 'Offer Translations For', 'Translate Automatically', 'Never Translate'],
     'Preferred API Backend': ['Preferred API Backend'],
     'Yattee Server': ['Server URL', 'Username', 'Password', 'Proxy Videos', 'Test Connection'],
     'Playlist View Type': ['Playlist View Type'],

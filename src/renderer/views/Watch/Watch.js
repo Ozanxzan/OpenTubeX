@@ -90,6 +90,7 @@ import { isVideoHiddenByPreferences } from '../../helpers/subscriptions'
 import { getSubscribedChannelMatcher, isFromSubscribedChannel } from '../../helpers/subscriptionFilters'
 import { getSavedVideoIds } from '../../helpers/playlist-video-counts'
 import { downloadedFileMimeType, downloadWatchRoute, isExternalMediaDownload, isPlayableDownloadFile, isSectionDownload, watchRouteForVideo } from '../../helpers/downloadPlayback'
+import { holdMedia } from '../../helpers/watchedDownloads'
 import { requestQueuedPlayback, takeQueuedPlayback } from '../../helpers/queuedPlayback'
 import { playlistSessionKey, queuedRoutePath as getQueuedRoutePath, routePlaylistSessionKey } from '../../helpers/playlistSession'
 import { parseLocalVideoGames } from '../../helpers/video-games'
@@ -146,7 +147,7 @@ import {
   mapInvidiousLegacyFormat,
   youtubeImageUrlToInvidious
 } from '../../helpers/api/invidious'
-import { sponsorBlockSkipSegments } from '../../helpers/sponsorblock'
+import { loadDeArrowBranding, sponsorBlockSkipSegments } from '../../helpers/sponsorblock'
 import { getVideoDislikes } from '../../helpers/returnyoutubedislike'
 import {
   sortCaptions,
@@ -520,6 +521,8 @@ export default defineComponent({
       videoId: '',
       videoTitle: '',
       hasResolvedVideoTitle: false,
+      // Shows the creator's title instead of DeArrow's, like the toggle on cards
+      showOriginalTitle: false,
       videoDescription: '',
       videoSummary: [],
       videoDescriptionHtml: '',
@@ -617,6 +620,8 @@ export default defineComponent({
       currentTime: 0,
       liveChatSeekRequest: null,
       showTranscript: false,
+      // The video the user opened the transcript for, which it stays open after.
+      transcriptRequestedVideoId: '',
       showSidebarChapters: false,
       showSidebarSponsorBlock: false,
       sponsorBlockInfoLoading: false,
@@ -1816,6 +1821,25 @@ export default defineComponent({
       // position from, so the manual save action must not be offered yet either.
       return this.playerReady
     },
+    useDeArrowTitles: function () {
+      return this.$store.getters.getUseDeArrowTitles
+    },
+    deArrowLookupVideoId: function () {
+      return this.useDeArrowTitles && !this.isOffline ? this.videoId : null
+    },
+    /** DeArrow's title, when it differs from the creator's */
+    deArrowTitle: function () {
+      if (!this.useDeArrowTitles || !this.videoTitle) return null
+      const title = this.$store.getters.getDeArrowCache[this.videoId]?.title
+      return title && this.videoTitle.localeCompare(title, undefined, { sensitivity: 'accent' }) !== 0 ? title : null
+    },
+    /**
+     * The title the page and player show. Saved data, such as the history,
+     * playlists and downloads, keeps the creator's title.
+     */
+    displayVideoTitle: function () {
+      return this.deArrowTitle && !this.showOriginalTitle ? this.deArrowTitle : this.videoTitle
+    },
     useSponsorBlock: function () {
       return (!this.isOffline || this.sponsorBlockInfoSegments.length > 0) && this.$store.getters.getUseSponsorBlock
     },
@@ -1834,6 +1858,9 @@ export default defineComponent({
     }
   },
   watch: {
+    showTranscript(open) {
+      if (open) this.transcriptRequestedVideoId = this.videoId
+    },
     // Changing Up Next's filters or hiding a video during the countdown counts
     // down to the next video they still allow, or cancels it if none is left.
     autoplayCountdownTargetAllowed(allowed) {
@@ -1921,13 +1948,27 @@ export default defineComponent({
     downloadAvailable(available) {
       if (!available) this.showDownloadPrompt = false
     },
+    // Cards usually cached the branding already. Offline, the lookup waits for the connection.
+    deArrowLookupVideoId: {
+      handler(videoId) {
+        if (videoId && !(videoId in this.$store.getters.getDeArrowCache)) loadDeArrowBranding(videoId)
+      },
+      immediate: true
+    },
+    displayVideoTitle() {
+      if (this.hasResolvedVideoTitle) this.updateTitle()
+    },
     videoId(videoId) {
+      this.holdCurrentMedia()
       this.loadHistoryEntry(videoId)
+      this.showOriginalTitle = false
       // Letting a video finish covers only the playback the limit interrupted
       this.wellbeingFinishing = false
       this.showDownloadPrompt = false
       this.onlinePlaybackChosen = false
       this.shortsNavigation.resetSwipe()
+      // Coming back to a video with the transcript still open doesn't ask for it again
+      if (videoId !== this.transcriptRequestedVideoId) this.transcriptRequestedVideoId = ''
     },
     '$store.getters.getUseDataSaverThumbnails'() {
       const short = this.currentSubscriptionShort
@@ -2141,6 +2182,12 @@ export default defineComponent({
   created: function () {
     /** @type {ReturnType<typeof createPlaybackStartGate> | null} */
     this.playbackStartGate = null
+    /**
+     * The hold on the video the page shows, which keeps the cleanup of watched
+     * downloads from deleting its download until the page leaves it
+     * @type {import('../../helpers/watchedDownloads').MediaHold | null}
+     */
+    this.mediaHold = null
     /** @type {Promise<void> | null} */
     this.backgroundWatchTimeFlush = null
     /** @type {{ loadGeneration: number, videoId: string, playbackEngineSwitchGeneration: number, promise: Promise<boolean> } | null} */
@@ -2267,6 +2314,8 @@ export default defineComponent({
     // A load still in progress must not go on after the tab closes, and a
     // player still waiting for its turn must leave the queue
     this.videoLoadGeneration++
+    this.mediaHold?.release()
+    this.mediaHold = null
     this.backgroundPlaybackTurnController?.abort()
     this.playbackStartGate?.cancel()
     this.releasePlaybackStartup?.()
@@ -3429,11 +3478,28 @@ export default defineComponent({
     },
 
     /**
+     * The hold on the video the page shows, which keeps the cleanup of
+     * watched downloads from deleting its download until the page leaves it
+     * @returns {import('../../helpers/watchedDownloads').MediaHold | null}
+     */
+    holdCurrentMedia: function () {
+      if (this.mediaHold?.historyId !== this.videoId) {
+        this.mediaHold?.release()
+        this.mediaHold = this.videoId ? holdMedia(this.videoId) : null
+      }
+      return this.mediaHold
+    },
+
+    /**
      * Keeps the normal online metadata while replacing its streaming formats
      * with a completed file selected from the Downloads page.
      */
     applyDownloadedPlaybackSource: function (downloadId = this.preferredDownload?.id, filePath = this.preferredDownload?.filePath ?? null) {
       if (!Number.isInteger(downloadId) || (filePath !== null && typeof filePath !== 'string')) return false
+      // The cleanup of watched downloads may be removing the file, so the video
+      // streams, or the loader opens it once the hold is ready
+      const hold = this.holdCurrentMedia()
+      if (hold?.pending || hold?.blocked) return false
 
       const download = this.$store.getters.getYtDlpDownloads[downloadId]
       const file = (download?.status === 'completed' || (process.env.IS_CAPACITOR && download?.status === 'failed')) && ['video', 'audio'].includes(download.mode)
@@ -3781,7 +3847,9 @@ export default defineComponent({
       const shortSource = this.tabRoute.query.shortSource === 'channel'
         ? 'channel'
         : 'subscriptions'
-      this.tabRouter.push({
+      // The feed takes one history entry, so Back returns to the page that
+      // opened it instead of to each Short seen before.
+      this.tabRouter.replace({
         path: `/watch/${target.videoId}`,
         query: {
           short: 'true',
@@ -3793,7 +3861,10 @@ export default defineComponent({
             ? {}
             : { oneTimeTimestamp: String(this.shortsPlaybackCache.getPosition(target.videoId)) }),
         },
-        ...(target.title ? { state: { tabTitle: target.title } } : {})
+        state: {
+          replacesPath: this.tabRoute.path,
+          ...(target.title ? { tabTitle: target.title } : {}),
+        },
       })
     },
 
@@ -4239,7 +4310,8 @@ export default defineComponent({
 
       const videoId = this.tabRoute.params.id
       const afterPlaybackStarts = this.getAfterPlaybackStarts()
-      await initializeNetworkRecovery().ready
+      // Whether the cleanup of watched downloads is removing the file, before choosing it
+      await Promise.all([initializeNetworkRecovery().ready, this.holdCurrentMedia()?.ready])
       if (!this.isCurrentVideoLoad(loadGeneration, videoId)) return
       // The late /next data has already arrived
       if (getConnectionState() === 'offline' && !lateWatchNext) {
@@ -5124,7 +5196,8 @@ export default defineComponent({
       }
 
       const videoId = this.tabRoute.params.id
-      await initializeNetworkRecovery().ready
+      // Whether the cleanup of watched downloads is removing the file, before choosing it
+      await Promise.all([initializeNetworkRecovery().ready, this.holdCurrentMedia()?.ready])
       if (!this.isCurrentVideoLoad(loadGeneration, videoId)) return
       if (getConnectionState() === 'offline') {
         if (metadataOnly || this.finishDownloadedPlaybackWithoutMetadata()) return
@@ -7933,7 +8006,7 @@ export default defineComponent({
     updateTitle: function () {
       if (this.hasResolvedVideoTitle) reportLoadedPageTitle(`video:${this.videoId}`, this.videoTitle)
       this.setTabTitle(
-        this.videoTitle || (this.errorMessage ? this.getUnavailableVideoTitle() : this.getPendingVideoTitle()),
+        this.displayVideoTitle || (this.errorMessage ? this.getUnavailableVideoTitle() : this.getPendingVideoTitle()),
         { resolveHistoryEntry: this.hasResolvedVideoTitle }
       )
     },

@@ -222,6 +222,9 @@ Home Page:
   Hide subscribed channels: Dölj kanaler du prenumererar på
   Hide subscribed channels description: Döljer videor från kanaler du prenumererar på, så att nya kanaler får mer utrymme.
 Subscriptions:
+  No Subscriptions: "Inga prenumerationer än"
+  No Subscriptions Description: "Importera dina prenumerationer från en annan app eller en säkerhetskopia, eller sök efter en kanal och prenumerera på den."
+  Find Channels: "Hitta kanaler"
   Refresh Cancel Failed: "Uppdateringen kunde inte avbrytas. Försök igen."
   Channel Errors:
     Summary: "1 kanal kunde inte uppdateras. | {count} kanaler kunde inte uppdateras."
@@ -422,6 +425,10 @@ User Playlists:
   YouTube Playlists Only Take YouTube Videos: YouTube-spellistor tar bara YouTube-videor
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} är en YouTube-spellista, som bara tar YouTube-videor"
 History:
+  Empty Description: "Videor du tittar på visas här."
+  History Off: "Visningshistoriken är avstängd"
+  History Off Description: "Videor du tittar på sparas inte medan den är avstängd."
+  Turn On History: "Slå på visningshistorik"
   From Date: 'Från'
   To Date: 'Till'
   Channel Filter: 'Kanal'
@@ -752,8 +759,12 @@ Settings:
       Keep Language Model Loaded: "Håll språkmodellen för {source} till {target} inläst"
       Keep Loaded Description: "Fästa modeller läses in när appen startar och stannar i minnet, så att deras översättningar börjar direkt."
       Language Download Failed: "Det gick inte att ladda ned språkmodellerna för {language}"
-      Download Models Automatically: "Ladda ned språkmodeller automatiskt"
-      Download Models Automatically Description: "När det är av frågar översättningar innan de laddar ned, och nedladdade modeller uppdateras inte."
+      Download Models: "Ladda ned språkmodeller"
+      Download Models Description: "”När jag översätter” laddar bara ned för översättningar som du själv startar, medan automatiska översättningar använder de nedladdade modellerna. ”Fråga först” hindrar också nedladdade modeller från att uppdateras."
+      Download Model Modes:
+        Always: "Automatiskt"
+        Manual: "När jag översätter"
+        Ask: "Fråga först"
     Avoid translation:
       Avoid translation: Föredra oöversatt videotext
       Disabled: Inaktiverat
@@ -819,6 +830,9 @@ Settings:
     Auto Load Comments:
       Label: Ladda kommentarer automatiskt
       Tooltip: Ladda kommentarer när sidan öppnas och ladda fler när du rullar.
+    Autoplay Comment Animations:
+      Label: Spela upp GIF:ar i kommentarer automatiskt
+      Tooltip: Spela upp animerade bilder i kommentarer och svar utan att hålla pekaren över dem. Minskade rörelser håller dem stilla.
     Haptic Feedback: Haptisk återkoppling
     Ignore System Haptics Setting: Ignorera systemets inställning för haptik
     Share Menu Playlist: Spellista för delade videor
@@ -1060,6 +1074,8 @@ Settings:
       Dim Only: "Tona endast ned"
     Click Scrollbar Track to Scroll: "Rulla genom att klicka på rullningslisten"
   Player Settings:
+    Expanded Ambient Mode: "Utökad stämningsbelysning"
+    Ambient Mode Strength: "Stämningsbelysningens styrka"
     Navigation Keys Follow Focus: "Navigeringstangenter följer fokus"
     Video Volume Interval: "Volymsteg"
     Rewind on Resume: "Spola tillbaka vid återupptagning"
@@ -1234,6 +1250,7 @@ Settings:
     Timestamp Notes:
       Enable: "Aktivera tidsstämpelanteckningar"
       Show Notes: 'Visa anteckningar'
+    Double-Tap the Sides to Skip: "Dubbeltryck på sidorna av videon för att spola"
     Double-Tap With Two Fingers to Skip Chapters: "Dubbeltryck med två fingrar för att hoppa mellan kapitel"
     Player Controls:
       Audio: Ljud
@@ -1342,6 +1359,7 @@ Settings:
       On Unmetered Networks: På obegränsade nätverk
       While Charging: Under laddning
     Remove Listened Episodes: Ta bort avsnittsnedladdningar efter lyssning
+    Remove Watched Videos: Ta bort videonedladdningar efter visning
   Thumbnail Saving:
     Thumbnail Saving: Miniatyrbilder
     Enable: Aktivera sparande av miniatyrbilder
@@ -2346,6 +2364,8 @@ Video:
     Load Error: Transkriptionen kunde inte läsas in.
     Empty: Transkriptionen innehåller ingen text.
     No Results: Inga transkriptionsavsnitt matchar din sökning.
+    Not Translated: "För att översätta transkriptionen måste en språkmodell laddas ned."
+    Translate: "Översätt"
   Retry With Built-in Extraction: Försök igen med inbyggd utvinning
   Retry With yt-dlp Extraction: Försök igen med yt-dlp-utvinning
   Reloading video after streaming URL error: Läser in videon igen efter ett fel med strömnings-URL:en
@@ -3006,6 +3026,7 @@ Tooltips:
   Proxy Settings:
     IP Block Recovery Script Path: Sökväg till skriptfilen som ska köras när en IP-blockering identifieras. OpenTubeX väntar tills skriptet är klart och läser sedan in videon igen. Om reservmetoden är aktiverad körs skriptet först när även den misslyckas.
   Player Settings:
+    Expanded Ambient Mode: "Sprider skenet över hela fönstret och låter det lysa igenom navigeringen och korten runt spelaren."
     Navigation Keys Follow Focus: "Navigeringstangenter som piltangenterna styr spelaren tills du klickar utanför den, till exempel i kommentarerna. Sedan rullar de sidan tills du klickar på spelaren igen."
     Video Volume Interval: "Hur mycket volymen höjs eller sänks varje gång du trycker på uppåt- eller nedåtpilen eller scrollar för att ändra den."
     Rewind on Resume: "Hoppar tillbaka så många sekunder när du återupptar en pausad video, så att du kan se de sista ögonblicken igen. Ställ in på 0 för att stänga av."
@@ -3039,6 +3060,7 @@ Tooltips:
     Keep Status Bar Hidden in Fullscreen: "Visa statusfältet bara när du sveper från skärmkanten och dölj det igen efter en stund. Att trycka på spelaren visar det inte längre."
     Ask Before Preloading Large Playlists: "Ber om bekräftelse innan alla videor i en spellista med fler än {count} videor förinläses."
     Enable Timestamp Notes: 'Lägger till en spelarknapp som pausar videon och öppnar en anteckning som länkar till det aktuella ögonblicket, samt en knapp Lägg till markör som sparar ögonblicket utan att pausa, så att du kan lägga till en anteckning senare. Båda har även kortkommandon. Sidan Anteckningar samlar dina anteckningar per video, där du kan redigera dem, kopiera dem som Markdown, spara dem i en fil eller, på datorn, lägga till dem i Obsidian.'
+    Double-Tap the Sides to Skip: "Dubbeltryck på högra sidan av videon för att spola framåt eller på vänstra sidan för att spola bakåt med intervallet för snabbspolning framåt och bakåt. Varje ytterligare tryck på samma sida spolar igen."
     Double-Tap With Two Fingers to Skip Chapters: "Dubbeltryck med två fingrar på videons högra sida för att hoppa till nästa kapitel, eller på vänster sida för att gå tillbaka till början av det aktuella kapitlet. Under ett kapitels första 3 sekunder går vänster sida i stället till föregående kapitel, så när du upprepar det stegar du bakåt genom kapitlen."
     Auto Select Dubs: När en videos originalljud är på ett språk du inte kan läsa spelas dess dubbning upp på ett språk du kan läsa, om det finns någon. Du kan läsa appens språk, innehållsspråket och språken som lagts till under ”Översättning”. Du kan fortfarande välja ett annat ljudspår i spelaren.
   Download Settings:
@@ -3048,6 +3070,8 @@ Tooltips:
     Bandwidth Limit: Begränsar köns sammanlagda överföringshastighet genom att dela gränsen mellan samtidiga jobb. Ange 0 för obegränsad hastighet.
     Remove Listened Episodes: Raderar nedladdningen av ett RSS- eller poddavsnitt när det räknas som sett, när du når gränsen för sett eller markerar det som sett. Ett avsnitt som spelas raderas när du lämnar det. Andra nedladdningar finns kvar.
     Remove Listened Episodes To Trash: Flyttar nedladdningen av ett RSS- eller poddavsnitt till papperskorgen när det räknas som sett, när du når gränsen för sett eller markerar det som sett. Ett avsnitt som spelas flyttas när du lämnar det. Andra nedladdningar finns kvar.
+    Remove Watched Videos: Raderar nedladdningen av en video, eller av ett spår eller en ström från en annan webbplats, när den räknas som sedd, när du når gränsen för sett eller markerar den som sedd. En video som spelas raderas när du lämnar den. Nedladdningar av spellistor, delar av videor och RSS-avsnitt finns kvar.
+    Remove Watched Videos To Trash: Flyttar nedladdningen av en video, eller av ett spår eller en ström från en annan webbplats, till papperskorgen när den räknas som sedd, när du når gränsen för sett eller markerar den som sedd. En video som spelas flyttas när du lämnar den. Nedladdningar av spellistor, delar av videor och RSS-avsnitt finns kvar.
   External Software Settings:
     yt-dlp Source: OpenTubeX kan antingen använda yt-dlp som är installerat på systemet eller ladda ned och hantera en egen kopia som lagras i mappen för användardata.
     yt-dlp Channel: Välj vilken utgivningskanal för yt-dlp som OpenTubeX ska ladda ned och hantera. Stabil rekommenderas för de flesta användare.
@@ -3375,6 +3399,7 @@ Downloads:
   Waiting for Charging: "Väntar på en laddare"
   Remove File Failed: Det gick inte att ta bort den nedladdade filen.
   Removed Listened Episode: Nedladdningen av ”{title}” togs bort efter att du lyssnat på det
+  Removed Watched Video: Nedladdningen av ”{title}” togs bort efter att du tittat på den
 Channels:
   Load More Channels: "Läs in fler kanaler"
   Activity: Aktivitet
@@ -3949,6 +3974,8 @@ Twitch Chat:
   Sends As: "Skickas:"
   Translation Preview Hint: "Dina meddelanden skickas på det här språket."
   Translation Failed: "Ditt meddelande skickades inte eftersom det inte kunde översättas: {error}"
+  Edit Translation: "Redigera översättningen"
+  Edited Translation Hint: "Din redigerade översättning skickas som den är."
   Translation Preview Hint YouTube: "Skicka översätter ditt meddelande med YouTube och visar det här. Tryck på Skicka igen för att skicka det."
 Emote Picker:
   Emotes: Emotes

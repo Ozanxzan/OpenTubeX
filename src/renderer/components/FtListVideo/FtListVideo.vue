@@ -312,32 +312,9 @@
             class="optionsButton deArrowToggleButton"
             :class="{ alwaysVisible: deArrowTogglePinned || showDeArrowBadge, showingOriginal: deArrowTogglePinned }"
             @click="toggleDeArrow"
+            @keydown.space.stop
           >
-            <!-- DeArrow's logo, so the button reads as the service's mark -->
-            <svg
-              class="deArrowToggleIcon"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-            >
-              <circle
-                cx="12"
-                cy="12"
-                r="12"
-                fill="#1213bd"
-              />
-              <circle
-                cx="12"
-                cy="12"
-                r="8.3"
-                fill="#88c9f9"
-              />
-              <circle
-                cx="12"
-                cy="12"
-                r="3.8"
-                fill="#0a62a5"
-              />
-            </svg>
+            <FtDeArrowLogo class="deArrowToggleIcon" />
           </button>
         </div>
         <div class="infoLine">
@@ -627,6 +604,7 @@ import { useRoute } from 'vue-router'
 import FtChannelAvatarStack from '../FtChannelAvatar/FtChannelAvatarStack.vue'
 import FtEmbeddedProgress from '../FtEmbeddedProgress/FtEmbeddedProgress.vue'
 import FtIconButton from '../FtIconButton/FtIconButton.vue'
+import FtDeArrowLogo from '../FtDeArrowLogo/FtDeArrowLogo.vue'
 import FtNewContentDot from '../FtNewContentDot/FtNewContentDot.vue'
 import FtVerifiedBadge from '../FtVerifiedBadge/FtVerifiedBadge.vue'
 import { subscribedBadgesKey } from '../../helpers/subscribedBadges'
@@ -667,7 +645,7 @@ import { withThumbnail } from '../../helpers/notificationHistory'
 import { getUpcomingPremiereTimestamp } from '../../helpers/subscription-entries.js'
 import { useThumbnailPlayback } from '../../composables/useThumbnailPlayback'
 import { isThumbnailPreviewImageUsable } from '../../helpers/thumbnailPreview.js'
-import { deArrowData, deArrowThumbnail, getSponsorBlockVideoLabel } from '../../helpers/sponsorblock.js'
+import { deArrowThumbnail, getSponsorBlockVideoLabel, loadDeArrowBranding } from '../../helpers/sponsorblock.js'
 import { requestWatchPageViewTransition } from '../../helpers/viewTransitions.js'
 import { setCollaboratorsLoading } from './collaboratorsLoading.js'
 import { useRelativeTimeClock } from '../../composables/useRelativeTimeClock.js'
@@ -881,7 +859,9 @@ const localDownloadId = computed(() => supportsYtDlp && enableDownloads.value
   ? store.getters.getLocalPlaybackDownloadIds.get(id.value)
   : undefined)
 
-const cardDownload = computed(() => cardDownloadId(store.getters.getYtDlpDownloads, id.value, props.downloadId, localDownloadId.value))
+const cardDownload = computed(() => props.downloadId
+  ? cardDownloadId(store.getters.getYtDlpDownloads, id.value, props.downloadId, localDownloadId.value)
+  : (localDownloadId.value !== undefined ? String(localDownloadId.value) : props.downloadId))
 // iOS plays downloads natively from the card click instead of on the watch page.
 const linkDownloadId = computed(() => process.env.IS_IOS ? props.downloadId : cardDownload.value)
 
@@ -1885,6 +1865,10 @@ const {
   finishSwipe: finishThumbnailSwipe, abortSwipe: abortThumbnailSwipe, cancelSwipe: cancelThumbnailSwipe,
 } = useThumbnailSwipe({
   getAction: getThumbnailSwipeAction,
+  // Check only whether a swipe shortcut is configured; resolving the full
+  // context menu on every card mount slows down large lists and scrolling.
+  isEnabled: () => store.getters.getThumbnailLeftSwipeAction !== 'disabled' ||
+    store.getters.getThumbnailRightSwipeAction !== 'disabled',
   cancelHold: cancelMenuHold,
   suppressClick: suppressMenuHoldClick,
   getSettleDuration: () => isReducedMotionEnabled() ? 0 : 200 / getAnimationSpeedMultiplier(store.getters.getAnimationSpeed),
@@ -2007,7 +1991,7 @@ function handleOptionsClick(option) {
       openInternalPath({
         path: `/watch/${id.value}`,
         query: watchPageLinkQuery.value,
-        title: title.value,
+        title: watchTabTitle.value,
         thumbnail: toastThumbnail.value,
         avatar: getTabAvatar(),
         doCreateNewTab: option !== 'openNewWindow',
@@ -2020,7 +2004,7 @@ function handleOptionsClick(option) {
       openInternalPath({
         path: `/watch/${id.value}`,
         query: watchPageLinkQuery.value,
-        title: title.value,
+        title: watchTabTitle.value,
         avatar: getTabAvatar(),
         doCreateNewTab: true,
         incognito: true,
@@ -2401,10 +2385,13 @@ const watchPageLinkQuery = computed(() => {
   return { ...query, ...props.data.route?.query }
 })
 
+// The title the watch page shows, which follows DeArrow even after this card's toggle
+const watchTabTitle = computed(() => (useDeArrowTitles.value && deArrowCache.value?.title) || title.value)
+
 const watchVideoRouterLink = computed(() => ({
   path: `/watch/${id.value}`,
   query: watchPageLinkQuery.value,
-  state: { tabTitle: title.value },
+  state: { tabTitle: watchTabTitle.value },
 }))
 
 /** @type {import('vue').ComputedRef<boolean>} */
@@ -2492,7 +2479,7 @@ async function handleWatchPageLinkClick(event) {
     openInternalPath({
       path: `/watch/${id.value}`,
       query: watchPageLinkQuery.value,
-      title: title.value,
+      title: watchTabTitle.value,
       avatar: getTabAvatar(),
       doCreateNewTab: true
     })
@@ -2506,7 +2493,7 @@ async function handleWatchPageLinkClick(event) {
       await openInternalPath({
         path: `/watch/${id.value}`,
         query: watchPageLinkQuery.value,
-        title: title.value,
+        title: watchTabTitle.value,
         avatar: getTabAvatar(),
         doCreateNewWindow: event.shiftKey,
         doCreateNewTab: !event.shiftKey,
@@ -2564,31 +2551,7 @@ async function fetchDeArrowThumbnail() {
 const debounceGetDeArrowThumbnail = debounce(fetchDeArrowThumbnail, 1000)
 
 async function fetchDeArrowData(videoId) {
-  const cacheData = { videoId, title: null, videoDuration: null, thumbnail: null, thumbnailTimestamp: null }
-
-  let data
-  try {
-    data = await deArrowData(videoId)
-  } catch {
-    // Already logged. Leave the cache empty so the next card load retries.
-    return
-  }
-
-  if (Array.isArray(data?.titles) && data.titles.length > 0 && (data.titles[0].locked || data.titles[0].votes >= 0)) {
-    // remove dearrow formatting markers https://github.com/ajayyy/DeArrow/blob/0da266485be902fe54259214c3cd7c942f2357c5/src/titles/titleFormatter.ts#L460
-    cacheData.title = data.titles[0].title.replaceAll(/(^|\s)>(\S)/g, '$1$2').trim()
-  }
-
-  if (Array.isArray(data?.thumbnails) && data.thumbnails.length > 0 && (data.thumbnails[0].locked || data.thumbnails[0].votes >= 0)) {
-    cacheData.thumbnailTimestamp = data.thumbnails[0].timestamp
-  } else if (data?.videoDuration != null) {
-    cacheData.thumbnailTimestamp = data.videoDuration * data.randomTime
-  }
-
-  cacheData.videoDuration = data?.videoDuration ? Math.floor(data.videoDuration) : null
-
-  // Save data to cache whether data available or not to prevent duplicate requests
-  store.commit('addVideoToDeArrowCache', cacheData)
+  if (!await loadDeArrowBranding(videoId)) return
 
   // fetch dearrow thumbnails if enabled
   if (id.value === videoId && showDeArrowThumbnail.value && deArrowCache.value?.thumbnail === null) {
