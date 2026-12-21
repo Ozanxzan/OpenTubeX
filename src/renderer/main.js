@@ -6,6 +6,7 @@ import './i18n/startupLocales'
 import { supportsYtDlp } from './helpers/ytDlpCapabilities'
 import { createApp } from 'vue'
 import { installNetworkFetch } from './helpers/networkRecovery'
+import { initializeIpBlockRecoveryRun } from './helpers/ipBlockRecoveryRun'
 import i18n from './i18n/index'
 import router, { preloadResolvedRoute } from './router/index'
 import store from './store/index'
@@ -17,10 +18,11 @@ import { installViewTransitions } from './helpers/viewTransitions'
 import { installTitleTooltips } from './helpers/titleTooltips'
 import { initializeAppScrollbars, overlayScrollbarsDirective } from './helpers/overlayScrollbars'
 import { whenStartupSplashHidden } from './helpers/startupSplash'
-import { observeAndroidNetworkMetered } from './helpers/androidUi'
+import { observeAndroidNetworkState } from './helpers/androidUi'
 import './helpers/reducedTransparency'
 import './helpers/iosBoldText'
-import { setNetworkMetered } from './helpers/player/meteredNetworkQuality'
+import { AVOIDS_CONTENT_VISIBILITY } from './helpers/rendered'
+import { setNetworkState } from './helpers/player/networkQualityLimit'
 import { androidBackgroundRendererReason, isAndroidBackgroundRenderer } from './helpers/androidBackgroundSync'
 // import the styles
 import './helpers/overlayScrollbars.css'
@@ -33,6 +35,13 @@ import { FtIcon, FtIconLayers } from './icons/iconComponents'
 import { preloadStartupIconPack } from './icons/iconPackState'
 import { bufferYtDlpDownloadEvents } from './startup/ytDlpDownloadEvents'
 
+// Before the first render, so no page is ever hidden with content-visibility there.
+if (AVOIDS_CONTENT_VISIBILITY) document.documentElement.classList.add('noContentVisibility')
+// Any running animation keeps a mobile WebView drawing at the display's refresh
+// rate, so loading animations there stop after a few seconds. The web build can
+// run in a phone browser too. Electron on desktop keeps them looping.
+if (!process.env.IS_ELECTRON) document.documentElement.classList.add('limitLoadingMotion')
+
 installNetworkFetch({
   checkInternet: true,
   // Load the persisted privacy choice before sending the first probe.
@@ -40,6 +49,7 @@ installNetworkFetch({
   corsDisabled: process.env.IS_ELECTRON,
   getRequestError: process.env.IS_ELECTRON ? url => window.ftElectron.getRequestError(url) : undefined
 })
+initializeIpBlockRecoveryRun()
 
 const app = createApp(App)
 
@@ -130,13 +140,13 @@ function startApp() {
   // A restored Watch page picks its starting quality once its video loaded,
   // which takes longer than this answer. Ask after the startup datastore reads,
   // which lead the native bridge's queue.
-  const observeNetworkMetered = () => {
-    observeAndroidNetworkMetered(setNetworkMetered).catch(error => {
-      console.error('Failed to observe metered networks:', error)
+  const observeNetworkState = () => {
+    observeAndroidNetworkState(setNetworkState).catch(error => {
+      console.error('Failed to observe metered and roaming networks:', error)
     })
   }
-  if (androidDatastoresReady) androidDatastoresReady.then(observeNetworkMetered, observeNetworkMetered)
-  else observeNetworkMetered()
+  if (androidDatastoresReady) androidDatastoresReady.then(observeNetworkState, observeNetworkState)
+  else observeNetworkState()
 
   Promise.all([
     router.isReady(),

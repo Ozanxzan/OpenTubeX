@@ -864,6 +864,7 @@ Settings:
     Engine Limit: Pode adicionar até {count} motores de pesquisa personalizados.
   Theme Settings:
     TV Layout: Layout para TV
+    TV Screen Margin: "Margem da tela"
     Toggle Playback With Tab Icon: Reproduzir e pausar com o ícone do separador
     Switch Tabs on Mouse Release: "Mudar de separador ao largar o botão do rato"
     Show New Tab Button Next to Tabs: Mostrar o botão de novo separador junto aos separadores
@@ -961,6 +962,7 @@ Settings:
       Ayu Light: Ayu Light
       One Dark: One Dark
       Carbonfox: Carbonfox
+      Valyrian: Valiriano
       Catppuccin Macchiato: Catppuccin Macchiato
       Tally Light: "Tally Claro"
       Tally Dark: "Tally Escuro"
@@ -1106,6 +1108,9 @@ Settings:
       Quality Limit on Metered Networks: "Qualidade máxima em redes limitadas"
       No Limit: "Sem limite"
       Tooltip: "Em dados móveis e noutras redes limitadas, os vídeos começam nesta qualidade ou inferior. Pode continuar a escolher uma qualidade superior no reprodutor."
+    Quality Limit While Roaming:
+      Quality Limit While Roaming: "Qualidade máxima em roaming"
+      Tooltip: "Em roaming, os vídeos começam nesta qualidade ou inferior. Se a rede também for limitada e o limite das redes limitadas for mais baixo, aplica-se esse. Pode continuar a escolher uma qualidade superior no reprodutor."
     Enable DLNA Casting: "Ativar a transmissão DLNA"
     Skip Unavailable Playlist Videos: "Ignorar vídeos indisponíveis nas listas de reprodução"
     Show Up Next Prompt: "Mostrar o próximo antes de os vídeos terminarem"
@@ -1286,6 +1291,10 @@ Settings:
       Metered: "Em redes limitadas"
       Always: "Sempre"
       Custom: "Personalizado"
+    Landscape Rotation Modes:
+      Always: 'Sempre'
+      Fullscreen Button: 'Apenas com o botão de tela cheia'
+      Never: 'Nunca'
   Channel Settings:
     Channel Settings: Definições dos canais
     Channel Settings Description: Memorizar individualmente para cada canal as definições escolhidas durante a visualização, para que sejam aplicadas quando voltar a ver um dos seus vídeos.
@@ -1359,7 +1368,7 @@ Settings:
       On Unmetered Networks: Em redes não limitadas
       While Charging: Durante o carregamento
     Remove Listened Episodes: Remover as transferências de episódios depois de os ouvir
-    Remove Watched Videos: Remover as transferências de vídeos depois de os ver
+    Remove Watched Videos: Remover as transferências depois de as ver
   Thumbnail Saving:
     Thumbnail Saving: Miniaturas
     Enable: Ativar gravação de miniaturas
@@ -1808,6 +1817,11 @@ Settings:
     Import backup formats: "Formatos suportados: OpenTubeX (.zip), cópia de segurança do NewPipe (.zip)"
     Feeds Skipped: Os podcasts e outros feeds foram ignorados. Para os seguir, ative os feeds RSS em Inscrições › Feeds RSS e depois importe lá o ficheiro.
   Sync Settings:
+    Saved Privacy Key Login Hint: "Este dispositivo ainda tem a chave de privacidade desta conta, por isso pode deixar a frase-passe de privacidade vazia."
+    Pairing Unavailable: "Emparelhar com outro dispositivo requer um servidor de sincronização com um endereço https:// que suporte emparelhamento seguro."
+    Saved Privacy Key Rejected: "A chave de privacidade guardada neste dispositivo já não desbloqueia os dados sincronizados. Introduza a sua frase-passe de privacidade."
+    Sign In Save Failed: "Não foi possível guardar o início de sessão neste dispositivo. Tente iniciar sessão novamente."
+    Move Sync Now to App Header: "Mover o botão de sincronização para o cabeçalho da aplicação"
     Unsupported Sync Data: 'Dados de sincronização encriptados não suportados ou inválidos'
     Incorrect Privacy Passphrase: 'Frase secreta de privacidade incorreta ou dados de sincronização danificados'
     Session Expired: 'A sessão do servidor de sincronização expirou. Inicie sessão novamente para retomar a sincronização.'
@@ -2120,6 +2134,7 @@ Settings:
       Font Size: "tamanho do texto, texto maior, texto menor, letra"
       UI Scale: "zoom, tamanho, maior, menor, ampliar"
       TV Layout: "televisão, TV, comando, sofá"
+      TV Screen Margin: "overscan, bordas, margem, cortado, espaço vazio"
     Parental Control Settings:
       Show Family Friendly Only: "crianças, miúdos, família, controlo parental, segurança infantil"
     General Settings:
@@ -2649,6 +2664,7 @@ Video:
       Note at {time}: Nota em {time}
       Note: Nota
     Hide Video: Ocultar vídeo
+    Rotate to Landscape: 'Girar para paisagem'
   External Media:
     Open Local Network Link: "Abrir {url}? Esta ligação aponta para este computador ou para a sua rede local."
     Dislikes: "Voto negativo | Votos negativos | Votos negativos"
@@ -3063,15 +3079,16 @@ Tooltips:
     Double-Tap the Sides to Skip: "Toque duas vezes no lado direito do vídeo para avançar ou no lado esquerdo para retroceder pelo intervalo para avançar/retroceder rapidamente. Cada toque adicional no mesmo lado salta novamente."
     Double-Tap With Two Fingers to Skip Chapters: "Toque duas vezes com dois dedos no lado direito do vídeo para saltar para o capítulo seguinte, ou no lado esquerdo para voltar ao início do capítulo atual. Nos primeiros 3 segundos de um capítulo, o lado esquerdo vai, em vez disso, para o capítulo anterior, pelo que repetir o gesto recua pelos capítulos um a um."
     Auto Select Dubs: Quando o áudio original de um vídeo está num idioma que não consegue ler, reproduz a dobragem num idioma que consegue ler, se existir. Consegue ler o idioma da aplicação, o idioma do conteúdo e os idiomas adicionados em "Tradução". Pode continuar a escolher outra faixa de áudio no leitor.
+    Rotate Wide Videos to Landscape in Fullscreen: 'Com "Apenas com o botão de tela cheia", deslizar para cima abre a tela cheia no modo retrato. Toque no botão de tela cheia ali para girar para paisagem.'
   Download Settings:
     Download Folder: Os vídeos são guardados nesta pasta. Deixe em branco para utilizar a pasta Transferências do sistema.
     Global Additional yt-dlp Arguments: Argumentos adicionais da linha de comandos passados ao yt-dlp em cada descarga, por exemplo --cookies-from-browser firefox.
     Concurrent Downloads: O número máximo de tarefas do yt-dlp que podem ser executadas em simultâneo.
     Bandwidth Limit: Limita a velocidade de transferência combinada da fila ao dividir este limite pelas tarefas simultâneas. Introduza 0 para não aplicar qualquer limite.
-    Remove Listened Episodes: Elimina a transferência de um episódio RSS ou de podcast quando conta como visto, ao atingir o limiar de visualização ou ao marcá-lo como visto. Um episódio em reprodução é eliminado quando o deixa. As outras transferências mantêm-se.
-    Remove Listened Episodes To Trash: Move para o lixo a transferência de um episódio RSS ou de podcast quando conta como visto, ao atingir o limiar de visualização ou ao marcá-lo como visto. Um episódio em reprodução é movido quando o deixa. As outras transferências mantêm-se.
-    Remove Watched Videos: Elimina a transferência de um vídeo, ou de uma faixa ou transmissão de outro site, quando conta como visto, ao atingir o limiar de visualização ou ao marcá-lo como visto. Um vídeo em reprodução é eliminado quando o deixa. As transferências de listas de reprodução, as partes de vídeos e os episódios RSS mantêm-se.
-    Remove Watched Videos To Trash: Move para o lixo a transferência de um vídeo, ou de uma faixa ou transmissão de outro site, quando conta como visto, ao atingir o limiar de visualização ou ao marcá-lo como visto. Um vídeo em reprodução é movido quando o deixa. As transferências de listas de reprodução, as partes de vídeos e os episódios RSS mantêm-se.
+    Remove Listened Episodes: Elimina a transferência de um episódio RSS ou de podcast quando o histórico de visualizações o considera visto, porque o ouviu o suficiente ou o marcou como visto. O histórico de visualizações e quanto é preciso ouvir são definidos nas definições de privacidade. Se ainda estiver em reprodução, é eliminado quando sai da respetiva página. As outras transferências são mantidas.
+    Remove Listened Episodes To Trash: Move para o lixo a transferência de um episódio RSS ou de podcast quando o histórico de visualizações o considera visto, porque o ouviu o suficiente ou o marcou como visto. O histórico de visualizações e quanto é preciso ouvir são definidos nas definições de privacidade. Se ainda estiver em reprodução, é movido quando sai da respetiva página. As outras transferências são mantidas.
+    Remove Watched Videos: Elimina uma transferência de vídeo ou áudio, incluindo conteúdos de outros sites, quando o histórico de visualizações a considera vista, porque a viu o suficiente ou a marcou como vista. O histórico de visualizações e quanto é preciso ver são definidos nas definições de privacidade. Se ainda estiver em reprodução, é eliminada quando sai da respetiva página. As transferências de listas de reprodução, as partes de vídeos e os episódios RSS são mantidas.
+    Remove Watched Videos To Trash: Move para o lixo uma transferência de vídeo ou áudio, incluindo conteúdos de outros sites, quando o histórico de visualizações a considera vista, porque a viu o suficiente ou a marcou como vista. O histórico de visualizações e quanto é preciso ver são definidos nas definições de privacidade. Se ainda estiver em reprodução, é movida quando sai da respetiva página. As transferências de listas de reprodução, as partes de vídeos e os episódios RSS são mantidas.
   External Software Settings:
     yt-dlp Source: O OpenTubeX pode utilizar o yt-dlp instalado no sistema ou descarregar e gerir uma cópia própria, guardada no diretório de dados do utilizador.
     yt-dlp Channel: Selecione o canal de lançamento do yt-dlp que o OpenTubeX descarrega e gere. O canal Stable é recomendado para a maioria dos utilizadores.
@@ -3131,6 +3148,7 @@ Tooltips:
     Notify About Inactive Channels: "Avisa-o quando os canais subscritos e os feeds não publicam nada durante este tempo. A página Canais pode ordená-los por último carregamento."
   Theme Settings:
     TV Layout: Mostra fileiras grandes de vídeos que você percorre com o controle remoto, abre páginas a partir de uma barra lateral e reproduz os vídeos na tela inteira. Android TV e Google TV começam com esta opção ativada.
+    TV Screen Margin: "Mantém a interface longe das bordas da tela, que muitas TVs cortam. Desative se a sua TV mostra a imagem inteira."
     Toggle Playback With Tab Icon: Clicar no ícone de um separador com um vídeo em reprodução ou em pausa coloca-o em pausa ou retoma-o sem mudar para esse separador.
     Switch Tabs on Mouse Release: "Clicar num separador muda para ele quando larga o botão do rato, e não quando o prime, pelo que arrastar um separador para o mover não muda para ele."
     Only Show Important Notifications: Oculta as notificações da aplicação que apenas confirmam uma ação ou informam um estado, incluindo as que oferecem Desfazer. Erros, avisos, lembretes que configurou e notificações que pedem uma decisão, como os pedidos de atualização, continuam a aparecer. O progresso das operações em segundo plano, como a atualização das subscrições, é mostrado na barra de progresso global em vez de numa notificação. As notificações do sistema não são afetadas.

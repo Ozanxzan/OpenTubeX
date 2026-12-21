@@ -866,6 +866,7 @@ Settings:
     Engine Limit: Možete dodati najviše {count} prilagođenih tražilica.
   Theme Settings:
     TV Layout: Raspored za TV
+    TV Screen Margin: "Margina zaslona"
     Toggle Playback With Tab Icon: Reproduciraj i pauziraj ikonom kartice
     Switch Tabs on Mouse Release: "Mijenjaj kartice pri otpuštanju tipke miša"
     Show New Tab Button Next to Tabs: Prikaži gumb nove kartice pokraj kartica
@@ -978,6 +979,7 @@ Settings:
       Ayu Light: Ayu Light
       One Dark: One Dark
       Carbonfox: Carbonfox
+      Valyrian: Valirijska
       Catppuccin Macchiato: Catppuccin Macchiato
       Tally Light: "Tally Svijetla"
       Tally Dark: "Tally Tamna"
@@ -1108,6 +1110,9 @@ Settings:
       Quality Limit on Metered Networks: "Najveća kvaliteta na mrežama s ograničenjem podataka"
       No Limit: "Bez ograničenja"
       Tooltip: "Na mobilnim podacima i drugim mrežama s ograničenjem podataka videozapisi počinju u ovoj ili nižoj kvaliteti. U playeru i dalje možete odabrati višu kvalitetu."
+    Quality Limit While Roaming:
+      Quality Limit While Roaming: "Najveća kvaliteta u roamingu"
+      Tooltip: "U roamingu videozapisi počinju u ovoj ili nižoj kvaliteti. Ako mreža također ima ograničenje podataka i ograničenje za mreže s ograničenjem podataka je niže, primjenjuje se ono. U playeru i dalje možete odabrati višu kvalitetu."
     Enable DLNA Casting: "Omogući DLNA emitiranje"
     Skip Unavailable Playlist Videos: "Preskoči nedostupne videozapise na popisima za reprodukciju"
     Show Up Next Prompt: "Prikaži sljedeće prije kraja videozapisa"
@@ -1288,6 +1293,10 @@ Settings:
       Metered: "Na mrežama s ograničenim prometom"
       Always: "Uvijek"
       Custom: "Prilagođeno"
+    Landscape Rotation Modes:
+      Always: 'Uvijek'
+      Fullscreen Button: 'Samo gumbom za cijeli zaslon'
+      Never: 'Nikad'
   Channel Settings:
     Channel Settings: Postavke kanala
     Channel Settings Description: Postavke koje odaberete tijekom gledanja pamte se zasebno za svaki kanal kako bi se ponovno primijenile kada sljedeći put gledate neki njegov videozapis.
@@ -1361,7 +1370,7 @@ Settings:
       On Unmetered Networks: Na mrežama bez ograničenja podataka
       While Charging: Tijekom punjenja
     Remove Listened Episodes: Ukloni preuzete epizode nakon slušanja
-    Remove Watched Videos: Ukloni preuzete videozapise nakon gledanja
+    Remove Watched Videos: Ukloni preuzimanja nakon gledanja
   Thumbnail Saving:
     Thumbnail Saving: Minijature
     Enable: Aktiviraj spremanje minijatura
@@ -1814,6 +1823,11 @@ Settings:
     Import backup formats: "Podržani formati: OpenTubeX (.zip), sigurnosna kopija NewPipea (.zip)"
     Feeds Skipped: Podcasti i ostali izvori su preskočeni. Da biste ih pratili, uključite RSS izvore u odjeljku Pretplate › RSS izvori, a zatim ondje uvezite datoteku.
   Sync Settings:
+    Saved Privacy Key Login Hint: "Ovaj uređaj još ima ključ privatnosti za ovaj račun, pa lozinku privatnosti možete ostaviti praznom."
+    Pairing Unavailable: "Uparivanje s drugim uređajem zahtijeva poslužitelj za sinkronizaciju s https:// adresom koji podržava sigurno uparivanje."
+    Saved Privacy Key Rejected: "Spremljeni ključ privatnosti ovog uređaja više ne otključava sinkronizirane podatke. Unesite svoju lozinku privatnosti."
+    Sign In Save Failed: "Prijavu nije moguće spremiti na ovom uređaju. Pokušajte se ponovno prijaviti."
+    Move Sync Now to App Header: "Premjesti gumb za sinkronizaciju u zaglavlje aplikacije"
     Unsupported Sync Data: 'Nepodržani ili nevažeći šifrirani podaci sinkronizacije'
     Incorrect Privacy Passphrase: 'Netočna pristupna fraza za privatnost ili oštećeni podaci sinkronizacije'
     Session Expired: 'Sesija poslužitelja za sinkronizaciju je istekla. Ponovno se prijavite za nastavak sinkronizacije.'
@@ -2131,6 +2145,7 @@ Settings:
       Font Size: "veličina teksta, veći tekst, manji tekst, font"
       UI Scale: "zumiranje, veličina, veće, manje, skaliranje"
       TV Layout: "televizija, televizor, daljinski upravljač, kauč"
+      TV Screen Margin: "overscan, rubovi, okvir, odrezano, praznina"
     Parental Control Settings:
       Show Family Friendly Only: "djeca, obitelj, roditeljski nadzor, zaštita djece"
     General Settings:
@@ -2676,6 +2691,7 @@ Video:
       Note at {time}: Bilješka u {time}
       Note: Bilješka
     Hide Video: Sakrij videozapis
+    Rotate to Landscape: 'Zakreni u pejzažni prikaz'
   Station: Postaja
   Playlist:
     Unavailable videos are hidden: '{count} nedostupan videozapis je skriven | {count} nedostupna videozapisa su skrivena | {count} nedostupnih videozapisa je skriveno'
@@ -3096,15 +3112,16 @@ Tooltips:
     Double-Tap the Sides to Skip: "Dvaput dodirnite desnu stranu videozapisa za premotavanje naprijed ili lijevu za premotavanje natrag, za interval premotavanja naprijed/natrag. Svaki sljedeći dodir na istoj strani ponovno premotava."
     Double-Tap With Two Fingers to Skip Chapters: "Dvaput dodirnite s dva prsta desnu stranu videozapisa za prelazak na sljedeće poglavlje ili lijevu stranu za povratak na početak trenutnog poglavlja. Tijekom prve 3 sekunde poglavlja lijeva strana umjesto toga prelazi na prethodno poglavlje, pa ponavljanjem idete unatrag kroz poglavlja."
     Auto Select Dubs: Kada je izvorni zvuk videozapisa na jeziku koji ne razumijete, reproducira se njegova sinkronizacija na jeziku koji razumijete, ako postoji. Razumijete jezik aplikacije, jezik sadržaja i jezike dodane pod „Prijevod”. U reproduktoru i dalje možete odabrati drugu audio snimku.
+    Rotate Wide Videos to Landscape in Fullscreen: 'Uz „Samo gumbom za cijeli zaslon” povlačenje prema gore otvara cijeli zaslon u portretnom prikazu. Ondje dodirnite gumb za cijeli zaslon za zakretanje u pejzažni prikaz.'
   Download Settings:
     Download Folder: Videozapisi se spremaju u ovu mapu. Ostavite prazno za upotrebu sustavske mape Preuzimanja.
     Global Additional yt-dlp Arguments: Dodatni argumenti naredbenog retka koji se prosljeđuju alatu yt-dlp pri svakom preuzimanju, primjerice --cookies-from-browser firefox.
     Concurrent Downloads: Najveći broj yt-dlp zadataka koji se mogu istodobno izvoditi.
     Bandwidth Limit: Ograničava ukupnu brzinu prijenosa reda čekanja dijeljenjem ovog ograničenja među istodobnim zadacima. Unesite 0 za neograničenu brzinu.
-    Remove Listened Episodes: Briše preuzimanje RSS ili podcast epizode čim se računa kao pogledana, kad dosegnete prag gledanja ili je označite kao pogledanu. Epizoda koja se reproducira briše se kad je napustite. Ostala preuzimanja ostaju.
-    Remove Listened Episodes To Trash: Premješta preuzimanje RSS ili podcast epizode u smeće čim se računa kao pogledana, kad dosegnete prag gledanja ili je označite kao pogledanu. Epizoda koja se reproducira premješta se kad je napustite. Ostala preuzimanja ostaju.
-    Remove Watched Videos: Briše preuzimanje videozapisa ili pjesme ili streama s druge stranice čim se računa kao pogledano, kad dosegnete prag gledanja ili ga označite kao pogledano. Videozapis koji se reproducira briše se kad ga napustite. Preuzimanja popisa za reprodukciju, dijelovi videozapisa i RSS epizode ostaju.
-    Remove Watched Videos To Trash: Premješta preuzimanje videozapisa ili pjesme ili streama s druge stranice u smeće čim se računa kao pogledano, kad dosegnete prag gledanja ili ga označite kao pogledano. Videozapis koji se reproducira premješta se kad ga napustite. Preuzimanja popisa za reprodukciju, dijelovi videozapisa i RSS epizode ostaju.
+    Remove Listened Episodes: Briše preuzimanje RSS ili podcast epizode čim je povijest gledanja smatra pogledanom jer ste je slušali dovoljno dugo ili ste je označili kao pogledanu. Povijest gledanja i koliko dugo trebate slušati postavljaju se u postavkama privatnosti. Ako se još reproducira, briše se kad napustite njezinu stranicu. Ostala preuzimanja ostaju.
+    Remove Listened Episodes To Trash: Premješta preuzimanje RSS ili podcast epizode u smeće čim je povijest gledanja smatra pogledanom jer ste je slušali dovoljno dugo ili ste je označili kao pogledanu. Povijest gledanja i koliko dugo trebate slušati postavljaju se u postavkama privatnosti. Ako se još reproducira, premješta se kad napustite njezinu stranicu. Ostala preuzimanja ostaju.
+    Remove Watched Videos: Briše preuzimanje videozapisa ili zvuka, uključujući medije s drugih stranica, čim ga povijest gledanja smatra pogledanim jer ste ga gledali dovoljno dugo ili ste ga označili kao pogledano. Povijest gledanja i koliko dugo trebate gledati postavljaju se u postavkama privatnosti. Ako se još reproducira, briše se kad napustite njegovu stranicu. Preuzimanja popisa za reprodukciju, dijelovi videozapisa i RSS epizode ostaju.
+    Remove Watched Videos To Trash: Premješta preuzimanje videozapisa ili zvuka u smeće, uključujući medije s drugih stranica, čim ga povijest gledanja smatra pogledanim jer ste ga gledali dovoljno dugo ili ste ga označili kao pogledano. Povijest gledanja i koliko dugo trebate gledati postavljaju se u postavkama privatnosti. Ako se još reproducira, premješta se kad napustite njegovu stranicu. Preuzimanja popisa za reprodukciju, dijelovi videozapisa i RSS epizode ostaju.
   External Software Settings:
     yt-dlp Source: OpenTubeX može upotrebljavati yt-dlp instaliran na sustavu ili preuzeti vlastitu kopiju alata yt-dlp, upravljati njome i pohraniti je u mapu korisničkih podataka.
     yt-dlp Channel: Odaberite kanal izdanja alata yt-dlp koji OpenTubeX preuzima i kojim upravlja. Stabilni kanal preporučuje se većini korisnika.
@@ -3164,6 +3181,7 @@ Tooltips:
     Notify About Inactive Channels: "Obavještava vas kada pretplaćeni kanali i izvori toliko dugo ništa ne objave. Stranica Kanali može ih poredati po zadnjoj objavi."
   Theme Settings:
     TV Layout: Prikazuje velike redove videozapisa kroz koje se krećete daljinskim upravljačem, otvara stranice iz bočne trake i reproducira videozapise na cijelom zaslonu. Android TV i Google TV počinju s uključenom opcijom.
+    TV Screen Margin: "Drži sučelje podalje od rubova zaslona koje mnogi televizori odrezuju. Isključite ako vaš televizor prikazuje cijelu sliku."
     Toggle Playback With Tab Icon: Klik na ikonu kartice s videozapisom koji se reproducira ili je pauziran pauzira ga ili nastavlja bez prebacivanja na tu karticu.
     Switch Tabs on Mouse Release: "Klik na karticu prebacuje na nju kada otpustite tipku miša umjesto kada je pritisnete, pa povlačenje kartice radi premještanja ne prebacuje na nju."
     Only Show Important Notifications: Skriva obavijesti u aplikaciji koje samo potvrđuju radnju ili javljaju stanje, uključujući one koje nude Poništi. Pogreške, upozorenja, podsjetnici koje ste postavili i obavijesti koje traže odluku, poput upita za ažuriranje, i dalje se prikazuju. Napredak pozadinskih radnji, poput osvježavanja pretplata, prikazuje se na globalnoj traci napretka umjesto u obavijesti. Obavijesti sustava nisu obuhvaćene.

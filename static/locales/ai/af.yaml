@@ -1073,6 +1073,7 @@ Settings:
     Engine Limit: U kan tot {count} pasgemaakte soekenjins byvoeg.
   Theme Settings:
     TV Layout: TV-uitleg
+    TV Screen Margin: "Skermkantlyn"
     Toggle Playback With Tab Icon: Speel en pouseer met die oortjie-ikoon
     Switch Tabs on Mouse Release: "Wissel oortjies wanneer die muisknoppie gelos word"
     Show New Tab Button Next to Tabs: Wys die Nuwe-oortjie-knoppie langs die oortjies
@@ -1170,6 +1171,7 @@ Settings:
       Ayu Light: Ayu Lig
       One Dark: One Dark
       Carbonfox: Carbonfox
+      Valyrian: Valiriaans
       Catppuccin Macchiato: Catppuccin Macchiato
       Tally Light: Tally lig
       Tally Dark: Tally donker
@@ -1437,6 +1439,9 @@ Settings:
       Quality Limit on Metered Networks: Kwaliteitlimiet op gemeterde netwerke
       No Limit: Geen limiet
       Tooltip: Op mobiele data en ander gemeterde netwerke begin video’s teen hierdie kwaliteit of laer. U kan steeds ’n hoër kwaliteit in die speler kies.
+    Quality Limit While Roaming:
+      Quality Limit While Roaming: "Kwaliteitlimiet tydens swerwing"
+      Tooltip: "Tydens swerwing begin video’s teen hierdie kwaliteit of laer. As die netwerk ook gemeter is en die limiet op gemeterde netwerke laer is, geld dié een. U kan steeds ’n hoër kwaliteit in die speler kies."
     Buffering:
       Buffering: Buffering
       Description: Kies hoeveel video die speler vooraf laai en gelaai hou.
@@ -1508,6 +1513,10 @@ Settings:
       Metered: "Op gemeterde netwerke"
       Always: "Altyd"
       Custom: "Pasgemaak"
+    Landscape Rotation Modes:
+      Always: 'Altyd'
+      Fullscreen Button: 'Slegs met die volskermknoppie'
+      Never: 'Nooit'
   Channel Settings:
     Channel Settings: Kanaalinstellings
     Channel Settings Description: Onthou die instellings wat u tydens kyk kies vir elke kanaal afsonderlik, sodat hulle weer toegepas word die volgende keer dat u een van sy video’s kyk.
@@ -1581,7 +1590,7 @@ Settings:
     Title Excludes: Titel bevat nie
     Title Filter Hint: Skei veelvuldige titelterme met kommas. ’n Video moet by ten minste een ingeslote term en geen uitgeslote terme pas nie.
     Remove Listened Episodes: Verwyder episode-aflaaie ná luister
-    Remove Watched Videos: Verwyder video-aflaaie ná kyk
+    Remove Watched Videos: Verwyder aflaaie ná kyk
   Thumbnail Saving:
     Thumbnail Saving: Duimnaels
     Enable: Aktiveer bewaring van duimnaels
@@ -2058,6 +2067,11 @@ Settings:
     Import backup formats: "Ondersteunde formate: OpenTubeX (.zip), NewPipe-rugsteun (.zip)"
     Feeds Skipped: Podsendings en ander voere is oorgeslaan. Om hulle te volg, skakel RSS-voere aan onder Intekeninge › RSS-voere en voer dan die lêer daar in.
   Sync Settings:
+    Saved Privacy Key Login Hint: "Hierdie toestel het nog die privaatheidsleutel vir hierdie rekening, so jy kan die privaatheidswagfrase leeg laat."
+    Pairing Unavailable: "Om met ’n ander toestel te koppel, het jy ’n sinkroniseringsbediener met ’n https://-adres nodig wat veilige koppeling ondersteun."
+    Saved Privacy Key Rejected: "Hierdie toestel se gestoorde privaatheidsleutel ontsluit nie meer die gesinkroniseerde data nie. Voer jou privaatheidswagfrase in."
+    Sign In Save Failed: "Kon nie die aanmelding op hierdie toestel stoor nie. Probeer weer aanmeld."
+    Move Sync Now to App Header: "Skuif die sinkroniseerknoppie na die toepkopstuk"
     Unsupported Sync Data: 'Nie-ondersteunde of ongeldige geënkripteerde sinkroniseringsdata'
     Incorrect Privacy Passphrase: 'Verkeerde privaatheidswagfrase of beskadigde sinkroniseringsdata'
     Session Expired: 'Die sinkroniseringsbedienersessie het verval. Meld weer aan om voort te gaan met sinkronisering.'
@@ -2385,6 +2399,7 @@ Settings:
       Font Size: "teksgrootte, groter teks, kleiner teks, lettertipe"
       UI Scale: "zoem, grootte, groter, kleiner, vergroot"
       TV Layout: "televisie, TV, afstandbeheer, rusbank"
+      TV Screen Margin: "overscan, rande, kantlyn, afgesny, gaping"
     Parental Control Settings:
       Show Family Friendly Only: "kinders, kleuters, gesin, kinderveiligheid"
     General Settings:
@@ -2972,6 +2987,7 @@ Video:
       Note at {time}: Nota by {time}
       Note: Nota
     Hide Video: Versteek video
+    Rotate to Landscape: 'Draai na landskap'
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'Oorblywende tyd van voorafadvertensie: {remindingTimeSeconds}s'
     'Remaining SABR backoff time: {remindingTimeSeconds}s': 'Oorblywende SABR-wagtyd: {remindingTimeSeconds}s'
@@ -3366,15 +3382,16 @@ Tooltips:
     Double-Tap the Sides to Skip: "Dubbeltik die regterkant van die video om vorentoe te spoel of die linkerkant om terug te spoel, met die vorentoe-/terugspoelinterval. Elke verdere tik aan dieselfde kant slaan weer oor."
     Double-Tap With Two Fingers to Skip Chapters: "Dubbeltik met twee vingers aan die regterkant van die video om na die volgende hoofstuk te spring, of aan die linkerkant om na die begin van die huidige hoofstuk terug te keer. In die eerste 3 sekondes van 'n hoofstuk gaan die linkerkant eerder na die vorige hoofstuk, sodat elke herhaling nog een hoofstuk verder terug gaan."
     Auto Select Dubs: Wanneer ’n video se oorspronklike oudio in ’n taal is wat u nie lees nie, word sy oorklanking in ’n taal wat u wel lees gespeel, indien dit een het. U lees die toeptaal, die inhoudtaal en die tale wat onder „Vertaling” bygevoeg is. U kan steeds ’n ander oudiosnit in die speler kies.
+    Rotate Wide Videos to Landscape in Fullscreen: 'Met "Slegs met die volskermknoppie" open ’n veeg na bo volskerm in portret. Tik daar op die volskermknoppie om na landskap te draai.'
   Download Settings:
     Download Folder: Video’s word in hierdie vouer gestoor. Laat leeg om u stelsel se Aflaaie-vouer te gebruik.
     Global Additional yt-dlp Arguments: Bykomende opdragreëlargumente wat vir elke aflaai aan yt-dlp deurgegee word, byvoorbeeld --cookies-from-browser firefox.
     Concurrent Downloads: Die maksimum aantal yt-dlp-take wat gelyktydig mag loop.
     Bandwidth Limit: Beperk die tou se gekombineerde oordragtempo deur hierdie limiet tussen gelyktydige take te verdeel. Voer 0 in vir geen limiet.
-    Remove Listened Episodes: Vee die aflaai van 'n RSS- of podsending-episode uit sodra dit as gekyk tel, wanneer jy die gekyk-drempel bereik of dit as gekyk merk. 'n Episode wat speel, word uitgevee sodra jy dit verlaat. Ander aflaaie bly.
-    Remove Listened Episodes To Trash: Skuif die aflaai van 'n RSS- of podsending-episode na die asblik sodra dit as gekyk tel, wanneer jy die gekyk-drempel bereik of dit as gekyk merk. 'n Episode wat speel, word geskuif sodra jy dit verlaat. Ander aflaaie bly.
-    Remove Watched Videos: Vee die aflaai van 'n video, of van 'n snit of stroom van 'n ander webwerf, uit sodra dit as gekyk tel, wanneer jy die gekyk-drempel bereik of dit as gekyk merk. 'n Video wat speel, word uitgevee sodra jy dit verlaat. Speellys-aflaaie, dele van video's en RSS-episodes bly.
-    Remove Watched Videos To Trash: Skuif die aflaai van 'n video, of van 'n snit of stroom van 'n ander webwerf, na die asblik sodra dit as gekyk tel, wanneer jy die gekyk-drempel bereik of dit as gekyk merk. 'n Video wat speel, word geskuif sodra jy dit verlaat. Speellys-aflaaie, dele van video's en RSS-episodes bly.
+    Remove Listened Episodes: Vee die aflaai van 'n RSS- of podsending-episode uit sodra jou kykgeskiedenis dit as gekyk tel omdat jy ver genoeg geluister het of dit as gekyk gemerk het. Kykgeskiedenis en hoe ver jy moet luister, stel jy in die Privaatheid-instellings. As dit nog speel, word dit uitgevee wanneer jy sy bladsy verlaat. Ander aflaaie bly.
+    Remove Listened Episodes To Trash: Skuif die aflaai van 'n RSS- of podsending-episode na die asblik sodra jou kykgeskiedenis dit as gekyk tel omdat jy ver genoeg geluister het of dit as gekyk gemerk het. Kykgeskiedenis en hoe ver jy moet luister, stel jy in die Privaatheid-instellings. As dit nog speel, word dit geskuif wanneer jy sy bladsy verlaat. Ander aflaaie bly.
+    Remove Watched Videos: Vee 'n video- of klankaflaai uit, ook media van ander webwerwe, sodra jou kykgeskiedenis dit as gekyk tel omdat jy ver genoeg gekyk het of dit as gekyk gemerk het. Kykgeskiedenis en hoe ver jy moet kyk, stel jy in die Privaatheid-instellings. As dit nog speel, word dit uitgevee wanneer jy sy bladsy verlaat. Speellys-aflaaie, dele van video's en RSS-episodes bly.
+    Remove Watched Videos To Trash: Skuif 'n video- of klankaflaai, ook media van ander webwerwe, na die asblik sodra jou kykgeskiedenis dit as gekyk tel omdat jy ver genoeg gekyk het of dit as gekyk gemerk het. Kykgeskiedenis en hoe ver jy moet kyk, stel jy in die Privaatheid-instellings. As dit nog speel, word dit geskuif wanneer jy sy bladsy verlaat. Speellys-aflaaie, dele van video's en RSS-episodes bly.
   External Software Settings:
     yt-dlp Source: OpenTubeX kan óf die yt-dlp gebruik wat op u stelsel geïnstalleer is, óf sy eie kopie van yt-dlp aflaai en bestuur, wat in die gebruikersdatagids gestoor word.
     yt-dlp Channel: Kies watter yt-dlp-vrystellingskanaal OpenTubeX aflaai en bestuur. Stable word vir die meeste gebruikers aanbeveel.
@@ -3434,6 +3451,7 @@ Tooltips:
     Notify About Inactive Channels: "Stel u in kennis wanneer ingetekende kanale en voere so lank niks publiseer nie. Die Kanale-blad kan hulle volgens laaste oplaai sorteer."
   Theme Settings:
     TV Layout: Wys groot rye video's waardeur 'n afstandbeheer beweeg, maak bladsye oop vanaf 'n balk aan die kant en speel video's op die hele skerm. Android TV en Google TV begin met dit aan.
+    TV Screen Margin: "Hou die koppelvlak weg van die rande van die skerm, wat baie TV's afsny. Skakel dit af as jou TV die hele beeld wys."
     Toggle Playback With Tab Icon: Om op die ikoon van ’n oortjie met ’n video wat speel of gepouseer is te klik, pouseer of hervat dit sonder om na daardie oortjie oor te skakel.
     Switch Tabs on Mouse Release: "As jy op 'n oortjie klik, wissel dit daarheen wanneer jy die muisknoppie los in plaas van wanneer jy dit druk, sodat die sleep van 'n oortjie om dit te skuif nie daarheen wissel nie."
     Only Show Important Notifications: Versteek kennisgewings in die app wat slegs 'n aksie bevestig of 'n status meld, insluitend dié wat Ontdoen bied. Foute, waarskuwings, herinneringe wat jy opgestel het en kennisgewings wat vir 'n besluit vra, soos bywerkingsversoeke, verskyn steeds. Agtergrondvordering, soos die verfris van intekeninge, word in die globale vorderingsbalk gewys in plaas van as 'n kennisgewing. Stelselkennisgewings word nie geraak nie.

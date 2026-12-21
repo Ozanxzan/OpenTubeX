@@ -986,6 +986,7 @@ Settings:
     Engine Limit: Dodate lahko največ {count} iskalnikov po meri.
   Theme Settings:
     TV Layout: Postavitev za TV
+    TV Screen Margin: "Rob zaslona"
     Toggle Playback With Tab Icon: Predvajaj in začasno ustavi z ikono zavihka
     Switch Tabs on Mouse Release: "Preklapljaj zavihke ob sprostitvi miškinega gumba"
     Show New Tab Button Next to Tabs: Prikaži gumb za nov zavihek ob zavihkih
@@ -1083,6 +1084,7 @@ Settings:
       Ayu Light: Ayu Light
       One Dark: One Dark
       Carbonfox: Carbonfox
+      Valyrian: Valirijska
       Catppuccin Macchiato: Catppuccin Macchiato
       Tally Light: "Tally svetla"
       Tally Dark: "Tally temna"
@@ -1293,6 +1295,9 @@ Settings:
       Quality Limit on Metered Networks: "Največja kvaliteta v omrežjih z omejitvijo prenosa"
       No Limit: "Brez omejitve"
       Tooltip: "Pri mobilnih podatkih in drugih omrežjih z omejitvijo prenosa se videoposnetki začnejo v tej ali nižji kvaliteti. V predvajalniku lahko še vedno izberete višjo kvaliteto."
+    Quality Limit While Roaming:
+      Quality Limit While Roaming: "Največja kvaliteta med gostovanjem"
+      Tooltip: "Med gostovanjem se videoposnetki začnejo v tej ali nižji kvaliteti. Če ima omrežje tudi omejitev prenosa in je omejitev za omrežja z omejitvijo prenosa nižja, velja ta. V predvajalniku lahko še vedno izberete višjo kvaliteto."
     Enable DLNA Casting: "Omogoči predvajanje prek DLNA"
     Skip Unavailable Playlist Videos: "Preskoči nedostopne videoposnetke na seznamih predvajanja"
     Show Up Next Prompt: "Pokaži naslednje pred koncem videoposnetkov"
@@ -1492,6 +1497,10 @@ Settings:
       Metered: "V omrežjih z omejenim prenosom"
       Always: "Vedno"
       Custom: "Po meri"
+    Landscape Rotation Modes:
+      Always: 'Vedno'
+      Fullscreen Button: 'Samo z gumbom za celozaslonski način'
+      Never: 'Nikoli'
   Channel Settings:
     Channel Settings: Nastavitve kanalov
     Channel Settings Description: Zapomni si nastavitve, ki jih med gledanjem izberete za vsak kanal posebej, in jih znova uporabi ob naslednjem ogledu enega od njegovih videoposnetkov.
@@ -1569,7 +1578,7 @@ Settings:
       On Unmetered Networks: V omrežjih brez omejitve prenosa
       While Charging: Med polnjenjem
     Remove Listened Episodes: Odstrani prenose epizod po poslušanju
-    Remove Watched Videos: Odstrani prenose videoposnetkov po ogledu
+    Remove Watched Videos: Odstrani prenose po ogledu
   Thumbnail Saving:
     Thumbnail Saving: Sličice
     Enable: Omogoči shranjevanje sličic
@@ -2087,6 +2096,11 @@ Settings:
     Import backup formats: "Podprte oblike: OpenTubeX (.zip), varnostna kopija NewPipe (.zip)"
     Feeds Skipped: Podcasti in drugi viri so bili preskočeni. Če jih želite spremljati, vklopite vire RSS v razdelku Naročnine › Viri RSS in tam uvozite datoteko.
   Sync Settings:
+    Saved Privacy Key Login Hint: "Ta naprava še vedno hrani ključ zasebnosti za ta račun, zato lahko geslo zasebnosti pustite prazno."
+    Pairing Unavailable: "Seznanjanje z drugo napravo zahteva strežnik za sinhronizacijo z naslovom https://, ki podpira varno seznanjanje."
+    Saved Privacy Key Rejected: "Shranjeni ključ zasebnosti te naprave ne odklene več sinhroniziranih podatkov. Vnesite svoje geslo zasebnosti."
+    Sign In Save Failed: "Prijave ni bilo mogoče shraniti v tej napravi. Poskusite se znova prijaviti."
+    Move Sync Now to App Header: "Premakni gumb za sinhronizacijo v glavo aplikacije"
     Unsupported Sync Data: 'Nepodprti ali neveljavni šifrirani podatki za sinhronizacijo'
     Incorrect Privacy Passphrase: 'Napačno šifrirno geslo za zasebnost ali poškodovani podatki za sinhronizacijo'
     Session Expired: 'Seja strežnika za sinhronizacijo je potekla. Za nadaljevanje sinhronizacije se znova prijavite.'
@@ -2442,6 +2456,7 @@ Settings:
       Font Size: "velikost besedila, večje besedilo, manjše besedilo, pisava"
       UI Scale: "povečava, zoom, velikost, večje, manjše"
       TV Layout: "televizija, televizor, daljinec, kavč"
+      TV Screen Margin: "overscan, robovi, okvir, odrezano, praznina"
     Parental Control Settings:
       Show Family Friendly Only: "otroci, družina, varnost otrok, starševski nadzor"
     General Settings:
@@ -3111,6 +3126,7 @@ Video:
       Note at {time}: Opomba ob {time}
       Note: Opomba
     Hide Video: Skrij videoposnetek
+    Rotate to Landscape: 'Zasukaj v ležeči položaj'
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'Preostali čas oglasa pred videoposnetkom: {remindingTimeSeconds}s'
     'Remaining SABR backoff time: {remindingTimeSeconds}s': 'Preostali čas zakasnitve SABR: {remindingTimeSeconds}s'
@@ -3565,6 +3581,7 @@ Tooltips:
     Double-Tap the Sides to Skip: "Dvakrat se dotaknite desne strani videoposnetka za previjanje naprej ali leve strani za previjanje nazaj, za interval hitrega previjanja naprej/nazaj. Vsak nadaljnji dotik na isti strani previje znova."
     Double-Tap With Two Fingers to Skip Chapters: "Z dvema prstoma se dvakrat dotaknite desne strani videoposnetka, da skočite na naslednje poglavje, ali leve strani, da se vrnete na začetek trenutnega poglavja. V prvih 3 sekundah poglavja vas leva stran namesto tega premakne na prejšnje poglavje, zato se s ponavljanjem pomikate nazaj po poglavjih."
     Auto Select Dubs: Ko je izvirni zvok videoposnetka v jeziku, ki ga ne razumete, predvaja njegovo sinhronizacijo v jeziku, ki ga razumete, če obstaja. Razumete jezik aplikacije, jezik vsebine in jezike, dodane v razdelku »Prevajanje«. V predvajalniku lahko še vedno izberete drug zvočni posnetek.
+    Rotate Wide Videos to Landscape in Fullscreen: 'Z možnostjo »Samo z gumbom za celozaslonski način« poteg navzgor odpre celozaslonski način v pokončnem položaju. Tam se dotaknite gumba za celozaslonski način, da zasukate v ležeči položaj.'
   External Player Settings:
     External Player: Če izberete zunanji predvajalnik, se na sličici prikaže ikona za odpiranje videoposnetka oziroma seznama predvajanja, če je podprt, v zunanjem predvajalniku. Nastavitve Invidious ne vplivajo na zunanje predvajalnike.
     Custom External Player Executable: OpenTubeX privzeto predvideva, da je izbrani zunanji predvajalnik mogoče najti prek okoljske spremenljivke PATH. Po potrebi lahko tukaj nastavite pot po meri.
@@ -3577,10 +3594,10 @@ Tooltips:
     Global Additional yt-dlp Arguments: Dodatni argumenti ukazne vrstice, posredovani yt-dlp pri vsakem prenosu, na primer --cookies-from-browser firefox.
     Concurrent Downloads: Največje število opravil yt-dlp, ki se lahko izvajajo hkrati.
     Bandwidth Limit: Omeji skupno hitrost prenosa čakalne vrste tako, da omejitev razdeli med sočasna opravila. Za neomejeno hitrost vnesite 0.
-    Remove Listened Episodes: Izbriše prenos epizode RSS ali podkasta, ko šteje za ogledano, torej ko dosežete prag ogleda ali jo označite kot ogledano. Epizoda, ki se predvaja, se izbriše, ko jo zapustite. Drugi prenosi ostanejo.
-    Remove Listened Episodes To Trash: Premakne prenos epizode RSS ali podkasta v koš, ko šteje za ogledano, torej ko dosežete prag ogleda ali jo označite kot ogledano. Epizoda, ki se predvaja, se premakne, ko jo zapustite. Drugi prenosi ostanejo.
-    Remove Watched Videos: Izbriše prenos videoposnetka ali skladbe ali pretoka z drugega spletnega mesta, ko šteje za ogledanega, torej ko dosežete prag ogleda ali ga označite kot ogledanega. Videoposnetek, ki se predvaja, se izbriše, ko ga zapustite. Prenosi seznamov predvajanja, deli videoposnetkov in epizode RSS ostanejo.
-    Remove Watched Videos To Trash: Premakne prenos videoposnetka ali skladbe ali pretoka z drugega spletnega mesta v koš, ko šteje za ogledanega, torej ko dosežete prag ogleda ali ga označite kot ogledanega. Videoposnetek, ki se predvaja, se premakne, ko ga zapustite. Prenosi seznamov predvajanja, deli videoposnetkov in epizode RSS ostanejo.
+    Remove Listened Episodes: Izbriše prenos epizode RSS ali podkasta, ko jo zgodovina gledanj šteje za ogledano, ker ste jo poslušali dovolj daleč ali ste jo označili kot ogledano. Zgodovino gledanj in to, koliko morate poslušati, nastavite v nastavitvah zasebnosti. Če se še predvaja, se izbriše, ko zapustite njeno stran. Drugi prenosi se ohranijo.
+    Remove Listened Episodes To Trash: Premakne prenos epizode RSS ali podkasta v koš, ko jo zgodovina gledanj šteje za ogledano, ker ste jo poslušali dovolj daleč ali ste jo označili kot ogledano. Zgodovino gledanj in to, koliko morate poslušati, nastavite v nastavitvah zasebnosti. Če se še predvaja, se premakne, ko zapustite njeno stran. Drugi prenosi se ohranijo.
+    Remove Watched Videos: Izbriše prenesen videoposnetek ali zvočni posnetek, vključno z vsebino z drugih spletnih mest, ko ga zgodovina gledanj šteje za ogledanega, ker ste ga gledali dovolj daleč ali ste ga označili kot ogledanega. Zgodovino gledanj in to, koliko morate gledati, nastavite v nastavitvah zasebnosti. Če se še predvaja, se izbriše, ko zapustite njegovo stran. Prenosi seznamov predvajanja, deli videoposnetkov in epizode RSS se ohranijo.
+    Remove Watched Videos To Trash: Premakne prenesen videoposnetek ali zvočni posnetek, vključno z vsebino z drugih spletnih mest, v koš, ko ga zgodovina gledanj šteje za ogledanega, ker ste ga gledali dovolj daleč ali ste ga označili kot ogledanega. Zgodovino gledanj in to, koliko morate gledati, nastavite v nastavitvah zasebnosti. Če se še predvaja, se premakne, ko zapustite njegovo stran. Prenosi seznamov predvajanja, deli videoposnetkov in epizode RSS se ohranijo.
   External Software Settings:
     yt-dlp Source: OpenTubeX lahko uporabi yt-dlp, nameščen v sistemu, ali prenese in upravlja svojo kopijo yt-dlp, shranjeno v mapi z uporabniškimi podatki.
     yt-dlp Channel: Izberite kanal izdaj yt-dlp, ki ga OpenTubeX prenaša in upravlja. Za večino uporabnikov je priporočljiv stabilni kanal.
@@ -3606,7 +3623,7 @@ Tooltips:
     Bedtime Reminder: "Med začetnim in končnim časom začasno ustavi videoposnetek in vas opomni, da prenehate gledati."
     Shorten View Counts: "Števila, ki jih je YouTube že zaokrožil, prikaže v skrajšani obliki, npr. 14 tis. namesto 14.000. Natančna števila ostanejo v celoti."
     Blocked Items: Skrij odstrani videe, sezname predvajanja in kanale, ki se ujemajo s spodnjimi seznami. Zamegli jih prikaže zamegljene, dokler jih ne razkrijete. Prikaži prezre sezname.
-    Hide Channels: Vnesite ID kanala, da skrijete vse njegove videoposnetke in sezname predvajanja ter sam kanal iz iskanja, priljubljenih in najbolj gledanih vsebin ter priporočil. Vneseni ID kanala se mora popolnoma ujemati in razlikuje med velikimi in malimi črkami.
+    Hide Channels: "Vnesite ID kanala YouTube ali naslov kanala na drugem spletnem mestu, da skrijete vse njegove videoposnetke in sezname predvajanja ter sam kanal iz iskanja, priljubljenih in najbolj gledanih vsebin, priporočil ter seznamov drugih spletnih mest. ID kanala se mora popolnoma ujemati in razlikuje med velikimi in malimi črkami."
     Hide Subscriptions Live: To nastavitev preglasi nastavitev »{appWideSetting}« za celotno aplikacijo v podrazdelku »{subsection}« razdelka »{settingsSection}«
     Hide Videos, Playlists and Channels Containing Text: Vnesite besedo, del besede ali besedno zvezo ne glede na velikost črk, da po vsej aplikaciji OpenTubeX skrijete videoposnetke, sezname predvajanja in kanale, katerih izvirni naslovi jo vsebujejo. Izvzeti so le Zgodovina, Vaši seznami predvajanja in videoposnetki znotraj seznamov predvajanja.
     Hide Videos on Watch: Skrije ogledane videoposnetke z zavihkov Videoposnetki, Shorts in V živo na straneh naročnin in kanalov. To ne vpliva na zavihek Domov na straneh kanalov
@@ -3644,6 +3661,7 @@ Tooltips:
     Notify About Inactive Channels: "Obvesti vas, ko naročeni kanali in viri tako dolgo ne objavijo ničesar. Stran Kanali jih lahko razvrsti po zadnjem nalaganju."
   Theme Settings:
     TV Layout: Prikazuje velike vrste videoposnetkov, po katerih se premikate z daljinskim upravljalnikom, odpira strani iz stranske vrstice in predvaja videoposnetke na celotnem zaslonu. Android TV in Google TV začneta z vklopljeno možnostjo.
+    TV Screen Margin: "Drži vmesnik stran od robov zaslona, ki jih mnogi televizorji odrežejo. Izklopite, če vaš televizor prikazuje celotno sliko."
     Toggle Playback With Tab Icon: Klik ikone zavihka s predvajanim ali začasno ustavljenim videoposnetkom ga začasno ustavi ali nadaljuje, ne da bi preklopili na ta zavihek.
     Switch Tabs on Mouse Release: "Klik na zavihek preklopi nanj, ko sprostite miškin gumb, in ne, ko ga pritisnete, zato vlečenje zavihka za premikanje ne preklopi nanj."
     Only Show Important Notifications: Skrije obvestila v aplikaciji, ki le potrdijo dejanje ali sporočijo stanje, vključno s tistimi, ki ponujajo Razveljavi. Napake, opozorila, opomniki, ki ste jih nastavili, in obvestila, ki zahtevajo odločitev, na primer pozivi k posodobitvi, se še vedno prikažejo. Napredek opravil v ozadju, na primer osveževanja naročnin, je namesto v obvestilu prikazan v splošni vrstici napredka. Sistemska obvestila niso prizadeta.

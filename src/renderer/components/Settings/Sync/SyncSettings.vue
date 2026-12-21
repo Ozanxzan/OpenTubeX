@@ -117,7 +117,9 @@
         v-if="showPrivacyPassphrase"
         class="privacyHint"
       >
-        {{ t('Settings.Sync Settings.Privacy Passphrase Login Hint') }}
+        {{ savedKeyResumesLogin
+          ? t('Settings.Sync Settings.Saved Privacy Key Login Hint')
+          : t('Settings.Sync Settings.Privacy Passphrase Login Hint') }}
       </p>
       <p
         v-else-if="!connected && authMode === 'register' && serverPrivacySupported === true"
@@ -223,6 +225,12 @@
               @reset="setAutoSync(true)"
             />
           </FtSettingsRow>
+          <FtSettingSwitchRow
+            v-if="!autoSync"
+            setting="moveSyncToAppHeader"
+            :title="t('Settings.Sync Settings.Move Sync Now to App Header')"
+            :icon="['fas', 'arrows-rotate']"
+          />
           <FtSettingsRow
             v-for="collection in syncCollections"
             :key="collection.id"
@@ -312,6 +320,12 @@
             @click="showDeleteAccountPrompt = true"
           />
         </FtButtonGroup>
+        <p
+          v-if="showPairingUnavailable"
+          class="serverCheckStatus"
+        >
+          {{ t('Settings.Sync Settings.Pairing Unavailable') }}
+        </p>
         <SyncActivity v-if="store.getters.getSyncServerLiveSupported" />
         <SyncAccountManagement
           v-if="accountSessionsSupported"
@@ -377,6 +391,12 @@
         aria-live="polite"
       >
         {{ t('Settings.Sync Settings.Continue in Browser') }}
+      </p>
+      <p
+        v-else-if="!connected && !busy && showPairingUnavailable"
+        class="serverCheckStatus"
+      >
+        {{ t('Settings.Sync Settings.Pairing Unavailable') }}
       </p>
       <FtPrompt
         v-if="recoveryPhrasePrompt"
@@ -711,6 +731,7 @@ import FtInput from '../../FtInput/FtInput.vue'
 import FtLoader from '../../FtLoader/FtLoader.vue'
 import FtPrompt from '../../FtPrompt/FtPrompt.vue'
 import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
+import FtSettingSwitchRow from '../../FtSettingSwitchRow/FtSettingSwitchRow.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
 import FtTabs from '../../FtTabs/FtTabs.vue'
 import FtToggleSwitch from '../../FtToggleSwitch/FtToggleSwitch.vue'
@@ -725,6 +746,8 @@ import {
   SyncServerClient,
   SyncServerUnsupportedError,
   SYNC_SERVER_UPDATE_REQUIRED_MESSAGE,
+  SYNC_SERVER_SESSION_EXPIRED_MESSAGE,
+  expiredSyncSession,
   isSessionExpiredError,
   localizeSyncErrorMessage,
   normalizeSyncServerUrl,
@@ -832,8 +855,25 @@ const privacyMayBeSupported = computed(() => (
 const showPrivacyPassphrase = computed(() => (
   !connected.value && authMode.value === 'login' && privacyMayBeSupported.value
 ))
+// The server ended this device's sign-in, which keeps its privacy key, so
+// signing in to the same account again doesn't need the passphrase.
+const expiredSession = computed(() => expiredSyncSession({
+  syncServerToken: syncServerToken.value,
+  syncServerExpiredSession: store.getters.getSyncServerExpiredSession,
+}))
+const savedKeyResumesLogin = computed(() => {
+  const session = expiredSession.value
+  if (!session || !privacyKey.value || !privacySalt.value) return false
+  try {
+    if (normalizeSyncServerUrl(serverUrl.value) !== session.serverUrl) return false
+  } catch {
+    return false
+  }
+  // Single sign-on accounts sign in without a username.
+  return username.value.trim() === (isSyncServerOidcUsername(session.username) ? '' : session.username)
+})
 const privacyPassphraseMissing = computed(() => (
-  serverPrivacySupported.value === true && privacyPassphrase.value === ''
+  serverPrivacySupported.value === true && privacyPassphrase.value === '' && !savedKeyResumesLogin.value
 ))
 // Registering opens the recovery phrase dialog, which also offers a custom passphrase.
 const authenticationActionsDisabled = computed(() => (
@@ -865,7 +905,9 @@ const busy = computed(() => status.value === 'syncing')
 const syncProgress = computed(() => store.getters.getSyncServerProgress)
 const syncProgressLabel = computed(() => getSyncProgressLabel(t, syncProgress.value?.stage))
 const errorMessage = computed(() => {
-  const message = localError.value || serverCheckError.value || store.getters.getSyncServerError
+  const message = localError.value || serverCheckError.value || store.getters.getSyncServerError ||
+    // The error is not saved, so explain after a restart why sync is signed out.
+    (expiredSession.value ? SYNC_SERVER_SESSION_EXPIRED_MESSAGE : '')
   return localizeSyncErrorMessage(message, t)
 })
 const autoSync = computed(() => store.getters.getSyncServerAutoSync)
@@ -900,6 +942,13 @@ const pairingSupported = computed(() => {
     return false
   }
 })
+// Without it, the pairing buttons are missing, so say why once the server answered.
+const showPairingUnavailable = computed(() => (
+  !pairingSupported.value &&
+  serverCheckStatus.value === 'valid' &&
+  serverPrivacySupported.value === true &&
+  (connected.value ? privacyMode.value === 'enhanced' : authMode.value === 'login')
+))
 const accountSessionsSupported = computed(() => (
   serverAccountSessionsSupported.value &&
   privacyMode.value === 'enhanced' &&

@@ -585,6 +585,7 @@ Settings:
     Edit Engine URL: Edytuj adres URL wyszukiwania wyszukiwarki {engine}
   Theme Settings:
     TV Layout: Układ TV
+    TV Screen Margin: "Margines ekranu"
     Toggle Playback With Tab Icon: Odtwarzaj i wstrzymuj ikoną karty
     Switch Tabs on Mouse Release: "Przełączaj karty po zwolnieniu przycisku myszy"
     Show New Tab Button Next to Tabs: Pokaż przycisk nowej karty obok kart
@@ -757,6 +758,9 @@ Settings:
       Quality Limit on Metered Networks: "Limit jakości w sieciach z pomiarem użycia danych"
       No Limit: "Bez limitu"
       Tooltip: "W mobilnej transmisji danych i innych sieciach z pomiarem użycia danych filmy zaczynają się w tej lub niższej jakości. Nadal możesz wybrać wyższą jakość w odtwarzaczu."
+    Quality Limit While Roaming:
+      Quality Limit While Roaming: "Limit jakości w roamingu"
+      Tooltip: "W roamingu filmy zaczynają się w tej lub niższej jakości. Jeśli sieć jest też siecią z pomiarem użycia danych, a limit dla takich sieci jest niższy, obowiązuje on. Nadal możesz wybrać wyższą jakość w odtwarzaczu."
     Enable DLNA Casting: "Włącz przesyłanie DLNA"
     Skip Unavailable Playlist Videos: "Pomijaj niedostępne filmy na playlistach"
     Show Up Next Prompt: "Pokazuj Następne przed końcem filmów"
@@ -875,6 +879,10 @@ Settings:
       Metered: "W sieciach z pomiarem użycia danych"
       Always: "Zawsze"
       Custom: "Własne"
+    Landscape Rotation Modes:
+      Always: 'Zawsze'
+      Fullscreen Button: 'Tylko przyciskiem pełnego ekranu'
+      Never: 'Nigdy'
   Channel Settings:
     Enable Channel Playback Settings: Włącz ustawienia odtwarzania dla kanałów
     Auto Save Changes: Automatycznie zapisuj zmiany
@@ -899,7 +907,7 @@ Settings:
     Automatic Downloads Save Thumbnails: Zapisuj miniatury
     No Media Download: Nie pobieraj multimediów
     Remove Listened Episodes: Usuwaj pobrane odcinki po wysłuchaniu
-    Remove Watched Videos: Usuwaj pobrane filmy po obejrzeniu
+    Remove Watched Videos: Usuwaj pobrane pliki po obejrzeniu
   Thumbnail Saving:
     Thumbnail Saving: Miniatury
     Enable: Włącz zapisywanie miniatur
@@ -1299,6 +1307,11 @@ Settings:
     Import backup formats: "Obsługiwane formaty: OpenTubeX (.zip), kopia zapasowa NewPipe (.zip)"
     Feeds Skipped: Pominięto podcasty i inne kanały. Aby je obserwować, włącz kanały RSS w sekcji Subskrypcje › Kanały RSS, a następnie zaimportuj tam plik.
   Sync Settings:
+    Saved Privacy Key Login Hint: "To urządzenie nadal ma klucz prywatności tego konta, więc możesz zostawić hasło prywatności puste."
+    Pairing Unavailable: "Parowanie z innym urządzeniem wymaga serwera synchronizacji z adresem https://, który obsługuje bezpieczne parowanie."
+    Saved Privacy Key Rejected: "Zapisany na tym urządzeniu klucz prywatności nie odblokowuje już zsynchronizowanych danych. Wpisz swoje hasło prywatności."
+    Sign In Save Failed: "Nie udało się zapisać logowania na tym urządzeniu. Spróbuj zalogować się ponownie."
+    Move Sync Now to App Header: "Przenieś przycisk synchronizacji do nagłówka aplikacji"
     Unsupported Sync Data: 'Nieobsługiwane lub nieprawidłowe zaszyfrowane dane synchronizacji'
     Incorrect Privacy Passphrase: 'Nieprawidłowe hasło dostępu lub uszkodzone dane synchronizacji'
     Session Expired: 'Sesja serwera synchronizacji wygasła. Zaloguj się ponownie, aby wznowić synchronizację.'
@@ -1552,6 +1565,7 @@ Settings:
       Font Size: "rozmiar tekstu, większy tekst, mniejszy tekst, czcionka"
       UI Scale: "powiększenie, zoom, rozmiar, większe, mniejsze"
       TV Layout: "telewizor, TV, pilot, kanapa"
+      TV Screen Margin: "overscan, krawędzie, ramka, obcięte, przerwa"
     Parental Control Settings:
       Show Family Friendly Only: "dzieci, rodzina, kontrola rodzicielska, bezpieczeństwo dzieci"
     General Settings:
@@ -1954,6 +1968,7 @@ Video:
       Note at {time}: Notatka przy {time}
       Note: Notatka
     Hide Video: Ukryj wideo
+    Rotate to Landscape: 'Obróć do poziomu'
   External Media:
     Open Local Network Link: "Otworzyć {url}? Ten link prowadzi do tego komputera lub Twojej sieci lokalnej."
     Dislikes: "Niepolubienie | Niepolubienia | Niepolubień"
@@ -2255,14 +2270,15 @@ Tooltips:
     Double-Tap the Sides to Skip: "Stuknij dwukrotnie prawą stronę filmu, aby przewinąć do przodu, lub lewą, aby przewinąć do tyłu o interwał przewijania. Każde kolejne stuknięcie po tej samej stronie przewija ponownie."
     Double-Tap With Two Fingers to Skip Chapters: "Stuknij dwukrotnie dwoma palcami w prawą stronę filmu, aby przejść do następnego rozdziału, lub w lewą stronę, aby wrócić do początku bieżącego rozdziału. W ciągu pierwszych 3 sekund rozdziału lewa strona przenosi zamiast tego do poprzedniego rozdziału, więc powtarzając gest, cofasz się kolejno przez rozdziały."
     Auto Select Dubs: Gdy oryginalny dźwięk filmu jest w języku, którego nie rozumiesz, odtwarza jego dubbing w języku, który rozumiesz, jeśli jest dostępny. Rozumiesz język aplikacji, język treści oraz języki dodane w sekcji „Tłumaczenie”. W odtwarzaczu nadal możesz wybrać inną ścieżkę audio.
+    Rotate Wide Videos to Landscape in Fullscreen: 'Przy opcji „Tylko przyciskiem pełnego ekranu” przesunięcie w górę otwiera pełny ekran w pionie. Dotknij tam przycisku pełnego ekranu, aby obrócić do poziomu.'
   Download Settings:
     Global Additional yt-dlp Arguments: Dodatkowe argumenty wiersza poleceń przekazywane do yt-dlp przy każdym pobieraniu, na przykład --cookies-from-browser firefox.
     Concurrent Downloads: Maksymalna liczba zadań yt-dlp wykonywanych jednocześnie.
     Bandwidth Limit: Ogranicza łączną szybkość transferu kolejki, dzieląc limit między równoczesne zadania. Wpisz 0, aby wyłączyć limit.
-    Remove Listened Episodes: Usuwa pobrany odcinek RSS lub podcastu, gdy zostanie uznany za obejrzany, czyli po osiągnięciu progu obejrzenia lub oznaczeniu go jako obejrzany. Odtwarzany odcinek zostanie usunięty po jego opuszczeniu. Pozostałe pobrane pliki zostają.
-    Remove Listened Episodes To Trash: Przenosi pobrany odcinek RSS lub podcastu do kosza, gdy zostanie uznany za obejrzany, czyli po osiągnięciu progu obejrzenia lub oznaczeniu go jako obejrzany. Odtwarzany odcinek zostanie przeniesiony po jego opuszczeniu. Pozostałe pobrane pliki zostają.
-    Remove Watched Videos: Usuwa pobrany film albo utwór lub transmisję z innej witryny, gdy zostanie uznany za obejrzany, czyli po osiągnięciu progu obejrzenia lub oznaczeniu go jako obejrzany. Odtwarzany film zostanie usunięty po jego opuszczeniu. Pobrane playlisty, fragmenty filmów i odcinki RSS zostają.
-    Remove Watched Videos To Trash: Przenosi pobrany film albo utwór lub transmisję z innej witryny do kosza, gdy zostanie uznany za obejrzany, czyli po osiągnięciu progu obejrzenia lub oznaczeniu go jako obejrzany. Odtwarzany film zostanie przeniesiony po jego opuszczeniu. Pobrane playlisty, fragmenty filmów i odcinki RSS zostają.
+    Remove Listened Episodes: Usuwa pobrany odcinek RSS lub podcastu, gdy historia oglądania uzna go za obejrzany – po odsłuchaniu wystarczająco dużej części lub oznaczeniu go jako obejrzany. Historię oglądania i wymaganą długość słuchania ustawia się w ustawieniach prywatności. Jeśli nadal jest odtwarzany, zostanie usunięty po opuszczeniu jego strony. Pozostałe pobrane pliki zostają zachowane.
+    Remove Listened Episodes To Trash: Przenosi pobrany odcinek RSS lub podcastu do kosza, gdy historia oglądania uzna go za obejrzany – po odsłuchaniu wystarczająco dużej części lub oznaczeniu go jako obejrzany. Historię oglądania i wymaganą długość słuchania ustawia się w ustawieniach prywatności. Jeśli nadal jest odtwarzany, zostanie przeniesiony po opuszczeniu jego strony. Pozostałe pobrane pliki zostają zachowane.
+    Remove Watched Videos: Usuwa pobrany plik wideo lub audio, w tym multimedia z innych witryn, gdy historia oglądania uzna go za obejrzany – po obejrzeniu wystarczająco dużej części lub oznaczeniu go jako obejrzany. Historię oglądania i wymaganą długość oglądania ustawia się w ustawieniach prywatności. Jeśli nadal jest odtwarzany, zostanie usunięty po opuszczeniu jego strony. Pobrane playlisty, fragmenty filmów i odcinki RSS zostają zachowane.
+    Remove Watched Videos To Trash: Przenosi pobrany plik wideo lub audio, w tym multimedia z innych witryn, do kosza, gdy historia oglądania uzna go za obejrzany – po obejrzeniu wystarczająco dużej części lub oznaczeniu go jako obejrzany. Historię oglądania i wymaganą długość oglądania ustawia się w ustawieniach prywatności. Jeśli nadal jest odtwarzany, zostanie przeniesiony po opuszczeniu jego strony. Pobrane playlisty, fragmenty filmów i odcinki RSS zostają zachowane.
   External Software Settings:
     Managed Tool Updates: Wybierz, czy zarządzane narzędzia mają aktualizować się automatycznie, pytać przed aktualizacją czy korzystać tylko z przycisków aktualizacji ręcznej. Brakujące narzędzia nadal będą pobierane, gdy okażą się potrzebne.
     Cookie Source: Wybierz, czy yt-dlp ma odczytywać plik ciasteczek w formacie Netscape, czy ciasteczka z zainstalowanej przeglądarki na potrzeby uwierzytelnionego odtwarzania.
@@ -2313,6 +2329,7 @@ Tooltips:
     Notify About Inactive Channels: "Powiadamia, gdy subskrybowane kanały i kanały RSS nie publikują niczego przez tak długi czas. Na stronie Kanały można je posortować według ostatnio przesłanego filmu."
   Theme Settings:
     TV Layout: Pokazuje duże rzędy filmów, po których poruszasz się pilotem, otwiera strony z bocznego paska i odtwarza filmy na całym ekranie. Android TV i Google TV zaczynają z tą opcją włączoną.
+    TV Screen Margin: "Trzyma interfejs z dala od krawędzi ekranu, które wiele telewizorów obcina. Wyłącz, jeśli Twój telewizor pokazuje cały obraz."
     Toggle Playback With Tab Icon: Kliknięcie ikony karty z odtwarzanym lub wstrzymanym filmem wstrzymuje go lub wznawia bez przełączania na tę kartę.
     Switch Tabs on Mouse Release: "Kliknięcie karty przełącza na nią po zwolnieniu przycisku myszy, a nie po jego naciśnięciu, więc przeciąganie karty w celu jej przeniesienia nie przełącza na nią."
     Only Show Important Notifications: Ukrywa powiadomienia w aplikacji, które jedynie potwierdzają działanie lub informują o stanie, w tym te oferujące Cofnij. Błędy, ostrzeżenia, ustawione przez Ciebie przypomnienia oraz powiadomienia wymagające decyzji, takie jak monity o aktualizację, nadal się wyświetlają. Postęp operacji w tle, takich jak odświeżanie subskrypcji, jest pokazywany na globalnym pasku postępu zamiast w powiadomieniu. Nie dotyczy to powiadomień systemowych.

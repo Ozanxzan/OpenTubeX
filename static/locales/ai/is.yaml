@@ -864,6 +864,7 @@ Settings:
     Engine Limit: Þú getur bætt við allt að {count} sérsniðnum leitarvélum.
   Theme Settings:
     TV Layout: Sjónvarpsuppsetning
+    TV Screen Margin: "Skjáspássía"
     Toggle Playback With Tab Icon: Spila og gera hlé með flipatákninu
     Switch Tabs on Mouse Release: "Skipta um flipa þegar músarhnappnum er sleppt"
     Show New Tab Button Next to Tabs: Sýna hnappinn fyrir nýjan flipa við hlið flipanna
@@ -976,6 +977,7 @@ Settings:
       Ayu Light: Ayu Light
       One Dark: One Dark
       Carbonfox: Carbonfox
+      Valyrian: Valýrískt
       Catppuccin Macchiato: Catppuccin Macchiato
       Tally Light: "Tally Ljóst"
       Tally Dark: "Tally Dökkt"
@@ -1106,6 +1108,9 @@ Settings:
       Quality Limit on Metered Networks: "Gæðamörk á mældum netum"
       No Limit: "Engin mörk"
       Tooltip: "Á farsímagögnum og öðrum mældum netum byrja myndskeið í þessum gæðum eða lægri. Þú getur samt valið meiri gæði í spilaranum."
+    Quality Limit While Roaming:
+      Quality Limit While Roaming: "Gæðamörk í reiki"
+      Tooltip: "Í reiki byrja myndskeið í þessum gæðum eða lægri. Ef netið er líka mælt og mörkin á mældum netum eru lægri gilda þau. Þú getur samt valið meiri gæði í spilaranum."
     Enable DLNA Casting: "Virkja DLNA-streymi"
     Skip Unavailable Playlist Videos: "Sleppa óaðgengilegum myndskeiðum í spilunarlistum"
     Show Up Next Prompt: "Sýna Næst í spilun áður en myndskeiðum lýkur"
@@ -1288,6 +1293,10 @@ Settings:
       Metered: "Á netum með takmarkað gagnamagn"
       Always: "Alltaf"
       Custom: "Sérsniðið"
+    Landscape Rotation Modes:
+      Always: 'Alltaf'
+      Fullscreen Button: 'Aðeins með skjáfyllihnappnum'
+      Never: 'Aldrei'
   Channel Settings:
     Channel Settings: Rásarstillingar
     Channel Settings Description: Muna stillingarnar sem þú velur við áhorf fyrir hverja rás, svo þær verði notaðar aftur næst þegar þú horfir á myndband frá henni.
@@ -1361,7 +1370,7 @@ Settings:
       On Unmetered Networks: Á ómældum netum
       While Charging: Meðan verið er að hlaða
     Remove Listened Episodes: Fjarlægja niðurhal þátta eftir hlustun
-    Remove Watched Videos: Fjarlægja niðurhal myndskeiða eftir áhorf
+    Remove Watched Videos: Fjarlægja niðurhöl eftir áhorf
   Thumbnail Saving:
     Thumbnail Saving: Smámyndir
     Enable: Virkja vistun smámynda
@@ -1812,6 +1821,11 @@ Settings:
     Import backup formats: "Studd snið: OpenTubeX (.zip), öryggisafrit NewPipe (.zip)"
     Feeds Skipped: Hlaðvörpum og öðrum straumum var sleppt. Til að fylgjast með þeim skaltu kveikja á RSS-straumum undir Áskriftir › RSS-straumar og flytja skrána inn þar.
   Sync Settings:
+    Saved Privacy Key Login Hint: "Þetta tæki er enn með persónuverndarlykil þessa aðgangs, svo þú getur skilið persónuverndarlykilorðasetninguna eftir tóma."
+    Pairing Unavailable: "Pörun við annað tæki krefst samstillingarþjóns með https://-vistfangi sem styður örugga pörun."
+    Saved Privacy Key Rejected: "Vistaði persónuverndarlykillinn á þessu tæki opnar ekki lengur samstilltu gögnin. Sláðu inn persónuverndarlykilorðasetninguna þína."
+    Sign In Save Failed: "Ekki tókst að vista innskráninguna á þessu tæki. Reyndu að skrá þig inn aftur."
+    Move Sync Now to App Header: "Færa samstillingarhnapp í haus forrits"
     Unsupported Sync Data: 'Óstudd eða ógild dulkóðuð samstillingargögn'
     Incorrect Privacy Passphrase: 'Röng persónuverndarleyndasetning eða skemmd samstillingargögn'
     Session Expired: 'Lota samstillingarþjónsins er útrunnin. Skráðu þig inn aftur til að halda samstillingu áfram.'
@@ -2126,6 +2140,7 @@ Settings:
       Font Size: "textastærð, stærri texti, minni texti, letur"
       UI Scale: "aðdráttur, stærð, stærra, minna, kvarði"
       TV Layout: "sjónvarp, fjarstýring, sófi"
+      TV Screen Margin: "overscan, brúnir, rammi, skorið af, bil"
     Parental Control Settings:
       Show Family Friendly Only: "börn, krakkar, fjölskylda, barnalæsing, barnavernd"
     General Settings:
@@ -2664,6 +2679,7 @@ Video:
       Note at {time}: Glósa við {time}
       Note: Glósa
     Hide Video: Fela myndskeið
+    Rotate to Landscape: 'Snúa í lárétta stöðu'
   External Media:
     Open Local Network Link: "Opna {url}? Þessi tengill vísar á þessa tölvu eða staðarnetið þitt."
     Dislikes: "Neikvætt atkvæði | Neikvæð atkvæði"
@@ -3078,15 +3094,16 @@ Tooltips:
     Double-Tap the Sides to Skip: "Tvísmelltu á hægri hlið myndskeiðsins til að hraðspóla áfram eða á vinstri hliðina til að spóla til baka, um millibil hraðspólunar. Hver frekari snerting á sömu hlið spólar aftur."
     Double-Tap With Two Fingers to Skip Chapters: "Tvísmelltu með tveimur fingrum hægra megin á myndskeiðinu til að hoppa í næsta kafla, eða vinstra megin til að fara aftur í upphaf núverandi kafla. Fyrstu 3 sekúndur kafla fer vinstri hliðin í staðinn í fyrri kafla, svo með því að endurtaka það ferðu aftur á bak í gegnum kaflana."
     Auto Select Dubs: Þegar upprunalegt hljóð myndbands er á tungumáli sem þú lest ekki er talsetning þess spiluð á tungumáli sem þú lest, ef hún er til. Þú lest tungumál forritsins, tungumál efnis og tungumálin sem bætt var við undir „Þýðing“. Þú getur samt valið aðra hljóðrás í spilaranum.
+    Rotate Wide Videos to Landscape in Fullscreen: 'Með „Aðeins með skjáfyllihnappnum“ opnar strok upp skjáfylli í lóðréttri stöðu. Ýttu þar á skjáfyllihnappinn til að snúa í lárétta stöðu.'
   Download Settings:
     Download Folder: Myndbönd vistast í þessa möppu. Skildu reitinn eftir auðan til að nota niðurhalsmöppu kerfisins.
     Global Additional yt-dlp Arguments: Viðbótarviðföng skipanalínu sem eru send til yt-dlp við hvert niðurhal, til dæmis --cookies-from-browser firefox.
     Concurrent Downloads: Hámarksfjöldi yt-dlp-verka sem mega keyra samtímis.
     Bandwidth Limit: Takmarkar samanlagðan flutningshraða biðraðarinnar með því að skipta þessum mörkum milli verka sem keyra samtímis. Sláðu inn 0 fyrir engin mörk.
-    Remove Listened Episodes: Eyðir niðurhali RSS- eða hlaðvarpsþáttar þegar hann telst skoðaður, þegar þú nærð áhorfsmörkunum eða merkir hann sem skoðaðan. Þáttur í spilun er eytt þegar þú yfirgefur hann. Önnur niðurhöl haldast.
-    Remove Listened Episodes To Trash: Færir niðurhal RSS- eða hlaðvarpsþáttar í ruslið þegar hann telst skoðaður, þegar þú nærð áhorfsmörkunum eða merkir hann sem skoðaðan. Þáttur í spilun er færður þegar þú yfirgefur hann. Önnur niðurhöl haldast.
-    Remove Watched Videos: Eyðir niðurhali myndskeiðs, eða lags eða streymis af öðrum vef, þegar það telst skoðað, þegar þú nærð áhorfsmörkunum eða merkir það sem skoðað. Myndskeiði í spilun er eytt þegar þú yfirgefur það. Niðurhöl spilunarlista, hlutar myndskeiða og RSS-þættir haldast.
-    Remove Watched Videos To Trash: Færir niðurhal myndskeiðs, eða lags eða streymis af öðrum vef, í ruslið þegar það telst skoðað, þegar þú nærð áhorfsmörkunum eða merkir það sem skoðað. Myndskeið í spilun er fært þegar þú yfirgefur það. Niðurhöl spilunarlista, hlutar myndskeiða og RSS-þættir haldast.
+    Remove Listened Episodes: Eyðir niðurhali RSS- eða hlaðvarpsþáttar þegar áhorfsferillinn telur hann skoðaðan, af því að þú hefur hlustað nógu lengi á hann eða merkt hann sem skoðaðan. Áhorfsferill og hversu lengi þú þarft að hlusta eru stillt í gagnaleyndarstillingum. Ef hann er enn í spilun er niðurhalinu eytt þegar þú yfirgefur síðuna hans. Önnur niðurhöl haldast.
+    Remove Listened Episodes To Trash: Færir niðurhal RSS- eða hlaðvarpsþáttar í ruslið þegar áhorfsferillinn telur hann skoðaðan, af því að þú hefur hlustað nógu lengi á hann eða merkt hann sem skoðaðan. Áhorfsferill og hversu lengi þú þarft að hlusta eru stillt í gagnaleyndarstillingum. Ef hann er enn í spilun er niðurhalið fært þegar þú yfirgefur síðuna hans. Önnur niðurhöl haldast.
+    Remove Watched Videos: Eyðir niðurhali myndskeiðs eða hljóðs, þar á meðal efnis af öðrum vefjum, þegar áhorfsferillinn telur það skoðað, af því að þú hefur horft nógu lengi á það eða merkt það sem skoðað. Áhorfsferill og hversu lengi þú þarft að horfa eru stillt í gagnaleyndarstillingum. Ef það er enn í spilun er niðurhalinu eytt þegar þú yfirgefur síðuna þess. Niðurhöl spilunarlista, hlutar myndskeiða og RSS-þættir haldast.
+    Remove Watched Videos To Trash: Færir niðurhal myndskeiðs eða hljóðs í ruslið, þar á meðal efnis af öðrum vefjum, þegar áhorfsferillinn telur það skoðað, af því að þú hefur horft nógu lengi á það eða merkt það sem skoðað. Áhorfsferill og hversu lengi þú þarft að horfa eru stillt í gagnaleyndarstillingum. Ef það er enn í spilun er niðurhalið fært þegar þú yfirgefur síðuna þess. Niðurhöl spilunarlista, hlutar myndskeiða og RSS-þættir haldast.
   External Software Settings:
     yt-dlp Source: OpenTubeX getur annaðhvort notað yt-dlp sem er uppsett á kerfinu eða sótt eigið eintak af yt-dlp, haldið því við og geymt það í notandagagnamöppunni.
     yt-dlp Channel: Veldu hvaða útgáfurás yt-dlp OpenTubeX notar við niðurhal og viðhald. Stöðug útgáfa hentar flestum notendum.
@@ -3146,6 +3163,7 @@ Tooltips:
     Notify About Inactive Channels: "Lætur þig vita þegar rásir í áskrift og straumar birta ekkert í svona langan tíma. Hægt er að raða Rásasíðunni eftir síðustu upphleðslu."
   Theme Settings:
     TV Layout: Sýnir stórar raðir myndskeiða sem þú ferð um með fjarstýringu, opnar síður af stiku til hliðar og spilar myndskeið á öllum skjánum. Android TV og Google TV byrja með þetta virkt.
+    TV Screen Margin: "Heldur viðmótinu frá brúnum skjásins, sem mörg sjónvörp skera af. Slökktu á þessu ef sjónvarpið þitt sýnir alla myndina."
     Toggle Playback With Tab Icon: Ef smellt er á tákn flipa með myndskeiði í spilun eða í hléi er gert hlé á því eða það haldið áfram án þess að skipta yfir á þann flipa.
     Switch Tabs on Mouse Release: "Smellur á flipa skiptir yfir á hann þegar þú sleppir músarhnappnum í stað þess þegar þú ýtir á hann, svo að draga flipa til að færa hann skiptir ekki yfir á hann."
     Only Show Important Notifications: Felur tilkynningar í forritinu sem aðeins staðfesta aðgerð eða greina frá stöðu, þar á meðal þær sem bjóða upp á Afturkalla. Villur, viðvaranir, áminningar sem þú hefur sett upp og tilkynningar sem biðja um ákvörðun, eins og uppfærslubeiðnir, birtast áfram. Framvinda bakgrunnsaðgerða, eins og uppfærsla áskrifta, birtist á almennu framvindustikunni í stað tilkynningar. Kerfistilkynningar verða ekki fyrir áhrifum.

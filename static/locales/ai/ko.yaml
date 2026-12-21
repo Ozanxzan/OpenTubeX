@@ -964,6 +964,7 @@ Settings:
     Engine Limit: 사용자 지정 검색 엔진은 최대 {count}개까지 추가할 수 있습니다.
   Theme Settings:
     TV Layout: TV 레이아웃
+    TV Screen Margin: "화면 여백"
     Toggle Playback With Tab Icon: 탭 아이콘으로 재생 및 일시정지
     Switch Tabs on Mouse Release: "마우스 버튼을 놓을 때 탭 전환"
     Show New Tab Button Next to Tabs: 새 탭 버튼을 탭 옆에 표시
@@ -1061,6 +1062,7 @@ Settings:
       Ayu Light: Ayu Light
       One Dark: One Dark
       Carbonfox: Carbonfox
+      Valyrian: 발리리아
       Catppuccin Macchiato: Catppuccin Macchiato
       Tally Light: "Tally 밝은 테마"
       Tally Dark: "Tally 어두운 테마"
@@ -1271,6 +1273,9 @@ Settings:
       Quality Limit on Metered Networks: "종량제 네트워크 화질 제한"
       No Limit: "제한 없음"
       Tooltip: "모바일 데이터 및 기타 종량제 네트워크에서는 동영상이 이 화질 이하로 시작됩니다. 플레이어에서 더 높은 화질을 선택할 수도 있습니다."
+    Quality Limit While Roaming:
+      Quality Limit While Roaming: "로밍 중 화질 제한"
+      Tooltip: "로밍 중에는 동영상이 이 화질 이하로 시작됩니다. 네트워크가 종량제이기도 하고 종량제 네트워크 제한이 더 낮으면 그 제한이 적용됩니다. 플레이어에서 더 높은 화질을 선택할 수도 있습니다."
     Enable DLNA Casting: "DLNA 전송 활성화"
     Skip Unavailable Playlist Videos: "재생목록에서 볼 수 없는 동영상 건너뛰기"
     Show Up Next Prompt: "동영상이 끝나기 전에 다음 동영상 표시"
@@ -1465,6 +1470,10 @@ Settings:
       Metered: "종량제 네트워크에서"
       Always: "항상"
       Custom: "사용자 지정"
+    Landscape Rotation Modes:
+      Always: '항상'
+      Fullscreen Button: '전체 화면 버튼을 사용할 때만'
+      Never: '안 함'
   Channel Settings:
     Channel Settings: 채널 설정
     Channel Settings Description: 채널마다 시청 중 선택한 설정을 기억하고, 다음에 해당 채널의 동영상을 시청할 때 다시 적용합니다.
@@ -1540,7 +1549,7 @@ Settings:
       On Unmetered Networks: 종량제가 아닌 네트워크
       While Charging: 충전 중
     Remove Listened Episodes: 들은 에피소드 다운로드 삭제
-    Remove Watched Videos: 시청한 동영상 다운로드 삭제
+    Remove Watched Videos: 시청 후 다운로드 삭제
   Thumbnail Saving:
     Thumbnail Saving: 썸네일
     Enable: 썸네일 저장 사용
@@ -2050,6 +2059,11 @@ Settings:
     Import backup formats: "지원 형식: OpenTubeX (.zip), NewPipe 백업 (.zip)"
     Feeds Skipped: "팟캐스트와 기타 피드는 건너뛰었습니다. 팔로우하려면 '구독 › RSS 피드'에서 RSS 피드를 켠 다음 그곳에서 파일을 가져오세요."
   Sync Settings:
+    Saved Privacy Key Login Hint: "이 기기에는 아직 이 계정의 개인정보 보호 키가 있으므로 개인정보 보호 암호 문구를 비워 두어도 됩니다."
+    Pairing Unavailable: "다른 기기와 페어링하려면 보안 페어링을 지원하는 https:// 주소의 동기화 서버가 필요합니다."
+    Saved Privacy Key Rejected: "이 기기에 저장된 개인정보 보호 키로 더 이상 동기화된 데이터를 열 수 없습니다. 개인정보 보호 암호 문구를 입력하세요."
+    Sign In Save Failed: "이 기기에 로그인 정보를 저장할 수 없습니다. 다시 로그인해 보세요."
+    Move Sync Now to App Header: "동기화 버튼을 앱 헤더로 이동"
     Unsupported Sync Data: '지원되지 않거나 잘못된 암호화 동기화 데이터'
     Incorrect Privacy Passphrase: '개인 정보 암호문이 올바르지 않거나 동기화 데이터가 손상되었습니다'
     Session Expired: '동기화 서버 세션이 만료되었습니다. 동기화를 계속하려면 다시 로그인하세요.'
@@ -2377,6 +2391,7 @@ Settings:
       Font Size: "글자 크기, 글씨 크게, 글씨 작게, 폰트"
       UI Scale: "확대, 축소, 크기, 배율, 줌"
       TV Layout: "TV, 텔레비전, 리모컨, 소파"
+      TV Screen Margin: "오버스캔, 가장자리, 테두리, 잘림, 빈 공간"
     Parental Control Settings:
       Show Family Friendly Only: "어린이, 아이, 가족, 자녀 보호, 유해 콘텐츠 차단"
     General Settings:
@@ -3005,6 +3020,7 @@ Video:
       Note at {time}: '{time} 메모'
       Note: 메모
     Hide Video: 동영상 숨기기
+    Rotate to Landscape: '가로로 회전'
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': '프리롤 광고 남은 시간: {remindingTimeSeconds}초'
     'Remaining SABR backoff time: {remindingTimeSeconds}s': 'SABR 대기 남은 시간: {remindingTimeSeconds}초'
@@ -3450,6 +3466,7 @@ Tooltips:
     Double-Tap the Sides to Skip: "동영상 오른쪽을 두 번 탭하면 빨리 감기, 왼쪽을 두 번 탭하면 되감기가 빨리 감기/되감기 간격만큼 실행됩니다. 같은 쪽을 더 탭할 때마다 다시 건너뜁니다."
     Double-Tap With Two Fingers to Skip Chapters: "동영상 오른쪽을 두 손가락으로 두 번 탭하면 다음 챕터로, 왼쪽을 두 번 탭하면 현재 챕터의 처음으로 이동합니다. 챕터 시작 후 3초 이내에는 왼쪽이 대신 이전 챕터로 이동하므로, 반복하면 챕터를 하나씩 거슬러 올라갈 수 있습니다."
     Auto Select Dubs: 동영상의 원본 오디오가 읽을 수 없는 언어이면, 읽을 수 있는 언어로 된 더빙이 있는 경우 해당 더빙을 재생합니다. 읽을 수 있는 언어는 앱 언어, 콘텐츠 언어, '번역'에서 추가한 언어입니다. 플레이어에서 다른 오디오 트랙을 계속 선택할 수 있습니다.
+    Rotate Wide Videos to Landscape in Fullscreen: '''전체 화면 버튼을 사용할 때만''을 선택하면 위로 스와이프할 때 세로 전체 화면으로 열립니다. 그곳에서 전체 화면 버튼을 탭하면 가로로 회전합니다.'
   External Player Settings:
     Ignore Default Arguments: 동영상 URL 외의 기본 인수를 외부 플레이어에 보내지 않습니다. 예를 들어 재생 속도와 재생목록 URL이 해당됩니다. 사용자 지정 인수는 계속 전달됩니다.
   Download Settings:
@@ -3457,10 +3474,10 @@ Tooltips:
     Global Additional yt-dlp Arguments: 모든 다운로드에서 yt-dlp에 전달할 추가 명령줄 인수입니다. 예를 들면 --cookies-from-browser firefox입니다.
     Concurrent Downloads: 동시에 실행할 수 있는 yt-dlp 작업의 최대 개수입니다.
     Bandwidth Limit: 이 제한을 동시 작업 간에 나누어 대기열의 총 전송 속도를 제한합니다. 제한하지 않으려면 0을 입력하세요.
-    Remove Listened Episodes: RSS 또는 팟캐스트 에피소드가 시청한 것으로 간주되면, 즉 시청 기준에 도달하거나 시청함으로 표시하면 다운로드를 삭제합니다. 재생 중인 에피소드는 나갈 때 삭제됩니다. 다른 다운로드는 유지됩니다.
-    Remove Listened Episodes To Trash: RSS 또는 팟캐스트 에피소드가 시청한 것으로 간주되면, 즉 시청 기준에 도달하거나 시청함으로 표시하면 다운로드를 휴지통으로 이동합니다. 재생 중인 에피소드는 나갈 때 이동됩니다. 다른 다운로드는 유지됩니다.
-    Remove Watched Videos: 동영상 또는 다른 사이트의 트랙이나 스트림이 시청한 것으로 간주되면, 즉 시청 기준에 도달하거나 시청함으로 표시하면 다운로드를 삭제합니다. 재생 중인 동영상은 나갈 때 삭제됩니다. 재생목록 다운로드, 동영상의 일부, RSS 에피소드는 유지됩니다.
-    Remove Watched Videos To Trash: 동영상 또는 다른 사이트의 트랙이나 스트림이 시청한 것으로 간주되면, 즉 시청 기준에 도달하거나 시청함으로 표시하면 다운로드를 휴지통으로 이동합니다. 재생 중인 동영상은 나갈 때 이동됩니다. 재생목록 다운로드, 동영상의 일부, RSS 에피소드는 유지됩니다.
+    Remove Listened Episodes: RSS 또는 팟캐스트 에피소드를 충분히 들었거나 시청함으로 표시해서 기록에서 시청한 것으로 간주되면 다운로드를 삭제합니다. 기록과 얼마나 들어야 하는지는 개인정보 설정에서 지정합니다. 아직 재생 중이면 해당 페이지를 나갈 때 삭제됩니다. 다른 다운로드는 유지됩니다.
+    Remove Listened Episodes To Trash: RSS 또는 팟캐스트 에피소드를 충분히 들었거나 시청함으로 표시해서 기록에서 시청한 것으로 간주되면 다운로드를 휴지통으로 이동합니다. 기록과 얼마나 들어야 하는지는 개인정보 설정에서 지정합니다. 아직 재생 중이면 해당 페이지를 나갈 때 이동됩니다. 다른 다운로드는 유지됩니다.
+    Remove Watched Videos: 다른 사이트의 미디어를 포함한 동영상 또는 오디오를 충분히 시청했거나 시청함으로 표시해서 기록에서 시청한 것으로 간주되면 다운로드를 삭제합니다. 기록과 얼마나 시청해야 하는지는 개인정보 설정에서 지정합니다. 아직 재생 중이면 해당 페이지를 나갈 때 삭제됩니다. 재생목록 다운로드, 동영상의 일부, RSS 에피소드는 유지됩니다.
+    Remove Watched Videos To Trash: 다른 사이트의 미디어를 포함한 동영상 또는 오디오를 충분히 시청했거나 시청함으로 표시해서 기록에서 시청한 것으로 간주되면 다운로드를 휴지통으로 이동합니다. 기록과 얼마나 시청해야 하는지는 개인정보 설정에서 지정합니다. 아직 재생 중이면 해당 페이지를 나갈 때 이동됩니다. 재생목록 다운로드, 동영상의 일부, RSS 에피소드는 유지됩니다.
   External Software Settings:
     yt-dlp Source: OpenTubeX는 시스템에 설치된 yt-dlp를 사용하거나 자체 yt-dlp 사본을 다운로드하여 관리할 수 있습니다. 자체 사본은 사용자 데이터 디렉터리에 저장됩니다.
     yt-dlp Channel: OpenTubeX에서 다운로드하고 관리할 yt-dlp 릴리스 채널을 선택하세요. 대부분의 사용자에게 안정 버전을 권장합니다.
@@ -3523,6 +3540,7 @@ Tooltips:
     Notify About Inactive Channels: "구독한 채널과 피드가 이 기간 동안 아무것도 게시하지 않으면 알려 줍니다. 채널 페이지에서 마지막 업로드순으로 정렬할 수 있습니다."
   Theme Settings:
     TV Layout: 리모컨으로 이동하는 큰 동영상 행을 보여 주고, 옆의 레일에서 페이지를 열며, 동영상을 전체 화면으로 재생합니다. Android TV와 Google TV에서는 처음부터 켜져 있습니다.
+    TV Screen Margin: "많은 TV에서 잘리는 화면 가장자리에서 인터페이스를 떨어뜨려 표시합니다. TV에 화면 전체가 표시된다면 끄세요."
     Toggle Playback With Tab Icon: 재생 중이거나 일시정지된 동영상이 있는 탭의 아이콘을 클릭하면 해당 탭으로 전환하지 않고 일시정지하거나 다시 재생합니다.
     Switch Tabs on Mouse Release: "탭을 클릭하면 마우스 버튼을 누를 때가 아니라 놓을 때 해당 탭으로 전환되므로, 탭을 끌어서 옮겨도 그 탭으로 전환되지 않습니다."
     Only Show Important Notifications: 작업을 확인하거나 상태만 알려 주는 앱 내 알림을 숨기며, 실행취소를 제공하는 알림도 여기에 포함됩니다. 오류, 경고, 직접 설정한 알림, 그리고 업데이트 안내처럼 결정을 요청하는 알림은 계속 표시됩니다. 구독 새로 고침과 같은 백그라운드 작업의 진행 상황은 알림 대신 전역 진행 표시줄에 표시됩니다. 시스템 알림에는 영향을 주지 않습니다.

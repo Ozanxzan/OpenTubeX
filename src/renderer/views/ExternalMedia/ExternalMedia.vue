@@ -135,6 +135,7 @@
                 :autoplay-requested="queuedAutoplay || autoplaysInBackground"
                 :plays-silently-in-background="autoplaysInBackground"
                 :can-skip-next="nextQueuedItem !== null"
+                :can-skip-previous="canSkipToPrevious"
                 :up-next-video="companionLoopsEndlessly ? null : nextQueuedItem"
                 :up-next-timeline="soundtrackTimeline"
                 :queue-available="queueAvailable"
@@ -171,6 +172,7 @@
                 @toggle-transcript="toggleTranscript"
                 @open-download="showDownloadPrompt = true"
                 @skip-to-next="skipToNext"
+                @skip-to-prev="skipToPrevious"
                 @up-next-play="playNextQueuedItem"
               />
               <!-- eslint-disable-next-line vuejs-accessibility/media-has-caption -->
@@ -641,6 +643,7 @@
             :phone-open="mobilePanel === 'chat'"
             :title="twitchChatTarget?.type === 'replay' ? t('Video.Live Chat Replay') : t('Video.Live Chat')"
             custom-header
+            anchor-bottom
             @close="reason => closeSidebarPanel(reason, fullscreenDocks.liveChat.open, closeChat)"
           >
             <TwitchChat
@@ -700,6 +703,8 @@
             :class="{ theatrePlaylist: useTheatreMode }"
             @close="closePlaylist"
             @pause-player="player?.pause()"
+            @restart-current-video="restartMedia"
+            @skip-availability-change="availability => playlistSkipAvailability = availability"
           />
         </WatchSidebarPanel>
       </aside>
@@ -2048,7 +2053,7 @@ function applyChannelPreferences() {
   const speed = Number.parseFloat(String(getSavedChannelPreference(store, channelPreferenceKey.value, 'playbackSpeed')))
   currentPlaybackRate.value = Number.isFinite(speed) && speed > 0 ? speed : defaultPlaybackRate.value
   const quality = getSavedChannelPreference(store, channelPreferenceKey.value, 'videoQuality') ?? store.getters.getDefaultQuality
-  // The player lowers it on metered networks, and raises it again when the network changes
+  // The player lowers it on metered and roaming networks, and raises it again when the network changes
   currentVideoQuality.value = String(quality)
 }
 
@@ -2223,12 +2228,40 @@ function playlistAutoplays() {
   return !autoplayInterruption.stopsAutoplay()
 }
 
+/** Whether a skip keeps playing, which only media that plays or is about to does */
+function skipKeepsPlaying() {
+  // While media loads, the player that would know is gone.
+  if (!player.value) return queuedAutoplay.value
+  return player.value.isPlaybackIntended() === true || player.value.isPaused() === false
+}
+
 /**
  * Like on the watch page, a skip to the playlist's next entry keeps the play
  * state, while queued items, which the user chose to play, always start.
  */
 function skipToNext() {
-  return playNextQueuedItem({ autoplay: player.value?.isPlaybackIntended() === true || player.value?.isPaused() === false })
+  return playNextQueuedItem({ autoplay: skipKeepsPlaying() })
+}
+
+// What the playlist panel says it can skip to, see `WatchVideoPlaylist`
+const playlistSkipAvailability = ref({ canPlayNext: false, canPlayPrevious: false })
+// Like on the watch page, Previous steps back through the playlist in the order it plays.
+const canSkipToPrevious = computed(() => playlistPanelAvailable.value && playlistSkipAvailability.value.canPlayPrevious)
+
+function skipToPrevious() {
+  if (!canSkipToPrevious.value) return
+  watchVideoPlaylist.value?.playPreviousVideo({ autoplay: skipKeepsPlaying() })
+}
+
+/**
+ * Starts the media over, as when the playlist's previous entry is the playing one.
+ * @param {boolean} autoplay
+ */
+function restartMedia(autoplay) {
+  // Restarting playing media fires no play event to check the limit.
+  if (autoplay && blockPlaybackForWellbeing(getWellbeingPlaybackSeconds(0))) return
+  seekTo(0)
+  if (autoplay) player.value?.play()
 }
 
 /**
@@ -2282,8 +2315,11 @@ function withoutTimestamp(fullPath) {
 }
 
 // The operating system's media controls offer the same skip as the player.
-watch(() => nextQueuedItem.value !== null, available => {
-  tabMediaCoordinator.setActionHandlers(tabId ?? 'web', 'playlist', available ? { nexttrack: skipToNext } : {})
+watch([() => nextQueuedItem.value !== null, canSkipToPrevious], ([canSkipNext, canSkipPrevious]) => {
+  tabMediaCoordinator.setActionHandlers(tabId ?? 'web', 'playlist', {
+    ...canSkipPrevious ? { previoustrack: skipToPrevious } : {},
+    ...canSkipNext ? { nexttrack: skipToNext } : {}
+  })
 }, { immediate: true })
 
 function handlePlaybackStopped() {

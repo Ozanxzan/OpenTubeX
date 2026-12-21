@@ -142,6 +142,7 @@ export const SETTING_TRAITS = Object.freeze({
   syncServerSettingsExcluded: { transferable: false },
   syncServerSettingUpdatedAt: { transferable: false },
   syncServerLastSyncAt: { transferable: false },
+  syncServerExpiredSession: { transferable: false },
   syncServerSnapshot: { transferable: false },
   syncServerActivityClearedThrough: { transferable: false },
   // Seen marks sync with the history.
@@ -185,6 +186,9 @@ export const SETTING_TRAITS = Object.freeze({
   // active, and its zoom commands change the shared scale.
   hideStartupSplash: { sharedOnly: true },
   uiScale: { sharedOnly: true, deviceLocal: true },
+  // The side bar button saves whether the side bar is expanded, so it
+  // follows the window's last state.
+  expandSideBar: { sharedOnly: true, deviceLocal: true },
   // The main process applies these to every window, or reads them for its
   // own menus, tabs and downloads.
   contextMenuSearchEngines: { sharedOnly: true },
@@ -275,6 +279,7 @@ export const SETTING_TRAITS = Object.freeze({
   mobileAutoPictureInPicture: { deviceLocal: true },
   capacitorLayoutMode: { deviceLocal: true },
   tvLayout: { deviceLocal: true },
+  tvScreenMargin: { deviceLocal: true },
   alwaysShowMobileSearchBar: { deviceLocal: true },
   autoUpdateChannelVolumes: { deviceLocal: true },
   continuePlaybackWhenScreenIsLocked: { deviceLocal: true },
@@ -289,6 +294,7 @@ export const SETTING_TRAITS = Object.freeze({
   enablePullToRefresh: { deviceLocal: true },
   fontSize: { deviceLocal: true },
   fullscreenDockWidth: { deviceLocal: true },
+  fullscreenLandscapeRotation: { deviceLocal: true },
   fullscreenRotationIgnoresSystemLock: { deviceLocal: true },
   hapticFeedback: { deviceLocal: true },
   hapticFeedbackIgnoresSystemSetting: { deviceLocal: true },
@@ -305,7 +311,6 @@ export const SETTING_TRAITS = Object.freeze({
   onlyShowImportantToasts: { deviceLocal: true },
   playerMenuControls: { deviceLocal: true },
   rememberVolume: { deviceLocal: true },
-  rotateFullscreenToLandscape: { deviceLocal: true },
   showMobileSeekPreview: { deviceLocal: true },
   showProgressBarToast: { deviceLocal: true },
   showTabPreviews: { deviceLocal: true },

@@ -865,6 +865,7 @@ Settings:
     Engine Limit: Gallwch ychwanegu hyd at {count} o beiriannau chwilio personol.
   Theme Settings:
     TV Layout: Cynllun teledu
+    TV Screen Margin: "Ymyl y sgrin"
     Toggle Playback With Tab Icon: Chwarae a seibio gydag eicon y tab
     Switch Tabs on Mouse Release: "Newid tabiau pan ryddheir botwm y llygoden"
     Show New Tab Button Next to Tabs: Dangos y botwm tab newydd wrth ymyl y tabiau
@@ -977,6 +978,7 @@ Settings:
       Ayu Light: Ayu Light
       One Dark: One Dark
       Carbonfox: Carbonfox
+      Valyrian: Valyriaidd
       Catppuccin Macchiato: Catppuccin Macchiato
       Tally Light: "Tally Golau"
       Tally Dark: "Tally Tywyll"
@@ -1109,6 +1111,9 @@ Settings:
       Quality Limit on Metered Networks: "Terfyn Ansawdd ar Rwydweithiau â Mesurydd"
       No Limit: "Dim Terfyn"
       Tooltip: "Ar ddata symudol a rhwydweithiau eraill â mesurydd, mae fideos yn dechrau ar yr ansawdd hwn neu'n is. Gallwch ddewis ansawdd uwch yn y chwaraewr o hyd."
+    Quality Limit While Roaming:
+      Quality Limit While Roaming: "Terfyn Ansawdd wrth Grwydro"
+      Tooltip: "Wrth grwydro, mae fideos yn dechrau ar yr ansawdd hwn neu'n is. Os oes gan y rhwydwaith fesurydd hefyd a bod y terfyn ar rwydweithiau â mesurydd yn is, hwnnw sy'n berthnasol. Gallwch ddewis ansawdd uwch yn y chwaraewr o hyd."
     Enable DLNA Casting: "Galluogi castio DLNA"
     Skip Unavailable Playlist Videos: "Hepgor fideos nad ydynt ar gael mewn rhestri chwarae"
     Show Up Next Prompt: "Dangos Nesaf cyn i fideos orffen"
@@ -1289,6 +1294,10 @@ Settings:
       Metered: "Ar rwydweithiau mesuredig"
       Always: "Bob amser"
       Custom: "Personol"
+    Landscape Rotation Modes:
+      Always: 'Bob amser'
+      Fullscreen Button: 'Dim ond gyda’r botwm sgrin lawn'
+      Never: 'Byth'
   Channel Settings:
     Channel Settings: Gosodiadau sianeli
     Channel Settings Description: Cofiwch y gosodiadau a ddewiswch wrth wylio ar gyfer pob sianel ar wahân, fel eu bod yn cael eu gosod eto y tro nesaf y byddwch yn gwylio un o'i fideos.
@@ -1362,7 +1371,7 @@ Settings:
       On Unmetered Networks: Ar rwydweithiau heb fesurydd
       While Charging: Wrth wefru
     Remove Listened Episodes: Tynnu llwythiadau penodau ar ôl gwrando
-    Remove Watched Videos: Tynnu llwythiadau fideos ar ôl gwylio
+    Remove Watched Videos: Tynnu llwythiadau ar ôl gwylio
   Thumbnail Saving:
     Thumbnail Saving: Mân-luniau
     Enable: Galluogi Cadw Mân-luniau
@@ -1813,6 +1822,11 @@ Settings:
     Import backup formats: "Fformatau a gynhelir: OpenTubeX (.zip), copi wrth gefn NewPipe (.zip)"
     Feeds Skipped: "Cafodd podlediadau a ffrydiau eraill eu hepgor. I'w dilyn, trowch ffrydiau RSS ymlaen o dan Tanysgrifiadau › Ffrydiau RSS, yna mewnforiwch y ffeil yno."
   Sync Settings:
+    Saved Privacy Key Login Hint: "Mae allwedd preifatrwydd y cyfrif hwn gan y ddyfais hon o hyd, felly gallwch adael yr ymadrodd cyfrin preifatrwydd yn wag."
+    Pairing Unavailable: "Mae paru â dyfais arall angen gweinydd cysoni gyda chyfeiriad https:// sy'n cefnogi paru diogel."
+    Saved Privacy Key Rejected: "Nid yw allwedd preifatrwydd gadwedig y ddyfais hon yn datgloi'r data wedi'u cysoni mwyach. Rhowch eich ymadrodd cyfrin preifatrwydd."
+    Sign In Save Failed: "Methu cadw'r mewngofnodi ar y ddyfais hon. Ceisiwch fewngofnodi eto."
+    Move Sync Now to App Header: "Symud y botwm cysoni i bennyn yr ap"
     Unsupported Sync Data: 'Data cysoni wedi’i amgryptio sydd heb ei gefnogi neu’n annilys'
     Incorrect Privacy Passphrase: 'Cyfrinymadrodd preifatrwydd anghywir neu ddata cysoni llygredig'
     Session Expired: 'Mae sesiwn y gweinydd cysoni wedi dod i ben. Mewngofnodwch eto i barhau i gysoni.'
@@ -2130,6 +2144,7 @@ Settings:
       Font Size: "maint testun, testun mwy, testun llai"
       UI Scale: "chwyddo, zoom, maint, mwy, llai"
       TV Layout: "teledu, teclyn rheoli o bell, soffa"
+      TV Screen Margin: "overscan, ymylon, ffin, wedi'i dorri, bwlch"
     Parental Control Settings:
       Show Family Friendly Only: "plant, teulu, diogelwch plant, rheolaeth rhieni"
     General Settings:
@@ -2680,6 +2695,7 @@ Video:
       Note at {time}: Nodyn am {time}
       Note: Nodyn
     Hide Video: Cuddio'r fideo
+    Rotate to Landscape: 'Cylchdroi i dirwedd'
   Station: Gorsaf
   Playlist:
     Unavailable videos are hidden: Mae {count} o fideos nad ydynt ar gael wedi'u cuddio | Mae 1 fideo nad yw ar gael wedi'i guddio | Mae {count} o fideos nad ydynt ar gael wedi'u cuddio | Mae {count} o fideos nad ydynt ar gael wedi'u cuddio | Mae {count} o fideos nad ydynt ar gael wedi'u cuddio | Mae {count} o fideos nad ydynt ar gael wedi'u cuddio
@@ -3100,15 +3116,16 @@ Tooltips:
     Double-Tap the Sides to Skip: "Tapiwch ochr dde'r fideo ddwywaith i fynd ymlaen neu'r ochr chwith i fynd nôl, yn ôl yr ysbaid ymlaen / nôl cyflym. Mae pob tap pellach ar yr un ochr yn neidio eto."
     Double-Tap With Two Fingers to Skip Chapters: "Tapiwch ochr dde'r fideo ddwywaith â dau fys i neidio i'r bennod nesaf, neu'r ochr chwith i ddychwelyd i ddechrau'r bennod gyfredol. Yn ystod 3 eiliad cyntaf pennod, mae'r ochr chwith yn mynd i'r bennod flaenorol yn lle hynny, felly mae ailadrodd yn camu'n ôl drwy'r penodau."
     Auto Select Dubs: Pan fydd sain wreiddiol fideo mewn iaith nad ydych yn ei darllen, bydd ei drosleisiad mewn iaith rydych yn ei darllen yn chwarae, os oes un ganddo. Rydych yn darllen iaith yr ap, iaith y cynnwys a'r ieithoedd sydd wedi'u hychwanegu o dan "Cyfieithu". Gallwch ddewis trac sain arall yn y chwaraewr o hyd.
+    Rotate Wide Videos to Landscape in Fullscreen: 'Gyda "Dim ond gyda’r botwm sgrin lawn", mae llithro i fyny yn agor sgrin lawn mewn portread. Tapiwch y botwm sgrin lawn yno i gylchdroi i dirwedd.'
   Download Settings:
     Download Folder: Caiff fideos eu cadw yn y ffolder hon. Gadewch yn wag i ddefnyddio ffolder Lawrlwythiadau eich system.
     Global Additional yt-dlp Arguments: Ymresymiadau llinell orchymyn ychwanegol a drosglwyddir i yt-dlp ar gyfer pob lawrlwythiad, er enghraifft --cookies-from-browser firefox.
     Concurrent Downloads: Uchafswm nifer y tasgau yt-dlp a all redeg ar unwaith.
     Bandwidth Limit: Mae'n cyfyngu cyfradd drosglwyddo gyfun y ciw drwy rannu'r terfyn hwn rhwng tasgau cydamserol. Rhowch 0 am ddim terfyn.
-    Remove Listened Episodes: Yn dileu llwythiad pennod RSS neu bodlediad unwaith y mae'n cyfrif fel wedi'i gwylio, pan fyddwch yn cyrraedd y trothwy gwylio neu'n ei marcio fel wedi'i gwylio. Mae pennod sy'n chwarae yn cael ei dileu pan fyddwch yn ei gadael. Mae llwythiadau eraill yn aros.
-    Remove Listened Episodes To Trash: Yn symud llwythiad pennod RSS neu bodlediad i'r bin sbwriel unwaith y mae'n cyfrif fel wedi'i gwylio, pan fyddwch yn cyrraedd y trothwy gwylio neu'n ei marcio fel wedi'i gwylio. Mae pennod sy'n chwarae yn cael ei symud pan fyddwch yn ei gadael. Mae llwythiadau eraill yn aros.
-    Remove Watched Videos: Yn dileu llwythiad fideo, neu drac neu ffrwd o wefan arall, unwaith y mae'n cyfrif fel wedi'i wylio, pan fyddwch yn cyrraedd y trothwy gwylio neu'n ei farcio fel wedi'i wylio. Mae fideo sy'n chwarae yn cael ei ddileu pan fyddwch yn ei adael. Mae llwythiadau rhestrau chwarae, rhannau o fideos a phenodau RSS yn aros.
-    Remove Watched Videos To Trash: Yn symud llwythiad fideo, neu drac neu ffrwd o wefan arall, i'r bin sbwriel unwaith y mae'n cyfrif fel wedi'i wylio, pan fyddwch yn cyrraedd y trothwy gwylio neu'n ei farcio fel wedi'i wylio. Mae fideo sy'n chwarae yn cael ei symud pan fyddwch yn ei adael. Mae llwythiadau rhestrau chwarae, rhannau o fideos a phenodau RSS yn aros.
+    Remove Listened Episodes: Yn dileu llwythiad pennod RSS neu bodlediad unwaith y bydd eich hanes gwylio yn ei chyfrif fel wedi'i gwylio am eich bod wedi gwrando'n ddigon pell neu wedi'i marcio fel wedi'i gwylio. Caiff yr hanes gwylio a pha mor bell y mae angen i chi wrando eu gosod yng ngosodiadau Preifatrwydd. Os yw'n dal i chwarae, caiff ei dileu pan fyddwch yn gadael ei thudalen. Mae llwythiadau eraill yn aros.
+    Remove Listened Episodes To Trash: Yn symud llwythiad pennod RSS neu bodlediad i'r bin sbwriel unwaith y bydd eich hanes gwylio yn ei chyfrif fel wedi'i gwylio am eich bod wedi gwrando'n ddigon pell neu wedi'i marcio fel wedi'i gwylio. Caiff yr hanes gwylio a pha mor bell y mae angen i chi wrando eu gosod yng ngosodiadau Preifatrwydd. Os yw'n dal i chwarae, caiff ei symud pan fyddwch yn gadael ei thudalen. Mae llwythiadau eraill yn aros.
+    Remove Watched Videos: Yn dileu llwythiad fideo neu sain, gan gynnwys cyfryngau o wefannau eraill, unwaith y bydd eich hanes gwylio yn ei gyfrif fel wedi'i wylio am eich bod wedi gwylio'n ddigon pell neu wedi'i farcio fel wedi'i wylio. Caiff yr hanes gwylio a pha mor bell y mae angen i chi wylio eu gosod yng ngosodiadau Preifatrwydd. Os yw'n dal i chwarae, caiff ei ddileu pan fyddwch yn gadael ei dudalen. Mae llwythiadau rhestrau chwarae, rhannau o fideos a phenodau RSS yn aros.
+    Remove Watched Videos To Trash: Yn symud llwythiad fideo neu sain, gan gynnwys cyfryngau o wefannau eraill, i'r bin sbwriel unwaith y bydd eich hanes gwylio yn ei gyfrif fel wedi'i wylio am eich bod wedi gwylio'n ddigon pell neu wedi'i farcio fel wedi'i wylio. Caiff yr hanes gwylio a pha mor bell y mae angen i chi wylio eu gosod yng ngosodiadau Preifatrwydd. Os yw'n dal i chwarae, caiff ei symud pan fyddwch yn gadael ei dudalen. Mae llwythiadau rhestrau chwarae, rhannau o fideos a phenodau RSS yn aros.
   External Software Settings:
     yt-dlp Source: Gall OpenTubeX ddefnyddio'r yt-dlp sydd wedi'i osod ar eich system neu lawrlwytho a rheoli ei gopi ei hun o yt-dlp, a gaiff ei storio yng nghyfeiriadur data'r defnyddiwr.
     yt-dlp Channel: Dewiswch pa sianel ryddhau yt-dlp y mae OpenTubeX yn ei lawrlwytho a'i rheoli. Argymhellir Sefydlog ar gyfer y rhan fwyaf o ddefnyddwyr.
@@ -3168,6 +3185,7 @@ Tooltips:
     Notify About Inactive Channels: "Mae'n eich hysbysu pan nad yw sianeli tanysgrifiedig a ffrydiau'n cyhoeddi dim am gyhyd â hyn. Gall y dudalen Sianeli eu trefnu yn ôl yr uwchlwythiad diwethaf."
   Theme Settings:
     TV Layout: Yn dangos rhesi mawr o fideos rydych chi'n symud trwyddynt gyda theclyn rheoli o bell, yn agor tudalennau o far ar yr ochr, ac yn chwarae fideos ar y sgrin gyfan. Mae Android TV a Google TV yn dechrau gyda hyn ymlaen.
+    TV Screen Margin: "Yn cadw'r rhyngwyneb i ffwrdd o ymylon y sgrin, y mae llawer o setiau teledu yn eu torri i ffwrdd. Diffoddwch hyn os yw eich teledu'n dangos y llun cyfan."
     Toggle Playback With Tab Icon: Mae clicio eicon tab sydd â fideo yn chwarae neu wedi’i seibio yn ei seibio neu’n ei ailgychwyn heb newid i’r tab hwnnw.
     Switch Tabs on Mouse Release: "Mae clicio tab yn newid iddo pan fyddwch yn rhyddhau botwm y llygoden yn hytrach na phan fyddwch yn ei wasgu, felly nid yw llusgo tab i'w symud yn newid iddo."
     Only Show Important Notifications: Yn cuddio hysbysiadau yn yr ap sydd ond yn cadarnhau gweithred neu'n adrodd statws, gan gynnwys rhai sy'n cynnig Dadwneud. Mae gwallau, rhybuddion, nodiadau atgoffa rydych wedi'u gosod, a hysbysiadau sy'n gofyn am benderfyniad, fel cynigion diweddaru, yn dal i ymddangos. Mae cynnydd yn y cefndir, fel adnewyddu tanysgrifiadau, yn cael ei ddangos yn y bar cynnydd cyffredinol yn lle hysbysiad. Nid yw hysbysiadau'r system yn cael eu heffeithio.

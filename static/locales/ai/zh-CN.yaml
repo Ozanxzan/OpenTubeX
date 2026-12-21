@@ -864,6 +864,7 @@ Settings:
     Engine Limit: 最多可以添加 {count} 个自定义搜索引擎。
   Theme Settings:
     TV Layout: 电视布局
+    TV Screen Margin: "屏幕边距"
     Toggle Playback With Tab Icon: 使用标签页图标播放和暂停
     Switch Tabs on Mouse Release: "松开鼠标按键时切换标签页"
     Show New Tab Button Next to Tabs: 在标签页旁显示新建标签页按钮
@@ -1106,6 +1107,9 @@ Settings:
       Quality Limit on Metered Networks: "按流量计费网络的质量上限"
       No Limit: "无上限"
       Tooltip: "使用移动数据和其他按流量计费的网络时，视频将以此质量或更低质量开始播放。你仍可以在播放器中选择更高的质量。"
+    Quality Limit While Roaming:
+      Quality Limit While Roaming: "漫游时的质量上限"
+      Tooltip: "漫游时，视频将以此质量或更低质量开始播放。如果网络同时按流量计费，且按流量计费网络的上限更低，则采用该上限。你仍可以在播放器中选择更高的质量。"
     Enable DLNA Casting: "启用 DLNA 投屏"
     Skip Unavailable Playlist Videos: "跳过播放列表中无法播放的视频"
     Show Up Next Prompt: "在视频结束前显示下一个"
@@ -1286,6 +1290,10 @@ Settings:
       Metered: "在按流量计费的网络上"
       Always: "始终"
       Custom: "自定义"
+    Landscape Rotation Modes:
+      Always: '始终'
+      Fullscreen Button: '仅限全屏按钮'
+      Never: '从不'
   Channel Settings:
     Channel Settings: 频道设置
     Channel Settings Description: 分别记住观看各频道时选择的设置，以便下次观看该频道的视频时再次应用。
@@ -1359,7 +1367,7 @@ Settings:
       On Unmetered Networks: 不按流量计费的网络
       While Charging: 充电时
     Remove Listened Episodes: 收听后移除单集下载
-    Remove Watched Videos: 观看后移除视频下载
+    Remove Watched Videos: 观看后移除下载
   Thumbnail Saving:
     Thumbnail Saving: 缩略图
     Enable: 启用缩略图保存
@@ -1808,6 +1816,11 @@ Settings:
     Import backup formats: 支持的格式：OpenTubeX (.zip)、NewPipe 备份 (.zip)
     Feeds Skipped: 已跳过播客和其他订阅源。如需关注它们，请在“订阅 › RSS 订阅源”中开启 RSS 订阅源，然后在那里导入此文件。
   Sync Settings:
+    Saved Privacy Key Login Hint: "此设备仍保存着该账户的隐私密钥，因此隐私口令可以留空。"
+    Pairing Unavailable: "与其他设备配对需要使用 https:// 地址且支持安全配对的同步服务器。"
+    Saved Privacy Key Rejected: "此设备上保存的隐私密钥已无法解锁同步数据。请输入你的隐私口令。"
+    Sign In Save Failed: "无法在此设备上保存登录信息。请重新登录。"
+    Move Sync Now to App Header: "将同步按钮移到应用顶部栏"
     Unsupported Sync Data: '不支持或无效的加密同步数据'
     Incorrect Privacy Passphrase: '隐私口令不正确或同步数据已损坏'
     Session Expired: '同步服务器会话已过期。请重新登录以继续同步。'
@@ -2120,6 +2133,7 @@ Settings:
       Font Size: "文字大小, 字号, 放大文字, 缩小文字"
       UI Scale: "缩放, 大小, 放大, 缩小"
       TV Layout: "电视, 遥控器, 沙发, 大屏"
+      TV Screen Margin: "过扫描, 边缘, 边框, 被裁切, 空白"
     Parental Control Settings:
       Show Family Friendly Only: "儿童, 孩子, 家庭, 儿童安全, 青少年模式"
     General Settings:
@@ -2648,6 +2662,7 @@ Video:
       Note at {time}: '{time} 的笔记'
       Note: 笔记
     Hide Video: 隐藏视频
+    Rotate to Landscape: '旋转为横屏'
   External Media:
     Open Local Network Link: "要打开 {url} 吗？此链接指向这台电脑或你的本地网络。"
     Dislikes: "点踩"
@@ -3062,15 +3077,16 @@ Tooltips:
     Double-Tap the Sides to Skip: "双击视频右侧快进，双击左侧快退，跳转距离为快进/快退间隔。在同一侧继续轻点会再次跳转。"
     Double-Tap With Two Fingers to Skip Chapters: "用双指双击视频右侧可跳到下一章，双击左侧可返回当前章节开头。在章节开始后的3秒内，左侧会改为跳到上一章，因此重复操作即可逐章后退。"
     Auto Select Dubs: 当视频的原始音频使用您读不懂的语言时，如有可用配音，则播放您能读懂的语言的配音。您能读懂的语言包括应用语言、内容语言以及在“翻译”中添加的语言。您仍可在播放器中选择其他音轨。
+    Rotate Wide Videos to Landscape in Fullscreen: '选择“仅限全屏按钮”时，向上滑动会以竖屏进入全屏。在那里点按全屏按钮即可旋转为横屏。'
   Download Settings:
     Download Folder: 视频将保存到此文件夹。留空则使用系统的“下载”文件夹。
     Global Additional yt-dlp Arguments: 每次下载时传递给 yt-dlp 的额外命令行参数，例如 --cookies-from-browser firefox。
     Concurrent Downloads: 可同时运行的 yt-dlp 任务数上限。
     Bandwidth Limit: 限制队列的总传输速率，此限制会在并发任务之间分配。输入 0 表示不限制。
-    Remove Listened Episodes: 当 RSS 或播客单集计为已观看时（达到已观看阈值或将其标记为已观看），删除其下载。正在播放的单集会在你离开后删除。其他下载会保留。
-    Remove Listened Episodes To Trash: 当 RSS 或播客单集计为已观看时（达到已观看阈值或将其标记为已观看），将其下载移到回收站。正在播放的单集会在你离开后移动。其他下载会保留。
-    Remove Watched Videos: 当视频或来自其他网站的曲目或流媒体计为已观看时（达到已观看阈值或将其标记为已观看），删除其下载。正在播放的视频会在你离开后删除。播放列表下载、视频片段和 RSS 单集会保留。
-    Remove Watched Videos To Trash: 当视频或来自其他网站的曲目或流媒体计为已观看时（达到已观看阈值或将其标记为已观看），将其下载移到回收站。正在播放的视频会在你离开后移动。播放列表下载、视频片段和 RSS 单集会保留。
+    Remove Listened Episodes: 当观看历史因你收听得足够多或将其标记为已观看而把 RSS 或播客单集计为已观看后，删除其下载。观看历史以及需要收听多少可在隐私设置中设置。如果仍在播放，会在你离开其页面时删除。其他下载会保留。
+    Remove Listened Episodes To Trash: 当观看历史因你收听得足够多或将其标记为已观看而把 RSS 或播客单集计为已观看后，将其下载移到回收站。观看历史以及需要收听多少可在隐私设置中设置。如果仍在播放，会在你离开其页面时移动。其他下载会保留。
+    Remove Watched Videos: 当观看历史因你观看得足够多或将其标记为已观看而把视频或音频下载（包括来自其他网站的媒体）计为已观看后，删除该下载。观看历史以及需要观看多少可在隐私设置中设置。如果仍在播放，会在你离开其页面时删除。播放列表下载、视频片段和 RSS 单集会保留。
+    Remove Watched Videos To Trash: 当观看历史因你观看得足够多或将其标记为已观看而把视频或音频下载（包括来自其他网站的媒体）计为已观看后，将该下载移到回收站。观看历史以及需要观看多少可在隐私设置中设置。如果仍在播放，会在你离开其页面时移动。播放列表下载、视频片段和 RSS 单集会保留。
   External Software Settings:
     yt-dlp Source: OpenTubeX 可以使用系统中安装的 yt-dlp，也可以下载并管理自己的 yt-dlp 副本，该副本存储在用户数据目录中。
     yt-dlp Channel: 选择 OpenTubeX 下载并管理的 yt-dlp 发布渠道。建议大多数用户选择 Stable。
@@ -3130,6 +3146,7 @@ Tooltips:
     Notify About Inactive Channels: "当已订阅的频道和订阅源这么长时间没有发布任何内容时发出通知。频道页面可以按最近上传排序。"
   Theme Settings:
     TV Layout: 显示可用遥控器浏览的大型视频行，从侧边栏打开页面，并全屏播放视频。Android TV 和 Google TV 默认开启。
+    TV Screen Margin: "让界面远离许多电视会裁掉的屏幕边缘。如果你的电视能显示完整画面，请将其关闭。"
     Toggle Playback With Tab Icon: 点击正在播放或已暂停视频的标签页图标，即可暂停或继续播放，而无需切换到该标签页。
     Switch Tabs on Mouse Release: "点击标签页时，会在松开鼠标按键而不是按下时切换到该标签页，因此拖动标签页来移动它不会切换到该标签页。"
     Only Show Important Notifications: 隐藏仅用于确认操作或报告状态的应用内通知，包括提供撤销的通知。错误、警告、你设置的提醒以及需要你做出决定的通知（如更新提示）仍会显示。后台操作（如刷新订阅）的进度会显示在全局进度条中，而不是通知中。系统通知不受影响。

@@ -864,6 +864,7 @@ Settings:
     Engine Limit: Legfeljebb {count} egyéni keresőmotort adhat hozzá.
   Theme Settings:
     TV Layout: TV-elrendezés
+    TV Screen Margin: "Képernyőmargó"
     Toggle Playback With Tab Icon: Lejátszás és szüneteltetés a lap ikonjával
     Switch Tabs on Mouse Release: "Lapváltás az egérgomb felengedésekor"
     Show New Tab Button Next to Tabs: Új lap gomb megjelenítése a lapok mellett
@@ -1106,6 +1107,9 @@ Settings:
       Quality Limit on Metered Networks: "Felbontáskorlát forgalomkorlátos hálózatokon"
       No Limit: "Nincs korlát"
       Tooltip: "Mobilinterneten és más forgalomkorlátos hálózatokon a videók ezen a felbontáson vagy alacsonyabbon indulnak. A lejátszóban továbbra is választhat magasabb felbontást."
+    Quality Limit While Roaming:
+      Quality Limit While Roaming: "Felbontáskorlát roaming közben"
+      Tooltip: "Roaming közben a videók ezen a felbontáson vagy alacsonyabbon indulnak. Ha a hálózat forgalomkorlátos is, és a forgalomkorlátos hálózatok korlátja alacsonyabb, az érvényes. A lejátszóban továbbra is választhat magasabb felbontást."
     Enable DLNA Casting: "DLNA-átküldés engedélyezése"
     Skip Unavailable Playlist Videos: "Nem elérhető videók kihagyása a lejátszási listákban"
     Show Up Next Prompt: "Következő megjelenítése a videók vége előtt"
@@ -1286,6 +1290,10 @@ Settings:
       Metered: "Forgalomkorlátos hálózatokon"
       Always: "Mindig"
       Custom: "Egyéni"
+    Landscape Rotation Modes:
+      Always: 'Mindig'
+      Fullscreen Button: 'Csak a teljes képernyő gombbal'
+      Never: 'Soha'
   Channel Settings:
     Channel Settings: Csatornabeállítások
     Channel Settings Description: Csatornánként megjegyzi a videónézés közben kiválasztott beállításokat, és a csatorna következő videójánál újra alkalmazza őket.
@@ -1359,7 +1367,7 @@ Settings:
       On Unmetered Networks: Nem forgalomkorlátos hálózaton
       While Charging: Töltés közben
     Remove Listened Episodes: Epizódletöltések eltávolítása meghallgatás után
-    Remove Watched Videos: Videóletöltések eltávolítása megtekintés után
+    Remove Watched Videos: Letöltések eltávolítása megtekintés után
   Thumbnail Saving:
     Thumbnail Saving: Bélyegképek
     Enable: Bélyegképmentés engedélyezése
@@ -1808,6 +1816,11 @@ Settings:
     Import backup formats: "Támogatott formátumok: OpenTubeX (.zip), NewPipe biztonsági másolat (.zip)"
     Feeds Skipped: A podcastok és más hírcsatornák kimaradtak. Ha követni szeretné őket, kapcsolja be az RSS-hírcsatornákat a Feliratkozások › RSS-hírcsatornák részben, majd ott importálja a fájlt.
   Sync Settings:
+    Saved Privacy Key Login Hint: "Ezen az eszközön még megvan a fiók adatvédelmi kulcsa, így az adatvédelmi jelmondatot üresen hagyhatja."
+    Pairing Unavailable: "Másik eszközzel való párosításhoz olyan https:// címmel rendelkező szinkronizálási kiszolgáló kell, amely támogatja a biztonságos párosítást."
+    Saved Privacy Key Rejected: "Az eszközön mentett adatvédelmi kulcs már nem oldja fel a szinkronizált adatokat. Adja meg az adatvédelmi jelmondatát."
+    Sign In Save Failed: "Nem sikerült menteni a bejelentkezést ezen az eszközön. Próbáljon meg újra bejelentkezni."
+    Move Sync Now to App Header: "Szinkronizálás gomb áthelyezése az alkalmazás fejlécébe"
     Unsupported Sync Data: 'Nem támogatott vagy érvénytelen titkosított szinkronizálási adatok'
     Incorrect Privacy Passphrase: 'Hibás adatvédelmi jelmondat vagy sérült szinkronizálási adatok'
     Session Expired: 'A szinkronizálási szerver munkamenete lejárt. A szinkronizálás folytatásához jelentkezzen be újra.'
@@ -2120,6 +2133,7 @@ Settings:
       Font Size: "betűméret, nagyobb szöveg, kisebb szöveg, szövegméret"
       UI Scale: "nagyítás, zoom, méret, nagyobb, kisebb"
       TV Layout: "televízió, tévé, távirányító, kanapé"
+      TV Screen Margin: "overscan, szélek, keret, levágva, rés"
     Parental Control Settings:
       Show Family Friendly Only: "gyerekek, gyermekek, család, szülői felügyelet, gyermekvédelem"
     General Settings:
@@ -2648,6 +2662,7 @@ Video:
       Note at {time}: 'Jegyzet itt: {time}'
       Note: Jegyzet
     Hide Video: Videó elrejtése
+    Rotate to Landscape: 'Elforgatás fekvő tájolásba'
   External Media:
     Open Local Network Link: "Megnyitod a(z) {url} címet? Ez a hivatkozás erre a számítógépre vagy a helyi hálózatodra mutat."
     Dislikes: "Nemtetszés | Nemtetszés"
@@ -3063,15 +3078,16 @@ Tooltips:
     Double-Tap the Sides to Skip: "Koppints duplán a videó jobb oldalára az előretekeréshez, vagy a bal oldalára a visszatekeréshez, a gyors előre- és visszatekerés időközével. Minden további koppintás ugyanazon az oldalon ismét teker."
     Double-Tap With Two Fingers to Skip Chapters: "Koppints duplán két ujjal a videó jobb oldalára a következő fejezetre ugráshoz, vagy a bal oldalára az aktuális fejezet elejére való visszatéréshez. Egy fejezet első 3 másodpercében a bal oldal ehelyett az előző fejezetre ugrik, így ismétléssel fejezetről fejezetre visszafelé haladhatsz."
     Auto Select Dubs: Ha egy videó eredeti hangja olyan nyelvű, amelyen Ön nem olvas, lejátssza a szinkronját egy olyan nyelven, amelyen olvas, ha van ilyen. Ön olvas az alkalmazás nyelvén, a tartalom nyelvén, valamint a „Fordítás” alatt hozzáadott nyelveken. A lejátszóban továbbra is választhat másik hangsávot.
+    Rotate Wide Videos to Landscape in Fullscreen: 'A „Csak a teljes képernyő gombbal” beállítással a felfelé húzás álló tájolásban nyitja meg a teljes képernyőt. Koppints ott a teljes képernyő gombra a fekvő tájolásba forgatáshoz.'
   Download Settings:
     Download Folder: A videók ebbe a mappába kerülnek. Hagyja üresen a rendszer Letöltések mappájának használatához.
     Global Additional yt-dlp Arguments: Minden letöltésnél a yt-dlp számára átadott további parancssori argumentumok, például --cookies-from-browser firefox.
     Concurrent Downloads: Az egyszerre futtatható yt-dlp-feladatok legnagyobb száma.
     Bandwidth Limit: A várólista összesített átviteli sebességének korlátozása az érték egyidejű feladatok közötti elosztásával. A 0 korlátlan sebességet jelent.
-    Remove Listened Episodes: Törli egy RSS- vagy podcastepizód letöltését, amint megtekintettnek számít, vagyis amikor eléri a megtekintési küszöböt, vagy megtekintettnek jelöli. A lejátszás alatt álló epizód akkor törlődik, amikor elhagyja. A többi letöltés megmarad.
-    Remove Listened Episodes To Trash: A Lomtárba helyezi egy RSS- vagy podcastepizód letöltését, amint megtekintettnek számít, vagyis amikor eléri a megtekintési küszöböt, vagy megtekintettnek jelöli. A lejátszás alatt álló epizód akkor kerül át, amikor elhagyja. A többi letöltés megmarad.
-    Remove Watched Videos: Törli egy videó, illetve egy másik oldalról származó szám vagy stream letöltését, amint megtekintettnek számít, vagyis amikor eléri a megtekintési küszöböt, vagy megtekintettnek jelöli. A lejátszás alatt álló videó akkor törlődik, amikor elhagyja. A lejátszási listák letöltései, a videórészletek és az RSS-epizódok megmaradnak.
-    Remove Watched Videos To Trash: A Lomtárba helyezi egy videó, illetve egy másik oldalról származó szám vagy stream letöltését, amint megtekintettnek számít, vagyis amikor eléri a megtekintési küszöböt, vagy megtekintettnek jelöli. A lejátszás alatt álló videó akkor kerül át, amikor elhagyja. A lejátszási listák letöltései, a videórészletek és az RSS-epizódok megmaradnak.
+    Remove Listened Episodes: Törli egy RSS- vagy podcastepizód letöltését, amint a megtekintési előzmények megtekintettnek számítják, mert elég sokáig hallgatta, vagy megtekintettnek jelölte. A megtekintési előzmények és az, hogy meddig kell hallgatnia, az Adatvédelmi beállításokban állítható be. Ha még lejátszás alatt áll, akkor törlődik, amikor elhagyja az oldalát. A többi letöltés megmarad.
+    Remove Listened Episodes To Trash: A Lomtárba helyezi egy RSS- vagy podcastepizód letöltését, amint a megtekintési előzmények megtekintettnek számítják, mert elég sokáig hallgatta, vagy megtekintettnek jelölte. A megtekintési előzmények és az, hogy meddig kell hallgatnia, az Adatvédelmi beállításokban állítható be. Ha még lejátszás alatt áll, akkor kerül át, amikor elhagyja az oldalát. A többi letöltés megmarad.
+    Remove Watched Videos: Töröl egy videó- vagy hangletöltést, a más oldalakról származó médiát is beleértve, amint a megtekintési előzmények megtekintettnek számítják, mert elég sokáig nézte, vagy megtekintettnek jelölte. A megtekintési előzmények és az, hogy meddig kell néznie, az Adatvédelmi beállításokban állítható be. Ha még lejátszás alatt áll, akkor törlődik, amikor elhagyja az oldalát. A lejátszási listák letöltései, a videórészletek és az RSS-epizódok megmaradnak.
+    Remove Watched Videos To Trash: A Lomtárba helyez egy videó- vagy hangletöltést, a más oldalakról származó médiát is beleértve, amint a megtekintési előzmények megtekintettnek számítják, mert elég sokáig nézte, vagy megtekintettnek jelölte. A megtekintési előzmények és az, hogy meddig kell néznie, az Adatvédelmi beállításokban állítható be. Ha még lejátszás alatt áll, akkor kerül át, amikor elhagyja az oldalát. A lejátszási listák letöltései, a videórészletek és az RSS-epizódok megmaradnak.
   External Software Settings:
     yt-dlp Source: Az OpenTubeX használhatja a rendszerre telepített yt-dlp-t, vagy letöltheti és kezelheti a saját, a felhasználói adatok mappájában tárolt példányát.
     yt-dlp Channel: Válassza ki, melyik yt-dlp kiadási csatornát töltse le és kezelje az OpenTubeX. A legtöbb felhasználónak a Stable ajánlott.
@@ -3131,6 +3147,7 @@ Tooltips:
     Notify About Inactive Channels: "Értesítést küld, ha a feliratkozott csatornák és hírcsatornák ennyi ideig nem tesznek közzé semmit. A Csatornák oldalon az utolsó feltöltés szerint rendezhetők."
   Theme Settings:
     TV Layout: Nagy videósorokat jelenít meg, amelyek között távirányítóval mozoghat, az oldalakat egy oldalsávból nyitja meg, és a videókat teljes képernyőn játssza le. Android TV-n és Google TV-n eleve be van kapcsolva.
+    TV Screen Margin: "Távol tartja a felületet a képernyő szélétől, amelyet sok tévé levág. Kapcsold ki, ha a tévéd a teljes képet mutatja."
     Toggle Playback With Tab Icon: Egy lejátszott vagy szüneteltetett videót tartalmazó lap ikonjára kattintva a videó szünetel vagy folytatódik anélkül, hogy arra a lapra váltana.
     Switch Tabs on Mouse Release: "Egy lapra kattintva akkor vált rá, amikor felengedi az egérgombot, nem pedig amikor lenyomja, így a lap áthelyezéshez való húzása nem vált rá."
     Only Show Important Notifications: Elrejti azokat az alkalmazáson belüli értesítéseket, amelyek csak egy műveletet erősítenek meg vagy állapotot jeleznek, beleértve a Visszavonás lehetőséget kínálókat is. A hibák, figyelmeztetések, az Ön által beállított emlékeztetők és a döntést kérő értesítések, például a frissítési felkérések, továbbra is megjelennek. A háttérfolyamatok, például a feliratkozások frissítésének állapota értesítés helyett a globális folyamatjelző sávon jelenik meg. A rendszerértesítéseket nem érinti.

@@ -947,6 +947,7 @@ Settings:
     Engine Limit: Vi povas aldoni ĝis {count} laŭmendajn serĉilojn.
   Theme Settings:
     TV Layout: TV-aranĝo
+    TV Screen Margin: "Ekrana marĝeno"
     Toggle Playback With Tab Icon: Ludi kaj paŭzi per la langeta piktogramo
     Switch Tabs on Mouse Release: "Ŝanĝi langetojn kiam la musbutono estas malpremita"
     Show New Tab Button Next to Tabs: Montri la butonon de nova langeto apud la langetoj
@@ -1302,6 +1303,9 @@ Settings:
       Quality Limit on Metered Networks: Kvalitlimo ĉe mezurataj retoj
       No Limit: Sen limo
       Tooltip: Ĉe poŝtelefonaj datumoj kaj aliaj mezurataj retoj, videaĵoj komenciĝas je ĉi tiu kvalito aŭ pli malalta. Vi ankoraŭ povas elekti pli altan kvaliton en la ludilo.
+    Quality Limit While Roaming:
+      Quality Limit While Roaming: "Kvalitlimo dum vagado"
+      Tooltip: "Dum vagado, videaĵoj komenciĝas je ĉi tiu kvalito aŭ pli malalta. Se la reto ankaŭ estas mezurata kaj la limo por mezurataj retoj estas pli malalta, tiu validas. Vi ankoraŭ povas elekti pli altan kvaliton en la ludilo."
     Buffering:
       Buffering: Bufrado
       Description: Elektu kiom da videaĵo la ludilo ŝargas anticipe kaj tenas ŝargita.
@@ -1369,6 +1373,10 @@ Settings:
       Metered: "Ĉe pagataj laŭdatumaj retoj"
       Always: "Ĉiam"
       Custom: "Laŭmenda"
+    Landscape Rotation Modes:
+      Always: 'Ĉiam'
+      Fullscreen Button: 'Nur per la tutekrana butono'
+      Never: 'Neniam'
   Channel Settings:
     Channel Settings: Kanalaj agordoj
     Channel Settings Description: Memori la agordojn, kiujn vi elektas dum spektado, aparte por ĉiu kanalo, por ke ili estu reaplikitaj la venontan fojon, kiam vi spektos unu el ĝiaj videaĵoj.
@@ -1442,7 +1450,7 @@ Settings:
     Title Excludes: Titolo ne enhavas
     Title Filter Hint: Apartigu plurajn titolajn terminojn per komoj. Videaĵo devas kongrui kun almenaŭ unu inkluzivita termino kaj kun neniu ekskluzivita termino.
     Remove Listened Episodes: Forigi elŝutitajn epizodojn post aŭskultado
-    Remove Watched Videos: Forigi elŝutitajn videojn post spektado
+    Remove Watched Videos: Forigi elŝutojn post spektado
   Thumbnail Saving:
     Thumbnail Saving: Bildetoj
     Enable: Ebligi konservadon de bildetoj
@@ -1891,6 +1899,11 @@ Settings:
     Import backup formats: "Subtenataj formoj: OpenTubeX (.zip), savkopio de NewPipe (.zip)"
     Feeds Skipped: Podkastoj kaj aliaj fluoj estis preterlasitaj. Por sekvi ilin, ŝaltu RSS-fluojn en Abonoj › RSS-fluoj, kaj poste importu la dosieron tie.
   Sync Settings:
+    Saved Privacy Key Login Hint: "Ĉi tiu aparato ankoraŭ havas la privatecan ŝlosilon de ĉi tiu konto, do vi povas lasi la privatecan pasfrazon malplena."
+    Pairing Unavailable: "Parigo kun alia aparato bezonas sinkronigan servilon kun https://-adreso, kiu subtenas sekuran parigon."
+    Saved Privacy Key Rejected: "La konservita privateca ŝlosilo de ĉi tiu aparato ne plu malŝlosas la sinkronigitajn datumojn. Enigu vian privatecan pasfrazon."
+    Sign In Save Failed: "Ne eblis konservi la ensaluton en ĉi tiu aparato. Provu ensaluti denove."
+    Move Sync Now to App Header: "Movi la sinkronigan butonon al la kapo de la aplikaĵo"
     Unsupported Sync Data: 'Nesubtenataj aŭ nevalidaj ĉifritaj sinkronigaj datumoj'
     Incorrect Privacy Passphrase: 'Malĝusta privateca pasfrazo aŭ difektitaj sinkronigaj datumoj'
     Session Expired: 'La seanco ĉe la sinkroniga servilo eksvalidiĝis. Ensalutu denove por daŭrigi la sinkronigon.'
@@ -2207,6 +2220,7 @@ Settings:
       Font Size: "tekstograndeco, pli granda teksto, pli malgranda teksto, tiparo"
       UI Scale: "zomo, grandeco, pligrandigi, malpligrandigi"
       TV Layout: "televido, televidilo, telekomandilo, sofo"
+      TV Screen Margin: "overscan, randoj, bordero, fortranĉita, interspaco"
     Parental Control Settings:
       Show Family Friendly Only: "infanoj, familio, sekureco de infanoj, gepatra kontrolo"
     General Settings:
@@ -2772,6 +2786,7 @@ Video:
       Note at {time}: Noto je {time}
       Note: Noto
     Hide Video: Kaŝi videon
+    Rotate to Landscape: 'Turni al horizontala'
   Info panel source: 'Fonto: {source}'
   External Player:
     LaunchFailedTemplate: Ne eblis lanĉi {externalPlayer}. Kontrolu, ke ĝi estas instalita, aŭ agordu la vojon al ĝia plenumebla dosiero en la agordoj de ekstera ludilo.
@@ -3159,15 +3174,16 @@ Tooltips:
     Double-Tap the Sides to Skip: "Duoble tuŝetu la dekstran flankon de la video por rapidpluigi aŭ la maldekstran por revolvi, laŭ la rapidpluiga/revolva intervalo. Ĉiu plia tuŝeto sur la sama flanko saltas denove."
     Double-Tap With Two Fingers to Skip Chapters: "Duoble tuŝetu per du fingroj la dekstran flankon de la video por salti al la sekva ĉapitro, aŭ la maldekstran flankon por reveni al la komenco de la nuna ĉapitro. Dum la unuaj 3 sekundoj de ĉapitro, la maldekstra flanko anstataŭe iras al la antaŭa ĉapitro, do ripetado paŝas malantaŭen tra la ĉapitroj."
     Auto Select Dubs: Kiam la originala sono de videaĵo estas en lingvo, kiun vi ne legas, ludiĝas ĝia dublaĵo en lingvo, kiun vi legas, se ĝi havas tian. Vi legas la lingvon de la aplikaĵo, la lingvon de enhavo kaj la lingvojn aldonitajn sub „Tradukado“. Vi ankoraŭ povas elekti alian aŭdiofluon en la ludilo.
+    Rotate Wide Videos to Landscape in Fullscreen: 'Kun «Nur per la tutekrana butono», ŝovumo supren malfermas tutekranon vertikale. Tuŝetu la tutekranan butonon tie por turni al horizontala.'
   Download Settings:
     Download Folder: Videaĵoj estas konservataj en ĉi tiu dosierujo. Lasu malplena por uzi la elŝutan dosierujon de via sistemo.
     Global Additional yt-dlp Arguments: Aldonaj komandliniaj argumentoj donataj al yt-dlp por ĉiu elŝuto, ekzemple --cookies-from-browser firefox.
     Concurrent Downloads: La maksimuma nombro de yt-dlp-taskoj, kiuj povas ruliĝi samtempe.
     Bandwidth Limit: Limigas la kunigitan transigan rapidon de la vico dividante ĉi tiun limon inter samtempaj taskoj. Enigu 0 por neniu limo.
-    Remove Listened Episodes: Forigas la elŝuton de RSS- aŭ podkasta epizodo, kiam ĝi validas kiel spektita, kiam vi atingas la sojlon de spektado aŭ markas ĝin kiel spektitan. Ludata epizodo foriĝas, kiam vi forlasas ĝin. Aliaj elŝutoj restas.
-    Remove Listened Episodes To Trash: Movas la elŝuton de RSS- aŭ podkasta epizodo al la rubujo, kiam ĝi validas kiel spektita, kiam vi atingas la sojlon de spektado aŭ markas ĝin kiel spektitan. Ludata epizodo moviĝas, kiam vi forlasas ĝin. Aliaj elŝutoj restas.
-    Remove Watched Videos: Forigas la elŝuton de video, aŭ de kanto aŭ elsendfluo de alia retejo, kiam ĝi validas kiel spektita, kiam vi atingas la sojlon de spektado aŭ markas ĝin kiel spektitan. Ludata video foriĝas, kiam vi forlasas ĝin. Elŝutoj de ludlistoj, partoj de videoj kaj RSS-epizodoj restas.
-    Remove Watched Videos To Trash: Movas la elŝuton de video, aŭ de kanto aŭ elsendfluo de alia retejo, al la rubujo, kiam ĝi validas kiel spektita, kiam vi atingas la sojlon de spektado aŭ markas ĝin kiel spektitan. Ludata video moviĝas, kiam vi forlasas ĝin. Elŝutoj de ludlistoj, partoj de videoj kaj RSS-epizodoj restas.
+    Remove Listened Episodes: Forigas la elŝuton de RSS- aŭ podkasta epizodo, kiam via videaĵa historio kalkulas ĝin kiel spektitan, ĉar vi aŭskultis sufiĉe longe aŭ markis ĝin kiel spektitan. La videaĵa historio kaj kiom longe vi devas aŭskulti estas difinitaj en la agordoj de Privateco. Se ĝi ankoraŭ ludas, ĝi foriĝas, kiam vi forlasas ĝian paĝon. Aliaj elŝutoj restas.
+    Remove Listened Episodes To Trash: Movas la elŝuton de RSS- aŭ podkasta epizodo al la rubujo, kiam via videaĵa historio kalkulas ĝin kiel spektitan, ĉar vi aŭskultis sufiĉe longe aŭ markis ĝin kiel spektitan. La videaĵa historio kaj kiom longe vi devas aŭskulti estas difinitaj en la agordoj de Privateco. Se ĝi ankoraŭ ludas, ĝi moviĝas, kiam vi forlasas ĝian paĝon. Aliaj elŝutoj restas.
+    Remove Watched Videos: Forigas video- aŭ sonelŝuton, inkluzive de aŭdvidaĵoj de aliaj retejoj, kiam via videaĵa historio kalkulas ĝin kiel spektitan, ĉar vi spektis sufiĉe longe aŭ markis ĝin kiel spektitan. La videaĵa historio kaj kiom longe vi devas spekti estas difinitaj en la agordoj de Privateco. Se ĝi ankoraŭ ludas, ĝi foriĝas, kiam vi forlasas ĝian paĝon. Elŝutoj de ludlistoj, partoj de videoj kaj RSS-epizodoj restas.
+    Remove Watched Videos To Trash: Movas video- aŭ sonelŝuton, inkluzive de aŭdvidaĵoj de aliaj retejoj, al la rubujo, kiam via videaĵa historio kalkulas ĝin kiel spektitan, ĉar vi spektis sufiĉe longe aŭ markis ĝin kiel spektitan. La videaĵa historio kaj kiom longe vi devas spekti estas difinitaj en la agordoj de Privateco. Se ĝi ankoraŭ ludas, ĝi moviĝas, kiam vi forlasas ĝian paĝon. Elŝutoj de ludlistoj, partoj de videoj kaj RSS-epizodoj restas.
   External Software Settings:
     yt-dlp Source: OpenTubeX povas aŭ uzi la yt-dlp instalitan en via sistemo aŭ elŝuti kaj administri sian propran kopion de yt-dlp, kiu estas konservata en la dosierujo de uzantaj datumoj.
     yt-dlp Channel: Elektu kiun eldonkanalon de yt-dlp OpenTubeX elŝutas kaj administras. Stabila estas rekomendata por plej multaj uzantoj.
@@ -3227,6 +3243,7 @@ Tooltips:
     Notify About Inactive Channels: "Sciigas vin kiam abonataj kanaloj kaj fluoj publikigas nenion dum tiom longe. La paĝo Kanaloj povas ordigi ilin laŭ la lasta alŝuto."
   Theme Settings:
     TV Layout: Montras grandajn vicojn de videoj, tra kiuj vi moviĝas per teleregilo, malfermas paĝojn el flanka breto kaj ludas videojn sur la tuta ekrano. Android TV kaj Google TV komenciĝas kun ĝi ŝaltita.
+    TV Screen Margin: "Tenas la fasadon for de la randoj de la ekrano, kiujn multaj televidiloj fortranĉas. Malŝaltu ĝin, se via televidilo montras la tutan bildon."
     Toggle Playback With Tab Icon: Alklako sur la piktogramo de langeto kun ludata aŭ paŭzigita video paŭzigas aŭ daŭrigas ĝin sen ŝanĝi al tiu langeto.
     Switch Tabs on Mouse Release: "Alklako al langeto ŝanĝas al ĝi kiam vi malpremas la musbutonon anstataŭ kiam vi premas ĝin, do treni langeton por movi ĝin ne ŝanĝas al ĝi."
     Only Show Important Notifications: Kaŝas sciigojn en la aplikaĵo, kiuj nur konfirmas agon aŭ raportas staton, inkluzive de tiuj, kiuj proponas Malfari. Eraroj, avertoj, memorigoj, kiujn vi agordis, kaj sciigoj, kiuj petas decidon, ekzemple ĝisdatigaj invitoj, ankoraŭ aperas. Fona progreso, ekzemple aktualigo de abonoj, montriĝas en la ĝenerala progresbreto anstataŭ kiel sciigo. Sistemaj sciigoj ne estas tuŝitaj.

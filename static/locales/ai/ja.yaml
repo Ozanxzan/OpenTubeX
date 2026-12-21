@@ -864,6 +864,7 @@ Settings:
     Engine Limit: カスタム検索エンジンは{count}件まで追加できます。
   Theme Settings:
     TV Layout: テレビ向けレイアウト
+    TV Screen Margin: "画面の余白"
     Toggle Playback With Tab Icon: タブのアイコンで再生・一時停止
     Switch Tabs on Mouse Release: "マウスボタンを離したときにタブを切り替える"
     Show New Tab Button Next to Tabs: 新しいタブボタンをタブの隣に表示
@@ -1106,6 +1107,9 @@ Settings:
       Quality Limit on Metered Networks: "従量制ネットワークでの画質上限"
       No Limit: "上限なし"
       Tooltip: "モバイルデータやその他の従量制ネットワークでは、動画はこの画質以下で再生を開始します。プレーヤーでより高い画質を選ぶこともできます。"
+    Quality Limit While Roaming:
+      Quality Limit While Roaming: "ローミング中の画質上限"
+      Tooltip: "ローミング中は、動画はこの画質以下で再生を開始します。ネットワークが従量制でもあり、従量制ネットワークでの上限のほうが低い場合は、そちらが適用されます。プレーヤーでより高い画質を選ぶこともできます。"
     Enable DLNA Casting: "DLNAキャストを有効にする"
     Skip Unavailable Playlist Videos: "再生リスト内の視聴できない動画をスキップ"
     Show Up Next Prompt: "動画の終了前に次の動画を表示"
@@ -1286,6 +1290,10 @@ Settings:
       Metered: "従量制ネットワーク使用時"
       Always: "常にオン"
       Custom: "カスタム"
+    Landscape Rotation Modes:
+      Always: '常に'
+      Fullscreen Button: '全画面ボタンを使ったときのみ'
+      Never: 'しない'
   Channel Settings:
     Channel Settings: チャンネル設定
     Channel Settings Description: 視聴中に選んだ設定をチャンネルごとに記憶し、次回そのチャンネルの動画を見るときに再度適用します。
@@ -1359,7 +1367,7 @@ Settings:
       On Unmetered Networks: 従量制ではないネットワーク
       While Charging: 充電中
     Remove Listened Episodes: 聴き終えたエピソードのダウンロードを削除
-    Remove Watched Videos: 視聴済みの動画のダウンロードを削除
+    Remove Watched Videos: 視聴後にダウンロードを削除
   Thumbnail Saving:
     Thumbnail Saving: サムネイル
     Enable: サムネイルの保存を有効化
@@ -1808,6 +1816,11 @@ Settings:
     Import backup formats: "対応形式: OpenTubeX（.zip）、NewPipeバックアップ（.zip）"
     Feeds Skipped: ポッドキャストやその他のフィードはスキップされました。フォローするには、「登録チャンネル › RSS フィード」で RSS フィードをオンにしてから、そこでファイルをインポートしてください。
   Sync Settings:
+    Saved Privacy Key Login Hint: "このデバイスにはこのアカウントのプライバシーキーがまだ保存されているため、プライバシーパスフレーズは空のままでかまいません。"
+    Pairing Unavailable: "別のデバイスとペアリングするには、安全なペアリングに対応した https:// アドレスの同期サーバーが必要です。"
+    Saved Privacy Key Rejected: "このデバイスに保存されたプライバシーキーでは、同期データのロックを解除できなくなりました。プライバシーパスフレーズを入力してください。"
+    Sign In Save Failed: "このデバイスにサインイン情報を保存できませんでした。もう一度サインインしてください。"
+    Move Sync Now to App Header: "同期ボタンをアプリのヘッダーに移動"
     Unsupported Sync Data: 'サポートされていないか無効な暗号化同期データです'
     Incorrect Privacy Passphrase: 'プライバシーパスフレーズが正しくないか、同期データが破損しています'
     Session Expired: '同期サーバーのセッションの有効期限が切れました。同期を再開するには、もう一度サインインしてください。'
@@ -2120,6 +2133,7 @@ Settings:
       Font Size: "文字サイズ, 文字を大きく, 文字を小さく, フォント"
       UI Scale: "ズーム, 拡大, 縮小, サイズ, 倍率"
       TV Layout: "テレビ, TV, リモコン, ソファ"
+      TV Screen Margin: "オーバースキャン, 端, 余白, 切れる, すき間"
     Parental Control Settings:
       Show Family Friendly Only: "子供, キッズ, 家族, ペアレンタルコントロール, 子供の安全"
     General Settings:
@@ -2648,6 +2662,7 @@ Video:
       Note at {time}: '{time} のメモ'
       Note: メモ
     Hide Video: 動画を非表示
+    Rotate to Landscape: '横向きに回転'
   External Media:
     Open Local Network Link: "{url} を開きますか？このリンクはこのコンピューターまたはローカルネットワークを指しています。"
     Dislikes: "低評価"
@@ -3062,15 +3077,16 @@ Tooltips:
     Double-Tap the Sides to Skip: "動画の右側をダブルタップすると早送り、左側をダブルタップすると巻き戻しします。移動量は早送り/巻き戻し間隔です。同じ側をさらにタップするたびに再度スキップします。"
     Double-Tap With Two Fingers to Skip Chapters: "動画の右側を2本指でダブルタップすると次のチャプターへ、左側をダブルタップすると現在のチャプターの先頭へ移動します。チャプター開始から3秒以内は、左側で代わりに前のチャプターへ移動するため、繰り返すとチャプターを順にさかのぼれます。"
     Auto Select Dubs: 動画の元の音声が読めない言語の場合、読める言語の吹き替えがあればそれを再生します。読める言語とは、アプリの表示言語、コンテンツの言語、「翻訳」で追加した言語です。プレーヤーでは引き続きほかのオーディオ トラックを選択できます。
+    Rotate Wide Videos to Landscape in Fullscreen: '「全画面ボタンを使ったときのみ」では、上にスワイプすると縦向きの全画面になります。そこで全画面ボタンをタップすると横向きに回転します。'
   Download Settings:
     Download Folder: 動画をこのフォルダーに保存します。空欄にすると、システムのダウンロードフォルダーを使用します。
     Global Additional yt-dlp Arguments: 'すべてのダウンロードでyt-dlpに渡す追加のコマンドライン引数です。例: --cookies-from-browser firefox'
     Concurrent Downloads: 同時に実行できるyt-dlpジョブの最大数です。
     Bandwidth Limit: この上限を同時実行中のジョブで分け、キュー全体の転送速度を制限します。無制限にするには0を入力してください。
-    Remove Listened Episodes: RSS またはポッドキャストのエピソードが視聴済みとみなされたとき（視聴済みのしきい値に達したか、視聴済みにしたとき）、そのダウンロードを削除します。再生中のエピソードは、そのページを離れたときに削除されます。ほかのダウンロードは残ります。
-    Remove Listened Episodes To Trash: RSS またはポッドキャストのエピソードが視聴済みとみなされたとき（視聴済みのしきい値に達したか、視聴済みにしたとき）、そのダウンロードをゴミ箱に移動します。再生中のエピソードは、そのページを離れたときに移動されます。ほかのダウンロードは残ります。
-    Remove Watched Videos: 動画、またはほかのサイトのトラックや配信が視聴済みとみなされたとき（視聴済みのしきい値に達したか、視聴済みにしたとき）、そのダウンロードを削除します。再生中の動画は、そのページを離れたときに削除されます。再生リストのダウンロード、動画の一部、RSS のエピソードは残ります。
-    Remove Watched Videos To Trash: 動画、またはほかのサイトのトラックや配信が視聴済みとみなされたとき（視聴済みのしきい値に達したか、視聴済みにしたとき）、そのダウンロードをゴミ箱に移動します。再生中の動画は、そのページを離れたときに移動されます。再生リストのダウンロード、動画の一部、RSS のエピソードは残ります。
+    Remove Listened Episodes: RSS またはポッドキャストのエピソードを十分に聴いたか視聴済みにして、視聴履歴で視聴済みとみなされたときに、そのダウンロードを削除します。視聴履歴と、どこまで聴く必要があるかは、プライバシー設定で指定します。再生中の場合は、そのページを離れたときに削除されます。ほかのダウンロードは残ります。
+    Remove Listened Episodes To Trash: RSS またはポッドキャストのエピソードを十分に聴いたか視聴済みにして、視聴履歴で視聴済みとみなされたときに、そのダウンロードをゴミ箱に移動します。視聴履歴と、どこまで聴く必要があるかは、プライバシー設定で指定します。再生中の場合は、そのページを離れたときに移動されます。ほかのダウンロードは残ります。
+    Remove Watched Videos: ほかのサイトのメディアを含む動画または音声のダウンロードを、十分に視聴したか視聴済みにして、視聴履歴で視聴済みとみなされたときに削除します。視聴履歴と、どこまで視聴する必要があるかは、プライバシー設定で指定します。再生中の場合は、そのページを離れたときに削除されます。再生リストのダウンロード、動画の一部、RSS のエピソードは残ります。
+    Remove Watched Videos To Trash: ほかのサイトのメディアを含む動画または音声のダウンロードを、十分に視聴したか視聴済みにして、視聴履歴で視聴済みとみなされたときにゴミ箱に移動します。視聴履歴と、どこまで視聴する必要があるかは、プライバシー設定で指定します。再生中の場合は、そのページを離れたときに移動されます。再生リストのダウンロード、動画の一部、RSS のエピソードは残ります。
   External Software Settings:
     yt-dlp Source: システムにインストールされているyt-dlpを使用するか、OpenTubeXが独自にダウンロードして管理するyt-dlpを使用します。管理対象のコピーはユーザーデータディレクトリに保存されます。
     yt-dlp Channel: OpenTubeXがダウンロードして管理するyt-dlpのリリースチャンネルを選択します。ほとんどの場合はStableを推奨します。
@@ -3130,6 +3146,7 @@ Tooltips:
     Notify About Inactive Channels: "登録チャンネルやフィードがこの期間何も公開していない場合に通知します。チャンネルページでは最終アップロードで並べ替えられます。"
   Theme Settings:
     TV Layout: リモコンで移動できる大きな動画の列を表示し、横のレールからページを開き、動画を全画面で再生します。Android TV と Google TV では最初からオンです。
+    TV Screen Margin: "多くのテレビで切れてしまう画面の端からインターフェースを離して表示します。テレビに画像全体が表示される場合はオフにしてください。"
     Toggle Playback With Tab Icon: 再生中または一時停止中の動画があるタブのアイコンをクリックすると、そのタブに切り替えずに一時停止または再開します。
     Switch Tabs on Mouse Release: "タブをクリックすると、マウスボタンを押したときではなく離したときにそのタブに切り替わるため、タブをドラッグして移動しても切り替わりません。"
     Only Show Important Notifications: 操作の確認や状態を伝えるだけのアプリ内通知を非表示にします（「元に戻す」が表示されるものも含みます）。エラー、警告、設定したリマインダー、およびアップデートの確認など判断を求める通知は引き続き表示されます。登録チャンネルの更新などのバックグラウンド処理の進捗は、通知ではなく全体の進捗バーに表示されます。システム通知には影響しません。

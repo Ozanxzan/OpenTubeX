@@ -780,6 +780,7 @@ Settings:
     Engine Limit: Saate lisada kuni {count} kohandatud otsingumootorit.
   Theme Settings:
     TV Layout: Teleri paigutus
+    TV Screen Margin: "Ekraani veeris"
     Toggle Playback With Tab Icon: Esita ja peata vahekaardi ikooniga
     Switch Tabs on Mouse Release: "Vaheta vahekaarte hiirenupu vabastamisel"
     Show New Tab Button Next to Tabs: Kuva uue vahekaardi nupp vahekaartide kõrval
@@ -1022,6 +1023,9 @@ Settings:
       Quality Limit on Metered Networks: "Kvaliteedi piirang mahupiiranguga võrkudes"
       No Limit: "Piirang puudub"
       Tooltip: "Mobiilse andmeside ja teiste mahupiiranguga võrkude korral algavad videod selles või madalamas kvaliteedis. Pleieris saab siiski valida kõrgema kvaliteedi."
+    Quality Limit While Roaming:
+      Quality Limit While Roaming: "Kvaliteedi piirang rändluse ajal"
+      Tooltip: "Rändluse ajal algavad videod selles või madalamas kvaliteedis. Kui võrk on ka mahupiiranguga ja mahupiiranguga võrkude piirang on madalam, kehtib see. Pleieris saab siiski valida kõrgema kvaliteedi."
     Enable DLNA Casting: "Luba DLNA edastamine"
     Skip Unavailable Playlist Videos: "Jäta esitusloendis kättesaamatud videod vahele"
     Show Up Next Prompt: "Näita järgmist enne videote lõppu"
@@ -1201,6 +1205,10 @@ Settings:
       Metered: "Mahupiiranguga võrkudes"
       Always: "Alati"
       Custom: "Kohandatud"
+    Landscape Rotation Modes:
+      Always: 'Alati'
+      Fullscreen Button: 'Ainult täisekraaninupuga'
+      Never: 'Mitte kunagi'
   Channel Settings:
     Channel Settings: Kanali seaded
     Channel Settings Description: Jäta iga kanali jaoks eraldi meelde vaatamise ajal valitud seaded, et need rakenduksid uuesti, kui vaatad järgmisel korral selle kanali videot.
@@ -1274,7 +1282,7 @@ Settings:
       On Unmetered Networks: Mahupiiranguta võrkudes
       While Charging: Laadimise ajal
     Remove Listened Episodes: Eemalda episoodide allalaadimised pärast kuulamist
-    Remove Watched Videos: Eemalda videote allalaadimised pärast vaatamist
+    Remove Watched Videos: Eemalda allalaadimised pärast vaatamist
   Thumbnail Saving:
     Thumbnail Saving: Pisipildid
     Enable: Luba pisipiltide salvestamine
@@ -1723,6 +1731,11 @@ Settings:
     Import backup formats: "Toetatud vormingud: OpenTubeX (.zip), NewPipe’i varukoopia (.zip)"
     Feeds Skipped: Taskuhäälingud ja muud vood jäeti vahele. Nende jälgimiseks lülita RSS-vood sisse jaotises Tellimused › RSS-vood ja impordi fail seal.
   Sync Settings:
+    Saved Privacy Key Login Hint: "Selles seadmes on selle konto privaatsusvõti endiselt olemas, seega võid privaatsusparoolifraasi tühjaks jätta."
+    Pairing Unavailable: "Teise seadmega sidumiseks on vaja https://-aadressiga sünkroonimisserverit, mis toetab turvalist sidumist."
+    Saved Privacy Key Rejected: "Selle seadme salvestatud privaatsusvõti ei ava enam sünkroonitud andmeid. Sisesta oma privaatsusparoolifraas."
+    Sign In Save Failed: "Sisselogimist ei õnnestunud selles seadmes salvestada. Proovi uuesti sisse logida."
+    Move Sync Now to App Header: "Teisalda sünkroonimisnupp rakenduse päisesse"
     Unsupported Sync Data: 'Toetamata või kehtetud krüpteeritud sünkroonimisandmed'
     Incorrect Privacy Passphrase: 'Vale privaatsuse salafraas või rikutud sünkroonimisandmed'
     Session Expired: 'Sünkroonimisserveri seanss aegus. Sünkroonimise jätkamiseks logi uuesti sisse.'
@@ -2035,6 +2048,7 @@ Settings:
       Font Size: "teksti suurus, suurem tekst, väiksem tekst, font"
       UI Scale: "suum, suurus, suurem, väiksem, suurendus"
       TV Layout: "televiisor, teler, pult, kaugjuhtimispult, diivan"
+      TV Screen Margin: "overscan, servad, ääris, ära lõigatud, tühimik"
     Parental Control Settings:
       Show Family Friendly Only: "lapsed, pere, laste turvalisus, vanemlik järelevalve"
     General Settings:
@@ -2565,6 +2579,7 @@ Video:
       Note at {time}: Märge ajal {time}
       Note: Märge
     Hide Video: Peida video
+    Rotate to Landscape: 'Pööra rõhtpaigutusse'
   External Media:
     Open Local Network Link: "Kas avada {url}? See link viitab sellele arvutile või sinu kohtvõrku."
     Dislikes: "Ei meeldi | Ei meeldi"
@@ -2980,15 +2995,16 @@ Tooltips:
     Double-Tap the Sides to Skip: "Topeltpuuduta video paremat külge edasi kerimiseks või vasakut külge tagasi kerimiseks kiirkerimise välba võrra. Iga järgmine puudutus samal küljel kerib uuesti."
     Double-Tap With Two Fingers to Skip Chapters: "Järgmisele peatükile liikumiseks topeltpuuduta kahe sõrmega video paremat poolt või praeguse peatüki algusesse naasmiseks vasakut poolt. Peatüki esimese 3 sekundi jooksul viib vasak pool hoopis eelmisele peatükile, nii et kordamisel liigud peatükkide kaupa tagasi."
     Auto Select Dubs: Kui video originaalheli on keeles, mida te ei loe, esitatakse selle dublaaž keeles, mida loete, kui see on olemas. Te loete rakenduse keelt, sisu keelt ja jaotises „Tõlkimine“ lisatud keeli. Mängijas saate endiselt valida muu heliriba.
+    Rotate Wide Videos to Landscape in Fullscreen: 'Valikuga „Ainult täisekraaninupuga“ avab üles pühkimine täisekraani püstpaigutuses. Rõhtpaigutusse pööramiseks puuduta seal täisekraaninuppu.'
   Download Settings:
     Download Folder: Videod salvestatakse sellesse kausta. Süsteemi allalaadimiste kausta kasutamiseks jäta väli tühjaks.
     Global Additional yt-dlp Arguments: Täiendavad käsureaargumendid, mis edastatakse iga allalaadimise puhul yt-dlp-le, näiteks --cookies-from-browser firefox.
     Concurrent Downloads: Korraga töötavate yt-dlp tööde suurim arv.
     Bandwidth Limit: Piirab järjekorra kogu edastuskiirust, jagades selle piirangu samaaegsete tööde vahel. Piirangu eemaldamiseks sisesta 0.
-    Remove Listened Episodes: Kustutab RSS- või taskuhäälingu episoodi allalaadimise, kui see loetakse vaadatuks, st kui jõuad vaatamise lävendini või märgid selle vaadatuks. Esitatav episood kustutatakse, kui sellest lahkud. Muud allalaadimised jäävad alles.
-    Remove Listened Episodes To Trash: Teisaldab RSS- või taskuhäälingu episoodi allalaadimise prügikasti, kui see loetakse vaadatuks, st kui jõuad vaatamise lävendini või märgid selle vaadatuks. Esitatav episood teisaldatakse, kui sellest lahkud. Muud allalaadimised jäävad alles.
-    Remove Watched Videos: Kustutab video või muu saidi loo või voo allalaadimise, kui see loetakse vaadatuks, st kui jõuad vaatamise lävendini või märgid selle vaadatuks. Esitatav video kustutatakse, kui sellest lahkud. Esitusloendite allalaadimised, videote osad ja RSS-episoodid jäävad alles.
-    Remove Watched Videos To Trash: Teisaldab video või muu saidi loo või voo allalaadimise prügikasti, kui see loetakse vaadatuks, st kui jõuad vaatamise lävendini või märgid selle vaadatuks. Esitatav video teisaldatakse, kui sellest lahkud. Esitusloendite allalaadimised, videote osad ja RSS-episoodid jäävad alles.
+    Remove Listened Episodes: Kustutab RSS- või taskuhäälingu episoodi allalaadimise, kui vaatamiste ajalugu loeb selle vaadatuks, sest oled seda piisavalt kaua kuulanud või märkinud selle vaadatuks. Vaatamiste ajaloo ja selle, kui kaua pead kuulama, saad määrata privaatsusseadetes. Kui seda veel esitatakse, kustutatakse see, kui selle lehelt lahkud. Muud allalaadimised jäävad alles.
+    Remove Listened Episodes To Trash: Teisaldab RSS- või taskuhäälingu episoodi allalaadimise prügikasti, kui vaatamiste ajalugu loeb selle vaadatuks, sest oled seda piisavalt kaua kuulanud või märkinud selle vaadatuks. Vaatamiste ajaloo ja selle, kui kaua pead kuulama, saad määrata privaatsusseadetes. Kui seda veel esitatakse, teisaldatakse see, kui selle lehelt lahkud. Muud allalaadimised jäävad alles.
+    Remove Watched Videos: Kustutab video või heli allalaadimise, sealhulgas teiste saitide meedia, kui vaatamiste ajalugu loeb selle vaadatuks, sest oled seda piisavalt kaua vaadanud või märkinud selle vaadatuks. Vaatamiste ajaloo ja selle, kui kaua pead vaatama, saad määrata privaatsusseadetes. Kui seda veel esitatakse, kustutatakse see, kui selle lehelt lahkud. Esitusloendite allalaadimised, videote osad ja RSS-episoodid jäävad alles.
+    Remove Watched Videos To Trash: Teisaldab video või heli allalaadimise, sealhulgas teiste saitide meedia, prügikasti, kui vaatamiste ajalugu loeb selle vaadatuks, sest oled seda piisavalt kaua vaadanud või märkinud selle vaadatuks. Vaatamiste ajaloo ja selle, kui kaua pead vaatama, saad määrata privaatsusseadetes. Kui seda veel esitatakse, teisaldatakse see, kui selle lehelt lahkud. Esitusloendite allalaadimised, videote osad ja RSS-episoodid jäävad alles.
   External Software Settings:
     yt-dlp Source: OpenTubeX võib kasutada süsteemi paigaldatud yt-dlp-d või laadida alla ja hallata oma yt-dlp koopiat, mida hoitakse kasutajaandmete kaustas.
     yt-dlp Channel: Vali, millise yt-dlp väljalaskekanali OpenTubeX alla laadib ja haldab. Enamikule kasutajatele on soovitatav Stable.
@@ -3048,6 +3064,7 @@ Tooltips:
     Notify About Inactive Channels: "Teavitab sind, kui tellitud kanalid ja vood pole nii kaua midagi avaldanud. Kanalite lehte saab sorteerida viimase üleslaadimise järgi."
   Theme Settings:
     TV Layout: Näitab suuri videoridu, milles liigud puldiga, avab lehti küljeribalt ja esitab videoid kogu ekraanil. Android TV ja Google TV alustavad selle sisselülitatuna.
+    TV Screen Margin: "Hoiab liidese eemal ekraani servadest, mida paljud telerid ära lõikavad. Lülita see välja, kui sinu teler näitab kogu pilti."
     Toggle Playback With Tab Icon: Klõps esitatava või peatatud videoga vahekaardi ikoonil peatab või jätkab video, ilma et vahekaardile lülitutaks.
     Switch Tabs on Mouse Release: "Vahekaardil klõpsamine lülitub sellele hiirenupu vabastamisel, mitte vajutamisel, nii et vahekaardi lohistamine selle teisaldamiseks ei lülitu sellele."
     Only Show Important Notifications: Peidab rakendusesisesed teavitused, mis ainult kinnitavad toimingut või teatavad olekust, sealhulgas need, mis pakuvad valikut Võta tagasi. Vead, hoiatused, teie seadistatud meeldetuletused ja otsust nõudvad teavitused, nagu värskendusviibad, kuvatakse endiselt. Taustatoimingute edenemine, näiteks tellimuste värskendamine, kuvatakse teavituse asemel üldisel edenemisribal. Süsteemiteavitusi see ei mõjuta.

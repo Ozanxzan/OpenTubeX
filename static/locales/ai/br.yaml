@@ -864,6 +864,7 @@ Settings:
     Engine Limit: "Gallout a rit ouzhpennañ betek {count} keflusker enklask personelaet."
   Theme Settings:
     TV Layout: Aozadur TV
+    TV Screen Margin: "Marz ar skramm"
     Toggle Playback With Tab Icon: Lenn hag ehanañ gant arlun an ivinell
     Switch Tabs on Mouse Release: "Cheñch ivinell pa vez laosket bouton al logodenn"
     Show New Tab Button Next to Tabs: Diskouez an afell ivinell nevez e-kichen an ivinelloù
@@ -976,6 +977,7 @@ Settings:
       Ayu Light: Ayu Light
       One Dark: One Dark
       Carbonfox: Carbonfox
+      Valyrian: Valyrian
       Catppuccin Macchiato: Catppuccin Macchiato
       Tally Light: "Tally Sklaer"
       Tally Dark: "Tally Teñval"
@@ -1106,6 +1108,9 @@ Settings:
       Quality Limit on Metered Networks: "Bevenn ar galite war ar rouedadoù muzuliet"
       No Limit: "Bevenn ebet"
       Tooltip: "War ar roadennoù hezoug hag ar rouedadoù muzuliet all e krog ar videoioù gant ar galite-mañ pe unan izeloc'h. Gallout a rit dibab ur galite uheloc'h el lenner c'hoazh."
+    Quality Limit While Roaming:
+      Quality Limit While Roaming: "Bevenn ar galite e-pad ar roaming"
+      Tooltip: "E-pad ar roaming e krog ar videoioù gant ar galite-mañ pe unan izeloc'h. Ma'z eo muzuliet ar rouedad ivez ha ma'z eo izeloc'h bevenn ar rouedadoù muzuliet e vez arloet hounnezh. Gallout a rit dibab ur galite uheloc'h el lenner c'hoazh."
     Enable DLNA Casting: "Gweredekaat skignañ DLNA"
     Skip Unavailable Playlist Videos: "Tremen ar videoioù dizimplij er rolloù lenn"
     Show Up Next Prompt: "Diskouez Da-heul a-raok fin ar videoioù"
@@ -1286,6 +1291,10 @@ Settings:
       Metered: "War ar rouedadoù bevennet"
       Always: "Atav"
       Custom: "Personelaet"
+    Landscape Rotation Modes:
+      Always: 'Atav'
+      Fullscreen Button: 'Gant an afell skramm leun hepken'
+      Never: 'Morse'
   Channel Settings:
     Channel Settings: "Arventennoù ar chadennoù"
     Channel Settings Description: "Derc'hel soñj, evit pep chadenn, eus an arventennoù a zibabit pa sellit. Arloet e vint en-dro ar wech da-heul ma sellot ouzh unan eus he videoioù."
@@ -1359,7 +1368,7 @@ Settings:
       On Unmetered Networks: War ar rouedadoù hep muzuliañ
       While Charging: E-pad ar c'hargañ
     Remove Listened Episodes: Dilemel pellgargadurioù ar rannoù goude bezañ selaouet
-    Remove Watched Videos: Dilemel pellgargadurioù ar videoioù goude bezañ sellet outo
+    Remove Watched Videos: Dilemel ar pellgargadurioù goude bezañ sellet outo
   Thumbnail Saving:
     Thumbnail Saving: Skeudennoùigoù
     Enable: Gweredekaat enrolladur ar skeudennoùigoù
@@ -1809,6 +1818,11 @@ Settings:
     Import backup formats: "Mentrezhioù skoret: OpenTubeX (.zip), gwaredadenn NewPipe (.zip)"
     Feeds Skipped: Lammet eo bet ar podkastoù hag ar gwazhioù all. Evit o heuliañ, gweredekait ar gwazhioù RSS e Koumanantoù › Gwazhioù RSS, ha goude enporzhiit ar restr eno.
   Sync Settings:
+    Saved Privacy Key Login Hint: "Alc'hwez prevezded ar gont-mañ zo c'hoazh gant an trevnad-mañ, neuze e c'hallit lezel goullo ar frazenn-dremen prevezded."
+    Pairing Unavailable: "Evit parañ gant un trevnad all e vez ezhomm ur servijer goubredañ gant ur chomlec'h https:// a skor ar parañ suraet."
+    Saved Privacy Key Rejected: "Alc'hwez prevezded enrollet an trevnad-mañ ne zigor ket ken ar roadennoù goubredet. Roit ho frazenn-dremen prevezded."
+    Sign In Save Failed: "N'eus ket bet gallet enrollañ ar c'hevreañ war an trevnad-mañ. Klaskit kevreañ en-dro."
+    Move Sync Now to App Header: "Kas ar bouton goubredañ da dalbenn an arload"
     Unsupported Sync Data: 'Roadennoù goubredañ enrineget direizh pe n’int ket skoret'
     Incorrect Privacy Passphrase: 'Lavarenn-dremen brevezded fall pe roadennoù goubredañ breinet'
     Session Expired: 'Echu eo an estez gant ar servijer goubredañ. Kevreit en-dro evit kenderc’hel da c’houbredañ.'
@@ -2122,6 +2136,7 @@ Settings:
       Font Size: "ment an destenn, testenn brasoc'h, testenn bihanoc'h"
       UI Scale: "zoum, ment, brasaat, bihanaat"
       TV Layout: "skinwel, TV, pellurzhier, kanab"
+      TV Screen Margin: "overscan, bevennoù, marz, troc'het, toull"
     Parental Control Settings:
       Show Family Friendly Only: "bugale, familh, surentez ar vugale, kontroll ar gerent"
     General Settings:
@@ -2659,6 +2674,7 @@ Video:
       Note at {time}: Notenn da {time}
       Note: Notenn
     Hide Video: Kuzhat ar video
+    Rotate to Landscape: 'Treiñ a-led'
   External Media:
     Open Local Network Link: "Digeriñ {url}? Al liamm-mañ a gas d’an urzhiataer-mañ pe d’ho rouedad lec’hel."
     Dislikes: "Displijadenn | Displijadennoù | Displijadennoù | Displijadennoù | Displijadennoù"
@@ -3073,15 +3089,16 @@ Tooltips:
     Double-Tap the Sides to Skip: "Daou-stokit war kostez dehou ar video evit mont war-raok pe war ar c'hostez kleiz evit mont war-gil, gant an esaouenn war-raok / war-gil. Pep stokadenn ouzhpenn war an hevelep kostez a lamm adarre."
     Double-Tap With Two Fingers to Skip Chapters: "Daou-stokit gant daou viz war tu dehou ar video evit mont d'ar chabistr da-heul, pe war an tu kleiz evit distreiñ da zeroù ar chabistr red. E-pad an 3 eilenn gentañ eus ur chabistr e ya an tu kleiz d'ar chabistr kent kentoc'h, neuze en ur adober e kilit a chabistr da chabistr."
     Auto Select Dubs: Pa vez son orin ur video en ur yezh na lennit ket, e vez lennet e advouezhiadur en ur yezh a lennit, ma'z eus unan. Lenn a rit yezh an arload, yezh an endalc'had hag ar yezhoù ouzhpennet dindan "Troidigezh". Gallout a rit dibab un ton aodio all el lenner c'hoazh.
+    Rotate Wide Videos to Landscape in Fullscreen: 'Gant "Gant an afell skramm leun hepken", riklañ war-laez a zigor ar skramm leun a-sav. Stokit an afell skramm leun eno evit treiñ a-led.'
   Download Settings:
     Download Folder: "Enrollet e vez ar videoioù en teuliad-mañ. Laoskit goullo evit implijout teuliad Pellgargadennoù ho reizhiad."
     Global Additional yt-dlp Arguments: "Arventennoù arc'had ouzhpenn tremenet da yt-dlp evit pep pellgargadenn, da skouer --cookies-from-browser firefox."
     Concurrent Downloads: "Niver brasañ a labourioù yt-dlp a c'hall bezañ erounit war un dro."
     Bandwidth Limit: "Bevenniñ a ra fonnder treuzkas bodaet al lost en ur rannañ ar vevenn-mañ etre al labourioù war un dro. Lakait 0 evit chom hep bevenn."
-    Remove Listened Episodes: Dilemel a ra pellgargadur ur rann RSS pe podkast kerkent ha ma vez sellet outi evel gwelet, pa dizhit ar vevenn gwelet pe pa merkit anezhi evel gwelet. Ur rann o vezañ lennet a vez dilamet kerkent ha ma kuitait anezhi. Ar pellgargadurioù all a chom.
-    Remove Listened Episodes To Trash: Kas a ra pellgargadur ur rann RSS pe podkast d'ar boubellenn kerkent ha ma vez sellet outi evel gwelet, pa dizhit ar vevenn gwelet pe pa merkit anezhi evel gwelet. Ur rann o vezañ lennet a vez kaset kerkent ha ma kuitait anezhi. Ar pellgargadurioù all a chom.
-    Remove Watched Videos: Dilemel a ra pellgargadur ur video, pe ur roudenn pe ul lanv eus ul lec'hienn all, kerkent ha ma vez sellet outañ evel gwelet, pa dizhit ar vevenn gwelet pe pa merkit anezhañ evel gwelet. Ur video o vezañ lennet a vez dilamet kerkent ha ma kuitait anezhañ. Pellgargadurioù ar rolloù-lenn, lodennoù ar videoioù hag ar rannoù RSS a chom.
-    Remove Watched Videos To Trash: Kas a ra pellgargadur ur video, pe ur roudenn pe ul lanv eus ul lec'hienn all, d'ar boubellenn kerkent ha ma vez sellet outañ evel gwelet, pa dizhit ar vevenn gwelet pe pa merkit anezhañ evel gwelet. Ur video o vezañ lennet a vez kaset kerkent ha ma kuitait anezhañ. Pellgargadurioù ar rolloù-lenn, lodennoù ar videoioù hag ar rannoù RSS a chom.
+    Remove Listened Episodes: Dilemel a ra pellgargadur ur rann RSS pe podkast kerkent ha ma vez kontet evel gwelet en ho roll istor, peogwir hoc'h eus selaouet a-walc'h outi pe merket anezhi evel gwelet. Ar roll istor ha pegement a rankit selaou a vez termenet en arventennoù Prevezded. Ma vez lennet c'hoazh, e vez dilamet pa kuitait he fajenn. Ar pellgargadurioù all a chom.
+    Remove Listened Episodes To Trash: Kas a ra pellgargadur ur rann RSS pe podkast d'ar boubellenn kerkent ha ma vez kontet evel gwelet en ho roll istor, peogwir hoc'h eus selaouet a-walc'h outi pe merket anezhi evel gwelet. Ar roll istor ha pegement a rankit selaou a vez termenet en arventennoù Prevezded. Ma vez lennet c'hoazh, e vez kaset pa kuitait he fajenn. Ar pellgargadurioù all a chom.
+    Remove Watched Videos: Dilemel a ra ur pellgargadur video pe son, mediaoù eus lec'hiennoù all en o zouez, kerkent ha ma vez kontet evel gwelet en ho roll istor, peogwir hoc'h eus sellet a-walc'h outañ pe merket anezhañ evel gwelet. Ar roll istor ha pegement a rankit sellout a vez termenet en arventennoù Prevezded. Ma vez lennet c'hoazh, e vez dilamet pa kuitait e bajenn. Pellgargadurioù ar rolloù-lenn, lodennoù ar videoioù hag ar rannoù RSS a chom.
+    Remove Watched Videos To Trash: Kas a ra ur pellgargadur video pe son, mediaoù eus lec'hiennoù all en o zouez, d'ar boubellenn kerkent ha ma vez kontet evel gwelet en ho roll istor, peogwir hoc'h eus sellet a-walc'h outañ pe merket anezhañ evel gwelet. Ar roll istor ha pegement a rankit sellout a vez termenet en arventennoù Prevezded. Ma vez lennet c'hoazh, e vez kaset pa kuitait e bajenn. Pellgargadurioù ar rolloù-lenn, lodennoù ar videoioù hag ar rannoù RSS a chom.
   External Software Settings:
     yt-dlp Source: "Gallout a ra OpenTubeX implijout yt-dlp staliet war ho reizhiad, pe bellgargañ ha merañ e eiladenn dezhañ e-unan. Kadavet e vez e teuliad roadennoù an implijer."
     yt-dlp Channel: "Dibabit kanol stummoù yt-dlp pellgarget ha meret gant OpenTubeX. Ar ganol stabil zo erbedet evit an darn vrasañ eus an implijerien."
@@ -3141,6 +3158,7 @@ Tooltips:
     Notify About Inactive Channels: "Kemenn a ra deoc'h pa ne embann netra ar chadennoù koumanantet hag ar gwazhioù e-pad ken pell all. Pajenn ar chadennoù a c'hall o urzhiañ dre an embannadur diwezhañ."
   Theme Settings:
     TV Layout: Diskouez a ra renkennoù bras a videoioù da vont drezo gant ur pellurzhier, digeriñ a ra ar pajennoù diwar ur varrenn war an tu hag e lenn ar videoioù war ar skramm a-bezh. Android TV ha Google TV a grog gantañ gweredekaet.
+    TV Screen Margin: "Derc'hel a ra an etrefas pell diouzh bevennoù ar skramm, a vez troc'het gant kalz skinweloù. Lazhit anezhañ ma ziskouez ho skinwel ar skeudenn a-bezh."
     Toggle Playback With Tab Icon: Klikañ war arlun un ivinell gant ur video o vezañ lennet pe ehanet a ehan pe a adlañs anezhañ hep mont d’an ivinell-se.
     Switch Tabs on Mouse Release: "Ur c'hlik war un ivinell a gas ac'hanoc'h di pa laoskit bouton al logodenn e-lec'h pa bouezit warnañ, evel-se ne gas ket ac'hanoc'h di pa riklit un ivinell evit he dilec'hiañ."
     Only Show Important Notifications: Kuzhat a ra ar c'hemennoù en arload na reont nemet kadarnaat un ober pe reiñ ur stad, en o zouez ar re a ginnig Dizober. Diskouezet e vez c'hoazh ar fazioù, ar c'hemennoù-diwall, an degasoù-koun ho peus kefluniet hag ar c'hemennoù a c'houlenn un diviz, evel ar c'hinnigoù hizivaat. Diskouezet e vez araokadur an oberoù en drekleur, evel freskaat ar c'houmanantoù, er varrenn araokadur hollek e-lec'h en ur c'hemenn. Ar c'hemennoù reizhiad n'int ket tizhet.

@@ -1068,6 +1068,7 @@ Settings:
       Font Size: text size, bigger text, smaller text
       UI Scale: zoom, size, bigger, smaller
       TV Layout: television, remote control, couch
+      TV Screen Margin: "overscan, edges, border, cut off, gap, safe area"
     Parental Control Settings:
       Show Family Friendly Only: kids, children, family, child safety
     General Settings:
@@ -1432,7 +1433,6 @@ Settings:
     Always Show Mobile Search Bar: "Always show mobile search bar"
     Theme Settings: Theme
     Theme and Colors: Theme and colors
-    Expand Side Bar by Default: "Expand side bar by default"
     Move Downloads to App Header: "Move downloads to app header"
     Move Settings to App Header: "Move settings to app header"
     Hide Side Bar on Watch Pages: "Hide side bar on watch pages"
@@ -1458,6 +1458,7 @@ Settings:
     Show New Tab Button Next to Tabs: "Show new tab button next to tabs"
     Use Custom Title Bar: "Use custom title bar"
     TV Layout: TV layout
+    TV Screen Margin: "Screen margin"
     Tab Width: "Tab width"
     Vertical Tab Height: "Vertical tab height"
     Tab Layout:
@@ -1552,6 +1553,7 @@ Settings:
       Everforest Light Hard: Everforest Light Hard
       Everforest Light Medium: Everforest Light Medium
       Everforest Light Low: Everforest Light Low
+      Valyrian: Valyrian
     Light Theme: Light theme
     Dark Theme: Dark theme
     Custom Theme:
@@ -1879,6 +1881,10 @@ Settings:
     Display Play Button In Video Player: "Display play button in video player"
     Enter Fullscreen on Display Rotate: Enter fullscreen when the screen rotates to landscape
     Rotate Wide Videos to Landscape in Fullscreen: Rotate wide videos to landscape in fullscreen
+    Landscape Rotation Modes:
+      Always: Always
+      Fullscreen Button: Fullscreen button only
+      Never: Never
     Swipe Up or Down to Enter or Exit Fullscreen: Swipe up or down to enter or exit fullscreen
     Show Playback Rate Adjusted Timestamp: "Show times adjusted to the playback speed"
     Use YouTube-style Shorts: Use YouTube-style Shorts
@@ -1966,6 +1972,9 @@ Settings:
       Quality Limit on Metered Networks: "Quality limit on metered networks"
       No Limit: "No limit"
       Tooltip: On mobile data and other metered networks, videos start at this quality or lower. You can still choose a higher quality in the player.
+    Quality Limit While Roaming:
+      Quality Limit While Roaming: "Quality limit while roaming"
+      Tooltip: "While roaming, videos start at this quality or lower. If the network is also metered and the limit on metered networks is lower, that one applies. You can still choose a higher quality in the player."
     Buffering:
       Buffering: Buffering
       Description: Choose how much video the player loads in advance and keeps loaded.
@@ -2068,7 +2077,7 @@ Settings:
     Concurrent Downloads: Concurrent downloads
     Bandwidth Limit: Bandwidth limit (KiB/s)
     Remove Listened Episodes: Remove episode downloads after listening
-    Remove Watched Videos: Remove video downloads after watching
+    Remove Watched Videos: Remove downloads after watching
     Download Templates: "Download templates"
     Manage Download Templates: "Manage download templates ({templateCount})"
     New Template: "New template"
@@ -2687,6 +2696,7 @@ Settings:
     Revoke Session Partial Failure: "Synced tab sets were deleted, but revocation could not be confirmed. Retry to revoke access."
     Tab Sync Revocation Pending: "Tab syncing is paused while revocation of this login is pending. Retry revocation in Sync Settings."
     Sync Automatically: "Sync automatically"
+    Move Sync Now to App Header: "Move sync button to app header"
     Activity: "Account activity"
     No Activity: "No recent activity"
     Clear Activity: "Clear on this device"
@@ -2711,6 +2721,7 @@ Settings:
     Privacy Passphrase: Privacy passphrase
     Privacy Passphrase Hint: Use a separate passphrase from your account password. It never leaves this device and is required on every device; losing it makes encrypted sync data unrecoverable.
     Privacy Passphrase Login Hint: To log in, enter your recovery phrase or custom passphrase. It never leaves this device.
+    Saved Privacy Key Login Hint: This device still has the privacy key for this account, so you can leave the privacy passphrase empty.
     Register Recovery Phrase Hint: Registering creates a recovery phrase that encrypts your sync data. Save it to log in on devices you can't pair.
     Save Your Recovery Phrase: Save your recovery phrase
     Recovery Phrase Warning: Write down these 12 words in order and keep them somewhere safe. They are your privacy passphrase. Enter them on devices you can't pair; without them, nobody can recover your encrypted sync data.
@@ -2774,6 +2785,7 @@ Settings:
     Scan Again: Scan again
     Camera Unavailable: OpenTubeX could not access a camera. Check the camera permission or enter the pairing code manually.
     Pairing Unsupported: This sync server does not support secure device pairing.
+    Pairing Unavailable: Pairing with another device needs a sync server with an https:// address that supports secure pairing.
     Pairing Failed: Device pairing failed. Try again with a new code.
     Pairing Request Changed: The pairing request changed, expired, or was already used. Create a new code.
     Pairing Server Mismatch: This code belongs to a different sync server.
@@ -2869,6 +2881,8 @@ Settings:
     Review Deletions: Review deletions
     Unsupported Sync Data: Unsupported or invalid encrypted sync data
     Incorrect Privacy Passphrase: Incorrect privacy passphrase or corrupted sync data
+    Saved Privacy Key Rejected: This device's saved privacy key no longer unlocks the synced data. Enter your privacy passphrase.
+    Sign In Save Failed: Could not save the sign-in on this device. Try signing in again.
     Session Expired: Sync server session expired. Sign in again to resume syncing.
     Privacy Passphrase Too Short: The privacy passphrase must be at least 12 characters
     Privacy Passphrase Matches Password: The privacy passphrase must be different from the account password
@@ -3566,6 +3580,7 @@ Video:
     Pull up for precise seeking: Pull up for precise seeking
     Precise seeking, drag down to exit: Precise seeking · Drag down to exit
     Playing in Picture-in-Picture: Playing in Picture-in-Picture
+    Rotate to Landscape: Rotate to landscape
     Music Mode: Music Mode
     DLNA:
       Cast: Cast to a DLNA device
@@ -4294,6 +4309,7 @@ Tooltips:
     Upcoming Videos to Preload: Fetches and caches yt-dlp stream URLs for up to this many videos that can play next. The watch queue takes priority over playlists and recommendations.
     Concurrent Preloads: The maximum number of yt-dlp processes used to preload videos at once. Higher values use more CPU, memory, and network bandwidth.
     Ask Before Preloading Large Playlists: Asks for confirmation before preloading all videos of a playlist with more than {count} videos.
+    Rotate Wide Videos to Landscape in Fullscreen: With "Fullscreen button only", swiping up enters fullscreen in portrait. Tap the fullscreen button there to rotate to landscape.
     Ignore System Rotation Lock for Fullscreen: Use physical device rotation to enter and exit fullscreen even when Android's auto-rotate is off.
     Keep Status Bar Hidden in Fullscreen: Show the status bar only when you swipe from the screen edge, and hide it again after a moment. Tapping the player no longer shows it.
   External Player Settings:
@@ -4314,10 +4330,10 @@ Tooltips:
     Global Additional yt-dlp Arguments: Additional command line arguments passed to yt-dlp for every download, for example --cookies-from-browser firefox.
     Concurrent Downloads: The maximum number of yt-dlp jobs that may run at once.
     Bandwidth Limit: Caps the queue's combined transfer rate by dividing this limit between concurrent jobs. Enter 0 for no limit.
-    Remove Listened Episodes: Deletes the download of an RSS or podcast episode once it counts as watched, when you reach the watched threshold or mark it as watched. An episode that is playing is deleted once you leave it. Other downloads stay.
-    Remove Listened Episodes To Trash: Moves the download of an RSS or podcast episode to the trash once it counts as watched, when you reach the watched threshold or mark it as watched. An episode that is playing is moved once you leave it. Other downloads stay.
-    Remove Watched Videos: Deletes the download of a video, or of a track or stream from another site, once it counts as watched, when you reach the watched threshold or mark it as watched. A video that is playing is deleted once you leave it. Playlist downloads, parts of videos, and RSS episodes stay.
-    Remove Watched Videos To Trash: Moves the download of a video, or of a track or stream from another site, to the trash once it counts as watched, when you reach the watched threshold or mark it as watched. A video that is playing is moved once you leave it. Playlist downloads, parts of videos, and RSS episodes stay.
+    Remove Listened Episodes: Deletes the download of an RSS or podcast episode once your watch history counts it as watched because you listened far enough or marked it as watched. Watch history and how far you need to listen are set in the Privacy settings. If it is still playing, it is deleted when you leave its page. Other downloads are kept.
+    Remove Listened Episodes To Trash: Moves the download of an RSS or podcast episode to the trash once your watch history counts it as watched because you listened far enough or marked it as watched. Watch history and how far you need to listen are set in the Privacy settings. If it is still playing, it is moved when you leave its page. Other downloads are kept.
+    Remove Watched Videos: Deletes a video or audio download, including media from other sites, once your watch history counts it as watched because you watched far enough or marked it as watched. Watch history and how far you need to watch are set in the Privacy settings. If it is still playing, it is deleted when you leave its page. Playlist downloads, parts of videos, and RSS episodes are kept.
+    Remove Watched Videos To Trash: Moves a video or audio download, including media from other sites, to the trash once your watch history counts it as watched because you watched far enough or marked it as watched. Watch history and how far you need to watch are set in the Privacy settings. If it is still playing, it is moved when you leave its page. Playlist downloads, parts of videos, and RSS episodes are kept.
   External Software Settings:
     yt-dlp Source: OpenTubeX can either use the yt-dlp installed on your system or download
       and manage its own copy of yt-dlp, which is stored in the user data directory.
@@ -4349,8 +4365,7 @@ Tooltips:
     Show Watch Dates: Shows below watched videos in video lists when you last watched them.
     Minimum Views in Search Results: "Hides videos with fewer views from search results. Live streams, upcoming premieres, and videos without a view count stay visible."
     Blocked Items: "Hide removes videos, playlists and channels that match the lists below. Blur shows them blurred until you reveal them. Show ignores the lists."
-    Hide Channels: Enter a channel ID to hide all videos, playlists and the channel itself from appearing in search, trending, most popular and recommended.
-       The channel ID entered must be a complete match and is case sensitive.
+    Hide Channels: "Enter a YouTube channel ID or the address of a channel on another site to hide all its videos, playlists and the channel itself from search, trending, most popular, recommended, and the lists of other sites. Channel IDs must match completely and are case sensitive."
     Hide Subscriptions Live: 'This setting is overridden by the app-wide "{appWideSetting}" setting, in the "{subsection}" section of the "{settingsSection}"'
     Hide Videos, Playlists and Channels Containing Text: Enter a word, word fragment, or phrase (case insensitive) to hide all videos, playlists and channels whose original titles contain it throughout all of OpenTubeX, excluding only History, Your Playlists, and videos inside of playlists.
     Hide Videos on Watch: 'Hides watched videos from the Videos, Shorts, and Live tabs on the Subscription and Channel pages. This does not affect the Home tab on Channel pages'
@@ -4404,6 +4419,7 @@ Tooltips:
     Switch Tabs on Mouse Release: "Clicking a tab switches to it when you release the mouse button instead of when you press it, so dragging a tab to move it doesn't switch to it."
     Use Custom Title Bar: Replaces the system title bar with the tab bar, or with the top navigation when tabs are not at the top, to save vertical space. The window controls appear in the corner of that bar.
     TV Layout: Shows large rows of videos that a remote moves through, opens pages from a rail at the side, and plays videos on the whole screen. Android TV and Google TV start with it on.
+    TV Screen Margin: "Keeps the interface away from the edges of the screen, which many TVs cut off. Turn it off if your TV shows the whole picture."
     Use Grid Player Menu: Arranges the video player's settings menu as a grid of tiles instead of a list of rows.
     UI Density: Changes the spacing in lists, menus, the side bar, and Settings.
     Modal Backdrop: Sets how the app looks behind dialogs and menus. Blurring it can be slow on less powerful devices.

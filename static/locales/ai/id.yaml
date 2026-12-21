@@ -864,6 +864,7 @@ Settings:
     Engine Limit: Anda dapat menambahkan hingga {count} mesin pencari khusus.
   Theme Settings:
     TV Layout: Tata letak TV
+    TV Screen Margin: "Margin layar"
     Toggle Playback With Tab Icon: Putar dan jeda dengan ikon tab
     Switch Tabs on Mouse Release: "Beralih tab saat tombol mouse dilepas"
     Show New Tab Button Next to Tabs: Tampilkan Tombol Tab Baru di Samping Tab
@@ -976,6 +977,7 @@ Settings:
       Ayu Light: Ayu Light
       One Dark: One Dark
       Carbonfox: Carbonfox
+      Valyrian: Valyria
       Catppuccin Macchiato: Catppuccin Macchiato
       Tally Light: "Tally Terang"
       Tally Dark: "Tally Gelap"
@@ -1106,6 +1108,9 @@ Settings:
       Quality Limit on Metered Networks: "Batas Kualitas di Jaringan Terukur"
       No Limit: "Tanpa Batas"
       Tooltip: "Pada data seluler dan jaringan terukur lainnya, video dimulai dengan kualitas ini atau lebih rendah. Anda tetap dapat memilih kualitas yang lebih tinggi di pemutar."
+    Quality Limit While Roaming:
+      Quality Limit While Roaming: "Batas Kualitas saat Roaming"
+      Tooltip: "Saat roaming, video dimulai dengan kualitas ini atau lebih rendah. Jika jaringan juga terukur dan batas di jaringan terukur lebih rendah, batas itu yang berlaku. Anda tetap dapat memilih kualitas yang lebih tinggi di pemutar."
     Enable DLNA Casting: "Aktifkan transmisi DLNA"
     Skip Unavailable Playlist Videos: "Lewati video yang tidak tersedia dalam daftar putar"
     Show Up Next Prompt: "Tampilkan Berikutnya sebelum video berakhir"
@@ -1286,6 +1291,10 @@ Settings:
       Metered: "Di jaringan berkuota"
       Always: "Selalu"
       Custom: "Kustom"
+    Landscape Rotation Modes:
+      Always: 'Selalu'
+      Fullscreen Button: 'Hanya dengan tombol layar penuh'
+      Never: 'Tidak pernah'
   Channel Settings:
     Channel Settings: Pengaturan Saluran
     Channel Settings Description: Ingat pengaturan yang Anda pilih saat menonton untuk setiap saluran, lalu terapkan lagi saat Anda menonton video saluran tersebut berikutnya.
@@ -1359,7 +1368,7 @@ Settings:
       On Unmetered Networks: Di jaringan tidak terukur
       While Charging: Saat mengisi daya
     Remove Listened Episodes: Hapus unduhan episode setelah didengarkan
-    Remove Watched Videos: Hapus unduhan video setelah ditonton
+    Remove Watched Videos: Hapus unduhan setelah ditonton
   Thumbnail Saving:
     Thumbnail Saving: Thumbnail
     Enable: Aktifkan Penyimpanan Thumbnail
@@ -1809,6 +1818,11 @@ Settings:
     Import backup formats: "Format yang didukung: OpenTubeX (.zip), cadangan NewPipe (.zip)"
     Feeds Skipped: Podcast dan umpan lainnya dilewati. Untuk mengikutinya, aktifkan umpan RSS di Langganan › Umpan RSS, lalu impor file di sana.
   Sync Settings:
+    Saved Privacy Key Login Hint: "Perangkat ini masih menyimpan kunci privasi untuk akun ini, jadi Anda dapat mengosongkan frasa sandi privasi."
+    Pairing Unavailable: "Menyandingkan dengan perangkat lain memerlukan server sinkronisasi dengan alamat https:// yang mendukung penyandingan aman."
+    Saved Privacy Key Rejected: "Kunci privasi yang tersimpan di perangkat ini tidak lagi membuka data yang disinkronkan. Masukkan frasa sandi privasi Anda."
+    Sign In Save Failed: "Tidak dapat menyimpan info masuk di perangkat ini. Coba masuk lagi."
+    Move Sync Now to App Header: "Pindahkan Tombol Sinkronisasi ke Header Aplikasi"
     Unsupported Sync Data: 'Data sinkronisasi terenkripsi tidak didukung atau tidak valid'
     Incorrect Privacy Passphrase: 'Frasa sandi privasi salah atau data sinkronisasi rusak'
     Session Expired: 'Sesi server sinkronisasi telah berakhir. Masuk lagi untuk melanjutkan sinkronisasi.'
@@ -2121,6 +2135,7 @@ Settings:
       Font Size: "ukuran teks, teks lebih besar, teks lebih kecil, ukuran huruf"
       UI Scale: "zoom, perbesar, perkecil, ukuran, skala"
       TV Layout: "televisi, TV, remote, sofa"
+      TV Screen Margin: "overscan, tepi, bingkai, terpotong, celah"
     Parental Control Settings:
       Show Family Friendly Only: "anak, anak-anak, keluarga, kontrol orang tua, keamanan anak"
     General Settings:
@@ -2660,6 +2675,7 @@ Video:
       Note at {time}: Catatan pada {time}
       Note: Catatan
     Hide Video: Sembunyikan Video
+    Rotate to Landscape: 'Putar ke lanskap'
   Station: Stasiun
   Playlist:
     Unavailable videos are hidden: '{count} video yang tidak tersedia disembunyikan'
@@ -3078,15 +3094,16 @@ Tooltips:
     Double-Tap the Sides to Skip: "Ketuk dua kali sisi kanan video untuk maju cepat atau sisi kiri untuk mundur sesuai interval fast-forward / rewind. Setiap ketukan berikutnya di sisi yang sama melompat lagi."
     Double-Tap With Two Fingers to Skip Chapters: "Ketuk dua kali dengan dua jari di sisi kanan video untuk melompat ke bab berikutnya, atau di sisi kiri untuk kembali ke awal bab saat ini. Dalam 3 detik pertama sebuah bab, sisi kiri justru menuju bab sebelumnya, sehingga mengulanginya akan mundur melalui bab-bab satu per satu."
     Auto Select Dubs: Jika audio asli video menggunakan bahasa yang tidak Anda baca, sulih suaranya dalam bahasa yang Anda baca akan diputar, jika tersedia. Bahasa yang Anda baca adalah bahasa aplikasi, bahasa konten, dan bahasa yang ditambahkan di "Terjemahan". Anda tetap dapat memilih trek audio lain di pemutar.
+    Rotate Wide Videos to Landscape in Fullscreen: 'Dengan "Hanya dengan tombol layar penuh", menggeser ke atas membuka layar penuh dalam mode potret. Ketuk tombol layar penuh di sana untuk memutar ke lanskap.'
   Download Settings:
     Download Folder: Video disimpan ke folder ini. Biarkan kosong untuk menggunakan folder Unduhan sistem.
     Global Additional yt-dlp Arguments: Argumen baris perintah tambahan yang diteruskan ke yt-dlp untuk setiap unduhan, misalnya --cookies-from-browser firefox.
     Concurrent Downloads: Jumlah maksimum tugas yt-dlp yang dapat berjalan sekaligus.
     Bandwidth Limit: Membatasi total laju transfer antrean dengan membagi batas ini di antara tugas yang berjalan serentak. Masukkan 0 untuk tanpa batas.
-    Remove Listened Episodes: Menghapus unduhan episode RSS atau podcast setelah dianggap sudah ditonton, saat Anda mencapai ambang ditonton atau menandainya sebagai sudah ditonton. Episode yang sedang diputar dihapus setelah Anda meninggalkannya. Unduhan lain tetap ada.
-    Remove Listened Episodes To Trash: Memindahkan unduhan episode RSS atau podcast ke tempat sampah setelah dianggap sudah ditonton, saat Anda mencapai ambang ditonton atau menandainya sebagai sudah ditonton. Episode yang sedang diputar dipindahkan setelah Anda meninggalkannya. Unduhan lain tetap ada.
-    Remove Watched Videos: Menghapus unduhan video, atau trek atau siaran dari situs lain, setelah dianggap sudah ditonton, saat Anda mencapai ambang ditonton atau menandainya sebagai sudah ditonton. Video yang sedang diputar dihapus setelah Anda meninggalkannya. Unduhan daftar putar, bagian video, dan episode RSS tetap ada.
-    Remove Watched Videos To Trash: Memindahkan unduhan video, atau trek atau siaran dari situs lain, ke tempat sampah setelah dianggap sudah ditonton, saat Anda mencapai ambang ditonton atau menandainya sebagai sudah ditonton. Video yang sedang diputar dipindahkan setelah Anda meninggalkannya. Unduhan daftar putar, bagian video, dan episode RSS tetap ada.
+    Remove Listened Episodes: Menghapus unduhan episode RSS atau podcast setelah riwayat tontonan Anda menganggapnya sudah ditonton karena Anda sudah mendengarkannya cukup jauh atau menandainya sebagai sudah ditonton. Riwayat tontonan dan seberapa jauh Anda perlu mendengarkan diatur di pengaturan Privasi. Jika masih diputar, unduhan dihapus saat Anda meninggalkan halamannya. Unduhan lain tetap ada.
+    Remove Listened Episodes To Trash: Memindahkan unduhan episode RSS atau podcast ke tempat sampah setelah riwayat tontonan Anda menganggapnya sudah ditonton karena Anda sudah mendengarkannya cukup jauh atau menandainya sebagai sudah ditonton. Riwayat tontonan dan seberapa jauh Anda perlu mendengarkan diatur di pengaturan Privasi. Jika masih diputar, unduhan dipindahkan saat Anda meninggalkan halamannya. Unduhan lain tetap ada.
+    Remove Watched Videos: Menghapus unduhan video atau audio, termasuk media dari situs lain, setelah riwayat tontonan Anda menganggapnya sudah ditonton karena Anda sudah menontonnya cukup jauh atau menandainya sebagai sudah ditonton. Riwayat tontonan dan seberapa jauh Anda perlu menonton diatur di pengaturan Privasi. Jika masih diputar, unduhan dihapus saat Anda meninggalkan halamannya. Unduhan daftar putar, bagian video, dan episode RSS tetap ada.
+    Remove Watched Videos To Trash: Memindahkan unduhan video atau audio ke tempat sampah, termasuk media dari situs lain, setelah riwayat tontonan Anda menganggapnya sudah ditonton karena Anda sudah menontonnya cukup jauh atau menandainya sebagai sudah ditonton. Riwayat tontonan dan seberapa jauh Anda perlu menonton diatur di pengaturan Privasi. Jika masih diputar, unduhan dipindahkan saat Anda meninggalkan halamannya. Unduhan daftar putar, bagian video, dan episode RSS tetap ada.
   External Software Settings:
     yt-dlp Source: OpenTubeX dapat menggunakan yt-dlp yang terpasang di sistem atau mengunduh dan mengelola salinan yt-dlp sendiri yang disimpan di direktori data pengguna.
     yt-dlp Channel: Pilih kanal rilis yt-dlp yang akan diunduh dan dikelola OpenTubeX. Stabil disarankan untuk sebagian besar pengguna.
@@ -3146,6 +3163,7 @@ Tooltips:
     Notify About Inactive Channels: "Memberi tahu Anda saat kanal langganan dan umpan tidak menerbitkan apa pun selama itu. Halaman Kanal dapat mengurutkannya berdasarkan unggahan terakhir."
   Theme Settings:
     TV Layout: Menampilkan baris video besar yang dijelajahi dengan remote, membuka halaman dari bilah di samping, dan memutar video di seluruh layar. Android TV dan Google TV memulai dengan opsi ini aktif.
+    TV Screen Margin: "Menjauhkan antarmuka dari tepi layar, yang dipotong oleh banyak TV. Matikan jika TV Anda menampilkan seluruh gambar."
     Toggle Playback With Tab Icon: Mengklik ikon tab yang berisi video yang sedang diputar atau dijeda akan menjeda atau melanjutkannya tanpa beralih ke tab tersebut.
     Switch Tabs on Mouse Release: "Mengeklik tab akan beralih ke tab itu saat Anda melepas tombol mouse, bukan saat menekannya, sehingga menyeret tab untuk memindahkannya tidak beralih ke tab itu."
     Only Show Important Notifications: Menyembunyikan notifikasi dalam aplikasi yang hanya mengonfirmasi tindakan atau melaporkan status, termasuk yang menawarkan Urungkan. Kesalahan, peringatan, pengingat yang Anda atur, dan notifikasi yang meminta keputusan, seperti permintaan pembaruan, tetap muncul. Progres operasi latar belakang, seperti penyegaran langganan, ditampilkan di bilah progres global, bukan sebagai notifikasi. Notifikasi sistem tidak terpengaruh.

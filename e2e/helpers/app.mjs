@@ -466,9 +466,22 @@ export async function createUserDataDir(seed = {}) {
  * @param {(message: import('@playwright/test').ConsoleMessage) => void} [options.onConsole] receives every console message, from the connection on
  * @param {(phase: 'electronConnected'|'windowCreated'|'routeCommitted'|'interactive', page?: import('@playwright/test').Page, electronApp?: import('@playwright/test').ElectronApplication) => void|Promise<void>} [options.onPhase]
  * @param {(page: import('@playwright/test').Page) => void|Promise<void>} [options.onStartupFailure] runs before a window that never became ready is closed
+ * @param {boolean} [options.restoreUserDataOnRetry] puts userData back as it was before the launch when a
+ *   stalled startup is retried, for tests of one-time startup work such as migrations: the stalled
+ *   process may already have done that work, which leaves the retry nothing to do
+ * @param {string} [options.userDataSnapshot] internal copy of userData for restoreUserDataOnRetry
  * @param {number} [windowRetry] internal first-window retry count
  */
 export async function launchApp(userDataDir, extraArgs = [], options = {}, windowRetry = 0) {
+  if (options.restoreUserDataOnRetry && windowRetry === 0) {
+    const userDataSnapshot = await mkdtemp(path.join(tmpdir(), 'opentubex-e2e-snapshot-'))
+    try {
+      await cp(userDataDir, userDataSnapshot, { recursive: true, verbatimSymlinks: true })
+      return await launchApp(userDataDir, extraArgs, { ...options, restoreUserDataOnRetry: false, userDataSnapshot }, windowRetry)
+    } finally {
+      await rm(userDataSnapshot, { recursive: true, force: true })
+    }
+  }
   const appRoot = options.appRoot ?? repoRoot
   // Force X11 so the app renders on the xvfb display instead of escaping
   // to the user's real Wayland session.
@@ -577,6 +590,10 @@ export async function launchApp(userDataDir, extraArgs = [], options = {}, windo
     // that process before retrying; persistent failures still fail the test.
     if (error.name !== 'TimeoutError' || windowRetry === 2) throw error
     expect(startupErrors, 'Renderer errors during startup').toEqual([])
+    if (options.userDataSnapshot) {
+      await rm(userDataDir, { recursive: true, force: true })
+      await cp(options.userDataSnapshot, userDataDir, { recursive: true, verbatimSymlinks: true })
+    }
     return launchApp(userDataDir, extraArgs, options, windowRetry + 1)
   }
   // Slows the renderer down like a busy CI runner, to reproduce timing flakes
@@ -752,6 +769,20 @@ export function getViewport(page) {
 export async function waitForBottomSheet(page) {
   await page.locator('[data-bottom-sheet]').evaluate(sheet => Promise.all(sheet.getAnimations()
     .map(animation => animation.finished.catch(() => {}))))
+}
+
+/**
+ * Waits for a subscription popover's opening transition, which scales and moves
+ * it. Placing the popover above its toggle retargets that transition, which
+ * rejects `finished`, so this waits for Vue's enter classes and the running
+ * transitions to end. A click that retries while the popover moves aligns its
+ * target with `scrollIntoView`, which scrolls the page and moves the anchored
+ * popover only in the next frame, after the click aimed at it.
+ * @param {import('@playwright/test').Locator} dropdown
+ */
+export async function expectProfileDropdownSettled(dropdown) {
+  await expect.poll(() => dropdown.evaluate(element =>
+    !/\bprofile-dropdown-enter/.test(element.className) && element.getAnimations().length === 0)).toBe(true)
 }
 
 /**
@@ -1542,6 +1573,14 @@ export async function keepAppClasses(page, ...classNames) {
   }, classNames)
 }
 
+/** Waits until a window opened from its header button has finished morphing out of it. */
+async function expectSettingsWindowSettled(page) {
+  // The Android tests share this helper, so it can't use window.$store.
+  await expect.poll(() => page.evaluate(() => (
+    document.querySelector('#app').__vue_app__.config.globalProperties.$store.getters.getSettingsWindowMorphing
+  ))).toBe(false)
+}
+
 async function openQuickSettings(page) {
   await page.locator('.profileTrigger').click()
   const menu = page.locator('.quickSettingsMenu')
@@ -1565,11 +1604,14 @@ export async function goTo(page, route) {
       await page.getByRole('dialog', { name: 'Quick settings', exact: true }).getByRole('button', { name: 'Downloads', exact: true }).click()
     }
     await expect(page.getByRole('dialog', { name: 'Downloads', exact: true })).toBeVisible()
+    await expectSettingsWindowSettled(page)
     return
   }
 
   if (route === 'settings') {
-    const headerButton = page.locator('.topNav .settingsButton')
+    // The TV layout's rail replaces the header's Settings button.
+    const headerButton = page.locator('.topNav .settingsButton, .tvNavRail [data-settings-window-icon="settings"]')
+      .filter({ visible: true }).first()
     if (await headerButton.isVisible()) {
       await headerButton.click()
     } else {
@@ -1578,6 +1620,7 @@ export async function goTo(page, route) {
     }
     await expect(page.locator('.settingsWindow')).toBeVisible()
     await expect(page.locator('.quickSettingsMenu')).toBeHidden()
+    await expectSettingsWindowSettled(page)
     return
   }
 
@@ -1605,6 +1648,8 @@ export async function goTo(page, route) {
   // the link instead of clicking its hidden More button.
   if (await visibleLink().count() === 0 && await moreButton.isVisible()) {
     await moreButton.click()
+    // More opens a bottom sheet, whose links move while it slides in.
+    await waitForBottomSheet(page)
   }
   await visibleLink().click()
   await expect(page).toHaveURL(new RegExp(`#/${route}`))
@@ -1630,8 +1675,11 @@ export async function openPlaylistMenuItem(page, name) {
 /** Opens Settings and selects one category in the two-column modal layout. */
 export async function goToSettingsSection(page, section) {
   // A window still playing its leave animation is visible but about to be
-  // removed, so it must be reopened rather than reused.
-  if (!await page.locator('.settingsWindow:not(.settings-window-leave-active)').isVisible()) {
+  // removed, so it must be reopened rather than reused. Closing into the
+  // header button morphs it out with JavaScript hooks, without the leave class.
+  const reusable = await page.locator('.settingsWindow:not(.settings-window-leave-active)').isVisible() &&
+    await page.evaluate(() => document.querySelector('#app').__vue_app__.config.globalProperties.$store.getters.getSettingsWindowOpen)
+  if (!reusable) {
     await expect(page.locator('.settingsWindow')).toBeHidden()
     await goTo(page, 'settings')
   }

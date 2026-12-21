@@ -3,9 +3,13 @@
     :to="fullscreenTarget || 'body'"
     :disabled="fullscreenTarget === null"
   >
+    <!-- vue-sonner's default `auto` reads the root element's computed style on
+         every render. App sets the locale's direction on the body, so the root
+         element stays left-to-right, which is what `auto` resolved to. -->
     <Toaster
       class="toast-holder"
       :class="[`position-${toastPosition}`, tabBarToastClasses]"
+      dir="ltr"
       :position="SONNER_POSITION"
       :gap="TOAST_GAP"
       :visible-toasts="MAX_VISIBLE_TOASTS"
@@ -97,13 +101,21 @@ import FtToastItem from './FtToastItem.vue'
 import { useRootClass } from '../../helpers/rootClasses'
 import FtConnectionStatus from '../FtConnectionStatus/FtConnectionStatus.vue'
 import { connectionEvents, getConnectionState } from '../../helpers/networkRecovery'
+import { hidesConnectionStatus, ipBlockRecoveryRunEvents } from '../../helpers/ipBlockRecoveryRun'
 
 const connectionState = ref(getConnectionState())
 const connectionHolder = useTemplateRef('connectionHolder')
 const connectionHeight = ref(0)
 let connectionResizeObserver = null
-const updateConnectionState = event => { connectionState.value = event.detail }
+// The IP block recovery script may take the connection down on purpose.
+const connectionStatusHidden = ref(hidesConnectionStatus(connectionState.value))
+const updateConnectionState = event => {
+  connectionState.value = event.detail
+  connectionStatusHidden.value = hidesConnectionStatus(event.detail)
+}
 connectionEvents.addEventListener('change', updateConnectionState)
+const updateIpBlockRecoveryRunning = () => { connectionStatusHidden.value = hidesConnectionStatus(connectionState.value) }
+ipBlockRecoveryRunEvents.addEventListener('change', updateIpBlockRecoveryRunning)
 /** @type {import('vue').Ref<HTMLElement|null>} */
 const persistentHolder = useTemplateRef('persistentHolder')
 /** @type {ResizeObserver|null} */
@@ -183,7 +195,7 @@ const closeListeners = new Map()
 /** @type {import('vue').Ref<Element|null>} */
 const fullscreenTarget = ref(null)
 let removeFullscreenListener = null
-const showConnectionStatus = computed(() => connectionState.value !== 'online' &&
+const showConnectionStatus = computed(() => connectionState.value !== 'online' && !connectionStatusHidden.value &&
   !(fullscreenTarget.value && connectionState.value === 'offline'))
 // Pages reserve room for the status bar.
 useRootClass('appConnectionStatus', showConnectionStatus)
@@ -725,6 +737,7 @@ onBeforeUnmount(() => {
   connectionResizeObserver?.disconnect()
   document.body.style.removeProperty('--connection-status-height')
   connectionEvents.removeEventListener('change', updateConnectionState)
+  ipBlockRecoveryRunEvents.removeEventListener('change', updateIpBlockRecoveryRunning)
   frontToastResizeObserver?.disconnect()
   toastListObserver?.disconnect()
   messageIntervals.forEach(clearInterval)

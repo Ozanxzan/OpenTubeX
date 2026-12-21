@@ -864,6 +864,7 @@ Settings:
     Engine Limit: Voit lisätä enintään {count} mukautettua hakukonetta.
   Theme Settings:
     TV Layout: TV-asettelu
+    TV Screen Margin: "Näytön reunus"
     Toggle Playback With Tab Icon: Toista ja keskeytä välilehden kuvakkeella
     Switch Tabs on Mouse Release: "Vaihda välilehteä, kun hiiren painike vapautetaan"
     Show New Tab Button Next to Tabs: Näytä uuden välilehden painike välilehtien vieressä
@@ -976,6 +977,7 @@ Settings:
       Ayu Light: Ayu Light
       One Dark: One Dark
       Carbonfox: Carbonfox
+      Valyrian: Valyrialainen
       Catppuccin Macchiato: Catppuccin Macchiato
       Tally Light: "Tally Vaalea"
       Tally Dark: "Tally Tumma"
@@ -1106,6 +1108,9 @@ Settings:
       Quality Limit on Metered Networks: "Laaturaja rajoitetuissa verkoissa"
       No Limit: "Ei rajaa"
       Tooltip: "Mobiilidatassa ja muissa rajoitetuissa verkoissa videot alkavat tällä tai heikommalla laadulla. Voit silti valita soittimessa paremman laadun."
+    Quality Limit While Roaming:
+      Quality Limit While Roaming: "Laaturaja verkkovierailulla"
+      Tooltip: "Verkkovierailulla videot alkavat tällä tai heikommalla laadulla. Jos verkko on myös rajoitettu ja rajoitettujen verkkojen laaturaja on alempi, sitä käytetään. Voit silti valita soittimessa paremman laadun."
     Enable DLNA Casting: "Ota DLNA-suoratoisto käyttöön"
     Skip Unavailable Playlist Videos: "Ohita soittolistojen videot, joita ei voi toistaa"
     Show Up Next Prompt: "Näytä Seuraavaksi ennen videoiden loppua"
@@ -1286,6 +1291,10 @@ Settings:
       Metered: "Käytön mukaan laskutettavissa verkoissa"
       Always: "Aina"
       Custom: "Mukautettu"
+    Landscape Rotation Modes:
+      Always: 'Aina'
+      Fullscreen Button: 'Vain koko näytön painikkeella'
+      Never: 'Ei koskaan'
   Channel Settings:
     Channel Settings: Kanava-asetukset
     Channel Settings Description: Muista katselun aikana valitsemasi asetukset kanavakohtaisesti, jotta niitä käytetään uudelleen, kun katsot seuraavan kerran saman kanavan videota.
@@ -1359,7 +1368,7 @@ Settings:
       On Unmetered Networks: Rajoittamattomissa verkoissa
       While Charging: Latauksen aikana
     Remove Listened Episodes: Poista jaksojen lataukset kuuntelun jälkeen
-    Remove Watched Videos: Poista videoiden lataukset katselun jälkeen
+    Remove Watched Videos: Poista lataukset katselun jälkeen
   Thumbnail Saving:
     Thumbnail Saving: Pikkukuvat
     Enable: Ota pikkukuvien tallennus käyttöön
@@ -1810,6 +1819,11 @@ Settings:
     Import backup formats: "Tuetut muodot: OpenTubeX (.zip), NewPipe-varmuuskopio (.zip)"
     Feeds Skipped: Podcastit ja muut syötteet ohitettiin. Seuraa niitä ottamalla RSS-syötteet käyttöön kohdassa Tilaukset › RSS-syötteet ja tuomalla tiedosto siellä.
   Sync Settings:
+    Saved Privacy Key Login Hint: "Tällä laitteella on yhä tämän tilin yksityisyysavain, joten voit jättää yksityisyyden tunnuslauseen tyhjäksi."
+    Pairing Unavailable: "Laiteparin muodostaminen toisen laitteen kanssa vaatii https://-osoitteisen synkronointipalvelimen, joka tukee suojattua parinmuodostusta."
+    Saved Privacy Key Rejected: "Tämän laitteen tallennettu yksityisyysavain ei enää avaa synkronoituja tietoja. Anna yksityisyyden tunnuslauseesi."
+    Sign In Save Failed: "Kirjautumista ei voitu tallentaa tälle laitteelle. Yritä kirjautua uudelleen."
+    Move Sync Now to App Header: "Siirrä synkronointipainike sovelluksen yläpalkkiin"
     Unsupported Sync Data: 'Ei-tuettuja tai virheellisiä salattuja synkronointitietoja'
     Incorrect Privacy Passphrase: 'Väärä tietosuojan tunnuslause tai vioittuneet synkronointitiedot'
     Session Expired: 'Synkronointipalvelimen istunto on vanhentunut. Kirjaudu uudelleen sisään jatkaaksesi synkronointia.'
@@ -2123,6 +2137,7 @@ Settings:
       Font Size: "tekstin koko, isompi teksti, pienempi teksti, fontti"
       UI Scale: "zoomaus, koko, suurenna, pienennä"
       TV Layout: "televisio, telkkari, kaukosäädin, sohva"
+      TV Screen Margin: "overscan, reunat, reunus, rajattu, tyhjä tila"
     Parental Control Settings:
       Show Family Friendly Only: "lapset, perhe, lasten turvallisuus, lapsilukko"
     General Settings:
@@ -2656,6 +2671,7 @@ Video:
       Note at {time}: Muistiinpano kohdassa {time}
       Note: Muistiinpano
     Hide Video: Piilota video
+    Rotate to Landscape: 'Käännä vaakasuuntaan'
   Station: Asema
   External Media:
     Open Local Network Link: "Avataanko {url}? Tämä linkki osoittaa tähän tietokoneeseen tai lähiverkkoosi."
@@ -3071,15 +3087,16 @@ Tooltips:
     Double-Tap the Sides to Skip: "Kaksoisnapauta videon oikeaa reunaa kelataksesi eteenpäin tai vasenta reunaa kelataksesi taaksepäin pikakelauksen intervallin verran. Jokainen seuraava napautus samalla puolella kelaa uudelleen."
     Double-Tap With Two Fingers to Skip Chapters: "Kaksoisnapauta videon oikeaa reunaa kahdella sormella siirtyäksesi seuraavaan lukuun tai vasenta reunaa palataksesi nykyisen luvun alkuun. Luvun ensimmäisten 3 sekunnin aikana vasen reuna siirtää sen sijaan edelliseen lukuun, joten toistamalla siirryt lukuja taaksepäin yksi kerrallaan."
     Auto Select Dubs: Kun videon alkuperäinen ääni on kielellä, jota et osaa lukea, toistaa sen jälkiäänityksen kielellä, jota osaat, jos sellainen on. Osaat lukea sovelluksen kieltä, sisällön kieltä ja kieliä, jotka on lisätty kohdassa ”Kääntäminen”. Voit edelleen valita soittimessa toisen ääniraidan.
+    Rotate Wide Videos to Landscape in Fullscreen: 'Kun valintana on ”Vain koko näytön painikkeella”, ylöspäin pyyhkäisy avaa koko näytön pystysuunnassa. Käännä vaakasuuntaan napauttamalla siellä koko näytön painiketta.'
   Download Settings:
     Download Folder: Videot tallennetaan tähän kansioon. Jos kenttä jätetään tyhjäksi, käytetään järjestelmän Lataukset-kansiota.
     Global Additional yt-dlp Arguments: Kaikissa latauksissa yt-dlp:lle välitettävät komentorivin lisäargumentit, esimerkiksi --cookies-from-browser firefox.
     Concurrent Downloads: Samanaikaisesti suoritettavien yt-dlp-töiden enimmäismäärä.
     Bandwidth Limit: Rajoittaa jonon yhteenlaskettua siirtonopeutta jakamalla tämän rajan samanaikaisten töiden kesken. Arvo 0 poistaa rajoituksen.
-    Remove Listened Episodes: Poistaa RSS- tai podcast-jakson latauksen, kun se lasketaan katsotuksi eli kun saavutat katsotuksi merkitsemisen rajan tai merkitset sen katsotuksi. Toistossa oleva jakso poistetaan, kun poistut siitä. Muut lataukset säilyvät.
-    Remove Listened Episodes To Trash: Siirtää RSS- tai podcast-jakson latauksen roskakoriin, kun se lasketaan katsotuksi eli kun saavutat katsotuksi merkitsemisen rajan tai merkitset sen katsotuksi. Toistossa oleva jakso siirretään, kun poistut siitä. Muut lataukset säilyvät.
-    Remove Watched Videos: Poistaa videon tai toiselta sivustolta peräisin olevan kappaleen tai striimin latauksen, kun se lasketaan katsotuksi eli kun saavutat katsotuksi merkitsemisen rajan tai merkitset sen katsotuksi. Toistossa oleva video poistetaan, kun poistut siitä. Soittolistojen lataukset, videoiden osat ja RSS-jaksot säilyvät.
-    Remove Watched Videos To Trash: Siirtää videon tai toiselta sivustolta peräisin olevan kappaleen tai striimin latauksen roskakoriin, kun se lasketaan katsotuksi eli kun saavutat katsotuksi merkitsemisen rajan tai merkitset sen katsotuksi. Toistossa oleva video siirretään, kun poistut siitä. Soittolistojen lataukset, videoiden osat ja RSS-jaksot säilyvät.
+    Remove Listened Episodes: Poistaa RSS- tai podcast-jakson latauksen, kun katseluhistoria laskee sen katsotuksi, koska olet kuunnellut sitä tarpeeksi pitkälle tai merkinnyt sen katsotuksi. Katseluhistoria ja se, kuinka pitkälle sinun täytyy kuunnella, määritetään Yksityisyys-asetuksissa. Jos jakso on vielä toistossa, se poistetaan, kun poistut sen sivulta. Muut lataukset säilyvät.
+    Remove Listened Episodes To Trash: Siirtää RSS- tai podcast-jakson latauksen roskakoriin, kun katseluhistoria laskee sen katsotuksi, koska olet kuunnellut sitä tarpeeksi pitkälle tai merkinnyt sen katsotuksi. Katseluhistoria ja se, kuinka pitkälle sinun täytyy kuunnella, määritetään Yksityisyys-asetuksissa. Jos jakso on vielä toistossa, se siirretään, kun poistut sen sivulta. Muut lataukset säilyvät.
+    Remove Watched Videos: Poistaa video- tai äänilatauksen, myös muiden sivustojen median, kun katseluhistoria laskee sen katsotuksi, koska olet katsonut sitä tarpeeksi pitkälle tai merkinnyt sen katsotuksi. Katseluhistoria ja se, kuinka pitkälle sinun täytyy katsoa, määritetään Yksityisyys-asetuksissa. Jos se on vielä toistossa, se poistetaan, kun poistut sen sivulta. Soittolistojen lataukset, videoiden osat ja RSS-jaksot säilyvät.
+    Remove Watched Videos To Trash: Siirtää video- tai äänilatauksen roskakoriin, myös muiden sivustojen median, kun katseluhistoria laskee sen katsotuksi, koska olet katsonut sitä tarpeeksi pitkälle tai merkinnyt sen katsotuksi. Katseluhistoria ja se, kuinka pitkälle sinun täytyy katsoa, määritetään Yksityisyys-asetuksissa. Jos se on vielä toistossa, se siirretään, kun poistut sen sivulta. Soittolistojen lataukset, videoiden osat ja RSS-jaksot säilyvät.
   External Software Settings:
     yt-dlp Source: OpenTubeX voi käyttää järjestelmään asennettua yt-dlp:tä tai ladata ja ylläpitää omaa yt-dlp-kopiotaan, joka tallennetaan käyttäjätietokansioon.
     yt-dlp Channel: Valitse OpenTubeX:n lataaman ja ylläpitämän yt-dlp-julkaisun kanava. Stable sopii useimmille käyttäjille.
@@ -3139,6 +3156,7 @@ Tooltips:
     Notify About Inactive Channels: "Ilmoittaa, kun tilatut kanavat ja syötteet eivät julkaise mitään näin pitkään aikaan. Kanavat-sivun voi lajitella viimeisimmän latauksen mukaan."
   Theme Settings:
     TV Layout: Näyttää suuria videorivejä, joissa liikutaan kaukosäätimellä, avaa sivuja reunan palkista ja toistaa videot koko näytöllä. Android TV ja Google TV aloittavat se päällä.
+    TV Screen Margin: "Pitää käyttöliittymän erossa näytön reunoista, jotka monet televisiot rajaavat pois. Poista tämä käytöstä, jos televisiosi näyttää koko kuvan."
     Toggle Playback With Tab Icon: Toistuvan tai keskeytetyn videon sisältävän välilehden kuvakkeen napsauttaminen keskeyttää tai jatkaa videota vaihtamatta kyseiseen välilehteen.
     Switch Tabs on Mouse Release: "Välilehden napsauttaminen vaihtaa siihen, kun vapautat hiiren painikkeen eikä silloin, kun painat sitä, joten välilehden vetäminen sen siirtämiseksi ei vaihda siihen."
     Only Show Important Notifications: Piilottaa sovelluksen sisäiset ilmoitukset, jotka vain vahvistavat toiminnon tai kertovat tilasta, mukaan lukien ilmoitukset, joissa on Kumoa-vaihtoehto. Virheet, varoitukset, asettamasi muistutukset ja päätöstä vaativat ilmoitukset, kuten päivityskehotteet, näytetään edelleen. Taustatoimintojen edistyminen, kuten tilausten päivitys, näytetään ilmoituksen sijaan yleisessä edistymispalkissa. Järjestelmäilmoituksiin tämä ei vaikuta.

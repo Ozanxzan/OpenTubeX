@@ -1029,6 +1029,7 @@ Settings:
     Engine Limit: Podeu afegir fins a {count} motors de cerca personalitzats.
   Theme Settings:
     TV Layout: Disseny per a TV
+    TV Screen Margin: "Marge de la pantalla"
     Toggle Playback With Tab Icon: Reprodueix i posa en pausa amb la icona de la pestanya
     Switch Tabs on Mouse Release: "Canvia de pestanya en deixar anar el botó del ratolí"
     Show New Tab Button Next to Tabs: Mostra el botó de pestanya nova al costat de les pestanyes
@@ -1127,6 +1128,7 @@ Settings:
       Ayu Light: Ayu Light
       One Dark: One Dark
       Carbonfox: Carbonfox
+      Valyrian: Valyrià
       Catppuccin Macchiato: Catppuccin Macchiato
       Tally Light: "Tally Clar"
       Tally Dark: "Tally Fosc"
@@ -1352,6 +1354,9 @@ Settings:
       Quality Limit on Metered Networks: "Qualitat màxima en xarxes amb límit de dades"
       No Limit: "Sense límit"
       Tooltip: "Amb dades mòbils i altres xarxes amb límit de dades, els vídeos comencen amb aquesta qualitat o una d'inferior. Podeu triar igualment una qualitat més alta al reproductor."
+    Quality Limit While Roaming:
+      Quality Limit While Roaming: "Qualitat màxima en itinerància"
+      Tooltip: "En itinerància, els vídeos comencen amb aquesta qualitat o una d'inferior. Si la xarxa també té límit de dades i el límit per a xarxes amb límit de dades és més baix, s'aplica aquest. Podeu triar igualment una qualitat més alta al reproductor."
     Enable DLNA Casting: "Activa la transmissió DLNA"
     Skip Unavailable Playlist Videos: "Omet els vídeos no disponibles de les llistes de reproducció"
     Show Up Next Prompt: "Mostra A continuació abans que acabin els vídeos"
@@ -1559,6 +1564,10 @@ Settings:
       Metered: "En xarxes amb dades limitades"
       Always: "Sempre"
       Custom: "Personalitzat"
+    Landscape Rotation Modes:
+      Always: 'Sempre'
+      Fullscreen Button: 'Només amb el botó de pantalla completa'
+      Never: 'Mai'
   Channel Settings:
     Channel Settings: Configuració dels canals
     Channel Settings Description: Recorda per separat la configuració que trieu mentre mireu cada canal, per tornar-la a aplicar la propera vegada que mireu un dels seus vídeos.
@@ -1637,7 +1646,7 @@ Settings:
       On Unmetered Networks: En xarxes sense límit de dades
       While Charging: Mentre es carrega
     Remove Listened Episodes: Elimina les baixades d'episodis després d'escoltar-los
-    Remove Watched Videos: Elimina les baixades de vídeos després de mirar-los
+    Remove Watched Videos: Elimina les baixades després de mirar-les
   Thumbnail Saving:
     Thumbnail Saving: Miniatures
     Enable: Activa el desament de miniatures
@@ -2158,6 +2167,11 @@ Settings:
     Import backup formats: "Formats admesos: OpenTubeX (.zip), còpia de seguretat de NewPipe (.zip)"
     Feeds Skipped: "S'han omès els pòdcasts i altres canals. Per seguir-los, activa els canals RSS a Subscripcions › Canals RSS i importa-hi el fitxer."
   Sync Settings:
+    Saved Privacy Key Login Hint: "Aquest dispositiu encara té la clau de privadesa d'aquest compte, així que podeu deixar buida la frase de pas de privadesa."
+    Pairing Unavailable: "Per vincular amb un altre dispositiu cal un servidor de sincronització amb una adreça https:// que admeti la vinculació segura."
+    Saved Privacy Key Rejected: "La clau de privadesa desada en aquest dispositiu ja no desbloqueja les dades sincronitzades. Introduïu la frase de pas de privadesa."
+    Sign In Save Failed: "No s'ha pogut desar l'inici de sessió en aquest dispositiu. Torneu a iniciar la sessió."
+    Move Sync Now to App Header: "Mou el botó de sincronització a la capçalera de l'aplicació"
     Unsupported Sync Data: 'Dades de sincronització xifrades no compatibles o no vàlides'
     Incorrect Privacy Passphrase: 'Frase de contrasenya de privadesa incorrecta o dades de sincronització malmeses'
     Session Expired: 'La sessió del servidor de sincronització ha caducat. Torneu a iniciar la sessió per reprendre la sincronització.'
@@ -2509,6 +2523,7 @@ Settings:
       Font Size: "mida del text, text més gran, text més petit, lletra"
       UI Scale: "zoom, mida, més gran, més petit, ampliar"
       TV Layout: "televisió, tele, comandament a distància, sofà"
+      TV Screen Margin: "overscan, vores, marge, retallat, espai buit"
     Parental Control Settings:
       Show Family Friendly Only: "nens, infants, família, seguretat infantil, control parental"
     General Settings:
@@ -3168,6 +3183,7 @@ Video:
       Note at {time}: Nota a {time}
       Note: Nota
     Hide Video: Amaga el vídeo
+    Rotate to Landscape: 'Gira a horitzontal'
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'Temps restant de l''anunci previ: {remindingTimeSeconds}s'
     'Remaining SABR backoff time: {remindingTimeSeconds}s': 'Temps d''espera de SABR restant: {remindingTimeSeconds}s'
@@ -3640,6 +3656,7 @@ Tooltips:
     Double-Tap the Sides to Skip: "Feu un toc doble al costat dret del vídeo per avançar o al costat esquerre per retrocedir, segons l'interval d'avançament / retrocés ràpid. Cada toc addicional al mateix costat torna a saltar."
     Double-Tap With Two Fingers to Skip Chapters: "Feu doble toc amb dos dits al costat dret del vídeo per saltar al capítol següent, o al costat esquerre per tornar a l'inici del capítol actual. Durant els primers 3 segons d'un capítol, el costat esquerre us porta en canvi al capítol anterior, de manera que, si ho repetiu, aneu retrocedint pels capítols."
     Auto Select Dubs: Quan l'àudio original d'un vídeo és en una llengua que no llegiu, se'n reprodueix el doblatge en una llengua que llegiu, si n'hi ha. Llegiu la llengua de l'aplicació, l'idioma del contingut i les llengües afegides a «Traducció». Igualment podeu triar una altra pista d'àudio al reproductor.
+    Rotate Wide Videos to Landscape in Fullscreen: 'Amb «Només amb el botó de pantalla completa», lliscar cap amunt obre la pantalla completa en vertical. Toqueu-hi el botó de pantalla completa per girar a horitzontal.'
   External Player Settings:
     External Player: En triar un reproductor extern, es mostrarà a la miniatura una icona per obrir-hi el vídeo o, si s'admet, la llista de reproducció. La configuració d'Invidious no afecta els reproductors externs.
     Custom External Player Executable: De manera predeterminada, l'OpenTubeX suposa que el reproductor extern triat es pot trobar mitjançant la variable d'entorn PATH. Si cal, podeu definir aquí un camí personalitzat.
@@ -3652,10 +3669,10 @@ Tooltips:
     Global Additional yt-dlp Arguments: Arguments addicionals de la línia d'ordres que es passen a yt-dlp per a cada baixada, per exemple --cookies-from-browser firefox.
     Concurrent Downloads: Nombre màxim de tasques de yt-dlp que es poden executar alhora.
     Bandwidth Limit: Limita la velocitat de transferència combinada de la cua dividint aquest límit entre les tasques simultànies. Introduïu 0 per no limitar-la.
-    Remove Listened Episodes: Suprimeix la baixada d'un episodi RSS o de pòdcast quan compta com a vist, en arribar al llindar de visualització o en marcar-lo com a vist. Un episodi que s'està reproduint se suprimeix quan en surts. Les altres baixades es mantenen.
-    Remove Listened Episodes To Trash: Mou a la paperera la baixada d'un episodi RSS o de pòdcast quan compta com a vist, en arribar al llindar de visualització o en marcar-lo com a vist. Un episodi que s'està reproduint es mou quan en surts. Les altres baixades es mantenen.
-    Remove Watched Videos: Suprimeix la baixada d'un vídeo, o d'una pista o una emissió d'un altre lloc, quan compta com a vist, en arribar al llindar de visualització o en marcar-lo com a vist. Un vídeo que s'està reproduint se suprimeix quan en surts. Les baixades de llistes de reproducció, les parts de vídeos i els episodis RSS es mantenen.
-    Remove Watched Videos To Trash: Mou a la paperera la baixada d'un vídeo, o d'una pista o una emissió d'un altre lloc, quan compta com a vist, en arribar al llindar de visualització o en marcar-lo com a vist. Un vídeo que s'està reproduint es mou quan en surts. Les baixades de llistes de reproducció, les parts de vídeos i els episodis RSS es mantenen.
+    Remove Listened Episodes: Suprimeix la baixada d'un episodi RSS o de pòdcast quan l'historial el compta com a vist perquè n'has escoltat prou o l'has marcat com a vist. L'historial i quant cal escoltar s'estableixen a la configuració de Privacitat. Si encara s'està reproduint, se suprimeix quan surts de la seva pàgina. Les altres baixades es mantenen.
+    Remove Listened Episodes To Trash: Mou a la paperera la baixada d'un episodi RSS o de pòdcast quan l'historial el compta com a vist perquè n'has escoltat prou o l'has marcat com a vist. L'historial i quant cal escoltar s'estableixen a la configuració de Privacitat. Si encara s'està reproduint, es mou quan surts de la seva pàgina. Les altres baixades es mantenen.
+    Remove Watched Videos: Suprimeix una baixada de vídeo o d'àudio, inclòs el contingut d'altres llocs, quan l'historial la compta com a vista perquè n'has vist prou o l'has marcada com a vista. L'historial i quant cal veure s'estableixen a la configuració de Privacitat. Si encara s'està reproduint, se suprimeix quan surts de la seva pàgina. Les baixades de llistes de reproducció, les parts de vídeos i els episodis RSS es mantenen.
+    Remove Watched Videos To Trash: Mou a la paperera una baixada de vídeo o d'àudio, inclòs el contingut d'altres llocs, quan l'historial la compta com a vista perquè n'has vist prou o l'has marcada com a vista. L'historial i quant cal veure s'estableixen a la configuració de Privacitat. Si encara s'està reproduint, es mou quan surts de la seva pàgina. Les baixades de llistes de reproducció, les parts de vídeos i els episodis RSS es mantenen.
   External Software Settings:
     yt-dlp Source: L'OpenTubeX pot utilitzar el yt-dlp instal·lat al sistema o baixar i gestionar-ne una còpia pròpia, que es desa al directori de dades de l'usuari.
     yt-dlp Channel: Seleccioneu quin canal de versions de yt-dlp baixa i gestiona l'OpenTubeX. Es recomana Estable per a la majoria d'usuaris.
@@ -3681,7 +3698,7 @@ Tooltips:
     Bedtime Reminder: "Posa en pausa el vídeo i us recorda que deixeu de mirar vídeos entre l'hora d'inici i la de final."
     Shorten View Counts: "Mostra en format abreujat els recomptes que YouTube ja ha arrodonit, com 14 k en lloc de 14.000. Els recomptes exactes es mostren sencers."
     Blocked Items: Amaga elimina els vídeos, les llistes de reproducció i els canals que coincideixen amb les llistes de sota. Difumina els mostra difuminats fins que els revelis. Mostra ignora les llistes.
-    Hide Channels: Introduïu un ID de canal per ocultar tots els seus vídeos i llistes de reproducció, així com el canal mateix, de la cerca, les tendències, els més populars i les recomanacions. L'ID introduït ha de coincidir completament i distingeix entre majúscules i minúscules.
+    Hide Channels: "Introduïu un ID de canal de YouTube o l'adreça d'un canal d'un altre lloc per ocultar tots els seus vídeos i llistes de reproducció, així com el canal mateix, de la cerca, les tendències, els més populars, les recomanacions i les llistes d'altres llocs. Els ID de canal han de coincidir completament i distingeixen entre majúscules i minúscules."
     Hide Subscriptions Live: L'opció general "{appWideSetting}", de la secció "{subsection}" de "{settingsSection}", substitueix aquesta opció
     Hide Videos, Playlists and Channels Containing Text: Introduïu una paraula, un fragment de paraula o una frase, sense distinció entre majúscules i minúscules, per ocultar a tot l'OpenTubeX els vídeos, les llistes de reproducció i els canals que la continguin al títol original. Només s'exclouen Historial, Les vostres llistes de reproducció i els vídeos dins de llistes.
     Hide Videos on Watch: Oculta els vídeos vistos de les pestanyes Vídeos, Vídeos curts i En directe de les pàgines de subscripcions i canals. No afecta la pestanya Inici de les pàgines dels canals
@@ -3720,6 +3737,7 @@ Tooltips:
     Notify About Inactive Channels: "T'avisa quan els canals subscrits i els canals RSS no publiquen res durant tant de temps. La pàgina Canals els pot ordenar per última pujada."
   Theme Settings:
     TV Layout: Mostra fileres grans de vídeos per les quals us moveu amb el comandament, obre pàgines des d'una barra lateral i reprodueix els vídeos a tota la pantalla. Android TV i Google TV comencen amb aquesta opció activada.
+    TV Screen Margin: "Manté la interfície lluny de les vores de la pantalla, que molts televisors retallen. Desactiva-ho si el teu televisor mostra la imatge sencera."
     Toggle Playback With Tab Icon: En fer clic a la icona d’una pestanya amb un vídeo en reproducció o en pausa, es posa en pausa o es reprèn sense canviar a aquesta pestanya.
     Switch Tabs on Mouse Release: "En fer clic en una pestanya, s'hi canvia quan deixeu anar el botó del ratolí en lloc de quan el premeu, de manera que arrossegar una pestanya per moure-la no hi canvia."
     Only Show Important Notifications: Amaga les notificacions de l'aplicació que només confirmen una acció o informen d'un estat, incloses les que ofereixen Desfés. Els errors, els avisos, els recordatoris que heu configurat i les notificacions que demanen una decisió, com ara les sol·licituds d'actualització, continuen apareixent. El progrés de les operacions en segon pla, com ara l'actualització de les subscripcions, es mostra a la barra de progrés global en lloc d'una notificació. Les notificacions del sistema no es veuen afectades.

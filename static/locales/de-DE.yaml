@@ -1082,6 +1082,7 @@ Settings:
       Everforest Light Hard: Everforest-Hell (harter Kontrast)
       Everforest Light Medium: Everforest-Hell (normaler Kontrast)
       Everforest Light Low: Everforest-Hell (geringer Kontrast)
+      Valyrian: Valyrisch
       Catppuccin Latte: Catppuccin-Latte
       Custom: Benutzerdefiniert
     Main Color Theme:
@@ -1192,7 +1193,6 @@ Settings:
     Thumbnail Size: Vorschaubildgröße
     Playlist Thumbnail Size: Wiedergabelisten-Vorschaubildgröße
     Disable Smooth Scrolling: Gleichmäßiges Scrollen deaktivieren
-    Expand Side Bar by Default: Seitenleiste standardmäßig erweitern
     Hide Side Bar Labels: Seitenleisten-Beschriftungen ausblenden
     UI Density:
       UI Density: "Abstände"
@@ -1224,6 +1224,7 @@ Settings:
     Show New Tab Button Next to Tabs: Schaltfläche „Neuer Tab“ neben den Tabs anzeigen
     Use Custom Title Bar: Eigene Titelleiste verwenden
     TV Layout: TV-Layout
+    TV Screen Margin: "Bildschirmrand"
     Tab Width: Tab-Breite
     Vertical Tab Height: Vertikale Tab-Höhe
     Tab Layout:
@@ -1491,6 +1492,9 @@ Settings:
       Quality Limit on Metered Networks: Qualitätsgrenze in getakteten Netzwerken
       No Limit: Keine Begrenzung
       Tooltip: Im Mobilfunknetz und in anderen getakteten Netzwerken starten Videos höchstens in dieser Qualität. Im Player kannst du weiterhin eine höhere Qualität wählen.
+    Quality Limit While Roaming:
+      Quality Limit While Roaming: "Qualitätsgrenze beim Roaming"
+      Tooltip: "Beim Roaming starten Videos höchstens in dieser Qualität. Ist das Netzwerk zusätzlich getaktet und die Grenze für getaktete Netzwerke niedriger, gilt diese. Im Player kannst du weiterhin eine höhere Qualität wählen."
     Buffering:
       Buffering: Pufferung
       Description: Lege fest, wie viel vom Video der Player im Voraus lädt und geladen hält.
@@ -1546,6 +1550,10 @@ Settings:
       Mode: Screenshot-Modus
     Enter Fullscreen on Display Rotate: Beim Drehen des Bildschirms ins Querformat zum Vollbild wechseln
     Rotate Wide Videos to Landscape in Fullscreen: Breite Videos im Vollbild ins Querformat drehen
+    Landscape Rotation Modes:
+      Always: Immer
+      Fullscreen Button: Nur mit Vollbild-Schaltfläche
+      Never: Nie
     Swipe Up or Down to Enter or Exit Fullscreen: Zum Öffnen oder Schließen des Vollbilds nach oben oder unten wischen
     Continue Playback When Screen Is Locked: Wiedergabe bei gesperrtem Bildschirm fortsetzen
     Switch to Audio in Background: Im Hintergrund zu Audioformaten wechseln
@@ -2224,7 +2232,7 @@ Settings:
     Concurrent Downloads: Parallele Downloads
     Bandwidth Limit: Bandbreitenlimit (KiB/s)
     Remove Listened Episodes: Folgen-Downloads nach dem Anhören entfernen
-    Remove Watched Videos: Video-Downloads nach dem Ansehen entfernen
+    Remove Watched Videos: Downloads nach dem Ansehen entfernen
     Templates Hint: Benutzerdefinierte Download-Vorlagen können im Download-Dialog erstellt und verwaltet werden, der sich unterhalb des Video-Players befindet.
     External Software Hint: yt-dlp und FFmpeg werden in den Einstellungen für externe Software konfiguriert.
     Enable Downloads: Downloads aktivieren
@@ -2492,6 +2500,7 @@ Settings:
     Revoke Session Partial Failure: "Die synchronisierten Tab-Sammlungen wurden gelöscht, aber der Zugriffsentzug konnte nicht bestätigt werden. Versuche erneut, den Zugriff zu entziehen."
     Tab Sync Revocation Pending: "Die Tab-Synchronisierung ist pausiert, solange der Zugriffsentzug für diese Anmeldung aussteht. Versuche erneut, den Zugriff in den Sync-Einstellungen zu entziehen."
     Sync Automatically: "Automatisch synchronisieren"
+    Move Sync Now to App Header: "Synchronisierungsschaltfläche in die App-Kopfzeile verschieben"
     Activity: "Kontoaktivität"
     No Activity: "Keine kürzlichen Aktivitäten"
     Clear Activity: "Auf diesem Gerät leeren"
@@ -2518,6 +2527,7 @@ Settings:
       Verwende eine andere Passphrase als dein Kontopasswort. Sie verlässt dieses Gerät nie und wird auf jedem Gerät
       benötigt. Bei Verlust können verschlüsselte Synchronisierungsdaten nicht wiederhergestellt werden.
     Privacy Passphrase Login Hint: Gib zum Anmelden deine Wiederherstellungsphrase oder eigene Passphrase ein. Sie verlässt dieses Gerät nie.
+    Saved Privacy Key Login Hint: Dieses Gerät hat den Datenschutzschlüssel für dieses Konto noch, du kannst die Datenschutz-Passphrase also leer lassen.
     Register Recovery Phrase Hint: >-
       Bei der Registrierung wird eine Wiederherstellungsphrase erstellt, die deine Synchronisierungsdaten verschlüsselt. Sichere sie,
       um dich auf Geräten anzumelden, die du nicht koppeln kannst.
@@ -2591,6 +2601,7 @@ Settings:
     Scan Again: Erneut scannen
     Camera Unavailable: OpenTubeX konnte nicht auf eine Kamera zugreifen. Prüfe die Kameraberechtigung oder gib den Kopplungscode manuell ein.
     Pairing Unsupported: Dieser Sync-Server unterstützt keine sichere Gerätekopplung.
+    Pairing Unavailable: Zum Koppeln mit einem anderen Gerät brauchst du einen Sync-Server mit einer https://-Adresse, der sichere Gerätekopplung unterstützt.
     Pairing Failed: Die Gerätekopplung ist fehlgeschlagen. Versuche es mit einem neuen Code erneut.
     Pairing Request Changed: Die Kopplungsanfrage wurde geändert, ist abgelaufen oder wurde bereits verwendet. Erstelle einen neuen Code.
     Pairing Server Mismatch: Dieser Code gehört zu einem anderen Sync-Server.
@@ -2693,6 +2704,8 @@ Settings:
     Review Deletions: Löschungen prüfen
     Unsupported Sync Data: Nicht unterstützte oder ungültige verschlüsselte Synchronisierungsdaten
     Incorrect Privacy Passphrase: Falsche Datenschutz-Passphrase oder beschädigte Synchronisierungsdaten
+    Saved Privacy Key Rejected: Der gespeicherte Datenschutzschlüssel dieses Geräts entsperrt die synchronisierten Daten nicht mehr. Gib deine Datenschutz-Passphrase ein.
+    Sign In Save Failed: Die Anmeldung konnte auf diesem Gerät nicht gespeichert werden. Versuche erneut, dich anzumelden.
     Session Expired: Die Sitzung beim Synchronisierungsserver ist abgelaufen. Melde dich erneut an, um weiter zu synchronisieren.
     Privacy Passphrase Too Short: Die Datenschutz-Passphrase muss mindestens 12 Zeichen lang sein
     Privacy Passphrase Matches Password: Die Datenschutz-Passphrase muss sich vom Kontopasswort unterscheiden
@@ -2728,6 +2741,7 @@ Settings:
       Font Size: "textgröße, schrift größer, schrift kleiner"
       UI Scale: "zoom, größe, größer, kleiner"
       TV Layout: "fernseher, fernbedienung, sofa"
+      TV Screen Margin: "overscan, ränder, rahmen, abgeschnitten, lücke, sicherer bereich"
     Parental Control Settings:
       Show Family Friendly Only: "kinder, kindersicherung, familie, jugendschutz"
     General Settings:
@@ -3087,6 +3101,7 @@ Video:
     Pull up for precise seeking: Zum genauen Spulen nach oben ziehen
     Precise seeking, drag down to exit: Genaues Spulen · Zum Beenden nach unten ziehen
     Playing in Picture-in-Picture: Wird im Bild-im-Bild-Modus wiedergegeben
+    Rotate to Landscape: Ins Querformat drehen
     Music Mode: Musikmodus
     DLNA:
       Cast: Auf ein DLNA-Gerät übertragen
@@ -3908,6 +3923,7 @@ Tooltips:
     Upcoming Videos to Preload: Ruft die yt-dlp-Stream-URLs von bis zu so vielen Videos ab, die als Nächstes abgespielt werden können, und speichert sie zwischen. Die Warteschlange hat Vorrang vor Playlists und Empfehlungen.
     Concurrent Preloads: Die maximale Anzahl von yt-dlp-Prozessen, die gleichzeitig Videos vorladen. Höhere Werte benötigen mehr Prozessorleistung, Arbeitsspeicher und Netzwerkbandbreite.
     Ask Before Preloading Large Playlists: Fragt nach einer Bestätigung, bevor alle Videos einer Playlist mit mehr als {count} Videos vorgeladen werden.
+    Rotate Wide Videos to Landscape in Fullscreen: Mit „Nur mit Vollbild-Schaltfläche“ öffnet Wischen nach oben das Vollbild im Hochformat. Tippe dort auf die Vollbild-Schaltfläche, um ins Querformat zu drehen.
     Ignore System Rotation Lock for Fullscreen: Durch Drehen des Geräts zum Vollbild wechseln und es verlassen, auch wenn die automatische Drehung in Android ausgeschaltet ist.
     Keep Status Bar Hidden in Fullscreen: Die Statusleiste nur beim Wischen vom Bildschirmrand einblenden und nach kurzer Zeit wieder ausblenden. Tippen auf den Player blendet sie nicht mehr ein.
   External Player Settings:
@@ -3922,10 +3938,10 @@ Tooltips:
     Global Additional yt-dlp Arguments: Zusätzliche Befehlszeilenargumente, die bei jedem Download an yt-dlp übergeben werden, zum Beispiel --cookies-from-browser firefox.
     Concurrent Downloads: Die maximale Anzahl von yt-dlp-Downloads, die gleichzeitig ausgeführt werden dürfen.
     Bandwidth Limit: Begrenzt die gesamte Übertragungsrate der Warteschlange, indem das Limit auf parallele Downloads verteilt wird. Gib 0 für kein Limit ein.
-    Remove Listened Episodes: Löscht den Download einer Folge eines RSS-Feeds oder Podcasts, sobald sie als angesehen gilt, weil du die Schwelle dafür erreichst oder sie als angesehen markierst. Eine Folge, die gerade läuft, wird gelöscht, sobald du sie verlässt. Andere Downloads bleiben erhalten.
-    Remove Listened Episodes To Trash: Verschiebt den Download einer Folge eines RSS-Feeds oder Podcasts in den Papierkorb, sobald sie als angesehen gilt, weil du die Schwelle dafür erreichst oder sie als angesehen markierst. Eine Folge, die gerade läuft, wird verschoben, sobald du sie verlässt. Andere Downloads bleiben erhalten.
-    Remove Watched Videos: Löscht den Download eines Videos, auch eines Titels oder Streams einer anderen Website, sobald es als angesehen gilt, weil du die Schwelle dafür erreichst oder es als angesehen markierst. Ein Video, das gerade läuft, wird gelöscht, sobald du es verlässt. Playlist-Downloads, Teile von Videos und RSS-Folgen bleiben erhalten.
-    Remove Watched Videos To Trash: Verschiebt den Download eines Videos, auch eines Titels oder Streams einer anderen Website, in den Papierkorb, sobald es als angesehen gilt, weil du die Schwelle dafür erreichst oder es als angesehen markierst. Ein Video, das gerade läuft, wird verschoben, sobald du es verlässt. Playlist-Downloads, Teile von Videos und RSS-Folgen bleiben erhalten.
+    Remove Listened Episodes: Löscht den Download einer Folge eines RSS-Feeds oder Podcasts, sobald dein Wiedergabeverlauf sie als angesehen zählt, weil du weit genug zugehört oder sie als angesehen markiert hast. Den Wiedergabeverlauf und wie weit du zuhören musst, legst du in den Datenschutzeinstellungen fest. Läuft sie noch, wird sie gelöscht, sobald du ihre Seite verlässt. Andere Downloads bleiben erhalten.
+    Remove Listened Episodes To Trash: Verschiebt den Download einer Folge eines RSS-Feeds oder Podcasts in den Papierkorb, sobald dein Wiedergabeverlauf sie als angesehen zählt, weil du weit genug zugehört oder sie als angesehen markiert hast. Den Wiedergabeverlauf und wie weit du zuhören musst, legst du in den Datenschutzeinstellungen fest. Läuft sie noch, wird sie verschoben, sobald du ihre Seite verlässt. Andere Downloads bleiben erhalten.
+    Remove Watched Videos: Löscht einen Video- oder Audio-Download, auch von anderen Websites, sobald dein Wiedergabeverlauf ihn als angesehen zählt, weil du weit genug geschaut oder ihn als angesehen markiert hast. Den Wiedergabeverlauf und wie weit du schauen musst, legst du in den Datenschutzeinstellungen fest. Läuft er noch, wird er gelöscht, sobald du seine Seite verlässt. Playlist-Downloads, Teile von Videos und RSS-Folgen bleiben erhalten.
+    Remove Watched Videos To Trash: Verschiebt einen Video- oder Audio-Download, auch von anderen Websites, in den Papierkorb, sobald dein Wiedergabeverlauf ihn als angesehen zählt, weil du weit genug geschaut oder ihn als angesehen markiert hast. Den Wiedergabeverlauf und wie weit du schauen musst, legst du in den Datenschutzeinstellungen fest. Läuft er noch, wird er verschoben, sobald du seine Seite verlässt. Playlist-Downloads, Teile von Videos und RSS-Folgen bleiben erhalten.
   External Software Settings:
     yt-dlp Source: OpenTubeX kann entweder das auf deinem System installierte yt-dlp verwenden oder eine eigene Kopie von yt-dlp herunterladen und verwalten, die im Benutzerdatenverzeichnis gespeichert wird.
     yt-dlp Channel: Wähle aus, welchen yt-dlp-Veröffentlichungskanal OpenTubeX herunterlädt und verwaltet. Für die meisten Benutzer wird „Stable“ empfohlen.
@@ -3951,7 +3967,7 @@ Tooltips:
     Take a Break Reminder: "Pausiert das Video nach dieser Wiedergabedauer. Eine Pause von 10 Minuten oder länger setzt die Zählung zurück."
     Bedtime Reminder: "Pausiert das Video und erinnert dich zwischen Beginn und Ende daran, mit dem Ansehen aufzuhören."
     Blocked Items: "Ausblenden entfernt Videos, Playlists und Kanäle, auf die die Listen unten zutreffen. Unscharf darstellen zeigt sie verschwommen, bis du sie aufdeckst. Anzeigen ignoriert die Listen."
-    Hide Channels: Gib eine Kanal-ID ein, um zu verhindern, dass alle Videos, Playlists und der Kanal selbst in der Suche, den Trends, den beliebtesten und den empfohlenen Videos angezeigt werden. Die eingegebene Kanal-ID muss vollständig übereinstimmen, und es wird zwischen Groß- und Kleinschreibung unterschieden.
+    Hide Channels: "Gib eine YouTube-Kanal-ID oder die Adresse eines Kanals auf einer anderen Website ein, um alle seine Videos, Playlists und den Kanal selbst in der Suche, den Trends, den beliebtesten und den empfohlenen Videos sowie in den Listen anderer Websites auszublenden. Kanal-IDs müssen vollständig übereinstimmen, und es wird zwischen Groß- und Kleinschreibung unterschieden."
     Hide Subscriptions Live: Diese Einstellung wird durch die App-weite Einstellung „{appWideSetting}“ im Abschnitt „{subsection}“ der „{settingsSection}“ außer Kraft gesetzt
     Hide Videos, Playlists and Channels Containing Text: Gib ein Wort, einen Teil eines Wortes oder einen Satz ein (Groß-/Kleinschreibung wird ignoriert), um alle Videos und Playlists, welche es in ihren Originaltiteln enthalten, auf ganz OpenTubeX auszublenden. Dein Verlauf, deine eigenen Playlists und Videos innerhalb Playlists sind davon nicht betroffen.
     Hide Videos on Watch: Blendet bereits angesehene Videos aus den Tabs „Videos“, „Shorts“ und „Live“ der Abo- und Kanalseiten aus. Beeinflusst nicht den „Home“-Tab der Kanalseiten
@@ -3993,6 +4009,7 @@ Tooltips:
     Switch Tabs on Mouse Release: "Ein Klick auf einen Tab wechselt erst beim Loslassen der Maustaste statt schon beim Drücken zu ihm, sodass das Verschieben eines Tabs nicht zu ihm wechselt."
     Use Custom Title Bar: Ersetzt die Titelleiste des Systems durch die Tableiste oder, wenn die Tabs nicht oben sind, durch die obere Navigation, um vertikalen Platz zu sparen. Die Fenstersteuerung erscheint in der Ecke dieser Leiste.
     TV Layout: Zeigt große Videoreihen, durch die man sich mit der Fernbedienung bewegt, öffnet Seiten über eine Leiste am Rand und spielt Videos auf dem ganzen Bildschirm ab. Android TV und Google TV starten damit.
+    TV Screen Margin: "Hält die Oberfläche von den Rändern des Bildschirms fern, die viele Fernseher abschneiden. Schalte das aus, wenn dein Fernseher das ganze Bild zeigt."
     Use Grid Player Menu: Ordnet das Einstellungsmenü des Videoplayers als Kachelraster statt als Liste an.
     UI Density: Ändert die Abstände in Listen, Menüs, der Seitenleiste und den Einstellungen.
     Modal Backdrop: Legt fest, wie die App hinter Dialogen und Menüs aussieht. Das Weichzeichnen kann auf leistungsschwächeren Geräten langsam sein.

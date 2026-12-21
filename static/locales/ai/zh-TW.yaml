@@ -864,6 +864,7 @@ Settings:
     Engine Limit: 最多可新增 {count} 個自訂搜尋引擎。
   Theme Settings:
     TV Layout: 電視版面配置
+    TV Screen Margin: "螢幕邊界"
     Toggle Playback With Tab Icon: 使用分頁圖示播放與暫停
     Switch Tabs on Mouse Release: "放開滑鼠按鍵時切換分頁"
     Show New Tab Button Next to Tabs: 在分頁旁顯示新分頁按鈕
@@ -976,6 +977,7 @@ Settings:
       Ayu Light: Ayu Light
       One Dark: One Dark
       Carbonfox: Carbonfox
+      Valyrian: 瓦雷利亞
       Catppuccin Macchiato: Catppuccin Macchiato
       Tally Light: "Tally 淺色"
       Tally Dark: "Tally 深色"
@@ -1106,6 +1108,9 @@ Settings:
       Quality Limit on Metered Networks: "計量付費網路的畫質上限"
       No Limit: "無上限"
       Tooltip: "使用行動數據和其他計量付費網路時，影片會以此畫質或更低的畫質開始播放。您仍可在播放器中選擇更高的畫質。"
+    Quality Limit While Roaming:
+      Quality Limit While Roaming: "漫遊時的畫質上限"
+      Tooltip: "漫遊時，影片會以此畫質或更低的畫質開始播放。如果網路同時為計量付費網路，且計量付費網路的上限較低，則採用該上限。您仍可在播放器中選擇更高的畫質。"
     Enable DLNA Casting: "啟用 DLNA 投放"
     Skip Unavailable Playlist Videos: "略過播放清單中無法播放的影片"
     Show Up Next Prompt: "在影片結束前顯示下一部"
@@ -1286,6 +1291,10 @@ Settings:
       Metered: "在計量付費網路上"
       Always: "一律"
       Custom: "自訂"
+    Landscape Rotation Modes:
+      Always: '一律'
+      Fullscreen Button: '僅限全螢幕按鈕'
+      Never: '永不'
   Channel Settings:
     Channel Settings: 頻道設定
     Channel Settings Description: 為各頻道分別記住觀看時選擇的設定，下次觀看該頻道的影片時便會再次套用。
@@ -1359,7 +1368,7 @@ Settings:
       On Unmetered Networks: 非計量付費網路
       While Charging: 充電時
     Remove Listened Episodes: 收聽後移除單集下載
-    Remove Watched Videos: 觀看後移除影片下載
+    Remove Watched Videos: 觀看後移除下載
   Thumbnail Saving:
     Thumbnail Saving: 縮圖
     Enable: 啟用縮圖儲存
@@ -1808,6 +1817,11 @@ Settings:
     Import backup formats: 支援的格式：OpenTubeX (.zip)、NewPipe 備份 (.zip)
     Feeds Skipped: 已略過 Podcast 和其他摘要。如要追蹤它們，請在「訂閱 › RSS 摘要」中開啟 RSS 摘要，然後在該處匯入此檔案。
   Sync Settings:
+    Saved Privacy Key Login Hint: "此裝置仍保有該帳號的隱私金鑰，因此隱私密語可以留空。"
+    Pairing Unavailable: "與其他裝置配對需要使用 https:// 位址且支援安全配對的同步伺服器。"
+    Saved Privacy Key Rejected: "此裝置上儲存的隱私金鑰已無法解鎖同步資料。請輸入您的隱私密語。"
+    Sign In Save Failed: "無法在此裝置上儲存登入資訊。請重新登入。"
+    Move Sync Now to App Header: "將同步按鈕移至應用程式標頭"
     Unsupported Sync Data: '不支援或無效的加密同步資料'
     Incorrect Privacy Passphrase: '隱私通關密語不正確或同步資料已損毀'
     Session Expired: '同步伺服器工作階段已過期。請重新登入以繼續同步。'
@@ -2120,6 +2134,7 @@ Settings:
       Font Size: "文字大小, 字級, 放大文字, 縮小文字"
       UI Scale: "縮放, 大小, 放大, 縮小"
       TV Layout: "電視, 遙控器, 沙發"
+      TV Screen Margin: "過掃描, 邊緣, 邊框, 被裁切, 空白"
     Parental Control Settings:
       Show Family Friendly Only: "兒童, 小孩, 家庭, 兒童安全, 家長監護"
     General Settings:
@@ -2651,6 +2666,7 @@ Video:
       Note at {time}: '{time} 的筆記'
       Note: 筆記
     Hide Video: 隱藏影片
+    Rotate to Landscape: '旋轉為橫向'
   External Media:
     Open Local Network Link: "要開啟 {url} 嗎？此連結指向這台電腦或你的區域網路。"
     Dislikes: "倒讚"
@@ -3065,15 +3081,16 @@ Tooltips:
     Double-Tap the Sides to Skip: "在影片右側輕觸兩下可快轉，在左側輕觸兩下可倒帶，跳轉距離為快轉／倒帶間隔。在同一側繼續輕觸會再次跳轉。"
     Double-Tap With Two Fingers to Skip Chapters: "用雙指輕觸影片右側兩下可跳到下一個章節，輕觸左側兩下可回到目前章節的開頭。在章節開始後的3秒內，左側會改為跳到上一個章節，因此重複操作即可逐章倒退。"
     Auto Select Dubs: 當影片的原始音訊使用您看不懂的語言時，若有配音，會播放您看得懂的語言的配音。您看得懂的語言包括應用程式語言、內容語言，以及在「翻譯」中加入的語言。您仍可在播放器中選擇其他音訊軌。
+    Rotate Wide Videos to Landscape in Fullscreen: '選擇「僅限全螢幕按鈕」時，向上滑動會以直向進入全螢幕。在該處輕觸全螢幕按鈕即可旋轉為橫向。'
   Download Settings:
     Download Folder: 影片會儲存至此資料夾。留白可使用系統的「下載」資料夾。
     Global Additional yt-dlp Arguments: 每次下載時傳遞給 yt-dlp 的額外命令列引數，例如 --cookies-from-browser firefox。
     Concurrent Downloads: 可同時執行的 yt-dlp 工作數量上限。
     Bandwidth Limit: 將此上限分配給同時執行的工作，以限制佇列的總傳輸速率。輸入 0 表示不設限。
-    Remove Listened Episodes: 當 RSS 或 Podcast 單集算作已觀看時（達到已觀看門檻或將其標示為已觀看），刪除其下載。正在播放的單集會在你離開後刪除。其他下載會保留。
-    Remove Listened Episodes To Trash: 當 RSS 或 Podcast 單集算作已觀看時（達到已觀看門檻或將其標示為已觀看），將其下載移到垃圾桶。正在播放的單集會在你離開後移動。其他下載會保留。
-    Remove Watched Videos: 當影片或來自其他網站的曲目或串流算作已觀看時（達到已觀看門檻或將其標示為已觀看），刪除其下載。正在播放的影片會在你離開後刪除。播放清單下載、影片片段和 RSS 單集會保留。
-    Remove Watched Videos To Trash: 當影片或來自其他網站的曲目或串流算作已觀看時（達到已觀看門檻或將其標示為已觀看），將其下載移到垃圾桶。正在播放的影片會在你離開後移動。播放清單下載、影片片段和 RSS 單集會保留。
+    Remove Listened Episodes: 當觀看紀錄因你收聽得足夠多或將其標示為已觀看而把 RSS 或 Podcast 單集計為已觀看後，刪除其下載。觀看紀錄以及需要收聽多少可在隱私設定中設定。如果仍在播放，會在你離開其頁面時刪除。其他下載會保留。
+    Remove Listened Episodes To Trash: 當觀看紀錄因你收聽得足夠多或將其標示為已觀看而把 RSS 或 Podcast 單集計為已觀看後，將其下載移到垃圾桶。觀看紀錄以及需要收聽多少可在隱私設定中設定。如果仍在播放，會在你離開其頁面時移動。其他下載會保留。
+    Remove Watched Videos: 當觀看紀錄因你觀看得足夠多或將其標示為已觀看而把影片或音訊下載（包括來自其他網站的媒體）計為已觀看後，刪除該下載。觀看紀錄以及需要觀看多少可在隱私設定中設定。如果仍在播放，會在你離開其頁面時刪除。播放清單下載、影片片段和 RSS 單集會保留。
+    Remove Watched Videos To Trash: 當觀看紀錄因你觀看得足夠多或將其標示為已觀看而把影片或音訊下載（包括來自其他網站的媒體）計為已觀看後，將該下載移到垃圾桶。觀看紀錄以及需要觀看多少可在隱私設定中設定。如果仍在播放，會在你離開其頁面時移動。播放清單下載、影片片段和 RSS 單集會保留。
   External Software Settings:
     yt-dlp Source: OpenTubeX 可使用系統中安裝的 yt-dlp，也可下載並管理自己的 yt-dlp 副本。該副本會儲存在使用者資料目錄中。
     yt-dlp Channel: 選擇 OpenTubeX 要下載及管理的 yt-dlp 發行頻道。建議大多數使用者選用 Stable。
@@ -3133,6 +3150,7 @@ Tooltips:
     Notify About Inactive Channels: "當已訂閱的頻道和摘要這麼長時間沒有發布任何內容時發出通知。頻道頁面可依最後上傳排序。"
   Theme Settings:
     TV Layout: 顯示可用遙控器瀏覽的大型影片列，從側邊欄開啟頁面，並以全螢幕播放影片。Android TV 和 Google TV 預設開啟。
+    TV Screen Margin: "讓介面遠離許多電視會裁掉的螢幕邊緣。如果你的電視能顯示完整畫面，請將其關閉。"
     Toggle Playback With Tab Icon: 點選正在播放或已暫停影片的分頁圖示，即可暫停或繼續播放，無需切換至該分頁。
     Switch Tabs on Mouse Release: "點擊分頁時，會在放開滑鼠按鍵而非按下時切換到該分頁，因此拖曳分頁來移動它不會切換到該分頁。"
     Only Show Important Notifications: 隱藏僅用於確認操作或回報狀態的應用程式內通知，包括提供復原的通知。錯誤、警告、你設定的提醒，以及需要你做出決定的通知（例如更新提示）仍會顯示。背景作業（例如重新整理訂閱）的進度會顯示在全域進度列中，而不是通知中。系統通知不受影響。

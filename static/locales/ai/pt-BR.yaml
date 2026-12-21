@@ -817,6 +817,7 @@ Settings:
     Engine Limit: Pode adicionar até {count} motores de pesquisa personalizados.
   Theme Settings:
     TV Layout: Layout para TV
+    TV Screen Margin: "Margem da tela"
     Toggle Playback With Tab Icon: Reproduzir e pausar com o ícone da aba
     Switch Tabs on Mouse Release: "Trocar de aba ao soltar o botão do mouse"
     Show New Tab Button Next to Tabs: Mostrar o botão de nova aba ao lado das abas
@@ -1059,6 +1060,9 @@ Settings:
       Quality Limit on Metered Networks: "Qualidade máxima em redes limitadas"
       No Limit: "Sem limite"
       Tooltip: "Em dados móveis e outras redes limitadas, os vídeos começam nesta qualidade ou inferior. Ainda é possível escolher uma qualidade mais alta no player."
+    Quality Limit While Roaming:
+      Quality Limit While Roaming: "Qualidade máxima em roaming"
+      Tooltip: "Em roaming, os vídeos começam nesta qualidade ou inferior. Se a rede também for limitada e o limite das redes limitadas for menor, ele é aplicado. Ainda é possível escolher uma qualidade mais alta no player."
     Enable DLNA Casting: "Ativar a transmissão DLNA"
     Skip Unavailable Playlist Videos: "Pular vídeos indisponíveis nas playlists"
     Show Up Next Prompt: "Mostrar o próximo antes de os vídeos terminarem"
@@ -1239,6 +1243,10 @@ Settings:
       Metered: "Em redes limitadas"
       Always: "Sempre"
       Custom: "Personalizado"
+    Landscape Rotation Modes:
+      Always: 'Sempre'
+      Fullscreen Button: 'Apenas com o botão de tela cheia'
+      Never: 'Nunca'
   Channel Settings:
     Channel Settings: Configurações dos canais
     Channel Settings Description: Memorizar individualmente para cada canal as configurações escolhidas durante a visualização, para que sejam aplicadas quando voltar a ver um dos seus vídeos.
@@ -1312,7 +1320,7 @@ Settings:
       On Unmetered Networks: Em redes não limitadas
       While Charging: Durante o carregamento
     Remove Listened Episodes: Remover downloads de episódios depois de ouvir
-    Remove Watched Videos: Remover downloads de vídeos depois de assistir
+    Remove Watched Videos: Remover downloads depois de assistir
   Thumbnail Saving:
     Thumbnail Saving: Miniaturas
     Enable: Habilitar salvamento de miniaturas
@@ -1761,6 +1769,11 @@ Settings:
     Import backup formats: "Formatos suportados: OpenTubeX (.zip), backup do NewPipe (.zip)"
     Feeds Skipped: Os podcasts e outros feeds foram ignorados. Para segui-los, ative os feeds RSS em Inscrições › Feeds RSS e depois importe o arquivo lá.
   Sync Settings:
+    Saved Privacy Key Login Hint: "Este dispositivo ainda tem a chave de privacidade desta conta, então você pode deixar a frase secreta de privacidade em branco."
+    Pairing Unavailable: "Parear com outro dispositivo requer um servidor de sincronização com um endereço https:// que ofereça suporte a pareamento seguro."
+    Saved Privacy Key Rejected: "A chave de privacidade salva neste dispositivo não desbloqueia mais os dados sincronizados. Digite sua frase secreta de privacidade."
+    Sign In Save Failed: "Não foi possível salvar o login neste dispositivo. Tente entrar novamente."
+    Move Sync Now to App Header: "Mover o botão de sincronização para o cabeçalho do aplicativo"
     Unsupported Sync Data: 'Dados de sincronização criptografados não compatíveis ou inválidos'
     Incorrect Privacy Passphrase: 'Frase secreta de privacidade incorreta ou dados de sincronização corrompidos'
     Session Expired: 'A sessão do servidor de sincronização expirou. Entre novamente para retomar a sincronização.'
@@ -2073,6 +2086,7 @@ Settings:
       Font Size: "tamanho do texto, texto maior, texto menor, letra"
       UI Scale: "zoom, tamanho, maior, menor, ampliar"
       TV Layout: "televisão, TV, controle remoto, sofá"
+      TV Screen Margin: "overscan, bordas, margem, cortado, espaço vazio"
     Parental Control Settings:
       Show Family Friendly Only: "crianças, infantil, família, controle dos pais, segurança infantil"
     General Settings:
@@ -2602,6 +2616,7 @@ Video:
       Note at {time}: Nota em {time}
       Note: Nota
     Hide Video: Ocultar vídeo
+    Rotate to Landscape: 'Girar para paisagem'
   External Media:
     Open Local Network Link: "Abrir {url}? Este link aponta para este computador ou para sua rede local."
     Dislikes: "Desgosto | Desgostos | Desgostos"
@@ -3016,15 +3031,16 @@ Tooltips:
     Double-Tap the Sides to Skip: "Toque duas vezes no lado direito do vídeo para avançar ou no lado esquerdo para retroceder pelo intervalo para avançar/retroceder rapidamente. Cada toque adicional no mesmo lado pula novamente."
     Double-Tap With Two Fingers to Skip Chapters: "Toque duas vezes com dois dedos no lado direito do vídeo para pular para o próximo capítulo, ou no lado esquerdo para voltar ao início do capítulo atual. Nos primeiros 3 segundos de um capítulo, o lado esquerdo vai, em vez disso, para o capítulo anterior, então repetir o gesto volta pelos capítulos um a um."
     Auto Select Dubs: Quando o áudio original de um vídeo está em um idioma que você não consegue ler, reproduz a dublagem em um idioma que você consegue ler, se houver. Você consegue ler o idioma do aplicativo, o idioma do conteúdo e os idiomas adicionados em "Tradução". Você ainda pode escolher outra faixa de áudio no player.
+    Rotate Wide Videos to Landscape in Fullscreen: 'Com "Apenas com o botão de tela cheia", deslizar para cima abre a tela cheia no modo retrato. Toque no botão de tela cheia ali para girar para paisagem.'
   Download Settings:
     Download Folder: Os vídeos são salvos nesta pasta. Deixe em branco para usar a pasta Downloads do sistema.
     Global Additional yt-dlp Arguments: Argumentos adicionais da linha de comandos passados ao yt-dlp em cada download, por exemplo --cookies-from-browser firefox.
     Concurrent Downloads: O número máximo de tarefas do yt-dlp que podem ser executadas em simultâneo.
     Bandwidth Limit: Limita a velocidade de download combinada da fila ao dividir este limite pelas tarefas simultâneas. Insira 0 para não aplicar qualquer limite.
-    Remove Listened Episodes: Exclui o download de um episódio RSS ou de podcast quando ele conta como assistido, ao atingir o limite de visualização ou ao marcá-lo como assistido. Um episódio em reprodução é excluído quando você sai dele. Os outros downloads continuam.
-    Remove Listened Episodes To Trash: Move para a lixeira o download de um episódio RSS ou de podcast quando ele conta como assistido, ao atingir o limite de visualização ou ao marcá-lo como assistido. Um episódio em reprodução é movido quando você sai dele. Os outros downloads continuam.
-    Remove Watched Videos: Exclui o download de um vídeo, ou de uma faixa ou transmissão de outro site, quando ele conta como assistido, ao atingir o limite de visualização ou ao marcá-lo como assistido. Um vídeo em reprodução é excluído quando você sai dele. Os downloads de playlists, as partes de vídeos e os episódios RSS continuam.
-    Remove Watched Videos To Trash: Move para a lixeira o download de um vídeo, ou de uma faixa ou transmissão de outro site, quando ele conta como assistido, ao atingir o limite de visualização ou ao marcá-lo como assistido. Um vídeo em reprodução é movido quando você sai dele. Os downloads de playlists, as partes de vídeos e os episódios RSS continuam.
+    Remove Listened Episodes: Exclui o download de um episódio RSS ou de podcast quando o histórico de reprodução o considera assistido, porque você o ouviu o suficiente ou o marcou como assistido. O histórico de reprodução e quanto é preciso ouvir são definidos nas configurações de privacidade. Se ainda estiver em reprodução, ele é excluído quando você sai da página dele. Os outros downloads são mantidos.
+    Remove Listened Episodes To Trash: Move para a lixeira o download de um episódio RSS ou de podcast quando o histórico de reprodução o considera assistido, porque você o ouviu o suficiente ou o marcou como assistido. O histórico de reprodução e quanto é preciso ouvir são definidos nas configurações de privacidade. Se ainda estiver em reprodução, ele é movido quando você sai da página dele. Os outros downloads são mantidos.
+    Remove Watched Videos: Exclui um download de vídeo ou áudio, incluindo mídia de outros sites, quando o histórico de reprodução o considera assistido, porque você o assistiu o suficiente ou o marcou como assistido. O histórico de reprodução e quanto é preciso assistir são definidos nas configurações de privacidade. Se ainda estiver em reprodução, ele é excluído quando você sai da página dele. Os downloads de playlists, as partes de vídeos e os episódios RSS são mantidos.
+    Remove Watched Videos To Trash: Move para a lixeira um download de vídeo ou áudio, incluindo mídia de outros sites, quando o histórico de reprodução o considera assistido, porque você o assistiu o suficiente ou o marcou como assistido. O histórico de reprodução e quanto é preciso assistir são definidos nas configurações de privacidade. Se ainda estiver em reprodução, ele é movido quando você sai da página dele. Os downloads de playlists, as partes de vídeos e os episódios RSS são mantidos.
   External Software Settings:
     yt-dlp Source: O OpenTubeX pode usar o yt-dlp instalado no sistema ou baixar e gerenciar uma cópia própria, salva no pasta de dados do usuário.
     yt-dlp Channel: Selecione o canal de lançamento do yt-dlp que o OpenTubeX descarrega e gere. O canal Stable é recomendado para a maioria dos usuários.
@@ -3084,6 +3100,7 @@ Tooltips:
     Notify About Inactive Channels: "Avisa você quando canais inscritos e feeds não publicam nada por esse tempo. A página Canais pode ordená-los por último envio."
   Theme Settings:
     TV Layout: Mostra fileiras grandes de vídeos que você percorre com o controle remoto, abre páginas a partir de uma barra lateral e reproduz os vídeos na tela inteira. Android TV e Google TV começam com esta opção ativada.
+    TV Screen Margin: "Mantém a interface longe das bordas da tela, que muitas TVs cortam. Desative se a sua TV mostra a imagem inteira."
     Toggle Playback With Tab Icon: Clicar no ícone de uma aba com um vídeo em reprodução ou pausado pausa ou retoma o vídeo sem mudar para essa aba.
     Switch Tabs on Mouse Release: "Clicar em uma aba muda para ela quando você solta o botão do mouse, e não quando o pressiona, então arrastar uma aba para movê-la não muda para ela."
     Only Show Important Notifications: Oculta as notificações do app que apenas confirmam uma ação ou informam um status, incluindo as que oferecem Desfazer. Erros, avisos, lembretes que você configurou e notificações que pedem uma decisão, como as solicitações de atualização, continuam aparecendo. O progresso das operações em segundo plano, como a atualização das inscrições, é mostrado na barra de progresso global em vez de em uma notificação. As notificações do sistema não são afetadas.

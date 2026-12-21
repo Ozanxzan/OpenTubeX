@@ -839,6 +839,7 @@ Settings:
     Engine Limit: You can add up to {count} custom search engines.
   Theme Settings:
     TV Layout: TV layout
+    TV Screen Margin: "Screen margin"
     Toggle Playback With Tab Icon: "Play and pause with the tab icon"
     Switch Tabs on Mouse Release: "Switch tabs when the mouse button is released"
     Show New Tab Button Next to Tabs: "Show new tab button next to tabs"
@@ -945,6 +946,7 @@ Settings:
       Ayu Light: Ayu Light
       One Dark: One Dark
       Carbonfox: Carbonfox
+      Valyrian: Valyrian
       Catppuccin Macchiato: Catppuccin Macchiato
       Tally Light: "Tally Light"
       Tally Dark: "Tally Dark"
@@ -1074,6 +1076,9 @@ Settings:
       Quality Limit on Metered Networks: "Quality limit on metered networks"
       No Limit: "No limit"
       Tooltip: "On mobile data and other metered networks, videos start at this quality or lower. You can still choose a higher quality in the player."
+    Quality Limit While Roaming:
+      Quality Limit While Roaming: "Quality limit while roaming"
+      Tooltip: "While roaming, videos start at this quality or lower. If the network is also metered and the limit on metered networks is lower, that one applies. You can still choose a higher quality in the player."
     Enable DLNA Casting: "Enable DLNA casting"
     Skip Unavailable Playlist Videos: "Skip unavailable playlist videos"
     Show Up Next Prompt: "Show Up Next before videos end"
@@ -1243,6 +1248,10 @@ Settings:
       Cast To: "Cast to"
       Hide Video Description: Blacks out the video while it keeps playing
     Auto Select Dubs: "Dub videos in languages you don't read"
+    Landscape Rotation Modes:
+      Always: 'Always'
+      Fullscreen Button: 'Fullscreen button only'
+      Never: 'Never'
   Channel Settings:
     Channel Settings: "Channel settings"
     Channel Settings Description: Remember the settings you pick while watching for each channel individually, so they are applied again the next time you watch one of its videos.
@@ -1316,7 +1325,7 @@ Settings:
       On Unmetered Networks: On unmetered networks
       While Charging: While charging
     Remove Listened Episodes: Remove episode downloads after listening
-    Remove Watched Videos: Remove video downloads after watching
+    Remove Watched Videos: Remove downloads after watching
   Thumbnail Saving:
     Thumbnail Saving: Thumbnails
     Enable: Enable thumbnail saving
@@ -1745,6 +1754,11 @@ Settings:
     Import backup formats: "Supported formats: OpenTubeX (.zip), NewPipe backup (.zip)"
     Feeds Skipped: Podcasts and other feeds were skipped. To follow them, turn on RSS feeds under Subscriptions › RSS feeds, then import the file there.
   Sync Settings:
+    Saved Privacy Key Login Hint: "This device still has the privacy key for this account, so you can leave the privacy passphrase empty."
+    Pairing Unavailable: "Pairing with another device needs a sync server with an https:// address that supports secure pairing."
+    Saved Privacy Key Rejected: "This device's saved privacy key no longer unlocks the synced data. Enter your privacy passphrase."
+    Sign In Save Failed: "Could not save the sign-in on this device. Try signing in again."
+    Move Sync Now to App Header: "Move sync button to app header"
     Unsupported Sync Data: 'Unsupported or invalid encrypted sync data'
     Incorrect Privacy Passphrase: 'Incorrect privacy passphrase or corrupted sync data'
     Session Expired: 'Sync server session expired. Sign in again to resume syncing.'
@@ -2044,6 +2058,8 @@ Settings:
       Color Palette: "segment colours, Catppuccin, Dracula, Everforest, Gruvbox, Solarized"
     Distraction Free Settings:
       Hide Playlist Actions: "add to playlist, quick bookmark, bookmark, save, favourites, favorites"
+    Theme Settings:
+      TV Screen Margin: "overscan, edges, border, cut off, gap, safe area"
   Turn On Above: Turn on "{setting}" above to change this.
 Tutorial:
   Skip: Skip
@@ -2522,6 +2538,7 @@ Video:
       Note at {time}: Note at {time}
       Note: Note
     Hide Video: Hide Video
+    Rotate to Landscape: 'Rotate to landscape'
   Station: Station
   Playlist:
     Unavailable videos are hidden: 1 unavailable video is hidden | {count} unavailable videos are hidden
@@ -2937,15 +2954,16 @@ Tooltips:
     Double-Tap the Sides to Skip: "Double-tap the right side of the video to fast-forward or the left side to rewind by the fast-forward / rewind interval. Each further tap on the same side skips again."
     Double-Tap With Two Fingers to Skip Chapters: "Double-tap the right side of the video with two fingers to skip to the next chapter, or the left side to return to the start of the current chapter. In the first 3 seconds of a chapter, the left side goes to the previous chapter instead, so repeating it steps back through the chapters."
     Auto Select Dubs: When a video's original audio is in a language you don't read, play its dub in one you do, if it has one. You read the app and content languages and the languages added under Translation. You can still pick another audio track in the player.
+    Rotate Wide Videos to Landscape in Fullscreen: 'With "Fullscreen button only", swiping up enters fullscreen in portrait. Tap the fullscreen button there to rotate to landscape.'
   Download Settings:
     Download Folder: Videos are saved to this folder. Leave blank to use your system's Downloads folder.
     Global Additional yt-dlp Arguments: Additional command line arguments passed to yt-dlp for every download, for example --cookies-from-browser firefox.
     Concurrent Downloads: The maximum number of yt-dlp jobs that may run at once.
     Bandwidth Limit: Caps the queue's combined transfer rate by dividing this limit between concurrent jobs. Enter 0 for no limit.
-    Remove Listened Episodes: Deletes the download of an RSS or podcast episode once it counts as watched, when you reach the watched threshold or mark it as watched. An episode that is playing is deleted once you leave it. Other downloads stay.
-    Remove Listened Episodes To Trash: Moves the download of an RSS or podcast episode to the bin once it counts as watched, when you reach the watched threshold or mark it as watched. An episode that is playing is moved once you leave it. Other downloads stay.
-    Remove Watched Videos: Deletes the download of a video, or of a track or stream from another site, once it counts as watched, when you reach the watched threshold or mark it as watched. A video that is playing is deleted once you leave it. Playlist downloads, parts of videos, and RSS episodes stay.
-    Remove Watched Videos To Trash: Moves the download of a video, or of a track or stream from another site, to the bin once it counts as watched, when you reach the watched threshold or mark it as watched. A video that is playing is moved once you leave it. Playlist downloads, parts of videos, and RSS episodes stay.
+    Remove Listened Episodes: Deletes the download of an RSS or podcast episode once your watch history counts it as watched because you listened far enough or marked it as watched. Watch history and how far you need to listen are set in the Privacy settings. If it is still playing, it is deleted when you leave its page. Other downloads are kept.
+    Remove Listened Episodes To Trash: Moves the download of an RSS or podcast episode to the bin once your watch history counts it as watched because you listened far enough or marked it as watched. Watch history and how far you need to listen are set in the Privacy settings. If it is still playing, it is moved when you leave its page. Other downloads are kept.
+    Remove Watched Videos: Deletes a video or audio download, including media from other sites, once your watch history counts it as watched because you watched far enough or marked it as watched. Watch history and how far you need to watch are set in the Privacy settings. If it is still playing, it is deleted when you leave its page. Playlist downloads, parts of videos, and RSS episodes are kept.
+    Remove Watched Videos To Trash: Moves a video or audio download, including media from other sites, to the bin once your watch history counts it as watched because you watched far enough or marked it as watched. Watch history and how far you need to watch are set in the Privacy settings. If it is still playing, it is moved when you leave its page. Playlist downloads, parts of videos, and RSS episodes are kept.
   External Software Settings:
     yt-dlp Source: OpenTubeX can either use the yt-dlp installed on your system or download and manage its own copy of yt-dlp, which is stored in the user data directory.
     yt-dlp Channel: Select which yt-dlp release channel OpenTubeX downloads and manages. Stable is recommended for most users.
@@ -3004,6 +3022,7 @@ Tooltips:
     Notify About Inactive Channels: "Notifies you when subscribed channels and feeds publish nothing for this long. The Channels page can sort them by last upload."
   Theme Settings:
     TV Layout: Shows large rows of videos that a remote moves through, opens pages from a rail at the side, and plays videos on the whole screen. Android TV and Google TV start with it on.
+    TV Screen Margin: "Keeps the interface away from the edges of the screen, which many TVs cut off. Turn it off if your TV shows the whole picture."
     Toggle Playback With Tab Icon: Clicking the icon of a tab with a playing or paused video pauses or resumes it without switching to that tab.
     Switch Tabs on Mouse Release: "Clicking a tab switches to it when you release the mouse button instead of when you press it, so dragging a tab to move it doesn't switch to it."
     Only Show Important Notifications: Hides in-app notifications that only confirm an action or report a status, including ones that offer Undo. Errors, warnings, reminders you set up, and notifications that ask for a decision, such as update prompts, still appear. Background progress, such as subscription refreshes, shows in the global progress bar instead of a notification. System notifications are not affected.

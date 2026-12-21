@@ -78,6 +78,7 @@ const GENERAL_PROVIDER_KEYS = new Set([
   'Fallback to Non-Preferred Backend on Failure',
   'No default instance has been set',
   'Preferred API Backend',
+  'Preferred Video Codec',
   'Set Current Instance as Default',
   'Stream Extraction Method',
   'The currently set default instance is {instance}',
@@ -123,7 +124,6 @@ const THEME_GALLERY_KEYS = new Set([
 // Layout tab of Appearance.
 const THEME_TAB_KEYS = new Set(['Theme Settings', 'Theme and Colors', 'Icon Pack', 'Font', 'Font Size'])
 const NAVIGATION_TAB_THEME_KEYS = new Set([
-  'Expand Side Bar by Default',
   'Hide Side Bar Labels',
   'Hide Side Bar on Watch Pages',
   'Hide OpenTubeX Header Logo',
@@ -407,6 +407,12 @@ export const SETTINGS_SEARCH_SOURCES = {
     ]),
     tab: 'playback'
   }, {
+    // Switches that use a label the rest of the app shares
+    type: 'global-labels',
+    key: 'Global',
+    include: new Set(['Ambient Mode']),
+    tab: 'playback'
+  }, {
     type: 'player',
     key: 'Settings.Player Settings',
     include: PLAYER_CONTROLS_TAB_KEYS,
@@ -420,7 +426,7 @@ export const SETTINGS_SEARCH_SOURCES = {
   }, {
     type: 'player-controls',
     key: 'Settings.Player Settings.Player Controls',
-    include: new Set(['Seek Bar Filmstrip', 'Center Play Button']),
+    include: new Set(['Seek Bar Filmstrip', 'Center Play Button', 'Cast To']),
     tab: 'controls'
   }, {
     // Player Controls switches that use their player control's own label
@@ -720,6 +726,7 @@ export const SETTINGS_SEARCH_SETTING_KEYS = {
 
 // Messages that search matches as details of a setting, by the setting's message key
 export const SETTINGS_SEARCH_EXTRA_DETAILS = {
+  'Global.Ambient Mode': 'Tooltips.Player Settings.Ambient Mode',
   'Settings.Data Settings.Import Subscriptions': 'Settings.Data Settings.Import subscriptions formats',
   'Settings.Data Settings.Import History': 'Settings.Data Settings.Import history formats',
   'Settings.Data Settings.Import Playlists': 'Settings.Data Settings.Import playlists formats',
@@ -775,7 +782,7 @@ export const SETTINGS_SEARCH_SELECT_GROUP_LABELS = {
       // The steps of pairing, and the buttons of each device, tab and dialog,
       // only show during those flows, so search lists where they start.
       'Pair Another Device', 'Pair With Existing Device',
-      'Sync Automatically', 'Watch stats', 'Profiles', 'Open Tabs', 'Use Shared Tabs',
+      'Sync Automatically', 'Move Sync Now to App Header', 'Watch stats', 'Profiles', 'Open Tabs', 'Use Shared Tabs',
       'Open All Tabs', 'Sync Now', 'Disconnect', 'Delete Account',
       'Devices', 'Activity', 'Refresh Devices', 'Change Password', 'Enable Automatic Sync'
     ]
@@ -822,7 +829,9 @@ export const SETTINGS_SEARCH_SELECT_GROUP_LABELS = {
     'Default Media Format': ['Default Media Format'],
     'Default Quality': ['Default Quality'],
     'Quality Limit on Metered Networks': ['Quality Limit on Metered Networks'],
+    'Quality Limit While Roaming': ['Quality Limit While Roaming'],
     'Screenshot.Modes': [],
+    'Landscape Rotation Modes': [],
     Buffering: ['Buffering', 'Preset', 'Buffer Ahead', 'Rewind Buffer', 'Buffer Before Playing'],
     'Data Saver': ['Data Saver'],
     // Leaves out the attribution and the language names.

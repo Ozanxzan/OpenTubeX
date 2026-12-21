@@ -450,7 +450,7 @@
                         class="settingsSearchResultIcon"
                         aria-hidden="true"
                       >
-                        <FtIcon :icon="result.section.icon" />
+                        <FtIcon :icon="result.match.icon ?? result.section.icon" />
                       </span>
                       <span class="settingsSearchResultText">
                         <span
@@ -846,6 +846,7 @@ const settingsSectionComponents = computed(() => getSettingsCategories({
 const settingsSearchableValues = computed(() => createSettingsSearchIndex({
   sections: settingsSectionComponents.value,
   tm: tmWithFallback,
+  icons: process.env.SETTINGS_SEARCH_ICONS,
   store,
   usingElectron: USING_ELECTRON,
   isCapacitor: IS_CAPACITOR,
@@ -887,6 +888,10 @@ const settingsSearchMatches = computed(() => searchSettings(
 const settingsSearchResultCount = ref(SETTINGS_SEARCH_RESULT_PAGE_SIZE)
 watch(settingsSearchQuery, () => {
   settingsSearchResultCount.value = SETTINGS_SEARCH_RESULT_PAGE_SIZE
+  // A notification still queued from the end of the previous results would
+  // add a page to these. Observing again reports where the marker is now.
+  settingsSearchMoreObserver?.takeRecords()
+  nextTick(observeSettingsSearchMoreAgain)
 })
 const settingsSearchResults = computed(() => {
   const query = settingsSearchQuery.value
@@ -913,15 +918,17 @@ watch(settingsSearchMoreRef, (element) => {
     settingsSearchResultCount.value += SETTINGS_SEARCH_RESULT_PAGE_SIZE
     // Observing again reports whether the marker is still near the end, such
     // as when the added results don't fill the scroller.
-    nextTick(() => {
-      const marker = settingsSearchMoreRef.value
-      if (!marker) return
-      settingsSearchMoreObserver?.unobserve(marker)
-      settingsSearchMoreObserver?.observe(marker)
-    })
+    nextTick(observeSettingsSearchMoreAgain)
   }, { root: settingsContentRef.value, rootMargin: '0px 0px 50% 0px' })
   settingsSearchMoreObserver.observe(element)
 }, { flush: 'post' })
+
+function observeSettingsSearchMoreAgain() {
+  const marker = settingsSearchMoreRef.value
+  if (!marker) return
+  settingsSearchMoreObserver?.unobserve(marker)
+  settingsSearchMoreObserver?.observe(marker)
+}
 
 /**
  * The category, tab and subpage of a search result, leaving out the ones that
@@ -1300,9 +1307,9 @@ function observeActiveSettingsSection() {
   content.querySelectorAll(':scope > .section, :scope > .settingsSectionTabList, :scope > .settingsSearchResults').forEach(element => {
     settingsSectionResizeObserver.observe(element)
   })
-  // Desktop keeps this pane visible between categories; reconcile its retained
-  // scrollbar tracks. A fresh phone viewport at the origin has nothing to clamp.
-  if (isInDesktopView.value || content.scrollTop > 0) clampOverlayScrollTop(content, contentEnd)
+  // The ResizeObserver above delivers its initial notification after layout and
+  // before first paint, reconciling the scrollbar tracks without forcing a
+  // synchronous layout right as the section mounts.
 }
 
 function clampSettingsContentScroll(event) {

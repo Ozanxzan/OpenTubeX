@@ -79,6 +79,8 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     capacitorLayoutMode: 'auto',
     // Large focusable rows, a navigation rail and fullscreen playback for a TV and its remote
     tvLayout: isTelevision,
+    // TVs may crop the edges of the picture, so the interface keeps clear of them.
+    tvScreenMargin: true,
     alwaysShowMobileSearchBar: false,
     commentTranslationIgnoredLanguages: [],
     confirmCloseApp: true,
@@ -126,6 +128,7 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     preferredVideoCodec: 'auto',
     defaultQuality: '1080',
     meteredNetworkQualityLimit: 'none',
+    roamingQualityLimit: 'none',
     defaultSkipInterval: 5,
     // Percentage points the volume shortcuts and scrolling over the player change the volume by
     videoVolumeInterval: 5,
@@ -172,7 +175,9 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     enterFullscreenOnDisplayRotate: true,
     fullscreenRotationIgnoresSystemLock: false,
     keepStatusBarHiddenInFullscreen: false,
-    rotateFullscreenToLandscape: true,
+    // When fullscreen turns wide videos to landscape: 'always', 'button' (only when
+    // entered with the fullscreen button, not by swiping up) or 'never'
+    fullscreenLandscapeRotation: 'always',
     enableMobileFullscreenSwipe: true,
     enableMobileFullscreenSeek: false,
     enableDoubleTapSeek: true,
@@ -235,7 +240,9 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     externalSoftwareUpdateMode: isElectron ? 'automatic' : 'ask',
     enableDownloads: true,
     moveDownloadsToAppHeader: false,
-    moveSettingsToAppHeader: false,
+    moveSettingsToAppHeader: true,
+    // Shows the Sync now button, which only shows while automatic sync is off, in the header
+    moveSyncToAppHeader: false,
     ytDlpDownloadFolderPath: '',
     ytDlpDownloadCustomArgs: '',
     ytDlpMaxConcurrentDownloads: 2,
@@ -538,6 +545,8 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     syncServerSettingsExcluded: [],
     syncServerSettingUpdatedAt: {},
     syncServerLastSyncAt: 0,
+    // The account whose session the server ended, as JSON [url, username]
+    syncServerExpiredSession: '',
     syncServerSnapshot: '{}',
     syncServerActivityClearedThrough: {},
     subscriptionSeenVideos: '[]',

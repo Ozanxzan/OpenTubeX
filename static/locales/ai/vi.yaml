@@ -864,6 +864,7 @@ Settings:
     Engine Limit: Bạn có thể thêm tối đa {count} công cụ tìm kiếm tùy chỉnh.
   Theme Settings:
     TV Layout: Bố cục TV
+    TV Screen Margin: "Lề màn hình"
     Toggle Playback With Tab Icon: Phát và tạm dừng bằng biểu tượng thẻ
     Switch Tabs on Mouse Release: "Chuyển thẻ khi nhả nút chuột"
     Show New Tab Button Next to Tabs: Hiện nút thẻ mới bên cạnh các thẻ
@@ -976,6 +977,7 @@ Settings:
       Ayu Light: Ayu Light
       One Dark: One Dark
       Carbonfox: Carbonfox
+      Valyrian: Valyria
       Catppuccin Macchiato: Catppuccin Macchiato
       Tally Light: "Tally Sáng"
       Tally Dark: "Tally Tối"
@@ -1106,6 +1108,9 @@ Settings:
       Quality Limit on Metered Networks: "Giới hạn chất lượng trên mạng đo lưu lượng"
       No Limit: "Không giới hạn"
       Tooltip: "Trên dữ liệu di động và các mạng đo lưu lượng khác, video bắt đầu ở chất lượng này hoặc thấp hơn. Bạn vẫn có thể chọn chất lượng cao hơn trong trình phát."
+    Quality Limit While Roaming:
+      Quality Limit While Roaming: "Giới hạn chất lượng khi chuyển vùng"
+      Tooltip: "Khi chuyển vùng, video bắt đầu ở chất lượng này hoặc thấp hơn. Nếu mạng cũng là mạng đo lưu lượng và giới hạn trên mạng đo lưu lượng thấp hơn, giới hạn đó được áp dụng. Bạn vẫn có thể chọn chất lượng cao hơn trong trình phát."
     Enable DLNA Casting: "Bật truyền phát DLNA"
     Skip Unavailable Playlist Videos: "Bỏ qua video không khả dụng trong danh sách phát"
     Show Up Next Prompt: "Hiển thị Tiếp theo trước khi video kết thúc"
@@ -1286,6 +1291,10 @@ Settings:
       Metered: "Trên mạng đo lưu lượng"
       Always: "Luôn luôn"
       Custom: "Tùy chỉnh"
+    Landscape Rotation Modes:
+      Always: 'Luôn luôn'
+      Fullscreen Button: 'Chỉ khi dùng nút toàn màn hình'
+      Never: 'Không bao giờ'
   Channel Settings:
     Channel Settings: Cài đặt kênh
     Channel Settings Description: Ghi nhớ riêng các cài đặt bạn chọn khi xem từng kênh để áp dụng lại vào lần sau khi bạn xem video của kênh đó.
@@ -1359,7 +1368,7 @@ Settings:
       On Unmetered Networks: Trên mạng không đo lưu lượng
       While Charging: Khi đang sạc
     Remove Listened Episodes: Xóa bản tải xuống của tập sau khi nghe
-    Remove Watched Videos: Xóa bản tải xuống của video sau khi xem
+    Remove Watched Videos: Xóa bản tải xuống sau khi xem
   Thumbnail Saving:
     Thumbnail Saving: Hình thu nhỏ
     Enable: Bật lưu hình thu nhỏ
@@ -1813,6 +1822,11 @@ Settings:
     Import backup formats: "Định dạng được hỗ trợ: OpenTubeX (.zip), bản sao lưu NewPipe (.zip)"
     Feeds Skipped: Đã bỏ qua podcast và các nguồn cấp khác. Để theo dõi chúng, hãy bật nguồn cấp RSS trong Đăng ký › Nguồn cấp RSS, rồi nhập tệp tại đó.
   Sync Settings:
+    Saved Privacy Key Login Hint: "Thiết bị này vẫn còn khóa quyền riêng tư của tài khoản này, nên bạn có thể để trống cụm mật khẩu quyền riêng tư."
+    Pairing Unavailable: "Ghép nối với thiết bị khác cần một máy chủ đồng bộ có địa chỉ https:// hỗ trợ ghép nối an toàn."
+    Saved Privacy Key Rejected: "Khóa quyền riêng tư đã lưu trên thiết bị này không còn mở khóa được dữ liệu đã đồng bộ. Hãy nhập cụm mật khẩu quyền riêng tư của bạn."
+    Sign In Save Failed: "Không thể lưu thông tin đăng nhập trên thiết bị này. Hãy thử đăng nhập lại."
+    Move Sync Now to App Header: "Chuyển nút đồng bộ lên đầu ứng dụng"
     Unsupported Sync Data: 'Dữ liệu đồng bộ được mã hóa không được hỗ trợ hoặc không hợp lệ'
     Incorrect Privacy Passphrase: 'Cụm mật khẩu riêng tư không đúng hoặc dữ liệu đồng bộ bị hỏng'
     Session Expired: 'Phiên máy chủ đồng bộ đã hết hạn. Hãy đăng nhập lại để tiếp tục đồng bộ.'
@@ -2126,6 +2140,7 @@ Settings:
       Font Size: "cỡ chữ, chữ to hơn, chữ nhỏ hơn"
       UI Scale: "thu phóng, zoom, kích thước, to hơn, nhỏ hơn"
       TV Layout: "tivi, TV, điều khiển từ xa, ghế sofa"
+      TV Screen Margin: "overscan, cạnh, viền, bị cắt, khoảng trống"
     Parental Control Settings:
       Show Family Friendly Only: "trẻ em, gia đình, an toàn cho trẻ, kiểm soát của phụ huynh"
     General Settings:
@@ -2660,6 +2675,7 @@ Video:
       Note at {time}: Ghi chú tại {time}
       Note: Ghi chú
     Hide Video: Ẩn video
+    Rotate to Landscape: 'Xoay sang ngang'
   Playlist:
     Unavailable videos are hidden: '{count} video không có sẵn đã bị ẩn'
   External Media:
@@ -3079,15 +3095,16 @@ Tooltips:
     Double-Tap the Sides to Skip: "Nhấn đúp vào bên phải video để tua đi hoặc bên trái để tua lại theo khoảng thời gian tua đi / tua lại. Mỗi lần nhấn thêm vào cùng bên sẽ tua tiếp."
     Double-Tap With Two Fingers to Skip Chapters: "Nhấn đúp bằng hai ngón tay vào bên phải video để chuyển sang chương tiếp theo, hoặc bên trái để quay lại đầu chương hiện tại. Trong 3 giây đầu của một chương, bên trái sẽ chuyển về chương trước thay vì đầu chương, vì vậy khi lặp lại bạn sẽ lùi dần qua từng chương."
     Auto Select Dubs: Khi âm thanh gốc của video là ngôn ngữ bạn không đọc được, phát bản lồng tiếng bằng ngôn ngữ bạn đọc được, nếu có. Bạn đọc được ngôn ngữ ứng dụng, ngôn ngữ nội dung và các ngôn ngữ đã thêm trong "Dịch thuật". Bạn vẫn có thể chọn rãnh âm thanh khác trong trình phát.
+    Rotate Wide Videos to Landscape in Fullscreen: 'Với "Chỉ khi dùng nút toàn màn hình", vuốt lên sẽ mở toàn màn hình ở chế độ dọc. Nhấn nút toàn màn hình ở đó để xoay sang ngang.'
   Download Settings:
     Download Folder: Video được lưu vào thư mục này. Để trống để dùng thư mục Tải xuống của hệ thống.
     Global Additional yt-dlp Arguments: Đối số dòng lệnh bổ sung được chuyển cho yt-dlp trong mọi lượt tải, ví dụ --cookies-from-browser firefox.
     Concurrent Downloads: Số tác vụ yt-dlp tối đa có thể chạy cùng lúc.
     Bandwidth Limit: Giới hạn tổng tốc độ truyền của hàng đợi bằng cách chia giới hạn này cho các tác vụ đồng thời. Nhập 0 để không giới hạn.
-    Remove Listened Episodes: Xóa bản tải xuống của một tập RSS hoặc podcast khi tập đó được tính là đã xem, tức là khi bạn đạt ngưỡng đã xem hoặc đánh dấu là đã xem. Tập đang phát sẽ bị xóa khi bạn rời khỏi tập đó. Các bản tải xuống khác được giữ lại.
-    Remove Listened Episodes To Trash: Chuyển bản tải xuống của một tập RSS hoặc podcast vào thùng rác khi tập đó được tính là đã xem, tức là khi bạn đạt ngưỡng đã xem hoặc đánh dấu là đã xem. Tập đang phát sẽ được chuyển khi bạn rời khỏi tập đó. Các bản tải xuống khác được giữ lại.
-    Remove Watched Videos: Xóa bản tải xuống của một video, hoặc của một bản nhạc hay luồng phát từ trang khác, khi mục đó được tính là đã xem, tức là khi bạn đạt ngưỡng đã xem hoặc đánh dấu là đã xem. Video đang phát sẽ bị xóa khi bạn rời khỏi video đó. Bản tải xuống danh sách phát, các phần của video và các tập RSS được giữ lại.
-    Remove Watched Videos To Trash: Chuyển bản tải xuống của một video, hoặc của một bản nhạc hay luồng phát từ trang khác, vào thùng rác khi mục đó được tính là đã xem, tức là khi bạn đạt ngưỡng đã xem hoặc đánh dấu là đã xem. Video đang phát sẽ được chuyển khi bạn rời khỏi video đó. Bản tải xuống danh sách phát, các phần của video và các tập RSS được giữ lại.
+    Remove Listened Episodes: Xóa bản tải xuống của một tập RSS hoặc podcast khi lịch sử xem tính tập đó là đã xem, vì bạn đã nghe đủ lâu hoặc đã đánh dấu là đã xem. Lịch sử xem và thời lượng cần nghe được đặt trong cài đặt quyền riêng tư. Nếu tập đó vẫn đang phát, nó sẽ bị xóa khi bạn rời khỏi trang của nó. Các bản tải xuống khác được giữ lại.
+    Remove Listened Episodes To Trash: Chuyển bản tải xuống của một tập RSS hoặc podcast vào thùng rác khi lịch sử xem tính tập đó là đã xem, vì bạn đã nghe đủ lâu hoặc đã đánh dấu là đã xem. Lịch sử xem và thời lượng cần nghe được đặt trong cài đặt quyền riêng tư. Nếu tập đó vẫn đang phát, nó sẽ được chuyển khi bạn rời khỏi trang của nó. Các bản tải xuống khác được giữ lại.
+    Remove Watched Videos: Xóa bản tải xuống video hoặc âm thanh, bao gồm cả nội dung đa phương tiện từ các trang khác, khi lịch sử xem tính nội dung đó là đã xem, vì bạn đã xem đủ lâu hoặc đã đánh dấu là đã xem. Lịch sử xem và thời lượng cần xem được đặt trong cài đặt quyền riêng tư. Nếu nội dung vẫn đang phát, nó sẽ bị xóa khi bạn rời khỏi trang của nó. Bản tải xuống danh sách phát, các phần của video và các tập RSS được giữ lại.
+    Remove Watched Videos To Trash: Chuyển bản tải xuống video hoặc âm thanh, bao gồm cả nội dung đa phương tiện từ các trang khác, vào thùng rác khi lịch sử xem tính nội dung đó là đã xem, vì bạn đã xem đủ lâu hoặc đã đánh dấu là đã xem. Lịch sử xem và thời lượng cần xem được đặt trong cài đặt quyền riêng tư. Nếu nội dung vẫn đang phát, nó sẽ được chuyển khi bạn rời khỏi trang của nó. Bản tải xuống danh sách phát, các phần của video và các tập RSS được giữ lại.
   External Software Settings:
     yt-dlp Source: OpenTubeX có thể dùng yt-dlp đã cài trên hệ thống hoặc tải và quản lý bản yt-dlp riêng trong thư mục dữ liệu người dùng.
     yt-dlp Channel: Chọn kênh phát hành yt-dlp mà OpenTubeX sẽ tải và quản lý. Kênh ổn định phù hợp với hầu hết người dùng.
@@ -3147,6 +3164,7 @@ Tooltips:
     Notify About Inactive Channels: "Thông báo khi các kênh đã đăng ký và nguồn cấp không đăng gì trong khoảng thời gian này. Trang Kênh có thể sắp xếp chúng theo lần tải lên gần nhất."
   Theme Settings:
     TV Layout: Hiển thị các hàng video lớn để di chuyển bằng điều khiển từ xa, mở trang từ thanh bên cạnh và phát video trên toàn màn hình. Android TV và Google TV bắt đầu với tùy chọn này được bật.
+    TV Screen Margin: "Giữ giao diện cách xa các cạnh màn hình mà nhiều TV cắt mất. Hãy tắt nếu TV của bạn hiển thị toàn bộ hình ảnh."
     Toggle Playback With Tab Icon: Nhấp vào biểu tượng của thẻ có video đang phát hoặc đã tạm dừng sẽ tạm dừng hoặc tiếp tục video mà không chuyển sang thẻ đó.
     Switch Tabs on Mouse Release: "Nhấp vào một thẻ sẽ chuyển sang thẻ đó khi bạn nhả nút chuột thay vì khi bạn nhấn, nên việc kéo một thẻ để di chuyển sẽ không chuyển sang thẻ đó."
     Only Show Important Notifications: Ẩn các thông báo trong ứng dụng chỉ xác nhận một thao tác hoặc báo cáo trạng thái, kể cả những thông báo có Hoàn tác. Lỗi, cảnh báo, lời nhắc bạn đã thiết lập và các thông báo yêu cầu bạn đưa ra quyết định, chẳng hạn như đề nghị cập nhật, vẫn hiển thị. Tiến trình của các thao tác chạy nền, chẳng hạn như làm mới kênh đăng ký, được hiển thị trên thanh tiến trình chung thay vì trong thông báo. Thông báo hệ thống không bị ảnh hưởng.

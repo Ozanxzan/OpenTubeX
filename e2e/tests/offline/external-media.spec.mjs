@@ -1420,6 +1420,23 @@ test('external media uses phone sheets for chat and the description', { tag: '@s
   await expect(chatSheet.locator('.phonePanelHeaderContent .titleContainer')).toContainText('Live Chat Replay')
   await expect(chatSheet.locator('.twitchChat').getByRole('button', { name: 'Close Live Chat Replay' })).toHaveCount(0)
   await attachScreenshot('External chat phone sheet')
+
+  // Chat is read from its bottom, which stays in place while the sheet is
+  // dragged up and down instead of moving below the window.
+  const chatGap = () => chatSheet.locator('.twitchChat').evaluate(element => window.innerHeight - element.getBoundingClientRect().bottom)
+  const settled = () => chatSheet.evaluate(element => Promise.all(element.getAnimations({ subtree: true }).map(animation => animation.finished.catch(() => {}))))
+  await settled()
+  const restingGap = await chatGap()
+  const header = await chatSheet.locator('.mobileSheetHeader').boundingBox()
+  const x = header.x + header.width / 2
+  await page.mouse.move(x, header.y + 5)
+  await page.mouse.down()
+  for (const distance of [-120, 40]) {
+    await page.mouse.move(x, header.y + 5 + distance, { steps: 8 })
+    await expect.poll(async () => Math.abs(await chatGap() - restingGap)).toBeLessThanOrEqual(1)
+  }
+  await page.mouse.up()
+  await settled()
   await page.keyboard.press('Escape')
   await expect(chatSheet).toHaveCount(0)
   await expect(externalMedia.getByRole('button', { name: 'Show Live Chat Replay' })).toHaveAttribute('aria-pressed', 'false')
@@ -4461,6 +4478,11 @@ test.describe('with a playlist that mixes episodes and videos', () => {
     await playToTheEnd(page)
     await expect.poll(() => currentRoute(page)).toEqual({ path: '/external-media', url: EPISODES[1], playlistId: 'mixed', playlistType: 'user', playlistItemId: 'item-2' })
     await expectPlaying(page)
+
+    // The media page skips back through the playlist too, and the video before the episode starts.
+    await page.keyboard.press('Shift+P')
+    await expect.poll(() => currentRoute(page)).toEqual({ path: '/watch/jNQXAC9IVRw', playlistId: 'mixed', playlistType: 'user', playlistItemId: 'item-video' })
+    await expectPlaying(page)
   })
 
   test('the media page follows the watch page\'s Autoplay choice for the playlist', async ({ app, page }) => {
@@ -4560,6 +4582,14 @@ test.describe('with a playlist that lists an episode twice', () => {
     await playToTheEnd()
     await expect.poll(playItemId).toBe('item-again')
     await expect.poll(() => video().evaluate(element => element.paused === false && element.currentTime < 5)).toBe(true)
+    // Skipping back to the first entry of the episode starts it over too.
+    await video().evaluate(element => { element.currentTime = element.duration * 0.8 })
+    await page.keyboard.press('Shift+P')
+    // Without the restart, the media ends and the playlist moves on.
+    await expect.poll(async () => await playItemId() === 'item-1' &&
+      await video().evaluate(element => element.paused === false && element.currentTime < element.duration * 0.5)).toBe(true)
+    await playToTheEnd()
+    await expect.poll(playItemId).toBe('item-again')
 
     // Without Autoplay Playlists, the playlist waits once the media ends.
     await page.evaluate(() => window.$store.dispatch('updateAutoplayPlaylists', false))

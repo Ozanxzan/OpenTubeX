@@ -40,6 +40,12 @@
   overflow: hidden;
 }
 
+/* The sheet moves it while it is dragged, see FtMobileSheet's anchorSelector.
+   Promoting it only when a drag starts would flicker on Android. */
+.anchoredPanelContent {
+  will-change: transform;
+}
+
 .fillPanel :deep(.watchVideoChaptersPanel),
 .fillPanel :deep(.phoneCommentCard),
 .fillPanel :deep(.watchQueue),
@@ -58,6 +64,13 @@
   --panel-field-height: inherit;
 
   background-size: 100% max(100%, var(--panel-field-height, 100%));
+}
+
+/* The queue and playlist rows bring their own touch-sized padding, so a
+   narrower card inset leaves their titles more room on phones. */
+.fillPanel :deep(.watchQueue),
+.fillPanel :deep(.phonePlaylist) {
+  --card-padding-inline: 8px;
 }
 
 .fillPanel :deep(.chaptersWrapper),

@@ -864,6 +864,7 @@ Settings:
     Engine Limit: Můžete přidat až {count} vlastních vyhledávačů.
   Theme Settings:
     TV Layout: Rozvržení pro TV
+    TV Screen Margin: "Okraj obrazovky"
     Toggle Playback With Tab Icon: Přehrávat a pozastavovat ikonou karty
     Switch Tabs on Mouse Release: "Přepínat karty při uvolnění tlačítka myši"
     Show New Tab Button Next to Tabs: Zobrazovat tlačítko nové karty vedle karet
@@ -1106,6 +1107,9 @@ Settings:
       Quality Limit on Metered Networks: "Omezení kvality v měřených sítích"
       No Limit: "Bez omezení"
       Tooltip: "V mobilních datech a dalších měřených sítích se videa spouštějí v této nebo nižší kvalitě. V přehrávači můžete stále zvolit vyšší kvalitu."
+    Quality Limit While Roaming:
+      Quality Limit While Roaming: "Omezení kvality při roamingu"
+      Tooltip: "Při roamingu se videa spouštějí v této nebo nižší kvalitě. Pokud je síť zároveň měřená a omezení pro měřené sítě je nižší, platí to. V přehrávači můžete stále zvolit vyšší kvalitu."
     Enable DLNA Casting: "Povolit vysílání DLNA"
     Skip Unavailable Playlist Videos: "Přeskakovat nedostupná videa v playlistech"
     Show Up Next Prompt: "Zobrazit Další před koncem videí"
@@ -1286,6 +1290,10 @@ Settings:
       Metered: "V měřených sítích"
       Always: "Vždy"
       Custom: "Vlastní"
+    Landscape Rotation Modes:
+      Always: 'Vždy'
+      Fullscreen Button: 'Pouze tlačítkem celé obrazovky'
+      Never: 'Nikdy'
   Channel Settings:
     Channel Settings: Nastavení kanálů
     Channel Settings Description: Zapamatuje nastavení zvolená při sledování pro každý kanál zvlášť a znovu je použije při příštím sledování některého z jeho videí.
@@ -1359,7 +1367,7 @@ Settings:
       On Unmetered Networks: V neměřených sítích
       While Charging: Během nabíjení
     Remove Listened Episodes: Odebrat stažené epizody po poslechu
-    Remove Watched Videos: Odebrat stažená videa po zhlédnutí
+    Remove Watched Videos: Odebrat stažené soubory po zhlédnutí
   Thumbnail Saving:
     Thumbnail Saving: Miniatury
     Enable: Povolit ukládání miniatur
@@ -1808,6 +1816,11 @@ Settings:
     Import backup formats: "Podporované formáty: OpenTubeX (.zip), záloha NewPipe (.zip)"
     Feeds Skipped: Podcasty a další kanály byly přeskočeny. Chcete-li je sledovat, zapněte RSS kanály v sekci Odběry › RSS kanály a poté tam soubor importujte.
   Sync Settings:
+    Saved Privacy Key Login Hint: "Toto zařízení má stále klíč soukromí pro tento účet, takže heslovou frázi soukromí můžete nechat prázdnou."
+    Pairing Unavailable: "Spárování s jiným zařízením vyžaduje synchronizační server s adresou https://, který podporuje zabezpečené párování."
+    Saved Privacy Key Rejected: "Uložený klíč soukromí tohoto zařízení už neodemyká synchronizovaná data. Zadejte heslovou frázi soukromí."
+    Sign In Save Failed: "Přihlášení se na tomto zařízení nepodařilo uložit. Zkuste se přihlásit znovu."
+    Move Sync Now to App Header: "Přesunout tlačítko synchronizace do záhlaví aplikace"
     Unsupported Sync Data: 'Nepodporovaná nebo neplatná šifrovaná synchronizační data'
     Incorrect Privacy Passphrase: 'Nesprávná přístupová fráze pro ochranu soukromí nebo poškozená synchronizační data'
     Session Expired: 'Relace synchronizačního serveru vypršela. Pro pokračování v synchronizaci se znovu přihlaste.'
@@ -2120,6 +2133,7 @@ Settings:
       Font Size: "velikost textu, větší text, menší text, písmo"
       UI Scale: "zoom, přiblížení, velikost, větší, menší"
       TV Layout: "televize, dálkové ovládání, gauč"
+      TV Screen Margin: "overscan, okraje, rámeček, oříznuté, mezera"
     Parental Control Settings:
       Show Family Friendly Only: "děti, rodina, bezpečnost dětí, rodičovská kontrola"
     General Settings:
@@ -2648,6 +2662,7 @@ Video:
       Note at {time}: Poznámka v čase {time}
       Note: Poznámka
     Hide Video: Skrýt video
+    Rotate to Landscape: 'Otočit na šířku'
   External Media:
     Open Local Network Link: "Otevřít {url}? Tento odkaz vede na tento počítač nebo do vaší místní sítě."
     Dislikes: "Dislajk | Dislajky | Dislajků"
@@ -3062,15 +3077,16 @@ Tooltips:
     Double-Tap the Sides to Skip: "Dvojitým klepnutím na pravou stranu videa přetočíte vpřed, na levou stranu vzad, a to o interval rychlého přetáčení vpřed / vzad. Každé další klepnutí na stejnou stranu přetočí znovu."
     Double-Tap With Two Fingers to Skip Chapters: "Dvojitým klepnutím dvěma prsty na pravou stranu videa přejdete na další kapitolu, na levou stranu se vrátíte na začátek aktuální kapitoly. Během prvních 3 sekund kapitoly vás levá strana místo toho přesune na předchozí kapitolu, takže opakováním postupně procházíte kapitoly zpět."
     Auto Select Dubs: Když je původní zvuk videa v jazyce, který nečtete, přehraje se jeho dabing v jazyce, který čtete, pokud ho video má. Čtete jazyk aplikace, jazyk obsahu a jazyky přidané v sekci „Překlad“. V přehrávači můžete stále vybrat jinou zvukovou stopu.
+    Rotate Wide Videos to Landscape in Fullscreen: 'S volbou „Pouze tlačítkem celé obrazovky“ otevře přejetí nahoru celou obrazovku na výšku. Klepnutím na tlačítko celé obrazovky ji pak otočíte na šířku.'
   Download Settings:
     Download Folder: Videa se ukládají do této složky. Chcete-li použít systémovou složku Stažené, ponechte pole prázdné.
     Global Additional yt-dlp Arguments: Další argumenty příkazového řádku předávané nástroji yt-dlp při každém stahování, například --cookies-from-browser firefox.
     Concurrent Downloads: Maximální počet úloh yt-dlp, které mohou běžet současně.
     Bandwidth Limit: Omezí celkovou přenosovou rychlost fronty rozdělením limitu mezi souběžné úlohy. Hodnota 0 znamená bez omezení.
-    Remove Listened Episodes: Smaže stažení epizody RSS nebo podcastu, jakmile se počítá jako zhlédnutá, tedy když dosáhnete prahu zhlédnutí nebo ji označíte jako zhlédnutou. Přehrávaná epizoda se smaže, jakmile ji opustíte. Ostatní stažení zůstanou.
-    Remove Listened Episodes To Trash: Přesune stažení epizody RSS nebo podcastu do koše, jakmile se počítá jako zhlédnutá, tedy když dosáhnete prahu zhlédnutí nebo ji označíte jako zhlédnutou. Přehrávaná epizoda se přesune, jakmile ji opustíte. Ostatní stažení zůstanou.
-    Remove Watched Videos: Smaže stažení videa nebo skladby či streamu z jiného webu, jakmile se počítá jako zhlédnuté, tedy když dosáhnete prahu zhlédnutí nebo ho označíte jako zhlédnuté. Přehrávané video se smaže, jakmile ho opustíte. Stažené playlisty, části videí a epizody RSS zůstanou.
-    Remove Watched Videos To Trash: Přesune stažení videa nebo skladby či streamu z jiného webu do koše, jakmile se počítá jako zhlédnuté, tedy když dosáhnete prahu zhlédnutí nebo ho označíte jako zhlédnuté. Přehrávané video se přesune, jakmile ho opustíte. Stažené playlisty, části videí a epizody RSS zůstanou.
+    Remove Listened Episodes: Smaže stažení epizody RSS nebo podcastu, jakmile ji historie sledování započítá jako zhlédnutou, protože jste z ní poslechli dost nebo jste ji označili jako zhlédnutou. Historii sledování a to, kolik je potřeba poslechnout, určíte v nastavení soukromí. Pokud se stále přehrává, smaže se, až opustíte její stránku. Ostatní stažení zůstanou.
+    Remove Listened Episodes To Trash: Přesune stažení epizody RSS nebo podcastu do koše, jakmile ji historie sledování započítá jako zhlédnutou, protože jste z ní poslechli dost nebo jste ji označili jako zhlédnutou. Historii sledování a to, kolik je potřeba poslechnout, určíte v nastavení soukromí. Pokud se stále přehrává, přesune se, až opustíte její stránku. Ostatní stažení zůstanou.
+    Remove Watched Videos: Smaže stažené video nebo audio, včetně médií z jiných webů, jakmile ho historie sledování započítá jako zhlédnuté, protože jste z něj zhlédli dost nebo jste ho označili jako zhlédnuté. Historii sledování a to, kolik je potřeba zhlédnout, určíte v nastavení soukromí. Pokud se stále přehrává, smaže se, až opustíte jeho stránku. Stažené playlisty, části videí a epizody RSS zůstanou.
+    Remove Watched Videos To Trash: Přesune stažené video nebo audio, včetně médií z jiných webů, do koše, jakmile ho historie sledování započítá jako zhlédnuté, protože jste z něj zhlédli dost nebo jste ho označili jako zhlédnuté. Historii sledování a to, kolik je potřeba zhlédnout, určíte v nastavení soukromí. Pokud se stále přehrává, přesune se, až opustíte jeho stránku. Stažené playlisty, části videí a epizody RSS zůstanou.
   External Software Settings:
     yt-dlp Source: OpenTubeX může použít nástroj yt-dlp nainstalovaný v systému nebo stáhnout a spravovat vlastní kopii uloženou ve složce uživatelských dat.
     yt-dlp Channel: Vyberte kanál vydání yt-dlp, který má OpenTubeX stahovat a spravovat. Pro většinu uživatelů se doporučuje stabilní kanál.
@@ -3130,6 +3146,7 @@ Tooltips:
     Notify About Inactive Channels: "Upozorní vás, když odebírané kanály a kanály RSS tak dlouho nic nezveřejní. Stránku Kanály lze seřadit podle posledního nahrání."
   Theme Settings:
     TV Layout: Zobrazuje velké řady videí, mezi kterými se pohybujete dálkovým ovladačem, otevírá stránky z boční lišty a přehrává videa na celé obrazovce. Na Android TV a Google TV je zapnuté od začátku.
+    TV Screen Margin: "Drží rozhraní dál od okrajů obrazovky, které mnoho televizorů ořezává. Vypněte, pokud váš televizor zobrazuje celý obraz."
     Toggle Playback With Tab Icon: Kliknutím na ikonu karty s přehrávaným nebo pozastaveným videem jej pozastavíte nebo obnovíte, aniž byste na tuto kartu přepnuli.
     Switch Tabs on Mouse Release: "Kliknutím na kartu se na ni přepnete až po uvolnění tlačítka myši, nikoli při jeho stisknutí, takže přetažení karty kvůli přesunutí na ni nepřepne."
     Only Show Important Notifications: Skryje oznámení v aplikaci, která pouze potvrzují akci nebo hlásí stav, včetně těch s možností Zpět. Chyby, varování, nastavená připomenutí a oznámení vyžadující rozhodnutí, například výzvy k aktualizaci, se zobrazují i nadále. Průběh operací na pozadí, například obnovování odběrů, se místo oznámení zobrazuje v globálním ukazateli průběhu. Systémová oznámení nejsou ovlivněna.

@@ -620,8 +620,7 @@
         color-mix(in srgb, var(--primary-text-color) 10%, transparent) 48%,
         transparent 61%
       );
-      // Like .ft-shimmer, stop sweeping during a slow load to let Android redraw less
-      animation: shorts-skeleton-sweep 1.2s linear 3;
+      animation: shorts-skeleton-sweep 1.2s linear infinite;
     }
 
     .shortsSkeletonControls {
@@ -1508,6 +1507,13 @@
     }
   }
 
+  // Also where content-visibility is turned off (AVOIDS_CONTENT_VISIBILITY in
+  // rendered.js). visibility: hidden alone leaves the playlist rendered for
+  // checkVisibility(), which would let it load more pages while hidden.
+  @at-root :global(:root.noContentVisibility .watchVideoPlaylist.watchViewLoadingHidden) {
+    display: none;
+  }
+
   .watchVideoRecommendations,
   .theatreRecommendations {
     margin-block: 0 16px;
@@ -2162,4 +2168,15 @@
   .sidebarArea :deep(.sponsorBlockContent) {
     overscroll-behavior-block: auto;
   }
+}
+
+// Like .ft-shimmer, stop sweeping during a slow load to let phones redraw less,
+// and pause while the window is hidden. Vue's :global() keeps only its
+// argument, so it names the whole selector.
+:global(:root.limitLoadingMotion .videoLayout.shortsPlayerActive .shortsSkeleton::before) {
+  animation-iteration-count: 3;
+}
+
+:global(:root[data-app-hidden] .videoLayout.shortsPlayerActive .shortsSkeleton::before) {
+  animation-play-state: paused;
 }

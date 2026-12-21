@@ -985,6 +985,7 @@ Settings:
     Engine Limit: Galite pridėti iki {count} pasirinktinių paieškos sistemų.
   Theme Settings:
     TV Layout: TV išdėstymas
+    TV Screen Margin: "Ekrano paraštė"
     Toggle Playback With Tab Icon: Leisti ir pristabdyti kortelės piktograma
     Switch Tabs on Mouse Release: "Perjungti korteles atleidus pelės mygtuką"
     Show New Tab Button Next to Tabs: Rodyti naujos kortelės mygtuką šalia kortelių
@@ -1082,6 +1083,7 @@ Settings:
       Ayu Light: Ayu Light
       One Dark: One Dark
       Carbonfox: Carbonfox
+      Valyrian: Valyrian
       Catppuccin Macchiato: Catppuccin Macchiato
       Tally Light: "Tally Šviesi"
       Tally Dark: "Tally Tamsi"
@@ -1292,6 +1294,9 @@ Settings:
       Quality Limit on Metered Networks: "Kokybės riba matuojamuose tinkluose"
       No Limit: "Be ribos"
       Tooltip: "Naudojant mobiliuosius duomenis ir kitus matuojamus tinklus, vaizdo įrašai pradedami šia arba žemesne kokybe. Grotuve vis tiek galite pasirinkti aukštesnę kokybę."
+    Quality Limit While Roaming:
+      Quality Limit While Roaming: "Kokybės riba tarptinklinio ryšio metu"
+      Tooltip: "Naudojant tarptinklinį ryšį, vaizdo įrašai pradedami šia arba žemesne kokybe. Jei tinklas taip pat matuojamas ir matuojamų tinklų riba žemesnė, taikoma ji. Grotuve vis tiek galite pasirinkti aukštesnę kokybę."
     Enable DLNA Casting: "Įjungti DLNA transliavimą"
     Skip Unavailable Playlist Videos: "Praleisti nepasiekiamus vaizdo įrašus grojaraščiuose"
     Show Up Next Prompt: "Rodyti kitą prieš vaizdo įrašams baigiantis"
@@ -1486,6 +1491,10 @@ Settings:
       Metered: "Ribotuose tinkluose"
       Always: "Visada"
       Custom: "Pasirinktinai"
+    Landscape Rotation Modes:
+      Always: 'Visada'
+      Fullscreen Button: 'Tik viso ekrano mygtuku'
+      Never: 'Niekada'
   Channel Settings:
     Channel Settings: Kanalo nustatymai
     Channel Settings Description: Atskirai įsiminti kiekvienam kanalui žiūrint pasirinktus nustatymus, kad jie vėl būtų pritaikyti kitą kartą žiūrint vieną iš jo vaizdo įrašų.
@@ -1561,7 +1570,7 @@ Settings:
       On Unmetered Networks: Nematuojamuose tinkluose
       While Charging: Kraunant
     Remove Listened Episodes: Pašalinti epizodų atsisiuntimus po klausymo
-    Remove Watched Videos: Pašalinti vaizdo įrašų atsisiuntimus po peržiūros
+    Remove Watched Videos: Pašalinti atsisiuntimus po peržiūros
   Thumbnail Saving:
     Thumbnail Saving: Miniatiūros
     Enable: Įgalinti miniatiūrų išsaugojimą
@@ -2063,6 +2072,11 @@ Settings:
     Import backup formats: "Palaikomi formatai: OpenTubeX (.zip), NewPipe atsarginė kopija (.zip)"
     Feeds Skipped: Tinklalaidės ir kiti sklaidos kanalai praleisti. Norėdami juos sekti, įjunkite RSS sklaidos kanalus skiltyje „Prenumeratos › RSS sklaidos kanalai“ ir ten importuokite failą.
   Sync Settings:
+    Saved Privacy Key Login Hint: "Šiame įrenginyje vis dar yra šios paskyros privatumo raktas, todėl privatumo slaptafrazės laukelį galite palikti tuščią."
+    Pairing Unavailable: "Susiejimui su kitu įrenginiu reikia sinchronizavimo serverio su https:// adresu, kuris palaiko saugų susiejimą."
+    Saved Privacy Key Rejected: "Šiame įrenginyje išsaugotas privatumo raktas nebeatrakina sinchronizuotų duomenų. Įveskite savo privatumo slaptafrazę."
+    Sign In Save Failed: "Nepavyko išsaugoti prisijungimo šiame įrenginyje. Pabandykite prisijungti dar kartą."
+    Move Sync Now to App Header: "Sinchronizavimo mygtuką perkelti į programos antraštę"
     Unsupported Sync Data: 'Nepalaikomi arba netinkami šifruoti sinchronizavimo duomenys'
     Incorrect Privacy Passphrase: 'Neteisinga privatumo slaptafrazė arba sugadinti sinchronizavimo duomenys'
     Session Expired: 'Sinchronizavimo serverio seansas baigėsi. Prisijunkite iš naujo, kad tęstumėte sinchronizavimą.'
@@ -2398,6 +2412,7 @@ Settings:
       Font Size: "teksto dydis, didesnis tekstas, mažesnis tekstas, šriftas"
       UI Scale: "mastelis, priartinti, dydis, didesnis, mažesnis"
       TV Layout: "televizorius, televizija, pultas, sofa"
+      TV Screen Margin: "overscan, kraštai, rėmelis, nukirpta, tarpas"
     Parental Control Settings:
       Show Family Friendly Only: "vaikai, šeima, tėvų kontrolė, vaikų saugumas"
     General Settings:
@@ -3039,6 +3054,7 @@ Video:
       Note at {time}: Pastaba ties {time}
       Note: Pastaba
     Hide Video: Slėpti vaizdo įrašą
+    Rotate to Landscape: 'Pasukti horizontaliai'
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'Reklamos prieš vaizdo įrašą likęs laikas: {remindingTimeSeconds} s'
     'Remaining SABR backoff time: {remindingTimeSeconds}s': 'Likęs SABR delsos laikas: {remindingTimeSeconds} s'
@@ -3487,6 +3503,7 @@ Tooltips:
     Double-Tap the Sides to Skip: "Dukart bakstelėkite dešinę vaizdo įrašo pusę, kad persuktumėte pirmyn, arba kairę, kad persuktumėte atgal, greito persukimo pirmyn / atgal intervalu. Kiekvienas kitas bakstelėjimas toje pačioje pusėje persuka dar kartą."
     Double-Tap With Two Fingers to Skip Chapters: "Dukart bakstelėkite dviem pirštais dešinę vaizdo įrašo pusę, kad pereitumėte į kitą skyrių, arba kairę pusę, kad grįžtumėte į dabartinio skyriaus pradžią. Per pirmąsias 3 skyriaus sekundes kairė pusė vietoj to perkelia į ankstesnį skyrių, todėl kartodami grįžtate atgal per skyrius."
     Auto Select Dubs: Kai vaizdo įrašo originalus garsas yra kalba, kurios nesuprantate, leidžiamas jo įgarsinimas jums suprantama kalba, jei toks yra. Suprantate programos kalbą, turinio kalbą ir kalbas, pridėtas skiltyje „Vertimas“. Leistuve vis tiek galite pasirinkti kitą garso takelį.
+    Rotate Wide Videos to Landscape in Fullscreen: 'Pasirinkus „Tik viso ekrano mygtuku“, perbraukus aukštyn viso ekrano režimas atidaromas vertikaliai. Ten bakstelėkite viso ekrano mygtuką, kad pasuktumėte horizontaliai.'
   External Player Settings:
     Ignore Default Arguments: Išoriniam leistuvui nesiųsti jokių numatytųjų argumentų, išskyrus vaizdo įrašo URL (pvz., atkūrimo greitį, grojaraščio URL ir kt.). Pasirinktiniai argumentai vis tiek bus perduoti.
   Download Settings:
@@ -3494,10 +3511,10 @@ Tooltips:
     Global Additional yt-dlp Arguments: Papildomi komandų eilutės argumentai, perduodami yt-dlp kiekvienam atsisiuntimui, pavyzdžiui, --cookies-from-browser firefox.
     Concurrent Downloads: Didžiausias vienu metu vykdomų yt-dlp užduočių skaičius.
     Bandwidth Limit: Apriboja bendrą eilės perdavimo spartą, paskirstant šį limitą vienu metu vykdomoms užduotims. Jei apribojimo nereikia, įveskite 0.
-    Remove Listened Episodes: Ištrina RSS ar tinklalaidės epizodo atsisiuntimą, kai jis laikomas peržiūrėtu, t. y. kai pasiekiate peržiūros ribą arba pažymite jį kaip peržiūrėtą. Leidžiamas epizodas ištrinamas, kai jį paliekate. Kiti atsisiuntimai lieka.
-    Remove Listened Episodes To Trash: Perkelia RSS ar tinklalaidės epizodo atsisiuntimą į šiukšlinę, kai jis laikomas peržiūrėtu, t. y. kai pasiekiate peržiūros ribą arba pažymite jį kaip peržiūrėtą. Leidžiamas epizodas perkeliamas, kai jį paliekate. Kiti atsisiuntimai lieka.
-    Remove Watched Videos: Ištrina vaizdo įrašo arba kitos svetainės takelio ar srauto atsisiuntimą, kai jis laikomas peržiūrėtu, t. y. kai pasiekiate peržiūros ribą arba pažymite jį kaip peržiūrėtą. Leidžiamas vaizdo įrašas ištrinamas, kai jį paliekate. Grojaraščių atsisiuntimai, vaizdo įrašų dalys ir RSS epizodai lieka.
-    Remove Watched Videos To Trash: Perkelia vaizdo įrašo arba kitos svetainės takelio ar srauto atsisiuntimą į šiukšlinę, kai jis laikomas peržiūrėtu, t. y. kai pasiekiate peržiūros ribą arba pažymite jį kaip peržiūrėtą. Leidžiamas vaizdo įrašas perkeliamas, kai jį paliekate. Grojaraščių atsisiuntimai, vaizdo įrašų dalys ir RSS epizodai lieka.
+    Remove Listened Episodes: Ištrina RSS ar tinklalaidės epizodo atsisiuntimą, kai istorija jį laiko peržiūrėtu, nes išklausėte pakankamai arba pažymėjote jį kaip peržiūrėtą. Istorija ir tai, kiek reikia išklausyti, nustatomi privatumo nustatymuose. Jei jis vis dar leidžiamas, ištrinamas, kai paliekate jo puslapį. Kiti atsisiuntimai lieka.
+    Remove Listened Episodes To Trash: Perkelia RSS ar tinklalaidės epizodo atsisiuntimą į šiukšlinę, kai istorija jį laiko peržiūrėtu, nes išklausėte pakankamai arba pažymėjote jį kaip peržiūrėtą. Istorija ir tai, kiek reikia išklausyti, nustatomi privatumo nustatymuose. Jei jis vis dar leidžiamas, perkeliamas, kai paliekate jo puslapį. Kiti atsisiuntimai lieka.
+    Remove Watched Videos: Ištrina vaizdo ar garso įrašo atsisiuntimą, įskaitant kitų svetainių mediją, kai istorija jį laiko peržiūrėtu, nes peržiūrėjote pakankamai arba pažymėjote jį kaip peržiūrėtą. Istorija ir tai, kiek reikia peržiūrėti, nustatomi privatumo nustatymuose. Jei jis vis dar leidžiamas, ištrinamas, kai paliekate jo puslapį. Grojaraščių atsisiuntimai, vaizdo įrašų dalys ir RSS epizodai lieka.
+    Remove Watched Videos To Trash: Perkelia vaizdo ar garso įrašo atsisiuntimą į šiukšlinę, įskaitant kitų svetainių mediją, kai istorija jį laiko peržiūrėtu, nes peržiūrėjote pakankamai arba pažymėjote jį kaip peržiūrėtą. Istorija ir tai, kiek reikia peržiūrėti, nustatomi privatumo nustatymuose. Jei jis vis dar leidžiamas, perkeliamas, kai paliekate jo puslapį. Grojaraščių atsisiuntimai, vaizdo įrašų dalys ir RSS epizodai lieka.
   External Software Settings:
     yt-dlp Source: OpenTubeX gali naudoti sistemoje įdiegtą yt-dlp arba atsisiųsti ir tvarkyti savo yt-dlp kopiją, saugomą naudotojo duomenų kataloge.
     yt-dlp Channel: Pasirinkite, kurį yt-dlp leidimų kanalą OpenTubeX atsisiųs ir tvarkys. Daugumai naudotojų rekomenduojamas stabilus kanalas.
@@ -3523,7 +3540,7 @@ Tooltips:
     Bedtime Reminder: "Pristabdo vaizdo įrašą ir primena nustoti žiūrėti tarp pradžios ir pabaigos laiko."
     Shorten View Counts: "Sutrumpintai rodo YouTube jau suapvalintus skaičius, pvz., 14 tūkst. vietoje 14 000. Tikslūs skaičiai rodomi nesutrumpinti."
     Blocked Items: Slėpti pašalina vaizdo įrašus, grojaraščius ir kanalus, atitinkančius toliau pateiktus sąrašus. Sulieti rodo juos suliestus, kol juos atskleisite. Rodyti nepaiso sąrašų.
-    Hide Channels: Įveskite kanalo ID, kad visi vaizdo įrašai, grojaraščiai ir pats kanalas nebūtų rodomi paieškoje, tarp populiarėjančių, populiariausių ir rekomenduojamų elementų. Įvestas kanalo ID turi tiksliai sutapti, taip pat skiriamos didžiosios ir mažosios raidės.
+    Hide Channels: "Įveskite YouTube kanalo ID arba kanalo kitoje svetainėje adresą, kad visi jo vaizdo įrašai, grojaraščiai ir pats kanalas nebūtų rodomi paieškoje, tarp populiarėjančių, populiariausių ir rekomenduojamų elementų bei kitų svetainių sąrašuose. Kanalo ID turi tiksliai sutapti, taip pat skiriamos didžiosios ir mažosios raidės."
     Hide Subscriptions Live: Šį nustatymą pakeičia visai programai taikomas nustatymas „{appWideSetting}“, esantis „{settingsSection}“ skiltyje „{subsection}“
     Hide Videos, Playlists and Channels Containing Text: Įveskite žodį, žodžio dalį arba frazę (didžiosios ir mažosios raidės neskiriamos), kad visoje OpenTubeX nebūtų rodomi vaizdo įrašai, grojaraščiai ir kanalai, kurių originaliuose pavadinimuose yra šis tekstas. Filtras netaikomas tik istorijai, jūsų grojaraščiams ir grojaraščiuose esantiems vaizdo įrašams.
     Hide Videos on Watch: Prenumeratų ir kanalų puslapių kortelėse Vaizdo įrašai, Shorts ir Tiesiogiai slepia peržiūrėtus vaizdo įrašus. Tai neturi įtakos kanalų puslapių kortelei Pradžia
@@ -3561,6 +3578,7 @@ Tooltips:
     Notify About Inactive Channels: "Praneša, kai prenumeruojami kanalai ir sklaidos kanalai tiek laiko nieko neskelbia. Kanalų puslapyje juos galima surikiuoti pagal paskutinį įkėlimą."
   Theme Settings:
     TV Layout: Rodo dideles vaizdo įrašų eilutes, per kurias judate nuotolinio valdymo pultu, atveria puslapius iš šoninės juostos ir leidžia vaizdo įrašus visame ekrane. Android TV ir Google TV pradeda su šia parinktimi įjungta.
+    TV Screen Margin: "Laiko sąsają atokiau nuo ekrano kraštų, kuriuos daugelis televizorių nukerpa. Išjunkite, jei jūsų televizorius rodo visą vaizdą."
     Toggle Playback With Tab Icon: Spustelėjus kortelės su leidžiamu ar pristabdytu vaizdo įrašu piktogramą, jis pristabdomas arba tęsiamas neperjungiant į tą kortelę.
     Switch Tabs on Mouse Release: "Spustelėjus kortelę, ji įjungiama atleidus pelės mygtuką, o ne jį paspaudus, todėl tempiant kortelę, kad ją perkeltumėte, ji neįjungiama."
     Only Show Important Notifications: Paslepia programos pranešimus, kurie tik patvirtina veiksmą arba praneša būseną, įskaitant tuos, kuriuose siūloma Anuliuoti. Klaidos, įspėjimai, jūsų nustatyti priminimai ir pranešimai, prašantys priimti sprendimą, pavyzdžiui, raginimai atnaujinti, vis tiek rodomi. Foninių operacijų, pavyzdžiui, prenumeratų atnaujinimo, eiga rodoma bendrojoje eigos juostoje, o ne pranešime. Sistemos pranešimams tai neturi įtakos.

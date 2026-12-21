@@ -51,8 +51,8 @@
         }"
         :role="grabBarEnabled ? 'button' : null"
         :tabindex="grabBarEnabled ? 0 : null"
-        :aria-label="grabBarEnabled ? t('User Playlists.Reorder Hint') : null"
-        :title="grabBarEnabled ? t('User Playlists.Reorder Hint') : null"
+        :aria-label="grabBarEnabled ? cardLabels.reorderHint : null"
+        :title="grabBarEnabled ? cardLabels.reorderHint : null"
         :aria-keyshortcuts="grabBarEnabled ? 'ArrowUp ArrowDown Home End' : null"
       >
         <FtIcon
@@ -68,12 +68,12 @@
         draggable="true"
         @dragstart="onDragStart"
       >
-        <RouterLink
+        <a
           class="thumbnailLink"
           tabindex="-1"
-          :to="watchVideoRouterLink"
+          :href="watchVideoHref"
           :aria-label="title"
-          @click.capture="handleWatchPageLinkClick"
+          @click="handleWatchPageLinkClick"
           @auxclick="handleWatchPageLinkClick"
           @pointerenter="startThumbnailPreview"
           @pointerleave="stopThumbnailPreviewOnLeave"
@@ -106,7 +106,7 @@
             :line-width="3"
             :start-arc-fraction="0.5"
           />
-        </RouterLink>
+        </a>
         <div
           v-if="thumbnailIndex !== null"
           class="playlistIndexBadge"
@@ -131,13 +131,13 @@
             :icon="['fas', 'circle-down']"
             class="downloadedIcon"
             role="img"
-            :aria-label="t('Downloads.Downloaded')"
+            :aria-label="cardLabels.downloaded"
           />
           <FtIcon
-            v-if="isMusic"
+            v-if="data.isMusic === true"
             :icon="['fas', 'music']"
             role="img"
-            :aria-label="t('Video.Music Video Badge')"
+            :aria-label="cardLabels.musicVideoBadge"
           />
           {{ displayDurationLabel === '0:00' ? '' : displayDurationLabel }}
         </div>
@@ -162,20 +162,20 @@
           </button>
           <!-- Elsewhere the label can be truncated, so it takes the pointer to -->
           <!-- show the full category in its tooltip and acts as part of the thumbnail. -->
-          <RouterLink
+          <a
             v-else
             class="sponsorBlockVideoLabel"
             tabindex="-1"
-            :to="watchVideoRouterLink"
+            :href="watchVideoHref"
             :title="sponsorBlockFullVideoTitle"
-            @click.capture="handleWatchPageLinkClick"
+            @click="handleWatchPageLinkClick"
             @auxclick="handleWatchPageLinkClick"
             @pointerenter="startThumbnailPreview"
             @pointerleave="stopThumbnailPreviewOnLeave"
           >
             <FtIcon :icon="sponsorBlockFullVideoIcon" />
             <span>{{ sponsorBlockFullVideoLabel }}</span>
-          </RouterLink>
+          </a>
         </template>
         <FtIconButton
           v-if="externalPlayer !== '' && !externalPlayerIsDefaultViewingMode"
@@ -195,7 +195,7 @@
           draggable="true"
           @dragstart="onDragStart"
         >
-          <FtIconButton
+          <FtActionIconButton
             v-if="!useMobileThumbnailActions && extraThumbnailActionButton"
             :title="extraThumbnailActionButton.title"
             :icon="extraThumbnailActionButton.icon"
@@ -207,7 +207,7 @@
           />
           <FtIconButton
             v-if="showPlaylists && !showQuickRemoveButton"
-            :title="t('User Playlists.Add to Playlist')"
+            :title="cardLabels.addToPlaylist"
             :icon="isInAnyPlaylist ? ['fac', 'playlist-check'] : ['fac', 'playlist-add']"
             class="addToPlaylistIcon"
             :class="alwaysShowAddToPlaylistButton ? 'alwaysVisible' : ''"
@@ -221,7 +221,7 @@
           >
             <FtAddToPlaylistDropdown :video-data="addToPlaylistVideoData" />
           </FtIconButton>
-          <FtIconButton
+          <FtActionIconButton
             v-if="isQuickBookmarkEnabled && quickBookmarkButtonEnabled"
             :title="quickBookmarkIconText"
             :icon="quickBookmarkIcon"
@@ -235,36 +235,36 @@
             :size="playlistIconSize"
             @click="toggleQuickBookmarked"
           />
-          <FtIconButton
+          <FtActionIconButton
             v-if="!playlistRowMenu && inUserPlaylist && canMoveVideoUp"
-            :title="t('User Playlists.Move Video Up')"
+            :title="cardLabels.moveVideoUp"
             :icon="verticalMoveControls ? ['fas', 'arrow-up'] : ['fas', 'arrow-left']"
             class="upArrowIcon"
             :padding="playlistIconPadding"
             :size="playlistIconSize"
             @click="moveVideoUp"
           />
-          <FtIconButton
+          <FtActionIconButton
             v-if="!playlistRowMenu && inUserPlaylist && canMoveVideoDown"
-            :title="t('User Playlists.Move Video Down')"
+            :title="cardLabels.moveVideoDown"
             :icon="verticalMoveControls ? ['fas', 'arrow-down'] : ['fas', 'arrow-right']"
             class="downArrowIcon"
             :padding="playlistIconPadding"
             :size="playlistIconSize"
             @click="moveVideoDown"
           />
-          <FtIconButton
+          <FtActionIconButton
             v-if="inUserPlaylist && canRemoveFromPlaylist"
-            :title="t('User Playlists.Remove from Playlist')"
+            :title="cardLabels.removeFromPlaylist"
             :icon="['fas', 'trash']"
             class="trashIcon"
             :padding="playlistIconPadding"
             :size="playlistIconSize"
             @click="removeFromPlaylist"
           />
-          <FtIconButton
+          <FtActionIconButton
             v-if="canToggleLiveReminder"
-            :title="liveReminderActive ? t('Video.Notification on') : t('Video.Notify me')"
+            :title="liveReminderActive ? cardLabels.notificationOn : cardLabels.notifyMe"
             :icon="['fas', 'calendar-days']"
             :aria-pressed="liveReminderActive"
             :disabled="liveReminderLoading"
@@ -280,7 +280,7 @@
           v-if="addWatchedStyle"
           class="videoWatched"
         >
-          {{ t("Video.Watched") }}
+          {{ cardLabels.watched }}
         </div>
       </div>
 
@@ -291,11 +291,11 @@
       >
         <!-- Like the DeArrow extension, its toggle follows the title. -->
         <div class="titleRow">
-          <RouterLink
+          <a
             class="title"
-            :to="watchVideoRouterLink"
+            :href="watchVideoHref"
             :title="fullTitleTooltip"
-            @click.capture="handleWatchPageLinkClick"
+            @click="handleWatchPageLinkClick"
             @auxclick="handleWatchPageLinkClick"
           >
             <h3
@@ -305,7 +305,7 @@
               <FtNewContentDot v-if="showNewSubscriptionFeedIndicator" />
               {{ displayTitle }}
             </h3>
-          </RouterLink>
+          </a>
           <button
             v-if="deArrowChangedContent || deArrowTogglePinned"
             :title="deArrowToggleTitle"
@@ -333,18 +333,20 @@
               :thumbnails="channelThumbnails"
             />
             <span class="channelNameText"><FtVerifiedBadge
+              v-if="channelSubscribed"
               :name="channelName"
               :subscribed="channelSubscribed"
-            /></span>
+            /><template v-else>{{ channelName }}</template></span>
           </button>
           <component
-            :is="disableChannelLinks ? 'span' : 'router-link'"
+            :is="disableChannelLinks ? 'span' : 'a'"
             v-else-if="channelId !== null"
             class="channelName"
             dir="auto"
-            :to="`/channel/${channelId}`"
+            :href="disableChannelLinks ? null : `#/channel/${channelId}`"
             :data-tab-title="channelName"
             :data-tab-avatar="channelThumbnails[0] || null"
+            @click="handleChannelLeftClick"
             @auxclick="handleChannelLinkClick"
           >
             <FtChannelAvatarStack
@@ -352,11 +354,12 @@
               :thumbnails="channelThumbnails"
             />
             <span class="channelNameText"><FtVerifiedBadge
+              v-if="data.authorVerified || data.authorVerifiedArtist || channelSubscribed"
               :name="channelName"
               :verified="data.authorVerified"
               :artist="data.authorVerifiedArtist"
               :subscribed="channelSubscribed"
-            /></span>
+            /><template v-else>{{ channelName }}</template></span>
           </component>
           <bdi
             v-else-if="channelName !== null"
@@ -367,18 +370,18 @@
               :thumbnails="channelThumbnails"
             />
             <span class="channelNameText"><FtVerifiedBadge
+              v-if="data.authorVerified || data.authorVerifiedArtist || channelSubscribed"
               :name="channelName"
               :verified="data.authorVerified"
               :artist="data.authorVerifiedArtist"
               :subscribed="channelSubscribed"
-            /></span>
+            /><template v-else>{{ channelName }}</template></span>
           </bdi>
-          <FtInlineMetadata
-            class="videoInfo"
-            icon-labels
+          <span
+            class="ftInlineMetadata iconLabels videoInfo"
           >
             <span
-              v-if="!isLive && !isUpcoming && !isPremium && !isStation && !hideViews && viewCount != null"
+              v-if="!isLive && !isUpcoming && !data.premium && !isStation && !hideViews && data.viewCount != null"
               class="viewCount"
             ><FtIcon
               :icon="['fas', 'eye']"
@@ -408,19 +411,18 @@
               :icon="['fas', 'users']"
               class="statIcon"
               aria-hidden="true"
-            />{{ t('Global.Counts.Watching Count', { count: parsedViewCount }, viewCount) }}</span>
-          </FtInlineMetadata>
-          <FtInlineMetadata
+            />{{ t('Global.Counts.Watching Count', { count: parsedViewCount }, data.viewCount) }}</span>
+          </span>
+          <span
             v-if="watchDateText"
-            class="watchDate"
-            icon-labels
+            class="ftInlineMetadata iconLabels watchDate"
           >
             <span><FtIcon
               :icon="['fas', 'clock-rotate-left']"
               class="statIcon"
               aria-hidden="true"
             />{{ watchDateText }}</span>
-          </FtInlineMetadata>
+          </span>
         </div>
         <FtCollaboratorsPrompt
           v-if="showCollaboratorsPrompt"
@@ -428,7 +430,7 @@
           @close="showCollaboratorsPrompt = false"
         />
         <div
-          v-if="isAiSlopWarned || isMembersOnly || is4k || hasCaptions || is8k || isNew || isVr180 || isVr360 || is3D"
+          v-if="isAiSlopWarned || data.isMembersOnly === true || data.is4k || data.hasCaptions || data.is8k || data.isNew || data.isVr180 || data.isVr360 || data.is3d"
           class="videoTagLine"
         >
           <div
@@ -439,90 +441,90 @@
               :icon="['fas', 'robot']"
               aria-hidden="true"
             />
-            {{ t('Search Listing.Label.Possibly AI-generated') }}
+            {{ cardLabels.possiblyAiGenerated }}
           </div>
           <div
-            v-if="isMembersOnly"
+            v-if="data.isMembersOnly === true"
             class="videoTag membersOnlyTag"
           >
             <FtIcon
               :icon="['fas', 'users']"
               aria-hidden="true"
             />
-            {{ t('Search Listing.Label.Members Only') }}
+            {{ cardLabels.membersOnly }}
           </div>
           <div
-            v-if="isNew"
+            v-if="data.isNew"
             class="videoTag"
-            :aria-label="t('Search Listing.Label.New')"
+            :aria-label="cardLabels.newLabel"
             role="img"
           >
-            {{ t('Search Listing.Label.New') }}
+            {{ cardLabels.newLabel }}
           </div>
           <div
-            v-if="is4k"
+            v-if="data.is4k"
             class="videoTag"
-            :aria-label="t('Search Listing.Label.4K')"
+            :aria-label="cardLabels.label4k"
             role="img"
           >
-            {{ t('Search Listing.Label.4K') }}
+            {{ cardLabels.label4k }}
           </div>
           <div
-            v-if="is8k"
+            v-if="data.is8k"
             class="videoTag"
-            :aria-label="t('Search Listing.Label.8K')"
+            :aria-label="cardLabels.label8k"
             role="img"
           >
-            {{ t('Search Listing.Label.8K') }}
+            {{ cardLabels.label8k }}
           </div>
           <div
-            v-if="isVr180"
+            v-if="data.isVr180"
             class="videoTag"
-            :aria-label="t('Search Listing.Label.VR180')"
+            :aria-label="cardLabels.vr180"
             role="img"
           >
-            {{ t('Search Listing.Label.VR180') }}
+            {{ cardLabels.vr180 }}
           </div>
           <div
-            v-if="isVr360"
+            v-if="data.isVr360"
             class="videoTag"
-            :aria-label="t('Search Listing.Label.360 Video')"
+            :aria-label="cardLabels.vr360"
             role="img"
           >
-            {{ t('Search Listing.Label.360 Video') }}
+            {{ cardLabels.vr360 }}
           </div>
           <div
-            v-if="is3D"
+            v-if="data.is3d"
             class="videoTag"
-            :aria-label="t('Search Listing.Label.3D')"
+            :aria-label="cardLabels.label3d"
             role="img"
           >
-            {{ t('Search Listing.Label.3D') }}
+            {{ cardLabels.label3d }}
           </div>
           <div
-            v-if="hasCaptions"
+            v-if="data.hasCaptions"
             class="videoTag"
-            :aria-label="t('Search Listing.Label.Closed Captions')"
+            :aria-label="cardLabels.closedCaptions"
             role="img"
           >
-            {{ t('Search Listing.Label.Subtitles') }}
+            {{ cardLabels.subtitles }}
           </div>
         </div>
         <div class="buttonStack">
-          <FtIconButton
+          <FtActionIconButton
             v-if="showVideoMenuButton"
             ref="videoMenuButton"
             class="optionsButton"
             :icon="['fas', 'ellipsis-vertical']"
-            :title="t('Video.More Options')"
+            :title="cardLabels.moreOptions"
             theme="base-no-default"
             :size="16"
             @click="openVideoOptionsMenu"
           />
         </div>
         <p
-          v-if="description && effectiveListTypeIsList && appearance === 'result'"
-          v-safer-html="description"
+          v-if="data.description && effectiveListTypeIsList && appearance === 'result'"
+          v-safer-html="data.description"
           class="description"
           dir="auto"
         />
@@ -579,7 +581,7 @@
 <script setup>
 import FtAddToPlaylistDropdown from '../FtAddToPlaylistDropdown/FtAddToPlaylistDropdown.vue'
 import { getSyncServerDeviceIcon } from '../../helpers/sync-server-sessions'
-import FtInlineMetadata from '../FtInlineMetadata/FtInlineMetadata.vue'
+import '../FtInlineMetadata/FtInlineMetadata.css'
 import { getAnimationSpeedMultiplier } from '../../helpers/animationSpeed'
 import { isReducedMotionEnabled } from '../../helpers/reducedMotion'
 import { useThumbnailSwipe } from '../../composables/useThumbnailSwipe'
@@ -595,14 +597,15 @@ import { queueSwipeAction, findSwipeDownload, downloadSwipeAction } from '../../
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { saveThumbnailManually, supportsThumbnailSaving } from '../../helpers/thumbnailSaving'
 import { FtIcon } from '@opentubex/icons'
-import { computed, defineAsyncComponent, inject, onBeforeUnmount, ref, toRef, useTemplateRef, watch } from 'vue'
+import { computed, defineAsyncComponent, getCurrentInstance, inject, onBeforeUnmount, ref, toRaw, toRef, useTemplateRef, watch } from 'vue'
 import WatchVideoDownloadPrompt from '../WatchVideoDownloadPrompt/lazyWatchVideoDownloadPrompt'
 import { downloadMenuItem } from '../../helpers/templateDownloads'
 import { useI18n } from 'vue-i18n'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 
 import FtChannelAvatarStack from '../FtChannelAvatar/FtChannelAvatarStack.vue'
 import FtEmbeddedProgress from '../FtEmbeddedProgress/FtEmbeddedProgress.vue'
+import FtActionIconButton from '../FtIconButton/FtActionIconButton.vue'
 import FtIconButton from '../FtIconButton/FtIconButton.vue'
 import FtDeArrowLogo from '../FtDeArrowLogo/FtDeArrowLogo.vue'
 import FtNewContentDot from '../FtNewContentDot/FtNewContentDot.vue'
@@ -612,6 +615,7 @@ import { vSaferHtml } from '../../directives/vSaferHtml.js'
 import { isCollaborativeVideoAuthor } from '../../helpers/video-collaborators'
 
 import store from '../../store/index'
+import { sharedQuickBookmarkLabels, sharedVideoCardLabels } from '../../helpers/sharedLabels'
 import { usesInvidiousInstance } from '../../../apiBackends'
 
 import {
@@ -643,6 +647,7 @@ import { isOriginalTitleOutdated, noteOriginalTitleShown, reportOriginalTitle } 
 import { liveReminder, supportsLiveReminders } from '../../helpers/liveReminders'
 import { withThumbnail } from '../../helpers/notificationHistory'
 import { getUpcomingPremiereTimestamp } from '../../helpers/subscription-entries.js'
+import { getVideoBadgeState } from '../../helpers/videoBadge.js'
 import { useThumbnailPlayback } from '../../composables/useThumbnailPlayback'
 import { isThumbnailPreviewImageUsable } from '../../helpers/thumbnailPreview.js'
 import { deArrowThumbnail, getSponsorBlockVideoLabel, loadDeArrowBranding } from '../../helpers/sponsorblock.js'
@@ -787,7 +792,9 @@ const emit = defineEmits([
 ])
 
 const { locale, t } = useI18n()
+const cardLabels = sharedVideoCardLabels
 const route = useRoute()
+const router = useRouter()
 const dateFormat = computed(() => store.getters.getDateFormat)
 const timeFormat = computed(() => store.getters.getTimeFormat)
 
@@ -802,24 +809,23 @@ const title = ref('')
 const channelName = ref(null)
 const channelId = ref(null)
 const channelCollaborators = ref([])
-const viewCount = ref(0)
 const uploadedTime = ref('')
 const uploadedTimeIsRelative = ref(false)
 const relativeTimeNow = useRelativeTimeClock()
-const relativeTimeDataLoadedAt = ref(Date.now())
-const relativeTimeClockAtLoad = ref(relativeTimeNow.value)
+let relativeTimeDataLoadedAt = Date.now()
+let relativeTimeClockAtLoad = relativeTimeNow.value
 const lengthSeconds = ref(0)
 const duration = ref('')
-const description = ref('')
 const published = ref(undefined)
 const displayedUploadedTime = computed(() => {
   if (uploadedTimeIsRelative.value && published.value) {
     const clockNow = relativeTimeNow.value
-    // Use the load-time clock while the shared tick is unchanged so reused cards
-    // aren't formatted against a stale value. Follow later ticks, including
-    // backward clock corrections.
-    const now = clockNow === relativeTimeClockAtLoad.value
-      ? relativeTimeDataLoadedAt.value
+    if (clockNow === relativeTimeClockAtLoad && uploadedTime.value !== '') {
+      return uploadedTime.value
+    }
+    // Follow later shared clock ticks, including backward clock corrections.
+    const now = clockNow === relativeTimeClockAtLoad
+      ? relativeTimeDataLoadedAt
       : clockNow
 
     return getRelativeTimeFromDate(published.value, false, true, now)
@@ -829,15 +835,6 @@ const displayedUploadedTime = computed(() => {
 })
 const isLive = ref(false)
 const isPremiere = ref(false)
-const is4k = ref(false)
-const is8k = ref(false)
-const isNew = ref(false)
-const isVr180 = ref(false)
-const isVr360 = ref(false)
-const is3D = ref(false)
-const hasCaptions = ref(false)
-const isMembersOnly = ref(false)
-const isMusic = ref(false)
 /** Channels on the AiSList warnlist are labelled instead of being hidden */
 const isAiSlopWarned = computed(() => isOnAiSlopList(store.getters.getAiSlopWarnedChannels, props.data))
 const isUpcoming = ref(false)
@@ -868,7 +865,6 @@ const linkDownloadId = computed(() => process.env.IS_IOS ? props.downloadId : ca
 watch(enableDownloads, (enabled) => {
   if (!enabled) showDownloadPrompt.value = false
 })
-const isPremium = ref(false)
 const hideViews = ref(false)
 const hoverPlayback = useThumbnailPlayback()
 const thumbnailPreviewActive = ref(false)
@@ -1242,9 +1238,6 @@ const progressPercentage = computed(() => {
 
 // Matches --shape-corner-medium on .thumbnailLink.
 const thumbnailProgressRadius = computed(() => 12 * store.getters.getUiRoundness / 100)
-
-/** @type {import('vue').ComputedRef<any[]>} */
-const hiddenChannels = computed(() => store.getters.getChannelsHiddenParsed)
 
 const playlistSharable = computed(() => {
   // `playlistId` can be undefined
@@ -2104,12 +2097,12 @@ function handleOptionsClick(option) {
       break
     case 'hideChannel': {
       const name = channelCollaborators.value.length > 0 ? channelCollaborators.value[0].name : channelName.value
-      hideChannel(name, channelId.value)
+      setChannelHidden(name, channelId.value, true)
       break
     }
     case 'unhideChannel': {
       const name = channelCollaborators.value.length > 0 ? channelCollaborators.value[0].name : channelName.value
-      unhideChannel(name, channelId.value)
+      setChannelHidden(name, channelId.value, false)
       break
     }
     case 'download':
@@ -2181,9 +2174,34 @@ const hideVideoViews = computed(() => store.getters.getHideVideoViews)
 /** @type {import('vue').ComputedRef<boolean>} */
 const shortenViewCounts = computed(() => store.getters.getShortenViewCounts)
 
+/** The view count of the video in its channel's subscription cache. */
+function findSubscriptionCacheViewCount() {
+  const channelId = props.data.authorId
+  if (typeof channelId !== 'string') return undefined
+  const { videoCache, shortsCache, liveCache } = store.state.subscriptionCache
+  for (const cache of [videoCache, shortsCache, liveCache]) {
+    const videos = cache[channelId]?.videos
+    if (!Array.isArray(videos)) continue
+    const entry = toRaw(videos).find(video => video.videoId === id.value)
+    if (entry) return entry.viewCount
+  }
+  return undefined
+}
+
+// History, user playlists and the subscription feeds show the view count from
+// when they saved the video. Show the highest count the history entry, written
+// when the video was last opened, or the subscription cache has. Their save
+// times don't tell when the counts were fetched, but view counts rarely drop.
+const viewCount = computed(() => {
+  const ownViewCount = props.data.viewCount
+  if (!Number.isFinite(ownViewCount) || isLive.value || isUpcoming.value || isStation.value) return ownViewCount
+  if (!inHistory.value && !inUserPlaylist.value && typeof props.data.isNewInSubscriptionFeed !== 'boolean') return ownViewCount
+  return Math.max(ownViewCount, ...[historyEntry.value?.viewCount, findSubscriptionCacheViewCount()].filter(Number.isFinite))
+})
+
 const parsedViewCount = computed(() => {
-  if (props.data.viewCount != null) {
-    return formatViewCount(props.data.viewCount, shortenViewCounts.value)
+  if (viewCount.value != null) {
+    return formatViewCount(viewCount.value, shortenViewCounts.value)
   }
 
   return props.data.viewCountText?.replace(' views', '') ?? ''
@@ -2324,13 +2342,8 @@ const isInQuickBookmarkPlaylist = computed(() => {
 const quickBookmarkIconText = computed(() => {
   if (!isQuickBookmarkEnabled.value) { return '' }
 
-  const translationProperties = {
-    playlistName: quickBookmarkPlaylist.value.playlistName,
-  }
-
-  return isInQuickBookmarkPlaylist.value
-    ? t('User Playlists.Remove from Favorites', translationProperties)
-    : t('User Playlists.Add to Favorites', translationProperties)
+  const labels = sharedQuickBookmarkLabels.value
+  return isInQuickBookmarkPlaylist.value ? labels.remove : labels.add
 })
 
 const quickBookmarkIconTheme = computed(() => isInQuickBookmarkPlaylist.value ? 'base favorite' : 'base')
@@ -2394,6 +2407,27 @@ const watchVideoRouterLink = computed(() => ({
   state: { tabTitle: watchTabTitle.value },
 }))
 
+const watchVideoHref = computed(() => {
+  const query = watchPageLinkQuery.value
+  const base = `#/watch/${id.value}`
+  if (!query) return base
+  let params = null
+  for (const key in query) {
+    const value = query[key]
+    if (value == null) continue
+    if (params === null) params = new URLSearchParams()
+    if (Array.isArray(value)) {
+      for (const item of value) {
+        if (item != null) params.append(key, String(item))
+      }
+    } else {
+      params.set(key, String(value))
+    }
+  }
+  const qs = params ? params.toString() : ''
+  return qs ? `${base}?${qs}` : base
+})
+
 /** @type {import('vue').ComputedRef<boolean>} */
 const useDeArrowTitles = computed(() => store.getters.getUseDeArrowTitles)
 
@@ -2428,6 +2462,10 @@ const shouldShowChannelResolverButton = computed(() => !disableChannelLinks.valu
 ))
 
 async function handleWatchPageLinkClick(event) {
+  if (event?.defaultPrevented) {
+    return
+  }
+
   // `auxclick` also fires for the right mouse button after `contextmenu`.
   // Treat only middle clicks as opening the video.
   if (event?.type === 'auxclick' && event.button !== 1) {
@@ -2509,12 +2547,31 @@ async function handleWatchPageLinkClick(event) {
 
   // Plain left click navigates in this tab: morph the thumbnail into the player
   if (plainLeftClick) {
+    event?.preventDefault()
     emit('open-video', { opensWatchPage: true })
     requestWatchPageViewTransition(event.currentTarget, {
       isShort: props.data.isShort === true && store.getters.getUseCustomShortsPlayer,
       allowVisiblePlayer: props.appearance === 'recommendation'
     })
+    router.push(watchVideoRouterLink.value)
   }
+}
+
+function handleChannelLeftClick(event) {
+  if (
+    disableChannelLinks.value ||
+    channelId.value === null ||
+    event.defaultPrevented ||
+    event.button !== 0 ||
+    event.ctrlKey ||
+    event.metaKey ||
+    event.shiftKey ||
+    event.altKey
+  ) {
+    return
+  }
+  event.preventDefault()
+  router.push(`/channel/${channelId.value}`)
 }
 
 function handleChannelLinkClick(event) {
@@ -2769,8 +2826,8 @@ function parseVideoData() {
     showCollaboratorsPrompt.value = false
     showSummaryPrompt.value = false
   }
-  relativeTimeDataLoadedAt.value = Date.now()
-  relativeTimeClockAtLoad.value = relativeTimeNow.value
+  relativeTimeDataLoadedAt = Date.now()
+  relativeTimeClockAtLoad = relativeTimeNow.value
   id.value = props.data.videoId
   title.value = props.data.title
 
@@ -2825,23 +2882,11 @@ function parseVideoData() {
 
   resolveDuration()
 
-  description.value = props.data.description
-  isStation.value = props.data.isStation === true
-  isLive.value = !isStation.value && (props.data.isLive || props.data.liveNow || props.data.lengthSeconds === undefined)
-  isPremiere.value = props.data.isPremiere === true ||
-    (isLive.value && props.data.premiereTimestamp > 0)
-  isUpcoming.value = props.data.isUpcoming || props.data.premiere
-  is4k.value = props.data.is4k
-  is8k.value = props.data.is8k
-  isNew.value = props.data.isNew
-  isVr180.value = props.data.isVr180
-  isVr360.value = props.data.isVr360
-  is3D.value = props.data.is3d
-  hasCaptions.value = props.data.hasCaptions
-  isMembersOnly.value = props.data.isMembersOnly === true
-  isMusic.value = props.data.isMusic === true
-  isPremium.value = props.data.premium || false
-  viewCount.value = props.data.viewCount
+  const badgeState = getVideoBadgeState(props.data)
+  isStation.value = badgeState.isStation
+  isLive.value = badgeState.isLive
+  isPremiere.value = badgeState.isPremiere
+  isUpcoming.value = badgeState.isUpcoming
   updateUploadedTime()
 
   hideViews.value = hideVideoViews.value ||
@@ -2914,7 +2959,7 @@ async function markAsWatched(fullySeen = false) {
     author: channelName.value,
     authorId: channelId.value,
     published: published.value,
-    description: description.value,
+    description: props.data.description,
     viewCount: viewCount.value,
     lengthSeconds: lengthSeconds.value,
     watchProgress: fullySeen ? lengthSeconds.value : historyEntry.value?.watchProgress ?? 0,
@@ -2923,8 +2968,8 @@ async function markAsWatched(fullySeen = false) {
     isLive: false,
     isStation: false,
     isUpcoming: false,
-    isMembersOnly: isMembersOnly.value,
-    ...(isMusic.value ? { isMusic: true } : {}),
+    isMembersOnly: props.data.isMembersOnly === true,
+    ...(props.data.isMusic === true ? { isMusic: true } : {}),
     type: 'video'
   }
 
@@ -3009,9 +3054,9 @@ const addToPlaylistVideoData = computed(() => ({
   ...(viewCount.value != null ? { viewCount: viewCount.value } : {}),
   premiereDate: props.data.premiereDate,
   premiereTimestamp: props.data.premiereTimestamp,
-  isMembersOnly: isMembersOnly.value,
+  isMembersOnly: props.data.isMembersOnly === true,
   // Lets Home's recommendations leave saved music out
-  ...(isMusic.value ? { isMusic: true } : {}),
+  ...(props.data.isMusic === true ? { isMusic: true } : {}),
 }))
 
 async function hideVideo() {
@@ -3046,25 +3091,25 @@ async function unhideVideo(videoId) {
 }
 
 /**
+ * Adds the channel to the channel filter, or removes it
  * @param {string} channelName
  * @param {string} channelId
+ * @param {boolean} hidden
  */
-function hideChannel(channelName, channelId) {
-  const newHiddenChannels = [...hiddenChannels.value, { name: channelId, preferredName: channelName }]
-
-  store.dispatch('updateChannelsHidden', JSON.stringify(newHiddenChannels))
-
-  showToast({ message: t('Channel Hidden', { channel: channelName }), icon: ['fas', 'eye-slash'] })
-}
-
-/**
- * @param {string} channelName
- * @param {string} channelId
- */
-function unhideChannel(channelName, channelId) {
-  store.dispatch('updateChannelsHidden', JSON.stringify(hiddenChannels.value.filter(c => c.name !== channelId)))
-
-  showToast({ message: t('Channel Unhidden', { channel: channelName }), icon: ['fas', 'eye'] })
+async function setChannelHidden(channelName, channelId, hidden) {
+  // Edit the saved list, which sync or another window may have changed.
+  const saved = await store.dispatch('updateChannelsHidden', saved => {
+    const others = JSON.parse(saved).filter(channel => (typeof channel === 'string' ? channel : channel?.name) !== channelId)
+    return JSON.stringify(hidden ? [...others, { name: channelId, preferredName: channelName }] : others)
+  })
+  if (!saved) {
+    showToast({ message: t('Channel.Failed to save subscription settings'), icon: ['fas', 'circle-exclamation'] })
+    return
+  }
+  showToast({
+    message: hidden ? t('Channel Hidden', { channel: channelName }) : t('Channel Unhidden', { channel: channelName }),
+    icon: hidden ? ['fas', 'eye-slash'] : ['fas', 'eye']
+  })
 }
 
 function toggleQuickBookmarked() {
@@ -3091,8 +3136,8 @@ async function addToQuickBookmarkPlaylist() {
     ...(viewCount.value != null ? { viewCount: viewCount.value } : {}),
     premiereDate: props.data.premiereDate,
     premiereTimestamp: props.data.premiereTimestamp,
-    isMembersOnly: isMembersOnly.value,
-    ...(isMusic.value ? { isMusic: true } : {}),
+    isMembersOnly: props.data.isMembersOnly === true,
+    ...(props.data.isMusic === true ? { isMusic: true } : {}),
   }
 
   const playlistName = quickBookmarkPlaylist.value.playlistName
@@ -3153,7 +3198,9 @@ function onDragStart(event) {
 }
 
 watch(() => props.data, parseVideoData, { immediate: true })
-watch(displayTitle, title => emit('display-title-change', title), { immediate: true })
+if (getCurrentInstance()?.vnode.props?.onDisplayTitleChange) {
+  watch(displayTitle, title => emit('display-title-change', title), { immediate: true })
+}
 watch([locale, dateFormat, timeFormat], updateUploadedTime)
 
 watch([useDeArrowTitles, useDeArrowThumbnails], ([titles, thumbnails]) => {
@@ -3166,20 +3213,19 @@ watch(id, () => {
   debounceGetDeArrowThumbnail.cancel()
 })
 
-watch([id, showDeArrowTitle, showDeArrowThumbnail], async ([videoId, titles, thumbnails]) => {
+watch([id, showDeArrowTitle, showDeArrowThumbnail], ([videoId, titles, thumbnails]) => {
   if (!videoId || (!titles && !thumbnails)) return
 
   if (!deArrowCache.value) {
-    await fetchDeArrowData(videoId)
+    fetchDeArrowData(videoId)
   } else if (thumbnails && deArrowCache.value.thumbnail == null) {
     debounceGetDeArrowThumbnail()
   }
 }, { immediate: true })
 
-watch(premiereTimestamp, schedulePremiereStartInvalidation, { immediate: true })
-watch([id, premiereTimestamp], syncLiveReminder, { immediate: true })
-
-watch(premiereTimestamp, (ts) => {
+watch([id, premiereTimestamp], ([_videoId, ts]) => {
+  schedulePremiereStartInvalidation(ts)
+  syncLiveReminder()
   if (ts > 0 && !removeLiveReminderUpdatedListener) {
     removeLiveReminderUpdatedListener = liveReminder.onUpdated((videoId, scheduled) => {
       if (videoId === id.value) {

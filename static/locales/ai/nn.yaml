@@ -882,6 +882,7 @@ Settings:
     Engine Limit: Du kan leggje til opptil {count} eigne søkjemotorar.
   Theme Settings:
     TV Layout: TV-oppsett
+    TV Screen Margin: "Skjermmarg"
     Toggle Playback With Tab Icon: Spel av og set på pause med faneikonet
     Switch Tabs on Mouse Release: "Byt fane når museknappen vert sleppt"
     Show New Tab Button Next to Tabs: Vis knappen for ny fane ved sida av fanene
@@ -979,6 +980,7 @@ Settings:
       Ayu Light: Ayu Light
       One Dark: One Dark
       Carbonfox: Carbonfox
+      Valyrian: Valyrisk
       Catppuccin Macchiato: Catppuccin Macchiato
       Tally Light: "Tally Lys"
       Tally Dark: "Tally Mørk"
@@ -1189,6 +1191,9 @@ Settings:
       Quality Limit on Metered Networks: "Kvalitetsgrense på nettverk med datamåling"
       No Limit: "Inga grense"
       Tooltip: "På mobildata og andre nettverk med datamåling startar videoar i denne kvaliteten eller lågare. Du kan framleis velje høgare kvalitet i avspelaren."
+    Quality Limit While Roaming:
+      Quality Limit While Roaming: "Kvalitetsgrense ved roaming"
+      Tooltip: "Ved roaming startar videoar i denne kvaliteten eller lågare. Viss nettverket òg har datamåling og grensa for nettverk med datamåling er lågare, gjeld ho. Du kan framleis velje høgare kvalitet i avspelaren."
     Enable DLNA Casting: "Aktiver DLNA-kasting"
     Skip Unavailable Playlist Videos: "Hopp over utilgjengelege videoar i spelelister"
     Show Up Next Prompt: "Vis Neste før videoar sluttar"
@@ -1383,6 +1388,10 @@ Settings:
       Metered: "På nettverk med datamåling"
       Always: "Alltid"
       Custom: "Tilpassa"
+    Landscape Rotation Modes:
+      Always: 'Alltid'
+      Fullscreen Button: 'Berre med fullskjermknappen'
+      Never: 'Aldri'
   Channel Settings:
     Channel Settings: Kanalinnstillingar
     Channel Settings Description: Hugs innstillingane du vel medan du ser på kvar einskild kanal, slik at dei blir brukte att neste gong du ser ein av videoane til kanalen.
@@ -1458,7 +1467,7 @@ Settings:
       On Unmetered Networks: På nettverk utan datamåling
       While Charging: Under lading
     Remove Listened Episodes: Fjern episodenedlastingar etter lytting
-    Remove Watched Videos: Fjern videonedlastingar etter vising
+    Remove Watched Videos: Fjern nedlastingar etter vising
   Thumbnail Saving:
     Thumbnail Saving: Miniatyrbilete
     Enable: Aktiver lagring av miniatyrbilete
@@ -1968,6 +1977,11 @@ Settings:
     Import backup formats: "Støtta format: OpenTubeX (.zip), NewPipe-tryggleikskopi (.zip)"
     Feeds Skipped: Podkastar og andre straumar vart hoppa over. Slå på RSS-straumar under Abonnement › RSS-straumar, og importer så fila der for å følgje dei.
   Sync Settings:
+    Saved Privacy Key Login Hint: "Denne eininga har framleis personvernnøkkelen for denne kontoen, så du kan la personvernpassordfrasen stå tom."
+    Pairing Unavailable: "Paring med ei anna eining krev ein synkroniseringstenar med ei https://-adresse som støttar sikker paring."
+    Saved Privacy Key Rejected: "Den lagra personvernnøkkelen på denne eininga låser ikkje lenger opp dei synkroniserte dataa. Skriv inn personvernpassordfrasen din."
+    Sign In Save Failed: "Kunne ikkje lagre innloggingen på denne eininga. Prøv å logge inn igjen."
+    Move Sync Now to App Header: "Flytt synkroniseringsknappen til apphovudet"
     Unsupported Sync Data: 'Ikkje-støtta eller ugyldige krypterte synkroniseringsdata'
     Incorrect Privacy Passphrase: 'Feil passfrase for personvern eller skadde synkroniseringsdata'
     Session Expired: 'Økta hos synkroniseringstenaren har gått ut. Logg inn att for å halde fram med synkroniseringa.'
@@ -2295,6 +2309,7 @@ Settings:
       Font Size: "tekststorleik, større tekst, mindre tekst, skrift"
       UI Scale: "zoom, storleik, større, mindre"
       TV Layout: "fjernsyn, TV, fjernkontroll, sofa"
+      TV Screen Margin: "overscan, kantar, ramme, kutta, mellomrom"
     Parental Control Settings:
       Show Family Friendly Only: "born, ungar, familie, barnesikring, foreldrekontroll"
     General Settings:
@@ -2928,6 +2943,7 @@ Video:
       Note at {time}: Notat ved {time}
       Note: Notat
     Hide Video: Skjul video
+    Rotate to Landscape: 'Roter til liggjande'
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'Attverande tid for førehandsannonsen: {remindingTimeSeconds}s'
     'Remaining SABR backoff time: {remindingTimeSeconds}s': 'Attverande ventetid for SABR: {remindingTimeSeconds}s'
@@ -3373,6 +3389,7 @@ Tooltips:
     Double-Tap the Sides to Skip: "Dobbelttrykk på høgre side av videoen for å spola framover eller på venstre side for å spola bakover med intervallet for framover- og bakoverspoling. Kvart nytt trykk på same side spolar igjen."
     Double-Tap With Two Fingers to Skip Chapters: "Dobbelttrykk med to fingrar på høgre side av videoen for å hoppe til neste kapittel, eller på venstre side for å gå tilbake til starten av gjeldande kapittel. I dei første 3 sekunda av eit kapittel går venstre side i staden til førre kapittel, så når du gjentek det, går du bakover gjennom kapitla."
     Auto Select Dubs: Når originallyden i ein video er på eit språk du ikkje kan lese, vert dubbinga på eit språk du kan lese spela av, om ho finst. Du kan lese appspråket, innhaldsspråket og språka som er lagde til under «Omsetjing». Du kan framleis velje eit anna lydspor i spelaren.
+    Rotate Wide Videos to Landscape in Fullscreen: 'Med «Berre med fullskjermknappen» opnar eit sveip oppover fullskjerm i ståande retning. Trykk på fullskjermknappen der for å rotere til liggjande.'
   External Player Settings:
     Ignore Default Arguments: Ikkje send andre standardargument enn URL-en til videoen til den eksterne spelaren, til dømes avspelingsfart eller URL til spelelista. Eigne argument vert framleis sende vidare.
   Download Settings:
@@ -3380,10 +3397,10 @@ Tooltips:
     Global Additional yt-dlp Arguments: Ekstra kommandolinjeargument som vert sende til yt-dlp for kvar nedlasting, til dømes --cookies-from-browser firefox.
     Concurrent Downloads: Det høgaste talet på yt-dlp-jobbar som kan køyre samstundes.
     Bandwidth Limit: Avgrensar den samla overføringsfarten til køen ved å dele grensa mellom jobbar som køyrer samstundes. Skriv inn 0 for inga grense.
-    Remove Listened Episodes: Slettar nedlastinga av ein RSS- eller podkastepisode når han vert rekna som sett, når du når grensa for sett eller merkjer han som sett. Ein episode som vert spelt av, vert sletta når du forlèt han. Andre nedlastingar vert verande.
-    Remove Listened Episodes To Trash: Flyttar nedlastinga av ein RSS- eller podkastepisode til papirkorga når han vert rekna som sett, når du når grensa for sett eller merkjer han som sett. Ein episode som vert spelt av, vert flytta når du forlèt han. Andre nedlastingar vert verande.
-    Remove Watched Videos: Slettar nedlastinga av ein video, eller av eit spor eller ein straum frå ein annan nettstad, når han vert rekna som sett, når du når grensa for sett eller merkjer han som sett. Ein video som vert spelt av, vert sletta når du forlèt han. Nedlastingar av spelelister, delar av videoar og RSS-episodar vert verande.
-    Remove Watched Videos To Trash: Flyttar nedlastinga av ein video, eller av eit spor eller ein straum frå ein annan nettstad, til papirkorga når han vert rekna som sett, når du når grensa for sett eller merkjer han som sett. Ein video som vert spelt av, vert flytta når du forlèt han. Nedlastingar av spelelister, delar av videoar og RSS-episodar vert verande.
+    Remove Listened Episodes: Slettar nedlastinga av ein RSS- eller podkastepisode når historikken reknar han som sett fordi du har lytta langt nok eller merkt han som sett. Historikken og kor langt du må lytte, vel du i personverninnstillingane. Viss han framleis vert spelt av, vert han sletta når du forlèt sida. Andre nedlastingar vert verande.
+    Remove Listened Episodes To Trash: Flyttar nedlastinga av ein RSS- eller podkastepisode til papirkorga når historikken reknar han som sett fordi du har lytta langt nok eller merkt han som sett. Historikken og kor langt du må lytte, vel du i personverninnstillingane. Viss han framleis vert spelt av, vert han flytta når du forlèt sida. Andre nedlastingar vert verande.
+    Remove Watched Videos: Slettar ei video- eller lydnedlasting, òg medium frå andre nettstader, når historikken reknar ho som sett fordi du har sett langt nok eller merkt ho som sett. Historikken og kor langt du må sjå, vel du i personverninnstillingane. Viss ho framleis vert spelt av, vert ho sletta når du forlèt sida. Nedlastingar av spelelister, delar av videoar og RSS-episodar vert verande.
+    Remove Watched Videos To Trash: Flyttar ei video- eller lydnedlasting til papirkorga, òg medium frå andre nettstader, når historikken reknar ho som sett fordi du har sett langt nok eller merkt ho som sett. Historikken og kor langt du må sjå, vel du i personverninnstillingane. Viss ho framleis vert spelt av, vert ho flytta når du forlèt sida. Nedlastingar av spelelister, delar av videoar og RSS-episodar vert verande.
   External Software Settings:
     yt-dlp Source: OpenTubeX kan anten bruke yt-dlp som er installert på systemet, eller laste ned og vedlikehalde sin eigen kopi av yt-dlp, som vert lagra i brukardatamappa.
     yt-dlp Channel: Vel kva utgjevingskanal for yt-dlp OpenTubeX skal laste ned og vedlikehalde. Stabil er tilrådd for dei fleste.
@@ -3446,6 +3463,7 @@ Tooltips:
     Notify About Inactive Channels: "Varslar deg når abonnerte kanalar og straumar ikkje publiserer noko på så lang tid. Kanalar-sida kan sortere dei etter siste opplasting."
   Theme Settings:
     TV Layout: Viser store rader med videoar som du flyttar deg gjennom med ein fjernkontroll, opnar sider frå ein stolpe på sida og spelar av videoar på heile skjermen. Android TV og Google TV startar med dette slått på.
+    TV Screen Margin: "Held grensesnittet unna kantane av skjermen, som mange TV-ar skjer bort. Slå det av viss TV-en din viser heile biletet."
     Toggle Playback With Tab Icon: Eit klikk på ikonet til ei fane med ein video som vert spelt av eller er sett på pause, set han på pause eller held fram utan å byte til fana.
     Switch Tabs on Mouse Release: "Eit klikk på ei fane byter til ho når du slepper museknappen i staden for når du trykkjer han ned, så å dra ei fane for å flytte ho byter ikkje til ho."
     Only Show Important Notifications: Gøymer varsel i appen som berre stadfestar ei handling eller melder ein status, inkludert dei som tilbyr Angre. Feil, åtvaringar, påminningar du har sett opp, og varsel som ber deg ta eit val, som oppdateringsførespurnader, blir framleis viste. Framdrift for bakgrunnsoperasjonar, som oppdatering av abonnement, blir vist i den globale framdriftslinja i staden for som eit varsel. Systemvarsel blir ikkje påverka.

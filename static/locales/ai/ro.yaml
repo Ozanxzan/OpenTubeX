@@ -864,6 +864,7 @@ Settings:
     Engine Limit: Puteți adăuga până la {count} motoare de căutare personalizate.
   Theme Settings:
     TV Layout: Aspect TV
+    TV Screen Margin: "Marginea ecranului"
     Toggle Playback With Tab Icon: Redare și pauză cu pictograma filei
     Switch Tabs on Mouse Release: "Comută filele la eliberarea butonului mouse-ului"
     Show New Tab Button Next to Tabs: Afișează butonul de filă nouă lângă file
@@ -1106,6 +1107,9 @@ Settings:
       Quality Limit on Metered Networks: "Limită de calitate în rețelele contorizate"
       No Limit: "Fără limită"
       Tooltip: "Pe datele mobile și în alte rețele contorizate, videoclipurile pornesc la această calitate sau la una mai mică. Puteți alege în continuare o calitate mai mare în player."
+    Quality Limit While Roaming:
+      Quality Limit While Roaming: "Limită de calitate în roaming"
+      Tooltip: "În roaming, videoclipurile pornesc la această calitate sau la una mai mică. Dacă rețeaua este și contorizată, iar limita pentru rețelele contorizate este mai mică, se aplică aceea. Puteți alege în continuare o calitate mai mare în player."
     Enable DLNA Casting: "Activează transmiterea DLNA"
     Skip Unavailable Playlist Videos: "Omite videoclipurile indisponibile din listele de redare"
     Show Up Next Prompt: "Afișează În continuare înainte de finalul videoclipurilor"
@@ -1286,6 +1290,10 @@ Settings:
       Metered: "În rețelele contorizate"
       Always: "Întotdeauna"
       Custom: "Personalizat"
+    Landscape Rotation Modes:
+      Always: 'Întotdeauna'
+      Fullscreen Button: 'Doar cu butonul de ecran complet'
+      Never: 'Niciodată'
   Channel Settings:
     Channel Settings: Setări pentru canale
     Channel Settings Description: Rețineți separat pentru fiecare canal setările alese în timpul vizionării, pentru a fi aplicate din nou când vizionați alt videoclip al canalului.
@@ -1359,7 +1367,7 @@ Settings:
       On Unmetered Networks: În rețele necontorizate
       While Charging: În timpul încărcării
     Remove Listened Episodes: Elimină descărcările episoadelor după ascultare
-    Remove Watched Videos: Elimină descărcările videoclipurilor după vizionare
+    Remove Watched Videos: Elimină descărcările după vizionare
   Thumbnail Saving:
     Thumbnail Saving: Miniaturi
     Enable: Activează salvarea miniaturilor
@@ -1808,6 +1816,11 @@ Settings:
     Import backup formats: "Formate acceptate: OpenTubeX (.zip), copie de rezervă NewPipe (.zip)"
     Feeds Skipped: Podcasturile și alte fluxuri au fost omise. Pentru a le urmări, activează fluxurile RSS în Abonamente › Fluxuri RSS, apoi importă fișierul acolo.
   Sync Settings:
+    Saved Privacy Key Login Hint: "Acest dispozitiv are încă cheia de confidențialitate pentru acest cont, așa că poți lăsa necompletată fraza de acces pentru confidențialitate."
+    Pairing Unavailable: "Asocierea cu alt dispozitiv necesită un server de sincronizare cu o adresă https:// care acceptă asocierea securizată."
+    Saved Privacy Key Rejected: "Cheia de confidențialitate salvată pe acest dispozitiv nu mai deblochează datele sincronizate. Introdu fraza de acces pentru confidențialitate."
+    Sign In Save Failed: "Conectarea nu a putut fi salvată pe acest dispozitiv. Încearcă să te conectezi din nou."
+    Move Sync Now to App Header: "Mută butonul de sincronizare în antetul aplicației"
     Unsupported Sync Data: 'Date de sincronizare criptate neacceptate sau nevalide'
     Incorrect Privacy Passphrase: 'Frază secretă pentru confidențialitate incorectă sau date de sincronizare deteriorate'
     Session Expired: 'Sesiunea serverului de sincronizare a expirat. Conectați-vă din nou pentru a relua sincronizarea.'
@@ -2122,6 +2135,7 @@ Settings:
       Font Size: "dimensiunea textului, text mai mare, text mai mic, font"
       UI Scale: "zoom, mărime, mai mare, mai mic"
       TV Layout: "televizor, TV, telecomandă, canapea"
+      TV Screen Margin: "overscan, margini, chenar, tăiat, spațiu gol"
     Parental Control Settings:
       Show Family Friendly Only: "copii, familie, control parental, siguranța copiilor"
     General Settings:
@@ -2653,6 +2667,7 @@ Video:
       Note at {time}: Notă la {time}
       Note: Notă
     Hide Video: Ascunde videoclipul
+    Rotate to Landscape: 'Rotește în modul peisaj'
   External Media:
     Open Local Network Link: "Deschizi {url}? Acest link indică spre acest computer sau spre rețeaua ta locală."
     Dislikes: "Apreciere negativă | Aprecieri negative | Aprecieri negative"
@@ -3068,15 +3083,16 @@ Tooltips:
     Double-Tap the Sides to Skip: "Atingeți de două ori partea dreaptă a videoclipului pentru a derula înainte sau partea stângă pentru a derula înapoi, cu intervalul de derulare înainte / înapoi. Fiecare atingere în plus pe aceeași parte derulează din nou."
     Double-Tap With Two Fingers to Skip Chapters: "Atingeți de două ori cu două degete partea dreaptă a videoclipului pentru a trece la capitolul următor sau partea stângă pentru a reveni la începutul capitolului curent. În primele 3 secunde ale unui capitol, partea stângă duce în schimb la capitolul anterior, astfel încât, repetând gestul, vă deplasați înapoi prin capitole."
     Auto Select Dubs: Când sunetul original al unui videoclip este într-o limbă pe care nu o citiți, redă dublajul acestuia într-o limbă pe care o citiți, dacă există. Citiți limba aplicației, limba conținutului și limbile adăugate la „Traducere”. Puteți alege în continuare altă piesă audio în player.
+    Rotate Wide Videos to Landscape in Fullscreen: 'Cu „Doar cu butonul de ecran complet”, glisarea în sus deschide ecranul complet în modul portret. Atinge acolo butonul de ecran complet pentru a roti în modul peisaj.'
   Download Settings:
     Download Folder: Videoclipurile sunt salvate în acest folder. Lăsați necompletat pentru a folosi folderul Descărcări al sistemului.
     Global Additional yt-dlp Arguments: Argumente suplimentare de linie de comandă transmise către yt-dlp pentru fiecare descărcare, de exemplu --cookies-from-browser firefox.
     Concurrent Downloads: Numărul maxim de activități yt-dlp care pot rula simultan.
     Bandwidth Limit: Limitează rata de transfer combinată a cozii împărțind această limită între activitățile simultane. Introduceți 0 pentru eliminarea limitei.
-    Remove Listened Episodes: Șterge descărcarea unui episod RSS sau podcast după ce contează ca vizionat, când atingi pragul de vizionare sau îl marchezi ca vizionat. Un episod care rulează este șters când îl părăsești. Celelalte descărcări rămân.
-    Remove Listened Episodes To Trash: Mută în coșul de gunoi descărcarea unui episod RSS sau podcast după ce contează ca vizionat, când atingi pragul de vizionare sau îl marchezi ca vizionat. Un episod care rulează este mutat când îl părăsești. Celelalte descărcări rămân.
-    Remove Watched Videos: Șterge descărcarea unui videoclip sau a unei piese ori a unui stream de pe alt site după ce contează ca vizionat, când atingi pragul de vizionare sau îl marchezi ca vizionat. Un videoclip care rulează este șters când îl părăsești. Descărcările de playlisturi, părțile de videoclipuri și episoadele RSS rămân.
-    Remove Watched Videos To Trash: Mută în coșul de gunoi descărcarea unui videoclip sau a unei piese ori a unui stream de pe alt site după ce contează ca vizionat, când atingi pragul de vizionare sau îl marchezi ca vizionat. Un videoclip care rulează este mutat când îl părăsești. Descărcările de playlisturi, părțile de videoclipuri și episoadele RSS rămân.
+    Remove Listened Episodes: Șterge descărcarea unui episod RSS sau podcast după ce istoricul vizionărilor îl consideră vizionat, fie pentru că l-ai ascultat suficient, fie pentru că l-ai marcat ca vizionat. Istoricul vizionărilor și cât trebuie să asculți se setează în setările de confidențialitate. Dacă încă rulează, este șters când îi părăsești pagina. Celelalte descărcări sunt păstrate.
+    Remove Listened Episodes To Trash: Mută în coșul de gunoi descărcarea unui episod RSS sau podcast după ce istoricul vizionărilor îl consideră vizionat, fie pentru că l-ai ascultat suficient, fie pentru că l-ai marcat ca vizionat. Istoricul vizionărilor și cât trebuie să asculți se setează în setările de confidențialitate. Dacă încă rulează, este mutat când îi părăsești pagina. Celelalte descărcări sunt păstrate.
+    Remove Watched Videos: Șterge o descărcare video sau audio, inclusiv conținut media de pe alte site-uri, după ce istoricul vizionărilor o consideră vizionată, fie pentru că ai vizionat-o suficient, fie pentru că ai marcat-o ca vizionată. Istoricul vizionărilor și cât trebuie să vizionezi se setează în setările de confidențialitate. Dacă încă rulează, este ștearsă când îi părăsești pagina. Descărcările de playlisturi, părțile de videoclipuri și episoadele RSS sunt păstrate.
+    Remove Watched Videos To Trash: Mută în coșul de gunoi o descărcare video sau audio, inclusiv conținut media de pe alte site-uri, după ce istoricul vizionărilor o consideră vizionată, fie pentru că ai vizionat-o suficient, fie pentru că ai marcat-o ca vizionată. Istoricul vizionărilor și cât trebuie să vizionezi se setează în setările de confidențialitate. Dacă încă rulează, este mutată când îi părăsești pagina. Descărcările de playlisturi, părțile de videoclipuri și episoadele RSS sunt păstrate.
   External Software Settings:
     yt-dlp Source: OpenTubeX poate folosi yt-dlp instalat în sistem sau poate descărca și gestiona propria copie yt-dlp, stocată în directorul cu datele utilizatorului.
     yt-dlp Channel: Selectați canalul de lansare yt-dlp pe care OpenTubeX îl descarcă și îl gestionează. Canalul stabil este recomandat pentru majoritatea utilizatorilor.
@@ -3136,6 +3152,7 @@ Tooltips:
     Notify About Inactive Channels: "Vă notifică atunci când canalele la care sunteți abonat și fluxurile nu publică nimic atât de mult timp. Pagina Canale le poate sorta după ultima încărcare."
   Theme Settings:
     TV Layout: Afișează rânduri mari de videoclipuri prin care te deplasezi cu telecomanda, deschide pagini dintr-o bară laterală și redă videoclipurile pe tot ecranul. Android TV și Google TV pornesc cu această opțiune activată.
+    TV Screen Margin: "Ține interfața departe de marginile ecranului, pe care multe televizoare le taie. Dezactivează dacă televizorul tău arată toată imaginea."
     Toggle Playback With Tab Icon: Un clic pe pictograma unei file cu un videoclip redat sau pus pe pauză îl pune pe pauză sau îl reia fără a comuta la acea filă.
     Switch Tabs on Mouse Release: "Un clic pe o filă comută la ea când eliberezi butonul mouse-ului, nu când îl apeși, astfel încât tragerea unei file pentru a o muta nu comută la ea."
     Only Show Important Notifications: Ascunde notificările din aplicație care doar confirmă o acțiune sau raportează o stare, inclusiv cele care oferă Anulare. Erorile, avertismentele, mementourile pe care le-ați configurat și notificările care cer o decizie, precum solicitările de actualizare, apar în continuare. Progresul operațiunilor din fundal, precum reîmprospătarea abonamentelor, este afișat în bara de progres globală în loc de o notificare. Notificările sistemului nu sunt afectate.

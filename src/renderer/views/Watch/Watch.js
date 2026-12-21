@@ -4,6 +4,7 @@ import FtFixedBackground from '../../components/FtFixedBackground/FtFixedBackgro
 import FtPhonePanel from '../../components/FtPhonePanel/FtPhonePanel.vue'
 import PhoneCommentsButton from '../../components/PhoneCommentsButton/PhoneCommentsButton.vue'
 import PhoneDescriptionButton from '../../components/PhoneDescriptionButton/PhoneDescriptionButton.vue'
+import WatchVideoStats from '../../components/WatchVideoStats/WatchVideoStats.vue'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
 import { useOwnRoute } from '../../composables/useOwnRoute'
 import { usePanelSize } from '../../composables/usePanelSize'
@@ -326,6 +327,7 @@ export default defineComponent({
     FtPhonePanel,
     PhoneCommentsButton,
     PhoneDescriptionButton,
+    WatchVideoStats,
     'ft-shaka-video-player': FtShakaVideoPlayer,
     WatchCast,
     WatchVideoDownloadPrompt,
@@ -395,6 +397,8 @@ export default defineComponent({
       supportsChromecast: supportsCasting,
       phoneLayout: usePhoneLayout(),
       portraitLayout: usePhoneLayout('(orientation: portrait)'),
+      // Phones in portrait label the video actions, which landscape has room to show
+      narrowLayout: usePhoneLayout('(max-width: 600px)'),
       currentLocale: locale,
       tabId,
       isIncognitoTab,
@@ -415,6 +419,7 @@ export default defineComponent({
     return {
       mobilePanel: null,
       startNextVideoInFullscreen: false,
+      startNextVideoInPortraitFullscreen: false,
       startNextVideoInFullwindow: false,
       startNextVideoInPip: false,
       miniPlayerStartHeight: 0,
@@ -561,6 +566,7 @@ export default defineComponent({
       channelThumbnail: '',
       channelId: '',
       channelCollaborators: [],
+      channelSubscriptionCount: null,
       channelSubscriptionCountText: '',
       videoPublished: 0,
       premiereDate: undefined,
@@ -790,6 +796,19 @@ export default defineComponent({
     },
     castingActive() {
       return this.chromecastActive || this.dlnaCastActive
+    },
+    /**
+     * Whether the compact video stats have anything to show: their loading
+     * skeleton, the views, or when the video was published
+     */
+    videoStatsAvailable() {
+      return this.watchNextPending || (this.isLive && !this.isLiveContent) || this.videoPublished > 0 ||
+        (this.videoViewCount != null && !this.$store.getters.getHideVideoViews)
+    },
+    castButtonAvailable() {
+      return this.playerReady && (this.isElectron || this.isCapacitor) &&
+        (this.castProtocols.includes('dlna') || (this.supportsChromecast && (this.castProtocols.includes('googleCast') || this.castProtocols.includes('fcast')))) &&
+        !this.customShortsPlayerActive && !this.localFilePlayback && !this.isUpcoming && !this.errorMessage
     },
     phonePanelsEnabled() {
       const { metadata, comments, transcript, liveChat } = this.fullscreenDocks
@@ -3415,6 +3434,7 @@ export default defineComponent({
       this.channelId = ''
       this.channelCollaborators = []
       this.isMembersOnlyVideo = null
+      this.channelSubscriptionCount = null
       this.channelSubscriptionCountText = ''
       this.videoPublished = 0
       this.premiereDate = undefined
@@ -4597,7 +4617,7 @@ export default defineComponent({
         let parsedDescription = null
         if (localizedDescription?.runs) {
           try {
-            parsedDescription = parseLocalTextRuns(localizedDescription.runs)
+            parsedDescription = parseLocalTextRuns(localizedDescription.runs, undefined, { looseChannelNameDetection: true })
           } catch (error) {
             console.error('Failed to extract the localised description, falling back to the standard one.', error, JSON.stringify(localizedDescription.runs))
           }
@@ -4635,7 +4655,7 @@ export default defineComponent({
                 !isOriginalLocalText(description.runs, result.basic_info.short_description)) {
               return
             }
-            this.videoDescription = parseLocalTextRuns(description.runs)
+            this.videoDescription = parseLocalTextRuns(description.runs, undefined, { looseChannelNameDetection: true })
             if (this.videoMetadataTexts) {
               this.videoMetadataTexts = { ...this.videoMetadataTexts, descriptionHtml: this.videoDescription }
             }
@@ -4709,8 +4729,10 @@ export default defineComponent({
         const subCount = parseInRequestLanguage(result, () => parseLocalSubscriberCount(subscriberCountText ?? ''))
 
         if (!isNaN(subCount)) {
+          this.channelSubscriptionCount = subCount
           this.channelSubscriptionCountText = subCount >= 10000 ? formatNumber(subCount, { notation: 'compact' }) : formatSubscriberCount(subCount)
         } else {
+          this.channelSubscriptionCount = null
           this.channelSubscriptionCountText = ''
         }
 
@@ -5231,8 +5253,10 @@ export default defineComponent({
 
           const subCount = parseLocalSubscriberCount(result.subCountText)
           if (!isNaN(subCount)) {
+            this.channelSubscriptionCount = subCount
             this.channelSubscriptionCountText = subCount >= 10000 ? formatNumber(subCount, { notation: 'compact' }) : formatSubscriberCount(subCount)
           } else {
+            this.channelSubscriptionCount = null
             this.channelSubscriptionCountText = ''
           }
 
@@ -8193,7 +8217,7 @@ export default defineComponent({
       }
 
       const savedQuality = getSavedChannelPreference(this.$store, this.channelId, 'videoQuality')
-      // The player lowers it on metered networks, and raises it again when the network changes
+      // The player lowers it on metered and roaming networks, and raises it again when the network changes
       this.currentVideoQuality = savedQuality === undefined
         ? this.getDefaultVideoQuality()
         : this.normalizeVideoQuality(savedQuality)
@@ -8206,6 +8230,7 @@ export default defineComponent({
         const miniPlayerStartHeight = player.getMiniPlayerHandoffHeight?.() ?? 0
         const uiState = await player.destroyPlayer(options)
         this.startNextVideoInFullscreen = uiState.startNextVideoInFullscreen
+        this.startNextVideoInPortraitFullscreen = uiState.startNextVideoInPortraitFullscreen
         this.startNextVideoInFullwindow = uiState.startNextVideoInFullwindow
         this.startNextVideoInPip = uiState.startNextVideoInPip
         this.miniPlayerStartHeight = miniPlayerStartHeight
@@ -8248,8 +8273,8 @@ export default defineComponent({
         playbackRate: restoredPlaybackRate,
         videoQuality: this.normalizeVideoQuality(payload?.videoQuality) ||
           this.normalizeVideoQuality(this.currentVideoQuality) || null,
-        meteredQualityLimitOverridden: payload?.meteredQualityLimitOverridden === true,
-        meteredConnection: Number.isInteger(payload?.meteredConnection) ? payload.meteredConnection : null,
+        networkQualityLimitOverridden: payload?.networkQualityLimitOverridden === true,
+        limitedConnection: Number.isInteger(payload?.limitedConnection) ? payload.limitedConnection : null,
         loopEnabled: payload?.loopEnabled === true,
         abRepeat: {
           start: Number.isFinite(payload?.abRepeat?.start) ? payload.abRepeat.start : null,
