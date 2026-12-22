@@ -42,6 +42,7 @@ import { emitCommentPinsChanged } from '../../helpers/sync-comment-pins.js'
 import { SYNC_OPTION_REASONS } from '../../helpers/sync-server-scheduling.js'
 import { normalizeQuickSettings } from '../../helpers/quickSettings.js'
 import { normalizeFullscreenActions } from '../../helpers/fullscreenActions.js'
+import { normalizeMediaNotificationButtons } from '../../helpers/mediaNotificationButtons.js'
 import { normalizeFloatingMiniPlayerControls, normalizePhoneMiniPlayerControls } from '../../helpers/miniPlayerControls.js'
 import { normalizeSubscriptionTabs } from '../../helpers/subscriptionTabs.js'
 import { normalizeControlBarButtons } from '../../helpers/controlBarButtons.js'
@@ -55,7 +56,7 @@ import { RSS_FEED_SEEN_ITEM_MARKS } from '../../helpers/rssFeedSeenItems.js'
 import { filterAvailableNavigationItems } from '../../../navigationAvailability.js'
 import { normalizeNavigationItems } from '../../../navigationItems.js'
 import { splitOutSettingValues } from '../../../datastores/settingsMigrations.js'
-import { migrateSyncServerUrl } from '../../helpers/settings-migrations.js'
+import { migrateSyncServerUrl, migrateYouTubeAccount } from '../../helpers/settings-migrations.js'
 import { setDiagnosticLogging } from '../../helpers/diagnostics.js'
 import { setAlwaysUseGoogleVideoBackupServer } from '../../helpers/player/googleVideoFallback.js'
 import { networkMetered } from '../../helpers/player/networkQualityLimit.js'
@@ -669,7 +670,7 @@ export function trackSettingWrite(settingId, write) {
 const PROFILE_ROUTED_CUSTOM_SETTINGS = new Set([
   'preferredCaptionLocale', 'baseTheme', 'systemLightTheme', 'systemDarkTheme', 'mainColor', 'secColor',
   'tabBarPosition', 'materialSeedColor', 'signalAccentColor', 'iconPack', 'moveDownloadsToAppHeader',
-  'fullscreenActions', 'floatingMiniPlayerControls', 'phoneMiniPlayerControls', 'subscriptionTabs', 'controlBarButtons', 'playerMenuControls', 'hiddenPlayerMenuControls',
+  'fullscreenActions', 'mediaNotificationButtons', 'floatingMiniPlayerControls', 'phoneMiniPlayerControls', 'subscriptionTabs', 'controlBarButtons', 'playerMenuControls', 'hiddenPlayerMenuControls',
   'quickSettings', 'quickPlaybackSpeedBarOptions', 'navigationItems', 'homeSectionLayout',
 ])
 
@@ -1023,6 +1024,7 @@ const customGetters = {
     (state.thumbnailDataSaverMode === 'metered' && networkMetered.value),
 
   getFullscreenActions: (state) => normalizeFullscreenActions(state.fullscreenActions),
+  getMediaNotificationButtons: (state) => normalizeMediaNotificationButtons(state.mediaNotificationButtons),
   getFloatingMiniPlayerControls: (state) => normalizeFloatingMiniPlayerControls(state.floatingMiniPlayerControls),
   getPhoneMiniPlayerControls: (state) => normalizePhoneMiniPlayerControls(state.phoneMiniPlayerControls),
   getSubscriptionTabs: (state) => normalizeSubscriptionTabs(state.subscriptionTabs),
@@ -1199,6 +1201,21 @@ export function whenSyncServerSnapshotLoaded() {
   return syncServerSnapshotLoad
 }
 
+/**
+ * Takes the sync server snapshot that another window saved last, if its
+ * broadcast hasn't reached this window yet. A sync merges against it, and a
+ * stale one would undo that window's baselines. Call it with the sync lock held.
+ * @returns {Promise<void>}
+ */
+export async function catchUpSyncServerSnapshot() {
+  if (!process.env.IS_ELECTRON || !commitLoadedSyncServerSnapshot) return
+  const commitSnapshot = commitLoadedSyncServerSnapshot
+  // Newer than any broadcast this window applied, and committed before it
+  // handles another, so the preload drops the older ones still on their way.
+  const newer = await window.ftElectron.findNewerSetting('syncServerSnapshot')
+  if (newer) commitSnapshot(typeof newer.value === 'string' ? newer.value : DEFAULT_SETTINGS.syncServerSnapshot)
+}
+
 const customMutations = {
   setSyncServerSnapshot: (state, value) => {
     state.syncServerSnapshot = value
@@ -1289,6 +1306,17 @@ function updateSavedPlaylistBookmarks(commit, update) {
     commit('setPlaylistBookmarks', bookmarks)
   }
   return runLockedSettingUpdate('playlistBookmarks', persist)
+}
+
+/** The playlists that the shared bookmarks or a separate profile's still save */
+async function savedPlaylistBookmarkIds() {
+  const ids = new Set()
+  const add = bookmarks => Array.isArray(bookmarks) && bookmarks.forEach(bookmark => ids.add(bookmark?.playlist?.id))
+  add(await DBSettingHandlers.findValue('playlistBookmarks'))
+  for (const profile of await DBProfileHandlers.find()) {
+    if (profile.separate === true) add(profile.playlistBookmarks)
+  }
+  return ids
 }
 
 const updateOptimisticSetting = createOptimisticSettingUpdater()
@@ -1448,6 +1476,12 @@ const customActions = {
     'fullscreenActions',
     normalizeFullscreenActions(value)
   ),
+  updateMediaNotificationButtons: ({ commit, state }, value) => updateOrderedSetting(
+    commit,
+    state,
+    'mediaNotificationButtons',
+    normalizeMediaNotificationButtons(value)
+  ),
   updateFloatingMiniPlayerControls: ({ commit, state }, value) => updateOrderedSetting(
     commit,
     state,
@@ -1509,6 +1543,7 @@ const customActions = {
   ),
 
   updatePinnedPlaylistIds: ({ commit, state }, update) => updateSharedSetting(commit, state, 'pinnedPlaylistIds', update),
+  updatePinnedSubscriptionGroupIds: ({ commit, state }, update) => updateSharedSetting(commit, state, 'pinnedSubscriptionGroupIds', update),
   updateUserPlaylistsPinnedIds: ({ commit, state }, update) => updateSharedSetting(commit, state, 'userPlaylistsPinnedIds', update),
   // Takes the new groups or a function that derives them from the saved ones
   updatePlaylistGroups: ({ commit, state }, update) => updateSharedSetting(commit, state, 'playlistGroups', update),
@@ -1600,17 +1635,29 @@ const customActions = {
     bookmark,
   ]),
 
-  removePlaylistBookmark: async ({ commit, dispatch, state }, playlistId) => {
+  removePlaylistBookmark: async ({ dispatch }, playlistId) => {
     const removed = await dispatch(
       'updateActivePlaylistBookmarks',
       bookmarks => bookmarks.filter(bookmark => bookmark?.playlist?.id !== playlistId)
     )
     if (!removed) return false
-    // Saving the playlist again should not bring back an old pin.
-    if (state.userPlaylistsPinnedIds.includes(playlistId)) {
-      await updateSharedSetting(commit, state, 'userPlaylistsPinnedIds', ids => ids.filter(id => id !== playlistId))
-    }
+    await dispatch('unpinRemovedPlaylistBookmarks', [playlistId])
     return true
+  },
+
+  // Saving a playlist again should not bring back an old pin. Every profile shares the pins,
+  // so one that still saves the playlist keeps it, as does one whose bookmarks can't be read.
+  unpinRemovedPlaylistBookmarks: async ({ dispatch }, playlistIds) => {
+    const savedIds = await savedPlaylistBookmarkIds().catch(error => {
+      console.error(error)
+      return null
+    })
+    if (savedIds === null) return
+    const unsavedIds = new Set(playlistIds.filter(id => !savedIds.has(id)))
+    if (unsavedIds.size === 0) return
+    // Checks the saved pins, which can have one from another window that this one hasn't received yet.
+    const unpin = ids => ids.some(id => unsavedIds.has(id)) ? ids.filter(id => !unsavedIds.has(id)) : ids
+    await Promise.all([dispatch('updateUserPlaylistsPinnedIds', unpin), dispatch('updatePinnedPlaylistIds', unpin)])
   },
 
   // Applies `update` to the bookmarks of the active profile: a separate
@@ -1937,15 +1984,22 @@ const customActions = {
 
       for (const { _id, value } of userSettings) {
         let resolvedValue = value
-        if (_id === 'syncServerUrl') {
-          const migratedUrl = migrateSyncServerUrl(value)
-          if (migratedUrl !== value) {
-            try {
-              await DBSettingHandlers.upsert(_id, migratedUrl)
-              resolvedValue = migratedUrl
-            } catch (error) {
-              console.error('Failed to migrate sync server URL', error)
-            }
+        const migrate = _id === 'syncServerUrl' ? migrateSyncServerUrl : _id === 'youTubeAccount' ? migrateYouTubeAccount : null
+        const migratedValue = migrate ? migrate(value) : value
+        if (migratedValue !== value) {
+          try {
+            resolvedValue = await withLock(`opentubex-setting-${_id}`, async () => {
+              // Migrates what is saved now, as another window may have
+              // migrated or replaced it since, so a new sign-in ID can't
+              // replace one already in use.
+              const saved = await DBSettingHandlers.findValue(_id)
+              if (saved === undefined) return value
+              const migratedSaved = migrate(saved)
+              if (migratedSaved !== saved) await DBSettingHandlers.upsert(_id, migratedSaved)
+              return migratedSaved
+            })
+          } catch (error) {
+            console.error(`Failed to migrate ${_id}`, error)
           }
         }
         if (settingsWithSideEffects.includes(_id) && !Object.hasOwn(startupProfileSettings, _id)) {

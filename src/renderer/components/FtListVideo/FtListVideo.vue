@@ -662,6 +662,7 @@ import { getKnownResultChannelThumbnail, useResultChannelAvatar } from '../../co
 import { formatDate, formatDateTime } from '../../helpers/dateFormat.js'
 import { getYoutubeVideoShareUrl } from '../../helpers/share'
 import { isTileMarkShortcut, tileKeyboardShortcutsKey } from '../../helpers/tileNavigation'
+import { keepsBrowserContextMenu } from '../../helpers/browserContextMenu'
 import { playInBackgroundKey, useIncognitoTab, watchNavigationKey } from '../../tabs/TabContext'
 import thumbnailPlaceholder from '../../assets/img/thumbnail_placeholder.svg'
 import { withTimeoutFallback } from '../../../sharedUtils.js'
@@ -1933,11 +1934,7 @@ function openVideoContextMenu(event) {
     return
   }
 
-  if (!process.env.IS_ELECTRON) {
-    const selection = window.getSelection()
-    // Only Electron can merge native image and selection actions into our menu.
-    if (target.closest('img, video') || (selection && !selection.isCollapsed && selection.containsNode(target, true))) return
-  }
+  if (keepsBrowserContextMenu(event)) return
 
   event.preventDefault()
   event.stopPropagation()
@@ -3071,7 +3068,7 @@ async function hideVideo() {
   if (!saved) return
 
   showToast({
-    message: t('Video Hidden'),
+    message: t('Video Hidden From Lists'),
     time: 5000,
     icon: ['fas', 'eye-slash'],
     buttons: [{
@@ -3087,7 +3084,7 @@ async function hideVideo() {
 /** @param {string} videoId */
 async function unhideVideo(videoId) {
   if (!await store.dispatch('updateVideosHidden', saved => JSON.stringify(JSON.parse(saved).filter(item => item?.videoId !== videoId)))) return
-  showToast({ message: t('Video Unhidden'), icon: ['fas', 'eye'] })
+  showToast({ message: t('Video Shown In Lists Again'), icon: ['fas', 'eye'] })
 }
 
 /**

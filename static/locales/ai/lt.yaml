@@ -387,6 +387,8 @@ Subscriptions:
     Follow Settings: "Sekimo nustatymai"
     Play Live Streams Automatically: Automatiškai leisti tiesiogines transliacijas
     Play Live Streams Automatically Description: "Leidžia jas be garso fono skirtuke, kol veikia OpenTubeX, net iš sistemos dėklo, kad jūsų Twitch paskyra išlaikytų žiūrėjimo serijas."
+    Live Notifications On: "Gausite pranešimą, kai {channel} pradės tiesioginę transliaciją"
+    Live Notifications Disabled In Settings: "{channel} pranešimai įjungti, bet tiesioginių transliacijų pranešimai išjungti jūsų nustatymuose"
 Trending:
   Music: Muzika
   Load Error: Nepavyko įkelti tendencijų.
@@ -411,8 +413,8 @@ User Playlists:
   This playlist is private or does not exist.: "Šis grojaraštis yra privatus arba neegzistuoja."
   Pin to Navigation: "Prisegti prie naršymo"
   Unpin from Navigation: "Atsegti nuo naršymo"
-  Pin to Top: "Prisegti viršuje"
-  Unpin from Top: "Atsegti nuo viršaus"
+  Pin to Top of Playlists: "Prisegti grojaraščių viršuje"
+  Unpin from Top of Playlists: "Atsegti nuo grojaraščių viršaus"
   Pinned to Top: "Prisegta viršuje"
   Reorder Hint: Vilkite arba naudokite rodyklių klavišus, kad pakeistumėte tvarką
   Add new videos to the top (custom order): "Pridėti naujus vaizdo įrašus viršuje (pasirinktinė tvarka)"
@@ -681,6 +683,19 @@ Settings:
     Mobile Hint: "Perbraukite mini leistuvą aukštyn, kad grįžtumėte prie vaizdo įrašo, arba į šoną, kad paleistumėte kitą ar ankstesnį vaizdo įrašą."
     Desktop Mini Player: "Kompiuterio mini leistuvas"
     Mobile Mini Player: "Mobiliojo įrenginio mini leistuvas"
+  Media Notification:
+    Title: "Medijos pranešimas"
+    Customize: "Tinkinti medijos pranešimą"
+    Add Button: "Pridėti mygtuką"
+    Empty: "Nepasirinkta jokių papildomų mygtukų"
+    Hint: "Android rodo pirmuosius mygtukus, kurie telpa šalia „Ankstesnis“, „Leisti“ ir „Kitas“. Kai vaizdo įrašas neturi ankstesnio ar kito vaizdo įrašo, jų vietas užima pirmieji mygtukai. Mygtukai rodomi tik tiems vaizdo įrašams, kuriems jie taikomi."
+    Playlist: "Grojaraštis"
+    Single Video: "Pavienis vaizdo įrašas"
+    Rewind: "Atsukti atgal"
+    Fast Forward: "Prasukti pirmyn"
+    Previous Chapter: "Ankstesnis skyrius"
+    Next Chapter: "Kitas skyrius"
+    Add Marker: "Pridėti žymę"
   Quick Settings:
     Quick Settings: Spartieji nustatymai
     Customize Quick Settings: Tinkinti sparčiuosius nustatymus
@@ -737,6 +752,9 @@ Settings:
   Return to Settings Menu: Grįžti į nustatymų meniu
   Restart Required: 'Reikia paleisti iš naujo'
   General Settings:
+    Vim Navigation:
+      Label: 'Vim stiliaus naršymas'
+      Description: 'Pagal numatytuosius nustatymus J ir K slenka puslapį, o F parodo užuominas, kurias surinkus atidaroma nuoroda, kaip Vimium. Fokusuotas grotuvas išlaiko savo sparčiuosius klavišus.'
     Open Profile List First:
       Label: Pirmiausia atverti profilių sąrašą
       Description: Norėdami atverti sparčiąsias nuostatas, dešiniuoju pelės mygtuku spustelėkite profilio piktogramą arba ją palaikykite nuspaudę.
@@ -988,6 +1006,7 @@ Settings:
     TV Screen Margin: "Ekrano paraštė"
     Toggle Playback With Tab Icon: Leisti ir pristabdyti kortelės piktograma
     Switch Tabs on Mouse Release: "Perjungti korteles atleidus pelės mygtuką"
+    Switch Tabs With Mouse Wheel: "Perjungti korteles pelės ratuku"
     Show New Tab Button Next to Tabs: Rodyti naujos kortelės mygtuką šalia kortelių
     Theme and Colors: "Tema ir spalvos"
     Font Size: Šrifto dydis
@@ -1260,6 +1279,7 @@ Settings:
       Dim Only: "Tik pritemdyti"
     Click Scrollbar Track to Scroll: "Slinkti spustelėjus slinkties juostą"
   Player Settings:
+    Autoplay Videos Opened in Background: "Paleisti fono skirtukų vaizdo įrašus, kai į juos persijungiate"
     Expanded Ambient Mode: "Išplėstas fono apšvietimo režimas"
     Ambient Mode Strength: "Fono apšvietimo stiprumas"
     Navigation Keys Follow Focus: "Naršymo klavišai seka fokusą"
@@ -1316,6 +1336,7 @@ Settings:
     Continue Playback When Screen Is Locked: 'Tęsti atkūrimą, kai ekranas užrakintas'
     Switch to Audio in Background: 'Fone perjungti į garso formatus'
     Ignore Headphone Controls: 'Nepaisyti ausinių valdiklių'
+    Pause When Headphones Disconnect: 'Pristabdyti atjungus ausines'
     Music Visualizer: Muzikos vizualizacija
     Automatically Open Chapters: Automatiškai atverti skyrius
     Caption Appearance:
@@ -1431,6 +1452,7 @@ Settings:
     Rotate Wide Videos to Landscape in Fullscreen: 'Pasukti plačius vaizdo įrašus gulsčiai visame ekrane'
     Swipe Up or Down to Enter or Exit Fullscreen: 'Braukite aukštyn arba žemyn, kad įjungtumėte arba išjungtumėte visą ekraną'
     Upcoming Videos to Preload: "Iš anksto įkeliamų vaizdo įrašų skaičius"
+    Upcoming RSS Episodes to Preload: "Iš anksto įkeliamų RSS epizodų skaičius"
     Concurrent Preloads: "Vienalaikiai išankstiniai įkėlimai"
     Ignore System Rotation Lock for Fullscreen: Nepaisyti sistemos sukimo užrakto visam ekranui
     Keep Status Bar Hidden in Fullscreen: "Viso ekrano režimu laikyti būsenos juostą paslėptą"
@@ -1452,6 +1474,7 @@ Settings:
       Video and Audio: "Vaizdas ir garsas"
     Enable FCast: "Įjungti FCast"
     Ask Before Preloading Large Playlists: "Klausti prieš iš anksto įkeliant didelius grojaraščius"
+    Pause Preloading on Metered Networks: "Pristabdyti išankstinį įkėlimą matuojamuose tinkluose"
     Timestamp Notes:
       Enable: "Įjungti laiko žymų pastabas"
       Show Notes: 'Rodyti pastabas'
@@ -1483,6 +1506,7 @@ Settings:
       DLNA Description: Išmanieji televizoriai ir medijos leistuvai jūsų tinkle
       Cast To: Transliuoti į
       Hide Video Description: Pajuodina vaizdo įrašą, kol jis toliau leidžiamas
+      Rotate Screen Description: Perjungia viso ekrano režimą tarp stačios ir gulsčios padėties, net kai pasukimas užrakintas
     Auto Select Dubs: Leisti įgarsintus vaizdo įrašus kalbomis, kurių nesuprantate
     Data Saver:
       Data Saver: "Duomenų taupymas"
@@ -2141,6 +2165,7 @@ Settings:
     Confirm New Password: "Patvirtinti naują slaptažodį"
     Save New Password: "Išsaugoti naują slaptažodį"
     Account Management Failed: "Nepavyko įkelti sinchronizavimo paskyros duomenų."
+    Account Changed Elsewhere: "Sinchronizavimo paskyra pasikeitė kitame lange. Patikrinkite ją ir bandykite dar kartą."
     All Password Fields Required: "Užpildykite visus slaptažodžio laukus."
     New Password Too Short: "Naujas slaptažodis turi būti bent 8 simbolių."
     New Passwords Do Not Match: "Nauji slaptažodžiai nesutampa."
@@ -3055,6 +3080,7 @@ Video:
       Note: Pastaba
     Hide Video: Slėpti vaizdo įrašą
     Rotate to Landscape: 'Pasukti horizontaliai'
+    Rotate Screen: Pasukti ekraną
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'Reklamos prieš vaizdo įrašą likęs laikas: {remindingTimeSeconds} s'
     'Remaining SABR backoff time: {remindingTimeSeconds}s': 'Likęs SABR delsos laikas: {remindingTimeSeconds} s'
@@ -3476,6 +3502,7 @@ Tooltips:
     Continue Playback When Screen Is Locked: 'Toliau leidžia garsą fone ir pateikia „Android“ medijos valdiklius. Išjunkite, kad atkūrimas būtų pristabdytas, kai programa nebematoma.'
     Switch to Audio in Background: 'Leidžia garso formatus, kol programa veikia fone arba ekranas išjungtas, taip taupydama duomenis ir bateriją. Vaizdo vaizde režimas išlaiko vaizdo įrašą. Vaizdo įrašas grįžta, kai vėl atidarote programą. Reikia, kad atkūrimas tęstųsi užrakinus ekraną.'
     Ignore Headphone Controls: 'Ignoruoja leidimo, pristabdymo ir praleidimo komandas iš Bluetooth įrenginių, laidinių ausinių ir klaviatūrų medijos klavišų, kad atsitiktiniai ausinių palietimai nenutrauktų atkūrimo. Valdikliai programoje ir medijos pranešime toliau veikia.'
+    Pause When Headphones Disconnect: 'Pristabdo atkūrimą, kai atjungiamas garsą leidžiantis „Bluetooth“ įrenginys arba laidinės ausinės, užuot tęsus per garsiakalbį.'
     Auto-select Translated Captions: Jei ši parinktis įjungta, įjungus subtitrus pirmenybė teikiama automatiškai išverstam takeliui pageidaujama subtitrų kalba, kai vaizdo įraše nėra atitinkamo originalaus takelio. Bet kuriuo atveju išversti takeliai lieka pasiekiami subtitrų meniu.
     Use Quick Playback Speed Bar: Dešinėje leistuvo valdiklių pusėje rodo sparčiojo atkūrimo greičio juostą. Jei įjungtas rankinis atkūrimo greičio išsaugojimas kiekvienam kanalui, juostoje taip pat yra mygtukas dabartinio kanalo greičiui išsaugoti.
     Skip by Scrolling Over Video Player: Slinkimo ratuku persukti vaizdo įrašą kaip MPV.
@@ -3495,10 +3522,12 @@ Tooltips:
       Dėl jų Auto taip pat gali nepakankamai įvertinti ryšio greitį ir pasirinkti prastesnę kokybę.
       Srautai, apriboti iki vienos užklausos vienu metu, nepaiso šio nustatymo.
     Upcoming Videos to Preload: "Gauna ir talpykloje išsaugo yt-dlp srautų adresus iki tiek vaizdo įrašų, kurie gali būti paleisti toliau. Žiūrėjimo eilė yra svarbesnė už grojaraščius ir rekomendacijas."
-    Concurrent Preloads: "Didžiausias yt-dlp procesų, vienu metu naudojamų vaizdo įrašams iš anksto įkelti, skaičius. Didesnės reikšmės naudoja daugiau procesoriaus, atminties ir tinklo pralaidumo."
+    Upcoming RSS Episodes to Preload: "Gauna ir talpykloje išsaugo yt-dlp srautų adresus iki tiek RSS epizodų, kurie gali būti paleisti toliau iš žiūrėjimo eilės ar grojaraščio, kad jie prasidėtų greičiau. Tinklalaidžių talpinimo paslaugos kiekvieną iš anksto įkeltą epizodą gali skaičiuoti kaip atsisiuntimą."
+    Concurrent Preloads: "Didžiausias yt-dlp procesų, vienu metu naudojamų vaizdo įrašams ir RSS epizodams iš anksto įkelti, skaičius. Didesnės reikšmės naudoja daugiau procesoriaus, atminties ir tinklo pralaidumo."
     Ignore System Rotation Lock for Fullscreen: Fiziškai pasukite įrenginį, kad įjungtumėte arba išjungtumėte visą ekraną, net kai automatinis sukimas sistemoje „Android“ išjungtas.
     Keep Status Bar Hidden in Fullscreen: "Rodyti būsenos juostą tik perbraukus nuo ekrano krašto ir po akimirkos vėl ją paslėpti. Bakstelėjimas grotuvą jos nebeparodo."
     Ask Before Preloading Large Playlists: "Prašo patvirtinimo prieš iš anksto įkeliant visus grojaraščio, kuriame yra daugiau nei {count} vaizdo įrašų, vaizdo įrašus."
+    Pause Preloading on Metered Networks: "Sustabdo būsimų vaizdo įrašų ir RSS epizodų išankstinį įkėlimą, kol naudojate mobiliuosius duomenis ar kitą matuojamą tinklą, ir tęsia, kai tinklas nebėra matuojamas."
     Enable Timestamp Notes: 'Prideda grotuvo mygtuką, kuris pristabdo vaizdo įrašą ir atveria pastabą su nuoroda į dabartinę akimirką, bei mygtuką Pridėti žymę, kuris įrašo akimirką nepristabdydamas, kad pastabą galėtumėte pridėti vėliau. Abiem mygtukams yra ir sparčiųjų klavišų. Pastabų puslapyje jūsų pastabos surenkamos pagal vaizdo įrašą – jas galite redaguoti, nukopijuoti kaip Markdown, įrašyti į failą arba kompiuteryje pridėti prie Obsidian.'
     Double-Tap the Sides to Skip: "Dukart bakstelėkite dešinę vaizdo įrašo pusę, kad persuktumėte pirmyn, arba kairę, kad persuktumėte atgal, greito persukimo pirmyn / atgal intervalu. Kiekvienas kitas bakstelėjimas toje pačioje pusėje persuka dar kartą."
     Double-Tap With Two Fingers to Skip Chapters: "Dukart bakstelėkite dviem pirštais dešinę vaizdo įrašo pusę, kad pereitumėte į kitą skyrių, arba kairę pusę, kad grįžtumėte į dabartinio skyriaus pradžią. Per pirmąsias 3 skyriaus sekundes kairė pusė vietoj to perkelia į ankstesnį skyrių, todėl kartodami grįžtate atgal per skyrius."
@@ -3547,7 +3576,7 @@ Tooltips:
     Show Watch Dates: Vaizdo įrašų sąrašuose po peržiūrėtais vaizdo įrašais rodo, kada paskutinį kartą juos žiūrėjote.
     Minimum Views in Search Results: "Paslepia paieškos rezultatuose vaizdo įrašus, turinčius mažiau peržiūrų. Tiesioginės transliacijos, būsimos premjeros ir vaizdo įrašai be peržiūrų skaičiaus lieka matomi."
     Hide Subscribed in Up Next: Slepia prenumeruojamų kanalų vaizdo įrašus peržiūros puslapio skiltyje „Sekantis“, įskaitant pabaigos ekrano ir viso ekrano rekomendacijas. Automatinis paleidimas juos taip pat praleidžia.
-    Hide Videos: Vaizdo įrašai, kuriuos paslepiate per jų meniu, nerodomi paieškos rezultatuose, skiltyse „Dabar populiaru“, „Populiariausia“ ir rekomendacijose. Istorija, jūsų grojaraščiai ir kanalų puslapiai juos vis tiek rodo.
+    Hidden Videos: Vaizdo įrašai, kuriuos paslepiate per jų meniu, nerodomi paieškos rezultatuose, skiltyse „Dabar populiaru“, „Populiariausia“, rekomendacijose ir prenumeratose. Istorija, jūsų grojaraščiai ir kanalų puslapiai juos vis tiek rodo.
     Hide Playlist Actions: Visoje programoje paslepia „Pridėti prie grojaraščio“, sparčiąją žymę ir jų sparčiuosius klavišus, taip pat grojaraščių įrašymą ir kopijavimą. „Tinkinti naršymą“ rodo arba paslepia grojaraščių puslapį.
     Hide Sharing Actions: Paslepia bendrinimo mygtukus žiūrėjimo puslapyje, grotuve ir kanaluose, grojaraščiuose bei įrašuose.
     Hide Recommendation Details: Paslepia, kodėl „YouTube“ rekomenduoja vaizdo įrašus pagrindiniame puslapyje, ir atsiliepimų apie juos mygtukus.
@@ -3581,6 +3610,7 @@ Tooltips:
     TV Screen Margin: "Laiko sąsają atokiau nuo ekrano kraštų, kuriuos daugelis televizorių nukerpa. Išjunkite, jei jūsų televizorius rodo visą vaizdą."
     Toggle Playback With Tab Icon: Spustelėjus kortelės su leidžiamu ar pristabdytu vaizdo įrašu piktogramą, jis pristabdomas arba tęsiamas neperjungiant į tą kortelę.
     Switch Tabs on Mouse Release: "Spustelėjus kortelę, ji įjungiama atleidus pelės mygtuką, o ne jį paspaudus, todėl tempiant kortelę, kad ją perkeltumėte, ji neįjungiama."
+    Switch Tabs With Mouse Wheel: "Sukant pelės ratuką virš kortelių juostos perjungiama į ankstesnę arba kitą kortelę. Laikykite {modifier}, kad vietoj to slinktumėte korteles."
     Only Show Important Notifications: Paslepia programos pranešimus, kurie tik patvirtina veiksmą arba praneša būseną, įskaitant tuos, kuriuose siūloma Anuliuoti. Klaidos, įspėjimai, jūsų nustatyti priminimai ir pranešimai, prašantys priimti sprendimą, pavyzdžiui, raginimai atnaujinti, vis tiek rodomi. Foninių operacijų, pavyzdžiui, prenumeratų atnaujinimo, eiga rodoma bendrojoje eigos juostoje, o ne pranešime. Sistemos pranešimams tai neturi įtakos.
     Visible Search Suggestions: "Nustato, kiek paieškos istorijos įrašų ir pasiūlymų paieškos juosta rodo, kol jos sąrašą reikia slinkti. Sąrašas niekada nesiekia toliau už lango apačią."
     Tab Width: Visoms horizontaliosios kortelių juostos kortelėms nustato vienodą plotį. Automatiškai pritaiko kiekvienos kortelės plotį prie jos pavadinimo.
@@ -3664,6 +3694,7 @@ KeyboardShortcutPrompt:
       Tabs: "Programa: Kortelės"
       Search and Page: "Programa: Paieška ir puslapis"
       Window and View: "Programa: Langas ir rodinys"
+      Vim Navigation: 'Programa: Vim stiliaus naršymas'
   Show Keyboard Shortcuts: Rodyti sparčiuosius klavišus
   History Backward: Grįžti vienu puslapiu atgal
   History Forward: Eiti vienu puslapiu pirmyn
@@ -3727,6 +3758,15 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Sukurti naują inkognito kortelę
   Shortcuts Label: Spartieji klavišai
   Refresh Subscriptions: Atnaujinti prenumeratų srautą
+  Sequence Hint: 'Šie spartieji klavišai taip pat gali būti du vienas po kito paspausti klavišai, pavyzdžiui, G G. Fokusuotas grotuvas išlaiko savo sparčiuosius klavišus.'
+  Scroll Down: 'Slinkti žemyn'
+  Scroll Up: 'Slinkti aukštyn'
+  Scroll Half Page Down: 'Slinkti pusę puslapio žemyn'
+  Scroll Half Page Up: 'Slinkti pusę puslapio aukštyn'
+  Scroll to Top: 'Slinkti į viršų'
+  Scroll to Bottom: 'Slinkti į apačią'
+  Open Link: 'Rodyti užuominas, kad atidarytumėte nuorodą arba paspaustumėte mygtuką'
+  Open Link in New Tab: 'Rodyti užuominas, kad atidarytumėte nuorodą naujoje kortelėje'
 CommandPalette:
   Title: Komandų paletė
   Open: Atverti komandų paletę
@@ -4517,5 +4557,5 @@ Date Picker:
 Restart Confirmation:
   Title: 'Paleisti OpenTubeX iš naujo?'
   Message: 'Vis dar vykstantys atsisiuntimai: {count}. Vis tiek paleisti OpenTubeX iš naujo? | Vis dar vykstantys atsisiuntimai: {count}. Vis tiek paleisti OpenTubeX iš naujo? | Vis dar vykstantys atsisiuntimai: {count}. Vis tiek paleisti OpenTubeX iš naujo?'
-Video Hidden: Vaizdo įrašas paslėptas iš paieškos ir rekomendacijų
-Video Unhidden: Vaizdo įrašas vėl rodomas paieškoje ir rekomendacijose
+Video Hidden From Lists: Vaizdo įrašas paslėptas iš paieškos, rekomendacijų ir prenumeratų
+Video Shown In Lists Again: Vaizdo įrašas vėl rodomas paieškoje, rekomendacijose ir prenumeratose

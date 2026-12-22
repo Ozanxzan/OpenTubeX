@@ -352,6 +352,8 @@ Subscriptions:
     Follow Settings: "追隨設定"
     Play Live Streams Automatically: 自動播放直播
     Play Live Streams Automatically Description: "OpenTubeX 執行期間（包括在系統匣中時），在背景分頁中靜音播放，讓你的 Twitch 帳號保持觀看連續紀錄。"
+    Live Notifications On: "{channel} 開始直播時會通知你"
+    Live Notifications Disabled In Settings: "{channel} 的通知已開啟，但你在設定中關閉了直播通知"
 Trending:
   Music: 音樂
   Load Error: 無法載入熱門趨勢。
@@ -373,8 +375,8 @@ User Playlists:
   Edit: "編輯"
   Pin to Navigation: "釘選到導覽列"
   Unpin from Navigation: "從導覽列取消釘選"
-  Pin to Top: "置頂"
-  Unpin from Top: "取消置頂"
+  Pin to Top of Playlists: "在播放清單中置頂"
+  Unpin from Top of Playlists: "在播放清單中取消置頂"
   Pinned to Top: "已置頂"
   Synced with YouTube: "已與 YouTube 同步"
   Delete YouTube Playlist Confirmation: "要在這裡和 YouTube 上刪除這個播放清單嗎？這無法還原。"
@@ -567,6 +569,19 @@ Settings:
     Mobile Hint: "向上滑動迷你播放器可返回影片，向左右滑動可播放下一部或上一部影片。"
     Desktop Mini Player: "桌面版迷你播放器"
     Mobile Mini Player: "行動版迷你播放器"
+  Media Notification:
+    Title: "媒體通知"
+    Customize: "自訂媒體通知"
+    Add Button: "新增按鈕"
+    Empty: "未選取額外按鈕"
+    Hint: "Android 會在「上一部」、「播放」和「下一個」旁邊顯示放得下的前幾個按鈕。如果影片沒有上一部或下一部影片，前幾個按鈕會取代它們的位置。按鈕只會在適用的影片上顯示。"
+    Playlist: "播放清單"
+    Single Video: "單一影片"
+    Rewind: "倒帶"
+    Fast Forward: "快轉"
+    Previous Chapter: "上一章"
+    Next Chapter: "下一章"
+    Add Marker: "新增標記"
   Quick Settings:
     Quick Settings: 快速設定
     Customize Quick Settings: 自訂快速設定
@@ -621,6 +636,9 @@ Settings:
       Disk: 磁碟
     Label: 效能
   General Settings:
+    Vim Navigation:
+      Label: 'Vim 風格導覽'
+      Description: '預設情況下，J 和 K 用於捲動，F 會顯示提示，輸入提示即可開啟連結，就像 Vimium 一樣。取得焦點的播放器會保留自己的快捷鍵。'
     Open Profile List First:
       Label: 優先開啟個人檔案清單
       Description: 在個人檔案圖示上按右鍵或長按即可開啟快速設定。
@@ -867,6 +885,7 @@ Settings:
     TV Screen Margin: "螢幕邊界"
     Toggle Playback With Tab Icon: 使用分頁圖示播放與暫停
     Switch Tabs on Mouse Release: "放開滑鼠按鍵時切換分頁"
+    Switch Tabs With Mouse Wheel: "使用滑鼠滾輪切換分頁"
     Show New Tab Button Next to Tabs: 在分頁旁顯示新分頁按鈕
     Theme and Colors: "主題和顏色"
     Font Size: 字型大小
@@ -1076,6 +1095,7 @@ Settings:
       Dim Only: "僅變暗"
     Click Scrollbar Track to Scroll: "點擊捲軸軌道來捲動"
   Player Settings:
+    Autoplay Videos Opened in Background: "切換到背景分頁時開始播放其中的影片"
     Expanded Ambient Mode: "延伸微光模式"
     Ambient Mode Strength: "微光模式強度"
     Navigation Keys Follow Focus: "導覽鍵跟隨焦點"
@@ -1130,6 +1150,7 @@ Settings:
     Continue Playback When Screen Is Locked: '螢幕鎖定時繼續播放'
     Switch to Audio in Background: '在背景時切換為音訊格式'
     Ignore Headphone Controls: '忽略耳機控制'
+    Pause When Headphones Disconnect: '耳機中斷連線時暫停'
     Music Visualizer: 音樂視覺化工具
     Automatically Open Chapters: 自動開啟章節
     Caption Appearance:
@@ -1228,6 +1249,7 @@ Settings:
     Rotate Wide Videos to Landscape in Fullscreen: '全螢幕時將寬幅影片旋轉為橫向'
     Swipe Up or Down to Enter or Exit Fullscreen: '向上或向下滑動以進入或離開全螢幕'
     Upcoming Videos to Preload: "要預先載入的影片數量"
+    Upcoming RSS Episodes to Preload: "要預先載入的 RSS 單集數量"
     Concurrent Preloads: "同時預先載入數量"
     Ignore System Rotation Lock for Fullscreen: 全螢幕時忽略系統旋轉鎖定
     Keep Status Bar Hidden in Fullscreen: "全螢幕時保持狀態列隱藏"
@@ -1252,6 +1274,7 @@ Settings:
       Legacy Formats: "傳統格式"
       Modern Formats: "現代格式"
     Ask Before Preloading Large Playlists: "預先載入大型播放清單前詢問"
+    Pause Preloading on Metered Networks: "在計量付費網路上暫停預先載入"
     Timestamp Notes:
       Enable: "啟用時間戳記筆記"
       Show Notes: '顯示筆記'
@@ -1283,6 +1306,7 @@ Settings:
       DLNA Description: 網路上的智慧電視與媒體播放器
       Cast To: 投放到
       Hide Video Description: 在影片繼續播放時將畫面變黑
+      Rotate Screen Description: 即使已鎖定螢幕旋轉，也能在全螢幕時切換直向和橫向
     Auto Select Dubs: 以配音播放您看不懂的語言的影片
     Data Saver:
       Data Saver: "數據節省模式"
@@ -1888,6 +1912,7 @@ Settings:
     Confirm New Password: "確認新密碼"
     Save New Password: "儲存新密碼"
     Account Management Failed: "無法載入同步帳戶詳細資料。"
+    Account Changed Elsewhere: "同步帳號已在另一個視窗中變更。請檢查後再試一次。"
     All Password Fields Required: "請填寫所有密碼欄位。"
     New Password Too Short: "新密碼必須至少包含 8 個字元。"
     New Passwords Do Not Match: "兩次輸入的新密碼不相符。"
@@ -2667,6 +2692,7 @@ Video:
       Note: 筆記
     Hide Video: 隱藏影片
     Rotate to Landscape: '旋轉為橫向'
+    Rotate Screen: 旋轉螢幕
   External Media:
     Open Local Network Link: "要開啟 {url} 嗎？此連結指向這台電腦或你的區域網路。"
     Dislikes: "倒讚"
@@ -3055,6 +3081,7 @@ Tooltips:
     Continue Playback When Screen Is Locked: '在背景繼續播放音訊並提供 Android 媒體控制項。關閉此選項後，應用程式不再顯示時將暫停播放。'
     Switch to Audio in Background: '在應用程式於背景執行或螢幕關閉時播放音訊格式，以節省數據用量與電量。子母畫面會保留影片。重新開啟應用程式後會恢復影片。需要開啟「螢幕鎖定時繼續播放」。'
     Ignore Headphone Controls: '忽略來自藍牙裝置、有線耳機和鍵盤媒體鍵的播放、暫停和跳過指令，避免誤觸耳機中斷播放。應用程式內和媒體通知中的控制項仍可正常使用。'
+    Pause When Headphones Disconnect: '正在播放音訊的藍牙裝置或有線耳機中斷連線時暫停播放，而不是改用喇叭繼續播放。'
     Auto-select Translated Captions: 啟用後，若影片未提供符合偏好字幕語言的原始字幕軌，開啟字幕時會優先選用自動翻譯的字幕軌。無論是否啟用，翻譯字幕軌都會保留在字幕選單中。
     Use Quick Playback Speed Bar: 在播放器右側的控制項中顯示快速播放速度列。若已啟用手動儲存各頻道播放速度，速度列也會顯示用來儲存目前頻道播放速度的按鈕。
     Multiply Seek Interval by Playback Rate: 啟用後，跳轉間隔會乘以目前的播放速率，因此在較高速度下向前或向後跳轉會跨越更多影片內容。停用後，間隔在任何速度下都保持不變。
@@ -3073,10 +3100,12 @@ Tooltips:
       也可能使「自動」低估連線速度並選擇較低的畫質。
       限制為一次只能提出一項請求的串流會忽略此設定。
     Upcoming Videos to Preload: "為最多這麼多部可接著播放的影片取得並快取 yt-dlp 串流網址。觀看佇列優先於播放清單和推薦。"
-    Concurrent Preloads: "同時用於預先載入影片的 yt-dlp 處理程序數量上限。數值越高，使用的 CPU、記憶體和網路頻寬越多。"
+    Upcoming RSS Episodes to Preload: "為最多這麼多個可從觀看佇列或播放清單接著播放的 RSS 單集取得並快取 yt-dlp 串流網址，讓它們更快開始播放。Podcast 託管平台可能會將每個預先載入的單集計為一次下載。"
+    Concurrent Preloads: "同時用於預先載入影片和 RSS 單集的 yt-dlp 處理程序數量上限。數值越高，使用的 CPU、記憶體和網路頻寬越多。"
     Ignore System Rotation Lock for Fullscreen: 透過轉動裝置進入和退出全螢幕，即使 Android 的自動旋轉已關閉。
     Keep Status Bar Hidden in Fullscreen: "僅在從螢幕邊緣滑動時顯示狀態列，並在片刻後再次隱藏。輕觸播放器不再顯示狀態列。"
     Ask Before Preloading Large Playlists: "預先載入超過 {count} 部影片的播放清單中的所有影片前要求確認。"
+    Pause Preloading on Metered Networks: "使用行動數據或其他計量付費網路時，停止預先載入即將播放的影片和 RSS 單集，網路不再計量付費後繼續。"
     Enable Timestamp Notes: '新增播放器按鈕，可暫停影片並開啟一則連結至目前時間點的筆記，以及「新增標記」按鈕，可在不暫停的情況下儲存目前時間點，方便你稍後補充筆記。兩者也都有鍵盤快速鍵。「筆記」頁面會依影片彙整你的筆記，你可以在其中編輯、複製為 Markdown、儲存為檔案，或在桌面版中新增至 Obsidian。'
     Double-Tap the Sides to Skip: "在影片右側輕觸兩下可快轉，在左側輕觸兩下可倒帶，跳轉距離為快轉／倒帶間隔。在同一側繼續輕觸會再次跳轉。"
     Double-Tap With Two Fingers to Skip Chapters: "用雙指輕觸影片右側兩下可跳到下一個章節，輕觸左側兩下可回到目前章節的開頭。在章節開始後的3秒內，左側會改為跳到上一個章節，因此重複操作即可逐章倒退。"
@@ -3119,7 +3148,7 @@ Tooltips:
     Show Watch Dates: 在影片清單中已觀看的影片下方顯示你上次觀看它們的時間。
     Minimum Views in Search Results: "從搜尋結果中隱藏觀看次數較少的影片。直播、即將到來的首映和觀看次數未知的影片仍會顯示。"
     Hide Subscribed in Up Next: 在播放頁面的「觀看其他類似影片」中隱藏你已訂閱頻道的影片，包括片尾畫面和全螢幕推薦。自動播放也會略過這些影片。
-    Hide Videos: 透過選單隱藏的影片不會出現在搜尋結果、發燒影片、最受歡迎和推薦中。觀看記錄、你的播放清單和頻道頁面仍會顯示它們。
+    Hidden Videos: 透過選單隱藏的影片不會出現在搜尋結果、發燒影片、最受歡迎、推薦和訂閱內容中。觀看記錄、你的播放清單和頻道頁面仍會顯示它們。
     Hide Playlist Actions: 在整個應用程式中隱藏「新增至播放清單」、快速書籤及其快速鍵，以及儲存和複製播放清單。「自訂導覽」可顯示或隱藏播放清單頁面。
     Hide Sharing Actions: 隱藏觀看頁面、播放器以及頻道、播放清單和貼文上的分享按鈕。
     Hide Recommendation Details: 隱藏 YouTube 在首頁推薦影片的原因，以及對其提供意見的按鈕。
@@ -3153,6 +3182,7 @@ Tooltips:
     TV Screen Margin: "讓介面遠離許多電視會裁掉的螢幕邊緣。如果你的電視能顯示完整畫面，請將其關閉。"
     Toggle Playback With Tab Icon: 點選正在播放或已暫停影片的分頁圖示，即可暫停或繼續播放，無需切換至該分頁。
     Switch Tabs on Mouse Release: "點擊分頁時，會在放開滑鼠按鍵而非按下時切換到該分頁，因此拖曳分頁來移動它不會切換到該分頁。"
+    Switch Tabs With Mouse Wheel: "在分頁列上滾動滑鼠滾輪會切換到上一個或下一個分頁。按住 {modifier} 可改為捲動分頁。"
     Only Show Important Notifications: 隱藏僅用於確認操作或回報狀態的應用程式內通知，包括提供復原的通知。錯誤、警告、你設定的提醒，以及需要你做出決定的通知（例如更新提示）仍會顯示。背景作業（例如重新整理訂閱）的進度會顯示在全域進度列中，而不是通知中。系統通知不受影響。
     Visible Search Suggestions: "設定搜尋列在清單需要捲動之前顯示的搜尋紀錄和建議數量。清單絕不會超出視窗底部。"
     Tab Width: 水平分頁列中的每個分頁使用相同寬度。「自動」會依標題調整每個分頁的寬度。
@@ -3192,6 +3222,7 @@ KeyboardShortcutPrompt:
       Tabs: "應用程式: 分頁"
       Search and Page: "應用程式: 搜尋與頁面"
       Window and View: "應用程式: 視窗與檢視"
+      Vim Navigation: '應用程式：Vim 風格導覽'
   New Tab: 建立新分頁
   Close Tab: 關閉目前的分頁
   Reload Tab: 重新載入目前的分頁
@@ -3218,6 +3249,15 @@ KeyboardShortcutPrompt:
   New Incognito Tab: 建立新的無痕分頁
   Shortcuts Label: 快捷鍵
   Refresh Subscriptions: 重新整理訂閱內容
+  Sequence Hint: '這些快捷鍵也可以是先後按下的兩個鍵，例如 G G。取得焦點的播放器會保留自己的快捷鍵。'
+  Scroll Down: '向下捲動'
+  Scroll Up: '向上捲動'
+  Scroll Half Page Down: '向下捲動半頁'
+  Scroll Half Page Up: '向上捲動半頁'
+  Scroll to Top: '捲動至頂端'
+  Scroll to Bottom: '捲動至底部'
+  Open Link: '顯示提示以開啟連結或按下按鈕'
+  Open Link in New Tab: '顯示提示以在新分頁中開啟連結'
 CommandPalette:
   Title: 命令選擇區
   Open: 開啟命令選擇區
@@ -4019,5 +4059,5 @@ Date Picker:
 Restart Confirmation:
   Title: '重新啟動 OpenTubeX？'
   Message: '仍有 {count} 個下載正在進行。仍要重新啟動 OpenTubeX 嗎？'
-Video Hidden: 已在搜尋和推薦中隱藏此影片
-Video Unhidden: 已在搜尋和推薦中重新顯示此影片
+Video Hidden From Lists: 已在搜尋、推薦和訂閱內容中隱藏此影片
+Video Shown In Lists Again: 已在搜尋、推薦和訂閱內容中重新顯示此影片

@@ -70,6 +70,20 @@ const recorded = {
       seenMarks: [['rssFeedSeenItems', { changed: 3 }]],
       reply: { changed: 3 },
     }],
+    findValueIfNewer: [{
+      name: 'reads a value saved after the known revision',
+      args: ['syncServerSnapshot', 3],
+      store: { _findOne: async () => ({ _id: 'syncServerSnapshot', value: '{}' }) },
+      context: { settingRevision: () => 4 },
+      calls: [['settingRevision', ['syncServerSnapshot']], ['_findOne', ['syncServerSnapshot']]],
+      reply: { revision: 4, value: '{}' },
+    }, {
+      name: 'reads nothing when the known revision is the latest',
+      args: ['syncServerSnapshot', 4],
+      context: { settingRevision: () => 4 },
+      calls: [['settingRevision', ['syncServerSnapshot']]],
+      reply: null,
+    }],
     findValue: [{
       name: 'reads one value',
       args: ['theme'],
@@ -424,7 +438,7 @@ const recorded = {
       args: [[{ channelId, field: 'videos', entries: [] }, { channelId: otherChannelId, field: 'shorts', entries: [] }]],
       store: {
         updateFeeds: async (_updates, onReplaced) => {
-          onReplaced({ channelId, removed: ['old'] })
+          onReplaced({ channelId, removed: ['old'], stored: [{ videoId: 'new' }, { videoId: 'old' }] })
           return [true, false]
         },
       },
@@ -432,9 +446,10 @@ const recorded = {
       calls: [
         ['updateFeeds', [[{ channelId, field: 'videos', entries: [] }, { channelId: otherChannelId, field: 'shorts', entries: [] }]]],
         ['recordSubscriptionFeedTitles', [[{ channelId, field: 'videos', entries: [] }]]],
-        ['observeSubscriptionFeedReplacements', [[{ channelId, removed: ['old'] }]]],
+        ['observeSubscriptionFeedReplacements', [[{ channelId, removed: ['old'], stored: [{ videoId: 'new' }, { videoId: 'old' }] }]]],
       ],
-      broadcasts: [{ event: 'updateFeeds', data: [{ channelId, field: 'videos', entries: [] }] }],
+      // The other windows receive the entries the datastore stored
+      broadcasts: [{ event: 'updateFeeds', data: [{ channelId, field: 'videos', entries: [{ videoId: 'new' }, { videoId: 'old' }], stored: true }] }],
       reply: [true, false],
     }, {
       name: 'sends nothing when every stored feed was newer',

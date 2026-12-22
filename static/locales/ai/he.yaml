@@ -354,6 +354,8 @@ Subscriptions:
     Follow Settings: "הגדרות מעקב"
     Play Live Streams Automatically: הפעלה אוטומטית של שידורים חיים
     Play Live Streams Automatically Description: "מנגן אותם ללא קול בכרטיסייה ברקע כל עוד OpenTubeX פועל, גם ממגש המערכת, כדי שחשבון ה־Twitch שלך ישמור על רצפי הצפייה שלו."
+    Live Notifications On: "תקבלו התראה כש-{channel} יתחיל שידור חי"
+    Live Notifications Disabled In Settings: "ההתראות עבור {channel} מופעלות, אבל התראות על שידורים חיים כבויות בהגדרות שלך"
 Trending:
   Music: מוזיקה
   Load Error: לא ניתן לטעון את התוכן החם.
@@ -376,8 +378,8 @@ User Playlists:
   This playlist is private or does not exist.: "פלייליסט זה פרטי או שאינו קיים."
   Pin to Navigation: "הצמדה לניווט"
   Unpin from Navigation: "ביטול הצמדה מהניווט"
-  Pin to Top: "הצמדה למעלה"
-  Unpin from Top: "ביטול הצמדה למעלה"
+  Pin to Top of Playlists: "הצמדה לראש רשימות הנגינה"
+  Unpin from Top of Playlists: "ביטול הצמדה לראש רשימות הנגינה"
   Pinned to Top: "מוצמד למעלה"
   Reorder Hint: גררו או השתמשו במקשי החצים כדי לשנות את הסדר
   Add new videos to the top (custom order): "הוספת סרטונים חדשים לראש הרשימה (סדר מותאם אישית)"
@@ -572,6 +574,19 @@ Settings:
     Mobile Hint: "אפשר להחליק את הנגן הממוזער למעלה כדי לחזור לסרטון, או הצידה כדי להפעיל את הסרטון הבא או הקודם."
     Desktop Mini Player: "נגן ממוזער במחשב"
     Mobile Mini Player: "נגן ממוזער בנייד"
+  Media Notification:
+    Title: "התראת מדיה"
+    Customize: "התאמה אישית של התראת המדיה"
+    Add Button: "הוספת כפתור"
+    Empty: "לא נבחרו כפתורים נוספים"
+    Hint: "Android מציג את הכפתורים הראשונים שנכנסים לצד ״הקודם״, ״הפעלה״ ו״הבא״. כשאין לסרטון סרטון קודם או הבא, הכפתורים הראשונים תופסים את מקומם. כפתורים מופיעים רק בסרטונים שהם רלוונטיים אליהם."
+    Playlist: "רשימת נגינה"
+    Single Video: "סרטון בודד"
+    Rewind: "הרצה אחורה"
+    Fast Forward: "הרצה קדימה"
+    Previous Chapter: "הפרק הקודם"
+    Next Chapter: "הפרק הבא"
+    Add Marker: "הוספת סימון"
   Quick Settings:
     Quick Settings: הגדרות מהירות
     Customize Quick Settings: התאמה אישית של ההגדרות המהירות
@@ -626,6 +641,9 @@ Settings:
       Disk: כונן
     Label: ביצועים
   General Settings:
+    Vim Navigation:
+      Label: 'ניווט בסגנון Vim'
+      Description: 'כברירת מחדל, J ו־K גוללים, ו־F מציג רמזים שפותחים קישור כשמקלידים אותם, כמו ב־Vimium. נגן שנמצא בפוקוס שומר על הקיצורים שלו.'
     Open Profile List First:
       Label: פתיחת רשימת הפרופילים תחילה
       Description: כדי לפתוח את ההגדרות המהירות, יש ללחוץ לחיצה ימנית או ממושכת על סמל הפרופיל.
@@ -872,6 +890,7 @@ Settings:
     TV Screen Margin: "שוליים במסך"
     Toggle Playback With Tab Icon: הפעלה והשהיה באמצעות סמל הכרטיסייה
     Switch Tabs on Mouse Release: "מעבר בין כרטיסיות בעת שחרור לחצן העכבר"
+    Switch Tabs With Mouse Wheel: "מעבר בין כרטיסיות בגלגלת העכבר"
     Show New Tab Button Next to Tabs: הצגת כפתור כרטיסייה חדשה ליד הכרטיסיות
     Theme and Colors: "ערכת עיצוב וצבעים"
     Font Size: גודל הגופן
@@ -1081,6 +1100,7 @@ Settings:
       Dim Only: "הכהיה בלבד"
     Click Scrollbar Track to Scroll: "גלילה בלחיצה על פס הגלילה"
   Player Settings:
+    Autoplay Videos Opened in Background: "הפעלת סרטונים בכרטיסיות ברקע כשעוברים אליהן"
     Expanded Ambient Mode: "מצב אווירה מורחב"
     Ambient Mode Strength: "עוצמת מצב האווירה"
     Navigation Keys Follow Focus: "מקשי הניווט עוקבים אחר המיקוד"
@@ -1137,6 +1157,7 @@ Settings:
     Continue Playback When Screen Is Locked: 'המשך הפעלה כשהמסך נעול'
     Switch to Audio in Background: 'מעבר לפורמטי שמע ברקע'
     Ignore Headphone Controls: 'התעלמות מפקדי האוזניות'
+    Pause When Headphones Disconnect: 'השהיה כשהאוזניות מתנתקות'
     Music Visualizer: מציג מוזיקה
     Automatically Open Chapters: פתיחת פרקים אוטומטית
     Caption Appearance:
@@ -1246,6 +1267,7 @@ Settings:
     Rotate Wide Videos to Landscape in Fullscreen: 'סיבוב סרטונים רחבים לרוחב במסך מלא'
     Swipe Up or Down to Enter or Exit Fullscreen: 'החלקה למעלה או למטה כדי להיכנס למסך מלא או לצאת ממנו'
     Upcoming Videos to Preload: "מספר הסרטונים לטעינה מראש"
+    Upcoming RSS Episodes to Preload: "מספר פרקי ה־RSS לטעינה מראש"
     Concurrent Preloads: "טעינות מראש במקביל"
     Ignore System Rotation Lock for Fullscreen: התעלמות מנעילת סיבוב המערכת עבור מסך מלא
     Keep Status Bar Hidden in Fullscreen: "השארת שורת המצב מוסתרת במסך מלא"
@@ -1267,6 +1289,7 @@ Settings:
       Video and Audio: "וידאו ושמע"
     Enable FCast: "הפעלת FCast"
     Ask Before Preloading Large Playlists: "לשאול לפני טעינה מראש של פלייליסטים גדולים"
+    Pause Preloading on Metered Networks: "השהיית טעינה מראש ברשתות עם הגבלת נתונים"
     Timestamp Notes:
       Enable: "הפעלת הערות עם חותמת זמן"
       Show Notes: 'הצגת הערות'
@@ -1298,6 +1321,7 @@ Settings:
       DLNA Description: טלוויזיות חכמות ונגני מדיה ברשת שלך
       Cast To: שידור אל
       Hide Video Description: הופך את הסרטון לשחור בזמן שהוא ממשיך להתנגן
+      Rotate Screen Description: מחליף את המסך המלא בין לאורך לרוחב, גם כשהסיבוב נעול
     Auto Select Dubs: השמעה מדובבת של סרטונים בשפות שאין ביכולתך לקרוא
     Data Saver:
       Data Saver: "חיסכון בנתונים"
@@ -1914,6 +1938,7 @@ Settings:
     Confirm New Password: "אישור הסיסמה החדשה"
     Save New Password: "שמירת הסיסמה החדשה"
     Account Management Failed: "לא ניתן לטעון את פרטי חשבון הסנכרון."
+    Account Changed Elsewhere: "חשבון הסנכרון השתנה בחלון אחר. יש לבדוק אותו ולנסות שוב."
     All Password Fields Required: "יש למלא את כל שדות הסיסמה."
     New Password Too Short: "הסיסמה החדשה חייבת להכיל לפחות 8 תווים."
     New Passwords Do Not Match: "הסיסמאות החדשות אינן תואמות."
@@ -2717,6 +2742,7 @@ Video:
       Note: הערה
     Hide Video: הסתרת הסרטון
     Rotate to Landscape: 'סיבוב לרוחב'
+    Rotate Screen: סיבוב מסך
   Station: תחנה
   Playlist:
     Unavailable videos are hidden: סרטון אחד שאינו זמין מוסתר | {count} סרטונים לא זמינים מוסתרים | {count} סרטונים לא זמינים מוסתרים
@@ -3111,6 +3137,7 @@ Tooltips:
     Continue Playback When Screen Is Locked: 'משאיר את השמע מתנגן ברקע ומספק פקדי מדיה של Android. יש לכבות אפשרות זו כדי להשהות כשהיישום אינו גלוי עוד.'
     Switch to Audio in Background: 'מנגן פורמטי שמע כל עוד האפליקציה פועלת ברקע או שהמסך כבוי, וכך חוסך בנתונים ובסוללה. תמונה בתוך תמונה שומרת על הווידאו. הווידאו חוזר כשפותחים שוב את האפליקציה. נדרש שההפעלה תימשך כשהמסך נעול.'
     Ignore Headphone Controls: 'מתעלם מפקודות הפעלה, השהיה ודילוג ממכשירי Bluetooth, מאוזניות חוטיות וממקשי מדיה במקלדות, כדי שנגיעות מקריות באוזניות לא יפריעו להפעלה. הפקדים באפליקציה ובהתראת המדיה ממשיכים לפעול.'
+    Pause When Headphones Disconnect: 'משהה את ההפעלה כשמכשיר ה־Bluetooth או האוזניות החוטיות שמשמיעים את השמע מתנתקים, במקום להמשיך ברמקול.'
     Auto-select Translated Captions: כשהאפשרות מופעלת והסרטון אינו מספק רצועה מקורית בשפת הכתוביות המועדפת, הפעלת הכתוביות תעדיף רצועת כתוביות שתורגמה אליה אוטומטית. בכל מקרה, רצועות מתורגמות נשארות זמינות בתפריט הכתוביות.
     Use Quick Playback Speed Bar: הצגת סרגל מהיר לשליטה במהירות ההפעלה בצד הימני של פקדי הנגן. אם שמירה ידנית של מהירות ההפעלה לכל ערוץ מופעלת, הסרגל כולל גם כפתור לשמירת המהירות לערוץ הנוכחי.
     Multiply Seek Interval by Playback Rate: כשהאפשרות מופעלת, מרווחי הדילוג מוכפלים במהירות ההפעלה הנוכחית, כך שדילוג קדימה או אחורה מכסה חלק גדול יותר מהסרטון במהירויות גבוהות. כשהיא מושבתת, המרווחים נשארים זהים בכל מהירות.
@@ -3129,10 +3156,12 @@ Tooltips:
       הם גם עלולים לגרום למצב אוטומטי להעריך את מהירות החיבור בחסר ולבחור באיכות נמוכה יותר.
       זרמים המוגבלים לבקשה אחת בכל פעם מתעלמים מהגדרה זו.
     Upcoming Videos to Preload: "אחזור ושמירה במטמון של כתובות זרמי yt-dlp עבור עד מספר זה של סרטונים שיכולים להתנגן בהמשך. לתור הצפייה יש עדיפות על רשימות השמעה והמלצות."
-    Concurrent Preloads: "המספר המרבי של תהליכי yt-dlp המשמשים לטעינה מראש של סרטונים בו־זמנית. ערכים גבוהים יותר משתמשים ביותר מעבד, זיכרון ורוחב פס רשת."
+    Upcoming RSS Episodes to Preload: "אחזור ושמירה במטמון של כתובות זרמי yt-dlp עבור עד מספר זה של פרקי RSS שיכולים להתנגן בהמשך מתור הצפייה או מרשימת השמעה, כדי שיתחילו מהר יותר. שירותי אחסון פודקאסטים עשויים לספור כל פרק שנטען מראש כהורדה."
+    Concurrent Preloads: "המספר המרבי של תהליכי yt-dlp המשמשים לטעינה מראש של סרטונים ופרקי RSS בו־זמנית. ערכים גבוהים יותר משתמשים ביותר מעבד, זיכרון ורוחב פס רשת."
     Ignore System Rotation Lock for Fullscreen: סובבו את המכשיר כדי להיכנס למסך מלא ולצאת ממנו, גם כשהסיבוב האוטומטי של Android כבוי.
     Keep Status Bar Hidden in Fullscreen: "הצגת שורת המצב רק בהחלקה מקצה המסך, והסתרתה שוב לאחר רגע. הקשה על הנגן כבר לא מציגה אותה."
     Ask Before Preloading Large Playlists: "מבקש אישור לפני טעינה מראש של כל הסרטונים בפלייליסט עם יותר מ־{count} סרטונים."
+    Pause Preloading on Metered Networks: "עצירת הטעינה מראש של הסרטונים ופרקי ה־RSS הבאים בזמן שימוש בחבילת גלישה סלולרית או ברשת אחרת עם הגבלת נתונים, וחידושה כשהרשת כבר אינה מוגבלת."
     Enable Timestamp Notes: "מוסיף לנגן כפתור שמשהה את הסרטון ופותח הערה עם קישור לרגע הנוכחי, וכן כפתור הוספת סימון ששומר את הרגע בלי להשהות, כדי שתוכלו להוסיף הערה מאוחר יותר. לשניהם יש גם קיצורי מקלדת. דף ההערות אוסף את ההערות שלכם לפי סרטון, ושם אפשר לערוך אותן, להעתיק אותן כ־Markdown, לשמור אותן בקובץ או, במחשב, להוסיף אותן ל־Obsidian."
     Double-Tap the Sides to Skip: "הקישו הקשה כפולה בצד הימני של הסרטון כדי לקפוץ קדימה או בצד השמאלי כדי לחזור אחורה, לפי משך הקפיצה / החזרה. כל הקשה נוספת באותו צד מדלגת שוב."
     Double-Tap With Two Fingers to Skip Chapters: "הקישו פעמיים בשתי אצבעות על הצד הימני של הסרטון כדי לדלג לפרק הבא, או על הצד השמאלי כדי לחזור לתחילת הפרק הנוכחי. ב-3 השניות הראשונות של פרק, הצד השמאלי מעביר במקום זאת לפרק הקודם, כך שחזרה על הפעולה מחזירה אתכם אחורה פרק אחר פרק."
@@ -3175,7 +3204,7 @@ Tooltips:
     Show Watch Dates: מציג מתחת לסרטונים שנצפו ברשימות הסרטונים מתי צפית בהם לאחרונה.
     Minimum Views in Search Results: "מסתיר מתוצאות החיפוש סרטונים עם פחות צפיות. שידורים חיים, בכורות קרובות וסרטונים ללא מספר צפיות נשארים גלויים."
     Hide Subscribed in Up Next: מסתיר סרטונים מערוצים שנרשמת אליהם ב„הסרטון הבא” בדף הצפייה, כולל ההמלצות במסך הסיום ובמסך מלא. גם ההפעלה האוטומטית מדלגת עליהם.
-    Hide Videos: סרטונים שהסתרת מהתפריט שלהם לא מופיעים בתוצאות החיפוש, בסרטונים החמים, ב„הכי פופולרי” ובהמלצות. ההיסטוריה, רשימות ההשמעה שלך ודפי הערוצים עדיין מציגים אותם.
+    Hidden Videos: סרטונים שהסתרת מהתפריט שלהם לא מופיעים בתוצאות החיפוש, בסרטונים החמים, ב„הכי פופולרי”, בהמלצות ובמינויים. ההיסטוריה, רשימות ההשמעה שלך ודפי הערוצים עדיין מציגים אותם.
     Hide Playlist Actions: מסתיר את „הוספה לרשימת נגינה”, הסימנייה המהירה וקיצורי המקשים שלהן, וכן שמירה והעתקה של רשימות נגינה בכל היישום. „התאמה אישית של הניווט” מציגה או מסתירה את עמוד רשימות הנגינה.
     Hide Sharing Actions: מסתיר את לחצני השיתוף בעמוד הצפייה, בנגן ובערוצים, ברשימות נגינה ובפוסטים.
     Hide Recommendation Details: מסתיר מדוע YouTube ממליץ על סרטונים בדף הבית, ואת הלחצנים למשוב עליהם.
@@ -3209,6 +3238,7 @@ Tooltips:
     TV Screen Margin: "מרחיק את הממשק מקצוות המסך, שמכשירי טלוויזיה רבים חותכים. כבו זאת אם הטלוויזיה שלכם מציגה את התמונה כולה."
     Toggle Playback With Tab Icon: לחיצה על הסמל של כרטיסייה עם סרטון שמתנגן או מושהה משהה אותו או ממשיכה אותו בלי לעבור לכרטיסייה זו.
     Switch Tabs on Mouse Release: "לחיצה על כרטיסייה עוברת אליה כשמשחררים את לחצן העכבר ולא כשלוחצים עליו, כך שגרירת כרטיסייה כדי להזיז אותה לא עוברת אליה."
+    Switch Tabs With Mouse Wheel: "סיבוב גלגלת העכבר מעל סרגל הכרטיסיות עובר לכרטיסייה הקודמת או הבאה. יש להחזיק את {modifier} כדי לגלול את הכרטיסיות במקום זאת."
     Only Show Important Notifications: מסתיר התראות בתוך היישום שרק מאשרות פעולה או מדווחות על מצב, כולל כאלה שמציעות הסגה. שגיאות, אזהרות, תזכורות שהגדרת והתראות שמבקשות ממך להחליט, כמו הצעות לעדכון, ממשיכות להופיע. התקדמות פעולות ברקע, כמו רענון המינויים, מוצגת בסרגל ההתקדמות הכללי במקום כהתראה. התראות המערכת אינן מושפעות.
     Visible Search Suggestions: "קובע כמה רשומות מהיסטוריית החיפוש והצעות סרגל החיפוש מציג לפני שיש לגלול את הרשימה שלו. הרשימה לעולם אינה חורגת מתחתית החלון."
     Tab Width: מקצה רוחב זהה לכל לשונית בסרגל הלשוניות האופקי. אוטומטי מתאים את רוחב כל לשונית לכותרת שלה.
@@ -3252,6 +3282,7 @@ KeyboardShortcutPrompt:
       Tabs: "יישום: לשוניות"
       Search and Page: "יישום: חיפוש ודף"
       Window and View: "יישום: חלון ותצוגה"
+      Vim Navigation: 'יישום: ניווט בסגנון Vim'
   New Tab: יצירת לשונית חדשה
   Close Tab: סגירת הלשונית הנוכחית
   Reload Tab: טעינת הלשונית הנוכחית מחדש
@@ -3278,6 +3309,15 @@ KeyboardShortcutPrompt:
   New Incognito Tab: יצירת כרטיסיית גלישה בסתר חדשה
   Shortcuts Label: קיצורים
   Refresh Subscriptions: רענון פיד המינויים
+  Sequence Hint: 'קיצורים אלה יכולים להיות גם שני מקשים שנלחצים בזה אחר זה, כמו G G. נגן שנמצא בפוקוס שומר על הקיצורים שלו.'
+  Scroll Down: 'גלילה למטה'
+  Scroll Up: 'גלילה למעלה'
+  Scroll Half Page Down: 'גלילה של חצי דף למטה'
+  Scroll Half Page Up: 'גלילה של חצי דף למעלה'
+  Scroll to Top: 'גלילה לראש הדף'
+  Scroll to Bottom: 'גלילה לתחתית הדף'
+  Open Link: 'הצגת רמזים לפתיחת קישור או ללחיצה על כפתור'
+  Open Link in New Tab: 'הצגת רמזים לפתיחת קישור בלשונית חדשה'
 CommandPalette:
   Title: לוח הפקודות
   Open: פתיחת לוח הפקודות
@@ -4080,5 +4120,5 @@ Date Picker:
 Restart Confirmation:
   Title: 'להפעיל מחדש את OpenTubeX?'
   Message: 'הורדה עדיין פועלת. להפעיל מחדש את OpenTubeX בכל זאת? | הורדות שעדיין פועלות: {count}. להפעיל מחדש את OpenTubeX בכל זאת? | הורדות שעדיין פועלות: {count}. להפעיל מחדש את OpenTubeX בכל זאת?'
-Video Hidden: הסרטון הוסתר מהחיפוש ומההמלצות
-Video Unhidden: הסרטון מוצג שוב בחיפוש ובהמלצות
+Video Hidden From Lists: הסרטון הוסתר מהחיפוש, מההמלצות ומהמינויים
+Video Shown In Lists Again: הסרטון מוצג שוב בחיפוש, בהמלצות ובמינויים

@@ -366,6 +366,40 @@ test.describe('editing subscription groups', () => {
     await expect(page.getByRole('button', { name: 'New Group' })).toBeFocused()
   })
 
+  test('pins a group to the navigation, which opens the subscriptions with that group', async ({ page }) => {
+    await goTo(page, 'subscriptions')
+    await groups(page).getByRole('tab', { name: 'Music' }).click()
+    await page.getByRole('button', { name: 'Pin to Navigation', exact: true }).click()
+    await expect(page.getByRole('button', { name: 'Unpin from Navigation', exact: true })).toHaveAttribute('aria-pressed', 'true')
+    const pinned = page.locator('.sideNav .pinnedSubscriptionGroups .navChannel')
+    await expect(pinned).toHaveCount(1)
+    await expect(pinned).toHaveAttribute('title', 'Music')
+    // Every pinned group links to the subscriptions, so only the shown group's pin is active
+    await expect(pinned).toContainClass('router-link-active')
+    await expect(pinned).toHaveAttribute('aria-current', 'page')
+    await groups(page).getByRole('tab', { name: 'All' }).click()
+    await expect(pinned).not.toContainClass('router-link-active')
+    await expect(pinned).not.toHaveAttribute('aria-current')
+    await expect(feedVideo(page, 'Beta Channel upload')).toBeVisible()
+
+    // The group leaves the address once selected, so its pin selects it again on the same page
+    await pinned.click()
+    await expect(groups(page).getByRole('tab', { name: 'Music' })).toHaveAttribute('aria-selected', 'true')
+    await expect(feedVideo(page, 'Alpha Channel upload')).toBeVisible()
+    await expect(feedVideo(page, 'Beta Channel upload')).toBeHidden()
+    await expect.poll(() => page.evaluate(() => window.location.hash)).toBe('#/subscriptions')
+    await groups(page).getByRole('tab', { name: 'All' }).click()
+    await goTo(page, 'history')
+    await pinned.click()
+    await expect(groups(page).getByRole('tab', { name: 'Music' })).toHaveAttribute('aria-selected', 'true')
+    await expect(feedVideo(page, 'Beta Channel upload')).toBeHidden()
+
+    // Deleting the group unpins it
+    await page.evaluate(() => window.$store.dispatch('deleteSubscriptionGroup', 'music'))
+    await expect(pinned).toHaveCount(0)
+    expect(await page.evaluate(() => window.$store.getters.getPinnedSubscriptionGroupIds)).toEqual([])
+  })
+
   test('keeps the editor open when the group cannot be deleted', async ({ page }) => {
     await page.evaluate(() => {
       window.$store._actions.updateSubscriptionGroups = [() => Promise.resolve(false)]
@@ -783,6 +817,59 @@ test.describe('subscription group bar layout', () => {
       expect(lastTab.x + lastTab.width + 4 + actions.width).toBeGreaterThan(bar.x + bar.width)
     }
     await expect(page.getByRole('button', { name: 'Edit Group' })).toBeVisible()
+  })
+
+  test('keeps the Subscriptions groups on one line on phones, with the rest in a menu', { tag: '@scale' }, async ({ app, page }) => {
+    await setWindowSize(app, page, { width: 375, height: 800 })
+    await goTo(page, 'subscriptions')
+    await expect(feedVideo(page, 'Alpha Channel upload')).toBeVisible()
+
+    const bar = page.locator('.subscriptionGroups')
+    const expectOneLine = async (minimum = 2) => {
+      const barBox = await bar.boundingBox()
+      const boxes = await groups(page).getByRole('tab').evaluateAll(elements => elements.map(element => element.getBoundingClientRect().toJSON()))
+      expect(boxes.length).toBeGreaterThanOrEqual(minimum)
+      expect(Math.max(...boxes.map(box => box.top)) - Math.min(...boxes.map(box => box.top))).toBeLessThan(1)
+      for (const box of boxes) expect(box.right).toBeLessThanOrEqual(barBox.x + barBox.width + 0.5)
+      return boxes.length
+    }
+    // All, the seven groups and Ungrouped don't fit beside each other
+    expect(await expectOneLine()).toBeLessThan(9)
+    await expect(groups(page).getByRole('tab', { name: 'History' })).toHaveCount(0)
+
+    // The groups that don't fit and the group actions open from the end of the line
+    await page.getByRole('button', { name: /more options/i }).click()
+    await expect(page.getByRole('menuitem', { name: 'New Group' })).toBeVisible()
+    await page.getByRole('menuitemradio', { name: 'History' }).click()
+    const history = groups(page).getByRole('tab', { name: 'History' })
+    await expect(history).toHaveAttribute('aria-selected', 'true')
+    await expect(history).toBeInViewport()
+    await expectOneLine()
+
+    // Keyboard selection reaches the groups that don't fit too. The closing
+    // sheet returns focus to its button first.
+    await expect(page.getByRole('menuitem', { name: 'New Group' })).toBeHidden()
+    await expect(page.getByRole('button', { name: /more options/i })).toBeFocused()
+    await history.focus()
+    await page.keyboard.press('End')
+    const ungrouped = groups(page).getByRole('tab', { name: 'Ungrouped' })
+    await expect(ungrouped).toHaveAttribute('aria-selected', 'true')
+    await expect(ungrouped).toBeFocused()
+    await expectOneLine()
+
+    // A selected group too long for the line shortens its name, so the menu
+    // button stays on the line
+    await setWindowSize(app, page, { width: 320, height: 700 })
+    await page.evaluate(() => window.$store.dispatch('updateSubscriptionGroups', groups => [
+      ...groups,
+      { id: 'long', name: 'A group name far too long to fit beside the menu button', channelIds: [] }
+    ]))
+    await page.evaluate(() => window.$store.dispatch('selectSubscriptionGroup', 'long'))
+    await expect(groups(page).getByRole('tab', { name: /far too long/ })).toHaveAttribute('aria-selected', 'true')
+    await expectOneLine(1)
+    const menuEnd = await page.getByRole('button', { name: /more options/i }).evaluate(element => element.getBoundingClientRect().right)
+    const barBox = await bar.boundingBox()
+    expect(menuEnd).toBeLessThanOrEqual(barBox.x + barBox.width + 0.5)
   })
 })
 

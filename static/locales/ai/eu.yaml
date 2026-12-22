@@ -352,6 +352,8 @@ Subscriptions:
     Follow Settings: "Jarraipenaren ezarpenak"
     Play Live Streams Automatically: Erreproduzitu zuzeneko emanaldiak automatikoki
     Play Live Streams Automatically Description: "Soinurik gabe erreproduzitzen ditu atzeko planoko fitxa batean OpenTubeX martxan dagoen bitartean, erretilutik ere bai, zure Twitch kontuak ikustaldi-segidak gorde ditzan."
+    Live Notifications On: "Jakinarazpena jasoko duzu {channel} zuzenean hasten denean"
+    Live Notifications Disabled In Settings: "{channel} kanalaren jakinarazpenak aktibatuta daude, baina zuzeneko jakinarazpenak desaktibatuta daude zure ezarpenetan"
 Trending:
   Music: Musika
   Load Error: Ezin izan dira joerak kargatu.
@@ -373,8 +375,8 @@ User Playlists:
   Edit: "Editatu"
   Pin to Navigation: "Ainguratu nabigazioan"
   Unpin from Navigation: "Desainguratu nabigaziotik"
-  Pin to Top: "Ainguratu goian"
-  Unpin from Top: "Desainguratu goitik"
+  Pin to Top of Playlists: "Ainguratu erreprodukzio-zerrenden goian"
+  Unpin from Top of Playlists: "Desainguratu erreprodukzio-zerrenden goitik"
   Pinned to Top: "Goian ainguratuta"
   Reorder Hint: Arrastatu edo erabili gezi-teklak berrordenatzeko
   Add new videos to the top (custom order): "Gehitu bideo berriak hasieran (ordena pertsonalizatua)"
@@ -567,6 +569,19 @@ Settings:
     Mobile Hint: "Irristatu minierreproduzigailua gora bideora itzultzeko, edo alboetara hurrengo edo aurreko bideoa erreproduzitzeko."
     Desktop Mini Player: "Mahaigaineko minierreproduzigailua"
     Mobile Mini Player: "Mugikorreko minierreproduzigailua"
+  Media Notification:
+    Title: "Multimedia-jakinarazpena"
+    Customize: "Pertsonalizatu multimedia-jakinarazpena"
+    Add Button: "Gehitu botoia"
+    Empty: "Ez da botoi gehigarririk hautatu"
+    Hint: "Android-ek Aurrekoa, Erreproduzitu eta Hurrengoa botoien ondoan sartzen diren lehen botoiak erakusten ditu. Bideo batek aurreko edo hurrengo bideorik ez duenean, lehen botoiek hartzen dute haien lekua. Botoiak dagozkien bideoetan soilik agertzen dira."
+    Playlist: "Erreprodukzio-zerrenda"
+    Single Video: "Bideo bakarra"
+    Rewind: "Atzeratu"
+    Fast Forward: "Aurreratu"
+    Previous Chapter: "Aurreko atala"
+    Next Chapter: "Hurrengo atala"
+    Add Marker: "Gehitu marka"
   Quick Settings:
     Quick Settings: Ezarpen azkarrak
     Customize Quick Settings: Pertsonalizatu ezarpen azkarrak
@@ -621,6 +636,9 @@ Settings:
       Disk: diskoa
     Label: Errendimendua
   General Settings:
+    Vim Navigation:
+      Label: 'Vim estiloko nabigazioa'
+      Description: 'Modu lehenetsian, J eta K teklek korritzen dute, eta F-k etiketak erakusten ditu, idazten dituzunean esteka bat irekitzen dutenak, Vimium-en bezala. Fokuratutako erreproduzigailuak bere lasterbideak gordetzen ditu.'
     Open Profile List First:
       Label: Ireki profilen zerrenda lehenik
       Description: Egin eskuineko klik profilaren ikonoan edo eduki sakatuta ezarpen azkarrak irekitzeko.
@@ -867,6 +885,7 @@ Settings:
     TV Screen Margin: "Pantailaren marjina"
     Toggle Playback With Tab Icon: Erreproduzitu eta pausatu fitxaren ikonoarekin
     Switch Tabs on Mouse Release: "Aldatu fitxaz saguaren botoia askatzean"
+    Switch Tabs With Mouse Wheel: "Aldatu fitxaz saguaren gurpilarekin"
     Show New Tab Button Next to Tabs: Erakutsi fitxa berriaren botoia fitxen ondoan
     Theme and Colors: "Gaia eta koloreak"
     Font Size: Letra-tamaina
@@ -1076,6 +1095,7 @@ Settings:
       Dim Only: "Ilundu soilik"
     Click Scrollbar Track to Scroll: "Korritu korritze-barran klik eginez"
   Player Settings:
+    Autoplay Videos Opened in Background: "Hasi atzeko planoko fitxetako bideoak haietara aldatzean"
     Expanded Ambient Mode: "Giro-modu hedatua"
     Ambient Mode Strength: "Giro-moduaren indarra"
     Navigation Keys Follow Focus: "Nabigazio-teklek fokuari jarraitzen diote"
@@ -1130,6 +1150,7 @@ Settings:
     Continue Playback When Screen Is Locked: 'Jarraitu erreproduzitzen pantaila blokeatuta dagoenean'
     Switch to Audio in Background: 'Aldatu audio-formatuetara atzeko planoan'
     Ignore Headphone Controls: 'Ez ikusi egin entzungailuen kontrolei'
+    Pause When Headphones Disconnect: 'Pausatu entzungailuak deskonektatzean'
     Music Visualizer: Musika-bistaratzailea
     Automatically Open Chapters: Ireki kapituluak automatikoki
     Caption Appearance:
@@ -1228,6 +1249,7 @@ Settings:
     Rotate Wide Videos to Landscape in Fullscreen: 'Biratu bideo zabalak horizontalera pantaila osoan'
     Swipe Up or Down to Enter or Exit Fullscreen: 'Irristatu gora edo behera pantaila osoan sartzeko edo irteteko'
     Upcoming Videos to Preload: "Aurrekargatu beharreko bideo kopurua"
+    Upcoming RSS Episodes to Preload: "Aurrekargatu beharreko RSS atal kopurua"
     Concurrent Preloads: "Aldibereko aurrekargak"
     Ignore System Rotation Lock for Fullscreen: Ez ikusi sistemaren biraketa-blokeoa pantaila osorako
     Keep Status Bar Hidden in Fullscreen: "Mantendu egoera-barra ezkutatuta pantaila osoan"
@@ -1252,6 +1274,7 @@ Settings:
       Legacy Formats: "Formatu zaharrak"
       Modern Formats: "Formatu modernoak"
     Ask Before Preloading Large Playlists: "Galdetu erreprodukzio-zerrenda handiak aurrekargatu aurretik"
+    Pause Preloading on Metered Networks: "Pausatu aurrekarga sare neurtuetan"
     Timestamp Notes:
       Enable: "Gaitu denbora-zigiludun oharrak"
       Show Notes: "Erakutsi oharrak"
@@ -1283,6 +1306,7 @@ Settings:
       DLNA Description: Zure sareko telebista adimendunak eta multimedia-erreproduzitzaileak
       Cast To: Igorri hona
       Hide Video Description: Bideoa beltz jartzen du erreproduzitzen jarraitzen duen bitartean
+      Rotate Screen Description: Pantaila osoa bertikal eta horizontal artean aldatzen du, biraketa blokeatuta egon arren
     Auto Select Dubs: Erreproduzitu bikoiztuta irakur ez ditzakezun hizkuntzetako bideoak
     Data Saver:
       Data Saver: "Datu-aurrezlea"
@@ -1886,6 +1910,7 @@ Settings:
     Confirm New Password: "Berretsi pasahitz berria"
     Save New Password: "Gorde pasahitz berria"
     Account Management Failed: "Ezin izan dira sinkronizazio-kontuaren xehetasunak kargatu."
+    Account Changed Elsewhere: "Sinkronizazio-kontua beste leiho batean aldatu da. Egiaztatu eta saiatu berriro."
     All Password Fields Required: "Bete pasahitz-eremu guztiak."
     New Password Too Short: "Pasahitz berriak gutxienez 8 karaktere izan behar ditu."
     New Passwords Do Not Match: "Pasahitz berriak ez datoz bat."
@@ -2674,6 +2699,7 @@ Video:
       Note: Oharra
     Hide Video: Ezkutatu bideoa
     Rotate to Landscape: 'Biratu horizontalera'
+    Rotate Screen: Biratu pantaila
   External Media:
     Open Local Network Link: "{url} ireki? Esteka honek ordenagailu honetara edo zure sare lokalera darama."
     Dislikes: "Desatsegitea | Desatsegiteak"
@@ -3062,6 +3088,7 @@ Tooltips:
     Continue Playback When Screen Is Locked: 'Audioa atzeko planoan erreproduzitzen mantentzen du eta Android multimedia-kontrolak eskaintzen ditu. Desaktibatu aplikazioa ikusgai ez dagoenean erreprodukzioa pausatzeko.'
     Switch to Audio in Background: 'Audio-formatuak erreproduzitzen ditu aplikazioa atzeko planoan dagoen bitartean edo pantaila itzalita dagoenean, eta horrela datuak eta bateria aurrezten ditu. Irudia irudian moduak bideoa mantentzen du. Bideoa itzultzen da aplikazioa berriro irekitzean. Pantaila blokeatuta dagoenean erreprodukzioarekin jarraitzea eskatzen du.'
     Ignore Headphone Controls: 'Bluetooth gailuetatik, kabledun entzungailuetatik eta teklatuetako multimedia-tekletatik datozen erreprodukzio-, pausa- eta saltatze-aginduei ez die jaramonik egiten, entzungailuetan nahi gabe sakatzeak erreprodukzioa eten ez dezan. Aplikazioko eta multimedia-jakinarazpeneko kontrolek funtzionatzen jarraitzen dute.'
+    Pause When Headphones Disconnect: 'Erreprodukzioa pausatzen du audioa erreproduzitzen ari den Bluetooth gailua edo kable bidezko entzungailuak deskonektatzean, bozgorailuan jarraitu beharrean.'
     Auto-select Translated Captions: Gaituta dagoenean, azpitituluak aktibatzean hobetsitako azpititulu-hizkuntzara automatikoki itzulitako pista aukeratzen da, bideoak hizkuntza horretako jatorrizko pistarik ez badu. Itzulitako pistak azpitituluen menuan erabilgarri daude beti.
     Use Quick Playback Speed Bar: Erreprodukzio-abiaduraren barra azkar bat erakusten du eskuineko erreproduzigailu-kontroletan. Kanal bakoitzaren erreprodukzio-abiadura eskuz gordetzea gaituta badago, barrak uneko kanalerako abiadura gordetzeko botoia ere izango du.
     Multiply Seek Interval by Playback Rate: Gaituta dagoenean, jauzi-tarteak uneko erreprodukzio-abiadurarekin biderkatzen dira; beraz, aurrera edo atzera jauzi egitean bideoaren zati handiagoa saltatzen da abiadura handiagoetan. Desgaituta dagoenean, berdin mantentzen dira abiadura guztietan.
@@ -3080,10 +3107,12 @@ Tooltips:
       Baliteke Automatikoa aukerak konexioaren abiadura txikiagoa dela kalkulatzea eta kalitate txikiagoa hautatzea ere.
       Aldiko eskaera bakarrera mugatutako korronteek ezarpen hau baztertzen dute.
     Upcoming Videos to Preload: "Hurrengo erreproduzi daitezkeen gehienez horrenbeste bideoren yt-dlp korronte-URLak eskuratu eta cachean gordetzen ditu. Ikusteko ilarak lehentasuna du erreprodukzio-zerrenden eta gomendioen aurretik."
-    Concurrent Preloads: "Bideoak aldi berean aurrekargatzeko erabilitako yt-dlp prozesuen gehieneko kopurua. Balio handiagoek PUZ, memoria eta sareko banda-zabalera gehiago erabiltzen dute."
+    Upcoming RSS Episodes to Preload: "Ikusteko ilaratik edo erreprodukzio-zerrenda batetik hurrengo erreproduzi daitezkeen gehienez horrenbeste RSS atalen yt-dlp korronte-URLak eskuratu eta cachean gordetzen ditu, lehenago has daitezen. Podcast ostalariek aurrekargatutako atal bakoitza deskarga gisa zenbatu dezakete."
+    Concurrent Preloads: "Bideoak eta RSS atalak aldi berean aurrekargatzeko erabilitako yt-dlp prozesuen gehieneko kopurua. Balio handiagoek PUZ, memoria eta sareko banda-zabalera gehiago erabiltzen dute."
     Ignore System Rotation Lock for Fullscreen: Biratu gailua fisikoki pantaila osoan sartzeko eta irteteko, Androiden biraketa automatikoa desaktibatuta badago ere.
     Keep Status Bar Hidden in Fullscreen: "Erakutsi egoera-barra pantailaren ertzetik irristatzean soilik, eta ezkutatu berriro une baten ondoren. Erreproduzitzailea ukitzeak ez du gehiago erakusten."
     Ask Before Preloading Large Playlists: "Berrespena eskatzen du {count} bideo baino gehiagoko erreprodukzio-zerrenda baten bideo guztiak aurrekargatu aurretik."
+    Pause Preloading on Metered Networks: "Datu mugikorrak edo beste sare neurtu bat erabiltzen duzun bitartean, hurrengo bideoen eta RSS atalen aurrekarga gelditzen du, eta sarea neurtua izateari uzten dionean jarraitzen du."
     Enable Timestamp Notes: "Erreproduzigailuari botoi bat gehitzen dio, bideoa pausatu eta uneko momentura estekatzen duen ohar bat irekitzen duena, eta Gehitu marka botoi bat, unea pausatu gabe gordetzen duena, geroago ohar bat gehitu ahal izateko. Biek teklatuko lasterbideak ere badituzte. Oharrak orriak zure oharrak bideoka biltzen ditu, eta bertan editatu, Markdown gisa kopiatu, fitxategi batean gorde edo, mahaigainean, Obsidian-era gehi ditzakezu."
     Double-Tap the Sides to Skip: "Sakatu birritan bideoaren eskuineko aldea aurrera egiteko edo ezkerrekoa atzera egiteko, aurrera / atzera egiteko tartearen arabera. Alde berean egindako sakatze bakoitzak berriro saltatzen du."
     Double-Tap With Two Fingers to Skip Chapters: "Sakatu birritan bi hatzekin bideoaren eskuineko aldea hurrengo kapitulura joateko, edo ezkerreko aldea uneko kapituluaren hasierara itzultzeko. Kapitulu baten lehen 3 segundoetan, ezkerreko aldeak aurreko kapitulura eramaten zaitu horren ordez; beraz, errepikatuz gero, kapituluetan atzera egingo duzu."
@@ -3126,7 +3155,7 @@ Tooltips:
     Show Watch Dates: Bideo-zerrendetan ikusitako bideoen azpian azkenekoz noiz ikusi zenituen erakusten du.
     Minimum Views in Search Results: "Ikustaldi gutxiago dituzten bideoak ezkutatzen ditu bilaketa-emaitzetatik. Zuzeneko emanaldiak, datozen estreinaldiak eta ikustaldi-kopururik gabeko bideoak ikusgai geratzen dira."
     Hide Subscribed in Up Next: Harpidetuta zauden kanaletako bideoak ezkutatzen ditu ikusteko orriko Hurrengoa ataletik, amaierako pantailako eta pantaila osoko gomendioak barne. Erreprodukzio automatikoak ere saltatu egiten ditu.
-    Hide Videos: Menutik ezkutatzen dituzun bideoak ez dira agertzen bilaketa-emaitzetan, Joeretan, Ikusienetan eta gomendioetan. Historiak, zure erreprodukzio-zerrendek eta kanalen orriek erakusten jarraitzen dute.
+    Hidden Videos: Menutik ezkutatzen dituzun bideoak ez dira agertzen bilaketa-emaitzetan, Joeretan, Ikusienetan, gomendioetan eta harpidetzetan. Historiak, zure erreprodukzio-zerrendek eta kanalen orriek erakusten jarraitzen dute.
     Hide Playlist Actions: Aplikazio osoan ezkutatzen ditu Gehitu erreprodukzio-zerrendara, laster-marka azkarra eta haien lasterbideak, baita erreprodukzio-zerrendak gordetzea eta kopiatzea ere. Pertsonalizatu nabigazioa aukerak erreprodukzio-zerrenden orria erakutsi edo ezkutatzen du.
     Hide Sharing Actions: Partekatzeko botoiak ezkutatzen ditu ikusteko orrian, erreproduzitzailean eta kanaletan, erreprodukzio-zerrendetan eta argitalpenetan.
     Hide Recommendation Details: YouTubek hasierako bideoak zergatik gomendatzen dituen ezkutatzen du, baita haiei buruzko iritzia emateko botoiak ere.
@@ -3160,6 +3189,7 @@ Tooltips:
     TV Screen Margin: "Interfazea telebista askok mozten dituzten pantailaren ertzetatik urrun mantentzen du. Desaktibatu zure telebistak irudi osoa erakusten badu."
     Toggle Playback With Tab Icon: Erreproduzitzen ari den edo pausatuta dagoen bideo bat duen fitxa baten ikonoan klik eginez gero, pausatu edo berrekin egiten da fitxa horretara aldatu gabe.
     Switch Tabs on Mouse Release: "Fitxa batean klik eginez gero, saguaren botoia askatzean aldatzen da hartara, ez sakatzean; beraz, fitxa bat lekuz aldatzeko arrastatzeak ez du hartara aldatzen."
+    Switch Tabs With Mouse Wheel: "Fitxa-barraren gainean saguaren gurpila biratzean, aurreko edo hurrengo fitxara aldatzen da. Eutsi {modifier} sakatuta fitxak korritzeko."
     Only Show Important Notifications: Ekintza bat berretsi edo egoera bat jakinarazi besterik egiten ez duten aplikazioko jakinarazpenak ezkutatzen ditu, Desegin eskaintzen dutenak barne. Erroreak, abisuak, konfiguratu dituzun gogorarazpenak eta erabaki bat eskatzen duten jakinarazpenak, eguneratze-eskaerak adibidez, agertzen jarraitzen dute. Atzeko planoko eragiketen aurrerapena, harpidetzak freskatzea adibidez, aurrerapen-barra orokorrean erakusten da jakinarazpen baten ordez. Sistemaren jakinarazpenei ez die eragiten.
     Visible Search Suggestions: "Bilaketa-barrak bere zerrenda korritu aurretik zenbat bilaketa-historiako sarrera eta iradokizun erakusten dituen zehazten du. Zerrenda ez da inoiz leihoaren behealdetik haratago hedatzen."
     Tab Width: Fitxa horizontalen barrako fitxa guztiei zabalera bera ematen die. Automatikoa aukerak fitxa bakoitza bere izenburuaren arabera tamainatzen du.
@@ -3199,6 +3229,7 @@ KeyboardShortcutPrompt:
       Tabs: "Aplikazioa: Fitxak"
       Search and Page: "Aplikazioa: Bilaketa eta orria"
       Window and View: "Aplikazioa: Leihoa eta ikuspegia"
+      Vim Navigation: 'Aplikazioa: Vim estiloko nabigazioa'
   New Tab: Sortu fitxa berria
   Close Tab: Itxi uneko fitxa
   Reload Tab: Kargatu berriro uneko fitxa
@@ -3225,6 +3256,15 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Sortu ezkutuko fitxa berria
   Shortcuts Label: Lasterbideak
   Refresh Subscriptions: Freskatu harpidetzen jarioa
+  Sequence Hint: 'Lasterbide hauek bata bestearen atzetik sakatutako bi tekla ere izan daitezke, adibidez G G. Fokuratutako erreproduzigailuak bere lasterbideak gordetzen ditu.'
+  Scroll Down: 'Korritu behera'
+  Scroll Up: 'Korritu gora'
+  Scroll Half Page Down: 'Korritu orrialde erdi behera'
+  Scroll Half Page Up: 'Korritu orrialde erdi gora'
+  Scroll to Top: 'Korritu goraino'
+  Scroll to Bottom: 'Korritu beheraino'
+  Open Link: 'Erakutsi etiketak esteka bat irekitzeko edo botoi bat sakatzeko'
+  Open Link in New Tab: 'Erakutsi etiketak esteka bat fitxa berri batean irekitzeko'
 CommandPalette:
   Title: Komando-paleta
   Open: Ireki komando-paleta
@@ -4026,5 +4066,5 @@ Date Picker:
 Restart Confirmation:
   Title: 'OpenTubeX berrabiarazi?'
   Message: 'Deskarga bat abian dago oraindik. OpenTubeX berrabiarazi hala ere? | Oraindik abian dauden deskargak: {count}. OpenTubeX berrabiarazi hala ere?'
-Video Hidden: Bideoa bilaketatik eta gomendioetatik ezkutatu da
-Video Unhidden: Bideoa berriro erakusten da bilaketan eta gomendioetan
+Video Hidden From Lists: Bideoa bilaketatik, gomendioetatik eta harpidetzetatik ezkutatu da
+Video Shown In Lists Again: Bideoa berriro erakusten da bilaketan, gomendioetan eta harpidetzetan

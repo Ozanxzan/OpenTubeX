@@ -352,6 +352,8 @@ Subscriptions:
     Follow Settings: "Seuraamisen asetukset"
     Play Live Streams Automatically: Toista suoratoistot automaattisesti
     Play Live Streams Automatically Description: "Toistaa ne äänettömästi taustavälilehdellä, kun OpenTubeX on käynnissä, myös ilmaisinalueelta, jotta Twitch-tilisi säilyttää katseluputkensa."
+    Live Notifications On: "Saat ilmoituksen, kun {channel} aloittaa suoran lähetyksen"
+    Live Notifications Disabled In Settings: "Kanavan {channel} ilmoitukset ovat päällä, mutta suorien lähetysten ilmoitukset on poistettu käytöstä asetuksissasi"
 Trending:
   Music: Musiikki
   Load Error: Nousussa olevia videoita ei voitu ladata.
@@ -373,8 +375,8 @@ User Playlists:
   Edit: "Muokkaa"
   Pin to Navigation: "Kiinnitä navigointiin"
   Unpin from Navigation: "Irrota navigoinnista"
-  Pin to Top: "Kiinnitä ylös"
-  Unpin from Top: "Irrota ylhäältä"
+  Pin to Top of Playlists: "Kiinnitä soittolistojen kärkeen"
+  Unpin from Top of Playlists: "Irrota soittolistojen kärjestä"
   Pinned to Top: "Kiinnitetty ylös"
   Reorder Hint: Järjestä uudelleen vetämällä tai nuolinäppäimillä
   Add new videos to the top (custom order): "Lisää uudet videot alkuun (oma järjestys)"
@@ -567,6 +569,19 @@ Settings:
     Mobile Hint: "Palaa videoon pyyhkäisemällä pienoissoitinta ylöspäin, tai toista seuraava tai edellinen video pyyhkäisemällä sivulle."
     Desktop Mini Player: "Tietokoneen pienoissoitin"
     Mobile Mini Player: "Mobiilin pienoissoitin"
+  Media Notification:
+    Title: "Mediailmoitus"
+    Customize: "Muokkaa mediailmoitusta"
+    Add Button: "Lisää painike"
+    Empty: "Lisäpainikkeita ei ole valittu"
+    Hint: "Android näyttää ensimmäiset painikkeet, jotka mahtuvat Edellinen-, Toista- ja Seuraava-painikkeiden viereen. Kun videolla ei ole edellistä tai seuraavaa videota, ensimmäiset painikkeet tulevat niiden paikalle. Painikkeet näkyvät vain videoissa, joihin ne soveltuvat."
+    Playlist: "Soittolista"
+    Single Video: "Yksittäinen video"
+    Rewind: "Kelaa taaksepäin"
+    Fast Forward: "Kelaa eteenpäin"
+    Previous Chapter: "Edellinen osio"
+    Next Chapter: "Seuraava osio"
+    Add Marker: "Lisää merkki"
   Quick Settings:
     Quick Settings: Pika-asetukset
     Customize Quick Settings: Mukauta pika-asetuksia
@@ -621,6 +636,9 @@ Settings:
       Disk: levytila
     Label: Suorituskyky
   General Settings:
+    Vim Navigation:
+      Label: 'Vim-tyylinen navigointi'
+      Description: 'Oletuksena J ja K vierittävät, ja F näyttää vihjeet, jotka avaavat linkin, kun kirjoitat ne, kuten Vimiumissa. Kohdistettu soitin säilyttää omat pikanäppäimensä.'
     Open Profile List First:
       Label: Avaa ensin profiililuettelo
       Description: Avaa pika-asetukset napsauttamalla profiilikuvaketta hiiren kakkospainikkeella tai painamalla sitä pitkään.
@@ -867,6 +885,7 @@ Settings:
     TV Screen Margin: "Näytön reunus"
     Toggle Playback With Tab Icon: Toista ja keskeytä välilehden kuvakkeella
     Switch Tabs on Mouse Release: "Vaihda välilehteä, kun hiiren painike vapautetaan"
+    Switch Tabs With Mouse Wheel: "Vaihda välilehteä hiiren rullalla"
     Show New Tab Button Next to Tabs: Näytä uuden välilehden painike välilehtien vieressä
     Theme and Colors: "Teema ja värit"
     Font Size: Fonttikoko
@@ -1076,6 +1095,7 @@ Settings:
       Dim Only: "Vain himmennä"
     Click Scrollbar Track to Scroll: "Vieritä napsauttamalla vierityspalkkia"
   Player Settings:
+    Autoplay Videos Opened in Background: "Aloita taustavälilehtien videot, kun siirryt niihin"
     Expanded Ambient Mode: "Laajennettu tunnelmavalaistus"
     Ambient Mode Strength: "Tunnelmavalaistuksen voimakkuus"
     Navigation Keys Follow Focus: "Siirtymisnäppäimet seuraavat kohdistusta"
@@ -1130,6 +1150,7 @@ Settings:
     Continue Playback When Screen Is Locked: 'Jatka toistoa näytön ollessa lukittuna'
     Switch to Audio in Background: 'Vaihda äänimuotoihin taustalla'
     Ignore Headphone Controls: 'Ohita kuulokkeiden ohjaimet'
+    Pause When Headphones Disconnect: 'Keskeytä, kun kuulokkeiden yhteys katkeaa'
     Music Visualizer: Musiikkivisualisointi
     Automatically Open Chapters: Avaa luvut automaattisesti
     Caption Appearance:
@@ -1231,6 +1252,7 @@ Settings:
     Rotate Wide Videos to Landscape in Fullscreen: 'Kierrä leveät videot vaakasuuntaan koko näytöllä'
     Swipe Up or Down to Enter or Exit Fullscreen: 'Siirry koko näytön tilaan tai poistu siitä pyyhkäisemällä ylös tai alas'
     Upcoming Videos to Preload: "Esiladattavien videoiden määrä"
+    Upcoming RSS Episodes to Preload: "Esiladattavien RSS-jaksojen määrä"
     Concurrent Preloads: "Samanaikaiset esilataukset"
     Ignore System Rotation Lock for Fullscreen: Ohita järjestelmän kiertolukitus koko näytössä
     Keep Status Bar Hidden in Fullscreen: "Pidä tilarivi piilossa koko näytön tilassa"
@@ -1252,6 +1274,7 @@ Settings:
       Video and Audio: "Video ja ääni"
     Enable FCast: "Ota FCast käyttöön"
     Ask Before Preloading Large Playlists: "Kysy ennen suurten soittolistojen esilatausta"
+    Pause Preloading on Metered Networks: "Keskeytä esilataus rajoitetuissa verkoissa"
     Timestamp Notes:
       Enable: "Ota aikaleimamuistiinpanot käyttöön"
       Show Notes: "Näytä muistiinpanot"
@@ -1283,6 +1306,7 @@ Settings:
       DLNA Description: Älytelevisiot ja mediasoittimet verkossasi
       Cast To: Suoratoista kohteeseen
       Hide Video Description: Muuttaa videon mustaksi sen toiston jatkuessa
+      Rotate Screen Description: Vaihtaa koko näytön pysty- ja vaakasuunnan välillä, vaikka kierto olisi lukittu
     Auto Select Dubs: Toista jälkiäänitettyinä videot kielillä, joita et osaa lukea
     Data Saver:
       Data Saver: "Datansäästö"
@@ -1888,6 +1912,7 @@ Settings:
     Confirm New Password: "Vahvista uusi salasana"
     Save New Password: "Tallenna uusi salasana"
     Account Management Failed: "Synkronointitilin tietoja ei voitu ladata."
+    Account Changed Elsewhere: "Synkronointitili muuttui toisessa ikkunassa. Tarkista se ja yritä uudelleen."
     All Password Fields Required: "Täytä kaikki salasanakentät."
     New Password Too Short: "Uudessa salasanassa on oltava vähintään 8 merkkiä."
     New Passwords Do Not Match: "Uudet salasanat eivät täsmää."
@@ -2672,6 +2697,7 @@ Video:
       Note: Muistiinpano
     Hide Video: Piilota video
     Rotate to Landscape: 'Käännä vaakasuuntaan'
+    Rotate Screen: Käännä näyttö
   Station: Asema
   External Media:
     Open Local Network Link: "Avataanko {url}? Tämä linkki osoittaa tähän tietokoneeseen tai lähiverkkoosi."
@@ -3061,6 +3087,7 @@ Tooltips:
     Continue Playback When Screen Is Locked: 'Jatkaa äänen toistamista taustalla ja tarjoaa Androidin mediasäätimet. Poista tämä käytöstä, jos haluat keskeyttää toiston, kun sovellus ei enää ole näkyvissä.'
     Switch to Audio in Background: 'Toistaa äänimuotoja, kun sovellus on taustalla tai näyttö on sammuksissa, mikä säästää dataa ja akkua. Kuva kuvassa -tila säilyttää videon. Video palaa, kun avaat sovelluksen uudelleen. Edellyttää toiston jatkamista näytön ollessa lukittuna.'
     Ignore Headphone Controls: 'Ohittaa Bluetooth-laitteiden, langallisten kuulokkeiden ja näppäimistöjen medianäppäinten toisto-, tauko- ja ohituskomennot, jotta vahingossa tehdyt kuulokkeiden napautukset eivät keskeytä toistoa. Sovelluksen ja mediailmoituksen säätimet toimivat edelleen.'
+    Pause When Headphones Disconnect: 'Keskeyttää toiston, kun ääntä toistavan Bluetooth-laitteen tai langallisten kuulokkeiden yhteys katkeaa, sen sijaan että toisto jatkuisi kaiuttimesta.'
     Auto-select Translated Captions: Kun asetus on käytössä ja tekstitys otetaan käyttöön, suositaan automaattisesti käännettyä tekstitysraitaa ensisijaisella tekstityskielellä, jos videossa ei ole vastaavaa alkuperäistä raitaa. Käännetyt raidat ovat joka tapauksessa valittavissa tekstitysvalikossa.
     Use Quick Playback Speed Bar: Näyttää toistonopeuden pikapalkin soittimen säätimien oikeassa reunassa. Jos kanavakohtaisen toistonopeuden manuaalinen tallennus on käytössä, palkissa on myös painike nykyisen kanavan nopeuden tallentamiseen.
     Multiply Seek Interval by Playback Rate: Kun asetus on käytössä, hyppyväli kerrotaan nykyisellä toistonopeudella, joten eteen- tai taaksepäin hyppääminen kattaa suuremmilla nopeuksilla enemmän videosta. Kun asetus on poistettu käytöstä, hyppyväli pysyy samana kaikilla nopeuksilla.
@@ -3079,10 +3106,12 @@ Tooltips:
       Ne voivat myös saada automaattisen asetuksen aliarvioimaan yhteysnopeuden ja valitsemaan heikomman laadun.
       Tämä asetus ei vaikuta suoratoistovirtoihin, joissa sallitaan vain yksi pyyntö kerrallaan.
     Upcoming Videos to Preload: "Noutaa ja tallentaa välimuistiin yt-dlp-suoratoisto-osoitteet enintään näin monelle seuraavaksi toistettavalle videolle. Katselujono on etusijalla soittolistoihin ja suosituksiin nähden."
-    Concurrent Preloads: "Videoiden samanaikaiseen esilataukseen käytettävien yt-dlp-prosessien enimmäismäärä. Suuremmat arvot käyttävät enemmän suoritinta, muistia ja verkon kaistanleveyttä."
+    Upcoming RSS Episodes to Preload: "Noutaa ja tallentaa välimuistiin yt-dlp-suoratoisto-osoitteet enintään näin monelle RSS-jaksolle, joka voidaan toistaa seuraavaksi katselujonosta tai soittolistalta, jotta ne alkavat nopeammin. Podcast-palveluntarjoajat voivat laskea jokaisen esiladatun jakson lataukseksi."
+    Concurrent Preloads: "Videoiden ja RSS-jaksojen samanaikaiseen esilataukseen käytettävien yt-dlp-prosessien enimmäismäärä. Suuremmat arvot käyttävät enemmän suoritinta, muistia ja verkon kaistanleveyttä."
     Ignore System Rotation Lock for Fullscreen: Käännä laitetta siirtyäksesi koko näyttöön ja poistuaksesi siitä, vaikka Androidin automaattinen kierto olisi pois käytöstä.
     Keep Status Bar Hidden in Fullscreen: "Näytä tilarivi vain, kun pyyhkäiset näytön reunasta, ja piilota se taas hetken kuluttua. Soittimen napauttaminen ei enää näytä sitä."
     Ask Before Preloading Large Playlists: "Pyytää vahvistusta ennen kuin kaikki videot esiladataan soittolistalta, jossa on yli {count} videota."
+    Pause Preloading on Metered Networks: "Lopettaa tulevien videoiden ja RSS-jaksojen esilatauksen, kun käytät mobiilidataa tai muuta rajoitettua verkkoa, ja jatkaa, kun verkko ei ole enää rajoitettu."
     Enable Timestamp Notes: "Lisää soittimeen painikkeen, joka keskeyttää videon ja avaa muistiinpanon, joka linkittää nykyiseen kohtaan, sekä Lisää merkki -painikkeen, joka tallentaa kohdan keskeyttämättä, jotta voit lisätä muistiinpanon myöhemmin. Molemmille on myös pikanäppäimet. Muistiinpanot-sivu kokoaa muistiinpanosi videoittain, ja voit muokata niitä, kopioida ne Markdownina, tallentaa ne tiedostoon tai lisätä ne työpöydällä Obsidianiin."
     Double-Tap the Sides to Skip: "Kaksoisnapauta videon oikeaa reunaa kelataksesi eteenpäin tai vasenta reunaa kelataksesi taaksepäin pikakelauksen intervallin verran. Jokainen seuraava napautus samalla puolella kelaa uudelleen."
     Double-Tap With Two Fingers to Skip Chapters: "Kaksoisnapauta videon oikeaa reunaa kahdella sormella siirtyäksesi seuraavaan lukuun tai vasenta reunaa palataksesi nykyisen luvun alkuun. Luvun ensimmäisten 3 sekunnin aikana vasen reuna siirtää sen sijaan edelliseen lukuun, joten toistamalla siirryt lukuja taaksepäin yksi kerrallaan."
@@ -3125,7 +3154,7 @@ Tooltips:
     Show Watch Dates: Näyttää videoluetteloissa katsottujen videoiden alla, milloin katsoit ne viimeksi.
     Minimum Views in Search Results: "Piilottaa hakutuloksista videot, joilla on vähemmän katselukertoja. Suorat lähetykset, tulevat ensiesitykset ja videot ilman katselukertojen määrää pysyvät näkyvissä."
     Hide Subscribed in Up Next: Piilottaa tilaamiesi kanavien videot toistosivun Seuraavaksi-osiosta, myös loppunäytön ja koko näytön suosituksista. Automaattinen toisto ohittaa ne myös.
-    Hide Videos: Videot, jotka piilotat niiden valikosta, eivät näy hakutuloksissa, Nousussa- ja Suosituimmat-osioissa eivätkä suosituksissa. Historia, soittolistasi ja kanavasivut näyttävät ne edelleen.
+    Hidden Videos: Videot, jotka piilotat niiden valikosta, eivät näy hakutuloksissa, Nousussa- ja Suosituimmat-osioissa, suosituksissa eivätkä tilauksissa. Historia, soittolistasi ja kanavasivut näyttävät ne edelleen.
     Hide Playlist Actions: Piilottaa koko sovelluksesta Lisää soittolistalle -toiminnon, nopean kirjanmerkin ja niiden pikanäppäimet sekä soittolistojen tallentamisen ja kopioimisen. Mukauta navigointia näyttää tai piilottaa Soittolistat-sivun.
     Hide Sharing Actions: Piilottaa Jaa-painikkeet katselusivulta, soittimesta sekä kanavilta, soittolistoilta ja julkaisuista.
     Hide Recommendation Details: Piilottaa, miksi YouTube suosittelee videoita etusivulla, ja painikkeet palautteen antamiseen niistä.
@@ -3159,6 +3188,7 @@ Tooltips:
     TV Screen Margin: "Pitää käyttöliittymän erossa näytön reunoista, jotka monet televisiot rajaavat pois. Poista tämä käytöstä, jos televisiosi näyttää koko kuvan."
     Toggle Playback With Tab Icon: Toistuvan tai keskeytetyn videon sisältävän välilehden kuvakkeen napsauttaminen keskeyttää tai jatkaa videota vaihtamatta kyseiseen välilehteen.
     Switch Tabs on Mouse Release: "Välilehden napsauttaminen vaihtaa siihen, kun vapautat hiiren painikkeen eikä silloin, kun painat sitä, joten välilehden vetäminen sen siirtämiseksi ei vaihda siihen."
+    Switch Tabs With Mouse Wheel: "Hiiren rullan pyörittäminen välilehtipalkin päällä vaihtaa edelliseen tai seuraavaan välilehteen. Pidä {modifier} painettuna, jos haluat vierittää välilehtiä."
     Only Show Important Notifications: Piilottaa sovelluksen sisäiset ilmoitukset, jotka vain vahvistavat toiminnon tai kertovat tilasta, mukaan lukien ilmoitukset, joissa on Kumoa-vaihtoehto. Virheet, varoitukset, asettamasi muistutukset ja päätöstä vaativat ilmoitukset, kuten päivityskehotteet, näytetään edelleen. Taustatoimintojen edistyminen, kuten tilausten päivitys, näytetään ilmoituksen sijaan yleisessä edistymispalkissa. Järjestelmäilmoituksiin tämä ei vaikuta.
     Visible Search Suggestions: "Määrittää, montako hakuhistorian merkintää ja ehdotusta hakupalkki näyttää ennen kuin sen luetteloa täytyy vierittää. Luettelo ei koskaan ulotu ikkunan alareunan yli."
     Tab Width: Tekee vaakasuuntaisen välilehtipalkin kaikista välilehdistä yhtä leveitä. Automaattinen sovittaa kunkin välilehden leveyden sen nimeen.
@@ -3198,6 +3228,7 @@ KeyboardShortcutPrompt:
       Tabs: "Sovellus: Välilehdet"
       Search and Page: "Sovellus: Haku ja sivu"
       Window and View: "Sovellus: Ikkuna ja näkymä"
+      Vim Navigation: 'Sovellus: Vim-tyylinen navigointi'
   New Tab: Luo uusi välilehti
   Close Tab: Sulje nykyinen välilehti
   Reload Tab: Lataa nykyinen välilehti uudelleen
@@ -3224,6 +3255,15 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Luo uusi incognito-välilehti
   Shortcuts Label: Pikanäppäimet
   Refresh Subscriptions: Päivitä tilaussyöte
+  Sequence Hint: 'Nämä pikanäppäimet voivat olla myös kaksi peräkkäin painettavaa näppäintä, kuten G G. Kohdistettu soitin säilyttää omat pikanäppäimensä.'
+  Scroll Down: 'Vieritä alas'
+  Scroll Up: 'Vieritä ylös'
+  Scroll Half Page Down: 'Vieritä puoli sivua alas'
+  Scroll Half Page Up: 'Vieritä puoli sivua ylös'
+  Scroll to Top: 'Vieritä alkuun'
+  Scroll to Bottom: 'Vieritä loppuun'
+  Open Link: 'Näytä vihjeet linkin avaamiseksi tai painikkeen painamiseksi'
+  Open Link in New Tab: 'Näytä vihjeet linkin avaamiseksi uudessa välilehdessä'
 CommandPalette:
   Title: Komentopaletti
   Open: Avaa komentopaletti
@@ -4025,5 +4065,5 @@ Date Picker:
 Restart Confirmation:
   Title: 'Käynnistetäänkö OpenTubeX uudelleen?'
   Message: 'Lataus on vielä käynnissä. Käynnistetäänkö OpenTubeX silti uudelleen? | Käynnissä olevia latauksia: {count}. Käynnistetäänkö OpenTubeX silti uudelleen?'
-Video Hidden: Video piilotettu hausta ja suosituksista
-Video Unhidden: Video näkyy taas haussa ja suosituksissa
+Video Hidden From Lists: Video piilotettu hausta, suosituksista ja tilauksista
+Video Shown In Lists Again: Video näkyy taas haussa, suosituksissa ja tilauksissa

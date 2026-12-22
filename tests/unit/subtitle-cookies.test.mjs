@@ -8,9 +8,10 @@ const url = 'https://www.youtube.com/api/timedtext?v=eeeeeeeeeee&lang=en&tlang=d
 const untranslatedUrl = url.replace('&tlang=de', '')
 const vtt = 'WEBVTT\n\n00:00:00.000 --> 00:00:01.000\nÜbersetzung\n'
 
-test('accepts only HTTPS YouTube WebVTT and SRT requests for cookie authentication', () => {
+test('accepts only HTTPS YouTube WebVTT, SRT and srv3 requests for cookie authentication', () => {
   assert.equal(isYouTubeSubtitleUrl(url), true)
   assert.equal(isYouTubeSubtitleUrl(url.replace('fmt=vtt', 'fmt=srt')), true)
+  assert.equal(isYouTubeSubtitleUrl(url.replace('fmt=vtt', 'fmt=srv3')), true)
   for (const invalid of [
     null, {}, '', 'invalid',
     url.replace('https:', 'http:'),
@@ -123,8 +124,8 @@ test('translates the original track when YouTube would refuse a signed-out trans
   assert.equal(await getSubtitleRequestUrl(srtUrl, {}, null, translate), result)
   assert.equal(requested.length, 1)
 
-  // WebVTT requests, like yt-dlp's `de-en` translations, still read YouTube's SRT
-  const vttResult = await getSubtitleRequestUrl(url.replace('tlang=de', 'tlang=fr-en'), {}, null, fakeTranslate)
+  // WebVTT requests, like yt-dlp's translations of named uploaded tracks, still read YouTube's SRT
+  const vttResult = await getSubtitleRequestUrl(url.replace('tlang=de', 'tlang=fr-en-nAmEd-Track'), {}, null, fakeTranslate)
   assert.equal(requested[1].searchParams.get('fmt'), 'srt')
   assert.equal(await (await fetch(vttResult)).text(), [
     'WEBVTT', '',

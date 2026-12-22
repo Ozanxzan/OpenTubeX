@@ -143,6 +143,7 @@ export const SETTING_TRAITS = Object.freeze({
   syncServerSettingUpdatedAt: { transferable: false },
   syncServerLastSyncAt: { transferable: false },
   syncServerExpiredSession: { transferable: false },
+  syncServerTokenRotation: { transferable: false },
   syncServerSnapshot: { transferable: false },
   syncServerActivityClearedThrough: { transferable: false },
   // Seen marks sync with the history.
@@ -252,6 +253,7 @@ export const SETTING_TRAITS = Object.freeze({
   followedRssFeeds: { sharedOnly: true, syncsWith: 'syncServerSyncSubscriptions' },
   followedChannels: { sharedOnly: true, syncsWith: 'syncServerSyncSubscriptions' },
   subscriptionGroups: { sharedOnly: true },
+  pinnedSubscriptionGroupIds: { sharedOnly: true },
   timestampNotes: { sharedOnly: true },
   subscribedChannelsCustomOrder: { sharedOnly: true },
   pinnedChannels: { sharedOnly: true },
@@ -300,6 +302,7 @@ export const SETTING_TRAITS = Object.freeze({
   hapticFeedbackIgnoresSystemSetting: { deviceLocal: true },
   hiddenPlayerMenuControls: { deviceLocal: true },
   ignoreHeadphoneControls: { deviceLocal: true },
+  pauseWhenHeadphonesDisconnect: { deviceLocal: true },
   keepStatusBarHiddenInFullscreen: { deviceLocal: true },
   // TVs start without it, since it slows down their graphics.
   useFrostedGlassPlayerUi: { deviceLocal: true },
@@ -322,6 +325,38 @@ export const SETTING_TRAITS = Object.freeze({
   thumbnailLeftSwipeAction: { deviceLocal: true },
   thumbnailRightSwipeAction: { deviceLocal: true },
   videoVolumeMouseScroll: { deviceLocal: true },
+  videoPlaybackRateMouseScroll: { deviceLocal: true },
+  videoSkipMouseScroll: { deviceLocal: true },
+  switchTabsOnMouseRelease: { deviceLocal: true },
+  switchTabsWithMouseWheel: { deviceLocal: true },
+  enterFullscreenOnDisplayRotate: { deviceLocal: true },
+  fullscreenActions: { deviceLocal: true },
+  // How many buttons fit depends on the device's Android version.
+  mediaNotificationButtons: { deviceLocal: true },
+  alwaysShowScrollbars: { deviceLocal: true },
+  scrollSpeed: { deviceLocal: true },
+  scrollbarThumbWidth: { deviceLocal: true },
+  scrollbarTrackClicks: { deviceLocal: true },
+  // Fixed column counts depend on the screen width.
+  gridColumns: { deviceLocal: true },
+  playlistGridColumns: { deviceLocal: true },
+  // Their cost depends on the GPU, memory, connection and video decoders.
+  ambientMode: { deviceLocal: true },
+  expandedAmbientMode: { deviceLocal: true },
+  preferredVideoCodec: { deviceLocal: true },
+  bufferAhead: { deviceLocal: true },
+  bufferBehind: { deviceLocal: true },
+  bufferBeforePlaying: { deviceLocal: true },
+  segmentPrefetchLimit: { deviceLocal: true },
+  ytDlpPreloadCount: { deviceLocal: true },
+  ytDlpPreloadConcurrency: { deviceLocal: true },
+  rssPreloadCount: { deviceLocal: true },
+  translationModelDownloads: { deviceLocal: true },
+  // Help with the settings and performance of this device
+  showPerformanceImpactIndicators: { deviceLocal: true },
+  highlightChangedSettings: { deviceLocal: true },
+  // Names a vault on this device
+  obsidianVault: { deviceLocal: true },
 })
 
 /** @type {Readonly<SettingTraits>} */

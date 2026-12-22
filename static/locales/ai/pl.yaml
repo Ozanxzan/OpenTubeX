@@ -193,6 +193,8 @@ Subscriptions:
     Follow Settings: "Ustawienia obserwowania"
     Play Live Streams Automatically: Automatycznie odtwarzaj transmisje na żywo
     Play Live Streams Automatically Description: "Odtwarza je bez dźwięku w karcie w tle, gdy OpenTubeX jest uruchomiony, także z zasobnika systemowego, aby Twoje konto Twitch zachowało serie oglądania."
+    Live Notifications On: "Otrzymasz powiadomienie, gdy {channel} rozpocznie transmisję na żywo"
+    Live Notifications Disabled In Settings: "Powiadomienia dla {channel} są włączone, ale powiadomienia o transmisjach na żywo są wyłączone w ustawieniach"
 Trending:
   Music: Muzyka
   Load Error: Nie udało się wczytać popularnych treści.
@@ -211,8 +213,8 @@ User Playlists:
   Edit: "Edytuj"
   Pin to Navigation: "Przypnij do nawigacji"
   Unpin from Navigation: "Odepnij od nawigacji"
-  Pin to Top: "Przypnij na górze"
-  Unpin from Top: "Odepnij z góry"
+  Pin to Top of Playlists: "Przypnij na górze playlist"
+  Unpin from Top of Playlists: "Odepnij z góry playlist"
   Pinned to Top: "Przypięta na górze"
   Synced with YouTube: "Synchronizowana z YouTube"
   Delete YouTube Playlist Confirmation: "Usunąć tę playlistę tutaj i na YouTube? Nie można cofnąć tej czynności."
@@ -357,6 +359,19 @@ Settings:
     Mobile Hint: "Przesuń mini odtwarzacz w górę, aby wrócić do filmu, lub w bok, aby odtworzyć następny lub poprzedni film."
     Desktop Mini Player: "Mini odtwarzacz na komputerze"
     Mobile Mini Player: "Mini odtwarzacz na telefonie"
+  Media Notification:
+    Title: "Powiadomienie multimedialne"
+    Customize: "Dostosuj powiadomienie multimedialne"
+    Add Button: "Dodaj przycisk"
+    Empty: "Nie wybrano dodatkowych przycisków"
+    Hint: "Android wyświetla pierwsze przyciski, które mieszczą się obok przycisków Poprzedni, Odtwarzaj i Dalej. Gdy film nie ma poprzedniego ani następnego filmu, ich miejsce zajmują pierwsze przyciski. Przyciski pojawiają się tylko przy filmach, których dotyczą."
+    Playlist: "Playlista"
+    Single Video: "Pojedynczy film"
+    Rewind: "Przewiń do tyłu"
+    Fast Forward: "Przewiń do przodu"
+    Previous Chapter: "Poprzedni rozdział"
+    Next Chapter: "Następny rozdział"
+    Add Marker: "Dodaj zakładkę"
   Quick Settings:
     Customize Quick Settings: Dostosuj szybkie ustawienia
     Add Setting: Dodaj ustawienie
@@ -390,6 +405,9 @@ Settings:
     Viewing: Wyświetlanie
     Feeds: Źródła
   General Settings:
+    Vim Navigation:
+      Label: 'Nawigacja w stylu Vim'
+      Description: 'Domyślnie klawisze J i K przewijają stronę, a F wyświetla podpowiedzi, których wpisanie otwiera odnośnik, jak w Vimium. Odtwarzacz z fokusem zachowuje własne skróty.'
     Open Profile List First:
       Label: Najpierw otwieraj listę profili
       Description: Kliknij ikonę profilu prawym przyciskiem myszy lub przytrzymaj ją, aby otworzyć szybkie ustawienia.
@@ -588,6 +606,7 @@ Settings:
     TV Screen Margin: "Margines ekranu"
     Toggle Playback With Tab Icon: Odtwarzaj i wstrzymuj ikoną karty
     Switch Tabs on Mouse Release: "Przełączaj karty po zwolnieniu przycisku myszy"
+    Switch Tabs With Mouse Wheel: "Przełączaj karty kółkiem myszy"
     Show New Tab Button Next to Tabs: Pokaż przycisk nowej karty obok kart
     Theme and Colors: "Motyw i kolory"
     Font Size: Rozmiar czcionki
@@ -720,6 +739,7 @@ Settings:
       Dim Only: "Tylko przyciemnij"
     Click Scrollbar Track to Scroll: "Przewijaj kliknięciem paska przewijania"
   Player Settings:
+    Autoplay Videos Opened in Background: "Uruchamiaj filmy w kartach w tle po przełączeniu się na nie"
     Expanded Ambient Mode: "Rozszerzony tryb otoczenia"
     Ambient Mode Strength: "Siła trybu otoczenia"
     Navigation Keys Follow Focus: "Klawisze nawigacji podążają za fokusem"
@@ -780,6 +800,7 @@ Settings:
     Continue Playback When Screen Is Locked: 'Kontynuuj odtwarzanie przy zablokowanym ekranie'
     Switch to Audio in Background: 'Przełączaj na formaty audio w tle'
     Ignore Headphone Controls: 'Ignoruj sterowanie ze słuchawek'
+    Pause When Headphones Disconnect: 'Wstrzymaj po odłączeniu słuchawek'
     Music Visualizer: Wizualizator muzyki
     Keep Playing After Leaving Video: Kontynuuj odtwarzanie po opuszczeniu filmu
     Keep Player Visible When Scrolling: Pozostaw odtwarzacz widoczny podczas przewijania
@@ -790,6 +811,7 @@ Settings:
     Rotate Wide Videos to Landscape in Fullscreen: 'Obracaj szerokie filmy poziomo w trybie pełnoekranowym'
     Swipe Up or Down to Enter or Exit Fullscreen: 'Przesuń w górę lub w dół, aby włączyć lub wyłączyć pełny ekran'
     Upcoming Videos to Preload: "Liczba filmów do wstępnego wczytania"
+    Upcoming RSS Episodes to Preload: "Liczba odcinków RSS do wstępnego wczytania"
     Concurrent Preloads: "Jednoczesne wstępne ładowanie"
     Ignore System Rotation Lock for Fullscreen: Ignoruj systemową blokadę obrotu dla pełnego ekranu
     Keep Status Bar Hidden in Fullscreen: "Ukrywaj pasek stanu na pełnym ekranie"
@@ -839,6 +861,7 @@ Settings:
       Legacy Formats: "Starsze formaty"
       Modern Formats: "Nowoczesne formaty"
     Ask Before Preloading Large Playlists: "Pytaj przed wstępnym wczytaniem dużych playlist"
+    Pause Preloading on Metered Networks: "Wstrzymuj wstępne wczytywanie w sieciach z pomiarem użycia danych"
     Timestamp Notes:
       Enable: "Włącz notatki ze znacznikami czasu"
       Show Notes: 'Pokaż notatki'
@@ -870,6 +893,7 @@ Settings:
       DLNA Description: Smart TV i odtwarzacze multimediów w Twojej sieci
       Cast To: Przesyłaj do
       Hide Video Description: Zaczernia wideo, które nadal jest odtwarzane
+      Rotate Screen Description: Przełącza pełny ekran między orientacją pionową a poziomą, nawet gdy obracanie jest zablokowane
     Autoplay Next Short: Automatycznie odtwarzaj następny film short
     Auto Select Dubs: Odtwarzaj z dubbingiem filmy w językach, których nie rozumiesz
     Data Saver:
@@ -1380,6 +1404,7 @@ Settings:
     Confirm New Password: "Potwierdź nowe hasło"
     Save New Password: "Zapisz nowe hasło"
     Account Management Failed: "Nie udało się wczytać szczegółów konta synchronizacji."
+    Account Changed Elsewhere: "Konto synchronizacji zmieniło się w innym oknie. Sprawdź je i spróbuj ponownie."
     All Password Fields Required: "Wypełnij wszystkie pola hasła."
     New Password Too Short: "Nowe hasło musi mieć co najmniej 8 znaków."
     New Passwords Do Not Match: "Nowe hasła nie są zgodne."
@@ -1969,6 +1994,7 @@ Video:
       Note: Notatka
     Hide Video: Ukryj wideo
     Rotate to Landscape: 'Obróć do poziomu'
+    Rotate Screen: Obróć ekran
   External Media:
     Open Local Network Link: "Otworzyć {url}? Ten link prowadzi do tego komputera lub Twojej sieci lokalnej."
     Dislikes: "Niepolubienie | Niepolubienia | Niepolubień"
@@ -2250,6 +2276,7 @@ Tooltips:
     Continue Playback When Screen Is Locked: 'Utrzymuje odtwarzanie dźwięku w tle i udostępnia elementy sterowania multimediami Androida. Wyłącz, aby wstrzymywać odtwarzanie, gdy aplikacja nie jest już widoczna.'
     Switch to Audio in Background: 'Odtwarza formaty audio, gdy aplikacja działa w tle lub ekran jest wyłączony, co oszczędza dane i baterię. Obraz w obrazie zachowuje wideo. Wideo wraca po ponownym otwarciu aplikacji. Wymaga kontynuowania odtwarzania przy zablokowanym ekranie.'
     Ignore Headphone Controls: 'Ignoruje polecenia odtwarzania, wstrzymania i pomijania z urządzeń Bluetooth, słuchawek przewodowych i klawiszy multimedialnych na klawiaturach, aby przypadkowe dotknięcia słuchawek nie przerywały odtwarzania. Elementy sterujące w aplikacji i w powiadomieniu multimedialnym nadal działają.'
+    Pause When Headphones Disconnect: 'Wstrzymuje odtwarzanie, gdy urządzenie Bluetooth lub słuchawki przewodowe odtwarzające dźwięk zostaną odłączone, zamiast kontynuować przez głośnik.'
     Use YouTube-style Shorts: Wyświetla Shorts w pionowej siatce na stronach subskrypcji i kanałów oraz używa odtwarzacza Shorts w stylu YouTube.
     Loop Shorts: Po włączeniu Shorts są automatycznie odtwarzane od początku. Po wyłączeniu zatrzymują się na końcu i wyświetlają przycisk ponownego odtwarzania.
     Autoplay Next Short: Po włączeniu, gdy film short się skończy, odtwarzany jest następny film short z listy. Ostatni film short oraz film short z otwartymi komentarzami lub innym panelem zamiast tego stosują ustawienie Zapętlaj filmy short.
@@ -2262,10 +2289,12 @@ Tooltips:
       Mogą też sprawić, że tryb Auto zaniży prędkość połączenia i wybierze niższą jakość.
       To ustawienie nie wpływa na strumienie ograniczone do jednego żądania naraz.
     Upcoming Videos to Preload: "Pobiera i zapisuje w pamięci podręcznej adresy strumieni yt-dlp dla maksymalnie tylu filmów, które mogą zostać odtworzone jako następne. Kolejka oglądania ma pierwszeństwo przed playlistami i rekomendacjami."
-    Concurrent Preloads: "Maksymalna liczba procesów yt-dlp używanych do jednoczesnego wstępnego ładowania filmów. Wyższe wartości zużywają więcej procesora, pamięci i przepustowości sieci."
+    Upcoming RSS Episodes to Preload: "Pobiera i zapisuje w pamięci podręcznej adresy strumieni yt-dlp dla maksymalnie tylu odcinków RSS, które mogą zostać odtworzone jako następne z kolejki oglądania lub playlisty, aby szybciej się uruchamiały. Serwisy hostujące podcasty mogą liczyć każdy wstępnie wczytany odcinek jako pobranie."
+    Concurrent Preloads: "Maksymalna liczba procesów yt-dlp używanych do jednoczesnego wstępnego ładowania filmów i odcinków RSS. Wyższe wartości zużywają więcej procesora, pamięci i przepustowości sieci."
     Ignore System Rotation Lock for Fullscreen: Obróć fizycznie urządzenie, aby włączyć lub wyłączyć pełny ekran, nawet gdy automatyczne obracanie w Androidzie jest wyłączone.
     Keep Status Bar Hidden in Fullscreen: "Pokazuj pasek stanu tylko po przesunięciu palcem od krawędzi ekranu i po chwili ukrywaj go ponownie. Dotknięcie odtwarzacza już go nie pokazuje."
     Ask Before Preloading Large Playlists: "Prosi o potwierdzenie przed wstępnym wczytaniem wszystkich filmów z playlisty zawierającej więcej niż {count} filmów."
+    Pause Preloading on Metered Networks: "Wstrzymuje wstępne wczytywanie kolejnych filmów i odcinków RSS, gdy korzystasz z mobilnej transmisji danych lub innej sieci z pomiarem użycia danych, i wznawia je, gdy sieć przestaje być objęta pomiarem."
     Enable Timestamp Notes: 'Dodaje do odtwarzacza przycisk, który wstrzymuje film i otwiera notatkę z linkiem do bieżącego momentu, oraz przycisk Dodaj zakładkę, który zapisuje moment bez wstrzymywania, aby można było dodać notatkę później. Oba mają też skróty klawiszowe. Strona Notatki zbiera notatki według filmów, a tam możesz je edytować, skopiować jako Markdown, zapisać do pliku lub na komputerze dodać do Obsidiana.'
     Double-Tap the Sides to Skip: "Stuknij dwukrotnie prawą stronę filmu, aby przewinąć do przodu, lub lewą, aby przewinąć do tyłu o interwał przewijania. Każde kolejne stuknięcie po tej samej stronie przewija ponownie."
     Double-Tap With Two Fingers to Skip Chapters: "Stuknij dwukrotnie dwoma palcami w prawą stronę filmu, aby przejść do następnego rozdziału, lub w lewą stronę, aby wrócić do początku bieżącego rozdziału. W ciągu pierwszych 3 sekund rozdziału lewa strona przenosi zamiast tego do poprzedniego rozdziału, więc powtarzając gest, cofasz się kolejno przez rozdziały."
@@ -2302,7 +2331,7 @@ Tooltips:
     Show Watch Dates: Pokazuje pod obejrzanymi filmami na listach filmów, kiedy ostatnio je oglądano.
     Minimum Views in Search Results: "Ukrywa w wynikach wyszukiwania filmy z mniejszą liczbą wyświetleń. Transmisje na żywo, nadchodzące premiery i filmy bez liczby wyświetleń pozostają widoczne."
     Hide Subscribed in Up Next: Ukrywa filmy z subskrybowanych kanałów w sekcji Następne na stronie odtwarzania, w tym w rekomendacjach na ekranie końcowym i na pełnym ekranie. Autoodtwarzanie również je pomija.
-    Hide Videos: Filmy ukryte z ich menu nie pojawiają się w wynikach wyszukiwania, sekcjach Na czasie i Popularne ani w rekomendacjach. Historia, Twoje playlisty i strony kanałów nadal je pokazują.
+    Hidden Videos: Filmy ukryte z ich menu nie pojawiają się w wynikach wyszukiwania, sekcjach Na czasie i Popularne, rekomendacjach ani subskrypcjach. Historia, Twoje playlisty i strony kanałów nadal je pokazują.
     Hide Playlist Actions: Ukrywa w całej aplikacji Dodaj do playlisty, Szybką Zakładkę i ich skróty oraz zapisywanie i kopiowanie playlist. Dostosuj nawigację pokazuje lub ukrywa stronę Playlisty.
     Hide Sharing Actions: Ukrywa przyciski Udostępnij na stronie odtwarzania, w odtwarzaczu oraz na kanałach, playlistach i postach.
     Hide Recommendation Details: Ukrywa, dlaczego YouTube poleca filmy na stronie głównej, oraz przyciski do przesyłania opinii o nich.
@@ -2332,6 +2361,7 @@ Tooltips:
     TV Screen Margin: "Trzyma interfejs z dala od krawędzi ekranu, które wiele telewizorów obcina. Wyłącz, jeśli Twój telewizor pokazuje cały obraz."
     Toggle Playback With Tab Icon: Kliknięcie ikony karty z odtwarzanym lub wstrzymanym filmem wstrzymuje go lub wznawia bez przełączania na tę kartę.
     Switch Tabs on Mouse Release: "Kliknięcie karty przełącza na nią po zwolnieniu przycisku myszy, a nie po jego naciśnięciu, więc przeciąganie karty w celu jej przeniesienia nie przełącza na nią."
+    Switch Tabs With Mouse Wheel: "Obracanie kółka myszy nad paskiem kart przełącza na poprzednią lub następną kartę. Przytrzymaj {modifier}, aby zamiast tego przewijać karty."
     Only Show Important Notifications: Ukrywa powiadomienia w aplikacji, które jedynie potwierdzają działanie lub informują o stanie, w tym te oferujące Cofnij. Błędy, ostrzeżenia, ustawione przez Ciebie przypomnienia oraz powiadomienia wymagające decyzji, takie jak monity o aktualizację, nadal się wyświetlają. Postęp operacji w tle, takich jak odświeżanie subskrypcji, jest pokazywany na globalnym pasku postępu zamiast w powiadomieniu. Nie dotyczy to powiadomień systemowych.
     Visible Search Suggestions: "Określa, ile wpisów historii wyszukiwania i sugestii pokazuje pasek wyszukiwania, zanim jego lista zacznie się przewijać. Lista nigdy nie wychodzi poza dolną krawędź okna."
     Tab Width: Nadaje wszystkim kartom na poziomym pasku jednakową szerokość. Automatycznie dopasowuje szerokość każdej karty do jej tytułu.
@@ -2355,6 +2385,9 @@ KeyboardShortcutPrompt:
   Mark Seen or Watched: "Oznacz wybrany element jako widziany lub przełącz, czy jest obejrzany"
   Toggle Quick Bookmark: Dodaj do playlisty Szybkiej Zakładki lub z niej usuń
   Reopen Closed Window: Otwórz ponownie ostatnio zamknięte okno
+  Sections:
+    App:
+      Vim Navigation: 'Aplikacja: Nawigacja w stylu Vim'
   Set A-B Repeat Point A: Ustaw punkt A powtarzania A-B
   Set A-B Repeat Point B: Ustaw punkt B powtarzania A-B
   Clear A-B Repeat: Wyczyść powtarzanie A-B
@@ -2367,6 +2400,15 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Utwórz nową kartę incognito
   Shortcuts Label: Skróty
   Refresh Subscriptions: Odśwież kanał subskrypcji
+  Sequence Hint: 'Te skróty mogą też składać się z dwóch klawiszy naciśniętych jeden po drugim, np. G G. Odtwarzacz z fokusem zachowuje własne skróty.'
+  Scroll Down: 'Przewiń w dół'
+  Scroll Up: 'Przewiń w górę'
+  Scroll Half Page Down: 'Przewiń o pół strony w dół'
+  Scroll Half Page Up: 'Przewiń o pół strony w górę'
+  Scroll to Top: 'Przewiń na początek'
+  Scroll to Bottom: 'Przewiń do końca'
+  Open Link: 'Pokaż podpowiedzi, aby otworzyć odnośnik lub nacisnąć przycisk'
+  Open Link in New Tab: 'Pokaż podpowiedzi, aby otworzyć odnośnik w nowej karcie'
 CommandPalette:
   Title: Paleta poleceń
   Open: Otwórz paletę poleceń
@@ -3268,5 +3310,5 @@ Hashtag:
 Restart Confirmation:
   Title: 'Uruchomić ponownie OpenTubeX?'
   Message: 'Pobieranie wciąż trwa. Mimo to uruchomić ponownie OpenTubeX? | Trwające pobierania: {count}. Mimo to uruchomić ponownie OpenTubeX? | Trwające pobierania: {count}. Mimo to uruchomić ponownie OpenTubeX?'
-Video Hidden: Film ukryty w wyszukiwaniu i rekomendacjach
-Video Unhidden: Film ponownie widoczny w wyszukiwaniu i rekomendacjach
+Video Hidden From Lists: Film ukryty w wyszukiwaniu, rekomendacjach i subskrypcjach
+Video Shown In Lists Again: Film ponownie widoczny w wyszukiwaniu, rekomendacjach i subskrypcjach

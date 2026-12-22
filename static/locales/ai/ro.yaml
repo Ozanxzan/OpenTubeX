@@ -352,6 +352,8 @@ Subscriptions:
     Follow Settings: "Setări de urmărire"
     Play Live Streams Automatically: Redă automat transmisiunile live
     Play Live Streams Automatically Description: "Le redă fără sunet într-o filă de fundal cât timp OpenTubeX rulează, chiar și din bara de sistem, pentru ca contul tău Twitch să își păstreze seriile de vizionare."
+    Live Notifications On: "Vei primi o notificare când {channel} începe o transmisiune live"
+    Live Notifications Disabled In Settings: "Notificările pentru {channel} sunt activate, dar notificările pentru transmisiuni live sunt dezactivate în setările tale"
 Trending:
   Music: Muzică
   Load Error: Tendințele nu au putut fi încărcate.
@@ -373,8 +375,8 @@ User Playlists:
   Edit: "Editează"
   Pin to Navigation: "Fixează în navigare"
   Unpin from Navigation: "Anulează fixarea din navigare"
-  Pin to Top: "Fixează sus"
-  Unpin from Top: "Anulează fixarea sus"
+  Pin to Top of Playlists: "Fixează sus în listele de redare"
+  Unpin from Top of Playlists: "Anulează fixarea sus în listele de redare"
   Pinned to Top: "Fixată sus"
   Synced with YouTube: "Sincronizată cu YouTube"
   Delete YouTube Playlist Confirmation: "Ștergeți această listă de redare aici și pe YouTube? Acest lucru nu poate fi anulat."
@@ -567,6 +569,19 @@ Settings:
     Mobile Hint: "Glisează miniplayerul în sus pentru a reveni la videoclip sau lateral pentru a reda videoclipul următor sau anterior."
     Desktop Mini Player: "Miniplayer pe desktop"
     Mobile Mini Player: "Miniplayer pe mobil"
+  Media Notification:
+    Title: "Notificare media"
+    Customize: "Personalizează notificarea media"
+    Add Button: "Adaugă buton"
+    Empty: "Niciun buton suplimentar selectat"
+    Hint: "Android afișează primele butoane care încap lângă Înapoi, Redă și Înainte. Când un videoclip nu are videoclip anterior sau următor, primele butoane le iau locul. Butoanele apar doar la videoclipurile cărora li se aplică."
+    Playlist: "Listă de redare"
+    Single Video: "Videoclip individual"
+    Rewind: "Derulează înapoi"
+    Fast Forward: "Derulează înainte"
+    Previous Chapter: "Capitolul anterior"
+    Next Chapter: "Capitolul următor"
+    Add Marker: "Adaugă marcaj"
   Quick Settings:
     Quick Settings: Setări rapide
     Customize Quick Settings: Personalizează setările rapide
@@ -621,6 +636,9 @@ Settings:
       Disk: disc
     Label: Performanță
   General Settings:
+    Vim Navigation:
+      Label: 'Navigare în stil Vim'
+      Description: 'Implicit, J și K derulează pagina, iar F afișează etichete care deschid un link când le tastați, ca în Vimium. Un player focalizat își păstrează propriile comenzi rapide.'
     Open Profile List First:
       Label: Deschide mai întâi lista de profiluri
       Description: Dă clic dreapta pe pictograma profilului sau ține-o apăsată pentru a deschide setările rapide.
@@ -867,6 +885,7 @@ Settings:
     TV Screen Margin: "Marginea ecranului"
     Toggle Playback With Tab Icon: Redare și pauză cu pictograma filei
     Switch Tabs on Mouse Release: "Comută filele la eliberarea butonului mouse-ului"
+    Switch Tabs With Mouse Wheel: "Comută filele cu rotița mouse-ului"
     Show New Tab Button Next to Tabs: Afișează butonul de filă nouă lângă file
     Theme and Colors: "Temă și culori"
     Font Size: Dimensiunea fontului
@@ -1075,6 +1094,7 @@ Settings:
       Dim Only: "Doar întunecare"
     Click Scrollbar Track to Scroll: "Derulare prin clic pe bara de derulare"
   Player Settings:
+    Autoplay Videos Opened in Background: "Pornește videoclipurile din filele de fundal când treci la ele"
     Expanded Ambient Mode: "Mod ambiental extins"
     Ambient Mode Strength: "Intensitatea modului ambiental"
     Navigation Keys Follow Focus: "Tastele de navigare urmează focalizarea"
@@ -1129,6 +1149,7 @@ Settings:
     Continue Playback When Screen Is Locked: 'Continuă redarea când ecranul este blocat'
     Switch to Audio in Background: 'Comută la formate audio în fundal'
     Ignore Headphone Controls: 'Ignoră comenzile căștilor'
+    Pause When Headphones Disconnect: 'Pauză la deconectarea căștilor'
     Music Visualizer: Vizualizator muzical
     Automatically Open Chapters: Deschide automat capitolele
     Caption Appearance:
@@ -1227,6 +1248,7 @@ Settings:
     Rotate Wide Videos to Landscape in Fullscreen: 'Rotește videoclipurile late în modul peisaj pe ecran complet'
     Swipe Up or Down to Enter or Exit Fullscreen: 'Glisează în sus sau în jos pentru a intra sau a ieși din ecranul complet'
     Upcoming Videos to Preload: "Numărul de videoclipuri de preîncărcat"
+    Upcoming RSS Episodes to Preload: "Numărul de episoade RSS de preîncărcat"
     Concurrent Preloads: "Preîncărcări simultane"
     Ignore System Rotation Lock for Fullscreen: Ignoră blocarea rotirii sistemului pentru ecran complet
     Keep Status Bar Hidden in Fullscreen: "Păstrează bara de stare ascunsă pe ecran complet"
@@ -1251,6 +1273,7 @@ Settings:
       Legacy Formats: "Formate mai vechi"
       Modern Formats: "Formate moderne"
     Ask Before Preloading Large Playlists: "Întreabă înainte de preîncărcarea listelor de redare mari"
+    Pause Preloading on Metered Networks: "Întrerupe preîncărcarea în rețelele contorizate"
     Timestamp Notes:
       Enable: "Activează notele cu marcaj temporal"
       Show Notes: 'Afișează notele'
@@ -1282,6 +1305,7 @@ Settings:
       DLNA Description: Televizoare inteligente și playere media din rețeaua locală
       Cast To: Transmite către
       Hide Video Description: Înnegrește videoclipul în timp ce acesta continuă să ruleze
+      Rotate Screen Description: Comută ecranul complet între portret și peisaj, chiar și când rotirea este blocată
     Auto Select Dubs: Redă dublate videoclipurile în limbi pe care nu le citiți
     Data Saver:
       Data Saver: "Economizor de date"
@@ -1887,6 +1911,7 @@ Settings:
     Confirm New Password: "Confirmați parola nouă"
     Save New Password: "Salvați parola nouă"
     Account Management Failed: "Detaliile contului de sincronizare nu au putut fi încărcate."
+    Account Changed Elsewhere: "Contul de sincronizare s-a schimbat în altă fereastră. Verificați-l și încercați din nou."
     All Password Fields Required: "Completați toate câmpurile pentru parolă."
     New Password Too Short: "Parola nouă trebuie să aibă cel puțin 8 caractere."
     New Passwords Do Not Match: "Parolele noi nu coincid."
@@ -2668,6 +2693,7 @@ Video:
       Note: Notă
     Hide Video: Ascunde videoclipul
     Rotate to Landscape: 'Rotește în modul peisaj'
+    Rotate Screen: Rotește ecranul
   External Media:
     Open Local Network Link: "Deschizi {url}? Acest link indică spre acest computer sau spre rețeaua ta locală."
     Dislikes: "Apreciere negativă | Aprecieri negative | Aprecieri negative"
@@ -3057,6 +3083,7 @@ Tooltips:
     Continue Playback When Screen Is Locked: 'Menține redarea audio în fundal și oferă comenzi media Android. Dezactivează pentru a întrerupe redarea când aplicația nu mai este vizibilă.'
     Switch to Audio in Background: 'Redă formate audio cât timp aplicația rulează în fundal sau ecranul este oprit, economisind date și baterie. Picture-in-Picture păstrează videoclipul. Videoclipul revine când redeschizi aplicația. Necesită continuarea redării când ecranul este blocat.'
     Ignore Headphone Controls: 'Ignoră comenzile de redare, pauză și salt de la dispozitivele Bluetooth, căștile cu fir și tastele media ale tastaturilor, astfel încât atingerile accidentale ale căștilor să nu întrerupă redarea. Comenzile din aplicație și din notificarea media funcționează în continuare.'
+    Pause When Headphones Disconnect: 'Pune redarea pe pauză când dispozitivul Bluetooth sau căștile cu fir prin care se aude sunetul se deconectează, în loc să continue pe difuzor.'
     Auto-select Translated Captions: Când opțiunea este activată, la activarea subtitrărilor se preferă o pistă tradusă automat în limba preferată dacă videoclipul nu oferă o pistă originală corespunzătoare. Pistele traduse rămân disponibile în meniul de subtitrări în ambele cazuri.
     Use Quick Playback Speed Bar: Afișează o bară rapidă pentru viteza de redare în partea dreaptă a comenzilor playerului. Dacă este activată salvarea manuală a vitezei de redare pentru fiecare canal, bara include și butonul pentru salvarea vitezei canalului curent.
     Multiply Seek Interval by Playback Rate: Când opțiunea este activată, intervalele de salt sunt înmulțite cu viteza de redare curentă, astfel încât salturile înainte sau înapoi acoperă o parte mai mare din videoclip la viteze mai mari. Când este dezactivată, intervalele rămân aceleași la orice viteză.
@@ -3075,10 +3102,12 @@ Tooltips:
       De asemenea, pot determina modul Automat să subestimeze viteza conexiunii și să selecteze o calitate mai scăzută.
       Fluxurile limitate la o singură solicitare simultană ignoră această setare.
     Upcoming Videos to Preload: "Obține și memorează în cache adresele fluxurilor yt-dlp pentru cel mult atâtea videoclipuri care pot fi redate în continuare. Coada de vizionare are prioritate față de playlisturi și recomandări."
-    Concurrent Preloads: "Numărul maxim de procese yt-dlp utilizate pentru a preîncărca videoclipuri simultan. Valorile mai mari folosesc mai mult procesor, memorie și lățime de bandă a rețelei."
+    Upcoming RSS Episodes to Preload: "Obține și memorează în cache adresele fluxurilor yt-dlp pentru cel mult atâtea episoade RSS care pot fi redate în continuare din coada de vizionare sau dintr-un playlist, pentru a porni mai repede. Serviciile de găzduire a podcasturilor pot număra fiecare episod preîncărcat ca descărcare."
+    Concurrent Preloads: "Numărul maxim de procese yt-dlp utilizate pentru a preîncărca videoclipuri și episoade RSS simultan. Valorile mai mari folosesc mai mult procesor, memorie și lățime de bandă a rețelei."
     Ignore System Rotation Lock for Fullscreen: Rotește fizic dispozitivul pentru a intra și ieși din ecranul complet, chiar dacă rotirea automată din Android este dezactivată.
     Keep Status Bar Hidden in Fullscreen: "Afișează bara de stare doar când glisezi de la marginea ecranului și ascunde-o din nou după un moment. Atingerea playerului nu o mai afișează."
     Ask Before Preloading Large Playlists: "Cere confirmarea înainte de preîncărcarea tuturor videoclipurilor dintr-o listă de redare cu peste {count} videoclipuri."
+    Pause Preloading on Metered Networks: "Oprește preîncărcarea videoclipurilor și episoadelor RSS următoare cât timp folosiți date mobile sau o altă rețea contorizată și o reia când rețeaua nu mai este contorizată."
     Enable Timestamp Notes: 'Adaugă în player un buton care pune videoclipul pe pauză și deschide o notă cu link către momentul curent, și un buton Adaugă marcaj care salvează momentul fără pauză, ca să puteți adăuga o notă mai târziu. Ambele au și comenzi rapide de la tastatură. Pagina Note adună notele după videoclip, unde le puteți edita, copia ca Markdown, salva într-un fișier sau, pe desktop, adăuga în Obsidian.'
     Double-Tap the Sides to Skip: "Atingeți de două ori partea dreaptă a videoclipului pentru a derula înainte sau partea stângă pentru a derula înapoi, cu intervalul de derulare înainte / înapoi. Fiecare atingere în plus pe aceeași parte derulează din nou."
     Double-Tap With Two Fingers to Skip Chapters: "Atingeți de două ori cu două degete partea dreaptă a videoclipului pentru a trece la capitolul următor sau partea stângă pentru a reveni la începutul capitolului curent. În primele 3 secunde ale unui capitol, partea stângă duce în schimb la capitolul anterior, astfel încât, repetând gestul, vă deplasați înapoi prin capitole."
@@ -3121,7 +3150,7 @@ Tooltips:
     Show Watch Dates: Afișează sub videoclipurile vizionate din listele de videoclipuri când le-ați vizionat ultima dată.
     Minimum Views in Search Results: "Ascunde din rezultatele căutării videoclipurile cu mai puține vizionări. Transmisiunile live, premierele viitoare și videoclipurile fără număr de vizionări rămân vizibile."
     Hide Subscribed in Up Next: Ascunde videoclipurile de pe canalele la care ești abonat din În continuare pe pagina de redare, inclusiv recomandările de pe ecranul de final și pe tot ecranul. Redarea automată le omite și ea.
-    Hide Videos: Videoclipurile pe care le ascunzi din meniul lor nu apar în rezultatele căutării, În tendințe, Cele mai populare și recomandări. Istoricul, playlisturile tale și paginile canalelor le afișează în continuare.
+    Hidden Videos: Videoclipurile pe care le ascunzi din meniul lor nu apar în rezultatele căutării, În tendințe, Cele mai populare, recomandări și abonamente. Istoricul, playlisturile tale și paginile canalelor le afișează în continuare.
     Hide Playlist Actions: Ascunde în toată aplicația Adaugă la lista de redare, marcarea rapidă și scurtăturile lor, precum și salvarea și copierea listelor de redare. Personalizează navigarea afișează sau ascunde pagina Liste de redare.
     Hide Sharing Actions: Ascunde butoanele Distribuie pe pagina de vizionare, în player și pe canale, liste de redare și postări.
     Hide Recommendation Details: Ascunde de ce YouTube recomandă videoclipurile de pe pagina principală și butoanele pentru feedback despre ele.
@@ -3155,6 +3184,7 @@ Tooltips:
     TV Screen Margin: "Ține interfața departe de marginile ecranului, pe care multe televizoare le taie. Dezactivează dacă televizorul tău arată toată imaginea."
     Toggle Playback With Tab Icon: Un clic pe pictograma unei file cu un videoclip redat sau pus pe pauză îl pune pe pauză sau îl reia fără a comuta la acea filă.
     Switch Tabs on Mouse Release: "Un clic pe o filă comută la ea când eliberezi butonul mouse-ului, nu când îl apeși, astfel încât tragerea unei file pentru a o muta nu comută la ea."
+    Switch Tabs With Mouse Wheel: "Rotirea rotiței mouse-ului deasupra barei de file comută la fila anterioară sau următoare. Ține apăsat {modifier} pentru a derula filele în schimb."
     Only Show Important Notifications: Ascunde notificările din aplicație care doar confirmă o acțiune sau raportează o stare, inclusiv cele care oferă Anulare. Erorile, avertismentele, mementourile pe care le-ați configurat și notificările care cer o decizie, precum solicitările de actualizare, apar în continuare. Progresul operațiunilor din fundal, precum reîmprospătarea abonamentelor, este afișat în bara de progres globală în loc de o notificare. Notificările sistemului nu sunt afectate.
     Visible Search Suggestions: "Stabilește câte intrări din istoricul căutărilor și sugestii afișează bara de căutare înainte ca lista ei să fie derulată. Lista nu depășește niciodată marginea de jos a ferestrei."
     Tab Width: Atribuie aceeași lățime fiecărei file din bara de file orizontală. Automat dimensionează fiecare filă după titlul ei.
@@ -3194,6 +3224,7 @@ KeyboardShortcutPrompt:
       Tabs: "Aplicație: File"
       Search and Page: "Aplicație: Căutare și pagină"
       Window and View: "Aplicație: Fereastră și vizualizare"
+      Vim Navigation: 'Aplicație: Navigare în stil Vim'
   New Tab: Creează o filă nouă
   Close Tab: Închide fila curentă
   Reload Tab: Reîncarcă fila curentă
@@ -3220,6 +3251,15 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Creează o filă incognito nouă
   Shortcuts Label: Comenzi rapide
   Refresh Subscriptions: Reîmprospătează fluxul de abonamente
+  Sequence Hint: 'Aceste comenzi rapide pot fi și două taste apăsate una după alta, cum ar fi G G. Un player focalizat își păstrează propriile comenzi rapide.'
+  Scroll Down: 'Derulează în jos'
+  Scroll Up: 'Derulează în sus'
+  Scroll Half Page Down: 'Derulează o jumătate de pagină în jos'
+  Scroll Half Page Up: 'Derulează o jumătate de pagină în sus'
+  Scroll to Top: 'Derulează până sus'
+  Scroll to Bottom: 'Derulează până jos'
+  Open Link: 'Afișează etichete pentru a deschide un link sau a apăsa un buton'
+  Open Link in New Tab: 'Afișează etichete pentru a deschide un link într-o filă nouă'
 CommandPalette:
   Title: Paletă de comenzi
   Open: Deschide paleta de comenzi
@@ -4020,5 +4060,5 @@ Date Picker:
 Restart Confirmation:
   Title: 'Reporniți OpenTubeX?'
   Message: 'O descărcare este încă în desfășurare. Reporniți totuși OpenTubeX? | Descărcări încă în desfășurare: {count}. Reporniți totuși OpenTubeX? | Descărcări încă în desfășurare: {count}. Reporniți totuși OpenTubeX?'
-Video Hidden: Videoclip ascuns din căutare și recomandări
-Video Unhidden: Videoclipul apare din nou în căutare și recomandări
+Video Hidden From Lists: Videoclip ascuns din căutare, recomandări și abonamente
+Video Shown In Lists Again: Videoclipul apare din nou în căutare, recomandări și abonamente

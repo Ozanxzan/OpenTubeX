@@ -352,6 +352,8 @@ Subscriptions:
     Follow Settings: "Arventennoù heuliañ"
     Play Live Streams Automatically: Lenn ar strollañ war-eeun ent emgefreek
     Play Live Streams Automatically Description: "O lenn a ra hep son en un ivinell en drekleur e-pad ma ya OpenTubeX en-dro, eus ar varrenn reizhiad ivez, evit ma viro ho kont Twitch e heuliadoù sellout."
+    Live Notifications On: "Kemennet e vo deoc'h pa vo {channel} war-eeun"
+    Live Notifications Disabled In Settings: "Gweredekaet eo ar c'hemennoù evit {channel}, met diweredekaet eo ar c'hemennoù war-eeun en ho arventennoù"
 Trending:
   Music: Sonerezh
   Load Error: "N'eus ket bet gallet kargañ ar re diouzh ar c'hiz."
@@ -373,8 +375,8 @@ User Playlists:
   Edit: "Kemmañ"
   Pin to Navigation: "Spilhennañ er merdeiñ"
   Unpin from Navigation: "Dispilhennañ eus ar merdeiñ"
-  Pin to Top: "Spilhennañ e penn"
-  Unpin from Top: "Dispilhennañ eus ar penn"
+  Pin to Top of Playlists: "Spilhennañ e penn ar rolloù videoioù"
+  Unpin from Top of Playlists: "Dispilhennañ eus penn ar rolloù videoioù"
   Pinned to Top: "Spilhennet e penn"
   Reorder Hint: Riklit pe implijit an touchennoù biroù evit adkempenn
   Add new videos to the top (custom order): "Ouzhpennañ ar videoioù nevez e penn al listenn (urzh personelaet)"
@@ -567,6 +569,19 @@ Settings:
     Mobile Hint: "Riklit al lenner bihan war-laez evit distreiñ d’ar video, pe a-gostez evit lenn ar video war-lerc’h pe ar video kent."
     Desktop Mini Player: "Lenner bihan an urzhiataer"
     Mobile Mini Player: "Lenner bihan hezoug"
+  Media Notification:
+    Title: "Kemenn ar media"
+    Customize: "Personelaat kemenn ar media"
+    Add Button: "Ouzhpennañ ur bouton"
+    Empty: "Bouton ouzhpenn ebet dibabet"
+    Hint: "Diskouez a ra Android ar boutonoù kentañ a c’hell bezañ lakaet e-kichen A-raok, Lenn ha Goude. Pa n’eus video kent na video war-lerc’h ebet, e kemer ar boutonoù kentañ o lec’h. N’en em ziskouez ar boutonoù nemet war ar videoioù a sell outo."
+    Playlist: "Roll-videoioù"
+    Single Video: "Video unel"
+    Rewind: "Distreiñ war-gil"
+    Fast Forward: "Mont war-raok buan"
+    Previous Chapter: "Chabistr kent"
+    Next Chapter: "Chabistr da heul"
+    Add Marker: "Ouzhpennañ ur merker"
   Quick Settings:
     Quick Settings: "Arventennoù prim"
     Customize Quick Settings: Personelaat an arventennoù prim
@@ -621,6 +636,9 @@ Settings:
       Disk: "ar bladenn"
     Label: Digonusted
   General Settings:
+    Vim Navigation:
+      Label: 'Merdeiñ e doare Vim'
+      Description: 'Dre ziouer e tibun J ha K, hag e tiskouez F tikedennoù a zigor un ere pa vezont skrivet ganeoc''h, evel gant Vimium. Ul lenner gant ar fokus a vir e verradennoù dezhañ.'
     Open Profile List First:
       Label: Digeriñ roll ar profiloù da gentañ
       Description: Klikit gant ar bouton dehou war arlun ar profil pe pouezit warnañ ha dalc'hit da bouezañ evit digeriñ an arventennoù prim.
@@ -867,6 +885,7 @@ Settings:
     TV Screen Margin: "Marz ar skramm"
     Toggle Playback With Tab Icon: Lenn hag ehanañ gant arlun an ivinell
     Switch Tabs on Mouse Release: "Cheñch ivinell pa vez laosket bouton al logodenn"
+    Switch Tabs With Mouse Wheel: "Cheñch ivinell gant rodig al logodenn"
     Show New Tab Button Next to Tabs: Diskouez an afell ivinell nevez e-kichen an ivinelloù
     Theme and Colors: "Tem ha livioù"
     Font Size: "Ment an nodrezh"
@@ -1076,6 +1095,7 @@ Settings:
       Dim Only: "Teñvalaat hepken"
     Click Scrollbar Track to Scroll: "Klikañ war ar varrenn dibunañ evit dibunañ"
   Player Settings:
+    Autoplay Videos Opened in Background: "Loc’hañ ar videoioù en ivinelloù a-dreñv pa gemmit davete"
     Expanded Ambient Mode: "Mod endro astennet"
     Ambient Mode Strength: "Nerzh ar mod endro"
     Navigation Keys Follow Focus: "An alc'hwezioù merdeiñ a heuilh ar fokus"
@@ -1130,6 +1150,7 @@ Settings:
     Continue Playback When Screen Is Locked: 'Kenderc’hel da lenn pa vez prennet ar skramm'
     Switch to Audio in Background: 'Gwintañ d’ar mentrezhoù son en drekleur'
     Ignore Headphone Controls: 'Leuskel a-gostez reolerezhioù ar c’hasketoù'
+    Pause When Headphones Disconnect: 'Ehanañ pa vez digennasket ar selaouelloù'
     Music Visualizer: Gweladur sonerezh
     Automatically Open Chapters: "Digeriñ ar chabistroù ent emgefreek"
     Caption Appearance:
@@ -1228,6 +1249,7 @@ Settings:
     Rotate Wide Videos to Landscape in Fullscreen: 'C’hwelañ ar videoioù ledan d’ar mod gweledva er skramm leun'
     Swipe Up or Down to Enter or Exit Fullscreen: 'Riklañ war-grec’h pe war-draoñ evit mont er skramm leun pe kuitaat anezhañ'
     Upcoming Videos to Preload: "Niver a videoioù da rakgargañ"
+    Upcoming RSS Episodes to Preload: "Niver a rannoù RSS da rakgargañ"
     Concurrent Preloads: "Rakgargadennoù war un dro"
     Ignore System Rotation Lock for Fullscreen: Na ober van eus prenn troadur ar reizhiad evit ar skramm leun
     Keep Status Bar Hidden in Fullscreen: "Kuzhat ar varrenn-stad atav e skramm a-bezh"
@@ -1252,6 +1274,7 @@ Settings:
       Legacy Formats: "Furmadoù kozh"
       Modern Formats: "Furmadoù modern"
     Ask Before Preloading Large Playlists: "Goulenn a-raok rakgargañ rolloù-lenn bras"
+    Pause Preloading on Metered Networks: "Ehanañ ar rakgargañ war ar rouedadoù muzuliet"
     Timestamp Notes:
       Enable: "Gweredekaat an notennoù gant merk-amzer"
       Show Notes: "Diskouez an notennoù"
@@ -1283,6 +1306,7 @@ Settings:
       DLNA Description: Skinweleoù speredek ha lennerioù media war ho rouedad
       Cast To: Skignañ war-zu
       Hide Video Description: Lakaat a ra ar video e du e-pad ma kendalc'h da c'hoari
+      Rotate Screen Description: Cheñch ar skramm a-bezh etre poltred ha gweledva, ha pa vefe prennet an treiñ zoken
     Auto Select Dubs: Advouezhiañ ar videoioù e yezhoù na lennit ket
     Data Saver:
       Data Saver: "Espern roadennoù"
@@ -1887,6 +1911,7 @@ Settings:
     Confirm New Password: "Kadarnaat ar ger-tremen nevez"
     Save New Password: "Enrollañ ar ger-tremen nevez"
     Account Management Failed: "N’haller ket kargañ munudoù ar gont sinkronelaat."
+    Account Changed Elsewhere: "Kemmet eo bet ar gont goubredañ en ur prenestr all. Gwiriit anezhañ ha klaskit en-dro."
     All Password Fields Required: "Leugnit an holl vaeziennoù ger-tremen."
     New Password Too Short: "An ger-tremen nevez a rank kaout 8 arouezenn da nebeutañ."
     New Passwords Do Not Match: "Ne glot ket ar gerioù-tremen nevez."
@@ -2675,6 +2700,7 @@ Video:
       Note: Notenn
     Hide Video: Kuzhat ar video
     Rotate to Landscape: 'Treiñ a-led'
+    Rotate Screen: Treiñ ar skramm
   External Media:
     Open Local Network Link: "Digeriñ {url}? Al liamm-mañ a gas d’an urzhiataer-mañ pe d’ho rouedad lec’hel."
     Dislikes: "Displijadenn | Displijadennoù | Displijadennoù | Displijadennoù | Displijadennoù"
@@ -3063,6 +3089,7 @@ Tooltips:
     Continue Playback When Screen Is Locked: 'Dalc’h a ra ar son o vont en-dro en drekleur ha reiñ a ra reolerezhioù media Android. Diweredekait evit lakaat war ehan pa ne vez ket mui gwelet an arload.'
     Switch to Audio in Background: 'Lenn a ra ar mentrezhoù son e-pad ma vez an arload en drekleur pe ma vez lazhet ar skramm, ar pezh a espern roadennoù hag ar batiri. Skeudenn-e-skeudenn a vir ar video. Distreiñ a ra ar video pa zigorit an arload en-dro. Ret eo kenderc’hel al lenn pa vez prennet ar skramm.'
     Ignore Headphone Controls: 'Ober a ra fae ouzh an urzhioù lenn, ehan ha lammat a zeu eus an trobarzhioù Bluetooth, ar selaouelloù orjalennek hag alc''hwezioù media ar c''hlavieroù, evit ma ne vo ket troc''het al lenn gant ur stokadenn dre fazi war ar selaouelloù. Kendalc''h a ra an arloadoù en arload hag er c''hemenn media da labourat.'
+    Pause When Headphones Disconnect: 'Ehanañ al lenn pa vez digennasket an trevnad Bluetooth pe ar selaouelloù orjalennek a c''hoari ar son, e-lec''h kenderc''hel war an uhelgomzer.'
     Auto-select Translated Captions: "Pa vez gweredekaet, pa enaouit an istitloù e vez dibabet da gentañ ur roudenn troet ent emgefreek er yezh istitloù gwellañ-garet, ma ne bourchas ket ar video ur roudenn orin o klotañ. Chom a ra ar roudennoù troet hegerz e lañser an istitloù e pep degouezh."
     Use Quick Playback Speed Bar: "Diskouez ur varrenn prim evit an tizh lenn e reolerezhioù al lenner war an tu dehou. Ma vez gweredekaet enrollañ tizh lenn pep chadenn gant an dorn, enderc'hel a ra ar varrenn ivez ar bouton da enrollañ an tizh evit ar chadenn vremanel."
     Multiply Seek Interval by Playback Rate: "Pa vez gweredekaet e vez lieskementet etrevezioù al lammat dre an tizh lenn bremanel, evit ma vefe lammet dreist ul lodenn vrasoc'h eus ar video war-raok pe war-gil gant tizhoù uheloc'h. Pa vez diweredekaet e chomont heñvel e pep tizh."
@@ -3081,10 +3108,12 @@ Tooltips:
       Gallout a reont ivez lakaat ar mod Emgefreek da briziañ tizh ar c'hennask re izel ha da zibab ur berzhded izeloc'h.
       Ar gwazhioù bevennet d'un azgoulenn war un dro ne zalc'hont ket kont eus an arventenn-mañ.
     Upcoming Videos to Preload: "Kargañ ha krubuilhañ a ra liammoù gwazhioù yt-dlp betek an niver-mañ a videoioù a c'hall bezañ lennet da-heul. Ar steudad sellet a zo kentoc’h eget ar rolloù lenn hag an erbedadennoù."
-    Concurrent Preloads: "Niver brasañ a argerzhioù yt-dlp a vez implijet evit rakgargañ videoioù war un dro. An talvoudoù uheloc'h a implij muioc'h a c'halloud ar c'hewerier, a vemor hag a ledander rouedad."
+    Upcoming RSS Episodes to Preload: "Kargañ ha krubuilhañ a ra liammoù gwazhioù yt-dlp betek an niver-mañ a rannoù RSS a c'hall bezañ lennet da-heul eus ar steudad sellet pe eus ur roll lenn, evit ma kregint buanoc'h. Gallout a ra herberc'hierien ar podkastoù kontañ pep rann rakgarget evel ur pellgargadur."
+    Concurrent Preloads: "Niver brasañ a argerzhioù yt-dlp a vez implijet evit rakgargañ videoioù ha rannoù RSS war un dro. An talvoudoù uheloc'h a implij muioc'h a c'halloud ar c'hewerier, a vemor hag a ledander rouedad."
     Ignore System Rotation Lock for Fullscreen: Troit an trevnad evit mont e skramm leun hag er-maez anezhañ, zoken pa vez diweredekaet an troadur emgefreek en Android.
     Keep Status Bar Hidden in Fullscreen: "Diskouez ar varrenn-stad pa riklit eus bord ar skramm hepken, ha kuzhat anezhi en-dro goude ur pennadig. Stokañ al lenner ne ziskouez ket anezhi ken."
     Ask Before Preloading Large Playlists: "Goulenn a ra ur gadarnaat a-raok rakgargañ holl videoioù ur roll-lenn gant muioc’h eget {count} video."
+    Pause Preloading on Metered Networks: "Paouez a ra da rakgargañ ar videoioù hag ar rannoù RSS da zont e-pad ma implijit roadennoù hezoug pe ur rouedad muzuliet all, hag adkregiñ a ra pa ne vez ket muzuliet ar rouedad ken."
     Enable Timestamp Notes: "Ouzhpennañ a ra ur bouton el lenner a ehan ar video hag a zigor un notenn gant ul liamm d'ar mare-mañ, hag ur bouton Ouzhpennañ ur merker a enrol ar mare hep ehanañ, evit ma c'hallot ouzhpennañ un notenn diwezhatoc'h. Berradennoù klavier a zo ivez evit an daou. Er bajenn Notennoù e vez strollet ho notennoù dre video; gallout a rit kemmañ anezho, eilañ anezho e Markdown, enrollañ anezho en ur restr pe, war an urzhiataer, ouzhpennañ anezho da Obsidian."
     Double-Tap the Sides to Skip: "Daou-stokit war kostez dehou ar video evit mont war-raok pe war ar c'hostez kleiz evit mont war-gil, gant an esaouenn war-raok / war-gil. Pep stokadenn ouzhpenn war an hevelep kostez a lamm adarre."
     Double-Tap With Two Fingers to Skip Chapters: "Daou-stokit gant daou viz war tu dehou ar video evit mont d'ar chabistr da-heul, pe war an tu kleiz evit distreiñ da zeroù ar chabistr red. E-pad an 3 eilenn gentañ eus ur chabistr e ya an tu kleiz d'ar chabistr kent kentoc'h, neuze en ur adober e kilit a chabistr da chabistr."
@@ -3127,7 +3156,7 @@ Tooltips:
     Show Watch Dates: Diskouez a ra dindan ar videoioù sellet er rolloù videoioù pegoulz ho peus sellet outo da ziwezhañ.
     Minimum Views in Search Results: "Kuzhat a ra ar videoioù gant nebeutoc'h a weladennoù diouzh an disoc'hoù klask. Ar skignadennoù war-eeun, ar c'hentañ skignadennoù da zont hag ar videoioù hep niver gweladennoù a chom gwelus."
     Hide Subscribed in Up Next: Kuzhat a ra videoioù ar chadennoù m’emaoc’h koumanantet dezho e Da-heul war ar bajenn sellet, en o zouez an erbedadennoù war ar skramm echuiñ hag e skramm leun. Ar lenn emgefre a lamm dreist dezho ivez.
-    Hide Videos: Ar videoioù a guzhit diouzh o lañser ne vezont ket diskouezet e disoc’hoù ar c’hlask, Diouzh ar c’hiz, Ar muiañ a verzh ganto hag an erbedadennoù. O diskouez a ra c’hoazh ar roll istor, ho rolloù videoioù ha pajennoù ar chadennoù.
+    Hidden Videos: Ar videoioù a guzhit diouzh o lañser ne vezont ket diskouezet e disoc’hoù ar c’hlask, Diouzh ar c’hiz, Ar muiañ a verzh ganto, an erbedadennoù hag ar c’houmanantoù. O diskouez a ra c’hoazh ar roll istor, ho rolloù videoioù ha pajennoù ar chadennoù.
     Hide Playlist Actions: Kuzhat a ra «Ouzhpennañ d'ar roll-videoioù», ar sined prim hag o berradennoù, hag enrollañ hag eilañ ar rolloù-videoioù e-barzh an arload a-bezh. «Personelaat ar merdeiñ» a ziskouez pe a guzh pajenn ar rolloù-videoioù.
     Hide Sharing Actions: Kuzhat a ra ar boutonoù Rannañ war ar bajenn sellet, el lenner, ha war ar chadennoù, rolloù-videoioù hag embannadennoù.
     Hide Recommendation Details: Kuzhat a ra perak e ali YouTube videoioù war an Degemer, hag ar boutonoù evit reiñ e soñj diwar o fenn.
@@ -3161,6 +3190,7 @@ Tooltips:
     TV Screen Margin: "Derc'hel a ra an etrefas pell diouzh bevennoù ar skramm, a vez troc'het gant kalz skinweloù. Lazhit anezhañ ma ziskouez ho skinwel ar skeudenn a-bezh."
     Toggle Playback With Tab Icon: Klikañ war arlun un ivinell gant ur video o vezañ lennet pe ehanet a ehan pe a adlañs anezhañ hep mont d’an ivinell-se.
     Switch Tabs on Mouse Release: "Ur c'hlik war un ivinell a gas ac'hanoc'h di pa laoskit bouton al logodenn e-lec'h pa bouezit warnañ, evel-se ne gas ket ac'hanoc'h di pa riklit un ivinell evit he dilec'hiañ."
+    Switch Tabs With Mouse Wheel: "Treiñ rodig al logodenn a-us d'ar varrenn ivinelloù a gas ac'hanoc'h d'an ivinell a-raok pe d'an hini war-lerc'h. Derc'hit {modifier} pouezet evit dibunañ an ivinelloù e-lec'h-se."
     Only Show Important Notifications: Kuzhat a ra ar c'hemennoù en arload na reont nemet kadarnaat un ober pe reiñ ur stad, en o zouez ar re a ginnig Dizober. Diskouezet e vez c'hoazh ar fazioù, ar c'hemennoù-diwall, an degasoù-koun ho peus kefluniet hag ar c'hemennoù a c'houlenn un diviz, evel ar c'hinnigoù hizivaat. Diskouezet e vez araokadur an oberoù en drekleur, evel freskaat ar c'houmanantoù, er varrenn araokadur hollek e-lec'h en ur c'hemenn. Ar c'hemennoù reizhiad n'int ket tizhet.
     Visible Search Suggestions: "Termeniñ a ra pet enmont eus ar roll-istor klask ha pet kinnig a ziskouez ar varrenn glask a-raok ma ranker dibunañ he roll. Ne ya morse ar roll en tu all da draoñ ar prenestr."
     Tab Width: Reiñ ar memes ledander da bep ivinell er varrenn ivinelloù a-blaen. Emgefreek a azasa pep ivinell diouzh he zitl.
@@ -3200,6 +3230,7 @@ KeyboardShortcutPrompt:
       Tabs: "Arload: Ivinelloù"
       Search and Page: "Arload: Klask & Pajenn"
       Window and View: "Arload: Prenestr & Gwel"
+      Vim Navigation: 'Arload: Merdeiñ e doare Vim'
   New Tab: "Krouiñ un ivinell nevez"
   Close Tab: "Serriñ an ivinell vremanel"
   Reload Tab: "Adkargañ an ivinell vremanel"
@@ -3226,6 +3257,15 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Krouiñ un ivinell kuzh nevez
   Shortcuts Label: Berradennoù
   Refresh Subscriptions: "Freskaat gwazh ar c'houmanantoù"
+  Sequence Hint: 'Ar berradennoù-mañ a c''hall bezañ ivez div alc''hwez pouezet an eil war-lerc''h eben, evel G G. Ul lenner gant ar fokus a vir e verradennoù dezhañ.'
+  Scroll Down: 'Dibunañ war-draoñ'
+  Scroll Up: 'Dibunañ war-grec''h'
+  Scroll Half Page Down: 'Dibunañ un hanter bajenn war-draoñ'
+  Scroll Half Page Up: 'Dibunañ un hanter bajenn war-grec''h'
+  Scroll to Top: 'Dibunañ betek al lein'
+  Scroll to Bottom: 'Dibunañ betek an traoñ'
+  Open Link: 'Diskouez tikedennoù evit digeriñ un ere pe pouezañ war ur bouton'
+  Open Link in New Tab: 'Diskouez tikedennoù evit digeriñ un ere en un ivinell nevez'
 CommandPalette:
   Title: "Paled arc'hadoù"
   Open: "Digeriñ ar baled arc'hadoù"
@@ -4027,5 +4067,5 @@ Date Picker:
 Restart Confirmation:
   Title: 'Adloc''hañ OpenTubeX?'
   Message: 'Pellgargadurioù o vont en-dro c''hoazh: {count}. Adloc''hañ OpenTubeX memes tra? | Pellgargadurioù o vont en-dro c''hoazh: {count}. Adloc''hañ OpenTubeX memes tra? | Pellgargadurioù o vont en-dro c''hoazh: {count}. Adloc''hañ OpenTubeX memes tra? | Pellgargadurioù o vont en-dro c''hoazh: {count}. Adloc''hañ OpenTubeX memes tra? | Pellgargadurioù o vont en-dro c''hoazh: {count}. Adloc''hañ OpenTubeX memes tra?'
-Video Hidden: Video kuzhet diouzh ar c’hlask hag an erbedadennoù
-Video Unhidden: Video diskouezet en-dro er c’hlask hag en erbedadennoù
+Video Hidden From Lists: Video kuzhet diouzh ar c’hlask, an erbedadennoù hag ar c’houmanantoù
+Video Shown In Lists Again: Video diskouezet en-dro er c’hlask, en erbedadennoù hag er c’houmanantoù

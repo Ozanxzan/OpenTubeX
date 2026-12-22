@@ -322,10 +322,12 @@ for (const engine of ['built-in', 'yt-dlp']) {
     const { preloadShortsPlaybackWindow } = vm.runInNewContext(`({${preloadSource}})`, {
       initializeNetworkRecovery: () => ({ ready: Promise.resolve() }),
       getConnectionState: () => 'online',
+      arePreloadsPausedByNetwork: () => false,
       supportsYtDlp: true,
       console,
     })
     const watch = {
+      $store: { getters: {} },
       shortsPreloadGeneration: 0,
       shortsPlaybackWindow: { previous: ['p2', 'p1'], next: ['n1', 'n2', 'n3'] },
       videoId: 'current',
@@ -466,6 +468,7 @@ test('an inactive Short ignores fullscreen events and synchronizes when activate
     video: ref({}),
     rotateFullscreenToLandscape: ref(false),
     swipePortraitFullscreen: ref(false),
+    chosenFullscreenOrientation: ref(null),
     fullscreenButtonRotates: ref(false),
     fullscreenAspectRatio: ref(1),
     updateFullscreenOrientation() {},

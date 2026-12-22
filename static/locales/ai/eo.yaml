@@ -396,6 +396,8 @@ Subscriptions:
     Follow Settings: "Agordoj pri sekvado"
     Play Live Streams Automatically: Aŭtomate ludi rektajn elsendojn
     Play Live Streams Automatically Description: "Ludas ilin silente en fona langeto dum OpenTubeX funkcias, ankaŭ el la sistempleto, por ke via Twitch-konto konservu siajn spektoseriojn."
+    Live Notifications On: "Vi estos sciigita kiam {channel} komencos rektan elsendon"
+    Live Notifications Disabled In Settings: "Sciigoj por {channel} estas ŝaltitaj, sed sciigoj pri rektaj elsendoj estas malŝaltitaj en viaj agordoj"
 Channels:
   Load More Channels: Ŝargi pli da kanaloj
   Activity: Aktiveco
@@ -485,8 +487,8 @@ User Playlists:
   No Unavailable Videos Found With Unchecked Videos: "Neniuj nedisponeblaj videaĵoj troviĝis. Ne kontroleblaj: {uncertain}."
   Pin to Navigation: Alpingli al navigado
   Unpin from Navigation: Malalpingli el navigado
-  Pin to Top: "Fiksi supre"
-  Unpin from Top: "Malfiksi de supre"
+  Pin to Top of Playlists: "Fiksi supre en Ludlistoj"
+  Unpin from Top of Playlists: "Malfiksi de supre en Ludlistoj"
   Pinned to Top: "Fiksita supre"
   Reorder Hint: Trenu aŭ uzu la sagoklavojn por reordigi
   SinglePlaylistView:
@@ -650,6 +652,19 @@ Settings:
     Mobile Hint: Ŝovu la ludileton supren por reveni al la video, aŭ flanken por ludi la sekvan aŭ antaŭan videon.
     Desktop Mini Player: Labortabla ludileto
     Mobile Mini Player: Poŝaparata ludileto
+  Media Notification:
+    Title: "Aŭdvidaĵa sciigo"
+    Customize: "Adapti aŭdvidaĵan sciigon"
+    Add Button: "Aldoni butonon"
+    Empty: "Neniuj aldonaj butonoj elektitaj"
+    Hint: "Android montras la unuajn butonojn, kiuj trovas lokon apud Malsekva, Ludi kaj Sekva. Kiam video ne havas antaŭan aŭ sekvan videon, la unuaj butonoj prenas ilian lokon. Butonoj aperas nur ĉe videoj, al kiuj ili rilatas."
+    Playlist: "Ludlisto"
+    Single Video: "Unuopa video"
+    Rewind: "Revolvi"
+    Fast Forward: "Rapidpluigi"
+    Previous Chapter: "Antaŭa ĉapitro"
+    Next Chapter: "Sekva ĉapitro"
+    Add Marker: "Aldoni markon"
   Quick Settings:
     Quick Settings: Rapidaj agordoj
     Customize Quick Settings: Personecigi rapidajn agordojn
@@ -704,6 +719,9 @@ Settings:
       Disk: disko
     Label: Rendimento
   General Settings:
+    Vim Navigation:
+      Label: 'Vim-stila navigado'
+      Description: 'Defaŭlte J kaj K rulumas, kaj F montras etikedojn, kiuj malfermas ligilon, kiam vi tajpas ilin, kiel ĉe Vimium. Fokusita ludilo konservas siajn proprajn ŝparvojojn.'
     Open Profile List First:
       Label: Malfermi unue la liston de profiloj
       Description: Dekstre alklaku aŭ longe premu la profilan piktogramon por malfermi la rapidajn agordojn.
@@ -950,6 +968,7 @@ Settings:
     TV Screen Margin: "Ekrana marĝeno"
     Toggle Playback With Tab Icon: Ludi kaj paŭzi per la langeta piktogramo
     Switch Tabs on Mouse Release: "Ŝanĝi langetojn kiam la musbutono estas malpremita"
+    Switch Tabs With Mouse Wheel: "Ŝanĝi langetojn per la musrado"
     Show New Tab Button Next to Tabs: Montri la butonon de nova langeto apud la langetoj
     Theme and Colors: "Etoso kaj koloroj"
     Font Size: Tipara grandeco
@@ -1158,6 +1177,7 @@ Settings:
       Dim Only: "Nur malheligi"
     Click Scrollbar Track to Scroll: "Rulumi per klako sur la rulumskalo"
   Player Settings:
+    Autoplay Videos Opened in Background: "Komenci videojn en fonaj langetoj kiam vi ŝanĝas al ili"
     Expanded Ambient Mode: "Etendita ĉirkaŭa reĝimo"
     Ambient Mode Strength: "Forto de ĉirkaŭa reĝimo"
     Navigation Keys Follow Focus: "Navigaj klavoj sekvas la fokuson"
@@ -1258,6 +1278,7 @@ Settings:
     Loop Shorts: Ripeti videaĵetojn
     Autoplay Next Short: Aŭtomate ludi la sekvan videaĵeton
     Upcoming Videos to Preload: Venontaj videaĵoj antaŭŝargotaj
+    Upcoming RSS Episodes to Preload: "Venontaj RSS-epizodoj antaŭŝargotaj"
     Concurrent Preloads: Samtempaj antaŭŝargoj
     Remember Volume: Memori laŭtecon
     Mono Audio: Monofonia sono
@@ -1272,6 +1293,7 @@ Settings:
     Continue Playback When Screen Is Locked: Daŭrigi ludadon kiam la ekrano estas ŝlosita
     Switch to Audio in Background: 'Ŝanĝi al sonformatoj en la fono'
     Ignore Headphone Controls: 'Ignori kontrolojn de aŭdiloj'
+    Pause When Headphones Disconnect: 'Paŭzigi kiam aŭdiloj malkonektiĝas'
     Voice-over Translation:
       Title: Voĉa traduko
       Attribution: (funkciigita de Yandex)
@@ -1334,6 +1356,7 @@ Settings:
     Enable Google Cast: Ŝalti Google Cast
     Enable FCast: Ŝalti FCast
     Ask Before Preloading Large Playlists: "Demandi antaŭ antaŭŝargi grandajn ludlistojn"
+    Pause Preloading on Metered Networks: "Paŭzigi antaŭŝargadon ĉe mezurataj retoj"
     Timestamp Notes:
       Enable: "Ŝalti tempomarkajn notojn"
       Show Notes: "Montri notojn"
@@ -1365,6 +1388,7 @@ Settings:
       DLNA Description: Inteligentaj televidiloj kaj aŭdvidaj ludiloj en via reto
       Cast To: Elsendi al
       Hide Video Description: Nigrigas la videon dum ĝi daŭre ludas
+      Rotate Screen Description: Ŝanĝas plenekranon inter vertikala kaj horizontala, eĉ kiam turnado estas ŝlosita
     Auto Select Dubs: Ludi dublaĵon de videaĵoj en lingvoj, kiujn vi ne legas
     Data Saver:
       Data Saver: "Datumŝparo"
@@ -2056,6 +2080,7 @@ Settings:
     Confirm New Password: Konfirmi novan pasvorton
     Save New Password: Konservi novan pasvorton
     Account Management Failed: Detaloj de la sinkroniga konto ne povis esti ŝargitaj.
+    Account Changed Elsewhere: "La sinkroniga konto ŝanĝiĝis en alia fenestro. Kontrolu ĝin kaj provu denove."
     All Password Fields Required: Plenigu ĉiujn pasvortajn kampojn.
     New Password Too Short: La nova pasvorto devas havi almenaŭ 8 signojn.
     New Passwords Do Not Match: La novaj pasvortoj ne kongruas.
@@ -2787,6 +2812,7 @@ Video:
       Note: Noto
     Hide Video: Kaŝi videon
     Rotate to Landscape: 'Turni al horizontala'
+    Rotate Screen: Turni ekranon
   Info panel source: 'Fonto: {source}'
   External Player:
     LaunchFailedTemplate: Ne eblis lanĉi {externalPlayer}. Kontrolu, ke ĝi estas instalita, aŭ agordu la vojon al ĝia plenumebla dosiero en la agordoj de ekstera ludilo.
@@ -3156,6 +3182,7 @@ Tooltips:
     Continue Playback When Screen Is Locked: Daŭrigas la sonludadon fone kaj provizas Android-aŭdvidajn regilojn. Malŝaltu ĉi tion por paŭzigi kiam la aplikaĵo ne plu estas videbla.
     Switch to Audio in Background: 'Ludas sonformatojn dum la aplikaĵo estas en la fono aŭ la ekrano estas malŝaltita, kio ŝparas datumojn kaj baterion. Bildo-en-bildo konservas la videon. La video revenas kiam vi denove malfermas la aplikaĵon. Postulas daŭrigi la ludadon kiam la ekrano estas ŝlosita.'
     Ignore Headphone Controls: 'Ignoras komandojn por ludi, paŭzi kaj salti el Bluetooth-aparatoj, dratitaj aŭdiloj kaj aŭdvidaj klavoj de klavaroj, por ke hazardaj frapetoj sur aŭdiloj ne interrompu la ludadon. La regiloj en la aplikaĵo kaj en la aŭdvida sciigo plu funkcias.'
+    Pause When Headphones Disconnect: 'Paŭzigas la ludadon kiam la Bluetooth-aparato aŭ la dratitaj aŭdiloj, kiuj ludas la sonon, malkonektiĝas, anstataŭ daŭrigi per la laŭtparolilo.'
     Voice-over Translation: "Sendas la identigilon, daŭron kaj elektitan lingvon de la videaĵo al la neoficiala voĉtraduka servo de Yandex kiam vi petas tradukon."
     Hold to Speed Up: Longe premu la ludilon, aŭ tenu premita la spacoklavon, por provizore multobligi la aktualan ludrapidon per la elektita valoro.
     Ambient Mode: Miksas la kolorojn de la videaĵo en la areon ĉirkaŭ la ludilo.
@@ -3166,10 +3193,12 @@ Tooltips:
       Ili ankaŭ povas igi la aŭtomatan reĝimon subtaksi la konektan rapidon kaj elekti pli malaltan kvaliton.
       Fluoj limigitaj al unu peto samtempe ignoras ĉi tiun agordon.
     Upcoming Videos to Preload: Venigas kaj kaŝmemorigas URL-ojn de yt-dlp-fluoj por ĝis tiom da videaĵoj, kiuj povas ludiĝi sekve. La spektovico havas prioritaton super ludlistoj kaj rekomendoj.
-    Concurrent Preloads: La maksimuma nombro de yt-dlp-procezoj uzataj por samtempe antaŭŝargi videaĵojn. Pli altaj valoroj uzas pli da CPU, memoro kaj reta kapacito.
+    Upcoming RSS Episodes to Preload: "Venigas kaj kaŝmemorigas URL-ojn de yt-dlp-fluoj por ĝis tiom da RSS-epizodoj, kiuj povas ludiĝi sekve el la spektovico aŭ ludlisto, por ke ili komenciĝu pli rapide. Podkastaj gastigantoj eble kalkulos ĉiun antaŭŝargitan epizodon kiel elŝuton."
+    Concurrent Preloads: "La maksimuma nombro de yt-dlp-procezoj uzataj por samtempe antaŭŝargi videaĵojn kaj RSS-epizodojn. Pli altaj valoroj uzas pli da CPU, memoro kaj reta kapacito."
     Ignore System Rotation Lock for Fullscreen: Uzi fizikan rotacion de la aparato por eniri kaj eliri el plenekrana reĝimo eĉ kiam la aŭtomata rotacio de Android estas malŝaltita.
     Keep Status Bar Hidden in Fullscreen: "Montri la statobreton nur kiam vi ŝovas de la ekranrando, kaj kaŝi ĝin denove post momento. Tuŝeti la ludilon ne plu montras ĝin."
     Ask Before Preloading Large Playlists: "Petas konfirmon antaŭ antaŭŝargi ĉiujn videaĵojn de ludlisto kun pli ol {count} videaĵoj."
+    Pause Preloading on Metered Networks: "Ĉesigas antaŭŝargadon de venontaj videaĵoj kaj RSS-epizodoj dum vi uzas poŝtelefonajn datumojn aŭ alian mezuratan reton, kaj daŭrigas ĝin, kiam la reto ne plu estas mezurata."
     Enable Timestamp Notes: "Aldonas ludilan butonon, kiu paŭzigas la videon kaj malfermas noton, kiu ligas al la nuna momento, kaj butonon Aldoni markon, kiu konservas la momenton sen paŭzigi, por ke vi povu aldoni noton poste. Ambaŭ ankaŭ havas klavkombinojn. La paĝo Notoj kolektas viajn notojn laŭ video, kie vi povas redakti ilin, kopii ilin kiel Markdown, konservi ilin en dosiero aŭ, ĉe labortablo, aldoni ilin al Obsidian."
     Double-Tap the Sides to Skip: "Duoble tuŝetu la dekstran flankon de la video por rapidpluigi aŭ la maldekstran por revolvi, laŭ la rapidpluiga/revolva intervalo. Ĉiu plia tuŝeto sur la sama flanko saltas denove."
     Double-Tap With Two Fingers to Skip Chapters: "Duoble tuŝetu per du fingroj la dekstran flankon de la video por salti al la sekva ĉapitro, aŭ la maldekstran flankon por reveni al la komenco de la nuna ĉapitro. Dum la unuaj 3 sekundoj de ĉapitro, la maldekstra flanko anstataŭe iras al la antaŭa ĉapitro, do ripetado paŝas malantaŭen tra la ĉapitroj."
@@ -3212,7 +3241,7 @@ Tooltips:
     Show Watch Dates: Montras sub spektitaj videoj en videolistoj, kiam vi laste spektis ilin.
     Minimum Views in Search Results: "Kaŝas el la serĉrezultoj videaĵojn kun malpli da spektoj. Rektaj elsendoj, venontaj premieroj kaj videaĵoj sen nombro de spektoj restas videblaj."
     Hide Subscribed in Up Next: Kaŝas videaĵojn de kanaloj, kiujn vi abonas, el Sekve en la spekta paĝo, inkluzive de la rekomendoj en la finekrano kaj en plenekrana reĝimo. Aŭtomata ludado ankaŭ preterlasas ilin.
-    Hide Videos: Videaĵoj, kiujn vi kaŝas per ilia menuo, ne aperas en serĉrezultoj, tendencoj, plej popularaj kaj rekomendoj. Historio, viaj ludlistoj kaj kanalaj paĝoj ankoraŭ montras ilin.
+    Hidden Videos: Videaĵoj, kiujn vi kaŝas per ilia menuo, ne aperas en serĉrezultoj, tendencoj, plej popularaj, rekomendoj kaj abonoj. Historio, viaj ludlistoj kaj kanalaj paĝoj ankoraŭ montras ilin.
     Hide Playlist Actions: Kaŝas «Aldoni al ludlisto», rapidan legosignon kaj iliajn klavkombinojn, kaj konservadon kaj kopiadon de ludlistoj en la tuta aplikaĵo. «Personecigi navigadon» montras aŭ kaŝas la paĝon de ludlistoj.
     Hide Sharing Actions: Kaŝas la butonojn Kunhavigi en la spekta paĝo, en la ludilo kaj ĉe kanaloj, ludlistoj kaj afiŝoj.
     Hide Recommendation Details: Kaŝas, kial YouTube rekomendas videaĵojn en la Hejmo, kaj la butonojn por doni rimarkojn pri ili.
@@ -3246,6 +3275,7 @@ Tooltips:
     TV Screen Margin: "Tenas la fasadon for de la randoj de la ekrano, kiujn multaj televidiloj fortranĉas. Malŝaltu ĝin, se via televidilo montras la tutan bildon."
     Toggle Playback With Tab Icon: Alklako sur la piktogramo de langeto kun ludata aŭ paŭzigita video paŭzigas aŭ daŭrigas ĝin sen ŝanĝi al tiu langeto.
     Switch Tabs on Mouse Release: "Alklako al langeto ŝanĝas al ĝi kiam vi malpremas la musbutonon anstataŭ kiam vi premas ĝin, do treni langeton por movi ĝin ne ŝanĝas al ĝi."
+    Switch Tabs With Mouse Wheel: "Turni la musradon super la langetobreto ŝanĝas al la antaŭa aŭ sekva langeto. Tenu {modifier} por anstataŭe rulumi la langetojn."
     Only Show Important Notifications: Kaŝas sciigojn en la aplikaĵo, kiuj nur konfirmas agon aŭ raportas staton, inkluzive de tiuj, kiuj proponas Malfari. Eraroj, avertoj, memorigoj, kiujn vi agordis, kaj sciigoj, kiuj petas decidon, ekzemple ĝisdatigaj invitoj, ankoraŭ aperas. Fona progreso, ekzemple aktualigo de abonoj, montriĝas en la ĝenerala progresbreto anstataŭ kiel sciigo. Sistemaj sciigoj ne estas tuŝitaj.
     Thumbnail Size: "Skalas bildetojn de videaĵoj en kradoj kaj listoj. Kradoj kun fiksa nombro de kolumnoj aŭ la aranĝo \"Plena larĝo\" anstataŭe plenigas ĉiun vicon, do tie ĝi ŝanĝas nur listajn bildetojn kaj videaĵetojn. Telefongrandaj fenestroj limigas kradajn bildetojn al 100%."
     Playlist Thumbnail Size: "Skalas bildetojn de videaĵoj sur ludlistaj paĝoj. Kradoj kun fiksa nombro de kolumnoj aŭ la aranĝo \"Plena larĝo\" anstataŭe plenigas ĉiun vicon, do tie ĝi ŝanĝas nur listajn bildetojn kaj videaĵetojn. Telefongrandaj fenestroj limigas kradajn bildetojn al 100%."
@@ -3297,6 +3327,7 @@ KeyboardShortcutPrompt:
       Tabs: "Aplikaĵo: Langetoj"
       Search and Page: "Aplikaĵo: Serĉo kaj paĝo"
       Window and View: "Aplikaĵo: Fenestro kaj vido"
+      Vim Navigation: 'Aplikaĵo: Vim-stila navigado'
   New Tab: Krei novan langeton
   Close Tab: Fermi la aktualan langeton
   Reload Tab: Reŝargi la aktualan langeton
@@ -3324,6 +3355,15 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Krei novan inkognitan langeton
   Shortcuts Label: Ŝparvojoj
   Refresh Subscriptions: Aktualigi la abonfluon
+  Sequence Hint: 'Ĉi tiuj ŝparvojoj ankaŭ povas esti du klavoj premataj unu post la alia, ekzemple G G. Fokusita ludilo konservas siajn proprajn ŝparvojojn.'
+  Scroll Down: 'Rulumi malsupren'
+  Scroll Up: 'Rulumi supren'
+  Scroll Half Page Down: 'Rulumi duonan paĝon malsupren'
+  Scroll Half Page Up: 'Rulumi duonan paĝon supren'
+  Scroll to Top: 'Rulumi al la supro'
+  Scroll to Bottom: 'Rulumi al la malsupro'
+  Open Link: 'Montri etikedojn por malfermi ligilon aŭ premi butonon'
+  Open Link in New Tab: 'Montri etikedojn por malfermi ligilon en nova langeto'
 CommandPalette:
   Title: Komanda paletro
   Open: Malfermi komandan paletron
@@ -4014,5 +4054,5 @@ Date Picker:
 Restart Confirmation:
   Title: 'Ĉu restartigi OpenTubeX?'
   Message: 'Elŝuto ankoraŭ funkcias. Ĉu tamen restartigi OpenTubeX? | {count} elŝutoj ankoraŭ funkcias. Ĉu tamen restartigi OpenTubeX?'
-Video Hidden: Videaĵo kaŝita el serĉo kaj rekomendoj
-Video Unhidden: Videaĵo denove montrata en serĉo kaj rekomendoj
+Video Hidden From Lists: Videaĵo kaŝita el serĉo, rekomendoj kaj abonoj
+Video Shown In Lists Again: Videaĵo denove montrata en serĉo, rekomendoj kaj abonoj

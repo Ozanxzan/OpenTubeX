@@ -352,6 +352,8 @@ Subscriptions:
     Follow Settings: "İzləmə ayarları"
     Play Live Streams Automatically: Canlı yayımları avtomatik oynat
     Play Live Streams Automatically Description: "OpenTubeX işlədikcə, hətta sistem sinisindən də, onları arxa fon tabında səssiz oynadır ki, Twitch hesabınız izləmə seriyalarını saxlasın."
+    Live Notifications On: "{channel} canlı yayına başlayanda bildiriş alacaqsınız"
+    Live Notifications Disabled In Settings: "{channel} üçün bildirişlər aktivdir, lakin canlı yayın bildirişləri parametrlərinizdə söndürülüb"
 Channels:
   Load More Channels: Daha çox kanal yüklə
   Activity: Fəallıq
@@ -395,8 +397,8 @@ User Playlists:
   Edit: "Düzəliş et"
   Pin to Navigation: "Naviqasiyaya bərkit"
   Unpin from Navigation: "Naviqasiyadan ayır"
-  Pin to Top: "Yuxarıda sabitlə"
-  Unpin from Top: "Yuxarıdan sabitləməni ləğv et"
+  Pin to Top of Playlists: "Pleylistlərin yuxarısında sabitlə"
+  Unpin from Top of Playlists: "Pleylistlərin yuxarısından sabitləməni ləğv et"
   Pinned to Top: "Yuxarıda sabitlənib"
   Reorder Hint: Sıralamanı dəyişmək üçün sürükləyin və ya ox düymələrindən istifadə edin
   Add new videos to the top (custom order): "Yeni videoları yuxarıya əlavə et (fərdi sıra)"
@@ -589,6 +591,19 @@ Settings:
     Mobile Hint: "Videoya qayıtmaq üçün kiçik oynadıcını yuxarı, növbəti və ya əvvəlki videonu oynatmaq üçün isə yana sürüşdürün."
     Desktop Mini Player: "Masaüstü kiçik oynadıcı"
     Mobile Mini Player: "Mobil kiçik oynadıcı"
+  Media Notification:
+    Title: "Media bildirişi"
+    Customize: "Media bildirişini fərdiləşdir"
+    Add Button: "Düymə əlavə et"
+    Empty: "Əlavə düymə seçilməyib"
+    Hint: "Android Əvvəlki, Oynat və Növbəti düymələrinin yanına sığan ilk düymələri göstərir. Videonun əvvəlki və ya növbəti videosu olmadıqda, onların yerini ilk düymələr tutur. Düymələr yalnız aid olduqları videolarda görünür."
+    Playlist: "Pleylist"
+    Single Video: "Tək video"
+    Rewind: "Geri çək"
+    Fast Forward: "İrəli çək"
+    Previous Chapter: "Əvvəlki bölüm"
+    Next Chapter: "Növbəti bölüm"
+    Add Marker: "Nişan əlavə et"
   Quick Settings:
     Quick Settings: Cəld tənzimləmələr
     Customize Quick Settings: Cəld tənzimləmələri fərdiləşdir
@@ -643,6 +658,9 @@ Settings:
       Disk: disk
     Label: Performans
   General Settings:
+    Vim Navigation:
+      Label: 'Vim üslubunda naviqasiya'
+      Description: 'Defolt olaraq J və K sürüşdürür, F isə yazdığınız zaman linki açan ipuclarını göstərir, Vimium-da olduğu kimi. Fokuslanmış oynadıcı öz qısayollarını saxlayır.'
     Open Profile List First:
       Label: Əvvəlcə profil siyahısını aç
       Description: Sürətli ayarları açmaq üçün profil nişanına sağ klikləyin və ya onu basıb saxlayın.
@@ -889,6 +907,7 @@ Settings:
     TV Screen Margin: "Ekran kənar boşluğu"
     Toggle Playback With Tab Icon: Vərəq ikonu ilə oxut və fasilə ver
     Switch Tabs on Mouse Release: "Vərəqlərə siçan düyməsi buraxılanda keç"
+    Switch Tabs With Mouse Wheel: "Vərəqlər arasında siçan təkəri ilə keç"
     Show New Tab Button Next to Tabs: Yeni vərəq düyməsini vərəqlərin yanında göstər
     Theme and Colors: "Mövzu və rənglər"
     Font Size: Şrift ölçüsü
@@ -1097,6 +1116,7 @@ Settings:
       Dim Only: "Yalnız qaralt"
     Click Scrollbar Track to Scroll: "Sürüşdürmək üçün sürüşdürmə zolağına klikləyin"
   Player Settings:
+    Autoplay Videos Opened in Background: "Arxa fon tablarındakı videoları onlara keçdiyiniz zaman başlat"
     Expanded Ambient Mode: "Genişləndirilmiş mühit rejimi"
     Ambient Mode Strength: "Mühit rejiminin gücü"
     Navigation Keys Follow Focus: "Naviqasiya düymələri fokusu izləyir"
@@ -1214,6 +1234,7 @@ Settings:
     Loop Shorts: Qısa videoları təkrarla
     Autoplay Next Short: Növbəti qısa videonu avtomatik oynat
     Upcoming Videos to Preload: Əvvəlcədən yüklənəcək növbəti videolar
+    Upcoming RSS Episodes to Preload: "Əvvəlcədən yüklənəcək növbəti RSS epizodları"
     Concurrent Preloads: Eyni vaxtda əvvəlcədən yükləmələr
     Remember Volume: Səs səviyyəsini yadda saxla
     Skip Silence: Səssiz hissələri keç
@@ -1223,6 +1244,7 @@ Settings:
     Continue Playback When Screen Is Locked: Ekran kilidləndikdə oynatmağa davam et
     Switch to Audio in Background: 'Arxa fonda audio formatlarına keç'
     Ignore Headphone Controls: 'Qulaqlıq idarəetmələrinə məhəl qoyma'
+    Pause When Headphones Disconnect: 'Qulaqlıq ayrıldıqda fasilə ver'
     Voice-over Translation:
       Title: Səsli tərcümə
       Attribution: (Yandex tərəfindən təmin edilir)
@@ -1273,6 +1295,7 @@ Settings:
       Legacy Formats: "Köhnə formatlar"
       Modern Formats: "Müasir formatlar"
     Ask Before Preloading Large Playlists: "Böyük pleylistləri əvvəlcədən yükləməzdən əvvəl soruş"
+    Pause Preloading on Metered Networks: "Limitli şəbəkələrdə əvvəlcədən yükləməni dayandır"
     Timestamp Notes:
       Enable: "Zaman nişanlı qeydləri aktivləşdir"
       Show Notes: "Qeydləri göstər"
@@ -1304,6 +1327,7 @@ Settings:
       DLNA Description: Şəbəkənizdəki smart televizorlar və media pleyerlər
       Cast To: Yayım hədəfi
       Hide Video Description: Video oynamağa davam edərkən onu qara edir
+      Rotate Screen Description: Tam ekranı portret və albom rejimləri arasında dəyişir, fırlanma kilidli olsa belə
     Auto Select Dubs: Oxumadığınız dillərdəki videoları dublyajla oynat
     Data Saver:
       Data Saver: "Verilənlərə qənaət"
@@ -1995,6 +2019,7 @@ Settings:
     Confirm New Password: Yeni parolu təsdiqlə
     Save New Password: Yeni parolu yadda saxla
     Account Management Failed: Sinxronizasiya hesabının təfərrüatlarını yükləmək mümkün olmadı.
+    Account Changed Elsewhere: "Sinxronizasiya hesabı başqa pəncərədə dəyişdi. Onu yoxlayın və yenidən cəhd edin."
     All Password Fields Required: Bütün parol sahələrini doldurun.
     New Password Too Short: Yeni parol ən azı 8 simvoldan ibarət olmalıdır.
     New Passwords Do Not Match: Yeni parollar uyğun gəlmir.
@@ -2694,6 +2719,7 @@ Video:
       Note: Qeyd
     Hide Video: Videonu gizlət
     Rotate to Landscape: 'Albom rejiminə döndər'
+    Rotate Screen: Ekranı döndür
   External Media:
     Open Local Network Link: "{url} açılsın? Bu keçid bu kompüterə və ya yerli şəbəkənizə yönəlir."
     Dislikes: "Bəyənməmə | Bəyənməmə"
@@ -3092,6 +3118,7 @@ Tooltips:
     Continue Playback When Screen Is Locked: Səsi arxa planda oynatmağa davam edir və Android media idarələrini təmin edir. Tətbiq artıq görünmədikdə oynatmanı dayandırmaq üçün bunu bağlayın.
     Switch to Audio in Background: 'Tətbiq arxa fonda işlədikdə və ya ekran sönülü olduqda audio formatlarını oxudur, bu da məlumat və batareyaya qənaət edir. Şəkil içində şəkil rejimi videonu saxlayır. Tətbiqi yenidən açdıqda video qayıdır. Ekran kilidli olduqda oxutmanın davam etməsini tələb edir.'
     Ignore Headphone Controls: 'Bluetooth cihazlarından, simli qulaqlıqlardan və klaviaturaların media düymələrindən gələn oynatma, fasilə və keçmə əmrlərini nəzərə almır ki, qulaqcıqlara təsadüfi toxunuşlar oxutmanı dayandırmasın. Tətbiqdəki və media bildirişindəki idarəetmə vasitələri işləməyə davam edir.'
+    Pause When Headphones Disconnect: 'Səsi oxudan Bluetooth cihazı və ya simli qulaqlıq ayrıldıqda, dinamikdə davam etmək əvəzinə oxutmaya fasilə verir.'
     Voice-over Translation: "Tərcümə istədiyinizdə videonun ID-sini, müddətini və seçilmiş dili qeyri-rəsmi Yandex səsli tərcümə xidmətinə göndərir."
     Hold to Speed Up: Cari oynatma sürətini müvəqqəti olaraq seçilmiş dəyərə vurmaq üçün oynadıcını basıb saxlayın və ya Boşluq düyməsini basıb saxlayın.
     Ambient Mode: Videonun rənglərini oynadıcının ətrafındakı sahəyə yayır.
@@ -3101,10 +3128,12 @@ Tooltips:
       Onlar həmçinin Avtomatik rejimin bağlantı sürətini olduğundan aşağı qiymətləndirib daha aşağı keyfiyyət seçməsinə səbəb ola bilər.
       Eyni anda yalnız bir sorğuya icazə verən axınlar bu tənzimləməni nəzərə almır.
     Upcoming Videos to Preload: Növbəti oynadıla biləcək bu qədər videoya qədər yt-dlp axın URL-lərini alır və keşdə saxlayır. Baxış növbəsinə pleylistlər və tövsiyələrdən daha çox üstünlük verilir.
-    Concurrent Preloads: Videoları eyni anda öncədən yükləmək üçün istifadə olunan yt-dlp proseslərinin maksimum sayı. Yüksək dəyərlər daha çox prosessor, yaddaş və şəbəkə resursu istifadə edir.
+    Upcoming RSS Episodes to Preload: "Baxış növbəsindən və ya pleylistdən növbəti oynadıla biləcək bu qədər RSS epizoduna qədər yt-dlp axın URL-lərini alır və keşdə saxlayır ki, onlar daha tez başlasın. Podkast hostinqləri əvvəlcədən yüklənmiş hər epizodu bir yükləmə kimi saya bilər."
+    Concurrent Preloads: "Videoları və RSS epizodlarını eyni anda öncədən yükləmək üçün istifadə olunan yt-dlp proseslərinin maksimum sayı. Yüksək dəyərlər daha çox prosessor, yaddaş və şəbəkə resursu istifadə edir."
     Ignore System Rotation Lock for Fullscreen: Android-də avtomatik fırlanma söndürülsə belə, cihazı fiziki olaraq döndərərək tam ekrana keçin və çıxın.
     Keep Status Bar Hidden in Fullscreen: "Status panelini yalnız ekranın kənarından sürüşdürdükdə göstər və bir azdan yenidən gizlət. Pleyerə toxunmaq onu artıq göstərmir."
     Ask Before Preloading Large Playlists: "{count} videodan çox olan pleylistin bütün videolarını əvvəlcədən yükləməzdən əvvəl təsdiq istəyir."
+    Pause Preloading on Metered Networks: "Mobil internet və ya digər limitli şəbəkədən istifadə etdiyiniz müddətdə növbəti videoların və RSS epizodlarının əvvəlcədən yüklənməsini dayandırır və şəbəkə artıq limitli olmadıqda davam edir."
     Enable Timestamp Notes: "Videonu dayandıran və cari ana keçid verən qeyd açan pleyer düyməsi, həmçinin anı dayandırmadan saxlayan Nişan əlavə et düyməsi əlavə edir ki, qeydi sonra əlavə edə biləsiniz. Hər ikisinin klaviatura qısayolları da var. Qeydlər səhifəsi qeydlərinizi videolara görə toplayır; orada onları redaktə edə, Markdown kimi kopyalaya, fayla saxlaya və ya masaüstündə Obsidian-a əlavə edə bilərsiniz."
     Double-Tap the Sides to Skip: "Sürətli irəli çəkmək üçün videonun sağ tərəfinə, geri çəkmək üçün isə sol tərəfinə iki dəfə toxunun; keçid sürətli irəli / geri çevirmə intervalı qədər olur. Eyni tərəfə hər əlavə toxunuş yenidən keçir."
     Double-Tap With Two Fingers to Skip Chapters: "Növbəti fəslə keçmək üçün videonun sağ tərəfinə, cari fəslin əvvəlinə qayıtmaq üçün isə sol tərəfinə iki barmaqla iki dəfə toxunun. Fəslin ilk 3 saniyəsində sol tərəf bunun əvəzinə əvvəlki fəslə keçir, belə ki, təkrarladıqca fəsillər üzrə bir-bir geri qayıdırsınız."
@@ -3147,7 +3176,7 @@ Tooltips:
     Show Watch Dates: Video siyahılarında izlənilmiş videoların altında onlara sonuncu dəfə nə vaxt baxdığınızı göstərir.
     Minimum Views in Search Results: "Daha az baxışı olan videoları axtarış nəticələrindən gizlədir. Canlı yayımlar, yaxınlaşan premyeralar və baxış sayı olmayan videolar görünən qalır."
     Hide Subscribed in Up Next: Baxış səhifəsindəki Növbəti bölməsində, o cümlədən son ekran və tam ekran tövsiyələrində abunə olduğunuz kanalların videolarını gizlədir. Avtomatik oxutma da onları ötürür.
-    Hide Videos: Menyusundan gizlətdiyiniz videolar axtarış nəticələrində, trendlərdə, ən məşhurlarda və tövsiyələrdə görünmür. Tarixçə, pleylistləriniz və kanal səhifələri onları göstərməyə davam edir.
+    Hidden Videos: Menyusundan gizlətdiyiniz videolar axtarış nəticələrində, trendlərdə, ən məşhurlarda, tövsiyələrdə və abunəliklərdə görünmür. Tarixçə, pleylistləriniz və kanal səhifələri onları göstərməyə davam edir.
     Hide Playlist Actions: Bütün tətbiqdə Pleylistə əlavə et, Cəld əlfəcin və onların qısayollarını, həmçinin pleylistlərin saxlanmasını və köçürülməsini gizlədir. Naviqasiyanı fərdiləşdir Pleylistlər səhifəsini göstərir və ya gizlədir.
     Hide Sharing Actions: İzləmə səhifəsində, oynadıcıda, həmçinin kanallarda, pleylistlərdə və paylaşımlarda Paylaş düymələrini gizlədir.
     Hide Recommendation Details: YouTube-un Ana səhifədə videoları niyə tövsiyə etdiyini və onlara rəy bildirmək düymələrini gizlədir.
@@ -3181,6 +3210,7 @@ Tooltips:
     TV Screen Margin: "İnterfeysi bir çox televizorun kəsdiyi ekran kənarlarından uzaq saxlayır. Televizorunuz bütün təsviri göstərirsə, onu söndürün."
     Toggle Playback With Tab Icon: Oxudulan və ya fasilə verilmiş videosu olan vərəqin ikonuna klikləmək, həmin vərəqə keçmədən videonu fasiləyə verir və ya davam etdirir.
     Switch Tabs on Mouse Release: "Vərəqə klikləmək siçan düyməsini basanda deyil, buraxanda ona keçir, beləliklə vərəqi yerini dəyişmək üçün sürükləmək ona keçmir."
+    Switch Tabs With Mouse Wheel: "Vərəq zolağının üzərində siçan təkərini fırlatmaq əvvəlki və ya növbəti vərəqə keçir. Bunun əvəzinə vərəqləri sürüşdürmək üçün {modifier} düyməsini basılı saxlayın."
     Only Show Important Notifications: Yalnız əməliyyatı təsdiqləyən və ya vəziyyət bildirən tətbiqdaxili bildirişləri, o cümlədən Geri al təklif edənləri gizlədir. Xətalar, xəbərdarlıqlar, qurduğunuz xatırlatmalar və yeniləmə təklifləri kimi qərar tələb edən bildirişlər yenə də görünür. Abunəliklərin yenilənməsi kimi arxa fon əməliyyatlarının gedişatı bildiriş əvəzinə ümumi irəliləyiş zolağında göstərilir. Sistem bildirişlərinə təsir etmir.
     Visible Search Suggestions: "Axtarış panelinin siyahısı sürüşdürülməzdən əvvəl neçə axtarış tarixçəsi qeydi və təklif göstərdiyini müəyyən edir. Siyahı heç vaxt pəncərənin aşağı kənarından kənara çıxmır."
     Tab Width: Üfüqi vərəq zolağındakı bütün vərəqlərə eyni en verir. Avtomatik hər vərəqin enini başlığına uyğunlaşdırır.
@@ -3220,6 +3250,7 @@ KeyboardShortcutPrompt:
       Tabs: "Tətbiq: Vərəqlər"
       Search and Page: "Tətbiq: Axtarış və səhifə"
       Window and View: "Tətbiq: Pəncərə və görünüş"
+      Vim Navigation: 'Tətbiq: Vim üslubunda naviqasiya'
   New Tab: Yeni vərəq yarat
   Close Tab: Cari vərəqni bağla
   Reload Tab: Cari vərəqni yenidən yüklə
@@ -3246,6 +3277,15 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Yeni gizli vərəq yarat
   Shortcuts Label: Qısayollar
   Refresh Subscriptions: Abunəlik lentini yeniləyin
+  Sequence Hint: 'Bu qısayollar ardıcıl basılan iki düymə də ola bilər, məsələn, G G. Fokuslanmış oynadıcı öz qısayollarını saxlayır.'
+  Scroll Down: 'Aşağı sürüşdür'
+  Scroll Up: 'Yuxarı sürüşdür'
+  Scroll Half Page Down: 'Yarım səhifə aşağı sürüşdür'
+  Scroll Half Page Up: 'Yarım səhifə yuxarı sürüşdür'
+  Scroll to Top: 'Ən yuxarı sürüşdür'
+  Scroll to Bottom: 'Ən aşağı sürüşdür'
+  Open Link: 'Link açmaq və ya düyməyə basmaq üçün ipuclarını göstər'
+  Open Link in New Tab: 'Linki yeni vərəqdə açmaq üçün ipuclarını göstər'
 CommandPalette:
   Title: Əmr palitrası
   Open: Əmr palitrasını aç
@@ -4024,5 +4064,5 @@ Date Picker:
 Restart Confirmation:
   Title: 'OpenTubeX yenidən başladılsın?'
   Message: 'Bir endirmə hələ davam edir. Yenə də OpenTubeX yenidən başladılsın? | Hələ davam edən endirmələr: {count}. Yenə də OpenTubeX yenidən başladılsın?'
-Video Hidden: Video axtarışdan və tövsiyələrdən gizlədildi
-Video Unhidden: Video yenidən axtarışda və tövsiyələrdə göstərilir
+Video Hidden From Lists: Video axtarışdan, tövsiyələrdən və abunəliklərdən gizlədildi
+Video Shown In Lists Again: Video yenidən axtarışda, tövsiyələrdə və abunəliklərdə göstərilir

@@ -20,10 +20,13 @@ vm.runInContext(source
 
 function createStore(playlistBookmarks = []) {
   const state = reactive({ settings: { playlistBookmarks } })
+  const unpinned = []
   return {
     state,
+    unpinned,
     getters: { get getPlaylistBookmarks() { return state.settings.playlistBookmarks } },
     dispatch: async (action, value) => {
+      if (action === 'unpinRemovedPlaylistBookmarks') return unpinned.push(...value)
       assert.equal(action, 'updateActivePlaylistBookmarks')
       state.settings.playlistBookmarks = value(state.settings.playlistBookmarks)
       return true
@@ -68,6 +71,8 @@ test('syncs saved playlists from reactive state to another device with enhanced 
   await context.syncPlaylistBookmarks(adapter, secondDevice, secondSnapshot, { allowDataLoss: true })
   assert.deepEqual(await adapter.getPlaylistBookmarks(), [])
   assert.equal(secondDevice.state.settings.playlistBookmarks.length, 0)
+  // The removal also leaves the pins on the device that synced it
+  assert.deepEqual(secondDevice.unpinned, [saved.playlist.id])
 })
 
 test('keeps playlist bookmarks saved while the sync waits for the server', async () => {
@@ -123,12 +128,15 @@ const bookmarkHelpers = settingsProgram
   .filter(node => /PlaylistBookmark|LockedSetting/.test(node.type === 'VariableDeclaration' ? node.declarations[0].id.name : node.id?.name))
 
 // The real settings actions, against a datastore whose first write waits for `releaseWrite`.
+const PIN_ACTIONS = new Set(['updateUserPlaylistsPinnedIds', 'updatePinnedPlaylistIds'])
+
 function createSettingsStore(playlistBookmarks, savedBookmarks = playlistBookmarks, DBProfileHandlers = undefined) {
   let saved = structuredClone(savedBookmarks)
   let releaseWrite
   const heldWrite = new Promise(resolve => { releaseWrite = resolve })
   let writes = 0
   const state = { settings: { playlistBookmarks } }
+  const pinEdits = []
   const settingsContext = vm.createContext({
     navigator,
     withLock,
@@ -156,9 +164,10 @@ function createSettingsStore(playlistBookmarks, savedBookmarks = playlistBookmar
       assert.equal(mutation, 'setPlaylistBookmarks')
       state.settings.playlistBookmarks = value
     },
-    dispatch: (action, value) => actions[action](store, value),
+    // Removing a bookmark also unpins it from the top of the Playlists page and from the navigation
+    dispatch: (action, value) => PIN_ACTIONS.has(action) ? pinEdits.push({ action, edit: value }) > 0 : actions[action](store, value),
   }
-  return { store, releaseWrite, saved: () => saved }
+  return { store, releaseWrite, saved: () => saved, pinEdits }
 }
 
 test('a bookmark saved while sync applies its merge survives', async () => {
@@ -200,8 +209,13 @@ test('a bookmark saved in another window survives a save here before its broadca
 test('a separate profile saves and removes YouTube playlists in its own list, never in the shared one', async () => {
   const shared = [{ playlist: { id: 'PLshared' } }]
   let profile = { _id: 'kids', separate: true, playlistBookmarks: [{ playlist: { id: 'PLkids' } }] }
-  const { store, saved } = createSettingsStore(shared, shared, {
-    find: async () => [structuredClone(profile)],
+  // The read after this many more reads fails
+  let readsUntilFailure = Infinity
+  const { store, saved, pinEdits } = createSettingsStore(shared, shared, {
+    async find() {
+      if (readsUntilFailure-- === 0) throw new Error('unreadable')
+      return [structuredClone(profile)]
+    },
     // A slow write, so edits from two windows would overlap without the lock
     async updatePlaylistBookmarks(id, playlistBookmarks) {
       await new Promise(resolve => setTimeout(resolve, 5))
@@ -210,7 +224,6 @@ test('a separate profile saves and removes YouTube playlists in its own list, ne
     },
   })
   store.rootGetters = { getActiveDataScope: 'kids' }
-  store.state.userPlaylistsPinnedIds = []
   await Promise.all([
     store.dispatch('savePlaylistBookmark', { playlist: { id: 'PLfirst' } }),
     store.dispatch('savePlaylistBookmark', { playlist: { id: 'PLsecond' } }),
@@ -219,6 +232,22 @@ test('a separate profile saves and removes YouTube playlists in its own list, ne
   assert.deepEqual(profile.playlistBookmarks.map(bookmark => bookmark.playlist.id), ['PLfirst', 'PLsecond'])
   assert.deepEqual(saved(), shared)
   assert.deepEqual(store.state.settings.playlistBookmarks, shared)
+  // No profile saves it anymore, so it leaves the shared pins
+  assert.deepEqual(pinEdits.map(({ action, edit }) => [action, edit(['PLkids', 'PLshared'])]), [
+    ['updateUserPlaylistsPinnedIds', ['PLshared']],
+    ['updatePinnedPlaylistIds', ['PLshared']],
+  ])
+  // The shared bookmarks still save this one, so its pin stays
+  await store.dispatch('savePlaylistBookmark', { playlist: { id: 'PLshared' } })
+  await store.dispatch('removePlaylistBookmark', 'PLshared')
+  assert.equal(pinEdits.length, 2)
+  // A removal whose other bookmarks can't be read still succeeds, and keeps the pin
+  await store.dispatch('savePlaylistBookmark', { playlist: { id: 'PLunread' } })
+  readsUntilFailure = 1
+  assert.equal(await store.dispatch('removePlaylistBookmark', 'PLunread'), true)
+  readsUntilFailure = Infinity
+  assert.equal(pinEdits.length, 2)
+  assert.deepEqual(profile.playlistBookmarks.map(bookmark => bookmark.playlist.id), ['PLfirst', 'PLsecond'])
 
   // Sync merges the profile's own list with its collection on the server.
   store.getters = { get getPlaylistBookmarks() { return profile.playlistBookmarks } }

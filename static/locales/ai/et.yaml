@@ -268,6 +268,8 @@ Subscriptions:
     Follow Settings: "Jälgimise seaded"
     Play Live Streams Automatically: Esita otseülekandeid automaatselt
     Play Live Streams Automatically Description: "Esitab neid hääletult taustakaardil, kui OpenTubeX töötab, ka süsteemisalvest, et sinu Twitchi konto säilitaks oma vaatamisseeriad."
+    Live Notifications On: "Saad teate, kui {channel} alustab otseülekannet"
+    Live Notifications Disabled In Settings: "Kanali {channel} teavitused on sees, kuid otseülekannete teavitused on sinu seadetes välja lülitatud"
 Trending:
   Music: Muusika
   Load Error: Trende ei saanud laadida.
@@ -289,8 +291,8 @@ User Playlists:
   Edit: "Muuda"
   Pin to Navigation: "Kinnita navigeerimisribale"
   Unpin from Navigation: "Eemalda navigeerimisribalt"
-  Pin to Top: "Kinnita üles"
-  Unpin from Top: "Vabasta ülevalt"
+  Pin to Top of Playlists: "Kinnita esitusloendite ülaossa"
+  Unpin from Top of Playlists: "Vabasta esitusloendite ülaosast"
   Pinned to Top: "Üles kinnitatud"
   Reorder Hint: Järjestuse muutmiseks lohista või kasuta nooleklahve
   Add new videos to the top (custom order): "Lisa uued videod algusesse (kohandatud järjestus)"
@@ -483,6 +485,19 @@ Settings:
     Mobile Hint: "Viipa minipleierit üles, et videosse naasta, või külgsuunas, et esitada järgmine või eelmine video."
     Desktop Mini Player: "Arvuti minipleier"
     Mobile Mini Player: "Mobiili minipleier"
+  Media Notification:
+    Title: "Meediateavitus"
+    Customize: "Kohanda meediateavitust"
+    Add Button: "Lisa nupp"
+    Empty: "Lisanuppe pole valitud"
+    Hint: "Android näitab esimesi nuppe, mis mahuvad nuppude Eelmine, Esita ja Järgmine kõrvale. Kui videol pole eelmist ega järgmist videot, võtavad nende koha esimesed nupud. Nupud kuvatakse ainult videotel, millele need kehtivad."
+    Playlist: "Esitusloend"
+    Single Video: "Üksik video"
+    Rewind: "Keri tagasi"
+    Fast Forward: "Keri edasi"
+    Previous Chapter: "Eelmine peatükk"
+    Next Chapter: "Järgmine peatükk"
+    Add Marker: "Lisa järjehoidja"
   Quick Settings:
     Quick Settings: Kiirseaded
     Customize Quick Settings: Kiirseadete kohandamine
@@ -537,6 +552,9 @@ Settings:
       Disk: ketta
     Label: Jõudlus
   General Settings:
+    Vim Navigation:
+      Label: 'Vim-stiilis navigeerimine'
+      Description: 'Vaikimisi kerivad J ja K ning F kuvab vihjeid, mis avavad tippimisel lingi, nagu Vimiumis. Fookuses olev mängija säilitab oma otseteed.'
     Open Profile List First:
       Label: Ava esmalt profiilide loend
       Description: Kiirseadete avamiseks paremklõpsa profiiliikoonil või hoia seda all.
@@ -783,6 +801,7 @@ Settings:
     TV Screen Margin: "Ekraani veeris"
     Toggle Playback With Tab Icon: Esita ja peata vahekaardi ikooniga
     Switch Tabs on Mouse Release: "Vaheta vahekaarte hiirenupu vabastamisel"
+    Switch Tabs With Mouse Wheel: "Vaheta vahekaarte hiirerattaga"
     Show New Tab Button Next to Tabs: Kuva uue vahekaardi nupp vahekaartide kõrval
     Theme and Colors: "Kujundus ja värvid"
     Font Size: Fondi suurus
@@ -991,6 +1010,7 @@ Settings:
       Dim Only: "Ainult tumenda"
     Click Scrollbar Track to Scroll: "Keri kerimisribal klõpsates"
   Player Settings:
+    Autoplay Videos Opened in Background: "Käivita taustakaartide videod, kui neile lülitud"
     Expanded Ambient Mode: "Laiendatud ümbrusrežiim"
     Ambient Mode Strength: "Ümbrusrežiimi tugevus"
     Navigation Keys Follow Focus: "Navigeerimisklahvid järgivad fookust"
@@ -1045,6 +1065,7 @@ Settings:
     Continue Playback When Screen Is Locked: 'Jätka esitamist lukustatud ekraaniga'
     Switch to Audio in Background: 'Lülitu taustal helivormingutele'
     Ignore Headphone Controls: 'Eira kõrvaklappide juhtnuppe'
+    Pause When Headphones Disconnect: 'Peata, kui kõrvaklapid lahti ühendatakse'
     Music Visualizer: Muusika visualiseerija
     Automatically Open Chapters: Ava peatükid automaatselt
     Caption Appearance:
@@ -1143,6 +1164,7 @@ Settings:
     Rotate Wide Videos to Landscape in Fullscreen: 'Pööra laiad videod täisekraanil rõhtpaigutusse'
     Swipe Up or Down to Enter or Exit Fullscreen: 'Täisekraanile minemiseks või sealt väljumiseks nipsa üles või alla'
     Upcoming Videos to Preload: "Eellaaditavate videote arv"
+    Upcoming RSS Episodes to Preload: "Eellaaditavate RSS-episoodide arv"
     Ignore System Rotation Lock for Fullscreen: Eira täisekraani jaoks süsteemi pööramislukku
     Keep Status Bar Hidden in Fullscreen: "Hoia olekuriba täisekraanil peidus"
     Swipe Left or Right to Seek in Fullscreen: Täisekraanil kerimiseks pühkige vasakule või paremale
@@ -1166,6 +1188,7 @@ Settings:
       Legacy Formats: "Vanemad vormingud"
       Modern Formats: "Kaasaegsed vormingud"
     Ask Before Preloading Large Playlists: "Küsi enne suurte esitusloendite eellaadimist"
+    Pause Preloading on Metered Networks: "Peata eellaadimine mahupiiranguga võrkudes"
     Timestamp Notes:
       Enable: "Luba ajatempliga märkmed"
       Show Notes: "Näita märkmeid"
@@ -1197,6 +1220,7 @@ Settings:
       DLNA Description: Nutitelerid ja meediamängijad sinu võrgus
       Cast To: Edasta seadmesse
       Hide Video Description: Muudab video mustaks, kuni see edasi mängib
+      Rotate Screen Description: Vahetab täisekraani püst- ja rõhtpaigutuse vahel, isegi kui pööramine on lukus
     Auto Select Dubs: Esita videod, mille keelt te ei loe, dubleeritult
     Data Saver:
       Data Saver: "Andmesääst"
@@ -1800,6 +1824,7 @@ Settings:
     Confirm New Password: "Kinnita uus parool"
     Save New Password: "Salvesta uus parool"
     Account Management Failed: "Sünkroonimiskonto andmeid ei saanud laadida."
+    Account Changed Elsewhere: "Sünkroonimiskonto muutus teises aknas. Kontrolli seda ja proovi uuesti."
     All Password Fields Required: "Täida kõik parooliväljad."
     New Password Too Short: "Uus parool peab olema vähemalt 8 tähemärki pikk."
     New Passwords Do Not Match: "Uued paroolid ei ühti."
@@ -2580,6 +2605,7 @@ Video:
       Note: Märge
     Hide Video: Peida video
     Rotate to Landscape: 'Pööra rõhtpaigutusse'
+    Rotate Screen: Pööra ekraani
   External Media:
     Open Local Network Link: "Kas avada {url}? See link viitab sellele arvutile või sinu kohtvõrku."
     Dislikes: "Ei meeldi | Ei meeldi"
@@ -2969,6 +2995,7 @@ Tooltips:
     Continue Playback When Screen Is Locked: 'Jätab heli taustal mängima ja pakub Androidi meediajuhtelemente. Lülita see välja, et esitus peatataks, kui rakendus pole enam nähtav.'
     Switch to Audio in Background: 'Esitab helivorminguid, kui rakendus töötab taustal või ekraan on välja lülitatud, mis säästab andmesidet ja akut. Pilt pildis režiim säilitab video. Video naaseb, kui rakenduse uuesti avad. Eeldab, et esitus jätkub lukustatud ekraaniga.'
     Ignore Headphone Controls: 'Eirab Bluetooth-seadmetest, juhtmega kõrvaklappidest ja klaviatuuride meediaklahvidest tulevaid esitamise, pausi ja vahelejätmise käske, et kogemata kõrvaklappide puudutamine taasesitust ei katkestaks. Rakenduse ja meediateavituse juhtnupud töötavad edasi.'
+    Pause When Headphones Disconnect: 'Peatab taasesituse, kui heli esitav Bluetooth-seade või juhtmega kõrvaklapid lahti ühendatakse, selle asemel et jätkata kõlaris.'
     Auto-select Translated Captions: Kui see on lubatud ja videol pole eelistatud subtiitrikeeles sobivat originaalrada, eelistatakse subtiitrite sisselülitamisel automaatselt tõlgitud rada. Tõlgitud rajad jäävad mõlemal juhul subtiitrimenüüs saadavale.
     Use Quick Playback Speed Bar: Kuvab paremal asuvates pleieri juhtelementides esituskiiruse kiirvalikuriba. Kui esituskiiruse kanalipõhine käsitsi salvestamine on lubatud, sisaldab riba ka praeguse kanali kiiruse salvestamise nuppu.
     Multiply Seek Interval by Playback Rate: Kui see on lubatud, korrutatakse hüppesammud praeguse esituskiirusega, nii et edasi või tagasi hüppamine katab suurematel kiirustel suurema osa videost. Kui see on välja lülitatud, jäävad need igal kiirusel samaks.
@@ -2987,10 +3014,12 @@ Tooltips:
       Samuti võivad need panna automaatvaliku ühenduse kiirust alahindama ja madalamat kvaliteeti valima.
       Vood, mida saab laadida ainult ühe päringu kaupa, eiravad seda seadet.
     Upcoming Videos to Preload: "Hangib ja salvestab vahemällu yt-dlp voogedastusaadressid kuni nii paljudele videotele, mida saab järgmisena esitada. Vaatamisjärjekord on esitusloenditest ja soovitustest tähtsam."
-    Concurrent Preloads: "Suurim arv yt-dlp protsesse, mida kasutatakse videote samaaegseks eellaadimiseks. Suuremad väärtused kasutavad rohkem protsessorit, mälu ja võrgu läbilaskevõimet."
+    Upcoming RSS Episodes to Preload: "Hangib ja salvestab vahemällu yt-dlp voogedastusaadressid kuni nii paljudele RSS-episoodidele, mida saab järgmisena vaatamisjärjekorrast või esitusloendist esitada, et need algaksid kiiremini. Taskuhäälingu majutajad võivad iga eellaaditud episoodi lugeda allalaadimiseks."
+    Concurrent Preloads: "Suurim arv yt-dlp protsesse, mida kasutatakse videote ja RSS-episoodide samaaegseks eellaadimiseks. Suuremad väärtused kasutavad rohkem protsessorit, mälu ja võrgu läbilaskevõimet."
     Ignore System Rotation Lock for Fullscreen: Pööra seadet füüsiliselt täisekraani avamiseks ja sulgemiseks ka siis, kui Androidi automaatne pööramine on välja lülitatud.
     Keep Status Bar Hidden in Fullscreen: "Näita olekuriba ainult siis, kui pühid ekraani servast, ja peida see hetke pärast uuesti. Mängijale toksamine seda enam ei näita."
     Ask Before Preloading Large Playlists: "Küsib kinnitust enne, kui eellaaditakse kõik videod esitusloendist, milles on üle {count} video."
+    Pause Preloading on Metered Networks: "Peatab järgmiste videote ja RSS-episoodide eellaadimise mobiilse andmeside või muu mahupiiranguga võrgu kasutamise ajal ning jätkab, kui võrgul pole enam mahupiirangut."
     Enable Timestamp Notes: "Lisab mängijasse nupu, mis peatab video ja avab märkme, mis viitab praegusele hetkele, ning nupu Lisa järjehoidja, mis salvestab hetke peatamata, et saaksid märkme hiljem lisada. Mõlemal on ka kiirklahvid. Leht Märkmed koondab sinu märkmed videote kaupa, kus saad neid muuta, kopeerida Markdownina, salvestada faili või arvutis Obsidiani lisada."
     Double-Tap the Sides to Skip: "Topeltpuuduta video paremat külge edasi kerimiseks või vasakut külge tagasi kerimiseks kiirkerimise välba võrra. Iga järgmine puudutus samal küljel kerib uuesti."
     Double-Tap With Two Fingers to Skip Chapters: "Järgmisele peatükile liikumiseks topeltpuuduta kahe sõrmega video paremat poolt või praeguse peatüki algusesse naasmiseks vasakut poolt. Peatüki esimese 3 sekundi jooksul viib vasak pool hoopis eelmisele peatükile, nii et kordamisel liigud peatükkide kaupa tagasi."
@@ -3033,7 +3062,7 @@ Tooltips:
     Show Watch Dates: Näitab videoloendites vaadatud videote all, millal sa neid viimati vaatasid.
     Minimum Views in Search Results: "Peidab otsingutulemustest vähemate vaatamistega videod. Otseülekanded, tulevased esilinastused ja vaatamiste arvuta videod jäävad nähtavaks."
     Hide Subscribed in Up Next: Peidab tellitud kanalite videod vaatamislehe jaotisest Järgmisena, sealhulgas lõpuekraani ja täisekraani soovitustest. Automaatesitus jätab need samuti vahele.
-    Hide Videos: Videod, mille peidad nende menüüst, ei ilmu otsingutulemustes, populaarsust koguvates videotes, populaarseimates ega soovitustes. Ajalugu, sinu esitusloendid ja kanalilehed näitavad neid endiselt.
+    Hidden Videos: Videod, mille peidad nende menüüst, ei ilmu otsingutulemustes, populaarsust koguvates videotes, populaarseimates, soovitustes ega tellimustes. Ajalugu, sinu esitusloendid ja kanalilehed näitavad neid endiselt.
     Hide Playlist Actions: Peidab kogu rakenduses toimingud Lisa esitusloendisse, kiirjärjehoidja ja nende kiirklahvid ning esitusloendite salvestamise ja kopeerimise. Kohanda navigeerimist näitab või peidab esitusloendite lehe.
     Hide Sharing Actions: Peidab jagamisnupud vaatamislehel, meediamängijas ning kanalitel, esitusloendites ja postitustes.
     Hide Recommendation Details: Peidab, miks YouTube avalehel videoid soovitab, ja nupud nende kohta tagasiside andmiseks.
@@ -3067,6 +3096,7 @@ Tooltips:
     TV Screen Margin: "Hoiab liidese eemal ekraani servadest, mida paljud telerid ära lõikavad. Lülita see välja, kui sinu teler näitab kogu pilti."
     Toggle Playback With Tab Icon: Klõps esitatava või peatatud videoga vahekaardi ikoonil peatab või jätkab video, ilma et vahekaardile lülitutaks.
     Switch Tabs on Mouse Release: "Vahekaardil klõpsamine lülitub sellele hiirenupu vabastamisel, mitte vajutamisel, nii et vahekaardi lohistamine selle teisaldamiseks ei lülitu sellele."
+    Switch Tabs With Mouse Wheel: "Hiireratta keeramine vahekaardiriba kohal lülitub eelmisele või järgmisele vahekaardile. Hoia all {modifier}, et selle asemel vahekaarte kerida."
     Only Show Important Notifications: Peidab rakendusesisesed teavitused, mis ainult kinnitavad toimingut või teatavad olekust, sealhulgas need, mis pakuvad valikut Võta tagasi. Vead, hoiatused, teie seadistatud meeldetuletused ja otsust nõudvad teavitused, nagu värskendusviibad, kuvatakse endiselt. Taustatoimingute edenemine, näiteks tellimuste värskendamine, kuvatakse teavituse asemel üldisel edenemisribal. Süsteemiteavitusi see ei mõjuta.
     Visible Search Suggestions: "Määrab, mitu otsinguajaloo kirjet ja soovitust otsinguriba näitab, enne kui selle loendit tuleb kerida. Loend ei ulatu kunagi akna alumisest servast kaugemale."
     Tab Width: Annab horisontaalsel vaheleheribal igale vahelehele sama laiuse. Automaatne sobitab iga vahelehe laiuse selle pealkirjaga.
@@ -3106,6 +3136,7 @@ KeyboardShortcutPrompt:
       Tabs: "Rakendus: Vahelehed"
       Search and Page: "Rakendus: Otsing ja leht"
       Window and View: "Rakendus: Aken ja vaade"
+      Vim Navigation: 'Rakendus: Vim-stiilis navigeerimine'
   New Tab: Loo uus vaheleht
   Close Tab: Sulge aktiivne vaheleht
   Reload Tab: Laadi aktiivne vaheleht uuesti
@@ -3132,6 +3163,15 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Loo uus inkognito vahekaart
   Shortcuts Label: Otseteed
   Refresh Subscriptions: Värskenda tellimuste voogu
+  Sequence Hint: 'Need otseteed võivad olla ka kaks järjest vajutatavat klahvi, näiteks G G. Fookuses olev mängija säilitab oma otseteed.'
+  Scroll Down: 'Keri alla'
+  Scroll Up: 'Keri üles'
+  Scroll Half Page Down: 'Keri pool lehte alla'
+  Scroll Half Page Up: 'Keri pool lehte üles'
+  Scroll to Top: 'Keri algusesse'
+  Scroll to Bottom: 'Keri lõppu'
+  Open Link: 'Kuva vihjed lingi avamiseks või nupu vajutamiseks'
+  Open Link in New Tab: 'Kuva vihjed lingi avamiseks uuel vahelehel'
 CommandPalette:
   Title: Käsupalett
   Open: Ava käsupalett
@@ -3922,8 +3962,8 @@ Close Confirmation:
 Restart Confirmation:
   Title: 'Kas taaskäivitada OpenTubeX?'
   Message: 'Üks allalaadimine on veel pooleli. Kas taaskäivitada OpenTubeX ikkagi? | Pooleliolevaid allalaadimisi: {count}. Kas taaskäivitada OpenTubeX ikkagi?'
-Video Hidden: Video on otsingust ja soovitustest peidetud
-Video Unhidden: Video kuvatakse otsingus ja soovitustes taas
+Video Hidden From Lists: Video on otsingust, soovitustest ja tellimustest peidetud
+Video Shown In Lists Again: Video kuvatakse otsingus, soovitustes ja tellimustes taas
 Search Bar:
   Open in New Tabs: Ava uutel vahelehtedel
   Videos Added to Queue: '{count} video lisati järjekorda | {count} videot lisati järjekorda'

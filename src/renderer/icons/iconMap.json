@@ -47,6 +47,10 @@
     "ri": "arrow-left-up-line",
     "material": "north-west-rounded"
   },
+  "arrow-up-to-line": {
+    "ri": "align-top",
+    "material": "vertical-align-top-rounded"
+  },
   "arrow-up-right-from-square": {
     "ri": "external-link-line",
     "material": "open-in-new-rounded"
@@ -347,6 +351,14 @@
     "ri": "forward-10-line",
     "material": "forward-10-rounded"
   },
+  "chapter-next": {
+    "ri": "skip-right-line",
+    "material": "last-page-rounded"
+  },
+  "chapter-previous": {
+    "ri": "skip-left-line",
+    "material": "first-page-rounded"
+  },
   "forward-fast": {
     "ri": "speed-line",
     "material": "fast-forward-outline"
@@ -402,6 +414,10 @@
   "headphones": {
     "ri": "headphone-line",
     "material": "headphones-outline-rounded"
+  },
+  "headphones-off": {
+    "ri": "headphone-off-line",
+    "material": "headphones-off-outline-rounded"
   },
   "heart": {
     "ri": "heart-line",
@@ -631,6 +647,10 @@
     "ri": "scissors-cut-line",
     "material": "content-cut-rounded"
   },
+  "screen-rotation": {
+    "ri": "screen-rotation-line",
+    "material": "mobile-rotate-outline-rounded"
+  },
   "server": {
     "ri": "server-line",
     "material": "dns-outline"
@@ -666,6 +686,10 @@
   "speaker": {
     "ri": "speaker-line",
     "material": "speaker-outline-rounded"
+  },
+  "backward-fast": {
+    "ri": "rewind-line",
+    "material": "fast-rewind-outline-rounded"
   },
   "backward-step": {
     "ri": "skip-back-line",
@@ -1110,6 +1134,10 @@
   "arrow-pointer": {
     "ri": "cursor-line",
     "material": "arrow-selector-tool-outline"
+  },
+  "computer-mouse": {
+    "ri": "mouse-line",
+    "material": "mouse-outline"
   },
   "battery-charging": {
     "ri": "battery-2-charge-line",

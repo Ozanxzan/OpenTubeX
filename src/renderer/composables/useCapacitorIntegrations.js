@@ -8,7 +8,9 @@ import { initializeAndroidBack } from '../helpers/androidBack'
 import { initializeAndroidIncomingShare } from '../helpers/androidIncomingShare'
 import {
   addAndroidMediaSessionActionListener,
+  addAudioOutputLostListener,
   setAndroidMediaButtonsIgnored,
+  setAndroidMediaNotificationButtons,
   shouldPauseAndroidPlaybackOnAppStateChange,
 } from '../helpers/androidMediaSession'
 import { isAndroidLauncherReturnInProgress } from '../helpers/androidUi'
@@ -17,6 +19,7 @@ import { createAppShortcuts, getAppShortcutPath } from '../helpers/appShortcuts'
 import { capacitorNotificationHistory } from '../helpers/capacitorNotificationHistory'
 import { initializeCapacitorPullToRefresh } from '../helpers/capacitorPullToRefresh'
 import { shouldOpenExternalMediaUrl } from '../helpers/externalMediaUrlChecks'
+import { isTwitchSitePage } from '../../twitchUrls'
 import { getHomeWidgetPage } from '../helpers/homeWidgetData'
 import { syncHomeWidgets } from '../helpers/homeWidgets'
 import { initializeCapacitorLiveReminderActions } from '../helpers/liveReminders'
@@ -165,9 +168,11 @@ export function useCapacitorIntegrations({
       const target = url.replace(/^opentubex(?:-nightly)?:(?:\/\/)?/, '').replace(/^(https?)\/\//, '$1://')
       if (supportsYtDlp && shouldOpenExternalMediaUrl(target, store.getters.getCurrentInvidiousInstanceUrl)) {
         const mediaUrl = new URL(target)
-        // Android intent filters cannot require Facebook's video ID query parameter.
-        if ((mediaUrl.hostname === 'facebook.com' || mediaUrl.hostname.endsWith('.facebook.com')) &&
-          /^\/watch\/?$/.test(mediaUrl.pathname) && !/^\d+$/.test(mediaUrl.searchParams.get('v') ?? '')) {
+        // Android intent filters cannot require Facebook's video ID query parameter,
+        // or tell Twitch's own pages from channels by case or by the shape of a login.
+        if (((mediaUrl.hostname === 'facebook.com' || mediaUrl.hostname.endsWith('.facebook.com')) &&
+          /^\/watch\/?$/.test(mediaUrl.pathname) && !/^\d+$/.test(mediaUrl.searchParams.get('v') ?? '')) ||
+          isTwitchSitePage(target)) {
           return handleExternalLink(target)
         }
         await store.dispatch('hideSettingsWindow')
@@ -218,6 +223,7 @@ export function useCapacitorIntegrations({
       shortcutHandle,
       removeReminderActions,
       removeMediaActions,
+      removeAudioOutputLost,
       appStateHandle,
       appState,
     ] = await Promise.all([
@@ -262,6 +268,9 @@ export function useCapacitorIntegrations({
       addAndroidMediaSessionActionListener(({ action, ...details }) => {
         tabMediaCoordinator.dispatchAction(action, details)
       }),
+      addAudioOutputLostListener(() => {
+        if (store.getters.getPauseWhenHeadphonesDisconnect) tabMediaCoordinator.pauseAll()
+      }),
       CapacitorApp.addListener('appStateChange', ({ isActive }) => {
         if (isAndroidPlatform) setAndroidAppActive(isActive)
         receivedAppState = true
@@ -303,6 +312,7 @@ export function useCapacitorIntegrations({
     let stopShortcutUpdates = () => {}
     let stopHomeWidgetUpdates = () => {}
     let stopMediaButtonSetting = () => {}
+    let stopNotificationButtonSetting = () => {}
     whenStartupSplashHidden(() => {
       if (disposed) return
       // Watch the labels rather than the locale: its messages can change
@@ -320,6 +330,11 @@ export function useCapacitorIntegrations({
       stopMediaButtonSetting = watch(
         () => store.getters.getIgnoreHeadphoneControls,
         setAndroidMediaButtonsIgnored,
+        { immediate: true }
+      )
+      stopNotificationButtonSetting = watch(
+        () => store.getters.getMediaNotificationButtons,
+        setAndroidMediaNotificationButtons,
         { immediate: true }
       )
     })
@@ -350,7 +365,9 @@ export function useCapacitorIntegrations({
       setAndroidAppVisible(null)
       removeReminderActions()
       removeMediaActions()
+      removeAudioOutputLost()
       stopMediaButtonSetting()
+      stopNotificationButtonSetting()
     }
   }
 

@@ -352,6 +352,8 @@ Subscriptions:
     Follow Settings: "Innstillinger for følging"
     Play Live Streams Automatically: Spill av direktesendinger automatisk
     Play Live Streams Automatically Description: "Spiller dem av lydløst i en bakgrunnsfane mens OpenTubeX kjører, også fra systemstatusfeltet, så Twitch-kontoen din beholder seerrekkene sine."
+    Live Notifications On: "Du får varsel når {channel} går direkte"
+    Live Notifications Disabled In Settings: "Varsler for {channel} er på, men direktesendingsvarsler er slått av i innstillingene dine"
 Trending:
   Music: Musikk
   Load Error: Populært innhold kunne ikke lastes inn.
@@ -373,8 +375,8 @@ User Playlists:
   Edit: "Rediger"
   Pin to Navigation: "Fest til navigasjonen"
   Unpin from Navigation: "Løsne fra navigasjonen"
-  Pin to Top: "Fest øverst"
-  Unpin from Top: "Løsne fra toppen"
+  Pin to Top of Playlists: "Fest øverst i spillelister"
+  Unpin from Top of Playlists: "Løsne fra toppen av spillelister"
   Pinned to Top: "Festet øverst"
   Reorder Hint: Dra eller bruk piltastene for å endre rekkefølgen
   Add new videos to the top (custom order): "Legg til nye videoer øverst (egendefinert rekkefølge)"
@@ -567,6 +569,19 @@ Settings:
     Mobile Hint: "Sveip minispilleren opp for å gå tilbake til videoen, eller til siden for å spille av neste eller forrige video."
     Desktop Mini Player: "Minispiller på datamaskin"
     Mobile Mini Player: "Minispiller på mobil"
+  Media Notification:
+    Title: "Medievarsel"
+    Customize: "Tilpass medievarselet"
+    Add Button: "Legg til knapp"
+    Empty: "Ingen ekstra knapper valgt"
+    Hint: "Android viser de første knappene som får plass ved siden av Forrige, Spill av og Neste. Når en video ikke har en forrige eller neste video, tar de første knappene plassen deres. Knapper vises bare på videoer de gjelder for."
+    Playlist: "Spilleliste"
+    Single Video: "Enkeltvideo"
+    Rewind: "Spol tilbake"
+    Fast Forward: "Spol fremover"
+    Previous Chapter: "Forrige kapittel"
+    Next Chapter: "Neste kapittel"
+    Add Marker: "Legg til markør"
   Quick Settings:
     Quick Settings: Hurtiginnstillinger
     Customize Quick Settings: Tilpass hurtiginnstillinger
@@ -621,6 +636,9 @@ Settings:
       Disk: disk
     Label: Ytelse
   General Settings:
+    Vim Navigation:
+      Label: 'Navigasjon i Vim-stil'
+      Description: 'Som standard ruller J og K, og F viser etiketter som åpner en lenke når du skriver dem inn, som i Vimium. En avspiller i fokus beholder sine egne snarveier.'
     Open Profile List First:
       Label: Åpne profillisten først
       Description: Høyreklikk på profilikonet eller hold det inne for å åpne hurtiginnstillingene.
@@ -867,6 +885,7 @@ Settings:
     TV Screen Margin: "Skjermmarg"
     Toggle Playback With Tab Icon: Spill av og sett på pause med faneikonet
     Switch Tabs on Mouse Release: "Bytt fane når museknappen slippes"
+    Switch Tabs With Mouse Wheel: "Bytt fane med musehjulet"
     Show New Tab Button Next to Tabs: Vis knappen for ny fane ved siden av fanene
     Theme and Colors: "Tema og farger"
     Font Size: Skriftstørrelse
@@ -1076,6 +1095,7 @@ Settings:
       Dim Only: "Bare demp"
     Click Scrollbar Track to Scroll: "Rull ved å klikke på rullefeltet"
   Player Settings:
+    Autoplay Videos Opened in Background: "Start videoer i bakgrunnsfaner når du bytter til dem"
     Expanded Ambient Mode: "Utvidet stemningsmodus"
     Ambient Mode Strength: "Styrke på stemningsmodus"
     Navigation Keys Follow Focus: "Navigasjonstaster følger fokus"
@@ -1130,6 +1150,7 @@ Settings:
     Continue Playback When Screen Is Locked: 'Fortsett avspillingen når skjermen er låst'
     Switch to Audio in Background: 'Bytt til lydformater i bakgrunnen'
     Ignore Headphone Controls: 'Ignorer hodetelefonkontroller'
+    Pause When Headphones Disconnect: 'Sett på pause når hodetelefoner kobles fra'
     Music Visualizer: Musikkvisualisering
     Automatically Open Chapters: Åpne kapitler automatisk
     Caption Appearance:
@@ -1228,6 +1249,7 @@ Settings:
     Rotate Wide Videos to Landscape in Fullscreen: 'Roter brede videoer til liggende format i fullskjerm'
     Swipe Up or Down to Enter or Exit Fullscreen: 'Sveip opp eller ned for å åpne eller avslutte fullskjerm'
     Upcoming Videos to Preload: "Antall videoer som skal forhåndslastes"
+    Upcoming RSS Episodes to Preload: "Antall RSS-episoder som skal forhåndslastes"
     Concurrent Preloads: "Samtidige forhåndslastinger"
     Ignore System Rotation Lock for Fullscreen: Ignorer systemets rotasjonslås for fullskjerm
     Keep Status Bar Hidden in Fullscreen: "Hold statuslinjen skjult i fullskjerm"
@@ -1252,6 +1274,7 @@ Settings:
       Legacy Formats: "Eldre formater"
       Modern Formats: "Moderne formater"
     Ask Before Preloading Large Playlists: "Spør før forhåndslasting av store spillelister"
+    Pause Preloading on Metered Networks: "Sett forhåndslasting på pause på nettverk med datamåling"
     Timestamp Notes:
       Enable: "Slå på tidsstempelnotater"
       Show Notes: 'Vis notater'
@@ -1283,6 +1306,7 @@ Settings:
       DLNA Description: Smart-TV-er og mediespillere på nettverket ditt
       Cast To: Cast til
       Hide Video Description: Gjør videoen svart mens den fortsetter å spille
+      Rotate Screen Description: Bytter fullskjerm mellom stående og liggende, også når rotasjon er låst
     Auto Select Dubs: Spill av videoer på språk du ikke kan lese, med dubbing
     Data Saver:
       Data Saver: "Datasparing"
@@ -1886,6 +1910,7 @@ Settings:
     Confirm New Password: "Bekreft nytt passord"
     Save New Password: "Lagre nytt passord"
     Account Management Failed: "Kunne ikke laste inn opplysninger om synkroniseringskontoen."
+    Account Changed Elsewhere: "Synkroniseringskontoen ble endret i et annet vindu. Kontroller den og prøv igjen."
     All Password Fields Required: "Fyll ut alle passordfeltene."
     New Password Too Short: "Det nye passordet må ha minst 8 tegn."
     New Passwords Do Not Match: "De nye passordene er ikke like."
@@ -2669,6 +2694,7 @@ Video:
       Note: Notat
     Hide Video: Skjul video
     Rotate to Landscape: 'Roter til liggende'
+    Rotate Screen: Roter skjermen
   External Media:
     Open Local Network Link: "Åpne {url}? Denne lenken peker til denne datamaskinen eller ditt lokale nettverk."
     Dislikes: "Misliking | Mislikinger"
@@ -3057,6 +3083,7 @@ Tooltips:
     Continue Playback When Screen Is Locked: 'Fortsetter lydavspillingen i bakgrunnen og viser Android-mediekontroller. Slå av dette for å sette på pause når appen ikke lenger er synlig.'
     Switch to Audio in Background: 'Spiller av lydformater mens appen kjører i bakgrunnen eller skjermen er av, noe som sparer data og batteri. Bilde-i-bilde beholder videoen. Videoen kommer tilbake når du åpner appen igjen. Krever at avspillingen fortsetter når skjermen er låst.'
     Ignore Headphone Controls: 'Ignorerer avspillings-, pause- og hoppekommandoer fra Bluetooth-enheter, kablede hodetelefoner og medietaster på tastaturer, slik at utilsiktede trykk på øreplugger ikke avbryter avspillingen. Kontrollene i appen og i medievarselet fungerer fortsatt.'
+    Pause When Headphones Disconnect: 'Setter avspillingen på pause når Bluetooth-enheten eller de kablede hodetelefonene som spiller av lyden, kobles fra, i stedet for å fortsette i høyttaleren.'
     Auto-select Translated Captions: Når dette er slått på, foretrekkes et automatisk oversatt spor på det foretrukne undertekstspråket når du slår på undertekster, hvis videoen ikke har et samsvarende originalspor. Oversatte spor er uansett tilgjengelige i undertekstmenyen.
     Use Quick Playback Speed Bar: Viser et hurtigfelt for avspillingshastighet til høyre blant spillerkontrollene. Hvis manuell lagring av avspillingshastighet per kanal er slått på, inneholder feltet også en knapp for å lagre hastigheten for den gjeldende kanalen.
     Multiply Seek Interval by Playback Rate: Når dette er slått på, multipliseres hoppintervallene med gjeldende avspillingshastighet, slik at hopp fremover eller bakover dekker mer av videoen ved høyere hastigheter. Når det er slått av, er de like ved alle hastigheter.
@@ -3075,10 +3102,12 @@ Tooltips:
       De kan også føre til at Automatisk undervurderer tilkoblingshastigheten og velger lavere kvalitet.
       Strømmer som er begrenset til én forespørsel om gangen, ignorerer denne innstillingen.
     Upcoming Videos to Preload: "Henter og mellomlagrer yt-dlp-strømadresser for opptil så mange videoer som kan spilles av som neste. Visningskøen prioriteres foran spillelister og anbefalinger."
-    Concurrent Preloads: "Det høyeste antallet yt-dlp-prosesser som brukes til å forhåndslaste videoer samtidig. Høyere verdier bruker mer prosessorkraft, minne og nettverksbåndbredde."
+    Upcoming RSS Episodes to Preload: "Henter og mellomlagrer yt-dlp-strømadresser for opptil så mange RSS-episoder som kan spilles av som neste fra visningskøen eller en spilleliste, slik at de starter raskere. Podkastverter kan telle hver forhåndslastet episode som en nedlasting."
+    Concurrent Preloads: "Det høyeste antallet yt-dlp-prosesser som brukes til å forhåndslaste videoer og RSS-episoder samtidig. Høyere verdier bruker mer prosessorkraft, minne og nettverksbåndbredde."
     Ignore System Rotation Lock for Fullscreen: Roter enheten fysisk for å åpne og avslutte fullskjerm, selv når automatisk rotasjon er slått av i Android.
     Keep Status Bar Hidden in Fullscreen: "Vis statuslinjen bare når du sveiper fra skjermkanten, og skjul den igjen etter et øyeblikk. Å trykke på avspilleren viser den ikke lenger."
     Ask Before Preloading Large Playlists: "Ber om bekreftelse før alle videoene i en spilleliste med mer enn {count} videoer forhåndslastes."
+    Pause Preloading on Metered Networks: "Stopper forhåndslasting av kommende videoer og RSS-episoder mens du bruker mobildata eller et annet nettverk med datamåling, og fortsetter når nettverket ikke lenger har datamåling."
     Enable Timestamp Notes: 'Legger til en avspillerknapp som setter videoen på pause og åpner et notat som lenker til det nåværende øyeblikket, og en Legg til markør-knapp som lagrer øyeblikket uten å sette på pause, slik at du kan legge til et notat senere. Begge har også hurtigtaster. Notatsiden samler notatene dine per video, og der kan du redigere dem, kopiere dem som Markdown, lagre dem i en fil eller, på datamaskinen, legge dem til i Obsidian.'
     Double-Tap the Sides to Skip: "Dobbelttrykk på høyre side av videoen for å spole frem eller på venstre side for å spole tilbake med intervallet for spoling frem og tilbake. Hvert nytt trykk på samme side spoler igjen."
     Double-Tap With Two Fingers to Skip Chapters: "Dobbelttrykk med to fingre på høyre side av videoen for å hoppe til neste kapittel, eller på venstre side for å gå tilbake til starten av gjeldende kapittel. I de første 3 sekundene av et kapittel går venstre side i stedet til forrige kapittel, så når du gjentar det, går du bakover gjennom kapitlene."
@@ -3121,7 +3150,7 @@ Tooltips:
     Show Watch Dates: Viser under sette videoer i videolister når du sist så dem.
     Minimum Views in Search Results: "Skjuler videoer med færre visninger fra søkeresultatene. Direktesendinger, kommende premièrer og videoer uten visningstall forblir synlige."
     Hide Subscribed in Up Next: Skjuler videoer fra kanaler du abonnerer på i Neste på avspillingssiden, også anbefalinger på sluttskjermen og i fullskjerm. Automatisk avspilling hopper også over dem.
-    Hide Videos: Videoer du skjuler fra menyen deres, vises ikke i søkeresultater, På vei opp, Mest populære og anbefalinger. Historikk, spillelistene dine og kanalsider viser dem fortsatt.
+    Hidden Videos: Videoer du skjuler fra menyen deres, vises ikke i søkeresultater, På vei opp, Mest populære, anbefalinger og abonnementer. Historikk, spillelistene dine og kanalsider viser dem fortsatt.
     Hide Playlist Actions: Skjuler Legg til i spilleliste, hurtigbokmerket og snarveiene deres, samt lagring og kopiering av spillelister i hele appen. Tilpass navigasjon viser eller skjuler Spillelister-siden.
     Hide Sharing Actions: Skjuler Del-knappene på avspillingssiden, i avspilleren og på kanaler, spillelister og innlegg.
     Hide Recommendation Details: Skjuler hvorfor YouTube anbefaler videoer på Hjem, og knappene for å gi tilbakemelding på dem.
@@ -3155,6 +3184,7 @@ Tooltips:
     TV Screen Margin: "Holder grensesnittet unna kantene av skjermen, som mange TV-er skjærer bort. Slå det av hvis TV-en din viser hele bildet."
     Toggle Playback With Tab Icon: Et klikk på ikonet til en fane med en video som spilles av eller er satt på pause, setter den på pause eller gjenopptar den uten å bytte til fanen.
     Switch Tabs on Mouse Release: "Et klikk på en fane bytter til den når du slipper museknappen i stedet for når du trykker den ned, så det å dra en fane for å flytte den bytter ikke til den."
+    Switch Tabs With Mouse Wheel: "Når du ruller musehjulet over fanelinjen, byttes det til forrige eller neste fane. Hold {modifier} nede for å rulle fanene i stedet."
     Only Show Important Notifications: Skjuler varsler i appen som bare bekrefter en handling eller melder en status, inkludert de som tilbyr Angre. Feil, advarsler, påminnelser du har satt opp, og varsler som ber deg ta et valg, som oppdateringsforespørsler, vises fortsatt. Fremdrift for bakgrunnsoperasjoner, som oppdatering av abonnementer, vises i den globale fremdriftslinjen i stedet for som et varsel. Systemvarsler påvirkes ikke.
     Visible Search Suggestions: "Angir hvor mange oppføringer fra søkeloggen og forslag søkefeltet viser før listen må rulles. Listen går aldri forbi nederkanten av vinduet."
     Tab Width: Gir alle faner i det vannrette fanefeltet samme bredde. Automatisk tilpasser bredden på hver fane etter tittelen.
@@ -3194,6 +3224,7 @@ KeyboardShortcutPrompt:
       Tabs: "App: Faner"
       Search and Page: "App: Søk og side"
       Window and View: "App: Vindu og visning"
+      Vim Navigation: 'App: Navigasjon i Vim-stil'
   New Tab: Opprett en ny fane
   Close Tab: Lukk den gjeldende fanen
   Reload Tab: Last inn den gjeldende fanen på nytt
@@ -3220,6 +3251,15 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Opprett en ny inkognitofane
   Shortcuts Label: Snarveier
   Refresh Subscriptions: Oppdater abonnementsstrømmen
+  Sequence Hint: 'Disse snarveiene kan også være to taster som trykkes etter hverandre, for eksempel G G. En avspiller i fokus beholder sine egne snarveier.'
+  Scroll Down: 'Rull ned'
+  Scroll Up: 'Rull opp'
+  Scroll Half Page Down: 'Rull en halv side ned'
+  Scroll Half Page Up: 'Rull en halv side opp'
+  Scroll to Top: 'Rull til toppen'
+  Scroll to Bottom: 'Rull til bunnen'
+  Open Link: 'Vis etiketter for å åpne en lenke eller trykke på en knapp'
+  Open Link in New Tab: 'Vis etiketter for å åpne en lenke i en ny fane'
 CommandPalette:
   Title: Kommandopalett
   Open: Åpne kommandopaletten
@@ -4020,5 +4060,5 @@ Date Picker:
 Restart Confirmation:
   Title: 'Starte OpenTubeX på nytt?'
   Message: 'En nedlasting pågår fortsatt. Starte OpenTubeX på nytt likevel? | Nedlastinger som fortsatt pågår: {count}. Starte OpenTubeX på nytt likevel?'
-Video Hidden: Video skjult fra søk og anbefalinger
-Video Unhidden: Video vises igjen i søk og anbefalinger
+Video Hidden From Lists: Video skjult fra søk, anbefalinger og abonnementer
+Video Shown In Lists Again: Video vises igjen i søk, anbefalinger og abonnementer

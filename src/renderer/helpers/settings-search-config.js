@@ -15,7 +15,8 @@ const GENERAL_BEHAVIOR_TAB_KEYS = new Set([
   'Startup Behavior',
   'Swipe to refresh',
   'System Tray',
-  'Taskbar Media Buttons'
+  'Taskbar Media Buttons',
+  'Vim Navigation'
 ])
 const GENERAL_TABS_TAB_KEYS = new Set([
   'Close Window With Last Tab',
@@ -76,6 +77,8 @@ const GENERAL_PROVIDER_KEYS = new Set([
   'Current instance will be randomized on startup',
   'Current Invidious Instance',
   'Fallback to Non-Preferred Backend on Failure',
+  'Invidious Instance Password',
+  'Invidious Instance Username',
   'No default instance has been set',
   'Preferred API Backend',
   'Preferred Video Codec',
@@ -142,6 +145,7 @@ const GENERAL_TABS_TAB_THEME_KEYS = new Set([
   'Show Tab Icons',
   'Show Tab Previews',
   'Switch Tabs on Mouse Release',
+  'Switch Tabs With Mouse Wheel',
   'Tab Layout',
   'Tab Loading Indicator',
   'Tab Width',
@@ -237,8 +241,10 @@ const YT_DLP_STREAMING_KEYS = new Set([
   'yt-dlp Streaming',
   'Parallel Segment Loading',
   'Upcoming Videos to Preload',
+  'Upcoming RSS Episodes to Preload',
   'Concurrent Preloads',
-  'Ask Before Preloading Large Playlists'
+  'Ask Before Preloading Large Playlists',
+  'Pause Preloading on Metered Networks'
 ])
 
 export const SETTINGS_SEARCH_SOURCES = {
@@ -432,7 +438,7 @@ export const SETTINGS_SEARCH_SOURCES = {
     // Player Controls switches that use their player control's own label
     type: 'player-control-labels',
     key: 'Video.Player',
-    include: new Set(['Volume Boost', 'Music Mode', 'Hide Video', 'Rotate Video']),
+    include: new Set(['Volume Boost', 'Music Mode', 'Hide Video', 'Rotate Video', 'Rotate Screen']),
     tab: 'controls'
   }, {
     type: 'theme',
@@ -468,6 +474,15 @@ export const SETTINGS_SEARCH_SOURCES = {
     include: new Set(['Title', 'Customize', 'Add Button']),
     subpage: 'customize-player',
     subpageTab: 'miniPlayer',
+    subpageTabKeys: new Set(['Title', 'Customize']),
+    tab: 'controls'
+  }, {
+    type: 'media-notification',
+    key: 'Settings.Media Notification',
+    // Its Add button shares the mini player's label, whose result search keeps.
+    include: new Set(['Title', 'Customize']),
+    subpage: 'customize-player',
+    subpageTab: 'mediaNotification',
     subpageTabKeys: new Set(['Title', 'Customize']),
     tab: 'controls'
   }, {
@@ -515,8 +530,13 @@ export const SETTINGS_SEARCH_SOURCES = {
   }, {
     type: 'automatic-downloads',
     key: 'Settings.Download Settings',
-    include: new Set(['Automatic Downloads']),
+    include: new Set(['Automatic Downloads', 'Automatic Download Conditions', 'Automatic Downloads Require Charging']),
     subpage: 'automatic-downloads'
+  }, {
+    type: 'download-templates',
+    key: 'Settings.Download Settings',
+    include: new Set(['Download Templates']),
+    subpage: 'download-templates'
   }, {
     type: 'thumbnail-saving',
     key: 'Settings.Thumbnail Saving'
@@ -701,7 +721,8 @@ export const SETTINGS_SEARCH_SETTING_KEYS = {
     'Video.Player.Volume Boost.Volume Boost': 'showVolumeBoostToggle',
     'Video.Player.Music Mode': 'showMusicModeToggle',
     'Video.Player.Hide Video': 'showHideVideoToggle',
-    'Video.Player.Rotate Video.Rotate Video': 'showRotateVideoMenu'
+    'Video.Player.Rotate Video.Rotate Video': 'showRotateVideoMenu',
+    'Video.Player.Rotate Screen': 'showRotateScreenButton'
   },
   'player-controls': {
     'Settings.Player Settings.Player Controls.Seek Bar Filmstrip': 'showSeekBarFilmstrip',
@@ -743,10 +764,15 @@ export const SETTINGS_SEARCH_SUBPAGE_TITLES = {
   'customize-player': 'Settings.Interface Customizer.Customize Player',
   'customize-subscription-tabs': 'Settings.Subscription Tabs.Customize',
   'automatic-downloads': 'Settings.Download Settings.Automatic Downloads',
+  'download-templates': 'Settings.Download Settings.Download Templates',
   'sponsorblock-categories': 'Settings.SponsorBlock Settings.Segment Categories'
 }
 
 export const SETTINGS_SEARCH_SELECT_GROUP_LABELS = {
+  // Leaves out the conditions, such as While charging.
+  'automatic-downloads': {
+    'Automatic Download Conditions': ['Download Automatically Only']
+  },
   // Leaves out the select's options, such as Hidden.
   navigation: {
     'Phone History Buttons': ['Phone History Buttons']
@@ -855,7 +881,9 @@ export const SETTINGS_SEARCH_SELECT_GROUP_LABELS = {
       'Download Folder',
       'Concurrent Downloads',
       'Bandwidth Limit',
-      'Global Additional yt-dlp Arguments'
+      'Global Additional yt-dlp Arguments',
+      'Remove Watched Videos',
+      'Remove Listened Episodes'
     ]
   },
   data: {

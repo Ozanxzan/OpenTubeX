@@ -60,6 +60,21 @@ export const settings = defineDatastoreApi('settings', {
   findValue: {
     run: async (store, [_id]) => typeof _id === 'string' ? (await store._findOne(_id))?.value : undefined,
   },
+  /**
+   * Reads one setting with the revision of its latest save, or null if that
+   * is not newer than `knownRevision`. Windows use it to catch up with saves
+   * whose broadcast hasn't reached them yet.
+   */
+  findValueIfNewer: {
+    internal: true,
+    run: async (store, [_id, knownRevision], { settingRevision }) => {
+      check(typeof _id === 'string' && typeof knownRevision === 'number', 'invalid setting revision request')
+      // Read the revision first, so a save that finishes during the read is caught up with by the next request.
+      const revision = settingRevision(_id)
+      if (revision <= knownRevision) return null
+      return { revision, value: (await store._findOne(_id))?.value }
+    },
+  },
   delete: {
     run: async (store, [_id], { canRendererWriteSetting, onSettingDeleted }) => {
       // Deleting resets a setting to its default, which the guard treats like an empty value
@@ -325,12 +340,16 @@ export const subscriptionCache = defineDatastoreApi('subscriptionCache', {
       const applied = await store.updateFeeds(updates, replacement => replacements.push(replacement))
       recordSubscriptionFeedTitles(updates.filter((_, index) => applied[index]))
       observeSubscriptionFeedReplacements(replacements)
-      return applied
+      return { applied, replacements }
     },
-    broadcast: ([updates], applied) => {
+    // The other windows store the entries as the datastore did, which keeps
+    // older uploads they may not have, see `keepOlderSubscriptionUploads`.
+    broadcast: ([updates], { applied, replacements }) => {
       const saved = updates.filter((_, index) => applied[index])
+        .map((update, index) => ({ ...update, entries: replacements[index].stored, stored: true }))
       return saved.length > 0 ? { event: 'updateFeeds', data: saved } : null
     },
+    reply: ({ applied }) => applied,
   },
 }, {
   markEntriesAsSeen: (commit, data) => commit('markSubscriptionEntriesAsSeenInCache', [data]),

@@ -387,6 +387,8 @@ Subscriptions:
     Follow Settings: "Nastavitve sledenja"
     Play Live Streams Automatically: Samodejno predvajaj prenose v živo
     Play Live Streams Automatically Description: "Predvaja jih brez zvoka v zavihku v ozadju, dokler OpenTubeX deluje, tudi iz sistemske vrstice, da vaš račun Twitch ohrani niz ogledov."
+    Live Notifications On: "Prejeli boste obvestilo, ko bo {channel} začel prenos v živo"
+    Live Notifications Disabled In Settings: "Obvestila za {channel} so vklopljena, vendar so obvestila o prenosih v živo v vaših nastavitvah izklopljena"
 Trending:
   Music: Glasba
   Trending Tabs: Zavihki priljubljene vsebine
@@ -412,8 +414,8 @@ User Playlists:
   This playlist is private or does not exist.: "Ta seznam predvajanja je zaseben ali ne obstaja."
   Pin to Navigation: "Pripni v navigacijo"
   Unpin from Navigation: "Odpni iz navigacije"
-  Pin to Top: "Pripni na vrh"
-  Unpin from Top: "Odpni z vrha"
+  Pin to Top of Playlists: "Pripni na vrh seznamov predvajanja"
+  Unpin from Top of Playlists: "Odpni z vrha seznamov predvajanja"
   Pinned to Top: "Pripeto na vrh"
   Synced with YouTube: "Sinhronizirano s storitvijo YouTube"
   Reorder Hint: Povlecite ali uporabite smerne tipke za spreminjanje vrstnega reda
@@ -682,6 +684,19 @@ Settings:
     Mobile Hint: "Povlecite mini predvajalnik navzgor, da se vrnete na videoposnetek, ali vstran, da predvajate naslednji ali prejšnji videoposnetek."
     Desktop Mini Player: "Mini predvajalnik na računalniku"
     Mobile Mini Player: "Mini predvajalnik na mobilnih napravah"
+  Media Notification:
+    Title: "Obvestilo predstavnosti"
+    Customize: "Prilagodi obvestilo predstavnosti"
+    Add Button: "Dodaj gumb"
+    Empty: "Ni izbranih dodatnih gumbov"
+    Hint: "Android prikaže prve gumbe, ki se prilegajo poleg gumbov Nazaj, Predvajaj in Naprej. Ko videoposnetek nima prejšnjega ali naslednjega videoposnetka, njihova mesta zasedejo prvi gumbi. Gumbi se prikažejo samo pri videoposnetkih, za katere veljajo."
+    Playlist: "Seznam predvajanja"
+    Single Video: "Posamezen videoposnetek"
+    Rewind: "Previj nazaj"
+    Fast Forward: "Previj naprej"
+    Previous Chapter: "Prejšnje poglavje"
+    Next Chapter: "Naslednje poglavje"
+    Add Marker: "Dodaj zaznamek"
   Quick Settings:
     Quick Settings: Hitre nastavitve
     Customize Quick Settings: Prilagodi hitre nastavitve
@@ -738,6 +753,9 @@ Settings:
   Return to Settings Menu: Nazaj v meni z nastavitvami
   Restart Required: 'Potreben je ponovni zagon'
   General Settings:
+    Vim Navigation:
+      Label: 'Navigacija v slogu Vim'
+      Description: 'Privzeto J in K pomikata stran, F pa prikaže namige, ki odprejo povezavo, ko jih vtipkate, kot v razširitvi Vimium. Predvajalnik v fokusu ohrani svoje bližnjice.'
     Open Profile List First:
       Label: Najprej odpri seznam profilov
       Description: Za odpiranje hitrih nastavitev z desno tipko miške kliknite ikono profila ali jo pridržite.
@@ -989,6 +1007,7 @@ Settings:
     TV Screen Margin: "Rob zaslona"
     Toggle Playback With Tab Icon: Predvajaj in začasno ustavi z ikono zavihka
     Switch Tabs on Mouse Release: "Preklapljaj zavihke ob sprostitvi miškinega gumba"
+    Switch Tabs With Mouse Wheel: "Preklapljaj zavihke s kolescem miške"
     Show New Tab Button Next to Tabs: Prikaži gumb za nov zavihek ob zavihkih
     Theme and Colors: "Tema in barve"
     Font Size: Velikost pisave
@@ -1261,6 +1280,7 @@ Settings:
       Dim Only: "Samo zatemni"
     Click Scrollbar Track to Scroll: "Drsenje s klikom na drsnik"
   Player Settings:
+    Autoplay Videos Opened in Background: "Zaženi videoposnetke v zavihkih v ozadju, ko preklopite nanje"
     Expanded Ambient Mode: "Razširjeni ambientalni način"
     Ambient Mode Strength: "Moč ambientalnega načina"
     Navigation Keys Follow Focus: "Navigacijske tipke sledijo fokusu"
@@ -1317,6 +1337,7 @@ Settings:
     Continue Playback When Screen Is Locked: 'Nadaljuj predvajanje, ko je zaslon zaklenjen'
     Switch to Audio in Background: 'Preklopi na zvočne formate v ozadju'
     Ignore Headphone Controls: 'Prezri kontrolnike slušalk'
+    Pause When Headphones Disconnect: 'Začasno ustavi, ko se slušalke odklopijo'
     Music Visualizer: Glasbeni vizualizator
     Automatically Open Chapters: Samodejno odpri poglavja
     Caption Appearance:
@@ -1437,6 +1458,7 @@ Settings:
     Rotate Wide Videos to Landscape in Fullscreen: 'Zavrti široke videoposnetke ležeče v celozaslonskem načinu'
     Swipe Up or Down to Enter or Exit Fullscreen: 'Podrsajte navzgor ali navzdol za vstop v celozaslonski način ali izhod iz njega'
     Upcoming Videos to Preload: "Število videov za prednalaganje"
+    Upcoming RSS Episodes to Preload: "Število epizod RSS za prednalaganje"
     Concurrent Preloads: "Sočasno prednalaganje"
     Ignore System Rotation Lock for Fullscreen: Prezri sistemski zaklep vrtenja za celoten zaslon
     Keep Status Bar Hidden in Fullscreen: "Ohrani vrstico stanja skrito v celozaslonskem načinu"
@@ -1458,6 +1480,7 @@ Settings:
       Video and Audio: "Video in zvok"
     Enable FCast: "Omogoči FCast"
     Ask Before Preloading Large Playlists: "Vprašaj pred prednalaganjem velikih seznamov predvajanja"
+    Pause Preloading on Metered Networks: "Začasno ustavi prednalaganje v omrežjih z omejitvijo prenosa"
     Timestamp Notes:
       Enable: "Omogoči opombe s časovnimi oznakami"
       Show Notes: 'Pokaži opombe'
@@ -1489,6 +1512,7 @@ Settings:
       DLNA Description: Pametni televizorji in predvajalniki v vašem omrežju
       Cast To: Predvajaj v
       Hide Video Description: Počrni videoposnetek, medtem ko se še naprej predvaja
+      Rotate Screen Description: Preklaplja celozaslonski način med pokončno in ležečo usmerjenostjo, tudi ko je sukanje zaklenjeno
     Auto Select Dubs: Predvajaj sinhronizirane videoposnetke v jezikih, ki jih ne razumete
     Data Saver:
       Data Saver: "Varčevanje s podatki"
@@ -2167,6 +2191,7 @@ Settings:
     Confirm New Password: "Potrdi novo geslo"
     Save New Password: "Shrani novo geslo"
     Account Management Failed: "Podrobnosti računa za sinhronizacijo ni bilo mogoče naložiti."
+    Account Changed Elsewhere: "Račun za sinhronizacijo se je spremenil v drugem oknu. Preverite ga in poskusite znova."
     All Password Fields Required: "Izpolnite vsa polja za geslo."
     New Password Too Short: "Novo geslo mora imeti najmanj 8 znakov."
     New Passwords Do Not Match: "Novi gesli se ne ujemata."
@@ -3127,6 +3152,7 @@ Video:
       Note: Opomba
     Hide Video: Skrij videoposnetek
     Rotate to Landscape: 'Zasukaj v ležeči položaj'
+    Rotate Screen: Zasukaj zaslon
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'Preostali čas oglasa pred videoposnetkom: {remindingTimeSeconds}s'
     'Remaining SABR backoff time: {remindingTimeSeconds}s': 'Preostali čas zakasnitve SABR: {remindingTimeSeconds}s'
@@ -3552,6 +3578,7 @@ Tooltips:
     Continue Playback When Screen Is Locked: 'Nadaljuje predvajanje zvoka v ozadju in omogoča predstavnostne kontrolnike Android. Izklopite, da se predvajanje začasno ustavi, ko aplikacija ni več vidna.'
     Switch to Audio in Background: 'Predvaja zvočne formate, ko aplikacija teče v ozadju ali je zaslon izklopljen, kar varčuje s podatki in baterijo. Slika v sliki ohrani videoposnetek. Videoposnetek se vrne, ko znova odprete aplikacijo. Zahteva nadaljevanje predvajanja pri zaklenjenem zaslonu.'
     Ignore Headphone Controls: 'Prezre ukaze za predvajanje, premor in preskok iz naprav Bluetooth, žičnih slušalk in predstavnostnih tipk na tipkovnicah, da nenamerni dotiki slušalk ne prekinejo predvajanja. Kontrolniki v aplikaciji in v obvestilu o predstavnosti še naprej delujejo.'
+    Pause When Headphones Disconnect: 'Začasno ustavi predvajanje, ko se naprava Bluetooth ali žične slušalke, ki predvajajo zvok, odklopijo, namesto da bi se predvajanje nadaljevalo prek zvočnika.'
     Auto-select Translated Captions: Ko je možnost omogočena in videoposnetek nima ustrezne izvirne sledi, ima ob vklopu podnapisov prednost samodejno prevedena sled v prednostnem jeziku podnapisov. Prevedene sledi so v vsakem primeru na voljo v meniju podnapisov.
     Proxy Videos Through Invidious: Za posredovanje videoposnetkov se poveže z Invidiousom namesto neposredno z YouTubom.
     Default Media Format: Nastavite oblike zapisa za predvajanje videoposnetkov. Oblike DASH omogočajo višjo kakovost. Starejše oblike so omejene na največ 360p, vendar porabijo manj pasovne širine. Zvočne oblike vsebujejo le zvočni pretok.
@@ -3573,10 +3600,12 @@ Tooltips:
       Lahko tudi povzročijo, da možnost »Samodejno« podceni hitrost povezave in izbere nižjo kakovost.
       Pretoki, omejeni na eno zahtevo naenkrat, to nastavitev prezrejo.
     Upcoming Videos to Preload: "Pridobi in predpomni naslove tokov yt-dlp za največ toliko videov, ki se lahko predvajajo naslednji. Čakalna vrsta za ogled ima prednost pred seznami predvajanja in priporočili."
-    Concurrent Preloads: "Največje število procesov yt-dlp, ki se uporabljajo za sočasno prednalaganje videov. Višje vrednosti porabijo več procesorske moči, pomnilnika in omrežne pasovne širine."
+    Upcoming RSS Episodes to Preload: "Pridobi in predpomni naslove tokov yt-dlp za največ toliko epizod RSS, ki se lahko predvajajo naslednje iz čakalne vrste za ogled ali seznama predvajanja, da se začnejo hitreje. Ponudniki gostovanja podkastov lahko vsako prednaloženo epizodo štejejo kot prenos."
+    Concurrent Preloads: "Največje število procesov yt-dlp, ki se uporabljajo za sočasno prednalaganje videov in epizod RSS. Višje vrednosti porabijo več procesorske moči, pomnilnika in omrežne pasovne širine."
     Ignore System Rotation Lock for Fullscreen: Fizično obrnite napravo za vstop in izstop iz celotnega zaslona, tudi ko je samodejno vrtenje v Androidu izklopljeno.
     Keep Status Bar Hidden in Fullscreen: "Pokaži vrstico stanja samo, ko podrsate z roba zaslona, in jo čez trenutek znova skrij. Dotik predvajalnika je ne prikaže več."
     Ask Before Preloading Large Playlists: "Pred prednalaganjem vseh videoposnetkov s seznama predvajanja z več kot {count} videoposnetki zahteva potrditev."
+    Pause Preloading on Metered Networks: "Ustavi prednalaganje prihajajočih videov in epizod RSS, medtem ko uporabljate mobilne podatke ali drugo omrežje z omejitvijo prenosa, in nadaljuje, ko omrežje nima več omejitve prenosa."
     Enable Timestamp Notes: 'V predvajalnik doda gumb, ki zaustavi videoposnetek in odpre opombo s povezavo do trenutnega trenutka, ter gumb Dodaj zaznamek, ki shrani trenutek brez zaustavitve, da lahko opombo dodate pozneje. Oba imata tudi bližnjice na tipkovnici. Stran Opombe zbira vaše opombe po videoposnetkih, kjer jih lahko urejate, kopirate kot Markdown, shranite v datoteko ali na računalniku dodate v Obsidian.'
     Double-Tap the Sides to Skip: "Dvakrat se dotaknite desne strani videoposnetka za previjanje naprej ali leve strani za previjanje nazaj, za interval hitrega previjanja naprej/nazaj. Vsak nadaljnji dotik na isti strani previje znova."
     Double-Tap With Two Fingers to Skip Chapters: "Z dvema prstoma se dvakrat dotaknite desne strani videoposnetka, da skočite na naslednje poglavje, ali leve strani, da se vrnete na začetek trenutnega poglavja. V prvih 3 sekundah poglavja vas leva stran namesto tega premakne na prejšnje poglavje, zato se s ponavljanjem pomikate nazaj po poglavjih."
@@ -3630,7 +3659,7 @@ Tooltips:
     Show Watch Dates: Pod ogledanimi videoposnetki na seznamih videoposnetkov prikaže, kdaj ste si jih nazadnje ogledali.
     Minimum Views in Search Results: "Iz rezultatov iskanja skrije videoposnetke z manj ogledi. Prenosi v živo, prihajajoče premiere in videoposnetki brez števila ogledov ostanejo vidni."
     Hide Subscribed in Up Next: Skrije videoposnetke s kanalov, na katere ste naročeni, iz razdelka Naslednje na sporedu na strani za ogled, vključno s priporočili na končnem zaslonu in v celozaslonskem načinu. Samodejno predvajanje jih prav tako preskoči.
-    Hide Videos: Videoposnetki, ki jih skrijete prek njihovega menija, se ne prikazujejo v rezultatih iskanja, priljubljenih, najbolj popularnih in priporočilih. Zgodovina, vaši seznami predvajanja in strani kanalov jih še vedno prikazujejo.
+    Hidden Videos: Videoposnetki, ki jih skrijete prek njihovega menija, se ne prikazujejo v rezultatih iskanja, priljubljenih, najbolj popularnih, priporočilih in naročninah. Zgodovina, vaši seznami predvajanja in strani kanalov jih še vedno prikazujejo.
     Hide Playlist Actions: V celotni aplikaciji skrije Dodaj na seznam predvajanja, hitri zaznamek in njune bližnjice ter shranjevanje in kopiranje seznamov predvajanja. Prilagodi krmarjenje prikaže ali skrije stran s seznami predvajanja.
     Hide Sharing Actions: Skrije gumbe Deli na strani za ogled, v predvajalniku ter na kanalih, seznamih predvajanja in objavah.
     Hide Recommendation Details: Skrije, zakaj YouTube priporoča videoposnetke na domači strani, in gumbe za povratne informacije o njih.
@@ -3664,6 +3693,7 @@ Tooltips:
     TV Screen Margin: "Drži vmesnik stran od robov zaslona, ki jih mnogi televizorji odrežejo. Izklopite, če vaš televizor prikazuje celotno sliko."
     Toggle Playback With Tab Icon: Klik ikone zavihka s predvajanim ali začasno ustavljenim videoposnetkom ga začasno ustavi ali nadaljuje, ne da bi preklopili na ta zavihek.
     Switch Tabs on Mouse Release: "Klik na zavihek preklopi nanj, ko sprostite miškin gumb, in ne, ko ga pritisnete, zato vlečenje zavihka za premikanje ne preklopi nanj."
+    Switch Tabs With Mouse Wheel: "Vrtenje kolesca miške nad vrstico z zavihki preklopi na prejšnji ali naslednji zavihek. Držite {modifier}, če želite namesto tega drseti po zavihkih."
     Only Show Important Notifications: Skrije obvestila v aplikaciji, ki le potrdijo dejanje ali sporočijo stanje, vključno s tistimi, ki ponujajo Razveljavi. Napake, opozorila, opomniki, ki ste jih nastavili, in obvestila, ki zahtevajo odločitev, na primer pozivi k posodobitvi, se še vedno prikažejo. Napredek opravil v ozadju, na primer osveževanja naročnin, je namesto v obvestilu prikazan v splošni vrstici napredka. Sistemska obvestila niso prizadeta.
     Visible Search Suggestions: "Določa, koliko vnosov zgodovine iskanja in predlogov prikaže iskalna vrstica, preden se njen seznam začne pomikati. Seznam nikoli ne sega čez spodnji rob okna."
     Tab Width: Vsi zavihki v vodoravni vrstici imajo enako širino. Samodejno prilagodi širino vsakega zavihka njegovemu naslovu.
@@ -3757,6 +3787,7 @@ KeyboardShortcutPrompt:
       Tabs: "Aplikacija: Zavihki"
       Search and Page: "Aplikacija: Iskanje in stran"
       Window and View: "Aplikacija: Okno in pogled"
+      Vim Navigation: 'Aplikacija: Navigacija v slogu Vim'
   Show Keyboard Shortcuts: Prikaži bližnjice na tipkovnici
   History Backward: Pojdi eno stran nazaj
   History Forward: Pojdi eno stran naprej
@@ -3820,6 +3851,15 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Ustvari nov zavihek brez beleženja zgodovine
   Shortcuts Label: Bližnjice
   Refresh Subscriptions: Osveži vir naročnin
+  Sequence Hint: 'Te bližnjice so lahko tudi dve tipki, pritisnjeni ena za drugo, na primer G G. Predvajalnik v fokusu ohrani svoje bližnjice.'
+  Scroll Down: 'Pomakni se navzdol'
+  Scroll Up: 'Pomakni se navzgor'
+  Scroll Half Page Down: 'Pomakni se za pol strani navzdol'
+  Scroll Half Page Up: 'Pomakni se za pol strani navzgor'
+  Scroll to Top: 'Pomakni se na vrh'
+  Scroll to Bottom: 'Pomakni se na dno'
+  Open Link: 'Prikaži namige za odpiranje povezave ali pritisk gumba'
+  Open Link in New Tab: 'Prikaži namige za odpiranje povezave v novem zavihku'
 CommandPalette:
   Title: Paleta ukazov
   Open: Odpri paleto ukazov
@@ -4594,5 +4634,5 @@ Date Picker:
 Restart Confirmation:
   Title: 'Želite znova zagnati OpenTubeX?'
   Message: 'Prenosi, ki še potekajo: {count}. Želite vseeno znova zagnati OpenTubeX? | Prenosi, ki še potekajo: {count}. Želite vseeno znova zagnati OpenTubeX? | Prenosi, ki še potekajo: {count}. Želite vseeno znova zagnati OpenTubeX? | Prenosi, ki še potekajo: {count}. Želite vseeno znova zagnati OpenTubeX?'
-Video Hidden: Videoposnetek je skrit iz iskanja in priporočil
-Video Unhidden: Videoposnetek je znova prikazan v iskanju in priporočilih
+Video Hidden From Lists: Videoposnetek je skrit iz iskanja, priporočil in naročnin
+Video Shown In Lists Again: Videoposnetek je znova prikazan v iskanju, priporočilih in naročninah

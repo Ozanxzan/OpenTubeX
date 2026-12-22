@@ -944,7 +944,7 @@ export default {
   twitchAdFreeLivePlaylist: (login, allowAds, accessToken) => ipcRenderer.invoke(IpcChannels.TWITCH_AD_FREE_LIVE_PLAYLIST, login, allowAds, accessToken),
   /**
    * Which followed Twitch channels the main process checks for live streams.
-   * @param {{ enabled: boolean, channels: { id: string, login: string, name: string }[], title: string }} configuration
+   * @param {{ enabled: boolean, channels: { id: string, login: string, name: string, notify?: true, autoplay?: true }[], title: string }} configuration
    */
   configureTwitchLiveNotifications: configuration => ipcRenderer.invoke(IpcChannels.TWITCH_LIVE_CONFIGURE, configuration),
   /**
@@ -961,7 +961,8 @@ export default {
    */
   passRumbleChallenge: url => ipcRenderer.invoke(IpcChannels.RUMBLE_PASS_CHALLENGE, url),
   /**
-   * @param {(live: import('../twitchFollows').TwitchFeedItem[]) => void} handler
+   * @param {(update: { live: import('../twitchFollows').TwitchFeedItem[], channelIds: string[] }) => void} handler
+   * gets the live streams of the channels it checked
    * @returns {() => void} removes the listener
    */
   onTwitchLiveUpdated: handler => subscribe(IpcChannels.TWITCH_LIVE_UPDATED, handler),
@@ -1109,6 +1110,18 @@ export default {
       return Promise.resolve(null)
     }
     return requestDatastore(IpcChannels.DB_SETTINGS, action, data, options)
+  },
+
+  /**
+   * A setting's saved value if it is newer than the one this window has,
+   * whose broadcast may not have arrived yet.
+   * @param {string} id
+   * @returns {Promise<{ value: unknown } | null>}
+   */
+  findNewerSetting: async (id) => {
+    const saved = await requestDatastore(IpcChannels.DB_SETTINGS, 'findValueIfNewer', [id, settingRevisions.get(id) ?? 0])
+    // The broadcast of a newer save may have arrived meanwhile.
+    return saved !== null && recordSettingRevision(id, saved.revision) ? { value: saved.value } : null
   },
 
   // Each takes the action, the data, and the `DatastoreRequestOptions`.

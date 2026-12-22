@@ -55,7 +55,7 @@ endorsed by, maintained by, or supported by the FreeTube project.
 <p align="center">
   <a href="https://opentubex.org/"><img src="https://opentubex-badges.withered-flower-f0f2.workers.dev/website.svg" alt="Website"></a>
   <a href="https://opentubex.org/privacy/"><img src="https://opentubex-badges.withered-flower-f0f2.workers.dev/privacy.svg" alt="Privacy"></a>
-  <a href="https://github.com/OpenTubeX/OpenTubeX/discussions"><img src="https://opentubex-badges.withered-flower-f0f2.workers.dev/discussions.svg" alt="Discussions"></a>
+  <a href="https://github.com/OpenTubeX/OpenTubeX/discussions?discussions_q="><img src="https://opentubex-badges.withered-flower-f0f2.workers.dev/discussions.svg" alt="Discussions"></a>
 </p>
 
 <hr>
@@ -237,18 +237,20 @@ Pull requests are welcome. Read the [contribution guidelines](https://github.com
 
 <a id="localization"></a>
 ## 🌍 Localization
-<a href="https://translate.opentubex.org">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://opentubex-badges.withered-flower-f0f2.workers.dev/translation-status.svg" />
-    <img alt="OpenTubeX translation status on Crowdin" src="https://opentubex-badges.withered-flower-f0f2.workers.dev/translation-status-light.svg" width="740" />
-  </picture>
-</a>
+<p align="center">
+  <a href="https://translate.opentubex.org">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://opentubex-badges.withered-flower-f0f2.workers.dev/translation-status.svg" />
+      <img alt="OpenTubeX translation status on Crowdin" src="https://opentubex-badges.withered-flower-f0f2.workers.dev/translation-status-light.svg" width="740" />
+    </picture>
+  </a>
+</p>
 
 You can help translate OpenTubeX on [Crowdin](https://translate.opentubex.org). Strings without a human translation are filled in with AI translations, and human translations always take precedence over them. The comment in the Flatpak desktop entry is translated in the [Flatpak repository](https://github.com/OpenTubeX/flatpak/blob/main/org.opentubex.OpenTubeX.desktop).
 
 <a id="contact"></a>
 ## 💬 Contact
-Ask questions in [Discussions](https://github.com/OpenTubeX/OpenTubeX/discussions), on our [Fluxer](https://fluxer.opentubex.org) server or in our [Matrix](https://matrix.opentubex.org) space (`#opentubex:matrix.org`).
+Ask questions in [Discussions](https://github.com/OpenTubeX/OpenTubeX/discussions?discussions_q=), on our [Fluxer](https://fluxer.opentubex.org) server or in our [Matrix](https://matrix.opentubex.org) space (`#opentubex:matrix.org`).
 
 <a id="ai-assisted-development"></a>
 ## 🤖 AI-assisted development

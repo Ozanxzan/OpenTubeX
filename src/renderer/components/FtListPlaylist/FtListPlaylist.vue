@@ -70,7 +70,7 @@
           <FtIcon
             v-if="isPinnedToTop"
             class="pinnedIcon"
-            :icon="['fas', 'thumbtack']"
+            :icon="['fas', 'arrow-up-to-line']"
             role="img"
             :aria-label="t('User Playlists.Pinned to Top')"
             :title="t('User Playlists.Pinned to Top')"
@@ -180,6 +180,7 @@ import { isExternalMediaHistoryId } from '../../helpers/externalMediaHistory'
 import { openButtonMenu } from '../../helpers/buttonMenu'
 import { getGroupIconProp } from '../../helpers/groups'
 import { playlistGroupKey } from '../../helpers/playlist-groups'
+import { keepsBrowserContextMenu } from '../../helpers/browserContextMenu'
 import thumbnailPlaceholder from '../../assets/img/thumbnail_placeholder.svg'
 
 const props = defineProps({
@@ -212,6 +213,14 @@ function togglePinnedToTop() {
   const id = playlistMetadata.value.playlistId
   const pin = !isPinnedToTop.value
   store.dispatch('updateUserPlaylistsPinnedIds', pinnedIds => [...pinnedIds.filter(pinnedId => pinnedId !== id), ...pin ? [id] : []])
+}
+// User playlists and saved ones can show in the navigation.
+const canPinToNavigation = computed(() => isUserPlaylist.value || isPlaylistBookmark.value)
+const isPinnedToNavigation = computed(() => canPinToNavigation.value && store.getters.getPinnedPlaylistIds.includes(playlistMetadata.value.playlistId))
+function togglePinnedToNavigation() {
+  const id = playlistMetadata.value.playlistId
+  const pin = !isPinnedToNavigation.value
+  store.dispatch('updatePinnedPlaylistIds', pinnedIds => [...pinnedIds.filter(pinnedId => pinnedId !== id), ...pin ? [id] : []])
 }
 // The Playlists page lets its cards add playlists to groups, and opens its group editor for new ones.
 const openPlaylistGroupEditor = inject('openPlaylistGroupEditor', null)
@@ -295,10 +304,17 @@ const playlistMenuItems = computed(() => {
       locale
     }))
   }
+  if (canPinToNavigation.value) {
+    items.push({
+      label: isPinnedToNavigation.value ? t('User Playlists.Unpin from Navigation') : t('User Playlists.Pin to Navigation'),
+      icon: ['fas', isPinnedToNavigation.value ? 'thumbtack-slash' : 'thumbtack'],
+      run: togglePinnedToNavigation,
+    })
+  }
   if (canPinPlaylistsToTop) {
     items.push({
-      label: isPinnedToTop.value ? t('User Playlists.Unpin from Top') : t('User Playlists.Pin to Top'),
-      icon: ['fas', isPinnedToTop.value ? 'thumbtack-slash' : 'thumbtack'],
+      label: isPinnedToTop.value ? t('User Playlists.Unpin from Top of Playlists') : t('User Playlists.Pin to Top of Playlists'),
+      icon: ['fas', 'arrow-up-to-line'],
       run: togglePinnedToTop,
     })
   }
@@ -338,10 +354,7 @@ function openPlaylistOptionsMenu() {
 }
 function openPlaylistContextMenu(event) {
   if (event.target.closest('a.channelName, [role="dialog"], [role="menu"], .iconDropdown')) return
-  if (event.pointerType !== 'touch' && !process.env.IS_ELECTRON) {
-    const selection = window.getSelection()
-    if (event.target.closest('img, video') || (selection && !selection.isCollapsed && selection.containsNode(event.target, true))) return
-  }
+  if (event.pointerType !== 'touch' && keepsBrowserContextMenu(event)) return
   event.preventDefault()
   event.stopPropagation()
   cancelMenuHold()

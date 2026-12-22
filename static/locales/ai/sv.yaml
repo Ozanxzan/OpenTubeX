@@ -352,6 +352,8 @@ Subscriptions:
     Follow Settings: "Inställningar för följning"
     Play Live Streams Automatically: Spela upp livesändningar automatiskt
     Play Live Streams Automatically Description: "Spelar upp dem ljudlöst i en bakgrundsflik medan OpenTubeX körs, även från systemfältet, så att ditt Twitch-konto behåller sina tittarsviter."
+    Live Notifications On: "Du får en avisering när {channel} börjar sända live"
+    Live Notifications Disabled In Settings: "Aviseringar för {channel} är på, men liveaviseringar är avstängda i dina inställningar"
 Trending:
   Music: Musik
   Load Error: Trendande innehåll kunde inte läsas in.
@@ -373,8 +375,8 @@ User Playlists:
   Edit: "Redigera"
   Pin to Navigation: "Fäst i navigeringen"
   Unpin from Navigation: "Lossa från navigeringen"
-  Pin to Top: "Fäst överst"
-  Unpin from Top: "Lossa från toppen"
+  Pin to Top of Playlists: "Fäst överst i spellistor"
+  Unpin from Top of Playlists: "Lossa från toppen av spellistor"
   Pinned to Top: "Fäst överst"
   Synced with YouTube: "Synkroniserad med YouTube"
   Delete YouTube Playlist Confirmation: "Vill du ta bort den här spellistan här och på YouTube? Detta kan inte ångras."
@@ -567,6 +569,19 @@ Settings:
     Mobile Hint: "Svep minispelaren uppåt för att återgå till videon, eller åt sidan för att spela upp nästa eller föregående video."
     Desktop Mini Player: "Minispelare på dator"
     Mobile Mini Player: "Minispelare på mobil"
+  Media Notification:
+    Title: "Medieavisering"
+    Customize: "Anpassa medieaviseringen"
+    Add Button: "Lägg till knapp"
+    Empty: "Inga extra knappar valda"
+    Hint: "Android visar de första knapparna som får plats bredvid Föregående, Spela upp och Nästa. När en video inte har någon föregående eller nästa video tar de första knapparna deras plats. Knappar visas bara på videor som de gäller för."
+    Playlist: "Spellista"
+    Single Video: "Enskild video"
+    Rewind: "Spola tillbaka"
+    Fast Forward: "Spola framåt"
+    Previous Chapter: "Föregående kapitel"
+    Next Chapter: "Nästa kapitel"
+    Add Marker: "Lägg till markör"
   Quick Settings:
     Quick Settings: Snabbinställningar
     Customize Quick Settings: Anpassa snabbinställningar
@@ -621,6 +636,9 @@ Settings:
       Disk: diskutrymme
     Label: Prestanda
   General Settings:
+    Vim Navigation:
+      Label: 'Navigering i Vim-stil'
+      Description: 'Som standard rullar J och K, och F visar etiketter som öppnar en länk när du skriver dem, som i Vimium. En spelare i fokus behåller sina egna kortkommandon.'
     Open Profile List First:
       Label: Öppna profillistan först
       Description: Högerklicka på profilikonen eller håll den intryckt för att öppna snabbinställningarna.
@@ -867,6 +885,7 @@ Settings:
     TV Screen Margin: "Skärmmarginal"
     Toggle Playback With Tab Icon: Spela upp och pausa med flikikonen
     Switch Tabs on Mouse Release: "Byt flik när musknappen släpps"
+    Switch Tabs With Mouse Wheel: "Byt flik med mushjulet"
     Show New Tab Button Next to Tabs: Visa knappen för ny flik bredvid flikarna
     Theme and Colors: "Tema och färger"
     Font Size: Teckenstorlek
@@ -1075,6 +1094,7 @@ Settings:
       Dim Only: "Tona endast ned"
     Click Scrollbar Track to Scroll: "Rulla genom att klicka på rullningslisten"
   Player Settings:
+    Autoplay Videos Opened in Background: "Starta videor i bakgrundsflikar när du byter till dem"
     Expanded Ambient Mode: "Utökad stämningsbelysning"
     Ambient Mode Strength: "Stämningsbelysningens styrka"
     Navigation Keys Follow Focus: "Navigeringstangenter följer fokus"
@@ -1129,6 +1149,7 @@ Settings:
     Continue Playback When Screen Is Locked: 'Fortsätt uppspelningen när skärmen är låst'
     Switch to Audio in Background: 'Byt till ljudformat i bakgrunden'
     Ignore Headphone Controls: 'Ignorera hörlurskontroller'
+    Pause When Headphones Disconnect: 'Pausa när hörlurar kopplas från'
     Music Visualizer: Musikvisualisering
     Automatically Open Chapters: Öppna kapitel automatiskt
     Caption Appearance:
@@ -1227,6 +1248,7 @@ Settings:
     Rotate Wide Videos to Landscape in Fullscreen: 'Rotera breda videor till liggande läge i helskärm'
     Swipe Up or Down to Enter or Exit Fullscreen: 'Svep uppåt eller nedåt för att öppna eller lämna helskärm'
     Upcoming Videos to Preload: "Antal videor att förinläsa"
+    Upcoming RSS Episodes to Preload: "Antal RSS-avsnitt att förinläsa"
     Concurrent Preloads: "Samtidiga förinläsningar"
     Ignore System Rotation Lock for Fullscreen: Ignorera systemets rotationslås för helskärm
     Keep Status Bar Hidden in Fullscreen: "Håll statusfältet dolt i helskärm"
@@ -1251,6 +1273,7 @@ Settings:
       Legacy Formats: "Äldre format"
       Modern Formats: "Moderna format"
     Ask Before Preloading Large Playlists: "Fråga innan stora spellistor förinläses"
+    Pause Preloading on Metered Networks: "Pausa förinläsning på begränsade nätverk"
     Timestamp Notes:
       Enable: "Aktivera tidsstämpelanteckningar"
       Show Notes: 'Visa anteckningar'
@@ -1282,6 +1305,7 @@ Settings:
       DLNA Description: Smart-tv:ar och mediaspelare i ditt nätverk
       Cast To: Casta till
       Hide Video Description: Gör videon svart medan den fortsätter spelas upp
+      Rotate Screen Description: Växlar helskärm mellan stående och liggande, även när rotationen är låst
     Auto Select Dubs: Spela upp videor på språk du inte kan läsa med dubbning
     Data Saver:
       Data Saver: "Datasparläge"
@@ -1887,6 +1911,7 @@ Settings:
     Confirm New Password: "Bekräfta nytt lösenord"
     Save New Password: "Spara nytt lösenord"
     Account Management Failed: "Det gick inte att läsa in uppgifter om synkroniseringskontot."
+    Account Changed Elsewhere: "Synkroniseringskontot ändrades i ett annat fönster. Kontrollera det och försök igen."
     All Password Fields Required: "Fyll i alla lösenordsfält."
     New Password Too Short: "Det nya lösenordet måste innehålla minst 8 tecken."
     New Passwords Do Not Match: "De nya lösenorden stämmer inte överens."
@@ -2664,6 +2689,7 @@ Video:
       Note: Anteckning
     Hide Video: Dölj video
     Rotate to Landscape: 'Rotera till liggande'
+    Rotate Screen: Rotera skärmen
   External Media:
     Open Local Network Link: "Öppna {url}? Länken pekar på den här datorn eller ditt lokala nätverk."
     Dislikes: "Ogillamarkering | Ogillamarkeringar"
@@ -3052,6 +3078,7 @@ Tooltips:
     Continue Playback When Screen Is Locked: 'Fortsätter spela upp ljud i bakgrunden och tillhandahåller Android-mediekontroller. Stäng av detta för att pausa när appen inte längre är synlig.'
     Switch to Audio in Background: 'Spelar upp ljudformat medan appen körs i bakgrunden eller skärmen är avstängd, vilket sparar data och batteri. Bild-i-bild behåller videon. Videon kommer tillbaka när du öppnar appen igen. Kräver att uppspelningen fortsätter när skärmen är låst.'
     Ignore Headphone Controls: 'Ignorerar uppspelnings-, paus- och hoppkommandon från Bluetooth-enheter, trådbundna hörlurar och medietangenter på tangentbord, så att oavsiktliga tryck på hörsnäckor inte avbryter uppspelningen. Kontrollerna i appen och i medieaviseringen fungerar fortfarande.'
+    Pause When Headphones Disconnect: 'Pausar uppspelningen när Bluetooth-enheten eller de trådbundna hörlurarna som spelar upp ljudet kopplas från, i stället för att fortsätta i högtalaren.'
     Auto-select Translated Captions: När funktionen är aktiverad föredras ett automatiskt översatt spår på det föredragna undertextspråket när du slår på undertexter, om videon saknar ett matchande originalspår. Översatta spår finns alltid kvar i undertextmenyn.
     Use Quick Playback Speed Bar: Visar ett snabbfält för uppspelningshastighet bland spelarkontrollerna till höger. Om manuell lagring av uppspelningshastighet per kanal är aktiverad innehåller fältet även knappen som sparar hastigheten för den aktuella kanalen.
     Multiply Seek Interval by Playback Rate: När funktionen är aktiverad multipliceras hoppintervallen med den aktuella uppspelningshastigheten, så att ett hopp framåt eller bakåt täcker mer av videon vid högre hastigheter. När den är inaktiverad är de desamma vid alla hastigheter.
@@ -3070,10 +3097,12 @@ Tooltips:
       De kan även göra att Auto underskattar anslutningshastigheten och väljer en lägre kvalitet.
       Strömmar som är begränsade till en begäran åt gången ignorerar inställningen.
     Upcoming Videos to Preload: "Hämtar och mellanlagrar yt-dlp-strömadresser för upp till så många videor som kan spelas upp härnäst. Visningskön prioriteras före spellistor och rekommendationer."
-    Concurrent Preloads: "Det högsta antalet yt-dlp-processer som används för att förinläsa videor samtidigt. Högre värden använder mer processor, minne och nätverksbandbredd."
+    Upcoming RSS Episodes to Preload: "Hämtar och mellanlagrar yt-dlp-strömadresser för upp till så många RSS-avsnitt som kan spelas upp härnäst från visningskön eller en spellista, så att de startar snabbare. Podcastvärdar kan räkna varje förinläst avsnitt som en nedladdning."
+    Concurrent Preloads: "Det högsta antalet yt-dlp-processer som används för att förinläsa videor och RSS-avsnitt samtidigt. Högre värden använder mer processor, minne och nätverksbandbredd."
     Ignore System Rotation Lock for Fullscreen: Rotera enheten fysiskt för att öppna och avsluta helskärm, även när automatisk rotation är avstängd i Android.
     Keep Status Bar Hidden in Fullscreen: "Visa statusfältet bara när du sveper från skärmkanten och dölj det igen efter en stund. Att trycka på spelaren visar det inte längre."
     Ask Before Preloading Large Playlists: "Ber om bekräftelse innan alla videor i en spellista med fler än {count} videor förinläses."
+    Pause Preloading on Metered Networks: "Slutar förinläsa kommande videor och RSS-avsnitt medan du använder mobildata eller ett annat begränsat nätverk, och fortsätter när nätverket inte längre är begränsat."
     Enable Timestamp Notes: 'Lägger till en spelarknapp som pausar videon och öppnar en anteckning som länkar till det aktuella ögonblicket, samt en knapp Lägg till markör som sparar ögonblicket utan att pausa, så att du kan lägga till en anteckning senare. Båda har även kortkommandon. Sidan Anteckningar samlar dina anteckningar per video, där du kan redigera dem, kopiera dem som Markdown, spara dem i en fil eller, på datorn, lägga till dem i Obsidian.'
     Double-Tap the Sides to Skip: "Dubbeltryck på högra sidan av videon för att spola framåt eller på vänstra sidan för att spola bakåt med intervallet för snabbspolning framåt och bakåt. Varje ytterligare tryck på samma sida spolar igen."
     Double-Tap With Two Fingers to Skip Chapters: "Dubbeltryck med två fingrar på videons högra sida för att hoppa till nästa kapitel, eller på vänster sida för att gå tillbaka till början av det aktuella kapitlet. Under ett kapitels första 3 sekunder går vänster sida i stället till föregående kapitel, så när du upprepar det stegar du bakåt genom kapitlen."
@@ -3116,7 +3145,7 @@ Tooltips:
     Show Watch Dates: Visar under sedda videor i videolistor när du senast såg dem.
     Minimum Views in Search Results: "Döljer videor med färre visningar från sökresultaten. Livesändningar, kommande premiärer och videor utan visningsantal förblir synliga."
     Hide Subscribed in Up Next: Döljer videor från kanaler du prenumererar på i Kommer härnäst på uppspelningssidan, även rekommendationer på slutskärmen och i helskärm. Automatisk uppspelning hoppar också över dem.
-    Hide Videos: Videor som du döljer via deras meny visas inte i sökresultat, Populärt just nu, Mest populärt och rekommendationer. Historik, dina spellistor och kanalsidor visar dem fortfarande.
+    Hidden Videos: Videor som du döljer via deras meny visas inte i sökresultat, Populärt just nu, Mest populärt, rekommendationer och prenumerationer. Historik, dina spellistor och kanalsidor visar dem fortfarande.
     Hide Playlist Actions: Döljer Lägg till i spellista, snabbbokmärket och deras kortkommandon samt sparande och kopiering av spellistor i hela appen. Anpassa navigeringen visar eller döljer sidan Spellistor.
     Hide Sharing Actions: Döljer Dela-knapparna på uppspelningssidan, i spelaren och på kanaler, spellistor och inlägg.
     Hide Recommendation Details: Döljer varför YouTube rekommenderar videor på Start, och knapparna för att ge feedback på dem.
@@ -3150,6 +3179,7 @@ Tooltips:
     TV Screen Margin: "Håller gränssnittet borta från skärmens kanter, som många tv-apparater skär bort. Stäng av det om din tv visar hela bilden."
     Toggle Playback With Tab Icon: Ett klick på ikonen för en flik med en video som spelas upp eller är pausad pausar eller återupptar den utan att byta till fliken.
     Switch Tabs on Mouse Release: "Ett klick på en flik byter till den när du släpper musknappen i stället för när du trycker ned den, så att dra en flik för att flytta den inte byter till den."
+    Switch Tabs With Mouse Wheel: "När du vrider på mushjulet över flikfältet byter du till föregående eller nästa flik. Håll ned {modifier} för att rulla flikarna i stället."
     Only Show Important Notifications: Döljer aviseringar i appen som bara bekräftar en åtgärd eller rapporterar en status, även sådana som erbjuder Ångra. Fel, varningar, påminnelser som du har ställt in och aviseringar som ber dig fatta ett beslut, till exempel uppdateringsförfrågningar, visas fortfarande. Förloppet för bakgrundsåtgärder, till exempel uppdatering av prenumerationer, visas i den globala förloppsindikatorn i stället för som en avisering. Systemaviseringar påverkas inte.
     Visible Search Suggestions: "Anger hur många poster från sökhistoriken och förslag sökfältet visar innan listan behöver rullas. Listan sträcker sig aldrig förbi fönstrets nederkant."
     Tab Width: Ger alla flikar i det vågräta flikfältet samma bredd. Automatiskt anpassar bredden på varje flik efter dess titel.
@@ -3189,6 +3219,7 @@ KeyboardShortcutPrompt:
       Tabs: "App: Flikar"
       Search and Page: "App: Sökning och sida"
       Window and View: "App: Fönster och vy"
+      Vim Navigation: 'App: Navigering i Vim-stil'
   New Tab: Skapa en ny flik
   Close Tab: Stäng aktuell flik
   Reload Tab: Läs in aktuell flik igen
@@ -3215,6 +3246,15 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Skapa en ny inkognitoflik
   Shortcuts Label: Kortkommandon
   Refresh Subscriptions: Uppdatera prenumerationsflödet
+  Sequence Hint: 'Dessa kortkommandon kan också vara två tangenter som trycks efter varandra, till exempel G G. En spelare i fokus behåller sina egna kortkommandon.'
+  Scroll Down: 'Rulla nedåt'
+  Scroll Up: 'Rulla uppåt'
+  Scroll Half Page Down: 'Rulla en halv sida nedåt'
+  Scroll Half Page Up: 'Rulla en halv sida uppåt'
+  Scroll to Top: 'Rulla högst upp'
+  Scroll to Bottom: 'Rulla längst ned'
+  Open Link: 'Visa etiketter för att öppna en länk eller trycka på en knapp'
+  Open Link in New Tab: 'Visa etiketter för att öppna en länk i en ny flik'
 CommandPalette:
   Title: Kommandopalett
   Open: Öppna kommandopaletten
@@ -4015,5 +4055,5 @@ Date Picker:
 Restart Confirmation:
   Title: 'Starta om OpenTubeX?'
   Message: 'En nedladdning pågår fortfarande. Starta om OpenTubeX ändå? | Nedladdningar som fortfarande pågår: {count}. Starta om OpenTubeX ändå?'
-Video Hidden: Videon döljs i sökningar och rekommendationer
-Video Unhidden: Videon visas i sökningar och rekommendationer igen
+Video Hidden From Lists: Videon döljs i sökningar, rekommendationer och prenumerationer
+Video Shown In Lists Again: Videon visas i sökningar, rekommendationer och prenumerationer igen

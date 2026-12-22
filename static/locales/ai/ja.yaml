@@ -352,6 +352,8 @@ Subscriptions:
     Follow Settings: "フォローの設定"
     Play Live Streams Automatically: ライブ配信を自動再生
     Play Live Streams Automatically Description: "OpenTubeX の実行中はトレイにあるときも、バックグラウンドのタブで音を出さずに再生し、Twitch アカウントの視聴ストリークを維持します。"
+    Live Notifications On: "{channel} がライブ配信を始めると通知されます"
+    Live Notifications Disabled In Settings: "{channel} の通知はオンですが、設定でライブ配信の通知がオフになっています"
 Trending:
   Music: 音楽
   Load Error: トレンドを読み込めませんでした。
@@ -373,8 +375,8 @@ User Playlists:
   Edit: "編集"
   Pin to Navigation: "ナビゲーションに固定"
   Unpin from Navigation: "ナビゲーションから固定解除"
-  Pin to Top: "上部に固定"
-  Unpin from Top: "上部への固定を解除"
+  Pin to Top of Playlists: "再生リストの上部に固定"
+  Unpin from Top of Playlists: "再生リストの上部への固定を解除"
   Pinned to Top: "上部に固定済み"
   Reorder Hint: ドラッグするか矢印キーで並べ替え
   Add new videos to the top (custom order): "新しい動画を先頭に追加（カスタム順）"
@@ -567,6 +569,19 @@ Settings:
     Mobile Hint: "ミニプレーヤーを上にスワイプすると動画に戻り、左右にスワイプすると次または前の動画を再生します。"
     Desktop Mini Player: "デスクトップのミニプレーヤー"
     Mobile Mini Player: "モバイルのミニプレーヤー"
+  Media Notification:
+    Title: "メディア通知"
+    Customize: "メディア通知をカスタマイズ"
+    Add Button: "ボタンを追加"
+    Empty: "追加のボタンが選択されていません"
+    Hint: "Android では、「前へ」「再生」「次へ」の横に収まる最初のボタンが表示されます。前または次の動画がない場合は、最初のボタンがその位置に表示されます。ボタンは対象となる動画でのみ表示されます。"
+    Playlist: "再生リスト"
+    Single Video: "単一の動画"
+    Rewind: "巻き戻し"
+    Fast Forward: "早送り"
+    Previous Chapter: "前のチャプター"
+    Next Chapter: "次のチャプター"
+    Add Marker: "マーカーを追加"
   Quick Settings:
     Quick Settings: クイック設定
     Customize Quick Settings: クイック設定をカスタマイズ
@@ -621,6 +636,9 @@ Settings:
       Disk: ディスク
     Label: パフォーマンス
   General Settings:
+    Vim Navigation:
+      Label: 'Vim 風のナビゲーション'
+      Description: 'デフォルトでは、J と K でスクロールし、F で表示されるヒントを入力するとリンクが開きます（Vimium と同様）。フォーカスされたプレーヤーでは、プレーヤー自身のショートカットが優先されます。'
     Open Profile List First:
       Label: 先にプロフィール一覧を開く
       Description: プロフィールアイコンを右クリックまたは長押しすると、クイック設定が開きます。
@@ -867,6 +885,7 @@ Settings:
     TV Screen Margin: "画面の余白"
     Toggle Playback With Tab Icon: タブのアイコンで再生・一時停止
     Switch Tabs on Mouse Release: "マウスボタンを離したときにタブを切り替える"
+    Switch Tabs With Mouse Wheel: "マウスホイールでタブを切り替える"
     Show New Tab Button Next to Tabs: 新しいタブボタンをタブの隣に表示
     Theme and Colors: "テーマと色"
     Font Size: フォントサイズ
@@ -1075,6 +1094,7 @@ Settings:
       Dim Only: "暗くするだけ"
     Click Scrollbar Track to Scroll: "スクロールバーのクリックでスクロール"
   Player Settings:
+    Autoplay Videos Opened in Background: "バックグラウンドタブの動画を、そのタブに切り替えたときに再生する"
     Expanded Ambient Mode: "拡張アンビエントモード"
     Ambient Mode Strength: "アンビエントモードの強さ"
     Navigation Keys Follow Focus: "ナビゲーションキーをフォーカスに追従させる"
@@ -1129,6 +1149,7 @@ Settings:
     Continue Playback When Screen Is Locked: '画面ロック中も再生を続ける'
     Switch to Audio in Background: 'バックグラウンドで音声形式に切り替える'
     Ignore Headphone Controls: 'ヘッドホンの操作を無視'
+    Pause When Headphones Disconnect: 'ヘッドホンの接続が切れたら一時停止'
     Music Visualizer: 音楽ビジュアライザー
     Automatically Open Chapters: チャプターを自動的に開く
     Caption Appearance:
@@ -1227,6 +1248,7 @@ Settings:
     Rotate Wide Videos to Landscape in Fullscreen: '全画面表示で横長の動画を横向きに回転する'
     Swipe Up or Down to Enter or Exit Fullscreen: '上下にスワイプして全画面表示を開始または終了する'
     Upcoming Videos to Preload: "先読みする動画数"
+    Upcoming RSS Episodes to Preload: "先読みする RSS エピソード数"
     Concurrent Preloads: "同時先読み数"
     Ignore System Rotation Lock for Fullscreen: 全画面表示ではシステムの回転ロックを無視する
     Keep Status Bar Hidden in Fullscreen: "全画面表示でステータスバーを非表示のままにする"
@@ -1251,6 +1273,7 @@ Settings:
       Legacy Formats: "従来の形式"
       Modern Formats: "新しい形式"
     Ask Before Preloading Large Playlists: "大きな再生リストを先読みする前に確認"
+    Pause Preloading on Metered Networks: "従量制ネットワークでは先読みを一時停止"
     Timestamp Notes:
       Enable: "タイムスタンプメモを有効にする"
       Show Notes: 'メモを表示'
@@ -1282,6 +1305,7 @@ Settings:
       DLNA Description: ネットワーク上のスマートテレビやメディアプレーヤー
       Cast To: キャスト先
       Hide Video Description: 再生を続けたまま動画を黒く表示します
+      Rotate Screen Description: 回転がロックされていても、全画面表示を縦向きと横向きで切り替えます
     Auto Select Dubs: 読めない言語の動画を吹き替えで再生
     Data Saver:
       Data Saver: "データセーバー"
@@ -1885,6 +1909,7 @@ Settings:
     Confirm New Password: "新しいパスワードを確認"
     Save New Password: "新しいパスワードを保存"
     Account Management Failed: "同期アカウントの詳細を読み込めませんでした。"
+    Account Changed Elsewhere: "同期アカウントが別のウィンドウで変更されました。確認してからもう一度お試しください。"
     All Password Fields Required: "すべてのパスワード欄に入力してください。"
     New Password Too Short: "新しいパスワードは8文字以上にしてください。"
     New Passwords Do Not Match: "新しいパスワードが一致しません。"
@@ -2663,6 +2688,7 @@ Video:
       Note: メモ
     Hide Video: 動画を非表示
     Rotate to Landscape: '横向きに回転'
+    Rotate Screen: 画面を回転
   External Media:
     Open Local Network Link: "{url} を開きますか？このリンクはこのコンピューターまたはローカルネットワークを指しています。"
     Dislikes: "低評価"
@@ -3051,6 +3077,7 @@ Tooltips:
     Continue Playback When Screen Is Locked: 'バックグラウンドで音声の再生を続け、Android のメディアコントロールを提供します。アプリが表示されなくなったときに一時停止するには無効にしてください。'
     Switch to Audio in Background: 'アプリがバックグラウンドにあるときや画面がオフのときに音声形式で再生し、データ通信量とバッテリーを節約します。ピクチャー・イン・ピクチャーでは動画のままです。アプリを再び開くと動画に戻ります。画面ロック中も再生を続ける設定が必要です。'
     Ignore Headphone Controls: 'Bluetooth デバイス、有線ヘッドホン、キーボードのメディアキーからの再生、一時停止、スキップのコマンドを無視し、イヤホンへの誤タップで再生が中断されないようにします。アプリ内とメディア通知のコントロールは引き続き使用できます。'
+    Pause When Headphones Disconnect: '音声を再生している Bluetooth デバイスや有線ヘッドホンの接続が切れたとき、スピーカーで再生を続けずに一時停止します。'
     Auto-select Translated Captions: 有効にすると、指定した字幕言語の原文トラックが動画にない場合、字幕をオンにしたときに自動翻訳トラックを優先します。どちらの場合も、翻訳トラックは字幕メニューから選択できます。
     Use Quick Playback Speed Bar: プレーヤー右側の操作欄にクイック再生速度バーを表示します。チャンネルごとの再生速度を手動保存する設定が有効な場合は、現在のチャンネルに速度を保存するボタンも表示されます。
     Multiply Seek Interval by Playback Rate: 有効にすると、スキップ間隔に現在の再生速度を掛けるため、再生速度が速いほど前後へのスキップで動画のより長い部分を移動します。無効にすると、どの速度でもスキップ間隔は変わりません。
@@ -3069,10 +3096,12 @@ Tooltips:
       また、「自動」が接続速度を実際より低く見積もり、低い品質を選ぶ場合があります。
       一度に1件の要求しか行えないストリームでは、この設定は無視されます。
     Upcoming Videos to Preload: "次に再生可能な動画のうち、この数までの yt-dlp ストリーム URL を取得してキャッシュします。視聴キューは再生リストやおすすめより優先されます。"
-    Concurrent Preloads: "動画の先読みに同時使用する yt-dlp プロセスの最大数です。値を大きくすると、CPU、メモリ、ネットワーク帯域をより多く使用します。"
+    Upcoming RSS Episodes to Preload: "視聴キューや再生リストから次に再生可能な RSS エピソードのうち、この数までの yt-dlp ストリーム URL を取得してキャッシュし、再生をすばやく開始できるようにします。ポッドキャストのホストは、先読みしたエピソードごとにダウンロードとしてカウントする場合があります。"
+    Concurrent Preloads: "動画や RSS エピソードの先読みに同時使用する yt-dlp プロセスの最大数です。値を大きくすると、CPU、メモリ、ネットワーク帯域をより多く使用します。"
     Ignore System Rotation Lock for Fullscreen: Androidの自動回転がオフでも、端末を実際に回転させることで全画面表示の開始と終了を切り替えます。
     Keep Status Bar Hidden in Fullscreen: "画面の端からスワイプしたときだけステータスバーを表示し、少し経つと再び非表示にします。プレーヤーをタップしても表示されなくなります。"
     Ask Before Preloading Large Playlists: "{count} 本を超える動画を含む再生リストのすべての動画を先読みする前に確認します。"
+    Pause Preloading on Metered Networks: "モバイルデータやその他の従量制ネットワークの使用中は、次の動画や RSS エピソードの先読みを停止し、ネットワークが従量制でなくなると再開します。"
     Enable Timestamp Notes: "動画を一時停止し、現在の位置へのリンクを含むメモを開くプレーヤーボタンと、一時停止せずに現在の位置を保存して後からメモを追加できる「マーカーを追加」ボタンを追加します。どちらもキーボードショートカットで操作できます。メモページでは動画ごとにメモがまとめられ、編集、Markdown としてのコピー、ファイルへの保存、デスクトップでの Obsidian への追加ができます。"
     Double-Tap the Sides to Skip: "動画の右側をダブルタップすると早送り、左側をダブルタップすると巻き戻しします。移動量は早送り/巻き戻し間隔です。同じ側をさらにタップするたびに再度スキップします。"
     Double-Tap With Two Fingers to Skip Chapters: "動画の右側を2本指でダブルタップすると次のチャプターへ、左側をダブルタップすると現在のチャプターの先頭へ移動します。チャプター開始から3秒以内は、左側で代わりに前のチャプターへ移動するため、繰り返すとチャプターを順にさかのぼれます。"
@@ -3115,7 +3144,7 @@ Tooltips:
     Show Watch Dates: 動画一覧で、視聴済みの動画の下に最後に視聴した日時を表示します。
     Minimum Views in Search Results: "視聴回数がこれより少ない動画を検索結果から非表示にします。ライブ配信、今後のプレミア公開、視聴回数のない動画は表示されたままです。"
     Hide Subscribed in Up Next: 再生ページの「次の動画」から、終了画面や全画面表示のおすすめも含めて、登録しているチャンネルの動画を非表示にします。自動再生でもスキップされます。
-    Hide Videos: メニューから非表示にした動画は、検索結果、急上昇、一番人気、おすすめに表示されません。履歴、自分の再生リスト、チャンネル ページには引き続き表示されます。
+    Hidden Videos: メニューから非表示にした動画は、検索結果、急上昇、一番人気、おすすめ、登録チャンネルに表示されません。履歴、自分の再生リスト、チャンネル ページには引き続き表示されます。
     Hide Playlist Actions: アプリ全体で「再生リストに追加」、クイックブックマークとそれらのショートカット、再生リストの保存とコピーを非表示にします。再生リストのページは「ナビゲーションをカスタマイズ」で表示・非表示を切り替えます。
     Hide Sharing Actions: 再生ページ、プレーヤー、チャンネル、再生リスト、投稿の共有ボタンを非表示にします。
     Hide Recommendation Details: ホームで YouTube が動画をおすすめする理由と、それに対するフィードバックのボタンを非表示にします。
@@ -3149,6 +3178,7 @@ Tooltips:
     TV Screen Margin: "多くのテレビで切れてしまう画面の端からインターフェースを離して表示します。テレビに画像全体が表示される場合はオフにしてください。"
     Toggle Playback With Tab Icon: 再生中または一時停止中の動画があるタブのアイコンをクリックすると、そのタブに切り替えずに一時停止または再開します。
     Switch Tabs on Mouse Release: "タブをクリックすると、マウスボタンを押したときではなく離したときにそのタブに切り替わるため、タブをドラッグして移動しても切り替わりません。"
+    Switch Tabs With Mouse Wheel: "タブバーの上でマウスホイールを回すと、前または次のタブに切り替わります。{modifier} を押しながら回すと、代わりにタブをスクロールします。"
     Only Show Important Notifications: 操作の確認や状態を伝えるだけのアプリ内通知を非表示にします（「元に戻す」が表示されるものも含みます）。エラー、警告、設定したリマインダー、およびアップデートの確認など判断を求める通知は引き続き表示されます。登録チャンネルの更新などのバックグラウンド処理の進捗は、通知ではなく全体の進捗バーに表示されます。システム通知には影響しません。
     Visible Search Suggestions: "検索バーがスクロールなしで表示する検索履歴と候補の数を設定します。リストがウィンドウの下端を超えることはありません。"
     Tab Width: 横型タブバーの各タブを同じ幅にします。「自動」では各タブの幅をタイトルに合わせます。
@@ -3188,6 +3218,7 @@ KeyboardShortcutPrompt:
       Tabs: "アプリ: タブ"
       Search and Page: "アプリ: 検索とページ"
       Window and View: "アプリ: ウィンドウと表示"
+      Vim Navigation: 'アプリ: Vim 風のナビゲーション'
   New Tab: 新しいタブを作成
   Close Tab: 現在のタブを閉じる
   Reload Tab: 現在のタブを再読み込み
@@ -3214,6 +3245,15 @@ KeyboardShortcutPrompt:
   New Incognito Tab: 新しいシークレット タブを作成
   Shortcuts Label: ショートカット
   Refresh Subscriptions: 登録チャンネルのフィードを更新
+  Sequence Hint: 'これらのショートカットは、G G のように 2 つのキーを続けて押す形にもできます。フォーカスされたプレーヤーでは、プレーヤー自身のショートカットが優先されます。'
+  Scroll Down: '下にスクロール'
+  Scroll Up: '上にスクロール'
+  Scroll Half Page Down: '半ページ下にスクロール'
+  Scroll Half Page Up: '半ページ上にスクロール'
+  Scroll to Top: '一番上までスクロール'
+  Scroll to Bottom: '一番下までスクロール'
+  Open Link: 'ヒントを表示してリンクを開くかボタンを押す'
+  Open Link in New Tab: 'ヒントを表示してリンクを新しいタブで開く'
 CommandPalette:
   Title: コマンドパレット
   Open: コマンドパレットを開く
@@ -4015,5 +4055,5 @@ Date Picker:
 Restart Confirmation:
   Title: 'OpenTubeX を再起動しますか？'
   Message: '{count} 件のダウンロードがまだ実行中です。それでも OpenTubeX を再起動しますか？'
-Video Hidden: 動画を検索とおすすめに表示しないようにしました
-Video Unhidden: 動画を検索とおすすめに再び表示するようにしました
+Video Hidden From Lists: 動画を検索、おすすめ、登録チャンネルに表示しないようにしました
+Video Shown In Lists Again: 動画を検索、おすすめ、登録チャンネルに再び表示するようにしました

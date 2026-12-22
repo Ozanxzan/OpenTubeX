@@ -28,7 +28,7 @@ export const settingsSearchNavigationKey = Symbol('settingsSearchNavigation')
 // explanations and attributions, describe settings without naming one.
 const NON_SETTING_MESSAGE_VALUE_PATTERN = /(?:[.?!。？！]|^\(.*\))$/u
 
-const NON_SETTING_MESSAGE_KEY_PATTERN = /(?:^Are you sure\b|^Failed to\b|^Invalid\b|^No\b|^How\b|^Checking\b|^Downloading\b|^Loading\b|^Loaded\b|^Current .+\b(?:has|is|will)\b|\b(?:has|have) been (?:cleared|removed|saved|updated)\b|^Operation in Progress$|(?:Description|Hint|Tooltip|Placeholder|Template|Warning|Error|Status|Message|Not Downloaded|Unavailable|Connected|Connecting|Success|Failed|Failure|Invalid|Saved|Copied|Already Exists)$)/i
+const NON_SETTING_MESSAGE_KEY_PATTERN = /(?:^Are you sure\b|^Failed to\b|^Invalid\b|^No\b|^How\b|^Checking\b|^Downloading\b|^Loading\b|^Loaded\b|^Current .+\b(?:has|is|will)\b|\b(?:has|have) been (?:cleared|removed|saved|updated)\b|^Operation in Progress$|(?:Description|Hint|Tooltip|Placeholder|Template|Warning|Error|Status|Message|Not Downloaded|Unavailable|Connected|Connecting|Success|Failed|Invalid|Saved|Copied|Already Exists)$)/i
 
 const watchHistoryShown = getters => getters.getRememberHistory
 const tabsShown = getters => getters.getTabsEnabled
@@ -83,6 +83,8 @@ const DEPENDENT_SETTINGS = {
   'Settings.General Settings.Comment Translation.Language Models': getters => getters.getTranslationService === 'device',
   'Settings.General Settings.Comment Translation.Download Language': getters => getters.getTranslationService === 'device',
   'Settings.General Settings.Comment Translation.Download Models': getters => getters.getTranslationService === 'device',
+  'Settings.Download Settings.Remove Listened Episodes': getters => getters.getEnableRssFeeds,
+  'Settings.Player Settings.Upcoming RSS Episodes to Preload': getters => getters.getEnableRssFeeds,
   'Settings.Player Settings.Switch to Audio in Background': getters => getters.getContinuePlaybackWhenScreenIsLocked,
   'Settings.Player Settings.Ambient Mode Strength': ambientModeShown,
   'Settings.Player Settings.Expanded Ambient Mode': ambientModeShown,
@@ -231,6 +233,7 @@ function getSettingsSearchSourceValues(source, options) {
   if (isLiteBuild && ['external-software', 'download', 'yt-dlp-streaming', 'twitch-account'].includes(source.type)) return []
   if (source.type === 'twitch-account' && normalizeDisabledPlatforms(options.store.getters.getDisabledPlatforms).includes('twitch')) return []
   if (source.subpage === 'quick-playback-speed' && !options.store.getters.getUseQuickPlaybackSpeedBar) return []
+  if (source.type === 'media-notification' && !(options.isCapacitor && !options.isIos)) return []
   if (source.electronOnly && !options.usingElectron && !(options.isCapacitor && (source.capacitorSupported || ['external-software', 'download', 'yt-dlp-streaming'].includes(source.type)))) return []
   /** @type {{ label: string, path: string[] }[]} */
   const values = []
@@ -438,21 +441,28 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
     return false
   }
 
+  // Servers with their own Invidious server always use it
   if (sectionType === 'general' && [
     'Current Invidious Instance',
+    'Invidious Instance Username',
+    'Invidious Instance Password',
     'View all Invidious instance information',
     'Set Current Instance as Default',
     'Clear Default Instance'
   ].includes(group)) {
-    return usesInvidiousInstance(store.getters.getBackendPreference, store.getters.getBackendFallback)
+    return !process.env.SELF_HOSTED_INVIDIOUS &&
+      usesInvidiousInstance(store.getters.getBackendPreference, store.getters.getBackendFallback)
   }
 
   // Shown with media downloads, or with thumbnail saving when those are off
   if (sectionType === 'automatic-downloads') {
-    return !isIos && (
-      (!isLiteBuild && store.getters.getEnableDownloads) || store.getters.getEnableThumbnailSaving
-    )
+    const mediaDownloadsEnabled = !isLiteBuild && store.getters.getEnableDownloads
+    // Android picks its conditions from a select, and the other apps only offer charging.
+    if (group === 'Automatic Download Conditions') return mediaDownloadsEnabled && isCapacitor && !isIos
+    if (group === 'Automatic Downloads Require Charging') return mediaDownloadsEnabled && !isCapacitor
+    return !isIos && (mediaDownloadsEnabled || store.getters.getEnableThumbnailSaving)
   }
+  if (sectionType === 'download-templates') return !isLiteBuild && store.getters.getEnableDownloads
 
   // The desktop and Android apps show system notifications
   if (sectionType === 'general' && group === 'Notifications') {
@@ -487,6 +497,7 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
     if (['Enable Tabs', 'Mobile Layout', 'Swipe to refresh', 'Haptic Feedback', 'Ignore System Haptics Setting', 'Share Menu Playlist'].includes(group)) {
       return isCapacitor
     }
+    if (group === 'Vim Navigation') return !store.getters.getTelevision
     if (group === 'Taskbar Media Buttons') return usingElectron && process.platform === 'win32'
     if (group === 'System Tray') {
       return usingElectron && (item !== 'Minimize to Tray' || supportsAutoPictureInPictureMinimize)
@@ -729,6 +740,7 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
       'Disable Smooth Scrolling',
       'Toggle Playback With Tab Icon',
       'Switch Tabs on Mouse Release',
+      'Switch Tabs With Mouse Wheel',
       'Show New Tab Button Next to Tabs',
       'Tab Layout',
       'Tab Loading Indicator',
@@ -743,6 +755,11 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
 
   // Player controls that iOS lacks, and casting, which needs the app.
   if (sectionType === 'player-control-labels' && isIos && group === 'Volume Boost') {
+    return false
+  }
+
+  // Screen orientation only changes in the mobile apps.
+  if (sectionType === 'player-control-labels' && !isCapacitor && group === 'Rotate Screen') {
     return false
   }
 
@@ -792,6 +809,14 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
     return isCapacitor && !isIos
   }
 
+  // Only Android reports metered networks, and iOS keeps no metadata of RSS episodes.
+  if (sectionType === 'yt-dlp-streaming' && group === 'Pause Preloading on Metered Networks') {
+    return isCapacitor && !isIos
+  }
+  if (sectionType === 'yt-dlp-streaming' && group === 'Upcoming RSS Episodes to Preload') {
+    return !isIos
+  }
+
   // Shaka offers side double taps wherever there is a touch screen.
   if (sectionType === 'player' && group === 'Double-Tap the Sides to Skip') {
     return isCapacitor || touchScreen
@@ -806,6 +831,7 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
     'Swipe Gestures',
     'Continue Playback When Screen Is Locked',
     'Switch to Audio in Background',
+    'Pause When Headphones Disconnect',
   ].includes(group)) {
     return false
   }

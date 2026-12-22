@@ -773,6 +773,7 @@ import { isAppInBackground } from '../../helpers/appVisibility.js'
 import { markFeedItemNotificationsRead } from '../../helpers/notificationHistory'
 import { getExternalYtDlpPlaybackSource, releaseTwitchVodRegistration } from '../../helpers/player/ytDlpPlayback'
 import { buildYtDlpPlaybackCacheKey } from '../../helpers/player/ytDlpPlaybackPreload'
+import { preloadRssEpisodes, selectUpcomingRssEpisodes } from '../../helpers/player/upcomingMediaPreload'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { retainIosMediaSources } from '../../helpers/player/dlnaCast'
 import { createWatchLayoutAnimator, isTheatreLayoutAvailable } from '../../helpers/watchLayout'
@@ -802,7 +803,7 @@ import { useMediaPagePlaylist } from '../../composables/useMediaPagePlaylist'
 import { useMediaPlaylistSaving } from '../../composables/useMediaPlaylistSaving'
 import { useAutoplayInterruption } from '../../composables/useAutoplayInterruption'
 import { fetchPodcastChapters, isMediaFileTitle, toMediaChapters, withMediaFileMetadata } from '../../helpers/podcasts'
-import { findRssFeedMediaItem, markRssFeedItemsAsSeen, normalizeHttpUrl, rssFeedCacheLoaded, rssFeedItems } from '../../helpers/rssFeeds'
+import { findRssFeedMediaItem, isRssFeedMediaUrl, markRssFeedItemsAsSeen, normalizeHttpUrl, rssFeedCacheLoaded, rssFeedItems } from '../../helpers/rssFeeds'
 import { findMediaFileFeedUrl, getRssFeedLinkAttributes } from '../../helpers/rssFeedLinks'
 import {
   HISTORY_MIN_PLAYBACK_SECONDS,
@@ -1004,6 +1005,8 @@ const useTheatreMode = ref(false)
 // Android supports the fullscreen modes. Each media starts in the default
 // viewing mode, as it does not play on into the next.
 const defaultViewingMode = computed(() => {
+  // The TV layout plays every video over the whole screen.
+  if (store.getters.getTvLayout) return 'fullwindow_always_on'
   const mode = store.getters.getDefaultViewingMode
   return process.env.IS_CAPACITOR && (process.env.IS_IOS || !mode.startsWith('fullscreen')) ? 'default' : mode
 })
@@ -1134,6 +1137,18 @@ const nextInQueue = computed(() => store.getters.getNextQueuedVideo)
 // media is from, or the playlist the queue interrupted.
 const nextQueuedItem = computed(() => nextInQueue.value ?? mediaPlaylist.returnItem.value ?? mediaPlaylist.nextItem.value)
 const autoplayInterruption = useAutoplayInterruption()
+// Once the media has loaded, so they don't delay it, the RSS episodes that can play next are preloaded.
+const upcomingRssPreloadUrls = computed(() => loading.value
+  ? []
+  : selectUpcomingRssEpisodes({
+      currentUrl: mediaUrl.value,
+      playlistVideos: mediaPlaylist.playlist.value ? mediaPlaylist.upcomingItems.value : null,
+    }))
+watch(upcomingRssPreloadUrls, (urls, previousUrls) => {
+  // Feed refreshes and queue changes elsewhere often leave the episodes the same
+  if (previousUrls !== undefined && urls.join('\n') === previousUrls.join('\n')) return
+  preloadRssEpisodes(urls, { persist: !isIncognitoTab.value, isUpcoming: url => upcomingRssPreloadUrls.value.includes(url) })
+}, { immediate: true })
 // Like on the watch page, the playlist the media plays from lists its entries.
 const playlistPanelAvailable = computed(() => mediaPlaylist.playlist.value !== null && historyId.value !== null)
 const sidebarPanelsOpen = computed(() => Boolean(chatAvailable.value && chatOpen.value) || chaptersPanelOpen.value ||
@@ -2663,7 +2678,10 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
     const result = downloaded ?? await getExternalYtDlpPlaybackSource(url, useCookies, {
       cacheKey: buildYtDlpPlaybackCacheKey(store.getters),
       persist: !isIncognitoTab.value,
-      refresh: refreshCache
+      refresh: refreshCache,
+      // Like preloaded episodes, so opening one again soon doesn't wait for yt-dlp. Read
+      // once the metadata is cached, when a tab restored at startup has read the feeds.
+      get mediaFile() { return isRssFeedMediaUrl(url) }
     })
     await Promise.all([historyRead, rssRead])
     if (generation !== loadGeneration) {

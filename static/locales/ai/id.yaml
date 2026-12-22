@@ -352,6 +352,8 @@ Subscriptions:
     Follow Settings: "Pengaturan mengikuti"
     Play Live Streams Automatically: Putar siaran langsung secara otomatis
     Play Live Streams Automatically Description: "Memutarnya tanpa suara di tab latar belakang selama OpenTubeX berjalan, juga dari baki sistem, agar akun Twitch Anda mempertahankan rentetan tontonannya."
+    Live Notifications On: "Kamu akan diberi tahu saat {channel} mulai siaran langsung"
+    Live Notifications Disabled In Settings: "Notifikasi untuk {channel} aktif, tetapi notifikasi siaran langsung dinonaktifkan di pengaturan kamu"
 Trending:
   Music: Musik
   Load Error: Trending tidak dapat dimuat.
@@ -373,8 +375,8 @@ User Playlists:
   Edit: "Sunting"
   Pin to Navigation: "Sematkan ke Navigasi"
   Unpin from Navigation: "Lepas Sematan dari Navigasi"
-  Pin to Top: "Sematkan di atas"
-  Unpin from Top: "Lepas sematan dari atas"
+  Pin to Top of Playlists: "Sematkan di atas Daftar Putar"
+  Unpin from Top of Playlists: "Lepas sematan dari atas Daftar Putar"
   Pinned to Top: "Disematkan di atas"
   Reorder Hint: Seret atau gunakan tombol panah untuk mengurutkan ulang
   Add new videos to the top (custom order): "Tambahkan video baru di bagian atas (urutan khusus)"
@@ -567,6 +569,19 @@ Settings:
     Mobile Hint: "Geser pemutar mini ke atas untuk kembali ke video, atau ke samping untuk memutar video berikutnya atau sebelumnya."
     Desktop Mini Player: "Pemutar mini desktop"
     Mobile Mini Player: "Pemutar mini seluler"
+  Media Notification:
+    Title: "Notifikasi media"
+    Customize: "Sesuaikan notifikasi media"
+    Add Button: "Tambahkan tombol"
+    Empty: "Tidak ada tombol tambahan yang dipilih"
+    Hint: "Android menampilkan tombol pertama yang muat di samping Sebelumnya, Putar, dan Berikutnya. Jika video tidak memiliki video sebelumnya atau berikutnya, tombol pertama akan menggantikan posisinya. Tombol hanya muncul di video yang relevan."
+    Playlist: "Daftar putar"
+    Single Video: "Video tunggal"
+    Rewind: "Mundur"
+    Fast Forward: "Maju cepat"
+    Previous Chapter: "Bab sebelumnya"
+    Next Chapter: "Bab berikutnya"
+    Add Marker: "Tambah penanda"
   Quick Settings:
     Quick Settings: Pengaturan cepat
     Customize Quick Settings: Sesuaikan pengaturan cepat
@@ -621,6 +636,9 @@ Settings:
       Disk: disk
     Label: Performa
   General Settings:
+    Vim Navigation:
+      Label: 'Navigasi gaya Vim'
+      Description: 'Secara default, J dan K menggulir, dan F menampilkan petunjuk yang membuka tautan saat Anda mengetiknya, seperti di Vimium. Pemutar yang sedang difokuskan tetap memakai pintasannya sendiri.'
     Open Profile List First:
       Label: Buka daftar profil terlebih dahulu
       Description: Klik kanan atau tekan dan tahan ikon profil untuk membuka setelan cepat.
@@ -867,6 +885,7 @@ Settings:
     TV Screen Margin: "Margin layar"
     Toggle Playback With Tab Icon: Putar dan jeda dengan ikon tab
     Switch Tabs on Mouse Release: "Beralih tab saat tombol mouse dilepas"
+    Switch Tabs With Mouse Wheel: "Beralih tab dengan roda mouse"
     Show New Tab Button Next to Tabs: Tampilkan Tombol Tab Baru di Samping Tab
     Theme and Colors: "Tema dan warna"
     Font Size: Ukuran Font
@@ -1076,6 +1095,7 @@ Settings:
       Dim Only: "Redupkan saja"
     Click Scrollbar Track to Scroll: "Gulir dengan mengeklik bilah gulir"
   Player Settings:
+    Autoplay Videos Opened in Background: "Mulai video di tab latar belakang saat Anda beralih ke tab tersebut"
     Expanded Ambient Mode: "Mode Ambien yang diperluas"
     Ambient Mode Strength: "Kekuatan Mode Ambien"
     Navigation Keys Follow Focus: "Tombol navigasi mengikuti fokus"
@@ -1130,6 +1150,7 @@ Settings:
     Continue Playback When Screen Is Locked: 'Lanjutkan pemutaran saat layar terkunci'
     Switch to Audio in Background: 'Beralih ke format audio di latar belakang'
     Ignore Headphone Controls: 'Abaikan kontrol headphone'
+    Pause When Headphones Disconnect: 'Jeda saat headphone terputus'
     Music Visualizer: Visualisator musik
     Automatically Open Chapters: Buka Bab Secara Otomatis
     Caption Appearance:
@@ -1228,6 +1249,7 @@ Settings:
     Rotate Wide Videos to Landscape in Fullscreen: 'Putar video lebar ke lanskap dalam layar penuh'
     Swipe Up or Down to Enter or Exit Fullscreen: 'Geser ke atas atau bawah untuk masuk atau keluar dari layar penuh'
     Upcoming Videos to Preload: "Jumlah video yang dipramuat"
+    Upcoming RSS Episodes to Preload: "Jumlah episode RSS yang dipramuat"
     Concurrent Preloads: "Prapemuatan serentak"
     Ignore System Rotation Lock for Fullscreen: Abaikan kunci rotasi sistem untuk layar penuh
     Keep Status Bar Hidden in Fullscreen: "Tetap sembunyikan bilah status dalam layar penuh"
@@ -1252,6 +1274,7 @@ Settings:
       Legacy Formats: "Format lama"
       Modern Formats: "Format modern"
     Ask Before Preloading Large Playlists: "Tanyakan sebelum pramuat daftar putar besar"
+    Pause Preloading on Metered Networks: "Jeda pramuat di jaringan terukur"
     Timestamp Notes:
       Enable: "Aktifkan Catatan Stempel Waktu"
       Show Notes: 'Tampilkan catatan'
@@ -1283,6 +1306,7 @@ Settings:
       DLNA Description: Smart TV dan pemutar media di jaringan Anda
       Cast To: Transmisikan ke
       Hide Video Description: Menghitamkan video sementara video tetap diputar
+      Rotate Screen Description: Mengganti layar penuh antara potret dan lanskap, meskipun rotasi dikunci
     Auto Select Dubs: Putar Video dalam Bahasa yang Tidak Anda Baca dengan Sulih Suara
     Data Saver:
       Data Saver: "Penghemat data"
@@ -1887,6 +1911,7 @@ Settings:
     Confirm New Password: "Konfirmasi kata sandi baru"
     Save New Password: "Simpan kata sandi baru"
     Account Management Failed: "Detail akun sinkronisasi tidak dapat dimuat."
+    Account Changed Elsewhere: "Akun sinkronisasi berubah di jendela lain. Periksa akun tersebut, lalu coba lagi."
     All Password Fields Required: "Lengkapi semua kolom kata sandi."
     New Password Too Short: "Kata sandi baru harus minimal 8 karakter."
     New Passwords Do Not Match: "Kata sandi baru tidak cocok."
@@ -2676,6 +2701,7 @@ Video:
       Note: Catatan
     Hide Video: Sembunyikan Video
     Rotate to Landscape: 'Putar ke lanskap'
+    Rotate Screen: Putar layar
   Station: Stasiun
   Playlist:
     Unavailable videos are hidden: '{count} video yang tidak tersedia disembunyikan'
@@ -3068,6 +3094,7 @@ Tooltips:
     Continue Playback When Screen Is Locked: 'Menjaga audio tetap diputar di latar belakang dan menyediakan kontrol media Android. Nonaktifkan untuk menjeda saat aplikasi tidak lagi terlihat.'
     Switch to Audio in Background: 'Memutar format audio selama aplikasi berjalan di latar belakang atau layar mati, sehingga menghemat data dan baterai. Picture-in-Picture tetap menampilkan video. Video kembali saat Anda membuka aplikasi lagi. Memerlukan pemutaran yang berlanjut saat layar terkunci.'
     Ignore Headphone Controls: 'Mengabaikan perintah putar, jeda, dan lewati dari perangkat Bluetooth, headphone berkabel, dan tombol media pada keyboard, sehingga ketukan tidak sengaja pada earbud tidak mengganggu pemutaran. Kontrol di aplikasi dan di notifikasi media tetap berfungsi.'
+    Pause When Headphones Disconnect: 'Menjeda pemutaran saat perangkat Bluetooth atau headphone berkabel yang memutar audio terputus, alih-alih melanjutkan di speaker.'
     Auto-select Translated Captions: Jika diaktifkan, saat takarir dinyalakan, trek yang diterjemahkan otomatis ke bahasa takarir pilihan akan diutamakan jika video tidak menyediakan trek asli yang cocok. Trek terjemahan tetap tersedia di menu takarir dalam kedua kondisi.
     Use Quick Playback Speed Bar: Menampilkan bilah kecepatan pemutaran cepat di sisi kanan kontrol pemutar. Jika penyimpanan kecepatan pemutaran manual per saluran diaktifkan, bilah juga memuat tombol untuk menyimpan kecepatan bagi saluran saat ini.
     Multiply Seek Interval by Playback Rate: Jika diaktifkan, interval lompatan dikalikan dengan kecepatan pemutaran saat ini, sehingga melompat maju atau mundur mencakup lebih banyak bagian video pada kecepatan yang lebih tinggi. Jika dinonaktifkan, interval tetap sama pada kecepatan apa pun.
@@ -3086,10 +3113,12 @@ Tooltips:
       Nilai tersebut juga dapat membuat Otomatis memperkirakan kecepatan koneksi terlalu rendah dan memilih kualitas yang lebih rendah.
       Stream yang dibatasi satu permintaan pada satu waktu mengabaikan pengaturan ini.
     Upcoming Videos to Preload: "Mengambil dan menyimpan URL stream yt-dlp untuk paling banyak sejumlah ini video yang dapat diputar berikutnya. Antrean tontonan didahulukan dari daftar putar dan rekomendasi."
-    Concurrent Preloads: "Jumlah maksimum proses yt-dlp yang digunakan untuk pramuat video secara bersamaan. Nilai yang lebih tinggi menggunakan lebih banyak CPU, memori, dan bandwidth jaringan."
+    Upcoming RSS Episodes to Preload: "Mengambil dan menyimpan URL stream yt-dlp untuk paling banyak sejumlah ini episode RSS yang dapat diputar berikutnya dari antrean tontonan atau daftar putar, agar dapat dimulai lebih cepat. Penyedia hosting podcast mungkin menghitung setiap episode yang dipramuat sebagai satu unduhan."
+    Concurrent Preloads: "Jumlah maksimum proses yt-dlp yang digunakan untuk pramuat video dan episode RSS secara bersamaan. Nilai yang lebih tinggi menggunakan lebih banyak CPU, memori, dan bandwidth jaringan."
     Ignore System Rotation Lock for Fullscreen: Putar perangkat secara fisik untuk masuk dan keluar layar penuh meskipun rotasi otomatis Android dimatikan.
     Keep Status Bar Hidden in Fullscreen: "Tampilkan bilah status hanya saat Anda menggeser dari tepi layar, lalu sembunyikan lagi setelah beberapa saat. Mengetuk pemutar tidak lagi menampilkannya."
     Ask Before Preloading Large Playlists: "Meminta konfirmasi sebelum pramuat semua video dari daftar putar yang berisi lebih dari {count} video."
+    Pause Preloading on Metered Networks: "Menghentikan pramuat video dan episode RSS berikutnya saat Anda menggunakan data seluler atau jaringan terukur lainnya, dan melanjutkannya setelah jaringan tidak lagi terukur."
     Enable Timestamp Notes: "Menambahkan tombol pemutar yang menjeda video serta membuka catatan yang menautkan ke momen saat ini, serta tombol Tambah Penanda yang menyimpan momen tanpa menjeda, sehingga Anda dapat menambahkan catatan nanti. Keduanya juga memiliki pintasan papan ketik. Halaman Catatan mengumpulkan catatan Anda per video, tempat Anda dapat mengeditnya, menyalinnya sebagai Markdown, menyimpannya ke file, atau, di desktop, menambahkannya ke Obsidian."
     Double-Tap the Sides to Skip: "Ketuk dua kali sisi kanan video untuk maju cepat atau sisi kiri untuk mundur sesuai interval fast-forward / rewind. Setiap ketukan berikutnya di sisi yang sama melompat lagi."
     Double-Tap With Two Fingers to Skip Chapters: "Ketuk dua kali dengan dua jari di sisi kanan video untuk melompat ke bab berikutnya, atau di sisi kiri untuk kembali ke awal bab saat ini. Dalam 3 detik pertama sebuah bab, sisi kiri justru menuju bab sebelumnya, sehingga mengulanginya akan mundur melalui bab-bab satu per satu."
@@ -3132,7 +3161,7 @@ Tooltips:
     Show Watch Dates: Menampilkan kapan terakhir kali Anda menonton video yang sudah ditonton di bawahnya dalam daftar video.
     Minimum Views in Search Results: "Menyembunyikan video dengan penayangan lebih sedikit dari hasil pencarian. Siaran langsung, tayangan perdana mendatang, dan video tanpa jumlah penayangan tetap terlihat."
     Hide Subscribed in Up Next: Menyembunyikan video dari saluran yang Anda langgani di Akan Datang pada halaman tonton, termasuk rekomendasi layar akhir dan layar penuh. Putar otomatis juga melewatinya.
-    Hide Videos: Video yang Anda sembunyikan dari menunya tidak muncul di hasil pencarian, Sedang Tren, Paling Populer, dan rekomendasi. Riwayat, playlist Anda, dan halaman saluran tetap menampilkannya.
+    Hidden Videos: Video yang Anda sembunyikan dari menunya tidak muncul di hasil pencarian, Sedang Tren, Paling Populer, rekomendasi, dan langganan. Riwayat, playlist Anda, dan halaman saluran tetap menampilkannya.
     Hide Playlist Actions: Menyembunyikan Tambahkan ke Daftar Putar, Bookmark Cepat dan pintasannya, serta menyimpan dan menyalin daftar putar di seluruh aplikasi. Sesuaikan navigasi menampilkan atau menyembunyikan halaman Daftar Putar.
     Hide Sharing Actions: Menyembunyikan tombol Bagikan di halaman tonton, di pemutar, serta di kanal, daftar putar, dan postingan.
     Hide Recommendation Details: Menyembunyikan alasan YouTube merekomendasikan video di Beranda, serta tombol untuk memberi masukan tentangnya.
@@ -3166,6 +3195,7 @@ Tooltips:
     TV Screen Margin: "Menjauhkan antarmuka dari tepi layar, yang dipotong oleh banyak TV. Matikan jika TV Anda menampilkan seluruh gambar."
     Toggle Playback With Tab Icon: Mengklik ikon tab yang berisi video yang sedang diputar atau dijeda akan menjeda atau melanjutkannya tanpa beralih ke tab tersebut.
     Switch Tabs on Mouse Release: "Mengeklik tab akan beralih ke tab itu saat Anda melepas tombol mouse, bukan saat menekannya, sehingga menyeret tab untuk memindahkannya tidak beralih ke tab itu."
+    Switch Tabs With Mouse Wheel: "Memutar roda mouse di atas bilah tab akan beralih ke tab sebelumnya atau berikutnya. Tahan {modifier} untuk menggulir tab."
     Only Show Important Notifications: Menyembunyikan notifikasi dalam aplikasi yang hanya mengonfirmasi tindakan atau melaporkan status, termasuk yang menawarkan Urungkan. Kesalahan, peringatan, pengingat yang Anda atur, dan notifikasi yang meminta keputusan, seperti permintaan pembaruan, tetap muncul. Progres operasi latar belakang, seperti penyegaran langganan, ditampilkan di bilah progres global, bukan sebagai notifikasi. Notifikasi sistem tidak terpengaruh.
     Visible Search Suggestions: "Menentukan berapa banyak entri riwayat pencarian dan saran yang ditampilkan bilah pencarian sebelum daftarnya perlu digulir. Daftar tidak pernah melewati bagian bawah jendela."
     Tab Width: Memberi setiap tab pada bilah tab horizontal lebar yang sama. Otomatis menyesuaikan lebar setiap tab dengan judulnya.
@@ -3205,6 +3235,7 @@ KeyboardShortcutPrompt:
       Tabs: "Aplikasi: Tab"
       Search and Page: "Aplikasi: Pencarian & Halaman"
       Window and View: "Aplikasi: Jendela & Tampilan"
+      Vim Navigation: 'Aplikasi: Navigasi gaya Vim'
   New Tab: Buat tab baru
   Close Tab: Tutup tab saat ini
   Reload Tab: Muat ulang tab saat ini
@@ -3231,6 +3262,15 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Buat tab penyamaran baru
   Shortcuts Label: Pintasan
   Refresh Subscriptions: Segarkan umpan langganan
+  Sequence Hint: 'Pintasan ini juga bisa berupa dua tombol yang ditekan berurutan, seperti G G. Pemutar yang sedang difokuskan tetap memakai pintasannya sendiri.'
+  Scroll Down: 'Gulir ke bawah'
+  Scroll Up: 'Gulir ke atas'
+  Scroll Half Page Down: 'Gulir ke bawah setengah halaman'
+  Scroll Half Page Up: 'Gulir ke atas setengah halaman'
+  Scroll to Top: 'Gulir ke paling atas'
+  Scroll to Bottom: 'Gulir ke paling bawah'
+  Open Link: 'Tampilkan petunjuk untuk membuka tautan atau menekan tombol'
+  Open Link in New Tab: 'Tampilkan petunjuk untuk membuka tautan di tab baru'
 CommandPalette:
   Title: Palet perintah
   Open: Buka palet perintah
@@ -4032,5 +4072,5 @@ Date Picker:
 Restart Confirmation:
   Title: 'Mulai ulang OpenTubeX?'
   Message: 'Unduhan yang masih berjalan: {count}. Tetap mulai ulang OpenTubeX?'
-Video Hidden: Video disembunyikan dari pencarian dan rekomendasi
-Video Unhidden: Video ditampilkan lagi di pencarian dan rekomendasi
+Video Hidden From Lists: Video disembunyikan dari pencarian, rekomendasi, dan langganan
+Video Shown In Lists Again: Video ditampilkan lagi di pencarian, rekomendasi, dan langganan

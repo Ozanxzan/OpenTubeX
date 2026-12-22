@@ -352,6 +352,8 @@ Subscriptions:
     Follow Settings: "Stillingar fyrir fylgni"
     Play Live Streams Automatically: Spila beinar útsendingar sjálfkrafa
     Play Live Streams Automatically Description: "Spilar þær hljóðlaust í bakgrunnsflipa á meðan OpenTubeX er í gangi, líka úr kerfisbakkanum, svo Twitch-aðgangurinn þinn haldi áhorfsröðum sínum."
+    Live Notifications On: "Þú færð tilkynningu þegar {channel} fer í beina útsendingu"
+    Live Notifications Disabled In Settings: "Tilkynningar fyrir {channel} eru virkar, en tilkynningar um beinar útsendingar eru óvirkar í stillingunum þínum"
 Trending:
   Music: Tónlist
   Load Error: Ekki tókst að hlaða vinsælu efni.
@@ -373,8 +375,8 @@ User Playlists:
   Edit: "Breyta"
   Pin to Navigation: "Festa við valmynd"
   Unpin from Navigation: "Losa úr valmynd"
-  Pin to Top: "Festa efst"
-  Unpin from Top: "Losa efst"
+  Pin to Top of Playlists: "Festa efst í spilunarlistum"
+  Unpin from Top of Playlists: "Losa efst í spilunarlistum"
   Pinned to Top: "Fest efst"
   Reorder Hint: Dragðu eða notaðu örvalyklana til að endurraða
   Add new videos to the top (custom order): "Bæta nýjum myndskeiðum efst (sérsniðin röð)"
@@ -567,6 +569,19 @@ Settings:
     Mobile Hint: "Strjúktu smáspilaranum upp til að fara aftur í myndskeiðið, eða til hliðar til að spila næsta eða fyrra myndskeið."
     Desktop Mini Player: "Smáspilari í tölvu"
     Mobile Mini Player: "Smáspilari í farsíma"
+  Media Notification:
+    Title: "Margmiðlunartilkynning"
+    Customize: "Sérsníða margmiðlunartilkynningu"
+    Add Button: "Bæta við hnappi"
+    Empty: "Engir aukahnappar valdir"
+    Hint: "Android sýnir fyrstu hnappana sem komast fyrir við hliðina á Fyrra, Spila og Næsta. Þegar myndskeið hefur ekkert fyrra eða næsta myndskeið taka fyrstu hnapparnir sæti þeirra. Hnappar birtast aðeins á myndskeiðum sem þeir eiga við."
+    Playlist: "Spilunarlisti"
+    Single Video: "Stakt myndskeið"
+    Rewind: "Spóla til baka"
+    Fast Forward: "Spóla áfram"
+    Previous Chapter: "Fyrri kafli"
+    Next Chapter: "Næsti kafli"
+    Add Marker: "Bæta við merki"
   Quick Settings:
     Quick Settings: Flýtistillingar
     Customize Quick Settings: Sérsníða flýtistillingar
@@ -621,6 +636,9 @@ Settings:
       Disk: disks
     Label: Afköst
   General Settings:
+    Vim Navigation:
+      Label: 'Leiðsögn í Vim-stíl'
+      Description: 'Sjálfgefið skruna J og K, og F sýnir vísbendingar sem opna tengil þegar þú slærð þær inn, eins og í Vimium. Spilari sem er í fókus heldur sínum eigin flýtileiðum.'
     Open Profile List First:
       Label: Opna prófílalistann fyrst
       Description: Hægrismelltu á prófíltáknið eða haltu því inni til að opna flýtistillingar.
@@ -867,6 +885,7 @@ Settings:
     TV Screen Margin: "Skjáspássía"
     Toggle Playback With Tab Icon: Spila og gera hlé með flipatákninu
     Switch Tabs on Mouse Release: "Skipta um flipa þegar músarhnappnum er sleppt"
+    Switch Tabs With Mouse Wheel: "Skipta um flipa með músarhjólinu"
     Show New Tab Button Next to Tabs: Sýna hnappinn fyrir nýjan flipa við hlið flipanna
     Theme and Colors: "Þema og litir"
     Font Size: Leturstærð
@@ -1076,6 +1095,7 @@ Settings:
       Dim Only: "Aðeins dekkja"
     Click Scrollbar Track to Scroll: "Fletta með því að smella á skrunstiku"
   Player Settings:
+    Autoplay Videos Opened in Background: "Ræsa myndskeið í bakgrunnsflipum þegar þú skiptir yfir á þá"
     Expanded Ambient Mode: "Útvíkkuð umhverfislýsing"
     Ambient Mode Strength: "Styrkur umhverfislýsingar"
     Navigation Keys Follow Focus: "Leiðsagnarlyklar fylgja fókus"
@@ -1130,6 +1150,7 @@ Settings:
     Continue Playback When Screen Is Locked: 'Halda spilun áfram þegar skjárinn er læstur'
     Switch to Audio in Background: 'Skipta yfir í hljóðsnið í bakgrunni'
     Ignore Headphone Controls: 'Hunsa stýringar heyrnartóla'
+    Pause When Headphones Disconnect: 'Gera hlé þegar heyrnartól aftengjast'
     Music Visualizer: Tónlistarmyndgerð
     Automatically Open Chapters: Opna kafla sjálfkrafa
     Caption Appearance:
@@ -1230,6 +1251,7 @@ Settings:
     Rotate Wide Videos to Landscape in Fullscreen: 'Snúa breiðum myndskeiðum lárétt á öllum skjánum'
     Swipe Up or Down to Enter or Exit Fullscreen: 'Strjúktu upp eða niður til að opna eða loka öllum skjánum'
     Upcoming Videos to Preload: "Fjöldi myndskeiða til að forhlaða"
+    Upcoming RSS Episodes to Preload: "Fjöldi RSS-þátta til að forhlaða"
     Concurrent Preloads: "Samtímis forhleðslur"
     Ignore System Rotation Lock for Fullscreen: Hunsa snúningslæsingu kerfisins fyrir allan skjáinn
     Keep Status Bar Hidden in Fullscreen: "Halda stöðustikunni falinni á öllum skjánum"
@@ -1254,6 +1276,7 @@ Settings:
       Legacy Formats: "Eldri snið"
       Modern Formats: "Nútímaleg snið"
     Ask Before Preloading Large Playlists: "Spyrja áður en stórir spilunarlistar eru forhlaðnir"
+    Pause Preloading on Metered Networks: "Gera hlé á forhleðslu á mældum netum"
     Timestamp Notes:
       Enable: "Virkja tímamerktar glósur"
       Show Notes: 'Sýna glósur'
@@ -1285,6 +1308,7 @@ Settings:
       DLNA Description: Snjallsjónvörp og margmiðlunarspilarar á netinu þínu
       Cast To: Streyma í
       Hide Video Description: Gerir myndskeiðið svart á meðan það heldur áfram að spilast
+      Rotate Screen Description: Skiptir öllum skjánum milli lóðréttrar og láréttrar stöðu, jafnvel þegar snúningur er læstur
     Auto Select Dubs: Spila myndbönd á tungumálum sem þú lest ekki með talsetningu
     Data Saver:
       Data Saver: "Gagnasparnaður"
@@ -1890,6 +1914,7 @@ Settings:
     Confirm New Password: "Staðfesta nýtt lykilorð"
     Save New Password: "Vista nýtt lykilorð"
     Account Management Failed: "Ekki tókst að hlaða upplýsingum um samstillingarreikninginn."
+    Account Changed Elsewhere: "Samstillingaraðgangurinn breyttist í öðrum glugga. Athugaðu hann og reyndu aftur."
     All Password Fields Required: "Fylltu út alla lykilorðsreiti."
     New Password Too Short: "Nýja lykilorðið verður að vera að minnsta kosti 8 stafir."
     New Passwords Do Not Match: "Nýju lykilorðin passa ekki saman."
@@ -2680,6 +2705,7 @@ Video:
       Note: Glósa
     Hide Video: Fela myndskeið
     Rotate to Landscape: 'Snúa í lárétta stöðu'
+    Rotate Screen: Snúa skjá
   External Media:
     Open Local Network Link: "Opna {url}? Þessi tengill vísar á þessa tölvu eða staðarnetið þitt."
     Dislikes: "Neikvætt atkvæði | Neikvæð atkvæði"
@@ -3068,6 +3094,7 @@ Tooltips:
     Continue Playback When Screen Is Locked: 'Heldur hljóði í spilun í bakgrunni og birtir miðlunarstýringar Android. Slökktu á þessu til að gera hlé þegar forritið er ekki lengur sýnilegt.'
     Switch to Audio in Background: 'Spilar hljóðsnið á meðan forritið er í bakgrunni eða slökkt er á skjánum, sem sparar gögn og rafhlöðu. Mynd í mynd heldur myndskeiðinu. Myndskeiðið kemur aftur þegar þú opnar forritið á ný. Krefst þess að spilun haldi áfram þegar skjárinn er læstur.'
     Ignore Headphone Controls: 'Hunsar skipanir um spilun, hlé og að sleppa frá Bluetooth-tækjum, heyrnartólum með snúru og margmiðlunarlyklum á lyklaborðum, svo að óviljandi snerting á heyrnartólum trufli ekki spilun. Stýringar í forritinu og í margmiðlunartilkynningunni virka áfram.'
+    Pause When Headphones Disconnect: 'Gerir hlé á spilun þegar Bluetooth-tækið eða snúrutengdu heyrnartólin sem spila hljóðið aftengjast, í stað þess að halda áfram í hátalaranum.'
     Auto-select Translated Captions: Þegar þetta er virkt er sjálfkrafa þýddur texti á völdu tungumáli tekinn fram yfir þegar kveikt er á skjátextum, ef myndbandið býður ekki upp á samsvarandi frumtexta. Þýddir textar eru alltaf í boði í skjátextavalmyndinni.
     Use Quick Playback Speed Bar: Sýnir stiku til að breyta spilunarhraða hratt hægra megin í stjórntækjum spilarans. Ef kveikt er á handvirkri vistun spilunarhraða fyrir hverja rás birtist þar einnig hnappur til að vista hraðann fyrir núverandi rás.
     Multiply Seek Interval by Playback Rate: Þegar þetta er virkt margfaldast stökkskrefin með núverandi spilunarhraða, svo hvert stökk fram eða aftur nær yfir stærri hluta myndbandsins á meiri hraða. Ef slökkt er á þessu haldast þau eins á öllum hraða.
@@ -3086,10 +3113,12 @@ Tooltips:
       Þau geta einnig valdið því að Sjálfvirkt vanmeti tengingarhraðann og velji minni gæði.
       Streymi sem er takmarkað við eina beiðni í einu hunsar þessa stillingu.
     Upcoming Videos to Preload: "Sækir og vistar yt-dlp-streymisslóðir fyrir allt að þennan fjölda myndskeiða sem geta spilast næst. Áhorfsbiðröðin hefur forgang fram yfir spilunarlista og tillögur."
-    Concurrent Preloads: "Hámarksfjöldi yt-dlp-ferla sem eru notaðir til að forhlaða myndskeiðum samtímis. Hærri gildi nota meira örgjörvaafl, minni og netbandvídd."
+    Upcoming RSS Episodes to Preload: "Sækir og vistar yt-dlp-streymisslóðir fyrir allt að þennan fjölda RSS-þátta sem geta spilast næst úr áhorfsbiðröðinni eða spilunarlista, svo þeir byrji fyrr. Hlaðvarpshýslar kunna að telja hvern forhlaðinn þátt sem niðurhal."
+    Concurrent Preloads: "Hámarksfjöldi yt-dlp-ferla sem eru notaðir til að forhlaða myndskeiðum og RSS-þáttum samtímis. Hærri gildi nota meira örgjörvaafl, minni og netbandvídd."
     Ignore System Rotation Lock for Fullscreen: Snúðu tækinu til að opna og loka öllum skjánum, jafnvel þótt slökkt sé á sjálfvirkum snúningi í Android.
     Keep Status Bar Hidden in Fullscreen: "Sýna stöðustikuna aðeins þegar þú strýkur frá skjábrúninni og fela hana aftur eftir smástund. Að ýta á spilarann sýnir hana ekki lengur."
     Ask Before Preloading Large Playlists: "Biður um staðfestingu áður en öll myndskeið spilunarlista með fleiri en {count} myndskeið eru forhlaðin."
+    Pause Preloading on Metered Networks: "Hættir að forhlaða væntanleg myndskeið og RSS-þætti á meðan þú notar farsímagögn eða annað mælt net og heldur áfram þegar netið er ekki lengur mælt."
     Enable Timestamp Notes: "Bætir við hnappi í spilarann sem gerir hlé á myndskeiðinu og opnar glósu sem tengir á núverandi augnablik, auk hnappsins Bæta við merki sem vistar augnablikið án þess að gera hlé, svo þú getir bætt við glósu síðar. Báðir hnapparnir hafa einnig flýtilykla. Glósusíðan safnar glósunum þínum eftir myndskeiðum, þar sem þú getur breytt þeim, afritað þær sem Markdown, vistað þær í skrá eða, á tölvu, bætt þeim við Obsidian."
     Double-Tap the Sides to Skip: "Tvísmelltu á hægri hlið myndskeiðsins til að hraðspóla áfram eða á vinstri hliðina til að spóla til baka, um millibil hraðspólunar. Hver frekari snerting á sömu hlið spólar aftur."
     Double-Tap With Two Fingers to Skip Chapters: "Tvísmelltu með tveimur fingrum hægra megin á myndskeiðinu til að hoppa í næsta kafla, eða vinstra megin til að fara aftur í upphaf núverandi kafla. Fyrstu 3 sekúndur kafla fer vinstri hliðin í staðinn í fyrri kafla, svo með því að endurtaka það ferðu aftur á bak í gegnum kaflana."
@@ -3132,7 +3161,7 @@ Tooltips:
     Show Watch Dates: Sýnir undir myndskeiðum sem búið er að horfa á í myndskeiðalistum hvenær þú horfðir síðast á þau.
     Minimum Views in Search Results: "Felur myndskeið með færri áhorfum úr leitarniðurstöðum. Beinar útsendingar, væntanlegar frumsýningar og myndskeið án áhorfsfjölda eru áfram sýnileg."
     Hide Subscribed in Up Next: Felur myndskeið frá rásum sem þú ert áskrifandi að í Næst í spilun á áhorfssíðunni, þar á meðal tillögur á lokaskjá og í fullum skjá. Sjálfvirk spilun sleppir þeim líka.
-    Hide Videos: Myndskeið sem þú felur úr valmynd þeirra birtast ekki í leitarniðurstöðum, Í umræðunni, Vinsælast og meðmælum. Ferill, spilunarlistarnir þínir og rásasíður sýna þau áfram.
+    Hidden Videos: Myndskeið sem þú felur úr valmynd þeirra birtast ekki í leitarniðurstöðum, Í umræðunni, Vinsælast, meðmælum og áskriftum. Ferill, spilunarlistarnir þínir og rásasíður sýna þau áfram.
     Hide Playlist Actions: Felur Bæta við spilunarlista, flýtibókamerki og flýtilykla þeirra, og vistun og afritun spilunarlista í öllu forritinu. Sérsníða leiðsögn sýnir eða felur síðuna Spilunarlistar.
     Hide Sharing Actions: Felur Deila-hnappana á áhorfssíðunni, í spilaranum og á rásum, spilunarlistum og færslum.
     Hide Recommendation Details: Felur hvers vegna YouTube mælir með myndskeiðum á forsíðunni og hnappana til að gefa endurgjöf um þau.
@@ -3166,6 +3195,7 @@ Tooltips:
     TV Screen Margin: "Heldur viðmótinu frá brúnum skjásins, sem mörg sjónvörp skera af. Slökktu á þessu ef sjónvarpið þitt sýnir alla myndina."
     Toggle Playback With Tab Icon: Ef smellt er á tákn flipa með myndskeiði í spilun eða í hléi er gert hlé á því eða það haldið áfram án þess að skipta yfir á þann flipa.
     Switch Tabs on Mouse Release: "Smellur á flipa skiptir yfir á hann þegar þú sleppir músarhnappnum í stað þess þegar þú ýtir á hann, svo að draga flipa til að færa hann skiptir ekki yfir á hann."
+    Switch Tabs With Mouse Wheel: "Að snúa músarhjólinu yfir flipastikunni skiptir yfir á fyrri eða næsta flipa. Haltu {modifier} niðri til að fletta flipunum í staðinn."
     Only Show Important Notifications: Felur tilkynningar í forritinu sem aðeins staðfesta aðgerð eða greina frá stöðu, þar á meðal þær sem bjóða upp á Afturkalla. Villur, viðvaranir, áminningar sem þú hefur sett upp og tilkynningar sem biðja um ákvörðun, eins og uppfærslubeiðnir, birtast áfram. Framvinda bakgrunnsaðgerða, eins og uppfærsla áskrifta, birtist á almennu framvindustikunni í stað tilkynningar. Kerfistilkynningar verða ekki fyrir áhrifum.
     Visible Search Suggestions: "Stillir hversu margar færslur úr leitarferli og tillögur leitarstikan sýnir áður en fletta þarf listanum. Listinn nær aldrei út fyrir neðri brún gluggans."
     Tab Width: Gefur öllum flipum á láréttu flipastikunni sömu breidd. Sjálfvirkt lagar breidd hvers flipa að titli hans.
@@ -3205,6 +3235,7 @@ KeyboardShortcutPrompt:
       Tabs: "Forrit: Flipar"
       Search and Page: "Forrit: Leit og síða"
       Window and View: "Forrit: Gluggi og sýn"
+      Vim Navigation: 'Forrit: Leiðsögn í Vim-stíl'
   New Tab: Stofna nýjan flipa
   Close Tab: Loka núverandi flipa
   Reload Tab: Endurhlaða núverandi flipa
@@ -3231,6 +3262,15 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Stofna nýjan huliðsflipa
   Shortcuts Label: Flýtileiðir
   Refresh Subscriptions: Endurnýja áskriftastrauminn
+  Sequence Hint: 'Þessar flýtileiðir geta líka verið tveir lyklar sem ýtt er á hvorn á eftir öðrum, eins og G G. Spilari sem er í fókus heldur sínum eigin flýtileiðum.'
+  Scroll Down: 'Skruna niður'
+  Scroll Up: 'Skruna upp'
+  Scroll Half Page Down: 'Skruna hálfa síðu niður'
+  Scroll Half Page Up: 'Skruna hálfa síðu upp'
+  Scroll to Top: 'Skruna efst'
+  Scroll to Bottom: 'Skruna neðst'
+  Open Link: 'Sýna vísbendingar til að opna tengil eða ýta á hnapp'
+  Open Link in New Tab: 'Sýna vísbendingar til að opna tengil í nýjum flipa'
 CommandPalette:
   Title: Skipanaspjald
   Open: Opna skipanaspjald
@@ -4032,5 +4072,5 @@ Date Picker:
 Restart Confirmation:
   Title: 'Endurræsa OpenTubeX?'
   Message: 'Niðurhöl enn í gangi: {count}. Endurræsa OpenTubeX samt? | Niðurhöl enn í gangi: {count}. Endurræsa OpenTubeX samt?'
-Video Hidden: Myndskeið falið í leit og meðmælum
-Video Unhidden: Myndskeið birtist aftur í leit og meðmælum
+Video Hidden From Lists: Myndskeið falið í leit, meðmælum og áskriftum
+Video Shown In Lists Again: Myndskeið birtist aftur í leit, meðmælum og áskriftum

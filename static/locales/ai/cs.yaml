@@ -352,6 +352,8 @@ Subscriptions:
     Follow Settings: "Nastavení sledování"
     Play Live Streams Automatically: Automaticky přehrávat živá vysílání
     Play Live Streams Automatically Description: "Přehrává je bez zvuku na kartě na pozadí, dokud běží OpenTubeX, i ze systémové lišty, aby si váš účet Twitch udržel série sledování."
+    Live Notifications On: "Dostanete upozornění, když {channel} začne vysílat živě"
+    Live Notifications Disabled In Settings: "Upozornění pro {channel} jsou zapnutá, ale upozornění na živé přenosy máte v nastavení vypnutá"
 Trending:
   Music: Hudba
   Load Error: Trendy se nepodařilo načíst.
@@ -373,8 +375,8 @@ User Playlists:
   Edit: "Upravit"
   Pin to Navigation: "Připnout do navigace"
   Unpin from Navigation: "Odepnout z navigace"
-  Pin to Top: "Připnout nahoru"
-  Unpin from Top: "Odepnout shora"
+  Pin to Top of Playlists: "Připnout nahoru v playlistech"
+  Unpin from Top of Playlists: "Odepnout shora v playlistech"
   Pinned to Top: "Připnuto nahoře"
   Reorder Hint: Přetáhněte nebo použijte klávesy se šipkami pro změnu pořadí
   Add new videos to the top (custom order): "Přidávat nová videa na začátek (vlastní pořadí)"
@@ -567,6 +569,19 @@ Settings:
     Mobile Hint: "Potažením minipřehrávače nahoru se vrátíte k videu, potažením do strany přehrajete další nebo předchozí video."
     Desktop Mini Player: "Minipřehrávač na počítači"
     Mobile Mini Player: "Minipřehrávač na mobilu"
+  Media Notification:
+    Title: "Oznámení médií"
+    Customize: "Přizpůsobit oznámení médií"
+    Add Button: "Přidat tlačítko"
+    Empty: "Nejsou vybrána žádná další tlačítka"
+    Hint: "Android zobrazí první tlačítka, která se vejdou vedle tlačítek Předchozí, Přehrát a Další. Když video nemá předchozí nebo další video, zaujmou jejich místo první tlačítka. Tlačítka se zobrazují jen u videí, na která se vztahují."
+    Playlist: "Playlist"
+    Single Video: "Jednotlivé video"
+    Rewind: "Přetočit zpět"
+    Fast Forward: "Přetočit vpřed"
+    Previous Chapter: "Předchozí kapitola"
+    Next Chapter: "Další kapitola"
+    Add Marker: "Přidat záložku"
   Quick Settings:
     Quick Settings: Rychlé nastavení
     Customize Quick Settings: Přizpůsobit rychlé nastavení
@@ -621,6 +636,9 @@ Settings:
       Disk: disku
     Label: Výkon
   General Settings:
+    Vim Navigation:
+      Label: 'Navigace ve stylu Vim'
+      Description: 'Ve výchozím nastavení J a K posouvají stránku a F zobrazí nápovědy, které po napsání otevřou odkaz, jako v rozšíření Vimium. Přehrávač s fokusem si ponechává vlastní zkratky.'
     Open Profile List First:
       Label: Nejprve otevřít seznam profilů
       Description: Rychlá nastavení otevřete kliknutím pravým tlačítkem na ikonu profilu nebo jejím podržením.
@@ -867,6 +885,7 @@ Settings:
     TV Screen Margin: "Okraj obrazovky"
     Toggle Playback With Tab Icon: Přehrávat a pozastavovat ikonou karty
     Switch Tabs on Mouse Release: "Přepínat karty při uvolnění tlačítka myši"
+    Switch Tabs With Mouse Wheel: "Přepínat karty kolečkem myši"
     Show New Tab Button Next to Tabs: Zobrazovat tlačítko nové karty vedle karet
     Theme and Colors: "Motiv a barvy"
     Font Size: Velikost písma
@@ -1075,6 +1094,7 @@ Settings:
       Dim Only: "Pouze ztmavit"
     Click Scrollbar Track to Scroll: "Posouvat kliknutím na posuvník"
   Player Settings:
+    Autoplay Videos Opened in Background: "Spouštět videa na kartách na pozadí, když se na ně přepnete"
     Expanded Ambient Mode: "Rozšířený ambientní režim"
     Ambient Mode Strength: "Síla ambientního režimu"
     Navigation Keys Follow Focus: "Navigační klávesy sledují fokus"
@@ -1129,6 +1149,7 @@ Settings:
     Continue Playback When Screen Is Locked: 'Pokračovat v přehrávání při zamčené obrazovce'
     Switch to Audio in Background: 'Na pozadí přepnout na zvukové formáty'
     Ignore Headphone Controls: 'Ignorovat ovládání ze sluchátek'
+    Pause When Headphones Disconnect: 'Pozastavit při odpojení sluchátek'
     Music Visualizer: Hudební vizualizér
     Automatically Open Chapters: Automaticky otevírat kapitoly
     Caption Appearance:
@@ -1227,6 +1248,7 @@ Settings:
     Rotate Wide Videos to Landscape in Fullscreen: 'Otočit široká videa na šířku v režimu celé obrazovky'
     Swipe Up or Down to Enter or Exit Fullscreen: 'Přejetím nahoru nebo dolů otevřít či opustit celou obrazovku'
     Upcoming Videos to Preload: "Počet videí k přednačtení"
+    Upcoming RSS Episodes to Preload: "Počet epizod RSS k přednačtení"
     Concurrent Preloads: "Souběžná přednačtení"
     Ignore System Rotation Lock for Fullscreen: Ignorovat systémový zámek otáčení pro celou obrazovku
     Keep Status Bar Hidden in Fullscreen: "Ponechat stavový řádek skrytý na celé obrazovce"
@@ -1251,6 +1273,7 @@ Settings:
       Legacy Formats: "Starší formáty"
       Modern Formats: "Moderní formáty"
     Ask Before Preloading Large Playlists: "Ptát se před přednačtením velkých playlistů"
+    Pause Preloading on Metered Networks: "Pozastavit přednačítání v měřených sítích"
     Timestamp Notes:
       Enable: "Povolit poznámky s časovými značkami"
       Show Notes: "Zobrazit poznámky"
@@ -1282,6 +1305,7 @@ Settings:
       DLNA Description: Chytré televizory a přehrávače médií ve vaší síti
       Cast To: Vysílat do
       Hide Video Description: Začerní video, zatímco se dál přehrává
+      Rotate Screen Description: Přepíná celou obrazovku mezi orientací na výšku a na šířku, i když je otáčení uzamčeno
     Auto Select Dubs: Přehrávat dabing u videí v jazycích, které nečtete
     Data Saver:
       Data Saver: "Úspora dat"
@@ -1885,6 +1909,7 @@ Settings:
     Confirm New Password: "Potvrdit nové heslo"
     Save New Password: "Uložit nové heslo"
     Account Management Failed: "Podrobnosti synchronizačního účtu se nepodařilo načíst."
+    Account Changed Elsewhere: "Účet synchronizace se změnil v jiném okně. Zkontrolujte ho a zkuste to znovu."
     All Password Fields Required: "Vyplňte všechna pole hesla."
     New Password Too Short: "Nové heslo musí mít alespoň 8 znaků."
     New Passwords Do Not Match: "Nová hesla se neshodují."
@@ -2663,6 +2688,7 @@ Video:
       Note: Poznámka
     Hide Video: Skrýt video
     Rotate to Landscape: 'Otočit na šířku'
+    Rotate Screen: Otočit obrazovku
   External Media:
     Open Local Network Link: "Otevřít {url}? Tento odkaz vede na tento počítač nebo do vaší místní sítě."
     Dislikes: "Dislajk | Dislajky | Dislajků"
@@ -3051,6 +3077,7 @@ Tooltips:
     Continue Playback When Screen Is Locked: 'Ponechá zvuk přehrávaný na pozadí a zpřístupní ovládání médií systému Android. Vypnutím se přehrávání pozastaví, jakmile aplikace přestane být viditelná.'
     Switch to Audio in Background: 'Přehrává zvukové formáty, když aplikace běží na pozadí nebo je obrazovka vypnutá, což šetří data i baterii. Obraz v obraze video zachová. Video se vrátí, jakmile aplikaci znovu otevřete. Vyžaduje pokračování přehrávání při zamčené obrazovce.'
     Ignore Headphone Controls: 'Ignoruje příkazy k přehrávání, pozastavení a přeskočení z Bluetooth zařízení, kabelových sluchátek a multimediálních kláves na klávesnicích, aby náhodná klepnutí na sluchátka nepřerušila přehrávání. Ovládání v aplikaci a v oznámení médií funguje dál.'
+    Pause When Headphones Disconnect: 'Pozastaví přehrávání, když se odpojí zařízení Bluetooth nebo kabelová sluchátka, která přehrávají zvuk, místo aby pokračovalo v reproduktoru.'
     Auto-select Translated Captions: Pokud je funkce zapnutá a video neposkytuje odpovídající původní stopu, upřednostní se při zapnutí titulků automaticky přeložená stopa v preferovaném jazyce titulků. Přeložené stopy zůstávají v nabídce titulků dostupné v obou případech.
     Use Quick Playback Speed Bar: Zobrazí na pravé straně ovládacích prvků přehrávače panel rychlé volby rychlosti. Pokud je zapnuté ruční ukládání rychlosti přehrávání pro jednotlivé kanály, panel obsahuje také tlačítko pro uložení rychlosti aktuálního kanálu.
     Multiply Seek Interval by Playback Rate: Pokud je funkce zapnutá, intervaly přeskočení se násobí aktuální rychlostí přehrávání, takže přeskočení vpřed nebo zpět při vyšších rychlostech pokryje větší část videa. Pokud je vypnutá, zůstávají při každé rychlosti stejné.
@@ -3069,10 +3096,12 @@ Tooltips:
       Mohou také způsobit, že automatický režim podhodnotí rychlost připojení a zvolí nižší kvalitu.
       Streamy omezené na jeden požadavek současně toto nastavení ignorují.
     Upcoming Videos to Preload: "Načte a uloží do mezipaměti adresy streamů yt-dlp až pro tento počet videí, která se mohou přehrát jako další. Fronta sledování má přednost před playlisty a doporučeními."
-    Concurrent Preloads: "Maximální počet procesů yt-dlp použitých k současnému přednačítání videí. Vyšší hodnoty využívají více výkonu procesoru, paměti a šířky pásma sítě."
+    Upcoming RSS Episodes to Preload: "Načte a uloží do mezipaměti adresy streamů yt-dlp až pro tento počet epizod RSS, které se mohou přehrát jako další z fronty sledování nebo playlistu, aby se spustily rychleji. Hostingy podcastů mohou každou přednačtenou epizodu započítat jako stažení."
+    Concurrent Preloads: "Maximální počet procesů yt-dlp použitých k současnému přednačítání videí a epizod RSS. Vyšší hodnoty využívají více výkonu procesoru, paměti a šířky pásma sítě."
     Ignore System Rotation Lock for Fullscreen: Fyzickým otočením zařízení zapnete a vypnete celou obrazovku, i když je automatické otáčení v Androidu vypnuté.
     Keep Status Bar Hidden in Fullscreen: "Zobrazit stavový řádek jen při přejetí od okraje obrazovky a po chvíli jej znovu skrýt. Klepnutí na přehrávač jej už nezobrazí."
     Ask Before Preloading Large Playlists: "Před přednačtením všech videí playlistu s více než {count} videi požádá o potvrzení."
+    Pause Preloading on Metered Networks: "Zastaví přednačítání nadcházejících videí a epizod RSS, když používáte mobilní data nebo jinou měřenou síť, a pokračuje, jakmile síť přestane být měřená."
     Enable Timestamp Notes: "Přidá do přehrávače tlačítko, které pozastaví video a otevře poznámku s odkazem na aktuální okamžik, a tlačítko Přidat záložku, které okamžik uloží bez pozastavení, takže poznámku můžete přidat později. Obě mají také klávesové zkratky. Stránka Poznámky shromažďuje vaše poznámky podle videa; můžete je upravovat, kopírovat jako Markdown, ukládat do souboru nebo je na počítači přidat do Obsidianu."
     Double-Tap the Sides to Skip: "Dvojitým klepnutím na pravou stranu videa přetočíte vpřed, na levou stranu vzad, a to o interval rychlého přetáčení vpřed / vzad. Každé další klepnutí na stejnou stranu přetočí znovu."
     Double-Tap With Two Fingers to Skip Chapters: "Dvojitým klepnutím dvěma prsty na pravou stranu videa přejdete na další kapitolu, na levou stranu se vrátíte na začátek aktuální kapitoly. Během prvních 3 sekund kapitoly vás levá strana místo toho přesune na předchozí kapitolu, takže opakováním postupně procházíte kapitoly zpět."
@@ -3115,7 +3144,7 @@ Tooltips:
     Show Watch Dates: U zhlédnutých videí v seznamech videí zobrazuje, kdy jste je naposledy sledovali.
     Minimum Views in Search Results: "Skryje z výsledků hledání videa s menším počtem zhlédnutí. Živé přenosy, nadcházející premiéry a videa bez počtu zhlédnutí zůstanou viditelné."
     Hide Subscribed in Up Next: Skryje videa z kanálů, které odebíráte, z části Další na stránce přehrávání, včetně doporučení na závěrečné obrazovce a na celé obrazovce. Automatické přehrávání je také přeskočí.
-    Hide Videos: Videa, která skryjete z jejich nabídky, se nezobrazují ve výsledcích vyhledávání, trendech, populárních ani doporučeních. Historie, vaše playlisty a stránky kanálů je zobrazují i nadále.
+    Hidden Videos: Videa, která skryjete z jejich nabídky, se nezobrazují ve výsledcích vyhledávání, trendech, populárních, doporučeních ani odběrech. Historie, vaše playlisty a stránky kanálů je zobrazují i nadále.
     Hide Playlist Actions: Skryje v celé aplikaci Přidat do playlistu, rychlé uložení a jejich klávesové zkratky a také ukládání a kopírování playlistů. Stránku Playlisty zobrazíte nebo skryjete v Přizpůsobit navigaci.
     Hide Sharing Actions: Skryje tlačítka Sdílet na stránce přehrávání, v přehrávači a u kanálů, playlistů a příspěvků.
     Hide Recommendation Details: Skryje, proč YouTube doporučuje videa na domovské stránce, a tlačítka pro zpětnou vazbu k nim.
@@ -3149,6 +3178,7 @@ Tooltips:
     TV Screen Margin: "Drží rozhraní dál od okrajů obrazovky, které mnoho televizorů ořezává. Vypněte, pokud váš televizor zobrazuje celý obraz."
     Toggle Playback With Tab Icon: Kliknutím na ikonu karty s přehrávaným nebo pozastaveným videem jej pozastavíte nebo obnovíte, aniž byste na tuto kartu přepnuli.
     Switch Tabs on Mouse Release: "Kliknutím na kartu se na ni přepnete až po uvolnění tlačítka myši, nikoli při jeho stisknutí, takže přetažení karty kvůli přesunutí na ni nepřepne."
+    Switch Tabs With Mouse Wheel: "Otočení kolečka myši nad lištou karet přepne na předchozí nebo další kartu. Podržením {modifier} místo toho karty posunete."
     Only Show Important Notifications: Skryje oznámení v aplikaci, která pouze potvrzují akci nebo hlásí stav, včetně těch s možností Zpět. Chyby, varování, nastavená připomenutí a oznámení vyžadující rozhodnutí, například výzvy k aktualizaci, se zobrazují i nadále. Průběh operací na pozadí, například obnovování odběrů, se místo oznámení zobrazuje v globálním ukazateli průběhu. Systémová oznámení nejsou ovlivněna.
     Visible Search Suggestions: "Určuje, kolik položek historie vyhledávání a návrhů zobrazí vyhledávací pole, než se jeho seznam začne posouvat. Seznam nikdy nepřesáhne spodní okraj okna."
     Tab Width: Nastaví všem kartám na vodorovném panelu stejnou šířku. Automaticky přizpůsobí šířku každé karty jejímu názvu.
@@ -3188,6 +3218,7 @@ KeyboardShortcutPrompt:
       Tabs: "Aplikace: Karty"
       Search and Page: "Aplikace: Hledání a stránka"
       Window and View: "Aplikace: Okno a zobrazení"
+      Vim Navigation: 'Aplikace: Navigace ve stylu Vim'
   New Tab: Vytvořit novou kartu
   Close Tab: Zavřít aktuální kartu
   Reload Tab: Znovu načíst aktuální kartu
@@ -3214,6 +3245,15 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Vytvořit novou anonymní kartu
   Shortcuts Label: Zkratky
   Refresh Subscriptions: Obnovit kanál odběrů
+  Sequence Hint: 'Tyto zkratky mohou být také dvě klávesy stisknuté po sobě, například G G. Přehrávač s fokusem si ponechává vlastní zkratky.'
+  Scroll Down: 'Posunout dolů'
+  Scroll Up: 'Posunout nahoru'
+  Scroll Half Page Down: 'Posunout o půl stránky dolů'
+  Scroll Half Page Up: 'Posunout o půl stránky nahoru'
+  Scroll to Top: 'Posunout na začátek'
+  Scroll to Bottom: 'Posunout na konec'
+  Open Link: 'Zobrazit nápovědy pro otevření odkazu nebo stisknutí tlačítka'
+  Open Link in New Tab: 'Zobrazit nápovědy pro otevření odkazu na nové kartě'
 CommandPalette:
   Title: Paleta příkazů
   Open: Otevřít paletu příkazů
@@ -4015,5 +4055,5 @@ Date Picker:
 Restart Confirmation:
   Title: 'Restartovat OpenTubeX?'
   Message: 'Stále probíhá stahování. Přesto restartovat OpenTubeX? | Stále probíhající stahování: {count}. Přesto restartovat OpenTubeX? | Stále probíhající stahování: {count}. Přesto restartovat OpenTubeX?'
-Video Hidden: Video skryto z vyhledávání a doporučení
-Video Unhidden: Video se znovu zobrazuje ve vyhledávání a doporučeních
+Video Hidden From Lists: Video skryto z vyhledávání, doporučení a odběrů
+Video Shown In Lists Again: Video se znovu zobrazuje ve vyhledávání, doporučeních a odběrech

@@ -326,6 +326,8 @@ Subscriptions:
     Follow Settings: Einstellungen zum Folgen
     Play Live Streams Automatically: Livestreams automatisch abspielen
     Play Live Streams Automatically Description: Spielt sie stumm in einem Hintergrund-Tab ab, solange OpenTubeX läuft, auch aus dem Infobereich, damit dein Twitch-Konto seine Zuschauerserien behält.
+    Live Notifications On: "Du wirst benachrichtigt, wenn {channel} live geht"
+    Live Notifications Disabled In Settings: "Benachrichtigungen für {channel} sind an, aber Live-Benachrichtigungen sind in deinen Einstellungen ausgeschaltet"
 Trending:
   Trending: Trends
   Trending Tabs: Trends-Tabs
@@ -453,8 +455,8 @@ User Playlists:
   Quick Bookmark Enabled: Schnelle Lesezeichen aktiviert
   Pin to Navigation: An Navigation anheften
   Unpin from Navigation: Von Navigation lösen
-  Pin to Top: "Oben anheften"
-  Unpin from Top: "Oben lösen"
+  Pin to Top of Playlists: "Oben in Playlists anheften"
+  Unpin from Top of Playlists: "Oben in Playlists lösen"
   Pinned to Top: "Oben angeheftet"
   Synced with YouTube: "Mit YouTube synchronisiert"
   Playlist Groups:
@@ -713,6 +715,19 @@ Settings:
     Mobile Hint: "Wische den Mini-Player nach oben, um zum Video zurückzukehren, oder zur Seite, um das nächste oder vorherige Video abzuspielen."
     Desktop Mini Player: "Mini-Player auf dem Desktop"
     Mobile Mini Player: "Mini-Player auf Mobilgeräten"
+  Media Notification:
+    Title: "Medienbenachrichtigung"
+    Customize: "Medienbenachrichtigung anpassen"
+    Add Button: "Schaltfläche hinzufügen"
+    Empty: "Keine zusätzlichen Schaltflächen ausgewählt"
+    Hint: "Android zeigt neben Zurück, Wiedergabe und Weiter die ersten Schaltflächen, die Platz haben. Hat ein Video kein vorheriges oder nächstes Video, nehmen die ersten Schaltflächen deren Plätze ein. Schaltflächen erscheinen nur bei Videos, für die sie gelten."
+    Playlist: "Playlist"
+    Single Video: "Einzelnes Video"
+    Rewind: "Zurückspulen"
+    Fast Forward: "Vorspulen"
+    Previous Chapter: "Vorheriges Kapitel"
+    Next Chapter: "Nächstes Kapitel"
+    Add Marker: "Markierung hinzufügen"
   Subscription Tabs:
     Title: Abo-Registerkarten
     Customize: Abo-Registerkarten anpassen
@@ -748,6 +763,9 @@ Settings:
     Viewing: Ansicht
     Feeds: Feeds
   General Settings:
+    Vim Navigation:
+      Label: 'Navigation im Vim-Stil'
+      Description: 'Standardmäßig scrollen J und K, und F blendet Hinweise ein, die einen Link öffnen, wenn du sie eintippst, wie mit Vimium. Ein fokussierter Player behält seine eigenen Tastenkürzel.'
     Open Profile List First:
       Label: Zuerst die Profilliste öffnen
       Description: Klicke mit der rechten Maustaste auf das Profilsymbol oder halte es gedrückt, um die Schnelleinstellungen zu öffnen.
@@ -1221,6 +1239,7 @@ Settings:
     Show Tab Previews: Tab-Vorschauen anzeigen
     Toggle Playback With Tab Icon: Mit dem Tab-Symbol abspielen und pausieren
     Switch Tabs on Mouse Release: "Tabs beim Loslassen der Maustaste wechseln"
+    Switch Tabs With Mouse Wheel: "Tabs mit dem Mausrad wechseln"
     Show New Tab Button Next to Tabs: Schaltfläche „Neuer Tab“ neben den Tabs anzeigen
     Use Custom Title Bar: Eigene Titelleiste verwenden
     TV Layout: TV-Layout
@@ -1375,6 +1394,7 @@ Settings:
       Hide Video Description: Schwärzt das Video ab, während es weiterläuft
       Mirror Video Description: Spiegelt das Video horizontal
       Rotate Video Description: Dreht seitlich oder kopfüber aufgenommene Videos
+      Rotate Screen Description: Wechselt im Vollbild zwischen Hoch- und Querformat, auch bei gesperrter Drehung
       Seek Bar Filmstrip: Filmstreifen der Zeitleiste
       Seek Bar Filmstrip Description: Zeigt beim Ziehen des Reglers Bilder rund um die Zielstelle
       Center Play Button: Wiedergabetaste in der Mitte
@@ -1405,6 +1425,7 @@ Settings:
     Play Next Video: Empfohlene Videos automatisch abspielen
     Turn on Subtitles by Default: Untertitel standardmäßig einschalten
     Autoplay Videos: Videos automatisch starten
+    Autoplay Videos Opened in Background: Videos in Hintergrund-Tabs starten, wenn du zu ihnen wechselst
     Proxy Videos Through Invidious: Videos durch Invidious leiten
     Autoplay Playlists: Videos in Playlist automatisch abspielen
     Skip Unavailable Playlist Videos: Nicht verfügbare Playlist-Videos überspringen
@@ -1558,14 +1579,17 @@ Settings:
     Continue Playback When Screen Is Locked: Wiedergabe bei gesperrtem Bildschirm fortsetzen
     Switch to Audio in Background: Im Hintergrund zu Audioformaten wechseln
     Ignore Headphone Controls: Kopfhörersteuerung ignorieren
+    Pause When Headphones Disconnect: Pausieren, wenn Kopfhörer getrennt werden
     Skip by Scrolling Over Video Player: Überspringen durch Scrollen
     Navigation Keys Follow Focus: Navigationstasten folgen dem Fokus
     Multiply Seek Interval by Playback Rate: "Bei höherer Geschwindigkeit weiter springen"
     Show Playback Rate Adjusted Timestamp: "An Wiedergabegeschwindigkeit angepasste Zeiten anzeigen"
     Autoplay Interruption Timer: Abbruch-Timer für Automatische Wiedergabe
     Upcoming Videos to Preload: Anzahl vorzuladender Videos
+    Upcoming RSS Episodes to Preload: Anzahl vorzuladender RSS-Folgen
     Concurrent Preloads: Gleichzeitige Vorladungen
     Ask Before Preloading Large Playlists: Vor dem Vorladen großer Playlists fragen
+    Pause Preloading on Metered Networks: Vorladen in getakteten Netzwerken pausieren
     Default Viewing Mode:
       Theater: Kinomodus
       Picture in Picture: Bild im Bild
@@ -2051,7 +2075,7 @@ Settings:
       Channel Page: Kanäle
       General: Allgemein
       Watch Page: Während dem Anschauen
-      Subscriptions Page: Abos
+      Subscriptions Page: Aboseite
       Visible While Paused: Bei pausierter Wiedergabe im Vollfenster/Vollbild sichtbar
       Subscriptions and Channels: Abos und Kanäle
       Blocked Content: Blockierte Inhalte
@@ -2655,6 +2679,7 @@ Settings:
     Confirm New Password: Neues Passwort bestätigen
     Save New Password: Neues Passwort speichern
     Account Management Failed: Die Daten des Synchronisierungskontos konnten nicht geladen werden.
+    Account Changed Elsewhere: Das Synchronisierungskonto wurde in einem anderen Fenster geändert. Prüfe es und versuche es erneut.
     All Password Fields Required: Fülle alle Passwortfelder aus.
     New Password Too Short: Das neue Passwort muss mindestens 8 Zeichen lang sein.
     New Passwords Do Not Match: Die neuen Passwörter stimmen nicht überein.
@@ -3102,6 +3127,7 @@ Video:
     Precise seeking, drag down to exit: Genaues Spulen · Zum Beenden nach unten ziehen
     Playing in Picture-in-Picture: Wird im Bild-im-Bild-Modus wiedergegeben
     Rotate to Landscape: Ins Querformat drehen
+    Rotate Screen: Bildschirm drehen
     Music Mode: Musikmodus
     DLNA:
       Cast: Auf ein DLNA-Gerät übertragen
@@ -3909,6 +3935,7 @@ Tooltips:
       Wiedergabe anzuhalten, sobald die App nicht mehr sichtbar ist.
     Switch to Audio in Background: Spielt Audioformate ab, solange die App im Hintergrund läuft oder der Bildschirm aus ist, und spart so Daten und Akku. Im Bild-in-Bild-Modus bleibt das Video erhalten. Das Video kehrt zurück, sobald du die App wieder öffnest. Erfordert, dass die Wiedergabe bei gesperrtem Bildschirm fortgesetzt wird.
     Ignore Headphone Controls: Ignoriert Befehle zum Abspielen, Pausieren und Überspringen von Bluetooth-Geräten, kabelgebundenen Kopfhörern und Medientasten von Tastaturen, sodass versehentliches Tippen auf Earbuds die Wiedergabe nicht unterbricht. Die Steuerung in der App und in der Medienbenachrichtigung funktioniert weiterhin.
+    Pause When Headphones Disconnect: Pausiert die Wiedergabe, wenn das Bluetooth-Gerät oder die kabelgebundenen Kopfhörer, über die der Ton läuft, getrennt werden, statt über den Lautsprecher weiterzuspielen.
     Voice-over Translation: "Sendet Video-ID, Dauer und gewählte Sprache an den inoffiziellen Voice-over-Dienst von Yandex, wenn du eine Übersetzung anforderst."
     Parallel Segment Loading: >
       Anzahl der Video- und Audiosegmente, die vor der Wiedergabe gleichzeitig geladen werden.
@@ -3921,8 +3948,10 @@ Tooltips:
 
       Streams, die auf jeweils eine Anfrage beschränkt sind, ignorieren diese Einstellung.
     Upcoming Videos to Preload: Ruft die yt-dlp-Stream-URLs von bis zu so vielen Videos ab, die als Nächstes abgespielt werden können, und speichert sie zwischen. Die Warteschlange hat Vorrang vor Playlists und Empfehlungen.
-    Concurrent Preloads: Die maximale Anzahl von yt-dlp-Prozessen, die gleichzeitig Videos vorladen. Höhere Werte benötigen mehr Prozessorleistung, Arbeitsspeicher und Netzwerkbandbreite.
+    Upcoming RSS Episodes to Preload: Ruft die yt-dlp-Stream-URLs von bis zu so vielen RSS-Folgen ab, die als Nächstes aus der Warteschlange oder einer Playlist abgespielt werden können, und speichert sie zwischen, damit sie schneller starten. Podcast-Anbieter zählen jede vorgeladene Folge möglicherweise als Download.
+    Concurrent Preloads: Die maximale Anzahl von yt-dlp-Prozessen, die gleichzeitig Videos und RSS-Folgen vorladen. Höhere Werte benötigen mehr Prozessorleistung, Arbeitsspeicher und Netzwerkbandbreite.
     Ask Before Preloading Large Playlists: Fragt nach einer Bestätigung, bevor alle Videos einer Playlist mit mehr als {count} Videos vorgeladen werden.
+    Pause Preloading on Metered Networks: Lädt anstehende Videos und RSS-Folgen nicht vor, solange du mobile Daten oder ein anderes getaktetes Netzwerk nutzt, und macht weiter, sobald das Netzwerk nicht mehr getaktet ist.
     Rotate Wide Videos to Landscape in Fullscreen: Mit „Nur mit Vollbild-Schaltfläche“ öffnet Wischen nach oben das Vollbild im Hochformat. Tippe dort auf die Vollbild-Schaltfläche, um ins Querformat zu drehen.
     Ignore System Rotation Lock for Fullscreen: Durch Drehen des Geräts zum Vollbild wechseln und es verlassen, auch wenn die automatische Drehung in Android ausgeschaltet ist.
     Keep Status Bar Hidden in Fullscreen: Die Statusleiste nur beim Wischen vom Bildschirmrand einblenden und nach kurzer Zeit wieder ausblenden. Tippen auf den Player blendet sie nicht mehr ein.
@@ -3973,7 +4002,7 @@ Tooltips:
     Hide Videos on Watch: Blendet bereits angesehene Videos aus den Tabs „Videos“, „Shorts“ und „Live“ der Abo- und Kanalseiten aus. Beeinflusst nicht den „Home“-Tab der Kanalseiten
     Hide Watched in Search and Recommendations: Blendet bereits angesehene Videos in Suchergebnissen, unter „Nächster Titel“ auf der Videoseite und in den YouTube-Empfehlungen auf der Startseite aus. Die automatische Wiedergabe überspringt sie ebenfalls.
     Hide Subscribed in Up Next: Blendet Videos von Kanälen, die du abonniert hast, unter „Nächster Titel“ auf der Videoseite aus, auch auf dem Endbildschirm und in den Vollbild-Empfehlungen. Die automatische Wiedergabe überspringt sie ebenfalls.
-    Hide Videos: Videos, die du über ihr Menü ausblendest, erscheinen nicht in Suchergebnissen, Trends, den beliebtesten Videos und Empfehlungen. Der Verlauf, deine Playlists und Kanalseiten zeigen sie weiterhin.
+    Hidden Videos: Videos, die du über ihr Menü ausblendest, erscheinen nicht in Suchergebnissen, Trends, den beliebtesten Videos, Empfehlungen und Abos. Der Verlauf, deine Playlists und Kanalseiten zeigen sie weiterhin.
     Hide Playlist Stats: Blendet die Anzahl der Videos, die Aufrufe, das Datum der letzten Aktualisierung und die Gesamtdauer auf Playlist-Seiten aus.
     Hide Playlist Actions: Blendet „Zur Playlist hinzufügen“, Schnell-Lesezeichen und ihre Tastenkürzel sowie das Speichern und Kopieren von Playlists in der ganzen App aus. Unter „Navigation anpassen“ blendest du die Playlist-Seite ein oder aus.
     Hide Sharing Actions: Blendet die Teilen-Schaltflächen auf der Videoseite, im Player sowie auf Kanälen, Playlists und Beiträgen aus.
@@ -4007,6 +4036,7 @@ Tooltips:
     Tab Width: Gibt jedem Tab in der horizontalen Tableiste dieselbe Breite. Automatisch passt jeden Tab an seinen Titel an.
     Toggle Playback With Tab Icon: Ein Klick auf das Symbol eines Tabs mit laufendem oder pausiertem Video pausiert es oder setzt es fort, ohne zu diesem Tab zu wechseln.
     Switch Tabs on Mouse Release: "Ein Klick auf einen Tab wechselt erst beim Loslassen der Maustaste statt schon beim Drücken zu ihm, sodass das Verschieben eines Tabs nicht zu ihm wechselt."
+    Switch Tabs With Mouse Wheel: "Drehen am Mausrad über der Tableiste wechselt zum vorherigen oder nächsten Tab. Halte {modifier} gedrückt, um stattdessen die Tabs zu scrollen."
     Use Custom Title Bar: Ersetzt die Titelleiste des Systems durch die Tableiste oder, wenn die Tabs nicht oben sind, durch die obere Navigation, um vertikalen Platz zu sparen. Die Fenstersteuerung erscheint in der Ecke dieser Leiste.
     TV Layout: Zeigt große Videoreihen, durch die man sich mit der Fernbedienung bewegt, öffnet Seiten über eine Leiste am Rand und spielt Videos auf dem ganzen Bildschirm ab. Android TV und Google TV starten damit.
     TV Screen Margin: "Hält die Oberfläche von den Rändern des Bildschirms fern, die viele Fernseher abschneiden. Schalte das aus, wenn dein Fernseher das ganze Bild zeigt."
@@ -4112,8 +4142,8 @@ Hashtag:
 Channel Hidden: '{channel} wurde zum Kanalfilter hinzugefügt'
 Go to page: Zu {page} gehen
 Channel Unhidden: '{channel} wurde aus dem Kanalfilter entfernt'
-Video Hidden: Video in Suche und Empfehlungen ausgeblendet
-Video Unhidden: Video wird in Suche und Empfehlungen wieder angezeigt
+Video Hidden From Lists: Video in Suche, Empfehlungen und Abos ausgeblendet
+Video Shown In Lists Again: Video wird in Suche, Empfehlungen und Abos wieder angezeigt
 Trimmed input must be at least N characters long: Gekürzte Eingaben müssen mindestens 1 Zeichen lang sein | Gekürzte Eingaben müssen mindestens {length} Zeichen lang sein
 Tag already exists: Das Schlagwort „{tagName}“ existiert bereits
 Close Banner: Banner schließen
@@ -4201,6 +4231,7 @@ KeyboardShortcutPrompt:
       Tabs: 'App: Tabs'
       Search and Page: 'App: Suche & Seite'
       Window and View: 'App: Fenster & Ansicht'
+      Vim Navigation: 'App: Navigation im Vim-Stil'
   History Backward: Eine Seite zurückgehen
   New Window: Ein neues Fenster öffnen
   Navigate to Settings: Zur Einstellungsseite navigieren
@@ -4220,6 +4251,15 @@ KeyboardShortcutPrompt:
   Search in New Window: In einem neuen Fenster suchen
   Refresh: Feed mit aktuellen Inhalten aktualisieren
   Mark Seen or Watched: Fokussiertes Element als gesehen markieren oder seinen Angesehen-Status umschalten
+  Sequence Hint: 'Diese Tastenkürzel können auch zwei nacheinander gedrückte Tasten sein, etwa G G. Ein fokussierter Player behält seine eigenen Tastenkürzel.'
+  Scroll Down: 'Nach unten scrollen'
+  Scroll Up: 'Nach oben scrollen'
+  Scroll Half Page Down: 'Eine halbe Seite nach unten scrollen'
+  Scroll Half Page Up: 'Eine halbe Seite nach oben scrollen'
+  Scroll to Top: 'Zum Anfang scrollen'
+  Scroll to Bottom: 'Zum Ende scrollen'
+  Open Link: 'Hinweise einblenden, um einen Link zu öffnen oder eine Schaltfläche zu drücken'
+  Open Link in New Tab: 'Hinweise einblenden, um einen Link in einem neuen Tab zu öffnen'
   Large Fast Forward: 10 Sekunden vorspulen / Vorspulen basierend auf der aktuellen Wiedergabegeschwindigkeit
   Mute: Stummschaltung
   Volume Up: Lautstärke erhöhen

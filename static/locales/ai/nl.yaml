@@ -354,6 +354,8 @@ Subscriptions:
     Follow Settings: "Volginstellingen"
     Play Live Streams Automatically: Livestreams automatisch afspelen
     Play Live Streams Automatically Description: "Speelt ze zonder geluid af in een achtergrondtabblad zolang OpenTubeX draait, ook vanuit het systeemvak, zodat je Twitch-account zijn kijkreeksen behoudt."
+    Live Notifications On: "Je krijgt een melding als {channel} live gaat"
+    Live Notifications Disabled In Settings: "Meldingen voor {channel} staan aan, maar livemeldingen staan uit in je instellingen"
 Trending:
   Music: Muziek
   Load Error: Trending kan niet worden geladen.
@@ -376,8 +378,8 @@ User Playlists:
   This playlist is private or does not exist.: "Deze afspeellijst is privé of bestaat niet."
   Pin to Navigation: "Vastmaken aan navigatie"
   Unpin from Navigation: "Losmaken van navigatie"
-  Pin to Top: "Bovenaan vastzetten"
-  Unpin from Top: "Bovenaan losmaken"
+  Pin to Top of Playlists: "Bovenaan afspeellijsten vastzetten"
+  Unpin from Top of Playlists: "Bovenaan afspeellijsten losmaken"
   Pinned to Top: "Bovenaan vastgezet"
   Reorder Hint: Sleep of gebruik de pijltjestoetsen om de volgorde te wijzigen
   Add new videos to the top (custom order): "Nieuwe video’s bovenaan toevoegen (aangepaste volgorde)"
@@ -572,6 +574,19 @@ Settings:
     Mobile Hint: "Veeg de minispeler omhoog om terug te gaan naar de video, of opzij om de volgende of vorige video af te spelen."
     Desktop Mini Player: "Minispeler op desktop"
     Mobile Mini Player: "Minispeler op mobiel"
+  Media Notification:
+    Title: "Mediamelding"
+    Customize: "Mediamelding aanpassen"
+    Add Button: "Knop toevoegen"
+    Empty: "Geen extra knoppen geselecteerd"
+    Hint: "Android toont de eerste knoppen die passen naast Vorige, Afspelen en Volgende. Als een video geen vorige of volgende video heeft, nemen de eerste knoppen hun plaats in. Knoppen verschijnen alleen bij video's waarvoor ze gelden."
+    Playlist: "Afspeellijst"
+    Single Video: "Losse video"
+    Rewind: "Terugspoelen"
+    Fast Forward: "Vooruitspoelen"
+    Previous Chapter: "Vorig hoofdstuk"
+    Next Chapter: "Volgend hoofdstuk"
+    Add Marker: "Markering toevoegen"
   Quick Settings:
     Quick Settings: Snelle instellingen
     Customize Quick Settings: Snelle instellingen aanpassen
@@ -626,6 +641,9 @@ Settings:
       Disk: schijf
     Label: Prestaties
   General Settings:
+    Vim Navigation:
+      Label: 'Navigatie in Vim-stijl'
+      Description: 'Standaard scrollen J en K, en toont F hints die een koppeling openen wanneer je ze typt, zoals bij Vimium. Een speler met focus behoudt zijn eigen sneltoetsen.'
     Open Profile List First:
       Label: Eerst de profiellijst openen
       Description: Klik met de rechtermuisknop op het profielpictogram of houd het ingedrukt om de snelle instellingen te openen.
@@ -872,6 +890,7 @@ Settings:
     TV Screen Margin: "Schermmarge"
     Toggle Playback With Tab Icon: Afspelen en pauzeren met het tabbladpictogram
     Switch Tabs on Mouse Release: "Van tabblad wisselen bij het loslaten van de muisknop"
+    Switch Tabs With Mouse Wheel: "Van tabblad wisselen met het muiswiel"
     Show New Tab Button Next to Tabs: Knop Nieuw tabblad naast de tabbladen tonen
     Theme and Colors: "Thema en kleuren"
     Font Size: Lettergrootte
@@ -1081,6 +1100,7 @@ Settings:
       Dim Only: "Alleen dimmen"
     Click Scrollbar Track to Scroll: "Scrollen door op de schuifbalk te klikken"
   Player Settings:
+    Autoplay Videos Opened in Background: "Video’s in achtergrondtabbladen starten wanneer je ernaar overschakelt"
     Expanded Ambient Mode: "Uitgebreide sfeermodus"
     Ambient Mode Strength: "Sterkte van sfeermodus"
     Navigation Keys Follow Focus: "Navigatietoetsen volgen de focus"
@@ -1137,6 +1157,7 @@ Settings:
     Continue Playback When Screen Is Locked: 'Doorgaan met afspelen wanneer het scherm is vergrendeld'
     Switch to Audio in Background: 'Op de achtergrond overschakelen naar audioformaten'
     Ignore Headphone Controls: 'Hoofdtelefoonbediening negeren'
+    Pause When Headphones Disconnect: 'Pauzeren wanneer de koptelefoon wordt losgekoppeld'
     Music Visualizer: Muziekvisualisatie
     Automatically Open Chapters: Hoofdstukken automatisch openen
     Caption Appearance:
@@ -1246,6 +1267,7 @@ Settings:
     Rotate Wide Videos to Landscape in Fullscreen: 'Brede video’s liggend draaien in volledig scherm'
     Swipe Up or Down to Enter or Exit Fullscreen: 'Veeg omhoog of omlaag om volledig scherm te openen of te sluiten'
     Upcoming Videos to Preload: "Aantal vooraf te laden video’s"
+    Upcoming RSS Episodes to Preload: "Aantal vooraf te laden RSS-afleveringen"
     Concurrent Preloads: "Gelijktijdige voorladingen"
     Ignore System Rotation Lock for Fullscreen: Negeer de rotatievergrendeling van het systeem voor volledig scherm
     Keep Status Bar Hidden in Fullscreen: "Statusbalk verborgen houden in volledig scherm"
@@ -1267,6 +1289,7 @@ Settings:
       Video and Audio: "Video en audio"
     Enable FCast: "FCast inschakelen"
     Ask Before Preloading Large Playlists: "Vragen voordat grote afspeellijsten vooraf worden geladen"
+    Pause Preloading on Metered Networks: "Vooraf laden pauzeren op netwerken met datalimiet"
     Timestamp Notes:
       Enable: "Notities met tijdstempel inschakelen"
       Show Notes: 'Notities tonen'
@@ -1298,6 +1321,7 @@ Settings:
       DLNA Description: Smart-tv's en mediaspelers in je netwerk
       Cast To: Casten naar
       Hide Video Description: Maakt de video zwart terwijl hij blijft afspelen
+      Rotate Screen Description: Wisselt volledig scherm tussen staand en liggend, ook als draaien is vergrendeld
     Auto Select Dubs: Video's in talen die je niet kunt lezen nagesynchroniseerd afspelen
     Data Saver:
       Data Saver: "Databesparing"
@@ -1914,6 +1938,7 @@ Settings:
     Confirm New Password: "Nieuw wachtwoord bevestigen"
     Save New Password: "Nieuw wachtwoord opslaan"
     Account Management Failed: "De gegevens van het synchronisatieaccount konden niet worden geladen."
+    Account Changed Elsewhere: "Het synchronisatieaccount is in een ander venster gewijzigd. Controleer het en probeer het opnieuw."
     All Password Fields Required: "Vul alle wachtwoordvelden in."
     New Password Too Short: "Het nieuwe wachtwoord moet minstens 8 tekens lang zijn."
     New Passwords Do Not Match: "De nieuwe wachtwoorden komen niet overeen."
@@ -2723,6 +2748,7 @@ Video:
       Note: Notitie
     Hide Video: Video verbergen
     Rotate to Landscape: 'Naar liggend draaien'
+    Rotate Screen: Scherm draaien
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'Resterende tijd van preroll-advertentie: {remindingTimeSeconds}s'
     'Remaining SABR backoff time: {remindingTimeSeconds}s': 'Resterende SABR-wachttijd: {remindingTimeSeconds}s'
@@ -3120,6 +3146,7 @@ Tooltips:
     Continue Playback When Screen Is Locked: 'Blijft audio op de achtergrond afspelen en biedt Android-mediabediening. Schakel dit uit om te pauzeren wanneer de app niet meer zichtbaar is.'
     Switch to Audio in Background: 'Speelt audioformaten af terwijl de app op de achtergrond draait of het scherm uit is, wat data en batterij bespaart. Beeld-in-beeld behoudt de video. De video komt terug als je de app weer opent. Vereist dat het afspelen doorgaat als het scherm vergrendeld is.'
     Ignore Headphone Controls: 'Negeert afspeel-, pauzeer- en overslaanopdrachten van Bluetooth-apparaten, bedrade koptelefoons en mediatoetsen op toetsenborden, zodat per ongeluk tikken op oordopjes het afspelen niet onderbreekt. Bediening in de app en in de mediamelding blijft werken.'
+    Pause When Headphones Disconnect: 'Pauzeert het afspelen wanneer het Bluetooth-apparaat of de bekabelde koptelefoon waarop het geluid speelt, wordt losgekoppeld, in plaats van verder te spelen via de luidspreker.'
     Auto-select Translated Captions: Als dit is ingeschakeld en de video geen overeenkomend oorspronkelijk ondertitelingsspoor heeft, krijgt bij het inschakelen van ondertiteling een automatisch vertaald spoor in de voorkeurstaal voor ondertiteling de voorkeur. Vertaalde sporen blijven in beide gevallen beschikbaar in het ondertitelingsmenu.
     Use Quick Playback Speed Bar: Toont rechts in de spelerbediening een balk om snel de afspeelsnelheid te kiezen. Als het handmatig opslaan van afspeelsnelheid per kanaal is ingeschakeld, bevat de balk ook een knop om de snelheid voor het huidige kanaal op te slaan.
     Multiply Seek Interval by Playback Rate: Als dit is ingeschakeld, worden spoelintervallen vermenigvuldigd met de huidige afspeelsnelheid, zodat vooruit- of terugspoelen bij hogere snelheden een groter deel van de video overslaat. Als dit is uitgeschakeld, blijven ze bij elke snelheid gelijk.
@@ -3138,10 +3165,12 @@ Tooltips:
       Hierdoor kan Automatisch de verbindingssnelheid ook onderschatten en een lagere kwaliteit kiezen.
       Streams die tot één aanvraag tegelijk zijn beperkt, negeren deze instelling.
     Upcoming Videos to Preload: "Haalt yt-dlp-stream-URL’s op voor maximaal dit aantal video’s die hierna kunnen worden afgespeeld en bewaart ze in de cache. De kijkwachtrij heeft voorrang op afspeellijsten en aanbevelingen."
-    Concurrent Preloads: "Het maximale aantal yt-dlp-processen dat wordt gebruikt om video's tegelijk vooraf te laden. Hogere waarden gebruiken meer CPU, geheugen en netwerkbandbreedte."
+    Upcoming RSS Episodes to Preload: "Haalt yt-dlp-stream-URL’s op voor maximaal dit aantal RSS-afleveringen die hierna vanuit de kijkwachtrij of een afspeellijst kunnen worden afgespeeld en bewaart ze in de cache, zodat ze sneller starten. Podcasthosts kunnen elke vooraf geladen aflevering als een download tellen."
+    Concurrent Preloads: "Het maximale aantal yt-dlp-processen dat wordt gebruikt om video's en RSS-afleveringen tegelijk vooraf te laden. Hogere waarden gebruiken meer CPU, geheugen en netwerkbandbreedte."
     Ignore System Rotation Lock for Fullscreen: Draai het apparaat om volledig scherm te openen en te sluiten, ook als automatisch draaien in Android uitstaat.
     Keep Status Bar Hidden in Fullscreen: "Toon de statusbalk alleen wanneer je vanaf de schermrand veegt en verberg deze na een moment weer. Tikken op de speler toont hem niet meer."
     Ask Before Preloading Large Playlists: "Vraagt om bevestiging voordat alle video’s van een afspeellijst met meer dan {count} video’s vooraf worden geladen."
+    Pause Preloading on Metered Networks: "Stopt met het vooraf laden van komende video’s en RSS-afleveringen terwijl je mobiele data of een ander netwerk met een datalimiet gebruikt, en gaat verder zodra het netwerk geen datalimiet meer heeft."
     Enable Timestamp Notes: 'Voegt een spelerknop toe die de video pauzeert en een notitie opent die naar het huidige moment linkt, en een knop Markering toevoegen die het moment opslaat zonder te pauzeren, zodat je later een notitie kunt toevoegen. Voor beide zijn er ook sneltoetsen. Op de pagina Notities staan je notities per video, waar je ze kunt bewerken, als Markdown kunt kopiëren, in een bestand kunt opslaan of, op de computer, aan Obsidian kunt toevoegen.'
     Double-Tap the Sides to Skip: "Dubbeltik op de rechterkant van de video om vooruit te spoelen of op de linkerkant om terug te spoelen, met de ingestelde doorspoel-/terugspoelstap. Elke volgende tik op dezelfde kant spoelt opnieuw."
     Double-Tap With Two Fingers to Skip Chapters: "Dubbeltik met twee vingers op de rechterkant van de video om naar het volgende hoofdstuk te gaan, of op de linkerkant om terug te gaan naar het begin van het huidige hoofdstuk. In de eerste 3 seconden van een hoofdstuk gaat de linkerkant in plaats daarvan naar het vorige hoofdstuk, dus door het te herhalen ga je stap voor stap terug door de hoofdstukken."
@@ -3184,7 +3213,7 @@ Tooltips:
     Show Watch Dates: Toont onder bekeken video's in videolijsten wanneer je ze voor het laatst hebt bekeken.
     Minimum Views in Search Results: "Verbergt video's met minder weergaven in de zoekresultaten. Livestreams, aankomende premières en video's zonder aantal weergaven blijven zichtbaar."
     Hide Subscribed in Up Next: Verbergt video’s van kanalen waarop je bent geabonneerd bij Volgende op de afspeelpagina, inclusief aanbevelingen op het eindscherm en in volledig scherm. Automatisch afspelen slaat ze ook over.
-    Hide Videos: Video’s die je via hun menu verbergt, verschijnen niet in zoekresultaten, trending, populairste en aanbevelingen. De geschiedenis, je afspeellijsten en kanaalpagina’s tonen ze nog wel.
+    Hidden Videos: Video’s die je via hun menu verbergt, verschijnen niet in zoekresultaten, trending, populairste, aanbevelingen en abonnementen. De geschiedenis, je afspeellijsten en kanaalpagina’s tonen ze nog wel.
     Hide Playlist Actions: Verbergt Toevoegen aan afspeellijst, de snelle bladwijzer en hun sneltoetsen, en het opslaan en kopiëren van afspeellijsten in de hele app. Navigatie aanpassen toont of verbergt de pagina Afspeellijsten.
     Hide Sharing Actions: Verbergt de knoppen Delen op de kijkpagina, in de speler en bij kanalen, afspeellijsten en berichten.
     Hide Recommendation Details: Verbergt waarom YouTube video's op Start aanbeveelt, en de knoppen om er feedback op te geven.
@@ -3218,6 +3247,7 @@ Tooltips:
     TV Screen Margin: "Houdt de interface weg van de randen van het scherm, die veel tv's afsnijden. Zet dit uit als je tv het hele beeld toont."
     Toggle Playback With Tab Icon: Klikken op het pictogram van een tabblad met een afspelende of gepauzeerde video pauzeert of hervat deze zonder naar dat tabblad te wisselen.
     Switch Tabs on Mouse Release: "Klikken op een tabblad wisselt ernaar wanneer je de muisknop loslaat in plaats van wanneer je erop drukt, zodat het slepen van een tabblad om het te verplaatsen er niet naartoe wisselt."
+    Switch Tabs With Mouse Wheel: "Draaien aan het muiswiel boven de tabbladbalk wisselt naar het vorige of volgende tabblad. Houd {modifier} ingedrukt om in plaats daarvan door de tabbladen te scrollen."
     Only Show Important Notifications: Verbergt meldingen in de app die alleen een actie bevestigen of een status melden, ook als ze Ongedaan maken aanbieden. Fouten, waarschuwingen, herinneringen die je hebt ingesteld en meldingen die om een beslissing vragen, zoals updateverzoeken, worden nog steeds getoond. De voortgang van achtergrondtaken, zoals het vernieuwen van abonnementen, wordt in de algemene voortgangsbalk getoond in plaats van in een melding. Systeemmeldingen worden niet beïnvloed.
     Visible Search Suggestions: "Bepaalt hoeveel items uit de zoekgeschiedenis en suggesties de zoekbalk toont voordat de lijst gaat scrollen. De lijst loopt nooit door voorbij de onderkant van het venster."
     Tab Width: Geeft elk tabblad in de horizontale tabbladbalk dezelfde breedte. Automatisch past de breedte van elk tabblad aan de titel aan.
@@ -3261,6 +3291,7 @@ KeyboardShortcutPrompt:
       Tabs: "App: Tabbladen"
       Search and Page: "App: Zoeken en pagina"
       Window and View: "App: Venster en weergave"
+      Vim Navigation: 'App: Navigatie in Vim-stijl'
   New Tab: Nieuw tabblad maken
   Close Tab: Huidig tabblad sluiten
   Reload Tab: Huidig tabblad opnieuw laden
@@ -3287,6 +3318,15 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Nieuw incognitotabblad maken
   Shortcuts Label: Sneltoetsen
   Refresh Subscriptions: Abonnementenfeed vernieuwen
+  Sequence Hint: 'Deze sneltoetsen kunnen ook twee toetsen zijn die na elkaar worden ingedrukt, zoals G G. Een speler met focus behoudt zijn eigen sneltoetsen.'
+  Scroll Down: 'Omlaag scrollen'
+  Scroll Up: 'Omhoog scrollen'
+  Scroll Half Page Down: 'Een halve pagina omlaag scrollen'
+  Scroll Half Page Up: 'Een halve pagina omhoog scrollen'
+  Scroll to Top: 'Naar boven scrollen'
+  Scroll to Bottom: 'Naar beneden scrollen'
+  Open Link: 'Hints tonen om een koppeling te openen of op een knop te drukken'
+  Open Link in New Tab: 'Hints tonen om een koppeling in een nieuw tabblad te openen'
 CommandPalette:
   Title: Opdrachtpalet
   Open: Opdrachtpalet openen
@@ -4089,5 +4129,5 @@ Date Picker:
 Restart Confirmation:
   Title: 'OpenTubeX herstarten?'
   Message: 'Er loopt nog een download. OpenTubeX toch herstarten? | Downloads die nog lopen: {count}. OpenTubeX toch herstarten?'
-Video Hidden: Video verborgen in zoekresultaten en aanbevelingen
-Video Unhidden: Video weer zichtbaar in zoekresultaten en aanbevelingen
+Video Hidden From Lists: Video verborgen in zoekresultaten, aanbevelingen en abonnementen
+Video Shown In Lists Again: Video weer zichtbaar in zoekresultaten, aanbevelingen en abonnementen

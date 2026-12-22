@@ -405,6 +405,8 @@ Subscriptions:
     Follow Settings: "Configuració del seguiment"
     Play Live Streams Automatically: Reprodueix automàticament les emissions en directe
     Play Live Streams Automatically Description: "Les reprodueix en silenci en una pestanya en segon pla mentre OpenTubeX s'executa, també des de la safata, perquè el vostre compte de Twitch mantingui les ratxes de visualització."
+    Live Notifications On: "Rebràs una notificació quan {channel} comenci una emissió en directe"
+    Live Notifications Disabled In Settings: "Les notificacions de {channel} estan activades, però les notificacions de directes estan desactivades a la configuració"
 Channels:
   Load More Channels: "Carrega més canals"
   Count: S'ha trobat 1 canal. | S'han trobat {number} canals. | S'han trobat {number} canals.
@@ -455,8 +457,8 @@ User Playlists:
   This playlist is private or does not exist.: "Aquesta llista de reproducció és privada o no existeix."
   Pin to Navigation: "Fixa a la navegació"
   Unpin from Navigation: "Deixa de fixar a la navegació"
-  Pin to Top: "Fixa a dalt"
-  Unpin from Top: "Deixa de fixar a dalt"
+  Pin to Top of Playlists: "Fixa a dalt de les llistes de reproducció"
+  Unpin from Top of Playlists: "Deixa de fixar a dalt de les llistes de reproducció"
   Pinned to Top: "Fixada a dalt"
   Reorder Hint: Arrossegueu o utilitzeu les tecles de fletxa per reordenar
   Add new videos to the top (custom order): "Afegeix els vídeos nous al principi (ordre personalitzat)"
@@ -725,6 +727,19 @@ Settings:
     Mobile Hint: "Llisca el minireproductor cap amunt per tornar al vídeo, o cap als costats per reproduir el vídeo següent o l’anterior."
     Desktop Mini Player: "Minireproductor d’escriptori"
     Mobile Mini Player: "Minireproductor mòbil"
+  Media Notification:
+    Title: "Notificació multimèdia"
+    Customize: "Personalitza la notificació multimèdia"
+    Add Button: "Afegeix un botó"
+    Empty: "No s’ha seleccionat cap botó addicional"
+    Hint: "Android mostra els primers botons que hi caben al costat d’Anterior, Reprodueix i Següent. Quan un vídeo no té vídeo anterior o següent, els primers botons n’ocupen el lloc. Els botons només apareixen als vídeos als quals s’apliquen."
+    Playlist: "Llista de reproducció"
+    Single Video: "Vídeo individual"
+    Rewind: "Retrocedeix"
+    Fast Forward: "Avança"
+    Previous Chapter: "Capítol anterior"
+    Next Chapter: "Capítol següent"
+    Add Marker: "Afegeix un marcador"
   Quick Settings:
     Quick Settings: Configuració ràpida
     Customize Quick Settings: Personalitza la configuració ràpida
@@ -781,6 +796,9 @@ Settings:
   Return to Settings Menu: Torna al menú de configuració
   Restart Required: 'Cal reiniciar'
   General Settings:
+    Vim Navigation:
+      Label: 'Navegació a l''estil Vim'
+      Description: 'Per defecte, J i K desplacen la pàgina i F mostra etiquetes que obren un enllaç quan les escriviu, com amb Vimium. Un reproductor enfocat conserva les seves pròpies dreceres.'
     Open Profile List First:
       Label: Obre primer la llista de perfils
       Description: Feu clic amb el botó dret a la icona del perfil o manteniu-la premuda per obrir la configuració ràpida.
@@ -1032,6 +1050,7 @@ Settings:
     TV Screen Margin: "Marge de la pantalla"
     Toggle Playback With Tab Icon: Reprodueix i posa en pausa amb la icona de la pestanya
     Switch Tabs on Mouse Release: "Canvia de pestanya en deixar anar el botó del ratolí"
+    Switch Tabs With Mouse Wheel: "Canvia de pestanya amb la roda del ratolí"
     Show New Tab Button Next to Tabs: Mostra el botó de pestanya nova al costat de les pestanyes
     Theme and Colors: "Tema i colors"
     Font Size: Mida de la lletra
@@ -1320,6 +1339,7 @@ Settings:
       Dim Only: "Només enfosqueix"
     Click Scrollbar Track to Scroll: "Desplaça fent clic a la barra de desplaçament"
   Player Settings:
+    Autoplay Videos Opened in Background: "Inicia els vídeos de les pestanyes en segon pla quan hi canviïs"
     Expanded Ambient Mode: "Mode ambiental ampliat"
     Ambient Mode Strength: "Intensitat del mode ambiental"
     Navigation Keys Follow Focus: "Les tecles de navegació segueixen el focus"
@@ -1376,6 +1396,7 @@ Settings:
     Continue Playback When Screen Is Locked: 'Continua la reproducció amb la pantalla bloquejada'
     Switch to Audio in Background: 'Canvia als formats d’àudio en segon pla'
     Ignore Headphone Controls: 'Ignora els controls dels auriculars'
+    Pause When Headphones Disconnect: 'Posa en pausa quan es desconnectin els auriculars'
     Music Visualizer: Visualitzador de música
     Automatically Open Chapters: Obre els capítols automàticament
     Caption Appearance:
@@ -1504,6 +1525,7 @@ Settings:
     Rotate Wide Videos to Landscape in Fullscreen: 'Gira els vídeos amples al mode apaïsat en pantalla completa'
     Swipe Up or Down to Enter or Exit Fullscreen: 'Llisca amunt o avall per entrar o sortir de la pantalla completa'
     Upcoming Videos to Preload: "Vídeos següents per precarregar"
+    Upcoming RSS Episodes to Preload: "Episodis RSS següents per precarregar"
     Concurrent Preloads: "Precàrregues simultànies"
     Ignore System Rotation Lock for Fullscreen: Ignora el bloqueig de rotació del sistema per a la pantalla completa
     Keep Status Bar Hidden in Fullscreen: "Mantén la barra d'estat amagada a pantalla completa"
@@ -1525,6 +1547,7 @@ Settings:
       Video and Audio: "Vídeo i àudio"
     Enable FCast: "Activa FCast"
     Ask Before Preloading Large Playlists: "Pregunta abans de precarregar llistes de reproducció grans"
+    Pause Preloading on Metered Networks: "Pausa la precàrrega en xarxes amb límit de dades"
     Timestamp Notes:
       Enable: "Activa les notes amb marca de temps"
       Show Notes: "Mostra les notes"
@@ -1556,6 +1579,7 @@ Settings:
       DLNA Description: Televisors intel·ligents i reproductors multimèdia a la xarxa
       Cast To: Transmet a
       Hide Video Description: Posa el vídeo en negre mentre continua reproduint-se
+      Rotate Screen Description: Canvia la pantalla completa entre vertical i horitzontal, fins i tot amb la rotació bloquejada
     Auto Select Dubs: Reprodueix doblats els vídeos en llengües que no llegiu
     Data Saver:
       Data Saver: "Estalvi de dades"
@@ -2236,6 +2260,7 @@ Settings:
     Confirm New Password: "Confirma la contrasenya nova"
     Save New Password: "Desa la contrasenya nova"
     Account Management Failed: "No s’han pogut carregar els detalls del compte de sincronització."
+    Account Changed Elsewhere: "El compte de sincronització ha canviat en una altra finestra. Comproveu-lo i torneu-ho a provar."
     All Password Fields Required: "Empleneu tots els camps de contrasenya."
     New Password Too Short: "La contrasenya nova ha de tenir almenys 8 caràcters."
     New Passwords Do Not Match: "Les contrasenyes noves no coincideixen."
@@ -3184,6 +3209,7 @@ Video:
       Note: Nota
     Hide Video: Amaga el vídeo
     Rotate to Landscape: 'Gira a horitzontal'
+    Rotate Screen: Gira la pantalla
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'Temps restant de l''anunci previ: {remindingTimeSeconds}s'
     'Remaining SABR backoff time: {remindingTimeSeconds}s': 'Temps d''espera de SABR restant: {remindingTimeSeconds}s'
@@ -3626,6 +3652,7 @@ Tooltips:
     Continue Playback When Screen Is Locked: 'Manté l’àudio reproduint-se en segon pla i proporciona controls multimèdia d’Android. Desactiveu-ho per posar en pausa quan l’aplicació deixi de ser visible.'
     Switch to Audio in Background: 'Reprodueix formats d’àudio mentre l’aplicació és en segon pla o la pantalla està apagada, cosa que estalvia dades i bateria. La imatge en imatge conserva el vídeo. El vídeo torna quan tornes a obrir l’aplicació. Cal continuar la reproducció amb la pantalla bloquejada.'
     Ignore Headphone Controls: 'Ignora les ordres de reproducció, pausa i salt dels dispositius Bluetooth, els auriculars amb cable i les tecles multimèdia dels teclats, perquè els tocs accidentals als auriculars no interrompin la reproducció. Els controls de l''aplicació i de la notificació multimèdia continuen funcionant.'
+    Pause When Headphones Disconnect: 'Posa en pausa la reproducció quan es desconnecta el dispositiu Bluetooth o els auriculars amb cable pels quals sona l''àudio, en lloc de continuar per l''altaveu.'
     Auto-select Translated Captions: Si s'activa i el vídeo no proporciona cap pista original coincident, en activar els subtítols es prefereix una pista traduïda automàticament a la llengua de subtítols preferida. Les pistes traduïdes continuen disponibles al menú de subtítols en tots dos casos.
     Proxy Videos Through Invidious: Es connecta a Invidious per servir els vídeos en lloc de connectar-se directament a YouTube.
     Default Media Format: Defineix els formats utilitzats en reproduir un vídeo. Els formats DASH poden reproduir qualitats més altes. Els formats antics estan limitats a 360p com a màxim, però utilitzen menys amplada de banda. Els formats d'àudio només contenen fluxos d'àudio.
@@ -3648,10 +3675,12 @@ Tooltips:
       També poden fer que Automàtic subestimi la velocitat de connexió i seleccioni una qualitat inferior.
       Els fluxos limitats a una sol·licitud alhora ignoren aquesta opció.
     Upcoming Videos to Preload: "Obté i desa a la memòria cau els URL dels fluxos de yt-dlp de fins a aquest nombre de vídeos que es poden reproduir a continuació. La cua de visualització té prioritat sobre les llistes de reproducció i les recomanacions."
-    Concurrent Preloads: "El nombre màxim de processos yt-dlp que s'utilitzen per precàrregar vídeos alhora. Els valors més alts utilitzen més CPU, memòria i amplada de banda de xarxa."
+    Upcoming RSS Episodes to Preload: "Obté i desa a la memòria cau els URL dels fluxos de yt-dlp de fins a aquest nombre d'episodis RSS que es poden reproduir a continuació des de la cua de visualització o una llista de reproducció, perquè comencin abans. Els allotjaments de pòdcasts poden comptar cada episodi precarregat com una baixada."
+    Concurrent Preloads: "El nombre màxim de processos yt-dlp que s'utilitzen per precarregar vídeos i episodis RSS alhora. Els valors més alts utilitzen més CPU, memòria i amplada de banda de xarxa."
     Ignore System Rotation Lock for Fullscreen: Gira físicament el dispositiu per entrar i sortir de la pantalla completa encara que la rotació automàtica d'Android estigui desactivada.
     Keep Status Bar Hidden in Fullscreen: "Mostra la barra d'estat només quan llisques des de la vora de la pantalla i torna-la a amagar al cap d'un moment. Tocar el reproductor ja no la mostra."
     Ask Before Preloading Large Playlists: "Demana confirmació abans de precarregar tots els vídeos d’una llista de reproducció amb més de {count} vídeos."
+    Pause Preloading on Metered Networks: "Atura la precàrrega dels vídeos i episodis RSS següents mentre feu servir dades mòbils o una altra xarxa amb límit de dades, i la reprèn quan la xarxa deixa de tenir límit de dades."
     Enable Timestamp Notes: "Afegeix un botó al reproductor, que posa en pausa el vídeo i obre una nota que enllaça amb el moment actual, i un botó Afegeix un marcador, que desa el moment sense pausar, per poder afegir-hi una nota més tard. Tots dos també tenen dreceres de teclat. La pàgina Notes reuneix les notes per vídeo, on podeu editar-les, copiar-les com a Markdown, desar-les en un fitxer o, a l'escriptori, afegir-les a Obsidian."
     Double-Tap the Sides to Skip: "Feu un toc doble al costat dret del vídeo per avançar o al costat esquerre per retrocedir, segons l'interval d'avançament / retrocés ràpid. Cada toc addicional al mateix costat torna a saltar."
     Double-Tap With Two Fingers to Skip Chapters: "Feu doble toc amb dos dits al costat dret del vídeo per saltar al capítol següent, o al costat esquerre per tornar a l'inici del capítol actual. Durant els primers 3 segons d'un capítol, el costat esquerre us porta en canvi al capítol anterior, de manera que, si ho repetiu, aneu retrocedint pels capítols."
@@ -3705,7 +3734,7 @@ Tooltips:
     Show Watch Dates: Mostra sota els vídeos visualitzats de les llistes de vídeos quan els vau veure per última vegada.
     Minimum Views in Search Results: "Amaga dels resultats de cerca els vídeos amb menys visualitzacions. Les emissions en directe, les properes estrenes i els vídeos sense recompte de visualitzacions continuen visibles."
     Hide Subscribed in Up Next: Oculta els vídeos dels canals als quals esteu subscrit a A continuació de la pàgina de reproducció, incloses les recomanacions de la pantalla final i de pantalla completa. La reproducció automàtica també se’ls salta.
-    Hide Videos: Els vídeos que oculteu des del seu menú no apareixen als resultats de la cerca, a Tendències, a Més populars ni a les recomanacions. L’historial, les vostres llistes de reproducció i les pàgines dels canals els continuen mostrant.
+    Hidden Videos: Els vídeos que oculteu des del seu menú no apareixen als resultats de la cerca, a Tendències, a Més populars, a les recomanacions ni a les subscripcions. L’historial, les vostres llistes de reproducció i les pàgines dels canals els continuen mostrant.
     Hide Playlist Actions: Amaga «Afegeix a una llista de reproducció», l'adreça d'interès ràpida i les seves dreceres, i desar i copiar llistes de reproducció a tota l'aplicació. «Personalitza la navegació» mostra o amaga la pàgina de llistes de reproducció.
     Hide Sharing Actions: Amaga els botons de compartir a la pàgina de reproducció, al reproductor i als canals, les llistes de reproducció i les publicacions.
     Hide Recommendation Details: Amaga per què YouTube recomana els vídeos de l'inici i els botons per donar-hi la teva opinió.
@@ -3740,6 +3769,7 @@ Tooltips:
     TV Screen Margin: "Manté la interfície lluny de les vores de la pantalla, que molts televisors retallen. Desactiva-ho si el teu televisor mostra la imatge sencera."
     Toggle Playback With Tab Icon: En fer clic a la icona d’una pestanya amb un vídeo en reproducció o en pausa, es posa en pausa o es reprèn sense canviar a aquesta pestanya.
     Switch Tabs on Mouse Release: "En fer clic en una pestanya, s'hi canvia quan deixeu anar el botó del ratolí en lloc de quan el premeu, de manera que arrossegar una pestanya per moure-la no hi canvia."
+    Switch Tabs With Mouse Wheel: "En girar la roda del ratolí sobre la barra de pestanyes, es canvia a la pestanya anterior o següent. Manteniu premuda {modifier} per desplaçar les pestanyes."
     Only Show Important Notifications: Amaga les notificacions de l'aplicació que només confirmen una acció o informen d'un estat, incloses les que ofereixen Desfés. Els errors, els avisos, els recordatoris que heu configurat i les notificacions que demanen una decisió, com ara les sol·licituds d'actualització, continuen apareixent. El progrés de les operacions en segon pla, com ara l'actualització de les subscripcions, es mostra a la barra de progrés global en lloc d'una notificació. Les notificacions del sistema no es veuen afectades.
     Visible Search Suggestions: "Defineix quantes entrades de l’historial de cerca i suggeriments mostra la barra de cerca abans que la seva llista es desplaci. La llista mai no s’estén més enllà de la part inferior de la finestra."
     Tab Width: Dóna la mateixa amplada a totes les pestanyes de la barra horitzontal. Automàtic ajusta cada pestanya al seu títol.
@@ -3844,6 +3874,7 @@ KeyboardShortcutPrompt:
       Tabs: "Aplicació: Pestanyes"
       Search and Page: "Aplicació: Cerca i pàgina"
       Window and View: "Aplicació: Finestra i vista"
+      Vim Navigation: 'Aplicació: Navegació a l''estil Vim'
   Show Keyboard Shortcuts: Mostra les dreceres de teclat
   History Backward: Torna una pàgina enrere
   History Forward: Avança una pàgina
@@ -3907,6 +3938,15 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Crea una pestanya d’incògnit nova
   Shortcuts Label: Dreceres
   Refresh Subscriptions: Actualitza el feed de subscripcions
+  Sequence Hint: 'Aquestes dreceres també poden ser dues tecles premudes una després de l''altra, com ara G G. Un reproductor enfocat conserva les seves pròpies dreceres.'
+  Scroll Down: 'Desplaça cap avall'
+  Scroll Up: 'Desplaça cap amunt'
+  Scroll Half Page Down: 'Desplaça mitja pàgina cap avall'
+  Scroll Half Page Up: 'Desplaça mitja pàgina cap amunt'
+  Scroll to Top: 'Desplaça fins a dalt'
+  Scroll to Bottom: 'Desplaça fins a baix'
+  Open Link: 'Mostra etiquetes per obrir un enllaç o prémer un botó'
+  Open Link in New Tab: 'Mostra etiquetes per obrir un enllaç en una pestanya nova'
 CommandPalette:
   Title: Paleta d'ordres
   Open: Obre la paleta d'ordres
@@ -4661,5 +4701,5 @@ Date Picker:
 Restart Confirmation:
   Title: 'Voleu reiniciar OpenTubeX?'
   Message: 'Encara hi ha una baixada en curs. Voleu reiniciar OpenTubeX igualment? | Baixades encara en curs: {count}. Voleu reiniciar OpenTubeX igualment? | Baixades encara en curs: {count}. Voleu reiniciar OpenTubeX igualment?'
-Video Hidden: S’ha ocultat el vídeo de la cerca i les recomanacions
-Video Unhidden: El vídeo torna a aparèixer a la cerca i les recomanacions
+Video Hidden From Lists: S’ha ocultat el vídeo de la cerca, les recomanacions i les subscripcions
+Video Shown In Lists Again: El vídeo torna a aparèixer a la cerca, les recomanacions i les subscripcions

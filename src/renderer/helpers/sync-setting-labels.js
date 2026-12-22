@@ -28,6 +28,7 @@ export const SYNC_SETTING_LABELS = {
   skipUnavailablePlaylistVideos: 'Settings.Player Settings.Skip Unavailable Playlist Videos',
   showUpNextPrompt: 'Settings.Player Settings.Show Up Next Prompt',
   autoplayVideos: 'Settings.Player Settings.Autoplay Videos',
+  autoplayVideosOpenedInBackground: 'Settings.Player Settings.Autoplay Videos Opened in Background',
   avoidTranslation: 'Settings.General Settings.Avoid translation.Avoid translation',
   avoidTranslationLanguages: 'Settings.General Settings.Avoid translation.Untranslated Languages',
   materialSeedColor: 'Settings.Theme Settings.Material Accent Color',
@@ -67,6 +68,7 @@ export const SYNC_SETTING_LABELS = {
   confirmCloseMultipleTabs: 'Settings.General Settings.Confirmation Options.Closing Tabs',
   confirmCloseWindowWithMultipleTabs: 'Settings.General Settings.Confirmation Options.Closing Window',
   confirmLargePlaylistPreload: 'Settings.Player Settings.Ask Before Preloading Large Playlists',
+  pausePreloadingOnMeteredNetworks: 'Settings.Player Settings.Pause Preloading on Metered Networks',
   confirmLoadMultipleTabs: 'Settings.General Settings.Confirmation Options.Loading Tabs',
   confirmQuitWithRunningDownloads: 'Settings.General Settings.Confirmation Options.Quitting With Running Downloads',
   confirmRefreshAllFeeds: 'Settings.General Settings.Confirmation Options.Refreshing All Feeds',
@@ -272,6 +274,10 @@ export const SYNC_SETTING_LABELS = {
     'Playlists',
     'User Playlists.Pin to Navigation'
   ],
+  pinnedSubscriptionGroupIds: [
+    'Subscription Groups.Groups',
+    'User Playlists.Pin to Navigation'
+  ],
   pinSubscriptionsHeader: 'Settings.Subscription Settings.Pin Header While Scrolling',
   platformFeedAutoRefreshInterval: 'Settings.Subscription Settings.Platforms.Auto Refresh Interval',
   platformFeedView: [
@@ -295,6 +301,7 @@ export const SYNC_SETTING_LABELS = {
   sharePlaylistId: 'Settings.General Settings.Share Menu Playlist',
   quickPlaybackSpeedBarOptions: 'Settings.Player Settings.Quick Playback Speed Bar Manager',
   fullscreenActions: 'Settings.Fullscreen Actions.Title',
+  mediaNotificationButtons: 'Settings.Media Notification.Title',
   floatingMiniPlayerControls: 'Settings.Mini Player Controls.Desktop Mini Player',
   phoneMiniPlayerControls: 'Settings.Mini Player Controls.Mobile Mini Player',
   // Older devices still report edits of the switch that this list replaced.
@@ -304,6 +311,7 @@ export const SYNC_SETTING_LABELS = {
   playerMenuControls: 'Settings.Interface Customizer.Player Menu',
   hiddenPlayerMenuControls: 'Settings.Control Bar.Hidden',
   openProfileListFirst: 'Settings.General Settings.Open Profile List First.Label',
+  vimNavigation: 'Settings.General Settings.Vim Navigation.Label',
   quickSettings: 'Settings.Quick Settings.Quick Settings',
   recommendationExploration: 'Home Page.Discovery',
   hideSavedRecommendations: 'Home Page.Hide saved videos',
@@ -386,6 +394,10 @@ export const SYNC_SETTING_LABELS = {
     'Settings.Player Settings.Sections.Player Controls',
     'Video.Player.Rotate Video.Rotate Video'
   ],
+  showRotateScreenButton: [
+    'Settings.Player Settings.Sections.Player Controls',
+    'Video.Player.Rotate Screen'
+  ],
   showLiveChatTimestamps: 'Video.Show Live Chat Timestamps',
   showTwitchChatEmotes: 'Video.Chat Emotes.Twitch',
   showBttvChatEmotes: 'Video.Chat Emotes.BetterTTV',
@@ -411,6 +423,7 @@ export const SYNC_SETTING_LABELS = {
   showTabPreviews: 'Settings.Theme Settings.Show Tab Previews',
   toggleTabPlaybackWithIcon: 'Settings.Theme Settings.Toggle Playback With Tab Icon',
   switchTabsOnMouseRelease: 'Settings.Theme Settings.Switch Tabs on Mouse Release',
+  switchTabsWithMouseWheel: 'Settings.Theme Settings.Switch Tabs With Mouse Wheel',
   newTabButtonNextToTabs: 'Settings.Theme Settings.Show New Tab Button Next to Tabs',
   tabLoadingIndicator: 'Settings.Theme Settings.Tab Loading Indicator.Tab Loading Indicator',
   // Older activity entries keep the original setting ID.
@@ -544,7 +557,7 @@ export const SYNC_SETTING_LABELS = {
   ],
   userPlaylistsPinnedIds: [
     'Playlists',
-    'User Playlists.Pin to Top'
+    'User Playlists.Pin to Top of Playlists'
   ],
   verticalTabHeight: 'Settings.Theme Settings.Vertical Tab Height',
   videoCardAiSummaries: 'Settings.Distraction Free Settings.Video Card AI Summaries.Video Card AI Summaries',
@@ -567,6 +580,7 @@ export const SYNC_SETTING_LABELS = {
   ytDlpMaxConcurrentDownloads: 'Settings.Download Settings.Concurrent Downloads',
   ytDlpPreloadConcurrency: 'Settings.Player Settings.Concurrent Preloads',
   ytDlpPreloadCount: 'Settings.Player Settings.Upcoming Videos to Preload',
+  rssPreloadCount: 'Settings.Player Settings.Upcoming RSS Episodes to Preload',
   ytDlpSelectedTemplate: 'Settings.Download Settings.Template Source'
 }
 

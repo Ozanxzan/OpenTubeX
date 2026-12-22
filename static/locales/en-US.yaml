@@ -539,6 +539,8 @@ Subscriptions:
     Follow Settings: Follow settings
     Play Live Streams Automatically: Play live streams automatically
     Play Live Streams Automatically Description: Plays them silently in a background tab while OpenTubeX runs, also from the tray, so your Twitch account keeps its watch streaks.
+    Live Notifications On: "You'll be notified when {channel} goes live"
+    Live Notifications Disabled In Settings: "Notifications for {channel} are on, but live notifications are turned off in your settings"
 More: More
 Channels:
   Load More Channels: "Load more channels"
@@ -679,8 +681,8 @@ User Playlists:
   Quick Bookmark Enabled: Quick Bookmark Enabled
   Pin to Navigation: Pin to Navigation
   Unpin from Navigation: Unpin from Navigation
-  Pin to Top: "Pin to Top"
-  Unpin from Top: "Unpin from Top"
+  Pin to Top of Playlists: "Pin to Top of Playlists"
+  Unpin from Top of Playlists: "Unpin from Top of Playlists"
   Pinned to Top: "Pinned to Top"
   Synced with YouTube: "Synced with YouTube"
   Playlist Groups:
@@ -1000,6 +1002,19 @@ Settings:
     Mobile Hint: "Swipe the mini player up to return to the video, or sideways to play the next or previous video."
     Desktop Mini Player: "Desktop mini player"
     Mobile Mini Player: "Mobile mini player"
+  Media Notification:
+    Title: "Media notification"
+    Customize: "Customize media notification"
+    Add Button: "Add button"
+    Empty: "No extra buttons selected"
+    Hint: "Android shows the first buttons that fit next to Previous, Play, and Next. When a video has no previous or next video, the first buttons take their places. Buttons only appear on videos they apply to."
+    Playlist: "Playlist"
+    Single Video: "Single video"
+    Rewind: "Rewind"
+    Fast Forward: "Fast forward"
+    Previous Chapter: "Previous chapter"
+    Next Chapter: "Next chapter"
+    Add Marker: "Add marker"
   Subscription Tabs:
     Title: "Subscription tabs"
     Customize: Customize subscription tabs
@@ -1137,6 +1152,9 @@ Settings:
   The app needs to restart for changes to take effect. Restart and apply change?: The
     app needs to restart for changes to take effect. Restart and apply change?
   General Settings:
+    Vim Navigation:
+      Label: 'Vim-style navigation'
+      Description: 'By default, J and K scroll, and F shows hints that open a link when you type them, like with Vimium. A focused player keeps its own shortcuts.'
     Open Profile List First:
       Label: Open the profile list first
       Description: Right-click or press and hold the profile icon to open quick settings.
@@ -1455,6 +1473,7 @@ Settings:
     Show Tab Previews: "Show tab previews"
     Toggle Playback With Tab Icon: "Play and pause with the tab icon"
     Switch Tabs on Mouse Release: "Switch tabs when the mouse button is released"
+    Switch Tabs With Mouse Wheel: "Switch tabs with the mouse wheel"
     Show New Tab Button Next to Tabs: "Show new tab button next to tabs"
     Use Custom Title Bar: "Use custom title bar"
     TV Layout: TV layout
@@ -1772,6 +1791,7 @@ Settings:
       Hide Video Description: Blacks out the video while it keeps playing
       Mirror Video Description: Flips the video horizontally
       Rotate Video Description: Turns videos recorded sideways or upside down
+      Rotate Screen Description: Switches fullscreen between portrait and landscape, even when rotation is locked
       Seek Bar Filmstrip: "Seek bar filmstrip"
       Seek Bar Filmstrip Description: Shows frames around the knob while you drag it
       Center Play Button: "Center play button"
@@ -1805,6 +1825,7 @@ Settings:
     Show Up Next Prompt: Show Up Next before videos end
     Show Up Next Prompt Description: Offers the next video of a playlist or the queue when the end screen or outro begins
     Autoplay Videos: "Start videos automatically"
+    Autoplay Videos Opened in Background: Start videos in background tabs when you switch to them
     Automatically Open Chapters: "Automatically open chapters"
     Turn on Subtitles by Default: "Enable subtitles by default"
     Caption Appearance:
@@ -1893,8 +1914,10 @@ Settings:
     Next Video Interval: "Autoplay countdown timer"
     Autoplay Interruption Timer: "Autoplay interruption timer"
     Upcoming Videos to Preload: "Upcoming videos to preload"
+    Upcoming RSS Episodes to Preload: "Upcoming RSS episodes to preload"
     Concurrent Preloads: "Concurrent preloads"
     Ask Before Preloading Large Playlists: "Ask before preloading large playlists"
+    Pause Preloading on Metered Networks: "Pause preloading on metered networks"
     Fast-Forward / Rewind Interval: "Fast-forward / rewind interval"
     Default Volume: "Default volume"
     Remember Volume: "Remember volume"
@@ -1913,6 +1936,7 @@ Settings:
     Continue Playback When Screen Is Locked: Continue playback when the screen is locked
     Switch to Audio in Background: Switch to audio formats in the background
     Ignore Headphone Controls: Ignore headphone controls
+    Pause When Headphones Disconnect: Pause when headphones disconnect
     Voice-over Translation:
       Title: Voice-over translation
       Attribution: (powered by Yandex)
@@ -2837,6 +2861,7 @@ Settings:
     Confirm New Password: Confirm new password
     Save New Password: Save new password
     Account Management Failed: Sync account details could not be loaded.
+    Account Changed Elsewhere: The sync account changed in another window. Check it and try again.
     All Password Fields Required: Complete all password fields.
     New Password Too Short: The new password must be at least 8 characters.
     New Passwords Do Not Match: The new passwords do not match.
@@ -3581,6 +3606,7 @@ Video:
     Precise seeking, drag down to exit: Precise seeking · Drag down to exit
     Playing in Picture-in-Picture: Playing in Picture-in-Picture
     Rotate to Landscape: Rotate to landscape
+    Rotate Screen: Rotate Screen
     Music Mode: Music Mode
     DLNA:
       Cast: Cast to a DLNA device
@@ -4295,6 +4321,7 @@ Tooltips:
     Continue Playback When Screen Is Locked: Keeps audio playing in the background and provides Android media controls. Turn this off to pause when the app is no longer visible.
     Switch to Audio in Background: Plays audio formats while the app is in the background or the screen is off, which saves data and battery. Picture-in-Picture keeps the video. The video returns when you open the app again. Requires continuing playback when the screen is locked.
     Ignore Headphone Controls: Ignores play, pause, and skip commands from Bluetooth devices, wired headphones, and keyboard media keys, so accidental earbud taps don't interrupt playback. Controls in the app and in the media notification keep working.
+    Pause When Headphones Disconnect: Pauses playback when the Bluetooth device or wired headphones playing the audio disconnect, instead of continuing on the speaker.
     Voice-over Translation: "Sends the video ID, duration, and chosen language to the unofficial Yandex voice-over service when you request a translation."
     Hold to Speed Up: Press and hold the player, or hold the Spacebar, to temporarily multiply the current playback speed by the selected amount.
     Ambient Mode: Blends the video's colors into the area around the player.
@@ -4307,8 +4334,10 @@ Tooltips:
       They may also make Auto underestimate the connection speed and select a lower quality.
       Streams limited to one request at a time ignore this setting.
     Upcoming Videos to Preload: Fetches and caches yt-dlp stream URLs for up to this many videos that can play next. The watch queue takes priority over playlists and recommendations.
-    Concurrent Preloads: The maximum number of yt-dlp processes used to preload videos at once. Higher values use more CPU, memory, and network bandwidth.
+    Upcoming RSS Episodes to Preload: Fetches and caches yt-dlp stream URLs for up to this many RSS episodes that can play next from the watch queue or a playlist, so they start sooner. Podcast hosts may count each preloaded episode as a download.
+    Concurrent Preloads: The maximum number of yt-dlp processes used to preload videos and RSS episodes at once. Higher values use more CPU, memory, and network bandwidth.
     Ask Before Preloading Large Playlists: Asks for confirmation before preloading all videos of a playlist with more than {count} videos.
+    Pause Preloading on Metered Networks: Stops preloading upcoming videos and RSS episodes while you use mobile data or another metered network, and continues once the network is no longer metered.
     Rotate Wide Videos to Landscape in Fullscreen: With "Fullscreen button only", swiping up enters fullscreen in portrait. Tap the fullscreen button there to rotate to landscape.
     Ignore System Rotation Lock for Fullscreen: Use physical device rotation to enter and exit fullscreen even when Android's auto-rotate is off.
     Keep Status Bar Hidden in Fullscreen: Show the status bar only when you swipe from the screen edge, and hide it again after a moment. Tapping the player no longer shows it.
@@ -4371,7 +4400,7 @@ Tooltips:
     Hide Videos on Watch: 'Hides watched videos from the Videos, Shorts, and Live tabs on the Subscription and Channel pages. This does not affect the Home tab on Channel pages'
     Hide Watched in Search and Recommendations: Hides watched videos from search results, Up Next on the watch page, and YouTube recommendations on Home. Autoplay skips them as well.
     Hide Subscribed in Up Next: Hides videos from channels you subscribe to in Up Next on the watch page, including the end screen and full screen recommendations. Autoplay skips them as well.
-    Hide Videos: Videos you hide from their menu don't appear in search results, trending, most popular, and recommendations. History, your playlists, and channel pages still show them.
+    Hidden Videos: Videos you hide from their menu don't appear in search results, trending, most popular, recommendations, and subscriptions. History, your playlists, and channel pages still show them.
     Hide Playlist Stats: Hides the video count, view count, last updated date and total duration on playlist pages.
     Hide Playlist Actions: Hides Add to Playlist, Quick Bookmark and their shortcuts, and saving and copying playlists throughout the app. Customize navigation shows or hides the Playlists page.
     Hide Sharing Actions: Hides the Share buttons on the watch page, in the player, and on channels, playlists and posts.
@@ -4417,6 +4446,7 @@ Tooltips:
     Tab Width: Gives every tab in the horizontal tab bar the same width. Auto sizes each tab to its title.
     Toggle Playback With Tab Icon: Clicking the icon of a tab with a playing or paused video pauses or resumes it without switching to that tab.
     Switch Tabs on Mouse Release: "Clicking a tab switches to it when you release the mouse button instead of when you press it, so dragging a tab to move it doesn't switch to it."
+    Switch Tabs With Mouse Wheel: "Turning the mouse wheel over the tab bar switches to the previous or next tab. Hold {modifier} to scroll the tabs instead."
     Use Custom Title Bar: Replaces the system title bar with the tab bar, or with the top navigation when tabs are not at the top, to save vertical space. The window controls appear in the corner of that bar.
     TV Layout: Shows large rows of videos that a remote moves through, opens pages from a rail at the side, and plays videos on the whole screen. Android TV and Google TV start with it on.
     TV Screen Margin: "Keeps the interface away from the edges of the screen, which many TVs cut off. Turn it off if your TV shows the whole picture."
@@ -4489,8 +4519,8 @@ Automatic Thumbnail Save Failed: 'Could not save the thumbnail of "{title}"'
 Screenshot Clipboard Error: Screenshot copy to clipboard failed
 Channel Hidden: '{channel} added to channel filter'
 Channel Unhidden: '{channel} removed from channel filter'
-Video Hidden: Video hidden from search and recommendations
-Video Unhidden: Video shown in search and recommendations again
+Video Hidden From Lists: Video hidden from search, recommendations, and subscriptions
+Video Shown In Lists Again: Video shown in search, recommendations, and subscriptions again
 Trimmed input must be at least N characters long: Trimmed input must be at least 1 character long | Trimmed input must be at least {length} characters long
 Tag already exists: '"{tagName}" tag already exists'
 
@@ -4555,6 +4585,7 @@ KeyboardShortcutPrompt:
       Tabs: App: Tabs
       Search and Page: App: Search & Page
       Window and View: App: Window & View
+      Vim Navigation: 'App: Vim-style navigation'
   Show Keyboard Shortcuts: Show keyboard shortcuts
   Shortcuts Label: Shortcuts
   History Backward: Go back one page
@@ -4574,6 +4605,15 @@ KeyboardShortcutPrompt:
   Refresh Subscriptions: Refresh the subscriptions feed
   Refresh: Refresh feed with latest content
   Mark Seen or Watched: Mark the focused item as seen, or toggle whether it is watched
+  Sequence Hint: 'These shortcuts can also be two keys pressed one after the other, such as G G. A focused player keeps its own shortcuts.'
+  Scroll Down: 'Scroll down'
+  Scroll Up: 'Scroll up'
+  Scroll Half Page Down: 'Scroll down half a page'
+  Scroll Half Page Up: 'Scroll up half a page'
+  Scroll to Top: 'Scroll to the top'
+  Scroll to Bottom: 'Scroll to the bottom'
+  Open Link: 'Show hints to open a link or press a button'
+  Open Link in New Tab: 'Show hints to open a link in a new tab'
   Find in Page: Find text on the current page
   Find Next Match: Jump to the next match
   Find Previous Match: Jump to the previous match

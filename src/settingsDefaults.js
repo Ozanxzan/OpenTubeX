@@ -14,6 +14,7 @@ import { DEFAULT_YT_DLP_PRELOAD_CONCURRENCY } from './renderer/helpers/player/yt
 import { DEFAULT_HOME_SECTION_LAYOUT } from './renderer/helpers/homeSections.js'
 import { DEFAULT_QUICK_SETTINGS } from './renderer/helpers/quickSettings.js'
 import { DEFAULT_FULLSCREEN_ACTIONS } from './renderer/helpers/fullscreenActions.js'
+import { DEFAULT_MEDIA_NOTIFICATION_BUTTONS } from './renderer/helpers/mediaNotificationButtons.js'
 import { DEFAULT_FLOATING_MINI_PLAYER_CONTROLS, DEFAULT_PHONE_MINI_PLAYER_CONTROLS } from './renderer/helpers/miniPlayerControls.js'
 import { DEFAULT_SUBSCRIPTION_TABS } from './renderer/helpers/subscriptionTabs.js'
 import { DEFAULT_CONTROL_BAR_BUTTONS } from './renderer/helpers/controlBarButtons.js'
@@ -45,6 +46,8 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     skipUnavailablePlaylistVideos: true,
     showUpNextPrompt: false,
     autoplayVideos: true,
+    // Start a video that loaded in a background tab when the user first switches to the tab
+    autoplayVideosOpenedInBackground: true,
     // Pause and keep stream-failure recovery errors visible instead of a toast
     pauseOnStreamRecovery: false,
     // Pause while the player or the device's media volume is muted, and resume once it isn't
@@ -115,7 +118,7 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     translationService: 'youtube',
     // When translating on the device downloads its engine and models: `always`, `manual` only for
     // translations the user starts, or `ask` before each download, which also skips their updates
-    translationModelDownloads: 'always',
+    translationModelDownloads: 'manual',
     // The directions of the downloaded on-device models, such as `de-en`, that load at startup and stay in memory
     translationModelsKeptLoaded: [],
     enableCaptionTranslations: false,
@@ -190,6 +193,7 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     continuePlaybackWhenScreenIsLocked: true,
     switchToAudioInBackground: false,
     ignoreHeadphoneControls: false,
+    pauseWhenHeadphonesDisconnect: true,
     externalLinkHandling: '',
     externalPlayer: '',
     externalPlayerExecutable: '',
@@ -234,6 +238,10 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     ytDlpPreloadCount: 0,
     ytDlpPreloadConcurrency: DEFAULT_YT_DLP_PRELOAD_CONCURRENCY,
     confirmLargePlaylistPreload: true,
+    // 0 turns preloading upcoming RSS episodes off.
+    rssPreloadCount: 0,
+    // Only Android reports metered networks.
+    pausePreloadingOnMeteredNetworks: false,
     ytDlpFfmpegSource: 'system',
     ytDlpFfmpegPath: '',
     // F-Droid only allows downloading executable code after the user opts in.
@@ -391,6 +399,8 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     toggleTabPlaybackWithIcon: false,
     // Like Sidebery: a drag never switches to the tab it moves.
     switchTabsOnMouseRelease: false,
+    // Like most browsers, the wheel scrolls the tab bar unless users opt in.
+    switchTabsWithMouseWheel: false,
     newTabButtonNextToTabs: true,
     tabLoadingIndicator: 'bar',
     tabBarPosition: 'top',
@@ -407,8 +417,12 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     gridColumns: 0,
     playlistGridColumns: 0,
     openProfileListFirst: false,
+    // Vimium-style keys that scroll, open links from hints, and switch tabs
+    vimNavigation: false,
     quickSettings: [...DEFAULT_QUICK_SETTINGS],
     fullscreenActions: [...DEFAULT_FULLSCREEN_ACTIONS],
+    // The Android media notification's buttons besides previous, play or pause, and next
+    mediaNotificationButtons: [...DEFAULT_MEDIA_NOTIFICATION_BUTTONS],
     // 0 keeps the dock column's automatic width.
     fullscreenDockWidth: 0,
     controlBarButtons: [...DEFAULT_CONTROL_BAR_BUTTONS],
@@ -547,6 +561,8 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     syncServerLastSyncAt: 0,
     // The account whose session the server ended, as JSON [url, username]
     syncServerExpiredSession: '',
+    // The password changes that led to the saved token, as JSON [[digest of a replaced token, digest of its replacement], ...]
+    syncServerTokenRotation: '',
     syncServerSnapshot: '{}',
     syncServerActivityClearedThrough: {},
     subscriptionSeenVideos: '[]',
@@ -585,6 +601,7 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     showMonoAudioToggle: false,
     showMirrorVideoToggle: false,
     showRotateVideoMenu: false,
+    showRotateScreenButton: false,
     showSkipSilenceButton: false,
     // Casting protocols that look for receivers: 'googleCast' | 'fcast' | 'dlna'
     castProtocols: [],
@@ -667,6 +684,8 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     pinnedPlaylistIds: [],
     pinnedChannels: [],
     pinnedChannelMetadata: {},
+    // Subscription groups shown in the side navigation
+    pinnedSubscriptionGroupIds: [],
     // Groups are independent of profiles: { id, name, channelIds, icon?, showInAll? }
     subscriptionGroups: [],
     subscribedChannelsSortBy: 'name_ascending',

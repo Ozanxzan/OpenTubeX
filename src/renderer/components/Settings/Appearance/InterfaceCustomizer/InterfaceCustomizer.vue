@@ -29,6 +29,7 @@
       >
         <FtTabs
           class="customizerTabs"
+          collapse-labels
           :aria-label="title"
           @keydown="handleTabKeydown($event, tabs, activeTabId, selectTab)"
         >
@@ -49,7 +50,7 @@
               :icon="tab.icon"
               aria-hidden="true"
             />
-            <span class="tabLabel">{{ tab.label }}</span>
+            <span class="materialTabLabel">{{ tab.label }}</span>
           </button>
         </FtTabs>
       </div>
@@ -67,6 +68,7 @@
             v-if="activeTab.previewModes.length > 1"
             class="previewModes"
             variant="segmented"
+            collapse-labels
             :aria-label="t('Settings.Interface Customizer.Preview')"
             @keydown="handleTabKeydown($event, activeTab.previewModes, activePreviewMode, selectPreviewMode)"
           >
@@ -87,7 +89,7 @@
                 :icon="mode.icon"
                 aria-hidden="true"
               />
-              <span class="tabLabel">{{ mode.label }}</span>
+              <span class="materialTabLabel">{{ mode.label }}</span>
             </button>
           </FtTabs>
           <div
@@ -110,6 +112,11 @@
             <MiniPlayerPreview
               v-else-if="activeTabId === 'miniPlayer'"
               :layout="activePreviewMode"
+            />
+            <MediaNotificationPreview
+              v-else-if="activeTabId === 'mediaNotification'"
+              :layout="activePreviewMode"
+              :buttons="previewMediaNotificationButtons"
             />
             <PlayerPreview
               v-else
@@ -157,6 +164,22 @@
               </p>
               <MiniPlayerCustomizer :layout="activePreviewMode" />
             </template>
+            <template v-else-if="activeTabId === 'mediaNotification'">
+              <p class="customizerHint">
+                {{ t('Settings.Media Notification.Hint') }}
+              </p>
+              <ActionListCustomizer
+                :definitions="MEDIA_NOTIFICATION_BUTTON_DEFINITIONS"
+                :items="store.getters.getMediaNotificationButtons"
+                :default-items="DEFAULT_MEDIA_NOTIFICATION_BUTTONS"
+                :update-items="items => store.dispatch('updateMediaNotificationButtons', items)"
+                item-id-attribute="data-media-notification-button"
+                :add-label="t('Settings.Media Notification.Add Button')"
+                :empty-label="t('Settings.Media Notification.Empty')"
+                :disabled-items="disabledMediaNotificationButtons"
+                :disabled-label="t('Settings.Fullscreen Actions.Disabled')"
+              />
+            </template>
             <template v-else>
               <p class="customizerHint">
                 {{ t('Settings.Fullscreen Actions.Availability Hint') }}
@@ -199,10 +222,12 @@ import ControlPlacementCustomizer from './ControlPlacementCustomizer.vue'
 import PlayerPreview from './PlayerPreview.vue'
 import MiniPlayerCustomizer from './MiniPlayerCustomizer.vue'
 import MiniPlayerPreview from './MiniPlayerPreview.vue'
+import MediaNotificationPreview from './MediaNotificationPreview.vue'
 
 import store from '../../../../store/index'
 import { DEFAULT_FULLSCREEN_ACTIONS, FULLSCREEN_ACTION_DEFINITIONS, getDisabledFullscreenActions } from '../../../../helpers/fullscreenActions'
 import { DEFAULT_SUBSCRIPTION_TABS, SUBSCRIPTION_TAB_DEFINITIONS } from '../../../../helpers/subscriptionTabs'
+import { DEFAULT_MEDIA_NOTIFICATION_BUTTONS, MEDIA_NOTIFICATION_BUTTON_DEFINITIONS } from '../../../../helpers/mediaNotificationButtons'
 import { supportsYtDlp } from '../../../../helpers/ytDlpCapabilities'
 import { supportsPlatformFollows } from '../../../../helpers/platformFeed'
 import { clampOverlayScrollTop, restoreOverlayScrollTop } from '../../../../helpers/overlayScrollbars'
@@ -234,7 +259,8 @@ const props = defineProps({
     type: Array,
     required: true,
     validator: value => value.length > 0 && value.every(id => [
-      'navigation', 'quickSettings', 'subscriptionTabs', 'controlBar', 'fullscreenActions', 'miniPlayer'
+      'navigation', 'quickSettings', 'subscriptionTabs', 'controlBar', 'fullscreenActions', 'miniPlayer',
+      'mediaNotification'
     ].includes(id))
   }
 })
@@ -256,6 +282,10 @@ onMounted(() => mobileNavigationLayout.addEventListener('change', handleMobileNa
 onBeforeUnmount(() => mobileNavigationLayout.removeEventListener('change', handleMobileNavigationLayoutChange))
 
 const disabledFullscreenActions = computed(() => [...getDisabledFullscreenActions(store.getters, supportsYtDlp)])
+// The marker button only appears while timestamp notes are on.
+const disabledMediaNotificationButtons = computed(() => store.getters.getEnableTimestampNotes ? [] : ['mark'])
+const previewMediaNotificationButtons = computed(() => store.getters.getMediaNotificationButtons
+  .filter(id => !disabledMediaNotificationButtons.value.includes(id)))
 
 // Builds without yt-dlp have neither RSS feeds nor channels on other platforms.
 const subscriptionTabDefinitions = SUBSCRIPTION_TAB_DEFINITIONS.filter(tab => (
@@ -308,7 +338,10 @@ const tabs = computed(() => {
       // Each device keeps its own control bar, so this tab offers no sync toggle.
       syncKey: null,
       // Buttons removed from the control bar move into the player menu.
-      previewModes: playingModes,
+      // The Rotate Screen button only shows in fullscreen.
+      previewModes: process.env.IS_CAPACITOR && store.getters.getShowRotateScreenButton
+        ? [...playingModes, fullscreenMode]
+        : playingModes,
     },
     {
       id: 'fullscreenActions',
@@ -326,6 +359,17 @@ const tabs = computed(() => {
       previewModes: [desktopMode, mobileMode],
       // Start with the mini player this device shows.
       defaultPreviewMode: process.env.IS_CAPACITOR ? 'mobile' : 'desktop',
+    },
+    {
+      id: 'mediaNotification',
+      icon: ['fas', 'bell-plain'],
+      label: t('Settings.Media Notification.Title'),
+      syncKey: 'mediaNotificationButtons',
+      // Videos with previous and next leave fewer places for the other buttons.
+      previewModes: [
+        { id: 'playlist', icon: ['fas', 'list'], label: t('Settings.Media Notification.Playlist') },
+        { id: 'single', icon: ['fas', 'play'], label: t('Settings.Media Notification.Single Video') },
+      ],
     },
   ].filter(tab => props.tabIds.includes(tab.id))
 })

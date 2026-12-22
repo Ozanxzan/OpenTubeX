@@ -283,8 +283,39 @@ test('a Short opened in a background tab never starts playback', async ({ app, p
   }))).toEqual({ paused: true, currentTime: 0 })
 })
 
+test('a video loaded in a background tab starts the first time its tab is shown', async ({ app, page }) => {
+  await mockPlayableWatchPage(app, page)
+  const firstTabId = await page.evaluate(() => window.ftElectron.tabs.getState()).then(state => state.activeTabId)
+  const backgroundTab = await page.evaluate(() => window.ftElectron.tabs.create({
+    route: '/watch/background-video',
+    title: 'Background video',
+    makeActive: false,
+    preloadInBackground: true
+  }))
+  const tabContent = page.locator(`.tabContent[data-tab-id="${backgroundTab.id}"]`)
+  const video = tabContent.locator('video')
+  await expect(video).toHaveCount(1, { timeout: 30_000 })
+  // Media that has enough data no longer reads its autoplay attribute.
+  await expect.poll(() => video.evaluate(element => element.readyState), { timeout: 30_000 }).toBe(4)
+  expect(await video.evaluate(element => element.played.length)).toBe(0)
+
+  await page.evaluate(id => window.ftElectron.tabs.activate(id), backgroundTab.id)
+  await waitForPlayback(page)
+
+  // Later visits leave a video the user paused alone.
+  await video.evaluate(element => element.pause())
+  await page.evaluate(id => window.ftElectron.tabs.activate(id), firstTabId)
+  await expect(tabContent).toHaveAttribute('aria-hidden', 'true')
+  await page.evaluate(id => window.ftElectron.tabs.activate(id), backgroundTab.id)
+  await expect(tabContent).toHaveAttribute('aria-hidden', 'false')
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+  expect(await video.evaluate(element => element.paused)).toBe(true)
+})
+
 test('a video loaded in a background tab plays from its controls once shown', async ({ app, page }) => {
   await mockPlayableWatchPage(app, page)
+  // Keeps the video paused when its tab is shown.
+  await page.evaluate(() => window.$store.dispatch('updateAutoplayVideosOpenedInBackground', false))
   const backgroundTab = await page.evaluate(() => window.ftElectron.tabs.create({
     route: '/watch/background-video',
     title: 'Background video',
@@ -718,6 +749,9 @@ test('mobile speed holds pass through hidden center buttons and restore playback
       await touch('touchStart', center)
       await touch('touchEnd')
       await expect(controls).toHaveAttribute('shown', 'true')
+      // A mouse click during the double-tap window would miss the center
+      // button, which lets taps through to the surface until then.
+      await expect(player).not.toHaveAttribute('data-center-tap-pending')
       await playButton.click()
       await expect.poll(() => video.evaluate(element => element.paused)).toBe(true)
     }
@@ -1453,6 +1487,8 @@ test('uses mobile surface taps for controls and keeps an on-video play button', 
   expect(await video.evaluate(element => element.paused)).toBe(false)
   await page.evaluate(() => window.$store.dispatch('updatePlayingInterfaceHideDelay', 3))
 
+  // A second center tap in quick succession would play or pause instead.
+  await expect(player).not.toHaveAttribute('data-center-tap-pending')
   expect(await tapPlayer()).toBe(true)
   await expect(surface).toHaveAttribute('shown', 'true')
   await page.waitForTimeout(1000)
@@ -1544,10 +1580,47 @@ test('keeps mobile double-tap seek zones on the video beside the fullscreen queu
         await touch('touchStart', point)
         await touch('touchEnd')
       }
-      await expect.poll(() => video.evaluate(element => Math.sign(element.currentTime - 10))).toBe(direction)
+      if (direction) {
+        await expect.poll(() => video.evaluate(element => Math.sign(element.currentTime - 10))).toBe(direction)
+      } else {
+        // The center plays or pauses instead of seeking.
+        await expect.poll(() => video.evaluate(element => element.paused)).toBe(false)
+        expect(await video.evaluate(element => element.currentTime)).toBeLessThan(12)
+        await video.evaluate(element => element.pause())
+      }
       // Separate the next location's taps from this double tap.
       await page.waitForTimeout(400)
     }
+
+    // A quick second center tap plays or pauses even where it lands on the
+    // skip button that the first tap revealed.
+    const route = await page.evaluate(() => location.hash)
+    await video.evaluate(element => element.play())
+    await surface.evaluate(element => element.removeAttribute('shown'))
+    const skipNextButton = player.locator('.shaka-big-buttons-container > .skip-next-button')
+    // Hidden buttons stop taking taps once they have half faded out.
+    await expect(skipNextButton).toHaveCSS('pointer-events', 'none')
+    const skipNext = await skipNextButton.boundingBox()
+    const skipPoint = { x: skipNext.x + skipNext.width / 2, y: skipNext.y + skipNext.height / 2 }
+    for (let tap = 0; tap < 2; tap++) {
+      await touch('touchStart', skipPoint)
+      await touch('touchEnd')
+    }
+    await expect.poll(() => video.evaluate(element => element.paused)).toBe(true)
+    await expect(surface).toHaveAttribute('shown', 'true')
+    expect(await page.evaluate(() => location.hash)).toBe(route)
+    await page.waitForTimeout(400)
+
+    // So does one where the first tap hid the controls, while the skip button fades out.
+    const centerBounds = await surface.boundingBox()
+    await touch('touchStart', { x: centerBounds.x + centerBounds.width * 0.5, y: centerBounds.y + centerBounds.height * 0.3 })
+    await touch('touchEnd')
+    await touch('touchStart', skipPoint)
+    await touch('touchEnd')
+    await expect.poll(() => video.evaluate(element => element.paused)).toBe(false)
+    expect(await page.evaluate(() => location.hash)).toBe(route)
+    await video.evaluate(element => element.pause())
+    await page.waitForTimeout(400)
 
     // With double-tap skipping turned off, side taps only toggle the controls.
     await page.evaluate(() => window.$store.dispatch('updateEnableDoubleTapSeek', false))

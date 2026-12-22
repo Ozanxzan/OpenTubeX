@@ -352,6 +352,8 @@ Subscriptions:
     Follow Settings: "Követési beállítások"
     Play Live Streams Automatically: Élő közvetítések automatikus lejátszása
     Play Live Streams Automatically Description: "Hang nélkül lejátssza őket egy háttérlapon, amíg az OpenTubeX fut, a tálcáról is, hogy a Twitch-fiókod megtartsa a nézési sorozatait."
+    Live Notifications On: "Értesítést kapsz, amikor {channel} élő adást indít"
+    Live Notifications Disabled In Settings: "A(z) {channel} értesítései be vannak kapcsolva, de az élő adások értesítései ki vannak kapcsolva a beállításaidban"
 Trending:
   Music: Zene
   Load Error: A felkapott tartalmak nem tölthetők be.
@@ -373,8 +375,8 @@ User Playlists:
   Edit: "Szerkesztés"
   Pin to Navigation: "Rögzítés a navigációban"
   Unpin from Navigation: "Rögzítés feloldása a navigációban"
-  Pin to Top: "Rögzítés felülre"
-  Unpin from Top: "Rögzítés feloldása felülről"
+  Pin to Top of Playlists: "Rögzítés a lejátszási listák tetejére"
+  Unpin from Top of Playlists: "Rögzítés feloldása a lejátszási listák tetejéről"
   Pinned to Top: "Felülre rögzítve"
   Reorder Hint: Húzza el, vagy használja a nyílbillentyűket az átrendezéshez
   Add new videos to the top (custom order): "Új videók hozzáadása felülre (egyéni sorrend)"
@@ -567,6 +569,19 @@ Settings:
     Mobile Hint: "Húzza felfelé a minilejátszót a videóhoz való visszatéréshez, vagy oldalra a következő vagy az előző videó lejátszásához."
     Desktop Mini Player: "Asztali minilejátszó"
     Mobile Mini Player: "Mobilos minilejátszó"
+  Media Notification:
+    Title: "Médiaértesítés"
+    Customize: "Médiaértesítés testreszabása"
+    Add Button: "Gomb hozzáadása"
+    Empty: "Nincs kiválasztva további gomb"
+    Hint: "Az Android az első olyan gombokat jeleníti meg, amelyek elférnek az Előző, a Lejátszás és a Következő mellett. Ha egy videónak nincs előző vagy következő videója, az első gombok kerülnek a helyükre. A gombok csak azoknál a videóknál jelennek meg, amelyekre vonatkoznak."
+    Playlist: "Lejátszási lista"
+    Single Video: "Egyetlen videó"
+    Rewind: "Visszatekerés"
+    Fast Forward: "Előretekerés"
+    Previous Chapter: "Előző fejezet"
+    Next Chapter: "Következő fejezet"
+    Add Marker: "Jelölő hozzáadása"
   Quick Settings:
     Quick Settings: Gyorsbeállítások
     Customize Quick Settings: Gyorsbeállítások testreszabása
@@ -621,6 +636,9 @@ Settings:
       Disk: lemez
     Label: Teljesítmény
   General Settings:
+    Vim Navigation:
+      Label: 'Vim-stílusú navigáció'
+      Description: 'Alapértelmezés szerint a J és a K görget, az F pedig címkéket jelenít meg, amelyek begépelésével megnyithat egy hivatkozást, ahogy a Vimiumban. A fókuszban lévő lejátszó megtartja a saját billentyűparancsait.'
     Open Profile List First:
       Label: Először a profilok listája nyíljon meg
       Description: A gyorsbeállítások megnyitásához kattints jobb gombbal a profilikonra, vagy tartsd lenyomva.
@@ -867,6 +885,7 @@ Settings:
     TV Screen Margin: "Képernyőmargó"
     Toggle Playback With Tab Icon: Lejátszás és szüneteltetés a lap ikonjával
     Switch Tabs on Mouse Release: "Lapváltás az egérgomb felengedésekor"
+    Switch Tabs With Mouse Wheel: "Lapváltás az egér görgőjével"
     Show New Tab Button Next to Tabs: Új lap gomb megjelenítése a lapok mellett
     Theme and Colors: "Téma és színek"
     Font Size: Betűméret
@@ -1075,6 +1094,7 @@ Settings:
       Dim Only: "Csak sötétítés"
     Click Scrollbar Track to Scroll: "Görgetés a görgetősávra kattintva"
   Player Settings:
+    Autoplay Videos Opened in Background: "Háttérlapokon lévő videók indítása, amikor átváltasz rájuk"
     Expanded Ambient Mode: "Kiterjesztett hangulatvilágítás"
     Ambient Mode Strength: "Hangulatvilágítás erőssége"
     Navigation Keys Follow Focus: "A navigációs billentyűk követik a fókuszt"
@@ -1129,6 +1149,7 @@ Settings:
     Continue Playback When Screen Is Locked: 'Lejátszás folytatása zárolt képernyőnél'
     Switch to Audio in Background: 'Váltás hangformátumokra a háttérben'
     Ignore Headphone Controls: 'Fejhallgató-vezérlők figyelmen kívül hagyása'
+    Pause When Headphones Disconnect: 'Szüneteltetés a fejhallgató leválasztásakor'
     Music Visualizer: Zenevizualizáció
     Automatically Open Chapters: Fejezetek automatikus megnyitása
     Caption Appearance:
@@ -1227,6 +1248,7 @@ Settings:
     Rotate Wide Videos to Landscape in Fullscreen: 'A széles videók elforgatása fekvő helyzetbe teljes képernyőn'
     Swipe Up or Down to Enter or Exit Fullscreen: 'Húzd felfelé vagy lefelé a teljes képernyő megnyitásához vagy bezárásához'
     Upcoming Videos to Preload: "Előtöltendő videók száma"
+    Upcoming RSS Episodes to Preload: "Előtöltendő RSS-epizódok száma"
     Concurrent Preloads: "Egyidejű előtöltések"
     Ignore System Rotation Lock for Fullscreen: Rendszerszintű forgatászár figyelmen kívül hagyása teljes képernyőhöz
     Keep Status Bar Hidden in Fullscreen: "Állapotsor rejtve tartása teljes képernyőn"
@@ -1251,6 +1273,7 @@ Settings:
       Legacy Formats: "Régebbi formátumok"
       Modern Formats: "Modern formátumok"
     Ask Before Preloading Large Playlists: "Kérdezzen nagy lejátszási listák előtöltése előtt"
+    Pause Preloading on Metered Networks: "Előtöltés szüneteltetése forgalomkorlátos hálózatokon"
     Timestamp Notes:
       Enable: "Időbélyeges jegyzetek engedélyezése"
       Show Notes: 'Jegyzetek megjelenítése'
@@ -1282,6 +1305,7 @@ Settings:
       DLNA Description: Okostévék és médialejátszók a hálózaton
       Cast To: Átküldés ide
       Hide Video Description: Feketére váltja a videót, miközben a lejátszás folytatódik
+      Rotate Screen Description: Teljes képernyőn vált álló és fekvő tájolás között, akkor is, ha a forgatás zárolva van
     Auto Select Dubs: Szinkron lejátszása olyan nyelvű videóknál, amelyeken nem olvas
     Data Saver:
       Data Saver: "Adattakarékos mód"
@@ -1885,6 +1909,7 @@ Settings:
     Confirm New Password: "Új jelszó megerősítése"
     Save New Password: "Új jelszó mentése"
     Account Management Failed: "A szinkronizálási fiók adatai nem tölthetők be."
+    Account Changed Elsewhere: "A szinkronizálási fiók megváltozott egy másik ablakban. Ellenőrizze, majd próbálja újra."
     All Password Fields Required: "Töltse ki az összes jelszómezőt."
     New Password Too Short: "Az új jelszónak legalább 8 karakterből kell állnia."
     New Passwords Do Not Match: "Az új jelszavak nem egyeznek."
@@ -2663,6 +2688,7 @@ Video:
       Note: Jegyzet
     Hide Video: Videó elrejtése
     Rotate to Landscape: 'Elforgatás fekvő tájolásba'
+    Rotate Screen: Képernyő elforgatása
   External Media:
     Open Local Network Link: "Megnyitod a(z) {url} címet? Ez a hivatkozás erre a számítógépre vagy a helyi hálózatodra mutat."
     Dislikes: "Nemtetszés | Nemtetszés"
@@ -3052,6 +3078,7 @@ Tooltips:
     Continue Playback When Screen Is Locked: 'A háttérben folytatja a hang lejátszását, és Android-médiavezérlőket biztosít. Kapcsold ki, ha az alkalmazás elrejtésekor szüneteltetni szeretnéd a lejátszást.'
     Switch to Audio in Background: 'Hangformátumokat játszik le, amíg az alkalmazás a háttérben fut, vagy a képernyő ki van kapcsolva, így adatot és akkumulátort takarít meg. A kép a képben mód megtartja a videót. A videó visszatér, amikor újra megnyitod az alkalmazást. A lejátszás folytatása szükséges zárolt képernyőnél.'
     Ignore Headphone Controls: 'Figyelmen kívül hagyja a Bluetooth-eszközök, a vezetékes fejhallgatók és a billentyűzetek médiabillentyűinek lejátszás, szünet és ugrás parancsait, hogy a fülhallgató véletlen megérintése ne szakítsa meg a lejátszást. Az alkalmazás és a médiaértesítés vezérlői továbbra is működnek.'
+    Pause When Headphones Disconnect: 'Szünetelteti a lejátszást, ha a hangot lejátszó Bluetooth-eszköz vagy vezetékes fejhallgató leválik, ahelyett hogy a hangszórón folytatná.'
     Auto-select Translated Captions: Bekapcsolva a feliratok bekapcsolásakor az előnyben részesített feliratnyelvre automatikusan lefordított sáv lesz kiválasztva, ha a videóhoz nincs ezen a nyelven eredeti sáv. A lefordított sávok mindkét esetben elérhetők maradnak a feliratok menüjében.
     Use Quick Playback Speed Bar: Gyors lejátszásisebesség-sáv megjelenítése a lejátszó jobb oldali vezérlői között. Ha engedélyezett a lejátszási sebesség csatornánkénti kézi mentése, a sávon az aktuális csatorna sebességének mentésére szolgáló gomb is megjelenik.
     Multiply Seek Interval by Playback Rate: Bekapcsolva az ugrási időközök az aktuális lejátszási sebességgel szorzódnak, így nagyobb sebességnél az előre- vagy hátraugrás a videó nagyobb részét fedi le. Kikapcsolva minden sebességnél változatlanok maradnak.
@@ -3070,10 +3097,12 @@ Tooltips:
       Emiatt az Auto alábecsülheti a kapcsolat sebességét, és gyengébb minőséget választhat.
       Az egyszerre egy kérésre korlátozott adatfolyamok figyelmen kívül hagyják ezt a beállítást.
     Upcoming Videos to Preload: "Lekéri és gyorsítótárazza a yt-dlp adatfolyam-címeit legfeljebb ennyi következőként lejátszható videóhoz. A megtekintési várólista elsőbbséget élvez a lejátszási listákkal és ajánlásokkal szemben."
-    Concurrent Preloads: "A videók egyidejű előtöltésére használt yt-dlp-folyamatok legnagyobb száma. A magasabb értékek több processzort, memóriát és hálózati sávszélességet használnak."
+    Upcoming RSS Episodes to Preload: "Lekéri és gyorsítótárazza a yt-dlp adatfolyam-címeit legfeljebb ennyi, a megtekintési várólistából vagy egy lejátszási listából következőként lejátszható RSS-epizódhoz, hogy gyorsabban induljanak. A podcastszolgáltatók minden előtöltött epizódot letöltésnek számolhatnak."
+    Concurrent Preloads: "A videók és RSS-epizódok egyidejű előtöltésére használt yt-dlp-folyamatok legnagyobb száma. A magasabb értékek több processzort, memóriát és hálózati sávszélességet használnak."
     Ignore System Rotation Lock for Fullscreen: A készülék fizikai elforgatásával léphet teljes képernyőre és ki onnan akkor is, ha az Android automatikus forgatása ki van kapcsolva.
     Keep Status Bar Hidden in Fullscreen: "Az állapotsor csak a képernyő széléről való húzáskor jelenjen meg, és egy pillanat múlva ismét rejtőzzön el. A lejátszó megérintése már nem jeleníti meg."
     Ask Before Preloading Large Playlists: "Megerősítést kér, mielőtt egy {count} videónál többet tartalmazó lejátszási lista összes videóját előtöltené."
+    Pause Preloading on Metered Networks: "Leállítja a következő videók és RSS-epizódok előtöltését, amíg mobilinternetet vagy más forgalomkorlátos hálózatot használ, és folytatja, amint a hálózat már nem forgalomkorlátos."
     Enable Timestamp Notes: "Hozzáad a lejátszóhoz egy gombot, amely szünetelteti a videót, és megnyit egy jegyzetet, amely az aktuális pillanatra hivatkozik, valamint egy Jelölő hozzáadása gombot, amely szüneteltetés nélkül menti a pillanatot, így később fűzhetsz hozzá jegyzetet. Mindkettőhöz billentyűparancs is tartozik. A Jegyzetek oldal videók szerint gyűjti a jegyzeteket, ahol szerkesztheted őket, Markdownként másolhatod, fájlba mentheted, vagy asztali gépen hozzáadhatod az Obsidianhoz."
     Double-Tap the Sides to Skip: "Koppints duplán a videó jobb oldalára az előretekeréshez, vagy a bal oldalára a visszatekeréshez, a gyors előre- és visszatekerés időközével. Minden további koppintás ugyanazon az oldalon ismét teker."
     Double-Tap With Two Fingers to Skip Chapters: "Koppints duplán két ujjal a videó jobb oldalára a következő fejezetre ugráshoz, vagy a bal oldalára az aktuális fejezet elejére való visszatéréshez. Egy fejezet első 3 másodpercében a bal oldal ehelyett az előző fejezetre ugrik, így ismétléssel fejezetről fejezetre visszafelé haladhatsz."
@@ -3116,7 +3145,7 @@ Tooltips:
     Show Watch Dates: A videólistákban a megtekintett videók alatt megjeleníti, mikor nézted meg őket utoljára.
     Minimum Views in Search Results: "Elrejti a keresési találatok közül a kevesebb megtekintéssel rendelkező videókat. Az élő közvetítések, a közelgő premierek és a megtekintésszám nélküli videók láthatók maradnak."
     Hide Subscribed in Up Next: Elrejti a feliratkozott csatornák videóit a lejátszási oldal Következő részéből, a záróképernyős és a teljes képernyős ajánlásokat is beleértve. Az automatikus lejátszás is kihagyja őket.
-    Hide Videos: A menüjükből elrejtett videók nem jelennek meg a keresési találatok, a Felkapott, a Legnépszerűbb és az ajánlások között. Az előzmények, a lejátszási listái és a csatornaoldalak továbbra is megjelenítik őket.
+    Hidden Videos: A menüjükből elrejtett videók nem jelennek meg a keresési találatok, a Felkapott, a Legnépszerűbb, az ajánlások és a feliratkozások között. Az előzmények, a lejátszási listái és a csatornaoldalak továbbra is megjelenítik őket.
     Hide Playlist Actions: Elrejti az egész alkalmazásban a Hozzáadás a lejátszási listához és a gyors könyvjelző gombot és billentyűparancsaikat, valamint a lejátszási listák mentését és másolását. A Navigáció testreszabása megjeleníti vagy elrejti a Lejátszási listák oldalt.
     Hide Sharing Actions: Elrejti a Megosztás gombokat a lejátszási oldalon, a lejátszóban, valamint a csatornákon, lejátszási listákon és bejegyzéseken.
     Hide Recommendation Details: Elrejti, hogy a YouTube miért ajánl videókat a kezdőlapon, és a róluk szóló visszajelzés gombjait.
@@ -3150,6 +3179,7 @@ Tooltips:
     TV Screen Margin: "Távol tartja a felületet a képernyő szélétől, amelyet sok tévé levág. Kapcsold ki, ha a tévéd a teljes képet mutatja."
     Toggle Playback With Tab Icon: Egy lejátszott vagy szüneteltetett videót tartalmazó lap ikonjára kattintva a videó szünetel vagy folytatódik anélkül, hogy arra a lapra váltana.
     Switch Tabs on Mouse Release: "Egy lapra kattintva akkor vált rá, amikor felengedi az egérgombot, nem pedig amikor lenyomja, így a lap áthelyezéshez való húzása nem vált rá."
+    Switch Tabs With Mouse Wheel: "Az egér görgőjének forgatása a lapsáv fölött az előző vagy a következő lapra vált. Tartsa lenyomva a(z) {modifier} billentyűt a lapok görgetéséhez."
     Only Show Important Notifications: Elrejti azokat az alkalmazáson belüli értesítéseket, amelyek csak egy műveletet erősítenek meg vagy állapotot jeleznek, beleértve a Visszavonás lehetőséget kínálókat is. A hibák, figyelmeztetések, az Ön által beállított emlékeztetők és a döntést kérő értesítések, például a frissítési felkérések, továbbra is megjelennek. A háttérfolyamatok, például a feliratkozások frissítésének állapota értesítés helyett a globális folyamatjelző sávon jelenik meg. A rendszerértesítéseket nem érinti.
     Visible Search Suggestions: "Megadja, hány keresési előzményt és javaslatot jelenít meg a keresősáv, mielőtt a listáját görgetni kellene. A lista soha nem nyúlik túl az ablak alsó szélén."
     Tab Width: Minden lap azonos szélességű lesz a vízszintes lapsávon. Az Automatikus beállítás minden lapot a címéhez igazít.
@@ -3189,6 +3219,7 @@ KeyboardShortcutPrompt:
       Tabs: "Alkalmazás: Lapok"
       Search and Page: "Alkalmazás: Keresés és oldal"
       Window and View: "Alkalmazás: Ablak és nézet"
+      Vim Navigation: 'Alkalmazás: Vim-stílusú navigáció'
   New Tab: Új lap létrehozása
   Close Tab: Aktuális lap bezárása
   Reload Tab: Aktuális lap újratöltése
@@ -3215,6 +3246,15 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Új inkognitólap létrehozása
   Shortcuts Label: Billentyűparancsok
   Refresh Subscriptions: Feliratkozások hírfolyamának frissítése
+  Sequence Hint: 'Ezek a billentyűparancsok két egymás után lenyomott billentyűből is állhatnak, például G G. A fókuszban lévő lejátszó megtartja a saját billentyűparancsait.'
+  Scroll Down: 'Görgetés lefelé'
+  Scroll Up: 'Görgetés felfelé'
+  Scroll Half Page Down: 'Görgetés fél oldallal lefelé'
+  Scroll Half Page Up: 'Görgetés fél oldallal felfelé'
+  Scroll to Top: 'Görgetés legfelülre'
+  Scroll to Bottom: 'Görgetés legalulra'
+  Open Link: 'Címkék megjelenítése hivatkozás megnyitásához vagy gomb megnyomásához'
+  Open Link in New Tab: 'Címkék megjelenítése hivatkozás új lapon történő megnyitásához'
 CommandPalette:
   Title: Parancspaletta
   Open: Parancspaletta megnyitása
@@ -4016,5 +4056,5 @@ Date Picker:
 Restart Confirmation:
   Title: 'Újraindítja az OpenTubeX-et?'
   Message: 'Egy letöltés még folyamatban van. Mégis újraindítja az OpenTubeX-et? | Még folyamatban lévő letöltések: {count}. Mégis újraindítja az OpenTubeX-et?'
-Video Hidden: Videó elrejtve a keresésből és az ajánlásokból
-Video Unhidden: A videó újra megjelenik a keresésben és az ajánlásokban
+Video Hidden From Lists: Videó elrejtve a keresésből, az ajánlásokból és a feliratkozásokból
+Video Shown In Lists Again: A videó újra megjelenik a keresésben, az ajánlásokban és a feliratkozásokban

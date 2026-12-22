@@ -417,6 +417,8 @@ Subscriptions:
     Follow Settings: "Volginstellings"
     Play Live Streams Automatically: Speel regstrome outomaties
     Play Live Streams Automatically Description: "Speel hulle stil in 'n agtergrondoortjie terwyl OpenTubeX loop, ook vanuit die stelselbalk, sodat jou Twitch-rekening sy kykreekse behou."
+    Live Notifications On: "Jy sal in kennis gestel word wanneer {channel} regstreeks gaan"
+    Live Notifications Disabled In Settings: "Kennisgewings vir {channel} is aan, maar regstreekse kennisgewings is in jou instellings afgeskakel"
 Channels:
   Load More Channels: Laai meer kanale
   Channels: Kanale
@@ -543,8 +545,8 @@ User Playlists:
   Quick Bookmark Enabled: Vinnige boekmerk geaktiveer
   Pin to Navigation: Speld aan navigasie vas
   Unpin from Navigation: Maak los van navigasie
-  Pin to Top: "Bo-aan vaspen"
-  Unpin from Top: "Van bo-aan losmaak"
+  Pin to Top of Playlists: "Bo-aan Afspeellyste vaspen"
+  Unpin from Top of Playlists: "Van bo-aan Afspeellyste losmaak"
   Pinned to Top: "Bo-aan vasgepen"
   Export Playlist: Stuur hierdie afspeellys uit
   Export list of URLs: Stuur lys van URL’s uit
@@ -771,6 +773,19 @@ Settings:
     Mobile Hint: Swiep die minispeler op om na die video terug te keer, of sywaarts om die volgende of vorige video te speel.
     Desktop Mini Player: Rekenaar-minispeler
     Mobile Mini Player: Mobiele minispeler
+  Media Notification:
+    Title: "Media-kennisgewing"
+    Customize: "Pas media-kennisgewing aan"
+    Add Button: "Voeg knoppie by"
+    Empty: "Geen ekstra knoppies gekies nie"
+    Hint: "Android wys die eerste knoppies wat langs Vorige, Speel en Volgende pas. As 'n video geen vorige of volgende video het nie, neem die eerste knoppies hul plek in. Knoppies verskyn net by video's waarop hulle van toepassing is."
+    Playlist: "Afspeellys"
+    Single Video: "Enkele video"
+    Rewind: "Spoel terug"
+    Fast Forward: "Spoel vorentoe"
+    Previous Chapter: "Vorige hoofstuk"
+    Next Chapter: "Volgende hoofstuk"
+    Add Marker: "Voeg merker by"
   Quick Settings:
     Quick Settings: Vinnige instellings
     Customize Quick Settings: Pas vinnige instellings aan
@@ -828,6 +843,9 @@ Settings:
   Restart Required: 'Herbegin vereis'
   The app needs to restart for changes to take effect. Restart and apply change?: Die toep moet herbegin vir die veranderinge om in werking te tree. Herbegin en pas die verandering toe?
   General Settings:
+    Vim Navigation:
+      Label: 'Vim-styl navigasie'
+      Description: 'By verstek rol J en K, en F wys wenke wat ''n skakel oopmaak wanneer jy dit tik, soos met Vimium. ''n Gefokusde speler behou sy eie kortpaaie.'
     Open Profile List First:
       Label: Maak eers die profiellys oop
       Description: Regsklik op die profielikoon of hou dit ingedruk om die vinnige instellings oop te maak.
@@ -1076,6 +1094,7 @@ Settings:
     TV Screen Margin: "Skermkantlyn"
     Toggle Playback With Tab Icon: Speel en pouseer met die oortjie-ikoon
     Switch Tabs on Mouse Release: "Wissel oortjies wanneer die muisknoppie gelos word"
+    Switch Tabs With Mouse Wheel: "Wissel oortjies met die muiswiel"
     Show New Tab Button Next to Tabs: Wys die Nuwe-oortjie-knoppie langs die oortjies
     Theme and Colors: "Tema en kleure"
     Font Size: Lettergrootte
@@ -1288,6 +1307,7 @@ Settings:
       Dim Only: "Slegs verdonker"
     Click Scrollbar Track to Scroll: "Klik op skuifbalk om te blaai"
   Player Settings:
+    Autoplay Videos Opened in Background: "Begin video’s in agtergrondoortjies wanneer jy na hulle oorskakel"
     Expanded Ambient Mode: "Uitgebreide omgewingsmodus"
     Ambient Mode Strength: "Sterkte van omgewingsmodus"
     Navigation Keys Follow Focus: "Navigasiesleutels volg die fokus"
@@ -1392,6 +1412,7 @@ Settings:
     Loop Shorts: Herhaal kortvideo’s
     Autoplay Next Short: Speel volgende kortvideo outomaties
     Upcoming Videos to Preload: Komende video’s om vooraf te laai
+    Upcoming RSS Episodes to Preload: "Komende RSS-episodes om vooraf te laai"
     Concurrent Preloads: Gelyktydige voorlaaie
     Remember Volume: Onthou volume
     Mono Audio: Mono-oudio
@@ -1406,6 +1427,7 @@ Settings:
     Continue Playback When Screen Is Locked: Speel voort wanneer die skerm gesluit is
     Switch to Audio in Background: 'Skakel in die agtergrond oor na klankformate'
     Ignore Headphone Controls: 'Ignoreer oorfoonkontroles'
+    Pause When Headphones Disconnect: 'Pouseer wanneer oorfone ontkoppel'
     Voice-over Translation:
       Title: Stemoorvertaling
       Attribution: (aangedryf deur Yandex)
@@ -1474,6 +1496,7 @@ Settings:
     Enable Google Cast: Aktiveer Google Cast
     Enable FCast: Aktiveer FCast
     Ask Before Preloading Large Playlists: "Vra voordat groot snitlyste vooraf gelaai word"
+    Pause Preloading on Metered Networks: "Staak vooraflaai op gemeterde netwerke"
     Timestamp Notes:
       Enable: "Aktiveer tydstempelnotas"
       Show Notes: "Wys notas"
@@ -1505,6 +1528,7 @@ Settings:
       DLNA Description: Slim-TV’s en mediaspelers op u netwerk
       Cast To: Saai uit na
       Hide Video Description: Maak die video swart terwyl dit aanhou speel
+      Rotate Screen Description: Wissel volskerm tussen portret en landskap, selfs wanneer rotasie gesluit is
     Auto Select Dubs: Speel video's in tale wat u nie lees nie met oorklanking
     Data Saver:
       Data Saver: "Databespaarder"
@@ -2224,6 +2248,7 @@ Settings:
     Confirm New Password: Bevestig nuwe wagwoord
     Save New Password: Stoor nuwe wagwoord
     Account Management Failed: Besonderhede van sinkroniseringsrekening kon nie gelaai word nie.
+    Account Changed Elsewhere: "Die sinkroniseringsrekening het in ’n ander venster verander. Gaan dit na en probeer weer."
     All Password Fields Required: Voltooi alle wagwoordvelde.
     New Password Too Short: Die nuwe wagwoord moet ten minste 8 karakters lank wees.
     New Passwords Do Not Match: Die nuwe wagwoorde stem nie ooreen nie.
@@ -2988,6 +3013,7 @@ Video:
       Note: Nota
     Hide Video: Versteek video
     Rotate to Landscape: 'Draai na landskap'
+    Rotate Screen: Draai skerm
   Watch:
     'Remaining preroll-ad time: {remindingTimeSeconds}s': 'Oorblywende tyd van voorafadvertensie: {remindingTimeSeconds}s'
     'Remaining SABR backoff time: {remindingTimeSeconds}s': 'Oorblywende SABR-wagtyd: {remindingTimeSeconds}s'
@@ -3364,6 +3390,7 @@ Tooltips:
     Continue Playback When Screen Is Locked: Hou oudio in die agtergrond aan die speel en verskaf Android-mediakontroles. Skakel dit af om te pouseer wanneer die toep nie meer sigbaar is nie.
     Switch to Audio in Background: 'Speel klankformate terwyl die app in die agtergrond loop of die skerm af is, wat data en battery spaar. Prent-in-prent behou die video. Die video keer terug wanneer jy die app weer oopmaak. Vereis dat afspeel voortgaan wanneer die skerm gesluit is.'
     Ignore Headphone Controls: 'Ignoreer speel-, pouse- en oorslaanopdragte van Bluetooth-toestelle, bedrade oorfone en mediasleutels op sleutelborde, sodat onbedoelde tikke op oordopjies nie die afspeel onderbreek nie. Kontroles in die toepassing en in die mediakennisgewing werk steeds.'
+    Pause When Headphones Disconnect: 'Pouseer afspeel wanneer die Bluetooth-toestel of bedrade oorfone wat die klank speel, ontkoppel, in plaas daarvan om op die luidspreker voort te speel.'
     Voice-over Translation: "Stuur die video-ID, duur en gekose taal na die nie-amptelike Yandex-stemoordiens wanneer u ’n vertaling versoek."
     Hold to Speed Up: Hou die speler ingedruk, of hou die spasiebalk in, om die huidige afspeelspoed tydelik met die gekose waarde te vermenigvuldig.
     Ambient Mode: Meng die video se kleure in die area rondom die speler in.
@@ -3374,10 +3401,12 @@ Tooltips:
       Hulle kan ook veroorsaak dat Outomaties die verbindingspoed onderskat en ’n laer kwaliteit kies.
       Strome wat tot een versoek op ’n slag beperk is, ignoreer hierdie instelling.
     Upcoming Videos to Preload: Haal yt-dlp-stroom-URL’s op en kas dit vir tot soveel video’s wat volgende kan speel. Die kyktou kry voorrang bo afspeellyste en aanbevelings.
-    Concurrent Preloads: Die maksimum aantal yt-dlp-prosesse wat gelyktydig gebruik word om video’s vooraf te laai. Hoër waardes gebruik meer SVE, geheue en netwerkbandwydte.
+    Upcoming RSS Episodes to Preload: "Haal yt-dlp-stroom-URL’s op en kas dit vir tot soveel RSS-episodes wat volgende uit die kyktou of ’n afspeellys kan speel, sodat hulle gouer begin. Podsendinggashere kan elke vooraf gelaaide episode as ’n aflaai tel."
+    Concurrent Preloads: "Die maksimum aantal yt-dlp-prosesse wat gelyktydig gebruik word om video’s en RSS-episodes vooraf te laai. Hoër waardes gebruik meer SVE, geheue en netwerkbandwydte."
     Ignore System Rotation Lock for Fullscreen: Gebruik fisiese toesteldraaiing om volskerm te betree en te verlaat, selfs wanneer Android se outodraai af is.
     Keep Status Bar Hidden in Fullscreen: "Wys die statusbalk slegs wanneer jy van die skermrand af swiep, en versteek dit weer na 'n oomblik. Om op die speler te tik, wys dit nie meer nie."
     Ask Before Preloading Large Playlists: "Vra vir bevestiging voordat alle video’s van ’n snitlys met meer as {count} video’s vooraf gelaai word."
+    Pause Preloading on Metered Networks: "Hou op om komende video’s en RSS-episodes vooraf te laai terwyl u mobiele data of ’n ander gemeterde netwerk gebruik, en gaan voort sodra die netwerk nie meer gemeter is nie."
     Enable Timestamp Notes: "Voeg 'n spelerknoppie by wat die video laat wag en 'n nota oopmaak wat na die huidige oomblik skakel, en 'n Voeg merker by-knoppie wat die oomblik stoor sonder om te laat wag, sodat jy later 'n nota kan byvoeg. Albei het ook sleutelbordkortpaaie. Die Notas-bladsy versamel jou notas volgens video, waar jy hulle kan wysig, as Markdown kan kopieer, in 'n lêer kan stoor of, op die rekenaar, by Obsidian kan voeg."
     Double-Tap the Sides to Skip: "Dubbeltik die regterkant van die video om vorentoe te spoel of die linkerkant om terug te spoel, met die vorentoe-/terugspoelinterval. Elke verdere tik aan dieselfde kant slaan weer oor."
     Double-Tap With Two Fingers to Skip Chapters: "Dubbeltik met twee vingers aan die regterkant van die video om na die volgende hoofstuk te spring, of aan die linkerkant om na die begin van die huidige hoofstuk terug te keer. In die eerste 3 sekondes van 'n hoofstuk gaan die linkerkant eerder na die vorige hoofstuk, sodat elke herhaling nog een hoofstuk verder terug gaan."
@@ -3420,7 +3449,7 @@ Tooltips:
     Show Watch Dates: Wys onder gekykte video's in videolyste wanneer jy hulle laas gekyk het.
     Minimum Views in Search Results: "Versteek video's met minder kyke uit soekresultate. Regstreekse uitsendings, komende premières en video's sonder 'n kykgetal bly sigbaar."
     Hide Subscribed in Up Next: Versteek video’s van kanale waarop u ingeteken is in Volgende op die kykblad, insluitend aanbevelings op die eindskerm en in volskerm. Outospeel slaan hulle ook oor.
-    Hide Videos: Video’s wat u via hul kieslys versteek, verskyn nie in soekresultate, stygend, gewildste en aanbevelings nie. Geskiedenis, u afspeellyste en kanaalblaaie wys hulle steeds.
+    Hidden Videos: Video’s wat u via hul kieslys versteek, verskyn nie in soekresultate, stygend, gewildste, aanbevelings en intekeninge nie. Geskiedenis, u afspeellyste en kanaalblaaie wys hulle steeds.
     Hide Playlist Actions: Versteek Voeg by afspeellys, Vinnige boekmerk en hul kortpaaie, en die stoor en kopieer van afspeellyste regdeur die toep. Pas navigasie aan wys of versteek die Afspeellyste-bladsy.
     Hide Sharing Actions: Versteek die Deel-knoppies op die kykblad, in die speler, en op kanale, afspeellyste en plasings.
     Hide Recommendation Details: Versteek waarom YouTube video’s op Tuis aanbeveel, en die knoppies om terugvoer daaroor te gee.
@@ -3454,6 +3483,7 @@ Tooltips:
     TV Screen Margin: "Hou die koppelvlak weg van die rande van die skerm, wat baie TV's afsny. Skakel dit af as jou TV die hele beeld wys."
     Toggle Playback With Tab Icon: Om op die ikoon van ’n oortjie met ’n video wat speel of gepouseer is te klik, pouseer of hervat dit sonder om na daardie oortjie oor te skakel.
     Switch Tabs on Mouse Release: "As jy op 'n oortjie klik, wissel dit daarheen wanneer jy die muisknoppie los in plaas van wanneer jy dit druk, sodat die sleep van 'n oortjie om dit te skuif nie daarheen wissel nie."
+    Switch Tabs With Mouse Wheel: "Om die muiswiel oor die oortjiebalk te draai, wissel na die vorige of volgende oortjie. Hou {modifier} in om eerder deur die oortjies te blaai."
     Only Show Important Notifications: Versteek kennisgewings in die app wat slegs 'n aksie bevestig of 'n status meld, insluitend dié wat Ontdoen bied. Foute, waarskuwings, herinneringe wat jy opgestel het en kennisgewings wat vir 'n besluit vra, soos bywerkingsversoeke, verskyn steeds. Agtergrondvordering, soos die verfris van intekeninge, word in die globale vorderingsbalk gewys in plaas van as 'n kennisgewing. Stelselkennisgewings word nie geraak nie.
     Thumbnail Size: "Skaal videoduimnaels in roosters en lyste. Roosters met ’n vaste aantal kolomme of die uitleg Volle breedte vul eerder elke ry, dus verander dit daar slegs lysduimnaels en kortvideo’s. Vensters van foongrootte beperk roosterduimnaels tot 100%."
     Playlist Thumbnail Size: "Skaal videoduimnaels op afspeellysblaaie. Roosters met ’n vaste aantal kolomme of die uitleg Volle breedte vul eerder elke ry, dus verander dit daar slegs lysduimnaels en kortvideo’s. Vensters van foongrootte beperk roosterduimnaels tot 100%."
@@ -3509,6 +3539,7 @@ KeyboardShortcutPrompt:
       Tabs: "Toep: Oortjies"
       Search and Page: "Toep: Soek en blad"
       Window and View: "Toep: Venster en aansig"
+      Vim Navigation: 'Toep: Vim-styl navigasie'
   New Tab: Skep ’n nuwe oortjie
   Close Tab: Sluit die huidige oortjie
   Reload Tab: Herlaai die huidige oortjie
@@ -3536,6 +3567,15 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Skep ’n nuwe incognito-oortjie
   Shortcuts Label: Kortpaaie
   Refresh Subscriptions: Herlaai die intekeningvoer
+  Sequence Hint: 'Hierdie kortpaaie kan ook twee sleutels wees wat na mekaar gedruk word, soos G G. ''n Gefokusde speler behou sy eie kortpaaie.'
+  Scroll Down: 'Rol af'
+  Scroll Up: 'Rol op'
+  Scroll Half Page Down: 'Rol ''n halwe blad af'
+  Scroll Half Page Up: 'Rol ''n halwe blad op'
+  Scroll to Top: 'Rol na bo'
+  Scroll to Bottom: 'Rol na onder'
+  Open Link: 'Wys wenke om ''n skakel oop te maak of ''n knoppie te druk'
+  Open Link in New Tab: 'Wys wenke om ''n skakel in ''n nuwe oortjie oop te maak'
 CommandPalette:
   Title: Opdragpalet
   Open: Maak opdragpalet oop
@@ -4226,5 +4266,5 @@ Date Picker:
 Restart Confirmation:
   Title: 'Herbegin OpenTubeX?'
   Message: '''n Aflaai loop nog. Herbegin OpenTubeX in elk geval? | Aflaaie wat nog loop: {count}. Herbegin OpenTubeX in elk geval?'
-Video Hidden: Video versteek uit soektogte en aanbevelings
-Video Unhidden: Video weer gewys in soektogte en aanbevelings
+Video Hidden From Lists: Video versteek uit soektogte, aanbevelings en intekeninge
+Video Shown In Lists Again: Video weer gewys in soektogte, aanbevelings en intekeninge

@@ -412,17 +412,11 @@ function setRssFeedItemsSeen(items, seen) {
 function markNotificationsRead(urls, announcedUrls = []) {
   if (urls.length === 0 || !(process.env.IS_ELECTRON || process.env.IS_CAPACITOR)) return
   import('./notificationHistory.js')
-    .then(({ markFeedItemNotificationsRead }) => markFeedItemNotificationsRead(urls))
+    .then(({ markAnnouncedFeedItemNotificationsRead, markFeedItemNotificationsRead }) => {
+      markAnnouncedFeedItemNotificationsRead(announcedUrls)
+      return markFeedItemNotificationsRead(urls)
+    })
     .catch(error => console.error('Failed to mark the notifications of seen RSS feed items read', error))
-  if (process.env.IS_CAPACITOR && !process.env.IS_IOS && announcedUrls.length > 0) {
-    // Android adds the notifications of a hidden app to the history once it
-    // shows again, which then reads those that were seen meanwhile
-    Promise.all([import('./capacitorNotificationHistory.js'), import('../../notificationHistory')])
-      .then(([{ capacitorNotificationHistory }, { getFeedItemNotificationTarget }]) => {
-        capacitorNotificationHistory.markTargetsRead(announcedUrls.flatMap(url => getFeedItemNotificationTarget(url) ?? []))
-      })
-      .catch(error => console.error('Failed to mark the notifications of seen RSS feed items read', error))
-  }
 }
 
 // Marks also change in other windows and with syncs
@@ -479,6 +473,18 @@ export function getCachedRssFeedUrls() {
  */
 export function findRssFeedMediaItem(url) {
   return findRssFeedItem(url, true)
+}
+
+const rssFeedMediaUrls = computed(() => new Set(rssFeedItems.value.filter(item => item.enclosure === true).map(item => item.url)))
+
+/**
+ * Whether `url` is the media file of a cached feed item, such as a podcast
+ * episode, like {@link findRssFeedMediaItem} without searching every item.
+ * @param {string} url
+ */
+export function isRssFeedMediaUrl(url) {
+  const href = normalizeHttpUrl(url)
+  return href !== null && rssFeedMediaUrls.value.has(href)
 }
 
 /**

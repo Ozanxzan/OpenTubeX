@@ -168,7 +168,7 @@
         preload="auto"
         crossorigin="anonymous"
         playsinline
-        :autoplay="autoplayVideos || (!suppressInitialAutoplay && shortsPlayer && isActiveTab) ? true : null"
+        :autoplay="autoplayMedia ? true : null"
         :loop="shortsPlayer && loopShorts && !autoplayEnabled"
         @play="handlePlay"
         @playing="handlePlaying"
@@ -459,7 +459,7 @@
             :aria-label="shortsPaused
               ? $t('Video.Player.Scroll Mini Player.Play')
               : $t('Video.Player.Scroll Mini Player.Pause')"
-            @click.stop="toggleShortsPlayback"
+            @click.stop="togglePlayback"
           >
             <svg
               v-if="playbackEnded"
@@ -2012,6 +2012,7 @@ import { getFocusedControlPath, restoreControlFocus } from '../../helpers/player
 import { isEnteringIosPictureInPicture } from '../../helpers/player/iosAutoPictureInPicture'
 import { keepControlsShown } from '../../helpers/player/keepControlsShown'
 import { setupCaptionCueLayout } from '../../helpers/player/captionCueLayout'
+import { toNativeWebVtt, toStyledYouTubeCaptionUrl } from '../../helpers/player/youtubeTimedText'
 import { files as platformFiles } from '../../platform/files'
 import { folders } from '../../platform/folders'
 import { isAppHidden, getAndroidAppActive, waitForAndroidAppState } from '../../helpers/appVisibility.js'
@@ -2038,7 +2039,7 @@ import { voidWebmProjection } from '../../helpers/player/webmProjection'
 import { readVrLayout } from '../../helpers/player/vrLayout'
 import { renameYouTubeFmp4HlsSegments } from '../../helpers/player/youtubeHlsSegments'
 import { registerPluginOnce } from '../../helpers/capacitorPlugins'
-import { bindAndroidMediaErrors } from '../../helpers/player/androidMediaErrors'
+import { bindAndroidMediaErrors, interruptSourceLoad } from '../../helpers/player/androidMediaErrors'
 import { getUndecodablePacketSkip, isRejectedPacketError } from '../../helpers/player/undecodablePackets'
 import { androidRotationFullscreenHandoffs, bindAndroidFullscreen } from '../../helpers/player/androidFullscreen'
 import { bindIosFullscreen } from '../../helpers/player/iosFullscreen'
@@ -2057,7 +2058,7 @@ import { createPopularityPath, isMostReplayed } from '../../helpers/player/video
 import store from '../../store/index'
 import { usesInvidiousInstance } from '../../../apiBackends'
 import { getAvailableFullscreenActions } from '../../helpers/fullscreenActions'
-import { DEFAULT_CONTROL_BAR_BUTTONS, getControlBarButtonDefinitions, getRemovedControlBarButtons } from '../../helpers/controlBarButtons'
+import { CONTROL_BAR_BUTTON_DEFINITIONS, DEFAULT_CONTROL_BAR_BUTTONS, getRemovedControlBarButtons } from '../../helpers/controlBarButtons'
 import { getSubtitleRequestUrl, isTranslatedCaptionUrl } from '../../helpers/player/subtitleCookies'
 import { TranslationDownloadNotConfirmedError } from '../../helpers/translation/downloadConfirmation'
 import { enableTwitchTsVideoGap } from '../../helpers/player/twitchTsVideoGap'
@@ -2116,7 +2117,7 @@ import {
   removeOverlayScrollbars,
   updateOverlayScrollbars,
 } from '../../helpers/overlayScrollbars'
-import { getFullscreenAspectRatio, isLandscapeLocked, lockCurrentOrientation, setFullscreenOrientation, setLandscapeOrientation, shouldRotateFullscreenToLandscape } from '../../helpers/capacitorUi'
+import { getFullscreenAspectRatio, isLandscapeLocked, lockCurrentOrientation, lockScreenOrientation, setFullscreenOrientation, setLandscapeOrientation, shouldRotateFullscreenToLandscape } from '../../helpers/capacitorUi'
 import { isReducedMotionEnabled } from '../../helpers/reducedMotion'
 import { isRendered as isElementRendered } from '../../helpers/rendered'
 import { GAMEPAD_ACTION_EVENT, stopKeyExceptRemoteNavigation } from '../../helpers/gamepadNavigation'
@@ -2450,6 +2451,11 @@ const props = defineProps({
     type: Boolean,
     default: false
   },
+  // The video started loading in a tab the user had not opened yet
+  openedInBackground: {
+    type: Boolean,
+    default: false
+  },
   autoplayCountdown: {
     type: Object,
     default: null
@@ -2507,6 +2513,11 @@ const props = defineProps({
   startInPortraitFullscreen: {
     type: Boolean,
     default: false
+  },
+  // The orientation that the previous player's Rotate Screen button chose for its fullscreen.
+  startFullscreenOrientation: {
+    type: String,
+    default: null
   },
   startInFullwindow: {
     type: Boolean,
@@ -2792,6 +2803,7 @@ const showMusicModeToggle = computed(() => store.getters.getShowMusicModeToggle)
 const showLightsOffToggle = computed(() => store.getters.getShowLightsOffToggle)
 // Mono audio needs Web Audio processing, which the player does not use on iOS.
 const showMonoAudioToggle = computed(() => !process.env.IS_IOS && store.getters.getShowMonoAudioToggle)
+const showRotateScreenButton = computed(() => !!process.env.IS_CAPACITOR && store.getters.getShowRotateScreenButton)
 const lightsOffVisible = computed(() => showLightsOffToggle.value && lightsOff.value &&
   (isTabPresented?.value ?? true))
 // Shorts request autoplay, so do not render their paused-only controls
@@ -3391,6 +3403,9 @@ onBeforeUnmount(() => autoplayAttributeObserver?.disconnect())
 let rewindOnResumePausedAt = null
 // Pausing to save a screenshot or write a note resumes where it paused.
 let actionPausePending = false
+// Set by a pending pause, such as when the headphones disconnect, so that
+// screenshots, notes and reloads don't resume until playback starts again.
+let automaticResumeCanceled = false
 const videoLayoutReady = ref(false)
 // Only the active annotations reach the template, so timeupdate re-renders the
 // player only when an annotation appears or disappears.
@@ -3727,7 +3742,8 @@ const {
   },
   onUnlock(restoreInterface) {
     // The lock is already off here, so the fullscreen orientation request applies.
-    if (androidRotationFullscreen) setLandscapeOrientation(androidRotationOrientationLocked).catch(() => {})
+    if (androidRotationFullscreen && chosenFullscreenOrientation.value) lockAndroidRotationFullscreenOrientation()
+    else if (androidRotationFullscreen) setLandscapeOrientation(androidRotationOrientationLocked).catch(() => {})
     else if (isNativeFullscreenActive()) requestFullscreenOrientation(true)
     else setLandscapeOrientation(false).catch(() => {})
     if (!restoreInterface) return
@@ -3753,10 +3769,36 @@ watch(() => props.autoplayRequested, requested => {
   if (requested) autoplayRequested.value = true
 })
 
+// Whether a video that started loading in a background tab may start once the
+// user opens the tab. Queue requests and autoplay advances start either way.
+const autoplayInOpenedTab = computed(() => !props.openedInBackground || autoplayRequested.value ||
+  store.getters.getAutoplayVideosOpenedInBackground)
+
 /** @type {import('vue').ComputedRef<boolean>} */
 const autoplayVideos = computed(() => {
   return (autoplayRequested.value || (!suppressInitialAutoplay && store.getters.getAutoplayVideos)) &&
-    (isActiveTab.value || presentedOutsideTab.value || props.playsSilentlyInBackground)
+    ((isActiveTab.value && autoplayInOpenedTab.value) || presentedOutsideTab.value || props.playsSilentlyInBackground)
+})
+
+/** Shorts autoplay even when videos don't. */
+const autoplayMedia = computed(() => autoplayVideos.value ||
+  (!suppressInitialAutoplay && props.shortsPlayer && isActiveTab.value && autoplayInOpenedTab.value))
+
+// The media element reads its autoplay attribute only until it has enough
+// data, so a video that loaded in a background tab starts here, the first time
+// the user opens the tab, unless something already played or paused it. One
+// that is still loading starts through the attribute.
+let startWhenTabOpens = !isActiveTab.value
+watch(isActiveTab, active => {
+  if (!active || !startWhenTabOpens) return
+  startWhenTabOpens = false
+  const mediaElement = video.value
+  if (!props.openedInBackground || !autoplayMedia.value || !mediaElement?.paused || mediaElement.ended ||
+    mediaElement.played.length > 0 || initialAutoplayCanceled ||
+    (!hasLoaded.value && mediaElement.readyState < HTMLMediaElement.HAVE_ENOUGH_DATA)) return
+  play().catch(error => {
+    if (error?.name !== 'AbortError') console.warn('Could not play the video', error)
+  })
 })
 
 /** @type {import('vue').ComputedRef<boolean>} */
@@ -4281,6 +4323,10 @@ const rotateFullscreenToLandscape = computed(() => {
   return fullscreenLandscapeRotation.value === 'always' ||
     (fullscreenLandscapeRotation.value === 'button' && !swipePortraitFullscreen.value)
 })
+// The Rotate Screen button's orientation replaces the automatic one, and
+// rotating the device no longer ends fullscreen, until fullscreen ends.
+/** @type {import('vue').Ref<'portrait' | 'landscape' | null>} */
+const chosenFullscreenOrientation = ref(props.startFullscreenOrientation)
 
 const fullscreenRotationIgnoresSystemLock = computed(() => store.getters.getFullscreenRotationIgnoresSystemLock)
 
@@ -4310,7 +4356,7 @@ watch(shakaFullscreenOnRotationEnabled, (newValue) => {
   configurePlayerControls(() => ui.configure({ enableFullscreenOnRotation: newValue }))
 }, { flush: 'sync' })
 
-watch([rotateFullscreenToLandscape, fullscreenAspectRatio], () => {
+watch([rotateFullscreenToLandscape, fullscreenAspectRatio, chosenFullscreenOrientation], () => {
   if (!isNativeFullscreenActive()) return
   requestFullscreenOrientation(true)
 })
@@ -5087,12 +5133,6 @@ const seekingIsPossible = computed(() => {
   return props.playbackEngine === 'yt-dlp' && props.manifestSrc.includes('/playlist_type/DVR/')
 })
 
-// Native media controls offer seeking only while the player can seek, and
-// markers only while timestamp notes are on.
-watch(() => [seekingIsPossible.value, enableTimestampNotes.value && !isLive.value], () => {
-  if (ui && !shortsNavigationSuspended.value) registerMediaSessionHandlers()
-})
-
 /** @type {import('vue').ComputedRef<boolean>} */
 const isSabrPlayback = computed(() => {
   return !!process.env.SUPPORTS_LOCAL_API &&
@@ -5183,7 +5223,11 @@ function getPlayerConfig(format, useAutoQuality = false) {
       dontChooseCodecs: supportsSmoothCodecSwitching(),
       // Otherwise shaka-player downloads whole src= files (e.g. downloaded MP3s) through its
       // networking engine to read their ID3 tags, which fails for downloadmedia:// URLs
-      processSrcEqualMetadata: false
+      processSrcEqualMetadata: false,
+      // Shaka gives up on src= files without metadata after 30 seconds, but leaves the video
+      // element loading. On a slow connection the video then plays while the player never
+      // finishes loading. The element reports the sources that really fail, so wait for it.
+      loadTimeout: 24 * 60 * 60
     },
     manifest: {
       disableVideo: format === 'audio',
@@ -5512,6 +5556,35 @@ const repeatStatsRange = computed(() => abRepeatEnabled.value
   : '')
 let repeatStatsTracker = null
 let repeatStatsLoopObserver = null
+// HTMLMediaElement.loop reflects the attribute, which the observer below watches.
+const videoLoops = ref(false)
+/** Whether the loop button shows as on, by looping or A-B repeat. */
+const loopActive = computed(() => videoLoops.value || abRepeatEnabled.value)
+
+function toggleLoop() {
+  // Turning off ends both, since Loop Shorts can loop the video while an A-B range exists.
+  if (loopActive.value) {
+    if (abRepeatEnabled.value) toggleAbRepeat()
+    if (video.value) video.value.loop = false
+  } else if (abRepeatAvailable.value && !disableAbRepeat.value) {
+    toggleAbRepeat()
+  } else if (video.value) {
+    video.value.loop = true
+  }
+}
+
+// Native media controls offer seeking and chapters only while the player can
+// seek, markers only while timestamp notes are on, and the loop button that
+// matches whether the video loops.
+watch(() => [
+  seekingIsPossible.value,
+  enableTimestampNotes.value,
+  isLive.value,
+  chaptersAvailable.value,
+  loopActive.value,
+], () => {
+  if (ui && !shortsNavigationSuspended.value) registerMediaSessionHandlers()
+})
 
 function syncRepeatStatsMode() {
   const mode = isLive.value
@@ -5530,11 +5603,16 @@ onMounted(() => {
   const restoredAbRepeat = props.playerHandoffState?.abRepeat
   abRepeatStart.value = Number.isFinite(restoredAbRepeat?.start) ? restoredAbRepeat.start : null
   abRepeatEnd.value = Number.isFinite(restoredAbRepeat?.end) ? restoredAbRepeat.end : null
-  abRepeatEnabled.value = restoredAbRepeat?.enabled === true
+  // A-B repeat may have been turned off while the player reloaded.
+  abRepeatEnabled.value = restoredAbRepeat?.enabled === true && !disableAbRepeat.value
   repeatStatsTracker = createRepeatStatsTracker(video.value, stats => Object.assign(repeatStats, stats))
   repeatStatsTracker.restore(props.playerHandoffState?.repeatStats)
-  repeatStatsLoopObserver = new MutationObserver(syncRepeatStatsMode)
+  repeatStatsLoopObserver = new MutationObserver(() => {
+    videoLoops.value = video.value?.loop === true
+    syncRepeatStatsMode()
+  })
   repeatStatsLoopObserver.observe(video.value, { attributes: true, attributeFilter: ['loop'] })
+  videoLoops.value = video.value.loop
   syncRepeatStatsMode()
 })
 onBeforeUnmount(() => {
@@ -5810,6 +5888,7 @@ const uiConfig = computed(() => {
     pictureInPicture: pictureInPictureElement,
     theatreMode: 'ft_theatre_mode',
     fullWindow: 'ft_full_window',
+    rotateScreen: 'ft_rotate_screen',
     fullscreen: 'fullscreen',
   }
   const hiddenMenuControls = new Set(store.getters.getHiddenPlayerMenuControls)
@@ -5848,11 +5927,12 @@ const uiConfig = computed(() => {
   // control layout.
   if (onlyUseOverFlowMenu.value || props.shortsPlayer) {
     // The overflow menu holds the other buttons.
-    const compactButtons = ['timestampMarker', 'captions', 'menu', 'fullscreen', ...(mobile && !props.shortsPlayer ? ['pictureInPicture'] : [])]
+    const compactButtons = ['timestampMarker', 'captions', 'menu', 'rotateScreen', 'fullscreen', ...(mobile && !props.shortsPlayer ? ['pictureInPicture'] : [])]
     // The compact controls of phones keep the chapters next to the time,
     // so the menu leaves them out. A narrow phone control bar hides its
-    // picture in picture and caption buttons (`useAdaptiveControlPanelLayout`),
-    // so the menu keeps those, as it keeps the marker button.
+    // picture in picture, caption, and Rotate Screen buttons
+    // (`useAdaptiveControlPanelLayout`), so the menu keeps those, as it keeps
+    // the marker button.
     const chaptersNextToTime = mobile && !props.shortsPlayer && controlBarButtons.includes('chapters')
     uiConfig.overflowMenuButtons = [
       ...(showVideoInfoMenuItem ? ['ft_video_info'] : []),
@@ -5882,7 +5962,7 @@ const uiConfig = computed(() => {
 
     // Buttons removed from the control bar join the overflow menu. The
     // caption menu stays with the caption toggle.
-    const controlBarIds = new Set(getControlBarButtonDefinitions(false).map(({ id }) => id))
+    const controlBarIds = new Set(CONTROL_BAR_BUTTON_DEFINITIONS.map(({ id }) => id))
     const removedButtons = new Set(getRemovedControlBarButtons(controlBarButtons))
     uiConfig.overflowMenuButtons.push(
       ...(showVideoInfoMenuItem ? ['ft_video_info'] : []),
@@ -5979,6 +6059,11 @@ const uiConfig = computed(() => {
   // Shorts swipe between videos instead of entering full screen.
   if (!process.env.IS_ANDROID || props.shortsPlayer) {
     removeFromArrayIfExists(uiConfig.overflowMenuButtons, 'ft_lock_controls')
+  }
+
+  if (!showRotateScreenButton.value || props.shortsPlayer) {
+    removeFromArrayIfExists(uiConfig.controlPanelElements, 'ft_rotate_screen')
+    removeFromArrayIfExists(uiConfig.overflowMenuButtons, 'ft_rotate_screen')
   }
 
   if (!showMusicModeToggle.value) {
@@ -6307,7 +6392,8 @@ function handlePlayerControlDoubleClick(event) {
   )
   if (!interactiveTarget && isCapacitorMobilePlayer()) {
     // Keep side double-tap seeking, but replace center double-tap
-    // fullscreen with the vertical phone gesture.
+    // fullscreen with the vertical phone gesture. A center double tap plays
+    // or pauses instead (useMobileFullscreenGestures.js).
     if (getMobileTapDirection(event.clientX) !== 0) {
       return
     }
@@ -6354,8 +6440,8 @@ function isPlayerSurfaceTarget(target) {
 const mobileAdjustments = createMobilePlayerAdjustments({
   // iOS sets the device brightness, which has no override to hand back.
   systemBrightness: !process.env.IS_IOS,
-  // Swipes adjust the speed like the slider.
-  getPlaybackRateOptions: () => ({ maximum: maxVideoPlaybackRate.value, step: PLAYBACK_RATE_SLIDER_STEP }),
+  // Swipes move in Playback speed steps; the slider is there for finer speeds.
+  getPlaybackRateOptions: () => ({ maximum: maxVideoPlaybackRate.value, step: videoPlaybackRateInterval.value }),
   async read(action) {
     if (action === 'speed') {
       cancelTemporaryPlaybackRateHolds()
@@ -6455,11 +6541,12 @@ const {
   isFullscreenMetadataShown: () => dockedPanels.metadata.shown,
   isFullscreenSwipeEnabled: () => enableMobileFullscreenSwipe.value,
   isSeekSwipeEnabled: () => store.getters.getEnableMobileFullscreenSeek,
-  isPlaybackEnded: () => video.value?.ended === true,
+  // Seeking to the end while paused shows the end screen without an ended event.
+  isPlaybackEnded: () => playbackEnded.value || video.value?.ended === true,
   isPlayerSurfaceTarget,
   isScrollMiniPlayerActive: () => scrollMiniPlayerActive.value,
   isShortsPlayer: () => props.shortsPlayer,
-  toggleShortsPlayback,
+  togglePlayback,
   seekOnDoubleTap: seconds => {
     if (!canSeek()) return 0
     const multiplier = seekIntervalMultiplyByPlaybackRate.value ? getCurrentPlaybackRate() : 1
@@ -6507,7 +6594,10 @@ const {
     if (!controls) return
     // Set before entering, so the entry already requests portrait.
     const entering = !isNativeFullscreenActive()
-    if (entering) swipePortraitFullscreen.value = fullscreenLandscapeRotation.value === 'button'
+    if (entering) {
+      swipePortraitFullscreen.value = fullscreenLandscapeRotation.value === 'button'
+      chosenFullscreenOrientation.value = null
+    }
     try {
       await controls.toggleFullScreen()
     } finally {
@@ -7796,7 +7886,16 @@ function registerMediaSessionHandlers() {
       })
       return playPromise
     },
-    pause,
+    pause: (details = {}) => {
+      // Also when a screenshot or note has paused the element but its pause event is still queued.
+      automaticResumeCanceled = true
+      if (details.pending && !isPlaybackIntended()) {
+        // The device's media volume can rise with the new output, which would end Pause When Muted.
+        pauseWhenMuted.cancelResume()
+        return
+      }
+      pause()
+    },
     stop: () => {
       const videoElement = video.value
       if (!videoElement) return
@@ -7836,6 +7935,15 @@ function registerMediaSessionHandlers() {
           }
         }
       : { seekbackward: null, seekforward: null, seekto: null }),
+    // Buttons that users can add to the Android media notification
+    previouschapter: seekingIsPossible.value && chaptersAvailable.value
+      ? () => { navigateChapters('previous') }
+      : null,
+    nextchapter: seekingIsPossible.value && chaptersAvailable.value
+      ? () => { navigateChapters('next') }
+      : null,
+    enableloop: !isLive.value && !loopActive.value ? toggleLoop : null,
+    disableloop: !isLive.value && loopActive.value ? toggleLoop : null,
     enterpictureinpicture: () => {
       if (!audioOnlyMedia.value && ui?.getControls?.().isPiPAllowed()) {
         ui.getControls().togglePiP()
@@ -7943,6 +8051,8 @@ function handleRateChange() {
 }
 
 function handlePlay() {
+  // A play event that was queued before a pause doesn't start playback.
+  if (!video.value?.paused) automaticResumeCanceled = false
   pauseWhenMuted.handlePlay()
   const allowBackgroundPlay = backgroundPlayRequested
   backgroundPlayRequested = false
@@ -8765,6 +8875,7 @@ function exitAndroidRotationFullscreen() {
   if (!androidRotationFullscreen) return
   androidRotationFullscreen = androidRotationFullscreenShown.value = false
   swipePortraitFullscreen.value = false
+  chosenFullscreenOrientation.value = null
   syncFullscreenButtonState()
   if (androidRotationOrientationLocked) {
     androidRotationOrientationLocked = false
@@ -8784,6 +8895,8 @@ function handleAndroidRotationPopoverToggle(event) {
 function handleAndroidRotation(landscape) {
   if (!isActiveTab.value || !ui || !fullWindowListenerReady || touchControlsLocked.value) return
   if (pictureInPictureActive.value || androidFullscreenEntering) return
+  // The screen keeps the orientation that the Rotate Screen button chose.
+  if (chosenFullscreenOrientation.value && (androidRotationFullscreen || isNativeFullscreenActive())) return
   if (!landscape) {
     if (androidRotationFullscreen) exitAndroidRotationFullscreen()
     // A late portrait display event from the previous exit must not end
@@ -8797,6 +8910,7 @@ function handleAndroidRotation(landscape) {
   if (!mobileAdjustmentsVisible.value) return
   // Use display rotation by default; physical rotation is an explicit opt-in.
   if (!enterFullscreenOnDisplayRotate.value) return
+  chosenFullscreenOrientation.value = null
   enterAndroidRotationFullscreen(fullscreenRotationIgnoresSystemLock.value)
 }
 
@@ -8815,17 +8929,29 @@ function enterAndroidRotationFullscreen(lockLandscape) {
     return
   }
   syncFullscreenButtonState()
-  if (lockLandscape) lockAndroidRotationFullscreenLandscape()
+  if (lockLandscape || chosenFullscreenOrientation.value) lockAndroidRotationFullscreenOrientation()
   setAndroidNavigationBarVisible(false).catch(() => {})
   syncAndroidStatusBarVisibility()
 }
 
-function lockAndroidRotationFullscreenLandscape() {
+/** Locks landscape, or the orientation that the Rotate Screen button chose. */
+function lockAndroidRotationFullscreenOrientation() {
   androidRotationOrientationLocked = true
   const attempt = ++androidRotationLockAttempt
-  setLandscapeOrientation(true).catch(() => {
+  lockScreenOrientation(chosenFullscreenOrientation.value ?? 'landscape').catch(() => {
     if (attempt === androidRotationLockAttempt) exitAndroidRotationFullscreen()
   })
+}
+
+function rotateScreen() {
+  if (!isActiveTab.value || touchControlsLocked.value || !fullscreenOrFullWindow.value) return
+  // Repeated presses toggle the choice before the screen has turned.
+  const landscape = chosenFullscreenOrientation.value
+    ? chosenFullscreenOrientation.value === 'landscape'
+    : window.innerWidth > window.innerHeight
+  chosenFullscreenOrientation.value = landscape ? 'portrait' : 'landscape'
+  // The orientation watcher turns native fullscreen.
+  if (androidRotationFullscreen) lockAndroidRotationFullscreenOrientation()
 }
 
 // Keep rotation fullscreen while Watch loads the next video. Until another
@@ -8848,8 +8974,10 @@ function handOffAndroidRotationFullscreen() {
     },
   }
   androidRotationFullscreenHandoffs.set(host, handoff)
+  // Portrait that the Rotate Screen button chose keeps the fullscreen.
+  const portraitEndsFullscreen = !chosenFullscreenOrientation.value
   handoff.stopRotation = (fullscreenRotationIgnoresSystemLock.value ? observeAndroidDeviceRotation : observeAndroidDisplayRotation)(landscape => {
-    if (!landscape) handoff.release()
+    if (!landscape && portraitEndsFullscreen) handoff.release()
   })
 }
 
@@ -8869,6 +8997,8 @@ function adoptAndroidRotationFullscreen() {
   handoff.stopRotation()
   androidRotationFullscreen = androidRotationFullscreenShown.value = true
   androidRotationOrientationLocked = handoff.orientationLocked
+  // Request the chosen orientation again, so a lock that fails ends this fullscreen.
+  if (chosenFullscreenOrientation.value) lockAndroidRotationFullscreenOrientation()
   syncFullscreenButtonState()
   syncAndroidStatusBarVisibility()
 }
@@ -8910,7 +9040,8 @@ function syncFullscreenButtonState() {
 // The fullscreen button turns the portrait fullscreen that a swipe entered
 // to landscape for wide videos, instead of leaving it.
 const fullscreenButtonRotates = computed(() => fullscreenLandscapeRotation.value === 'button' &&
-  swipePortraitFullscreen.value && (isFullscreen.value || androidRotationFullscreenShown.value) && !touchControlsLocked.value &&
+  swipePortraitFullscreen.value && !chosenFullscreenOrientation.value &&
+  (isFullscreen.value || androidRotationFullscreenShown.value) && !touchControlsLocked.value &&
   shouldRotateFullscreenToLandscape(true, { videoWidth: videoIntrinsicSize.value.width, videoHeight: videoIntrinsicSize.value.height }, true, fullscreenAspectRatio.value))
 watch(fullscreenButtonRotates, syncFullscreenButtonState, { flush: 'sync' })
 
@@ -8922,12 +9053,15 @@ function handleFullscreenButtonClick(event) {
     // place. Rotation fullscreen, which a next video can continue the swipe's
     // fullscreen with, rotates here.
     swipePortraitFullscreen.value = false
-    if (androidRotationFullscreen) lockAndroidRotationFullscreenLandscape()
+    if (androidRotationFullscreen) lockAndroidRotationFullscreenOrientation()
     return
   }
   // Entering with the button rotates, also when the previous player's swipe
-  // fullscreen was still to continue.
-  if (!isFullscreen.value) swipePortraitFullscreen.value = false
+  // fullscreen or Rotate Screen choice was still to continue.
+  if (!isFullscreen.value) {
+    swipePortraitFullscreen.value = false
+    chosenFullscreenOrientation.value = null
+  }
   finishAndroidFullscreenExit(true)
   if (androidRotationFullscreen) {
     event.preventDefault()
@@ -9913,7 +10047,7 @@ async function takeScreenshot() {
   } finally {
     canvas.remove()
 
-    if (pauseForScreenshot && wasPlaying) {
+    if (pauseForScreenshot && wasPlaying && !automaticResumeCanceled) {
       // A note opened meanwhile resumes playback once it closes
       if (timestampNote.value !== null) {
         resumeAfterTimestampNote = true
@@ -10044,7 +10178,7 @@ async function addTimestampMarker() {
 
 function closeTimestampNote() {
   timestampNote.value = null
-  if (resumeAfterTimestampNote) playMedia(video.value)
+  if (resumeAfterTimestampNote && !automaticResumeCanceled) playMedia(video.value)
   resumeAfterTimestampNote = false
 }
 
@@ -10186,6 +10320,7 @@ function registerOwnControls() {
     })
     events.addEventListener('lockTouchControls', lockTouchControls)
   }
+  if (process.env.IS_CAPACITOR) events.addEventListener('rotateScreen', rotateScreen)
   events.addEventListener('toggleVideoInfo', () => {
     if (props.shortsPlayer) emit('toggle-shorts-metadata')
     else if (props.shortsPhonePanels) requestShortsPhonePanel('metadata')
@@ -10232,6 +10367,8 @@ function registerOwnControls() {
     isLive,
     isFullscreenOrFullWindow,
     isPlayerFullscreenOrFullWindow,
+    // Android's rotation fullscreen and iOS's fullscreen are full window.
+    rotateScreenAvailable: fullscreenOrFullWindow,
     findMatchingTextTrack,
     selectCaptionTranslation,
     isShownAsMainCaption,
@@ -10338,7 +10475,7 @@ let captionTranslationSelectionGeneration = 0
 // Whether the user picked the shown captions, rather than a default or a restored choice, which
 // decides whether translating them counts as automatic, see `translationModelDownloads`.
 let captionsChosenByUser = false
-let nextTranslatedCaptionPlaceholder = 0
+let nextNativeCaptionPlaceholder = 0
 
 /** A translated caption track that could not be translated, which playback goes on without. */
 class CaptionTranslationError extends Error {
@@ -10463,13 +10600,21 @@ async function addCaptionTrack(caption, captionPlayer = player) {
   const generation = loadGeneration
   const loaded = hasLoaded.value
   const translated = isTranslatedCaptionUrl(caption.url)
-  const nativeTrack = translated && captionPlayer.getLoadMode() === shaka.Player.LoadMode.SRC_EQUALS
-  // Shaka would load other formats of native tracks right away, so a translation starts as an empty WebVTT track.
-  const url = !translated
-    ? await getSubtitleRequestUrl(caption.url, store.getters)
-    : nativeTrack
-      ? `data:text/vtt;charset=utf-8,WEBVTT%0A%0ANOTE%20${++nextTranslatedCaptionPlaceholder}%0A`
-      : caption.url
+  // Shaka parses YouTube's styled format itself, while track elements only read WebVTT
+  const styledUrl = toStyledYouTubeCaptionUrl(caption.url)
+  // Shaka would load other formats of native tracks right away, so a translation or styled captions
+  // start as an empty WebVTT track, which they replace once they are shown.
+  const nativeTrack = captionPlayer.getLoadMode() === shaka.Player.LoadMode.SRC_EQUALS && (translated || styledUrl !== caption.url)
+  const url = nativeTrack
+    ? `data:text/vtt;charset=utf-8,WEBVTT%0A%0ANOTE%20${++nextNativeCaptionPlaceholder}%0A`
+    : translated
+      ? caption.url
+      // Track elements read only WebVTT that the browser parses, while Shaka's parser also reads
+      // YouTube's srv3 captions and fixes YouTube's WebVTT in local files, see `CaptionTextParser`.
+      // The caption keeps its text, as a later source can play with Shaka's parser again.
+      : captionPlayer.getLoadMode() === shaka.Player.LoadMode.SRC_EQUALS && caption.url.startsWith('data:text/vtt')
+        ? `data:text/vtt;charset=utf-8,${encodeURIComponent(toNativeWebVtt(decodeURIComponent(caption.url.slice(caption.url.indexOf(',') + 1))))}`
+        : await getSubtitleRequestUrl(styledUrl, store.getters)
   // A source that loaded while the request was authenticated adds its own captions
   if (generation !== loadGeneration || (loaded && !hasLoaded.value)) return null
   const track = await captionPlayer.addTextTrackAsync(
@@ -10482,7 +10627,16 @@ async function addCaptionTrack(caption, captionPlayer = player) {
   )
   if (nativeTrack) {
     const element = [...captionPlayer.getMediaElement()?.querySelectorAll('track') ?? []].find(element => element.src === url)
-    if (element) loadNativeTranslationWhenShown(element, caption.url)
+    if (element && translated) {
+      const nativeUrl = toNativeCaptionUrl(caption.url)
+      loadNativeTrackWhenShown(element, () => getTranslatedCaptionRequestUrl(nativeUrl, caption.url), 'Failed to translate the captions')
+    } else if (element) {
+      loadNativeTrackWhenShown(element, async () => {
+        const response = await fetch(await getSubtitleRequestUrl(styledUrl, store.getters))
+        if (!response.ok) throw new Error(`Captions request failed with HTTP ${response.status}`)
+        return `data:text/vtt;charset=utf-8,${encodeURIComponent(toNativeWebVtt(await response.text()))}`
+      }, 'Failed to load the captions')
+    }
   }
   if (!captionSources.has(captionPlayer)) captionSources.set(captionPlayer, new Map())
   captionSources.get(captionPlayer).set(track.id, caption)
@@ -10500,15 +10654,15 @@ function toNativeCaptionUrl(captionUrl) {
 }
 
 /**
- * Loads the translation of a native track once it is shown, again after an
+ * Loads the captions of a native track once it is shown, again after an
  * attempt failed, until the track is removed.
  * @param {HTMLTrackElement} element
- * @param {string} captionUrl
+ * @param {() => Promise<string>} getSource the URL of the captions
+ * @param {string} errorMessage
  */
-function loadNativeTranslationWhenShown(element, captionUrl) {
+function loadNativeTrackWhenShown(element, getSource, errorMessage) {
   const textTracks = element.parentElement?.textTracks
   if (!textTracks) return
-  const url = toNativeCaptionUrl(captionUrl)
   let loading = false
   // Captions turned off and on again while loading, which can now be the user's pick
   let changedWhileLoading = false
@@ -10525,11 +10679,11 @@ function loadNativeTranslationWhenShown(element, captionUrl) {
     loading = true
     changedWhileLoading = false
     try {
-      element.src = await getTranslatedCaptionRequestUrl(url, captionUrl)
+      element.src = await getSource()
       textTracks.removeEventListener('change', load)
       return
     } catch (error) {
-      if (!(error instanceof TranslationDownloadNotConfirmedError)) console.error('Failed to translate the captions', error)
+      if (!(error instanceof TranslationDownloadNotConfirmedError)) console.error(errorMessage, error)
     } finally {
       loading = false
     }
@@ -10614,13 +10768,16 @@ function toggleCaptions() {
   return true
 }
 
-function toggleShortsPlayback() {
+function togglePlayback() {
   // A tap that waited for a double tap can land after navigation suspended this Short.
   if (shortsNavigationSuspended.value) return
-  if (video.value.paused) {
-    playMedia(video.value)
+  // Format switches pause the element while they load, and restore the state
+  // the viewer asked for once they finish.
+  if (isPlaybackIntended()) {
+    pause()
   } else {
-    video.value.pause()
+    setFormatSwitchPaused(false)
+    playMedia(video.value)
   }
 }
 
@@ -11509,19 +11666,13 @@ function provideAbRepeatContexts() {
     })
     removeLoopButtonContext?.()
     removeLoopButtonContext = setLoopButtonContext(controls, {
-      isEnabled: () => Boolean(video.value?.loop || abRepeatEnabled.value),
+      isEnabled: () => loopActive.value,
       // The A-B repeat entry replaces the loop entry in the menu while a
       // range exists, unless it is hidden.
       isVisible: location => location !== 'overflow' || !abRepeatAvailable.value ||
         store.getters.getHiddenPlayerMenuControls.includes('abRepeat'),
       subscribe: callback => watch([abRepeatAvailable, abRepeatEnabled], callback),
-      toggle: () => {
-        if (abRepeatAvailable.value) {
-          toggleAbRepeat()
-        } else if (video.value) {
-          video.value.loop = !video.value.loop
-        }
-      },
+      toggle: toggleLoop,
     })
   }
 }
@@ -12064,6 +12215,7 @@ const buttonWithTooltipClasses = [
   'screenshot-button',
   'timestamp-note-button',
   'timestamp-marker-button',
+  'rotate-screen-button',
 ]
 function blurTooltipButtons() {
   const element = document.activeElement
@@ -13071,6 +13223,10 @@ let androidFullscreenRotationRequested = false
 function requestFullscreenOrientation(fullscreen) {
   // Locked touch controls keep the orientation they locked, even when the video resizes.
   if (fullscreen && touchControlsLocked.value) return
+  if (fullscreen && chosenFullscreenOrientation.value) {
+    androidFullscreenRotationRequested ||= chosenFullscreenOrientation.value === 'landscape'
+    return lockScreenOrientation(chosenFullscreenOrientation.value).catch(() => {})
+  }
   // Keep this until exit finishes: unlocking after a preference/metadata
   // change can still have a rotation in flight when fullscreen closes.
   androidFullscreenRotationRequested ||= shouldRotateFullscreenToLandscape(fullscreen, video.value, rotateFullscreenToLandscape.value, fullscreenAspectRatio.value)
@@ -13183,7 +13339,10 @@ function fullscreenChangeHandler() {
   finishAndroidFullscreenExit(true)
   androidFullscreenHostActive.value = !!androidFullscreenHost && document.fullscreenElement === androidFullscreenHost
   handleVideoZoomFullscreenChange(fullscreen)
-  if (!fullscreen) swipePortraitFullscreen.value = false
+  if (!fullscreen) {
+    swipePortraitFullscreen.value = false
+    chosenFullscreenOrientation.value = null
+  }
   isFullscreen.value = fullscreen
   // Shaka's button updates on this event too, after this handler once Shaka
   // rebuilt its controls. The frame callback still runs before the next paint.
@@ -13550,8 +13709,13 @@ onMounted(async () => {
     iosCaptionsCleanup = bindIosNativeCaptions(videoElement)
     iosFullscreenCleanup = bindIosFullscreen(controls, {
       isEnabled: () => fullWindowEnabled.value,
-      setEnabled: enabled => events.dispatchEvent(new CustomEvent('setFullWindow', { detail: enabled })),
-      canRotate: () => isActiveTab.value && fullscreenOnRotationEnabled.value && videoElement.readyState > 0,
+      setEnabled: enabled => {
+        if (enabled && !fullWindowEnabled.value) chosenFullscreenOrientation.value = null
+        events.dispatchEvent(new CustomEvent('setFullWindow', { detail: enabled }))
+      },
+      // The screen keeps the orientation that the Rotate Screen button chose.
+      canRotate: () => isActiveTab.value && fullscreenOnRotationEnabled.value && videoElement.readyState > 0 &&
+        !(fullWindowEnabled.value && chosenFullscreenOrientation.value),
     })
   }
   player = controls.getPlayer()
@@ -13834,6 +13998,21 @@ const loadedPlaybackSource = shallowRef(null)
 retainIosMediaSources(() => [loadedPlaybackSource.value])
 
 /**
+ * The source load in progress, which settles without an error once it loaded, failed, or was replaced.
+ * @type {Promise<void> | null}
+ */
+let pendingSourceLoad = null
+let sourceLoadRequests = 0
+
+/** Ends a src= load that waits for its file, so that another source can replace it. */
+async function interruptPendingSourceLoad() {
+  if (pendingSourceLoad === null || player?.getLoadMode() !== shaka.Player.LoadMode.SRC_EQUALS) return
+  interruptSourceLoad(video.value)
+  // Shaka unloads the failed source, which would cancel a load that started meanwhile
+  await pendingSourceLoad
+}
+
+/**
  * @param {string} url
  * @param {number|null} startTime
  * @param {string} mimeType
@@ -13842,6 +14021,12 @@ async function loadPlaybackSource(url, startTime, mimeType) {
   foregroundLoadAbortController?.abort()
   const loadingPlayer = player
   const mediaElement = video.value
+  const request = ++sourceLoadRequests
+  if (pendingSourceLoad !== null) {
+    await interruptPendingSourceLoad()
+    // A newer request doesn't wait while Shaka already unloads the pending source
+    if (loadingPlayer !== player || request !== sourceLoadRequests) return
+  }
   if (process.env.IS_ANDROID &&
     !props.localFilePlayback && mimeType === MANIFEST_TYPE_SABR &&
     mediaElement.autoplay && !initialAutoplayCanceled &&
@@ -13900,7 +14085,11 @@ async function loadPlaybackSource(url, startTime, mimeType) {
   loadingPlayer.configure({ streaming: bufferingConfig.value })
   loadedPlaybackSource.value = url
   try {
-    await loadingPlayer.load(url, startTime, mimeType)
+    const load = loadingPlayer.load(url, startTime, mimeType)
+    const settle = () => { if (pendingSourceLoad === settled) pendingSourceLoad = null }
+    const settled = load.then(settle, settle)
+    pendingSourceLoad = settled
+    await load
   } finally {
     loadingPlayer.removeEventListener('canupdatestarttime', prepareStartTime)
     mediaElement.removeEventListener('loadedmetadata', restoreNativeStart)
@@ -14203,7 +14392,7 @@ async function handleLoaded() {
 
   applyPendingPresentationModes()
 
-  if (props.resumePlaybackAfterSabrReload && !props.pauseForStreamRecovery) {
+  if (props.resumePlaybackAfterSabrReload && !props.pauseForStreamRecovery && !automaticResumeCanceled) {
     playMedia(video.value)
   }
   if (props.resumePlaybackAfterSabrReload || suppressInitialAutoplay) {
@@ -14260,6 +14449,8 @@ function addVideoCaption(caption) {
 }
 
 async function unloadForFormatSwitch() {
+  // Drops a quality that still waits to replace a pending source
+  sourceLoadRequests++
   // The previous frame disappears when Shaka unloads. Keep the normal
   // player dimensions filled with the thumbnail until the new format has
   // produced a frame of its own.
@@ -14276,6 +14467,7 @@ async function unloadForFormatSwitch() {
   // The next load's captions are restored or shown by default, not picked by the user yet
   captionsChosenByUser = false
   try {
+    await interruptPendingSourceLoad()
     await player.unload()
   } catch { } finally {
     playerUnloading = false
@@ -15122,6 +15314,7 @@ let playerDestruction = null
  * @returns {Promise<{
  *   startNextVideoInFullscreen: boolean,
  *   startNextVideoInPortraitFullscreen: boolean,
+ *   startNextVideoInFullscreenOrientation: 'portrait' | 'landscape' | null,
  *   startNextVideoInFullwindow: boolean,
  *   startNextVideoInPip: boolean,
  *   autoPictureInPictureState: object | null,
@@ -15187,6 +15380,7 @@ async function destroyPlayerRuntime({ preservePoster = true } = {}) {
   let uiState = {
     startNextVideoInFullscreen: false,
     startNextVideoInPortraitFullscreen: false,
+    startNextVideoInFullscreenOrientation: null,
     startNextVideoInFullwindow: false,
     startNextVideoInPip: false,
     autoPictureInPictureState: null,
@@ -15203,6 +15397,9 @@ async function destroyPlayerRuntime({ preservePoster = true } = {}) {
         // Not controls.isFullScreenEnabled(), which no longer knows iOS's
         // full-window fullscreen once its cleanup above restored Shaka's methods.
         startNextVideoInPortraitFullscreen: swipePortraitFullscreen.value && (isFullscreen.value || androidRotationFullscreenShown.value),
+        startNextVideoInFullscreenOrientation: isFullscreen.value || androidRotationFullscreenShown.value
+          ? chosenFullscreenOrientation.value
+          : null,
         startNextVideoInFullwindow: fullWindowEnabled.value,
         startNextVideoInPip: isCurrentPlayerInPip,
         autoPictureInPictureState: isCurrentPlayerInPip

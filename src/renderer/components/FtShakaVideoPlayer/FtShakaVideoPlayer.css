@@ -146,6 +146,15 @@
     pointer-events 0s 0.3s allow-discrete;
 }
 
+/* A quick second tap in the center plays or pauses, so it must reach the surface
+   even where it lands on a center button that the first tap revealed, or that
+   still fades out after the first tap hid it. */
+/* stylelint-disable-next-line selector-max-compound-selectors */
+:global(.capacitorTabs .ftVideoPlayer[data-center-tap-pending] .shaka-controls-container .shaka-big-buttons-container > button) {
+  pointer-events: none;
+  transition: opacity 0.6s cubic-bezier(0.4, 0, 0.6, 1);
+}
+
 .player {
   width: 100%;
 
@@ -227,6 +236,14 @@
 :global(:root:not(.hideOutlines) .ftVideoPlayer.shaka-video-container:focus-visible:is(:not(:fullscreen, .fullWindow), :has(> .shaka-controls-container[shown]))) {
   outline: 3px solid var(--primary-color);
   outline-offset: -3px;
+}
+
+/* Without its controls, fullscreen video also drops the app's fallback ring,
+   whose inset line Shaka's focus style leaves around the whole screen. */
+/* stylelint-disable-next-line a11y/no-outline-none */
+:global(:root:not(.hideOutlines) .ftVideoPlayer.shaka-video-container:focus-visible:is(:fullscreen, .fullWindow):not(:has(> .shaka-controls-container[shown]))) {
+  outline: none;
+  box-shadow: none;
 }
 
 .ftVideoPlayer.presentationModeChanging > .paidPromotionOverlay {
@@ -525,10 +542,6 @@
   max-width: initial !important;
   inset: 0;
   z-index: 1000;
-}
-
-.fullWindow:not(:fullscreen) {
-  inset-block-end: var(--connection-status-space, 0);
 }
 
 .fullWindow > .player {

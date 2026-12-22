@@ -352,6 +352,8 @@ Subscriptions:
     Follow Settings: "Definições de seguir"
     Play Live Streams Automatically: Reproduzir emissões em direto automaticamente
     Play Live Streams Automatically Description: "Reproduz as emissões sem som num separador em segundo plano enquanto o OpenTubeX estiver aberto, também a partir da área de notificação, para que a sua conta da Twitch mantenha as sequências de visualização."
+    Live Notifications On: "Receberá uma notificação quando {channel} entrar em direto"
+    Live Notifications Disabled In Settings: "As notificações de {channel} estão ativadas, mas as notificações de diretos estão desativadas nas suas definições"
 Trending:
   Music: Música
   Load Error: Não foi possível carregar as tendências.
@@ -373,8 +375,8 @@ User Playlists:
   Edit: "Editar"
   Pin to Navigation: "Afixar na navegação"
   Unpin from Navigation: "Desafixar da navegação"
-  Pin to Top: "Fixar no topo"
-  Unpin from Top: "Desafixar do topo"
+  Pin to Top of Playlists: "Fixar no topo das playlists"
+  Unpin from Top of Playlists: "Desafixar do topo das playlists"
   Pinned to Top: "Fixada no topo"
   Synced with YouTube: "Sincronizada com o YouTube"
   Delete YouTube Playlist Confirmation: "Eliminar esta playlist aqui e no YouTube? Esta ação não pode ser revertida."
@@ -567,6 +569,19 @@ Settings:
     Mobile Hint: "Deslize o minirreprodutor para cima para voltar ao vídeo, ou para os lados para reproduzir o vídeo seguinte ou anterior."
     Desktop Mini Player: "Minirreprodutor no computador"
     Mobile Mini Player: "Minirreprodutor no telemóvel"
+  Media Notification:
+    Title: "Notificação multimédia"
+    Customize: "Personalizar notificação multimédia"
+    Add Button: "Adicionar botão"
+    Empty: "Nenhum botão adicional selecionado"
+    Hint: "O Android mostra os primeiros botões que cabem ao lado de Anterior, Reproduzir e Próximo. Quando um vídeo não tem vídeo anterior ou próximo, os primeiros botões ocupam o lugar deles. Os botões só aparecem nos vídeos a que se aplicam."
+    Playlist: "Playlist"
+    Single Video: "Vídeo individual"
+    Rewind: "Recuar"
+    Fast Forward: "Avançar"
+    Previous Chapter: "Capítulo anterior"
+    Next Chapter: "Próximo capítulo"
+    Add Marker: "Adicionar marcador"
   Quick Settings:
     Quick Settings: Definições rápidas
     Customize Quick Settings: Personalizar definições rápidas
@@ -621,6 +636,9 @@ Settings:
       Disk: disco
     Label: Desempenho
   General Settings:
+    Vim Navigation:
+      Label: 'Navegação ao estilo Vim'
+      Description: 'Por predefinição, J e K deslocam a página e F mostra rótulos que abrem um link quando os escreve, como no Vimium. Um leitor focado mantém os seus próprios atalhos.'
     Open Profile List First:
       Label: Abrir primeiro a lista de perfis
       Description: Clique com o botão direito do rato no ícone do perfil ou mantenha-o premido para abrir as definições rápidas.
@@ -867,6 +885,7 @@ Settings:
     TV Screen Margin: "Margem da tela"
     Toggle Playback With Tab Icon: Reproduzir e pausar com o ícone do separador
     Switch Tabs on Mouse Release: "Mudar de separador ao largar o botão do rato"
+    Switch Tabs With Mouse Wheel: "Mudar de separador com a roda do rato"
     Show New Tab Button Next to Tabs: Mostrar o botão de novo separador junto aos separadores
     Theme and Colors: "Tema e cores"
     Font Size: Tamanho do tipo de letra
@@ -1076,6 +1095,7 @@ Settings:
       Dim Only: "Apenas escurecer"
     Click Scrollbar Track to Scroll: "Deslocar ao clicar na barra de deslocamento"
   Player Settings:
+    Autoplay Videos Opened in Background: "Iniciar vídeos em separadores em segundo plano quando mudar para eles"
     Expanded Ambient Mode: "Modo ambiente expandido"
     Ambient Mode Strength: "Intensidade do modo ambiente"
     Navigation Keys Follow Focus: "As teclas de navegação seguem o foco"
@@ -1130,6 +1150,7 @@ Settings:
     Continue Playback When Screen Is Locked: 'Continuar a reprodução com o ecrã bloqueado'
     Switch to Audio in Background: 'Mudar para formatos de áudio em segundo plano'
     Ignore Headphone Controls: 'Ignorar controlos dos auscultadores'
+    Pause When Headphones Disconnect: 'Pausar quando os auscultadores forem desligados'
     Music Visualizer: Visualizador de música
     Automatically Open Chapters: Abrir capítulos automaticamente
     Caption Appearance:
@@ -1228,6 +1249,7 @@ Settings:
     Rotate Wide Videos to Landscape in Fullscreen: 'Rodar vídeos largos para a orientação horizontal em ecrã inteiro'
     Swipe Up or Down to Enter or Exit Fullscreen: 'Deslize para cima ou para baixo para entrar ou sair do ecrã inteiro'
     Upcoming Videos to Preload: "Número de vídeos a pré-carregar"
+    Upcoming RSS Episodes to Preload: "Número de episódios RSS a pré-carregar"
     Concurrent Preloads: "Pré-carregamentos simultâneos"
     Ignore System Rotation Lock for Fullscreen: Ignorar o bloqueio de rotação do sistema para ecrã inteiro
     Keep Status Bar Hidden in Fullscreen: "Manter a barra de estado oculta em ecrã inteiro"
@@ -1252,6 +1274,7 @@ Settings:
       Legacy Formats: "Formatos antigos"
       Modern Formats: "Formatos modernos"
     Ask Before Preloading Large Playlists: "Perguntar antes de pré-carregar listas de reprodução grandes"
+    Pause Preloading on Metered Networks: "Pausar o pré-carregamento em redes limitadas"
     Timestamp Notes:
       Enable: "Ativar notas com marca temporal"
       Show Notes: 'Mostrar notas'
@@ -1283,6 +1306,7 @@ Settings:
       DLNA Description: Smart TVs e leitores multimédia na sua rede
       Cast To: Transmitir para
       Hide Video Description: Deixa o vídeo preto enquanto continua a ser reproduzido
+      Rotate Screen Description: Alterna o ecrã inteiro entre vertical e horizontal, mesmo com a rotação bloqueada
     Auto Select Dubs: Reproduzir dobrados os vídeos em idiomas que não consegue ler
     Data Saver:
       Data Saver: "Poupança de dados"
@@ -1887,6 +1911,7 @@ Settings:
     Confirm New Password: "Confirmar nova palavra-passe"
     Save New Password: "Guardar nova palavra-passe"
     Account Management Failed: "Não foi possível carregar os detalhes da conta de sincronização."
+    Account Changed Elsewhere: "A conta de sincronização mudou noutra janela. Verifique-a e tente novamente."
     All Password Fields Required: "Preencha todos os campos da palavra-passe."
     New Password Too Short: "A nova palavra-passe deve ter pelo menos 8 caracteres."
     New Passwords Do Not Match: "As novas palavras-passe não coincidem."
@@ -2665,6 +2690,7 @@ Video:
       Note: Nota
     Hide Video: Ocultar vídeo
     Rotate to Landscape: 'Girar para paisagem'
+    Rotate Screen: Rodar ecrã
   External Media:
     Open Local Network Link: "Abrir {url}? Esta ligação aponta para este computador ou para a sua rede local."
     Dislikes: "Voto negativo | Votos negativos | Votos negativos"
@@ -3053,6 +3079,7 @@ Tooltips:
     Continue Playback When Screen Is Locked: 'Mantém o áudio em reprodução em segundo plano e fornece controlos multimédia do Android. Desative para pausar quando a aplicação deixar de estar visível.'
     Switch to Audio in Background: 'Reproduz formatos de áudio enquanto a aplicação está em segundo plano ou o ecrã está desligado, o que poupa dados e bateria. A imagem na imagem mantém o vídeo. O vídeo volta quando abre novamente a aplicação. Requer que a reprodução continue com o ecrã bloqueado.'
     Ignore Headphone Controls: 'Ignora os comandos de reproduzir, pausar e saltar de dispositivos Bluetooth, auscultadores com fios e teclas multimédia de teclados, para que toques acidentais nos auriculares não interrompam a reprodução. Os controlos na aplicação e na notificação multimédia continuam a funcionar.'
+    Pause When Headphones Disconnect: 'Pausa a reprodução quando o dispositivo Bluetooth ou os auscultadores com fios que reproduzem o áudio são desligados, em vez de continuar no altifalante.'
     Auto-select Translated Captions: Quando esta opção está ativada e o vídeo não fornece uma faixa original no idioma de legendas preferido, ao ativar as legendas é dada preferência a uma faixa traduzida automaticamente para esse idioma. As faixas traduzidas continuam disponíveis no menu de legendas em qualquer caso.
     Use Quick Playback Speed Bar: Mostra uma barra de acesso rápido à velocidade de reprodução nos controlos do lado direito do reprodutor. Se a gravação manual da velocidade por canal estiver ativada, a barra também inclui o botão para guardar a velocidade do canal atual.
     Multiply Seek Interval by Playback Rate: Quando esta opção está ativada, os intervalos para avançar ou recuar são multiplicados pela velocidade de reprodução atual, pelo que, a velocidades mais altas, cada salto abrange uma parte maior do vídeo. Quando está desativada, os intervalos mantêm-se iguais a qualquer velocidade.
@@ -3071,10 +3098,12 @@ Tooltips:
       Também podem fazer com que o modo Automático subestime a velocidade da ligação e selecione uma qualidade inferior.
       As transmissões limitadas a um pedido de cada vez ignoram esta definição.
     Upcoming Videos to Preload: "Obtém e guarda em cache os URL de transmissão do yt-dlp de até este número de vídeos que podem ser reproduzidos a seguir. A fila de visualização tem prioridade sobre listas de reprodução e recomendações."
-    Concurrent Preloads: "O número máximo de processos do yt-dlp utilizados para pré-carregar vídeos ao mesmo tempo. Valores mais elevados utilizam mais CPU, memória e largura de banda da rede."
+    Upcoming RSS Episodes to Preload: "Obtém e guarda em cache os URL de transmissão do yt-dlp de até este número de episódios RSS que podem ser reproduzidos a seguir a partir da fila de visualização ou de uma lista de reprodução, para que comecem mais depressa. Os serviços de alojamento de podcasts podem contar cada episódio pré-carregado como uma transferência."
+    Concurrent Preloads: "O número máximo de processos do yt-dlp utilizados para pré-carregar vídeos e episódios RSS ao mesmo tempo. Valores mais elevados utilizam mais CPU, memória e largura de banda da rede."
     Ignore System Rotation Lock for Fullscreen: Rode fisicamente o dispositivo para entrar e sair do ecrã inteiro, mesmo quando a rotação automática do Android está desligada.
     Keep Status Bar Hidden in Fullscreen: "Mostra a barra de estado apenas quando desliza a partir da margem do ecrã e volta a ocultá-la após um momento. Tocar no leitor já não a mostra."
     Ask Before Preloading Large Playlists: "Pede confirmação antes de pré-carregar todos os vídeos de uma lista de reprodução com mais de {count} vídeos."
+    Pause Preloading on Metered Networks: "Interrompe o pré-carregamento dos próximos vídeos e episódios RSS enquanto utiliza dados móveis ou outra rede limitada, e retoma-o assim que a rede deixar de ser limitada."
     Enable Timestamp Notes: 'Adiciona ao reprodutor um botão que coloca o vídeo em pausa e abre uma nota com ligação para o momento atual, e um botão Adicionar marcador que guarda o momento sem pausar, para poder adicionar uma nota mais tarde. Ambos têm também atalhos de teclado. A página Notas reúne as suas notas por vídeo, onde pode editá-las, copiá-las como Markdown, guardá-las num ficheiro ou, no computador, adicioná-las ao Obsidian.'
     Double-Tap the Sides to Skip: "Toque duas vezes no lado direito do vídeo para avançar ou no lado esquerdo para retroceder pelo intervalo para avançar/retroceder rapidamente. Cada toque adicional no mesmo lado salta novamente."
     Double-Tap With Two Fingers to Skip Chapters: "Toque duas vezes com dois dedos no lado direito do vídeo para saltar para o capítulo seguinte, ou no lado esquerdo para voltar ao início do capítulo atual. Nos primeiros 3 segundos de um capítulo, o lado esquerdo vai, em vez disso, para o capítulo anterior, pelo que repetir o gesto recua pelos capítulos um a um."
@@ -3117,7 +3146,7 @@ Tooltips:
     Show Watch Dates: Mostra por baixo dos vídeos vistos nas listas de vídeos quando os viu pela última vez.
     Minimum Views in Search Results: "Oculta dos resultados de pesquisa os vídeos com menos visualizações. As transmissões em direto, as próximas estreias e os vídeos sem contagem de visualizações continuam visíveis."
     Hide Subscribed in Up Next: Oculta os vídeos dos canais em que está inscrito em Próximo na página de reprodução, incluindo as recomendações do ecrã final e em ecrã inteiro. A reprodução automática também os ignora.
-    Hide Videos: Os vídeos que oculta a partir do respetivo menu não aparecem nos resultados da pesquisa, em Em alta, em Mais populares nem nas recomendações. O histórico, as suas playlists e as páginas dos canais continuam a mostrá-los.
+    Hidden Videos: Os vídeos que oculta a partir do respetivo menu não aparecem nos resultados da pesquisa, em Em alta, em Mais populares, nas recomendações nem nas subscrições. O histórico, as suas playlists e as páginas dos canais continuam a mostrá-los.
     Hide Playlist Actions: Oculta Adicionar à playlist, o marcador rápido e seus atalhos, e salvar e copiar playlists em todo o aplicativo. Personalizar navegação mostra ou oculta a página de playlists.
     Hide Sharing Actions: Oculta os botões Compartilhar na página de exibição, no reprodutor e em canais, playlists e postagens.
     Hide Recommendation Details: Oculta por que o YouTube recomenda vídeos no Início e os botões para dar feedback sobre eles.
@@ -3151,6 +3180,7 @@ Tooltips:
     TV Screen Margin: "Mantém a interface longe das bordas da tela, que muitas TVs cortam. Desative se a sua TV mostra a imagem inteira."
     Toggle Playback With Tab Icon: Clicar no ícone de um separador com um vídeo em reprodução ou em pausa coloca-o em pausa ou retoma-o sem mudar para esse separador.
     Switch Tabs on Mouse Release: "Clicar num separador muda para ele quando larga o botão do rato, e não quando o prime, pelo que arrastar um separador para o mover não muda para ele."
+    Switch Tabs With Mouse Wheel: "Rodar a roda do rato sobre a barra de separadores muda para o separador anterior ou seguinte. Mantenha {modifier} premida para deslocar os separadores."
     Only Show Important Notifications: Oculta as notificações da aplicação que apenas confirmam uma ação ou informam um estado, incluindo as que oferecem Desfazer. Erros, avisos, lembretes que configurou e notificações que pedem uma decisão, como os pedidos de atualização, continuam a aparecer. O progresso das operações em segundo plano, como a atualização das subscrições, é mostrado na barra de progresso global em vez de numa notificação. As notificações do sistema não são afetadas.
     Visible Search Suggestions: "Define quantas entradas do histórico de pesquisa e sugestões a barra de pesquisa mostra antes de a sua lista se deslocar. A lista nunca ultrapassa a parte inferior da janela."
     Tab Width: Atribui a mesma largura a todos os separadores na barra horizontal. Automático ajusta cada separador ao respetivo título.
@@ -3190,6 +3220,7 @@ KeyboardShortcutPrompt:
       Tabs: "Aplicação: Separadores"
       Search and Page: "Aplicação: Pesquisa e página"
       Window and View: "Aplicação: Janela e vista"
+      Vim Navigation: 'Aplicação: Navegação ao estilo Vim'
   New Tab: Criar um novo separador
   Close Tab: Fechar o separador atual
   Reload Tab: Recarregar o separador atual
@@ -3216,6 +3247,15 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Criar um novo separador de navegação anónima
   Shortcuts Label: Atalhos
   Refresh Subscriptions: Atualizar o feed de subscrições
+  Sequence Hint: 'Estes atalhos também podem ser duas teclas premidas uma após a outra, como G G. Um leitor focado mantém os seus próprios atalhos.'
+  Scroll Down: 'Deslocar para baixo'
+  Scroll Up: 'Deslocar para cima'
+  Scroll Half Page Down: 'Deslocar meia página para baixo'
+  Scroll Half Page Up: 'Deslocar meia página para cima'
+  Scroll to Top: 'Deslocar para o topo'
+  Scroll to Bottom: 'Deslocar para o fim'
+  Open Link: 'Mostrar rótulos para abrir um link ou premir um botão'
+  Open Link in New Tab: 'Mostrar rótulos para abrir um link num novo separador'
 CommandPalette:
   Title: Paleta de comandos
   Open: Abrir paleta de comandos
@@ -4016,5 +4056,5 @@ Date Picker:
 Restart Confirmation:
   Title: 'Reiniciar o OpenTubeX?'
   Message: 'Transferências ainda a decorrer: {count}. Reiniciar o OpenTubeX mesmo assim? | Transferências ainda a decorrer: {count}. Reiniciar o OpenTubeX mesmo assim? | Transferências ainda a decorrer: {count}. Reiniciar o OpenTubeX mesmo assim?'
-Video Hidden: Vídeo ocultado da pesquisa e das recomendações
-Video Unhidden: Vídeo novamente mostrado na pesquisa e nas recomendações
+Video Hidden From Lists: Vídeo ocultado da pesquisa, das recomendações e das subscrições
+Video Shown In Lists Again: Vídeo novamente mostrado na pesquisa, nas recomendações e nas subscrições

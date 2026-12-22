@@ -352,6 +352,8 @@ Subscriptions:
     Follow Settings: "Takip ayarları"
     Play Live Streams Automatically: Canlı yayınları otomatik oynat
     Play Live Streams Automatically Description: "OpenTubeX çalışırken, sistem tepsisindeyken bile, onları arka plandaki bir sekmede sessizce oynatır; böylece Twitch hesabınız izleme serilerini korur."
+    Live Notifications On: "{channel} canlı yayına başladığında bildirim alacaksınız"
+    Live Notifications Disabled In Settings: "{channel} için bildirimler açık, ancak canlı yayın bildirimleri ayarlarınızda kapalı"
 Trending:
   Music: Müzik
   Load Error: Öne çıkanlar yüklenemedi.
@@ -373,8 +375,8 @@ User Playlists:
   Edit: "Düzenle"
   Pin to Navigation: "Gezinmeye sabitle"
   Unpin from Navigation: "Gezinmeden sabitlemeyi kaldır"
-  Pin to Top: "En üste sabitle"
-  Unpin from Top: "En üstten sabitlemeyi kaldır"
+  Pin to Top of Playlists: "Oynatma listelerinde en üste sabitle"
+  Unpin from Top of Playlists: "Oynatma listelerinde en üstten sabitlemeyi kaldır"
   Pinned to Top: "En üste sabitlendi"
   Synced with YouTube: "YouTube ile eşitlendi"
   Delete YouTube Playlist Confirmation: "Bu oynatma listesi burada ve YouTube'da silinsin mi? Bu işlem geri alınamaz."
@@ -567,6 +569,19 @@ Settings:
     Mobile Hint: "Videoya dönmek için mini oynatıcıyı yukarı, sonraki veya önceki videoyu oynatmak için yana kaydırın."
     Desktop Mini Player: "Masaüstü mini oynatıcı"
     Mobile Mini Player: "Mobil mini oynatıcı"
+  Media Notification:
+    Title: "Medya bildirimi"
+    Customize: "Medya bildirimini özelleştir"
+    Add Button: "Düğme ekle"
+    Empty: "Ek düğme seçilmedi"
+    Hint: "Android, Önceki, Oynat ve Sonraki düğmelerinin yanına sığan ilk düğmeleri gösterir. Bir videonun önceki veya sonraki videosu olmadığında, ilk düğmeler onların yerini alır. Düğmeler yalnızca geçerli oldukları videolarda görünür."
+    Playlist: "Oynatma listesi"
+    Single Video: "Tek video"
+    Rewind: "Geri sar"
+    Fast Forward: "İleri sar"
+    Previous Chapter: "Önceki bölüm"
+    Next Chapter: "Sonraki bölüm"
+    Add Marker: "İşaret ekle"
   Quick Settings:
     Quick Settings: Hızlı ayarlar
     Customize Quick Settings: Hızlı ayarları özelleştir
@@ -621,6 +636,9 @@ Settings:
       Disk: disk
     Label: Performans
   General Settings:
+    Vim Navigation:
+      Label: 'Vim tarzı gezinme'
+      Description: 'Varsayılan olarak J ve K kaydırır, F ise yazdığınızda bir bağlantıyı açan ipuçları gösterir, tıpkı Vimium''daki gibi. Odaktaki oynatıcı kendi kısayollarını korur.'
     Open Profile List First:
       Label: Önce profil listesini aç
       Description: Hızlı ayarları açmak için profil simgesine sağ tıklayın veya basılı tutun.
@@ -867,6 +885,7 @@ Settings:
     TV Screen Margin: "Ekran kenar boşluğu"
     Toggle Playback With Tab Icon: Sekme simgesiyle oynat ve duraklat
     Switch Tabs on Mouse Release: "Sekmeler arasında fare düğmesi bırakıldığında geçiş yap"
+    Switch Tabs With Mouse Wheel: "Sekmeler arasında fare tekerleğiyle geçiş yap"
     Show New Tab Button Next to Tabs: Yeni Sekme Düğmesini Sekmelerin Yanında Göster
     Theme and Colors: "Tema ve renkler"
     Font Size: Yazı Tipi Boyutu
@@ -1076,6 +1095,7 @@ Settings:
       Dim Only: "Yalnızca karart"
     Click Scrollbar Track to Scroll: "Kaydırma çubuğuna tıklayarak kaydır"
   Player Settings:
+    Autoplay Videos Opened in Background: "Arka plan sekmelerindeki videoları onlara geçtiğinizde başlat"
     Expanded Ambient Mode: "Genişletilmiş Ambiyans Modu"
     Ambient Mode Strength: "Ambiyans Modu gücü"
     Navigation Keys Follow Focus: "Gezinme tuşları odağı izler"
@@ -1130,6 +1150,7 @@ Settings:
     Continue Playback When Screen Is Locked: 'Ekran kilitliyken oynatmaya devam et'
     Switch to Audio in Background: 'Arka planda ses biçimlerine geç'
     Ignore Headphone Controls: 'Kulaklık kontrollerini yok say'
+    Pause When Headphones Disconnect: 'Kulaklık bağlantısı kesildiğinde duraklat'
     Music Visualizer: Müzik görselleştirici
     Automatically Open Chapters: Bölümleri Otomatik Olarak Aç
     Caption Appearance:
@@ -1228,6 +1249,7 @@ Settings:
     Rotate Wide Videos to Landscape in Fullscreen: 'Geniş videoları tam ekranda yatay konuma döndür'
     Swipe Up or Down to Enter or Exit Fullscreen: 'Tam ekrana girmek veya çıkmak için yukarı ya da aşağı kaydır'
     Upcoming Videos to Preload: "Önceden yüklenecek video sayısı"
+    Upcoming RSS Episodes to Preload: "Önceden yüklenecek RSS bölümü sayısı"
     Concurrent Preloads: "Eş Zamanlı Ön Yüklemeler"
     Ignore System Rotation Lock for Fullscreen: Tam ekran için sistem döndürme kilidini yok say
     Keep Status Bar Hidden in Fullscreen: "Tam ekranda durum çubuğunu gizli tut"
@@ -1252,6 +1274,7 @@ Settings:
       Legacy Formats: "Eski biçimler"
       Modern Formats: "Modern biçimler"
     Ask Before Preloading Large Playlists: "Büyük oynatma listelerini önceden yüklemeden önce sor"
+    Pause Preloading on Metered Networks: "Sınırlı ağlarda önceden yüklemeyi duraklat"
     Timestamp Notes:
       Enable: "Zaman Damgalı Notları Etkinleştir"
       Show Notes: 'Notları göster'
@@ -1283,6 +1306,7 @@ Settings:
       DLNA Description: Ağınızdaki akıllı TV'ler ve medya oynatıcılar
       Cast To: Yayınlama hedefi
       Hide Video Description: Video oynatılmaya devam ederken görüntüyü siyaha çevirir
+      Rotate Screen Description: Döndürme kilitliyken bile tam ekranı dikey ve yatay arasında değiştirir
     Auto Select Dubs: Okuyamadığınız dillerdeki videoları dublajlı oynat
     Data Saver:
       Data Saver: "Veri tasarrufu"
@@ -1888,6 +1912,7 @@ Settings:
     Confirm New Password: "Yeni parolayı doğrula"
     Save New Password: "Yeni parolayı kaydet"
     Account Management Failed: "Eşitleme hesabı ayrıntıları yüklenemedi."
+    Account Changed Elsewhere: "Eşitleme hesabı başka bir pencerede değişti. Hesabı kontrol edip tekrar deneyin."
     All Password Fields Required: "Tüm parola alanlarını doldurun."
     New Password Too Short: "Yeni parola en az 8 karakter olmalıdır."
     New Passwords Do Not Match: "Yeni parolalar eşleşmiyor."
@@ -2664,6 +2689,7 @@ Video:
       Note: Not
     Hide Video: Videoyu gizle
     Rotate to Landscape: 'Yataya döndür'
+    Rotate Screen: Ekranı döndür
   External Media:
     Open Local Network Link: "{url} açılsın mı? Bu bağlantı bu bilgisayarı veya yerel ağınızı gösteriyor."
     Dislikes: "Beğenmeme | Beğenmeme"
@@ -3052,6 +3078,7 @@ Tooltips:
     Continue Playback When Screen Is Locked: 'Sesi arka planda çalmaya devam eder ve Android medya kontrolleri sağlar. Uygulama artık görünür olmadığında duraklatmak için bunu kapatın.'
     Switch to Audio in Background: 'Uygulama arka plandayken veya ekran kapalıyken ses biçimlerini oynatır; bu da veri ve pilden tasarruf sağlar. Resim içinde Resim videoyu korur. Uygulamayı yeniden açtığınızda video geri gelir. Ekran kilitliyken oynatmanın devam etmesini gerektirir.'
     Ignore Headphone Controls: 'Bluetooth cihazlarından, kablolu kulaklıklardan ve klavyelerdeki medya tuşlarından gelen oynatma, duraklatma ve atlama komutlarını yok sayar; böylece kulaklığa yanlışlıkla dokunmak oynatmayı kesmez. Uygulamadaki ve medya bildirimindeki kontroller çalışmaya devam eder.'
+    Pause When Headphones Disconnect: 'Sesi çalan Bluetooth cihazının veya kablolu kulaklığın bağlantısı kesildiğinde, hoparlörden devam etmek yerine oynatmayı duraklatır.'
     Auto-select Translated Captions: Etkinleştirildiğinde ve videoda eşleşen özgün bir parça olmadığında, alt yazıları açtığınızda tercih edilen alt yazı diline otomatik çevrilmiş parçaya öncelik verilir. Çevrilmiş parçalar her durumda alt yazı menüsünde kullanılabilir kalır.
     Use Quick Playback Speed Bar: Sağdaki oynatıcı denetimlerinde hızlı oynatma hızı çubuğunu gösterir. Kanal başına oynatma hızını elle kaydetme etkinse çubukta geçerli kanalın hızını kaydetme düğmesi de bulunur.
     Multiply Seek Interval by Playback Rate: Etkinleştirildiğinde atlama aralıkları geçerli oynatma hızıyla çarpılır; böylece yüksek hızlarda ileri veya geri atlamak videonun daha büyük bir kısmını kapsar. Devre dışı bırakıldığında aralıklar her hızda aynı kalır.
@@ -3070,10 +3097,12 @@ Tooltips:
       Otomatik seçeneğinin bağlantı hızını düşük hesaplayıp daha düşük kalite seçmesine de neden olabilir.
       Aynı anda tek istekle sınırlı akışlar bu ayarı yok sayar.
     Upcoming Videos to Preload: "Sonra oynatılabilecek en fazla bu sayıda video için yt-dlp akış adreslerini alıp önbelleğe kaydeder. İzleme kuyruğu, oynatma listeleri ve önerilerden önce gelir."
-    Concurrent Preloads: "Videoları aynı anda önceden yüklemek için kullanılan en fazla yt-dlp işlemi sayısı. Daha yüksek değerler daha fazla CPU, bellek ve ağ bant genişliği kullanır."
+    Upcoming RSS Episodes to Preload: "İzleme kuyruğundan veya bir oynatma listesinden sonra oynatılabilecek en fazla bu sayıda RSS bölümü için yt-dlp akış adreslerini alıp önbelleğe kaydeder, böylece daha hızlı başlarlar. Podcast barındırma hizmetleri önceden yüklenen her bölümü bir indirme olarak sayabilir."
+    Concurrent Preloads: "Videoları ve RSS bölümlerini aynı anda önceden yüklemek için kullanılan en fazla yt-dlp işlemi sayısı. Daha yüksek değerler daha fazla CPU, bellek ve ağ bant genişliği kullanır."
     Ignore System Rotation Lock for Fullscreen: Android otomatik döndürmesi kapalı olsa bile tam ekrana girmek ve çıkmak için cihazı fiziksel olarak döndürün.
     Keep Status Bar Hidden in Fullscreen: "Durum çubuğunu yalnızca ekranın kenarından kaydırdığınızda göster ve kısa bir süre sonra yeniden gizle. Oynatıcıya dokunmak artık onu göstermez."
     Ask Before Preloading Large Playlists: "{count} videodan fazla içeren bir oynatma listesinin tüm videolarını önceden yüklemeden önce onay ister."
+    Pause Preloading on Metered Networks: "Mobil veri veya başka bir sınırlı ağ kullanırken sonraki videoların ve RSS bölümlerinin önceden yüklenmesini durdurur ve ağ artık sınırlı olmadığında devam eder."
     Enable Timestamp Notes: 'Videoyu duraklatan ve geçerli ana bağlantı veren bir not açan bir oynatıcı düğmesi ile videoyu duraklatmadan anı kaydeden bir İşaret Ekle düğmesi ekler; böylece notu sonra ekleyebilirsiniz. Her ikisinin de klavye kısayolları vardır. Notlar sayfası notlarınızı videoya göre toplar; buradan notları düzenleyebilir, Markdown olarak kopyalayabilir, dosyaya kaydedebilir veya masaüstünde Obsidian''a ekleyebilirsiniz.'
     Double-Tap the Sides to Skip: "Hızlı ileri sarmak için videonun sağ tarafına, geri sarmak için sol tarafına çift dokunun; atlama hızlı ileri / geri sarma aralığı kadardır. Aynı tarafa yapılan her ek dokunuş yeniden atlar."
     Double-Tap With Two Fingers to Skip Chapters: "Sonraki bölüme geçmek için videonun sağ tarafına, geçerli bölümün başına dönmek için sol tarafına iki parmakla çift dokunun. Bir bölümün ilk 3 saniyesinde sol taraf bunun yerine önceki bölüme gider, böylece tekrarladıkça bölümler arasında geriye doğru ilerlersiniz."
@@ -3116,7 +3145,7 @@ Tooltips:
     Show Watch Dates: Video listelerinde izlenen videoların altında onları en son ne zaman izlediğinizi gösterir.
     Minimum Views in Search Results: "Daha az görüntülemesi olan videoları arama sonuçlarından gizler. Canlı yayınlar, yaklaşan ilk gösterimler ve görüntüleme sayısı olmayan videolar görünür kalır."
     Hide Subscribed in Up Next: Abone olduğunuz kanalların videolarını, bitiş ekranı ve tam ekran önerileri dahil, izleme sayfasındaki Sonraki bölümünden gizler. Otomatik oynatma da bunları atlar.
-    Hide Videos: Menüsünden gizlediğiniz videolar arama sonuçlarında, Öne Çıkanlar’da, Popüler Olanlar’da ve önerilerde görünmez. Geçmiş, oynatma listeleriniz ve kanal sayfaları bunları göstermeye devam eder.
+    Hidden Videos: Menüsünden gizlediğiniz videolar arama sonuçlarında, Öne Çıkanlar’da, Popüler Olanlar’da, önerilerde ve aboneliklerde görünmez. Geçmiş, oynatma listeleriniz ve kanal sayfaları bunları göstermeye devam eder.
     Hide Playlist Actions: Uygulamanın tamamında Oynatma Listesine Ekle, Hızlı Yer İmi ve kısayollarını, ayrıca oynatma listelerini kaydetmeyi ve kopyalamayı gizler. Gezinmeyi özelleştir, Oynatma Listeleri sayfasını gösterir veya gizler.
     Hide Sharing Actions: İzleme sayfasında, oynatıcıda ve kanallarda, oynatma listelerinde ve gönderilerde Paylaş düğmelerini gizler.
     Hide Recommendation Details: YouTube'un Ana Sayfa'da videoları neden önerdiğini ve bunlar hakkında geri bildirim düğmelerini gizler.
@@ -3150,6 +3179,7 @@ Tooltips:
     TV Screen Margin: "Arayüzü, birçok televizyonun kestiği ekran kenarlarından uzak tutar. Televizyonunuz görüntünün tamamını gösteriyorsa kapatın."
     Toggle Playback With Tab Icon: Oynatılan veya duraklatılmış bir video içeren sekmenin simgesine tıklamak, o sekmeye geçmeden videoyu duraklatır veya devam ettirir.
     Switch Tabs on Mouse Release: "Bir sekmeye tıklamak, fare düğmesine bastığınızda değil bıraktığınızda o sekmeye geçer; böylece bir sekmeyi taşımak için sürüklemek ona geçmez."
+    Switch Tabs With Mouse Wheel: "Sekme çubuğunun üzerinde fare tekerleğini çevirmek önceki veya sonraki sekmeye geçer. Bunun yerine sekmeleri kaydırmak için {modifier} tuşunu basılı tutun."
     Only Show Important Notifications: Yalnızca bir işlemi onaylayan veya bir durumu bildiren uygulama içi bildirimleri, Geri al sunanlar dahil, gizler. Hatalar, uyarılar, ayarladığınız hatırlatıcılar ve güncelleme istemleri gibi karar gerektiren bildirimler görünmeye devam eder. Abonelikleri yenileme gibi arka plan işlemlerinin ilerlemesi bildirim yerine genel ilerleme çubuğunda gösterilir. Sistem bildirimleri etkilenmez.
     Visible Search Suggestions: "Arama çubuğunun listesi kaydırılmadan önce kaç arama geçmişi girdisi ve öneri göstereceğini belirler. Liste hiçbir zaman pencerenin alt kenarını aşmaz."
     Tab Width: Yatay sekme çubuğundaki her sekmeye aynı genişliği verir. Otomatik, her sekmeyi başlığına göre boyutlandırır.
@@ -3189,6 +3219,7 @@ KeyboardShortcutPrompt:
       Tabs: "Uygulama: Sekmeler"
       Search and Page: "Uygulama: Arama ve Sayfa"
       Window and View: "Uygulama: Pencere ve Görünüm"
+      Vim Navigation: 'Uygulama: Vim tarzı gezinme'
   New Tab: Yeni bir sekme oluştur
   Close Tab: Geçerli sekmeyi kapat
   Reload Tab: Geçerli sekmeyi yeniden yükle
@@ -3215,6 +3246,15 @@ KeyboardShortcutPrompt:
   New Incognito Tab: Yeni bir gizli sekme oluştur
   Shortcuts Label: Kısayollar
   Refresh Subscriptions: Abonelik akışını yenile
+  Sequence Hint: 'Bu kısayollar art arda basılan iki tuştan da oluşabilir, örneğin G G. Odaktaki oynatıcı kendi kısayollarını korur.'
+  Scroll Down: 'Aşağı kaydır'
+  Scroll Up: 'Yukarı kaydır'
+  Scroll Half Page Down: 'Yarım sayfa aşağı kaydır'
+  Scroll Half Page Up: 'Yarım sayfa yukarı kaydır'
+  Scroll to Top: 'En üste kaydır'
+  Scroll to Bottom: 'En alta kaydır'
+  Open Link: 'Bağlantı açmak veya düğmeye basmak için ipuçlarını göster'
+  Open Link in New Tab: 'Bağlantıyı yeni sekmede açmak için ipuçlarını göster'
 CommandPalette:
   Title: Komut paleti
   Open: Komut paletini aç
@@ -4016,5 +4056,5 @@ Date Picker:
 Restart Confirmation:
   Title: 'OpenTubeX yeniden başlatılsın mı?'
   Message: 'Bir indirme hâlâ sürüyor. OpenTubeX yine de yeniden başlatılsın mı? | Hâlâ süren indirmeler: {count}. OpenTubeX yine de yeniden başlatılsın mı?'
-Video Hidden: Video aramadan ve önerilerden gizlendi
-Video Unhidden: Video aramada ve önerilerde yeniden gösteriliyor
+Video Hidden From Lists: Video aramadan, önerilerden ve aboneliklerden gizlendi
+Video Shown In Lists Again: Video aramada, önerilerde ve aboneliklerde yeniden gösteriliyor
