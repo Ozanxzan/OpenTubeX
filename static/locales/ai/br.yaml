@@ -639,6 +639,8 @@ Settings:
     Vim Navigation:
       Label: 'Merdeiñ e doare Vim'
       Description: 'Dre ziouer e tibun J ha K, hag e tiskouez F tikedennoù a zigor un ere pa vezont skrivet ganeoc''h, evel gant Vimium. Ul lenner gant ar fokus a vir e verradennoù dezhañ.'
+      Scroll Step: 'Paz dibunañ e doare Vim'
+      Scroll Step Description: 'Pegen pell e tibun ur pouezadenn war J pe K (an touchennoù dre ziouer). Gant ur paz brasoc’h e tibun buanoc’h ivez pa zalc’her an douchenn pouezet.'
     Open Profile List First:
       Label: Digeriñ roll ar profiloù da gentañ
       Description: Klikit gant ar bouton dehou war arlun ar profil pe pouezit warnañ ha dalc'hit da bouezañ evit digeriñ an arventennoù prim.
@@ -669,6 +671,7 @@ Settings:
     Switch to New Tabs: "Mont d’an ivinelloù nevez"
     Close Window With Last Tab: 'Serriñ ar prenestr pa vez serret an ivinell ziwezhañ'
     Preferred Video Codec: Kodek video gwellañ karet
+    Fallback Video Codec: Kodek video erlec'hiañ
     Always Use Backup Media Server: "Implijout atav ar servijer media a-gein"
     Automatically switch stream extraction methods: "Cheñch hentennadoù eztennañ al lanvioù ent emgefre"
     Enable Tabs: "Gweredekaat an ivinelloù"
@@ -851,6 +854,9 @@ Settings:
     Autoplay Comment Animations:
       Label: Lenn ar GIFoù en evezhiadennoù ent emgefre
       Tooltip: Lenn ar skeudennoù bev en evezhiadennoù hag er respontoù hep tremen warno. Gant « Fiñvoù digresket » e chomont difiñv.
+    Exact Publish Dates:
+      Label: Diskouez deiziadoù embann resis
+      Description: Diskouez deiziadoù e-lec’h amzerioù evel “2 sizhun zo”. Al listennoù ma ne ro ket YouTube un deiziad resis evito, evel disoc’hoù ar c’hlask, a vir an amzer relativel. E gwazhioù ar c’houmanantoù e resevo ar videoioù nevesañ deiziadoù pa vint freskaet ar wech a zeu.
     Haptic Feedback: Adstumm haptek
     Ignore System Haptics Setting: Na deurvout arventenn haptek ar reizhiad
     Share Menu Playlist: Roll-videoioù evit ar videoioù rannet
@@ -2144,6 +2150,21 @@ Settings:
     Earn Channel Points: "Gounit poentoù chadenn ha heuliadoù sellout"
     Synced: Goubredet gant Twitch
     Sync Failed: "N'haller ket goubredañ gant Twitch: {error}"
+  Odysee Account Settings:
+    Odysee Account Settings: "Kont Odysee"
+    Sync Description: "Ar chadennoù a heuilhit pe a baouezit da heuliañ war Odysee a cheñch en OpenTubeX ivez. Ar pezh a heuilhit amañ ne cheñch ket ho kont Odysee."
+    Unofficial App Warning: "OpenTubeX n'eo ket un arload ofisiel Odysee. Odysee ne ginnig kennask bevennet ebet d'an arloadoù all, setu e c'hall ar c'hennaskañ-mañ tizhout ho kont a-bezh, en o zouez ho yalc'h. OpenTubeX ne implij nemet ho chomlec'h postel hag ar chadennoù a heuilhit."
+    Sign In Explanation: "OpenTubeX a gennask evel arload skinwel Odysee: aprouiñ a rit anezhañ war lec'hienn Odysee, ha ne wel morse OpenTubeX ho ker-tremen. Ar c'hennaskañ a chom war an trobarzhell-mañ ha n'eo ket goubredet nag enrollet en un enrolladenn gwarez."
+    Sign In Instructions: "Digorit ar bajenn gennaskañ, kennaskit ouzh Odysee gant ho ker-tremen hag aprouit ar c'hod amañ dindan. Ma n'eus ger-tremen ebet gant ho kont c'hoazh, lakait unan en ho arventennoù Odysee da gentañ."
+    Sign In: "Kennaskañ"
+    Sign Out: "Digennaskañ"
+    Signed In As: "Kennasket ouzh Odysee evel {name}"
+    Signed Out: "Digennasket eus Odysee"
+    Revoke Failed: "Digennasket eus Odysee, met n'en deus ket kadarnaet Odysee eo bet echuet ar c'hennaskañ. Echuiñ a raio anezhañ e-unan goude 30 devezh."
+    Signed out by Odysee: "Odysee en deus echuet ar c'hennaskañ. Kennaskit en-dro en Arventennoù evit kenderc'hel da implijout ho kont."
+    Synced: "Goubredet gant Odysee"
+    Sync Failed: "N'haller ket goubredañ gant Odysee: {error}"
+    Follows Synced: "Chadennoù heuliet goubredet eus Odysee: {added} ouzhpennet, {removed} lamet"
   Advanced Options: "Dibarzhioù araokaet"
   Related Settings: "Arventennoù kar"
   Turn Off Elsewhere: "Lazhit «{setting}» e {location} evit cheñch an dra-se."
@@ -3045,9 +3066,12 @@ Tooltips:
       VP9: ur c'hempouez etre efedusted ha kenglotadusted, hegerz peurliesañ betek an diarunusted uhelañ.
       H.264: an aesañ da zigodañ war kazi pep trevnad, met implijout a ra muioc'h a roadennoù hag a-wechoù n'a ket pelloc'h eget 1080p.
       Arloet e vo ar c'hemmoù d'ar video da-heul. Ma n'eo ket hegerz ar c'hodek dibabet, e vo implijet unan all.
+    Fallback Video Codec: |
+      Implijet pa n'eo ket hegerz ur video er c'hodek dibabet, hag evit diarunustedoù uheloc'h eget re ar c'hodek dibabet ma c'hall ho trevnad o digodañ gant periant.
+      Ar mod emgefreek ne ra nemet erlec'hiañ ur c'hodek dibabet a vank, hag a zibab, mar gall, unan a c'hall bezañ digodet gant periant ho trevnad.
     Always Use Backup Media Server: "Kas a ra ar videoioù diwar ar servijer a-gein meneget gant YouTube e-lec'h an hini roet, da skouer pa vez gorrek alies krubuilh ho pourchaser kenrouedad. A-hend-all ne cheñch OpenTubeX nemet pa ne respont ket ar servijer roet."
     Automatically switch stream extraction methods: "Klask yt-dlp ma c’hwit al lenn enkorfet, pe al lenn enkorfet ma c’hwit yt-dlp."
-    Enable Tabs: "Chom a ra ar bajenn vremanel digor. Miret e vez an ivinelloù all betek adlocʼhañ an arload; gweredekait an ivinelloù en-dro evit o adsevel."
+    Enable Tabs: "Chom a ra ar bajenn vremanel digor. Miret e vez an ivinelloù all, zoken goude adlocʼhañ an arload; gweredekait an ivinelloù en-dro evit o adsevel."
     Data Saver Thumbnails: "Implijit skeudennoù bihan gant un diarunusted izeloc’h evit espern roadennoù."
     Use AI Translation Completions: "Leuniañ ar pezh a vank en troidigezhioù denel gant testenn savet gant an IA. An troidigezhioù denel a vez implijet da gentañ bepred."
     Stream Extraction Method: |

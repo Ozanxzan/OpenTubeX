@@ -180,7 +180,7 @@ patchedDependencies:
   '@capawesome/capacitor-screen-orientation@8.0.4': 553715b02413090d0d1cbc8d8039e31bb714f0400012f82362e21353299af217
   '@material/material-color-utilities@0.4.0': b1ce5dea9a31733ac3ddd4b236a80185e050df5f98e48bb7fd93f8ccf3f58378
   '@vue/runtime-dom@3.5.47': c11499c5818b597097473fcaf1e7e2caa13fcca21f9a4a10cbc0b1158c70ea8a
-  shaka-player@5.3.8: 98b43c911093fa1d57933212a62c8dd8e1a264511569a31878adc5a80af024cd
+  shaka-player@5.3.8: 43e77c1e4f02e4761cb7fe561e6f7a964cdcc61fd57c2213ef220d991e2f5a23
   vue-sonner@2.0.9: e778efa69ee00b0c8683a067150b163d9f7b135c2c8d68f9124c6d0fe033a14d
   youtubei.js@18.3.0: a9fe40e42a52bffaa3e3b835cf47769ab183a32ecb37f15c930588ccca3a05b8
 
@@ -355,7 +355,7 @@ importers:
         version: 2.0.0
       shaka-player:
         specifier: ^5.3.8
-        version: 5.3.8(patch_hash=98b43c911093fa1d57933212a62c8dd8e1a264511569a31878adc5a80af024cd)
+        version: 5.3.8(patch_hash=43e77c1e4f02e4761cb7fe561e6f7a964cdcc61fd57c2213ef220d991e2f5a23)
       string-argv:
         specifier: ^0.4.0
         version: 0.4.0
@@ -2026,11 +2026,11 @@ packages:
     resolution: {integrity: sha512-apC2+fspHGI3mMKj+dGevkGo/tCqVB8jMb6i+OX+E29p0Iposz07fABkRIfVUPNd5A5VbuOz1bZbnmkKLYF+wQ==}
     engines: {node: '>= 5.10.0'}
 
-  brace-expansion@1.1.21:
-    resolution: {integrity: sha512-9zeA+KLZNNzglF2TPKRQEDyx6Yby7daAkuy8MiPzpXPsYDWi/DRM8jmwUDxokQjYqBpv5DgPiwD4h4ZZSy1Ujw==}
+  brace-expansion@1.1.22:
+    resolution: {integrity: sha512-CKLDTuSsN0+r1ThM0WkzzBI7dnPI6xEGfa/JnVYIK9JNBA1N1NyPwXVHor//NKD/y3sDxp764sZdLhFK7pH8XQ==}
 
-  brace-expansion@2.1.7:
-    resolution: {integrity: sha512-uZbew1NqdmPDTMJ8ah1y+b+9QEJrfkXFk3RcTQw3X0jW/xRUvFKsg1CfQdSYGdTbXZWExtU3J3ccxtnfw1Fi0g==}
+  brace-expansion@2.1.8:
+    resolution: {integrity: sha512-BnlDzDYQoplTsZSvPi86CNzmbcb07X8ufR8fk1zivaiEJlXJkiq1MQyDCVmlWcsWbj6aWXqHnrwwevbrm/Saig==}
 
   brace-expansion@5.0.12:
     resolution: {integrity: sha512-YovQ3rzhaLMIrDjNDMkNS01tea93qhEhG5xy8f6+R0l+dw3Ki+5sCoIoI942iuLZTHWogWktgwVDhU09iNEimQ==}
@@ -4394,12 +4394,12 @@ packages:
   undici-types@8.3.0:
     resolution: {integrity: sha512-j375ScV60dom+YkPFIfTLcOiPxkN/buHz5GobjLhixFuANaNs3C9l4GmrWqejgXWJ7BbJcFYpTEUkS1Ge8bpZQ==}
 
-  undici@6.29.1:
-    resolution: {integrity: sha512-EvRlUt/QqAEvXdQeRMYUfwOQsfzpDztykrG2owGEE/rBOBoYv9uF39ZzsNDh4lTFHhTr2XOZjKkYgueD12ZmGA==}
+  undici@6.29.2:
+    resolution: {integrity: sha512-C+UmjyhIX6k9Mtr3VtxoPU6FmxV44MSEX/y/TSJG67OkAAYdrCUyBf9V9WGGejinKm/x3vj9CYCTmF5NV0cq2w==}
     engines: {node: '>=18.17'}
 
-  undici@7.30.1:
-    resolution: {integrity: sha512-03KrMbjIFDWQR5RNPrSw3bd1r12JpyFQl9/yxjUbJtqkjmllqC5lFjZh6ujeuJCKr8EOQvRW872Oy/az+nLYxg==}
+  undici@7.30.5:
+    resolution: {integrity: sha512-i3Q7zyqV+qOwVSWUtILr0mXTQt0oUevFobbyCKiQ2MZKgYufbel4+RtdTcfvFt89g0kIaLkTzuYsNZNrUNnwHA==}
     engines: {node: '>=20.18.1'}
 
   undici@8.12.2:
@@ -4954,7 +4954,7 @@ snapshots:
       semver: 7.8.6
       sumchecker: 3.0.1(supports-color@7.2.0)
     optionalDependencies:
-      undici: 7.30.1
+      undici: 7.30.5
     transitivePeerDependencies:
       - supports-color
 
@@ -6236,12 +6236,12 @@ snapshots:
     dependencies:
       big-integer: 1.6.52
 
-  brace-expansion@1.1.21:
+  brace-expansion@1.1.22:
     dependencies:
       balanced-match: 1.0.2
       concat-map: 0.0.1
 
-  brace-expansion@2.1.7:
+  brace-expansion@2.1.8:
     dependencies:
       balanced-match: 1.0.2
 
@@ -8045,15 +8045,15 @@ snapshots:
 
   minimatch@3.1.5:
     dependencies:
-      brace-expansion: 1.1.21
+      brace-expansion: 1.1.22
 
   minimatch@5.1.9:
     dependencies:
-      brace-expansion: 2.1.7
+      brace-expansion: 2.1.8
 
   minimatch@9.0.9:
     dependencies:
-      brace-expansion: 2.1.7
+      brace-expansion: 2.1.8
 
   minimist@1.2.8: {}
 
@@ -8126,7 +8126,7 @@ snapshots:
       semver: 7.8.6
       tar: 7.5.24
       tinyglobby: 0.2.17
-      undici: 6.29.1
+      undici: 6.29.2
       which: 6.0.1
 
   node-gyp@13.2.0:
@@ -8608,7 +8608,7 @@ snapshots:
       gopd: 1.2.0
       has-property-descriptors: 1.0.2
 
-  shaka-player@5.3.8(patch_hash=98b43c911093fa1d57933212a62c8dd8e1a264511569a31878adc5a80af024cd): {}
+  shaka-player@5.3.8(patch_hash=43e77c1e4f02e4761cb7fe561e6f7a964cdcc61fd57c2213ef220d991e2f5a23): {}
 
   shebang-command@2.0.0:
     dependencies:
@@ -8910,9 +8910,9 @@ snapshots:
 
   undici-types@8.3.0: {}
 
-  undici@6.29.1: {}
+  undici@6.29.2: {}
 
-  undici@7.30.1:
+  undici@7.30.5:
     optional: true
 
   undici@8.12.2: {}

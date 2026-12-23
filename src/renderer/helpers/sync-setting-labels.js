@@ -312,6 +312,7 @@ export const SYNC_SETTING_LABELS = {
   hiddenPlayerMenuControls: 'Settings.Control Bar.Hidden',
   openProfileListFirst: 'Settings.General Settings.Open Profile List First.Label',
   vimNavigation: 'Settings.General Settings.Vim Navigation.Label',
+  vimNavigationScrollStep: 'Settings.General Settings.Vim Navigation.Scroll Step',
   quickSettings: 'Settings.Quick Settings.Quick Settings',
   recommendationExploration: 'Home Page.Discovery',
   hideSavedRecommendations: 'Home Page.Hide saved videos',
@@ -354,6 +355,7 @@ export const SYNC_SETTING_LABELS = {
   seekIntervalMultiplyByPlaybackRate: 'Settings.Player Settings.Multiply Seek Interval by Playback Rate',
   segmentPrefetchLimit: 'Settings.Player Settings.Parallel Segment Loading',
   shortenViewCounts: 'Settings.Distraction Free Settings.Shorten View Counts',
+  showExactPublishDates: 'Settings.General Settings.Exact Publish Dates.Label',
   showWatchDates: 'Settings.Distraction Free Settings.Show Watch Dates',
   showAddedChannelsHidden: [
     'Settings.Distraction Free Settings.Hide Channels',

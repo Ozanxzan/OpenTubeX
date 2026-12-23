@@ -98,7 +98,6 @@ function markPinnedLayout(layout, player, pinned) {
  *
  * @param {{
  *   container: import('vue').Ref<HTMLDivElement | null>,
- *   mobileMiniBarOverlay: import('vue').Ref<HTMLDivElement | null>,
  *   fullWindowEnabled: import('vue').Ref<boolean>,
  *   isFullscreenOrFullWindow: () => boolean,
  *   inlineSixteenByNine: import('vue').ComputedRef<boolean>,
@@ -113,7 +112,7 @@ function markPinnedLayout(layout, player, pinned) {
  *   video: import('vue').Ref<HTMLVideoElement | null>
  * }} options
  */
-export function useScrollMiniPlayer({ container, mobileMiniBarOverlay, fullWindowEnabled, isFullscreenOrFullWindow, inlineSixteenByNine, getUi, getSeekRange, isActiveTab, isPlayerSuspended = null, miniPlayerStartPending = null, pictureInPictureActive, props, tabId = null, video }) {
+export function useScrollMiniPlayer({ container, fullWindowEnabled, isFullscreenOrFullWindow, inlineSixteenByNine, getUi, getSeekRange, isActiveTab, isPlayerSuspended = null, miniPlayerStartPending = null, pictureInPictureActive, props, tabId = null, video }) {
   const watchNavigation = inject(watchNavigationKey, null)
   const playerSuspended = computed(() => isPlayerSuspended?.value === true)
   const scrollMiniVideoAspectRatio = ref(DEFAULT_ASPECT_RATIO)
@@ -143,6 +142,8 @@ export function useScrollMiniPlayer({ container, mobileMiniBarOverlay, fullWindo
   const scrollMiniResizeCorner = ref('bottom-right')
   const scrollMiniAnchor = ref(null)
   const scrollMiniPlaceholder = ref(null)
+  /** @type {import('vue').Ref<HTMLDivElement | null>} */
+  const mobileMiniBarOverlay = ref(null)
   const scrollMiniVolumeTrack = ref(null)
   const scrollMiniPlayerDismissed = ref(false)
   const scrollMiniPlayerStashedSide = ref(null)
@@ -2054,11 +2055,14 @@ export function useScrollMiniPlayer({ container, mobileMiniBarOverlay, fullWindo
 
   // The pinned player covers the top of the page, so the page scrollbar starts below it.
   let pinnedAreaObservers = []
+  /** @type {(() => void) | null} */
+  let updatePinnedArea = null
   /** @type {Element | null} */
   let pinnedLayout = null
   function releasePinnedArea() {
     for (const observer of pinnedAreaObservers) observer.disconnect()
     pinnedAreaObservers = []
+    updatePinnedArea = null
     if (pinnedLayout) markPinnedLayout(pinnedLayout, container, false)
     pinnedLayout = null
     if (pageScrollbarStartOwner !== container) return
@@ -2094,6 +2098,7 @@ export function useScrollMiniPlayer({ container, mobileMiniBarOverlay, fullWindo
     const layoutObserver = new MutationObserver(update)
     if (pinnedLayout) layoutObserver.observe(pinnedLayout, { attributes: true, attributeFilter: ['class'] })
     pinnedAreaObservers = [resizeObserver, layoutObserver]
+    updatePinnedArea = update
   }, { flush: 'post' })
   onBeforeUnmount(releasePinnedArea)
   watch(() => watchNavigation?.detached.value, detached => {
@@ -2120,8 +2125,14 @@ export function useScrollMiniPlayer({ container, mobileMiniBarOverlay, fullWindo
   // Turning the floating navigation bar on or off moves the bar too, and the
   // TV screen margin changes the insets the player keeps clear of.
   watch(
-    () => [store.getters.getTabBarPosition, store.getters.getVerticalTabBarWidth, store.getters.getFloatingNavigationBar, store.getters.getTvScreenMargin],
-    () => { nextTick(resnapScrollMiniPlayerToEdge) }
+    () => [store.getters.getShownTabBarPosition, store.getters.getVerticalTabBarWidth, store.getters.getFloatingNavigationBar, store.getters.getTvScreenMargin],
+    () => {
+      nextTick(() => {
+        resnapScrollMiniPlayerToEdge()
+        // The pinned player moves with the tab bar without changing its size
+        updatePinnedArea?.()
+      })
+    }
   )
 
   // The bar is as wide as the floating navigation pill, which changes width
@@ -2163,6 +2174,7 @@ export function useScrollMiniPlayer({ container, mobileMiniBarOverlay, fullWindo
     phoneMiniPlayerControls,
     mobileMiniBarSingleRow,
     mobileMiniBarCanDismiss,
+    mobileMiniBarOverlay,
     mobileMiniBarOverlayStyle,
     mobileMiniBarProgress,
     mobileMiniBarHasSeekRange,

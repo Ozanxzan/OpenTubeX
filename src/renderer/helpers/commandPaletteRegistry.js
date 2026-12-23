@@ -359,7 +359,7 @@ function addSettingsSearchCommands(commands, context) {
 
 function addTabCommands(commands, context) {
   const { t, groups, store, isElectron, isCapacitor, appShortcuts, createTab, closeTabs, reloadTabs } = context
-  if (isCapacitor && !store.getters.getTabsEnabled) return
+  if ((isElectron || isCapacitor) && !store.getters.getTabsEnabled) return
   const desktopReason = isElectron || isCapacitor ? '' : t('CommandPalette.Unavailable.Desktop')
   // Hardware keyboards use the same tab shortcuts in the mobile apps
   const shortcut = name => isElectron || isCapacitor ? appShortcuts[name] : ''
@@ -533,6 +533,7 @@ function getPaletteSettingsCategories(supportsDownloads, { isElectron, isCapacit
     supportsDownloads,
     supportsYouTubeAccount,
     showTwitchAccount: false,
+    showOdyseeAccount: false,
     supportsExternalSoftware: false,
     // Only names General's Tabs tab in its aliases
     supportsTabs: isElectron || isCapacitor,

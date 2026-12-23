@@ -634,6 +634,8 @@ Settings:
     Vim Navigation:
       Label: 'Vim-style navigation'
       Description: 'By default, J and K scroll, and F shows hints that open a link when you type them, like with Vimium. A focused player keeps its own shortcuts.'
+      Scroll Step: 'Vim-style scroll step'
+      Scroll Step Description: 'How far one press of J or K (the default keys) scrolls. With a larger step, holding the key also scrolls faster.'
     Open Profile List First:
       Label: Open the profile list first
       Description: Right-click or press and hold the profile icon to open quick settings.
@@ -664,6 +666,7 @@ Settings:
     Switch to New Tabs: "Switch to new tabs"
     Close Window With Last Tab: 'Close window when closing the last tab'
     Preferred Video Codec: Preferred video codec
+    Fallback Video Codec: Fallback video codec
     Always Use Backup Media Server: "Always use backup media server"
     Automatically switch stream extraction methods: "Automatically switch stream extraction methods"
     Enable Tabs: "Enable tabs"
@@ -830,6 +833,9 @@ Settings:
     Autoplay Comment Animations:
       Label: Autoplay GIFs in comments
       Tooltip: Play animated images in comments and replies without hovering over them. Reduced motion keeps them still.
+    Exact Publish Dates:
+      Label: Show exact publish dates
+      Description: Show dates instead of times like ‘2 weeks ago’. Lists where YouTube gives no exact date, such as search results, keep the relative time. In subscription feeds, the newest videos get dates on the next refresh.
     Haptic Feedback: Haptic feedback
     Ignore System Haptics Setting: Ignore system haptics setting
     Share Menu Playlist: Playlist for shared videos
@@ -2077,6 +2083,21 @@ Settings:
     Earn Channel Points: "Earn channel points and watch streaks"
     Synced: Synced with Twitch
     Sync Failed: "Could not sync with Twitch: {error}"
+  Odysee Account Settings:
+    Odysee Account Settings: "Odysee account"
+    Sync Description: "Channels you follow or unfollow on Odysee change in OpenTubeX too. What you follow here does not change your Odysee account."
+    Unofficial App Warning: "OpenTubeX is not an official Odysee app. Odysee has no limited sign-in for other apps, so this sign-in can access your whole account, including its wallet. OpenTubeX only uses your email address and the channels you follow."
+    Sign In Explanation: "OpenTubeX signs in like Odysee's TV app: you approve it on Odysee's website, and OpenTubeX never sees your password. The sign-in stays on this device and is not synced or backed up."
+    Sign In Instructions: "Open the sign-in page, sign in to Odysee with your password, and approve the code below. If your account has no password yet, set one in your Odysee settings first."
+    Sign In: "Sign in"
+    Sign Out: "Sign out"
+    Signed In As: "Signed in to Odysee as {name}"
+    Signed Out: "Signed out of Odysee"
+    Revoke Failed: "Signed out of Odysee, but Odysee did not confirm that the sign-in ended. It ends on its own after 30 days."
+    Signed out by Odysee: "Odysee ended the sign-in. Sign in again in Settings to keep using your account."
+    Synced: "Synced with Odysee"
+    Sync Failed: "Could not sync with Odysee: {error}"
+    Follows Synced: "Followed channels synced from Odysee: {added} added, {removed} removed"
   Search Keywords:
     SponsorBlock Settings:
       Segment Categories: "auto skip, skip segments, segment colours, intros, outros"
@@ -2915,9 +2936,12 @@ Tooltips:
       VP9: a balance of efficiency and compatibility, usually available up to the highest resolution.
       H.264: the easiest to decode on almost any device, but it uses more data and usually stops at 1080p.
       Changes apply to the next video. If the preferred codec is unavailable, another one is used.
+    Fallback Video Codec: |
+      Used when a video isn't available in the preferred codec, and for higher resolutions than the preferred codec offers if your device can decode them in hardware.
+      Auto only replaces a missing preferred codec, and chooses one that your device can decode in hardware if possible.
     Always Use Backup Media Server: "Streams videos from the backup server YouTube names instead of the assigned one, for example when your internet provider's cache is often slow. Otherwise OpenTubeX switches only when the assigned server doesn't respond."
     Automatically switch stream extraction methods: "Try yt-dlp if built-in playback fails, or built-in playback if yt-dlp fails."
-    Enable Tabs: "Keeps the current page open. Other tabs are kept until the app restarts; enable tabs again to restore them."
+    Enable Tabs: "Keeps the current page open. Other tabs are kept, even after the app restarts; enable tabs again to restore them."
     Data Saver Thumbnails: "Use lower-resolution thumbnails to reduce data usage."
     Use AI Translation Completions: Fill gaps in human translations with AI-generated text. Human translations always take priority.
     Stream Extraction Method: |

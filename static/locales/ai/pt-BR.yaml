@@ -592,6 +592,8 @@ Settings:
     Vim Navigation:
       Label: 'Navegação no estilo Vim'
       Description: 'Por padrão, J e K rolam a página e F mostra dicas que abrem um link quando você as digita, como no Vimium. Um player em foco mantém seus próprios atalhos.'
+      Scroll Step: 'Passo de rolagem no estilo Vim'
+      Scroll Step Description: 'Quanto a página rola a cada vez que você pressiona J ou K (as teclas padrão). Com um passo maior, manter a tecla pressionada também rola mais rápido.'
     Open Profile List First:
       Label: Abrir primeiro a lista de perfis
       Description: Clique com o botão direito no ícone do perfil ou mantenha-o pressionado para abrir as configurações rápidas.
@@ -622,6 +624,7 @@ Settings:
     Switch to New Tabs: "Alternar para as novas guias"
     Close Window With Last Tab: 'Fechar a janela ao fechar a última aba'
     Preferred Video Codec: Codec de vídeo preferido
+    Fallback Video Codec: Codec de vídeo alternativo
     Always Use Backup Media Server: "Sempre usar o servidor de mídia reserva"
     Automatically switch stream extraction methods: "Alternar automaticamente os métodos de extração de streams"
     Enable Tabs: "Ativar abas"
@@ -804,6 +807,9 @@ Settings:
     Autoplay Comment Animations:
       Label: Reproduzir automaticamente GIFs nos comentários
       Tooltip: Reproduz as imagens animadas dos comentários e das respostas sem precisar passar o cursor sobre elas. Com Movimento reduzido elas ficam paradas.
+    Exact Publish Dates:
+      Label: Mostrar datas de publicação exatas
+      Description: Mostra datas em vez de tempos como “há 2 semanas”. As listas em que o YouTube não fornece uma data exata, como os resultados da pesquisa, mantêm o tempo relativo. Nos feeds de inscrições, os vídeos mais recentes recebem as datas na próxima atualização.
     Haptic Feedback: Feedback háptico
     Ignore System Haptics Setting: Ignorar a configuração háptica do sistema
     Share Menu Playlist: Playlist para vídeos compartilhados
@@ -2094,6 +2100,21 @@ Settings:
     Earn Channel Points: "Ganhar pontos do canal e sequências de visualização"
     Synced: Sincronizado com a Twitch
     Sync Failed: "Não foi possível sincronizar com a Twitch: {error}"
+  Odysee Account Settings:
+    Odysee Account Settings: "Conta da Odysee"
+    Sync Description: "Os canais que você segue ou deixa de seguir na Odysee também mudam no OpenTubeX. O que você segue aqui não altera sua conta da Odysee."
+    Unofficial App Warning: "O OpenTubeX não é um app oficial da Odysee. A Odysee não oferece um login limitado para outros apps, então este login pode acessar toda a sua conta, incluindo a carteira. O OpenTubeX usa apenas seu endereço de e-mail e os canais que você segue."
+    Sign In Explanation: "O OpenTubeX faz login como o app de TV da Odysee: você aprova o acesso no site da Odysee, e o OpenTubeX nunca vê sua senha. O login fica neste dispositivo e não é sincronizado nem incluído em backups."
+    Sign In Instructions: "Abra a página de login, entre na Odysee com sua senha e aprove o código abaixo. Se sua conta ainda não tem senha, defina uma primeiro nas configurações da Odysee."
+    Sign In: "Entrar"
+    Sign Out: "Sair"
+    Signed In As: "Conectado à Odysee como {name}"
+    Signed Out: "Desconectado da Odysee"
+    Revoke Failed: "Você saiu da Odysee, mas a Odysee não confirmou que o login foi encerrado. Ele termina sozinho após 30 dias."
+    Signed out by Odysee: "A Odysee encerrou o login. Entre novamente nas Configurações para continuar usando sua conta."
+    Synced: "Sincronizado com a Odysee"
+    Sync Failed: "Não foi possível sincronizar com a Odysee: {error}"
+    Follows Synced: "Canais seguidos sincronizados da Odysee: {added} adicionados, {removed} removidos"
   Advanced Options: "Opções avançadas"
   Related Settings: "Configurações relacionadas"
   Turn Off Elsewhere: "Desative “{setting}” em {location} para alterar isto."
@@ -2987,9 +3008,12 @@ Tooltips:
       VP9: um equilíbrio entre eficiência e compatibilidade, geralmente disponível até a resolução mais alta.
       H.264: o mais fácil de decodificar em quase qualquer dispositivo, mas usa mais dados e geralmente vai só até 1080p.
       As alterações valem a partir do próximo vídeo. Se o codec preferido não estiver disponível, outro será usado.
+    Fallback Video Codec: |
+      Usado quando um vídeo não está disponível no codec preferido e para resoluções maiores do que as oferecidas pelo codec preferido, se seu dispositivo conseguir decodificá-las por hardware.
+      O modo automático só substitui um codec preferido ausente e, se possível, escolhe um que seu dispositivo consiga decodificar por hardware.
     Always Use Backup Media Server: "Reproduz os vídeos pelo servidor reserva indicado pelo YouTube em vez do atribuído, por exemplo quando o cache do seu provedor de internet costuma ficar lento. Caso contrário, o OpenTubeX só troca quando o servidor atribuído não responde."
     Automatically switch stream extraction methods: "Tentar yt-dlp se a reprodução integrada falhar, ou a reprodução integrada se yt-dlp falhar."
-    Enable Tabs: "Mantém a página atual aberta. As outras abas são mantidas até reiniciar o aplicativo; ative as abas novamente para restaurá-las."
+    Enable Tabs: "Mantém a página atual aberta. As outras abas são mantidas mesmo após reiniciar o aplicativo; ative as abas novamente para restaurá-las."
     Data Saver Thumbnails: "Use miniaturas de menor resolução para reduzir o consumo de dados."
     Use AI Translation Completions: Preenche as lacunas das traduções humanas com texto gerado por IA. As traduções humanas têm sempre prioridade.
     Stream Extraction Method: |

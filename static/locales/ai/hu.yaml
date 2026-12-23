@@ -639,6 +639,8 @@ Settings:
     Vim Navigation:
       Label: 'Vim-stílusú navigáció'
       Description: 'Alapértelmezés szerint a J és a K görget, az F pedig címkéket jelenít meg, amelyek begépelésével megnyithat egy hivatkozást, ahogy a Vimiumban. A fókuszban lévő lejátszó megtartja a saját billentyűparancsait.'
+      Scroll Step: 'Vim-stílusú görgetési lépés'
+      Scroll Step Description: 'Milyen messzire görget a J vagy a K (az alapértelmezett billentyűk) egyszeri lenyomása. Nagyobb lépés esetén a billentyű nyomva tartása is gyorsabban görget.'
     Open Profile List First:
       Label: Először a profilok listája nyíljon meg
       Description: A gyorsbeállítások megnyitásához kattints jobb gombbal a profilikonra, vagy tartsd lenyomva.
@@ -669,6 +671,7 @@ Settings:
     Switch to New Tabs: "Váltás az új lapokra"
     Close Window With Last Tab: 'Ablak bezárása az utolsó lap bezárásakor'
     Preferred Video Codec: Előnyben részesített videokodek
+    Fallback Video Codec: Tartalék videokodek
     Always Use Backup Media Server: "Mindig a tartalék médiaszerver használata"
     Automatically switch stream extraction methods: "Adatfolyam-kinyerési módszerek automatikus váltása"
     Enable Tabs: "Lapok engedélyezése"
@@ -851,6 +854,9 @@ Settings:
     Autoplay Comment Animations:
       Label: GIF-ek automatikus lejátszása a hozzászólásokban
       Tooltip: Az animált képek lejátszása a hozzászólásokban és válaszokban anélkül, hogy föléjük kellene vinni az egeret. Csökkentett mozgásnál mozdulatlanok maradnak.
+    Exact Publish Dates:
+      Label: Pontos közzétételi dátumok megjelenítése
+      Description: Dátumok megjelenítése az olyan időpontok helyett, mint a „2 hete”. Azok a listák, amelyekhez a YouTube nem ad pontos dátumot, például a keresési találatok, megtartják a relatív időt. A feliratkozások hírfolyamaiban a legújabb videók a következő frissítéskor kapnak dátumot.
     Haptic Feedback: Haptikus visszajelzés
     Ignore System Haptics Setting: Rendszer haptikus beállításának figyelmen kívül hagyása
     Share Menu Playlist: Lejátszási lista a megosztott videókhoz
@@ -2141,6 +2147,21 @@ Settings:
     Earn Channel Points: "Csatornapontok és nézési sorozatok gyűjtése"
     Synced: Szinkronizálva a Twitch-csel
     Sync Failed: "Nem sikerült szinkronizálni a Twitch-csel: {error}"
+  Odysee Account Settings:
+    Odysee Account Settings: "Odysee-fiók"
+    Sync Description: "Az Odysee-n követett vagy már nem követett csatornák az OpenTubeX-ben is megváltoznak. Amit itt követ, az nem módosítja Odysee-fiókját."
+    Unofficial App Warning: "Az OpenTubeX nem hivatalos Odysee-alkalmazás. Az Odysee nem kínál korlátozott bejelentkezést más alkalmazásoknak, ezért ez a bejelentkezés a teljes fiókjához hozzáfér, beleértve a tárcáját is. Az OpenTubeX csak az e-mail-címét és a követett csatornáit használja."
+    Sign In Explanation: "Az OpenTubeX úgy jelentkezik be, mint az Odysee tévéalkalmazása: a bejelentkezést az Odysee webhelyén hagyja jóvá, és az OpenTubeX soha nem látja a jelszavát. A bejelentkezés ezen az eszközön marad, és nem kerül szinkronizálásra vagy biztonsági mentésre."
+    Sign In Instructions: "Nyissa meg a bejelentkezési oldalt, jelentkezzen be az Odysee-re a jelszavával, és hagyja jóvá az alábbi kódot. Ha a fiókjának még nincs jelszava, először állítson be egyet az Odysee beállításaiban."
+    Sign In: "Bejelentkezés"
+    Sign Out: "Kijelentkezés"
+    Signed In As: "Bejelentkezve az Odysee-re {name} néven"
+    Signed Out: "Kijelentkezve az Odysee-ről"
+    Revoke Failed: "Kijelentkezett az Odysee-ről, de az Odysee nem erősítette meg, hogy a bejelentkezés megszűnt. 30 nap után magától megszűnik."
+    Signed out by Odysee: "Az Odysee megszüntette a bejelentkezést. Jelentkezzen be újra a Beállításokban, hogy továbbra is használhassa fiókját."
+    Synced: "Szinkronizálva az Odysee-vel"
+    Sync Failed: "Nem sikerült szinkronizálni az Odysee-vel: {error}"
+    Follows Synced: "Követett csatornák szinkronizálva az Odysee-ről: {added} hozzáadva, {removed} eltávolítva"
   Advanced Options: "Speciális beállítások"
   Related Settings: "Kapcsolódó beállítások"
   Turn Off Elsewhere: "A módosításhoz kapcsolja ki a(z) „{setting}” beállítást itt: {location}."
@@ -3034,9 +3055,12 @@ Tooltips:
       VP9: egyensúly a hatékonyság és a kompatibilitás között, általában a legnagyobb felbontásig elérhető.
       H.264: szinte minden eszközön a legkönnyebben dekódolható, de több adatot használ, és általában 1080p-nél véget ér.
       A módosítások a következő videótól érvényesek. Ha az előnyben részesített kodek nem érhető el, egy másikat használ.
+    Fallback Video Codec: |
+      Akkor használatos, ha egy videó nem érhető el az előnyben részesített kodekkel, valamint az előnyben részesített kodek által kínáltnál nagyobb felbontásokhoz, ha az eszköz hardveresen tudja dekódolni őket.
+      Az automatikus mód csak a hiányzó előnyben részesített kodeket helyettesíti, és lehetőség szerint olyat választ, amelyet az eszköz hardveresen tud dekódolni.
     Always Use Backup Media Server: "A videókat a YouTube által megadott tartalék szerverről játssza le a kijelölt helyett, például ha az internetszolgáltató gyorsítótára gyakran lassú. Egyébként az OpenTubeX csak akkor vált, ha a kijelölt szerver nem válaszol."
     Automatically switch stream extraction methods: "A yt-dlp kipróbálása, ha a beépített lejátszás sikertelen, vagy a beépített lejátszás kipróbálása, ha a yt-dlp sikertelen."
-    Enable Tabs: "Nyitva tartja az aktuális oldalt. A többi lap az alkalmazás újraindításáig megmarad; visszaállításukhoz engedélyezd újra a lapokat."
+    Enable Tabs: "Nyitva tartja az aktuális oldalt. A többi lap az alkalmazás újraindítása után is megmarad; visszaállításukhoz engedélyezd újra a lapokat."
     Data Saver Thumbnails: "Alacsonyabb felbontású bélyegképek használata az adatforgalom csökkentéséhez."
     Use AI Translation Completions: Az emberi fordítások hiányzó részeinek kitöltése mesterséges intelligenciával létrehozott szöveggel. Az emberi fordítások mindig elsőbbséget élveznek.
     Stream Extraction Method: |

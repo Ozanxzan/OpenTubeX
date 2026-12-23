@@ -639,6 +639,8 @@ Settings:
     Vim Navigation:
       Label: 'Vim estiloko nabigazioa'
       Description: 'Modu lehenetsian, J eta K teklek korritzen dute, eta F-k etiketak erakusten ditu, idazten dituzunean esteka bat irekitzen dutenak, Vimium-en bezala. Fokuratutako erreproduzigailuak bere lasterbideak gordetzen ditu.'
+      Scroll Step: 'Vim estiloko korritze-urratsa'
+      Scroll Step Description: 'J edo K (tekla lehenetsiak) behin sakatzeak zenbat korritzen duen. Urrats handiagoarekin, tekla sakatuta edukitzeak ere azkarrago korritzen du.'
     Open Profile List First:
       Label: Ireki profilen zerrenda lehenik
       Description: Egin eskuineko klik profilaren ikonoan edo eduki sakatuta ezarpen azkarrak irekitzeko.
@@ -669,6 +671,7 @@ Settings:
     Switch to New Tabs: "Aldatu fitxa berrietara"
     Close Window With Last Tab: 'Itxi leihoa azken fitxa ixtean'
     Preferred Video Codec: Hobetsitako bideo-kodeka
+    Fallback Video Codec: Ordezko bideo-kodeka
     Always Use Backup Media Server: "Erabili beti babeskopia-multimedia zerbitzaria"
     Automatically switch stream extraction methods: "Aldatu automatikoki korronteak erauzteko metodoak"
     Enable Tabs: "Gaitu fitxak"
@@ -851,6 +854,9 @@ Settings:
     Autoplay Comment Animations:
       Label: Erreproduzitu iruzkinetako GIFak automatikoki
       Tooltip: Erreproduzitu iruzkinetako eta erantzunetako irudi animatuak gainetik pasatu beharrik gabe. Mugimendu murriztuarekin geldi geratzen dira.
+    Exact Publish Dates:
+      Label: Erakutsi argitaratze-data zehatzak
+      Description: Erakutsi datak “duela 2 aste” bezalako denboren ordez. YouTubek data zehatzik ematen ez duen zerrendek, hala nola bilaketa-emaitzek, denbora erlatiboa mantentzen dute. Harpidetzen jarioetan, bideo berrienek hurrengo eguneratzean jasoko dituzte datak.
     Haptic Feedback: Erantzun haptikoa
     Ignore System Haptics Setting: Ez ikusi egin sistemaren ezarpen haptikoari
     Share Menu Playlist: Partekatutako bideoetarako erreprodukzio-zerrenda
@@ -2142,6 +2148,21 @@ Settings:
     Earn Channel Points: "Irabazi kanaleko puntuak eta ikusteko boladak"
     Synced: Twitch-ekin sinkronizatuta
     Sync Failed: "Ezin izan da Twitch-ekin sinkronizatu: {error}"
+  Odysee Account Settings:
+    Odysee Account Settings: "Odysee kontua"
+    Sync Description: "Odysee-n jarraitzen dituzun edo jarraitzeari uzten diozun kanalak OpenTubeX-en ere aldatzen dira. Hemen jarraitzen duzunak ez du zure Odysee kontua aldatzen."
+    Unofficial App Warning: "OpenTubeX ez da Odysee-ren aplikazio ofiziala. Odysee-k ez du saio-hasiera mugaturik eskaintzen beste aplikazioentzat; beraz, honek zure kontu osora sar daiteke, zorroa barne. OpenTubeX-ek zure helbide elektronikoa eta jarraitzen dituzun kanalak baino ez ditu erabiltzen."
+    Sign In Explanation: "OpenTubeX-ek Odysee-ren telebista-aplikazioak bezala hasten du saioa: Odysee-ren webgunean onartzen duzu, eta OpenTubeX-ek ez du inoiz zure pasahitza ikusten. Saioa gailu honetan geratzen da, eta ez da sinkronizatzen ez babeskopietan gordetzen."
+    Sign In Instructions: "Ireki saioa hasteko orria, hasi saioa Odysee-n zure pasahitzarekin eta onartu beheko kodea. Zure kontuak oraindik pasahitzik ez badu, ezarri bat lehenik Odysee-ren ezarpenetan."
+    Sign In: "Hasi saioa"
+    Sign Out: "Amaitu saioa"
+    Signed In As: "Odysee-n saioa hasita {name} gisa"
+    Signed Out: "Odysee-ko saioa amaitu da"
+    Revoke Failed: "Odysee-ko saioa amaitu da, baina Odysee-k ez du berretsi saioa amaitu denik. 30 egunen ondoren berez amaituko da."
+    Signed out by Odysee: "Odysee-k saioa amaitu du. Hasi saioa berriro Ezarpenetan zure kontua erabiltzen jarraitzeko."
+    Synced: "Odysee-rekin sinkronizatuta"
+    Sync Failed: "Ezin izan da Odysee-rekin sinkronizatu: {error}"
+    Follows Synced: "Jarraitutako kanalak Odysee-tik sinkronizatuta: {added} gehituta, {removed} kenduta"
   Advanced Options: "Aukera aurreratuak"
   Related Settings: "Erlazionatutako ezarpenak"
   Turn Off Elsewhere: "Hau aldatzeko, desaktibatu «{setting}» {location} atalean."
@@ -3044,9 +3065,12 @@ Tooltips:
       VP9: eraginkortasunaren eta bateragarritasunaren arteko oreka, normalean bereizmen handieneraino erabilgarri.
       H.264: ia edozein gailutan deskodetzeko errazena, baina datu gehiago erabiltzen ditu eta normalean 1080p-n gelditzen da.
       Aldaketak hurrengo bideoan aplikatzen dira. Hobetsitako kodeka erabilgarri ez badago, beste bat erabiltzen da.
+    Fallback Video Codec: |
+      Bideo bat hobetsitako kodekean erabilgarri ez dagoenean erabiltzen da, baita hobetsitako kodekak eskaintzen dituenak baino bereizmen handiagoetarako ere, zure gailuak hardware bidez deskodetu baditzake.
+      Modu automatikoak falta den hobetsitako kodeka soilik ordezten du, eta ahal bada zure gailuak hardware bidez deskodetu dezakeen bat aukeratzen du.
     Always Use Backup Media Server: "YouTubek adierazten duen ordezko zerbitzaritik erreproduzitzen ditu bideoak esleitutakotik beharrean, adibidez zure Interneteko hornitzailearen cachea sarritan motela denean. Bestela, esleitutako zerbitzariak erantzuten ez duenean soilik aldatzen du OpenTubeXek."
     Automatically switch stream extraction methods: "Probatu yt-dlp erreprodukzio integratuak huts egiten badu, edo erreprodukzio integratua yt-dlp-k huts egiten badu."
-    Enable Tabs: "Uneko orria irekita mantentzen du. Beste fitxak aplikazioa berrabiarazi arte gordetzen dira; gaitu fitxak berriro berreskuratzeko."
+    Enable Tabs: "Uneko orria irekita mantentzen du. Beste fitxak aplikazioa berrabiarazi ondoren ere gordetzen dira; gaitu fitxak berriro berreskuratzeko."
     Data Saver Thumbnails: "Erabili bereizmen txikiagoko miniaturak datuen erabilera murrizteko."
     Use AI Translation Completions: Bete giza itzulpenetan falta diren zatiak adimen artifizialak sortutako testuarekin. Giza itzulpenek beti dute lehentasuna.
     Stream Extraction Method: |

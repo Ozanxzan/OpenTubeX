@@ -846,6 +846,8 @@ Settings:
     Vim Navigation:
       Label: 'Vim-styl navigasie'
       Description: 'By verstek rol J en K, en F wys wenke wat ''n skakel oopmaak wanneer jy dit tik, soos met Vimium. ''n Gefokusde speler behou sy eie kortpaaie.'
+      Scroll Step: 'Vim-styl rolstap'
+      Scroll Step Description: 'Hoe ver een druk op J of K (die verstektoetse) rol. Met ’n groter stap rol dit ook vinniger wanneer jy die toets inhou.'
     Open Profile List First:
       Label: Maak eers die profiellys oop
       Description: Regsklik op die profielikoon of hou dit ingedruk om die vinnige instellings oop te maak.
@@ -874,6 +876,7 @@ Settings:
       Title Lines: "Titelreëls"
       Unlimited: "Onbeperk"
     Preferred Video Codec: Voorkeur-videokodek
+    Fallback Video Codec: Terugval-videokodek
     Enable Tabs: Aktiveer oortjies
     Thumbnail Swipe Gestures:
       Left: Swiep links op duimnaels
@@ -1060,6 +1063,9 @@ Settings:
     Autoplay Comment Animations:
       Label: Speel GIF's in kommentaar outomaties
       Tooltip: Speel geanimeerde prente in kommentaar en antwoorde sonder om daaroor te beweeg. Verminderde beweging hou hulle stil.
+    Exact Publish Dates:
+      Label: Wys presiese publikasiedatums
+      Description: Wys datums in plaas van tye soos “2 weke gelede”. Lyste waarvoor YouTube geen presiese datum gee nie, soos soekresultate, behou die relatiewe tyd. In intekeningvoere kry die nuutste video’s datums by die volgende verversing.
     Haptic Feedback: Haptiese terugvoer
     Ignore System Haptics Setting: Ignoreer stelsel se haptiese instelling
     Share Menu Playlist: Afspeellys vir gedeelde video’s
@@ -2407,6 +2413,21 @@ Settings:
     Earn Channel Points: "Verdien kanaalpunte en kykreekse"
     Synced: Met Twitch gesinkroniseer
     Sync Failed: "Kon nie met Twitch sinkroniseer nie: {error}"
+  Odysee Account Settings:
+    Odysee Account Settings: "Odysee-rekening"
+    Sync Description: "Kanale wat u op Odysee volg of ontvolg, verander ook in OpenTubeX. Wat u hier volg, verander nie u Odysee-rekening nie."
+    Unofficial App Warning: "OpenTubeX is nie ’n amptelike Odysee-toep nie. Odysee bied geen beperkte aanmelding vir ander toeps nie, en dus het hierdie aanmelding toegang tot u hele rekening, insluitend die beursie. OpenTubeX gebruik slegs u e-posadres en die kanale wat u volg."
+    Sign In Explanation: "OpenTubeX meld aan soos Odysee se TV-toepassing: u keur dit op Odysee se webwerf goed, en OpenTubeX sien nooit u wagwoord nie. Die aanmelding bly op hierdie toestel en word nie gesinkroniseer of gerugsteun nie."
+    Sign In Instructions: "Maak die aanmeldbladsy oop, meld met u wagwoord by Odysee aan en keur die kode hieronder goed. As u rekening nog nie ’n wagwoord het nie, stel eers een in u Odysee-instellings."
+    Sign In: "Meld aan"
+    Sign Out: "Meld af"
+    Signed In As: "By Odysee aangemeld as {name}"
+    Signed Out: "Van Odysee afgemeld"
+    Revoke Failed: "Van Odysee afgemeld, maar Odysee het nie bevestig dat die aanmelding beëindig is nie. Dit eindig ná 30 dae vanself."
+    Signed out by Odysee: "Odysee het die aanmelding beëindig. Meld weer in Instellings aan om u rekening verder te gebruik."
+    Synced: "Met Odysee gesinkroniseer"
+    Sync Failed: "Kon nie met Odysee sinkroniseer nie: {error}"
+    Follows Synced: "Gevolgde kanale vanaf Odysee gesinkroniseer: {added} bygevoeg, {removed} verwyder"
   Advanced Options: "Gevorderde opsies"
   Related Settings: "Verwante instellings"
   Turn Off Elsewhere: "Skakel “{setting}” in {location} af om dit te verander."
@@ -3336,9 +3357,12 @@ Tooltips:
       VP9: ’n balans tussen doeltreffendheid en versoenbaarheid, gewoonlik beskikbaar tot by die hoogste resolusie.
       H.264: die maklikste om op byna enige toestel te dekodeer, maar dit gebruik meer data en stop gewoonlik by 1080p.
       Veranderinge geld vir die volgende video. As die voorkeurkodek nie beskikbaar is nie, word ’n ander een gebruik.
+    Fallback Video Codec: |
+      Word gebruik wanneer ’n video nie in die voorkeurkodek beskikbaar is nie, en vir hoër resolusies as wat die voorkeurkodek bied, mits u toestel dit in hardeware kan dekodeer.
+      Outomaties vervang slegs ’n ontbrekende voorkeurkodek, en kies waar moontlik een wat u toestel in hardeware kan dekodeer.
     Yattee Server: Die yattee-server-instansie waarvandaan OpenTubeX video’s, kanale, afspeellyste en soekresultate laai. Die gebruikersnaam en wagwoord word slegs op hierdie toestel gestoor.
     Proxy Videos Through Yattee Server: Stuur video- en oudiostrome deur die bediener. Laat dit aan tensy die bediener u internetverbinding deel, want YouTube bedien strome slegs aan die adres wat hulle versoek het. Duimnaels laai altyd direk van YouTube.
-    Enable Tabs: Hou die huidige blad oop. Ander oortjies word behou totdat die toep herbegin; aktiveer oortjies weer om hulle te herstel.
+    Enable Tabs: Hou die huidige blad oop. Ander oortjies word behou, selfs nadat die toep herbegin; aktiveer oortjies weer om hulle te herstel.
     Data Saver Thumbnails: Gebruik duimnaels met laer resolusie om datagebruik te verminder.
     Use AI Translation Completions: Vul gapings in menslike vertalings met KI-gegenereerde teks aan. Menslike vertalings kry altyd voorrang.
     Automatically switch stream extraction methods: Probeer yt-dlp as ingeboude afspeel misluk, of ingeboude afspeel as yt-dlp misluk.

@@ -651,7 +651,7 @@ test.describe('manual comment loading', () => {
     await ownerReplyThreadElement.dispose()
   })
 
-  test('activates the view, hide, and load more buttons with the keyboard without toggling playback', async ({ app, page }) => {
+  test('activates the view and load more buttons with the keyboard without toggling playback', async ({ app, page }) => {
     await mockPlayableWatchPage(app, page)
     await openMockedVideo(page)
     const video = await waitForPlayback(page)
@@ -663,10 +663,6 @@ test.describe('manual comment loading', () => {
     )
     await viewComments.press('Space')
     const firstPage = await (await firstPageResponse).json()
-    await expect(page.locator('.commentsTitle')).toBeVisible()
-    await page.locator('.commentTitleAction').press('Space')
-    await expect(comments).toHaveCount(0)
-    await viewComments.press('Enter')
     await expect(comments.first()).toBeVisible()
 
     const secondPageComment = firstPage.onResponseReceivedEndpoints[1].reloadContinuationItemsCommand.continuationItems
@@ -1063,21 +1059,24 @@ test.describe('manual comment loading', () => {
     await mockPlayableWatchPage(app, page)
     await openMockedVideo(page)
     await useChannel(null)
+    // Exact counts, as rounded ones stay rounded with a like.
+    await page.evaluate(() => window.$store.dispatch('updateShortenViewCounts', false))
     await loadComments()
 
     const requests = []
     const { promise: firstRatingHeld, resolve: releaseFirstRating } = Promise.withResolvers()
     await page.route(/\/youtubei\/v1\/comment\/perform_comment_action/, async (route, request) => {
       requests.push({ pageId: request.headers()['x-goog-pageid'] ?? null, action: JSON.parse(request.postData()).actions[0] })
-      const first = requests.length === 1
-      if (first) await firstRatingHeld
-      // The own channel's like goes through and the brand channel's fails.
-      const status = first ? 'STATUS_SUCCEEDED' : 'STATUS_FAILED'
+      const count = requests.length
+      if (count === 1) await firstRatingHeld
+      // The own channel's like goes through and the brand channel's first one fails.
+      const status = count === 2 ? 'STATUS_FAILED' : 'STATUS_SUCCEEDED'
       return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ actionResults: [{ status }] }) })
     })
 
     const like = page.locator('.commentAccountAction[aria-pressed]').first()
-    const likes = await like.textContent()
+    const likeCount = async () => Number((await like.textContent()).replace(/\D/g, ''))
+    const loaded = await likeCount()
     await like.click()
     await expect.poll(() => requests.length).toBe(1)
     // Switching while the like goes out keeps it the own channel's.
@@ -1092,7 +1091,7 @@ test.describe('manual comment loading', () => {
 
     await useChannel(null)
     await expect(like).toHaveAttribute('aria-pressed', 'true')
-    await expect(like).not.toHaveText(likes)
+    await expect.poll(likeCount).toBe(loaded + 1)
 
     // The like is saved once YouTube confirms it.
     const savedRatings = () => readDatastore(app.userDataDir, 'account-ratings').split('\n').filter(Boolean).map(line => JSON.parse(line))
@@ -1104,11 +1103,20 @@ test.describe('manual comment loading', () => {
     await openMockedVideo(page)
     await loadComments()
     await expect(like).toHaveAttribute('aria-pressed', 'true')
-    await expect(like).not.toHaveText(likes)
+    await expect.poll(likeCount).toBe(loaded + 1)
+    // The count keeps the likes of the other channels.
     await useChannel('brand-page')
     await expect(like).toHaveAttribute('aria-pressed', 'false')
-    await expect(like).toHaveText(likes)
+    await expect.poll(likeCount).toBe(loaded + 1)
     expect(requests).toHaveLength(2)
+    await like.click()
+    await expect(like).toHaveAttribute('aria-pressed', 'true')
+    await expect.poll(likeCount).toBe(loaded + 2)
+    await expect.poll(savedRatings).toHaveLength(2)
+    await useChannel(null)
+    await expect(like).toHaveAttribute('aria-pressed', 'true')
+    await expect.poll(likeCount).toBe(loaded + 2)
+    expect(requests.map(entry => entry.pageId)).toEqual([null, 'brand-page', 'brand-page'])
 
     // Signing out deletes them.
     await page.route(/\/o\/oauth2\/revoke/, route => route.fulfill({ status: 200, body: '' }))

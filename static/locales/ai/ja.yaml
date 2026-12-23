@@ -639,6 +639,8 @@ Settings:
     Vim Navigation:
       Label: 'Vim 風のナビゲーション'
       Description: 'デフォルトでは、J と K でスクロールし、F で表示されるヒントを入力するとリンクが開きます（Vimium と同様）。フォーカスされたプレーヤーでは、プレーヤー自身のショートカットが優先されます。'
+      Scroll Step: 'Vim 風のスクロール量'
+      Scroll Step Description: 'J または K（デフォルトのキー）を 1 回押したときのスクロール量です。値を大きくすると、キーを押し続けたときのスクロールも速くなります。'
     Open Profile List First:
       Label: 先にプロフィール一覧を開く
       Description: プロフィールアイコンを右クリックまたは長押しすると、クイック設定が開きます。
@@ -669,6 +671,7 @@ Settings:
     Switch to New Tabs: "新しいタブに切り替える"
     Close Window With Last Tab: '最後のタブを閉じたときにウィンドウを閉じる'
     Preferred Video Codec: 優先する動画コーデック
+    Fallback Video Codec: 代替動画コーデック
     Always Use Backup Media Server: "常にバックアップのメディアサーバーを使用"
     Automatically switch stream extraction methods: "ストリーム抽出方式を自動的に切り替える"
     Enable Tabs: "タブを有効にする"
@@ -851,6 +854,9 @@ Settings:
     Autoplay Comment Animations:
       Label: コメントのGIFを自動再生
       Tooltip: コメントや返信のアニメーション画像を、カーソルを合わせなくても再生します。「視覚効果を減らす」がオンの場合は静止したままです。
+    Exact Publish Dates:
+      Label: 正確な公開日を表示
+      Description: 「2 週間前」のような表示の代わりに日付を表示します。検索結果など、YouTube が正確な日付を提供しないリストでは相対的な時間のままです。登録チャンネルのフィードでは、次回の更新時に最新の動画に日付が反映されます。
     Haptic Feedback: 触覚フィードバック
     Ignore System Haptics Setting: システムの触覚フィードバック設定を無視
     Share Menu Playlist: 共有された動画の保存先再生リスト
@@ -2141,6 +2147,21 @@ Settings:
     Earn Channel Points: "チャンネルポイントと視聴ストリークを獲得する"
     Synced: Twitch と同期しました
     Sync Failed: "Twitch と同期できませんでした: {error}"
+  Odysee Account Settings:
+    Odysee Account Settings: "Odysee アカウント"
+    Sync Description: "Odysee でフォローまたはフォロー解除したチャンネルは、OpenTubeX にも反映されます。ここでのフォローによって Odysee アカウントが変わることはありません。"
+    Unofficial App Warning: "OpenTubeX は Odysee の公式アプリではありません。Odysee には他のアプリ向けの制限付きログインがないため、このログインではウォレットを含むアカウント全体にアクセスできます。OpenTubeX が使用するのは、メールアドレスとフォロー中のチャンネルだけです。"
+    Sign In Explanation: "OpenTubeX は Odysee のテレビアプリと同じ方法でログインします。Odysee のウェブサイトで承認するため、OpenTubeX がパスワードを見ることはありません。ログイン情報はこのデバイスにのみ保存され、同期やバックアップの対象にはなりません。"
+    Sign In Instructions: "ログインページを開き、パスワードで Odysee にログインして、以下のコードを承認してください。アカウントにまだパスワードがない場合は、先に Odysee の設定でパスワードを設定してください。"
+    Sign In: "ログイン"
+    Sign Out: "ログアウト"
+    Signed In As: "{name} として Odysee にログインしました"
+    Signed Out: "Odysee からログアウトしました"
+    Revoke Failed: "Odysee からログアウトしましたが、Odysee はログインの終了を確認しませんでした。ログインは 30 日後に自動的に終了します。"
+    Signed out by Odysee: "Odysee によってログインが終了されました。アカウントを引き続き使用するには、設定から再度ログインしてください。"
+    Synced: "Odysee と同期しました"
+    Sync Failed: "Odysee と同期できませんでした: {error}"
+    Follows Synced: "Odysee からフォロー中のチャンネルを同期しました: {added} 件追加、{removed} 件削除"
   Advanced Options: "詳細オプション"
   Related Settings: "関連する設定"
   Turn Off Elsewhere: "変更するには、{location}の「{setting}」をオフにしてください。"
@@ -3033,9 +3054,12 @@ Tooltips:
       VP9：効率と互換性のバランスが良く、通常は最高解像度まで利用できます。
       H.264：ほぼすべてのデバイスで最も軽くデコードできますが、データ量が多く、通常は1080pまでです。
       変更は次の動画に適用されます。優先コーデックが利用できない場合は、別のコーデックを使用します。
+    Fallback Video Codec: |
+      動画が優先コーデックで利用できない場合に使用します。また、デバイスがハードウェアでデコードできれば、優先コーデックにない高い解像度にも使用します。
+      自動では、優先コーデックがない場合にのみ、可能であればデバイスがハードウェアでデコードできるコーデックで代替します。
     Always Use Backup Media Server: "割り当てられたサーバーの代わりに、YouTube が指定するバックアップサーバーから動画を再生します。インターネットプロバイダーのキャッシュが頻繁に遅い場合などに有効です。オフの場合、OpenTubeX は割り当てられたサーバーが応答しないときにのみ切り替えます。"
     Automatically switch stream extraction methods: "内蔵エンジンで再生できない場合はyt-dlpを、yt-dlpで再生できない場合は内蔵エンジンを試します。"
-    Enable Tabs: "現在のページは開いたままになります。他のタブはアプリを再起動するまで保持されます。タブを再度有効にすると復元できます。"
+    Enable Tabs: "現在のページは開いたままになります。他のタブはアプリを再起動しても保持されます。タブを再度有効にすると復元できます。"
     Data Saver Thumbnails: "低解像度のサムネイルを使用してデータ使用量を減らします。"
     Use AI Translation Completions: 人手による翻訳の不足部分をAI生成テキストで補います。人手による翻訳が常に優先されます。
     Stream Extraction Method: |

@@ -639,6 +639,8 @@ Settings:
     Vim Navigation:
       Label: 'Navigasi gaya Vim'
       Description: 'Secara default, J dan K menggulir, dan F menampilkan petunjuk yang membuka tautan saat Anda mengetiknya, seperti di Vimium. Pemutar yang sedang difokuskan tetap memakai pintasannya sendiri.'
+      Scroll Step: 'Langkah gulir gaya Vim'
+      Scroll Step Description: 'Seberapa jauh satu tekanan J atau K (tombol default) menggulir. Dengan langkah yang lebih besar, menahan tombol juga menggulir lebih cepat.'
     Open Profile List First:
       Label: Buka daftar profil terlebih dahulu
       Description: Klik kanan atau tekan dan tahan ikon profil untuk membuka setelan cepat.
@@ -669,6 +671,7 @@ Settings:
     Switch to New Tabs: "Beralih ke tab baru"
     Close Window With Last Tab: 'Tutup jendela saat menutup tab terakhir'
     Preferred Video Codec: Codec video pilihan
+    Fallback Video Codec: Codec video cadangan
     Always Use Backup Media Server: "Selalu gunakan server media cadangan"
     Automatically switch stream extraction methods: "Ganti metode ekstraksi stream secara otomatis"
     Enable Tabs: "Aktifkan Tab"
@@ -851,6 +854,9 @@ Settings:
     Autoplay Comment Animations:
       Label: Putar otomatis GIF di komentar
       Tooltip: Putar gambar animasi di komentar dan balasan tanpa perlu mengarahkan kursor ke atasnya. Kurangi Gerakan membuatnya tetap diam.
+    Exact Publish Dates:
+      Label: Tampilkan tanggal publikasi yang tepat
+      Description: Tampilkan tanggal, bukan waktu seperti “2 minggu yang lalu”. Daftar yang tidak diberi tanggal tepat oleh YouTube, seperti hasil pencarian, tetap menampilkan waktu relatif. Di feed langganan, video terbaru mendapatkan tanggal pada penyegaran berikutnya.
     Haptic Feedback: Umpan balik haptik
     Ignore System Haptics Setting: Abaikan setelan haptik sistem
     Share Menu Playlist: Daftar putar untuk video yang dibagikan
@@ -2143,6 +2149,21 @@ Settings:
     Earn Channel Points: "Dapatkan poin kanal dan rentetan tontonan"
     Synced: Diselaraskan dengan Twitch
     Sync Failed: "Tidak dapat menyelaraskan dengan Twitch: {error}"
+  Odysee Account Settings:
+    Odysee Account Settings: "Akun Odysee"
+    Sync Description: "Kanal yang Anda ikuti atau berhenti ikuti di Odysee juga berubah di OpenTubeX. Kanal yang Anda ikuti di sini tidak mengubah akun Odysee Anda."
+    Unofficial App Warning: "OpenTubeX bukan aplikasi resmi Odysee. Odysee tidak menyediakan akses masuk terbatas untuk aplikasi lain, sehingga sesi masuk ini dapat mengakses seluruh akun Anda, termasuk dompetnya. OpenTubeX hanya menggunakan alamat email Anda dan kanal yang Anda ikuti."
+    Sign In Explanation: "OpenTubeX masuk seperti aplikasi TV Odysee: Anda menyetujuinya di situs web Odysee, dan OpenTubeX tidak pernah melihat kata sandi Anda. Sesi masuk tetap berada di perangkat ini dan tidak disinkronkan atau dicadangkan."
+    Sign In Instructions: "Buka halaman masuk, masuk ke Odysee dengan kata sandi Anda, lalu setujui kode di bawah. Jika akun Anda belum memiliki kata sandi, buat dahulu di pengaturan Odysee."
+    Sign In: "Masuk"
+    Sign Out: "Keluar"
+    Signed In As: "Masuk ke Odysee sebagai {name}"
+    Signed Out: "Keluar dari Odysee"
+    Revoke Failed: "Anda telah keluar dari Odysee, tetapi Odysee tidak mengonfirmasi bahwa sesi masuk telah berakhir. Sesi akan berakhir sendiri setelah 30 hari."
+    Signed out by Odysee: "Odysee mengakhiri sesi masuk. Masuk lagi di Pengaturan untuk terus menggunakan akun Anda."
+    Synced: "Diselaraskan dengan Odysee"
+    Sync Failed: "Tidak dapat menyelaraskan dengan Odysee: {error}"
+    Follows Synced: "Kanal yang diikuti diselaraskan dari Odysee: {added} ditambahkan, {removed} dihapus"
   Advanced Options: "Opsi lanjutan"
   Related Settings: "Pengaturan terkait"
   Turn Off Elsewhere: "Matikan \"{setting}\" di {location} untuk mengubah ini."
@@ -3050,9 +3071,12 @@ Tooltips:
       VP9: keseimbangan antara efisiensi dan kompatibilitas, biasanya tersedia hingga resolusi tertinggi.
       H.264: paling mudah didekode di hampir semua perangkat, tetapi menggunakan lebih banyak data dan biasanya hanya sampai 1080p.
       Perubahan berlaku untuk video berikutnya. Jika codec pilihan tidak tersedia, codec lain akan digunakan.
+    Fallback Video Codec: |
+      Digunakan saat video tidak tersedia dalam codec pilihan, dan untuk resolusi yang lebih tinggi daripada yang ditawarkan codec pilihan jika perangkat Anda dapat mendekodenya secara hardware.
+      Mode otomatis hanya menggantikan codec pilihan yang tidak tersedia, dan jika memungkinkan memilih codec yang dapat didekode perangkat Anda secara hardware.
     Always Use Backup Media Server: "Memutar video dari server cadangan yang disebutkan YouTube alih-alih server yang ditetapkan, misalnya saat cache penyedia internet Anda sering lambat. Jika tidak, OpenTubeX hanya beralih saat server yang ditetapkan tidak merespons."
     Automatically switch stream extraction methods: "Coba yt-dlp jika pemutaran bawaan gagal, atau pemutaran bawaan jika yt-dlp gagal."
-    Enable Tabs: "Halaman saat ini tetap terbuka. Tab lain disimpan hingga aplikasi dimulai ulang; aktifkan tab lagi untuk memulihkannya."
+    Enable Tabs: "Halaman saat ini tetap terbuka. Tab lain tetap disimpan, bahkan setelah aplikasi dimulai ulang; aktifkan tab lagi untuk memulihkannya."
     Data Saver Thumbnails: "Gunakan thumbnail beresolusi lebih rendah untuk mengurangi penggunaan data."
     Use AI Translation Completions: Isi bagian yang belum diterjemahkan manusia dengan teks buatan AI. Terjemahan manusia selalu diutamakan.
     Stream Extraction Method: |

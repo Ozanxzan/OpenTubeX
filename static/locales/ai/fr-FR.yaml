@@ -4,7 +4,6 @@ Color Picker:
   Backdrop Blur: Flou d’arrière-plan
   Hex Color: Couleur hexadécimale
   Invalid Color: Saisissez une couleur hexadécimale valide
-Maximize: Agrandir
 Restore: Restaurer
 App Menu:
   Paste and Match Style: Coller et adapter le style
@@ -612,6 +611,8 @@ Settings:
     Vim Navigation:
       Label: 'Navigation de style Vim'
       Description: 'Par défaut, J et K font défiler la page, et F affiche des étiquettes qui ouvrent un lien lorsque vous les tapez, comme avec Vimium. Un lecteur ayant le focus conserve ses propres raccourcis.'
+      Scroll Step: 'Pas de défilement de style Vim'
+      Scroll Step Description: 'Distance de défilement à chaque pression sur J ou K (les touches par défaut). Avec un pas plus grand, maintenir la touche enfoncée fait aussi défiler plus vite.'
     Open Profile List First:
       Label: Ouvrir d’abord la liste des profils
       Description: Faites un clic droit ou un appui long sur l’icône du profil pour ouvrir les réglages rapides.
@@ -642,6 +643,7 @@ Settings:
     Switch to New Tabs: "Basculer vers les nouveaux onglets"
     Close Window With Last Tab: 'Fermer la fenêtre à la fermeture du dernier onglet'
     Preferred Video Codec: Codec vidéo préféré
+    Fallback Video Codec: Codec vidéo de secours
     Always Use Backup Media Server: "Toujours utiliser le serveur multimédia de secours"
     Automatically switch stream extraction methods: "Changer automatiquement de méthode d’extraction des flux"
     Enable Tabs: "Activer les onglets"
@@ -824,6 +826,9 @@ Settings:
     Autoplay Comment Animations:
       Label: Lire automatiquement les GIF des commentaires
       Tooltip: Lire les images animées des commentaires et des réponses sans avoir à les survoler. La réduction des animations les garde immobiles.
+    Exact Publish Dates:
+      Label: Afficher les dates de publication exactes
+      Description: Afficher des dates au lieu de durées comme « il y a 2 semaines ». Les listes pour lesquelles YouTube ne donne pas de date exacte, comme les résultats de recherche, gardent la durée relative. Dans les flux d’abonnements, les vidéos les plus récentes obtiennent leur date à la prochaine actualisation.
     Haptic Feedback: Retour haptique
     Ignore System Haptics Setting: Ignorer le réglage haptique du système
     Share Menu Playlist: Playlist pour les vidéos partagées
@@ -2114,6 +2119,21 @@ Settings:
     Earn Channel Points: "Gagner des points de chaîne et des séries de visionnage"
     Synced: Synchronisé avec Twitch
     Sync Failed: "Impossible de synchroniser avec Twitch : {error}"
+  Odysee Account Settings:
+    Odysee Account Settings: "Compte Odysee"
+    Sync Description: "Les chaînes que vous suivez ou ne suivez plus sur Odysee changent aussi dans OpenTubeX. Ce que vous suivez ici ne modifie pas votre compte Odysee."
+    Unofficial App Warning: "OpenTubeX n’est pas une application officielle d’Odysee. Odysee ne propose pas de connexion limitée aux autres applications : cette connexion a donc accès à tout votre compte, y compris à son portefeuille. OpenTubeX n’utilise que votre adresse e-mail et les chaînes que vous suivez."
+    Sign In Explanation: "OpenTubeX se connecte comme l’application TV d’Odysee : vous autorisez la connexion sur le site d’Odysee, et OpenTubeX ne voit jamais votre mot de passe. La connexion reste sur cet appareil et n’est ni synchronisée ni sauvegardée."
+    Sign In Instructions: "Ouvrez la page de connexion, connectez-vous à Odysee avec votre mot de passe et approuvez le code ci-dessous. Si votre compte n’a pas encore de mot de passe, définissez-en d’abord un dans vos paramètres Odysee."
+    Sign In: "Se connecter"
+    Sign Out: "Se déconnecter"
+    Signed In As: "Connecté à Odysee en tant que {name}"
+    Signed Out: "Déconnecté d’Odysee"
+    Revoke Failed: "Déconnexion d’Odysee effectuée, mais Odysee n’a pas confirmé la fin de la connexion. Elle prendra fin d’elle-même au bout de 30 jours."
+    Signed out by Odysee: "Odysee a mis fin à la connexion. Reconnectez-vous dans les paramètres pour continuer à utiliser votre compte."
+    Synced: "Synchronisé avec Odysee"
+    Sync Failed: "Impossible de synchroniser avec Odysee : {error}"
+    Follows Synced: "Chaînes suivies synchronisées depuis Odysee : {added} ajoutées, {removed} retirées"
   Advanced Options: "Options avancées"
   Related Settings: "Paramètres associés"
   Turn Off Elsewhere: "Désactivez « {setting} » dans {location} pour modifier ce paramètre."
@@ -3004,9 +3024,12 @@ Tooltips:
       VP9 : un équilibre entre efficacité et compatibilité, généralement disponible jusqu'à la plus haute résolution.
       H.264 : le plus facile à décoder sur presque tous les appareils, mais il consomme plus de données et s'arrête généralement à 1080p.
       Les modifications s'appliquent à la vidéo suivante. Si le codec préféré n'est pas disponible, un autre est utilisé.
+    Fallback Video Codec: |
+      Utilisé lorsqu'une vidéo n'est pas disponible dans le codec préféré, et pour des résolutions supérieures à celles du codec préféré si votre appareil peut les décoder matériellement.
+      Le mode automatique remplace seulement un codec préféré manquant et choisit si possible un codec que votre appareil peut décoder matériellement.
     Always Use Backup Media Server: "Diffuse les vidéos depuis le serveur de secours indiqué par YouTube au lieu du serveur attribué, par exemple lorsque le cache de votre fournisseur d'accès est souvent lent. Sinon, OpenTubeX ne bascule que lorsque le serveur attribué ne répond pas."
     Automatically switch stream extraction methods: "Essayer yt-dlp si la lecture intégrée échoue, ou la lecture intégrée si yt-dlp échoue."
-    Enable Tabs: "Garde la page actuelle ouverte. Les autres onglets sont conservés jusqu’au redémarrage de l’application ; réactivez les onglets pour les restaurer."
+    Enable Tabs: "Garde la page actuelle ouverte. Les autres onglets sont conservés même après le redémarrage de l’application ; réactivez les onglets pour les restaurer."
     Data Saver Thumbnails: "Utiliser des miniatures de résolution inférieure pour réduire la consommation de données."
     Use AI Translation Completions: Complète les traductions humaines avec du texte généré par l’IA. Les traductions humaines sont toujours prioritaires.
     Stream Extraction Method: |

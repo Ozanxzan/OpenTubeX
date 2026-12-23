@@ -639,6 +639,8 @@ Settings:
     Vim Navigation:
       Label: 'Điều hướng kiểu Vim'
       Description: 'Theo mặc định, J và K dùng để cuộn, còn F hiển thị các gợi ý giúp mở liên kết khi bạn gõ chúng, giống như Vimium. Trình phát đang có tiêu điểm vẫn giữ phím tắt riêng của nó.'
+      Scroll Step: 'Bước cuộn kiểu Vim'
+      Scroll Step Description: 'Khoảng cách cuộn mỗi khi nhấn J hoặc K (các phím mặc định). Với bước lớn hơn, việc giữ phím cũng cuộn nhanh hơn.'
     Open Profile List First:
       Label: Mở danh sách hồ sơ trước
       Description: Nhấp chuột phải hoặc nhấn giữ biểu tượng hồ sơ để mở phần cài đặt nhanh.
@@ -669,6 +671,7 @@ Settings:
     Switch to New Tabs: "Chuyển sang thẻ mới"
     Close Window With Last Tab: 'Đóng cửa sổ khi đóng thẻ cuối cùng'
     Preferred Video Codec: Codec video ưu tiên
+    Fallback Video Codec: Codec video dự phòng
     Always Use Backup Media Server: "Luôn dùng máy chủ phương tiện dự phòng"
     Automatically switch stream extraction methods: "Tự động chuyển đổi phương thức trích xuất luồng"
     Enable Tabs: "Bật thẻ"
@@ -851,6 +854,9 @@ Settings:
     Autoplay Comment Animations:
       Label: Tự động phát GIF trong bình luận
       Tooltip: Phát ảnh động trong bình luận và câu trả lời mà không cần di chuột lên. Giảm chuyển động sẽ giữ chúng đứng yên.
+    Exact Publish Dates:
+      Label: Hiển thị ngày phát hành chính xác
+      Description: Hiển thị ngày thay cho thời gian như “2 tuần trước”. Những danh sách mà YouTube không cung cấp ngày chính xác, chẳng hạn như kết quả tìm kiếm, vẫn giữ thời gian tương đối. Trong bảng tin đăng ký, các video mới nhất sẽ có ngày trong lần làm mới tiếp theo.
     Haptic Feedback: Phản hồi xúc giác
     Ignore System Haptics Setting: Bỏ qua cài đặt xúc giác của hệ thống
     Share Menu Playlist: Danh sách phát cho video được chia sẻ
@@ -2148,6 +2154,21 @@ Settings:
     Earn Channel Points: "Nhận điểm kênh và chuỗi xem"
     Synced: Đã đồng bộ với Twitch
     Sync Failed: "Không thể đồng bộ với Twitch: {error}"
+  Odysee Account Settings:
+    Odysee Account Settings: "Tài khoản Odysee"
+    Sync Description: "Các kênh bạn theo dõi hoặc bỏ theo dõi trên Odysee cũng thay đổi trong OpenTubeX. Những kênh bạn theo dõi ở đây không làm thay đổi tài khoản Odysee của bạn."
+    Unofficial App Warning: "OpenTubeX không phải là ứng dụng Odysee chính thức. Odysee không có kiểu đăng nhập giới hạn cho ứng dụng khác, nên lần đăng nhập này có thể truy cập toàn bộ tài khoản của bạn, kể cả ví. OpenTubeX chỉ dùng địa chỉ email và các kênh bạn theo dõi."
+    Sign In Explanation: "OpenTubeX đăng nhập giống như ứng dụng TV của Odysee: bạn phê duyệt trên trang web của Odysee và OpenTubeX không bao giờ thấy mật khẩu của bạn. Thông tin đăng nhập chỉ lưu trên thiết bị này và không được đồng bộ hay sao lưu."
+    Sign In Instructions: "Mở trang đăng nhập, đăng nhập Odysee bằng mật khẩu của bạn và phê duyệt mã bên dưới. Nếu tài khoản của bạn chưa có mật khẩu, trước tiên hãy đặt mật khẩu trong phần cài đặt Odysee."
+    Sign In: "Đăng nhập"
+    Sign Out: "Đăng xuất"
+    Signed In As: "Đã đăng nhập Odysee với tên {name}"
+    Signed Out: "Đã đăng xuất khỏi Odysee"
+    Revoke Failed: "Đã đăng xuất khỏi Odysee, nhưng Odysee chưa xác nhận rằng phiên đăng nhập đã kết thúc. Phiên này sẽ tự kết thúc sau 30 ngày."
+    Signed out by Odysee: "Odysee đã kết thúc phiên đăng nhập. Hãy đăng nhập lại trong Cài đặt để tiếp tục dùng tài khoản của bạn."
+    Synced: "Đã đồng bộ với Odysee"
+    Sync Failed: "Không thể đồng bộ với Odysee: {error}"
+    Follows Synced: "Đã đồng bộ kênh đang theo dõi từ Odysee: thêm {added}, xóa {removed}"
   Advanced Options: "Tùy chọn nâng cao"
   Related Settings: "Cài đặt liên quan"
   Turn Off Elsewhere: "Tắt “{setting}” trong {location} để thay đổi mục này."
@@ -3051,9 +3072,12 @@ Tooltips:
       VP9: cân bằng giữa hiệu quả và khả năng tương thích, thường có đến độ phân giải cao nhất.
       H.264: dễ giải mã nhất trên hầu hết mọi thiết bị, nhưng tốn nhiều dữ liệu hơn và thường chỉ đến 1080p.
       Thay đổi áp dụng cho video tiếp theo. Nếu codec ưu tiên không khả dụng, một codec khác sẽ được dùng.
+    Fallback Video Codec: |
+      Được dùng khi video không có sẵn ở codec ưu tiên, và cho độ phân giải cao hơn mức codec ưu tiên cung cấp nếu thiết bị của bạn có thể giải mã bằng phần cứng.
+      Chế độ tự động chỉ thay thế codec ưu tiên bị thiếu và, nếu có thể, chọn codec mà thiết bị của bạn có thể giải mã bằng phần cứng.
     Always Use Backup Media Server: "Phát video từ máy chủ dự phòng mà YouTube chỉ định thay vì máy chủ được gán, ví dụ khi bộ nhớ đệm của nhà cung cấp internet của bạn thường chậm. Nếu không, OpenTubeX chỉ chuyển khi máy chủ được gán không phản hồi."
     Automatically switch stream extraction methods: "Thử yt-dlp nếu trình phát tích hợp bị lỗi, hoặc trình phát tích hợp nếu yt-dlp bị lỗi."
-    Enable Tabs: "Giữ trang hiện tại mở. Các thẻ khác được giữ đến khi khởi động lại ứng dụng; bật lại thẻ để khôi phục chúng."
+    Enable Tabs: "Giữ trang hiện tại mở. Các thẻ khác vẫn được giữ ngay cả sau khi khởi động lại ứng dụng; bật lại thẻ để khôi phục chúng."
     Data Saver Thumbnails: "Sử dụng ảnh thu nhỏ có độ phân giải thấp hơn để giảm mức sử dụng dữ liệu."
     Use AI Translation Completions: Điền phần còn thiếu trong bản dịch của con người bằng văn bản do AI tạo. Bản dịch của con người luôn được ưu tiên.
     Stream Extraction Method: |

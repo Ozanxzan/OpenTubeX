@@ -19,6 +19,8 @@ export async function waitForUiSettled(page) {
       Promise.all(running().map(animation => animation.finished.catch(() => {}))),
       new Promise(resolve => setTimeout(resolve, 1000)),
     ])
+    // A theme change applies shortly before its reveal starts to animate.
+    if (document.documentElement.classList.contains('themeRevealActive')) return ['theme reveal']
     // Query again, since finishing one animation can start another. Naming
     // what still runs lets a timeout report the stuck animation.
     return running().map(animation => {
@@ -148,6 +150,24 @@ export async function openScreenshotSettings(page) {
 }
 
 /**
+ * Wait until every image on the screen has loaded.
+ * @param {import('@playwright/test').Page} page
+ */
+export async function expectVisibleImagesLoaded(page) {
+  await expect.poll(() => page.locator('img').evaluateAll(images => images
+    .filter(image => {
+      const rect = image.getBoundingClientRect()
+      return rect.width > 0 && rect.height > 0 && rect.bottom > 0 &&
+        rect.right > 0 && rect.top < innerHeight && rect.left < innerWidth &&
+        image.checkVisibility()
+    })
+    .filter(image => !image.complete || image.naturalWidth === 0)
+    .map(image => image.currentSrc || image.src)), {
+    message: 'visible thumbnails and avatars must finish loading',
+  }).toEqual([])
+}
+
+/**
  * Wait until one of the README and theme-preview scenes is ready to capture.
  * @param {import('@playwright/test').Page} page
  * @param {'subscriptions'|'watch'|'settings'} view
@@ -179,17 +199,7 @@ export async function prepareAppScreenshot(page, view) {
     await expectImagesLoaded(recommendation)
   }
 
-  await expect.poll(() => page.locator('img').evaluateAll(images => images
-    .filter(image => {
-      const rect = image.getBoundingClientRect()
-      return rect.width > 0 && rect.height > 0 && rect.bottom > 0 &&
-        rect.right > 0 && rect.top < innerHeight && rect.left < innerWidth &&
-        image.checkVisibility()
-    })
-    .filter(image => !image.complete || image.naturalWidth === 0)
-    .map(image => image.currentSrc || image.src)), {
-    message: 'visible thumbnails and avatars must finish loading',
-  }).toEqual([])
+  await expectVisibleImagesLoaded(page)
   await page.evaluate(async () => {
     await document.fonts.ready
     document.activeElement?.blur()

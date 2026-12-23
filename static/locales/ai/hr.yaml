@@ -641,6 +641,8 @@ Settings:
     Vim Navigation:
       Label: 'Navigacija u stilu Vim'
       Description: 'Prema zadanim postavkama J i K pomiču stranicu, a F prikazuje oznake koje otvaraju poveznicu kada ih upišete, kao s proširenjem Vimium. Reproduktor u fokusu zadržava vlastite prečace.'
+      Scroll Step: 'Korak pomicanja u stilu Vim'
+      Scroll Step Description: 'Koliko daleko pomiče jedan pritisak na J ili K (zadane tipke). Uz veći korak i držanje tipke pomiče brže.'
     Open Profile List First:
       Label: Prvo otvori popis profila
       Description: Za otvaranje brzih postavki desnom tipkom miša kliknite ikonu profila ili je pritisnite i zadržite.
@@ -671,6 +673,7 @@ Settings:
     Switch to New Tabs: "Prebaci se na nove kartice"
     Close Window With Last Tab: 'Zatvori prozor pri zatvaranju posljednje kartice'
     Preferred Video Codec: Preferirani videokodek
+    Fallback Video Codec: Zamjenski videokodek
     Always Use Backup Media Server: "Uvijek koristi pričuvni medijski poslužitelj"
     Automatically switch stream extraction methods: "Automatski mijenjaj metode izdvajanja streamova"
     Enable Tabs: "Omogući kartice"
@@ -853,6 +856,9 @@ Settings:
     Autoplay Comment Animations:
       Label: Automatski reproduciraj GIF-ove u komentarima
       Tooltip: Reproduciraj animirane slike u komentarima i odgovorima bez prelaska pokazivačem preko njih. Smanjeno kretanje ostavlja ih nepomičnima.
+    Exact Publish Dates:
+      Label: Prikaži točne datume objave
+      Description: Prikaži datume umjesto vremena poput „prije 2 tjedna”. Popisi za koje YouTube ne daje točan datum, primjerice rezultati pretraživanja, zadržavaju relativno vrijeme. U feedovima pretplata najnoviji videozapisi dobivaju datume pri sljedećem osvježavanju.
     Haptic Feedback: Haptička povratna informacija
     Ignore System Haptics Setting: Zanemari postavku haptike sustava
     Share Menu Playlist: Zbirka za dijeljene videozapise
@@ -2153,6 +2159,21 @@ Settings:
     Earn Channel Points: "Skupljaj bodove kanala i nizove gledanja"
     Synced: Sinkronizirano s Twitchom
     Sync Failed: "Sinkronizacija s Twitchom nije uspjela: {error}"
+  Odysee Account Settings:
+    Odysee Account Settings: "Odysee račun"
+    Sync Description: "Kanali koje počneš ili prestaneš pratiti na Odyseeju mijenjaju se i u OpenTubeX-u. Ono što pratiš ovdje ne mijenja tvoj Odysee račun."
+    Unofficial App Warning: "OpenTubeX nije službena Odysee aplikacija. Odysee drugim aplikacijama ne nudi ograničenu prijavu, pa ova prijava ima pristup cijelom tvom računu, uključujući novčanik. OpenTubeX koristi samo tvoju adresu e-pošte i kanale koje pratiš."
+    Sign In Explanation: "OpenTubeX se prijavljuje kao Odyseejeva TV aplikacija: prijavu odobravaš na Odyseejevoj web-stranici, a OpenTubeX nikad ne vidi tvoju lozinku. Prijava ostaje na ovom uređaju i ne sinkronizira se niti sprema u sigurnosne kopije."
+    Sign In Instructions: "Otvori stranicu za prijavu, prijavi se na Odysee svojom lozinkom i odobri kod u nastavku. Ako tvoj račun još nema lozinku, najprije je postavi u postavkama Odyseeja."
+    Sign In: "Prijavi se"
+    Sign Out: "Odjavi se"
+    Signed In As: "Prijavljeno na Odysee kao {name}"
+    Signed Out: "Odjavljeno s Odyseeja"
+    Revoke Failed: "Odjava s Odyseeja je uspjela, ali Odysee nije potvrdio da je prijava prekinuta. Sama završava nakon 30 dana."
+    Signed out by Odysee: "Odysee je prekinuo prijavu. Ponovno se prijavi u postavkama za daljnje korištenje računa."
+    Synced: "Sinkronizirano s Odyseejem"
+    Sync Failed: "Sinkronizacija s Odyseejem nije uspjela: {error}"
+    Follows Synced: "Praćeni kanali sinkronizirani s Odyseeja: dodano {added}, uklonjeno {removed}"
   Advanced Options: "Napredne opcije"
   Related Settings: "Povezane postavke"
   Turn Off Elsewhere: "Isključite „{setting}“ u kategoriji {location} da biste ovo promijenili."
@@ -3068,9 +3089,12 @@ Tooltips:
       VP9: ravnoteža učinkovitosti i kompatibilnosti, obično dostupan do najviše rezolucije.
       H.264: najlakši za dekodiranje na gotovo svakom uređaju, ali troši više podataka i obično staje na 1080p.
       Promjene se primjenjuju na sljedeći videozapis. Ako željeni kodek nije dostupan, koristi se drugi.
+    Fallback Video Codec: |
+      Koristi se kada videozapis nije dostupan u željenom kodeku te za razlučivosti više od onih koje nudi željeni kodek, ako ih vaš uređaj može hardverski dekodirati.
+      Automatski način samo zamjenjuje željeni kodek koji nedostaje i po mogućnosti bira onaj koji vaš uređaj može hardverski dekodirati.
     Always Use Backup Media Server: "Reproducira videozapise s pričuvnog poslužitelja koji navodi YouTube umjesto s dodijeljenog, na primjer kad je predmemorija vašeg pružatelja interneta često spora. Inače OpenTubeX prebacuje samo kad dodijeljeni poslužitelj ne odgovara."
     Automatically switch stream extraction methods: "Pokušaj s yt-dlp ako ugrađena reprodukcija ne uspije ili s ugrađenom reprodukcijom ako yt-dlp ne uspije."
-    Enable Tabs: "Trenutačna stranica ostaje otvorena. Ostale kartice čuvaju se do ponovnog pokretanja aplikacije; ponovno omogućite kartice da biste ih vratili."
+    Enable Tabs: "Trenutačna stranica ostaje otvorena. Ostale kartice čuvaju se i nakon ponovnog pokretanja aplikacije; ponovno omogućite kartice da biste ih vratili."
     Data Saver Thumbnails: "Koristite sličice niže razlučivosti kako biste smanjili potrošnju podataka."
     Use AI Translation Completions: Popunjava praznine u ljudskim prijevodima tekstom koji generira umjetna inteligencija. Ljudski prijevodi uvijek imaju prednost.
     Stream Extraction Method: |

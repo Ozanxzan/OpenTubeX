@@ -32,6 +32,7 @@ const GENERAL_LANGUAGE_TAB_KEYS = new Set([
   'Comment Translation',
   'Content Language',
   'Date Format',
+  'Exact Publish Dates',
   'Time Format',
   'Locale Preference',
   'Region for Trending',
@@ -77,6 +78,7 @@ const GENERAL_PROVIDER_KEYS = new Set([
   'Current instance will be randomized on startup',
   'Current Invidious Instance',
   'Fallback to Non-Preferred Backend on Failure',
+  'Fallback Video Codec',
   'Invidious Instance Password',
   'Invidious Instance Username',
   'No default instance has been set',
@@ -643,6 +645,13 @@ export const SETTINGS_SEARCH_SOURCES = {
     electronOnly: true,
     capacitorSupported: true,
     tab: 'twitch-account'
+  }, {
+    type: 'odysee-account',
+    key: 'Settings.Odysee Account Settings',
+    include: new Set(['Odysee Account Settings', 'Sign In', 'Sign Out']),
+    electronOnly: true,
+    capacitorSupported: true,
+    tab: 'odysee-account'
   }],
   advanced: [{
     type: 'general',

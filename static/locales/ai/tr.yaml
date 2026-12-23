@@ -639,6 +639,8 @@ Settings:
     Vim Navigation:
       Label: 'Vim tarzı gezinme'
       Description: 'Varsayılan olarak J ve K kaydırır, F ise yazdığınızda bir bağlantıyı açan ipuçları gösterir, tıpkı Vimium''daki gibi. Odaktaki oynatıcı kendi kısayollarını korur.'
+      Scroll Step: 'Vim tarzı kaydırma adımı'
+      Scroll Step Description: 'J veya K tuşuna (varsayılan tuşlar) bir kez basmanın ne kadar kaydıracağı. Daha büyük bir adımda, tuşu basılı tutmak da daha hızlı kaydırır.'
     Open Profile List First:
       Label: Önce profil listesini aç
       Description: Hızlı ayarları açmak için profil simgesine sağ tıklayın veya basılı tutun.
@@ -669,6 +671,7 @@ Settings:
     Switch to New Tabs: "Yeni sekmelere geç"
     Close Window With Last Tab: 'Son sekme kapatılınca pencereyi kapat'
     Preferred Video Codec: Tercih edilen video codec'i
+    Fallback Video Codec: Yedek video codec'i
     Always Use Backup Media Server: "Her zaman yedek medya sunucusunu kullan"
     Automatically switch stream extraction methods: "Akış çıkarma yöntemlerini otomatik değiştir"
     Enable Tabs: "Sekmeleri Etkinleştir"
@@ -851,6 +854,9 @@ Settings:
     Autoplay Comment Animations:
       Label: Yorumlardaki GIF'leri otomatik oynat
       Tooltip: Yorumlardaki ve yanıtlardaki hareketli görselleri üzerlerine gelmeden oynatır. Azaltılmış Hareket açıkken hareketsiz kalırlar.
+    Exact Publish Dates:
+      Label: Kesin yayımlanma tarihlerini göster
+      Description: "“2 hafta önce” gibi süreler yerine tarihleri gösterir. Arama sonuçları gibi YouTube’un kesin tarih vermediği listelerde göreli süre kalır. Abonelik akışlarında en yeni videolar tarihleri bir sonraki yenilemede alır."
     Haptic Feedback: Dokunsal geri bildirim
     Ignore System Haptics Setting: Sistemin dokunsal ayarını yok say
     Share Menu Playlist: Paylaşılan videolar için oynatma listesi
@@ -2142,6 +2148,21 @@ Settings:
     Earn Channel Points: "Kanal puanları ve izleme serileri kazan"
     Synced: Twitch ile eşitlendi
     Sync Failed: "Twitch ile eşitlenemedi: {error}"
+  Odysee Account Settings:
+    Odysee Account Settings: "Odysee Hesabı"
+    Sync Description: "Odysee'de takip ettiğiniz veya takibi bıraktığınız kanallar OpenTubeX'te de değişir. Burada takip ettikleriniz Odysee hesabınızı değiştirmez."
+    Unofficial App Warning: "OpenTubeX resmi bir Odysee uygulaması değildir. Odysee diğer uygulamalara sınırlı bir oturum açma seçeneği sunmaz, bu yüzden bu oturum cüzdan dahil tüm hesabınıza erişebilir. OpenTubeX yalnızca e-posta adresinizi ve takip ettiğiniz kanalları kullanır."
+    Sign In Explanation: "OpenTubeX, Odysee'nin TV uygulaması gibi oturum açar: oturum açmayı Odysee'nin web sitesinde onaylarsınız ve OpenTubeX şifrenizi hiçbir zaman görmez. Oturum bu cihazda kalır; eşitlenmez ve yedeklenmez."
+    Sign In Instructions: "Oturum açma sayfasını açın, şifrenizle Odysee'de oturum açın ve aşağıdaki kodu onaylayın. Hesabınızın henüz bir şifresi yoksa önce Odysee ayarlarınızdan bir şifre belirleyin."
+    Sign In: "Oturum aç"
+    Sign Out: "Oturumu kapat"
+    Signed In As: "Odysee'de {name} olarak oturum açıldı"
+    Signed Out: "Odysee oturumu kapatıldı"
+    Revoke Failed: "Odysee oturumu kapatıldı, ancak Odysee oturumun sonlandığını onaylamadı. Oturum 30 gün sonra kendiliğinden sona erer."
+    Signed out by Odysee: "Odysee oturumu sonlandırdı. Hesabınızı kullanmaya devam etmek için Ayarlar'da yeniden oturum açın."
+    Synced: "Odysee ile eşitlendi"
+    Sync Failed: "Odysee ile eşitlenemedi: {error}"
+    Follows Synced: "Takip edilen kanallar Odysee'den eşitlendi: {added} eklendi, {removed} kaldırıldı"
   Advanced Options: "Gelişmiş seçenekler"
   Related Settings: "İlgili ayarlar"
   Turn Off Elsewhere: "Bunu değiştirmek için {location} bölümünde “{setting}” ayarını kapatın."
@@ -3034,9 +3055,12 @@ Tooltips:
       VP9: verimlilik ile uyumluluk arasında bir denge, genellikle en yüksek çözünürlüğe kadar kullanılabilir.
       H.264: neredeyse her cihazda çözmesi en kolay olan, ancak daha fazla veri kullanır ve genellikle 1080p ile sınırlıdır.
       Değişiklikler sonraki videodan itibaren geçerli olur. Tercih edilen kodek kullanılamıyorsa başka biri kullanılır.
+    Fallback Video Codec: |
+      Bir video tercih edilen kodekte bulunmadığında ve cihazınız donanımla çözebiliyorsa tercih edilen kodeğin sunduğundan daha yüksek çözünürlükler için kullanılır.
+      Otomatik mod yalnızca bulunmayan tercih edilen kodeğin yerini alır ve mümkünse cihazınızın donanımla çözebildiği bir kodek seçer.
     Always Use Backup Media Server: "Videoları atanan sunucu yerine YouTube'un belirttiği yedek sunucudan oynatır; örneğin internet sağlayıcınızın önbelleği sık sık yavaş olduğunda. Aksi halde OpenTubeX yalnızca atanan sunucu yanıt vermediğinde geçiş yapar."
     Automatically switch stream extraction methods: "Yerleşik oynatma başarısız olursa yt-dlp’yi, yt-dlp başarısız olursa yerleşik oynatmayı dene."
-    Enable Tabs: "Geçerli sayfa açık kalır. Diğer sekmeler uygulama yeniden başlatılana kadar saklanır; onları geri yüklemek için sekmeleri yeniden etkinleştirin."
+    Enable Tabs: "Geçerli sayfa açık kalır. Diğer sekmeler uygulama yeniden başlatıldıktan sonra da saklanır; onları geri yüklemek için sekmeleri yeniden etkinleştirin."
     Data Saver Thumbnails: "Veri kullanımını azaltmak için daha düşük çözünürlüklü küçük resimler kullanın."
     Use AI Translation Completions: İnsan çevirilerindeki eksikleri yapay zekâ tarafından oluşturulan metinlerle tamamlar. İnsan çevirileri her zaman önceliklidir.
     Stream Extraction Method: |

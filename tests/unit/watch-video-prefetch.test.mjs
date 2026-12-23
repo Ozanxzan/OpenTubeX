@@ -1,10 +1,8 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import vm from 'node:vm'
 import { createPlaybackRecovery } from '../../src/renderer/views/Watch/playbackRecovery.js'
-
-const source = await readFile(new URL('../../src/renderer/views/Watch/Watch.js', import.meta.url), 'utf8')
+import { watchSource as source } from '../helpers/watch-source.mjs'
 
 function slice(name, nextName) {
   const start = source.indexOf(`    ${name}`)
@@ -42,6 +40,7 @@ function watchFor(methods, { backendPreference = 'local', short = false } = {}) 
     backendPreference,
     tabRoute: { params: { id: 'nextVideo01' }, query: short ? { short: 'true' } : {} },
     saveShortsPlaybackPosition() {},
+    shortsPlayerEnabled: () => false,
     handleRouteChange: () => new Promise(resolve => { releaseRouteChange = resolve }),
     isCurrentVideoLoad: () => current,
     playbackRecovery: createPlaybackRecovery(),

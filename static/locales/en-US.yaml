@@ -956,6 +956,21 @@ Settings:
     Earn Channel Points: "Earn channel points and watch streaks"
     Synced: "Synced with Twitch"
     Sync Failed: "Could not sync with Twitch: {error}"
+  Odysee Account Settings:
+    Odysee Account Settings: "Odysee account"
+    Sync Description: "Channels you follow or unfollow on Odysee change in OpenTubeX too. What you follow here does not change your Odysee account."
+    Unofficial App Warning: "OpenTubeX is not an official Odysee app. Odysee has no limited sign-in for other apps, so this sign-in can access your whole account, including its wallet. OpenTubeX only uses your email address and the channels you follow."
+    Sign In Explanation: "OpenTubeX signs in like Odysee's TV app: you approve it on Odysee's website, and OpenTubeX never sees your password. The sign-in stays on this device and is not synced or backed up."
+    Sign In Instructions: "Open the sign-in page, sign in to Odysee with your password, and approve the code below. If your account has no password yet, set one in your Odysee settings first."
+    Sign In: "Sign in"
+    Sign Out: "Sign out"
+    Signed In As: "Signed in to Odysee as {name}"
+    Signed Out: "Signed out of Odysee"
+    Revoke Failed: "Signed out of Odysee, but Odysee did not confirm that the sign-in ended. It ends on its own after 30 days."
+    Signed out by Odysee: "Odysee ended the sign-in. Sign in again in Settings to keep using your account."
+    Synced: "Synced with Odysee"
+    Sync Failed: "Could not sync with Odysee: {error}"
+    Follows Synced: "Followed channels synced from Odysee: {added} added, {removed} removed"
   Tab Unloading:
     Automatically unload tabs: "Automatically unload tabs"
     Memory threshold: "Memory threshold"
@@ -1155,6 +1170,8 @@ Settings:
     Vim Navigation:
       Label: 'Vim-style navigation'
       Description: 'By default, J and K scroll, and F shows hints that open a link when you type them, like with Vimium. A focused player keeps its own shortcuts.'
+      Scroll Step: 'Vim-style scroll step'
+      Scroll Step Description: 'How far one press of J or K (the default keys) scrolls. With a larger step, holding the key also scrolls faster.'
     Open Profile List First:
       Label: Open the profile list first
       Description: Right-click or press and hold the profile icon to open quick settings.
@@ -1173,6 +1190,7 @@ Settings:
     Watched Comments: "Watched comments"
     Reply Notifications: "Enable reply notifications"
     Preferred Video Codec: Preferred video codec
+    Fallback Video Codec: Fallback video codec
     Enable Tabs: "Enable tabs"
     Thumbnail Swipe Gestures:
       Left: Swipe left on thumbnails
@@ -1287,6 +1305,9 @@ Settings:
     Locale Preference: "App language"
     Date Format: "Date format"
     Time Format: "Time format"
+    Exact Publish Dates:
+      Label: Show exact publish dates
+      Description: Show dates instead of times like “2 weeks ago”. Lists where YouTube gives no exact date, such as search results, keep the relative time. In subscription feeds, the newest videos get dates on the next refresh.
     Language Default: Language default
     Use AI Translation Completions: Fill missing translations with AI-generated ones
     Reduced Motion:
@@ -4229,9 +4250,12 @@ Tooltips:
       VP9: a balance of efficiency and compatibility, usually available up to the highest resolution.
       H.264: the easiest to decode on almost any device, but it uses more data and usually stops at 1080p.
       Changes apply to the next video. If the preferred codec is unavailable, another one is used.
+    Fallback Video Codec: |
+      Used when a video isn't available in the preferred codec, and for higher resolutions than the preferred codec offers if your device can decode them in hardware.
+      Auto only replaces a missing preferred codec, and chooses one that your device can decode in hardware if possible.
     Yattee Server: "The yattee-server instance that OpenTubeX loads videos, channels, playlists and search results from. The username and password are only stored on this device."
     Proxy Videos Through Yattee Server: "Relays video and audio streams through the server. Leave this on unless the server shares your internet connection, because YouTube only serves streams to the address that requested them. Thumbnails always load directly from YouTube."
-    Enable Tabs: "Keeps the current page open. Other tabs are kept until the app restarts; enable tabs again to restore them."
+    Enable Tabs: "Keeps the current page open. Other tabs are kept, even after the app restarts; enable tabs again to restore them."
     Data Saver Thumbnails: "Use lower-resolution thumbnails to reduce data usage."
     Title Lines: Shortens video and playlist titles in lists and grids to the chosen number of lines with an ellipsis, for more uniform cards. Hover over a title with a mouse, or press and hold the video or playlist on a touch screen, to see it in full.
     Ignore System Haptics Setting: Vibrate on long presses and gestures even when touch feedback is turned off in Android's settings.

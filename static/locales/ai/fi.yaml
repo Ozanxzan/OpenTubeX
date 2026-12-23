@@ -639,6 +639,8 @@ Settings:
     Vim Navigation:
       Label: 'Vim-tyylinen navigointi'
       Description: 'Oletuksena J ja K vierittävät, ja F näyttää vihjeet, jotka avaavat linkin, kun kirjoitat ne, kuten Vimiumissa. Kohdistettu soitin säilyttää omat pikanäppäimensä.'
+      Scroll Step: 'Vim-tyylinen vieritysaskel'
+      Scroll Step Description: 'Kuinka pitkälle yksi J- tai K-näppäimen (oletusnäppäimet) painallus vierittää. Suuremmalla askeleella myös näppäimen pitäminen painettuna vierittää nopeammin.'
     Open Profile List First:
       Label: Avaa ensin profiililuettelo
       Description: Avaa pika-asetukset napsauttamalla profiilikuvaketta hiiren kakkospainikkeella tai painamalla sitä pitkään.
@@ -669,6 +671,7 @@ Settings:
     Switch to New Tabs: "Siirry uusiin välilehtiin"
     Close Window With Last Tab: 'Sulje ikkuna, kun viimeinen välilehti suljetaan'
     Preferred Video Codec: Ensisijainen videokoodekki
+    Fallback Video Codec: Varavideokoodekki
     Always Use Backup Media Server: "Käytä aina varamediapalvelinta"
     Automatically switch stream extraction methods: "Vaihda suoratoiston poimintamenetelmiä automaattisesti"
     Enable Tabs: "Ota välilehdet käyttöön"
@@ -851,6 +854,9 @@ Settings:
     Autoplay Comment Animations:
       Label: Toista kommenttien GIFit automaattisesti
       Tooltip: Toista kommenttien ja vastausten animoidut kuvat ilman, että osoitinta tarvitsee viedä niiden päälle. Vähennetty liike pitää ne paikallaan.
+    Exact Publish Dates:
+      Label: Näytä tarkat julkaisupäivät
+      Description: Näytä päivämäärät ”2 viikkoa sitten” -tyyppisten aikojen sijaan. Luettelot, joille YouTube ei anna tarkkaa päivämäärää, kuten hakutulokset, säilyttävät suhteellisen ajan. Tilaussyötteissä uusimmat videot saavat päivämäärät seuraavan päivityksen yhteydessä.
     Haptic Feedback: Haptinen palaute
     Ignore System Haptics Setting: Ohita järjestelmän haptiikka-asetus
     Share Menu Playlist: Soittolista jaetuille videoille
@@ -2145,6 +2151,21 @@ Settings:
     Earn Channel Points: "Ansaitse kanavapisteitä ja katseluputkia"
     Synced: Synkronoitu Twitchin kanssa
     Sync Failed: "Synkronointi Twitchin kanssa epäonnistui: {error}"
+  Odysee Account Settings:
+    Odysee Account Settings: "Odysee-tili"
+    Sync Description: "Kanavat, joita alat seurata tai joiden seuraamisen lopetat Odyseessä, muuttuvat myös OpenTubeX:ssä. Täällä seuraamasi kanavat eivät muuta Odysee-tiliäsi."
+    Unofficial App Warning: "OpenTubeX ei ole Odyseen virallinen sovellus. Odysee ei tarjoa muille sovelluksille rajoitettua kirjautumista, joten tällä kirjautumisella on pääsy koko tiliisi, myös sen lompakkoon. OpenTubeX käyttää vain sähköpostiosoitettasi ja seuraamiasi kanavia."
+    Sign In Explanation: "OpenTubeX kirjautuu sisään kuten Odyseen TV-sovellus: hyväksyt kirjautumisen Odyseen verkkosivustolla, eikä OpenTubeX koskaan näe salasanaasi. Kirjautuminen säilyy tällä laitteella, eikä sitä synkronoida tai varmuuskopioida."
+    Sign In Instructions: "Avaa kirjautumissivu, kirjaudu Odyseehen salasanallasi ja hyväksy alla oleva koodi. Jos tililläsi ei ole vielä salasanaa, aseta se ensin Odyseen asetuksissa."
+    Sign In: "Kirjaudu sisään"
+    Sign Out: "Kirjaudu ulos"
+    Signed In As: "Kirjauduttu Odyseehen käyttäjänä {name}"
+    Signed Out: "Kirjauduttu ulos Odyseestä"
+    Revoke Failed: "Kirjauduit ulos Odyseestä, mutta Odysee ei vahvistanut kirjautumisen päättymistä. Se päättyy itsestään 30 päivän kuluttua."
+    Signed out by Odysee: "Odysee päätti kirjautumisen. Kirjaudu uudelleen asetuksissa, jotta voit jatkaa tilisi käyttöä."
+    Synced: "Synkronoitu Odyseen kanssa"
+    Sync Failed: "Synkronointi Odyseen kanssa epäonnistui: {error}"
+    Follows Synced: "Seuratut kanavat synkronoitu Odyseestä: {added} lisätty, {removed} poistettu"
   Advanced Options: "Lisäasetukset"
   Related Settings: "Aiheeseen liittyvät asetukset"
   Turn Off Elsewhere: "Voit muuttaa tätä, kun poistat asetuksen ”{setting}” käytöstä kohdassa {location}."
@@ -3043,9 +3064,12 @@ Tooltips:
       VP9: tasapaino tehokkuuden ja yhteensopivuuden välillä, yleensä saatavilla korkeimpaan resoluutioon asti.
       H.264: helpoin purkaa lähes millä tahansa laitteella, mutta kuluttaa enemmän dataa ja jää yleensä 1080p:hen.
       Muutokset koskevat seuraavaa videota. Jos ensisijainen koodekki ei ole saatavilla, käytetään toista.
+    Fallback Video Codec: |
+      Käytetään, kun video ei ole saatavilla ensisijaisella koodekilla, sekä tarkkuuksille, jotka ylittävät ensisijaisen koodekin tarjonnan, jos laitteesi voi purkaa ne laitteistolla.
+      Automaattinen tila korvaa vain puuttuvan ensisijaisen koodekin ja valitsee mahdollisuuksien mukaan sellaisen, jonka laitteesi voi purkaa laitteistolla.
     Always Use Backup Media Server: "Toistaa videot YouTuben ilmoittamalta varapalvelimelta määritetyn palvelimen sijaan, esimerkiksi kun internetpalveluntarjoajasi välimuisti on usein hidas. Muuten OpenTubeX vaihtaa palvelinta vain, kun määritetty palvelin ei vastaa."
     Automatically switch stream extraction methods: "Kokeile yt-dlp:tä, jos sisäänrakennettu toisto epäonnistuu, tai sisäänrakennettua toistoa, jos yt-dlp epäonnistuu."
-    Enable Tabs: "Pitää nykyisen sivun auki. Muut välilehdet säilyvät sovelluksen uudelleenkäynnistykseen asti; ota välilehdet uudelleen käyttöön palauttaaksesi ne."
+    Enable Tabs: "Pitää nykyisen sivun auki. Muut välilehdet säilyvät myös sovelluksen uudelleenkäynnistyksen jälkeen; ota välilehdet uudelleen käyttöön palauttaaksesi ne."
     Data Saver Thumbnails: "Käytä pienemmän tarkkuuden pikkukuvia datankäytön vähentämiseksi."
     Use AI Translation Completions: Täydennä ihmiskäännösten puuttuvat kohdat tekoälyn luomalla tekstillä. Ihmisten tekemät käännökset ovat aina etusijalla.
     Stream Extraction Method: |

@@ -722,6 +722,8 @@ Settings:
     Vim Navigation:
       Label: 'Vim-stila navigado'
       Description: 'Defaŭlte J kaj K rulumas, kaj F montras etikedojn, kiuj malfermas ligilon, kiam vi tajpas ilin, kiel ĉe Vimium. Fokusita ludilo konservas siajn proprajn ŝparvojojn.'
+      Scroll Step: 'Vim-stila ruluma paŝo'
+      Scroll Step Description: 'Kiom malproksimen rulumas unu premo de J aŭ K (la defaŭltaj klavoj). Kun pli granda paŝo, ankaŭ teni la klavon premita rulumas pli rapide.'
     Open Profile List First:
       Label: Malfermi unue la liston de profiloj
       Description: Dekstre alklaku aŭ longe premu la profilan piktogramon por malfermi la rapidajn agordojn.
@@ -750,6 +752,7 @@ Settings:
       Title Lines: "Linioj de titolo"
       Unlimited: "Senlima"
     Preferred Video Codec: Preferata videokodeko
+    Fallback Video Codec: Anstataŭa videokodeko
     Enable Tabs: Ŝalti langetojn
     Thumbnail Swipe Gestures:
       Left: Ŝovi maldekstren sur bildetoj
@@ -934,6 +937,9 @@ Settings:
     Autoplay Comment Animations:
       Label: Aŭtomate ludi GIF-ojn en komentoj
       Tooltip: Ludi movbildojn en komentoj kaj respondoj sen ŝvebi super ili. Malpliigita movo tenas ilin senmovaj.
+    Exact Publish Dates:
+      Label: Montri precizajn publikigajn datojn
+      Description: Montri datojn anstataŭ tempojn kiel “antaŭ 2 semajnoj”. Listoj, por kiuj YouTube ne donas precizan daton, ekzemple serĉrezultoj, konservas la relativan tempon. En abonfluoj, la plej novaj videoj ricevas datojn ĉe la sekva aktualigo.
     Haptic Feedback: Haptika reago
     Ignore System Haptics Setting: Ignori la sisteman agordon pri haptiko
     Share Menu Playlist: Ludlisto por kunhavigitaj videaĵoj
@@ -2228,6 +2234,21 @@ Settings:
     Earn Channel Points: "Gajni kanalpoentojn kaj spektoseriojn"
     Synced: Sinkronigita kun Twitch
     Sync Failed: "Ne eblis sinkronigi kun Twitch: {error}"
+  Odysee Account Settings:
+    Odysee Account Settings: "Odysee-konto"
+    Sync Description: "Kanaloj, kiujn vi eksekvas aŭ malsekvas en Odysee, ŝanĝiĝas ankaŭ en OpenTubeX. Tio, kion vi sekvas ĉi tie, ne ŝanĝas vian Odysee-konton."
+    Unofficial App Warning: "OpenTubeX ne estas oficiala aplikaĵo de Odysee. Odysee ne ofertas limigitan ensaluton por aliaj aplikaĵoj, do ĉi tiu ensaluto povas aliri vian tutan konton, inkluzive de ĝia monujo. OpenTubeX uzas nur vian retpoŝtadreson kaj la kanalojn, kiujn vi sekvas."
+    Sign In Explanation: "OpenTubeX ensalutas kiel la televida aplikaĵo de Odysee: vi aprobas ĝin en la retejo de Odysee, kaj OpenTubeX neniam vidas vian pasvorton. La ensaluto restas en ĉi tiu aparato kaj estas nek sinkronigata nek sekurkopiata."
+    Sign In Instructions: "Malfermu la ensalutpaĝon, ensalutu al Odysee per via pasvorto kaj aprobu la suban kodon. Se via konto ankoraŭ ne havas pasvorton, unue agordu ĝin en viaj agordoj de Odysee."
+    Sign In: "Ensaluti"
+    Sign Out: "Elsaluti"
+    Signed In As: "Ensalutinta al Odysee kiel {name}"
+    Signed Out: "Elsalutinta el Odysee"
+    Revoke Failed: "Vi elsalutis el Odysee, sed Odysee ne konfirmis, ke la ensaluto finiĝis. Ĝi finiĝos memstare post 30 tagoj."
+    Signed out by Odysee: "Odysee finis la ensaluton. Ensalutu denove en Agordoj por plu uzi vian konton."
+    Synced: "Sinkronigita kun Odysee"
+    Sync Failed: "Ne eblis sinkronigi kun Odysee: {error}"
+    Follows Synced: "Sekvataj kanaloj sinkronigitaj el Odysee: {added} aldonitaj, {removed} forigitaj"
   Advanced Options: "Altnivelaj opcioj"
   Related Settings: "Rilataj agordoj"
   Turn Off Elsewhere: "Malŝaltu \"{setting}\" en {location} por ŝanĝi ĉi tion."
@@ -3128,9 +3149,12 @@ Tooltips:
       VP9: ekvilibro inter efikeco kaj kongrueco, kutime disponebla ĝis la plej alta distingivo.
       H.264: la plej facile malkodebla en preskaŭ ĉiu aparato, sed ĝi uzas pli da datumoj kaj kutime ĉesas je 1080p.
       Ŝanĝoj validas por la sekva videaĵo. Se la preferata kodeko ne disponeblas, alia estas uzata.
+    Fallback Video Codec: |
+      Uzata kiam videaĵo ne disponeblas en la preferata kodeko, kaj por pli altaj distingivoj ol la preferata kodeko ofertas, se via aparato povas malkodi ilin per aparataro.
+      Aŭtomata nur anstataŭigas mankantan preferatan kodekon, kaj laŭeble elektas tian, kiun via aparato povas malkodi per aparataro.
     Yattee Server: La yattee-server-servilo, el kiu OpenTubeX ŝargas videaĵojn, kanalojn, ludlistojn kaj serĉrezultojn. La uzantnomo kaj pasvorto estas konservataj nur en ĉi tiu aparato.
     Proxy Videos Through Yattee Server: Plusendas video- kaj sonfluojn tra la servilo. Lasu ĉi tion ŝaltita krom se la servilo kunhavas vian interretan konekton, ĉar YouTube servas fluojn nur al la adreso, kiu petis ilin. Bildetoj ĉiam ŝargiĝas rekte de YouTube.
-    Enable Tabs: Tenas la aktualan paĝon malfermita. Aliaj langetoj estas konservataj ĝis la aplikaĵo restartas; reŝaltu langetojn por restarigi ilin.
+    Enable Tabs: Tenas la aktualan paĝon malfermita. Aliaj langetoj estas konservataj eĉ post kiam la aplikaĵo restartas; reŝaltu langetojn por restarigi ilin.
     Data Saver Thumbnails: Uzi bildetojn kun pli malalta distingivo por malpliigi datumuzon.
     Use AI Translation Completions: Plenigi mankojn en homaj tradukoj per teksto generita de AI. Homaj tradukoj ĉiam havas prioritaton.
     Automatically switch stream extraction methods: Provi yt-dlp se la integrita ludado malsukcesas, aŭ la integritan ludadon se yt-dlp malsukcesas.

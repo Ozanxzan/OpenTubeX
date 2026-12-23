@@ -3,6 +3,7 @@ import { DEFAULT_SIGNAL_ACCENT_COLOR } from './signalTheme.js'
 import { DEFAULT_LANDING_PAGE, DEFAULT_SYSTEM_THEMES, LEGACY_DEFAULT_LANDING_PAGE, DEFAULT_QUICK_PLAYBACK_SPEED_BAR_OPTIONS, DEFAULT_WATCHED_PERCENTAGE_THRESHOLD, MAIN_PROFILE_ID } from './constants.js'
 import { DEFAULT_THUMBNAIL_SIZE } from './renderer/constants/thumbnailSize.js'
 import { DEFAULT_VERTICAL_TAB_HEIGHT } from './renderer/constants/tabHeight.js'
+import { DEFAULT_VIM_SCROLL_STEP } from './renderer/constants/vimScrollStep.js'
 import { DEFAULT_SCROLLBAR_THUMB_WIDTH } from './renderer/constants/scrollbar.js'
 import { DEFAULT_SCROLL_SPEED } from './renderer/helpers/scrollSpeed.js'
 import { DEFAULT_SEARCH_ENGINES_SETTING } from './searchEngines.js'
@@ -129,6 +130,8 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     defaultPlayback: 1,
     defaultProfile: MAIN_PROFILE_ID,
     preferredVideoCodec: 'auto',
+    // Used for videos, and higher resolutions, that the preferred codec isn't available in
+    fallbackVideoCodec: 'auto',
     defaultQuality: '1080',
     meteredNetworkQualityLimit: 'none',
     roamingQualityLimit: 'none',
@@ -227,6 +230,9 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     twitchAccountSyncFollows: false,
     twitchAccountEarnChannelPoints: false,
     twitchAccountSyncState: null,
+    // The Odysee account signed in through the TV device-code flow, or null.
+    odyseeAccount: null,
+    odyseeAccountSyncState: null,
     ytDlpPlaybackAuthMode: 'none',
     ytDlpPlaybackCookiesPath: '',
     ytDlpPlaybackCookiesBrowser: '',
@@ -419,6 +425,7 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     openProfileListFirst: false,
     // Vimium-style keys that scroll, open links from hints, and switch tabs
     vimNavigation: false,
+    vimNavigationScrollStep: DEFAULT_VIM_SCROLL_STEP,
     quickSettings: [...DEFAULT_QUICK_SETTINGS],
     fullscreenActions: [...DEFAULT_FULLSCREEN_ACTIONS],
     // The Android media notification's buttons besides previous, play or pause, and next
@@ -707,6 +714,8 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     showTaskbarMediaButtons: true,
     dateFormat: 'locale',
     timeFormat: 'locale',
+    // Dates instead of relative times like "2 weeks ago", where they are known
+    showExactPublishDates: false,
 
     // The settings below have side effects
     useAITranslationCompletions: true,

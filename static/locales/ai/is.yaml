@@ -639,6 +639,8 @@ Settings:
     Vim Navigation:
       Label: 'Leiðsögn í Vim-stíl'
       Description: 'Sjálfgefið skruna J og K, og F sýnir vísbendingar sem opna tengil þegar þú slærð þær inn, eins og í Vimium. Spilari sem er í fókus heldur sínum eigin flýtileiðum.'
+      Scroll Step: 'Skrunskref í Vim-stíl'
+      Scroll Step Description: 'Hversu langt er skrunað þegar ýtt er einu sinni á J eða K (sjálfgefnu lyklana). Með stærra skrefi er einnig skrunað hraðar þegar lyklinum er haldið inni.'
     Open Profile List First:
       Label: Opna prófílalistann fyrst
       Description: Hægrismelltu á prófíltáknið eða haltu því inni til að opna flýtistillingar.
@@ -669,6 +671,7 @@ Settings:
     Switch to New Tabs: "Skipta yfir í nýja flipa"
     Close Window With Last Tab: 'Loka glugga þegar síðasta flipanum er lokað'
     Preferred Video Codec: Valinn myndmerkjakóði
+    Fallback Video Codec: Varamyndmerkjakóði
     Always Use Backup Media Server: "Nota alltaf vara-miðlaþjón"
     Automatically switch stream extraction methods: "Skipta sjálfkrafa um aðferðir til að sækja streymi"
     Enable Tabs: "Virkja flipa"
@@ -851,6 +854,9 @@ Settings:
     Autoplay Comment Animations:
       Label: Spila GIF-myndir í athugasemdum sjálfkrafa
       Tooltip: Spila hreyfimyndir í athugasemdum og svörum án þess að færa bendilinn yfir þær. Minni hreyfing heldur þeim kyrrum.
+    Exact Publish Dates:
+      Label: Sýna nákvæmar útgáfudagsetningar
+      Description: Sýna dagsetningar í stað tíma eins og „fyrir 2 vikum“. Listar þar sem YouTube gefur ekki upp nákvæma dagsetningu, svo sem leitarniðurstöður, halda afstæða tímanum. Í áskriftarstreymum fá nýjustu myndböndin dagsetningar við næstu uppfærslu.
     Haptic Feedback: Snertisvörun
     Ignore System Haptics Setting: Hunsa kerfisstillingu snertisvörunar
     Share Menu Playlist: Spilunarlisti fyrir samnýtt myndskeið
@@ -2148,6 +2154,21 @@ Settings:
     Earn Channel Points: "Vinna inn rásarstig og áhorfsraðir"
     Synced: Samstillt við Twitch
     Sync Failed: "Ekki tókst að samstilla við Twitch: {error}"
+  Odysee Account Settings:
+    Odysee Account Settings: "Odysee-reikningur"
+    Sync Description: "Rásir sem þú fylgir eða hættir að fylgja á Odysee breytast líka í OpenTubeX. Það sem þú fylgir hér breytir ekki Odysee-reikningnum þínum."
+    Unofficial App Warning: "OpenTubeX er ekki opinbert Odysee-forrit. Odysee býður öðrum forritum ekki takmarkaða innskráningu, svo þessi innskráning hefur aðgang að öllum reikningnum þínum, þar á meðal veskinu. OpenTubeX notar aðeins netfangið þitt og rásirnar sem þú fylgir."
+    Sign In Explanation: "OpenTubeX skráir sig inn eins og sjónvarpsforrit Odysee: þú samþykkir innskráninguna á vefsvæði Odysee og OpenTubeX sér aldrei lykilorðið þitt. Innskráningin helst á þessu tæki og er hvorki samstillt né afrituð."
+    Sign In Instructions: "Opnaðu innskráningarsíðuna, skráðu þig inn á Odysee með lykilorðinu þínu og samþykktu kóðann hér að neðan. Ef reikningurinn þinn er ekki enn með lykilorð skaltu fyrst stilla það í stillingum Odysee."
+    Sign In: "Skrá inn"
+    Sign Out: "Skrá út"
+    Signed In As: "Innskráning á Odysee sem {name}"
+    Signed Out: "Skráð út af Odysee"
+    Revoke Failed: "Útskráning af Odysee tókst, en Odysee staðfesti ekki að innskráningunni væri lokið. Henni lýkur sjálfkrafa eftir 30 daga."
+    Signed out by Odysee: "Odysee batt enda á innskráninguna. Skráðu þig aftur inn í stillingum til að halda áfram að nota reikninginn þinn."
+    Synced: "Samstillt við Odysee"
+    Sync Failed: "Ekki tókst að samstilla við Odysee: {error}"
+    Follows Synced: "Rásir sem þú fylgir samstilltar frá Odysee: {added} bætt við, {removed} fjarlægðar"
   Advanced Options: "Ítarlegri valkostir"
   Related Settings: "Tengdar stillingar"
   Turn Off Elsewhere: "Slökktu á „{setting}“ í flokknum {location} til að breyta þessu."
@@ -3050,9 +3071,12 @@ Tooltips:
       VP9: jafnvægi milli skilvirkni og samhæfni, yfirleitt í boði upp í hæstu upplausn.
       H.264: auðveldast að afkóða á nánast hvaða tæki sem er, en notar meira gagnamagn og nær yfirleitt aðeins upp í 1080p.
       Breytingar gilda frá næsta myndskeiði. Ef valinn kóðari er ekki í boði er annar notaður.
+    Fallback Video Codec: |
+      Notaður þegar myndskeið er ekki í boði með völdum kóðara, og fyrir hærri upplausn en valinn kóðari býður upp á ef tækið þitt getur afkóðað hana með vélbúnaði.
+      Sjálfvirk stilling kemur aðeins í stað valins kóðara sem vantar og velur ef hægt er kóðara sem tækið þitt getur afkóðað með vélbúnaði.
     Always Use Backup Media Server: "Streymir myndböndum frá varaþjóninum sem YouTube tilgreinir í stað úthlutaða þjónsins, til dæmis þegar skyndiminni netþjónustunnar þinnar er oft hægt. Annars skiptir OpenTubeX aðeins þegar úthlutaði þjónninn svarar ekki."
     Automatically switch stream extraction methods: "Prófa yt-dlp ef innbyggð spilun bregst, eða innbyggða spilun ef yt-dlp bregst."
-    Enable Tabs: "Heldur núverandi síðu opinni. Aðrir flipar eru geymdir þar til forritið er endurræst; virkjaðu flipa aftur til að endurheimta þá."
+    Enable Tabs: "Heldur núverandi síðu opinni. Aðrir flipar eru geymdir, jafnvel eftir að forritið er endurræst; virkjaðu flipa aftur til að endurheimta þá."
     Data Saver Thumbnails: "Nota smámyndir í lægri upplausn til að draga úr gagnanotkun."
     Use AI Translation Completions: Fylla í eyður í þýðingum fólks með texta sem gerður er með gervigreind. Þýðingar fólks ganga alltaf fyrir.
     Stream Extraction Method: |

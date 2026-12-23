@@ -640,6 +640,8 @@ Settings:
     Vim Navigation:
       Label: 'Llywio yn null Vim'
       Description: 'Yn ddiofyn, mae J a K yn sgrolio, ac mae F yn dangos awgrymiadau sy''n agor dolen pan fyddwch chi''n eu teipio, fel gyda Vimium. Mae chwaraewr dan sylw yn cadw ei lwybrau byr ei hun.'
+      Scroll Step: 'Cam sgrolio yn null Vim'
+      Scroll Step Description: 'Pa mor bell mae un gwasgiad ar J neu K (y bysellau diofyn) yn sgrolio. Gyda cham mwy, mae dal y fysell i lawr hefyd yn sgrolio’n gyflymach.'
     Open Profile List First:
       Label: Agor y rhestr proffiliau yn gyntaf
       Description: De-gliciwch eicon y proffil neu pwyswch arno a'i ddal i agor y gosodiadau cyflym.
@@ -670,6 +672,7 @@ Settings:
     Switch to New Tabs: "Newid i dabiau newydd"
     Close Window With Last Tab: 'Cau’r ffenestr wrth gau’r tab olaf'
     Preferred Video Codec: Codec fideo dewisol
+    Fallback Video Codec: Codec fideo wrth gefn
     Always Use Backup Media Server: "Defnyddio'r gweinydd cyfryngau wrth gefn bob amser"
     Automatically switch stream extraction methods: "Newid dulliau echdynnu ffrydiau yn awtomatig"
     Enable Tabs: "Galluogi tabiau"
@@ -852,6 +855,9 @@ Settings:
     Autoplay Comment Animations:
       Label: Chwarae GIFs mewn sylwadau yn awtomatig
       Tooltip: Chwarae delweddau wedi'u hanimeiddio mewn sylwadau ac atebion heb hofran drostynt. Mae Llai o symudiad yn eu cadw'n llonydd.
+    Exact Publish Dates:
+      Label: Dangos union ddyddiadau cyhoeddi
+      Description: Dangos dyddiadau yn lle amseroedd fel “2 wythnos yn ôl”. Mae rhestrau lle nad yw YouTube yn rhoi union ddyddiad, fel canlyniadau chwilio, yn cadw’r amser cymharol. Mewn ffrydiau tanysgrifiadau, bydd y fideos diweddaraf yn cael dyddiadau ar yr adnewyddiad nesaf.
     Haptic Feedback: Adborth haptig
     Ignore System Haptics Setting: Anwybyddu gosodiad haptig y system
     Share Menu Playlist: Rhestr chwarae ar gyfer fideos a rannwyd
@@ -2152,6 +2158,21 @@ Settings:
     Earn Channel Points: "Ennill pwyntiau sianel a rhediadau gwylio"
     Synced: Wedi cysoni â Twitch
     Sync Failed: "Methu cysoni â Twitch: {error}"
+  Odysee Account Settings:
+    Odysee Account Settings: "Cyfrif Odysee"
+    Sync Description: "Mae'r sianeli rydych chi'n eu dilyn neu'n rhoi'r gorau i'w dilyn ar Odysee yn newid yn OpenTubeX hefyd. Dydy'r hyn rydych chi'n ei ddilyn yma ddim yn newid eich cyfrif Odysee."
+    Unofficial App Warning: "Nid yw OpenTubeX yn ap Odysee swyddogol. Dydy Odysee ddim yn cynnig mewngofnodi cyfyngedig i apiau eraill, felly gall hwn gael mynediad i'ch cyfrif cyfan, gan gynnwys ei waled. Dim ond eich cyfeiriad e-bost a'r sianeli rydych chi'n eu dilyn mae OpenTubeX yn eu defnyddio."
+    Sign In Explanation: "Mae OpenTubeX yn mewngofnodi fel ap teledu Odysee: rydych chi'n ei gymeradwyo ar wefan Odysee, a dydy OpenTubeX byth yn gweld eich cyfrinair. Mae'r mewngofnodi'n aros ar y ddyfais hon ac nid yw'n cael ei gysoni na'i gadw wrth gefn."
+    Sign In Instructions: "Agorwch y dudalen fewngofnodi, mewngofnodwch i Odysee gyda'ch cyfrinair, a chymeradwywch y cod isod. Os nad oes gan eich cyfrif gyfrinair eto, gosodwch un yn eich gosodiadau Odysee yn gyntaf."
+    Sign In: "Mewngofnodi"
+    Sign Out: "Allgofnodi"
+    Signed In As: "Wedi mewngofnodi i Odysee fel {name}"
+    Signed Out: "Wedi allgofnodi o Odysee"
+    Revoke Failed: "Wedi allgofnodi o Odysee, ond ni chadarnhaodd Odysee fod y mewngofnodi wedi dod i ben. Bydd yn dod i ben ar ei ben ei hun ar ôl 30 diwrnod."
+    Signed out by Odysee: "Daeth Odysee â'r mewngofnodi i ben. Mewngofnodwch eto yn y Gosodiadau i barhau i ddefnyddio'ch cyfrif."
+    Synced: "Wedi cysoni ag Odysee"
+    Sync Failed: "Methu cysoni ag Odysee: {error}"
+    Follows Synced: "Sianeli a ddilynir wedi'u cysoni o Odysee: {added} wedi'u hychwanegu, {removed} wedi'u tynnu"
   Advanced Options: "Dewisiadau uwch"
   Related Settings: "Gosodiadau cysylltiedig"
   Turn Off Elsewhere: "Diffoddwch ‘{setting}’ yn {location} i newid hyn."
@@ -3072,9 +3093,12 @@ Tooltips:
       VP9: cydbwysedd rhwng effeithlonrwydd a chydnawsedd, ar gael fel arfer hyd at y cydraniad uchaf.
       H.264: yr hawsaf i'w ddatgodio ar bron unrhyw ddyfais, ond mae'n defnyddio mwy o ddata ac fel arfer yn stopio ar 1080p.
       Mae newidiadau'n berthnasol i'r fideo nesaf. Os nad yw'r codec a ffefrir ar gael, defnyddir un arall.
+    Fallback Video Codec: |
+      Fe'i defnyddir pan nad yw fideo ar gael yn y codec a ffefrir, ac ar gyfer cydraniadau uwch nag y mae'r codec a ffefrir yn eu cynnig os gall eich dyfais eu datgodio â chaledwedd.
+      Dim ond disodli codec a ffefrir sydd ar goll y mae'r modd awtomatig, gan ddewis un y gall eich dyfais ei ddatgodio â chaledwedd os yw'n bosibl.
     Always Use Backup Media Server: "Yn ffrydio fideos o'r gweinydd wrth gefn y mae YouTube yn ei enwi yn lle'r un a neilltuwyd, er enghraifft pan fo storfa eich darparwr rhyngrwyd yn aml yn araf. Fel arall, dim ond pan nad yw'r gweinydd a neilltuwyd yn ymateb y mae OpenTubeX yn newid."
     Automatically switch stream extraction methods: "Rhoi cynnig ar yt-dlp os bydd y chwarae mewnol yn methu, neu ar y chwarae mewnol os bydd yt-dlp yn methu."
-    Enable Tabs: "Mae’r dudalen bresennol yn aros ar agor. Cedwir tabiau eraill nes i’r ap ailgychwyn; galluogwch dabiau eto i’w hadfer."
+    Enable Tabs: "Mae’r dudalen bresennol yn aros ar agor. Cedwir tabiau eraill hyd yn oed ar ôl i’r ap ailgychwyn; galluogwch dabiau eto i’w hadfer."
     Data Saver Thumbnails: "Defnyddiwch fân-luniau cydraniad is i leihau defnydd data."
     Use AI Translation Completions: Llenwi bylchau mewn cyfieithiadau dynol â thestun a gynhyrchwyd gan AI. Mae cyfieithiadau dynol bob amser yn cael blaenoriaeth.
     Stream Extraction Method: |

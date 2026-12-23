@@ -639,6 +639,8 @@ Settings:
     Vim Navigation:
       Label: 'Vim 风格导航'
       Description: '默认情况下，J 和 K 用于滚动，F 会显示提示，输入提示即可打开链接，就像 Vimium 一样。获得焦点的播放器会保留自己的快捷键。'
+      Scroll Step: 'Vim 风格滚动步长'
+      Scroll Step Description: '每按一次 J 或 K（默认按键）滚动的距离。步长越大，按住按键时的滚动速度也越快。'
     Open Profile List First:
       Label: 优先打开个人资料列表
       Description: 右键点击或长按个人资料图标即可打开快捷设置。
@@ -669,6 +671,7 @@ Settings:
     Switch to New Tabs: "切换到新标签页"
     Close Window With Last Tab: '关闭最后一个标签页时关闭窗口'
     Preferred Video Codec: 首选视频编解码器
+    Fallback Video Codec: 备用视频编解码器
     Always Use Backup Media Server: "始终使用备用媒体服务器"
     Automatically switch stream extraction methods: "自动切换流提取方法"
     Enable Tabs: "启用标签页"
@@ -851,6 +854,9 @@ Settings:
     Autoplay Comment Animations:
       Label: 自动播放评论中的 GIF
       Tooltip: 无需将鼠标悬停在上面，即可播放评论和回复中的动图。开启“减少动态效果”时，它们保持静止。
+    Exact Publish Dates:
+      Label: 显示准确的发布日期
+      Description: 显示日期，而不是“2 周前”这样的时间。对于 YouTube 不提供准确日期的列表（例如搜索结果），仍显示相对时间。在订阅源中，最新的视频会在下次刷新时获得日期。
     Haptic Feedback: 触感反馈
     Ignore System Haptics Setting: 忽略系统触感设置
     Share Menu Playlist: 用于分享视频的播放列表
@@ -2141,6 +2147,21 @@ Settings:
     Earn Channel Points: "赚取频道积分和观看连胜"
     Synced: 已与 Twitch 同步
     Sync Failed: 无法与 Twitch 同步：{error}
+  Odysee Account Settings:
+    Odysee Account Settings: "Odysee 账号"
+    Sync Description: "你在 Odysee 上关注或取消关注的频道也会在 OpenTubeX 中更改。你在此处的关注不会更改你的 Odysee 账号。"
+    Unofficial App Warning: "OpenTubeX 不是 Odysee 官方应用。Odysee 没有为其他应用提供受限登录，因此此登录可以访问你的整个账号，包括其钱包。OpenTubeX 只会使用你的邮箱地址和你关注的频道。"
+    Sign In Explanation: "OpenTubeX 像 Odysee 的电视应用一样登录：你在 Odysee 网站上批准登录，OpenTubeX 永远不会看到你的密码。登录信息仅保存在此设备上，不会同步或备份。"
+    Sign In Instructions: "打开登录页面，使用密码登录 Odysee，然后批准下方的代码。如果你的账号还没有密码，请先在 Odysee 设置中设置一个。"
+    Sign In: "登录"
+    Sign Out: "退出登录"
+    Signed In As: "已以 {name} 的身份登录 Odysee"
+    Signed Out: "已退出 Odysee 账号"
+    Revoke Failed: "已退出 Odysee，但 Odysee 未确认登录已结束。登录会在 30 天后自动结束。"
+    Signed out by Odysee: "Odysee 已终止登录。请在设置中重新登录以继续使用你的账号。"
+    Synced: "已与 Odysee 同步"
+    Sync Failed: "无法与 Odysee 同步：{error}"
+    Follows Synced: "已从 Odysee 同步关注的频道：新增 {added} 个，移除 {removed} 个"
   Advanced Options: "高级选项"
   Related Settings: "相关设置"
   Turn Off Elsewhere: "在{location}中关闭“{setting}”即可更改此项。"
@@ -3033,9 +3054,12 @@ Tooltips:
       VP9：兼顾效率与兼容性，通常可用到最高分辨率。
       H.264：几乎在任何设备上都最容易解码，但会使用更多数据，通常最高只有 1080p。
       更改对下一个视频生效。如果首选编解码器不可用，会使用其他编解码器。
+    Fallback Video Codec: |
+      当视频没有首选编解码器的版本时使用；如果设备可以硬件解码，也用于高于首选编解码器所提供的分辨率。
+      自动模式仅在缺少首选编解码器时进行替换，并尽可能选择设备可以硬件解码的编解码器。
     Always Use Backup Media Server: "从 YouTube 指定的备用服务器而非分配的服务器播放视频，例如当你的网络服务提供商的缓存经常很慢时。否则，OpenTubeX 仅在分配的服务器无响应时才切换。"
     Automatically switch stream extraction methods: "内置播放失败时尝试 yt-dlp，yt-dlp 失败时尝试内置播放。"
-    Enable Tabs: "保持当前页面打开。其他标签页会保留到应用重启，再次启用标签页即可恢复。"
+    Enable Tabs: "保持当前页面打开。其他标签页在应用重启后仍会保留，再次启用标签页即可恢复。"
     Data Saver Thumbnails: "使用较低分辨率的缩略图以减少数据用量。"
     Use AI Translation Completions: 使用 AI 生成的文本补全人工翻译中的缺失内容。始终优先使用人工翻译。
     Stream Extraction Method: |

@@ -351,7 +351,6 @@ body,
   --activity-slowing-color: var(--notice-icon-color);
   --activity-inactive-color: oklch(from var(--primary-text-color) clamp(0.5 * var(--oklch-l), l, 0.82 * var(--oklch-l)) 0.17 29deg);
   --members-only-color: #1b7331;
-  --favorite-icon-filter: grayscale(1) sepia(1) saturate(2.2) hue-rotate(68deg) brightness(0.9);
 
   /* For the 'About' page, show the logo with the primary text color by default */
   --logo-primary-color: var(--primary-text-color);
@@ -432,7 +431,9 @@ body,
   --switch-touch-height: var(--phone-touch-target, 48px);
 }
 
-::selection {
+/* Only the body, see helpers/highlightInheritance.js. */
+body::selection,
+:root.noHighlightInheritance body *::selection {
   color: var(--selection-text-color);
   background-color: var(--selection-background-color);
 }
@@ -2924,6 +2925,19 @@ a:any-link {
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation-duration: 200ms;
+}
+
+/* A theme change grows the new theme over the old one, see helpers/themeReveal.js. */
+:root.themeRevealActive::view-transition-group(root),
+:root.themeRevealActive::view-transition-old(root),
+:root.themeRevealActive::view-transition-new(root) {
+  mix-blend-mode: normal;
+  animation: none;
+}
+
+/* Captured by itself, the detached mini player would cover open dialogs. */
+:root.themeRevealActive .crossTabMiniPlayerLayer > .ftVideoPlayer {
+  view-transition-name: none;
 }
 
 /* Electron builds whose Chromium crashes on style updates in content-visibility

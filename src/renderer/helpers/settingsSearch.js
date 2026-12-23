@@ -18,6 +18,7 @@ import { normalizeRemoveWatchedVideosThreshold } from './playlist-preferences-sy
 import { PLATFORM_METADATA } from '../../platforms/routes.js'
 import { normalizeDisabledPlatforms } from '../../disabledPlatforms.js'
 import { hasTouchScreen } from './touchScreen.js'
+import { isMobileWeb } from './mobilePlayer.js'
 
 // The Android app lock settings in the Privacy category; the rest of the group is the lock screen.
 const APP_LOCK_SEARCH_KEYS = new Set(['Title', 'Enable', 'Lock After'])
@@ -73,10 +74,12 @@ const DEPENDENT_SETTINGS = {
     (getters.getShowVideoTitleWhenPaused || getters.getHideFullscreenVideoTitle) &&
     getters.getShowFullscreenActionsWhenPaused
   ),
+  'Settings.General Settings.Fallback Video Codec': getters => getters.getPreferredVideoCodec !== 'auto',
   'Settings.General Settings.New Tab Position': tabsShown,
   'Settings.General Settings.Tab Close Focus': tabsShown,
   'Settings.General Settings.Switch to New Tabs': tabsShown,
   'Settings.General Settings.Ignore System Haptics Setting': getters => getters.getHapticFeedback,
+  'Settings.General Settings.Vim Navigation.Scroll Step': getters => getters.getVimNavigation,
   'Settings.General Settings.Avoid translation.Untranslated Languages': getters => getters.getAvoidTranslation !== 'disabled',
   // The web build without the local API translates on the device only.
   'Settings.General Settings.Comment Translation.Translation Service': () => !!process.env.SUPPORTS_LOCAL_API,
@@ -230,8 +233,9 @@ function getSettingsSearchSettingKeys(source, tm) {
 function getSettingsSearchSourceValues(source, options) {
   if (options.isIos && ['external-software', 'proxy', 'tab-unloading'].includes(source.type)) return []
   if (options.isCapacitor && source.type === 'context-menu-search') return []
-  if (isLiteBuild && ['external-software', 'download', 'yt-dlp-streaming', 'twitch-account'].includes(source.type)) return []
-  if (source.type === 'twitch-account' && normalizeDisabledPlatforms(options.store.getters.getDisabledPlatforms).includes('twitch')) return []
+  if (isLiteBuild && ['external-software', 'download', 'yt-dlp-streaming', 'twitch-account', 'odysee-account'].includes(source.type)) return []
+  const accountPlatform = { 'twitch-account': 'twitch', 'odysee-account': 'odysee' }[source.type]
+  if (accountPlatform && normalizeDisabledPlatforms(options.store.getters.getDisabledPlatforms).includes(accountPlatform)) return []
   if (source.subpage === 'quick-playback-speed' && !options.store.getters.getUseQuickPlaybackSpeedBar) return []
   if (source.type === 'media-notification' && !(options.isCapacitor && !options.isIos)) return []
   if (source.electronOnly && !options.usingElectron && !(options.isCapacitor && (source.capacitorSupported || ['external-software', 'download', 'yt-dlp-streaming'].includes(source.type)))) return []
@@ -343,6 +347,7 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
     isLinuxWayland,
     supportsAutoPictureInPictureMinimize = !isLinuxWayland,
     touchScreen = hasTouchScreen(),
+    mobilePlayer = isCapacitor || isMobileWeb,
   } = options
   const [group, item] = path
 
@@ -357,6 +362,9 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
   }
   if (sectionType === 'twitch-account' && group !== 'Twitch Account Settings') {
     return (group === 'Sign In') !== (typeof store.getters.getTwitchAccount?.accessToken === 'string')
+  }
+  if (sectionType === 'odysee-account' && group !== 'Odysee Account Settings') {
+    return (group === 'Sign In') !== (typeof store.getters.getOdyseeAccount?.accessToken === 'string')
   }
 
   // These need the desktop main process or the Android background worker.
@@ -494,7 +502,8 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
     // Other platforms play through yt-dlp
     if (group === 'Platforms You Use') return (usingElectron || isCapacitor) && !isLiteBuild
     if (['Stream Extraction Method', 'Automatically switch stream extraction methods'].includes(group)) return usingElectron || isCapacitor
-    if (['Enable Tabs', 'Mobile Layout', 'Swipe to refresh', 'Haptic Feedback', 'Ignore System Haptics Setting', 'Share Menu Playlist'].includes(group)) {
+    if (group === 'Enable Tabs') return usingElectron || isCapacitor
+    if (['Mobile Layout', 'Swipe to refresh', 'Haptic Feedback', 'Ignore System Haptics Setting', 'Share Menu Playlist'].includes(group)) {
       return isCapacitor
     }
     if (group === 'Vim Navigation') return !store.getters.getTelevision
@@ -684,7 +693,7 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
   }
 
   if (sectionType === 'channel') {
-    if (isCapacitor && group === 'Auto Save Volume') {
+    if (mobilePlayer && group === 'Auto Save Volume') {
       return false
     }
     if (['Channel Settings', 'Enable Channel Playback Settings'].includes(group)) {
@@ -782,7 +791,7 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
     return false
   }
 
-  if (sectionType === 'player-controls' && isCapacitor && group === 'Center Play Button') {
+  if (sectionType === 'player-controls' && mobilePlayer && group === 'Center Play Button') {
     return false
   }
 
@@ -790,7 +799,7 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
     return false
   }
 
-  if (sectionType === 'player' && isCapacitor && [
+  if (sectionType === 'player' && mobilePlayer && [
     'Default Volume',
     'Remember Volume',
     'Scroll Volume Over Video Player',
@@ -822,12 +831,17 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
     return isCapacitor || touchScreen
   }
 
-  if (sectionType === 'player' && !isCapacitor && [
-    'Rotate Wide Videos to Landscape in Fullscreen',
+  if (sectionType === 'player' && !mobilePlayer && [
     'Swipe Up or Down to Enter or Exit Fullscreen',
     'Swipe Left or Right to Seek in Fullscreen',
     'Show Swipe to Seek Preview',
     'Double-Tap With Two Fingers to Skip Chapters',
+  ].includes(group)) {
+    return false
+  }
+
+  if (sectionType === 'player' && !isCapacitor && [
+    'Rotate Wide Videos to Landscape in Fullscreen',
     'Swipe Gestures',
     'Continue Playback When Screen Is Locked',
     'Switch to Audio in Background',

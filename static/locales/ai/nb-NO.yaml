@@ -639,6 +639,8 @@ Settings:
     Vim Navigation:
       Label: 'Navigasjon i Vim-stil'
       Description: 'Som standard ruller J og K, og F viser etiketter som åpner en lenke når du skriver dem inn, som i Vimium. En avspiller i fokus beholder sine egne snarveier.'
+      Scroll Step: 'Rullesteg i Vim-stil'
+      Scroll Step Description: 'Hvor langt ett trykk på J eller K (standardtastene) ruller. Med et større steg ruller siden også raskere når du holder tasten inne.'
     Open Profile List First:
       Label: Åpne profillisten først
       Description: Høyreklikk på profilikonet eller hold det inne for å åpne hurtiginnstillingene.
@@ -669,6 +671,7 @@ Settings:
     Switch to New Tabs: "Bytt til nye faner"
     Close Window With Last Tab: 'Lukk vinduet når den siste fanen lukkes'
     Preferred Video Codec: Foretrukket videokodek
+    Fallback Video Codec: Reservevideokodek
     Always Use Backup Media Server: "Bruk alltid reservemedieserveren"
     Automatically switch stream extraction methods: "Bytt automatisk mellom metoder for strømuttrekk"
     Enable Tabs: "Aktiver faner"
@@ -851,6 +854,9 @@ Settings:
     Autoplay Comment Animations:
       Label: Spill av GIF-er i kommentarer automatisk
       Tooltip: Spill av animerte bilder i kommentarer og svar uten å holde pekeren over dem. Redusert bevegelse holder dem stille.
+    Exact Publish Dates:
+      Label: Vis nøyaktige publiseringsdatoer
+      Description: Vis datoer i stedet for tider som «for 2 uker siden». Lister der YouTube ikke oppgir en nøyaktig dato, for eksempel søkeresultater, beholder den relative tiden. I abonnementsfeeder får de nyeste videoene datoer ved neste oppdatering.
     Haptic Feedback: Haptisk tilbakemelding
     Ignore System Haptics Setting: Ignorer systemets innstilling for haptisk tilbakemelding
     Share Menu Playlist: Spilleliste for delte videoer
@@ -2142,6 +2148,21 @@ Settings:
     Earn Channel Points: "Tjen kanalpoeng og seerrekker"
     Synced: Synkronisert med Twitch
     Sync Failed: "Kunne ikke synkronisere med Twitch: {error}"
+  Odysee Account Settings:
+    Odysee Account Settings: "Odysee-konto"
+    Sync Description: "Kanaler du følger eller slutter å følge på Odysee, endres også i OpenTubeX. Det du følger her, endrer ikke Odysee-kontoen din."
+    Unofficial App Warning: "OpenTubeX er ikke en offisiell Odysee-app. Odysee tilbyr ingen begrenset innlogging for andre apper, så denne innloggingen har tilgang til hele kontoen din, også lommeboken. OpenTubeX bruker bare e-postadressen din og kanalene du følger."
+    Sign In Explanation: "OpenTubeX logger inn som Odysees TV-app: du godkjenner innloggingen på Odysees nettsted, og OpenTubeX ser aldri passordet ditt. Innloggingen blir værende på denne enheten og blir verken synkronisert eller sikkerhetskopiert."
+    Sign In Instructions: "Åpne innloggingssiden, logg inn på Odysee med passordet ditt, og godkjenn koden nedenfor. Hvis kontoen din ikke har et passord ennå, må du først angi et i Odysee-innstillingene."
+    Sign In: "Logg inn"
+    Sign Out: "Logg ut"
+    Signed In As: "Logget inn på Odysee som {name}"
+    Signed Out: "Logget ut av Odysee"
+    Revoke Failed: "Logget ut av Odysee, men Odysee bekreftet ikke at innloggingen ble avsluttet. Den avsluttes av seg selv etter 30 dager."
+    Signed out by Odysee: "Odysee avsluttet innloggingen. Logg inn igjen i innstillingene for å fortsette å bruke kontoen din."
+    Synced: "Synkronisert med Odysee"
+    Sync Failed: "Kunne ikke synkronisere med Odysee: {error}"
+    Follows Synced: "Fulgte kanaler synkronisert fra Odysee: {added} lagt til, {removed} fjernet"
   Advanced Options: "Avanserte alternativer"
   Related Settings: "Relaterte innstillinger"
   Turn Off Elsewhere: "Slå av «{setting}» under {location} for å endre dette."
@@ -3039,9 +3060,12 @@ Tooltips:
       VP9: en balanse mellom effektivitet og kompatibilitet, vanligvis tilgjengelig opp til høyeste oppløsning.
       H.264: den enkleste å dekode på nesten alle enheter, men bruker mer data og stopper vanligvis ved 1080p.
       Endringer gjelder fra neste video. Hvis den foretrukne kodeken ikke er tilgjengelig, brukes en annen.
+    Fallback Video Codec: |
+      Brukes når en video ikke er tilgjengelig i den foretrukne kodeken, og for høyere oppløsninger enn den foretrukne kodeken tilbyr, hvis enheten din kan dekode dem med maskinvare.
+      Automatisk erstatter bare en manglende foretrukket kodek, og velger om mulig en som enheten din kan dekode med maskinvare.
     Always Use Backup Media Server: "Strømmer videoer fra reserveserveren YouTube oppgir i stedet for den tildelte, for eksempel når hurtigbufferen hos internettleverandøren din ofte er treg. Ellers bytter OpenTubeX bare når den tildelte serveren ikke svarer."
     Automatically switch stream extraction methods: "Prøv yt-dlp hvis innebygd avspilling mislykkes, eller innebygd avspilling hvis yt-dlp mislykkes."
-    Enable Tabs: "Holder den gjeldende siden åpen. Andre faner beholdes til appen startes på nytt; aktiver faner igjen for å gjenopprette dem."
+    Enable Tabs: "Holder den gjeldende siden åpen. Andre faner beholdes også etter at appen startes på nytt; aktiver faner igjen for å gjenopprette dem."
     Data Saver Thumbnails: "Bruk miniatyrbilder med lavere oppløsning for å redusere databruken."
     Use AI Translation Completions: Fyll ut mangler i menneskelige oversettelser med KI-generert tekst. Menneskelige oversettelser prioriteres alltid.
     Stream Extraction Method: |

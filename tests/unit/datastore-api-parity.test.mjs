@@ -579,18 +579,18 @@ const recorded = {
     saveTab: [{ name: 'refuses a tab without items', args: [{ channelId, tab: 'videos' }], rejects: /^invalid channel index tab$/ }],
     savePlaylist: [{ name: 'refuses a playlist without videos', args: [{ playlistId: 'PL' }], rejects: /^invalid channel index playlist$/ }],
     setCrawled: [
-      { name: 'refuses a missing outcome', args: [channelId], rejects: /^invalid channel index channel$/ },
-      { name: 'saves the outcome', args: [channelId, false], result: 1, calls: [['setCrawled', [channelId, false]]], reply: 1 },
+      { name: 'refuses a missing outcome', args: [channelId, false], rejects: /^invalid channel index channel$/ },
+      { name: 'saves the outcome', args: [channelId, false, true], result: 1, calls: [['setCrawled', [channelId, false, true]]], reply: 1 },
     ],
     getChannel: [
       { name: 'refuses an ID that is no string', args: [5], rejects: /^invalid channel ID$/ },
-      { name: 'reads the channel', args: [channelId], result: { channelId }, reply: { channelId } },
+      { name: 'replies with the channel as text', args: [channelId], result: { channelId }, reply: JSON.stringify({ channelId }) },
     ],
     getChannels: [{ name: 'refuses IDs that are no list', args: [channelId], rejects: /^invalid channel IDs$/ }],
     getPlaylistCounts: [{ name: 'refuses IDs that are no list', args: ['PL'], rejects: /^invalid playlist IDs$/ }],
     findVideos: [
       { name: 'refuses IDs that are no list', args: [{}], rejects: /^invalid channel IDs$/ },
-      { name: 'reads the videos', args: [[channelId]], result: [], calls: [['findVideos', [[channelId]]]], reply: [] },
+      { name: 'replies with the videos as text', args: [[channelId]], result: [{ videoId: 'a' }], calls: [['findVideos', [[channelId]]]], reply: '[{"videoId":"a"}]' },
     ],
     getStats: [{ name: 'sends nothing', result: { channels: 1 }, reply: { channels: 1 } }],
     deleteAll: [{ name: 'sends nothing', result: 3, reply: 3 }],

@@ -755,6 +755,8 @@ Settings:
     Vim Navigation:
       Label: 'Vim stiliaus naršymas'
       Description: 'Pagal numatytuosius nustatymus J ir K slenka puslapį, o F parodo užuominas, kurias surinkus atidaroma nuoroda, kaip Vimium. Fokusuotas grotuvas išlaiko savo sparčiuosius klavišus.'
+      Scroll Step: 'Vim stiliaus slinkimo žingsnis'
+      Scroll Step Description: 'Kiek paslenka vienas J arba K (numatytųjų klavišų) paspaudimas. Pasirinkus didesnį žingsnį, laikant klavišą nuspaustą taip pat slenkama greičiau.'
     Open Profile List First:
       Label: Pirmiausia atverti profilių sąrašą
       Description: Norėdami atverti sparčiąsias nuostatas, dešiniuoju pelės mygtuku spustelėkite profilio piktogramą arba ją palaikykite nuspaudę.
@@ -785,6 +787,7 @@ Settings:
     Switch to New Tabs: "Pereiti į naujas korteles"
     Close Window With Last Tab: 'Uždaryti langą uždarius paskutinį skirtuką'
     Preferred Video Codec: Pageidaujamas vaizdo kodekas
+    Fallback Video Codec: Atsarginis vaizdo kodekas
     Always Use Backup Media Server: "Visada naudoti atsarginį medijos serverį"
     Automatically switch stream extraction methods: "Automatiškai keisti srauto išgavimo metodus"
     Enable Tabs: "Įjungti skirtukus"
@@ -972,6 +975,9 @@ Settings:
     Autoplay Comment Animations:
       Label: Automatiškai leisti GIF komentaruose
       Tooltip: Leisti animuotus vaizdus komentaruose ir atsakymuose neužvedus ant jų žymeklio. Įjungus „Mažiau animacijos“ jie lieka nejudantys.
+    Exact Publish Dates:
+      Label: Rodyti tikslias paskelbimo datas
+      Description: Rodyti datas vietoj laiko, pvz., „prieš 2 savaites“. Sąrašuose, kuriems „YouTube“ nepateikia tikslios datos, pvz., paieškos rezultatuose, lieka santykinis laikas. Prenumeratų srautuose naujausi vaizdo įrašai gaus datas per kitą atnaujinimą.
     Haptic Feedback: Haptinis atsakas
     Ignore System Haptics Setting: Nepaisyti sistemos haptikos nustatymo
     Share Menu Playlist: Grojaraštis bendrinamiems vaizdo įrašams
@@ -2420,6 +2426,21 @@ Settings:
     Earn Channel Points: "Rinkti kanalo taškus ir žiūrėjimo serijas"
     Synced: Sinchronizuota su Twitch
     Sync Failed: "Nepavyko sinchronizuoti su Twitch: {error}"
+  Odysee Account Settings:
+    Odysee Account Settings: "Odysee paskyra"
+    Sync Description: "Kanalai, kuriuos pradedate ar nustojate sekti Odysee, pasikeičia ir OpenTubeX. Tai, ką sekate čia, nekeičia jūsų Odysee paskyros."
+    Unofficial App Warning: "OpenTubeX nėra oficiali Odysee programa. Odysee nesiūlo riboto prisijungimo kitoms programoms, todėl šis prisijungimas gali pasiekti visą jūsų paskyrą, įskaitant piniginę. OpenTubeX naudoja tik jūsų el. pašto adresą ir sekamus kanalus."
+    Sign In Explanation: "OpenTubeX prisijungia kaip Odysee TV programėlė: prisijungimą patvirtinate Odysee svetainėje, o OpenTubeX niekada nemato jūsų slaptažodžio. Prisijungimas lieka šiame įrenginyje ir nėra sinchronizuojamas ar įtraukiamas į atsargines kopijas."
+    Sign In Instructions: "Atverkite prisijungimo puslapį, prisijunkite prie Odysee su savo slaptažodžiu ir patvirtinkite žemiau esantį kodą. Jei jūsų paskyra dar neturi slaptažodžio, pirmiausia nustatykite jį Odysee nustatymuose."
+    Sign In: "Prisijungti"
+    Sign Out: "Atsijungti"
+    Signed In As: "Prisijungta prie Odysee kaip {name}"
+    Signed Out: "Atsijungta nuo Odysee"
+    Revoke Failed: "Atsijungta nuo Odysee, bet Odysee nepatvirtino, kad prisijungimas baigtas. Jis baigsis savaime po 30 dienų."
+    Signed out by Odysee: "Odysee nutraukė prisijungimą. Prisijunkite iš naujo nustatymuose, kad galėtumėte toliau naudoti savo paskyrą."
+    Synced: "Sinchronizuota su Odysee"
+    Sync Failed: "Nepavyko sinchronizuoti su Odysee: {error}"
+    Follows Synced: "Sekami kanalai sinchronizuoti iš Odysee: pridėta {added}, pašalinta {removed}"
   Advanced Options: "Išplėstinės parinktys"
   Related Settings: "Susiję nustatymai"
   Turn Off Elsewhere: "Kad tai pakeistumėte, išjunkite „{setting}“ skiltyje {location}."
@@ -3457,9 +3478,12 @@ Tooltips:
       VP9: efektyvumo ir suderinamumo pusiausvyra, paprastai prieinamas iki didžiausios raiškos.
       H.264: lengviausiai dekoduojamas beveik bet kuriame įrenginyje, bet naudoja daugiau duomenų ir paprastai baigiasi ties 1080p.
       Pakeitimai taikomi kitam vaizdo įrašui. Jei pageidaujamas kodekas nepasiekiamas, naudojamas kitas.
+    Fallback Video Codec: |
+      Naudojamas, kai vaizdo įrašas nepasiekiamas pageidaujamu kodeku, taip pat didesnei raiškai, nei siūlo pageidaujamas kodekas, jei jūsų įrenginys gali ją dekoduoti aparatiškai.
+      Automatinis režimas tik pakeičia trūkstamą pageidaujamą kodeką ir, jei įmanoma, parenka tokį, kurį jūsų įrenginys gali dekoduoti aparatiškai.
     Always Use Backup Media Server: "Transliuoja vaizdo įrašus iš YouTube nurodyto atsarginio serverio vietoje priskirto, pavyzdžiui, kai jūsų interneto tiekėjo podėlis dažnai būna lėtas. Kitu atveju OpenTubeX persijungia tik tada, kai priskirtas serveris neatsako."
     Automatically switch stream extraction methods: "Bandyti yt-dlp, jei integruotas atkūrimas nepavyksta, arba integruotą atkūrimą, jei yt-dlp nepavyksta."
-    Enable Tabs: "Dabartinis puslapis lieka atvertas. Kitos kortelės išsaugomos iki programos paleidimo iš naujo; vėl įjunkite korteles, kad jas atkurtumėte."
+    Enable Tabs: "Dabartinis puslapis lieka atvertas. Kitos kortelės išsaugomos net ir paleidus programą iš naujo; vėl įjunkite korteles, kad jas atkurtumėte."
     Data Saver Thumbnails: "Naudoti mažesnės raiškos miniatiūras, kad sumažėtų duomenų naudojimas."
     Use AI Translation Completions: Užpildyti žmonių vertimų spragas DI sugeneruotu tekstu. Žmonių vertimams visada teikiama pirmenybė.
     Stream Extraction Method: |

@@ -45,7 +45,7 @@ import { normalizeFullscreenActions } from '../../helpers/fullscreenActions.js'
 import { normalizeMediaNotificationButtons } from '../../helpers/mediaNotificationButtons.js'
 import { normalizeFloatingMiniPlayerControls, normalizePhoneMiniPlayerControls } from '../../helpers/miniPlayerControls.js'
 import { normalizeSubscriptionTabs } from '../../helpers/subscriptionTabs.js'
-import { normalizeControlBarButtons } from '../../helpers/controlBarButtons.js'
+import { getShownControlBarButtons, normalizeControlBarButtons } from '../../helpers/controlBarButtons.js'
 import { normalizeHiddenPlayerMenuControls, normalizePlayerMenuControls, withoutControlBarButtons } from '../../helpers/playerMenuControls.js'
 import { createOptimisticSettingUpdater, createSavedSettingEditor, createSettingUpdateQueue, createSettingWriteTracker } from '../../helpers/settingUpdateQueue.js'
 import { seenMarksState, withSeenMarkChanges } from '../../helpers/seenMarksState.js'
@@ -489,6 +489,20 @@ const sideEffectHandlers = {
       dispatch('clearTabSkipSilence')
     }
   },
+
+  // Session sync skips the tabs while they are off, so it catches up once they
+  // are back on, after a sync that is still running and skipped them
+  enableMobileTabs: async ({ dispatch, rootGetters, rootState }) => {
+    // Side effects run before the new value is committed
+    await Promise.resolve()
+    if (!rootGetters.getTabsEnabled || !rootState.settings.syncServerEnabled) return
+    dispatch('scheduleSyncServer', 'sessions')
+    // Videos sent from other devices wait for tabs, also without session sync.
+    // A refresh still running may have skipped them, so this one runs after it.
+    dispatch('refreshSyncServerEvents', { fresh: true })
+      .catch(error => console.error('Failed to open the videos sent while tabs were off', error))
+  },
+  tvLayout: (context) => sideEffectHandlers.enableMobileTabs(context),
 
   rememberTabNavigationHistory: (_, value) => {
     // Sync (or clear) the histories of already-open tabs right away,
@@ -1028,11 +1042,11 @@ const customGetters = {
   getFloatingMiniPlayerControls: (state) => normalizeFloatingMiniPlayerControls(state.floatingMiniPlayerControls),
   getPhoneMiniPlayerControls: (state) => normalizePhoneMiniPlayerControls(state.phoneMiniPlayerControls),
   getSubscriptionTabs: (state) => normalizeSubscriptionTabs(state.subscriptionTabs),
-  getControlBarButtons: (state) => normalizeControlBarButtons(state.controlBarButtons),
+  getControlBarButtons: (state) => getShownControlBarButtons(state.controlBarButtons),
   getPlayerMenuControls: (state) => normalizePlayerMenuControls(state.playerMenuControls),
   getHiddenPlayerMenuControls: (state) => withoutControlBarButtons(
     normalizeHiddenPlayerMenuControls(state.hiddenPlayerMenuControls),
-    normalizeControlBarButtons(state.controlBarButtons)
+    getShownControlBarButtons(state.controlBarButtons)
   ),
   getQuickSettings: (state) => normalizeQuickSettings(state.quickSettings),
 
@@ -1564,6 +1578,9 @@ const customActions = {
   ),
   updateFollowedRssFeeds: ({ commit, state }, update) => updateSharedSetting(commit, state, 'followedRssFeeds', update),
   updateFollowedChannels: ({ commit, state }, update) => updateSharedSetting(commit, state, 'followedChannels', update),
+  // Takes the new account, or a function that edits the saved one, so that
+  // renewed tokens can't bring back a sign-in that another window ended.
+  updateOdyseeAccount: ({ commit, state }, update) => updateSharedSetting(commit, state, 'odyseeAccount', update),
   updateTwitchAutoplayLiveChannels: ({ commit, state }, update) => updateSharedSetting(commit, state, 'twitchAutoplayLiveChannels', update),
   updateChannelsHidden: ({ commit, state }, update) => updateSharedSetting(commit, state, 'channelsHidden', update),
   updateVideosHidden: ({ commit, state }, update) => updateSharedSetting(commit, state, 'videosHidden', update),
@@ -1746,32 +1763,37 @@ const customActions = {
     commit, state, 'signalAccentColor', normalizeSignalAccentColor(value)
   ),
 
-  updateBaseTheme: ({ commit, rootGetters }, value) => updateValidatedSetting(
+  updateBaseTheme: ({ commit, rootGetters, state }, value) => updateOrderedSetting(
     commit,
+    state,
     'baseTheme',
     resolveBaseTheme(value, 'system', rootGetters.getCustomThemes)
   ),
 
-  updateSystemLightTheme: ({ commit, rootGetters }, value) => updateValidatedSetting(
+  updateSystemLightTheme: ({ commit, rootGetters, state }, value) => updateOrderedSetting(
     commit,
+    state,
     'systemLightTheme',
     resolveSystemTheme(value, 'light', rootGetters.getCustomThemes)
   ),
 
-  updateSystemDarkTheme: ({ commit, rootGetters }, value) => updateValidatedSetting(
+  updateSystemDarkTheme: ({ commit, rootGetters, state }, value) => updateOrderedSetting(
     commit,
+    state,
     'systemDarkTheme',
     resolveSystemTheme(value, 'dark', rootGetters.getCustomThemes)
   ),
 
-  updateMainColor: ({ commit }, value) => updateValidatedSetting(
+  updateMainColor: ({ commit, state }, value) => updateOrderedSetting(
     commit,
+    state,
     'mainColor',
     resolveColor(value, 'Red')
   ),
 
-  updateSecColor: ({ commit }, value) => updateValidatedSetting(
+  updateSecColor: ({ commit, state }, value) => updateOrderedSetting(
     commit,
+    state,
     'secColor',
     resolveColor(value, 'Blue')
   ),

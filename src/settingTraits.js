@@ -30,6 +30,7 @@ export const SETTING_TRAITS = Object.freeze({
   yatteePassword: { secret: true },
   invidiousInstanceCredentials: { secret: true },
   twitchAccount: { secret: true },
+  odyseeAccount: { secret: true },
 
   // Which profile's own settings show and the shared values they replace,
   // see `profileSettingsState` in the settings store.
@@ -98,10 +99,11 @@ export const SETTING_TRAITS = Object.freeze({
   youTubeAccountLoadRatings: { transferable: false },
   youTubeAccountReplyNotifications: { transferable: false },
   youTubeAccountPlayback: { transferable: false },
-  // So is the Twitch account.
+  // So are the Twitch and Odysee accounts.
   twitchAccountSyncFollows: { transferable: false },
   twitchAccountEarnChannelPoints: { transferable: false },
   twitchAccountSyncState: { transferable: false },
+  odyseeAccountSyncState: { transferable: false },
   // Scrolling, the tray and the app icon depend on this device.
   disableSmoothScrolling: { transferable: false },
   useTrayIcon: { transferable: false },
@@ -198,6 +200,9 @@ export const SETTING_TRAITS = Object.freeze({
   newTabPosition: { sharedOnly: true },
   switchToNewTabs: { sharedOnly: true },
   rememberTabNavigationHistory: { sharedOnly: true, deviceLocal: true },
+  // Whether windows keep more than one tab
+  enableMobileTabs: { sharedOnly: true, deviceLocal: true },
+  tvLayout: { sharedOnly: true, deviceLocal: true },
   currentLocale: { sharedOnly: true },
   useAITranslationCompletions: { sharedOnly: true },
   enableDownloads: { sharedOnly: true },
@@ -280,7 +285,6 @@ export const SETTING_TRAITS = Object.freeze({
   autoPictureInPictureTriggers: { deviceLocal: true },
   mobileAutoPictureInPicture: { deviceLocal: true },
   capacitorLayoutMode: { deviceLocal: true },
-  tvLayout: { deviceLocal: true },
   tvScreenMargin: { deviceLocal: true },
   alwaysShowMobileSearchBar: { deviceLocal: true },
   autoUpdateChannelVolumes: { deviceLocal: true },
@@ -292,7 +296,6 @@ export const SETTING_TRAITS = Object.freeze({
   enableMobileChapterTaps: { deviceLocal: true },
   enableMobileFullscreenSeek: { deviceLocal: true },
   enableMobileFullscreenSwipe: { deviceLocal: true },
-  enableMobileTabs: { deviceLocal: true },
   enablePullToRefresh: { deviceLocal: true },
   fontSize: { deviceLocal: true },
   fullscreenDockWidth: { deviceLocal: true },
@@ -344,6 +347,7 @@ export const SETTING_TRAITS = Object.freeze({
   ambientMode: { deviceLocal: true },
   expandedAmbientMode: { deviceLocal: true },
   preferredVideoCodec: { deviceLocal: true },
+  fallbackVideoCodec: { deviceLocal: true },
   bufferAhead: { deviceLocal: true },
   bufferBehind: { deviceLocal: true },
   bufferBeforePlaying: { deviceLocal: true },
@@ -384,8 +388,6 @@ export const SECRET_SETTINGS = settingsWhere(traits => traits.secret === true)
 export const NON_TRANSFERABLE_SETTINGS = settingsWhere(traits => !isTransferable(traits))
 /** The same in every profile */
 export const SHARED_ONLY_SETTINGS = settingsWhere(traits => !isTransferable(traits) || traits.sharedOnly === true)
-/** Each device keeps its own value. */
-export const DEVICE_LOCAL_SETTING_KEYS = settingsWhere(traits => traits.deviceLocal === true)
 /** Left out of settings sync */
 export const NON_SYNCABLE_SETTINGS = settingsWhere(traits => (
   !isTransferable(traits) || traits.deviceLocal === true || traits.sync === false

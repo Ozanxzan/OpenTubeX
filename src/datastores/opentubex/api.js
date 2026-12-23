@@ -390,12 +390,14 @@ export const channelIndex = defineDatastoreApi('channel index', {
   saveTab: { validate: ([write]) => check(isChannelIndexTabWrite(write), 'invalid channel index tab') },
   savePlaylist: { validate: ([write]) => check(isChannelIndexPlaylistWrite(write), 'invalid channel index playlist') },
   setCrawled: {
-    validate: ([channelId, failed]) => check(isChannelIndexId(channelId) && typeof failed === 'boolean', 'invalid channel index channel'),
+    validate: ([channelId, failed, videosOnly]) => check(isChannelIndexId(channelId) && typeof failed === 'boolean' && typeof videosOnly === 'boolean', 'invalid channel index channel'),
   },
-  getChannel: { validate: ([channelId]) => check(isChannelIndexId(channelId), 'invalid channel ID') },
-  getChannels: { validate: idList('invalid channel IDs') },
+  // Large libraries read hundreds of thousands of items at once, which cross
+  // IPC and the context bridge far faster as text
+  getChannel: { validate: ([channelId]) => check(isChannelIndexId(channelId), 'invalid channel ID'), reply: stringify, parse },
+  getChannels: { validate: idList('invalid channel IDs'), reply: stringify, parse },
   getPlaylistCounts: { validate: idList('invalid playlist IDs') },
-  findVideos: { validate: idList('invalid channel IDs') },
+  findVideos: { validate: idList('invalid channel IDs'), reply: stringify, parse },
   getStats: {},
   deleteAll: {},
 })

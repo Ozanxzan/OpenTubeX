@@ -644,6 +644,8 @@ Settings:
     Vim Navigation:
       Label: 'Navigatie in Vim-stijl'
       Description: 'Standaard scrollen J en K, en toont F hints die een koppeling openen wanneer je ze typt, zoals bij Vimium. Een speler met focus behoudt zijn eigen sneltoetsen.'
+      Scroll Step: 'Scrollstap in Vim-stijl'
+      Scroll Step Description: 'Hoe ver één druk op J of K (de standaardtoetsen) scrolt. Met een grotere stap scrolt ook het ingedrukt houden van de toets sneller.'
     Open Profile List First:
       Label: Eerst de profiellijst openen
       Description: Klik met de rechtermuisknop op het profielpictogram of houd het ingedrukt om de snelle instellingen te openen.
@@ -674,6 +676,7 @@ Settings:
     Switch to New Tabs: "Naar nieuwe tabbladen overschakelen"
     Close Window With Last Tab: 'Venster sluiten bij het sluiten van het laatste tabblad'
     Preferred Video Codec: Voorkeursvideocodec
+    Fallback Video Codec: Reservevideocodec
     Always Use Backup Media Server: "Altijd de back-upmediaserver gebruiken"
     Automatically switch stream extraction methods: "Automatisch wisselen van streamextractiemethode"
     Enable Tabs: "Tabbladen inschakelen"
@@ -856,6 +859,9 @@ Settings:
     Autoplay Comment Animations:
       Label: GIF's in reacties automatisch afspelen
       Tooltip: Geanimeerde afbeeldingen in reacties en antwoorden afspelen zonder eroverheen te hoeven bewegen. Met Minder beweging blijven ze stilstaan.
+    Exact Publish Dates:
+      Label: Exacte publicatiedatums weergeven
+      Description: Datums weergeven in plaats van tijden als ‘2 weken geleden’. Lijsten waarvoor YouTube geen exacte datum geeft, zoals zoekresultaten, houden de relatieve tijd. In abonnementenfeeds krijgen de nieuwste video’s datums bij de volgende vernieuwing.
     Haptic Feedback: Haptische feedback
     Ignore System Haptics Setting: Haptische systeeminstelling negeren
     Share Menu Playlist: Afspeellijst voor gedeelde video’s
@@ -2178,6 +2184,21 @@ Settings:
     Earn Channel Points: "Kanaalpunten en kijkreeksen verdienen"
     Synced: Gesynchroniseerd met Twitch
     Sync Failed: "Kan niet synchroniseren met Twitch: {error}"
+  Odysee Account Settings:
+    Odysee Account Settings: "Odysee-account"
+    Sync Description: "Kanalen die u op Odysee volgt of ontvolgt, veranderen ook in OpenTubeX. Wat u hier volgt, verandert uw Odysee-account niet."
+    Unofficial App Warning: "OpenTubeX is geen officiële Odysee-app. Odysee biedt andere apps geen beperkte aanmelding, dus deze aanmelding heeft toegang tot uw hele account, inclusief de portemonnee. OpenTubeX gebruikt alleen uw e-mailadres en de kanalen die u volgt."
+    Sign In Explanation: "OpenTubeX logt in zoals de tv-app van Odysee: u keurt het inloggen goed op de website van Odysee en OpenTubeX ziet uw wachtwoord nooit. De aanmelding blijft op dit apparaat en wordt niet gesynchroniseerd of in back-ups opgenomen."
+    Sign In Instructions: "Open de inlogpagina, log met uw wachtwoord in bij Odysee en keur de onderstaande code goed. Heeft uw account nog geen wachtwoord, stel er dan eerst een in via uw Odysee-instellingen."
+    Sign In: "Inloggen"
+    Sign Out: "Uitloggen"
+    Signed In As: "Ingelogd bij Odysee als {name}"
+    Signed Out: "Uitgelogd bij Odysee"
+    Revoke Failed: "Afgemeld bij Odysee, maar Odysee heeft niet bevestigd dat de aanmelding is beëindigd. Deze eindigt vanzelf na 30 dagen."
+    Signed out by Odysee: "Odysee heeft de aanmelding beëindigd. Log opnieuw in via Instellingen om uw account te blijven gebruiken."
+    Synced: "Gesynchroniseerd met Odysee"
+    Sync Failed: "Kan niet synchroniseren met Odysee: {error}"
+    Follows Synced: "Gevolgde kanalen gesynchroniseerd vanaf Odysee: {added} toegevoegd, {removed} verwijderd"
   Advanced Options: "Geavanceerde opties"
   Related Settings: "Gerelateerde instellingen"
   Turn Off Elsewhere: "Schakel ‘{setting}’ uit onder {location} om dit te wijzigen."
@@ -3102,9 +3123,12 @@ Tooltips:
       VP9: een balans tussen efficiëntie en compatibiliteit, meestal beschikbaar tot de hoogste resolutie.
       H.264: het makkelijkst te decoderen op bijna elk apparaat, maar gebruikt meer data en stopt meestal bij 1080p.
       Wijzigingen gelden vanaf de volgende video. Als de voorkeurscodec niet beschikbaar is, wordt een andere gebruikt.
+    Fallback Video Codec: |
+      Wordt gebruikt als een video niet beschikbaar is in de voorkeurscodec, en voor hogere resoluties dan de voorkeurscodec biedt als je apparaat die met hardware kan decoderen.
+      Automatisch vervangt alleen een ontbrekende voorkeurscodec, en kiest zo mogelijk een codec die je apparaat met hardware kan decoderen.
     Always Use Backup Media Server: "Streamt video's vanaf de back-upserver die YouTube opgeeft in plaats van de toegewezen server, bijvoorbeeld wanneer de cache van je internetprovider vaak traag is. Anders schakelt OpenTubeX alleen over wanneer de toegewezen server niet reageert."
     Automatically switch stream extraction methods: "Probeer yt-dlp als de ingebouwde afspeelengine faalt, of de ingebouwde afspeelengine als yt-dlp faalt."
-    Enable Tabs: "Houdt de huidige pagina open. Andere tabbladen blijven bewaard totdat de app opnieuw wordt gestart; schakel tabbladen weer in om ze te herstellen."
+    Enable Tabs: "Houdt de huidige pagina open. Andere tabbladen blijven bewaard, ook nadat de app opnieuw is gestart; schakel tabbladen weer in om ze te herstellen."
     Data Saver Thumbnails: "Gebruik miniaturen met een lagere resolutie om het dataverbruik te verminderen."
     Use AI Translation Completions: Vul ontbrekende menselijke vertalingen aan met door AI gegenereerde tekst. Menselijke vertalingen krijgen altijd voorrang.
     Stream Extraction Method: |

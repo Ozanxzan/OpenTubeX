@@ -639,6 +639,8 @@ Settings:
     Vim Navigation:
       Label: 'Navigace ve stylu Vim'
       Description: 'Ve výchozím nastavení J a K posouvají stránku a F zobrazí nápovědy, které po napsání otevřou odkaz, jako v rozšíření Vimium. Přehrávač s fokusem si ponechává vlastní zkratky.'
+      Scroll Step: 'Krok posouvání ve stylu Vim'
+      Scroll Step Description: 'Jak daleko posune stránku jedno stisknutí J nebo K (výchozí klávesy). S větším krokem se stránka posouvá rychleji i při podržení klávesy.'
     Open Profile List First:
       Label: Nejprve otevřít seznam profilů
       Description: Rychlá nastavení otevřete kliknutím pravým tlačítkem na ikonu profilu nebo jejím podržením.
@@ -669,6 +671,7 @@ Settings:
     Switch to New Tabs: "Přepnout na nové karty"
     Close Window With Last Tab: 'Zavřít okno při zavření poslední karty'
     Preferred Video Codec: Preferovaný videokodek
+    Fallback Video Codec: Záložní videokodek
     Always Use Backup Media Server: "Vždy používat záložní mediální server"
     Automatically switch stream extraction methods: "Automaticky přepínat metody extrakce streamů"
     Enable Tabs: "Povolit karty"
@@ -851,6 +854,9 @@ Settings:
     Autoplay Comment Animations:
       Label: Automaticky přehrávat GIFy v komentářích
       Tooltip: Přehrávat animované obrázky v komentářích a odpovědích, aniž byste na ně museli najet myší. Při omezení pohybu zůstanou nehybné.
+    Exact Publish Dates:
+      Label: Zobrazovat přesná data publikování
+      Description: Zobrazovat data místo údajů jako „před 2 týdny“. Seznamy, u kterých YouTube přesné datum neuvádí, například výsledky vyhledávání, si ponechají relativní čas. V kanálech odběrů získají nejnovější videa data při příští aktualizaci.
     Haptic Feedback: Haptická odezva
     Ignore System Haptics Setting: Ignorovat systémové nastavení haptiky
     Share Menu Playlist: Playlist pro sdílená videa
@@ -2141,6 +2147,21 @@ Settings:
     Earn Channel Points: "Získávat body kanálu a série sledování"
     Synced: Synchronizováno s Twitchem
     Sync Failed: "Synchronizace s Twitchem se nezdařila: {error}"
+  Odysee Account Settings:
+    Odysee Account Settings: "Účet Odysee"
+    Sync Description: "Kanály, které začnete nebo přestanete sledovat na Odysee, se změní i v OpenTubeX. To, co sledujete zde, váš účet Odysee nemění."
+    Unofficial App Warning: "OpenTubeX není oficiální aplikace Odysee. Odysee nenabízí ostatním aplikacím omezené přihlášení, takže toto přihlášení má přístup k celému vašemu účtu včetně peněženky. OpenTubeX používá jen vaši e-mailovou adresu a kanály, které sledujete."
+    Sign In Explanation: "OpenTubeX se přihlašuje jako televizní aplikace Odysee: přihlášení schválíte na webu Odysee a OpenTubeX nikdy neuvidí vaše heslo. Přihlášení zůstává v tomto zařízení a nesynchronizuje se ani nezálohuje."
+    Sign In Instructions: "Otevřete přihlašovací stránku, přihlaste se na Odysee svým heslem a schvalte kód níže. Pokud váš účet ještě nemá heslo, nejprve si ho nastavte v nastavení Odysee."
+    Sign In: "Přihlásit se"
+    Sign Out: "Odhlásit se"
+    Signed In As: "Přihlášeno na Odysee jako {name}"
+    Signed Out: "Odhlášeno z Odysee"
+    Revoke Failed: "Odhlášení z Odysee proběhlo, ale Odysee nepotvrdil ukončení přihlášení. Po 30 dnech skončí samo."
+    Signed out by Odysee: "Odysee ukončil přihlášení. Chcete-li účet dál používat, přihlaste se znovu v Nastavení."
+    Synced: "Synchronizováno s Odysee"
+    Sync Failed: "Synchronizace s Odysee se nezdařila: {error}"
+    Follows Synced: "Sledované kanály synchronizovány z Odysee: přidáno {added}, odebráno {removed}"
   Advanced Options: "Pokročilé možnosti"
   Related Settings: "Související nastavení"
   Turn Off Elsewhere: "Chcete-li to změnit, vypněte „{setting}“ v sekci {location}."
@@ -3033,9 +3054,12 @@ Tooltips:
       VP9: rovnováha mezi efektivitou a kompatibilitou, obvykle dostupný až do nejvyššího rozlišení.
       H.264: nejsnáze dekódovatelný téměř na jakémkoli zařízení, ale spotřebuje více dat a obvykle končí u 1080p.
       Změny se projeví u dalšího videa. Pokud preferovaný kodek není dostupný, použije se jiný.
+    Fallback Video Codec: |
+      Použije se, když video není dostupné v preferovaném kodeku, a pro vyšší rozlišení, než preferovaný kodek nabízí, pokud je vaše zařízení umí dekódovat hardwarově.
+      Automatický režim pouze nahrazuje chybějící preferovaný kodek a pokud možno vybere takový, který vaše zařízení umí dekódovat hardwarově.
     Always Use Backup Media Server: "Streamuje videa ze záložního serveru, který uvádí YouTube, místo přiděleného, například když je mezipaměť vašeho poskytovatele internetu často pomalá. Jinak OpenTubeX přepne jen tehdy, když přidělený server neodpovídá."
     Automatically switch stream extraction methods: "Vyzkoušet yt-dlp, pokud selže vestavěné přehrávání, nebo vestavěné přehrávání, pokud selže yt-dlp."
-    Enable Tabs: "Aktuální stránka zůstane otevřená. Ostatní karty se uchovají do restartu aplikace; znovu karty povolte, chcete-li je obnovit."
+    Enable Tabs: "Aktuální stránka zůstane otevřená. Ostatní karty se uchovají i po restartu aplikace; znovu karty povolte, chcete-li je obnovit."
     Data Saver Thumbnails: "Používat náhledy s nižším rozlišením pro snížení spotřeby dat."
     Use AI Translation Completions: Doplňuje mezery v lidských překladech textem vytvořeným umělou inteligencí. Lidské překlady mají vždy přednost.
     Stream Extraction Method: |
