@@ -146,15 +146,6 @@
   padding-block-start: var(--app-safe-area-inset-top);
 }
 
-/* WebViews before Chromium 113 lack the motion tokens' linear() easing, which
-   would invalidate every transition declaration that uses these. */
-@supports not (transition-timing-function: linear(0, 1)) {
-  .app {
-    --mobile-nav-reveal-motion: 280ms cubic-bezier(0.2, 0, 0, 1);
-    --mobile-nav-hide-motion: 220ms cubic-bezier(0.4, 0, 1, 1);
-  }
-}
-
 .app.capacitorTabs {
   padding-inline: var(--safe-area-inset-inline-start) var(--safe-area-inset-inline-end);
 }
@@ -217,8 +208,9 @@
 }
 
 /* Chromium WebView treats an inline-size query container as the containing
-   block for fixed descendants. Use the activity viewport for the PiP player. */
-:global(body.androidPictureInPicture .app > .routerView) {
+   block for fixed descendants. Use the activity viewport for the PiP player,
+   and the window for the full window player (see fullWindowPage.js). */
+:global(body:is(.androidPictureInPicture, .playerFullWindowContained) .app > .routerView) {
   container-type: normal;
 }
 
@@ -450,6 +442,12 @@
 
   transition: translate var(--mobile-fullscreen-swipe-settle), scale var(--mobile-fullscreen-swipe-settle);
 }
+
+@supports not (transition-timing-function: linear(0, 1)) {
+  .appMobilePlayer .app :deep(.ftVideoPlayer.mobileFullscreenSwipeSettling > :is(.player, .countdownPoster, .musicAudioSurface)) {
+    --mobile-fullscreen-swipe-settle: 400ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+}
 /* stylelint-enable selector-max-compound-selectors */
 
 .crossTabMiniPlayerLayer {
@@ -669,7 +667,6 @@
   padding-inline: 1em;
   border-inline-start: 0.25em solid;
   border-inline-start-color: var(--change-log-alert-color);
-  color-scheme: var(--native-color-scheme);
 }
 
 /* Like GitHub, a title row with the type's icon and name */

@@ -1,6 +1,6 @@
 import { getFocusedControlPath, restoreControlFocus } from '../../../helpers/player/controlFocus'
 import { isRebuildingControls } from './customControlRegistry'
-import { computed, nextTick, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import shaka from 'shaka-player'
 import store from '../../../store/index'
 import { usesInvidiousInstance } from '../../../../apiBackends'
@@ -10,6 +10,7 @@ import {
   getRemovedControlBarButtons,
 } from '../../../helpers/controlBarButtons'
 import { removeFromArrayIfExists } from '../../../helpers/utils'
+import { CAPTION_FONT_FAMILIES } from '../../../helpers/player/caption-settings'
 import {
   PLAYBACK_RATE_SLIDER_MIN,
   PLAYBACK_RATE_SLIDER_STEP,
@@ -190,7 +191,26 @@ export function usePlayerUiConfiguration({
       // VR180 streams show a half sphere. Their initialization segments tell whether the eyes
       // are side by side and give the mesh, see applyVrLayout, which replaces this default.
       defaultVrProjectionMode: props.vrProjection === 'VR180' ? 'halfequirectangular' : 'equirectangular',
-      vrSideBySide: props.vrProjection === 'VR180',
+      defaultVrStereoLayout: props.vrProjection === 'VR180' ? 'left-right' : 'mono',
+      enableVrPad: false,
+
+      // The player has its own ones, see usePlaybackRate.js and useUpNextPrompt.js.
+      holdToSpeedUpRate: 0,
+      showUpNext: false,
+
+      // Only the options that the caption settings can save, see caption-settings.js.
+      captionsFontStyles: Object.values(CAPTION_FONT_FAMILIES).map(fontFamily => ({ fontFamily })),
+      captionsStyleElements: [
+        'captions-font-family',
+        'captions-font-color',
+        'captions-size',
+        'captions-background-color',
+        'captions-background-opacity',
+        'captions-character-edge-style',
+        'captions-font-opacity',
+        'captions-position',
+        'captions-style-reset',
+      ],
     }
 
     const pictureInPictureElement = process.env.IS_ANDROID
@@ -457,6 +477,32 @@ export function usePlayerUiConfiguration({
     restoreControlFocus(container.value, focusPath, OVERFLOW_MENU_BUTTON_SELECTOR)
   }
 
+  /** Whether the player built its own controls, which stay hidden until then */
+  const controlsBuilt = ref(false)
+
+  /**
+   * Fades in the controls once they are first built, like Shaka does when it
+   * shows them again. Runs after the callbacks that add the icons in the same frame.
+   */
+  function fadeInControls() {
+    controlsBuilt.value = true
+    requestAnimationFrame(() => {
+      const controlsContainer = getUi()?.getControls()?.getControlsContainer()
+      if (!controlsContainer?.hasAttribute('shown')) return
+
+      // The icons scheduled another layout, which shows the glass behind the right buttons
+      controlPanelLayout.flushControlPanelLayout()
+
+      // Give the controls the style of hidden ones to fade from. They are shown
+      // again before anything observes it, so Shaka needs no `showingui` event.
+      controlsContainer.classList.add('ft-controls-without-transitions')
+      controlsContainer.removeAttribute('shown')
+      controlsContainer.getBoundingClientRect()
+      controlsContainer.classList.remove('ft-controls-without-transitions')
+      controlsContainer.setAttribute('shown', 'true')
+    })
+  }
+
   /**
    * @param {boolean} firstTime
    * @param {ReturnType<typeof getFocusedControlPath>} [focusPath]
@@ -580,6 +626,8 @@ export function usePlayerUiConfiguration({
     controlIcons.syncPlayPauseControlIcons()
     controlIcons.syncMuteControlIcons(video.value.muted || video.value.volume === 0)
     controlIcons.syncPipToggleState(document.pictureInPictureElement === video.value)
+
+    if (firstTime) fadeInControls()
   }
 
   watch(uiConfig, (newValue) => {
@@ -629,7 +677,7 @@ export function usePlayerUiConfiguration({
     }
   })
 
-  return { configureUI, configurePlayerControls }
+  return { controlsBuilt, configureUI, configurePlayerControls }
 }
 
 /** @typedef {ReturnType<typeof usePlayerUiConfiguration>} PlayerUiConfiguration */

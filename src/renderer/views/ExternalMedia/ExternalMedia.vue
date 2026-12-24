@@ -12,6 +12,7 @@
       ref="videoLayout"
       class="videoLayout"
       :class="{ ambientModeActive: ambientModeActive && !showsMediaState, useTheatreMode, noSidebar }"
+      @toggle="handleFullscreenHostToggle"
     >
       <template v-if="showsMediaState">
         <div class="videoArea">
@@ -19,6 +20,7 @@
             <div
               v-if="loading"
               class="externalMediaState externalMediaLoading"
+              :class="{ fullWindowCover: loadingInFullWindow }"
               data-tab-loading-indicator
               role="status"
             >
@@ -114,6 +116,7 @@
                 :current-playback-rate="currentPlaybackRate"
                 :current-video-quality="currentVideoQuality"
                 :channel-id="channelPreferenceKey"
+                :picked-audio-track="pickedAudioTrack"
                 :storyboard-src="source.storyboardSrc"
                 :chapters="chapters"
                 :current-chapter-index="currentChapterIndex"
@@ -130,7 +133,7 @@
                 :theatre-possible="theatreTogglePossible"
                 :use-theatre-mode="useTheatreMode"
                 :start-in-fullscreen="!autoplaysInBackground && defaultViewingMode.startsWith('fullscreen')"
-                :start-in-fullwindow="!autoplaysInBackground && defaultViewingMode.startsWith('fullwindow')"
+                :start-in-fullwindow="startsInFullWindow"
                 :start-in-pip="!autoplaysInBackground && defaultViewingMode === 'pip'"
                 :autoplay-requested="queuedAutoplay || autoplaysInBackground"
                 :plays-silently-in-background="autoplaysInBackground"
@@ -158,6 +161,8 @@
                 @save-channel-playback-speed="saveChannelPreferenceManually('playbackSpeed')"
                 @video-quality-updated="value => currentVideoQuality = String(value)"
                 @video-quality-user-set="value => handleChannelPreferenceUserSet('videoQuality', String(value))"
+                @audio-track-updated="value => currentAudioTrack = value"
+                @audio-track-user-set="handleAudioTrackUserSet"
                 @subtitles-state-updated="value => currentSubtitlesState = value"
                 @subtitles-state-user-set="handleSubtitlesStateUserSet"
                 @timeupdate="updateCurrentTime"
@@ -461,6 +466,7 @@
                     :channel-id="channelPreferenceKey"
                     :current-playback-rate="currentPlaybackRate"
                     :current-video-quality="currentVideoQuality"
+                    :current-audio-track="currentAudioTrack"
                     :current-subtitles-state="currentSubtitlesState"
                     :current-volume="currentVolume"
                     :types="channelPreferenceTypes"
@@ -573,6 +579,7 @@
               class="watchVideo externalMediaDescription"
               :description="descriptionHtml"
               :tags="metadata.tags"
+              :tag-platform="followableCreatorChannel?.platform ?? null"
               :license="metadata.license"
               :always-expanded="phonePanelsEnabled"
               :expanded="descriptionMode === 'expanded'"
@@ -652,6 +659,8 @@
               :key="`${twitchChatTarget.type}:${twitchChatTarget.id}`"
               class="watchVideoSideBar phoneLiveChat"
               :target="twitchChatTarget"
+              :saved-chat="savedChat"
+              :time-offset="chatTimeOffset"
               :channel-name="creatorName"
               :current-time="getCurrentTime"
               :seek-count="seekCount"
@@ -729,10 +738,9 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, provide, reactive, ref, shallowRef, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, onUnmounted, provide, reactive, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { Capacitor } from '@capacitor/core'
 import { FtIcon } from '@opentubex/icons'
 import ExternalMediaLiveUptime from './ExternalMediaLiveUptime.vue'
 
@@ -766,11 +774,11 @@ import FtPhonePanel from '../../components/FtPhonePanel/FtPhonePanel.vue'
 import TwitchChat from './TwitchChat.vue'
 import PlatformFollowButton from '../../components/PlatformFollowButton/PlatformFollowButton.vue'
 import WatchChannelSettingsButton from '../../components/WatchChannelSettingsButton/WatchChannelSettingsButton.vue'
-import { getTwitchChatTarget, parseTwitchChannelLogin, TWITCH_LIVE_AUTOPLAY_QUERY } from '../../../twitchUrls'
+import { getTwitchChannelUrl, getTwitchChatTarget, parseTwitchChannelLogin, TWITCH_LIVE_AUTOPLAY_QUERY } from '../../../twitchUrls'
 import { getStreamTogetherRows } from '../../helpers/streamTogether'
 import { addAppExitTask, removeAppExitTask, trackAppExitWrite } from '../../helpers/appExit.js'
 import { isAppInBackground } from '../../helpers/appVisibility.js'
-import { markFeedItemNotificationsRead } from '../../helpers/notificationHistory'
+import { markFeedItemNotificationsRead, markLiveStreamNotificationsRead } from '../../helpers/notificationHistory'
 import { getExternalYtDlpPlaybackSource, releaseTwitchVodRegistration } from '../../helpers/player/ytDlpPlayback'
 import { buildYtDlpPlaybackCacheKey } from '../../helpers/player/ytDlpPlaybackPreload'
 import { preloadRssEpisodes, selectUpcomingRssEpisodes } from '../../helpers/player/upcomingMediaPreload'
@@ -784,7 +792,7 @@ import { usePanelSize } from '../../composables/usePanelSize'
 import { hasConfiguredRestrictedPlaybackAuthentication } from '../../helpers/restricted-playback'
 import { mayBeBlockedProxy } from '../../helpers/proxyBlockHint'
 import { usesYtDlpCookiesFor } from '../../../ytDlpCookieUses'
-import { buildChaptersVttFile, formatDurationAsTimestamp, formatViewCount, getRelativeTimeFromDate, openInExternalPlayer as openInExternalPlayerHelper, showToast } from '../../helpers/utils'
+import { buildChaptersVttFile, formatViewCount, getRelativeTimeFromDate, openInExternalPlayer as openInExternalPlayerHelper, showToast } from '../../helpers/utils'
 import {
   autoSaveChannelPreference,
   CHANNEL_PREFERENCE_TYPES,
@@ -802,7 +810,7 @@ import { getExternalMediaAuthorId, getExternalMediaHistoryId } from '../../helpe
 import { useMediaPagePlaylist } from '../../composables/useMediaPagePlaylist'
 import { useMediaPlaylistSaving } from '../../composables/useMediaPlaylistSaving'
 import { useAutoplayInterruption } from '../../composables/useAutoplayInterruption'
-import { fetchPodcastChapters, isMediaFileTitle, toMediaChapters, withMediaFileMetadata } from '../../helpers/podcasts'
+import { fetchPodcastChapters, findSearchedPodcastEpisode, isMediaFileTitle, toMediaChapters, withMediaFileMetadata } from '../../helpers/podcasts'
 import { findRssFeedMediaItem, isRssFeedMediaUrl, markRssFeedItemsAsSeen, normalizeHttpUrl, rssFeedCacheLoaded, rssFeedItems } from '../../helpers/rssFeeds'
 import { findMediaFileFeedUrl, getRssFeedLinkAttributes } from '../../helpers/rssFeedLinks'
 import {
@@ -817,8 +825,11 @@ import { createWatchTimeTracker } from '../../helpers/watchTimeTracker'
 import { useTwitchLiveInfo } from '../../composables/useTwitchLiveInfo'
 import { useIncognitoTab, useTabAvatar, useTabContext, useTabLifecycle, useTabTitle } from '../../tabs/TabContext'
 import { tabMediaCoordinator } from '../../tabs/TabMediaCoordinator'
+import { openDownloadFiles } from '../../helpers/downloadFiles'
 import { downloadedFileMimeType, downloadFileTitle, findExternalMediaDownload, isSectionDownload, watchRouteForVideo } from '../../helpers/downloadPlayback'
 import { holdMedia } from '../../helpers/watchedDownloads'
+import { useSavedTwitchChat } from '../../composables/useSavedTwitchChat'
+import { parseDownloadTimestamp } from '../../../ytDlpArguments'
 import { mapExternalPlaybackMetadata } from '../../../ytDlpMetadata'
 import { withTabTitle } from '../../helpers/tabTitles'
 import { openButtonMenu } from '../../helpers/buttonMenu'
@@ -826,6 +837,8 @@ import { downloadTemplateMenuItems } from '../../helpers/templateDownloads'
 import { requestQueuedPlayback, takeQueuedPlayback } from '../../helpers/queuedPlayback'
 import store from '../../store/index'
 import { leaveTvPlayback } from '../../helpers/tvPlayback'
+import { releaseAndroidRotationFullscreenHandoff } from '../../helpers/player/androidFullscreen'
+import { createFullWindowCover } from '../../helpers/player/fullWindowPage'
 
 const route = useRoute()
 const router = useRouter()
@@ -839,6 +852,13 @@ const { tabId, isTabPresented } = useTabContext()
 const isIncognitoTab = useIncognitoTab()
 /** Whether the media plays from a download of only a section of it, whose timeline isn't the media's */
 const playsSection = ref(false)
+/** The second of the media that such a section starts at */
+const sectionStart = ref(0)
+/** The downloaded files the page plays, which iOS only opens for as long as it does */
+let openedFiles = null
+const { savedChat, openChat, closeChat: closeSavedChat } = useSavedTwitchChat()
+// Custom arguments can also cut the download, which only its saved chat knows the start of
+const chatTimeOffset = computed(() => playsSection.value ? savedChat.value?.file.value?.video.start ?? sectionStart.value : 0)
 // Incognito tabs still resume from saved progress, but save nothing. A
 // section's end doesn't mean the whole media was watched.
 const savesHistory = computed(() => store.getters.getRememberHistory && !isIncognitoTab.value && !playsSection.value)
@@ -986,6 +1006,10 @@ const currentPlaybackRate = ref(defaultPlaybackRate.value)
 const playbackRateControlsShown = ref(null)
 /** @type {import('vue').Ref<string | null>} */
 const currentVideoQuality = ref(null)
+/** @type {import('vue').ShallowRef<import('../../helpers/player/defaultAudioTrack').PickedAudioTrack | null>} the user's choice for this media, which retries keep */
+const pickedAudioTrack = shallowRef(null)
+/** @type {import('vue').Ref<string | null>} the language to save for the playing audio track, null without a choice */
+const currentAudioTrack = ref(null)
 /** @type {import('vue').Ref<boolean | null>} the player reports these once it has loaded */
 const currentSubtitlesState = ref(null)
 /** @type {import('vue').Ref<number | null>} */
@@ -1010,6 +1034,43 @@ const defaultViewingMode = computed(() => {
   const mode = store.getters.getDefaultViewingMode
   return process.env.IS_CAPACITOR && (process.env.IS_IOS || !mode.startsWith('fullscreen')) ? 'default' : mode
 })
+// Back while media loads in full window, or portrait on Android, starts it
+// inline, also when it loads again after an error.
+const leftFullWindow = ref(false)
+const startsInFullWindow = computed(() => !autoplaysInBackground.value && !leftFullWindow.value &&
+  defaultViewingMode.value.startsWith('fullwindow'))
+const loadingInFullWindow = computed(() => loading.value && startsInFullWindow.value && isTabPresented?.value !== false)
+const fullWindowCover = createFullWindowCover(tabId)
+watch(loadingInFullWindow, covers => {
+  if (covers) fullWindowCover.show(handleBackWhileLoading, startInline)
+  else fullWindowCover.hide()
+}, { immediate: true })
+
+function handleBackWhileLoading() {
+  if (store.getters.getTvLayout) leaveTvPlayback(tabId, router)
+  else startInline()
+}
+
+function startInline() {
+  leftFullWindow.value = true
+  releaseAndroidRotationFullscreenHandoff(videoLayout.value)
+}
+
+/** @param {ToggleEvent} event */
+function handleFullscreenHostToggle(event) {
+  if (event.newState === 'closed' && loadingInFullWindow.value) leftFullWindow.value = true
+}
+
+// The player hands Android's rotation fullscreen to the next one in this
+// element. Once the element is gone, such as with the page, nothing adopts it.
+/** @type {HTMLElement | null} */
+let fullscreenHost = null
+watch(videoLayout, host => {
+  releaseAndroidRotationFullscreenHandoff(fullscreenHost)
+  fullscreenHost = host
+}, { flush: 'post' })
+onUnmounted(() => releaseAndroidRotationFullscreenHandoff(fullscreenHost))
+
 let theatreModeToggledManually = false
 const layoutAnimator = createWatchLayoutAnimator()
 const theatreLayoutAvailable = ref(isTheatreLayoutAvailable(store))
@@ -1425,10 +1486,7 @@ const ageRestricted = computed(() => store.getters.getShowFamilyFriendlyOnly && 
 const feedChapters = shallowRef([])
 const chapters = computed(() => store.getters.getHideChapters
   ? []
-  : (metadata.value.chapters?.length ? metadata.value.chapters : feedChapters.value).map(chapter => ({
-      ...chapter,
-      timestamp: formatDurationAsTimestamp(Math.floor(chapter.startSeconds))
-    })))
+  : metadata.value.chapters?.length ? metadata.value.chapters : feedChapters.value)
 /** @type {import('vue').Ref<number | null>} */
 const loopedChapterIndex = ref(null)
 const chapterThumbnails = shallowRef([])
@@ -1455,7 +1513,7 @@ const creatorAvatarUrl = usePlatformChannelAvatar(() => ({
 }), { inList: false })
 // Like YouTube channels, the creator's channel remembers the playback settings picked for its media
 const channelPreferenceKey = computed(() => creatorChannel.value ? getPlatformChannelPreferenceKey(creatorChannel.value) : '')
-/** @type {import('vue').ComputedRef<('playbackSpeed' | 'videoQuality' | 'subtitlesState' | 'volume')[]>} */
+/** @type {import('vue').ComputedRef<import('../../helpers/channel-preferences').ChannelPreferenceType[]>} */
 const channelPreferenceTypes = computed(() => CHANNEL_PREFERENCE_TYPES
   .map(({ type }) => type)
   // Live streams without a rewind window play at normal speed, and some media has no video or captions
@@ -1988,7 +2046,7 @@ function markMediaNotificationsRead() {
   // Like on the watch page, a background tab's brief autoplay attempt is not watching.
   if (!(isTabPresented?.value ?? true) && player.value?.presentedOutsideTab !== true) return
   if (isIncognitoTab.value || !source.value) return
-  twitchLive.markNotificationsRead()
+  if (source.value.isLive === true) markLiveStreamNotificationsRead(mediaUrl.value)
   // An RSS item can link to a live stream too
   if (mediaUrl.value) markFeedItemNotificationsRead([mediaUrl.value])
 }
@@ -2061,7 +2119,7 @@ function updateVolume(volume) {
   if (companionAudio.value) companionAudio.value.volume = volume
 }
 
-/** The player applies the channel's subtitles state and volume on its own. */
+/** The player applies the channel's audio track, subtitles state and volume on its own. */
 function applyChannelPreferences() {
   if (channelPreferencesApplied) return
   channelPreferencesApplied = true
@@ -2081,17 +2139,24 @@ function handleChannelPreferenceUserSet(type, value) {
   autoSaveChannelPreference(store, channelPreferenceKey.value, type, value)
 }
 
+/** @param {import('../../helpers/player/defaultAudioTrack').PickedAudioTrack} track */
+function handleAudioTrackUserSet(track) {
+  pickedAudioTrack.value = track
+  if (track.language !== null) handleChannelPreferenceUserSet('audioTrack', track.language)
+}
+
 /** @param {boolean} enabled */
 function handleSubtitlesStateUserSet(enabled) {
   currentSubtitlesState.value = enabled
   handleChannelPreferenceUserSet('subtitlesState', enabled)
 }
 
-/** @param {'playbackSpeed' | 'videoQuality' | 'subtitlesState' | 'volume'} type */
+/** @param {import('../../helpers/channel-preferences').ChannelPreferenceType} type */
 function saveChannelPreferenceManually(type) {
   const value = {
     playbackSpeed: currentPlaybackRate.value,
     videoQuality: currentVideoQuality.value,
+    audioTrack: currentAudioTrack.value,
     subtitlesState: currentSubtitlesState.value,
     volume: currentVolume.value
   }[type]
@@ -2410,7 +2475,7 @@ function keepPlaybackStateForReload() {
 
 /**
  * Media files, such as podcast episodes, take their title and cover from their
- * feed, or from the history once they left it.
+ * feed, from the search that found them, or from the history once they left it.
  * @param {string} url
  * @param {import('../../../main/ytDlpPlayback').YtDlpPlaybackInfo} mediaInfo
  */
@@ -2420,8 +2485,9 @@ function withMediaFileMetadataFor(url, mediaInfo) {
   // that the cached feed no longer has the details of, see MAX_DETAILED_RSS_ITEMS
   const savedDescription = typeof entry?.description === 'string' && entry.description !== '' ? entry.description : undefined
   const feedItem = findRssFeedMediaItem(url)
-  if (feedItem) {
-    const { item, feed } = feedItem
+  const item = feedItem?.item ?? findSearchedPodcastEpisode(url)
+  if (item) {
+    const feed = feedItem?.feed
     return withMediaFileMetadata(mediaInfo, {
       title: item.title,
       creator: feed?.title || item.author,
@@ -2473,8 +2539,8 @@ function loadFeedChapters(url, generation) {
  */
 function downloadRecordsLoaded() {
   const settled = state => state.downloads?.ytDlpDownloadsLoaded || state.downloads?.ytDlpDownloadsLoadFailed
-  // Builds without yt-dlp never read any
-  if (process.env.IS_IOS || !supportsYtDlp || !enableDownloads.value || settled(store.state)) return Promise.resolve()
+  // Builds without yt-dlp never read any, and iOS plays only the downloads that Downloads opens here
+  if ((process.env.IS_IOS && route.query.downloadId === undefined) || !supportsYtDlp || !enableDownloads.value || settled(store.state)) return Promise.resolve()
   return new Promise((resolve) => {
     const done = () => {
       clearTimeout(timer)
@@ -2491,27 +2557,31 @@ function downloadRecordsLoaded() {
  * listening offline, with what its feed, the history and the download know
  * about it.
  * @param {string} url
- * @returns {{ info: import('../../../main/ytDlpPlayback').YtDlpPlaybackInfo, source: object, downloadId: number, section: boolean } | null}
+ * @param {boolean} [unavailable] whether the site doesn't have the media anymore, so any download of it plays
+ * @returns {Promise<{ info: import('../../../main/ytDlpPlayback').YtDlpPlaybackInfo, source: object, downloadId: number, section: boolean, sectionStart: number, files: import('../../helpers/downloadFiles').OpenDownloadFiles } | null>}
  */
-function getDownloadedPlayback(url) {
-  // iOS plays downloads in its own player, from the Downloads page
-  if (process.env.IS_IOS || !enableDownloads.value || streamedUrl === url) return null
+async function getDownloadedPlayback(url, unavailable = false) {
+  if (!enableDownloads.value || streamedUrl === url) return null
   const local = findExternalMediaDownload(store.getters.getYtDlpDownloads, url, {
     downloadId: route.query.downloadId,
-    filePath: route.query.downloadFilePath
+    filePath: route.query.downloadFilePath,
+    unavailable
   })
-  if (!local) return null
+  // iOS plays other downloads in its own player, from the Downloads page
+  if (!local || (process.env.IS_IOS && !local.download.chatFile)) return null
   const { download, file } = local
+  const files = await openDownloadFiles(download, file)
+  if (files === null) return null
+  const fileUrl = files.url
   const mimeType = downloadedFileMimeType(download, file)
-  const fileUrl = process.env.IS_CAPACITOR
-    ? Capacitor.convertFileSrc(file.path)
-    : `downloadmedia://file/${download.id}/media?path=${encodeURIComponent(file.path)}`
   const duration = Number.isFinite(file.duration) && file.duration > 0 ? file.duration : null
   const audioOnly = download.mode === 'audio' || mimeType.startsWith('audio/')
   const hasDimensions = Number.isInteger(file.width) && Number.isInteger(file.height)
   return {
     downloadId: download.id,
     section: isSectionDownload(download),
+    sectionStart: parseDownloadTimestamp(download.retryPayload.startTime) ?? 0,
+    files,
     info: {
       version: null,
       rateLimitFallback: false,
@@ -2569,6 +2639,43 @@ function getDownloadedPlayback(url) {
   }
 }
 
+function releaseDownloadedFiles() {
+  closeSavedChat()
+  openedFiles?.release()
+  openedFiles = null
+}
+
+/**
+ * Fills in what the saved chat of a downloaded VOD knows about it, which
+ * Twitch may have deleted.
+ * @param {import('../../helpers/twitchChatFile').OpenChatFile | null} file null when it can't be read
+ * @param {number} generation
+ */
+function applySavedChatVideo(file, generation) {
+  if (!file || generation !== loadGeneration || !info.value) return
+  const { video } = file
+  const { duration } = info.value
+  const channel = info.value.channel ?? video.channelName ?? video.channelLogin
+  info.value = {
+    ...info.value,
+    title: info.value.title || video.title,
+    description: info.value.description ?? video.description,
+    channel,
+    channelUrl: info.value.channelUrl ?? (channel && video.channelLogin ? getTwitchChannelUrl(video.channelLogin) : null),
+    liveStatus: 'was_live',
+    externalMetadata: {
+      ...info.value.externalMetadata,
+      ...mapExternalPlaybackMetadata({
+        duration,
+        timestamp: video.createdAt === null ? null : video.createdAt / 1000,
+        // Those of a part of the video would be off
+        chapters: playsSection.value ? [] : video.chapters
+      })
+    }
+  }
+  setTabTitle(info.value.title || hostname.value)
+}
+
 /**
  * @param {unknown} url
  * @param {boolean} [useCookies]
@@ -2587,6 +2694,7 @@ function retryMedia(url, useCookies) {
 async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.getYtDlpCookieUses, 'playback'), retriedPlayback = null, refreshCache = false) {
   savePositionOnExit()
   releaseTwitchVodRegistration(source.value)
+  releaseDownloadedFiles()
   feedChaptersController?.abort()
   feedChaptersController = null
   feedChapters.value = []
@@ -2596,10 +2704,12 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
   if (url !== mediaUrl.value) {
     currentPlaybackRate.value = defaultPlaybackRate.value
     currentVideoQuality.value = null
+    pickedAudioTrack.value = null
     channelPreferencesApplied = false
     // Letting media finish covers only the playback the limit interrupted, not a retry of it
     wellbeingFinishing = false
   }
+  currentAudioTrack.value = null
   currentSubtitlesState.value = null
   currentVolume.value = null
   playbackRateControlsShown.value = null
@@ -2616,6 +2726,7 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
   info.value = null
   source.value = null
   playsSection.value = false
+  sectionStart.value = 0
   sourceFromCache = false
   mediaPlaying = false
   mediaStarted = false
@@ -2674,7 +2785,7 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
     // The cleanup may be removing the file, so it streams instead
     await mediaHold?.ready
     if (generation !== loadGeneration) return
-    const downloaded = mediaHold?.held !== false ? getDownloadedPlayback(url) : null
+    let downloaded = mediaHold?.held !== false ? await getDownloadedPlayback(url) : null
     const result = downloaded ?? await getExternalYtDlpPlaybackSource(url, useCookies, {
       cacheKey: buildYtDlpPlaybackCacheKey(store.getters),
       persist: !isIncognitoTab.value,
@@ -2682,13 +2793,21 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
       // Like preloaded episodes, so opening one again soon doesn't wait for yt-dlp. Read
       // once the metadata is cached, when a tab restored at startup has read the feeds.
       get mediaFile() { return isRssFeedMediaUrl(url) }
+    }).catch(async error => {
+      // Such as a Twitch VOD, which Twitch deletes after a few weeks
+      if (generation === loadGeneration) downloaded = await getDownloadedPlayback(url, true)
+      if (downloaded === null) throw error
+      return downloaded
     })
     await Promise.all([historyRead, rssRead])
     if (generation !== loadGeneration) {
+      downloaded?.files.release()
       releaseTwitchVodRegistration(result.source)
       return
     }
     playsSection.value = downloaded?.section === true
+    sectionStart.value = downloaded?.sectionStart ?? 0
+    openedFiles = downloaded?.files ?? null
     if (downloaded) {
       const { downloadTitle, ...downloadedInfo } = downloaded.info
       const fileInfo = withMediaFileMetadataFor(url, downloadedInfo)
@@ -2701,6 +2820,8 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
       setTabTitle(info.value.title || hostname.value)
       return
     }
+    // Before the player loads, which doesn't wait for it, so the panel never asks Twitch
+    if (downloaded?.files.chatUrl) openChat(downloaded.files.chatUrl).then(file => applySavedChatVideo(file, generation))
     loadFeedChapters(url, generation)
     applyChannelPreferences()
     if (!result.source?.isLive) {
@@ -2739,6 +2860,7 @@ watch([() => route.query.url, () => route.query.downloadId, () => route.query.do
   queuedAutoplay.value = takeQueuedPlayback(tabId, route.fullPath)
   pausedForRecovery.value = false
   streamedUrl = null
+  leftFullWindow.value = false
   loadMedia(url)
 }, { immediate: true })
 // Media that parental control kept from loading loads once it allows it
@@ -2771,10 +2893,12 @@ useTabLifecycle({
   beforeDispose: savePositionOnExit,
 })
 onBeforeUnmount(() => {
+  fullWindowCover.hide()
   window.dispatchEvent(new CustomEvent('opentubex:close-context-menu', { detail: downloadMenuItems }))
   tabMediaCoordinator.setActionHandlers(tabId ?? 'web', 'playlist', {})
   savePositionOnExit()
   releaseTwitchVodRegistration(source.value)
+  releaseDownloadedFiles()
   mediaHold?.release()
   feedChaptersController?.abort()
   layoutAnimator.cancel()

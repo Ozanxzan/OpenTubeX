@@ -103,6 +103,7 @@ export const SETTING_TRAITS = Object.freeze({
   twitchAccountSyncFollows: { transferable: false },
   twitchAccountEarnChannelPoints: { transferable: false },
   twitchAccountSyncState: { transferable: false },
+  odyseeAccountSyncFollows: { transferable: false },
   odyseeAccountSyncState: { transferable: false },
   // Scrolling, the tray and the app icon depend on this device.
   disableSmoothScrolling: { transferable: false },
@@ -276,6 +277,7 @@ export const SETTING_TRAITS = Object.freeze({
   playlistGroups: { sharedOnly: true, requires: 'syncServerSyncPlaylists' },
   channelPlaybackSpeeds: { sharedOnly: true },
   channelVideoQualities: { sharedOnly: true },
+  channelAudioTracks: { sharedOnly: true },
   channelSubtitlesStates: { sharedOnly: true },
   channelVolumes: { sharedOnly: true, deviceLocal: true },
 

@@ -24,9 +24,11 @@ import './helpers/reducedTransparency'
 import './helpers/iosBoldText'
 import { AVOIDS_CONTENT_VISIBILITY } from './helpers/rendered'
 import { setNetworkState } from './helpers/player/networkQualityLimit'
+import { isPageCovered } from './helpers/player/fullWindowPage'
 import { androidBackgroundRendererReason, isAndroidBackgroundRenderer } from './helpers/androidBackgroundSync'
 // import the styles
 import './helpers/overlayScrollbars.css'
+import './helpers/scrollFade.css'
 import './helpers/anchoredPosition.css'
 import './helpers/titleTooltips.css'
 import './helpers/gridReorder.css'
@@ -35,6 +37,7 @@ import './helpers/panelMenu.css'
 import { FtIcon, FtIconLayers } from './icons/iconComponents'
 import { preloadStartupIconPack } from './icons/iconPackState'
 import { bufferYtDlpDownloadEvents } from './startup/ytDlpDownloadEvents'
+import { finishBrowserFactoryReset, isBrowserFactoryResetPending } from './helpers/factoryReset'
 
 // Before the first render, so no page is ever hidden with content-visibility there.
 if (AVOIDS_CONTENT_VISIBILITY) document.documentElement.classList.add('noContentVisibility')
@@ -74,6 +77,11 @@ if (isAndroidBackgroundRenderer) {
   // Loaded only here, as its datastore import would load NeDB at startup,
   // which throws in the desktop app.
   import('./startup/androidBackgroundTasks').then(({ runAndroidBackgroundTasks }) => runAndroidBackgroundTasks(store, androidBackgroundRendererReason()))
+} else if (!process.env.IS_NATIVE && isBrowserFactoryResetPending()) {
+  finishBrowserFactoryReset().catch(error => {
+    console.error('Could not finish the factory reset:', error)
+    return showStorageScreen({ error })
+  })
 } else {
   startApp()
 }
@@ -200,7 +208,7 @@ if (process.env.IS_ELECTRON) {
   window.ftElectron.handleShowSettingsWindow((view, toggle) => {
     const settingsWindowOpen = store.getters.getSettingsWindowOpen &&
       !['about', 'downloads'].includes(store.getters.getSettingsWindowView)
-    if (toggle && settingsWindowOpen) {
+    if (toggle && settingsWindowOpen && !isPageCovered()) {
       store.dispatch('hideSettingsWindow')
     } else {
       store.dispatch('showSettingsWindow', view)

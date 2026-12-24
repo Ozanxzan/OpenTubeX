@@ -337,6 +337,14 @@
               :name="channelName"
               :subscribed="channelSubscribed"
             /><template v-else>{{ channelName }}</template></span>
+            <FtIcon
+              v-if="showPlatformBadge"
+              class="platformIcon"
+              :icon="['fab', 'youtube']"
+              role="img"
+              aria-label="YouTube"
+              title="YouTube"
+            />
           </button>
           <component
             :is="disableChannelLinks ? 'span' : 'a'"
@@ -360,6 +368,14 @@
               :artist="data.authorVerifiedArtist"
               :subscribed="channelSubscribed"
             /><template v-else>{{ channelName }}</template></span>
+            <FtIcon
+              v-if="showPlatformBadge"
+              class="platformIcon"
+              :icon="['fab', 'youtube']"
+              role="img"
+              aria-label="YouTube"
+              title="YouTube"
+            />
           </component>
           <bdi
             v-else-if="channelName !== null"
@@ -376,6 +392,14 @@
               :artist="data.authorVerifiedArtist"
               :subscribed="channelSubscribed"
             /><template v-else>{{ channelName }}</template></span>
+            <FtIcon
+              v-if="showPlatformBadge"
+              class="platformIcon"
+              :icon="['fab', 'youtube']"
+              role="img"
+              aria-label="YouTube"
+              title="YouTube"
+            />
           </bdi>
           <span
             class="ftInlineMetadata iconLabels videoInfo"
@@ -610,7 +634,7 @@ import FtIconButton from '../FtIconButton/FtIconButton.vue'
 import FtDeArrowLogo from '../FtDeArrowLogo/FtDeArrowLogo.vue'
 import FtNewContentDot from '../FtNewContentDot/FtNewContentDot.vue'
 import FtVerifiedBadge from '../FtVerifiedBadge/FtVerifiedBadge.vue'
-import { subscribedBadgesKey } from '../../helpers/subscribedBadges'
+import { platformBadgesKey, subscribedBadgesKey } from '../../helpers/subscribedBadges'
 import { vSaferHtml } from '../../directives/vSaferHtml.js'
 import { isCollaborativeVideoAuthor } from '../../helpers/video-collaborators'
 
@@ -820,7 +844,7 @@ const relativeTimeNow = useRelativeTimeClock()
 let relativeTimeDataLoadedAt = Date.now()
 let relativeTimeClockAtLoad = relativeTimeNow.value
 const lengthSeconds = ref(0)
-const duration = ref('')
+const duration = computed(() => formatDurationAsTimestamp(lengthSeconds.value))
 const published = ref(undefined)
 const displayedUploadedTime = computed(() => {
   if (uploadedTimeIsRelative.value && published.value) {
@@ -966,6 +990,7 @@ const playInBackground = inject(playInBackgroundKey, null)
 // Videos listed on a Watch page would replace the video that the page plays.
 const listedOnWatchPage = inject(watchNavigationKey, null) !== null
 const showSubscribedBadge = inject(subscribedBadgesKey, false)
+const showPlatformBadge = inject(platformBadgesKey, false)
 // Any subscribed channel of a collaboration marks its byline.
 const channelSubscribed = computed(() => {
   if (!showSubscribedBadge) return false
@@ -1772,6 +1797,8 @@ const mobileThumbnailActions = computed(() => {
       actionId: 'quickBookmark',
       icon: quickBookmarkIcon.value,
       pressed: isInQuickBookmarkPlaylist.value,
+      // A held remote button then saves to the quick bookmark playlist with one more press.
+      televisionFocus: true,
       run: toggleQuickBookmarked
     })
   }
@@ -2490,7 +2517,7 @@ async function handleWatchPageLinkClick(event) {
     const markAsSeen = captureSubscriptionSeenMark()
     let played = true
     await playDownloadedFile(Number(cardDownload.value), { videoId: id.value }, {
-      refreshDownloads: () => refreshDownloadRecords(ytDlp, store),
+      refreshDownloads: ids => refreshDownloadRecords(ytDlp, store, ids),
       playNative: (downloadId, path) => ytDlp.ytDlpPlayDownload(downloadId, path),
       navigate: () => {},
       fileNotFound: () => {
@@ -2918,10 +2945,8 @@ function lacksOwnDuration() {
 function resolveDuration() {
   if (lacksOwnDuration() && historyEntryExists.value) {
     lengthSeconds.value = historyEntry.value.lengthSeconds
-    duration.value = formatDurationAsTimestamp(historyEntry.value.lengthSeconds)
   } else {
     lengthSeconds.value = props.data.lengthSeconds
-    duration.value = formatDurationAsTimestamp(props.data.lengthSeconds)
   }
 }
 

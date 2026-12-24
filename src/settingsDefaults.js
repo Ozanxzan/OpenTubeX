@@ -232,6 +232,7 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     twitchAccountSyncState: null,
     // The Odysee account signed in through the TV device-code flow, or null.
     odyseeAccount: null,
+    odyseeAccountSyncFollows: false,
     odyseeAccountSyncState: null,
     ytDlpPlaybackAuthMode: 'none',
     ytDlpPlaybackCookiesPath: '',
@@ -627,6 +628,8 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     quickPlaybackSpeedBarOptions: JSON.stringify(DEFAULT_QUICK_PLAYBACK_SPEED_BAR_OPTIONS),
     autoUpdateChannelVideoQualities: false,
     channelVideoQualities: '{}',
+    autoUpdateChannelAudioTracks: false,
+    channelAudioTracks: '{}',
     autoUpdateChannelSubtitlesStates: false,
     channelSubtitlesStates: '{}',
     autoUpdateChannelVolumes: false,
@@ -657,6 +660,9 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     enableTwitchPage: true,
     // Empty searches SepiaSearch
     peerTubeSearchServer: '',
+    // What a search of all platforms leaves out, so platforms added later are
+    // searched. Podcast searches go to Apple, which the user turns on.
+    searchExcludedSources: ['podcasts'],
     rssHubInstance: '',
     showNewSubscriptionFeedIndicators: false,
     pinSubscriptionsHeader: true,
@@ -718,6 +724,8 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     showExactPublishDates: false,
 
     // The settings below have side effects
+    // Times past 24 hours as 1:10:04:50 instead of 34:04:50
+    showDaysInDurations: false,
     useAITranslationCompletions: true,
     currentLocale: 'system',
     reducedMotion: 'system',

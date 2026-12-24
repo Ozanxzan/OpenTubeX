@@ -60,6 +60,7 @@ function androidRotationHarness(overrides = {}) {
     syncAndroidStatusBarVisibility: () => {},
     syncFullscreenButtonState: () => {},
     isNativeFullscreenActive: () => false,
+    isRequestedTurnPending: () => false,
     pictureInPictureActive: { value: false },
     androidFullscreenEntering: false,
     mobileAdjustmentsVisible: { value: true },
@@ -105,6 +106,26 @@ test('Android ignores a late portrait display event while fullscreen holds a lan
   context.fullscreenRotationIgnoresSystemLock.value = true
   handlers.handleAndroidRotation(false)
   assert.equal(exits, 2, 'Physical rotation is current even under a landscape lock')
+})
+
+test('Android keeps fullscreen when a portrait video frees the orientation', () => {
+  let requestedTurn = true
+  let exits = 0
+  const { context, handlers } = androidRotationHarness({
+    isNativeFullscreenActive: () => true,
+    isLandscapeLocked: () => false,
+    isRequestedTurnPending: () => requestedTurn,
+    document: { exitFullscreen: async () => { exits++ } },
+  })
+  handlers.handleAndroidRotation(false)
+  assert.equal(exits, 0)
+  requestedTurn = false
+  handlers.handleAndroidRotation(false)
+  assert.equal(exits, 1, 'The user turning the device still ends fullscreen')
+  requestedTurn = true
+  context.fullscreenRotationIgnoresSystemLock.value = true
+  handlers.handleAndroidRotation(false)
+  assert.equal(exits, 2, 'Physical rotation is never a turn that the app requested')
 })
 
 test('Android can rotate to fullscreen with the system rotation lock when explicitly enabled', () => {
@@ -521,23 +542,23 @@ test('Android rechecks fullscreen orientation when metadata aspect ratio arrives
   assert.deepEqual(calls, [true])
 })
 
-test('fullscreen gesture completion restarts controls while the real post-hold touch is suppressed', () => {
+test('the touch that ends a speed hold does not become a tap', () => {
   const calls = []
-  const handler = vm.runInNewContext(`${playerStatement('function handlePlayerTouchEnd(')}\nhandlePlayerTouchEnd`, connectPlayerScope({
+  const context = {
     suppressTemporaryPlaybackRateClick: true,
-    handleMobilePlayerTouchEnd: () => calls.push('restart-idle'),
+    handleMobilePlayerTouchEnd: () => calls.push('gesture'),
     // A drag that canceled the hold still lets Shaka's controls hide
     handleStoppedPlayerTouchEnd: () => calls.push('stopped-touch-end'),
-    isMobilePlayer: () => false,
-  }))
-  const event = trusted => ({
-    isTrusted: trusted,
+  }
+  const scope = connectPlayerScope(context)
+  const handler = vm.runInNewContext(`${playerStatement('function handlePlayerTouchEnd(')}\nhandlePlayerTouchEnd`, scope)
+  const event = {
     preventDefault: () => calls.push('prevent'),
     stopImmediatePropagation: () => calls.push('stop'),
-  })
-  handler(event(true))
-  assert.deepEqual(calls, ['prevent', 'stop', 'stopped-touch-end'])
-  calls.length = 0
-  handler(event(false))
-  assert.deepEqual(calls, ['restart-idle'])
+  }
+  handler(event)
+  assert.deepEqual(calls.splice(0), ['prevent', 'stop', 'stopped-touch-end'])
+  context.suppressTemporaryPlaybackRateClick = false
+  handler(event)
+  assert.deepEqual(calls, ['gesture'])
 })

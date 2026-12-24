@@ -37,6 +37,78 @@ extension AppTests {
         try await verifyExportInterruption("pause")
     }
 
+    func testYtDlpFailedAndCancelledDownloadsDoNotWaitForAnotherExport() async throws {
+        try await openApplication()
+        let media = try Data(contentsOf: XCTUnwrap(Bundle(for: Self.self).url(forResource: "fixture", withExtension: "mp4")))
+        let listener = try await loopbackServer { header, connection in
+            let found = header.contains(" /fixture.mp4 ")
+            let response = "HTTP/1.1 \(found ? "200 OK" : "404 Not Found")\r\nContent-Type: video/mp4\r\nContent-Length: \(found ? media.count : 0)\r\nConnection: close\r\n\r\n"
+            connection.send(content: Data(response.utf8) + (header.hasPrefix("HEAD ") || !found ? Data() : media),
+                            completion: .contentProcessed { _ in connection.cancel() })
+        }
+        defer { listener.cancel() }
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("export-wait-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let bookmark = try folder.bookmarkData(options: .minimalBookmark, includingResourceValuesForKeys: nil, relativeTo: nil)
+        let reference = String(decoding: try JSONSerialization.data(withJSONObject: ["name": folder.lastPathComponent, "bookmark": bookmark.base64EncodedString()]), as: UTF8.self)
+        let copied = expectation(description: "Export copy reached")
+        let release = DispatchSemaphore(value: 0)
+        // Two more downloads run while the copy is held
+        let observer = BlockingCopyObserver(target: folder.appendingPathComponent("Held"), reached: copied, release: release, timeout: 180)
+        let oldDelegate = FileManager.default.delegate
+        FileManager.default.delegate = observer
+        defer { release.signal(); FileManager.default.delegate = oldDelegate }
+        try await configureYtDlp(["enabled": true, "folder": reference, "concurrency": 3])
+        let origin = "http://127.0.0.1:\(try XCTUnwrap(listener.port).rawValue)"
+        func start(_ file: String, in subfolder: String) async throws -> Int {
+            let response = try await webView.callPageScript(
+                "return await Capacitor.Plugins.YtDlp.download({args:['--no-playlist','--output',subfolder+'/fixture.%(ext)s',url],payload:{mode:'video',externalUrl:url,title:subfolder}})",
+                arguments: ["url": "\(origin)/\(file)", "subfolder": subfolder]) as? [String: Any]
+            return try XCTUnwrap(response?["id"] as? Int)
+        }
+        func wait(for id: Int, until condition: String) async throws -> String {
+            var state = "missing"
+            let deadline = Date().addingTimeInterval(60)
+            while Date() < deadline {
+                state = try await webView.callPageScript(
+                    "const d = (await Capacitor.Plugins.YtDlp.list({ids:[id]})).downloads[0]; return [d?.status, d?.step].filter(Boolean).join(' ')",
+                    arguments: ["id": id]) as? String ?? "missing"
+                if state == condition { break }
+                try await Task.sleep(nanoseconds: 100_000_000)
+            }
+            return state
+        }
+        let held = try await start("fixture.mp4", in: "Held")
+        await fulfillment(of: [copied], timeout: 60)
+
+        let failing = try await start("missing.mp4", in: "Failing")
+        let failed = try await wait(for: failing, until: "failed")
+        XCTAssertEqual(failed, "failed")
+        let waiting = try await start("fixture.mp4", in: "Waiting")
+        let saving = try await wait(for: waiting, until: "processing Save")
+        XCTAssertEqual(saving, "processing Save")
+        _ = try await webView.callPageScript("return await Capacitor.Plugins.YtDlp.control({id,action:'cancel'})", arguments: ["id": waiting])
+        // Only downloads that ended can be cleared
+        var remaining = 2
+        let deadline = Date().addingTimeInterval(60)
+        while Date() < deadline {
+            remaining = try await webView.callPageScript(
+                "await Capacitor.Plugins.YtDlp.clear({ids}); return (await Capacitor.Plugins.YtDlp.list({ids})).downloads.length",
+                arguments: ["ids": [failing, waiting]]) as? Int ?? 2
+            if remaining == 0 { break }
+            try await Task.sleep(nanoseconds: 100_000_000)
+        }
+        XCTAssertEqual(remaining, 0, "A failed and a cancelled download must end during another download's export")
+        XCTAssertTrue(observer.isHolding)
+
+        release.signal()
+        let completed = try await wait(for: held, until: "completed")
+        XCTAssertEqual(completed, "completed")
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: folder.path), ["Held"])
+        _ = try await webView.callPageScript("return await Capacitor.Plugins.YtDlp.remove({id})", arguments: ["id": held])
+    }
+
     private func verifyExportInterruption(_ action: String) async throws {
         try await openApplication()
         let media = try Data(contentsOf: XCTUnwrap(Bundle(for: Self.self).url(forResource: "fixture", withExtension: "mp4")))
@@ -193,6 +265,73 @@ extension AppTests {
         let availableAfterDeletion = try await evaluate("testStore.getters.getYtDlpDownloads[iosPaletteSeed.id].files[0].available") as? Bool
         XCTAssertEqual(routeAfterDeletion, "/subscriptions")
         XCTAssertEqual(availableAfterDeletion, false)
+    }
+
+    func testAddedTwitchVodPlaysWithItsSavedChat() async throws {
+        try await openApplication()
+        XCTAssertEqual(IOSNetwork.fileRange(nil, size: 10), 0...9)
+        XCTAssertEqual(IOSNetwork.fileRange("bytes=2-", size: 10), 2...9)
+        XCTAssertEqual(IOSNetwork.fileRange("bytes=2-99", size: 10), 2...9)
+        XCTAssertEqual(IOSNetwork.fileRange("bytes=-3", size: 10), 7...9)
+        for invalid in ["bytes=10-", "bytes=5-2", "bytes=0-1,4-5", "items=0-1", "bytes=-"] {
+            XCTAssertNil(IOSNetwork.fileRange(invalid, size: 10), invalid)
+        }
+
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("local-vod-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let media = folder.appendingPathComponent("Example stream.mp4")
+        let chat = folder.appendingPathComponent("Example stream.json")
+        try FileManager.default.copyItem(at: XCTUnwrap(Bundle(for: Self.self).url(forResource: "fixture", withExtension: "mp4")), to: media)
+        let comment: [String: Any] = ["_id": "m1", "content_offset_seconds": 0,
+                                      "commenter": ["name": "viewer", "display_name": "Viewer"],
+                                      "message": ["fragments": [["text": "saved on this device"]]]]
+        let saved: [String: Any] = [
+            "streamer": ["name": "ExampleStreamer", "login": "examplestreamer", "id": 42] as [String: Any],
+            "video": ["id": "2000000001", "title": "An example stream", "start": 0, "end": 60, "length": 60] as [String: Any],
+            "comments": [comment]
+        ]
+        try JSONSerialization.data(withJSONObject: saved).write(to: chat)
+        let bridge = try XCTUnwrap((try rootController as? CAPBridgeViewController)?.bridge)
+        let plugin = try XCTUnwrap(bridge.plugin(withName: "YtDlp") as? IOSYtDlpPlugin)
+        let pickedMedia = try XCTUnwrap(plugin.rememberPickedFile(media, kind: "media"))
+        let pickedChat = try XCTUnwrap(plugin.rememberPickedFile(chat, kind: "chat"))
+        // The page reads a picked file in ranges, like the player
+        let range = try await webView.callPageScript(
+            "const response = await fetch(url, {headers:{Range:'bytes=4-7'}}); return [response.status, response.headers.get('content-range'), await response.text()]",
+            arguments: ["url": XCTUnwrap(pickedMedia["url"])]) as? [Any]
+        let size = try XCTUnwrap(media.resourceValues(forKeys: [.fileSizeKey]).fileSize)
+        XCTAssertEqual(range?[0] as? Int, 206)
+        XCTAssertEqual(range?[1] as? String, "bytes 4-7/\(size)")
+        XCTAssertEqual(range?[2] as? String, "ftyp")
+
+        let vod: [String: Any] = ["media": pickedMedia["token"] ?? "", "chat": pickedChat["token"] ?? "", "videoId": "2000000001",
+                                  "title": "An example stream", "author": "ExampleStreamer", "audioOnly": false]
+        let added = try await webView.callPageScript("return await Capacitor.Plugins.YtDlp.addLocalTwitchVod(vod)", arguments: ["vod": vod]) as? [String: Any]
+        let id = try XCTUnwrap(added?["id"] as? Int)
+        addTeardownBlock { @MainActor [weak self] in
+            _ = try? await self?.webView.callPageScript("await Capacitor.Plugins.YtDlp.clear({ids:[id]}); testStore.commit('removeYtDlpDownload', id)", arguments: ["id": id])
+        }
+        let listed = try await webView.callPageScript("return (await Capacitor.Plugins.YtDlp.list()).downloads.find(record=>record.id===id)", arguments: ["id": id])
+        let record = try XCTUnwrap(listed as? [String: Any])
+        XCTAssertEqual(record["availability"] as? String, "available")
+        XCTAssertEqual(record["imported"] as? Bool, true)
+        XCTAssertNotNil(record["chatFile"])
+        // The files are the user's own
+        let removed = try await webView.callPageScript("return (await Capacitor.Plugins.YtDlp.remove({id})).ok", arguments: ["id": id]) as? Bool
+        XCTAssertEqual(removed, false)
+
+        _ = try await webView.callPageScript("""
+            await testStore.dispatch('updateEnableDownloads', true);
+            testStore.commit('upsertYtDlpDownload', record);
+            await testRouter.push({path:'/external-media', query:{url:'https://www.twitch.tv/videos/2000000001', downloadId:String(record.id)}});
+            """, arguments: ["record": record])
+        try await wait("document.querySelector('.externalMedia video')?.currentSrc.startsWith('capacitor://localhost/_opentubex_media/')")
+        try await wait("document.querySelector('.externalMedia video').readyState >= 2")
+        // Phones show the chat in a sheet
+        _ = try await evaluate("Array.from(document.querySelectorAll('.externalMedia button')).find(button=>[button.title, button.getAttribute('aria-label')].includes('Show Live Chat Replay'))?.click(); true")
+        try await wait("document.querySelector('.twitchChat .comment')?.textContent.includes('saved on this device')")
+        XCTAssertTrue(FileManager.default.fileExists(atPath: media.path))
     }
 
     func testYtDlpRuntimeLoadsBundledCertificates() async throws {
@@ -363,7 +502,7 @@ extension AppTests {
             _ = try await webView.callPageScript("await testStore.dispatch('updateEnableDownloads', true); await testStore.dispatch('showSettingsWindow', 'downloads')")
             try await wait("!!document.querySelector('.downloadHeaderActions .btn')")
             _ = try await evaluate("document.querySelector('.downloadHeaderActions .btn').click(); true")
-            try await wait("document.querySelectorAll('.addDownloadPrompt .btn').length === 2")
+            try await wait("!!document.querySelectorAll('.addDownloadPrompt .btn')[1]")
             for theme in ["light", "dark"] {
                 _ = try await webView.callPageScript("await testStore.dispatch('updateBaseTheme', theme)", arguments: ["theme": theme])
                 try await wait("document.body.classList.contains('\(theme)')")
@@ -793,15 +932,8 @@ extension AppTests {
         let info = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(stdout.utf8)) as? [String: Any])
         XCTAssertTrue((info["formats"] as? [[String: Any]])?.contains(where: { $0["ext"] as? String == "mp4" }) == true)
 
-        let folder = try XCTUnwrap(FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first)
-            .appendingPathComponent("yt-dlp-fixture", isDirectory: true)
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        defer { try? FileManager.default.removeItem(at: folder) }
-        let bookmark = try folder.bookmarkData(options: .minimalBookmark, includingResourceValuesForKeys: nil, relativeTo: nil)
-        let reference = try JSONSerialization.data(withJSONObject: ["name": folder.lastPathComponent,
-                                                                     "bookmark": bookmark.base64EncodedString()])
-        let configuration: [String: Any] = ["enabled": true, "folder": String(decoding: reference, as: UTF8.self), "concurrency": 1]
-        try await configureYtDlp(configuration)
+        // Without a chosen folder, downloads go to the app's folder in Files
+        try await configureYtDlp(["enabled": true, "folder": "", "concurrency": 1])
         let started = try await webView.callPageScript(
             "return await Capacitor.Plugins.YtDlp.download({args: ['--no-playlist',url], payload: {mode: 'video', externalUrl: url, title: 'Fixture'}})",
             arguments: ["url": url]) as? [String: Any]
@@ -822,6 +954,10 @@ extension AppTests {
             arguments: ["id": id]) as? [String]
         XCTAssertTrue(log?.contains(where: { $0.contains("Extracting URL: \(url)") }) == true, String(describing: log))
         let destination = try XCTUnwrap(record["destination"] as? String)
+        defer { try? FileManager.default.removeItem(atPath: destination) }
+        let appFolder = try XCTUnwrap(FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first)
+        XCTAssertEqual(URL(fileURLWithPath: destination).deletingLastPathComponent().resolvingSymlinksInPath().path,
+                       appFolder.resolvingSymlinksInPath().path)
         XCTAssertEqual(try Data(contentsOf: URL(fileURLWithPath: destination)), media)
         XCTAssertNotNil(UserDefaults.standard.data(forKey: "iosYtDlpDownloads"))
         listener.cancel()
@@ -1411,14 +1547,15 @@ private final class BlockingCopyObserver: NSObject, FileManagerDelegate {
     let target: URL
     let reached: XCTestExpectation
     let release: DispatchSemaphore
+    let timeout: TimeInterval
     private let lock = NSLock()
     private var copiedOnMain = false
     private var holding = false
     var onMain: Bool { lock.lock(); defer { lock.unlock() }; return copiedOnMain }
     /// Whether the copy still waits for the test to release it
     var isHolding: Bool { lock.lock(); defer { lock.unlock() }; return holding }
-    init(target: URL, reached: XCTestExpectation, release: DispatchSemaphore) {
-        self.target = target; self.reached = reached; self.release = release
+    init(target: URL, reached: XCTestExpectation, release: DispatchSemaphore, timeout: TimeInterval = 60) {
+        self.target = target; self.reached = reached; self.release = release; self.timeout = timeout
     }
     func fileManager(_ fileManager: FileManager, shouldCopyItemAt srcURL: URL, to dstURL: URL) -> Bool {
         if dstURL.deletingLastPathComponent().standardizedFileURL == target.standardizedFileURL {
@@ -1426,7 +1563,7 @@ private final class BlockingCopyObserver: NSObject, FileManagerDelegate {
             reached.fulfill()
             // Hold the copy until the test has paused or cancelled the job, however
             // long a stalled WebView delays that. The timeout only ends a broken run.
-            if !Thread.isMainThread { _ = release.wait(timeout: .now() + 60) }
+            if !Thread.isMainThread { _ = release.wait(timeout: .now() + timeout) }
             lock.lock(); holding = false; lock.unlock()
         }
         return true

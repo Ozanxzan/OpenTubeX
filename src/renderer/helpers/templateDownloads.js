@@ -1,6 +1,6 @@
 import store from '../store/index'
 import { ytDlp } from './ytDlp'
-import { folders } from '../platform/folders'
+import { DOWNLOADS_NEED_FOLDER, folders } from '../platform/folders'
 import { showToast } from './utils'
 import { downloadStartFailedMessage } from './downloadErrors'
 import { UNFINISHED_DOWNLOAD_STATUSES } from './downloadStatuses'
@@ -58,6 +58,22 @@ export function findActiveDownload(downloads, target) {
     if (!target.isPlaylist) return download.videoId === target.videoId
     return !!target.playlistKey && download.playlistKey === target.playlistKey
   }).at(-1)
+}
+
+/**
+ * Whose emote and badge images the saved chat of a Twitch VOD keeps, for
+ * watching offline: Twitch's, which the download asks anyway, and those of
+ * the services that the chat shows.
+ * @returns {{ chatImages: string[] }}
+ */
+export function getTwitchChatDownloadFields() {
+  const { getters } = store
+  return {
+    chatImages: ['twitch', 'badges',
+      ...(getters.getShowBttvChatEmotes ? ['bttv'] : []),
+      ...(getters.getShowFfzChatEmotes ? ['ffz'] : []),
+      ...(getters.getShow7tvChatEmotes ? ['7tv'] : [])]
+  }
 }
 
 /** @type {Set<string>} keys of the targets whose template downloads are starting */
@@ -124,9 +140,7 @@ export async function startTemplateDownload(templateValue, target, { t, locale }
  * @param {{ t: Function, locale: string }} i18n
  */
 async function requestTemplateDownload(templateValue, target, { t, locale }) {
-  const folderRequired = process.env.IS_CAPACITOR &&
-    store.getters.getYtDlpDownloadFolderPath === ''
-  if (folderRequired) {
+  if (DOWNLOADS_NEED_FOLDER && store.getters.getYtDlpDownloadFolderPath === '') {
     let folder = null
     try {
       folder = await folders.choose('ytDlpDownloadFolderPath')
@@ -174,7 +188,7 @@ export async function downloadWithTemplate(templateValue, target, locale, { reme
     result = await ytDlp.ytDlpDownload({
       ...options,
       videoId: target.videoId ?? '',
-      ...(target.externalUrl ? { externalUrl: target.externalUrl, ...await getRssEpisodeDownloadFields(target.externalUrl) } : {}),
+      ...(target.externalUrl ? { externalUrl: target.externalUrl, ...getTwitchChatDownloadFields(), ...await getRssEpisodeDownloadFields(target.externalUrl) } : {}),
       videoIds: [...(target.videoIds ?? [])],
       playlistId: target.playlistId ?? '',
       playlistKey: target.playlistKey ?? '',

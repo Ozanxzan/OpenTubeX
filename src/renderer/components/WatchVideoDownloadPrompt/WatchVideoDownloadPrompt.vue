@@ -297,6 +297,14 @@
                   :disabled="subtitlesOnly || !options.includeSubtitles"
                   @change="setOption('embedSubtitles', $event)"
                 />
+                <FtToggleSwitch
+                  v-if="twitchVod"
+                  compact
+                  :label="t('Downloads.Save Chat Replay')"
+                  :default-value="!subtitlesOnly && options.saveChat"
+                  :disabled="subtitlesOnly"
+                  @change="setOption('saveChat', $event)"
+                />
               </div>
               <FtSelect
                 v-if="subtitleLanguageOptions !== null"
@@ -361,7 +369,7 @@
               v-if="downloadInProgress"
               class="downloadProgressBar"
               :value="activeDownload.percent"
-              :indeterminate="['preparing', 'processing'].includes(activeDownload.status) || activeDownload.step === 'setup' || activeDownload.live"
+              :indeterminate="!hasDownloadPercent(activeDownload)"
               :aria-label="activeDownload.title || t('Downloads.Downloading')"
               :aria-valuetext="progressText"
             />
@@ -527,7 +535,7 @@
 <script setup>
 import { displayAndroidPath } from '../../helpers/androidStorage'
 import { ytDlp } from '../../helpers/ytDlp'
-import { folders } from '../../platform/folders'
+import { DOWNLOADS_NEED_FOLDER, folders } from '../../platform/folders'
 import { FtIcon } from '@opentubex/icons'
 import { computed, nextTick, reactive, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -561,13 +569,14 @@ import {
 import { describeVideoFormat, estimateDownloadSize, listDownloadAudioTracks, selectDownloadVideo } from '../../helpers/downloadSize'
 import { hasConfiguredRestrictedPlaybackAuthentication } from '../../helpers/restricted-playback'
 import { usesYtDlpCookiesFor } from '../../../ytDlpCookieUses'
-import { findActiveDownload, getRssEpisodeDownloadFields } from '../../helpers/templateDownloads'
+import { findActiveDownload, getRssEpisodeDownloadFields, getTwitchChatDownloadFields } from '../../helpers/templateDownloads'
 import { showToast } from '../../helpers/utils'
 import { canStopRecording, recordingStatusText } from '../../helpers/downloadRecording'
-import { downloadActivityStart, downloadActivityText, downloadOutputLine, downloadTransferText, hasDownloadDetailLine } from '../../helpers/downloadActivity'
+import { downloadActivityStart, downloadActivityText, downloadOutputLine, downloadTransferText, hasDownloadDetailLine, hasDownloadPercent } from '../../helpers/downloadActivity'
 import { downloadErrorMessage, downloadStartFailedMessage, suggestsYtDlpUpdate } from '../../helpers/downloadErrors'
 import { isSafeDownloadFilenameTemplate, MAX_AUDIO_LANGUAGES, MAX_LOCAL_PLAYLIST_VIDEOS } from '../../../ytDlpArguments'
 import { isVideoId } from '../../../sharedUtils.js'
+import { parseTwitchVodId } from '../../../twitchUrls'
 import { matchSubtitleTracks, subtitleLanguagesSelector } from '../../../ytDlpMetadata'
 
 const props = defineProps({
@@ -627,6 +636,7 @@ const sponsorBlockCategoryLabels = computed(() => [
   t('Video.Sponsor Block category.filler')
 ])
 const subtitlesOnly = computed(() => options.mode === 'subtitles')
+const twitchVod = computed(() => parseTwitchVodId(props.externalUrl) !== null)
 // the codec select doubles as the subtitle format select, as neither codec applies to subtitles
 const formatOptionKey = computed(() => {
   if (subtitlesOnly.value) return 'subtitleFormat'
@@ -958,10 +968,12 @@ const subtitleLanguagesEmptyLabel = computed(() => {
 })
 
 const downloadFolderPath = computed(() => store.getters.getYtDlpDownloadFolderPath)
-const downloadFolderRequired = computed(() => process.env.IS_CAPACITOR && downloadFolderPath.value === '')
-const downloadFolderDisplay = computed(() => displayAndroidPath(downloadFolderPath.value) || (downloadFolderRequired.value
-  ? t('Downloads.Folder Required')
-  : t('Downloads.System Downloads Folder')))
+const downloadFolderRequired = computed(() => DOWNLOADS_NEED_FOLDER && downloadFolderPath.value === '')
+const downloadFolderDisplay = computed(() => {
+  if (downloadFolderPath.value !== '') return displayAndroidPath(downloadFolderPath.value)
+  if (downloadFolderRequired.value) return t('Downloads.Folder Required')
+  return process.env.IS_IOS ? t('Downloads.App Folder') : t('Downloads.System Downloads Folder')
+})
 
 async function chooseDownloadFolder() {
   try {
@@ -982,7 +994,7 @@ async function startDownload() {
     ...normalizeOptions(options),
     ...(requestedAudioLanguages.value.length > 0 ? { audioLanguages: requestedAudioLanguages.value } : {}),
     videoId: props.videoId,
-    ...(props.externalUrl ? { externalUrl: props.externalUrl } : {}),
+    ...(props.externalUrl ? { externalUrl: props.externalUrl, ...getTwitchChatDownloadFields() } : {}),
     // A selection keeps the playlist ID, which plays the downloaded videos in the playlist
     videoIds: selection ? selection.map(video => video.videoId) : [...props.videoIds],
     ...(selection ? { playlistIndexes: selection.map(video => video.position) } : {}),

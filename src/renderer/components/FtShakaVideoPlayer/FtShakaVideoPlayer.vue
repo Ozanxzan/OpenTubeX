@@ -78,6 +78,7 @@
         downloadedPlayer: downloaded,
         autoQualityUnavailable: !autoQualitySupported,
         classicPlayerControls: !useFrostedGlassPlayerUi,
+        controlsPending: !controlsBuilt,
         fullWindow: fullWindowLayout,
         tvUpNextShown: showTvUpNext && $slots['tv-up-next'] !== undefined,
         shortsPlayer,
@@ -144,7 +145,6 @@
       @pointerleave="handleVideoZoomPointerLeave"
       @pointermove.passive="trackVideoZoomHover"
       @pointerdown.capture="handleVideoZoomPointerDown"
-      @touchmove.capture="handleMobilePlayerTouchMove"
       @touchend.capture="handlePlayerTouchEnd"
       @focusin="handlePlayerFocusIn"
       @focusout="handlePlayerFocusOut"
@@ -498,11 +498,13 @@ import { MUSIC_MEDIA_TYPE } from '../../helpers/player/musicMediaType'
 import { getLimitedConnection } from '../../helpers/player/networkQualityLimit'
 import { getSavedChannelPreference } from '../../helpers/channel-preferences'
 import { getVideoRotationFit } from '../../helpers/player/videoRotation'
+import { uncoverPage } from '../../helpers/player/fullWindowPage'
 import { useAbRepeat } from './opentubex/useAbRepeat'
 import { useAdaptiveControlPanelLayout } from './opentubex/useAdaptiveControlPanelLayout'
 import { DOCKED_PANEL_CLOSE_ORDER } from './opentubex/dockedPanels'
 import { usePlayerPresentation } from './opentubex/usePlayerPresentation'
 import { usesMobilePlayer } from '../../helpers/mobilePlayer'
+import { useAudioTracks } from './opentubex/useAudioTracks'
 import { useAutoPictureInPicture } from './opentubex/useAutoPictureInPicture'
 import { isMobilePlayer } from './opentubex/useMobileFullscreenGestures'
 import { HOLD_TO_UNLOCK_MS, useTouchControlsLock } from './opentubex/useTouchControlsLock'
@@ -528,6 +530,8 @@ import { usePauseWhenMuted } from './opentubex/usePauseWhenMuted'
 import { useVideoAnnotations } from './opentubex/useVideoAnnotations'
 import { useLiveEdge } from './opentubex/useLiveEdge'
 import { useNetworkQualityLimit } from './opentubex/useNetworkQualityLimit'
+import { useUnseenVideo } from './opentubex/useUnseenVideo'
+import { useOffScreenStallPause } from './opentubex/useOffScreenStallPause'
 import { usePlayerConfig } from './opentubex/usePlayerConfig'
 import { useVrLayout } from './opentubex/useVrLayout'
 import { useVideoGeometry } from './opentubex/useVideoGeometry'
@@ -541,6 +545,7 @@ import { useControlsContainerClicks } from './opentubex/useControlsContainerClic
 import { useSeekBarPreview } from './opentubex/useSeekBarPreview'
 import { usePopularityGraph } from './opentubex/usePopularityGraph'
 import { useOverflowMenuLayout } from './opentubex/useOverflowMenuLayout'
+import { useAndroidIdleRefreshRate } from './opentubex/useAndroidIdleRefreshRate'
 import { useAndroidSystemBars } from './opentubex/useAndroidSystemBars'
 import { usePlayerLocale } from './opentubex/usePlayerLocale'
 import { useFullscreenOrientation } from './opentubex/useFullscreenOrientation'
@@ -1028,6 +1033,12 @@ const props = defineProps({
     type: Object,
     default: null
   },
+  /** The audio track the user picked for this video, which players that replace this one keep playing */
+  pickedAudioTrack: {
+    /** @type {import('vue').PropType<import('../../helpers/player/defaultAudioTrack').PickedAudioTrack>} */
+    type: Object,
+    default: null
+  },
   streamRecoveryNotice: {
     type: String,
     default: null
@@ -1066,6 +1077,8 @@ const emit = defineEmits([
   'video-quality-updated',
   'video-quality-user-set',
   'legacy-format-selected',
+  'audio-track-updated',
+  'audio-track-user-set',
   'subtitles-state-updated',
   'subtitles-state-user-set',
   'volume-updated',
@@ -1495,6 +1508,11 @@ watch(showPlaybackRateAdjustedTimestamp, () => {
   events.dispatchEvent(new CustomEvent('timeDisplaySettingsChanged'))
 })
 
+// Used by every time Shaka formats (see the shaka-player patch)
+watch(() => store.getters.getShowDaysInDurations, showDays => {
+  shaka.ui.Overlay.ftSetShowDays(showDays)
+}, { immediate: true })
+
 const fullscreenOrientation = useFullscreenOrientation({
   ...playerContext,
   musicAudio,
@@ -1625,6 +1643,13 @@ const captionTracks = useCaptionTracks({
   showOverlayControls: (...args) => playerInterface.showOverlayControls(...args),
 })
 
+const unseenVideo = useUnseenVideo({
+  ...playerContext,
+  musicAudio,
+  pictureInPictureActive,
+  videoHidden,
+})
+
 const networkQuality = useNetworkQualityLimit({
   ...playerContext,
   captionTracks,
@@ -1633,11 +1658,15 @@ const networkQuality = useNetworkQualityLimit({
   setRestoreCaptionIndex: value => playbackSource.setRestoreCaptionIndex(value),
   setRestoreCaptionTranslation: value => playbackSource.setRestoreCaptionTranslation(value),
   setDashQuality: (...args) => qualitySelection.setDashQuality(...args),
+  videoUnseen: unseenVideo.videoUnseen,
 })
 const { autoQualitySupported } = networkQuality
 
+const audioTracks = useAudioTracks({ ...playerContext, hasMultipleAudioTracks })
+
 const playerConfig = usePlayerConfig({
   ...playerContext,
+  audioTracks,
   captionDisplay,
   captionTracks,
   networkQuality,
@@ -1939,6 +1968,8 @@ useRootClass('appMiniBarSingleRow', () => mobileMiniBarShown.value && scrollMini
 
 const playerStats = usePlayerStats({ ...playerContext, videoGeometry, activeLegacyFormat })
 
+const idleRefreshRate = useAndroidIdleRefreshRate({ ...playerContext, activeLegacyFormat, musicAudio, videoHidden })
+
 const playerVolume = usePlayerVolume({
   ...playerContext,
   controlIcons,
@@ -2013,7 +2044,6 @@ const gestures = useMobileGestures({
 })
 const {
   seekOnlyControls,
-  handleMobilePlayerTouchMove,
   mobileFullscreenSwipeSettling,
   mobileFullscreenSwiping,
 } = gestures
@@ -2055,6 +2085,7 @@ const uiConfiguration = usePlayerUiConfiguration({
   showMonoAudioToggle,
   videoVolumeMouseScroll,
 })
+const { controlsBuilt } = uiConfiguration
 
 const { getMiniPlayerHandoffHeight } = useMiniPlayerPresentation({
   ...playerContext,
@@ -2078,6 +2109,7 @@ const playerControls = usePlayerControls({
   ...playerContext,
   abRepeat,
   audioGains,
+  audioTracks,
   captionDisplay,
   captionTracks,
   chaptersOverlay,
@@ -2178,6 +2210,7 @@ const pointerGestures = useVideoPointerGestures({
   gestures,
   playbackSpeed,
   playerConfig,
+  presentation,
   scrollMiniPlayer,
   shortsControls,
   videoZoomGestures,
@@ -2191,50 +2224,22 @@ const {
   handlePlayerMouseLeave,
 } = pointerGestures
 
-/**
- * In fullscreen Shaka's controls surface fills the viewport, so mouse
- * movement over the empty space would keep the controls visible. Prevent
- * those events from reaching Shaka and treat the explicit video-space
- * column like the inline player's hover area.
- * @param {MouseEvent} event
- */
+/** @param {MouseEvent} event */
 function handlePlayerMouseMove(event) {
   // Android sends a synthetic mouse move when a long press opens the
   // context menu, before the speed hold activates. Touch gestures own UI visibility.
-  if (isMobilePlayer() && event.sourceCapabilities?.firesTouchEvents && containerClicks.isPlayerSurfaceTarget(event.target)) {
-    event.stopImmediatePropagation()
-    return
-  }
+  if (isMobilePlayer() && event.sourceCapabilities?.firesTouchEvents && containerClicks.isPlayerSurfaceTarget(event.target)) return
   // Touch browsers synthesize mouse movement after tapping a notice.
   // The notice keeps its own interactions without revealing player UI.
   if (event.target instanceof Element && event.target.closest('.skippedSegmentsWrapper')) return
-  // Shaka reveals the controls for mouse movement, so reveal all of them.
-  if (gestures.seekOnlyControls.value && !event.sourceCapabilities?.firesTouchEvents) gestures.showAllControls()
   shortsControls.updateShortsQuickPlaybackRateBarProximity(event)
 
-  const videoElement = video.value
   if (!isFullscreenDockTarget(event.target)) playerInterface.revealPausedInterface()
-
-  if (!props.shortsPlayer || !presentation.isFullscreen.value || videoElement.paused) {
-    return
-  }
-
-  const videoSpace = container.value?.querySelector('.shortsFullscreenVideoSpace')
-  if (!videoSpace) {
-    return
-  }
-
-  const bounds = videoSpace.getBoundingClientRect()
-  if (event.clientX < bounds.left || event.clientX > bounds.right ||
-      event.clientY < bounds.top || event.clientY > bounds.bottom) {
-    container.value.classList.remove('no-cursor')
-    event.stopPropagation()
-    ui?.getControls().getControlsContainer().removeAttribute('shown')
-  }
 }
 
 const keptControls = useControlsKeptForNavigation({
   ...playerContext,
+  fullscreenPanels,
   gestures,
   playerInterface,
   scrollMiniPlayer,
@@ -2279,12 +2284,14 @@ const fullWindow = useFullWindow({
   rotationFullscreen,
   shortsControls,
   applyPendingPresentationModes: (...args) => presentationModes.applyPendingPresentationModes(...args),
+  exitPresentationModes: () => presentationModes.exitPresentationModes(),
 })
 const { fullWindowPlaceholderHeight } = fullWindow
 
 const qualitySelection = useQualitySelection({
   ...playerContext,
   playbackState,
+  audioTracks,
   networkQuality,
   playbackIntent,
   playbackSpeed,
@@ -2367,6 +2374,8 @@ const sponsorBlockMarkers = useSponsorBlockMarkers({
 const seekBarMarkers = useSeekBarMarkers({ ...playerContext })
 
 const bufferingSpinner = useBufferingSpinner({ waitCountdown })
+
+useOffScreenStallPause({ ...playerContext, bufferingSpinner, playbackIntent })
 const { bufferingSpinnerShown } = bufferingSpinner
 
 const mediaEvents = useMediaEvents({
@@ -2379,8 +2388,10 @@ const mediaEvents = useMediaEvents({
   controlIcons,
   endedScreen,
   fullscreenOrientation,
+  idleRefreshRate,
   mediaSession,
   miniPlayerButtons,
+  networkQuality,
   paidPromotionBadge,
   playbackIntent,
   playbackSpeed,
@@ -2458,6 +2469,7 @@ const menuClicks = usePlayerMenuClicks({
   networkQuality,
   playbackSpeed,
   qualitySelection,
+  unseenVideo,
   videoPlaybackRateInterval,
 })
 
@@ -2515,6 +2527,8 @@ onMounted(async () => {
     if (presentation.androidFullscreenHostActive.value) presentationModes.setStartInFullscreen(false)
   }
 
+  fullWindow.registerFullWindowListener()
+
   screenWakeBinding = playbackScreenWake?.bindVideo(videoElement, () =>
     !musicAudio.audioPlayerMode.value && !scrollMiniPlayer.scrollMiniPlayerDismissed.value && (autoPictureInPicture.isActiveTab.value || isCrossTabMiniPlayerPresented.value)
   )
@@ -2562,10 +2576,18 @@ onMounted(async () => {
       overflowMenuButtons: [],
       contextMenuElements: [],
       customContextMenu: false,
+      enableVrPad: false,
+      showUpNext: false,
     }
   )
-  // Read by the time display (see the shaka-player patch)
-  ui.getControls().ftGetSecondsBehindLive = liveEdge.getSecondsBehindLive
+  // Hooks of the shaka-player patch: the time display, taps while the controls
+  // are hidden, pointers that must not show them, and arrow keys in menus.
+  Object.assign(ui.getControls(), {
+    ftGetSecondsBehindLive: liveEdge.getSecondsBehindLive,
+    ftAllowsTapWhileHidden: pointerGestures.allowsTapWhileControlsHidden,
+    ftIgnoresPointer: pointerGestures.ignoresShakaPointer,
+    ftHandlesMenuKey: keyboard.handleMenuKey,
+  })
 
   // This has to be called after creating the UI, so that the player uses the UI's UITextDisplayer
   // otherwise it uses the browsers native captions which get displayed underneath the UI controls
@@ -2639,8 +2661,13 @@ onMounted(async () => {
   player.addEventListener('loaded', audioGains.updateActiveAudioId)
   player.addEventListener('variantchanged', audioGains.updateActiveAudioId)
   player.addEventListener('adaptation', audioGains.updateActiveAudioId)
+  // The other quality can have another frame rate.
+  player.addEventListener('variantchanged', idleRefreshRate.syncIdleRefreshRate)
+  player.addEventListener('adaptation', idleRefreshRate.syncIdleRefreshRate)
   player.addEventListener('loaded', () => releasePlaybackStartup())
   player.addEventListener('variantchanged', qualitySelection.emitChosenQuality)
+  player.addEventListener('loaded', audioTracks.handleAudioTrackChanged)
+  player.addEventListener('variantchanged', audioTracks.handleAudioTrackChanged)
 
   // shaka-player doesn't start with the cursor hidden, so hide it here for instances in which the
   // cursor is in the video player area when the video first loads
@@ -2726,8 +2753,8 @@ onMounted(async () => {
   container.value?.addEventListener(GAMEPAD_ACTION_EVENT, keyboard.handleGamepadAction)
   // Release the hold before mobile gestures consume pointerup on window.
   window.addEventListener('pointerup', pointerGestures.handleTemporaryPlaybackRatePointerUp, true)
-  window.addEventListener('keydown', keptControls.clearFullscreenDockFocusLost, { capture: true, passive: true })
-  window.addEventListener('pointerdown', keptControls.clearFullscreenDockFocusLost, { capture: true, passive: true })
+  window.addEventListener('keydown', keptControls.handleWindowKeyDown, { capture: true, passive: true })
+  window.addEventListener('pointerdown', keptControls.handleWindowPointerDown, { capture: true, passive: true })
   window.addEventListener('pointercancel', pointerGestures.handleTemporaryPlaybackRatePointerCancel, true)
   document.addEventListener('visibilitychange', keyboard.handleTemporaryPlaybackRateVisibilityChange)
   document.addEventListener('fullscreenchange', presentationModes.fullscreenChangeHandler)
@@ -2762,7 +2789,7 @@ onMounted(async () => {
   window.addEventListener('blur', keyboard.handleTemporaryPlaybackRateFocusLoss)
   // A key released outside the window sends no keyup.
   window.addEventListener('blur', seeking.commitPendingSeek)
-  window.addEventListener('blur', seekBarPreview.handleSeekBarWindowBlur)
+  window.addEventListener('blur', seekBarPreview.endSeekBarDrag)
 
   await (firstLoadPromise ?? playbackSource.performFirstLoad())
   // Whatever runs after `performFirstLoad` might be after switching to another page due to SABR backoff
@@ -2801,6 +2828,7 @@ const playbackSource = usePlaybackSource({
   ...playerContext,
   playbackState,
   abRepeat,
+  audioTracks,
   autoplay,
   captionTracks,
   errors,
@@ -2840,31 +2868,25 @@ onBeforeUnmount(() => {
   hasLoaded.value = false
   hasPlaybackPosition.value = false
   playbackState.pendingMetadataSeek = null
-  playbackState.seekBarMouseDown = false
+  playbackState.seekBarPointerId = null
   playbackState.resumeAutoplayAfterSeek = false
   playbackState.initialAutoplayCanceled = false
   if (!shortsNavigationSuspended.value) {
     for (const panel of DOCKED_PANEL_CLOSE_ORDER) fullscreenPanels.closeDockedPanel(panel)
-    if (document.body.dataset.playerFullWindowOwner === mediaTabId) {
-      delete document.body.dataset.playerFullWindowOwner
-      document.body.classList.remove('playerFullWindow')
-      document.documentElement.classList.remove('appPlayerFullWindow')
-    }
+    uncoverPage(mediaTabId)
   }
 
   document.removeEventListener('keydown', keyboard.keyboardShortcutHandler)
   document.removeEventListener('pointerdown', keyboard.trackNavigationKeysOwner, true)
   document.removeEventListener('focusin', keyboard.trackNavigationKeysOwner, true)
-  document.removeEventListener('mousemove', seekBarPreview.handleSeekBarMouseChange)
-  document.removeEventListener('mouseup', seekBarPreview.handleSeekBarMouseChange)
   document.removeEventListener('keyup', keyboard.keyboardShortcutKeyupHandler)
   document.removeEventListener('keydown', videoZoomGestures.handleVideoZoomModifierKey)
   document.removeEventListener('keyup', videoZoomGestures.handleVideoZoomModifierKey)
   container.value?.removeEventListener('click', pointerGestures.handleVideoZoomClickCapture, true)
   container.value?.removeEventListener(GAMEPAD_ACTION_EVENT, keyboard.handleGamepadAction)
   window.removeEventListener('pointerup', pointerGestures.handleTemporaryPlaybackRatePointerUp, true)
-  window.removeEventListener('keydown', keptControls.clearFullscreenDockFocusLost, true)
-  window.removeEventListener('pointerdown', keptControls.clearFullscreenDockFocusLost, true)
+  window.removeEventListener('keydown', keptControls.handleWindowKeyDown, true)
+  window.removeEventListener('pointerdown', keptControls.handleWindowPointerDown, true)
   window.removeEventListener('pointercancel', pointerGestures.handleTemporaryPlaybackRatePointerCancel, true)
   document.removeEventListener('visibilitychange', keyboard.handleTemporaryPlaybackRateVisibilityChange)
   document.removeEventListener('fullscreenchange', presentationModes.fullscreenChangeHandler)
@@ -2875,7 +2897,7 @@ onBeforeUnmount(() => {
   document.removeEventListener('click', menuClicks.handleQualityMenuClick, true)
   window.removeEventListener('blur', keyboard.handleTemporaryPlaybackRateFocusLoss)
   window.removeEventListener('blur', seeking.commitPendingSeek)
-  window.removeEventListener('blur', seekBarPreview.handleSeekBarWindowBlur)
+  window.removeEventListener('blur', seekBarPreview.endSeekBarDrag)
   player?.removeEventListener('textchanged', captionTracks.handleTextTrackChanged)
 
   playbackSpeed.cancelTemporaryPlaybackRateHolds()
@@ -3018,10 +3040,12 @@ function getPlayerHandoffState() {
     localCaptions: captionTracks.localCaptions.value,
     playbackRate: playbackSpeed.getCurrentPlaybackRate(),
     // The preferred quality, which the reloaded player limits again on metered and roaming networks.
-    // Auto stays auto, as its fallback quality would become a fixed one.
-    videoQuality: networkQuality.preferredVideoQuality.value < networkQuality.unlimitedVideoQuality.value && props.currentVideoQuality !== 'auto'
-      ? `${networkQuality.unlimitedVideoQuality.value}`
-      : qualitySelection.getActiveVariantQuality(),
+    // Auto stays auto, as the quality it plays right now would become a fixed one.
+    videoQuality: props.currentVideoQuality === 'auto'
+      ? 'auto'
+      : networkQuality.preferredVideoQuality.value < networkQuality.unlimitedVideoQuality.value
+        ? `${networkQuality.unlimitedVideoQuality.value}`
+        : qualitySelection.getActiveVariantQuality(),
     networkQualityLimitOverridden: networkQuality.networkQualityLimitOverridden.value,
     limitedConnection: getLimitedConnection(),
     loopEnabled: video.value?.loop === true,

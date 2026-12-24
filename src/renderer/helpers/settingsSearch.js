@@ -388,7 +388,9 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
     const disabledPlatforms = normalizeDisabledPlatforms(store.getters.getDisabledPlatforms)
     if (PLATFORM_METADATA.every(platform => disabledPlatforms.includes(platform.id))) return false
     if (item === 'Enable Twitch Page') return !disabledPlatforms.includes('twitch')
-    if (item === 'Notify When Live') return !disabledPlatforms.includes('twitch') && store.getters.getNotificationMode !== 'off'
+    if (item === 'Notify When Live') {
+      return PLATFORM_METADATA.some(platform => platform.liveNotifications && !disabledPlatforms.includes(platform.id)) && store.getters.getNotificationMode !== 'off'
+    }
     if (item === 'PeerTube Search Server') return !disabledPlatforms.includes('peertube')
     return true
   }
@@ -703,6 +705,7 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
       'Auto Save Changes',
       'Auto Save Playback Speed',
       'Auto Save Video Quality',
+      'Auto Save Audio Track',
       'Auto Save Subtitles State',
       'Auto Save Volume'
     ].includes(group)

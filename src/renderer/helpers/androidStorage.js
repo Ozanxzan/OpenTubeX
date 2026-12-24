@@ -199,6 +199,8 @@ export async function getAndroidStorageUsage() {
   return {
     androidAppData: storageBytes(result.appDataBytes),
     androidCache: storageBytes(result.cacheBytes),
+    // Only on iOS
+    appFolder: storageBytes(result.appFolderBytes),
     unfinishedDownloads: storageBytes(result.unfinishedDownloadBytes),
     downloadTools: storageBytes(result.downloadToolsBytes),
     webViewData: storageBytes(result.webViewDataBytes),
@@ -209,4 +211,9 @@ export async function getAndroidStorageUsage() {
 export async function clearAndroidCache() {
   const result = await (AndroidStorage?.clearCache() ?? Promise.resolve({ cleared: false }))
   return result.cleared === true
+}
+
+/** Deletes all data of the app and closes it. Only settles if that fails. */
+export function factoryResetNativeApp() {
+  return AndroidStorage.factoryReset()
 }

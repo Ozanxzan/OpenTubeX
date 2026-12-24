@@ -46,6 +46,7 @@ public class MainActivity extends BridgeActivity {
     private int fullscreenCoverRequest;
     private boolean transientSystemBars;
     private StatusBarSwipeFilter statusBarSwipeFilter;
+    private IdleRefreshRate idleRefreshRate;
     private AppLock appLock;
     private final InputManager.InputDeviceListener inputDeviceListener =
         new InputManager.InputDeviceListener() {
@@ -109,6 +110,7 @@ public class MainActivity extends BridgeActivity {
         AppVisibility.setVisible(false);
         SubscriptionRefreshWorker.onAppVisibilityChanged(this);
         BackgroundSync.onAppVisibilityChanged(this);
+        HomeWidgets.saveWaiting();
         super.onStop();
     }
 
@@ -154,6 +156,7 @@ public class MainActivity extends BridgeActivity {
             (launch.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0;
         if (replayed) setIntent(new Intent(Intent.ACTION_MAIN));
         super.onCreate(savedInstanceState);
+        idleRefreshRate = new IdleRefreshRate(getWindow());
         // Capacitor's cookie plugin makes HttpURLConnection share the WebView
         // cookie store, including the cookies YouTube sets in WebViews. Keep
         // native requests stateless like desktop: once YouTube recognizes a
@@ -363,8 +366,20 @@ public class MainActivity extends BridgeActivity {
                 : WindowInsetsControllerCompat.BEHAVIOR_DEFAULT);
     }
 
+    void setIdleRefreshRateEnabled(boolean enabled) {
+        idleRefreshRate.setEnabled(enabled);
+    }
+
+    /** Android reports keys, mouse input and the start of touches here, but not their movement. */
+    @Override
+    public void onUserInteraction() {
+        super.onUserInteraction();
+        if (idleRefreshRate != null) idleRefreshRate.onInteraction();
+    }
+
     @Override
     public boolean dispatchTouchEvent(MotionEvent event) {
+        if (idleRefreshRate != null) idleRefreshRate.onInteraction();
         if (statusBarSwipeFilter == null) {
             statusBarSwipeFilter = new StatusBarSwipeFilter(ViewConfiguration.get(this).getScaledTouchSlop());
         }

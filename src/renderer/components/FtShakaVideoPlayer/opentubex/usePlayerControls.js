@@ -37,6 +37,7 @@ export const { ContextMenu: shakaContextMenu, Controls: shakaControls, OverflowM
  * @param {import('./playerContext').PlayerContext & {
  *   abRepeat: ReturnType<typeof import('./useAbRepeat').useAbRepeat>,
  *   audioGains: import('./useAudioGains').AudioGains,
+ *   audioTracks: import('./useAudioTracks').AudioTracks,
  *   captionDisplay: import('./useCaptionDisplay').CaptionDisplay,
  *   captionTracks: import('./useCaptionTracks').CaptionTracks,
  *   chaptersOverlay: import('./useChaptersOverlay').ChaptersOverlay,
@@ -81,6 +82,7 @@ export function usePlayerControls({
   getUi,
   abRepeat,
   audioGains,
+  audioTracks,
   captionDisplay,
   captionTracks,
   chaptersOverlay,
@@ -154,7 +156,6 @@ export function usePlayerControls({
    * functions, here or with their feature.
    */
   function registerOwnControls() {
-    events.addEventListener('setChaptersOverlay', chaptersOverlay.handleSetChaptersOverlay)
     events.addEventListener('setSleepTimerDuration', (/** @type {CustomEvent} */ event) => {
       sleepTimer.startDuration(event.detail)
     })
@@ -273,7 +274,7 @@ export function usePlayerControls({
     /** @implements {shaka.extern.IUIElement.Factory} */
     class AudioTrackSelectionFactory {
       create(rootElement, controls) {
-        return new AudioTrackSelection(rootElement, controls)
+        return new AudioTrackSelection(rootElement, controls, audioTracks.handleAudioTrackPicked)
       }
     }
 

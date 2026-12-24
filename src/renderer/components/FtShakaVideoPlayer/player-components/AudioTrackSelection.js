@@ -8,8 +8,9 @@ export class AudioTrackSelection extends shaka.ui.SettingsMenu {
   /**
    * @param {!HTMLElement} parent
    * @param {!shaka.ui.Controls} controls
+   * @param {(track: shaka.extern.AudioTrack) => void} onPicked
    */
-  constructor(parent, controls) {
+  constructor(parent, controls, onPicked) {
     super(parent, controls, PlayerIcons.RECORD_VOICE_OVER_FILLED)
 
     this.button.classList.add('audio-track-button', 'shaka-tooltip-status')
@@ -22,6 +23,9 @@ export class AudioTrackSelection extends shaka.ui.SettingsMenu {
 
     /** @private */
     this._checkmarkIcon = checkmarkIcon
+
+    /** @private */
+    this.onPicked_ = onPicked
 
     /** @private */
     this.audioTrackCount_ = 0
@@ -73,6 +77,7 @@ export class AudioTrackSelection extends shaka.ui.SettingsMenu {
     const menu = this.menu
 
     const backButton = menu.querySelector('.shaka-back-to-overflow-button')
+    const hadFocus = menu.contains(document.activeElement)
 
     while (menu.firstChild) {
       menu.removeChild(menu.firstChild)
@@ -114,7 +119,8 @@ export class AudioTrackSelection extends shaka.ui.SettingsMenu {
       count++
     }
 
-    menu.querySelector('shaka-chosen-item')?.parentElement.focus()
+    // Removing the entries dropped the focus out of the menu
+    if (hadFocus) (menu.querySelector('[aria-checked="true"]') ?? backButton).focus()
 
     this.button.setAttribute('shaka-status', this.currentSelection.textContent)
     this.audioTrackCount_ = count
@@ -152,6 +158,7 @@ export class AudioTrackSelection extends shaka.ui.SettingsMenu {
     }
 
     this.player.configure(config)
+    this.onPicked_(track)
   }
 
   /** @override */

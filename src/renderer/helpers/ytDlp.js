@@ -1,4 +1,5 @@
 import { historyRepairYtDlpArguments, historyRepairYtDlpError } from '../../historyRepair'
+import { Capacitor } from '@capacitor/core'
 import { LocalNotifications } from '@capacitor/local-notifications'
 import { normalizeYtDlpPlaybackCacheMaxEntrySize } from '../../ytDlpPlaybackCacheSettings'
 import store from '../store/index'
@@ -14,6 +15,7 @@ import { isLiteBuild } from './ytDlpCapabilities'
 import { usesYtDlpCookiesFor } from '../../ytDlpCookieUses'
 import { removeDownloadNotifications } from './notificationHistory'
 import { registerPluginOnce } from './capacitorPlugins'
+import { isKickUrl } from '../../kickUrls'
 import { isVideoId } from '../../sharedUtils'
 import { getDownloadHistoryId, holdMedia } from './watchedDownloads'
 
@@ -126,8 +128,9 @@ const capacitor = {
   ytDlpCancelDownload: id => native.control({ id, action: 'cancel' }).then(result => result.ok),
   ytDlpControlDownload: (id, action, value) => native.control({ id, action, value }).then(result => result.ok),
   ytDlpQueueAction: action => native.queue({ action, configuration: configuration() }).then(result => result.ok),
-  async ytDlpListDownloads() {
-    const { downloads } = await native.list()
+  /** @param {number[]} [ids] The only downloads to list and to check the files of, all by default */
+  async ytDlpListDownloads(ids) {
+    const { downloads } = await native.list({ ids })
     // Downloads saved by the previous AVFoundation implementation only stored
     // their payload. Rebuild their arguments with the shared parser on resume.
     if (process.env.IS_IOS) {
@@ -145,7 +148,7 @@ const capacitor = {
       }
       if (Object.keys(resumeArguments).length > 0 || Object.keys(failedResumeArguments).length > 0) {
         await native.configure({ configuration: configuration(), resumeArguments, failedResumeArguments })
-        return (await native.list()).downloads
+        return (await native.list({ ids })).downloads
       }
     }
     return downloads
@@ -175,6 +178,16 @@ const capacitor = {
     }
   },
   ytDlpRemoveDownload: id => native.remove({ id }).then(result => result.ok),
+  // null when the user picked none
+  async chooseLocalTwitchVodFile(kind) {
+    const { token, name, url } = await native.chooseLocalTwitchVodFile({ kind })
+    // Android names a file by its content URI, which its WebView loads through Capacitor
+    return token ? { token, name, url: url ?? Capacitor.convertFileSrc(token) } : null
+  },
+  addLocalTwitchVod: vod => native.addLocalTwitchVod(vod),
+  // Only iOS limits the access to them, see downloadFiles.js
+  openDownloadFiles: (id, path) => native.openFiles({ id, path }),
+  closeDownloadFiles: token => native.closeFiles({ token }),
   handleYtDlpDownloadStatus: callback => listen('downloadStatus', callback),
   handleYtDlpDownloadsRemoved: callback => listen('downloadsRemoved', result => callback(result.ids)),
   async ytDlpChooseCookies() {
@@ -275,7 +288,10 @@ const capacitor = {
       if (process.env.IS_IOS) {
         // WebKit cannot fetch yt-dlp's media URLs through CORS, including
         // YouTube's googlevideo streams. Use the native scheme for HTTP media.
-        if (!isYouTubeVideo) formats = formats.filter(format => format.protocol === 'https' && format.url)
+        // Kick only has HLS, which allows WebKit's origin, except for the main
+        // playlists that isIOSNativeMediaUrl covers.
+        const playsHls = !isYouTubeVideo && isKickUrl(videoId)
+        if (!isYouTubeVideo) formats = formats.filter(format => format.url && (format.protocol === 'https' || (playsHls && format.protocol === 'm3u8_native')))
         const httpFormats = formats.filter(format => format.protocol === 'https' && format.url)
         // Register the mapped captions, which can rebuild YouTube translation URLs,
         // with the headers of the subtitle yt-dlp requested for the same URL
@@ -299,7 +315,7 @@ const capacitor = {
         for (const caption of [...playbackCaptions.captions, ...playbackCaptions.captionTranslations]) {
           caption.url = registeredUrls.get(caption.url) ?? caption.url
         }
-        if (!isYouTubeVideo) {
+        if (!isYouTubeVideo && !playsHls) {
           // External HLS segments may reject WebKit CORS requests, and this
           // native proxy only covers registered progressive formats.
           info.manifest_url = null

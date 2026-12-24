@@ -120,6 +120,24 @@ test.describe('search history suggestions', () => {
     })).toEqual(['hd', 'subtitles'])
   })
 
+  test('middle-clicking the search button searches in a background tab', async ({ app, page }) => {
+    // Linux pastes the selected text into the focused field on a middle-click
+    await app.electronApp.evaluate(({ clipboard }) => {
+      if (process.platform === 'linux') clipboard.writeText('selected text', 'selection')
+    })
+    const input = page.locator(sel.searchInput)
+    await input.fill('sourdough starter')
+    await page.locator('.topNav .searchContainer .inputAction').click({ button: 'middle' })
+
+    await expect(page.locator(sel.tabs)).toHaveCount(2)
+    await expect(page.locator(sel.tabs).first()).toContainClass('active')
+    await expect(page).not.toHaveURL(/#\/search\//)
+    await expect(input).toHaveValue('sourdough starter')
+
+    await page.locator(sel.tabs).nth(1).click()
+    await expect(page).toHaveURL(/#\/search\/sourdough%20starter/)
+  })
+
   test('back navigation restores the active search filters', async ({ page }) => {
     await page.locator(sel.searchInput).click()
     await suggestions(page).first().click()
@@ -155,7 +173,7 @@ test.describe('search history suggestions', () => {
     await page.evaluate(() => {
       const store = window.$store
       const tabId = store.getters.getPresentedTabId ?? 'web'
-      store.commit('setSearchTime', { tabId, value: 'week' })
+      store.commit('setSearchSettings', { tabId, value: { ...store.getters.getSearchSettings(tabId), time: 'week' } })
     })
     await page.locator(sel.searchInput).press('Enter')
 
@@ -195,11 +213,10 @@ test.describe('search history suggestions', () => {
       const store = window.$store
       const tabId = store.getters.getPresentedTabId ?? 'web'
       store.commit('setSearchHistoryEntries', [])
-      store.commit('setSearchPrioritize', { tabId, value: 'popularity' })
-      store.commit('setSearchTime', { tabId, value: 'today' })
-      store.commit('setSearchType', { tabId, value: 'video' })
-      store.commit('setSearchDuration', { tabId, value: 'three_to_twenty_mins' })
-      store.commit('setSearchFeatures', { tabId, value: ['subtitles', 'hd'] })
+      store.commit('setSearchSettings', {
+        tabId,
+        value: { platform: 'youtube', prioritize: 'popularity', time: 'today', type: 'video', duration: 'three_to_twenty_mins', features: ['subtitles', 'hd'] }
+      })
     })
 
     await page.locator(sel.searchInput).fill('android tutorial')
@@ -378,7 +395,8 @@ test.describe('search history suggestions', () => {
     })
     await page.evaluate(() => {
       const store = window.$store
-      store.commit('setSearchType', { tabId: store.getters.getPresentedTabId ?? 'web', value: 'video' })
+      const tabId = store.getters.getPresentedTabId ?? 'web'
+      store.commit('setSearchSettings', { tabId, value: { ...store.getters.getSearchSettings(tabId), type: 'video' } })
     })
     await link.click()
     await expect(page).toHaveURL(new RegExp(`#/watch/${videoId}`))

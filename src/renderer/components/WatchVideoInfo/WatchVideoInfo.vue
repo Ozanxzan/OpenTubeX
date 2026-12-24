@@ -293,6 +293,7 @@
             :channel-id="channelId"
             :current-playback-rate="currentPlaybackRate"
             :current-video-quality="currentVideoQuality"
+            :current-audio-track="currentAudioTrack"
             :current-subtitles-state="currentSubtitlesState"
             :current-volume="currentVolume"
             :types="channelPreferenceTypes"
@@ -451,6 +452,7 @@ import { vSaferHtml } from '../../directives/vSaferHtml'
 import { linkifyHashtagsAndHandles } from '../../helpers/descriptionLinks'
 import { escapeHTML, getVideoThumbnailUrl, isUnloadedBackgroundTabClick, openInExternalPlayer, openInternalPath, showToast } from '../../helpers/utils'
 import { translateSponsorBlockCategory } from '../../helpers/player/utils'
+import { refreshDownloadRecords } from '../../helpers/downloadPlayback'
 import { downloadTemplateMenuItems } from '../../helpers/templateDownloads'
 import { openButtonMenu } from '../../helpers/buttonMenu'
 import { useMediaSessionMetadata } from '../../composables/useMediaSessionMetadata'
@@ -499,6 +501,11 @@ const props = defineProps({
     default: null
   },
   currentVideoQuality: {
+    type: String,
+    default: null
+  },
+  /** The language to save for the playing audio track, null without a choice */
+  currentAudioTrack: {
     type: String,
     default: null
   },
@@ -987,8 +994,13 @@ function changeFormat(value) {
 async function openFormatPrompt() {
   if (supportsYtDlp) {
     try {
-      const downloads = await ytDlp.ytDlpListDownloads()
-      downloads.forEach(download => store.commit('upsertYtDlpDownload', download))
+      // Only the whole list has the video's downloads while the records aren't loaded, such as after that failed
+      const ids = store.state.downloads.ytDlpDownloadsLoaded
+        ? Object.values(store.getters.getYtDlpDownloads)
+            .filter(download => download.videoId === props.id || download.files?.some(file => file.videoId === props.id))
+            .map(download => download.id)
+        : undefined
+      if (ids?.length !== 0) await refreshDownloadRecords(ytDlp, store, ids)
     } catch (error) {
       console.warn('Could not refresh downloads for the media format selector', error)
     }

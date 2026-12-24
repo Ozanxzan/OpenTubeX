@@ -30,9 +30,12 @@ export {
   handleYtDlpSearch,
 } from './ytDlpPlayback'
 export {
+  discardUnfinishedYtDlpDownloads,
   flushYtDlpDownloadRecords,
   getRunningYtDlpDownloadCount,
+  getYtDlpDownloadChatFile,
   getYtDlpDownloadFile,
+  getYtDlpDownloadPaths,
   handleYtDlpCancelDownload,
   handleYtDlpClearDownloads,
   handleYtDlpControlDownload,
@@ -44,6 +47,7 @@ export {
   handleYtDlpRemoveDownload,
   refreshYtDlpDownloadQueue,
   restoreYtDlpDownloadQueue,
+  resumeYtDlpDownloads,
   setEndedDownloadListener,
   setFinishedDownloadListener,
   shutdownYtDlpDownloads,

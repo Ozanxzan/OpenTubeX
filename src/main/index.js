@@ -13,6 +13,7 @@ import { isPortableBuild } from './applicationDataPaths'
 import path from 'path'
 import { createDesktopShareHandler, loadWindowsShare } from './desktopShare'
 import cp from 'child_process'
+import { once } from 'events'
 
 import {
   IpcChannels,
@@ -45,12 +46,14 @@ import { FcastManager } from './fcast'
 import { handleTwitchAdFreeLivePlaylist, handleTwitchChatReplayPage, handleTwitchLiveVod, handleTwitchSubOnlyVod } from './twitchChat'
 import { applyTwitchPlaylistOrigin } from '../twitchPlaylistOrigin'
 import { removeBilibiliApiOrigin } from '../bilibiliApiOrigin'
+import { PLATFORM_METADATA } from '../platforms/routes'
+import { parseLiveStreamChannel } from '../liveNotificationTargets'
 import { createTwitchLiveAutoplay } from './twitchLiveAutoplay'
-import { createTwitchLiveNotifier, normalizeTwitchLiveConfiguration } from './twitchLiveNotifications'
+import { createPlatformLiveNotifier, normalizeLiveConfiguration } from './platformLiveNotifications'
 import { getTwitchLiveAutoplayRoute } from '../twitchFollows'
 import { parseTwitchChannelLogin } from '../twitchUrls'
 import { isLiveAutoplayTab } from './tabs/tabRoutes'
-import { getRunningYtDlpDownloadCount, isYtDlpStoryboardUrl, getYtDlpExternalStreamCookieHeader, getYtDlpExternalStreamHeaders, refreshYtDlpDownloadQueue, restoreYtDlpDownloadQueue, shutdownYtDlpDownloads } from './ytDlp'
+import { discardUnfinishedYtDlpDownloads, getRunningYtDlpDownloadCount, getYtDlpDownloadPaths, isYtDlpStoryboardUrl, getYtDlpExternalStreamCookieHeader, getYtDlpExternalStreamHeaders, refreshYtDlpDownloadQueue, restoreYtDlpDownloadQueue, resumeYtDlpDownloads, shutdownYtDlpDownloads } from './ytDlp'
 import { applyYtDlpPlaybackCacheSettings } from './ytDlpPlaybackCache'
 import { generatePoToken, mintPoTokenFromAttestation } from './poTokenGenerator'
 import { disableSpellChecker } from './spellChecker'
@@ -75,6 +78,7 @@ import { setupVideoMetadataCacheIpc } from './videoMetadataCache'
 import { setupRemovedVideosIpc } from './removedVideos'
 import { setupDockMedia } from './dockMedia'
 import { setupStorageIpc } from './storage'
+import { cancelFactoryReset, finishFactoryReset, scheduleFactoryReset } from './factoryReset'
 import {
   createKdeWaylandWindowStateBackend,
   isWaylandPlatform as detectWaylandPlatform,
@@ -142,9 +146,21 @@ if (process.argv.includes('--version')) {
   if (process.env.NODE_ENV !== 'development' && !app.requestSingleInstanceLock()) {
     app.exit()
   } else {
+    const undeletedPaths = finishFactoryReset(app.getPath('userData'))
     baseHandlers.loadDatastores()
     runApp()
+    if (undeletedPaths.length > 0) app.whenReady().then(() => showIncompleteFactoryReset(undeletedPaths))
   }
+}
+
+/** @param {string[]} undeletedPaths */
+async function showIncompleteFactoryReset(undeletedPaths) {
+  const t = await getMainTranslator()
+  await dialog.showMessageBox({
+    type: 'warning',
+    message: t('Settings.Storage Settings.Cleanup Failed'),
+    detail: undeletedPaths.join('\n')
+  })
 }
 
 function printHelp() {
@@ -621,6 +637,8 @@ function runApp() {
       autoplayManager.activateTab(autoplayTabId)
       return
     }
+    // Live notifications lead to the stream, while the channel's address leads to its page everywhere else
+    if (parseLiveStreamChannel(url)) url = createAppRouteUrl(ROOT_APP_URL, '/external-media', { url })
     if (!mainWindow || mainWindow.isDestroyed()) {
       createWindowForOpenUrl(url, {
         reuseEmptyRootTab: true
@@ -647,7 +665,7 @@ function runApp() {
   }
 
   /**
-   * @param {import('./twitchLiveNotifications').TwitchLiveConfiguration} configuration
+   * @param {import('./platformLiveNotifications').PlatformLiveConfiguration} configuration
    */
   const getAutoplayChannels = configuration => configuration.channels.filter(channel => channel.autoplay)
   /** @type {Map<string, BrowserWindow>} The window of each tab that plays a stream on its own */
@@ -724,22 +742,27 @@ function runApp() {
       }
     }
   })
-  // Runs without windows too, for example while the app refreshes subscriptions from the tray.
-  const twitchLiveNotifier = createTwitchLiveNotifier({
-    file: path.join(userDataPath, 'twitch-live-notifications.json'),
+  // Run without windows too, for example while the app refreshes subscriptions from the tray.
+  const liveNotifiers = new Map(PLATFORM_METADATA.filter(platform => platform.liveNotifications).map(({ id: platform }) => [platform, createPlatformLiveNotifier({
+    platform,
+    file: path.join(userDataPath, `${platform}-live-notifications.json`),
     // Uses the session's proxy settings, like the background refresh requests.
     fetch: (url, options) => net.fetch(url, options),
     show: showUrlNotification,
     onLive: (live, configuration, channelIds) => {
-      sendToAppWindows(IpcChannels.TWITCH_LIVE_UPDATED, { live, channelIds })
-      twitchLiveAutoplay.update(live, getAutoplayChannels(configuration)).catch(() => {})
+      sendToAppWindows(IpcChannels.PLATFORM_LIVE_UPDATED, { platform, live, channelIds })
+      if (platform === 'twitch') twitchLiveAutoplay.update(live, getAutoplayChannels(configuration)).catch(() => {})
     }
-  })
-  handleTrusted(IpcChannels.TWITCH_LIVE_CONFIGURE, async (_event, configuration) => {
+  })]))
+  handleTrusted(IpcChannels.PLATFORM_LIVE_CONFIGURE, async (_event, platform, configuration) => {
+    const notifier = liveNotifiers.get(platform)
+    if (!notifier) return
     // Without these channels, the checks may stop, so their streams stop now.
     // Before the notifier's update, so overlapping ones apply in order.
-    twitchLiveAutoplay.setChannels(getAutoplayChannels(normalizeTwitchLiveConfiguration(configuration))).catch(() => {})
-    await twitchLiveNotifier.configure(configuration)
+    if (platform === 'twitch') {
+      twitchLiveAutoplay.setChannels(getAutoplayChannels(normalizeLiveConfiguration(platform, configuration))).catch(() => {})
+    }
+    await notifier.configure(configuration)
   })
   handleTrusted(IpcChannels.RUMBLE_FETCH, (_event, url) => fetchRumblePage(net, url))
   handleTrusted(IpcChannels.RUMBLE_PASS_CHALLENGE, (event, url) => passRumbleChallenge({
@@ -2068,13 +2091,19 @@ function runApp() {
     getAppUrl: (path, query) => createAppRouteUrl(ROOT_APP_URL, path, query)
   })
 
-  setupStorageIpc()
+  setupStorageIpc({
+    // Windows that ask at the same time share one reset.
+    factoryReset: () => (factoryReset ??= startFactoryReset().catch(error => {
+      factoryReset = null
+      throw error
+    }))
+  })
 
   setupSubscriptionAutoRefreshIpc({ backgroundSubscriptions, updateBackgroundSubscriptionVisibility })
 
   let isRelaunching = false
 
-  function relaunch() {
+  async function relaunch() {
     // A second request would start a second instance
     if (isRelaunching) return
     isRelaunching = true
@@ -2107,6 +2136,8 @@ function runApp() {
         // `app.relaunch` doesn't work because of FUSE limitations
         // Spawn a new process using the APPIMAGE env variable
         const subprocess = cp.spawn(APPIMAGE, { detached: true, stdio: 'ignore' })
+        // Rejects if the AppImage is gone, for example after the user moved it
+        await once(subprocess, 'spawn')
         subprocess.unref()
       }
     } catch (error) {
@@ -2119,7 +2150,32 @@ function runApp() {
     app.quit()
   }
 
-  onTrusted(IpcChannels.RELAUNCH_REQUEST, () => relaunch())
+  /** @type {Promise<boolean> | null} */
+  let factoryReset = null
+
+  /** Restarts the app, which deletes its data before it opens it again. */
+  async function startFactoryReset() {
+    // First, as a live recording that ends now becomes one of the user's files.
+    const undeletedPaths = await discardUnfinishedYtDlpDownloads()
+    try {
+      await scheduleFactoryReset(userDataPath, [
+        ...Object.values(await readSettings(['ytDlpDownloadFolderPath', 'thumbnailFolderPath', 'screenshotFolderPath', 'scheduledBackupFolderPath'])),
+        ...await getYtDlpDownloadPaths()
+      ], undeletedPaths)
+      // Shortcuts outside the profile folder would keep pointing to an icon in it.
+      await appIcon.set(null).catch(error => console.error('Could not restore the app icon', error))
+      await relaunch()
+    } catch (error) {
+      resumeYtDlpDownloads()
+      await cancelFactoryReset(userDataPath)
+      throw error
+    }
+    return true
+  }
+
+  onTrusted(IpcChannels.RELAUNCH_REQUEST, () => {
+    relaunch().catch(error => console.error('Could not restart the app', error))
+  })
   handleTrusted(IpcChannels.CONFIRM_RESTART, (event) => (
     confirmRestartWithRunningDownloads(BrowserWindow.fromWebContents(event.sender))
   ))
@@ -2277,7 +2333,7 @@ function runApp() {
         } else {
           await asyncFs.writeFile(markerPath, '')
         }
-        relaunch()
+        await relaunch()
       } catch (error) {
         console.error(`Failed to toggle ${channel}`, error)
       }
@@ -2455,7 +2511,7 @@ function runApp() {
     chromecast.stop().catch(error => console.error('Failed to stop Google Cast', error))
     fcast.stop().catch(error => console.error('Failed to stop FCast', error))
     backgroundSubscriptions.stop()
-    twitchLiveNotifier.stop()
+    for (const notifier of liveNotifiers.values()) notifier.stop()
     // Before the windows close, which closes the streams' tabs too
     twitchLiveAutoplay.stop()
     tray.remove()

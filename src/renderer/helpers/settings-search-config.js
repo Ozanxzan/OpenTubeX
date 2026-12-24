@@ -32,6 +32,7 @@ const GENERAL_LANGUAGE_TAB_KEYS = new Set([
   'Comment Translation',
   'Content Language',
   'Date Format',
+  'Days in Durations',
   'Exact Publish Dates',
   'Time Format',
   'Locale Preference',
@@ -648,7 +649,7 @@ export const SETTINGS_SEARCH_SOURCES = {
   }, {
     type: 'odysee-account',
     key: 'Settings.Odysee Account Settings',
-    include: new Set(['Odysee Account Settings', 'Sign In', 'Sign Out']),
+    include: new Set(['Odysee Account Settings', 'Sign In', 'Sign Out', 'Sync Follows']),
     electronOnly: true,
     capacitorSupported: true,
     tab: 'odysee-account'
@@ -749,6 +750,7 @@ export const SETTINGS_SEARCH_SETTING_KEYS = {
   channel: {
     'Settings.Channel Settings.Auto Save Playback Speed': 'autoUpdateChannelPlaybackSpeeds',
     'Settings.Channel Settings.Auto Save Video Quality': 'autoUpdateChannelVideoQualities',
+    'Settings.Channel Settings.Auto Save Audio Track': 'autoUpdateChannelAudioTracks',
     'Settings.Channel Settings.Auto Save Subtitles State': 'autoUpdateChannelSubtitlesStates',
     'Settings.Channel Settings.Auto Save Volume': 'autoUpdateChannelVolumes'
   }
@@ -879,6 +881,7 @@ export const SETTINGS_SEARCH_SELECT_GROUP_LABELS = {
       'Auto Save Changes',
       'Auto Save Playback Speed',
       'Auto Save Video Quality',
+      'Auto Save Audio Track',
       'Auto Save Subtitles State',
       'Auto Save Volume'
     ]

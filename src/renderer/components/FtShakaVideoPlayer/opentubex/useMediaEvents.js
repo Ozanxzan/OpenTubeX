@@ -14,9 +14,11 @@ import { playMedia } from './playMedia'
  *   controlIcons: import('./useControlStateIcons').ControlStateIcons,
  *   endedScreen: import('./useEndedScreen').EndedScreen,
  *   fullscreenOrientation: import('./useFullscreenOrientation').FullscreenOrientation,
+ *   idleRefreshRate: import('./useAndroidIdleRefreshRate').AndroidIdleRefreshRate,
  *   mediaSession: import('./useMediaSession').MediaSession,
  *   miniPlayerButtons: import('./useMiniPlayerButtons').MiniPlayerButtons,
  *   paidPromotionBadge: import('./usePaidPromotion').PaidPromotion,
+ *   networkQuality: import('./useNetworkQualityLimit').NetworkQualityLimit,
  *   playbackIntent: import('./usePlaybackIntent').PlaybackIntent,
  *   playbackSpeed: import('./usePlayerPlaybackRate').PlayerPlaybackRate,
  *   playerInterface: import('./usePlayerInterface').PlayerInterface,
@@ -65,8 +67,10 @@ export function useMediaEvents({
   controlIcons,
   endedScreen,
   fullscreenOrientation,
+  idleRefreshRate,
   mediaSession,
   miniPlayerButtons,
+  networkQuality,
   paidPromotionBadge,
   playbackIntent,
   playbackSpeed,
@@ -102,6 +106,7 @@ export function useMediaEvents({
   function handleRateChange() {
     mediaSession.syncMediaSessionPosition()
     controlIcons.syncPlaybackRateToggleState()
+    idleRefreshRate.syncIdleRefreshRate()
   }
 
   function handlePlay() {
@@ -324,6 +329,7 @@ export function useMediaEvents({
 
   function handleSeeking() {
     if (shortsNavigationSuspended.value) return
+    if (hasLoaded.value) networkQuality.reloadUnseenQuality()
     seekRevealsFrame = mediaFrameLoaded && !playbackState.startPositionSeekPending
     playbackState.startPositionSeekPending = false
     hasPlaybackPosition.value = true

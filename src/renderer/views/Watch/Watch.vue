@@ -11,6 +11,7 @@
         : useTheatreMode,
       noSidebar
     }"
+    @toggle="handleFullscreenHostToggle"
   >
     <!-- Suppress the compatibility click after dragging; keyboard navigation is handled on the document. -->
     <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events -->
@@ -105,6 +106,7 @@
           <div
             v-else-if="isLoading"
             class="videoPlayer videoPlayerPlaceholder ft-shimmer"
+            :class="{ fullWindowCover: loadingInFullWindow }"
             data-tab-loading-indicator
           >
             <div
@@ -136,9 +138,9 @@
             />
           </div>
           <div
-            v-else-if="(ytDlpStreamsPending || (vrStreamsPending && !isYtDlpPlaybackRequested())) && (!isUpcoming || playabilityStatus === 'OK') && !errorMessage"
+            v-else-if="streamPlaceholderShown"
             class="videoPlayer videoPlayerPlaceholder streamPlaceholder"
-            :class="{ shortsPlayerPlaceholder: customShortsPlayerActive }"
+            :class="{ shortsPlayerPlaceholder: customShortsPlayerActive, fullWindowCover: loadingInFullWindow }"
             data-tab-loading-indicator
           >
             <FtRetryImage
@@ -247,6 +249,7 @@
               :resume-playback-after-sabr-reload="resumePlaybackAfterSabrReload"
               :suppress-autoplay-after-sabr-reload="suppressAutoplayAfterSabrReload"
               :player-handoff-state="playerHandoffState"
+              :picked-audio-track="pickedAudioTracks.get(videoId) ?? null"
               :stream-recovery-notice="streamRecoveryNotice"
               :waiting-for-connection="waitingForPlaybackConnection"
               :pause-for-stream-recovery="streamRecoveryNotice !== null && streamRecoveryPausesPlayback"
@@ -278,6 +281,8 @@
               @save-channel-playback-speed="saveChannelPreferenceManually('playbackSpeed')"
               @video-quality-updated="updateVideoQuality"
               @video-quality-user-set="handleVideoQualityUserSet"
+              @audio-track-updated="value => currentAudioTrack = value"
+              @audio-track-user-set="handleAudioTrackUserSet"
               @subtitles-state-updated="updateSubtitlesState"
               @subtitles-state-user-set="handleSubtitlesStateUserSet"
               @volume-updated="updateVolume"
@@ -881,6 +886,7 @@
               :current-playback-rate="currentPlaybackRate"
               :playback-rate-adjustable="playbackRateAdjustable"
               :current-video-quality="currentVideoQuality"
+              :current-audio-track="currentAudioTrack"
               :current-subtitles-state="currentSubtitlesState"
               :current-volume="currentVolume"
               :sponsor-block-panel-open="showSidebarSponsorBlock"
@@ -1045,6 +1051,7 @@
           :current-playback-rate="currentPlaybackRate"
           :playback-rate-adjustable="playbackRateAdjustable"
           :current-video-quality="currentVideoQuality"
+          :current-audio-track="currentAudioTrack"
           :current-subtitles-state="currentSubtitlesState"
           :current-volume="currentVolume"
           :sponsor-block-panel-open="phonePanelsEnabled ? mobilePanel === 'sponsorBlock' : showSidebarSponsorBlock"

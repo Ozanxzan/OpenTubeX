@@ -1,5 +1,6 @@
 import { gamepadInputLast } from './gamepadInput'
 import { focusWithRemote, isTextField } from './focusWithRemote'
+import { isCovered } from './player/fullWindowPage'
 import { isRendered } from './rendered'
 import { finishTvRowGlides } from './tvRowScroll'
 
@@ -229,7 +230,8 @@ export function initializeGamepadNavigation({ onBack, onNavigate, onPlayPause })
     }
 
     if (gamepads.length > 0 || heldActions.size > 0) {
-      startPolling()
+      // Another window gets the input until this one has the focus again
+      if (document.hasFocus()) startPolling()
     } else {
       gamepadInputLast.value = false
     }
@@ -314,6 +316,7 @@ export function initializeGamepadNavigation({ onBack, onNavigate, onPlayPause })
 
   window.addEventListener('gamepadconnected', handleGamepadChange)
   window.addEventListener('gamepaddisconnected', handleGamepadChange)
+  window.addEventListener('focus', startPolling)
   window.addEventListener('pointerdown', handleOtherInput, true)
   window.addEventListener('keydown', handleOtherInput, true)
   window.addEventListener('focusin', rememberGamepadPageFocus)
@@ -328,6 +331,7 @@ export function initializeGamepadNavigation({ onBack, onNavigate, onPlayPause })
     window.removeEventListener('focusin', rememberGamepadPageFocus)
     window.removeEventListener('gamepadconnected', handleGamepadChange)
     window.removeEventListener('gamepaddisconnected', handleGamepadChange)
+    window.removeEventListener('focus', startPolling)
     window.removeEventListener('pointerdown', handleOtherInput, true)
     window.removeEventListener('keydown', handleOtherInput, true)
     if (animationFrame !== null) {
@@ -804,7 +808,7 @@ function findFastTvListNeighbor(activeElement, direction) {
   for (const layer of document.querySelectorAll(GAMEPAD_LAYER_SELECTOR)) {
     if (layer instanceof HTMLElement && isVisible(layer)) return null
   }
-  if (document.querySelector('.ftVideoPlayer.fullWindow') !== null) return null
+  if (document.querySelector('.ftVideoPlayer.fullWindow, .fullWindowCover') !== null) return null
 
   const item = activeElement.closest('[data-feed-item-key], .mediaGrid > li')
   if (!(item instanceof HTMLElement) || !item.parentElement) return null
@@ -1120,14 +1124,16 @@ export function getNavigationRoot() {
     ? document.activeElement.closest(GAMEPAD_LAYER_SELECTOR)
     : null
   if (activeLayer !== null) return activeLayer.closest(PLAYER_OPTIONS_SHEET_SELECTOR) ?? activeLayer
+  const cover = Array.from(document.querySelectorAll('.ftVideoPlayer.fullWindow, .fullWindowCover')).find(isVisible) ?? null
   const visibleLayer = Array.from(document.querySelectorAll(GAMEPAD_LAYER_SELECTOR))
-    .findLast(element => element instanceof HTMLElement && isVisible(element))
+    .findLast(element => element instanceof HTMLElement && isVisible(element) && !isCovered(element, cover))
   if (visibleLayer !== undefined) return visibleLayer.closest(PLAYER_OPTIONS_SHEET_SELECTOR) ?? visibleLayer
   // Fullscreen and full window cover the rest of the watch page with the
-  // player, so what lies beneath it keeps its layout but cannot be seen.
+  // player, or with its placeholder while it loads, so what lies beneath it
+  // keeps its layout but cannot be seen.
   const fullscreen = document.fullscreenElement
   if (fullscreen !== null) return fullscreen.querySelector('.ftVideoPlayer') ?? fullscreen
-  return Array.from(document.querySelectorAll('.ftVideoPlayer.fullWindow')).find(isVisible) ?? document
+  return cover ?? document
 }
 
 export function hasVisibleGamepadLayer() {

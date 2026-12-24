@@ -1,8 +1,9 @@
-import { nextTick, ref } from 'vue'
+import { nextTick, ref, watch } from 'vue'
 import store from '../../../store/index'
 import { FullWindowButton } from '../player-components/FullWindowButton'
 import { applyAnimationSpeed, getAnimationSpeedMultiplier } from '../../../helpers/animationSpeed'
 import { updateOverlayScrollbars } from '../../../helpers/overlayScrollbars'
+import { coverPage, keepFocusOffCoveredPage, uncoverPage } from '../../../helpers/player/fullWindowPage'
 import { isReducedMotionEnabled } from '../../../helpers/reducedMotion'
 import { shakaControls, shakaOverflowMenu } from './usePlayerControls'
 
@@ -19,12 +20,14 @@ const FULL_WINDOW_ANIMATION_DURATION_MS = 400
  *   rotationFullscreen: import('./useAndroidRotationFullscreen').AndroidRotationFullscreen,
  *   shortsControls: import('./useShortsControls').ShortsControls,
  *   applyPendingPresentationModes: () => void,
+ *   exitPresentationModes: () => Promise<void>,
  * }} options
  */
 export function useFullWindow({
   mediaTabId,
   events,
   container,
+  isActiveTab,
   chaptersOverlay,
   fullscreenPanels,
   gestures,
@@ -33,18 +36,33 @@ export function useFullWindow({
   rotationFullscreen,
   shortsControls,
   applyPendingPresentationModes,
+  exitPresentationModes,
 }) {
   const fullWindowPlaceholderHeight = ref(0)
   /** @type {Animation|null} */
   let fullWindowAnimation = null
-  // The setFullWindow listener is only attached once the shaka UI is built. An
+  // The setFullWindow listener is attached once the player is mounted. An
   // early isActiveTab tick can run applyPendingPresentationModes before then, so
   // gate the full-window request on the listener being ready to avoid consuming
   // (and dropping) the startup flag while nothing is listening for the event.
   let fullWindowListenerReady = false
+  // A video that starts in full window has no inline player to grow from.
+  let skipNextFullWindowAnimation = false
 
-  function registerFullWindowButton() {
+  watch(() => isActiveTab.value && (presentation.isFullscreen.value || presentation.fullWindowLayout.value), (covers, _, onCleanup) => {
+    if (covers) onCleanup(keepFocusOffCoveredPage(() => container.value, exitPresentationModes))
+  })
+
+  /**
+   * Listens for full-window requests. The listener needs the mounted container
+   * but not the Shaka UI, so a video that starts in full window is laid out
+   * there before its first paint.
+   */
+  function registerFullWindowListener() {
     events.addEventListener('setFullWindow', async (/** @type {CustomEvent} */ event) => {
+      const skipAnimation = skipNextFullWindowAnimation
+      skipNextFullWindowAnimation = false
+
       // Moving the player while its overflow menu is open can leave both the
       // menu DOM and its submenu state stuck. Reset both synchronously; the
       // public hide method uses a timer and can otherwise lose a race with
@@ -55,7 +73,7 @@ export function useFullWindow({
       fullWindowAnimation = null
 
       const playerContainer = container.value
-      const shouldAnimate = playerContainer !== null && !isReducedMotionEnabled()
+      const shouldAnimate = !skipAnimation && playerContainer !== null && !isReducedMotionEnabled()
       const animationDuration = shouldAnimate
         ? FULL_WINDOW_ANIMATION_DURATION_MS / getAnimationSpeedMultiplier(store.getters.getAnimationSpeed)
         : FULL_WINDOW_ANIMATION_DURATION_MS
@@ -82,13 +100,8 @@ export function useFullWindow({
       }
 
       if (presentation.fullWindowEnabled.value) {
-        document.body.dataset.playerFullWindowOwner = mediaTabId
-        document.body.classList.add('playerFullWindow')
-        document.documentElement.classList.add('appPlayerFullWindow')
-      } else if (document.body.dataset.playerFullWindowOwner === mediaTabId) {
-        delete document.body.dataset.playerFullWindowOwner
-        document.body.classList.remove('playerFullWindow')
-        document.documentElement.classList.remove('appPlayerFullWindow')
+        coverPage(mediaTabId)
+      } else if (uncoverPage(mediaTabId)) {
         // Nested fullscreen or Picture-in-Picture can leave the page instance
         // with the zero-overflow range it measured while this class was active.
         updateOverlayScrollbars(document.body)
@@ -124,9 +137,21 @@ export function useFullWindow({
       })
     })
 
-    // The handoff keeps watching for portrait until this player can handle rotation.
+    // A rotation fullscreen that portrait ended while the video loaded must not
+    // start in full window, so adopt the handoff first. It keeps watching for
+    // portrait until this player can handle rotation.
     rotationFullscreen.adoptAndroidRotationFullscreen()
     fullWindowListenerReady = true
+    applyPendingPresentationModes()
+  }
+
+  /** Enters full window for a video that starts there, without the animation. */
+  function startInFullWindow() {
+    skipNextFullWindowAnimation = true
+    events.dispatchEvent(new CustomEvent('setFullWindow', { detail: true }))
+  }
+
+  function registerFullWindowButton() {
     applyPendingPresentationModes()
 
     /**
@@ -149,7 +174,9 @@ export function useFullWindow({
     getFullWindowAnimation: () => fullWindowAnimation,
     setFullWindowAnimation: value => { fullWindowAnimation = value },
     getFullWindowListenerReady: () => fullWindowListenerReady,
+    registerFullWindowListener,
     registerFullWindowButton,
+    startInFullWindow,
   }
 }
 

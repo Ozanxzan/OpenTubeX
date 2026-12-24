@@ -19,6 +19,7 @@ import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { probeHlsManifest, probeVrHlsManifest } from '../../helpers/player/hlsManifest'
 import { getAudioFormatLoudness } from '../../helpers/player/loudnessNormalization'
 import { releaseAndroidRotationFullscreenHandoff } from '../../helpers/player/androidFullscreen'
+import { createFullWindowCover } from '../../helpers/player/fullWindowPage'
 import { defineComponent, inject, markRaw, shallowRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import store from '../../store/index'
@@ -82,7 +83,6 @@ import { parseLocalVideoMusicTracks, parseVideoMusicTracks } from '../../helpers
 import {
   buildChaptersVttFile,
   buildVTTFileLocally,
-  formatDurationAsTimestamp,
   formatNumber,
   formatSubscriberCount,
   getOembedTitle,
@@ -292,6 +292,7 @@ export default defineComponent({
       watchNavigation,
       tabRoute,
       tabRouter,
+      fullWindowCover: createFullWindowCover(tabId),
       isOwnRoute,
       setTabTitle,
       setTabAvatar,
@@ -614,6 +615,10 @@ export default defineComponent({
       /** @type {boolean | null} null until the player reports it */
       playbackRateAdjustable: null,
       currentVideoQuality: null,
+      /** @type {string|null} the language to save for the playing audio track, null without a choice */
+      currentAudioTrack: null,
+      /** @type {Map<string, import('../../helpers/player/defaultAudioTrack').PickedAudioTrack>} the user's choices, by video ID */
+      pickedAudioTracks: new Map(),
       /** @type {boolean|null} */
       currentSubtitlesState: null,
       /** @type {number|null} */
@@ -780,6 +785,19 @@ export default defineComponent({
     },
     defaultInterval: function () {
       return this.$store.getters.getDefaultInterval
+    },
+    /** The rest of the page is ready, but the player waits for its streams or the position it resumes from. */
+    streamPlaceholderShown: function () {
+      return !this.isLoading && this.playerStreamsPending && !this.errorMessage &&
+        (!this.isUpcoming || this.playabilityStatus === 'OK')
+    },
+    // The placeholder of a video that starts in full window covers the
+    // window, so the page around the player never shows while it loads. The
+    // page stays reachable while the connection is down.
+    loadingInFullWindow: function () {
+      return this.startNextVideoInFullwindow && (this.isLoading || this.streamPlaceholderShown) &&
+        !this.waitingForConnection && !this.customShortsPlayerActive && this.isTabPresented !== false &&
+        (this.isFamilyFriendly !== false || !this.showFamilyFriendlyOnly)
     },
     defaultViewingMode: function () {
       // The TV layout plays every video over the whole screen.
@@ -1196,6 +1214,13 @@ export default defineComponent({
         }
       }
     },
+    loadingInFullWindow: {
+      immediate: true,
+      handler(covers) {
+        if (covers) this.fullWindowCover.show(this.handleBackWhileLoading, this.startInline)
+        else this.fullWindowCover.hide()
+      }
+    },
     isTabPresented: {
       immediate: true,
       handler() {
@@ -1459,6 +1484,7 @@ export default defineComponent({
     if (isOverlayScrollTopOutOfBounds(rail, contentEnd)) clampOverlayScrollTop(rail, contentEnd)
   },
   beforeUnmount: function () {
+    this.fullWindowCover.hide()
     // A load still in progress must not go on after the tab closes, and a
     // player still waiting for its turn must leave the queue
     this.videoLoadGeneration++
@@ -1814,6 +1840,7 @@ export default defineComponent({
       this.ipBlockDetectedInCurrentChain = false
       // Cleared until the new player reports its ready state; otherwise the
       // manual save actions could persist the previous video's values.
+      this.currentAudioTrack = null
       this.currentSubtitlesState = null
       this.currentVolume = null
       this.playbackRateAdjustable = null
@@ -1855,6 +1882,23 @@ export default defineComponent({
       if (!process.env.IS_ELECTRON) {
         this.activateWatchRuntime()
       }
+    },
+
+    /** Back while a video loads in full window, which starts it inline or, in the TV layout, leaves it. */
+    handleBackWhileLoading: function () {
+      if (this.tvLayout) this.leaveTvPlayback()
+      else this.startInline()
+    },
+
+    /** Starts the video that loads in full window inline instead. */
+    startInline: function () {
+      this.startNextVideoInFullwindow = false
+      releaseAndroidRotationFullscreenHandoff(this.$el)
+    },
+
+    /** Portrait can end Android's rotation fullscreen while the next video loads, which then starts inline. */
+    handleFullscreenHostToggle: function (event) {
+      if (event.newState === 'closed' && this.loadingInFullWindow) this.startNextVideoInFullwindow = false
     },
 
     setViewingModeOnFirstLoad: function () {
@@ -2414,7 +2458,6 @@ export default defineComponent({
 
               chapters.push({
                 title: chapter.title.text,
-                timestamp: formatDurationAsTimestamp(start),
                 startSeconds: start,
                 endSeconds: 0,
                 thumbnail: chapter.thumbnail[0]
@@ -2430,7 +2473,6 @@ export default defineComponent({
                 if (item instanceof YTNodes.MacroMarkersListItem) {
                   chapters.push({
                     title: item.title.text,
-                    timestamp: item.time_description.text,
                     startSeconds: Utils.timeToSeconds(item.time_description.text),
                     endSeconds: 0,
                     thumbnail: item.thumbnail[0]
@@ -3219,7 +3261,7 @@ export default defineComponent({
     extractChaptersFromDescription: function (description) {
       if (description == null) { return [] }
 
-      /** @type {{title: string, timestamp: string, startSeconds: number, endSeconds: number}[]} */
+      /** @type {{title: string, startSeconds: number, endSeconds: number}[]} */
       const chapters = []
 
       // HH:MM:SS Text
@@ -3230,7 +3272,7 @@ export default defineComponent({
       // MM:SS - Text
       // HH:MM:SS - HH:MM:SS - Text // end timestamp is ignored, separator is one of '-', '–', '—'
       // HH:MM - HH:MM - Text // end timestamp is ignored
-      const chapterMatches = description.matchAll(/^(?<timestamp>((?<hours>\d+):)?(?<minutes>\d+):(?<seconds>\d+))(?!:\d)(\s*[–—-]\s*(?:\d+:){1,2}\d+)?(?:\s*:\s*|\s+([–—•-]\s*)?)(?<title>.+)$/gm)
+      const chapterMatches = description.matchAll(/^((?<hours>\d+):)?(?<minutes>\d+):(?<seconds>\d+)(?!:\d)(\s*[–—-]\s*(?:\d+:){1,2}\d+)?(?:\s*:\s*|\s+([–—•-]\s*)?)(?<title>.+)$/gm)
 
       for (const { groups } of chapterMatches) {
         let start = 60 * Number(groups.minutes) + Number(groups.seconds)
@@ -3246,7 +3288,6 @@ export default defineComponent({
 
         chapters.push({
           title: groups.title.trim(),
-          timestamp: groups.timestamp,
           startSeconds: start,
           endSeconds: 0
         })

@@ -19,6 +19,7 @@ export const SYNC_SETTING_LABELS = {
   autoplayCommentAnimations: 'Settings.General Settings.Autoplay Comment Animations.Label',
   autoOpenChapters: 'Settings.Player Settings.Automatically Open Chapters',
   autoPictureInPictureTriggers: 'Settings.Player Settings.Auto Picture in Picture.Auto Picture in Picture',
+  autoUpdateChannelAudioTracks: 'Settings.Channel Settings.Auto Save Audio Track',
   autoUpdateChannelPlaybackSpeeds: 'Settings.Channel Settings.Auto Save Playback Speed',
   autoUpdateChannelSubtitlesStates: 'Settings.Channel Settings.Auto Save Subtitles State',
   autoUpdateChannelVideoQualities: 'Settings.Channel Settings.Auto Save Video Quality',
@@ -39,6 +40,10 @@ export const SYNC_SETTING_LABELS = {
   bufferAhead: 'Settings.Player Settings.Buffering.Buffer Ahead',
   bufferBeforePlaying: 'Settings.Player Settings.Buffering.Buffer Before Playing',
   bufferBehind: 'Settings.Player Settings.Buffering.Rewind Buffer',
+  channelAudioTracks: [
+    'Settings.Channel Settings.Saved Channels',
+    'Settings.Channel Settings.Audio Track'
+  ],
   channelPlaybackSpeeds: [
     'Settings.Channel Settings.Saved Channels',
     'Settings.Player Settings.Playback Speed'
@@ -355,6 +360,7 @@ export const SYNC_SETTING_LABELS = {
   seekIntervalMultiplyByPlaybackRate: 'Settings.Player Settings.Multiply Seek Interval by Playback Rate',
   segmentPrefetchLimit: 'Settings.Player Settings.Parallel Segment Loading',
   shortenViewCounts: 'Settings.Distraction Free Settings.Shorten View Counts',
+  showDaysInDurations: 'Settings.General Settings.Days in Durations.Label',
   showExactPublishDates: 'Settings.General Settings.Exact Publish Dates.Label',
   showWatchDates: 'Settings.Distraction Free Settings.Show Watch Dates',
   showAddedChannelsHidden: [
@@ -524,6 +530,7 @@ export const SYNC_SETTING_LABELS = {
   twitchLiveNotifications: 'Settings.Subscription Settings.Platforms.Notify When Live',
   twitchAutoplayLiveChannels: 'Subscriptions.Platforms.Play Live Streams Automatically',
   enableTwitchPage: 'Settings.Subscription Settings.Platforms.Enable Twitch Page',
+  searchExcludedSources: 'Search Filters.Included Platforms',
   peerTubeSearchServer: 'Settings.Subscription Settings.Platforms.PeerTube Search Server',
   disabledPlatforms: 'Settings.General Settings.Platforms You Use',
   uiDensity: 'Settings.Theme Settings.UI Density.UI Density',

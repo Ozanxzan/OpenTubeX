@@ -105,6 +105,14 @@
             :artist="data.authorVerifiedArtist"
             :subscribed="channelSubscribed"
           /></span>
+          <FtIcon
+            v-if="showPlatformBadge"
+            class="platformIcon"
+            :icon="['fab', 'youtube']"
+            role="img"
+            aria-label="YouTube"
+            title="YouTube"
+          />
         </RouterLink>
         <bdi
           v-else
@@ -120,6 +128,14 @@
             :artist="data.authorVerifiedArtist"
             :subscribed="channelSubscribed"
           /></span>
+          <FtIcon
+            v-if="showPlatformBadge"
+            class="platformIcon"
+            :icon="['fab', 'youtube']"
+            role="img"
+            aria-label="YouTube"
+            title="YouTube"
+          />
         </bdi>
       </div>
       <div class="buttonStack playlistButtonStack">
@@ -159,7 +175,7 @@ import { lightHaptic } from '../../helpers/mobileHaptics'
 import FtRetryImage from '../FtRetryImage.vue'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { FtIcon } from '@opentubex/icons'
-import { computed, inject, onBeforeUnmount, ref, toRef, useTemplateRef, watch } from 'vue'
+import { computed, inject, onBeforeUnmount, ref, toRaw, toRef, useTemplateRef, watch } from 'vue'
 import WatchVideoDownloadPrompt from '../WatchVideoDownloadPrompt/lazyWatchVideoDownloadPrompt'
 import { downloadMenuItem } from '../../helpers/templateDownloads'
 import { useI18n } from 'vue-i18n'
@@ -167,7 +183,7 @@ import { useI18n } from 'vue-i18n'
 import FtChannelAvatar from '../FtChannelAvatar/FtChannelAvatar.vue'
 import FtIconButton from '../FtIconButton/FtIconButton.vue'
 import FtVerifiedBadge from '../FtVerifiedBadge/FtVerifiedBadge.vue'
-import { subscribedBadgesKey } from '../../helpers/subscribedBadges'
+import { platformBadgesKey, subscribedBadgesKey } from '../../helpers/subscribedBadges'
 
 import store from '../../store/index'
 import { useListType } from '../../composables/useListType'
@@ -414,7 +430,7 @@ const currentInvidiousInstanceUrl = computed(() => store.getters.getCurrentInvid
 
 const isUserPlaylist = computed(() => props.data._id != null)
 // Playlist downloads take YouTube videos. Media from other sites downloads from its own menu.
-const downloadableVideos = computed(() => isUserPlaylist.value ? props.data.videos.filter(video => !isExternalMediaHistoryId(video.videoId)) : [])
+const downloadableVideos = computed(() => isUserPlaylist.value ? toRaw(props.data.videos).filter(video => !isExternalMediaHistoryId(video.videoId)) : [])
 const downloadVideoCount = computed(() => isUserPlaylist.value ? downloadableVideos.value.length : playlistMetadata.value.videoCount)
 const isPlaylistBookmark = computed(() => props.data.isPlaylistBookmark === true)
 const playlistTypeIcon = computed(() => {
@@ -479,6 +495,7 @@ const playlistMetadata = computed(() => {
 })
 
 const showSubscribedBadge = inject(subscribedBadgesKey, false)
+const showPlatformBadge = inject(platformBadgesKey, false)
 const channelSubscribed = computed(() => showSubscribedBadge && !!playlistMetadata.value.channelId &&
   store.getters.getActiveSubscribedChannelIdSet.has(playlistMetadata.value.channelId))
 

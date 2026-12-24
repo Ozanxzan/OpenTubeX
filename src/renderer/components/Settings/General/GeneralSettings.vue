@@ -74,6 +74,7 @@
         setting="vimNavigation"
         :title="t('Settings.General Settings.Vim Navigation.Label')"
         :description="t('Settings.General Settings.Vim Navigation.Description')"
+        :tooltip="t('Settings.General Settings.Vim Navigation.Tooltip')"
         :icon="['fas', 'keyboard']"
       />
       <FtSettingsRow
@@ -329,8 +330,15 @@
       <FtSettingSwitchRow
         setting="showExactPublishDates"
         :description="t('Settings.General Settings.Exact Publish Dates.Description')"
+        :tooltip="t('Settings.General Settings.Exact Publish Dates.Tooltip')"
         :title="t('Settings.General Settings.Exact Publish Dates.Label')"
         :icon="['fas', 'calendar-day']"
+      />
+      <FtSettingSwitchRow
+        setting="showDaysInDurations"
+        :description="t('Settings.General Settings.Days in Durations.Description')"
+        :title="t('Settings.General Settings.Days in Durations.Label')"
+        :icon="['fas', 'hourglass-end']"
       />
     </div>
   </FtSettingsSection>
