@@ -73,6 +73,9 @@ See changes and update: Zobraziť zmeny a aktualizovať
 Dismiss: Zavrieť
 Update to {version}: Aktualizovať na verziu {version}
 Global:
+  Counts:
+    Playlist Count: '1 playlist | {count} playlisty | {count} playlistov'
+    Hashtag Count: '1 hashtag | {count} hashtagy | {count} hashtagov'
   Ambient Mode: Ambientný režim
   Loading More: Načítava sa ďalší obsah
   New: Nové
@@ -244,8 +247,6 @@ Subscriptions:
   Refreshing Subscription Live Streams: Obnovujú sa živé prenosy z odberov
   Refreshing Subscription Posts: Obnovujú sa príspevky z odberov
   New Content: Nový obsah
-  New Feed Refresh Warning Title: Obnoviť všetky kanály odberov?
-  New Feed Refresh Warning: Obnovenie všetkých typov obsahu pre 1 odber môže trvať dlho. Chcete pokračovať? | Obnovenie všetkých typov obsahu pre {count} odbery môže trvať dlho. Chcete pokračovať? | Obnovenie všetkých typov obsahu pre {count} odberov môže trvať dlho. Chcete pokračovať?
   New Since Last Refresh: Nové od posledného obnovenia
   Mark As Seen: Označiť ako zobrazené
   Mark All as Seen: Označiť všetko ako zobrazené
@@ -340,8 +341,6 @@ Subscriptions:
     Channel Already Followed: Tento kanál už sledujete.
     Channel Could Not Be Loaded: Kanál sa nepodarilo načítať.
     No Platform Channels: Zatiaľ nesledujete žiadne kanály na platforme {platform}.
-    Unfollow Channel: Prestať sledovať {channel}
-    Go To Channel: Prejsť na kanál {channel}
     Follow: Sledovať
     Following: Sledované
     Clips: Klipy
@@ -399,6 +398,8 @@ User Playlists:
   Remove Unavailable Videos Confirmation: "Chcete odstrániť nedostupné videá? Nájdených: {count}. Nepodarilo sa skontrolovať: {uncertain}. Neskontrolované videá sa zachovajú."
   No Unavailable Videos Found With Unchecked Videos: "Nenašli sa žiadne nedostupné videá. Nepodarilo sa skontrolovať: {uncertain}."
   Add Missing Videos: "Pridať chýbajúce videá zo zdrojového zoznamu videí"
+  Add New Source Videos: "Automaticky pridávať nové videá zo zdrojového zoznamu videí"
+  Add New Source Videos Tooltip: "Kontroluje zdrojový zoznam videí každú hodinu, kým je aplikácia otvorená, a pri otvorení tohto zoznamu. Prvá kontrola pridá všetky chýbajúce videá. Videá, ktoré potom odstránite, zostanú odstránené."
   Source Playlist: "Zdrojový zoznam videí"
   Save Playlist: "Uložiť playlist"
   Remove Saved Playlist: "Odstrániť uložený playlist"
@@ -725,7 +726,6 @@ Settings:
       Closing Tabs: Zavretím viacerých kariet
       Loading Tabs: Načítaním viacerých kariet
       Unloading Tabs: Uvoľnením viacerých kariet
-      Refreshing All Feeds: Obnovením mnohých odberov
       Quitting With Running Downloads: 'Ukončenie alebo reštart počas prebiehajúceho sťahovania'
     Remember Tab Navigation History: "Zapamätať si históriu Späť a Dopredu na kartách"
     New Tab Position:
@@ -857,6 +857,11 @@ Settings:
     Auto Load Comments:
       Label: Automaticky načítať komentáre
       Tooltip: Načíta komentáre pri otvorení stránky a pri posúvaní načíta ďalšie.
+    Default Comment Order:
+      Default Comment Order: "Predvolené zoradenie komentárov"
+      Description: "Ako sa zoradia komentáre po otvorení videa alebo príspevku. Predvolené zoradenie videa určuje kanál."
+      Tooltip: "Servery Yattee a príspevky načítané cez Invidious vždy zobrazujú najlepšie komentáre."
+      Video Default: "Predvolené podľa videa"
     Autoplay Comment Animations:
       Label: Automaticky prehrávať GIFy v komentároch
       Tooltip: Prehrávať animované obrázky v komentároch a odpovediach bez toho, aby ste na ne museli prejsť myšou. Pri obmedzení pohybu zostanú nehybné.
@@ -1223,6 +1228,10 @@ Settings:
       On Window Hide: Keď okno stratí zameranie alebo sa prepnete inam
       Wayland Minimize Unsupported: Wayland neoznamuje aplikáciám minimalizovanie okna, preto táto možnosť nie je dostupná. Použite možnosť „Keď okno stratí zameranie alebo sa prepnete inam“, ktorá zahŕňa aj minimalizovanie.
       On Tab Change Mini Player: Pri prepnutí karty sa namiesto toho zobrazí miniatúrny prehrávač. Ak to chcete použiť, vypnite „Po opustení videa pokračovať v prehrávaní“.
+    Picture in Picture Buttons:
+      Picture in Picture Buttons: "Tlačidlá obrazu v obraze"
+      Previous and Next: "Predchádzajúce a nasledujúce video"
+      Rewind and Fast Forward: "Pretočiť späť a dopredu"
     Keep Playing After Leaving Video: Po opustení videa pokračovať v prehrávaní
     Keep Player Visible When Scrolling: Pri posúvaní ponechať prehrávač viditeľný
     Keep Player Visible When Scrolling Tooltip: Prehrávač sa pripne len vtedy, keď zaberá najviac polovicu výšky okna. Inak, napríklad na telefónoch na šírku alebo v širokých oknách, sa namiesto toho zobrazí miniprehrávač.
@@ -1302,7 +1311,6 @@ Settings:
       Audio: Zvuk
       Video: Video
       Seek Bar and Overlay: Posúvač a prekrytie
-      Casting: Vysielanie
       Volume Boost Description: Zosilní tiché videá
       Mono Audio Description: Prehráva oba zvukové kanály v každom uchu
       Music Mode Description: Prehráva rýchlosťou 1× a spúšťa videá od začiatku
@@ -1458,10 +1466,7 @@ Settings:
     Detected FFmpeg and FFprobe Version Template: 'Zistená verzia FFmpeg/FFprobe: {version}'
     FFmpeg Managed Not Downloaded: FFmpeg ešte nebol stiahnutý. Stiahnite ho tlačidlom nižšie.
     System FFmpeg Missing Warning: FFmpeg sa v systéme nenašiel. Je potrebný na spájanie obrazu so zvukom a na prevod zvuku. Nainštalujte ho, nastavte vlastnú cestu nižšie alebo zmeňte zdroj na „Spravované aplikáciou OpenTubeX“.
-    Download FFmpeg: Stiahnuť FFmpeg
-    Update FFmpeg: Aktualizovať FFmpeg
     Checking FFmpeg: Kontroluje sa FFmpeg…
-    Downloading FFmpeg: Sťahuje sa FFmpeg…
     Detected FFprobe Version Template: 'Zistená verzia FFprobe: {version}'
     FFprobe Managed Not Downloaded: FFprobe ešte nebol stiahnutý. Stiahnite ho spolu s FFmpeg tlačidlom nižšie.
     System FFprobe Missing Warning: FFprobe sa v systéme nenašiel. Je potrebný na kontrolu médií pri následnom spracovaní. Nainštalujte ho vedľa FFmpeg alebo zmeňte zdroj na „Spravované aplikáciou OpenTubeX“.
@@ -1525,14 +1530,15 @@ Settings:
     Clear Video Metadata Cache: Vymazať vyrovnávaciu pamäť metaúdajov videí
     Are you sure you want to clear the video metadata cache?: Naozaj chcete vymazať uložené názvy, miniatúry a opisy videí?
     Failed to clear video metadata cache: Vyrovnávaciu pamäť metaúdajov videí sa nepodarilo vymazať
-    Video Metadata Cache Size: 'Vyrovnávacia pamäť metaúdajov videí: {size}'
   Storage Settings:
     Storage: Úložisko
     Downloaded Media: Evidované stiahnuté médiá
     Storage Breakdown: Rozdelenie úložiska
     Shown Total: Zobrazený súčet
+    Everything Else: Všetko ostatné
     Calculating: Počíta sa…
     Not Available: Presná veľkosť nie je dostupná
+    Included In Category: Zahrnuté v časti „{category}“
     At Least: Najmenej {size}
     Failed To Read Storage: Niektoré veľkosti úložiska sa nepodarilo načítať
     Downloaded Media Description: Súbory videí, zvuku a titulkov, ktoré stále eviduje história sťahovania.
@@ -1549,12 +1555,10 @@ Settings:
     Delete Partial Files Confirmation: Odstrániť čiastočné súbory neúspešných sťahovaní?
     Delete Partial Files Effect: Neúspešné sťahovania zostanú na stránke Sťahovanie a pri opakovanom pokuse začnú odznova. Sťahovania vo fronte, pozastavené a prebiehajúce si svoje súbory ponechajú.
     Replaceable Caches: "Dočasné údaje"
-    Application Caches: Vyrovnávacie pamäte aplikácie
     Browser Caches: Vyrovnávacie pamäte prehliadača
     Browser Caches Hint: Vyrovnávacie pamäte HTTP, GPU, kódu, shaderov, service workerov a slovníkov prehliadača Chromium.
+    Other Browser Caches Hint: Vyrovnávacie pamäte GPU, kódu, shaderov, service workerov a slovníkov prehliadača Chromium.
     Clear Android Cache Confirmation: Vymazať vyrovnávaciu pamäť prehliadača Android?
-    Stored App Data: Uložené údaje aplikácie
-    Included In App Data: Zahrnuté v údajoch aplikácie zobrazených vyššie
     Browser Runtime Data: Prevádzkové údaje prehliadača
     Browser Runtime Data Hint: Úložisko relácie a miestne úložisko, súbory cookie, stav súkromia a siete a súbory zlyhaní prehliadača Chromium.
     Download Tools: Nástroje na sťahovanie
@@ -1851,14 +1855,12 @@ Settings:
     No supported Takeout data: "V tomto ZIP sa nenašli podporované údaje YouTube."
     Unsupported ZIP compression: "Tento súbor ZIP používa metódu kompresie, ktorú OpenTubeX nedokáže prečítať. Importujte pôvodný súbor alebo ho znova zbaľte so štandardnou kompresiou ZIP."
     Data And Storage: Údaje a úložisko
-    Profile Directory: Priečinok profilu
     Open Profile Directory: Otvoriť priečinok profilu
     Invalid JSON row, skipping item: Neplatný JSON v riadku {row}, položka sa preskočí
     Import subscriptions formats: 'Podporované formáty: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv, .json, .opml), NewPipe (.json), záloha NewPipe (.zip), záloha LibreTube alebo export FreeTube (.json)'
     Import history formats: 'Podporované formáty: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), záloha LibreTube (.json), Invidious (.json), záloha NewPipe (.zip)'
     Import playlists formats: 'Podporované formáty: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv), Invidious (.json), záloha NewPipe (.zip), LibreTube (.json), Piped (.json)'
     Import search history formats: 'Podporované formáty: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), záloha NewPipe (.zip), záloha LibreTube (.json)'
-    Channel playback speeds: "Rýchlosti prehrávania kanálov"
     Import channel playback speeds: "Importovať rýchlosti prehrávania kanálov"
     Channel playback speeds file: "Súbor rýchlostí prehrávania kanálov"
     Import channel playback speeds formats: "Podporované formáty: údaje používateľského skriptu {script} (.json)"
@@ -2233,6 +2235,8 @@ Settings:
       Default Playback Rate: "rýchlosť, rýchlejšie, pomalšie, zrýchlenie"
       Auto Picture in Picture:
         Auto Picture in Picture: "PiP, obraz v obraze, plávajúce okno, miniprehrávač"
+      Picture in Picture Buttons:
+        Picture in Picture Buttons: "PiP, obraz v obraze, plávajúce okno"
       Normalize Loudness: "hlasitosť, nahlas, potichu, vyrovnanie hlasitosti"
     Privacy Settings:
       Remember History: "história pozerania, sledovanie, súkromie"
@@ -2306,7 +2310,6 @@ About:
   Changelog: Zoznam zmien
   Commit: Revízia
   Matrix: Matrix
-  Email: E-mail
   Show tutorial: Zobraziť sprievodcu
 Profile:
   Keep Data Separate: "Uchovávať údaje oddelene"
@@ -3136,6 +3139,7 @@ Tooltips:
     Pause on Stream Recovery: "Keď video stream zlyhá a prehrávač ho znova načíta alebo prepne na iný formát či engine, prehrávanie sa pozastaví a chyba zostane v hornej časti prehrávača, kým ju nezavriete. Keď je vypnuté, prehrávanie pokračuje a chyba sa krátko zobrazí ako upozornenie."
     Pause When Muted: "Pozastaví video, keď ho stlmíte alebo znížite hlasitosť na 0, a obnoví ho, keď hlasitosť znova zvýšite. V systémoch Android a iOS to platí aj pre hlasitosť médií zariadenia."
     Continue Playback When Screen Is Locked: 'Ponechá zvuk prehrávať na pozadí a poskytne ovládanie médií systému Android. Vypnutím sa prehrávanie pozastaví, keď aplikácia prestane byť viditeľná.'
+    Picture in Picture Buttons: "Tlačidlá vedľa prehrávania a pozastavenia. Ak pre video nie sú dostupné, namiesto nich sa zobrazia tie druhé."
     Switch to Audio in Background: 'Prehráva zvukové formáty, keď aplikácia beží na pozadí alebo je obrazovka vypnutá, čo šetrí dáta aj batériu. Obraz v obraze video zachová. Video sa vráti, keď aplikáciu znova otvoríte. Vyžaduje pokračovanie prehrávania pri zamknutej obrazovke.'
     Ignore Headphone Controls: 'Ignoruje príkazy na prehrávanie, pozastavenie a preskočenie z Bluetooth zariadení, káblových slúchadiel a multimediálnych klávesov na klávesniciach, aby náhodné ťuknutia na slúchadlá neprerušili prehrávanie. Ovládanie v aplikácii a v mediálnom upozornení naďalej funguje.'
     Pause When Headphones Disconnect: 'Pozastaví prehrávanie, keď sa odpojí zariadenie Bluetooth alebo káblové slúchadlá, ktoré prehrávajú zvuk, namiesto pokračovania v reproduktore.'
@@ -3546,6 +3550,7 @@ Channels:
   Unsubscribe Selected Prompt: Zrušiť odber 1 kanála? | Zrušiť odber {count} kanálov? | Zrušiť odber {count} kanálov?
   Selected Channels Hidden: 1 z nich sa pri aktuálnom vyhľadávaní, filtri alebo skupine nezobrazuje. | {count} z nich sa pri aktuálnom vyhľadávaní, filtri alebo skupine nezobrazujú. | {count} z nich sa pri aktuálnom vyhľadávaní, filtri alebo skupine nezobrazuje.
   Unsubscribed From Channels: Odber 1 kanála bol zrušený | Odber {count} kanálov bol zrušený | Odber {count} kanálov bol zrušený
+  Subscribed To Channels: 'Začali ste odoberať 1 kanál | Začali ste odoberať {count} kanály | Začali ste odoberať {count} kanálov'
   Sort By:
     Last Upload Newest: Posledné nahranie (najnovšie)
     Last Upload Oldest: Posledné nahranie (najstaršie)
@@ -3666,8 +3671,12 @@ Search Bar:
   Channel Link: "Kanál: {title}"
   Open in New Tabs: Otvoriť na nových kartách
   Videos Added to Queue: '{count} video pridané do frontu | {count} videá pridané do frontu | {count} videí pridaných do frontu'
-  Videos Failed to Load: '{count} video sa nepodarilo načítať a bolo vynechané | {count} videá sa nepodarilo načítať a boli vynechané | {count} videí sa nepodarilo načítať a boli vynechané'
-  Opened Videos in Background Tabs: '{count} video otvorené na karte na pozadí | {count} videá otvorené na kartách na pozadí | {count} videí otvorených na kartách na pozadí'
+  Links Failed to Load: '{count} odkaz sa nepodarilo načítať a bol vynechaný | {count} odkazy sa nepodarilo načítať a boli vynechané | {count} odkazov sa nepodarilo načítať a boli vynechané'
+  Opened Links in Background Tabs: '{count} odkaz otvorený na karte na pozadí | {count} odkazy otvorené na kartách na pozadí | {count} odkazov otvorených na kartách na pozadí'
+  Open All in New Tabs: 'Otvoriť všetko na nových kartách'
+  Save Playlists: 'Uložiť playlisty'
+  Loading Links: 'Načítavajú sa odkazy…'
+  Playlists Saved: '{count} playlist uložený | {count} playlisty uložené | {count} playlistov uložených'
   Search Platform: Hľadať na {platform} / Ísť na URL adresu
   Search All Platforms: Hľadať na všetkých platformách / Ísť na URL adresu
 

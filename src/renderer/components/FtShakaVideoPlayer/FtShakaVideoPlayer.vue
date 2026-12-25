@@ -1588,6 +1588,7 @@ const shortsControls = useShortsControls({
   ...playerContext,
   presentation,
   toggleCaptions: (...args) => captionTracks.toggleCaptions(...args),
+  toggleMuted: () => playerVolume.toggleMuted(),
   togglePlayerFullScreen: (...args) => scrollMiniPlayer.togglePlayerFullScreen(...args),
 })
 const { positionShortsContextMenu } = shortsControls
@@ -1925,6 +1926,7 @@ const scrollMiniPlayer = useScrollMiniPlayer({
   pictureInPictureActive,
   props,
   tabId,
+  toggleMuted: () => playerVolume.toggleMuted(),
   video,
 })
 const {
@@ -2849,6 +2851,7 @@ const playbackSource = usePlaybackSource({
   setForegroundLoadAbortController: value => { foregroundLoadAbortController = value },
   getCurrentTime,
   hasMultipleAudioTracks,
+  presentedOutsideTab,
   shortsPaused,
   twitchLiveAds,
   twitchLiveRewind,

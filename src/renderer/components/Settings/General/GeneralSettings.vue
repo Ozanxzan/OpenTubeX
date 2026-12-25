@@ -56,6 +56,23 @@
         :title="t('Settings.General Settings.Auto Load Comments.Label')"
         :icon="['fas', 'comment']"
       />
+      <FtSettingsRow
+        :description="t('Settings.General Settings.Default Comment Order.Description')"
+        :tooltip="t('Settings.General Settings.Default Comment Order.Tooltip')"
+        :title="t('Settings.General Settings.Default Comment Order.Default Comment Order')"
+        :icon="['fas', 'arrow-down-short-wide']"
+      >
+        <FtSelect
+          hide-label
+          :placeholder="t('Settings.General Settings.Default Comment Order.Default Comment Order')"
+          :value="defaultCommentOrder"
+          setting-key="defaultCommentOrder"
+          :select-names="defaultCommentOrderNames"
+          :select-values="DEFAULT_COMMENT_ORDER_VALUES"
+          :option-icons="DEFAULT_COMMENT_ORDER_ICONS"
+          @change="defaultCommentOrder = $event"
+        />
+      </FtSettingsRow>
       <FtSettingSwitchRow
         setting="autoplayCommentAnimations"
         :description="t('Settings.General Settings.Autoplay Comment Animations.Tooltip')"
@@ -116,7 +133,10 @@
         />
       </FtSettingsRow>
     </div>
-    <FtFlexBox class="confirmations">
+    <FtFlexBox
+      v-if="USING_ELECTRON || IS_CAPACITOR"
+      class="confirmations"
+    >
       <FtCheckboxList
         v-model="enabledConfirmations"
         class="checkboxColumns"
@@ -453,12 +473,6 @@ const CONFIRMATION_OPTIONS = [
     visible: USING_ELECTRON || IS_CAPACITOR,
     label: () => t('Settings.General Settings.Confirmation Options.Unloading Tabs'),
     settingKey: 'confirmUnloadMultipleTabs'
-  },
-  {
-    value: 'refreshAllFeeds',
-    visible: true,
-    label: () => t('Settings.General Settings.Confirmation Options.Refreshing All Feeds'),
-    settingKey: 'confirmRefreshAllFeeds'
   }
 ]
 const VISIBLE_CONFIRMATION_OPTIONS = CONFIRMATION_OPTIONS.filter(option => option.visible)
@@ -544,6 +558,17 @@ const backendPreference = computed(() => store.getters.getBackendPreference)
 const { landingPageNames: defaultPageNames, landingPageValues: defaultPageValues, landingPageIcons: defaultPageIcons } = useLandingPageOptions()
 
 const landingPage = useSetting('landingPage')
+
+const DEFAULT_COMMENT_ORDER_VALUES = ['video', 'top', 'newest']
+const DEFAULT_COMMENT_ORDER_ICONS = [['fas', 'video'], ['fas', 'fire'], ['fas', 'calendar-day']]
+
+const defaultCommentOrderNames = computed(() => [
+  t('Settings.General Settings.Default Comment Order.Video Default'),
+  t('Comments.Top comments'),
+  t('Comments.Newest first')
+])
+
+const defaultCommentOrder = useSetting('defaultCommentOrder')
 
 const vimScrollStep = computed(() => normalizeVimScrollStep(store.getters.getVimNavigationScrollStep))
 

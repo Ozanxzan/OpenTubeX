@@ -73,6 +73,9 @@ See changes and update: 查看更改并更新
 Dismiss: 忽略
 Update to {version}: 更新到 {version}
 Global:
+  Counts:
+    Playlist Count: '{count} 个播放列表'
+    Hashtag Count: '{count} 个话题标签'
   Ambient Mode: 环境模式
   Loading More: 正在加载更多内容
   New: 新
@@ -244,8 +247,6 @@ Subscriptions:
   Refreshing Subscription Live Streams: 正在刷新订阅直播
   Refreshing Subscription Posts: 正在刷新订阅帖子
   New Content: 新内容
-  New Feed Refresh Warning Title: 要刷新所有订阅源吗？
-  New Feed Refresh Warning: 为 {count} 个订阅刷新所有内容类型可能需要很长时间。要继续吗？
   New Since Last Refresh: 上次刷新后的新内容
   Mark As Seen: 标记为已看
   Mark All as Seen: 全部标记为已看
@@ -340,8 +341,6 @@ Subscriptions:
     Channel Already Followed: 你已关注此频道。
     Channel Could Not Be Loaded: 无法加载该频道。
     No Platform Channels: 你还没有关注 {platform} 上的任何频道。
-    Unfollow Channel: 取消关注 {channel}
-    Go To Channel: 前往 {channel}
     Follow: 关注
     Following: 已关注
     Clips: 剪辑
@@ -399,6 +398,8 @@ User Playlists:
   Remove Unavailable Videos Confirmation: "删除不可用的视频？找到：{count}。无法检查：{uncertain}。未检查的视频将被保留。"
   No Unavailable Videos Found With Unchecked Videos: "未找到不可用的视频。无法检查：{uncertain}。"
   Add Missing Videos: "从来源播放列表添加缺少的视频"
+  Add New Source Videos: "自动添加来源播放列表中的新视频"
+  Add New Source Videos Tooltip: "应用打开时每小时检查一次来源播放列表，打开此播放列表时也会检查。首次检查会添加所有缺少的视频。之后移除的视频不会再次添加。"
   Source Playlist: "来源播放列表"
   Save Playlist: "保存播放列表"
   Remove Saved Playlist: "移除已保存的播放列表"
@@ -725,7 +726,6 @@ Settings:
       Closing Tabs: 关闭多个标签页
       Loading Tabs: 加载多个标签页
       Unloading Tabs: 卸载多个标签页
-      Refreshing All Feeds: 刷新大量订阅
       Quitting With Running Downloads: '在下载进行中时退出或重启'
     Remember Tab Navigation History: "记住标签页的后退和前进历史"
     New Tab Position:
@@ -857,6 +857,11 @@ Settings:
     Auto Load Comments:
       Label: 自动加载评论
       Tooltip: 打开页面时加载评论，并在滚动时加载更多评论。
+    Default Comment Order:
+      Default Comment Order: "默认评论排序"
+      Description: "打开视频或帖子时评论的排序方式。视频的默认排序由频道选择。"
+      Tooltip: "Yattee 服务器以及通过 Invidious 加载的帖子始终显示最热评论。"
+      Video Default: "视频默认"
     Autoplay Comment Animations:
       Label: 自动播放评论中的 GIF
       Tooltip: 无需将鼠标悬停在上面，即可播放评论和回复中的动图。开启“减少动态效果”时，它们保持静止。
@@ -1223,6 +1228,10 @@ Settings:
       On Window Hide: 窗口失去焦点或切换到其他窗口时
       Wayland Minimize Unsupported: Wayland 不会向应用报告窗口最小化事件，因此无法使用此触发条件。请改用“窗口失去焦点或切换到其他窗口时”，该选项也适用于最小化窗口。
       On Tab Change Mini Player: 切换标签页时会改为显示迷你播放器。要使用此选项，请关闭“离开视频后继续播放”。
+    Picture in Picture Buttons:
+      Picture in Picture Buttons: "画中画按钮"
+      Previous and Next: "上一个和下一个视频"
+      Rewind and Fast Forward: "快退和快进"
     Keep Playing After Leaving Video: 离开视频后继续播放
     Keep Player Visible When Scrolling: 滚动时保持播放器可见
     Keep Player Visible When Scrolling Tooltip: 仅当播放器高度不超过窗口高度的一半时才会固定。否则（例如横屏手机或宽窗口），将改为显示迷你播放器。
@@ -1302,7 +1311,6 @@ Settings:
       Audio: 音频
       Video: 视频
       Seek Bar and Overlay: 进度条与叠加层
-      Casting: 投屏
       Volume Boost Description: 让音量小的视频更响亮
       Mono Audio Description: 在每只耳朵中播放两个声道
       Music Mode Description: 以 1× 播放并从头开始播放视频
@@ -1458,10 +1466,7 @@ Settings:
     Detected FFmpeg and FFprobe Version Template: '检测到的 FFmpeg/FFprobe 版本：{version}'
     FFmpeg Managed Not Downloaded: 尚未下载 FFmpeg。点击下方按钮进行下载。
     System FFmpeg Missing Warning: 系统中未找到 FFmpeg。合并视频和音频以及转换音频时需要该工具。请安装该工具，在下方设置自定义路径，或将来源切换为“由 OpenTubeX 管理”。
-    Download FFmpeg: 下载 FFmpeg
-    Update FFmpeg: 更新 FFmpeg
     Checking FFmpeg: 正在检查 FFmpeg…
-    Downloading FFmpeg: 正在下载 FFmpeg…
     Detected FFprobe Version Template: '检测到的 FFprobe 版本：{version}'
     FFprobe Managed Not Downloaded: 尚未下载 FFprobe。点击下方按钮，将其与 FFmpeg 一起下载。
     System FFprobe Missing Warning: 系统中未找到 FFprobe。后处理期间检查媒体时需要该工具。请将其安装在 FFmpeg 旁边，或将来源切换为“由 OpenTubeX 管理”。
@@ -1525,14 +1530,15 @@ Settings:
     Clear Video Metadata Cache: 清除视频元数据缓存
     Are you sure you want to clear the video metadata cache?: 确定要清除缓存的视频标题、缩略图和说明吗？
     Failed to clear video metadata cache: 清除视频元数据缓存失败
-    Video Metadata Cache Size: '视频元数据缓存：{size}'
   Storage Settings:
     Storage: 存储
     Downloaded Media: 已跟踪的下载媒体
     Storage Breakdown: 存储空间明细
     Shown Total: 已显示项目合计
+    Everything Else: 其他所有内容
     Calculating: 正在计算…
     Not Available: 无法获取确切大小
+    Included In Category: 已包含在“{category}”中
     At Least: 至少 {size}
     Failed To Read Storage: 无法读取部分存储项目的大小
     Downloaded Media Description: 下载历史记录仍在跟踪的视频、音频和字幕文件。
@@ -1549,12 +1555,10 @@ Settings:
     Delete Partial Files Confirmation: 删除失败下载的部分文件吗？
     Delete Partial Files Effect: 失败的下载会保留在“下载”页面中，重试时将从头开始。排队中、已暂停和进行中的下载会保留其文件。
     Replaceable Caches: "临时数据"
-    Application Caches: 应用缓存
     Browser Caches: 浏览器缓存
     Browser Caches Hint: Chromium 的 HTTP、GPU、代码、着色器、Service Worker 和字典缓存。
+    Other Browser Caches Hint: Chromium 的 GPU、代码、着色器、Service Worker 和字典缓存。
     Clear Android Cache Confirmation: 清除 Android 的浏览器缓存？
-    Stored App Data: 已存储的应用数据
-    Included In App Data: 已包含在上方显示的应用数据中
     Browser Runtime Data: 浏览器运行时数据
     Browser Runtime Data Hint: Chromium 的会话存储和本地存储、Cookie、隐私和网络状态以及崩溃文件。
     Download Tools: 下载工具
@@ -1851,14 +1855,12 @@ Settings:
     No supported Takeout data: "此 ZIP 中未找到受支持的 YouTube 数据。"
     Unsupported ZIP compression: "此 ZIP 文件使用了 OpenTubeX 无法读取的压缩方式。请导入原始文件，或使用标准 ZIP 压缩重新打包。"
     Data And Storage: 数据和存储
-    Profile Directory: 配置文件文件夹
     Open Profile Directory: 打开配置文件文件夹
     Invalid JSON row, skipping item: 第 {row} 行的 JSON 无效，已跳过该项目
     Import subscriptions formats: '支持的格式：OpenTubeX / FreeTube (.db)、YouTube Takeout (.csv, .json, .opml)、NewPipe (.json)、NewPipe 备份 (.zip)、LibreTube 备份或 FreeTube 导出文件 (.json)'
     Import history formats: '支持的格式：OpenTubeX / FreeTube (.db)、YouTube Takeout (.json)、LibreTube 备份 (.json)、Invidious (.json)、NewPipe 备份 (.zip)'
     Import playlists formats: '支持的格式：OpenTubeX / FreeTube (.db)、YouTube Takeout (.csv)、Invidious (.json)、NewPipe 备份 (.zip)、LibreTube (.json)、Piped (.json)'
     Import search history formats: '支持的格式：OpenTubeX / FreeTube (.db)、YouTube Takeout (.json)、NewPipe 备份 (.zip)、LibreTube 备份 (.json)'
-    Channel playback speeds: "频道播放速度"
     Import channel playback speeds: "导入频道播放速度"
     Channel playback speeds file: "频道播放速度文件"
     Import channel playback speeds formats: "支持的格式：{script} 用户脚本存储数据 (.json)"
@@ -2233,6 +2235,8 @@ Settings:
       Default Playback Rate: "速度, 倍速, 加速, 减速"
       Auto Picture in Picture:
         Auto Picture in Picture: "PiP, 悬浮窗, 小窗, 迷你播放器, 画中画"
+      Picture in Picture Buttons:
+        Picture in Picture Buttons: "PiP, 悬浮窗, 小窗, 画中画"
       Normalize Loudness: "音量, 响度, 太响, 太小声"
     Privacy Settings:
       Remember History: "观看记录, 历史记录, 追踪, 隐私"
@@ -2306,7 +2310,6 @@ About:
   Changelog: 更新日志
   Commit: 提交
   Matrix: Matrix
-  Email: 电子邮件
   Show tutorial: 显示教程
 Profile:
   Keep Data Separate: "单独保存数据"
@@ -3136,6 +3139,7 @@ Tooltips:
     Pause on Stream Recovery: "当视频流失败且播放器重新加载它或切换到其他格式或引擎时，暂停播放，并在播放器顶部保留错误信息，直到你将其关闭。关闭此选项后，播放会继续，错误会以通知形式短暂显示。"
     Pause When Muted: "将视频静音或把音量调到 0 时暂停视频，再次调高音量时继续播放。在 Android 和 iOS 上，这也适用于设备的媒体音量。"
     Continue Playback When Screen Is Locked: '在后台继续播放音频并提供 Android 媒体控件。关闭此选项后，应用不再可见时将暂停播放。'
+    Picture in Picture Buttons: "播放和暂停旁边的按钮。如果视频不支持这些按钮，则会显示另一组按钮。"
     Switch to Audio in Background: '在应用于后台运行或屏幕关闭时播放音频格式，以节省流量和电量。画中画会保留视频。重新打开应用后会恢复视频。需要开启“屏幕锁定时继续播放”。'
     Ignore Headphone Controls: '忽略来自蓝牙设备、有线耳机和键盘媒体键的播放、暂停和跳过命令，避免误触耳机打断播放。应用内和媒体通知中的控件仍可正常使用。'
     Pause When Headphones Disconnect: '当正在播放音频的蓝牙设备或有线耳机断开连接时暂停播放，而不是改用扬声器继续播放。'
@@ -3546,6 +3550,7 @@ Channels:
   Unsubscribe Selected Prompt: 要取消订阅 {count} 个频道吗？
   Selected Channels Hidden: 其中 {count} 个在当前搜索、筛选或分组下不显示。
   Unsubscribed From Channels: 已取消订阅 {count} 个频道
+  Subscribed To Channels: '已订阅 {count} 个频道'
   Sort By:
     Last Upload Newest: 最近上传（最新）
     Last Upload Oldest: 最近上传（最早）
@@ -3666,8 +3671,12 @@ Search Bar:
   Channel Link: "频道：{title}"
   Open in New Tabs: 在新标签页中打开
   Videos Added to Queue: '已将 {count} 个视频加入队列'
-  Videos Failed to Load: '{count} 个视频无法加载，已略过'
-  Opened Videos in Background Tabs: '已在后台标签页中打开 {count} 个视频'
+  Links Failed to Load: '{count} 个链接无法加载，已略过'
+  Opened Links in Background Tabs: '已在后台标签页中打开 {count} 个链接'
+  Open All in New Tabs: '全部在新标签页中打开'
+  Save Playlists: '保存播放列表'
+  Loading Links: '正在加载链接…'
+  Playlists Saved: '已保存 {count} 个播放列表'
   Search Platform: 在 {platform} 上搜索 / 前往URL
   Search All Platforms: 搜索所有平台 / 前往URL
 

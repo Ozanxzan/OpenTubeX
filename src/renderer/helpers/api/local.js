@@ -1,4 +1,4 @@
-import { FLAT_REPLY_RENDERING_PRIORITY, getTimedCommentPayloads, getTimedCommentsContinuation, normalizeCommentFetchResponse, parseLocalCommentImageAttachment } from './local-comment-response'
+import { COMMENT_SORT_TIMED, COMMENT_SORT_TOP, FLAT_REPLY_RENDERING_PRIORITY, getCommentsContinuation, getTimedCommentPayloads, normalizeCommentFetchResponse, parseLocalCommentImageAttachment } from './local-comment-response'
 import { createPostCommentsContinuation, createPostPageParams, getPostPageChannelId, parsePollResults } from './youtube-account-parsers.js'
 import { createLocalFeedParsers, getAuthorVerification, getLocalMusicChartPlaylistId, isLocalPlaylistAlertError, parseLocalShowSeasons } from './local-feed-parsers'
 import { createOriginalChannelNameResolver } from './original-channel-name'
@@ -41,6 +41,7 @@ import { parseLocalVideoSummary } from '../video-summary'
 import { evaluatePlayerScript, generateContentPoToken, mintContentPoTokenFromAttestation, prewarmPlayerScriptEvaluator } from './local-api-platform'
 import { getDirectPlayerFallbackReason, isAgeRestrictedPlayability, isDirectPlayerEnabled, recordDirectPlayerRefusal } from './direct-player.js'
 import { STREAMS_TOKEN_EXPERIMENT_REASON, getVisionOsStreamsFallbackReason, isVisionOsStreamsEnabled } from './visionos-streams.js'
+import { encodeNestedProtoParams, encodeProtoParams } from './protobufParams.js'
 import { withPlaybackMetadata } from './reload-player-metadata.js'
 import { classifyRequestFailure } from './requestDiagnostics.js'
 import { anyRequestSignal, isRecoverableNetworkError, withoutNetworkRecovery } from '../networkRecovery.js'
@@ -2790,7 +2791,7 @@ export { parseLocalVideoCollaborators } from '../video-collaborators'
 
 /**
  * @param {string} id
- * @param {'TOP_COMMENTS' | 'NEWEST_FIRST' | undefined} sortBy
+ * @param {'TOP_COMMENTS' | 'NEWEST_FIRST' | undefined} sortBy undefined for the order the video's channel chose
  * @param {string | undefined} commentId
  * @param {{ signal?: AbortSignal }} [options]
  */
@@ -2800,7 +2801,14 @@ export async function getLocalComments(id, sortBy = undefined, commentId = undef
   // Only the comments page counts, not the session's responses
   response = undefined
   try {
-    return setRequestLanguage(await innertube.getComments(id, sortBy, commentId), innertube.session.lang)
+    let comments
+    if (sortBy === 'TOP_COMMENTS') {
+      const { data } = await innertube.actions.execute('/next', { continuation: getCommentsContinuation(id, COMMENT_SORT_TOP, commentId) })
+      comments = new YT.Comments(innertube.actions, data)
+    } else {
+      comments = await innertube.getComments(id, sortBy, commentId)
+    }
+    return setRequestLanguage(comments, innertube.session.lang)
   } catch (error) {
     // youtubei.js can't parse a page without any sections
     if (isEmptyCommentsPage(response)) throw new EmptyCommentsPageError()
@@ -2841,7 +2849,7 @@ function isEmptyCommentsPage(data) {
 export async function getLocalTimedComments(videoId, { signal } = {}) {
   const innertube = await createInnertube({ generateSessionLocally: false, fetchFunc: fetchRetryingRefusedComments, signal })
   const { data } = await innertube.actions.execute('/next', {
-    continuation: getTimedCommentsContinuation(videoId),
+    continuation: getCommentsContinuation(videoId, COMMENT_SORT_TIMED),
     client: 'ANDROID',
     parse: false
   })
@@ -4044,9 +4052,41 @@ function getHashtagShortsTab(hashtagFeed) {
     .find(tab => tab.endpoint.metadata.url?.endsWith('/shorts'))
 }
 
+/** How far apart YouTube's hashtag pages are. Positions also count the Shorts it leaves out of the videos. */
+export const HASHTAG_PAGE_SIZE = 36
+
+/** Pages between others can lack videos, so only this many in a row end the list. */
+const MAX_EMPTY_HASHTAG_PAGES = 3
+
 /**
- * YouTube lists only a few videos on a hashtag's main tab, without a
- * continuation, and paginates its Shorts tab.
+ * Loads the next videos of a hashtag's main tab. YouTube often leaves out the
+ * tab's continuation although there are more videos, so this requests them by
+ * their position instead.
+ * @param {YT.HashtagFeed} hashtagFeed
+ * @param {string} hashtag
+ * @param {number} position
+ * @param {Set<string>} shownVideoIds pages can repeat videos of earlier ones
+ * @returns the new videos and the position after them, which is `null` at the end of the list
+ */
+export async function getHashtagVideosLocal(hashtagFeed, hashtag, position, shownVideoIds) {
+  const { actions } = hashtagFeed
+  for (let page = 1; page <= MAX_EMPTY_HASHTAG_PAGES; page++) {
+    const params = encodeNestedProtoParams([
+      [1, HASHTAG_PAGE_SIZE],
+      [15, encodeNestedProtoParams([[1, position], [2, 0]])],
+      [93, [[1, hashtag], [2, 0], [3, 1]]]
+    ])
+    const continuation = encodeProtoParams([[80226972, [[2, 'FEhashtag'], [3, params], [35, 'browse-feedFEhashtag']]]])
+    const feed = new Mixins.Feed(actions, await actions.execute('/browse', { continuation }))
+    const videos = parseInRequestLanguage(hashtagFeed, () => feed.videos.map(video => parseLocalListVideo(video)))
+      .filter(video => video && !shownVideoIds.has(video.videoId))
+    position += HASHTAG_PAGE_SIZE
+    if (videos.length > 0) return { videos, nextPosition: position }
+  }
+  return { videos: [], nextPosition: null }
+}
+
+/**
  * @param {YT.HashtagFeed} hashtagFeed
  */
 export async function getHashtagShortsLocal(hashtagFeed) {

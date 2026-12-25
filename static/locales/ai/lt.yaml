@@ -73,6 +73,9 @@ See changes and update: Peržiūrėti pakeitimus ir atnaujinti
 Dismiss: Atmesti
 Update to {version}: Atnaujinti į {version}
 Global:
+  Counts:
+    Playlist Count: '{count} grojaraštis | {count} grojaraščiai | {count} grojaraščių'
+    Hashtag Count: '{count} saitažodis | {count} saitažodžiai | {count} saitažodžių'
   Ambient Mode: Fono apšvietimo režimas
   Loading More: Įkeliama daugiau
   New: Nauja
@@ -280,8 +283,6 @@ Subscriptions:
   Refreshing Subscription Live Streams: Atnaujinamos prenumeratų tiesioginės transliacijos
   Refreshing Subscription Posts: Atnaujinami prenumeratų įrašai
   New Content: Naujas turinys
-  New Feed Refresh Warning Title: Atnaujinti visus prenumeratų kanalus?
-  New Feed Refresh Warning: Visų {count} prenumeratos turinio tipų atnaujinimas gali užtrukti. Ar norite tęsti? | Visų {count} prenumeratų turinio tipų atnaujinimas gali užtrukti. Ar norite tęsti? | Visų {count} prenumeratų turinio tipų atnaujinimas gali užtrukti. Ar norite tęsti?
   New Since Last Refresh: Nauja nuo paskutinio atnaujinimo
   Mark As Seen: Pažymėti kaip peržiūrėtą
   Mark All as Seen: Pažymėti viską kaip peržiūrėta
@@ -378,8 +379,6 @@ Subscriptions:
     Channel Already Followed: Jūs jau sekate šį kanalą.
     Channel Could Not Be Loaded: Nepavyko įkelti kanalo.
     No Platform Channels: Dar nesekate jokių kanalų {platform} platformoje.
-    Unfollow Channel: Nebesekti {channel}
-    Go To Channel: Eiti į kanalą {channel}
     Follow: Sekti
     Following: Sekama
     Clips: Klipai
@@ -436,6 +435,8 @@ User Playlists:
   Remove Unavailable Videos Confirmation: "Pašalinti nepasiekiamus vaizdo įrašus? Rasta: {count}. Nepavyko patikrinti: {uncertain}. Nepatikrinti vaizdo įrašai bus išsaugoti."
   No Unavailable Videos Found With Unchecked Videos: "Nepasiekiamų vaizdo įrašų nerasta. Nepavyko patikrinti: {uncertain}."
   Add Missing Videos: "Pridėti trūkstamus vaizdo įrašus iš šaltinio grojaraščio"
+  Add New Source Videos: "Automatiškai pridėti naujus vaizdo įrašus iš šaltinio grojaraščio"
+  Add New Source Videos Tooltip: "Tikrina šaltinio grojaraštį kas valandą, kol programa atidaryta, ir kai atidarote šį grojaraštį. Pirmasis patikrinimas prideda visus trūkstamus vaizdo įrašus. Vėliau pašalinti vaizdo įrašai nebus pridėti iš naujo."
   Source Playlist: "Šaltinio grojaraštis"
   Save Playlist: "Išsaugoti grojaraštį"
   Remove Saved Playlist: "Pašalinti išsaugotą grojaraštį"
@@ -496,11 +497,9 @@ User Playlists:
       Video has been removed: Vaizdo įrašas pašalintas
       Video has been removed. Click here to undo.: Vaizdo įrašas pašalintas. Spustelėkite čia, kad anuliuotumėte.
       There was a problem with removing this video: Šalinant šį vaizdo įrašą kilo klaida
-      This playlist is already being used for quick bookmark.: Šis grojaraštis jau naudojamas sparčiosioms žymėms.
       This playlist is now used for quick bookmark: Šis grojaraštis dabar naudojamas sparčiosioms žymėms
       This playlist is now used for quick bookmark instead of {oldPlaylistName}. Click here to undo: Dabar sparčiosioms žymėms vietoje {oldPlaylistName} naudojamas šis grojaraštis. Spustelėkite čia, kad anuliuotumėte
       Reverted to use {oldPlaylistName} for quick bookmark: Sparčiosioms žymėms vėl naudojamas {oldPlaylistName}
-      Some videos in the playlist are not loaded yet. Click here to copy anyway.: Kai kurie grojaraščio vaizdo įrašai dar neįkelti. Spustelėkite čia, jei vis tiek norite kopijuoti.
       Playlist name cannot be empty. Please input a name.: Grojaraščio pavadinimas negali būti tuščias. Įveskite pavadinimą.
       Playlist has been updated.: Grojaraštis atnaujintas.
       There was an issue with updating this playlist.: Atnaujinant šį grojaraštį kilo klaida.
@@ -752,7 +751,6 @@ Settings:
       Network: tinklo
       Disk: disko
     Label: Našumas
-  Return to Settings Menu: Grįžti į nustatymų meniu
   Restart Required: 'Reikia paleisti iš naujo'
   General Settings:
     Vim Navigation:
@@ -844,7 +842,6 @@ Settings:
       Closing Tabs: Užveriant kelis skirtukus
       Loading Tabs: Įkeliant kelis skirtukus
       Unloading Tabs: Iškeliant kelis skirtukus
-      Refreshing All Feeds: Atnaujinant daug prenumeratų
       Quitting With Running Downloads: 'Išėjimas ar paleidimas iš naujo, kai vyksta atsisiuntimai'
     Open Deep Links In New Window: „OpenTubeX“ perduotus URL atverti naujame lange
     Remember Tab Navigation History: "Įsiminti skirtukų naršymo atgal ir pirmyn istoriją"
@@ -981,6 +978,11 @@ Settings:
     Auto Load Comments:
       Label: Automatiškai įkelti komentarus
       Tooltip: Įkelti komentarus atidarius puslapį ir slenkant įkelti daugiau.
+    Default Comment Order:
+      Default Comment Order: "Numatytoji komentarų tvarka"
+      Description: "Kaip rikiuojami komentarai, kai atidarote vaizdo įrašą ar bendruomenės įrašą. Vaizdo įrašo numatytąją tvarką pasirenka kanalas."
+      Tooltip: "Yattee serveriai ir per Invidious įkelti bendruomenės įrašai visada rodo populiariausius komentarus."
+      Video Default: "Vaizdo įrašo numatytoji"
     Autoplay Comment Animations:
       Label: Automatiškai leisti GIF komentaruose
       Tooltip: Leisti animuotus vaizdus komentaruose ir atsakymuose neužvedus ant jų žymeklio. Įjungus „Mažiau animacijos“ jie lieka nejudantys.
@@ -1422,6 +1424,10 @@ Settings:
       On Window Hide: Langui praradus aktyvumą arba perėjus į kitą langą
       Wayland Minimize Unsupported: Wayland nepraneša programoms apie lango sumažinimą, todėl šis paleidiklis nepasiekiamas. Vietoj jo naudokite „Langui praradus aktyvumą arba perėjus į kitą langą“, nes tai taip pat apima sumažinimą.
       On Tab Change Mini Player: Perjungiant skirtukus vietoj to rodomas mini leistuvas. Norėdami tai naudoti, išjunkite „Tęsti atkūrimą išėjus iš vaizdo įrašo“.
+    Picture in Picture Buttons:
+      Picture in Picture Buttons: "Vaizdo vaizde režimo mygtukai"
+      Previous and Next: "Ankstesnis ir kitas vaizdo įrašas"
+      Rewind and Fast Forward: "Atsukti atgal ir prasukti pirmyn"
     Keep Playing After Leaving Video: Tęsti atkūrimą išėjus iš vaizdo įrašo
     Keep Player Visible When Scrolling: Slenkant palikti grotuvą matomą
     Keep Player Visible When Scrolling Tooltip: Grotuvas prisegamas tik tol, kol užima ne daugiau kaip pusę lango aukščio. Kitu atveju, pavyzdžiui, telefonuose gulsčiu režimu arba plačiuose languose, vietoj jo rodomas mini grotuvas.
@@ -1506,7 +1512,6 @@ Settings:
       Audio: Garsas
       Video: Vaizdas
       Seek Bar and Overlay: Persukimo juosta ir perdanga
-      Casting: Transliavimas
       Volume Boost Description: Sustiprina tylių vaizdo įrašų garsą
       Mono Audio Description: Leidžia abu garso kanalus į kiekvieną ausį
       Music Mode Description: Leidžia 1× greičiu ir pradeda vaizdo įrašus nuo pradžios
@@ -1664,10 +1669,7 @@ Settings:
     Detected FFmpeg and FFprobe Version Template: 'Aptikta FFmpeg/FFprobe versija: {version}'
     FFmpeg Managed Not Downloaded: FFmpeg dar neatsisiųsta. Norėdami atsisiųsti, spustelėkite toliau esantį mygtuką.
     System FFmpeg Missing Warning: Sistemoje nerasta FFmpeg. Ji būtina vaizdo ir garso failams sujungti bei garsui konvertuoti. Įdiekite ją, toliau nurodykite pasirinktinį kelią arba kaip šaltinį pasirinkite „Valdo OpenTubeX“.
-    Download FFmpeg: Atsisiųsti FFmpeg
-    Update FFmpeg: Atnaujinti FFmpeg
     Checking FFmpeg: Tikrinama FFmpeg…
-    Downloading FFmpeg: Atsisiunčiama FFmpeg…
     Detected FFprobe Version Template: 'Aptikta FFprobe versija: {version}'
     FFprobe Managed Not Downloaded: FFprobe dar neatsisiųsta. Norėdami ją atsisiųsti kartu su FFmpeg, spustelėkite toliau esantį mygtuką.
     System FFprobe Missing Warning: Sistemoje nerasta FFprobe. Ji būtina medijos failams tikrinti po apdorojimo. Įdiekite ją šalia FFmpeg arba kaip šaltinį pasirinkite „Valdo OpenTubeX“.
@@ -1739,19 +1741,17 @@ Settings:
     Clear Video Metadata Cache: Išvalyti vaizdo įrašų metaduomenų podėlį
     Are you sure you want to clear the video metadata cache?: Ar tikrai norite išvalyti podėlyje saugomus vaizdo įrašų pavadinimus, miniatiūras ir aprašus?
     Failed to clear video metadata cache: Nepavyko išvalyti vaizdo įrašų metaduomenų podėlio
-    Video Metadata Cache Size: 'Vaizdo įrašų metaduomenų podėlis: {size}'
-    Are you sure you want to clear out your search history and cache?: Ar tikrai norite išvalyti paieškos istoriją ir podėlį?
-    Search history and cache have been cleared: Paieškos istorija ir podėlis išvalyti
     Remove All Playlists: Pašalinti visus grojaraščius
-    All playlists have been removed: Visi grojaraščiai pašalinti
     Are you sure you want to remove all your playlists?: Ar tikrai norite pašalinti visus grojaraščius?
   Storage Settings:
     Storage: Saugykla
     Downloaded Media: Atsisiųstų medijos failų apskaita
     Storage Breakdown: Saugyklos naudojimas
     Shown Total: Rodoma iš viso
+    Everything Else: Visa kita
     Calculating: Skaičiuojama…
     Not Available: Tikslaus dydžio nustatyti nepavyko
+    Included In Category: Įtraukta į „{category}“
     At Least: Bent {size}
     Failed To Read Storage: Kai kurių saugyklos dalių dydžių nepavyko nuskaityti
     Downloaded Media Description: Vaizdo įrašų, garso ir subtitrų failai, kuriuos vis dar seka atsisiuntimų istorija.
@@ -1768,12 +1768,10 @@ Settings:
     Delete Partial Files Confirmation: Ištrinti nepavykusių atsisiuntimų dalinius failus?
     Delete Partial Files Effect: Nepavykę atsisiuntimai lieka atsisiuntimų puslapyje ir pakartotinai bandant prasideda iš naujo. Eilėje esantys, pristabdyti ir vykstantys atsisiuntimai išsaugo savo failus.
     Replaceable Caches: "Laikinieji duomenys"
-    Application Caches: Programos podėliai
     Browser Caches: Naršyklės podėliai
     Browser Caches Hint: Chromium HTTP, GPU, kodo, šešėliavimo programų, paslaugų modulio ir žodynų podėliai.
+    Other Browser Caches Hint: Chromium GPU, kodo, šešėliavimo programų, paslaugų modulio ir žodynų podėliai.
     Clear Android Cache Confirmation: Išvalyti „Android“ programos podėlį?
-    Stored App Data: Išsaugoti programos duomenys
-    Included In App Data: Įtraukta į anksčiau parodytus programos duomenis
     Browser Runtime Data: Naršyklės vykdymo duomenys
     Browser Runtime Data Hint: Chromium seanso ir vietinė saugykla, slapukai, privatumo bei tinklo būsena ir strigčių failai.
     Download Tools: Atsisiuntimo įrankiai
@@ -2094,7 +2092,6 @@ Settings:
     No supported Takeout data: "Šiame ZIP nerasta palaikomų YouTube duomenų."
     Unsupported ZIP compression: "Šiame ZIP faile naudojamas glaudinimo metodas, kurio OpenTubeX negali perskaityti. Importuokite originalų failą arba iš naujo suglaudinkite jį standartiniu ZIP glaudinimu."
     Data And Storage: Duomenys ir saugykla
-    Profile Directory: Profilio aplankas
     Open Profile Directory: Atverti profilio aplanką
     Search history file: Paieškos istorijos failas
     Settings File: Nustatymų failas
@@ -2116,7 +2113,6 @@ Settings:
     Import history formats: 'Palaikomi formatai: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), LibreTube atsarginė kopija (.json), Invidious (.json), NewPipe atsarginė kopija (.zip)'
     Import playlists formats: 'Palaikomi formatai: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv), Invidious (.json), NewPipe atsarginė kopija (.zip), LibreTube (.json), Piped (.json)'
     Import search history formats: 'Palaikomi formatai: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), NewPipe atsarginė kopija (.zip), LibreTube atsarginė kopija (.json)'
-    Channel playback speeds: "Kanalų atkūrimo greičiai"
     Import channel playback speeds: "Importuoti kanalų atkūrimo greičius"
     Channel playback speeds file: "Kanalų atkūrimo greičių failas"
     Import channel playback speeds formats: "Palaikomi formatai: {script} naudotojo scenarijaus saugykla (.json)"
@@ -2515,6 +2511,8 @@ Settings:
       Default Playback Rate: "greitis, greičiau, lėčiau"
       Auto Picture in Picture:
         Auto Picture in Picture: "PiP, vaizdas vaizde, plaukiojantis langas, mini grotuvas"
+      Picture in Picture Buttons:
+        Picture in Picture Buttons: "PiP, vaizdas vaizde, plaukiojantis langas"
       Normalize Loudness: "garsumas, garsiai, tyliai"
     Privacy Settings:
       Remember History: "žiūrėjimo istorija, sekimas, privatumas"
@@ -2587,13 +2585,9 @@ About:
   Downloads: Atsisiuntimai
   Changelog: Pakeitimų žurnalas
   Commit: Pataisa
-  Licensed under the {licenseLink}: Platinama pagal {licenseLink} licenciją
   AGPLv3: AGPLv3
   Discussions: Diskusijos
   Matrix: Matrix
-  Email: El. paštas
-  Please read the {roomRulesLink}: Susipažinkite su {roomRulesLink}
-  OpenTubeX is made possible by {creditsPageLink}: OpenTubeX sukurti padėjo {creditsPageLink}
   Show tutorial: Rodyti mokomąjį vadovą
 Profile:
   Keep Data Separate: "Laikyti duomenis atskirai"
@@ -2618,7 +2612,6 @@ Profile:
     Sun: Saulė
     Moon: Mėnulis
     Trophy: Taurė
-  Toggle Profile List: Rodyti arba slėpti profilių sąrašą
   Edit Profile Name: Keisti profilio pavadinimą
   Create Profile Name: Naujo profilio pavadinimas
   Profile Name: Profilio pavadinimas
@@ -2633,9 +2626,6 @@ Profile:
   Use Initial: Naudoti pirmąją raidę
   The selected image could not be loaded: Nepavyko įkelti pasirinkto paveikslo
   Theme Color: Apipavidalinimo spalva
-  Close Profile Dropdown: Užverti profilio išskleidžiamąjį meniu
-  Open Profile Dropdown: Atverti profilio išskleidžiamąjį meniu
-  Go To Profile Manager: Eiti į profilių tvarkytuvę
   Keep Settings Separate: "Laikyti nustatymus atskirai"
   Keep Settings Separate Tooltip: "Suteikia šiam profiliui savus nustatymus, kurie iš pradžių yra tokie patys kaip bendri nustatymai. Kol šis profilis aktyvus, pakeitimai Nustatymuose taikomi tik jam. Šio įrenginio nustatymai, pvz., sinchronizavimas, tarpinis serveris, atsarginės kopijos ir atsisiuntimų aplankai, lieka bendri."
   Own Settings: "Savi nustatymai"
@@ -2985,7 +2975,6 @@ Video:
     Hide: Slėpti
     Show: Rodyti
     Stats:
-      Stats: Statistika
       Video ID: 'Vaizdo įrašo ID: {videoId}'
       Media Formats: 'Medijos formatai: {formats}'
       Resolution: 'Raiška: {width}x{height}{''@''}{frameRate}'
@@ -3447,7 +3436,6 @@ Comments:
   Getting comment replies, please wait: Gaunami atsakymai į komentarą, palaukite
   Reload Comments: Iš naujo įkelti komentarus
   Reply Count: '{replyCount} atsakymas | {replyCount} atsakymai | {replyCount} atsakymų'
-  View {replyCount} replies: Rodyti {replyCount} atsakymą | Rodyti {replyCount} atsakymus | Rodyti {replyCount} atsakymų
   Hide {replyCount} replies: Slėpti {replyCount} atsakymą | Slėpti {replyCount} atsakymus | Slėpti {replyCount} atsakymų
   View 1 reply from {channelName}: Rodyti 1 kanalo {channelName} atsakymą
   View {replyCount} replies from {channelName} and others: Rodyti {replyCount} kanalo {channelName} ir kitų atsakymus
@@ -3564,6 +3552,7 @@ Tooltips:
     Pause on Stream Recovery: "Kai vaizdo srautas nepavyksta ir grotuvas jį įkelia iš naujo arba perjungia į kitą formatą ar variklį, atkūrimas pristabdomas, o klaida lieka grotuvo viršuje, kol ją uždarysite. Išjungus atkūrimas tęsiamas, o klaida trumpai parodoma kaip pranešimas."
     Pause When Muted: "Pristabdo vaizdo įrašą, kai jį nutildote arba sumažinate garsumą iki 0, ir tęsia, kai vėl padidinate garsumą. „Android“ ir „iOS“ sistemose tai taikoma ir įrenginio medijos garsumui."
     Continue Playback When Screen Is Locked: 'Toliau leidžia garsą fone ir pateikia „Android“ medijos valdiklius. Išjunkite, kad atkūrimas būtų pristabdytas, kai programa nebematoma.'
+    Picture in Picture Buttons: "Mygtukai šalia leidimo ir pristabdymo. Jei vaizdo įrašui jie negalimi, vietoj jų rodomi kiti."
     Switch to Audio in Background: 'Leidžia garso formatus, kol programa veikia fone arba ekranas išjungtas, taip taupydama duomenis ir bateriją. Vaizdo vaizde režimas išlaiko vaizdo įrašą. Vaizdo įrašas grįžta, kai vėl atidarote programą. Reikia, kad atkūrimas tęstųsi užrakinus ekraną.'
     Ignore Headphone Controls: 'Ignoruoja leidimo, pristabdymo ir praleidimo komandas iš Bluetooth įrenginių, laidinių ausinių ir klaviatūrų medijos klavišų, kad atsitiktiniai ausinių palietimai nenutrauktų atkūrimo. Valdikliai programoje ir medijos pranešime toliau veikia.'
     Pause When Headphones Disconnect: 'Pristabdo atkūrimą, kai atjungiamas garsą leidžiantis „Bluetooth“ įrenginys arba laidinės ausinės, užuot tęsus per garsiakalbį.'
@@ -3709,7 +3698,6 @@ Channel Unhidden: '{channel} pašalintas iš kanalų filtro'
 Trimmed input must be at least N characters long: Įvestį be tarpų pradžioje ir pabaigoje turi sudaryti bent {length} simbolis | Įvestį be tarpų pradžioje ir pabaigoje turi sudaryti bent {length} simboliai | Įvestį be tarpų pradžioje ir pabaigoje turi sudaryti bent {length} simbolių
 Tag already exists: 'Žyma „{tagName}“ jau yra'
 Hashtag:
-  Hashtag: Saitažodis
   This hashtag does not currently have any videos: Šiuo metu vaizdo įrašų su šiuo saitažodžiu nėra
   Load Error: Nepavyko įkelti šios grotažymės vaizdo įrašų.
 Moments Ago: prieš kelias akimirkas
@@ -4062,6 +4050,7 @@ Channels:
   Unsubscribe Selected Prompt: Atšaukti {count} kanalo prenumeratą? | Atšaukti {count} kanalų prenumeratą? | Atšaukti {count} kanalų prenumeratą?
   Selected Channels Hidden: '{count} iš jų nerodomas pagal dabartinę paiešką, filtrą ar grupę. | {count} iš jų nerodomi pagal dabartinę paiešką, filtrą ar grupę. | {count} iš jų nerodoma pagal dabartinę paiešką, filtrą ar grupę.'
   Unsubscribed From Channels: Atšaukta {count} kanalo prenumerata | Atšaukta {count} kanalų prenumerata | Atšaukta {count} kanalų prenumerata
+  Subscribed To Channels: 'Užsiprenumeruotas {count} kanalas | Užsiprenumeruoti {count} kanalai | Užsiprenumeruota {count} kanalų'
   Sort By:
     Last Upload Newest: Paskutinis įkėlimas (naujausi)
     Last Upload Oldest: Paskutinis įkėlimas (seniausi)
@@ -4074,8 +4063,12 @@ Search Bar:
   Channel Link: "Kanalas: {title}"
   Open in New Tabs: Atidaryti naujose kortelėse
   Videos Added to Queue: '{count} vaizdo įrašas įtrauktas į eilę | {count} vaizdo įrašai įtraukti į eilę | {count} vaizdo įrašų įtraukta į eilę'
-  Videos Failed to Load: 'Nepavyko įkelti {count} vaizdo įrašo, jis praleistas | Nepavyko įkelti {count} vaizdo įrašų, jie praleisti | Nepavyko įkelti {count} vaizdo įrašų, jie praleisti'
-  Opened Videos in Background Tabs: '{count} vaizdo įrašas atidarytas fono kortelėje | {count} vaizdo įrašai atidaryti fono kortelėse | {count} vaizdo įrašų atidaryta fono kortelėse'
+  Links Failed to Load: 'Nepavyko įkelti {count} nuorodos, ji praleista | Nepavyko įkelti {count} nuorodų, jos praleistos | Nepavyko įkelti {count} nuorodų, jos praleistos'
+  Opened Links in Background Tabs: '{count} nuoroda atidaryta fone | {count} nuorodos atidarytos fono kortelėse | {count} nuorodų atidaryta fono kortelėse'
+  Open All in New Tabs: 'Atidaryti visas naujose kortelėse'
+  Save Playlists: 'Išsaugoti grojaraščius'
+  Loading Links: 'Įkeliamos nuorodos…'
+  Playlists Saved: 'Išsaugotas {count} grojaraštis | Išsaugoti {count} grojaraščiai | Išsaugota {count} grojaraščių'
   Search Platform: Ieškoti platformoje „{platform}“ / Eiti į URL
   Search All Platforms: Ieškoti visose platformose / Eiti į URL
 Theme Discovery:

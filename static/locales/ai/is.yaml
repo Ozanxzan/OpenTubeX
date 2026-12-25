@@ -73,6 +73,9 @@ See changes and update: Skoða breytingar og uppfæra
 Dismiss: Hunsa
 Update to {version}: Uppfæra í {version}
 Global:
+  Counts:
+    Playlist Count: '{count} spilunarlisti | {count} spilunarlistar'
+    Hashtag Count: '{count} myllumerki | {count} myllumerki'
   Ambient Mode: Umhverfislýsing
   Loading More: Hleður inn fleiru
   New: Nýtt
@@ -244,8 +247,6 @@ Subscriptions:
   Refreshing Subscription Live Streams: Endurnýja beinar útsendingar úr áskriftum
   Refreshing Subscription Posts: Endurnýja færslur úr áskriftum
   New Content: Nýtt efni
-  New Feed Refresh Warning Title: Endurnýja alla áskriftarstrauma?
-  New Feed Refresh Warning: Það getur tekið langan tíma að endurnýja allar efnisgerðir fyrir {count} áskrift. Viltu halda áfram? | Það getur tekið langan tíma að endurnýja allar efnisgerðir fyrir {count} áskriftir. Viltu halda áfram?
   New Since Last Refresh: Nýtt frá síðustu endurnýjun
   Mark As Seen: Merkja sem séð
   Mark All as Seen: Merkja allt sem séð
@@ -340,8 +341,6 @@ Subscriptions:
     Channel Already Followed: Þú fylgir þessari rás nú þegar.
     Channel Could Not Be Loaded: Ekki tókst að hlaða rásinni.
     No Platform Channels: Þú fylgir engum rásum á {platform} ennþá.
-    Unfollow Channel: Hætta að fylgja {channel}
-    Go To Channel: Fara á {channel}
     Follow: Fylgja
     Following: Fylgir
     Clips: Klippur
@@ -395,6 +394,8 @@ User Playlists:
   Remove Unavailable Videos Confirmation: "Fjarlægja ótiltæk myndbönd? Fundin: {count}. Ekki tókst að athuga: {uncertain}. Myndbönd sem ekki voru athuguð verða varðveitt."
   No Unavailable Videos Found With Unchecked Videos: "Engin ótiltæk myndbönd fundust. Ekki tókst að athuga: {uncertain}."
   Add Missing Videos: "Bæta við myndböndum sem vantar úr upprunalega spilunarlistanum"
+  Add New Source Videos: "Bæta sjálfkrafa við nýjum myndböndum úr upprunalega spilunarlistanum"
+  Add New Source Videos Tooltip: "Athugar upprunalega spilunarlistann á klukkutíma fresti á meðan forritið er opið og þegar þú opnar þennan spilunarlista. Fyrsta athugunin bætir við öllum myndböndum sem vantar. Myndbönd sem þú fjarlægir eftir það koma ekki aftur."
   Source Playlist: "Upprunalegur spilunarlisti"
   Save Playlist: "Vista spilunarlista"
   Remove Saved Playlist: "Fjarlægja vistaðan spilunarlista"
@@ -725,7 +726,6 @@ Settings:
       Closing Tabs: Loka mörgum flipum
       Loading Tabs: Hlaða inn mörgum flipum
       Unloading Tabs: Losa marga flipa úr minni
-      Refreshing All Feeds: Endurnýja margar áskriftir
       Quitting With Running Downloads: 'Hætta eða endurræsa á meðan niðurhöl eru í gangi'
     Remember Tab Navigation History: "Muna feril fram og til baka í flipum"
     New Tab Position:
@@ -857,6 +857,11 @@ Settings:
     Auto Load Comments:
       Label: Hlaða athugasemdum sjálfvirkt
       Tooltip: Hlaða athugasemdum þegar síðan opnast og hlaða fleirum þegar þú flettir.
+    Default Comment Order:
+      Default Comment Order: "Sjálfgefin röð athugasemda"
+      Description: "Hvernig athugasemdum er raðað þegar þú opnar myndband eða færslu. Rásin velur sjálfgefna röð myndbandsins."
+      Tooltip: "Yattee-þjónar og færslur sem hlaðið er í gegnum Invidious sýna alltaf efstu athugasemdirnar."
+      Video Default: "Sjálfgefin röð myndbandsins"
     Autoplay Comment Animations:
       Label: Spila GIF-myndir í athugasemdum sjálfkrafa
       Tooltip: Spila hreyfimyndir í athugasemdum og svörum án þess að færa bendilinn yfir þær. Minni hreyfing heldur þeim kyrrum.
@@ -1226,6 +1231,10 @@ Settings:
       On Window Hide: Þegar glugginn missir fókus eða skipt er frá honum
       Wayland Minimize Unsupported: Wayland tilkynnir forritum ekki þegar gluggi er lágmarkaður, svo þessi kveikja er ekki tiltæk. Notaðu "Þegar glugginn missir fókus eða skipt er frá honum" í staðinn. Sú stilling nær einnig yfir lágmörkun.
       On Tab Change Mini Player: Þegar skipt er um flipa birtist smáspilarinn í staðinn. Til að nota þetta skaltu slökkva á „Halda spilun áfram eftir að farið er úr myndskeiði“.
+    Picture in Picture Buttons:
+      Picture in Picture Buttons: "Hnappar í mynd-í-mynd"
+      Previous and Next: "Fyrra og næsta myndskeið"
+      Rewind and Fast Forward: "Spóla til baka og áfram"
     Keep Playing After Leaving Video: Halda spilun áfram eftir að farið er úr myndskeiði
     Keep Player Visible When Scrolling: Halda spilaranum sýnilegum þegar skrunað er
     Keep Player Visible When Scrolling Tooltip: Spilarinn er aðeins festur á meðan hann tekur að hámarki helming af hæð gluggans. Annars, t.d. í símum í láréttri stöðu eða í breiðum gluggum, birtist smáspilarinn í staðinn.
@@ -1305,7 +1314,6 @@ Settings:
       Audio: Hljóð
       Video: Myndskeið
       Seek Bar and Overlay: Leitarstika og yfirlag
-      Casting: Streymi
       Volume Boost Description: Hækkar hljóðið í lágværum myndskeiðum
       Mono Audio Description: Spilar báðar hljóðrásir í hvoru eyra
       Music Mode Description: Spilar á 1× og byrjar myndskeið frá upphafi
@@ -1461,10 +1469,7 @@ Settings:
     Detected FFmpeg and FFprobe Version Template: 'Útgáfa FFmpeg/FFprobe fannst: {version}'
     FFmpeg Managed Not Downloaded: FFmpeg hefur ekki verið hlaðið niður enn. Smelltu á hnappinn fyrir neðan til að hlaða því niður.
     System FFmpeg Missing Warning: FFmpeg fannst ekki í kerfinu. Það er nauðsynlegt til að sameina mynd og hljóð og til að umbreyta hljóði. Settu það upp, tilgreindu sérsniðna slóð fyrir neðan eða veldu "Umsjón OpenTubeX" sem uppruna.
-    Download FFmpeg: Hlaða niður FFmpeg
-    Update FFmpeg: Uppfæra FFmpeg
     Checking FFmpeg: Athuga FFmpeg…
-    Downloading FFmpeg: Hleð niður FFmpeg…
     Detected FFprobe Version Template: 'Útgáfa FFprobe fannst: {version}'
     FFprobe Managed Not Downloaded: FFprobe hefur ekki verið hlaðið niður enn. Smelltu á hnappinn fyrir neðan til að hlaða því niður með FFmpeg.
     System FFprobe Missing Warning: FFprobe fannst ekki í kerfinu. Það er nauðsynlegt til að skoða margmiðlunarefni í eftirvinnslu. Settu það upp við hlið FFmpeg eða veldu "Umsjón OpenTubeX" sem uppruna.
@@ -1528,14 +1533,15 @@ Settings:
     Clear Video Metadata Cache: Hreinsa skyndiminni myndbandalýsigagna
     Are you sure you want to clear the video metadata cache?: Viltu örugglega hreinsa vistuð heiti, smámyndir og lýsingar myndbanda úr skyndiminni?
     Failed to clear video metadata cache: Ekki tókst að hreinsa skyndiminni lýsigagna myndbanda
-    Video Metadata Cache Size: 'Skyndiminni lýsigagna myndbanda: {size}'
   Storage Settings:
     Storage: Geymsla
     Downloaded Media: Skráðir niðurhalaðir miðlar
     Storage Breakdown: Sundurliðun geymslu
     Shown Total: Sýnd heildarstærð
+    Everything Else: Allt annað
     Calculating: Reikna út…
     Not Available: Nákvæm stærð er ekki tiltæk
+    Included In Category: Innifalið í „{category}“
     At Least: Að minnsta kosti {size}
     Failed To Read Storage: Ekki tókst að lesa sumar geymslustærðir
     Downloaded Media Description: Myndbands-, hljóð- og skjátextaskrár sem niðurhalsferillinn skráir enn.
@@ -1552,12 +1558,10 @@ Settings:
     Delete Partial Files Confirmation: Eyða hlutaskrám niðurhala sem mistókust?
     Delete Partial Files Effect: Niðurhöl sem mistókust haldast á síðunni Niðurhal og byrja upp á nýtt við endurtekna tilraun. Niðurhöl í biðröð, í bið og í gangi halda skrám sínum.
     Replaceable Caches: "Tímabundin gögn"
-    Application Caches: Skyndiminni forritsins
     Browser Caches: Skyndiminni vafrans
     Browser Caches Hint: HTTP-, GPU-, kóða-, skyggingar-, þjónustuvinnu- og orðabókarskyndiminni Chromium.
+    Other Browser Caches Hint: GPU-, kóða-, skyggingar-, þjónustuvinnu- og orðabókarskyndiminni Chromium.
     Clear Android Cache Confirmation: Hreinsa skyndiminni Android-vafrans?
-    Stored App Data: Geymd forritsgögn
-    Included In App Data: Innifalið í forritsgögnunum hér að ofan
     Browser Runtime Data: Keyrslugögn vafrans
     Browser Runtime Data Hint: Setugeymsla og staðbundin geymsla Chromium, vefkökur, persónuverndar- og netkerfisstaða og hrunskrár.
     Download Tools: Niðurhalsverkfæri
@@ -1854,7 +1858,6 @@ Settings:
     No supported Takeout data: "Engin studd YouTube-gögn fundust í þessari ZIP-skrá."
     Unsupported ZIP compression: "Þessi ZIP-skrá notar þjöppunaraðferð sem OpenTubeX getur ekki lesið. Flyttu inn upprunalegu skrána eða pakkaðu henni aftur með venjulegri ZIP-þjöppun."
     Data And Storage: Gögn og geymsla
-    Profile Directory: Mappa notandasniðs
     Open Profile Directory: Opna möppu notandasniðs
     Settings Tooltip: Ekki er hægt að flytja út eða inn stillingar sem eru sértækar fyrir stýrikerfi eða notanda eða eru á tilraunastigi, svo sem milliþjón, ytri spilara og möppu skjámynda.
     Invalid JSON row, skipping item: Ógilt JSON í línu {row}, sleppi atriði
@@ -1862,7 +1865,6 @@ Settings:
     Import history formats: 'Studd snið: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), öryggisafrit LibreTube (.json), Invidious (.json), öryggisafrit NewPipe (.zip)'
     Import playlists formats: 'Studd snið: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv), Invidious (.json), öryggisafrit NewPipe (.zip), LibreTube (.json), Piped (.json)'
     Import search history formats: 'Studd snið: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), öryggisafrit NewPipe (.zip), öryggisafrit LibreTube (.json)'
-    Channel playback speeds: "Spilunarhraði rása"
     Import channel playback speeds: "Flytja inn spilunarhraða rása"
     Channel playback speeds file: "Skrá með spilunarhraða rása"
     Import channel playback speeds formats: "Studd snið: geymsla notandaskriftunnar {script} (.json)"
@@ -2240,6 +2242,8 @@ Settings:
       Default Playback Rate: "hraði, hraðar, hægar"
       Auto Picture in Picture:
         Auto Picture in Picture: "PiP, mynd í mynd, fljótandi gluggi, smáspilari"
+      Picture in Picture Buttons:
+        Picture in Picture Buttons: "PiP, mynd í mynd, fljótandi gluggi"
       Normalize Loudness: "hljóðstyrkur, hátt, lágt"
     Privacy Settings:
       Remember History: "áhorfsferill, rakning, persónuvernd"
@@ -2313,7 +2317,6 @@ About:
   Changelog: Breytingaskrá
   Commit: Git-vistun
   Matrix: Matrix
-  Email: Netfang
   Show tutorial: Sýna kynningu
 Profile:
   Keep Data Separate: "Halda gögnum aðskildum"
@@ -3153,6 +3156,7 @@ Tooltips:
     Pause on Stream Recovery: "Þegar myndstreymið bregst og spilarinn endurhleður það eða skiptir yfir í annað snið eða aðra vél er gert hlé á spilun og villan helst efst í spilaranum þar til þú lokar henni. Þegar slökkt er á þessu heldur spilun áfram og villan birtist stuttlega sem tilkynning."
     Pause When Muted: "Gerir hlé á myndskeiðinu þegar þú tekur hljóðið af eða lækkar hljóðstyrkinn í 0 og heldur áfram þegar þú hækkar hljóðstyrkinn aftur. Í Android og iOS gildir þetta líka um margmiðlunarhljóðstyrk tækisins."
     Continue Playback When Screen Is Locked: 'Heldur hljóði í spilun í bakgrunni og birtir miðlunarstýringar Android. Slökktu á þessu til að gera hlé þegar forritið er ekki lengur sýnilegt.'
+    Picture in Picture Buttons: "Hnapparnir við hliðina á Spila og Gera hlé. Ef þeir eru ekki í boði fyrir myndskeið birtast hinir í staðinn."
     Switch to Audio in Background: 'Spilar hljóðsnið á meðan forritið er í bakgrunni eða slökkt er á skjánum, sem sparar gögn og rafhlöðu. Mynd í mynd heldur myndskeiðinu. Myndskeiðið kemur aftur þegar þú opnar forritið á ný. Krefst þess að spilun haldi áfram þegar skjárinn er læstur.'
     Ignore Headphone Controls: 'Hunsar skipanir um spilun, hlé og að sleppa frá Bluetooth-tækjum, heyrnartólum með snúru og margmiðlunarlyklum á lyklaborðum, svo að óviljandi snerting á heyrnartólum trufli ekki spilun. Stýringar í forritinu og í margmiðlunartilkynningunni virka áfram.'
     Pause When Headphones Disconnect: 'Gerir hlé á spilun þegar Bluetooth-tækið eða snúrutengdu heyrnartólin sem spila hljóðið aftengjast, í stað þess að halda áfram í hátalaranum.'
@@ -3563,6 +3567,7 @@ Channels:
   Unsubscribe Selected Prompt: Hætta áskrift að {count} rás? | Hætta áskrift að {count} rásum?
   Selected Channels Hidden: '{count} þeirra er ekki sýnd með núverandi leit, síu eða hópi. | {count} þeirra eru ekki sýndar með núverandi leit, síu eða hópi.'
   Unsubscribed From Channels: Hætt í áskrift að {count} rás | Hætt í áskrift að {count} rásum
+  Subscribed To Channels: 'Gerðist áskrifandi að {count} rás | Gerðist áskrifandi að {count} rásum'
   Sort By:
     Last Upload Newest: Síðasta upphleðsla (nýjast)
     Last Upload Oldest: Síðasta upphleðsla (elst)
@@ -3683,8 +3688,12 @@ Search Bar:
   Channel Link: "Rás: {title}"
   Open in New Tabs: Opna í nýjum flipum
   Videos Added to Queue: '{count} myndskeiði bætt í biðröð | {count} myndskeiðum bætt í biðröð'
-  Videos Failed to Load: 'Ekki tókst að hlaða {count} myndskeiði og því var sleppt | Ekki tókst að hlaða {count} myndskeiðum og þeim var sleppt'
-  Opened Videos in Background Tabs: '{count} myndskeið opnað í bakgrunnsflipa | {count} myndskeið opnuð í bakgrunnsflipum'
+  Links Failed to Load: 'Ekki tókst að hlaða {count} tengli og því var honum sleppt | Ekki tókst að hlaða {count} tenglum og þeim var sleppt'
+  Opened Links in Background Tabs: '{count} tengill opnaður í bakgrunni | {count} tenglar opnaðir í bakgrunnsflipum'
+  Open All in New Tabs: 'Opna allt í nýjum flipum'
+  Save Playlists: 'Vista spilunarlista'
+  Loading Links: 'Hleð inn tenglum…'
+  Playlists Saved: '{count} spilunarlisti vistaður | {count} spilunarlistar vistaðir'
   Search Platform: Leita á {platform} / Fara á slóð
   Search All Platforms: Leita á öllum vettvöngum / Fara á slóð
 

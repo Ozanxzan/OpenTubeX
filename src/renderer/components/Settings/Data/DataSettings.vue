@@ -264,6 +264,7 @@ import {
 import { files as platformFiles } from '../../../platform/files'
 import { isPlaylistSortOrder, processToBeAddedPlaylistVideo } from '../../../helpers/playlists'
 import { normalizeRemoveWatchedVideosThreshold, stampPlaylistPreferenceEdits } from '../../../helpers/playlist-preferences-sync'
+import { mergeSourceRead } from '../../../helpers/playlist-source'
 import { normalizePlaylistThumbnail } from '../../../helpers/playlist-thumbnails'
 import {
   convertLibreTubeSubscriptions,
@@ -276,7 +277,7 @@ import { importResult } from '../../../helpers/import/records'
 import { parseTakeoutSearchHistory, parseTakeoutSubscriptions, parseTakeoutWatchHistory } from '../../../helpers/import/takeout'
 import { parseLineDelimitedJson } from '../../../helpers/line-delimited-json'
 import { buildOpml, getOpmlYouTubeChannelId, parseOpmlFeeds } from '../../../helpers/opml'
-import { addChannelsToNamedGroups, normalizeSubscriptionGroups } from '../../../helpers/subscription-groups'
+import { addChannelsToNamedGroups, formatExportedGroupNames, getGroupsByChannelId, normalizeSubscriptionGroups } from '../../../helpers/subscription-groups'
 import { checkYoutubeChannelId } from '../../../helpers/channels'
 import { supportsYtDlp } from '../../../helpers/ytDlpCapabilities'
 import { normalizeHttpUrl } from '../../../helpers/rssFeeds'
@@ -1191,6 +1192,8 @@ async function importFreeTubeSubscriptions(profileRecords) {
     'icon',
     'separate',
   ]
+  // A separate profile's saved playlists, which are not subscriptions
+  const ignoredKeys = ['playlistBookmarks']
   const knownKeys = [...requiredKeys, ...optionalKeys]
   // A separate profile imports every channel into itself.
   const importsIntoSeparateProfile = store.getters.getActiveDataScope !== null
@@ -1213,10 +1216,10 @@ async function importFreeTubeSubscriptions(profileRecords) {
 
     const profileObject = {}
     Object.keys(profileData).forEach((key) => {
-      if (!knownKeys.includes(key)) {
-        warn(`${t('Settings.Data Settings.Unknown data key')}: ${key}`)
-      } else {
+      if (knownKeys.includes(key)) {
         profileObject[key] = profileData[key]
+      } else if (!ignoredKeys.includes(key)) {
+        warn(`${t('Settings.Data Settings.Unknown data key')}: ${key}`)
       }
     })
 
@@ -1524,9 +1527,11 @@ async function exportYouTubeSubscriptions() {
 async function exportOpmlYouTubeSubscriptions() {
   const dateStr = getTodayDateStrLocalTimezone()
   const exportFileName = 'youtube-subscriptions-' + dateStr + '.opml'
+  const groupsByChannelId = getGroupsByChannelId(store.getters.getSubscriptionGroupList)
   const feeds = primaryProfile.value.subscriptions.map(channel => ({
     xmlUrl: `https://www.youtube.com/feeds/videos.xml?channel_id=${channel.id}`,
-    title: channel.name,
+    title: channel.name ?? '',
+    groups: groupsByChannelId.get(channel.id)?.map(group => group.name),
   }))
 
   await promptAndWriteToFile(
@@ -1543,13 +1548,22 @@ async function exportCsvYouTubeSubscriptions() {
   const dateStr = getTodayDateStrLocalTimezone()
   const exportFileName = 'youtube-subscriptions-' + dateStr + '.csv'
 
-  let exportText = 'Channel ID,Channel URL,Channel title\n'
+  // Without groups, the columns are the same as in YouTube's own export
+  const groupsByChannelId = getGroupsByChannelId(store.getters.getSubscriptionGroupList)
+  const hasGroups = primaryProfile.value.subscriptions.some(channel => groupsByChannelId.has(channel.id))
+  const quote = value => `"${value.replaceAll('"', '""')}"`
+
+  let exportText = `Channel ID,Channel URL,Channel title${hasGroups ? ',Channel groups' : ''}\n`
   primaryProfile.value.subscriptions.forEach((channel) => {
     const channelUrl = `https://www.youtube.com/channel/${channel.id}`
 
     // always have channel name quoted to simplify things
-    const channelName = `"${channel.name.replaceAll('"', '""')}"`
-    exportText += `${channel.id},${channelUrl},${channelName}\n`
+    exportText += `${channel.id},${channelUrl},${quote(channel.name ?? '')}`
+    if (hasGroups) {
+      const groups = groupsByChannelId.get(channel.id) ?? []
+      exportText += `,${quote(formatExportedGroupNames(groups.map(group => group.name)))}`
+    }
+    exportText += '\n'
   })
   exportText += '\n'
 
@@ -1668,8 +1682,8 @@ async function exportFreeTubeWatchHistory() {
 }
 
 async function exportYouTubeWatchHistory() {
-  // Takeout only lists YouTube videos
-  const historyData = historyCacheSorted.value.filter(entry => !isExternalMediaHistoryId(entry.videoId)).map((entry) => {
+  // Takeout only lists YouTube videos, with the time they were watched
+  const historyData = historyCacheSorted.value.filter(entry => !isExternalMediaHistoryId(entry.videoId) && Number.isFinite(entry.timeWatched)).map((entry) => {
     return {
       header: 'YouTube',
       title: `Watched ${entry.title}`,
@@ -1915,11 +1929,14 @@ async function importPlaylistDatabase(data, scope = getDataScope()) {
     'removeWatchedVideos',
     'removeWatchedVideosThreshold',
     'audioOnly',
+    'musicMode',
     'sortOrder',
     'sourcePlaylistId',
+    'addNewSourceVideos',
+    'sourceRead',
   ]
 
-  const BOOLEAN_PLAYLIST_KEYS = ['addVideosToTop', 'shuffleByDefault', 'removeWatchedVideos', 'audioOnly']
+  const BOOLEAN_PLAYLIST_KEYS = ['addVideosToTop', 'shuffleByDefault', 'removeWatchedVideos', 'audioOnly', 'musicMode', 'addNewSourceVideos']
 
   const ignoredKeys = [
     'title',
@@ -1930,7 +1947,10 @@ async function importPlaylistDatabase(data, scope = getDataScope()) {
     'preferencesUpdatedAt',
     'watchedThresholdUpdatedAt',
     'audioOnlyUpdatedAt',
+    'musicModeUpdatedAt',
     'removeOnWatched',
+    // Set to `null` once a playlist no longer syncs with YouTube
+    'youTube',
 
     'thumbnail',
     'channelName',
@@ -2014,6 +2034,8 @@ async function importPlaylistDatabase(data, scope = getDataScope()) {
         if (typeof playlistData.sourcePlaylistId === 'string' && playlistData.sourcePlaylistId !== '') {
           playlistObject.sourcePlaylistId = playlistData.sourcePlaylistId
         }
+      } else if (key === 'sourceRead') {
+        Object.assign(playlistObject, mergeSourceRead({}, playlistData))
       } else if (!ignoredKeys.includes(key)) {
         // Do nothing for keys to be ignored
         playlistObject[key] = BOOLEAN_PLAYLIST_KEYS.includes(key) ? playlistData[key] === true : playlistData[key]
@@ -2115,8 +2137,11 @@ async function importPlaylistDatabase(data, scope = getDataScope()) {
       ...(Object.hasOwn(playlistObject, 'removeWatchedVideos') ? { removeWatchedVideos: playlistObject.removeWatchedVideos } : {}),
       ...(Object.hasOwn(playlistObject, 'removeWatchedVideosThreshold') ? { removeWatchedVideosThreshold: playlistObject.removeWatchedVideosThreshold } : {}),
       ...(Object.hasOwn(playlistObject, 'audioOnly') ? { audioOnly: playlistObject.audioOnly } : {}),
+      ...(Object.hasOwn(playlistObject, 'musicMode') ? { musicMode: playlistObject.musicMode } : {}),
       ...(Object.hasOwn(playlistObject, 'sortOrder') ? { sortOrder: playlistObject.sortOrder } : {}),
       ...(Object.hasOwn(playlistObject, 'sourcePlaylistId') ? { sourcePlaylistId: playlistObject.sourcePlaylistId } : {}),
+      ...(Object.hasOwn(playlistObject, 'addNewSourceVideos') ? { addNewSourceVideos: playlistObject.addNewSourceVideos } : {}),
+      ...mergeSourceRead(existingPlaylist, playlistObject),
       videos: orderedVideos
     })
   })

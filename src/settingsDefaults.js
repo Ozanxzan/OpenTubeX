@@ -56,6 +56,8 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     // Combinable triggers for automatically entering Picture-in-Picture: 'tab', 'minimize', 'blur'
     autoPictureInPictureTriggers: [],
     mobileAutoPictureInPicture: true,
+    // The buttons beside play and pause in Android's Picture-in-Picture window: 'previousNext' or 'seek'
+    pictureInPictureButtons: 'previousNext',
     // Scrolling past the player pins it at the top when there is room and docks it into the mini player otherwise
     keepPlayerVisibleOnScroll: true,
     // The controls of the floating mini player and of the phone mini player bar
@@ -93,7 +95,6 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     confirmQuitWithRunningDownloads: true,
     confirmLoadMultipleTabs: true,
     confirmUnloadMultipleTabs: true,
-    confirmRefreshAllFeeds: true,
     autoUnloadTabs: true,
     autoUnloadMemoryThreshold: 50,
     autoUnloadTabPercentage: 50,
@@ -705,6 +706,8 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     subscribedChannelsCustomOrder: [],
     generalAutoLoadMorePaginatedItemsEnabled: true,
     autoLoadComments: true,
+    // 'video' (the order the video's channel chose), 'top' or 'newest'
+    defaultCommentOrder: 'video',
     // Plays animated comment images without hovering over them.
     autoplayCommentAnimations: false,
     // Watching comments for replies, with the bell on comments.

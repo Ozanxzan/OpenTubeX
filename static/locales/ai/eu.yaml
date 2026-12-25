@@ -73,6 +73,9 @@ See changes and update: Ikusi aldaketak eta eguneratu
 Dismiss: Baztertu
 Update to {version}: Eguneratu {version} bertsiora
 Global:
+  Counts:
+    Playlist Count: 'Erreprodukzio-zerrenda 1 | {count} erreprodukzio-zerrenda'
+    Hashtag Count: 'Traola 1 | {count} traola'
   Ambient Mode: Giro-modua
   Loading More: Gehiago kargatzen
   New: Berria
@@ -244,8 +247,6 @@ Subscriptions:
   Refreshing Subscription Live Streams: Harpidetzetako zuzeneko emankizunak freskatzen
   Refreshing Subscription Posts: Harpidetzetako argitalpenak freskatzen
   New Content: Eduki berria
-  New Feed Refresh Warning Title: Harpidetza-jario guztiak freskatu?
-  New Feed Refresh Warning: Harpidetza 1eko eduki mota guztiak freskatzeak luze jo dezake. Jarraitu nahi duzu? | {count} harpidetzatako eduki mota guztiak freskatzeak luze jo dezake. Jarraitu nahi duzu?
   New Since Last Refresh: Azken freskatzetik berria
   Mark As Seen: Markatu ikusita
   Mark All as Seen: Markatu guztiak ikusita
@@ -340,8 +341,6 @@ Subscriptions:
     Channel Already Followed: Dagoeneko jarraitzen diozu kanal honi.
     Channel Could Not Be Loaded: Ezin izan da kanala kargatu.
     No Platform Channels: Oraindik ez diozu {platform} plataformako kanalik jarraitzen.
-    Unfollow Channel: Utzi {channel} jarraitzeari
-    Go To Channel: Joan {channel} kanalera
     Follow: Jarraitu
     Following: Jarraitzen
     Clips: Klipak
@@ -395,6 +394,8 @@ User Playlists:
   Remove Unavailable Videos Confirmation: "Eskuragarri ez dauden bideoak kendu? Aurkitu: {count}. Ezin izan da egiaztatu: {uncertain}. Egiaztatu gabeko bideoak gordeko dira."
   No Unavailable Videos Found With Unchecked Videos: "Ez da eskuragarri ez dagoen bideorik aurkitu. Ezin izan da egiaztatu: {uncertain}."
   Add Missing Videos: "Gehitu falta diren bideoak jatorrizko erreprodukzio-zerrendatik"
+  Add New Source Videos: "Gehitu automatikoki jatorrizko erreprodukzio-zerrendako bideo berriak"
+  Add New Source Videos Tooltip: "Jatorrizko erreprodukzio-zerrenda orduro egiaztatzen du aplikazioa irekita dagoen bitartean, eta erreprodukzio-zerrenda hau irekitzen duzunean. Lehen egiaztapenak falta diren bideo guztiak gehitzen ditu. Ondoren kentzen dituzun bideoak ez dira berriro gehitzen."
   Source Playlist: "Jatorrizko erreprodukzio-zerrenda"
   Save Playlist: "Gorde erreprodukzio-zerrenda"
   Remove Saved Playlist: "Kendu gordetako erreprodukzio-zerrenda"
@@ -725,7 +726,6 @@ Settings:
       Closing Tabs: Hainbat fitxa ixtea
       Loading Tabs: Hainbat fitxa kargatzea
       Unloading Tabs: Hainbat fitxa memoriatik kentzea
-      Refreshing All Feeds: Harpidetza asko freskatzea
       Quitting With Running Downloads: 'Irtetea edo berrabiaraztea deskargak abian daudenean'
     Remember Tab Navigation History: "Gogoratu fitxen atzera eta aurrera historia"
     New Tab Position:
@@ -857,6 +857,11 @@ Settings:
     Auto Load Comments:
       Label: Kargatu iruzkinak automatikoki
       Tooltip: Kargatu iruzkinak orria irekitzean eta kargatu gehiago korritu ahala.
+    Default Comment Order:
+      Default Comment Order: "Iruzkinen ordena lehenetsia"
+      Description: "Nola ordenatzen diren iruzkinak bideo edo argitalpen bat irekitzean. Kanalak aukeratzen du bideoaren ordena lehenetsia."
+      Tooltip: "Yattee zerbitzariek eta Invidious bidez kargatutako argitalpenek beti erakusten dituzte iruzkin nagusiak."
+      Video Default: "Bideoaren ordena lehenetsia"
     Autoplay Comment Animations:
       Label: Erreproduzitu iruzkinetako GIFak automatikoki
       Tooltip: Erreproduzitu iruzkinetako eta erantzunetako irudi animatuak gainetik pasatu beharrik gabe. Mugimendu murriztuarekin geldi geratzen dira.
@@ -1224,6 +1229,10 @@ Settings:
       On Window Hide: Leihoak fokua galtzean edo beste leiho batera aldatzean
       Wayland Minimize Unsupported: Waylandek ez die aplikazioei jakinarazten leihoa minimizatzen denean; beraz, abiarazle hau ez dago erabilgarri. Erabili "Leihoak fokua galtzean edo beste leiho batera aldatzean" aukera, minimizatzea ere barne hartzen baitu.
       On Tab Change Mini Player: Fitxaz aldatzean minierreproduzigailua erakusten da horren ordez. Hau erabiltzeko, desaktibatu «Jarraitu erreproduzitzen bideo batetik irtetean».
+    Picture in Picture Buttons:
+      Picture in Picture Buttons: "Picture-in-Picture moduko botoiak"
+      Previous and Next: "Aurreko eta hurrengo bideoa"
+      Rewind and Fast Forward: "Atzeratu eta aurreratu"
     Keep Playing After Leaving Video: Jarraitu erreproduzitzen bideo batetik irtetean
     Keep Player Visible When Scrolling: Mantendu erreproduzigailua ikusgai korritzean
     Keep Player Visible When Scrolling Tooltip: Erreproduzigailua leihoaren altueraren erdia gehienez hartzen duen bitartean bakarrik ainguratzen da. Bestela, adibidez telefonoetan horizontalean edo leiho zabaletan, mini erreproduzigailua erakusten da horren ordez.
@@ -1303,7 +1312,6 @@ Settings:
       Audio: Audioa
       Video: Bideoa
       Seek Bar and Overlay: Bilaketa-barra eta gainjartzea
-      Casting: Igorpena
       Volume Boost Description: Bideo isilen bolumena igotzen du
       Mono Audio Description: Bi audio-kanalak belarri bakoitzean erreproduzitzen ditu
       Music Mode Description: 1×-en erreproduzitzen du eta bideoak hasieratik hasten ditu
@@ -1459,10 +1467,7 @@ Settings:
     Detected FFmpeg and FFprobe Version Template: 'Hautemandako FFmpeg/FFprobe bertsioa: {version}'
     FFmpeg Managed Not Downloaded: FFmpeg ez da deskargatu oraindik. Egin klik beheko botoian deskargatzeko.
     System FFmpeg Missing Warning: Ez da FFmpeg aurkitu sisteman. Beharrezkoa da bideoa eta audioa bateratzeko eta audioa bihurtzeko. Instalatu, ezarri bide-izen pertsonalizatu bat behean edo aldatu jatorria "OpenTubeX aplikazioak kudeatua" aukerara.
-    Download FFmpeg: Deskargatu FFmpeg
-    Update FFmpeg: Eguneratu FFmpeg
     Checking FFmpeg: FFmpeg egiaztatzen…
-    Downloading FFmpeg: FFmpeg deskargatzen…
     Detected FFprobe Version Template: 'Hautemandako FFprobe bertsioa: {version}'
     FFprobe Managed Not Downloaded: FFprobe ez da deskargatu oraindik. Egin klik beheko botoian FFmpeg-ekin batera deskargatzeko.
     System FFprobe Missing Warning: Ez da FFprobe aurkitu sisteman. Beharrezkoa da prozesatu ondoren multimedia aztertzeko. Instalatu FFmpeg-en ondoan edo aldatu jatorria "OpenTubeX aplikazioak kudeatua" aukerara.
@@ -1526,14 +1531,15 @@ Settings:
     Clear Video Metadata Cache: Garbitu bideoen metadatuen cachea
     Are you sure you want to clear the video metadata cache?: Ziur cachean gordetako bideoen izenburuak, koadro txikiak eta deskribapenak garbitu nahi dituzula?
     Failed to clear video metadata cache: Ezin izan da bideoen metadatuen cachea garbitu
-    Video Metadata Cache Size: 'Bideoen metadatuen cachea: {size}'
   Storage Settings:
     Storage: Biltegiratzea
     Downloaded Media: Erregistratutako deskargatutako multimedia
     Storage Breakdown: Biltegiratzearen banaketa
     Shown Total: Erakutsitakoa guztira
+    Everything Else: Gainerako guztia
     Calculating: Kalkulatzen…
     Not Available: Tamaina zehatza ez dago erabilgarri
+    Included In Category: "“{category}” atalean sartuta"
     At Least: Gutxienez {size}
     Failed To Read Storage: Ezin izan dira biltegiratze-tamaina batzuk irakurri
     Downloaded Media Description: Deskargen historian oraindik erregistratuta dauden bideo-, audio- eta azpititulu-fitxategiak.
@@ -1550,12 +1556,10 @@ Settings:
     Delete Partial Files Confirmation: Huts egindako deskargen fitxategi partzialak ezabatu?
     Delete Partial Files Effect: Huts egindako deskargak Deskargak orrian geratzen dira eta hasieratik hasten dira berriro saiatzean. Ilaran dauden, pausatutako eta martxan dauden deskargek fitxategiak mantentzen dituzte.
     Replaceable Caches: "Aldi baterako datuak"
-    Application Caches: Aplikazioaren cacheak
     Browser Caches: Arakatzailearen cacheak
     Browser Caches Hint: Chromium-en HTTP, GPU, kode, itzaldura, service worker eta hiztegi cacheak.
+    Other Browser Caches Hint: Chromium-en GPU, kode, itzaldura, service worker eta hiztegi cacheak.
     Clear Android Cache Confirmation: Android-en arakatzailearen cachea garbitu?
-    Stored App Data: Gordetako aplikazio-datuak
-    Included In App Data: Goian erakutsitako aplikazio-datuetan sartuta
     Browser Runtime Data: Arakatzailearen exekuzio-datuak
     Browser Runtime Data Hint: Chromium-en saio- eta biltegiratze lokala, cookieak, pribatutasun- eta sare-egoera eta hutsegite-fitxategiak.
     Download Tools: Deskarga-tresnak
@@ -1852,14 +1856,12 @@ Settings:
     No supported Takeout data: "Ez da aurkitu onartutako YouTube daturik ZIP honetan."
     Unsupported ZIP compression: "ZIP fitxategi honek OpenTubeX-ek irakurri ezin duen konpresio-metodo bat erabiltzen du. Inportatu jatorrizko fitxategia, edo paketatu berriro ZIP konpresio estandarrarekin."
     Data And Storage: Datuak eta biltegiratzea
-    Profile Directory: Profilaren direktorioa
     Open Profile Directory: Ireki profilaren direktorioa
     Invalid JSON row, skipping item: '{row}. errenkadako JSONa ez da baliozkoa; elementua saltatzen'
     Import subscriptions formats: 'Onartutako formatuak: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv, .json, .opml), NewPipe (.json), NewPipe babeskopia (.zip), LibreTube babeskopia edo FreeTube esportazioa (.json)'
     Import history formats: 'Onartutako formatuak: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), LibreTube babeskopia (.json), Invidious (.json), NewPipe babeskopia (.zip)'
     Import playlists formats: 'Onartutako formatuak: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv), Invidious (.json), NewPipe babeskopia (.zip), LibreTube (.json), Piped (.json)'
     Import search history formats: 'Onartutako formatuak: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), NewPipe babeskopia (.zip), LibreTube babeskopia (.json)'
-    Channel playback speeds: "Kanalen erreprodukzio-abiadurak"
     Import channel playback speeds: "Inportatu kanalen erreprodukzio-abiadurak"
     Channel playback speeds file: "Kanalen erreprodukzio-abiaduren fitxategia"
     Import channel playback speeds formats: "Onartutako formatuak: {script} erabiltzaile-scriptaren biltegia (.json)"
@@ -2234,6 +2236,8 @@ Settings:
       Default Playback Rate: "abiadura, azkarrago, motelago"
       Auto Picture in Picture:
         Auto Picture in Picture: "PiP, leiho flotagarria, irudia irudian, mini erreproduzitzailea"
+      Picture in Picture Buttons:
+        Picture in Picture Buttons: "PiP, leiho flotagarria, irudia irudian"
       Normalize Loudness: "bolumena, ozen, isil, soinua"
     Privacy Settings:
       Remember History: "ikusitakoen historia, jarraipena, pribatutasuna"
@@ -2307,7 +2311,6 @@ About:
   Changelog: Aldaketen erregistroa
   Commit: Commit-a
   Matrix: Matrix
-  Email: Helbide elektronikoa
   Show tutorial: Erakutsi tutoriala
 Profile:
   Keep Data Separate: "Mantendu datuak bereizita"
@@ -3147,6 +3150,7 @@ Tooltips:
     Pause on Stream Recovery: "Bideo-jarioak huts egiten duenean eta erreproduzigailuak berriro kargatzen duenean edo beste formatu edo motor batera aldatzen denean, erreprodukzioa pausatu egiten da eta errorea erreproduzigailuaren goialdean geratzen da baztertu arte. Desgaituta badago, erreprodukzioak jarraitzen du eta errorea jakinarazpen gisa agertzen da laburki."
     Pause When Muted: "Bideoa pausatzen du isilarazten duzunean edo bolumena 0ra jaisten duzunean, eta berriro abiarazten du bolumena berriro igotzen duzunean. Android-en eta iOS-en, gailuaren multimedia-bolumenari ere aplikatzen zaio."
     Continue Playback When Screen Is Locked: 'Audioa atzeko planoan erreproduzitzen mantentzen du eta Android multimedia-kontrolak eskaintzen ditu. Desaktibatu aplikazioa ikusgai ez dagoenean erreprodukzioa pausatzeko.'
+    Picture in Picture Buttons: "Erreproduzitu eta Pausatu ondoko botoiak. Bideo baterako erabilgarri ez badaude, besteak agertzen dira."
     Switch to Audio in Background: 'Audio-formatuak erreproduzitzen ditu aplikazioa atzeko planoan dagoen bitartean edo pantaila itzalita dagoenean, eta horrela datuak eta bateria aurrezten ditu. Irudia irudian moduak bideoa mantentzen du. Bideoa itzultzen da aplikazioa berriro irekitzean. Pantaila blokeatuta dagoenean erreprodukzioarekin jarraitzea eskatzen du.'
     Ignore Headphone Controls: 'Bluetooth gailuetatik, kabledun entzungailuetatik eta teklatuetako multimedia-tekletatik datozen erreprodukzio-, pausa- eta saltatze-aginduei ez die jaramonik egiten, entzungailuetan nahi gabe sakatzeak erreprodukzioa eten ez dezan. Aplikazioko eta multimedia-jakinarazpeneko kontrolek funtzionatzen jarraitzen dute.'
     Pause When Headphones Disconnect: 'Erreprodukzioa pausatzen du audioa erreproduzitzen ari den Bluetooth gailua edo kable bidezko entzungailuak deskonektatzean, bozgorailuan jarraitu beharrean.'
@@ -3557,6 +3561,7 @@ Channels:
   Unsubscribe Selected Prompt: Kanal baten harpidetza kendu? | {count} kanalen harpidetza kendu?
   Selected Channels Hidden: Horietako bat ez da ikusten uneko bilaketarekin, iragazkiarekin edo taldearekin. | Horietako {count} ez dira ikusten uneko bilaketarekin, iragazkiarekin edo taldearekin.
   Unsubscribed From Channels: Kanal baten harpidetza kendu da | {count} kanalen harpidetza kendu da
+  Subscribed To Channels: 'Kanal batera harpidetu zara | {count} kanaletara harpidetu zara'
   Sort By:
     Last Upload Newest: Azken igoera (berriena)
     Last Upload Oldest: Azken igoera (zaharrena)
@@ -3677,8 +3682,12 @@ Search Bar:
   Channel Link: "Kanala: {title}"
   Open in New Tabs: Ireki fitxa berrietan
   Videos Added to Queue: 'Bideo {count} ilarara gehitu da | {count} bideo ilarara gehitu dira'
-  Videos Failed to Load: 'Ezin izan da bideo {count} kargatu eta kanpoan utzi da | Ezin izan dira {count} bideo kargatu eta kanpoan utzi dira'
-  Opened Videos in Background Tabs: 'Bideo {count} atzeko planoko fitxa batean ireki da | {count} bideo atzeko planoko fitxetan ireki dira'
+  Links Failed to Load: 'Ezin izan da esteka {count} kargatu eta kanpoan utzi da | Ezin izan dira {count} esteka kargatu eta kanpoan utzi dira'
+  Opened Links in Background Tabs: 'Esteka {count} atzeko planoko fitxa batean ireki da | {count} esteka atzeko planoko fitxetan ireki dira'
+  Open All in New Tabs: 'Ireki guztiak fitxa berrietan'
+  Save Playlists: 'Gorde erreprodukzio-zerrendak'
+  Loading Links: 'Estekak kargatzen…'
+  Playlists Saved: 'Erreprodukzio-zerrenda {count} gorde da | {count} erreprodukzio-zerrenda gorde dira'
   Search Platform: Bilatu {platform} plataforman / Joan URLra
   Search All Platforms: Bilatu plataforma guztietan / Joan URLra
 

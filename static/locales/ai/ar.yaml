@@ -19,6 +19,9 @@ Resize Panel: تغيير حجم اللوحة
 Find in page: البحث في الصفحة
 Dismiss: 'تجاهل'
 Global:
+  Counts:
+    Playlist Count: '{count} قائمة تشغيل | قائمة تشغيل واحدة | قائمتا تشغيل ({count}) | {count} قوائم تشغيل | {count} قائمة تشغيل | {count} قائمة تشغيل'
+    Hashtag Count: '{count} هاشتاج | هاشتاج واحد | هاشتاجان ({count}) | {count} هاشتاجات | {count} هاشتاج | {count} هاشتاج'
   Ambient Mode: الوضع المحيط
   Loading More: جارٍ تحميل المزيد
   New: جديد
@@ -190,8 +193,6 @@ Subscriptions:
   Refreshing Subscription Live Streams: تحديث البث المباشر للاشتراك
   Refreshing Subscription Posts: تحديث مشاركات الاشتراك
   New Content: محتوى جديد
-  New Feed Refresh Warning Title: هل تريد تحديث كافة خلاصات الاشتراك؟
-  New Feed Refresh Warning: 'قد يستغرق تحديث جميع أنواع المحتوى لـ {count} اشتراك وقتًا طويلاً. هل تريد المتابعة؟ | قد يستغرق تحديث جميع أنواع المحتوى لاشتراك واحد وقتًا طويلاً. هل تريد المتابعة؟ | قد يستغرق تحديث جميع أنواع المحتوى لاشتراكين ({count}) وقتًا طويلاً. هل تريد المتابعة؟ | قد يستغرق تحديث جميع أنواع المحتوى لـ {count} اشتراكات وقتًا طويلاً. هل تريد المتابعة؟ | قد يستغرق تحديث جميع أنواع المحتوى لـ {count} اشتراكًا وقتًا طويلاً. هل تريد المتابعة؟ | قد يستغرق تحديث جميع أنواع المحتوى لـ {count} اشتراك وقتًا طويلاً. هل تريد المتابعة؟'
   New Since Last Refresh: جديد منذ آخر تحديث
   Mark As Seen: وضع علامة كما رأينا
   Mark All as Seen: وضع علامة على الكل كما رأينا
@@ -288,8 +289,6 @@ Subscriptions:
     Channel Already Followed: أنت تتابع هذه القناة بالفعل.
     Channel Could Not Be Loaded: تعذّر تحميل القناة.
     No Platform Channels: لا تتابع أي قنوات على {platform} بعد.
-    Unfollow Channel: إلغاء متابعة {channel}
-    Go To Channel: الانتقال إلى {channel}
     Follow: متابعة
     Following: تتم المتابعة
     Clips: مقاطع
@@ -344,6 +343,8 @@ User Playlists:
   Remove Unavailable Videos Confirmation: "هل تريد إزالة مقاطع الفيديو غير المتوفرة؟ تم العثور على: {count}. تعذر التحقق من: {uncertain}. سيتم الاحتفاظ بمقاطع الفيديو التي لم يتم التحقق منها."
   No Unavailable Videos Found With Unchecked Videos: "لم يتم العثور على مقاطع فيديو غير متوفرة. تعذر التحقق من: {uncertain}."
   Add Missing Videos: "إضافة الفيديوهات المفقودة من قائمة التشغيل المصدر"
+  Add New Source Videos: "إضافة الفيديوهات الجديدة من قائمة التشغيل المصدر تلقائيًا"
+  Add New Source Videos Tooltip: "يتحقق من قائمة التشغيل المصدر كل ساعة أثناء فتح التطبيق، وعند فتح قائمة التشغيل هذه. يضيف التحقق الأول كل الفيديوهات المفقودة. الفيديوهات التي تزيلها بعد ذلك تبقى مُزالة."
   Source Playlist: "قائمة التشغيل المصدر"
   Save Playlist: "حفظ قائمة التشغيل"
   Remove Saved Playlist: "إزالة قائمة التشغيل المحفوظة"
@@ -676,7 +677,6 @@ Settings:
       Closing Tabs: إغلاق علامات تبويب متعددة
       Loading Tabs: تحميل علامات تبويب متعددة
       Unloading Tabs: تفريغ علامات تبويب متعددة
-      Refreshing All Feeds: تحديث عدد كبير من الاشتراكات
       Quitting With Running Downloads: 'الإنهاء أو إعادة التشغيل أثناء وجود تنزيلات جارية'
     Remember Tab Navigation History: "تذكّر سجل الرجوع والتقدم في علامات التبويب"
     New Tab Position:
@@ -808,6 +808,11 @@ Settings:
     Auto Load Comments:
       Label: تحميل التعليقات تلقائيًا
       Tooltip: حمّل التعليقات عند فتح الصفحة وحمّل المزيد منها أثناء التمرير.
+    Default Comment Order:
+      Default Comment Order: "الترتيب الافتراضي للتعليقات"
+      Description: "كيفية ترتيب التعليقات عند فتح فيديو أو منشور. تختار القناة الترتيب الافتراضي للفيديو."
+      Tooltip: "خوادم Yattee والمنشورات المحمّلة عبر Invidious تعرض دائمًا أهم التعليقات."
+      Video Default: "الترتيب الافتراضي للفيديو"
     Autoplay Comment Animations:
       Label: تشغيل صور GIF في التعليقات تلقائيًا
       Tooltip: تشغيل الصور المتحركة في التعليقات والردود دون الحاجة إلى تمرير المؤشر فوقها. يُبقيها خيار «تقليل الحركة» ثابتة.
@@ -1181,6 +1186,10 @@ Settings:
       On Window Hide: عندما تفقد النافذة التركيز أو يتم تبديلها
       Wayland Minimize Unsupported: لا يُبلغ Wayland عن تصغير النافذة للتطبيقات، لذا فإن هذا المشغل غير متاح. استخدم "عندما تفقد النافذة التركيز أو يتم تبديلها" بدلاً من ذلك، والتي تغطي أيضًا عملية التصغير.
       On Tab Change Mini Player: يؤدي تبديل علامات التبويب إلى إظهار المشغل الصغير بدلاً من ذلك. لاستخدام هذا، أوقف «متابعة التشغيل بعد مغادرة فيديو».
+    Picture in Picture Buttons:
+      Picture in Picture Buttons: "أزرار صورة داخل صورة"
+      Previous and Next: "الفيديو السابق والتالي"
+      Rewind and Fast Forward: "ترجيع وتقديم سريع"
     Keep Playing After Leaving Video: متابعة التشغيل بعد مغادرة فيديو
     Keep Player Visible When Scrolling: إبقاء المشغّل ظاهرًا عند التمرير
     Keep Player Visible When Scrolling Tooltip: يُثبَّت المشغل فقط ما دام لا يشغل أكثر من نصف ارتفاع النافذة. وإلا، كما في الهواتف بالوضع الأفقي أو في النوافذ العريضة، يظهر المشغل المصغر بدلًا من ذلك.
@@ -1260,7 +1269,6 @@ Settings:
       Audio: الصوت
       Video: الفيديو
       Seek Bar and Overlay: شريط التقدم والتراكب
-      Casting: البث
       Volume Boost Description: يرفع صوت مقاطع الفيديو الهادئة
       Mono Audio Description: يشغّل قناتي الصوت في كل أذن
       Music Mode Description: يشغّل بسرعة 1× ويبدأ مقاطع الفيديو من البداية
@@ -1416,10 +1424,7 @@ Settings:
     Detected FFmpeg and FFprobe Version Template: 'تم اكتشاف إصدار FFmpeg/FFprobe: {version}'
     FFmpeg Managed Not Downloaded: لم يتم تنزيل FFmpeg بعد. انقر على الزر أدناه لتنزيله.
     System FFmpeg Missing Warning: لم يتم العثور على FFmpeg على نظامك. مطلوب لدمج الفيديو والصوت وتحويل الصوت. قم بتثبيته، أو قم بتعيين مسار مخصص أدناه، أو قم بتبديل المصدر إلى "Managed by OpenTubeX".
-    Download FFmpeg: تحميل برنامج FFmpeg
-    Update FFmpeg: تحديث إف إف إم بي إي جي
     Checking FFmpeg: جارٍ التحقق من FFmpeg...
-    Downloading FFmpeg: جارٍ تنزيل FFmpeg...
     Detected FFprobe Version Template: 'تم اكتشاف إصدار FFprobe: {version}'
     FFprobe Managed Not Downloaded: لم يتم تنزيل FFprobe بعد. انقر فوق الزر أدناه لتنزيله باستخدام FFmpeg.
     System FFprobe Missing Warning: لم يتم العثور على FFprobe على نظامك. وهو مطلوب لفحص الوسائط أثناء مرحلة ما بعد المعالجة. قم بتثبيته بجوار FFmpeg، أو قم بتبديل المصدر إلى "Managed by OpenTubeX".
@@ -1483,14 +1488,15 @@ Settings:
     Clear Video Metadata Cache: مسح ذاكرة التخزين المؤقت لبيانات تعريف الفيديو
     Are you sure you want to clear the video metadata cache?: هل أنت متأكد أنك تريد مسح عناوين الفيديو والصور المصغرة والأوصاف المخزنة مؤقتًا؟
     Failed to clear video metadata cache: فشل في مسح ذاكرة التخزين المؤقت للبيانات التعريفية للفيديو
-    Video Metadata Cache Size: 'ذاكرة التخزين المؤقت للبيانات الوصفية للفيديو: {size}'
   Storage Settings:
     Storage: تخزين
     Downloaded Media: تتبع الوسائط التي تم تنزيلها
     Storage Breakdown: تفاصيل استخدام التخزين
     Shown Total: الإجمالي المعروض
+    Everything Else: كل ما تبقى
     Calculating: جارٍ الحساب…
     Not Available: الحجم الدقيق غير متوفر
+    Included In Category: مضمن في «{category}»
     At Least: على الأقل {size}
     Failed To Read Storage: لا يمكن قراءة بعض أحجام التخزين
     Downloaded Media Description: لا تزال ملفات الفيديو والصوت والترجمة التي يتم تنزيلها يتم تتبعها.
@@ -1507,12 +1513,10 @@ Settings:
     Delete Partial Files Confirmation: هل تريد حذف الملفات الجزئية للتنزيلات الفاشلة؟
     Delete Partial Files Effect: تبقى التنزيلات الفاشلة في صفحة التنزيلات وتبدأ من جديد عند إعادة محاولتها. أما التنزيلات المنتظرة والمتوقفة مؤقتًا والجارية فتحتفظ بملفاتها.
     Replaceable Caches: "بيانات مؤقتة"
-    Application Caches: ذاكرات التخزين المؤقت للتطبيق
     Browser Caches: ذاكرات التخزين المؤقت للمتصفح
     Browser Caches Hint: ذاكرات التخزين المؤقت لـ HTTP وGPU والرمز والتظليل وعامل الخدمة والقاموس في Chromium.
+    Other Browser Caches Hint: ذاكرات التخزين المؤقت لـ GPU والرمز والتظليل وعامل الخدمة والقاموس في Chromium.
     Clear Android Cache Confirmation: هل تريد مسح ذاكرة التخزين المؤقت للمتصفح في Android؟
-    Stored App Data: بيانات التطبيق المخزنة
-    Included In App Data: مضمن في بيانات التطبيق المعروضة أعلاه
     Browser Runtime Data: بيانات وقت تشغيل المتصفح
     Browser Runtime Data Hint: جلسة Chromium والتخزين المحلي وملفات تعريف الارتباط والخصوصية وحالة الشبكة وملفات الأعطال.
     Download Tools: أدوات التنزيل
@@ -1812,7 +1816,6 @@ Settings:
     No supported Takeout data: "لم يتم العثور على بيانات YouTube مدعومة في هذا الملف المضغوط."
     Unsupported ZIP compression: "يستخدم ملف ZIP هذا طريقة ضغط لا يستطيع OpenTubeX قراءتها. استورد الملف الأصلي، أو أعد ضغطه باستخدام ضغط ZIP القياسي."
     Data And Storage: البيانات والتخزين
-    Profile Directory: دليل الملف الشخصي
     Open Profile Directory: افتح دليل الملف الشخصي
     Settings File: ملف الإعدادات
     Import Settings: إعدادات الاستيراد
@@ -1828,7 +1831,6 @@ Settings:
     Import history formats: 'التنسيقات المدعومة: OpenTubeX / FreeTube (.db)، وYouTube Takeout (.json)، والنسخ الاحتياطي LibreTube (.json)، وInvidious (.json)، والنسخ الاحتياطي NewPipe (.zip)'
     Import playlists formats: 'التنسيقات المدعومة: OpenTubeX / FreeTube (.db)، وYouTube Takeout (.csv)، وInvidious (.json)، والنسخ الاحتياطي NewPipe (.zip)، وLibreTube (.json)، وPiped (.json)'
     Import search history formats: 'التنسيقات المدعومة: OpenTubeX / FreeTube (.db)، YouTube Takeout (.json)، النسخ الاحتياطي NewPipe (.zip)، النسخ الاحتياطي LibreTube (.json)'
-    Channel playback speeds: "سرعات تشغيل القنوات"
     Import channel playback speeds: "استيراد سرعات تشغيل القنوات"
     Channel playback speeds file: "ملف سرعات تشغيل القنوات"
     Import channel playback speeds formats: "التنسيقات المدعومة: تخزين سكربت المستخدم {script} (.json)"
@@ -2212,6 +2214,8 @@ Settings:
       Default Playback Rate: "السرعة, أسرع, أبطأ"
       Auto Picture in Picture:
         Auto Picture in Picture: "PiP, صورة داخل صورة, نافذة عائمة, مشغل مصغر"
+      Picture in Picture Buttons:
+        Picture in Picture Buttons: "PiP, صورة داخل صورة, نافذة عائمة"
       Normalize Loudness: "مستوى الصوت, صوت عال, صوت منخفض"
     Privacy Settings:
       Remember History: "سجل المشاهدة, تتبع, الخصوصية"
@@ -2285,7 +2289,6 @@ About:
   Changelog: سجل التغييرات
   Commit: يقترف
   Matrix: Matrix
-  Email: بريد إلكتروني
   Show tutorial: عرض الدليل التعليمي
 Profile:
   Keep Data Separate: "إبقاء البيانات منفصلة"
@@ -2321,7 +2324,6 @@ Profile:
   Use Initial: استخدم الأولي
   The selected image could not be loaded: لا يمكن تحميل الصورة المحددة
   Theme Color: لون الموضوع
-  Go To Profile Manager: الانتقال إلى مدير الملفات الشخصية
   Keep Settings Separate: "إبقاء الإعدادات منفصلة"
   Keep Settings Separate Tooltip: "يمنح هذا الملف الشخصي إعداداته الخاصة، والتي تبدأ مطابقة لإعداداتك المشتركة. أثناء تفعيل هذا الملف الشخصي، تنطبق التغييرات في الإعدادات عليه فقط. تبقى إعدادات هذا الجهاز، مثل المزامنة والوكيل والنسخ الاحتياطية ومجلدات التنزيل، مشتركة."
   Own Settings: "إعدادات خاصة"
@@ -3142,6 +3144,7 @@ Tooltips:
     Pause on Stream Recovery: "عند فشل بث الفيديو وقيام المشغل بإعادة تحميله أو التبديل إلى صيغة أو محرك آخر، يتم إيقاف التشغيل مؤقتًا ويبقى الخطأ ظاهرًا أعلى المشغل حتى تتجاهله. عند التعطيل، يستمر التشغيل ويظهر الخطأ لفترة وجيزة كإشعار."
     Pause When Muted: "يوقف الفيديو مؤقتًا عند كتم صوته أو خفض مستوى الصوت إلى 0، ويستأنفه عند رفع مستوى الصوت مجددًا. على Android وiOS، ينطبق هذا أيضًا على مستوى صوت الوسائط في الجهاز."
     Continue Playback When Screen Is Locked: 'يبقي الصوت قيد التشغيل في الخلفية ويوفر عناصر تحكم وسائط Android. عطّل هذا الخيار لإيقاف التشغيل مؤقتًا عندما لا يعود التطبيق مرئيًا.'
+    Picture in Picture Buttons: "الأزرار بجانب التشغيل والإيقاف المؤقت. إذا لم تتوفر لمقطع فيديو، تظهر الأزرار الأخرى بدلاً منها."
     Switch to Audio in Background: 'يشغّل صيغ الصوت فقط عندما يعمل التطبيق في الخلفية أو تكون الشاشة مطفأة، مما يوفّر البيانات والبطارية. يحتفظ وضع الصورة داخل الصورة بالفيديو. يعود الفيديو عند فتح التطبيق مجددًا. يتطلب تفعيل متابعة التشغيل عند قفل الشاشة.'
     Ignore Headphone Controls: 'يتجاهل أوامر التشغيل والإيقاف المؤقت والتخطي الصادرة من أجهزة البلوتوث وسماعات الرأس السلكية ومفاتيح الوسائط في لوحات المفاتيح، حتى لا تقاطع النقرات غير المقصودة على سماعات الأذن التشغيل. تظل عناصر التحكم في التطبيق وفي إشعار الوسائط تعمل.'
     Pause When Headphones Disconnect: 'يوقف التشغيل مؤقتًا عند فصل جهاز Bluetooth أو سماعات الرأس السلكية التي يُشغَّل الصوت عبرها، بدلًا من متابعة التشغيل عبر مكبر الصوت.'
@@ -3556,6 +3559,7 @@ Channels:
   Unsubscribe Selected Prompt: إلغاء الاشتراك في {count} قناة؟ | إلغاء الاشتراك في قناة واحدة؟ | إلغاء الاشتراك في قناتين ({count})؟ | إلغاء الاشتراك في {count} قنوات؟ | إلغاء الاشتراك في {count} قناة؟ | إلغاء الاشتراك في {count} قناة؟
   Selected Channels Hidden: لا تظهر {count} قناة منها مع البحث أو التصفية أو المجموعة الحالية. | لا تظهر قناة واحدة منها مع البحث أو التصفية أو المجموعة الحالية. | لا تظهر قناتان ({count}) منها مع البحث أو التصفية أو المجموعة الحالية. | لا تظهر {count} قنوات منها مع البحث أو التصفية أو المجموعة الحالية. | لا تظهر {count} قناة منها مع البحث أو التصفية أو المجموعة الحالية. | لا تظهر {count} قناة منها مع البحث أو التصفية أو المجموعة الحالية.
   Unsubscribed From Channels: تم إلغاء الاشتراك في {count} قناة | تم إلغاء الاشتراك في قناة واحدة | تم إلغاء الاشتراك في قناتين ({count}) | تم إلغاء الاشتراك في {count} قنوات | تم إلغاء الاشتراك في {count} قناة | تم إلغاء الاشتراك في {count} قناة
+  Subscribed To Channels: 'تم الاشتراك في {count} قناة | تم الاشتراك في قناة واحدة | تم الاشتراك في قناتين ({count}) | تم الاشتراك في {count} قنوات | تم الاشتراك في {count} قناة | تم الاشتراك في {count} قناة'
   Sort By:
     Last Upload Newest: آخر رفع (الأحدث)
     Last Upload Oldest: آخر رفع (الأقدم)
@@ -3568,8 +3572,12 @@ Search Bar:
   Channel Link: "قناة: {title}"
   Open in New Tabs: فتح في علامات تبويب جديدة
   Videos Added to Queue: 'تمت إضافة {count} فيديو إلى قائمة الانتظار | تمت إضافة {count} فيديو إلى قائمة الانتظار | تمت إضافة {count} فيديو إلى قائمة الانتظار | تمت إضافة {count} فيديوهات إلى قائمة الانتظار | تمت إضافة {count} فيديو إلى قائمة الانتظار | تمت إضافة {count} فيديو إلى قائمة الانتظار'
-  Videos Failed to Load: 'تعذّر تحميل {count} فيديو وتم استبعادها | تعذّر تحميل {count} فيديو وتم استبعاده | تعذّر تحميل {count} فيديو وتم استبعادهما | تعذّر تحميل {count} فيديوهات وتم استبعادها | تعذّر تحميل {count} فيديو وتم استبعادها | تعذّر تحميل {count} فيديو وتم استبعادها'
-  Opened Videos in Background Tabs: 'تم فتح {count} فيديو في علامات تبويب في الخلفية | تم فتح {count} فيديو في علامة تبويب في الخلفية | تم فتح {count} فيديو في علامتي تبويب في الخلفية | تم فتح {count} فيديوهات في علامات تبويب في الخلفية | تم فتح {count} فيديو في علامات تبويب في الخلفية | تم فتح {count} فيديو في علامات تبويب في الخلفية'
+  Links Failed to Load: 'تعذّر تحميل {count} رابط وتم استبعادها | تعذّر تحميل {count} رابط وتم استبعاده | تعذّر تحميل رابطين ({count}) وتم استبعادهما | تعذّر تحميل {count} روابط وتم استبعادها | تعذّر تحميل {count} رابطًا وتم استبعادها | تعذّر تحميل {count} رابط وتم استبعادها'
+  Opened Links in Background Tabs: 'تم فتح {count} رابط في علامات تبويب في الخلفية | تم فتح {count} رابط في علامة تبويب في الخلفية | تم فتح رابطين ({count}) في علامتي تبويب في الخلفية | تم فتح {count} روابط في علامات تبويب في الخلفية | تم فتح {count} رابطًا في علامات تبويب في الخلفية | تم فتح {count} رابط في علامات تبويب في الخلفية'
+  Open All in New Tabs: 'فتح الكل في علامات تبويب جديدة'
+  Save Playlists: 'حفظ قوائم التشغيل'
+  Loading Links: 'جارٍ تحميل الروابط…'
+  Playlists Saved: 'تم حفظ {count} قائمة تشغيل | تم حفظ {count} قائمة تشغيل | تم حفظ قائمتي تشغيل ({count}) | تم حفظ {count} قوائم تشغيل | تم حفظ {count} قائمة تشغيل | تم حفظ {count} قائمة تشغيل'
   Search Platform: ابحث في {platform} / اذهب إلى رابط
   Search All Platforms: ابحث في كل المنصات / اذهب إلى رابط
 Theme Discovery:

@@ -41,6 +41,9 @@ See changes and update: Посмотреть изменения и обнови�
 Dismiss: Отклонить
 Update to {version}: Обновить до версии {version}
 Global:
+  Counts:
+    Playlist Count: '{count} плейлист | {count} плейлиста | {count} плейлистов'
+    Hashtag Count: '{count} хештег | {count} хештега | {count} хештегов'
   Loading More: Загрузка…
   Show Blocked Item: Показать заблокированный элемент
   Auto: Автоматически
@@ -201,8 +204,6 @@ Subscriptions:
   Refreshing Subscription Live Streams: Обновление трансляций из подписок
   Refreshing Subscription Posts: Обновление публикаций из подписок
   New Content: Новые материалы
-  New Feed Refresh Warning Title: Обновить все ленты подписок?
-  New Feed Refresh Warning: Обновление всех типов материалов для {count} подписки может занять много времени. Продолжить? | Обновление всех типов материалов для {count} подписок может занять много времени. Продолжить? | Обновление всех типов материалов для {count} подписок может занять много времени. Продолжить?
   New Since Last Refresh: Новое с последнего обновления
   Mark As Seen: Отметить как просмотренное
   Mark All as Seen: Отметить всё как просмотренное
@@ -297,8 +298,6 @@ Subscriptions:
     Channel Already Followed: Вы уже отслеживаете этот канал.
     Channel Could Not Be Loaded: Не удалось загрузить канал.
     No Platform Channels: Вы пока не отслеживаете ни одного канала на {platform}.
-    Unfollow Channel: Перестать отслеживать {channel}
-    Go To Channel: Перейти на канал {channel}
     Follow: Отслеживать
     Following: Отслеживается
     Clips: Клипы
@@ -356,6 +355,8 @@ User Playlists:
   Remove Unavailable Videos Confirmation: "Удалить недоступные видео? Найдено: {count}. Не удалось проверить: {uncertain}. Непроверенные видео будут сохранены."
   No Unavailable Videos Found With Unchecked Videos: "Недоступные видео не найдены. Не удалось проверить: {uncertain}."
   Add Missing Videos: "Добавить недостающие видео из исходного плейлиста"
+  Add New Source Videos: "Автоматически добавлять новые видео из исходного плейлиста"
+  Add New Source Videos Tooltip: "Проверяет исходный плейлист каждый час, пока приложение открыто, и когда вы открываете этот плейлист. Первая проверка добавляет все недостающие видео. Видео, которые вы удалите после этого, не вернутся."
   Source Playlist: "Исходный плейлист"
   Save Playlist: "Сохранить плейлист"
   Remove Saved Playlist: "Удалить сохранённый плейлист"
@@ -682,7 +683,6 @@ Settings:
       Closing Tabs: Закрытием нескольких вкладок
       Loading Tabs: Загрузкой нескольких вкладок
       Unloading Tabs: Выгрузкой нескольких вкладок
-      Refreshing All Feeds: Обновлением множества подписок
       Quitting With Running Downloads: 'Выход или перезапуск во время загрузок'
     Remember Tab Navigation History: "Запоминать историю переходов «Назад» и «Вперёд» во вкладках"
     New Tab Position:
@@ -814,6 +814,11 @@ Settings:
     Auto Load Comments:
       Label: Авто-загрузка комментариев
       Tooltip: Загружать комментарии при открытии страницы и подгружать новые при прокрутке.
+    Default Comment Order:
+      Default Comment Order: "Порядок комментариев по умолчанию"
+      Description: "Как сортируются комментарии при открытии видео или записи. Порядок по умолчанию для видео выбирает канал."
+      Tooltip: "Серверы Yattee и записи, загруженные через Invidious, всегда показывают лучшие комментарии."
+      Video Default: "По умолчанию для видео"
     Autoplay Comment Animations:
       Label: Автовоспроизведение GIF в комментариях
       Tooltip: Воспроизводить анимированные изображения в комментариях и ответах без наведения курсора. При уменьшении движения они остаются неподвижными.
@@ -1181,6 +1186,10 @@ Settings:
       On Window Hide: Когда окно теряет фокус или пользователь переключается с него
       Wayland Minimize Unsupported: Wayland не сообщает приложениям о сворачивании окна, поэтому этот триггер недоступен. Используйте вариант «Когда окно теряет фокус или пользователь переключается с него», который также срабатывает при сворачивании.
       On Tab Change Mini Player: При переключении вкладок вместо этого показывается мини-плеер. Чтобы использовать это, отключите «Продолжать воспроизведение после ухода с видео».
+    Picture in Picture Buttons:
+      Picture in Picture Buttons: "Кнопки режима «Картинка в картинке»"
+      Previous and Next: "Предыдущее и следующее видео"
+      Rewind and Fast Forward: "Перемотка назад и вперёд"
     Keep Playing After Leaving Video: Продолжать воспроизведение после ухода с видео
     Keep Player Visible When Scrolling: Оставлять плеер видимым при прокрутке
     Keep Player Visible When Scrolling Tooltip: Плеер закрепляется, только пока занимает не больше половины высоты окна. Иначе, например на телефонах в альбомной ориентации или в широких окнах, вместо этого показывается мини-плеер.
@@ -1260,7 +1269,6 @@ Settings:
       Audio: Аудио
       Video: Видео
       Seek Bar and Overlay: Полоса перемотки и наложение
-      Casting: Трансляция
       Volume Boost Description: Делает тихие видео громче
       Mono Audio Description: Воспроизводит оба канала в каждом ухе
       Music Mode Description: Воспроизводит на 1× и запускает видео с начала
@@ -1416,10 +1424,7 @@ Settings:
     Detected FFmpeg and FFprobe Version Template: 'Обнаружена версия FFmpeg/FFprobe: {version}'
     FFmpeg Managed Not Downloaded: FFmpeg ещё не загружен. Нажмите кнопку ниже, чтобы загрузить его.
     System FFmpeg Missing Warning: FFmpeg не найден в системе. Он необходим для объединения видео и звука, а также для преобразования звука. Установите его, укажите пользовательский путь ниже или выберите источник «Управляется OpenTubeX».
-    Download FFmpeg: Загрузить FFmpeg
-    Update FFmpeg: Обновить FFmpeg
     Checking FFmpeg: Проверка FFmpeg…
-    Downloading FFmpeg: Загрузка FFmpeg…
     Detected FFprobe Version Template: 'Обнаружена версия FFprobe: {version}'
     FFprobe Managed Not Downloaded: FFprobe ещё не загружен. Нажмите кнопку ниже, чтобы загрузить его вместе с FFmpeg.
     System FFprobe Missing Warning: FFprobe не найден в системе. Он необходим для проверки медиафайлов при постобработке. Установите его рядом с FFmpeg или выберите источник «Управляется OpenTubeX».
@@ -1483,14 +1488,15 @@ Settings:
     Clear Video Metadata Cache: Очистить кеш метаданных видео
     Are you sure you want to clear the video metadata cache?: Очистить кеш заголовков, миниатюр и описаний видео?
     Failed to clear video metadata cache: Не удалось очистить кеш метаданных видео
-    Video Metadata Cache Size: 'Кеш метаданных видео: {size}'
   Storage Settings:
     Storage: Хранилище
     Downloaded Media: Отслеживаемые загруженные медиафайлы
     Storage Breakdown: Распределение места в хранилище
     Shown Total: Всего показано
+    Everything Else: Всё остальное
     Calculating: Вычисление…
     Not Available: Точный размер недоступен
+    Included In Category: Включено в «{category}»
     At Least: Не менее {size}
     Failed To Read Storage: Не удалось определить размер некоторых данных в хранилище
     Downloaded Media Description: Файлы видео, аудио и субтитров, которые всё ещё отслеживаются в истории загрузок.
@@ -1507,12 +1513,10 @@ Settings:
     Delete Partial Files Confirmation: Удалить частичные файлы неудавшихся загрузок?
     Delete Partial Files Effect: Неудавшиеся загрузки остаются на странице «Загрузки» и начинаются заново при повторной попытке. Загрузки в очереди, приостановленные и выполняющиеся сохраняют свои файлы.
     Replaceable Caches: "Временные данные"
-    Application Caches: Кеши приложения
     Browser Caches: Кеш браузера
     Browser Caches Hint: Кеши HTTP, GPU, кода, шейдеров, сервис-воркеров и словарей Chromium.
+    Other Browser Caches Hint: Кеши GPU, кода, шейдеров, сервис-воркеров и словарей Chromium.
     Clear Android Cache Confirmation: Очистить кеш браузера Android?
-    Stored App Data: Данные приложения
-    Included In App Data: Включено в данные приложения, показанные выше
     Browser Runtime Data: Рабочие данные браузера
     Browser Runtime Data Hint: Сеансы и локальное хранилище Chromium, файлы cookie, данные о конфиденциальности и состоянии сети, а также файлы сбоев.
     Download Tools: Инструменты загрузки
@@ -1810,14 +1814,12 @@ Settings:
     No supported Takeout data: "В этом ZIP не найдены поддерживаемые данные YouTube."
     Unsupported ZIP compression: "Этот ZIP-файл использует метод сжатия, который OpenTubeX не может прочитать. Импортируйте исходный файл или перепакуйте его со стандартным сжатием ZIP."
     Data And Storage: Данные и хранилище
-    Profile Directory: Папка профиля
     Open Profile Directory: Открыть папку профиля
     Invalid JSON row, skipping item: Недопустимый JSON в строке {row}, элемент пропущен
     Import subscriptions formats: 'Поддерживаемые форматы: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv, .json, .opml), NewPipe (.json), резервная копия NewPipe (.zip), резервная копия LibreTube или экспорт FreeTube (.json)'
     Import history formats: 'Поддерживаемые форматы: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), резервная копия LibreTube (.json), Invidious (.json), резервная копия NewPipe (.zip)'
     Import playlists formats: 'Поддерживаемые форматы: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv), Invidious (.json), резервная копия NewPipe (.zip), LibreTube (.json), Piped (.json)'
     Import search history formats: 'Поддерживаемые форматы: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), резервная копия NewPipe (.zip), резервная копия LibreTube (.json)'
-    Channel playback speeds: "Скорости воспроизведения каналов"
     Import channel playback speeds: "Импортировать скорости воспроизведения каналов"
     Channel playback speeds file: "Файл скоростей воспроизведения каналов"
     Import channel playback speeds formats: "Поддерживаемые форматы: данные юзерскрипта {script} (.json)"
@@ -2194,6 +2196,8 @@ Settings:
       Default Playback Rate: "скорость, быстрее, медленнее, ускорение"
       Auto Picture in Picture:
         Auto Picture in Picture: "PiP, картинка в картинке, плавающее окно, мини-плеер"
+      Picture in Picture Buttons:
+        Picture in Picture Buttons: "PiP, картинка в картинке, плавающее окно"
       Normalize Loudness: "громкость, громко, тихо, выравнивание громкости"
     Privacy Settings:
       Remember History: "история просмотра, отслеживание, конфиденциальность"
@@ -2267,7 +2271,6 @@ About:
   Changelog: Список изменений
   Commit: Коммит
   Matrix: Matrix
-  Email: Электронная почта
   Show tutorial: Показать обучение
 Profile:
   Keep Data Separate: "Хранить данные отдельно"
@@ -3103,6 +3106,7 @@ Tooltips:
     Pause on Stream Recovery: "Когда видеопоток не работает и проигрыватель перезагружает его или переключается на другой формат или движок, воспроизведение приостанавливается, а ошибка остаётся вверху проигрывателя, пока вы её не скроете. Если выключено, воспроизведение продолжается, а ошибка кратко показывается в виде уведомления."
     Pause When Muted: "Приостанавливает видео, когда вы отключаете звук или уменьшаете громкость до 0, и возобновляет его, когда вы снова увеличиваете громкость. На Android и iOS это также относится к громкости мультимедиа устройства."
     Continue Playback When Screen Is Locked: 'Продолжает воспроизводить звук в фоновом режиме и предоставляет элементы управления мультимедиа Android. Отключите, чтобы приостанавливать воспроизведение, когда приложение больше не видно.'
+    Picture in Picture Buttons: "Кнопки рядом с воспроизведением и паузой. Если они недоступны для видео, вместо них появляются другие."
     Switch to Audio in Background: 'Воспроизводит аудиоформаты, пока приложение работает в фоне или экран выключен, что экономит трафик и заряд батареи. Режим «Картинка в картинке» сохраняет видео. Видео возвращается, когда вы снова открываете приложение. Требует продолжения воспроизведения при заблокированном экране.'
     Ignore Headphone Controls: 'Игнорирует команды воспроизведения, паузы и пропуска от Bluetooth-устройств, проводных наушников и мультимедийных клавиш на клавиатурах, чтобы случайные касания наушников не прерывали воспроизведение. Управление в приложении и в медиауведомлении продолжает работать.'
     Pause When Headphones Disconnect: 'Приостанавливает воспроизведение, когда Bluetooth-устройство или проводные наушники, через которые идёт звук, отключаются, вместо того чтобы продолжать через динамик.'
@@ -3512,6 +3516,7 @@ Channels:
   Unsubscribe Selected Prompt: Отписаться от {count} канала? | Отписаться от {count} каналов? | Отписаться от {count} каналов?
   Selected Channels Hidden: '{count} из них не отображается при текущем поиске, фильтре или группе. | {count} из них не отображаются при текущем поиске, фильтре или группе. | {count} из них не отображаются при текущем поиске, фильтре или группе.'
   Unsubscribed From Channels: Вы отписались от {count} канала | Вы отписались от {count} каналов | Вы отписались от {count} каналов
+  Subscribed To Channels: 'Вы подписались на {count} канал | Вы подписались на {count} канала | Вы подписались на {count} каналов'
   Sort By:
     Last Upload Newest: Последняя загрузка (сначала новые)
     Last Upload Oldest: Последняя загрузка (сначала старые)
@@ -3522,8 +3527,12 @@ Search Bar:
   Channel Link: "Канал: {title}"
   Open in New Tabs: Открыть в новых вкладках
   Videos Added to Queue: '{count} видео добавлено в очередь | {count} видео добавлены в очередь | {count} видео добавлено в очередь'
-  Videos Failed to Load: 'Не удалось загрузить {count} видео, оно пропущено | Не удалось загрузить {count} видео, они пропущены | Не удалось загрузить {count} видео, они пропущены'
-  Opened Videos in Background Tabs: '{count} видео открыто в фоновой вкладке | {count} видео открыты в фоновых вкладках | {count} видео открыто в фоновых вкладках'
+  Links Failed to Load: 'Не удалось загрузить {count} ссылку, она пропущена | Не удалось загрузить {count} ссылки, они пропущены | Не удалось загрузить {count} ссылок, они пропущены'
+  Opened Links in Background Tabs: '{count} ссылка открыта в фоне | {count} ссылки открыты в фоновых вкладках | {count} ссылок открыто в фоновых вкладках'
+  Open All in New Tabs: 'Открыть все в новых вкладках'
+  Save Playlists: 'Сохранить плейлисты'
+  Loading Links: 'Загрузка ссылок…'
+  Playlists Saved: 'Сохранён {count} плейлист | Сохранено {count} плейлиста | Сохранено {count} плейлистов'
   Search Platform: Поиск в {platform} / Перейти по адресу
   Search All Platforms: Поиск на всех платформах / Перейти по адресу
 Theme Discovery:

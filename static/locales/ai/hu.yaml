@@ -73,6 +73,9 @@ See changes and update: Változások megtekintése és frissítés
 Dismiss: Bezárás
 Update to {version}: Frissítés a(z) {version} verzióra
 Global:
+  Counts:
+    Playlist Count: '1 lejátszási lista | {count} lejátszási lista'
+    Hashtag Count: '1 címke | {count} címke'
   Ambient Mode: Hangulatvilágítás
   Loading More: Továbbiak betöltése
   New: Új
@@ -244,8 +247,6 @@ Subscriptions:
   Refreshing Subscription Live Streams: Feliratkozások élő közvetítéseinek frissítése
   Refreshing Subscription Posts: Feliratkozások bejegyzéseinek frissítése
   New Content: Új tartalom
-  New Feed Refresh Warning Title: Frissíti az összes feliratkozási hírfolyamot?
-  New Feed Refresh Warning: Az összes tartalomtípus frissítése 1 feliratkozásnál sokáig tarthat. Folytatja? | Az összes tartalomtípus frissítése {count} feliratkozásnál sokáig tarthat. Folytatja?
   New Since Last Refresh: Új az utolsó frissítés óta
   Mark As Seen: Megjelölés látottként
   Mark All as Seen: Összes megjelölése látottként
@@ -340,8 +341,6 @@ Subscriptions:
     Channel Already Followed: Már követi ezt a csatornát.
     Channel Could Not Be Loaded: A csatornát nem sikerült betölteni.
     No Platform Channels: Még nem követ egyetlen csatornát sem a {platform} platformon.
-    Unfollow Channel: '{channel} követésének megszüntetése'
-    Go To Channel: Ugrás a(z) {channel} csatornára
     Follow: Követés
     Following: Követve
     Clips: Klipek
@@ -395,6 +394,8 @@ User Playlists:
   Remove Unavailable Videos Confirmation: "Eltávolítja a nem elérhető videókat? Talált: {count}. Nem sikerült ellenőrizni: {uncertain}. A nem ellenőrzött videók megmaradnak."
   No Unavailable Videos Found With Unchecked Videos: "Nem található nem elérhető videó. Nem sikerült ellenőrizni: {uncertain}."
   Add Missing Videos: "Hiányzó videók hozzáadása a forráslejátszási listából"
+  Add New Source Videos: "Új videók automatikus hozzáadása a forráslejátszási listából"
+  Add New Source Videos Tooltip: "Óránként ellenőrzi a forráslejátszási listát, amíg az alkalmazás nyitva van, valamint amikor megnyitod ezt a lejátszási listát. Az első ellenőrzés minden hiányzó videót hozzáad. Az ezután eltávolított videók nem kerülnek vissza."
   Source Playlist: "Forráslejátszási lista"
   Save Playlist: "Lejátszási lista mentése"
   Remove Saved Playlist: "Mentett lejátszási lista eltávolítása"
@@ -725,7 +726,6 @@ Settings:
       Closing Tabs: Több lap bezárása
       Loading Tabs: Több lap betöltése
       Unloading Tabs: Több lap kiürítése
-      Refreshing All Feeds: Sok feliratkozás frissítése
       Quitting With Running Downloads: 'Kilépés vagy újraindítás folyamatban lévő letöltések közben'
     Remember Tab Navigation History: "A lapok előre-vissza előzményeinek megjegyzése"
     New Tab Position:
@@ -857,6 +857,11 @@ Settings:
     Auto Load Comments:
       Label: Hozzászólások automatikus betöltése
       Tooltip: A hozzászólások betöltése az oldal megnyitásakor, görgetéskor pedig további hozzászólások betöltése.
+    Default Comment Order:
+      Default Comment Order: "Hozzászólások alapértelmezett sorrendje"
+      Description: "A hozzászólások rendezése videó vagy bejegyzés megnyitásakor. A videó alapértelmezését a csatorna választja ki."
+      Tooltip: "A Yattee-kiszolgálók és az Invidiouson keresztül betöltött bejegyzések mindig a legnépszerűbb hozzászólásokat mutatják."
+      Video Default: "A videó alapértelmezése"
     Autoplay Comment Animations:
       Label: GIF-ek automatikus lejátszása a hozzászólásokban
       Tooltip: Az animált képek lejátszása a hozzászólásokban és válaszokban anélkül, hogy föléjük kellene vinni az egeret. Csökkentett mozgásnál mozdulatlanok maradnak.
@@ -1223,6 +1228,10 @@ Settings:
       On Window Hide: Amikor az ablak elveszti a fókuszt, vagy másik ablakra vált
       Wayland Minimize Unsupported: A Wayland nem jelzi az alkalmazásoknak az ablak kis méretűre állítását, ezért ez az eseményindító nem érhető el. Használja helyette az „Amikor az ablak elveszti a fókuszt, vagy másik ablakra vált” lehetőséget, amely a kis méretűre állítást is lefedi.
       On Tab Change Mini Player: Lapváltáskor helyette a minilejátszó jelenik meg. A használatához kapcsolja ki a(z) „Lejátszás folytatása a videó elhagyása után” beállítást.
+    Picture in Picture Buttons:
+      Picture in Picture Buttons: "A Kép a képben mód gombjai"
+      Previous and Next: "Előző és következő videó"
+      Rewind and Fast Forward: "Visszatekerés és előretekerés"
     Keep Playing After Leaving Video: Lejátszás folytatása a videó elhagyása után
     Keep Player Visible When Scrolling: Lejátszó láthatóan tartása görgetéskor
     Keep Player Visible When Scrolling Tooltip: A lejátszó csak akkor rögzül, ha legfeljebb az ablak magasságának felét foglalja el. Ellenkező esetben, például fekvő tájolású telefonokon vagy széles ablakokban, helyette a minilejátszó jelenik meg.
@@ -1302,7 +1311,6 @@ Settings:
       Audio: Hang
       Video: Videó
       Seek Bar and Overlay: Tekerősáv és átfedés
-      Casting: Átküldés
       Volume Boost Description: Hangosabbá teszi a halk videókat
       Mono Audio Description: Mindkét hangcsatornát mindkét fülben lejátssza
       Music Mode Description: 1×-es sebességgel játszik, és a videókat az elejéről indítja
@@ -1458,10 +1466,7 @@ Settings:
     Detected FFmpeg and FFprobe Version Template: 'Észlelt FFmpeg/FFprobe-verzió: {version}'
     FFmpeg Managed Not Downloaded: Az FFmpeg még nincs letöltve. A letöltéshez kattintson az alábbi gombra.
     System FFmpeg Missing Warning: Az FFmpeg nem található a rendszeren. A videó és a hang egyesítéséhez, valamint a hang átalakításához szükséges. Telepítse, adjon meg alább egy egyéni elérési utat, vagy váltson „Az OpenTubeX felügyeletével” forrásra.
-    Download FFmpeg: FFmpeg letöltése
-    Update FFmpeg: FFmpeg frissítése
     Checking FFmpeg: FFmpeg ellenőrzése…
-    Downloading FFmpeg: FFmpeg letöltése…
     Detected FFprobe Version Template: 'Észlelt FFprobe-verzió: {version}'
     FFprobe Managed Not Downloaded: Az FFprobe még nincs letöltve. Az FFmpeg programmal együtt az alábbi gombra kattintva töltheti le.
     System FFprobe Missing Warning: Az FFprobe nem található a rendszeren. Az utófeldolgozás során a média vizsgálatához szükséges. Telepítse az FFmpeg mellé, vagy váltson „Az OpenTubeX felügyeletével” forrásra.
@@ -1525,14 +1530,15 @@ Settings:
     Clear Video Metadata Cache: Videómetaadatok gyorsítótárának törlése
     Are you sure you want to clear the video metadata cache?: Biztosan törli a gyorsítótárazott videócímeket, bélyegképeket és leírásokat?
     Failed to clear video metadata cache: Nem sikerült törölni a videómetaadatok gyorsítótárát
-    Video Metadata Cache Size: 'Videómetaadatok gyorsítótára: {size}'
   Storage Settings:
     Storage: Tárhely
     Downloaded Media: Nyilvántartott letöltött média
     Storage Breakdown: Tárhely részletezése
     Shown Total: Megjelenített összeg
+    Everything Else: Minden más
     Calculating: Számítás…
     Not Available: A pontos méret nem érhető el
+    Included In Category: A(z) „{category}” része
     At Least: Legalább {size}
     Failed To Read Storage: Egyes tárhelyméretek nem olvashatók
     Downloaded Media Description: A letöltési előzményekben még nyilvántartott videó-, hang- és feliratfájlok.
@@ -1549,12 +1555,10 @@ Settings:
     Delete Partial Files Confirmation: Törli a sikertelen letöltések részleges fájljait?
     Delete Partial Files Effect: A sikertelen letöltések a Letöltések oldalon maradnak, és újrapróbálkozáskor elölről kezdődnek. A várakozó, szüneteltetett és futó letöltések megtartják a fájljaikat.
     Replaceable Caches: "Ideiglenes adatok"
-    Application Caches: Alkalmazás gyorsítótárai
     Browser Caches: Böngésző gyorsítótárai
     Browser Caches Hint: A Chromium HTTP-, GPU-, kód-, shader-, service worker- és szótár-gyorsítótárai.
+    Other Browser Caches Hint: A Chromium GPU-, kód-, shader-, service worker- és szótár-gyorsítótárai.
     Clear Android Cache Confirmation: Törli az Android böngésző-gyorsítótárát?
-    Stored App Data: Tárolt alkalmazásadatok
-    Included In App Data: A fent megjelenített alkalmazásadatok része
     Browser Runtime Data: Böngésző futásidejű adatai
     Browser Runtime Data Hint: A Chromium munkamenet- és helyi tárhelye, sütijei, adatvédelmi és hálózati állapota, valamint összeomlási fájljai.
     Download Tools: Letöltőeszközök
@@ -1851,14 +1855,12 @@ Settings:
     No supported Takeout data: "Ebben a ZIP-ben nem találhatók támogatott YouTube-adatok."
     Unsupported ZIP compression: "Ez a ZIP-fájl olyan tömörítési módszert használ, amelyet az OpenTubeX nem tud olvasni. Importálja az eredeti fájlt, vagy csomagolja újra szabványos ZIP-tömörítéssel."
     Data And Storage: Adatok és tárhely
-    Profile Directory: Profilmappa
     Open Profile Directory: Profilmappa megnyitása
     Invalid JSON row, skipping item: Érvénytelen JSON a(z) {row}. sorban, az elem kihagyva
     Import subscriptions formats: 'Támogatott formátumok: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv, .json, .opml), NewPipe (.json), NewPipe biztonsági másolat (.zip), LibreTube biztonsági másolat vagy FreeTube exportálás (.json)'
     Import history formats: 'Támogatott formátumok: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), LibreTube biztonsági másolat (.json), Invidious (.json), NewPipe biztonsági másolat (.zip)'
     Import playlists formats: 'Támogatott formátumok: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv), Invidious (.json), NewPipe biztonsági másolat (.zip), LibreTube (.json), Piped (.json)'
     Import search history formats: 'Támogatott formátumok: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), NewPipe biztonsági másolat (.zip), LibreTube biztonsági másolat (.json)'
-    Channel playback speeds: "Csatornák lejátszási sebességei"
     Import channel playback speeds: "Csatornák lejátszási sebességeinek importálása"
     Channel playback speeds file: "Csatornák lejátszási sebességeit tartalmazó fájl"
     Import channel playback speeds formats: "Támogatott formátumok: {script} felhasználói szkript tárolója (.json)"
@@ -2233,6 +2235,8 @@ Settings:
       Default Playback Rate: "sebesség, gyorsabb, lassabb"
       Auto Picture in Picture:
         Auto Picture in Picture: "PiP, kép a képben, lebegő ablak, minilejátszó"
+      Picture in Picture Buttons:
+        Picture in Picture Buttons: "PiP, kép a képben, lebegő ablak"
       Normalize Loudness: "hangerő, hangos, halk"
     Privacy Settings:
       Remember History: "megtekintési előzmények, követés, adatvédelem"
@@ -2306,7 +2310,6 @@ About:
   Changelog: Változáslista
   Commit: Commit
   Matrix: Matrix
-  Email: E-mail
   Show tutorial: Bemutató megjelenítése
 Profile:
   Keep Data Separate: "Az adatok különválasztása"
@@ -3137,6 +3140,7 @@ Tooltips:
     Pause on Stream Recovery: "Ha a videostream meghiúsul, és a lejátszó újratölti, vagy másik formátumra vagy motorra vált, a lejátszás szünetel, és a hiba a lejátszó tetején marad, amíg el nem veted. Kikapcsolva a lejátszás folytatódik, és a hiba röviden értesítésként jelenik meg."
     Pause When Muted: "Szünetelteti a videót, amikor elnémítod vagy 0-ra veszed a hangerőt, és folytatja, amikor újra felhangosítod. Androidon és iOS-en ez az eszköz médiahangerejére is vonatkozik."
     Continue Playback When Screen Is Locked: 'A háttérben folytatja a hang lejátszását, és Android-médiavezérlőket biztosít. Kapcsold ki, ha az alkalmazás elrejtésekor szüneteltetni szeretnéd a lejátszást.'
+    Picture in Picture Buttons: "A Lejátszás és a Szünet melletti gombok. Ha egy videónál nem érhetők el, helyettük a többi jelenik meg."
     Switch to Audio in Background: 'Hangformátumokat játszik le, amíg az alkalmazás a háttérben fut, vagy a képernyő ki van kapcsolva, így adatot és akkumulátort takarít meg. A kép a képben mód megtartja a videót. A videó visszatér, amikor újra megnyitod az alkalmazást. A lejátszás folytatása szükséges zárolt képernyőnél.'
     Ignore Headphone Controls: 'Figyelmen kívül hagyja a Bluetooth-eszközök, a vezetékes fejhallgatók és a billentyűzetek médiabillentyűinek lejátszás, szünet és ugrás parancsait, hogy a fülhallgató véletlen megérintése ne szakítsa meg a lejátszást. Az alkalmazás és a médiaértesítés vezérlői továbbra is működnek.'
     Pause When Headphones Disconnect: 'Szünetelteti a lejátszást, ha a hangot lejátszó Bluetooth-eszköz vagy vezetékes fejhallgató leválik, ahelyett hogy a hangszórón folytatná.'
@@ -3547,6 +3551,7 @@ Channels:
   Unsubscribe Selected Prompt: Leiratkozik 1 csatornáról? | Leiratkozik {count} csatornáról?
   Selected Channels Hidden: Közülük 1 nem látható a jelenlegi kereséssel, szűrővel vagy csoporttal. | Közülük {count} nem látható a jelenlegi kereséssel, szűrővel vagy csoporttal.
   Unsubscribed From Channels: Leiratkozott 1 csatornáról | Leiratkozott {count} csatornáról
+  Subscribed To Channels: 'Feliratkozott 1 csatornára | Feliratkozott {count} csatornára'
   Sort By:
     Last Upload Newest: Utolsó feltöltés (legújabb)
     Last Upload Oldest: Utolsó feltöltés (legrégebbi)
@@ -3667,8 +3672,12 @@ Search Bar:
   Channel Link: "Csatorna: {title}"
   Open in New Tabs: Megnyitás új lapokon
   Videos Added to Queue: '{count} videó hozzáadva a lejátszási sorhoz | {count} videó hozzáadva a lejátszási sorhoz'
-  Videos Failed to Load: '{count} videót nem sikerült betölteni, ezért kimaradt | {count} videót nem sikerült betölteni, ezért kimaradtak'
-  Opened Videos in Background Tabs: '{count} videó megnyitva háttérlapon | {count} videó megnyitva háttérlapokon'
+  Links Failed to Load: '{count} hivatkozást nem sikerült betölteni, ezért kimaradt | {count} hivatkozást nem sikerült betölteni, ezért kimaradtak'
+  Opened Links in Background Tabs: '{count} hivatkozás megnyitva háttérlapon | {count} hivatkozás megnyitva háttérlapokon'
+  Open All in New Tabs: 'Összes megnyitása új lapokon'
+  Save Playlists: 'Lejátszási listák mentése'
+  Loading Links: 'Hivatkozások betöltése…'
+  Playlists Saved: '{count} lejátszási lista mentve | {count} lejátszási lista mentve'
   Search Platform: "Keresés itt: {platform} / Ugrás webcímre"
   Search All Platforms: Keresés minden platformon / Ugrás webcímre
 

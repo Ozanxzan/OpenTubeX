@@ -73,6 +73,9 @@ See changes and update: Se endringene og oppdater
 Dismiss: Avvis
 Update to {version}: Oppdater til {version}
 Global:
+  Counts:
+    Playlist Count: '1 spilleliste | {count} spillelister'
+    Hashtag Count: '1 emneknagg | {count} emneknagger'
   Ambient Mode: Stemningsmodus
   Loading More: Laster inn mer
   New: Ny
@@ -244,8 +247,6 @@ Subscriptions:
   Refreshing Subscription Live Streams: Oppdaterer direktesendinger fra abonnementer
   Refreshing Subscription Posts: Oppdaterer innlegg fra abonnementer
   New Content: Nytt innhold
-  New Feed Refresh Warning Title: Oppdatere alle abonnementsstrømmer?
-  New Feed Refresh Warning: Det kan ta lang tid å oppdatere alle innholdstyper for 1 abonnement. Vil du fortsette? | Det kan ta lang tid å oppdatere alle innholdstyper for {count} abonnementer. Vil du fortsette?
   New Since Last Refresh: Nytt siden forrige oppdatering
   Mark As Seen: Merk som sett
   Mark All as Seen: Merk alle som sett
@@ -340,8 +341,6 @@ Subscriptions:
     Channel Already Followed: Du følger allerede denne kanalen.
     Channel Could Not Be Loaded: Kunne ikke laste inn kanalen.
     No Platform Channels: Du følger ingen kanaler på {platform} ennå.
-    Unfollow Channel: Slutt å følge {channel}
-    Go To Channel: Gå til {channel}
     Follow: Følg
     Following: Følger
     Clips: Klipp
@@ -395,6 +394,8 @@ User Playlists:
   Remove Unavailable Videos Confirmation: "Vil du fjerne utilgjengelige videoer? Funnet: {count}. Kunne ikke sjekke: {uncertain}. Ukontrollerte videoer blir beholdt."
   No Unavailable Videos Found With Unchecked Videos: "Fant ingen utilgjengelige videoer. Kunne ikke sjekke: {uncertain}."
   Add Missing Videos: "Legg til manglende videoer fra den opprinnelige spillelisten"
+  Add New Source Videos: "Legg automatisk til nye videoer fra den opprinnelige spillelisten"
+  Add New Source Videos Tooltip: "Sjekker den opprinnelige spillelisten hver time mens appen er åpen, og når du åpner denne spillelisten. Den første sjekken legger til alle manglende videoer. Videoer du fjerner etter det, forblir fjernet."
   Source Playlist: "Opprinnelig spilleliste"
   Save Playlist: "Lagre spilleliste"
   Remove Saved Playlist: "Fjern lagret spilleliste"
@@ -725,7 +726,6 @@ Settings:
       Closing Tabs: Flere faner lukkes
       Loading Tabs: Flere faner lastes inn
       Unloading Tabs: Flere faner frigjøres
-      Refreshing All Feeds: Mange abonnementer oppdateres
       Quitting With Running Downloads: 'Avslutning eller omstart mens nedlastinger pågår'
     Remember Tab Navigation History: "Husk frem- og tilbakehistorikken for faner"
     New Tab Position:
@@ -857,6 +857,11 @@ Settings:
     Auto Load Comments:
       Label: Last inn kommentarer automatisk
       Tooltip: Last inn kommentarer når siden åpnes, og last inn flere mens du blar.
+    Default Comment Order:
+      Default Comment Order: "Standardrekkefølge for kommentarer"
+      Description: "Hvordan kommentarer sorteres når du åpner en video eller et innlegg. Kanalen velger videoens standard."
+      Tooltip: "Yattee-tjenere og innlegg som lastes inn via Invidious, viser alltid toppkommentarene."
+      Video Default: "Videoens standard"
     Autoplay Comment Animations:
       Label: Spill av GIF-er i kommentarer automatisk
       Tooltip: Spill av animerte bilder i kommentarer og svar uten å holde pekeren over dem. Redusert bevegelse holder dem stille.
@@ -1224,6 +1229,10 @@ Settings:
       On Window Hide: Når vinduet mister fokus eller du bytter til et annet vindu
       Wayland Minimize Unsupported: Wayland varsler ikke programmer når vinduer minimeres, så denne utløseren er utilgjengelig. Bruk «Når vinduet mister fokus eller du bytter til et annet vindu» i stedet. Dette gjelder også ved minimering.
       On Tab Change Mini Player: Ved bytte av fane vises minispilleren i stedet. For å bruke dette, slå av «Fortsett avspilling etter at du forlater en video».
+    Picture in Picture Buttons:
+      Picture in Picture Buttons: "Knapper i bilde-i-bilde"
+      Previous and Next: "Forrige og neste video"
+      Rewind and Fast Forward: "Spol tilbake og fremover"
     Keep Playing After Leaving Video: Fortsett avspilling etter at du forlater en video
     Keep Player Visible When Scrolling: Hold avspilleren synlig når du ruller
     Keep Player Visible When Scrolling Tooltip: Avspilleren festes bare så lenge den tar opp høyst halvparten av vinduets høyde. Ellers, for eksempel på telefoner i liggende modus eller i brede vinduer, vises miniavspilleren i stedet.
@@ -1303,7 +1312,6 @@ Settings:
       Audio: Lyd
       Video: Video
       Seek Bar and Overlay: Tidslinje og overlegg
-      Casting: Casting
       Volume Boost Description: Gjør lavmælte videoer høyere
       Mono Audio Description: Spiller begge lydkanalene i hvert øre
       Music Mode Description: Spiller av i 1× og starter videoer fra begynnelsen
@@ -1459,10 +1467,7 @@ Settings:
     Detected FFmpeg and FFprobe Version Template: 'Oppdaget FFmpeg/FFprobe-versjon: {version}'
     FFmpeg Managed Not Downloaded: FFmpeg er ikke lastet ned ennå. Klikk på knappen nedenfor for å laste det ned.
     System FFmpeg Missing Warning: Fant ikke FFmpeg på systemet. Det kreves for å slå sammen video og lyd og for å konvertere lyd. Installer det, angi en egendefinert bane nedenfor eller bytt kilde til «Administrert av OpenTubeX».
-    Download FFmpeg: Last ned FFmpeg
-    Update FFmpeg: Oppdater FFmpeg
     Checking FFmpeg: Ser etter FFmpeg…
-    Downloading FFmpeg: Laster ned FFmpeg…
     Detected FFprobe Version Template: 'Oppdaget FFprobe-versjon: {version}'
     FFprobe Managed Not Downloaded: FFprobe er ikke lastet ned ennå. Klikk på knappen nedenfor for å laste det ned sammen med FFmpeg.
     System FFprobe Missing Warning: Fant ikke FFprobe på systemet. Det kreves for å undersøke medier under etterbehandling. Installer det ved siden av FFmpeg, eller bytt kilde til «Administrert av OpenTubeX».
@@ -1526,14 +1531,15 @@ Settings:
     Clear Video Metadata Cache: Tøm hurtiglageret for videometadata
     Are you sure you want to clear the video metadata cache?: Er du sikker på at du vil tømme hurtigbufferen med videotitler, miniatyrbilder og beskrivelser?
     Failed to clear video metadata cache: Klarte ikke å tømme hurtigbufferen for videometadata
-    Video Metadata Cache Size: 'Hurtigbuffer for videometadata: {size}'
   Storage Settings:
     Storage: Lagring
     Downloaded Media: Registrerte nedlastede medier
     Storage Breakdown: Lagringsoversikt
     Shown Total: Vist totalt
+    Everything Else: Alt annet
     Calculating: Beregner…
     Not Available: Nøyaktig størrelse er ikke tilgjengelig
+    Included In Category: Inkludert i «{category}»
     At Least: Minst {size}
     Failed To Read Storage: Enkelte lagringsstørrelser kunne ikke leses
     Downloaded Media Description: Video-, lyd- og undertekstfiler som fortsatt er registrert i nedlastingshistorikken.
@@ -1550,12 +1556,10 @@ Settings:
     Delete Partial Files Confirmation: Vil du slette delfilene til mislykkede nedlastinger?
     Delete Partial Files Effect: Mislykkede nedlastinger blir liggende på siden Nedlastinger og starter på nytt når de prøves igjen. Nedlastinger i kø, på pause og i gang beholder filene sine.
     Replaceable Caches: "Midlertidige data"
-    Application Caches: Hurtigbuffere for programmet
     Browser Caches: Hurtigbuffere for nettleseren
     Browser Caches Hint: Chromiums hurtigbuffere for HTTP, GPU, kode, shadere, service workers og ordlister.
+    Other Browser Caches Hint: Chromiums hurtigbuffere for GPU, kode, shadere, service workers og ordlister.
     Clear Android Cache Confirmation: Tømme Androids nettleserbuffer?
-    Stored App Data: Lagrede programdata
-    Included In App Data: Inkludert i appdataene ovenfor
     Browser Runtime Data: Kjøretidsdata for nettleseren
     Browser Runtime Data Hint: Chromiums øktlagring og lokale lagringsdata, informasjonskapsler, personvern- og nettverkstilstand samt krasjfiler.
     Download Tools: Nedlastingsverktøy
@@ -1852,14 +1856,12 @@ Settings:
     No supported Takeout data: "Ingen støttede YouTube-data ble funnet i denne ZIP-filen."
     Unsupported ZIP compression: "Denne ZIP-filen bruker en komprimeringsmetode som OpenTubeX ikke kan lese. Importer den opprinnelige filen, eller pakk den på nytt med standard ZIP-komprimering."
     Data And Storage: Data og lagring
-    Profile Directory: Profilmappe
     Open Profile Directory: Åpne profilmappen
     Invalid JSON row, skipping item: Ugyldig JSON på rad {row}. Hopper over elementet
     Import subscriptions formats: 'Støttede formater: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv, .json, .opml), NewPipe (.json), NewPipe-sikkerhetskopi (.zip), LibreTube-sikkerhetskopi eller FreeTube-eksport (.json)'
     Import history formats: 'Støttede formater: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), LibreTube-sikkerhetskopi (.json), Invidious (.json), NewPipe-sikkerhetskopi (.zip)'
     Import playlists formats: 'Støttede formater: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv), Invidious (.json), NewPipe-sikkerhetskopi (.zip), LibreTube (.json), Piped (.json)'
     Import search history formats: 'Støttede formater: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), NewPipe-sikkerhetskopi (.zip), LibreTube-sikkerhetskopi (.json)'
-    Channel playback speeds: "Avspillingshastigheter for kanaler"
     Import channel playback speeds: "Importer avspillingshastigheter for kanaler"
     Channel playback speeds file: "Fil med avspillingshastigheter for kanaler"
     Import channel playback speeds formats: "Støttede formater: lagrede data fra brukerskriptet {script} (.json)"
@@ -2234,6 +2236,8 @@ Settings:
       Default Playback Rate: "hastighet, fart, raskere, saktere"
       Auto Picture in Picture:
         Auto Picture in Picture: "PiP, bilde-i-bilde, flytende vindu, minispiller"
+      Picture in Picture Buttons:
+        Picture in Picture Buttons: "PiP, bilde-i-bilde, flytende vindu"
       Normalize Loudness: "volum, lydstyrke, høyt, lavt"
     Privacy Settings:
       Remember History: "visningshistorikk, sporing, personvern"
@@ -2307,7 +2311,6 @@ About:
   Changelog: Endringslogg
   Commit: Revisjon
   Matrix: Matrix
-  Email: E-post
   Show tutorial: Vis veiledning
 Profile:
   Keep Data Separate: "Hold data adskilt"
@@ -3142,6 +3145,7 @@ Tooltips:
     Pause on Stream Recovery: "Når videostrømmen feiler og spilleren laster den inn på nytt eller bytter til et annet format eller en annen motor, settes avspillingen på pause, og feilen vises øverst i spilleren til du lukker den. Når dette er slått av, fortsetter avspillingen, og feilen vises kort som et varsel."
     Pause When Muted: "Setter videoen på pause når du demper den eller skrur volumet ned til 0, og fortsetter den når du skrur volumet opp igjen. På Android og iOS gjelder dette også enhetens medievolum."
     Continue Playback When Screen Is Locked: 'Fortsetter lydavspillingen i bakgrunnen og viser Android-mediekontroller. Slå av dette for å sette på pause når appen ikke lenger er synlig.'
+    Picture in Picture Buttons: "Knappene ved siden av Spill av og Pause. Hvis de ikke er tilgjengelige for en video, vises de andre i stedet."
     Switch to Audio in Background: 'Spiller av lydformater mens appen kjører i bakgrunnen eller skjermen er av, noe som sparer data og batteri. Bilde-i-bilde beholder videoen. Videoen kommer tilbake når du åpner appen igjen. Krever at avspillingen fortsetter når skjermen er låst.'
     Ignore Headphone Controls: 'Ignorerer avspillings-, pause- og hoppekommandoer fra Bluetooth-enheter, kablede hodetelefoner og medietaster på tastaturer, slik at utilsiktede trykk på øreplugger ikke avbryter avspillingen. Kontrollene i appen og i medievarselet fungerer fortsatt.'
     Pause When Headphones Disconnect: 'Setter avspillingen på pause når Bluetooth-enheten eller de kablede hodetelefonene som spiller av lyden, kobles fra, i stedet for å fortsette i høyttaleren.'
@@ -3552,6 +3556,7 @@ Channels:
   Unsubscribe Selected Prompt: Oppheve abonnementet på 1 kanal? | Oppheve abonnementene på {count} kanaler?
   Selected Channels Hidden: 1 av dem vises ikke med gjeldende søk, filter eller gruppe. | {count} av dem vises ikke med gjeldende søk, filter eller gruppe.
   Unsubscribed From Channels: Abonnementet på 1 kanal er opphevet | Abonnementene på {count} kanaler er opphevet
+  Subscribed To Channels: 'Abonnerer på 1 kanal | Abonnerer på {count} kanaler'
   Sort By:
     Last Upload Newest: Siste opplasting (nyeste)
     Last Upload Oldest: Siste opplasting (eldste)
@@ -3562,8 +3567,12 @@ Search Bar:
   Channel Link: "Kanal: {title}"
   Open in New Tabs: Åpne i nye faner
   Videos Added to Queue: '{count} video lagt til i køen | {count} videoer lagt til i køen'
-  Videos Failed to Load: '{count} video kunne ikke lastes inn og ble utelatt | {count} videoer kunne ikke lastes inn og ble utelatt'
-  Opened Videos in Background Tabs: '{count} video åpnet i en bakgrunnsfane | {count} videoer åpnet i bakgrunnsfaner'
+  Links Failed to Load: '{count} lenke kunne ikke lastes inn og ble utelatt | {count} lenker kunne ikke lastes inn og ble utelatt'
+  Opened Links in Background Tabs: '{count} lenke åpnet i en bakgrunnsfane | {count} lenker åpnet i bakgrunnsfaner'
+  Open All in New Tabs: 'Åpne alle i nye faner'
+  Save Playlists: 'Lagre spillelister'
+  Loading Links: 'Laster inn lenker…'
+  Playlists Saved: '{count} spilleliste lagret | {count} spillelister lagret'
   Search Platform: Søk på {platform} / gå til nettadresse
   Search All Platforms: Søk på alle plattformer / gå til nettadresse
 Theme Discovery:

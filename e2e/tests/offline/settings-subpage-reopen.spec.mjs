@@ -32,55 +32,52 @@ for (const protectedSettings of [false, true]) {
       }
     })
 
-    for (const { label, tab, addLabel, pickerSelector } of [
-      protectedSettings
-        ? { label: 'Customize quick settings', tab: 'quick settings', addLabel: 'Add setting', pickerSelector: '.settingPickerPopover' }
-        : { label: 'Customize navigation', tab: 'navigation', addLabel: 'Add item', pickerSelector: '.itemPickerPopover' },
-    ]) {
-      test(`dismisses ${label} picker through Preferences`, async ({ app, page }) => {
-        await goTo(page, 'settings')
-        const passwordInput = page.locator('.settingsPassword').getByLabel('Password', { exact: true })
-        if (protectedSettings) {
-          await passwordInput.fill(password)
-          await passwordInput.press('Enter')
-        }
-        await openInterfaceCustomizer(page, tab)
-        const addButton = page.getByRole('button', { name: new RegExp(`^${addLabel}$`, 'i') })
-        const addButtonHandle = await addButton.elementHandle()
-        const picker = page.locator(pickerSelector)
-        await addButton.click()
-        await expect(picker).toBeVisible()
-        await toggleSettingsFromPreferences(app)
-        await expect(page.locator('.settingsWindow')).toBeHidden()
-        await toggleSettingsFromPreferences(app)
-        if (protectedSettings) {
-          await expect(passwordInput).toBeFocused()
-          await passwordInput.fill(password)
-          await passwordInput.press('Enter')
-        }
-        await expect(page.locator('.settingsBreadcrumb')).toContainText(label)
-        await expect(picker).toHaveCount(0)
-        await expect(addButton).toHaveAttribute('aria-expanded', 'false')
-        await addButton.click()
-        await expect(picker).toBeVisible()
-        await page.keyboard.press('Escape')
-        await expect(picker).toHaveCount(0)
-        await expect(addButton).toBeFocused()
+    const { label, tab, addLabel, pickerSelector } = protectedSettings
+      ? { label: 'Customize quick settings', tab: 'quick settings', addLabel: 'Add setting', pickerSelector: '.settingPickerPopover' }
+      : { label: 'Customize navigation', tab: 'navigation', addLabel: 'Add item', pickerSelector: '.itemPickerPopover' }
+    test(`dismisses ${label} picker through Preferences`, async ({ app, page }) => {
+      await goTo(page, 'settings')
+      const passwordInput = page.locator('.settingsPassword').getByLabel('Password', { exact: true })
+      if (protectedSettings) {
+        await passwordInput.fill(password)
+        await passwordInput.press('Enter')
+      }
+      await openInterfaceCustomizer(page, tab)
+      const addButton = page.getByRole('button', { name: new RegExp(`^${addLabel}$`, 'i') })
+      const addButtonHandle = await addButton.elementHandle()
+      const picker = page.locator(pickerSelector)
+      await addButton.click()
+      await expect(picker).toBeVisible()
+      await toggleSettingsFromPreferences(app)
+      await expect(page.locator('.settingsWindow')).toBeHidden()
+      await toggleSettingsFromPreferences(app)
+      if (protectedSettings) {
+        await expect(passwordInput).toBeFocused()
+        await passwordInput.fill(password)
+        await passwordInput.press('Enter')
+      }
+      await expect(page.locator('.settingsBreadcrumb')).toContainText(label)
+      await expect(picker).toHaveCount(0)
+      await expect(addButton).toHaveAttribute('aria-expanded', 'false')
+      await addButton.click()
+      await expect(picker).toBeVisible()
+      await page.keyboard.press('Escape')
+      await expect(picker).toHaveCount(0)
+      await expect(addButton).toBeFocused()
 
-        // A queued click on the retained control must not reopen a hidden picker.
-        await toggleSettingsFromPreferences(app)
-        await expect(page.locator('.settingsWindow')).toBeHidden()
-        await addButtonHandle.evaluate(button => button.click())
-        await toggleSettingsFromPreferences(app)
-        if (protectedSettings) {
-          await expect(passwordInput).toBeFocused()
-          await passwordInput.fill(password)
-          await passwordInput.press('Enter')
-        }
-        await expect(picker).toHaveCount(0)
-        await expect(addButton).toHaveAttribute('aria-expanded', 'false')
-      })
-    }
+      // A queued click on the retained control must not reopen a hidden picker.
+      await toggleSettingsFromPreferences(app)
+      await expect(page.locator('.settingsWindow')).toBeHidden()
+      await addButtonHandle.evaluate(button => button.click())
+      await toggleSettingsFromPreferences(app)
+      if (protectedSettings) {
+        await expect(passwordInput).toBeFocused()
+        await passwordInput.fill(password)
+        await passwordInput.press('Enter')
+      }
+      await expect(picker).toHaveCount(0)
+      await expect(addButton).toHaveAttribute('aria-expanded', 'false')
+    })
   })
 }
 
@@ -109,9 +106,12 @@ test.describe('protected settings subpage reopening', () => {
     await passwordInput.press('Enter')
     await expect(page.getByRole('alert')).toHaveText('Incorrect password')
     await passwordInput.fill(password)
-    await passwordInput.press('Enter')
+    // The highlight lasts about two seconds, so wait for it from before unlocking
+    await Promise.all([
+      expect(page.locator('.settingsSearchTarget')).toContainText('Thumbnail preference'),
+      passwordInput.press('Enter')
+    ])
     await expect(page.locator('.settingsPassword')).toHaveCount(0)
-    await expect(page.locator('.settingsSearchTarget')).toContainText('Thumbnail preference')
   })
 
   test('shows sync errors while the retained Sync section is locked', async ({ page }) => {

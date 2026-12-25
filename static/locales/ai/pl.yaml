@@ -5,6 +5,9 @@ Dismiss: Odrzuć
 Resize Panel: Zmień rozmiar panelu
 Tabs Unloaded To Free Memory: Aby zwolnić pamięć, uśpiono {count} ostatnio nieużywaną kartę | Aby zwolnić pamięć, uśpiono {count} ostatnio nieużywane karty | Aby zwolnić pamięć, uśpiono {count} ostatnio nieużywanych kart
 Global:
+  Counts:
+    Playlist Count: '1 playlista | {count} playlisty | {count} playlist'
+    Hashtag Count: '1 hasztag | {count} hasztagi | {count} hasztagów'
   Loading More: Wczytywanie kolejnych elementów
   Show Blocked Item: Pokaż zablokowany element
   Auto: Automatycznie
@@ -181,8 +184,6 @@ Subscriptions:
     Channel Already Followed: Już obserwujesz ten kanał.
     Channel Could Not Be Loaded: Nie udało się wczytać kanału.
     No Platform Channels: Nie obserwujesz jeszcze żadnych kanałów na platformie {platform}.
-    Unfollow Channel: Przestań obserwować {channel}
-    Go To Channel: Przejdź do kanału {channel}
     Follow: Obserwuj
     Following: Obserwujesz
     Clips: Klipy
@@ -237,6 +238,8 @@ User Playlists:
   Remove Unavailable Videos Confirmation: "Usunąć niedostępne filmy? Znaleziono: {count}. Nie można sprawdzić: {uncertain}. Niesprawdzone filmy zostaną zachowane."
   No Unavailable Videos Found With Unchecked Videos: "Nie znaleziono niedostępnych filmów. Nie można sprawdzić: {uncertain}."
   Add Missing Videos: "Dodaj brakujące filmy ze źródłowej playlisty"
+  Add New Source Videos: "Automatycznie dodawaj nowe filmy ze źródłowej playlisty"
+  Add New Source Videos Tooltip: "Sprawdza źródłową playlistę co godzinę, gdy aplikacja jest otwarta, oraz po otwarciu tej playlisty. Pierwsze sprawdzenie dodaje wszystkie brakujące filmy. Filmy usunięte później nie zostaną dodane ponownie."
   Source Playlist: "Źródłowa playlista"
   Save Playlist: "Zapisz playlistę"
   Remove Saved Playlist: "Usuń zapisaną playlistę"
@@ -427,7 +430,6 @@ Settings:
     Watched Comments: "Obserwowane komentarze"
     Reply Notifications: "Włącz powiadomienia o odpowiedziach"
     Confirmation Options:
-      Refreshing All Feeds: Odświeżaniem wielu subskrypcji
       Quitting With Running Downloads: 'Zamykanie lub ponowne uruchamianie podczas trwających pobierań'
     Built-in Streams:
       Built-in Streams: "Wbudowane strumienie"
@@ -585,6 +587,11 @@ Settings:
     Auto Load Comments:
       Label: Automatyczne wczytywanie komentarzy
       Tooltip: Wczytuj komentarze po otwarciu strony i kolejne podczas przewijania.
+    Default Comment Order:
+      Default Comment Order: "Domyślna kolejność komentarzy"
+      Description: "Sposób sortowania komentarzy po otwarciu filmu lub posta. Domyślną kolejność dla filmu wybiera kanał."
+      Tooltip: "Serwery Yattee i posty wczytywane przez Invidious zawsze pokazują najlepsze komentarze."
+      Video Default: "Domyślna dla filmu"
     Autoplay Comment Animations:
       Label: Automatycznie odtwarzaj GIF-y w komentarzach
       Tooltip: Odtwarzaj animowane obrazy w komentarzach i odpowiedziach bez najeżdżania na nie kursorem. Opcja „Ogranicz animacje” zatrzymuje je w miejscu.
@@ -765,6 +772,10 @@ Settings:
       Off: Wyłączone
     Auto Picture in Picture:
       On Tab Change Mini Player: Przełączanie kart wyświetla zamiast tego mini odtwarzacz. Aby z tego korzystać, wyłącz „Kontynuuj odtwarzanie po opuszczeniu filmu”.
+    Picture in Picture Buttons:
+      Picture in Picture Buttons: "Przyciski trybu „obraz w obrazie”"
+      Previous and Next: "Poprzedni i następny film"
+      Rewind and Fast Forward: "Przewiń do tyłu i do przodu"
     Rewind on Resume: "Przewiń wstecz przy wznowieniu"
     Minimum Pause Before Rewinding: "Minimalna pauza przed przewinięciem"
     Mono Audio: 'Dźwięk mono'
@@ -890,7 +901,6 @@ Settings:
       Audio: Dźwięk
       Video: Wideo
       Seek Bar and Overlay: Pasek przewijania i nakładka
-      Casting: Przesyłanie
       Volume Boost Description: Zwiększa głośność cichych filmów
       Mono Audio Description: Odtwarza oba kanały dźwięku w każdym uchu
       Music Mode Description: Odtwarza z prędkością 1× i zaczyna filmy od początku
@@ -1028,14 +1038,15 @@ Settings:
     Clear Video Metadata Cache: Wyczyść pamięć podręczną metadanych filmów
     Are you sure you want to clear the video metadata cache?: Czy na pewno wyczyścić zapisane tytuły, miniatury i opisy filmów?
     Failed to clear video metadata cache: Nie udało się wyczyścić pamięci podręcznej metadanych filmów
-    Video Metadata Cache Size: 'Pamięć podręczna metadanych filmów: {size}'
   Storage Settings:
     Storage: Pamięć
     Downloaded Media: Śledzone pobrane multimedia
     Storage Breakdown: Podział zajętego miejsca
     Shown Total: Wyświetlana suma
+    Everything Else: Wszystko inne
     Calculating: Obliczanie…
     Not Available: Dokładny rozmiar jest niedostępny
+    Included In Category: Uwzględniono w kategorii „{category}”
     At Least: Co najmniej {size}
     Failed To Read Storage: Nie udało się odczytać rozmiaru części danych
     Downloaded Media Description: Pliki filmów, dźwięku i napisów nadal uwzględnione w historii pobierania.
@@ -1052,12 +1063,10 @@ Settings:
     Delete Partial Files Confirmation: Usunąć pliki częściowe nieudanych pobrań?
     Delete Partial Files Effect: Nieudane pobrania pozostają na stronie „Pobrane” i zaczynają się od nowa po ponownej próbie. Pobrania oczekujące, wstrzymane i trwające zachowują swoje pliki.
     Replaceable Caches: "Dane tymczasowe"
-    Application Caches: Pamięci podręczne aplikacji
     Browser Caches: Pamięci podręczne przeglądarki
     Browser Caches Hint: Pamięci podręczne HTTP, GPU, kodu, modułów cieniujących, skryptów service worker i słowników Chromium.
+    Other Browser Caches Hint: Pamięci podręczne GPU, kodu, modułów cieniujących, skryptów service worker i słowników Chromium.
     Clear Android Cache Confirmation: Wyczyścić pamięć podręczną przeglądarki Androida?
-    Stored App Data: Zapisane dane aplikacji
-    Included In App Data: Uwzględniono w danych aplikacji pokazanych powyżej
     Browser Runtime Data: Dane środowiska przeglądarki
     Browser Runtime Data Hint: Dane sesji i pamięci lokalnej Chromium, ciasteczka, stan prywatności i sieci oraz pliki awarii.
     Download Tools: Narzędzia do pobierania
@@ -1304,7 +1313,6 @@ Settings:
     Not a NewPipe backup: "Ten plik ZIP nie jest kopią zapasową NewPipe."
     Settings could not be imported: "Nie udało się zaimportować ustawień"
     Some settings could not be imported: "Nie udało się zaimportować wszystkich ustawień (niepowodzenia: {failed} z {total})"
-    Channel playback speeds: "Prędkości odtwarzania kanałów"
     Import channel playback speeds: "Zaimportuj prędkości odtwarzania kanałów"
     Channel playback speeds file: "Plik prędkości odtwarzania kanałów"
     Import channel playback speeds formats: "Obsługiwane formaty: dane skryptu użytkownika {script} (.json)"
@@ -1352,7 +1360,6 @@ Settings:
     No supported Takeout data: "W tym ZIP nie znaleziono obsługiwanych danych YouTube."
     Unsupported ZIP compression: "Ten plik ZIP używa metody kompresji, której OpenTubeX nie potrafi odczytać. Zaimportuj oryginalny plik lub spakuj go ponownie ze standardową kompresją ZIP."
     Data And Storage: Dane i pamięć
-    Profile Directory: Katalog profilu
     Open Profile Directory: Otwórz katalog profilu
     Invalid JSON row, skipping item: Nieprawidłowy JSON w wierszu {row}. Element zostanie pominięty
     Playlists have been successfully imported: "Pomyślnie zaimportowano 1/{total} playlistę | Pomyślnie zaimportowano {count}/{total} playlisty | Pomyślnie zaimportowano {count}/{total} playlist"
@@ -1665,6 +1672,8 @@ Settings:
       Default Playback Rate: "prędkość, szybkość, szybciej, wolniej"
       Auto Picture in Picture:
         Auto Picture in Picture: "PiP, obraz w obrazie, pływające okno, miniodtwarzacz"
+      Picture in Picture Buttons:
+        Picture in Picture Buttons: "PiP, obraz w obrazie, pływające okno"
       Normalize Loudness: "głośność, głośno, cicho, wyrównanie głośności"
     Privacy Settings:
       Remember History: "historia oglądania, śledzenie, prywatność"
@@ -2335,6 +2344,7 @@ Tooltips:
     Pause on Stream Recovery: "Gdy strumień wideo zawiedzie, a odtwarzacz załaduje go ponownie lub przełączy się na inny format lub silnik, odtwarzanie zostanie wstrzymane, a błąd pozostanie u góry odtwarzacza, dopóki go nie zamkniesz. Po wyłączeniu odtwarzanie jest kontynuowane, a błąd pojawia się na chwilę jako powiadomienie."
     Pause When Muted: "Wstrzymuje film, gdy go wyciszysz lub zmniejszysz głośność do 0, i wznawia go, gdy ponownie zwiększysz głośność. Na Androidzie i iOS dotyczy to również głośności multimediów urządzenia."
     Continue Playback When Screen Is Locked: 'Utrzymuje odtwarzanie dźwięku w tle i udostępnia elementy sterowania multimediami Androida. Wyłącz, aby wstrzymywać odtwarzanie, gdy aplikacja nie jest już widoczna.'
+    Picture in Picture Buttons: "Przyciski obok odtwarzania i pauzy. Jeśli nie są dostępne dla filmu, zamiast nich pojawiają się pozostałe."
     Switch to Audio in Background: 'Odtwarza formaty audio, gdy aplikacja działa w tle lub ekran jest wyłączony, co oszczędza dane i baterię. Obraz w obrazie zachowuje wideo. Wideo wraca po ponownym otwarciu aplikacji. Wymaga kontynuowania odtwarzania przy zablokowanym ekranie.'
     Ignore Headphone Controls: 'Ignoruje polecenia odtwarzania, wstrzymania i pomijania z urządzeń Bluetooth, słuchawek przewodowych i klawiszy multimedialnych na klawiaturach, aby przypadkowe dotknięcia słuchawek nie przerywały odtwarzania. Elementy sterujące w aplikacji i w powiadomieniu multimedialnym nadal działają.'
     Pause When Headphones Disconnect: 'Wstrzymuje odtwarzanie, gdy urządzenie Bluetooth lub słuchawki przewodowe odtwarzające dźwięk zostaną odłączone, zamiast kontynuować przez głośnik.'
@@ -2702,6 +2712,7 @@ Channels:
   Unsubscribe Selected Prompt: Odsubskrybować 1 kanał? | Odsubskrybować {count} kanały? | Odsubskrybować {count} kanałów?
   Selected Channels Hidden: 1 z nich nie jest widoczny przy bieżącym wyszukiwaniu, filtrze lub grupie. | {count} z nich nie są widoczne przy bieżącym wyszukiwaniu, filtrze lub grupie. | {count} z nich nie jest widocznych przy bieżącym wyszukiwaniu, filtrze lub grupie.
   Unsubscribed From Channels: Odsubskrybowano 1 kanał | Odsubskrybowano {count} kanały | Odsubskrybowano {count} kanałów
+  Subscribed To Channels: 'Zasubskrybowano 1 kanał | Zasubskrybowano {count} kanały | Zasubskrybowano {count} kanałów'
   Sort By:
     Last Upload Newest: Ostatnio przesłany film (najnowsze)
     Last Upload Oldest: Ostatnio przesłany film (najstarsze)
@@ -2913,8 +2924,12 @@ Search Bar:
   Channel Link: "Kanał: {title}"
   Open in New Tabs: Otwórz w nowych kartach
   Videos Added to Queue: 'Dodano {count} film do kolejki | Dodano {count} filmy do kolejki | Dodano {count} filmów do kolejki'
-  Videos Failed to Load: 'Nie udało się wczytać {count} filmu, więc został pominięty | Nie udało się wczytać {count} filmów, więc zostały pominięte | Nie udało się wczytać {count} filmów, więc zostały pominięte'
-  Opened Videos in Background Tabs: 'Otwarto {count} film w karcie w tle | Otwarto {count} filmy w kartach w tle | Otwarto {count} filmów w kartach w tle'
+  Links Failed to Load: 'Nie udało się wczytać {count} odnośnika, więc został pominięty | Nie udało się wczytać {count} odnośników, więc zostały pominięte | Nie udało się wczytać {count} odnośników, więc zostały pominięte'
+  Opened Links in Background Tabs: 'Otwarto {count} odnośnik w karcie w tle | Otwarto {count} odnośniki w kartach w tle | Otwarto {count} odnośników w kartach w tle'
+  Open All in New Tabs: 'Otwórz wszystkie w nowych kartach'
+  Save Playlists: 'Zapisz playlisty'
+  Loading Links: 'Wczytywanie odnośników…'
+  Playlists Saved: 'Zapisano {count} playlistę | Zapisano {count} playlisty | Zapisano {count} playlist'
   Search Platform: Szukaj w {platform} / Przejdź do adresu URL
   Search All Platforms: Szukaj na wszystkich platformach / Przejdź do adresu URL
 

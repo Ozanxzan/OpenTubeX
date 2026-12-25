@@ -73,6 +73,9 @@ See changes and update: Xem thay đổi và cập nhật
 Dismiss: Bỏ qua
 Update to {version}: Cập nhật lên {version}
 Global:
+  Counts:
+    Playlist Count: '{count} danh sách phát'
+    Hashtag Count: '{count} hashtag'
   Ambient Mode: Chế độ ánh sáng nền
   Loading More: Đang tải thêm
   New: Mới
@@ -244,8 +247,6 @@ Subscriptions:
   Refreshing Subscription Live Streams: Đang làm mới luồng trực tiếp từ kênh đăng ký
   Refreshing Subscription Posts: Đang làm mới bài đăng từ kênh đăng ký
   New Content: Nội dung mới
-  New Feed Refresh Warning Title: Làm mới tất cả bảng tin đăng ký?
-  New Feed Refresh Warning: Việc làm mới mọi loại nội dung cho {count} kênh đăng ký có thể mất nhiều thời gian. Bạn có muốn tiếp tục không?
   New Since Last Refresh: Mới kể từ lần làm mới trước
   Mark As Seen: Đánh dấu đã xem
   Mark All as Seen: Đánh dấu tất cả là đã xem
@@ -340,8 +341,6 @@ Subscriptions:
     Channel Already Followed: Bạn đã theo dõi kênh này rồi.
     Channel Could Not Be Loaded: Không thể tải kênh.
     No Platform Channels: Bạn chưa theo dõi kênh nào trên {platform}.
-    Unfollow Channel: Bỏ theo dõi {channel}
-    Go To Channel: Đi đến {channel}
     Follow: Theo dõi
     Following: Đang theo dõi
     Clips: Clip
@@ -399,6 +398,8 @@ User Playlists:
   Remove Unavailable Videos Confirmation: "Xóa video không có sẵn? Đã tìm thấy: {count}. Không thể kiểm tra: {uncertain}. Các video không được kiểm tra sẽ được giữ lại."
   No Unavailable Videos Found With Unchecked Videos: "Không tìm thấy video không có sẵn. Không thể kiểm tra: {uncertain}."
   Add Missing Videos: "Thêm video còn thiếu từ danh sách phát nguồn"
+  Add New Source Videos: "Tự động thêm video mới từ danh sách phát nguồn"
+  Add New Source Videos Tooltip: "Kiểm tra danh sách phát nguồn mỗi giờ khi ứng dụng đang mở và khi bạn mở danh sách phát này. Lần kiểm tra đầu tiên thêm tất cả video còn thiếu. Những video bạn xóa sau đó sẽ không được thêm lại."
   Source Playlist: "Danh sách phát nguồn"
   Save Playlist: "Lưu danh sách phát"
   Remove Saved Playlist: "Xóa danh sách phát đã lưu"
@@ -725,7 +726,6 @@ Settings:
       Closing Tabs: Đóng nhiều thẻ
       Loading Tabs: Tải nhiều thẻ
       Unloading Tabs: Dỡ nhiều thẻ
-      Refreshing All Feeds: Làm mới nhiều kênh đăng ký
       Quitting With Running Downloads: 'Thoát hoặc khởi động lại khi có lượt tải xuống đang chạy'
     Remember Tab Navigation History: "Ghi nhớ lịch sử quay lại và tiến tới của thẻ"
     New Tab Position:
@@ -857,6 +857,11 @@ Settings:
     Auto Load Comments:
       Label: Tự động tải bình luận
       Tooltip: Tải bình luận khi mở trang và tải thêm khi bạn cuộn.
+    Default Comment Order:
+      Default Comment Order: "Thứ tự bình luận mặc định"
+      Description: "Cách sắp xếp bình luận khi bạn mở video hoặc bài đăng. Kênh chọn thứ tự mặc định của video."
+      Tooltip: "Máy chủ Yattee và các bài đăng được tải qua Invidious luôn hiển thị top bình luận."
+      Video Default: "Mặc định của video"
     Autoplay Comment Animations:
       Label: Tự động phát GIF trong bình luận
       Tooltip: Phát ảnh động trong bình luận và câu trả lời mà không cần di chuột lên. Giảm chuyển động sẽ giữ chúng đứng yên.
@@ -1224,6 +1229,10 @@ Settings:
       On Window Hide: Khi cửa sổ mất lấy nét hoặc bị chuyển ra sau
       Wayland Minimize Unsupported: Wayland không thông báo cho ứng dụng khi cửa sổ được thu nhỏ, nên không dùng được điều kiện này. Hãy dùng "Khi cửa sổ mất lấy nét hoặc bị chuyển ra sau", điều kiện này cũng bao gồm việc thu nhỏ.
       On Tab Change Mini Player: Khi chuyển thẻ, trình phát thu nhỏ sẽ hiện thay thế. Để dùng tùy chọn này, hãy tắt "Tiếp tục phát sau khi rời khỏi video".
+    Picture in Picture Buttons:
+      Picture in Picture Buttons: "Nút Hình trong hình"
+      Previous and Next: "Video trước và tiếp theo"
+      Rewind and Fast Forward: "Tua lại và tua đi"
     Keep Playing After Leaving Video: Tiếp tục phát sau khi rời khỏi video
     Keep Player Visible When Scrolling: Giữ trình phát hiển thị khi cuộn
     Keep Player Visible When Scrolling Tooltip: Trình phát chỉ được ghim khi chiếm tối đa một nửa chiều cao cửa sổ. Nếu không, chẳng hạn trên điện thoại ở chế độ ngang hoặc trong cửa sổ rộng, trình phát mini sẽ hiển thị thay thế.
@@ -1303,7 +1312,6 @@ Settings:
       Audio: Âm thanh
       Video: Video
       Seek Bar and Overlay: Thanh tua và lớp phủ
-      Casting: Truyền phát
       Volume Boost Description: Làm video nhỏ tiếng to hơn
       Mono Audio Description: Phát cả hai kênh âm thanh ở mỗi tai
       Music Mode Description: Phát ở tốc độ 1× và phát video từ đầu
@@ -1459,10 +1467,7 @@ Settings:
     Detected FFmpeg and FFprobe Version Template: 'Phiên bản FFmpeg/FFprobe đã phát hiện: {version}'
     FFmpeg Managed Not Downloaded: Chưa tải FFmpeg. Nhấp vào nút bên dưới để tải.
     System FFmpeg Missing Warning: Không tìm thấy FFmpeg trên hệ thống. Công cụ này cần thiết để ghép video với âm thanh và chuyển đổi âm thanh. Hãy cài đặt, đặt đường dẫn tùy chỉnh bên dưới hoặc chuyển nguồn sang "Do OpenTubeX quản lý".
-    Download FFmpeg: Tải FFmpeg
-    Update FFmpeg: Cập nhật FFmpeg
     Checking FFmpeg: Đang kiểm tra FFmpeg…
-    Downloading FFmpeg: Đang tải FFmpeg…
     Detected FFprobe Version Template: 'Phiên bản FFprobe đã phát hiện: {version}'
     FFprobe Managed Not Downloaded: Chưa tải FFprobe. Nhấp vào nút bên dưới để tải cùng FFmpeg.
     System FFprobe Missing Warning: Không tìm thấy FFprobe trên hệ thống. Công cụ này cần thiết để kiểm tra nội dung đa phương tiện trong quá trình xử lý hậu kỳ. Hãy cài đặt cạnh FFmpeg hoặc chuyển nguồn sang "Do OpenTubeX quản lý".
@@ -1526,14 +1531,15 @@ Settings:
     Clear Video Metadata Cache: Xóa bộ nhớ đệm siêu dữ liệu video
     Are you sure you want to clear the video metadata cache?: Bạn có chắc muốn xóa tiêu đề, hình thu nhỏ và mô tả video trong bộ nhớ đệm không?
     Failed to clear video metadata cache: Không thể xóa bộ nhớ đệm siêu dữ liệu video
-    Video Metadata Cache Size: 'Bộ nhớ đệm siêu dữ liệu video: {size}'
   Storage Settings:
     Storage: Bộ nhớ
     Downloaded Media: Nội dung tải xuống được theo dõi
     Storage Breakdown: Chi tiết dung lượng
     Shown Total: Tổng dung lượng hiển thị
+    Everything Else: Mọi thứ khác
     Calculating: Đang tính…
     Not Available: Không có kích thước chính xác
+    Included In Category: Đã bao gồm trong “{category}”
     At Least: Ít nhất {size}
     Failed To Read Storage: Không thể đọc một số kích thước lưu trữ
     Downloaded Media Description: Tệp video, âm thanh và phụ đề vẫn được lịch sử tải xuống theo dõi.
@@ -1550,12 +1556,10 @@ Settings:
     Delete Partial Files Confirmation: Xóa các tệp một phần của những lượt tải xuống thất bại?
     Delete Partial Files Effect: Tải xuống thất bại vẫn nằm trên trang Tải xuống và bắt đầu lại từ đầu khi thử lại. Tải xuống đang chờ, tạm dừng và đang chạy vẫn giữ nguyên tệp của chúng.
     Replaceable Caches: "Dữ liệu tạm thời"
-    Application Caches: Bộ nhớ đệm ứng dụng
     Browser Caches: Bộ nhớ đệm trình duyệt
     Browser Caches Hint: Bộ nhớ đệm HTTP, GPU, mã, shader, service worker và từ điển của Chromium.
+    Other Browser Caches Hint: Bộ nhớ đệm GPU, mã, shader, service worker và từ điển của Chromium.
     Clear Android Cache Confirmation: Xóa bộ nhớ đệm trình duyệt của Android?
-    Stored App Data: Dữ liệu ứng dụng đã lưu
-    Included In App Data: Đã bao gồm trong dữ liệu ứng dụng hiển thị ở trên
     Browser Runtime Data: Dữ liệu thời gian chạy của trình duyệt
     Browser Runtime Data Hint: Bộ nhớ phiên và bộ nhớ cục bộ, cookie, trạng thái riêng tư và mạng cùng tệp sự cố của Chromium.
     Download Tools: Công cụ tải xuống
@@ -1853,7 +1857,6 @@ Settings:
     No supported Takeout data: "Không tìm thấy dữ liệu YouTube được hỗ trợ trong ZIP này."
     Unsupported ZIP compression: "Tệp ZIP này dùng phương thức nén mà OpenTubeX không đọc được. Hãy nhập tệp gốc, hoặc nén lại tệp bằng phương thức nén ZIP tiêu chuẩn."
     Data And Storage: Dữ liệu và bộ nhớ
-    Profile Directory: Thư mục hồ sơ
     Open Profile Directory: Mở thư mục hồ sơ
     Invalid JSON row, skipping item: JSON không hợp lệ ở hàng {row}, bỏ qua mục
     Setting object has insufficient data, skipping item: Đối tượng cài đặt thiếu dữ liệu, bỏ qua mục
@@ -1863,7 +1866,6 @@ Settings:
     Import history formats: 'Định dạng được hỗ trợ: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), bản sao lưu LibreTube (.json), Invidious (.json), bản sao lưu NewPipe (.zip)'
     Import playlists formats: 'Định dạng được hỗ trợ: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv), Invidious (.json), bản sao lưu NewPipe (.zip), LibreTube (.json), Piped (.json)'
     Import search history formats: 'Định dạng được hỗ trợ: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), bản sao lưu NewPipe (.zip), bản sao lưu LibreTube (.json)'
-    Channel playback speeds: "Tốc độ phát của kênh"
     Import channel playback speeds: "Nhập tốc độ phát của kênh"
     Channel playback speeds file: "Tệp tốc độ phát của kênh"
     Import channel playback speeds formats: "Định dạng được hỗ trợ: dữ liệu userscript {script} (.json)"
@@ -2240,6 +2242,8 @@ Settings:
       Default Playback Rate: "tốc độ, nhanh hơn, chậm hơn"
       Auto Picture in Picture:
         Auto Picture in Picture: "PiP, cửa sổ nổi, trình phát mini, hình trong hình"
+      Picture in Picture Buttons:
+        Picture in Picture Buttons: "PiP, cửa sổ nổi, hình trong hình"
       Normalize Loudness: "âm lượng, to, nhỏ"
     Privacy Settings:
       Remember History: "lịch sử xem, theo dõi, quyền riêng tư"
@@ -2313,7 +2317,6 @@ About:
   Changelog: Nhật ký thay đổi
   Commit: Bản commit
   Matrix: Matrix
-  Email: Thư điện tử
   Show tutorial: Hiện hướng dẫn
 Profile:
   Keep Data Separate: "Giữ dữ liệu riêng biệt"
@@ -3154,6 +3157,7 @@ Tooltips:
     Pause on Stream Recovery: "Khi luồng video bị lỗi và trình phát tải lại hoặc chuyển sang định dạng hay công cụ khác, video sẽ tạm dừng và lỗi được hiển thị ở đầu trình phát cho đến khi bạn đóng nó. Khi tắt, video tiếp tục phát và lỗi xuất hiện ngắn dưới dạng thông báo."
     Pause When Muted: "Tạm dừng video khi bạn tắt tiếng hoặc giảm âm lượng xuống 0, và tiếp tục phát khi bạn tăng âm lượng trở lại. Trên Android và iOS, điều này cũng áp dụng cho âm lượng nội dung nghe nhìn của thiết bị."
     Continue Playback When Screen Is Locked: 'Tiếp tục phát âm thanh trong nền và cung cấp các nút điều khiển phương tiện của Android. Tắt tùy chọn này để tạm dừng khi ứng dụng không còn hiển thị.'
+    Picture in Picture Buttons: "Các nút bên cạnh Phát và Tạm dừng. Nếu video không hỗ trợ, các nút còn lại sẽ xuất hiện thay thế."
     Switch to Audio in Background: 'Phát định dạng âm thanh khi ứng dụng chạy nền hoặc màn hình tắt, giúp tiết kiệm dữ liệu và pin. Hình trong hình vẫn giữ video. Video sẽ trở lại khi bạn mở lại ứng dụng. Yêu cầu tiếp tục phát khi màn hình bị khóa.'
     Ignore Headphone Controls: 'Bỏ qua các lệnh phát, tạm dừng và bỏ qua từ thiết bị Bluetooth, tai nghe có dây và phím đa phương tiện trên bàn phím, để việc vô tình chạm vào tai nghe không làm gián đoạn phát lại. Các điều khiển trong ứng dụng và trong thông báo đa phương tiện vẫn hoạt động.'
     Pause When Headphones Disconnect: 'Tạm dừng phát khi thiết bị Bluetooth hoặc tai nghe có dây đang phát âm thanh bị ngắt kết nối, thay vì tiếp tục phát qua loa.'
@@ -3566,6 +3570,7 @@ Channels:
   Unsubscribe Selected Prompt: Hủy đăng ký {count} kênh?
   Selected Channels Hidden: '{count} kênh trong số đó không hiển thị với tìm kiếm, bộ lọc hoặc nhóm hiện tại.'
   Unsubscribed From Channels: Đã hủy đăng ký {count} kênh
+  Subscribed To Channels: 'Đã đăng ký {count} kênh'
   Sort By:
     Last Upload Newest: Lần tải lên gần nhất (Mới nhất)
     Last Upload Oldest: Lần tải lên gần nhất (Cũ nhất)
@@ -3576,8 +3581,12 @@ Search Bar:
   Channel Link: "Kênh: {title}"
   Open in New Tabs: Mở trong các thẻ mới
   Videos Added to Queue: 'Đã thêm {count} video vào hàng đợi'
-  Videos Failed to Load: 'Không thể tải {count} video nên đã bỏ qua'
-  Opened Videos in Background Tabs: 'Đã mở {count} video trong các thẻ nền'
+  Links Failed to Load: 'Không thể tải {count} liên kết nên đã bỏ qua'
+  Opened Links in Background Tabs: 'Đã mở {count} liên kết trong các thẻ nền'
+  Open All in New Tabs: 'Mở tất cả trong các thẻ mới'
+  Save Playlists: 'Lưu các danh sách phát'
+  Loading Links: 'Đang tải các liên kết…'
+  Playlists Saved: 'Đã lưu {count} danh sách phát'
   Search Platform: Tìm trên {platform} / Đi đến URL
   Search All Platforms: Tìm trên tất cả nền tảng / Đi đến URL
 Theme Discovery:

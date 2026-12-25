@@ -73,6 +73,9 @@ See changes and update: Sjå endringane og oppdater
 Dismiss: Avvis
 Update to {version}: Oppdater til {version}
 Global:
+  Counts:
+    Playlist Count: '1 speleliste | {count} spelelister'
+    Hashtag Count: '1 emneknagg | {count} emneknaggar'
   Ambient Mode: Omgjevnadsmodus
   Loading More: Lastar inn meir
   New: Ny
@@ -244,8 +247,6 @@ Subscriptions:
   Refreshing Subscription Live Streams: Oppdaterer direktesendingar frå abonnement
   Refreshing Subscription Posts: Oppdaterer abonnementsinnlegg
   New Content: Nytt innhald
-  New Feed Refresh Warning Title: Vil du oppdatere alle abonnementsstraumane?
-  New Feed Refresh Warning: Det kan ta lang tid å oppdatere alle innhaldstypar for 1 abonnement. Vil du halde fram? | Det kan ta lang tid å oppdatere alle innhaldstypar for {count} abonnement. Vil du halde fram?
   New Since Last Refresh: Nytt sidan førre oppdatering
   Mark As Seen: Merk som sett
   Mark All as Seen: Merk alt som sett
@@ -340,8 +341,6 @@ Subscriptions:
     Channel Already Followed: Du følgjer allereie denne kanalen.
     Channel Could Not Be Loaded: Kunne ikkje lasta inn kanalen.
     No Platform Channels: Du følgjer ingen kanalar på {platform} enno.
-    Unfollow Channel: Slutt å følgja {channel}
-    Go To Channel: Gå til {channel}
     Follow: Følg
     Following: Følgjer
     Clips: Klipp
@@ -396,6 +395,8 @@ User Playlists:
   Remove Unavailable Videos Confirmation: "Fjern utilgjengelege videoar? Funne: {count}. Kunne ikkje kontrollere: {uncertain}. Videoar som ikkje vart kontrollerte, vert behaldne."
   No Unavailable Videos Found With Unchecked Videos: "Fann ingen utilgjengelege videoar. Kunne ikkje kontrollere: {uncertain}."
   Add Missing Videos: "Legg til manglande videoar frå den opphavlege spelelista"
+  Add New Source Videos: "Legg automatisk til nye videoar frå den opphavlege spelelista"
+  Add New Source Videos Tooltip: "Sjekkar den opphavlege spelelista kvar time medan appen er open, og når du opnar denne spelelista. Den første sjekken legg til alle manglande videoar. Videoar du fjernar etter det, held fram med å vere fjerna."
   Source Playlist: "Opphavleg speleliste"
   Save Playlist: "Lagre speleliste"
   Remove Saved Playlist: "Fjern lagra speleliste"
@@ -646,7 +647,6 @@ Settings:
       Network: nettverk
       Disk: disk
     Label: Yting
-  Return to Settings Menu: Tilbake til innstillingsmenyen
   Restart Required: 'Omstart krevst'
   General Settings:
     Vim Navigation:
@@ -738,7 +738,6 @@ Settings:
       Closing Tabs: Lukking av fleire faner
       Loading Tabs: Innlasting av fleire faner
       Unloading Tabs: Utlasting av fleire faner
-      Refreshing All Feeds: Oppdatering av mange abonnement
       Quitting With Running Downloads: 'Avslutting eller omstart medan nedlastingar går'
     Open Deep Links In New Window: Opne nettadresser sende til OpenTubeX i eit nytt vindauge
     Remember Tab Navigation History: "Hugs fram- og tilbakehistorikken for faner"
@@ -875,6 +874,11 @@ Settings:
     Auto Load Comments:
       Label: Last inn kommentarar automatisk
       Tooltip: Last inn kommentarar når sida opnar seg, og last inn fleire medan du blar.
+    Default Comment Order:
+      Default Comment Order: "Standardrekkjefølgje for kommentarar"
+      Description: "Korleis kommentarar blir sorterte når du opnar ein video eller eit innlegg. Kanalen vel standarden til videoen."
+      Tooltip: "Yattee-tenarar og innlegg som blir lasta inn via Invidious, viser alltid toppkommentarane."
+      Video Default: "Standarden til videoen"
     Autoplay Comment Animations:
       Label: Spel av GIF-ar i kommentarar automatisk
       Tooltip: Spel av animerte bilete i kommentarar og svar utan å halde peikaren over dei. Redusert rørsle held dei stille.
@@ -1316,6 +1320,10 @@ Settings:
       On Window Hide: Når vindauget mistar fokus eller du byter frå det
       Wayland Minimize Unsupported: Wayland melder ikkje frå til appar når vindauge blir minimerte, så denne utløysaren er ikkje tilgjengeleg. Bruk "Når vindauget mistar fokus eller du byter frå det" i staden. Det omfattar òg minimering.
       On Tab Change Mini Player: Når du byter fane, blir minispelaren vist i staden. For å bruke dette, slå av «Hald fram med avspeling etter at du forlèt ein video».
+    Picture in Picture Buttons:
+      Picture in Picture Buttons: "Knappar i bilete-i-bilete"
+      Previous and Next: "Førre og neste video"
+      Rewind and Fast Forward: "Spol tilbake og framover"
     Keep Playing After Leaving Video: Hald fram med avspeling etter at du forlèt ein video
     Keep Player Visible When Scrolling: Hald avspelaren synleg når du rullar
     Keep Player Visible When Scrolling Tooltip: Avspelaren vert berre festa så lenge han tek opp høgst halvparten av høgda til vindauget. Elles, til dømes på telefonar i liggjande modus eller i breie vindauge, vert miniavspelaren vist i staden.
@@ -1400,7 +1408,6 @@ Settings:
       Audio: Lyd
       Video: Video
       Seek Bar and Overlay: Tidslinje og overlegg
-      Casting: Kasting
       Volume Boost Description: Gjer lågmælte videoar høgare
       Mono Audio Description: Spelar begge lydkanalane i kvart øyre
       Music Mode Description: Spelar av i 1× og startar videoar frå byrjinga
@@ -1558,10 +1565,7 @@ Settings:
     Detected FFmpeg and FFprobe Version Template: 'Oppdaga FFmpeg/FFprobe-versjon: {version}'
     FFmpeg Managed Not Downloaded: FFmpeg er ikkje lasta ned enno. Trykk på knappen nedanfor for å laste det ned.
     System FFmpeg Missing Warning: Fann ikkje FFmpeg på systemet. Det trengst for å slå saman video og lyd og for å konvertere lyd. Installer det, vel ein tilpassa stig nedanfor eller byt kjelde til "Forvalta av OpenTubeX".
-    Download FFmpeg: Last ned FFmpeg
-    Update FFmpeg: Oppdater FFmpeg
     Checking FFmpeg: Ser etter FFmpeg…
-    Downloading FFmpeg: Lastar ned FFmpeg…
     Detected FFprobe Version Template: 'Oppdaga FFprobe-versjon: {version}'
     FFprobe Managed Not Downloaded: FFprobe er ikkje lasta ned enno. Trykk på knappen nedanfor for å laste det ned saman med FFmpeg.
     System FFprobe Missing Warning: Fann ikkje FFprobe på systemet. Det trengst for å kontrollere medium under etterhandsaming. Installer det ved sida av FFmpeg, eller byt kjelde til "Forvalta av OpenTubeX".
@@ -1634,19 +1638,17 @@ Settings:
     Clear Video Metadata Cache: Tøm mellomlageret for videometadata
     Are you sure you want to clear the video metadata cache?: Er du sikker på at du vil tømme mellomlageret for videotitlar, miniatyrbilete og skildringar?
     Failed to clear video metadata cache: Klarte ikkje å tømme mellomlageret for videometadata
-    Video Metadata Cache Size: 'Mellomlager for videometadata: {size}'
-    Are you sure you want to clear out your search history and cache?: Er du sikker på at du vil tømme søkjehistorikken og mellomlageret?
-    Search history and cache have been cleared: Søkjehistorikken og mellomlageret er tømde
     Remove All Playlists: Fjern alle spelelister
-    All playlists have been removed: Alle spelelistene er fjerna
     Are you sure you want to remove all your playlists?: Er du sikker på at du vil fjerne alle spelelistene dine?
   Storage Settings:
     Storage: Lagring
     Downloaded Media: Nedlasta medium som blir spora
     Storage Breakdown: Fordeling av lagringsplass
     Shown Total: Vist totalt
+    Everything Else: Alt anna
     Calculating: Reknar ut…
     Not Available: Nøyaktig storleik er ikkje tilgjengeleg
+    Included In Category: Inkludert i «{category}»
     At Least: Minst {size}
     Failed To Read Storage: Nokre lagringsstorleikar kunne ikkje lesast
     Downloaded Media Description: Video-, lyd- og undertekstfiler som nedlastingshistorikken framleis sporar.
@@ -1663,12 +1665,10 @@ Settings:
     Delete Partial Files Confirmation: Slette delfilene til mislykka nedlastingar?
     Delete Partial Files Effect: Mislykka nedlastingar blir verande på sida Nedlastingar og startar på nytt når dei blir prøvde igjen. Nedlastingar i kø, på pause og i gang behaldar filene sine.
     Replaceable Caches: "Mellombelse data"
-    Application Caches: Appmellomlager
     Browser Caches: Nettlesarmellomlager
     Browser Caches Hint: HTTP-, GPU-, kode-, shader-, service-worker- og ordbokmellomlagera til Chromium.
+    Other Browser Caches Hint: GPU-, kode-, shader-, service-worker- og ordbokmellomlagera til Chromium.
     Clear Android Cache Confirmation: Tømme nettlesarmellomlageret til Android?
-    Stored App Data: Lagra appdata
-    Included In App Data: Inkludert i appdataa ovanfor
     Browser Runtime Data: Køyretidsdata for nettlesaren
     Browser Runtime Data Hint: Økt- og lokallagring, informasjonskapslar, personvern- og nettverkstilstand og krasjfiler frå Chromium.
     Download Tools: Nedlastingsverktøy
@@ -1860,7 +1860,6 @@ Settings:
     Hide Recommendation Details: Gøym årsaker til tilrådingar og tilbakemeldingar
     Sections:
       Digital Wellbeing: "Digital velvære"
-      Side Bar: Sidestolpe
       Subscriptions Page: Abonnementsside
       Channel Page: Kanalside
       Watch Page: Avspelingsside
@@ -1996,7 +1995,6 @@ Settings:
     No supported Takeout data: "Fann ingen støtta YouTube-data i denne ZIP-fila."
     Unsupported ZIP compression: "Denne ZIP-fila brukar ein komprimeringsmetode som OpenTubeX ikkje kan lese. Importer den opphavlege fila, eller pakk ho på nytt med standard ZIP-komprimering."
     Data And Storage: Data og lagring
-    Profile Directory: Profilmappe
     Open Profile Directory: Opna profilmappa
     Search history file: Fil med søkjehistorikk
     Settings File: Innstillingsfil
@@ -2018,7 +2016,6 @@ Settings:
     Import history formats: 'Støtta format: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), LibreTube-tryggleikskopi (.json), Invidious (.json), NewPipe-tryggleikskopi (.zip)'
     Import playlists formats: 'Støtta format: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv), Invidious (.json), NewPipe-tryggleikskopi (.zip), LibreTube (.json), Piped (.json)'
     Import search history formats: 'Støtta format: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), NewPipe-tryggleikskopi (.zip), LibreTube-tryggleikskopi (.json)'
-    Channel playback speeds: "Avspelingsfart for kanalar"
     Import channel playback speeds: "Importer avspelingsfart for kanalar"
     Channel playback speeds file: "Fil med avspelingsfart for kanalar"
     Import channel playback speeds formats: "Støtta format: lagra data frå brukarskriptet {script} (.json)"
@@ -2409,6 +2406,8 @@ Settings:
       Default Playback Rate: "fart, hastigheit, raskare, saktare"
       Auto Picture in Picture:
         Auto Picture in Picture: "PiP, bilete-i-bilete, flytande vindauge, minispelar"
+      Picture in Picture Buttons:
+        Picture in Picture Buttons: "PiP, bilete-i-bilete, flytande vindauge"
       Normalize Loudness: "volum, lydstyrke, høgt, lågt"
     Privacy Settings:
       Remember History: "visingshistorikk, sporing, personvern"
@@ -2481,13 +2480,9 @@ About:
   Downloads: Nedlastingar
   Changelog: Endringslogg
   Commit: Git-innsending
-  Licensed under the {licenseLink}: Lisensiert under {licenseLink}
   AGPLv3: AGPLv3
   Discussions: Diskusjonar
   Matrix: Matrix
-  Email: E-post
-  Please read the {roomRulesLink}: Les {roomRulesLink}
-  OpenTubeX is made possible by {creditsPageLink}: OpenTubeX er gjort mogleg av {creditsPageLink}
   Show tutorial: Vis rettleiing
 Profile:
   Keep Data Separate: "Hald data åtskilde"
@@ -2512,7 +2507,6 @@ Profile:
     Sun: Sol
     Moon: Måne
     Trophy: Pokal
-  Toggle Profile List: Vis eller gøym profillista
   Edit Profile Name: Rediger profilnamnet
   Create Profile Name: Lag profilnamn
   Profile Name: Profilnamn
@@ -2527,9 +2521,6 @@ Profile:
   Use Initial: Bruk forbokstav
   The selected image could not be loaded: Klarte ikkje å lasta det valde biletet
   Theme Color: Temafarge
-  Close Profile Dropdown: Lukk profilmenyen
-  Open Profile Dropdown: Opna profilmenyen
-  Go To Profile Manager: Gå til profilhandsaming
   Keep Settings Separate: "Hald innstillingar skilde"
   Keep Settings Separate Tooltip: "Gjev denne profilen eigne innstillingar, som i starten er dei same som dei delte innstillingane dine. Medan denne profilen er aktiv, gjeld endringar i Innstillingar berre for han. Innstillingar for denne eininga, som synkronisering, mellomtenar, tryggingskopiar og nedlastingsmapper, forblir delte."
   Own Settings: "Eigne innstillingar"
@@ -2871,7 +2862,6 @@ Video:
     Hide: Gøym
     Show: Vis
     Stats:
-      Stats: Statistikk
       Video ID: 'Video-ID: {videoId}'
       Media Formats: 'Medieformat: {formats}'
       Resolution: 'Oppløysing: {width}x{height}{''@''}{frameRate}'
@@ -3448,6 +3438,7 @@ Tooltips:
     Pause on Stream Recovery: "Når videostraumen feilar og spelaren lastar han inn på nytt eller byter til eit anna format eller ein annan motor, vert avspelinga sett på pause, og feilen vert ståande øvst i spelaren til du lukkar han. Når dette er slått av, held avspelinga fram, og feilen vert vist kort som eit varsel."
     Pause When Muted: "Set videoen på pause når du dempar han eller skrur volumet ned til 0, og held fram når du skrur volumet opp att. På Android og iOS gjeld dette òg medievolumet til eininga."
     Continue Playback When Screen Is Locked: 'Held fram med lydavspeling i bakgrunnen og viser Android-mediekontrollar. Slå av dette for å setje på pause når appen ikkje lenger er synleg.'
+    Picture in Picture Buttons: "Knappane ved sida av Spel av og Pause. Viss dei ikkje er tilgjengelege for ein video, blir dei andre viste i staden."
     Switch to Audio in Background: 'Spelar av lydformat medan appen køyrer i bakgrunnen eller skjermen er av, noko som sparar data og batteri. Bilete-i-bilete held på videoen. Videoen kjem tilbake når du opnar appen att. Krev at avspelinga held fram når skjermen er låst.'
     Ignore Headphone Controls: 'Ignorerer avspelings-, pause- og hoppekommandoar frå Bluetooth-einingar, kabla hovudtelefonar og medietastar på tastatur, slik at utilsikta trykk på øyreplugger ikkje avbryt avspelinga. Kontrollane i appen og i medievarselet fungerer framleis.'
     Pause When Headphones Disconnect: 'Set avspelinga på pause når Bluetooth-eininga eller dei kabla hovudtelefonane som spelar av lyden, vert kopla frå, i staden for å halde fram i høgtalaren.'
@@ -3591,7 +3582,6 @@ Channel Unhidden: '{channel} er fjerna frå kanalfilteret'
 Trimmed input must be at least N characters long: Inndata utan innleiande og avsluttande mellomrom må vere minst 1 teikn lang | Inndata utan innleiande og avsluttande mellomrom må vere minst {length} teikn lang
 Tag already exists: 'Emneordet "{tagName}" finst frå før'
 Hashtag:
-  Hashtag: Emneknagg
   This hashtag does not currently have any videos: Denne emneknaggen har ingen videoar enno
   Load Error: Videoane med denne emneknaggen kunne ikkje lastast inn.
 Moments Ago: nett no
@@ -3943,6 +3933,7 @@ Channels:
   Unsubscribe Selected Prompt: Avslutte abonnementet på 1 kanal? | Avslutte abonnementa på {count} kanalar?
   Selected Channels Hidden: 1 av dei blir ikkje vist med gjeldande søk, filter eller gruppe. | {count} av dei blir ikkje viste med gjeldande søk, filter eller gruppe.
   Unsubscribed From Channels: Avslutta abonnementet på 1 kanal | Avslutta abonnementa på {count} kanalar
+  Subscribed To Channels: 'Abonnerer på 1 kanal | Abonnerer på {count} kanalar'
   Sort By:
     Last Upload Newest: Siste opplasting (nyaste)
     Last Upload Oldest: Siste opplasting (eldste)
@@ -4063,8 +4054,12 @@ Search Bar:
   Channel Link: "Kanal: {title}"
   Open in New Tabs: Opne i nye faner
   Videos Added to Queue: '{count} video lagd til i køen | {count} videoar lagde til i køen'
-  Videos Failed to Load: '{count} video kunne ikkje lastast inn og vart utelaten | {count} videoar kunne ikkje lastast inn og vart utelatne'
-  Opened Videos in Background Tabs: '{count} video opna i ei bakgrunnsfane | {count} videoar opna i bakgrunnsfaner'
+  Links Failed to Load: '{count} lenkje kunne ikkje lastast inn og vart utelaten | {count} lenkjer kunne ikkje lastast inn og vart utelatne'
+  Opened Links in Background Tabs: '{count} lenkje opna i ei bakgrunnsfane | {count} lenkjer opna i bakgrunnsfaner'
+  Open All in New Tabs: 'Opne alle i nye faner'
+  Save Playlists: 'Lagre spelelister'
+  Loading Links: 'Lastar inn lenkjer…'
+  Playlists Saved: '{count} speleliste lagra | {count} spelelister lagra'
   Search Platform: Søk på {platform} / gå til nettadresse
   Search All Platforms: Søk på alle plattformer / gå til nettadresse
 

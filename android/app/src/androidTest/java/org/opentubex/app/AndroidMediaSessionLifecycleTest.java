@@ -4,6 +4,7 @@ import static org.junit.Assert.*;
 
 import android.app.Notification;
 import android.app.NotificationManager;
+import android.app.RemoteAction;
 import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
@@ -11,6 +12,8 @@ import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.Icon;
+import android.os.Build;
 import android.os.SystemClock;
 
 import androidx.core.content.ContextCompat;
@@ -69,8 +72,27 @@ public class AndroidMediaSessionLifecycleTest {
             scenario.onActivity(activity -> activity.getBridge().getWebView().loadUrl("about:blank"));
             sendState(context, "{\"title\":\"PiP controls\",\"playbackState\":\"playing\"" + actions);
             awaitPictureInPictureActions(context, R.string.media_rewind, R.string.media_pause, R.string.media_fast_forward);
+            // Android 17's System UI cannot load resource icons of an app that
+            // only a work profile has installed, which leaves them invisible.
+            for (RemoteAction action : PictureInPictureActions.get()) {
+                assertNotNull("Picture-in-Picture icon", action.getIcon().loadDrawable(context));
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    assertNotEquals("Picture-in-Picture icon type", Icon.TYPE_RESOURCE, action.getIcon().getType());
+                }
+            }
             sendState(context, "{\"title\":\"PiP controls\",\"playbackState\":\"paused\"" + actions);
             awaitPictureInPictureActions(context, R.string.media_rewind, R.string.media_play, R.string.media_fast_forward);
+
+            String skip = "\"play\",\"pause\",\"previoustrack\",\"nexttrack\"";
+            String playlist = "{\"title\":\"PiP controls\",\"playbackState\":\"playing\",\"actions\":[" + skip;
+            sendState(context, playlist + ",\"seekbackward\",\"seekforward\"]}");
+            awaitPictureInPictureActions(context, R.string.media_previous, R.string.media_pause, R.string.media_next);
+            sendState(context, playlist + ",\"seekbackward\",\"seekforward\"],\"pictureInPictureSeek\":true}");
+            awaitPictureInPictureActions(context, R.string.media_rewind, R.string.media_pause, R.string.media_fast_forward);
+            // A live stream that can't rewind still offers previous and next.
+            sendState(context, playlist + "],\"pictureInPictureSeek\":true}");
+            awaitPictureInPictureActions(context, R.string.media_previous, R.string.media_pause, R.string.media_next);
+
             context.startService(new Intent(context, AndroidMediaSessionService.class)
                 .setAction(AndroidMediaSessionService.ACTION_UPDATE)
                 .putExtra(AndroidMediaSessionService.EXTRA_STATE, "{\"playbackState\":\"none\"}"));

@@ -45,6 +45,9 @@ See changes and update: Voir les modifications et mettre à jour
 Dismiss: Ignorer
 Update to {version}: Mettre à jour vers {version}
 Global:
+  Counts:
+    Playlist Count: '{count} playlist | {count} de playlists | {count} playlists'
+    Hashtag Count: '{count} mot-clé | {count} de mots-clés | {count} mots-clés'
   Ambient Mode: Mode ambiant
   Loading More: Chargement en cours
   New: Nouveau
@@ -216,8 +219,6 @@ Subscriptions:
   Refreshing Subscription Live Streams: Actualisation des diffusions en direct des abonnements
   Refreshing Subscription Posts: Actualisation des publications des abonnements
   New Content: Nouveau contenu
-  New Feed Refresh Warning Title: Actualiser tous les flux d’abonnements ?
-  New Feed Refresh Warning: L’actualisation de tous les types de contenu pour {count} abonnement peut prendre beaucoup de temps. Voulez-vous continuer ? | L’actualisation de tous les types de contenu pour {count} abonnements peut prendre beaucoup de temps. Voulez-vous continuer ? | L’actualisation de tous les types de contenu pour {count} abonnements peut prendre beaucoup de temps. Voulez-vous continuer ?
   New Since Last Refresh: Nouveau depuis la dernière actualisation
   Mark As Seen: Marquer comme vu
   Mark All as Seen: Tout marquer comme vu
@@ -312,8 +313,6 @@ Subscriptions:
     Channel Already Followed: Vous suivez déjà cette chaîne.
     Channel Could Not Be Loaded: Impossible de charger la chaîne.
     No Platform Channels: Vous ne suivez encore aucune chaîne sur {platform}.
-    Unfollow Channel: Ne plus suivre {channel}
-    Go To Channel: Accéder à {channel}
     Follow: Suivre
     Following: Suivi
     Clips: Clips
@@ -367,6 +366,8 @@ User Playlists:
   Remove Unavailable Videos Confirmation: "Supprimer les vidéos indisponibles ? Trouvé : {count}. Impossible de vérifier : {uncertain}. Les vidéos non vérifiées seront conservées."
   No Unavailable Videos Found With Unchecked Videos: "Aucune vidéo indisponible trouvée. Impossible de vérifier : {uncertain}."
   Add Missing Videos: "Ajouter les vidéos manquantes depuis la playlist source"
+  Add New Source Videos: "Ajouter automatiquement les nouvelles vidéos de la playlist source"
+  Add New Source Videos Tooltip: "Vérifie la playlist source toutes les heures tant que l'application est ouverte, et quand vous ouvrez cette playlist. La première vérification ajoute toutes les vidéos manquantes. Les vidéos que vous retirez ensuite ne reviennent pas."
   Source Playlist: "Playlist source"
   Save Playlist: "Enregistrer la playlist"
   Remove Saved Playlist: "Supprimer la playlist enregistrée"
@@ -697,7 +698,6 @@ Settings:
       Closing Tabs: De fermer plusieurs onglets
       Loading Tabs: De charger plusieurs onglets
       Unloading Tabs: De décharger plusieurs onglets
-      Refreshing All Feeds: D’actualiser de nombreux abonnements
       Quitting With Running Downloads: 'Quitter ou redémarrer pendant des téléchargements en cours'
     Remember Tab Navigation History: "Mémoriser l’historique précédent et suivant des onglets"
     New Tab Position:
@@ -829,6 +829,11 @@ Settings:
     Auto Load Comments:
       Label: Chargement automatique des commentaires
       Tooltip: Charger les commentaires à l’ouverture de la page, puis en charger davantage pendant le défilement.
+    Default Comment Order:
+      Default Comment Order: "Ordre par défaut des commentaires"
+      Description: "Tri des commentaires à l’ouverture d’une vidéo ou d’un post. La chaîne choisit l’ordre par défaut de la vidéo."
+      Tooltip: "Les serveurs Yattee et les posts chargés via Invidious affichent toujours les meilleurs commentaires."
+      Video Default: "Ordre par défaut de la vidéo"
     Autoplay Comment Animations:
       Label: Lire automatiquement les GIF des commentaires
       Tooltip: Lire les images animées des commentaires et des réponses sans avoir à les survoler. La réduction des animations les garde immobiles.
@@ -1195,6 +1200,10 @@ Settings:
       On Window Hide: Lorsque la fenêtre perd le focus ou que vous passez à une autre fenêtre
       Wayland Minimize Unsupported: Wayland ne signale pas aux applications qu’une fenêtre est réduite. Ce déclencheur est donc indisponible. Utilisez plutôt « Lorsque la fenêtre perd le focus ou que vous passez à une autre fenêtre », qui couvre aussi la réduction.
       On Tab Change Mini Player: Le changement d’onglet affiche le mini-lecteur à la place. Pour utiliser cette option, désactivez « Continuer la lecture après avoir quitté une vidéo ».
+    Picture in Picture Buttons:
+      Picture in Picture Buttons: "Boutons du mode image dans l’image"
+      Previous and Next: "Vidéo précédente et suivante"
+      Rewind and Fast Forward: "Reculer et avancer"
     Keep Playing After Leaving Video: Continuer la lecture après avoir quitté une vidéo
     Keep Player Visible When Scrolling: Garder le lecteur visible lors du défilement
     Keep Player Visible When Scrolling Tooltip: Le lecteur n’est épinglé que s’il occupe au plus la moitié de la hauteur de la fenêtre. Sinon, par exemple sur les téléphones en mode paysage ou dans les fenêtres larges, le mini-lecteur s’affiche à la place.
@@ -1274,7 +1283,6 @@ Settings:
       Audio: Audio
       Video: Vidéo
       Seek Bar and Overlay: Barre de progression et superposition
-      Casting: Diffusion
       Volume Boost Description: Rend les vidéos trop basses plus fortes
       Mono Audio Description: Diffuse les deux canaux audio dans chaque oreille
       Music Mode Description: Lit à 1× et démarre les vidéos depuis le début
@@ -1430,10 +1438,7 @@ Settings:
     Detected FFmpeg and FFprobe Version Template: 'Version de FFmpeg/FFprobe détectée : {version}'
     FFmpeg Managed Not Downloaded: FFmpeg n’a pas encore été téléchargé. Cliquez sur le bouton ci-dessous pour le télécharger.
     System FFmpeg Missing Warning: FFmpeg est introuvable sur votre système. Il est nécessaire pour fusionner la vidéo et le son, ainsi que pour convertir le son. Installez-le, indiquez un chemin personnalisé ci-dessous ou choisissez la source « Géré par OpenTubeX ».
-    Download FFmpeg: Télécharger FFmpeg
-    Update FFmpeg: Mettre à jour FFmpeg
     Checking FFmpeg: Vérification de FFmpeg…
-    Downloading FFmpeg: Téléchargement de FFmpeg…
     Detected FFprobe Version Template: 'Version de FFprobe détectée : {version}'
     FFprobe Managed Not Downloaded: FFprobe n’a pas encore été téléchargé. Cliquez sur le bouton ci-dessous pour le télécharger avec FFmpeg.
     System FFprobe Missing Warning: FFprobe est introuvable sur votre système. Il est nécessaire pour analyser les médias pendant le post-traitement. Installez-le à côté de FFmpeg ou choisissez la source « Géré par OpenTubeX ».
@@ -1497,14 +1502,15 @@ Settings:
     Clear Video Metadata Cache: Vider le cache des métadonnées vidéo
     Are you sure you want to clear the video metadata cache?: Voulez-vous vraiment supprimer du cache les titres, miniatures et descriptions des vidéos ?
     Failed to clear video metadata cache: Échec du vidage du cache des métadonnées vidéo
-    Video Metadata Cache Size: 'Cache des métadonnées vidéo : {size}'
   Storage Settings:
     Storage: Stockage
     Downloaded Media: Médias téléchargés suivis
     Storage Breakdown: Répartition du stockage
     Shown Total: Total affiché
+    Everything Else: Tout le reste
     Calculating: Calcul en cours…
     Not Available: Taille exacte indisponible
+    Included In Category: Inclus dans « {category} »
     At Least: Au moins {size}
     Failed To Read Storage: Certaines tailles de stockage n’ont pas pu être lues
     Downloaded Media Description: Fichiers vidéo, audio et de sous-titres encore suivis par l’historique des téléchargements.
@@ -1521,12 +1527,10 @@ Settings:
     Delete Partial Files Confirmation: Supprimer les fichiers partiels des téléchargements échoués ?
     Delete Partial Files Effect: Les téléchargements échoués restent sur la page Téléchargements et repartent de zéro lors d’une nouvelle tentative. Les téléchargements en file d’attente, en pause et en cours conservent leurs fichiers.
     Replaceable Caches: "Données temporaires"
-    Application Caches: Caches de l’application
     Browser Caches: Caches du navigateur
     Browser Caches Hint: Caches HTTP, GPU, de code, de shaders, des service workers et de dictionnaires de Chromium.
+    Other Browser Caches Hint: Caches du GPU, de code, de shaders, des service workers et de dictionnaires de Chromium.
     Clear Android Cache Confirmation: Effacer le cache du navigateur Android ?
-    Stored App Data: Données d’application stockées
-    Included In App Data: Inclus dans les données de l’application affichées ci-dessus
     Browser Runtime Data: Données d’exécution du navigateur
     Browser Runtime Data Hint: Stockage de session et local, cookies, état de confidentialité et du réseau, ainsi que fichiers de plantage de Chromium.
     Download Tools: Outils de téléchargement
@@ -1823,14 +1827,12 @@ Settings:
     No supported Takeout data: "Aucune donnée YouTube prise en charge dans ce ZIP."
     Unsupported ZIP compression: "Ce fichier ZIP utilise une méthode de compression que OpenTubeX ne peut pas lire. Importez le fichier d'origine ou recompressez-le avec la compression ZIP standard."
     Data And Storage: Données et stockage
-    Profile Directory: Dossier du profil
     Open Profile Directory: Ouvrir le dossier du profil
     Invalid JSON row, skipping item: JSON non valide à la ligne {row}, élément ignoré
     Import subscriptions formats: 'Formats pris en charge : OpenTubeX / FreeTube (.db), YouTube Takeout (.csv, .json, .opml), NewPipe (.json), sauvegarde NewPipe (.zip), sauvegarde LibreTube ou exportation FreeTube (.json)'
     Import history formats: 'Formats pris en charge : OpenTubeX / FreeTube (.db), YouTube Takeout (.json), sauvegarde LibreTube (.json), Invidious (.json), sauvegarde NewPipe (.zip)'
     Import playlists formats: 'Formats pris en charge : OpenTubeX / FreeTube (.db), YouTube Takeout (.csv), Invidious (.json), sauvegarde NewPipe (.zip), LibreTube (.json), Piped (.json)'
     Import search history formats: 'Formats pris en charge : OpenTubeX / FreeTube (.db), YouTube Takeout (.json), sauvegarde NewPipe (.zip), sauvegarde LibreTube (.json)'
-    Channel playback speeds: "Vitesses de lecture des chaînes"
     Import channel playback speeds: "Importer les vitesses de lecture des chaînes"
     Channel playback speeds file: "Fichier des vitesses de lecture des chaînes"
     Import channel playback speeds formats: "Formats pris en charge : stockage du script utilisateur {script} (.json)"
@@ -2205,6 +2207,8 @@ Settings:
       Default Playback Rate: "vitesse, accélérer, ralentir, plus rapide, plus lent"
       Auto Picture in Picture:
         Auto Picture in Picture: "PiP, fenêtre flottante, image dans l’image, mini-lecteur"
+      Picture in Picture Buttons:
+        Picture in Picture Buttons: "PiP, fenêtre flottante, image dans l’image"
       Normalize Loudness: "volume, fort, faible, son"
     Privacy Settings:
       Remember History: "historique de visionnage, pistage, suivi, vie privée"
@@ -3106,6 +3110,7 @@ Tooltips:
     Pause on Stream Recovery: "Lorsque le flux vidéo échoue et que le lecteur le recharge ou passe à un autre format ou moteur, la lecture est mise en pause et l’erreur reste affichée en haut du lecteur jusqu’à ce que vous la fermiez. Si désactivé, la lecture continue et l’erreur s’affiche brièvement sous forme de notification."
     Pause When Muted: "Met la vidéo en pause lorsque vous la coupez ou baissez son volume à 0, et reprend la lecture lorsque vous remontez le volume. Sur Android et iOS, cela s’applique aussi au volume multimédia de l’appareil."
     Continue Playback When Screen Is Locked: 'Maintient la lecture audio en arrière-plan et fournit les commandes multimédias d’Android. Désactivez cette option pour mettre en pause lorsque l’application n’est plus visible.'
+    Picture in Picture Buttons: "Les boutons à côté de Lire et Pause. S’ils ne sont pas disponibles pour une vidéo, les autres s’affichent."
     Switch to Audio in Background: 'Lit les formats audio lorsque l’application est en arrière-plan ou que l’écran est éteint, ce qui économise les données et la batterie. Le Picture-in-Picture conserve la vidéo. La vidéo revient lorsque vous rouvrez l’application. Nécessite de continuer la lecture lorsque l’écran est verrouillé.'
     Ignore Headphone Controls: 'Ignore les commandes de lecture, de pause et de saut provenant des appareils Bluetooth, des écouteurs filaires et des touches multimédias des claviers, afin que les appuis accidentels sur les écouteurs n’interrompent pas la lecture. Les commandes de l’application et de la notification multimédia continuent de fonctionner.'
     Pause When Headphones Disconnect: 'Met la lecture en pause lorsque l’appareil Bluetooth ou le casque filaire qui diffuse le son se déconnecte, au lieu de continuer sur le haut-parleur.'
@@ -3516,6 +3521,7 @@ Channels:
   Unsubscribe Selected Prompt: Se désabonner de {count} chaîne ? | Se désabonner de {count} de chaînes ? | Se désabonner de {count} chaînes ?
   Selected Channels Hidden: '{count} d’entre elles n’est pas affichée avec la recherche, le filtre ou le groupe actuels. | {count} d’entre elles ne sont pas affichées avec la recherche, le filtre ou le groupe actuels. | {count} d’entre elles ne sont pas affichées avec la recherche, le filtre ou le groupe actuels.'
   Unsubscribed From Channels: Désabonné de {count} chaîne | Désabonné de {count} de chaînes | Désabonné de {count} chaînes
+  Subscribed To Channels: 'Abonné à {count} chaîne | Abonné à {count} de chaînes | Abonné à {count} chaînes'
   Sort By:
     Last Upload Newest: Dernière mise en ligne (la plus récente)
     Last Upload Oldest: Dernière mise en ligne (la plus ancienne)
@@ -3636,8 +3642,12 @@ Search Bar:
   Channel Link: "Chaîne: {title}"
   Open in New Tabs: Ouvrir dans de nouveaux onglets
   Videos Added to Queue: '{count} vidéo ajoutée à la file d’attente | {count} de vidéos ajoutées à la file d’attente | {count} vidéos ajoutées à la file d’attente'
-  Videos Failed to Load: '{count} vidéo n’a pas pu être chargée et a été ignorée | {count} de vidéos n’ont pas pu être chargées et ont été ignorées | {count} vidéos n’ont pas pu être chargées et ont été ignorées'
-  Opened Videos in Background Tabs: '{count} vidéo ouverte dans un onglet en arrière-plan | {count} de vidéos ouvertes dans des onglets en arrière-plan | {count} vidéos ouvertes dans des onglets en arrière-plan'
+  Links Failed to Load: '{count} lien n’a pas pu être chargé et a été ignoré | {count} de liens n’ont pas pu être chargés et ont été ignorés | {count} liens n’ont pas pu être chargés et ont été ignorés'
+  Opened Links in Background Tabs: '{count} lien ouvert dans un onglet en arrière-plan | {count} de liens ouverts dans des onglets en arrière-plan | {count} liens ouverts dans des onglets en arrière-plan'
+  Open All in New Tabs: 'Tout ouvrir dans de nouveaux onglets'
+  Save Playlists: 'Enregistrer les playlists'
+  Loading Links: 'Chargement des liens…'
+  Playlists Saved: '{count} playlist enregistrée | {count} de playlists enregistrées | {count} playlists enregistrées'
   Search Platform: Rechercher sur {platform} / ouvrir l'URL
   Search All Platforms: Rechercher sur toutes les plateformes / ouvrir l'URL
 

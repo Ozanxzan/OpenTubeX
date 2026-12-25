@@ -75,6 +75,9 @@ See changes and update: Погледај измене и ажурирај
 Dismiss: Одбаци
 Update to {version}: Ажурирај на {version}
 Global:
+  Counts:
+    Playlist Count: '{count} плејлиста | {count} плејлисте | {count} плејлиста'
+    Hashtag Count: '{count} хеш-ознака | {count} хеш-ознаке | {count} хеш-ознака'
   Ambient Mode: Амбијентални режим
   Loading More: Учитава се још
   New: Ново
@@ -246,8 +249,6 @@ Subscriptions:
   Refreshing Subscription Live Streams: Освежавају се преноси уживо из претплата
   Refreshing Subscription Posts: Освежавају се објаве из претплата
   New Content: Нови садржај
-  New Feed Refresh Warning Title: Освежити све изворе претплата?
-  New Feed Refresh Warning: Освежавање свих врста садржаја за {count} претплату може дуго да траје. Желите ли да наставите? | Освежавање свих врста садржаја за {count} претплате може дуго да траје. Желите ли да наставите? | Освежавање свих врста садржаја за {count} претплата може дуго да траје. Желите ли да наставите?
   New Since Last Refresh: Ново од последњег освежавања
   Mark As Seen: Означи као виђено
   Mark All as Seen: Означи све као виђено
@@ -344,8 +345,6 @@ Subscriptions:
     Channel Already Followed: Већ пратите овај канал.
     Channel Could Not Be Loaded: Канал није могао да се учита.
     No Platform Channels: Још не пратите ниједан канал на платформи {platform}.
-    Unfollow Channel: Престани да пратиш {channel}
-    Go To Channel: Иди на канал {channel}
     Follow: Прати
     Following: Праћено
     Clips: Клипови
@@ -404,6 +403,8 @@ User Playlists:
   Remove Unavailable Videos Confirmation: "Уклоните недоступне видео снимке? Пронађено: {count}. Није могуће проверити: {uncertain}. Непроверени видео снимци ће бити сачувани."
   No Unavailable Videos Found With Unchecked Videos: "Нису пронађени недоступни видео снимци. Није могуће проверити: {uncertain}."
   Add Missing Videos: "Додај видео-снимке који недостају из изворне плејлисте"
+  Add New Source Videos: "Аутоматски додај нове видео-снимке из изворне плејлисте"
+  Add New Source Videos Tooltip: "Проверава изворну плејлисту сваког сата док је апликација отворена и када отворите ову плејлисту. Прва провера додаје све видео-снимке који недостају. Видео-снимци које после тога уклоните остају уклоњени."
   Source Playlist: "Изворна плејлиста"
   Save Playlist: "Сачувај плејлисту"
   Remove Saved Playlist: "Уклони сачувану плејлисту"
@@ -735,7 +736,6 @@ Settings:
       Closing Tabs: Затварања више картица
       Loading Tabs: Учитавања више картица
       Unloading Tabs: Уклањања више картица из меморије
-      Refreshing All Feeds: Освежавања многих претплата
       Quitting With Running Downloads: 'Затварање или поновно покретање док су преузимања у току'
     Remember Tab Navigation History: "Памти историју кретања назад и напред по картицама"
     New Tab Position:
@@ -867,6 +867,11 @@ Settings:
     Auto Load Comments:
       Label: Аутоматски учитај коментаре
       Tooltip: Учитај коментаре при отварању странице и учитавај још док се помераш.
+    Default Comment Order:
+      Default Comment Order: "Подразумевани редослед коментара"
+      Description: "Како се коментари ређају када отворите видео или објаву. Подразумевани редослед видеа бира канал."
+      Tooltip: "Yattee сервери и објаве учитане преко Invidious-а увек приказују топ коментаре."
+      Video Default: "Подразумевано за видео"
     Autoplay Comment Animations:
       Label: Аутоматски пуштај GIF-ове у коментарима
       Tooltip: Пуштај анимиране слике у коментарима и одговорима без преласка показивачем преко њих. Смањено кретање их задржава непомичним.
@@ -1243,6 +1248,10 @@ Settings:
       On Window Hide: Када прозор изгуби фокус или се пређе на други прозор
       Wayland Minimize Unsupported: Wayland не пријављује апликацијама умањивање прозора, па овај окидач није доступан. Уместо њега користи „Када прозор изгуби фокус или се пређе на други прозор“, што обухвата и умањивање.
       On Tab Change Mini Player: При промени картице уместо тога се приказује мини-плејер. Да бисте ово користили, искључите „Настави репродукцију након напуштања видеа”.
+    Picture in Picture Buttons:
+      Picture in Picture Buttons: "Дугмад за слику у слици"
+      Previous and Next: "Претходни и следећи видео-снимак"
+      Rewind and Fast Forward: "Премотај уназад и унапред"
     Keep Playing After Leaving Video: Настави репродукцију након напуштања видеа
     Keep Player Visible When Scrolling: Задржи плејер видљивим при померању
     Keep Player Visible When Scrolling Tooltip: Плејер се закачује само док заузима највише половину висине прозора. У супротном, на пример на телефонима у пејзажном режиму или у широким прозорима, уместо тога се приказује мини плејер.
@@ -1326,7 +1335,6 @@ Settings:
       Audio: Звук
       Video: Видео
       Seek Bar and Overlay: Трака за премотавање и преклоп
-      Casting: Емитовање
       Volume Boost Description: Појачава тихе видео снимке
       Mono Audio Description: Пушта оба аудио канала у сваком уху
       Music Mode Description: Пушта брзином 1× и покреће снимке од почетка
@@ -1482,10 +1490,7 @@ Settings:
     Detected FFmpeg and FFprobe Version Template: 'Откривена верзија програма FFmpeg/FFprobe: {version}'
     FFmpeg Managed Not Downloaded: FFmpeg још није преузет. Кликни на дугме испод да га преузмеш.
     System FFmpeg Missing Warning: FFmpeg није пронађен на систему. Неопходан је за спајање видео-снимка и звука, као и за претварање звука. Инсталирај га, подеси прилагођену путању испод или пребаци извор на „Управља OpenTubeX“.
-    Download FFmpeg: Преузми FFmpeg
-    Update FFmpeg: Ажурирај FFmpeg
     Checking FFmpeg: Проверава се FFmpeg…
-    Downloading FFmpeg: Преузима се FFmpeg…
     Detected FFprobe Version Template: 'Откривена верзија програма FFprobe: {version}'
     FFprobe Managed Not Downloaded: FFprobe још није преузет. Кликни на дугме испод да га преузмеш са програмом FFmpeg.
     System FFprobe Missing Warning: FFprobe није пронађен на систему. Неопходан је за испитивање медијских датотека током накнадне обраде. Инсталирај га поред програма FFmpeg или пребаци извор на „Управља OpenTubeX“.
@@ -1549,14 +1554,15 @@ Settings:
     Clear Video Metadata Cache: Обриши кеш метаподатака видео-снимака
     Are you sure you want to clear the video metadata cache?: Желите ли заиста да обришете кеширане наслове, сличице и описе видео-снимака?
     Failed to clear video metadata cache: Брисање кеша метаподатака видео-снимака није успело
-    Video Metadata Cache Size: 'Кеш метаподатака видео-снимака: {size}'
   Storage Settings:
     Storage: Складиште
     Downloaded Media: Евидентирани преузети медији
     Storage Breakdown: Преглед складишта
     Shown Total: Приказано укупно
+    Everything Else: Све остало
     Calculating: Израчунавање…
     Not Available: Тачна величина није доступна
+    Included In Category: Укључено у „{category}“
     At Least: Најмање {size}
     Failed To Read Storage: Неке величине у складишту није могуће прочитати
     Downloaded Media Description: Датотеке видео-снимака, звука и титлова које историја преузимања и даље прати.
@@ -1573,12 +1579,10 @@ Settings:
     Delete Partial Files Confirmation: Желите ли да обришете делимичне датотеке неуспелих преузимања?
     Delete Partial Files Effect: Неуспела преузимања остају на страници „Преузимања“ и почињу испочетка при поновном покушају. Преузимања у реду, паузирана и она која су у току задржавају своје датотеке.
     Replaceable Caches: "Привремени подаци"
-    Application Caches: Кешеви апликације
     Browser Caches: Кешеви прегледача
     Browser Caches Hint: Chromium кешеви за HTTP, GPU, кôд, шејдере, service-worker и речник.
+    Other Browser Caches Hint: Chromium кешеви за GPU, кôд, шејдере, service-worker и речник.
     Clear Android Cache Confirmation: Обрисати кеш Android прегледача?
-    Stored App Data: Сачувани подаци апликације
-    Included In App Data: Укључено у податке апликације приказане изнад
     Browser Runtime Data: Подаци прегледача током рада
     Browser Runtime Data Hint: Chromium складиште сесије и локално складиште, колачићи, стање приватности и мреже и датотеке о падовима.
     Download Tools: Алатке за преузимање
@@ -1878,7 +1882,6 @@ Settings:
     No supported Takeout data: "У овом ZIP-у нису пронађени подржани YouTube подаци."
     Unsupported ZIP compression: "Ова ZIP датотека користи метод компресије који OpenTubeX не може да прочита. Увезите оригиналну датотеку или је поново спакујте стандардном ZIP компресијом."
     Data And Storage: Подаци и складиште
-    Profile Directory: Фасцикла профила
     Open Profile Directory: Отвори фасциклу профила
     Search history file: Датотека историје претраге
     Settings File: Датотека подешавања
@@ -1900,7 +1903,6 @@ Settings:
     Import history formats: 'Подржани формати: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), LibreTube резервна копија (.json), Invidious (.json), NewPipe резервна копија (.zip)'
     Import playlists formats: 'Подржани формати: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv), Invidious (.json), NewPipe резервна копија (.zip), LibreTube (.json), Piped (.json)'
     Import search history formats: 'Подржани формати: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), NewPipe резервна копија (.zip), LibreTube резервна копија (.json)'
-    Channel playback speeds: "Брзине репродукције канала"
     Import channel playback speeds: "Увези брзине репродукције канала"
     Channel playback speeds file: "Фајл брзина репродукције канала"
     Import channel playback speeds formats: "Подржани формати: подаци корисничке скрипте {script} (.json)"
@@ -2286,6 +2288,8 @@ Settings:
       Default Playback Rate: "брзина, брже, спорије"
       Auto Picture in Picture:
         Auto Picture in Picture: "PiP, плутајући прозор, мини плејер, слика у слици"
+      Picture in Picture Buttons:
+        Picture in Picture Buttons: "PiP, плутајући прозор, слика у слици"
       Normalize Loudness: "јачина звука, гласно, тихо"
     Privacy Settings:
       Remember History: "историја гледања, праћење, приватност"
@@ -2358,11 +2362,7 @@ About:
   Downloads: Преузимања
   Changelog: Евиденција промена
   Commit: Ревизија
-  Licensed under the {licenseLink}: Лиценцирано под условима лиценце {licenseLink}
   Matrix: Matrix
-  Email: Е-пошта
-  Please read the {roomRulesLink}: Прочитајте {roomRulesLink}
-  OpenTubeX is made possible by {creditsPageLink}: OpenTubeX постоји захваљујући {creditsPageLink}
   Show tutorial: Прикажи водич
 Profile:
   Keep Data Separate: "Чувај податке одвојено"
@@ -2398,7 +2398,6 @@ Profile:
   Use Initial: Користи иницијал
   The selected image could not be loaded: Изабрана слика није могла да се учита
   Theme Color: Боја теме
-  Go To Profile Manager: Иди на управљање профилима
   Keep Settings Separate: "Задржи подешавања одвојено"
   Keep Settings Separate Tooltip: "Даје овом профилу сопствена подешавања, која су у почетку иста као ваша заједничка подешавања. Док је овај профил активан, промене у Подешавањима важе само за њега. Подешавања овог уређаја, као што су синхронизација, прокси, резервне копије и фасцикле за преузимање, остају заједничка."
   Own Settings: "Сопствена подешавања"
@@ -3221,6 +3220,7 @@ Tooltips:
     Pause on Stream Recovery: "Када видео стрим не успе, а плејер га поново учита или пређе на други формат или механизам, репродукција се паузира и грешка остаје на врху плејера док је не одбаците. Када је искључено, репродукција се наставља, а грешка се накратко приказује као обавештење."
     Pause When Muted: "Паузира видео када га утишате или смањите јачину звука на 0, а наставља га када поново појачате звук. На Android-у и iOS-у ово важи и за јачину звука медија на уређају."
     Continue Playback When Screen Is Locked: 'Наставља репродукцију звука у позадини и пружа Android контроле медија. Искључите да бисте паузирали када апликација више није видљива.'
+    Picture in Picture Buttons: "Дугмад поред репродукције и паузе. Ако нису доступна за видео-снимак, уместо њих се приказују друга."
     Switch to Audio in Background: 'Пушта аудио формате док апликација ради у позадини или је екран искључен, чиме штеди податке и батерију. Слика у слици задржава видео. Видео се враћа када поново отворите апликацију. Захтева наставак репродукције када је екран закључан.'
     Ignore Headphone Controls: 'Занемарује команде за пуштање, паузу и прескакање са Bluetooth уређаја, жичаних слушалица и медијских тастера на тастатурама, како случајни додири слушалица не би прекинули репродукцију. Контроле у апликацији и у медијском обавештењу и даље раде.'
     Pause When Headphones Disconnect: 'Паузира репродукцију када се Bluetooth уређај или жичане слушалице преко којих иде звук искључе, уместо да настави преко звучника.'
@@ -3635,6 +3635,7 @@ Channels:
   Unsubscribe Selected Prompt: Прекинути праћење {count} канала? | Прекинути праћење {count} канала? | Прекинути праћење {count} канала?
   Selected Channels Hidden: '{count} од њих се не приказује уз тренутну претрагу, филтер или групу. | {count} од њих се не приказују уз тренутну претрагу, филтер или групу. | {count} од њих се не приказује уз тренутну претрагу, филтер или групу.'
   Unsubscribed From Channels: Прекинуто праћење {count} канала | Прекинуто праћење {count} канала | Прекинуто праћење {count} канала
+  Subscribed To Channels: 'Запраћен је {count} канал | Запраћена су {count} канала | Запраћено је {count} канала'
   Sort By:
     Last Upload Newest: Последње отпремање (најновије)
     Last Upload Oldest: Последње отпремање (најстарије)
@@ -3647,8 +3648,12 @@ Search Bar:
   Channel Link: "Канал: {title}"
   Open in New Tabs: Отвори у новим картицама
   Videos Added to Queue: '{count} видео је додат у ред | {count} видеа су додата у ред | {count} видеа је додато у ред'
-  Videos Failed to Load: '{count} видео није могао да се учита и изостављен је | {count} видеа нису могла да се учитају и изостављена су | {count} видеа није могло да се учита и изостављено је'
-  Opened Videos in Background Tabs: '{count} видео је отворен у картици у позадини | {count} видеа су отворена у картицама у позадини | {count} видеа је отворено у картицама у позадини'
+  Links Failed to Load: '{count} веза није могла да се учита и изостављена је | {count} везе нису могле да се учитају и изостављене су | {count} веза није могло да се учита и изостављено је'
+  Opened Links in Background Tabs: '{count} веза је отворена у позадини | {count} везе су отворене у картицама у позадини | {count} веза је отворено у картицама у позадини'
+  Open All in New Tabs: 'Отвори све у новим картицама'
+  Save Playlists: 'Сачувај плејлисте'
+  Loading Links: 'Учитавање веза…'
+  Playlists Saved: '{count} плејлиста је сачувана | {count} плејлисте су сачуване | {count} плејлиста је сачувано'
   Search Platform: Претражи {platform} / Иди на URL
   Search All Platforms: Претражи све платформе / Иди на URL
 Theme Discovery:

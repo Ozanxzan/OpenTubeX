@@ -1430,6 +1430,7 @@
           @pause-player="pausePlayer"
           @restart-current-video="restartCurrentVideo"
           @skip-availability-change="handlePlaylistSkipAvailabilityChange"
+          @unavailable-video-kept="handleUnavailableVideoKept"
           @unavailable-video-skipped="handleUnavailablePlaylistVideoSkipped"
           @upcoming-videos-change="handleUpcomingPlaylistVideosChange"
         />

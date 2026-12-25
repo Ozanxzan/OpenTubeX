@@ -1141,6 +1141,7 @@ export default defineComponent({
         if (!this.videoTitle) this.updateTitle()
         this.showSecondaryContent()
         console.error(`Showing error for ${this.videoId}: ${error}`)
+        if (this.releasePlaybackService()) this.showPlaybackFailure(error)
         if (process.env.IS_ELECTRON) {
           window.ftElectron?.tabs?.setPlaybackState('failed', this.tabId)
         }
@@ -1272,9 +1273,11 @@ export default defineComponent({
       // A profile switch reloads the playlists, so a video opened meanwhile missed its user playlist
       if (ready && this.onMountedRun && this.isUserPlaylistRequested && !this.watchingPlaylist) {
         this.checkIfPlaylist()
+        this.applyPlaylistMusicMode()
         // Streams that arrive later fall back to video formats when they have no audio ones
         if (this.playerStreamsPending) {
           this.applyPlaylistAudioOnly()
+          this.initializePlaybackRate()
         } else if (this.selectedUserPlaylist?.audioOnly === true && this.audioFormatAvailable) {
           this.formatBeforeBackground = null
           this.activeFormat = 'audio'
@@ -1418,7 +1421,10 @@ export default defineComponent({
     this.useCustomShortsPlayerForCurrentVideo = this.shortsPlayerEnabled()
     this.videoAspectRatio = this.isShort ? 9 / 16 : null
     // The queue moved on from media on another page.
-    if (takeQueuedPlayback(this.tabId, this.tabRoute.fullPath)) this.queuedPlaybackVideoId = this.videoId
+    if (takeQueuedPlayback(this.tabId, this.tabRoute.fullPath)) {
+      this.queuedPlaybackVideoId = this.videoId
+      this.holdPlaybackService()
+    }
     if (this.applyBackgroundStart()) {
       // Its Watch page has never been shown, so it cannot measure the inline
       // player. The smallest dockable height lets returning to it measure one.
@@ -1487,6 +1493,7 @@ export default defineComponent({
   },
   beforeUnmount: function () {
     this.fullWindowCover.hide()
+    this.$store.commit('endTabMusicModePlaylist', this.tabId ?? 'web')
     // A load still in progress must not go on after the tab closes, and a
     // player still waiting for its turn must leave the queue
     this.videoLoadGeneration++
@@ -1676,9 +1683,19 @@ export default defineComponent({
       // A mini player or Play in Background shows the video without a player yet
       if (this.hasBeenPresented) this.loadingInBackground = false
 
+      // A profile switch reloads the playlists, one of which can start its
+      // videos in Music Mode. The video still plays when they fail to load.
+      if (this.isUserPlaylistRequested && !this.userPlaylistsReady) {
+        await this.$store.dispatch('ensurePlaylistsLoaded').catch(error => {
+          console.error('Failed to read the playlists', error)
+        })
+        if (!this.isCurrentVideoLoad(loadGeneration, requestedVideoId)) { return }
+      }
+
       this.checkIfTimestamp()
       this.checkIfPlaylist()
       this.applyPlaylistAudioOnly()
+      this.applyPlaylistMusicMode()
       this.setViewingModeOnRouteChange()
 
       switch (this.backendPreference) {
@@ -1863,6 +1880,7 @@ export default defineComponent({
 
       this.checkIfPlaylist()
       this.applyPlaylistAudioOnly()
+      this.applyPlaylistMusicMode()
 
       // this has to be below checkIfPlaylist() as theatrePossible needs to know if there is a playlist or not
       this.setViewingModeOnFirstLoad()
@@ -4115,9 +4133,11 @@ export default defineComponent({
       this.currentPlaybackRate = newRate
     },
 
-    destroyPlayer: async function(player = this.$refs.player, options = undefined) {
+    destroyPlayer: async function(player = this.$refs.player, { closing = false, ...options } = {}) {
       this.cancelPlaybackNetworkWait()
       this.playerTeardownInProgress = true
+      // The next video or the reloaded one plays on, also while the app is hidden
+      if (!closing && tabMediaCoordinator.isPlaying(this.tabId ?? 'web')) this.holdPlaybackService()
       try {
         const miniPlayerStartHeight = player.getMiniPlayerHandoffHeight?.() ?? 0
         const uiState = await player.destroyPlayer(options)

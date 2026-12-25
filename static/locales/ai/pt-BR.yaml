@@ -26,6 +26,9 @@ See changes and update: Ver alterações e atualizar
 Dismiss: Ignorar
 Update to {version}: Atualizar para {version}
 Global:
+  Counts:
+    Playlist Count: '{count} playlist | {count} de playlists | {count} playlists'
+    Hashtag Count: '{count} hashtag | {count} de hashtags | {count} hashtags'
   Ambient Mode: Modo ambiente
   Loading More: Carregando mais
   New: Novo
@@ -197,8 +200,6 @@ Subscriptions:
   Refreshing Subscription Live Streams: Atualizando as transmissões ao vivo das inscrições
   Refreshing Subscription Posts: Atualizando as publicações das inscrições
   New Content: Novo conteúdo
-  New Feed Refresh Warning Title: Atualizar todos os feeds de inscrições?
-  New Feed Refresh Warning: Atualizar todos os tipos de conteúdo para {count} inscrição pode demorar bastante tempo. Deseja continuar? | Atualizar todos os tipos de conteúdo para {count} inscrições pode demorar bastante tempo. Deseja continuar? | Atualizar todos os tipos de conteúdo para {count} inscrições pode demorar bastante tempo. Deseja continuar?
   New Since Last Refresh: Novidades desde a última atualização
   Mark As Seen: Marcar como visto
   Mark All as Seen: Marcar tudo como visto
@@ -293,8 +294,6 @@ Subscriptions:
     Channel Already Followed: Você já segue este canal.
     Channel Could Not Be Loaded: Não foi possível carregar o canal.
     No Platform Channels: Você ainda não segue nenhum canal de {platform}.
-    Unfollow Channel: Deixar de seguir {channel}
-    Go To Channel: Ir para {channel}
     Follow: Seguir
     Following: Seguindo
     Clips: Clipes
@@ -352,6 +351,8 @@ User Playlists:
   Remove Unavailable Videos Confirmation: "Remover vídeos indisponíveis? Encontrados: {count}. Não foi possível verificar: {uncertain}. Os vídeos não verificados serão mantidos."
   No Unavailable Videos Found With Unchecked Videos: "Nenhum vídeo indisponível encontrado. Não foi possível verificar: {uncertain}."
   Add Missing Videos: "Adicionar vídeos ausentes da playlist original"
+  Add New Source Videos: "Adicionar automaticamente os novos vídeos da playlist original"
+  Add New Source Videos Tooltip: "Verifica a playlist original a cada hora enquanto o aplicativo está aberto e quando você abre esta playlist. A primeira verificação adiciona todos os vídeos ausentes. Os vídeos que você remover depois não voltam a ser adicionados."
   Source Playlist: "Playlist original"
   Save Playlist: "Salvar playlist"
   Remove Saved Playlist: "Remover playlist salva"
@@ -678,7 +679,6 @@ Settings:
       Closing Tabs: Fechar várias guias
       Loading Tabs: Carregar várias guias
       Unloading Tabs: Descarregar várias guias
-      Refreshing All Feeds: Atualizar muitas inscrições
       Quitting With Running Downloads: 'Sair ou reiniciar com downloads em andamento'
     Remember Tab Navigation History: "Lembrar o histórico de voltar e avançar das abas"
     New Tab Position:
@@ -810,6 +810,11 @@ Settings:
     Auto Load Comments:
       Label: Carregamento automático de comentários
       Tooltip: Carregar os comentários ao abrir a página e carregar mais enquanto você rola.
+    Default Comment Order:
+      Default Comment Order: "Ordem padrão dos comentários"
+      Description: "Como os comentários são ordenados quando você abre um vídeo ou uma postagem. O canal escolhe a ordem padrão do vídeo."
+      Tooltip: "Os servidores Yattee e as postagens carregadas pelo Invidious sempre mostram os melhores comentários."
+      Video Default: "Padrão do vídeo"
     Autoplay Comment Animations:
       Label: Reproduzir automaticamente GIFs nos comentários
       Tooltip: Reproduz as imagens animadas dos comentários e das respostas sem precisar passar o cursor sobre elas. Com Movimento reduzido elas ficam paradas.
@@ -1176,6 +1181,10 @@ Settings:
       On Window Hide: Quando a janela perde o foco ou se muda para outra janela
       Wayland Minimize Unsupported: O Wayland não comunica às aplicações quando uma janela é minimizada, pelo que este acionador não está disponível. Use «Quando a janela perde o foco ou se muda para outra janela», que também abrange a minimização.
       On Tab Change Mini Player: Ao mudar de guia, o minileitor é exibido no lugar. Para usar isto, desative “Continuar reproduzindo ao sair de um vídeo”.
+    Picture in Picture Buttons:
+      Picture in Picture Buttons: "Botões de imagem na imagem"
+      Previous and Next: "Vídeo anterior e próximo"
+      Rewind and Fast Forward: "Retroceder e avançar"
     Keep Playing After Leaving Video: Continuar reproduzindo ao sair de um vídeo
     Keep Player Visible When Scrolling: Manter o player visível ao rolar
     Keep Player Visible When Scrolling Tooltip: O player só é fixado enquanto ocupa no máximo metade da altura da janela. Caso contrário, como em celulares na horizontal ou em janelas largas, o miniplayer é exibido no lugar.
@@ -1255,7 +1264,6 @@ Settings:
       Audio: Áudio
       Video: Vídeo
       Seek Bar and Overlay: Barra de progresso e sobreposição
-      Casting: Transmissão
       Volume Boost Description: Aumenta o volume de vídeos baixos
       Mono Audio Description: Reproduz os dois canais de áudio em cada ouvido
       Music Mode Description: Reproduz em 1× e inicia os vídeos do começo
@@ -1411,10 +1419,7 @@ Settings:
     Detected FFmpeg and FFprobe Version Template: 'Versão do FFmpeg/FFprobe detectada: {version}'
     FFmpeg Managed Not Downloaded: O FFmpeg ainda não foi baixado. Clique no botão abaixo para o baixar.
     System FFmpeg Missing Warning: O FFmpeg não foi encontrado no sistema. Ele é necessário para combinar vídeo e áudio e para converter áudio. Instale-o, defina um caminho personalizado abaixo ou altere a origem para «Gerenciado pelo OpenTubeX».
-    Download FFmpeg: Transferir FFmpeg
-    Update FFmpeg: Atualizar FFmpeg
     Checking FFmpeg: Verificando o FFmpeg…
-    Downloading FFmpeg: Baixando o FFmpeg…
     Detected FFprobe Version Template: 'Versão do FFprobe detectada: {version}'
     FFprobe Managed Not Downloaded: O FFprobe ainda não foi baixado. Clique no botão abaixo para o baixar com o FFmpeg.
     System FFprobe Missing Warning: O FFprobe não foi encontrado no sistema. Ele é necessário para inspecionar conteúdo de mídia durante o pós-processamento. Instale-o com o FFmpeg ou altere a origem para «Gerenciado pelo OpenTubeX».
@@ -1478,14 +1483,15 @@ Settings:
     Clear Video Metadata Cache: Limpar cache de metadados dos vídeos
     Are you sure you want to clear the video metadata cache?: Tem certeza de que deseja limpar os títulos, as miniaturas e as descrições dos vídeos em cache?
     Failed to clear video metadata cache: Falha ao limpar a cache de metadados dos vídeos
-    Video Metadata Cache Size: 'Cache de metadados dos vídeos: {size}'
   Storage Settings:
     Storage: Armazenamento
     Downloaded Media: Conteúdo de mídia baixado registrado
     Storage Breakdown: Detalhes do armazenamento
     Shown Total: Total apresentado
+    Everything Else: Todo o resto
     Calculating: Calculando…
     Not Available: Tamanho exato indisponível
+    Included In Category: Incluído em “{category}”
     At Least: Pelo menos {size}
     Failed To Read Storage: Não foi possível ler alguns tamanhos de armazenamento
     Downloaded Media Description: Arquivos de vídeo, áudio e legendas ainda registrados no histórico de downloads.
@@ -1502,12 +1508,10 @@ Settings:
     Delete Partial Files Confirmation: Excluir os arquivos parciais dos downloads com falha?
     Delete Partial Files Effect: Downloads com falha permanecem na página «Downloads» e recomeçam do início em uma nova tentativa. Downloads na fila, pausados e em andamento mantêm seus arquivos.
     Replaceable Caches: "Dados temporários"
-    Application Caches: Caches do aplicativo
     Browser Caches: Caches do navegador
     Browser Caches Hint: Caches HTTP, de GPU, código, shaders, service workers e dicionários do Chromium.
+    Other Browser Caches Hint: Caches de GPU, código, shaders, service workers e dicionários do Chromium.
     Clear Android Cache Confirmation: Limpar o cache do aplicativo Android?
-    Stored App Data: Dados salvos do aplicativo
-    Included In App Data: Incluído nos dados do aplicativo mostrados acima
     Browser Runtime Data: Dados de execução do navegador
     Browser Runtime Data Hint: Armazenamento local e de sessão, cookies, estado de privacidade e de rede e arquivos de falhas do Chromium.
     Download Tools: Ferramentas de download
@@ -1804,14 +1808,12 @@ Settings:
     No supported Takeout data: "Nenhum dado compatível do YouTube foi encontrado neste ZIP."
     Unsupported ZIP compression: "Este arquivo ZIP usa um método de compactação que o OpenTubeX não consegue ler. Importe o arquivo original ou compacte-o novamente com a compactação ZIP padrão."
     Data And Storage: Dados e armazenamento
-    Profile Directory: Pasta do perfil
     Open Profile Directory: Abrir pasta do perfil
     Invalid JSON row, skipping item: JSON inválido na linha {row}; o item será ignorado
     Import subscriptions formats: 'Formatos suportados: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv, .json, .opml), NewPipe (.json), backup do NewPipe (.zip), backup do LibreTube ou exportação do FreeTube (.json)'
     Import history formats: 'Formatos suportados: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), backup do LibreTube (.json), Invidious (.json), backup do NewPipe (.zip)'
     Import playlists formats: 'Formatos suportados: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv), Invidious (.json), backup do NewPipe (.zip), LibreTube (.json), Piped (.json)'
     Import search history formats: 'Formatos suportados: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), backup do NewPipe (.zip), backup do LibreTube (.json)'
-    Channel playback speeds: "Velocidades de reprodução dos canais"
     Import channel playback speeds: "Importar velocidades de reprodução dos canais"
     Channel playback speeds file: "Arquivo de velocidades de reprodução dos canais"
     Import channel playback speeds formats: "Formatos suportados: dados do userscript {script} (.json)"
@@ -2186,6 +2188,8 @@ Settings:
       Default Playback Rate: "velocidade, acelerar, mais rápido, mais devagar"
       Auto Picture in Picture:
         Auto Picture in Picture: "PiP, picture-in-picture, janela flutuante, miniplayer"
+      Picture in Picture Buttons:
+        Picture in Picture Buttons: "PiP, picture-in-picture, janela flutuante"
       Normalize Loudness: "volume, som alto, som baixo, nivelar volume"
     Privacy Settings:
       Remember History: "histórico de exibição, rastreamento, privacidade"
@@ -2259,7 +2263,6 @@ About:
   Changelog: Registro de alterações
   Commit: Commit
   Matrix: Matrix
-  Email: Correio eletrónico
   Show tutorial: Mostrar tutorial
 Profile:
   Keep Data Separate: "Manter os dados separados"
@@ -3090,6 +3093,7 @@ Tooltips:
     Pause on Stream Recovery: "Quando a transmissão de vídeo falha e o player a recarrega ou muda para outro formato ou mecanismo, a reprodução é pausada e o erro fica no topo do player até você dispensá-lo. Quando desativado, a reprodução continua e o erro aparece brevemente como notificação."
     Pause When Muted: "Pausa o vídeo quando você o silencia ou abaixa o volume para 0 e o retoma quando você aumenta o volume novamente. No Android e no iOS, isso também vale para o volume de mídia do dispositivo."
     Continue Playback When Screen Is Locked: 'Mantém o áudio tocando em segundo plano e fornece controles de mídia do Android. Desative para pausar quando o aplicativo não estiver mais visível.'
+    Picture in Picture Buttons: "Os botões ao lado de Reproduzir e Pausar. Se não estiverem disponíveis para um vídeo, os outros aparecem."
     Switch to Audio in Background: 'Reproduz formatos de áudio enquanto o app está em segundo plano ou a tela está desligada, o que economiza dados e bateria. O picture-in-picture mantém o vídeo. O vídeo volta quando você abre o app novamente. Requer que a reprodução continue com a tela bloqueada.'
     Ignore Headphone Controls: 'Ignora comandos de reproduzir, pausar e pular de dispositivos Bluetooth, fones com fio e teclas de mídia de teclados, para que toques acidentais nos fones de ouvido não interrompam a reprodução. Os controles no app e na notificação de mídia continuam funcionando.'
     Pause When Headphones Disconnect: 'Pausa a reprodução quando o dispositivo Bluetooth ou os fones de ouvido com fio que reproduzem o áudio são desconectados, em vez de continuar no alto-falante.'
@@ -3500,6 +3504,7 @@ Channels:
   Unsubscribe Selected Prompt: Remover inscrição de {count} canal? | Remover inscrição de {count} de canais? | Remover inscrição de {count} canais?
   Selected Channels Hidden: '{count} deles não aparece com a pesquisa, o filtro ou o grupo atual. | {count} deles não aparecem com a pesquisa, o filtro ou o grupo atual. | {count} deles não aparecem com a pesquisa, o filtro ou o grupo atual.'
   Unsubscribed From Channels: Inscrição removida de {count} canal | Inscrição removida de {count} de canais | Inscrição removida de {count} canais
+  Subscribed To Channels: 'Inscrito em {count} canal | Inscrito em {count} de canais | Inscrito em {count} canais'
   Sort By:
     Last Upload Newest: Último envio (mais recente)
     Last Upload Oldest: Último envio (mais antigo)
@@ -3620,8 +3625,12 @@ Search Bar:
   Channel Link: "Canal: {title}"
   Open in New Tabs: Abrir em novas abas
   Videos Added to Queue: '{count} vídeo adicionado à fila | {count} de vídeos adicionados à fila | {count} vídeos adicionados à fila'
-  Videos Failed to Load: 'Não foi possível carregar {count} vídeo, que foi omitido | Não foi possível carregar {count} de vídeos, que foram omitidos | Não foi possível carregar {count} vídeos, que foram omitidos'
-  Opened Videos in Background Tabs: '{count} vídeo aberto em uma aba em segundo plano | {count} de vídeos abertos em abas em segundo plano | {count} vídeos abertos em abas em segundo plano'
+  Links Failed to Load: 'Não foi possível carregar {count} link, que foi omitido | Não foi possível carregar {count} de links, que foram omitidos | Não foi possível carregar {count} links, que foram omitidos'
+  Opened Links in Background Tabs: '{count} link aberto em uma aba em segundo plano | {count} de links abertos em abas em segundo plano | {count} links abertos em abas em segundo plano'
+  Open All in New Tabs: 'Abrir tudo em novas abas'
+  Save Playlists: 'Salvar playlists'
+  Loading Links: 'Carregando links…'
+  Playlists Saved: '{count} playlist salva | {count} de playlists salvas | {count} playlists salvas'
   Search Platform: Buscar em {platform} ou digite um URL
   Search All Platforms: Buscar em todas as plataformas ou digite um URL
 

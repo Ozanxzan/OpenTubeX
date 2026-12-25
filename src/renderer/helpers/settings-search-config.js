@@ -6,6 +6,7 @@ const GENERAL_BEHAVIOR_TAB_KEYS = new Set([
   'Check for Updates',
   'Confirm Before',
   'Confirmation Options',
+  'Default Comment Order',
   'Default Landing Page',
   'Haptic Feedback',
   'Ignore System Haptics Setting',
@@ -107,7 +108,6 @@ const PRIVACY_STORAGE_KEYS = new Set([
 ])
 
 const DATA_STORAGE_KEYS = new Set([
-  'Profile Directory',
   'Open Profile Directory'
 ])
 
@@ -201,6 +201,7 @@ const PLAYER_VIEWING_TAB_KEYS = new Set([
   'Keep Player Visible When Scrolling Tooltip',
   'Keep Playing After Leaving Video',
   'Keep Status Bar Hidden in Fullscreen',
+  'Picture in Picture Buttons',
   'Rotate Wide Videos to Landscape in Fullscreen',
   'Screenshot',
   'Timestamp Notes'
@@ -829,6 +830,7 @@ export const SETTINGS_SEARCH_SELECT_GROUP_LABELS = {
     'Built-in Streams': ['Built-in Streams'],
     'System Tray': ['System Tray', 'Show Icon', 'Close to Tray', 'Minimize to Tray'],
     'Mobile Layout': ['Mobile Layout'],
+    'Default Comment Order': ['Default Comment Order'],
     'New Tab Position': ['New Tab Position'],
     'Tab Close Focus': ['Tab Close Focus'],
     'Startup Behavior': ['Startup Behavior'],
@@ -862,6 +864,7 @@ export const SETTINGS_SEARCH_SELECT_GROUP_LABELS = {
     'Caption Appearance': [],
     'Default Viewing Mode': ['Default Viewing Mode', 'Tooltip'],
     'Auto Picture in Picture': ['Auto Picture in Picture'],
+    'Picture in Picture Buttons': ['Picture in Picture Buttons'],
     'Swipe Gestures': ['Left', 'Right', 'Fullscreen Brightness'],
     'Default Media Format': ['Default Media Format'],
     'Default Quality': ['Default Quality'],
@@ -936,16 +939,16 @@ export const SETTINGS_SEARCH_SELECT_GROUP_LABELS = {
 export const SETTINGS_SEARCH_EXCLUDED_MESSAGE_PATHS = {
   // Options of the video description select, and the buttons of the blocked items list
   distraction: new Set([
-    'Sections.Digital Wellbeing', 'Sections.Visible While Paused', 'Hide', 'Collapsed', 'Expanded', 'Add', 'Remove',
-    // No section has this heading.
-    'Sections.Side Bar'
+    'Sections.Digital Wellbeing', 'Sections.Visible While Paused', 'Hide', 'Collapsed', 'Expanded', 'Add', 'Remove'
   ]),
   'context-menu-search': new Set(['Engine Name', 'Search URL', 'Add Engine']),
   password: new Set(['Confirm Password']),
   // Statuses, the chart's description, and the buttons of each storage item, which name no setting
   storage: new Set([
-    'Shown Total', 'Calculating', 'Not Available', 'In Memory', 'Managed By Electron', 'Included In App Data',
-    'Clear Records', 'Clear Cache', 'Storage Breakdown', 'Cleanup Complete'
+    'Shown Total', 'Everything Else', 'Calculating', 'Not Available', 'In Memory', 'Managed By Electron',
+    'Included In Category', 'Clear Records', 'Clear Cache', 'Storage Breakdown', 'Cleanup Complete',
+    // Only in the chart, which hides them when empty and combines the smallest parts
+    'Download Tools', 'Browser Runtime Data', 'Other Profile Files', 'Other App Files'
   ]),
   player: new Set(['Playback Speed Name', 'Use Automatic Playback Speed Name']),
   'sponsor-block': new Set(['Generated SponsorBlock User ID Copy Button']),
@@ -956,9 +959,6 @@ export const SETTINGS_SEARCH_EXCLUDED_MESSAGE_PATHS = {
     'Download yt-dlp',
     'Update yt-dlp',
     'Downloading yt-dlp',
-    'Download FFmpeg',
-    'Update FFmpeg',
-    'Downloading FFmpeg',
     'Download FFmpeg and FFprobe',
     'Update FFmpeg and FFprobe',
     'Downloading FFmpeg and FFprobe',

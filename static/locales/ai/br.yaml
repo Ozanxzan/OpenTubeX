@@ -73,6 +73,9 @@ See changes and update: "Gwelet ar c'hemmoù ha hizivaat"
 Dismiss: "Leuskel a-gostez"
 Update to {version}: "Hizivaat da {version}"
 Global:
+  Counts:
+    Playlist Count: '{count} roll-lenn | {count} roll-lenn | {count} roll-lenn | {count} a rolloù-lenn | {count} roll-lenn'
+    Hashtag Count: '{count} ger-klik | {count} c''her-klik | {count} ger-klik | {count} a c''herioù-klik | {count} ger-klik'
   Ambient Mode: "Mod endro"
   Loading More: "O kargañ muioc'h"
   New: "Nevez"
@@ -244,8 +247,6 @@ Subscriptions:
   Refreshing Subscription Live Streams: "Oc'h adkargañ skignadoù war-eeun ar c'houmanantoù"
   Refreshing Subscription Posts: "Oc'h adkargañ pennadoù ar c'houmanantoù"
   New Content: "Endalc'had nevez"
-  New Feed Refresh Warning Title: "Adkargañ holl wazhioù ar c'houmanantoù?"
-  New Feed Refresh Warning: "Adkargañ an holl zoareoù endalc'had evit {count} c'houmanant a c'hall padout pell. Kenderc'hel? | Adkargañ an holl zoareoù endalc'had evit {count} goumanant a c'hall padout pell. Kenderc'hel? | Adkargañ an holl zoareoù endalc'had evit {count} c'houmanant a c'hall padout pell. Kenderc'hel? | Adkargañ an holl zoareoù endalc'had evit {count} c'houmanant a c'hall padout pell. Kenderc'hel? | Adkargañ an holl zoareoù endalc'had evit {count} koumanant a c'hall padout pell. Kenderc'hel?"
   New Since Last Refresh: "Nevez abaoe an adkargañ diwezhañ"
   Mark As Seen: "Merkañ evel gwelet"
   Mark All as Seen: "Merkañ pep tra evel gwelet"
@@ -340,8 +341,6 @@ Subscriptions:
     Channel Already Followed: Heuliañ a rit ar chadenn-mañ dija.
     Channel Could Not Be Loaded: N'eus ket bet gallet kargañ ar chadenn.
     No Platform Channels: Ne heuliit chadenn ebet war {platform} c'hoazh.
-    Unfollow Channel: Paouez da heuliañ {channel}
-    Go To Channel: Mont d'ar chadenn {channel}
     Follow: Heuliañ
     Following: O heuliañ
     Clips: Klipoù
@@ -395,6 +394,8 @@ User Playlists:
   Remove Unavailable Videos Confirmation: "Dilemel ar videoioù n'int ket hegerz ? Kavet : {count}. N'haller ket gwiriañ : {uncertain}. Miret e vo ar videoioù na oant ket gwiriet."
   No Unavailable Videos Found With Unchecked Videos: "N'eus bet kavet video dihegerz ebet. N'haller ket gwiriañ : {uncertain}."
   Add Missing Videos: "Ouzhpennañ ar videoioù a vank eus ar roll-lenn orin"
+  Add New Source Videos: "Ouzhpennañ ent emgefre ar videoioù nevez eus ar roll-lenn orin"
+  Add New Source Videos Tooltip: "Gwiriañ a ra ar roll-lenn orin bep eur e-pad m'eo digor an arload, ha pa zigorit ar roll-lenn-mañ. Ar gwiriadenn gentañ a ouzhpenn an holl videoioù a vank. Ar videoioù a zilamit goude-se a chom dilamet."
   Source Playlist: "Roll-lenn orin"
   Save Playlist: "Enrollañ ar roll-lenn"
   Remove Saved Playlist: "Lemel ar roll-lenn enrollet"
@@ -725,7 +726,6 @@ Settings:
       Closing Tabs: "Serriñ meur a ivinell"
       Loading Tabs: "Kargañ meur a ivinell"
       Unloading Tabs: "Diskargañ meur a ivinell"
-      Refreshing All Feeds: "Freskaat kalz a goumanantoù"
       Quitting With Running Downloads: 'Kuitaat pe adloc''hañ e-pad ma ez eus pellgargadurioù o vont en-dro'
     Remember Tab Navigation History: "Derc'hel soñj eus istor a-dreñv hag a-raok an ivinelloù"
     New Tab Position:
@@ -857,6 +857,11 @@ Settings:
     Auto Load Comments:
       Label: Kargañ an evezhiadennoù ent emgefreek
       Tooltip: Kargañ an evezhiadennoù pa vez digoret ar bajenn ha kargañ muioc'h a evezhiadennoù en ur zibunañ.
+    Default Comment Order:
+      Default Comment Order: "Urzh dre ziouer an evezhiadennoù"
+      Description: "Penaos e vez rummet an evezhiadennoù pa zigorit ur video pe un embannadenn. Ar chadenn a zibab urzh dre ziouer ar video."
+      Tooltip: "Diskouez a ra servijerioù Yattee hag an embannadennoù karget dre Invidious an evezhiadennoù gwellañ bepred."
+      Video Default: "Urzh dre ziouer ar video"
     Autoplay Comment Animations:
       Label: Lenn ar GIFoù en evezhiadennoù ent emgefre
       Tooltip: Lenn ar skeudennoù bev en evezhiadennoù hag er respontoù hep tremen warno. Gant « Fiñvoù digresket » e chomont difiñv.
@@ -1224,6 +1229,10 @@ Settings:
       On Window Hide: "Pa goll ar prenestr ar fokus pe pa vez kuzh"
       Wayland Minimize Unsupported: "Wayland ne gemenn ket izelaat ar prenestr d'an arloadoù, setu n'eo ket hegerz an deraouer-mañ. Implijit «Pa goll ar prenestr ar fokus pe pa vez kuzh» en e lec'h; talvezout a ra ivez evit an izelaat."
       On Tab Change Mini Player: Pa vez cheñchet ivinell e vez diskouezet al lenner bihan en e lec'h. Evit implijout an dra-se, diweredekait “Kenderc'hel da lenn goude kuitaat ur video”.
+    Picture in Picture Buttons:
+      Picture in Picture Buttons: "Boutonoù Skeudenn e-barzh skeudenn"
+      Previous and Next: "Video kent ha video war-lerc’h"
+      Rewind and Fast Forward: "Distreiñ war-gil ha mont war-raok buan"
     Keep Playing After Leaving Video: Kenderc'hel da lenn goude kuitaat ur video
     Keep Player Visible When Scrolling: Mirout al lenner war wel pa ziskenner
     Keep Player Visible When Scrolling Tooltip: "Ne vez spilhennet al lenner nemet e-pad ma ne bak ket muioc'h eget hanter uhelder ar prenestr. A-hend-all, evel war ar pellgomzerioù e mod gweledva pe er prenestroù ledan, e vez diskouezet ar mini-lenner en e lec'h."
@@ -1303,7 +1312,6 @@ Settings:
       Audio: Son
       Video: Video
       Seek Bar and Overlay: Barrenn glask ha gwiskad
-      Casting: Skignañ
       Volume Boost Description: Kreñvaat a ra son ar videoioù sioul
       Mono Audio Description: Seniñ a ra an div ganol son e pep skouarn
       Music Mode Description: Lenn a ra da 1× ha loc’hañ a ra ar videoioù adalek ar penn-kentañ
@@ -1459,10 +1467,7 @@ Settings:
     Detected FFmpeg and FFprobe Version Template: "Stumm FFmpeg/FFprobe dinoet: {version}"
     FFmpeg Managed Not Downloaded: "N'eo ket bet pellgarget FFmpeg c'hoazh. Klikit war ar bouton amañ dindan evit e bellgargañ."
     System FFmpeg Missing Warning: "N'eo ket bet kavet FFmpeg war ho reizhiad. Rekis eo evit kendeuziñ ar video hag ar son hag evit amdreiñ ar son. Staliit anezhañ, lakait un hent personelaet amañ dindan pe dibabit «Meret gant OpenTubeX» evel tarzh."
-    Download FFmpeg: "Pellgargañ FFmpeg"
-    Update FFmpeg: "Hizivaat FFmpeg"
     Checking FFmpeg: "O wiriañ FFmpeg…"
-    Downloading FFmpeg: "O pellgargañ FFmpeg…"
     Detected FFprobe Version Template: "Stumm FFprobe dinoet: {version}"
     FFprobe Managed Not Downloaded: "N'eo ket bet pellgarget FFprobe c'hoazh. Klikit war ar bouton amañ dindan evit e bellgargañ gant FFmpeg."
     System FFprobe Missing Warning: "N'eo ket bet kavet FFprobe war ho reizhiad. Rekis eo evit ensellet ar mediaoù e-pad an eiltretañ. Staliit anezhañ e-kichen FFmpeg pe dibabit «Meret gant OpenTubeX» evel tarzh."
@@ -1526,14 +1531,15 @@ Settings:
     Clear Video Metadata Cache: "Skarzhañ krubuilh metaroadennoù ar videoioù"
     Are you sure you want to clear the video metadata cache?: "Ha sur oc'h e faot deoc'h skarzhañ titloù, skeudennigoù ha deskrivadurioù ar videoioù er grubuilh?"
     Failed to clear video metadata cache: "C'hwitet eo skarzhañ krubuilh metaroadennoù ar videoioù"
-    Video Metadata Cache Size: "Krubuilh metaroadennoù ar videoioù: {size}"
   Storage Settings:
     Storage: "Kadaviñ"
     Downloaded Media: "Mediaoù pellgarget heuliet"
     Storage Breakdown: "Munudoù ar c'hadaviñ"
     Shown Total: "Hollad diskouezet"
+    Everything Else: Pep tra all
     Calculating: "O jediñ…"
     Not Available: "N'eo ket hegerz ar ment resis"
+    Included In Category: E-barzh “{category}”
     At Least: "{size} da vihanañ"
     Failed To Read Storage: "N'eus ket bet gallet lenn mentoù kadaviñ zo"
     Downloaded Media Description: "Restroù video, son hag istitloù a vez heuliet c'hoazh gant istor ar pellgargadennoù."
@@ -1550,12 +1556,10 @@ Settings:
     Delete Partial Files Confirmation: Dilemel restroù darnel ar pellgargadennoù c'hwitet?
     Delete Partial Files Effect: Ar pellgargadennoù c'hwitet a chom war pajenn ar Pellgargadennoù ha kregiñ a reont adarre pa vez klasket adarre. Ar pellgargadennoù en ur renkad, e powes hag o vont en-dro a zalc'h o restroù.
     Replaceable Caches: "Roadennoù berrbad"
-    Application Caches: "Krubuilhoù an arload"
     Browser Caches: "Krubuilhoù ar merdeer"
     Browser Caches Hint: "Krubuilhoù HTTP, GPU, kod, skeuderaozer, worker gwazerezh ha geriadur Chromium."
+    Other Browser Caches Hint: Krubuilhoù GPU, kod, skeuderaozer, worker gwazerezh ha geriadur Chromium.
     Clear Android Cache Confirmation: "Skarzhañ memor kuzh merdeer Android?"
-    Stored App Data: "Roadennoù an arload kadavet"
-    Included In App Data: "E-barzh roadennoù an arload diskouezet a-us"
     Browser Runtime Data: "Roadennoù erounit ar merdeer"
     Browser Runtime Data Hint: "Estez ha kadaviñ lec'hel Chromium, toupinoù, stad ar prevezded hag ar rouedad, ha restroù sac'hadenn."
     Download Tools: Ostilhoù pellgargañ
@@ -1852,14 +1856,12 @@ Settings:
     No supported Takeout data: "N’eus bet kavet roadenn YouTube skoret ebet er ZIP-mañ."
     Unsupported ZIP compression: "Ar restr ZIP-mañ a implij un doare gwaskañ na c'hall ket OpenTubeX lenn. Enporzhiit ar restr orin, pe gwaskit anezhi en-dro gant ar gwaskañ ZIP skoueriek."
     Data And Storage: "Roadennoù ha kadaviñ"
-    Profile Directory: "Teuliad ar profil"
     Open Profile Directory: "Digeriñ teuliad ar profil"
     Invalid JSON row, skipping item: "JSON didalvoudek war al linenn {row}; lezet eo an elfenn a-gostez"
     Import subscriptions formats: "Mentrezhioù skoret: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv, .json, .opml), NewPipe (.json), gwaredadenn NewPipe (.zip), gwaredadenn LibreTube pe ezporzhadenn FreeTube (.json)"
     Import history formats: "Mentrezhioù skoret: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), gwaredadenn LibreTube (.json), Invidious (.json), gwaredadenn NewPipe (.zip)"
     Import playlists formats: "Mentrezhioù skoret: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv), Invidious (.json), gwaredadenn NewPipe (.zip), LibreTube (.json), Piped (.json)"
     Import search history formats: "Mentrezhioù skoret: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), gwaredadenn NewPipe (.zip), gwaredadenn LibreTube (.json)"
-    Channel playback speeds: "Tizhoù lenn ar chadennoù"
     Import channel playback speeds: "Enporzhiañ tizhoù lenn ar chadennoù"
     Channel playback speeds file: "Restr tizhoù lenn ar chadennoù"
     Import channel playback speeds formats: "Mentrezhioù skoret: stokadur ar skript implijer {script} (.json)"
@@ -2236,6 +2238,8 @@ Settings:
       Default Playback Rate: "tizh, buanoc'h, goustadikoc'h"
       Auto Picture in Picture:
         Auto Picture in Picture: "PiP, skeudenn e-barzh skeudenn, prenestr war neuñv, lenner bihan"
+      Picture in Picture Buttons:
+        Picture in Picture Buttons: "PiP, skeudenn e-barzh skeudenn, prenestr war neuñv"
       Normalize Loudness: "ampled, son, re greñv, re izel"
     Privacy Settings:
       Remember History: "roll istor, heuliañ, prevezded"
@@ -2309,7 +2313,6 @@ About:
   Changelog: Deizlevr ar cheñchamantoù
   Commit: "Engouestl"
   Matrix: Matrix
-  Email: "Postel"
   Show tutorial: Diskouez ar c’helenn
 Profile:
   Keep Data Separate: "Derc'hel ar roadennoù a-hent"
@@ -3148,6 +3151,7 @@ Tooltips:
     Pause on Stream Recovery: "Pa c'hwit al lanv video hag e adkarg al lenner anezhañ pe e tremen d'ur furmad pe d'ur c'heflusker all, e vez ehanet al lenn hag e chom ar fazi e krec'h al lenner betek ma vo kuzhet ganeoc'h. Diweredekaet, e kendalc'h al lenn hag e vez diskouezet ar fazi berr evel ur gemenadenn."
     Pause When Muted: "Ehanañ a ra ar video pa vez mudet ganeoc'h pe pa vez lakaet ar son da 0, hag adkregiñ a ra pa vez kresket ar son en-dro. War Android hag iOS e talvez ivez evit son ar mediaoù en trevnad."
     Continue Playback When Screen Is Locked: 'Dalc’h a ra ar son o vont en-dro en drekleur ha reiñ a ra reolerezhioù media Android. Diweredekait evit lakaat war ehan pa ne vez ket mui gwelet an arload.'
+    Picture in Picture Buttons: "Ar boutonoù e-kichen Lenn hag Ehan. Ma n’int ket hegerz evit ur video e teu ar re all war wel en o lec’h."
     Switch to Audio in Background: 'Lenn a ra ar mentrezhoù son e-pad ma vez an arload en drekleur pe ma vez lazhet ar skramm, ar pezh a espern roadennoù hag ar batiri. Skeudenn-e-skeudenn a vir ar video. Distreiñ a ra ar video pa zigorit an arload en-dro. Ret eo kenderc’hel al lenn pa vez prennet ar skramm.'
     Ignore Headphone Controls: 'Ober a ra fae ouzh an urzhioù lenn, ehan ha lammat a zeu eus an trobarzhioù Bluetooth, ar selaouelloù orjalennek hag alc''hwezioù media ar c''hlavieroù, evit ma ne vo ket troc''het al lenn gant ur stokadenn dre fazi war ar selaouelloù. Kendalc''h a ra an arloadoù en arload hag er c''hemenn media da labourat.'
     Pause When Headphones Disconnect: 'Ehanañ al lenn pa vez digennasket an trevnad Bluetooth pe ar selaouelloù orjalennek a c''hoari ar son, e-lec''h kenderc''hel war an uhelgomzer.'
@@ -3558,6 +3562,7 @@ Channels:
   Unsubscribe Selected Prompt: Digoumanantiñ diouzh {count} chadenn? | Digoumanantiñ diouzh {count} chadenn? | Digoumanantiñ diouzh {count} chadenn? | Digoumanantiñ diouzh {count} chadenn? | Digoumanantiñ diouzh {count} chadenn?
   Selected Channels Hidden: N'eo ket diskouezet {count} anezho gant an enklask, ar sil pe ar strollad bremanel. | N'eo ket diskouezet {count} anezho gant an enklask, ar sil pe ar strollad bremanel. | N'eo ket diskouezet {count} anezho gant an enklask, ar sil pe ar strollad bremanel. | N'eo ket diskouezet {count} anezho gant an enklask, ar sil pe ar strollad bremanel. | N'eo ket diskouezet {count} anezho gant an enklask, ar sil pe ar strollad bremanel.
   Unsubscribed From Channels: Digoumanantet diouzh {count} chadenn | Digoumanantet diouzh {count} chadenn | Digoumanantet diouzh {count} chadenn | Digoumanantet diouzh {count} chadenn | Digoumanantet diouzh {count} chadenn
+  Subscribed To Channels: 'Koumanantet da {count} chadenn | Koumanantet da {count} chadenn | Koumanantet da {count} chadenn | Koumanantet da {count} chadenn | Koumanantet da {count} chadenn'
   Sort By:
     Last Upload Newest: Embannadur diwezhañ (Nevesañ)
     Last Upload Oldest: Embannadur diwezhañ (Koshañ)
@@ -3678,8 +3683,12 @@ Search Bar:
   Channel Link: "Chadenn: {title}"
   Open in New Tabs: Digeriñ en ivinelloù nevez
   Videos Added to Queue: '{count} video ouzhpennet d''al lost | {count} video ouzhpennet d''al lost | {count} video ouzhpennet d''al lost | {count} a videoioù ouzhpennet d''al lost | {count} video ouzhpennet d''al lost'
-  Videos Failed to Load: 'N''haller ket kargañ {count} video, lezet eo bet a-gostez | N''haller ket kargañ {count} video, lezet int bet a-gostez | N''haller ket kargañ {count} video, lezet int bet a-gostez | N''haller ket kargañ {count} a videoioù, lezet int bet a-gostez | N''haller ket kargañ {count} video, lezet int bet a-gostez'
-  Opened Videos in Background Tabs: '{count} video digoret en un ivinell drekleur | {count} video digoret en ivinelloù drekleur | {count} video digoret en ivinelloù drekleur | {count} a videoioù digoret en ivinelloù drekleur | {count} video digoret en ivinelloù drekleur'
+  Links Failed to Load: 'N''haller ket kargañ {count} liamm, lezet eo bet a-gostez | N''haller ket kargañ {count} liamm, lezet int bet a-gostez | N''haller ket kargañ {count} liamm, lezet int bet a-gostez | N''haller ket kargañ {count} a liammoù, lezet int bet a-gostez | N''haller ket kargañ {count} liamm, lezet int bet a-gostez'
+  Opened Links in Background Tabs: '{count} liamm digoret en drekleur | {count} liamm digoret en ivinelloù drekleur | {count} liamm digoret en ivinelloù drekleur | {count} a liammoù digoret en ivinelloù drekleur | {count} liamm digoret en ivinelloù drekleur'
+  Open All in New Tabs: 'Digeriñ an holl en ivinelloù nevez'
+  Save Playlists: 'Enrollañ ar rolloù-lenn'
+  Loading Links: 'O kargañ al liammoù…'
+  Playlists Saved: '{count} roll-lenn enrollet | {count} roll-lenn enrollet | {count} roll-lenn enrollet | {count} a rolloù-lenn enrollet | {count} roll-lenn enrollet'
   Search Platform: Klask war {platform} / Mont betek un URL
   Search All Platforms: Klask war an holl savennoù / Mont betek un URL
 

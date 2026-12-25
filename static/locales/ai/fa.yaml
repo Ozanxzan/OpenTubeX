@@ -75,6 +75,9 @@ See changes and update: مشاهده تغییرات و به‌روزرسانی
 Dismiss: رد کردن
 Update to {version}: به‌روزرسانی به {version}
 Global:
+  Counts:
+    Playlist Count: '{count} فهرست پخش | {count} فهرست پخش'
+    Hashtag Count: '{count} هشتگ | {count} هشتگ'
   Ambient Mode: حالت محیطی
   Loading More: در حال بارگذاری بیشتر
   New: جدید
@@ -265,8 +268,6 @@ Subscriptions:
   Refreshing Subscription Live Streams: در حال تازه‌سازی پخش‌های زنده اشتراک‌ها
   Refreshing Subscription Posts: در حال تازه‌سازی پست‌های اشتراک‌ها
   New Content: محتوای جدید
-  New Feed Refresh Warning Title: همه خوراک‌های اشتراک تازه‌سازی شوند؟
-  New Feed Refresh Warning: تازه‌سازی همه انواع محتوا برای {count} اشتراک ممکن است زمان زیادی ببرد. می‌خواهید ادامه دهید؟ | تازه‌سازی همه انواع محتوا برای {count} اشتراک ممکن است زمان زیادی ببرد. می‌خواهید ادامه دهید؟
   New Since Last Refresh: جدید از آخرین تازه‌سازی
   Mark As Seen: علامت‌گذاری به‌عنوان دیده‌شده
   Mark All as Seen: علامت‌گذاری همه به‌عنوان دیده‌شده
@@ -363,8 +364,6 @@ Subscriptions:
     Channel Already Followed: شما از قبل این کانال را دنبال می‌کنید.
     Channel Could Not Be Loaded: بارگیری کانال ممکن نشد.
     No Platform Channels: هنوز هیچ کانالی را در {platform} دنبال نمی‌کنید.
-    Unfollow Channel: لغو دنبال کردن {channel}
-    Go To Channel: رفتن به {channel}
     Follow: دنبال کردن
     Following: دنبال می‌کنید
     Clips: کلیپ‌ها
@@ -419,6 +418,8 @@ User Playlists:
   Remove Unavailable Videos Confirmation: "ویدیوهای غیرقابل دسترس حذف شوند؟ یافت شد: {count}. بررسی ممکن نبود: {uncertain}. ویدیوهای بررسی‌نشده نگه داشته می‌شوند."
   No Unavailable Videos Found With Unchecked Videos: "ویدیوی غیرقابل دسترسی یافت نشد. بررسی ممکن نبود: {uncertain}."
   Add Missing Videos: "افزودن ویدیوهای موجود در فهرست پخش منبع که در این فهرست نیستند"
+  Add New Source Videos: "افزودن خودکار ویدیوهای جدید از فهرست پخش منبع"
+  Add New Source Videos Tooltip: "تا وقتی برنامه باز است هر ساعت، و هنگام باز کردن این فهرست پخش، فهرست پخش منبع را بررسی می‌کند. نخستین بررسی همهٔ ویدیوهای جاافتاده را اضافه می‌کند. ویدیوهایی که پس از آن حذف کنید دوباره اضافه نمی‌شوند."
   Source Playlist: "فهرست پخش منبع"
   Save Playlist: "ذخیره فهرست پخش"
   Remove Saved Playlist: "حذف فهرست پخش ذخیره‌شده"
@@ -753,7 +754,6 @@ Settings:
       Closing Tabs: بستن چند زبانه
       Loading Tabs: بارگذاری چند زبانه
       Unloading Tabs: خارج کردن چند زبانه از حافظه
-      Refreshing All Feeds: تازه‌سازی اشتراک‌های زیاد
       Quitting With Running Downloads: 'خروج یا راه‌اندازی دوباره هنگام اجرای دانلودها'
     Remember Tab Navigation History: "به خاطر سپردن تاریخچه عقب و جلوی زبانه‌ها"
     New Tab Position:
@@ -885,6 +885,11 @@ Settings:
     Auto Load Comments:
       Label: بارگذاری خودکار نظرات
       Tooltip: نظرات را هنگام باز شدن صفحه بارگذاری کن و هنگام پیمایش نظرات بیشتری بارگذاری کن.
+    Default Comment Order:
+      Default Comment Order: "ترتیب پیش‌فرض نظرات"
+      Description: "نحوهٔ مرتب‌سازی نظرات هنگام باز کردن ویدیو یا پست. پیش‌فرض ویدیو را کانال انتخاب می‌کند."
+      Tooltip: "سرورهای Yattee و پست‌هایی که از طریق Invidious بارگذاری می‌شوند همیشه نظرات برتر را نشان می‌دهند."
+      Video Default: "پیش‌فرض ویدیو"
     Autoplay Comment Animations:
       Label: پخش خودکار GIFها در نظرها
       Tooltip: تصاویر متحرک در نظرها و پاسخ‌ها بدون نیاز به بردن نشانگر روی آن‌ها پخش شوند. «کاهش حرکت» آن‌ها را ثابت نگه می‌دارد.
@@ -1261,6 +1266,10 @@ Settings:
       On Window Hide: هنگامی که پنجره تمرکز را از دست می‌دهد یا به پنجره‌ای دیگر می‌روید
       Wayland Minimize Unsupported: Wayland کمینه‌شدن پنجره را به برنامه‌ها گزارش نمی‌کند، پس این محرک در دسترس نیست. به‌جای آن از "هنگامی که پنجره تمرکز را از دست می‌دهد یا به پنجره‌ای دیگر می‌روید" استفاده کنید که کمینه‌کردن را نیز پوشش می‌دهد.
       On Tab Change Mini Player: جابه‌جایی میان برگه‌ها به‌جای آن پخش‌کنندهٔ کوچک را نشان می‌دهد. برای استفاده از این گزینه، «ادامهٔ پخش پس از خروج از ویدیو» را خاموش کنید.
+    Picture in Picture Buttons:
+      Picture in Picture Buttons: "دکمه‌های تصویر در تصویر"
+      Previous and Next: "ویدیوی قبلی و بعدی"
+      Rewind and Fast Forward: "عقب بردن و جلو بردن"
     Keep Playing After Leaving Video: ادامهٔ پخش پس از خروج از ویدیو
     Keep Player Visible When Scrolling: نمایان نگه داشتن پخش‌کننده هنگام پیمایش
     Keep Player Visible When Scrolling Tooltip: پخش‌کننده فقط تا زمانی سنجاق می‌شود که حداکثر نیمی از ارتفاع پنجره را بگیرد. در غیر این صورت، مثلاً در تلفن‌ها در حالت افقی یا در پنجره‌های عریض، به‌جای آن پخش‌کنندهٔ کوچک نمایش داده می‌شود.
@@ -1344,7 +1353,6 @@ Settings:
       Audio: صدا
       Video: ویدیو
       Seek Bar and Overlay: نوار پیشرفت و روکش
-      Casting: پخش روی دستگاه‌ها
       Volume Boost Description: صدای ویدیوهای کم‌صدا را بلندتر می‌کند
       Mono Audio Description: هر دو کانال صوتی را در هر گوش پخش می‌کند
       Music Mode Description: با سرعت 1× پخش می‌کند و ویدیوها را از ابتدا شروع می‌کند
@@ -1500,10 +1508,7 @@ Settings:
     Detected FFmpeg and FFprobe Version Template: 'نسخهٔ شناسایی‌شدهٔ FFmpeg/FFprobe: {version}'
     FFmpeg Managed Not Downloaded: FFmpeg هنوز بارگیری نشده است. برای بارگیری، روی دکمهٔ زیر کلیک کنید.
     System FFmpeg Missing Warning: FFmpeg در سیستم شما پیدا نشد. برای ادغام ویدیو و صدا و تبدیل صدا لازم است. آن را نصب کنید، در پایین مسیر سفارشی تعیین کنید یا منبع را به «تحت مدیریت OpenTubeX» تغییر دهید.
-    Download FFmpeg: بارگیری FFmpeg
-    Update FFmpeg: به‌روزرسانی FFmpeg
     Checking FFmpeg: در حال بررسی FFmpeg…
-    Downloading FFmpeg: در حال بارگیری FFmpeg…
     Detected FFprobe Version Template: 'نسخهٔ شناسایی‌شدهٔ FFprobe: {version}'
     FFprobe Managed Not Downloaded: FFprobe هنوز بارگیری نشده است. برای بارگیری آن همراه FFmpeg، روی دکمهٔ زیر کلیک کنید.
     System FFprobe Missing Warning: FFprobe در سیستم شما پیدا نشد. این ابزار برای بررسی رسانه هنگام پس‌پردازش لازم است. آن را کنار FFmpeg نصب کنید یا منبع را به «تحت مدیریت OpenTubeX» تغییر دهید.
@@ -1567,14 +1572,15 @@ Settings:
     Clear Video Metadata Cache: پاک‌کردن حافظهٔ نهان فرادادهٔ ویدیو
     Are you sure you want to clear the video metadata cache?: مطمئنید می‌خواهید عنوان‌ها، تصاویر بندانگشتی و توضیحات ذخیره‌شده در حافظهٔ نهان را پاک کنید؟
     Failed to clear video metadata cache: پاک‌کردن حافظهٔ نهان فرادادهٔ ویدیو ناموفق بود
-    Video Metadata Cache Size: 'حافظهٔ نهان فرادادهٔ ویدیو: {size}'
   Storage Settings:
     Storage: فضای ذخیره‌سازی
     Downloaded Media: رسانه‌های بارگیری‌شدهٔ ردیابی‌شده
     Storage Breakdown: جزئیات فضای ذخیره‌سازی
     Shown Total: مجموع نمایش‌داده‌شده
+    Everything Else: همهٔ موارد دیگر
     Calculating: در حال محاسبه…
     Not Available: اندازهٔ دقیق در دسترس نیست
+    Included In Category: در «{category}» گنجانده شده است
     At Least: دست‌کم {size}
     Failed To Read Storage: اندازهٔ برخی موارد خوانده نشد
     Downloaded Media Description: فایل‌های ویدیو، صدا و زیرنویسی که هنوز در تاریخچهٔ بارگیری ردیابی می‌شوند.
@@ -1591,12 +1597,10 @@ Settings:
     Delete Partial Files Confirmation: فایل‌های ناقص بارگیری‌های ناموفق حذف شوند؟
     Delete Partial Files Effect: بارگیری‌های ناموفق در صفحهٔ بارگیری‌ها می‌مانند و با تلاش دوباره از اول شروع می‌شوند. بارگیری‌های در صف، متوقف‌شده و در حال انجام فایل‌های خود را نگه می‌دارند.
     Replaceable Caches: "داده‌های موقت"
-    Application Caches: حافظه‌های نهان برنامه
     Browser Caches: حافظه‌های نهان مرورگر
     Browser Caches Hint: حافظه‌های نهان HTTP، GPU، کد، سایه‌زن، سرویس‌ورکر و واژه‌نامهٔ Chromium.
+    Other Browser Caches Hint: حافظه‌های نهان GPU، کد، سایه‌زن، سرویس‌ورکر و واژه‌نامهٔ Chromium.
     Clear Android Cache Confirmation: حافظهٔ پنهان مرورگر اندروید پاک شود؟
-    Stored App Data: داده‌های ذخیره‌شدهٔ برنامه
-    Included In App Data: در داده‌های برنامهٔ نمایش‌داده‌شده در بالا گنجانده شده است
     Browser Runtime Data: داده‌های زمان اجرای مرورگر
     Browser Runtime Data Hint: نشست و فضای ذخیره‌سازی محلی، کوکی‌ها، وضعیت حریم خصوصی و شبکه و فایل‌های خرابی Chromium.
     Download Tools: ابزارهای بارگیری
@@ -1896,7 +1900,6 @@ Settings:
     No supported Takeout data: "هیچ دادهٔ پشتیبانی‌شده‌ای از YouTube در این ZIP پیدا نشد."
     Unsupported ZIP compression: "این فایل ZIP از روش فشرده‌سازی‌ای استفاده می‌کند که OpenTubeX نمی‌تواند آن را بخواند. فایل اصلی را وارد کنید یا آن را با فشرده‌سازی استاندارد ZIP دوباره بسته‌بندی کنید."
     Data And Storage: داده و فضای ذخیره‌سازی
-    Profile Directory: پوشهٔ نمایه
     Open Profile Directory: بازکردن پوشهٔ نمایه
     Search history file: فایل تاریخچهٔ جست‌وجو
     Settings File: فایل تنظیمات
@@ -1918,7 +1921,6 @@ Settings:
     Import history formats: 'قالب‌های پشتیبانی‌شده: OpenTubeX / FreeTube (.db)، YouTube Takeout (.json)، پشتیبان LibreTube (.json)، Invidious (.json)، پشتیبان NewPipe (.zip)'
     Import playlists formats: 'قالب‌های پشتیبانی‌شده: OpenTubeX / FreeTube (.db)، YouTube Takeout (.csv)، Invidious (.json)، پشتیبان NewPipe (.zip)، LibreTube (.json)، Piped (.json)'
     Import search history formats: 'قالب‌های پشتیبانی‌شده: OpenTubeX / FreeTube (.db)، YouTube Takeout (.json)، پشتیبان NewPipe (.zip)، پشتیبان LibreTube (.json)'
-    Channel playback speeds: "سرعت‌های پخش کانال‌ها"
     Import channel playback speeds: "وارد کردن سرعت‌های پخش کانال‌ها"
     Channel playback speeds file: "فایل سرعت‌های پخش کانال‌ها"
     Import channel playback speeds formats: "قالب‌های پشتیبانی‌شده: داده‌های ذخیره‌شده اسکریپت کاربری {script} (.json)"
@@ -2302,6 +2304,8 @@ Settings:
       Default Playback Rate: "سرعت, سریع‌تر, آهسته‌تر"
       Auto Picture in Picture:
         Auto Picture in Picture: "PiP, پنجره شناور, تصویر در تصویر, پخش‌کننده کوچک"
+      Picture in Picture Buttons:
+        Picture in Picture Buttons: "PiP, پنجره شناور, تصویر در تصویر"
       Normalize Loudness: "صدا, بلندی صدا, بلند, آهسته"
     Privacy Settings:
       Remember History: "تاریخچه تماشا, ردیابی, حریم خصوصی"
@@ -2374,11 +2378,7 @@ About:
   Downloads: دانلودها
   Changelog: تغییرات
   Commit: کامیت
-  Licensed under the {licenseLink}: دارای مجوز {licenseLink}
   Matrix: Matrix
-  Email: ایمیل
-  Please read the {roomRulesLink}: لطفاً {roomRulesLink} را بخوانید
-  OpenTubeX is made possible by {creditsPageLink}: ساخت OpenTubeX با کمک {creditsPageLink} ممکن شده است
   Show tutorial: نمایش آموزش
 Profile:
   Keep Data Separate: "جدا نگه داشتن داده‌ها"
@@ -2414,7 +2414,6 @@ Profile:
   Use Initial: استفاده از حرف اول
   The selected image could not be loaded: تصویر انتخاب‌شده بارگیری نشد
   Theme Color: رنگ پوسته
-  Go To Profile Manager: رفتن به مدیر نمایه‌ها
   Keep Settings Separate: "جدا نگه داشتن تنظیمات"
   Keep Settings Separate Tooltip: "به این نمایه تنظیمات خودش را می‌دهد که در ابتدا همانند تنظیمات مشترک شماست. تا زمانی که این نمایه فعال است، تغییرات در تنظیمات فقط برای آن اعمال می‌شود. تنظیمات این دستگاه، مانند همگام‌سازی، پراکسی، پشتیبان‌ها و پوشه‌های بارگیری، مشترک می‌مانند."
   Own Settings: "تنظیمات خود"
@@ -3243,6 +3242,7 @@ Tooltips:
     Pause on Stream Recovery: "وقتی جریان ویدیو ناموفق باشد و پخش‌کننده آن را دوباره بارگیری کند یا به قالب یا موتور دیگری تغییر دهد، پخش متوقف می‌شود و خطا تا زمانی که آن را ببندید بالای پخش‌کننده باقی می‌ماند. در صورت غیرفعال بودن، پخش ادامه می‌یابد و خطا برای مدت کوتاهی به‌صورت اعلان نمایش داده می‌شود."
     Pause When Muted: "وقتی ویدیو را بی‌صدا می‌کنید یا صدای آن را به ۰ می‌رسانید، آن را متوقف می‌کند و وقتی دوباره صدا را زیاد می‌کنید، آن را ادامه می‌دهد. در Android و iOS، این برای صدای رسانهٔ دستگاه هم اعمال می‌شود."
     Continue Playback When Screen Is Locked: 'صدا را در پس‌زمینه پخش نگه می‌دارد و کنترل‌های رسانه‌ای اندروید را فراهم می‌کند. برای توقف پخش هنگامی که برنامه دیگر دیده نمی‌شود، این گزینه را خاموش کنید.'
+    Picture in Picture Buttons: "دکمه‌های کنار پخش و مکث. اگر برای ویدیویی در دسترس نباشند، دکمه‌های دیگر به‌جای آن‌ها نمایش داده می‌شوند."
     Switch to Audio in Background: 'تا وقتی برنامه در پس‌زمینه است یا صفحه خاموش است، قالب‌های صوتی را پخش می‌کند تا در مصرف داده و باتری صرفه‌جویی شود. حالت تصویر در تصویر ویدیو را نگه می‌دارد. با باز کردن دوباره برنامه، ویدیو برمی‌گردد. نیاز به ادامهٔ پخش هنگام قفل بودن صفحه دارد.'
     Ignore Headphone Controls: 'دستورهای پخش، توقف موقت و رد شدن از دستگاه‌های بلوتوث، هدفون‌های سیمی و کلیدهای رسانه‌ای صفحه‌کلیدها را نادیده می‌گیرد تا ضربه‌های ناخواسته روی هدفون پخش را قطع نکند. کنترل‌های داخل برنامه و اعلان رسانه همچنان کار می‌کنند.'
     Pause When Headphones Disconnect: 'هنگامی که دستگاه بلوتوث یا هدفون سیمی پخش‌کنندهٔ صدا قطع می‌شود، به‌جای ادامهٔ پخش از بلندگو، پخش را متوقف می‌کند.'
@@ -3657,6 +3657,7 @@ Channels:
   Unsubscribe Selected Prompt: اشتراک {count} کانال لغو شود؟ | اشتراک {count} کانال لغو شود؟
   Selected Channels Hidden: '{count} مورد از آن‌ها با جست‌وجو، فیلتر یا گروه فعلی نمایش داده نمی‌شود. | {count} مورد از آن‌ها با جست‌وجو، فیلتر یا گروه فعلی نمایش داده نمی‌شوند.'
   Unsubscribed From Channels: اشتراک {count} کانال لغو شد | اشتراک {count} کانال لغو شد
+  Subscribed To Channels: 'در {count} کانال مشترک شدید | در {count} کانال مشترک شدید'
   Sort By:
     Last Upload Newest: آخرین بارگذاری (جدیدترین)
     Last Upload Oldest: آخرین بارگذاری (قدیمی‌ترین)
@@ -3669,8 +3670,12 @@ Search Bar:
   Channel Link: "کانال: {title}"
   Open in New Tabs: باز کردن در زبانه‌های جدید
   Videos Added to Queue: '{count} ویدیو به صف افزوده شد | {count} ویدیو به صف افزوده شد'
-  Videos Failed to Load: '{count} ویدیو بارگیری نشد و کنار گذاشته شد | {count} ویدیو بارگیری نشدند و کنار گذاشته شدند'
-  Opened Videos in Background Tabs: '{count} ویدیو در زبانهٔ پس‌زمینه باز شد | {count} ویدیو در زبانه‌های پس‌زمینه باز شد'
+  Links Failed to Load: '{count} پیوند بارگیری نشد و کنار گذاشته شد | {count} پیوند بارگیری نشدند و کنار گذاشته شدند'
+  Opened Links in Background Tabs: '{count} پیوند در زبانهٔ پس‌زمینه باز شد | {count} پیوند در زبانه‌های پس‌زمینه باز شد'
+  Open All in New Tabs: 'باز کردن همه در زبانه‌های جدید'
+  Save Playlists: 'ذخیره فهرست‌های پخش'
+  Loading Links: 'در حال بارگیری پیوندها…'
+  Playlists Saved: '{count} فهرست پخش ذخیره شد | {count} فهرست پخش ذخیره شدند'
   Search Platform: جست‌وجو در {platform} / برو به لینک
   Search All Platforms: جست‌وجو در همهٔ پلتفرم‌ها / برو به لینک
 Theme Discovery:

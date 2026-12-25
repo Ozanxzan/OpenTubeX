@@ -73,6 +73,9 @@ See changes and update: 変更内容を確認して更新
 Dismiss: 閉じる
 Update to {version}: バージョン{version}に更新
 Global:
+  Counts:
+    Playlist Count: '{count} 件の再生リスト'
+    Hashtag Count: '{count} 件のハッシュタグ'
   Ambient Mode: アンビエントモード
   Loading More: さらに読み込み中
   New: 新着
@@ -244,8 +247,6 @@ Subscriptions:
   Refreshing Subscription Live Streams: 登録チャンネルのライブ配信を更新中
   Refreshing Subscription Posts: 登録チャンネルの投稿を更新中
   New Content: 新着コンテンツ
-  New Feed Refresh Warning Title: 登録チャンネルのすべてのフィードを更新しますか？
-  New Feed Refresh Warning: '{count}件の登録チャンネルですべてのコンテンツを更新すると、時間がかかる場合があります。続行しますか？'
   New Since Last Refresh: 前回の更新以降の新着
   Mark As Seen: 確認済みにする
   Mark All as Seen: すべて確認済みにする
@@ -340,8 +341,6 @@ Subscriptions:
     Channel Already Followed: このチャンネルは既にフォローしています。
     Channel Could Not Be Loaded: チャンネルを読み込めませんでした。
     No Platform Channels: まだ {platform} のチャンネルをフォローしていません。
-    Unfollow Channel: '{channel} のフォローを解除'
-    Go To Channel: '{channel} に移動'
     Follow: フォロー
     Following: フォロー中
     Clips: クリップ
@@ -395,6 +394,8 @@ User Playlists:
   Remove Unavailable Videos Confirmation: "利用できない動画を削除しますか？ 見つかった数: {count}。確認できなかった数: {uncertain}。確認できなかった動画は保持されます。"
   No Unavailable Videos Found With Unchecked Videos: "利用できない動画は見つかりませんでした。確認できなかった数: {uncertain}。"
   Add Missing Videos: "コピー元の再生リストから不足している動画を追加"
+  Add New Source Videos: "コピー元の再生リストから新しい動画を自動的に追加"
+  Add New Source Videos Tooltip: "アプリを開いている間は1時間ごとに、またこの再生リストを開いたときに、コピー元の再生リストを確認します。最初の確認では不足している動画をすべて追加します。その後に削除した動画は再び追加されません。"
   Source Playlist: "コピー元の再生リスト"
   Save Playlist: "再生リストを保存"
   Remove Saved Playlist: "保存した再生リストを削除"
@@ -725,7 +726,6 @@ Settings:
       Closing Tabs: 複数のタブを閉じるとき
       Loading Tabs: 複数のタブを読み込むとき
       Unloading Tabs: 複数のタブを解放するとき
-      Refreshing All Feeds: 多数の登録チャンネルを更新するとき
       Quitting With Running Downloads: 'ダウンロードの実行中に終了または再起動するとき'
     Remember Tab Navigation History: "タブの「戻る」「進む」の履歴を記憶"
     New Tab Position:
@@ -857,6 +857,11 @@ Settings:
     Auto Load Comments:
       Label: コメントを自動で読み込む
       Tooltip: ページを開いたときにコメントを読み込み、スクロールに合わせてさらに読み込みます。
+    Default Comment Order:
+      Default Comment Order: "コメントのデフォルトの並び順"
+      Description: "動画や投稿を開いたときのコメントの並び順です。動画のデフォルトはチャンネルが選びます。"
+      Tooltip: "Yattee サーバーと Invidious 経由で読み込んだ投稿では、常に評価順で表示されます。"
+      Video Default: "動画のデフォルト"
     Autoplay Comment Animations:
       Label: コメントのGIFを自動再生
       Tooltip: コメントや返信のアニメーション画像を、カーソルを合わせなくても再生します。「視覚効果を減らす」がオンの場合は静止したままです。
@@ -1223,6 +1228,10 @@ Settings:
       On Window Hide: ウィンドウがフォーカスを失うか、別のウィンドウに切り替えたとき
       Wayland Minimize Unsupported: Waylandはウィンドウの最小化をアプリに通知しないため、この条件は利用できません。最小化も対象になる「ウィンドウがフォーカスを失うか、別のウィンドウに切り替えたとき」を使用してください。
       On Tab Change Mini Player: タブを切り替えると、代わりにミニプレーヤーが表示されます。これを使うには、「動画を離れた後も再生を続ける」をオフにしてください。
+    Picture in Picture Buttons:
+      Picture in Picture Buttons: "ピクチャーインピクチャーのボタン"
+      Previous and Next: "前の動画と次の動画"
+      Rewind and Fast Forward: "巻き戻しと早送り"
     Keep Playing After Leaving Video: 動画を離れた後も再生を続ける
     Keep Player Visible When Scrolling: スクロールしてもプレーヤーを表示し続ける
     Keep Player Visible When Scrolling Tooltip: プレーヤーはウィンドウの高さの半分以下に収まる場合にのみ固定されます。それ以外の場合（横向きのスマートフォンや幅の広いウィンドウなど）は、代わりにミニプレーヤーが表示されます。
@@ -1302,7 +1311,6 @@ Settings:
       Audio: 音声
       Video: 動画
       Seek Bar and Overlay: シークバーとオーバーレイ
-      Casting: キャスト
       Volume Boost Description: 音量の小さい動画を大きくします
       Mono Audio Description: 両方の音声チャンネルを左右の耳で再生します
       Music Mode Description: 1× で再生し、動画を最初から開始します
@@ -1458,10 +1466,7 @@ Settings:
     Detected FFmpeg and FFprobe Version Template: '検出したFFmpeg/FFprobeのバージョン: {version}'
     FFmpeg Managed Not Downloaded: FFmpegはまだダウンロードされていません。下のボタンをクリックしてダウンロードしてください。
     System FFmpeg Missing Warning: システムにFFmpegが見つかりません。動画と音声の結合や音声変換に必要です。インストールするか、下でカスタムパスを指定するか、入手元を「OpenTubeXで管理」に変更してください。
-    Download FFmpeg: FFmpegをダウンロード
-    Update FFmpeg: FFmpegを更新
     Checking FFmpeg: FFmpegを確認中…
-    Downloading FFmpeg: FFmpegをダウンロード中…
     Detected FFprobe Version Template: '検出したFFprobeのバージョン: {version}'
     FFprobe Managed Not Downloaded: FFprobeはまだダウンロードされていません。下のボタンからFFmpegと一緒にダウンロードしてください。
     System FFprobe Missing Warning: システムにFFprobeが見つかりません。後処理でメディアを検査するために必要です。FFmpegと同じ場所にインストールするか、入手元を「OpenTubeXで管理」に変更してください。
@@ -1525,14 +1530,15 @@ Settings:
     Clear Video Metadata Cache: 動画メタデータのキャッシュを消去
     Are you sure you want to clear the video metadata cache?: キャッシュした動画のタイトル、サムネイル、説明を消去してもよろしいですか？
     Failed to clear video metadata cache: 動画メタデータのキャッシュを消去できませんでした
-    Video Metadata Cache Size: '動画メタデータのキャッシュ: {size}'
   Storage Settings:
     Storage: ストレージ
     Downloaded Media: 追跡中のダウンロード済みメディア
     Storage Breakdown: ストレージの内訳
     Shown Total: 表示項目の合計
+    Everything Else: その他すべて
     Calculating: 計算中…
     Not Available: 正確なサイズを取得できません
+    Included In Category: "「{category}」に含まれます"
     At Least: '{size}以上'
     Failed To Read Storage: 一部のストレージサイズを読み取れませんでした
     Downloaded Media Description: ダウンロード履歴で追跡している動画、音声、字幕ファイルです。
@@ -1549,12 +1555,10 @@ Settings:
     Delete Partial Files Confirmation: 失敗したダウンロードの部分ファイルを削除しますか？
     Delete Partial Files Effect: 失敗したダウンロードは「ダウンロード」ページに残り、再試行すると最初からやり直します。待機中、一時停止中、実行中のダウンロードはファイルを保持します。
     Replaceable Caches: "一時データ"
-    Application Caches: アプリのキャッシュ
     Browser Caches: ブラウザーのキャッシュ
     Browser Caches Hint: ChromiumのHTTP、GPU、コード、シェーダー、Service Worker、辞書の各キャッシュです。
+    Other Browser Caches Hint: ChromiumのGPU、コード、シェーダー、Service Worker、辞書の各キャッシュです。
     Clear Android Cache Confirmation: Android のブラウザーキャッシュを消去しますか？
-    Stored App Data: 保存済みのアプリデータ
-    Included In App Data: 上に表示されたアプリデータに含まれます
     Browser Runtime Data: ブラウザーの実行時データ
     Browser Runtime Data Hint: Chromiumのセッション、ローカルストレージ、Cookie、プライバシーとネットワークの状態、クラッシュファイルです。
     Download Tools: ダウンロードツール
@@ -1851,14 +1855,12 @@ Settings:
     No supported Takeout data: "この ZIP 内に対応する YouTube データが見つかりませんでした。"
     Unsupported ZIP compression: "この ZIP ファイルは OpenTubeX が読み取れない圧縮方式を使用しています。元のファイルをインポートするか、標準の ZIP 圧縮で再圧縮してください。"
     Data And Storage: データとストレージ
-    Profile Directory: プロフィールディレクトリ
     Open Profile Directory: プロフィールディレクトリを開く
     Invalid JSON row, skipping item: '{row}行目のJSONが無効なため、この項目をスキップします'
     Import subscriptions formats: '対応形式: OpenTubeX / FreeTube（.db）、YouTube Takeout（.csv、.json、.opml）、NewPipe（.json）、NewPipeバックアップ（.zip）、LibreTubeバックアップまたはFreeTubeエクスポート（.json）'
     Import history formats: '対応形式: OpenTubeX / FreeTube（.db）、YouTube Takeout（.json）、LibreTubeバックアップ（.json）、Invidious（.json）、NewPipeバックアップ（.zip）'
     Import playlists formats: '対応形式: OpenTubeX / FreeTube（.db）、YouTube Takeout（.csv）、Invidious（.json）、NewPipeバックアップ（.zip）、LibreTube（.json）、Piped（.json）'
     Import search history formats: '対応形式: OpenTubeX / FreeTube（.db）、YouTube Takeout（.json）、NewPipeバックアップ（.zip）、LibreTubeバックアップ（.json）'
-    Channel playback speeds: "チャンネル別の再生速度"
     Import channel playback speeds: "チャンネル別再生速度のインポート"
     Channel playback speeds file: "チャンネル別再生速度ファイル"
     Import channel playback speeds formats: "対応形式: {script} ユーザースクリプトの保存データ（.json）"
@@ -2233,6 +2235,8 @@ Settings:
       Default Playback Rate: "速度, 倍速, 速く, 遅く"
       Auto Picture in Picture:
         Auto Picture in Picture: "PiP, ピクチャーインピクチャー, フローティングウィンドウ, ミニプレーヤー"
+      Picture in Picture Buttons:
+        Picture in Picture Buttons: "PiP, ピクチャーインピクチャー, フローティングウィンドウ"
       Normalize Loudness: "音量, 大きい, 小さい, ボリューム"
     Privacy Settings:
       Remember History: "視聴履歴, トラッキング, プライバシー"
@@ -2306,7 +2310,6 @@ About:
   Changelog: 変更ログ
   Commit: コミット
   Matrix: Matrix
-  Email: メール
   Show tutorial: チュートリアルを表示
 Profile:
   Keep Data Separate: "データを分けて保持"
@@ -3136,6 +3139,7 @@ Tooltips:
     Pause on Stream Recovery: "動画ストリームが失敗し、プレーヤーが再読み込みするか別の形式やエンジンに切り替えたとき、再生を一時停止し、閉じるまでエラーをプレーヤー上部に表示します。オフにすると再生は続行され、エラーは通知として短時間表示されます。"
     Pause When Muted: "動画をミュートするか音量を 0 にすると一時停止し、音量を再び上げると再開します。Android と iOS では、デバイスのメディア音量にも適用されます。"
     Continue Playback When Screen Is Locked: 'バックグラウンドで音声の再生を続け、Android のメディアコントロールを提供します。アプリが表示されなくなったときに一時停止するには無効にしてください。'
+    Picture in Picture Buttons: "再生と一時停止の横に表示されるボタンです。動画で使用できない場合は、代わりにもう一方のボタンが表示されます。"
     Switch to Audio in Background: 'アプリがバックグラウンドにあるときや画面がオフのときに音声形式で再生し、データ通信量とバッテリーを節約します。ピクチャー・イン・ピクチャーでは動画のままです。アプリを再び開くと動画に戻ります。画面ロック中も再生を続ける設定が必要です。'
     Ignore Headphone Controls: 'Bluetooth デバイス、有線ヘッドホン、キーボードのメディアキーからの再生、一時停止、スキップのコマンドを無視し、イヤホンへの誤タップで再生が中断されないようにします。アプリ内とメディア通知のコントロールは引き続き使用できます。'
     Pause When Headphones Disconnect: '音声を再生している Bluetooth デバイスや有線ヘッドホンの接続が切れたとき、スピーカーで再生を続けずに一時停止します。'
@@ -3546,6 +3550,7 @@ Channels:
   Unsubscribe Selected Prompt: '{count} チャンネルの登録を解除しますか？'
   Selected Channels Hidden: そのうち {count} チャンネルは、現在の検索、フィルター、グループでは表示されていません。
   Unsubscribed From Channels: '{count} チャンネルの登録を解除しました'
+  Subscribed To Channels: '{count} チャンネルを登録しました'
   Sort By:
     Last Upload Newest: 最終アップロード (新しい順)
     Last Upload Oldest: 最終アップロード (古い順)
@@ -3666,8 +3671,12 @@ Search Bar:
   Channel Link: "チャンネル：{title}"
   Open in New Tabs: 新しいタブで開く
   Videos Added to Queue: '{count} 本の動画をキューに追加しました'
-  Videos Failed to Load: '{count} 本の動画を読み込めなかったため、除外しました'
-  Opened Videos in Background Tabs: '{count} 本の動画をバックグラウンドのタブで開きました'
+  Links Failed to Load: '{count} 件のリンクを読み込めなかったため、除外しました'
+  Opened Links in Background Tabs: '{count} 件のリンクをバックグラウンドのタブで開きました'
+  Open All in New Tabs: 'すべて新しいタブで開く'
+  Save Playlists: '再生リストを保存'
+  Loading Links: 'リンクを読み込み中…'
+  Playlists Saved: '{count} 件の再生リストを保存しました'
   Search Platform: "{platform} で検索 / URL に移動"
   Search All Platforms: すべてのプラットフォームで検索 / URL に移動
 

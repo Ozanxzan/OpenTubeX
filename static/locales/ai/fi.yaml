@@ -73,6 +73,9 @@ See changes and update: Katso muutokset ja päivitä
 Dismiss: Ohita
 Update to {version}: Päivitä versioon {version}
 Global:
+  Counts:
+    Playlist Count: '1 soittolista | {count} soittolistaa'
+    Hashtag Count: '1 avainsana | {count} avainsanaa'
   Ambient Mode: Tunnelmavalaistus
   Loading More: Ladataan lisää
   New: Uusi
@@ -244,8 +247,6 @@ Subscriptions:
   Refreshing Subscription Live Streams: Päivitetään tilausten suoria lähetyksiä
   Refreshing Subscription Posts: Päivitetään tilausten julkaisuja
   New Content: Uusi sisältö
-  New Feed Refresh Warning Title: Päivitetäänkö kaikki tilaussyötteet?
-  New Feed Refresh Warning: Yhden tilauksen kaikkien sisältötyyppien päivittäminen voi kestää kauan. Haluatko jatkaa? | {count} tilauksen kaikkien sisältötyyppien päivittäminen voi kestää kauan. Haluatko jatkaa?
   New Since Last Refresh: Uutta viime päivityksen jälkeen
   Mark As Seen: Merkitse nähdyksi
   Mark All as Seen: Merkitse kaikki nähdyiksi
@@ -340,8 +341,6 @@ Subscriptions:
     Channel Already Followed: Seuraat jo tätä kanavaa.
     Channel Could Not Be Loaded: Kanavaa ei voitu ladata.
     No Platform Channels: Et seuraa vielä yhtään kanavaa palvelussa {platform}.
-    Unfollow Channel: Lopeta kanavan {channel} seuraaminen
-    Go To Channel: Siirry kanavalle {channel}
     Follow: Seuraa
     Following: Seurataan
     Clips: Klipit
@@ -395,6 +394,8 @@ User Playlists:
   Remove Unavailable Videos Confirmation: "Poistetaanko videot, jotka eivät ole käytettävissä? Löytyi: {count}. Ei voitu tarkistaa: {uncertain}. Tarkistamattomat videot säilytetään."
   No Unavailable Videos Found With Unchecked Videos: "Videoita, jotka eivät ole käytettävissä, ei löytynyt. Ei voitu tarkistaa: {uncertain}."
   Add Missing Videos: "Lisää puuttuvat videot alkuperäisestä soittolistasta"
+  Add New Source Videos: "Lisää uudet videot alkuperäisestä soittolistasta automaattisesti"
+  Add New Source Videos Tooltip: "Tarkistaa alkuperäisen soittolistan tunnin välein sovelluksen ollessa auki ja kun avaat tämän soittolistan. Ensimmäinen tarkistus lisää kaikki puuttuvat videot. Sen jälkeen poistamasi videot pysyvät poistettuina."
   Source Playlist: "Alkuperäinen soittolista"
   Save Playlist: "Tallenna soittolista"
   Remove Saved Playlist: "Poista tallennettu soittolista"
@@ -725,7 +726,6 @@ Settings:
       Closing Tabs: Useiden välilehtien sulkemista
       Loading Tabs: Useiden välilehtien lataamista
       Unloading Tabs: Useiden välilehtien poistamista muistista
-      Refreshing All Feeds: Monien tilausten päivittämistä
       Quitting With Running Downloads: 'Sulkeminen tai uudelleenkäynnistys latausten ollessa käynnissä'
     Remember Tab Navigation History: "Muista välilehtien edellinen ja seuraava -historia"
     New Tab Position:
@@ -857,6 +857,11 @@ Settings:
     Auto Load Comments:
       Label: Lataa kommentit automaattisesti
       Tooltip: Lataa kommentit sivun avautuessa ja lataa lisää vierittäessäsi.
+    Default Comment Order:
+      Default Comment Order: "Kommenttien oletusjärjestys"
+      Description: "Miten kommentit järjestetään, kun avaat videon tai julkaisun. Kanava valitsee videon oletuksen."
+      Tooltip: "Yattee-palvelimet ja Invidiousin kautta ladatut julkaisut näyttävät aina suosituimmat kommentit."
+      Video Default: "Videon oletus"
     Autoplay Comment Animations:
       Label: Toista kommenttien GIFit automaattisesti
       Tooltip: Toista kommenttien ja vastausten animoidut kuvat ilman, että osoitinta tarvitsee viedä niiden päälle. Vähennetty liike pitää ne paikallaan.
@@ -1224,6 +1229,10 @@ Settings:
       On Window Hide: Kun ikkuna menettää kohdistuksen tai siitä siirrytään pois
       Wayland Minimize Unsupported: Wayland ei ilmoita ikkunan pienentämisestä sovelluksille, joten tämä käynnistin ei ole käytettävissä. Käytä sen sijaan asetusta "Kun ikkuna menettää kohdistuksen tai siitä siirrytään pois", joka kattaa myös pienentämisen.
       On Tab Change Mini Player: Välilehteä vaihdettaessa näytetään sen sijaan minisoitin. Käytä tätä poistamalla käytöstä ”Jatka toistoa videosta poistumisen jälkeen”.
+    Picture in Picture Buttons:
+      Picture in Picture Buttons: "Kuva kuvassa -tilan painikkeet"
+      Previous and Next: "Edellinen ja seuraava video"
+      Rewind and Fast Forward: "Kelaa taaksepäin ja eteenpäin"
     Keep Playing After Leaving Video: Jatka toistoa videosta poistumisen jälkeen
     Keep Player Visible When Scrolling: Pidä soitin näkyvissä vieritettäessä
     Keep Player Visible When Scrolling Tooltip: Soitin kiinnitetään vain, kun se vie enintään puolet ikkunan korkeudesta. Muuten, esimerkiksi puhelimissa vaakasuunnassa tai leveissä ikkunoissa, näytetään sen sijaan minisoitin.
@@ -1303,7 +1312,6 @@ Settings:
       Audio: Ääni
       Video: Video
       Seek Bar and Overlay: Hakupalkki ja peittokuva
-      Casting: Suoratoisto
       Volume Boost Description: Voimistaa hiljaisten videoiden ääntä
       Mono Audio Description: Toistaa molemmat äänikanavat kumpaankin korvaan
       Music Mode Description: Toistaa nopeudella 1× ja aloittaa videot alusta
@@ -1459,10 +1467,7 @@ Settings:
     Detected FFmpeg and FFprobe Version Template: 'Havaittu FFmpeg-/FFprobe-versio: {version}'
     FFmpeg Managed Not Downloaded: FFmpeg-ohjelmaa ei ole vielä ladattu. Lataa se napsauttamalla alla olevaa painiketta.
     System FFmpeg Missing Warning: FFmpeg-ohjelmaa ei löytynyt järjestelmästä. Sitä tarvitaan videon ja äänen yhdistämiseen sekä äänen muuntamiseen. Asenna se, määritä mukautettu polku alla tai vaihda lähteeksi "OpenTubeX:n hallitsema".
-    Download FFmpeg: Lataa FFmpeg
-    Update FFmpeg: Päivitä FFmpeg
     Checking FFmpeg: Tarkistetaan FFmpeg-ohjelmaa…
-    Downloading FFmpeg: Ladataan FFmpeg-ohjelmaa…
     Detected FFprobe Version Template: 'Havaittu FFprobe-versio: {version}'
     FFprobe Managed Not Downloaded: FFprobe-ohjelmaa ei ole vielä ladattu. Lataa se FFmpeg-ohjelman kanssa napsauttamalla alla olevaa painiketta.
     System FFprobe Missing Warning: FFprobe-ohjelmaa ei löytynyt järjestelmästä. Sitä tarvitaan mediatiedostojen tutkimiseen jälkikäsittelyn aikana. Asenna se FFmpeg-ohjelman viereen tai vaihda lähteeksi "OpenTubeX:n hallitsema".
@@ -1526,14 +1531,15 @@ Settings:
     Clear Video Metadata Cache: Tyhjennä videon metatietovälimuisti
     Are you sure you want to clear the video metadata cache?: Haluatko varmasti poistaa välimuistissa olevat videoiden nimet, pikkukuvat ja kuvaukset?
     Failed to clear video metadata cache: Videon metatietovälimuistin tyhjentäminen epäonnistui
-    Video Metadata Cache Size: 'Videon metatietovälimuisti: {size}'
   Storage Settings:
     Storage: Tallennustila
     Downloaded Media: Seuratut ladatut mediatiedostot
     Storage Breakdown: Tallennustilan erittely
     Shown Total: Näytetty yhteensä
+    Everything Else: Kaikki muu
     Calculating: Lasketaan…
     Not Available: Tarkkaa kokoa ei ole saatavilla
+    Included In Category: Sisältyy kohtaan ”{category}”
     At Least: Vähintään {size}
     Failed To Read Storage: Joidenkin kohteiden kokoa ei voitu lukea
     Downloaded Media Description: Video-, ääni- ja tekstitystiedostot, joita lataushistoria seuraa edelleen.
@@ -1550,12 +1556,10 @@ Settings:
     Delete Partial Files Confirmation: Poistetaanko epäonnistuneiden latausten osittaiset tiedostot?
     Delete Partial Files Effect: Epäonnistuneet lataukset pysyvät Lataukset-sivulla ja alkavat alusta, kun niitä yritetään uudelleen. Jonossa olevat, keskeytetyt ja käynnissä olevat lataukset säilyttävät tiedostonsa.
     Replaceable Caches: "Väliaikaiset tiedot"
-    Application Caches: Sovelluksen välimuistit
     Browser Caches: Selaimen välimuistit
     Browser Caches Hint: Chromiumin HTTP-, GPU-, koodi-, varjostin-, service worker- ja sanastovälimuistit.
+    Other Browser Caches Hint: Chromiumin GPU-, koodi-, varjostin-, service worker- ja sanastovälimuistit.
     Clear Android Cache Confirmation: Tyhjennetäänkö Androidin selaimen välimuisti?
-    Stored App Data: Tallennetut sovellustiedot
-    Included In App Data: Sisältyy yllä näkyviin sovellustietoihin
     Browser Runtime Data: Selaimen ajonaikaiset tiedot
     Browser Runtime Data Hint: Chromiumin istunto- ja paikallinen tallennustila, evästeet, tietosuoja- ja verkkotila sekä kaatumistiedostot.
     Download Tools: Lataustyökalut
@@ -1853,14 +1857,12 @@ Settings:
     No supported Takeout data: "Tästä ZIP-tiedostosta ei löytynyt tuettuja YouTube-tietoja."
     Unsupported ZIP compression: "Tämä ZIP-tiedosto käyttää pakkausmenetelmää, jota OpenTubeX ei pysty lukemaan. Tuo alkuperäinen tiedosto tai pakkaa se uudelleen tavallisella ZIP-pakkauksella."
     Data And Storage: Tiedot ja tallennustila
-    Profile Directory: Profiilikansio
     Open Profile Directory: Avaa profiilikansio
     Invalid JSON row, skipping item: Virheellinen JSON rivillä {row}, ohitetaan kohde
     Import subscriptions formats: 'Tuetut muodot: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv, .json, .opml), NewPipe (.json), NewPipe-varmuuskopio (.zip), LibreTube-varmuuskopio tai FreeTube-vienti (.json)'
     Import history formats: 'Tuetut muodot: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), LibreTube-varmuuskopio (.json), Invidious (.json), NewPipe-varmuuskopio (.zip)'
     Import playlists formats: 'Tuetut muodot: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv), Invidious (.json), NewPipe-varmuuskopio (.zip), LibreTube (.json), Piped (.json)'
     Import search history formats: 'Tuetut muodot: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), NewPipe-varmuuskopio (.zip), LibreTube-varmuuskopio (.json)'
-    Channel playback speeds: "Kanavien toistonopeudet"
     Import channel playback speeds: "Tuo kanavien toistonopeudet"
     Channel playback speeds file: "Kanavien toistonopeustiedosto"
     Import channel playback speeds formats: "Tuetut muodot: {script} -käyttäjäskriptin tallennustila (.json)"
@@ -2237,6 +2239,8 @@ Settings:
       Default Playback Rate: "nopeus, nopeammin, hitaammin"
       Auto Picture in Picture:
         Auto Picture in Picture: "PiP, kelluva ikkuna, kuva kuvassa, minisoitin"
+      Picture in Picture Buttons:
+        Picture in Picture Buttons: "PiP, kelluva ikkuna, kuva kuvassa"
       Normalize Loudness: "äänenvoimakkuus, kova, hiljainen, ääni"
     Privacy Settings:
       Remember History: "katseluhistoria, seuranta, yksityisyys"
@@ -2310,7 +2314,6 @@ About:
   Changelog: Muutosloki
   Commit: Kommitti
   Matrix: Matrix
-  Email: Sähköposti
   Show tutorial: Näytä opastus
 Profile:
   Keep Data Separate: "Pidä tiedot erillään"
@@ -3146,6 +3149,7 @@ Tooltips:
     Pause on Stream Recovery: "Kun videostriimi epäonnistuu ja soitin lataa sen uudelleen tai vaihtaa toiseen formaattiin tai moottoriin, toisto keskeytetään ja virhe näkyy soittimen yläosassa, kunnes suljet sen. Kun asetus on pois päältä, toisto jatkuu ja virhe näkyy hetken ilmoituksena."
     Pause When Muted: "Keskeyttää videon, kun mykistät sen tai lasket äänenvoimakkuuden nollaan, ja jatkaa sitä, kun nostat äänenvoimakkuutta taas. Androidissa ja iOS:ssä tämä koskee myös laitteen median äänenvoimakkuutta."
     Continue Playback When Screen Is Locked: 'Jatkaa äänen toistamista taustalla ja tarjoaa Androidin mediasäätimet. Poista tämä käytöstä, jos haluat keskeyttää toiston, kun sovellus ei enää ole näkyvissä.'
+    Picture in Picture Buttons: "Painikkeet toiston ja tauon vieressä. Jos ne eivät ole videossa käytettävissä, toiset näkyvät niiden tilalla."
     Switch to Audio in Background: 'Toistaa äänimuotoja, kun sovellus on taustalla tai näyttö on sammuksissa, mikä säästää dataa ja akkua. Kuva kuvassa -tila säilyttää videon. Video palaa, kun avaat sovelluksen uudelleen. Edellyttää toiston jatkamista näytön ollessa lukittuna.'
     Ignore Headphone Controls: 'Ohittaa Bluetooth-laitteiden, langallisten kuulokkeiden ja näppäimistöjen medianäppäinten toisto-, tauko- ja ohituskomennot, jotta vahingossa tehdyt kuulokkeiden napautukset eivät keskeytä toistoa. Sovelluksen ja mediailmoituksen säätimet toimivat edelleen.'
     Pause When Headphones Disconnect: 'Keskeyttää toiston, kun ääntä toistavan Bluetooth-laitteen tai langallisten kuulokkeiden yhteys katkeaa, sen sijaan että toisto jatkuisi kaiuttimesta.'
@@ -3556,6 +3560,7 @@ Channels:
   Unsubscribe Selected Prompt: Perutaanko 1 kanavan tilaus? | Perutaanko {count} kanavan tilaus?
   Selected Channels Hidden: 1 niistä ei näy nykyisellä haulla, suodattimella tai ryhmällä. | {count} niistä ei näy nykyisellä haulla, suodattimella tai ryhmällä.
   Unsubscribed From Channels: 1 kanavan tilaus peruttu | {count} kanavan tilaus peruttu
+  Subscribed To Channels: '1 kanava tilattu | {count} kanavaa tilattu'
   Sort By:
     Last Upload Newest: Viimeisin lataus (uusin)
     Last Upload Oldest: Viimeisin lataus (vanhin)
@@ -3567,8 +3572,12 @@ Search Bar:
   Channel Link: "Kanava: {title}"
   Open in New Tabs: Avaa uusissa välilehdissä
   Videos Added to Queue: '{count} video lisättiin jonoon | {count} videota lisättiin jonoon'
-  Videos Failed to Load: '{count} videota ei voitu ladata, joten se jätettiin pois | {count} videota ei voitu ladata, joten ne jätettiin pois'
-  Opened Videos in Background Tabs: '{count} video avattiin taustavälilehdessä | {count} videota avattiin taustavälilehdissä'
+  Links Failed to Load: '{count} linkkiä ei voitu ladata, joten se jätettiin pois | {count} linkkiä ei voitu ladata, joten ne jätettiin pois'
+  Opened Links in Background Tabs: '{count} linkki avattiin taustavälilehdessä | {count} linkkiä avattiin taustavälilehdissä'
+  Open All in New Tabs: 'Avaa kaikki uusissa välilehdissä'
+  Save Playlists: 'Tallenna soittolistat'
+  Loading Links: 'Ladataan linkkejä…'
+  Playlists Saved: '{count} soittolista tallennettu | {count} soittolistaa tallennettu'
   Search Platform: Hae alustalta {platform} / Mene osoitteeseen
   Search All Platforms: Hae kaikilta alustoilta / Mene osoitteeseen
 Theme Discovery:

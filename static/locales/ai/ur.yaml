@@ -100,6 +100,9 @@ Download for Arm64: 'Arm64 کے لیے ڈاؤن لوڈ کریں'
 Outdated WebView: 'Android System WebView {version} OpenTubeX کے لیے بہت پرانا ہے، اس لیے ایپ کے کچھ حصے خراب نظر آ سکتے ہیں یا کام نہیں کر سکتے۔ Android System WebView کو ورژن {minimum} یا نئے ورژن پر اپ ڈیٹ کریں، یا ڈویلپر کے اختیارات میں نیا WebView نفاذ منتخب کریں۔'
 Update WebView: اپ ڈیٹ کریں
 Global:
+  Counts:
+    Playlist Count: '1 پلے لسٹ | {count} پلے لسٹس'
+    Hashtag Count: '1 ہیش ٹیگ | {count} ہیش ٹیگز'
   Ambient Mode: ایمبیئنٹ موڈ
   Loading More: مزید لوڈ ہو رہا ہے
   New: نیا
@@ -115,8 +118,12 @@ Search Bar:
   Channel Link: "چینل: {title}"
   Open in New Tabs: نئے ٹیبز میں کھولیں
   Videos Added to Queue: '{count} ویڈیو قطار میں شامل کر دی گئی | {count} ویڈیوز قطار میں شامل کر دی گئیں'
-  Videos Failed to Load: '{count} ویڈیو لوڈ نہیں ہو سکی اور چھوڑ دی گئی | {count} ویڈیوز لوڈ نہیں ہو سکیں اور چھوڑ دی گئیں'
-  Opened Videos in Background Tabs: '{count} ویڈیو پس منظر کے ٹیب میں کھولی گئی | {count} ویڈیوز پس منظر کے ٹیبز میں کھولی گئیں'
+  Links Failed to Load: '{count} لنک لوڈ نہیں ہو سکا اور چھوڑ دیا گیا | {count} لنکس لوڈ نہیں ہو سکے اور چھوڑ دیے گئے'
+  Opened Links in Background Tabs: '{count} لنک پس منظر کے ٹیب میں کھولا گیا | {count} لنکس پس منظر کے ٹیبز میں کھولے گئے'
+  Open All in New Tabs: 'سبھی کو نئے ٹیبز میں کھولیں'
+  Save Playlists: 'پلے لسٹس محفوظ کریں'
+  Loading Links: 'لنکس لوڈ ہو رہے ہیں…'
+  Playlists Saved: '{count} پلے لسٹ محفوظ ہو گئی | {count} پلے لسٹس محفوظ ہو گئیں'
   Search Platform: "{platform} پر تلاش کریں / یو آر ایل پر جائیں"
   Search All Platforms: تمام پلیٹ فارمز پر تلاش کریں / یو آر ایل پر جائیں
 Search Listing:
@@ -302,8 +309,6 @@ Subscriptions:
   Refreshing Subscription Live Streams: سبسکرپشن لائیو اسٹریمز ریفریش ہو رہی ہیں
   Refreshing Subscription Posts: سبسکرپشن پوسٹس ریفریش ہو رہی ہیں
   New Content: نیا مواد
-  New Feed Refresh Warning Title: سبسکرپشن کی تمام فیڈز ریفریش کریں؟
-  New Feed Refresh Warning: 1 سبسکرپشن کے لیے تمام اقسام کا مواد ریفریش کرنے میں کافی وقت لگ سکتا ہے۔ کیا آپ جاری رکھنا چاہتے ہیں؟ | {count} سبسکرپشنز کے لیے تمام اقسام کا مواد ریفریش کرنے میں کافی وقت لگ سکتا ہے۔ کیا آپ جاری رکھنا چاہتے ہیں؟
   New Since Last Refresh: پچھلی ریفریش کے بعد سے نیا
   Mark As Seen: دیکھا گیا نشان زد کریں
   Mark All as Seen: سب کو دیکھا گیا نشان زد کریں
@@ -400,8 +405,6 @@ Subscriptions:
     Channel Already Followed: آپ پہلے ہی اس چینل کو فالو کر رہے ہیں۔
     Channel Could Not Be Loaded: چینل لوڈ نہیں ہو سکا۔
     No Platform Channels: آپ ابھی تک {platform} پر کسی چینل کو فالو نہیں کرتے۔
-    Unfollow Channel: '{channel} کو ان فالو کریں'
-    Go To Channel: '{channel} پر جائیں'
     Follow: فالو کریں
     Following: فالو کر رہے ہیں
     Clips: کلپس
@@ -432,6 +435,7 @@ Channels:
   Unsubscribe Selected Prompt: 1 چینل سے ان سبسکرائب کریں؟ | {count} چینلز سے ان سبسکرائب کریں؟
   Selected Channels Hidden: ان میں سے 1 موجودہ تلاش، فلٹر یا گروپ کے ساتھ نہیں دکھایا جا رہا۔ | ان میں سے {count} موجودہ تلاش، فلٹر یا گروپ کے ساتھ نہیں دکھائے جا رہے۔
   Unsubscribed From Channels: 1 چینل سے ان سبسکرائب ہو گئے | {count} چینلز سے ان سبسکرائب ہو گئے
+  Subscribed To Channels: '1 چینل کو سبسکرائب کر لیا گیا | {count} چینلز کو سبسکرائب کر لیا گیا'
   Sort By:
     Last Upload Newest: آخری اپ لوڈ (جدید ترین)
     Last Upload Oldest: آخری اپ لوڈ (قدیم ترین)
@@ -487,6 +491,8 @@ User Playlists:
   Repair Playlists: پلے لسٹس کی مرمت کریں
   Repair Description: پلے لسٹس امپورٹ کرنے کے بعد ویڈیوز کی گمشدہ تفصیلات بحال کریں۔ پلے لسٹ کی ترتیب تبدیل نہیں ہوتی۔
   Add Missing Videos: سورس پلے لسٹ سے گمشدہ ویڈیوز شامل کریں
+  Add New Source Videos: "سورس پلے لسٹ سے نئی ویڈیوز خودکار طور پر شامل کریں"
+  Add New Source Videos Tooltip: "ایپ کھلی ہونے پر ہر گھنٹے، اور جب آپ یہ پلے لسٹ کھولیں، سورس پلے لسٹ چیک کرتا ہے۔ پہلی بار تمام گمشدہ ویڈیوز شامل ہوتی ہیں۔ اس کے بعد آپ جو ویڈیوز ہٹائیں گے وہ دوبارہ شامل نہیں ہوں گی۔"
   Source Playlist: سورس پلے لسٹ
   Load More Playlists: مزید پلے لسٹس لوڈ کریں
   This playlist is private or does not exist.: یہ پلے لسٹ نجی ہے یا موجود نہیں ہے۔
@@ -825,7 +831,6 @@ Settings:
       Closing Tabs: متعدد ٹیبز بند کرنا
       Loading Tabs: متعدد ٹیبز لوڈ کرنا
       Unloading Tabs: متعدد ٹیبز ان لوڈ کرنا
-      Refreshing All Feeds: بہت سی سبسکرپشنز ریفریش کرنا
       Quitting With Running Downloads: 'ڈاؤن لوڈز جاری ہونے کے دوران باہر نکلنا یا دوبارہ شروع کرنا'
     Always Use Backup Media Server: ہمیشہ بیک اپ میڈیا سرور استعمال کریں
     Switch to New Tabs: "نئے ٹیبز پر جائیں"
@@ -959,6 +964,11 @@ Settings:
     Auto Load Comments:
       Label: تبصرے خود بخود لوڈ کریں
       Tooltip: صفحہ کھلنے پر تبصرے لوڈ کریں اور اسکرول کرتے ہوئے مزید تبصرے لوڈ کریں۔
+    Default Comment Order:
+      Default Comment Order: "تبصروں کی ڈیفالٹ ترتیب"
+      Description: "ویڈیو یا پوسٹ کھولنے پر تبصروں کی ترتیب۔ ویڈیو کی ڈیفالٹ ترتیب چینل منتخب کرتا ہے۔"
+      Tooltip: "Yattee سرورز اور Invidious کے ذریعے لوڈ ہونے والی پوسٹس ہمیشہ بہترین کمنٹس دکھاتی ہیں۔"
+      Video Default: "ویڈیو کی ڈیفالٹ ترتیب"
     Autoplay Comment Animations:
       Label: تبصروں میں GIF خودکار چلائیں
       Tooltip: تبصروں اور جوابات میں متحرک تصاویر کو ان پر کرسر لے جائے بغیر چلائیں۔ کم حرکت انہیں ساکن رکھتی ہے۔
@@ -1307,6 +1317,10 @@ Settings:
       On Window Hide: جب ونڈو فوکس کھو دے یا اس سے ہٹ جایا جائے
       Wayland Minimize Unsupported: Wayland ایپس کو ونڈو چھوٹی ہونے کی اطلاع نہیں دیتا، اس لیے یہ ٹرگر دستیاب نہیں ہے۔ اس کے بجائے "جب ونڈو فوکس کھو دے یا اس سے ہٹ جایا جائے" استعمال کریں، جو چھوٹا کرنے کو بھی شامل کرتا ہے۔
       On Tab Change Mini Player: ٹیبز تبدیل کرنے پر اس کے بجائے منی پلیئر دکھایا جاتا ہے۔ اسے استعمال کرنے کے لیے "ویڈیو چھوڑنے کے بعد چلانا جاری رکھیں" کو بند کریں۔
+    Picture in Picture Buttons:
+      Picture in Picture Buttons: "پکچر ان پکچر کے بٹن"
+      Previous and Next: "پچھلی اور اگلی ویڈیو"
+      Rewind and Fast Forward: "پیچھے اور آگے کریں"
     Keep Playing After Leaving Video: ویڈیو چھوڑنے کے بعد چلانا جاری رکھیں
     Keep Player Visible When Scrolling: اسکرول کرتے وقت پلیئر کو نظر آتا رکھیں
     Keep Player Visible When Scrolling Tooltip: پلیئر صرف اس وقت تک پن رہتا ہے جب تک وہ ونڈو کی اونچائی کا زیادہ سے زیادہ آدھا حصہ لے۔ ورنہ، جیسے لینڈ اسکیپ میں فونز یا چوڑی ونڈوز میں، اس کے بجائے منی پلیئر دکھایا جاتا ہے۔
@@ -1415,7 +1429,6 @@ Settings:
       Audio: آڈیو
       Video: ویڈیو
       Seek Bar and Overlay: سیک بار اور اوورلے
-      Casting: کاسٹنگ
       Volume Boost Description: دھیمی ویڈیوز کی آواز بلند کرتا ہے
       Mono Audio Description: دونوں آڈیو چینلز ہر کان میں چلاتا ہے
       Music Mode Description: 1× پر چلاتا ہے اور ویڈیوز شروع سے چلاتا ہے
@@ -1571,10 +1584,7 @@ Settings:
     Detected FFmpeg and FFprobe Version Template: 'FFmpeg/FFprobe کا ورژن ملا: {version}'
     FFmpeg Managed Not Downloaded: FFmpeg ابھی ڈاؤن لوڈ نہیں ہوا۔ اسے ڈاؤن لوڈ کرنے کے لیے نیچے دیے گئے بٹن پر کلک کریں۔
     System FFmpeg Missing Warning: آپ کے سسٹم پر FFmpeg نہیں ملا۔ ویڈیو اور آڈیو کو ملانے اور آڈیو کنورژن کے لیے یہ ضروری ہے۔ اسے انسٹال کریں، نیچے حسب ضرورت راستہ سیٹ کریں، یا ماخذ کو "OpenTubeX کے زیر انتظام" پر تبدیل کریں۔
-    Download FFmpeg: FFmpeg ڈاؤن لوڈ کریں
-    Update FFmpeg: FFmpeg اپ ڈیٹ کریں
     Checking FFmpeg: FFmpeg چیک ہو رہا ہے…
-    Downloading FFmpeg: FFmpeg ڈاؤن لوڈ ہو رہا ہے…
     Detected FFprobe Version Template: 'FFprobe کا ورژن ملا: {version}'
     FFprobe Managed Not Downloaded: FFprobe ابھی ڈاؤن لوڈ نہیں ہوا۔ اسے FFmpeg کے ساتھ ڈاؤن لوڈ کرنے کے لیے نیچے دیے گئے بٹن پر کلک کریں۔
     System FFprobe Missing Warning: آپ کے سسٹم پر FFprobe نہیں ملا۔ پوسٹ پروسیسنگ کے دوران میڈیا کا معائنہ کرنے کے لیے یہ ضروری ہے۔ اسے FFmpeg کے ساتھ انسٹال کریں، یا ماخذ کو "OpenTubeX کے زیر انتظام" پر تبدیل کریں۔
@@ -1638,14 +1648,15 @@ Settings:
     Clear Video Metadata Cache: ویڈیو میٹا ڈیٹا کیش صاف کریں
     Are you sure you want to clear the video metadata cache?: کیا آپ واقعی کیش شدہ ویڈیو عنوانات، تھمب نیلز اور تفصیلات صاف کرنا چاہتے ہیں؟
     Failed to clear video metadata cache: ویڈیو میٹا ڈیٹا کیش صاف کرنا ناکام ہو گیا
-    Video Metadata Cache Size: 'ویڈیو میٹا ڈیٹا کیش: {size}'
   Storage Settings:
     Storage: اسٹوریج
     Downloaded Media: ٹریک شدہ ڈاؤن لوڈ کردہ میڈیا
     Storage Breakdown: اسٹوریج کی تفصیل
     Shown Total: دکھایا گیا مجموعہ
+    Everything Else: باقی سب کچھ
     Calculating: حساب لگایا جا رہا ہے…
     Not Available: درست سائز دستیاب نہیں
+    Included In Category: "“{category}” میں شامل"
     At Least: کم از کم {size}
     Failed To Read Storage: کچھ اسٹوریج سائز پڑھے نہیں جا سکے
     Downloaded Media Description: ویڈیو، آڈیو اور سب ٹائٹل فائلیں جنہیں ڈاؤن لوڈ ہسٹری اب بھی ٹریک کرتی ہے۔
@@ -1662,12 +1673,10 @@ Settings:
     Delete Partial Files Confirmation: ناکام ڈاؤن لوڈز کی جزوی فائلیں حذف کریں؟
     Delete Partial Files Effect: ناکام ڈاؤن لوڈز ڈاؤن لوڈز کے صفحے پر رہتے ہیں اور دوبارہ کوشش پر شروع سے شروع ہوتے ہیں۔ قطار میں موجود، موقوف اور جاری ڈاؤن لوڈز اپنی فائلیں رکھتے ہیں۔
     Replaceable Caches: "عارضی ڈیٹا"
-    Application Caches: ایپلیکیشن کیشز
     Browser Caches: براؤزر کیشز
     Browser Caches Hint: Chromium کے HTTP، GPU، کوڈ، شیڈر، سروس ورکر اور لغت کے کیشز۔
+    Other Browser Caches Hint: Chromium کے GPU، کوڈ، شیڈر، سروس ورکر اور لغت کے کیشز۔
     Clear Android Cache Confirmation: Android کا براؤزر کیش صاف کریں؟
-    Stored App Data: محفوظ شدہ ایپ ڈیٹا
-    Included In App Data: اوپر ایپ ڈیٹا میں شامل
     Browser Runtime Data: براؤزر رن ٹائم ڈیٹا
     Browser Runtime Data Hint: Chromium کا سیشن اور لوکل اسٹوریج، کوکیز، رازداری اور نیٹ ورک کی حالت، اور کریش فائلیں۔
     Download Tools: ڈاؤن لوڈ ٹولز
@@ -1967,7 +1976,6 @@ Settings:
     No supported Takeout data: اس ZIP میں کوئی معاون YouTube ڈیٹا نہیں ملا۔
     Unsupported ZIP compression: "یہ ZIP فائل ایسا کمپریشن طریقہ استعمال کرتی ہے جسے OpenTubeX نہیں پڑھ سکتا۔ اصل فائل درآمد کریں، یا اسے معیاری ZIP کمپریشن کے ساتھ دوبارہ پیک کریں۔"
     Data And Storage: ڈیٹا اور اسٹوریج
-    Profile Directory: پروفائل ڈائریکٹری
     Open Profile Directory: پروفائل ڈائریکٹری کھولیں
     Settings File: سیٹنگز فائل
     Import Settings: سیٹنگز امپورٹ کریں
@@ -1983,7 +1991,6 @@ Settings:
     Import history formats: 'معاون فارمیٹس: OpenTubeX / FreeTube (.db)، YouTube Takeout (.json)، LibreTube بیک اپ (.json)، Invidious (.json)، NewPipe بیک اپ (.zip)'
     Import playlists formats: 'معاون فارمیٹس: OpenTubeX / FreeTube (.db)، YouTube Takeout (.csv)، Invidious (.json)، NewPipe بیک اپ (.zip)، LibreTube (.json)، Piped (.json)'
     Import search history formats: 'معاون فارمیٹس: OpenTubeX / FreeTube (.db)، YouTube Takeout (.json)، NewPipe بیک اپ (.zip)، LibreTube بیک اپ (.json)'
-    Channel playback speeds: چینل پلے بیک اسپیڈز
     Import channel playback speeds: چینل پلے بیک اسپیڈز امپورٹ کریں
     Channel playback speeds file: چینل پلے بیک اسپیڈز فائل
     Import channel playback speeds formats: 'معاون فارمیٹس: {script} یوزر اسکرپٹ اسٹوریج (.json)'
@@ -2371,6 +2378,8 @@ Settings:
       Default Playback Rate: "رفتار, تیز, آہستہ"
       Auto Picture in Picture:
         Auto Picture in Picture: "PiP, تیرتی ونڈو, منی پلیئر, پکچر ان پکچر"
+      Picture in Picture Buttons:
+        Picture in Picture Buttons: "PiP, تیرتی ونڈو, پکچر ان پکچر"
       Normalize Loudness: "والیوم, آواز, اونچی آواز, دھیمی آواز"
     Privacy Settings:
       Remember History: "واچ ہسٹری, ٹریکنگ, پرائیویسی, رازداری"
@@ -2443,11 +2452,7 @@ About:
   Downloads: ڈاؤن لوڈز
   Changelog: تبدیلیوں کا ریکارڈ
   Commit: کمٹ
-  Licensed under the {licenseLink}: '{licenseLink} کے تحت لائسنس یافتہ'
   Matrix: Matrix
-  Email: ای میل
-  Please read the {roomRulesLink}: براہ کرم {roomRulesLink} پڑھیں
-  OpenTubeX is made possible by {creditsPageLink}: OpenTubeX کو {creditsPageLink} نے ممکن بنایا ہے
   Show tutorial: ٹیوٹوریل دکھائیں
 Profile:
   Keep Data Separate: "ڈیٹا الگ رکھیں"
@@ -2483,7 +2488,6 @@ Profile:
   Use Initial: ابتدائی حرف استعمال کریں
   The selected image could not be loaded: منتخب تصویر لوڈ نہیں ہو سکی
   Theme Color: تھیم کا رنگ
-  Go To Profile Manager: پروفائل مینیجر پر جائیں
   Keep Settings Separate: "ترتیبات الگ رکھیں"
   Keep Settings Separate Tooltip: "اس پروفائل کو اس کی اپنی ترتیبات دیتا ہے، جو شروع میں آپ کی مشترکہ ترتیبات جیسی ہوتی ہیں۔ جب یہ پروفائل فعال ہو تو ترتیبات میں تبدیلیاں صرف اسی پر لاگو ہوتی ہیں۔ اس آلے کی ترتیبات، جیسے ہم آہنگی، پراکسی، بیک اپ اور ڈاؤن لوڈ فولڈر، مشترکہ رہتی ہیں۔"
   Own Settings: "اپنی ترتیبات"
@@ -3315,6 +3319,7 @@ Tooltips:
     Pause on Stream Recovery: جب ویڈیو اسٹریم ناکام ہو اور پلیئر اسے دوبارہ لوڈ کرے یا کسی دوسرے فارمیٹ یا انجن پر منتقل ہو، تو پلے بیک روکیں اور ایرر کو پلیئر کے اوپر اس وقت تک رکھیں جب تک آپ اسے بند نہ کریں۔ غیر فعال ہونے پر پلے بیک جاری رہتا ہے اور ایرر مختصر طور پر نوٹیفکیشن کے طور پر ظاہر ہوتا ہے۔
     Pause When Muted: "جب آپ ویڈیو کی آواز بند کریں یا والیوم 0 تک کم کریں تو ویڈیو کو روک دیتا ہے، اور جب آپ دوبارہ والیوم بڑھائیں تو اسے دوبارہ شروع کر دیتا ہے۔ Android اور iOS پر، یہ آلے کے میڈیا والیوم پر بھی لاگو ہوتا ہے۔"
     Continue Playback When Screen Is Locked: پس منظر میں آڈیو چلتی رہتی ہے اور Android میڈیا کنٹرولز فراہم کرتا ہے۔ ایپ نظر نہ آنے پر روکنے کے لیے اسے بند کریں۔
+    Picture in Picture Buttons: "چلائیں اور روکیں کے ساتھ والے بٹن۔ اگر یہ کسی ویڈیو کے لیے دستیاب نہ ہوں تو ان کی جگہ دوسرے ظاہر ہوتے ہیں۔"
     Switch to Audio in Background: 'جب ایپ پس منظر میں ہو یا اسکرین بند ہو تو آڈیو فارمیٹس چلاتا ہے، جس سے ڈیٹا اور بیٹری کی بچت ہوتی ہے۔ تصویر میں تصویر ویڈیو برقرار رکھتا ہے۔ ایپ دوبارہ کھولنے پر ویڈیو واپس آ جاتی ہے۔ اسکرین لاک ہونے پر پلے بیک جاری رکھنا ضروری ہے۔'
     Ignore Headphone Controls: 'بلوٹوتھ آلات، تار والے ہیڈ فونز اور کی بورڈ کی میڈیا کلیدوں سے آنے والی چلانے، روکنے اور چھوڑنے کی کمانڈز کو نظر انداز کرتا ہے تاکہ ایئربڈز پر غلطی سے تھپتھپانے سے پلے بیک میں خلل نہ پڑے۔ ایپ اور میڈیا اطلاع میں موجود کنٹرولز کام کرتے رہتے ہیں۔'
     Pause When Headphones Disconnect: 'جب آواز چلانے والا بلوٹوتھ آلہ یا تار والے ہیڈ فون منقطع ہوں تو اسپیکر پر جاری رکھنے کے بجائے پلے بیک روک دیتا ہے۔'

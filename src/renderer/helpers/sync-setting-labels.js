@@ -19,6 +19,7 @@ export const SYNC_SETTING_LABELS = {
   autoplayCommentAnimations: 'Settings.General Settings.Autoplay Comment Animations.Label',
   autoOpenChapters: 'Settings.Player Settings.Automatically Open Chapters',
   autoPictureInPictureTriggers: 'Settings.Player Settings.Auto Picture in Picture.Auto Picture in Picture',
+  pictureInPictureButtons: 'Settings.Player Settings.Picture in Picture Buttons.Picture in Picture Buttons',
   autoUpdateChannelAudioTracks: 'Settings.Channel Settings.Auto Save Audio Track',
   autoUpdateChannelPlaybackSpeeds: 'Settings.Channel Settings.Auto Save Playback Speed',
   autoUpdateChannelSubtitlesStates: 'Settings.Channel Settings.Auto Save Subtitles State',
@@ -76,7 +77,6 @@ export const SYNC_SETTING_LABELS = {
   pausePreloadingOnMeteredNetworks: 'Settings.Player Settings.Pause Preloading on Metered Networks',
   confirmLoadMultipleTabs: 'Settings.General Settings.Confirmation Options.Loading Tabs',
   confirmQuitWithRunningDownloads: 'Settings.General Settings.Confirmation Options.Quitting With Running Downloads',
-  confirmRefreshAllFeeds: 'Settings.General Settings.Confirmation Options.Refreshing All Feeds',
   confirmUnloadMultipleTabs: 'Settings.General Settings.Confirmation Options.Unloading Tabs',
   contentLanguage: 'Settings.General Settings.Content Language.Content Language',
   contextMenuSearchEngines: 'Settings.Context Menu Search Settings.Context Menu Search Settings',
@@ -88,6 +88,7 @@ export const SYNC_SETTING_LABELS = {
   defaultAutoplayInterruptionIntervalHours: 'Settings.Player Settings.Autoplay Interruption Timer',
   defaultCaptionSettings: 'Settings.Player Settings.Caption Appearance.Caption Appearance',
   defaultInterval: 'Settings.Player Settings.Next Video Interval',
+  defaultCommentOrder: 'Settings.General Settings.Default Comment Order.Default Comment Order',
   defaultInvidiousInstance: 'Settings.General Settings.Current Invidious Instance',
   defaultPlayback: 'Settings.Player Settings.Default Playback Rate',
   defaultProfile: 'Profile.Make Default Profile',
@@ -506,6 +507,7 @@ export const SYNC_SETTING_LABELS = {
   playlistPreferences: 'Playlists',
   playlistWatchedThresholds: 'Playlists',
   playlistAudioOnly: 'Playlists',
+  playlistMusicMode: 'Playlists',
   subscriptionFeedAutoRefreshInterval: 'Settings.Subscription Settings.Videos Auto Refresh Interval',
   subscriptionFeedsRefreshedTogether: 'Settings.Subscription Settings.Refresh These Feeds Together',
   subscriptionGroups: [
@@ -618,6 +620,7 @@ export const SYNC_SETTING_VALUE_LABELS = {
   contentLanguage: { app: `${general}Content Language.App Language` },
   currentLocale: { system: `${general}System Default` },
   dateFormat: { locale: `${general}Language Default` },
+  defaultCommentOrder: { video: `${general}Default Comment Order.Video Default`, top: 'Comments.Top comments', newest: 'Comments.Newest first' },
   defaultQuality: { ...qualities, auto: `${player}Default Quality.Auto` },
   defaultVideoFormat: { dash: `${player}Default Media Format.Dash Formats`, legacy: `${player}Default Media Format.Legacy Formats`, audio: `${player}Default Media Format.Audio Formats` },
   defaultViewingMode: {
@@ -660,6 +663,7 @@ export const SYNC_SETTING_VALUE_LABELS = {
   },
   fullscreenLandscapeRotation: { always: `${player}Landscape Rotation Modes.Always`, button: `${player}Landscape Rotation Modes.Fullscreen Button`, never: `${player}Landscape Rotation Modes.Never` },
   gridColumns: { 0: `${general}Grid Columns.Auto` },
+  pictureInPictureButtons: { previousNext: `${player}Picture in Picture Buttons.Previous and Next`, seek: `${player}Picture in Picture Buttons.Rewind and Fast Forward` },
   linkUnderline: { hover: `${general}Link Underlines.On Hover`, never: `${general}Link Underlines.Never`, always: `${general}Link Underlines.Always` },
   listType: { grid: `${general}Video View Type.Grid`, fullWidth: `${general}Video View Type.Full Width`, list: `${general}Video View Type.List` },
   ...Object.fromEntries(LIST_TYPE_PAGES.map(page => [page.settingId, {

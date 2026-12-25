@@ -513,12 +513,11 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
     if (group === 'System Tray') {
       return usingElectron && (item !== 'Minimize to Tray' || supportsAutoPictureInPictureMinimize)
     }
-    if (['New Tab Position', 'Tab Close Focus', 'Startup Behavior', 'Remember Tab Navigation History'].includes(group)) {
+    if (['New Tab Position', 'Tab Close Focus', 'Startup Behavior', 'Remember Tab Navigation History', 'Confirm Before'].includes(group)) {
       return usingElectron || isCapacitor
     }
     // Matches the options that the Confirm before list shows
     if (group === 'Confirmation Options') {
-      if (item === 'Refreshing All Feeds') return true
       if (['Closing App', 'Closing Tabs', 'Loading Tabs', 'Unloading Tabs'].includes(item)) return usingElectron || isCapacitor
       return usingElectron
     }
@@ -639,7 +638,7 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
       store.getters.getEnableDownloads
   }
 
-  // The storage chart and the files that each app keeps
+  // The files that each app keeps
   if (sectionType === 'storage') {
     if ([
       'Downloaded Media',
@@ -649,24 +648,14 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
       'Clear HTTP Cache',
       'Playback Caches',
       'Playback URL Cache Entry Size',
-      'Clear Playback Caches',
-      'Other Profile Files'
+      'Clear Playback Caches'
     ].includes(group)) {
       return usingElectron
     }
-    if (['Unfinished Downloads', 'Other App Files'].includes(group)) return isCapacitor
+    // On desktop, the browser caches are only in the chart.
+    if (['Unfinished Downloads', 'Browser Caches'].includes(group)) return isCapacitor
     if (group === 'Delete Partial Files') return isCapacitor && !isLiteBuild
-    if ([
-      'Application Caches',
-      'Download Tools',
-      'Browser Caches',
-      'Stored App Data',
-      'Browser Runtime Data',
-      'Tab Image Cache',
-      'Clear Tab Image Cache'
-    ].includes(group)) {
-      return usingElectron || isCapacitor
-    }
+    if (['Tab Image Cache', 'Clear Tab Image Cache'].includes(group)) return usingElectron || isCapacitor
   }
 
   // Only the desktop app caches video metadata.
@@ -814,6 +803,7 @@ function isSettingsSearchMessageVisible(sectionType, path, options) {
   if (sectionType === 'player' && [
     'Ignore System Rotation Lock for Fullscreen',
     'Keep Status Bar Hidden in Fullscreen',
+    'Picture in Picture Buttons',
     'Quality Limit on Metered Networks',
     'Quality Limit While Roaming',
     'Ignore Headphone Controls',

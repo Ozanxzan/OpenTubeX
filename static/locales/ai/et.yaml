@@ -8,6 +8,9 @@ Tabs Unloaded To Free Memory: Mälu vabastamiseks laaditi välja {count} vahekaa
 Resize Tab Bar: Muuda vahekaardiriba suurust
 Resize Panel: Muuda paneeli suurust
 Global:
+  Counts:
+    Playlist Count: '1 esitusloend | {count} esitusloendit'
+    Hashtag Count: '1 teemaviide | {count} teemaviidet'
   Ambient Mode: Ümbrusrežiim
 Stats:
   Left of daily limit: "Sinu päevalimiidist ({limit}) on jäänud {duration}"
@@ -124,8 +127,6 @@ Subscriptions:
   Refreshing Subscription Live Streams: Tellimuste otseülekannete värskendamine
   Refreshing Subscription Posts: Tellimuste postituste värskendamine
   New Content: Uus sisu
-  New Feed Refresh Warning Title: Kas värskendada kõiki tellimuste vooge?
-  New Feed Refresh Warning: Ühe tellimuse kõigi sisutüüpide värskendamine võib võtta kaua aega. Kas soovite jätkata? | {count} tellimuse kõigi sisutüüpide värskendamine võib võtta kaua aega. Kas soovite jätkata?
   New Since Last Refresh: Uus pärast viimast värskendamist
   Mark As Seen: Märgi nähtuks
   Mark All as Seen: Märgi kõik nähtuks
@@ -212,8 +213,6 @@ Subscriptions:
     Channel Already Followed: Sa juba jälgid seda kanalit.
     Channel Could Not Be Loaded: Kanalit ei õnnestunud laadida.
     No Platform Channels: Sa ei jälgi veel ühtegi kanalit platvormil {platform}.
-    Unfollow Channel: Lõpeta kanali {channel} jälgimine
-    Go To Channel: Ava kanal {channel}
     Follow: Jälgi
     Following: Jälgid
     Clips: Klipid
@@ -267,6 +266,8 @@ User Playlists:
   Remove Unavailable Videos Confirmation: "Kas eemaldada kättesaamatud videod? Leitud: {count}. Ei saanud kontrollida: {uncertain}. Kontrollimata videod jäävad alles."
   No Unavailable Videos Found With Unchecked Videos: "Kättesaamatuid videoid ei leitud. Ei saanud kontrollida: {uncertain}."
   Add Missing Videos: "Lisa algsest esitusloendist puuduvad videod"
+  Add New Source Videos: "Lisa algse esitusloendi uued videod automaatselt"
+  Add New Source Videos Tooltip: "Kontrollib algset esitusloendit iga tund, kui rakendus on avatud, ja siis, kui avad selle esitusloendi. Esimene kontroll lisab kõik puuduvad videod. Pärast seda eemaldatud videod jäävad eemaldatuks."
   Source Playlist: "Algne esitusloend"
   Save Playlist: "Salvesta esitusloend"
   Remove Saved Playlist: "Eemalda salvestatud esitusloend"
@@ -597,7 +598,6 @@ Settings:
       Closing Tabs: Mitme vahekaardi sulgemist
       Loading Tabs: Mitme vahekaardi laadimist
       Unloading Tabs: Mitme vahekaardi mälust eemaldamist
-      Refreshing All Feeds: Paljude tellimuste värskendamist
       Quitting With Running Downloads: 'Väljumine või taaskäivitamine pooleliolevate allalaadimiste ajal'
     Remember Tab Navigation History: "Jäta vahekaartide edasi-tagasi liikumise ajalugu meelde"
     New Tab Position:
@@ -729,6 +729,11 @@ Settings:
     Auto Load Comments:
       Label: Laadi kommentaarid automaatselt
       Tooltip: Laadi kommentaarid lehe avamisel ja laadi kerimisel rohkem kommentaare.
+    Default Comment Order:
+      Default Comment Order: "Kommentaaride vaikejärjestus"
+      Description: "Kuidas kommentaarid on järjestatud, kui avad video või postituse. Video vaikejärjestuse valib kanal."
+      Tooltip: "Yattee serverid ja Invidiouse kaudu laaditud postitused näitavad alati parimaid kommentaare."
+      Video Default: "Video vaikejärjestus"
     Autoplay Comment Animations:
       Label: Esita kommentaaride GIF-id automaatselt
       Tooltip: Esita kommentaaride ja vastuste animeeritud pilte ilma kursorit nende kohale viimata. Vähendatud liikumine hoiab need paigal.
@@ -1095,6 +1100,10 @@ Settings:
       On Window Hide: Kui aken kaotab fookuse või vahetatakse teise akna vastu
       Wayland Minimize Unsupported: Wayland ei teata rakendustele akna minimeerimisest, seega pole see käiviti saadaval. Kasuta selle asemel valikut "Kui aken kaotab fookuse või vahetatakse teise akna vastu", mis hõlmab ka minimeerimist.
       On Tab Change Mini Player: Vahekaardi vahetamisel kuvatakse selle asemel minipleier. Selle kasutamiseks lülita „Jätka esitamist pärast videost lahkumist“ välja.
+    Picture in Picture Buttons:
+      Picture in Picture Buttons: "Pilt-pildis-režiimi nupud"
+      Previous and Next: "Eelmine ja järgmine video"
+      Rewind and Fast Forward: "Keri tagasi ja edasi"
     Keep Playing After Leaving Video: Jätka esitamist pärast videost lahkumist
     Keep Player Visible When Scrolling: Hoia mängija kerimisel nähtaval
     Keep Player Visible When Scrolling Tooltip: Mängija kinnitatakse ainult siis, kui see võtab enda alla kõige rohkem poole akna kõrgusest. Muul juhul, näiteks telefonides horisontaalpaigutuses või laiades akendes, kuvatakse selle asemel minimängija.
@@ -1172,7 +1181,6 @@ Settings:
       Audio: Heli
       Video: Video
       Seek Bar and Overlay: Kerimisriba ja ülekate
-      Casting: Edastamine
       Volume Boost Description: Muudab vaiksed videod valjemaks
       Mono Audio Description: Esitab mõlemat helikanalit kummaski kõrvas
       Music Mode Description: Esitab kiirusel 1× ja alustab videoid algusest
@@ -1329,10 +1337,7 @@ Settings:
     Detected FFmpeg and FFprobe Version Template: 'Tuvastatud FFmpegi/FFprobei versioon: {version}'
     FFmpeg Managed Not Downloaded: FFmpeg pole veel alla laaditud. Allalaadimiseks klõpsa allolevat nuppu.
     System FFmpeg Missing Warning: Sinu süsteemist ei leitud FFmpegi. Seda on vaja video ja heli ühendamiseks ning heli teisendamiseks. Paigalda see, määra allpool kohandatud asukoht või vali allikaks "OpenTubeXi hallatav".
-    Download FFmpeg: Laadi FFmpeg alla
-    Update FFmpeg: Uuenda FFmpegi
     Checking FFmpeg: FFmpegi kontrollimine…
-    Downloading FFmpeg: FFmpegi allalaadimine…
     Detected FFprobe Version Template: 'Tuvastatud FFprobe’i versioon: {version}'
     FFprobe Managed Not Downloaded: FFprobe pole veel alla laaditud. Selle koos FFmpegiga allalaadimiseks klõpsa allolevat nuppu.
     System FFprobe Missing Warning: Sinu süsteemist ei leitud FFprobe’i. Seda on vaja meedia kontrollimiseks järeltöötluse ajal. Paigalda see FFmpegi kõrvale või vali allikaks "OpenTubeXi hallatav".
@@ -1396,14 +1401,15 @@ Settings:
     Clear Video Metadata Cache: Tühjenda video metaandmete vahemälu
     Are you sure you want to clear the video metadata cache?: Kas soovid kindlasti vahemällu salvestatud videote pealkirjad, pisipildid ja kirjeldused kustutada?
     Failed to clear video metadata cache: Video metaandmete vahemälu tühjendamine nurjus
-    Video Metadata Cache Size: 'Video metaandmete vahemälu: {size}'
   Storage Settings:
     Storage: Salvestusruum
     Downloaded Media: Jälgitud allalaaditud meedia
     Storage Breakdown: Salvestusruumi jaotus
     Shown Total: Kuvatud kokku
+    Everything Else: Kõik muu
     Calculating: Arvutamine…
     Not Available: Täpset mahtu pole saadaval
+    Included In Category: Sisaldub jaotises „{category}“
     At Least: Vähemalt {size}
     Failed To Read Storage: Mõne üksuse salvestusmahtu ei õnnestunud lugeda
     Downloaded Media Description: Video-, heli- ja subtiitrifailid, mida allalaadimisajalugu endiselt jälgib.
@@ -1420,12 +1426,10 @@ Settings:
     Delete Partial Files Confirmation: Kas kustutada ebaõnnestunud allalaadimiste osalised failid?
     Delete Partial Files Effect: Ebaõnnestunud allalaadimised jäävad allalaadimiste lehele ja algavad uuesti proovimisel otsast peale. Järjekorras olevad, peatatud ja käimasolevad allalaadimised säilitavad oma failid.
     Replaceable Caches: "Ajutised andmed"
-    Application Caches: Rakenduse vahemälud
     Browser Caches: Brauseri vahemälud
     Browser Caches Hint: Chromiumi HTTP-, GPU-, koodi-, varjutaja-, service worker’i ja sõnastikuvahemälud.
+    Other Browser Caches Hint: Chromiumi GPU-, koodi-, varjutaja-, service worker’i ja sõnastikuvahemälud.
     Clear Android Cache Confirmation: Kas tühjendada Androidi brauseri vahemälu?
-    Stored App Data: Salvestatud rakenduseandmed
-    Included In App Data: Sisaldub ülal näidatud rakenduse andmetes
     Browser Runtime Data: Brauseri käitusandmed
     Browser Runtime Data Hint: Chromiumi seansi- ja kohalik salvestusruum, küpsised, privaatsus- ja võrguolek ning krahhifailid.
     Download Tools: Allalaadimistööriistad
@@ -1722,14 +1726,12 @@ Settings:
     No supported Takeout data: "Sellest ZIP-failist ei leitud toetatud YouTube’i andmeid."
     Unsupported ZIP compression: "See ZIP-fail kasutab tihendusmeetodit, mida OpenTubeX ei suuda lugeda. Impordi algne fail või paki see uuesti tavalise ZIP-tihendusega."
     Data And Storage: Andmed ja salvestusruum
-    Profile Directory: Profiilikaust
     Open Profile Directory: Ava profiilikaust
     Invalid JSON row, skipping item: Rea {row} JSON on vigane, üksus jäetakse vahele
     Import subscriptions formats: 'Toetatud vormingud: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv, .json, .opml), NewPipe (.json), NewPipe’i varukoopia (.zip), LibreTube’i varukoopia või FreeTube’i eksport (.json)'
     Import history formats: 'Toetatud vormingud: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), LibreTube’i varukoopia (.json), Invidious (.json), NewPipe’i varukoopia (.zip)'
     Import playlists formats: 'Toetatud vormingud: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv), Invidious (.json), NewPipe’i varukoopia (.zip), LibreTube (.json), Piped (.json)'
     Import search history formats: 'Toetatud vormingud: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), NewPipe’i varukoopia (.zip), LibreTube’i varukoopia (.json)'
-    Channel playback speeds: "Kanalite esituskiirused"
     Import channel playback speeds: "Impordi kanalite esituskiirused"
     Channel playback speeds file: "Kanalite esituskiiruste fail"
     Import channel playback speeds formats: "Toetatud vormingud: kasutajaskripti {script} salvestatud andmed (.json)"
@@ -2104,6 +2106,8 @@ Settings:
       Default Playback Rate: "kiirus, kiiremini, aeglasemalt"
       Auto Picture in Picture:
         Auto Picture in Picture: "PiP, hõljuv aken, pilt pildis, minipleier"
+      Picture in Picture Buttons:
+        Picture in Picture Buttons: "PiP, hõljuv aken, pilt pildis"
       Normalize Loudness: "helitugevus, vali, vaikne, heli"
     Privacy Settings:
       Remember History: "vaatamisajalugu, jälgimine, privaatsus"
@@ -2177,7 +2181,6 @@ About:
   Changelog: Muudatuste logi
   Commit: Commit
   Matrix: Matrix
-  Email: E-post
   Show tutorial: Näita juhendit
 Profile:
   Keep Data Separate: "Hoia andmed eraldi"
@@ -3010,6 +3013,7 @@ Tooltips:
     Pause on Stream Recovery: "Kui videovoog ebaõnnestub ja mängija laadib selle uuesti või lülitub teisele vormingule või mootorile, peatatakse taasesitus ja viga jääb mängija ülaossa, kuni selle sulged. Kui see on välja lülitatud, jätkub taasesitus ja viga kuvatakse lühidalt teavitusena."
     Pause When Muted: "Peatab video, kui selle vaigistad või helitugevuse 0-ni keerad, ja jätkab, kui helitugevuse uuesti suuremaks keerad. Androidis ja iOS-is kehtib see ka seadme meedia helitugevuse kohta."
     Continue Playback When Screen Is Locked: 'Jätab heli taustal mängima ja pakub Androidi meediajuhtelemente. Lülita see välja, et esitus peatataks, kui rakendus pole enam nähtav.'
+    Picture in Picture Buttons: "Nupud esitamise ja peatamise kõrval. Kui need pole video jaoks saadaval, kuvatakse nende asemel teised."
     Switch to Audio in Background: 'Esitab helivorminguid, kui rakendus töötab taustal või ekraan on välja lülitatud, mis säästab andmesidet ja akut. Pilt pildis režiim säilitab video. Video naaseb, kui rakenduse uuesti avad. Eeldab, et esitus jätkub lukustatud ekraaniga.'
     Ignore Headphone Controls: 'Eirab Bluetooth-seadmetest, juhtmega kõrvaklappidest ja klaviatuuride meediaklahvidest tulevaid esitamise, pausi ja vahelejätmise käske, et kogemata kõrvaklappide puudutamine taasesitust ei katkestaks. Rakenduse ja meediateavituse juhtnupud töötavad edasi.'
     Pause When Headphones Disconnect: 'Peatab taasesituse, kui heli esitav Bluetooth-seade või juhtmega kõrvaklapid lahti ühendatakse, selle asemel et jätkata kõlaris.'
@@ -3420,6 +3424,7 @@ Channels:
   Unsubscribe Selected Prompt: Kas lõpetada 1 kanali tellimus? | Kas lõpetada {count} kanali tellimus?
   Selected Channels Hidden: 1 neist pole praeguse otsingu, filtri või rühmaga nähtav. | {count} neist pole praeguse otsingu, filtri või rühmaga nähtavad.
   Unsubscribed From Channels: 1 kanali tellimus lõpetatud | {count} kanali tellimus lõpetatud
+  Subscribed To Channels: '1 kanal tellitud | {count} kanalit tellitud'
   Sort By:
     Last Upload Newest: Viimane üleslaadimine (uusimad)
     Last Upload Oldest: Viimane üleslaadimine (vanimad)
@@ -3978,7 +3983,11 @@ Video Hidden From Lists: Video on otsingust, soovitustest ja tellimustest peidet
 Video Shown In Lists Again: Video kuvatakse otsingus, soovitustes ja tellimustes taas
 Search Bar:
   Videos Added to Queue: '{count} video lisati järjekorda | {count} videot lisati järjekorda'
-  Videos Failed to Load: '{count} videot ei õnnestunud laadida ja see jäeti välja | {count} videot ei õnnestunud laadida ja need jäeti välja'
-  Opened Videos in Background Tabs: '{count} video avati taustal vahelehel | {count} videot avati taustal vahelehtedel'
+  Links Failed to Load: '{count} linki ei õnnestunud laadida ja see jäeti välja | {count} linki ei õnnestunud laadida ja need jäeti välja'
+  Opened Links in Background Tabs: '{count} link avati taustal vahelehel | {count} linki avati taustal vahelehtedel'
+  Open All in New Tabs: 'Ava kõik uutel vahekaartidel'
+  Save Playlists: 'Salvesta esitusloendid'
+  Loading Links: 'Linkide laadimine…'
+  Playlists Saved: '{count} esitusloend salvestatud | {count} esitusloendit salvestatud'
   Search Platform: Otsi platvormilt {platform} või ava aadress
   Search All Platforms: Otsi kõigilt platvormidelt või ava aadress

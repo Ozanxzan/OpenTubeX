@@ -75,6 +75,9 @@ See changes and update: Паглядзець змены і абнавіць
 Dismiss: Адхіліць
 Update to {version}: Абнавіць да версіі {version}
 Global:
+  Counts:
+    Playlist Count: '{count} плэйліст | {count} плэйлісты | {count} плэйлістоў'
+    Hashtag Count: '{count} хэштэг | {count} хэштэгі | {count} хэштэгаў'
   Ambient Mode: Фонавая падсветка
   Loading More: Загружаецца яшчэ
   New: Новае
@@ -261,8 +264,6 @@ Subscriptions:
   Refreshing Subscription Live Streams: Абнаўляюцца жывыя трансляцыі з падпісак
   Refreshing Subscription Posts: Абнаўляюцца допісы з падпісак
   New Content: Новае змесціва
-  New Feed Refresh Warning Title: Абнавіць усе стужкі падпісак?
-  New Feed Refresh Warning: Абнаўленне ўсіх тыпаў змесціва для {count} падпіскі можа заняць шмат часу. Працягнуць? | Абнаўленне ўсіх тыпаў змесціва для {count} падпісак можа заняць шмат часу. Працягнуць? | Абнаўленне ўсіх тыпаў змесціва для {count} падпісак можа заняць шмат часу. Працягнуць?
   New Since Last Refresh: Новае з часу апошняга абнаўлення
   Mark As Seen: Пазначыць прагледжаным
   Mark All as Seen: Пазначыць усё прагледжаным
@@ -359,8 +360,6 @@ Subscriptions:
     Channel Already Followed: Вы ўжо адсочваеце гэты канал.
     Channel Could Not Be Loaded: Не ўдалося загрузіць канал.
     No Platform Channels: Вы пакуль не адсочваеце ніводнага канала на {platform}.
-    Unfollow Channel: Перастаць адсочваць {channel}
-    Go To Channel: Перайсці да канала {channel}
     Follow: Адсочваць
     Following: Адсочваецца
     Clips: Кліпы
@@ -415,6 +414,8 @@ User Playlists:
   Remove Unavailable Videos Confirmation: "Выдаліць недаступныя відэа? Знойдзена: {count}. Не ўдалося праверыць: {uncertain}. Неправераныя відэа будуць захаваны."
   No Unavailable Videos Found With Unchecked Videos: "Недаступных відэа не знойдзена. Не ўдалося праверыць: {uncertain}."
   Add Missing Videos: "Дадаць адсутныя відэа з зыходнага плэйліста"
+  Add New Source Videos: "Аўтаматычна дадаваць новыя відэа з зыходнага плэйліста"
+  Add New Source Videos Tooltip: "Правярае зыходны плэйліст кожную гадзіну, пакуль праграма адкрыта, і калі вы адкрываеце гэты плэйліст. Першая праверка дадае ўсе адсутныя відэа. Відэа, якія вы выдаліце пасля гэтага, не вернуцца."
   Source Playlist: "Зыходны плэйліст"
   Save Playlist: "Захаваць плэйліст"
   Remove Saved Playlist: "Выдаліць захаваны плэйліст"
@@ -752,7 +753,6 @@ Settings:
       Closing Tabs: Закрыццём некалькіх укладак
       Loading Tabs: Загрузкай некалькіх укладак
       Unloading Tabs: Выгрузкай некалькіх укладак
-      Refreshing All Feeds: Абнаўленнем мноства падпісак
       Quitting With Running Downloads: 'Выхад або перазапуск падчас спамповак'
     Remember Tab Navigation History: "Памятаць гісторыю пераходаў назад і наперад ва ўкладках"
     New Tab Position:
@@ -884,6 +884,11 @@ Settings:
     Auto Load Comments:
       Label: Аўтаматычная загрузка каментарыяў
       Tooltip: Загружаць каментарыі пры адкрыцці старонкі і дагружаць іх падчас прагорткі.
+    Default Comment Order:
+      Default Comment Order: "Прадвызначаны парадак каментарыяў"
+      Description: "Як сартуюцца каментарыі, калі вы адкрываеце відэа або допіс. Прадвызначаны парадак для відэа выбірае канал."
+      Tooltip: "Серверы Yattee і допісы, загружаныя праз Invidious, заўсёды паказваюць папулярныя каментарыі."
+      Video Default: "Прадвызначаны для відэа"
     Autoplay Comment Animations:
       Label: Аўтапрайграванне GIF у каментарыях
       Tooltip: Прайграваць анімаваныя выявы ў каментарыях і адказах без навядзення на іх. «Менш анімацыі» пакідае іх нерухомымі.
@@ -1258,6 +1263,10 @@ Settings:
       On Window Hide: Калі акно страчвае фокус або вы пераключаецеся з яго
       Wayland Minimize Unsupported: Wayland не паведамляе праграмам пра згортванне акна, таму гэты трыгер недаступны. Замест яго выберыце «Калі акно страчвае фокус або вы пераключаецеся з яго». Гэты варыянт таксама спрацоўвае пры згортванні.
       On Tab Change Mini Player: Пры пераключэнні ўкладак замест гэтага паказваецца міні-прайгравальнік. Каб выкарыстоўваць гэта, выключыце «Працягваць прайграванне пасля выхаду з відэа».
+    Picture in Picture Buttons:
+      Picture in Picture Buttons: "Кнопкі рэжыму «Карцінка ў карцінцы»"
+      Previous and Next: "Папярэдняе і наступнае відэа"
+      Rewind and Fast Forward: "Перамотка назад і наперад"
     Keep Playing After Leaving Video: Працягваць прайграванне пасля выхаду з відэа
     Keep Player Visible When Scrolling: Пакідаць прайгравальнік бачным пры пракрутцы
     Keep Player Visible When Scrolling Tooltip: Прайгравальнік замацоўваецца, толькі пакуль займае не больш за палову вышыні акна. Інакш, напрыклад на тэлефонах у альбомнай арыентацыі або ў шырокіх вокнах, замест гэтага паказваецца міні-прайгравальнік.
@@ -1341,7 +1350,6 @@ Settings:
       Audio: Аўдыя
       Video: Відэа
       Seek Bar and Overlay: Паласа перамоткі і накладкі
-      Casting: Трансляцыя
       Volume Boost Description: Робіць ціхія відэа гучнейшымі
       Mono Audio Description: Прайгравае абодва аўдыяканалы ў кожным вуху
       Music Mode Description: Прайгравае на 1× і пачынае відэа з пачатку
@@ -1497,10 +1505,7 @@ Settings:
     Detected FFmpeg and FFprobe Version Template: 'Выяўленая версія FFmpeg/FFprobe: {version}'
     FFmpeg Managed Not Downloaded: FFmpeg яшчэ не спампаваны. Каб спампаваць яго, націсніце кнопку ніжэй.
     System FFmpeg Missing Warning: FFmpeg не знойдзены ў сістэме. Ён патрэбны для аб’яднання відэа і гуку, а таксама для пераўтварэння гуку. Усталюйце яго, задайце карыстальніцкі шлях ніжэй або выберыце крыніцу «Пад кіраваннем OpenTubeX».
-    Download FFmpeg: Спампаваць FFmpeg
-    Update FFmpeg: Абнавіць FFmpeg
     Checking FFmpeg: Праверка FFmpeg…
-    Downloading FFmpeg: Спампоўванне FFmpeg…
     Detected FFprobe Version Template: 'Выяўленая версія FFprobe: {version}'
     FFprobe Managed Not Downloaded: FFprobe яшчэ не спампаваны. Каб спампаваць яго разам з FFmpeg, націсніце кнопку ніжэй.
     System FFprobe Missing Warning: FFprobe не знойдзены ў сістэме. Ён патрэбны для праверкі медыяфайлаў падчас апрацоўкі. Усталюйце яго побач з FFmpeg або выберыце крыніцу «Пад кіраваннем OpenTubeX».
@@ -1564,14 +1569,15 @@ Settings:
     Clear Video Metadata Cache: Ачысціць кэш метаданых відэа
     Are you sure you want to clear the video metadata cache?: Ачысціць кэшаваныя назвы, мініяцюры і апісанні відэа?
     Failed to clear video metadata cache: Не ўдалося ачысціць кэш метаданых відэа
-    Video Metadata Cache Size: 'Кэш метаданых відэа: {size}'
   Storage Settings:
     Storage: Сховішча
     Downloaded Media: Улічаныя спампаваныя медыяфайлы
     Storage Breakdown: Размеркаванне сховішча
     Shown Total: Паказаная сума
+    Everything Else: Усё астатняе
     Calculating: Вылічэнне…
     Not Available: Дакладны памер недаступны
+    Included In Category: Уключана ў «{category}»
     At Least: Не менш за {size}
     Failed To Read Storage: Не ўдалося прачытаць памер некаторых даных у сховішчы
     Downloaded Media Description: Файлы відэа, аўдыя і субцітраў, якія ўсё яшчэ ўлічваюцца ў гісторыі спампоўванняў.
@@ -1588,12 +1594,10 @@ Settings:
     Delete Partial Files Confirmation: Выдаліць частковыя файлы няўдалых спампоўванняў?
     Delete Partial Files Effect: Няўдалыя спампоўванні застаюцца на старонцы «Спампоўванні» і пачынаюцца нанова пры паўторнай спробе. Спампоўванні ў чарзе, прыпыненыя і актыўныя захоўваюць свае файлы.
     Replaceable Caches: "Часовыя даныя"
-    Application Caches: Кэшы праграмы
     Browser Caches: Кэшы браўзера
     Browser Caches Hint: Кэшы HTTP, GPU, кода, шэйдараў, сэрвіс-воркераў і слоўнікаў Chromium.
+    Other Browser Caches Hint: Кэшы GPU, кода, шэйдараў, сэрвіс-воркераў і слоўнікаў Chromium.
     Clear Android Cache Confirmation: Ачысціць кэш браўзера Android?
-    Stored App Data: Захаваныя даныя праграмы
-    Included In App Data: Уключана ў даныя праграмы, паказаныя вышэй
     Browser Runtime Data: Працоўныя даныя браўзера
     Browser Runtime Data Hint: Сеансавыя і лакальныя сховішчы Chromium, cookie, стан прыватнасці і сеткі, а таксама файлы збояў.
     Download Tools: Інструменты спампоўвання
@@ -1893,7 +1897,6 @@ Settings:
     No supported Takeout data: "У гэтым ZIP не знойдзены падтрымліваемыя даныя YouTube."
     Unsupported ZIP compression: "Гэты ZIP-файл выкарыстоўвае метад сціскання, які OpenTubeX не можа прачытаць. Імпартуйце арыгінальны файл або перапакуйце яго са стандартным сцісканнем ZIP."
     Data And Storage: Даныя і сховішча
-    Profile Directory: Папка профілю
     Open Profile Directory: Адкрыць папку профілю
     Search history file: Файл гісторыі пошуку
     Settings File: Файл налад
@@ -1915,7 +1918,6 @@ Settings:
     Import history formats: 'Фарматы, якія падтрымліваюцца: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), рэзервовая копія LibreTube (.json), Invidious (.json), рэзервовая копія NewPipe (.zip)'
     Import playlists formats: 'Фарматы, якія падтрымліваюцца: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv), Invidious (.json), рэзервовая копія NewPipe (.zip), LibreTube (.json), Piped (.json)'
     Import search history formats: 'Фарматы, якія падтрымліваюцца: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), рэзервовая копія NewPipe (.zip), рэзервовая копія LibreTube (.json)'
-    Channel playback speeds: "Хуткасці прайгравання каналаў"
     Import channel playback speeds: "Імпартаваць хуткасці прайгравання каналаў"
     Channel playback speeds file: "Файл хуткасцей прайгравання каналаў"
     Import channel playback speeds formats: "Фарматы, якія падтрымліваюцца: сховішча карыстальніцкага скрыпту {script} (.json)"
@@ -2302,6 +2304,8 @@ Settings:
       Default Playback Rate: "хуткасць, хутчэй, павольней"
       Auto Picture in Picture:
         Auto Picture in Picture: "PiP, карцінка ў карцінцы, плаваючае акно, міні-прайгравальнік"
+      Picture in Picture Buttons:
+        Picture in Picture Buttons: "PiP, карцінка ў карцінцы, плаваючае акно"
       Normalize Loudness: "гучнасць, гучна, ціха"
     Privacy Settings:
       Remember History: "гісторыя праглядаў, сачэнне, прыватнасць"
@@ -2374,11 +2378,7 @@ About:
   Downloads: Спампоўванні
   Changelog: Журнал змяненняў
   Commit: Каміт
-  Licensed under the {licenseLink}: Ліцэнзія — {licenseLink}
   Matrix: Matrix
-  Email: Электронная пошта
-  Please read the {roomRulesLink}: Азнаёмцеся з {roomRulesLink}
-  OpenTubeX is made possible by {creditsPageLink}: OpenTubeX створаны дзякуючы {creditsPageLink}
   Show tutorial: Паказаць навучанне
 Profile:
   Keep Data Separate: "Трымаць даныя асобна"
@@ -2414,7 +2414,6 @@ Profile:
   Use Initial: Выкарыстоўваць ініцыял
   The selected image could not be loaded: Не ўдалося загрузіць выбраную выяву
   Theme Color: Колер тэмы
-  Go To Profile Manager: Перайсці да кіравання профілямі
   Keep Settings Separate: "Захоўваць налады асобна"
   Keep Settings Separate Tooltip: "Дае гэтаму профілю ўласныя налады, якія спачатку супадаюць з агульнымі. Пакуль гэты профіль актыўны, змены ў Наладах датычацца толькі яго. Налады гэтай прылады, такія як сінхранізацыя, проксі, рэзервовыя копіі і папкі спампоўкі, застаюцца агульнымі."
   Own Settings: "Уласныя налады"
@@ -3244,6 +3243,7 @@ Tooltips:
     Pause on Stream Recovery: "Калі відэапаток не працуе і прайгравальнік перазагружае яго або пераключаецца на іншы фармат ці рухавік, прайграванне прыпыняецца, а памылка застаецца ўверсе прайгравальніка, пакуль вы яе не схаваеце. Калі выключана, прайграванне працягваецца, а памылка коратка паказваецца як апавяшчэнне."
     Pause When Muted: "Прыпыняе відэа, калі вы выключаеце гук або змяншаеце гучнасць да 0, і аднаўляе яго, калі вы зноў павялічваеце гучнасць. На Android і iOS гэта таксама датычыцца гучнасці медыя прылады."
     Continue Playback When Screen Is Locked: 'Працягвае прайграванне аўдыя ў фонавым рэжыме і дадае элементы кіравання медыя Android. Выключыце, каб прыпыняць прайграванне, калі праграма больш не бачная.'
+    Picture in Picture Buttons: "Кнопкі побач з прайграваннем і паўзай. Калі яны недаступныя для відэа, замест іх з’яўляюцца іншыя."
     Switch to Audio in Background: 'Прайгравае аўдыяфарматы, пакуль праграма працуе ў фоне або экран выключаны, што эканоміць трафік і зарад батарэі. Рэжым «Відарыс у відарысе» захоўвае відэа. Відэа вяртаецца, калі вы зноў адкрываеце праграму. Патрабуе працягу прайгравання пры заблакаваным экране.'
     Ignore Headphone Controls: 'Ігнаруе каманды прайгравання, паўзы і пропуску ад Bluetooth-прылад, правадных навушнікаў і медыяклавіш на клавіятурах, каб выпадковыя дотыкі да навушнікаў не перапынялі прайграванне. Кіраванне ў праграме і ў медыяапавяшчэнні працягвае працаваць.'
     Pause When Headphones Disconnect: 'Прыпыняе прайграванне, калі Bluetooth-прылада або правадныя навушнікі, праз якія ідзе гук, адключаюцца, замест таго каб працягваць праз дынамік.'
@@ -3661,6 +3661,7 @@ Channels:
   Unsubscribe Selected Prompt: Адпісацца ад {count} канала? | Адпісацца ад {count} каналаў? | Адпісацца ад {count} каналаў?
   Selected Channels Hidden: '{count} з іх не паказваецца пры бягучым пошуку, фільтры або групе. | {count} з іх не паказваюцца пры бягучым пошуку, фільтры або групе. | {count} з іх не паказваюцца пры бягучым пошуку, фільтры або групе.'
   Unsubscribed From Channels: Вы адпісаліся ад {count} канала | Вы адпісаліся ад {count} каналаў | Вы адпісаліся ад {count} каналаў
+  Subscribed To Channels: 'Вы падпісаліся на {count} канал | Вы падпісаліся на {count} каналы | Вы падпісаліся на {count} каналаў'
   Sort By:
     Last Upload Newest: Апошняя загрузка (з навейшых)
     Last Upload Oldest: Апошняя загрузка (са старэйшых)
@@ -3673,8 +3674,12 @@ Search Bar:
   Channel Link: "Канал: {title}"
   Open in New Tabs: Адкрыць у новых укладках
   Videos Added to Queue: '{count} відэа дададзена ў чаргу | {count} відэа дададзена ў чаргу | {count} відэа дададзена ў чаргу'
-  Videos Failed to Load: 'Не ўдалося загрузіць {count} відэа, яго прапушчана | Не ўдалося загрузіць {count} відэа, іх прапушчана | Не ўдалося загрузіць {count} відэа, іх прапушчана'
-  Opened Videos in Background Tabs: '{count} відэа адкрыта ў фонавай укладцы | {count} відэа адкрыта ў фонавых укладках | {count} відэа адкрыта ў фонавых укладках'
+  Links Failed to Load: 'Не ўдалося загрузіць {count} спасылку, яе прапушчана | Не ўдалося загрузіць {count} спасылкі, іх прапушчана | Не ўдалося загрузіць {count} спасылак, іх прапушчана'
+  Opened Links in Background Tabs: '{count} спасылка адкрыта ў фоне | {count} спасылкі адкрыты ў фонавых укладках | {count} спасылак адкрыта ў фонавых укладках'
+  Open All in New Tabs: 'Адкрыць усе ў новых укладках'
+  Save Playlists: 'Захаваць плэйлісты'
+  Loading Links: 'Загрузка спасылак…'
+  Playlists Saved: 'Захаваны {count} плэйліст | Захавана {count} плэйлісты | Захавана {count} плэйлістоў'
   Search Platform: Пошук у {platform} / Перайсці да URL
   Search All Platforms: Пошук на ўсіх платформах / Перайсці да URL
 Theme Discovery:

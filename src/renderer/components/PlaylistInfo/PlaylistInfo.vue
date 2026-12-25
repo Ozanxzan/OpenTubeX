@@ -80,6 +80,13 @@
         </p>
         <div class="editToggles">
           <FtToggleSwitch
+            v-if="selectedUserPlaylist?.sourcePlaylistId"
+            :label="t('User Playlists.Add New Source Videos')"
+            :tooltip="t('User Playlists.Add New Source Videos Tooltip')"
+            :default-value="newAddNewSourceVideos"
+            @change="newAddNewSourceVideos = $event"
+          />
+          <FtToggleSwitch
             :label="$t('User Playlists.Add new videos to the top (custom order)')"
             :default-value="newAddVideosToTop"
             :sync-setting-keys="preferencesSyncKeys"
@@ -97,6 +104,13 @@
             :default-value="newAudioOnly"
             :sync-setting-keys="audioOnlySyncKeys"
             @change="newAudioOnly = $event"
+          />
+          <FtToggleSwitch
+            :label="t('Video.Player.Music Mode')"
+            :tooltip="t('Settings.Player Settings.Player Controls.Music Mode Description')"
+            :default-value="newMusicMode"
+            :sync-setting-keys="musicModeSyncKeys"
+            @change="newMusicMode = $event"
           />
           <div class="removeWatchedOptions">
             <FtToggleSwitch
@@ -462,12 +476,13 @@ import {
   deepCopy,
   getSavedVideoThumbnailUrl,
 } from '../../helpers/utils'
-import { addingMissingVideos, addMissingPlaylistVideos, loadPlaylistVideos, scanPlaylistForUnavailableVideos, unavailableVideoScans } from '../../helpers/playlistTasks'
+import { addingMissingVideos, addMissingPlaylistVideos, addNewSourceVideosToPlaylist, loadPlaylistVideos, scanPlaylistForUnavailableVideos, unavailableVideoScans } from '../../helpers/playlistTasks'
 import { fillMissingPlaylistVideoDurations, getSortedPlaylistItems, isDurationSortOrder, SORT_BY_VALUES } from '../../helpers/playlists'
 import { isHistoryEntryWatched } from '../../helpers/history'
 import { getQuickBookmarkIconValue } from '../../helpers/quickBookmarkIcons'
 import {
   PLAYLIST_AUDIO_ONLY_SYNC_KEY,
+  PLAYLIST_MUSIC_MODE_SYNC_KEY,
   PLAYLIST_PREFERENCES_SYNC_KEY,
   PLAYLIST_WATCHED_THRESHOLD_SYNC_KEY,
   normalizeRemoveWatchedVideosThreshold
@@ -622,9 +637,11 @@ const showExportPrompt = ref(false)
 const showDownloadPrompt = ref(false)
 const newTitle = ref(props.title)
 const newDescription = ref(props.description)
+const newAddNewSourceVideos = ref(false)
 const newAddVideosToTop = ref(false)
 const newShuffleByDefault = ref(false)
 const newAudioOnly = ref(false)
+const newMusicMode = ref(false)
 const newRemoveWatchedVideos = ref(false)
 /** @type {import('vue').Ref<number | null>} null uses the global watched percentage threshold */
 const newRemoveWatchedVideosThreshold = ref(null)
@@ -632,6 +649,7 @@ const newRemoveWatchedVideosThreshold = ref(null)
 const preferencesSyncKeys = [PLAYLIST_PREFERENCES_SYNC_KEY]
 const thresholdSyncKeys = [PLAYLIST_WATCHED_THRESHOLD_SYNC_KEY]
 const audioOnlySyncKeys = [PLAYLIST_AUDIO_ONLY_SYNC_KEY]
+const musicModeSyncKeys = [PLAYLIST_MUSIC_MODE_SYNC_KEY]
 
 /** @param {boolean} useGlobal */
 function useGlobalWatchedThreshold(useGlobal) {
@@ -1191,9 +1209,11 @@ function getEditedPlaylistInfo() {
   return {
     playlistName: newTitle.value,
     description: newDescription.value,
+    addNewSourceVideos: newAddNewSourceVideos.value,
     addVideosToTop: newAddVideosToTop.value,
     shuffleByDefault: newShuffleByDefault.value,
     audioOnly: newAudioOnly.value,
+    musicMode: newMusicMode.value,
     removeWatchedVideos: newRemoveWatchedVideos.value,
     removeWatchedVideosThreshold: newRemoveWatchedVideosThreshold.value,
     quickBookmarkIcon: newQuickBookmarkIcon.value,
@@ -1220,6 +1240,7 @@ async function savePlaylistInfo() {
       icon: ['fas', 'check'],
     })
     exitEditMode()
+    if (playlist.addNewSourceVideos) addNewSourceVideosToPlaylist(playlist._id)
   } catch (e) {
     showToast({
       message: t('User Playlists.SinglePlaylistView.Toast["There was an issue with updating this playlist."]'),
@@ -1234,9 +1255,11 @@ const playlistTitleInput = useTemplateRef('playlistTitleInput')
 function enterEditMode() {
   newTitle.value = props.title
   newDescription.value = props.description
+  newAddNewSourceVideos.value = selectedUserPlaylist.value.addNewSourceVideos === true
   newAddVideosToTop.value = selectedUserPlaylist.value.addVideosToTop === true
   newShuffleByDefault.value = selectedUserPlaylist.value.shuffleByDefault === true
   newAudioOnly.value = selectedUserPlaylist.value.audioOnly === true
+  newMusicMode.value = selectedUserPlaylist.value.musicMode === true
   newRemoveWatchedVideos.value = selectedUserPlaylist.value.removeWatchedVideos === true
   newRemoveWatchedVideosThreshold.value = normalizeRemoveWatchedVideosThreshold(selectedUserPlaylist.value.removeWatchedVideosThreshold)
   newQuickBookmarkIcon.value = getQuickBookmarkIconValue(selectedUserPlaylist.value)
@@ -1590,7 +1613,7 @@ function enableQuickBookmarkForThisPlaylist() {
 const updateQueryDebounced = debounce((newQuery) => {
   query.value = newQuery
   emit('search-video-query-change', newQuery)
-}, 500)
+}, 250)
 
 const searchInput = useTemplateRef('searchInput')
 

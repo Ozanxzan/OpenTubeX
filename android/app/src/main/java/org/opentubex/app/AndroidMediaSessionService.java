@@ -7,6 +7,8 @@ import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.Icon;
 import android.media.MediaMetadata;
 import android.media.session.MediaSession;
@@ -24,6 +26,7 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.io.ByteArrayOutputStream;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -240,7 +243,11 @@ public class AndroidMediaSessionService extends Service {
             ).build());
         }
         mediaSession.setPlaybackState(playback.build());
-        updatePictureInPictureActions(transportActions(actions, playbackState));
+        updatePictureInPictureActions(transportActions(
+            actions,
+            playbackState,
+            state.optBoolean("pictureInPictureSeek")
+        ));
 
         String nextNotificationSignature = AndroidMediaNotificationState.notificationSignature(
             nextMetadataSignature,
@@ -471,6 +478,24 @@ public class AndroidMediaSessionService extends Service {
         PictureInPictureActions.set(remoteActions);
     }
 
+    /**
+     * System UI loads resource icons as the device's main user. Android 17 (unlike
+     * 15) no longer lets it find an app that only another profile, such as a work
+     * profile, has installed, so its buttons work but stay invisible. Send the
+     * picture itself instead, compressed because the page sends the icons along
+     * with the video's position for every frame it scrolls.
+     */
+    private Icon pictureInPictureIcon(int id) {
+        Drawable drawable = getDrawable(id);
+        Bitmap bitmap = Bitmap.createBitmap(
+            drawable.getIntrinsicWidth(), drawable.getIntrinsicHeight(), Bitmap.Config.ARGB_8888);
+        drawable.setBounds(0, 0, bitmap.getWidth(), bitmap.getHeight());
+        drawable.draw(new Canvas(bitmap));
+        ByteArrayOutputStream png = new ByteArrayOutputStream();
+        bitmap.compress(Bitmap.CompressFormat.PNG, 100, png);
+        return Icon.createWithData(png.toByteArray(), 0, png.size());
+    }
+
     private RemoteAction buildPictureInPictureAction(String action, int requestCode) {
         int icon;
         int label;
@@ -502,20 +527,36 @@ public class AndroidMediaSessionService extends Service {
                 break;
         }
         String title = text(label);
-        return new RemoteAction(Icon.createWithResource(this, icon), title, title, controlIntent(action, requestCode));
+        return new RemoteAction(pictureInPictureIcon(icon), title, title, controlIntent(action, requestCode));
     }
 
-    private List<String> transportActions(Set<String> actions, String playbackState) {
+    /**
+     * Android may show only three Picture-in-Picture buttons, so previous and next
+     * share their places with rewind and fast forward. The video may lack the
+     * preferred ones, such as a live stream that can't rewind.
+     */
+    private static List<String> transportActions(Set<String> actions, String playbackState, boolean preferSeek) {
         List<String> result = new ArrayList<>();
-        if (actions.contains(AndroidMediaActions.PREVIOUS)) result.add(AndroidMediaActions.PREVIOUS);
-        else if (actions.contains(AndroidMediaActions.SEEK_BACKWARD)) result.add(AndroidMediaActions.SEEK_BACKWARD);
+        addFirstAvailable(result, actions, preferSeek, AndroidMediaActions.SEEK_BACKWARD, AndroidMediaActions.PREVIOUS);
 
         String toggle = "playing".equals(playbackState) ? AndroidMediaActions.PAUSE : AndroidMediaActions.PLAY;
         if (actions.contains(toggle)) result.add(toggle);
 
-        if (actions.contains(AndroidMediaActions.NEXT)) result.add(AndroidMediaActions.NEXT);
-        else if (actions.contains(AndroidMediaActions.SEEK_FORWARD)) result.add(AndroidMediaActions.SEEK_FORWARD);
+        addFirstAvailable(result, actions, preferSeek, AndroidMediaActions.SEEK_FORWARD, AndroidMediaActions.NEXT);
         return result;
+    }
+
+    private static void addFirstAvailable(
+        List<String> result,
+        Set<String> actions,
+        boolean preferSeek,
+        String seek,
+        String skip
+    ) {
+        String preferred = preferSeek ? seek : skip;
+        String fallback = preferSeek ? skip : seek;
+        if (actions.contains(preferred)) result.add(preferred);
+        else if (actions.contains(fallback)) result.add(fallback);
     }
 
     private int[] compactActionIndices(List<String> actions) {

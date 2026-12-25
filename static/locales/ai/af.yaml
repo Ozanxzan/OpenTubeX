@@ -102,6 +102,9 @@ Download for Arm64: 'Laai af vir Arm64'
 Outdated WebView: 'Android System WebView {version} is te oud vir OpenTubeX, dus kan dele van die app gebreek lyk of nie werk nie. Dateer Android System WebView op na weergawe {minimum} of nuwer, of kies ''n nuwer WebView-implementering in Ontwikkelaaropsies.'
 Update WebView: Werk by
 Global:
+  Counts:
+    Playlist Count: '1 afspeellys | {count} afspeellyste'
+    Hashtag Count: '1 hutsmerk | {count} hutsmerke'
   Ambient Mode: Omgewingsmodus
   Loading More: Laai meer
   New: Nuut
@@ -117,8 +120,12 @@ Search Bar:
   Channel Link: "Kanaal: {title}"
   Open in New Tabs: Maak in nuwe oortjies oop
   Videos Added to Queue: '{count} video by die tou gevoeg | {count} video''s by die tou gevoeg'
-  Videos Failed to Load: '{count} video kon nie gelaai word nie en is weggelaat | {count} video''s kon nie gelaai word nie en is weggelaat'
-  Opened Videos in Background Tabs: '{count} video in ''n agtergrondoortjie oopgemaak | {count} video''s in agtergrondoortjies oopgemaak'
+  Links Failed to Load: '{count} skakel kon nie gelaai word nie en is weggelaat | {count} skakels kon nie gelaai word nie en is weggelaat'
+  Opened Links in Background Tabs: '{count} skakel in ''n agtergrondoortjie oopgemaak | {count} skakels in agtergrondoortjies oopgemaak'
+  Open All in New Tabs: 'Maak almal in nuwe oortjies oop'
+  Save Playlists: 'Stoor afspeellyste'
+  Loading Links: 'Laai tans skakels…'
+  Playlists Saved: '{count} afspeellys gestoor | {count} afspeellyste gestoor'
   Search Platform: Soek op {platform} / Gaan na URL
   Search All Platforms: Soek op alle platforms / Gaan na URL
 Search Listing:
@@ -300,7 +307,6 @@ Subscriptions:
   Mark As Unseen: Merk as ongesien
   Copy Error Details: Kopieer tegniese besonderhede
   Never show {type} from this channel in feeds again: Moet nooit weer {type} van hierdie kanaal in voere wys nie
-  This profile has a large number of subscriptions. Forcing RSS to avoid rate limiting: Hierdie profiel het ’n groot aantal intekeninge.  RSS word afgedwing om tempobeperking te vermy
   Disabled Automatic Fetching: U het outomatiese ophaal van intekeninge gedeaktiveer. Verfris intekeninge om hulle hier te sien.
   Empty Channels: U ingetekende kanale het tans geen video’s nie.
   Empty Posts: U ingetekende kanale het tans geen plasings nie.
@@ -313,8 +319,6 @@ Subscriptions:
   Refreshing Subscription Live Streams: Verfris regstreekse uitsendings van intekeninge
   Refreshing Subscription Posts: Verfris intekeningplasings
   New Content: Nuwe inhoud
-  New Feed Refresh Warning Title: Verfris alle intekeningvoere?
-  New Feed Refresh Warning: Om alle inhoudtipes vir 1 intekening te verfris, kan lank duur. Wil u voortgaan? | Om alle inhoudtipes vir {count} intekeninge te verfris, kan lank duur. Wil u voortgaan?
   New Since Last Refresh: Nuut sedert laaste verfrissing
   Mark As Seen: Merk as gesien
   Mark All as Seen: Merk alles as gesien
@@ -411,8 +415,6 @@ Subscriptions:
     Channel Already Followed: U volg reeds hierdie kanaal.
     Channel Could Not Be Loaded: Die kanaal kon nie gelaai word nie.
     No Platform Channels: U volg nog geen kanale op {platform} nie.
-    Unfollow Channel: Ontvolg {channel}
-    Go To Channel: Gaan na {channel}
     Follow: Volg
     Following: Volg tans
     Clips: Knipsels
@@ -449,6 +451,7 @@ Channels:
   Unsubscribe Selected Prompt: Teken by 1 kanaal uit? | Teken by {count} kanale uit?
   Selected Channels Hidden: 1 daarvan word nie met die huidige soektog, filter of groep gewys nie. | {count} daarvan word nie met die huidige soektog, filter of groep gewys nie.
   Unsubscribed From Channels: By 1 kanaal uitgeteken | By {count} kanale uitgeteken
+  Subscribed To Channels: 'Op 1 kanaal ingeteken | Op {count} kanale ingeteken'
   Sort By:
     Last Upload Newest: Laaste oplaai (nuutste)
     Last Upload Oldest: Laaste oplaai (oudste)
@@ -509,8 +512,9 @@ User Playlists:
   Repair Playlists: Herstel afspeellyste
   Repair Description: Herstel ontbrekende videobesonderhede nadat afspeellyste ingevoer is. Die volgorde van die afspeellys bly onveranderd.
   Add Missing Videos: Voeg ontbrekende video’s van die bronafspeellys by
+  Add New Source Videos: "Voeg nuwe video’s van die bronafspeellys outomaties by"
+  Add New Source Videos Tooltip: "Kyk elke uur na die bronafspeellys terwyl die toep oop is, en wanneer jy hierdie afspeellys oopmaak. Die eerste keer word alle ontbrekende video’s bygevoeg. Video’s wat jy daarna verwyder, bly verwyder."
   Source Playlist: Bronafspeellys
-  Your Playlists: U afspeellyste
   Load More Playlists: Laai meer afspeellyste
   You have no playlists. Click on the create new playlist button to create a new one.: U het geen afspeellyste nie. Klik op die knoppie om ’n nuwe afspeellys te skep.
   Empty Search Message: Daar is geen video’s in hierdie afspeellys wat by u soektog pas nie
@@ -584,11 +588,9 @@ User Playlists:
       Video has been removed: Video is verwyder
       Video has been removed. Click here to undo.: Video is verwyder. Klik hier om te ontdoen.
       There was a problem with removing this video: Daar was ’n probleem met die verwydering van hierdie video
-      This playlist is already being used for quick bookmark.: Hierdie afspeellys word reeds vir vinnige boekmerk gebruik.
       This playlist is now used for quick bookmark: Hierdie afspeellys word nou vir vinnige boekmerk gebruik
       This playlist is now used for quick bookmark instead of {oldPlaylistName}. Click here to undo: Hierdie afspeellys word nou vir vinnige boekmerk gebruik in plaas van {oldPlaylistName}. Klik hier om te ontdoen
       Reverted to use {oldPlaylistName} for quick bookmark: Teruggestel om {oldPlaylistName} vir vinnige boekmerk te gebruik
-      Some videos in the playlist are not loaded yet. Click here to copy anyway.: Sommige video’s in die afspeellys is nog nie gelaai nie. Klik hier om in elk geval te kopieer.
       Playlist name cannot be empty. Please input a name.: Afspeellysnaam kan nie leeg wees nie. Voer asseblief ’n naam in.
       Playlist has been updated.: Afspeellys is bygewerk.
       There was an issue with updating this playlist.: Daar was ’n probleem met die bywerking van hierdie afspeellys.
@@ -661,7 +663,6 @@ History:
   Mark All Watched Compact: Merk alles as gekyk
   Repair Progress: Nagegaan {checked}/{total} · Herstel {repaired} · Misluk {failed}
   History: Geskiedenis
-  Watch History: Kykgeskiedenis
   Your history list is currently empty.: U geskiedenislys is tans leeg.
   Empty Search Message: Daar is geen video’s in u geskiedenis wat by u soektog pas nie
   Search bar placeholder: Soek in geskiedenis
@@ -845,7 +846,6 @@ Settings:
       Network: netwerk
       Disk: skyf
     Label: Werkverrigting
-  Return to Settings Menu: Keer terug na instellingskieslys
   Restart Required: 'Herbegin vereis'
   The app needs to restart for changes to take effect. Restart and apply change?: Die toep moet herbegin vir die veranderinge om in werking te tree. Herbegin en pas die verandering toe?
   General Settings:
@@ -938,7 +938,6 @@ Settings:
       Closing Tabs: Veelvuldige oortjies gesluit word
       Loading Tabs: Veelvuldige oortjies gelaai word
       Unloading Tabs: Veelvuldige oortjies ontlaai word
-      Refreshing All Feeds: Baie intekeninge verfris word
       Quitting With Running Downloads: 'Afsluit of herbegin terwyl aflaaie loop'
     Always Use Backup Media Server: Gebruik altyd rugsteunmediabediener
     Switch to New Tabs: "Skakel na nuwe oortjies"
@@ -1072,6 +1071,11 @@ Settings:
     Auto Load Comments:
       Label: Laai kommentaar outomaties
       Tooltip: Laai kommentaar wanneer die blad oopmaak en laai meer kommentaar soos jy blaai.
+    Default Comment Order:
+      Default Comment Order: "Verstekvolgorde van kommentaar"
+      Description: "Hoe kommentaar gesorteer word wanneer jy 'n video of plasing oopmaak. Die kanaal kies die video se verstek."
+      Tooltip: "Yattee-bedieners, en plasings wat deur Invidious gelaai word, wys altyd die topkommentare."
+      Video Default: "Video se verstek"
     Autoplay Comment Animations:
       Label: Speel GIF's in kommentaar outomaties
       Tooltip: Speel geanimeerde prente in kommentaar en antwoorde sonder om daaroor te beweeg. Verminderde beweging hou hulle stil.
@@ -1423,6 +1427,10 @@ Settings:
       On Window Hide: Wanneer die venster fokus verloor of weggeskakel word
       Wayland Minimize Unsupported: Wayland rapporteer nie vensterminimalisering aan toepe nie, dus is hierdie sneller nie beskikbaar nie. Gebruik eerder "Wanneer die venster fokus verloor of weggeskakel word", wat ook minimalisering dek.
       On Tab Change Mini Player: Om oortjies te wissel wys eerder die minispeler. Skakel “Speel aan nadat u ’n video verlaat” af om dit te gebruik.
+    Picture in Picture Buttons:
+      Picture in Picture Buttons: "Beeld-in-beeld-knoppies"
+      Previous and Next: "Vorige en volgende video"
+      Rewind and Fast Forward: "Spoel terug en vorentoe"
     Keep Playing After Leaving Video: Speel aan nadat u ’n video verlaat
     Keep Player Visible When Scrolling: Hou die speler sigbaar wanneer u rol
     Keep Player Visible When Scrolling Tooltip: Die speler word net vasgespeld solank dit hoogstens die helfte van die venster se hoogte beslaan. Andersins, soos op fone in landskap of in wye vensters, word eerder die minispeler gewys.
@@ -1531,7 +1539,6 @@ Settings:
       Audio: Oudio
       Video: Video
       Seek Bar and Overlay: Soekbalk en oorleg
-      Casting: Uitsaai
       Volume Boost Description: Maak sagte video’s harder
       Mono Audio Description: Speel albei oudiokanale in elke oor
       Music Mode Description: Speel teen 1× en begin video’s van voor af
@@ -1687,10 +1694,7 @@ Settings:
     Detected FFmpeg and FFprobe Version Template: 'Bespeurde FFmpeg/FFprobe-weergawe: {version}'
     FFmpeg Managed Not Downloaded: FFmpeg is nog nie afgelaai nie. Klik op die knoppie hieronder om dit af te laai.
     System FFmpeg Missing Warning: FFmpeg is nie op u stelsel gevind nie. Dit word benodig om video en oudio saam te voeg en vir oudio-omskakeling. Installeer dit, stel hieronder ’n pasgemaakte pad in, of skakel die bron oor na "Bestuur deur OpenTubeX".
-    Download FFmpeg: Laai FFmpeg af
-    Update FFmpeg: Werk FFmpeg by
     Checking FFmpeg: Gaan FFmpeg na…
-    Downloading FFmpeg: Laai FFmpeg af…
     Detected FFprobe Version Template: 'Bespeurde FFprobe-weergawe: {version}'
     FFprobe Managed Not Downloaded: FFprobe is nog nie afgelaai nie. Klik op die knoppie hieronder om dit saam met FFmpeg af te laai.
     System FFprobe Missing Warning: FFprobe is nie op u stelsel gevind nie. Dit word benodig om media tydens naverwerking te ondersoek. Installeer dit langs FFmpeg, of skakel die bron oor na "Bestuur deur OpenTubeX".
@@ -1760,14 +1764,15 @@ Settings:
     Clear Video Metadata Cache: Wis videometadatakas
     Are you sure you want to clear the video metadata cache?: Is u seker u wil die gekaste videotitels, duimnaels en beskrywings wis?
     Failed to clear video metadata cache: Kon nie videometadatakas wis nie
-    Video Metadata Cache Size: 'Videometadatakas: {size}'
   Storage Settings:
     Storage: Berging
     Downloaded Media: Nagevolgde afgelaaide media
     Storage Breakdown: Bergingsuiteensetting
     Shown Total: Getoonde totaal
+    Everything Else: Alles anders
     Calculating: Bereken…
     Not Available: Presiese grootte nie beskikbaar nie
+    Included In Category: Ingesluit in “{category}”
     At Least: Ten minste {size}
     Failed To Read Storage: Sommige bergingsgroottes kon nie gelees word nie
     Downloaded Media Description: Video-, oudio- en onderskriflêers wat die aflaaigeskiedenis steeds naspoor.
@@ -1784,12 +1789,10 @@ Settings:
     Delete Partial Files Confirmation: Vee die gedeeltelike lêers van mislukte aflaaie uit?
     Delete Partial Files Effect: Mislukte aflaaie bly op die Aflaaie-blad en begin van voor af wanneer hulle herprobeer word. Aflaaie in die tou, gepouseerde en lopende aflaaie hou hulle lêers.
     Replaceable Caches: "Tydelike data"
-    Application Caches: Toepkasse
     Browser Caches: Blaaierkasse
     Browser Caches Hint: Chromium se HTTP-, GPU-, kode-, skadu-, service-worker- en woordeboekkasse.
+    Other Browser Caches Hint: Chromium se GPU-, kode-, skadu-, service-worker- en woordeboekkasse.
     Clear Android Cache Confirmation: Wis Android se blaaierkas?
-    Stored App Data: Gestoorde toepdata
-    Included In App Data: Ingesluit in toepdata hierbo
     Browser Runtime Data: Blaaierlooptyddata
     Browser Runtime Data Hint: Chromium se sessie- en plaaslike berging, koekies, privaatheids- en netwerkstatus, en omvallêers.
     Download Tools: Aflaaigereedskap
@@ -2092,7 +2095,6 @@ Settings:
     No supported Takeout data: Geen ondersteunde YouTube-data is in hierdie ZIP gevind nie.
     Unsupported ZIP compression: "Hierdie ZIP-lêer gebruik 'n kompressiemetode wat OpenTubeX nie kan lees nie. Voer die oorspronklike lêer in, of pak dit weer met standaard ZIP-kompressie."
     Data And Storage: Data en berging
-    Profile Directory: Profielgids
     Open Profile Directory: Maak profielgids oop
     Search history file: Soekgeskiedenislêer
     Settings File: Instellingslêer
@@ -2114,7 +2116,6 @@ Settings:
     Import history formats: 'Ondersteunde formate: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), LibreTube-rugsteun (.json), Invidious (.json), NewPipe-rugsteun (.zip)'
     Import playlists formats: 'Ondersteunde formate: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv), Invidious (.json), NewPipe-rugsteun (.zip), LibreTube (.json), Piped (.json)'
     Import search history formats: 'Ondersteunde formate: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), NewPipe-rugsteun (.zip), LibreTube-rugsteun (.json)'
-    Channel playback speeds: Afspeelspoed per kanaal
     Import channel playback speeds: Voer afspeelspoed per kanaal in
     Channel playback speeds file: Lêer met afspeelspoed per kanaal
     Import channel playback speeds formats: 'Ondersteunde formate: {script}-gebruikerskripberging (.json)'
@@ -2505,6 +2506,8 @@ Settings:
       Default Playback Rate: "spoed, snelheid, vinniger, stadiger"
       Auto Picture in Picture:
         Auto Picture in Picture: "PiP, beeld-in-beeld, swewende venster, mini-speler"
+      Picture in Picture Buttons:
+        Picture in Picture Buttons: "PiP, beeld-in-beeld, swewende venster"
       Normalize Loudness: "volume, klankvlak, hard, sag"
     Privacy Settings:
       Remember History: "kykgeskiedenis, geskiedenis, naspoor, privaatheid"
@@ -2577,11 +2580,7 @@ About:
   Downloads: Aflaaie
   Changelog: Veranderingslogboek
   Commit: Commit
-  Licensed under the {licenseLink}: Gelisensieer onder die {licenseLink}
   Matrix: Matrix
-  Email: E-pos
-  Please read the {roomRulesLink}: Lees asseblief die {roomRulesLink}
-  OpenTubeX is made possible by {creditsPageLink}: OpenTubeX word moontlik gemaak deur {creditsPageLink}
   Show tutorial: Wys tutoriaal
 Profile:
   Keep Data Separate: "Hou data afsonderlik"
@@ -2617,7 +2616,6 @@ Profile:
   Use Initial: Gebruik voorletter
   The selected image could not be loaded: Die gekose prent kon nie gelaai word nie
   Theme Color: Temakleur
-  Go To Profile Manager: Gaan na profielbestuurder
   Keep Settings Separate: "Hou instellings apart"
   Keep Settings Separate Tooltip: "Gee hierdie profiel sy eie instellings, wat aanvanklik dieselfde as jou gedeelde instellings is. Terwyl hierdie profiel aktief is, geld veranderinge in Instellings net daarvoor. Instellings van hierdie toestel, soos sinkronisering, instaanbediener, rugsteun en aflaaigidse, bly gedeel."
   Own Settings: "Eie instellings"
@@ -3455,6 +3453,7 @@ Tooltips:
     Pause on Stream Recovery: Wanneer die videostroom misluk en die speler dit herlaai of na ’n ander formaat of enjin oorskakel, pouseer afspeel en hou die fout bo-aan die speler totdat u dit toemaak. Wanneer gedeaktiveer, gaan afspeel voort en verskyn die fout kortliks as ’n kennisgewing.
     Pause When Muted: "Pouseer die video wanneer jy dit demp of die volume na 0 draai, en hervat dit wanneer jy die volume weer harder draai. Op Android en iOS geld dit ook vir die toestel se mediavolume."
     Continue Playback When Screen Is Locked: Hou oudio in die agtergrond aan die speel en verskaf Android-mediakontroles. Skakel dit af om te pouseer wanneer die toep nie meer sigbaar is nie.
+    Picture in Picture Buttons: "Die knoppies langs Speel en Onderbreek. As 'n video dit nie bied nie, verskyn die ander in hul plek."
     Switch to Audio in Background: 'Speel klankformate terwyl die app in die agtergrond loop of die skerm af is, wat data en battery spaar. Prent-in-prent behou die video. Die video keer terug wanneer jy die app weer oopmaak. Vereis dat afspeel voortgaan wanneer die skerm gesluit is.'
     Ignore Headphone Controls: 'Ignoreer speel-, pouse- en oorslaanopdragte van Bluetooth-toestelle, bedrade oorfone en mediasleutels op sleutelborde, sodat onbedoelde tikke op oordopjies nie die afspeel onderbreek nie. Kontroles in die toepassing en in die mediakennisgewing werk steeds.'
     Pause When Headphones Disconnect: 'Pouseer afspeel wanneer die Bluetooth-toestel of bedrade oorfone wat die klank speel, ontkoppel, in plaas daarvan om op die luidspreker voort te speel.'

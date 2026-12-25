@@ -22,6 +22,7 @@ import { getAvailableSearchSettings, loadLastSearchPlatform, saveLastSearchPlatf
 import { getSearchFilterTabId } from '../../../search-history'
 import { fitSearchSettings, getSearchRouteQuery, YOUTUBE } from '../../../searchSettings.js'
 import { getLinkedCommentQuery } from '../../../sharedUtils.js'
+import { getExternalMediaFileNameId, isExternalMediaHistoryId } from '../../helpers/externalMediaHistory.js'
 import { isYouTubeHostname } from '../../../youTubeHostname.js'
 import {
   mergeYouTubeCaptionLanguageCodes,
@@ -415,7 +416,7 @@ const actions = {
       ['%T', date.getMilliseconds().toString().padStart(3, '0')], // millisecond 3 digits
       ['%s', Math.floor(playerTimeMs / 1000)], // video position second n digits
       ['%t', (playerTimeMs % 1000).toString().padStart(3, '0')], // video position millisecond 3 digits
-      ['%i', videoId] // video id
+      ['%i', isExternalMediaHistoryId(videoId) ? getExternalMediaFileNameId(videoId) : videoId] // video id
     ]
 
     let parsedString = pattern
@@ -645,6 +646,11 @@ const actions = {
     if (CHANNEL_HANDLE_REGEX.test(urlStr)) {
       urlStr = `https://www.youtube.com/${urlStr}`
     }
+
+    // The first of several pasted links opens. Together they would parse as one URL,
+    // also when a single-line field removed the line breaks between them.
+    const [firstLink, ...rest] = urlStr.trim().split(/\s+|(?<=[^\s/=?&+])(?=https?:\/\/)/i)
+    if (/^https?:\/\//i.test(firstLink) && rest.some(part => /^https?:\/\//i.test(part))) urlStr = firstLink
 
     const { videoId, timestamp, playlistId, commentId, isShort } = getVideoParamsFromUrl(urlStr)
     if (videoId) {

@@ -73,6 +73,9 @@ See changes and update: மாற்றங்களைப் பார்த்�
 Dismiss: புறக்கணி
 Update to {version}: '{version}-க்குப் புதுப்பி'
 Global:
+  Counts:
+    Playlist Count: '1 பிளேலிஸ்ட் | {count} பிளேலிஸ்ட்கள்'
+    Hashtag Count: '1 ஹேஷ்டேக் | {count} ஹேஷ்டேக்குகள்'
   Ambient Mode: சூழல் பயன்முறை
   Loading More: மேலும் ஏற்றப்படுகிறது
   New: புதியது
@@ -258,8 +261,6 @@ Subscriptions:
   Refreshing Subscription Live Streams: சந்தாக்களின் நேரலைகள் புதுப்பிக்கப்படுகின்றன
   Refreshing Subscription Posts: சந்தாக்களின் இடுகைகள் புதுப்பிக்கப்படுகின்றன
   New Content: புதிய உள்ளடக்கம்
-  New Feed Refresh Warning Title: எல்லாச் சந்தா ஊட்டங்களையும் புதுப்பிக்கவா?
-  New Feed Refresh Warning: 1 சந்தாவின் எல்லா உள்ளடக்க வகைகளையும் புதுப்பிக்க அதிக நேரமாகலாம். தொடரவா? | {count} சந்தாக்களின் எல்லா உள்ளடக்க வகைகளையும் புதுப்பிக்க அதிக நேரமாகலாம். தொடரவா?
   New Since Last Refresh: கடைசிப் புதுப்பிப்புக்குப் பிறகு புதியவை
   Mark As Seen: பார்த்ததாகக் குறி
   Mark All as Seen: அனைத்தையும் பார்த்ததாகக் குறி
@@ -356,8 +357,6 @@ Subscriptions:
     Channel Already Followed: இந்தச் சேனலை ஏற்கனவே பின்தொடர்கிறீர்கள்.
     Channel Could Not Be Loaded: சேனலை ஏற்ற முடியவில்லை.
     No Platform Channels: நீங்கள் இன்னும் {platform} இல் எந்தச் சேனலையும் பின்தொடரவில்லை.
-    Unfollow Channel: '{channel} ஐப் பின்தொடர்வதை நிறுத்து'
-    Go To Channel: '{channel} க்குச் செல்'
     Follow: பின்தொடர்
     Following: பின்தொடர்கிறீர்கள்
     Clips: கிளிப்புகள்
@@ -416,6 +415,8 @@ User Playlists:
   Remove Unavailable Videos Confirmation: "கிடைக்காத காணொளிக்களை அகற்றவா? கண்டறியப்பட்டது: {count}. சரிபார்க்க முடியவில்லை: {uncertain}. சரிபார்க்கப்படாத காணொளிக்கள் வைக்கப்படும்."
   No Unavailable Videos Found With Unchecked Videos: "கிடைக்காத காணொளிக்கள் எதுவும் கண்டறியப்படவில்லை. சரிபார்க்க முடியவில்லை: {uncertain}."
   Add Missing Videos: "மூல இயக்கப்பட்டியலிலிருந்து விடுபட்ட காணொளிகளைச் சேர்"
+  Add New Source Videos: "மூல இயக்கப்பட்டியலிலிருந்து புதிய காணொளிகளைத் தானாகச் சேர்"
+  Add New Source Videos Tooltip: "செயலி திறந்திருக்கும்போது ஒவ்வொரு மணிநேரமும், இந்த இயக்கப்பட்டியலை நீங்கள் திறக்கும்போதும் மூல இயக்கப்பட்டியலைச் சரிபார்க்கும். முதல் சரிபார்ப்பு விடுபட்ட அனைத்துக் காணொளிகளையும் சேர்க்கும். அதன் பிறகு நீங்கள் அகற்றும் காணொளிகள் மீண்டும் சேர்க்கப்படாது."
   Source Playlist: "மூல இயக்கப்பட்டியல்"
   Save Playlist: "பிளேலிஸ்ட்டைச் சேமி"
   Remove Saved Playlist: "சேமித்த பிளேலிஸ்ட்டை அகற்று"
@@ -742,7 +743,6 @@ Settings:
       Closing Tabs: பல தாவல்களை மூடுதல்
       Loading Tabs: பல தாவல்களை ஏற்றுதல்
       Unloading Tabs: பல தாவல்களை இறக்குதல்
-      Refreshing All Feeds: பல சந்தாக்களைப் புதுப்பித்தல்
       Quitting With Running Downloads: 'பதிவிறக்கங்கள் நடந்துகொண்டிருக்கும்போது வெளியேறுதல் அல்லது மறுதொடக்கம் செய்தல்'
     Remember Tab Navigation History: "தாவல்களின் பின்னோக்கி மற்றும் முன்னோக்கி வரலாற்றை நினைவில் கொள்"
     New Tab Position:
@@ -874,6 +874,11 @@ Settings:
     Auto Load Comments:
       Label: கருத்துகளைத் தானாக ஏற்று
       Tooltip: பக்கம் திறக்கும்போது கருத்துகளை ஏற்றவும், உருட்டும்போது மேலும் கருத்துகளை ஏற்றவும்.
+    Default Comment Order:
+      Default Comment Order: "கருத்துகளின் இயல்புநிலை வரிசை"
+      Description: "வீடியோ அல்லது இடுகையைத் திறக்கும்போது கருத்துகள் வரிசைப்படுத்தப்படும் விதம். வீடியோவின் இயல்புநிலையைச் சேனல் தேர்வுசெய்கிறது."
+      Tooltip: "Yattee சேவையகங்களும், Invidious வழியாக ஏற்றப்படும் இடுகைகளும் எப்போதும் சிறந்த கருத்துகளைக் காட்டும்."
+      Video Default: "வீடியோவின் இயல்புநிலை"
     Autoplay Comment Animations:
       Label: கருத்துகளில் உள்ள GIF-களைத் தானாக இயக்கு
       Tooltip: கருத்துகள் மற்றும் பதில்களில் உள்ள அசையும் படங்களை அவற்றின் மேல் சுட்டியை வைக்காமலேயே இயக்கும். குறைந்த அசைவு அவற்றை அசையாமல் வைத்திருக்கும்.
@@ -1245,6 +1250,10 @@ Settings:
       On Window Hide: சாளரம் கவனத்தை இழக்கும்போது அல்லது வேறு சாளரத்திற்கு மாறும்போது
       Wayland Minimize Unsupported: சாளரத்தைக் குறுக்கியதை Wayland செயலிகளுக்குத் தெரிவிப்பதில்லை. எனவே இந்தத் தூண்டுதல் கிடைக்காது. குறுக்குவதையும் உள்ளடக்கும் "சாளரம் கவனத்தை இழக்கும்போது அல்லது வேறு சாளரத்திற்கு மாறும்போது" என்பதைப் பயன்படுத்தவும்.
       On Tab Change Mini Player: தாவல்களை மாற்றும்போது அதற்குப் பதிலாக சிறிய இயக்கி காட்டப்படும். இதைப் பயன்படுத்த, "காணொளியை விட்டு வெளியேறிய பிறகும் தொடர்ந்து இயக்கு" என்பதை அணைக்கவும்.
+    Picture in Picture Buttons:
+      Picture in Picture Buttons: "படத்திற்குள் படம் பொத்தான்கள்"
+      Previous and Next: "முந்தைய மற்றும் அடுத்த வீடியோ"
+      Rewind and Fast Forward: "பின்னோக்கி மற்றும் முன்னோக்கி நகர்த்து"
     Keep Playing After Leaving Video: காணொளியை விட்டு வெளியேறிய பிறகும் தொடர்ந்து இயக்கு
     Keep Player Visible When Scrolling: உருட்டும்போது இயக்கியைத் தெரியும்படி வை
     Keep Player Visible When Scrolling Tooltip: சாளர உயரத்தில் அதிகபட்சம் பாதியை மட்டும் எடுத்துக்கொள்ளும் வரை மட்டுமே இயக்கி பொருத்தப்படும். இல்லையெனில், கிடைமட்ட நிலையிலுள்ள தொலைபேசிகள் அல்லது அகலமான சாளரங்கள் போன்றவற்றில், அதற்குப் பதிலாக சிறு இயக்கி காட்டப்படும்.
@@ -1328,7 +1337,6 @@ Settings:
       Audio: ஒலி
       Video: காணொளி
       Seek Bar and Overlay: சீக் பட்டியும் மேலடுக்கும்
-      Casting: ஒளிபரப்பு
       Volume Boost Description: அமைதியான காணொளிகளின் ஒலியை அதிகரிக்கும்
       Mono Audio Description: இரு ஆடியோ சேனல்களையும் ஒவ்வொரு காதிலும் இயக்கும்
       Music Mode Description: 1× வேகத்தில் இயக்கி, காணொளிகளைத் தொடக்கத்திலிருந்து தொடங்கும்
@@ -1484,10 +1492,7 @@ Settings:
     Detected FFmpeg and FFprobe Version Template: 'கண்டறிந்த FFmpeg/FFprobe பதிப்பு: {version}'
     FFmpeg Managed Not Downloaded: FFmpeg இன்னும் பதிவிறக்கப்படவில்லை. அதைப் பதிவிறக்கக் கீழுள்ள பொத்தானைக் கிளிக் செய்யவும்.
     System FFmpeg Missing Warning: உங்கள் கணினியில் FFmpeg கிடைக்கவில்லை. காணொளியையும் ஒலியையும் ஒன்றிணைக்கவும் ஒலியை மாற்றவும் இது தேவை. அதை நிறுவவும், கீழே தனிப்பயன் பாதையை அமைக்கவும் அல்லது மூலத்தை "OpenTubeX நிர்வகிப்பது" என மாற்றவும்.
-    Download FFmpeg: FFmpeg-ஐப் பதிவிறக்கு
-    Update FFmpeg: FFmpeg-ஐப் புதுப்பி
     Checking FFmpeg: FFmpeg சரிபார்க்கப்படுகிறது…
-    Downloading FFmpeg: FFmpeg பதிவிறக்கப்படுகிறது…
     Detected FFprobe Version Template: 'கண்டறிந்த FFprobe பதிப்பு: {version}'
     FFprobe Managed Not Downloaded: FFprobe இன்னும் பதிவிறக்கப்படவில்லை. அதை FFmpeg உடன் பதிவிறக்கக் கீழுள்ள பொத்தானைக் கிளிக் செய்யவும்.
     System FFprobe Missing Warning: உங்கள் கணினியில் FFprobe கிடைக்கவில்லை. பிந்தைய செயலாக்கத்தின்போது ஊடகத்தை ஆய்வு செய்ய இது தேவை. அதை FFmpeg-க்கு அருகில் நிறுவவும் அல்லது மூலத்தை "OpenTubeX நிர்வகிப்பது" என மாற்றவும்.
@@ -1551,14 +1556,15 @@ Settings:
     Clear Video Metadata Cache: காணொளி மெட்டாதரவுத் தேக்ககத்தை அழி
     Are you sure you want to clear the video metadata cache?: தேக்கப்பட்ட காணொளித் தலைப்புகள், சிறுபடங்கள் மற்றும் விளக்கங்களை அழிக்க விரும்புகிறீர்களா?
     Failed to clear video metadata cache: காணொளி மெட்டாதரவுத் தேக்ககத்தை அழிக்க முடியவில்லை
-    Video Metadata Cache Size: 'காணொளி மெட்டாதரவுத் தேக்ககம்: {size}'
   Storage Settings:
     Storage: சேமிப்பகம்
     Downloaded Media: கண்காணிக்கப்படும் பதிவிறக்கிய ஊடகம்
     Storage Breakdown: சேமிப்பக விவரம்
     Shown Total: காட்டப்பட்ட மொத்தம்
+    Everything Else: மற்ற அனைத்தும்
     Calculating: கணக்கிடப்படுகிறது…
     Not Available: சரியான அளவு கிடைக்கவில்லை
+    Included In Category: "“{category}” இல் சேர்க்கப்பட்டுள்ளது"
     At Least: குறைந்தது {size}
     Failed To Read Storage: சில சேமிப்பக அளவுகளைப் படிக்க முடியவில்லை
     Downloaded Media Description: பதிவிறக்க வரலாறு இன்னும் கண்காணிக்கும் காணொளி, ஒலி மற்றும் துணைத்தலைப்புக் கோப்புகள்.
@@ -1575,12 +1581,10 @@ Settings:
     Delete Partial Files Confirmation: தோல்வியடைந்த பதிவிறக்கங்களின் பகுதிக் கோப்புகளை நீக்கவா?
     Delete Partial Files Effect: தோல்வியடைந்த பதிவிறக்கங்கள் பதிவிறக்கங்கள் பக்கத்தில் இருக்கும்; மீண்டும் முயலும்போது தொடக்கத்திலிருந்து தொடங்கும். வரிசையில் உள்ள, இடைநிறுத்தப்பட்ட மற்றும் இயங்கும் பதிவிறக்கங்கள் தங்கள் கோப்புகளை வைத்திருக்கும்.
     Replaceable Caches: "தற்காலிகத் தரவு"
-    Application Caches: செயலித் தேக்ககங்கள்
     Browser Caches: உலாவித் தேக்ககங்கள்
     Browser Caches Hint: Chromium-இன் HTTP, GPU, நிரல், shader, service-worker மற்றும் அகராதித் தேக்ககங்கள்.
+    Other Browser Caches Hint: Chromium-இன் GPU, நிரல், shader, service-worker மற்றும் அகராதித் தேக்ககங்கள்.
     Clear Android Cache Confirmation: Android உலாவித் தேக்ககத்தை அழிக்கவா?
-    Stored App Data: சேமித்த செயலித் தரவு
-    Included In App Data: மேலே காட்டப்பட்ட செயலித் தரவில் சேர்க்கப்பட்டுள்ளது
     Browser Runtime Data: உலாவி இயக்கநேரத் தரவு
     Browser Runtime Data Hint: Chromium-இன் அமர்வு மற்றும் உள்ளகச் சேமிப்பகம், குக்கீகள், தனியுரிமை மற்றும் பிணைய நிலை, செயலிழப்புக் கோப்புகள்.
     Download Tools: பதிவிறக்கக் கருவிகள்
@@ -1880,7 +1884,6 @@ Settings:
     No supported Takeout data: "இந்த ZIP இல் ஆதரிக்கப்படும் YouTube தரவு எதுவும் இல்லை."
     Unsupported ZIP compression: "இந்த ZIP கோப்பு OpenTubeX படிக்க முடியாத சுருக்க முறையைப் பயன்படுத்துகிறது. அசல் கோப்பை இறக்குமதி செய்யவும், அல்லது நிலையான ZIP சுருக்கத்துடன் மீண்டும் தொகுக்கவும்."
     Data And Storage: தரவும் சேமிப்பகமும்
-    Profile Directory: சுயவிவரக் கோப்புறை
     Open Profile Directory: சுயவிவரக் கோப்புறையைத் திற
     Settings File: அமைப்புக் கோப்பு
     Import Settings: அமைப்புகளை இறக்குமதி செய்
@@ -1896,7 +1899,6 @@ Settings:
     Import history formats: 'ஆதரிக்கப்படும் வடிவங்கள்: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), LibreTube காப்புநகல் (.json), Invidious (.json), NewPipe காப்புநகல் (.zip)'
     Import playlists formats: 'ஆதரிக்கப்படும் வடிவங்கள்: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv), Invidious (.json), NewPipe காப்புநகல் (.zip), LibreTube (.json), Piped (.json)'
     Import search history formats: 'ஆதரிக்கப்படும் வடிவங்கள்: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), NewPipe காப்புநகல் (.zip), LibreTube காப்புநகல் (.json)'
-    Channel playback speeds: "சேனல் இயக்க வேகங்கள்"
     Import channel playback speeds: "சேனல் இயக்க வேகங்களை இறக்குமதி செய்"
     Channel playback speeds file: "சேனல் இயக்க வேகக் கோப்பு"
     Import channel playback speeds formats: "ஆதரிக்கப்படும் வடிவங்கள்: {script} பயனர் ஸ்கிரிப்ட் சேமிப்பகம் (.json)"
@@ -2280,6 +2282,8 @@ Settings:
       Default Playback Rate: "வேகம், வேகமாக, மெதுவாக"
       Auto Picture in Picture:
         Auto Picture in Picture: "PiP, மிதக்கும் சாளரம், மினி பிளேயர், படத்திற்குள் படம்"
+      Picture in Picture Buttons:
+        Picture in Picture Buttons: "PiP, மிதக்கும் சாளரம், படத்திற்குள் படம்"
       Normalize Loudness: "ஒலியளவு, சத்தம், அமைதி"
     Privacy Settings:
       Remember History: "பார்த்த வரலாறு, கண்காணிப்பு, தனியுரிமை"
@@ -2353,7 +2357,6 @@ About:
   Changelog: மாற்றப் பதிவு
   Commit: கமிட்
   Matrix: Matrix
-  Email: மின்னஞ்சல்
   Show tutorial: பயிற்சியைக் காட்டு
 Profile:
   Keep Data Separate: "தரவைத் தனியாக வைத்திருங்கள்"
@@ -2389,7 +2392,6 @@ Profile:
   Use Initial: முதலெழுத்தைப் பயன்படுத்து
   The selected image could not be loaded: தேர்ந்தெடுத்த படத்தை ஏற்ற முடியவில்லை
   Theme Color: அலங்கார நிறம்
-  Go To Profile Manager: சுயவிவர மேலாளருக்குச் செல்
   Keep Settings Separate: "அமைப்புகளைத் தனியாக வைத்திரு"
   Keep Settings Separate Tooltip: "இந்தச் சுயவிவரத்துக்குச் சொந்த அமைப்புகளைத் தருகிறது, அவை தொடக்கத்தில் உங்கள் பகிரப்பட்ட அமைப்புகளைப் போலவே இருக்கும். இந்தச் சுயவிவரம் செயலில் இருக்கும்போது, அமைப்புகளில் செய்யும் மாற்றங்கள் இதற்கு மட்டுமே பொருந்தும். ஒத்திசைவு, ப்ராக்ஸி, காப்புப்பிரதிகள், பதிவிறக்கக் கோப்புறைகள் போன்ற இந்தச் சாதனத்தின் அமைப்புகள் பகிரப்பட்டவையாகவே இருக்கும்."
   Own Settings: "சொந்த அமைப்புகள்"
@@ -3210,6 +3212,7 @@ Tooltips:
     Pause on Stream Recovery: "வீடியோ ஸ்ட்ரீம் தோல்வியடைந்து, பிளேயர் அதை மீண்டும் ஏற்றும்போது அல்லது வேறு வடிவம் அல்லது இயந்திரத்துக்கு மாறும்போது, இயக்கம் இடைநிறுத்தப்பட்டு நீங்கள் மூடும் வரை பிழை பிளேயரின் மேலே இருக்கும். முடக்கப்பட்டால், இயக்கம் தொடரும், பிழை சிறிது நேரம் அறிவிப்பாகத் தோன்றும்."
     Pause When Muted: "வீடியோவை ஒலியடக்கும்போது அல்லது அதன் ஒலியளவை 0 ஆகக் குறைக்கும்போது அதை இடைநிறுத்தி, ஒலியளவை மீண்டும் அதிகரிக்கும்போது தொடர்கிறது. Android மற்றும் iOS இல், இது சாதனத்தின் மீடியா ஒலியளவுக்கும் பொருந்தும்."
     Continue Playback When Screen Is Locked: 'பின்னணியில் ஒலியைத் தொடர்ந்து இயக்கி Android ஊடகக் கட்டுப்பாடுகளை வழங்குகிறது. செயலி தெரியாதபோது இடைநிறுத்த இதை அணைக்கவும்.'
+    Picture in Picture Buttons: "இயக்கு, இடைநிறுத்து ஆகியவற்றுக்கு அருகிலுள்ள பொத்தான்கள். ஒரு வீடியோவுக்கு அவை இல்லையெனில், மற்றவை தோன்றும்."
     Switch to Audio in Background: 'செயலி பின்னணியில் இருக்கும்போது அல்லது திரை அணைந்திருக்கும்போது ஒலி வடிவங்களை இயக்கி, தரவையும் மின்கலத்தையும் சேமிக்கிறது. படத்திற்குள் படம் காணொளியைத் தக்கவைக்கும். செயலியை மீண்டும் திறக்கும்போது காணொளி திரும்பும். திரை பூட்டப்பட்டிருக்கும்போது இயக்கத்தைத் தொடர வேண்டும்.'
     Ignore Headphone Controls: 'புளூடூத் சாதனங்கள், கம்பி ஹெட்ஃபோன்கள் மற்றும் விசைப்பலகைகளின் மீடியா விசைகளிலிருந்து வரும் இயக்கு, இடைநிறுத்து, தவிர் கட்டளைகளைப் புறக்கணிக்கிறது, இதனால் இயர்பட்களைத் தவறுதலாகத் தட்டுவது இயக்கத்தை இடைமறிக்காது. பயன்பாட்டிலும் மீடியா அறிவிப்பிலும் உள்ள கட்டுப்பாடுகள் தொடர்ந்து செயல்படும்.'
     Pause When Headphones Disconnect: 'ஒலியை இயக்கும் Bluetooth சாதனம் அல்லது வயர்டு ஹெட்ஃபோன்கள் துண்டிக்கப்படும்போது, ஸ்பீக்கரில் தொடர்வதற்குப் பதிலாக இயக்கத்தை இடைநிறுத்துகிறது.'
@@ -3624,6 +3627,7 @@ Channels:
   Unsubscribe Selected Prompt: 1 சேனலிலிருந்து குழுவிலகவா? | {count} சேனல்களிலிருந்து குழுவிலகவா?
   Selected Channels Hidden: அவற்றில் 1 தற்போதைய தேடல், வடிகட்டி அல்லது குழுவில் காட்டப்படவில்லை. | அவற்றில் {count} தற்போதைய தேடல், வடிகட்டி அல்லது குழுவில் காட்டப்படவில்லை.
   Unsubscribed From Channels: 1 சேனலிலிருந்து குழுவிலகப்பட்டது | {count} சேனல்களிலிருந்து குழுவிலகப்பட்டது
+  Subscribed To Channels: '1 சேனலுக்குக் குழுசேர்ந்தீர்கள் | {count} சேனல்களுக்குக் குழுசேர்ந்தீர்கள்'
   Sort By:
     Last Upload Newest: கடைசிப் பதிவேற்றம் (புதியது)
     Last Upload Oldest: கடைசிப் பதிவேற்றம் (பழையது)
@@ -3636,8 +3640,12 @@ Search Bar:
   Channel Link: "அலைவரிசை: {title}"
   Open in New Tabs: புதிய தாவல்களில் திற
   Videos Added to Queue: '{count} காணொளி வரிசையில் சேர்க்கப்பட்டது | {count} காணொளிகள் வரிசையில் சேர்க்கப்பட்டன'
-  Videos Failed to Load: '{count} காணொளியை ஏற்ற முடியவில்லை, அது தவிர்க்கப்பட்டது | {count} காணொளிகளை ஏற்ற முடியவில்லை, அவை தவிர்க்கப்பட்டன'
-  Opened Videos in Background Tabs: '{count} காணொளி பின்னணி தாவலில் திறக்கப்பட்டது | {count} காணொளிகள் பின்னணி தாவல்களில் திறக்கப்பட்டன'
+  Links Failed to Load: '{count} இணைப்பை ஏற்ற முடியவில்லை, அது தவிர்க்கப்பட்டது | {count} இணைப்புகளை ஏற்ற முடியவில்லை, அவை தவிர்க்கப்பட்டன'
+  Opened Links in Background Tabs: '{count} இணைப்பு பின்னணி தாவலில் திறக்கப்பட்டது | {count} இணைப்புகள் பின்னணி தாவல்களில் திறக்கப்பட்டன'
+  Open All in New Tabs: 'அனைத்தையும் புதிய தாவல்களில் திற'
+  Save Playlists: 'பிளேலிஸ்ட்களைச் சேமி'
+  Loading Links: 'இணைப்புகள் ஏற்றப்படுகின்றன…'
+  Playlists Saved: '{count} பிளேலிஸ்ட் சேமிக்கப்பட்டது | {count} பிளேலிஸ்ட்கள் சேமிக்கப்பட்டன'
   Search Platform: "{platform} இல் தேடு / முகவரிக்குச் செல்லவும்"
   Search All Platforms: அனைத்து தளங்களிலும் தேடு / முகவரிக்குச் செல்லவும்
 Theme Discovery:

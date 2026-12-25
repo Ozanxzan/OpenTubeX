@@ -73,6 +73,9 @@ See changes and update: הצגת השינויים ועדכון
 Dismiss: דחייה
 Update to {version}: עדכון לגרסה {version}
 Global:
+  Counts:
+    Playlist Count: 'פלייליסט אחד | {count} פלייליסטים | {count} פלייליסטים'
+    Hashtag Count: 'תגית הקבץ אחת | {count} תגיות הקבץ | {count} תגיות הקבץ'
   Ambient Mode: מצב אווירה
   Loading More: נטענים פריטים נוספים
   New: חדש
@@ -244,8 +247,6 @@ Subscriptions:
   Refreshing Subscription Live Streams: השידורים החיים מהמינויים מתרעננים
   Refreshing Subscription Posts: הפוסטים מהמינויים מתרעננים
   New Content: תוכן חדש
-  New Feed Refresh Warning Title: לרענן את כל עדכוני המינויים?
-  New Feed Refresh Warning: רענון כל סוגי התוכן ל־1 מינוי עלול להימשך זמן רב. להמשיך? | רענון כל סוגי התוכן ל־{count} מינויים עלול להימשך זמן רב. להמשיך? | רענון כל סוגי התוכן ל־{count} מינויים עלול להימשך זמן רב. להמשיך?
   New Since Last Refresh: חדש מאז הרענון האחרון
   Mark As Seen: סימון כנצפה
   Mark All as Seen: סימון הכול כנצפה
@@ -342,8 +343,6 @@ Subscriptions:
     Channel Already Followed: כבר עוקבים אחר הערוץ הזה.
     Channel Could Not Be Loaded: לא ניתן היה לטעון את הערוץ.
     No Platform Channels: עדיין לא עוקבים אחר אף ערוץ ב־{platform}.
-    Unfollow Channel: הפסקת המעקב אחר {channel}
-    Go To Channel: מעבר אל {channel}
     Follow: מעקב
     Following: במעקב
     Clips: קליפים
@@ -398,6 +397,8 @@ User Playlists:
   Remove Unavailable Videos Confirmation: "להסיר סרטונים לא זמינים? נמצאו: {count}. לא ניתן לבדוק: {uncertain}. סרטונים שלא נבדקו יישמרו."
   No Unavailable Videos Found With Unchecked Videos: "לא נמצאו סרטונים לא זמינים. לא ניתן לבדוק: {uncertain}."
   Add Missing Videos: "הוספת סרטונים חסרים מרשימת ההשמעה המקורית"
+  Add New Source Videos: "הוספה אוטומטית של סרטונים חדשים מרשימת ההשמעה המקורית"
+  Add New Source Videos Tooltip: "בודק את רשימת ההשמעה המקורית בכל שעה כשהיישום פתוח, וכשפותחים את רשימת ההשמעה הזו. הבדיקה הראשונה מוסיפה את כל הסרטונים החסרים. סרטונים שמוסרים לאחר מכן לא יתווספו שוב."
   Source Playlist: "רשימת ההשמעה המקורית"
   Save Playlist: "שמירת הפלייליסט"
   Remove Saved Playlist: "הסרת הפלייליסט השמור"
@@ -730,7 +731,6 @@ Settings:
       Closing Tabs: סגירת כמה כרטיסיות
       Loading Tabs: טעינת כמה כרטיסיות
       Unloading Tabs: פריקת כמה כרטיסיות
-      Refreshing All Feeds: רענון מינויים רבים
       Quitting With Running Downloads: 'יציאה או הפעלה מחדש בזמן שהורדות פועלות'
     Remember Tab Navigation History: "שמירת היסטוריית החזרה וההתקדמות של הכרטיסיות"
     New Tab Position:
@@ -862,6 +862,11 @@ Settings:
     Auto Load Comments:
       Label: טעינת תגובות אוטומטית
       Tooltip: טעינת תגובות בעת פתיחת הדף וטעינת תגובות נוספות בזמן הגלילה.
+    Default Comment Order:
+      Default Comment Order: "סדר ברירת המחדל של התגובות"
+      Description: "איך התגובות ממוינות כשפותחים סרטון או פוסט. הערוץ בוחר את ברירת המחדל של הסרטון."
+      Tooltip: "שרתי Yattee ופוסטים שנטענים דרך Invidious מציגים תמיד את התגובות המובילות."
+      Video Default: "ברירת המחדל של הסרטון"
     Autoplay Comment Animations:
       Label: הפעלה אוטומטית של GIF בתגובות
       Tooltip: הפעלת תמונות מונפשות בתגובות ובתשובות בלי לרחף מעליהן. „הפחתת תנועה” משאירה אותן סטטיות.
@@ -1235,6 +1240,10 @@ Settings:
       On Window Hide: כשהחלון מאבד מיקוד או כשעוברים ממנו
       Wayland Minimize Unsupported: Wayland אינו מדווח ליישומים על מזעור חלון, ולכן גורם מפעיל זה אינו זמין. השתמשו במקום זאת באפשרות "כשהחלון מאבד מיקוד או כשעוברים ממנו", שחלה גם על מזעור.
       On Tab Change Mini Player: מעבר בין כרטיסיות מציג במקום זאת את נגן המיני. כדי להשתמש בזה, יש לכבות את “המשך ניגון לאחר יציאה מסרטון”.
+    Picture in Picture Buttons:
+      Picture in Picture Buttons: "כפתורי תמונה בתוך תמונה"
+      Previous and Next: "הסרטון הקודם והבא"
+      Rewind and Fast Forward: "הרצה אחורה וקדימה"
     Keep Playing After Leaving Video: המשך ניגון לאחר יציאה מסרטון
     Keep Player Visible When Scrolling: השארת הנגן גלוי בעת גלילה
     Keep Player Visible When Scrolling Tooltip: הנגן מוצמד רק כל עוד הוא תופס לכל היותר מחצית מגובה החלון. אחרת, למשל בטלפונים לרוחב או בחלונות רחבים, מוצג במקום זאת הנגן המוקטן.
@@ -1318,7 +1327,6 @@ Settings:
       Audio: שמע
       Video: וידאו
       Seek Bar and Overlay: סרגל התקדמות ושכבת־על
-      Casting: שידור
       Volume Boost Description: מגביר סרטונים שקטים
       Mono Audio Description: מנגן את שני ערוצי השמע בכל אוזן
       Music Mode Description: מנגן במהירות 1× ומתחיל סרטונים מההתחלה
@@ -1474,10 +1482,7 @@ Settings:
     Detected FFmpeg and FFprobe Version Template: 'גרסת FFmpeg/FFprobe שזוהתה: {version}'
     FFmpeg Managed Not Downloaded: FFmpeg עדיין לא הורד. לחצו על הכפתור למטה כדי להוריד אותו.
     System FFmpeg Missing Warning: FFmpeg לא נמצא במערכת. הוא דרוש למיזוג וידאו ושמע ולהמרת שמע. התקינו אותו, הגדירו נתיב מותאם אישית למטה או החליפו את המקור ל"מנוהל בידי OpenTubeX".
-    Download FFmpeg: הורדת FFmpeg
-    Update FFmpeg: עדכון FFmpeg
     Checking FFmpeg: FFmpeg נבדק…
-    Downloading FFmpeg: FFmpeg בהורדה…
     Detected FFprobe Version Template: 'גרסת FFprobe שזוהתה: {version}'
     FFprobe Managed Not Downloaded: FFprobe עדיין לא הורד. לחצו על הכפתור למטה כדי להוריד אותו עם FFmpeg.
     System FFprobe Missing Warning: FFprobe לא נמצא במערכת. הוא דרוש לבדיקת מדיה במהלך עיבוד סופי. התקינו אותו לצד FFmpeg או החליפו את המקור ל"מנוהל בידי OpenTubeX".
@@ -1541,14 +1546,15 @@ Settings:
     Clear Video Metadata Cache: ניקוי מטמון מטא-נתוני הווידאו
     Are you sure you want to clear the video metadata cache?: האם לנקות את הכותרות, התמונות הממוזערות והתיאורים שנשמרו במטמון?
     Failed to clear video metadata cache: ניקוי מטמון מטא-נתוני הווידאו נכשל
-    Video Metadata Cache Size: 'מטמון מטא-נתוני וידאו: {size}'
   Storage Settings:
     Storage: אחסון
     Downloaded Media: מדיה שהורדה ונמצאת במעקב
     Storage Breakdown: פירוט האחסון
     Shown Total: סך הכול שמוצג
+    Everything Else: כל השאר
     Calculating: בחישוב…
     Not Available: הגודל המדויק לא זמין
+    Included In Category: כלול ב„{category}”
     At Least: לפחות {size}
     Failed To Read Storage: לא ניתן לקרוא חלק מנפחי האחסון
     Downloaded Media Description: קובצי וידאו, שמע וכתוביות שעדיין נמצאים במעקב של היסטוריית ההורדות.
@@ -1565,12 +1571,10 @@ Settings:
     Delete Partial Files Confirmation: למחוק את הקבצים החלקיים של הורדות שנכשלו?
     Delete Partial Files Effect: הורדות שנכשלו נשארות בדף ההורדות ומתחילות מחדש בניסיון חוזר. הורדות בתור, מושהות ופעילות שומרות על הקבצים שלהן.
     Replaceable Caches: "נתונים זמניים"
-    Application Caches: מטמוני היישום
     Browser Caches: מטמוני הדפדפן
     Browser Caches Hint: מטמוני HTTP, GPU, קוד, shader, service-worker ומילון של Chromium.
+    Other Browser Caches Hint: מטמוני GPU, קוד, shader, service-worker ומילון של Chromium.
     Clear Android Cache Confirmation: לנקות את מטמון הדפדפן של Android?
-    Stored App Data: נתוני יישום שמורים
-    Included In App Data: כלול בנתוני היישום שמוצגים למעלה
     Browser Runtime Data: נתוני זמן הריצה של הדפדפן
     Browser Runtime Data Hint: אחסון הפעלה ואחסון מקומי, עוגיות, מצב פרטיות ורשת וקובצי קריסה של Chromium.
     Download Tools: כלי הורדה
@@ -1870,7 +1874,6 @@ Settings:
     No supported Takeout data: "לא נמצאו נתוני YouTube נתמכים בקובץ ZIP זה."
     Unsupported ZIP compression: "קובץ ה־ZIP הזה משתמש בשיטת דחיסה ש־OpenTubeX לא יכול לקרוא. יש לייבא את הקובץ המקורי, או לארוז אותו מחדש בדחיסת ZIP רגילה."
     Data And Storage: נתונים ואחסון
-    Profile Directory: תיקיית הפרופיל
     Open Profile Directory: פתיחת תיקיית הפרופיל
     Settings File: קובץ הגדרות
     Import Settings: ייבוא הגדרות
@@ -1886,7 +1889,6 @@ Settings:
     Import history formats: 'תבניות נתמכות: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), גיבוי LibreTube (.json), Invidious (.json), גיבוי NewPipe (.zip)'
     Import playlists formats: 'תבניות נתמכות: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv), Invidious (.json), גיבוי NewPipe (.zip), LibreTube (.json), Piped (.json)'
     Import search history formats: 'תבניות נתמכות: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), גיבוי NewPipe (.zip), גיבוי LibreTube (.json)'
-    Channel playback speeds: "מהירויות הפעלה של ערוצים"
     Import channel playback speeds: "ייבוא מהירויות הפעלה של ערוצים"
     Channel playback speeds file: "קובץ מהירויות הפעלה של ערוצים"
     Import channel playback speeds formats: "תבניות נתמכות: אחסון סקריפט המשתמש {script} (.json)"
@@ -2270,6 +2272,8 @@ Settings:
       Default Playback Rate: "מהירות, מהר יותר, לאט יותר"
       Auto Picture in Picture:
         Auto Picture in Picture: "PiP, תמונה בתוך תמונה, חלון צף, נגן מוקטן"
+      Picture in Picture Buttons:
+        Picture in Picture Buttons: "PiP, תמונה בתוך תמונה, חלון צף"
       Normalize Loudness: "עוצמת קול, ווליום, חזק, שקט"
     Privacy Settings:
       Remember History: "היסטוריית צפייה, מעקב, פרטיות"
@@ -2343,7 +2347,6 @@ About:
   Changelog: יומן שינויים
   Commit: קומיט
   Matrix: Matrix
-  Email: דוא״ל
   Show tutorial: הצגת המדריך
 Profile:
   Keep Data Separate: "שמירת הנתונים בנפרד"
@@ -2379,7 +2382,6 @@ Profile:
   Use Initial: שימוש באות הראשונה
   The selected image could not be loaded: לא ניתן לטעון את התמונה שנבחרה
   Theme Color: צבע ערכת הנושא
-  Go To Profile Manager: מעבר למנהל הפרופילים
   Keep Settings Separate: "לשמור הגדרות בנפרד"
   Keep Settings Separate Tooltip: "נותן לפרופיל הזה הגדרות משלו, שבהתחלה זהות להגדרות המשותפות שלך. כל עוד הפרופיל הזה פעיל, שינויים בהגדרות חלים רק עליו. ההגדרות של המכשיר הזה, כמו סנכרון, שרת מתווך, גיבויים ותיקיות הורדה, נשארות משותפות."
   Own Settings: "הגדרות משלו"
@@ -3196,6 +3198,7 @@ Tooltips:
     Pause on Stream Recovery: "כאשר זרם הווידאו נכשל והנגן טוען אותו מחדש או עובר לתבנית או למנוע אחרים, הניגון מושהה והשגיאה נשארת בראש הנגן עד שתסגור אותה. כשהאפשרות כבויה, הניגון ממשיך והשגיאה מוצגת לזמן קצר כהתראה."
     Pause When Muted: "משהה את הסרטון כשמשתיקים אותו או מנמיכים את עוצמת הקול ל־0, וממשיך אותו כשמגבירים שוב את עוצמת הקול. ב־Android וב־iOS, זה חל גם על עוצמת המדיה של המכשיר."
     Continue Playback When Screen Is Locked: 'משאיר את השמע מתנגן ברקע ומספק פקדי מדיה של Android. יש לכבות אפשרות זו כדי להשהות כשהיישום אינו גלוי עוד.'
+    Picture in Picture Buttons: "הכפתורים לצד הפעלה והשהיה. אם הם לא זמינים לסרטון, האחרים מופיעים במקומם."
     Switch to Audio in Background: 'מנגן פורמטי שמע כל עוד האפליקציה פועלת ברקע או שהמסך כבוי, וכך חוסך בנתונים ובסוללה. תמונה בתוך תמונה שומרת על הווידאו. הווידאו חוזר כשפותחים שוב את האפליקציה. נדרש שההפעלה תימשך כשהמסך נעול.'
     Ignore Headphone Controls: 'מתעלם מפקודות הפעלה, השהיה ודילוג ממכשירי Bluetooth, מאוזניות חוטיות וממקשי מדיה במקלדות, כדי שנגיעות מקריות באוזניות לא יפריעו להפעלה. הפקדים באפליקציה ובהתראת המדיה ממשיכים לפעול.'
     Pause When Headphones Disconnect: 'משהה את ההפעלה כשמכשיר ה־Bluetooth או האוזניות החוטיות שמשמיעים את השמע מתנתקים, במקום להמשיך ברמקול.'
@@ -3610,6 +3613,7 @@ Channels:
   Unsubscribe Selected Prompt: לבטל את המינוי על ערוץ אחד? | לבטל את המינוי על {count} ערוצים? | לבטל את המינוי על {count} ערוצים?
   Selected Channels Hidden: אחד מהם אינו מוצג עם החיפוש, המסנן או הקבוצה הנוכחיים. | {count} מהם אינם מוצגים עם החיפוש, המסנן או הקבוצה הנוכחיים. | {count} מהם אינם מוצגים עם החיפוש, המסנן או הקבוצה הנוכחיים.
   Unsubscribed From Channels: המינוי על ערוץ אחד בוטל | המינויים על {count} ערוצים בוטלו | המינויים על {count} ערוצים בוטלו
+  Subscribed To Channels: 'נרשמת כמנוי לערוץ אחד | נרשמת כמנוי ל־{count} ערוצים | נרשמת כמנוי ל־{count} ערוצים'
   Sort By:
     Last Upload Newest: העלאה אחרונה (החדשה ביותר)
     Last Upload Oldest: העלאה אחרונה (הישנה ביותר)
@@ -3622,8 +3626,12 @@ Search Bar:
   Channel Link: "ערוץ: {title}"
   Open in New Tabs: פתיחה בכרטיסיות חדשות
   Videos Added to Queue: 'סרטון {count} נוסף לתור | {count} סרטונים נוספו לתור | {count} סרטונים נוספו לתור'
-  Videos Failed to Load: 'לא ניתן היה לטעון סרטון {count} והוא הושמט | לא ניתן היה לטעון {count} סרטונים והם הושמטו | לא ניתן היה לטעון {count} סרטונים והם הושמטו'
-  Opened Videos in Background Tabs: 'סרטון {count} נפתח בכרטיסיית רקע | {count} סרטונים נפתחו בכרטיסיות רקע | {count} סרטונים נפתחו בכרטיסיות רקע'
+  Links Failed to Load: 'לא ניתן היה לטעון קישור {count} והוא הושמט | לא ניתן היה לטעון {count} קישורים והם הושמטו | לא ניתן היה לטעון {count} קישורים והם הושמטו'
+  Opened Links in Background Tabs: 'קישור {count} נפתח בכרטיסיית רקע | {count} קישורים נפתחו בכרטיסיות רקע | {count} קישורים נפתחו בכרטיסיות רקע'
+  Open All in New Tabs: 'פתיחת הכול בכרטיסיות חדשות'
+  Save Playlists: 'שמירת הפלייליסטים'
+  Loading Links: 'הקישורים נטענים…'
+  Playlists Saved: 'פלייליסט {count} נשמר | {count} פלייליסטים נשמרו | {count} פלייליסטים נשמרו'
   Search Platform: חיפוש ב-{platform} / מעבר לכתובת
   Search All Platforms: חיפוש בכל הפלטפורמות / מעבר לכתובת
 Theme Discovery:

@@ -69,6 +69,9 @@ See changes and update: Виж промените и актуализирай
 Dismiss: Отхвърли
 Update to {version}: Актуализирай до {version}
 Global:
+  Counts:
+    Playlist Count: '1 плейлист | {count} плейлиста'
+    Hashtag Count: '1 хаштаг | {count} хаштага'
   Ambient Mode: Амбиентен режим
   Loading More: Зареждат се още
   New: Ново
@@ -232,8 +235,6 @@ Subscriptions:
   Refreshing Subscription Live Streams: Обновяват се предаванията на живо от абонаментите
   Refreshing Subscription Posts: Обновяват се публикациите от абонаментите
   New Content: Ново съдържание
-  New Feed Refresh Warning Title: Обновяване на всички емисии с абонаменти?
-  New Feed Refresh Warning: Обновяването на всички видове съдържание за 1 абонамент може да отнеме много време. Искате ли да продължите? | Обновяването на всички видове съдържание за {count} абонамента може да отнеме много време. Искате ли да продължите?
   New Since Last Refresh: Ново от последното обновяване
   Mark As Seen: Отбележи като видяно
   Mark All as Seen: Отбележи всичко като видяно
@@ -330,8 +331,6 @@ Subscriptions:
     Channel Already Followed: Вече следвате този канал.
     Channel Could Not Be Loaded: Каналът не можа да бъде зареден.
     No Platform Channels: Все още не следвате канали в {platform}.
-    Unfollow Channel: Спиране на следването на {channel}
-    Go To Channel: Отваряне на {channel}
     Follow: Следване
     Following: Следвате
     Clips: Клипове
@@ -386,6 +385,8 @@ User Playlists:
   Remove Unavailable Videos Confirmation: "Премахване на недостъпни видеоклипове? Намерени: {count}. Неуспешна проверка: {uncertain}. Непроверените видеоклипове ще бъдат запазени."
   No Unavailable Videos Found With Unchecked Videos: "Не са намерени недостъпни видеоклипове. Неуспешна проверка: {uncertain}."
   Add Missing Videos: "Добавяне на липсващи видеоклипове от изходния плейлист"
+  Add New Source Videos: "Автоматично добавяне на нови видеоклипове от изходния плейлист"
+  Add New Source Videos Tooltip: "Проверява изходния плейлист на всеки час, докато приложението е отворено, и когато отворите този плейлист. Първата проверка добавя всички липсващи видеоклипове. Видеоклиповете, които премахнете след това, остават премахнати."
   Source Playlist: "Изходен плейлист"
   Save Playlist: "Запазване на плейлиста"
   Remove Saved Playlist: "Премахване на запазения плейлист"
@@ -716,7 +717,6 @@ Settings:
       Closing Tabs: Затваряне на няколко раздела
       Loading Tabs: Зареждане на няколко раздела
       Unloading Tabs: Освобождаване на няколко раздела
-      Refreshing All Feeds: Обновяване на много абонаменти
       Quitting With Running Downloads: 'Излизане или рестартиране, докато се изпълняват изтегляния'
     Remember Tab Navigation History: "Запомняне на историята назад и напред в разделите"
     New Tab Position:
@@ -848,6 +848,11 @@ Settings:
     Auto Load Comments:
       Label: Автоматично зареждане на коментари
       Tooltip: Зареждане на коментарите при отваряне на страницата и на още коментари при превъртане.
+    Default Comment Order:
+      Default Comment Order: "Подреждане на коментарите по подразбиране"
+      Description: "Как се подреждат коментарите, когато отворите видео или публикация. Подразбирането за видеото се избира от канала."
+      Tooltip: "Сървърите на Yattee и публикациите, заредени през Invidious, винаги показват най-популярните коментари."
+      Video Default: "По подразбиране за видеото"
     Autoplay Comment Animations:
       Label: Автоматично възпроизвеждане на GIF в коментарите
       Tooltip: Възпроизвеждане на анимирани изображения в коментарите и отговорите, без да задържате курсора върху тях. „Намалено движение“ ги оставя неподвижни.
@@ -1217,6 +1222,10 @@ Settings:
       On Window Hide: Когато прозорецът загуби фокус или преминете към друг прозорец
       Wayland Minimize Unsupported: Wayland не съобщава на приложенията, когато прозорец бъде минимизиран, затова това условие не е достъпно. Вместо него използвайте „Когато прозорецът загуби фокус или преминете към друг прозорец“, което важи и при минимизиране.
       On Tab Change Mini Player: При превключване между раздели вместо това се показва миниплейърът. За да използвате това, изключете „Продължаване на възпроизвеждането след напускане на видеоклип“.
+    Picture in Picture Buttons:
+      Picture in Picture Buttons: "Бутони в Picture-in-Picture"
+      Previous and Next: "Предишен и следващ видеоклип"
+      Rewind and Fast Forward: "Превъртане назад и напред"
     Keep Playing After Leaving Video: Продължаване на възпроизвеждането след напускане на видеоклип
     Keep Player Visible When Scrolling: Плейърът да остава видим при превъртане
     Keep Player Visible When Scrolling Tooltip: Плейърът се закача само докато заема най-много половината от височината на прозореца. В противен случай, например на телефони в хоризонтален режим или в широки прозорци, вместо това се показва мини плейърът.
@@ -1296,7 +1305,6 @@ Settings:
       Audio: Звук
       Video: Видео
       Seek Bar and Overlay: Лента за превъртане и наслагване
-      Casting: Предаване
       Volume Boost Description: Усилва звука на тихите видеоклипове
       Mono Audio Description: Възпроизвежда двата аудиоканала във всяко ухо
       Music Mode Description: Възпроизвежда с 1× и пуска видеоклиповете от началото
@@ -1452,10 +1460,7 @@ Settings:
     Detected FFmpeg and FFprobe Version Template: 'Открита версия на FFmpeg/FFprobe: {version}'
     FFmpeg Managed Not Downloaded: FFmpeg все още не е изтеглен. Натиснете бутона по-долу, за да го изтеглите.
     System FFmpeg Missing Warning: FFmpeg не е намерен в системата. Той е необходим за обединяване на видео и аудио и за преобразуване на аудио. Инсталирайте го, задайте друг път по-долу или сменете източника на „Управляван от OpenTubeX“.
-    Download FFmpeg: Изтегляне на FFmpeg
-    Update FFmpeg: Обновяване на FFmpeg
     Checking FFmpeg: Проверява се FFmpeg…
-    Downloading FFmpeg: Изтегля се FFmpeg…
     Detected FFprobe Version Template: 'Открита версия на FFprobe: {version}'
     FFprobe Managed Not Downloaded: FFprobe все още не е изтеглен. Натиснете бутона по-долу, за да го изтеглите заедно с FFmpeg.
     System FFprobe Missing Warning: FFprobe не е намерен в системата. Той е необходим за проверка на медийните файлове при последваща обработка. Инсталирайте го до FFmpeg или сменете източника на „Управляван от OpenTubeX“.
@@ -1519,14 +1524,15 @@ Settings:
     Clear Video Metadata Cache: Изчистване на кеша с метаданни за видеоклипове
     Are you sure you want to clear the video metadata cache?: Сигурни ли сте, че искате да изчистите кешираните заглавия, миниатюри и описания на видеоклиповете?
     Failed to clear video metadata cache: Кешът с метаданни за видеоклипове не можа да бъде изчистен
-    Video Metadata Cache Size: 'Кеш с метаданни за видеоклипове: {size}'
   Storage Settings:
     Storage: Съхранение
     Downloaded Media: Проследявани изтеглени файлове
     Storage Breakdown: Разпределение на хранилището
     Shown Total: Показано общо
+    Everything Else: Всичко останало
     Calculating: Изчисляване…
     Not Available: Точният размер не е наличен
+    Included In Category: Включено в „{category}“
     At Least: Поне {size}
     Failed To Read Storage: Размерът на някои данни в хранилището не можа да бъде прочетен
     Downloaded Media Description: Файлове с видеоклипове, аудио и субтитри, които все още се проследяват в хронологията на изтеглянията.
@@ -1543,12 +1549,10 @@ Settings:
     Delete Partial Files Confirmation: Да се изтрият ли частичните файлове на неуспешните изтегляния?
     Delete Partial Files Effect: Неуспешните изтегляния остават на страницата „Изтегляния“ и започват отначало при повторен опит. Изтеглянията на опашката, на пауза и в изпълнение запазват файловете си.
     Replaceable Caches: "Временни данни"
-    Application Caches: Кешове на приложението
     Browser Caches: Кешове на браузъра
     Browser Caches Hint: Кешовете на Chromium за HTTP, GPU, код, шейдъри, service-worker и речници.
+    Other Browser Caches Hint: Кешовете на Chromium за GPU, код, шейдъри, service-worker и речници.
     Clear Android Cache Confirmation: Да се изчисти ли кешът на браузъра на Android?
-    Stored App Data: Съхранени данни на приложението
-    Included In App Data: Включено в данните на приложението по-горе
     Browser Runtime Data: Данни от работата на браузъра
     Browser Runtime Data Hint: Сесийното и локалното хранилище, бисквитките, състоянието на поверителността и мрежата и файловете от сривове на Chromium.
     Download Tools: Инструменти за изтегляне
@@ -1848,14 +1852,12 @@ Settings:
     No supported Takeout data: "В този ZIP не са намерени поддържани данни от YouTube."
     Unsupported ZIP compression: "Този ZIP файл използва метод на компресиране, който OpenTubeX не може да прочете. Импортирайте оригиналния файл или го пакетирайте отново със стандартна ZIP компресия."
     Data And Storage: Данни и хранилище
-    Profile Directory: Папка на профила
     Open Profile Directory: Отваряне на папката на профила
     Invalid JSON row, skipping item: Невалиден JSON на ред {row}, елементът се пропуска
     Import subscriptions formats: 'Поддържани формати: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv, .json, .opml), NewPipe (.json), резервно копие на NewPipe (.zip), резервно копие на LibreTube или експортирани данни от FreeTube (.json)'
     Import history formats: 'Поддържани формати: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), резервно копие на LibreTube (.json), Invidious (.json), резервно копие на NewPipe (.zip)'
     Import playlists formats: 'Поддържани формати: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv), Invidious (.json), резервно копие на NewPipe (.zip), LibreTube (.json), Piped (.json)'
     Import search history formats: 'Поддържани формати: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), резервно копие на NewPipe (.zip), резервно копие на LibreTube (.json)'
-    Channel playback speeds: "Скорости на възпроизвеждане за канали"
     Import channel playback speeds: "Внасяне на скорости на възпроизвеждане за канали"
     Channel playback speeds file: "Файл със скорости на възпроизвеждане за канали"
     Import channel playback speeds formats: "Поддържани формати: хранилище на потребителския скрипт {script} (.json)"
@@ -2237,6 +2239,8 @@ Settings:
       Default Playback Rate: "скорост, по-бързо, по-бавно"
       Auto Picture in Picture:
         Auto Picture in Picture: "PiP, картина в картината, плаващ прозорец, мини плейър"
+      Picture in Picture Buttons:
+        Picture in Picture Buttons: "PiP, картина в картината, плаващ прозорец"
       Normalize Loudness: "сила на звука, силно, тихо"
     Privacy Settings:
       Remember History: "история на гледане, проследяване, поверителност"
@@ -2310,7 +2314,6 @@ About:
   Changelog: Дневник с промени
   Commit: Комит
   Matrix: Matrix
-  Email: Имейл
   Show tutorial: Показване на ръководството
 Profile:
   Keep Data Separate: "Пази данните отделно"
@@ -2346,7 +2349,6 @@ Profile:
   Use Initial: Използване на инициал
   The selected image could not be loaded: Избраното изображение не можа да бъде заредено
   Theme Color: Цвят на темата
-  Go To Profile Manager: Към управлението на профили
   Keep Settings Separate: "Отделни настройки"
   Keep Settings Separate Tooltip: "Дава на този профил собствени настройки, които в началото съвпадат с общите ви настройки. Докато този профил е активен, промените в Настройки важат само за него. Настройките на това устройство, като синхронизация, прокси, резервни копия и папки за изтегляне, остават общи."
   Own Settings: "Собствени настройки"
@@ -3159,6 +3161,7 @@ Tooltips:
     Pause on Stream Recovery: "Когато видео потокът се провали и плейърът го презареди или превключи към друг формат или двигател, възпроизвеждането се поставя на пауза и грешката остава в горната част на плейъра, докато не я скриете. Когато е изключено, възпроизвеждането продължава и грешката се показва за кратко като известие."
     Pause When Muted: "Поставя видеото на пауза, когато го заглушите или намалите звука до 0, и го възобновява, когато отново усилите звука. На Android и iOS това важи и за силата на звука на медиите на устройството."
     Continue Playback When Screen Is Locked: 'Продължава възпроизвеждането на звук във фонов режим и предоставя медийни контроли на Android. Изключете, за да поставяте на пауза, когато приложението вече не се вижда.'
+    Picture in Picture Buttons: "Бутоните до „Възпроизвеждане“ и „Пауза“. Ако не са налични за даден видеоклип, вместо тях се показват другите."
     Switch to Audio in Background: 'Възпроизвежда аудиоформати, докато приложението работи във фонов режим или екранът е изключен, което пести данни и батерия. „Картина в картината“ запазва видеото. Видеото се връща, когато отворите приложението отново. Изисква продължаване на възпроизвеждането при заключен екран.'
     Ignore Headphone Controls: 'Игнорира командите за възпроизвеждане, пауза и прескачане от Bluetooth устройства, кабелни слушалки и мултимедийни клавиши на клавиатури, така че случайните докосвания на слушалките да не прекъсват възпроизвеждането. Контролите в приложението и в мултимедийното известие продължават да работят.'
     Pause When Headphones Disconnect: 'Поставя възпроизвеждането на пауза, когато Bluetooth устройството или кабелните слушалки, през които върви звукът, бъдат изключени, вместо да продължи през високоговорителя.'
@@ -3571,6 +3574,7 @@ Channels:
   Unsubscribe Selected Prompt: Отписване от 1 канал? | Отписване от {count} канала?
   Selected Channels Hidden: 1 от тях не се показва с текущото търсене, филтър или група. | {count} от тях не се показват с текущото търсене, филтър или група.
   Unsubscribed From Channels: Отписахте се от 1 канал | Отписахте се от {count} канала
+  Subscribed To Channels: 'Абонирахте се за 1 канал | Абонирахте се за {count} канала'
   Sort By:
     Last Upload Newest: Последно качване (най-нови)
     Last Upload Oldest: Последно качване (най-стари)
@@ -3583,8 +3587,12 @@ Search Bar:
   Channel Link: "Канал: {title}"
   Open in New Tabs: Отваряне в нови раздели
   Videos Added to Queue: '{count} видеоклип е добавен към опашката | {count} видеоклипа са добавени към опашката'
-  Videos Failed to Load: '{count} видеоклип не можа да се зареди и беше пропуснат | {count} видеоклипа не можаха да се заредят и бяха пропуснати'
-  Opened Videos in Background Tabs: '{count} видеоклип е отворен в раздел във фонов режим | {count} видеоклипа са отворени в раздели във фонов режим'
+  Links Failed to Load: '{count} връзка не можа да се зареди и беше пропусната | {count} връзки не можаха да се заредят и бяха пропуснати'
+  Opened Links in Background Tabs: '{count} връзка е отворена в раздел във фонов режим | {count} връзки са отворени в раздели във фонов режим'
+  Open All in New Tabs: 'Отваряне на всички в нови раздели'
+  Save Playlists: 'Запазване на плейлистите'
+  Loading Links: 'Зареждане на връзките…'
+  Playlists Saved: '{count} плейлист е запазен | {count} плейлиста са запазени'
   Search Platform: Търсене в {platform} / Отиване на адрес
   Search All Platforms: Търсене във всички платформи / Отиване на адрес
 Theme Discovery:

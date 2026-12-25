@@ -100,6 +100,9 @@ Download for Arm64: 'Elŝuti por Arm64'
 Outdated WebView: 'Android System WebView {version} estas tro malnova por OpenTubeX, do partoj de la aplikaĵo povas aspekti difektitaj aŭ ne funkcii. Ĝisdatigu Android System WebView al versio {minimum} aŭ pli nova, aŭ elektu pli novan WebView-realigon en la Programistaj agordoj.'
 Update WebView: Ĝisdatigi
 Global:
+  Counts:
+    Playlist Count: '1 ludlisto | {count} ludlistoj'
+    Hashtag Count: '1 kradvorto | {count} kradvortoj'
   Ambient Mode: Ĉirkaŭa reĝimo
   Loading More: Ŝargado de pli
   New: Nova
@@ -113,8 +116,12 @@ Search Bar:
   Channel Link: "Kanalo: {title}"
   Open in New Tabs: Malfermi en novaj langetoj
   Videos Added to Queue: '{count} video aldoniĝis al la vico | {count} videoj aldoniĝis al la vico'
-  Videos Failed to Load: '{count} video ne ŝargeblis kaj estis preterlasita | {count} videoj ne ŝargeblis kaj estis preterlasitaj'
-  Opened Videos in Background Tabs: '{count} video malfermiĝis en fona langeto | {count} videoj malfermiĝis en fonaj langetoj'
+  Links Failed to Load: '{count} ligilo ne ŝargeblis kaj estis preterlasita | {count} ligiloj ne ŝargeblis kaj estis preterlasitaj'
+  Opened Links in Background Tabs: '{count} ligilo malfermiĝis en fona langeto | {count} ligiloj malfermiĝis en fonaj langetoj'
+  Open All in New Tabs: 'Malfermi ĉiujn en novaj langetoj'
+  Save Playlists: 'Konservi ludlistojn'
+  Loading Links: 'Ŝargante ligilojn…'
+  Playlists Saved: '{count} ludlisto konserviĝis | {count} ludlistoj konserviĝis'
   Search Platform: Serĉi en {platform} / Iri al URL
   Search All Platforms: Serĉi en ĉiuj platformoj / Iri al URL
 Search Listing:
@@ -294,8 +301,6 @@ Subscriptions:
   Refreshing Subscription Live Streams: Aktualigado de abonaj tujelsendoj
   Refreshing Subscription Posts: Aktualigado de abonaj afiŝoj
   New Content: Nova enhavo
-  New Feed Refresh Warning Title: Ĉu aktualigi ĉiujn abonfluojn?
-  New Feed Refresh Warning: Aktualigi ĉiujn enhavotipojn por 1 abono povas daŭri longe. Ĉu vi volas daŭrigi? | Aktualigi ĉiujn enhavotipojn por {count} abonoj povas daŭri longe. Ĉu vi volas daŭrigi?
   New Since Last Refresh: Nova ekde la lasta aktualigo
   Mark As Seen: Marki kiel vidita
   Mark All as Seen: Marki ĉion kiel vidita
@@ -390,8 +395,6 @@ Subscriptions:
     Channel Already Followed: Vi jam sekvas ĉi tiun kanalon.
     Channel Could Not Be Loaded: Ne eblis ŝargi la kanalon.
     No Platform Channels: Vi ankoraŭ sekvas neniun kanalon en {platform}.
-    Unfollow Channel: Ĉesi sekvi {channel}
-    Go To Channel: Iri al {channel}
     Follow: Sekvi
     Following: Sekvata
     Clips: Eltondaĵoj
@@ -422,6 +425,7 @@ Channels:
   Unsubscribe Selected Prompt: Ĉu malaboni 1 kanalon? | Ĉu malaboni {count} kanalojn?
   Selected Channels Hidden: 1 el ili ne montriĝas kun la nuna serĉo, filtrilo aŭ grupo. | {count} el ili ne montriĝas kun la nuna serĉo, filtrilo aŭ grupo.
   Unsubscribed From Channels: Malabonis 1 kanalon | Malabonis {count} kanalojn
+  Subscribed To Channels: 'Abonis 1 kanalon | Abonis {count} kanalojn'
   Sort By:
     Last Upload Newest: Lasta alŝuto (plej nova)
     Last Upload Oldest: Lasta alŝuto (plej malnova)
@@ -477,6 +481,8 @@ User Playlists:
   Repair Playlists: Ripari ludlistojn
   Repair Description: Restarigi mankantajn detalojn de videaĵoj post enporto de ludlistoj. La ordo de la ludlisto restas senŝanĝa.
   Add Missing Videos: Aldoni mankantajn videaĵojn el la fonta ludlisto
+  Add New Source Videos: "Aŭtomate aldoni novajn videaĵojn el la fonta ludlisto"
+  Add New Source Videos Tooltip: "Kontrolas la fontan ludliston ĉiuhore dum la aplikaĵo estas malfermita, kaj kiam vi malfermas ĉi tiun ludliston. La unua kontrolo aldonas ĉiujn mankantajn videaĵojn. Videaĵoj, kiujn vi forigas poste, restas forigitaj."
   Source Playlist: Fonta ludlisto
   Load More Playlists: Ŝargi pli da ludlistoj
   Save to: Konservi al…
@@ -812,7 +818,6 @@ Settings:
       Closing Tabs: Fermi plurajn langetojn
       Loading Tabs: Ŝargi plurajn langetojn
       Unloading Tabs: Malŝargi plurajn langetojn
-      Refreshing All Feeds: Aktualigi multajn abonojn
       Quitting With Running Downloads: 'Fermado aŭ restartigo dum elŝutoj funkcias'
     Always Use Backup Media Server: Ĉiam uzi rezervan medioservilon
     Switch to New Tabs: "Ŝalti al novaj langetoj"
@@ -946,6 +951,11 @@ Settings:
     Auto Load Comments:
       Label: Aŭtomate ŝargi komentojn
       Tooltip: Ŝargi komentojn kiam la paĝo malfermiĝas kaj ŝargi pliajn dum vi rulumas.
+    Default Comment Order:
+      Default Comment Order: "Defaŭlta ordo de komentoj"
+      Description: "Kiel komentoj estas ordigitaj, kiam vi malfermas filmeton aŭ afiŝon. La kanalo elektas la defaŭlton de la filmeto."
+      Tooltip: "Serviloj de Yattee kaj afiŝoj ŝargitaj per Invidious ĉiam montras la plej bonajn komentojn."
+      Video Default: "Defaŭlto de la filmeto"
     Autoplay Comment Animations:
       Label: Aŭtomate ludi GIF-ojn en komentoj
       Tooltip: Ludi movbildojn en komentoj kaj respondoj sen ŝvebi super ili. Malpliigita movo tenas ilin senmovaj.
@@ -1289,6 +1299,10 @@ Settings:
       On Window Hide: Kiam la fenestro perdas fokuson aŭ oni ŝanĝas al alia
       Wayland Minimize Unsupported: Wayland ne raportas minimumigon de fenestroj al aplikaĵoj, do ĉi tiu ekigilo ne disponeblas. Uzu anstataŭe "Kiam la fenestro perdas fokuson aŭ oni ŝanĝas al alia", kiu ankaŭ kovras minimumigon.
       On Tab Change Mini Player: Ŝanĝo de langeto anstataŭe montras la ludileton. Por uzi tion, malŝaltu “Daŭrigi ludadon post forlaso de videaĵo”.
+    Picture in Picture Buttons:
+      Picture in Picture Buttons: "Butonoj de la bildenbilda reĝimo"
+      Previous and Next: "Antaŭa kaj sekva video"
+      Rewind and Fast Forward: "Revolvi kaj rapidpluigi"
     Keep Playing After Leaving Video: Daŭrigi ludadon post forlaso de videaĵo
     Keep Player Visible When Scrolling: Teni la ludilon videbla dum rulumado
     Keep Player Visible When Scrolling Tooltip: La ludilo estas fiksita nur dum ĝi okupas maksimume duonon de la alteco de la fenestro. Alie, ekzemple ĉe telefonoj en horizontala orientiĝo aŭ en larĝaj fenestroj, anstataŭe aperas la miniludilo.
@@ -1391,7 +1405,6 @@ Settings:
       Audio: Sono
       Video: Video
       Seek Bar and Overlay: Serĉbreto kaj surmetaĵo
-      Casting: Elsendado
       Volume Boost Description: Plilaŭtigas mallaŭtajn videojn
       Mono Audio Description: Ludas ambaŭ sonkanalojn en ĉiu orelo
       Music Mode Description: Ludas je 1× kaj komencas videojn de la komenco
@@ -1547,10 +1560,7 @@ Settings:
     Detected FFmpeg and FFprobe Version Template: 'Detektita versio de FFmpeg/FFprobe: {version}'
     FFmpeg Managed Not Downloaded: FFmpeg ankoraŭ ne estas elŝutita. Alklaku la suban butonon por elŝuti ĝin.
     System FFmpeg Missing Warning: FFmpeg ne troviĝis en via sistemo. Ĝi necesas por kunfandi videon kaj sonon kaj por sonkonvertado. Instalu ĝin, difinu laŭmendan vojon sube aŭ ŝanĝu la fonton al "Administrata de OpenTubeX".
-    Download FFmpeg: Elŝuti FFmpeg
-    Update FFmpeg: Ĝisdatigi FFmpeg
     Checking FFmpeg: Kontrolado de FFmpeg…
-    Downloading FFmpeg: Elŝutado de FFmpeg…
     Detected FFprobe Version Template: 'Detektita versio de FFprobe: {version}'
     FFprobe Managed Not Downloaded: FFprobe ankoraŭ ne estas elŝutita. Alklaku la suban butonon por elŝuti ĝin kun FFmpeg.
     System FFprobe Missing Warning: FFprobe ne troviĝis en via sistemo. Ĝi necesas por ekzameni aŭdvidaĵojn dum postprilaborado. Instalu ĝin apud FFmpeg aŭ ŝanĝu la fonton al "Administrata de OpenTubeX".
@@ -1614,14 +1624,15 @@ Settings:
     Clear Video Metadata Cache: Viŝi kaŝmemoron de videaĵaj metadatumoj
     Are you sure you want to clear the video metadata cache?: Ĉu vi certas, ke vi volas viŝi la kaŝmemoritajn titolojn, bildetojn kaj priskribojn de videaĵoj?
     Failed to clear video metadata cache: Malsukcesis viŝi la kaŝmemoron de videaĵaj metadatumoj
-    Video Metadata Cache Size: 'Kaŝmemoro de videaĵaj metadatumoj: {size}'
   Storage Settings:
     Storage: Konservejo
     Downloaded Media: Spurataj elŝutitaj aŭdvidaĵoj
     Storage Breakdown: Disigo de konservejo
     Shown Total: Montrita sumo
+    Everything Else: Ĉio alia
     Calculating: Kalkulado…
     Not Available: Ĝusta grandeco ne disponeblas
+    Included In Category: Inkluzivita en “{category}”
     At Least: Almenaŭ {size}
     Failed To Read Storage: Kelkaj konservaj grandecoj ne povis esti legitaj
     Downloaded Media Description: Video-, son- kaj subtekstaj dosieroj, kiujn la elŝuta historio ankoraŭ spuras.
@@ -1638,12 +1649,10 @@ Settings:
     Delete Partial Files Confirmation: Ĉu forigi la partajn dosierojn de malsukcesintaj elŝutoj?
     Delete Partial Files Effect: Malsukcesintaj elŝutoj restas sur la paĝo de elŝutoj kaj rekomencas kiam oni reprovas ilin. Vicigitaj, paŭzigitaj kaj kurantaj elŝutoj konservas siajn dosierojn.
     Replaceable Caches: "Provizoraj datumoj"
-    Application Caches: Kaŝmemoroj de la aplikaĵo
     Browser Caches: Retumilaj kaŝmemoroj
     Browser Caches Hint: Kaŝmemoroj de Chromium por HTTP, GPU, kodo, ombrigiloj, service workers kaj vortaroj.
+    Other Browser Caches Hint: Kaŝmemoroj de Chromium por GPU, kodo, ombrigiloj, service workers kaj vortaroj.
     Clear Android Cache Confirmation: Ĉu viŝi la retumilan kaŝmemoron de Android?
-    Stored App Data: Konservitaj datumoj de la aplikaĵo
-    Included In App Data: Inkluzivita en la supraj datumoj de la aplikaĵo
     Browser Runtime Data: Rultempaj datumoj de la retumilo
     Browser Runtime Data Hint: Seancaj kaj lokaj konservejoj, kuketoj, privatecaj kaj retaj statoj kaj kolapsaj dosieroj de Chromium.
     Download Tools: Elŝutiloj
@@ -1940,14 +1949,12 @@ Settings:
     No supported Takeout data: Neniuj subtenataj datumoj de YouTube troviĝis en ĉi tiu ZIP-dosiero.
     Unsupported ZIP compression: "Ĉi tiu ZIP-dosiero uzas densigan metodon, kiun OpenTubeX ne povas legi. Enportu la originalan dosieron aŭ repaku ĝin per norma ZIP-densigo."
     Data And Storage: Datumoj kaj konservejo
-    Profile Directory: Profila dosierujo
     Open Profile Directory: Malfermi profilan dosierujon
     Invalid JSON row, skipping item: Nevalida JSON en vico {row}, elemento estos saltita
     Import subscriptions formats: 'Subtenataj formoj: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv, .json, .opml), NewPipe (.json), savkopio de NewPipe (.zip), savkopio de LibreTube aŭ elporto de FreeTube (.json)'
     Import history formats: 'Subtenataj formoj: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), savkopio de LibreTube (.json), Invidious (.json), savkopio de NewPipe (.zip)'
     Import playlists formats: 'Subtenataj formoj: OpenTubeX / FreeTube (.db), YouTube Takeout (.csv), Invidious (.json), savkopio de NewPipe (.zip), LibreTube (.json), Piped (.json)'
     Import search history formats: 'Subtenataj formoj: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), savkopio de NewPipe (.zip), savkopio de LibreTube (.json)'
-    Channel playback speeds: Kanalaj ludrapidoj
     Import channel playback speeds: Enporti kanalajn ludrapidojn
     Channel playback speeds file: Dosiero de kanalaj ludrapidoj
     Import channel playback speeds formats: 'Subtenataj formoj: konservejo de la uzantskripto {script} (.json)'
@@ -2326,6 +2333,8 @@ Settings:
       Default Playback Rate: "rapido, pli rapide, pli malrapide"
       Auto Picture in Picture:
         Auto Picture in Picture: "PiP, ŝveba fenestro, bildo en bildo, eta ludilo"
+      Picture in Picture Buttons:
+        Picture in Picture Buttons: "PiP, ŝveba fenestro, bildo en bildo"
       Normalize Loudness: "laŭteco, laŭta, mallaŭta, sono"
     Privacy Settings:
       Remember History: "spekthistorio, spurado, privateco"
@@ -2399,7 +2408,6 @@ About:
   Changelog: Ŝanĝoprotokolo
   Commit: Enmeto
   Matrix: Matrix
-  Email: Retpoŝto
   Show tutorial: Montri gvidilon
 Profile:
   Keep Data Separate: "Konservi datumojn aparte"
@@ -3247,6 +3255,7 @@ Tooltips:
     Pause on Stream Recovery: Kiam la videofluo malsukcesas kaj la ludilo reŝargas ĝin aŭ ŝanĝas al alia formo aŭ motoro, paŭzigi la ludadon kaj teni la eraron supre de la ludilo ĝis vi fermas ĝin. Kiam malŝaltita, la ludado daŭras kaj la eraro aperas mallonge kiel sciigo.
     Pause When Muted: "Paŭzigas la videon kiam vi silentigas ĝin aŭ malaltigas ĝian laŭtecon ĝis 0, kaj daŭrigas ĝin kiam vi denove plialtigas la laŭtecon. Ĉe Android kaj iOS, tio validas ankaŭ por la aŭdvidaĵa laŭteco de la aparato."
     Continue Playback When Screen Is Locked: Daŭrigas la sonludadon fone kaj provizas Android-aŭdvidajn regilojn. Malŝaltu ĉi tion por paŭzigi kiam la aplikaĵo ne plu estas videbla.
+    Picture in Picture Buttons: "La butonoj apud Ludi kaj Paŭzigi. Se ili ne disponeblas por video, la aliaj aperas anstataŭe."
     Switch to Audio in Background: 'Ludas sonformatojn dum la aplikaĵo estas en la fono aŭ la ekrano estas malŝaltita, kio ŝparas datumojn kaj baterion. Bildo-en-bildo konservas la videon. La video revenas kiam vi denove malfermas la aplikaĵon. Postulas daŭrigi la ludadon kiam la ekrano estas ŝlosita.'
     Ignore Headphone Controls: 'Ignoras komandojn por ludi, paŭzi kaj salti el Bluetooth-aparatoj, dratitaj aŭdiloj kaj aŭdvidaj klavoj de klavaroj, por ke hazardaj frapetoj sur aŭdiloj ne interrompu la ludadon. La regiloj en la aplikaĵo kaj en la aŭdvida sciigo plu funkcias.'
     Pause When Headphones Disconnect: 'Paŭzigas la ludadon kiam la Bluetooth-aparato aŭ la dratitaj aŭdiloj, kiuj ludas la sonon, malkonektiĝas, anstataŭ daŭrigi per la laŭtparolilo.'
