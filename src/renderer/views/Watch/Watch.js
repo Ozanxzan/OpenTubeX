@@ -16,6 +16,7 @@ import {
   getWaitingOrigins,
 } from '../../helpers/networkRecovery'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
+import { webDownloadOptions } from '../../helpers/webDownloads'
 import { probeHlsManifest, probeVrHlsManifest } from '../../helpers/player/hlsManifest'
 import { getAudioFormatLoudness } from '../../helpers/player/loudnessNormalization'
 import { releaseAndroidRotationFullscreenHandoff } from '../../helpers/player/androidFullscreen'
@@ -508,6 +509,7 @@ export default defineComponent({
       ytDlpStreamsPending: false,
       vrStreamsPending: false,
       legacyFormats: [],
+      webDownloadOptions: [],
       chromecastActive: false,
       dlnaCastActive: false,
       chromecastStatus: null,
@@ -1805,6 +1807,7 @@ export default defineComponent({
       this.ytDlpStreamsPending = false
       this.vrStreamsPending = false
       this.legacyFormats = []
+      this.webDownloadOptions = []
       this.localFilePlayback = false
       this.localPlaybackIsSection = false
       this.localPlaybackSectionSeconds = null
@@ -2666,6 +2669,22 @@ export default defineComponent({
               this.legacyFormats = result.streaming_data.formats.map(mapLocalLegacyFormat)
             }
 
+            if (!metadataOnly && !supportsYtDlp) {
+              const normalize = format => ({
+                itag: format.itag,
+                type: format.mime_type,
+                qualityLabel: format.quality_label,
+                bitrate: format.bitrate
+              })
+              this.webDownloadOptions = webDownloadOptions({
+                instance: this.currentInvidiousInstanceUrl,
+                videoId,
+                title: result.basic_info.title,
+                formatStreams: result.streaming_data.formats.map(normalize),
+                adaptiveFormats: result.streaming_data.adaptive_formats.map(normalize)
+              })
+            }
+
             // The late /next data has the same captions, which are already loaded
             if (result.captions && !lateWatchNext) {
               const captionTranslationLanguages = result.captions.translation_languages ?? []
@@ -3171,6 +3190,18 @@ export default defineComponent({
               }
 
               this.legacyFormats = result.formatStreams.map(mapInvidiousLegacyFormat)
+
+              // Browsers cannot run yt-dlp; the instance relay
+              // serves single formats for the web download menu.
+              this.webDownloadOptions = !supportsYtDlp && !isYattee && !result.liveNow && !result.isUpcoming
+                ? webDownloadOptions({
+                    instance: this.currentInvidiousInstanceUrl,
+                    videoId,
+                    title: result.title,
+                    formatStreams: result.formatStreams,
+                    adaptiveFormats: result.adaptiveFormats
+                  })
+                : []
 
               // The streams of Yattee servers are already relayed when proxying is enabled
               if (!isYattee && (!process.env.SUPPORTS_LOCAL_API || this.proxyVideos)) {

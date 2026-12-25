@@ -366,7 +366,7 @@
         </template>
         <template #trailing>
           <FtIconButton
-            v-if="downloadAvailable && phone"
+            v-if="(downloadAvailable || webDownloadOptions.length > 0) && phone"
             ref="downloadButton"
             :title="t('Downloads.Download')"
             :icon="['fas', 'download']"
@@ -374,7 +374,7 @@
             @click="openDownloadMenu"
           />
           <FtButton
-            v-else-if="downloadAvailable"
+            v-else-if="downloadAvailable || webDownloadOptions.length > 0"
             ref="downloadButton"
             class="downloadButton"
             :title="t('Downloads.Download')"
@@ -585,6 +585,11 @@ const props = defineProps({
   downloadAvailable: {
     type: Boolean,
     default: false
+  },
+  /** Instance-relay download choices on the web, where yt-dlp cannot run */
+  webDownloadOptions: {
+    type: Array,
+    default: () => []
   },
   /** Whether yt-dlp can play the video, unlike the trailer of an upcoming or paid one */
   canChangePlaybackEngine: {
@@ -884,12 +889,27 @@ function saveThumbnail() {
 }
 
 const downloadButton = useTemplateRef('downloadButton')
-const downloadMenuItems = computed(() => downloadTemplateMenuItems({
-  target: () => ({ videoId: props.id, title: props.title, thumbnail: props.videoThumbnail }),
-  customize: () => emit('open-download'),
-  t,
-  locale
-}))
+const downloadMenuItems = computed(() => props.downloadAvailable
+  ? downloadTemplateMenuItems({
+      target: () => ({ videoId: props.id, title: props.title, thumbnail: props.videoThumbnail }),
+      customize: () => emit('open-download'),
+      t,
+      locale
+    })
+  : props.webDownloadOptions.map(option => ({
+      label: option.label,
+      icon: ['fas', 'download'],
+      enabled: true,
+      run: () => {
+        const link = document.createElement('a')
+        link.href = option.url
+        link.download = option.filename
+        link.rel = 'noopener'
+        document.body.append(link)
+        link.click()
+        link.remove()
+      }
+    })))
 
 function openDownloadMenu() {
   // The phone toolbar's icon button wraps its button
