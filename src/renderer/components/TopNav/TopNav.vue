@@ -50,8 +50,25 @@
           @click="historyForward"
         />
         <!-- eslint-disable @intlify/vue-i18n/no-raw-text -- Brand name, language independent. -->
+        <a
+          v-if="!hideHeaderLogo && IS_SELF_HOSTED"
+          class="logo"
+          dir="ltr"
+          href="https://nazuaf.com/"
+        >
+          <div
+            class="logoIcon"
+          >
+            N
+          </div>
+          <div
+            class="logoText"
+          >
+            Nazuaf
+          </div>
+        </a>
         <RouterLink
-          v-if="!hideHeaderLogo"
+          v-else-if="!hideHeaderLogo"
           class="logo"
           dir="ltr"
           :title="headerLogoTitle"
@@ -601,6 +618,7 @@ watch(hideSearchBar, hidden => {
   if (hidden && phoneLayout.value) closePhoneSearch()
 })
 /** @type {import('vue').ComputedRef<boolean>} */
+const IS_SELF_HOSTED = !!process.env.IS_SELF_HOSTED
 const hideHeaderLogo = computed(() => store.getters.getHideHeaderLogo)
 const useWatchSideNavOverlay = computed(() => {
   return store.getters.getHideSideBarOnWatchPages && isPlayerRoutePath(route.path)
