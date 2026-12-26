@@ -336,6 +336,42 @@ test('rewards stop at Twitch\'s own limit, and automatic ones appear once per ty
   assert.equal(rewards.rewards.length, 51)
 })
 
+test('refuses rewards whose title or prompt no real reward has, and keeps Twitch-sized ones exact', async () => {
+  const custom = (id, title, prompt) => ({
+    id, title, prompt, cost: 1, isEnabled: true, pricingType: 'POINTS'
+  })
+  // Twitch's own maxima, kept word for word because redeeming sends them back
+  const longestTitle = '🎉'.repeat(45)
+  const longestPrompt = 'p'.repeat(200)
+  const body = {
+    data: {
+      user: {
+        id: '7',
+        self: {},
+        channel: {
+          self: { communityPoints: { balance: 10 } },
+          communityPointsSettings: {
+            isEnabled: true,
+            name: 'Coins',
+            image: null,
+            emoteVariants: [],
+            customRewards: [
+              custom('absurd-title', 'x'.repeat(100_000), ''),
+              custom('absurd-prompt', 'Hydrate', 'x'.repeat(100_000)),
+              custom('longest', longestTitle, longestPrompt)
+            ],
+            automaticRewards: []
+          }
+        }
+      }
+    }
+  }
+  const rewards = await fetchTwitchChannelRewards(async () => Response.json(body), TOKEN, 'examplestreamer')
+  assert.deepEqual(rewards.rewards.map(reward => [reward.id, reward.title, reward.prompt]), [
+    ['longest', longestTitle, longestPrompt]
+  ])
+})
+
 test('unlockable emotes and their modifications stop at a cap a real channel stays under', async () => {
   const variant = index => ({
     isUnlockable: true,

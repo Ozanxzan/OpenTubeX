@@ -16,6 +16,8 @@ const VIDEOS_PER_CHANNEL = 10
 const CLIPS_PER_CHANNEL = 5
 /** Chapters per video, like the podcast chapter cap. A stream would have to change category every few minutes for days to reach it, and every card builds its chapter menu items eagerly. */
 const MAX_VIDEO_CHAPTERS = 500
+/** Chapter title length, like the podcast chapter cap. A category name is far shorter, and every card builds its chapter menu items eagerly, so an absurd title is retained and rendered once per card. */
+const MAX_CHAPTER_TITLE_LENGTH = 200
 /** Muted segments per video. They are the copyrighted-music chunks of a VOD, so even a song every few minutes for days stays far below this; uncapped, one response within the size limit carries hundreds of thousands of them and every feed load sorts them all just to total their length. */
 const MAX_MUTED_SEGMENTS = 5000
 /** Collaborators per stream, like the shared chat cap. Every requested channel's session repeats the whole guest list, so an uncapped list is retained once per channel and every card builds its avatar stack and popover rows from it; a real session has a handful of channels. */
@@ -350,7 +352,9 @@ function chapters(video) {
     // Each chapter ends where the next starts, so markers out of order or past the end are left out
     if ((list.length > 0 && startSeconds <= list[list.length - 1].startSeconds) || (length !== undefined && startSeconds >= length)) continue
     const image = httpsUrl(game?.boxArtURL)
-    list.push({ title: name.trim(), startSeconds, ...(image ? { image } : {}) })
+    // The cut can split an emoji in half; its orphaned half is not a title
+    const title = name.trim().slice(0, MAX_CHAPTER_TITLE_LENGTH).replace(/[\uD800-\uDBFF]$/, '')
+    list.push({ title, startSeconds, ...(image ? { image } : {}) })
   }
   return list.length > 1 ? { chapters: list } : {}
 }

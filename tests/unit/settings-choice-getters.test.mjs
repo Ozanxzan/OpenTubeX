@@ -610,6 +610,83 @@ test('imported pinned lists that are not lists of pins show as the usable pins',
   assert.deepEqual(getters.getSearchExcludedSources({ searchExcludedSources: ['podcasts', 'odysee'] }), ['podcasts', 'odysee'])
 })
 
+test('imported followed channels and feeds that are not lists show as the usable entries', async () => {
+  // The subscriptions pages and the RSS settings read every entry on sight,
+  // and an edit derives the new list from the saved one, so a value that is
+  // not a list of entries broke both where nothing could repair it.
+  const channel = {
+    platform: 'twitch',
+    id: '1234',
+    name: 'Streamer',
+    url: 'https://www.twitch.tv/streamer',
+    avatar: 'https://example.com/a.png',
+    notifications: ['clips', 'live'],
+    future: { pinned: true },
+  }
+  const feed = {
+    url: 'https://example.com/feed',
+    title: 'Example',
+    avatar: 'https://example.com/a.png',
+    notifications: false,
+    future: ['kept'],
+  }
+  // A rich valid entry keeps every field exactly, order of notifications too
+  assert.deepEqual(getters.getFollowedChannels({ followedChannels: [channel] }), [channel])
+  assert.deepEqual(getters.getFollowedRssFeeds({ followedRssFeeds: [feed] }), [feed])
+  for (const value of [null, 'twitch', 123, {}, undefined]) {
+    assert.deepEqual(getters.getFollowedChannels({ followedChannels: value }), [])
+    assert.deepEqual(getters.getFollowedRssFeeds({ followedRssFeeds: value }), [])
+  }
+  assert.deepEqual(getters.getFollowedChannels({
+    followedChannels: [null, 'x', [], { platform: 'twitch' }, { platform: '', id: '1' }, { platform: 'twitch', id: 123 },
+      channel, channel,
+      { platform: 'odysee', id: '@example', name: 42, url: 42, avatar: 42, notifications: 'live' },
+      { platform: 'peertube', id: 'abc', name: '', url: '', notifications: [] },
+      { platform: 'rumble', id: 'xyz', name: 'R', url: 'https://rumble.com/c/xyz', notifications: ['videos', 'bogus', null, 'videos'] }],
+  }), [channel,
+    { platform: 'odysee', id: '@example', name: '@example', url: '' },
+    { platform: 'peertube', id: 'abc', name: '', url: '', notifications: [] },
+    { platform: 'rumble', id: 'xyz', name: 'R', url: 'https://rumble.com/c/xyz', notifications: ['videos'] }])
+  assert.deepEqual(getters.getFollowedRssFeeds({
+    followedRssFeeds: [null, 'x', [], { title: 'No address' }, { url: '' }, { url: 123 }, feed, feed,
+      { url: 'https://example.com/other', title: 42, avatar: 42, notifications: 'yes' },
+      { url: 'https://example.com/untitled', title: '' }],
+  }), [feed,
+    { url: 'https://example.com/other', title: '' },
+    { url: 'https://example.com/untitled', title: '' }])
+
+  // An edit starts from the usable entries, so it repairs the saved value
+  // instead of failing on it, and keeps the rich fields of what it keeps.
+  const saved = new Map([
+    ['followedChannels', [null, channel]],
+    ['followedRssFeeds', 'not-a-list'],
+    ['syncServerSettingUpdatedAt', {}],
+  ])
+  const editable = await loadModule('src/renderer/store/modules/settings.js', {
+    DBSettingHandlers: {
+      findValue: async id => saved.get(id),
+      upsert: async (id, value) => { saved.set(id, value) },
+    },
+    withLock: (_name, run) => run(),
+  })
+  const state = {
+    followedChannels: saved.get('followedChannels'),
+    followedRssFeeds: saved.get('followedRssFeeds'),
+    profileSettingsState: { shared: {} },
+  }
+  const commit = (mutation, value) => {
+    const setting = mutation.slice(3)
+    state[setting.charAt(0).toLowerCase() + setting.slice(1)] = value
+  }
+  const { actions } = editable.default
+  assert.equal(await actions.updateFollowedChannels({ commit, state },
+    followed => followed.map(entry => ({ ...entry, name: `${entry.name}!` }))), true)
+  assert.deepEqual(saved.get('followedChannels'), [{ ...channel, name: 'Streamer!' }])
+  assert.equal(await actions.updateFollowedRssFeeds({ commit, state },
+    followed => [...followed, feed]), true)
+  assert.deepEqual(saved.get('followedRssFeeds'), [feed])
+})
+
 test('imported cookie uses that are not a list show as the default', () => {
   assert.deepEqual(getters.getYtDlpCookieUses({ ytDlpCookieUses: ['playback', 'subtitles'] }), ['playback', 'subtitles'])
   assert.deepEqual(getters.getYtDlpCookieUses({ ytDlpCookieUses: [] }), [])

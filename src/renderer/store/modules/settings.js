@@ -1110,6 +1110,70 @@ function normalizePinnedChannelMetadata(value) {
 }
 
 /**
+ * The followed platform channels a saved value names, each once. The
+ * subscriptions pages and settings read every entry's platform, ID, name and
+ * URL on sight, so an imported or synced value that is not a list of them
+ * shows as the channels that are usable instead of breaking those pages
+ * where nothing could repair it. Fields beyond the known ones stay, as a
+ * newer version may save them.
+ * @param {unknown} value
+ * @returns {object[]}
+ */
+function normalizeFollowedChannels(value) {
+  if (!Array.isArray(value)) return []
+  const seen = new Set()
+  const channels = []
+  for (const entry of value) {
+    if (!isPlainObject(entry) || typeof entry.platform !== 'string' || entry.platform === '' ||
+      typeof entry.id !== 'string' || entry.id === '') continue
+    const key = `${entry.platform}:${entry.id}`
+    if (seen.has(key)) continue
+    const channel = {
+      ...entry,
+      name: typeof entry.name === 'string' ? entry.name : entry.id,
+      url: typeof entry.url === 'string' ? entry.url : '',
+    }
+    if (typeof channel.avatar !== 'string') delete channel.avatar
+    // Missing notifications mean the default; an empty list means none.
+    if (Array.isArray(channel.notifications)) {
+      channel.notifications = [...new Set(
+        channel.notifications.filter(type => ['live', 'videos', 'clips'].includes(type))
+      )]
+    } else {
+      delete channel.notifications
+    }
+    seen.add(key)
+    channels.push(channel)
+  }
+  return channels
+}
+
+/**
+ * The followed RSS feeds a saved value names, each once, the same way. The
+ * title falls back to the address where it shows, so a broken one reads as
+ * empty rather than dropping the feed.
+ * @param {unknown} value
+ * @returns {object[]}
+ */
+function normalizeFollowedRssFeeds(value) {
+  if (!Array.isArray(value)) return []
+  const seen = new Set()
+  const feeds = []
+  for (const entry of value) {
+    if (!isPlainObject(entry) || typeof entry.url !== 'string' || entry.url === '' || seen.has(entry.url)) continue
+    const feed = {
+      ...entry,
+      title: typeof entry.title === 'string' ? entry.title : '',
+    }
+    if (typeof feed.avatar !== 'string') delete feed.avatar
+    if (typeof feed.notifications !== 'boolean') delete feed.notifications
+    seen.add(entry.url)
+    feeds.push(feed)
+  }
+  return feeds
+}
+
+/**
  * A saved number within its slider's range, or the fallback when it names no
  * number. Imported or synced values aren't range-checked, and `NaN` would
  * reach the player (a seek, a volume, a timer) instead of a usable value.
@@ -1355,6 +1419,8 @@ const customGetters = {
   // value that is not a list of usable entries shows as those entries.
   getPinnedChannels: (state) => normalizePinnedChannels(state.pinnedChannels),
   getPinnedChannelMetadata: (state) => normalizePinnedChannelMetadata(state.pinnedChannelMetadata),
+  getFollowedChannels: (state) => normalizeFollowedChannels(state.followedChannels),
+  getFollowedRssFeeds: (state) => normalizeFollowedRssFeeds(state.followedRssFeeds),
   getPinnedPlaylistIds: (state) => normalizeIds(state.pinnedPlaylistIds),
   getPinnedSubscriptionGroupIds: (state) => normalizeIds(state.pinnedSubscriptionGroupIds),
   getUserPlaylistsPinnedIds: (state) => normalizeIds(state.userPlaylistsPinnedIds),
@@ -1950,8 +2016,8 @@ const customActions = {
   updateSubscribedChannelsCustomOrder: ({ commit, state }, value) => updateOrderedSetting(
     commit, state, 'subscribedChannelsCustomOrder', value
   ),
-  updateFollowedRssFeeds: ({ commit, state }, update) => updateSharedSetting(commit, state, 'followedRssFeeds', update),
-  updateFollowedChannels: ({ commit, state }, update) => updateSharedSetting(commit, state, 'followedChannels', update),
+  updateFollowedRssFeeds: ({ commit, state }, update) => updateNormalizedSetting(commit, state, 'followedRssFeeds', normalizeFollowedRssFeeds, update),
+  updateFollowedChannels: ({ commit, state }, update) => updateNormalizedSetting(commit, state, 'followedChannels', normalizeFollowedChannels, update),
   // Takes the new account, or a function that edits the saved one, so that
   // renewed tokens can't bring back a sign-in that another window ended.
   updateOdyseeAccount: ({ commit, state }, update) => updateSharedSetting(commit, state, 'odyseeAccount', update),

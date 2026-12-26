@@ -364,6 +364,14 @@ const AUTOMATIC_REWARD_MUTATIONS = {
 /** Custom rewards per channel, Twitch's own limit, disabled ones included. Every reward renders a button, so more than Twitch allows only bloats the panel. */
 const MAX_CUSTOM_REWARDS = 50
 /**
+ * Reward title and prompt lengths. Twitch caps them at 45 and 200 characters,
+ * so these generous multiples keep emoji-heavy rewards while refusing text no
+ * real reward has: every title and prompt renders in the panel, and both are
+ * sent back when redeeming, so they cannot just be cut for display.
+ */
+const MAX_REWARD_TITLE_LENGTH = 500
+const MAX_REWARD_PROMPT_LENGTH = 2000
+/**
  * Unlockable emotes per channel, and modifications of each. A channel's
  * subscriber emote slots number in the dozens and Twitch offers a handful of
  * modifiers, but the whole list is retained and rebuilt into picker choices
@@ -486,7 +494,9 @@ export async function fetchTwitchChannelRewards(fetcher, accessToken, login, sig
     const reward = customRewards[index]
     const cost = positiveInteger(reward?.cost)
     if (reward?.isEnabled !== true || reward.pricingType !== 'POINTS' || cost === null ||
-      typeof reward.id !== 'string' || typeof reward.title !== 'string') continue
+      typeof reward.id !== 'string' || typeof reward.title !== 'string' ||
+      reward.title.length > MAX_REWARD_TITLE_LENGTH ||
+      (typeof reward.prompt === 'string' && reward.prompt.length > MAX_REWARD_PROMPT_LENGTH)) continue
     const cooldownUntil = Date.parse(reward.cooldownExpiresAt)
     rewards.push({
       type: 'custom',

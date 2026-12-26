@@ -386,6 +386,33 @@ test('keeps at most 500 chapters of a video and stops reading its markers there'
   assert.equal(readPastCap, 0)
 })
 
+test('caps chapter titles at a display length a category name stays under', () => {
+  const channel = { id: '1001', login: 'streamer', name: 'Streamer' }
+  const [video] = parseTwitchVideo(
+    {
+      id: '20',
+      title: 'VOD',
+      lengthSeconds: 3600,
+      moments: {
+        edges: [
+          { node: { description: 'x'.repeat(100_000), positionMilliseconds: 0 } },
+          { node: { description: 'ignored', positionMilliseconds: 60_000, details: { game: { displayName: 'y'.repeat(100_000) } } } },
+          { node: { description: ' Just Chatting ', positionMilliseconds: 120_000 } },
+          // The cut falls inside the emoji, which leaves no orphaned half behind
+          { node: { description: `${'z'.repeat(199)}🎉more`, positionMilliseconds: 180_000 } }
+        ]
+      }
+    },
+    channel
+  )
+  assert.deepEqual(video.chapters.map(chapter => chapter.title), [
+    'x'.repeat(200),
+    'y'.repeat(200),
+    'Just Chatting',
+    'z'.repeat(199)
+  ])
+})
+
 test('totals at most 5000 muted segments of a video and stops reading them there', () => {
   const channel = { id: '1001', login: 'streamer', name: 'Streamer' }
   // Broken segments and ones past the end don't use up the cap
