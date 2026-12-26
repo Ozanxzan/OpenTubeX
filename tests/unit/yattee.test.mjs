@@ -19,6 +19,7 @@ import {
   normalizeYatteeVideo,
   resolveYatteeUrl
 } from '../../src/renderer/helpers/api/yattee.js'
+import { boundEntryTextValue, boundInvidiousEntryText, MAX_POST_TEXT_LENGTH } from '../../src/renderer/helpers/api/invidious-feed-parsers.js'
 import { normalizeServerUrl } from '../../src/apiBackends.js'
 import { boundedMediaUrl, limitMediaList, MAX_CHANNEL_TABS, MAX_LATEST_VIDEOS, MAX_PAGE_ENTRIES, MAX_RELATED_CHANNELS, MAX_THUMBNAILS } from '../../src/mediaLimits.js'
 import { isRecord } from '../../src/sharedUtils.js'
@@ -375,6 +376,9 @@ test('channel tab videos get the channel name from the channel page or the subsc
     MAX_RELATED_CHANNELS,
     MAX_THUMBNAILS,
     isRecord,
+    boundEntryTextValue,
+    boundInvidiousEntryText,
+    MAX_POST_TEXT_LENGTH,
     getCurrentInstanceUrl: () => 'https://yattee.example',
   }
   const { getInvidiousChannelShorts, invidiousGetChannelInfo } = vm.runInNewContext(
@@ -416,6 +420,9 @@ test('Invidious channel counts that are not finite numbers become null', async (
       MAX_RELATED_CHANNELS,
       MAX_THUMBNAILS,
       isRecord,
+      boundEntryTextValue,
+      boundInvidiousEntryText,
+      MAX_POST_TEXT_LENGTH,
       getCurrentInstanceUrl: () => 'https://invidious.example',
     }
   )

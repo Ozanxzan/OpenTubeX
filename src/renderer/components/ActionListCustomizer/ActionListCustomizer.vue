@@ -1,5 +1,8 @@
 <template>
-  <div class="actionListControls">
+  <div
+    ref="controlsRef"
+    class="actionListControls"
+  >
     <div
       v-if="!reorderOnly"
       ref="itemPickerAnchorRef"
@@ -61,6 +64,7 @@
       </div>
     </div>
     <FtButton
+      class="resetItemsButton"
       :label="t('KeyboardShortcutPrompt.Reset to Defaults')"
       :icon="['fas', 'arrow-rotate-left']"
       :disabled="isDefaultItems"
@@ -71,6 +75,7 @@
 
   <ul
     v-if="selectedItems.length > 0"
+    ref="selectedListRef"
     class="selectedActions"
   >
     <li
@@ -124,7 +129,7 @@
         />
         <FtIconButton
           v-if="!reorderOnly"
-          class="itemAction"
+          class="itemAction removeAction"
           :title="`${t('Search Bar.Remove')} ${item.label}`"
           :disabled="item.required"
           :icon="['fas', 'xmark']"
@@ -167,6 +172,7 @@ import { useOrderedItemReorder } from '../../composables/useOrderedItemReorder'
 import { useScrollClamp } from '../../composables/useScrollClamp'
 import { useSettingsOverlay } from '../../composables/useSettingsOverlay'
 import { moveItemByVisibleOffset } from '../../../orderedItems'
+import { focusFirstAvailable, focusWasLost, removalFocusIndex } from './actionListFocus'
 
 const props = defineProps({
   /** Every item that can be selected: `{ id, labelKey, icon, required? }`. Required items cannot be removed. */
@@ -221,6 +227,8 @@ const { locale, t } = useI18n()
 const itemPickerOpen = ref(false)
 const reorderStatus = ref('')
 const itemPickerId = `action-picker-${useId().replaceAll(':', '')}`
+const controlsRef = useTemplateRef('controlsRef')
+const selectedListRef = useTemplateRef('selectedListRef')
 const itemPickerAnchorRef = useTemplateRef('itemPickerAnchorRef')
 const itemPickerListRef = useTemplateRef('itemPickerListRef')
 const itemPickerContentRef = useTemplateRef('itemPickerContentRef')
@@ -259,11 +267,26 @@ async function toggleItemPicker() {
   itemPickerListRef.value?.querySelector('.itemPickerOption')?.focus()
 }
 
+function addButton() {
+  return itemPickerAnchorRef.value?.querySelector('button')
+}
+
+function resetButton() {
+  return controlsRef.value?.querySelector('.resetItemsButton')
+}
+
+function rowActionButtons() {
+  return Array.from(selectedListRef.value?.querySelectorAll('.selectedAction .itemAction button') ?? [])
+}
+
 function closeItemPicker(restoreFocus = false) {
   itemPickerOpen.value = false
   if (restoreFocus) {
     nextTick(() => {
-      if (settingsOverlayActive.value) itemPickerAnchorRef.value?.querySelector('button')?.focus()
+      if (!settingsOverlayActive.value || !focusWasLost(document.activeElement, document.body)) return
+      // Adding the last available item disables the add button, so the
+      // focus falls through to Reset or a row instead of the body.
+      focusFirstAvailable([addButton(), resetButton(), ...rowActionButtons()])
     })
   }
 }
@@ -305,8 +328,24 @@ async function addItem(itemId) {
   }
 }
 
-function removeItem(itemId) {
-  return props.updateItems(items.value.filter(id => id !== itemId))
+async function removeItem(itemId) {
+  const index = selectedItems.value.findIndex(item => item.id === itemId)
+  const hadFocus = selectedListRef.value?.children[index]?.contains(document.activeElement) ?? false
+  await props.updateItems(items.value.filter(id => id !== itemId))
+  if (!hadFocus || !settingsOverlayActive.value) return
+  await nextTick()
+  // The user may have moved the focus on while the save was in flight;
+  // only take it back when it was lost with the removed row.
+  if (!focusWasLost(document.activeElement, document.body)) return
+  // The focused row is gone; its neighbor, or the controls above the
+  // list when it was the only row, takes the focus instead of the body.
+  const rows = Array.from(selectedListRef.value?.children ?? [])
+  const neighbor = rows[removalFocusIndex(index, rows.length)]
+  const neighborActions = Array.from(neighbor?.querySelectorAll('.itemAction button') ?? [])
+  // The neighbor's remove button first, unless that row is required and
+  // its remove button is disabled; then its other actions take over.
+  neighborActions.sort((a, b) => Number(b.closest('.removeAction') != null) - Number(a.closest('.removeAction') != null))
+  focusFirstAvailable([...neighborActions, addButton(), resetButton()])
 }
 
 function announceItemMoved(itemId, position) {
@@ -348,8 +387,21 @@ const {
   announceMoved: announceItemMoved,
 })
 
-function resetItems() {
-  return props.updateItems([...props.defaultItems])
+async function resetItems() {
+  const hadFocus = document.activeElement === resetButton()
+  await props.updateItems([...props.defaultItems])
+  if (!hadFocus || !settingsOverlayActive.value) return
+  await nextTick()
+  // Reset disables itself once the defaults are back; a focused button
+  // that disables drops the focus to the body, so move it on first. When
+  // the user already moved the focus on while the save was in flight,
+  // leave it where they put it.
+  const activeElement = document.activeElement
+  if (!focusWasLost(activeElement, document.body) && activeElement !== resetButton()) return
+  if (activeElement === resetButton() && !resetButton().disabled) return
+  // Reset first: it is skipped while disabled, and takes the focus back
+  // when a failed save re-enabled it.
+  focusFirstAvailable([resetButton(), addButton(), ...rowActionButtons()])
 }
 </script>
 
