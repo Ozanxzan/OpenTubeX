@@ -252,7 +252,9 @@ export function useAbRepeat({
    * @param {KeyboardEvent} event
    */
   function handleAbRepeatMarkerKeydown(point, event) {
-    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') {
+    // Ctrl/Alt/Meta arrows keep their shortcuts; Shift alone is the larger step.
+    if ((event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') ||
+      event.ctrlKey || event.altKey || event.metaKey) {
       return
     }
 

@@ -362,3 +362,59 @@ test('reads attributes whole, so a title holding attribute text changes nothing'
   assert.equal(results[0].item.thumbnail, `${CDN}/real.jpg`)
   assert.equal(results[0].item.isLive, undefined)
 })
+
+test('reads at most a page of results, however many a page lists', async () => {
+  const videos = Array.from({ length: 5000 }, (_, index) =>
+    `<article class="video-item"><a href="/v${index}x-example.html"></a></article>`).join('')
+  const { fetcher } = htmlFetch({
+    'https://rumble.com/search/video?q=example': `${videos}<a href="/search/video?page=2&q=example">2</a>`
+  })
+  const page = await rumble.search(fetcher, 'example', 'videos', null)
+  assert.equal(page.results.length, 100)
+  assert.equal(page.results[0].item.id, 'v0x')
+  assert.equal(page.results[99].item.id, 'v99x')
+  // Capping the results does not lose the next page
+  assert.equal(page.continuation, '2')
+
+  // Repeats and removed videos stop being read too, so a page of them
+  // cannot keep the parser busy before the first real result
+  const repeats = '<article class="video-item"><a href="/v0x-example.html"></a></article>'.repeat(5000) + videos
+  const repeated = htmlFetch({ 'https://rumble.com/search/video?q=example': repeats })
+  assert.equal((await rumble.search(repeated.fetcher, 'example', 'videos', null)).results.length, 1)
+
+  const channel = { platform: 'rumble', id: 'c/ExampleChannel', name: 'Example Channel', url: 'https://rumble.com/c/ExampleChannel' }
+  const listed = Array.from({ length: 5000 }, (_, index) =>
+    listedVideo({ url: `https://rumble.com/v${index}x-example.html` }))
+  const gridPage = htmlFetch({
+    'https://rumble.com/c/ExampleChannel': `${grid(listed)}<a href="/c/ExampleChannel?page=2">2</a>`
+  })
+  const channelPage = await rumble.getChannelPage(gridPage.fetcher, channel, 'videos', null)
+  assert.equal(channelPage.results.length, 100)
+  assert.equal(channelPage.results[99].item.id, 'v99x')
+  assert.equal(channelPage.continuation, '2')
+
+  // Channel avatars are still found behind style rules for other channels
+  const junkRules = Array.from({ length: 5000 }, (_, index) =>
+    `.user-image--img--id-junk${index} { background-image: url(${CDN}/junk.jpg) }`).join('')
+  const channels = Array.from({ length: 5000 }, (_, index) =>
+    `<article><a href="/c/Channel${index}"><i class="user-image--img--id-${index}"></i></a><h3>Channel ${index}</h3></article>`).join('')
+  const channelSearch = htmlFetch({
+    'https://rumble.com/search/channel?q=example':
+      `<style>${junkRules}.user-image--img--id-99 { background-image: url(${CDN}/last.jpg) }</style>${channels}`
+  })
+  const found = await rumble.search(channelSearch.fetcher, 'example', 'channels', null)
+  assert.equal(found.results.length, 100)
+  assert.equal(found.results[99].channel.id, 'c/Channel99')
+  assert.equal(found.results[99].channel.avatar, `${CDN}/last.jpg`)
+
+  // A later avatar rule for the same channel wins, even when the first
+  // rule points at a site the app shouldn't contact
+  const overridden = htmlFetch({
+    'https://rumble.com/search/channel?q=example':
+      '<style>.user-image--img--id-0 { background-image: url(https://social.example.test/picture.jpg) }' +
+      `.user-image--img--id-0 { background-image: url(${CDN}/real.jpg) }</style>` +
+      '<article><a href="/c/ExampleChannel"><i class="user-image--img--id-0"></i></a><h3>Example</h3></article>'
+  })
+  const [only] = (await rumble.search(overridden.fetcher, 'example', 'channels', null)).results
+  assert.equal(only.channel.avatar, `${CDN}/real.jpg`)
+})

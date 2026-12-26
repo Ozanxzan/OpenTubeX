@@ -24,6 +24,15 @@ import { getPlatformMetadata } from './routes.js'
 const PLATFORM = 'rumble'
 const ORIGIN = 'https://rumble.com'
 const MAX_PAGE = 10_000
+/**
+ * Results read from one page. A Rumble page lists a few dozen, and the other
+ * platforms ask for 20 to 30, so this only stops a page that lists far more
+ * than Rumble sends from mounting that many cards at once. Reading also
+ * stops after the entries below, so repeats and removed videos cannot keep
+ * the parser busy without giving new results either.
+ */
+const MAX_RESULTS_PER_PAGE = 100
+const MAX_ENTRIES_PER_PAGE = 1000
 const RUMBLE_HOSTS = ['rumble.com', 'www.rumble.com']
 /** Rumble's own image hosts. Some avatars link to other sites, such as Facebook, which the app shouldn't contact. */
 const IMAGE_HOST_PATTERN = /(?:^|\.)rumble\.(?:com|cloud)$/
@@ -335,9 +344,13 @@ function parseChannelVideos(html, channel) {
   const now = Date.now()
   /** @type {Map<string, PlatformItem>} */
   const items = new Map()
-  const grids = [...html.matchAll(/<rum-videos-grid\b[^>]*>\s*<script\b[^>]*>([\s\S]*?)<\/script\s*>/gi)]
+  const grids = html.matchAll(/<rum-videos-grid\b[^>]*>\s*<script\b[^>]*>([\s\S]*?)<\/script\s*>/gi)
   let readGrids = 0
+  let entries = 0
+  let sawGrid = false
   for (const [, json] of grids) {
+    sawGrid = true
+    if (items.size >= MAX_RESULTS_PER_PAGE || entries >= MAX_ENTRIES_PER_PAGE) break
     let videos
     try {
       videos = JSON.parse(json)?.items
@@ -347,13 +360,15 @@ function parseChannelVideos(html, channel) {
     if (!Array.isArray(videos)) continue
     readGrids++
     for (const video of videos) {
+      if (items.size >= MAX_RESULTS_PER_PAGE || entries >= MAX_ENTRIES_PER_PAGE) break
+      entries++
       const item = parseListedVideo(video, channel, now)
       if (item && !items.has(item.id)) items.set(item.id, item)
     }
   }
   // Empty channels have only Rumble's notice in their listing
   const listing = html.match(/<section\b[^>]*\bclass="[^"]*\bchannel-listing__container\b[^"]*"[^>]*>([\s\S]*?)<\/section\s*>/i)?.[1]
-  const isEmptyChannel = grids.length === 0 && listing !== undefined && !listing.includes('<') && EMPTY_CHANNEL_NOTICES.has(text(listing))
+  const isEmptyChannel = !sawGrid && listing !== undefined && !listing.includes('<') && EMPTY_CHANNEL_NOTICES.has(text(listing))
   if (readGrids === 0 && !isEmptyChannel) throw new Error('The Rumble channel page has no videos it can read')
   return [...items.values()]
 }
@@ -401,8 +416,11 @@ function parseVideoResults(html) {
   /** @type {PlatformResult[]} */
   const results = []
   const seen = new Set()
+  let entries = 0
   for (const [, tag, block] of html.matchAll(/(<article\b[^>]*>)([\s\S]*?)<\/article\s*>/gi)) {
     if (!hasClass(tag, 'video-item')) continue
+    if (results.length >= MAX_RESULTS_PER_PAGE || entries >= MAX_ENTRIES_PER_PAGE) break
+    entries++
     const item = parseVideoResult(block)
     if (item && !seen.has(item.id)) {
       seen.add(item.id)
@@ -419,16 +437,13 @@ function parseVideoResults(html) {
  * @returns {PlatformResult[]}
  */
 function parseChannelResults(html) {
-  /** @type {Map<string, string>} */
-  const avatars = new Map()
-  for (const [, key, url] of html.matchAll(/\.user-image--img--id-([\w-]+)\s*\{\s*background-image:\s*url\(\s*["']?([^"')\s]+)["']?\s*\)/g)) {
-    avatars.set(key, imageUrl(url))
-  }
-
-  /** @type {PlatformResult[]} */
-  const results = []
+  /** @type {{ channel: PlatformChannel, avatarKey: string | undefined }[]} */
+  const found = []
   const seen = new Set()
+  let entries = 0
   for (const [block] of html.matchAll(/<article\b[^>]*>[\s\S]*?<\/article\s*>/gi)) {
+    if (found.length >= MAX_RESULTS_PER_PAGE || entries >= MAX_ENTRIES_PER_PAGE) break
+    entries++
     const id = [...block.matchAll(/<a\b[^>]*>/gi)]
       .map(([tag]) => channelIdFromLink(attribute(tag, 'href')))
       .find(Boolean)
@@ -436,24 +451,35 @@ function parseChannelResults(html) {
     seen.add(id)
     const heading = /<h3\b[^>]*>([\s\S]*?)<\/h3\s*>/i.exec(block)
     const paragraph = /<p\b[^>]*>([\s\S]*?)<\/p\s*>/i.exec(block)
-    const avatarKey = /\buser-image--img--id-([\w-]+)/.exec(block)?.[1]
-    const avatar = avatarKey ? avatars.get(avatarKey) : undefined
     const description = paragraph ? text(paragraph[1]) : ''
     const followerCount = parseCount(/(\d[\d,.]*\s*[kmb]?)\s*followers?\b/i.exec(text(block))?.[1])
-    results.push({
-      kind: 'channel',
+    found.push({
+      avatarKey: /\buser-image--img--id-([\w-]+)/.exec(block)?.[1],
       channel: {
         platform: PLATFORM,
         id,
         name: (heading && text(heading[1])) || id.split('/')[1],
         url: `${ORIGIN}/${id}`,
-        ...(avatar ? { avatar } : {}),
         ...(description ? { description } : {}),
         ...(followerCount === undefined ? {} : { followerCount })
       }
     })
   }
-  return results
+
+  // Only the avatars of the channels above are kept, however many style
+  // rules the page carries. Every rule is still read, so a later rule for
+  // the same channel wins, as it does in the page's own styles
+  const wanted = new Set(found.flatMap(({ avatarKey }) => avatarKey ? [avatarKey] : []))
+  /** @type {Map<string, string>} */
+  const avatars = new Map()
+  for (const [, key, url] of html.matchAll(/\.user-image--img--id-([\w-]+)\s*\{\s*background-image:\s*url\(\s*["']?([^"')\s]+)["']?\s*\)/g)) {
+    if (wanted.has(key)) avatars.set(key, imageUrl(url))
+  }
+
+  return found.map(({ channel, avatarKey }) => {
+    const avatar = avatarKey ? avatars.get(avatarKey) : undefined
+    return /** @type {PlatformResult} */ ({ kind: 'channel', channel: { ...channel, ...(avatar ? { avatar } : {}) } })
+  })
 }
 
 /**

@@ -681,7 +681,8 @@ export function useFullscreenDocks({
   onUnmounted(stopFullscreenDockWidthResize)
 
   function handleFullscreenDockWidthKeydown(event) {
-    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') {
+    if ((event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') ||
+      event.ctrlKey || event.altKey || event.metaKey) {
       return
     }
 
@@ -702,7 +703,8 @@ export function useFullscreenDocks({
   }
 
   function handleFullscreenDockResizeKeydown(event, dock) {
-    if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') {
+    if ((event.key !== 'ArrowUp' && event.key !== 'ArrowDown') ||
+      event.ctrlKey || event.altKey || event.metaKey) {
       return
     }
 

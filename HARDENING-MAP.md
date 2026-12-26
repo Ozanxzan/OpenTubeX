@@ -704,3 +704,12 @@ sleep timer sisa ter-cap durasi dan storage gagal tidak mematikan.
 Peninjau: pembacaan badge benar-benar berhenti di cap.
 Lint, typecheck, dan test wilayah 45 lulus. Sisa rewards/collaborators/
 chapters/Rumble render, A-B repeat modifier.
+
+### 2026-12-26 ronde 36, commit ronde ini
+
+Pekerja 1: hasil Rumble cap 100 hasil/1000 entri per halaman,
+avatar hanya channel yang dipertahankan.
+Pekerja 2: guard Ctrl/Alt/Meta Arrow A-B repeat dan dock fullscreen.
+Peninjau: aturan avatar Rumble terakhir menang seperti cascade CSS.
+Lint, typecheck, dan test wilayah 12 lulus. Sisa chapters/collaborators/
+rewards Twitch raksasa, menuFocus modifier.
