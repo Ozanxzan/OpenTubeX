@@ -5,6 +5,7 @@ import vm from 'node:vm'
 
 import { convertFreeTubeWatchHistory } from '../../src/renderer/helpers/import/freetube.js'
 import { detectImportFormat } from '../../src/renderer/helpers/import/formats.js'
+import { MAX_IMPORT_FILE_SIZE, readImportFileText } from '../../src/renderer/helpers/import/records.js'
 import { parseLineDelimitedJson } from '../../src/renderer/helpers/line-delimited-json.js'
 import { getSearchHistoryEntryKeyFromEntry, normalizeSearchHistoryEntry } from '../../src/search-history.js'
 
@@ -108,6 +109,7 @@ function loadPipeline(savedSearches = []) {
   const writes = []
   const context = vm.createContext({
     detectImportFormat,
+    readImportFileText,
     parseLineDelimitedJson,
     getSearchHistoryEntryKeyFromEntry,
     normalizeSearchHistoryEntry,
@@ -150,4 +152,18 @@ test('LibreTube searches, which have no times, keep the times of searches saved 
   const { context, file, writes } = loadPipeline([{ _id: 'saved', query: 'saved', lastUpdatedAt: 1 }])
   await context.importDetectedFormat('searchHistory', file('libretube.json', { format: 'Piped', searchHistory: [{ query: 'saved' }, { query: 'new' }] }))
   assert.deepEqual(writes.map(({ action, payload }) => [action, payload.map(entry => entry.query)]), [['importSearchHistory', ['new']]])
+})
+
+test('a loose import file larger than a backup entry is rejected before it is read', async () => {
+  let reads = 0
+  const file = size => ({ name: 'history.json', size, text: async () => { reads++; return '[]' } })
+  await assert.rejects(readImportFileText(file(MAX_IMPORT_FILE_SIZE + 1)), /too large/)
+  assert.equal(reads, 0)
+  assert.equal(await readImportFileText(file(MAX_IMPORT_FILE_SIZE)), '[]')
+
+  // The picked-file pipeline reports it instead of importing anything
+  const { context, writes } = loadPipeline()
+  await assert.rejects(context.importDetectedFormat('history', file(MAX_IMPORT_FILE_SIZE + 1)), /too large/)
+  assert.deepEqual(writes, [])
+  assert.equal(reads, 1)
 })

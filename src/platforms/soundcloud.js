@@ -29,7 +29,7 @@ const ID_PATTERN = /^\d{1,20}$/
 const PERMALINK_PATTERN = /^[\w-]{1,100}$/
 const PLAYLIST_PATH_PATTERN = /^[\w-]{1,100}\/sets\/[\w-]{1,255}$/
 const OFFSET_PATTERN = /^\d{1,6}$/
-const SCRIPT_PATTERN = /<script[^>]+src="(https:\/\/a-v2\.sndcdn\.com\/assets\/[\w.-]+\.js)"/g
+const SCRIPT_SRC = 'src="https://a-v2.sndcdn.com/assets/'
 const CLIENT_ID_PATTERN = /client_id\s*:\s*"([0-9a-zA-Z]{32})"/
 const HOSTS = ['soundcloud.com', 'www.soundcloud.com', 'm.soundcloud.com']
 /** First path segments of SoundCloud pages that aren't users */
@@ -248,6 +248,54 @@ function get(fetcher, url, signal) {
 }
 
 /**
+ * The app script addresses of the home page, as matching
+ * `<script[^>]+src="(https://a-v2\.sndcdn\.com/assets/[\w.-]+\.js)"`
+ * globally did. The greedy `[^>]+` claims the last such `src` before the
+ * next `>`, or the end of the page, and a `<script` with none before that
+ * `>` means no later one before it has one either, so the search resumes
+ * after it. Scanning each run by index instead keeps a page of repeated
+ * `<script ` without any `>` from rescanning the rest of the page for
+ * every one of them, which was quadratic. Exported for tests.
+ * @param {string} html
+ * @returns {Generator<string>}
+ */
+export function * scriptUrls(html) {
+  let pos = 0
+  for (;;) {
+    const start = html.indexOf('<script', pos)
+    if (start === -1) return
+    const close = html.indexOf('>', start + 7)
+    const run = html.slice(start, close === -1 ? html.length : close)
+    // The `[^>]+` needs a character before the `src`, so it starts at 8
+    /** @type {{ url: string, end: number } | null} */
+    let found = null
+    for (let src = run.indexOf(SCRIPT_SRC, 8); src !== -1; src = run.indexOf(SCRIPT_SRC, src + 1)) {
+      const nameStart = src + SCRIPT_SRC.length
+      let end = nameStart
+      while (end < run.length) {
+        const code = run.charCodeAt(end)
+        const name = (code >= 48 && code <= 57) || (code >= 65 && code <= 90) ||
+          (code >= 97 && code <= 122) || code === 95 || code === 46 || code === 45
+        if (!name) break
+        end++
+      }
+      // `[\w.-]+\.js"`: the name run ends at the quote, at least one
+      // character of it before the `.js`
+      if (end - nameStart >= 4 && run[end] === '"' && run.startsWith('.js', end - 3)) {
+        found = { url: run.slice(src + 5, end), end: end + 1 }
+      }
+    }
+    if (!found) {
+      if (close === -1) return
+      pos = close + 1
+      continue
+    }
+    yield found.url
+    pos = start + found.end
+  }
+}
+
+/**
  * Finds the client ID in the scripts of SoundCloud's web app, like yt-dlp.
  * The later scripts hold it, so they are searched first.
  * @param {PlatformFetch} fetcher
@@ -263,8 +311,7 @@ async function scrapeClientId(fetcher) {
   /** @type {string[]} */
   const scripts = []
   const seen = new Set()
-  for (const match of (await readLimitedText(response, MAX_PLATFORM_RESPONSE_BYTES)).matchAll(SCRIPT_PATTERN)) {
-    const script = match[1]
+  for (const script of scriptUrls(await readLimitedText(response, MAX_PLATFORM_RESPONSE_BYTES))) {
     if (seen.has(script)) scripts.splice(scripts.indexOf(script), 1)
     else if (scripts.length === 20) seen.delete(/** @type {string} */ (scripts.shift()))
     seen.add(script)

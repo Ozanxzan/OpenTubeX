@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import soundcloud, { resetSoundCloudClientId } from '../../src/platforms/soundcloud.js'
+import soundcloud, { resetSoundCloudClientId, scriptUrls } from '../../src/platforms/soundcloud.js'
 
 const API = 'https://api-v2.soundcloud.com'
 const CLIENT_A = 'A'.repeat(32)
@@ -144,6 +144,34 @@ test('searches only the last 20 distinct app scripts for the client ID, newest m
     ...Array.from({ length: 19 }, (_, index) => `https://a-v2.sndcdn.com/assets/${29 - index}-app.js`)
   ])
   assert.equal(new URL(requests.at(-1)).searchParams.get('client_id'), CLIENT_A)
+})
+
+test('reads app scripts as the greedy pattern did, without rescanning unclosed ones', async () => {
+  const urls = html => [...scriptUrls(html)]
+  const src = name => `src="https://a-v2.sndcdn.com/assets/${name}"`
+  const url = name => `https://a-v2.sndcdn.com/assets/${name}`
+  // The last app src before the next `>` is the one claimed, whole
+  assert.deepEqual(urls(`<script ${src('a.js')} ${src('b.js.js')}>`), [url('b.js.js')])
+  assert.deepEqual(urls(`<script ${src('a.js')} <script> <script ${src('b.js')}>`),
+    [url('a.js'), url('b.js')])
+  // A `>` before the src, no character before it, single quotes, an
+  // uppercase tag and names that don't end in `.js` claim nothing
+  assert.deepEqual(urls(`<script x> ${src('a.js')}`), [])
+  assert.deepEqual(urls(`<script${src('a.js')}>`), [])
+  assert.deepEqual(urls(`<scriptx ${src('a.js')}>`), [url('a.js')])
+  assert.deepEqual(urls('<script src=\'https://a-v2.sndcdn.com/assets/a.js\'>'), [])
+  assert.deepEqual(urls(`<SCRIPT ${src('a.js')}>`), [])
+  assert.deepEqual(urls(`<script ${src('.js')}>`), [])
+  assert.deepEqual(urls(`<script ${src('..js')}>`), [url('..js')])
+  assert.deepEqual(urls(`<script ${src('a.jsx')}>`), [])
+  // A page of unclosed script starts still gives up the script after them
+  const home = `${'<script '.repeat(60_000)}><script ${src('app.js')}></script>`
+  const fetcher = async requestUrl => {
+    if (requestUrl === 'https://soundcloud.com/') return new Response(home)
+    if (requestUrl === url('app.js')) return new Response(`e={client_id:"${CLIENT_A}"}`)
+    return Response.json(USER)
+  }
+  assert.equal((await soundcloud.getChannel(fetcher, '183'))?.id, '183')
 })
 
 test('gets a new client ID once when SoundCloud rejects the cached one', async () => {

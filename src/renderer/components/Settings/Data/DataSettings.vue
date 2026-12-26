@@ -275,7 +275,7 @@ import {
   getLibreTubeSubscriptions,
 } from '../../../helpers/import/libretube'
 import { detectImportFormat } from '../../../helpers/import/formats'
-import { importResult } from '../../../helpers/import/records'
+import { importResult, readImportFileText } from '../../../helpers/import/records'
 import { parseTakeoutSearchHistory, parseTakeoutSubscriptions, parseTakeoutWatchHistory } from '../../../helpers/import/takeout'
 import { parseLineDelimitedJson } from '../../../helpers/line-delimited-json'
 import { buildOpml, getOpmlYouTubeChannelId, parseOpmlFeeds } from '../../../helpers/opml'
@@ -926,7 +926,7 @@ async function readImportFile(file, invalidMessage) {
     showToast({ message: invalidMessage, icon: ['fas', 'circle-exclamation'] })
     return null
   }
-  const content = await file.text()
+  const content = await readImportFileText(file)
   if (filename.endsWith('.db')) {
     // An empty export, or one whose rows are all malformed, has nothing to import, which `runImport` reports
     return { data: parseImportedLineDelimitedJson(content) ?? [] }
@@ -1054,7 +1054,7 @@ async function importSubscriptions() {
       showToast({ message: t('Settings.Data Settings.Invalid subscriptions file'), icon: ['fas', 'circle-exclamation'] })
       return
     }
-    const content = await file.text()
+    const content = await readImportFileText(file)
     if (filename.endsWith('.csv')) {
       await importYouTubeSubscriptions(filename, content)
     } else if (filename.endsWith('.db')) {
@@ -1820,7 +1820,7 @@ async function importPlaylists() {
         if (playlists !== null) await runImport('playlists', importResult(playlists), undefined, scope)
         continue
       }
-      const content = await file.text()
+      const content = await readImportFileText(file)
       const exportData = parseJsonObject(content)
       const format = exportData === null ? null : detectImportFormat('playlists', file.name, exportData)
       if (format !== null) {

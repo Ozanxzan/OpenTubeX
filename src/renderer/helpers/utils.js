@@ -16,6 +16,7 @@ import { files } from '../platform/files'
 import { getAndroidSystemLocale } from './androidUi'
 import { isUsableStoryboardIntervalMs, isUsableStoryboardSpec, MAX_STORYBOARD_CUES, MAX_STORYBOARD_SPECS } from '../../main/ytDlpStoryboard'
 import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText } from '../../platforms/request.js'
+import { readImportFileText } from './import/records'
 export { calculatePublishedDate, extractNumberFromString, escapeHTML, CHANNEL_HANDLE_REGEX, getChannelHandleFromUrl }
 export { formatDurationAsTimestamp } from './durationFormat'
 
@@ -670,7 +671,7 @@ export function openInternalPath({ path, query = undefined, doCreateNewWindow = 
  */
 export async function readFileWithPicker(fileTypeDescription, acceptedTypes, rememberDirectoryId, startInDirectory) {
   const file = await files.pickFile({ description: fileTypeDescription, acceptedTypes, rememberDirectoryId, startIn: startInDirectory })
-  return file === null ? null : { content: await file.text(), filename: file.name }
+  return file === null ? null : { content: await readImportFileText(file), filename: file.name }
 }
 
 /**

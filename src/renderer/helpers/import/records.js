@@ -5,6 +5,21 @@
 
 import { isVideoId } from '../../../sharedUtils.js'
 
+// The same limit a backup entry may hold. A loose import file is read whole
+// into memory, so without it a crafted file of any size is read and parsed.
+export const MAX_IMPORT_FILE_SIZE = 256 * 1024 * 1024
+
+/**
+ * The text of a picked import file, rejected before it is read when it is
+ * larger than a backup entry may be.
+ * @param {File} file
+ * @returns {Promise<string>}
+ */
+export async function readImportFileText(file) {
+  if (file.size > MAX_IMPORT_FILE_SIZE) throw new Error('Import file is too large')
+  return file.text()
+}
+
 /**
  * @template [T=Record<string, any>]
  * @typedef {{ records: T[], skipped: number, unknownKeys: string[] }} ImportResult

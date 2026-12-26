@@ -601,9 +601,16 @@ export async function forEachTakeoutImportEntry(file, selected, entries, onEntry
  */
 export async function forEachTakeoutPlaylistFile(files, onPlaylist, onError) {
   const entries = []
+  // Every picked file is held until all are parsed, so their sizes add up
+  // against the same limit one backup entry may hold. A file that is not
+  // read holds nothing, so it does not count against the rest.
+  let totalSize = 0
   for (const file of files) {
     try {
-      entries.push({ path: file.name, content: await file.text() })
+      if (totalSize + file.size > MAX_ENTRY_SIZE) throw new Error('Import files are too large')
+      const content = await file.text()
+      totalSize += file.size
+      entries.push({ path: file.name, content })
     } catch (error) {
       onError(error, file.name)
     }

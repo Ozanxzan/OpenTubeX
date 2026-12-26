@@ -635,6 +635,25 @@ test('numbers picked playlists that share a title and reports unusable files', a
   assert.deepEqual(errors, ['playlists.csv'])
 })
 
+test('picked playlist files that add up past the entry limit are not all read', async () => {
+  const videos = 'Video ID,Playlist video creation timestamp\nabcdefghijk,2025-01-01T00:00:00Z\n'
+  const playlists = []
+  const errors = []
+  let reads = 0
+  const file = name => ({ name, size: 200 * 1024 * 1024, text: async () => { reads++; return videos } })
+  const unreadable = { name: 'Bad-videos.csv', size: 200 * 1024 * 1024, text: async () => { throw new Error('unreadable') } }
+  const small = { name: 'Three-videos.csv', size: videos.length, text: async () => { reads++; return videos } }
+  await forEachTakeoutPlaylistFile(
+    [unreadable, file('One-videos.csv'), file('Two-videos.csv'), small],
+    async playlist => playlists.push(playlist.playlistName),
+    (_error, filename) => errors.push(filename)
+  )
+  // Files that are not read do not count against the ones after them
+  assert.deepEqual(playlists, ['One', 'Three'])
+  assert.deepEqual(errors, ['Bad-videos.csv', 'Two-videos.csv'])
+  assert.equal(reads, 2)
+})
+
 test('uses picked playlist metadata when unpicked titles share a file name', async () => {
   const playlists = []
   await forEachTakeoutPlaylistFile([
