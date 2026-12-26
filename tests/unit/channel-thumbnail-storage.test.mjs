@@ -27,3 +27,27 @@ test('loads valid legacy avatar caches and ignores malformed data', () => {
   })
   assert.deepEqual(loadLegacyVideoAvatarCache(), {})
 })
+
+test('keeps only the newest valid legacy thumbnails, up to the cache limit', () => {
+  const saved = {}
+  for (let index = 0; index < 205; index++) {
+    saved[`UC${index}`] = `https://example.com/${index}.jpg`
+  }
+  saved.broken = { url: 'https://example.com/broken.jpg' }
+  saved.empty = ''
+  // JSON.parse makes this an own key; it must not become the cache prototype.
+  const channelCache = `${JSON.stringify(saved).slice(0, -1)},"__proto__":"https://example.com/proto.jpg"}`
+
+  useLocalStorage({
+    channelThumbnailCache: channelCache,
+    videoAvatarCache: JSON.stringify(['https://example.com/video.jpg'])
+  })
+
+  const loaded = loadLegacyChannelThumbnailCache()
+  assert.equal(Object.keys(loaded).length, 200)
+  assert.equal(loaded.UC4, undefined)
+  assert.equal(loaded.UC5, 'https://example.com/5.jpg')
+  assert.equal(loaded.UC204, 'https://example.com/204.jpg')
+  assert.equal(Object.hasOwn(loaded, '__proto__'), false)
+  assert.deepEqual(loadLegacyVideoAvatarCache(), {})
+})

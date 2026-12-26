@@ -84,7 +84,15 @@ const getterName = key => `get${key[0].toUpperCase()}${key.slice(1)}`
 export function getSavedChannelPreference(store, channelKey, type) {
   if (!store.getters.getEnableChannelSettings || !channelKey) return undefined
   const { valuesKey } = CHANNEL_PREFERENCE_TYPES.find(preference => preference.type === type)
-  return parseChannelPreferences(store.getters[getterName(valuesKey)], valuesKey)[channelKey]
+  const value = parseChannelPreferences(store.getters[getterName(valuesKey)], valuesKey)[channelKey]
+  if (type !== 'playbackSpeed') return value
+  // An imported or synced rate can sit outside the slider's range (0.1 to the
+  // maximum rate); a rate that isn't positive is no saved rate at all. Every
+  // reader (Watch, the player, external media) gets the same usable rate.
+  const rate = typeof value === 'string' ? Number.parseFloat(value) : value
+  return typeof rate === 'number' && Number.isFinite(rate) && rate > 0
+    ? Math.min(Math.max(rate, 0.1), store.getters.getMaxVideoPlaybackRate ?? 3)
+    : undefined
 }
 
 /**

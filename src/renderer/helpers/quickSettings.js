@@ -44,6 +44,10 @@ export const BASIC_QUICK_SETTING_DEFINITIONS = Object.freeze([
     ],
     optionIcons: MEDIA_FORMAT_ICONS,
     icon: ['fas', 'file-video'],
+    // Matches the settings getter: a format no picker offers shows as the default
+    effectiveValue: settings => ['dash', 'legacy', 'audio'].find(
+      format => format === String(settings.defaultVideoFormat).trim().toLowerCase()
+    ) ?? 'dash',
   },
   {
     id: 'iconPack',

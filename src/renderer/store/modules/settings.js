@@ -1029,6 +1029,34 @@ function settingChoice(value, choices, fallback) {
   return choices.find(choice => choice.toLowerCase() === normalized) ?? fallback
 }
 
+/**
+ * The choices a saved list names, each once, or none when it isn't a list.
+ * @param {unknown} value
+ * @param {string[]} choices
+ * @returns {string[]}
+ */
+function settingChoices(value, choices) {
+  if (!Array.isArray(value)) return []
+  return [...new Set(value.map(entry => settingChoice(entry, choices, '')).filter(Boolean))]
+}
+
+/**
+ * A saved number within its slider's range, or the fallback when it names no
+ * number. Imported or synced values aren't range-checked, and `NaN` would
+ * reach the player (a seek, a volume, a timer) instead of a usable value.
+ * @param {unknown} value
+ * @param {number} min
+ * @param {number} max
+ * @param {number} fallback
+ * @returns {number}
+ */
+function settingNumber(value, min, max, fallback) {
+  const number = typeof value === 'number' || (typeof value === 'string' && value.trim() !== '')
+    ? Number(value)
+    : NaN
+  return Number.isFinite(number) ? Math.min(max, Math.max(min, number)) : fallback
+}
+
 const customGetters = {
   // The seen marks by ID, which keep their identity across merges, so a card
   // that looks up its own entry updates only when that entry's mark changes.
@@ -1077,6 +1105,49 @@ const customGetters = {
   // The slider only offers whole rates from 2 to 10; anything else imported
   // or synced would make the player's maximum rate `NaN`.
   getMaxVideoPlaybackRate: (state) => Number(settingChoice(String(state.maxVideoPlaybackRate ?? ''), ['2', '3', '4', '5', '6', '7', '8', '9', '10'], '3')),
+  // The default rate's slider runs from 0.1 to the maximum rate above. A
+  // broken imported value would otherwise round to `NaN` and reach the
+  // player's `defaultPlaybackRate`, the quick settings slider, and the
+  // playback rate saved for autoplay.
+  getDefaultPlayback: (state, getters) => Math.round(
+    (settingNumber(state.defaultPlayback, 0.1, getters?.getMaxVideoPlaybackRate ?? 3, 1) + Number.EPSILON) * 100
+  ) / 100,
+  // The interval picker only offers these steps; anything else would make
+  // the player's rate step `NaN`, zero, or a jump past the maximum.
+  getVideoPlaybackRateInterval: (state) => Number(settingChoice(String(state.videoPlaybackRateInterval ?? ''), ['0.1', '0.25', '0.5', '1'], '0.25')),
+  // The other player sliders, each clamped to the range its slider offers.
+  getAmbientModeStrength: (state) => settingNumber(state.ambientModeStrength, 0, 100, 50),
+  getDefaultVolume: (state) => settingNumber(state.defaultVolume, 0, 1, 1),
+  getVideoVolumeInterval: (state) => settingNumber(state.videoVolumeInterval, 1, 25, 5),
+  getDefaultSkipInterval: (state) => settingNumber(state.defaultSkipInterval, 1, 70, 5),
+  getRewindOnResume: (state) => settingNumber(state.rewindOnResume, 0, 30, 0),
+  getRewindOnResumeMinimumPause: (state) => settingNumber(state.rewindOnResumeMinimumPause, 0, 60, 0),
+  getDefaultInterval: (state) => settingNumber(state.defaultInterval, 0, 60, 5),
+  getDefaultAutoplayInterruptionIntervalHours: (state) => settingNumber(state.defaultAutoplayInterruptionIntervalHours, 1, 12, 3),
+  getPlayingInterfaceHideDelay: (state) => settingNumber(state.playingInterfaceHideDelay, 0.5, 10, 2.5),
+  getPausedInterfaceHideDelay: (state) => settingNumber(state.pausedInterfaceHideDelay, 0.5, 10, 2.5),
+  getScreenshotQuality: (state) => settingNumber(state.screenshotQuality, 0, 100, 95),
+  getVoiceOverTranslationVolume: (state) => settingNumber(state.voiceOverTranslationVolume, 0, 100, 100),
+  getVoiceOverTranslationOriginalVolume: (state) => settingNumber(state.voiceOverTranslationOriginalVolume, 0, 100, 10),
+  getSponsorBlockSkippedToastDuration: (state) => settingNumber(state.sponsorBlockSkippedToastDuration, 2, 15, 6),
+  // The other player pickers. Modes and formats another platform offers stay
+  // known here, so a synced value keeps acting where it can; only a value no
+  // picker anywhere offers shows and acts as the default.
+  getDefaultVideoFormat: (state) => settingChoice(state.defaultVideoFormat, ['dash', 'legacy', 'audio'], 'dash'),
+  getDefaultViewingMode: (state) => settingChoice(state.defaultViewingMode, ['default', 'theatre', 'fullwindow', 'fullwindow_always_on', 'fullscreen', 'fullscreen_always_on', 'pip', 'external_player'], 'default'),
+  getMobileLeftSwipeAction: (state) => settingChoice(state.mobileLeftSwipeAction, ['disabled', 'brightness', 'volume', 'speed'], 'disabled'),
+  getMobileRightSwipeAction: (state) => settingChoice(state.mobileRightSwipeAction, ['disabled', 'brightness', 'volume', 'speed'], 'disabled'),
+  getPictureInPictureButtons: (state) => settingChoice(state.pictureInPictureButtons, ['previousNext', 'seek'], 'previousNext'),
+  getFullscreenLandscapeRotation: (state) => settingChoice(state.fullscreenLandscapeRotation, ['always', 'button', 'never'], 'always'),
+  getScreenshotMode: (state) => settingChoice(state.screenshotMode, ['prompt_folder', 'default_folder', 'clipboard'], 'prompt_folder'),
+  // Older versions saved `jpg`; it acts and shows as the picker's `jpeg`
+  // instead of leaving the picker empty. The saved value stays untouched.
+  getScreenshotFormat: (state) => {
+    const format = settingChoice(state.screenshotFormat, ['png', 'jpeg', 'jpg', 'webp', 'jxl'], 'png')
+    return format === 'jpg' ? 'jpeg' : format
+  },
+  getAutoPictureInPictureTriggers: (state) => settingChoices(state.autoPictureInPictureTriggers, ['tab', 'minimize', 'blur']),
+  getCastProtocols: (state) => settingChoices(state.castProtocols, ['googleCast', 'fcast', 'dlna']),
 
   // Only Android reports metered networks, so `metered` stays off elsewhere.
   getUseDataSaverThumbnails: (state) => state.thumbnailDataSaverMode === 'always' ||
@@ -1221,10 +1292,6 @@ const customGetters = {
   isSettingProfileSpecificValue: (state) => (settingId) => (
     state.profileSettingsState.applied !== null && Object.hasOwn(state.profileSettingsState.shared, settingId)
   ),
-
-  getDefaultPlayback(state) {
-    return Math.round((state.defaultPlayback + Number.EPSILON) * 100) / 100
-  },
 }
 
 // The sync server snapshot holds the last synced state of the library and can

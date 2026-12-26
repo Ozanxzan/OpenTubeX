@@ -34,7 +34,7 @@ ini (branch `cloudflare-pages`, produksi https://yt.nazuaf.com/).
 ## Peta wilayah
 
 Kemajuan: 0 dari 10 wilayah selesai 100% (10 wilayah dikeraskan sebagian
-ronde 1-22, 0 belum disentuh). Ronde berikutnya menyelesaikan sisa
+ronde 1-23, 0 belum disentuh). Ronde berikutnya menyelesaikan sisa
 wilayah sebagian, wilayah paling lama tidak disentuh dulu. Pengerasan lanjut sampai 100%, lalu berhenti
 total sesuai aturan 7.
 
@@ -583,3 +583,13 @@ Peninjau: Ctrl+Home/End tidak ditelan tab, maxVideoPlaybackRate
 fallback, tab ExternalCategory/TwitchPage Home/End.
 Lint dan test wilayah lulus. Sisa defaultPlayback dan
 videoPlaybackRateInterval NaN.
+
+### 2026-12-26 ronde 23, commit ronde ini
+
+Pekerja 1: setting numerik/pilihan player fallback dan clamp,
+rate channel clamp.
+Pekerja 2: cache thumbnail legacy cap 200 dan saringan bentuk.
+Peninjau: rate channel semua pembaca, quick settings fallback,
+screenshot jpg/mode web, pilihan multi tak dikenal dipertahankan,
+mutasi cache __proto__.
+Lint dan test wilayah lulus.

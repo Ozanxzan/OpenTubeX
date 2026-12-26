@@ -16,6 +16,7 @@ import {
 import {
   loadLegacyChannelThumbnailCache,
   loadLegacyVideoAvatarCache,
+  THUMBNAIL_CACHE_LIMIT,
 } from '../../helpers/channelThumbnailStorage'
 import { getSettingsWindowIconButton, morphUtilityWindow } from '../../helpers/utilityWindowMorph'
 import { startsOnTelevision } from '../../helpers/television'
@@ -31,8 +32,6 @@ import {
 } from '../../helpers/player/youtubeCaptionLanguages'
 
 const checkYoutubeChannelId = id => /^UC[\w-]{22}$/.test(id)
-const CHANNEL_THUMBNAIL_CACHE_LIMIT = 200
-const VIDEO_AVATAR_CACHE_LIMIT = 200
 // Every rendered video card adds an entry. Far more than the cards any feed or
 // list keeps mounted, so evicting the oldest never blanks a visible card.
 const DE_ARROW_CACHE_LIMIT = 5000
@@ -216,11 +215,15 @@ const getters = {
   },
 
   getChannelThumbnail: (state) => (channelId) => {
-    return state.channelThumbnailCache[channelId] ?? null
+    return Object.hasOwn(state.channelThumbnailCache, channelId)
+      ? state.channelThumbnailCache[channelId]
+      : null
   },
 
   getVideoAvatar: (state) => (videoId) => {
-    return state.videoAvatarCache[videoId] ?? null
+    return Object.hasOwn(state.videoAvatarCache, videoId)
+      ? state.videoAvatarCache[videoId]
+      : null
   },
 
   // Popular results belong to the instance that served them, like the
@@ -1041,7 +1044,8 @@ const mutations = {
   },
 
   setChannelThumbnail (state, { channelId, thumbnail }) {
-    if (!channelId || !thumbnail) {
+    // Assigning to `__proto__` stores nothing, but would still evict below
+    if (!channelId || channelId === '__proto__' || !thumbnail) {
       return
     }
 
@@ -1051,22 +1055,22 @@ const mutations = {
     }
 
     const keys = Object.keys(cache)
-    if (!(channelId in cache) && keys.length >= CHANNEL_THUMBNAIL_CACHE_LIMIT) {
-      delete cache[keys[0]]
+    if (!Object.hasOwn(cache, channelId) && keys.length >= THUMBNAIL_CACHE_LIMIT) {
+      for (const key of keys.slice(0, keys.length - THUMBNAIL_CACHE_LIMIT + 1)) delete cache[key]
     }
 
     cache[channelId] = thumbnail
   },
 
   setVideoAvatar (state, { videoId, avatar }) {
-    if (!videoId || !avatar) return
+    if (!videoId || videoId === '__proto__' || !avatar) return
 
     const cache = state.videoAvatarCache
     if (cache[videoId] === avatar) return
 
     const keys = Object.keys(cache)
-    if (!(videoId in cache) && keys.length >= VIDEO_AVATAR_CACHE_LIMIT) {
-      delete cache[keys[0]]
+    if (!Object.hasOwn(cache, videoId) && keys.length >= THUMBNAIL_CACHE_LIMIT) {
+      for (const key of keys.slice(0, keys.length - THUMBNAIL_CACHE_LIMIT + 1)) delete cache[key]
     }
 
     cache[videoId] = avatar

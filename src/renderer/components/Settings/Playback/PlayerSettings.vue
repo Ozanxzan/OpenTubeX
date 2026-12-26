@@ -1268,6 +1268,22 @@ const castProtocolOptions = computed(() => [
 ].filter(({ value }) => value === 'dlna' || USING_ELECTRON || !IS_IOS))
 
 /**
+ * Saved choices this version doesn't know, which a newer version may have
+ * synced; changing the known ones must not delete them. The getters hide
+ * them, so read the saved list itself.
+ * @param {string} setting
+ * @param {string[]} known
+ * @returns {string[]}
+ */
+function unknownSavedChoices(setting, known) {
+  const saved = store.state.settings[setting]
+  if (!Array.isArray(saved)) return []
+  return [...new Set(saved.filter(choice => (
+    typeof choice === 'string' && !known.includes(choice.trim().toLowerCase())
+  )))]
+}
+
+/**
  * Keeps protocols that this platform doesn't offer, which synced settings can
  * hold for other devices.
  * @param {string[]} protocols
@@ -1277,6 +1293,7 @@ function updateCastProtocols(protocols) {
   store.dispatch('updateCastProtocols', [
     ...protocols,
     ...store.getters.getCastProtocols.filter(protocol => !offered.includes(protocol)),
+    ...unknownSavedChoices('castProtocols', ['googlecast', 'fcast', 'dlna']),
   ])
 }
 
@@ -1425,7 +1442,8 @@ const activeAutoPictureInPictureTriggers = computed(() => autoPictureInPictureTr
 function updateAutoPictureInPictureTriggers(triggers) {
   autoPictureInPictureTriggers.value = [
     ...triggers,
-    ...autoPictureInPictureTriggers.value.filter(trigger => autoPictureInPictureDisabledTriggers.value.includes(trigger))
+    ...autoPictureInPictureTriggers.value.filter(trigger => autoPictureInPictureDisabledTriggers.value.includes(trigger)),
+    ...unknownSavedChoices('autoPictureInPictureTriggers', AUTO_PIP_TRIGGER_VALUES)
   ]
 }
 
@@ -2095,7 +2113,12 @@ const screenshotModeValues = computed(() => [
 ])
 
 /** @type {import('vue').ComputedRef<'prompt_folder' | 'default_folder' | 'clipboard'>} */
-const screenshotMode = computed(() => store.getters.getScreenshotMode)
+// A synced folder mode shows as the picker mode the web build offers, like
+// taking the screenshot already treats it; the saved value stays for native.
+const screenshotMode = computed(() => {
+  const mode = store.getters.getScreenshotMode
+  return !process.env.IS_NATIVE && mode === 'default_folder' ? 'prompt_folder' : mode
+})
 
 /**
  * @param {'prompt_folder' | 'default_folder' | 'clipboard'} mode

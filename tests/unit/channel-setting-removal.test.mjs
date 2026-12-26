@@ -23,6 +23,27 @@ test('removes each channel override, including false and zero, while preserving 
   }
 })
 
+test('a saved channel playback rate outside the slider is clamped, a broken one is no rate', () => {
+  const storeFor = value => ({
+    getters: {
+      getEnableChannelSettings: true,
+      getMaxVideoPlaybackRate: 3,
+      getChannelPlaybackSpeeds: JSON.stringify({ channel: value })
+    }
+  })
+  const rate = value => preferenceApi.getSavedChannelPreference(storeFor(value), 'channel', 'playbackSpeed')
+
+  assert.equal(rate(1.5), 1.5)
+  assert.equal(rate('1.5'), 1.5)
+  assert.equal(rate(100), 3)
+  assert.equal(rate(0.01), 0.1)
+  assert.equal(rate(0), undefined)
+  assert.equal(rate(-2), undefined)
+  assert.equal(rate('abc'), undefined)
+  assert.equal(rate(null), undefined)
+  assert.equal(rate(true), undefined)
+})
+
 test('reads and saves a channel setting automatically only while channel settings and its auto-save are on', async () => {
   let saved = '{"channel":"720"}'
   const store = {

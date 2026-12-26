@@ -1548,11 +1548,9 @@ const quickPlaybackSpeedBarOptions = computed(() => {
 })
 
 /** @type {import('vue').ComputedRef<number | null>} */
-const savedChannelPlaybackRate = computed(() => {
-  const value = getSavedChannelPreference(store, props.channelId, 'playbackSpeed')
-  const rate = typeof value === 'string' ? Number.parseFloat(value) : value
-  return typeof rate === 'number' && Number.isFinite(rate) ? rate : null
-})
+const savedChannelPlaybackRate = computed(() => (
+  getSavedChannelPreference(store, props.channelId, 'playbackSpeed') ?? null
+))
 
 const videoPlaybackRateInterval = computed(() => {
   return parseFloat(store.getters.getVideoPlaybackRateInterval)

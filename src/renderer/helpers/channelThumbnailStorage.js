@@ -1,13 +1,25 @@
 const CHANNEL_THUMBNAIL_CACHE_KEY = 'channelThumbnailCache'
 const VIDEO_AVATAR_CACHE_KEY = 'videoAvatarCache'
 
-function loadLegacyThumbnailCache(key) {
+/** Entries kept per thumbnail cache, in memory and from the legacy storage. */
+export const THUMBNAIL_CACHE_LIMIT = 200
+
+function parseLegacyThumbnailCache(key) {
   try {
     const parsed = JSON.parse(localStorage.getItem(key) ?? '{}')
-    return parsed !== null && typeof parsed === 'object' ? parsed : {}
+    return parsed !== null && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {}
   } catch {
     return {}
   }
+}
+
+function loadLegacyThumbnailCache(key) {
+  // A legacy cache can hold far more than the in-memory limit, and values
+  // that are not thumbnail URLs. Keep the newest valid entries only, so
+  // seeding the store stays bounded however large the saved cache grew.
+  const entries = Object.entries(parseLegacyThumbnailCache(key))
+    .filter(([id, thumbnail]) => id !== '__proto__' && typeof thumbnail === 'string' && thumbnail !== '')
+  return Object.fromEntries(entries.slice(-THUMBNAIL_CACHE_LIMIT))
 }
 
 export function loadLegacyChannelThumbnailCache() {
@@ -28,8 +40,8 @@ export function removeLegacyTabAvatar(route) {
 
 function removeLegacyThumbnail(key, id) {
   try {
-    const cache = loadLegacyThumbnailCache(key)
-    if (!(id in cache)) return
+    const cache = parseLegacyThumbnailCache(key)
+    if (!Object.hasOwn(cache, id)) return
 
     delete cache[id]
     if (Object.keys(cache).length === 0) {
