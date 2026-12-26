@@ -46,8 +46,8 @@ total sesuai aturan 7.
 | platform-lain | `views/ExternalMedia/`, PlatformFilters, daftar platform | sudah dikeraskan 2026-12-26 (ronde 1+6, sebagian: cap respons, URL PeerTube, pagination, chat Twitch, abort, sentuh; verifikasi live platform dan sisa kecil dicatat)
 | data-storage | datastore, settings migrations, profiles, history, playlists, subscriptions data, sync | sudah dikeraskan 2026-12-26 (ronde 2+7, sebagian: merge impor playlist, compact profil, atomik cache/stats, sync paging/auth, cap sesi; antrian tonton snapshot dan sync live dicatat)
 | search-feeds-api | pencarian, feed, parsing respons Invidious/Innertube/RSS | sudah dikeraskan 2026-12-26 (ronde 2+7, sebagian: Popular per instance, handle %40, parser komunitas/RSS, kontinuitas terfilter, cap query; verifikasi live dicatat)
-| i18n-locale | `static/locales`, string terjemahan, format tanggal/angka | sudah dikeraskan 2026-12-26 (ronde 3, sebagian: locale invalid, format tanggal/durasi/relatif, placeholder, plural; nama region br/cy/eo dan format kustom fa/th dicatat) |
-| build-deploy | `_scripts/`, konfigurasi rspack/web, Cloudflare Pages, service worker | sudah dikeraskan 2026-12-26 (ronde 3, sebagian: _headers, kamera QR, Docker, clean dist, hash aset, SW offline, proxy redirect; build Docker belum dijalankan) |
+| i18n-locale | `static/locales`, string terjemahan, format tanggal/angka | sedang dikerjakan pekerja 1 2026-12-26 (ronde 8, penyelesaian sisa)
+| build-deploy | `_scripts/`, konfigurasi rspack/web, Cloudflare Pages, service worker | sedang dikerjakan pekerja 2 2026-12-26 (ronde 8, penyelesaian sisa)
 | a11y-keyboard | fokus keyboard, aria, navigasi gamepad/remote | sudah dikeraskan 2026-12-26 (ronde 4, sebagian: prompt, dropdown, aria, gamepad, slider playlist, toast; fokus sesudah navigasi dan skip link dicatat) |
 | performa | daftar panjang, windowing, observer, animasi, beban library besar | sudah dikeraskan 2026-12-26 (ronde 4, sebagian: observer polyfill, async Swiper/QR/editor, paging RemovedVideos; section Settings async dan FtEmotePicker dicatat) |
 
@@ -369,7 +369,7 @@ respons mengubah charset, tag Twitch dipotong sebelum saring, body
 error tidak dibatalkan. Test peninjau 122 lulus, import-preview
 17/19 pre-existing.
 
-### 2026-12-26 ronde 7, commit ronde ini
+### 2026-12-26 ronde 7, commit `5ca0753e0`
 
 Pekerja 1 (data-storage): impor playlist existing merge di lapisan data
 dengan retry, compact mencakup profil terpisah, FeedCache/WatchStats
