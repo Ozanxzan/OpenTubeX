@@ -56,6 +56,7 @@
         <nav
           v-if="layout === 'desktop'"
           class="previewRail"
+          aria-hidden="true"
         >
           <div
             v-for="(item, index) in items"
@@ -106,6 +107,7 @@
       <nav
         v-if="layout === 'mobile'"
         class="previewBottomBar"
+        aria-hidden="true"
       >
         <div
           v-for="(item, index) in mobilePrimaryItems"

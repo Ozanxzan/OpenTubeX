@@ -1,5 +1,5 @@
 <template>
-  <nav
+  <header
     ref="header"
     class="topNav"
     :class="{ compactLogo, phoneLayout, phoneSearchOpen: phoneLayout && showSearchContainer, phoneSearchPinned, tvLayout, phoneHistoryForward: phoneHistoryButtons !== 'none', phoneHistoryBack: phoneHistoryButtons === 'both' }"
@@ -396,7 +396,7 @@
         </FtQuickSettingsMenu>
       </div>
     </div>
-  </nav>
+  </header>
 </template>
 
 <script setup>

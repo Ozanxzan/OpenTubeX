@@ -4,6 +4,7 @@
     :class="[{ opened: isOpen, expanded: isOpen || props.forceExpanded, scrollHidden: scrollHidden || softwareKeyboardOpen, keyboardHidden: softwareKeyboardOpen, compactLabels: compactNavigationLabels, activeLabelOnly: navigationBarLabels === 'active', floating: floatingNavigation, highlightTransitionsDisabled, layoutTransitionsDisabled }, applyHiddenLabels]"
     data-tutorial="navigation"
     role="navigation"
+    :aria-label="t('Settings.General Settings.Navigation.Navigation')"
     @focusin="resetScrollVisibility"
   >
     <div

@@ -35,6 +35,31 @@ for (const env of [{ IS_ELECTRON: true }, {}]) {
   })
 }
 
+test('one entry with a broken publication date does not fail the whole channel feed', () => {
+  const entry = (videoId, published) => `<entry><yt:videoId>${videoId}</yt:videoId><title>${videoId}</title>` +
+    (published === null ? '' : `<published>${published}</published>`) + '</entry>'
+  const mixed = '<feed xmlns:yt="http://www.youtube.com/xml/schemas/2015"><author><name>Channel</name></author>' +
+    entry('good', '2026-10-09T10:00:00Z') +
+    entry('garbage', 'not a date') +
+    // Date.parse rolls both of these into 3 March
+    entry('impossible', '2026-02-31T10:00:00Z') +
+    entry('impossible-named', '31 Feb 2026 10:00:00 GMT') +
+    entry('undated', null) +
+    // A pretty-printed feed pads the date with white space
+    entry('padded', '\n  2026-10-08T10:00:00Z\n') +
+    entry('leap', '2024-02-29T10:00:00Z') + '</feed>'
+  assert.deepEqual(
+    parseSubscriptionRss(mixed, 'UCtest').videos.map(video => [video.videoId, video.published]),
+    [['good', Date.parse('2026-10-09T10:00:00Z')], ['padded', Date.parse('2026-10-08T10:00:00Z')], ['leap', Date.parse('2024-02-29T10:00:00Z')]]
+  )
+
+  // A feed whose entries are all broken must not look like an empty channel,
+  // or the refresh would overwrite the cached feed with nothing.
+  const allBroken = '<feed xmlns:yt="http://www.youtube.com/xml/schemas/2015"><author><name>Channel</name></author>' +
+    entry('garbage', 'not a date') + entry('impossible', '2026-02-31T10:00:00Z') + '</feed>'
+  assert.throws(() => parseSubscriptionRss(allBroken, 'UCtest'), /Invalid subscription RSS feed/)
+})
+
 test('negative RSS view counts are unknown, not a count', () => {
   const withViews = '<feed xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns:media="http://search.yahoo.com/mrss/">' +
     '<author><name>Channel</name></author><entry><yt:videoId>video</yt:videoId><title>Video</title>' +

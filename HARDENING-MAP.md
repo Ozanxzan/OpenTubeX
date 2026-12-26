@@ -1763,3 +1763,15 @@ ditutup.
 Lint, typecheck, test 72 lulus. Sisa landmark
 navigation tanpa label, parseSubscriptionRss belum
 diputuskan, e2e sortir, perangkat fisik, plural i18n.
+
+### 2026-12-27 ronde 122, commit ronde ini
+
+Pekerja 1: entry RSS langganan rusak dilewati, tidak
+menggagalkan seluruh feed, tanggal mustahil ditolak.
+Pekerja 2: landmark TopNav jadi banner, SideNav
+berlabel, nav pratinjau dekoratif disembunyikan.
+Peninjau: tanggal sah berpadding spasi tidak hilang,
+lubang test pindai landmark ditutup.
+Lint, typecheck, test 25 lulus. Sisa Date.parse mentah
+ytDlpAutomaticDownloads, e2e sortir, perangkat fisik,
+plural i18n.

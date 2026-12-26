@@ -1,6 +1,7 @@
 import sax from 'sax'
 import { extractAssignedJsonObject } from '../assigned-json.js'
 import { getLocalPremiereState } from '../premiere.js'
+import { dateTimestamp } from '../../../platforms/normalize.js'
 
 export { isRssUpcomingPremiereCandidate } from '../premiere.js'
 
@@ -26,6 +27,7 @@ export function parseSubscriptionRss(rss, channelId) {
   let entry = null
   let name = null
   let feed = false
+  let sawEntry = false
   parser.onopentag = node => {
     stack.push({ ...node, text: '' })
     if (stack.length === 1) {
@@ -50,13 +52,21 @@ export function parseSubscriptionRss(rss, channelId) {
     if (entry) {
       if (node.local === 'videoId') entry.videoId = node.text.trim()
       if (node.local === 'title' && stack.at(-1)?.local === 'entry') entry.title = capRssText(node.text, MAX_RSS_TITLE_LENGTH)
-      if (node.local === 'published') entry.published = Date.parse(node.text)
+      // dateTimestamp rejects a day the month doesn't have instead of
+      // rolling it into the next month as Date.parse does; the text is
+      // trimmed as the video ID is, because Date.parse rejects an ISO
+      // date padded with the white space a pretty-printed feed adds
+      if (node.local === 'published') entry.published = dateTimestamp(node.text.trim())
       if (node.local === 'entry' && stack.length === 1) {
-        if (videos.length < MAX_SUBSCRIPTION_RSS_ENTRIES) {
-          if (!entry.videoId || typeof entry.title !== 'string' || !Number.isFinite(entry.published)) throw new Error('Invalid subscription RSS entry')
-          // A video ID is eleven characters; a far longer one is not an
-          // identifier to cache or look up, so its entry is skipped
-          if (entry.videoId.length <= 64) videos.push(entry)
+        sawEntry = true
+        // One malformed entry, such as an unparseable or impossible
+        // publication date, is skipped like an entry whose video ID is far
+        // longer than the eleven characters a real one has, instead of
+        // failing the channel's whole feed
+        if (videos.length < MAX_SUBSCRIPTION_RSS_ENTRIES &&
+          entry.videoId && entry.videoId.length <= 64 &&
+          typeof entry.title === 'string' && Number.isFinite(entry.published)) {
+          videos.push(entry)
         }
         entry = null
       }
@@ -64,7 +74,9 @@ export function parseSubscriptionRss(rss, channelId) {
   }
   // sax rejects white space before an XML declaration.
   parser.write(rss.trim()).close()
-  if (!feed || name === null) throw new Error('Invalid subscription RSS feed')
+  // A feed whose entries are all malformed is a broken response, not a
+  // channel without videos, so it still fails and the caller keeps its cache
+  if (!feed || name === null || (sawEntry && videos.length === 0)) throw new Error('Invalid subscription RSS feed')
   return {
     name,
     videos: videos.map(video => ({ ...video, authorId: channelId, author: name, type: 'video', lengthSeconds: '0:00', isRSS: true }))
