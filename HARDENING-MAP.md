@@ -101,6 +101,30 @@ dan mark-all-seen 36px (komentar sengaja menyamakan tinggi header
 sticky), FtIconButton default 40px (komponen bersama termasuk player,
 perlu keputusan koordinator).
 
+### 2026-12-26 review ronde 1, commit `5bfc76ef0`
+
+Peninjau (subagen ke-3, dipindah Zan dari pengerasan Rust) menganalisa
+hasil 2 pekerja ronde 1 dan menyempurnakannya:
+
+10. Judul berisi lone surrogate membuat Download melempar `URIError`;
+    container `exe`/`html` dari instance lolos jadi nama file; judul
+    `CON` terlarang di Windows; kontrol bidi U+202E bisa menyamarkan
+    ekstensi. Semua diperbaiki di `webDownloads.js`.
+11. `sortCaptions` salah urut script/kode lama: locale `zh-TW` menaruh
+    `zh-Hans` di atas `zh-Hant`, caption `iw`/`no` tidak dikenali bahasa
+    pengguna `he-IL`/`nb-NO`, kode `pt_BR` tidak dikenali. Diperbaiki
+    dengan alias bahasa yang sudah ada dan subtag script/region dari
+    locale yang dimaksimalkan.
+12. Regresi ronde 1: area sentuh hapus tag PlatformFilters tumpang
+    tindih antarbaris (ketuk bisa menghapus tag salah); tombol
+    reply/translate Twitch 44px menggantung menutupi pesan berikutnya;
+    FtSettingChips jadi 60px bukan 48px (tidak `border-box`); tautan
+    lisensi About terlewat dari aturan 48px. Semua diperbaiki.
+    Test: 22/22 lulus, ESLint dan stylelint file berubah bersih.
+    Konsekuensi visual: pesan Twitch yang bisa dibalas di HP kini
+    minimal 44px tinggi, teks bergeser saat tombol translate muncul;
+    perlu dilihat Zan di HP.
+
 Belum terverifikasi ronde 1: playback live/SABR/Shaka di browser
 sungguhan, menu Download saat autoplay berganti video, audio multi-track
 se-itage yang sama, dan suite unit penuh (`node --test tests/unit/*.test.mjs`
