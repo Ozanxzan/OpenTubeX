@@ -12,6 +12,7 @@ import { startProgressBarOperation } from '../helpers/progressBar'
 import { hasConfiguredRestrictedPlaybackAuthentication } from '../helpers/restricted-playback'
 import { showToast } from '../helpers/utils'
 import { supportsYtDlp } from '../helpers/ytDlpCapabilities'
+import { getLocalStorageItem, removeLocalStorageItem, setLocalStorageItem } from '../helpers/safeLocalStorage.js'
 import { isOutdatedYtDlpVersion, minimumRecommendedYtDlpVersion } from '../../ytDlpVersion'
 
 const loadYtDlp = () => import('../helpers/ytDlp')
@@ -201,7 +202,7 @@ export function useManagedExternalSoftware({ store, t, showProgressStartToast })
       for (const { binary, result } of results) {
         if (result !== null && !('error' in result)) updatedAt[binary] = Date.now()
       }
-      localStorage.setItem(MANAGED_TOOL_UPDATES_KEY, JSON.stringify(updatedAt))
+      setLocalStorageItem(MANAGED_TOOL_UPDATES_KEY, JSON.stringify(updatedAt))
       // An earlier failure is over once each of its tools updated fine since,
       // possibly in separate updates.
       removeOverNotifications(entry => entry.kind === 'tool-update-failed' && !!entry.query?.tools &&
@@ -268,10 +269,10 @@ export function useManagedExternalSoftware({ store, t, showProgressStartToast })
     // Configuring cookies later raises the minimum, which is reported again, and
     // switching the source changes the advice
     const notice = `${version} ${minimum} ${managed ? 'managed' : 'system'}`
-    if (localStorage.getItem(OUTDATED_YT_DLP_NOTICE_KEY) === notice) {
+    if (getLocalStorageItem(OUTDATED_YT_DLP_NOTICE_KEY) === notice) {
       return false
     }
-    localStorage.setItem(OUTDATED_YT_DLP_NOTICE_KEY, notice)
+    setLocalStorageItem(OUTDATED_YT_DLP_NOTICE_KEY, notice)
     outdatedYtDlpToast?.abort()
     outdatedYtDlpToast = new AbortController()
 
@@ -321,8 +322,8 @@ export function useManagedExternalSoftware({ store, t, showProgressStartToast })
   function forgetOutdatedYtDlpNotice() {
     outdatedYtDlpToast?.abort()
     outdatedYtDlpToast = null
-    if (localStorage.getItem(OUTDATED_YT_DLP_NOTICE_KEY) === null) return
-    localStorage.removeItem(OUTDATED_YT_DLP_NOTICE_KEY)
+    if (getLocalStorageItem(OUTDATED_YT_DLP_NOTICE_KEY) === null) return
+    removeLocalStorageItem(OUTDATED_YT_DLP_NOTICE_KEY)
     removeOverNotifications(entry => entry.kind === 'tool-outdated')
   }
 

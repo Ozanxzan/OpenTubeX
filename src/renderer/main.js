@@ -19,6 +19,7 @@ import { installViewTransitions } from './helpers/viewTransitions'
 import { installTitleTooltips } from './helpers/titleTooltips'
 import { initializeAppScrollbars, overlayScrollbarsDirective } from './helpers/overlayScrollbars'
 import { whenStartupSplashHidden } from './helpers/startupSplash'
+import { getLocalStorageItem } from './helpers/safeLocalStorage'
 import { observeAndroidNetworkState } from './helpers/androidUi'
 import './helpers/reducedTransparency'
 import './helpers/iosBoldText'
@@ -137,7 +138,7 @@ function startApp() {
   preloadStartupIconPack()
   if (process.env.IS_CAPACITOR) {
     try {
-      const savedSession = JSON.parse(localStorage.getItem('opentubex-capacitor-tabs'))
+      const savedSession = JSON.parse(getLocalStorageItem('opentubex-capacitor-tabs'))
       const activeTab = savedSession?.tabs?.find(tab => tab.id === savedSession.activeTabId) ?? savedSession?.tabs?.[0]
       const initialFullPath = activeTab?.route?.fullPath
       if (typeof initialFullPath === 'string' && initialFullPath.startsWith('/')) {

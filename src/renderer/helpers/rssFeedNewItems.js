@@ -1,4 +1,5 @@
 // @ts-check
+import { getLocalStorageItem } from './safeLocalStorage.js'
 
 /** Feeds can surface older items, for example when an episode is republished. */
 const MAXIMUM_AGE_MS = 7 * 86_400_000
@@ -64,7 +65,7 @@ export const ANNOUNCED_PLATFORM_ITEMS_KEY = 'platformAnnouncedItems'
  */
 export function readAnnouncedRssFeedItems(storageKey = ANNOUNCED_RSS_FEED_ITEMS_KEY) {
   try {
-    const saved = JSON.parse(localStorage.getItem(storageKey) ?? '[]')
+    const saved = JSON.parse(getLocalStorageItem(storageKey) ?? '[]')
     if (Array.isArray(saved)) return saved.filter(entry => typeof entry?.key === 'string' && typeof entry.url === 'string')
   } catch { }
   return []

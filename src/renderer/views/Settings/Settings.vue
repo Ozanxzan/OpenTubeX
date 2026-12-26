@@ -663,6 +663,7 @@ import { SETTINGS_SEARCH_SUBPAGE_TITLES } from '../../helpers/settings-search-co
 import { isComposingKey } from '../../helpers/imeComposition'
 import { isRendered } from '../../helpers/rendered'
 import { createSettingsSectionLoader } from '../../helpers/settingsSectionLoader'
+import { getLocalStorageItem, setLocalStorageItem } from '../../helpers/safeLocalStorage'
 
 const USING_ELECTRON = !!process.env.IS_ELECTRON
 // Short queries match hundreds of settings, so search renders the best ones
@@ -2655,7 +2656,7 @@ function getCenteredBounds() {
 
 function getInitialBounds() {
   try {
-    const saved = JSON.parse(localStorage.getItem(SETTINGS_BOUNDS_STORAGE_KEY))
+    const saved = JSON.parse(getLocalStorageItem(SETTINGS_BOUNDS_STORAGE_KEY))
     if ([saved?.x, saved?.y, saved?.width, saved?.height].every(Number.isFinite)) {
       hasPlacedBounds = true
       return clampBounds(saved)
@@ -2672,13 +2673,9 @@ function scheduleBoundsSave() {
   if (!hasPlacedBounds) return
   if (boundsSaveTimer !== null) clearTimeout(boundsSaveTimer)
   boundsSaveTimer = setTimeout(() => {
-    try {
-      localStorage.setItem(SETTINGS_BOUNDS_STORAGE_KEY, JSON.stringify(windowBounds.value))
-    } catch {
-      // Bounds are convenience state; storage can be unavailable or full.
-    } finally {
-      boundsSaveTimer = null
-    }
+    // Bounds are convenience state; storage can be unavailable or full.
+    setLocalStorageItem(SETTINGS_BOUNDS_STORAGE_KEY, JSON.stringify(windowBounds.value))
+    boundsSaveTimer = null
   }, 150)
 }
 </script>

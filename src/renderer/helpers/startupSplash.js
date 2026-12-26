@@ -1,4 +1,5 @@
 import { COOKIE_INNER_RADIUS, parseShape, readMotion } from './expressiveMotion.js'
+import { setLocalStorageItem } from './safeLocalStorage.js'
 
 // Matches --motion-fast-spatial, which the reveal uses when it is available.
 export const STARTUP_REVEAL_DURATION_MS = 350
@@ -11,11 +12,8 @@ const UNCOVERED_PROGRESS = 0.99
 // The settings load after the splash's first paint. Cache only its appearance
 // so the next launch can paint it before loading the renderer.
 export function cacheStartupAppearance(appearance) {
-  try {
-    localStorage.setItem('opentubex-startup-appearance', JSON.stringify(appearance))
-  } catch {
-    // Startup still works when WebView storage is unavailable.
-  }
+  // Startup still works when WebView storage is unavailable.
+  setLocalStorageItem('opentubex-startup-appearance', JSON.stringify(appearance))
 }
 
 // Hide Startup Splash removes the splash before the renderer runs. Deferred

@@ -4,6 +4,7 @@ import { boundLocalEntryText, boundLocalHtml, createLocalFeedParsers, getAuthorV
 import { createOriginalChannelNameResolver } from './original-channel-name'
 import { fetchMissingVideoMetadata } from './missing-video-metadata.js'
 import { runBackgroundJob } from '../background-jobs.js'
+import { getLocalStorageItem } from '../safeLocalStorage.js'
 import { mightContainAutolink } from '../descriptionLinks.js'
 import { ClientType, Constants, Innertube, Mixins, Parser, Platform, Session, UniversalCache, Utils, YT, YTNodes } from 'youtubei.js'
 import Autolinker from 'autolinker'
@@ -1794,7 +1795,7 @@ function loadPlayerScript(playerId, fetch = localApiFetch) {
  * requests would wait in after a failure.
  */
 export async function prepareLocalPlayerScript() {
-  if (globalThis.localStorage?.getItem(PLAYER_SCRIPT_LOADED_KEY) !== '1') return
+  if (getLocalStorageItem(PLAYER_SCRIPT_LOADED_KEY) !== '1') return
   await loadPlayerScript(undefined, (input, init) => withoutNetworkRecovery(() => localApiFetch(input, init)))
 }
 

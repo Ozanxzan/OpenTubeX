@@ -9,6 +9,9 @@ import {
 } from '../../src/renderer/helpers/safeLocalStorage.js'
 import { usePanelSize } from '../../src/renderer/composables/usePanelSize.js'
 import { getRememberedPlayerVolume } from '../../src/renderer/helpers/player/volume-storage.js'
+import { readAnnouncedRssFeedItems } from '../../src/renderer/helpers/rssFeedNewItems.js'
+import { loadLastSearchPlatform, saveLastSearchPlatform } from '../../src/renderer/helpers/searchPlatforms.js'
+import { getFrequentTwitchEmotes, recordTwitchEmoteUses } from '../../src/renderer/views/ExternalMedia/twitchFrequentEmotes.js'
 
 test('blocked site storage degrades to in-memory state instead of throwing', () => {
   const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
@@ -105,6 +108,42 @@ test('panel size and remembered volume survive blocked site storage', () => {
     // So did reading the remembered volume before playback could start
     assert.equal(getRememberedPlayerVolume(null), null)
     assert.equal(getRememberedPlayerVolume('speakers'), null)
+  } finally {
+    if (descriptor) Object.defineProperty(globalThis, 'localStorage', descriptor)
+    else delete globalThis.localStorage
+  }
+})
+
+test('second-half direct localStorage files degrade silently through the safe accessors', () => {
+  // These accesses already caught storage errors silently, so they move to
+  // the shared helper unchanged. Files whose error is logged or changes
+  // state (volume, tutorial, groups, playlists, wellbeing, subscribed
+  // channels, sync device ID, tab session, pending-download enumeration,
+  // the standalone boot script, and the tvOS storage shim) stay direct.
+  for (const path of [
+    'src/renderer/helpers/rssFeedNewItems.js',
+    'src/renderer/helpers/searchPlatforms.js',
+    'src/renderer/helpers/startupSplash.js',
+    'src/renderer/icons/iconPackState.js',
+    'src/renderer/main.js',
+    'src/renderer/views/ExternalMedia/twitchFrequentEmotes.js',
+    'src/renderer/views/Settings/Settings.vue'
+  ]) {
+    const source = readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8')
+    assert.doesNotMatch(source, /\blocalStorage\s*\./, path)
+  }
+
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
+  try {
+    Object.defineProperty(globalThis, 'localStorage', {
+      configurable: true,
+      get() { throw new Error('blocked') }
+    })
+    assert.equal(loadLastSearchPlatform(), 'youtube')
+    saveLastSearchPlatform('twitch')
+    assert.deepEqual(readAnnouncedRssFeedItems(), [])
+    recordTwitchEmoteUses(['Kappa'])
+    assert.deepEqual(getFrequentTwitchEmotes(), ['Kappa'])
   } finally {
     if (descriptor) Object.defineProperty(globalThis, 'localStorage', descriptor)
     else delete globalThis.localStorage

@@ -83,3 +83,27 @@ test('opening or dismissing a reminder the system showed alone still reaches oth
   const dismissal = (await history.getDismissals()).dismissals.find(({ key }) => key === 'live-reminder:/watch/premiere')
   assert.ok(dismissal && dismissal.removedAt === undefined)
 })
+
+test('blocked site storage does not break adding or dismissing entries', async () => {
+  const working = globalThis.localStorage
+  let updated = 0
+  const off = history.onUpdated(() => { updated++ })
+  try {
+    // A full or blocked store throws on write; the in-memory change and its
+    // listeners must still go through instead of the caller crashing.
+    globalThis.localStorage = {
+      getItem: () => null,
+      setItem() { throw new Error('quota') }
+    }
+    const [added] = history.add([video('blocked', 6)])
+    assert.equal(added.title, 'blocked')
+    assert.equal(updated, 1)
+    suppressed = null
+    history.markTargetsRead([{ kind: 'video', path: '/watch/blocked' }])
+    // The dismissal still reaches the system-notification suppression
+    assert.notEqual(suppressed, null)
+  } finally {
+    off()
+    globalThis.localStorage = working
+  }
+})

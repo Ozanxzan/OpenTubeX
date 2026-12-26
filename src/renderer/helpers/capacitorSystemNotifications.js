@@ -3,6 +3,7 @@ import { REMINDER_EARLY_MS, parseNotificationKey } from '../../notificationHisto
 import { isAndroidBackgroundRenderer, suppressAndroidNotifications } from './androidBackgroundSync.js'
 import { cancelAndroidUploadNotifications } from './androidSubscriptionRefresh.js'
 import { getAndroidLiveNotification, parseLiveChannel } from '../../liveNotificationTargets.js'
+import { removeLocalStorageItem, setLocalStorageItem } from './safeLocalStorage.js'
 
 const UPLOAD_FEED_TYPES = { video: 'videos', live: 'live', short: 'shorts', post: 'posts' }
 
@@ -129,7 +130,7 @@ function deferReminderCloses(entries) {
   const reminders = entries.filter(entry => entry.kind === 'live-reminder')
     .map(({ kind, path, createdAt }) => ({ kind, path, createdAt }))
   if (reminders.length === 0) return
-  localStorage.setItem(DEFERRED_REMINDERS_KEY,
+  setLocalStorageItem(DEFERRED_REMINDERS_KEY,
     JSON.stringify([...readDeferredReminders(), ...reminders].slice(-DEFERRED_REMINDER_LIMIT)))
 }
 
@@ -139,8 +140,8 @@ export async function closeDeferredReminders() {
   // Kept for the next opening when the plugin fails.
   if (reminders.length === 0 || !await closeCapacitorSystemNotifications(reminders)) return
   const remaining = readDeferredReminders().slice(reminders.length)
-  if (remaining.length > 0) localStorage.setItem(DEFERRED_REMINDERS_KEY, JSON.stringify(remaining))
-  else localStorage.removeItem(DEFERRED_REMINDERS_KEY)
+  if (remaining.length > 0) setLocalStorageItem(DEFERRED_REMINDERS_KEY, JSON.stringify(remaining))
+  else removeLocalStorageItem(DEFERRED_REMINDERS_KEY)
 }
 
 /**

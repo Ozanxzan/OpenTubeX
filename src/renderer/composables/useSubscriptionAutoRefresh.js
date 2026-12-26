@@ -8,6 +8,7 @@ import { supportsYtDlp } from '../helpers/ytDlpCapabilities'
 import { NO_MEDIA_TEMPLATE, parseAutomaticDownloadRules } from '../helpers/automaticDownloadRules'
 import { automaticThumbnailSavingEnabled, getThumbnailBaseUrl } from '../helpers/thumbnailSaving'
 import { importLegacyThumbnailRecord } from '../helpers/androidStorage'
+import { removeLocalStorageItem } from '../helpers/safeLocalStorage.js'
 import { DEFAULT_THUMBNAIL_FILENAME_PATTERN } from '../helpers/thumbnailFileName'
 import { getInvidiousApiErrorMessage, showApiErrorToast, showToast } from '../helpers/utils'
 import { openNotificationSettings } from '../helpers/capacitorUi'
@@ -544,7 +545,7 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
         if (holdsSubscriptionRefreshLock()) return
         const inProgress = held.some(lock => lock.name === SUBSCRIPTION_REFRESH_LOCK_NAME)
         if (!inProgress) {
-          localStorage.removeItem(SUBSCRIPTION_AUTO_REFRESH_PROGRESS_STORAGE_KEY)
+          removeLocalStorageItem(SUBSCRIPTION_AUTO_REFRESH_PROGRESS_STORAGE_KEY)
         }
         const progressState = inProgress ? getStoredSubscriptionRefreshProgressState() : null
         state = {

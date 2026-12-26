@@ -1,4 +1,5 @@
 // @ts-check
+import { getLocalStorageItem, setLocalStorageItem } from '../../helpers/safeLocalStorage.js'
 
 /** The emotes the user sends most, by name, which the picker and suggestions show first */
 export const STORAGE_KEY = 'opentubex-twitch-frequent-emotes'
@@ -16,7 +17,7 @@ function read() {
   if (uses !== null) return uses
   uses = new Map()
   try {
-    const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]')
+    const stored = JSON.parse(getLocalStorageItem(STORAGE_KEY) ?? '[]')
     if (Array.isArray(stored)) {
       for (const entry of stored) {
         if (Array.isArray(entry) && typeof entry[0] === 'string' && Number.isSafeInteger(entry[1]) && Number.isFinite(entry[2])) {
@@ -56,11 +57,8 @@ export function recordTwitchEmoteUses(names) {
   const others = [...current].filter(([name]) => !sent.has(name)).sort(byUse)
   const kept = [...[...current].filter(([name]) => sent.has(name)), ...others].slice(0, MAX_REMEMBERED).sort(byUse)
   uses = new Map(kept)
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(kept.map(([name, { count, last }]) => [name, count, last])))
-  } catch {
-    // They still count until the app closes.
-  }
+  // They still count until the app closes if storage is unavailable.
+  setLocalStorageItem(STORAGE_KEY, JSON.stringify(kept.map(([name, { count, last }]) => [name, count, last])))
 }
 
 /**

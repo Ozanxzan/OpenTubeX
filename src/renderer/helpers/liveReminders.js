@@ -3,6 +3,7 @@ import { getLiveReminderTarget } from '../../notificationHistory.js'
 import { showsInAppNotifications, showsSystemNotifications } from '../../notificationModes.js'
 import { capacitorNotificationHistory } from './capacitorNotificationHistory.js'
 import { isAppHidden } from './appVisibility.js'
+import { getLocalStorageItem, setLocalStorageItem } from './safeLocalStorage.js'
 
 const STORAGE_KEY = 'opentubex-capacitor-live-reminders'
 // Whether the system schedule is paused because notifications are off or show only in the app.
@@ -52,7 +53,7 @@ function readCapacitorReminders(mode = notificationMode) {
 }
 
 function writeCapacitorReminders(records) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(records))
+  setLocalStorageItem(STORAGE_KEY, JSON.stringify(records))
 }
 
 function hasNotificationText(record) {
@@ -122,7 +123,7 @@ async function scheduleSystemReminder(record) {
 }
 
 function isPaused() {
-  return localStorage.getItem(PAUSED_STORAGE_KEY) === 'true'
+  return getLocalStorageItem(PAUSED_STORAGE_KEY) === 'true'
 }
 
 let modeChange = Promise.resolve()
@@ -410,7 +411,7 @@ async function scheduleReminder(reminder) {
   const record = { ...reminder, notificationId: notificationIdForVideo(reminder.videoId, records) }
   handledAlarms.delete(record.notificationId)
   if (!paused) await scheduleSystemReminder(record)
-  else localStorage.setItem(PAUSED_STORAGE_KEY, 'true')
+  else setLocalStorageItem(PAUSED_STORAGE_KEY, 'true')
   // Read again, since the app may have shown another reminder meanwhile and removed its record.
   writeCapacitorReminders([
     ...readStoredReminders().filter(item => item.videoId !== reminder.videoId),
