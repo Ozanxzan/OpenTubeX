@@ -390,14 +390,24 @@ async function getFfprobeVersion(executable, signal) {
  * @property {number} [signedAt] when yt-dlp signed the installed release, in seconds
  */
 
+// Loose ceilings for managed binary downloads, several times the largest
+// legitimate releases (yt-dlp_linux is about 40 MiB, the single-binary
+// FFmpeg archives about 33 MiB, and the Windows FFmpeg archive holding both
+// binaries about 197 MiB), so a host that streams without end cannot fill
+// memory before the checksum verification gets a chance to reject it.
+const MAX_MANAGED_YT_DLP_BYTES = 128 * 1024 * 1024
+const MAX_MANAGED_FFMPEG_ARCHIVE_BYTES = 128 * 1024 * 1024
+const MAX_MANAGED_FFMPEG_WINDOWS_ARCHIVE_BYTES = 512 * 1024 * 1024
+
 /**
  * @param {string} url
  * @param {BinaryDownloadProgressCallback | undefined} onProgress
  * @param {(() => void) | undefined} onDownloadStart
  * @param {BinaryDownloadValidators | null} validators
+ * @param {number} maxBytes downloads larger than this are cancelled and rejected
  * @returns {Promise<{ data: Buffer | null, validators: BinaryDownloadValidators }>}
  */
-async function downloadFile(url, onProgress, onDownloadStart, validators) {
+async function downloadFile(url, onProgress, onDownloadStart, validators, maxBytes) {
   const headers = {}
   if (validators?.etag) {
     headers['If-None-Match'] = validators.etag
@@ -418,29 +428,49 @@ async function downloadFile(url, onProgress, onDownloadStart, validators) {
     throw new Error(`${response.status} ${response.statusText}`)
   }
 
-  onDownloadStart?.()
-
   const contentLength = parseInt(response.headers.get('content-length')) || 0
+
+  if (contentLength > maxBytes) {
+    // Cancelling is best effort: a runtime that cannot cancel the body
+    // must not replace the size failure with its own error
+    try { await response.body?.cancel() } catch { /* Already gone */ }
+    throw new Error(`The download is larger than the ${maxBytes} byte limit`)
+  }
+
+  onDownloadStart?.()
 
   /** @type {Buffer[]} */
   const chunks = []
   let receivedBytes = 0
   let lastReportedPercent = -1
 
-  for await (const chunk of response.body) {
-    chunks.push(Buffer.from(chunk))
-    receivedBytes += chunk.byteLength
+  try {
+    for await (const chunk of response.body) {
+      receivedBytes += chunk.byteLength
 
-    if (contentLength > 0) {
-      const percent = Math.min(Math.round((receivedBytes / contentLength) * 100), 100)
-
-      if (percent !== lastReportedPercent) {
-        lastReportedPercent = percent
-        onProgress?.(percent)
+      // The declared length can lie or be absent, so count what arrives.
+      // Nothing is written to disk before verification, so dropping the
+      // chunks and cancelling the body leaves no partial download behind.
+      if (receivedBytes > maxBytes) {
+        throw new Error(`The download is larger than the ${maxBytes} byte limit`)
       }
-    } else {
-      onProgress?.(null)
+
+      chunks.push(Buffer.from(chunk))
+
+      if (contentLength > 0) {
+        const percent = Math.min(Math.round((receivedBytes / contentLength) * 100), 100)
+
+        if (percent !== lastReportedPercent) {
+          lastReportedPercent = percent
+          onProgress?.(percent)
+        }
+      } else {
+        onProgress?.(null)
+      }
     }
+  } catch (error) {
+    try { await response.body?.cancel() } catch { /* Already gone */ }
+    throw error
   }
 
   return {
@@ -758,7 +788,7 @@ async function updateManagedYtDlp(onProgress, onDownloadStart) {
     // even if a newer one is published in between
     const releaseUrl = await getLatestReleaseDownloadUrl(repository)
     const validators = await readDownloadValidators(managedPath, source, channel)
-    download = await downloadFile(`${releaseUrl}/${assetName}`, onProgress, onDownloadStart, validators)
+    download = await downloadFile(`${releaseUrl}/${assetName}`, onProgress, onDownloadStart, validators, MAX_MANAGED_YT_DLP_BYTES)
 
     if (download.data !== null) {
       const [checksums, signature] = await Promise.all([
@@ -900,7 +930,8 @@ export async function downloadManagedFfmpeg(onProgress, onDownloadStart) {
         archive.url,
         percent => onProgress?.(percent === null ? null : Math.round((index * 100 + percent) / archives.size)),
         onDownloadStart,
-        null
+        null,
+        process.platform === 'win32' ? MAX_MANAGED_FFMPEG_WINDOWS_ARCHIVE_BYTES : MAX_MANAGED_FFMPEG_ARCHIVE_BYTES
       )
       verifyPinnedFfmpegArchive(download.data, archive)
 

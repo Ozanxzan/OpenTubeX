@@ -1,6 +1,20 @@
 import { YTNodes } from 'youtubei.js'
 
+import { boundedMediaUrl, limitMediaList, MAX_MUSIC_TRACKS } from '../../mediaLimits.js'
 import { boundedText, MAX_DISPLAY_NAME_LENGTH, MAX_TITLE_LENGTH } from '../../platforms/normalize.js'
+import { isVideoId } from '../../sharedUtils.js'
+
+const CHANNEL_ID_REGEX = /^UC[\w-]{22}$/
+const PLAYLIST_ID_REGEX = /^[\w-]{1,128}$/
+
+/**
+ * @param {unknown} value
+ * @param {RegExp} pattern
+ * @returns {string|undefined} the ID, when it is a string in the shape YouTube links
+ */
+function boundedId(value, pattern) {
+  return typeof value === 'string' && pattern.test(value) ? value : undefined
+}
 
 /**
  * @typedef {object} VideoMusicTrack
@@ -17,38 +31,59 @@ import { boundedText, MAX_DISPLAY_NAME_LENGTH, MAX_TITLE_LENGTH } from '../../pl
 
 /**
  * Extracts the songs that YouTube credits in the "Music" section of the description.
+ * The credited fields render whole in the description, so they are cut like
+ * a platform title or display name and the album art address past the media
+ * bound is dropped, as on the Invidious side. A music section credits a
+ * handful of songs, so no more tracks are kept than an Invidious response
+ * may carry, and a section or card in another shape reads as empty rather
+ * than throwing.
  * @param {import('youtubei.js').YT.VideoInfo} videoInfo
  * @returns {VideoMusicTrack[]}
  */
 export function parseLocalVideoMusicTracks(videoInfo) {
+  const panels = Array.isArray(videoInfo?.page?.[1]?.engagement_panels)
+    ? videoInfo.page[1].engagement_panels
+    : []
   /** @type {import('youtubei.js').YTNodes.StructuredDescriptionContent | undefined} */
-  const structuredDescription = videoInfo.page[1]?.engagement_panels
-    ?.find(panel => panel.panel_identifier === 'engagement-panel-structured-description')?.content
+  const structuredDescription = panels
+    .find(panel => panel?.panel_identifier === 'engagement-panel-structured-description')?.content
+  const sections = Array.isArray(structuredDescription?.items) ? structuredDescription.items : []
 
   const tracks = []
 
   // The section header is localised, but only the music section lists square album art.
   // The chapters are also a `HorizontalCardList`, with `MacroMarkersListItem` cards.
-  for (const section of structuredDescription?.items ?? []) {
-    if (!section.is(YTNodes.HorizontalCardList)) {
+  for (const section of sections) {
+    if (typeof section?.is !== 'function' || !section.is(YTNodes.HorizontalCardList)) {
       continue
     }
 
-    for (const card of section.cards) {
-      if (!card.is(YTNodes.VideoAttributeView) || card.image_style !== 'VIDEO_ATTRIBUTE_IMAGE_STYLE_SQUARE') {
+    for (const card of Array.isArray(section.cards) ? section.cards : []) {
+      if (tracks.length >= MAX_MUSIC_TRACKS) {
+        break
+      }
+      if (typeof card?.is !== 'function' || !card.is(YTNodes.VideoAttributeView) || card.image_style !== 'VIDEO_ATTRIBUTE_IMAGE_STYLE_SQUARE') {
+        continue
+      }
+
+      const title = boundedText(card.title, MAX_TITLE_LENGTH)
+      if (!title) {
         continue
       }
 
       tracks.push({
-        title: card.title,
-        artist: card.subtitle ?? '',
-        album: card.secondary_subtitle?.content ?? '',
+        title,
+        artist: boundedText(card.subtitle, MAX_DISPLAY_NAME_LENGTH),
+        album: boundedText(card.secondary_subtitle?.content, MAX_TITLE_LENGTH),
         license: '',
         // `image` is either thumbnails or a `ContentPreviewImageView` that wraps them
-        thumbnail: (Array.isArray(card.image) ? card.image : card.image?.image)?.[0]?.url ?? '',
-        videoId: card.on_tap?.payload?.videoId,
+        thumbnail: boundedMediaUrl((Array.isArray(card.image) ? card.image : card.image?.image)?.[0]?.url) ?? '',
+        videoId: isVideoId(card.on_tap?.payload?.videoId) ? card.on_tap.payload.videoId : undefined,
         channelId: undefined
       })
+    }
+    if (tracks.length >= MAX_MUSIC_TRACKS) {
+      break
     }
   }
 
@@ -57,33 +92,47 @@ export function parseLocalVideoMusicTracks(videoInfo) {
   }
 
   // A newer layout credits only the album, in a hero card instead of a song list
-  for (const section of structuredDescription?.items ?? []) {
-    if (!section.is(YTNodes.ItemSection)) {
+  for (const section of sections) {
+    if (typeof section?.is !== 'function' || !section.is(YTNodes.ItemSection)) {
       continue
     }
 
-    for (const card of section.contents) {
-      if (!card.is(YTNodes.CardView) || card.accessibility_id !== 'music_album_hero_card') {
+    for (const card of Array.isArray(section.contents) ? section.contents : []) {
+      if (tracks.length >= MAX_MUSIC_TRACKS) {
+        break
+      }
+      if (typeof card?.is !== 'function' || !card.is(YTNodes.CardView) || card.accessibility_id !== 'music_album_hero_card') {
         continue
       }
 
-      const [title, artist] = card.body_content?.body_content?.items?.find(item => item.is(YTNodes.ContentMetadataView))
-        ?.metadata_rows.map(row => row.metadata_parts?.map(part => part.text?.text).filter(Boolean).join(' · ') ?? '') ?? []
-      if (!title) {
+      const items = card.body_content?.body_content?.items
+      const rows = (Array.isArray(items) ? items : [])
+        .find(item => typeof item?.is === 'function' && item.is(YTNodes.ContentMetadataView))
+        ?.metadata_rows
+      const [title, artist] = (Array.isArray(rows) ? rows.slice(0, 2) : [])
+        .map(row => (Array.isArray(row?.metadata_parts) ? row.metadata_parts : [])
+          .map(part => part?.text?.text)
+          .filter(part => typeof part === 'string' && part)
+          .join(' · '))
+      const boundedTitle = boundedText(title, MAX_TITLE_LENGTH)
+      if (!boundedTitle) {
         continue
       }
 
       tracks.push({
-        title,
-        artist: artist ?? '',
+        title: boundedTitle,
+        artist: boundedText(artist, MAX_DISPLAY_NAME_LENGTH),
         album: '',
         license: '',
-        thumbnail: card.background?.image[0]?.url ?? '',
+        thumbnail: boundedMediaUrl(card.background?.image?.[0]?.url) ?? '',
         videoId: undefined,
         channelId: undefined,
-        label: card.body_content?.top_content?.text ?? '',
-        playlistId: card.renderer_context.command_context?.on_tap?.payload?.playlistId
+        label: boundedText(card.body_content?.top_content?.text, MAX_DISPLAY_NAME_LENGTH),
+        playlistId: boundedId(card.renderer_context?.command_context?.on_tap?.payload?.playlistId, PLAYLIST_ID_REGEX)
       })
+    }
+    if (tracks.length >= MAX_MUSIC_TRACKS) {
+      break
     }
   }
 
@@ -92,28 +141,30 @@ export function parseLocalVideoMusicTracks(videoInfo) {
   }
 
   // The older `VideoDescriptionMusicSection` layout, parsed by YouTube.js
-  return parseVideoMusicTracks(videoInfo.music_tracks)
+  return parseVideoMusicTracks(videoInfo?.music_tracks)
 }
 
 /**
  * Normalises the music tracks from YouTube.js' `music_tracks` and Invidious' `musicTracks`, which share a shape.
  * Invidious doesn't return the video and channel IDs. The credited fields
  * render whole in the description, so each is cut like a platform title or
- * display name instead of being laid out entire, and a list or field in
- * another shape reads as empty rather than throwing.
+ * display name instead of being laid out entire, only the first tracks an
+ * Invidious response may carry are examined, an ID that is not a string in
+ * the shape YouTube links is not linked, and a list or field in another
+ * shape reads as empty rather than throwing.
  * @param {{ song?: string, artist?: string, album?: string, license?: string, videoId?: string, channelId?: string }[] | undefined} musicTracks
  * @returns {VideoMusicTrack[]}
  */
 export function parseVideoMusicTracks(musicTracks) {
-  return (Array.isArray(musicTracks) ? musicTracks : [])
+  return limitMediaList(musicTracks, MAX_MUSIC_TRACKS)
     .map(track => ({
       title: boundedText(track?.song, MAX_TITLE_LENGTH),
       artist: boundedText(track?.artist, MAX_DISPLAY_NAME_LENGTH),
       album: boundedText(track?.album, MAX_TITLE_LENGTH),
       license: boundedText(track?.license, MAX_TITLE_LENGTH),
       thumbnail: '',
-      videoId: track?.videoId,
-      channelId: track?.channelId
+      videoId: isVideoId(track?.videoId) ? track.videoId : undefined,
+      channelId: boundedId(track?.channelId, CHANNEL_ID_REGEX)
     }))
     .filter(track => track.title)
 }

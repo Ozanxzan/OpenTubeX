@@ -20,14 +20,17 @@ test('concurrent managed yt-dlp updates verify against the baseline the previous
     { signedAt: 200, delay: 20 }
   ]
   const installs = []
+  const downloadLimits = []
   const context = vm.createContext({
     readSetting: async () => 'stable',
     YT_DLP_RELEASE_REPOSITORIES: { stable: 'yt-dlp/yt-dlp' },
+    MAX_MANAGED_YT_DLP_BYTES: 111,
     getYtDlpAssetName: () => 'yt-dlp_linux',
     getManagedBinaryPath: () => '/managed/yt-dlp',
     getLatestReleaseDownloadUrl: async () => 'https://example.invalid/release',
     readDownloadValidators: async () => ({ ...installed }),
-    downloadFile: async () => {
+    downloadFile: async (url, onProgress, onDownloadStart, validators, maxBytes) => {
+      downloadLimits.push(maxBytes)
       const release = releases.shift()
       await new Promise(resolve => setTimeout(resolve, release.delay))
       return { data: Buffer.from(String(release.signedAt)), validators: {} }
@@ -55,6 +58,7 @@ globalThis.downloadManagedYtDlp = downloadManagedYtDlp`, context)
 
   const results = await Promise.all([context.downloadManagedYtDlp(), context.downloadManagedYtDlp()])
   assert.deepEqual(installs, [300])
+  assert.deepEqual(downloadLimits, [111, 111])
   assert.equal(installed.signedAt, 300)
   assert.match(results[1].error, /rollback/)
 })
@@ -66,6 +70,7 @@ async function downloadUnusableYtDlp(binaryExists) {
   const context = vm.createContext({
     readSetting: async () => 'stable',
     YT_DLP_RELEASE_REPOSITORIES: { stable: 'yt-dlp/yt-dlp' },
+    MAX_MANAGED_YT_DLP_BYTES: 111,
     getYtDlpAssetName: () => 'yt-dlp.exe',
     getManagedBinaryPath: () => 'C:\\managed\\yt-dlp.exe',
     getLatestReleaseDownloadUrl: async () => 'https://example.invalid/release',
@@ -111,15 +116,19 @@ assert.ok(ffmpegStart !== -1 && ffmpegEnd > ffmpegStart, 'downloadManagedFfmpeg 
  */
 async function downloadPinnedFfmpeg({ platform, arch, pins, installed, archives }) {
   const downloads = []
+  const downloadLimits = []
   const installs = []
   const context = vm.createContext({
     ffmpegBuilds: pins,
+    MAX_MANAGED_FFMPEG_ARCHIVE_BYTES: 222,
+    MAX_MANAGED_FFMPEG_WINDOWS_ARCHIVE_BYTES: 333,
     getPinnedFfmpegBuild,
     verifyPinnedFfmpegArchive,
     getManagedBinaryPath: name => `/managed/${name}`,
     isPinnedFfmpegArchiveInstalled: async path => installed.includes(path),
-    downloadFile: async (url) => {
+    downloadFile: async (url, onProgress, onDownloadStart, validators, maxBytes) => {
       downloads.push(url)
+      downloadLimits.push(maxBytes)
       return { data: Buffer.from(archives[url]), validators: {} }
     },
     extractZipEntry: async (data, matches) => Buffer.from(['ffmpeg', 'ffprobe', 'dir/bin/ffmpeg.exe', 'dir/bin/ffprobe.exe'].find(matches)),
@@ -136,7 +145,7 @@ async function downloadPinnedFfmpeg({ platform, arch, pins, installed, archives 
   vm.runInContext(`${source.slice(ffmpegStart, ffmpegEnd).replace('export async function', 'async function')}
 globalThis.downloadManagedFfmpeg = downloadManagedFfmpeg`, context)
 
-  return { result: { ...await context.downloadManagedFfmpeg() }, downloads, installs }
+  return { result: { ...await context.downloadManagedFfmpeg() }, downloads, downloadLimits, installs }
 }
 
 const sha256 = data => createHash('sha256').update(data).digest('hex')
@@ -148,7 +157,7 @@ test('managed FFmpeg downloads that do not match their pinned checksum are not i
       ffprobe: { url: 'https://example.invalid/ffprobe.zip', sha256: sha256('ffprobe') }
     }
   }
-  const { result, downloads, installs } = await downloadPinnedFfmpeg({
+  const { result, downloads, downloadLimits, installs } = await downloadPinnedFfmpeg({
     platform: 'linux',
     arch: 'x64',
     pins,
@@ -159,12 +168,13 @@ test('managed FFmpeg downloads that do not match their pinned checksum are not i
 
   assert.equal(result.errorCode, 'MANAGED_TOOL_VERIFICATION_FAILED')
   assert.deepEqual(downloads, ['https://example.invalid/ffprobe.zip'])
+  assert.deepEqual(downloadLimits, [222])
   assert.deepEqual(installs, [])
 })
 
 test('Windows on Arm installs both binaries from one download of the pinned x64 archive', async () => {
   const archive = { url: 'https://example.invalid/win64.zip', sha256: sha256('win64') }
-  const { result, downloads, installs } = await downloadPinnedFfmpeg({
+  const { result, downloads, downloadLimits, installs } = await downloadPinnedFfmpeg({
     platform: 'win32',
     arch: 'arm64',
     pins: { 'win32-x64': { ffmpeg: archive, ffprobe: archive } },
@@ -174,6 +184,7 @@ test('Windows on Arm installs both binaries from one download of the pinned x64 
 
   assert.deepEqual(result, { version: '9.0', updated: true })
   assert.deepEqual(downloads, [archive.url])
+  assert.deepEqual(downloadLimits, [333])
   assert.deepEqual(installs, ['/managed/ffmpeg=dir/bin/ffmpeg.exe', '/managed/ffprobe=dir/bin/ffprobe.exe'])
 })
 
@@ -207,4 +218,82 @@ test('every desktop platform has a pinned FFmpeg build from its trusted host', (
       }
     }
   }
+})
+
+const downloadFileStart = source.indexOf('// Loose ceilings for managed binary downloads')
+const downloadFileEnd = source.indexOf('\n/**\n * @param {string} url\n * @returns {Promise<Buffer>}', downloadFileStart)
+assert.ok(downloadFileStart !== -1 && downloadFileEnd > downloadFileStart, 'downloadFile should be found in ytDlpBinaries.js')
+
+/**
+ * @param {Response} response
+ */
+function loadDownloadFile(response) {
+  const context = vm.createContext({ Buffer, net: { fetch: async () => response } })
+  vm.runInContext(`${source.slice(downloadFileStart, downloadFileEnd)}
+globalThis.downloadFile = downloadFile
+globalThis.MAX_MANAGED_YT_DLP_BYTES = MAX_MANAGED_YT_DLP_BYTES
+globalThis.MAX_MANAGED_FFMPEG_ARCHIVE_BYTES = MAX_MANAGED_FFMPEG_ARCHIVE_BYTES
+globalThis.MAX_MANAGED_FFMPEG_WINDOWS_ARCHIVE_BYTES = MAX_MANAGED_FFMPEG_WINDOWS_ARCHIVE_BYTES`, context)
+  return context
+}
+
+test('a binary download that streams past its ceiling is cancelled and rejected', async () => {
+  let pulls = 0
+  let cancelled = false
+  const body = new ReadableStream({
+    pull(controller) {
+      pulls++
+      controller.enqueue(new Uint8Array(1024 * 1024))
+    },
+    cancel() { cancelled = true }
+  })
+  // the host lies about the size, so only counting what arrives can stop it
+  const context = loadDownloadFile(new Response(body, { headers: { 'content-length': '10' } }))
+  let started = false
+  const percents = []
+
+  await assert.rejects(
+    context.downloadFile('https://example.invalid/yt-dlp_linux', percent => percents.push(percent), () => { started = true }, null, 4 * 1024 * 1024),
+    /larger than the 4194304 byte limit/
+  )
+  assert.equal(started, true)
+  assert.equal(cancelled, true)
+  assert.ok(pulls < 20, `stream kept being read: ${pulls} pulls`)
+  assert.ok(percents.every(percent => percent <= 100))
+})
+
+test('a binary download declared larger than its ceiling is rejected before it starts', async () => {
+  let pulls = 0
+  let cancelled = false
+  const body = new ReadableStream({
+    pull(controller) {
+      pulls++
+      controller.enqueue(new Uint8Array(1024))
+    },
+    cancel() { cancelled = true }
+  }, { highWaterMark: 0 })
+  const context = loadDownloadFile(new Response(body, { headers: { 'content-length': '5000000' } }))
+  let started = false
+
+  await assert.rejects(
+    context.downloadFile('https://example.invalid/ffmpeg.zip', undefined, () => { started = true }, null, 4 * 1024 * 1024),
+    /larger than the 4194304 byte limit/
+  )
+  assert.equal(started, false)
+  assert.equal(pulls, 0)
+  assert.equal(cancelled, true)
+})
+
+test('a binary download exactly at its ceiling still succeeds', async () => {
+  const context = loadDownloadFile(new Response(new Uint8Array(4 * 1024 * 1024), {
+    headers: { 'content-length': '4194304', etag: '"abc"' }
+  }))
+
+  const { data, validators } = await context.downloadFile('https://example.invalid/yt-dlp', undefined, undefined, null, 4 * 1024 * 1024)
+  assert.equal(data.length, 4 * 1024 * 1024)
+  assert.equal(validators.etag, '"abc"')
+  // the ceilings stay several times the largest legitimate releases
+  assert.ok(context.MAX_MANAGED_YT_DLP_BYTES >= 3 * 41443808)
+  assert.ok(context.MAX_MANAGED_FFMPEG_ARCHIVE_BYTES >= 3 * 34064287)
+  assert.ok(context.MAX_MANAGED_FFMPEG_WINDOWS_ARCHIVE_BYTES >= 2 * 206013342)
 })

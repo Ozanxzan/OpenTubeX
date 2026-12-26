@@ -128,7 +128,15 @@ test('ignores attribute cards that are not square album art', () => {
  * Shape captured from a real watch page in YouTube's newer description layout,
  * which credits the album in a hero card.
  */
-function albumHeroCardSection() {
+/**
+ * @param {object} [overrides]
+ * @param {string} [overrides.title]
+ * @param {string} [overrides.artist]
+ * @param {string} [overrides.label]
+ * @param {string} [overrides.thumbnail]
+ * @param {unknown} [overrides.playlistId]
+ */
+function albumHeroCardSection({ title = 'Album Title', artist = 'Album Artist', label = 'Album', thumbnail = 'https://yt3.googleusercontent.com/album-cover', playlistId = 'OLAK5uy_album' } = {}) {
   const metadataRow = (content) => ({ metadataParts: [{ text: { content }, maxLines: 2 }], a11yLabel: content })
   return Parser.parseItem({
     itemSectionRenderer: {
@@ -137,21 +145,21 @@ function albumHeroCardSection() {
           cardStyle: 'CARD_STYLE_TONAL',
           background: {
             heroCardBackgroundViewModel: {
-              image: { sources: [{ url: 'https://yt3.googleusercontent.com/album-cover', width: 0, height: 0 }], contentMode: 'CONTENT_MODE_SCALE_ASPECT_FILL' }
+              image: { sources: [{ url: thumbnail, width: 0, height: 0 }], contentMode: 'CONTENT_MODE_SCALE_ASPECT_FILL' }
             }
           },
           bodyContent: {
             heroCardBodyViewModel: {
               bodyContent: {
                 linearLayoutViewModel: {
-                  items: [{ contentMetadataViewModel: { metadataRows: [metadataRow('Album Title'), metadataRow('Album Artist')] } }],
+                  items: [{ contentMetadataViewModel: { metadataRows: [metadataRow(title), metadataRow(artist)] } }],
                   linearLayoutContainerConfiguration: { justifyContent: 'JUSTIFY_CONTENT_FLEX_END' }
                 }
               },
               topContent: {
                 thumbnailBadgeViewModel: {
                   icon: { sources: [{ clientResource: { imageName: 'YTICON_FILL_AUDIO_S24' } }] },
-                  text: 'Album',
+                  text: label,
                   badgeStyle: 'THUMBNAIL_OVERLAY_BADGE_STYLE_DEFAULT'
                 }
               }
@@ -166,7 +174,7 @@ function albumHeroCardSection() {
               onTap: {
                 innertubeCommand: {
                   commandMetadata: { webCommandMetadata: { url: '/playlist?list=OLAK5uy_album&playnext=1&index=1', webPageType: 'WEB_PAGE_TYPE_WATCH', rootVe: 3832 } },
-                  watchPlaylistEndpoint: { playlistId: 'OLAK5uy_album' }
+                  watchPlaylistEndpoint: { playlistId }
                 }
               }
             }
@@ -197,7 +205,7 @@ test('credits the album from the newer hero card layout', () => {
 
 test('falls back to the older music section layout', () => {
   const musicTracks = [
-    { song: 'Song', artist: 'Artist', album: 'Album', license: 'Label (on behalf of Artist)', videoId: 'abcdefghijk', channelId: 'UC123' },
+    { song: 'Song', artist: 'Artist', album: 'Album', license: 'Label (on behalf of Artist)', videoId: 'abcdefghijk', channelId: 'UC1234567890123456789012' },
     { song: undefined, artist: 'Empty track' }
   ]
 
@@ -209,7 +217,7 @@ test('falls back to the older music section layout', () => {
       license: 'Label (on behalf of Artist)',
       thumbnail: '',
       videoId: 'abcdefghijk',
-      channelId: 'UC123'
+      channelId: 'UC1234567890123456789012'
     }
   ])
 })
@@ -257,4 +265,111 @@ test('cuts absurd credited fields like a title or display name, keeping legitima
   assert.deepEqual(parseVideoMusicTracks([null, 'Song', { song: 42, artist: 'Artist' }]), [])
   const [partial] = parseVideoMusicTracks([{ song: 'Song', artist: {}, album: [], license: null }])
   assert.deepEqual([partial.title, partial.artist, partial.album, partial.license], ['Song', '', '', ''])
+})
+
+test('examines only the first hundred older-layout tracks, like an Invidious response', () => {
+  const song = (index) => ({ song: `Song ${index}`, artist: 'Artist' })
+  const many = parseVideoMusicTracks(Array.from({ length: 1_000_000 }, (_, index) => song(index)))
+  assert.equal(many.length, 100)
+  assert.equal(many.at(-1).title, 'Song 99')
+
+  // Entries past the bound are not examined, so they cannot push past it
+  const late = parseVideoMusicTracks([...Array.from({ length: 100 }, () => null), song(100)])
+  assert.deepEqual(late, [])
+
+  // A compilation crediting a hundred songs keeps every one
+  assert.equal(parseVideoMusicTracks(Array.from({ length: 100 }, (_, index) => song(index))).length, 100)
+})
+
+test('links only video and channel IDs in the shape YouTube links', () => {
+  const [track] = parseVideoMusicTracks([{
+    song: 'Song',
+    videoId: { id: 'abcdefghijk' },
+    channelId: 42
+  }])
+  assert.equal(track.videoId, undefined)
+  assert.equal(track.channelId, undefined)
+
+  const [path] = parseVideoMusicTracks([{ song: 'Song', videoId: '../../watch', channelId: 'UC123' }])
+  assert.equal(path.videoId, undefined)
+  assert.equal(path.channelId, undefined)
+
+  const [linked] = parseVideoMusicTracks([{
+    song: 'Song',
+    videoId: 'Mwq5L8U7s98',
+    channelId: 'UC1234567890123456789012'
+  }])
+  assert.equal(linked.videoId, 'Mwq5L8U7s98')
+  assert.equal(linked.channelId, 'UC1234567890123456789012')
+})
+
+test('caps the credited cards and cuts their fields like a title or display name', () => {
+  const long = 'x'.repeat(100_000)
+  const giantArt = `https://example.com/${'a'.repeat(100_000)}`
+  const card = () => rawMusicCard({
+    title: long,
+    subtitle: long,
+    secondarySubtitle: { content: long },
+    image: { sources: [{ url: giantArt }] },
+    onTap: { innertubeCommand: { watchEndpoint: { videoId: { id: 'Mwq5L8U7s98' } } } }
+  })
+
+  const tracks = parseLocalVideoMusicTracks(videoInfo({ items: [musicSection(Array.from({ length: 1000 }, card))] }))
+
+  assert.equal(tracks.length, 100)
+  assert.equal(tracks[0].title.length, 500)
+  assert.equal(tracks[0].artist.length, 200)
+  assert.equal(tracks[0].album.length, 500)
+  assert.equal(tracks[0].thumbnail, '')
+  assert.equal(tracks[0].videoId, undefined)
+
+  // Album art at the media bound and credited fields at theirs stay whole
+  const art = `https://example.com/${'a'.repeat(8192 - 'https://example.com/'.length)}`
+  const [kept] = parseLocalVideoMusicTracks(videoInfo({
+    items: [musicSection([rawMusicCard({
+      title: 't'.repeat(500),
+      subtitle: 'a'.repeat(200),
+      secondarySubtitle: { content: 'b'.repeat(500) },
+      image: { sources: [{ url: art }] }
+    })])]
+  }))
+  assert.equal(kept.title.length, 500)
+  assert.equal(kept.artist.length, 200)
+  assert.equal(kept.album.length, 500)
+  assert.equal(kept.thumbnail, art)
+  assert.equal(kept.videoId, 'Mwq5L8U7s98')
+})
+
+test('cuts the hero card fields and links only a playlist ID in shape', () => {
+  const long = 'x'.repeat(100_000)
+  const [track] = parseLocalVideoMusicTracks(videoInfo({
+    items: [albumHeroCardSection({
+      title: long,
+      artist: long,
+      label: long,
+      thumbnail: `https://example.com/${'a'.repeat(100_000)}`,
+      playlistId: { id: 'OLAK5uy_album' }
+    })]
+  }))
+
+  assert.equal(track.title.length, 500)
+  assert.equal(track.artist.length, 200)
+  assert.equal(track.label.length, 200)
+  assert.equal(track.thumbnail, '')
+  assert.equal(track.playlistId, undefined)
+})
+
+test('reads a structured description in another shape as no music instead of throwing', () => {
+  assert.deepEqual(parseLocalVideoMusicTracks(null), [])
+  assert.deepEqual(parseLocalVideoMusicTracks(undefined), [])
+  assert.deepEqual(parseLocalVideoMusicTracks({}), [])
+  assert.deepEqual(parseLocalVideoMusicTracks({ page: null }), [])
+  assert.deepEqual(parseLocalVideoMusicTracks({ page: [null, { engagement_panels: 'panels' }] }), [])
+  assert.deepEqual(parseLocalVideoMusicTracks({
+    page: [{}, { engagement_panels: [{ panel_identifier: 'engagement-panel-structured-description', content: { items: 'sections' } }] }]
+  }), [])
+  assert.deepEqual(parseLocalVideoMusicTracks({
+    music_tracks: 'tracks',
+    page: [{}, { engagement_panels: [null, { panel_identifier: 'engagement-panel-structured-description', content: { items: [null, 'section', {}] } }] }]
+  }), [])
 })
