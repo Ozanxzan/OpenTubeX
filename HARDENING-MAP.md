@@ -1253,3 +1253,18 @@ Pekerja 2: harness subscription-network-recovery diperbaiki,
 Peninjau: rantai owner alias global saja yang diterima.
 Lint, typecheck, test 111 lulus. Sisa harness import belum
 terlatih, verifikasi perangkat fisik, plural i18n.
+
+### 2026-12-26 ronde 82, commit ronde ini
+
+Pekerja 1: harness subscription-network-recovery memasok
+import asli yang belum terlatih (toRaw, Yattee Shorts dates,
+premiere RSS/exact-date, trio subscription-premieres, toast,
+cancel Android, setLocalStorageItem), 7 test baru 99/99,
+penjaga anti-basi import.
+Pekerja 2: timestamp rasio/skor/detik mustahil tidak jadi
+tautan seek atau chapter, label tautan berisi timestamp
+tidak membuat anchor bersarang.
+Peninjau: anti-basi menangkap namespace/default+named dan
+hasOwn anti-prototipe, label bertag bersarang ikut terlindung.
+Lint, typecheck, test 110 lulus. Sisa verifikasi perangkat
+fisik, plural i18n menunggu penerjemah.

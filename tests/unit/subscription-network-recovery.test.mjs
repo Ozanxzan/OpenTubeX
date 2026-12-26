@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import vm from 'node:vm'
-import { shallowReactive } from 'vue'
+import { reactive, shallowReactive, toRaw } from 'vue'
 import { createI18n } from 'vue-i18n'
 import { load } from 'js-yaml'
 import { YTNodes } from 'youtubei.js'
@@ -20,7 +20,12 @@ import { buildRequestDiagnostic, classifyRequestFailure, formatRequestDiagnostic
 import { getSubscriptionsForFeed, listsSubscriptionChannelError } from '../../src/renderer/helpers/subscription-channels.js'
 import { filterSubscriptionsForFeed } from '../../src/renderer/helpers/subscription-groups.js'
 import { extractAssignedJsonObject } from '../../src/renderer/helpers/assigned-json.js'
-import { getSubscriptionVideoSortTimestamp, mergeExactPublicationDates, updateUpcomingPremiereState, reconcileFetchedSubscriptionEntries } from '../../src/renderer/helpers/subscription-entries.js'
+import { applyRssPremiereVerdict, collectResolvedNonPremiereVideoIds, getSubscriptionVideoSortTimestamp, lacksExactPublicationDates, mergeExactPublicationDates, mergeSubscriptionShortThumbnails, mergeUpcomingSubscriptionFeedPublished, updateUpcomingPremiereState, reconcileFetchedSubscriptionEntries } from '../../src/renderer/helpers/subscription-entries.js'
+import { fillYatteeShortDates } from '../../src/renderer/helpers/api/yattee.js'
+import { getInvidiousSubscriptionPremiereUpdate, getLocalSubscriptionPremiereUpdate, shouldRefreshSubscriptionPremiere } from '../../src/renderer/helpers/subscription-premieres.js'
+import { shouldShowProgressStartToast } from '../../src/renderer/helpers/progressPresentation.js'
+import { cancelAndroidSubscriptionRefresh } from '../../src/renderer/helpers/androidSubscriptionRefresh.js'
+import { setLocalStorageItem } from '../../src/renderer/helpers/safeLocalStorage.js'
 import { usesInvidiousApi } from '../../src/apiBackends.js'
 import { canKeepSubscriptionFeedWithoutNewUploads, hasNoNewSubscriptionUploads, isSubscriptionFeedRecentlyFetched } from '../../src/renderer/helpers/subscriptionUploadCheck.js'
 import { selectSubscriptionCollaborationChecks } from '../../src/renderer/helpers/subscriptionCollaborationChecks.js'
@@ -41,14 +46,33 @@ const filtersSource = (await readFile(new URL('../../src/renderer/helpers/subscr
 const shortPublicationSource = (await readFile(new URL('../../src/renderer/helpers/api/short-publication.js', import.meta.url), 'utf8'))
   .replace(/^import .* from .*\n/gm, '').replace(/^export /gm, '')
 
-const source = (await readFile(new URL('../../src/renderer/helpers/subscriptions.js', import.meta.url), 'utf8'))
+const subscriptionsSource = await readFile(new URL('../../src/renderer/helpers/subscriptions.js', import.meta.url), 'utf8')
+const source = subscriptionsSource
   .replace(/^import[\s\S]*? from ['"][^'"]+['"]\n/gm, '')
   .replace(/^export \{[\s\S]*?\}\n/gm, '')
   .replace(/^export /gm, '')
 
+// Every name subscriptions.js imports must be supplied below, real where the
+// module loads outside the bundler, or declared by a source loaded into the
+// context. A new import fails here instead of silently going unexercised
+// until some path happens to reach it and throws a ReferenceError.
+const importedNames = [...subscriptionsSource.matchAll(/^import\s+([\s\S]*?)\s+from\s+['"][^'"]+['"]/gm)]
+  .flatMap(([, clause]) => {
+    const names = [...(clause.match(/\{([^}]+)\}/)?.[1] ?? '').split(',')
+      .map(name => name.trim().split(/\s+as\s+/).at(-1))]
+    // A default or namespace import may precede the named ones
+    names.push(clause.replace(/\{[^}]+\}/, '').replace(/,\s*$/, '').trim().replace(/^\*\s+as\s+/, ''))
+    return names.filter(Boolean)
+  })
+const declaredNames = new Set(
+  [networkSource, errorStoreSource, filtersSource, shortPublicationSource].join('\n')
+    .matchAll(/^(?:export\s+)?(?:async\s+function|function|const|let|var|class)\s+([A-Za-z_$][\w$]*)/gm)
+    .map(([, name]) => name)
+)
+
 // Exercise the real refresh, fallback, cache, and notification paths with fake
 // platform APIs. Bundler-only imports are supplied in the isolated context.
-function createRefresh({ online = true, feed = 'Shorts', error = new TypeError('Failed to fetch'), webCors = false, backend = 'local', fallbackWorks = false, rssStatus = 200, channelInfo = { has_shorts: true, getShorts: async () => ({ videos: [] }) }, playlistError = null, playlistItems = [], stallChannelProbe = false, channelStatus = rssStatus, scraperError = null, shortPublishDate = '2026-09-06T12:00:00Z', watchPageStatus = 200, beforeShortMetadata = async () => {}, beforeWrite = async () => {}, finishNative = async () => {}, useRssFeeds = true, channelFeeds = {}, beforeCollaborations = async () => {}, beforeAutomaticDownloads = async () => {}, desktop = false, beforeRequest = async () => {}, startTimer = setTimeout } = {}) {
+function createRefresh({ online = true, feed = 'Shorts', error = new TypeError('Failed to fetch'), webCors = false, backend = 'local', fallbackWorks = false, rssStatus = 200, channelInfo = { has_shorts: true, getShorts: async () => ({ videos: [] }) }, playlistError = null, playlistItems = [], stallChannelProbe = false, channelStatus = rssStatus, scraperError = null, shortPublishDate = '2026-09-06T12:00:00Z', watchPage = null, watchPageStatus = 200, invidiousVideo = null, channelShorts = null, videoInformation = null, beforeShortMetadata = async () => {}, beforeWrite = async () => {}, finishNative = async () => {}, useRssFeeds = true, channelFeeds = {}, beforeCollaborations = async () => {}, beforeAutomaticDownloads = async () => {}, desktop = false, beforeRequest = async () => {}, startTimer = setTimeout } = {}) {
   const window = new EventTarget()
   if (desktop) {
     window.ftElectron = {
@@ -62,6 +86,8 @@ function createRefresh({ online = true, feed = 'Shorts', error = new TypeError('
   }
   const navigator = { onLine: online }
   const toasts = []
+  const allTabToasts = []
+  const videoInfoRequests = []
   const warnings = []
   const copied = []
   const navigations = []
@@ -102,11 +128,15 @@ function createRefresh({ online = true, feed = 'Shorts', error = new TypeError('
       return {
         ok: true,
         status: 200,
-        text: async () => `var ytInitialPlayerResponse = ${JSON.stringify({
+        text: async () => watchPage?.(videoId) ?? `var ytInitialPlayerResponse = ${JSON.stringify({
         videoDetails: { videoId },
         microformat: { playerMicroformatRenderer: { publishDate: shortPublishDate } }
       })};`
       }
+    }
+    if (url.includes('/api/v1/videos/')) {
+      const videoId = decodeURIComponent(url.split('/api/v1/videos/')[1])
+      return { ok: true, status: 200, json: async () => invidiousVideo?.(videoId) ?? { videoId }, text: async () => '' }
     }
     const status = url.includes('/feed/channel/') ? channelStatus : rssStatus
     return { videos: [], posts: [], ok: status >= 200 && status < 300, status, text: async () => '<feed><author><name>Channel</name></author></feed>' }
@@ -120,6 +150,7 @@ function createRefresh({ online = true, feed = 'Shorts', error = new TypeError('
   const fetchInvidious = fallbackWorks && backend === 'local' ? fetchFallback : fetchChannel
   const context = vm.createContext({
     shallowReactive,
+    toRaw,
     syncYouTubeSubscriptionsBeforeRefresh: () => null,
     isMissingChannelError: err => err?.message === 'This channel does not exist.',
     openInternalPath: location => navigations.push(location),
@@ -140,6 +171,14 @@ function createRefresh({ online = true, feed = 'Shorts', error = new TypeError('
     process: { env: { IS_ELECTRON: desktop, IS_CAPACITOR: !desktop, SUPPORTS_LOCAL_API: true } },
     store: {
       getters,
+      // Mirrors the getters so seeding from the raw caches sees test data
+      state: {
+        subscriptionCache: {
+          get videoCache() { return getters.getVideoCache },
+          get shortsCache() { return getters.getShortsCache },
+          get liveCache() { return getters.getLiveCache },
+        }
+      },
       commit(key, value) { if (key === 'setSubscriptionFeedRefreshInProgress') getters.getSubscriptionFeedRefreshInProgress = value },
       async dispatch(key, value) {
         // Loads of the library parts that startup deferred
@@ -163,8 +202,19 @@ function createRefresh({ online = true, feed = 'Shorts', error = new TypeError('
     getSubscriptionsForFeed,
     listsSubscriptionChannelError,
     filterSubscriptionsForFeed,
+    applyRssPremiereVerdict,
+    collectResolvedNonPremiereVideoIds,
+    lacksExactPublicationDates,
     mergeExactPublicationDates,
+    mergeUpcomingSubscriptionFeedPublished,
     reconcileFetchedSubscriptionEntries,
+    fillYatteeShortDates,
+    getInvidiousSubscriptionPremiereUpdate,
+    getLocalSubscriptionPremiereUpdate,
+    shouldRefreshSubscriptionPremiere,
+    shouldShowProgressStartToast,
+    cancelAndroidSubscriptionRefresh,
+    setLocalStorageItem,
     canKeepSubscriptionFeedWithoutNewUploads,
     hasNoNewSubscriptionUploads,
     isSubscriptionFeedRecentlyFetched,
@@ -187,6 +237,8 @@ function createRefresh({ online = true, feed = 'Shorts', error = new TypeError('
     getInvidiousApiErrorMessage: () => 'Invidious API Error (Click to copy)',
     copyToClipboard: text => copied.push(text),
     showToast: (...args) => toasts.push(args),
+    // utils.js does not load outside the bundler; record its call shape
+    showToastOnAllTabs: (...args) => allTabToasts.push(args),
     localApiFetch: fetchLocal,
     fetch: webCors ? async () => { throw new TypeError('Failed to fetch') } : fetchChannel,
     invidiousFetch: fetchInvidious,
@@ -204,7 +256,15 @@ function createRefresh({ online = true, feed = 'Shorts', error = new TypeError('
     getLocalChannelLiveStreams: async url => { if (scraperError) throw scraperError; return fetchLocal(url) },
     getInvidiousChannelVideos: async url => { if (scraperError) throw scraperError; return fetchInvidious(url) },
     getInvidiousChannelLive: async url => { if (scraperError) throw scraperError; return fetchInvidious(url) },
-    getInvidiousChannelShorts: async url => { if (scraperError) throw scraperError; return fetchInvidious(url) },
+    getInvidiousChannelShorts: async url => {
+      if (scraperError) throw scraperError
+      if (channelShorts) { requests.push(url); return { videos: channelShorts } }
+      return fetchInvidious(url)
+    },
+    invidiousGetVideoInformation: async videoId => {
+      videoInfoRequests.push(videoId)
+      return videoInformation?.(videoId) ?? { videoId }
+    },
     getLocalChannelCommunity: async id => (await fetchLocal(id)).posts,
     invidiousGetCommunityPosts: fetchInvidious,
     getLocalChannel: async () => channelInfo,
@@ -221,7 +281,7 @@ function createRefresh({ online = true, feed = 'Shorts', error = new TypeError('
     parseSubscriptionRss,
     parseRssUpcomingInfo,
     isRssUpcomingPremiereCandidate,
-    mergeSubscriptionShortThumbnails: videos => videos,
+    mergeSubscriptionShortThumbnails,
     DOMParser: class {
       parseFromString() {
         return { querySelector: () => ({ textContent: 'Channel' }), querySelectorAll: () => [] }
@@ -241,7 +301,11 @@ function createRefresh({ online = true, feed = 'Shorts', error = new TypeError('
       init?.signal?.addEventListener('abort', () => reject(createAbortError()), { once: true })
     })
   }
-  vm.runInContext(`${errorStoreSource}\n${filtersSource}\n${shortPublicationSource}\n${source}\nglobalThis.api = { refreshSubscriptionVideosFromRemote, refreshSubscriptionShortsFromRemote, refreshSubscriptionLiveFromRemote, refreshSubscriptionPostsFromRemote, retrySubscriptionChannels, cancelSubscriptionRefresh, updateVideoListAfterProcessing, subscriptionChannelErrors, setSubscriptionChannelError, clearSubscriptionChannelErrors, registerShownSubscriptionErrorBox, notifyNewSubscriptionChannelErrors }`, context)
+  const missingImports = importedNames.filter(name => !Object.hasOwn(context, name) && !declaredNames.has(name))
+  if (missingImports.length > 0) {
+    throw new Error(`subscription-network-recovery harness does not supply: ${missingImports.join(', ')}`)
+  }
+  vm.runInContext(`${errorStoreSource}\n${filtersSource}\n${shortPublicationSource}\n${source}\nglobalThis.api = { refreshSubscriptionVideosFromRemote, refreshSubscriptionShortsFromRemote, refreshSubscriptionLiveFromRemote, refreshSubscriptionPostsFromRemote, retrySubscriptionChannels, cancelSubscriptionRefresh, requestSubscriptionRefreshCancellation, getSubscriptionRefreshCancelCount, refreshSubscriptionPremieres, enrichSubscriptionRssEntries, enrichScrapedPublicationDates, updateVideoListAfterProcessing, subscriptionChannelErrors, setSubscriptionChannelError, clearSubscriptionChannelErrors, registerShownSubscriptionErrorBox, notifyNewSubscriptionChannelErrors }`, context)
   return {
     get details() {
       return [...context.api.subscriptionChannelErrors.values()].flatMap(errors => Object.values(errors).map(error => error.trace)).join('\n')
@@ -254,6 +318,8 @@ function createRefresh({ online = true, feed = 'Shorts', error = new TypeError('
     requests,
     fallbackRequests,
     toasts,
+    allTabToasts,
+    videoInfoRequests,
     warnings,
     copied,
     writes,
@@ -1343,3 +1409,183 @@ test('a refresh pauses between batches only for requests that YouTube limits, an
   // Every source fails, so the last 40 channels count too
   assert.deepEqual(await refreshInBatches({ useRssFeeds: false, scraperError: new Error('Request failed with status code 500'), rssStatus: 500 }), [2000, 2000, 1000, 2000, 2000])
 })
+
+test('a refresh shows its start toast on all tabs only when progress is not a notification', async () => {
+  const app = createRefresh({ feed: 'Videos' })
+  app.getters.getActiveProfile.subscriptions = [{ id: 'UC0' }]
+  app.getters.getEffectiveShowProgressBarToast = false
+  app.reconnect()
+  await app.refresh({ t: key => key, showStartToast: true })
+  assert.deepEqual(JSON.parse(JSON.stringify(app.allTabToasts)), [['Subscriptions.Refreshing Subscription Videos', 5000, ['fas', 'arrows-rotate']]])
+
+  app.getters.getEffectiveShowProgressBarToast = true
+  await app.refresh({ t: key => key, showStartToast: true })
+  assert.equal(app.allTabToasts.length, 1, 'the persistent notification replaces the start toast')
+})
+
+test('requesting cancellation from another window records it in storage', () => {
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
+  const values = new Map()
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    value: { getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, value) }
+  })
+  try {
+    const app = createRefresh()
+    // Capacitor also cancels the native refresh, which is a no-op without its plugin
+    app.requestSubscriptionRefreshCancellation()
+    assert.match(values.get('opentubex.subscriptionAutoRefresh.cancel'), /^\d+-1$/)
+    assert.equal(app.getSubscriptionRefreshCancelCount(), 1)
+    app.requestSubscriptionRefreshCancellation()
+    assert.match(values.get('opentubex.subscriptionAutoRefresh.cancel'), /^\d+-2$/)
+  } finally {
+    if (descriptor) Object.defineProperty(globalThis, 'localStorage', descriptor)
+    else delete globalThis.localStorage
+  }
+})
+
+test('Yattee Shorts reuse cached dates and look up only the undated ones', async () => {
+  const app = createRefresh({
+    backend: 'yattee',
+    channelShorts: [
+      { videoId: 'dated-short', published: 1_700_000_000_000 },
+      { videoId: 'cached-short' },
+      { videoId: 'new-short' },
+      { videoId: 'missing-short' }
+    ],
+    videoInformation: videoId => ({ videoId, published: videoId === 'new-short' ? 1_700_100_000 : 1_700_200_000 })
+  })
+  app.getters.getActiveProfile.subscriptions = [{ id: 'UC0' }]
+  app.getters.getBackendFallback = false
+  app.getters.getShortsCache = {
+    UC0: {
+      timestamp: new Date(),
+      videos: [
+        { videoId: 'cached-short', published: 1_699_000_000_000 },
+        { videoId: 'missing-short', published: 1_698_000_000_000, isYatteePublicationDateMissing: true }
+      ]
+    }
+  }
+  app.reconnect()
+  await app.refresh({ t: key => key })
+
+  assert.deepEqual([...app.videoInfoRequests].sort(), ['missing-short', 'new-short'])
+  const { videos } = app.writes.find(write => write.key === 'updateSubscriptionShortsCacheByChannel').value
+  assert.deepEqual(videos.map(video => [video.videoId, video.published]), [
+    ['dated-short', 1_700_000_000_000],
+    ['cached-short', 1_699_000_000_000],
+    ['new-short', 1_700_100_000_000],
+    ['missing-short', 1_700_200_000_000]
+  ])
+})
+
+test('RSS premiere enrichment seeds known non-premieres from the raw caches and checks new candidates', async () => {
+  const premiereAt = Date.parse('2030-01-01T12:00:00Z')
+  const app = createRefresh({
+    watchPage: videoId => `var ytInitialPlayerResponse = ${JSON.stringify({
+      videoDetails: { videoId, isUpcoming: true, isLive: true, isLiveContent: false },
+      microformat: { playerMicroformatRenderer: { liveBroadcastDetails: { scheduledStartTime: String(premiereAt / 1000) } } }
+    })};`
+  })
+  app.getters.getSubscriptionCacheReady = true
+  app.getters.getVideoCache = reactive({
+    UC0: { videos: [{ videoId: 'known-upload', isUpcoming: false }] }
+  })
+  app.reconnect()
+
+  const entries = await app.enrichSubscriptionRssEntries([
+    { videoId: 'known-upload', isRSS: true, isUpcoming: null, viewCount: 0, published: premiereAt - 86_400_000 },
+    { videoId: 'premiere-upload', isRSS: true, isUpcoming: null, viewCount: 0, published: premiereAt - 86_400_000 },
+    { videoId: 'popular-upload', isRSS: true, isUpcoming: null, viewCount: 100, published: premiereAt - 86_400_000 }
+  ])
+
+  assert.deepEqual(app.requests, ['https://www.youtube.com/watch?v=premiere-upload'],
+    'the seeded verdict and the viewed upload need no watch page')
+  assert.equal(entries[0].isUpcoming, false)
+  assert.equal(entries[1].isUpcoming, true)
+  assert.equal(entries[1].isPremiere, true)
+  assert.equal(entries[1].published, premiereAt)
+  assert.equal(entries[2].isUpcoming, null)
+})
+
+test('scraped entries get exact and announcement dates from the upload feed only when missing', async () => {
+  const exact = Date.parse('2026-09-06T10:00:00Z')
+  const announced = Date.parse('2026-09-05T10:00:00Z')
+  const premiereAt = Date.parse('2026-09-07T10:00:00Z')
+  const entry = (videoId, published) =>
+    `<entry><yt:videoId>${videoId}</yt:videoId><title>Upload</title><link rel="alternate" href="https://www.youtube.com/watch?v=${videoId}"/><published>${new Date(published).toISOString()}</published></entry>`
+  const app = createRefresh({
+    channelFeeds: {
+      UC0: `<feed xmlns="http://www.w3.org/2005/Atom" xmlns:yt="http://www.youtube.com/xml/schemas/2015"><author><name>Channel</name></author>${entry('newest', exact)}${entry('premiere', announced)}</feed>`
+    }
+  })
+  app.getters.getShowExactPublishDates = true
+  app.getters.getShowScheduledLiveStreamsFirst = false
+  app.getters.getVideoCache = { UC0: { videos: [{ videoId: 'newest', published: exact - 3_600_000 }] } }
+  app.reconnect()
+
+  const videos = await app.enrichScrapedPublicationDates('videos', 'UC0', [
+    { videoId: 'premiere', isUpcoming: true, published: premiereAt },
+    { videoId: 'newest', published: exact - 3_600_000 }
+  ])
+  assert.equal(videos[0].subscriptionFeedPublished, announced)
+  assert.equal(videos[0].published, premiereAt)
+  assert.deepEqual([videos[1].published, videos[1].isPublishedExact], [exact, true])
+  assert.equal(app.requests.length, 1)
+
+  const dated = [{ videoId: 'newest', published: exact, isPublishedExact: true }]
+  assert.equal(await app.enrichScrapedPublicationDates('videos', 'UC0', dated), dated)
+  assert.equal(app.requests.length, 1, 'already exact dates need no upload feed')
+})
+
+for (const backend of ['local', 'invidious']) {
+  test(`the premiere poller refreshes due premieres through the ${backend} API and keeps the cache timestamp`, async () => {
+    const timestamp = new Date('2026-09-06T00:00:00Z')
+    const app = createRefresh({
+      backend,
+      watchPage: videoId => `var ytInitialPlayerResponse = ${JSON.stringify({
+        videoDetails: { videoId, isUpcoming: false, isLive: false, isLiveContent: false, lengthSeconds: '120', viewCount: '42' },
+        playabilityStatus: { status: 'OK' },
+        microformat: {
+          playerMicroformatRenderer: {
+            publishDate: '2026-09-06T12:00:00Z',
+            liveBroadcastDetails: { isLiveNow: false }
+          }
+        }
+      })};`,
+      invidiousVideo: videoId => ({ videoId, liveNow: true, isUpcoming: false, viewCount: 7, lengthSeconds: 60 })
+    })
+    app.getters.getActiveProfile.subscriptions = [{ id: 'UC0' }]
+    app.getters.getApiServerUrl = 'https://invidious.example'
+    app.getters.getSubscriptionCacheReady = true
+    app.getters.getSubscriptionFeedRefreshInProgress = false
+    app.getters.getVideoCache = {
+      UC0: {
+        timestamp,
+        videos: [
+          { videoId: 'due-premiere', isPremiere: true, isUpcoming: true, premiereDate: new Date(Date.now() - 60_000) },
+          { videoId: 'future-premiere', isPremiere: true, isUpcoming: true, premiereDate: new Date(Date.now() + 3_600_000) },
+          { videoId: 'plain-upload', published: timestamp.getTime() }
+        ]
+      }
+    }
+    app.reconnect()
+    await app.refreshSubscriptionPremieres(() => true)
+
+    assert.equal(app.requests.length, 1)
+    assert.ok(app.requests[0].includes('due-premiere'))
+    const write = app.writes.find(({ key }) => key === 'updateSubscriptionVideosCacheByChannel')
+    assert.equal(write.value.timestamp, timestamp)
+    const [due, future] = write.value.videos
+    if (backend === 'local') {
+      assert.deepEqual(
+        [due.isUpcoming, due.isPremiere, due.published, due.isPublishedExact, due.viewCount],
+        [false, false, Date.parse('2026-09-06T12:00:00Z'), true, 42]
+      )
+    } else {
+      assert.deepEqual([due.liveNow, due.isLive, due.isUpcoming, due.viewCount], [true, true, false, 7])
+    }
+    assert.equal(future.isUpcoming, true)
+    assert.deepEqual(app.updatedFeeds, ['videos'])
+  })
+}

@@ -36,6 +36,16 @@ test('caps Innertube and description chapter titles at a display length, keeping
   assert.ok(chapters.every(chapter => Object.isFrozen(chapter)))
 })
 
+test('does not read ratios, scores or impossible seconds as chapters', () => {
+  const chapters = methods.extractChaptersFromDescription(
+    '0:00 Intro\n16:9 Widescreen version\n2:1 Final score\n12:99 Bonus\n1:90:00 Later\n90:00 Real chapter'
+  )
+  assert.deepEqual(chapters.map(chapter => [chapter.title, chapter.startSeconds]), [
+    ['Intro', 0],
+    ['Real chapter', 5400]
+  ])
+})
+
 test('caps SponsorBlock community chapter titles the same way', async () => {
   const chapters = await methods.getSponsorBlockCommunityChapters.call(
     { useSponsorBlock: true, isLive: false, isPostLiveDvr: false, videoId: 'video' },

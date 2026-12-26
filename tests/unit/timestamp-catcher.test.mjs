@@ -48,6 +48,23 @@ test('leaves times in tag attributes unchanged', () => {
   assert.equal(displayText(`${linked} from 0:05`), `${linked} from ${link(5, '0:05')}`)
 })
 
+test('leaves ratios, scores and impossible seconds as plain text', () => {
+  assert.equal(
+    displayText('Shot in 16:9, won 2:1, at 12:99 and 1:90:00, from 90:00'),
+    `Shot in 16:9, won 2:1, at 12:99 and 1:90:00, from ${link(5400, '90:00')}`
+  )
+})
+
+test('leaves times in plain link labels unchanged', () => {
+  const linked = '<a href="https://example.com/watch/12:34">12:34</a>'
+  assert.equal(displayText(`${linked} from 0:05`), `${linked} from ${link(5, '0:05')}`)
+})
+
+test('leaves times in link labels with nested tags unchanged', () => {
+  const linked = '<a href="https://example.com/"><b>12:34</b> intro <span>1:02:03</span></a>'
+  assert.equal(displayText(`${linked} from 0:05`), `${linked} from ${link(5, '0:05')}`)
+})
+
 test('leaves times in the label of links that show one instead of their URL', () => {
   const linked = '<a tabindex="0" href="https://www.youtube.com/watch?v=AAAAAAAAAAA" data-link-icon="youtube"><img src="data:image/svg+xml;charset=utf-8,%3Csvg%3E" alt="" width="18" height="18">A 10:00 timer</a>'
   assert.equal(displayText(`${linked} from 0:05`), `${linked} from ${link(5, '0:05')}`)

@@ -3394,10 +3394,12 @@ export default defineComponent({
       // MM:SS - Text
       // HH:MM:SS - HH:MM:SS - Text // end timestamp is ignored, separator is one of '-', '–', '—'
       // HH:MM - HH:MM - Text // end timestamp is ignored
-      const chapterMatches = description.matchAll(/^((?<hours>\d+):)?(?<minutes>\d+):(?<seconds>\d+)(?!:\d)(\s*[–—-]\s*(?:\d+:){1,2}\d+)?(?:\s*:\s*|\s+([–—•-]\s*)?)(?<title>.+)$/gm)
+      // Seconds (and minutes after hours) are two digits below 60, so a
+      // line starting with a ratio or score such as `16:9` is no chapter
+      const chapterMatches = description.matchAll(/^(?:(?<hours>\d+):(?<hourMinutes>[0-5]\d)|(?<minutes>\d+)):(?<seconds>[0-5]\d)(?!:\d)(\s*[–—-]\s*\d+:[0-5]\d(?::[0-5]\d)?)?(?:\s*:\s*|\s+([–—•-]\s*)?)(?<title>.+)$/gm)
 
       for (const { groups } of chapterMatches) {
-        let start = 60 * Number(groups.minutes) + Number(groups.seconds)
+        let start = 60 * Number(groups.hourMinutes ?? groups.minutes) + Number(groups.seconds)
 
         if (groups.hours) {
           start += 3600 * Number(groups.hours)
