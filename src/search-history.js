@@ -20,6 +20,19 @@ const MAX_SEARCH_FEATURES = 32
 const MAX_SEARCH_FUTURE_MS = 24 * 60 * 60 * 1000
 
 /**
+ * A removal or clear dated far in the future, by a device whose clock runs
+ * ahead or a damaged synced collection, would hide every later search
+ * forever. Clamped like a use, it still removes what it meant to and then
+ * stops hiding new searches.
+ * @param {number} at
+ * @param {number} [now]
+ * @returns {number}
+ */
+export function clampSearchHistoryMarkTime(at, now = Date.now()) {
+  return Math.min(at, now + MAX_SEARCH_FUTURE_MS)
+}
+
+/**
  * @param {unknown} value
  * @param {number} maxLength
  * @returns {unknown} the string cut to `maxLength`, other shapes unchanged

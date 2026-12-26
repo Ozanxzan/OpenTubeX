@@ -20,7 +20,17 @@ export function downloadFormats(download) {
 const DOWNLOAD_SEARCH_FIELDS = defineSearchFields(['title', download => downloadFiles(download).flatMap(file => [file.title, file.author])])
 
 function validSize(download) {
-  return Number.isFinite(download.sizeBytes) && download.sizeBytes >= 0 ? download.sizeBytes : null
+  return Number.isFinite(download?.sizeBytes) && download.sizeBytes >= 0 ? download.sizeBytes : null
+}
+
+/**
+ * The size a download adds to a total. Saved records keep fields the loader
+ * does not validate, so a corrupt size must count as nothing instead of
+ * turning the whole total into NaN or shrinking it.
+ * @param {object} download
+ */
+export function downloadSizeBytes(download) {
+  return validSize(download) ?? 0
 }
 
 function validCompletedAt(download, now) {

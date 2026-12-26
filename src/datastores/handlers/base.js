@@ -11,7 +11,7 @@ import { getSecretCipher } from '../secretCipher'
 import { decodeSettings, encodeSetting, migrateSecretSettings } from '../secretSettings'
 import { MAIN_PROFILE_ID, PlaylistVideoAddResult } from '../../constants'
 import { capHistoryDescription, hasReachedWatchedThreshold, mergeUndatedHistoryRecord, mergeTakeoutHistoryRecord, migrateLegacyHistoryRecord, newestUniqueHistoryRecords } from '../../history'
-import { getSearchHistoryEntryKeyFromEntry, mergeSearchHistoryEntries, normalizeSearchHistoryEntry, resolveSearchHistoryEntry, sortSearchHistoryByLastUpdatedAt } from '../../search-history'
+import { clampSearchHistoryMarkTime, getSearchHistoryEntryKeyFromEntry, mergeSearchHistoryEntries, normalizeSearchHistoryEntry, resolveSearchHistoryEntry, sortSearchHistoryByLastUpdatedAt } from '../../search-history'
 import { changedCommentPinRecords, commentPinKeyOwner, nextPinUpdatedAt, normalizeCommentPinRecord } from '../../commentPins.js'
 import { createRecommendationStore } from '../recommendations'
 import { createSyncSnapshotStore } from '../syncSnapshotStore.js'
@@ -1775,8 +1775,16 @@ class SearchHistory {
    * @param {{ entries: object[], removals: { key: string, at: number }[], clearedAt: number, cutoff: number | null }} merge
    * @returns {Promise<object[] | null>} every saved search, newest first, or null when nothing changed
    */
-  static mergeSynced({ entries, removals, clearedAt, cutoff }) {
+  static mergeSynced({ entries, removals, clearedAt: rawClearedAt, cutoff }) {
     return this.runWrite(async () => {
+      // A clear or removal dated far in the future must not hide every
+      // later search forever, see `clampSearchHistoryMarkTime`.
+      // One clock reading for the marks and the searches they hide, so a
+      // far-future search clamps to the same time as the far-future clear
+      // or removal that hides it instead of a tick later, and stays hidden.
+      const now = Date.now()
+      const clearedAt = clampSearchHistoryMarkTime(rawClearedAt, now)
+      removals = removals.map(({ key, at }) => ({ key, at: clampSearchHistoryMarkTime(at, now) }))
       const removedAt = new Map()
       for (const { key, at } of removals) removedAt.set(key, Math.max(at, removedAt.get(key) ?? -Infinity))
       // Link saves still waiting for their title must not bring removed searches back.
@@ -1787,7 +1795,7 @@ class SearchHistory {
       for (const { key, at } of removals) this._rememberRemoved(key, at)
       const current = await this.db.searchHistory.findAsync({})
       const kept = current.filter(entry => {
-        const lastUpdatedAt = entry.lastUpdatedAt
+        const lastUpdatedAt = clampSearchHistoryMarkTime(entry.lastUpdatedAt, now)
         return lastUpdatedAt > clearedAt && (this.removedBefore === -Infinity || lastUpdatedAt >= this.removedBefore) &&
           lastUpdatedAt > (removedAt.get(getSearchHistoryEntryKeyFromEntry(entry)) ?? -Infinity)
       })
@@ -1797,8 +1805,9 @@ class SearchHistory {
       // than the bound of them forgets the oldest ones again.
       const added = entries.filter(entry => {
         const key = getSearchHistoryEntryKeyFromEntry(entry)
-        return entry.lastUpdatedAt >= this.removedBefore &&
-          entry.lastUpdatedAt > Math.max(this.clearedAt, removedAt.get(key) ?? -Infinity, this.removedKeyAt.get(key) ?? -Infinity)
+        const lastUpdatedAt = clampSearchHistoryMarkTime(entry.lastUpdatedAt, now)
+        return lastUpdatedAt >= this.removedBefore &&
+          lastUpdatedAt > Math.max(this.clearedAt, removedAt.get(key) ?? -Infinity, this.removedKeyAt.get(key) ?? -Infinity)
       })
       // The sync merge already chose between equal copies, the same way on every device.
       const merged = mergeSearchHistoryEntries(kept, added, { preferImported: true })

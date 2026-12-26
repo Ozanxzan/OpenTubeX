@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { downloadFormats, filterCompletedDownloads } from '../../src/renderer/helpers/downloadFilters.js'
+import { downloadFormats, downloadSizeBytes, filterCompletedDownloads } from '../../src/renderer/helpers/downloadFilters.js'
 
 const now = new Date(2026, 8, 29, 12).getTime()
 const downloads = [
@@ -26,6 +26,19 @@ test('filters by completion date and sorts by date or size', () => {
   assert.deepEqual(filterCompletedDownloads(downloads, { ...options, sort: 'date-asc' }, now).map(item => item.id), [2, 1, 3])
   assert.deepEqual(filterCompletedDownloads(downloads, { ...options, sort: 'size-asc' }, now).map(item => item.id), [2, 3, 1])
   assert.deepEqual(filterCompletedDownloads(downloads, { ...options, sort: 'size-desc' }, now).map(item => item.id), [1, 3, 2])
+})
+
+test('a corrupt saved size adds nothing to a total instead of poisoning it', () => {
+  const records = [
+    { sizeBytes: 500 },
+    { sizeBytes: NaN },
+    { sizeBytes: Infinity },
+    { sizeBytes: -1 },
+    { sizeBytes: '500' },
+    {},
+    null
+  ]
+  assert.equal(records.reduce((total, record) => total + downloadSizeBytes(record), 0), 500)
 })
 
 test('malformed download records do not crash filtering or pin sorts', () => {

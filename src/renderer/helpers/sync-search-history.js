@@ -1,5 +1,5 @@
 // @ts-check
-import { getSearchHistoryEntryKeyFromEntry, normalizeSearchHistoryEntry } from '../../search-history.js'
+import { clampSearchHistoryMarkTime, getSearchHistoryEntryKeyFromEntry, normalizeSearchHistoryEntry } from '../../search-history.js'
 import { withLock } from './locks.js'
 import { getLocalStorage } from './safeLocalStorage.js'
 
@@ -56,12 +56,16 @@ const compareText = (/** @type {string} */ a, /** @type {string} */ b) => a < b 
 /**
  * @param {Map<string, number>} removals
  * @param {unknown} list
+ * @param {number} now The merge's one clock reading, so a far-future removal
+ * and the far-future search it removes clamp to the same time and the
+ * removal still wins, instead of the search clamping a tick later and
+ * coming back
  */
-function addRemovals(removals, list) {
+function addRemovals(removals, list, now) {
   if (!Array.isArray(list)) return
   for (const removal of list) {
     if (!isRecord(removal) || typeof removal.key !== 'string' || !isTime(removal.at)) continue
-    removals.set(removal.key, Math.max(removals.get(removal.key) ?? 0, removal.at))
+    removals.set(removal.key, Math.max(removals.get(removal.key) ?? 0, clampSearchHistoryMarkTime(removal.at, now)))
   }
 }
 
@@ -94,15 +98,16 @@ export function isSearchRemoved(entry, key, { removals, clearedAt, cutoff }) {
 
 /**
  * @param {unknown} entry
+ * @param {number} now The merge's one clock reading, see `addRemovals`
  * @returns {SyncedSearch | null}
  */
-function syncedSearch(entry) {
+function syncedSearch(entry, now) {
   if (!isRecord(entry) || typeof entry.query !== 'string' || !isTime(entry.lastUpdatedAt)) return null
   const normalized = normalizeSearchHistoryEntry(/** @type {any} */ ({ ...entry, _id: entry.query }))
   // The same fields in the same order on every device, so devices compare
   // their merges by their text.
   /** @type {SyncedSearch} */
-  const search = { query: normalized.query, searchSettings: normalized.searchSettings, lastUpdatedAt: normalized.lastUpdatedAt }
+  const search = { query: normalized.query, searchSettings: normalized.searchSettings, lastUpdatedAt: clampSearchHistoryMarkTime(normalized.lastUpdatedAt, now) }
   if (normalized.linkType !== undefined) search.linkType = normalized.linkType
   if (normalized.title !== undefined) search.title = normalized.title
   return search
@@ -127,6 +132,7 @@ function compareSameUse(a, b) {
  * @returns {SearchHistorySync}
  */
 export function mergeSearchHistorySync(values, cutoff = null) {
+  const now = Date.now()
   /** @type {Map<string, SyncedSearch>} */
   const entries = new Map()
   /** @type {Map<string, number>} */
@@ -134,10 +140,10 @@ export function mergeSearchHistorySync(values, cutoff = null) {
   let clearedAt = 0
   for (const value of values) {
     if (!isRecord(value)) continue
-    if (isTime(value.clearedAt)) clearedAt = Math.max(clearedAt, /** @type {number} */ (value.clearedAt))
-    addRemovals(removals, value.removals)
+    if (isTime(value.clearedAt)) clearedAt = Math.max(clearedAt, clampSearchHistoryMarkTime(/** @type {number} */ (value.clearedAt), now))
+    addRemovals(removals, value.removals, now)
     for (const entry of [value.entries, value.platformEntries].flatMap(list => Array.isArray(list) ? list : [])) {
-      const search = syncedSearch(entry)
+      const search = syncedSearch(entry, now)
       if (!search) continue
       const key = getSearchHistoryEntryKeyFromEntry(/** @type {any} */ (search))
       const existing = entries.get(key)
@@ -209,11 +215,12 @@ export function createSearchHistorySyncMarks(storage) {
   function combineAll(left, right) {
     /** @type {Record<string, SearchHistorySyncMarks>} */
     const all = Object.create(null)
+    const now = Date.now()
     for (const key of new Set([...Object.keys(left), ...Object.keys(right)])) {
       const removals = new Map()
-      addRemovals(removals, left[key]?.removals)
-      addRemovals(removals, right[key]?.removals)
-      const clearedAt = Math.max(isTime(left[key]?.clearedAt) ? left[key].clearedAt : 0, isTime(right[key]?.clearedAt) ? right[key].clearedAt : 0)
+      addRemovals(removals, left[key]?.removals, now)
+      addRemovals(removals, right[key]?.removals, now)
+      const clearedAt = clampSearchHistoryMarkTime(Math.max(isTime(left[key]?.clearedAt) ? left[key].clearedAt : 0, isTime(right[key]?.clearedAt) ? right[key].clearedAt : 0), now)
       all[key] = { removals: liveRemovals(removals, clearedAt, null), clearedAt }
     }
     return all
@@ -286,8 +293,9 @@ export function createSearchHistorySyncMarks(storage) {
   function read(scope) {
     const saved = readAll()[scopeKey(scope)]
     const removals = new Map()
-    addRemovals(removals, saved?.removals)
-    const clearedAt = isTime(saved?.clearedAt) ? /** @type {number} */ (saved?.clearedAt) : 0
+    const now = Date.now()
+    addRemovals(removals, saved?.removals, now)
+    const clearedAt = isTime(saved?.clearedAt) ? clampSearchHistoryMarkTime(/** @type {number} */ (saved?.clearedAt), now) : 0
     return { removals: liveRemovals(removals, clearedAt, null), clearedAt }
   }
 

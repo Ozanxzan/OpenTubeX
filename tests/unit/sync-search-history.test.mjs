@@ -84,6 +84,63 @@ test('merging keeps the newest use of each search unless a later removal, clear,
   assert.ok(merged.entries.every(entry => !('_id' in entry)))
 })
 
+test('a clear or removal dated far in the future is clamped like a search use', async () => {
+  const now = Date.now()
+  const farFuture = now + 10 * 365 * 24 * 60 * 60 * 1000
+  const limit = now + 24 * 60 * 60 * 1000
+  const merged = mergeSearchHistorySync([{
+    entries: [{ query: 'cats', lastUpdatedAt: now }],
+    removals: [],
+    clearedAt: farFuture,
+  }])
+  const removed = mergeSearchHistorySync([{
+    entries: [{ query: 'dogs', lastUpdatedAt: now }],
+    removals: [{ key: key('dogs'), at: farFuture }],
+    clearedAt: 0,
+  }])
+  // The clear and the removal still hide the searches they meant to, but
+  // neither mark stays dated years ahead, where it would hide every later
+  // search forever.
+  assert.deepEqual(merged.entries, [])
+  assert.ok(merged.clearedAt > now && merged.clearedAt <= limit + 1000)
+  assert.deepEqual(removed.entries, [])
+  assert.equal(removed.removals.length, 1)
+  assert.ok(removed.removals[0].at > now && removed.removals[0].at <= limit + 1000)
+
+  // Marks saved by a device whose clock ran ahead read back clamped too.
+  const storage = memoryStorage()
+  storage.setItem('opentubex.search-history-sync-marks', JSON.stringify({
+    profile: { removals: [{ key: key('dogs'), at: farFuture }], clearedAt: 0 },
+    other: { removals: [], clearedAt: farFuture },
+  }))
+  const savedMarks = createSearchHistorySyncMarks(storage)
+  const marks = savedMarks.read('profile')
+  assert.equal(marks.removals.length, 1)
+  assert.ok(marks.removals[0].at > now && marks.removals[0].at <= limit + 1000)
+  assert.ok(savedMarks.read('other').clearedAt <= limit + 1000)
+
+  // A search and the clear or removal that hides it, both dated far in the
+  // future, clamp to the same time even as the clock ticks during the
+  // merge, so the search does not clamp a tick later and come back.
+  const realNow = Date.now
+  let tick = now
+  Date.now = () => { tick += 5; return tick }
+  try {
+    assert.deepEqual(mergeSearchHistorySync([{
+      entries: [{ query: 'cats', lastUpdatedAt: farFuture }],
+      removals: [],
+      clearedAt: farFuture + 1000,
+    }]).entries, [])
+    assert.deepEqual(mergeSearchHistorySync([{
+      entries: [{ query: 'dogs', lastUpdatedAt: farFuture }],
+      removals: [{ key: key('dogs'), at: farFuture + 1000 }],
+      clearedAt: 0,
+    }]).entries, [])
+  } finally {
+    Date.now = realNow
+  }
+})
+
 test('devices that hold different copies of the same use merge them alike', () => {
   const link = { query: 'https://youtu.be/abcdefghijk', linkType: 'video', lastUpdatedAt: 5 }
   const phone = { entries: [{ ...link, title: 'Phone title' }, { query: 'b', lastUpdatedAt: 1 }, { query: 'a', lastUpdatedAt: 1 }] }

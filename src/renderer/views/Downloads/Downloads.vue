@@ -326,7 +326,7 @@ import { isYtDlpMediaUrl } from '../../../ytDlpArguments'
 import store from '../../store/index'
 import { formatBytes } from '../../helpers/fileSize'
 import { downloadQueueVideos, playDownloadedFile, refreshDownloadRecords } from '../../helpers/downloadPlayback'
-import { downloadFormats, filterCompletedDownloads } from '../../helpers/downloadFilters'
+import { downloadFormats, downloadSizeBytes, filterCompletedDownloads } from '../../helpers/downloadFilters'
 import { downloadStartFailedMessage } from '../../helpers/downloadErrors'
 import { showToast } from '../../helpers/utils'
 import { openButtonMenu } from '../../helpers/buttonMenu'
@@ -564,7 +564,7 @@ useSettingsOverlay(closeBulkMenu)
 onBeforeUnmount(closeBulkMenu)
 // iOS and Android keep the size recorded at download time after the files are deleted.
 const totalSizeBytes = computed(() => downloads.value.reduce((total, download) => (
-  download.availability === 'missing' ? total : total + (download.sizeBytes ?? 0)
+  download.availability === 'missing' ? total : total + downloadSizeBytes(download)
 ), 0))
 const formattedTotalSize = computed(() => formatBytes(totalSizeBytes.value))
 

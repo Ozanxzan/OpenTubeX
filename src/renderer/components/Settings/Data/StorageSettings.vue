@@ -535,6 +535,7 @@ import { clearChannelIndex, getChannelIndexStats } from '../../../helpers/channe
 import { clearCapacitorTabImages } from '../../../tabs/capacitorTabPreviews'
 import { getStoredTabImagesSize } from '../../../tabs/capacitorTabImageStorage'
 import { formatBytes } from '../../../helpers/fileSize'
+import { downloadSizeBytes } from '../../../helpers/downloadFilters'
 import { supportsYtDlp } from '../../../helpers/ytDlpCapabilities'
 import { invalidateAllYtDlpPlaybackSources } from '../../../helpers/player/ytDlpPlayback'
 import { deleteAllTranslationModels, getStoredTranslationFiles } from '../../../helpers/translation/deviceTranslation'
@@ -560,7 +561,7 @@ const finishedDownloads = computed(() => downloads.value.filter(download => (
   ['completed', 'failed', 'cancelled', 'skipped'].includes(download.status)
 )))
 const downloadedMediaBytes = computed(() => downloads.value.reduce((total, download) => (
-  total + (download.sizeBytes ?? 0)
+  total + downloadSizeBytes(download)
 ), 0))
 const downloadedMediaText = computed(() => hasLoadedUsage.value
   ? formatBytes(downloadedMediaBytes.value)
