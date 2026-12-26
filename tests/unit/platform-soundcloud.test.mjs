@@ -328,3 +328,19 @@ test('caps a channel description at what its page can show', async () => {
   assert.equal((await load('x'.repeat(100_000))).description, 'x'.repeat(2000))
   for (const description of ['   ', {}, 42]) assert.equal('description' in await load(description), false)
 })
+
+test('keeps only the page of tracks that was asked for', async () => {
+  const many = Array.from({ length: 5000 }, (_, index) => track(index + 1))
+  const next = `${API}/search/tracks?q=night&offset=20&limit=20`
+  const { fetcher, requests } = fakeSoundCloud({
+    '/search/tracks': () => ({ collection: many, next_href: next })
+  })
+
+  // A search asked for 20 tracks, however many the answer names; the rest
+  // belong to the next page, and its address stays as the server sent it
+  const page = await soundcloud.search(fetcher, 'night', 'tracks', null)
+  assert.equal(new URL(requests.at(-1)).searchParams.get('limit'), '20')
+  assert.deepEqual(page.results.map(result => result.kind === 'item' && result.item.id),
+    many.slice(0, 20).map(({ id }) => String(id)))
+  assert.equal(page.continuation, next)
+})

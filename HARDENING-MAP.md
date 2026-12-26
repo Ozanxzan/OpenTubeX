@@ -1316,3 +1316,18 @@ Lint, typecheck, test 31 lulus. Sisa cap halaman platform
 lain (Dailymotion/PeerTube/SoundCloud/Bilibili/Twitch/Kick/
 media.ccc), text rumble kuadratik, verifikasi perangkat
 fisik/TV, plural i18n menunggu penerjemah.
+
+### 2026-12-26 ronde 86, commit ronde ini
+
+Pekerja 1: listPage Dailymotion/PeerTube/SoundCloud memotong
+hasil ke halaman 20 diminta, continuation tak diubah, respons
+raksasa tidak render semua atau dobel halaman berikut.
+Pekerja 2: text rumble linear, penghapusan blok script/svg/
+style dan strip tag tidak lagi kuadratik pada fragmen tag tak
+tertutup, semantik lama termasuk sambungan dipertahankan.
+Peninjau: splice tertunda 3 level di scan rumble diperbaiki,
+assert waktu wall-clock flaky dilepas, fragmen besar tetap
+diuji hasilnya.
+Lint, typecheck, test 71 lulus. Sisa cap Bilibili/Twitch/
+Kick/media.ccc, iterasi playlist SoundCloud, splice rumble
+4 level ke atas, verifikasi perangkat fisik/TV, plural i18n.

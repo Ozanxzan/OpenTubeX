@@ -17,7 +17,7 @@
  */
 
 import { isBrowserCheckResponse, PlatformBrowserCheckError } from './browserCheck.js'
-import { boundedText, count, dateTimestamp, decodeEntities, emptyPage, httpsUrl, MAX_CHANNEL_DESCRIPTION_LENGTH, MAX_DISPLAY_NAME_LENGTH, MAX_TITLE_LENGTH, removeAll, siteUrl } from './normalize.js'
+import { boundedText, count, dateTimestamp, decodeEntities, emptyPage, httpsUrl, MAX_CHANNEL_DESCRIPTION_LENGTH, MAX_DISPLAY_NAME_LENGTH, MAX_TITLE_LENGTH, siteUrl } from './normalize.js'
 import { platformFetch, readPlatformResponse } from './request.js'
 import { getPlatformMetadata } from './routes.js'
 
@@ -50,15 +50,172 @@ const SEARCH_SORTS = /** @type {Record<string, string | undefined>} */ ({ popula
 const SEARCH_DATES = /** @type {Record<string, string | undefined>} */ ({ today: 'today', week: 'this-week', month: 'this-month', year: 'this-year' })
 const SEARCH_DURATIONS = /** @type {Record<string, string | undefined>} */ ({ '-4': 'short', '20-': 'long' })
 const COUNT_SUFFIXES = /** @type {Record<string, number>} */ ({ k: 1e3, m: 1e6, b: 1e9 })
+/** The blocks whose text isn't part of a fragment's text, such as icon titles */
+const BLOCK_NAMES = ['svg', 'script', 'style']
+const BLOCK_OPEN_PATTERN = /<(svg|script|style)\b/gi
+const BLOCK_CLOSE_PATTERN = /<\/(svg|script|style)\s*>/gi
+const BLOCK_CLOSE_PATTERNS = /** @type {Record<string, RegExp>} */ ({
+  svg: /<\/svg\s*>/gi,
+  script: /<\/script\s*>/gi,
+  style: /<\/style\s*>/gi
+})
+
+/**
+ * One pass of removing svg, script and style blocks: the leftmost opening
+ * tag that has a closing tag of the same name claims the earliest such
+ * closing tag, as a lazy pattern matching a whole block did, and scanning
+ * resumes after it. Opening tags without a closing tag stay, so an unclosed
+ * block doesn't hide a closed one inside it. Finding the last closing tag
+ * of each name first keeps opening tags that can never match from
+ * rescanning the rest of the fragment, which made many unclosed tags
+ * quadratic. Returns null when nothing was removed.
+ * @param {string} html
+ * @returns {string | null}
+ */
+function removeBlocksOnce(html) {
+  const lastClose = /** @type {Record<string, number>} */ ({ svg: -1, script: -1, style: -1 })
+  BLOCK_CLOSE_PATTERN.lastIndex = 0
+  for (let match; (match = BLOCK_CLOSE_PATTERN.exec(html));) {
+    lastClose[match[1].toLowerCase()] = match.index
+  }
+  if (lastClose.svg === -1 && lastClose.script === -1 && lastClose.style === -1) return null
+
+  const parts = []
+  let pos = 0
+  BLOCK_OPEN_PATTERN.lastIndex = 0
+  for (let match; (match = BLOCK_OPEN_PATTERN.exec(html));) {
+    const name = match[1].toLowerCase()
+    if (match.index >= lastClose[name]) continue
+    const closePattern = BLOCK_CLOSE_PATTERNS[name]
+    closePattern.lastIndex = match.index + match[0].length
+    const close = closePattern.exec(html)
+    if (!close) continue
+    parts.push(html.slice(pos, match.index))
+    pos = close.index + close[0].length
+    BLOCK_OPEN_PATTERN.lastIndex = pos
+  }
+  if (parts.length === 0) return null
+  parts.push(html.slice(pos))
+  return parts.join('')
+}
+
+/**
+ * Removes svg, script and style blocks in one scan, for fragments where
+ * removing a block joins the parts of another one many times over, as with
+ * `<scr<script>ipt>`, so repeating passes would rescan the fragment for
+ * every level. Kept text builds up in `out` and the earliest kept opening
+ * tag of each name is remembered; a closing tag then removes everything
+ * from that opening tag on, which is the match the repeated passes make.
+ * A block inside an earlier block whose closing tag is still ahead stays
+ * until that outer block closes, since the outer match claims it whole:
+ * removing the inner one first could join a word character onto the outer
+ * opening tag, as in `<script<style></style>x>`, and lose it. An opening
+ * tag only counts once the character after its name is known
+ * not to be a word character, and a removal that joins text right after a
+ * kept `<name` drops its registration until the next character decides
+ * again, since the joined character can turn it into a longer name.
+ * @param {string} html
+ */
+function removeBlocksScan(html) {
+  const lastClose = /** @type {Record<string, number>} */ ({ svg: -1, script: -1, style: -1 })
+  BLOCK_CLOSE_PATTERN.lastIndex = 0
+  for (let match; (match = BLOCK_CLOSE_PATTERN.exec(html));) {
+    lastClose[match[1].toLowerCase()] = match.index
+  }
+  const out = []
+  const earliest = /** @type {Record<string, number>} */ ({ svg: -1, script: -1, style: -1 })
+  for (let i = 0; i < html.length; i++) {
+    const ch = html[i]
+    out.push(ch)
+    if (ch === '>') {
+      let j = out.length - 2
+      while (j >= 0 && /\s/.test(out[j])) j--
+      let name = /** @type {string | null} */ (null)
+      for (const candidate of BLOCK_NAMES) {
+        const start = j - candidate.length + 1
+        if (start >= 2 && out[start - 1] === '/' && out[start - 2] === '<' &&
+          out.slice(start, j + 1).join('').toLowerCase() === candidate) {
+          name = candidate
+          break
+        }
+      }
+      if (name && earliest[name] !== -1 &&
+        !BLOCK_NAMES.some(other => other !== name && earliest[other] !== -1 &&
+          earliest[other] < earliest[name] && lastClose[other] > i)) {
+        out.length = earliest[name]
+        for (const candidate of BLOCK_NAMES) {
+          if (earliest[candidate] >= out.length ||
+            (earliest[candidate] !== -1 && earliest[candidate] + 1 + candidate.length === out.length)) {
+            earliest[candidate] = -1
+          }
+        }
+        continue
+      }
+    }
+    const code = ch.charCodeAt(0)
+    const word = (code >= 48 && code <= 57) || (code >= 65 && code <= 90) ||
+      (code >= 97 && code <= 122) || code === 95
+    if (!word && out.length >= 5) {
+      const last = out[out.length - 2].toLowerCase()
+      if (last === 't' || last === 'e' || last === 'g') {
+        for (const candidate of BLOCK_NAMES) {
+          const start = out.length - candidate.length - 2
+          if (start >= 0 && out[start] === '<' &&
+            out.slice(start + 1, start + 1 + candidate.length).join('').toLowerCase() === candidate) {
+            if (earliest[candidate] === -1) earliest[candidate] = start
+            break
+          }
+        }
+      }
+    }
+  }
+  return out.join('')
+}
+
+/**
+ * Removes svg, script and style blocks until none is left, since removing
+ * one can join the parts of another. A few passes cover ordinary
+ * fragments; deeper joining finishes in one scan instead of a pass per
+ * level.
+ * @param {string} html
+ */
+function removeBlocks(html) {
+  let content = html
+  for (let pass = 0; pass < 4; pass++) {
+    const next = removeBlocksOnce(content)
+    if (next === null) return content
+    content = next
+  }
+  return removeBlocksScan(content)
+}
+
+/**
+ * The fragment with each tag replaced by a space, as replacing `<[^>]*>`
+ * did. Searching for the next `>` instead keeps a fragment of `<` without
+ * any `>` from rescanning the rest for every one of them.
+ * @param {string} html
+ */
+function stripTags(html) {
+  const parts = []
+  let pos = 0
+  for (;;) {
+    const start = html.indexOf('<', pos)
+    const end = start === -1 ? -1 : html.indexOf('>', start + 1)
+    if (end === -1) break
+    parts.push(html.slice(pos, start), ' ')
+    pos = end + 1
+  }
+  parts.push(html.slice(pos))
+  return parts.join('')
+}
 
 /**
  * The text of an HTML fragment. Icons go first, since their titles, such as
- * "Verified", aren't part of names.
+ * "Verified", aren't part of names. Exported for tests.
  * @param {string} html
  */
-function text(html) {
-  const content = removeAll(html, /<(svg|script|style)\b[\s\S]*?<\/\1\s*>/gi)
-  return decodeEntities(content.replaceAll(/<[^>]*>/g, ' '))
+export function text(html) {
+  return decodeEntities(stripTags(removeBlocks(html)))
     .replaceAll(/\s+/g, ' ')
     .trim()
 }

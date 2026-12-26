@@ -464,3 +464,20 @@ test('caps a channel display name and description at what their page can show', 
   const blank = await authorOf({ name: 'my_channel', host: 'video.example.org', displayName: '   ' })
   assert.equal(blank.results[0].item.author, 'Me')
 })
+
+test('keeps only the page of videos that was asked for', async () => {
+  const uuid = index => `${String(index).padStart(8, '0')}-2222-4333-8444-555555555555`
+  const many = Array.from({ length: 5000 }, (_, index) => video({ uuid: uuid(index), shortUUID: null, url: null }))
+  const ids = many.slice(0, 20).map(({ uuid: id }) => id)
+
+  // A search asked for 20 videos, however many the answer names; the rest
+  // belong to the next page, which the continuation still names, with or
+  // without a total
+  for (const body of [{ total: 5000, data: many }, { data: many }]) {
+    const { fetcher, requests } = fakeFetch({ 'https://sepiasearch.org/api/v1/search/videos': body })
+    const page = await peertube.search(fetcher, 'open movie', 'videos', null)
+    assert.equal(requests[0].url.searchParams.get('count'), '20')
+    assert.deepEqual(page.results.map(result => result.kind === 'item' && result.item.id), ids)
+    assert.equal(page.continuation, '20')
+  }
+})

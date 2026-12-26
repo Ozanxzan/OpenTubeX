@@ -361,7 +361,9 @@ function listPage(data, start, toResult) {
   const next = start + PAGE_SIZE
   const hasMore = entries.length > 0 && (total === undefined ? entries.length >= PAGE_SIZE : next < total)
   return {
-    results: entries.flatMap(entry => toResult(entry) ?? []),
+    // Only the page that was asked for: more entries than `count` belong to
+    // the next page, and a response naming far more must not mount them all
+    results: entries.slice(0, PAGE_SIZE).flatMap(entry => toResult(entry) ?? []),
     continuation: hasMore ? String(next) : null
   }
 }

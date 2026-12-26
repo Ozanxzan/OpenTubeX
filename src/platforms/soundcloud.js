@@ -358,7 +358,10 @@ async function listPage(fetcher, pathname, params, continuation, signal) {
     url.searchParams.set('linked_partitioning', '1')
     const data = object(await api(fetcher, url, signal))
     const collection = Array.isArray(data.collection) ? data.collection : []
-    const results = collection.map(parseResult).filter(result => result !== null)
+    // Only the page that was asked for: more entries than `limit` belong to
+    // the next page `next_href` names, which stays as the server sent it,
+    // and a response naming far more must not mount them all
+    const results = collection.slice(0, PAGE_SIZE).map(parseResult).filter(result => result !== null)
     let next = nextPageUrl(data.next_href, pathname)
     // A next page that doesn't move past this one would load it again and
     // again; some lists page by a cursor in the offset instead of a number

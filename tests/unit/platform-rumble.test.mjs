@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { isBrowserCheckResponse, PlatformBrowserCheckError } from '../../src/platforms/browserCheck.js'
-import rumble from '../../src/platforms/rumble.js'
+import rumble, { text as rumbleText } from '../../src/platforms/rumble.js'
 
 const CDN = 'https://cdn.rumble.cloud'
 
@@ -428,4 +428,76 @@ test('caps a channel description at what its page can show', async () => {
   assert.equal((await load('x'.repeat(2000))).description, 'x'.repeat(2000))
   assert.equal((await load('x'.repeat(100_000))).description, 'x'.repeat(2000))
   assert.equal('description' in await load('   '), false)
+})
+
+test('reads fragment text without svg, script or style blocks', () => {
+  const cases = [
+    // Paired blocks, including an icon title and attributes holding `>`
+    ['Example <svg><title>Verified</title></svg>Channel', 'Example Channel'],
+    ['a<script>alert(1)</script>b<style>.x {}</style>c', 'abc'],
+    ['<script data-x=">">alert</script>keep', 'keep'],
+    ['<svg data-x=">"><title>Verified</title></svg>Name', 'Name'],
+    // Letter case doesn't matter, and a closing tag only closes its own name
+    ['<ScRiPt>alert</sCrIpT>keep', 'keep'],
+    ['<style>shown</script>hidden</style>keep', 'keep'],
+    ['<script>shown</style>more', 'shown more'],
+    // Nested blocks: the leftmost opening tag claims the earliest closing
+    // tag of its name, whatever is nested or crossed inside
+    ['<script><script>inner</script>after</script>keep', 'after keep'],
+    ['<script>a<style>b</style>c</script>keep', 'keep'],
+    ['<style><script></style>after</script>keep', 'after keep'],
+    // Unclosed blocks and closing tags without an opening tag stay as tags,
+    // and a closed block inside an unclosed one still goes
+    ['before<script>alert', 'before alert'],
+    ['before</script>after', 'before after'],
+    ['<script>before<style>hidden</style>after', 'beforeafter'],
+    // What counts as an opening or closing tag
+    ['<scriptx>shown</script>keep', 'shown keep'],
+    ['<script->hidden</script>keep', 'keep'],
+    ['<script/>hidden</script>keep', 'keep'],
+    ['<script>hidden</script \t>keep', 'keep'],
+    ['<script>hidden</script/>keep', 'hidden keep'],
+    // Removing a block can join the parts of another block, opening or
+    // closing, and the joined text decides whether a kept `<name` counts
+    ['<scr<script>hidden</script>ipt>alert</script>keep', 'keep'],
+    ['<script>alert</scr<style>hidden</style>ipt>keep', 'keep'],
+    ['<script<style>hidden</style>x>shown</scr<style>hidden</style>ipt>keep', 'shown keep'],
+    // A lone `<` without a `>` is text
+    ['a < b', 'a < b'],
+    ['a <b c', 'a <b c']
+  ]
+  for (const [fragment, expected] of cases) {
+    assert.equal(rumbleText(fragment), expected, fragment)
+  }
+
+  // Joining many levels deep still removes every level
+  let deep = '<script>hidden</script>'
+  for (let level = 0; level < 10; level++) deep = `<scr${deep}ipt>alert</script>`
+  assert.equal(rumbleText(`${deep}keep`), 'keep')
+
+  // A block inside an outer block stays claimed by the outer one even when
+  // joining takes several rounds to form both: removing the inner style
+  // first would join `x` onto `<script` and lose the outer block
+  let delayed = '<style>hidden</style>'
+  for (let level = 0; level < 3; level++) delayed = `<sty${delayed}le>hidden</style>`
+  assert.equal(rumbleText(`<script<sty${delayed}le></style>x>shown</scr${delayed}ipt>keep`), 'keep')
+})
+
+test('reads large fragments of unclosed blocks without rescanning', () => {
+  // Each fragment made the old block pattern rescan the rest of the
+  // fragment for every opening tag, taking seconds at these sizes
+  const fragments = [
+    '<script>abcdefghij'.repeat(60_000) + 'keep',
+    '<script>abcdefghij</style>'.repeat(40_000) + 'keep',
+    '<script abcdefghij'.repeat(60_000)
+  ]
+  let deep = '<script>hidden</script>'
+  for (let level = 0; level < 10_000; level++) deep = `<scr${deep}ipt>alert</script>`
+  fragments.push(`${deep}keep`)
+
+  const results = fragments.map(fragment => rumbleText(fragment))
+  assert.ok(results[0].endsWith('keep'))
+  assert.ok(results[1].endsWith('keep'))
+  assert.ok(results[2].startsWith('<script abcdefghij'))
+  assert.equal(results[3], 'keep')
 })

@@ -221,7 +221,9 @@ async function listPage(fetch, path, params, continuation, toResult, signal) {
   const data = await request(fetch, path, { ...params, limit: PAGE_SIZE, page }, signal)
   const entries = Array.isArray(data?.list) ? data.list : []
   return {
-    results: entries.flatMap(entry => toResult(entry) ?? []),
+    // Only the page that was asked for: more entries than `limit` belong to
+    // the next page, and a response naming far more must not mount them all
+    results: entries.slice(0, PAGE_SIZE).flatMap(entry => toResult(entry) ?? []),
     continuation: entries.length > 0 && data.has_more === true ? String(page + 1) : null
   }
 }

@@ -218,3 +218,16 @@ test('caps a channel description at what its page can show', async () => {
   assert.equal((await load('x'.repeat(100_000))).description, 'x'.repeat(2000))
   for (const description of ['   ', {}, 42]) assert.equal('description' in await load(description), false)
 })
+
+test('keeps only the page of videos that was asked for', async () => {
+  const many = Array.from({ length: 5000 }, (_, index) => video(index))
+  const { fetch, requests } = fakeFetch(() => Response.json({ list: many, has_more: true }))
+
+  // A search asked for 20 videos, however many the answer names; the rest
+  // belong to the next page, which the continuation still names
+  const page = await dailymotion.search(fetch, 'news', 'videos', null)
+  assert.equal(requests[0].url.searchParams.get('limit'), '20')
+  assert.deepEqual(page.results.map(result => result.kind === 'item' && result.item.id),
+    many.slice(0, 20).map(({ id }) => id))
+  assert.equal(page.continuation, '2')
+})
