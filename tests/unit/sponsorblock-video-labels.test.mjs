@@ -4,7 +4,12 @@ import test from 'node:test'
 import vm from 'node:vm'
 
 import { normalizeServerUrl } from '../../src/apiBackends.js'
+import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText, ResponseTooLargeError } from '../../src/platforms/request.js'
 import { selectSponsorBlockFullVideoLabel } from '../../src/renderer/helpers/player/sponsorBlockFullVideo.js'
+
+// Answers are parsed inside the vm, so their objects carry that realm's
+// prototypes, which deepStrictEqual would reject against local literals
+const plain = value => JSON.parse(JSON.stringify(value))
 
 const LABELS = {
   6161: [
@@ -13,23 +18,40 @@ const LABELS = {
   ],
 }
 
-function loadSponsorBlock({ failures = 0, sponsorBlockUrl = 'https://sponsor.test', responses = {} } = {}) {
+function loadSponsorBlock({ failures = 0, sponsorBlockUrl = 'https://sponsor.test', responses = {}, fetchImpl } = {}) {
   const requests = []
   const digests = []
   const commits = []
   const code = readFileSync(new URL('../../src/renderer/helpers/sponsorblock.js', import.meta.url), 'utf8')
     .replace(/^import[\s\S]*?from '[^']+'\n/gm, '')
     .replace(/^export /gm, '')
-  const api = vm.runInNewContext(`${code}\n;({ getSponsorBlockVideoLabel, deArrowData, sponsorBlockSkipSegments, loadDeArrowBranding, deArrowThumbnail })`, {
+  const api = vm.runInNewContext(`${code}\n;({ getSponsorBlockVideoLabel, deArrowData, sponsorBlockSkipSegments, loadDeArrowBranding, deArrowThumbnail, getSponsorBlockContributionStats, submitSponsorBlockSegments, voteOnSponsorBlockSegment })`, {
     store: {
-      getters: { getSponsorBlockUrl: sponsorBlockUrl, getDeArrowThumbnailGeneratorUrl: 'https://thumb.test' },
+      getters: {
+        getSponsorBlockUrl: sponsorBlockUrl,
+        getDeArrowThumbnailGeneratorUrl: 'https://thumb.test',
+        getSponsorBlockUserId: 'test-user',
+        getSponsorBlockGeneratedUserId: '',
+      },
       commit: (type, value) => commits.push([type, value]),
+      dispatch: async () => {},
     },
     packageDetails: { productName: 'OpenTubeX', version: '0.0.0' },
     normalizeServerUrl,
     selectSponsorBlockFullVideoLabel,
+    MAX_PLATFORM_RESPONSE_BYTES,
+    readLimitedText,
+    ResponseTooLargeError,
+    // Plain-text error answers parse to a page with no title or elements
+    DOMParser: class {
+      parseFromString() {
+        return { title: '', doctype: null, head: { childElementCount: 0 }, body: { childElementCount: 0 } }
+      }
+    },
     console: { error() {} },
     TextEncoder,
+    TextDecoder,
+    URLSearchParams,
     crypto: {
       subtle: {
         // The first two characters stand in for the SHA-256 prefix so the test controls collisions.
@@ -40,17 +62,24 @@ function loadSponsorBlock({ failures = 0, sponsorBlockUrl = 'https://sponsor.tes
         },
       },
     },
-    async fetch(url) {
+    async fetch(url, init) {
       requests.push(url)
-      if (failures-- > 0) return { status: 500, ok: false, text: async () => 'unavailable', json: async () => ({ message: 'unavailable' }) }
+      if (fetchImpl) return fetchImpl(url, init)
+      if (failures-- > 0) return new Response('unavailable', { status: 500 })
       const prefix = url.slice(url.lastIndexOf('/') + 1)
       for (const [path, json] of Object.entries(responses)) {
-        if (url.includes(path)) return { status: 200, ok: true, url, json: async () => json }
+        // The thumbnail answer is only used for its address, which a
+        // constructed Response does not carry
+        if (url.includes(path)) {
+          return url.includes('/api/v1/getThumbnail')
+            ? { status: 200, ok: true, url }
+            : Response.json(json)
+        }
       }
       if (url.includes('/api/videoLabels/')) {
-        return LABELS[prefix] ? { status: 200, ok: true, json: async () => LABELS[prefix] } : { status: 404, ok: false }
+        return LABELS[prefix] ? Response.json(LABELS[prefix]) : new Response(null, { status: 404 })
       }
-      return { status: 200, ok: true, json: async () => ({ 'aa-1': { titles: [], thumbnails: [] } }) }
+      return Response.json({ 'aa-1': { titles: [], thumbnails: [] } })
     },
   })
   return { ...api, requests, digests, commits }
@@ -71,7 +100,7 @@ test('cards sharing a hash prefix share one request and one digest per video, an
   assert.equal(await sponsorBlock.getSponsorBlockVideoLabel('aa-2'), null)
   assert.equal(sponsorBlock.requests.length, 1, 'remounted cards must reuse the prefix response')
 
-  assert.deepEqual(await sponsorBlock.deArrowData('aa-1'), { titles: [], thumbnails: [] })
+  assert.deepEqual(plain(await sponsorBlock.deArrowData('aa-1')), { titles: [], thumbnails: [] })
   assert.equal(sponsorBlock.requests.at(-1), 'https://sponsor.test/api/branding/6161')
   assert.deepEqual(sponsorBlock.digests, ['aa-1', 'aa-2'], 'DeArrow must reuse the SponsorBlock digest')
 
@@ -89,7 +118,7 @@ test('a failed prefix request is retried by the next lookup', async () => {
 test('a failed DeArrow request rejects instead of reporting no branding', async () => {
   const sponsorBlock = loadSponsorBlock({ failures: 1 })
   await assert.rejects(sponsorBlock.deArrowData('aa-1'))
-  assert.deepEqual(await sponsorBlock.deArrowData('aa-1'), { titles: [], thumbnails: [] })
+  assert.deepEqual(plain(await sponsorBlock.deArrowData('aa-1')), { titles: [], thumbnails: [] })
 })
 
 test('an empty or unusable saved server address falls back to the default server', async () => {
@@ -131,7 +160,7 @@ test('one malformed segment from a custom server does not lose the valid segment
     },
   })
   const segments = await sponsorBlock.sponsorBlockSkipSegments('aa-1', ['sponsor', 'chapter'])
-  assert.deepEqual(segments.map(({ segment, description, videoDuration }) => [segment, description, videoDuration]), [
+  assert.deepEqual(plain(segments).map(({ segment, description, videoDuration }) => [segment, description, videoDuration]), [
     [[5, 10], '', 0],
     [[20, 25], 'Intro', 100],
   ])
@@ -171,4 +200,142 @@ test('the DeArrow thumbnail request encodes the video ID and drops an invalid ti
     'https://thumb.test/api/v1/getThumbnail?videoID=aa-1',
     'https://thumb.test/api/v1/getThumbnail?videoID=aa-1&time=12.5',
   ])
+})
+
+// A chunked answer well past the cap, counting how much of it was pulled
+function giantAnswer({ status = 200, contentLength = false } = {}) {
+  const chunkBytes = 64 * 1024
+  const total = MAX_PLATFORM_RESPONSE_BYTES + 4 * 1024 * 1024
+  let pulled = 0
+  let sent = 0
+  const stream = new ReadableStream({
+    pull(controller) {
+      if (sent >= total) {
+        controller.close()
+        return
+      }
+      const bytes = new TextEncoder().encode('x'.repeat(Math.min(chunkBytes, total - sent)))
+      sent += bytes.byteLength
+      pulled += bytes.byteLength
+      controller.enqueue(bytes)
+    },
+  })
+  const headers = contentLength ? { 'content-length': String(total) } : {}
+  return {
+    response: new Response(stream, { status, statusText: status === 500 ? 'Internal Server Error' : '', headers }),
+    pulled: () => pulled,
+    total,
+  }
+}
+
+test('SponsorBlock and DeArrow answers past the size cap fail like a failed request', async () => {
+  // Chunked, with no declared length: reading stops at the cap instead of
+  // buffering and parsing the whole answer
+  const chunked = giantAnswer()
+  const segments = loadSponsorBlock({ fetchImpl: async () => chunked.response })
+  await assert.rejects(segments.sponsorBlockSkipSegments('aa-1', ['sponsor']), /too large/)
+  assert.ok(chunked.pulled() <= MAX_PLATFORM_RESPONSE_BYTES + 2 * 64 * 1024, `pulled ${chunked.pulled()}`)
+  assert.ok(chunked.pulled() < chunked.total)
+
+  // A declared length past the cap is refused before the body is read, and
+  // the failure is not cached: the next lookup asks again and succeeds
+  const declaredLabel = giantAnswer({ contentLength: true })
+  const labelAnswers = [declaredLabel.response, Response.json(LABELS[6161])]
+  const labels = loadSponsorBlock({ fetchImpl: async () => labelAnswers.shift() })
+  await assert.rejects(labels.getSponsorBlockVideoLabel('aa-1'), /too large/)
+  assert.ok(declaredLabel.pulled() <= 64 * 1024, `pulled ${declaredLabel.pulled()}`)
+  assert.equal((await labels.getSponsorBlockVideoLabel('aa-1')).UUID, 'sponsor-1')
+  assert.equal(labels.requests.length, 2)
+
+  const brandingAnswers = [
+    giantAnswer({ contentLength: true }).response,
+    Response.json({ 'aa-1': { titles: [], thumbnails: [] } }),
+  ]
+  const branding = loadSponsorBlock({ fetchImpl: async () => brandingAnswers.shift() })
+  assert.equal(await branding.loadDeArrowBranding('aa-1'), false, 'an oversized answer must not cache as no branding')
+  assert.equal(branding.commits.length, 0)
+  assert.equal(await branding.loadDeArrowBranding('aa-1'), true)
+
+  // The remaining JSON answers in the same file are capped too
+  for (const [call, status] of [
+    [sponsorBlock => sponsorBlock.getSponsorBlockContributionStats(), 200],
+    [sponsorBlock => sponsorBlock.submitSponsorBlockSegments('aa-1', 100, []), 200],
+    // The thumbnail error answer is read as JSON, unlike the others above
+    [sponsorBlock => sponsorBlock.deArrowThumbnail('aa-1', 1), 500],
+  ]) {
+    const giant = giantAnswer({ status, contentLength: true })
+    const sponsorBlock = loadSponsorBlock({ fetchImpl: async () => giant.response })
+    await assert.rejects(call(sponsorBlock), /too large/)
+    assert.ok(giant.pulled() <= 64 * 1024, `pulled ${giant.pulled()}`)
+  }
+})
+
+test('an oversized error answer still fails by its status line', async () => {
+  const chunked = giantAnswer({ status: 500 })
+  const segments = loadSponsorBlock({ fetchImpl: async () => chunked.response })
+  await assert.rejects(segments.sponsorBlockSkipSegments('aa-1', ['sponsor']), /HTTP 500 Internal Server Error/)
+  assert.ok(chunked.pulled() <= MAX_PLATFORM_RESPONSE_BYTES + 2 * 64 * 1024, `pulled ${chunked.pulled()}`)
+
+  // Submission and voting keep the status in the error name their UI reads
+  for (const [call, name] of [
+    [sponsorBlock => sponsorBlock.submitSponsorBlockSegments('aa-1', 100, []), 'SponsorBlockSubmitError:500'],
+    [sponsorBlock => sponsorBlock.voteOnSponsorBlockSegment('aa-1', 'uuid-1', 1), 'SponsorBlockVoteError:500'],
+  ]) {
+    const sponsorBlock = loadSponsorBlock({
+      fetchImpl: async () => giantAnswer({ status: 500, contentLength: true }).response,
+    })
+    await assert.rejects(call(sponsorBlock), error => error.name === name && error.message === 'HTTP 500 Internal Server Error')
+  }
+})
+
+test('an answer just under the size cap is still read whole', async () => {
+  const head = '[{"videoID":"aa-1","segments":[{"segment":[5,10],"category":"sponsor"}]},"'
+  const tail = '"]'
+  const body = head + 'x'.repeat(MAX_PLATFORM_RESPONSE_BYTES - 1 - head.length - tail.length) + tail
+  assert.equal(body.length, MAX_PLATFORM_RESPONSE_BYTES - 1)
+  const sponsorBlock = loadSponsorBlock({ fetchImpl: async () => new Response(body) })
+  const segments = await sponsorBlock.sponsorBlockSkipSegments('aa-1', ['sponsor'])
+  assert.deepEqual(plain(segments).map(segment => segment.segment), [[5, 10]])
+})
+
+test('answers whose body is not read are cancelled', async () => {
+  let cancelled = 0
+  const unread = (status, url) => ({
+    status,
+    ok: status < 300,
+    url,
+    body: { cancel: async () => { cancelled++ } },
+  })
+  const sponsorBlock = loadSponsorBlock({
+    fetchImpl: async url => url.includes('/api/v1/getThumbnail') || url.includes('voteOnSponsorTime')
+      ? unread(200, url)
+      : unread(404, url),
+  })
+  assert.equal((await sponsorBlock.sponsorBlockSkipSegments('aa-1', ['sponsor'])).length, 0)
+  assert.equal(await sponsorBlock.deArrowThumbnail('aa-1', 1), 'https://thumb.test/api/v1/getThumbnail?videoID=aa-1&time=1')
+  await sponsorBlock.voteOnSponsorBlockSegment('aa-1', 'uuid-1', 1)
+  assert.equal(cancelled, 3)
+})
+
+test('a body that cannot be cancelled still fails an oversized answer by size or status', async () => {
+  // Declared past the cap, with a cancel that rejects, as a runtime without
+  // working body cancellation answers: the error still names its status
+  const declared = loadSponsorBlock({
+    fetchImpl: async () => ({
+      status: 500,
+      ok: false,
+      statusText: 'Internal Server Error',
+      headers: new Headers({ 'content-length': String(MAX_PLATFORM_RESPONSE_BYTES + 1) }),
+      body: { cancel: async () => { throw new Error('cancel unsupported') } },
+    }),
+  })
+  await assert.rejects(declared.sponsorBlockSkipSegments('aa-1', ['sponsor']), /HTTP 500 Internal Server Error/)
+
+  // Chunked past the cap, where cancelling the reader rejects instead
+  const stream = new ReadableStream({
+    pull(controller) { controller.enqueue(new TextEncoder().encode('x'.repeat(64 * 1024))) },
+    cancel() { throw new Error('cancel unsupported') },
+  })
+  const chunked = loadSponsorBlock({ fetchImpl: async () => new Response(stream) })
+  await assert.rejects(chunked.sponsorBlockSkipSegments('aa-1', ['sponsor']), /too large/)
 })

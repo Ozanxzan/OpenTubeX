@@ -398,3 +398,41 @@ test('bounds a VOD title, description and image addresses', async () => {
   })
   assert.equal(expanded.thumbnail, null)
 })
+
+test('bounds a VOD duration, view count and creation date', async () => {
+  // Raw JSON, as Twitch sends it: 1e999 parses to Infinity
+  const details = video => fetchTwitchVodDetails('12345', async () => new Response(`{"data":{"video":${video}}}`))
+
+  // Exactly at each bound, a value passes whole
+  const atBound = await details(`{"lengthSeconds":${Number.MAX_SAFE_INTEGER},"viewCount":0,"createdAt":"+275760-09-13T00:00:00.000Z"}`)
+  assert.equal(atBound.duration, Number.MAX_SAFE_INTEGER)
+  assert.equal(atBound.viewCount, 0)
+  assert.equal(atBound.createdAt, '+275760-09-13T00:00:00.000Z')
+  const earliest = await details('{"lengthSeconds":3600,"viewCount":42,"createdAt":"-271821-04-20T00:00:00.000Z"}')
+  assert.equal(earliest.duration, 3600)
+  assert.equal(earliest.viewCount, 42)
+  assert.equal(earliest.createdAt, '-271821-04-20T00:00:00.000Z')
+
+  // A fractional count is floored and -0 is a plain 0, as in the Twitch feed
+  const fractional = await details('{"lengthSeconds":2.5,"viewCount":-0,"createdAt":"2026-01-01T00:00:00Z"}')
+  assert.equal(fractional.duration, 2)
+  assert.equal(fractional.viewCount, 0)
+  assert.equal(fractional.createdAt, '2026-01-01T00:00:00Z')
+
+  // Values of the wrong kind, negative, endless or past the safe integers
+  // are no duration or count at all, and a date that cannot exist or lies
+  // outside the Date range is no date, instead of rolling into another day
+  // or reaching the page as a NaN timestamp
+  for (const video of [
+    '{"lengthSeconds":"3600","viewCount":{"n":5},"createdAt":12345}',
+    '{"lengthSeconds":1e999,"viewCount":-5,"createdAt":"not a date"}',
+    '{"lengthSeconds":1.5e100,"viewCount":9007199254740992,"createdAt":"2026-02-31T00:00:00Z"}',
+    '{"lengthSeconds":-1,"viewCount":1e999,"createdAt":"+275760-09-14T00:00:00.000Z"}',
+    '{"createdAt":"-271821-04-19T00:00:00.000Z"}'
+  ]) {
+    const absurd = await details(video)
+    assert.equal(absurd.duration, null, video)
+    assert.equal(absurd.viewCount, null, video)
+    assert.equal(absurd.createdAt, null, video)
+  }
+})

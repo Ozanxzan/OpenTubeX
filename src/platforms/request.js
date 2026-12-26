@@ -89,7 +89,9 @@ export class ResponseTooLargeError extends Error {
  */
 export async function readLimitedText(response, maxBytes) {
   if (Number(response.headers?.get('content-length')) > maxBytes) {
-    await response.body?.cancel()
+    // Cancelling is best effort: a runtime that cannot cancel the body
+    // must not replace the size failure with its own error
+    try { await response.body?.cancel() } catch { /* Already gone */ }
     throw new ResponseTooLargeError()
   }
   // Capacitor's rawText answers carry the whole text and no body stream, so
@@ -190,7 +192,7 @@ async function readUpTo(response, maxBytes) {
       bytes += value.byteLength
       text += decoder.decode(value, { stream: true })
       if (bytes > maxBytes) {
-        await reader.cancel()
+        try { await reader.cancel() } catch { /* Already gone */ }
         return { text, complete: false }
       }
     }

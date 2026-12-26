@@ -811,3 +811,14 @@ Peninjau: batas 2048 juga pada href hasil normalisasi persen-escape.
 Lint, typecheck, test wilayah 101 lulus. Sisa duration/viewCount/
 createdAt sub-only mentah, judul playlist PeerTube, respons SponsorBlock
 tanpa cap byte.
+
+### 2026-12-26 ronde 47, commit ronde ini
+
+Pekerja 1: duration/viewCount sub-only count() null bila rusak,
+createdAt hanya string tanggal sah dipertahankan.
+Pekerja 2: respons SponsorBlock/DeArrow cap 16 MiB semua jalur JSON
+dan body error, body tak terbaca dibatalkan.
+Peninjau: cancel body readLimitedText best-effort, error cap tidak
+terganti error cancel.
+Lint, typecheck, test wilayah 58 lulus. Sisa storyboard lengthSeconds
+raksasa, readLimitedBytes cancel, judul playlist PeerTube.

@@ -2,6 +2,7 @@ import store from '../store/index'
 import packageDetails from '../../../package.json'
 import { normalizeServerUrl } from '../../apiBackends'
 import { selectSponsorBlockFullVideoLabel } from './player/sponsorBlockFullVideo'
+import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText, ResponseTooLargeError } from '../../platforms/request.js'
 
 /**
  * The server a setting names, or its default when it names none. The
@@ -30,6 +31,28 @@ const VIDEO_HASH_CACHE_SIZE = 1024
 const videoHashCache = new Map()
 
 /**
+ * The SponsorBlock and DeArrow servers are user-configurable, so their
+ * answers are read under the same 16 MiB cap as the other instance and
+ * add-on responses instead of buffering whatever a server sends. An
+ * answer past the cap fails like any other failed request, which the
+ * callers already handle without disturbing playback.
+ * @param {Response} response
+ * @returns {Promise<any>}
+ */
+async function readSponsorBlockJson(response) {
+  return JSON.parse(await readLimitedText(response, MAX_PLATFORM_RESPONSE_BYTES))
+}
+
+/**
+ * Answers whose body is not read are cancelled, so a server cannot keep
+ * streaming one nobody is waiting for.
+ * @param {Response} response
+ */
+async function discardResponseBody(response) {
+  try { await response.body?.cancel() } catch { /* Already gone */ }
+}
+
+/**
  * SponsorBlock answers failed requests with a plain-text reason, which the
  * submission UI shows. It labels those `text/html`, so the body decides: proxies
  * and gateways in front of it answer with an HTML page, which reduces to its
@@ -39,7 +62,14 @@ const videoHashCache = new Map()
  * @returns {Promise<string>}
  */
 async function readSponsorBlockErrorMessage(response) {
-  const body = (await response.text()).trim()
+  let body
+  try {
+    body = (await readLimitedText(response, MAX_PLATFORM_RESPONSE_BYTES)).trim()
+  } catch (error) {
+    // An error answer past the cap still names the failure by its status line
+    if (!(error instanceof ResponseTooLargeError)) throw error
+    return `HTTP ${response.status} ${response.statusText}`.trim()
+  }
   if (body === '') {
     return ''
   }
@@ -174,6 +204,7 @@ export async function sponsorBlockSkipSegments(videoId, categories, actionTypes 
 
     // 404 means that there are no segments registered for the video
     if (response.status === 404) {
+      await discardResponseBody(response)
       return []
     }
 
@@ -182,7 +213,7 @@ export async function sponsorBlockSkipSegments(videoId, categories, actionTypes 
       throw new Error(await readSponsorBlockErrorMessage(response))
     }
 
-    const json = await response.json()
+    const json = await readSponsorBlockJson(response)
 
     // The server is user-configurable, so one malformed entry must not
     // lose every valid segment (skip, mute and chapters alike).
@@ -238,6 +269,7 @@ export async function getSponsorBlockVideoLabel(videoId) {
         const response = await fetch(requestUrl)
         // 404 means that no video with this hash prefix has labels
         if (response.status === 404) {
+          await discardResponseBody(response)
           return []
         }
 
@@ -245,7 +277,7 @@ export async function getSponsorBlockVideoLabel(videoId) {
           throw new Error(await readSponsorBlockErrorMessage(response))
         }
 
-        return await response.json()
+        return await readSponsorBlockJson(response)
       } catch (error) {
         sponsorBlockVideoLabelCache.delete(cacheKey)
         console.error('failed to fetch SponsorBlock video label', requestUrl, error)
@@ -341,13 +373,15 @@ async function fetchDeArrowData(videoId) {
         const response = await fetch(requestUrl)
         // 404 means that there are no segments registered for this hash prefix
         if (response.status === 404) {
+          await discardResponseBody(response)
           return {}
         }
         // Other failures are temporary; callers must not cache them as "no data".
         if (!response.ok) {
+          await discardResponseBody(response)
           throw new Error(`HTTP ${response.status}`)
         }
-        return await response.json()
+        return await readSponsorBlockJson(response)
       } catch (error) {
         if (deArrowPrefixCache.get(cacheKey) === prefixRequest) deArrowPrefixCache.delete(cacheKey)
         console.error('failed to fetch DeArrow data', requestUrl, error)
@@ -377,15 +411,18 @@ export async function deArrowThumbnail(videoId, timestamp) {
 
     // 204 means that there are no thumbnails found for the video
     if (response.status === 204) {
+      await discardResponseBody(response)
       return undefined
     }
 
     if (response.ok) {
+      // Only the address is used, so the image itself is not downloaded here
+      await discardResponseBody(response)
       return response.url
     }
 
     // this usually means that a thumbnail was not generated on the server yet so we'll log the error but otherwise ignore it.
-    const json = await response.json()
+    const json = await readSponsorBlockJson(response)
     console.error(json)
     return undefined
   } catch (error) {
@@ -435,7 +472,7 @@ export async function getSponsorBlockContributionStats() {
       throw new Error(await readSponsorBlockErrorMessage(response))
     }
 
-    const stats = await response.json()
+    const stats = await readSponsorBlockJson(response)
     return Object.fromEntries(
       ['segmentCount', 'viewCount', 'minutesSaved'].map((key) => {
         const value = Number(stats[key])
@@ -501,7 +538,7 @@ export async function submitSponsorBlockSegments(videoId, videoDuration, segment
       throw error
     }
 
-    return await response.json()
+    return await readSponsorBlockJson(response)
   } catch (error) {
     console.error('failed to submit SponsorBlock segments', requestUrl, error)
     throw error
@@ -531,6 +568,8 @@ export async function voteOnSponsorBlockSegment(videoId, uuid, vote) {
       error.name = `SponsorBlockVoteError:${response.status}`
       throw error
     }
+
+    await discardResponseBody(response)
   } catch (error) {
     console.error('failed to vote on SponsorBlock segment', requestUrl, error)
     throw error

@@ -2,6 +2,7 @@ import { twitchGql } from './twitchGql.js'
 import { isTwitchLogin, isTwitchMediaHost, TWITCH_ID_PATTERN } from './twitchUrls.js'
 import { buildYtDlpStoryboardVtt } from './main/ytDlpStoryboard.js'
 import { twitchDisplayName } from './twitchFollows.js'
+import { count, dateTimestamp } from './platforms/normalize.js'
 import { withRequestTimeout } from './sharedUtils.js'
 
 const REQUEST_TIMEOUT_MS = 10_000
@@ -294,9 +295,12 @@ function toVideoDetails(video) {
   return {
     title: cappedText(video.title, MAX_TITLE_LENGTH),
     description: cappedText(video.description, MAX_DESCRIPTION_LENGTH),
-    duration: video.lengthSeconds ?? null,
-    viewCount: video.viewCount ?? null,
-    createdAt: video.createdAt ?? null,
+    // The counts and date show as they are, so only whole non-negative
+    // counts and a real date within the Date range leave here, as in the
+    // Twitch feed; anything else is no duration, count or date at all
+    duration: count(video.lengthSeconds) ?? null,
+    viewCount: count(video.viewCount) ?? null,
+    createdAt: dateTimestamp(video.createdAt) === null ? null : video.createdAt,
     thumbnail: imageUrl(video.previewThumbnailURL),
     owner
   }
