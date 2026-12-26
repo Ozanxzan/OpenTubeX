@@ -198,6 +198,39 @@ const LANGUAGE_DETECTION_TIMEOUT_MS = 1000
 let nextSabrSchemeId = 0
 
 /**
+ * The localized description is the same description whose plain text is
+ * cut to the entry bound, so its runs are cut to that bound before they
+ * are parsed to HTML: an absurd run list is not escaped, linked, and
+ * retained whole, and the HTML around a real description's links is not
+ * cut mid-tag the way cutting the parsed HTML to the plain bound would.
+ * @param {{ text?: string, runs?: { text?: string }[] } | undefined} description
+ */
+function boundLocalDescriptionText(description) {
+  if (!description) return
+  if (typeof description.text === 'string') {
+    description.text = /** @type {string} */ (boundEntryTextValue(description.text, MAX_ENTRY_DESCRIPTION_LENGTH))
+  }
+  if (!Array.isArray(description.runs)) return
+
+  let remaining = MAX_ENTRY_DESCRIPTION_LENGTH
+  const runs = []
+  // Empty runs spend none of the text bound, so the examined runs are
+  // capped too: a list of them is not swept and retained whole either.
+  for (const run of description.runs.slice(0, MAX_ENTRY_DESCRIPTION_LENGTH)) {
+    if (remaining <= 0) break
+    const text = typeof run?.text === 'string' ? run.text : ''
+    if (text.length > remaining) {
+      run.text = /** @type {string} */ (boundEntryTextValue(text, remaining))
+      runs.push(run)
+      break
+    }
+    remaining -= text.length
+    runs.push(run)
+  }
+  description.runs = runs
+}
+
+/**
  * The player's docks that this page teleports panels into. A dock's `target`
  * is the element the panel goes into while the dock is open, and `null`
  * otherwise, so a panel with another place to go, such as the Shorts comments,
@@ -2202,6 +2235,7 @@ export default defineComponent({
         const localizedDescription = result.secondary_info?.description?.text?.trim()
           ? result.secondary_info.description
           : descriptionBody?.attributed_description_body_text
+        boundLocalDescriptionText(localizedDescription)
 
         const originalLanguage = getOriginalVideoLanguage(result)
         this.originalVideoLanguage = originalLanguage ?? null
@@ -2410,6 +2444,7 @@ export default defineComponent({
         if (avoidTranslation && parsedDescription !== null && originalDescription !== parsedDescription && shortDescription &&
             originalLanguage && originalLanguage.split('-')[0] !== requestLanguage?.split('-')[0]) {
           getLocalVideoDescription(videoId, originalLanguage).then((description) => {
+            boundLocalDescriptionText(description)
             if (!description?.runs || this.videoDescription !== shortDescription || !this.isCurrentVideoLoad(loadGeneration, videoId) ||
                 !isOriginalLocalText(description.runs, result.basic_info.short_description)) {
               return
@@ -2511,7 +2546,7 @@ export default defineComponent({
               const start = chapter.time_range_start_millis / 1000
 
               chapters.push({
-                title: chapter.title.text,
+                title: boundedText(chapter.title.text, MAX_TITLE_LENGTH),
                 startSeconds: start,
                 endSeconds: 0,
                 thumbnail: chapter.thumbnail[0]
@@ -2527,7 +2562,7 @@ export default defineComponent({
                 if (chapters.length >= MAX_VIDEO_CHAPTERS) break
                 if (item instanceof YTNodes.MacroMarkersListItem) {
                   chapters.push({
-                    title: item.title.text,
+                    title: boundedText(item.title.text, MAX_TITLE_LENGTH),
                     startSeconds: Utils.timeToSeconds(item.time_description.text),
                     endSeconds: 0,
                     thumbnail: item.thumbnail[0]

@@ -314,6 +314,20 @@ test('select button and search field leave modified navigation keys alone', () =
     buttonApi.handleButtonKeydown(event)
     assert.equal(event.defaultPrevented, false, key)
   }
+  // Shift+Home/End extends a text selection or is a shortcut, so the
+  // button leaves it alone; Shift+Arrow/Page still moves, as on a
+  // native select.
+  for (const key of ['Home', 'End']) {
+    const event = keyEvent(key, { shiftKey: true })
+    buttonApi.handleButtonKeydown(event)
+    assert.equal(event.defaultPrevented, false, key)
+  }
+  // Shift+Alt+Arrow is a different shortcut from Alt+Arrow alone.
+  for (const key of ['ArrowDown', 'ArrowUp']) {
+    const event = keyEvent(key, { shiftKey: true, altKey: true })
+    buttonApi.handleButtonKeydown(event)
+    assert.equal(event.defaultPrevented, false, key)
+  }
   assert.deepEqual(calls, [])
 
   buttonApi.handleButtonKeydown(keyEvent('ArrowDown', { altKey: true }))
@@ -354,12 +368,56 @@ test('select button and search field leave modified navigation keys alone', () =
     searchApi.handleSearchKeydown(event)
     assert.equal(event.defaultPrevented, false, key)
   }
+  // Shift with a navigation key extends the text selection in the
+  // search field instead of moving the highlighted option, and
+  // Shift+Alt+Arrow selects a word rather than closing the list.
+  for (const key of navigationKeys) {
+    const event = keyEvent(key, { shiftKey: true })
+    searchApi.handleSearchKeydown(event)
+    assert.equal(event.defaultPrevented, false, key)
+  }
+  for (const key of ['ArrowDown', 'ArrowUp']) {
+    const event = keyEvent(key, { shiftKey: true, altKey: true })
+    searchApi.handleSearchKeydown(event)
+    assert.equal(event.defaultPrevented, false, key)
+  }
   assert.deepEqual(searchCalls, [])
 
   searchApi.handleSearchKeydown(keyEvent('ArrowDown', { altKey: true }))
   searchApi.handleSearchKeydown(keyEvent('ArrowDown'))
   searchApi.handleSearchKeydown(keyEvent('PageUp'))
   assert.deepEqual(searchCalls, [['close'], ['focus'], ['move', 1], ['move', -10]])
+})
+
+test('phone picker leaves Shift+Home and Shift+End alone', () => {
+  const source = read('src/renderer/components/FtSelect/FtSelect.vue')
+  const code = source.slice(source.indexOf('function handlePickerKeydown'), source.indexOf('\nfunction handleDropdownPointerDown'))
+  const calls = []
+  const activeIndex = { value: 1 }
+  const api = vm.runInNewContext(`${code}\n;({ handlePickerKeydown })`, {
+    phoneLayout: { value: true },
+    filteredOptions: { value: [{ index: 0 }, { index: 1 }, { index: 2 }] },
+    activeIndex,
+    document: { activeElement: { id: 'option-1' } },
+    getOptionId: index => `option-${index}`,
+    renderOptionAt: () => {},
+    findOptionElement: index => ({ focus: () => calls.push(index) }),
+    nextTick: callback => callback(),
+    stopKeyExceptRemoteNavigation: () => {},
+  })
+
+  for (const key of ['Home', 'End']) {
+    const event = keyEvent(key, { shiftKey: true })
+    api.handlePickerKeydown(event)
+    assert.equal(event.defaultPrevented, false, key)
+    assert.equal(event.stopped, false, key)
+  }
+  assert.equal(activeIndex.value, 1)
+  assert.deepEqual(calls, [])
+
+  api.handlePickerKeydown(keyEvent('End'))
+  assert.equal(activeIndex.value, 2)
+  assert.deepEqual(calls, [2])
 })
 
 test('command palette arrows and pages do not move on modified keys', () => {
@@ -409,10 +467,21 @@ test('playlist progress slider leaves modified navigation keys alone', () => {
     }
   }
 
-  api.handleProgressBarKeydown(keyEvent('ArrowRight'))
+  // Shift+Home/End extends a text selection or is a shortcut, so the
+  // slider leaves it alone; Shift+Arrow still steps, as on other sliders.
+  for (const key of ['Home', 'End']) {
+    const event = keyEvent(key, { shiftKey: true })
+    api.handleProgressBarKeydown(event)
+    assert.equal(event.defaultPrevented, false, key)
+    assert.equal(previewVideoIndex.value, 3, key)
+  }
+
+  api.handleProgressBarKeydown(keyEvent('ArrowRight', { shiftKey: true }))
   assert.equal(previewVideoIndex.value, 4)
+  api.handleProgressBarKeydown(keyEvent('ArrowRight'))
+  assert.equal(previewVideoIndex.value, 5)
   api.handleProgressBarKeydown(keyEvent('PageUp'))
-  assert.equal(previewVideoIndex.value, 14)
+  assert.equal(previewVideoIndex.value, 15)
   api.handleProgressBarKeydown(keyEvent('Home'))
   assert.equal(previewVideoIndex.value, 1)
   api.handleProgressBarKeydown(keyEvent('End'))

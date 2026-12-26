@@ -939,7 +939,7 @@ function scrollActiveOptionIntoView() {
 function handleButtonKeydown(event) {
   if (!settingsOverlayActive.value) return
   // Alt+Arrow is the platform shortcut for opening/closing a select
-  if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') && event.altKey && !event.ctrlKey && !event.metaKey) {
+  if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') && event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
     event.preventDefault()
     if (dropdownShown.value) {
       closeDropdown()
@@ -951,8 +951,11 @@ function handleButtonKeydown(event) {
 
   // Other modified navigation keys are shortcuts, such as Ctrl+Home
   // scrolling the page or Ctrl+Alt+Arrow switching workspaces.
-  if ((event.ctrlKey || event.altKey || event.metaKey) &&
-    ['ArrowDown', 'ArrowUp', 'Home', 'End', 'PageDown', 'PageUp'].includes(event.key)) return
+  // Shift+Home/End extends a text selection; Shift+Arrow/Page still
+  // moves the selection, as on a native select.
+  if (((event.ctrlKey || event.altKey || event.metaKey) &&
+    ['ArrowDown', 'ArrowUp', 'Home', 'End', 'PageDown', 'PageUp'].includes(event.key)) ||
+    (event.shiftKey && (event.key === 'Home' || event.key === 'End'))) return
 
   if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
     // A TV remote's D-pad moves past a closed select, which Enter opens.
@@ -1130,6 +1133,8 @@ function handleFocusOut(event) {
 
 function handlePickerKeydown(event) {
   if (!phoneLayout.value || event.altKey || event.ctrlKey || event.metaKey) return
+  // Shift+Home/End extends a text selection, as on the button.
+  if (event.shiftKey && (event.key === 'Home' || event.key === 'End')) return
   if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
     // Left and right do not move in the picker, but they are still its
     // keys: page shortcuts listen for them, such as the player's seek.
@@ -1176,12 +1181,14 @@ function handleDropdownMouseDown(event) {
 function handleSearchKeydown(event) {
   if (!searchPanel.value || isComposingKey(event)) return
 
-  if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') && event.altKey && !event.ctrlKey && !event.metaKey) {
+  // Shift with a navigation key selects text in the search field
+  // instead of moving the highlighted option.
+  if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') && event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
     event.preventDefault()
     closeDropdown()
     selectButton.value?.focus()
   } else if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp'].includes(event.key) &&
-    !event.ctrlKey && !event.altKey && !event.metaKey) {
+    !event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey) {
     event.preventDefault()
     const step = event.key.startsWith('Page') ? 10 : 1
     moveActiveIndex(event.key === 'ArrowDown' || event.key === 'PageDown' ? step : -step)

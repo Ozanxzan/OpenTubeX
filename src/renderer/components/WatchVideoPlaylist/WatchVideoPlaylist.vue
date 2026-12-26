@@ -2173,7 +2173,9 @@ function handleProgressBarKeydown(event) {
     event.preventDefault()
     jumpToPlaylistVideo(previewVideoIndex.value)
   } else if ((event.key === 'Home' || event.key === 'End') &&
-    !event.ctrlKey && !event.altKey && !event.metaKey) {
+    // Shift+Home/End extends a text selection; Shift+Arrow/Page
+    // below still steps, as on other sliders.
+    !event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey) {
     event.preventDefault()
     previewVideoIndex.value = event.key === 'Home' ? 1 : playlistVideoCount.value
     positionProgressBarPreview()

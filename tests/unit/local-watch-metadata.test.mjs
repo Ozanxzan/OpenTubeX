@@ -715,3 +715,99 @@ test('keeps local text at the bound whole and cuts a fallback owner name', async
   assert.equal(watch.channelName.length, 200)
   assert.equal(watch.channelId, 'UCexample')
 })
+
+test('cuts absurd local chapter titles from markers and macro markers', async () => {
+  const big = 'x'.repeat(200_000)
+  const fromMarkers = await loadMetadata({
+    playability_status: { status: 'OK' },
+    basic_info: { title: 'Video title', duration: 42 },
+    page: [],
+    player_overlays: {
+      decorated_player_bar: {
+        player_bar: {
+          markers_map: [{
+            marker_key: 'DESCRIPTION_CHAPTERS',
+            value: { chapters: [{ title: { text: big }, time_range_start_millis: 0, thumbnail: [{}] }] }
+          }]
+        }
+      }
+    },
+  })
+  assert.equal(fromMarkers.videoChapters[0].title.length, 500)
+
+  const item = new YTNodes.MacroMarkersListItem({
+    title: { runs: [{ text: big }] },
+    timeDescription: { simpleText: '0:00' },
+    thumbnail: { thumbnails: [] },
+    onTap: {}
+  })
+  const fromMacroMarkers = await loadMetadata({
+    playability_status: { status: 'OK' },
+    basic_info: { title: 'Video title', duration: 42 },
+    page: [{}, {
+      engagement_panels: [{
+        panel_identifier: 'engagement-panel-macro-markers-auto-chapters',
+        content: { contents: [item] }
+      }]
+    }],
+  })
+  assert.equal(fromMacroMarkers.videoChapters[0].title.length, 500)
+})
+
+test('cuts an absurd localized description from its runs to the description bound', async () => {
+  const big = 'x'.repeat(200_000)
+  const watch = await loadMetadata({
+    playability_status: { status: 'OK' },
+    basic_info: { title: 'Video title', short_description: 'Short description', duration: 42 },
+    secondary_info: { description: { text: big, runs: [{ text: big }, { text: big }] } },
+    page: [],
+  })
+  assert.equal(watch.videoDescription.length, 5000)
+  assert.equal(watch.videoMetadataTexts.localizedDescriptionHtml.length, 5000)
+
+  // A description at the bound keeps the HTML around its formatting whole
+  const atBound = 'y'.repeat(5000)
+  const formatted = await loadMetadata({
+    playability_status: { status: 'OK' },
+    basic_info: { title: 'Video title', short_description: 'Short description', duration: 42 },
+    secondary_info: { description: { text: atBound, runs: [{ text: atBound, bold: true }] } },
+    page: [],
+  })
+  assert.equal(formatted.videoDescription, `<b>${atBound}</b>`)
+})
+
+test('cuts an absurd endscreen annotation title', async () => {
+  const { parseLocalEndscreen } = await loadModule('src/renderer/helpers/api/local.js')
+  const big = 'x'.repeat(200_000)
+  const [annotation] = parseLocalEndscreen({
+    elements: [{
+      id: 'annotation',
+      style: 'VIDEO',
+      title: { text: big },
+      endpoint: { name: 'watchEndpoint', payload: { videoId: 'testVideo01' } },
+      image: [{ url: 'https://example.com/thumbnail.jpg', width: 320 }],
+      left: 0,
+      top: 0,
+      width: 10,
+      aspect_ratio: 16 / 9,
+      start_ms: 0,
+      end_ms: 1000
+    }]
+  })
+  assert.equal(annotation.title.length, 500)
+})
+
+test('does not sweep an absurd list of empty localized description runs whole', async () => {
+  const watch = await loadMetadata({
+    playability_status: { status: 'OK' },
+    basic_info: { title: 'Video title', short_description: 'Short description', duration: 42 },
+    secondary_info: {
+      description: {
+        text: 'After the empty runs',
+        runs: [...Array.from({ length: 6000 }, () => ({ text: '' })), { text: 'After the empty runs' }]
+      }
+    },
+    page: [],
+  })
+  assert.equal(watch.videoMetadataTexts.localizedDescriptionHtml, '')
+})

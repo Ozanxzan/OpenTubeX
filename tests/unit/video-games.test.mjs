@@ -138,3 +138,22 @@ test('cuts absurd game title and subtitle text', () => {
   assert.equal(game.title.length, 500)
   assert.equal(game.subtitle.length, 500)
 })
+
+test('keeps at most 100 games across sections', () => {
+  const section = (offset, count) => new YTNodes.VideoAttributesSectionView({
+    headerTitle: 'Games',
+    videoAttributeViewModels: Array.from({ length: count }, (_, index) => ({
+      videoAttributeViewModel: {
+        image: { sources: [{ url: 'https://example.com/boxart.jpg', width: 160, height: 224 }] },
+        imageStyle: 'VIDEO_ATTRIBUTE_IMAGE_STYLE_PORTRAIT',
+        title: `Game ${offset + index}`,
+        subtitle: '2026',
+        onTap: { innertubeCommand: {} }
+      }
+    }))
+  })
+
+  const games = parseLocalVideoGames(videoInfo({ items: [section(0, 80), section(80, 80)] }))
+  assert.equal(games.length, 100)
+  assert.equal(games.at(-1).title, 'Game 99')
+})

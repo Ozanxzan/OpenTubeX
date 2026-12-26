@@ -1055,3 +1055,18 @@ Lint, typecheck, test integrasi lulus. Sisa judul chapter lokal,
 deskripsi terlokalisasi runs, judul anotasi endscreen, jumlah
 item games/sections, Shift+panah kolom search FtSelect,
 verifikasi perangkat fisik.
+
+### 2026-12-26 ronde 66, commit ronde ini
+
+Pekerja 1: Shift+nav kolom search FtSelect jadi seleksi teks
+native, Shift+Home/End tombol/picker/slider lolos.
+Pekerja 2: cap judul chapter lokal 500, deskripsi terlokalisasi
+runs 5000 sebelum parse, item games/sections maks 100 lintas
+section, judul endscreen terbukti sudah cap ronde 64.
+Peninjau: 2 cacat diperbaiki, run deskripsi kosong tak terbatas
+dan anggaran item section games tidak berkurang.
+Lint, typecheck, test wilayah 81 lulus. Sisa jumlah section
+structuredDescription, ekspansi HTML per run deskripsi,
+Shift+Enter search FtSelect, Shift+Home/End komponen lain
+(FtColorPicker/FtContextMenu/FtIconButton/FtTabs), verifikasi
+perangkat fisik.

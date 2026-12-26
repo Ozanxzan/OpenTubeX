@@ -23,6 +23,8 @@ export const MAX_MEDIA_URL_LENGTH = 8192
 // section crediting a handful of songs (a long compilation, dozens).
 export const MAX_VIDEO_KEYWORDS = 100
 export const MAX_MUSIC_TRACKS = 100
+// A description section lists a handful of games, people, or playlists.
+export const MAX_DESCRIPTION_SECTION_ITEMS = 100
 export const MAX_CHANNEL_TABS = 32
 export const MAX_CHANNEL_TAGS = 100
 export const MAX_ALLOWED_REGIONS = 256

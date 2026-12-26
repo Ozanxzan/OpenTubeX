@@ -1,4 +1,5 @@
 import { YTNodes } from 'youtubei.js'
+import { limitMediaList, MAX_DESCRIPTION_SECTION_ITEMS } from '../../mediaLimits.js'
 import { boundedText, MAX_TITLE_LENGTH } from '../../platforms/normalize.js'
 import { isLocalGamesSection } from './video-games.js'
 
@@ -29,12 +30,21 @@ export function parseLocalVideoDescriptionSections(videoInfo) {
 
   /** @type {VideoDescriptionSection[]} */
   const sections = []
+  // The examined items are capped across sections, not just per section,
+  // so many sections cannot each bring a full list
+  let remainingItems = MAX_DESCRIPTION_SECTION_ITEMS
 
   for (const section of structuredDescription?.items ?? []) {
-    if (section.is(YTNodes.VideoAttributesSectionView) && !isLocalGamesSection(videoInfo, section)) {
+    if (remainingItems <= 0) break
+    if (section.is(YTNodes.VideoAttributesSectionView)) {
+      const attributes = limitMediaList(section.video_attributes, remainingItems)
+      remainingItems -= attributes.length
+      // A games section's examined items spend the budget too, even
+      // though its items are shown in their own section.
+      if (isLocalGamesSection(videoInfo, section)) continue
       sections.push({
         title: boundedText(section.header_title, MAX_TITLE_LENGTH),
-        items: section.video_attributes.map(attribute => ({
+        items: attributes.map(attribute => ({
           title: boundedText(attribute.title, MAX_TITLE_LENGTH),
           details: attribute.subtitle ? [boundedText(attribute.subtitle, MAX_TITLE_LENGTH)] : [],
           // `image` is a `ContentPreviewImageView` instead of an array, when YouTube doesn't have an image
@@ -43,9 +53,11 @@ export function parseLocalVideoDescriptionSections(videoInfo) {
         }))
       })
     } else if (section.is(YTNodes.VideoDescriptionCourseSection)) {
+      const lockups = limitMediaList(section.media_lockups, remainingItems)
+      remainingItems -= lockups.length
       sections.push({
         title: boundedText(section.section_title.text, MAX_TITLE_LENGTH),
-        items: section.media_lockups.filterType(YTNodes.StructuredDescriptionPlaylistLockup).map(lockup => ({
+        items: lockups.filter(lockup => lockup.is(YTNodes.StructuredDescriptionPlaylistLockup)).map(lockup => ({
           title: boundedText(lockup.title.text, MAX_TITLE_LENGTH),
           details: [lockup.short_byline_text?.text, lockup.video_count_short_text?.text].filter(Boolean)
             .map(detail => boundedText(detail, MAX_TITLE_LENGTH)),

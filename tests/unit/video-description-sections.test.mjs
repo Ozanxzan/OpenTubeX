@@ -108,3 +108,55 @@ test('cuts absurd section, item, and detail text', () => {
   assert.deepEqual(sections.flatMap(section => section.items.map(item => item.title.length)), [500, 500])
   assert.deepEqual(sections.flatMap(section => section.items.flatMap(item => item.details.map(detail => detail.length))), [500, 500, 500])
 })
+
+test('keeps at most 100 section items across sections', () => {
+  const people = new YTNodes.VideoAttributesSectionView({
+    headerTitle: 'People mentioned',
+    videoAttributeViewModels: Array.from({ length: 80 }, (_, index) => ({
+      videoAttributeViewModel: {
+        image: { sources: [{ url: 'https://example.com/person.jpg' }] },
+        imageStyle: 'VIDEO_ATTRIBUTE_IMAGE_STYLE_SQUARE',
+        title: `Person ${index}`,
+        subtitle: 'Example occupation',
+        onTap: { innertubeCommand: {} }
+      }
+    }))
+  })
+  const podcast = new YTNodes.VideoDescriptionCourseSection({
+    sectionTitle: { simpleText: 'Explore the podcast' },
+    mediaLockups: Array.from({ length: 80 }, (_, index) => ({
+      structuredDescriptionPlaylistLockupRenderer: {
+        thumbnail: { thumbnails: [{ url: 'https://example.com/podcast.jpg', width: 240, height: 240 }] },
+        title: { simpleText: `Podcast ${index}` },
+        shortBylineText: { simpleText: 'Example Channel' },
+        videoCountShortText: { simpleText: '1 episode' },
+        navigationEndpoint: { browseEndpoint: { browseId: `VLPLexample${index}` } }
+      }
+    }))
+  })
+
+  const sections = parseLocalVideoDescriptionSections(videoInfo('Music', [people, podcast]))
+  assert.deepEqual(sections.map(section => section.items.length), [80, 20])
+  assert.equal(sections[1].items.at(-1).title, 'Podcast 19')
+})
+
+test('examined games items spend the section item budget', () => {
+  const section = (title, imageStyle, count) => new YTNodes.VideoAttributesSectionView({
+    headerTitle: title,
+    videoAttributeViewModels: Array.from({ length: count }, (_, index) => ({
+      videoAttributeViewModel: {
+        image: { sources: [{ url: 'https://example.com/image.jpg' }] },
+        imageStyle,
+        title: `${title} ${index}`,
+        subtitle: 'Example',
+        onTap: { innertubeCommand: {} }
+      }
+    }))
+  })
+
+  const sections = parseLocalVideoDescriptionSections(videoInfo('Gaming', [
+    section('Games', 'VIDEO_ATTRIBUTE_IMAGE_STYLE_PORTRAIT', 80),
+    section('People mentioned', 'VIDEO_ATTRIBUTE_IMAGE_STYLE_SQUARE', 80)
+  ]))
+  assert.deepEqual(sections.map(section => section.items.length), [20])
+})

@@ -1,5 +1,6 @@
 import { YTNodes } from 'youtubei.js'
 
+import { limitMediaList, MAX_DESCRIPTION_SECTION_ITEMS } from '../../mediaLimits.js'
 import { boundedText, MAX_TITLE_LENGTH } from '../../platforms/normalize.js'
 
 /**
@@ -20,7 +21,8 @@ import { boundedText, MAX_TITLE_LENGTH } from '../../platforms/normalize.js'
 export function isLocalGamesSection(videoInfo, section) {
   // The category is always in English, no matter which language the rest of the response is in.
   return videoInfo.basic_info?.category === 'Gaming' &&
-    section.video_attributes.some(attribute => attribute.image_style === 'VIDEO_ATTRIBUTE_IMAGE_STYLE_PORTRAIT')
+    limitMediaList(section.video_attributes, MAX_DESCRIPTION_SECTION_ITEMS)
+      .some(attribute => attribute.image_style === 'VIDEO_ATTRIBUTE_IMAGE_STYLE_PORTRAIT')
 }
 
 /**
@@ -36,11 +38,12 @@ export function parseLocalVideoGames(videoInfo) {
   const games = []
 
   for (const section of structuredDescription?.items ?? []) {
+    if (games.length >= MAX_DESCRIPTION_SECTION_ITEMS) break
     if (!section.is(YTNodes.VideoAttributesSectionView) || !isLocalGamesSection(videoInfo, section)) {
       continue
     }
 
-    for (const attribute of section.video_attributes) {
+    for (const attribute of limitMediaList(section.video_attributes, MAX_DESCRIPTION_SECTION_ITEMS - games.length)) {
       // `image` is a `ContentPreviewImageView` instead of an array, when YouTube doesn't have any box art
       const boxArt = Array.isArray(attribute.image) ? attribute.image[0]?.url : undefined
 
