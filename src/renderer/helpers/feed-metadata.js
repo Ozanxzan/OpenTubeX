@@ -119,7 +119,9 @@ export function hasExactPublicationDate(entry) {
 
 export function extractNumberFromString(str) {
   if (typeof str === 'string') {
-    return parseInt(normalizeYouTubeText(str).replaceAll(/\D+/g, ''))
+    const number = parseInt(normalizeYouTubeText(str).replaceAll(/\D+/g, ''))
+    // An absurd digit run overflows to Infinity, which is no count at all
+    return Number.isFinite(number) ? number : NaN
   } else {
     return NaN
   }

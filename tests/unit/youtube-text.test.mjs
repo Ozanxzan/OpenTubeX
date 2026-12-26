@@ -97,6 +97,24 @@ test('parses abbreviated counts in the content language', (t) => {
   assert.equal(parseCompactNumber('3 آلاف مشاهدة'), 3000)
 })
 
+test('a corrupt abbreviated count is no count, not Infinity', () => {
+  // An absurd digit run from an instance or Innertube must not become
+  // Infinity, which sorting compares as NaN and JSON caches as null;
+  // the plain-number fallback must not revive it either
+  const absurd = '9'.repeat(400)
+  assert.equal(parseCompactNumber(`${absurd}M subscribers`), null)
+  assert.ok(Number.isNaN(parseViewCountText(`${absurd}M views`)))
+  assert.ok(Number.isNaN(parseViewCountText(`${absurd} views`)))
+  // A merely huge but finite count still parses
+  assert.ok(Number.isFinite(parseCompactNumber(`${'9'.repeat(20)}M subscribers`)))
+  // A digit run this long used to make the patterns backtrack quadratically
+  // and never finish; it is no count, and it must not swallow or invent one
+  const endless = '9'.repeat(100_000)
+  assert.equal(parseCompactNumber(`${endless}M subscribers`), null)
+  assert.equal(parseCompactNumber(`12 ${endless}M subscribers`), null)
+  assert.equal(parseCompactNumber(`1.2M subscribers ${endless}`), 1_200_000)
+})
+
 test('parses dates in the content language', (t) => {
   inLanguage(t, 'de')
   assert.equal(parseYouTubeDate('Geplant für: 29.11.26, 16:25'), new Date(2026, 10, 29, 16, 25).getTime())

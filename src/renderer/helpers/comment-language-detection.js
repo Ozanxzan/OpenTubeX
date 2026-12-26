@@ -69,11 +69,35 @@ const COMMENT_TRANSLATION_LANGUAGE_CODE_SET = new Set(COMMENT_TRANSLATION_LANGUA
  * @returns {string}
  */
 export function normalizeCommentTranslationLanguageCode(language) {
-  if (typeof language !== 'string' || language === '') {
+  if (typeof language !== 'string' || language.trim() === '') {
     return ''
   }
 
-  const baseLanguage = language.split('-')[0]
+  // Saved and synced lists can carry a code as another client or system
+  // wrote it: BCP 47 tags are case-insensitive, POSIX names such as
+  // `de_DE.UTF-8` use an underscore and an encoding, and older codes such
+  // as `iw` and `in` were renamed. Intl reads all of those as the language
+  // they name; anything it cannot read, such as `und`, is no language.
+  let baseLanguage
+  try {
+    baseLanguage = new Intl.Locale(
+      language.trim().split(/[.@]/)[0].replaceAll('_', '-')
+    ).language
+  } catch {
+    baseLanguage = undefined
+  }
+  if (!baseLanguage) {
+    // Grandfathered tags such as `no-bok` and `zh-min-nan` are valid BCP 47
+    // but Intl.Locale rejects them; their first subtag still names a language
+    // eld knows. Anything else it cannot read, such as `und` or `x-private`,
+    // is no language.
+    const firstSubtag = language.trim().toLowerCase().split(/[-_]/)[0]
+    if (!COMMENT_TRANSLATION_LANGUAGE_CODE_SET.has(firstSubtag) &&
+      firstSubtag !== 'nb' && firstSubtag !== 'nn' && firstSubtag !== 'fil') {
+      return ''
+    }
+    baseLanguage = firstSubtag
+  }
   if (baseLanguage === 'nb' || baseLanguage === 'nn') {
     return 'no'
   }

@@ -552,7 +552,12 @@ export function parseCompactNumber(text) {
   const cached = cacheKey === null ? undefined : compactNumberResults.get(cacheKey)
   if (cached !== undefined) return cached
 
-  const normalized = normalizeYouTubeText(text)
+  // A digit run longer than any real count is corrupt, and left in it makes
+  // the patterns below backtrack over it quadratically: 100,000 digits before
+  // an abbreviation never finish. Blank it out with a character no pattern
+  // crosses, so a real count elsewhere in the text still parses and the
+  // numbers around the run cannot join into a count of their own.
+  const normalized = normalizeYouTubeText(text).replaceAll(/\d{21,}/g, '\u0000')
   const locales = [youTubeTextLanguage === 'en' ? null : getIntlLocale(youTubeTextLanguage), 'en'].filter(locale => locale !== null)
 
   // English abbreviations, such as Spanish "7,9 K", still use the language's decimal separator
@@ -575,6 +580,8 @@ export function parseCompactNumber(text) {
     }
     if (result !== null) break
   }
+  // An absurd digit run overflows to Infinity, which is no count at all
+  if (!Number.isFinite(result)) result = null
   if (cacheKey !== null) {
     if (compactNumberResults.size >= COMPACT_NUMBER_CACHE_LIMIT) {
       compactNumberResults.clear()

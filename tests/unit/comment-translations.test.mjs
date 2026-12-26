@@ -5,6 +5,7 @@ import {
   detectTextLanguage,
   formatCommentTranslation,
   isTextInUnreadableLanguage,
+  normalizeCommentTranslationLanguageCode,
   queueAutomaticTranslation,
   requestCommentTranslation,
   shouldOfferCommentTranslation,
@@ -20,6 +21,41 @@ test('does not offer translation for the target language or ambiguous text', asy
   // eld scores this German word almost as high in Norwegian, which the ignored German must outweigh
   assert.equal(await shouldOfferCommentTranslation('Ehrenmann', 'en', ['de']), false)
   assert.equal(await shouldOfferCommentTranslation('Tolle Musik', 'en', ['de']), false)
+})
+
+test('language codes in other spellings still name the same language', async () => {
+  // Saved and synced language lists can carry a code as another client or
+  // system wrote it: BCP 47 tags are case-insensitive, POSIX names use an
+  // underscore, and older codes such as iw and in were renamed.
+  for (const [code, expected] of [
+    ['DE', 'de'],
+    ['de_DE', 'de'],
+    ['de-DE', 'de'],
+    ['iw', 'he'],
+    ['in', 'id'],
+    ['fil', 'tl'],
+    ['tl', 'tl'],
+    ['nb-NO', 'no'],
+    ['EN-US', 'en'],
+    [' de ', 'de'],
+    ['zh-Hans', 'zh'],
+    ['zh-Hant', 'zh'],
+    ['sr-Latn', 'sr'],
+    ['es-419', 'es'],
+    ['pt-BR', 'pt'],
+    // Grandfathered tags Intl.Locale rejects still name their language
+    ['no-bok', 'no'],
+    ['no-nyn', 'no'],
+    ['zh-min-nan', 'zh'],
+    ['und', ''],
+    ['x-private', ''],
+    ['not a language', ''],
+  ]) {
+    assert.equal(normalizeCommentTranslationLanguageCode(code), expected, code)
+  }
+
+  // An ignored language written that way must still suppress the offer
+  assert.equal(await shouldOfferCommentTranslation('Das ist ein deutscher Kommentar.', 'en', ['DE']), false)
 })
 
 test('detects short text in the likely language, such as the video\'s, when it scores almost as high', async () => {

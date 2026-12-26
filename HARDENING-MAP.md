@@ -1852,3 +1852,15 @@ Lint, typecheck, test gabungan peninjau 53 lulus.
 capacitor-tab-actions 17/18 terbukti pra-ada.
 Sisa tombol opsi polos, parseCompactNumber
 Infinity, e2e sortir, perangkat fisik, plural i18n.
+
+### 2026-12-27 ronde 129, commit ronde ini
+
+Pekerja 1: parseCompactNumber Infinity jadi null,
+fallback overflow jadi NaN.
+Pekerja 2: kode bahasa terjemahan komentar
+dikanonkan Intl.Locale, ejaan lain dikenali sama.
+Peninjau: ledakan kuadratik digit panjang ditutup,
+21+ digit korup; tag grandfathered no-bok dan
+zh-min-nan tidak hilang.
+Lint, typecheck, test 36 lulus. Sisa tombol opsi
+polos, e2e sortir, perangkat fisik, plural i18n.
