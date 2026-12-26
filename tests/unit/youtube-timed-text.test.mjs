@@ -76,6 +76,18 @@ line</p>
   assert.deepEqual([other.region.viewportAnchorX, other.region.viewportAnchorY], [2, 2])
 })
 
+test('a pen size far beyond any authored caption cannot grow the font without bound', () => {
+  const cues = parse(`<timedtext format="3"><head>
+<pen id="1" sz="2124"/><pen id="2" sz="1000000000"/>
+</head><body>
+<p t="0" d="1000" p="1">Big title</p>
+<p t="1000" d="1000" p="2">Huge</p>
+</body></timedtext>`)
+
+  // Authored titles use sizes like 2124 (6.06em); anything past a full-height line is capped
+  assert.deepEqual(cues.map(cue => cue.nestedCues[0].fontSize), ['6.06em', '10em'])
+})
+
 test('YouTube\'s WebVTT keeps the spaces and colors of uploaded captions', () => {
   const [cue] = parse(`WEBVTT
 Kind: captions

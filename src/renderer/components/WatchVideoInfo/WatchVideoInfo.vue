@@ -370,6 +370,7 @@
             v-if="(downloadAvailable || webDownloadOptions.length > 0) && phone"
             ref="downloadButton"
             :title="t('Downloads.Download')"
+            aria-haspopup="menu"
             :icon="['fas', 'download']"
             theme="base-no-default"
             @click="openDownloadMenu"

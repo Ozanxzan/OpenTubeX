@@ -190,6 +190,7 @@
             :ref="element => setQueueItemMenuButton(item.queueItemId, element)"
             class="queueItemMenu"
             :title="t('Video.More Options')"
+            aria-haspopup="menu"
             theme="base-no-default"
             :size="18"
             :padding="queueItemMenuPadding"

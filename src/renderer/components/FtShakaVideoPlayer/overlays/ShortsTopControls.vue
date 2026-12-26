@@ -84,6 +84,7 @@
         type="button"
         class="shortsTopControl"
         :aria-label="$t('Video.More Options')"
+        aria-haspopup="menu"
         @click.stop="openShortsOverflowMenu($event)"
       >
         <ft-icon :icon="['fas', 'ellipsis-vertical']" />

@@ -1864,3 +1864,15 @@ Peninjau: ledakan kuadratik digit panjang ditutup,
 zh-min-nan tidak hilang.
 Lint, typecheck, test 36 lulus. Sisa tombol opsi
 polos, e2e sortir, perangkat fisik, plural i18n.
+
+### 2026-12-27 ronde 130, commit ronde ini
+
+Pekerja 1: pen srv3 sz dibatasi fontSize 10em,
+judul besar sah tetap utuh.
+Pekerja 2: prop ariaHaspopup FtIconButton, enam
+pemicu menu polos kini aria-haspopup menu.
+Peninjau: dua pemicu Watch, kartu video
+FtActionIconButton, dan overflow Shorts ditutup.
+Lint, typecheck, test 12 lulus. Sisa expanded
+Shorts tak terlacak, panel toggle ambigu, e2e
+sortir, perangkat fisik, plural i18n.

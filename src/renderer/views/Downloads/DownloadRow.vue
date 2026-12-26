@@ -223,6 +223,7 @@
         <FtIconButton
           ref="menuButton"
           :title="t('Video.More Options')"
+          aria-haspopup="menu"
           :icon="['fas', 'ellipsis-vertical']"
           theme="base-no-default"
           @click="openMenu"

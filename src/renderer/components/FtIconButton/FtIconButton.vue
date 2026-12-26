@@ -23,7 +23,7 @@
         ...(dropdownShown || dropdownRendered ? { anchorName: getDropdownAnchor() } : {})
       }"
       :aria-disabled="disabled"
-      :aria-haspopup="hasDropdown ? (dropdownOptions.length > 0 && !$slots.default ? 'listbox' : 'true') : null"
+      :aria-haspopup="ariaHaspopup ?? (hasDropdown ? (dropdownOptions.length > 0 && !$slots.default ? 'listbox' : 'true') : null)"
       :aria-expanded="ariaExpanded ?? (hasDropdown ? dropdownShown : null)"
       :data-dropdown-open="dropdownShown || null"
       :aria-pressed="ariaPressed"
@@ -272,6 +272,9 @@ const props = defineProps({
     type: Boolean,
     default: null
   },
+  // For a plain button whose click opens a menu elsewhere, such as the
+  // shared context menu, which reports aria-expanded on it while open
+  ariaHaspopup: { type: String, default: null },
   theme: {
     type: String,
     default: 'base'

@@ -155,8 +155,9 @@ function readPen(element) {
       ? toRgb(edgeColor, 1)
       : toRgb(DEFAULT_EDGE_COLOR, fontOpacity === null ? 1 : fontOpacity / 255)),
     fontFamily: FONT_FAMILIES[getNumber(element, 'fs') ?? 0] ?? '',
-    // Sizes are softened: 200 is 125% and 0, the smallest, is 75%
-    fontSize: size === null || size === 100 ? '' : `${Math.round((1 + (Math.max(0, size) / 100 - 1) / 4) * 1000) / 1000}em`,
+    // Sizes are softened: 200 is 125% and 0, the smallest, is 75%. The base caption size is at
+    // most a tenth of the player height, so 10em already fills it; authored titles stay below.
+    fontSize: size === null || size === 100 ? '' : `${Math.round(Math.min(10, 1 + (Math.max(0, size) / 100 - 1) / 4) * 1000) / 1000}em`,
   }
 }
 

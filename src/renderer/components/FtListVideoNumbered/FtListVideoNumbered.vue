@@ -102,6 +102,7 @@
         ref="playlistItemMenuButton"
         class="playlistItemMenu"
         :title="t('Video.More Options')"
+        aria-haspopup="menu"
         theme="base-no-default"
         :size="18"
         :padding="touchLayout ? 15 : 6"

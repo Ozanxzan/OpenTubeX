@@ -543,6 +543,7 @@
             class="optionsButton"
             :icon="['fas', 'ellipsis-vertical']"
             :title="cardLabels.moreOptions"
+            aria-haspopup="menu"
             theme="base-no-default"
             :size="16"
             @click="openVideoOptionsMenu"

@@ -90,6 +90,7 @@
           ref="menuButton"
           class="optionsButton"
           :title="t('Video.More Options')"
+          aria-haspopup="menu"
           :icon="['fas', 'ellipsis-vertical']"
           theme="base-no-default"
           :size="16"

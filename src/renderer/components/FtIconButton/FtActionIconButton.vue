@@ -10,6 +10,7 @@
         fontSize: size + 'px',
       }"
       :aria-disabled="disabled"
+      :aria-haspopup="ariaHaspopup"
       :aria-expanded="ariaExpanded"
       :aria-pressed="ariaPressed"
       @contextmenu.prevent
@@ -45,6 +46,10 @@ const props = defineProps({
   },
   ariaExpanded: {
     type: Boolean,
+    default: null
+  },
+  ariaHaspopup: {
+    type: String,
     default: null
   },
   theme: {

@@ -255,3 +255,52 @@ test('positionOpenSubmenu resyncs from the DOM and positions hover and focus row
   assert.deepEqual(positioned, [])
   assert.equal(api.submenuExpanded(1), false)
 })
+
+test('plain FtIconButton menu triggers announce their menu', () => {
+  // These buttons open the shared context menu from their click handler
+  // instead of owning a dropdown, so nothing gave them menu semantics:
+  // assistive tech heard a plain button, and the expanded reporting above
+  // left them alone. FtIconButton must forward aria-haspopup to its inner
+  // button (attrs otherwise land on the wrapper div), and each trigger
+  // must declare it.
+  const iconButton = readFileSync(
+    new URL('../../src/renderer/components/FtIconButton/FtIconButton.vue', import.meta.url), 'utf8')
+  assert.match(iconButton, /ariaHaspopup: \{ type: String, default: null \}/)
+  assert.match(iconButton, /:aria-haspopup="ariaHaspopup \?\? \(hasDropdown \?/)
+
+  const triggers = [
+    ['../../src/renderer/components/FtListFeedItem/FtListFeedItem.vue', 'openOptionsMenu'],
+    ['../../src/renderer/components/FtListPlatformPlaylist/FtListPlatformPlaylist.vue', 'openOptionsMenu'],
+    ['../../src/renderer/components/FtListPlaylist/FtListPlaylist.vue', 'openPlaylistOptionsMenu'],
+    ['../../src/renderer/components/FtListVideoNumbered/FtListVideoNumbered.vue', 'openPlaylistItemMenu'],
+    ['../../src/renderer/views/Downloads/DownloadRow.vue', 'openMenu'],
+    ['../../src/renderer/views/Downloads/Downloads.vue', 'openBulkMenu'],
+    ['../../src/renderer/components/WatchVideoInfo/WatchVideoInfo.vue', 'openDownloadMenu'],
+    ['../../src/renderer/components/WatchVideoQueue/WatchVideoQueue.vue', 'openQueueItemMenu']
+  ]
+  for (const [path, handler] of triggers) {
+    const source = readFileSync(new URL(path, import.meta.url), 'utf8')
+    const blocks = source.match(/<FtIconButton\b[\s\S]*?\/>/g) ?? []
+    const trigger = blocks.find(block => block.includes(`@click="${handler}`))
+    assert.ok(trigger, `${path} has a ${handler} FtIconButton`)
+    assert.match(trigger, /aria-haspopup="menu"/, `${path} ${handler} declares its menu`)
+  }
+
+  // The video card menu button is an FtActionIconButton, which needs the
+  // same forwarding, and the Shorts overflow button is a plain button
+  const actionButton = readFileSync(
+    new URL('../../src/renderer/components/FtIconButton/FtActionIconButton.vue', import.meta.url), 'utf8')
+  assert.match(actionButton, /:aria-haspopup="ariaHaspopup"/)
+  const listVideo = readFileSync(
+    new URL('../../src/renderer/components/FtListVideo/FtListVideo.vue', import.meta.url), 'utf8')
+  const cardTrigger = (listVideo.match(/<FtActionIconButton\b[\s\S]*?\/>/g) ?? [])
+    .find(block => block.includes('@click="openVideoOptionsMenu"'))
+  assert.ok(cardTrigger, 'FtListVideo has an openVideoOptionsMenu FtActionIconButton')
+  assert.match(cardTrigger, /aria-haspopup="menu"/)
+  const shorts = readFileSync(
+    new URL('../../src/renderer/components/FtShakaVideoPlayer/overlays/ShortsTopControls.vue', import.meta.url), 'utf8')
+  const shortsTrigger = (shorts.match(/<button\b[\s\S]*?>/g) ?? [])
+    .find(block => block.includes('openShortsOverflowMenu'))
+  assert.ok(shortsTrigger, 'ShortsTopControls has an overflow button')
+  assert.match(shortsTrigger, /aria-haspopup="menu"/)
+})
