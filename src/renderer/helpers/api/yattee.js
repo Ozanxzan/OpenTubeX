@@ -352,7 +352,18 @@ export function normalizeYatteePlaylist(playlist, serverUrl = '') {
     authorThumbnails: resolveThumbnails(playlist.authorThumbnails, serverUrl),
     description,
     descriptionHtml: escapeHTML(description).replaceAll('\n', '<br>'),
-    videos: objectList(playlist.videos, MAX_PLAYLIST_VIDEOS).map((video, index) => ({ index, ...video })),
+    // Each video's thumbnails are bounded like a recommended video's, so
+    // one entry cannot carry a list the page then sweeps whole
+    videos: objectList(playlist.videos, MAX_PLAYLIST_VIDEOS).map((video, index) => ({
+      index,
+      ...video,
+      ...(Array.isArray(video.videoThumbnails)
+        ? { videoThumbnails: resolveThumbnails(video.videoThumbnails, serverUrl) }
+        : {}),
+      ...(Array.isArray(video.authorThumbnails)
+        ? { authorThumbnails: resolveThumbnails(video.authorThumbnails, serverUrl) }
+        : {}),
+    })),
   }
 }
 

@@ -23,13 +23,13 @@ function functionSource(name) {
   assert.notEqual(start, -1, name)
   return source.slice(start, source.indexOf('\n}\n', start) + 2).replace(/^export /, '')
 }
-const loadingSource = ['retryRefusedWatchNext', 'shouldRequestAccountPlayer', 'isRegionRestrictedPlayability', 'getPaidContentAvailability', 'adoptPlaybackData', 'prepareCaptionUrls', 'getVisionOsStreamsData', 'canStartFromVisionOsStreams',
+const loadingSource = ['limitRawPlayerResponse', 'retryRefusedWatchNext', 'shouldRequestAccountPlayer', 'isRegionRestrictedPlayability', 'getPaidContentAvailability', 'adoptPlaybackData', 'prepareCaptionUrls', 'getVisionOsStreamsData', 'canStartFromVisionOsStreams',
   'createVisionOsVideoInfo', 'pageStreamsFitPlayer', 'loadLocalVideoInfo', 'getLocalVideoInfo'].map(functionSource).join('\n')
 const getPlayabilitySubreason = compileFunction(`${functionSource('getPlayabilitySubreason')}\nreturn getPlayabilitySubreason`)()
 const mergeLateWatchNext = compileFunction(
-  `${functionSource('adoptPlaybackData')}\n${functionSource('mergeLateWatchNext')}\nreturn mergeLateWatchNext`,
-  ['normalizeVideoPopularityResponse', 'YT', 'extractLocalContentDisclosures', 'extractLocalInfoPanels']
-)(normalizeVideoPopularityResponse, YT, () => null, () => null)
+  `${functionSource('limitRawPlayerResponse')}\n${functionSource('adoptPlaybackData')}\n${functionSource('mergeLateWatchNext')}\nreturn mergeLateWatchNext`,
+  ['normalizeVideoPopularityResponse', 'YT', 'extractLocalContentDisclosures', 'extractLocalInfoPanels', 'MAX_MEDIA_FORMATS', 'MAX_CAPTION_TRACKS']
+)(normalizeVideoPopularityResponse, YT, () => null, () => null, MAX_MEDIA_FORMATS, MAX_CAPTION_TRACKS)
 
 function deferred() {
   let resolve
@@ -139,8 +139,16 @@ function loader({ android = Promise.resolve({ data: {} }), token = Promise.resol
     createInnertube: async () => {
       if (embeddedInfo) {
         return {
-          session: { ...session, context: { client: { clientName: 'WEB_EMBEDDED_PLAYER', clientVersion: 'test', osName: 'Linux', osVersion: 'test' } } },
-          getBasicInfo: async () => embeddedInfo,
+          session: {
+            ...session,
+            context: { client: { clientName: 'WEB_EMBEDDED_PLAYER', clientVersion: 'test', osName: 'Linux', osVersion: 'test' } },
+            actions: {
+              execute: async (endpoint, options) => {
+                requests.push(options.client ?? endpoint)
+                return { data: embeddedInfo }
+              }
+            }
+          },
         }
       }
       return ipBlockedWatchPage
@@ -634,7 +642,7 @@ test('a paid video says whether YouTube offers it in the viewer\'s country', asy
   assert.deepEqual(withTrailer.availableCountries, ['FR'])
 
   // An age-restricted trailer plays through the embedded player, and is still the trailer
-  const embeddedTrailer = new YT.VideoInfo([{ data: trailer }], {}, 'cpn')
+  const embeddedTrailer = trailer
   const ageRestrictedTrailer = await loader({
     playability: { status: 'UNPLAYABLE', reason: 'This video requires payment to watch', errorScreen: { ypcTrailerRenderer: {} } },
     microformat,
@@ -1056,4 +1064,93 @@ test('deciphering and caption preparation examine only the bounded lists', async
   prepareCaptionUrls(manyLanguages, undefined, 'VISIONOS')
   assert.equal(manyLanguages.caption_tracks.length, 200)
   assert.equal(manyLanguages.translation_languages.length, 200)
+})
+
+test('raw WEB format and caption lists are cut before the youtubei.js parser sweeps them', async () => {
+  const limitRawPlayerResponse = compileFunction(
+    `${functionSource('limitRawPlayerResponse')}\nreturn limitRawPlayerResponse`,
+    ['MAX_MEDIA_FORMATS', 'MAX_CAPTION_TRACKS']
+  )(MAX_MEDIA_FORMATS, MAX_CAPTION_TRACKS)
+
+  // The parser reads every entry it is handed, so count those reads
+  let formatReads = 0
+  let captionReads = 0
+  const format = { mimeType: 'audio/mp4', bitrate: 1, approxDurationMs: '1000', audioQuality: 'AUDIO_QUALITY_MEDIUM', signatureCipher: 's=abc&sp=sig&url=https://example.com/videoplayback', audioTrack: { audioIsDefault: true, displayName: 'English', id: 'en.1' } }
+  Object.defineProperty(format, 'itag', { get() { formatReads++; return 140 } })
+  const caption = { name: { simpleText: 'English' }, languageCode: 'en' }
+  Object.defineProperty(caption, 'baseUrl', { get() { captionReads++; return 'https://www.youtube.com/api/timedtext?lang=en' } })
+  const huge = () => ({
+    playabilityStatus: { status: 'OK' },
+    videoDetails: { videoId: 'testVideo01', lengthSeconds: '30' },
+    streamingData: {
+      expiresInSeconds: '3600',
+      formats: Array(100_000).fill(format),
+      adaptiveFormats: Array(100_000).fill(format),
+    },
+    captions: {
+      playerCaptionsTracklistRenderer: {
+        captionTracks: Array(100_000).fill(caption),
+        translationLanguages: Array(100_000).fill({ languageCode: 'en', languageName: { simpleText: 'English' } }),
+        audioTracks: Array(100_000).fill({ audioTrackId: 'en.1', captionTrackIndices: Array(100_000).fill(0) }),
+      }
+    },
+  })
+
+  const info = new YT.VideoInfo([{ data: limitRawPlayerResponse(huge()) }], {}, 'cpn')
+  assert.equal(info.streaming_data.formats.length, MAX_MEDIA_FORMATS)
+  assert.equal(info.streaming_data.adaptive_formats.length, MAX_MEDIA_FORMATS)
+  assert.equal(info.captions.caption_tracks.length, MAX_CAPTION_TRACKS)
+  assert.equal(info.captions.translation_languages.length, MAX_CAPTION_TRACKS)
+  assert.equal(info.captions.audio_tracks.length, MAX_CAPTION_TRACKS)
+  assert.equal(info.captions.audio_tracks[0].caption_track_indices.length, MAX_CAPTION_TRACKS)
+  assert.equal(formatReads, MAX_MEDIA_FORMATS * 2, 'only the kept formats reach the parser')
+  assert.equal(captionReads, MAX_CAPTION_TRACKS, 'only the kept captions reach the parser')
+  // The kept entries stay whole for deciphering, dubbed track included
+  assert.equal(info.streaming_data.adaptive_formats[0].signature_cipher, format.signatureCipher)
+  assert.equal(info.streaming_data.adaptive_formats[0].audio_track.id, 'en.1')
+
+  // The trailer nested in a paid video's error screen is cut the same way
+  const paid = {
+    playabilityStatus: { status: 'UNPLAYABLE', errorScreen: { ypcTrailerRenderer: { unserializedPlayerResponse: huge() } } },
+    videoDetails: { videoId: 'testVideo01', lengthSeconds: '30' },
+  }
+  const trailerInfo = new YT.VideoInfo([{ data: limitRawPlayerResponse(paid) }], {}, 'cpn').getTrailerInfo()
+  assert.equal(trailerInfo.streaming_data.adaptive_formats.length, MAX_MEDIA_FORMATS)
+  assert.equal(trailerInfo.captions.caption_tracks.length, MAX_CAPTION_TRACKS)
+
+  // Every dubbed format and caption language of a real video stays whole
+  const dubbed = Array.from({ length: 200 }, (_, index) => ({ ...format, audioTrack: { audioIsDefault: index === 0, displayName: `Dub ${index}`, id: `l${index}.1` } }))
+  const manyLanguages = Array.from({ length: 200 }, (_, index) => ({ ...caption, languageCode: `l${index}` }))
+  const real = {
+    streamingData: { formats: [], adaptiveFormats: dubbed },
+    captions: { playerCaptionsTracklistRenderer: { captionTracks: manyLanguages, translationLanguages: manyLanguages, audioTracks: [] } },
+  }
+  limitRawPlayerResponse(real)
+  assert.equal(real.streamingData.adaptiveFormats.length, 200)
+  assert.equal(real.streamingData.adaptiveFormats[199].audioTrack.id, 'l199.1')
+  assert.equal(real.captions.playerCaptionsTracklistRenderer.captionTracks.length, 200)
+  assert.equal(real.captions.playerCaptionsTracklistRenderer.captionTracks[199].languageCode, 'l199')
+
+  // A list field in another shape is left for the parser, which tolerates
+  // some of these; cutting must not throw where parsing did not
+  for (const tracklist of [
+    { captionTracks: [], translationLanguages: [], audioTracks: [{ audioTrackId: 'en.1', captionTrackIndices: 'x'.repeat(600) }] },
+    { captionTracks: [], translationLanguages: [], audioTracks: { length: 600 } },
+    { captionTracks: 'x'.repeat(600), translationLanguages: [], audioTracks: [] },
+  ]) {
+    const malformed = {
+      playabilityStatus: { status: 'OK' },
+      videoDetails: { videoId: 'testVideo01', lengthSeconds: '30' },
+      streamingData: { expiresInSeconds: '3600', formats: [], adaptiveFormats: [] },
+      captions: { playerCaptionsTracklistRenderer: tracklist },
+    }
+    assert.doesNotThrow(() => new YT.VideoInfo([{ data: limitRawPlayerResponse(malformed) }], {}, 'cpn'))
+  }
+
+  // The regular WEB load cuts its page response before constructing VideoInfo
+  formatReads = 0
+  const { load } = loader({ formats: Array(100_000).fill(format) })
+  const result = await load('testVideo01')
+  assert.equal(result.info.streaming_data.formats.length, MAX_MEDIA_FORMATS)
+  assert.equal(formatReads, MAX_MEDIA_FORMATS)
 })

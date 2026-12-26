@@ -31,7 +31,8 @@ import i18n from '../../i18n/index'
 import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText } from '../../../platforms/request.js'
 import { SEARCH_CHAR_LIMIT } from '../../../constants'
 import { normalizeSearchSuggestions } from './search-suggestions.js'
-import { boundedMediaUrl, limitMediaList, MAX_ALLOWED_REGIONS, MAX_CAPTION_TRACKS, MAX_CHANNEL_TABS, MAX_LATEST_VIDEOS, MAX_MEDIA_FORMATS, MAX_PAGE_ENTRIES, MAX_PLAYLIST_PAGE_VIDEOS, MAX_RECOMMENDED_VIDEOS, MAX_RELATED_CHANNELS, MAX_THUMBNAILS, MAX_VIDEO_KEYWORDS } from '../../../mediaLimits.js'
+import { boundedMediaUrl, limitMediaList, MAX_ALLOWED_REGIONS, MAX_CAPTION_TRACKS, MAX_CHANNEL_TABS, MAX_LATEST_VIDEOS, MAX_MEDIA_FORMATS, MAX_MUSIC_TRACKS, MAX_PAGE_ENTRIES, MAX_PLAYLIST_PAGE_VIDEOS, MAX_RECOMMENDED_VIDEOS, MAX_RELATED_CHANNELS, MAX_THUMBNAILS, MAX_VIDEO_KEYWORDS } from '../../../mediaLimits.js'
+import { MAX_STORYBOARD_SPECS, MAX_STORYBOARD_URL_LENGTH } from '../../../main/ytDlpStoryboard.js'
 
 const {
   normalizeInvidiousSubscriptionFeed,
@@ -817,6 +818,18 @@ function finishVideoInformation(video) {
   video.recommendedVideos.forEach(boundEntryThumbnails)
   video.keywords = limitMediaList(video.keywords, MAX_VIDEO_KEYWORDS).filter(keyword => typeof keyword === 'string')
   video.allowedRegions = limitMediaList(video.allowedRegions, MAX_ALLOWED_REGIONS)
+  video.musicTracks = objectList(video.musicTracks, MAX_MUSIC_TRACKS)
+  // A video has a few storyboard levels, and a sheet address past the
+  // bound is not one to keep, as on the Yattee side
+  video.storyboards = objectList(video.storyboards, MAX_STORYBOARD_SPECS)
+  for (const storyboard of video.storyboards) {
+    for (const field of ['url', 'templateUrl']) {
+      if (Object.hasOwn(storyboard, field) &&
+        (typeof storyboard[field] !== 'string' || storyboard[field].length > MAX_STORYBOARD_URL_LENGTH)) {
+        storyboard[field] = ''
+      }
+    }
+  }
   normalizeInvidiousRecommendedVideos(video.recommendedVideos)
   video.musicMediaType = classifyInvidiousMusicMediaType(video)
   return video

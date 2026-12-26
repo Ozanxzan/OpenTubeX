@@ -4,6 +4,7 @@ import test from 'node:test'
 import { compileFunction } from 'node:vm'
 import { classifyRequestFailure } from '../../src/renderer/helpers/api/requestDiagnostics.js'
 import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText } from '../../src/platforms/request.js'
+import { MAX_CAPTION_TRACKS, MAX_MEDIA_FORMATS } from '../../src/mediaLimits.js'
 
 const source = await readFile(new URL('../../src/renderer/helpers/api/local.js', import.meta.url), 'utf8')
 
@@ -42,10 +43,12 @@ function loader(redirectedPages, htmlPage = HTML_PAGE, postIds = {}) {
     classifyRequestFailure,
     MAX_PLATFORM_RESPONSE_BYTES,
     readLimitedText,
+    MAX_CAPTION_TRACKS,
+    MAX_MEDIA_FORMATS,
     getLocalPostIdOfVideoId: async videoId => postIds[videoId] ?? null,
     console: { warn() {}, error() {} },
   }
-  const functions = ['getHTMLPage', 'createPostIdError', 'getWatchHTMLWatchPage', 'retryRefusedWatchNext', 'getWatchPageNextResponse', 'loadWatchNext']
+  const functions = ['limitRawPlayerResponse', 'getHTMLPage', 'createPostIdError', 'getWatchHTMLWatchPage', 'retryRefusedWatchNext', 'getWatchPageNextResponse', 'loadWatchNext']
   const { getWatchHTMLWatchPage, loadWatchNext } = compileFunction(
     `${functions.map(extract).join('\n')}\nreturn { getWatchHTMLWatchPage, loadWatchNext }`,
     Object.keys(dependencies)

@@ -532,6 +532,22 @@ test('oversized Yattee lists examine only a legitimate page or playlist', async 
   assert.equal(uploads.videos.at(-1).index, 6000)
   assert.equal(normalizeYatteePlaylist({ videos: entries }, server).videos.length, 50_000)
 
+  // One playlist video's thumbnails are bounded per entry, and the
+  // examined entries are capped, so a dropped first one is not replaced
+  const thumbnail = { url: 'https://example.com/t.jpg', width: 120, height: 90 }
+  const bigUrl = `https://example.com/${'a'.repeat(8192)}`
+  const playlist = normalizeYatteePlaylist({
+    videos: [{
+      videoId: 'a',
+      videoThumbnails: [{ url: bigUrl }, ...Array.from({ length: HUGE }, () => thumbnail)],
+      authorThumbnails: Array.from({ length: HUGE }, () => thumbnail)
+    }, { videoId: 'b', videoThumbnails: [{ url: '/thumb.jpg' }] }, { videoId: 'c' }]
+  }, server)
+  assert.equal(playlist.videos[0].videoThumbnails.length, MAX_THUMBNAILS - 1)
+  assert.equal(playlist.videos[0].authorThumbnails.length, MAX_THUMBNAILS)
+  assert.deepEqual(playlist.videos[1].videoThumbnails, [{ url: `${server}/thumb.jpg` }])
+  assert.equal('videoThumbnails' in playlist.videos[2], false)
+
   // The continuation is left as sent, so the next comment page still loads
   const comments = normalizeYatteeComments({ comments: entries.map(entry => ({ ...entry })), continuation: 'next-page' })
   assert.equal(comments.comments.length, 100)

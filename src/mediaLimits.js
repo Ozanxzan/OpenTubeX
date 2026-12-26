@@ -19,8 +19,10 @@ export const MAX_MEDIA_URL_LENGTH = 8192
 // the same way: only the first entries are examined, so a hostile list is
 // not swept, copied, or rendered whole. A video carries dozens of keyword
 // tags, a channel a handful of tabs and tags, dozens of latest videos and
-// featured channels, and at most one region code per country.
+// featured channels, at most one region code per country, and a music
+// section crediting a handful of songs (a long compilation, dozens).
 export const MAX_VIDEO_KEYWORDS = 100
+export const MAX_MUSIC_TRACKS = 100
 export const MAX_CHANNEL_TABS = 32
 export const MAX_CHANNEL_TAGS = 100
 export const MAX_ALLOWED_REGIONS = 256

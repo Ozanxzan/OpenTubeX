@@ -176,6 +176,17 @@ function stringList(value) {
 // Chapters per video, the cap the watch view and the Twitch and podcast
 // chapter readers already apply; every chapter is a row and a seek marker
 const MAX_VIDEO_CHAPTERS = 500
+// Chapter title length, the cap those readers already apply; an extractor
+// title past it is cut here, not retained whole until the watch view
+const MAX_CHAPTER_TITLE_LENGTH = 200
+
+/** @param {unknown} title */
+function capChapterTitle(title) {
+  // The cut can split an emoji in half; its orphaned half is not a title
+  return typeof title === 'string'
+    ? title.trim().slice(0, MAX_CHAPTER_TITLE_LENGTH).replace(/[\uD800-\uDBFF]$/, '')
+    : ''
+}
 
 /** @param {Record<string, unknown>} info */
 export function mapExternalPlaybackMetadata(info) {
@@ -217,7 +228,7 @@ export function mapExternalPlaybackMetadata(info) {
       const endSeconds = toFiniteNumber(chapter.end_time) ??
         (startSeconds !== null && nextStartSeconds !== null && nextStartSeconds > startSeconds ? nextStartSeconds : null) ?? duration
       if (startSeconds === null || startSeconds < 0 || (endSeconds !== null && endSeconds <= startSeconds)) return []
-      return [{ startSeconds, endSeconds, title: toNonEmptyString(chapter.title) ?? String(index + 1) }]
+      return [{ startSeconds, endSeconds, title: capChapterTitle(chapter.title) || String(index + 1) }]
     })
   }
 }

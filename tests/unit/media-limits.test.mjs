@@ -163,6 +163,22 @@ test('yt-dlp external metadata examines only bounded chapters and string lists',
   assert.deepEqual(late.artists, [])
   assert.deepEqual(late.tags, [])
 
+  // A chapter title past the cap the other chapter readers apply is cut
+  // in the mapper, without leaving half an emoji behind
+  const titled = mapExternalPlaybackMetadata({
+    duration: 100,
+    chapters: [
+      { start_time: 0, end_time: 10, title: 'x'.repeat(100_000) },
+      { start_time: 10, end_time: 20, title: 'y'.repeat(200) },
+      { start_time: 20, end_time: 30, title: `${'z'.repeat(199)}😀` },
+      { start_time: 30, end_time: 40, title: '   ' }
+    ]
+  })
+  assert.equal(titled.chapters[0].title.length, 200)
+  assert.equal(titled.chapters[1].title, 'y'.repeat(200))
+  assert.equal(titled.chapters[2].title, 'z'.repeat(199))
+  assert.equal(titled.chapters[3].title, '4')
+
   // A long chapter list and many tags of a real track stay whole
   const legit = mapExternalPlaybackMetadata({
     duration: 300,

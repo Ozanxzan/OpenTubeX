@@ -720,6 +720,49 @@ async function getHTMLPage(url, kind, fetchFunc, language = 'en') {
 }
 
 /**
+ * Cuts the format and caption lists of a raw /player response to the bounds
+ * the watch view applies, before youtubei.js parses them: its parser maps
+ * every entry into a format or caption object, so a response listing a
+ * million of them is swept whole there, long before deciphering or caption
+ * preparation could cut the parsed lists. The trailer response nested in a
+ * paid video's error screen is cut too, as `getTrailerInfo()` parses it the
+ * same way, and so is a response wrapped in `playerResponse`, which the
+ * parser unwraps. Only the lengths change; the entries kept, including
+ * their signature ciphers and dubbed audio tracks, stay as sent.
+ * @param {any} data a raw /player response
+ * @returns {any} the same response
+ */
+function limitRawPlayerResponse(data) {
+  if (!data || typeof data !== 'object') return data
+  const errorScreen = data.playabilityStatus?.errorScreen
+  const responses = [
+    data,
+    data.playerResponse,
+    errorScreen?.ypcTrailerRenderer?.unserializedPlayerResponse,
+    errorScreen?.playerLegacyDesktopYpcTrailerRenderer?.ypcTrailer?.unserializedPlayerResponse,
+  ]
+  // Only a real list is cut: a field in another shape is the parser's to
+  // reject or tolerate as it did before, not a length to assign or iterate
+  const cut = (list, max) => {
+    if (Array.isArray(list) && list.length > max) list.length = max
+  }
+  for (const response of responses) {
+    if (!response || typeof response !== 'object') continue
+    const { streamingData, captions } = response
+    cut(streamingData?.adaptiveFormats, MAX_MEDIA_FORMATS)
+    cut(streamingData?.formats, MAX_MEDIA_FORMATS)
+    const tracklist = captions?.playerCaptionsTracklistRenderer
+    cut(tracklist?.captionTracks, MAX_CAPTION_TRACKS)
+    cut(tracklist?.translationLanguages, MAX_CAPTION_TRACKS)
+    cut(tracklist?.audioTracks, MAX_CAPTION_TRACKS)
+    for (const audioTrack of Array.isArray(tracklist?.audioTracks) ? tracklist.audioTracks : []) {
+      cut(audioTrack?.captionTrackIndices, MAX_CAPTION_TRACKS)
+    }
+  }
+  return data
+}
+
+/**
  * @param {string} videoId
  * @param {(input, init) => Promise<Response>} fetchFunc
  */
@@ -742,7 +785,7 @@ async function getWatchHTMLWatchPage(videoId, fetchFunc) {
       // not fatal if it is missing as we can retrieve it from Innertube ourselves
       if (playerResponseStr) {
         try {
-          playerResponse = JSON.parse(playerResponseStr)
+          playerResponse = limitRawPlayerResponse(JSON.parse(playerResponseStr))
         } catch (e) {
           console.warn('/player response extracted from the HTML page is invalid JSON', e)
         }
@@ -1027,16 +1070,11 @@ async function requestVisionOsStreams(videoId, fallbackReason = getVisionOsStrea
       console.warn(`Using the WEB streams for ${videoId}: ${reason}`)
       return null
     }
-    // The lists below are swept by the prefetch, the caption preparation and
+    // The lists are swept by the prefetch, the caption preparation and
     // youtubei.js's parser before the watch view caps them, and the Apple TV
     // validator above bounds none of them, so they are cut here, where every
     // visionOS response enters
-    const { streamingData, captions } = response.data
-    if (streamingData?.adaptiveFormats?.length > MAX_MEDIA_FORMATS) streamingData.adaptiveFormats.length = MAX_MEDIA_FORMATS
-    if (streamingData?.formats?.length > MAX_MEDIA_FORMATS) streamingData.formats.length = MAX_MEDIA_FORMATS
-    const tracklist = captions?.playerCaptionsTracklistRenderer
-    if (tracklist?.captionTracks?.length > MAX_CAPTION_TRACKS) tracklist.captionTracks.length = MAX_CAPTION_TRACKS
-    if (tracklist?.translationLanguages?.length > MAX_CAPTION_TRACKS) tracklist.translationLanguages.length = MAX_CAPTION_TRACKS
+    limitRawPlayerResponse(response.data)
     return { data: response.data, session: response.session, receivedAt: Date.now(), parsedInfo: null }
   } catch (error) {
     if (previewSignal?.aborted) return null
@@ -1131,6 +1169,7 @@ async function requestAccountPlayerResponse(videoId, webPlayerData, signatureTim
     // Imported when needed, as the account's module imports this one
     const { getYouTubeAccountPlayerResponse } = await import('./youtube-account')
     const response = await getYouTubeAccountPlayerResponse(videoId, signatureTimestamp)
+    limitRawPlayerResponse(response.data)
     const { playabilityStatus, streamingData, videoDetails } = response.data
     const hasManifest = !!(streamingData?.hlsManifestUrl || streamingData?.dashManifestUrl)
     // Ongoing streams play only from a manifest
@@ -1512,6 +1551,7 @@ async function requestDirectPlayer(videoId, fetchFunc, reloadPlaybackContext) {
       serviceIntegrityDimensions: { poToken }
     })
 
+    limitRawPlayerResponse(playerResponse)
     const fallbackReason = getDirectPlayerFallbackReason(playerResponse)
     if (fallbackReason !== null) {
       abortController.abort()
@@ -1532,6 +1572,7 @@ async function requestDirectPlayer(videoId, fetchFunc, reloadPlaybackContext) {
  * @param {import('youtubei.js').Actions} actions
  */
 export function mergeLateWatchNext(info, playerResponse, nextResponse, actions) {
+  limitRawPlayerResponse(playerResponse.data)
   normalizeVideoPopularityResponse(nextResponse.data)
   const merged = new YT.VideoInfo([playerResponse, nextResponse], actions, info.cpn)
   // The playback data was deciphered and adjusted after the player response arrived
@@ -2187,6 +2228,7 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
             poToken: contentPoToken
           }
         })
+    limitRawPlayerResponse(playerResponse.data)
     const triedYouTubeAccount = pagePlayerResponse && !direct
       ? pageTriesAccount
       : shouldRequestAccountPlayer(playerResponse.data, useYouTubeAccount)
@@ -2334,11 +2376,29 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
 
       const videoId = hasTrailer && trailerIsAgeRestricted ? info.playability_status.error_screen.video_id : id
 
-      // getBasicInfo needs the signature timestamp (sts) from inside the player
+      // The embedded request needs the signature timestamp (sts) from inside the player.
+      // It is sent raw instead of through getBasicInfo, whose parser would
+      // sweep the format and caption lists whole before they could be cut.
       await ensurePlayerReady()
       webEmbeddedInnertube.session.player = player
 
-      const bypassedInfo = await webEmbeddedInnertube.getBasicInfo(videoId, { client: 'WEB_EMBEDDED', po_token: contentPoToken })
+      const { data: bypassedData } = await webEmbeddedInnertube.session.actions.execute('/player', {
+        videoId,
+        client: 'WEB_EMBEDDED',
+        racyCheckOk: true,
+        contentCheckOk: true,
+        playbackContext: {
+          contentPlaybackContext: {
+            vis: 0,
+            splay: false,
+            lactMilliseconds: '-1',
+            signatureTimestamp: player.signature_timestamp
+          }
+        },
+        ...(contentPoToken && { serviceIntegrityDimensions: { poToken: contentPoToken } }),
+        parse: false,
+      })
+      const bypassedInfo = new YT.VideoInfo([{ data: limitRawPlayerResponse(bypassedData) }], webEmbeddedInnertube.session.actions, cpn)
 
       if (bypassedInfo.playability_status.status === 'OK' && bypassedInfo.streaming_data) {
         info.playability_status = bypassedInfo.playability_status
@@ -2419,6 +2479,7 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
       },
       serviceIntegrityDimensions: { poToken }
     })
+    limitRawPlayerResponse(response.data)
     return {
       formats: new YT.VideoInfo([response], htmlExtracts.session.actions, cpn).streaming_data?.formats ?? [],
       adEndTimeUnixMs: Date.now() + extractTotalAdTimeMilliseconds(response.data),
