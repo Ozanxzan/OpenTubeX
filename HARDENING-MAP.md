@@ -1391,3 +1391,17 @@ tidak bertambah, cap tidak dikalahkan siklus auto-load.
 Lint, typecheck, test 85 lulus. Sisa auto-load halaman
 kosong tab Channel lain, klip Kick, splice rumble 4 level,
 verifikasi perangkat fisik/TV, plural i18n.
+
+### 2026-12-26 ronde 91, commit ronde ini
+
+Pekerja 1: jeda auto-load halaman kosong digeneralisasi ke
+10 tab Channel ber-continuation, siklus request tanpa akhir
+berhenti, klik manual yang menambah mengaktifkan lagi.
+Pekerja 2: entri ytDlpAutomaticDownloadRules bukan objek
+polos dibuang saat parse, entri null tidak lagi crash refresh
+langganan dan entri rusak tidak jadi rule aktif karangan.
+Peninjau: bersih tanpa perbaikan, pemetaan tab dan semua
+pemanggil normalize diperiksa.
+Lint, typecheck, test 38 lulus. Sisa klip Kick belum ter-cap,
+splice rumble 4 level, verifikasi perangkat fisik/TV/HP,
+plural i18n menunggu penerjemah.

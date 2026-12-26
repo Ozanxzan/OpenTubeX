@@ -274,9 +274,22 @@ test('a failed page pauses automatic loading only while its tab is selected', as
     tabApiUsed: new Map([['videos', 'invidious'], ['playlists', 'invidious']]),
     process: { env: {} },
     console,
+    latestVideos: shallowRef([]),
+    latestShorts: shallowRef([]),
+    latestLive: shallowRef([]),
+    latestReleases: shallowRef([]),
+    latestPodcasts: shallowRef([]),
+    latestCourses: shallowRef([]),
+    latestShows: shallowRef([]),
+    latestPlaylists: shallowRef([]),
+    latestCommunityPosts: shallowRef([]),
+    searchResults: shallowRef([]),
     // Fails: the continuation stays unchanged once the request settles.
     channelInvidiousVideos: () => new Promise(resolve => { finishVideos = resolve }),
-    getPlaylistsInvidiousMore: async () => { continuations.playlists = 'playlists-3' },
+    getPlaylistsInvidiousMore: async () => {
+      continuations.playlists = 'playlists-3'
+      context.latestPlaylists.value = [{ playlistId: 'playlist' }]
+    },
   }
   for (const [name, tab] of [['video', 'videos'], ['short'], ['live'], ['release'], ['podcast'], ['courses'], ['playlist', 'playlists'], ['community'], ['search']]) {
     Object.defineProperty(context, `${name}ContinuationData`, { get: () => ({ value: continuations[tab] ?? null }) })
@@ -366,4 +379,57 @@ test('a superseded search page cannot pause the next search, and a new list load
   assert.equal(context.autoLoadPaused.value, true, 'a list loading in a hidden tab keeps the selected tab paused')
   context.startElementListRequest('search')
   assert.equal(context.autoLoadPaused.value, false, 'reloading a list, for example after sorting, resumes automatic loading')
+})
+
+test('an empty page pauses automatic loading on every channel tab, and a manual page that adds items resumes it', async () => {
+  // Every tab with a continuation: its list, continuation ref, and fetch-more loader.
+  const tabs = [
+    ['videos', 'latestVideos', 'videoContinuationData', 'channelInvidiousVideos'],
+    ['shorts', 'latestShorts', 'shortContinuationData', 'channelInvidiousShorts'],
+    ['live', 'latestLive', 'liveContinuationData', 'channelInvidiousLive'],
+    ['releases', 'latestReleases', 'releaseContinuationData', 'channelInvidiousReleasesMore'],
+    ['podcasts', 'latestPodcasts', 'podcastContinuationData', 'channelInvidiousPodcastsMore'],
+    ['courses', 'latestCourses', 'coursesContinuationData', 'channelInvidiousCoursesMore'],
+    ['shows', 'latestShows', 'showsContinuationData', 'channelInvidiousShowsMore'],
+    ['playlists', 'latestPlaylists', 'playlistContinuationData', 'getPlaylistsInvidiousMore'],
+    ['community', 'latestCommunityPosts', 'communityContinuationData', 'getCommunityPostsInvidious'],
+    ['search', 'searchResults', 'searchContinuationData', 'searchChannelInvidious'],
+  ]
+  const context = {
+    currentTab: ref('videos'),
+    autoLoadPaused: ref(false),
+    isFetchMoreLoading: ref(false),
+    tabApiUsed: new Map(tabs.map(([tab]) => [tab, 'invidious'])),
+    process: { env: {} },
+    console,
+    isNullOrEmpty: value => value == null || value === '',
+  }
+  for (const [tab, list, continuation, loader] of tabs) {
+    context[list] = shallowRef([])
+    context[continuation] = shallowRef(`${tab}-1`)
+    let page = 1
+    context[loader] = async () => {
+      page++
+      // Page 2 adds nothing but still hands back a new continuation, as an
+      // empty or fully filtered page does; page 3 adds an item; page 4 is
+      // empty and ends the list.
+      if (page === 3) context[list].value = context[list].value.concat({ id: tab })
+      context[continuation].value = page < 4 ? `${tab}-${page}` : null
+    }
+  }
+  vm.runInNewContext([
+    slice('function tabContinuation(', 'const showFetchMoreButton'),
+    slice('async function handleFetchMore() {', '/**\n * Handles a user-initiated tab change'),
+  ].join('\n'), context)
+
+  for (const [tab] of tabs) {
+    context.currentTab.value = tab
+    context.autoLoadPaused.value = false
+    await context.handleFetchMore()
+    assert.equal(context.autoLoadPaused.value, true, `${tab}: an empty page with a new continuation pauses automatic loading`)
+    await context.handleFetchMore()
+    assert.equal(context.autoLoadPaused.value, false, `${tab}: a manual page that adds items resumes automatic loading`)
+    await context.handleFetchMore()
+    assert.equal(context.autoLoadPaused.value, false, `${tab}: an empty last page needs no pause, the button is gone`)
+  }
 })

@@ -3186,6 +3186,37 @@ function tabContinuation(tab) {
   }
 }
 
+/**
+ * How many items a tab's list holds, or null for a tab without a list
+ * @param {string} tab
+ */
+function tabListLength(tab) {
+  switch (tab) {
+    case 'videos':
+      return latestVideos.value.length
+    case 'shorts':
+      return latestShorts.value.length
+    case 'live':
+      return latestLive.value.length
+    case 'releases':
+      return latestReleases.value.length
+    case 'podcasts':
+      return latestPodcasts.value.length
+    case 'courses':
+      return latestCourses.value.length
+    case 'shows':
+      return latestShows.value.length
+    case 'playlists':
+      return latestPlaylists.value.length
+    case 'community':
+      return latestCommunityPosts.value.length
+    case 'search':
+      return searchResults.value.length
+    default:
+      return null
+  }
+}
+
 const showFetchMoreButton = computed(() => !isNullOrEmpty(tabContinuation(currentTab.value)))
 
 async function handleFetchMore() {
@@ -3194,13 +3225,12 @@ async function handleFetchMore() {
   isFetchMoreLoading.value = true
   const tab = currentTab.value
   const continuation = tabContinuation(tab)
-  // The live and community tabs can answer with pages that hold only a
-  // continuation, which the loaders follow a few of; a fetch that added
-  // nothing must pause automatic loading below, or it would ask again
-  // without end. Other tabs keep loading automatically as before.
-  const listLengthBefore = tab === 'live'
-    ? latestLive.value.length
-    : tab === 'community' ? latestCommunityPosts.value.length : null
+  // A page can hold only a continuation, or only items the parsers and
+  // filters drop, so it adds nothing while still handing back a new
+  // continuation. Such a fetch must pause automatic loading below: the
+  // Fetch more button stays on screen, so it would ask again without end.
+  // A manual click that adds items resumes automatic loading.
+  const listLengthBefore = tabListLength(tab)
   const useLocalApi = process.env.SUPPORTS_LOCAL_API && tabApiUsed.get(currentTab.value) === 'local'
 
   switch (currentTab.value) {
@@ -3280,9 +3310,7 @@ async function handleFetchMore() {
 
   // A page that failed to load keeps its continuation. Leave the pause alone for a tab selected meanwhile.
   if (currentTab.value === tab) {
-    const listLengthAfter = tab === 'live'
-      ? latestLive.value.length
-      : tab === 'community' ? latestCommunityPosts.value.length : null
+    const listLengthAfter = tabListLength(tab)
     autoLoadPaused.value = tabContinuation(tab) === continuation ||
       (listLengthBefore !== null && listLengthAfter === listLengthBefore && !isNullOrEmpty(tabContinuation(tab)))
   }

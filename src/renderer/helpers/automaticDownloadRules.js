@@ -26,7 +26,12 @@ export const DEFAULT_AUTOMATIC_DOWNLOAD_RULE = Object.freeze({
 export function parseAutomaticDownloadRules(value) {
   try {
     const parsed = JSON.parse(value || '{}')
-    return parsed !== null && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {}
+    if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) return {}
+    // A damaged entry is no rule at all: keeping it would crash the
+    // subscription refresh on null, or turn junk into a default rule
+    // that downloads on its own.
+    return Object.fromEntries(Object.entries(parsed)
+      .filter(([, rule]) => rule !== null && typeof rule === 'object' && !Array.isArray(rule)))
   } catch (error) {
     console.error('Failed to parse automatic download rules:', error)
     return {}
@@ -46,6 +51,7 @@ function optionalPositiveNumber(value) {
  * @param {object} rule
  */
 export function normalizeAutomaticDownloadRule(rule = {}) {
+  if (rule === null || typeof rule !== 'object' || Array.isArray(rule)) rule = {}
   return {
     ...DEFAULT_AUTOMATIC_DOWNLOAD_RULE,
     ...rule,

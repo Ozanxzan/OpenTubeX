@@ -27,6 +27,14 @@ function video (extra = {}) {
 test('parses and normalizes automatic download rules', () => {
   assert.deepEqual(parseAutomaticDownloadRules(''), {})
   assert.deepEqual(parseAutomaticDownloadRules('[]'), {})
+  // Damaged entries from an import or restored backup are dropped, not
+  // crashed on (null) or turned into a default rule that downloads.
+  assert.deepEqual(
+    parseAutomaticDownloadRules('{"UCnull":null,"UCjunk":"junk","UCbool":true,"UCarr":[],"UCok":{"includeShorts":true}}'),
+    { UCok: { includeShorts: true } }
+  )
+  assert.deepEqual(normalizeAutomaticDownloadRule(null), { ...DEFAULT_AUTOMATIC_DOWNLOAD_RULE })
+  assert.deepEqual(normalizeAutomaticDownloadRule('junk'), { ...DEFAULT_AUTOMATIC_DOWNLOAD_RULE })
   assert.deepEqual(normalizeAutomaticDownloadRule({
     includeVideos: false,
     includeShorts: true,
