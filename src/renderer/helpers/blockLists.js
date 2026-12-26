@@ -60,6 +60,29 @@ export function normalizeChannelsHidden(value) {
 }
 
 /**
+ * The saved entry for a hidden channel after its lookup answered, or null
+ * when the lookup failed and the saved entry must stay as it is: a
+ * transient failure answers with empty fields, and writing those would
+ * erase the saved name and icon. Empty answer fields likewise keep the
+ * saved ones, as an Invidious answer carries no `iconHref` and a channel
+ * without thumbnails carries no icon.
+ * @param {{ name: string, preferredName: string, icon: string, iconHref?: string }} tag the saved entry
+ * @param {{ preferredName?: string, icon?: string, iconHref?: string, invalidId?: boolean, err?: unknown }} result the lookup answer
+ * @returns {{ name: string, preferredName?: string, icon?: string, iconHref?: string, invalid?: boolean } | null}
+ */
+export function mergeVerifiedChannelTag(tag, result) {
+  if (result.err) return null
+  if (result.invalidId) return { name: tag.name, invalid: result.invalidId }
+  const iconHref = result.iconHref || tag.iconHref
+  return {
+    name: tag.name,
+    preferredName: result.preferredName || tag.preferredName || '',
+    icon: result.icon || tag.icon || '',
+    ...(iconHref ? { iconHref } : {})
+  }
+}
+
+/**
  * The hidden videos, each once, with the text the tag list shows.
  * @param {unknown} value the saved `videosHidden` setting
  * @returns {{ videoId: string, title: string, author: string, hiddenAt?: number }[]}

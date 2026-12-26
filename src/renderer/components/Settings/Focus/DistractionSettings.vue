@@ -245,7 +245,7 @@ import store from '../../../store/index'
 import { DEFAULT_SETTINGS } from '../../../store/modules/settings'
 import { getFocusPresets } from '../../../helpers/settingPresets'
 
-import { normalizeForbiddenTitles } from '../../../helpers/blockLists'
+import { mergeVerifiedChannelTag, normalizeForbiddenTitles } from '../../../helpers/blockLists'
 import { formatNumber, showToast } from '../../../helpers/utils'
 import { SEARCH_MINIMUM_VIEWS_VALUES } from '../../../helpers/search-minimum-views'
 import { BLOCKED_ITEMS_MODE_ICONS, getOptionIcons, VISIBILITY_MODE_ICONS } from '../../../helpers/settingOptionIcons'
@@ -600,15 +600,17 @@ async function verifyChannelsHidden() {
     if ((tag.preferredName === '' || !tag.icon) && checkYoutubeChannelId(tag.name)) {
       channelHiderDisabled.value = true
 
-      const { preferredName, icon, iconHref, invalidId } = await findChannelTagInfoWrapper(tag.name)
-      const info = invalidId
-        ? { name: tag.name, invalid: invalidId }
-        : { name: tag.name, preferredName, icon, iconHref }
+      const result = await findChannelTagInfoWrapper(tag.name)
+      // A failed lookup leaves the saved entry as it is.
+      if (mergeVerifiedChannelTag(tag, result) === null) continue
 
-      // Update on every tag in case it closes. Patch the saved list, which sync
-      // or another window may have changed during the lookup.
+      // Update on every tag in case it closes. Merge into the saved entry,
+      // which sync or another window may have changed during the lookup,
+      // so fields the answer lacks keep their current saved values.
       await store.dispatch('updateChannelsHidden', saved => JSON.stringify(JSON.parse(saved).map(channel => (
-        (typeof channel === 'string' ? channel : channel.name) === tag.name ? info : channel
+        (typeof channel === 'string' ? channel : channel.name) === tag.name
+          ? mergeVerifiedChannelTag(typeof channel === 'string' ? tag : channel, result) ?? channel
+          : channel
       ))))
     }
   }

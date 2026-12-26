@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import vm from 'node:vm'
 import { computed, effectScope, nextTick, ref, watch } from 'vue'
+import { getTabIndexForKey } from '../../src/renderer/helpers/tabKeyNavigation.js'
 
 const source = (await readFile(new URL('../../src/renderer/components/TabBar/useCapacitorTabActions.js', import.meta.url), 'utf8'))
   .replace(/^import .*\n/gm, '')
@@ -293,11 +294,14 @@ test('tablet selection arrows move focus without toggling or activating tabs', a
     dataset: { tabId: id },
     focus() { focused.push(id) },
   }))
+  const tabList = { direction: 'ltr' }
   const context = vm.createContext({
     selecting: { value: true },
     tabs: { value: targets.map(target => ({ id: target.dataset.tabId })) },
     activeTabId: { value: 'first' },
     tabsViewportRef: { value: { querySelectorAll: () => targets } },
+    getComputedStyle: element => ({ direction: element.direction }),
+    getTabIndexForKey,
     activateTab() { throw new Error('Arrow keys must not toggle selection') },
   })
   vm.runInContext(method, context)
@@ -307,11 +311,20 @@ test('tablet selection arrows move focus without toggling or activating tabs', a
   ]) {
     context.handleTabListKeydown({
       key,
+      currentTarget: tabList,
       target: { closest: () => ({ querySelector: () => targets[current] }) },
       preventDefault() {},
     })
     assert.equal(focused.at(-1), expected)
   }
+  tabList.direction = 'rtl'
+  context.handleTabListKeydown({
+    key: 'ArrowRight',
+    currentTarget: tabList,
+    target: { closest: () => ({ querySelector: () => targets[1] }) },
+    preventDefault() {},
+  })
+  assert.equal(focused.at(-1), 'first', 'ArrowRight moves visually left in RTL')
 })
 
 test('an unavailable close submenu keeps keyboard focus on its Back button', async () => {
