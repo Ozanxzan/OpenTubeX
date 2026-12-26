@@ -1,6 +1,6 @@
 // @ts-check
 import { loadChannelWithPage } from './channelWithPage.js'
-import { boundedText, count, emptyPage, httpsUrl, MAX_CHANNEL_DESCRIPTION_LENGTH, siteUrl, text, unixTimestamp } from './normalize.js'
+import { boundedText, count, emptyPage, httpsUrl, MAX_CHANNEL_DESCRIPTION_LENGTH, MAX_DISPLAY_NAME_LENGTH, MAX_TITLE_LENGTH, siteUrl, text, unixTimestamp } from './normalize.js'
 import { platformRequest } from './request.js'
 import { getPlatformMetadata } from './routes.js'
 import { searchDurationMinutes } from './searchFilters.js'
@@ -120,9 +120,9 @@ function webUrl(claim) {
  */
 function author(channel) {
   if (!isClaimId(channel?.claim_id)) return { author: '', channelId: '' }
-  const name = typeof channel.name === 'string' ? channel.name.replace(/^@/, '') : ''
+  const name = typeof channel.name === 'string' ? boundedText(channel.name.replace(/^@/, ''), MAX_DISPLAY_NAME_LENGTH) : ''
   const avatar = httpsUrl(channel.value?.thumbnail?.url)
-  return { author: text(channel.value?.title) || name, channelId: channel.claim_id, ...(avatar ? { authorAvatar: avatar } : {}) }
+  return { author: boundedText(channel.value?.title, MAX_DISPLAY_NAME_LENGTH) || name, channelId: channel.claim_id, ...(avatar ? { authorAvatar: avatar } : {}) }
 }
 
 /**
@@ -140,7 +140,7 @@ function parseChannel(claim) {
   return {
     platform: 'odysee',
     id: claim.claim_id,
-    name: text(claim.value?.title) || claim.name.slice(1),
+    name: boundedText(claim.value?.title, MAX_DISPLAY_NAME_LENGTH) || boundedText(claim.name.slice(1), MAX_DISPLAY_NAME_LENGTH),
     url,
     ...(avatar ? { avatar } : {}),
     ...(banner ? { banner } : {}),
@@ -176,7 +176,7 @@ function parseItem(claim, now) {
     platform: 'odysee',
     id: content.claim_id,
     url,
-    title: text(value.title) || (typeof content.name === 'string' ? content.name : '') || by.author || content.claim_id,
+    title: boundedText(value.title, MAX_TITLE_LENGTH) || boundedText(content.name, MAX_TITLE_LENGTH) || by.author || content.claim_id,
     ...by,
     thumbnail: httpsUrl(value.thumbnail?.url),
     published,
@@ -198,7 +198,7 @@ function parsePlaylist(claim) {
     id: claim.claim_id,
     // The playlist page, since collection pages look like video pages
     url: `${WEB_URL}/$/playlist/${claim.claim_id}`,
-    title: text(value?.title) || (typeof claim.name === 'string' ? claim.name : ''),
+    title: boundedText(value?.title, MAX_TITLE_LENGTH) || boundedText(claim.name, MAX_TITLE_LENGTH),
     ...author(claim.signing_channel),
     thumbnail: httpsUrl(value?.thumbnail?.url),
     itemCount: Array.isArray(value?.claims) ? value.claims.length : 0

@@ -1,6 +1,6 @@
 // @ts-check
 import { twitchGqlData } from './twitchGql.js'
-import { count, dateTimestamp, httpsUrl, sortNewestFirst } from './platforms/normalize.js'
+import { boundedText, count, dateTimestamp, httpsUrl, MAX_TITLE_LENGTH, sortNewestFirst } from './platforms/normalize.js'
 import {
   getTwitchChannelUrl,
   isTwitchLogin,
@@ -160,7 +160,7 @@ export async function fetchTwitchStreamInfo(fetcher, login, signal, channelId = 
       if (signal?.aborted) throw error
     }
   }
-  const title = typeof stream.title === 'string' ? stream.title.trim() : ''
+  const title = boundedText(stream.title, MAX_TITLE_LENGTH)
   const startedAt = dateTimestamp(stream.createdAt)
   const viewerCount = count(stream.viewersCount)
   return {
@@ -336,7 +336,7 @@ export function parseTwitchUser(user) {
         id: stream.id,
         isLive: true,
         url: getTwitchChannelUrl(channel.login),
-        title: typeof stream.title === 'string' && stream.title.trim() ? stream.title.trim() : channel.name,
+        title: boundedText(stream.title, MAX_TITLE_LENGTH) || channel.name,
         thumbnail: httpsUrl(stream.previewImageURL),
         published: dateTimestamp(stream.createdAt),
         ...(count(stream.viewersCount) === undefined ? {} : { viewCount: count(stream.viewersCount) }),
@@ -423,7 +423,7 @@ export function parseTwitchVideo(video, channel) {
     channelId: channel.id,
     id: video.id,
     url: `https://www.twitch.tv/videos/${video.id}`,
-    title: typeof video.title === 'string' && video.title.trim() ? video.title.trim() : channel.name,
+    title: boundedText(video.title, MAX_TITLE_LENGTH) || channel.name,
     thumbnail: httpsUrl(video.previewThumbnailURL),
     published: dateTimestamp(video.publishedAt ?? video.createdAt),
     ...(count(video.lengthSeconds) === undefined ? {} : { duration: count(video.lengthSeconds) }),
@@ -449,7 +449,7 @@ export function parseTwitchClip(clip, channel) {
     channelId: channel.id,
     id: clip.slug,
     url: `https://www.twitch.tv/${channel.login}/clip/${clip.slug}`,
-    title: typeof clip.title === 'string' && clip.title.trim() ? clip.title.trim() : channel.name,
+    title: boundedText(clip.title, MAX_TITLE_LENGTH) || channel.name,
     thumbnail: httpsUrl(clip.thumbnailURL),
     published: dateTimestamp(clip.createdAt),
     ...(count(clip.durationSeconds) === undefined ? {} : { duration: count(clip.durationSeconds) }),

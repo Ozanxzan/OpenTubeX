@@ -1,0 +1,283 @@
+import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
+import test from 'node:test'
+import vm from 'node:vm'
+import { isUsableStoryboardIntervalMs, isUsableStoryboardSpec, MAX_STORYBOARD_CUES } from '../../src/main/ytDlpStoryboard.js'
+
+// utils.js and SabrManifestParser.js pull in the whole renderer, so the
+// storyboard functions are lifted out the way other unit tests do it
+const utilsSource = await readFile(new URL('../../src/renderer/helpers/utils.js', import.meta.url), 'utf8')
+const buildStart = utilsSource.indexOf('export function buildVTTFileLocally(')
+const buildEnd = utilsSource.indexOf('\n/**', buildStart)
+const timestampStart = utilsSource.indexOf('function secondsToVttTimestamp(')
+const timestampEnd = utilsSource.indexOf('\n/**', timestampStart)
+const buildVTTFileLocally = vm.runInNewContext(
+  utilsSource.slice(timestampStart, timestampEnd) +
+  utilsSource.slice(buildStart, buildEnd).replace('export ', '') +
+  '\nbuildVTTFileLocally',
+  { isUsableStoryboardIntervalMs, isUsableStoryboardSpec }
+)
+
+const sabrSource = await readFile(new URL('../../src/renderer/helpers/player/SabrManifestParser.js', import.meta.url), 'utf8')
+const sabrStart = sabrSource.indexOf('function isUsableSabrStoryboard(')
+const sabrCreateStart = sabrSource.indexOf('function createImageStreams(')
+const sabrEnd = sabrSource.indexOf('\n/**', sabrCreateStart)
+const shaka = {
+  media: {
+    SegmentReference: class {
+      constructor(startTime, endTime, getUris, ...rest) {
+        this.startTime = startTime
+        this.endTime = endTime
+        this.getUris = getUris
+        this.tilesLayout = rest[7]
+        this.interval = rest[8]
+      }
+    },
+    SegmentIndex: class {
+      constructor(references) {
+        this.references = references
+      }
+
+      release() {}
+    }
+  }
+}
+const createImageStreams = vm.runInNewContext(
+  sabrSource.slice(sabrStart, sabrEnd) + '\ncreateImageStreams',
+  { shaka, isUsableStoryboardIntervalMs, isUsableStoryboardSpec, MAX_STORYBOARD_CUES }
+)
+
+const cueCount = vtt => (vtt.match(/-->/g) ?? []).length
+
+test('a real YouTube storyboard spec builds its whole track', () => {
+  // Largest real tiles and grid, a thumbnail every two seconds, and a
+  // video over five hours long
+  const vtt = buildVTTFileLocally({
+    template_url: 'https://i.ytimg.com/sb/id/storyboard3_L3/M$M.jpg?sigh=rs$abc',
+    thumbnail_width: 320,
+    thumbnail_height: 180,
+    thumbnail_count: 10_000,
+    interval: 2000,
+    columns: 10,
+    rows: 10
+  }, 20_000)
+
+  assert.equal(cueCount(vtt), 10_000)
+  assert.match(vtt, /^WEBVTT\n\n00:00:00\.000 --> 00:00:02\.000\nhttps:\/\/i\.ytimg\.com\/sb\/id\/storyboard3_L3\/M0\.jpg\?sigh=rs\$abc#xywh=0,0,320,180\n/)
+  assert.match(vtt, /05:33:18\.000 --> 05:33:20\.000\nhttps:\/\/i\.ytimg\.com\/sb\/id\/storyboard3_L3\/M99\.jpg\?sigh=rs\$abc#xywh=2880,1620,320,180\n\n$/)
+})
+
+test('storyboard bounds still allow the largest usable track', () => {
+  const base = {
+    template_url: 'https://x.test/M$M.jpg',
+    thumbnail_width: 160,
+    thumbnail_height: 90,
+    thumbnail_count: 2,
+    interval: 3_600_000,
+    columns: 1,
+    rows: 1
+  }
+  // An hour between thumbnails lands on the hour, not in the seconds field
+  assert.match(buildVTTFileLocally(base, 7200), /00:00:00\.000 --> 01:00:00\.000/)
+  assert.match(buildVTTFileLocally({ ...base, interval: 1 }, 1), /00:00:00\.000 --> 00:00:00\.001/)
+  assert.equal(cueCount(buildVTTFileLocally({ ...base, thumbnail_count: 50_000, interval: 5000 }, 250_000)), 50_000)
+})
+
+test('absurd storyboard specs build an empty track instead of a giant or malformed one', () => {
+  const base = {
+    template_url: 'https://i.ytimg.com/sb/id/M$M.jpg',
+    thumbnail_width: 160,
+    thumbnail_height: 90,
+    thumbnail_count: 200,
+    interval: 5000,
+    columns: 5,
+    rows: 5
+  }
+  for (const invalid of [
+    null,
+    { ...base, thumbnail_count: 50_001, columns: 1, rows: 1 },
+    { ...base, thumbnail_count: 2_000_000, columns: 1, rows: 1 },
+    // The padded last sheet counts towards the cue cap
+    { ...base, thumbnail_count: 50_000, columns: 1, rows: 49_999 },
+    { ...base, thumbnail_count: 1, columns: 300, rows: 300 },
+    { ...base, thumbnail_count: 0 },
+    { ...base, thumbnail_count: -5 },
+    { ...base, thumbnail_count: 2.5 },
+    { ...base, thumbnail_count: '200' },
+    { ...base, rows: 2.5 },
+    { ...base, columns: -1 },
+    { ...base, columns: '5' },
+    { ...base, thumbnail_width: 4097 },
+    { ...base, thumbnail_width: '160' },
+    { ...base, thumbnail_height: Number.NaN },
+    { ...base, interval: 0.5 },
+    { ...base, interval: 3_600_001 },
+    { ...base, interval: 1e12 },
+    { ...base, interval: -5 },
+    { ...base, interval: Number.NaN },
+    { ...base, interval: Infinity },
+    { ...base, interval: '5000' },
+    { ...base, template_url: 42 },
+    { ...base, template_url: 'https://x.test/M$M?y=1' },
+    // A template without a sheet placeholder cannot serve several sheets
+    { ...base, template_url: 'https://x.test/default.jpg' },
+    { ...base, template_url: 'https://x.test/M$M.jpg\n\n00:00:00.000 --> 99:00:00.000\nevil' },
+    { ...base, template_url: 'https://x.test/M$M.jpg-->evil' },
+    // Every cue repeats the template URL
+    { ...base, template_url: `https://x.test/${'a'.repeat(400)}/M$M.jpg`, thumbnail_count: 50_000, columns: 1, rows: 1 }
+  ]) {
+    assert.equal(cueCount(buildVTTFileLocally(invalid, 1000)), 0, JSON.stringify(invalid))
+  }
+})
+
+test('a storyboard without an interval spreads over a usable video length only', () => {
+  const base = {
+    template_url: 'https://i.ytimg.com/sb/id/M$M.jpg',
+    thumbnail_width: 160,
+    thumbnail_height: 90,
+    thumbnail_count: 200,
+    interval: 0,
+    columns: 5,
+    rows: 5
+  }
+  assert.match(buildVTTFileLocally(base, 1000), /00:00:00\.000 --> 00:00:05\.000/)
+  for (const length of [Number.NaN, Infinity, -1, 0, '1000', 0.1, 1e9]) {
+    assert.equal(buildVTTFileLocally(base, length), 'WEBVTT\n\n', String(length))
+  }
+
+  // The coarsest real YouTube level: one default.jpg sheet, no $M
+  // placeholder and no interval, spread over the video length
+  const coarsest = buildVTTFileLocally({
+    template_url: 'https://i.ytimg.com/sb/id/storyboard3_L0/default.jpg?sigh=rs%24xyz',
+    thumbnail_width: 48,
+    thumbnail_height: 27,
+    thumbnail_count: 100,
+    interval: 0,
+    columns: 10,
+    rows: 10
+  }, 1000)
+  assert.equal(cueCount(coarsest), 100)
+  assert.match(coarsest, /^WEBVTT\n\n00:00:00\.000 --> 00:00:10\.000\nhttps:\/\/i\.ytimg\.com\/sb\/id\/storyboard3_L0\/default\.jpg\?sigh=rs%24xyz#xywh=0,0,48,27\n/)
+  assert.match(coarsest, /00:16:30\.000 --> 00:16:40\.000\nhttps:\/\/i\.ytimg\.com\/sb\/id\/storyboard3_L0\/default\.jpg\?sigh=rs%24xyz#xywh=432,243,48,27\n\n$/)
+})
+
+const sabrBase = {
+  templateUrl: 'https://i.ytimg.com/sb/id/M$M.jpg',
+  mimeType: 'image/webp',
+  columns: 5,
+  rows: 5,
+  thumbnailCount: 200,
+  thumbnailWidth: 160,
+  thumbnailHeight: 90,
+  storyboardCount: 8,
+  interval: 5
+}
+
+async function imageStream(storyboard, duration = 1000) {
+  const streams = createImageStreams([storyboard], { getDuration: () => duration }, 1)
+  if (streams.length === 0) return null
+  await streams[0].createSegmentIndex()
+  return streams[0]
+}
+
+test('a real SABR storyboard becomes an image stream over the whole video', async () => {
+  const stream = await imageStream(sabrBase)
+  assert.equal(stream.tilesLayout, '5x5')
+  assert.equal(stream.width, 800)
+  assert.equal(stream.height, 450)
+  const references = stream.segmentIndex.references
+  assert.equal(references.length, 8)
+  assert.deepEqual([references[0].startTime, references[0].endTime], [0, 125])
+  assert.deepEqual([references.at(-1).startTime, references.at(-1).endTime], [875, 1000])
+  assert.equal(references.at(-1).getUris()[0], 'https://i.ytimg.com/sb/id/M7.jpg')
+  assert.equal(references[0].tilesLayout, '5x5')
+  assert.equal(references[0].interval, 5)
+
+  // The largest real grid and count, and an hour between thumbnails
+  const largest = await imageStream(
+    { ...sabrBase, columns: 10, rows: 10, thumbnailCount: 50_000, storyboardCount: 500, interval: 2 },
+    100_000
+  )
+  assert.equal(largest.segmentIndex.references.length, 500)
+  const hourly = await imageStream(
+    { ...sabrBase, columns: 1, rows: 1, thumbnailCount: 2, storyboardCount: 2, interval: 3600 },
+    7200
+  )
+  assert.deepEqual(Array.from(hourly.segmentIndex.references, reference => reference.endTime), [3600, 7200])
+})
+
+test('absurd SABR storyboard specs become no image stream', async () => {
+  for (const invalid of [
+    { ...sabrBase, storyboardCount: 200_000 },
+    { ...sabrBase, storyboardCount: 50_001, columns: 1, rows: 1 },
+    // The sheets together hold more thumbnails than the cue cap
+    { ...sabrBase, storyboardCount: 2001, thumbnailCount: 50_000 },
+    { ...sabrBase, columns: 300, rows: 300 },
+    { ...sabrBase, storyboardCount: 2.5 },
+    { ...sabrBase, storyboardCount: '8' },
+    { ...sabrBase, thumbnailCount: 201 },
+    { ...sabrBase, thumbnailCount: 50_001 },
+    { ...sabrBase, rows: 2.5 },
+    { ...sabrBase, columns: -5 },
+    { ...sabrBase, thumbnailWidth: 4097 },
+    { ...sabrBase, thumbnailHeight: Number.NaN },
+    { ...sabrBase, interval: 3601 },
+    { ...sabrBase, interval: 0.0005 },
+    { ...sabrBase, interval: -5 },
+    { ...sabrBase, interval: Number.NaN },
+    { ...sabrBase, interval: '5' },
+    { ...sabrBase, templateUrl: 42 },
+    { ...sabrBase, templateUrl: 'https://x.test/sheet.jpg' },
+    // A template without a sheet placeholder cannot serve several sheets
+    { ...sabrBase, templateUrl: 'https://x.test/default.jpg', storyboardCount: 2, thumbnailCount: 50 },
+    { ...sabrBase, templateUrl: 'https://x.test/M$M.jpg\nevil' },
+    { ...sabrBase, mimeType: '' },
+    { ...sabrBase, mimeType: null }
+  ]) {
+    assert.equal(await imageStream(invalid), null, JSON.stringify(invalid))
+  }
+})
+
+test('SABR storyboard references stay inside the video and derive a usable interval', async () => {
+  // Sheets past the end would end before they start
+  const beyond = await imageStream({ ...sabrBase, storyboardCount: 100 }, 60)
+  assert.deepEqual(
+    Array.from(beyond.segmentIndex.references, reference => [reference.startTime, reference.endTime]),
+    [[0, 60]]
+  )
+
+  // The coarsest real YouTube level: one default.jpg sheet, no $M
+  // placeholder and no interval, spread over the video
+  const coarsest = await imageStream({
+    templateUrl: 'https://i.ytimg.com/sb/id/storyboard3_L0/default.jpg?sigh=rs%24xyz',
+    mimeType: 'image/webp',
+    columns: 10,
+    rows: 10,
+    thumbnailCount: 100,
+    thumbnailWidth: 48,
+    thumbnailHeight: 27,
+    storyboardCount: 1,
+    interval: 0
+  }, 1000)
+  assert.equal(coarsest.tilesLayout, '10x10')
+  assert.deepEqual(
+    Array.from(coarsest.segmentIndex.references, reference => [reference.startTime, reference.endTime, reference.getUris()[0]]),
+    [[0, 1000, 'https://i.ytimg.com/sb/id/storyboard3_L0/default.jpg?sigh=rs%24xyz']]
+  )
+
+  const derived = await imageStream({ ...sabrBase, interval: 0 }, 1000)
+  assert.equal(derived.segmentIndex.references[0].endTime, 125)
+  assert.equal(derived.segmentIndex.references[0].interval, 5)
+  for (const duration of [Number.NaN, Infinity, 0, -1, 0.1, 1e9]) {
+    const stream = await imageStream({ ...sabrBase, interval: 0 }, duration)
+    assert.equal(stream.segmentIndex.references.length, 0, String(duration))
+  }
+
+  // An explicit interval still gives finite references when the duration
+  // is not known yet
+  const unknown = await imageStream(sabrBase, Number.NaN)
+  assert.deepEqual(
+    [unknown.segmentIndex.references.at(-1).startTime, unknown.segmentIndex.references.at(-1).endTime],
+    [875, 1000]
+  )
+})

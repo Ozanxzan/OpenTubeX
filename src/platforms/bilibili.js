@@ -3,7 +3,7 @@ import { md5 } from '@noble/hashes/legacy.js'
 import { bytesToHex, utf8ToBytes } from '@noble/hashes/utils.js'
 
 import { mapConcurrently } from '../renderer/helpers/concurrent-map.js'
-import { boundedText, count, decodeEntities, emptyPage, httpsUrl, MAX_CHANNEL_DESCRIPTION_LENGTH, removeAll, siteUrl, text, unixTimestamp } from './normalize.js'
+import { boundedText, count, decodeEntities, emptyPage, httpsUrl, MAX_CHANNEL_DESCRIPTION_LENGTH, MAX_DISPLAY_NAME_LENGTH, MAX_TITLE_LENGTH, removeAll, siteUrl, text, unixTimestamp } from './normalize.js'
 import { platformFetch, readPlatformResponse } from './request.js'
 import { getPlatformMetadata } from './routes.js'
 import { searchTimeStart } from './searchFilters.js'
@@ -191,8 +191,8 @@ function videoItem({ bvid, title, cover, published, duration, views, author, cha
     platform: PLATFORM,
     id: bvid,
     url: `${WEB_URL}/video/${bvid}`,
-    title: plainText(title) || author,
-    author,
+    title: boundedText(plainText(title), MAX_TITLE_LENGTH) || boundedText(author, MAX_DISPLAY_NAME_LENGTH),
+    author: boundedText(author, MAX_DISPLAY_NAME_LENGTH),
     channelId,
     thumbnail: image(cover, THUMBNAIL_SIZE),
     published: unixTimestamp(published)
@@ -245,14 +245,14 @@ function liveItem(status) {
   const roomId = typeof status?.room_id === 'number' && Number.isSafeInteger(status.room_id) && status.room_id > 0 ? status.room_id : 0
   const channelId = mid(status?.uid)
   if (status?.live_status !== 1 || !roomId || !channelId) return null
-  const author = text(status.uname)
+  const author = boundedText(status.uname, MAX_DISPLAY_NAME_LENGTH)
   const started = unixTimestamp(status.live_time)
   /** @type {PlatformItem} */
   const item = {
     platform: PLATFORM,
     id: `live${roomId}_${started ?? 0}`,
     url: `${LIVE_URL}/${roomId}`,
-    title: text(status.title) || author,
+    title: boundedText(status.title, MAX_TITLE_LENGTH) || author,
     author,
     channelId,
     thumbnail: image(status.cover_from_user, THUMBNAIL_SIZE) || image(status.keyframe, THUMBNAIL_SIZE),
@@ -260,7 +260,7 @@ function liveItem(status) {
     isLive: true
   }
   const authorAvatar = image(status.face, AVATAR_SIZE)
-  const category = text(status.area_v2_name)
+  const category = boundedText(status.area_v2_name, MAX_DISPLAY_NAME_LENGTH)
   if (authorAvatar) item.authorAvatar = authorAvatar
   if (category) item.category = category
   return item
@@ -373,8 +373,8 @@ function playlistResult(meta, type, channel, cover) {
     platform: PLATFORM,
     id: `${type}:${id}`,
     url: `${SPACE_URL}/${channel.id}/lists/${id}?type=${type}`,
-    title: text(meta.title) || text(meta.name),
-    author: channel.name,
+    title: boundedText(meta.title, MAX_TITLE_LENGTH) || boundedText(meta.name, MAX_TITLE_LENGTH),
+    author: boundedText(channel.name, MAX_DISPLAY_NAME_LENGTH),
     channelId: channel.id,
     thumbnail: image(meta.cover || cover, THUMBNAIL_SIZE)
   }
@@ -421,7 +421,7 @@ function parseSpace(data, id) {
   const card = data?.card
   if (!card || mid(card.mid) !== id) return null
   /** @type {PlatformChannel} */
-  const channel = { platform: PLATFORM, id, name: text(card.name) || id, url: channelUrl(id) }
+  const channel = { platform: PLATFORM, id, name: boundedText(card.name, MAX_DISPLAY_NAME_LENGTH) || id, url: channelUrl(id) }
   const avatar = image(card.face, AVATAR_SIZE)
   const description = boundedText(card.sign, MAX_CHANNEL_DESCRIPTION_LENGTH)
   const followerCount = count(card.fans)
@@ -468,7 +468,7 @@ async function searchPage(fetch, query, type, continuation, signal, options) {
       const id = mid(entry?.param)
       if (entry?.goto !== 'author' || !id) return []
       /** @type {PlatformChannel} */
-      const channel = { platform: PLATFORM, id, name: plainText(entry.title) || id, url: channelUrl(id) }
+      const channel = { platform: PLATFORM, id, name: boundedText(plainText(entry.title), MAX_DISPLAY_NAME_LENGTH) || id, url: channelUrl(id) }
       const avatar = image(entry.cover, AVATAR_SIZE)
       const description = boundedText(entry.sign, MAX_CHANNEL_DESCRIPTION_LENGTH)
       const followerCount = count(entry.fans)
@@ -498,7 +498,7 @@ async function searchPage(fetch, query, type, continuation, signal, options) {
         published: entry.ptime,
         duration: entry.duration,
         views: entry.play,
-        author: text(entry.author),
+        author: boundedText(entry.author, MAX_DISPLAY_NAME_LENGTH),
         channelId: mid(entry.mid),
         authorAvatar: image(entry.face, AVATAR_SIZE)
       }))
@@ -520,13 +520,13 @@ async function loadSeason(fetch, id, signal) {
   const info = data?.info
   const channelId = mid(info?.upper?.mid)
   if (!info || !channelId) return null
-  const author = text(info.upper.name)
+  const author = boundedText(info.upper.name, MAX_DISPLAY_NAME_LENGTH)
   /** @type {PlatformPlaylist} */
   const playlist = {
     platform: PLATFORM,
     id: `season:${id}`,
     url: `${SPACE_URL}/${channelId}/lists/${id}?type=season`,
-    title: text(info.title),
+    title: boundedText(info.title, MAX_TITLE_LENGTH),
     author,
     channelId,
     thumbnail: image(info.cover, THUMBNAIL_SIZE)
@@ -541,7 +541,7 @@ async function loadSeason(fetch, id, signal) {
     published: media?.pubtime,
     duration: media?.duration,
     views: media?.cnt_info?.play,
-    author: text(media?.upper?.name) || author,
+    author: boundedText(media?.upper?.name, MAX_DISPLAY_NAME_LENGTH) || author,
     channelId: mid(media?.upper?.mid) || channelId
   }) ?? [])
   return { playlist, items }
@@ -570,7 +570,7 @@ async function loadSeries(fetch, id, page, signal) {
       return null
     })
   ])
-  const author = text(card?.card?.name)
+  const author = boundedText(card?.card?.name, MAX_DISPLAY_NAME_LENGTH)
   const authorAvatar = image(card?.card?.face, AVATAR_SIZE)
   const entries = Array.isArray(archives?.archives) ? archives.archives : []
   const items = entries.flatMap(entry => videoItem({
@@ -589,7 +589,7 @@ async function loadSeries(fetch, id, page, signal) {
     platform: PLATFORM,
     id: `series:${id}`,
     url: `${SPACE_URL}/${channelId}/lists/${id}?type=series`,
-    title: text(meta.name),
+    title: boundedText(meta.name, MAX_TITLE_LENGTH),
     author,
     channelId,
     thumbnail: image(entries[0]?.pic, THUMBNAIL_SIZE)
@@ -713,7 +713,7 @@ const bilibili = {
     const failed = channels.filter(channel => !isMid(channel.id) || unknownRooms.has(channel.id)).map(channel => channel.id)
     await mapConcurrently(channels.filter(channel => isMid(channel.id) && !unknownRooms.has(channel.id)), FEED_CONCURRENCY, async (followed) => {
       const room = rooms.get(followed.id)
-      const name = text(room?.uname)
+      const name = boundedText(room?.uname, MAX_DISPLAY_NAME_LENGTH)
       const avatar = image(room?.face, AVATAR_SIZE)
       /** @type {PlatformChannel} */
       const channel = name

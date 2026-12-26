@@ -1,6 +1,6 @@
 // @ts-check
 import { getKickChannelUrl, isKickSlug, KICK_STREAM_ID_PATTERN, parseKickChannelSlug } from '../kickUrls.js'
-import { boundedText, count, dateTimestamp, emptyPage, httpsUrl, MAX_CHANNEL_DESCRIPTION_LENGTH, text } from './normalize.js'
+import { boundedText, count, dateTimestamp, emptyPage, httpsUrl, MAX_CHANNEL_DESCRIPTION_LENGTH, MAX_DISPLAY_NAME_LENGTH, MAX_TITLE_LENGTH } from './normalize.js'
 import { platformFetch, readPlatformResponse } from './request.js'
 import { getPlatformMetadata } from './routes.js'
 
@@ -143,7 +143,7 @@ function parseChannel(data) {
   return {
     platform: PLATFORM,
     id: slug,
-    name: text(user?.username) || slug,
+    name: boundedText(user?.username, MAX_DISPLAY_NAME_LENGTH) || slug,
     url: getKickChannelUrl(slug),
     ...(avatar ? { avatar } : {}),
     ...(banner ? { banner } : {}),
@@ -160,13 +160,13 @@ function parseChannel(data) {
  */
 function toItem(channel, { id, url, title, thumbnail, published, viewCount, category }) {
   const views = count(viewCount)
-  const categoryName = text(category?.name)
+  const categoryName = boundedText(category?.name, MAX_DISPLAY_NAME_LENGTH)
   return {
     platform: PLATFORM,
     id,
     url,
-    title: text(title) || channel.name,
-    author: channel.name,
+    title: boundedText(title, MAX_TITLE_LENGTH) || boundedText(channel.name, MAX_DISPLAY_NAME_LENGTH),
+    author: boundedText(channel.name, MAX_DISPLAY_NAME_LENGTH),
     channelId: channel.id,
     thumbnail: httpsUrl(thumbnail),
     published: timestamp(published),

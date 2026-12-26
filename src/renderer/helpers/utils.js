@@ -14,6 +14,7 @@ import { clipboard } from '../platform/clipboard'
 import { externalLinks } from '../platform/externalLinks'
 import { files } from '../platform/files'
 import { getAndroidSystemLocale } from './androidUi'
+import { isUsableStoryboardIntervalMs, isUsableStoryboardSpec } from '../../main/ytDlpStoryboard'
 export { calculatePublishedDate, extractNumberFromString, escapeHTML, CHANNEL_HANDLE_REGEX, getChannelHandleFromUrl }
 export { formatDurationAsTimestamp } from './durationFormat'
 
@@ -73,57 +74,56 @@ export function getIconForSortPreference(sortPreference) {
  * @returns {string}
  */
 export function buildVTTFileLocally(storyboard, videoLengthSeconds) {
-  let vttString = 'WEBVTT\n\n'
-  // how many images are in one image
-  const numberOfSubImagesPerImage = storyboard.columns * storyboard.rows
-  // the number of storyboard images
-  const numberOfImages = Math.ceil(storyboard.thumbnail_count / numberOfSubImagesPerImage)
+  // The spec comes from YouTube or a Yattee server, and its counts decide
+  // how many cues are generated synchronously, so an unusable spec gets
+  // an empty track instead of a giant or malformed one
+  if (!isUsableStoryboardSpec({
+    templateUrl: storyboard?.template_url,
+    width: storyboard?.thumbnail_width,
+    height: storyboard?.thumbnail_height,
+    rows: storyboard?.rows,
+    columns: storyboard?.columns,
+    count: storyboard?.thumbnail_count,
+    intervalMs: storyboard?.interval
+  })) {
+    return 'WEBVTT\n\n'
+  }
+  // The coarsest YouTube level is a single default.jpg sheet with no $M
+  // placeholder and no interval. A template whose path names its sheets
+  // must name them $M.jpg, which is what the cue URLs substitute, and a
+  // template without a placeholder can only serve that one sheet
+  const templatePath = storyboard.template_url.split('?')[0]
+  if (templatePath.includes('$M')
+    ? !storyboard.template_url.includes('$M.jpg')
+    : storyboard.thumbnail_count > storyboard.columns * storyboard.rows) {
+    return 'WEBVTT\n\n'
+  }
+
+  const { columns, rows, thumbnail_width: width, thumbnail_height: height } = storyboard
+  const subImagesPerImage = columns * rows
+  const numberOfImages = Math.ceil(storyboard.thumbnail_count / subImagesPerImage)
+
   let intervalInSeconds
   if (storyboard.interval > 0) {
     intervalInSeconds = storyboard.interval / 1000
   } else {
-    intervalInSeconds = videoLengthSeconds / (numberOfImages * numberOfSubImagesPerImage)
+    // No interval in the spec: spread the thumbnails over the video
+    if (typeof videoLengthSeconds !== 'number' || !Number.isFinite(videoLengthSeconds) || videoLengthSeconds <= 0 ||
+      !isUsableStoryboardIntervalMs((videoLengthSeconds * 1000) / (numberOfImages * subImagesPerImage))) {
+      return 'WEBVTT\n\n'
+    }
+    intervalInSeconds = videoLengthSeconds / (numberOfImages * subImagesPerImage)
   }
-  let startHours = 0
-  let startMinutes = 0
-  let startSeconds = 0
-  let endHours = 0
-  let endMinutes = 0
-  let endSeconds = intervalInSeconds
+
+  let vttString = 'WEBVTT\n\n'
+  let cue = 0
   for (let i = 0; i < numberOfImages; i++) {
     const currentUrl = storyboard.template_url.replace('$M.jpg', `${i}.jpg`)
-    let xCoord = 0
-    let yCoord = 0
-    for (let j = 0; j < numberOfSubImagesPerImage; j++) {
-      // add the timestamp information
-      const paddedStartHours = startHours.toString().padStart(2, '0')
-      const paddedStartMinutes = startMinutes.toString().padStart(2, '0')
-      const paddedStartSeconds = startSeconds.toFixed(3).padStart(6, '0')
-      const paddedEndHours = endHours.toString().padStart(2, '0')
-      const paddedEndMinutes = endMinutes.toString().padStart(2, '0')
-      const paddedEndSeconds = endSeconds.toFixed(3).padStart(6, '0')
-      vttString += `${paddedStartHours}:${paddedStartMinutes}:${paddedStartSeconds} --> ${paddedEndHours}:${paddedEndMinutes}:${paddedEndSeconds}\n`
-      // add the current image url as well as the x, y, width, height information
-      vttString += `${currentUrl}#xywh=${xCoord},${yCoord},${storyboard.thumbnail_width},${storyboard.thumbnail_height}\n\n`
-      // update the variables
-      startHours = endHours
-      startMinutes = endMinutes
-      startSeconds = endSeconds
-      endSeconds += intervalInSeconds
-      if (endSeconds >= 60) {
-        endSeconds -= 60
-        endMinutes += 1
-      }
-      if (endMinutes >= 60) {
-        endMinutes -= 60
-        endHours += 1
-      }
-      // x coordinate can only be smaller than the width of one subimage * the number of subimages per row
-      xCoord = (xCoord + storyboard.thumbnail_width) % (storyboard.thumbnail_width * storyboard.columns)
-      // only if the x coordinate is , so in a new row, we have to update the y coordinate
-      if (xCoord === 0) {
-        yCoord += storyboard.thumbnail_height
-      }
+    for (let j = 0; j < subImagesPerImage; j++) {
+      const startTime = cue * intervalInSeconds
+      vttString += `${secondsToVttTimestamp(startTime)} --> ${secondsToVttTimestamp(startTime + intervalInSeconds)}\n`
+      vttString += `${currentUrl}#xywh=${(j % columns) * width},${Math.floor(j / columns) * height},${width},${height}\n\n`
+      cue++
     }
   }
   return vttString
@@ -148,15 +148,15 @@ ${chapter.title.trim()}`)
  * @param {number} seconds
  */
 function secondsToVttTimestamp(seconds) {
-  const formattedHours = Math.trunc(seconds / 3600).toFixed(0).padStart(2, '0')
-  seconds %= 3600
+  // Round to whole milliseconds first, so 59.9996s is 00:01:00.000 and
+  // not a 60.000 seconds field
+  const totalMilliseconds = Math.max(0, Math.round(seconds * 1000))
+  const hours = Math.floor(totalMilliseconds / 3_600_000)
+  const minutes = Math.floor((totalMilliseconds % 3_600_000) / 60_000)
+  const remainingSeconds = Math.floor((totalMilliseconds % 60_000) / 1000)
+  const milliseconds = totalMilliseconds % 1000
 
-  const formattedMinutes = Math.trunc(seconds / 60).toFixed(0).padStart(2, '0')
-  seconds %= 60
-
-  const formattedSeconds = seconds.toFixed(3).padStart(6, '0')
-
-  return `${formattedHours}:${formattedMinutes}:${formattedSeconds}`
+  return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${remainingSeconds.toString().padStart(2, '0')}.${milliseconds.toString().padStart(3, '0')}`
 }
 
 /**

@@ -1,6 +1,6 @@
 // @ts-check
 import { loadChannelWithPage } from './channelWithPage.js'
-import { boundedText, count, decodeEntities, emptyPage, httpsUrl, MAX_CHANNEL_DESCRIPTION_LENGTH, removeAll, siteUrl, text, unixTimestamp } from './normalize.js'
+import { boundedText, count, decodeEntities, emptyPage, httpsUrl, MAX_CHANNEL_DESCRIPTION_LENGTH, MAX_DISPLAY_NAME_LENGTH, MAX_TITLE_LENGTH, removeAll, siteUrl, text, unixTimestamp } from './normalize.js'
 import { platformRequest } from './request.js'
 import { getPlatformMetadata } from './routes.js'
 import { searchDurationMinutes, searchTimeStart } from './searchFilters.js'
@@ -80,7 +80,7 @@ function parseUser(data) {
   const channel = {
     platform: PLATFORM,
     id: data.id,
-    name: text(data.screenname) || username || data.id,
+    name: boundedText(data.screenname, MAX_DISPLAY_NAME_LENGTH) || username || data.id,
     url: `${WEB_URL}/${encodeURIComponent(username || data.id)}`
   }
   const avatar = httpsUrl(data.avatar_360_url)
@@ -101,7 +101,7 @@ function parseUser(data) {
  */
 function owner(data) {
   return {
-    author: text(data['owner.screenname']) || text(data['owner.username']),
+    author: boundedText(data['owner.screenname'], MAX_DISPLAY_NAME_LENGTH) || boundedText(data['owner.username'], MAX_DISPLAY_NAME_LENGTH),
     channelId: isXid(data.owner) ? data.owner : '',
     authorAvatar: httpsUrl(data['owner.avatar_80_url'])
   }
@@ -121,7 +121,7 @@ function parseVideo(video) {
     platform: PLATFORM,
     id: video.id,
     url: `${WEB_URL}/video/${video.id}`,
-    title: text(video.title) || author,
+    title: boundedText(video.title, MAX_TITLE_LENGTH) || author,
     author,
     channelId,
     thumbnail: httpsUrl(video.thumbnail_360_url),
@@ -154,7 +154,7 @@ function parsePlaylist(data) {
     platform: PLATFORM,
     id: data.id,
     url: `${WEB_URL}/playlist/${data.id}`,
-    title: text(data.name),
+    title: boundedText(data.name, MAX_TITLE_LENGTH),
     author,
     channelId,
     thumbnail: httpsUrl(data.thumbnail_360_url)

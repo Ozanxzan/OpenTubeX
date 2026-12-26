@@ -1,6 +1,6 @@
 // @ts-check
 import { loadChannelWithPage } from './channelWithPage.js'
-import { boundedText, count, dateTimestamp, emptyPage, httpsUrl, MAX_CHANNEL_DESCRIPTION_LENGTH, MAX_DISPLAY_NAME_LENGTH, siteUrl, text } from './normalize.js'
+import { boundedText, count, dateTimestamp, emptyPage, httpsUrl, MAX_CHANNEL_DESCRIPTION_LENGTH, MAX_DISPLAY_NAME_LENGTH, MAX_TITLE_LENGTH, siteUrl } from './normalize.js'
 import { platformRequest } from './request.js'
 import { getPlatformMetadata, PLATFORM_METADATA } from './routes.js'
 import { searchDurationMinutes, searchTimeStart } from './searchFilters.js'
@@ -262,7 +262,7 @@ function parseVideo(video, host) {
     platform: PLATFORM,
     id: uuid || shortUUID,
     url: pageUrl(video.url, new RegExp(`^/(?:w|videos/(?:watch|embed))/(?:${[uuid, shortUUID].filter(Boolean).map(idPattern).join('|')})/?$`)) || `https://${host}/w/${shortUUID || uuid}`,
-    title: text(video.name) || author,
+    title: boundedText(video.name, MAX_TITLE_LENGTH) || author,
     author,
     channelId: apiChannelId(video.channel) ?? '',
     thumbnail: thumbnail(video, host),
@@ -296,7 +296,7 @@ function parsePlaylist(data, host) {
     platform: PLATFORM,
     id: `${uuid || shortUUID}@${host}`,
     url: pageUrl(data.url, new RegExp(`^/(?:w/p|video-playlists|videos/watch/playlist)/(?:${[uuid, shortUUID].filter(Boolean).map(idPattern).join('|')})/?$`)) || `https://${host}/w/p/${shortUUID || uuid}`,
-    title: text(data.displayName),
+    title: boundedText(data.displayName, MAX_TITLE_LENGTH),
     author: boundedText(data.videoChannel?.displayName, MAX_DISPLAY_NAME_LENGTH) || boundedText(data.ownerAccount?.displayName, MAX_DISPLAY_NAME_LENGTH),
     channelId: apiChannelId(data.videoChannel) ?? '',
     thumbnail: thumbnail(data, host)

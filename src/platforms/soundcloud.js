@@ -1,6 +1,6 @@
 // @ts-check
 import { loadChannelWithPage } from './channelWithPage.js'
-import { boundedText, count, dateTimestamp, emptyPage, httpsUrl, MAX_CHANNEL_DESCRIPTION_LENGTH, siteUrl, text } from './normalize.js'
+import { boundedText, count, dateTimestamp, emptyPage, httpsUrl, MAX_CHANNEL_DESCRIPTION_LENGTH, MAX_DISPLAY_NAME_LENGTH, MAX_TITLE_LENGTH, siteUrl } from './normalize.js'
 import { MAX_PLATFORM_RESPONSE_BYTES, platformFetch, readLimitedText } from './request.js'
 import { getPlatformMetadata } from './routes.js'
 
@@ -133,7 +133,7 @@ function parseUser(value) {
   return {
     platform: PLATFORM,
     id,
-    name: text(user.username) || text(user.permalink) || id,
+    name: boundedText(user.username, MAX_DISPLAY_NAME_LENGTH) || boundedText(user.permalink, MAX_DISPLAY_NAME_LENGTH) || id,
     url,
     ...(avatar ? { avatar } : {}),
     ...(banner ? { banner } : {}),
@@ -152,7 +152,7 @@ function parseTrack(value) {
   const url = soundCloudUrl(track.permalink_url)
   if (track.kind !== 'track' || !id || !url || isPrivate(track)) return null
   const user = object(track.user)
-  const author = text(user.username)
+  const author = boundedText(user.username, MAX_DISPLAY_NAME_LENGTH)
   const avatar = image(user.avatar_url)
   const duration = count(track.duration)
   const viewCount = count(track.playback_count)
@@ -160,7 +160,7 @@ function parseTrack(value) {
     platform: PLATFORM,
     id,
     url,
-    title: text(track.title) || author,
+    title: boundedText(track.title, MAX_TITLE_LENGTH) || author,
     author,
     channelId: idString(user.id) || idString(track.user_id),
     ...(avatar ? { authorAvatar: avatar } : {}),
@@ -191,8 +191,8 @@ function parsePlaylist(value) {
     platform: PLATFORM,
     id,
     url,
-    title: text(playlist.title) || text(playlist.permalink) || id,
-    author: text(user.username),
+    title: boundedText(playlist.title, MAX_TITLE_LENGTH) || boundedText(playlist.permalink, MAX_TITLE_LENGTH) || id,
+    author: boundedText(user.username, MAX_DISPLAY_NAME_LENGTH),
     channelId: idString(user.id) || idString(playlist.user_id),
     ...(avatar ? { authorAvatar: avatar } : {}),
     thumbnail: image(playlist.artwork_url) || trackArtwork || avatar,

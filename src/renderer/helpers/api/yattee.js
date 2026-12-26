@@ -3,6 +3,7 @@ import { mapConcurrently } from '../concurrent-map.js'
 import { calculatePublishedDate, escapeHTML } from '../feed-metadata.js'
 import { linkifyDescription } from '../descriptionLinks.js'
 import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText } from '../../../platforms/request.js'
+import { isUsableStoryboardSpec } from '../../../main/ytDlpStoryboard.js'
 
 export { createYatteeAuthorization } from './yatteeAuthorization.js'
 
@@ -15,9 +16,6 @@ export const YATTEE_CHANNEL_TABS = ['videos', 'shorts', 'live', 'playlists', 'ab
 // The server builds absolute URLs for these routes from the request's Host
 // header, which is wrong when a reverse proxy doesn't forward it.
 const SERVER_ROUTE_REGEX = /\/(?:proxy\/(?:relay|fast\/)|api\/v1\/(?:captions|thumbnails)\/|api\/v1\/channels\/[^/]+\/avatar\/)/
-
-// Characters of the VTT that buildVTTFileLocally generates synchronously
-const MAX_STORYBOARD_VTT_LENGTH = 16_000_000
 
 export class YatteeUnsupportedError extends Error {
   constructor(feature) {
@@ -190,18 +188,27 @@ export function normalizeYatteeVideo(video, serverUrl, proxyVideos) {
  * @returns the largest storyboard that is at most 90 pixels high, in the shape of YouTube.js' storyboards
  */
 export function getYatteeStoryboard(storyboards) {
-  // The server's counts decide how many cues buildVTTFileLocally generates synchronously
-  const hasUsableSize = ({ templateUrl, width, height, count, storyboardWidth, storyboardHeight }) => {
-    if (![width, height, count, storyboardWidth, storyboardHeight].every(value => Number.isSafeInteger(value) && value > 0)) {
-      return false
-    }
-    const thumbnailsPerSheet = storyboardWidth * storyboardHeight
-    // Every cue has a timing line and repeats the sheet URL
-    return Math.ceil(count / thumbnailsPerSheet) * thumbnailsPerSheet * (templateUrl.length + 64) <= MAX_STORYBOARD_VTT_LENGTH
-  }
-
-  const storyboard = storyboards
-    .filter(storyboard => storyboard.templateUrl?.includes('$M') && storyboard.height <= 90 && hasUsableSize(storyboard))
+  // The server's counts and interval decide how many cues
+  // buildVTTFileLocally generates synchronously and where they land, so
+  // only a usable spec is offered, and the next sheet can still win
+  const storyboard = (Array.isArray(storyboards) ? storyboards : [])
+    .filter(sheet => sheet !== null && typeof sheet === 'object' && sheet.height <= 90 &&
+      typeof sheet.templateUrl === 'string' &&
+      // The coarsest level is a single default.jpg sheet with no $M
+      // placeholder; it can only serve that one sheet
+      (sheet.templateUrl.includes('$M.jpg') ||
+        (!sheet.templateUrl.split('?')[0].includes('$M') &&
+          sheet.count <= sheet.storyboardWidth * sheet.storyboardHeight)) &&
+      isUsableStoryboardSpec({
+        templateUrl: sheet.templateUrl,
+        width: sheet.width,
+        height: sheet.height,
+        rows: sheet.storyboardHeight,
+        columns: sheet.storyboardWidth,
+        count: sheet.count,
+        // A missing interval is derived from the video length later
+        intervalMs: sheet.interval ?? 0
+      }))
     .sort((a, b) => b.height - a.height)[0]
 
   if (!storyboard) return null
@@ -211,7 +218,7 @@ export function getYatteeStoryboard(storyboards) {
     thumbnail_width: storyboard.width,
     thumbnail_height: storyboard.height,
     thumbnail_count: storyboard.count,
-    interval: storyboard.interval,
+    interval: storyboard.interval ?? 0,
     columns: storyboard.storyboardWidth,
     rows: storyboard.storyboardHeight,
   }

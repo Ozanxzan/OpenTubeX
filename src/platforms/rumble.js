@@ -17,7 +17,7 @@
  */
 
 import { isBrowserCheckResponse, PlatformBrowserCheckError } from './browserCheck.js'
-import { boundedText, count, dateTimestamp, decodeEntities, emptyPage, httpsUrl, MAX_CHANNEL_DESCRIPTION_LENGTH, removeAll, siteUrl } from './normalize.js'
+import { boundedText, count, dateTimestamp, decodeEntities, emptyPage, httpsUrl, MAX_CHANNEL_DESCRIPTION_LENGTH, MAX_DISPLAY_NAME_LENGTH, MAX_TITLE_LENGTH, removeAll, siteUrl } from './normalize.js'
 import { platformFetch, readPlatformResponse } from './request.js'
 import { getPlatformMetadata } from './routes.js'
 
@@ -275,7 +275,7 @@ function parseChannelPage(html, id) {
   return {
     platform: PLATFORM,
     id: channelId,
-    name: (heading && text(heading[1])) || channelId.split('/')[1],
+    name: boundedText(heading && text(heading[1]), MAX_DISPLAY_NAME_LENGTH) || channelId.split('/')[1],
     url: `${ORIGIN}/${channelId}`,
     ...(avatar ? { avatar } : {}),
     ...(banner ? { banner } : {}),
@@ -305,8 +305,8 @@ function parseListedVideo(video, channel, now) {
     platform: PLATFORM,
     id: link.id,
     url: link.url,
-    title: nonEmpty(video.title) ?? link.id,
-    author: own ? channel.name || (nonEmpty(video.by?.name) ?? '') : nonEmpty(video.by?.name) ?? '',
+    title: boundedText(video.title, MAX_TITLE_LENGTH) || link.id,
+    author: boundedText(own ? channel.name || video.by?.name : video.by?.name, MAX_DISPLAY_NAME_LENGTH),
     channelId: own ? channel.id : /** @type {string} */ (byId),
     thumbnail: imageUrl(video.thumb),
     published: isUpcoming ? scheduled : dateTimestamp(video.upload_date),
@@ -396,8 +396,8 @@ function parseVideoResult(block) {
     platform: PLATFORM,
     id: link.id,
     url: link.url,
-    title: (heading && text(heading.content)) || nonEmpty(attribute(image, 'alt')) || link.id,
-    author: byLink ? text(byLink.content) : '',
+    title: boundedText(heading && text(heading.content), MAX_TITLE_LENGTH) || boundedText(attribute(image, 'alt'), MAX_TITLE_LENGTH) || link.id,
+    author: boundedText(byLink && text(byLink.content), MAX_DISPLAY_NAME_LENGTH),
     channelId: channelIdFromLink(attribute(byLink?.tag, 'href')) ?? '',
     thumbnail: imageUrl(attribute(image, 'src')),
     published: dateTimestamp(attribute(/<time\b[^>]*>/i.exec(block)?.[0], 'datetime')),
@@ -458,7 +458,7 @@ function parseChannelResults(html) {
       channel: {
         platform: PLATFORM,
         id,
-        name: (heading && text(heading[1])) || id.split('/')[1],
+        name: boundedText(heading && text(heading[1]), MAX_DISPLAY_NAME_LENGTH) || id.split('/')[1],
         url: `${ORIGIN}/${id}`,
         ...(description ? { description } : {}),
         ...(followerCount === undefined ? {} : { followerCount })

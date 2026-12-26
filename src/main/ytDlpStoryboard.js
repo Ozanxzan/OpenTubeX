@@ -10,6 +10,50 @@ export const MAX_STORYBOARD_CUES = 50000
 const MAX_THUMBNAIL_SIZE = 4096
 const MIN_STORYBOARD_FPS = 1 / 3600
 const MAX_STORYBOARD_FPS = 1000
+// Characters of generated storyboard data, where every cue or sheet
+// repeats the template URL
+const MAX_STORYBOARD_DATA_LENGTH = 16_000_000
+
+/**
+ * @param {unknown} intervalMs
+ * @returns {boolean} whether thumbnails this far apart can be shown
+ */
+export function isUsableStoryboardIntervalMs(intervalMs) {
+  return typeof intervalMs === 'number' && Number.isFinite(intervalMs) &&
+    intervalMs >= 1 && intervalMs <= 3_600_000
+}
+
+/**
+ * Whether a storyboard spec from YouTube, an Invidious-shaped server, or
+ * a SABR manifest is one to generate cues or segment references from.
+ * Real specs are far inside these bounds (tiles at most 320x180, grids
+ * at most 10x10, a thumbnail every few seconds), so anything outside is
+ * a corrupt or hostile response whose counts would otherwise decide how
+ * much the player builds synchronously. An interval of 0 means the
+ * caller derives it from the video length, and checks that interval
+ * with {@link isUsableStoryboardIntervalMs}.
+ * @param {{ templateUrl: unknown, width: unknown, height: unknown, rows: unknown, columns: unknown, count: unknown, intervalMs: unknown }} spec
+ * @param {number} [urlRepeats] how many times the template URL is copied
+ * into the generated data; every cue by default, or every sheet for SABR
+ * @returns {boolean}
+ */
+export function isUsableStoryboardSpec(spec, urlRepeats) {
+  const { templateUrl, width, height, rows, columns, count, intervalMs } = spec ?? {}
+  // A line break or `-->` in the URL would start a new cue in a WebVTT track
+  if (typeof templateUrl !== 'string' || templateUrl === '' || /\s/.test(templateUrl) || templateUrl.includes('-->')) {
+    return false
+  }
+  if (![width, height, rows, columns, count].every(value => Number.isInteger(value) && value > 0) ||
+    width > MAX_THUMBNAIL_SIZE || height > MAX_THUMBNAIL_SIZE) {
+    return false
+  }
+  const grid = rows * columns
+  // The last sheet is padded to a full grid of cues
+  const cues = Math.ceil(count / grid) * grid
+  if (grid > MAX_STORYBOARD_CUES || cues > MAX_STORYBOARD_CUES) return false
+  if (intervalMs !== 0 && !isUsableStoryboardIntervalMs(intervalMs)) return false
+  return (templateUrl.length + 64) * (urlRepeats ?? cues) <= MAX_STORYBOARD_DATA_LENGTH
+}
 
 /**
  * @param {unknown} value

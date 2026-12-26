@@ -173,6 +173,20 @@ test('storyboards use the largest sheet up to 90 pixels high', () => {
     rows: 5
   })
   assert.equal(getYatteeStoryboard([]), null)
+
+  // The coarsest level alone is still a storyboard: one default.jpg
+  // sheet with no $M placeholder and no interval
+  assert.deepEqual(getYatteeStoryboard([
+    { templateUrl: 'https://i.ytimg.com/sb/id/storyboard3_L0/default.jpg', width: 48, height: 27, count: 100, interval: 0, storyboardWidth: 10, storyboardHeight: 10 }
+  ]), {
+    template_url: 'https://i.ytimg.com/sb/id/storyboard3_L0/default.jpg',
+    thumbnail_width: 48,
+    thumbnail_height: 27,
+    thumbnail_count: 100,
+    interval: 0,
+    columns: 10,
+    rows: 10
+  })
 })
 
 test('storyboards skip sheets with degenerate or excessive dimensions', () => {
@@ -186,11 +200,35 @@ test('storyboards skip sheets with degenerate or excessive dimensions', () => {
     { count: Infinity },
     { count: 1e9 },
     { storyboardWidth: 1e6, storyboardHeight: 1e6, count: 1 },
+    { count: 150_000, storyboardWidth: 1, storyboardHeight: 1 },
+    { count: 1, storyboardWidth: 300, storyboardHeight: 300 },
+    { width: 4097 },
+    { interval: 1e12 },
+    { interval: 3_600_001 },
+    { interval: 0.5 },
+    { interval: -5 },
+    { interval: Number.NaN },
+    { interval: '4938' },
+    { templateUrl: 'https://i.ytimg.com/sb/id/M$M?y=1' },
+    // A template without a sheet placeholder cannot serve several sheets
+    { templateUrl: 'https://i.ytimg.com/sb/id/default.jpg' },
+    { templateUrl: 'https://i.ytimg.com/sb/id/M$M.jpg\nevil' },
     // Every cue repeats the sheet URL
     { templateUrl: `https://i.ytimg.com/sb/${'a'.repeat(20_000)}/M$M.jpg`, count: 50_000 },
   ]) {
     assert.equal(getYatteeStoryboard([{ ...sheet, ...invalid }]), null, JSON.stringify(invalid))
   }
+})
+
+test('storyboards skip an unusable sheet for the next one and derive a missing interval', () => {
+  const sheet = { templateUrl: 'https://i.ytimg.com/sb/id/M$M.jpg', width: 160, height: 90, count: 200, interval: 4938, storyboardWidth: 5, storyboardHeight: 5 }
+  const smaller = { ...sheet, width: 80, height: 45, interval: undefined }
+
+  const storyboard = getYatteeStoryboard([{ ...sheet, interval: 1e12 }, smaller])
+  assert.equal(storyboard.thumbnail_height, 45)
+  assert.equal(storyboard.interval, 0)
+  assert.equal(getYatteeStoryboard(null), null)
+  assert.equal(getYatteeStoryboard([null, 'sheet']), null)
 })
 
 test('channel search results move the handle and subscriber count into place', () => {

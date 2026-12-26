@@ -843,3 +843,14 @@ fps 1/3600..1000, count/images Twitch maks 50000, fragment maks 50000.
 Peninjau: tanpa regresi terbukti, spec storyboard nyata jauh di dalam
 batas. Lint, typecheck, test wilayah 177 lulus. Sisa storyboard
 buildVTTFileLocally dan SABR tanpa cap sama, judul playlist PeerTube.
+
+### 2026-12-26 ronde 50, commit ronde ini
+
+Pekerja 1: validator storyboard bersama untuk VTT lokal, Yattee, SABR;
+cue/grid maks 50000, interval 1ms-1jam, template aman.
+Pekerja 2: judul platform cap 500, nama channel/author/kategori cap
+200 di 9 platform, kunci/ID tidak dipotong.
+Peninjau: board L0 satu sheet default.jpg tanpa $M kembali jalan di
+VTT/Yattee/SABR, multi-sheet tanpa $M tetap ditolak.
+Lint, typecheck, test wilayah 153 lulus. Sisa fallback board Watch,
+HTML watch subscriptions tanpa cap.

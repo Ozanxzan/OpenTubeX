@@ -5,6 +5,7 @@ import { decodeSabrLiveHead, onSabrLiveHead, onSabrLiveSegment } from './sabrPro
 import { getSabrFormatId } from './formatIds'
 import { SABR_LIVE_CAPTION_MIME_TYPE } from './SabrLiveCaptionParser'
 import { toStyledYouTubeCaptionUrl } from './youtubeTimedText'
+import { isUsableStoryboardIntervalMs, isUsableStoryboardSpec, MAX_STORYBOARD_CUES } from '../../../main/ytDlpStoryboard'
 
 /**
  * @typedef {{
@@ -667,12 +668,47 @@ function createLiveTextStream(format, id, scheme, liveWindow, fakeVideoFormatId)
 }
 
 /**
+ * The spec comes from YouTube, and its sheet count decides how many
+ * segment references are built, so only a usable spec becomes an image
+ * stream. The sheets together cannot hold more thumbnails than the cue
+ * cap, and the thumbnail count cannot exceed what the sheets hold.
+ * @param {SabrManifest['storyboards'][0]} storyboard
+ */
+function isUsableSabrStoryboard(storyboard) {
+  if (storyboard === null || typeof storyboard !== 'object' ||
+    typeof storyboard.mimeType !== 'string' || storyboard.mimeType === '' ||
+    !Number.isInteger(storyboard.storyboardCount) || storyboard.storyboardCount <= 0 ||
+    storyboard.storyboardCount > MAX_STORYBOARD_CUES ||
+    !Number.isInteger(storyboard.columns) || !Number.isInteger(storyboard.rows)) {
+    return false
+  }
+  const grid = storyboard.columns * storyboard.rows
+  if (grid > MAX_STORYBOARD_CUES || storyboard.storyboardCount * grid > MAX_STORYBOARD_CUES ||
+    storyboard.thumbnailCount > storyboard.storyboardCount * grid) {
+    return false
+  }
+  // The coarsest YouTube level is a single default.jpg sheet with no $M
+  // placeholder; a template without one can only serve that one sheet
+  return typeof storyboard.templateUrl === 'string' &&
+    (storyboard.templateUrl.includes('$M') || storyboard.storyboardCount === 1) &&
+    isUsableStoryboardSpec({
+      templateUrl: storyboard.templateUrl,
+      width: storyboard.thumbnailWidth,
+      height: storyboard.thumbnailHeight,
+      rows: storyboard.rows,
+      columns: storyboard.columns,
+      count: storyboard.thumbnailCount,
+      intervalMs: typeof storyboard.interval === 'number' ? storyboard.interval * 1000 : NaN
+    }, storyboard.storyboardCount)
+}
+
+/**
  * @param {SabrManifest['storyboards']} storyboards
  * @param {shaka.media.PresentationTimeline} presentationTimeline
  * @param {number} currentId
  */
 function createImageStreams(storyboards, presentationTimeline, currentId) {
-  return storyboards.map((storyboard) => {
+  return storyboards.filter(isUsableSabrStoryboard).map((storyboard) => {
     const tilesLayout = `${storyboard.columns}x${storyboard.rows}`
 
     /** @type {shaka.extern.Stream} */
@@ -687,15 +723,26 @@ function createImageStreams(storyboards, presentationTimeline, currentId) {
       segmentIndex: null,
       createSegmentIndex: () => {
         const duration = presentationTimeline.getDuration()
+        const hasDuration = typeof duration === 'number' && Number.isFinite(duration) && duration > 0
 
-        const interval = storyboard.interval > 0 ? storyboard.interval : duration / storyboard.thumbnailCount
+        let interval = storyboard.interval
+        if (!(interval > 0)) {
+          // No interval in the spec: spread the thumbnails over the video
+          interval = hasDuration ? duration / storyboard.thumbnailCount : NaN
+          if (!isUsableStoryboardIntervalMs(interval * 1000)) {
+            stream.segmentIndex = new shaka.media.SegmentIndex([])
+            return Promise.resolve()
+          }
+        }
         const segmentDuration = interval * storyboard.columns * storyboard.rows
 
         const references = []
 
         for (let i = 0; i < storyboard.storyboardCount; i++) {
           const startTime = i * segmentDuration
-          const endTime = Math.min(startTime + segmentDuration, duration)
+          // Sheets past the end would end before they start
+          if (hasDuration && startTime >= duration) break
+          const endTime = hasDuration ? Math.min(startTime + segmentDuration, duration) : startTime + segmentDuration
 
           const urls = [storyboard.templateUrl.replace('$M', i)]
 

@@ -1,5 +1,5 @@
 // @ts-check
-import { boundedText, count, dateTimestamp, emptyPage, httpsUrl, MAX_CHANNEL_DESCRIPTION_LENGTH, siteUrl, text } from './normalize.js'
+import { boundedText, count, dateTimestamp, emptyPage, httpsUrl, MAX_CHANNEL_DESCRIPTION_LENGTH, MAX_DISPLAY_NAME_LENGTH, MAX_TITLE_LENGTH, siteUrl, text } from './normalize.js'
 import { platformFetch, readPlatformResponse } from './request.js'
 import { getPlatformMetadata } from './routes.js'
 
@@ -86,7 +86,7 @@ function parseConference(data) {
   const channel = {
     platform: PLATFORM,
     id: data.acronym,
-    name: text(data.title) || data.acronym,
+    name: boundedText(data.title, MAX_DISPLAY_NAME_LENGTH) || data.acronym,
     url: conferencePage(data.acronym)
   }
   const avatar = httpsUrl(data.logo_url)
@@ -105,13 +105,13 @@ function parseEvent(event, conference) {
   if (!event || typeof event !== 'object' || typeof event.guid !== 'string' || !event.guid) return null
   const url = talkUrl(event.frontend_link)
   if (!url) return null
-  const author = conference?.name || text(event.conference_title)
+  const author = boundedText(conference?.name, MAX_DISPLAY_NAME_LENGTH) || boundedText(event.conference_title, MAX_DISPLAY_NAME_LENGTH)
   /** @type {PlatformItem} */
   const item = {
     platform: PLATFORM,
     id: event.guid,
     url,
-    title: text(event.title) || author,
+    title: boundedText(event.title, MAX_TITLE_LENGTH) || author,
     author,
     channelId: conference?.id ?? conferenceAcronym(event.conference_url),
     thumbnail: httpsUrl(event.thumb_url) || httpsUrl(event.poster_url),
