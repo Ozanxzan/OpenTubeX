@@ -214,3 +214,9 @@
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
   gap: 2px 8px;
 }
+
+.playlistLoadMore {
+  display: flex;
+  justify-content: center;
+  padding-block: 12px;
+}

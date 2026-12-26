@@ -3,6 +3,20 @@
 // there must degrade to the in-memory state, never break the page.
 
 /**
+ * The storage itself, for code that takes one as a parameter and handles
+ * its errors itself. Reading `localStorage` can throw when site data is
+ * blocked, and `typeof localStorage` does not guard that.
+ * @returns {Storage | null} null when storage is unavailable
+ */
+export function getLocalStorage() {
+  try {
+    return localStorage ?? null
+  } catch {
+    return null
+  }
+}
+
+/**
  * @param {string} key
  * @returns {string | null} null when missing or storage is unavailable
  */

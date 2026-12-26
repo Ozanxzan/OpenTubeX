@@ -1,3 +1,5 @@
+import { getLocalStorageItem, removeLocalStorageItem } from './safeLocalStorage.js'
+
 // Community lists of AI slop channels: https://github.com/Override92/AiSList
 // They are licensed CC BY-NC 4.0, so they are downloaded at runtime instead of being bundled.
 export const AI_SLOP_LIST_URLS = {
@@ -49,9 +51,10 @@ export function isOnAiSlopList(entries, { authorId, collaborators }) {
  */
 export function loadCachedAiSlopList() {
   try {
-    localStorage.removeItem(LEGACY_CACHE_KEY)
+    // A refused legacy cleanup must not hide a readable cache
+    removeLocalStorageItem(LEGACY_CACHE_KEY)
 
-    const cached = localStorage.getItem(CACHE_KEY)
+    const cached = getLocalStorageItem(CACHE_KEY)
 
     if (cached === null) {
       return null

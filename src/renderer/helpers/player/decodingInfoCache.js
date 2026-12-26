@@ -1,5 +1,7 @@
 // @ts-check
 
+import { getLocalStorageItem, setLocalStorageItem } from '../safeLocalStorage.js'
+
 /*
  * Shaka asks MediaCapabilities about every pairing of a manifest's video and
  * audio streams, one after another, before it requests any media. YouTube's
@@ -50,7 +52,7 @@ function schedulePersist() {
     persistTimer = null
     try {
       const ua = getDecodingEnvironment()
-      if (!ua || typeof globalThis.localStorage === 'undefined') return
+      if (!ua) return
       /** @type {Array<[string, [boolean, boolean, boolean], number]>} */
       const entries = []
       const start = Math.max(0, resolvedTrackInfos.size - MAX_PERSISTED_TRACKS)
@@ -63,7 +65,7 @@ function schedulePersist() {
           answeredAt.get(key) ?? Date.now(),
         ])
       }
-      globalThis.localStorage.setItem(STORAGE_KEY, JSON.stringify({ ua, entries }))
+      setLocalStorageItem(STORAGE_KEY, JSON.stringify({ ua, entries }))
     } catch {
       // Storage quota or private context; keep working purely in memory.
     }
@@ -73,8 +75,8 @@ function schedulePersist() {
 function hydratePersistedCache() {
   try {
     const ua = getDecodingEnvironment()
-    if (!ua || typeof globalThis.localStorage === 'undefined') return
-    const raw = globalThis.localStorage.getItem(STORAGE_KEY)
+    if (!ua) return
+    const raw = getLocalStorageItem(STORAGE_KEY)
     if (!raw) return
     const parsed = JSON.parse(raw)
     if (parsed?.ua !== ua || !Array.isArray(parsed.entries)) return

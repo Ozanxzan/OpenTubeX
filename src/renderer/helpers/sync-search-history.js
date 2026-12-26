@@ -1,6 +1,7 @@
 // @ts-check
 import { getSearchHistoryEntryKeyFromEntry, normalizeSearchHistoryEntry } from '../../search-history.js'
 import { withLock } from './locks.js'
+import { getLocalStorage } from './safeLocalStorage.js'
 
 /**
  * A synced search. Devices give the same search their own `_id`, so the
@@ -410,7 +411,7 @@ export function createSearchHistorySyncMarks(storage) {
   }
 }
 
-export const searchHistorySyncMarks = createSearchHistorySyncMarks(typeof localStorage === 'undefined' ? null : localStorage)
+export const searchHistorySyncMarks = createSearchHistorySyncMarks(getLocalStorage())
 
 /**
  * Merges this device's search history with the synced one. The searches the

@@ -1,6 +1,7 @@
 import { watch } from 'vue'
 
 import { getPlatformChannelKey } from '../../platforms/routes'
+import { getLocalStorageItem } from './safeLocalStorage.js'
 import { formatInactivityPeriod, getPlatformLastUploads, getRssFeedLastItems, isInactive, loadYouTubeLastUploads } from './lastUploads'
 import { recordNotification, supportsNotificationHistory } from './notificationHistory'
 import { getFollowedChannels, platformFeedCacheLoaded } from './platformFeed'
@@ -21,7 +22,7 @@ const CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000
 /** @returns {Record<string, number>} */
 function loadNotified() {
   try {
-    const value = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}')
+    const value = JSON.parse(getLocalStorageItem(STORAGE_KEY) ?? '{}')
     return value !== null && typeof value === 'object' && !Array.isArray(value) ? value : {}
   } catch {
     return {}

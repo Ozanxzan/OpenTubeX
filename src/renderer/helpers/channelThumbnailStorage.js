@@ -1,3 +1,5 @@
+import { getLocalStorageItem, removeLocalStorageItem, setLocalStorageItem } from './safeLocalStorage.js'
+
 const CHANNEL_THUMBNAIL_CACHE_KEY = 'channelThumbnailCache'
 const VIDEO_AVATAR_CACHE_KEY = 'videoAvatarCache'
 
@@ -6,7 +8,7 @@ export const THUMBNAIL_CACHE_LIMIT = 200
 
 function parseLegacyThumbnailCache(key) {
   try {
-    const parsed = JSON.parse(localStorage.getItem(key) ?? '{}')
+    const parsed = JSON.parse(getLocalStorageItem(key) ?? '{}')
     return parsed !== null && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {}
   } catch {
     return {}
@@ -39,17 +41,14 @@ export function removeLegacyTabAvatar(route) {
 }
 
 function removeLegacyThumbnail(key, id) {
-  try {
-    const cache = parseLegacyThumbnailCache(key)
-    if (!Object.hasOwn(cache, id)) return
+  // Migration is best-effort; a later page load can populate the file cache.
+  const cache = parseLegacyThumbnailCache(key)
+  if (!Object.hasOwn(cache, id)) return
 
-    delete cache[id]
-    if (Object.keys(cache).length === 0) {
-      localStorage.removeItem(key)
-    } else {
-      localStorage.setItem(key, JSON.stringify(cache))
-    }
-  } catch {
-    // Migration is best-effort; a later page load can populate the file cache.
+  delete cache[id]
+  if (Object.keys(cache).length === 0) {
+    removeLocalStorageItem(key)
+  } else {
+    setLocalStorageItem(key, JSON.stringify(cache))
   }
 }

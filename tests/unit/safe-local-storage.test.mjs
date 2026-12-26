@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 
 import {
+  getLocalStorage,
   getLocalStorageItem,
   removeLocalStorageItem,
   setLocalStorageItem
@@ -12,6 +13,9 @@ import { getRememberedPlayerVolume } from '../../src/renderer/helpers/player/vol
 import { readAnnouncedRssFeedItems } from '../../src/renderer/helpers/rssFeedNewItems.js'
 import { loadLastSearchPlatform, saveLastSearchPlatform } from '../../src/renderer/helpers/searchPlatforms.js'
 import { getFrequentTwitchEmotes, recordTwitchEmoteUses } from '../../src/renderer/views/ExternalMedia/twitchFrequentEmotes.js'
+import { loadCachedAiSlopList } from '../../src/renderer/helpers/aiSlopList.js'
+import { loadLegacyChannelThumbnailCache } from '../../src/renderer/helpers/channelThumbnailStorage.js'
+import { storedTimestamp } from '../../src/renderer/helpers/feedRefreshState.js'
 
 test('blocked site storage degrades to in-memory state instead of throwing', () => {
   const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
@@ -144,6 +148,90 @@ test('second-half direct localStorage files degrade silently through the safe ac
     assert.deepEqual(readAnnouncedRssFeedItems(), [])
     recordTwitchEmoteUses(['Kappa'])
     assert.deepEqual(getFrequentTwitchEmotes(), ['Kappa'])
+  } finally {
+    if (descriptor) Object.defineProperty(globalThis, 'localStorage', descriptor)
+    else delete globalThis.localStorage
+  }
+})
+
+test('parameter storage is null instead of throwing when site storage is blocked', () => {
+  // sync-deletions and sync-search-history take a storage parameter and
+  // handle its errors themselves (logged, unsaved changes retried, a
+  // refused markSynced write rejecting). Only acquiring it moved to the
+  // helper: `typeof localStorage` still throws on a blocked getter, which
+  // used to fail the whole module import. Their in-memory null-storage
+  // behaviour is the existing no-storage path.
+  for (const path of [
+    'src/renderer/helpers/sync-deletions.js',
+    'src/renderer/helpers/sync-search-history.js'
+  ]) {
+    const source = readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8')
+    assert.doesNotMatch(source, /\blocalStorage\b/, path)
+    assert.match(source, /getLocalStorage\(\)/, path)
+  }
+
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
+  try {
+    Object.defineProperty(globalThis, 'localStorage', {
+      configurable: true,
+      get() { throw new Error('blocked') }
+    })
+    assert.equal(getLocalStorage(), null)
+
+    const storage = { getItem: () => null, setItem() {}, removeItem() {} }
+    Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: storage })
+    assert.equal(getLocalStorage(), storage)
+
+    delete globalThis.localStorage
+    assert.equal(getLocalStorage(), null)
+  } finally {
+    if (descriptor) Object.defineProperty(globalThis, 'localStorage', descriptor)
+    else delete globalThis.localStorage
+  }
+})
+
+test('remaining silent localStorage files degrade through the safe accessors', () => {
+  // Fully migrated: every access already failed silently.
+  for (const path of [
+    'src/renderer/helpers/channelThumbnailStorage.js',
+    'src/renderer/helpers/player/decodingInfoCache.js'
+  ]) {
+    const source = readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8')
+    assert.doesNotMatch(source, /\blocalStorage\s*\./, path)
+  }
+  // Reads migrated, writes stay direct because their error is logged:
+  // aiSlopList save/remove, feedRefreshState set, and
+  // inactiveChannelNotifications save. oneTimeNotice stays direct: its
+  // dismiss takes a storage parameter, both errors are logged, and a
+  // blocked read withholds the notice instead of showing it every startup
+  // when dismissing cannot persist. externalMediaHistory stays direct: it
+  // enumerates keys (length/key, which the helper does not offer) and its
+  // read/remove errors are logged with partial results kept.
+
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
+  try {
+    Object.defineProperty(globalThis, 'localStorage', {
+      configurable: true,
+      get() { throw new Error('blocked') }
+    })
+    assert.equal(loadCachedAiSlopList(), null)
+    assert.deepEqual(loadLegacyChannelThumbnailCache(), {})
+    assert.equal(storedTimestamp('blocked-storage-feed', 'the feed time').ref.value, null)
+
+    // A refused legacy cleanup no longer hides a readable AiSList cache
+    Object.defineProperty(globalThis, 'localStorage', {
+      configurable: true,
+      value: {
+        getItem: () => JSON.stringify({ fetchedAt: 1, blocked: 'UCaaaaaaaaaaaaaaaaaaaaaa', warned: '' }),
+        setItem() {},
+        removeItem() { throw new Error('blocked') }
+      }
+    })
+    assert.deepEqual(loadCachedAiSlopList(), {
+      fetchedAt: 1,
+      blocked: ['UCaaaaaaaaaaaaaaaaaaaaaa'],
+      warned: []
+    })
   } finally {
     if (descriptor) Object.defineProperty(globalThis, 'localStorage', descriptor)
     else delete globalThis.localStorage

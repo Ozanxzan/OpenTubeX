@@ -125,7 +125,7 @@
     >
       <FtFlexBox>
         <div
-          v-for="playlist in activePlaylists"
+          v-for="playlist in displayedPlaylists"
           :key="playlist._id"
           class="playlist-selector-container"
           :class="{
@@ -144,6 +144,20 @@
           />
         </div>
       </FtFlexBox>
+      <!-- Hundreds of playlists would mount hundreds of selectors and
+           thumbnails at once, so only a page mounts at a time. -->
+      <FtAutoLoadNextPageWrapper
+        v-if="hasMorePlaylists"
+        :key="playlistPage"
+        class="playlistLoadMore"
+        @load-next-page="playlistPage++"
+      >
+        <FtButton
+          :label="t('User Playlists.Load More Playlists')"
+          :icon="['fas', 'arrow-down']"
+          @click="loadMorePlaylists"
+        />
+      </FtAutoLoadNextPageWrapper>
     </div>
     <template #footer>
       <div class="actions-container">
@@ -177,6 +191,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, toRaw, useId, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import FtAutoLoadNextPageWrapper from '../FtAutoLoadNextPageWrapper.vue'
 import FtButtonGroup from '../FtButtonGroup/FtButtonGroup.vue'
 import FtFlexBox from '../ft-flex-box/ft-flex-box.vue'
 import FtPrompt from '../FtPrompt/FtPrompt.vue'
@@ -188,6 +203,7 @@ import FtSelect from '../FtSelect/FtSelect.vue'
 import FtToggleSwitch from '../FtToggleSwitch/FtToggleSwitch.vue'
 
 import store from '../../store/index'
+import { useListPagination } from '../../composables/useListPagination'
 import { useLocalSearch } from '../../composables/useLocalSearch'
 import { filterPlaylistsBySearchAsync, readPlaylistSearchFields } from '../../helpers/localSearch'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
@@ -415,6 +431,21 @@ const anyPlaylistContainsVideosToBeAdded = computed(() => {
 
 const searchBar = useTemplateRef('searchBar')
 const playlistsContainer = useTemplateRef('playlistsContainer')
+
+const {
+  page: playlistPage,
+  displayedItems: displayedPlaylists,
+  hasMore: hasMorePlaylists,
+  loadMore: loadMorePlaylists,
+} = useListPagination(activePlaylists, {
+  pageSize: 100,
+  append: true,
+  resetOn: () => [processedQuery.value, sortBy.value, doSearchPlaylistsWithMatchingVideos.value],
+  // The Load more button remounts per page, so manual loading would
+  // otherwise drop the focus on the body.
+  focusItem: index => playlistsContainer.value
+    ?.querySelectorAll('.playlist-selector-container .ft-playlist-selector')[index]?.focus(),
+})
 
 /**
  * User might want to search first if they have many playlists. A TV remote

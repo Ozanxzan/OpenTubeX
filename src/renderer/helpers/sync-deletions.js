@@ -2,6 +2,7 @@
 
 import { toRaw } from 'vue'
 
+import { getLocalStorage } from './safeLocalStorage.js'
 import { syncCollectionOfDeletionList } from './sync-collections.js'
 
 /**
@@ -190,7 +191,7 @@ function snapshotOf(decisions) {
   ]))
 }
 
-export const syncDeletions = createSyncDeletionDecisions(typeof localStorage === 'undefined' ? null : localStorage)
+export const syncDeletions = createSyncDeletionDecisions(getLocalStorage())
 
 /**
  * User actions that can delete synced items, by the lists they can shrink.
@@ -568,9 +569,7 @@ export function createUnsentSyncDeletionMarks(storage = null) {
   }
 }
 
-export const unsentSyncDeletionMarks = createUnsentSyncDeletionMarks(
-  typeof localStorage === 'undefined' ? null : localStorage
-)
+export const unsentSyncDeletionMarks = createUnsentSyncDeletionMarks(getLocalStorage())
 
 /**
  * Translates the IDs of playlists and profiles in deletion marks between this

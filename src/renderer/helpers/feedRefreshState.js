@@ -1,6 +1,8 @@
 // @ts-check
 import { computed, shallowRef, watch } from 'vue'
 
+import { getLocalStorageItem } from './safeLocalStorage.js'
+
 /**
  * The refresh state that the RSS and platform feeds share between windows.
  */
@@ -14,12 +16,8 @@ import { computed, shallowRef, watch } from 'vue'
 export function storedTimestamp(key, description) {
   /** @returns {number | null} */
   function load() {
-    try {
-      const timestamp = Number(localStorage.getItem(key))
-      return timestamp > 0 ? timestamp : null
-    } catch {
-      return null
-    }
+    const timestamp = Number(getLocalStorageItem(key))
+    return timestamp > 0 ? timestamp : null
   }
 
   const ref = shallowRef(load())
