@@ -112,6 +112,8 @@
 /* Touch-sized chips on phones and touch screens, like FtFilterChips. */
 @media (any-pointer: coarse), (width <= 680px) {
   .settingChip {
+    /* Without this the padding and border add to the target: 60px tall. */
+    box-sizing: border-box;
     min-block-size: var(--phone-touch-target, 48px);
   }
 }

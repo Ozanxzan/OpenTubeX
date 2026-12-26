@@ -35,3 +35,22 @@ test('the regional caption is preferred whatever casing the backend uses', async
     assert.equal(sortCaptions([...captions])[0], regional)
   }
 })
+
+test('a region implies its script, and old language codes count as the locale', async () => {
+  const { sortCaptions } = await loadModule('src/renderer/helpers/player/utils.js', {
+    i18n: { global: { locale: { value: 'en-US' } } },
+  })
+  // zh-TW reads Traditional, though neither caption names the region
+  const traditional = { label: 'Chinese (Traditional)', language: 'zh-Hant' }
+  const simplified = { label: 'Chinese (Simplified)', language: 'zh-Hans' }
+  for (const captions of [[traditional, simplified], [simplified, traditional]]) {
+    assert.equal(sortCaptions([...captions], 'zh-TW')[0], traditional)
+  }
+  // YouTube still calls Hebrew iw; it belongs at the top for he-IL,
+  // and an underscore in a backend code does not hide the language
+  const hebrew = { label: 'Hebrew', language: 'iw' }
+  const english = { label: 'English', language: 'en' }
+  assert.equal(sortCaptions([english, hebrew], 'he-IL')[0], hebrew)
+  const brazilian = { label: 'Portuguese (Brazil)', language: 'pt_BR' }
+  assert.equal(sortCaptions([english, brazilian], 'pt-BR')[0], brazilian)
+})

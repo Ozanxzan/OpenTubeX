@@ -143,22 +143,6 @@
   opacity: 1;
 }
 
-/* Without hovering, the button always shows, beside the message, at a
-   touch size instead of the hover size. */
-@media (hover: none) {
-  .comment:has(> .chatReplyButton) {
-    padding-inline-end: 48px;
-  }
-
-  .chatReplyButton {
-    inline-size: 44px;
-    block-size: 44px;
-    box-shadow: none;
-    background: none;
-    opacity: 0.7;
-  }
-}
-
 /* The translation shows under the message, like a quote of it. */
 .chatTranslation {
   margin-block: 0 4px;
@@ -318,4 +302,32 @@
 
 .chatNoticeText {
   min-inline-size: 0;
+}
+
+/* Without hovering, the reply button always shows, beside the message,
+   at a touch size instead of the hover size. The message reserves the
+   button's space: a one-line message is shorter than 44px, so without
+   the minimum height the button would hang over the next message and
+   take its taps, and without the end padding it would cover the text.
+   The translate button (TwitchChat.css) needs the same room, beside
+   the reply button when both show. This stays at the end of the file
+   so the accented message padding above cannot undo the reservation. */
+@media (hover: none) {
+  .comment:has(> .chatReplyButton),
+  .comment:has(> .chatTranslateButton) {
+    min-block-size: 44px;
+    padding-inline-end: 48px;
+  }
+
+  .comment:has(> .chatReplyButton):has(> .chatTranslateButton) {
+    padding-inline-end: 92px;
+  }
+
+  .chatReplyButton {
+    inline-size: 44px;
+    block-size: 44px;
+    box-shadow: none;
+    background: none;
+    opacity: 0.7;
+  }
 }

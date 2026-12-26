@@ -301,8 +301,14 @@ onBeforeUnmount(() => {
   background-color: color-mix(in srgb, var(--primary-text-color) 12%, transparent);
 }
 
-/* The 24px button keeps its size; its touch target grows around it. */
+/* The 24px button keeps its size; its touch target grows around it.
+   The wider gaps keep neighbouring targets from overlapping, so a tap
+   on one tag's button cannot remove the tag below or beside it. */
 @media (any-pointer: coarse), (width <= 680px) {
+  .selectedTags {
+    gap: calc(var(--phone-touch-target, 48px) - 28px) 10px;
+  }
+
   .removeTagButton {
     position: relative;
   }
@@ -310,7 +316,7 @@ onBeforeUnmount(() => {
   .removeTagButton::after {
     content: '';
     position: absolute;
-    inset: -12px;
+    inset: calc((24px - var(--phone-touch-target, 48px)) / 2);
   }
 }
 </style>

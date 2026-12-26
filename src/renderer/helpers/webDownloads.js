@@ -13,11 +13,16 @@
 // audio-only ones. Nobody should download a silent video by
 // mistake.
 
+const CONTAINER_EXTENSIONS = new Set([
+  'mp4', 'webm', 'm4a', 'm4v', 'mp3', 'ogg', 'opus', 'aac', 'wav', 'mkv', 'mov', '3gp', '3gpp', 'flv'
+])
+
 function extensionOf(format) {
-  // The container comes from the instance; only a plain extension may
-  // reach the file name, never path separators or header characters.
+  // The container comes from the instance; only a media extension may
+  // reach the file name, never path separators, header characters, or
+  // a disguise like exe or html.
   const container = String(format.container ?? '').toLowerCase()
-  if (/^[a-z0-9]{1,5}$/.test(container)) return container
+  if (CONTAINER_EXTENSIONS.has(container)) return container
   const mime = String(format.type ?? format.mimeType ?? '').split(';')[0].trim()
   return {
     'video/mp4': 'mp4',
@@ -59,18 +64,25 @@ function safeTitle(title, fallback, extension) {
   // Control characters would land in the relay's Content-Disposition
   // header; a long multibyte title would pass the 255-byte file name
   // limit of common file systems and lose its extension or fail to save.
-  const cleaned = String(title ?? '')
+  let cleaned = String(title ?? '')
+    // Bidi controls would let the name disguise its real extension.
     // eslint-disable-next-line no-control-regex
-    .replaceAll(/[/\\:*?"<>|\u0000-\u001f\u007f]/g, '-')
+    .replaceAll(/[/\\:*?"<>|\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g, '-')
     .trim()
+  // Reserved on Windows even with an extension, so CON.mp4 cannot be saved.
+  if (/^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])$/i.test(cleaned)) cleaned += '-'
   const budget = MAX_FILENAME_BYTES - extension.length - 1
   const encoder = new TextEncoder()
   let result = ''
   let bytes = 0
   for (const char of cleaned || fallback) {
-    const size = encoder.encode(char).length
+    // A lone surrogate from the instance's JSON would make
+    // encodeURIComponent throw and take the whole Watch load with it.
+    const code = char.codePointAt(0)
+    const safeChar = code >= 0xd800 && code <= 0xdfff ? '-' : char
+    const size = encoder.encode(safeChar).length
     if (bytes + size > budget) break
-    result += char
+    result += safeChar
     bytes += size
   }
   return result.trimEnd() || fallback

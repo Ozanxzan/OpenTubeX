@@ -99,3 +99,22 @@ test('the file name stays a plain, savable name whatever the instance and title 
   assert.ok(!option.filename.includes('/') && !option.filename.includes('\r'))
   assert.ok(new TextEncoder().encode(option.filename).length <= 240)
 })
+
+test('a hostile title or container cannot break or disguise the file name', () => {
+  const options = webDownloadOptions({
+    instance: 'https://inv.example',
+    videoId: 'v1',
+    // A lone surrogate must not make encodeURIComponent throw
+    title: 'bad \ud800 title',
+    adaptiveFormats: [{ itag: '140', type: 'audio/mp4', container: 'exe' }]
+  })
+  assert.equal(options[0].filename, 'bad - title.m4a')
+
+  const reserved = webDownloadOptions({
+    instance: 'https://inv.example',
+    videoId: 'v1',
+    title: 'CON',
+    adaptiveFormats: [{ itag: '140', type: 'audio/mp4' }]
+  })
+  assert.equal(reserved[0].filename, 'CON-.m4a')
+})
