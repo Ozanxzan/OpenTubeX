@@ -167,6 +167,7 @@ import { getLocalTrending } from '../../helpers/api/local'
 import { useFeedRefreshShortcut } from '../../composables/useFeedRefreshShortcut'
 import { useRelativeTimeClock } from '../../composables/useRelativeTimeClock'
 import { getTabIndexForKey } from '../../helpers/tabKeyNavigation'
+import { getSessionStorageItem, setSessionStorageItem } from '../../helpers/safeLocalStorage'
 
 const { t } = useI18n()
 const showTabToast = useTabToast()
@@ -223,7 +224,7 @@ const shownResults = computed(() => {
 })
 
 // Restore last used tab so navigating into a video and back returns here
-const lastCurrentTabId = sessionStorage.getItem(currentTabStorageKey)
+const lastCurrentTabId = getSessionStorageItem(currentTabStorageKey)
 if (lastCurrentTabId !== null && Object.hasOwn(isLoading.value, lastCurrentTabId)) {
   currentTab.value = lastCurrentTabId
 }
@@ -354,7 +355,7 @@ function changeTab(tab) {
   currentTab.value = tab
 
   // Save last used tab, restored when the view is mounted again
-  sessionStorage.setItem(currentTabStorageKey, tab)
+  setSessionStorageItem(currentTabStorageKey, tab)
 
   const cacheEntry = trendingCache.value[tab]
 

@@ -332,12 +332,13 @@ import { droppedIndex, useGridReorder } from '../../composables/useGridReorder'
 import { moveItemByVisibleOffset } from '../../../orderedItems'
 import { useFeedRefreshShortcut } from '../../composables/useFeedRefreshShortcut'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
+import { getSessionStorageItem, setSessionStorageItem } from '../../helpers/safeLocalStorage'
 
 const { locale, t } = useI18n()
 const { tabId, isTabPresented } = useTabContext()
 const dataLimitStorageKey = tabId ? `UserPlaylists/${tabId}/dataLimit` : 'UserPlaylists/dataLimit'
 
-const sessionDataLimit = sessionStorage.getItem(dataLimitStorageKey)
+const sessionDataLimit = getSessionStorageItem(dataLimitStorageKey)
 
 const dataLimit = ref(sessionDataLimit !== null ? parseInt(sessionDataLimit) : 100)
 const searchDataLimit = ref(100)
@@ -707,7 +708,7 @@ function increaseLimit() {
     filterPlaylist()
   } else {
     dataLimit.value += 100
-    sessionStorage.setItem(dataLimitStorageKey, dataLimit.value.toFixed(0))
+    setSessionStorageItem(dataLimitStorageKey, dataLimit.value.toFixed(0))
   }
 }
 

@@ -124,6 +124,7 @@ import { filterFollowedFeedItems } from '../../helpers/subscriptionFilters'
 import { isFeedItemBlurred } from '../../helpers/blockedItems'
 import store from '../../store/index'
 import { useTabContext } from '../../tabs/TabContext'
+import { getSessionStorageItem, setSessionStorageItem } from '../../helpers/safeLocalStorage'
 
 const { t } = useI18n()
 useKeepAliveEffectScope()
@@ -139,7 +140,7 @@ const items = computed(() => filterFollowedFeedItems(activeRssFeedFilter.value =
 const PAGE_SIZE = 100
 const { tabId } = useTabContext()
 const dataLimitStorageKey = tabId ? `Subscriptions/${tabId}/rss/dataLimit` : 'subscriptionLimit/rss'
-const storedDataLimit = Number.parseInt(sessionStorage.getItem(dataLimitStorageKey) ?? '', 10)
+const storedDataLimit = Number.parseInt(getSessionStorageItem(dataLimitStorageKey) ?? '', 10)
 const dataLimit = ref(storedDataLimit > 0 ? storedDataLimit : PAGE_SIZE)
 const shownItems = computed(() => items.value.length > dataLimit.value ? items.value.slice(0, dataLimit.value) : items.value)
 const itemKeys = computed(() => shownItems.value.map(getRssFeedItemKey))
@@ -147,7 +148,7 @@ useEarlyHistoryEntries(() => shownItems.value.map(item => getExternalMediaHistor
 
 function loadMore() {
   dataLimit.value += PAGE_SIZE
-  sessionStorage.setItem(dataLimitStorageKey, String(dataLimit.value))
+  setSessionStorageItem(dataLimitStorageKey, String(dataLimit.value))
 }
 const errorFeedUrls = computed(() => rssFeedErrors.value.filter(url => feedUrls.value.has(url)))
 // The error banner already explains why failed feeds show no items

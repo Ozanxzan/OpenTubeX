@@ -1,5 +1,7 @@
 // @ts-check
 
+import { getSessionStorageItem, removeSessionStorageItem, setSessionStorageItem } from '../safeLocalStorage.js'
+
 const FALLBACK_KEY = 'directPlayerFallback'
 const REFUSALS_KEY = 'directPlayerRefusals'
 
@@ -23,7 +25,7 @@ function isRecent(timestamp) {
  */
 function getRecentRefusals() {
   try {
-    const refusals = JSON.parse(globalThis.sessionStorage?.getItem(REFUSALS_KEY) ?? '{}')
+    const refusals = JSON.parse(getSessionStorageItem(REFUSALS_KEY) ?? '{}')
     return Object.fromEntries(Object.entries(refusals).filter(([, at]) => isRecent(at)))
   } catch {
     return {}
@@ -36,14 +38,14 @@ function getRecentRefusals() {
  * @param {string} [videoId] also checks whether YouTube refused this video's direct requests
  */
 export function isDirectPlayerEnabled(videoId) {
-  if (isRecent(globalThis.sessionStorage?.getItem(FALLBACK_KEY))) return false
+  if (isRecent(getSessionStorageItem(FALLBACK_KEY))) return false
   return videoId === undefined || !(videoId in getRecentRefusals())
 }
 
 /** Tries the direct requests again, as YouTube may serve them to another IP address */
 export function forgetDirectPlayerFallback() {
-  globalThis.sessionStorage?.removeItem(FALLBACK_KEY)
-  globalThis.sessionStorage?.removeItem(REFUSALS_KEY)
+  removeSessionStorageItem(FALLBACK_KEY)
+  removeSessionStorageItem(REFUSALS_KEY)
 }
 
 /**
@@ -52,7 +54,7 @@ export function forgetDirectPlayerFallback() {
 export function disableDirectPlayer(reason) {
   if (!isDirectPlayerEnabled()) return
   console.warn(`Loading videos through the watch page for the next ${DIRECT_PLAYER_RETRY_DELAY_MS / 60_000} minutes: ${reason}`)
-  globalThis.sessionStorage?.setItem(FALLBACK_KEY, String(Date.now()))
+  setSessionStorageItem(FALLBACK_KEY, String(Date.now()))
 }
 
 /**
@@ -65,7 +67,7 @@ export function disableDirectPlayer(reason) {
  */
 export function recordDirectPlayerRefusal(videoId, reason) {
   const refusals = { ...getRecentRefusals(), [videoId]: Date.now() }
-  globalThis.sessionStorage?.setItem(REFUSALS_KEY, JSON.stringify(refusals))
+  setSessionStorageItem(REFUSALS_KEY, JSON.stringify(refusals))
   if (Object.keys(refusals).length > 1) {
     disableDirectPlayer(reason)
   } else {

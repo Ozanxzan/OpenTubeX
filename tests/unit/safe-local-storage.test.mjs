@@ -280,3 +280,75 @@ test('the last undecided localStorage files are sorted', () => {
     else delete globalThis.localStorage
   }
 })
+
+test('blocked session storage degrades the playback and paging memos instead of throwing', async () => {
+  const { clearSessionStorage, getSessionStorageItem, removeSessionStorageItem, setSessionStorageItem } =
+    await import('../../src/renderer/helpers/safeLocalStorage.js')
+  const { disableDirectPlayer, forgetDirectPlayerFallback, isDirectPlayerEnabled, recordDirectPlayerRefusal } =
+    await import('../../src/renderer/helpers/api/direct-player.js')
+  const { forgetVisionOsStreamsFallback, isVisionOsStreamsEnabled, recordVisionOsStreamsRefusal } =
+    await import('../../src/renderer/helpers/api/visionos-streams.js')
+
+  // Every migrated file failed silently before: a throwing read in setup
+  // kept History, Playlists, Subscriptions, and Trending from mounting,
+  // and a throwing memo read in local.js failed the video load itself.
+  // libraryHandover and the sleep timer already guard their own accesses.
+  for (const path of [
+    'src/renderer/composables/useAppUpdates.js',
+    'src/renderer/components/SubscriptionsFeeds/SubscriptionsFeeds.vue',
+    'src/renderer/components/SubscriptionsTabUi/SubscriptionsTabUi.vue',
+    'src/renderer/helpers/api/direct-player.js',
+    'src/renderer/helpers/api/local.js',
+    'src/renderer/helpers/api/visionos-streams.js',
+    'src/renderer/helpers/factoryReset.js',
+    'src/renderer/helpers/player/SabrSchemePlugin.js',
+    'src/renderer/views/History/History.vue',
+    'src/renderer/views/Trending/Trending.vue',
+    'src/renderer/views/UserPlaylists/UserPlaylists.vue'
+  ]) {
+    const source = readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8')
+    assert.doesNotMatch(source, /\bsessionStorage\s*\./, path)
+  }
+
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'sessionStorage')
+  try {
+    Object.defineProperty(globalThis, 'sessionStorage', {
+      configurable: true,
+      get() { throw new Error('blocked') }
+    })
+    assert.equal(getSessionStorageItem('tab'), null)
+    setSessionStorageItem('tab', 'live')
+    removeSessionStorageItem('tab')
+    clearSessionStorage()
+    // The fallback memos read as absent, so playback keeps its fast path
+    // and recording a refusal cannot fail the load that hit it.
+    assert.equal(isDirectPlayerEnabled('aaaaaaaaaaa'), true)
+    recordDirectPlayerRefusal('aaaaaaaaaaa', 'blocked storage')
+    disableDirectPlayer('blocked storage')
+    forgetDirectPlayerFallback()
+    assert.equal(isVisionOsStreamsEnabled('aaaaaaaaaaa'), true)
+    recordVisionOsStreamsRefusal('aaaaaaaaaaa', 'blocked storage')
+    forgetVisionOsStreamsFallback()
+
+    const values = new Map()
+    Object.defineProperty(globalThis, 'sessionStorage', {
+      configurable: true,
+      value: {
+        getItem: key => values.get(key) ?? null,
+        setItem: (key, value) => values.set(key, value),
+        removeItem: key => values.delete(key),
+        clear: () => values.clear()
+      }
+    })
+    setSessionStorageItem('tab', 'live')
+    assert.equal(getSessionStorageItem('tab'), 'live')
+    removeSessionStorageItem('tab')
+    assert.equal(getSessionStorageItem('tab'), null)
+    setSessionStorageItem('tab', 'live')
+    clearSessionStorage()
+    assert.equal(getSessionStorageItem('tab'), null)
+  } finally {
+    if (descriptor) Object.defineProperty(globalThis, 'sessionStorage', descriptor)
+    else delete globalThis.sessionStorage
+  }
+})

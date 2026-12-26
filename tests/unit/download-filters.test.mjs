@@ -27,3 +27,22 @@ test('filters by completion date and sorts by date or size', () => {
   assert.deepEqual(filterCompletedDownloads(downloads, { ...options, sort: 'size-asc' }, now).map(item => item.id), [2, 3, 1])
   assert.deepEqual(filterCompletedDownloads(downloads, { ...options, sort: 'size-desc' }, now).map(item => item.id), [1, 3, 2])
 })
+
+test('malformed download records do not crash filtering or pin sorts', () => {
+  assert.deepEqual(downloadFormats(null), [])
+  assert.deepEqual(filterCompletedDownloads([null, ...downloads], { ...options, query: 'morning', period: 'week' }, now).map(item => item.id), [1])
+  assert.deepEqual(downloadFormats({ files: 'broken', destinations: 'broken' }), [])
+  assert.deepEqual(downloadFormats({ files: [null, { extension: 123 }, { extension: '.MP4' }, { extension: 'tar.gz' }], destination: 42 }), ['mp4'])
+  const malformed = [
+    { id: 1, title: 'Broken', files: [null], completedAt: Infinity, sizeBytes: NaN },
+    { id: 2, title: 'Older', files: 'broken', completedAt: now - 12 * 3600000, sizeBytes: 5 },
+    { id: 3, title: 'Newer', completedAt: now - 3600000, sizeBytes: Infinity },
+    { id: 4, title: 'Future', completedAt: now + 365 * 86400000, sizeBytes: -1 }
+  ]
+  assert.deepEqual(filterCompletedDownloads(malformed, { ...options, query: 'broken' }, now).map(item => item.id), [1])
+  assert.deepEqual(filterCompletedDownloads(malformed, { ...options, period: 'week' }, now).map(item => item.id), [3, 2])
+  assert.deepEqual(filterCompletedDownloads(malformed, options, now).map(item => item.id), [3, 2, 4, 1])
+  assert.deepEqual(filterCompletedDownloads(malformed, { ...options, sort: 'date-asc' }, now).map(item => item.id), [2, 3, 1, 4])
+  assert.deepEqual(filterCompletedDownloads(malformed, { ...options, sort: 'size-desc' }, now).map(item => item.id), [2, 4, 3, 1])
+  assert.deepEqual(filterCompletedDownloads(malformed, { ...options, sort: 'size-asc' }, now).map(item => item.id), [2, 4, 3, 1])
+})

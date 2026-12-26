@@ -32,6 +32,7 @@ import {
 } from './sabrProtocol'
 import { fetchGoogleVideo } from './googleVideoFallback'
 import { disableDirectPlayer } from '../api/direct-player.js'
+import { getSessionStorageItem } from '../safeLocalStorage.js'
 import { isAttestedPoToken } from '../../../main/attestedPoToken'
 
 const AbortableOperation = shaka.util.AbortableOperation
@@ -135,13 +136,13 @@ const ShakaError = shaka.util.Error
 /** @typedef {'SABR_ERROR' | 'SABR_REDIRECT' | 'RELOAD_PLAYER_RESPONSE' | 'STREAM_PROTECTION_STATUS' | 'RELOAD_DUE_TO_BACKOFF' | 'BACKOFF_DETECTED'} SabrDebugMsgType */
 
 /**
- * Use `sessionStorage.setItem('sabrDebugMessageTypes', 'ALL')` to get all debug messages
+ * Set 'sabrDebugMessageTypes' in session storage to 'ALL' to get all debug messages
  * or only some of them via values like 'BACKOFF_DETECTED,RELOAD_DUE_TO_BACKOFF' (comma separated)
  * @param {SabrDebugMsgType} messageType
  */
 function debugMessageEnabled(messageType) {
   // Debug logging must never fail a request, such as where there is no session storage
-  const sabrDebugMessageTypesStr = globalThis.sessionStorage?.getItem('sabrDebugMessageTypes')
+  const sabrDebugMessageTypesStr = getSessionStorageItem('sabrDebugMessageTypes')
   if (typeof sabrDebugMessageTypesStr !== 'string') { return false }
   if (sabrDebugMessageTypesStr === 'ALL') { return true }
 

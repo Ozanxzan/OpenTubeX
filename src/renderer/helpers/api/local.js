@@ -4,7 +4,7 @@ import { boundLocalEntryText, boundLocalHtml, createLocalFeedParsers, getAuthorV
 import { createOriginalChannelNameResolver } from './original-channel-name'
 import { fetchMissingVideoMetadata } from './missing-video-metadata.js'
 import { runBackgroundJob } from '../background-jobs.js'
-import { getLocalStorageItem } from '../safeLocalStorage.js'
+import { getLocalStorageItem, getSessionStorageItem, removeSessionStorageItem, setSessionStorageItem } from '../safeLocalStorage.js'
 import { mightContainAutolink } from '../descriptionLinks.js'
 import { ClientType, Constants, Innertube, Mixins, Parser, Platform, Session, UniversalCache, Utils, YT, YTNodes } from 'youtubei.js'
 import Autolinker from 'autolinker'
@@ -783,7 +783,7 @@ async function getWatchHTMLWatchPage(videoId, fetchFunc) {
   let playerId
   const language = getLocalContentLanguage()
 
-  if (Date.now() - Number(sessionStorage.getItem('playerHtmlHomepageFallback')) < WATCH_PAGE_RETRY_DELAY_MS) {
+  if (Date.now() - Number(getSessionStorageItem('playerHtmlHomepageFallback')) < WATCH_PAGE_RETRY_DELAY_MS) {
     ({ ytConfig, initialAttestationData, playerId } = await getHTMLPage(`https://www.youtube.com/?hl=${language}`, 'home', fetchFunc, language))
   } else {
     try {
@@ -823,7 +823,7 @@ async function getWatchHTMLWatchPage(videoId, fetchFunc) {
       console.warn('Falling back to the YT home page for a while because of:', watchError)
 
       // Assume that the captcha keeps coming for a while once the watch page got it
-      sessionStorage.setItem('playerHtmlHomepageFallback', String(Date.now()))
+      setSessionStorageItem('playerHtmlHomepageFallback', String(Date.now()))
 
       ;({ ytConfig, initialAttestationData, playerId } = await getHTMLPage(`https://www.youtube.com/?hl=${language}`, 'home', fetchFunc, language))
     }
@@ -1423,8 +1423,8 @@ export function prefetchLocalVideoStreams(videoId, { warmConnection = true, star
  * whose country follows the address.
  */
 export function forgetLocalApiIpAddressState() {
-  sessionStorage.removeItem('playerHtmlHomepageFallback')
-  sessionStorage.removeItem(WATCH_NEXT_REFUSED_KEY)
+  removeSessionStorageItem('playerHtmlHomepageFallback')
+  removeSessionStorageItem(WATCH_NEXT_REFUSED_KEY)
   // Pending previews and refreshes must not refill the cache for the new IP.
   visionOsStreamsCache = new Map()
   clearMediaPrefixCache()
@@ -1463,7 +1463,7 @@ const WATCH_NEXT_REFUSED_KEY = 'watchNextRefused'
  */
 async function getWatchPageNextResponse(videoId, fetchFunc, language) {
   // It only redirects to the captcha for a while once it did
-  if (Date.now() - Number(sessionStorage.getItem('playerHtmlHomepageFallback')) < WATCH_PAGE_RETRY_DELAY_MS) return null
+  if (Date.now() - Number(getSessionStorageItem('playerHtmlHomepageFallback')) < WATCH_PAGE_RETRY_DELAY_MS) return null
   try {
     const { htmlPage } = await getHTMLPage(`https://www.youtube.com/watch?v=${videoId}&bpctr=9999999999&has_verified=1&hl=${language}`, 'watch', fetchFunc, language)
     const nextResponse = htmlPage.match(/(?:window\s*\[\s*["']ytInitialData["']\s*\]|ytInitialData)\s*=\s*(\{.+?\});/)?.[1]
@@ -1473,7 +1473,7 @@ async function getWatchPageNextResponse(videoId, fetchFunc, language) {
   } catch (error) {
     // A post's watch page redirects to the post, which is not a captcha
     if (error.isIpBlock && !(error.isRedirect && await getLocalPostIdOfVideoId(videoId))) {
-      sessionStorage.setItem('playerHtmlHomepageFallback', String(Date.now()))
+      setSessionStorageItem('playerHtmlHomepageFallback', String(Date.now()))
     }
     console.warn(`Could not read the /next data of ${videoId} from the watch page`, error)
     return null
@@ -1491,10 +1491,10 @@ async function getWatchPageNextResponse(videoId, fetchFunc, language) {
 async function loadWatchNext(videoId, requestNext, fetchFunc, language) {
   // Every refusal restarts the time that later videos skip /next for
   const request = () => requestNext().catch(error => {
-    if (classifyRequestFailure(error) === 'http') sessionStorage.setItem(WATCH_NEXT_REFUSED_KEY, String(Date.now()))
+    if (classifyRequestFailure(error) === 'http') setSessionStorageItem(WATCH_NEXT_REFUSED_KEY, String(Date.now()))
     throw error
   })
-  const requestedFirst = Date.now() - Number(sessionStorage.getItem(WATCH_NEXT_REFUSED_KEY)) >= WATCH_NEXT_REFUSAL_MEMORY_MS
+  const requestedFirst = Date.now() - Number(getSessionStorageItem(WATCH_NEXT_REFUSED_KEY)) >= WATCH_NEXT_REFUSAL_MEMORY_MS
   if (requestedFirst) {
     try {
       return await request()

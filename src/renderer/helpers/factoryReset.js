@@ -1,4 +1,5 @@
 import { factoryResetNativeApp } from './androidStorage'
+import { clearSessionStorage } from './safeLocalStorage.js'
 
 // Any tab finishes the reset, also after the one that started it closed.
 const PENDING_KEY = 'opentubex-factory-reset'
@@ -63,6 +64,6 @@ async function eraseBrowserData() {
 export async function finishBrowserFactoryReset() {
   // The previous page's library worker holds this lock until it ends, see src/datastores/sqliteWorker.js
   await navigator.locks.request('opentubex-library', { signal: AbortSignal.timeout(10_000) }, eraseBrowserData)
-  sessionStorage.clear()
+  clearSessionStorage()
   location.reload()
 }

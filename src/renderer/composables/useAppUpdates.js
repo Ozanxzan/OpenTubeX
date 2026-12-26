@@ -10,6 +10,7 @@ import { dismissNotice, showNoticeOnce } from '../helpers/oneTimeNotice'
 import { fetchReleasePages, findUpdateReleases, formatReleaseChangelog, isOlderRelease, scheduleUpdateChecks } from '../helpers/releaseUpdates'
 import { copyToClipboard, showToast } from '../helpers/utils'
 import { useScrollClamp } from './useScrollClamp'
+import { getSessionStorageItem, setSessionStorageItem } from '../helpers/safeLocalStorage'
 
 /**
  * Checks for app updates, announces them in a toast and the notification
@@ -78,7 +79,7 @@ export function useAppUpdates({ store, t, handleExternalLink }) {
 
   function dismissAvailableUpdate() {
     if (availableUpdate !== null) {
-      sessionStorage.setItem(DISMISSED_UPDATE_VERSION_STORAGE_KEY, availableUpdate.tagName)
+      setSessionStorageItem(DISMISSED_UPDATE_VERSION_STORAGE_KEY, availableUpdate.tagName)
     }
   }
 
@@ -86,7 +87,7 @@ export function useAppUpdates({ store, t, handleExternalLink }) {
     const update = availableUpdate
     if (
       update === null ||
-      sessionStorage.getItem(DISMISSED_UPDATE_VERSION_STORAGE_KEY) === update.tagName
+      getSessionStorageItem(DISMISSED_UPDATE_VERSION_STORAGE_KEY) === update.tagName
     ) {
       return
     }
@@ -169,7 +170,7 @@ export function useAppUpdates({ store, t, handleExternalLink }) {
       // The toast for this release is open, was dismissed, or was answered already
       if (
         availableUpdate?.tagName === tagName ||
-        sessionStorage.getItem(DISMISSED_UPDATE_VERSION_STORAGE_KEY) === tagName
+        getSessionStorageItem(DISMISSED_UPDATE_VERSION_STORAGE_KEY) === tagName
       ) {
         return
       }

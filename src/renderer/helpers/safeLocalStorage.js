@@ -44,3 +44,41 @@ export function removeLocalStorageItem(key) {
     localStorage.removeItem(key)
   } catch {}
 }
+
+/**
+ * Session storage throws the same way when site data is blocked, and its
+ * writes throw on a full quota. The memos kept there (playback fallbacks,
+ * paging limits, the last tab) must degrade the same way.
+ * @param {string} key
+ * @returns {string | null} null when missing or storage is unavailable
+ */
+export function getSessionStorageItem(key) {
+  try {
+    return sessionStorage.getItem(key)
+  } catch {
+    return null
+  }
+}
+
+/**
+ * @param {string} key
+ * @param {string} value
+ */
+export function setSessionStorageItem(key, value) {
+  try {
+    sessionStorage.setItem(key, value)
+  } catch {}
+}
+
+/** @param {string} key */
+export function removeSessionStorageItem(key) {
+  try {
+    sessionStorage.removeItem(key)
+  } catch {}
+}
+
+export function clearSessionStorage() {
+  try {
+    sessionStorage.clear()
+  } catch {}
+}

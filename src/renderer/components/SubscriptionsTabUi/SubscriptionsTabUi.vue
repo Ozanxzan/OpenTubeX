@@ -115,6 +115,7 @@ import {
   getSubscriptionsForFeed
 } from '../../helpers/subscription-channels'
 import { useTabContext } from '../../tabs/TabContext'
+import { getSessionStorageItem, setSessionStorageItem } from '../../helpers/safeLocalStorage'
 
 const SubscriptionChannelErrors = defineAsyncComponent(() => import('../SubscriptionChannelErrors/SubscriptionChannelErrors.vue'))
 
@@ -212,7 +213,7 @@ const paginationKey = props.refreshTab ?? (props.onlyShowNew ? 'new' : 'subscrip
 const subscriptionLimitStorageKey = tabId
   ? `Subscriptions/${tabId}/${paginationKey}/dataLimit`
   : `subscriptionLimit/${paginationKey}`
-const subscriptionLimit = sessionStorage.getItem(subscriptionLimitStorageKey)
+const subscriptionLimit = getSessionStorageItem(subscriptionLimitStorageKey)
 
 const dataLimit = ref(subscriptionLimit !== null ? parseInt(subscriptionLimit) : props.initialDataLimit)
 const subscriptionEntryVersion = useSubscriptionEntryVersion()
@@ -436,7 +437,7 @@ function increaseLimit() {
     store.dispatch('ensureFullSubscriptionCacheLoaded').catch(console.error)
   }
   dataLimit.value += props.initialDataLimit
-  sessionStorage.setItem(subscriptionLimitStorageKey, dataLimit.value.toFixed(0))
+  setSessionStorageItem(subscriptionLimitStorageKey, dataLimit.value.toFixed(0))
 }
 
 useFeedRefreshShortcut(

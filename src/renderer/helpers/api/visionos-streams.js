@@ -1,6 +1,7 @@
 // @ts-check
 
 import { MAX_MEDIA_FORMATS, MAX_MEDIA_URL_LENGTH } from '../../../mediaLimits.js'
+import { getSessionStorageItem, removeSessionStorageItem, setSessionStorageItem } from '../safeLocalStorage.js'
 
 const FALLBACK_KEY = 'visionOsStreamsFallback'
 const REFUSALS_KEY = 'visionOsStreamsRefusals'
@@ -26,7 +27,7 @@ function isRecent(timestamp) {
  */
 function getRecentRefusals() {
   try {
-    const refusals = JSON.parse(globalThis.sessionStorage?.getItem(REFUSALS_KEY) ?? '{}')
+    const refusals = JSON.parse(getSessionStorageItem(REFUSALS_KEY) ?? '{}')
     return Object.fromEntries(Object.entries(refusals).filter(([, at]) => isRecent(at)))
   } catch {
     return {}
@@ -40,14 +41,14 @@ function getRecentRefusals() {
  * @param {string} [videoId] also checks whether googlevideo refused this video's streams
  */
 export function isVisionOsStreamsEnabled(videoId) {
-  if (isRecent(globalThis.sessionStorage?.getItem(FALLBACK_KEY))) return false
+  if (isRecent(getSessionStorageItem(FALLBACK_KEY))) return false
   return videoId === undefined || !(videoId in getRecentRefusals())
 }
 
 /** Tries the visionOS streams again, as YouTube may serve them to another IP address */
 export function forgetVisionOsStreamsFallback() {
-  globalThis.sessionStorage?.removeItem(FALLBACK_KEY)
-  globalThis.sessionStorage?.removeItem(REFUSALS_KEY)
+  removeSessionStorageItem(FALLBACK_KEY)
+  removeSessionStorageItem(REFUSALS_KEY)
 }
 
 /**
@@ -61,11 +62,11 @@ export function forgetVisionOsStreamsFallback() {
 export function recordVisionOsStreamsRefusal(videoId, reason) {
   if (!isVisionOsStreamsEnabled()) return true
   const refusals = { ...getRecentRefusals(), [videoId]: Date.now() }
-  globalThis.sessionStorage?.setItem(REFUSALS_KEY, JSON.stringify(refusals))
+  setSessionStorageItem(REFUSALS_KEY, JSON.stringify(refusals))
   const minutes = VISIONOS_STREAMS_RETRY_DELAY_MS / 60_000
   if (Object.keys(refusals).length > 1) {
     console.warn(`Playing videos through the WEB client's streams for the next ${minutes} minutes: ${reason}`)
-    globalThis.sessionStorage?.setItem(FALLBACK_KEY, String(Date.now()))
+    setSessionStorageItem(FALLBACK_KEY, String(Date.now()))
     return true
   }
   console.warn(`Playing ${videoId} through the WEB client's streams for the next ${minutes} minutes: ${reason}`)

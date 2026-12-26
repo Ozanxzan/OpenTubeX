@@ -450,12 +450,13 @@ import { historyRepairState, metadataRepairBusy, repairCookiesConfigured, startH
 import { clampOverlayScrollTop } from '../../helpers/overlayScrollbars'
 import { debounce, showToast } from '../../helpers/utils'
 import { tabForegroundKey, useTabContext } from '../../tabs/TabContext'
+import { getSessionStorageItem, setSessionStorageItem } from '../../helpers/safeLocalStorage'
 
 const { t, locale } = useI18n()
 const { tabId } = useTabContext()
 const dataLimitStorageKey = tabId ? `History/${tabId}/dataLimit` : 'History/dataLimit'
 
-const oldDataLimit = sessionStorage.getItem(dataLimitStorageKey)
+const oldDataLimit = getSessionStorageItem(dataLimitStorageKey)
 const dataLimit = ref(oldDataLimit !== null ? parseInt(oldDataLimit) : 100)
 
 const searchDataLimit = ref(100)
@@ -733,7 +734,7 @@ function increaseLimit() {
     filterHistory()
   } else {
     dataLimit.value += 100
-    sessionStorage.setItem(dataLimitStorageKey, dataLimit.value.toFixed(0))
+    setSessionStorageItem(dataLimitStorageKey, dataLimit.value.toFixed(0))
   }
 }
 
