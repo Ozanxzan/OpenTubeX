@@ -464,6 +464,47 @@
   margin: auto;
 }
 
+/* A section chunk that has not arrived yet, in place of its rows. */
+.settingsSectionLoader {
+  min-block-size: 240px;
+}
+
+.settingsSectionLoadError {
+  margin: auto;
+}
+
+/* Over the content that stayed while another section loads, including the
+   phone menu, whose content pane is hidden until the section arrives. */
+.settingsSectionLoadingBadge {
+  /* Only an indicator: clicks pass to the content, whose use cancels the load. */
+  pointer-events: none;
+  position: absolute;
+  inset-block-end: calc(16px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
+  inset-inline-end: calc(16px + var(--safe-area-inset-inline-end));
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  inline-size: 48px;
+  block-size: 48px;
+  border-radius: 50%;
+  background-color: var(--card-bg-color);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 25%);
+}
+
+/* A failed navigation keeps its retry in reach without moving the content
+   that stayed; the shown section's failure reports in place instead. */
+.settingsPage .settingsSectionLoadErrorBanner {
+  background-color: color-mix(in srgb, var(--destructive-color) 18%, var(--card-bg-color));
+  position: absolute;
+  inset-block-end: calc(16px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
+  inset-inline: calc(16px + var(--safe-area-inset-inline-start)) calc(16px + var(--safe-area-inset-inline-end));
+  z-index: 2;
+  max-inline-size: 560px;
+  margin-inline: auto;
+  border-radius: var(--shape-corner-large);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 30%);
+}
+
 .settingsSearchResults {
   display: flex;
   flex-direction: column;

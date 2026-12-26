@@ -150,7 +150,7 @@
             v-if="browseContinuation !== null"
             :key="`${currentTab}:${filtersKey}:${autoLoadRevision}`"
             :loading="moreLoading"
-            :paused="moreError"
+            :paused="moreError || emptyPages >= MAX_EMPTY_PAGES"
             @load-next-page="loadMoreStreams"
           >
             <div
@@ -273,6 +273,12 @@ const browseLoading = ref(false)
 const browseError = ref(false)
 const moreLoading = ref(false)
 const moreError = ref(false)
+// Pages that add nothing still have a continuation, and automatic loading
+// asks for the next one as soon as it shows. After this many in a row it
+// waits for the button instead of paging without end, like
+// PlatformSearchResults.
+const MAX_EMPTY_PAGES = 5
+const emptyPages = ref(0)
 let browseGeneration = 0
 /** @type {AbortController | null} */
 let browseController = null
@@ -333,6 +339,7 @@ async function loadBrowse() {
   browseError.value = false
   moreLoading.value = false
   moreError.value = false
+  emptyPages.value = 0
   if (query.value && currentTab.value !== 'following') {
     browseLoading.value = false
     return
@@ -355,6 +362,7 @@ async function loadBrowse() {
     const { items, continuation } = await twitch.getLiveStreams(fetch, filters.value, null, controller.signal)
     if (generation !== browseGeneration) return
     browseResults.value = itemResults(items)
+    emptyPages.value = browseResults.value.length > 0 ? 0 : 1
     browseContinuation.value = continuation
   } catch (error) {
     if (generation !== browseGeneration) return
@@ -376,15 +384,25 @@ const autoLoadRevision = useAutoLoadRevision(() => browseContinuation.value)
 
 /** Loads the next page of the live streams below the ones the tab shows */
 async function loadMoreStreams() {
+  // Automatic loading is paused after empty pages, so a call then is the
+  // button asking for more pages again.
+  if (emptyPages.value >= MAX_EMPTY_PAGES) emptyPages.value = 0
   if (moreLoading.value || browseContinuation.value === null) return
   const generation = browseGeneration
   moreLoading.value = true
   moreError.value = false
+  const requestedContinuation = browseContinuation.value
   try {
-    const { items, continuation } = await twitch.getLiveStreams(getPlatformFetch(twitch.id), filters.value, browseContinuation.value, browseController?.signal)
+    const { items, continuation } = await twitch.getLiveStreams(getPlatformFetch(twitch.id), filters.value, requestedContinuation, browseController?.signal)
     if (generation !== browseGeneration) return
+    const shownBefore = browseResults.value.length
     browseResults.value = appendPlatformResults(browseResults.value, itemResults(items))
+    emptyPages.value = browseResults.value.length > shownBefore ? 0 : emptyPages.value + 1
     browseContinuation.value = continuation
+    // A repeated continuation asks for the same page again, and the wrapper
+    // only rechecks a changed one, so wait for the button instead of
+    // leaving its loader up with no way to ask again.
+    if (browseContinuation.value !== null && browseContinuation.value === requestedContinuation) emptyPages.value = MAX_EMPTY_PAGES
   } catch (error) {
     if (generation !== browseGeneration) return
     console.error('Failed to load more Twitch streams', error)

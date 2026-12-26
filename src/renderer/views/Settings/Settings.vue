@@ -396,7 +396,7 @@
                 { highlightChangedSettings }
               ]"
               tabindex="-1"
-              :aria-busy="Boolean(activeSection && !activeSettingsSectionComponent && !isSectionTabListOpen && settingsSearchQuery === '') || undefined"
+              :aria-busy="isSettingsSectionLoading || undefined"
               @scroll.passive="clampSettingsContentScroll"
               @pointerdown="handleShownSettingsInteraction"
               @keydown="handleShownSettingsInteraction"
@@ -427,6 +427,28 @@
                 :data-section="activeSettingsSection.type"
                 :role="activeSettingsSection.tabs && !showsSectionTabList ? 'tabpanel' : undefined"
                 :aria-labelledby="activeSettingsSection.tabs && !showsSectionTabList ? `${sectionTabIdPrefix}-${activeSectionTab}` : undefined"
+              />
+              <FtStatusMessage
+                v-else-if="failedSettingsSection?.type === activeSection && !isSectionTabListOpen && settingsSearchQuery === ''"
+                class="settingsSectionLoadError"
+                role="alert"
+                :icon="['fas', 'circle-exclamation']"
+                :message="t('Settings.Section Load Error')"
+                :description="failedSettingsSection.offline ? t('Video.Player.You appear to be offline') : ''"
+              >
+                <FtButton
+                  :label="t('Settings.Sync Settings.Try Again')"
+                  :icon="['fas', 'arrows-rotate']"
+                  variant="filled"
+                  theme="primary"
+                  @click="retryFailedSettingsSection"
+                />
+              </FtStatusMessage>
+              <FtLoader
+                v-else-if="activeSection && !isSectionTabListOpen && settingsSearchQuery === ''"
+                class="settingsSectionLoader"
+                :label="t('Theme Discovery.Loading')"
+                :tab-loading-indicator="false"
               />
               <div
                 v-else-if="settingsSearchQuery !== ''"
@@ -495,6 +517,39 @@
               </div>
             </div>
           </div>
+          <div
+            v-if="pendingSettingsNavigationSection && protectedSettingsVisible && !subpageTitle && !renderedProfileManagerOpen && !renderedKeyboardShortcutPromptOpen && (!activeSection || activeSettingsSectionComponent || settingsSearchQuery !== '' || isSectionTabListOpen)"
+            class="settingsSectionLoadingBadge"
+            role="status"
+            :aria-label="t('Theme Discovery.Loading')"
+          >
+            <FtLoader
+              inline
+              :tab-loading-indicator="false"
+            />
+          </div>
+          <FtStatusMessage
+            v-if="showFailedSettingsSectionBanner && protectedSettingsVisible && !subpageTitle && !renderedProfileManagerOpen && !renderedKeyboardShortcutPromptOpen"
+            class="settingsSectionLoadErrorBanner"
+            compact
+            role="alert"
+            :icon="['fas', 'circle-exclamation']"
+            :message="t('Settings.Section Load Error')"
+            :description="failedSettingsSection.offline ? t('Video.Player.You appear to be offline') : ''"
+          >
+            <FtButton
+              :label="t('Settings.Sync Settings.Try Again')"
+              :icon="['fas', 'arrows-rotate']"
+              variant="filled"
+              theme="primary"
+              @click="retryFailedSettingsSection"
+            />
+            <FtButton
+              :label="t('Close')"
+              variant="text"
+              @click="dismissFailedSettingsSection"
+            />
+          </FtStatusMessage>
           <div
             v-show="protectedSettingsVisible && subpageTitle"
             :id="subpageTargetId"
@@ -575,6 +630,8 @@ import { tmWithFallback } from '../../i18n/index'
 import PasswordDialog from '../../components/PasswordDialog/PasswordDialog.vue'
 import FtSettingsMenu from '../../components/FtSettingsMenu/FtSettingsMenu.vue'
 import FtStatusMessage from '../../components/FtStatusMessage/FtStatusMessage.vue'
+import FtButton from '../../components/FtButton/FtButton.vue'
+import FtLoader from '../../components/FtLoader/FtLoader.vue'
 import FtKeyboardShortcutPrompt from '../../components/FtKeyboardShortcutPrompt/FtKeyboardShortcutPrompt.vue'
 import ProfileSettings from '../ProfileSettings/ProfileSettings.vue'
 import About from '../About/About.vue'
@@ -607,7 +664,6 @@ import {
 import { SETTINGS_SEARCH_SUBPAGE_TITLES } from '../../helpers/settings-search-config'
 import { isComposingKey } from '../../helpers/imeComposition'
 import { isRendered } from '../../helpers/rendered'
-import { showToast } from '../../helpers/utils'
 import { createSettingsSectionLoader } from '../../helpers/settingsSectionLoader'
 
 const USING_ELECTRON = !!process.env.IS_ELECTRON
@@ -813,8 +869,11 @@ const settingsSectionLoader = createSettingsSectionLoader(undefined, (sectionTyp
 const preloadActiveSettingsSectionRequests = new WeakSet()
 const reportedSettingsSectionLoadErrors = new WeakSet()
 let settingsNavigationGeneration = 0
-/** @type {string | null} */
-let pendingSettingsNavigationSection = null
+/** @type {import('vue').Ref<string | null>} */
+const pendingSettingsNavigationSection = ref(null)
+/** The section whose chunk failed to load, kept so it can be retried in place
+ * @type {import('vue').Ref<{ type: string, offline: boolean } | null>} */
+const failedSettingsSection = ref(null)
 
 /** Loads a section before it is shown, reporting whether it can be shown. */
 async function preloadSettingsSection(sectionType) {
@@ -829,13 +888,43 @@ async function preloadSettingsSection(sectionType) {
   return true
 }
 
-function showSettingsSectionLoadError() {
-  showToast({ message: t('Settings.Section Load Error'), icon: ['fas', 'circle-exclamation'] })
+function showSettingsSectionLoadError(sectionType) {
+  failedSettingsSection.value = { type: sectionType, offline: navigator.onLine === false }
+}
+
+/** The error's buttons unmount with it, so focus goes to what stayed: the
+ * content pane, or the menu link on phones, where the pane is hidden.
+ * @param {string} sectionType
+ */
+function focusAfterFailedSettingsSection(sectionType) {
+  if (settingsContentRef.value?.getClientRects().length) {
+    settingsContentRef.value.focus({ preventScroll: true })
+  } else {
+    menuRef.value?.focusLink(sectionType)
+  }
+}
+
+function retryFailedSettingsSection() {
+  const failed = failedSettingsSection.value
+  if (!failed) return
+  failedSettingsSection.value = null
+  // The shown section reloads in place; another one goes through navigation,
+  // which clears the search on arrival.
+  if (failed.type === activeSection.value) preloadActiveSettingsSection()
+  else navigateToSection(failed.type)
+  focusAfterFailedSettingsSection(failed.type)
+}
+
+function dismissFailedSettingsSection() {
+  const failed = failedSettingsSection.value
+  if (!failed) return
+  failedSettingsSection.value = null
+  focusAfterFailedSettingsSection(failed.type)
 }
 
 function cancelPendingSettingsNavigation() {
   settingsNavigationGeneration++
-  pendingSettingsNavigationSection = null
+  pendingSettingsNavigationSection.value = null
 }
 
 /**
@@ -1004,6 +1093,15 @@ const sectionTabsFit = ref(true)
 const sectionTabOpen = ref(false)
 const showsSectionTabList = computed(() => !sectionTabsFit.value && Boolean(activeSettingsSection.value?.tabs))
 const isSectionTabListOpen = computed(() => showsSectionTabList.value && !sectionTabOpen.value)
+/** A section chunk is on its way, for the shown section or a navigation to another */
+const isSettingsSectionLoading = computed(() => pendingSettingsNavigationSection.value !== null ||
+  Boolean(activeSection.value && !activeSettingsSectionComponent.value && !isSectionTabListOpen.value &&
+    settingsSearchQuery.value === '' && failedSettingsSection.value?.type !== activeSection.value))
+/** A failed navigation reports over the content that stayed; a failed shown
+ * section reports in its place instead, so the banner would only repeat it. */
+const showFailedSettingsSectionBanner = computed(() => failedSettingsSection.value !== null &&
+  !(failedSettingsSection.value.type === activeSection.value && !activeSettingsSectionComponent.value &&
+    !isSectionTabListOpen.value && settingsSearchQuery.value === ''))
 // Keyboard Shortcuts and the Profile Manager replace the open tab, which shows again once they close
 const openSectionTabItem = computed(() => showsSectionTabList.value && sectionTabOpen.value &&
   !isKeyboardShortcutPromptOpen.value && !isProfileManagerOpen.value
@@ -1191,21 +1289,23 @@ function preloadActiveSettingsSection() {
     !canNavigateSettings.value || isSettingsWindowMinimized.value || isStandaloneViewOpen.value ||
     isProfileManagerOpen.value || isKeyboardShortcutPromptOpen.value ||
     !settingsSectionComponents.value.some(({ type }) => type === section)) return
+  if (failedSettingsSection.value?.type === section) failedSettingsSection.value = null
   const existingRequest = settingsSectionLoader.request(section)
   if (existingRequest && preloadActiveSettingsSectionRequests.has(existingRequest)) return
   const result = preloadSettingsSection(section)
   const request = settingsSectionLoader.request(section)
   if (request) preloadActiveSettingsSectionRequests.add(request)
   result.then((loaded) => {
-    // A pending navigation reports its own failure and replaces this section
-    // on success, and a navigation to this section may already have reported
-    // this same request's failure.
-    if (!loaded && activeSection.value === section && pendingSettingsNavigationSection === null &&
+    // A pending navigation replaces this section on success, which clears
+    // the error, and a navigation to this section may already have reported
+    // this same request's failure. Reporting it meanwhile keeps a retry in
+    // place if that navigation fails or is cancelled instead.
+    if (!loaded && activeSection.value === section &&
       !(request && reportedSettingsSectionLoadErrors.has(request)) &&
       canNavigateSettings.value && !isSettingsWindowMinimized.value && !isStandaloneViewOpen.value &&
       !isProfileManagerOpen.value && !isKeyboardShortcutPromptOpen.value) {
       if (request) reportedSettingsSectionLoadErrors.add(request)
-      showSettingsSectionLoadError()
+      showSettingsSectionLoadError(section)
     }
   })
 }
@@ -1480,25 +1580,30 @@ function getRememberedSection() {
 
 async function navigateToSection(sectionType) {
   const generation = ++settingsNavigationGeneration
+  if (failedSettingsSection.value?.type === sectionType) failedSettingsSection.value = null
   if (!loadedSettingsSections.value[sectionType]) {
-    pendingSettingsNavigationSection = sectionType
+    pendingSettingsNavigationSection.value = sectionType
     const loading = preloadSettingsSection(sectionType)
     const request = settingsSectionLoader.request(sectionType)
     const loaded = await loading
     if (generation !== settingsNavigationGeneration) return false
-    pendingSettingsNavigationSection = null
+    pendingSettingsNavigationSection.value = null
     if (!loaded) {
       // Nothing has moved yet, so search results and focus stay as they are.
       // The shown section's preload may already have reported this request.
       if (!(request && reportedSettingsSectionLoadErrors.has(request))) {
         if (request) reportedSettingsSectionLoadErrors.add(request)
-        showSettingsSectionLoadError()
+        showSettingsSectionLoadError(sectionType)
       }
+      // The shown section may have failed while this navigation was pending,
+      // leaving its loader with no retry once the banner is dismissed.
+      if (activeSection.value !== sectionType) preloadActiveSettingsSection()
       return false
     }
   } else {
-    pendingSettingsNavigationSection = null
+    pendingSettingsNavigationSection.value = null
   }
+  failedSettingsSection.value = null
   const previousSection = activeSection.value
   const content = settingsContentRef.value
   const resetScroll = previousSection !== sectionType && content &&

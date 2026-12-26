@@ -931,7 +931,7 @@ Tooltips:
   Player Settings:
     Proxy Videos Through Invidious: 'Conectarase a Invidious para obter vídeos no canto de recorrer directamente a YouTube.'
     Default Media Format: 'Establece os formatos usados cando se reproduce un vídeo. Os formatos DASH poden reproducir calidades máis altas. Os formatos legados están limitados a un máximo de 360p, pero usan menos ancho de banda. Os formatos de audio son fluxos só de son.'
-    Scroll Playback Rate Over Video Player: Mentres o cursor está sobre o vídeo, manteña premida a tecla Control (tecla Comando no Mac) e desprácese coa roda do rato cara adiante ou cara atrás para controlala velocidade da reprodución. Manteña premida a tecla Control (tecla Comando no Mac) e prema co botón esquerdo do rato para voltar rapidamente á taxa de reprodución predeterminada (1x a menos que o modificase na configuración).
+    Scroll Playback Rate Over Video Player: Mentres o cursor está sobre o vídeo, manteña premida a tecla {modifier} e desprácese coa roda do rato cara adiante ou cara atrás para controlala velocidade da reprodución. Manteña premida a tecla {modifier} e prema co botón esquerdo do rato para voltar rapidamente á taxa de reprodución predeterminada (1x a menos que o modificase na configuración).
     Skip by Scrolling Over Video Player: Usala roda de desprazamento para saltalo vídeo, estilo MPV.
   Subscription Settings:
     Fetch Feeds from RSS: 'Cando está activado, OpenTubeX usará RSS en vez do seu método predeterminado para obter o teu feed de subscricións. RSS é máis rápido e evita bloqueos de IP, pero non fornece certa información como a duración dos vídeos, o estado de directo ou as publicacións'

@@ -189,7 +189,7 @@
             v-if="continuation !== null"
             :key="`${currentTab}:${filtersKey}:${autoLoadRevision}`"
             :loading="moreLoading"
-            :paused="moreError"
+            :paused="moreError || emptyPages >= MAX_EMPTY_PAGES"
             @load-next-page="loadMore"
           >
             <div
@@ -331,6 +331,12 @@ const itemsError = ref(false)
 const moreLoading = ref(false)
 const moreError = ref(false)
 const notFound = ref(false)
+// Pages that add nothing still have a continuation, and automatic loading
+// asks for the next one as soon as it shows. After this many in a row it
+// waits for the button instead of paging without end, like
+// PlatformSearchResults.
+const MAX_EMPTY_PAGES = 5
+const emptyPages = ref(0)
 
 let loadGeneration = 0
 /** @type {AbortController | null} */
@@ -359,6 +365,7 @@ async function loadCategory() {
   continuation.value = null
   moreLoading.value = false
   moreError.value = false
+  emptyPages.value = 0
   if (!platform.value?.getCategory || !categoryId.value) {
     notFound.value = true
     category.value = null
@@ -377,6 +384,7 @@ async function loadCategory() {
     category.value = result?.category ?? null
     if (result) {
       results.value = itemResults(result.items)
+      emptyPages.value = results.value.length > 0 ? 0 : 1
       continuation.value = result.continuation
       setTabTitle(result.category.name)
       rememberPlatformPageLink(pageRoute, result.category.url)
@@ -404,16 +412,26 @@ const autoLoadRevision = useAutoLoadRevision(() => continuation.value)
 
 /** Loads the next page of the tab's items below the ones it shows */
 async function loadMore() {
+  // Automatic loading is paused after empty pages, so a call then is the
+  // button asking for more pages again.
+  if (emptyPages.value >= MAX_EMPTY_PAGES) emptyPages.value = 0
   if (moreLoading.value || continuation.value === null || !platform.value?.getCategory) return
   const generation = loadGeneration
   moreLoading.value = true
   moreError.value = false
+  const requestedContinuation = continuation.value
   try {
     const fetch = getPlatformFetch(platform.value.id)
-    const result = await platform.value.getCategory(fetch, categoryId.value, currentTab.value, filters.value, continuation.value, loadController?.signal)
+    const result = await platform.value.getCategory(fetch, categoryId.value, currentTab.value, filters.value, requestedContinuation, loadController?.signal)
     if (generation !== loadGeneration) return
+    const shownBefore = results.value.length
     if (result) results.value = appendPlatformResults(results.value, itemResults(result.items))
+    emptyPages.value = results.value.length > shownBefore ? 0 : emptyPages.value + 1
     continuation.value = result?.continuation ?? null
+    // A repeated continuation asks for the same page again, and the wrapper
+    // only rechecks a changed one, so wait for the button instead of
+    // leaving its loader up with no way to ask again.
+    if (continuation.value !== null && continuation.value === requestedContinuation) emptyPages.value = MAX_EMPTY_PAGES
   } catch (error) {
     if (generation !== loadGeneration) return
     console.error('Failed to load more of the category', error)

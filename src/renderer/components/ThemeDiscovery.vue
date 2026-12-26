@@ -611,4 +611,15 @@ async function install(entry) {
 .themeAutoLoadSentinel {
   block-size: 1px;
 }
+
+/* Refresh, close and the screenshot pager each sit in a sparse row. */
+@media (any-pointer: coarse), (width <= 680px) {
+  .discoveryToolbar :deep(.iconButton),
+  .screenshotHeader :deep(.iconButton),
+  .screenshotNavigation :deep(.iconButton) {
+    box-sizing: border-box;
+    min-inline-size: var(--phone-touch-target, 48px);
+    min-block-size: var(--phone-touch-target, 48px);
+  }
+}
 </style>

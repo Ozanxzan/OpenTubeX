@@ -34,7 +34,7 @@ ini (branch `cloudflare-pages`, produksi https://yt.nazuaf.com/).
 ## Peta wilayah
 
 Kemajuan: 0 dari 10 wilayah selesai 100% (10 wilayah dikeraskan sebagian
-ronde 1-4, 0 belum disentuh). Ronde berikutnya menyelesaikan sisa
+ronde 1-11, 0 belum disentuh). Ronde berikutnya menyelesaikan sisa
 wilayah sebagian, wilayah paling lama tidak disentuh dulu. Pengerasan lanjut sampai 100%, lalu berhenti
 total sesuai aturan 7.
 
@@ -436,3 +436,30 @@ gagal, toast dobel, interaksi konten membatalkan pending, generasi
 search/request, target basi, loader onLoad, aria-busy.
 Sisa: offline section belum pernah dibuka, indikator loading visual,
 verifikasi browser/HP/Electron/Capacitor.
+
+### 2026-12-26 ronde 11, commit ronde ini
+
+Pekerja 1 (platform-lain, build-deploy): auto-page kosong
+ExternalPlaylist/ExternalCategory/TwitchPage dibatasi 5 halaman kosong
+beruntun lalu tombol Fetch more, pola PlatformSearchResults/
+ExternalChannel; test external-empty-pages. HEAD aset hilang segar
+sudah 404 no-store live; nama lama masih 200 immutable dari cache edge
+sebelum 404.html ronde 8, perlu purge cache Cloudflare.
+
+Pekerja 2 (ui-mobile-pc, i18n-locale, settings-about): FtIconButton
+48px coarse per pemanggil longgar (komentar, banner langganan, tutorial,
+ThemeDiscovery, Downloads, transkrip, ChannelDetails), pemanggil padat
+sengaja dibiarkan dicatat; tooltip Scroll Playback Rate 48 locale
+manusia memakai {modifier} bukan Control/Command hardcoded; Settings
+async kini loader terlihat, badge navigasi pending, error inline/banner
+dengan Try Again dan deskripsi offline, tanpa string baru.
+
+Peninjau ronde 11: loader Settings bisa macet tanpa retry saat section
+aktif dan navigasi sama-sama gagal, fokus Try Again/Close hilang ke
+body, banner tanpa safe-area, badge menelan klik, continuation berulang
+persis membuat auto-page spinner macet tanpa tombol di 3 view itu.
+Semua diperbaiki. Sisa: pola continuation berulang di ExternalChannel
+dan PlatformSearchResults, visual browser/HP, purge cache.
+Lint penuh lulus; unit penuh 6300 lulus, 3 gagal pre-existing di file
+tidak disentuh ronde ini (intl-formatter-caches, setting-update-queue,
+youtube-takeout-zip).

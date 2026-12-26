@@ -1004,7 +1004,7 @@ Tooltips:
   Player Settings:
     Default Media Format: 動画を再生する際に使用する形式を設定します。DASH形式はより高い画質で再生できます。旧形式は最大360pに制限されますが、帯域幅の使用量が少なくなります。音声形式は音声のみです。
     Proxy Videos Through Invidious: YouTube に直接接続するのではなく、Invidious を通じて動画を提供します。
-    Scroll Playback Rate Over Video Player: カーソルが動画上にあるとき、Ctrl キー（Mac では Command キー）を押したまま、マウスホイールを前後にスクロールして再生速度を調整します。Control キー（Mac では Command キー）を押したままマウスを左クリックすると、すぐにデフォルトの再生速度（設定を変更していない場合は 1 x）に戻ります。
+    Scroll Playback Rate Over Video Player: カーソルが動画上にあるとき、{modifier} キーを押したまま、マウスホイールを前後にスクロールして再生速度を調整します。{modifier} キーを押したままマウスを左クリックすると、すぐにデフォルトの再生速度（設定を変更していない場合は 1 x）に戻ります。
     Skip by Scrolling Over Video Player: MPVスタイルでスクロールホイールを使って動画をスキップします。
   General Settings:
     Invidious Instance: OpenTubeX が API 呼び出しのために接続する Invidious インスタンスです。このインスタンスをデフォルトに設定しない限り、この設定の変更は現在のウィンドウにのみ適用されます。

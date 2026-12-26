@@ -1009,7 +1009,7 @@ Tooltips:
     Default Media Format: Välj vilka format som ska användas vid videouppspelning. Med DASH-format kan videor spelas upp i högre kvalitet. Äldre format är begränsade till högst 360p men använder mindre bandbredd. Ljudformat innehåller endast ljudströmmar.
     Proxy Videos Through Invidious: Hämta videor via Invidious i stället för att ansluta direkt till YouTube.
     Skip by Scrolling Over Video Player: Spola i videon genom att rulla mushjulet över spelaren, på samma sätt som i mpv.
-    Scroll Playback Rate Over Video Player: När markören är över videon håller du ned Ctrl-tangenten (kommandotangenten på Mac) och rullar mushjulet framåt eller bakåt för att ändra uppspelningshastigheten. Håll ned Ctrl-tangenten (kommandotangenten på Mac) och vänsterklicka för att snabbt återgå till standardhastigheten (1× om den inte har ändrats i inställningarna).
+    Scroll Playback Rate Over Video Player: När markören är över videon håller du ned {modifier} och rullar mushjulet framåt eller bakåt för att ändra uppspelningshastigheten. Håll ned {modifier} och vänsterklicka för att snabbt återgå till standardhastigheten (1× om den inte har ändrats i inställningarna).
   General Settings:
     Region for Trending: Välj vilket lands trendande videor som ska visas.
     Invidious Instance: Välj vilken Invidious-instans OpenTubeX ska använda för API-anrop. Valet gäller bara det aktuella fönstret om du inte anger instansen som förvald.

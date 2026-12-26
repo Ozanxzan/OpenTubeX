@@ -901,3 +901,11 @@
   max-inline-size: calc(100vi - 40px);
   inset-inline-end: 0;
 }
+
+/* The reload button sits in the header row, whose select flexes around it. */
+@media (any-pointer: coarse), (width <= 680px) {
+  .reloadComments :deep(.iconButton) {
+    inline-size: var(--phone-touch-target, 48px);
+    block-size: var(--phone-touch-target, 48px);
+  }
+}

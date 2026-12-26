@@ -1061,7 +1061,7 @@ Tooltips:
   Player Settings:
     Proxy Videos Through Invidious: Konektiĝos al Invidious por servi videaĵojn anstataŭ konektiĝi rekte al YouTube.
     Default Media Format: Difinas la videaĵoformojn uzatajn por la ludado. DASH-aj formoj ofertas pli altajn kvalitojn. Heredaĵaj formoj estas limigitaj al 360p maksimume sed uzas malpli da kapacito. Aŭdiaj formoj nur enhavas sonon.
-    Scroll Playback Rate Over Video Player: Kiam la kursoro estas sur la videaĵo, ade premu la stirklavon (komandklavon sur Mac) kaj rulumi supre aŭ malsupre por regi la ludrapidon. Ade premu la stirklavon (komandklavon sur Mac) kaj alklaku por tuje reveni al la defaŭlta ludrapido (1x krom se tio estis ŝanĝita en la agordoj).
+    Scroll Playback Rate Over Video Player: Kiam la kursoro estas sur la videaĵo, ade premu la {modifier} kaj rulumi supre aŭ malsupre por regi la ludrapidon. Ade premu la {modifier} kaj alklaku por tuje reveni al la defaŭlta ludrapido (1x krom se tio estis ŝanĝita en la agordoj).
     Skip by Scrolling Over Video Player: Rulumi por salti tra la videaĵo, kiel MPV.
   External Player Settings:
     External Player: 'Elekti eksteran ludilon montros sur la bildeto ikonon por malfermi la videaĵon (aŭ ludliston, se subtenita) per la ekstera ludilo. Averto: agordoj de Invidious de afektas eksterajn ludilojn.'

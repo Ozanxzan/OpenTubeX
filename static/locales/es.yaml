@@ -988,7 +988,7 @@ Tooltips:
   Player Settings:
     Default Media Format: Selecciona el formato usado para reproducir vídeos. El formato DASH puede reproducir resoluciones más altas. El formato Legacy está limitado a 360p, pero requiere menos ancho de banda. El formato del audio se limita al reproducir solo audio.
     Proxy Videos Through Invidious: Se conectará a Invidious para obtener vídeos en lugar de conectar directamente con YouTube.
-    Scroll Playback Rate Over Video Player: Mientras el cursor se encuentre sobre el vídeo, mantenga presionada la tecla Control (tecla ⌘ en Mac) y gire la rueda del ratón hacia delante o hacia atrás para controlar la velocidad de reproducción. Mantenga la tecla Control (⌘ en Mac) y pulse con el botón izquierdo del ratón para volver rápidamente a la velocidad de reproducción predeterminada (1×, a menos que se haya modificado en la configuración).
+    Scroll Playback Rate Over Video Player: Mientras el cursor se encuentre sobre el vídeo, mantenga presionada la tecla {modifier} y gire la rueda del ratón hacia delante o hacia atrás para controlar la velocidad de reproducción. Mantenga la tecla {modifier} y pulse con el botón izquierdo del ratón para volver rápidamente a la velocidad de reproducción predeterminada (1×, a menos que se haya modificado en la configuración).
     Skip by Scrolling Over Video Player: Use la rueda de desplazamiento para saltar el vídeo, estilo MPV.
   General Settings:
     Region for Trending: La región de las tendencias permite ver los vídeos más populares en un país determinado.

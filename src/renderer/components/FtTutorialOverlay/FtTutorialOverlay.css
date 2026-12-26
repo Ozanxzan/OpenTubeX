@@ -339,3 +339,14 @@
 :root[data-reduced-motion='reduce'] .tutorialProgress span {
   transition: none;
 }
+
+/* Skip floats in the card corner and Back leads its header row; neither
+   has a neighboring button to overlap. */
+@media (any-pointer: coarse), (width <= 680px) {
+  .tutorialSkip :deep(.iconButton),
+  .tutorialSubpageHeader :deep(.iconButton) {
+    box-sizing: border-box;
+    min-inline-size: var(--phone-touch-target, 48px);
+    min-block-size: var(--phone-touch-target, 48px);
+  }
+}

@@ -84,7 +84,7 @@
         v-if="continuation !== null"
         :key="autoLoadRevision"
         :loading="loadingMore"
-        :paused="pageError"
+        :paused="pageError || emptyPages >= MAX_EMPTY_PAGES"
         @load-next-page="loadMore"
       >
         <div
@@ -138,6 +138,12 @@ const isLoading = ref(true)
 const loadingMore = ref(false)
 const notFound = ref(false)
 const pageError = ref(false)
+// Pages that add nothing still have a continuation, and automatic loading
+// asks for the next one as soon as it shows. After this many in a row it
+// waits for the button instead of paging without end, like
+// PlatformSearchResults.
+const MAX_EMPTY_PAGES = 5
+const emptyPages = ref(0)
 const channelRoute = computed(() => playlist.value?.channelId
   ? getPlatformChannelRoute(playlist.value.platform, playlist.value.channelId)
   : null)
@@ -156,6 +162,7 @@ async function loadPlaylist() {
   loadingMore.value = false
   notFound.value = false
   pageError.value = false
+  emptyPages.value = 0
   playlist.value = null
   results.value = []
   continuation.value = null
@@ -173,6 +180,7 @@ async function loadPlaylist() {
     playlist.value = result.playlist
     notFound.value = result.playlist === null
     results.value = result.page.results
+    emptyPages.value = results.value.length > 0 ? 0 : 1
     continuation.value = result.page.continuation
     if (result.playlist) {
       setTabTitle(result.playlist.title)
@@ -189,15 +197,25 @@ async function loadPlaylist() {
 const autoLoadRevision = useAutoLoadRevision(() => continuation.value)
 
 async function loadMore() {
+  // Automatic loading is paused after empty pages, so a call then is the
+  // button asking for more pages again.
+  if (emptyPages.value >= MAX_EMPTY_PAGES) emptyPages.value = 0
   if (loadingMore.value || continuation.value === null) return
   const generation = loadGeneration
   loadingMore.value = true
   pageError.value = false
+  const requestedContinuation = continuation.value
   try {
-    const result = await platform.value.getPlaylist(getPlatformFetch(platform.value.id), playlistId.value, continuation.value, loadController?.signal)
+    const result = await platform.value.getPlaylist(getPlatformFetch(platform.value.id), playlistId.value, requestedContinuation, loadController?.signal)
     if (generation !== loadGeneration) return
+    const shownBefore = results.value.length
     results.value = [...results.value, ...result.page.results]
+    emptyPages.value = results.value.length > shownBefore ? 0 : emptyPages.value + 1
     continuation.value = result.page.continuation
+    // A repeated continuation asks for the same page again, and the wrapper
+    // only rechecks a changed one, so wait for the button instead of
+    // leaving its loader up with no way to ask again.
+    if (continuation.value !== null && continuation.value === requestedContinuation) emptyPages.value = MAX_EMPTY_PAGES
   } catch (error) {
     if (generation !== loadGeneration) return
     console.error('Failed to load more of the playlist', error)
