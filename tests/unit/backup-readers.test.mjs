@@ -83,3 +83,36 @@ test('Electron and web back up the same data, including playlists whose YouTube 
     assert.deepEqual(data.commentPins.map(record => record.commentIds), [['comment']])
   }
 })
+
+test('a separate profile whose ID cannot name its datastores does not fail the backup or its restore', async () => {
+  const empty = {
+    findAsync: () => Object.assign(Promise.resolve([]), { sort() { return this } }),
+    findOneAsync: async () => null,
+  }
+  const invalidId = 'x'.repeat(65)
+  const profiles = [
+    { _id: invalidId, name: 'Broken', separate: true, subscriptions: [] },
+    { _id: 'allChannels', name: null, separate: true, subscriptions: [] },
+    { _id: SEPARATE_PROFILE, name: 'Kids', separate: true, subscriptions: [] },
+  ]
+  const data = await readBackupData({
+    // Like the Electron backup worker, opening a scope names its datastores.
+    openDatastore: scope => {
+      if (scope !== null) profileDatastorePrefix(scope)
+      return empty
+    },
+    findProfiles: async () => profiles,
+    readSettings: () => ({}),
+  }, ['profiles', 'history'])
+
+  // Kept separate, the first two would fail the archive's own profile
+  // validation when read back; as shared profiles they still restore.
+  assert.deepEqual(data.profiles, [
+    { _id: invalidId, name: 'Broken', subscriptions: [] },
+    { _id: 'allChannels', name: null, subscriptions: [] },
+    { _id: SEPARATE_PROFILE, name: 'Kids', subscriptions: [], separate: true },
+  ])
+  assert.deepEqual(data.history, [])
+  assert.deepEqual(Object.keys(data.profileData), [SEPARATE_PROFILE])
+  assert.deepEqual((await readUnifiedBackup(createUnifiedBackup(data))).data, data)
+})

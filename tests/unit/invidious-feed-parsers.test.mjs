@@ -178,6 +178,36 @@ test('keeps recommended and subscription videos whose counts and dates arrive in
   assert.equal(feed[4].viewCount, 12_000)
 })
 
+test('reads video lengths as seconds, not as text the card would show whole', () => {
+  const lengths = [1248, '1248', ' 61.9 ', 'x'.repeat(1000), -5, 1e100, null, 0]
+  const expected = [1248, 1248, 61, '', '', '', '', 0]
+
+  const recommended = lengths.map(lengthSeconds => ({ lengthSeconds }))
+  normalizeInvidiousRecommendedVideos(recommended)
+  assert.deepEqual(recommended.map(video => video.lengthSeconds), expected)
+
+  const shorts = normalizeInvidiousSubscriptionFeed('shorts', {
+    videos: lengths.map(lengthSeconds => ({ lengthSeconds }))
+  }, CHANNEL_ID)
+  assert.deepEqual(shorts.map(video => video.lengthSeconds), expected)
+
+  const [post] = normalizeInvidiousSubscriptionFeed('posts', {
+    comments: [{
+      commentId: 'post',
+      contentHtml: 'Hi',
+      authorThumbnails: [],
+      attachment: { type: 'video', videoId: 'shared', lengthSeconds: 'x'.repeat(1000) }
+    }]
+  }, CHANNEL_ID)
+  assert.equal(post.postContent.content.lengthSeconds, '')
+
+  // A length the instance left out stays out, as live entries have none
+  const [live] = normalizeInvidiousSubscriptionFeed('videos', {
+    videos: [{ videoId: 'live', liveNow: true }]
+  }, CHANNEL_ID)
+  assert.equal('lengthSeconds' in live, false)
+})
+
 test('oversized subscription feed pages and post attachments examine only a page', () => {
   const HUGE = 100_000
   const videos = Array.from({ length: HUGE }, (_, index) => ({ videoId: `v${index}` }))

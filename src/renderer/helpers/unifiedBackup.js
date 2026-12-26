@@ -302,7 +302,7 @@ export async function readUnifiedBackup(file) {
   }
   const profileData = manifest.version === 2 ? manifest.profileData : []
   if (!Array.isArray(profileData) || new Set(profileData.map(profile => profile?.id)).size !== profileData.length ||
-    !profileData.every(profile => typeof profile?.id === 'string' && profile.id !== '' && profile.id !== MAIN_PROFILE_ID &&
+    !profileData.every(profile => isValidSeparateProfileId(profile?.id) && profile.id !== MAIN_PROFILE_ID &&
       validSections(profile.sections, PROFILE_DATA_SECTIONS.filter(section => sections.includes(section))))) {
     throw new Error('Invalid backup sections')
   }

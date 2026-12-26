@@ -5,7 +5,7 @@
 // so this module only imports modules that both can load.
 
 import { migrateLegacyHistoryRecord, newestUniqueHistoryRecords } from '../history.js'
-import { PROFILE_DATA_SECTIONS } from '../renderer/helpers/unifiedBackup.js'
+import { PROFILE_DATA_SECTIONS, withProfileSeparation } from '../renderer/helpers/unifiedBackup.js'
 
 /** The watch-stats document that keeps the historical watch time's adjustment */
 export const WATCH_STATS_MIGRATION_ID = 'history-watch-time-v1'
@@ -112,8 +112,16 @@ export async function readBackupData(library, sections) {
     readsProfiles ? library.findProfiles() : [],
   ])
   if (settings !== undefined) data.settings = settings
-  if (sections.includes('profiles')) data.profiles = profiles
-  const separateProfiles = dataSections.length > 0 ? profiles.filter(profile => profile.separate === true) : []
+  // A separate profile whose ID can't name its datastores (or the main
+  // profile) has no data to read, and opening it would fail the whole
+  // backup, shared sections included. It backs up as a shared profile:
+  // kept separate, the archive would fail its own profile validation
+  // when read back, and its data could not restore anywhere.
+  const backupProfiles = profiles.map(profile => withProfileSeparation(profile))
+  if (sections.includes('profiles')) data.profiles = backupProfiles
+  const separateProfiles = dataSections.length > 0
+    ? backupProfiles.filter(profile => profile.separate === true)
+    : []
   if (separateProfiles.length > 0) {
     data.profileData = Object.fromEntries(await Promise.all(separateProfiles.map(async profile => (
       [profile._id, await readScope(library, profile._id, dataSections)]

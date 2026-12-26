@@ -154,6 +154,15 @@ test('backups keep each separate profile’s data apart from the shared data', a
   assert.equal(profilesOnly.manifest.version, 2)
   assert.deepEqual(profilesOnly.data, { profiles })
 
+  // Profile data under an ID that can't name its datastores, or the main
+  // profile's, could only fail partway through a restore.
+  for (const id of ['x'.repeat(65), MAIN_PROFILE_ID]) {
+    await assert.rejects(
+      readUnifiedBackup(createUnifiedBackup({ history: data.history, profileData: { [id]: { history: [] } } })),
+      /Invalid backup sections/
+    )
+  }
+
   const files = unzipSync(new Uint8Array(await createUnifiedBackup({ ...data, profileData }).arrayBuffer()))
   files['profile-data/0/history.json'] = strToU8('[{"timeWatched":2}]')
   await assert.rejects(readUnifiedBackup(new Blob([zipSync(files)])), /Invalid backup history/)

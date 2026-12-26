@@ -19,7 +19,7 @@ import {
   normalizeYatteeVideo,
   resolveYatteeUrl
 } from '../../src/renderer/helpers/api/yattee.js'
-import { boundEntryTextValue, boundInvidiousEntryText, MAX_POST_TEXT_LENGTH } from '../../src/renderer/helpers/api/invidious-feed-parsers.js'
+import { boundEntryTextValue, boundInvidiousEntryText, MAX_POST_TEXT_LENGTH, normalizeLengthSeconds } from '../../src/renderer/helpers/api/invidious-feed-parsers.js'
 import { normalizeServerUrl } from '../../src/apiBackends.js'
 import { boundedMediaUrl, limitMediaList, MAX_CHANNEL_TABS, MAX_LATEST_VIDEOS, MAX_PAGE_ENTRIES, MAX_RELATED_CHANNELS, MAX_THUMBNAILS } from '../../src/mediaLimits.js'
 import { isRecord } from '../../src/sharedUtils.js'
@@ -361,7 +361,7 @@ test('channel tab videos get the channel name from the channel page or the subsc
     assert.ok(from >= 0 && to > from, `Update the extracted range around ${start}`)
     return source.slice(from, to).replaceAll('export ', '')
   }
-  const tabVideos = () => ({ videos: [{ videoId: 'a', author: '', authorId: '' }] })
+  const tabVideos = () => ({ videos: [{ videoId: 'a', author: '', authorId: '', lengthSeconds: 'x'.repeat(1000) }] })
   const context = {
     store: { getters: { getBackendPreference: 'yattee', getSubscribedChannelsById: new Map([['UCsubscribed', { id: 'UCsubscribed', name: 'Subscribed channel' }]]) } },
     getInvidiousChannelTab: async () => tabVideos(),
@@ -379,6 +379,7 @@ test('channel tab videos get the channel name from the channel page or the subsc
     boundEntryTextValue,
     boundInvidiousEntryText,
     MAX_POST_TEXT_LENGTH,
+    normalizeLengthSeconds,
     getCurrentInstanceUrl: () => 'https://yattee.example',
   }
   const { getInvidiousChannelShorts, invidiousGetChannelInfo } = vm.runInNewContext(
@@ -389,10 +390,53 @@ test('channel tab videos get the channel name from the channel page or the subsc
     context
   )
 
-  assert.equal((await getInvidiousChannelShorts('UCsubscribed')).videos[0].author, 'Subscribed channel')
+  const shorts = await getInvidiousChannelShorts('UCsubscribed')
+  assert.equal(shorts.videos[0].author, 'Subscribed channel')
+  // A length in another shape is no length, as in the subscription feed
+  assert.equal(shorts.videos[0].lengthSeconds, '')
 
   await invidiousGetChannelInfo('@visited')
   assert.equal((await getInvidiousChannelShorts('UCvisited')).videos[0].author, 'Visited channel')
+})
+
+test('Invidious video information lengths are seconds, not text saved to history whole', () => {
+  const source = readFileSync(new URL('../../src/renderer/helpers/api/invidious.js', import.meta.url), 'utf8')
+  const from = source.indexOf('function finishVideoInformation(')
+  const to = source.indexOf('\n/**', from)
+  assert.ok(from >= 0 && to > from, 'Update the extracted range around finishVideoInformation')
+  const list = value => Array.isArray(value) ? value : []
+  const { finishVideoInformation } = vm.runInNewContext(
+    `${source.slice(from, to)}\n;({ finishVideoInformation })`,
+    {
+      boundInvidiousEntryText,
+      boundEntryTextValue,
+      MAX_POST_TEXT_LENGTH,
+      normalizeLengthSeconds,
+      mediaList: list,
+      objectList: list,
+      boundEntryThumbnails: () => {},
+      MAX_RECOMMENDED_VIDEOS: 1,
+      boundedMediaUrl: value => value ?? null,
+      limitMediaList: list,
+      boundedText: value => value,
+      MAX_MEDIA_FORMATS: 1,
+      MAX_CAPTION_TRACKS: 1,
+      MAX_THUMBNAILS: 1,
+      MAX_VIDEO_KEYWORDS: 1,
+      MAX_ALLOWED_REGIONS: 1,
+      MAX_MUSIC_TRACKS: 1,
+      MAX_STORYBOARD_SPECS: 1,
+      MAX_STORYBOARD_URL_LENGTH: 1,
+      MAX_TITLE_LENGTH: 1,
+      MAX_DISPLAY_NAME_LENGTH: 1,
+      normalizeInvidiousRecommendedVideos: () => {},
+      classifyInvidiousMusicMediaType: () => null,
+    }
+  )
+
+  assert.equal(finishVideoInformation({ title: 'a', lengthSeconds: 'x'.repeat(1000) }).lengthSeconds, '')
+  assert.equal(finishVideoInformation({ title: 'a', lengthSeconds: '61.9' }).lengthSeconds, 61)
+  assert.equal('lengthSeconds' in finishVideoInformation({ title: 'a' }), false)
 })
 
 test('Invidious channel counts that are not finite numbers become null', async () => {

@@ -1889,3 +1889,16 @@ dan channel-preferences terbukti aman.
 Lint, typecheck, test 22 lulus. Sisa expanded
 Shorts, panel toggle, e2e sortir, perangkat
 fisik, plural i18n.
+
+### 2026-12-27 ronde 132, commit ronde ini
+
+Pekerja 1: profil separate ID invalid tidak lagi
+menggagalkan seluruh backup.
+Pekerja 2: lengthSeconds Invidious/Yattee
+dinormalisasi, string raksasa tidak tampil di kartu.
+Peninjau: backup itu kini bisa direstore round-trip,
+profileData ID invalid ditolak di muka, Shorts
+channel dan video utama ikut dinormalisasi.
+Lint, typecheck, test 52 lulus. Sisa pratinjau
+playlist lengthSeconds mentah, correctedQuery
+panjang, e2e sortir, perangkat fisik, plural i18n.

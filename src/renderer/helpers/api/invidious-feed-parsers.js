@@ -50,6 +50,22 @@ export function boundEntryTextValue(value, maxLength) {
     : value
 }
 
+/**
+ * A video length in seconds, as a number or as text. The cards show a
+ * string length whole, so another shape is no length at all: '' is the
+ * unknown length the local entries use, which lets a card fall back to
+ * the length its history record saved.
+ * @param {{ lengthSeconds?: unknown }} video
+ */
+export function normalizeLengthSeconds(video) {
+  if (!('lengthSeconds' in video)) return
+  const seconds = typeof video.lengthSeconds === 'string' &&
+    /^\d+(\.\d+)?$/.test(video.lengthSeconds.trim())
+    ? Number(video.lengthSeconds)
+    : video.lengthSeconds
+  video.lengthSeconds = count(seconds) ?? ''
+}
+
 /** Cuts the text fields of one feed, search, or playlist entry in place. */
 export function boundInvidiousEntryText(entry) {
   if (!entry || typeof entry !== 'object') return entry
@@ -113,6 +129,7 @@ export function createInvidiousFeedParsers(instanceUrl, proxyImages = () => true
     videos.forEach(boundInvidiousEntryText)
     if (feedType === 'shorts') {
       videos.forEach(video => {
+        normalizeLengthSeconds(video)
         video.isUpcoming = false
         video.isShort = true
         delete video.published
@@ -179,6 +196,7 @@ export function createInvidiousFeedParsers(instanceUrl, proxyImages = () => true
 
     if (data.type === 'video') {
       boundInvidiousEntryText(data)
+      normalizeLengthSeconds(data)
       data.videoThumbnails = parseInvidiousThumbnails(data.videoThumbnails)
       return {
         type: data.type,
@@ -262,6 +280,8 @@ export function createInvidiousFeedParsers(instanceUrl, proxyImages = () => true
       const viewCount = withYouTubeTextLanguage('en', () => parseViewCountText(video.viewCount))
       video.viewCount = Number.isFinite(viewCount) ? viewCount : undefined
     }
+
+    normalizeLengthSeconds(video)
 
     video.isPremiere = video.liveNow && video.premiereTimestamp > 0
   }

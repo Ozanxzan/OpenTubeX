@@ -1,4 +1,4 @@
-import { boundEntryTextValue, boundInvidiousEntryText, createInvidiousFeedParsers, MAX_POST_TEXT_LENGTH } from './invidious-feed-parsers'
+import { boundEntryTextValue, boundInvidiousEntryText, createInvidiousFeedParsers, MAX_POST_TEXT_LENGTH, normalizeLengthSeconds } from './invidious-feed-parsers'
 import store from '../../store/index'
 import { checkHistoryRepairResponse } from '../../../historyRepair'
 import { getRelativeTimeFromDate } from '../utils'
@@ -541,6 +541,7 @@ export async function getInvidiousChannelShorts(channelId, sortBy, continuation,
   // workaround for Invidious sending incorrect information
   // https://github.com/iv-org/invidious/issues/3801
   response.videos.forEach(video => {
+    normalizeLengthSeconds(video)
     video.isUpcoming = false
     video.isShort = true
     delete video.published
@@ -821,6 +822,8 @@ function finishVideoInformation(video) {
   // they are cut like a feed entry's, the HTML description like a
   // channel's or playlist's, instead of being retained absurdly long
   boundInvidiousEntryText(video)
+  // The watch page saves this length to the history record as given
+  normalizeLengthSeconds(video)
   if ('descriptionHtml' in video) video.descriptionHtml = boundEntryTextValue(video.descriptionHtml, MAX_POST_TEXT_LENGTH)
   // The watch page sweeps and builds from these lists whole, so they are
   // capped at this boundary, with addresses past the bound dropped
