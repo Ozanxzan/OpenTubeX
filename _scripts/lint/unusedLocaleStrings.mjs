@@ -9,7 +9,12 @@
 // fails on a plural form that names its count with a literal number while
 // its plural category covers other counts too, such as Icelandic "one"
 // covering 21 or Persian "one" covering 0, which would show that number
-// for every count in the category.
+// for every count in the category. It also fails on a plural form that
+// shows a literal 1 next to the count placeholder, which is the singular
+// and plural forms merged without their separator, and on bidi embedding
+// or override controls and stray byte-order marks, which reverse or
+// invisibly pad the text around them, in en-US and the AI completions too,
+// which render the same way.
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { load } from 'js-yaml'
@@ -110,17 +115,41 @@ const ALLOWED_MISSING_PLACEHOLDERS = new Map([
 
 const source = flatten(sourceMessages)
 const activeLocales = new Set(JSON.parse(readFileSync('static/locales/activeLocales.json', 'utf8')))
-const allLocales = readdirSync('static/locales')
+const localeFiles = dir => readdirSync(dir)
   .filter(file => file.endsWith('.yaml'))
   .map(file => file.slice(0, -'.yaml'.length))
+// The AI completions render like the human translations, so the bidi and
+// merged-plural checks cover them too; their placeholders and form counts
+// are _scripts/i18n/aiTranslations.mjs's to check.
+const allLocales = [
+  ...localeFiles('static/locales').map(locale => ({ locale, file: `static/locales/${locale}.yaml`, ai: false })),
+  ...localeFiles('static/locales/ai').map(locale => ({ locale: `ai/${locale}`, file: `static/locales/ai/${locale}.yaml`, ai: true }))
+]
 const placeholderErrors = []
 const pluralCategoriesByLocale = new Map()
 
-for (const locale of allLocales) {
-  if (locale === 'en-US') continue
-  const messages = flatten(load(readFileSync(`static/locales/${locale}.yaml`, 'utf8')))
+for (const { locale, file, ai } of allLocales) {
+  const messages = flatten(load(readFileSync(file, 'utf8')))
   for (const [path, value] of messages) {
+    // Checked even for strings only upstream has: they render as soon as
+    // the string comes back, and an override reverses what follows it.
+    if (typeof value === 'string' && /[\u202a-\u202e\u2066-\u2069\ufeff]/.test(value)) {
+      placeholderErrors.push(`${locale}: ${path} contains a bidi embedding/override/isolate control or a byte-order mark`)
+    }
+
     const sourceValue = source.get(path)
+    // en-US is the source the other checks compare against; only the bidi
+    // check above applies to it. The AI completions get that check and the
+    // merged-plural one below, nothing else here.
+    if (locale === 'en-US') continue
+    if (ai) {
+      const isPlural = typeof sourceValue === 'string' &&
+        (withoutLiterals(sourceValue).includes('|') || PLURAL_TRANSLATION_PATHS.has(path))
+      if (isPlural && typeof value === 'string' && value !== '') {
+        placeholderErrors.push(...mergedPluralFormErrors(locale, path, sourceValue, value))
+      }
+      continue
+    }
     // Strings only upstream has are kept for its merges, and empty strings
     // fall back like missing ones.
     if (typeof sourceValue !== 'string' || value === '' || value === null || value === undefined) continue
@@ -156,6 +185,10 @@ for (const locale of allLocales) {
     if (isPlural && activeLocales.has(locale)) {
       placeholderErrors.push(...literalCountErrors(locale, path, sourceValue, value))
     }
+
+    if (isPlural) {
+      placeholderErrors.push(...mergedPluralFormErrors(locale, path, sourceValue, value))
+    }
   }
 }
 
@@ -176,6 +209,43 @@ function pluralCategories(locale, minimum = 0) {
     pluralCategoriesByLocale.set(key, getPluralCategories(locale, minimum))
   }
   return pluralCategoriesByLocale.get(key)
+}
+
+/**
+ * A plural form that shows a literal 1 next to the count placeholder, such
+ * as "Kanal 1 ! {count} kanal", is the singular and plural forms merged
+ * without their separator, so a count of 1 shows both numbers. A source
+ * form that itself pairs the two, such as "1 of {count}", is exempt.
+ * @param {string} locale
+ * @param {string} path
+ * @param {string} sourceValue
+ * @param {string} value
+ * @returns {string[]}
+ */
+function mergedPluralFormErrors(locale, path, sourceValue, value) {
+  const literalOne = /(?<![0-9٠-٩۰-۹])[1١۱](?![0-9٠-٩۰-۹])/
+  const sourceForms = withoutLiterals(sourceValue).split(/\s*\|\s*/)
+  // The count placeholder is the one the last source form carries and the
+  // singular form, which spells the count out, does not.
+  let countPlaceholders = [...placeholders(sourceForms.at(-1))]
+    .filter(name => !placeholders(sourceForms[0]).has(name))
+  if (countPlaceholders.length === 0) {
+    // A source with several forms that all carry the count may pair it with
+    // a literal 1 on purpose. A one-form source is a string only the
+    // translation pluralizes, so its count placeholder, or the one
+    // vue-i18n supplies, is the one a merged form would sit next to.
+    if (sourceForms.length > 1) return []
+    countPlaceholders = [...placeholders(sourceForms[0])]
+      .filter(name => name === 'n' || name === 'count' || name.endsWith('Count'))
+    if (countPlaceholders.length === 0) countPlaceholders = ['count', 'n']
+  }
+  if (sourceForms.some(form => literalOne.test(form) &&
+    countPlaceholders.some(name => form.includes(`{${name}}`)))) return []
+
+  return withoutLiterals(value).split(/\s*\|\s*/)
+    .filter(form => literalOne.test(form) &&
+      countPlaceholders.some(name => form.includes(`{${name}}`)))
+    .map(form => `${locale}: ${path} form "${form}" shows a literal 1 next to {${countPlaceholders[0]}}; separate the plural forms with |`)
 }
 
 function literalCountErrors(locale, path, sourceValue, value) {

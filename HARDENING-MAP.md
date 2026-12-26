@@ -2040,3 +2040,14 @@ Peninjau: koleksi dikosongkan tidak bangkit lagi
 dari baris induk konflik/rusak/hilang.
 Lint, typecheck, test 20 lulus. Sisa perangkat
 fisik, verifikasi live platform.
+
+### 2026-12-27 ronde 145, commit ronde ini
+
+Pekerja 1: thumbnail feed langganan dan lampiran
+dibatasi jumlah dan panjang URL.
+Pekerja 2: plural tergabung dan kontrol bidi
+di katalog dibersihkan, guard lint dipasang.
+Peninjau: bentuk non-array jadi kosong; guard
+mencakup en-US, katalog AI, dan isolat bidi.
+Lint, typecheck, test 41 lulus. Sisa perangkat
+fisik, verifikasi live instance.

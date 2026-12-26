@@ -1,6 +1,6 @@
 import { calculatePublishedDate, parseViewCountText } from '../feed-metadata.js'
 import { withYouTubeTextLanguage } from '../youtube-text.js'
-import { limitMediaList, MAX_PAGE_ENTRIES, MAX_POST_ATTACHMENTS, MAX_THUMBNAILS } from '../../../mediaLimits.js'
+import { boundedMediaUrl, limitMediaList, MAX_PAGE_ENTRIES, MAX_POST_ATTACHMENTS, MAX_THUMBNAILS } from '../../../mediaLimits.js'
 import { count, dateTimestamp, MAX_DISPLAY_NAME_LENGTH, MAX_TITLE_LENGTH } from '../../../platforms/normalize.js'
 
 // The lists an instance sends are bounded by count, but a page of entries
@@ -131,11 +131,13 @@ export function createInvidiousFeedParsers(instanceUrl, proxyImages = () => true
 
     if (currentInstance === null) {
       if (!proxyImages()) {
-        return url
+        return boundedMediaUrl(url)
       }
       currentInstance = instanceUrl()
     }
-    return url.replace(/^https:\/\/(?:yt[34]\.ggpht\.com|yt3\.googleusercontent\.com|i\d*\.ytimg\.com)(?=[/?#]|$)/, `${currentInstance}/ggpht`)
+    // An address past the media bound is no address, like a missing one;
+    // the rewritten address is what gets stored and requested.
+    return boundedMediaUrl(url.replace(/^https:\/\/(?:yt[34]\.ggpht\.com|yt3\.googleusercontent\.com|i\d*\.ytimg\.com)(?=[/?#]|$)/, `${currentInstance}/ggpht`))
   }
 
   /**
@@ -154,6 +156,10 @@ export function createInvidiousFeedParsers(instanceUrl, proxyImages = () => true
     const videos = limitMediaList(response?.videos, MAX_PAGE_ENTRIES)
       .filter(video => video && typeof video === 'object')
     videos.forEach(boundInvidiousEntryText)
+    // These entries are cached whole, so their thumbnail lists get the
+    // same bound the main-thread lists get in boundEntryLists; without it
+    // one page could cache a hundred thousand thumbnail addresses.
+    videos.forEach(boundEntryThumbnails)
     if (feedType === 'shorts') {
       videos.forEach(video => {
         normalizeEntryCounts(video)
@@ -179,6 +185,19 @@ export function createInvidiousFeedParsers(instanceUrl, proxyImages = () => true
           return thumbnail
         })
       : []
+  }
+
+  /** The thumbnail lists of one retained entry, bounded without rewriting. */
+  function boundEntryThumbnails(entry) {
+    for (const field of ['videoThumbnails', 'authorThumbnails']) {
+      if (field in entry) {
+        // Another shape is no list at all; keeping it would cache it whole.
+        entry[field] = Array.isArray(entry[field])
+          ? entry[field].slice(0, MAX_THUMBNAILS)
+              .filter(thumbnail => thumbnail && typeof thumbnail === 'object' && boundedMediaUrl(thumbnail.url) !== null)
+          : []
+      }
+    }
   }
 
   function parseInvidiousCommunityData(data) {
@@ -227,6 +246,9 @@ export function createInvidiousFeedParsers(instanceUrl, proxyImages = () => true
       normalizeEntryCounts(data)
       normalizeLengthSeconds(data)
       data.videoThumbnails = parseInvidiousThumbnails(data.videoThumbnails)
+      if ('authorThumbnails' in data) {
+        data.authorThumbnails = parseInvidiousThumbnails(data.authorThumbnails)
+      }
       return {
         type: data.type,
         content: data
@@ -272,6 +294,20 @@ export function createInvidiousFeedParsers(instanceUrl, proxyImages = () => true
     if (data.type === 'playlist') {
       boundInvidiousEntryText(data)
       normalizeEntryCounts(data)
+      boundEntryThumbnails(data)
+      if ('playlistThumbnail' in data) {
+        data.playlistThumbnail = boundedMediaUrl(data.playlistThumbnail) ?? ''
+      }
+      if ('videos' in data) {
+        data.videos = limitMediaList(data.videos, MAX_PAGE_ENTRIES)
+          .filter(video => video && typeof video === 'object')
+        data.videos.forEach(video => {
+          boundInvidiousEntryText(video)
+          normalizeEntryCounts(video)
+          normalizeLengthSeconds(video)
+          boundEntryThumbnails(video)
+        })
+      }
       return {
         type: data.type,
         content: data

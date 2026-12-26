@@ -247,6 +247,89 @@ test('oversized subscription feed pages and post attachments examine only a page
   assert.equal(poll[0].postContent.content.length, 32)
 })
 
+test('bounds thumbnail lists and addresses in subscription feeds and post attachments', () => {
+  const big = 'x'.repeat(200_000)
+  const atCap = `https://images.example/${'a'.repeat(8192 - 'https://images.example/'.length)}`
+  const feed = normalizeInvidiousSubscriptionFeed('videos', {
+    videos: [{
+      videoId: 'big',
+      videoThumbnails: [
+        { url: atCap },
+        { url: `https://images.example/${big}` },
+        ...Array.from({ length: 100_000 }, () => ({ url: 'https://images.example/a.jpg' }))
+      ],
+      authorThumbnails: Array.from({ length: 100_000 }, () => ({ url: big }))
+    }, {
+      videoId: 'wrong-shape',
+      videoThumbnails: big,
+      authorThumbnails: big
+    }]
+  }, CHANNEL_ID)
+  // The first 32 are examined, the oversized address among them dropped,
+  // and an address exactly at the bound kept whole.
+  assert.equal(feed[0].videoThumbnails.length, 31)
+  assert.equal(feed[0].videoThumbnails[0].url, atCap)
+  assert.deepEqual(feed[0].authorThumbnails, [])
+  // A thumbnail field in another shape is no list, not text to cache whole.
+  assert.deepEqual(feed[1].videoThumbnails, [])
+  assert.deepEqual(feed[1].authorThumbnails, [])
+
+  const posts = normalizeInvidiousSubscriptionFeed('posts', {
+    comments: [
+      {
+        commentId: 'video-post',
+        contentHtml: 'Hi',
+        authorThumbnails: [{ url: `https://i.ytimg.com/${big}` }, { url: 'https://i.ytimg.com/a.jpg' }],
+        attachment: {
+          type: 'video',
+          videoId: 'shared',
+          authorThumbnails: Array.from({ length: 100_000 }, () => ({ url: big }))
+        }
+      },
+      {
+        commentId: 'playlist-post',
+        contentHtml: 'Hi',
+        authorThumbnails: [],
+        attachment: {
+          type: 'playlist',
+          playlistId: 'PLx',
+          playlistThumbnail: big,
+          videos: Array.from({ length: 100_000 }, (_, index) => ({
+            videoId: `v${index}`,
+            title: big,
+            videoThumbnails: [{ url: big }]
+          }))
+        }
+      }
+    ]
+  }, CHANNEL_ID)
+  assert.deepEqual(posts[0].authorThumbnails.map(thumbnail => thumbnail.url),
+    [null, 'https://invidious.example/ggpht/a.jpg'])
+  assert.equal(posts[0].postContent.content.authorThumbnails.length, 32)
+  assert.ok(posts[0].postContent.content.authorThumbnails.every(thumbnail => thumbnail.url === null))
+  assert.equal(posts[1].postContent.content.playlistThumbnail, '')
+  assert.equal(posts[1].postContent.content.videos.length, 100)
+  assert.equal(posts[1].postContent.content.videos[0].title.length, 500)
+  assert.deepEqual(posts[1].postContent.content.videos[0].videoThumbnails, [])
+
+  const wrongShape = normalizeInvidiousSubscriptionFeed('posts', {
+    comments: [{
+      commentId: 'wrong-shape',
+      contentHtml: 'Hi',
+      authorThumbnails: [],
+      attachment: { type: 'playlist', playlistId: 'PLy', videos: big, videoThumbnails: big }
+    }, {
+      commentId: 'wrong-shape-video',
+      contentHtml: 'Hi',
+      authorThumbnails: [],
+      attachment: { type: 'video', videoId: 'shared', authorThumbnails: big }
+    }]
+  }, CHANNEL_ID)
+  assert.deepEqual(wrongShape[0].postContent.content.videos, [])
+  assert.deepEqual(wrongShape[0].postContent.content.videoThumbnails, [])
+  assert.deepEqual(wrongShape[1].postContent.content.authorThumbnails, [])
+})
+
 test('cuts absurd entry and post text an instance sends, keeping real text whole', () => {
   const big = 'x'.repeat(200_000)
   const feed = normalizeInvidiousSubscriptionFeed('videos', {
