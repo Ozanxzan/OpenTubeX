@@ -18,12 +18,18 @@ const NESTED_MENU_STATE = 'data-nested-menu-open'
 const ANY_MENU_ELEMENT = '.shaka-overflow-menu, .shaka-settings-menu, .shaka-sub-menu, .shaka-context-menu'
 const OPEN_ANY_MENU = '.shaka-overflow-menu:not(.shaka-hidden), .shaka-settings-menu:not(.shaka-hidden), .shaka-sub-menu:not(.shaka-hidden), .shaka-context-menu:not(.shaka-hidden)'
 const ANY_MENU_STATE = 'data-ft-any-menu-open'
+// The menu stack hanging below the Shorts More button: the overflow menu,
+// then a settings menu replacing it. Submenus live inside the overflow
+// menu, and a context menu's submenu was opened another way.
+const OPEN_SHORTS_MENU = '.shaka-overflow-menu:not(.shaka-hidden), .shaka-settings-menu:not(.shaka-hidden)'
 
 /**
  * Marks the player while its seek bar is hovered or a control bar tooltip
  * shows, or a nested menu is open, so that its overlays can make way for them
  * (`fullscreen.css`), and the options button while a menu is open
- * (`controlBar.css`).
+ * (`controlBar.css`). It also reports the Shorts More button expanded while
+ * its menu is open: that button only clicks Shaka's hidden overflow button,
+ * so Shaka's own `aria-expanded` lands where nobody can reach it.
  *
  * A `.ftVideoPlayer:has(...) .overlay` rule would need no script, but Chromium
  * restyles every descendant of such an ancestor that any rule like it could
@@ -58,6 +64,9 @@ export function mirrorControlStates(player, controlsContainer) {
     })
   }
 
+  /** @type {HTMLElement | null} */
+  let shortsButton = null
+
   function updateMenuStates() {
     const open = controlsContainer.querySelector(OPEN_MENU) !== null
     for (const button of controlsContainer.querySelectorAll('.shaka-overflow-menu-button')) {
@@ -65,6 +74,21 @@ export function mirrorControlStates(player, controlsContainer) {
     }
     player.toggleAttribute(NESTED_MENU_STATE, controlsContainer.querySelector(OPEN_NESTED_MENU) !== null)
     controlsContainer.toggleAttribute(ANY_MENU_STATE, controlsContainer.querySelector(OPEN_ANY_MENU) !== null)
+    if (!shortsButton?.isConnected) shortsButton = player.querySelector('.shortsOverflowButton')
+    const shortsMenuOpen = controlsContainer.querySelector(OPEN_SHORTS_MENU) !== null
+    shortsButton?.setAttribute('aria-expanded', String(shortsMenuOpen))
+    // Shaka resets its menu buttons' aria-expanded only in their own click
+    // handlers, so a menu closed by an outside click or the close timer
+    // leaves the button that opened it reporting expanded. Once no overflow,
+    // settings or submenu is open, none of them is expanded.
+    if (!open && !shortsMenuOpen) {
+      for (const button of controlsContainer.querySelectorAll(
+        '.shaka-overflow-menu-button, .shaka-overflow-button')) {
+        if (button.getAttribute('aria-expanded') === 'true') {
+          button.setAttribute('aria-expanded', 'false')
+        }
+      }
+    }
   }
   // Menus also close on timers and clicks elsewhere, so follow their classes.
   const menuObserver = new MutationObserver((records) => {
@@ -99,5 +123,6 @@ export function mirrorControlStates(player, controlsContainer) {
     for (const button of controlsContainer.querySelectorAll('.shaka-overflow-menu-button')) {
       button.removeAttribute(MENU_BUTTON_STATE)
     }
+    shortsButton?.setAttribute('aria-expanded', 'false')
   }
 }

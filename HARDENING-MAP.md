@@ -1902,3 +1902,16 @@ channel dan video utama ikut dinormalisasi.
 Lint, typecheck, test 52 lulus. Sisa pratinjau
 playlist lengthSeconds mentah, correctedQuery
 panjang, e2e sortir, perangkat fisik, plural i18n.
+
+### 2026-12-27 ronde 133, commit ronde ini
+
+Pekerja 1: tombol More Shorts melaporkan
+aria-expanded dari tumpukan menu Shaka.
+Pekerja 2: normalisasi transkrip di-cache WeakMap,
+4.500 segmen 15,58 ms jadi 0,91 ms per ketikan.
+Peninjau: tombol menu Shaka reguler tidak lagi basi
+true sesudah tutup klik luar atau timer; cache
+transkrip bersih fuzz mutasi 20.000.
+Lint, typecheck, test 14 lulus. Sisa panel toggle
+ambigu, correctedQuery panjang, e2e sortir,
+perangkat fisik, plural i18n.

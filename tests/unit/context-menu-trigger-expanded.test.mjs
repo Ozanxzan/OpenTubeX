@@ -4,6 +4,7 @@ import test from 'node:test'
 import vm from 'node:vm'
 
 import { reportMenuTriggerExpanded } from '../../src/renderer/components/FtContextMenu/contextMenuTrigger.js'
+import { mirrorControlStates } from '../../src/renderer/helpers/player/controlStateAttributes.js'
 
 function fakeTrigger(attributes = {}) {
   const values = new Map(Object.entries(attributes))
@@ -303,4 +304,160 @@ test('plain FtIconButton menu triggers announce their menu', () => {
     .find(block => block.includes('openShortsOverflowMenu'))
   assert.ok(shortsTrigger, 'ShortsTopControls has an overflow button')
   assert.match(shortsTrigger, /aria-haspopup="menu"/)
+})
+
+test('the Shorts More button reports its Shaka menu expanded and collapsed', () => {
+  // The visible Shorts button only clicks Shaka's hidden overflow button,
+  // so Shaka's own aria-expanded lands on a button nobody can reach. The
+  // menu stack hanging below the Shorts button (the overflow menu, then a
+  // settings menu replacing it) must be reported on the visible button,
+  // while a context menu's submenu, opened another way, must not.
+  const shorts = readFileSync(
+    new URL('../../src/renderer/components/FtShakaVideoPlayer/overlays/ShortsTopControls.vue', import.meta.url), 'utf8')
+  const shortsTrigger = (shorts.match(/<button\b[\s\S]*?>/g) ?? [])
+    .find(block => block.includes('openShortsOverflowMenu'))
+  assert.ok(shortsTrigger, 'ShortsTopControls has an overflow button')
+  assert.match(shortsTrigger, /shortsOverflowButton/)
+  assert.match(shortsTrigger, /aria-expanded="false"/)
+
+  const matchesPart = (element, part) => {
+    if (part.includes(':hover') || part.includes(':focus')) return false
+    const excluded = [...part.matchAll(/:not\(\.([\w-]+)\)/g)].map(match => match[1])
+    const required = [...part.replaceAll(/:not\(\.[\w-]+\)/g, '').matchAll(/\.([\w-]+)/g)]
+      .map(match => match[1])
+    return required.every(name => element.classes.has(name)) &&
+      excluded.every(name => !element.classes.has(name))
+  }
+  class FakeElement {
+    constructor(classes = []) {
+      this.classes = new Set(classes)
+      this.children = []
+      this.attributes = new Map()
+      this.ownerDocument = { addEventListener() {}, removeEventListener() {} }
+    }
+
+    append(...children) {
+      this.children.push(...children)
+      return this
+    }
+
+    matches(selector) {
+      return selector.split(',').some(part => matchesPart(this, part.trim()))
+    }
+
+    querySelectorAll(selector) {
+      const found = []
+      const visit = (element) => {
+        for (const child of element.children) {
+          if (child.matches(selector)) found.push(child)
+          visit(child)
+        }
+      }
+      visit(this)
+      return found
+    }
+
+    querySelector(selector) {
+      return this.querySelectorAll(selector)[0] ?? null
+    }
+
+    toggleAttribute(name, force) {
+      if (force) this.attributes.set(name, '')
+      else this.attributes.delete(name)
+      return Boolean(force)
+    }
+
+    setAttribute(name, value) {
+      this.attributes.set(name, String(value))
+    }
+
+    getAttribute(name) {
+      return this.attributes.get(name) ?? null
+    }
+
+    removeAttribute(name) {
+      this.attributes.delete(name)
+    }
+
+    addEventListener() {}
+
+    removeEventListener() {}
+  }
+
+  const overflowMenu = new FakeElement(['shaka-overflow-menu', 'shaka-hidden'])
+  const settingsMenu = new FakeElement(['shaka-settings-menu', 'shaka-hidden'])
+  const contextSubmenu = new FakeElement(['shaka-sub-menu', 'shaka-hidden'])
+  const overflowButton = new FakeElement(['shaka-overflow-menu-button'])
+  const settingsButton = new FakeElement(['shaka-overflow-button'])
+  const controls = new FakeElement(['shaka-controls-container']).append(
+    overflowButton,
+    settingsButton,
+    overflowMenu,
+    settingsMenu,
+    new FakeElement(['shaka-context-menu', 'shaka-hidden']).append(contextSubmenu)
+  )
+  const shortsButton = new FakeElement(['shortsTopControl', 'shortsOverflowButton'])
+  shortsButton.setAttribute('aria-expanded', 'false')
+  const player = new FakeElement(['ftVideoPlayer']).append(shortsButton, controls)
+
+  let menuObserverCallback
+  const globals = ['Element', 'MutationObserver', 'requestAnimationFrame', 'cancelAnimationFrame']
+  const saved = globals.map(name => [name, globalThis[name]])
+  globalThis.Element = FakeElement
+  globalThis.MutationObserver = class {
+    constructor(callback) {
+      menuObserverCallback = callback
+    }
+
+    observe() {}
+
+    disconnect() {}
+  }
+  globalThis.requestAnimationFrame = () => 1
+  globalThis.cancelAnimationFrame = () => {}
+  try {
+    const cleanup = mirrorControlStates(player, controls)
+    const menuClassChanged = menu => menuObserverCallback([{ target: menu }])
+    assert.equal(shortsButton.getAttribute('aria-expanded'), 'false')
+
+    overflowButton.setAttribute('aria-expanded', 'true')
+    overflowMenu.classes.delete('shaka-hidden')
+    menuClassChanged(overflowMenu)
+    assert.equal(shortsButton.getAttribute('aria-expanded'), 'true')
+    assert.equal(overflowButton.getAttribute('aria-expanded'), 'true')
+
+    // A settings menu replacing the overflow menu keeps it expanded.
+    overflowMenu.classes.add('shaka-hidden')
+    settingsMenu.classes.delete('shaka-hidden')
+    menuClassChanged(settingsMenu)
+    assert.equal(shortsButton.getAttribute('aria-expanded'), 'true')
+
+    // Closing it (outside click, Escape, choosing an item) collapses it,
+    // and a context menu submenu opened another way does not expand it.
+    settingsMenu.classes.add('shaka-hidden')
+    contextSubmenu.classes.delete('shaka-hidden')
+    menuClassChanged(contextSubmenu)
+    assert.equal(shortsButton.getAttribute('aria-expanded'), 'false')
+
+    // Shaka resets its own menu buttons' aria-expanded only in their click
+    // handlers, so closing every menu another way (outside click, the close
+    // timer) must not leave them reporting expanded.
+    overflowButton.setAttribute('aria-expanded', 'true')
+    settingsButton.setAttribute('aria-expanded', 'true')
+    contextSubmenu.classes.add('shaka-hidden')
+    menuClassChanged(contextSubmenu)
+    assert.equal(overflowButton.getAttribute('aria-expanded'), 'false')
+    assert.equal(settingsButton.getAttribute('aria-expanded'), 'false')
+
+    overflowMenu.classes.delete('shaka-hidden')
+    menuClassChanged(overflowMenu)
+    assert.equal(shortsButton.getAttribute('aria-expanded'), 'true')
+    cleanup()
+    assert.equal(shortsButton.getAttribute('aria-expanded'), 'false')
+  } finally {
+    for (const [name, value] of saved) {
+      if (value === undefined) delete globalThis[name]
+      else globalThis[name] = value
+    }
+  }
 })

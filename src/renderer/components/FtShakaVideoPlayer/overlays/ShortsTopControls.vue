@@ -80,11 +80,13 @@
           aria-hidden="true"
         />
       </button>
+      <!-- aria-expanded mirrors the Shaka menu this opens, see mirrorControlStates -->
       <button
         type="button"
-        class="shortsTopControl"
+        class="shortsTopControl shortsOverflowButton"
         :aria-label="$t('Video.More Options')"
         aria-haspopup="menu"
+        aria-expanded="false"
         @click.stop="openShortsOverflowMenu($event)"
       >
         <ft-icon :icon="['fas', 'ellipsis-vertical']" />
