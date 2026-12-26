@@ -403,7 +403,7 @@ export function createShortsFeedNavigation({
       event.shiftKey ||
       ['INPUT', 'SELECT', 'TEXTAREA'].includes(target?.tagName ?? '') ||
       target?.isContentEditable ||
-      target?.closest?.('[role="dialog"], [role="menu"]')
+      target?.closest?.('[role="dialog"], [role="menu"], [role="listbox"], [role="combobox"], [role="slider"], [role="spinbutton"]')
     ) {
       return
     }

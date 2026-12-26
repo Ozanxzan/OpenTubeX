@@ -97,7 +97,7 @@ function parseComment(comment) {
     color: typeof color === 'string' && /^#[\da-f]{6}$/i.test(color) ? color : '',
     offset,
     emotes: getTwitchReplayEmotes(fragments),
-    badges: getTwitchReplayBadges(list(message.user_badges).map(badge => ({ setID: badge?._id, version: badge?.version })))
+    badges: getTwitchReplayBadges(list(message.user_badges))
   }]
 }
 

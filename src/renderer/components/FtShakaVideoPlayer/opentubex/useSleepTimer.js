@@ -57,6 +57,16 @@ export function useSleepTimer({ getVideoId, getCurrentTime, getPlaybackRate, isP
   /** When a running duration timer expires, or null while it is paused. */
   let endsAt = null
 
+  // Storage only carries the timer across a reload. If it refuses writes
+  // (full, private mode, a WebView without it), the timer still runs and
+  // expires in this page instead of never starting or never pausing.
+  /** @param {object} timer */
+  function storeTimer(timer) {
+    try {
+      sessionStorage.setItem(storageKey, JSON.stringify(timer))
+    } catch {}
+  }
+
   // Only the remaining time shown in the menu needs the ticks, so they stop
   // while the app is hidden. The expiration has its own timeout.
   function updateRemainingTicker() {
@@ -77,11 +87,11 @@ export function useSleepTimer({ getVideoId, getCurrentTime, getPlaybackRate, isP
     if (endsAt === null) return
     updateRemainingTime()
     if (mode.value !== 'duration') return
-    sessionStorage.setItem(storageKey, JSON.stringify({
+    storeTimer({
       mode: mode.value,
       durationMinutes: durationMinutes.value,
       remainingMs: remainingMs.value,
-    }))
+    })
   }
 
   function clearScheduledUpdates() {
@@ -108,7 +118,9 @@ export function useSleepTimer({ getVideoId, getCurrentTime, getPlaybackRate, isP
   }
 
   function clearStoredTimer() {
-    sessionStorage.removeItem(storageKey)
+    try {
+      sessionStorage.removeItem(storageKey)
+    } catch {}
   }
 
   function resetState() {
@@ -136,7 +148,8 @@ export function useSleepTimer({ getVideoId, getCurrentTime, getPlaybackRate, isP
       return
     }
 
-    remainingMs.value = Math.max(0, endsAt - Date.now())
+    // A clock moved backwards must not stretch the timer past its duration.
+    remainingMs.value = Math.min(durationMinutes.value * 60_000, Math.max(0, endsAt - Date.now()))
 
     if (remainingMs.value === 0) {
       expireDurationTimer()
@@ -146,11 +159,11 @@ export function useSleepTimer({ getVideoId, getCurrentTime, getPlaybackRate, isP
   // A running timer stores its deadline once, rather than its remaining time
   // on every tick.
   function storeDurationTimer() {
-    sessionStorage.setItem(storageKey, JSON.stringify({
+    storeTimer({
       mode: mode.value,
       durationMinutes: durationMinutes.value,
       ...(endsAt === null ? { remainingMs: remainingMs.value } : { endsAt }),
-    }))
+    })
   }
 
   function resumeCountdown() {
@@ -223,10 +236,10 @@ export function useSleepTimer({ getVideoId, getCurrentTime, getPlaybackRate, isP
     targetVideoId = videoId
     targetChapterEndSeconds = null
 
-    sessionStorage.setItem(storageKey, JSON.stringify({
+    storeTimer({
       mode: mode.value,
       videoId,
-    }))
+    })
   }
 
   /** @param {number} endSeconds */
@@ -243,7 +256,7 @@ export function useSleepTimer({ getVideoId, getCurrentTime, getPlaybackRate, isP
     targetVideoId = videoId
     targetChapterEndSeconds = endSeconds
 
-    sessionStorage.setItem(storageKey, JSON.stringify({ mode: mode.value, videoId, endSeconds }))
+    storeTimer({ mode: mode.value, videoId, endSeconds })
     checkChapterBoundary()
   }
 
@@ -324,9 +337,14 @@ export function useSleepTimer({ getVideoId, getCurrentTime, getPlaybackRate, isP
       isSleepTimerDuration(storedTimer.durationMinutes) &&
       (Number.isFinite(storedTimer.remainingMs) || Number.isFinite(storedTimer.endsAt))
     ) {
-      const restoredRemainingMs = Number.isFinite(storedTimer.remainingMs)
-        ? storedTimer.remainingMs
-        : Math.max(0, storedTimer.endsAt - Date.now())
+      // Cap at the chosen duration: a clock moved backwards or a damaged
+      // entry would otherwise overflow setTimeout and expire at once.
+      const restoredRemainingMs = Math.min(
+        storedTimer.durationMinutes * 60_000,
+        Number.isFinite(storedTimer.remainingMs)
+          ? storedTimer.remainingMs
+          : Math.max(0, storedTimer.endsAt - Date.now())
+      )
 
       if (restoredRemainingMs <= 0) {
         clearStoredTimer()

@@ -13,13 +13,19 @@ const GLOBAL_BADGES_QUERY = `query { badges { ${BADGE_FIELDS} } }`
 const CHANNEL_BADGES_QUERY = `query($id: ID!) { user(id: $id) { broadcastBadges { ${BADGE_FIELDS} } } }`
 const BADGE_KEY = /^[\w-]+\/[\w-]+$/
 const CACHE_MS = 60 * 60 * 1000
+// Every badge of a message renders an image, and hundreds of messages show
+// at once, so one message naming badges without end multiplies into the
+// whole chat. Twitch itself shows a handful per user.
+const MAX_MESSAGE_BADGES = 20
 
 /**
  * @param {any} badge a badge of Twitch's API
  * @returns {string | null} its key, null when it names no badge
  */
 function getBadgeKey(badge) {
-  const key = typeof badge?.setID === 'string' && typeof badge.version === 'string' ? `${badge.setID}/${badge.version}` : ''
+  // A saved chat file names the set `_id` instead of `setID`.
+  const setID = typeof badge?.setID === 'string' ? badge.setID : badge?._id
+  const key = typeof setID === 'string' && typeof badge.version === 'string' ? `${setID}/${badge.version}` : ''
   return BADGE_KEY.test(key) ? key : null
 }
 
@@ -29,7 +35,21 @@ function getBadgeKey(badge) {
  * @returns {string[]}
  */
 export function parseTwitchBadgesTag(tag) {
-  return (tag ?? '').split(',').filter(key => BADGE_KEY.test(key))
+  // Scanned lazily, not split: a tag naming badges without end must not
+  // allocate every name before the cap stops the reading.
+  return cappedBadges((function * () {
+    const text = tag ?? ''
+    let start = 0
+    while (start <= text.length) {
+      const end = text.indexOf(',', start)
+      if (end === -1) {
+        yield text.slice(start)
+        break
+      }
+      yield text.slice(start, end)
+      start = end + 1
+    }
+  })())
 }
 
 /**
@@ -38,7 +58,27 @@ export function parseTwitchBadgesTag(tag) {
  */
 export function getTwitchReplayBadges(badges) {
   if (!Array.isArray(badges)) return []
-  return badges.flatMap(badge => getBadgeKey(badge) ?? [])
+  return cappedBadges((function * () {
+    for (const badge of badges) yield getBadgeKey(badge)
+  })())
+}
+
+/**
+ * The badges of one message, each once and at most a screenful of them.
+ * Reading stops at the cap, so the rest of a huge list is never walked.
+ * @param {Iterable<string | null>} keys
+ * @returns {string[]}
+ */
+function cappedBadges(keys) {
+  const capped = []
+  const seen = new Set()
+  for (const key of keys) {
+    if (key === null || !BADGE_KEY.test(key) || seen.has(key)) continue
+    seen.add(key)
+    capped.push(key)
+    if (capped.length >= MAX_MESSAGE_BADGES) break
+  }
+  return capped
 }
 
 /**

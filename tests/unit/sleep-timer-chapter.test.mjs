@@ -8,16 +8,22 @@ const source = readFileSync(new URL('../../src/renderer/components/FtShakaVideoP
   .replace(/^import .*$/gm, '')
   .replace(/^export /gm, '')
 
-function createTimer(t, stored = null) {
+function createTimer(t, stored = null, { paused = false, throwOnWrite = false } = {}) {
   t.mock.timers.enable({ apis: ['setTimeout', 'setInterval'] })
   const entries = new Map(stored ? [['OpenTubeX/sleepTimer', JSON.stringify(stored)]] : [])
   const storage = {
     getItem: key => entries.get(key) ?? null,
-    setItem: (key, value) => entries.set(key, value),
-    removeItem: key => entries.delete(key),
+    setItem: (key, value) => {
+      if (throwOnWrite) throw new Error('storage unavailable')
+      entries.set(key, value)
+    },
+    removeItem: key => {
+      if (throwOnWrite) throw new Error('storage unavailable')
+      entries.delete(key)
+    },
   }
   const videoId = ref('video-one')
-  const video = { currentTime: 9, playbackRate: 1, paused: false, seeking: false }
+  const video = { currentTime: 9, playbackRate: 1, paused, seeking: false }
   let expired = 0
   let restore
   const scope = effectScope()
@@ -117,4 +123,35 @@ test('restores a duration between the presets', t => {
   const player = createTimer(t, { mode: 'duration', durationMinutes: 25, remainingMs: 60_000 })
   assert.equal(player.timer.mode.value, 'duration')
   assert.equal(player.timer.durationMinutes.value, 25)
+})
+
+test('a restored remaining time never exceeds the chosen duration', t => {
+  // A clock moved backwards (or a damaged entry) can leave a remaining time
+  // far beyond the duration; an uncapped one overflows setTimeout and the
+  // timer would expire at once instead of after the chosen minutes.
+  const player = createTimer(
+    t,
+    { mode: 'duration', durationMinutes: 5, remainingMs: 999_999_999 },
+    { paused: true }
+  )
+  assert.equal(player.timer.mode.value, 'duration')
+  assert.equal(player.timer.remainingMs.value, 5 * 60_000)
+  assert.equal(JSON.parse(player.entries.get('OpenTubeX/sleepTimer')).remainingMs, 5 * 60_000)
+})
+
+test('storage that refuses writes does not stop the timer from expiring', t => {
+  const player = createTimer(t, null, { throwOnWrite: true })
+  player.timer.startDuration(5)
+  assert.equal(player.timer.mode.value, 'duration')
+
+  // Pausing and resuming also store the timer; neither may throw or lose it.
+  player.timer.pauseCountdown()
+  t.mock.timers.tick(5 * 60_000)
+  assert.equal(player.expired, 0)
+  player.timer.resumeCountdown()
+  t.mock.timers.tick(5 * 60_000)
+
+  assert.equal(player.video.paused, true)
+  assert.equal(player.timer.mode.value, null)
+  assert.equal(player.expired, 1)
 })

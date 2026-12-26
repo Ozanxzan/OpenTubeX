@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { getReplyMentionLength, mentionsTwitchAccount, parseTwitchAction, parseTwitchChatColor, parseTwitchChatNotice, parseTwitchChatRemoval, parseTwitchChatUser, parseTwitchIrcCommand, parseTwitchIrcMessage, parseTwitchSharedChat, parseTwitchMembership, parseTwitchRecentMessages, parseTwitchRoomState, parseTwitchReplayPage, parseTwitchUserNotice } from '../../src/renderer/views/ExternalMedia/twitchChat.js'
 import { parseTwitchCheermotes, splitTwitchMessageText } from '../../src/renderer/views/ExternalMedia/twitchMessageParts.js'
-import { parseTwitchBadges } from '../../src/renderer/views/ExternalMedia/twitchBadges.js'
+import { getTwitchReplayBadges, parseTwitchBadges, parseTwitchBadgesTag } from '../../src/renderer/views/ExternalMedia/twitchBadges.js'
 
 test('parses tagged IRC chat without interpreting message text as markup', () => {
   const message = parseTwitchIrcMessage('@badge-info=subscriber/14;badges=moderator/1,subscriber/12,final-fantasy-xiv-fan-festival-2026-eu---content-unlock-quest-chat/1;display-name=Viewer;color=#123ABC;id=abc;tmi-sent-ts=1234 :viewer!viewer@viewer.tmi.twitch.tv PRIVMSG #example :<b>hello</b>')
@@ -215,6 +215,28 @@ test('parses VOD comments and continuation cursor', () => {
     channelId: null,
     cursor: 'next'
   })
+})
+
+test('caps the badges of one message, each once', () => {
+  // Hundreds of messages render at once and every badge is an image, so a
+  // message naming badges without end must not multiply into the chat.
+  const many = Array.from({ length: 100000 }, (_, index) => `badge${index}/1`)
+  assert.deepEqual(parseTwitchBadgesTag(many.join(',')), many.slice(0, 20))
+  assert.deepEqual(
+    getTwitchReplayBadges(many.map(key => ({ setID: key.split('/')[0], version: '1' }))),
+    many.slice(0, 20)
+  )
+  assert.deepEqual(parseTwitchBadgesTag('vip/1,vip/1,moderator/1'), ['vip/1', 'moderator/1'])
+  assert.deepEqual(
+    getTwitchReplayBadges([{ setID: 'vip', version: '1' }, { setID: 'vip', version: '1' }]),
+    ['vip/1']
+  )
+  // A saved chat file names the set `_id`; its badges cap and dedupe the same.
+  assert.deepEqual(
+    getTwitchReplayBadges(many.map(key => ({ _id: key.split('/')[0], version: '1' }))),
+    many.slice(0, 20)
+  )
+  assert.deepEqual(parseTwitchBadgesTag('bad key/1,moderator/1,,vip/1'), ['moderator/1', 'vip/1'])
 })
 
 test('loads badge images only from Twitch', () => {

@@ -175,6 +175,12 @@ test('arrow and page keys navigate unless the user is typing or using another su
     keydown('ArrowDown', { target: { tagName: 'INPUT', closest: () => null } }),
     keydown('ArrowDown', { target: { tagName: 'DIV', isContentEditable: true, closest: () => null } }),
     keydown('ArrowDown', { target: { tagName: 'DIV', closest: selector => selector.includes('dialog') ? {} : null } }),
+    // The add-to-playlist and icon-button dropdowns are listboxes whose own
+    // arrow keys move between options; the feed must not also navigate.
+    keydown('ArrowDown', { target: { tagName: 'LI', closest: selector => selector.includes('listbox') ? {} : null } }),
+    keydown('ArrowUp', { target: { tagName: 'DIV', closest: selector => selector.includes('combobox') ? {} : null } }),
+    keydown('ArrowDown', { target: { tagName: 'DIV', closest: selector => selector.includes('slider') ? {} : null } }),
+    keydown('ArrowUp', { target: { tagName: 'DIV', closest: selector => selector.includes('spinbutton') ? {} : null } }),
     keydown('ArrowLeft'),
   ]) {
     listener(event)
