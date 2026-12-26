@@ -534,6 +534,24 @@ test('region names from an earlier locale never replace those of a later one', a
   assert.deepEqual(state.setRegionValues, ['DE'])
 })
 
+test('region names fall back to Intl for locales YouTube has no file for', async () => {
+  const context = vm.createContext({
+    process: { env: { GEOLOCATION_NAMES: ['en-US'] } },
+    createStaticDataURL: path => path,
+    fetch: async () => ({
+      json: async () => ({ names: ['United States', 'Germany'], codes: ['US', 'DE'] })
+    }),
+  })
+  const { getRegionData } = vm.runInContext(`${regionDataCounter};\n({\n${regionDataAction}\n})`, context)
+  const state = {}
+  const commit = (type, value) => { state[type] = value }
+
+  await getRegionData({ commit }, 'eo')
+
+  assert.deepEqual(state.setRegionNames, ['Germanujo', 'Usono'])
+  assert.deepEqual(state.setRegionValues, ['DE', 'US'])
+})
+
 test('local search pages past a page that filtering emptied', async () => {
   const search = createSearch('local', {
     searchResults: [],

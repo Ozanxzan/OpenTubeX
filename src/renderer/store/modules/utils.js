@@ -609,6 +609,26 @@ const actions = {
 
     // A later locale change requested other names meanwhile
     if (request !== regionDataRequest) return
+
+    if (!localePathExists && locale !== 'en-US') {
+      // YouTube has no region names for some active locales (br, cy, eo),
+      // so their file is missing; Intl still knows most of the names.
+      try {
+        const displayNames = new Intl.DisplayNames([locale, 'en'], { type: 'region' })
+        const collator = new Intl.Collator(locale)
+        const entries = countries.codes.map((code, index) => ({
+          code,
+          name: displayNames.of(code) ?? countries.names[index]
+        }))
+        entries.sort((a, b) => collator.compare(a.name, b.name))
+        commit('setRegionNames', entries.map(entry => entry.name))
+        commit('setRegionValues', entries.map(entry => entry.code))
+        return
+      } catch {
+        // Keep the English names below.
+      }
+    }
+
     commit('setRegionNames', countries.names)
     commit('setRegionValues', countries.codes)
   },

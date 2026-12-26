@@ -117,10 +117,15 @@ export function formatDate(date, locale, dateFormat = DEFAULT_DATE_FORMAT, optio
     return getFormatter(locale, options).format(time)
   }
 
+  // The options are named for the Gregorian calendar in Latin digits
+  // (`YYYY-MM-DD`), so a locale whose default calendar or digits differ,
+  // such as Persian or Thai, must not silently change the year shown.
   const numericOptions = {
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
+    calendar: 'gregory',
+    numberingSystem: 'latn',
   }
   for (const key of ['calendar', 'numberingSystem', 'timeZone']) {
     if (options[key] !== undefined) numericOptions[key] = options[key]

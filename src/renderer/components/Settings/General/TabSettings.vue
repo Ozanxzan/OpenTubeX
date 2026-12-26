@@ -307,7 +307,9 @@ async function loadTabIcons() {
       })
     } else if (failed > 0) {
       showToast({
-        message: t('Settings.Theme Settings.Loaded Tab Icons With Failures', { loaded, failed }),
+        // The loaded count picks the plural form in translations that
+        // inflect for it, even though the English string has one form.
+        message: t('Settings.Theme Settings.Loaded Tab Icons With Failures', { loaded, failed }, loaded),
         icon: ['fas', 'circle-exclamation'],
       })
     } else {

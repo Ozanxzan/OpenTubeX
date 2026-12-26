@@ -206,10 +206,23 @@ export async function forwardToUpstream(request, env, options = {}) {
       responseHeaders.set(name, value)
     }
   }
+  // Keep the upstream's Vary: it names the request headers its response was
+  // chosen by (Accept, Accept-Encoding, ...), and dropping it lets a cache
+  // serve that variant to requests it was not meant for.
+  const upstreamVary = responseHeaders.get('Vary')
   for (const [name, value] of corsHeaders(request)) {
     responseHeaders.set(name, value)
   }
-  responseHeaders.set('Vary', 'Origin')
+  if (upstreamVary) {
+    const values = upstreamVary.split(',').map(value => value.trim().toLowerCase())
+    if (values.includes('*')) {
+      // A wildcard anywhere in the list means never reuse this response;
+      // it is only valid on its own.
+      responseHeaders.set('Vary', '*')
+    } else if (!values.includes('origin')) {
+      responseHeaders.set('Vary', `${upstreamVary}, Origin`)
+    }
+  }
 
   return new Response(upstreamResponse.body, {
     status: upstreamResponse.status,

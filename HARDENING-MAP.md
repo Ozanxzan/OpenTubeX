@@ -46,8 +46,8 @@ total sesuai aturan 7.
 | platform-lain | `views/ExternalMedia/`, PlatformFilters, daftar platform | sudah dikeraskan 2026-12-26 (ronde 1+6, sebagian: cap respons, URL PeerTube, pagination, chat Twitch, abort, sentuh; verifikasi live platform dan sisa kecil dicatat)
 | data-storage | datastore, settings migrations, profiles, history, playlists, subscriptions data, sync | sudah dikeraskan 2026-12-26 (ronde 2+7, sebagian: merge impor playlist, compact profil, atomik cache/stats, sync paging/auth, cap sesi; antrian tonton snapshot dan sync live dicatat)
 | search-feeds-api | pencarian, feed, parsing respons Invidious/Innertube/RSS | sudah dikeraskan 2026-12-26 (ronde 2+7, sebagian: Popular per instance, handle %40, parser komunitas/RSS, kontinuitas terfilter, cap query; verifikasi live dicatat)
-| i18n-locale | `static/locales`, string terjemahan, format tanggal/angka | sedang dikerjakan pekerja 1 2026-12-26 (ronde 8, penyelesaian sisa)
-| build-deploy | `_scripts/`, konfigurasi rspack/web, Cloudflare Pages, service worker | sedang dikerjakan pekerja 2 2026-12-26 (ronde 8, penyelesaian sisa)
+| i18n-locale | `static/locales`, string terjemahan, format tanggal/angka | sudah dikeraskan 2026-12-26 (ronde 3+8, sebagian: region br/cy/eo, format kustom gregory, validator placeholder, plural; tooltip modifier 47 locale dan plural manusia tidak lengkap dicatat)
+| build-deploy | `_scripts/`, konfigurasi rspack/web, Cloudflare Pages, service worker | sudah dikeraskan 2026-12-26 (ronde 3+8, sebagian: 404 aset, Vary proxy; Docker/Caddy/Electron/Capacitor dan chunk Settings dicatat)
 | a11y-keyboard | fokus keyboard, aria, navigasi gamepad/remote | sudah dikeraskan 2026-12-26 (ronde 4, sebagian: prompt, dropdown, aria, gamepad, slider playlist, toast; fokus sesudah navigasi dan skip link dicatat) |
 | performa | daftar panjang, windowing, observer, animasi, beban library besar | sudah dikeraskan 2026-12-26 (ronde 4, sebagian: observer polyfill, async Swiper/QR/editor, paging RemovedVideos; section Settings async dan FtEmotePicker dicatat) |
 
@@ -392,3 +392,19 @@ cap FIFO search history tidak menghidupkan removal, drop legacy urutan
 aman, publishedText non-string, auto-load halaman kosong dibatasi 5
 lalu tombol Fetch more. Test peninjau 298 lulus, import-preview lulus.
 Sisa: PlatformSearchResults auto-page kosong belum dibatasi sama.
+
+### 2026-12-26 ronde 8, commit ronde ini
+
+Pekerja 1 (i18n-locale): nama region br/cy/eo dari Intl.DisplayNames,
+format tanggal kustom gregory/latn, validator placeholder locale
+manusia di lint-locales, plural Polandia tab icons, placeholder garbled
+fi. Sisa: tooltip modifier 47 locale, locale tanpa terjemahan format
+en-US, plural manusia tidak lengkap, placeholder locale non-aktif.
+
+Pekerja 2 (build-deploy): aset hilang dijawab index.html 200 immutable
+terbukti live, kini public/404.html; Vary proxy digabung bukan ditimpa.
+Docker hanya verifikasi statis konteks, Caddy/Electron/Capacitor belum
+build sungguhan, chunk Settings 864 KB dicatat.
+
+Peninjau ronde 8: validator literal interpolasi dan count implisit,
+plural Polandia saudara, Vary wildcard, komentar _headers 404 diluruskan.

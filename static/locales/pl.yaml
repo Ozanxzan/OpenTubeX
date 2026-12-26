@@ -512,8 +512,8 @@ Settings:
     Load Missing Tab Icons: Załaduj brakujące ikony kart
     Loading Missing Tab Icons: Ładowanie brakujących ikon kart…
     No Missing Tab Icons: Wszystkie obsługiwane ikony kart są już załadowane
-    Loaded Tab Icons: 'Załadowano brakującą ikonę karty: {count} | Załadowano brakujące ikony kart: {count}'
-    Loaded Tab Icons With Failures: Załadowano {loaded} ikony kart; {failed} nie udało się załadować | Załadowano {loaded} ikon kart; {failed} nie udało się załadować
+    Loaded Tab Icons: 'Załadowano brakującą ikonę karty: {count} | Załadowano brakujące ikony kart: {count} | Załadowano brakujących ikon kart: {count}'
+    Loaded Tab Icons With Failures: Załadowano {loaded} ikonę karty; {failed} nie udało się załadować | Załadowano {loaded} ikony kart; {failed} nie udało się załadować | Załadowano {loaded} ikon kart; {failed} nie udało się załadować
     Show Tab Previews: Pokazuj podglądy kart
     Tab Layout:
       Tab Layout: Układ kart

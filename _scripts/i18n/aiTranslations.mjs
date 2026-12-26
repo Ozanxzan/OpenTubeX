@@ -19,7 +19,8 @@ const MULTIPLE_ONLY_PATHS = new Set(MULTIPLE_ONLY_PLURAL_PATHS.map(path => path.
 const TRANSLATION_ONLY_PLURAL_PATHS = new Set([
   'Video\0External Media\0Dislikes',
   'Video\0External Media\0Reposts',
-  'Video\0External Media\0Saves'
+  'Video\0External Media\0Saves',
+  'Settings\0Theme Settings\0Loaded Tab Icons With Failures'
 ])
 
 function readYaml(path) {

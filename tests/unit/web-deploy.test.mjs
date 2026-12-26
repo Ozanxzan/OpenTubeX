@@ -138,3 +138,47 @@ test('the Invidious proxy restores credentials when a redirect returns to the up
   assert.equal(calls[2].headers.get('Authorization'), 'Bearer secret')
   assert.equal(calls[2].headers.get('Cookie'), 'session=secret')
 })
+
+test('the Invidious proxy keeps the upstream Vary alongside Origin', async () => {
+  const { forwardToUpstream } = await loadUpstream()
+  const originalFetch = globalThis.fetch
+  globalThis.fetch = async () => new Response('ok', {
+    status: 200,
+    headers: { Vary: 'Accept, Accept-Encoding', 'Cache-Control': 'public, max-age=3600' }
+  })
+  try {
+    const response = await forwardToUpstream(
+      new Request('https://example.test/vi/abc/default.jpg'),
+      { INVIDIOUS_UPSTREAM: 'https://upstream.example' },
+      { followRedirects: true }
+    )
+    const vary = response.headers.get('Vary').split(',').map(value => value.trim().toLowerCase())
+    assert.deepEqual(vary.sort(), ['accept', 'accept-encoding', 'origin'])
+
+    // A wildcard anywhere in the list stands alone, and no upstream Vary
+    // still leaves the CORS Vary: Origin in place.
+    for (const [upstreamVary, expected] of [['Accept, *', '*'], [null, 'Origin']]) {
+      globalThis.fetch = async () => new Response('ok', {
+        status: 200,
+        headers: upstreamVary === null ? {} : { Vary: upstreamVary }
+      })
+      const next = await forwardToUpstream(
+        new Request('https://example.test/vi/abc/default.jpg'),
+        { INVIDIOUS_UPSTREAM: 'https://upstream.example' },
+        { followRedirects: true }
+      )
+      assert.equal(next.headers.get('Vary'), expected)
+    }
+  } finally {
+    globalThis.fetch = originalFetch
+  }
+})
+
+test('the web build ships a top-level 404 page so missing assets are not the app page', async () => {
+  // Without public/404.html, Cloudflare Pages answers unmatched paths with
+  // index.html and status 200, which the asset Cache-Control rules then cache
+  // as if it were the missing chunk or static file (proven live 2026-12-26).
+  // The router uses hash history, so no app route needs that fallback.
+  const page = await readFile(new URL('../../public/404.html', import.meta.url), 'utf8')
+  assert.match(page, /404/)
+})

@@ -15,6 +15,13 @@ test('dates outside the Date range format as nothing instead of throwing', () =>
   // numeric form but throws on the ISO form, and `new Date` the opposite.
   assert.equal(formatDate('1700000000000', 'en-US', 'YYYY-MM-DD', { timeZone: 'UTC' }), '2023-11-14')
   assert.equal(formatDate('2023-11-14T22:13:20Z', 'en-US', 'YYYY-MM-DD', { timeZone: 'UTC' }), '2023-11-14')
+  // A named format keeps its Gregorian year and Latin digits in locales
+  // whose default calendar or digits differ; the locale format does not.
+  const timestamp = Date.UTC(2026, 11, 26)
+  for (const locale of ['fa', 'th', 'bn']) {
+    assert.equal(formatDate(timestamp, locale, 'YYYY-MM-DD', { timeZone: 'UTC' }), '2026-12-26')
+  }
+  assert.notEqual(formatDate(timestamp, 'fa', 'locale', { timeZone: 'UTC' }), '2026-12-26')
   // Missing values are not the epoch.
   assert.equal(formatDate(null, 'en-US'), '')
   assert.equal(formatDate(undefined, 'en-US'), '')

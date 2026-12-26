@@ -49,6 +49,12 @@
 /index.html
   Cache-Control: no-cache
 
+# Direct requests only: _headers rules match the requested path, so an
+# unmatched path gets the rules for its own path (e.g. /*.js), not this one.
+# See 404.html for why the page exists.
+/404.html
+  Cache-Control: private, no-cache
+
 # The icons keep their names across builds.
 /icon.svg
   Cache-Control: private, no-cache
