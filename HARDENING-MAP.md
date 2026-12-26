@@ -1617,3 +1617,13 @@ Peninjau bersih dengan bukti.
 Lint, typecheck, test 46 lulus. Sisa raster ikon tanpa
 batas, jumlah caption lokal, e2e sortir, perangkat
 fisik, plural i18n.
+
+### 2026-12-27 ronde 110, commit ronde ini
+
+Pekerja 1: ikon raster maks file 32 MiB, dimensi dan
+piksel dikecilkan canvas, foto besar tetap diterima.
+Pekerja 2: caption lokal maks 32 dan total URL 64 Mi,
+handoff hanya bentuk sah.
+Peninjau: aspek strip tipis hasil skala diperbaiki.
+Lint, typecheck, test 72 lulus. Sisa decode raster
+transien, e2e sortir, perangkat fisik, plural i18n.

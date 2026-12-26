@@ -15,6 +15,67 @@ export async function readIconSvgText(file) {
   return file.text()
 }
 
+// A picked raster icon is decoded whole, yet it is only cropped in a 320px
+// canvas and stored as a 256px icon. Camera photos legitimately run far
+// larger than the SVG cap above or a downloaded avatar, so the file cap is
+// looser, and a decoded image past the dimension caps is scaled down
+// instead of rejected: a 50-108 megapixel photo still loads, but the crop
+// editor never retains more than about 67 MB of pixels for it.
+export const MAX_ICON_RASTER_FILE_SIZE = 32 * 1024 * 1024
+export const MAX_ICON_RASTER_DIMENSION = 8192
+export const MAX_ICON_RASTER_PIXELS = 4096 * 4096
+
+/**
+ * The bitmap of a picked raster icon, rejected before it is decoded when
+ * the file is oversized, and scaled down to the dimension caps above when
+ * the decoded image exceeds them. The original bitmap is closed either
+ * way once it has been scaled or found unusable.
+ * @param {File} file
+ * @param {(file: File) => Promise<ImageBitmap>} [decode]
+ * @param {() => HTMLCanvasElement} [createCanvas]
+ * @returns {Promise<ImageBitmap | HTMLCanvasElement>}
+ */
+export async function loadIconRasterBitmap(
+  file,
+  decode = picked => createImageBitmap(picked),
+  createCanvas = () => document.createElement('canvas')
+) {
+  if (file.size > MAX_ICON_RASTER_FILE_SIZE) throw new Error('Image file is too large')
+
+  const bitmap = await decode(file)
+  const { width, height } = bitmap
+  if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) {
+    bitmap.close?.()
+    throw new Error('Image has no dimensions')
+  }
+
+  const scale = Math.min(
+    1,
+    MAX_ICON_RASTER_DIMENSION / Math.max(width, height),
+    Math.sqrt(MAX_ICON_RASTER_PIXELS / (width * height))
+  )
+  if (scale === 1) return bitmap
+
+  try {
+    const canvas = createCanvas()
+    // Round, not floor: flooring a thin strip just past the dimension cap
+    // (8193x5) would drop a whole pixel of its 5px side and squash it.
+    canvas.width = Math.min(MAX_ICON_RASTER_DIMENSION, Math.max(1, Math.round(width * scale)))
+    canvas.height = Math.min(MAX_ICON_RASTER_DIMENSION, Math.max(1, Math.round(height * scale)))
+    // Rounding both sides up can pass the pixel cap by a hair
+    while (canvas.width * canvas.height > MAX_ICON_RASTER_PIXELS) {
+      if (canvas.width >= canvas.height) canvas.width--
+      else canvas.height--
+    }
+    const context = canvas.getContext('2d')
+    if (!context) throw new Error('Image could not be scaled down')
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
+    return canvas
+  } finally {
+    bitmap.close?.()
+  }
+}
+
 const CROP_CANVAS_SIZE = 320
 const CROP_ARROW_STEP = 4
 const CROP_ARROW_LARGE_STEP = 32

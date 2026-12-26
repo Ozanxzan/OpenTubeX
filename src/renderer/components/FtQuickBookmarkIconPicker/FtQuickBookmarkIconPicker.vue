@@ -163,7 +163,7 @@ import FtFlexBox from '../ft-flex-box/ft-flex-box.vue'
 import FtPrompt from '../FtPrompt/FtPrompt.vue'
 import FtSlider from '../FtSlider/FtSlider.vue'
 
-import { cropKeyDelta, cropPositionPercents, readIconSvgText } from '../../helpers/cropPosition'
+import { cropKeyDelta, cropPositionPercents, loadIconRasterBitmap, readIconSvgText } from '../../helpers/cropPosition'
 import { remoteNavigation } from '../../helpers/gamepadInput'
 import { getQuickBookmarkGlyph, QUICK_BOOKMARK_ICONS } from '../../helpers/quickBookmarkIcons'
 import { pickEmoji } from '../../helpers/strings'
@@ -279,7 +279,7 @@ async function selectImage(event) {
 
 async function loadCropBitmap(file) {
   const isSvg = file.type === 'image/svg+xml' || file.name.toLowerCase().endsWith('.svg')
-  if (!isSvg) return await createImageBitmap(file)
+  if (!isSvg) return await loadIconRasterBitmap(file)
 
   const svg = await readIconSvgText(file)
   const visibleSvg = svg.replaceAll(/\bcurrentColor\b/gi, '#FFFFFF')

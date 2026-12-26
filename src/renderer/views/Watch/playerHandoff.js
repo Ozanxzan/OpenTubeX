@@ -1,3 +1,5 @@
+import { boundedLocalCaptions } from '../../helpers/player/localCaptions.js'
+
 /** Hands the state of a player to the one that replaces it, such as after a reload. */
 export const playerHandoffMethods = {
   /** The player that replaces the current one starts where it is, also without saved progress */
@@ -24,7 +26,7 @@ export const playerHandoffMethods = {
     this.playerHandoffState = {
       captionIndex: Number.isInteger(payload?.captionIndex) ? payload.captionIndex : null,
       captionTimingOffset: Number.isFinite(payload?.captionTimingOffset) ? payload.captionTimingOffset : 0,
-      localCaptions: Array.isArray(payload?.localCaptions) ? payload.localCaptions : [],
+      localCaptions: boundedLocalCaptions(payload?.localCaptions),
       playbackRate: restoredPlaybackRate,
       videoQuality: this.normalizeVideoQuality(payload?.videoQuality) ||
         this.normalizeVideoQuality(this.currentVideoQuality) || null,

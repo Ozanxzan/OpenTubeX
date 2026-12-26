@@ -8,8 +8,11 @@ import { getSubtitleRequestUrl, isTranslatedCaptionUrl } from '../../../helpers/
 import { TranslationDownloadNotConfirmedError } from '../../../helpers/translation/downloadConfirmation'
 import { getPreferredCaption } from '../../../../captionLanguages'
 import {
+  assertLocalCaptionFits,
+  boundedLocalCaptions,
   createLocalCaption,
   LOCAL_CAPTION_FILE_TYPES,
+  MAX_LOCAL_CAPTIONS,
   normalizeLocalCaptionText,
   readLocalCaptionFileText,
 } from '../../../helpers/player/localCaptions'
@@ -136,7 +139,7 @@ export function useCaptionTracks({
    * Subtitle files the user loaded for this video, added again whenever the player reloads it.
    * @type {import('vue').ShallowRef<{ url: string, label: string, language: string, mimeType: string }[]>}
    */
-  const localCaptions = shallowRef(props.playerHandoffState?.localCaptions ?? [])
+  const localCaptions = shallowRef(boundedLocalCaptions(props.playerHandoffState?.localCaptions))
 
   function getTextTrackToEnable(textTracks) {
     return findMatchingTextTrack(textTracks, lastSelectedCaptionTrack) ??
@@ -210,6 +213,9 @@ export function useCaptionTracks({
     // plays the next video after autoplay, which this file is not for.
     const generation = getLoadGeneration()
     try {
+      if (localCaptions.value.length >= MAX_LOCAL_CAPTIONS) {
+        throw new Error('Too many subtitle files loaded')
+      }
       const file = await platformFiles.pickFile({
         description: t('Video.Player.Subtitle File.Subtitle Files'),
         acceptedTypes: LOCAL_CAPTION_FILE_TYPES,
@@ -224,6 +230,9 @@ export function useCaptionTracks({
         return false
       }
       const caption = createLocalCaption(file.name, text, captionPlayer.getTextTracks().map(track => track.label))
+      if (caption) {
+        assertLocalCaptionFits(localCaptions.value, caption)
+      }
       // Check the file now, Shaka would only parse it once the track is shown
       const cues = caption && shaka.text.TextEngine.findParser(caption.mimeType)().parseMedia(
         new TextEncoder().encode(text),

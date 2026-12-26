@@ -9,6 +9,58 @@ export const LOCAL_CAPTION_FILE_TYPES = Object.freeze({
 // so without it a file of any size is read, normalized, encoded, and parsed.
 export const MAX_LOCAL_CAPTION_FILE_SIZE = 16 * 1024 * 1024
 
+// Loaded subtitle files are kept whole as data URLs and added to the player
+// again on every reload, so successive picks need a bound of their own, not
+// just the per-file one: a handful of languages is a lot for one video, and
+// the kept URLs together may hold a few largest files, not grow without end.
+export const MAX_LOCAL_CAPTIONS = 32
+export const MAX_LOCAL_CAPTIONS_TOTAL_URL_LENGTH = 64 * 1024 * 1024
+
+/**
+ * @param {{ url: string }[]} localCaptions the subtitle files already loaded
+ * @param {{ url: string }} caption the next one
+ * @throws when another loaded subtitle file would pass the count or total bound
+ */
+export function assertLocalCaptionFits(localCaptions, caption) {
+  const totalUrlLength = localCaptions.reduce((total, loaded) => total + loaded.url.length, 0)
+  if (localCaptions.length >= MAX_LOCAL_CAPTIONS ||
+    totalUrlLength + caption.url.length > MAX_LOCAL_CAPTIONS_TOTAL_URL_LENGTH) {
+    throw new Error('Too many subtitle files loaded')
+  }
+}
+
+/**
+ * The local captions a player handoff may carry over, within the same count
+ * and total bounds as loading them: only the first entries are examined, and
+ * only ones shaped like `createLocalCaption` made them are kept.
+ * @param {unknown} value
+ * @returns {{ url: string, label: string, language: string, mimeType: string }[]}
+ */
+export function boundedLocalCaptions(value) {
+  if (!Array.isArray(value)) {
+    return []
+  }
+
+  const captions = []
+  let totalUrlLength = 0
+  for (const caption of value.slice(0, MAX_LOCAL_CAPTIONS)) {
+    if (!caption || typeof caption !== 'object') {
+      continue
+    }
+    const { url, label, language, mimeType } = caption
+    if ((mimeType !== 'text/vtt' && mimeType !== 'text/srt') ||
+      typeof url !== 'string' || !url.startsWith(`data:${mimeType};charset=utf-8,`) ||
+      typeof label !== 'string' || label === '' || label.length > 512 ||
+      typeof language !== 'string' || language === '' || language.length > 64 ||
+      totalUrlLength + url.length > MAX_LOCAL_CAPTIONS_TOTAL_URL_LENGTH) {
+      continue
+    }
+    totalUrlLength += url.length
+    captions.push({ url, label, language, mimeType })
+  }
+  return captions
+}
+
 /**
  * The text of a picked subtitle file, rejected before it is read when it is
  * larger than a caption response may be.

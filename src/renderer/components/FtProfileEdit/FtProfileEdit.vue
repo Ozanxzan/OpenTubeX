@@ -367,7 +367,7 @@ import store from '../../store/index'
 
 import { MAIN_PROFILE_ID, THEME_BG_COLOR, THEME_TEXT_COLOR } from '../../../constants'
 import { calculateColorLuminance, colors, resolveThemeColor } from '../../helpers/colors'
-import { cropKeyDelta, cropPositionPercents, readIconSvgText } from '../../helpers/cropPosition'
+import { cropKeyDelta, cropPositionPercents, loadIconRasterBitmap, readIconSvgText } from '../../helpers/cropPosition'
 import { remoteNavigation } from '../../helpers/gamepadInput'
 import { deepCopy, showToast } from '../../helpers/utils'
 import { getFirstCharacter, pickEmoji } from '../../helpers/strings'
@@ -728,7 +728,7 @@ async function selectImage(event) {
 
 async function loadCropBitmap(file) {
   const isSvg = file.type === 'image/svg+xml' || file.name.toLowerCase().endsWith('.svg')
-  if (!isSvg) return await createImageBitmap(file)
+  if (!isSvg) return await loadIconRasterBitmap(file)
 
   const svg = await readIconSvgText(file)
   const visibleSvg = svg.replaceAll(/\bcurrentColor\b/gi, '#FFFFFF')

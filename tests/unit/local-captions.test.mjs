@@ -2,11 +2,16 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import {
+  assertLocalCaptionFits,
+  boundedLocalCaptions,
   createLocalCaption,
   MAX_LOCAL_CAPTION_FILE_SIZE,
+  MAX_LOCAL_CAPTIONS,
+  MAX_LOCAL_CAPTIONS_TOTAL_URL_LENGTH,
   normalizeLocalCaptionText,
   readLocalCaptionFileText,
 } from '../../src/renderer/helpers/player/localCaptions.js'
+import { playerHandoffMethods } from '../../src/renderer/views/Watch/playerHandoff.js'
 
 const srt = '1\n00:00:01,000 --> 00:00:02,000\nÜbersetzung & mehr\n'
 
@@ -62,4 +67,59 @@ test('rejects a subtitle file larger than a caption response before reading it',
 test('gives a file loaded again a distinct label', () => {
   assert.equal(createLocalCaption('movie.srt', srt, ['English', 'movie.srt']).label, 'movie.srt (2)')
   assert.equal(createLocalCaption('movie.srt', srt, ['movie.srt', 'movie.srt (2)']).label, 'movie.srt (3)')
+})
+
+test('bounds how many subtitle files load one after another, and their total size', () => {
+  const caption = urlLength => ({ url: 'x'.repeat(urlLength), label: 'movie.vtt', language: 'und', mimeType: 'text/vtt' })
+  const full = Array.from({ length: MAX_LOCAL_CAPTIONS }, () => caption(1))
+  assert.throws(() => assertLocalCaptionFits(full, caption(1)), /Too many/)
+  assert.doesNotThrow(() => assertLocalCaptionFits(full.slice(1), caption(1)))
+
+  // Entries share one string, so the total is counted without holding it all.
+  const chunk = MAX_LOCAL_CAPTIONS_TOTAL_URL_LENGTH / MAX_LOCAL_CAPTIONS
+  const loaded = Array.from({ length: MAX_LOCAL_CAPTIONS - 1 }, () => caption(chunk))
+  assert.doesNotThrow(() => assertLocalCaptionFits(loaded, caption(chunk)))
+  assert.throws(() => assertLocalCaptionFits(loaded, caption(chunk + 1)), /Too many/)
+})
+
+test('keeps only bounded, well-formed local captions from a player handoff', () => {
+  const caption = (label, urlLength = 40) => ({
+    url: `data:text/vtt;charset=utf-8,${'x'.repeat(urlLength)}`,
+    label,
+    language: 'und',
+    mimeType: 'text/vtt',
+  })
+  assert.deepEqual(boundedLocalCaptions(undefined), [])
+  assert.deepEqual(boundedLocalCaptions('movie.vtt'), [])
+  assert.deepEqual(
+    boundedLocalCaptions([
+      null,
+      'junk',
+      { url: 42, label: 'a.vtt', language: 'und', mimeType: 'text/vtt' },
+      { ...caption('b.vtt'), mimeType: 'text/srt' },
+      { ...caption('c.vtt'), url: 'https://example.com/c.vtt' },
+      { ...caption('d.vtt'), label: 'x'.repeat(513) },
+      caption('kept.vtt'),
+    ]).map(({ label }) => label),
+    ['kept.vtt']
+  )
+
+  // Only the first entries are examined, so a valid one past them is not swept for.
+  const pastBound = [...Array.from({ length: MAX_LOCAL_CAPTIONS }, () => null), caption('late.vtt')]
+  assert.deepEqual(boundedLocalCaptions(pastBound), [])
+  assert.equal(
+    boundedLocalCaptions(Array.from({ length: MAX_LOCAL_CAPTIONS + 10 }, (_, i) => caption(`${i}.vtt`))).length,
+    MAX_LOCAL_CAPTIONS
+  )
+
+  // A caption that would pass the total is skipped, a later small one still fits.
+  const chunk = MAX_LOCAL_CAPTIONS_TOTAL_URL_LENGTH / 2
+  const big = caption('big.vtt', chunk)
+  const kept = boundedLocalCaptions([big, big, caption('small.vtt')])
+  assert.deepEqual(kept.map(({ label }) => label), ['big.vtt', 'small.vtt'])
+  assert.ok(kept.reduce((total, { url }) => total + url.length, 0) <= MAX_LOCAL_CAPTIONS_TOTAL_URL_LENGTH)
+
+  const view = { currentPlaybackRate: 1, normalizeVideoQuality: () => null, ...playerHandoffMethods }
+  view.setPlayerHandoffState({ localCaptions: Array.from({ length: 1000 }, () => caption('same.vtt')) })
+  assert.equal(view.playerHandoffState.localCaptions.length, MAX_LOCAL_CAPTIONS)
 })

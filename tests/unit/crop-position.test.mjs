@@ -1,7 +1,16 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { cropKeyDelta, cropPositionPercents, MAX_ICON_SVG_FILE_SIZE, readIconSvgText } from '../../src/renderer/helpers/cropPosition.js'
+import {
+  cropKeyDelta,
+  cropPositionPercents,
+  loadIconRasterBitmap,
+  MAX_ICON_RASTER_DIMENSION,
+  MAX_ICON_RASTER_FILE_SIZE,
+  MAX_ICON_RASTER_PIXELS,
+  MAX_ICON_SVG_FILE_SIZE,
+  readIconSvgText
+} from '../../src/renderer/helpers/cropPosition.js'
 
 test('arrow keys move the crop image the way they point', () => {
   assert.deepEqual(cropKeyDelta({ key: 'ArrowLeft' }), { x: -4, y: 0 })
@@ -80,4 +89,84 @@ test('an icon SVG larger than the cap is rejected before it is read', async () =
   // A valid SVG at the cap still reads, so the limit only stops oversized files
   assert.equal(await readIconSvgText(file(MAX_ICON_SVG_FILE_SIZE)), '<svg />')
   assert.equal(reads, 1)
+})
+
+test('a raster icon larger than the cap is rejected before it is decoded', async () => {
+  let decodes = 0
+  const bitmap = { width: 800, height: 600, close() {} }
+  const decode = async () => { decodes++; return bitmap }
+  const file = size => ({ name: 'photo.jpg', size })
+
+  await assert.rejects(loadIconRasterBitmap(file(MAX_ICON_RASTER_FILE_SIZE + 1), decode), /too large/)
+  assert.equal(decodes, 0)
+  // A camera photo at the cap still loads unchanged, so only oversized
+  // files are stopped
+  assert.equal(await loadIconRasterBitmap(file(MAX_ICON_RASTER_FILE_SIZE), decode), bitmap)
+  assert.equal(decodes, 1)
+})
+
+test('an oversized raster icon is scaled down instead of rejected', async () => {
+  // A 108 megapixel photo: legitimate as an icon source, far too large to
+  // retain whole for a 256px icon
+  let closed = 0
+  const bitmap = { width: 12000, height: 9000, close() { closed++ } }
+  const drawn = []
+  const canvas = {
+    width: 0,
+    height: 0,
+    getContext: () => ({ drawImage: (...args) => drawn.push(args) })
+  }
+
+  const result = await loadIconRasterBitmap(
+    { name: 'photo.jpg', size: 20 * 1024 * 1024 },
+    async () => bitmap,
+    () => canvas
+  )
+
+  assert.equal(result, canvas)
+  assert.ok(canvas.width <= MAX_ICON_RASTER_DIMENSION)
+  assert.ok(canvas.height <= MAX_ICON_RASTER_DIMENSION)
+  assert.ok(canvas.width * canvas.height <= MAX_ICON_RASTER_PIXELS)
+  // Aspect ratio survives the scale-down
+  assert.ok(Math.abs(canvas.width / canvas.height - 12000 / 9000) < 0.01)
+  assert.deepEqual(drawn, [[bitmap, 0, 0, canvas.width, canvas.height]])
+  assert.equal(closed, 1)
+})
+
+test('a wide raster icon is bounded by dimension, a broken one is rejected', async () => {
+  let closed = 0
+  const panorama = { width: 40000, height: 100, close() { closed++ } }
+  const canvas = { width: 0, height: 0, getContext: () => ({ drawImage() {} }) }
+  const result = await loadIconRasterBitmap({ size: 1024 }, async () => panorama, () => canvas)
+  assert.equal(result, canvas)
+  assert.equal(canvas.width, MAX_ICON_RASTER_DIMENSION)
+  assert.equal(closed, 1)
+
+  // A thin strip just past the dimension cap keeps its 5px side: flooring
+  // the scaled height would squash it by a quarter
+  const strip = { width: MAX_ICON_RASTER_DIMENSION + 1, height: 5, close() { closed++ } }
+  await loadIconRasterBitmap({ size: 1024 }, async () => strip, () => canvas)
+  assert.equal(canvas.width, MAX_ICON_RASTER_DIMENSION)
+  assert.equal(canvas.height, 5)
+  assert.equal(closed, 2)
+
+  // Rounding both sides up stays within the pixel cap
+  const photo = { width: 5000, height: 4000, close() { closed++ } }
+  await loadIconRasterBitmap({ size: 1024 }, async () => photo, () => canvas)
+  assert.ok(canvas.width * canvas.height <= MAX_ICON_RASTER_PIXELS)
+  assert.ok(Math.abs(canvas.width / canvas.height - 5000 / 4000) < 0.01)
+  assert.equal(closed, 3)
+
+  const broken = { width: 0, height: 100, close() { closed++ } }
+  await assert.rejects(
+    loadIconRasterBitmap({ size: 1024 }, async () => broken, () => canvas),
+    /no dimensions/
+  )
+  assert.equal(closed, 4)
+
+  // A decode failure propagates to the caller's toast handler
+  await assert.rejects(
+    loadIconRasterBitmap({ size: 1024 }, async () => { throw new Error('bad image') }),
+    /bad image/
+  )
 })
