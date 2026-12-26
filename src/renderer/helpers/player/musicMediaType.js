@@ -27,7 +27,7 @@ const ARTIST_TOPIC_SUFFIX = ' - Topic'
  */
 export function classifyMusicMediaType(musicVideoType) {
   return typeof musicVideoType === 'string'
-    ? YOUTUBE_MUSIC_VIDEO_TYPES[musicVideoType] ?? MUSIC_MEDIA_TYPE.UNKNOWN
+    ? (Object.hasOwn(YOUTUBE_MUSIC_VIDEO_TYPES, musicVideoType) ? YOUTUBE_MUSIC_VIDEO_TYPES[musicVideoType] : MUSIC_MEDIA_TYPE.UNKNOWN)
     : MUSIC_MEDIA_TYPE.UNKNOWN
 }
 

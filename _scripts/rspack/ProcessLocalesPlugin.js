@@ -316,7 +316,9 @@ class ProcessLocalesPlugin {
   removeEmptyValues(data) {
     for (const key of Object.keys(data)) {
       const value = data[key]
-      if (typeof value === 'object') {
+      // A YAML key with no value (`Two:`) loads as null, which falls back
+      // like an empty string instead of crashing the build.
+      if (typeof value === 'object' && value !== null) {
         this.removeEmptyValues(value)
       }
 

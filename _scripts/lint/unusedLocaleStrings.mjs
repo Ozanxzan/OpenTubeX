@@ -44,7 +44,7 @@ const isNamed = text => text.split(QUOTES).every(part => texts.has(part))
 function findUnused(messages, prefix = '') {
   return Object.entries(messages).flatMap(([key, value]) => {
     const path = prefix + key
-    if (typeof value === 'object') return findUnused(value, `${path}.`)
+    if (value !== null && typeof value === 'object') return findUnused(value, `${path}.`)
     return isNamed(path) || isNamed(key) || properties.has(key) || groups.some(group => path.startsWith(group)) ? [] : [path]
   })
 }
@@ -132,7 +132,7 @@ for (const locale of allLocales) {
     const missing = [...expected].filter(name => !actual.has(name) && !allowedMissing.has(name))
     // vue-i18n supplies {count} and {n} from the plural choice itself, so a
     // plural translation may show the count even when English does not.
-    const isPlural = withoutLiterals(sourceValue).includes(' | ') || PLURAL_TRANSLATION_PATHS.has(path)
+    const isPlural = withoutLiterals(sourceValue).includes('|') || PLURAL_TRANSLATION_PATHS.has(path)
     const unexpected = [...actual].filter(name =>
       !expected.has(name) && !(isPlural && (name === 'count' || name === 'n')))
     if (missing.length > 0 || unexpected.length > 0) {
@@ -144,8 +144,9 @@ for (const locale of allLocales) {
     }
 
     // A pipe in a string that is not plural makes vue-i18n show only the
-    // first part unless the caller passes a plural choice for it.
-    if (!withoutLiterals(sourceValue).includes(' | ') && withoutLiterals(value).includes(' | ') && !PLURAL_TRANSLATION_PATHS.has(path)) {
+    // first part unless the caller passes a plural choice for it. vue-i18n
+    // splits on the pipe alone, so "Play|Pause" truncates too.
+    if (!withoutLiterals(sourceValue).includes('|') && withoutLiterals(value).includes('|') && !PLURAL_TRANSLATION_PATHS.has(path)) {
       placeholderErrors.push(`${locale}: ${path} has plural forms but en-US does not`)
     }
 

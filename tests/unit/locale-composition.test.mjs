@@ -164,3 +164,27 @@ test('a stored locale resolves to a supported one or nothing', () => {
   assert.equal(resolveSupportedLocale(42, activeLocales, resolveFallback), null)
   assert.equal(resolveSupportedLocale(undefined, activeLocales, resolveFallback), null)
 })
+
+test('a locale key with no YAML value falls back instead of crashing the build', async () => {
+  const fixtureDirectory = await mkdtemp(path.join(tmpdir(), 'opentubex-locales-'))
+  try {
+    await Promise.all([
+      writeFile(path.join(fixtureDirectory, 'activeLocales.json'), '["en-US", "es"]'),
+      writeFile(path.join(fixtureDirectory, 'en-US.yaml'), 'Locale Name: English\nOne: one\nTwo: two\n'),
+      // Crowdin can deliver an untranslated key with no value at all, which
+      // YAML loads as null; the lint already treats it like an empty string.
+      writeFile(path.join(fixtureDirectory, 'es.yaml'), 'Locale Name: Español\nOne: uno\nTwo:\n'),
+    ])
+
+    const plugin = new ProcessLocalesPlugin({
+      inputDir: fixtureDirectory,
+      outputDir: 'static/locales',
+    })
+    const { json } = await plugin.prepareOutput('es', plugin.locales.get('es'))
+
+    assert.equal(json, '{"Locale Name":"Español","One":"uno"}')
+    assert.deepEqual(plugin.localeTranslationPercentages, [100, 50])
+  } finally {
+    await rm(fixtureDirectory, { recursive: true, force: true })
+  }
+})

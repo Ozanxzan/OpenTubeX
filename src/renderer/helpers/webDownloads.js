@@ -24,13 +24,14 @@ function extensionOf(format) {
   const container = String(format.container ?? '').trim().toLowerCase()
   if (CONTAINER_EXTENSIONS.has(container)) return container
   const mime = String(format.type ?? format.mimeType ?? '').split(';')[0].trim().toLowerCase()
-  return {
+  const extensions = {
     'video/mp4': 'mp4',
     'video/webm': 'webm',
     'audio/mp4': 'm4a',
     'audio/webm': 'webm',
     'audio/mpeg': 'mp3'
-  }[mime] ?? 'bin'
+  }
+  return Object.hasOwn(extensions, mime) ? extensions[mime] : 'bin'
 }
 
 function mimeOf(format) {
@@ -39,19 +40,24 @@ function mimeOf(format) {
 }
 
 function qualityOf(format) {
-  if (format.qualityLabel) return String(format.qualityLabel).trim()
-  if (format.height) return `${format.height}p`
-  return format.quality ? String(format.quality).trim() : ''
+  // An instance can send the numbers as strings, or not as numbers at all.
+  const label = format.qualityLabel ? String(format.qualityLabel).trim() : ''
+  if (label && !/^[+-]?(?:infinity|nan)(?:p\d*)?$/i.test(label)) return label
+  const height = Number(format.height)
+  if (Number.isFinite(height) && height > 0) return `${height}p`
+  const quality = format.quality ? String(format.quality).trim() : ''
+  return /^[+-]?(?:infinity|nan)(?:p\d*)?$/i.test(quality) ? '' : quality
 }
 
 // Best first means tallest, then smoothest, then fattest. Itag order is
 // not quality order: 43 is 360p WebM, above 22, the 720p MP4.
 function qualityRank(format) {
   const [, height, fps] = /^(\d+)p(\d+)?/.exec(qualityOf(format)) ?? []
+  const finite = value => Number.isFinite(value) && value > 0 ? value : 0
   return [
-    Number(height ?? format.height) || 0,
-    Number(fps ?? format.fps) || 0,
-    Number(format.bitrate) || 0
+    finite(Number(height ?? format.height)),
+    finite(Number(fps ?? format.fps)),
+    finite(Number(format.bitrate))
   ]
 }
 
@@ -151,7 +157,8 @@ export function webDownloadOptions({ instance, videoId, title, formatStreams = [
 
   const audioByItag = new Map()
   for (const format of adaptiveFormats.filter(format => mimeOf(format).startsWith('audio/'))) {
-    const kbps = Math.round((Number(format.bitrate) || 0) / 1000)
+    const bitrate = Number(format.bitrate)
+    const kbps = Number.isFinite(bitrate) && bitrate > 0 ? Math.round(bitrate / 1000) : 0
     const candidate = option(format, kbps > 0
       ? `Audio ${kbps} kbps ${extensionOf(format).toUpperCase()}`
       : `Audio ${extensionOf(format).toUpperCase()}`)
@@ -179,7 +186,8 @@ export function webDownloadOptions({ instance, videoId, title, formatStreams = [
     const candidate = option(format, `${quality} video only (no audio) ${extensionOf(format).toUpperCase()}`)
     if (!candidate) continue
     // One row per quality: MP4 first, then bitrate.
-    const score = (Number(format.bitrate) || 0) + (extensionOf(format) === 'mp4' ? Number.MAX_SAFE_INTEGER / 2 : 0)
+    const bitrate = Number(format.bitrate)
+    const score = (Number.isFinite(bitrate) && bitrate > 0 ? bitrate : 0) + (extensionOf(format) === 'mp4' ? Number.MAX_SAFE_INTEGER / 2 : 0)
     const kept = videoByQuality.get(quality)
     if (!kept || score > kept.score) videoByQuality.set(quality, { ...candidate, score })
   }

@@ -55,14 +55,22 @@ function text(html) {
 }
 
 /**
- * Rumble mixes quoted and unquoted attributes.
+ * Rumble mixes quoted and unquoted attributes. Values are read whole, so
+ * text inside one, such as a title holding `src=…`, isn't an attribute.
+ */
+const ATTRIBUTE_PATTERN = /\s([^\s"'=<>/`]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/gi
+
+/**
  * @param {string | undefined} tag an opening tag
- * @param {string} name
+ * @param {string} name in lowercase
  * @returns {string | undefined}
  */
 function attribute(tag, name) {
-  const match = tag && new RegExp(`\\s${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s"'=<>\`]+))`, 'i').exec(tag)
-  return match ? decodeEntities(match[1] ?? match[2] ?? match[3]) : undefined
+  if (!tag) return undefined
+  for (const match of tag.matchAll(ATTRIBUTE_PATTERN)) {
+    if (match[1].toLowerCase() === name) return decodeEntities(match[2] ?? match[3] ?? match[4])
+  }
+  return undefined
 }
 
 /**
@@ -99,8 +107,9 @@ function element(html, tagName, className) {
  */
 function classNames(html) {
   const names = new Set()
-  for (const match of html.matchAll(/\sclass\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/gi)) {
-    for (const name of (match[1] ?? match[2] ?? match[3]).split(/\s+/)) names.add(name)
+  // Only opening tags: text such as a title holding `class=…` isn't one.
+  for (const [tag] of html.matchAll(/<[a-zA-Z][^>]*>/g)) {
+    for (const name of (attribute(tag, 'class') ?? '').split(/\s+/)) names.add(name)
   }
   return names
 }
@@ -161,7 +170,7 @@ function pageNumber(continuation) {
  */
 function parseChannelUrl(url) {
   const [, kind, name] = siteUrl(url, RUMBLE_HOSTS)?.pathname.split('/') ?? []
-  const id = `${kind}/${name}`
+  const id = name ? `${kind}/${name}` : ''
   return CHANNEL_ID_PATTERN.test(id) ? id : null
 }
 
@@ -528,16 +537,18 @@ async function getLatestItems(fetcher, channel, signal) {
  * @returns {Promise<PlatformPage>}
  */
 async function search(fetcher, query, type, continuation, signal, options) {
-  const path = SEARCH_PATHS[type]
+  const path = Object.hasOwn(SEARCH_PATHS, type) ? SEARCH_PATHS[type] : undefined
   const page = pageNumber(continuation)
   const terms = query.trim()
   if (!path || page === null || !terms) return emptyPage()
   const url = new URL(path, ORIGIN)
   url.searchParams.set('q', terms)
   if (type === 'videos') {
-    const sort = SEARCH_SORTS[options?.sort ?? '']
-    const date = SEARCH_DATES[options?.time ?? '']
-    const duration = SEARCH_DURATIONS[options?.duration ?? '']
+    // Filter values can come from imported settings, and names like
+    // `constructor` would otherwise read inherited object members
+    const sort = Object.hasOwn(SEARCH_SORTS, options?.sort ?? '') ? SEARCH_SORTS[options?.sort ?? ''] : undefined
+    const date = Object.hasOwn(SEARCH_DATES, options?.time ?? '') ? SEARCH_DATES[options?.time ?? ''] : undefined
+    const duration = Object.hasOwn(SEARCH_DURATIONS, options?.duration ?? '') ? SEARCH_DURATIONS[options?.duration ?? ''] : undefined
     if (sort) url.searchParams.set('sort', sort)
     if (date) url.searchParams.set('date', date)
     if (duration) url.searchParams.set('duration', duration)

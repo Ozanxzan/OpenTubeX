@@ -480,9 +480,9 @@ async function searchPage(fetch, query, type, continuation, signal, options) {
     const pages = count(data?.pages) ?? 0
     return { results, continuation: entries.length > 0 && page < pages ? String(page + 1) : null }
   }
-  const order = SEARCH_ORDERS[options?.sort ?? '']
+  const order = Object.hasOwn(SEARCH_ORDERS, options?.sort ?? '') ? SEARCH_ORDERS[options?.sort ?? ''] : undefined
   const start = searchTimeStart(options?.time)
-  const duration = SEARCH_DURATIONS[options?.duration ?? '']
+  const duration = Object.hasOwn(SEARCH_DURATIONS, options?.duration ?? '') ? SEARCH_DURATIONS[options?.duration ?? ''] : undefined
   const data = await request(fetch, appUrl('/x/v2/search', {
     ...params,
     ...(order ? { order } : {}),

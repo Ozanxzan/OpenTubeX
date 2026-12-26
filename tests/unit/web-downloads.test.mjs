@@ -189,3 +189,38 @@ test('an instance that does not lowercase MIME types still lists its formats', (
   })
   assert.deepEqual(videoOnly.map(option => option.label), ['1080p video only (no audio) WEBM'])
 })
+
+test('survives formats whose type or numbers are not what an instance should send', () => {
+  const options = webDownloadOptions({
+    instance: 'https://inv.example',
+    videoId: 'v1',
+    title: 'T',
+    formatStreams: [{ itag: 22, type: 'constructor', qualityLabel: '720p' }],
+    adaptiveFormats: [
+      { itag: 140, type: 'audio/mp4', bitrate: Infinity },
+      { itag: 251, type: 'audio/webm', bitrate: 160000 }
+    ]
+  })
+  assert.deepEqual(options.map(option => option.label), [
+    '720p video+audio BIN',
+    'Audio 160 kbps WEBM',
+    'Audio M4A'
+  ])
+  assert.ok(options[0].filename.endsWith('.bin'))
+
+  const labelled = webDownloadOptions({
+    instance: 'https://inv.example',
+    videoId: 'v1',
+    title: 'T',
+    formatStreams: [
+      { itag: 22, type: 'video/mp4', height: '720' },
+      { itag: 18, type: 'video/mp4', height: Infinity, quality: 'Infinity' },
+      { itag: 43, type: 'video/webm', qualityLabel: 'Infinityp' }
+    ]
+  })
+  assert.deepEqual(labelled.map(option => option.label), [
+    '720p video+audio MP4',
+    'video+audio MP4',
+    'video+audio WEBM'
+  ])
+})

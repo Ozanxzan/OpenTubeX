@@ -47,3 +47,8 @@ test('keeps ambiguous Invidious music and non-music topic videos unknown', () =>
     genre: 'Music',
   }), MUSIC_MEDIA_TYPE.UNKNOWN)
 })
+
+test('keeps music video types it does not know unknown, inherited names included', () => {
+  assert.equal(classifyMusicMediaType('constructor'), MUSIC_MEDIA_TYPE.UNKNOWN)
+  assert.equal(classifyMusicMediaType('__proto__'), MUSIC_MEDIA_TYPE.UNKNOWN)
+})

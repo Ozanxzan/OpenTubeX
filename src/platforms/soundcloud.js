@@ -481,8 +481,8 @@ async function search(fetcher, query, type, continuation, signal, options) {
   if (!path) throw new Error(`SoundCloud can't search for ${type}`)
   const q = typeof query === 'string' ? query.trim() : ''
   if (!q) return emptyPage()
-  const createdAt = type === 'tracks' ? SEARCH_CREATED_AT[options?.time ?? ''] : undefined
-  const duration = type === 'tracks' ? SEARCH_DURATIONS[options?.duration ?? ''] : undefined
+  const createdAt = type === 'tracks' && Object.hasOwn(SEARCH_CREATED_AT, options?.time ?? '') ? SEARCH_CREATED_AT[options?.time ?? ''] : undefined
+  const duration = type === 'tracks' && Object.hasOwn(SEARCH_DURATIONS, options?.duration ?? '') ? SEARCH_DURATIONS[options?.duration ?? ''] : undefined
   // The addresses of the next pages keep the filters
   return listPage(fetcher, path, {
     q,

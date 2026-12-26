@@ -34,7 +34,7 @@ ini (branch `cloudflare-pages`, produksi https://yt.nazuaf.com/).
 ## Peta wilayah
 
 Kemajuan: 0 dari 10 wilayah selesai 100% (10 wilayah dikeraskan sebagian
-ronde 1-15, 0 belum disentuh). Ronde berikutnya menyelesaikan sisa
+ronde 1-16, 0 belum disentuh). Ronde berikutnya menyelesaikan sisa
 wilayah sebagian, wilayah paling lama tidak disentuh dulu. Pengerasan lanjut sampai 100%, lalu berhenti
 total sesuai aturan 7.
 
@@ -517,3 +517,13 @@ tidak ditahan.
 Peninjau: AltGraph dan Shift seleksi, premiere detik-teks, published
 negatif/tahun, viewCount normalisasi akar, pilihan peka huruf.
 Lint dan test wilayah lulus. Sisa visual/keyboard sungguhan.
+
+### 2026-12-26 ronde 16, commit ronde ini
+
+Pekerja 1: kunci locale null tidak meruntuhkan build/lint, pipe
+telanjang ditolak validator manusia dan AI, escape literal pipe sah.
+Pekerja 2: Rumble channel/atribut, map filter platform Object.hasOwn,
+kunci prototipe download/caption/music/codec, label Infinity.
+Peninjau: pipe plural AI, locale null en-US lint, class Rumble dari
+teks judul, height string dan label Infinity download.
+Lint dan test wilayah lulus.

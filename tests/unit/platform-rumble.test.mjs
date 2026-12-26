@@ -343,3 +343,22 @@ test('finds challenge pages without their header by the start of the page, and r
   assert.equal(await isBrowserCheckResponse(new Response(endless, { status: 500, headers: html })), false)
   assert.ok(chunks < 10, `read ${chunks} chunks`)
 })
+
+test('reads no channel from the bare channel prefixes, and ignores unknown search filters', async () => {
+  assert.equal(rumble.parseChannelUrl('https://rumble.com/c'), null)
+  assert.equal(rumble.parseChannelUrl('https://rumble.com/user'), null)
+
+  const { fetcher, requests } = htmlFetch({ 'https://rumble.com/search/video?q=example': VIDEO_SEARCH_PAGE })
+  await rumble.search(fetcher, 'example', 'videos', null, undefined, { sort: 'constructor', time: '__proto__', duration: 'toString' })
+  assert.equal(requests[0].url, 'https://rumble.com/search/video?q=example')
+})
+
+test('reads attributes whole, so a title holding attribute text changes nothing', async () => {
+  const page = '<article class="video-item"><a href="/v1abc11-example.html">' +
+    `<img class="video-item--img" alt="look src=${CDN}/fake.jpg class=video-item--live here" src="${CDN}/real.jpg"></a>` +
+    '<h3 class="video-item--title">Example class=video-item--live</h3></article>'
+  const { fetcher } = htmlFetch({ 'https://rumble.com/search/video?q=example': page })
+  const { results } = await rumble.search(fetcher, 'example', 'videos', null)
+  assert.equal(results[0].item.thumbnail, `${CDN}/real.jpg`)
+  assert.equal(results[0].item.isLive, undefined)
+})

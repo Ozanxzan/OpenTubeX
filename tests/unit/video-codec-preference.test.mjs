@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readFileSync } from 'node:fs'
 import { runInNewContext } from 'node:vm'
-import { chooseAutoVariants, chooseAutoVariantsWithDisabled, getCodecPrefixes, getFallbackCodecPrefixes, getVideoCodecPreferences, preferredVideoDecodingAttributes } from '../../src/renderer/helpers/player/videoCodecPreference.js'
+import { chooseAutoVariants, chooseAutoVariantsWithDisabled, getCodecFamily, getCodecPrefixes, getFallbackCodecPrefixes, getVideoCodecPreferences, preferredVideoDecodingAttributes } from '../../src/renderer/helpers/player/videoCodecPreference.js'
 
 // Exercise the installed player's filtering, including its fallback semantics.
 const shaka = { util: {}, media: {}, device: { DeviceFactory: { getDevice: () => ({ getHdrLevel: () => 'SDR' }) } } }
@@ -255,4 +255,10 @@ test('Auto retries disabled streams within the ABR restrictions instead of excee
   // Streams that failed to append are not offered again
   disable(144, Infinity)
   assert.deepEqual(choose(), ['720/10', '720/11', '360/10', '360/11'])
+})
+
+test('reads codec families from manifest strings, inherited names included', () => {
+  assert.equal(getCodecFamily('avc3.64002a'), 'avc1')
+  assert.equal(getCodecFamily('constructor.1'), 'constructor')
+  assert.equal(getCodecFamily('__proto__'), '__proto__')
 })

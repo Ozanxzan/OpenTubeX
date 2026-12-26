@@ -28,7 +28,7 @@ const DAY_MS = 86_400_000
  */
 export function searchDurationMinutes(duration) {
   if (!duration) return null
-  const match = /^(\d*)-(\d*)$/.exec(DURATION_RANGES[duration] ?? duration)
+  const match = /^(\d*)-(\d*)$/.exec(Object.hasOwn(DURATION_RANGES, duration) ? DURATION_RANGES[duration] : duration)
   if (!match || (!match[1] && !match[2])) return null
   return {
     ...(match[1] ? { min: Number(match[1]) } : {}),

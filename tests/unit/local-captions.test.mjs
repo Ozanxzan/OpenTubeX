@@ -41,7 +41,7 @@ test('pads a short SRT fraction to milliseconds instead of reading it as millise
 })
 
 test('rejects files that are not SRT or WebVTT subtitles', () => {
-  for (const fileName of ['movie.ass', 'movie.txt', 'srt', 'movie.srt.zip']) {
+  for (const fileName of ['movie.ass', 'movie.txt', 'srt', 'movie.srt.zip', 'movie.constructor', 'movie.__proto__']) {
     assert.equal(createLocalCaption(fileName, srt, []), null, fileName)
   }
 })

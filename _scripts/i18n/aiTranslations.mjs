@@ -144,8 +144,12 @@ function assertEligibleLocale(locale) {
   }
 }
 
+// Literal interpolations such as {'|'} are text, not placeholders or
+// plural separators.
+const withoutLiterals = value => value.replace(/\{'[^']*'\}|\{"[^"]*"\}/g, '')
+
 function placeholders(value) {
-  return [...(value.match(PLACEHOLDER_PATTERN) ?? [])].sort()
+  return [...(withoutLiterals(value).match(PLACEHOLDER_PATTERN) ?? [])].sort()
 }
 
 function sameStrings(left, right) {
@@ -164,6 +168,13 @@ function validateTranslation(locale, path, source, translation, errors) {
       return
     }
 
+    // vue-i18n splits on the pipe alone, so "Play|Pause" would show only
+    // "Play"; a literal pipe has to be written {'|'}.
+    if (withoutLiterals(translation).includes('|')) {
+      errors.push(`${path}: source is not plural but translation has a pipe; write it as {'|'} for a literal pipe`)
+      return
+    }
+
     if (!sameStrings(placeholders(source), placeholders(translation))) {
       errors.push(`${path}: expected placeholders ${JSON.stringify(placeholders(source))}, got ${JSON.stringify(placeholders(translation))}`)
     }
@@ -176,6 +187,13 @@ function validateTranslation(locale, path, source, translation, errors) {
   }
   if (translatedForms.length !== categories.length) {
     errors.push(`${path}: expected ${categories.length} plural forms (${categories.join(', ')}), got ${translatedForms.length}`)
+    return
+  }
+
+  // A bare pipe inside a form is another choice to vue-i18n, shifting the
+  // forms after it; a literal pipe has to be written {'|'}.
+  if (translatedForms.some(form => withoutLiterals(form).includes('|'))) {
+    errors.push(`${path}: a plural form has a pipe; write it as {'|'} for a literal pipe`)
     return
   }
 

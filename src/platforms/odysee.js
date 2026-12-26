@@ -344,7 +344,7 @@ const SEARCH_TIME_FILTERS = { today: 'today', week: 'thisweek', month: 'thismont
  * @returns {Record<string, string>}
  */
 function searchFilterParams({ sort, time, duration } = {}) {
-  const timeFilter = SEARCH_TIME_FILTERS[time ?? '']
+  const timeFilter = Object.hasOwn(SEARCH_TIME_FILTERS, time ?? '') ? SEARCH_TIME_FILTERS[time ?? ''] : undefined
   const minutes = searchDurationMinutes(duration)
   return {
     ...(sort === 'date' ? { sort_by: 'release_time' } : sort === 'popularity' ? { sort_by: 'view_cnt' } : {}),

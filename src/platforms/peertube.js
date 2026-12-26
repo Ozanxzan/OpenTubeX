@@ -562,7 +562,7 @@ function searchFilterParams({ sort, time, duration } = {}) {
  * @returns {Promise<PlatformPage>}
  */
 async function search(fetch, query, type, continuation, signal, options) {
-  const endpoint = SEARCH_ENDPOINTS[type]
+  const endpoint = Object.hasOwn(SEARCH_ENDPOINTS, type) ? SEARCH_ENDPOINTS[type] : undefined
   const terms = query.trim()
   if (!endpoint || !terms) return emptyPage()
   const start = offset(continuation)

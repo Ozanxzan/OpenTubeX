@@ -49,7 +49,7 @@ export function normalizeLocalCaptionText(fileName, text) {
  */
 export function createLocalCaption(fileName, text, usedLabels) {
   const extension = fileName.includes('.') ? fileName.split('.').pop().toLowerCase() : ''
-  const mimeType = MIME_TYPES_BY_EXTENSION[extension]
+  const mimeType = Object.hasOwn(MIME_TYPES_BY_EXTENSION, extension) ? MIME_TYPES_BY_EXTENSION[extension] : undefined
 
   if (!mimeType) {
     return null

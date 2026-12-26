@@ -417,10 +417,12 @@ const twitch = {
   async search(fetch, query, type, continuation, signal) {
     if (typeof query !== 'string' || !query.trim() || query.length > 200 ||
       (continuation !== null && !CURSOR_PATTERN.test(continuation))) return emptyPage()
-    const { index, section, fields } = {
+    const searchTypes = {
       channels: { index: 'CHANNEL', section: 'channels', fields: CHANNEL_FIELDS },
       categories: { index: 'GAME', section: 'games', fields: CATEGORY_FIELDS }
-    }[type] ?? { index: 'VOD', section: 'videos', fields: `${VIDEO_FIELDS} owner { id login displayName profileImageURL(width: 70) }` }
+    }
+    const { index, section, fields } = (Object.hasOwn(searchTypes, type) ? searchTypes[type] : undefined) ??
+      { index: 'VOD', section: 'videos', fields: `${VIDEO_FIELDS} owner { id login displayName profileImageURL(width: 70) }` }
     const data = await twitchGqlData({
       fetcher: fetch,
       // The website's client needs an integrity token to search, the TV app's doesn't

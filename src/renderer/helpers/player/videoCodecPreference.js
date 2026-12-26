@@ -49,7 +49,7 @@ const CODEC_ALIASES = { avc3: 'avc1', hev1: 'hvc1', vp9: 'vp09' }
  */
 export function getCodecFamily(codecs) {
   const prefix = (codecs ?? '').split('.', 1)[0].toLowerCase()
-  return CODEC_ALIASES[prefix] ?? prefix
+  return Object.hasOwn(CODEC_ALIASES, prefix) ? CODEC_ALIASES[prefix] : prefix
 }
 
 /** @param {shaka.extern.Variant} variant */
@@ -128,7 +128,8 @@ export function chooseAutoVariants(variants, preferredCodecs, preferredDecodingA
       if (a.width !== b.width) {
         return a.width - b.width
       }
-      return (CODEC_EFFICIENCY[getCodecFamily(a.codecs)] ?? 1) - (CODEC_EFFICIENCY[getCodecFamily(b.codecs)] ?? 1)
+      const efficiency = codecs => Object.hasOwn(CODEC_EFFICIENCY, getCodecFamily(codecs)) ? CODEC_EFFICIENCY[getCodecFamily(codecs)] : 1
+      return efficiency(a.codecs) - efficiency(b.codecs)
     })
 
   /** @type {Map<string, string>} */
