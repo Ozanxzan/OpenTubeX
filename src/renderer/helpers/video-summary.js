@@ -1,4 +1,5 @@
 import { YTNodes } from 'youtubei.js'
+import { boundEntryTextValue, MAX_ENTRY_DESCRIPTION_LENGTH } from './api/invidious-feed-parsers.js'
 
 /**
  * Extract YouTube's summary of a video from its parsed watch-next response,
@@ -19,6 +20,6 @@ export function parseLocalVideoSummary(next) {
   )?.expanded_content
 
   const paragraphs = Array.isArray(summary?.paragraphs) ? summary.paragraphs : []
-  return paragraphs.map(paragraph => paragraph.text?.text?.trim())
+  return paragraphs.map(paragraph => boundEntryTextValue(paragraph.text?.text?.trim(), MAX_ENTRY_DESCRIPTION_LENGTH))
     .filter(text => typeof text === 'string' && text.length > 0)
 }

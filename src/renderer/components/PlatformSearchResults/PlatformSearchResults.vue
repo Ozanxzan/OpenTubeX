@@ -35,7 +35,7 @@
           role="button"
           tabindex="0"
           @click="loadMore"
-          @keydown.enter.space.prevent="loadMore"
+          @keydown.enter.space.exact.prevent="loadMore"
         >
           <FtIcon :icon="['fas', 'magnifying-glass']" /> {{ t('Search Filters.Fetch more results') }}
         </div>

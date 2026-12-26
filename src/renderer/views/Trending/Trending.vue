@@ -31,7 +31,7 @@
                 :tabindex="currentTab === 'gaming' ? 0 : -1"
                 :class="{ selectedTab: currentTab === 'gaming' }"
                 @click="changeTab('gaming')"
-                @keydown.space.enter.prevent="changeTab('gaming')"
+                @keydown.space.enter.exact.prevent="changeTab('gaming')"
                 @keydown.left.right.home.end="focusAdjacentTab('gaming', $event)"
               >
                 <FtIcon
@@ -50,7 +50,7 @@
                 :tabindex="currentTab === 'music' ? 0 : -1"
                 :class="{ selectedTab: currentTab === 'music' }"
                 @click="changeTab('music')"
-                @keydown.space.enter.prevent="changeTab('music')"
+                @keydown.space.enter.exact.prevent="changeTab('music')"
                 @keydown.left.right.home.end="focusAdjacentTab('music', $event)"
               >
                 <FtIcon
@@ -69,7 +69,7 @@
                 :tabindex="currentTab === 'sports' ? 0 : -1"
                 :class="{ selectedTab: currentTab === 'sports' }"
                 @click="changeTab('sports')"
-                @keydown.space.enter.prevent="changeTab('sports')"
+                @keydown.space.enter.exact.prevent="changeTab('sports')"
                 @keydown.left.right.home.end="focusAdjacentTab('sports', $event)"
               >
                 <FtIcon
@@ -88,7 +88,7 @@
                 :tabindex="currentTab === 'podcasts' ? 0 : -1"
                 :class="{ selectedTab: currentTab === 'podcasts' }"
                 @click="changeTab('podcasts')"
-                @keydown.space.enter.prevent="changeTab('podcasts')"
+                @keydown.space.enter.exact.prevent="changeTab('podcasts')"
                 @keydown.left.right.home.end="focusAdjacentTab('podcasts', $event)"
               >
                 <FtIcon

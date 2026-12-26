@@ -96,7 +96,7 @@
             :tabindex="currentTab === tab ? 0 : -1"
             :data-channel-tab="tab"
             @click="changeTab(tab)"
-            @keydown.space.enter.prevent="changeTab(tab)"
+            @keydown.space.enter.exact.prevent="changeTab(tab)"
             @keydown.left.right.home.end="focusNextTab(tab, $event)"
           >
             <FtIcon
@@ -156,7 +156,7 @@
               role="button"
               tabindex="0"
               @click="loadMore"
-              @keydown.enter.space.prevent="loadMore"
+              @keydown.enter.space.exact.prevent="loadMore"
             >
               <FtIcon :icon="['fas', 'magnifying-glass']" /> {{ t('Search Filters.Fetch more results') }}
             </div>

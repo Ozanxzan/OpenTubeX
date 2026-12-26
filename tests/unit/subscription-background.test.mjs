@@ -726,7 +726,7 @@ test('delayed playlist imports anchor relative dates to fetch time while preserv
   const vm = await import('node:vm')
   const source = await readFile(new URL('../../src/renderer/helpers/api/local-feed-parsers.js', import.meta.url), 'utf8')
   const start = source.indexOf('  function normalizeLocalSubscriptionFeed(')
-  const end = source.indexOf('\n  return {\n    normalizeLocalSubscriptionFeed,', start)
+  const end = source.indexOf('\n  // Every entry parser is wrapped', start)
   assert.ok(start >= 0 && end > start)
   const now = Date.now()
   const context = vm.createContext({

@@ -40,7 +40,7 @@
                 @keydown.page-up.prevent="moveSelectionByPage(-1)"
                 @keydown.home="selectBoundaryByKey($event, 0)"
                 @keydown.end="selectBoundaryByKey($event, displayedCommands.length - 1)"
-                @keydown.enter.prevent="runSelectedCommand"
+                @keydown.enter.exact.prevent="runSelectedCommand"
               >
             </label>
             <button
@@ -103,7 +103,7 @@
                     :aria-disabled="command.disabledReason ? 'true' : undefined"
                     @pointermove="selectCommand(command)"
                     @click="runCommand(command)"
-                    @keydown.enter.prevent="runCommand(command)"
+                    @keydown.enter.exact.prevent="runCommand(command)"
                   >
                     <FtProfileIcon
                       v-if="command.profile"

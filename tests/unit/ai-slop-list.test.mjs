@@ -12,6 +12,7 @@ import {
   saveCachedAiSlopList
 } from '../../src/renderer/helpers/aiSlopList.js'
 import { parseLocalCollaboratorItems } from '../../src/renderer/helpers/video-collaborators.js'
+import { boundLocalEntryText } from '../../src/renderer/helpers/api/local-feed-parsers.js'
 import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText } from '../../src/platforms/request.js'
 
 const CHANNEL_ID = 'UCabcdefghijklmnopqrstuv'
@@ -30,7 +31,8 @@ const watchNextContext = createContext({
   getThumbnailPreviewUrl: () => undefined,
   getAuthorVerification: () => ({}),
   calculatePublishedDate: () => undefined,
-  extractNumberFromString: () => null
+  extractNumberFromString: () => null,
+  boundLocalEntryText
 })
 runInContext(`${localSource.slice(watchNextStart, localSource.indexOf('/**', watchNextStart)).replace('export ', '')}
 globalThis.parseLocalWatchNextVideo = parseLocalWatchNextVideo`, watchNextContext)

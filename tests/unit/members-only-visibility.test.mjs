@@ -6,6 +6,7 @@ import { Parser, YTNodes } from 'youtubei.js'
 import { createStore } from 'vuex'
 import { hasConfiguredRestrictedPlaybackAuthentication } from '../../src/renderer/helpers/restricted-playback.js'
 import { parseLocalCollaboratorItems } from '../../src/renderer/helpers/video-collaborators.js'
+import { boundLocalEntryText } from '../../src/renderer/helpers/api/local-feed-parsers.js'
 
 const subscriptionsSource = await readFile(new URL('../../src/renderer/helpers/subscriptionFilters.js', import.meta.url), 'utf8')
 const visibilityStart = subscriptionsSource.indexOf('export function isVideoHiddenByPreferences(')
@@ -74,7 +75,8 @@ parseLocalWatchNextVideo`, {
     getThumbnailPreviewUrl: () => undefined,
     getAuthorVerification: () => ({}),
     calculatePublishedDate: () => undefined,
-    extractNumberFromString: () => null
+    extractNumberFromString: () => null,
+    boundLocalEntryText
   })
   const compactVideo = badges => Parser.parseItem({
     compactVideoRenderer: {

@@ -3,10 +3,11 @@ import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import vm from 'node:vm'
 import { YT } from 'youtubei.js'
+import { boundLocalEntryText } from '../../src/renderer/helpers/api/local-feed-parsers.js'
 
 const source = await readFile(new URL('../../src/renderer/helpers/api/local.js', import.meta.url), 'utf8')
 const start = source.indexOf('function handleSearchResponse(')
-const context = vm.createContext({ parseListItem: item => item })
+const context = vm.createContext({ parseListItem: item => item, boundLocalEntryText })
 vm.runInContext(`${source.slice(start, source.indexOf('/**', start))}\nglobalThis.normalize = handleSearchResponse`, context)
 
 function searchResponse(items) {

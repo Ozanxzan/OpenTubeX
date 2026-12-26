@@ -364,6 +364,9 @@ function handleHintScroll(event) {
  */
 function handleHintKeydown(event) {
   if (MODIFIER_KEYS.has(event.key)) return
+  // A modified press is a browser or app shortcut: let it through and
+  // keep the hints up for the plain key that follows.
+  if (event.ctrlKey || event.altKey || event.metaKey) return
   consume(event)
   if (event.repeat) return
 

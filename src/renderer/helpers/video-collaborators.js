@@ -1,4 +1,5 @@
 import { isLocalizedListText } from './youtube-text.js'
+import { boundedText, MAX_DISPLAY_NAME_LENGTH, MAX_TITLE_LENGTH } from '../../platforms/normalize.js'
 
 /**
  * @typedef {object} LocalVideoCollaborator
@@ -52,9 +53,9 @@ export function parseLocalCollaboratorItems(collaborators) {
     return channelId && name
       ? [{
           id: channelId,
-          name,
+          name: boundedText(name, MAX_DISPLAY_NAME_LENGTH),
           thumbnail: collaborator.leading_accessory?.image?.[0]?.url ?? '',
-          subtitle,
+          subtitle: boundedText(subtitle, MAX_TITLE_LENGTH),
           handle: subtitle.match(SUBTITLE_HANDLE_REGEX)?.[0]
         }]
       : []
@@ -83,9 +84,9 @@ export function parseLocalVideoChannels(videoInfo) {
   return channelId && name
     ? [{
         id: channelId,
-        name,
+        name: boundedText(name, MAX_DISPLAY_NAME_LENGTH),
         thumbnail: author.best_thumbnail?.url ?? '',
-        subtitle: owner.subscriber_count?.text ?? ''
+        subtitle: boundedText(owner.subscriber_count?.text, MAX_TITLE_LENGTH)
       }]
     : []
 }

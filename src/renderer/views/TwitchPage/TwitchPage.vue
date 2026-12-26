@@ -42,7 +42,7 @@
           :tabindex="currentTab === tab ? 0 : -1"
           :data-twitch-tab="tab"
           @click="changeTab(tab)"
-          @keydown.space.enter.prevent="changeTab(tab)"
+          @keydown.space.enter.exact.prevent="changeTab(tab)"
           @keydown.left.right.home.end="focusNextTab(tab, $event)"
         >
           <FtIcon
@@ -158,7 +158,7 @@
               role="button"
               tabindex="0"
               @click="loadMoreStreams"
-              @keydown.enter.space.prevent="loadMoreStreams"
+              @keydown.enter.space.exact.prevent="loadMoreStreams"
             >
               <FtIcon :icon="['fas', 'magnifying-glass']" /> {{ t('Search Filters.Fetch more results') }}
             </div>

@@ -65,8 +65,8 @@
               :autofocus="playlist._id === televisionStartId"
               @click="togglePlaylist(playlist)"
               @focus="activePlaylistId = playlist._id"
-              @keydown.enter.prevent="togglePlaylist(playlist)"
-              @keydown.space.prevent="togglePlaylist(playlist)"
+              @keydown.enter.exact.prevent="togglePlaylist(playlist)"
+              @keydown.space.exact.prevent="togglePlaylist(playlist)"
             >
               <FtRetryImage
                 alt=""

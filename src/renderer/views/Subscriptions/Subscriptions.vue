@@ -81,7 +81,7 @@
                   :tabindex="currentTab === tab.id ? 0 : -1"
                   :class="{ selectedTab: selectedTab === tab.id }"
                   @click="changeTabFromPointer($event, tab.id)"
-                  @keydown.space.enter.prevent="changeTab(tab.id)"
+                  @keydown.space.enter.exact.prevent="changeTab(tab.id)"
                   @keydown.left.right.home.end="switchTab($event, tab.id)"
                 >
                   <FtIcon

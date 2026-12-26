@@ -6,6 +6,46 @@ import { isCollaborativeVideoAuthor, parseLocalCollaboratorItems } from '../vide
 import { getThumbnailPreviewUrl } from '../thumbnailPreview.js'
 import { getResultAuthorThumbnailUrl } from '../result-channel-avatar.js'
 import { getOriginalChannelProfile } from './original-channel-name.js'
+import { boundEntryTextValue, boundInvidiousEntryText, MAX_ENTRY_DESCRIPTION_LENGTH, MAX_POST_TEXT_LENGTH } from './invidious-feed-parsers.js'
+import { MAX_TITLE_LENGTH } from '../../../platforms/normalize.js'
+
+/**
+ * The text fields of one locally parsed entry, cut like the Invidious
+ * entries' at the parser boundary: a page of entries with absurd titles,
+ * names, or post text is cached, indexed, and laid out whole otherwise.
+ * IDs and handles are not cut, as a cut one names nothing. Nested entries
+ * (a shared post's original, a post attachment's video or playlist,
+ * collaborators, poll and quiz choices) are cut with their parent.
+ * @param {object} entry
+ * @param {number} [depth]
+ * @returns {object} the entry, cut in place
+ */
+export function boundLocalEntryText(entry, depth = 0) {
+  if (!entry || typeof entry !== 'object') return entry
+  boundInvidiousEntryText(entry)
+  if (Array.isArray(entry.tags)) {
+    entry.tags = entry.tags.map(tag => boundEntryTextValue(tag, MAX_TITLE_LENGTH))
+  }
+  if (Array.isArray(entry.paragraphs)) {
+    entry.paragraphs = entry.paragraphs.map(paragraph => boundEntryTextValue(paragraph, MAX_ENTRY_DESCRIPTION_LENGTH))
+  }
+  if (Array.isArray(entry.collaborators)) {
+    entry.collaborators.forEach(collaborator => boundInvidiousEntryText(collaborator))
+  }
+  const content = entry.postContent?.content
+  if (depth < 4 && Array.isArray(content)) {
+    // Poll and quiz choices; a multi-image post's content is thumbnail lists
+    for (const choice of content) {
+      if (choice && typeof choice === 'object' && !Array.isArray(choice)) {
+        boundInvidiousEntryText(choice)
+        if ('text' in choice) choice.text = boundEntryTextValue(choice.text, MAX_TITLE_LENGTH)
+      }
+    }
+  } else if (depth < 4 && content && typeof content === 'object') {
+    boundLocalEntryText(content, depth + 1)
+  }
+  return entry
+}
 
 /**
  * Whether youtubei.js failed to load a playlist because YouTube shows an error alert,
@@ -141,7 +181,7 @@ export function parseLocalShowSeasons(memo) {
     }
     if (!season) return []
 
-    return [{ season, title: typeof item.title === 'string' && item.title.trim() !== '' ? item.title : season, params: decodedParams }]
+    return [{ season, title: typeof item.title === 'string' && item.title.trim() !== '' ? boundEntryTextValue(item.title, MAX_TITLE_LENGTH) : season, params: decodedParams }]
   })
 }
 
@@ -1504,7 +1544,9 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
       }
     }
 
-    return parsedRuns.join('')
+    // A description, comment, or post renders whole, so its HTML is cut
+    // like an Invidious post's instead of an absurd one being laid out entire
+    return boundEntryTextValue(parsedRuns.join(''), MAX_POST_TEXT_LENGTH)
   }
 
   /**
@@ -1720,23 +1762,29 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
     return entries
   }
 
+  // Every entry parser is wrapped at this boundary, so callers that take a
+  // single entry and callers that take a page both get bounded text, and
+  // the parsers above stay about the shapes YouTube sends
+  const boundedEntry = (parse) => (...args) => boundLocalEntryText(parse(...args))
+  const boundedEntries = (parse) => (...args) => parse(...args).map(entry => boundLocalEntryText(entry))
+
   return {
-    normalizeLocalSubscriptionFeed,
-    parseLocalPlaylistVideos,
-    parseLocalPlaylistVideo,
-    parseLockupView,
+    normalizeLocalSubscriptionFeed: boundedEntries(normalizeLocalSubscriptionFeed),
+    parseLocalPlaylistVideos: boundedEntries(parseLocalPlaylistVideos),
+    parseLocalPlaylistVideo: boundedEntry(parseLocalPlaylistVideo),
+    parseLockupView: boundedEntry(parseLockupView),
     parseLocalSubscriberCount,
     parseLocalHashtagHeader,
-    parseLocalChannelHeader,
-    parseLocalChannelShorts,
-    parseShort,
-    parseLocalCommunityPosts,
-    parseLocalCommunityPost,
+    parseLocalChannelHeader: boundedEntry(parseLocalChannelHeader),
+    parseLocalChannelShorts: boundedEntries(parseLocalChannelShorts),
+    parseShort: boundedEntry(parseShort),
+    parseLocalCommunityPosts: boundedEntries(parseLocalCommunityPosts),
+    parseLocalCommunityPost: boundedEntry(parseLocalCommunityPost),
     parseLocalTextRuns,
-    parseLocalListVideo,
-    parseLocalListPlaylist,
-    parseLocalListPlaylists,
-    parseLocalChannelVideos,
-    parseLocalChannelCollaborations
+    parseLocalListVideo: boundedEntry(parseLocalListVideo),
+    parseLocalListPlaylist: boundedEntry(parseLocalListPlaylist),
+    parseLocalListPlaylists: boundedEntries(parseLocalListPlaylists),
+    parseLocalChannelVideos: boundedEntries(parseLocalChannelVideos),
+    parseLocalChannelCollaborations: boundedEntries(parseLocalChannelCollaborations)
   }
 }

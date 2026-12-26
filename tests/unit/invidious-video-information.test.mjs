@@ -103,3 +103,36 @@ test('music tracks and storyboards examine only a legitimate list', async () => 
   assert.equal(credited.musicTracks[1].song, 's'.repeat(500))
   assert.equal(credited.musicTracks[1].artist, 'a'.repeat(200))
 })
+
+test('watch text an instance sends is cut, keeping real text whole', async () => {
+  const big = 'x'.repeat(200_000)
+  const video = await getVideoInformation({
+    title: big,
+    author: big,
+    description: big,
+    descriptionHtml: big,
+    genre: big,
+    subCountText: big,
+    publishedText: big,
+    keywords: [big, 'real'],
+    recommendedVideos: [{ videoId: 'a', title: big, author: big }]
+  })
+  assert.deepEqual(
+    [video.title, video.author, video.description, video.descriptionHtml, video.genre, video.subCountText, video.publishedText]
+      .map(text => text.length),
+    [500, 200, 5000, 20_000, 500, 500, 500]
+  )
+  assert.deepEqual(video.keywords.map(keyword => keyword.length), [500, 4])
+  assert.deepEqual(video.recommendedVideos.map(({ title, author }) => [title.length, author.length]), [[500, 200]])
+
+  const real = await getVideoInformation({
+    title: 't'.repeat(500),
+    author: 'a'.repeat(200),
+    description: 'd'.repeat(5000),
+    descriptionHtml: 'h'.repeat(20_000)
+  })
+  assert.deepEqual(
+    [real.title, real.author, real.description, real.descriptionHtml].map(text => text.length),
+    [500, 200, 5000, 20_000]
+  )
+})

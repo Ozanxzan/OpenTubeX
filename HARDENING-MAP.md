@@ -1020,3 +1020,22 @@ Lint, stylelint, typecheck, test wilayah 34 lulus. Sisa pola
 Enter/Space tanpa .exact di platform-lain dan dropdown,
 FtVimNavigation hint menelan modifier, teks Innertube lokal dan
 deskripsi Watch Invidious belum cap, verifikasi perangkat fisik.
+
+### 2026-12-26 ronde 64, commit ronde ini
+
+Pekerja 1: 36 handler Enter/Space di 18 file diberi .exact,
+guard JS combobox FtSelect, slider playlist, FtPathPicker,
+FtVimNavigation hint meloloskan modifier.
+Pekerja 2: cap teks parser lokal Innertube (boundLocalEntryText,
+judul 500/nama 200/deskripsi 5000/post-komentar 20000) dan
+Watch Invidious finishVideoInformation termasuk descriptionHtml
+dan keyword; komentar lokal, watch-next, endscreen, disclosure,
+info panel, collaborators, Short terkait, ringkasan AI ikut cap.
+Peninjau: 2 jalur terlewat diperbaiki, FtSelect handleSearchKeydown
+dan FtCommandPalette Enter bermodifier; aktivasi polos dan
+sintetis gamepad utuh.
+Lint, typecheck, test integrasi 17 lulus, test wilayah pekerja 2
+429/430 (1 gagal pre-existing local-lockup-video). Sisa
+FloatingMiniPlayerControls Enter/Space tanpa .exact, tombol
+navigasi bermodifier, judul/author Watch lokal basic_info belum
+cap, verifikasi perangkat fisik.

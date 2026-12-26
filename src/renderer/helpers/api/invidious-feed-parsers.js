@@ -9,15 +9,33 @@ import { count, MAX_DISPLAY_NAME_LENGTH, MAX_TITLE_LENGTH } from '../../../platf
 // platform lists', a description to the longest YouTube allows, and a post
 // or comment to twice the longest comment YouTube allows, so the HTML
 // around its links still fits.
-const MAX_ENTRY_DESCRIPTION_LENGTH = 5000
+export const MAX_ENTRY_DESCRIPTION_LENGTH = 5000
 export const MAX_POST_TEXT_LENGTH = 20_000
 
 const ENTRY_TEXT_LIMITS = [
   ['title', MAX_TITLE_LENGTH],
   ['author', MAX_DISPLAY_NAME_LENGTH],
   ['name', MAX_DISPLAY_NAME_LENGTH],
+  ['channelName', MAX_DISPLAY_NAME_LENGTH],
   ['description', MAX_ENTRY_DESCRIPTION_LENGTH],
   ['descriptionShort', MAX_TITLE_LENGTH],
+  ['postText', MAX_POST_TEXT_LENGTH],
+  ['text', MAX_POST_TEXT_LENGTH],
+  ['translationText', MAX_POST_TEXT_LENGTH],
+  ['body', MAX_ENTRY_DESCRIPTION_LENGTH],
+  ['explanation', MAX_ENTRY_DESCRIPTION_LENGTH],
+  ['disclaimer', MAX_ENTRY_DESCRIPTION_LENGTH],
+  ['itemCountText', MAX_TITLE_LENGTH],
+  ['subscriberText', MAX_TITLE_LENGTH],
+  ['subCountText', MAX_TITLE_LENGTH],
+  ['publishedText', MAX_TITLE_LENGTH],
+  ['viewCountText', MAX_TITLE_LENGTH],
+  ['subtitle', MAX_TITLE_LENGTH],
+  ['genre', MAX_TITLE_LENGTH],
+  ['label', MAX_TITLE_LENGTH],
+  ['attribution', MAX_TITLE_LENGTH],
+  ['source', MAX_TITLE_LENGTH],
+  ['badge', MAX_TITLE_LENGTH],
 ]
 
 /**

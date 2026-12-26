@@ -18,7 +18,7 @@
         @touchend.stop
         @dblclick.stop
         @click.stop="handleClick"
-        @keydown.enter.stop="($event.target === $event.currentTarget) && hide()"
+        @keydown.enter.exact.stop="($event.target === $event.currentTarget) && hide()"
         @keydown.space.stop
         @keydown.left.right.capture="handleArrowKeys"
       >

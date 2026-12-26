@@ -1,6 +1,6 @@
 import { COMMENT_SORT_TIMED, COMMENT_SORT_TOP, FLAT_REPLY_RENDERING_PRIORITY, getCommentsContinuation, getTimedCommentPayloads, normalizeCommentFetchResponse, parseLocalCommentImageAttachment } from './local-comment-response'
 import { createPostCommentsContinuation, createPostPageParams, getPostPageChannelId, parsePollResults } from './youtube-account-parsers.js'
-import { createLocalFeedParsers, getAuthorVerification, getLocalMusicChartPlaylistId, isLocalPlaylistAlertError, parseLocalShowSeasons } from './local-feed-parsers'
+import { boundLocalEntryText, createLocalFeedParsers, getAuthorVerification, getLocalMusicChartPlaylistId, isLocalPlaylistAlertError, parseLocalShowSeasons } from './local-feed-parsers'
 import { createOriginalChannelNameResolver } from './original-channel-name'
 import { fetchMissingVideoMetadata } from './missing-video-metadata.js'
 import { runBackgroundJob } from '../background-jobs.js'
@@ -2679,7 +2679,7 @@ export function extractLocalContentDisclosures(info) {
 
       const items = structuredDescPanel.content.items
         .filterType(YTNodes.HowThisWasMadeSectionView)
-        .map(item => ({
+        .map(item => boundLocalEntryText({
           label: item.body_header?.text ?? '',
           description: (getLinkFreeEnd(item.body_text?.runs) ?? item.body_text?.text)?.replace(LEARN_MORE_REGEX, '').trim() ?? '',
           attribution: item.attribution_text?.text ?? '',
@@ -2748,7 +2748,7 @@ export function extractLocalInfoPanels(info) {
       source = new URL(url).hostname
     }
 
-    return { title: title ?? '', paragraphs, source, disclaimer, url }
+    return boundLocalEntryText({ title: title ?? '', paragraphs, source, disclaimer, url })
   }).filter(panel => panel.title || panel.paragraphs.length > 0)
 
   return panels.length > 0 ? panels : null
@@ -3611,11 +3611,11 @@ export async function getLocalArtistTopicChannelReleasesContinuation(channel, co
 function handleSearchResponse(response) {
   const notice = response.results?.find(item => item.type === 'BackgroundPromo')
   const searchNotice = notice
-    ? {
+    ? boundLocalEntryText({
         title: notice.title?.toString() ?? '',
         body: notice.body_text?.toString() ?? '',
         requiresAuthentication: notice.cta_button?.endpoint?.name === 'signInEndpoint'
-      }
+      })
     : null
   if (!response.results) {
     return {
@@ -3716,6 +3716,7 @@ export function parseChannelHomeTab(homeTab, channelId, channelName) {
   }
 
   shelves.forEach(e => {
+    boundLocalEntryText(e)
     e['isCommunity'] = e.content.at(0)?.type === 'community'
     e['isShorts'] = e.content.length > 0 && e.content.every(item => item.isShort)
   })
@@ -3730,6 +3731,10 @@ export function parseChannelHomeTab(homeTab, channelId, channelName) {
  * @param {string} [channelName]
  */
 function parseListItem(item, channelId, channelName) {
+  return boundLocalEntryText(parseListItemInner(item, channelId, channelName))
+}
+
+function parseListItemInner(item, channelId, channelName) {
   switch (item.type) {
     case 'Movie':
     case 'Video':
@@ -3846,7 +3851,7 @@ function parseListItem(item, channelId, channelName) {
  */
 export function parseLocalWatchNextVideo(video) {
   if (video.is(YTNodes.CompactMovie)) {
-    return {
+    return boundLocalEntryText({
       type: 'video',
       videoId: video.id,
       thumbnailPreviewUrl: getThumbnailPreviewUrl(video),
@@ -3856,7 +3861,7 @@ export function parseLocalWatchNextVideo(video) {
       ...getAuthorVerification(video.author),
       collaborators: parseLocalCollaboratorItems(video.author.collaborators),
       lengthSeconds: video.duration.seconds
-    }
+    })
   } else if (video.is(YTNodes.LockupView)) {
     return parseLockupView(video)
   } else {
@@ -3868,7 +3873,7 @@ export function parseLocalWatchNextVideo(video) {
 
     const published = calculatePublishedDate(publishedText, video.is_live, video.is_premiere)
 
-    return {
+    return boundLocalEntryText({
       type: 'video',
       videoId: video.video_id,
       thumbnailPreviewUrl: getThumbnailPreviewUrl(video),
@@ -3884,7 +3889,7 @@ export function parseLocalWatchNextVideo(video) {
       isPremiere: video.is_premiere,
       isUpcoming: video.is_premiere,
       isMembersOnly: video.badges?.some(badge => badge.style === 'BADGE_STYLE_TYPE_MEMBERS_ONLY') ?? false
-    }
+    })
   }
 }
 
@@ -3931,7 +3936,7 @@ export function parseLocalEndscreen(endscreen) {
     const durationOverlay = element.thumbnail_overlays
       ?.find((overlay) => overlay.is(YTNodes.ThumbnailOverlayTimeStatus))
 
-    return {
+    return boundLocalEntryText({
       id: element.id,
       type: element.style,
       title: element.title.text,
@@ -3947,7 +3952,7 @@ export function parseLocalEndscreen(endscreen) {
       aspectRatio: element.aspect_ratio,
       startTime,
       endTime
-    }
+    })
   }).filter((annotation) => annotation !== null)
 }
 
@@ -4108,7 +4113,7 @@ export function parseLocalComment(comment, commentThread = undefined) {
   const published = calculatePublishedDate(editedMatch ? publishedTime.slice(0, editedMatch.index) : publishedTime)
   const authorId = comment.author?.id ?? ''
 
-  return {
+  return boundLocalEntryText({
     id: comment.comment_id,
     dataType: 'local',
     authorLink: authorId,
@@ -4143,7 +4148,7 @@ export function parseLocalComment(comment, commentThread = undefined) {
     numReplies: hasReplyToken
       ? parseLocalSubscriberCount(String(comment.reply_count_a11y ?? comment.reply_count ?? '0'))
       : 0
-  }
+  })
 }
 
 /**

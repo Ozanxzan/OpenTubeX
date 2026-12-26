@@ -817,6 +817,11 @@ export async function getInvidiousPreviewFormats(videoId, signal) {
  */
 function finishVideoInformation(video) {
   if (typeof video.title !== 'string') video.title = ''
+  // The watch page renders the title, author, and description whole, so
+  // they are cut like a feed entry's, the HTML description like a
+  // channel's or playlist's, instead of being retained absurdly long
+  boundInvidiousEntryText(video)
+  if ('descriptionHtml' in video) video.descriptionHtml = boundEntryTextValue(video.descriptionHtml, MAX_POST_TEXT_LENGTH)
   // The watch page sweeps and builds from these lists whole, so they are
   // capped at this boundary, with addresses past the bound dropped
   video.formatStreams = mediaList(video.formatStreams, MAX_MEDIA_FORMATS)
@@ -828,7 +833,9 @@ function finishVideoInformation(video) {
   video.dashUrl = boundedMediaUrl(video.dashUrl)
   video.recommendedVideos = objectList(video.recommendedVideos, MAX_RECOMMENDED_VIDEOS)
   video.recommendedVideos.forEach(boundEntryThumbnails)
-  video.keywords = limitMediaList(video.keywords, MAX_VIDEO_KEYWORDS).filter(keyword => typeof keyword === 'string')
+  video.keywords = limitMediaList(video.keywords, MAX_VIDEO_KEYWORDS)
+    .filter(keyword => typeof keyword === 'string')
+    .map(keyword => boundEntryTextValue(keyword, MAX_TITLE_LENGTH))
   video.allowedRegions = limitMediaList(video.allowedRegions, MAX_ALLOWED_REGIONS)
   video.musicTracks = objectList(video.musicTracks, MAX_MUSIC_TRACKS)
   // The credited fields render whole in the description, so each is cut
@@ -1480,7 +1487,7 @@ export function mapInvidiousLegacyFormat(format) {
 export async function getInvidiousHistoryMetadata(videoId, signal) {
   const params = new URLSearchParams({ fields: 'videoId,title,author,authorId,description,lengthSeconds,published,liveNow,isUpcoming' })
   const response = checkHistoryRepairResponse(await invidiousFetch(`${getCurrentInstanceUrl()}/api/v1/videos/${encodeInvidiousApiId(videoId)}?${params}`, signal))
-  return readInvidiousJson(response)
+  return boundInvidiousEntryText(await readInvidiousJson(response))
 }
 
 /**
@@ -1493,7 +1500,7 @@ export async function getInvidiousVideoCategory(videoId, signal) {
   if (!response.ok) throw new Error(`Category request failed with HTTP ${response.status}`)
   const { genre } = await readInvidiousJson(response)
   if (typeof genre !== 'string') throw new Error('Video category unavailable')
-  return genre
+  return boundEntryTextValue(genre, MAX_TITLE_LENGTH)
 }
 
 /** Whether a video exists, and whether it is listed, see `classifyInvidiousAvailability`. */
@@ -1507,6 +1514,10 @@ export async function getInvidiousVideoAvailability(videoId, signal) {
   // Yattee servers pass yt-dlp's error message on as `detail`
   if (isYatteeBackend() && typeof json.detail === 'string') {
     json.error ??= json.detail
+  }
+  if (json && typeof json === 'object') {
+    if ('error' in json) json.error = boundEntryTextValue(json.error, MAX_TITLE_LENGTH)
+    if ('detail' in json) json.detail = boundEntryTextValue(json.detail, MAX_TITLE_LENGTH)
   }
   return json
 }

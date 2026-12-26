@@ -3,6 +3,7 @@ import {
   isMembersOnlySubscriptionVideoVisible,
   isSubscriptionFeedTypeEnabled
 } from '../subscription-channels.js'
+import { boundedText, MAX_TITLE_LENGTH } from '../../../platforms/normalize.js'
 
 const MAX_SHORT_DURATION_SECONDS = 3 * 60
 const MAX_CHANNEL_SHORTS_CONTEXTS = 20
@@ -318,7 +319,7 @@ export function parseLocalShortLinkedVideo(response) {
       const title = button?.titleFormatted?.content ?? button?.accessibilityText
 
       if (videoId && title) {
-        return { videoId, title }
+        return { videoId, title: boundedText(title, MAX_TITLE_LENGTH) }
       }
     }
   }

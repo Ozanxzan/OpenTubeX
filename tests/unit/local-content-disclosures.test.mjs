@@ -3,11 +3,12 @@ import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import { compileFunction } from 'node:vm'
 import { YTNodes } from 'youtubei.js'
+import { boundLocalEntryText } from '../../src/renderer/helpers/api/local-feed-parsers.js'
 
 const source = await readFile(new URL('../../src/renderer/helpers/api/local.js', import.meta.url), 'utf8')
 const start = source.indexOf('export function extractLocalContentDisclosures(')
 const end = source.indexOf('\n/**', start)
-const extract = compileFunction(`${source.slice(start, end).replace('export ', '')}\nreturn extractLocalContentDisclosures`, ['YTNodes'])(YTNodes)
+const extract = compileFunction(`${source.slice(start, end).replace('export ', '')}\nreturn extractLocalContentDisclosures`, ['YTNodes', 'boundLocalEntryText'])(YTNodes, boundLocalEntryText)
 
 function videoInfo(items) {
   return {

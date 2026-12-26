@@ -275,7 +275,7 @@
                 @pointermove="activeIndex = index"
                 @focus="activeIndex = index"
                 @click="selectOption(index)"
-                @keydown.enter.space.prevent="selectOption(index)"
+                @keydown.enter.space.exact.prevent="selectOption(index)"
               >
                 <span
                   v-if="phoneLayout || multiple"
@@ -990,7 +990,10 @@ function handleButtonKeydown(event) {
   }
 
   if (event.key === 'Enter' || event.key === ' ') {
+    // A modified press is a shortcut, not an activation. Preventing the
+    // default also keeps the native button click from toggling instead.
     event.preventDefault()
+    if (event.ctrlKey || event.altKey || event.metaKey) return
     if (dropdownShown.value) {
       selectOption(activeIndex.value)
     } else {
@@ -1176,7 +1179,7 @@ function handleSearchKeydown(event) {
     event.preventDefault()
     const step = event.key.startsWith('Page') ? 10 : 1
     moveActiveIndex(event.key === 'ArrowDown' || event.key === 'PageDown' ? step : -step)
-  } else if (event.key === 'Enter') {
+  } else if (event.key === 'Enter' && !event.ctrlKey && !event.altKey && !event.metaKey) {
     event.preventDefault()
     if (activeDescendant.value !== null) selectOption(activeIndex.value)
   } else if (event.key === 'Escape') {

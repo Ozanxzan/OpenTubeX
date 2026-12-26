@@ -89,8 +89,8 @@
                 disabled: option.disabled
               }"
               @click="handleDropdownClick(option, $event)"
-              @keydown.enter="handleDropdownClick(option)"
-              @keydown.space.prevent="handleDropdownClick(option)"
+              @keydown.enter.exact="handleDropdownClick(option)"
+              @keydown.space.exact.prevent="handleDropdownClick(option)"
             >
               <template v-if="option.type !== 'divider'">
                 <div
@@ -194,8 +194,8 @@
                       disabled: option.disabled
                     }"
                     @click="handleDropdownClick(option)"
-                    @keydown.enter="handleDropdownClick(option)"
-                    @keydown.space.prevent="handleDropdownClick(option)"
+                    @keydown.enter.exact="handleDropdownClick(option)"
+                    @keydown.space.exact.prevent="handleDropdownClick(option)"
                   >
                     <div
                       v-if="option.icon || option.active"

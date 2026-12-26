@@ -230,8 +230,8 @@
           class="previewOption"
           :tabindex="television ? 0 : undefined"
           :role="television ? 'button' : undefined"
-          @keydown.enter.prevent="handlePreviewClick"
-          @keydown.space.prevent="handlePreviewClick"
+          @keydown.enter.exact.prevent="handlePreviewClick"
+          @keydown.space.exact.prevent="handlePreviewClick"
           @pointerdown.prevent
           @click.prevent="handlePreviewClick"
           @auxclick.middle="handlePreviewAuxClick"
@@ -260,8 +260,8 @@
             :aria-label="getDataListProperty(index)?.ariaLabel"
             :title="getDataListProperty(index)?.ariaLabel"
             @click.prevent="handleOptionClick(index, $event)"
-            @keydown.enter="handleOptionKey(index, $event)"
-            @keydown.space="handleOptionKey(index, $event)"
+            @keydown.enter.exact="handleOptionKey(index, $event)"
+            @keydown.space.exact="handleOptionKey(index, $event)"
             @auxclick.middle="handleOptionAuxClick(index, $event)"
           >
             <FtIcon

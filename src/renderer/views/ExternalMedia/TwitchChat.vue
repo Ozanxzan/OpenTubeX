@@ -401,7 +401,7 @@
         role="button"
         tabindex="0"
         @click="scrollToBottom"
-        @keydown.enter.space.prevent="scrollToBottom"
+        @keydown.enter.space.exact.prevent="scrollToBottom"
       >
         <FtIcon
           class="icon"

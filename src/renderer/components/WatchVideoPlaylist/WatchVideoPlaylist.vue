@@ -2168,7 +2168,8 @@ function positionProgressBarPreview() {
  */
 function handleProgressBarKeydown(event) {
   const steps = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 10, PageDown: -10 }
-  if (event.key === 'Enter' || event.key === ' ') {
+  if ((event.key === 'Enter' || event.key === ' ') &&
+    !event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey) {
     event.preventDefault()
     jumpToPlaylistVideo(previewVideoIndex.value)
   } else if (event.key === 'Home' || event.key === 'End') {

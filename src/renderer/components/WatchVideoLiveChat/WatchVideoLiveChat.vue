@@ -220,7 +220,7 @@
           role="button"
           tabindex="0"
           @click="showSuperChatComment(comment)"
-          @keydown.enter.space.prevent="showSuperChatComment(comment)"
+          @keydown.enter.space.exact.prevent="showSuperChatComment(comment)"
         >
           <FtRetryImage
             :fallback-icon="['fas', 'circle-user']"
@@ -250,7 +250,7 @@
           role="button"
           tabindex="0"
           @click.self="hideSuperChat"
-          @keydown.enter.space.self.prevent="hideSuperChat"
+          @keydown.enter.space.self.exact.prevent="hideSuperChat"
         >
           <div
             ref="openedSuperChatContentRef"
@@ -516,7 +516,7 @@
         role="button"
         tabindex="0"
         @click="scrollToBottom()"
-        @keydown.enter.space.prevent="scrollToBottom()"
+        @keydown.enter.space.exact.prevent="scrollToBottom()"
       >
         <FtIcon
           class="icon"

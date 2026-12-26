@@ -17,7 +17,7 @@
               tabindex="0"
               role="button"
               @click="selectProfileBgColor(THEME_BG_COLOR)"
-              @keydown.enter.space.prevent="selectProfileBgColor(THEME_BG_COLOR)"
+              @keydown.enter.space.exact.prevent="selectProfileBgColor(THEME_BG_COLOR)"
             >
               <FtIcon
                 :icon="['fas', 'palette']"
@@ -35,7 +35,7 @@
               tabindex="0"
               role="button"
               @click="selectProfileBgColor(color)"
-              @keydown.enter.space.prevent="selectProfileBgColor(color)"
+              @keydown.enter.space.exact.prevent="selectProfileBgColor(color)"
             />
             <div
               v-if="profileIcon?.type === 'image'"
@@ -46,7 +46,7 @@
               tabindex="0"
               role="button"
               @click="selectProfileBgColor('transparent')"
-              @keydown.enter.space.prevent="selectProfileBgColor('transparent')"
+              @keydown.enter.space.exact.prevent="selectProfileBgColor('transparent')"
             />
           </FtFlexBox>
           <FtColorPicker

@@ -63,7 +63,7 @@ const { t } = useI18n()
  * @param {KeyboardEvent} event
  */
 function handleKeyDown(event) {
-  if (event.key === ' ') {
+  if (event.key === ' ' && !event.ctrlKey && !event.altKey && !event.metaKey) {
     event.preventDefault()
     emit('browse')
   }

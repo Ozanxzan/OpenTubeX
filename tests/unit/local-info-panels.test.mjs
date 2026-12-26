@@ -3,11 +3,12 @@ import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import { compileFunction } from 'node:vm'
 import { Parser, YTNodes } from 'youtubei.js'
+import { boundLocalEntryText } from '../../src/renderer/helpers/api/local-feed-parsers.js'
 
 const source = await readFile(new URL('../../src/renderer/helpers/api/local.js', import.meta.url), 'utf8')
 const start = source.indexOf('// Topic panels start their first paragraph')
 const end = source.indexOf('\n/**', source.indexOf('export function extractLocalInfoPanels('))
-const extract = compileFunction(`${source.slice(start, end).replace('export ', '')}\nreturn extractLocalInfoPanels`, ['YTNodes'])(YTNodes)
+const extract = compileFunction(`${source.slice(start, end).replace('export ', '')}\nreturn extractLocalInfoPanels`, ['YTNodes', 'boundLocalEntryText'])(YTNodes, boundLocalEntryText)
 
 const urlEndpoint = url => ({
   commandMetadata: { webCommandMetadata: { url, webPageType: 'WEB_PAGE_TYPE_UNKNOWN', rootVe: 83769 } },
