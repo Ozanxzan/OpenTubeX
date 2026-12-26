@@ -93,19 +93,36 @@
           height="320"
           tabindex="0"
           role="slider"
-          :aria-label="t('Profile.Crop Image')"
-          aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown"
+          data-pan-control
+          :aria-label="`${t('Profile.Crop Image')} X`"
+          aria-keyshortcuts="ArrowLeft ArrowRight"
           aria-valuemin="0"
           aria-valuemax="100"
           :aria-valuenow="Math.round(cropPosition.x)"
-          :aria-valuetext="`${Math.round(cropPosition.x)}%, ${Math.round(cropPosition.y)}%`"
-          @keydown="moveCropWithKeyboard"
+          :aria-valuetext="`${Math.round(cropPosition.x)}%`"
+          @keydown="moveCropWithKeyboard($event, 'x')"
           @pointerdown="startCropDrag"
           @pointermove="moveCrop"
           @pointerup="stopCropDrag"
           @pointercancel="stopCropDrag"
         />
         <div class="cropOutline" />
+        <!-- A slider reports one value, so the vertical axis is its own
+             slider over the same canvas; dragging still pans both. -->
+        <div
+          class="cropVerticalSlider"
+          tabindex="0"
+          role="slider"
+          data-pan-control
+          aria-orientation="vertical"
+          :aria-label="`${t('Profile.Crop Image')} Y`"
+          aria-keyshortcuts="ArrowUp ArrowDown"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          :aria-valuenow="Math.round(cropPosition.y)"
+          :aria-valuetext="`${Math.round(cropPosition.y)}%`"
+          @keydown="moveCropWithKeyboard($event, 'y')"
+        />
       </div>
       <FtSlider
         class="cropZoom"
@@ -147,6 +164,7 @@ import FtPrompt from '../FtPrompt/FtPrompt.vue'
 import FtSlider from '../FtSlider/FtSlider.vue'
 
 import { cropArrowDelta, cropPositionPercents } from '../../helpers/cropPosition'
+import { remoteNavigation } from '../../helpers/gamepadInput'
 import { getQuickBookmarkGlyph, QUICK_BOOKMARK_ICONS } from '../../helpers/quickBookmarkIcons'
 import { pickEmoji } from '../../helpers/strings'
 import { showToast } from '../../helpers/utils'
@@ -353,9 +371,24 @@ function syncCropAriaOffset() {
   cropAriaOffset.value = { ...cropOffset }
 }
 
-function moveCropWithKeyboard(event) {
-  const delta = cropArrowDelta(event)
-  if (!delta) return
+/**
+ * @param {KeyboardEvent} event
+ * @param {'x' | 'y'} axis the axis of the slider the key reached
+ */
+function moveCropWithKeyboard(event, axis) {
+  // Gamepad and remote panning activates the canvas and pans both axes;
+  // its synthetic keys and the remote's arrows then take every direction.
+  const panning = event.currentTarget.hasAttribute('data-gamepad-active')
+  const delta = cropArrowDelta(event, panning ? undefined : axis)
+  if (!delta) {
+    // The other axis's arrows belong to the other slider; keep them from
+    // scrolling the dialog, but let a remote's D-pad move the focus on.
+    if (!event.ctrlKey && !event.altKey && !event.metaKey &&
+      event.key.startsWith('Arrow') && !remoteNavigation.active) {
+      event.preventDefault()
+    }
+    return
+  }
 
   event.preventDefault()
   cropOffset.x += delta.x
@@ -554,6 +587,19 @@ function closeCropEditor() {
 
 .cropCanvas:active {
   cursor: grabbing;
+}
+
+.cropVerticalSlider {
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+}
+
+/* The wrapper clips at its edge, so the focus ring sits inside it. */
+.cropCanvas:focus-visible,
+.cropVerticalSlider:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: -2px;
 }
 
 .cropOutline {

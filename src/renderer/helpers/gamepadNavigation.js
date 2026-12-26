@@ -10,6 +10,11 @@ const GAMEPAD_AXIS_THRESHOLD = 0.55
 const GAMEPAD_REPEAT_DELAY = 350
 const GAMEPAD_REPEAT_INTERVAL = 110
 const GAMEPAD_ACTIVE_RANGE_ATTRIBUTE = 'data-gamepad-active'
+// A control that pans in two dimensions, such as the image crop. Spatial
+// navigation cannot reach a second axis, so the primary button or a remote's
+// Enter activates panning like it activates a range slider: every direction
+// then pans, and Back or the same button releases it.
+const PAN_CONTROL_ATTRIBUTE = 'data-pan-control'
 const GAMEPAD_SCROLL_AXIS = 3
 // Below this, an axis is at rest and does not scroll.
 const GAMEPAD_AXIS_DEAD_ZONE = 0.2
@@ -599,8 +604,14 @@ function usesArrowKey(element, direction) {
   // move a text field's caret below, or the focus off a select's button.
   if ((direction === 'up' || direction === 'down') &&
     element.getAttribute('role') === 'combobox' && element.getAttribute('aria-expanded') === 'true') return true
-  // A custom slider adjusts with left and right; up and down move on.
-  if ((direction === 'left' || direction === 'right') && element.getAttribute('role') === 'slider') return true
+  // An activated pan control takes every arrow until it is released.
+  if (element.hasAttribute(PAN_CONTROL_ATTRIBUTE) && element.hasAttribute(GAMEPAD_ACTIVE_RANGE_ATTRIBUTE)) return true
+  // A custom slider adjusts along its orientation; the other axis moves on.
+  if (element.getAttribute('role') === 'slider') {
+    return element.getAttribute('aria-orientation') === 'vertical'
+      ? direction === 'up' || direction === 'down'
+      : direction === 'left' || direction === 'right'
+  }
   if (element.isContentEditable) return direction === 'left' || direction === 'right'
   // Some fields, such as number fields, have no caret position to check.
   if (!(element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement) || element.selectionStart === null) {
@@ -631,6 +642,7 @@ function isRemoteActivationTarget(element) {
   return !(element instanceof HTMLElement) ||
     element === document.body ||
     !isVisible(element) ||
+    element.hasAttribute(PAN_CONTROL_ATTRIBUTE) ||
     (element instanceof HTMLInputElement && ['checkbox', 'radio', 'range'].includes(element.type))
 }
 
@@ -715,11 +727,22 @@ export function moveGamepadFocus(direction, { remote = false } = {}) {
 
   if (
     activeElement instanceof HTMLElement &&
-    activeElement.getAttribute('role') === 'slider' &&
-    (direction === 'left' || direction === 'right')
+    activeElement.hasAttribute(PAN_CONTROL_ATTRIBUTE) &&
+    activeElement.hasAttribute(GAMEPAD_ACTIVE_RANGE_ATTRIBUTE)
   ) {
-    // A custom slider adjusts with left and right; up and down move on.
-    dispatchContainedKey(activeElement, direction === 'left' ? 'ArrowLeft' : 'ArrowRight')
+    dispatchContainedKey(activeElement, `Arrow${direction[0].toUpperCase()}${direction.slice(1)}`)
+    return true
+  }
+
+  if (
+    activeElement instanceof HTMLElement &&
+    activeElement.getAttribute('role') === 'slider' &&
+    (activeElement.getAttribute('aria-orientation') === 'vertical'
+      ? direction === 'up' || direction === 'down'
+      : direction === 'left' || direction === 'right')
+  ) {
+    // A custom slider adjusts along its orientation; the other axis moves on.
+    dispatchContainedKey(activeElement, `Arrow${direction[0].toUpperCase()}${direction.slice(1)}`)
     return true
   }
 
@@ -975,7 +998,10 @@ export function activateGamepadFocus({ remote = false } = {}) {
     return true
   }
 
-  if (activeElement instanceof HTMLInputElement && activeElement.type === 'range') {
+  if (
+    (activeElement instanceof HTMLInputElement && activeElement.type === 'range') ||
+    activeElement.hasAttribute(PAN_CONTROL_ATTRIBUTE)
+  ) {
     setRangeInputActive(
       activeElement,
       !activeElement.hasAttribute(GAMEPAD_ACTIVE_RANGE_ATTRIBUTE)
@@ -1021,13 +1047,13 @@ export function activateGamepadFocus({ remote = false } = {}) {
 
 /** @param {Event} event */
 function handleRangeInputBlur(event) {
-  if (event.currentTarget instanceof HTMLInputElement) {
+  if (event.currentTarget instanceof HTMLElement) {
     setRangeInputActive(event.currentTarget, false)
   }
 }
 
 /**
- * @param {HTMLInputElement} input
+ * @param {HTMLElement} input
  * @param {boolean} active
  */
 function setRangeInputActive(input, active) {
@@ -1041,14 +1067,14 @@ function setRangeInputActive(input, active) {
 }
 
 /**
- * Releases a slider that a gamepad or remote activated, so it no longer takes the arrow keys.
- * @returns {boolean} false when no slider was active
+ * Releases a slider or pan control that a gamepad or remote activated, so it
+ * no longer takes the arrow keys.
+ * @returns {boolean} false when nothing was active
  */
 export function deactivateActiveRangeInput() {
   const activeElement = document.activeElement
   if (
-    !(activeElement instanceof HTMLInputElement) ||
-    activeElement.type !== 'range' ||
+    !(activeElement instanceof HTMLElement) ||
     !activeElement.hasAttribute(GAMEPAD_ACTIVE_RANGE_ATTRIBUTE)
   ) {
     return false
@@ -1221,6 +1247,11 @@ function findSpatialCandidate(currentElement, candidates, direction) {
   let best = null
   let bestInGroup = null
   let bestInSection = null
+  // A control over the very same rectangle, such as the crop's vertical
+  // slider over its canvas: it lies in no direction, so it is only the
+  // way out when nothing else lies that way, as left and right from the
+  // vertical slider, whose dialog has nothing beside it.
+  let overlapping = null
   /** The text field that the focused button lies over, see below. @type {{ element: HTMLElement, rect: DOMRect } | null} */
   let enclosingField = null
   // What a toast covers doesn't show, so the toast takes the focus instead.
@@ -1247,6 +1278,11 @@ function findSpatialCandidate(currentElement, candidates, direction) {
     if (inRail !== (candidate.closest(NAVIGATION_RAIL_SELECTOR) !== null) &&
       direction !== (inRail ? lineEndDirection : lineStartDirection)) {
       continue
+    }
+    if (overlapping === null &&
+      Math.abs(rect.left - source.left) <= 1 && Math.abs(rect.right - source.right) <= 1 &&
+      Math.abs(rect.top - source.top) <= 1 && Math.abs(rect.bottom - source.bottom) <= 1) {
+      overlapping = element
     }
     // Buttons that a text field draws over its end, such as search's filters,
     // lie within it, so they and the field count by their centers.
@@ -1295,6 +1331,7 @@ function findSpatialCandidate(currentElement, candidates, direction) {
   }
   if (bestInGroup !== null) return bestInGroup.element
   if (bestInSection !== null) return bestInSection.element
+  if (best === null && overlapping !== null) return overlapping
   // Text can follow the last control in the page, so it scrolls on before the focus leaves it.
   if (section === null && best !== null && getNavigationRoot() === document && getPageScrollDistance(direction, source) > 0) {
     return SCROLL_PAGE

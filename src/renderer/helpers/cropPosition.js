@@ -9,10 +9,15 @@ const CROP_ARROW_LARGE_STEP = 32
  * The image moves the way the key points, as it does when dragged. Shift
  * moves it further; Ctrl, Alt and Meta combinations keep their shortcuts.
  * @param {{ key: string, shiftKey?: boolean, ctrlKey?: boolean, altKey?: boolean, metaKey?: boolean }} event
- * @returns {{ x: number, y: number } | null} null when the key is not a plain arrow key
+ * @param {'x' | 'y'} [axis] the axis of the slider the key reached; a slider
+ *   reports one value, so the crop has one per axis and each takes only its
+ *   own arrows. Without an axis, as in gamepad panning, every arrow moves.
+ * @returns {{ x: number, y: number } | null} null when the key is not a plain arrow key for the axis
  */
-export function cropArrowDelta({ key, shiftKey, ctrlKey, altKey, metaKey }) {
+export function cropArrowDelta({ key, shiftKey, ctrlKey, altKey, metaKey }, axis) {
   if (ctrlKey || altKey || metaKey) return null
+  if (axis === 'x' && (key === 'ArrowUp' || key === 'ArrowDown')) return null
+  if (axis === 'y' && (key === 'ArrowLeft' || key === 'ArrowRight')) return null
 
   const step = shiftKey ? CROP_ARROW_LARGE_STEP : CROP_ARROW_STEP
   switch (key) {

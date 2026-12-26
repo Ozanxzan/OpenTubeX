@@ -17,7 +17,7 @@ globalThis.DOMRect ??= class {
   }
 }
 
-const [{ moveGamepadFocus }] = await importWithStubs(
+const [{ activateGamepadFocus, deactivateActiveRangeInput, moveGamepadFocus }] = await importWithStubs(
   [sourceUrl('src/renderer/helpers/gamepadNavigation.js')],
   {
     [sourceUrl('src/renderer/helpers/gamepadInput.js')]: {
@@ -99,4 +99,110 @@ test('gamepad up/down on an open combobox moves its list without reaching page s
   assert.equal(moveGamepadFocus('up'), true)
   assert.deepEqual(comboboxKeys, ['ArrowDown', 'ArrowUp'])
   assert.deepEqual(pageKeys, [])
+})
+
+test('gamepad up/down on a vertical slider adjusts it without reaching page shortcuts', () => {
+  document.body.innerHTML = '<div role="slider" aria-orientation="vertical" tabindex="0"></div>'
+  const slider = document.querySelector('[role="slider"]')
+  const sliderKeys = []
+  slider.addEventListener('keydown', event => {
+    sliderKeys.push(event.key)
+    event.preventDefault()
+  })
+  const pageKeys = []
+  document.addEventListener('keydown', event => pageKeys.push(event.key))
+
+  slider.focus()
+  assert.equal(moveGamepadFocus('down'), true)
+  assert.equal(moveGamepadFocus('up'), true)
+  assert.deepEqual(sliderKeys, ['ArrowDown', 'ArrowUp'])
+  assert.deepEqual(pageKeys, [])
+})
+
+test('an activated pan control takes every gamepad direction until released', () => {
+  document.body.innerHTML = '<canvas role="slider" data-pan-control tabindex="0"></canvas><button>Apply</button>'
+  const canvas = document.querySelector('canvas')
+  // jsdom lays nothing out, and activation only takes a visible focus
+  canvas.getBoundingClientRect = () => new DOMRect(0, 0, 320, 320)
+  const canvasKeys = []
+  canvas.addEventListener('keydown', event => {
+    canvasKeys.push(event.key)
+    event.preventDefault()
+  })
+  const pageKeys = []
+  document.addEventListener('keydown', event => pageKeys.push(event.key))
+
+  canvas.focus()
+  // Before activation up/down still move the focus on, as on other sliders
+  moveGamepadFocus('down')
+  assert.deepEqual(canvasKeys, [])
+  canvas.focus()
+
+  // The primary button activates panning, like it activates a range slider
+  assert.equal(activateGamepadFocus(), true)
+  assert.equal(canvas.hasAttribute('data-gamepad-active'), true)
+  for (const direction of ['down', 'up', 'left', 'right']) {
+    assert.equal(moveGamepadFocus(direction), true)
+    assert.equal(document.activeElement, canvas)
+  }
+  assert.deepEqual(canvasKeys, ['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight'])
+  assert.deepEqual(pageKeys, [])
+
+  // Back releases panning instead of closing the dialog around it
+  assert.equal(deactivateActiveRangeInput(), true)
+  assert.equal(canvas.hasAttribute('data-gamepad-active'), false)
+  assert.equal(deactivateActiveRangeInput(), false)
+
+  // Activating again and pressing the primary button releases it too
+  activateGamepadFocus()
+  assert.equal(canvas.hasAttribute('data-gamepad-active'), true)
+  activateGamepadFocus()
+  assert.equal(canvas.hasAttribute('data-gamepad-active'), false)
+})
+
+test('the crop sliders over one rectangle do not trap the gamepad focus', () => {
+  document.body.innerHTML = `
+    <div role="dialog">
+      <canvas id="crop-x" role="slider" data-pan-control tabindex="0"></canvas>
+      <div id="crop-y" role="slider" aria-orientation="vertical" data-pan-control tabindex="0"></div>
+      <input id="zoom" type="range">
+    </div>`
+  const [cropX, cropY, zoom] = ['crop-x', 'crop-y', 'zoom'].map(id => document.getElementById(id))
+  // jsdom lays nothing out: the two sliders share the canvas rectangle,
+  // and the zoom slider lies below it, with nothing beside either.
+  const rects = new Map([[cropX, [100, 0, 320, 320]], [cropY, [100, 0, 320, 320]], [zoom, [100, 332, 320, 40]]])
+  for (const [element, rect] of rects) {
+    element.getBoundingClientRect = () => new DOMRect(...rect)
+    element.scrollIntoView = () => {}
+  }
+  const cropYKeys = []
+  cropY.addEventListener('keydown', event => {
+    cropYKeys.push(event.key)
+    event.preventDefault()
+  })
+
+  // Down from the horizontal slider reaches the zoom, not its twin
+  cropX.focus()
+  assert.equal(moveGamepadFocus('down'), true)
+  assert.equal(document.activeElement, zoom)
+
+  // Left and right from the vertical slider have nothing beside them, so
+  // they leave through the twin instead of trapping the focus there
+  cropY.focus()
+  assert.equal(moveGamepadFocus('left'), true)
+  assert.equal(document.activeElement, cropX)
+  cropY.focus()
+  assert.equal(moveGamepadFocus('right'), true)
+  assert.equal(document.activeElement, cropX)
+
+  // The primary button activates panning on the vertical slider too
+  cropY.focus()
+  assert.equal(activateGamepadFocus(), true)
+  assert.equal(cropY.hasAttribute('data-gamepad-active'), true)
+  for (const direction of ['left', 'right', 'down', 'up']) {
+    assert.equal(moveGamepadFocus(direction), true)
+    assert.equal(document.activeElement, cropY)
+  }
+  assert.deepEqual(cropYKeys, ['ArrowLeft', 'ArrowRight', 'ArrowDown', 'ArrowUp'])
+  assert.equal(deactivateActiveRangeInput(), true)
 })

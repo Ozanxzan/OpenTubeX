@@ -935,3 +935,14 @@ FFmpeg Windows 512 MiB, stream melewati plafon dibatalkan.
 Peninjau: tanpa regresi terbukti, progres/install atomik utuh.
 Lint, typecheck, test wilayah 88 lulus. Sisa paritas Caddy cf-*,
 crop aria, sync server tanpa cap.
+
+### 2026-12-26 ronde 58, commit ronde ini
+
+Pekerja 1: Caddy dan proxy Cloudflare membuang cf-* dua arah,
+header sah lain utuh.
+Pekerja 2: crop dua slider X/Y, gamepad/remote aktivasi pan empat
+arah, fokus tidak terjebak.
+Peninjau: slider Y ikut data-pan-control dan kembar se-rect jadi
+jalan keluar fokus gamepad.
+Lint, stylelint, typecheck, test wilayah 35 lulus. Sisa validasi
+binary Caddy, FtColorPicker 2D, sync server tanpa cap.

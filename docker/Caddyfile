@@ -48,6 +48,11 @@
 	# Stream video straight from Invidious companion instead of through Invidious
 	handle /companion/* {
 		reverse_proxy companion:8282 {
+			# Cloudflare headers describe the visitor going up and the
+			# upstream's deployment coming down; neither crosses, as in
+			# functions/_shared/upstream.js
+			header_up -Cf-*
+			header_down -Cf-*
 			# Acts on this origin, not the upstream: see functions/_shared/upstream.js
 			header_down -Clear-Site-Data
 			header_down -Service-Worker-Allowed
@@ -59,6 +64,7 @@
 	handle_path /ggpht/* {
 		reverse_proxy https://yt3.ggpht.com {
 			header_up -*
+			header_down -Cf-*
 			header_down -Clear-Site-Data
 			header_down -Service-Worker-Allowed
 		}
@@ -66,6 +72,8 @@
 
 	handle {
 		reverse_proxy invidious:3000 {
+			header_up -Cf-*
+			header_down -Cf-*
 			header_down -Clear-Site-Data
 			header_down -Service-Worker-Allowed
 		}

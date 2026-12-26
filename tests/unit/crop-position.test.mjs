@@ -12,6 +12,17 @@ test('arrow keys move the crop image the way they point', () => {
   assert.deepEqual(cropArrowDelta({ key: 'ArrowRight', shiftKey: true }), { x: 32, y: 0 })
 })
 
+test('each crop slider takes only its own axis', () => {
+  // The horizontal slider reports X, so up/down belong to the vertical one
+  assert.deepEqual(cropArrowDelta({ key: 'ArrowRight' }, 'x'), { x: 4, y: 0 })
+  assert.equal(cropArrowDelta({ key: 'ArrowDown' }, 'x'), null)
+  assert.equal(cropArrowDelta({ key: 'ArrowUp' }, 'x'), null)
+  assert.deepEqual(cropArrowDelta({ key: 'ArrowDown' }, 'y'), { x: 0, y: 4 })
+  assert.deepEqual(cropArrowDelta({ key: 'ArrowUp', shiftKey: true }, 'y'), { x: 0, y: -32 })
+  assert.equal(cropArrowDelta({ key: 'ArrowLeft' }, 'y'), null)
+  assert.equal(cropArrowDelta({ key: 'ArrowDown', ctrlKey: true }, 'y'), null)
+})
+
 test('modified and other keys keep their shortcuts', () => {
   assert.equal(cropArrowDelta({ key: 'ArrowRight', ctrlKey: true }), null)
   assert.equal(cropArrowDelta({ key: 'ArrowRight', altKey: true }), null)

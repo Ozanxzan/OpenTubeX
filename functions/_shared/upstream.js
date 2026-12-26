@@ -45,6 +45,8 @@ const STRIPPED_REQUEST_HEADERS = new Set([
 ])
 
 // `fetch` already decoded the body, so the encoding headers no longer describe it.
+// Every `cf-*` header is dropped by prefix where responses are copied below:
+// they describe the upstream's Cloudflare deployment, not this one.
 // `set-cookie` is dropped: the upstream's session cookies are not this origin's.
 // `clear-site-data` and `service-worker-allowed` act on the origin of the
 // response URL, which is this site, not the upstream or a redirect target:
@@ -232,7 +234,8 @@ export async function forwardToUpstream(request, env, options = {}) {
 
   const responseHeaders = new Headers()
   for (const [name, value] of upstreamResponse.headers) {
-    if (!STRIPPED_RESPONSE_HEADERS.has(name.toLowerCase())) {
+    const lowerName = name.toLowerCase()
+    if (!STRIPPED_RESPONSE_HEADERS.has(lowerName) && !lowerName.startsWith('cf-')) {
       responseHeaders.set(name, value)
     }
   }

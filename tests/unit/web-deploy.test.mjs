@@ -363,7 +363,17 @@ test('the Invidious proxy drops every Cloudflare header, not only the listed one
   let forwarded
   globalThis.fetch = async (url, init) => {
     forwarded = new Headers(init.headers)
-    return new Response('ok', { status: 200 })
+    return new Response('ok', {
+      status: 200,
+      headers: {
+        // The upstream's own Cloudflare headers describe its deployment,
+        // not this one, so they do not reach the client either.
+        'CF-Ray': 'upstream-ray',
+        'CF-Cache-Status': 'HIT',
+        'X-CF-Foo': 'kept',
+        'Content-Type': 'application/json'
+      }
+    })
   }
   try {
     const response = await forwardToUpstream(
@@ -382,6 +392,10 @@ test('the Invidious proxy drops every Cloudflare header, not only the listed one
       { INVIDIOUS_UPSTREAM: 'https://upstream.example' }
     )
     assert.equal(response.status, 200)
+    assert.equal(response.headers.get('cf-ray'), null)
+    assert.equal(response.headers.get('cf-cache-status'), null)
+    assert.equal(response.headers.get('x-cf-foo'), 'kept')
+    assert.equal(response.headers.get('content-type'), 'application/json')
   } finally {
     globalThis.fetch = originalFetch
   }
@@ -392,4 +406,16 @@ test('the Invidious proxy drops every Cloudflare header, not only the listed one
   assert.equal(forwarded.get('cf-ray'), null)
   assert.equal(forwarded.get('x-cf-foo'), 'kept')
   assert.equal(forwarded.get('accept'), 'application/json')
+
+  // The Docker host proxies the same upstreams, so its Caddyfile drops
+  // cf-* both ways too: header_up on the two proxies that forward client
+  // headers (ggpht already drops every request header), header_down on
+  // all three. Caddy matches the delete prefix case-insensitively and
+  // only at the start, so X-CF-Foo above stays.
+  const caddyfile = await readFile(new URL('../../docker/Caddyfile', import.meta.url), 'utf8')
+  assert.equal(caddyfile.match(/header_up -Cf-\*/g)?.length, 2)
+  assert.equal(caddyfile.match(/header_up -\*/g)?.length, 1)
+  assert.equal(caddyfile.match(/header_down -Cf-\*/g)?.length, 3)
+  assert.equal(caddyfile.match(/header_down -Clear-Site-Data/g)?.length, 3)
+  assert.equal(caddyfile.match(/header_down -Service-Worker-Allowed/g)?.length, 3)
 })
