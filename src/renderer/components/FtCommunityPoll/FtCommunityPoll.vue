@@ -144,6 +144,9 @@ const formattedVotes = computed(() => {
 })
 
 const revealAnswer = ref(false)
+// A refreshed list reuses the card; a reveal belongs to the quiz it was
+// made on, not to the next one the card holds.
+watch(() => props.postId, () => { revealAnswer.value = false })
 const showAnswers = computed(() => revealAnswer.value || vote.value !== null)
 
 // A vote made before, for example before a restart, shows the shares too.
@@ -154,7 +157,7 @@ watch(() => !isQuiz.value && vote.value !== null, voted => {
 const results = computed(() => {
   if (isQuiz.value || vote.value === null) return null
   const loaded = getPollResults(props.postId)
-  return loaded?.length === props.data.content.length ? loaded : null
+  return loaded?.length === choices.value.length ? loaded : null
 })
 
 /**
@@ -167,23 +170,26 @@ function getShare(index) {
   return index === vote.value ? result.selected.ratio : result.unselected.ratio
 }
 
-const answeredChoice = computed(() => isQuiz.value && vote.value !== null ? props.data.content[vote.value] ?? null : null)
+const answeredChoice = computed(() => isQuiz.value && vote.value !== null ? choices.value[vote.value] ?? null : null)
 // The answer's explanation, or the correct answer's when revealed.
-const explanation = computed(() => (answeredChoice.value ?? props.data.content.find(choice => choice.isCorrect))?.explanation ?? null)
+const explanation = computed(() => (answeredChoice.value ?? choices.value.find(choice => choice.isCorrect))?.explanation ?? null)
 
 /** @param {number} index */
 function choose(index) {
   if (!isChoosable.value) return
   if (isQuiz.value) {
-    answerQuiz(props.postId, props.authorId, index, !!props.data.content[index].isCorrect, props.data.totalVotes)
+    answerQuiz(props.postId, props.authorId, index, !!choices.value[index]?.isCorrect, props.data.totalVotes)
   } else {
     togglePollVote(props.postId, props.authorId, index, props.data.totalVotes)
   }
 }
 
-const choices = computed(() => props.data.content.map(choice => ({
+const choices = computed(() => (Array.isArray(props.data.content) ? props.data.content : []).map(choice => ({
   ...choice,
-  image: choice.image ? findSmallestPollImage(choice.image) : null
+  text: typeof choice?.text === 'string' ? choice.text : '',
+  explanation: typeof choice?.explanation === 'string' ? choice.explanation : null,
+  isCorrect: choice?.isCorrect === true,
+  image: Array.isArray(choice?.image) ? findSmallestPollImage(choice.image) : null
 })))
 
 /**
@@ -191,7 +197,8 @@ const choices = computed(() => props.data.content.map(choice => ({
  * @param {{ height: number, width: number, url: string }[]} images
  */
 function findSmallestPollImage(images) {
-  return images.reduce((prev, img) => (img.height < prev.height) ? img : prev, images[0])
+  const usable = images.slice(0, 32).filter(img => typeof img?.url === 'string')
+  return usable.reduce((prev, img) => (img.height < prev.height) ? img : prev, usable[0]) ?? null
 }
 </script>
 

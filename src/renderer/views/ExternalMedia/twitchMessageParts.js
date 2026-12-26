@@ -127,20 +127,43 @@ export function splitTwitchMessageText(parts, text, cheers) {
   return split.every(part => part.type === 'text') ? parts : split
 }
 
+// The cheermote map is matched against every word of every message, so it
+// stays bounded however large the answer claims to be. Twitch's own and a
+// channel's prefixes each number in the dozens; the channel's are added
+// after Twitch's, so each source gets its own allowance and a flooded
+// global list cannot crowd the channel's out. Rewriting a prefix already
+// held does not spend the allowance, but the nodes read are bounded too,
+// so repeats cannot make the reading endless either.
+const MAX_CHEERMOTES_PER_SOURCE = 1000
+const MAX_CHEERMOTE_NODES = 2000
+// A cheer names at most seven digits of Bits, and a real cheermote has a
+// handful of tiers.
+const MAX_CHEERMOTE_TIERS = 100
+
 /**
  * @param {any} groups Twitch's cheer groups
  * @param {Map<string, Cheermote>} cheermotes
  */
 function addCheermotes(groups, cheermotes) {
   if (!Array.isArray(groups)) return
+  let added = 0
+  let read = 0
   for (const group of groups) {
     const template = group?.templateURL
     if (typeof template !== 'string' || !CHEERMOTE_TEMPLATE.test(template) || !Array.isArray(group.nodes)) continue
     for (const node of group.nodes) {
+      if (++read > MAX_CHEERMOTE_NODES) return
       const prefix = node?.prefix
       if (typeof prefix !== 'string' || !/^[a-z]{1,40}$/i.test(prefix) || !Array.isArray(node.tiers)) continue
-      const tiers = node.tiers.map(tier => tier?.bits).filter(bits => Number.isSafeInteger(bits) && bits > 0).sort((a, b) => a - b)
-      if (tiers.length > 0) cheermotes.set(prefix.toLowerCase(), { prefix, tiers, template })
+      const key = prefix.toLowerCase()
+      if (!cheermotes.has(key) && added >= MAX_CHEERMOTES_PER_SOURCE) continue
+      const tiers = [...new Set(node.tiers.slice(0, MAX_CHEERMOTE_TIERS)
+        .map(tier => tier?.bits)
+        .filter(bits => Number.isSafeInteger(bits) && bits > 0 && bits <= 9_999_999))]
+        .sort((a, b) => a - b)
+      if (tiers.length === 0) continue
+      if (!cheermotes.has(key)) added++
+      cheermotes.set(key, { prefix, tiers, template })
     }
   }
 }

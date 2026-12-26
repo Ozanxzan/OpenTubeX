@@ -249,6 +249,54 @@ test('loads badge images only from Twitch', () => {
   assert.deepEqual([...badges], [['moderator/1', { title: 'Moderator', src: `${image}/1`, srcset: `${image}/2 2x, ${image}/3 4x` }]])
 })
 
+test('caps the badge list and cheermotes a channel answer names', () => {
+  const image = 'https://static-cdn.jtvnw.net/badges/v1/3267646d-33f0-4b17-b3df-f923a41db1d0/1'
+  const badges = parseTwitchBadges([
+    { setID: 'x'.repeat(129), version: '1', title: 'Too long a key', imageURL: image },
+    { setID: 'vip', version: '1', title: { text: 'VIP' }, imageURL: image },
+    { setID: 'mod', version: '1', title: 'M'.repeat(500), imageURL: image },
+    ...Array.from({ length: 2001 }, (_, index) => ({ setID: `badge${index}`, version: '1', title: 'B', imageURL: image }))
+  ])
+  assert.equal(badges.size, 2000)
+  assert.equal(badges.get('vip/1').title, '')
+  assert.equal(badges.get('mod/1').title.length, 200)
+  assert.equal(badges.has('badge1997/1'), true)
+  assert.equal(badges.has('badge1998/1'), false)
+
+  const template = 'https://d3aqoihi2n8ty8.cloudfront.net/actions/PREFIX/BACKGROUND/ANIMATION/TIER/SCALE.EXTENSION'
+  // Letters only, as a cheermote prefix is.
+  const prefix = index => `Cheer${String.fromCharCode(97 + Math.floor(index / 26) % 26)}${String.fromCharCode(97 + index % 26)}${index >= 676 ? 'x' : ''}`
+  const cheermotes = parseTwitchCheermotes({
+    data: {
+      cheerConfig: {
+        groups: [{
+          templateURL: template,
+          nodes: [
+            { prefix: 'Cheer', tiers: [{ bits: 100 }, { bits: 1 }, { bits: 100 }, { bits: 10_000_000 }, { bits: -5 }] },
+            ...Array.from({ length: 1500 }, (_, index) => ({ prefix: prefix(index), tiers: [{ bits: 1 }] }))
+          ]
+        }]
+      },
+      // The channel's own cheermote still wins, and its new ones are not
+      // crowded out by the flooded global list.
+      user: {
+        cheer: {
+          cheerGroups: [{
+            templateURL: template,
+            nodes: [
+              { prefix: 'Cheer', tiers: [{ bits: 5 }] },
+              { prefix: 'ChannelOnly', tiers: [{ bits: 1 }] }
+            ]
+          }]
+        }
+      }
+    }
+  })
+  assert.equal(cheermotes.size, 1001)
+  assert.deepEqual(cheermotes.get('cheer').tiers, [5])
+  assert.equal(cheermotes.has('channelonly'), true)
+})
+
 test('parses /me messages, whose emotes count from their text, and how viewers made their messages stand out', () => {
   const action = parseTwitchIrcMessage('@emotes=25:6-10;id=a1;tmi-sent-ts=1 :viewer!viewer@viewer.tmi.twitch.tv PRIVMSG #example :\u0001ACTION waves Kappa\u0001')
   assert.equal(action.text, 'waves Kappa')

@@ -13,6 +13,14 @@ import { createRequestCache } from '../../helpers/requestCache.js'
  */
 
 const TWITCH_EMOTE_ID = /^[\w-]{1,64}$/
+// A provider's list renders in the picker and is matched against every word
+// of every message, so it stays bounded however large the answer claims to
+// be. Real sets hold at most about a thousand emotes. Names are single
+// words, as Twitch's own are, or they could never match a word of a message.
+const MAX_PROVIDER_EMOTES = 2000
+/** FrankerFaceZ answers name a handful of sets; the rest is not walked. */
+const MAX_FFZ_SETS = 100
+const EMOTE_NAME = /^[^\s\\\p{Cc}]{1,100}$/u
 
 /**
  * Reads the emotes tag of a chat message, such as `25:0-4,12-16/1902:6-10`.
@@ -140,22 +148,33 @@ export function splitTwitchMessage(text, twitchEmotes, emotes, dark, savedImages
 const BTTV_ZERO_WIDTH = new Set(['cvHazmat', 'cvMask', 'IceCold', 'SoSnowy', 'SantaHat', 'TopHat', 'ReinDeer', 'CandyCane'])
 
 /**
- * @param {unknown} list BetterTTV's emotes
+ * @param {...unknown} lists BetterTTV's emotes
  * @returns {Emote[]}
  */
-function parseBttvEmotes(list) {
-  if (!Array.isArray(list)) return []
-  return list.flatMap(emote => {
-    if (typeof emote?.code !== 'string' || emote.code === '' || !/^[a-f\d]{24}$/i.test(emote.id ?? '')) return []
-    const base = `https://cdn.betterttv.net/emote/${emote.id}`
-    return [{
-      name: emote.code,
-      src: `${base}/1x.webp`,
-      srcset: `${base}/2x.webp 2x, ${base}/3x.webp 3x`,
-      zeroWidth: BTTV_ZERO_WIDTH.has(emote.code),
-      provider: /** @type {const} */ ('bttv')
-    }]
-  })
+function parseBttvEmotes(...lists) {
+  /** @type {Emote[]} */
+  const emotes = []
+  const seen = new Set()
+  for (const list of lists) {
+    if (!Array.isArray(list)) continue
+    for (const emote of list) {
+      if (emotes.length >= MAX_PROVIDER_EMOTES) return emotes
+      // A name held already would only be overwritten in the map, so a
+      // repeat must not spend the cap and crowd later emotes out. The
+      // channel's own list comes first, so it wins over a shared repeat.
+      if (typeof emote?.code !== 'string' || seen.has(emote.code) || !EMOTE_NAME.test(emote.code) || !/^[a-f\d]{24}$/i.test(emote.id ?? '')) continue
+      seen.add(emote.code)
+      const base = `https://cdn.betterttv.net/emote/${emote.id}`
+      emotes.push({
+        name: emote.code,
+        src: `${base}/1x.webp`,
+        srcset: `${base}/2x.webp 2x, ${base}/3x.webp 3x`,
+        zeroWidth: BTTV_ZERO_WIDTH.has(emote.code),
+        provider: /** @type {const} */ ('bttv')
+      })
+    }
+  }
+  return emotes
 }
 
 /**
@@ -163,7 +182,7 @@ function parseBttvEmotes(list) {
  * @returns {Emote[]}
  */
 export function parseBttvChannelEmotes(payload) {
-  return parseBttvEmotes([...(Array.isArray(payload?.channelEmotes) ? payload.channelEmotes : []), ...(Array.isArray(payload?.sharedEmotes) ? payload.sharedEmotes : [])])
+  return parseBttvEmotes(payload?.channelEmotes, payload?.sharedEmotes)
 }
 
 /**
@@ -176,18 +195,31 @@ export function parseBttvChannelEmotes(payload) {
 export function parseFfzEmotes(payload) {
   const sets = payload?.sets
   if (!sets || typeof sets !== 'object') return []
-  const setIds = Array.isArray(payload.default_sets) ? payload.default_sets.map(String) : Object.keys(sets)
-  return setIds.flatMap(setId => {
+  const setIds = Array.isArray(payload.default_sets) ? payload.default_sets : Object.keys(sets)
+  /** @type {Emote[]} */
+  const emotes = []
+  const seen = new Set()
+  const seenSets = new Set()
+  for (const rawSetId of setIds) {
+    // A set named again would repeat its emotes, multiplying a small
+    // answer into a list far larger than it.
+    const setId = String(rawSetId)
+    if (seenSets.has(setId)) continue
+    if (seenSets.size >= MAX_FFZ_SETS) break
+    seenSets.add(setId)
     const emoticons = sets[setId]?.emoticons
-    if (!Array.isArray(emoticons)) return []
-    return emoticons.flatMap(emote => {
-      if (typeof emote?.name !== 'string' || emote.name === '' || emote.modifier === true || !Number.isSafeInteger(emote.id)) return []
+    if (!Array.isArray(emoticons)) continue
+    for (const emote of emoticons) {
+      if (emotes.length >= MAX_PROVIDER_EMOTES) return emotes
+      if (typeof emote?.name !== 'string' || seen.has(emote.name) || !EMOTE_NAME.test(emote.name) || emote.modifier === true || !Number.isSafeInteger(emote.id) || emote.id <= 0) continue
+      seen.add(emote.name)
       const scales = emote.animated && typeof emote.animated === 'object' ? emote.animated : emote.urls
       const base = `https://cdn.frankerfacez.com/emote/${emote.id}${scales === emote.animated ? '/animated' : ''}`
       const larger = ['2', '4'].filter(scale => scales?.[scale]).map(scale => `${base}/${scale} ${scale}x`)
-      return [{ name: emote.name, src: `${base}/1`, srcset: larger.join(', '), provider: /** @type {const} */ ('ffz') }]
-    })
-  })
+      emotes.push({ name: emote.name, src: `${base}/1`, srcset: larger.join(', '), provider: /** @type {const} */ ('ffz') })
+    }
+  }
+  return emotes
 }
 
 /**
@@ -196,18 +228,24 @@ export function parseFfzEmotes(payload) {
  */
 export function parseSevenTvEmotes(set) {
   if (!Array.isArray(set?.emotes)) return []
-  return set.emotes.flatMap(emote => {
-    if (typeof emote?.name !== 'string' || emote.name === '' || !/^[a-z\d]{1,64}$/i.test(emote.id ?? '')) return []
+  /** @type {Emote[]} */
+  const emotes = []
+  const seen = new Set()
+  for (const emote of set.emotes) {
+    if (emotes.length >= MAX_PROVIDER_EMOTES) break
+    if (typeof emote?.name !== 'string' || seen.has(emote.name) || !EMOTE_NAME.test(emote.name) || !/^[a-z\d]{1,64}$/i.test(emote.id ?? '')) continue
+    seen.add(emote.name)
     const base = `https://cdn.7tv.app/emote/${emote.id}`
-    return [{
+    emotes.push({
       name: emote.name,
       src: `${base}/1x.webp`,
       srcset: `${base}/2x.webp 2x, ${base}/3x.webp 3x`,
       // The first flag of an emote in a set makes it zero-width.
       zeroWidth: ((Number(emote.flags) || 0) & 1) === 1,
       provider: /** @type {const} */ ('7tv')
-    }]
-  })
+    })
+  }
+  return emotes
 }
 
 /** @type {Record<EmoteProvider, { global: string, channel: (id: string) => string, parseGlobal: (payload: any) => Emote[], parseChannel: (payload: any) => Emote[] }>} */

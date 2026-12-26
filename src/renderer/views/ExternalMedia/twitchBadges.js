@@ -12,12 +12,17 @@ import { createRequestCache } from '../../helpers/requestCache.js'
 const BADGE_FIELDS = 'setID version title imageURL(size: NORMAL)'
 const GLOBAL_BADGES_QUERY = `query { badges { ${BADGE_FIELDS} } }`
 const CHANNEL_BADGES_QUERY = `query($id: ID!) { user(id: $id) { broadcastBadges { ${BADGE_FIELDS} } } }`
-const BADGE_KEY = /^[\w-]+\/[\w-]+$/
+const BADGE_KEY = /^[\w-]{1,128}\/[\w-]{1,128}$/
 const CACHE_MS = 60 * 60 * 1000
 // Every badge of a message renders an image, and hundreds of messages show
 // at once, so one message naming badges without end multiplies into the
 // whole chat. Twitch itself shows a handful per user.
 const MAX_MESSAGE_BADGES = 20
+// The badge map is held for the whole chat and merged per channel, so a
+// list naming badges without end stays bounded like the emote lists.
+// Real global and channel lists hold at most a few hundred.
+const MAX_BADGES = 2000
+const MAX_BADGE_TITLE = 200
 
 /**
  * @param {any} badge a badge of Twitch's API
@@ -91,12 +96,18 @@ export function parseTwitchBadges(badges) {
   const parsed = new Map()
   if (!Array.isArray(badges)) return parsed
   for (const badge of badges) {
+    if (parsed.size >= MAX_BADGES) break
     const key = getBadgeKey(badge)
     // Only Twitch's own images load, in the sizes Twitch offers.
-    const image = /^https:\/\/static-cdn\.jtvnw\.net\/badges\/v1\/([\da-f-]{1,64})\/1$/.exec(badge?.imageURL ?? '')
+    const image = /^https:\/\/static-cdn\.jtvnw\.net\/badges\/v1\/([\da-f-]{1,64})\/1$/.exec(typeof badge?.imageURL === 'string' ? badge.imageURL : '')
     if (key === null || !image) continue
     const base = `https://static-cdn.jtvnw.net/badges/v1/${image[1]}`
-    parsed.set(key, { title: String(badge.title ?? ''), src: `${base}/1`, srcset: `${base}/2 2x, ${base}/3 4x` })
+    // The title shows as alt text and a tooltip on every message with the
+    // badge, so it is a short string or nothing.
+    const title = typeof badge.title === 'string'
+      ? badge.title.slice(0, MAX_BADGE_TITLE).replace(/[\uD800-\uDBFF]$/, '')
+      : ''
+    parsed.set(key, { title, src: `${base}/1`, srcset: `${base}/2 2x, ${base}/3 4x` })
   }
   return parsed
 }

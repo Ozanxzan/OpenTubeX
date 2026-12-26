@@ -74,7 +74,7 @@
       @click="toggleTranslation"
     />
     <swiper-container
-      v-if="postType === 'multiImage' && postContent.content.length > 0"
+      v-if="postType === 'multiImage' && postContent.content?.length > 0"
       ref="swiperContainerRef"
       :init="false"
       class="sliderContainer"
@@ -118,7 +118,7 @@
       />
     </swiper-container>
     <div
-      v-else-if="postType === 'image' && postContent.content.length > 0"
+      v-else-if="postType === 'image' && postContent.content?.length > 0"
     >
       <FtRetryImage
         :src="getBestQualityImage(postContent.content)"
@@ -127,15 +127,15 @@
       />
     </div>
     <div
-      v-else-if="postType === 'video'"
+      v-else-if="postType === 'video' && postContent.content"
     >
       <FtBlockedItem
         v-if="hiddenVideoReason == null"
         :blocked="videoTitleBlocked"
-        :reveal-key="data.postContent.content.videoId"
+        :reveal-key="postContent.content.videoId"
       >
         <FtListVideo
-          :data="data.postContent.content"
+          :data="postContent.content"
           appearance="communityPost"
           force-list-type="grid"
         />
@@ -157,7 +157,7 @@
       />
     </div>
     <div
-      v-else-if="postType === 'playlist'"
+      v-else-if="postType === 'playlist' && postContent.content"
       class="playlistWrapper"
     >
       <FtListPlaylist
@@ -168,8 +168,10 @@
     <div
       v-else-if="postType === 'sharedPost'"
     >
+      <!-- The original post is never itself a shared post; one that
+           claims to be would nest cards without end. -->
       <FtCommunityPost
-        v-if="postContent.content"
+        v-if="!embedded && postContent.content"
         :data="postContent.content"
         :appearance="appearance"
         :hide-forbidden-titles="hideForbiddenTitles"
@@ -271,7 +273,7 @@
 <script setup>
 import FtRetryImage from '../FtRetryImage.vue'
 import { FtIcon } from '@opentubex/icons'
-import { computed, inject, onActivated, onMounted, provide, useTemplateRef } from 'vue'
+import { computed, inject, nextTick, onActivated, onMounted, provide, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtBlockedItem from '../FtBlockedItem/FtBlockedItem.vue'
@@ -347,14 +349,15 @@ const forbiddenTitles = computed(() => {
 })
 
 const videoTitleBlocked = computed(() => {
-  const title = props.data.postContent.content.title?.toLowerCase()
+  const rawTitle = props.data.postContent?.content?.title
+  const title = typeof rawTitle === 'string' ? rawTitle.toLowerCase() : null
   return title != null && forbiddenTitles.value.some((text) => title.includes(text))
 })
 
 /** @type {import('vue').ComputedRef<string | null>} */
 const hiddenVideoReason = computed(() => {
-  const video = props.data.postContent.content
-  if (isVideoHiddenByPreferences(video, { membersOnlyChannelIds: store.getters.getMembersOnlyChannelIdSet })) {
+  const video = props.data.postContent?.content
+  if (video && isVideoHiddenByPreferences(video, { membersOnlyChannelIds: store.getters.getMembersOnlyChannelIdSet })) {
     return t('Channel.Posts.Members-only video hidden by OpenTubeX')
   }
   if (!store.getters.getBlurBlockedItemsActive && videoTitleBlocked.value) {
@@ -426,7 +429,7 @@ function handleTileKeydown(event) {
 function handleOptionsClick(option) {
   switch (option) {
     case 'copyYoutubeLink':
-      copyToClipboard(`https://www.youtube.com/post/${postId}`, {
+      copyToClipboard(`https://www.youtube.com/post/${postId.value}`, {
         messageOnSuccess: t('Share.YouTube URL copied to clipboard')
       })
       break
@@ -451,50 +454,54 @@ const hideComments = computed(() => {
   return store.getters.getHideComments
 })
 
-let postType = ''
-let postText = ''
-let postId = ''
-let authorThumbnail = ''
-let postContent = ''
-let author = ''
-let authorId = ''
-/** @type {number?} */
-let voteCount = 0
-/** @type {number?} */
-let commentCount = null
-
-parseCommunityData()
-
+const postType = ref('')
+const postText = ref('')
 // Autolinker shortens link labels, so the source comes from the unlinked text.
-const postTextSource = getPostText(props.data.postText).source
+const postTextSource = ref('')
+const postId = ref('')
+/** @type {import('vue').Ref<string | null>} */
+const authorThumbnail = ref('')
+/** @type {import('vue').ShallowRef<{ type?: string, content?: any }>} */
+const postContent = shallowRef({})
+const author = ref('')
+const authorId = ref('')
+/** @type {import('vue').Ref<number | null>} */
+const voteCount = ref(null)
+/** @type {import('vue').Ref<number | null>} */
+const commentCount = ref(null)
+
+// A refreshed list reuses the card for the same post, so parse again when
+// its data is replaced (or the backend rewrites thumbnail hosts) instead
+// of keeping the first result's fields.
+watch([() => props.data, backendPreference], parseCommunityData, { immediate: true })
 const {
   available: translationAvailable,
   loading: translationLoading,
   translatedText,
   targetLanguageName: translationLanguageName,
   toggleTranslation
-} = useTextTranslation(() => postTextSource, 'getEnablePostTranslations', 'getAutoTranslatePosts')
+} = useTextTranslation(() => postTextSource.value, 'getEnablePostTranslations', 'getAutoTranslatePosts')
 const shownPostText = computed(() => translatedText.value === null
-  ? postText
+  ? postText.value
   : linkifyDescription(escapeHTML(translatedText.value)))
 
 const formattedCommentCount = computed(() => {
-  if (commentCount == null) return ''
-  if (props.singlePost) return formatNumber(commentCount)
-  return formatNumber(commentCount, isRoundedNumber(commentCount) ? { notation: 'compact' } : undefined)
+  if (commentCount.value == null) return ''
+  if (props.singlePost) return formatNumber(commentCount.value)
+  return formatNumber(commentCount.value, isRoundedNumber(commentCount.value) ? { notation: 'compact' } : undefined)
 })
 
-const commentCountLabel = computed(() => commentCount == null
+const commentCountLabel = computed(() => commentCount.value == null
   ? t('Channel.Posts.View Full Post')
-  : t('Global.Counts.Comment Count', { count: formattedCommentCount.value }, commentCount))
+  : t('Global.Counts.Comment Count', { count: formattedCommentCount.value }, commentCount.value))
 
-const canRate = computed(() => !!postId && !!authorId && isSignedInToYouTube(store.getters))
-const rating = computed(() => canRate.value ? getPostRating(postId) : null)
+const canRate = computed(() => !!postId.value && !!authorId.value && isSignedInToYouTube(store.getters))
+const rating = computed(() => canRate.value ? getPostRating(postId.value) : null)
 
 const formattedVoteCount = computed(() => {
   // The like count lacks a rating made here, unless it loaded since.
-  const count = canRate.value ? getShownLikeCount(postId, voteCount) : voteCount
-  return formatNumber(count, voteCount != null && isRoundedNumber(voteCount) ? { notation: 'compact' } : undefined)
+  const count = canRate.value ? getShownLikeCount(postId.value, voteCount.value) : voteCount.value
+  return formatNumber(count, voteCount.value != null && isRoundedNumber(voteCount.value) ? { notation: 'compact' } : undefined)
 })
 
 const publishedText = computed(() => {
@@ -506,21 +513,37 @@ const publishedText = computed(() => {
 })
 
 function parseCommunityData() {
-  postText = getPostText(props.data.postText).linked
-  postContent = props.data.postContent
-  postId = props.data.postId
-  voteCount = props.data.voteCount
-  commentCount = props.data.commentCount
-  postType = props.data.postContent?.type ?? 'text'
-  author = props.data.author
-  authorId = props.data.authorId
+  // Every field is assigned, so a replacement that lacks one clears the
+  // old post's value instead of leaving it on the card.
+  const text = getPostText(typeof props.data.postText === 'string' ? props.data.postText : '')
+  postText.value = text.linked
+  postTextSource.value = text.source
+  postContent.value = props.data.postContent && typeof props.data.postContent === 'object'
+    ? props.data.postContent
+    : {}
+  // Image and poll attachments render one element per entry, so their
+  // lists are lists of at most a screenful, as the Invidious parser
+  // already bounds them; another shape is no attachment at all. A string
+  // would otherwise render a slide per character.
+  if (['image', 'multiImage', 'poll', 'quiz'].includes(postContent.value.type)) {
+    postContent.value = {
+      ...postContent.value,
+      content: Array.isArray(postContent.value.content) ? postContent.value.content.slice(0, 32) : []
+    }
+  }
+  postId.value = typeof props.data.postId === 'string' ? props.data.postId : ''
+  voteCount.value = Number.isFinite(props.data.voteCount) && props.data.voteCount >= 0 ? Math.floor(props.data.voteCount) : null
+  commentCount.value = Number.isFinite(props.data.commentCount) && props.data.commentCount >= 0 ? Math.floor(props.data.commentCount) : null
+  postType.value = typeof postContent.value.type === 'string' ? postContent.value.type : 'text'
+  author.value = typeof props.data.author === 'string' ? props.data.author : ''
+  authorId.value = typeof props.data.authorId === 'string' ? props.data.authorId : ''
 
-  authorThumbnail = getBestQualityImage(props.data.authorThumbnails)
+  authorThumbnail.value = getBestQualityImage(props.data.authorThumbnails)
 
   if (!process.env.SUPPORTS_LOCAL_API || usesInvidiousApi(backendPreference.value)) {
-    authorThumbnail = youtubeImageUrlToInvidious(authorThumbnail)
-  } else if (authorThumbnail.startsWith('//')) {
-    authorThumbnail = 'https:' + authorThumbnail
+    authorThumbnail.value = youtubeImageUrlToInvidious(authorThumbnail.value)
+  } else if (authorThumbnail.value.startsWith('//')) {
+    authorThumbnail.value = 'https:' + authorThumbnail.value
   }
 }
 
@@ -529,9 +552,11 @@ function parseCommunityData() {
  * @param {{ preserveYouTubeCrop?: boolean }} [options]
  */
 function getBestQualityImage(imageArray, options = {}) {
-  const imageArrayCopy = Array.from(imageArray)
+  if (!Array.isArray(imageArray)) return ''
+
+  const imageArrayCopy = imageArray.slice(0, 32).filter(image => typeof image?.url === 'string')
   imageArrayCopy.sort((a, b) => {
-    return Number.parseInt(b.width) - Number.parseInt(a.width)
+    return (Number.parseInt(b.width) || 0) - (Number.parseInt(a.width) || 0)
   })
 
   const url = imageArrayCopy[0]?.url ?? ''
@@ -551,9 +576,23 @@ const swiperNextRef = useTemplateRef('swiperNextRef')
 const swiperPaginationRef = useTemplateRef('swiperPaginationRef')
 let swiperInitializationPromise = null
 
-async function initializeSwiper() {
+/**
+ * @param {boolean} [reset] the card now holds another post, so its
+ * carousel starts at the first slide again
+ */
+async function initializeSwiper(reset = false) {
+  if (postType.value !== 'multiImage' || !Array.isArray(postContent.value.content) || postContent.value.content.length === 0) {
+    return
+  }
+
   const existingSwiper = swiperContainerRef.value?.swiper
-  if (swiperInitializationPromise || (existingSwiper && !existingSwiper.destroyed)) {
+  if (existingSwiper && !existingSwiper.destroyed) {
+    // The card was reused for another multi-image post; pick up its slides.
+    existingSwiper.update()
+    if (reset) existingSwiper.slideTo(0, 0)
+    return
+  }
+  if (swiperInitializationPromise) {
     return
   }
 
@@ -603,10 +642,10 @@ async function initializeSwiper() {
   }
 }
 
-if (postType === 'multiImage' && postContent.content.length > 0) {
-  onMounted(initializeSwiper)
-  onActivated(initializeSwiper)
-}
+onMounted(initializeSwiper)
+onActivated(initializeSwiper)
+// A replacement post can gain (or change) a carousel after mount.
+watch(() => props.data, (data, previous) => nextTick(() => initializeSwiper(data.postId !== previous?.postId)))
 
 const enableChannelLinks = computed(() => !store.getters.getDisableChannelLinks)
 </script>

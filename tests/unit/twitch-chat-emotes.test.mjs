@@ -94,6 +94,63 @@ test('parses the emotes of BetterTTV, FrankerFaceZ, and 7TV', () => {
   ])
 })
 
+test('caps provider emote lists and names, without repeating a FrankerFaceZ set', () => {
+  // A set named again must not multiply a small answer into a huge list,
+  // and invalid emotes do not spend the cap.
+  const emoticons = [
+    { id: 1, name: 'has space', urls: { 1: 'x' } },
+    { id: 2, name: 'x'.repeat(101), urls: { 1: 'x' } },
+    ...Array.from({ length: 2001 }, (_, index) => ({ id: index + 3, name: `E${index}`, urls: { 1: 'x' } }))
+  ]
+  const ffz = parseFfzEmotes({ default_sets: Array(2000).fill(3), sets: { 3: { emoticons } } })
+  assert.equal(ffz.length, 2000)
+  assert.equal(ffz.at(-1).name, 'E1999')
+
+  const sevenTv = parseSevenTvEmotes({
+    emotes: [
+      { id: 'A1', name: 'x'.repeat(100) },
+      { id: 'A2', name: 'x'.repeat(101) },
+      { id: 'A3', name: 'has space' },
+      ...Array.from({ length: 2000 }, (_, index) => ({ id: `B${index}`, name: `S${index}` }))
+    ]
+  })
+  assert.equal(sevenTv.length, 2000)
+  assert.equal(sevenTv[0].name.length, 100)
+  assert.equal(sevenTv.at(-1).name, 'S1998')
+
+  const bttv = parseBttvChannelEmotes({
+    channelEmotes: Array.from({ length: 2000 }, (_, index) => ({ id: 'a'.repeat(24), code: `C${index}` })),
+    sharedEmotes: [{ id: 'b'.repeat(24), code: 'Shared' }, { id: 'b'.repeat(24), code: 'has space' }]
+  })
+  assert.equal(bttv.length, 2000)
+  assert.equal(bttv.at(-1).name, 'C1999')
+})
+
+test('a repeated emote name does not spend the provider cap', () => {
+  const ffz = parseFfzEmotes({
+    default_sets: [1, 2],
+    sets: {
+      1: { emoticons: [{ id: 1, name: 'Same', urls: { 1: 'x' } }, { id: -2, name: 'Negative', urls: { 1: 'x' } }] },
+      2: {
+        emoticons: [
+          { id: 3, name: 'Same', urls: { 1: 'x' } },
+          ...Array.from({ length: 2000 }, (_, index) => ({ id: index + 4, name: `F${index}`, urls: { 1: 'x' } }))
+        ]
+      }
+    }
+  })
+  assert.equal(ffz.length, 2000)
+  assert.equal(ffz[0].src, 'https://cdn.frankerfacez.com/emote/1/1')
+  assert.equal(ffz.at(-1).name, 'F1998')
+
+  // The channel's own emote wins over a shared repeat of its name.
+  const bttv = parseBttvChannelEmotes({
+    channelEmotes: [{ id: 'a'.repeat(24), code: 'Same' }],
+    sharedEmotes: [{ id: 'b'.repeat(24), code: 'Same' }, { id: 'b'.repeat(24), code: 'Bad\u0000Name' }]
+  })
+  assert.deepEqual(bttv.map(emote => emote.src), [`https://cdn.betterttv.net/emote/${'a'.repeat(24)}/1x.webp`])
+})
+
 test('loads only the services in use, lets channel emotes win, and survives failures', async () => {
   const requested = []
   const fetcher = async url => {

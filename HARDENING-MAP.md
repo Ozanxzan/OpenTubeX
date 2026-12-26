@@ -2083,3 +2083,14 @@ Peninjau: field lokal sparse/NaN dijaga;
 ranking RSSHub tanpa sort tiap ketikan.
 Lint, typecheck, test 13 lulus. Sisa
 FtCommunityPost parse sekali, perangkat fisik.
+
+### 2026-12-27 ronde 149, commit ronde ini
+
+Pekerja 1: FtCommunityPost parse ulang saat
+data/backend berubah, field hilang bersih.
+Pekerja 2: emote pihak ketiga Twitch dibatasi,
+set FFZ berulang tidak menggandakan.
+Peninjau: badge/cheermote dibatasi, emote
+dedupe, lampiran post maks 32, quiz reset.
+Lint, typecheck, test 78 lulus. Sisa perangkat
+fisik, carousel live.
