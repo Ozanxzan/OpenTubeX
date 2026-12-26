@@ -1,4 +1,5 @@
 // @ts-check
+import { readLimitedBytes } from '../../platforms/request.js'
 
 /**
  * @typedef {import('./twitchChatFileFormat.js').ChatVideo} ChatVideo
@@ -23,8 +24,16 @@
  */
 export async function openTwitchChatFile(url) {
   const response = await fetch(url)
-  if (!response.ok) throw new Error(`The chat file returned HTTP ${response.status}`)
-  const file = await response.arrayBuffer()
+  if (!response.ok) {
+    // The body of a failed answer is never read
+    try { await response.body?.cancel() } catch { /* Already gone */ }
+    throw new Error(`The chat file returned HTTP ${response.status}`)
+  }
+  // The bound twitchChatFileFormat.js parses within, read as a stream so
+  // a larger file is cancelled instead of held whole first. A compressed
+  // file past it could only expand past the parser's bound anyway.
+  const bytes = await readLimitedBytes(response, 256 * 1024 * 1024)
+  const file = /** @type {ArrayBuffer} */ (bytes.buffer)
 
   const worker = new Worker(new URL('../workers/twitch-chat-file.worker.js', import.meta.url), { type: 'module' })
   /** @type {Map<number, { resolve: (value: any) => void, reject: (error: Error) => void }>} */

@@ -769,7 +769,10 @@ function normalizeProfileSetting(settingId, value) {
     case 'tabBarPosition': return normalizeTabBarPosition(value)
     // The one string setting a profile can own, see `customMutations`.
     case 'peerTubeSearchServer': return typeof value === 'string' ? value : ''
-    default: return value
+    default: {
+      const fallback = DEFAULT_SETTINGS[settingId]
+      return typeof fallback === 'boolean' ? settingBoolean(value, fallback) : value
+    }
   }
 }
 
@@ -807,6 +810,8 @@ function isSettingReplaced(settingId) {
 }
 
 function assignSharedSetting(settingsState, settingId, value) {
+  const fallback = DEFAULT_SETTINGS[settingId]
+  if (typeof fallback === 'boolean') value = settingBoolean(value, fallback)
   const shared = settingsState.profileSettingsState.shared
   if (Object.hasOwn(shared, settingId)) shared[settingId] = value
   else settingsState[settingId] = value
@@ -1061,6 +1066,18 @@ function settingChoice(value, choices, fallback) {
 function settingChoices(value, choices) {
   if (!Array.isArray(value)) return []
   return [...new Set(value.map(entry => settingChoice(entry, choices, '')).filter(Boolean))]
+}
+
+/**
+ * A switch's saved value, or its default when an import or sync saved
+ * something else: a "false" string is truthy, so it would show and act on
+ * while the file it came from said off.
+ * @param {unknown} value
+ * @param {boolean} fallback
+ * @returns {boolean}
+ */
+function settingBoolean(value, fallback) {
+  return typeof value === 'boolean' ? value : fallback
 }
 
 /**
@@ -2937,8 +2954,14 @@ for (const settingId of Object.keys(state)) {
   if (settingsWithSideEffects.includes(settingId)) {
     const triggerId = defaultSideEffectsTriggerId(settingId)
 
-    // If setting has side effects, generate action to handle them
-    actions[triggerId] = sideEffectHandlers[settingId]
+    // If setting has side effects, generate action to handle them. A switch
+    // hands its handler the same value its mutation shows, as side effects
+    // run on the saved value before that mutation.
+    const handler = sideEffectHandlers[settingId]
+    const fallback = DEFAULT_SETTINGS[settingId]
+    actions[triggerId] = typeof fallback === 'boolean'
+      ? (context, value) => handler(context, settingBoolean(value, fallback))
+      : handler
 
     actions[updaterId] = ({ commit, dispatch }, value) => {
       const target = settingTarget(settingId)

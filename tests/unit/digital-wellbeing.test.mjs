@@ -4,6 +4,8 @@ import { createStore } from 'vuex'
 
 import {
   dailyLimitStatus,
+  formatWatchDuration,
+  formatWholeMinutes,
   isWithinDailyWindow,
 } from '../../src/renderer/helpers/digitalWellbeing.js'
 
@@ -303,4 +305,19 @@ test('time that a reply and a later message both hold counts once, and clearing 
   for (const { store } of [open1, open2, opening]) store.dispatch('clearWellbeingTime', 3)
   deliver()
   assert.deepEqual([open1, open2, opening].map(({ store }) => store.state.wellbeing.day.shortsSeconds), [0, 0, 0])
+})
+
+test('watch durations from broken statistics never interpolate NaN or Infinity', () => {
+  const t = (key, values) => values ? `${key} ${JSON.stringify(values)}` : key
+  assert.equal(formatWatchDuration(t, 0), 'Stats.Minutes {"minutes":0}')
+  assert.equal(formatWatchDuration(t, 30), 'Stats.Less than a minute')
+  assert.equal(formatWatchDuration(t, 90 * 60), 'Stats.Hours and minutes {"hours":1,"minutes":30}')
+  for (const seconds of [NaN, Infinity, -Infinity, -90]) {
+    assert.equal(formatWatchDuration(t, seconds), 'Stats.Minutes {"minutes":0}', String(seconds))
+  }
+  assert.equal(formatWholeMinutes(t, 90), 'Stats.Hours and minutes {"hours":1,"minutes":30}')
+  assert.equal(formatWholeMinutes(t, 90.5), 'Stats.Hours and minutes {"hours":1,"minutes":31}')
+  for (const minutes of [NaN, Infinity, -90]) {
+    assert.equal(formatWholeMinutes(t, minutes), 'Stats.Minutes {"minutes":0}', String(minutes))
+  }
 })

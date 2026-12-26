@@ -698,3 +698,24 @@ test('imported cookie uses that are not a list show as the default', () => {
     ['downloads']
   )
 })
+
+test('imported switch values that are not booleans show as their defaults', () => {
+  // A saved "false" string is truthy, so a switch that imported one would
+  // show on and act on while its file said off. The mutation is where a
+  // saved value enters the state every reader shares.
+  const shown = (mutation, setting, value) => {
+    const state = { profileSettingsState: { shared: {} } }
+    mutations[mutation](state, value)
+    return state[setting]
+  }
+  assert.equal(shown('setAutoplayVideos', 'autoplayVideos', true), true)
+  assert.equal(shown('setAutoplayVideos', 'autoplayVideos', false), false)
+  for (const value of ['false', 'true', 0, 1, null, {}, []]) {
+    assert.equal(shown('setAutoplayVideos', 'autoplayVideos', value), true, String(value))
+    assert.equal(shown('setDiagnosticLogging', 'diagnosticLogging', value), false, String(value))
+  }
+  assert.equal(shown('setEnableDownloads', 'enableDownloads', 'false'), true)
+  assert.equal(shown('setUseVoiceOverTranslation', 'useVoiceOverTranslation', 'true'), false)
+  // A non-switch setting keeps its saved value exactly.
+  assert.equal(shown('setCurrentLocale', 'currentLocale', 'false'), 'false')
+})

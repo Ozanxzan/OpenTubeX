@@ -179,3 +179,51 @@ test('opening touch settings focuses the close button without raising the softwa
     assert.deepEqual(focused, [expected])
   }
 })
+
+test('settings search keys with a modifier keep their browser meaning', () => {
+  const focused = []
+  const opened = []
+  const buttons = [{ focus: () => focused.push(0) }, { focus: () => focused.push(1) }]
+  const functions = ['handleSettingsSearchKeydown', 'handleSearchResultKeydown']
+    .map(componentFunction).join('\n')
+  const api = vm.runInNewContext(`${functions}\n;({ handleSettingsSearchKeydown, handleSearchResultKeydown })`, {
+    isComposingKey: () => false,
+    settingsSearchResults: { value: [{ section: { type: 'general' }, match: {} }] },
+    settingsSearchResultListRef: { value: { querySelector: () => buttons[0], querySelectorAll: () => buttons } },
+    settingsSearchInputRef: { value: { focus: () => focused.push('input') } },
+    openSearchResult: (section, match) => opened.push([section, match]),
+  })
+  const event = (key, modifiers = {}) => ({
+    key,
+    target: buttons[0],
+    defaultPrevented: false,
+    preventDefault() { this.defaultPrevented = true },
+    ...modifiers,
+  })
+
+  // Ctrl+Enter, Alt+ArrowDown and Ctrl+Home belong to the browser and the
+  // page, not to the search results, like on the settings tabs.
+  for (const modifiers of [{ ctrlKey: true }, { altKey: true }, { metaKey: true }]) {
+    for (const key of ['ArrowDown', 'Enter']) {
+      const searchEvent = event(key, modifiers)
+      api.handleSettingsSearchKeydown(searchEvent)
+      assert.equal(searchEvent.defaultPrevented, false, `${key} ${JSON.stringify(modifiers)}`)
+    }
+    for (const key of ['ArrowDown', 'ArrowUp', 'Home', 'End']) {
+      const resultEvent = event(key, modifiers)
+      api.handleSearchResultKeydown(resultEvent)
+      assert.equal(resultEvent.defaultPrevented, false, `${key} ${JSON.stringify(modifiers)}`)
+    }
+  }
+  assert.deepEqual(focused, [])
+  assert.deepEqual(opened, [])
+
+  const plain = event('ArrowDown')
+  api.handleSettingsSearchKeydown(plain)
+  assert.equal(plain.defaultPrevented, true)
+  assert.deepEqual(focused, [0])
+  const plainResult = event('End')
+  api.handleSearchResultKeydown(plainResult)
+  assert.equal(plainResult.defaultPrevented, true)
+  assert.deepEqual(focused, [0, 1])
+})

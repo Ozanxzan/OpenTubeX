@@ -988,3 +988,19 @@ tidak mengganti error asli.
 Lint, typecheck, test wilayah 59 lulus. Sisa file chat non-gzip
 tanpa cap, parse RSS/SponsorBlock tetap menyapu sampai cap byte,
 verifikasi browser/HP/live.
+
+### 2026-12-26 ronde 62, commit ronde ini
+
+Pekerja 1: setting switch non-boolean dari import/sync/storage
+jadi default di mutation, profil, dan side-effect; format durasi
+NaN/Infinity/negatif jadi 0 dan menit bulat; pencarian Settings
+tidak menelan modifier.
+Pekerja 2: file chat Twitch non-gzip dan fetch cap 256 MiB; parser
+chat cap field, chapter 500, teks 2000 dari 500 fragment, gambar
+10000 per daftar, base64 8 MiB; Caddy membuang Set-Cookie proxy
+dan header dokumen setara _headers.
+Peninjau: tanpa regresi terbukti, file chat sah dan setting sah
+utuh, pemotongan surrogate-safe.
+Lint, stylelint, typecheck, test wilayah 65 lulus. Sisa validasi
+binary Caddy, verifikasi browser/HP, daftar comments chat disapu
+semua terikat cap byte.

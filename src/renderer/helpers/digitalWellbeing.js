@@ -87,6 +87,10 @@ export function dailyLimitStatus(usedSeconds, limitMinutes, extraSeconds, ignore
  * @param {number} totalMinutes
  */
 export function formatWholeMinutes(t, totalMinutes) {
+  // Statistics from an import or sync can hold a count that is not a whole
+  // number of minutes; it shows as none instead of interpolating NaN.
+  totalMinutes = Number(totalMinutes)
+  totalMinutes = Number.isFinite(totalMinutes) ? Math.max(0, Math.round(totalMinutes)) : 0
   const hours = Math.floor(totalMinutes / 60)
   const minutes = totalMinutes % 60
 
@@ -102,7 +106,8 @@ export function formatWholeMinutes(t, totalMinutes) {
  * @param {number} seconds
  */
 export function formatWatchDuration(t, seconds) {
-  if (seconds <= 0) return t('Stats.Minutes', { minutes: 0 })
+  seconds = Number(seconds)
+  if (!Number.isFinite(seconds) || seconds <= 0) return t('Stats.Minutes', { minutes: 0 })
   if (seconds < 60) return t('Stats.Less than a minute')
   return formatWholeMinutes(t, Math.round(seconds / 60))
 }

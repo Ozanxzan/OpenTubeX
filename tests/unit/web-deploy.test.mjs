@@ -246,6 +246,7 @@ test('the Invidious proxy does not forward headers that act on this origin', asy
     headers: {
       'Clear-Site-Data': '"*"',
       'Service-Worker-Allowed': '/',
+      'Set-Cookie': 'session=upstream',
       'Content-Type': 'image/jpeg'
     }
   })
@@ -257,6 +258,7 @@ test('the Invidious proxy does not forward headers that act on this origin', asy
     )
     assert.equal(response.headers.get('Clear-Site-Data'), null)
     assert.equal(response.headers.get('Service-Worker-Allowed'), null)
+    assert.equal(response.headers.get('Set-Cookie'), null)
     assert.equal(response.headers.get('Content-Type'), 'image/jpeg')
   } finally {
     globalThis.fetch = originalFetch
@@ -266,6 +268,10 @@ test('the Invidious proxy does not forward headers that act on this origin', asy
   const caddyfile = await readFile(new URL('../../docker/Caddyfile', import.meta.url), 'utf8')
   assert.equal(caddyfile.match(/header_down -Clear-Site-Data/g)?.length, 3)
   assert.equal(caddyfile.match(/header_down -Service-Worker-Allowed/g)?.length, 3)
+  // The upstream's session cookies are not this origin's either: the
+  // Cloudflare proxy drops Set-Cookie, so the Docker proxies do too, or
+  // an Invidious or Google response sets cookies on the app's origin.
+  assert.equal(caddyfile.match(/header_down -Set-Cookie/g)?.length, 3)
 })
 
 test('Cloudflare Pages and the Docker Caddyfile cache the build the same way', async () => {
@@ -291,6 +297,17 @@ test('Cloudflare Pages and the Docker Caddyfile cache the build the same way', a
   // License files carry their chunk's hash, so they cache forever too.
   assert.match(headers, /\/\*\.LICENSE\.txt\n {2}Cache-Control: public, max-age=31536000, immutable/)
   assert.match(caddyfile, /LICENSE\\\.txt/)
+  // The document headers match too, or the Docker host leaks referrers
+  // and leaves camera, microphone, geolocation, and payment to defaults
+  // the Cloudflare host already restricts.
+  for (const [name, value] of [
+    ['Referrer-Policy', 'no-referrer'],
+    ['X-Frame-Options', 'DENY'],
+    ['Permissions-Policy', 'camera=(self), microphone=(), geolocation=(), payment=()']
+  ]) {
+    assert.ok(headers.includes(`${name}: ${value}`), name)
+    assert.ok(caddyfile.includes(`header ${name} `) && caddyfile.includes(value), name)
+  }
 })
 
 test('the web build ships a top-level 404 page so missing assets are not the app page', async () => {

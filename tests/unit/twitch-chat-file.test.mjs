@@ -126,6 +126,45 @@ test('tells a part of a VOD from a whole VOD with a cut chat', () => {
   assert.deepEqual(getLocalVodSection({ start: 10, end: 3600, length: 3600 }, 3591), { startTime: '0:00:10', endTime: '1:00:00' })
 })
 
+test('refuses a plain chat file past the whole-library bound before decoding it', async () => {
+  await assert.rejects(parseTwitchChatFile(new ArrayBuffer(256 * 1024 * 1024 + 1)), /chat file is too large/)
+})
+
+test('bounds the fields and lists a chat file names like the Twitch answers they stand in for', async () => {
+  const many = (count, make) => Array.from({ length: count }, (_, index) => make(index))
+  const { video, messages, images } = await parseTwitchChatFile(encode({
+    streamer: { name: 'N'.repeat(1000), login: 'streamer', id: 42 },
+    video: {
+      title: 'T'.repeat(1000),
+      description: 'D'.repeat(3000),
+      game: 'G'.repeat(1000),
+      chapters: many(501, index => ({ startMilliseconds: index * 1000, lengthMilliseconds: 1000, description: 'C'.repeat(1000) }))
+    },
+    comments: [
+      comment('a', 1, { fragments: many(600, () => ({ text: 'F'.repeat(100), emoticon: { emoticon_id: '25' } })) }, {
+        commenter: { display_name: 'V'.repeat(1000), name: 'not a login' }
+      }),
+      comment('x'.repeat(129), 2)
+    ],
+    embeddedData: {
+      firstParty: [{ id: 'huge', data: 'A'.repeat(8 * 1024 * 1024 + 4) }, ...many(10001, index => ({ id: String(index), data: image }))],
+      thirdParty: many(10001, index => ({ name: `emote${index}`, data: image })),
+      twitchBadges: [{ name: 'subscriber', versions: Object.fromEntries(many(10001, index => [String(index), image])) }]
+    }
+  }))
+  assert.deepEqual([video.title.length, video.description.length, video.category.length, video.channelName.length], [500, 2000, 200, 200])
+  assert.equal(video.chapters.length, 500)
+  assert.equal(video.chapters[0].title.length, 200)
+  // The message past the ID bound is skipped, the kept one's text and
+  // emotes stop at the message bound, and a login Twitch wouldn't issue
+  // is not kept as one
+  assert.equal(messages.length, 1)
+  assert.deepEqual([messages[0].name.length, messages[0].login, messages[0].text.length], [200, '', 2000])
+  assert.ok(messages[0].emotes.length <= 20)
+  assert.deepEqual([images.twitch.length, images.thirdParty.length, images.badges.length], [10000, 10000, 10000])
+  assert.ok(!images.twitch.some(([id]) => id === 'huge'))
+})
+
 test('stops decompressing a chat file past the whole-library bound', async () => {
   // One shared chunk stands in for the expansion, so the test counts the
   // decompressed bytes without holding them. Sixteen chunks are exactly the

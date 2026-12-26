@@ -18,6 +18,10 @@
 		# The page's own policy can't keep other sites from framing it
 		header Content-Security-Policy "frame-ancestors 'none'"
 		header X-Content-Type-Options nosniff
+		# The same document headers as public/_headers on Cloudflare Pages
+		header Referrer-Policy no-referrer
+		header X-Frame-Options DENY
+		header Permissions-Policy "camera=(self), microphone=(), geolocation=(), payment=()"
 		# The same caching as public/_headers on Cloudflare Pages. Fixed
 		# names revalidate, so a returning visitor gets the new build and
 		# its service worker instead of a cached copy of either.
@@ -56,6 +60,9 @@
 			# Acts on this origin, not the upstream: see functions/_shared/upstream.js
 			header_down -Clear-Site-Data
 			header_down -Service-Worker-Allowed
+			# The upstream's session cookies are not this origin's, as in
+			# functions/_shared/upstream.js
+			header_down -Set-Cookie
 		}
 	}
 
@@ -67,6 +74,7 @@
 			header_down -Cf-*
 			header_down -Clear-Site-Data
 			header_down -Service-Worker-Allowed
+			header_down -Set-Cookie
 		}
 	}
 
@@ -76,6 +84,7 @@
 			header_down -Cf-*
 			header_down -Clear-Site-Data
 			header_down -Service-Worker-Allowed
+			header_down -Set-Cookie
 		}
 	}
 }

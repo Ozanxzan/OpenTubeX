@@ -51,11 +51,30 @@ const GZIP_MAGIC = [0x1f, 0x8b]
 // A whole chat holds hundreds of thousands of messages, far past the 16 MiB
 // a single platform page may be, so it takes the bound a whole library
 // backup may hold. Without it, a small chosen file could gzip-expand
-// without limit into memory before anything checks it.
+// without limit into memory before anything checks it. The fetch in
+// twitchChatFile.js reads at most this many bytes too, so a plain file
+// past it never reaches this parser whole.
 const MAX_CHAT_FILE_BYTES = 256 * 1024 * 1024
+// The fields and lists a chat file names take the same bounds as the
+// Twitch answers they stand in for: a title, a name, a chapter list. A
+// chosen file must not hand the page a megabyte-long name to render, or
+// tens of thousands of embedded images to turn into object URLs.
+const MAX_TITLE_CHARS = 500
+const MAX_DESCRIPTION_CHARS = 2000
+const MAX_NAME_CHARS = 200
+const MAX_MESSAGE_CHARS = 2000
+const MAX_MESSAGE_FRAGMENTS = 500
+const MAX_CHAPTERS = 500
+const MAX_EMBEDDED_IMAGES = 10000
+const MAX_IMAGE_DATA_CHARS = 8 * 1024 * 1024
 
-/** @param {unknown} value */
-const text = value => typeof value === 'string' && value.trim() !== '' ? value : null
+/**
+ * @param {unknown} value
+ * @param {number} [maxChars]
+ */
+const text = (value, maxChars = MAX_TITLE_CHARS) => typeof value === 'string' && value.trim() !== ''
+  ? value.slice(0, maxChars).replace(/[\uD800-\uDBFF]$/, '')
+  : null
 /** @param {unknown} value */
 const number = value => typeof value === 'number' && Number.isFinite(value) ? value : null
 /**
@@ -71,7 +90,13 @@ const list = value => Array.isArray(value) ? value : []
  */
 export async function parseTwitchChatFile(buffer) {
   const bytes = new Uint8Array(buffer)
-  const json = bytes[0] === GZIP_MAGIC[0] && bytes[1] === GZIP_MAGIC[1]
+  const compressed = bytes[0] === GZIP_MAGIC[0] && bytes[1] === GZIP_MAGIC[1]
+  // A plain file is refused at the same bound the gzip expansion stops
+  // at, before decoding makes a second copy of it. A compressed file
+  // larger than the bound can only expand past it or hold padding, and
+  // the fetch that read it already stopped at the bound.
+  if (bytes.byteLength > MAX_CHAT_FILE_BYTES) throw new Error('The chat file is too large')
+  const json = compressed
     ? await decompressChatFile(bytes)
     : new TextDecoder().decode(bytes)
   const root = JSON.parse(json)
@@ -114,20 +139,37 @@ async function decompressChatFile(bytes) {
  * @returns {ChatMessage[]} empty for an invalid one
  */
 function parseComment(comment) {
-  const id = text(comment?._id)
+  const id = text(comment?._id, 128)
   const offset = number(comment?.content_offset_seconds)
-  if (id === null || offset === null) return []
+  // An ID longer than any Twitch issues is not one, and a truncated one
+  // could collide with another message's
+  if (id === null || id.length !== comment._id.length || offset === null) return []
   const message = comment.message ?? {}
-  const fragments = list(message.fragments).map(fragment => ({
-    text: typeof fragment?.text === 'string' ? fragment.text : '',
-    emote: fragment?.emoticon ? { emoteID: String(fragment.emoticon.emoticon_id ?? '') } : null
-  }))
+  // Reading stops at the message bound, so the rest of a huge fragment
+  // list is never walked and no fragment's text is copied whole. Twitch
+  // messages hold at most 500 characters, far inside the bound.
+  const fragments = []
+  let textLength = 0
+  for (const fragment of list(message.fragments)) {
+    if (fragments.length >= MAX_MESSAGE_FRAGMENTS || textLength >= MAX_MESSAGE_CHARS) break
+    const fragmentText = typeof fragment?.text === 'string'
+      ? fragment.text.slice(0, MAX_MESSAGE_CHARS - textLength).replace(/[\uD800-\uDBFF]$/, '')
+      : ''
+    textLength += fragmentText.length
+    fragments.push({
+      text: fragmentText,
+      emote: fragment?.emoticon ? { emoteID: String(fragment.emoticon.emoticon_id ?? '') } : null
+    })
+  }
   const color = message.user_color
+  const login = isTwitchLogin(comment.commenter?.name) ? comment.commenter.name.toLowerCase() : ''
   return [{
     id,
-    login: (text(comment.commenter?.name) ?? '').toLowerCase(),
-    name: text(comment.commenter?.display_name) ?? text(comment.commenter?.name) ?? '',
-    text: fragments.length > 0 ? fragments.map(fragment => fragment.text).join('') : typeof message.body === 'string' ? message.body : '',
+    login,
+    name: text(comment.commenter?.display_name, MAX_NAME_CHARS) ?? text(comment.commenter?.name, MAX_NAME_CHARS) ?? '',
+    text: fragments.length > 0
+      ? fragments.map(fragment => fragment.text).join('')
+      : typeof message.body === 'string' ? message.body.slice(0, MAX_MESSAGE_CHARS).replace(/[\uD800-\uDBFF]$/, '') : '',
     color: typeof color === 'string' && /^#[\da-f]{6}$/i.test(color) ? color : '',
     offset,
     emotes: getTwitchReplayEmotes(fragments),
@@ -151,23 +193,23 @@ function parseVideo({ video, streamer, comments }) {
   return {
     id: TWITCH_ID_PATTERN.test(id) ? id : null,
     title: text(video?.title),
-    description: text(video?.description),
-    category: text(video?.game),
+    description: text(video?.description, MAX_DESCRIPTION_CHARS),
+    category: text(video?.game, MAX_NAME_CHARS),
     // Missing dates are saved as the year 1
     createdAt: createdAt > 0 ? createdAt : null,
     viewCount: number(video?.viewCount) || null,
     start,
     end: end !== null && end > start ? end : null,
     length: length !== null && length > 0 ? length : null,
-    chapters: list(video?.chapters).flatMap(chapter => {
+    chapters: list(video?.chapters).slice(0, MAX_CHAPTERS).flatMap(chapter => {
       const from = number(chapter?.startMilliseconds)
       const duration = number(chapter?.lengthMilliseconds)
-      const title = text(chapter?.gameDisplayName) ?? text(chapter?.description)
+      const title = text(chapter?.gameDisplayName, MAX_NAME_CHARS) ?? text(chapter?.description, MAX_NAME_CHARS)
       return from === null || !duration || title === null ? [] : [{ start_time: from / 1000, end_time: (from + duration) / 1000, title }]
     }),
     channelId: TWITCH_ID_PATTERN.test(channelId) ? channelId : null,
     channelLogin: isTwitchLogin(login) ? login.toLowerCase() : null,
-    channelName: text(streamer?.name)
+    channelName: text(streamer?.name, MAX_NAME_CHARS)
   }
 }
 
@@ -176,7 +218,9 @@ function parseVideo({ video, streamer, comments }) {
  * @returns {Blob | null}
  */
 function parseImage(data) {
-  if (typeof data !== 'string' || data === '') return null
+  // An emote or badge image is far below this; past it the decode would
+  // copy a large share of the whole file for one image
+  if (typeof data !== 'string' || data === '' || data.length > MAX_IMAGE_DATA_CHARS) return null
   try {
     const decoded = atob(data)
     const bytes = new Uint8Array(decoded.length)
@@ -193,23 +237,42 @@ function parseImage(data) {
  * @returns {ChatImages}
  */
 function parseImages(embedded) {
+  // Each list stops at the bound instead of decoding every image a file
+  // names: each kept one becomes an object URL in the page. The emotes
+  // and badges a chat used are far fewer.
   /** @type {ChatImages['twitch']} */
-  const twitch = list(embedded?.firstParty).flatMap(emote => {
-    const image = parseImage(emote?.data)
-    return image && emote.id ? [[String(emote.id), image]] : []
-  })
-  const thirdParty = list(embedded?.thirdParty).flatMap(emote => {
-    const image = parseImage(emote?.data)
-    const name = text(emote?.name)
-    if (!image || name === null) return []
-    return [{ name, image, zeroWidth: emote.isZeroWidth === true, ...(SERVICES.includes(emote.service) ? { provider: emote.service } : {}) }]
-  })
-  const badges = list(embedded?.twitchBadges).flatMap(badge => Object.entries(badge?.versions ?? {}).flatMap(([version, data]) => {
-    // Older versions save the image itself
-    const image = parseImage(typeof data === 'string' ? data : data?.bytes)
-    const [key] = getTwitchReplayBadges([{ setID: badge.name, version }])
-    return image && key ? [{ key, title: text(data?.title) ?? badge.name, image }] : []
-  }))
+  const twitch = []
+  for (const emote of list(embedded?.firstParty)) {
+    if (twitch.length >= MAX_EMBEDDED_IMAGES) break
+    const id = String(emote?.id ?? '')
+    const image = /^[\w-]{1,64}$/.test(id) ? parseImage(emote?.data) : null
+    if (image) twitch.push([id, image])
+  }
+  /** @type {ChatImages['thirdParty']} */
+  const thirdParty = []
+  for (const emote of list(embedded?.thirdParty)) {
+    if (thirdParty.length >= MAX_EMBEDDED_IMAGES) break
+    const name = text(emote?.name, MAX_NAME_CHARS)
+    const image = name === null ? null : parseImage(emote?.data)
+    if (image && name !== null) {
+      thirdParty.push({ name, image, zeroWidth: emote.isZeroWidth === true, ...(SERVICES.includes(emote.service) ? { provider: emote.service } : {}) })
+    }
+  }
+  /** @type {ChatImages['badges']} */
+  const badges = []
+  for (const badge of list(embedded?.twitchBadges)) {
+    if (badges.length >= MAX_EMBEDDED_IMAGES) break
+    // Walked by key, not Object.entries, so reading stops at the bound
+    // instead of listing every version first
+    for (const version in badge?.versions ?? {}) {
+      if (badges.length >= MAX_EMBEDDED_IMAGES) break
+      const data = badge.versions[version]
+      // Older versions save the image itself
+      const image = parseImage(typeof data === 'string' ? data : data?.bytes)
+      const [key] = getTwitchReplayBadges([{ setID: badge.name, version }])
+      if (image && key) badges.push({ key, title: text(data?.title, MAX_NAME_CHARS) ?? text(badge.name, MAX_NAME_CHARS) ?? key, image })
+    }
+  }
   /** @type {ChatImageService[]} */
   const services = Array.isArray(embedded?.services)
     ? SERVICES.filter(service => embedded.services.includes(service))
