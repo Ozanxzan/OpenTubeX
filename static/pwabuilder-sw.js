@@ -14,7 +14,11 @@ const networkFirstPaths = [
   /* Add an array of regex of paths that should go network first */
   // Example: /\/api\/.*/
   // The settings of a self-hosted server, which its admin can change
-  /\/self-hosted\.js$/
+  /\/self-hosted\.js$/,
+  // Fixed-name files the server marks no-cache, so a returning visitor
+  // gets the current build's registration and icons on this visit, not
+  // the next one. The cached copy still answers while offline.
+  /\/(register-service-worker\.js|icon\.svg|favicon\.ico|404\.html|static\/manifest\.json)$/
 ]
 
 const avoidCachingPaths = [
@@ -106,6 +110,9 @@ function cacheFirstFetch(event) {
         event.waitUntil(
           fetch(event.request).then(function (response) {
             return updateCache(event.request, response)
+          }).catch(function () {
+            // Offline, the cached copy above is the answer; a failed
+            // revalidation must not reject the fetch event.
           })
         )
 
@@ -150,11 +157,16 @@ function networkFirstFetch(event) {
   event.respondWith(
     fetch(event.request)
       .then(function (response) {
-        // A server error, such as a 502 while the server restarts, still opens the app
-        if (isNavigation && response.status >= 500) {
-          return caches.open(CACHE)
-            .then(function (cache) { return cache.match(offlineFallbackPage) })
-            .then(function (cached) { return cached ? cleanRedirect(cached) : response })
+        // A server error, such as a 502 while the server restarts, still
+        // opens the app and keeps its registration and icons working
+        if (response.status >= 500) {
+          const fallback = isNavigation
+            ? caches.open(CACHE).then(function (cache) { return cache.match(offlineFallbackPage) })
+            : fromCache(event.request).catch(function () { return undefined })
+          return fallback.then(function (cached) {
+            if (!cached) return response
+            return isNavigation ? cleanRedirect(cached) : cached
+          })
         }
         // If request was success, add or update it in the cache
         event.waitUntil(updateCache(event.request, response.clone()))
@@ -200,6 +212,10 @@ function updateCache(request, response) {
   if (response.ok && !comparePaths(request.url, avoidCachingPaths)) {
     return caches.open(CACHE).then(function (cache) {
       return cache.put(request, response)
+    }).catch(function () {
+      // The Cache API refuses partial (206) and Vary: * responses, and a
+      // full quota rejects too. The response is served either way, so a
+      // failed store must not reject the fetch event.
     })
   }
 

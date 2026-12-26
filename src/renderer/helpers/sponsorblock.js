@@ -184,9 +184,28 @@ export async function sponsorBlockSkipSegments(videoId, categories, actionTypes 
 
     const json = await response.json()
 
-    const emptyArray = []
-    return json
-      .flatMap((result) => result.videoID === videoId ? result.segments : emptyArray)
+    // The server is user-configurable, so one malformed entry must not
+    // lose every valid segment (skip, mute and chapters alike).
+    if (!Array.isArray(json)) return []
+    return json.flatMap((result) => {
+      if (result?.videoID !== videoId || !Array.isArray(result.segments)) return []
+      return result.segments
+        .filter(segment => Array.isArray(segment?.segment) &&
+          Number.isFinite(segment.segment[0]) && Number.isFinite(segment.segment[1]) &&
+          segment.segment[0] >= 0 && segment.segment[1] >= segment.segment[0] &&
+          categories.includes(segment.category) &&
+          (segment.actionType == null || actionTypes.includes(segment.actionType)))
+        .map(segment => ({
+          ...segment,
+          UUID: typeof segment.UUID === 'string' ? segment.UUID : '',
+          description: typeof segment.description === 'string' ? segment.description : '',
+          locked: segment.locked ? 1 : 0,
+          votes: Number.isFinite(segment.votes) ? segment.votes : 0,
+          videoDuration: Number.isFinite(segment.videoDuration) && segment.videoDuration >= 0
+            ? segment.videoDuration
+            : 0,
+        }))
+    })
   } catch (error) {
     console.error('failed to fetch SponsorBlock segments', requestUrl, error)
     throw error
@@ -240,8 +259,13 @@ export async function getSponsorBlockVideoLabel(videoId) {
     sponsorBlockVideoLabelCache.set(cacheKey, results)
   }
 
-  const segments = (await results).find(result => result.videoID === videoId)?.segments ?? []
-  return selectSponsorBlockFullVideoLabel(segments)
+  const labels = await results
+  const segments = Array.isArray(labels)
+    ? labels.find(result => result?.videoID === videoId)?.segments
+    : null
+  return selectSponsorBlockFullVideoLabel(
+    Array.isArray(segments) ? segments.filter(segment => segment && typeof segment === 'object') : []
+  )
 }
 
 /** @type {Map<string, Promise<Record<string, object>>>} */
@@ -285,13 +309,20 @@ export async function loadDeArrowBranding(videoId) {
     cacheData.title = data.titles[0].title.replaceAll(/(^|\s)>(\S)/g, '$1$2').trim()
   }
 
-  if (Array.isArray(data?.thumbnails) && data.thumbnails.length > 0 && (data.thumbnails[0].locked || data.thumbnails[0].votes >= 0)) {
-    cacheData.thumbnailTimestamp = data.thumbnails[0].timestamp
-  } else if (data?.videoDuration != null) {
-    cacheData.thumbnailTimestamp = data.videoDuration * data.randomTime
+  const videoDuration = Number.isFinite(data?.videoDuration) && data.videoDuration > 0
+    ? data.videoDuration
+    : null
+  const thumbnail = Array.isArray(data?.thumbnails) ? data.thumbnails[0] : null
+  if (thumbnail && (thumbnail.locked || thumbnail.votes >= 0) &&
+    Number.isFinite(thumbnail.timestamp) && thumbnail.timestamp >= 0 &&
+    (videoDuration === null || thumbnail.timestamp <= videoDuration)) {
+    cacheData.thumbnailTimestamp = thumbnail.timestamp
+  } else if (videoDuration !== null && Number.isFinite(data.randomTime) &&
+    data.randomTime >= 0 && data.randomTime <= 1) {
+    cacheData.thumbnailTimestamp = videoDuration * data.randomTime
   }
 
-  cacheData.videoDuration = data?.videoDuration ? Math.floor(data.videoDuration) : null
+  cacheData.videoDuration = videoDuration === null ? null : Math.floor(videoDuration)
 
   store.commit('addVideoToDeArrowCache', cacheData)
   return true
@@ -331,12 +362,13 @@ async function fetchDeArrowData(videoId) {
   }
 
   const json = await prefixRequest
-  return json[videoId] ?? undefined
+  const data = json && typeof json === 'object' ? json[videoId] : null
+  return data && typeof data === 'object' ? data : undefined
 }
 
 export async function deArrowThumbnail(videoId, timestamp) {
-  let requestUrl = `${deArrowThumbnailServerUrl()}/api/v1/getThumbnail?videoID=` + videoId
-  if (timestamp != null) {
+  let requestUrl = `${deArrowThumbnailServerUrl()}/api/v1/getThumbnail?videoID=${encodeURIComponent(videoId)}`
+  if (Number.isFinite(timestamp) && timestamp >= 0) {
     requestUrl += `&time=${timestamp}`
   }
 

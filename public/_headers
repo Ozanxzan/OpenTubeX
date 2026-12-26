@@ -19,6 +19,10 @@
 /*.mjs
   Cache-Control: public, max-age=31536000, immutable
 
+# License files carry their chunk's hash: web.<hash>.js.LICENSE.txt
+/*.LICENSE.txt
+  Cache-Control: public, max-age=31536000, immutable
+
 /imgs/*
   Cache-Control: public, max-age=31536000, immutable
 
@@ -65,6 +69,11 @@
 # Static data keeps its name across builds.
 /static/*
   Cache-Control: public, max-age=3600
+
+# The manifest names the app and its icon, so it revalidates like the icon.
+/static/manifest.json
+  ! Cache-Control
+  Cache-Control: private, no-cache
 
 /*
   X-Content-Type-Options: nosniff

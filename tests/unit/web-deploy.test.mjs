@@ -3,17 +3,11 @@ import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import { runInNewContext } from 'node:vm'
 
-test('the service worker answers an offline navigation with a non-redirected cached page', async () => {
+async function loadServiceWorker({ fetchImpl, cached = new Map(), putImpl = async () => {} }) {
   const listeners = {}
-  // Cloudflare Pages redirects /index.html to /, so the precached page is a
-  // redirected response, which browsers refuse for navigations.
-  const cachedPage = new Response('<html>app</html>', {
-    headers: { 'Content-Type': 'text/html', 'Content-Encoding': 'gzip', 'Content-Length': '999' }
-  })
-  Object.defineProperty(cachedPage, 'redirected', { value: true })
   const cache = {
-    match: async key => (String(key).endsWith('index.html') ? cachedPage : undefined),
-    put: async () => {},
+    match: async key => cached.get(String(key.url ?? key)),
+    put: putImpl,
     add: async () => {}
   }
   const source = await readFile(new URL('../../static/pwabuilder-sw.js', import.meta.url), 'utf8')
@@ -22,7 +16,7 @@ test('the service worker answers an offline navigation with a non-redirected cac
     URL,
     Headers,
     Response,
-    fetch: async () => { throw new Error('offline') },
+    fetch: fetchImpl,
     caches: {
       open: async () => cache,
       keys: async () => ['pwabuilder-adv-cache-test'],
@@ -36,17 +30,34 @@ test('the service worker answers an offline navigation with a non-redirected cac
     }
   })
 
-  let responded
-  listeners.fetch({
-    request: {
-      method: 'GET',
-      url: 'https://example.test/',
-      mode: 'navigate',
-      destination: 'document',
-      cache: 'default'
-    },
-    respondWith: promise => { responded = promise },
-    waitUntil: () => {}
+  return function dispatchFetch(request) {
+    let responded
+    const waited = []
+    listeners.fetch({
+      request: { method: 'GET', mode: 'cors', destination: '', cache: 'default', ...request },
+      respondWith: promise => { responded = promise },
+      waitUntil: promise => { waited.push(promise) }
+    })
+    return { responded, waited }
+  }
+}
+
+test('the service worker answers an offline navigation with a non-redirected cached page', async () => {
+  // Cloudflare Pages redirects /index.html to /, so the precached page is a
+  // redirected response, which browsers refuse for navigations.
+  const cachedPage = new Response('<html>app</html>', {
+    headers: { 'Content-Type': 'text/html', 'Content-Encoding': 'gzip', 'Content-Length': '999' }
+  })
+  Object.defineProperty(cachedPage, 'redirected', { value: true })
+  const dispatchFetch = await loadServiceWorker({
+    fetchImpl: async () => { throw new Error('offline') },
+    cached: new Map([['index.html', cachedPage]])
+  })
+
+  const { responded } = dispatchFetch({
+    url: 'https://example.test/',
+    mode: 'navigate',
+    destination: 'document'
   })
 
   const response = await responded
@@ -55,6 +66,55 @@ test('the service worker answers an offline navigation with a non-redirected cac
   assert.equal(response.headers.get('content-encoding'), null)
   assert.equal(response.headers.get('content-length'), null)
   assert.equal(await response.text(), '<html>app</html>')
+})
+
+test('the service worker revalidates fixed-name files before serving them', async () => {
+  // _headers marks these private, no-cache so a returning visitor gets the
+  // current build's registration and icons; serving the cached copy first
+  // would delay a changed register script by a whole visit.
+  for (const name of ['register-service-worker.js', 'icon.svg', 'favicon.ico', '404.html', 'static/manifest.json']) {
+    const url = `https://example.test/${name}`
+    const dispatchFetch = await loadServiceWorker({
+      fetchImpl: async () => new Response('new'),
+      cached: new Map([[url, new Response('old')]])
+    })
+
+    const { responded } = dispatchFetch({ url, destination: 'script' })
+    assert.equal(await (await responded).text(), 'new', name)
+  }
+
+  // A server error while it restarts still answers from the cache, as
+  // navigations already did, instead of breaking registration or icons.
+  const url = 'https://example.test/register-service-worker.js'
+  const dispatchFetch = await loadServiceWorker({
+    fetchImpl: async () => new Response('bad gateway', { status: 502 }),
+    cached: new Map([[url, new Response('old')]])
+  })
+  const { responded } = dispatchFetch({ url, destination: 'script' })
+  assert.equal(await (await responded).text(), 'old')
+})
+
+test('failed background cache updates do not reject the fetch event', async () => {
+  const asset = 'https://example.test/web.0123abcd.js'
+
+  // Offline, a cached asset is served while its revalidation fails.
+  const offline = await loadServiceWorker({
+    fetchImpl: async () => { throw new Error('offline') },
+    cached: new Map([[asset, new Response('cached')]])
+  })
+  const served = offline({ url: asset, destination: 'script' })
+  assert.equal(await (await served.responded).text(), 'cached')
+  await Promise.all(served.waited)
+
+  // A response the Cache API refuses to store (206, Vary: *, a full quota)
+  // still reaches the page, and storing it must not reject either.
+  const unstoreable = await loadServiceWorker({
+    fetchImpl: async () => new Response('fresh'),
+    putImpl: async () => { throw new TypeError('partial response') }
+  })
+  const fetched = unstoreable({ url: asset, destination: 'script' })
+  assert.equal(await (await fetched.responded).text(), 'fresh')
+  await Promise.all(fetched.waited)
 })
 
 async function loadUpstream() {
@@ -191,6 +251,12 @@ test('Cloudflare Pages and the Docker Caddyfile cache the build the same way', a
   assert.match(caddyfile, /@hashed path_regexp \(\^\|\[\/\.\]\)\[0-9a-f\]\{8,\}/)
   // The root path serves index.html without matching its name.
   assert.match(caddyfile, /header \/ Cache-Control no-cache/)
+  // The manifest revalidates like the icon it names, on both hosts.
+  assert.match(headers, /\/static\/manifest\.json\n {2}! Cache-Control\n {2}Cache-Control: private, no-cache/)
+  assert.match(caddyfile, /header \/static\/manifest\.json Cache-Control no-cache/)
+  // License files carry their chunk's hash, so they cache forever too.
+  assert.match(headers, /\/\*\.LICENSE\.txt\n {2}Cache-Control: public, max-age=31536000, immutable/)
+  assert.match(caddyfile, /LICENSE\\\.txt/)
 })
 
 test('the web build ships a top-level 404 page so missing assets are not the app page', async () => {

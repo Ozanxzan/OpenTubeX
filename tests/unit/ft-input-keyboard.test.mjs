@@ -9,11 +9,12 @@ const code = source.slice(source.indexOf('function handleKeyDown'), source.index
 
 function field() {
   const calls = []
+  const emitted = []
   const searchState = { showOptions: false, selectedOption: 0, isPointerInList: false, keyboardSelectedOptionIndex: 0 }
   const removeButtonSelectedIndex = ref(-1)
   const api = vm.runInNewContext(`${code}\n;({ handleKeyDown })`, {
     props: { multiline: false },
-    emit: () => {},
+    emit: (name, event) => emitted.push([name, event.key]),
     removeButtonSelectedIndex,
     searchState,
     visibleDataList: ref(['suggestion', 'other']),
@@ -40,7 +41,7 @@ function field() {
     api.handleKeyDown(event)
     return event
   }
-  return { calls, press, searchState, removeButtonSelectedIndex }
+  return { calls, emitted, press, searchState, removeButtonSelectedIndex }
 }
 
 test('shortcuts, IME keys and lone modifiers do not hijack the suggestion list', () => {
@@ -78,4 +79,20 @@ test('plain arrows and typing still drive the suggestion list', () => {
   // AltGraph characters are typing, although Windows reports Ctrl+Alt
   f.press('€', { ctrlKey: true, altKey: true, getModifierState: key => key === 'AltGraph' })
   assert.deepEqual(f.calls, [['input', 'otherX'], ['input', 'other€']])
+})
+
+test('IME composition keys are not emitted to the parent', () => {
+  const f = field()
+
+  // Enter confirming a conversion must not reach a parent's @keydown.enter
+  // handler, which would submit the unfinished text (a settings password,
+  // a sync delete confirmation), and Space picking a candidate must not
+  // reach FtPathPicker's browse shortcut.
+  f.press('Enter', { isComposing: true })
+  f.press(' ', { isComposing: true })
+  assert.deepEqual(f.emitted, [])
+  assert.deepEqual(f.calls, [])
+
+  f.press('Enter')
+  assert.deepEqual(f.emitted, [['keydown', 'Enter']])
 })

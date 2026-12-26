@@ -13,7 +13,7 @@
 	# streams) to Invidious, so both share one origin and need no CORS.
 	@app file {path} {path}index.html
 	# Build output is content-hashed, so those files never change under one name
-	@hashed path_regexp (^|[/.])[0-9a-f]{8,}\.(js|css|wasm|mjs|woff2|ttf|svg|png|jpe?g|webp|avif)$
+	@hashed path_regexp (^|[/.])[0-9a-f]{8,}\.((js|mjs)\.LICENSE\.txt|js|css|wasm|mjs|woff2|ttf|svg|png|jpe?g|webp|avif)$
 	handle @app {
 		# The page's own policy can't keep other sites from framing it
 		header Content-Security-Policy "frame-ancestors 'none'"
@@ -33,6 +33,7 @@
 		header /favicon.ico Cache-Control no-cache
 		header /fonts/licenses/* Cache-Control no-cache
 		header /static/* Cache-Control "public, max-age=3600"
+		header /static/manifest.json Cache-Control no-cache
 		file_server
 	}
 

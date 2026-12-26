@@ -1102,6 +1102,10 @@ function getDataListProperty(visibleIndex) {
  * @param {KeyboardEvent} event
  */
 function handleKeyDown(event) {
+  // Keys that confirm or cancel an IME composition belong to the input
+  // method. Emitting them would let a parent's Enter handler submit the
+  // unfinished text, such as a settings password or a delete confirmation.
+  if (isComposingKey(event)) return
   emit('keydown', event)
   if (event.defaultPrevented) {
     return
