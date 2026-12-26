@@ -23,7 +23,9 @@ import {
   getInvidiousChannelVideos,
   invidiousFetch,
   invidiousGetCommunityPosts,
-  invidiousGetVideoInformation
+  invidiousGetVideoInformation,
+  readInvidiousJson,
+  readInvidiousText
 } from './api/invidious'
 import { fillYatteeShortDates } from './api/yattee'
 import {
@@ -232,7 +234,7 @@ export async function refreshSubscriptionPremieres(isActive) {
           const url = `${store.getters.getApiServerUrl}/api/v1/videos/${encodeURIComponent(video.videoId)}`
           const response = await invidiousFetch(url, options.signal)
           if (!response.ok) return
-          update = getInvidiousSubscriptionPremiereUpdate(await response.json(), video.videoId)
+          update = getInvidiousSubscriptionPremiereUpdate(await readInvidiousJson(response), video.videoId)
         } else {
           const response = await localApiFetch(`https://www.youtube.com/watch?v=${encodeURIComponent(video.videoId)}`, {
             ...options,
@@ -794,7 +796,7 @@ function getChannelUploads(channelId, invidious = false) {
       ? await invidiousFetch(`${store.getters.getCurrentInvidiousInstanceUrl}/feed/channel/${channelId}`, signal)
       : await fetchYouTubeFeed(`channel_id=${channelId}`, { signal, nativeTimeoutMs: RSS_ENRICHMENT_TIMEOUT_MS })
     if (!response?.ok) return null
-    const text = await response.text()
+    const text = await readInvidiousText(response)
     const parsed = await parseRssFeedOffThread(text, channelId)
     return parsed.videos
   })().catch(() => null)
@@ -1207,7 +1209,7 @@ async function fetchRssVideoUpcomingInfoUncached(videoId) {
     // Like the premiere poller, only contact YouTube directly with the local API
     if (!process.env.SUPPORTS_LOCAL_API || usesInvidiousApi(store.getters.getBackendPreference)) {
       const response = await invidiousFetch(`${store.getters.getApiServerUrl}/api/v1/videos/${encodeURIComponent(videoId)}`, signal)
-      const video = response.ok ? await response.json() : null
+      const video = response.ok ? await readInvidiousJson(response) : null
       if (video?.videoId !== videoId) {
         return { isUpcoming: false, failed: true }
       }
@@ -2002,12 +2004,12 @@ async function getChannelVideosInvidiousRSS(channel, t, failedAttempts = 0) {
 
       checkSubscriptionFeedResponse(response2)
       // Only a channel feed shows that the tab is empty, not a page that a redirect ended on
-      parseSubscriptionRss(await response2.text(), channel.id)
+      parseSubscriptionRss(await readInvidiousText(response2), channel.id)
       return { videos: [] }
     }
 
     checkSubscriptionFeedResponse(response)
-    return await parseYouTubeRSSFeed(await response.text(), channel.id)
+    return await parseYouTubeRSSFeed(await readInvidiousText(response), channel.id)
   } catch (error) {
     handleSubscriptionFetchError(channel, error, t('Invidious API Error (Click to copy)'), {
       category: 'subscription videos',
@@ -2180,12 +2182,12 @@ async function getChannelShortsInvidious(channel, t, failedAttempts = 0) {
 
       checkSubscriptionFeedResponse(response2)
       // Only a channel feed shows that the tab is empty, not a page that a redirect ended on
-      parseSubscriptionRss(await response2.text(), channel.id)
+      parseSubscriptionRss(await readInvidiousText(response2), channel.id)
       return { videos: [] }
     }
 
     checkSubscriptionFeedResponse(response)
-    const result = await parseYouTubeRSSFeed(await response.text(), channel.id)
+    const result = await parseYouTubeRSSFeed(await readInvidiousText(response), channel.id)
     result.videos.forEach(video => { video.isShort = true })
     return result
   } catch (error) {
@@ -2340,12 +2342,12 @@ async function getChannelLiveInvidiousRSS(channel, t, failedAttempts = 0) {
 
       checkSubscriptionFeedResponse(response2)
       // Only a channel feed shows that the tab is empty, not a page that a redirect ended on
-      parseSubscriptionRss(await response2.text(), channel.id)
+      parseSubscriptionRss(await readInvidiousText(response2), channel.id)
       return { videos: [] }
     }
 
     checkSubscriptionFeedResponse(response)
-    return await parseYouTubeRSSFeed(await response.text(), channel.id)
+    return await parseYouTubeRSSFeed(await readInvidiousText(response), channel.id)
   } catch (error) {
     handleSubscriptionFetchError(channel, error, t('Invidious API Error (Click to copy)'), {
       category: 'subscription live streams',

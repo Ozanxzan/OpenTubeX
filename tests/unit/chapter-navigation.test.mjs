@@ -18,6 +18,8 @@ test('next and previous follow the playback time and stop at the first and last 
   // Before the first chapter starts, next goes to it.
   assert.equal(getChapterNavigationTarget([{ startSeconds: 5 }], 1, 'next'), 0)
   assert.equal(getChapterNavigationTarget([{ startSeconds: 5 }], 1, 'restart'), null)
+  // Before metadata loads the playback time can be NaN, which is no chapter.
+  assert.equal(getChapterNavigationTarget(chapters, Number.NaN, 'next'), null)
 })
 
 test('restart returns to the current chapter, or the previous one near its start', () => {

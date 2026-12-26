@@ -3,6 +3,9 @@
 /** Older items are announced late, as a clip that only now became one of the channel's top clips. */
 const MAXIMUM_AGE_MS = 7 * 86_400_000
 
+/** A date-only publication time or a platform clock can be a little ahead. */
+const MAXIMUM_FUTURE_MS = 86_400_000
+
 /** A refresh announces at most this many videos and as many clips of a channel. */
 const LIMIT_PER_CHANNEL = 3
 
@@ -27,10 +30,20 @@ const LIMIT_PER_CHANNEL = 3
 export function findAnnouncedPlatformItems(items, previousItems, knownIds, { newerOnly = false, isMarked = () => false, now = Date.now() } = {}) {
   if (knownIds === null) return []
   const previousIds = new Set(previousItems.map(item => item.id))
-  const newestBefore = newerOnly ? Math.max(-Infinity, ...previousItems.map(item => item.published ?? -Infinity)) : -Infinity
+  const newestBefore = newerOnly
+    ? Math.max(-Infinity, ...previousItems.map(item => typeof item.published === 'number' && Number.isFinite(item.published) ? item.published : -Infinity))
+    : -Infinity
+  const announcedIds = new Set()
   return items
-    .filter(item => !previousIds.has(item.id) && !knownIds.has(item.id) && !isMarked(item) &&
-      item.published != null && item.published > newestBefore && now - item.published <= MAXIMUM_AGE_MS)
+    .filter(item => {
+      const published = item.published
+      // A scheduled item is not news yet, and a page can list an item twice.
+      if (announcedIds.has(item.id) || previousIds.has(item.id) || knownIds.has(item.id) || isMarked(item) ||
+        typeof published !== 'number' || !Number.isFinite(published) || published <= newestBefore ||
+        now - published > MAXIMUM_AGE_MS || published - now > MAXIMUM_FUTURE_MS) return false
+      announcedIds.add(item.id)
+      return true
+    })
     .sort((a, b) => (b.published ?? 0) - (a.published ?? 0))
     .slice(0, LIMIT_PER_CHANNEL)
 }

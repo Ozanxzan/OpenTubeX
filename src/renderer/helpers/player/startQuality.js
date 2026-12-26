@@ -59,8 +59,10 @@ function getConnectionType() {
 export function loadBandwidthEstimate() {
   try {
     const saved = JSON.parse(globalThis.localStorage?.getItem(BANDWIDTH_ESTIMATE_KEY) ?? 'null')
-    if (saved?.connectionType !== getConnectionType() || !(saved.bitsPerSecond > 0) ||
-      !(Date.now() - saved.savedAt < BANDWIDTH_ESTIMATE_MAX_AGE_MS)) return null
+    const age = Date.now() - saved?.savedAt
+    if (saved?.connectionType !== getConnectionType() ||
+      !Number.isFinite(saved.bitsPerSecond) || saved.bitsPerSecond <= 0 ||
+      !(age >= 0 && age < BANDWIDTH_ESTIMATE_MAX_AGE_MS)) return null
     return saved.bitsPerSecond
   } catch {
     return null

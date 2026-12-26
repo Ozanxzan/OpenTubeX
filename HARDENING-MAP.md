@@ -34,7 +34,7 @@ ini (branch `cloudflare-pages`, produksi https://yt.nazuaf.com/).
 ## Peta wilayah
 
 Kemajuan: 0 dari 10 wilayah selesai 100% (10 wilayah dikeraskan sebagian
-ronde 1-26, 0 belum disentuh). Ronde berikutnya menyelesaikan sisa
+ronde 1-27, 0 belum disentuh). Ronde berikutnya menyelesaikan sisa
 wilayah sebagian, wilayah paling lama tidak disentuh dulu. Pengerasan lanjut sampai 100%, lalu berhenti
 total sesuai aturan 7.
 
@@ -618,3 +618,11 @@ Pekerja 2: proxy membuang Clear-Site-Data dan
 Service-Worker-Allowed upstream Cloudflare dan Caddy.
 Peninjau: tanpa regresi.
 Lint dan test wilayah lulus.
+
+### 2026-12-26 ronde 27, commit ronde ini
+
+Pekerja 1: player/platform bentuk rusak tanggal, bandwidth,
+durasi, loudness, chapter, feed baru, mention Twitch.
+Pekerja 2: cap 16 MiB JSON/RSS Invidious/Yattee.
+Peninjau: cap info Yattee, harness subscription recovery.
+Lint dan test wilayah luas 522 lulus.

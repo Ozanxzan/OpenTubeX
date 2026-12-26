@@ -165,6 +165,7 @@ function createRefresh(fetch) {
     mapConcurrently,
     localApiFetch: fetch,
     invidiousFetch: fetch,
+    readInvidiousJson: response => response.json(),
     getLocalSubscriptionPremiereUpdate,
     getInvidiousSubscriptionPremiereUpdate,
     notifySubscriptionChannelRefreshed() {}

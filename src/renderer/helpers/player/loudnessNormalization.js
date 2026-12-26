@@ -32,9 +32,10 @@ export function getAudioFormatLoudness(formats, enablePerFormatLoudness) {
     if (!format.has_audio || !Number.isFinite(format.loudness_db)) continue
 
     const dashId = getDashAudioFormatId(format)
-    loudness[dashId] = format.loudness_db
-    loudness[getSabrFormatId({ itag: format.itag, lastModified: format.last_modified_ms, xtags: format.xtags })] = format.loudness_db
-    loudness[getAudioTrackId(dashId)] ??= format.loudness_db
+    setLoudness(loudness, dashId, format.loudness_db)
+    setLoudness(loudness, getSabrFormatId({ itag: format.itag, lastModified: format.last_modified_ms, xtags: format.xtags }), format.loudness_db)
+    const trackId = getAudioTrackId(dashId)
+    if (!Object.hasOwn(loudness, trackId)) setLoudness(loudness, trackId, format.loudness_db)
   }
 
   return loudness
@@ -49,7 +50,25 @@ export function getAudioFormatLoudness(formats, enablePerFormatLoudness) {
  * @returns {number | undefined}
  */
 export function getActiveAudioLoudnessDb(audioFormatLoudness, audioId) {
-  return audioFormatLoudness[audioId] ?? audioFormatLoudness[getAudioTrackId(audioId)]
+  // Track IDs come from the response, so `__proto__` and the like must not
+  // read inherited properties instead of falling back to the video's loudness.
+  if (Object.hasOwn(audioFormatLoudness, audioId)) return audioFormatLoudness[audioId]
+  const trackId = getAudioTrackId(audioId)
+  return Object.hasOwn(audioFormatLoudness, trackId) ? audioFormatLoudness[trackId] : undefined
+}
+
+/**
+ * @param {Record<string, number>} loudness
+ * @param {string} id
+ * @param {number} value
+ */
+function setLoudness(loudness, id, value) {
+  // Assigning `__proto__` would set the prototype and lose the value.
+  if (id === '__proto__') {
+    Object.defineProperty(loudness, id, { value, enumerable: true, writable: true, configurable: true })
+  } else {
+    loudness[id] = value
+  }
 }
 
 /**

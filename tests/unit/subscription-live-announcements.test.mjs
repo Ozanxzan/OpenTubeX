@@ -68,7 +68,8 @@ function fetchLiveTab(showScheduledLiveStreamsFirst, { activeRefresh = null, sho
       await beforeParse()
       return { videos: [{ videoId: 'scheduled', published: announcementTime }, { videoId: 'past', published: exactTime }] }
     },
-    waitUnlessAborted
+    waitUnlessAborted,
+    readInvidiousText: response => response.text()
   })
 
   return { requests, result: getChannelLiveLocal({ id: CHANNEL_ID }, key => key, []) }

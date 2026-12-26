@@ -2,6 +2,7 @@ import { isRecord } from '../../../sharedUtils.js'
 import { mapConcurrently } from '../concurrent-map.js'
 import { calculatePublishedDate, escapeHTML } from '../feed-metadata.js'
 import { linkifyDescription } from '../descriptionLinks.js'
+import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText } from '../../../platforms/request.js'
 
 export { createYatteeAuthorization } from './yatteeAuthorization.js'
 
@@ -406,7 +407,8 @@ export async function checkYatteeServer(serverUrl, authorization, { fetch: fetch
 
   let info = null
   try {
-    info = await response.json()
+    // A server anyone can run must not exhaust memory with an endless answer
+    info = JSON.parse(await readLimitedText(response, MAX_PLATFORM_RESPONSE_BYTES))
   } catch { }
 
   if (!response.ok) {

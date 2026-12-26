@@ -187,6 +187,8 @@ function createRefresh({ online = true, feed = 'Shorts', error = new TypeError('
     localApiFetch: fetchLocal,
     fetch: webCors ? async () => { throw new TypeError('Failed to fetch') } : fetchChannel,
     invidiousFetch: fetchInvidious,
+    readInvidiousJson: response => response.json(),
+    readInvidiousText: response => response.text(),
     getLocalChannelVideos: async url => { if (scraperError) throw scraperError; return fetchLocal(url) },
     getLocalChannelCollaborations: async id => {
       requests.push(`collaborations:${id}`)

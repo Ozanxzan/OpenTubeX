@@ -31,3 +31,12 @@ test('a channel announces the clips it never listed, but at most a few', () => {
   const many = ['a', 'b', 'c', 'd', 'e'].map((id, index) => item(id, NOW - (index + 1) * HOUR))
   assert.deepEqual(ids(findAnnouncedPlatformItems(many, [], new Set(), { now: NOW })), ['a', 'b', 'c'])
 })
+
+test('scheduled, duplicated and undated items do not break announcements', () => {
+  // A premiere next month is not news yet, and listing it twice announces it once it is.
+  assert.deepEqual(findAnnouncedPlatformItems([item('premiere', NOW + 30 * DAY)], [], new Set(), { now: NOW }), [])
+  assert.deepEqual(ids(findAnnouncedPlatformItems([item('new'), item('new')], [], new Set(), { now: NOW })), ['new'])
+  // A cached item without a usable date does not hide the new ones behind NaN.
+  const previous = [{ id: 'bad', published: Number.NaN }]
+  assert.deepEqual(ids(findAnnouncedPlatformItems([item('new')], previous, new Set(), { newerOnly: true, now: NOW })), ['new'])
+})

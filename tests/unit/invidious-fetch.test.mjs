@@ -189,3 +189,22 @@ test('Invidious search parameters drop values no instance knows', () => {
   assert.equal(new URLSearchParams(getInvidiousSearchParams('cats', 1, {})).has('duration'), true)
   assert.equal(new URLSearchParams(getInvidiousSearchParams('cats', 1, {})).get('duration'), '')
 })
+
+test('Invidious JSON answers are read under a size cap', async () => {
+  const { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText } = await import('../../src/platforms/request.js')
+  const readSource = source.match(/export function readInvidiousText\([\s\S]*?\n}\n/)[0].replace(/^export /, '') +
+    source.match(/export async function readInvidiousJson\([\s\S]*?\n}\n/)[0].replace(/^export /, '')
+  const readInvidiousJson = vm.runInNewContext(`${readSource}; readInvidiousJson`, {
+    MAX_PLATFORM_RESPONSE_BYTES,
+    readLimitedText
+  })
+
+  assert.deepEqual({ ...await readInvidiousJson(new Response('{"title":"cats"}')) }, { title: 'cats' })
+  // A body that is not JSON keeps failing as a SyntaxError, as response.json() did
+  await assert.rejects(readInvidiousJson(new Response('<html>bot check</html>')), error => error.name === 'SyntaxError')
+  // An instance declaring an endless answer is refused before the body is read
+  const oversized = new Response('{}', {
+    headers: { 'content-length': String(MAX_PLATFORM_RESPONSE_BYTES + 1) }
+  })
+  await assert.rejects(readInvidiousJson(oversized), /too large/)
+})

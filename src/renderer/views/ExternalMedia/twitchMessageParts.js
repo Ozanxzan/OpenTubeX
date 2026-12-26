@@ -15,7 +15,7 @@ import { postGql } from '../../../twitchAccount.js'
 /** Links have a dot before their top-level domain, or a colon after their scheme. */
 const MIGHT_LINK = /[.:]/
 /** Like on Twitch, @ and a login mention someone. */
-const MENTION = /(?<![\w@])@(\w{1,25})/g
+const MENTION = /(?<![\w@])@(\w{1,25})(?!\w)/g
 /** Cheers are a cheermote's prefix and the Bits they cheer, such as `Cheer100`. */
 const CHEER = /(?<!\S)([a-z]+)(\d{1,7})(?!\S)/gi
 /** Twitch's colors for the tiers of Bits that a cheer reaches */

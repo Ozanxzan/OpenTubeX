@@ -275,4 +275,12 @@ test('per-format loudness is keyed by the audio IDs Shaka reports for DASH and S
 
   // Without the flag, YouTube's player uses the video's loudness for every track
   assert.deepEqual(getAudioFormatLoudness(formats, false), {})
+
+  // A track ID that names an inherited property keeps its own loudness,
+  // and an unknown one falls back instead of reading the prototype.
+  const protoLoudness = getAudioFormatLoudness(
+    [new Misc.Format({ ...audio, loudnessDb: 2.5, audioTrack: { id: '__proto__', displayName: 'Odd', audioIsDefault: false } })], true)
+  assert.equal(getActiveAudioLoudnessDb(protoLoudness, '139-__proto__'), 2.5)
+  assert.equal(getActiveAudioLoudnessDb({}, '__proto__'), undefined)
+  assert.equal(getActiveAudioLoudnessDb({}, '139-constructor'), undefined)
 })

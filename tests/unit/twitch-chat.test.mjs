@@ -311,6 +311,8 @@ test('finds the links, mentions, and cheers in chat messages', () => {
   assert.equal(splitTwitchMessageText(null, 'Cheer100 e.g. this', null), null)
   // Other schemes stay text instead of turning into web links.
   assert.equal(splitTwitchMessageText(null, 'get ftp://example.com/file', null), null)
+  // A word longer than a login mentions nobody, not its first 25 characters.
+  assert.equal(splitTwitchMessageText(null, 'hi @abcdefghijklmnopqrstuvwxyz', null), null)
   // The text between emotes splits too, and emails mention no one.
   const emote = { type: 'emote', emote: { name: 'Kappa', src: '', srcset: '' }, overlays: [] }
   assert.deepEqual(splitTwitchMessageText([emote, { type: 'text', text: ' hi @you a@b.c' }], 'Kappa hi @you a@b.c', null), [

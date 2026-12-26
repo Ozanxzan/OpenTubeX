@@ -49,7 +49,9 @@ export const upcomingVideoMethods = {
    * @param {string} videoId
    */
   setUpcomingStart: function (startDate, loadGeneration, videoId) {
-    if (!startDate) {
+    // An instance can report a premiere time outside the Date range, which
+    // makes an invalid Date whose relative time throws when formatted.
+    if (!startDate || !Number.isFinite(startDate.getTime())) {
       this.upcomingTimestamp = null
       this.upcomingTimeLeft = null
       this.premiereDate = undefined

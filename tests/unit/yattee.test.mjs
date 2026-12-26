@@ -273,6 +273,9 @@ test('connection checks report actionable failures', async () => {
   assert.deepEqual(await checkYatteeServer(server, null, respond(404, '<html></html>')), { ok: false, error: 'not-yattee', status: 404 })
   assert.deepEqual(await checkYatteeServer(server, null, respond(200, { software: { name: 'invidious' } })), { ok: false, error: 'not-yattee' })
   assert.deepEqual(await checkYatteeServer(server, null, respond(502, 'Bad Gateway')), { ok: false, error: 'server-error', status: 502 })
+  // An endless /info answer is refused under the same cap as the API answers
+  const oversized = { fetch: async () => new Response('{}', { headers: { 'content-length': String(16 * 1024 * 1024 + 1) } }) }
+  assert.deepEqual(await checkYatteeServer(server, null, oversized), { ok: false, error: 'not-yattee' })
 
   let authorization
   const info = async (url, options) => {

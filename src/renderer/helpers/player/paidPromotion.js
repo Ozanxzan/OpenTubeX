@@ -19,8 +19,9 @@ export function getPaidPromotionDurationMs(playerResponse) {
   }
 
   const durationMs = Number(overlay.durationMs)
+  // A longer delay overflows setTimeout's signed 32-bit range and fires at once.
   return Number.isFinite(durationMs) && durationMs > 0
-    ? durationMs
+    ? Math.min(durationMs, 2_147_483_647)
     : DEFAULT_PAID_PROMOTION_DURATION_MS
 }
 

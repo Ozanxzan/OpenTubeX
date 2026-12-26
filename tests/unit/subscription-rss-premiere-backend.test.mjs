@@ -21,6 +21,7 @@ function lookUp(backend, { supportsLocalApi = true, invidiousVideo = null } = {}
     store: { getters: { getBackendPreference: backend, getApiServerUrl: 'https://invidious.example' } },
     usesInvidiousApi,
     parseRssUpcomingInfo,
+    readInvidiousJson: response => response.json(),
     invidiousFetch: async url => {
       requests.push(url)
       return { ok: true, json: async () => invidiousVideo }

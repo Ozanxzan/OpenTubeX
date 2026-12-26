@@ -37,6 +37,12 @@ test('falls back to ten seconds when YouTube omits the duration', () => {
   }), 10000)
 })
 
+test('keeps an absurd duration inside the range setTimeout accepts', () => {
+  assert.equal(getPaidPromotionDurationMs({
+    paidContentOverlay: { paidContentOverlayRenderer: { durationMs: 1e15 } }
+  }), 2_147_483_647)
+})
+
 test('does not mark videos without the paid-content overlay', () => {
   assert.equal(getPaidPromotionDurationMs({}), null)
 })

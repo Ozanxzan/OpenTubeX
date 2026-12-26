@@ -14,6 +14,7 @@ const CHAPTER_START_TOLERANCE_SECONDS = 0.001
  * @returns {number | null} the index of the chapter to seek to
  */
 export function getChapterNavigationTarget(chapters, currentTime, action) {
+  if (!Number.isFinite(currentTime)) return null
   const index = chapters.findLastIndex(({ startSeconds }) => startSeconds <= currentTime + CHAPTER_START_TOLERANCE_SECONDS)
 
   if (action === 'next') return index < chapters.length - 1 ? index + 1 : null

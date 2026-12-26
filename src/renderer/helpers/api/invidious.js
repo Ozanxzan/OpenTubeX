@@ -28,6 +28,7 @@ import {
   normalizeYatteeVideo
 } from './yattee.js'
 import i18n from '../../i18n/index'
+import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText } from '../../../platforms/request.js'
 import { SEARCH_CHAR_LIMIT } from '../../../constants'
 
 const {
@@ -87,10 +88,27 @@ function assertSupportedByYattee(feature) {
 }
 
 /**
+ * An instance anyone can run must not exhaust memory with an endless answer,
+ * so its JSON is read under the same cap as the platform lists. The largest
+ * answers, a full playlist or channel tab, are a few megabytes.
+ * @param {Response} response
+ */
+export function readInvidiousText(response) {
+  return readLimitedText(response, MAX_PLATFORM_RESPONSE_BYTES)
+}
+
+/**
+ * @param {Response} response
+ */
+export async function readInvidiousJson(response) {
+  return JSON.parse(await readInvidiousText(response))
+}
+
+/**
  * @param {Response} response
  */
 async function createYatteeApiError(response) {
-  const error = createYatteeResponseError(response, await response.json().catch(() => null))
+  const error = createYatteeResponseError(response, await readInvidiousJson(response).catch(() => null))
 
   if (response.status === 401) {
     error.message = i18n.global.t('Yattee Server.Errors.Invalid credentials')
@@ -224,7 +242,7 @@ function invidiousAPICall({ resource, id = '', params = {}, doLogError = true, s
           if (isYattee) {
             throw await createYatteeApiError(response)
           }
-          const json = await response.json().catch((error) => {
+          const json = await readInvidiousJson(response).catch((error) => {
             if (signal?.aborted || error?.name === 'AbortError') throw error
             return null
           })
@@ -235,7 +253,7 @@ function invidiousAPICall({ resource, id = '', params = {}, doLogError = true, s
           })
         }
 
-        return response.json().catch((error) => {
+        return readInvidiousJson(response).catch((error) => {
           // Cancellation and connections that drop while reading the body keep their own error
           if (!(error instanceof SyntaxError)) throw error
           throw createInvalidApiResponseError(error, { instanceUrl, isYattee, t: i18n.global.t })
@@ -1366,7 +1384,7 @@ export function mapInvidiousLegacyFormat(format) {
 export async function getInvidiousHistoryMetadata(videoId, signal) {
   const params = new URLSearchParams({ fields: 'videoId,title,author,authorId,description,lengthSeconds,published,liveNow,isUpcoming' })
   const response = checkHistoryRepairResponse(await invidiousFetch(`${getCurrentInstanceUrl()}/api/v1/videos/${encodeInvidiousApiId(videoId)}?${params}`, signal))
-  return response.json()
+  return readInvidiousJson(response)
 }
 
 /**
@@ -1377,7 +1395,7 @@ export async function getInvidiousHistoryMetadata(videoId, signal) {
 export async function getInvidiousVideoCategory(videoId, signal) {
   const response = await invidiousFetch(`${getCurrentInstanceUrl()}/api/v1/videos/${encodeInvidiousApiId(videoId)}?fields=genre`, signal)
   if (!response.ok) throw new Error(`Category request failed with HTTP ${response.status}`)
-  const { genre } = await response.json()
+  const { genre } = await readInvidiousJson(response)
   if (typeof genre !== 'string') throw new Error('Video category unavailable')
   return genre
 }
@@ -1389,7 +1407,7 @@ export async function getInvidiousVideoAvailability(videoId, signal) {
   if (!response.ok && ![403, 404, 410].includes(response.status)) {
     throw new Error(`Availability check failed with HTTP ${response.status}`)
   }
-  const json = await response.json()
+  const json = await readInvidiousJson(response)
   // Yattee servers pass yt-dlp's error message on as `detail`
   if (isYatteeBackend() && typeof json.detail === 'string') {
     json.error ??= json.detail

@@ -40,4 +40,11 @@ test('automatic quality starts from the last estimate of the same kind of connec
   assert.equal(loadBandwidthEstimate(), null)
   saveBandwidthEstimate(NaN)
   assert.equal(loadBandwidthEstimate(), null)
+  // A saved time in the future would otherwise keep the estimate for good,
+  // and a text speed is not the number the player config takes.
+  const key = [...storage.keys()][0]
+  storage.set(key, JSON.stringify({ connectionType: 'wifi', bitsPerSecond: 5_000_000, savedAt: Date.now() + 86_400_000 }))
+  assert.equal(loadBandwidthEstimate(), null)
+  storage.set(key, JSON.stringify({ connectionType: 'wifi', bitsPerSecond: '5000000', savedAt: Date.now() }))
+  assert.equal(loadBandwidthEstimate(), null)
 })
