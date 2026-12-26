@@ -48,8 +48,8 @@ total sesuai aturan 7.
 | search-feeds-api | pencarian, feed, parsing respons Invidious/Innertube/RSS | sudah dikeraskan 2026-12-26 (ronde 2+7, sebagian: Popular per instance, handle %40, parser komunitas/RSS, kontinuitas terfilter, cap query; verifikasi live dicatat)
 | i18n-locale | `static/locales`, string terjemahan, format tanggal/angka | sudah dikeraskan 2026-12-26 (ronde 3+8, sebagian: region br/cy/eo, format kustom gregory, validator placeholder, plural; tooltip modifier 47 locale dan plural manusia tidak lengkap dicatat)
 | build-deploy | `_scripts/`, konfigurasi rspack/web, Cloudflare Pages, service worker | sudah dikeraskan 2026-12-26 (ronde 3+8, sebagian: 404 aset, Vary proxy; Docker/Caddy/Electron/Capacitor dan chunk Settings dicatat)
-| a11y-keyboard | fokus keyboard, aria, navigasi gamepad/remote | sudah dikeraskan 2026-12-26 (ronde 4, sebagian: prompt, dropdown, aria, gamepad, slider playlist, toast; fokus sesudah navigasi dan skip link dicatat) |
-| performa | daftar panjang, windowing, observer, animasi, beban library besar | sudah dikeraskan 2026-12-26 (ronde 4, sebagian: observer polyfill, async Swiper/QR/editor, paging RemovedVideos; section Settings async dan FtEmotePicker dicatat) |
+| a11y-keyboard | fokus keyboard, aria, navigasi gamepad/remote | sedang dikerjakan pekerja 1 2026-12-26 (ronde 9, penyelesaian sisa)
+| performa | daftar panjang, windowing, observer, animasi, beban library besar | sedang dikerjakan pekerja 2 2026-12-26 (ronde 9, penyelesaian sisa)
 
 Catatan: semua wilayah sudah dikeraskan sebagian ronde 1-4.
 Ronde berikutnya menyelesaikan sisa tiap wilayah, paling lama tidak
@@ -393,7 +393,7 @@ aman, publishedText non-string, auto-load halaman kosong dibatasi 5
 lalu tombol Fetch more. Test peninjau 298 lulus, import-preview lulus.
 Sisa: PlatformSearchResults auto-page kosong belum dibatasi sama.
 
-### 2026-12-26 ronde 8, commit ronde ini
+### 2026-12-26 ronde 8, commit ronde 8
 
 Pekerja 1 (i18n-locale): nama region br/cy/eo dari Intl.DisplayNames,
 format tanggal kustom gregory/latn, validator placeholder locale
