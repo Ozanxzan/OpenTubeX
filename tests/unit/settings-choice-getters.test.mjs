@@ -323,3 +323,117 @@ test('imported general choices no picker offers show as their defaults', () => {
   assert.equal(getters.getTranslationModelDownloads({ translationModelDownloads: 'ask' }), 'ask')
   assert.equal(getters.getTranslationModelDownloads({ translationModelDownloads: 'bogus' }), 'manual')
 })
+
+test('imported focus choices no picker offers show as their defaults', () => {
+  assert.equal(getters.getGrayscaleMode({ grayscaleMode: 'bedtime' }), 'bedtime')
+  assert.equal(getters.getGrayscaleMode({ grayscaleMode: 'bogus' }), 'off')
+  assert.equal(getters.getGrayscaleScope({ grayscaleScope: 'notDownloaded' }), 'notDownloaded')
+  assert.equal(getters.getGrayscaleScope({ grayscaleScope: null }), 'app')
+  assert.equal(getters.getDailyWatchTimeLimitDevices({ dailyWatchTimeLimitDevices: 'local' }), 'local')
+  assert.equal(getters.getDailyWatchTimeLimitDevices({ dailyWatchTimeLimitDevices: 'bogus' }), 'all')
+  assert.equal(getters.getDailyLimitAction({ dailyLimitAction: 'fit' }), 'fit')
+  assert.equal(getters.getDailyLimitAction({ dailyLimitAction: 'bogus' }), 'pause')
+  assert.equal(getters.getBreakReminderAction({ breakReminderAction: 'remind' }), 'remind')
+  assert.equal(getters.getBreakReminderAction({ breakReminderAction: 123 }), 'pause')
+  assert.equal(getters.getBedtimeStart({ bedtimeStart: '23:30' }), '23:30')
+  assert.equal(getters.getBedtimeStart({ bedtimeStart: '25:00' }), '22:00')
+  assert.equal(getters.getBedtimeEnd({ bedtimeEnd: '07:00' }), '07:00')
+  assert.equal(getters.getBedtimeEnd({ bedtimeEnd: 'bogus' }), '06:00')
+  assert.equal(getters.getAiVideoSummaryMode({ aiVideoSummaryMode: 'expanded' }), 'expanded')
+  assert.equal(getters.getAiVideoSummaryMode({ aiVideoSummaryMode: 'bogus' }), 'hide')
+  assert.equal(getters.getVideoDescriptionMode({ videoDescriptionMode: 'hide' }), 'hide')
+  assert.equal(getters.getVideoDescriptionMode({ videoDescriptionMode: null }), 'collapsed')
+  assert.equal(getters.getBlockedItemsMode({ blockedItemsMode: 'blur' }), 'blur')
+  assert.equal(getters.getBlockedItemsMode({ blockedItemsMode: 'bogus' }), 'hide')
+  // The block list readers follow the same normalized mode
+  assert.equal(getters.getBlockListsActive({ blockedItemsMode: 'bogus' }, { getBlockedItemsMode: 'hide' }), true)
+  assert.equal(getters.getBlockListsActive({ blockedItemsMode: 'show' }, { getBlockedItemsMode: 'show' }), false)
+  assert.equal(getters.getBlurBlockedItemsActive({ blockedItemsMode: 'BLUR' }, { getBlockedItemsMode: 'blur' }), true)
+  assert.deepEqual(
+    getters.getVideoCardAiSummaries({ videoCardAiSummaries: ['hover', 'bogus', 'MENU'] }),
+    ['hover', 'menu']
+  )
+  assert.deepEqual(getters.getVideoCardAiSummaries({ videoCardAiSummaries: 'hover' }), [])
+  assert.deepEqual(getters.getVideoCardAiSummaries({ videoCardAiSummaries: null }), [])
+})
+
+test('imported focus numbers no picker offers show as their defaults', () => {
+  assert.equal(getters.getDailyWatchTimeLimit({ dailyWatchTimeLimit: 60 }), 60)
+  assert.equal(getters.getDailyWatchTimeLimit({ dailyWatchTimeLimit: '60' }), 60)
+  assert.equal(getters.getDailyWatchTimeLimit({ dailyWatchTimeLimit: 99999 }), 0)
+  assert.equal(getters.getDailyWatchTimeLimit({ dailyWatchTimeLimit: 'abc' }), 0)
+  assert.equal(getters.getDailyShortsLimit({ dailyShortsLimit: 15 }), 15)
+  assert.equal(getters.getDailyShortsLimit({ dailyShortsLimit: -5 }), 0)
+  assert.equal(getters.getBreakReminderInterval({ breakReminderInterval: 45 }), 45)
+  assert.equal(getters.getBreakReminderInterval({ breakReminderInterval: 1 }), 0)
+  assert.equal(getters.getSearchMinimumViews({ searchMinimumViews: 1000 }), 1000)
+  assert.equal(getters.getSearchMinimumViews({ searchMinimumViews: '1000' }), 1000)
+  assert.equal(getters.getSearchMinimumViews({ searchMinimumViews: 999999999 }), 0)
+  assert.equal(getters.getSearchMinimumViews({ searchMinimumViews: null }), 0)
+})
+
+test('imported subscription numbers and choices no picker offers show as their defaults', () => {
+  assert.equal(getters.getOnlyShowLatestFromChannelNumber({ onlyShowLatestFromChannelNumber: 5 }), 5)
+  assert.equal(getters.getOnlyShowLatestFromChannelNumber({ onlyShowLatestFromChannelNumber: 0 }), 1)
+  assert.equal(getters.getOnlyShowLatestFromChannelNumber({ onlyShowLatestFromChannelNumber: 10000 }), 30)
+  assert.equal(getters.getOnlyShowLatestFromChannelNumber({ onlyShowLatestFromChannelNumber: 'abc' }), 1)
+
+  for (const getter of [
+    'getSubscriptionFeedAutoRefreshInterval',
+    'getSubscriptionShortsAutoRefreshInterval',
+    'getSubscriptionLiveAutoRefreshInterval',
+    'getSubscriptionPostsAutoRefreshInterval',
+    'getRssFeedsAutoRefreshInterval',
+    'getPlatformFeedAutoRefreshInterval',
+  ]) {
+    const setting = getter[3].toLowerCase() + getter.slice(4)
+    assert.equal(getters[getter]({ [setting]: '3600000' }), '3600000', getter)
+    assert.equal(getters[getter]({ [setting]: 3600000 }), '3600000', getter)
+    // A tiny imported interval would refresh in a loop instead of on the picker's schedule
+    assert.equal(getters[getter]({ [setting]: '1000' }), '0', getter)
+    assert.equal(getters[getter]({ [setting]: 'abc' }), '0', getter)
+    assert.equal(getters[getter]({ [setting]: null }), '0', getter)
+  }
+
+  assert.equal(getters.getRemovedVideoRetentionDays({ removedVideoRetentionDays: 365 }), 365)
+  assert.equal(getters.getRemovedVideoRetentionDays({ removedVideoRetentionDays: 0 }), 0)
+  assert.equal(getters.getRemovedVideoRetentionDays({ removedVideoRetentionDays: 1 }), 90)
+  // Above the default, rounding up keeps normalizing from deleting sooner
+  // than the saved value asked; past the largest choice is forever
+  assert.equal(getters.getRemovedVideoRetentionDays({ removedVideoRetentionDays: 180 }), 365)
+  assert.equal(getters.getRemovedVideoRetentionDays({ removedVideoRetentionDays: 730 }), 0)
+  assert.equal(getters.getRemovedVideoCheckIntervalHours({ removedVideoCheckIntervalHours: 6 }), 6)
+  assert.equal(getters.getRemovedVideoCheckIntervalHours({ removedVideoCheckIntervalHours: 0 }), 0)
+  assert.equal(getters.getRemovedVideoCheckIntervalHours({ removedVideoCheckIntervalHours: 0.001 }), 24)
+  assert.equal(getters.getRemovedVideoCheckIntervalHours({ removedVideoCheckIntervalHours: 720 }), 168)
+
+  assert.deepEqual(
+    getters.getSubscriptionFeedsRefreshedTogether({ subscriptionFeedsRefreshedTogether: ['videos', 'bogus', 'FEEDS'] }),
+    ['videos', 'feeds']
+  )
+  assert.deepEqual(getters.getSubscriptionFeedsRefreshedTogether({ subscriptionFeedsRefreshedTogether: 'videos' }), [])
+  assert.deepEqual(getters.getSubscriptionFeedsRefreshedTogether({ subscriptionFeedsRefreshedTogether: null }), [])
+  assert.deepEqual(
+    getters.getNewSubscriptionFeedExcludedTypes({ newSubscriptionFeedExcludedTypes: ['shorts', 'bogus'] }),
+    ['shorts']
+  )
+  assert.deepEqual(getters.getNewSubscriptionFeedExcludedTypes({ newSubscriptionFeedExcludedTypes: {} }), [])
+})
+
+test('imported data numbers no picker offers show as their defaults', () => {
+  assert.equal(getters.getScheduledBackupInterval({ scheduledBackupInterval: 30 }), 30)
+  assert.equal(getters.getScheduledBackupInterval({ scheduledBackupInterval: 2 }), 7)
+  assert.equal(getters.getScheduledBackupInterval({ scheduledBackupInterval: 'abc' }), 7)
+  // A longer saved interval does not rotate backups out sooner at the default
+  assert.equal(getters.getScheduledBackupInterval({ scheduledBackupInterval: 365 }), 30)
+  assert.equal(getters.getScheduledBackupKeepCount({ scheduledBackupKeepCount: 10 }), 10)
+  // A count the main process already keeps stays, so fewer backups are not deleted
+  assert.equal(getters.getScheduledBackupKeepCount({ scheduledBackupKeepCount: 50 }), 50)
+  assert.equal(getters.getScheduledBackupKeepCount({ scheduledBackupKeepCount: 1000 }), 100)
+  assert.equal(getters.getScheduledBackupKeepCount({ scheduledBackupKeepCount: 99.5 }), 100)
+  assert.equal(getters.getScheduledBackupKeepCount({ scheduledBackupKeepCount: 0 }), 5)
+  assert.equal(getters.getScheduledBackupKeepCount({ scheduledBackupKeepCount: 1.5 }), 5)
+  assert.equal(getters.getYtDlpPlaybackCacheMaxEntrySize({ ytDlpPlaybackCacheMaxEntrySize: 16 }), 16)
+  assert.equal(getters.getYtDlpPlaybackCacheMaxEntrySize({ ytDlpPlaybackCacheMaxEntrySize: 1000 }), 5)
+  assert.equal(getters.getYtDlpPlaybackCacheMaxEntrySize({ ytDlpPlaybackCacheMaxEntrySize: 'abc' }), 5)
+})

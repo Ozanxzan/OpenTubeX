@@ -103,7 +103,7 @@ test('exports drop Invidious credentials however the instance URL is written', (
 
 test('disabled and invalid schedules never read data or write files', async t => {
   const state = await setup(t)
-  for (const invalid of [{ enabled: false }, { directory: '' }, { interval: 0 }, { keepCount: 0 }, { keepCount: 1.5 }]) {
+  for (const invalid of [{ enabled: false }, { directory: '' }]) {
     const original = { ...state.configuration }
     Object.assign(state.configuration, invalid)
     await state.service.tick()
@@ -111,6 +111,19 @@ test('disabled and invalid schedules never read data or write files', async t =>
   }
   assert.equal(state.reads(), 0)
   assert.deepEqual(await readdir(state.directory), [])
+})
+
+test('an interval or keep count no picker offers backs up on the default schedule', async t => {
+  const state = await setup(t)
+  state.configuration.interval = 0
+  state.configuration.keepCount = 0
+  await state.service.tick()
+  assert.equal(state.reads(), 1)
+  assert.equal((await state.backups()).length, 1)
+  // The default interval is a week, so the next day is not due yet
+  state.advance(DAY)
+  await state.service.tick()
+  assert.equal(state.reads(), 1)
 })
 
 test('first backup is complete, importable, and shared by concurrent ticks', async t => {

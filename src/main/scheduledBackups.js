@@ -2,6 +2,11 @@ import { randomUUID } from 'node:crypto'
 import fs from 'node:fs/promises'
 import path from 'node:path'
 
+import {
+  normalizeScheduledBackupInterval,
+  normalizeScheduledBackupKeepCount,
+} from '../backgroundMaintenanceSettings.js'
+
 const DAY = 86_400_000
 const RETRY_INTERVAL = 300_000
 const BACKUP_FILENAME = /^opentubex-scheduled-backup-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z-[\da-f-]{36}\.zip$/
@@ -57,9 +62,11 @@ export function createScheduledBackups({ readConfiguration, createArchive, saveS
 
   async function run() {
     const configuration = await readConfiguration()
-    const { enabled, directory, interval, keepCount } = configuration
-    if (enabled !== true || typeof directory !== 'string' || !path.isAbsolute(directory) ||
-      ![1, 7, 30].includes(interval) || !Number.isInteger(keepCount) || keepCount < 1 || keepCount > 100) return
+    const { enabled, directory } = configuration
+    // A saved value no picker offers backs up on the default schedule the
+    // picker shows, instead of silently never backing up.
+    const interval = normalizeScheduledBackupInterval(configuration.interval)
+    if (enabled !== true || typeof directory !== 'string' || !path.isAbsolute(directory)) return
 
     const retry = localRetryAttempt?.directory === directory ? localRetryAttempt : null
     const status = retry?.committedStatus ?? (configuration.status?.directory === directory ? configuration.status : {})
@@ -103,9 +110,8 @@ export function createScheduledBackups({ readConfiguration, createArchive, saveS
           .filter(entry => entry.name !== filename && entry.isFile() && BACKUP_FILENAME.test(entry.name))
           .map(entry => entry.name).sort().reverse()
         const current = await readConfiguration()
-        if (current.enabled !== true || current.directory !== directory ||
-          !Number.isInteger(current.keepCount) || current.keepCount < 1 || current.keepCount > 100) return
-        for (const name of files.slice(current.keepCount - 1)) {
+        if (current.enabled !== true || current.directory !== directory) return
+        for (const name of files.slice(normalizeScheduledBackupKeepCount(current.keepCount) - 1)) {
           await fs.unlink(path.join(directory, name)).catch(error => console.error('Scheduled backup retention failed', error))
         }
       } catch (error) {

@@ -48,6 +48,13 @@ import { emitCommentPinsChanged } from '../../helpers/sync-comment-pins.js'
 import { SYNC_OPTION_REASONS } from '../../helpers/sync-server-scheduling.js'
 import { YOUTUBE_CONTENT_LANGUAGES } from '../../helpers/content-language.js'
 import { normalizeQuickSettings } from '../../helpers/quickSettings.js'
+import {
+  normalizeRemovedVideoCheckIntervalHours,
+  normalizeRemovedVideoRetentionDays,
+  normalizeScheduledBackupInterval,
+  normalizeScheduledBackupKeepCount,
+} from '../../../backgroundMaintenanceSettings.js'
+import { normalizeYtDlpPlaybackCacheMaxEntrySize } from '../../../ytDlpPlaybackCacheSettings.js'
 import { normalizeFullscreenActions } from '../../helpers/fullscreenActions.js'
 import { normalizeMediaNotificationButtons } from '../../helpers/mediaNotificationButtons.js'
 import { normalizeFloatingMiniPlayerControls, normalizePhoneMiniPlayerControls } from '../../helpers/miniPlayerControls.js'
@@ -1070,6 +1077,10 @@ function settingNumber(value, min, max, fallback) {
 
 const COLOR_NAMES = colors.map(color => color.name)
 
+// The bedtime pickers offer every half hour.
+const BEDTIME_TIMES = Array.from({ length: 48 }, (_, index) =>
+  `${String(Math.floor(index / 2)).padStart(2, '0')}:${index % 2 === 0 ? '00' : '30'}`)
+
 const customGetters = {
   // The seen marks by ID, which keep their identity across merges, so a card
   // that looks up its own entry updates only when that entry's mark changes.
@@ -1233,6 +1244,45 @@ const customGetters = {
   getTimeFormat: (state) => settingChoice(state.timeFormat, ['locale', '12-hour', '24-hour'], 'locale'),
   getTranslationModelDownloads: (state) => settingChoice(state.translationModelDownloads, ['always', 'manual', 'ask'], 'manual'),
 
+  // The focus, subscription, and data pickers, the same way. A broken daily
+  // limit would show its extra rows while never limiting, a tiny auto-refresh
+  // interval would refresh in a loop, and a list that isn't one would crash
+  // the readers that call `includes` on it.
+  getGrayscaleMode: (state) => settingChoice(state.grayscaleMode, ['off', 'always', 'bedtime', 'limit'], 'off'),
+  getGrayscaleScope: (state) => settingChoice(state.grayscaleScope, ['app', 'content', 'notDownloaded'], 'app'),
+  getDailyWatchTimeLimit: (state) => Number(settingChoice(String(state.dailyWatchTimeLimit ?? ''), ['0', '15', '30', '45', '60', '90', '120', '180', '240', '300', '360', '480'], '0')),
+  getDailyWatchTimeLimitDevices: (state) => settingChoice(state.dailyWatchTimeLimitDevices, ['all', 'local'], 'all'),
+  getDailyShortsLimit: (state) => Number(settingChoice(String(state.dailyShortsLimit ?? ''), ['0', '5', '10', '15', '20', '30', '45', '60', '90', '120'], '0')),
+  getDailyLimitAction: (state) => settingChoice(state.dailyLimitAction, ['remind', 'pause', 'fit'], 'pause'),
+  getBreakReminderInterval: (state) => Number(settingChoice(String(state.breakReminderInterval ?? ''), ['0', '15', '30', '45', '60', '90', '120', '180'], '0')),
+  getBreakReminderAction: (state) => settingChoice(state.breakReminderAction, ['remind', 'pause'], 'pause'),
+  getBedtimeStart: (state) => settingChoice(state.bedtimeStart, BEDTIME_TIMES, '22:00'),
+  getBedtimeEnd: (state) => settingChoice(state.bedtimeEnd, BEDTIME_TIMES, '06:00'),
+  getSearchMinimumViews: (state) => Number(settingChoice(String(state.searchMinimumViews ?? ''), ['0', '100', '1000', '10000', '100000', '1000000'], '0')),
+  getAiVideoSummaryMode: (state) => settingChoice(state.aiVideoSummaryMode, ['hide', 'collapsed', 'expanded'], 'hide'),
+  getVideoCardAiSummaries: (state) => settingChoices(state.videoCardAiSummaries, ['menu', 'hover']),
+  getVideoDescriptionMode: (state) => settingChoice(state.videoDescriptionMode, ['hide', 'collapsed', 'expanded'], 'collapsed'),
+  getBlockedItemsMode: (state) => settingChoice(state.blockedItemsMode, ['hide', 'blur', 'show'], 'hide'),
+  // The slider's wider range stays, so a count synced from there still acts;
+  // RSS feeds list fewer per channel and their refresh clamps to what it has.
+  getOnlyShowLatestFromChannelNumber: (state) => settingNumber(state.onlyShowLatestFromChannelNumber, 1, 30, 1),
+  getSubscriptionFeedAutoRefreshInterval: (state) => settingChoice(String(state.subscriptionFeedAutoRefreshInterval ?? ''), ['0', '1800000', '3600000', '7200000', '14400000', '21600000', '28800000'], '0'),
+  getSubscriptionShortsAutoRefreshInterval: (state) => settingChoice(String(state.subscriptionShortsAutoRefreshInterval ?? ''), ['0', '1800000', '3600000', '7200000', '14400000', '21600000', '28800000'], '0'),
+  getSubscriptionLiveAutoRefreshInterval: (state) => settingChoice(String(state.subscriptionLiveAutoRefreshInterval ?? ''), ['0', '1800000', '3600000', '7200000', '14400000', '21600000', '28800000'], '0'),
+  getSubscriptionPostsAutoRefreshInterval: (state) => settingChoice(String(state.subscriptionPostsAutoRefreshInterval ?? ''), ['0', '1800000', '3600000', '7200000', '14400000', '21600000', '28800000'], '0'),
+  getRssFeedsAutoRefreshInterval: (state) => settingChoice(String(state.rssFeedsAutoRefreshInterval ?? ''), ['0', '1800000', '3600000', '7200000', '14400000', '21600000', '28800000'], '0'),
+  getPlatformFeedAutoRefreshInterval: (state) => settingChoice(String(state.platformFeedAutoRefreshInterval ?? ''), ['0', '1800000', '3600000', '7200000', '14400000', '21600000', '28800000'], '0'),
+  // The main process acts on these too and normalizes them the same way.
+  getRemovedVideoRetentionDays: (state) => normalizeRemovedVideoRetentionDays(state.removedVideoRetentionDays),
+  getRemovedVideoCheckIntervalHours: (state) => normalizeRemovedVideoCheckIntervalHours(state.removedVideoCheckIntervalHours),
+  getSubscriptionFeedsRefreshedTogether: (state) => settingChoices(state.subscriptionFeedsRefreshedTogether, ['videos', 'shorts', 'live', 'posts', 'platforms', 'feeds']),
+  getNewSubscriptionFeedExcludedTypes: (state) => settingChoices(state.newSubscriptionFeedExcludedTypes, ['videos', 'shorts', 'live', 'posts', 'platforms', 'feeds']),
+  getScheduledBackupInterval: (state) => normalizeScheduledBackupInterval(state.scheduledBackupInterval),
+  getScheduledBackupKeepCount: (state) => normalizeScheduledBackupKeepCount(state.scheduledBackupKeepCount),
+  // Already normalized where it acts; the getter applies it so the slider
+  // shows the value that acts instead of the saved one.
+  getYtDlpPlaybackCacheMaxEntrySize: (state) => normalizeYtDlpPlaybackCacheMaxEntrySize(state.ytDlpPlaybackCacheMaxEntrySize),
+
   // Only Android reports metered networks, so `metered` stays off elsewhere.
   getUseDataSaverThumbnails: (_state, getters) => getters.getThumbnailDataSaverMode === 'always' ||
     (getters.getThumbnailDataSaverMode === 'metered' && networkMetered.value),
@@ -1311,8 +1361,8 @@ const customGetters = {
   },
 
   /** Whether the block lists hide or blur what they match */
-  getBlockListsActive: (state) => {
-    return state.blockedItemsMode !== 'show'
+  getBlockListsActive: (_state, getters) => {
+    return getters.getBlockedItemsMode !== 'show'
   },
 
   getActiveChannelsHidden: (_state, getters) => {
@@ -1337,8 +1387,8 @@ const customGetters = {
   },
 
   /** Lists keep block list matches and blur them instead of removing them */
-  getBlurBlockedItemsActive: (state) => {
-    return state.blockedItemsMode === 'blur'
+  getBlurBlockedItemsActive: (_state, getters) => {
+    return getters.getBlockedItemsMode === 'blur'
   },
 
   /** Hidden channels that lists remove; autoplay and navigation use `getActiveChannelsHiddenNames` */

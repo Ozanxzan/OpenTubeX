@@ -5,7 +5,7 @@ import store from '../store/index'
 import { youtubeImageUrlToInvidious } from '../helpers/api/invidious-image-url'
 import { getLocalVideoChannels } from '../helpers/api/lazyVideoLookups'
 import { fetchChannelInfo, getCachedChannelInfo, runChannelRequest } from '../helpers/channel-preferences'
-import { getResultAuthorThumbnailUrl } from '../helpers/result-channel-avatar'
+import { getCardChannelAvatarUrl, getResultAuthorThumbnailUrl } from '../helpers/result-channel-avatar'
 import { isCollaborativeVideoAuthor } from '../helpers/video-collaborators'
 
 function normalizeThumbnail(url) {
@@ -14,9 +14,11 @@ function normalizeThumbnail(url) {
   }
 
   const normalizedUrl = url.startsWith('//') ? `https:${url}` : url
-  return store.getters.getBackendPreference === 'invidious'
+  // Cached, collaborator and fetched avatars are stored at full size, but
+  // every caller here renders them in the same 24px card slot.
+  return getCardChannelAvatarUrl(store.getters.getBackendPreference === 'invidious'
     ? youtubeImageUrlToInvidious(normalizedUrl, store.getters.getCurrentInvidiousInstanceUrl)
-    : normalizedUrl
+    : normalizedUrl)
 }
 
 /**

@@ -9,6 +9,10 @@ import { readSetting } from './settings'
 import { createIdQuery } from '../datastores/idQuery.js'
 import { FEED_TITLES_TYPE, enqueueVideoMetadataCacheTask as enqueue, getVideoMetadataCacheClearedAt } from './videoMetadataCache'
 import { isVideoId } from '../sharedUtils.js'
+import {
+  normalizeRemovedVideoCheckIntervalHours,
+  normalizeRemovedVideoRetentionDays,
+} from '../backgroundMaintenanceSettings.js'
 
 const TYPE = 'removed-video'
 /** The last total view count of a tracked channel, and whether a window should check it. */
@@ -214,8 +218,8 @@ async function queueChannelChecks(tracked, start) {
  */
 async function scanIfDue() {
   if (!await isTrackingEnabled()) return
-  const hours = Number(await readSetting('removedVideoCheckIntervalHours'))
-  if (!Number.isFinite(hours) || hours <= 0) return
+  const hours = normalizeRemovedVideoCheckIntervalHours(await readSetting('removedVideoCheckIntervalHours'))
+  if (hours <= 0) return
   const queued = await enqueue(async () => {
     const now = Date.now()
     const lastScan = (await videoMetadataCache.findOneAsync({ _id: SCAN_ID }))?.scannedAt ?? 0
@@ -236,8 +240,8 @@ let lastCleanup = 0
 async function removeExpired(now) {
   if (now - lastCleanup < CLEANUP_INTERVAL_MS) return false
   lastCleanup = now
-  const days = Number(await readSetting('removedVideoRetentionDays'))
-  if (!Number.isFinite(days) || days <= 0) return false
+  const days = normalizeRemovedVideoRetentionDays(await readSetting('removedVideoRetentionDays'))
+  if (days <= 0) return false
   const query = {
     type: TYPE,
     status: { $ne: 'pending' },
