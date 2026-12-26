@@ -20,6 +20,7 @@ import {
   resolveYatteeUrl
 } from '../../src/renderer/helpers/api/yattee.js'
 import { normalizeServerUrl } from '../../src/apiBackends.js'
+import { boundedMediaUrl, limitMediaList, MAX_CHANNEL_TABS, MAX_LATEST_VIDEOS, MAX_PAGE_ENTRIES, MAX_RELATED_CHANNELS, MAX_THUMBNAILS } from '../../src/mediaLimits.js'
 import { isRecord } from '../../src/sharedUtils.js'
 
 const server = 'https://yattee.example/server'
@@ -366,6 +367,13 @@ test('channel tab videos get the channel name from the channel page or the subsc
     invidiousAPICall: async () => ({ authorId: 'UCvisited', author: 'Visited channel' }),
     normalizeYatteeChannel,
     fillYatteeVideoAuthors,
+    boundedMediaUrl,
+    limitMediaList,
+    MAX_CHANNEL_TABS,
+    MAX_LATEST_VIDEOS,
+    MAX_PAGE_ENTRIES,
+    MAX_RELATED_CHANNELS,
+    MAX_THUMBNAILS,
     isRecord,
     getCurrentInstanceUrl: () => 'https://yattee.example',
   }
@@ -400,6 +408,13 @@ test('Invidious channel counts that are not finite numbers become null', async (
       store: { getters: { getBackendPreference: 'invidious' } },
       invidiousAPICall: async () => response,
       normalizeYatteeChannel,
+      boundedMediaUrl,
+      limitMediaList,
+      MAX_CHANNEL_TABS,
+      MAX_LATEST_VIDEOS,
+      MAX_PAGE_ENTRIES,
+      MAX_RELATED_CHANNELS,
+      MAX_THUMBNAILS,
       isRecord,
       getCurrentInstanceUrl: () => 'https://invidious.example',
     }
@@ -490,4 +505,39 @@ test('responses in another shape normalize instead of crashing', async () => {
   assert.equal(normalizeYatteeComments(null), null)
   assert.deepEqual(normalizeYatteeSearchItem({ type: 'channel', subCountText: 42 }), { type: 'channel', subCountText: 42 })
   assert.deepEqual(await fillYatteeShortDates([null, { videoId: 'a', published: 1 }], [null], async () => ({})), [{ videoId: 'a', published: 1 }])
+})
+
+test('oversized Yattee lists examine only a legitimate page or playlist', async () => {
+  const HUGE = 100_000
+  const entries = Array.from({ length: HUGE }, (_, index) => ({ videoId: `v${index}`, content: 'x', published: 1 }))
+
+  const video = normalizeYatteeVideo({ keywords: Array.from({ length: HUGE }, () => 'tag') }, server, false)
+  assert.equal(video.keywords.length, 100)
+
+  const channel = normalizeYatteeChannel({
+    latestVideos: entries,
+    relatedChannels: entries,
+    tags: Array.from({ length: HUGE }, () => 'tag'),
+    allowedRegions: Array.from({ length: HUGE }, () => 'US')
+  }, server)
+  assert.equal(channel.latestVideos.length, 100)
+  assert.equal(channel.relatedChannels.length, 100)
+  assert.equal(channel.tags.length, 100)
+  assert.equal(channel.allowedRegions.length, 256)
+
+  // A channel's uploads list runs past the 5000 videos a user playlist
+  // holds and stays whole; a longer list is examined to the bound
+  const uploads = normalizeYatteePlaylist({ videos: entries.slice(0, 6001) }, server)
+  assert.equal(uploads.videos.length, 6001)
+  assert.equal(uploads.videos.at(-1).index, 6000)
+  assert.equal(normalizeYatteePlaylist({ videos: entries }, server).videos.length, 50_000)
+
+  // The continuation is left as sent, so the next comment page still loads
+  const comments = normalizeYatteeComments({ comments: entries.map(entry => ({ ...entry })), continuation: 'next-page' })
+  assert.equal(comments.comments.length, 100)
+  assert.equal(comments.continuation, 'next-page')
+
+  assert.equal(fillYatteeVideoAuthors(entries.map(entry => ({ ...entry })), 'UCchannel').length, 100)
+  const shorts = await fillYatteeShortDates(entries, entries, async () => ({ published: 1 }))
+  assert.equal(shorts.length, 100)
 })

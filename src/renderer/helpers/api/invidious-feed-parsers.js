@@ -1,5 +1,6 @@
 import { calculatePublishedDate, parseViewCountText } from '../feed-metadata.js'
 import { withYouTubeTextLanguage } from '../youtube-text.js'
+import { limitMediaList, MAX_PAGE_ENTRIES, MAX_POST_ATTACHMENTS, MAX_THUMBNAILS } from '../../../mediaLimits.js'
 
 /**
  * @param {() => string} instanceUrl
@@ -46,14 +47,12 @@ export function createInvidiousFeedParsers(instanceUrl, proxyImages = () => true
    */
   function normalizeInvidiousSubscriptionFeed(feedType, response, channelId) {
     if (feedType === 'posts') {
-      return Array.isArray(response?.comments)
-        ? response.comments.map(parseInvidiousCommunityData)
-        : []
+      return limitMediaList(response?.comments, MAX_PAGE_ENTRIES)
+        .map(parseInvidiousCommunityData)
     }
 
-    const videos = Array.isArray(response?.videos)
-      ? response.videos.filter(video => video && typeof video === 'object')
-      : []
+    const videos = limitMediaList(response?.videos, MAX_PAGE_ENTRIES)
+      .filter(video => video && typeof video === 'object')
     if (feedType === 'shorts') {
       videos.forEach(video => {
         video.isUpcoming = false
@@ -72,7 +71,7 @@ export function createInvidiousFeedParsers(instanceUrl, proxyImages = () => true
   // post must not take the whole feed page down with it.
   function parseInvidiousThumbnails(thumbnails) {
     return Array.isArray(thumbnails)
-      ? thumbnails.filter(thumbnail => thumbnail && typeof thumbnail === 'object').map(thumbnail => {
+      ? thumbnails.slice(0, MAX_THUMBNAILS).filter(thumbnail => thumbnail && typeof thumbnail === 'object').map(thumbnail => {
           thumbnail.url = youtubeImageUrlToInvidious(thumbnail.url)
           return thumbnail
         })
@@ -127,7 +126,7 @@ export function createInvidiousFeedParsers(instanceUrl, proxyImages = () => true
     }
 
     if (data.type === 'multiImage') {
-      const content = (Array.isArray(data.images) ? data.images : []).map(parseInvidiousThumbnails)
+      const content = limitMediaList(data.images, MAX_POST_ATTACHMENTS).map(parseInvidiousThumbnails)
       return {
         type: 'multiImage',
         content: content
@@ -139,7 +138,7 @@ export function createInvidiousFeedParsers(instanceUrl, proxyImages = () => true
       return {
         type: 'poll',
         totalVotes: data.totalVotes ?? 0,
-        content: (Array.isArray(data.choices) ? data.choices : []).map(choice => {
+        content: limitMediaList(data.choices, MAX_POST_ATTACHMENTS).map(choice => {
           return {
             text: choice?.text,
             image: Array.isArray(choice?.image) ? parseInvidiousThumbnails(choice.image) : undefined
@@ -152,7 +151,7 @@ export function createInvidiousFeedParsers(instanceUrl, proxyImages = () => true
       return {
         type: 'quiz',
         totalVotes: data.totalVotes ?? 0,
-        content: (Array.isArray(data.choices) ? data.choices : []).map(choice => {
+        content: limitMediaList(data.choices, MAX_POST_ATTACHMENTS).map(choice => {
           return {
             text: choice?.text,
             isCorrect: choice?.isCorrect,

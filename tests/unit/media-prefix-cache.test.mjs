@@ -610,3 +610,22 @@ test('prefetches the codec that the player will choose, unless the video was lef
     delete globalThis.navigator.mediaCapabilities
   }
 })
+
+test('selectPrefetchFormats examines only the bounded formats', async () => {
+  const audio = bitrate => ({
+    itag: 251,
+    url: 'https://rr1---sn-a.googlevideo.com/videoplayback?id=v1&itag=251&lmt=1',
+    mimeType: 'audio/webm; codecs="opus"',
+    bitrate,
+  })
+  // The best audio sits past the bound, behind a hostile tail of formats
+  const formats = [audio(128_000), ...Array.from({ length: 100_000 }, () => audio(64_000)), audio(320_000)]
+  const picked = await selectPrefetchFormats(formats, {
+    defaultQuality: '720',
+    defaultVideoFormat: 'dash',
+    preferredVideoCodec: 'auto',
+    fallbackVideoCodec: 'auto',
+    networkQualityLimit: 'none',
+  })
+  assert.equal(picked.audio?.bitrate, 128_000)
+})

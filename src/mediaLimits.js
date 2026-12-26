@@ -15,6 +15,36 @@ export const MAX_RECOMMENDED_VIDEOS = 100
 // a longer one is not an address to parse, store, or request.
 export const MAX_MEDIA_URL_LENGTH = 8192
 
+// The other lists an Invidious instance or Yattee server hands over, bounded
+// the same way: only the first entries are examined, so a hostile list is
+// not swept, copied, or rendered whole. A video carries dozens of keyword
+// tags, a channel a handful of tabs and tags, dozens of latest videos and
+// featured channels, and at most one region code per country.
+export const MAX_VIDEO_KEYWORDS = 100
+export const MAX_CHANNEL_TABS = 32
+export const MAX_CHANNEL_TAGS = 100
+export const MAX_ALLOWED_REGIONS = 256
+export const MAX_LATEST_VIDEOS = 100
+export const MAX_RELATED_CHANNELS = 100
+// A community post carries a handful of images or poll choices.
+export const MAX_POST_ATTACHMENTS = 32
+
+// Lists the server pages by continuation or page number: a channel tab,
+// channel search, search, hashtag, comments, replies, and community posts
+// each return a few dozen entries a page. The bound is per page and the
+// continuation is left as sent, so the next page still loads; entries past
+// the bound on one oversized page are skipped, not accumulated.
+export const MAX_PAGE_ENTRIES = 100
+// Invidious playlist pages advance by 100 positions but may hold up to 200
+// entries (see hasMoreInvidiousPlaylistPages), so a page is examined whole.
+export const MAX_PLAYLIST_PAGE_VIDEOS = 200
+// A Yattee server returns a whole playlist at once instead of paging it. A
+// playlist a user made holds at most 5000 videos, but a channel's uploads
+// list and other automatic playlists run past that, and the other backends
+// page through all of them, so the bound sits where the response size cap
+// already cuts a list of real entries off.
+export const MAX_PLAYLIST_VIDEOS = 50_000
+
 /**
  * @template T
  * @param {T[] | unknown} value

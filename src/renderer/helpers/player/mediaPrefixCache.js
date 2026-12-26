@@ -21,6 +21,7 @@ import {
 } from './videoCodecPreference.js'
 import { getAutoQualityMaxPixels } from './networkQualityLimit.js'
 import { DESKTOP_USER_AGENT } from '../api/capacitor-http.js'
+import { limitMediaList, MAX_MEDIA_FORMATS } from '../../../mediaLimits.js'
 
 const HTTP_IN_HEX = 0x68747470 // "http"
 const YOUTUBE_POST_BODY = new Uint8Array([0x78, 0])
@@ -983,13 +984,16 @@ function selectPrefetchFormatsSync(adaptiveFormats, prefs) {
  * @returns {Promise<{ video: any | null, audio: any | null }>}
  */
 export async function selectPrefetchFormats(adaptiveFormats, prefs) {
-  if (!Array.isArray(adaptiveFormats) || adaptiveFormats.length === 0) {
+  // The candidates below filter and sort the list whole, so only the formats
+  // the watch view would keep are examined
+  const formats = limitMediaList(adaptiveFormats, MAX_MEDIA_FORMATS)
+  if (formats.length === 0) {
     return { video: null, audio: null }
   }
-  const syncResult = selectPrefetchFormatsSync(adaptiveFormats, prefs)
+  const syncResult = selectPrefetchFormatsSync(formats, prefs)
   if (syncResult) return syncResult
 
-  const { orderedAudio, videoFormats } = preparePrefetchCandidates(adaptiveFormats, prefs.defaultVideoFormat, prefs.audioLanguage)
+  const { orderedAudio, videoFormats } = preparePrefetchCandidates(formats, prefs.defaultVideoFormat, prefs.audioLanguage)
 
   /** @type {any} */
   let selectedAudio = null
@@ -1059,8 +1063,8 @@ function computePrefixEnd(format, isAudio, indexOnly) {
  * @param {string | null} [options.audioLanguage] the language saved for the channel, or `original`
  */
 export async function prefetchVisionOsMedia(videoId, data, options) {
-  const formats = data?.streamingData?.adaptiveFormats
-  if (!Array.isArray(formats) || formats.length === 0) return
+  const formats = limitMediaList(data?.streamingData?.adaptiveFormats, MAX_MEDIA_FORMATS)
+  if (formats.length === 0) return
 
   const kind = options.kind ?? 'intent'
   const startTime = Number(options.startTime) > 2 ? Number(options.startTime) : 0

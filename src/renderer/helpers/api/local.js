@@ -56,6 +56,7 @@ import { getSavedChannelPreference } from '../channel-preferences.js'
 import { isSignedInToYouTube } from '../youtube-account-state.js'
 import { calculatePublishedDate, deepCopy, extractNumberFromString, getChannelPlaylistId, getRelativeTimeFromDate } from '../utils'
 import { withTimeoutFallback } from '../../../sharedUtils.js'
+import { limitMediaList, MAX_CAPTION_TRACKS, MAX_MEDIA_FORMATS } from '../../../mediaLimits.js'
 import { MAX_PLATFORM_RESPONSE_BYTES, limitResponseBody, readLimitedText } from '../../../platforms/request.js'
 
 // Linking every comment of a page with a new instance rebuilds its matchers each time
@@ -1026,6 +1027,16 @@ async function requestVisionOsStreams(videoId, fallbackReason = getVisionOsStrea
       console.warn(`Using the WEB streams for ${videoId}: ${reason}`)
       return null
     }
+    // The lists below are swept by the prefetch, the caption preparation and
+    // youtubei.js's parser before the watch view caps them, and the Apple TV
+    // validator above bounds none of them, so they are cut here, where every
+    // visionOS response enters
+    const { streamingData, captions } = response.data
+    if (streamingData?.adaptiveFormats?.length > MAX_MEDIA_FORMATS) streamingData.adaptiveFormats.length = MAX_MEDIA_FORMATS
+    if (streamingData?.formats?.length > MAX_MEDIA_FORMATS) streamingData.formats.length = MAX_MEDIA_FORMATS
+    const tracklist = captions?.playerCaptionsTracklistRenderer
+    if (tracklist?.captionTracks?.length > MAX_CAPTION_TRACKS) tracklist.captionTracks.length = MAX_CAPTION_TRACKS
+    if (tracklist?.translationLanguages?.length > MAX_CAPTION_TRACKS) tracklist.translationLanguages.length = MAX_CAPTION_TRACKS
     return { data: response.data, session: response.session, receivedAt: Date.now(), parsedInfo: null }
   } catch (error) {
     if (previewSignal?.aborted) return null
@@ -1200,7 +1211,7 @@ function getVisionOsStreams(videoId, previewSignal) {
 export async function getLocalPreviewFormats(videoId, signal) {
   if (!process.env.SUPPORTS_LOCAL_API || !isVisionOsStreamsEnabled(videoId)) return []
   const streams = await getVisionOsStreams(videoId, signal)
-  return streams?.data.streamingData.adaptiveFormats ?? []
+  return limitMediaList(streams?.data.streamingData.adaptiveFormats, MAX_MEDIA_FORMATS)
 }
 
 /**
@@ -1235,7 +1246,8 @@ function wantsVisionOsStreams(videoId) {
  */
 function canStartFromVisionOsStreams(data) {
   return data.playerConfig?.vrConfig?.partialSpherical !== true &&
-    data.streamingData.adaptiveFormats.every(format => !format.projectionType || format.projectionType === 'RECTANGULAR')
+    limitMediaList(data.streamingData.adaptiveFormats, MAX_MEDIA_FORMATS)
+      .every(format => !format.projectionType || format.projectionType === 'RECTANGULAR')
 }
 
 /**
@@ -1278,7 +1290,7 @@ const GOOGLE_VIDEO_WARM_INTERVAL_MS = 5000
  *   `connectionOnly` only opens the connection, for loads that won't play right away
  */
 function warmGoogleVideoConnection(data, videoId = data?.videoDetails?.videoId ?? '', options = {}) {
-  const formats = data?.streamingData?.adaptiveFormats ?? []
+  const formats = limitMediaList(data?.streamingData?.adaptiveFormats, MAX_MEDIA_FORMATS)
   const kind = options.kind ?? 'intent'
   // A late response for a video the viewer has since left must not replace the current one's prefetch
   if (kind === 'intent' && options.connectionOnly !== true && videoId !== mediaIntentVideoId) return
@@ -1621,6 +1633,10 @@ function adoptPlaybackData(target, source) {
  * @param {string} captionClientName
  */
 function prepareCaptionUrls(captions, poToken, captionClientName) {
+  // Every track's address is rewritten below and the lists are swept whole
+  // again by the watch view, which caps them only once this has run
+  if (captions?.caption_tracks?.length > MAX_CAPTION_TRACKS) captions.caption_tracks.length = MAX_CAPTION_TRACKS
+  if (captions?.translation_languages?.length > MAX_CAPTION_TRACKS) captions.translation_languages.length = MAX_CAPTION_TRACKS
   for (const captionTrack of captions?.caption_tracks ?? []) {
     const url = new URL(captionTrack.base_url)
 
@@ -2966,7 +2982,11 @@ export function areLocalCommentsDisabled(videoInfo) {
  * @param {import('youtubei.js').Player} player
  */
 async function decipherFormats(formats, player) {
-  for (const format of formats) {
+  // Each format is deciphered below, and the legacy list is then swept again
+  // for its token and handed to the watch view, which caps it only after
+  // that, so the list itself is cut to the bound the watch view applies
+  if (formats?.length > MAX_MEDIA_FORMATS) formats.length = MAX_MEDIA_FORMATS
+  for (const format of formats ?? []) {
     // toDash deciphers the format again, so if we overwrite the original URL,
     // it breaks because the n param would get deciphered twice and then be incorrect
     format.freeTubeUrl = await format.decipher(player)

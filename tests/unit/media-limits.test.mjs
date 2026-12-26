@@ -15,6 +15,7 @@ import { webDownloadOptions } from '../../src/renderer/helpers/webDownloads.js'
 import {
   getExternalStreamRequests,
   getOriginalAudioLanguage,
+  mapExternalPlaybackMetadata,
   mapDownloadSubtitleLanguages,
   mapPlaybackCaptions,
   mapPlaybackFormat,
@@ -132,4 +133,44 @@ test('web download options examine only the bounded formats', () => {
     adaptiveFormats: list(HUGE, { itag: 140, type: 'audio/mp4', bitrate: 128000 })
   })
   assert.equal(options.length, 2)
+})
+
+test('yt-dlp external metadata examines only bounded chapters and string lists', () => {
+  const chapter = index => ({ start_time: index, end_time: index + 1, title: `Chapter ${index}` })
+  const result = mapExternalPlaybackMetadata({
+    duration: HUGE,
+    chapters: Array.from({ length: HUGE }, (_, index) => chapter(index)),
+    artists: list(HUGE, 'Artist'),
+    genres: list(HUGE, 'Genre'),
+    categories: list(HUGE, 'Category'),
+    tags: list(HUGE, 'tag')
+  })
+  assert.equal(result.chapters.length, 500)
+  assert.equal(result.chapters.at(-1).title, 'Chapter 499')
+  assert.equal(result.artists.length, 100)
+  assert.equal(result.genres.length, 100)
+  assert.equal(result.categories.length, 100)
+  assert.equal(result.tags.length, 100)
+
+  // The examined entries are capped, so a valid entry past a hostile head
+  // of invalid ones is not reached by sweeping the whole list
+  const late = mapExternalPlaybackMetadata({
+    chapters: [...list(500, null), chapter(0)],
+    artists: [...list(100, null), 'Late artist'],
+    tags: [...list(100, ''), 'late tag']
+  })
+  assert.deepEqual(late.chapters, [])
+  assert.deepEqual(late.artists, [])
+  assert.deepEqual(late.tags, [])
+
+  // A long chapter list and many tags of a real track stay whole
+  const legit = mapExternalPlaybackMetadata({
+    duration: 300,
+    chapters: Array.from({ length: 300 }, (_, index) => chapter(index)),
+    artists: Array.from({ length: 20 }, (_, index) => `Artist ${index}`),
+    tags: Array.from({ length: 50 }, (_, index) => `tag ${index}`)
+  })
+  assert.equal(legit.chapters.length, 300)
+  assert.equal(legit.artists.length, 20)
+  assert.equal(legit.tags.length, 50)
 })

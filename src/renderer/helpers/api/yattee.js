@@ -4,7 +4,7 @@ import { calculatePublishedDate, escapeHTML } from '../feed-metadata.js'
 import { linkifyDescription } from '../descriptionLinks.js'
 import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText } from '../../../platforms/request.js'
 import { isUsableStoryboardSpec, MAX_STORYBOARD_SPECS, MAX_STORYBOARD_URL_LENGTH } from '../../../main/ytDlpStoryboard.js'
-import { boundedMediaUrl, MAX_CAPTION_TRACKS, MAX_MEDIA_FORMATS, MAX_RECOMMENDED_VIDEOS, MAX_THUMBNAILS } from '../../../mediaLimits.js'
+import { boundedMediaUrl, limitMediaList, MAX_ALLOWED_REGIONS, MAX_CAPTION_TRACKS, MAX_CHANNEL_TAGS, MAX_LATEST_VIDEOS, MAX_MEDIA_FORMATS, MAX_PAGE_ENTRIES, MAX_PLAYLIST_VIDEOS, MAX_RECOMMENDED_VIDEOS, MAX_RELATED_CHANNELS, MAX_THUMBNAILS, MAX_VIDEO_KEYWORDS } from '../../../mediaLimits.js'
 
 export { createYatteeAuthorization } from './yatteeAuthorization.js'
 
@@ -155,7 +155,7 @@ export function normalizeYatteeVideo(video, serverUrl, proxyVideos) {
     descriptionHtml: hasHtml(video.descriptionHtml, description)
       ? video.descriptionHtml
       : linkifyDescription(escapeHTML(description).replaceAll('\n', '<br>')),
-    keywords: Array.isArray(video.keywords) ? video.keywords.filter(keyword => typeof keyword === 'string') : [],
+    keywords: limitMediaList(video.keywords, MAX_VIDEO_KEYWORDS).filter(keyword => typeof keyword === 'string'),
     isListed: video.isListed ?? true,
     authorThumbnails: resolveThumbnails(video.authorThumbnails, serverUrl),
     videoThumbnails: resolveThumbnails(video.videoThumbnails, serverUrl),
@@ -268,6 +268,7 @@ export function normalizeYatteeSearchItem(item) {
  */
 export function fillYatteeVideoAuthors(videos, channelId, channelName = '') {
   if (!Array.isArray(videos)) return []
+  videos = videos.slice(0, MAX_PAGE_ENTRIES)
   for (const video of videos) {
     if (!isRecord(video)) continue
     video.author ||= channelName
@@ -287,10 +288,10 @@ export function fillYatteeVideoAuthors(videos, channelId, channelName = '') {
  * @param {(videoId: string) => Promise<{ published?: number }>} getVideo
  */
 export async function fillYatteeShortDates(shorts, cachedShorts, getVideo) {
-  shorts = objectList(shorts)
+  shorts = objectList(shorts, MAX_PAGE_ENTRIES)
   if (!cachedShorts) return shorts
 
-  const cached = new Map(objectList(cachedShorts).map(short => [short.videoId, short]))
+  const cached = new Map(objectList(cachedShorts, MAX_PAGE_ENTRIES).map(short => [short.videoId, short]))
   return await mapConcurrently(shorts, 3, async short => {
     if (Number.isFinite(short.published)) return short
 
@@ -321,10 +322,10 @@ export function normalizeYatteeChannel(channel, serverUrl) {
     isFamilyFriendly: true,
     joined: 0,
     ...channel,
-    allowedRegions: Array.isArray(channel.allowedRegions) ? channel.allowedRegions : [],
-    latestVideos: objectList(channel.latestVideos),
-    relatedChannels: objectList(channel.relatedChannels),
-    tags: Array.isArray(channel.tags) ? channel.tags : [],
+    allowedRegions: limitMediaList(channel.allowedRegions, MAX_ALLOWED_REGIONS),
+    latestVideos: objectList(channel.latestVideos, MAX_LATEST_VIDEOS),
+    relatedChannels: objectList(channel.relatedChannels, MAX_RELATED_CHANNELS),
+    tags: limitMediaList(channel.tags, MAX_CHANNEL_TAGS),
     authorThumbnails: resolveThumbnails(channel.authorThumbnails, serverUrl),
     authorBanners: resolveThumbnails(channel.authorBanners, serverUrl),
     description,
@@ -351,7 +352,7 @@ export function normalizeYatteePlaylist(playlist, serverUrl = '') {
     authorThumbnails: resolveThumbnails(playlist.authorThumbnails, serverUrl),
     description,
     descriptionHtml: escapeHTML(description).replaceAll('\n', '<br>'),
-    videos: objectList(playlist.videos).map((video, index) => ({ index, ...video })),
+    videos: objectList(playlist.videos, MAX_PLAYLIST_VIDEOS).map((video, index) => ({ index, ...video })),
   }
 }
 
@@ -360,7 +361,7 @@ export function normalizeYatteePlaylist(playlist, serverUrl = '') {
  */
 export function normalizeYatteeComments(response) {
   if (!isRecord(response)) return response
-  response.comments = objectList(response.comments)
+  response.comments = objectList(response.comments, MAX_PAGE_ENTRIES)
   for (const comment of response.comments) {
     if (typeof comment.published !== 'number') {
       const published = calculatePublishedDate(comment.publishedText)

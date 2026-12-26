@@ -174,3 +174,42 @@ test('keeps recommended and subscription videos whose counts and dates arrive in
     [seconds * 1000, seconds * 1000, undefined, undefined, seconds * 1000])
   assert.equal(feed[4].viewCount, 12_000)
 })
+
+test('oversized subscription feed pages and post attachments examine only a page', () => {
+  const HUGE = 100_000
+  const videos = Array.from({ length: HUGE }, (_, index) => ({ videoId: `v${index}` }))
+  assert.equal(normalizeInvidiousSubscriptionFeed('videos', { videos }, CHANNEL_ID).length, 100)
+  assert.equal(normalizeInvidiousSubscriptionFeed('shorts', { videos }, CHANNEL_ID).length, 100)
+
+  const posts = normalizeInvidiousSubscriptionFeed('posts', {
+    comments: [
+      {
+        commentId: 'post-0',
+        contentHtml: 'x',
+        authorThumbnails: Array.from({ length: HUGE }, () => ({ url: 'https://images.example/a.jpg' })),
+        attachment: {
+          type: 'multiImage',
+          images: Array.from({ length: HUGE }, () => [{ url: 'https://images.example/i.jpg' }])
+        }
+      },
+      ...Array.from({ length: HUGE }, (_, index) => ({
+        commentId: `post-${index + 1}`,
+        contentHtml: 'x',
+        authorThumbnails: []
+      }))
+    ]
+  }, CHANNEL_ID)
+  assert.equal(posts.length, 100)
+  assert.equal(posts[0].authorThumbnails.length, 32)
+  assert.equal(posts[0].postContent.content.length, 32)
+
+  const poll = normalizeInvidiousSubscriptionFeed('posts', {
+    comments: [{
+      commentId: 'poll',
+      contentHtml: 'x',
+      authorThumbnails: [],
+      attachment: { type: 'poll', choices: Array.from({ length: HUGE }, () => ({ text: 'choice' })) }
+    }]
+  }, CHANNEL_ID)
+  assert.equal(poll[0].postContent.content.length, 32)
+})

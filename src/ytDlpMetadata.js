@@ -163,15 +163,24 @@ export function toNonEmptyString(value) {
   return typeof value === 'string' && value.length > 0 ? value : null
 }
 
-/** @param {unknown} value */
+/**
+ * The examined entries are capped, not just the kept ones: filtering a
+ * hostile list whole to keep its first hundred names sweeps it all first.
+ * A track's artists, genres, categories, and tags stay far below this.
+ * @param {unknown} value
+ */
 function stringList(value) {
-  return Array.isArray(value) ? value.filter(item => typeof item === 'string' && item.length > 0).slice(0, 100) : []
+  return limitMediaList(value, 100).filter(item => typeof item === 'string' && item.length > 0)
 }
+
+// Chapters per video, the cap the watch view and the Twitch and podcast
+// chapter readers already apply; every chapter is a row and a seek marker
+const MAX_VIDEO_CHAPTERS = 500
 
 /** @param {Record<string, unknown>} info */
 export function mapExternalPlaybackMetadata(info) {
   const duration = toFiniteNumber(info.duration)
-  const chapters = Array.isArray(info.chapters) ? info.chapters : []
+  const chapters = limitMediaList(info.chapters, MAX_VIDEO_CHAPTERS)
   const artists = stringList(info.artists)
   const artist = toNonEmptyString(info.artist)
   return {

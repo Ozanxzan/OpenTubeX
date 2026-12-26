@@ -14,6 +14,7 @@ import { getPlayabilityReasonText, isRegionRestrictedReason } from '../../src/re
 import { classifyRequestFailure } from '../../src/renderer/helpers/api/requestDiagnostics.js'
 import { withTimeoutFallback } from '../../src/sharedUtils.js'
 import { withPlaybackMetadata } from '../../src/renderer/helpers/api/reload-player-metadata.js'
+import { limitMediaList, MAX_CAPTION_TRACKS, MAX_MEDIA_FORMATS } from '../../src/mediaLimits.js'
 
 const source = await readFile(new URL('../../src/renderer/helpers/api/local.js', import.meta.url), 'utf8')
 /** @param {string} name */
@@ -122,6 +123,9 @@ function loader({ android = Promise.resolve({ data: {} }), token = Promise.resol
     resolveMusicMediaType: musicMediaType,
     classifyMusicMediaType,
     decipherManifestUrl,
+    limitMediaList,
+    MAX_CAPTION_TRACKS,
+    MAX_MEDIA_FORMATS,
     decipherFormats: async formats => {
       for (const format of formats ?? []) format.freeTubeUrl ??= format.url
     },
@@ -852,6 +856,7 @@ function appleTvLoader(visionOs, { webPlayer = { data: {} }, paidCheckMs = 0 } =
     APPLE_TV_PAID_CHECK_MS: paidCheckMs,
     getPlayabilityReasonText,
     withTimeoutFallback,
+    MAX_CAPTION_TRACKS,
   }
   const load = compileFunction(
     `${['prepareCaptionUrls', 'getPaidContentAvailability', 'getLocalAppleTvVideoInfo'].map(functionSource).join('\n')}\nreturn getLocalAppleTvVideoInfo`,
@@ -1014,4 +1019,41 @@ test('holds the streams back for the prerolls of the WEB ad slots and the TV ad 
   }
   assert.equal(extractTotalAdTimeMilliseconds(response), 17_000)
   assert.equal(extractTotalAdTimeMilliseconds({}), 0)
+})
+
+test('deciphering and caption preparation examine only the bounded lists', async () => {
+  const { decipherFormats, prepareCaptionUrls } = compileFunction(
+    `${['decipherFormats', 'prepareCaptionUrls'].map(functionSource).join('\n')}\nreturn { decipherFormats, prepareCaptionUrls }`,
+    ['MAX_MEDIA_FORMATS', 'MAX_CAPTION_TRACKS']
+  )(MAX_MEDIA_FORMATS, MAX_CAPTION_TRACKS)
+
+  let deciphered = 0
+  const formats = Array.from({ length: 100_000 }, () => ({
+    decipher: async () => { deciphered++; return 'https://example.com/videoplayback' }
+  }))
+  await decipherFormats(formats, {})
+  assert.equal(deciphered, MAX_MEDIA_FORMATS)
+  assert.equal(formats.length, MAX_MEDIA_FORMATS)
+
+  const captions = {
+    caption_tracks: Array.from({ length: 100_000 }, () => ({ base_url: 'https://www.youtube.com/api/timedtext?lang=en&xosf=1' })),
+    translation_languages: Array.from({ length: 100_000 }, () => ({}))
+  }
+  prepareCaptionUrls(captions, 'token', 'WEB')
+  assert.equal(captions.caption_tracks.length, MAX_CAPTION_TRACKS)
+  assert.equal(captions.translation_languages.length, MAX_CAPTION_TRACKS)
+  assert.ok(captions.caption_tracks.every(track => track.base_url.includes('pot=token')))
+
+  // Every dubbed format and caption language of a real video stays whole
+  const dubbed = Array.from({ length: 200 }, () => ({ decipher: async () => 'https://example.com/videoplayback' }))
+  await decipherFormats(dubbed, {})
+  assert.equal(dubbed.length, 200)
+  assert.ok(dubbed.every(format => format.freeTubeUrl === 'https://example.com/videoplayback'))
+  const manyLanguages = {
+    caption_tracks: Array.from({ length: 200 }, (_, index) => ({ base_url: `https://www.youtube.com/api/timedtext?lang=l${index}` })),
+    translation_languages: Array.from({ length: 200 }, () => ({}))
+  }
+  prepareCaptionUrls(manyLanguages, undefined, 'VISIONOS')
+  assert.equal(manyLanguages.caption_tracks.length, 200)
+  assert.equal(manyLanguages.translation_languages.length, 200)
 })

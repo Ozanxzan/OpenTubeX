@@ -31,7 +31,7 @@ import i18n from '../../i18n/index'
 import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText } from '../../../platforms/request.js'
 import { SEARCH_CHAR_LIMIT } from '../../../constants'
 import { normalizeSearchSuggestions } from './search-suggestions.js'
-import { boundedMediaUrl, MAX_CAPTION_TRACKS, MAX_MEDIA_FORMATS, MAX_RECOMMENDED_VIDEOS, MAX_THUMBNAILS } from '../../../mediaLimits.js'
+import { boundedMediaUrl, limitMediaList, MAX_ALLOWED_REGIONS, MAX_CAPTION_TRACKS, MAX_CHANNEL_TABS, MAX_LATEST_VIDEOS, MAX_MEDIA_FORMATS, MAX_PAGE_ENTRIES, MAX_PLAYLIST_PAGE_VIDEOS, MAX_RECOMMENDED_VIDEOS, MAX_RELATED_CHANNELS, MAX_THUMBNAILS, MAX_VIDEO_KEYWORDS } from '../../../mediaLimits.js'
 
 const {
   normalizeInvidiousSubscriptionFeed,
@@ -64,6 +64,15 @@ function mediaList(value, limit) {
 function boundEntryThumbnails(entry) {
   if (Array.isArray(entry.videoThumbnails)) entry.videoThumbnails = mediaList(entry.videoThumbnails, MAX_THUMBNAILS)
   if (Array.isArray(entry.authorThumbnails)) entry.authorThumbnails = mediaList(entry.authorThumbnails, MAX_THUMBNAILS)
+}
+
+/** A retained page entry's own lists: its thumbnails and, for a playlist, its preview videos. */
+function boundEntryLists(entry) {
+  boundEntryThumbnails(entry)
+  if (Array.isArray(entry.videos)) {
+    entry.videos = objectList(entry.videos, MAX_PAGE_ENTRIES)
+    entry.videos.forEach(boundEntryThumbnails)
+  }
 }
 
 /**
@@ -409,7 +418,7 @@ export async function invidiousGetChannelInfo(channelId, signal) {
     channel = normalizeYatteeChannel(channelInfo, getCurrentInstanceUrl())
   } else {
     channel = channelInfo
-    channel.tabs = (Array.isArray(channel.tabs) ? channel.tabs : []).map(tab => {
+    channel.tabs = limitMediaList(channel.tabs, MAX_CHANNEL_TABS).map(tab => {
       if (tab === 'streams') return 'live'
       if (tab === 'posts') return 'community'
       return tab
@@ -427,12 +436,13 @@ export async function invidiousGetChannelInfo(channelId, signal) {
   channel.joined = Number.isFinite(channel.joined) && channel.joined > 0 && channel.joined <= 8.64e12
     ? channel.joined
     : 0
-  channel.authorThumbnails = objectList(channel.authorThumbnails)
-  channel.authorBanners = objectList(channel.authorBanners)
-  channel.latestVideos = objectList(channel.latestVideos)
-  channel.relatedChannels = objectList(channel.relatedChannels)
+  channel.authorThumbnails = objectList(channel.authorThumbnails, MAX_THUMBNAILS)
+  channel.authorBanners = objectList(channel.authorBanners, MAX_THUMBNAILS)
+  channel.latestVideos = objectList(channel.latestVideos, MAX_LATEST_VIDEOS)
+  channel.latestVideos.forEach(boundEntryLists)
+  channel.relatedChannels = objectList(channel.relatedChannels, MAX_RELATED_CHANNELS)
   for (const related of channel.relatedChannels) {
-    related.authorThumbnails = objectList(related.authorThumbnails)
+    related.authorThumbnails = objectList(related.authorThumbnails, MAX_THUMBNAILS)
   }
 
   if (isYatteeBackend()) {
@@ -485,7 +495,8 @@ async function getInvidiousChannelTab(tab, channelId, continuation, sortBy, sign
 export async function getInvidiousChannelVideos(channelId, sortBy, continuation, { signal, enrichPublicationDates = true } = {}) {
   /** @type {{continuation: string?, videos: InvidiousVideoType[]}}  */
   const response = await getInvidiousChannelTab('videos', channelId, continuation, sortBy, signal)
-  response.videos = objectList(response?.videos)
+  response.videos = objectList(response?.videos, MAX_PAGE_ENTRIES)
+  response.videos.forEach(boundEntryLists)
 
   if (isYatteeBackend()) {
     fillYatteeVideoAuthors(response.videos, channelId, getYatteeChannelName(channelId))
@@ -511,7 +522,8 @@ export async function getInvidiousChannelVideos(channelId, sortBy, continuation,
 export async function getInvidiousChannelShorts(channelId, sortBy, continuation, signal) {
   /** @type {{continuation: string?, videos: InvidiousVideoType[]}}  */
   const response = await getInvidiousChannelTab('shorts', channelId, continuation, sortBy, signal)
-  response.videos = objectList(response?.videos)
+  response.videos = objectList(response?.videos, MAX_PAGE_ENTRIES)
+  response.videos.forEach(boundEntryLists)
 
   if (isYatteeBackend()) {
     fillYatteeVideoAuthors(response.videos, channelId, getYatteeChannelName(channelId))
@@ -538,7 +550,8 @@ export async function getInvidiousChannelShorts(channelId, sortBy, continuation,
 export async function getInvidiousChannelLive(channelId, sortBy, continuation, signal) {
   /** @type {{continuation: string?, videos: InvidiousVideoType[]}}  */
   const response = await getInvidiousChannelTab('streams', channelId, continuation, sortBy, signal)
-  response.videos = objectList(response?.videos)
+  response.videos = objectList(response?.videos, MAX_PAGE_ENTRIES)
+  response.videos.forEach(boundEntryLists)
 
   if (isYatteeBackend()) {
     fillYatteeVideoAuthors(response.videos, channelId, getYatteeChannelName(channelId))
@@ -559,7 +572,8 @@ export async function getInvidiousChannelLive(channelId, sortBy, continuation, s
 export async function getInvidiousChannelPlaylists(channelId, sortBy, continuation, signal) {
   /** @type {{continuation: string?, playlists: InvidiousPlaylistObject[]}} */
   const response = await getInvidiousChannelTab('playlists', channelId, continuation, sortBy, signal)
-  response.playlists = objectList(response.playlists)
+  response.playlists = objectList(response.playlists, MAX_PAGE_ENTRIES)
+  response.playlists.forEach(boundEntryLists)
   return response
 }
 
@@ -572,9 +586,10 @@ export async function getInvidiousChannelReleases(channelId, continuation, signa
   /** @type {{continuation: string?, playlists: InvidiousPlaylistObject[]}} */
   const releases = await getInvidiousChannelTab('releases', channelId, continuation, undefined, signal)
 
-  releases.playlists = objectList(releases.playlists)
+  releases.playlists = objectList(releases.playlists, MAX_PAGE_ENTRIES)
   for (const releasePlaylist of releases.playlists) {
     releasePlaylist.isAlbum = true
+    boundEntryLists(releasePlaylist)
   }
   return releases
 }
@@ -588,9 +603,10 @@ export async function getInvidiousChannelPodcasts(channelId, continuation, signa
   /** @type {{continuation: string?, playlists: InvidiousPlaylistObject[]}} */
   const podcasts = await getInvidiousChannelTab('podcasts', channelId, continuation, undefined, signal)
 
-  podcasts.playlists = objectList(podcasts.playlists)
+  podcasts.playlists = objectList(podcasts.playlists, MAX_PAGE_ENTRIES)
   for (const podcastPlaylist of podcasts.playlists) {
     podcastPlaylist.isPodcast = true
+    boundEntryLists(podcastPlaylist)
   }
   return podcasts
 }
@@ -603,9 +619,10 @@ export async function getInvidiousChannelPodcasts(channelId, continuation, signa
 export async function getInvidiousChannelCourses(channelId, continuation, signal = undefined) {
   /** @type {{continuation: string?, playlists: InvidiousPlaylistObject[]}} */
   const courses = await getInvidiousChannelTab('courses', channelId, continuation, undefined, signal)
-  courses.playlists = objectList(courses.playlists)
+  courses.playlists = objectList(courses.playlists, MAX_PAGE_ENTRIES)
   for (const coursePlaylist of courses.playlists) {
     coursePlaylist.isCourse = true
+    boundEntryLists(coursePlaylist)
   }
   return courses
 }
@@ -618,9 +635,10 @@ export async function getInvidiousChannelCourses(channelId, continuation, signal
 export async function getInvidiousChannelShows(channelId, continuation, signal = undefined) {
   /** @type {{continuation: string?, playlists: InvidiousPlaylistObject[]}} */
   const shows = await getInvidiousChannelTab('shows', channelId, continuation, undefined, signal)
-  shows.playlists = objectList(shows.playlists)
+  shows.playlists = objectList(shows.playlists, MAX_PAGE_ENTRIES)
   for (const showPlaylist of shows.playlists) {
     showPlaylist.isShow = true
+    boundEntryLists(showPlaylist)
   }
   return shows
 }
@@ -646,11 +664,12 @@ export async function searchInvidiousChannel(channelId, query, page, signal = un
 
   // Yattee servers wrap the results like the channel tabs do
   if (isYatteeBackend() && !Array.isArray(response)) {
-    response = fillYatteeVideoAuthors(objectList(response?.videos), channelId, getYatteeChannelName(channelId))
+    response = fillYatteeVideoAuthors(objectList(response?.videos, MAX_PAGE_ENTRIES), channelId, getYatteeChannelName(channelId))
   }
-  response = objectList(response)
+  response = objectList(response, MAX_PAGE_ENTRIES)
 
   response.forEach((item) => {
+    boundEntryLists(item)
     if (item.type === 'video') {
       normalizeOneInvidiousVideoAttributes(item, channelId)
       setPublishedTimestamp(item)
@@ -701,10 +720,11 @@ export async function invidiousGetPlaylistInfo(playlistId, page, signal) {
   })
 
   if (!isRecord(playlist)) throw invalidResponseError()
-  playlist.authorThumbnails = objectList(playlist.authorThumbnails)
-  playlist.videos = objectList(playlist.videos)
+  playlist.authorThumbnails = objectList(playlist.authorThumbnails, MAX_THUMBNAILS)
+  playlist.videos = objectList(playlist.videos, MAX_PLAYLIST_PAGE_VIDEOS)
   playlist.pageVideoCount = playlist.videos.length
   playlist.videos = filterUnavailableInvidiousPlaylistVideos(playlist.videos)
+  playlist.videos.forEach(boundEntryLists)
   // RD playlists redirect to /mixes, which returns only title, mixId and videos.
   // Expose the returned batch as a playlist to both the playlist page and player.
   if (playlist.mixId != null) {
@@ -795,6 +815,8 @@ function finishVideoInformation(video) {
   video.dashUrl = boundedMediaUrl(video.dashUrl)
   video.recommendedVideos = objectList(video.recommendedVideos, MAX_RECOMMENDED_VIDEOS)
   video.recommendedVideos.forEach(boundEntryThumbnails)
+  video.keywords = limitMediaList(video.keywords, MAX_VIDEO_KEYWORDS).filter(keyword => typeof keyword === 'string')
+  video.allowedRegions = limitMediaList(video.allowedRegions, MAX_ALLOWED_REGIONS)
   normalizeInvidiousRecommendedVideos(video.recommendedVideos)
   video.musicMediaType = classifyInvidiousMusicMediaType(video)
   return video
@@ -974,6 +996,8 @@ export async function invidiousGetComments({ id, nextPageToken = '', sortNewest 
   const response = await invidiousAPICall(payload)
   if (isYatteeBackend()) {
     normalizeYatteeComments(response)
+  } else if (isRecord(response)) {
+    response.comments = limitMediaList(response.comments, MAX_PAGE_ENTRIES)
   }
 
   const commentData = parseInvidiousCommentData(response)
@@ -993,6 +1017,8 @@ export async function invidiousGetCommentReplies({ id, replyToken }) {
   const response = await invidiousAPICall(payload)
   if (isYatteeBackend()) {
     normalizeYatteeComments(response)
+  } else if (isRecord(response)) {
+    response.comments = limitMediaList(response.comments, MAX_PAGE_ENTRIES)
   }
   return { commentData: parseInvidiousCommentData(response), continuation: response?.continuation ?? null }
 }
@@ -1045,11 +1071,12 @@ export async function getInvidiousPopularFeed() {
     params: {}
   })
 
-  const items = (Array.isArray(response) ? response : []).filter((item) => {
+  const items = limitMediaList(response, MAX_PAGE_ENTRIES).filter((item) => {
     return item?.type === 'video' || item?.type === 'shortVideo' || item?.type === 'channel' || item?.type === 'playlist'
   })
 
   items.forEach((item) => {
+    boundEntryLists(item)
     if (item.type === 'video' || item.type === 'shortVideo') {
       normalizeOneInvidiousVideoAttributes(item)
       setPublishedTimestamp(item)
@@ -1119,7 +1146,7 @@ export async function getInvidiousSearchResults(query, page, searchSettings, sig
   }
 
   const rawResultsCount = results.length
-  results = results.filter((item) => {
+  results = results.slice(0, MAX_PAGE_ENTRIES).filter((item) => {
     return item?.type === 'video' || item?.type === 'shortVideo' || item?.type === 'channel' || item?.type === 'playlist' || item?.type === 'hashtag'
   })
 
@@ -1128,6 +1155,7 @@ export async function getInvidiousSearchResults(query, page, searchSettings, sig
   }
 
   results.forEach((item) => {
+    boundEntryLists(item)
     if (item.type === 'video' || item.type === 'shortVideo') {
       normalizeOneInvidiousVideoAttributes(item)
       setPublishedTimestamp(item)
@@ -1201,7 +1229,7 @@ export async function invidiousGetCommunityPosts(channelId, continuation = null,
   }
 
   const response = await invidiousAPICall(payload)
-  const posts = (Array.isArray(response?.comments) ? response.comments : [])
+  const posts = limitMediaList(response?.comments, MAX_PAGE_ENTRIES)
     .map(communityPost => parseInvidiousCommunityData(communityPost))
   return { posts, continuation: response?.continuation ?? null }
 }
@@ -1254,6 +1282,7 @@ export async function getInvidiousCommunityPostComments({ postId, authorId, sign
   }
 
   const response = await invidiousAPICall(payload)
+  if (isRecord(response)) response.comments = limitMediaList(response.comments, MAX_PAGE_ENTRIES)
   const commentData = parseInvidiousCommentData(response)
 
   return { response, commentData }
@@ -1272,6 +1301,7 @@ export async function getInvidiousCommunityPostCommentReplies({ postId, replyTok
   }
 
   const response = await invidiousAPICall(payload)
+  if (isRecord(response)) response.comments = limitMediaList(response.comments, MAX_PAGE_ENTRIES)
   return { commentData: parseInvidiousCommentData(response), continuation: response?.continuation ?? null }
 }
 
@@ -1292,8 +1322,8 @@ export async function getHashtagInvidious(hashtag, page = 1, signal = undefined)
     signal
   })
 
-  const results = (Array.isArray(response?.results) ? response.results : [])
-    .filter(item => item && typeof item === 'object')
+  const results = objectList(response?.results, MAX_PAGE_ENTRIES)
+  results.forEach(boundEntryLists)
   normalizeManyInvidiousVideosAttributes(results)
   setMultiplePublishedTimestamps(results)
 
