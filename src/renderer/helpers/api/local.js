@@ -60,7 +60,7 @@ import { isSignedInToYouTube } from '../youtube-account-state.js'
 import { calculatePublishedDate, deepCopy, extractNumberFromString, getChannelPlaylistId, getRelativeTimeFromDate } from '../utils'
 import { parseVideoClipsParams } from './shared'
 import { withTimeoutFallback } from '../../../sharedUtils.js'
-import { limitMediaList, MAX_CAPTION_TRACKS, MAX_DESCRIPTION_SECTIONS, MAX_ENGAGEMENT_PANELS, MAX_MEDIA_FORMATS } from '../../../mediaLimits.js'
+import { limitMediaList, MAX_CAPTION_TRACKS, MAX_CHANNEL_HOME_SECTIONS, MAX_DESCRIPTION_SECTIONS, MAX_ENDSCREEN_ELEMENTS, MAX_ENGAGEMENT_PANELS, MAX_MEDIA_FORMATS, MAX_PAGE_ENTRIES, MAX_THUMBNAILS, MAX_THUMBNAIL_OVERLAYS } from '../../../mediaLimits.js'
 import { MAX_PLATFORM_RESPONSE_BYTES, limitResponseBody, readLimitedText } from '../../../platforms/request.js'
 
 // Linking every comment of a page with a new instance rebuilds its matchers each time
@@ -3567,7 +3567,7 @@ export function parseChannelHomeTab(homeTab, channelId, channelName) {
    */
   let section
   const shelves = []
-  for (section of homeTab.current_tab.content.contents) {
+  for (section of limitMediaList(homeTab.current_tab.content.contents, MAX_CHANNEL_HOME_SECTIONS)) {
     if (section.type === 'ItemSection') {
       /**
        * @type {import('youtubei.js').YTNodes.ItemSection}
@@ -3583,7 +3583,7 @@ export function parseChannelHomeTab(homeTab, channelId, channelName) {
         if (!shouldHideMembersOnlyContent(isMembersOnly, store.getters)) {
           shelves.push({
             title: shelf.title.text,
-            content: shelf.content.items
+            content: limitMediaList(shelf.content?.items, MAX_PAGE_ENTRIES)
               .map((item) => parseListItem(item, channelId, channelName))
               .filter(_ => _)
               .map(item => isMembersOnly && item.type === 'video'
@@ -3598,14 +3598,14 @@ export function parseChannelHomeTab(homeTab, channelId, channelName) {
         const shelf = itemSection.contents.at(0)
         shelves.push({
           title: shelf.title.text,
-          content: shelf.items.map((item) => parseListItem(item, channelId, channelName)).filter(_ => _)
+          content: limitMediaList(shelf.items, MAX_PAGE_ENTRIES).map((item) => parseListItem(item, channelId, channelName)).filter(_ => _)
         })
       } else if (itemSection.contents.at(0).type === 'HorizontalCardList') {
         /** @type {import('youtubei.js').YTNodes.HorizontalCardList} */
         const shelf = itemSection.contents.at(0)
         shelves.push({
           title: shelf.header.title.text,
-          content: shelf.cards.map((item) => parseListItem(item, channelId, channelName)).filter(_ => _),
+          content: limitMediaList(shelf.cards, MAX_PAGE_ENTRIES).map((item) => parseListItem(item, channelId, channelName)).filter(_ => _),
           subtitle: shelf.header.subtitle.text
         })
       }
@@ -3615,7 +3615,7 @@ export function parseChannelHomeTab(homeTab, channelId, channelName) {
         const shelf = section.content
         shelves.push({
           title: shelf.title?.text,
-          content: shelf.contents.map(e => parseListItem(e.content, channelId, channelName)).filter(_ => _),
+          content: limitMediaList(shelf.contents, MAX_PAGE_ENTRIES).map(e => parseListItem(e.content, channelId, channelName)).filter(_ => _),
           subtitle: shelf.subtitle?.text,
           playlistId: shelf.endpoint?.metadata.url.includes('/playlist') ? shelf.endpoint?.metadata.url.replace('/playlist?list=', '') : null
         })
@@ -3809,7 +3809,7 @@ export function parseLocalEndscreen(endscreen) {
     return []
   }
 
-  return endscreen.elements.map((element) => {
+  return limitMediaList(endscreen.elements, MAX_ENDSCREEN_ELEMENTS).map((element) => {
     const payload = element.endpoint.payload
     let route
 
@@ -3832,7 +3832,8 @@ export function parseLocalEndscreen(endscreen) {
 
     const startTime = element.start_ms / 1000
     const endTime = element.end_ms / 1000
-    const thumbnail = element.image?.find((image) => image.width <= 480)?.url ?? element.image?.at(-1)?.url
+    const images = limitMediaList(element.image, MAX_THUMBNAILS)
+    const thumbnail = images.find((image) => image.width <= 480)?.url ?? images.at(-1)?.url
     const hasValidGeometry = [element.left, element.top, element.width, element.aspect_ratio]
       .every((value) => Number.isFinite(value))
 
@@ -3841,8 +3842,8 @@ export function parseLocalEndscreen(endscreen) {
       return null
     }
 
-    const durationOverlay = element.thumbnail_overlays
-      ?.find((overlay) => overlay.is(YTNodes.ThumbnailOverlayTimeStatus))
+    const durationOverlay = limitMediaList(element.thumbnail_overlays, MAX_THUMBNAIL_OVERLAYS)
+      .find((overlay) => overlay.is(YTNodes.ThumbnailOverlayTimeStatus))
 
     return boundLocalEntryText({
       id: element.id,

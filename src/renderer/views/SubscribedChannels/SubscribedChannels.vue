@@ -286,6 +286,7 @@
               <component
                 :is="enableChannelLinks && entry.route ? 'a' : 'span'"
                 tabindex="-1"
+                aria-hidden="true"
                 class="thumbnailContainer"
                 :href="enableChannelLinks && entry.route ? routeToHashHref(entry.route) : null"
                 :data-tab-title="entry.name"

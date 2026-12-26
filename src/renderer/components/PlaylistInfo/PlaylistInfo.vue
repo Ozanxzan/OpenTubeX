@@ -17,6 +17,7 @@
         })"
         :data-tab-title="startVideoTitle"
         tabindex="-1"
+        aria-hidden="true"
         @click="pickShuffledStartVideo"
       >
         <FtRetryImage

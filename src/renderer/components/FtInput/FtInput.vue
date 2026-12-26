@@ -126,6 +126,7 @@
           :key="direction"
           type="button"
           tabindex="-1"
+          aria-hidden="true"
           class="numberStep"
           :disabled="disabled || readonly || (direction < 0 && !canStepDown)"
           @pointerdown="startStepping(direction, $event)"

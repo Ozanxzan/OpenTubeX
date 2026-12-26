@@ -812,6 +812,90 @@ test('cuts an absurd endscreen annotation title', async () => {
   assert.equal(annotation.title.length, 500)
 })
 
+test('examines at most 32 endscreen elements and their thumbnails and overlays', async () => {
+  const { parseLocalEndscreen } = await loadModule('src/renderer/helpers/api/local.js', { YTNodes })
+  const element = (id, overrides = {}) => ({
+    id,
+    style: 'VIDEO',
+    title: { text: id },
+    endpoint: { name: 'watchEndpoint', payload: { videoId: 'testVideo01' } },
+    image: [{ url: 'https://example.com/thumbnail.jpg', width: 320 }],
+    left: 0,
+    top: 0,
+    width: 10,
+    aspect_ratio: 16 / 9,
+    start_ms: 0,
+    end_ms: 1000,
+    ...overrides
+  })
+  // Every kept annotation is checked on each timeupdate, rendered while
+  // active, preloaded, and looked up for a preferred title, so a hostile
+  // endscreen must not retain or sweep an unbounded list of them.
+  const annotations = parseLocalEndscreen({
+    elements: Array.from({ length: 100 }, (_, index) => element(`annotation-${index}`))
+  })
+  assert.equal(annotations.length, 32)
+  assert.equal(annotations.at(-1).id, 'annotation-31')
+
+  const [annotation] = parseLocalEndscreen({
+    elements: [element('annotation', {
+      image: [
+        ...Array.from({ length: 32 }, (_, index) => ({ url: `https://example.com/wide-${index}.jpg`, width: 1280 })),
+        { url: 'https://example.com/narrow.jpg', width: 320 }
+      ],
+      thumbnail_overlays: [
+        ...Array.from({ length: 32 }, () => ({ is: () => false })),
+        { is: () => true, text: '1:00' }
+      ]
+    })]
+  })
+  assert.equal(annotation.thumbnail, 'https://example.com/wide-31.jpg')
+  assert.equal(annotation.badge, '')
+})
+
+test('examines at most 32 channel home sections and a page of entries per shelf', async () => {
+  const { parseChannelHomeTab } = await loadModule('src/renderer/helpers/api/local.js', { YTNodes })
+  const tile = () => ({
+    type: 'HashtagTile',
+    hashtag: { text: '#tag' },
+    hashtag_video_count: { isEmpty: () => true },
+    hashtag_channel_count: { isEmpty: () => true }
+  })
+  const many = () => Array.from({ length: 150 }, tile)
+  const itemSection = (shelf) => ({ type: 'ItemSection', contents: [shelf] })
+  // Every kept shelf is parsed and rendered whole on the channel page,
+  // so a hostile home tab must not retain or sweep an unbounded list
+  // of sections, or of entries in any of the shelf shapes it carries.
+  const shelves = parseChannelHomeTab({
+    current_tab: {
+      content: {
+        contents: [
+          itemSection({ type: 'Shelf', title: { text: 'Shelf' }, content: { items: many() } }),
+          itemSection({ type: 'ReelShelf', title: { text: 'Reels' }, items: many() }),
+          itemSection({
+            type: 'HorizontalCardList',
+            header: { title: { text: 'Cards' }, subtitle: { text: '' } },
+            cards: many()
+          }),
+          {
+            type: 'RichSection',
+            content: {
+              type: 'RichShelf',
+              title: { text: 'Rich' },
+              contents: many().map((content) => ({ content }))
+            }
+          },
+          ...Array.from({ length: 36 }, () => itemSection({
+            type: 'ReelShelf', title: { text: 'More' }, items: [tile()]
+          }))
+        ]
+      }
+    }
+  })
+  assert.equal(shelves.length, 32)
+  assert.deepEqual(shelves.slice(0, 4).map((shelf) => shelf.content.length), [100, 100, 100, 100])
+})
+
 test('does not sweep an absurd list of empty localized description runs whole', async () => {
   const watch = await loadMetadata({
     playability_status: { status: 'OK' },

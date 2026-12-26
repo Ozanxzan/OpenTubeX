@@ -9,6 +9,13 @@
 export const MAX_MEDIA_FORMATS = 256
 export const MAX_CAPTION_TRACKS = 512
 export const MAX_THUMBNAILS = 32
+// A thumbnail carries a handful of overlays, such as its duration and a
+// live badge, so no more are examined looking for one.
+export const MAX_THUMBNAIL_OVERLAYS = 32
+// An endscreen carries a handful of cards. Every kept one is checked on
+// each timeupdate for showing and image preload, rendered while active,
+// and looked up for a preferred title, so no more are examined.
+export const MAX_ENDSCREEN_ELEMENTS = 32
 export const MAX_RECOMMENDED_VIDEOS = 100
 
 // A signed or relayed media, manifest, or subtitle address is far shorter;
@@ -47,6 +54,10 @@ export const MAX_SUMMARY_PARAGRAPHS = 32
 export const MAX_HERO_CARD_ITEMS = 32
 export const MAX_METADATA_PARTS = 32
 export const MAX_CHANNEL_TABS = 32
+// A channel's home tab carries a handful of shelves, like its tabs, so
+// no more sections than that are examined; each shelf's entries are
+// bounded as a page of entries, below.
+export const MAX_CHANNEL_HOME_SECTIONS = 32
 export const MAX_CHANNEL_TAGS = 100
 export const MAX_ALLOWED_REGIONS = 256
 export const MAX_LATEST_VIDEOS = 100

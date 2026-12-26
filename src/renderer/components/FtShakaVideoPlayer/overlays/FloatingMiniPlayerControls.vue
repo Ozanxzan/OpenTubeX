@@ -13,6 +13,7 @@
       type="button"
       class="scrollMiniPointerLayer"
       :aria-label="scrollMiniPlayerStashed ? $t('Video.Player.Scroll Mini Player.Back to Top') : undefined"
+      :aria-hidden="scrollMiniPlayerStashed ? undefined : 'true'"
       :tabindex="scrollMiniPlayerStashed ? 0 : -1"
       @pointerdown.stop.prevent="revealScrollMiniPlayerControls"
       @click.stop.prevent="revealScrollMiniPlayerControls"
