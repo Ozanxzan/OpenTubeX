@@ -5,8 +5,8 @@
     aria-haspopup="dialog"
     :aria-expanded="expanded"
     @click="emit('open')"
-    @keydown.space.stop
-    @keyup.space.stop
+    @keydown.space="stopPlainActivationKey"
+    @keyup.space="stopPlainActivationKey"
   >
     <FtIcon
       :icon="['fas', 'list']"
@@ -23,6 +23,8 @@
 <script setup>
 import { useI18n } from 'vue-i18n'
 import { FtIcon } from '@opentubex/icons'
+
+import { stopPlainActivationKey } from '../../helpers/gamepadInput'
 
 defineProps({
   expanded: { type: Boolean, default: false }

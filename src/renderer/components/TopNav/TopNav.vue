@@ -4,7 +4,7 @@
     class="topNav"
     :class="{ compactLogo, phoneLayout, phoneSearchOpen: phoneLayout && showSearchContainer, phoneSearchPinned, tvLayout, phoneHistoryForward: phoneHistoryButtons !== 'none', phoneHistoryBack: phoneHistoryButtons === 'both' }"
     :style="{ '--header-side-space': `${headerSideSpace}px` }"
-    @keydown.esc="closePhoneSearch"
+    @keydown.esc.exact="closePhoneSearch"
   >
     <div class="topNavInner">
       <div

@@ -2,7 +2,7 @@
   <div
     class="commentFilterMenuAnchor"
     @focusout="handleFocusout"
-    @keydown.esc.stop.prevent="closeAndFocusTrigger"
+    @keydown.esc.exact.stop.prevent="closeAndFocusTrigger"
   >
     <button
       ref="trigger"

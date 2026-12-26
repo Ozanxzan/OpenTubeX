@@ -31,6 +31,17 @@ test('extracts YouTube summary paragraphs using the real parser', () => {
     ['First paragraph.', 'Second paragraph.'])
 })
 
+test('examines at most 32 summary paragraphs', () => {
+  const paragraphs = Array.from({ length: 40 }, (_, index) => `Paragraph ${index}`)
+  const kept = parseLocalVideoSummary(watchNext([summary(paragraphs)]))
+  assert.equal(kept.length, 32)
+  assert.equal(kept.at(-1), 'Paragraph 31')
+
+  // Paragraphs past the bound are not examined, so empty ones spend it
+  assert.deepEqual(parseLocalVideoSummary(watchNext([summary([...Array.from({ length: 32 }, () => ''), 'Summary'])])), [])
+  assert.deepEqual(parseLocalVideoSummary(watchNext([summary([...Array.from({ length: 31 }, () => ''), 'Summary'])])), ['Summary'])
+})
+
 test('does not use summaries from recommended videos', () => {
   assert.deepEqual(parseLocalVideoSummary(watchNext([], [summary(['Other video'])])), [])
 })

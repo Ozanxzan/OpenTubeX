@@ -560,6 +560,7 @@ import { formatTime } from '../../helpers/dateFormat'
 import { mightContainAutolink } from '../../helpers/descriptionLinks'
 import { getRandomColorClass } from '../../helpers/colors'
 import { getLocalVideoInfo, parseLocalTextRuns } from '../../helpers/api/local'
+import { boundLocalHtml } from '../../helpers/api/local-feed-parsers'
 import { isRecoverableNetworkError } from '../../helpers/networkRecovery'
 import { scrollOverlayToEnd } from '../../helpers/overlayScrollbars'
 import { useScrollClamp } from '../../composables/useScrollClamp'
@@ -1353,7 +1354,10 @@ function parseLiveChatMessage(message) {
     run.endpoint != null ||
     (!run.emoji && typeof run.text === 'string' && mightContainAutolink(run.text))
   )
-  return mightHaveLink ? autolinker.link(html) : html
+  // Autolinker wraps every address in a link of its own, so its HTML can
+  // expand past the bound the runs were parsed under, as in posts and
+  // comments; cut it the same way instead of rendering it whole
+  return mightHaveLink ? boundLocalHtml(autolinker.link(html)) : html
 }
 
 /**

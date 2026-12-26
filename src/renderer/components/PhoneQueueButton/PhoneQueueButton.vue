@@ -3,8 +3,8 @@
     type="button"
     class="phonePanelButton phonePanelCard phoneQueueButton"
     @click="emit('open')"
-    @keydown.space.stop
-    @keyup.space.stop
+    @keydown.space="stopPlainActivationKey"
+    @keyup.space="stopPlainActivationKey"
   >
     <FtIcon
       :icon="['fas', 'queue']"
@@ -27,6 +27,8 @@
 <script setup>
 import { useI18n } from 'vue-i18n'
 import { FtIcon } from '@opentubex/icons'
+
+import { stopPlainActivationKey } from '../../helpers/gamepadInput'
 
 defineProps({
   nextTitle: { type: String, default: '' }

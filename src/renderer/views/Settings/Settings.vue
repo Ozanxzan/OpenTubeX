@@ -8,7 +8,7 @@
     :aria-label="windowTitle"
     :data-android-back-nested="!isInDesktopView && showBackButton ? '' : null"
     tabindex="-1"
-    @keydown.esc.capture="handleSettingsEscape"
+    @keydown.esc.exact.capture="handleSettingsEscape"
     @auxclick="handleSettingsAuxClick"
   >
     <header

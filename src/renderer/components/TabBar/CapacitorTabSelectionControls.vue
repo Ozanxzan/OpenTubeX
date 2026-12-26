@@ -3,7 +3,7 @@
     v-if="floating"
     ref="controlsRoot"
     class="phoneTabActionBar capacitorTabSelectionFloating"
-    @keydown.esc="onEscape"
+    @keydown.esc.exact="onEscape"
   >
     <div
       v-if="showActions"
@@ -83,7 +83,7 @@
     ref="controlsRoot"
     class="capacitorTabSelectionControls"
     tabindex="-1"
-    @keydown.esc="onEscape"
+    @keydown.esc.exact="onEscape"
   >
     <button
       ref="moreButton"

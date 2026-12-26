@@ -22,7 +22,7 @@
         role="menu"
         tabindex="-1"
         :aria-label="addLabel"
-        @keydown.esc.stop="closeItemPicker(true)"
+        @keydown.esc.exact.stop="closeItemPicker(true)"
         @keydown.down.prevent="focusAdjacentPickerItem($event, 1)"
         @keydown.up.prevent="focusAdjacentPickerItem($event, -1)"
       >

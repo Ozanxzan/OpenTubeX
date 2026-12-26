@@ -13,7 +13,7 @@
       @dismiss="closeMobileLinkActions"
       @closed="releaseMobileContextSheet"
       @keydown="handleMobileContextKeydown"
-      @keydown.space.stop
+      @keydown.space="stopPlainActivationKey"
     >
       <div class="mobileLinkActionsHeader">
         <button
@@ -211,6 +211,7 @@ import FtRetryImage from '../FtRetryImage.vue'
 import store from '../../store/index'
 import { lockBodyScroll, unlockBodyScroll } from '../FtPrompt/scrollLock'
 import { isInFullscreenDock } from '../../helpers/fullscreenLayer'
+import { stopPlainActivationKey } from '../../helpers/gamepadInput'
 import { getLinkTabTitle } from '../../helpers/linkTabDetails'
 import { collapseSeparators } from '../../helpers/menuSeparators'
 import { lightHaptic } from '../../helpers/mobileHaptics'

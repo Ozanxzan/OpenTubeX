@@ -210,7 +210,7 @@
         data-settings-escape-scope
         @mouseenter="searchState.isPointerInList = true"
         @mouseleave="searchState.isPointerInList = false"
-        @keydown.esc.stop="dismissOptions"
+        @keydown.esc.exact.stop="dismissOptions"
       >
         <!-- eslint-disable vuejs-accessibility/click-events-have-key-events -->
         <!-- Enter in the field already opens what the preview shows. A TV

@@ -22,7 +22,7 @@
       </h3>
       <div
         class="liveChatDockActions"
-        @keydown.esc="closeSettingsMenu"
+        @keydown.esc.exact="closeSettingsMenu"
       >
         <button
           type="button"
@@ -101,7 +101,7 @@
           </h4>
           <div
             class="liveChatActions"
-            @keydown.esc="closeSettingsMenu"
+            @keydown.esc.exact="closeSettingsMenu"
           >
             <button
               type="button"
@@ -303,7 +303,7 @@
         class="twitchChatThread"
         :class="{ chatViewConcealed: userCard !== null }"
         :aria-labelledby="threadTitleId"
-        @keydown.esc="closeThread"
+        @keydown.esc.exact="closeThread"
       >
         <!-- It goes back to the messages; a close button here would sit right below the chat's own. -->
         <header class="twitchChatThreadHeader">
@@ -449,7 +449,7 @@
         :label="t('Emote Picker.Emotes')"
         :sections="emotePickerSections"
         @select="insertEmote"
-        @keydown.esc="closeEmotePicker"
+        @keydown.esc.exact="closeEmotePicker"
       />
       <div
         v-if="account && replyTarget"

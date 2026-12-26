@@ -431,3 +431,29 @@ test('examines at most 32 structured description sections across types', () => {
     ['Brighter Now (107315)']
   )
 })
+
+test('examines at most 32 hero card body items and 32 metadata parts', () => {
+  const heroWith = (mutate) => {
+    const hero = albumHeroCardSection()
+    mutate(hero.contents[0].body_content.body_content)
+    return parseLocalVideoMusicTracks(videoInfo({ items: [hero] }))
+  }
+
+  // Body items past the bound are not examined for the metadata
+  assert.deepEqual(heroWith(body => {
+    body.items = [...Array.from({ length: 32 }, () => ({})), ...body.items]
+  }), [])
+  assert.equal(heroWith(body => {
+    body.items = [...Array.from({ length: 31 }, () => ({})), ...body.items]
+  })[0].title, 'Album Title')
+
+  // Metadata parts past the bound are not joined into the title, so
+  // empty parts spend it, and a part is cut before the join
+  const withParts = parts => heroWith(body => {
+    body.items[0].metadata_rows[0].metadata_parts = parts
+  })
+  const part = text => ({ text: { text } })
+  assert.deepEqual(withParts([...Array.from({ length: 32 }, () => part('')), part('Album Title')]), [])
+  assert.equal(withParts([...Array.from({ length: 31 }, () => part('')), part('Album Title')])[0].title, 'Album Title')
+  assert.equal(withParts([part('x'.repeat(100_000)), part('Album Title')])[0].title.length, 500)
+})

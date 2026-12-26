@@ -22,3 +22,21 @@ export function stopKeyExceptRemoteNavigation(event) {
     event.stopPropagation()
   }
 }
+
+/**
+ * For controls that keep plain Enter/Space from the page's shortcuts, such
+ * as the player's Space, while the native button still activates. A
+ * Ctrl/Alt/Meta press is a shortcut, so it keeps propagating; preventing
+ * its default stops the native click that modified Space would otherwise
+ * fire on the button (or summary or toggle input) under the target.
+ * @param {KeyboardEvent} event
+ */
+export function stopPlainActivationKey(event) {
+  if (!event.ctrlKey && !event.altKey && !event.metaKey) {
+    event.stopPropagation()
+  } else if (event.target?.closest?.(
+    'button, summary, select, input[type="button"], input[type="checkbox"], input[type="radio"], input[type="reset"], input[type="submit"]'
+  )) {
+    event.preventDefault()
+  }
+}

@@ -2,7 +2,7 @@
   <section
     class="twitchUserCard"
     :aria-labelledby="titleId"
-    @keydown.esc="close"
+    @keydown.esc.exact="close"
   >
     <!-- The header stays above what scrolls, like the thread's. -->
     <header class="twitchUserCardHeader">

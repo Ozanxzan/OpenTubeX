@@ -4,7 +4,7 @@
     class="paidPromotionBadge"
     @click.stop="openPaidPromotionHelp"
     @dblclick.stop
-    @keydown.enter.space.stop
+    @keydown.enter.space="stopPlainActivationKey"
   >
     <ft-icon
       :icon="['fas', 'money-check-dollar']"
@@ -22,6 +22,8 @@
 
 <script setup>
 import { inject } from 'vue'
+
+import { stopPlainActivationKey } from '../../helpers/gamepadInput'
 
 const handleExternalLink = inject('handleExternalLink')
 

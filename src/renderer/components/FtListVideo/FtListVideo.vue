@@ -153,7 +153,7 @@
             aria-haspopup="dialog"
             :title="sponsorBlockFullVideoTitle"
             @click="sponsorBlockPromptOpen = true"
-            @keydown.space.enter.stop
+            @keydown.space.enter="stopPlainActivationKey"
             @mousedown.middle.prevent
             @pointerleave="stopThumbnailPreviewOnLeave"
           >
@@ -312,7 +312,7 @@
             class="optionsButton deArrowToggleButton"
             :class="{ alwaysVisible: deArrowTogglePinned || showDeArrowBadge, showingOriginal: deArrowTogglePinned }"
             @click="toggleDeArrow"
-            @keydown.space.stop
+            @keydown.space="stopPlainActivationKey"
           >
             <FtDeArrowLogo class="deArrowToggleIcon" />
           </button>
@@ -607,6 +607,7 @@ import FtAddToPlaylistDropdown from '../FtAddToPlaylistDropdown/FtAddToPlaylistD
 import { getSyncServerDeviceIcon } from '../../helpers/sync-server-sessions'
 import '../FtInlineMetadata/FtInlineMetadata.css'
 import { getAnimationSpeedMultiplier } from '../../helpers/animationSpeed'
+import { stopPlainActivationKey } from '../../helpers/gamepadInput'
 import { isReducedMotionEnabled } from '../../helpers/reducedMotion'
 import { useThumbnailSwipe } from '../../composables/useThumbnailSwipe'
 import { useContextMenuHold } from '../../composables/useContextMenuHold'

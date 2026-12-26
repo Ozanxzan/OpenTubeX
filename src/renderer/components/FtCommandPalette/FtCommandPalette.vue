@@ -5,7 +5,7 @@
         class="commandPaletteBackdrop"
         @pointerdown.self.stop
         @click.self.stop="close"
-        @keydown.esc="close"
+        @keydown.esc.exact="close"
       >
         <section
           class="commandPalette"

@@ -103,7 +103,7 @@
             }"
             :style="profileSheet ? null : profileDropdownStyle"
             @focusout="handleProfileDropdownFocusOut"
-            @keydown.esc.stop.prevent="closeProfileDropdown"
+            @keydown.esc.exact.stop.prevent="closeProfileDropdown"
           >
             <div
               v-if="isSubscribed"

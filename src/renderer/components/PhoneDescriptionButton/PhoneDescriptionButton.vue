@@ -8,8 +8,8 @@
     :aria-label="t('Description.Title')"
     :aria-describedby="describedBy"
     @click="emit('open')"
-    @keydown.space.stop
-    @keyup.space.stop
+    @keydown.space="stopPlainActivationKey"
+    @keyup.space="stopPlainActivationKey"
   >
     <span class="phoneDescriptionContent">
       <span class="phoneDescriptionHeading">
@@ -66,6 +66,7 @@
 import { computed, useId, useSlots } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { FtIcon } from '@opentubex/icons'
+import { stopPlainActivationKey } from '../../helpers/gamepadInput'
 import { formatNumber } from '../../helpers/utils'
 
 const props = defineProps({

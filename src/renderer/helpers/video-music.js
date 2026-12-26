@@ -1,6 +1,6 @@
 import { YTNodes } from 'youtubei.js'
 
-import { boundedMediaUrl, limitMediaList, MAX_DESCRIPTION_SECTIONS, MAX_ENGAGEMENT_PANELS, MAX_MUSIC_TRACKS } from '../../mediaLimits.js'
+import { boundedMediaUrl, limitMediaList, MAX_DESCRIPTION_SECTIONS, MAX_ENGAGEMENT_PANELS, MAX_HERO_CARD_ITEMS, MAX_METADATA_PARTS, MAX_MUSIC_TRACKS } from '../../mediaLimits.js'
 import { boundedText, MAX_DISPLAY_NAME_LENGTH, MAX_TITLE_LENGTH } from '../../platforms/normalize.js'
 import { isVideoId } from '../../sharedUtils.js'
 
@@ -106,14 +106,16 @@ export function parseLocalVideoMusicTracks(videoInfo) {
         continue
       }
 
-      const items = card.body_content?.body_content?.items
-      const rows = (Array.isArray(items) ? items : [])
+      // Only the first body items and metadata parts are examined, and
+      // each part is cut before joining, so an absurd card is not swept
+      // or joined whole only for the title bound to cut it afterwards
+      const rows = limitMediaList(card.body_content?.body_content?.items, MAX_HERO_CARD_ITEMS)
         .find(item => typeof item?.is === 'function' && item.is(YTNodes.ContentMetadataView))
         ?.metadata_rows
       const [title, artist] = (Array.isArray(rows) ? rows.slice(0, 2) : [])
-        .map(row => (Array.isArray(row?.metadata_parts) ? row.metadata_parts : [])
-          .map(part => part?.text?.text)
-          .filter(part => typeof part === 'string' && part)
+        .map(row => limitMediaList(row?.metadata_parts, MAX_METADATA_PARTS)
+          .map(part => boundedText(part?.text?.text, MAX_TITLE_LENGTH))
+          .filter(part => part)
           .join(' · '))
       const boundedTitle = boundedText(title, MAX_TITLE_LENGTH)
       if (!boundedTitle) {

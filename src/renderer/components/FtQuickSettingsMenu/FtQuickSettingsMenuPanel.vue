@@ -43,7 +43,7 @@
         :aria-label="menuTitle"
         tabindex="-1"
         @focusout="handleMenuFocusOut"
-        @keydown.esc.prevent.stop="profilePanelOpen ? closeProfilePanel() : closeMenu()"
+        @keydown.esc.exact.prevent.stop="profilePanelOpen ? closeProfilePanel() : closeMenu()"
       >
         <template v-if="profilePanelOpen">
           <header

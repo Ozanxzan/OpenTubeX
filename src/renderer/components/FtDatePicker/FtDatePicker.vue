@@ -97,7 +97,7 @@
           :aria-label="phoneLayout ? null : label"
           :style="phoneLayout ? null : popupStyle"
           tabindex="-1"
-          @keydown.esc.stop.prevent="closePicker(true)"
+          @keydown.esc.exact.stop.prevent="closePicker(true)"
           @keydown="handlePopupKeydown"
           @focusout="handleFocusOut"
         >

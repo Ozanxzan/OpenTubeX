@@ -19,7 +19,7 @@
         @dblclick.stop
         @click.stop="handleClick"
         @keydown.enter.exact.stop="($event.target === $event.currentTarget) && hide()"
-        @keydown.space.stop
+        @keydown.space="stopPlainActivationKey"
         @keydown.left.right.capture="handleArrowKeys"
       >
         <FtCard
@@ -112,6 +112,7 @@ import { useFullscreenTeleportTarget } from '../../composables/useFullscreenTele
 import { useScrollClamp } from '../../composables/useScrollClamp'
 import { useSettingsOverlay } from '../../composables/useSettingsOverlay'
 import { trapTabKey } from '../../helpers/focusTrap'
+import { stopPlainActivationKey } from '../../helpers/gamepadInput'
 import { holdRootClass } from '../../helpers/rootClasses'
 import store from '../../store/index'
 

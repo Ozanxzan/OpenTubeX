@@ -21,7 +21,7 @@
       :aria-label="enabled ? title : null"
       v-on="enabled && headerSelector ? { pointerdownCapture: startContentHeaderDrag, clickCapture: filterContentHeaderClick } : {}"
       @cancel.prevent="dismiss"
-      @keydown.esc.prevent.stop="dismiss"
+      @keydown.esc.exact.prevent.stop="dismiss"
       @pointerdown.stop
       @click="handleClick"
       @dblclick.stop

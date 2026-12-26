@@ -27,7 +27,7 @@
         <div
           class="fullscreenCommentActions"
           @focusout="handleFullscreenActionsFocusout"
-          @keydown.esc.stop.prevent="closeCommentMenus"
+          @keydown.esc.exact.stop.prevent="closeCommentMenus"
         >
           <CommentFilterMenu
             v-if="canUseCommentTools"
@@ -176,7 +176,7 @@
       v-if="canUseCommentTools && commentSearchOpen"
       ref="commentSearch"
       class="commentTools"
-      @keydown.esc.stop.prevent="closeCommentSearch"
+      @keydown.esc.exact.stop.prevent="closeCommentSearch"
     >
       <div class="commentSearchRow">
         <FtInput
@@ -234,8 +234,8 @@
         :icon="['fas', 'comment']"
         :label="$t('Comments.Click to View Comments')"
         @click="getCommentData"
-        @keydown.space.enter.stop
-        @keyup.space.stop
+        @keydown.space.enter="stopPlainActivationKey"
+        @keyup.space="stopPlainActivationKey"
       />
       <CommentComposer
         v-if="canUseYouTubeComments && showComments && !isLoading"
@@ -331,8 +331,8 @@
         :icon="['fas', 'arrow-down']"
         :label="$t('Comments.Load More Comments')"
         @click="getMoreComments"
-        @keydown.space.enter.stop
-        @keyup.space.stop
+        @keydown.space.enter="stopPlainActivationKey"
+        @keyup.space="stopPlainActivationKey"
       />
       <FtLoader
         v-if="isLoading"
@@ -361,6 +361,7 @@
 import { FtIcon } from '@opentubex/icons'
 import { inject, computed, nextTick, onBeforeUnmount, provide, reactive, ref, shallowRef, toRaw, useTemplateRef, watch } from 'vue'
 import { isRendered } from '../../helpers/rendered'
+import { stopPlainActivationKey } from '../../helpers/gamepadInput'
 import { useI18n } from 'vue-i18n'
 import { vVisibility } from '../../directives/vVisibility.js'
 

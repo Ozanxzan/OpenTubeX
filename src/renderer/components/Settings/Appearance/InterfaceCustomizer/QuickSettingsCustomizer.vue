@@ -19,7 +19,7 @@
         data-settings-escape-scope
         role="dialog"
         :aria-label="t('Settings.Quick Settings.Add Setting')"
-        @keydown.esc.stop="closeSettingPicker(true)"
+        @keydown.esc.exact.stop="closeSettingPicker(true)"
       >
         <FtInput
           ref="settingPickerRef"

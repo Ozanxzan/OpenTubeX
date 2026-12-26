@@ -30,7 +30,7 @@
       @click="toggleMenu"
       @contextmenu.stop.prevent="openAlternateMenu"
       @mousedown="handleTriggerMouseDown"
-      @keydown.esc.stop="closeMenu"
+      @keydown.esc.exact.stop="closeMenu"
     >
       <FtProfileIcon
         class="profileInitial"

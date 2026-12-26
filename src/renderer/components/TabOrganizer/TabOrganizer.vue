@@ -5,7 +5,7 @@
         class="tabOrganizerBackdrop"
         @pointerdown.self.stop
         @click.self.stop="close"
-        @keydown.esc="handleBackdropEscape"
+        @keydown.esc.exact="handleBackdropEscape"
       >
         <section
           ref="dialogRef"
@@ -205,7 +205,7 @@
                     v-if="section.id"
                     class="groupIconEditor"
                     @focusout="handleIconPickerFocusOut($event, section.id)"
-                    @keydown.esc="closeIconPicker"
+                    @keydown.esc.exact="closeIconPicker"
                   >
                     <button
                       type="button"

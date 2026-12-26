@@ -54,7 +54,7 @@
       v-if="expanded"
       :id="searchId"
       class="librarySearch"
-      @keydown.esc="handleEscape"
+      @keydown.esc.exact="handleEscape"
     >
       <div class="librarySearchField">
         <FtInput

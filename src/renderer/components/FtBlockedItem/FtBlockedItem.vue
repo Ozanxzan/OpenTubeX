@@ -17,7 +17,7 @@
       type="button"
       class="blockedItemReveal"
       @click.stop.prevent="reveal"
-      @keydown.enter.space.stop
+      @keydown.enter.space="stopPlainActivationKey"
     >
       <span class="blockedItemLabel">
         <FtIcon
@@ -37,6 +37,7 @@ import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { revealedBlockedItems } from '../../helpers/blockedItems'
+import { stopPlainActivationKey } from '../../helpers/gamepadInput'
 
 const props = defineProps({
   /** Whether a block list matches the item */

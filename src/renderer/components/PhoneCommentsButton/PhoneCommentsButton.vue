@@ -10,8 +10,8 @@
       :aria-label="$t('Comments.Comments')"
       :aria-describedby="currentComment ? previewId : null"
       @click="emit('open')"
-      @keydown.space.stop
-      @keyup.space.stop
+      @keydown.space="stopPlainActivationKey"
+      @keyup.space="stopPlainActivationKey"
     >
       <span
         v-if="currentComment"
@@ -109,6 +109,7 @@ import { computed, onBeforeUnmount, ref, useId, watch } from 'vue'
 import store from '../../store'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
 import { isAppHidden } from '../../helpers/appVisibility'
+import { stopPlainActivationKey } from '../../helpers/gamepadInput'
 import { useTabContext } from '../../tabs/TabContext'
 import FtRetryImage from '../FtRetryImage.vue'
 

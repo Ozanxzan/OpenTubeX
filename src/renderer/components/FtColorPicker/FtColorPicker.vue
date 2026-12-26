@@ -40,7 +40,7 @@
         :style="popoverStyle"
         role="dialog"
         :aria-label="label"
-        @keydown.esc.stop="closePicker()"
+        @keydown.esc.exact.stop="closePicker()"
       >
         <div class="pickerHeader">
           <strong class="pickerTitle">{{ label }}</strong>

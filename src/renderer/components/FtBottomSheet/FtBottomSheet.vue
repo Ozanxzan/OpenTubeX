@@ -16,7 +16,7 @@
       @dblclick.stop
       @click.stop
       @contextmenu="keepFocus"
-      @keydown.esc.prevent.stop="escape"
+      @keydown.esc.exact.prevent.stop="escape"
       @keydown.tab="trapTabKey($event, sheet)"
     >
       <!-- Escape on the sheet closes it from the keyboard. -->

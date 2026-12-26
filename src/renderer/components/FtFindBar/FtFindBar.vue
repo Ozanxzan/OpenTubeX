@@ -19,7 +19,7 @@
       :aria-label="t('Find in page')"
       @input="findInPage"
       @keydown.enter.prevent="findInPage($event.shiftKey)"
-      @keydown.esc.prevent="closeFindbar"
+      @keydown.esc.exact.prevent="closeFindbar"
     >
     <span
       class="findbarStatus"

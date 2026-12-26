@@ -2,7 +2,7 @@
   <section
     class="twitchRewards"
     :aria-label="pointsName"
-    @keydown.esc="handleEscape"
+    @keydown.esc.exact="handleEscape"
   >
     <header class="twitchRewardsHeader">
       <button

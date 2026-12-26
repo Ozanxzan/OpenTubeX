@@ -39,6 +39,13 @@ export const MAX_ENGAGEMENT_PANELS = 32
 // title, description, summary, and comments among them), so no more
 // than a page of entries is examined or copied looking for one.
 export const MAX_WATCH_RESULTS = 100
+// A video summary is a handful of paragraphs, and a music hero card's
+// body a handful of items whose metadata rows carry a handful of parts,
+// like the description sections above, so no more of any of them is
+// examined, joined, or rendered.
+export const MAX_SUMMARY_PARAGRAPHS = 32
+export const MAX_HERO_CARD_ITEMS = 32
+export const MAX_METADATA_PARTS = 32
 export const MAX_CHANNEL_TABS = 32
 export const MAX_CHANNEL_TAGS = 100
 export const MAX_ALLOWED_REGIONS = 256

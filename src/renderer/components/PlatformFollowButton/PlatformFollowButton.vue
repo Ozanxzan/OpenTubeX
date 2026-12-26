@@ -85,7 +85,7 @@
             }"
             :style="optionsSheet ? null : dropdownStyle"
             @focusout="handleFocusOut"
-            @keydown.esc.stop.prevent="closeOptions"
+            @keydown.esc.exact.stop.prevent="closeOptions"
           >
             <div
               v-overlay-scrollbars

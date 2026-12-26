@@ -18,8 +18,8 @@
       :aria-expanded="!!comment.showReplies"
       :disabled="isReplyLoading"
       @click="toggleCommentReplies(index)"
-      @keydown.space.stop
-      @keyup.space.stop
+      @keydown.space="stopPlainActivationKey"
+      @keyup.space="stopPlainActivationKey"
     />
     <p
       v-if="highlighted"
@@ -380,6 +380,7 @@ import { commentThreadKey, commentThreadNearKey, observeNearViewport, vFilteredC
 import { useCommentWatching } from './commentWatching'
 import { youTubeCommentsKey } from './youTubeComments'
 import { getCommentReplyAccessibleLabel, getCommentReplyCount } from '../../helpers/comment-replies'
+import { stopPlainActivationKey } from '../../helpers/gamepadInput'
 import { formatViewCount } from '../../helpers/utils'
 
 // A top-level comment with its replies. Each thread renders on its own, so

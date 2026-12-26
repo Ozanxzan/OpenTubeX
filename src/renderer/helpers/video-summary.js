@@ -1,5 +1,5 @@
 import { YTNodes } from 'youtubei.js'
-import { limitMediaList, MAX_DESCRIPTION_SECTIONS, MAX_ENGAGEMENT_PANELS, MAX_WATCH_RESULTS } from '../../mediaLimits.js'
+import { limitMediaList, MAX_DESCRIPTION_SECTIONS, MAX_ENGAGEMENT_PANELS, MAX_SUMMARY_PARAGRAPHS, MAX_WATCH_RESULTS } from '../../mediaLimits.js'
 import { boundEntryTextValue, MAX_ENTRY_DESCRIPTION_LENGTH } from './api/invidious-feed-parsers.js'
 
 /**
@@ -20,7 +20,9 @@ export function parseLocalVideoSummary(next) {
     item.type === 'ExpandableMetadata' && item.expanded_content?.type === 'VideoSummaryContentView'
   )?.expanded_content
 
-  const paragraphs = Array.isArray(summary?.paragraphs) ? summary.paragraphs : []
-  return paragraphs.map(paragraph => boundEntryTextValue(paragraph.text?.text?.trim(), MAX_ENTRY_DESCRIPTION_LENGTH))
+  // Only the first paragraphs are examined, like the results and panels
+  // above, so an absurd summary is not swept or rendered whole
+  return limitMediaList(summary?.paragraphs, MAX_SUMMARY_PARAGRAPHS)
+    .map(paragraph => boundEntryTextValue(paragraph.text?.text?.trim(), MAX_ENTRY_DESCRIPTION_LENGTH))
     .filter(text => typeof text === 'string' && text.length > 0)
 }

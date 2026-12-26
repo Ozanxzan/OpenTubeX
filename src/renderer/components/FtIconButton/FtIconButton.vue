@@ -126,8 +126,8 @@
             :class="{ fullscreenDropdownLayer: fullscreenDropdownTarget }"
             :role="fullscreenDropdownTarget ? 'dialog' : null"
             :aria-label="fullscreenDropdownTarget ? title : null"
-            @keydown.esc.stop="handleDropdownEscape"
-            @keydown.space.stop
+            @keydown.esc.exact.stop="handleDropdownEscape"
+            @keydown.space="stopPlainActivationKey"
             @pointerdown.self.prevent
             @pointerdown.stop
             @touchstart.stop
@@ -152,7 +152,7 @@
                 [dropdownClass]: dropdownClass !== ''
               }"
               @focusout="handleDropdownFocusOut"
-              @keydown.esc.stop="handleDropdownEscape"
+              @keydown.esc.exact.stop="handleDropdownEscape"
               @keydown="handleDropdownKeydown"
             >
               <div
@@ -235,7 +235,7 @@ import { finishTransition } from '../../helpers/animationSpeed'
 import { useAnchoredViewportBounds } from '../../composables/useAnchoredViewportBounds'
 import { useSettingsOverlay } from '../../composables/useSettingsOverlay'
 import { openMobileContextMenu, usesMobileContextSheet } from '../../helpers/buttonMenu'
-import { stopKeyExceptRemoteNavigation } from '../../helpers/gamepadInput'
+import { stopKeyExceptRemoteNavigation, stopPlainActivationKey } from '../../helpers/gamepadInput'
 
 const props = defineProps({
   mobileSheet: { type: Boolean, default: false },

@@ -17,8 +17,8 @@
       :aria-label="canToggleParent ? parentToggleLabel : undefined"
       :tabindex="canToggleParent ? -1 : undefined"
       @click="canToggleParent && emit('toggle-parent')"
-      @keydown.space.stop
-      @keyup.space.stop
+      @keydown.space="stopPlainActivationKey"
+      @keyup.space="stopPlainActivationKey"
     />
     <button
       v-if="hasReplyChildren && !filtering"
@@ -27,8 +27,8 @@
       :aria-label="replyToggleLabel"
       :aria-expanded="showReplyChildren"
       @click="toggleReplyChildren"
-      @keydown.space.stop
-      @keyup.space.stop
+      @keydown.space="stopPlainActivationKey"
+      @keyup.space="stopPlainActivationKey"
     />
     <div
       class="comment commentReplyContent"
@@ -303,8 +303,8 @@
           class="commentReplyContinuationButton"
           :aria-expanded="showReplyChildren"
           @click="toggleReplyChildren"
-          @keydown.space.stop
-          @keyup.space.stop
+          @keydown.space="stopPlainActivationKey"
+          @keyup.space="stopPlainActivationKey"
         >
           <span>{{ replyToggleLabel }}</span>
           <FtIcon
@@ -335,6 +335,7 @@ import { youTubeCommentsKey } from './youTubeComments'
 import { useCommentWatching } from './commentWatching'
 import { formatViewCount } from '../../helpers/utils'
 import { getCommentReplyCount } from '../../helpers/comment-replies'
+import { stopPlainActivationKey } from '../../helpers/gamepadInput'
 
 // Narrow comment sections stop indenting replies below this depth.
 const MAX_INDENTED_REPLY_DEPTH = 3

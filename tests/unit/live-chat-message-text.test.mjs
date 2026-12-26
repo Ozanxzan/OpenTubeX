@@ -4,7 +4,9 @@ import test from 'node:test'
 import { runInNewContext } from 'node:vm'
 import { Misc, YTNodes } from 'youtubei.js'
 
-import { createLocalFeedParsers } from '../../src/renderer/helpers/api/local-feed-parsers.js'
+import Autolinker from 'autolinker'
+
+import { boundLocalHtml, createLocalFeedParsers } from '../../src/renderer/helpers/api/local-feed-parsers.js'
 import { mightContainAutolink } from '../../src/renderer/helpers/descriptionLinks.js'
 
 const { parseLocalTextRuns } = createLocalFeedParsers(() => false)
@@ -17,6 +19,7 @@ function componentFunction(name, globals = {}) {
     YTNodes,
     formatLiveChatTimestamp: () => '',
     autolinker: { link: text => text },
+    boundLocalHtml,
     mightContainAutolink,
     parseLocalTextRuns,
     ...globals
@@ -171,4 +174,20 @@ test('a live-chat author without a thumbnail or badges does not break the chat',
     author: { id: 'author-id', name: 'Author', thumbnails: [] }
   })
   assert.equal(paid.author.thumbnailUrl, '')
+})
+
+test('bounds the HTML Autolinker expands a live-chat message into', () => {
+  const parseWithAutolinker = componentFunction('parseLiveChatMessage', {
+    autolinker: new Autolinker()
+  })
+
+  const parsed = parseWithAutolinker({ runs: [{ text: 'example.com '.repeat(2000) }] })
+
+  assert.ok(parsed.length <= 20_000)
+  assert.match(parsed, /<a /)
+  // The cut closes the link it lands in instead of splitting its markup
+  assert.equal(parsed.match(/<a /g).length, parsed.match(/<\/a>/g).length)
+
+  // A message whose links fit stays whole
+  assert.match(parseWithAutolinker({ runs: [{ text: 'see example.com' }] }), /^see <a [^>]*>example\.com<\/a>$/)
 })

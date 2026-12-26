@@ -798,3 +798,109 @@ test('mobile context menu leaves modified keys to the browser and page', () => {
   press('End')
   assert.deepEqual(focused, [2, 0, 2])
 })
+
+// Round 69: template Escape handlers closed menus and dialogs on
+// Ctrl/Alt/Meta+Escape and, with .stop/.prevent, swallowed the shortcut.
+// .exact keeps closing to plain Escape (Shift+Escape is a browser
+// shortcut too).
+const ESCAPE_FILES = [
+  'src/renderer/components/ActionListCustomizer/ActionListCustomizer.vue',
+  'src/renderer/components/CommentSection/CommentFilterMenu.vue',
+  'src/renderer/components/CommentSection/CommentSection.vue',
+  'src/renderer/components/FtBottomSheet/FtBottomSheet.vue',
+  'src/renderer/components/FtColorPicker/FtColorPicker.vue',
+  'src/renderer/components/FtCommandPalette/FtCommandPalette.vue',
+  'src/renderer/components/FtDatePicker/FtDatePicker.vue',
+  'src/renderer/components/FtFindBar/FtFindBar.vue',
+  'src/renderer/components/FtIconButton/FtIconButton.vue',
+  'src/renderer/components/FtInput/FtInput.vue',
+  'src/renderer/components/FtLibraryHeader.vue',
+  'src/renderer/components/FtMobileSheet/FtMobileSheet.vue',
+  'src/renderer/components/FtQuickSettingsMenu/FtQuickSettingsMenu.vue',
+  'src/renderer/components/FtQuickSettingsMenu/FtQuickSettingsMenuPanel.vue',
+  'src/renderer/components/FtSubscribeButton/FtSubscribeButton.vue',
+  'src/renderer/components/NavigationCustomizer/NavigationCustomizer.vue',
+  'src/renderer/components/PlatformFollowButton/PlatformFollowButton.vue',
+  'src/renderer/components/Settings/Appearance/InterfaceCustomizer/QuickSettingsCustomizer.vue',
+  'src/renderer/components/TabBar/CapacitorTabSelectionControls.vue',
+  'src/renderer/components/TabOrganizer/TabOrganizer.vue',
+  'src/renderer/components/TopNav/TopNav.vue',
+  'src/renderer/views/ExternalMedia/TwitchRewards.vue',
+  'src/renderer/views/ExternalMedia/TwitchUserCard.vue',
+  'src/renderer/views/ExternalMedia/TwitchChat.vue',
+  'src/renderer/views/Settings/Settings.vue',
+]
+
+test('template Escape handlers only close on plain Escape', () => {
+  for (const file of ESCAPE_FILES) {
+    const handlers = read(file).match(/@keydown\.esc[^=\s]*/g) ?? []
+    assert.ok(handlers.length > 0, file)
+    for (const handler of handlers) {
+      assert.ok(handler.includes('.exact'), `${file}: ${handler}`)
+    }
+  }
+})
+
+// Round 69: bare @keydown.space.stop on native buttons swallowed
+// Ctrl/Alt/Meta+Space and the button still clicked on keyup. The shared
+// helper keeps plain (and Shift) Space/Enter contained, lets modified
+// presses propagate as shortcuts, and prevents the native click.
+const PLAIN_ACTIVATION_FILES = [
+  'src/renderer/components/CommentSection/CommentReply.vue',
+  'src/renderer/components/CommentSection/CommentThread.vue',
+  'src/renderer/components/CommentSection/CommentSection.vue',
+  'src/renderer/components/FtBlockedItem/FtBlockedItem.vue',
+  'src/renderer/components/FtIconButton/FtIconButton.vue',
+  'src/renderer/components/FtListVideo/FtListVideo.vue',
+  'src/renderer/components/FtMobileContextMenu/FtMobileContextMenu.vue',
+  'src/renderer/components/FtPaidPromotionBadge/FtPaidPromotionBadge.vue',
+  'src/renderer/components/FtPrompt/FtPrompt.vue',
+  'src/renderer/components/PhoneCommentsButton/PhoneCommentsButton.vue',
+  'src/renderer/components/PhoneDescriptionButton/PhoneDescriptionButton.vue',
+  'src/renderer/components/PhonePlaylistButton/PhonePlaylistButton.vue',
+  'src/renderer/components/PhoneQueueButton/PhoneQueueButton.vue',
+]
+
+test('contained Space and Enter leave modified presses to shortcuts', () => {
+  for (const file of PLAIN_ACTIVATION_FILES) {
+    const source = read(file)
+    assert.match(source, /stopPlainActivationKey/, file)
+    assert.doesNotMatch(source, /@key(?:down|up)\.(?:space|enter\.space|space\.enter)\.stop\b/, file)
+  }
+
+  const source = read('src/renderer/helpers/gamepadInput.js')
+  const code = source.slice(source.indexOf('export function stopPlainActivationKey'))
+  const api = vm.runInNewContext(`${code.replace('export ', '')}\n;({ stopPlainActivationKey })`)
+  const buttonTarget = { closest: selector => (selector.includes('button') ? {} : null) }
+  const textTarget = { closest: () => null }
+  const press = (key, modifiers = {}, target = buttonTarget) => {
+    const event = { ...keyEvent(key, modifiers), target }
+    api.stopPlainActivationKey(event)
+    return event
+  }
+
+  // Plain and Shift presses stay contained and still activate natively,
+  // as do synthetic gamepad/remote presses without modifiers.
+  for (const modifiers of [{}, { shiftKey: true }]) {
+    for (const key of [' ', 'Enter']) {
+      const event = press(key, modifiers)
+      assert.equal(event.stopped, true, key)
+      assert.equal(event.defaultPrevented, false, key)
+    }
+  }
+
+  // Modified presses propagate as shortcuts but cannot click the button.
+  for (const modifiers of [...MODIFIERS, { ctrlKey: true, shiftKey: true }]) {
+    for (const key of [' ', 'Enter']) {
+      const event = press(key, modifiers)
+      assert.equal(event.stopped, false, key)
+      assert.equal(event.defaultPrevented, true, key)
+    }
+  }
+
+  // In a text field inside a containing prompt or menu, a modified Space
+  // keeps its default (such as an input method toggle) as well.
+  const event = press(' ', { ctrlKey: true }, textTarget)
+  assert.equal(event.stopped, false)
+  assert.equal(event.defaultPrevented, false)
+})
