@@ -44,8 +44,8 @@ total sesuai aturan 7.
 | ui-mobile-pc | TopNav, side/bottom nav, Home, Trending, Search, Subscriptions, kartu/daftar video, CSS responsif | sudah dikeraskan 2026-12-26 (ronde 1+5, sebagian: target sentuh, FtSelect aksen, paging emote/playlist; FtIconButton global 40px dan tab tablet Capacitor dicatat)
 | settings-about | `views/Settings/`, `views/About/`, komponen setting | sudah dikeraskan 2026-12-26 (ronde 1+6, sebagian: URL instance/add-on, locale picker, cleanup, dialog restore, Escape, sentuh; section async dan merge playlist snapshot dicatat)
 | platform-lain | `views/ExternalMedia/`, PlatformFilters, daftar platform | sudah dikeraskan 2026-12-26 (ronde 1+6, sebagian: cap respons, URL PeerTube, pagination, chat Twitch, abort, sentuh; verifikasi live platform dan sisa kecil dicatat)
-| data-storage | datastore, settings migrations, profiles, history, playlists, subscriptions data, sync | sudah dikeraskan 2026-12-26 (ronde 2, sebagian: antrean tulis, retensi, validasi impor/backup, sync marks; sync-server utuh belum diaudit mendalam) |
-| search-feeds-api | pencarian, feed, parsing respons Invidious/Innertube/RSS | sudah dikeraskan 2026-12-26 (ronde 2, sebagian: redirect text runs, lockup, encoding ID, param search, hashtag; verifikasi live instance belum) |
+| data-storage | datastore, settings migrations, profiles, history, playlists, subscriptions data, sync | sedang dikerjakan pekerja 1 2026-12-26 (ronde 7, penyelesaian sisa)
+| search-feeds-api | pencarian, feed, parsing respons Invidious/Innertube/RSS | sedang dikerjakan pekerja 2 2026-12-26 (ronde 7, penyelesaian sisa)
 | i18n-locale | `static/locales`, string terjemahan, format tanggal/angka | sudah dikeraskan 2026-12-26 (ronde 3, sebagian: locale invalid, format tanggal/durasi/relatif, placeholder, plural; nama region br/cy/eo dan format kustom fa/th dicatat) |
 | build-deploy | `_scripts/`, konfigurasi rspack/web, Cloudflare Pages, service worker | sudah dikeraskan 2026-12-26 (ronde 3, sebagian: _headers, kamera QR, Docker, clean dist, hash aset, SW offline, proxy redirect; build Docker belum dijalankan) |
 | a11y-keyboard | fokus keyboard, aria, navigasi gamepad/remote | sudah dikeraskan 2026-12-26 (ronde 4, sebagian: prompt, dropdown, aria, gamepad, slider playlist, toast; fokus sesudah navigasi dan skip link dicatat) |
@@ -341,7 +341,7 @@ falsy, select Subscriptions 44px tinggi, cache normalisasi FtSelect,
 emote search kembali ke atas, playlist dropdown autofocus halaman
 pertama dan scroll clamp wrapper. Test peninjau 31+27 lulus.
 
-### 2026-12-26 ronde 6, commit ronde ini
+### 2026-12-26 ronde 6, commit `4a2aa4775`
 
 Pekerja 1 (settings-about): URL instance Invidious buang query/hash dan
 tolak non-HTTP(S), URL add-on SponsorBlock/DeArrow/RYD sama, pemilih
