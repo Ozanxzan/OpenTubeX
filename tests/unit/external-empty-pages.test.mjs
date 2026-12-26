@@ -2,9 +2,11 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import vm from 'node:vm'
-import { ref, shallowRef } from 'vue'
+import { ref, shallowRef, watch } from 'vue'
 
 import { appendPlatformResults, platformResultKey } from '../../src/platforms/results.js'
+import { hasMoreInvidiousPlaylistPages, mergeInvidiousPlaylistVideos } from '../../src/renderer/helpers/api/invidious-playlists.js'
+import { runRetryablePlaylistRequest } from '../../src/renderer/helpers/playlist-pagination.js'
 
 // ExternalPlaylist, ExternalCategory, TwitchPage and Hashtag page
 // automatically like PlatformSearchResults and ExternalChannel: a page that adds nothing but
@@ -333,4 +335,196 @@ test('Hashtag pauses automatic loading after empty or repeated pages', async () 
   await context.handleFetchMore()
   assert.equal(context.emptyPages.value, 1, 'repeats of a page added while switched away count as empty')
   assert.equal(shorts.value.length, 6, 'those repeats still show')
+})
+
+test('Playlist pauses automatic loading after empty or repeated pages', async () => {
+  // A local continuation page with no items never raises the fetched count
+  // the fill loop is bounded by, and a page of repeats or hidden videos
+  // leaves the sentinel in view: both must pause like Hashtag instead of
+  // asking without end. The stub ends the continuation after 20 pages so a
+  // regression fails instead of hanging.
+  const localPages = [
+    ...Array.from({ length: 20 }, () => ({ items: [], has_continuation: true })),
+  ]
+  let localRequests = 0
+  const hiddenIds = new Set()
+  const context = {
+    isLoadingMore: ref(false),
+    emptyPages: ref(0),
+    MAX_EMPTY_PAGES: 5,
+    shownPlaylistItemIds: null,
+    process: { env: { SUPPORTS_LOCAL_API: true } },
+    infoSource: ref('local'),
+    continuationData: shallowRef({}),
+    playlistRequestGeneration: 0,
+    playlistId: ref('playlist'),
+    playlistItems: shallowRef([{ videoId: '1' }]),
+    fetchedLocalPlaylistItemCount: 1,
+    videoCount: ref(1000),
+    nextPageError: ref(''),
+    nextInvidiousPlaylistPage: ref(null),
+    firstVideoId: ref('1'),
+    userPlaylistVisibleLimit: ref(100),
+    shownVideoCount: ref(1),
+    nextTick: async () => {},
+    t: key => key,
+    console,
+    runRetryablePlaylistRequest,
+    mergeInvidiousPlaylistVideos,
+    hasMoreInvidiousPlaylistPages,
+    parseListedLocalPlaylistPage: result => result.items,
+    filterAvailablePlaylistItems: items => items.filter(video => !hiddenIds.has(video.videoId)),
+    indexListedLocalPlaylistPage: () => {},
+    savePlaylistToChannelIndex: () => {},
+    getLocalPlaylistContinuation: async () => {
+      localRequests++
+      return localRequests > 20
+        ? { items: [], has_continuation: false }
+        : localPages.shift()
+    },
+    invidiousGetPlaylistInfo: async () => { throw new Error('unexpected Invidious page') },
+  }
+  vm.runInNewContext(
+    loaderOf('../../src/renderer/views/Playlist/Playlist.vue', 'async function getNextPage() {', '\n// YouTube orders Liked videos'),
+    context
+  )
+
+  await context.getNextPage()
+  assert.equal(localRequests, 5, 'five empty local pages pause instead of filling without end')
+  assert.equal(context.emptyPages.value, 5)
+
+  // The button asks again: the count restarts, and new videos resume loading.
+  localPages.length = 0
+  localPages.push(
+    { items: [{ videoId: '2' }], has_continuation: true },
+    { items: [{ videoId: '3' }], has_continuation: false },
+  )
+  await context.getNextPage()
+  assert.equal(context.emptyPages.value, 0, 'a page that adds something resumes automatic loading')
+  assert.deepEqual(context.playlistItems.value.map(video => video.videoId), ['1', '2', '3'])
+
+  // Pages of repeats still show, but five in a row pause like empty ones.
+  context.continuationData.value = {}
+  localPages.push(...Array.from({ length: 20 }, () => ({ items: [{ videoId: '1' }], has_continuation: true })))
+  const requestsBeforeRepeats = localRequests
+  await context.getNextPage()
+  assert.equal(localRequests - requestsBeforeRepeats, 5, 'five repeated local pages pause')
+  assert.equal(context.emptyPages.value, 5)
+  assert.equal(context.playlistItems.value.length, 8, 'the repeats a playlist holds still show')
+
+  // Pages of new videos the preferences hide add nothing shown either.
+  for (let page = 0; page < 20; page++) {
+    hiddenIds.add(`hidden-${page}`)
+    localPages.push({ items: [{ videoId: `hidden-${page}` }], has_continuation: true })
+  }
+  const requestsBeforeHidden = localRequests
+  await context.getNextPage()
+  assert.equal(localRequests - requestsBeforeHidden, 5, 'five hidden local pages pause')
+  assert.equal(context.emptyPages.value, 5)
+  assert.equal(context.playlistItems.value.length, 13, 'the hidden videos still load')
+})
+
+test('Playlist pauses Invidious loading after duplicate pages', async () => {
+  // Invidious pages overlap and are deduplicated on merge, so a page of
+  // duplicates adds nothing and leaves the sentinel in view.
+  let invidiousRequests = 0
+  const hiddenIds = new Set()
+  const context = {
+    isLoadingMore: ref(false),
+    emptyPages: ref(0),
+    MAX_EMPTY_PAGES: 5,
+    shownPlaylistItemIds: null,
+    process: { env: { SUPPORTS_LOCAL_API: true } },
+    infoSource: ref('invidious'),
+    continuationData: shallowRef(null),
+    playlistRequestGeneration: 0,
+    playlistId: ref('playlist'),
+    playlistItems: shallowRef([{ videoId: '1', index: 0 }]),
+    fetchedLocalPlaylistItemCount: 1,
+    videoCount: ref(100000),
+    nextPageError: ref(''),
+    nextInvidiousPlaylistPage: ref(2),
+    firstVideoId: ref('1'),
+    userPlaylistVisibleLimit: ref(100),
+    shownVideoCount: ref(1),
+    nextTick: async () => {},
+    t: key => key,
+    console,
+    runRetryablePlaylistRequest,
+    mergeInvidiousPlaylistVideos,
+    hasMoreInvidiousPlaylistPages,
+    parseListedLocalPlaylistPage: result => result.items,
+    filterAvailablePlaylistItems: items => items.filter(video => !hiddenIds.has(video.videoId)),
+    indexListedLocalPlaylistPage: () => {},
+    savePlaylistToChannelIndex: () => {},
+    getLocalPlaylistContinuation: async () => { throw new Error('unexpected local page') },
+    invidiousGetPlaylistInfo: async () => {
+      invidiousRequests++
+      if (invidiousRequests <= 5) return { videos: [{ videoId: '1', index: 0 }], pageVideoCount: 1 }
+      if (invidiousRequests === 6) return { videos: [{ videoId: '2', index: 1 }], pageVideoCount: 1 }
+      const videoId = `hidden-${invidiousRequests}`
+      hiddenIds.add(videoId)
+      return { videos: [{ videoId, index: invidiousRequests }], pageVideoCount: 1 }
+    },
+  }
+  vm.runInNewContext(
+    loaderOf('../../src/renderer/views/Playlist/Playlist.vue', 'async function getNextPage() {', '\n// YouTube orders Liked videos'),
+    context
+  )
+
+  for (let page = 0; page < 5; page++) await context.getNextPage()
+  assert.equal(context.emptyPages.value, 5, 'five duplicate Invidious pages pause automatic loading')
+  assert.equal(context.playlistItems.value.length, 1)
+
+  // The button asks again: the count restarts, and this page adds a video.
+  await context.getNextPage()
+  assert.equal(context.emptyPages.value, 0, 'a page that adds something resumes automatic loading')
+  assert.equal(context.playlistItems.value.length, 2)
+
+  // Pages adding only videos the preferences hide pause the same way.
+  for (let page = 0; page < 5; page++) await context.getNextPage()
+  assert.equal(context.emptyPages.value, 5, 'five hidden Invidious pages pause automatic loading')
+  assert.equal(context.playlistItems.value.length, 7, 'the hidden videos still load')
+})
+
+test('Playlist preload does not restart the empty-page pause it waited on', async () => {
+  // Preloading while an automatic load runs waits for it. If that load is
+  // the fifth empty page, preload must pause too: calling getNextPage
+  // would restart the count as if the button had asked again.
+  let getNextPageCalls = 0
+  let toasts = 0
+  const context = {
+    playlistPreloadAvailable: ref(true),
+    playlistPreloadPending: ref(false),
+    playlistPreloadComplete: ref(false),
+    emptyPages: ref(4),
+    MAX_EMPTY_PAGES: 5,
+    playlistRequestGeneration: 0,
+    playlistPreloadRun: null,
+    store: {},
+    t: key => key,
+    watch,
+    isUserPlaylistRequested: ref(false),
+    moreVideoDataAvailable: ref(true),
+    nextPageError: ref(''),
+    isLoadingMore: ref(true),
+    startProgressBarOperation: () => ({ update() {}, finish() {} }),
+    showTabToast: () => { toasts++ },
+    getNextPage: async () => {
+      getNextPageCalls++
+      context.moreVideoDataAvailable.value = false
+    },
+    console,
+  }
+  vm.runInNewContext(
+    loaderOf('../../src/renderer/views/Playlist/Playlist.vue', 'async function preloadPlaylist() {', '\nfunction releasePlaylistPreloadUi'),
+    context
+  )
+
+  const preload = context.preloadPlaylist()
+  context.emptyPages.value = 5
+  context.isLoadingMore.value = false
+  await preload
+  assert.equal(getNextPageCalls, 0, 'preload pauses instead of restarting the count')
+  assert.equal(toasts, 1, 'the unfinished preload is reported')
 })

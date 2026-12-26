@@ -105,3 +105,25 @@ test('styled transcript cues skip the HTML parser, other markup does not', () =>
   assert.deepEqual(Array.from(segments, ({ text }) => text), ['first words', 'more', 'Said this', 'Salt & pepper'])
   assert.deepEqual(parsedMarkup, ['Salt &amp; pepper'])
 })
+
+test('rolling transcript cues with hundreds of thousands of words keep their text', () => {
+  const { parseTranscript } = loadParseTranscript()
+  // A caption file within the response cap can hold cues this large. The
+  // overlap check used to copy a slice per candidate length, which is
+  // quadratic in the word count and froze the page on such a cue pair.
+  const previous = Array(200_000).fill('b').join(' ')
+  const current = Array(200_000).fill('a').join(' ')
+  const segments = parseTranscript([
+    'WEBVTT',
+    `00:00:01.000 --> 00:00:03.000\n<00:00:01.200>${previous}`,
+    `00:00:03.000 --> 00:00:05.000\n${current}`,
+    // The longest overlap still wins when words repeat.
+    '00:00:05.000 --> 00:00:07.000\na a a b',
+    '00:00:07.000 --> 00:00:09.000\na b a b c',
+  ].join('\n\n'))
+  assert.equal(segments[0].text, previous)
+  assert.equal(segments[1].text, current)
+  // The third cue overlaps the second cue's trailing words, the fourth
+  // overlaps the third cue's full text as written.
+  assert.deepEqual(Array.from(segments.slice(2), ({ text }) => text), ['b', 'a b c'])
+})

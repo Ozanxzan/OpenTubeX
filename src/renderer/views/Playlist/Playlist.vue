@@ -261,6 +261,7 @@
         </FtStatusMessage>
         <FtAutoLoadNextPageWrapper
           v-else-if="moreVideoDataAvailable && !isLoadingMore && !loadingPagesForSearch && !loadingPagesForSort"
+          :paused="emptyPages >= MAX_EMPTY_PAGES"
           @load-next-page="getNextPage"
         >
           <FtFlexBox>
@@ -445,6 +446,15 @@ let showSeasonsRequested = false
 const nextInvidiousPlaylistPage = ref(null)
 const isLoadingMore = ref(false)
 const nextPageError = ref('')
+// Pages that add no new video, such as empty continuation pages or repeats
+// of what is shown, leave the end of the list in view, so after this many
+// in a row automatic loading pauses for the button instead, like Hashtag.
+const MAX_EMPTY_PAGES = 5
+const emptyPages = ref(0)
+/** IDs already loaded, built on the first fetch-more, so telling a page of
+ * repeats from one with something new never rescans the whole playlist
+ * @type {Set<string> | null} */
+let shownPlaylistItemIds = null
 const playlistInEditMode = ref(false)
 // Unloading the tab under memory pressure would discard unsaved edits.
 watch(playlistInEditMode, editing => keepTabLoaded(tabId, 'unsavedEdits', editing))
@@ -775,6 +785,8 @@ async function togglePlaylistBookmark() {
 async function preloadPlaylist() {
   if (!playlistPreloadAvailable.value || playlistPreloadPending.value || playlistPreloadComplete.value) return
 
+  // Asking to preload is the button asking for more pages again.
+  if (emptyPages.value >= MAX_EMPTY_PAGES) emptyPages.value = 0
   const requestGeneration = playlistRequestGeneration
   playlistPreloadPending.value = true
   const progressOperation = startProgressBarOperation(store, {
@@ -785,7 +797,7 @@ async function preloadPlaylist() {
   const preloadRun = { progressOperation }
   playlistPreloadRun = preloadRun
   try {
-    while (!isUserPlaylistRequested.value && moreVideoDataAvailable.value && nextPageError.value === '') {
+    while (!isUserPlaylistRequested.value && moreVideoDataAvailable.value && nextPageError.value === '' && emptyPages.value < MAX_EMPTY_PAGES) {
       if (isLoadingMore.value) {
         await new Promise(resolve => {
           const stop = watch(isLoadingMore, loading => {
@@ -796,7 +808,9 @@ async function preloadPlaylist() {
           })
         })
         if (requestGeneration !== playlistRequestGeneration) return
-        if (!moreVideoDataAvailable.value || nextPageError.value !== '') break
+        // The load waited on may have reached the empty-page pause; calling
+        // getNextPage then would restart the count as if the button asked.
+        if (!moreVideoDataAvailable.value || nextPageError.value !== '' || emptyPages.value >= MAX_EMPTY_PAGES) break
       }
 
       await getNextPage()
@@ -960,12 +974,12 @@ const visiblePlaylistItems = computed(() => {
 
 // The search only sees loaded videos, so YouTube playlists load their remaining pages while searching
 const loadingPagesForSearch = computed(() =>
-  playlistInVideoSearchMode.value && !isUserPlaylistRequested.value && moreVideoDataAvailable.value && nextPageError.value === ''
+  playlistInVideoSearchMode.value && !isUserPlaylistRequested.value && moreVideoDataAvailable.value && nextPageError.value === '' && emptyPages.value < MAX_EMPTY_PAGES
 )
 
 // Sorting only sees loaded videos, so YouTube playlists load their remaining pages while sorted
 const loadingPagesForSort = computed(() =>
-  !isSortOrderCustom.value && !isUserPlaylistRequested.value && moreVideoDataAvailable.value && nextPageError.value === ''
+  !isSortOrderCustom.value && !isUserPlaylistRequested.value && moreVideoDataAvailable.value && nextPageError.value === '' && emptyPages.value < MAX_EMPTY_PAGES
 )
 
 const sortLoadingProgress = computed(() => {
@@ -991,7 +1005,7 @@ const sortLoadingProgress = computed(() => {
 // The download prompt's video selection lists every video, so it loads the remaining pages too
 const downloadVideoSelectionOpen = ref(false)
 const loadingPagesForDownload = computed(() =>
-  downloadVideoSelectionOpen.value && !isUserPlaylistRequested.value && moreVideoDataAvailable.value && nextPageError.value === ''
+  downloadVideoSelectionOpen.value && !isUserPlaylistRequested.value && moreVideoDataAvailable.value && nextPageError.value === '' && emptyPages.value < MAX_EMPTY_PAGES
 )
 
 watch([loadingPagesForSearch, loadingPagesForSort, loadingPagesForDownload, isLoadingMore, isLoading], () => {
@@ -1091,6 +1105,8 @@ function getPlaylistInfo() {
   playlistError.value = ''
   playlistErrorRetryable.value = false
   nextPageError.value = ''
+  emptyPages.value = 0
+  shownPlaylistItemIds = null
 
   if (isUserPlaylistRequested.value) {
     if (!userPlaylistsReady.value) { return }
@@ -1362,6 +1378,8 @@ async function listSelectedSeason() {
   playlistIndexSaved = false
   isLoadingMore.value = false
   nextPageError.value = ''
+  emptyPages.value = 0
+  shownPlaylistItemIds = null
   seasonError.value = ''
   seasonLoading.value = true
 
@@ -1631,6 +1649,10 @@ function getPlaylistItemsWithDuration() {
 async function getNextPage() {
   if (isLoadingMore.value) return
 
+  // Automatic loading is paused after empty pages, so a call then is the
+  // button asking for more pages again.
+  if (emptyPages.value >= MAX_EMPTY_PAGES) emptyPages.value = 0
+
   if (process.env.SUPPORTS_LOCAL_API && infoSource.value === 'local') {
     return await getNextPageLocal()
   } else if (infoSource.value === 'user') {
@@ -1669,6 +1691,16 @@ async function getNextPageLocal() {
         if (result) {
           const parsedVideos = parseListedLocalPlaylistPage(result, fetchedLocalPlaylistItemCount)
           fetchedLocalPlaylistItemCount += result.items.length
+          // A playlist can hold the same video twice, so repeats still show,
+          // but a page of nothing but repeats or videos the preferences
+          // hide adds nothing shown, like an empty one: fresh continuations
+          // handing it back would otherwise page without end, and an empty
+          // page never raises the fetched
+          // count the fill loop below is bounded by.
+          const shownIds = shownPlaylistItemIds ??= new Set(playlistItems.value.map(video => video.videoId))
+          const addsNew = filterAvailablePlaylistItems(parsedVideos).some(video => !shownIds.has(video.videoId))
+          for (const video of parsedVideos) shownIds.add(video.videoId)
+          emptyPages.value = addsNew || !result.has_continuation ? 0 : emptyPages.value + 1
           playlistItems.value = playlistItems.value.concat(parsedVideos)
           indexListedLocalPlaylistPage(result)
 
@@ -1677,12 +1709,14 @@ async function getNextPageLocal() {
 
             // Keep crossing pages that contain filtered entries until this page is
             // full or every advertised playlist item has been fetched.
-            shouldGetNextPage = parsedVideos.length < 100 && fetchedLocalPlaylistItemCount < videoCount.value
+            shouldGetNextPage = parsedVideos.length < 100 && fetchedLocalPlaylistItemCount < videoCount.value &&
+              emptyPages.value < MAX_EMPTY_PAGES
           } else {
             continuationData.value = null
           }
         } else {
           continuationData.value = null
+          emptyPages.value = 0
         }
       } while (shouldGetNextPage)
     },
@@ -1717,6 +1751,7 @@ async function getNextPageInvidious() {
       const result = await invidiousGetPlaylistInfo(requestedPlaylistId, requestedPage)
       if (!requestIsCurrent()) return
 
+      const shownBefore = playlistItems.value.length
       const mergedVideos = mergeInvidiousPlaylistVideos(playlistItems.value, result.videos)
       playlistItems.value = mergedVideos
       firstVideoId.value ||= mergedVideos[0]?.videoId ?? ''
@@ -1726,6 +1761,13 @@ async function getNextPageInvidious() {
         mergedVideos.length,
         result.pageVideoCount
       )
+      // Overlapping pages are deduplicated on merge, so a page that adds
+      // nothing new counts like an empty one, as in the local loader.
+      const shownIds = shownPlaylistItemIds ??= new Set(mergedVideos.slice(0, shownBefore).map(video => video.videoId))
+      const addedVideos = mergedVideos.slice(shownBefore)
+      const addsNew = filterAvailablePlaylistItems(addedVideos).some(video => !shownIds.has(video.videoId))
+      for (const video of addedVideos) shownIds.add(video.videoId)
+      emptyPages.value = addsNew || !hasMorePages ? 0 : emptyPages.value + 1
       nextInvidiousPlaylistPage.value = hasMorePages
         ? requestedPage + 1
         : null

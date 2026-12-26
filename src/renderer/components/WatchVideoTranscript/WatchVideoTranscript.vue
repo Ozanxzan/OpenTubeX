@@ -880,20 +880,36 @@ function removeOverlappingPrefix(previousText, text) {
 
   const previousWords = previousText.split(' ')
   const words = text.split(' ')
-  const maxOverlap = Math.min(previousWords.length, words.length)
 
-  for (let length = maxOverlap; length > 0; length--) {
-    const previousStart = previousWords.length - length
-    const matches = words.slice(0, length).every((word, index) => (
-      word === previousWords[previousStart + index]
-    ))
+  // The overlap is the longest prefix of `words` that ends `previousWords`.
+  // Trying every length copies a slice of that length each time, which is
+  // quadratic in the cue's word count: a caption file within the response
+  // cap can hold cues of hundreds of thousands of words and freeze the
+  // page for minutes. Knuth-Morris-Pratt finds the same overlap in one
+  // pass over each cue.
+  const prefixLengths = new Array(words.length).fill(0)
+  for (let index = 1; index < words.length; index++) {
+    let length = prefixLengths[index - 1]
+    while (length > 0 && words[index] !== words[length]) {
+      length = prefixLengths[length - 1]
+    }
+    if (words[index] === words[length]) {
+      length++
+    }
+    prefixLengths[index] = length
+  }
 
-    if (matches) {
-      return words.slice(length).join(' ')
+  let overlap = 0
+  for (const word of previousWords) {
+    while (overlap > 0 && word !== words[overlap]) {
+      overlap = prefixLengths[overlap - 1]
+    }
+    if (word === words[overlap]) {
+      overlap++
     }
   }
 
-  return text
+  return words.slice(overlap).join(' ')
 }
 
 /**

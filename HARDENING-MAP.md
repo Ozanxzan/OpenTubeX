@@ -1738,3 +1738,15 @@ Lint, typecheck, test 118 lulus. Sisa isi objek files
 belum disanitasi per-field, Playlist.vue belum
 diaudit jedanya, e2e sortir, perangkat fisik,
 plural i18n.
+
+### 2026-12-27 ronde 120, commit ronde ini
+
+Pekerja 1: overlap cue transkrip linear KMP, cue
+200.000 kata 94 ms lawan ekstrapolasi 13 detik.
+Pekerja 2: Playlist jeda auto-load sesudah 5 halaman
+kosong, duplikat, atau tersembunyi, watcher ikut.
+Peninjau: preload tidak melewati jeda yang ditunggu,
+halaman tersembunyi teruji asli.
+Lint, typecheck, test 56 lulus. Sisa pencarian
+transkrip jutaan match, e2e sortir, perangkat fisik,
+plural i18n.
