@@ -39,7 +39,7 @@
               ref="platformButton"
               class="searchControlButton"
               dropdown-class="searchPlatformMenu"
-              :title="t('Subscriptions.Platforms.Platform')"
+              :title="t('Display Label', { label: t('Subscriptions.Platforms.Platform'), value: searchPlatformNames[searchPlatformValues.indexOf(searchPlatform)] ?? searchPlatform })"
               :icon="searchPlatformIcons[searchPlatformValues.indexOf(searchPlatform)]"
               theme="secondary"
               dropdown-portal

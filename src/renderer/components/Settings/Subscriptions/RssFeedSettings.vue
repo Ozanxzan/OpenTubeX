@@ -119,7 +119,7 @@
           <!-- Phones sort through a menu beside the search, so the list keeps its room -->
           <FtIconButton
             v-if="phoneControls"
-            :title="t('Global.Sort By')"
+            :title="t('Display Label', { label: t('Global.Sort By'), value: sortByNames[sortByValues.indexOf(sortBy)] ?? sortBy })"
             :icon="sortByIcon"
             theme="secondary"
             :dropdown-options="sortByOptions"

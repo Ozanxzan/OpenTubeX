@@ -96,7 +96,7 @@
                 ref="platformButton"
                 class="platformButton"
                 dropdown-class="platformMenu"
-                :title="$t('Subscriptions.Platforms.Platform')"
+                :title="$t('Display Label', { label: $t('Subscriptions.Platforms.Platform'), value: selectedPlatformName })"
                 :icon="platformOptionIcons[platformValues.indexOf(selectedPlatform)]"
                 theme="secondary"
                 dropdown-portal

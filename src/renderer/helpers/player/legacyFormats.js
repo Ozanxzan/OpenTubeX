@@ -28,19 +28,35 @@ export function getLegacyFormatResolution(legacyFormats) {
  */
 export function findLegacyFormatForQuality(legacyFormats, preferredQuality) {
   const readResolution = getLegacyFormatResolution(legacyFormats)
-  /** @param {LegacyFormat} format */
-  const resolutionOf = (format) => readResolution(format) ?? 0
-  // A format without dimensions only counts when no format has them
-  const knownFormats = legacyFormats.filter(format => readResolution(format) !== null)
+  /**
+   * @param {LegacyFormat} format
+   * @returns {number}
+   */
+  const resolutionOf = (format) => {
+    const resolution = readResolution(format)
+    return Number.isFinite(resolution) ? resolution : 0
+  }
+  // A format without dimensions only counts when no format has them;
+  // a non-finite dimension (parseInt of a missing size) is no dimension
+  const knownFormats = legacyFormats.filter(format => Number.isFinite(readResolution(format)))
   const candidates = knownFormats.length > 0 ? knownFormats : legacyFormats
 
+  // A non-finite bitrate (parseInt of a missing one) counts as unknown, not
+  // as the highest: a NaN comparator result would keep it first
+  /**
+   * @param {LegacyFormat} format
+   * @returns {number}
+   */
+  const bitrateOf = (format) => Number.isFinite(format.bitrate) ? /** @type {number} */ (format.bitrate) : 0
+
   /** @type {(a: LegacyFormat, b: LegacyFormat) => number} */
-  const ascending = (a, b) => resolutionOf(a) - resolutionOf(b) || (a.bitrate ?? 0) - (b.bitrate ?? 0)
+  const ascending = (a, b) => resolutionOf(a) - resolutionOf(b) || bitrateOf(a) - bitrateOf(b)
 
   const exactMatches = candidates.filter(format => resolutionOf(format) === preferredQuality)
 
   if (exactMatches.length > 0) {
-    return exactMatches[0]
+    // highest bitrate at the preferred quality, the first listed of equal ones
+    return exactMatches.toSorted((a, b) => ascending(b, a))[0]
   }
 
   const lowerQualityMatches = candidates.filter(format => resolutionOf(format) < preferredQuality)

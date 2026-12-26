@@ -31,6 +31,33 @@ test('the first of equal legacy formats is used', () => {
   assert.equal(findLegacyFormatForQuality(formats, 1080).itag, 43)
 })
 
+test('the highest bitrate legacy format at the preferred quality is used', () => {
+  const formats = [
+    { width: 640, height: 360, bitrate: 100_000, itag: 18 },
+    { width: 640, height: 360, bitrate: 500_000, itag: 43 }
+  ]
+
+  assert.equal(findLegacyFormatForQuality(formats, 360).itag, 43)
+  // as below the preferred quality, the first listed wins an equal bitrate
+  const equal = formats.map(format => ({ ...format, bitrate: 200_000 }))
+  assert.equal(findLegacyFormatForQuality(equal, 360).itag, 18)
+})
+
+test('a non-finite bitrate or dimension does not win over a real format', () => {
+  // Invidious parses a missing bitrate or size with parseInt, giving NaN
+  const formats = [
+    { width: 640, height: 360, bitrate: Number.NaN, itag: 18 },
+    { width: 640, height: 360, bitrate: 500_000, itag: 43 },
+    { width: 640, height: 360, bitrate: Number.POSITIVE_INFINITY, itag: 22 }
+  ]
+
+  assert.equal(findLegacyFormatForQuality(formats, 360).itag, 43)
+  assert.equal(findLegacyFormatForQuality(formats, 720).itag, 43)
+
+  const dimensionless = { width: Number.NaN, height: Number.NaN, bitrate: 900_000, itag: 99 }
+  assert.equal(findLegacyFormatForQuality([dimensionless, ...formats], 100).itag, 18)
+})
+
 test('the lowest legacy format is used when they are all above the preferred quality', () => {
   const format = findLegacyFormatForQuality(LANDSCAPE_FORMATS, 100)
 

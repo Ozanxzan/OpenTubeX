@@ -38,7 +38,7 @@
             ref="sortButton"
             class="sortButton"
             dropdown-class="librarySortMenu"
-            :title="$t('Global.Sort By')"
+            :title="$t('Display Label', { label: $t('Global.Sort By'), value: sortNames[sortValues.indexOf(sortBy)] ?? sortBy })"
             :icon="sortIcon"
             theme="secondary"
             dropdown-portal
