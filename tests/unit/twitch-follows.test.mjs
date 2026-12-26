@@ -238,6 +238,34 @@ test('sums the viewers of a Stream Together session only when every stream has a
   assert.equal('collaborationViewerCount' in partial, false)
 })
 
+test('caps Stream Together collaborators per channel and stops reading past the cap', () => {
+  const guest = id => ({ user: { id: String(id), login: `user${id}`, stream: { viewersCount: 1 } } })
+  const host = total => ({ user: { id: '1', login: 'host', stream: { viewersCount: 7, ...(total === undefined ? {} : { collaborationViewersCount: total }) } } })
+  const session = guests => [{ id: '1', session: { guests } }]
+
+  // Exactly at the cap nothing is cut, so the summed total stands
+  const full = parseTwitchCollaborations(session([host(), ...Array.from({ length: 20 }, (_, index) => guest(index + 2))])).get('1')
+  assert.equal(full.collaborators.length, 20)
+  assert.equal(full.collaborationViewerCount, 27)
+
+  // Past the cap the list is cut and the partial sum is no total, but
+  // Twitch's own total still shows; reading stops, so a guest that throws
+  // on access past the cap is never touched
+  const guests = [host(999), ...Array.from({ length: 100 }, (_, index) => guest(index + 2))]
+  Object.defineProperty(guests, 50, { get () { throw new Error('read past the cap') } })
+  const capped = parseTwitchCollaborations(session(guests)).get('1')
+  assert.equal(capped.collaborators.length, 20)
+  assert.equal(capped.collaborationViewerCount, 999)
+  const cappedNoTotal = parseTwitchCollaborations(session([host(), ...Array.from({ length: 100 }, (_, index) => guest(index + 2))])).get('1')
+  assert.equal(cappedNoTotal.collaborators.length, 20)
+  assert.equal('collaborationViewerCount' in cappedNoTotal, false)
+
+  // The channel itself listed after the cap is still found
+  const hostLast = parseTwitchCollaborations(session([...Array.from({ length: 100 }, (_, index) => guest(index + 2)), host(999)])).get('1')
+  assert.equal(hostLast.collaborators.length, 20)
+  assert.equal(hostLast.collaborationViewerCount, 999)
+})
+
 test('fails for errors that leave no data', async () => {
   await assert.rejects(fetchTwitchChannels(async () => new Response('', { status: 503 }), ['1']), /HTTP 503/)
   await assert.rejects(fetchTwitchChannels(async () => Response.json({ errors: [{ message: 'failed' }] }), ['1']), /no data/)

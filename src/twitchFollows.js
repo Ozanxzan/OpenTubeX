@@ -16,6 +16,8 @@ const VIDEOS_PER_CHANNEL = 10
 const CLIPS_PER_CHANNEL = 5
 /** Chapters per video, like the podcast chapter cap. A stream would have to change category every few minutes for days to reach it, and every card builds its chapter menu items eagerly. */
 const MAX_VIDEO_CHAPTERS = 500
+/** Collaborators per stream, like the shared chat cap. Every requested channel's session repeats the whole guest list, so an uncapped list is retained once per channel and every card builds its avatar stack and popover rows from it; a real session has a handful of channels. */
+const MAX_COLLABORATORS = 20
 
 const CLIP_SLUG_PATTERN = /^[\w-]{1,100}$/
 
@@ -166,7 +168,21 @@ export function parseTwitchCollaborations(sessions) {
     const seen = new Set([channelId])
     /** @type {import('./platforms/types.js').PlatformCollaborator[]} */
     const collaborators = []
+    let truncated = false
+    let countsKnown = true
     for (const guest of guests) {
+      // Once the cap is full and the channel itself is listed, the rest of
+      // the guest list is not read at all
+      if (own !== null && collaborators.length >= MAX_COLLABORATORS) {
+        truncated = true
+        break
+      }
+      if (!truncated && guest?.user?.stream && count(guest.user.stream.viewersCount) === undefined) countsKnown = false
+      // Past the cap only the channel itself is still looked for, by ID
+      if (collaborators.length >= MAX_COLLABORATORS && guest?.user?.id !== channelId) {
+        truncated = true
+        continue
+      }
       const channel = parseChannel(guest?.user)
       if (!channel) continue
       if (channel.id === channelId) {
@@ -190,7 +206,8 @@ export function parseTwitchCollaborations(sessions) {
     // Without Twitch's total, only a sum of every channel's viewers is one.
     // Guests without their own stream have none.
     const counts = [count(own.stream?.viewersCount), ...collaborators.map(collaborator => collaborator.viewerCount)]
-    const known = own.stream && guests.every(guest => !guest?.user?.stream || count(guest.user.stream.viewersCount) !== undefined)
+    // A truncated list sums only the kept channels, so it is no total
+    const known = !truncated && own.stream && countsKnown
     const total = count(own.stream?.collaborationViewersCount) ??
       (known ? counts.reduce((/** @type {number} */ sum, value) => sum + (value ?? 0), 0) : undefined)
     result.set(channelId, { collaborators, ...(total === undefined ? {} : { collaborationViewerCount: total }) })

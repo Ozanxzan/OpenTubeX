@@ -41,6 +41,14 @@
   line-height: normal;
 }
 
+/* A coarse pointer outside the phone layout, such as a tablet, gets the
+   same 48px day target as everywhere else; the cell adds the day's margin. */
+@media (any-pointer: coarse) {
+  .datePickerPopup.selectDropdown {
+    --calendar-cell-size: 52px;
+  }
+}
+
 /* Days fill the width of the sheet, up to the size of a touch target. Short
    windows, such as a phone in landscape, scroll the calendar. */
 .phoneCalendar {

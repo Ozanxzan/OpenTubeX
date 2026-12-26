@@ -133,6 +133,22 @@ test('plural rules never return a fractional or NaN form index', () => {
   assert.deepEqual(selectForms('ar', 3, [0.5, 1.5, Number.NaN]), [0, 1, 2])
 })
 
+test('plural rules never pick the singular for a missing or infinite count', () => {
+  // A platform response can carry 1e999, which JSON reads as Infinity.
+  // vue-i18n only accepts finite numbers as the plural choice and passes
+  // -1 for anything else, which selected the "one" form, so a channel with
+  // an infinite video count read as one video in Arabic, whose translation
+  // provides two of its six forms. The same held for NaN and null counts.
+  assert.deepEqual(selectForms('ar', 2, [-1, Infinity, -Infinity, Number.NaN]), [1, 1, 1, 1])
+  assert.deepEqual(selectForms('en-US', 3, [-1, Infinity]), [2, 2])
+  assert.deepEqual(selectForms('pl', 3, [-1, Infinity]), [2, 2])
+  assert.equal(selectPluralForm('pl', 'one | few | many', Infinity), 'many')
+  assert.equal(selectPluralForm('pl', 'one | few | many', -1), 'many')
+  // Finite counts are unchanged.
+  assert.deepEqual(selectForms('ar', 2, [0, 1, 5]), [1, 0, 1])
+  assert.deepEqual(selectForms('en-US', 3, [0, 1, 5]), [0, 1, 2])
+})
+
 test('plural forms may omit the spaces around the separator', () => {
   assert.equal(selectPluralForm('en-US', '1 video|{count} videos', 1), '1 video')
   assert.equal(selectPluralForm('en-US', '1 video|{count} videos', 2), '{count} videos')

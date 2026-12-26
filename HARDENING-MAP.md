@@ -722,3 +722,13 @@ moveMenuFocus terbukti bukan celah, guard Shaka di hulu.
 Peninjau: tanpa regresi produksi, test diperkuat.
 Lint, typecheck, dan test wilayah 12 lulus. Sisa collaborators/rewards
 Twitch raksasa, muted segments dan judul chapter tanpa cap.
+
+### 2026-12-26 ronde 38, commit ronde ini
+
+Pekerja 1: collaborators Stream Together cap 20 per stream,
+total penonton fallback tidak palsu saat terpotong.
+Pekerja 2: plural count hilang/non-finite bentuk terakhir,
+target sentuh kalender tablet coarse 48px.
+Peninjau: selectPluralForm -1 bentuk terakhir.
+Lint, stylelint, typecheck, test wilayah 19 lulus. Sisa rewards Twitch,
+muted segments, judul chapter, formatNumber NaN/Infinity.

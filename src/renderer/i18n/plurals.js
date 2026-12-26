@@ -154,6 +154,8 @@ export function selectPluralForm(locale, message, choice) {
 
   const categories = getPluralCategories(locale)
   if (forms.length !== categories.length) return null
+  // A missing or infinite count is not a singular either.
+  if (choice === -1 || !Number.isFinite(Number(choice))) return forms.at(-1)
 
   return forms[categories.indexOf(new Intl.PluralRules(locale).select(Math.abs(choice)))] ?? null
 }
@@ -169,6 +171,12 @@ function createPluralRule(locale) {
   let resolved
 
   return (choice, choicesLength, defaultRule) => {
+    // vue-i18n only accepts finite numbers as the plural choice and passes
+    // -1 for anything else: no count, or a NaN or infinite count from a
+    // platform response. That is not a singular, so it takes the last form
+    // instead of the "one" form -1 would otherwise select.
+    if (choice === -1 || !Number.isFinite(Number(choice))) return choicesLength - 1
+
     if (resolved === undefined) {
       try {
         resolved = { pluralRules: new Intl.PluralRules(locale), categories: getPluralCategories(locale) }
@@ -181,10 +189,10 @@ function createPluralRule(locale) {
 
     // Only translations that cover every category can be mapped reliably.
     // The built-in rule returns the choice itself below two, so a fractional
-    // or NaN count from a platform response would reach vue-i18n as a
-    // fractional form index and throw; it only ever sees whole counts.
+    // count from a platform response would reach vue-i18n as a fractional
+    // form index and throw; it only ever sees whole counts.
     if (resolved === null || choicesLength !== resolved.categories.length) {
-      return Number.isNaN(choice) ? choicesLength - 1 : defaultRule(Math.trunc(choice), choicesLength)
+      return defaultRule(Math.trunc(choice), choicesLength)
     }
 
     const index = resolved.categories.indexOf(resolved.pluralRules.select(Math.abs(choice)))
