@@ -4,6 +4,7 @@ import { calculatePublishedDate, escapeHTML } from '../feed-metadata.js'
 import { linkifyDescription } from '../descriptionLinks.js'
 import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText } from '../../../platforms/request.js'
 import { isUsableStoryboardSpec, MAX_STORYBOARD_SPECS, MAX_STORYBOARD_URL_LENGTH } from '../../../main/ytDlpStoryboard.js'
+import { boundedMediaUrl, MAX_CAPTION_TRACKS, MAX_MEDIA_FORMATS, MAX_RECOMMENDED_VIDEOS, MAX_THUMBNAILS } from '../../../mediaLimits.js'
 
 export { createYatteeAuthorization } from './yatteeAuthorization.js'
 
@@ -119,7 +120,9 @@ function objectList(value, limit) {
  * @param {string} serverUrl
  */
 function resolveThumbnails(thumbnails, serverUrl) {
-  return objectList(thumbnails).map(thumbnail => ({ ...thumbnail, url: resolveYatteeUrl(thumbnail.url, serverUrl) }))
+  return objectList(thumbnails, MAX_THUMBNAILS)
+    .map(thumbnail => ({ ...thumbnail, url: boundedMediaUrl(thumbnail.url) === null ? '' : resolveYatteeUrl(thumbnail.url, serverUrl) }))
+    .filter(thumbnail => boundedMediaUrl(thumbnail.url) !== null)
 }
 
 /**
@@ -132,11 +135,12 @@ function resolveThumbnails(thumbnails, serverUrl) {
  */
 export function normalizeYatteeVideo(video, serverUrl, proxyVideos) {
   if (!isRecord(video)) video = {}
-  const resolve = url => resolveYatteeUrl(url, serverUrl)
-  const isAllowed = url => typeof url === 'string' && url !== '' && (!proxyVideos || url.startsWith(`${serverUrl}/`))
+  // An address past the bound is dropped before resolving parses it whole
+  const resolve = url => boundedMediaUrl(url) === null ? '' : resolveYatteeUrl(url, serverUrl)
+  const isAllowed = url => boundedMediaUrl(url) !== null && (!proxyVideos || url.startsWith(`${serverUrl}/`))
   const isHls = format => format.container === 'hls' || /mpegurl/i.test(format.type ?? '')
 
-  const formatStreams = objectList(video.formatStreams)
+  const formatStreams = objectList(video.formatStreams, MAX_MEDIA_FORMATS)
     .map(format => ({ ...format, url: resolve(format.url) }))
     .filter(format => isAllowed(format.url))
 
@@ -156,7 +160,16 @@ export function normalizeYatteeVideo(video, serverUrl, proxyVideos) {
     authorThumbnails: resolveThumbnails(video.authorThumbnails, serverUrl),
     videoThumbnails: resolveThumbnails(video.videoThumbnails, serverUrl),
     // The server leaves the channel IDs of recommendations empty
-    recommendedVideos: objectList(video.recommendedVideos).map(recommendation => ({ ...recommendation, authorId: recommendation.authorId || null })),
+    recommendedVideos: objectList(video.recommendedVideos, MAX_RECOMMENDED_VIDEOS).map(recommendation => ({
+      ...recommendation,
+      authorId: recommendation.authorId || null,
+      ...(Array.isArray(recommendation.videoThumbnails)
+        ? { videoThumbnails: resolveThumbnails(recommendation.videoThumbnails, serverUrl) }
+        : {}),
+      ...(Array.isArray(recommendation.authorThumbnails)
+        ? { authorThumbnails: resolveThumbnails(recommendation.authorThumbnails, serverUrl) }
+        : {}),
+    })),
     hlsUrl,
     dashUrl: null,
     formatStreams: formatStreams
@@ -166,10 +179,10 @@ export function normalizeYatteeVideo(video, serverUrl, proxyVideos) {
         size: format.width && format.height ? `${format.width}x${format.height}` : '0x0',
         qualityLabel: format.qualityLabel ?? format.resolution ?? format.quality,
       })),
-    adaptiveFormats: objectList(video.adaptiveFormats)
+    adaptiveFormats: objectList(video.adaptiveFormats, MAX_MEDIA_FORMATS)
       .map(format => ({ ...format, url: resolve(format.url) }))
       .filter(format => isAllowed(format.url)),
-    captions: objectList(video.captions)
+    captions: objectList(video.captions, MAX_CAPTION_TRACKS)
       .map(caption => ({
         label: caption.label,
         language_code: caption.languageCode ?? caption.language_code,

@@ -250,7 +250,8 @@ test('bounds reusable stream requests and their storyboard fragments', () => {
     requested_subtitles: { en: { url: 'https://x.test/en.vtt' } }
   }
   const requests = getExternalStreamRequests(info)
-  assert.equal(requests.length, 1000)
+  // The storyboard, the bounded formats, and the one subtitle
+  assert.equal(requests.length, 258)
   assert.equal(requests[0].protocol, 'mhtml')
 
   const reusable = toReusableStreamRequests([storyboard, ...info.formats])

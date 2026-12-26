@@ -4,6 +4,7 @@ import { getCompatibleAdaptiveFormats } from './compatibleAdaptiveFormats'
 import { generateAudioTrackField } from '../api/local'
 import { getYatteeUpstreamUrl } from '../api/yattee'
 import { mapConcurrently } from '../concurrent-map'
+import { boundedMediaUrl, limitMediaList, MAX_MEDIA_FORMATS } from '../../../mediaLimits'
 
 // Browsers only open six connections per server, and a probe's timeout starts with its
 // request, so starting every probe at once lets the queued ones time out on slow servers
@@ -90,9 +91,13 @@ function convertYatteeToLocalFormat(format, byteRanges, lengthSeconds) {
  */
 export async function createYatteeDashManifest(adaptiveFormats, lengthSeconds, serverUrl) {
   // Every probe costs a request, so skip the formats the player can't decode anyway
+  // Every format kept here costs a probe request, so the list is capped
+  // before it is filtered or probed whole
+  const boundedFormats = limitMediaList(adaptiveFormats, MAX_MEDIA_FORMATS)
+    .filter(format => boundedMediaUrl(format?.url) !== null)
   const supportedFormats = typeof MediaSource === 'undefined'
-    ? adaptiveFormats
-    : adaptiveFormats.filter(format => MediaSource.isTypeSupported(normalizeMimeType(format.type)))
+    ? boundedFormats
+    : boundedFormats.filter(format => MediaSource.isTypeSupported(normalizeMimeType(format.type)))
 
   const results = await mapConcurrently(supportedFormats, PROBE_CONCURRENCY, async (format) => {
     try {

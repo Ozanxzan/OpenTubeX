@@ -6,6 +6,7 @@ import { getSabrFormatId } from './formatIds'
 import { SABR_LIVE_CAPTION_MIME_TYPE } from './SabrLiveCaptionParser'
 import { toStyledYouTubeCaptionUrl } from './youtubeTimedText'
 import { isUsableStoryboardIntervalMs, isUsableStoryboardSpec, MAX_STORYBOARD_CUES, MAX_STORYBOARD_SPECS, MAX_STORYBOARD_URL_LENGTH } from '../../../main/ytDlpStoryboard'
+import { boundedMediaUrl, limitMediaList, MAX_CAPTION_TRACKS, MAX_MEDIA_FORMATS } from '../../../mediaLimits'
 
 /**
  * @typedef {{
@@ -158,6 +159,12 @@ class SabrManifestParser {
 
     /** @type {SabrManifest} */
     const manifestData = JSON.parse(decodeURIComponent(uri.slice(uriPrefixLength)))
+    // The variants below pair every audio stream with every video stream,
+    // so the format list is capped before it is swept or paired whole
+    manifestData.formats = limitMediaList(manifestData.formats, MAX_MEDIA_FORMATS)
+    manifestData.captions = limitMediaList(manifestData.captions, MAX_CAPTION_TRACKS)
+      .filter(caption => boundedMediaUrl(caption?.url) !== null)
+    manifestData.liveCaptions = limitMediaList(manifestData.liveCaptions, MAX_CAPTION_TRACKS)
 
     const worstVideoFormat = manifestData.formats.reduce((previousFormat, currentFormat) => {
       if (currentFormat.width === undefined) {

@@ -80,6 +80,48 @@ export class ResponseTooLargeError extends Error {
 }
 
 /**
+ * Caps a response's body at a size for a reader that reads it whole itself,
+ * such as a library calling `response.json()` or `response.text()`. The body
+ * still streams and its status and headers stay readable; reading past the
+ * cap fails like a failed fetch instead of handing over a truncated body.
+ * A declared size alone does not fail it, so a HEAD answer that nobody reads
+ * passes however large the file it describes is.
+ * @param {Response} response
+ * @param {number} maxBytes
+ * @returns {Response}
+ */
+export function limitResponseBody(response, maxBytes) {
+  if (!response.body) {
+    // Capacitor's rawText answers carry the whole text and no body stream,
+    // so the cap can only refuse the text before it reaches a parser
+    const rawText = /** @type {any} */ (response)
+    if (response instanceof Response || typeof rawText.text !== 'function') return response
+    const text = async () => {
+      const value = await rawText.text()
+      if (value.length > maxBytes || new TextEncoder().encode(value).length > maxBytes) throw new ResponseTooLargeError()
+      return value
+    }
+    return { ...rawText, text, json: async () => JSON.parse(await text()) }
+  }
+  // A status outside the Response constructor's range (an opaque answer's 0,
+  // a 101) cannot be rebuilt around the capped stream, and its body is not
+  // one a reader can take whole anyway
+  if (response.status < 200 || response.status > 599 || [204, 205, 304].includes(response.status)) return response
+  let size = 0
+  const body = response.body.pipeThrough(new TransformStream({
+    transform(chunk, controller) {
+      size += chunk.byteLength
+      if (size > maxBytes) throw new ResponseTooLargeError()
+      controller.enqueue(chunk)
+    }
+  }))
+  const limited = new Response(body, response)
+  Object.defineProperty(limited, 'url', { value: response.url })
+  Object.defineProperty(limited, 'redirected', { value: response.redirected })
+  return limited
+}
+
+/**
  * Reads the text of a response, up to a size. Responses that declare or turn
  * out to be larger are cancelled.
  * @param {Response} response

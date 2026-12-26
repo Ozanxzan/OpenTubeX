@@ -1,3 +1,5 @@
+import { limitMediaList, MAX_MEDIA_FORMATS } from '../../../mediaLimits.js'
+
 // Allow normal differences in encoder padding and duration rounding.
 const DURATION_TOLERANCE_MS = 1000
 
@@ -8,6 +10,9 @@ const DURATION_TOLERANCE_MS = 1000
  * @returns {import('youtubei.js').Misc.Format[]}
  */
 export function getCompatibleAdaptiveFormats(formats) {
+  // Every manifest built from these formats is at most this large; a
+  // longer list is capped before it is swept or spread whole
+  formats = limitMediaList(formats, MAX_MEDIA_FORMATS)
   const audioDurations = formats
     .filter(format => format.has_audio && !format.has_video)
     .map(format => format.approx_duration_ms)

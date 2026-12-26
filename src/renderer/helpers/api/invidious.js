@@ -31,6 +31,7 @@ import i18n from '../../i18n/index'
 import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText } from '../../../platforms/request.js'
 import { SEARCH_CHAR_LIMIT } from '../../../constants'
 import { normalizeSearchSuggestions } from './search-suggestions.js'
+import { boundedMediaUrl, MAX_CAPTION_TRACKS, MAX_MEDIA_FORMATS, MAX_RECOMMENDED_VIDEOS, MAX_THUMBNAILS } from '../../../mediaLimits.js'
 
 const {
   normalizeInvidiousSubscriptionFeed,
@@ -50,8 +51,19 @@ function isYatteeBackend() {
 }
 
 /** The record entries of a list field an instance sent, or none when it sent another shape. */
-function objectList(value) {
-  return Array.isArray(value) ? value.filter(isRecord) : []
+function objectList(value, limit) {
+  return Array.isArray(value) ? value.slice(0, limit).filter(isRecord) : []
+}
+
+/** Media entries whose address is one to parse, store, or request. */
+function mediaList(value, limit) {
+  return objectList(value, limit).filter(entry => boundedMediaUrl(entry.url) !== null)
+}
+
+/** The thumbnail lists of one video entry, bounded like the video's own. */
+function boundEntryThumbnails(entry) {
+  if (Array.isArray(entry.videoThumbnails)) entry.videoThumbnails = mediaList(entry.videoThumbnails, MAX_THUMBNAILS)
+  if (Array.isArray(entry.authorThumbnails)) entry.authorThumbnails = mediaList(entry.authorThumbnails, MAX_THUMBNAILS)
 }
 
 /**
@@ -741,7 +753,8 @@ async function yatteeGetPlaylistInfo(playlistId, page, signal) {
 /** Fetch only related metadata from the configured instance. */
 export async function getInvidiousRelatedVideos(videoId, signal) {
   const response = await invidiousAPICall({ resource: 'videos', id: videoId, params: { fields: 'recommendedVideos' }, signal })
-  const videos = objectList(response?.recommendedVideos)
+  const videos = objectList(response?.recommendedVideos, MAX_RECOMMENDED_VIDEOS)
+  videos.forEach(boundEntryThumbnails)
   normalizeInvidiousRecommendedVideos(videos)
   return videos.map(video => ({ ...video, type: 'video' }))
 }
@@ -762,7 +775,7 @@ export async function getInvidiousPreviewFormats(videoId, signal) {
   })
   if (response?.videoId !== videoId || response.liveNow || response.isUpcoming || response.isPostLiveDvr) return []
   const video = yattee ? normalizeYatteeVideo(response, server, proxy) : response
-  return [...objectList(video?.adaptiveFormats), ...objectList(video?.formatStreams)]
+  return [...mediaList(video?.adaptiveFormats, MAX_MEDIA_FORMATS), ...mediaList(video?.formatStreams, MAX_MEDIA_FORMATS)]
 }
 
 /**
@@ -771,8 +784,17 @@ export async function getInvidiousPreviewFormats(videoId, signal) {
  */
 function finishVideoInformation(video) {
   if (typeof video.title !== 'string') video.title = ''
-  video.authorThumbnails = objectList(video.authorThumbnails)
-  video.recommendedVideos = objectList(video.recommendedVideos)
+  // The watch page sweeps and builds from these lists whole, so they are
+  // capped at this boundary, with addresses past the bound dropped
+  video.formatStreams = mediaList(video.formatStreams, MAX_MEDIA_FORMATS)
+  video.adaptiveFormats = mediaList(video.adaptiveFormats, MAX_MEDIA_FORMATS)
+  video.captions = mediaList(video.captions, MAX_CAPTION_TRACKS)
+  video.videoThumbnails = mediaList(video.videoThumbnails, MAX_THUMBNAILS)
+  video.authorThumbnails = mediaList(video.authorThumbnails, MAX_THUMBNAILS)
+  video.hlsUrl = boundedMediaUrl(video.hlsUrl)
+  video.dashUrl = boundedMediaUrl(video.dashUrl)
+  video.recommendedVideos = objectList(video.recommendedVideos, MAX_RECOMMENDED_VIDEOS)
+  video.recommendedVideos.forEach(boundEntryThumbnails)
   normalizeInvidiousRecommendedVideos(video.recommendedVideos)
   video.musicMediaType = classifyInvidiousMusicMediaType(video)
   return video

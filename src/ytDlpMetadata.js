@@ -3,6 +3,7 @@
 
 import { isDubbedCaptionLanguage, isSameLanguage } from './captionLanguages.js'
 import { MAX_STORYBOARD_URL_LENGTH } from './main/ytDlpStoryboard.js'
+import { boundedMediaUrl, limitMediaList, MAX_CAPTION_TRACKS, MAX_MEDIA_FORMATS } from './mediaLimits.js'
 
 const PLAYBACK_FORMAT_OUTPUT_FIELDS = [
   'format_id',
@@ -119,6 +120,7 @@ export function parseYtDlpPlaybackInfo(stdout, stderr = '') {
   }
   const singleFormat = media.single_format
   delete media.single_format
+  if (Array.isArray(media.formats)) media.formats = limitMediaList(media.formats, MAX_MEDIA_FORMATS)
   if ((!Array.isArray(media.formats) || media.formats.length === 0) && typeof singleFormat?.url === 'string') {
     media.formats = [singleFormat]
   }
@@ -223,6 +225,32 @@ const MAX_EXTERNAL_STREAM_REQUESTS = 1000
 const MAX_STORYBOARD_FRAGMENT_URLS = 10_000
 
 /**
+ * The subtitle entries of yt-dlp's `requested_subtitles`, examined only up
+ * to the caption bound: building every entry of a hostile object first
+ * would sweep it whole before any cap could apply.
+ * @param {unknown} requestedSubtitles
+ * @returns {[string, any][]}
+ */
+function requestedSubtitleEntries(requestedSubtitles) {
+  const entries = []
+  if (requestedSubtitles === null || typeof requestedSubtitles !== 'object') return entries
+  for (const language in requestedSubtitles) {
+    if (!Object.hasOwn(requestedSubtitles, language)) continue
+    entries.push([language, requestedSubtitles[language]])
+    if (entries.length >= MAX_CAPTION_TRACKS) break
+  }
+  return entries
+}
+
+/**
+ * @param {unknown} requestedSubtitles
+ * @returns {any[]} the bounded subtitle values of {@link requestedSubtitleEntries}
+ */
+export function getRequestedSubtitleValues(requestedSubtitles) {
+  return requestedSubtitleEntries(requestedSubtitles).map(([, subtitle]) => subtitle)
+}
+
+/**
  * The requests of external media whose headers and cookies the app adds to
  * the player's requests: its formats, storyboard and subtitles.
  * @param {Record<string, any>} info yt-dlp's playback metadata
@@ -232,12 +260,10 @@ export function getExternalStreamRequests(info) {
   const storyboard = info.storyboard?.protocol === 'mhtml'
     ? [{ ...info.storyboard, url: info.storyboard.fragments?.[0]?.url }]
     : []
-  const formats = Array.isArray(info.formats) ? info.formats : []
-  const subtitles = info.requested_subtitles && typeof info.requested_subtitles === 'object'
-    ? Object.values(info.requested_subtitles).slice(0, MAX_EXTERNAL_STREAM_REQUESTS)
-        .filter(subtitle => subtitle && typeof subtitle === 'object')
-    : []
-  return [...storyboard, ...formats.slice(0, MAX_EXTERNAL_STREAM_REQUESTS), ...subtitles]
+  const formats = limitMediaList(info.formats, MAX_MEDIA_FORMATS)
+  const subtitles = getRequestedSubtitleValues(info.requested_subtitles)
+    .filter(subtitle => subtitle && typeof subtitle === 'object')
+  return [...storyboard, ...formats, ...subtitles]
     .slice(0, MAX_EXTERNAL_STREAM_REQUESTS)
 }
 
@@ -252,8 +278,8 @@ export function toReusableStreamRequests(requests) {
     url: request.protocol === 'mhtml' && typeof request.url === 'string' &&
       request.url.length > MAX_STORYBOARD_URL_LENGTH
       ? null
-      : toNonEmptyString(request.url),
-    manifest_url: toNonEmptyString(request.manifest_url),
+      : boundedMediaUrl(request.url),
+    manifest_url: boundedMediaUrl(request.manifest_url),
     protocol: typeof request.protocol === 'string' ? request.protocol : '',
     http_headers: Object.fromEntries(Object.entries(request.http_headers ?? {})
       .filter(([name, value]) => EXTERNAL_STREAM_HEADER_NAMES.has(name.toLowerCase()) && typeof value === 'string')),
@@ -312,8 +338,8 @@ export function mapPlaybackFormat(format) {
 
   return {
     formatId: String(format.format_id),
-    url: toNonEmptyString(format.url),
-    manifestUrl: toNonEmptyString(format.manifest_url),
+    url: boundedMediaUrl(format.url),
+    manifestUrl: boundedMediaUrl(format.manifest_url),
     protocol: typeof format.protocol === 'string' ? format.protocol : '',
     ext: getPlaybackFormatExtension(format),
     container: toNonEmptyString(format.container),
@@ -347,8 +373,8 @@ export function mapPlaybackFormat(format) {
 export function getOriginalAudioLanguage(formats) {
   if (!Array.isArray(formats)) return null
 
-  for (const format of formats) {
-    const url = toNonEmptyString(format?.url)
+  for (const format of limitMediaList(formats, MAX_MEDIA_FORMATS)) {
+    const url = boundedMediaUrl(format?.url)
     if (url === null) continue
 
     let xtags
@@ -383,7 +409,7 @@ export function mapPlaybackCaptions(requestedSubtitles, manualSubtitles = null, 
   const captions = new Map()
   const captionTranslations = new Map()
 
-  for (const [requestedLanguage, subtitle] of Object.entries(requestedSubtitles)) {
+  for (const [requestedLanguage, subtitle] of requestedSubtitleEntries(requestedSubtitles)) {
     if (subtitle === null || typeof subtitle !== 'object') continue
     const mimeType = {
       vtt: 'text/vtt',
@@ -393,7 +419,7 @@ export function mapPlaybackCaptions(requestedSubtitles, manualSubtitles = null, 
     }[subtitle.ext]
     if (typeof mimeType !== 'string') continue
 
-    const subtitleUrl = toNonEmptyString(subtitle.url)
+    const subtitleUrl = boundedMediaUrl(subtitle.url)
     if (subtitleUrl === null) continue
 
     let url
@@ -421,7 +447,8 @@ export function mapPlaybackCaptions(requestedSubtitles, manualSubtitles = null, 
     const manualTracks = manualSubtitles && typeof manualSubtitles === 'object'
       ? manualSubtitles[requestedLanguage]
       : null
-    const isManual = Array.isArray(manualTracks) && manualTracks.some(track =>
+    // One language lists a few subtitle file formats, not a list to sweep whole
+    const isManual = Array.isArray(manualTracks) && manualTracks.slice(0, 64).some(track =>
       track && typeof track === 'object' && track.ext === subtitle.ext && track.url === subtitleUrl
     )
     const caption = {
@@ -504,7 +531,7 @@ export function mapDownloadSubtitleLanguages(requestedSubtitles, manualSubtitles
   /** @type {DownloadSubtitleLanguage[]} */
   const translations = []
 
-  for (const [code, subtitle] of Object.entries(requestedSubtitles)) {
+  for (const [code, subtitle] of requestedSubtitleEntries(requestedSubtitles)) {
     // `--sub-langs` separates languages with commas
     if (code === '' || code.includes(',') || subtitle === null || typeof subtitle !== 'object') continue
     const name = toNonEmptyString(subtitle.name)
@@ -516,7 +543,7 @@ export function mapDownloadSubtitleLanguages(requestedSubtitles, manualSubtitles
 
     let parameters
     try {
-      parameters = new URL(toNonEmptyString(subtitle.url) ?? '').searchParams
+      parameters = new URL(boundedMediaUrl(subtitle.url) ?? '').searchParams
     } catch {
       continue
     }

@@ -56,7 +56,7 @@ import { getSavedChannelPreference } from '../channel-preferences.js'
 import { isSignedInToYouTube } from '../youtube-account-state.js'
 import { calculatePublishedDate, deepCopy, extractNumberFromString, getChannelPlaylistId, getRelativeTimeFromDate } from '../utils'
 import { withTimeoutFallback } from '../../../sharedUtils.js'
-import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText } from '../../../platforms/request.js'
+import { MAX_PLATFORM_RESPONSE_BYTES, limitResponseBody, readLimitedText } from '../../../platforms/request.js'
 
 // Linking every comment of a page with a new instance rebuilds its matchers each time
 const commentAutolinker = new Autolinker()
@@ -109,6 +109,26 @@ export async function localApiFetch(input, init) {
   } else {
     response = await fetch(input, init)
   }
+
+  // Every Innertube instance the app creates fetches through here, and
+  // youtubei.js reads those bodies whole itself, so cap them here rather
+  // than at each call site. Media is the exception: the library fetches
+  // googlevideo segments through this same function to build a DASH
+  // manifest from an OTF segment and to download a format, and a segment
+  // may pass the cap. Playback itself never comes through here; Shaka and
+  // the SABR scheme fetch their segments separately.
+  // The host that answered decides, not the one asked: a media address that
+  // redirects elsewhere must not carry the exception with it. An answer
+  // without a final address falls back to the requested one.
+  const hostnameOf = source => {
+    try {
+      return new URL(typeof source === 'string' ? source : (source?.href ?? source?.url)).hostname
+    } catch {
+      return ''
+    }
+  }
+  const isMedia = (hostnameOf(response) || hostnameOf(input)).endsWith('.googlevideo.com')
+  if (!isMedia) response = limitResponseBody(response, MAX_PLATFORM_RESPONSE_BYTES)
 
   // After any real YouTube browse/search/channel API call succeeds, warm one
   // unlinkable visitorData so the very first video open (especially on mobile

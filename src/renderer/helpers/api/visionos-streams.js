@@ -1,5 +1,7 @@
 // @ts-check
 
+import { MAX_MEDIA_FORMATS, MAX_MEDIA_URL_LENGTH } from '../../../mediaLimits.js'
+
 const FALLBACK_KEY = 'visionOsStreamsFallback'
 const REFUSALS_KEY = 'visionOsStreamsRefusals'
 
@@ -122,7 +124,10 @@ export function getVisionOsStreamsFallbackReason(playerResponse, videoId) {
 
   const formats = playerResponse.streamingData?.adaptiveFormats
   if (!Array.isArray(formats) || formats.length === 0) return 'no adaptive formats'
-  if (formats.some(format => typeof format.url !== 'string')) return 'formats without a direct URL'
+  // More formats than a video lists, or an address past the bound, is not
+  // a response to sweep or parse whole; the WEB streams serve instead
+  if (formats.length > MAX_MEDIA_FORMATS) return 'too many adaptive formats'
+  if (formats.some(format => typeof format.url !== 'string' || format.url.length > MAX_MEDIA_URL_LENGTH)) return 'formats without a direct URL'
   if (formats.some(format => format.drmFamilies)) return 'DRM protected formats'
   if (formats.some(isInStreamsTokenExperiment)) return STREAMS_TOKEN_EXPERIMENT_REASON
   return null

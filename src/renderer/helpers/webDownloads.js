@@ -13,6 +13,8 @@
 // audio-only ones. Nobody should download a silent video by
 // mistake.
 
+import { limitMediaList, MAX_MEDIA_FORMATS } from '../../mediaLimits.js'
+
 const CONTAINER_EXTENSIONS = new Set([
   'mp4', 'webm', 'm4a', 'm4v', 'mp3', 'ogg', 'opus', 'aac', 'wav', 'mkv', 'mov', '3gp', '3gpp', 'flv'
 ])
@@ -130,6 +132,8 @@ function audioTrackKind(format) {
  * @returns {{ label: string, url: string, filename: string }[]}
  */
 export function webDownloadOptions({ instance, videoId, title, formatStreams = [], adaptiveFormats = [] }) {
+  formatStreams = limitMediaList(formatStreams, MAX_MEDIA_FORMATS)
+  adaptiveFormats = limitMediaList(adaptiveFormats, MAX_MEDIA_FORMATS)
   const base = String(instance ?? '').trim().replace(/\/+$/, '')
   if (!base || !videoId) return []
 

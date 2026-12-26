@@ -6,7 +6,7 @@ import store from '../store/index'
 import { getDownloadTemplateOptions, parseCustomDownloadTemplates } from './downloadTemplates'
 import { normalizeAutomaticDownloadRule, parseAutomaticDownloadRules } from './automaticDownloadRules'
 import { buildYtDlpDownloadArguments, extractWithRateLimitFallback, isRateLimitedExtraction, playbackClientArguments, playbackSubtitleArguments, playlistDownloadPartLimit, withGlobalSectionsFlag, ytDlpMediaInput } from '../../ytDlpArguments'
-import { EXTERNAL_PLAYBACK_FORMAT_SELECTOR, PLAYBACK_INFO_OUTPUT_TEMPLATE, EXTERNAL_PLAYBACK_INFO_OUTPUT_TEMPLATE, parseYtDlpPlaybackInfo, mapPlaybackFormat, mapPlaybackCaptions, mapDownloadSubtitleLanguages, getOriginalAudioLanguage, mapExternalPlaybackMetadata, toFiniteNumber, toNonEmptyString, getExternalStreamRequests, toReusableStreamRequests } from '../../ytDlpMetadata'
+import { EXTERNAL_PLAYBACK_FORMAT_SELECTOR, PLAYBACK_INFO_OUTPUT_TEMPLATE, EXTERNAL_PLAYBACK_INFO_OUTPUT_TEMPLATE, parseYtDlpPlaybackInfo, mapPlaybackFormat, mapPlaybackCaptions, mapDownloadSubtitleLanguages, getOriginalAudioLanguage, mapExternalPlaybackMetadata, toFiniteNumber, toNonEmptyString, getExternalStreamRequests, getRequestedSubtitleValues, toReusableStreamRequests } from '../../ytDlpMetadata'
 import { buildYtDlpStoryboardVtt } from '../../main/ytDlpStoryboard'
 import { appFetch } from './appFetch'
 import { isYouTubeSubtitleUrl } from '../../youtubeSubtitle'
@@ -17,6 +17,7 @@ import { removeDownloadNotifications } from './notificationHistory'
 import { registerPluginOnce } from './capacitorPlugins'
 import { isKickUrl } from '../../kickUrls'
 import { isVideoId } from '../../sharedUtils'
+import { boundedMediaUrl, limitMediaList, MAX_RECOMMENDED_VIDEOS } from '../../mediaLimits'
 import { getDownloadHistoryId, holdMedia } from './watchedDownloads'
 
 const native = process.env.IS_CAPACITOR ? registerPluginOnce('YtDlp') : null
@@ -291,8 +292,8 @@ const capacitor = {
         const httpFormats = formats.filter(format => format.protocol === 'https' && format.url)
         // Register the mapped captions, which can rebuild YouTube translation URLs,
         // with the headers of the subtitle yt-dlp requested for the same URL
-        const requestedSubtitles = new Map(Object.values(info.requested_subtitles ?? {})
-          .filter(subtitle => subtitle?.url?.startsWith('https://'))
+        const requestedSubtitles = new Map(getRequestedSubtitleValues(info.requested_subtitles)
+          .filter(subtitle => boundedMediaUrl(subtitle?.url)?.startsWith('https://'))
           .map(subtitle => [new URL(subtitle.url).toString(), subtitle]))
         const subtitles = [...playbackCaptions.captions, ...playbackCaptions.captionTranslations]
           .filter(caption => caption.url.startsWith('https://'))
@@ -341,7 +342,7 @@ const capacitor = {
         channel: toNonEmptyString(info.channel),
         channelUrl: toNonEmptyString(info.channel_url) ?? getCreatorUrl(info),
         channelThumbnail: info.channel ? creatorAvatarUrl : null,
-        thumbnail: toNonEmptyString(info.thumbnail),
+        thumbnail: boundedMediaUrl(info.thumbnail),
         webpageUrl: toNonEmptyString(info.webpage_url),
         viewCount: toFiniteNumber(info.view_count),
         uploadDate: toNonEmptyString(info.upload_date),
@@ -349,7 +350,7 @@ const capacitor = {
         liveStatus: toNonEmptyString(info.live_status),
         duration: toFiniteNumber(info.duration),
         externalMetadata: mapExternalPlaybackMetadata(info),
-        hlsManifestUrl: toNonEmptyString(info.manifest_url) ?? formats.find(format => format.protocol === 'm3u8_native' && format.manifest_url)?.manifest_url ?? null,
+        hlsManifestUrl: boundedMediaUrl(info.manifest_url) ?? boundedMediaUrl(formats.find(format => format.protocol === 'm3u8_native' && format.manifest_url)?.manifest_url),
         storyboardVtt: buildYtDlpStoryboardVtt([info.storyboard], toFiniteNumber(info.duration)),
         ...playbackCaptions,
         subtitleLanguages: includeSubtitles ? mapDownloadSubtitleLanguages(info.requested_subtitles, info.subtitles, isYouTubeVideo) : null,
@@ -364,7 +365,7 @@ const capacitor = {
   async ytDlpGetRecommendations(currentVideoId) {
     try {
       const info = await extract(['--flat-playlist', '--playlist-end', '30', '--dump-single-json', 'https://www.youtube.com/feed/recommended'], true)
-      return (info.entries ?? []).filter(entry => isVideoId(entry.id) && entry.id !== currentVideoId).map(entry => ({
+      return limitMediaList(info.entries, MAX_RECOMMENDED_VIDEOS).filter(entry => isVideoId(entry.id) && entry.id !== currentVideoId).map(entry => ({
         type: 'video',
         videoId: entry.id,
         title: entry.title || entry.id,

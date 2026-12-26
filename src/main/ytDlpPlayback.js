@@ -18,6 +18,7 @@ import { registerExternalStreamCookies, registerExternalStreamHeaders } from './
 import { withYtDlpCookies } from './ytDlpCookieFile'
 import { usesYtDlpCookiesFor } from '../ytDlpCookieUses'
 import { isVideoId } from '../sharedUtils'
+import { boundedMediaUrl, limitMediaList, MAX_RECOMMENDED_VIDEOS } from '../mediaLimits'
 
 const execFileAsync = promisify(execFile)
 
@@ -451,7 +452,7 @@ async function getPlaybackInfo(event, signal, videoId, useAuthentication, includ
     channel: toNonEmptyString(info.channel),
     channelUrl: toNonEmptyString(info.channel_url) ?? getCreatorUrl(info),
     channelThumbnail: info.channel ? creatorAvatarUrl : null,
-    thumbnail: toNonEmptyString(info.thumbnail),
+    thumbnail: boundedMediaUrl(info.thumbnail),
     webpageUrl: toNonEmptyString(info.webpage_url),
     viewCount: toFiniteNumber(info.view_count),
     uploadDate: toNonEmptyString(info.upload_date),
@@ -459,9 +460,8 @@ async function getPlaybackInfo(event, signal, videoId, useAuthentication, includ
     liveStatus: toNonEmptyString(info.live_status),
     duration: toFiniteNumber(info.duration),
     externalMetadata: mapExternalPlaybackMetadata(info),
-    hlsManifestUrl: toNonEmptyString(info.manifest_url) ??
-      formats.find(format => format.protocol === 'm3u8_native' && format.manifest_url)?.manifest_url ??
-      null,
+    hlsManifestUrl: boundedMediaUrl(info.manifest_url) ??
+      boundedMediaUrl(formats.find(format => format.protocol === 'm3u8_native' && format.manifest_url)?.manifest_url),
     storyboardVtt: buildYtDlpStoryboardVtt([info.storyboard], toFiniteNumber(info.duration)),
     captions,
     captionTranslations,
@@ -650,7 +650,7 @@ export async function handleYtDlpGetRecommendations(event, currentVideoId) {
 
   if (!Array.isArray(info.entries)) return []
 
-  return info.entries.flatMap((rawEntry) => {
+  return limitMediaList(info.entries, MAX_RECOMMENDED_VIDEOS).flatMap((rawEntry) => {
     if (rawEntry === null || typeof rawEntry !== 'object') return []
 
     const videoId = toNonEmptyString(rawEntry.id)

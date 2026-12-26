@@ -130,6 +130,7 @@ import {
 } from '../../helpers/player/utils'
 import { buildCaptionList } from '../../helpers/player/captionTracks'
 import { getCaptionTranslationSource, isDubbedCaptionLanguage, isSameLanguage } from '../../../captionLanguages'
+import { boundedMediaUrl, limitMediaList, MAX_CAPTION_TRACKS, MAX_MEDIA_FORMATS, MAX_RECOMMENDED_VIDEOS, MAX_THUMBNAILS } from '../../../mediaLimits'
 import { preloadRssEpisodes } from '../../helpers/player/upcomingMediaPreload'
 import { getMusicTrackArtist, MUSIC_MEDIA_TYPE } from '../../helpers/player/musicMediaType'
 import { getYatteeStoryboard, getYatteeStreamExpiry, isYatteeServerPlayableOnAndroid } from '../../helpers/api/yattee'
@@ -2128,6 +2129,23 @@ export default defineComponent({
           musicMediaTypePromise,
           metadataFromPlayback,
         } = videoInfo
+        // The lists below are swept and built from whole further down, so
+        // they are capped here, before any of that work starts
+        if (result.streaming_data) {
+          result.streaming_data.adaptive_formats = limitMediaList(result.streaming_data.adaptive_formats, MAX_MEDIA_FORMATS)
+          result.streaming_data.formats = limitMediaList(result.streaming_data.formats, MAX_MEDIA_FORMATS)
+          result.streaming_data.hls_manifest_url = boundedMediaUrl(result.streaming_data.hls_manifest_url) ?? undefined
+          result.streaming_data.dash_manifest_url = boundedMediaUrl(result.streaming_data.dash_manifest_url) ?? undefined
+          result.streaming_data.server_abr_streaming_url = boundedMediaUrl(result.streaming_data.server_abr_streaming_url) ?? undefined
+        }
+        if (result.captions) {
+          result.captions.caption_tracks = limitMediaList(result.captions.caption_tracks, MAX_CAPTION_TRACKS)
+            .filter(caption => boundedMediaUrl(caption?.base_url) !== null)
+          result.captions.translation_languages = limitMediaList(result.captions.translation_languages, MAX_CAPTION_TRACKS)
+        }
+        if (result.basic_info) {
+          result.basic_info.thumbnail = limitMediaList(result.basic_info.thumbnail, MAX_THUMBNAILS)
+        }
         if (!lateWatchNext) this.watchNextPending = !!watchNextPromise
 
         // The late metadata starts over from the /player type until its YouTube Music lookup is back
@@ -2224,8 +2242,8 @@ export default defineComponent({
         if (result.page[1]) this.commentsDisabled = areLocalCommentsDisabled(result)
 
         // The settings can change the content language while the video loads
-        this.recommendedVideos = parseInRequestLanguage(result, () => result.watch_next_feed
-          ?.filter((item) => {
+        this.recommendedVideos = parseInRequestLanguage(result, () => limitMediaList(result.watch_next_feed, MAX_RECOMMENDED_VIDEOS)
+          .filter((item) => {
             return item.type === 'CompactVideo' || item.type === 'CompactMovie' ||
               (item.type === 'LockupView' && (item.content_type === 'VIDEO' || item.content_type === 'STATION' || item.content_type === 'MOVIE'))
           })
@@ -2650,10 +2668,10 @@ export default defineComponent({
           if (useRemoteManifest) {
             // Without SABR, ongoing streams and premieres use HLS at the live edge.
             // Remote DASH can advertise a rewind range whose segments are unavailable.
-            const hlsManifestUrl = result.streaming_data?.hls_manifest_url ?? androidLiveHlsManifestUrl
+            const hlsManifestUrl = result.streaming_data?.hls_manifest_url ?? boundedMediaUrl(androidLiveHlsManifestUrl)
             const dashManifestUrl = this.isPostLiveDvr
               ? result.streaming_data?.dash_manifest_url ??
-                ((getLiveDvrWindowSeconds(hlsManifestUrl) ?? 0) <= 30 ? androidLiveDashManifestUrl : null)
+                ((getLiveDvrWindowSeconds(hlsManifestUrl) ?? 0) <= 30 ? boundedMediaUrl(androidLiveDashManifestUrl) : null)
               : null
             if (dashManifestUrl) {
               this.manifestSrc = dashManifestUrl

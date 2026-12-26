@@ -877,3 +877,16 @@ JSON selalu UTF-8 seperti response.json.
 Lint, typecheck, test wilayah 128 lulus, web-local-api 1 gagal
 pre-existing. Sisa body internal youtubei.js, sync server, binary
 yt-dlp/ffmpeg, array format media umum.
+
+### 2026-12-26 ronde 53, commit ronde ini
+
+Pekerja 1: cap body 16 MiB semua Innertube di localApiFetch,
+kecuali host media googlevideo, rawText Capacitor ikut ter-cap.
+Pekerja 2: mediaLimits format 256, caption 512, thumbnail 32,
+recommended 100, URL media 8192 di yt-dlp/Yattee/Invidious/
+YouTubei/visionOS/SABR/download.
+Peninjau: redirect googlevideo ke host lain kena cap, status
+opaque tidak melempar, typecheck rawText diperbaiki.
+Lint, typecheck, test wilayah 149 lulus, web-local-api 1 gagal
+pre-existing. Sisa sweep format local.js sebelum Watch, daftar
+Yattee/Invidious lain, chapters yt-dlp.

@@ -3,7 +3,8 @@ import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import vm from 'node:vm'
 
-import { getOriginalAudioLanguage, mapDownloadSubtitleLanguages, mapPlaybackCaptions } from '../../src/ytDlpMetadata.js'
+import { getOriginalAudioLanguage, getRequestedSubtitleValues, mapDownloadSubtitleLanguages, mapPlaybackCaptions } from '../../src/ytDlpMetadata.js'
+import { boundedMediaUrl, limitMediaList, MAX_RECOMMENDED_VIDEOS } from '../../src/mediaLimits.js'
 import { buildYtDlpDownloadArguments, extractWithRateLimitFallback, isRateLimitedExtraction, ytDlpMediaInput } from '../../src/ytDlpArguments.js'
 import { isKickUrl } from '../../src/kickUrls.js'
 import { isVideoId } from '../../src/sharedUtils.js'
@@ -175,6 +176,10 @@ test('iOS excludes external HLS manifests whose segments cannot use native trans
     mapDownloadSubtitleLanguages,
     mapExternalPlaybackMetadata: () => null,
     mapPlaybackFormat: value => value,
+    boundedMediaUrl,
+    limitMediaList,
+    MAX_RECOMMENDED_VIDEOS,
+    getRequestedSubtitleValues,
     buildYtDlpStoryboardVtt: () => null,
     loadCreatorAvatarLookup: async () => ({ completeYtDlpCreator: async info => info, getCreatorUrl: () => null, resolveYtDlpCreatorAvatarUrl: async () => null }),
     NO_CREATOR_LOOKUP: { completeYtDlpCreator: async info => info, getCreatorUrl: () => null, resolveYtDlpCreatorAvatarUrl: async () => null },
@@ -235,6 +240,10 @@ test('iOS native subtitle registration retains translated and authored track ide
     mapDownloadSubtitleLanguages,
     mapExternalPlaybackMetadata: () => null,
     mapPlaybackFormat: value => value,
+    boundedMediaUrl,
+    limitMediaList,
+    MAX_RECOMMENDED_VIDEOS,
+    getRequestedSubtitleValues,
     buildYtDlpStoryboardVtt: () => null,
     loadCreatorAvatarLookup: async () => ({ completeYtDlpCreator: async info => info, getCreatorUrl: () => null, resolveYtDlpCreatorAvatarUrl: async () => null }),
     NO_CREATOR_LOOKUP: { completeYtDlpCreator: async info => info, getCreatorUrl: () => null, resolveYtDlpCreatorAvatarUrl: async () => null },
@@ -292,6 +301,10 @@ test('iOS routes YouTube playback formats through the native media bridge', asyn
     mapDownloadSubtitleLanguages,
     mapExternalPlaybackMetadata: () => null,
     mapPlaybackFormat: value => value,
+    boundedMediaUrl,
+    limitMediaList,
+    MAX_RECOMMENDED_VIDEOS,
+    getRequestedSubtitleValues,
     buildYtDlpStoryboardVtt: () => null,
     loadCreatorAvatarLookup: async () => ({ completeYtDlpCreator: async info => info, getCreatorUrl: () => null, resolveYtDlpCreatorAvatarUrl: async () => null }),
     NO_CREATOR_LOOKUP: { completeYtDlpCreator: async info => info, getCreatorUrl: () => null, resolveYtDlpCreatorAvatarUrl: async () => null },
@@ -341,6 +354,10 @@ test('mobile playback retries YouTube extractions that YouTube rate-limited with
     mapDownloadSubtitleLanguages,
     mapExternalPlaybackMetadata: () => null,
     mapPlaybackFormat: value => value,
+    boundedMediaUrl,
+    limitMediaList,
+    MAX_RECOMMENDED_VIDEOS,
+    getRequestedSubtitleValues,
     buildYtDlpStoryboardVtt: () => null,
     loadCreatorAvatarLookup: async () => ({ completeYtDlpCreator: async info => info, getCreatorUrl: () => null, resolveYtDlpCreatorAvatarUrl: async () => null }),
     NO_CREATOR_LOOKUP: { completeYtDlpCreator: async info => info, getCreatorUrl: () => null, resolveYtDlpCreatorAvatarUrl: async () => null },

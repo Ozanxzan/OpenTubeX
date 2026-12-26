@@ -3,6 +3,8 @@ import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import vm from 'node:vm'
 
+import { MAX_PLATFORM_RESPONSE_BYTES, limitResponseBody } from '../../src/platforms/request.js'
+
 /**
  * @param {string} path
  * @param {string} startText
@@ -26,6 +28,9 @@ test('the web build requests YouTube without cookies or a script User-Agent', as
     Request,
     process: { env: { SUPPORTS_LOCAL_API: true } },
     warmLocalVisitorData: () => {},
+    limitResponseBody,
+    MAX_PLATFORM_RESPONSE_BYTES,
+    URL,
     fetch: async (input, init) => {
       requests.push({ input, init })
       return new Response('{}')
