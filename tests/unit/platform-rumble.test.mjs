@@ -323,6 +323,18 @@ test('searches channels', async () => {
   ])
 })
 
+test('reads follower counts without rescanning a long run of digits and commas', async () => {
+  // A description of nothing but "1," before the count: matching the count
+  // with a pattern that retries from every digit of the run rescans the
+  // rest of it each time, which froze parsing for minutes at this size
+  const counts = ['1,234 Followers', '.5 followers', ',,12 followers', '1 234 followers', '1k2 followers', 'them followers', '1.2K Followers']
+  const articles = counts.map((count, index) => `<article><a href="/c/Channel${index}"><h3>Channel ${index}</h3>${index === 0 ? `<p>${'1,'.repeat(50_000)}</p>` : ''}<span>${count}</span></a></article>`)
+  const { fetcher } = htmlFetch({ 'https://rumble.com/search/channel?q=example': `<html><body>${articles.join('')}</body></html>` })
+
+  const page = await rumble.search(fetcher, 'example', 'channels', null)
+  assert.deepEqual(page.results.map(({ channel }) => channel.followerCount), [1234, 5, 12, 234, 2, undefined, 1200])
+})
+
 test('reports when Cloudflare wants a browser to pass its check', async () => {
   const url = 'https://rumble.com/search/video?q=example'
   const fetcher = async () => new Response('Just a moment...', { status: 403, headers: { 'Content-Type': 'text/html', 'cf-mitigated': 'challenge' } })

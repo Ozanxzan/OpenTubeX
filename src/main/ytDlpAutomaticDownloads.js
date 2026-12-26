@@ -14,6 +14,7 @@ import { getDownloadTarget, isThumbnailUrl } from '../notificationHistory'
 import { loadNotificationImage } from './notificationImage'
 import { downloadManagedYtDlp, pushProxyArgument, resolveExecutable } from './ytDlpBinaries'
 import { isVideoId } from '../sharedUtils'
+import { dateTimestamp } from '../platforms/normalize.js'
 import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText } from '../platforms/request.js'
 
 /** @typedef {import('./ytDlpDownloads').YtDlpDownloadPayload} YtDlpDownloadPayload */
@@ -160,8 +161,11 @@ async function getAutomaticDiscoveryVideoIds(channelId) {
   for (const entry of feed.matchAll(/<entry\b[\s\S]*?<\/entry>/g)) {
     const entryChannelId = entry[0].match(/<yt:channelId>([^<]+)<\/yt:channelId>/)?.[1]
     const videoId = entry[0].match(/<yt:videoId>([^<]+)<\/yt:videoId>/)?.[1]
-    const published = Date.parse(entry[0].match(/<published>([^<]+)<\/published>/)?.[1])
-    if (entryChannelId === channelId && isVideoId(videoId) && Number.isFinite(published)) {
+    // dateTimestamp rejects a day the month doesn't have instead of
+    // rolling it into the next month, which could push an entry past a
+    // rule's enabledAt and authorize a download on an impossible date.
+    const published = dateTimestamp(entry[0].match(/<published>([^<]+)<\/published>/)?.[1])
+    if (entryChannelId === channelId && isVideoId(videoId) && published !== null) {
       videos.set(videoId, published)
     }
   }

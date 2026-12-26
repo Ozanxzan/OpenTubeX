@@ -621,6 +621,41 @@ function parseCount(value) {
 }
 
 /**
+ * The follower count in a channel header or search result, as matching
+ * `(\d[\d,.]*\s*[kmb]?)\s*followers?\b` case-insensitively did. That
+ * pattern retries from every digit of a long run of digits and commas
+ * that no "followers" follows, rescanning the rest of the run each time,
+ * which is quadratic in its length: a description of nothing but "1,"
+ * froze parsing for minutes within the response limit. Reading the
+ * count backwards from each "follower" instead keeps it to one pass,
+ * as a count that reaches one ends in the whole run of digits, commas
+ * and dots before it, with only spaces and a suffix between them.
+ * @param {string} value the text of the header or result
+ * @returns {number | undefined}
+ */
+function readFollowerCount(value) {
+  for (const match of value.matchAll(/follower/gi)) {
+    const start = match.index
+    let end = start + 'follower'.length
+    if (value[end] === 's' || value[end] === 'S') end++
+    // The word boundary after "follower" or "followers"
+    if (end < value.length && /\w/.test(value[end])) continue
+    let pos = start
+    while (pos > 0 && /\s/.test(value[pos - 1])) pos--
+    const suffixEnd = pos
+    if (pos > 0 && 'kKmMbB'.includes(value[pos - 1])) {
+      pos--
+      while (pos > 0 && /\s/.test(value[pos - 1])) pos--
+    }
+    const runEnd = pos
+    while (pos > 0 && /[\d,.]/.test(value[pos - 1])) pos--
+    const firstDigit = value.slice(pos, runEnd).search(/\d/)
+    if (firstDigit !== -1) return parseCount(value.slice(pos + firstDigit, suffixEnd))
+  }
+  return undefined
+}
+
+/**
  * Reads durations like "1:09:51" and "4:05".
  * @param {string | undefined} value
  * @returns {number | undefined}
@@ -749,7 +784,7 @@ function parseChannelPage(html, id) {
   const heading = elementContent(header, 'h1')
   const avatar = imageUrl(attribute(element(header, 'img', 'channel-header--img')?.tag, 'src'))
   const banner = imageUrl(attribute(element(header, 'img', 'channel-header--backsplash-img')?.tag, 'src'))
-  const followerCount = parseCount(/(\d[\d,.]*\s*[kmb]?)\s*followers?\b/i.exec(text(header))?.[1])
+  const followerCount = readFollowerCount(text(header))
   return {
     platform: PLATFORM,
     id: channelId,
@@ -940,7 +975,7 @@ function parseChannelResults(html) {
     const heading = elementContent(block, 'h3')
     const paragraph = elementContent(block, 'p')
     const description = paragraph !== undefined ? boundedText(text(paragraph), MAX_CHANNEL_DESCRIPTION_LENGTH) : ''
-    const followerCount = parseCount(/(\d[\d,.]*\s*[kmb]?)\s*followers?\b/i.exec(text(block))?.[1])
+    const followerCount = readFollowerCount(text(block))
     found.push({
       avatarKey: /\buser-image--img--id-([\w-]+)/.exec(block)?.[1],
       channel: {
