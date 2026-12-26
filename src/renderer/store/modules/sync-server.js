@@ -284,7 +284,10 @@ function replaceSyncAccount(replace) {
  * @returns {Promise<string>}
  */
 async function savedSyncServerToken() {
-  return await DBSettingHandlers.findValue('syncServerToken') ?? ''
+  // As in the settings store, a saved value that is not a string is no token,
+  // so it neither blocks a sign-in nor counts as another account.
+  const value = await DBSettingHandlers.findValue('syncServerToken')
+  return typeof value === 'string' ? value : ''
 }
 
 /**

@@ -243,7 +243,9 @@ export function normalizeSyncServerUrl(value) {
  * @returns {{ serverUrl: string, username: string } | null}
  */
 export function expiredSyncSession(settings) {
-  if (settings.syncServerToken !== '' || typeof settings.syncServerExpiredSession !== 'string' ||
+  // A token that is not a string is no token, so it cannot hide the record.
+  if ((typeof settings.syncServerToken === 'string' && settings.syncServerToken !== '') ||
+    typeof settings.syncServerExpiredSession !== 'string' ||
     !settings.syncServerExpiredSession) return null
   try {
     const parsed = JSON.parse(settings.syncServerExpiredSession)
@@ -272,7 +274,7 @@ export const UNFINISHED_DISCONNECT_SETTINGS = /** @type {const} */ ([
  * @param {{ syncServerToken?: string, syncServerUsername?: string, syncServerPrivacyMode?: string, syncServerPrivacyKey?: string, syncServerPrivacySalt?: string }} settings
  */
 export function isUnfinishedSyncDisconnect({ syncServerToken, syncServerUsername, syncServerPrivacyMode = 'unknown', syncServerPrivacyKey, syncServerPrivacySalt }) {
-  return !syncServerToken && !syncServerUsername &&
+  return !(typeof syncServerToken === 'string' && syncServerToken) && !syncServerUsername &&
     (syncServerPrivacyMode !== 'unknown' || Boolean(syncServerPrivacyKey) || Boolean(syncServerPrivacySalt))
 }
 

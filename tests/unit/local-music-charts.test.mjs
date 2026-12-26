@@ -56,6 +56,19 @@ test('picks the trending chart wherever it is among the video charts', () => {
   assert.equal(getLocalMusicChartPlaylistId(charts), 'VLOLAK5uy_kNWGJvgWVqlt5LsFDL9Sdluly4M8TvGkM')
 })
 
+test('skips chart entries without a usable playlist ID', () => {
+  const charts = chartsResponse([
+    chartItem(undefined),
+    chartItem(42),
+    chartItem(''),
+    chartItem('  '),
+    chartItem('VLOLAK5uy_kNWGJvgWVqlt5LsFDL9Sdluly4M8TvGkM')
+  ])
+
+  assert.equal(getLocalMusicChartPlaylistId(charts), 'VLOLAK5uy_kNWGJvgWVqlt5LsFDL9Sdluly4M8TvGkM')
+  assert.equal(getLocalMusicChartPlaylistId(chartsResponse([chartItem(undefined)])), undefined)
+})
+
 test('falls back to the first video chart when the global charts have no trending chart', () => {
   const charts = chartsResponse(
     [chartItem('UCartist', 'MUSIC_PAGE_TYPE_ARTIST')],

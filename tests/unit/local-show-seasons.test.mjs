@@ -52,6 +52,20 @@ test('lists the seasons of a show with the parameters that load each one', () =>
   ])
 })
 
+test('skips a season whose link or parameters cannot be read', () => {
+  const response = showPageResponse(
+    subMenuItem('Season 1', '/show/VLPLaaaaaaaaaa?season=1', 'kgYWCgExGgBAAQ%'),
+    subMenuItem('Season 2', 'https://[::1/show?season=2', 'kgYWCgEyGgBAAQ%3D%3D'),
+    subMenuItem('Season 3', '/show/VLPLaaaaaaaaaa?season=3', 'kgYWCgEzGgBAAQ%3D%3D'),
+    subMenuItem('  ', '/show/VLPLaaaaaaaaaa?season=4', 'kgYWCgE0GgBAAQ%3D%3D')
+  )
+
+  assert.deepEqual(parseLocalShowSeasons(response.contents_memo), [
+    { season: '3', title: 'Season 3', params: 'kgYWCgEzGgBAAQ==' },
+    { season: '4', title: '4', params: 'kgYWCgE0GgBAAQ==' },
+  ])
+})
+
 test('lists no seasons for playlists that are not shows', () => {
   const response = showPageResponse(
     subMenuItem('All episodes', '/show/VLPLaaaaaaaaaa?sbp=CgtB', 'kgYRCgtBbGxFcGlzb2RlcxoAQAE%3D'),

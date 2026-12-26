@@ -29,12 +29,9 @@ const STRIPPED_REQUEST_HEADERS = new Set([
   'upgrade',
   'host',
   'content-length',
-  'cf-connecting-ip',
-  'cf-ipcountry',
-  'cf-ray',
-  'cf-visitor',
-  'cf-worker',
-  'cf-ew-via',
+  // Every `cf-*` header is dropped by prefix below, not listed here: the set
+  // Cloudflare adds grows (visitor IP, country, city, ASN, ...), and a name
+  // missing from a list would forward the visitor's location upstream.
   'cdn-loop',
   'x-forwarded-for',
   'x-forwarded-host',
@@ -136,7 +133,8 @@ export async function forwardToUpstream(request, env, options = {}) {
 
   const requestHeaders = new Headers()
   for (const [name, value] of request.headers) {
-    if (!STRIPPED_REQUEST_HEADERS.has(name.toLowerCase())) {
+    const lowerName = name.toLowerCase()
+    if (!STRIPPED_REQUEST_HEADERS.has(lowerName) && !lowerName.startsWith('cf-')) {
       requestHeaders.set(name, value)
     }
   }

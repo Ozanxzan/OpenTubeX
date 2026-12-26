@@ -301,3 +301,43 @@ test('the web build ships a top-level 404 page so missing assets are not the app
   const page = await readFile(new URL('../../public/404.html', import.meta.url), 'utf8')
   assert.match(page, /404/)
 })
+
+test('the Invidious proxy drops every Cloudflare header, not only the listed ones', async () => {
+  // Cloudflare adds more cf-* headers than the old list named (city, ASN,
+  // coordinates); forwarding any of them tells the upstream where the
+  // visitor is, which the stripped list exists to prevent.
+  const { forwardToUpstream } = await loadUpstream()
+  const originalFetch = globalThis.fetch
+  let forwarded
+  globalThis.fetch = async (url, init) => {
+    forwarded = new Headers(init.headers)
+    return new Response('ok', { status: 200 })
+  }
+  try {
+    const response = await forwardToUpstream(
+      new Request('https://example.test/api/v1/search', {
+        headers: {
+          'CF-Connecting-IP': '203.0.113.7',
+          'CF-IPCity': 'Penang',
+          'CF-IPASN': '12345',
+          'CF-Ray': 'abc123',
+          // Only the cf- prefix goes: a header that merely contains it is
+          // the client's own and the upstream may rely on it.
+          'X-CF-Foo': 'kept',
+          Accept: 'application/json'
+        }
+      }),
+      { INVIDIOUS_UPSTREAM: 'https://upstream.example' }
+    )
+    assert.equal(response.status, 200)
+  } finally {
+    globalThis.fetch = originalFetch
+  }
+
+  assert.equal(forwarded.get('cf-connecting-ip'), null)
+  assert.equal(forwarded.get('cf-ipcity'), null)
+  assert.equal(forwarded.get('cf-ipasn'), null)
+  assert.equal(forwarded.get('cf-ray'), null)
+  assert.equal(forwarded.get('x-cf-foo'), 'kept')
+  assert.equal(forwarded.get('accept'), 'application/json')
+})

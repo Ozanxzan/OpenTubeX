@@ -1046,16 +1046,24 @@ function updateSubscriptionDetails(results) {
       channels.push({
         channelId: result.id,
         // Keep the saved name until the channel card resolves its original name.
-        channelName: store.getters.getAvoidTranslation === 'entire_app' && !result.isGame ? undefined : result.name,
-        channelThumbnailUrl: result.thumbnail.replace(/^\/\//, 'https://'),
+        channelName: store.getters.getAvoidTranslation === 'entire_app' && !result.isGame
+          ? undefined
+          : (typeof result.name === 'string' && result.name.trim() !== '' ? result.name : undefined),
+        // Grid and game channels can have no thumbnail; the saved one stays.
+        channelThumbnailUrl: typeof result.thumbnail === 'string' && result.thumbnail.trim() !== ''
+          ? result.thumbnail.replace(/^\/\//, 'https://')
+          : undefined,
         channelHandle: result.handle
       })
     } else {
       channels.push({
         channelId: result.authorId,
-        channelName: result.author,
-        // Yattee servers can return channels without avatars
-        channelThumbnailUrl: result.authorThumbnails[0]?.url.replace(/^\/\//, 'https://'),
+        channelName: typeof result.author === 'string' && result.author.trim() !== '' ? result.author : undefined,
+        // Yattee servers can return channels without avatars, and an instance
+        // can omit the list or send entries without a usable URL.
+        channelThumbnailUrl: (Array.isArray(result.authorThumbnails)
+          ? result.authorThumbnails.find(thumbnail => typeof thumbnail?.url === 'string' && thumbnail.url.trim() !== '')?.url
+          : undefined)?.replace(/^\/\//, 'https://'),
         channelHandle: result.channelHandle
       })
     }

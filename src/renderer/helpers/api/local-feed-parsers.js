@@ -105,7 +105,7 @@ export function isOriginalLocalText(runs, original) {
  */
 export function getLocalMusicChartPlaylistId(charts) {
   const playlists = charts.contents_memo?.getType(YTNodes.MusicTwoRowItem)
-    .filter(item => item.item_type === 'playlist') ?? []
+    .filter(item => item.item_type === 'playlist' && typeof item.id === 'string' && item.id.trim() !== '') ?? []
 
   return (playlists.find(item => item.id.startsWith('VLOLAK5uy_')) ?? playlists[0])?.id
 }
@@ -125,15 +125,23 @@ export function getLocalMusicChartPlaylistId(charts) {
  */
 export function parseLocalShowSeasons(memo) {
   const items = memo?.getType(YTNodes.PlaylistShowMetadata)[0]?.collection?.sub_menu_items ?? []
-  return items.flatMap(item => {
-    const url = item.endpoint?.metadata?.url
-    const params = item.endpoint?.payload?.params
+  return (Array.isArray(items) ? items : []).flatMap(item => {
+    const url = item?.endpoint?.metadata?.url
+    const params = item?.endpoint?.payload?.params
     if (typeof url !== 'string' || typeof params !== 'string') return []
 
-    const season = new URL(url, 'https://www.youtube.com').searchParams.get('season')
+    // One unreadable season link must not take the whole playlist page down.
+    let season
+    let decodedParams
+    try {
+      season = new URL(url, 'https://www.youtube.com').searchParams.get('season')
+      decodedParams = decodeURIComponent(params)
+    } catch {
+      return []
+    }
     if (!season) return []
 
-    return [{ season, title: item.title || season, params: decodeURIComponent(params) }]
+    return [{ season, title: typeof item.title === 'string' && item.title.trim() !== '' ? item.title : season, params: decodedParams }]
   })
 }
 

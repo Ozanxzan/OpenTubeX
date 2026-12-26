@@ -6,6 +6,7 @@ import {
   expiredSyncSession,
   isAccountDeletedError,
   isExpiredSessionReauthentication,
+  isUnfinishedSyncDisconnect,
   isSessionExpiredError,
 } from '../../src/renderer/helpers/sync-server-errors.js'
 
@@ -75,4 +76,32 @@ test('reads only a well-formed expired sync session record', () => {
     syncServerToken: 'saved-token',
     syncServerExpiredSession: '["https://sync.example","alice"]',
   }), null)
+  // A saved token that is not a string is no token: it must not hide the
+  // expired session the way a real token does.
+  for (const syncServerToken of [null, 123, true, {}]) {
+    assert.deepEqual(expiredSyncSession({
+      syncServerToken,
+      syncServerExpiredSession: '["https://sync.example","alice"]',
+    }), { serverUrl: 'https://sync.example', username: 'alice' })
+    assert.equal(isUnfinishedSyncDisconnect({
+      syncServerToken,
+      syncServerUsername: '',
+      syncServerPrivacyMode: 'enhanced',
+    }), true)
+  }
+  assert.equal(isUnfinishedSyncDisconnect({
+    syncServerToken: 'saved-token',
+    syncServerUsername: '',
+    syncServerPrivacyMode: 'enhanced',
+  }), false)
+  // A string token keeps its exact value, spaces and all: it is a token.
+  assert.equal(expiredSyncSession({
+    syncServerToken: ' token ',
+    syncServerExpiredSession: '["https://sync.example","alice"]',
+  }), null)
+  assert.equal(isUnfinishedSyncDisconnect({
+    syncServerToken: ' token ',
+    syncServerUsername: '',
+    syncServerPrivacyMode: 'enhanced',
+  }), false)
 })

@@ -53,3 +53,39 @@ test('refreshes channel names from results without avatars', () => {
   assert.equal(subscription.name, 'Yattee Channel')
   assert.equal(subscription.thumbnail, '')
 })
+
+test('a subscribed channel without a thumbnail does not fail the search', () => {
+  // Local grid and game channels can have no thumbnail at all
+  const [local] = refreshSubscriptions([{ ...channel, thumbnail: undefined }], 'disabled')
+  assert.equal(local.name, 'Localized Channel')
+  assert.equal(local.thumbnail, '')
+
+  // An instance can omit authorThumbnails or send thumbnails without a URL
+  for (const authorThumbnails of [undefined, null, 'https://example.com/a.png', [{}], [{ url: 42 }]]) {
+    const result = { type: 'channel', id: 'UCbbbbbbbbbbbbbbbbbbbbbb', authorId: 'UCbbbbbbbbbbbbbbbbbbbbbb', author: 'Instance Channel', authorThumbnails }
+    const [subscription] = refreshSubscriptions([result], 'disabled')
+    assert.equal(subscription.name, 'Instance Channel')
+    assert.equal(subscription.thumbnail, '')
+  }
+})
+
+test('uses the first usable avatar and keeps the saved name for a non-text author', () => {
+  const result = {
+    type: 'channel',
+    id: 'UCbbbbbbbbbbbbbbbbbbbbbb',
+    authorId: 'UCbbbbbbbbbbbbbbbbbbbbbb',
+    author: { text: 'Instance Channel' },
+    authorThumbnails: [{ url: null }, { url: '' }, { url: '  ' }, { url: '//example.com/avatar.png' }]
+  }
+  const [subscription] = refreshSubscriptions([result], 'disabled')
+  assert.equal(subscription.name, 'Saved Name')
+  assert.equal(subscription.thumbnail, 'https://example.com/avatar.png')
+
+  // An empty name or thumbnail is no update either: the saved ones stay.
+  const [emptyAuthor] = refreshSubscriptions([{ ...result, author: '  ', authorThumbnails: [{ url: '' }] }], 'disabled')
+  assert.equal(emptyAuthor.name, 'Saved Name')
+  assert.equal(emptyAuthor.thumbnail, '')
+  const [emptyLocal] = refreshSubscriptions([{ ...channel, name: '', thumbnail: '  ' }], 'disabled')
+  assert.equal(emptyLocal.name, 'Saved Name')
+  assert.equal(emptyLocal.thumbnail, '')
+})

@@ -1468,6 +1468,12 @@ export async function catchUpSyncServerSnapshot() {
 }
 
 const customMutations = {
+  // A saved token that is not a string is no token: `null` or a number would
+  // otherwise read as signed in (`token !== ''`) in the sync settings while
+  // no sync could run with it. A real token keeps its exact value.
+  setSyncServerToken: (state, value) => {
+    assignSharedSetting(state, 'syncServerToken', typeof value === 'string' ? value : '')
+  },
   setSyncServerSnapshot: (state, value) => {
     state.syncServerSnapshot = value
     syncServerSnapshotLoaded = true

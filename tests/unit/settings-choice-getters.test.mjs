@@ -4,7 +4,7 @@ import test from 'node:test'
 import { loadModule } from '../helpers/load-module.mjs'
 
 const { getApiOrder } = await import('../../src/apiBackends.js')
-const { getters } = (await loadModule('src/renderer/store/modules/settings.js', {
+const { getters, mutations } = (await loadModule('src/renderer/store/modules/settings.js', {
   getApiOrder: (backend, fallback) => getApiOrder(backend, fallback, true),
 })).default
 
@@ -496,4 +496,20 @@ test('imported block lists that are not JSON lists show as empty, keeping their 
     getters.getForbiddenTitlesParsed({ forbiddenTitles: JSON.stringify(['Foo', ' foo ', '', '   ', 123, null, 'Bar']) }),
     ['foo', 'bar']
   )
+})
+
+test('a saved sync token that is not a string shows as signed out', () => {
+  // `token !== ''` decides connected in the sync settings, so a corrupt
+  // `null` or number would show connected while no sync could run with it.
+  const state = () => ({ syncServerToken: 'old', profileSettingsState: { shared: {} } })
+  for (const value of [null, 123, true, {}, undefined]) {
+    const shown = state()
+    mutations.setSyncServerToken(shown, value)
+    assert.equal(shown.syncServerToken, '')
+    assert.equal(getters.getSyncServerToken(shown), '')
+  }
+  // A real token keeps its exact value, spaces and all.
+  const shown = state()
+  mutations.setSyncServerToken(shown, ' token ')
+  assert.equal(shown.syncServerToken, ' token ')
 })
