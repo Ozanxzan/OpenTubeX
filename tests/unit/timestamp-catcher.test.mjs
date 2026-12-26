@@ -5,6 +5,7 @@ import vm from 'node:vm'
 import { computed } from 'vue'
 import { babelParse, parse } from 'vue/compiler-sfc'
 import { threadCpuMilliseconds } from '../helpers/cpu-time.mjs'
+import { findTextMatches } from '../../src/renderer/helpers/textSearch.js'
 
 const source = await readFile(new URL('../../src/renderer/components/FtTimestampCatcher.vue', import.meta.url), 'utf8')
 const script = parse(source).descriptor.scriptSetup.content
@@ -21,6 +22,7 @@ function displayText(inputHtml) {
       resolve: ({ path, query }) => ({ href: `#${path}?timestamp=${query.timestamp}` }),
     }),
     computed,
+    findTextMatches,
   })
   vm.runInContext(setup, context)
   return vm.runInContext('displayText.value', context)

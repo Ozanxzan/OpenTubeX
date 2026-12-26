@@ -172,10 +172,21 @@ function normalizedCharacterMap(value, locale) {
   const characters = Array.from(value)
   let candidate = ''
   const originalIndexes = []
+  // Lowercase the whole value like normalizeCommandText, so a word-final
+  // Σ becomes ς as in the query instead of σ per character. Only the
+  // lengths come from each character; when context changes a length, as
+  // with a dotted I in Lithuanian, fall back to per character.
+  const lowercaseCharacters = characters.map(character => character.toLocaleLowerCase(locale))
+  const lowercaseValue = value.toLocaleLowerCase(locale)
+  const wholeValueFits = lowercaseCharacters.reduce((sum, character) => sum + character.length, 0) === lowercaseValue.length
+  let lowercaseOffset = 0
   for (let index = 0; index < characters.length; index++) {
+    const lowercaseCharacter = wholeValueFits
+      ? lowercaseValue.slice(lowercaseOffset, lowercaseOffset + lowercaseCharacters[index].length)
+      : lowercaseCharacters[index]
+    lowercaseOffset += lowercaseCharacters[index].length
     // Matches normalizeCommandText for each character
-    const normalized = foldLatinLetters(characters[index]
-      .toLocaleLowerCase(locale)
+    const normalized = foldLatinLetters(lowercaseCharacter
       .normalize('NFKD')
       .replaceAll(/\p{Mark}/gu, ''))
     candidate += normalized

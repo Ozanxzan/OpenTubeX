@@ -1,6 +1,6 @@
 // @ts-check
 import { loadChannelWithPage } from './channelWithPage.js'
-import { boundedText, count, decodeEntities, emptyPage, httpsUrl, MAX_CHANNEL_DESCRIPTION_LENGTH, MAX_DISPLAY_NAME_LENGTH, MAX_TITLE_LENGTH, removeAll, siteUrl, text, unixTimestamp } from './normalize.js'
+import { boundedText, count, decodeEntities, emptyPage, httpsUrl, MAX_CHANNEL_DESCRIPTION_LENGTH, MAX_DISPLAY_NAME_LENGTH, MAX_TITLE_LENGTH, siteUrl, stripTags, text, unixTimestamp } from './normalize.js'
 import { platformRequest } from './request.js'
 import { getPlatformMetadata } from './routes.js'
 import { searchDurationMinutes, searchTimeStart } from './searchFilters.js'
@@ -50,7 +50,7 @@ const USER_SUBPAGES = new Set(['videos', 'playlists'])
  * @param {unknown} value
  */
 function htmlText(value) {
-  return decodeEntities(removeAll(text(value).replaceAll(/<br\s*\/?>/gi, '\n'), /<[^>]*>/g)).trim()
+  return decodeEntities(stripTags(text(value).replaceAll(/<br\s*\/?>/gi, '\n'))).trim()
 }
 
 /**

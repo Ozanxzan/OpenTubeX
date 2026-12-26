@@ -336,6 +336,7 @@ import { useCommentWatching } from './commentWatching'
 import { formatViewCount } from '../../helpers/utils'
 import { getCommentReplyCount } from '../../helpers/comment-replies'
 import { stopPlainActivationKey } from '../../helpers/gamepadInput'
+import { findTextMatches } from '../../helpers/textSearch'
 
 // Narrow comment sections stop indenting replies below this depth.
 const MAX_INDENTED_REPLY_DEPTH = 3
@@ -478,21 +479,21 @@ const authorSearchSegments = computed(() => {
     return [{ text: reply.value.author, highlighted: false }]
   }
 
-  const normalizedAuthor = reply.value.author.toLocaleLowerCase()
   const segments = []
   let start = 0
-  let matchIndex = normalizedAuthor.indexOf(query)
 
-  while (matchIndex !== -1) {
+  // findTextMatches lowercases the whole author, so a word-final Σ
+  // matches ς, and maps offsets back when lowercasing lengthens a
+  // character, as with İ.
+  for (const [matchIndex, matchEnd] of findTextMatches(reply.value.author, query)) {
     if (matchIndex > start) {
       segments.push({ text: reply.value.author.slice(start, matchIndex), highlighted: false })
     }
     segments.push({
-      text: reply.value.author.slice(matchIndex, matchIndex + query.length),
+      text: reply.value.author.slice(matchIndex, matchEnd),
       highlighted: true
     })
-    start = matchIndex + query.length
-    matchIndex = normalizedAuthor.indexOf(query, start)
+    start = matchEnd
   }
 
   if (start < reply.value.author.length) {

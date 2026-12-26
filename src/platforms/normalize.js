@@ -150,18 +150,26 @@ export function decodeEntities(value) {
 }
 
 /**
- * Removes the matches of `pattern` until none is left, since removing one can
- * join the parts of another, as with `<scr<script>ipt>`.
+ * Removes tags, each from a `<` to the next `>`, as the search highlighting
+ * and description markup of platform responses carries them. A `<` with no
+ * `>` after it is text and stays. Scanned by index instead of a pattern:
+ * `<[^>]*>` retries from every `<` of a value that never closes one, which
+ * is quadratic in its length, so a title or description of nothing but
+ * `<` within the response limit froze parsing for hours.
  * @param {string} value
- * @param {RegExp} pattern a global pattern
  */
-export function removeAll(value, pattern) {
-  let content = value
-  for (let previous; content !== previous;) {
-    previous = content
-    content = content.replaceAll(pattern, '')
+export function stripTags(value) {
+  let result = ''
+  let start = 0
+  while (true) {
+    const open = value.indexOf('<', start)
+    if (open === -1) break
+    const close = value.indexOf('>', open + 1)
+    if (close === -1) break
+    result += value.slice(start, open)
+    start = close + 1
   }
-  return content
+  return result + value.slice(start)
 }
 
 /**

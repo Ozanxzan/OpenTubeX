@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { boundedText, count, dateTimestamp, decodeEntities, httpsUrl, removeAll, siteUrl, sortNewestFirst, unixTimestamp } from '../../src/platforms/normalize.js'
+import { boundedText, count, dateTimestamp, decodeEntities, httpsUrl, siteUrl, sortNewestFirst, stripTags, unixTimestamp } from '../../src/platforms/normalize.js'
 import { platformRequest } from '../../src/platforms/request.js'
 
 test('keeps https addresses without credentials, normalized', () => {
@@ -23,10 +23,16 @@ test('reads only pages of the site on its default port', () => {
   assert.equal(siteUrl('https://any.example.test/name', hostname => hostname.endsWith('.example.test'))?.hostname, 'any.example.test')
 })
 
-test('decodes character references and removes tags that removing others joins', () => {
+test('decodes character references and strips tags', () => {
   assert.equal(decodeEntities('Tom &amp; Jerry &#39;&#x1F600;&apos; &copy; & &#xD800;'), "Tom & Jerry '\u{1F600}' &copy; & &#xD800;")
   assert.equal(decodeEntities('&AMP; &LT; &QUOT;x&QUOT; &Lt;'), '& < "x" &Lt;')
-  assert.equal(removeAll('<scr<script></script>ipt>alert(1)</script>ok', /<(script)\b[\s\S]*?<\/\1\s*>/gi), 'ok')
+  assert.equal(stripTags('<em class="keyword">Tom</em> and <b>Jerry</b>'), 'Tom and Jerry')
+  // A tag runs to the next `>`, however many `<` it holds, and a `<` that
+  // never closes is text, however long the run of them a response carries
+  assert.equal(stripTags('<scr<script>ipt>ok'), 'ipt>ok')
+  assert.equal(stripTags('a<b>c<d'), 'ac<d')
+  assert.equal(stripTags('a > b'), 'a > b')
+  assert.equal(stripTags('<'.repeat(100_000)), '<'.repeat(100_000))
 })
 
 test('platform requests keep the cancellation of both signals and report it as cancellation', async () => {

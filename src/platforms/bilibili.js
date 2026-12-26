@@ -3,7 +3,7 @@ import { md5 } from '@noble/hashes/legacy.js'
 import { bytesToHex, utf8ToBytes } from '@noble/hashes/utils.js'
 
 import { mapConcurrently } from '../renderer/helpers/concurrent-map.js'
-import { boundedText, count, decodeEntities, emptyPage, httpsUrl, MAX_CHANNEL_DESCRIPTION_LENGTH, MAX_DISPLAY_NAME_LENGTH, MAX_TITLE_LENGTH, removeAll, siteUrl, text, unixTimestamp } from './normalize.js'
+import { boundedText, count, decodeEntities, emptyPage, httpsUrl, MAX_CHANNEL_DESCRIPTION_LENGTH, MAX_DISPLAY_NAME_LENGTH, MAX_TITLE_LENGTH, siteUrl, stripTags, text, unixTimestamp } from './normalize.js'
 import { platformFetch, readPlatformResponse } from './request.js'
 import { getPlatformMetadata } from './routes.js'
 import { searchTimeStart } from './searchFilters.js'
@@ -66,7 +66,6 @@ const PAGE_PATTERN = /^[1-9]\d{0,4}$/
 const PLAYLIST_ID_PATTERN = /^(season|series):([1-9]\d{0,19})$/
 /** Pages below a user's page that still show the user */
 const SPACE_SUBPAGES = new Set(['article', 'audio', 'dynamic', 'favlist', 'lists', 'upload', 'video'])
-const TAG_PATTERN = /<[^>]*>/g
 /** Image sizes that Bilibili's image servers scale to */
 const THUMBNAIL_SIZE = '@480w_270h_1c.webp'
 const AVATAR_SIZE = '@176w_176h_1c.webp'
@@ -93,7 +92,7 @@ function mid(value) {
  * @param {unknown} value
  */
 function plainText(value) {
-  return decodeEntities(removeAll(text(value), TAG_PATTERN)).trim()
+  return decodeEntities(stripTags(text(value))).trim()
 }
 
 /**

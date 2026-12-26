@@ -12,6 +12,7 @@ import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { vSaferHtml } from '../directives/vSaferHtml.js'
+import { findTextMatches } from '../helpers/textSearch.js'
 
 const props = defineProps({
   inputHtml: {
@@ -55,24 +56,25 @@ function highlightHtmlText(inputHtml, query) {
 
   for (const node of textNodes) {
     const text = node.textContent ?? ''
-    const normalizedText = text.toLocaleLowerCase()
-    let start = 0
-    let matchIndex = normalizedText.indexOf(normalizedQuery)
+    // findTextMatches lowercases the whole text, so a word-final Σ
+    // matches ς, and maps offsets back when lowercasing lengthens a
+    // character, as with İ.
+    const matches = findTextMatches(text, normalizedQuery)
 
-    if (matchIndex === -1) {
+    if (matches.length === 0) {
       continue
     }
 
     const fragment = document.createDocumentFragment()
-    while (matchIndex !== -1) {
+    let start = 0
+    for (const [matchIndex, matchEnd] of matches) {
       fragment.append(text.slice(start, matchIndex))
 
       const mark = document.createElement('mark')
-      mark.textContent = text.slice(matchIndex, matchIndex + normalizedQuery.length)
+      mark.textContent = text.slice(matchIndex, matchEnd)
       fragment.append(mark)
 
-      start = matchIndex + normalizedQuery.length
-      matchIndex = normalizedText.indexOf(normalizedQuery, start)
+      start = matchEnd
     }
     fragment.append(text.slice(start))
     node.replaceWith(fragment)

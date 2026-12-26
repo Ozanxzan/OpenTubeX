@@ -123,6 +123,17 @@ test('highlights exact, fuzzy, and compact matches in labels containing surrogat
     { text: 'history', highlighted: true },
   ])
 
+  // A word-final Σ lowercases to ς in the whole label, as in the query,
+  // so the exact match highlights instead of σ per character missing it.
+  // İ before it lowercases longer and must not shift the highlight.
+  assert.deepEqual(highlightCommandText('ΣΑΣ', 'σας', 'el'), [
+    { text: 'ΣΑΣ', highlighted: true },
+  ])
+  assert.deepEqual(highlightCommandText('İ ΣΑΣ', 'σας', 'el'), [
+    { text: 'İ ', highlighted: false },
+    { text: 'ΣΑΣ', highlighted: true },
+  ])
+
   // Compact multi-word subsequence match after surrogate pairs
   assert.deepEqual(highlightCommandText('🎬🎬 foo bar', 'fbr', 'en-US'), [
     { text: '🎬🎬 ', highlighted: false },
