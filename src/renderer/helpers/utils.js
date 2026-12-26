@@ -1059,7 +1059,11 @@ export function getCachedRelativeTimeFormat(locale, numeric = 'always') {
  * @returns {string}
  */
 export function getRelativeTimeFromDate(date, hideSeconds = false, useThirtyDayMonths = true, now = Date.now()) {
-  if (!date) {
+  // Instances and imports can carry the timestamp as a numeric string, which
+  // the arithmetic below always read as a number; only non-finite values hide.
+  date = Number(date)
+  now = Number(now)
+  if (!date || !Number.isFinite(date) || !Number.isFinite(now)) {
     return ''
   }
 

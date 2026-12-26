@@ -39,9 +39,9 @@ Global:
   Live: 'Byw'
   Sort By: Trefnu yn Ôl
   Counts:
-    Video Count: '1 fideo| {count} fideo'
+    Video Count: '1 fideo | {count} fideo'
     Channel Count: '1 sianel | {count} sianel'
-    Subscriber Count: '1 tanysgrifiwr| {count} o danysgrifwyr'
+    Subscriber Count: '1 tanysgrifiwr | {count} o danysgrifwyr'
     View Count: '1 golwg | {count} golwg'
     Watching Count: '1 yn gwylio | {count} yn gwylio'
 

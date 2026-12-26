@@ -5,7 +5,7 @@ import path from 'node:path'
 import { createRequire } from 'node:module'
 import test from 'node:test'
 
-import { composeLocaleMessages, resolveMessagesWithFallback } from '../../src/localeComposition.js'
+import { composeLocaleMessages, resolveMessagesWithFallback, resolveSupportedLocale } from '../../src/localeComposition.js'
 
 const require = createRequire(import.meta.url)
 const ProcessLocalesPlugin = require('../../_scripts/rspack/ProcessLocalesPlugin.js')
@@ -146,4 +146,21 @@ test('en-US.yaml avoids Crowdin-incompatible YAML 1.1 boolean values and explici
   })
 
   assert.deepEqual(offenders, [])
+})
+
+test('a stored locale resolves to a supported one or nothing', () => {
+  const activeLocales = ['en-US', 'pt', 'pt-BR', 'de-DE']
+  // Stands in for resolveSystemLocale, which maps near matches by language.
+  const resolveFallback = locale => ({ 'pt-br': 'pt-BR', de: 'de-DE' })[locale] ?? null
+
+  // An exact supported locale wins, even where the fallback would map it elsewhere.
+  assert.equal(resolveSupportedLocale('pt', activeLocales, resolveFallback), 'pt')
+  assert.equal(resolveSupportedLocale('pt-br', activeLocales, resolveFallback), 'pt-BR')
+  assert.equal(resolveSupportedLocale('de', activeLocales, resolveFallback), 'de-DE')
+  // Unsupported and non-string values from an imported or synced setting
+  // resolve to nothing, so callers fall back instead of crashing Intl.
+  assert.equal(resolveSupportedLocale('ms', activeLocales, resolveFallback), null)
+  assert.equal(resolveSupportedLocale('../../etc', activeLocales, resolveFallback), null)
+  assert.equal(resolveSupportedLocale(42, activeLocales, resolveFallback), null)
+  assert.equal(resolveSupportedLocale(undefined, activeLocales, resolveFallback), null)
 })

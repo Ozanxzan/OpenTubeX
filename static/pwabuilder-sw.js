@@ -125,15 +125,36 @@ function cacheFirstFetch(event) {
   )
 }
 
+// Servers such as Cloudflare Pages redirect index.html to /, so the precached
+// page is a redirected response, which browsers refuse to answer a navigation
+// with. Copy it into a plain response first.
+function cleanRedirect(response) {
+  if (!response || !response.redirected) return Promise.resolve(response)
+  return response.blob().then(function (body) {
+    // The blob is the decoded body, so the encoding and length of the wire
+    // copy no longer describe it, and a null-body status rejects any body.
+    const headers = new Headers(response.headers)
+    headers.delete('content-encoding')
+    headers.delete('content-length')
+    const nullBody = [204, 205, 304].includes(response.status)
+    return new Response(nullBody ? null : body, {
+      status: response.status,
+      statusText: response.statusText,
+      headers: headers
+    })
+  })
+}
+
 function networkFirstFetch(event) {
+  const isNavigation = event.request.mode === 'navigate'
   event.respondWith(
     fetch(event.request)
       .then(function (response) {
         // A server error, such as a 502 while the server restarts, still opens the app
-        if (event.request.mode === 'navigate' && response.status >= 500) {
+        if (isNavigation && response.status >= 500) {
           return caches.open(CACHE)
             .then(function (cache) { return cache.match(offlineFallbackPage) })
-            .then(function (cached) { return cached || response })
+            .then(function (cached) { return cached ? cleanRedirect(cached) : response })
         }
         // If request was success, add or update it in the cache
         event.waitUntil(updateCache(event.request, response.clone()))
@@ -141,12 +162,14 @@ function networkFirstFetch(event) {
       })
       .catch(function (error) {
         console.error('[PWA Builder] Network request Failed. Serving content from cache: ' + error)
-        return fromCache(event.request).catch(function () {
-          if (event.request.mode !== 'navigate') throw error
-          return caches.open(CACHE).then(function (cache) {
-            return cache.match(offlineFallbackPage)
+        return fromCache(event.request)
+          .then(function (cached) { return isNavigation ? cleanRedirect(cached) : cached })
+          .catch(function () {
+            if (!isNavigation) throw error
+            return caches.open(CACHE)
+              .then(function (cache) { return cache.match(offlineFallbackPage) })
+              .then(cleanRedirect)
           })
-        })
       })
   )
 }

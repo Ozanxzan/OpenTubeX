@@ -19,6 +19,10 @@ const config = createRendererConfig({
     // Hashed names let the browser build's service worker cache assets
     // cache-first without mixing files from different builds.
     filename: isDevMode || isCapacitor ? '[name].js' : '[name].[contenthash].js',
+    // Empty dist/web first, so a deploy cannot ship earlier builds' hashed
+    // files. The Capacitor output is shared with the BotGuard compiler, which
+    // could clean away this build's files, and dev serves from memory.
+    clean: !isDevMode && !isCapacitor,
   },
   cssTargets: isIos ? getMinimizers.IOS_TARGETS : getMinimizers.WEB_TARGETS,
   minimizeJson: true,

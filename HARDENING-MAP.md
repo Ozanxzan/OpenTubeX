@@ -33,8 +33,8 @@ ini (branch `cloudflare-pages`, produksi https://yt.nazuaf.com/).
 
 ## Peta wilayah
 
-Kemajuan: 0 dari 10 wilayah selesai 100% (6 wilayah dikeraskan sebagian
-ronde 1-2, 4 belum disentuh). Pengerasan lanjut sampai 100%, lalu berhenti
+Kemajuan: 0 dari 10 wilayah selesai 100% (8 wilayah dikeraskan sebagian
+ronde 1-3, 2 belum disentuh). Pengerasan lanjut sampai 100%, lalu berhenti
 total sesuai aturan 7.
 
 | Wilayah | Cakupan | Status |
@@ -45,8 +45,8 @@ total sesuai aturan 7.
 | platform-lain | `views/ExternalMedia/`, PlatformFilters, daftar platform | sudah dikeraskan 2026-12-26 (ronde 1, sebagian: target sentuh tombol hapus tag dan chat Twitch) |
 | data-storage | datastore, settings migrations, profiles, history, playlists, subscriptions data, sync | sudah dikeraskan 2026-12-26 (ronde 2, sebagian: antrean tulis, retensi, validasi impor/backup, sync marks; sync-server utuh belum diaudit mendalam) |
 | search-feeds-api | pencarian, feed, parsing respons Invidious/Innertube/RSS | sudah dikeraskan 2026-12-26 (ronde 2, sebagian: redirect text runs, lockup, encoding ID, param search, hashtag; verifikasi live instance belum) |
-| i18n-locale | `static/locales`, string terjemahan, format tanggal/angka | belum disentuh |
-| build-deploy | `_scripts/`, konfigurasi rspack/web, Cloudflare Pages, service worker | belum disentuh |
+| i18n-locale | `static/locales`, string terjemahan, format tanggal/angka | sudah dikeraskan 2026-12-26 (ronde 3, sebagian: locale invalid, format tanggal/durasi/relatif, placeholder, plural; nama region br/cy/eo dan format kustom fa/th dicatat) |
+| build-deploy | `_scripts/`, konfigurasi rspack/web, Cloudflare Pages, service worker | sudah dikeraskan 2026-12-26 (ronde 3, sebagian: _headers, kamera QR, Docker, clean dist, hash aset, SW offline, proxy redirect; build Docker belum dijalankan) |
 | a11y-keyboard | fokus keyboard, aria, navigasi gamepad/remote | belum disentuh |
 | performa | daftar panjang, windowing, observer, animasi, beban library besar | belum disentuh |
 
@@ -130,7 +130,7 @@ sungguhan, menu Download saat autoplay berganti video, audio multi-track
 se-itage yang sama, dan suite unit penuh (`node --test tests/unit/*.test.mjs`
 tidak selesai dalam 4 menit di VM, dihentikan; test wilayah 20/20 lulus).
 
-### 2026-12-26 ronde 2, commit ronde ini
+### 2026-12-26 ronde 2, commit `3c668832a`
 
 Pekerja 1 (data-storage):
 
@@ -197,3 +197,64 @@ cache Popular tidak dikunci per instance, `normalizeInvidiousInstanceUrl`
 tidak membuang query/hash (wilayah settings), cleanup subscriptions
 profil utama dari snapshot, impor playlist existing dari snapshot,
 `compactAllDatastores` melewati profil terpisah.
+
+### 2026-12-26 ronde 3, commit ronde ini
+
+Pekerja 1 (i18n-locale):
+
+32. Locale tersimpan tidak valid dari impor/sync membuat formatter
+    Intl crash dan jadi nama file locale di proses utama. Kini
+    `resolveSupportedLocale` memetakan ke locale aktif atau fallback.
+33. Tanggal di luar rentang Date crash `Invalid time value`. Kini
+    format tanggal/waktu mengembalikan kosong.
+34. Durasi negatif/NaN/Infinity tampil `-1:-2:-1`/`NaN:NaN:NaN`. Kini
+    dinormalkan `0:00`.
+35. Waktu relatif tak hingga crash Intl. Kini guard finite.
+36. Placeholder terjemahan manusia rusak di 11 locale: literal
+    `{filePath}`, jumlah video selalu 1, batas karakter tanpa angka,
+    label tanpa nama player/hari. 15 entri diperbaiki.
+37. Pemisah plural tanpa spasi tidak terpisah di jalur proses utama.
+    Split kini `/\s*\|\s*/`, 11 entri dirapikan.
+    Test wilayah 16 + AI translations lulus, tsc dan unused strings lolos.
+
+Pekerja 2 (build-deploy), Context7 untuk `_headers` dan Caddy:
+
+38. `no-cache` self-hosted.js/register SW/pwabuilder-sw kalah aturan
+    `/*.js` immutable 1 tahun, terbukti live. Kini detach
+    `! Cache-Control`, icon/favicon no-cache.
+39. `Permissions-Policy: camera=()` mematikan QR scanner sync pairing
+    di web. Kini `camera=(self)`.
+40. Build Docker gagal karena `public/` tidak disalin; sesudah disalin
+    self-hosted.js statis akan menimpa handler dinamis Caddy. Dockerfile
+    menyalin public lalu menghapus file statis dan `_headers` dari dist.
+41. dist/web menumpuk 2.528 file JS basi 280 MB tanpa output.clean.
+    Kini clean untuk web produksi, hasil 243 file 39 MB.
+42. Gambar/font tanpa contenthash bisa basi dan saling menimpa senama.
+    Kini ber-hash plus aturan immutable, lisensi font no-cache.
+43. Offline sesudah kunjungan pertama gagal karena precache respons
+    redirect `/index.html` 308. SW kini menyalin respons redirected
+    jadi respons biasa di fallback navigasi.
+44. Proxy Invidious mengirim Authorization/Cookie ke origin redirect
+    lain dan meng-echo nilai env salah konfigurasi. Kini dibuang di
+    lintas origin dan tidak di-echo.
+    Test baru web-deploy 3, wilayah 12 lulus, build web penuh sukses.
+
+Peninjau ronde 3:
+
+45. Format tanggal menyembunyikan string numerik sah, tetap crash
+    string ISO, null tampil epoch. Kini satu pembaca waktu untuk
+    Date/angka/string, nilai hilang kosong; relatif meng-coerce string.
+46. Hashing gambar mematahkan regex nama placeholder di e2e/Android.
+    Regex disesuaikan nama ber-hash.
+47. SW cleanRedirect menyalin header encoding/length ke body decode
+    dan status null-body bisa melempar. Header dibuang, body null.
+48. Proxy membuang kredensial permanen walau redirect kembali ke origin
+    upstream. Kini dipasang lagi hanya di origin upstream, Content-Type
+    dibuang saat body dibuang.
+    Test peninjau 39 lulus, ESLint dan lint-locales bersih.
+
+Belum terverifikasi: `_headers`/SW sesudah deploy live, build Docker
+sungguhan, e2e/Android regex baru, build Electron/Capacitor hashing.
+Dicatat: setting locale invalid tidak ditulis ulang, nama region
+br/cy/eo jatuh Inggris, format tanggal kustom fa/th kalender lokal,
+pencarian FtSelect tidak melipat aksen.

@@ -79,16 +79,42 @@ function getFormatter(locale, options) {
 }
 
 /**
- * @param {Date | number} date
+ * Timestamps from instances, imports and backups can be outside the Date
+ * range; Intl formatters throw on those, so they format as nothing instead.
+ * Numeric and ISO strings are real timestamps too: Intl accepts the first
+ * but throws on the second, and `new Date` does the opposite, so both are
+ * read here and the formatters only ever see the number.
+ * @param {Date | number | string} date
+ * @returns {number} milliseconds since the epoch, or NaN when there is no date
+ */
+function toTime(date) {
+  if (date instanceof Date) return date.getTime()
+  if (typeof date === 'number') return date
+  if (typeof date === 'string' && date.trim() !== '') {
+    const numeric = Number(date)
+    return Number.isNaN(numeric) ? new Date(date).getTime() : numeric
+  }
+  return NaN
+}
+
+/** @param {number} time */
+function isValidTime(time) {
+  return Number.isFinite(time) && !Number.isNaN(new Date(time).getTime())
+}
+
+/**
+ * @param {Date | number | string} date
  * @param {string} locale
  * @param {string} dateFormat
  * @param {Intl.DateTimeFormatOptions} options
  * @returns {string}
  */
 export function formatDate(date, locale, dateFormat = DEFAULT_DATE_FORMAT, options = {}) {
+  const time = toTime(date)
+  if (!isValidTime(time)) return ''
   const normalizedFormat = normalizeDateFormat(dateFormat)
   if (normalizedFormat === DEFAULT_DATE_FORMAT) {
-    return getFormatter(locale, options).format(date)
+    return getFormatter(locale, options).format(time)
   }
 
   const numericOptions = {
@@ -102,7 +128,7 @@ export function formatDate(date, locale, dateFormat = DEFAULT_DATE_FORMAT, optio
 
   const values = Object.fromEntries(
     getFormatter(locale, numericOptions)
-      .formatToParts(date)
+      .formatToParts(time)
       .filter(part => ['year', 'month', 'day'].includes(part.type))
       .map(part => [part.type, part.value])
   )
@@ -111,18 +137,20 @@ export function formatDate(date, locale, dateFormat = DEFAULT_DATE_FORMAT, optio
 }
 
 /**
- * @param {Date | number} date
+ * @param {Date | number | string} date
  * @param {string} locale
  * @param {string} timeFormat
  * @param {Intl.DateTimeFormatOptions} options
  * @returns {string}
  */
 export function formatTime(date, locale, timeFormat = DEFAULT_TIME_FORMAT, options = {}) {
-  return getFormatter(locale, resolveTimeOptions(timeFormat, options)).format(date)
+  const time = toTime(date)
+  if (!isValidTime(time)) return ''
+  return getFormatter(locale, resolveTimeOptions(timeFormat, options)).format(time)
 }
 
 /**
- * @param {Date | number} date
+ * @param {Date | number | string} date
  * @param {string} locale
  * @param {string} dateFormat
  * @param {Intl.DateTimeFormatOptions} dateOptions
@@ -138,18 +166,20 @@ export function formatDateTime(
   timeOptions = {},
   timeFormat = DEFAULT_TIME_FORMAT
 ) {
+  const time = toTime(date)
+  if (!isValidTime(time)) return ''
   const normalizedFormat = normalizeDateFormat(dateFormat)
   const normalizedTimeFormat = normalizeTimeFormat(timeFormat)
   if (normalizedFormat === DEFAULT_DATE_FORMAT) {
     const resolvedOptions = { ...dateOptions, ...resolveTimeOptions(normalizedTimeFormat, timeOptions) }
-    return getFormatter(locale, resolvedOptions).format(date)
+    return getFormatter(locale, resolvedOptions).format(time)
   }
 
   return `${formatDate(date, locale, normalizedFormat, dateOptions)}, ${formatTime(date, locale, normalizedTimeFormat, timeOptions)}`
 }
 
 /**
- * @param {Date | number} date
+ * @param {Date | number | string} date
  * @param {string} locale
  * @param {string} dateFormat
  * @param {string} timeFormat

@@ -109,7 +109,7 @@ test('Android swaps cached recommendations for saved thumbnails on disconnect an
     assert.equal(await watch.evaluate(component => component.proxy.fullscreenRecommendationsAvailable), true)
     if (process.env.ANDROID_RECOMMENDATIONS_SCREENSHOT) await recommendations.screenshot({ path: process.env.ANDROID_RECOMMENDATIONS_SCREENSHOT })
     await page.evaluate(() => document.querySelector('#app').__vue_app__.config.globalProperties.$store.commit('setThumbnailPreference', 'hidden'))
-    await expect.poll(() => recommendations.locator('img').evaluateAll(images => images.length === 2 && images.every(image => image.src.includes('thumbnail_placeholder.svg')))).toBe(true)
+    await expect.poll(() => recommendations.locator('img').evaluateAll(images => images.length === 2 && images.every(image => /thumbnail_placeholder\.[0-9a-f]+\.svg/.test(image.src)))).toBe(true)
     await page.evaluate(() => {
       const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
       store.commit('setThumbnailPreference', '')

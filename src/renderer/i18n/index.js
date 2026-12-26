@@ -7,6 +7,7 @@ import { composeLocaleMessages, resolveMessagesWithFallback } from '../../locale
 import activeLocales from '../../../static/locales/activeLocales.json'
 
 export const localeTranslationPercentages = ref(process.env.LOCALE_TRANSLATION_PERCENTAGES)
+export { activeLocales }
 
 const aiLocales = new Set(process.env.AI_LOCALES ?? [])
 const humanMessages = new Map()

@@ -5,8 +5,9 @@ import { NON_SYNCABLE_SETTINGS, SHARED_ONLY_SETTINGS, settingTraits } from '../.
 import { getApiOrder, splitInvidiousInstanceCredentials } from '../../../apiBackends.js'
 import { normalizeMaterialSeedColor } from '../../../materialThemeConstants.js'
 import { normalizeSignalAccentColor } from '../../../signalTheme.js'
-import i18n, { loadLocale, rememberStartupLocale, setAITranslationCompletionsEnabled } from '../../i18n/index'
+import i18n, { activeLocales, loadLocale, rememberStartupLocale, setAITranslationCompletionsEnabled } from '../../i18n/index'
 import { resolveSystemLocale } from '../../../systemLocale.js'
+import { resolveSupportedLocale } from '../../../localeComposition.js'
 import { applyKeyboardShortcutOverrides, resolveLandingPage, sanitizeKeyboardShortcutOverrides, SyncEvents } from '../../../constants'
 import { DBProfileHandlers, DBSettingHandlers, getDataScope } from '../../../datastores/handlers/index'
 import * as datastoreApi from '../../../datastores/opentubex/api.js'
@@ -391,7 +392,10 @@ const sideEffectHandlers = {
   currentLocale: ({ dispatch }, value) => runLocaleChange('currentLocale', async isLatest => {
     const fallbackLocale = 'en-US'
 
-    let targetLocale = value
+    // An imported or synced setting can name a locale this build doesn't
+    // have, or no locale at all; resolve near matches and fall back instead
+    // of handing an invalid tag to the Intl formatters.
+    let targetLocale = resolveSupportedLocale(value, activeLocales, resolveSystemLocale) ?? fallbackLocale
     if (value === 'system') {
       const systemLocale = resolveSystemLocale(await getSystemLocale())
 

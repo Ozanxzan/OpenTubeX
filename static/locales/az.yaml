@@ -163,7 +163,7 @@ User Playlists:
   AddVideoPrompt:
     N playlists selected: '{playlistCount} Seçildi'
     Search in Playlists: Pleylistlərdə Axtar
-    Select a playlist to add your N videos to: Videonuzu |-ə əlavə etmək üçün pleylist seçin {videoCount} videonuzu əlavə etmək üçün pleylist seçin
+    Select a playlist to add your N videos to: Videonuzu pleylistə əlavə etmək üçün pleylist seçin | {videoCount} videonuzu pleylistə əlavə etmək üçün pleylist seçin
     Allow Adding Duplicate Video(s): Təkrar Video(lar) Əlavə Etməyə İcazə Ver
     "{videoCount}/{totalVideoCount} Videos Will Be Added": '{videoCount}/{totalVideoCount} Videolar Əlavə Olunacaq'
     Save: Saxla

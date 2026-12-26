@@ -17,9 +17,13 @@ RUN pnpm install --frozen-lockfile --ignore-scripts
 
 COPY _icons _icons
 COPY _scripts _scripts
+COPY public public
 COPY src src
 COPY static static
 RUN pnpm run pack:web
+# Caddy serves self-hosted.js from OPENTUBEX_INVIDIOUS, and _headers is for
+# Cloudflare Pages; the static copies would shadow the first and leak the second
+RUN rm dist/web/self-hosted.js dist/web/_headers
 
 FROM caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
 

@@ -63,10 +63,11 @@ function resolveUpstream(value) {
   try {
     url = new URL(candidate)
   } catch {
-    throw new Error(`INVIDIOUS_UPSTREAM is not a URL: ${candidate}`)
+    // The value is server configuration, so keep it out of client responses
+    throw new Error('INVIDIOUS_UPSTREAM is not a URL')
   }
   if (url.protocol !== 'https:' && url.protocol !== 'http:') {
-    throw new Error(`INVIDIOUS_UPSTREAM must be http(s): ${candidate}`)
+    throw new Error('INVIDIOUS_UPSTREAM must be http(s)')
   }
   return url.origin + url.pathname.replace(/\/+$/, '')
 }
@@ -156,6 +157,10 @@ export async function forwardToUpstream(request, env, options = {}) {
     : undefined
   let method = request.method
   let target = targetUrl
+  // The instance's credentials, kept so a redirect chain that leaves the
+  // upstream origin and comes back to it can carry them again
+  const upstreamOrigin = new URL(targetUrl).origin
+  const credentials = ['Authorization', 'Cookie'].map(name => [name, requestHeaders.get(name)])
   let upstreamResponse
   try {
     for (let hop = 0; hop <= 5; hop++) {
@@ -174,10 +179,21 @@ export async function forwardToUpstream(request, env, options = {}) {
       if (!options.followRedirects || !redirectStatuses.includes(upstreamResponse.status) || !location) {
         break
       }
-      target = new URL(location, target).toString()
+      const nextTarget = new URL(location, target)
+      // Like a browser, never carry credentials to a different origin, such
+      // as the instance's companion host; they return with the upstream origin
+      for (const [name, value] of credentials) {
+        if (value !== null && nextTarget.origin === upstreamOrigin) {
+          requestHeaders.set(name, value)
+        } else {
+          requestHeaders.delete(name)
+        }
+      }
+      target = nextTarget.toString()
       if (upstreamResponse.status === 303 || ((upstreamResponse.status === 301 || upstreamResponse.status === 302) && method === 'POST')) {
         method = 'GET'
         body = undefined
+        requestHeaders.delete('Content-Type')
       }
     }
   } catch (error) {

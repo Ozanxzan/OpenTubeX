@@ -169,7 +169,7 @@ User Playlists:
     Select a playlist to add your N videos to: בחר רשימת שידורים להוספת הסרטון שלך | בחר רשימת שידורים להוספת {videoCount} הסרטונים שלך
     Toast:
       You haven't selected any playlist yet.: עדיין לא נבחרה רשימת שידורים.
-      "Video(s) added to {playlistCount} playlists": "סרטונים נוספו לרשימת נגינה|סרטונים נוספו ל־{playlistCount} רשימות נגינה"
+      "Video(s) added to {playlistCount} playlists": "סרטונים נוספו לרשימת נגינה | סרטונים נוספו ל־{playlistCount} רשימות נגינה"
   CreatePlaylistPrompt:
     Create: יצירה
     New Playlist Name: שם חדש לרשימת נגינה
@@ -914,11 +914,11 @@ Comments:
   Show More Replies: הצגת תגובות נוספות
   Pinned by: ננעץ על ידי
   Member: חבר
-  View {replyCount} replies: הצגת תגובה|הצגת {replyCount} תגובות
+  View {replyCount} replies: הצגת תגובה | הצגת {replyCount} תגובות
   Hearted: סומן בלב
   Subscribed: נרשמת
   There are no comments available for this post: אין תגובות זמינות לפוסט זה
-  Hide {replyCount} replies: הסתרת תגובה|הסתרת {replyCount} תגובות
+  Hide {replyCount} replies: הסתרת תגובה | הסתרת {replyCount} תגובות
   View 1 reply from {channelName}: הצגת תגובה מאת {channelName}
   View {replyCount} replies from {channelName} and others: הצגת {replyCount} תגובות מאת {channelName} ואחרים
 Up Next: 'הסרטון הבא'

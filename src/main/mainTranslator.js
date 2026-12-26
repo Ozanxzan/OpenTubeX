@@ -6,8 +6,9 @@ import { brotliDecompress } from 'zlib'
 import { load as loadYaml } from 'js-yaml'
 
 import { readSettings } from './settings'
-import { composeLocaleMessages } from '../localeComposition'
+import { composeLocaleMessages, resolveSupportedLocale } from '../localeComposition'
 import { resolveSystemLocale } from '../systemLocale'
+import activeLocales from '../../static/locales/activeLocales.json'
 import { expandMultipleOnlyPluralMessages, selectPluralForm } from '../renderer/i18n/plurals'
 
 const brotliDecompressAsync = promisify(brotliDecompress)
@@ -58,7 +59,7 @@ export async function createMainTranslator() {
   const useAITranslationCompletions = storedAITranslationPreference === true
   // Match the renderer, which resolves "system" from the same system locale.
   const currentLocale = typeof storedLocale === 'string' && storedLocale !== 'system'
-    ? storedLocale
+    ? resolveSupportedLocale(storedLocale, activeLocales, resolveSystemLocale) ?? fallbackLocale
     : resolveSystemLocale(app.getSystemLocale()) ?? fallbackLocale
 
   const baseLocale = currentLocale.split('-')[0]

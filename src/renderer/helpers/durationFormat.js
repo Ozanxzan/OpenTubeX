@@ -19,7 +19,8 @@ export function formatDurationAsTimestamp(lengthSeconds) {
   }
 
   // Media durations can include milliseconds; timestamps display whole seconds.
-  lengthSeconds = Math.floor(lengthSeconds)
+  // Lengths from instances and history records can be negative or not finite.
+  lengthSeconds = Number.isFinite(lengthSeconds) ? Math.max(0, Math.floor(lengthSeconds)) : 0
 
   // The player's time display does the same (see buildTimeString in the shaka-player patch).
   const days = showDays.value ? Math.floor(lengthSeconds / 86400) : 0

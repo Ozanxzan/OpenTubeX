@@ -6,6 +6,7 @@
 !patches
 !_icons
 !_scripts
+!public
 !src
 !static
 !docker/Caddyfile

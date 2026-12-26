@@ -16,6 +16,23 @@ function getBaseLocale(locale, humanMessages) {
 }
 
 /**
+ * The supported locale a stored language setting names, or null when it names
+ * none. An exact supported locale wins over the fallback resolver, which maps
+ * near matches such as `pt-br` or `de` to a supported locale; anything else,
+ * including non-strings from an imported or synced setting, is rejected so it
+ * never reaches Intl formatters, which throw on invalid locale tags.
+ *
+ * @param {unknown} value
+ * @param {readonly string[]} activeLocales
+ * @param {(locale: string) => string | null} resolveFallback
+ * @returns {string | null}
+ */
+export function resolveSupportedLocale(value, activeLocales, resolveFallback) {
+  if (typeof value !== 'string') return null
+  return activeLocales.includes(value) ? value : resolveFallback(value)
+}
+
+/**
  * Empty translation values must behave like missing values because vue-i18n
  * does not fall back from an empty string.
  *

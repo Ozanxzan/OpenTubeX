@@ -114,6 +114,6 @@ test.describe('offline hidden thumbnails', () => {
     })
     const image = page.locator('.offlineDownloadRecommendation').filter({ hasText: 'Saved audio 2' }).locator('img')
     await expectImagesLoaded(image)
-    await expect(image).toHaveAttribute('src', /thumbnail_placeholder\.svg/)
+    await expect(image).toHaveAttribute('src', /thumbnail_placeholder\.[0-9a-f]+\.svg/)
   })
 })

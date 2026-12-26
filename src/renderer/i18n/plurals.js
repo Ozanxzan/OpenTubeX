@@ -92,7 +92,8 @@ export function expandMultipleOnlyPluralMessages(locale, messages) {
 
     if (parent == null || typeof parent[messageKey] !== 'string') continue
 
-    const forms = parent[messageKey].split(' | ')
+    // vue-i18n splits on the pipe alone, so translations may omit the spaces.
+    const forms = parent[messageKey].split(/\s*\|\s*/)
     if (forms.length !== multipleCategories.length) continue
 
     const formsByCategory = new Map(multipleCategories.map((category, index) => [category, forms[index]]))
@@ -112,7 +113,7 @@ export function expandMultipleOnlyPluralMessages(locale, messages) {
  * @returns {string | null}
  */
 export function selectPluralForm(locale, message, choice) {
-  const forms = message.split(' | ')
+  const forms = message.split(/\s*\|\s*/)
   if (forms.length === 1) return message
 
   const categories = getPluralCategories(locale)

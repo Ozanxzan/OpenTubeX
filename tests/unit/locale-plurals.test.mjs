@@ -121,3 +121,16 @@ test('plural rules fall back when a translation does not cover every form', () =
     [0, 1, 2, 2]
   )
 })
+
+test('plural forms may omit the spaces around the separator', () => {
+  assert.equal(selectPluralForm('en-US', '1 video|{count} videos', 1), '1 video')
+  assert.equal(selectPluralForm('en-US', '1 video|{count} videos', 2), '{count} videos')
+
+  const messages = {
+    'Close Multiple Tabs Confirmation': {
+      Message: 'few|many'
+    }
+  }
+  expandMultipleOnlyPluralMessages('pl', messages)
+  assert.equal(messages['Close Multiple Tabs Confirmation'].Message, 'few | few | many')
+})

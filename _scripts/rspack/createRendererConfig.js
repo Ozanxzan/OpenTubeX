@@ -168,7 +168,9 @@ module.exports = function createRendererConfig({
             {
               type: 'asset/resource',
               generator: {
-                filename: 'imgs/[name][ext]'
+                // Hashed, so a changed image never keeps a stale cached copy
+                // and same-named images from different folders cannot collide
+                filename: 'imgs/[name].[contenthash][ext]'
               }
             }
           ]
@@ -177,7 +179,7 @@ module.exports = function createRendererConfig({
           test: /\.(woff2?|eot|ttf|otf)(\?.*)?$/,
           type: 'asset/resource',
           generator: {
-            filename: 'fonts/[name][ext]'
+            filename: 'fonts/[name].[contenthash][ext]'
           }
         },
       ],
