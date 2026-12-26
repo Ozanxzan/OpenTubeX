@@ -41,6 +41,27 @@ test('formatNumber constructs at most one Intl.NumberFormat per locale and optio
   assert.equal(counting.constructed.length, 4)
 })
 
+test('formatNumber hides non-finite counts and keeps valid values exact', () => {
+  const code = source('helpers/utils.js')
+  const slice = code.slice(code.indexOf('/** @type {Map<string, Intl.NumberFormat>} */'), code.indexOf('/**\n * Formats a view count'))
+  const formatNumber = vm.runInNewContext(`${slice.replace('export function', 'function')}\nformatNumber`, {
+    Intl, i18n: { global: { locale: { value: 'en-US' } } },
+  })
+
+  for (const broken of [NaN, Infinity, -Infinity, undefined, 'abc', {}, JSON.parse('1e999')]) {
+    assert.equal(formatNumber(broken), '', String(broken))
+    assert.equal(formatNumber(broken, { style: 'percent' }), '', String(broken))
+    assert.equal(formatNumber(broken, { notation: 'compact' }), '', String(broken))
+  }
+  assert.equal(formatNumber(0), '0')
+  assert.equal(formatNumber(-5), '-5')
+  assert.equal(formatNumber(1.25), '1.25')
+  assert.equal(formatNumber('1234'), '1,234')
+  assert.equal(formatNumber(null), '0')
+  assert.equal(formatNumber(14000, { notation: 'compact' }), '14K')
+  assert.equal(formatNumber(0.5, { style: 'percent' }), '50%')
+})
+
 test('getLastCharacter keeps the last grapheme whole and reuses one Intl.Segmenter', () => {
   const code = source('helpers/strings.js')
   const slice = code.slice(code.indexOf('/** @type {Map<string, Intl.Segmenter>} */')).replaceAll('export function', 'function')

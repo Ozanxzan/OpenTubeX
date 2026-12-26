@@ -330,6 +330,40 @@ test('channel tab videos get the channel name from the channel page or the subsc
   assert.equal((await getInvidiousChannelShorts('UCvisited')).videos[0].author, 'Visited channel')
 })
 
+test('Invidious channel counts that are not finite numbers become null', async () => {
+  const source = readFileSync(new URL('../../src/renderer/helpers/api/invidious.js', import.meta.url), 'utf8')
+  const extract = (start, end) => {
+    const from = source.indexOf(start)
+    const to = source.indexOf(end, from)
+    assert.ok(from >= 0 && to > from, `Update the extracted range around ${start}`)
+    return source.slice(from, to).replaceAll('export ', '')
+  }
+  let response
+  const { invidiousGetChannelInfo } = vm.runInNewContext(
+    `${extract('function isYatteeBackend()', '\n/**\n * @param {string} feature')}
+    ${extract('export async function invidiousGetChannelInfo(', '\n/**\n * @param {string} tab')}
+    ;({ invidiousGetChannelInfo })`,
+    {
+      store: { getters: { getBackendPreference: 'invidious' } },
+      invidiousAPICall: async () => response,
+      normalizeYatteeChannel,
+      isRecord,
+      getCurrentInstanceUrl: () => 'https://invidious.example',
+    }
+  )
+
+  for (const broken of ['abc', '1234', Infinity, NaN, null, undefined, {}]) {
+    response = { authorId: 'UCx', totalViews: broken, subCount: broken }
+    const channel = await invidiousGetChannelInfo('UCx')
+    assert.equal(channel.totalViews, null, String(broken))
+    assert.equal(channel.subCount, null, String(broken))
+  }
+  response = { authorId: 'UCx', totalViews: 123456, subCount: 0 }
+  const channel = await invidiousGetChannelInfo('UCx')
+  assert.equal(channel.totalViews, 123456)
+  assert.equal(channel.subCount, 0)
+})
+
 test('Shorts dates come from earlier refreshes and lookups of new Shorts only', async () => {
   const lookups = []
   const getVideo = async videoId => { lookups.push(videoId); return { published: 1_700_000_000 } }

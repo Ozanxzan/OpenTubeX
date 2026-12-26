@@ -981,6 +981,12 @@ const COMPACT_SUBSCRIBER_OPTIONS = { notation: 'compact', maximumSignificantDigi
  * @returns {string}
  */
 export function formatNumber(number, options = undefined) {
+  // Counts from instances and imports can be numeric strings, which Intl
+  // always read as numbers; only non-finite values hide instead of showing
+  // NaN or ∞.
+  number = Number(number)
+  if (!Number.isFinite(number)) return ''
+
   const locale = i18n.global.locale.value
   let key
   if (!options) {

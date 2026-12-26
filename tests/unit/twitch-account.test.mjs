@@ -294,3 +294,44 @@ test('lists the rewards channel points can buy, and redeems them as Twitch expec
   await assert.rejects(redeemTwitchReward(answer({}), TOKEN, '7', chosenEmote))
   assert.equal(requests.length, 0)
 })
+
+test('rewards stop at Twitch\'s own limit, and automatic ones appear once per type', async () => {
+  const custom = index => ({
+    id: `reward-${index}`,
+    title: `Reward ${index}`,
+    prompt: '',
+    cost: index + 1,
+    isEnabled: true,
+    pricingType: 'POINTS'
+  })
+  const body = {
+    data: {
+      user: {
+        id: '7',
+        self: {},
+        channel: {
+          self: { communityPoints: { balance: 10 } },
+          communityPointsSettings: {
+            isEnabled: true,
+            name: 'Coins',
+            image: null,
+            emoteVariants: [],
+            // Switched-off and Bits rewards ahead of a full set of 50 don't spend the cap
+            customRewards: [
+              { ...custom(100), isEnabled: false },
+              { ...custom(101), pricingType: 'BITS' },
+              ...Array.from({ length: 60 }, (_, index) => custom(index))
+            ],
+            automaticRewards: Array.from({ length: 20 }, () => (
+              { type: 'SEND_HIGHLIGHTED_MESSAGE', cost: 5, isEnabled: true }
+            ))
+          }
+        }
+      }
+    }
+  }
+  const rewards = await fetchTwitchChannelRewards(async () => Response.json(body), TOKEN, 'examplestreamer')
+  assert.equal(rewards.rewards.filter(reward => reward.type === 'custom').length, 50)
+  assert.equal(rewards.rewards.filter(reward => reward.type === 'SEND_HIGHLIGHTED_MESSAGE').length, 1)
+  assert.equal(rewards.rewards.length, 51)
+})

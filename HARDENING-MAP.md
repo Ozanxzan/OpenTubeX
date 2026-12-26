@@ -732,3 +732,13 @@ target sentuh kalender tablet coarse 48px.
 Peninjau: selectPluralForm -1 bentuk terakhir.
 Lint, stylelint, typecheck, test wilayah 19 lulus. Sisa rewards Twitch,
 muted segments, judul chapter, formatNumber NaN/Infinity.
+
+### 2026-12-26 ronde 39, commit ronde ini
+
+Pekerja 1: rewards Twitch custom cap 50 dipertahankan,
+automatic dedupe per tipe maks 5.
+Pekerja 2: formatNumber non-finite kosong, totalViews/subCount
+Invidious non-finite null.
+Peninjau: tanpa regresi terbukti.
+Lint, typecheck, test wilayah lulus selain 1 gagal pre-existing ronde 11.
+Sisa muted segments, judul chapter/reward panjang, joined Invidious.

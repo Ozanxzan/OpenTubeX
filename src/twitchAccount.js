@@ -361,6 +361,8 @@ const AUTOMATIC_REWARD_MUTATIONS = {
   CHOSEN_SUB_EMOTE_UNLOCK: 'unlockChosenSubscriberEmote',
   CHOSEN_MODIFIED_SUB_EMOTE_UNLOCK: 'unlockChosenModifiedSubscriberEmote'
 }
+/** Custom rewards per channel, Twitch's own limit, disabled ones included. Every reward renders a button, so more than Twitch allows only bloats the panel. */
+const MAX_CUSTOM_REWARDS = 50
 const TEXT_AUTOMATIC_REWARDS = new Set(['SEND_HIGHLIGHTED_MESSAGE', 'SINGLE_MESSAGE_BYPASS_SUB_MODE'])
 const EMOTE_AUTOMATIC_REWARDS = new Set(['CHOSEN_SUB_EMOTE_UNLOCK', 'CHOSEN_MODIFIED_SUB_EMOTE_UNLOCK'])
 const IMAGE_FIELDS = 'url url2x'
@@ -463,7 +465,11 @@ export async function fetchTwitchChannelRewards(fetcher, accessToken, login, sig
 
   /** @type {TwitchReward[]} */
   const rewards = []
-  for (const reward of Array.isArray(settings.customRewards) ? settings.customRewards : []) {
+  const customRewards = Array.isArray(settings.customRewards) ? settings.customRewards : []
+  // Disabled and Bits rewards don't spend the cap, which counts kept ones;
+  // reading stops at the cap instead of scanning the rest of the list
+  for (let index = 0; index < customRewards.length && rewards.length < MAX_CUSTOM_REWARDS; index++) {
+    const reward = customRewards[index]
     const cost = positiveInteger(reward?.cost)
     if (reward?.isEnabled !== true || reward.pricingType !== 'POINTS' || cost === null ||
       typeof reward.id !== 'string' || typeof reward.title !== 'string') continue
@@ -484,7 +490,12 @@ export async function fetchTwitchChannelRewards(fetcher, accessToken, login, sig
       subOnly: reward.isSubOnly === true && !subscribed
     })
   }
-  for (const reward of Array.isArray(settings.automaticRewards) ? settings.automaticRewards : []) {
+  const automaticRewards = Array.isArray(settings.automaticRewards) ? settings.automaticRewards : []
+  const seenAutomatic = new Set()
+  // One reward per type Twitch offers, however often the list repeats it
+  for (let index = 0; index < automaticRewards.length && seenAutomatic.size < Object.keys(AUTOMATIC_REWARD_MUTATIONS).length; index++) {
+    const reward = automaticRewards[index]
+    if (seenAutomatic.has(reward?.type)) continue
     const cost = positiveInteger(reward?.cost)
     // Others, such as gigantified emotes, cost Bits.
     if (reward?.isEnabled !== true || cost === null || !Object.hasOwn(AUTOMATIC_REWARD_MUTATIONS, reward.type) ||
@@ -492,6 +503,7 @@ export async function fetchTwitchChannelRewards(fetcher, accessToken, login, sig
     // Without emotes to choose from, there is nothing to redeem.
     if (reward.type === 'CHOSEN_SUB_EMOTE_UNLOCK' && emotes.length === 0) continue
     if (reward.type === 'CHOSEN_MODIFIED_SUB_EMOTE_UNLOCK' && !emotes.some(emote => emote.modifications.length > 0)) continue
+    seenAutomatic.add(reward.type)
     rewards.push({
       type: reward.type,
       id: reward.type,
