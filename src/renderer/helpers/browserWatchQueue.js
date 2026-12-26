@@ -1,4 +1,4 @@
-import { watchQueueMutations, PERSISTED_MUTATIONS, WATCH_QUEUE_WRITE_DELAY_MS } from '../../watchQueue.js'
+import { normalizeWatchQueueSnapshot, watchQueueMutations, PERSISTED_MUTATIONS, WATCH_QUEUE_WRITE_DELAY_MS } from '../../watchQueue.js'
 
 export function createBrowserWatchQueue() {
   const channel = new BroadcastChannel('opentubex-watch-queue')
@@ -60,15 +60,21 @@ export function createBrowserWatchQueue() {
       let failure
       read.onsuccess = () => {
         try {
-          snapshot = read.result ?? { revision: 0, items: [] }
+          const stored = read.result
+          snapshot = normalizeWatchQueueSnapshot(stored)
           if (changesQueue) {
+            // A repaired snapshot is written back even when the mutation
+            // itself changes nothing, so the corruption does not stay stored.
+            const repaired = stored != null && (snapshot.revision !== stored.revision ||
+              !Array.isArray(stored.items) || snapshot.items.length !== stored.items.length ||
+              snapshot.items.some((item, index) => item !== stored.items[index]))
             const previousItems = snapshot.items.slice()
             for (const { request } of batch) {
               if (PERSISTED_MUTATIONS.has(request.type)) {
                 watchQueueMutations[request.type](snapshot, request.payload)
               }
             }
-            changed = snapshot.items.length !== previousItems.length ||
+            changed = repaired || snapshot.items.length !== previousItems.length ||
               snapshot.items.some((item, index) => item !== previousItems[index])
             if (changed) {
               snapshot.revision++

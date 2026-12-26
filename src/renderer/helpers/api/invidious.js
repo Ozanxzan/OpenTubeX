@@ -1,4 +1,4 @@
-import { boundEntryTextValue, boundInvidiousEntryText, createInvidiousFeedParsers, MAX_POST_TEXT_LENGTH, normalizeLengthSeconds } from './invidious-feed-parsers'
+import { boundEntryTextValue, boundInvidiousEntryText, createInvidiousFeedParsers, MAX_POST_TEXT_LENGTH, normalizeEntryCounts, normalizeLengthSeconds } from './invidious-feed-parsers'
 import store from '../../store/index'
 import { checkHistoryRepairResponse } from '../../../historyRepair'
 import { getRelativeTimeFromDate } from '../utils'
@@ -69,11 +69,15 @@ function boundEntryThumbnails(entry) {
 /** A retained page entry's own lists: its thumbnails and, for a playlist, its preview videos. */
 function boundEntryLists(entry) {
   boundInvidiousEntryText(entry)
+  normalizeEntryCounts(entry)
+  normalizeLengthSeconds(entry)
   boundEntryThumbnails(entry)
   if (Array.isArray(entry.videos)) {
     entry.videos = objectList(entry.videos, MAX_PAGE_ENTRIES)
     entry.videos.forEach(video => {
       boundInvidiousEntryText(video)
+      normalizeEntryCounts(video)
+      normalizeLengthSeconds(video)
       boundEntryThumbnails(video)
     })
   }
@@ -438,9 +442,10 @@ export async function invidiousGetChannelInfo(channelId, signal) {
   // Callers take the ID and thumbnails as given, so a missing one keeps the
   // requested ID and an empty list instead of undefined.
   channel.authorId ||= channelId
-  // A broken count hides its row (null) instead of showing NaN or ∞.
-  channel.totalViews = Number.isFinite(channel.totalViews) ? channel.totalViews : null
-  channel.subCount = Number.isFinite(channel.subCount) ? channel.subCount : null
+  // A broken count hides its row (null) instead of showing NaN or ∞, and a
+  // fractional or huge one must not reach the plural choice or the label.
+  channel.totalViews = count(channel.totalViews) ?? null
+  channel.subCount = count(channel.subCount) ?? null
   // Joined is epoch seconds and 0 means unknown: anything else broken would
   // become NaN in the saved channel index, or an empty Joined row when the
   // value is infinite or past the Date range once read as milliseconds.
@@ -456,6 +461,7 @@ export async function invidiousGetChannelInfo(channelId, signal) {
   channel.relatedChannels = objectList(channel.relatedChannels, MAX_RELATED_CHANNELS)
   for (const related of channel.relatedChannels) {
     boundInvidiousEntryText(related)
+    normalizeEntryCounts(related)
     related.authorThumbnails = objectList(related.authorThumbnails, MAX_THUMBNAILS)
   }
 
@@ -757,6 +763,10 @@ export async function invidiousGetPlaylistInfo(playlistId, page, signal) {
       updated: null,
     })
   }
+  // A broken count falls back to the videos in hand, and a broken view
+  // count hides its row (-1), instead of reaching the plural choice.
+  playlist.videoCount = count(playlist.videoCount) ?? playlist.videos.length
+  playlist.viewCount = count(playlist.viewCount) ?? -1
   normalizeManyInvidiousVideosAttributes(playlist.videos)
   setMultiplePublishedTimestamps(playlist.videos)
 
@@ -827,6 +837,7 @@ function finishVideoInformation(video) {
   // they are cut like a feed entry's, the HTML description like a
   // channel's or playlist's, instead of being retained absurdly long
   boundInvidiousEntryText(video)
+  normalizeEntryCounts(video)
   // The watch page saves this length to the history record as given
   normalizeLengthSeconds(video)
   if ('descriptionHtml' in video) video.descriptionHtml = boundEntryTextValue(video.descriptionHtml, MAX_POST_TEXT_LENGTH)

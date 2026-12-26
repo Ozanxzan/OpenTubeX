@@ -14,6 +14,8 @@ import watchQueue, {
   watchQueueMutations,
   persistWatchQueue,
 } from '../../src/renderer/store/modules/watch-queue.js'
+import { createBrowserWatchQueue } from '../../src/renderer/helpers/browserWatchQueue.js'
+import { normalizeWatchQueueSnapshot } from '../../src/watchQueue.js'
 import { runPlayerComposables } from '../helpers/player-composables.mjs'
 import { loadWatch } from '../helpers/watch.mjs'
 
@@ -78,6 +80,67 @@ test('ignores malformed stored queues and invalid entries', () => {
   }
   const store = persistentQueue(queueStorage([null, {}, { videoId: 42 }, { videoId: '' }, video('valid')]))
   assert.deepEqual(store.getters.getWatchQueue.map(item => item.videoId), ['valid'])
+})
+
+test('a corrupt IndexedDB queue snapshot is repaired instead of breaking every edit', async () => {
+  const records = new Map([['queue', {
+    revision: 'corrupt',
+    items: [null, { videoId: 42 }, { videoId: 'kept', queueItemId: 'kept-id' },
+      { videoId: 'renamed', queueItemId: 'kept-id' }, { videoId: 'anonymous' }],
+  }]])
+  const db = {
+    createObjectStore() {},
+    transaction() {
+      const tx = {
+        objectStore: () => ({
+          get(key) {
+            const request = {}
+            setTimeout(() => { request.result = records.get(key); request.onsuccess(); tx.oncomplete() })
+            return request
+          },
+          put(value, key) { records.set(key, structuredClone(value)) },
+        }),
+        abort() { tx.onabort() },
+      }
+      return tx
+    },
+  }
+  const previousIndexedDB = globalThis.indexedDB
+  const previousBroadcastChannel = globalThis.BroadcastChannel
+  globalThis.indexedDB = {
+    open() {
+      const request = {}
+      setTimeout(() => { request.result = db; request.onupgradeneeded(); request.onsuccess() })
+      return request
+    },
+  }
+  globalThis.BroadcastChannel = class { postMessage() {} addEventListener() {} }
+  try {
+    const queue = createBrowserWatchQueue()
+    const restored = await queue.update({})
+    assert.equal(restored.revision, 0)
+    assert.deepEqual(restored.items.map(item => item.videoId), ['kept', 'renamed', 'anonymous'])
+    assert.equal(restored.items[0].queueItemId, 'kept-id')
+    assert.equal(new Set(restored.items.map(item => item.queueItemId)).size, 3)
+
+    // A mutation that changes nothing still writes the repaired snapshot back.
+    const settled = await queue.update({ type: 'removeVideoFromWatchQueue', payload: 'missing' })
+    assert.equal(settled.revision, 1)
+    assert.deepEqual(records.get('queue').items.map(item => item.videoId), ['kept', 'renamed', 'anonymous'])
+    assert.equal(records.get('queue').revision, 1)
+
+    // A revision past the safe integers cannot increment, so it resets
+    // instead of leaving other tabs ignoring every later broadcast.
+    assert.equal(normalizeWatchQueueSnapshot({ revision: 1e100, items: [] }).revision, 0)
+    assert.equal(normalizeWatchQueueSnapshot({ revision: Number.MAX_SAFE_INTEGER, items: [] }).revision, 0)
+    assert.equal(normalizeWatchQueueSnapshot({ revision: 7.9, items: [] }).revision, 7)
+
+    const added = await queue.update({ type: 'addVideoToWatchQueue', payload: { video: video('next'), queueItemId: 'next-id' } })
+    assert.deepEqual(added.items.map(item => item.videoId), ['kept', 'renamed', 'anonymous', 'next'])
+  } finally {
+    globalThis.indexedDB = previousIndexedDB
+    globalThis.BroadcastChannel = previousBroadcastChannel
+  }
 })
 
 test('storage failures leave the in-memory queue usable', () => {

@@ -3,6 +3,7 @@ import { mapConcurrently } from '../concurrent-map.js'
 import { calculatePublishedDate, escapeHTML } from '../feed-metadata.js'
 import { linkifyDescription } from '../descriptionLinks.js'
 import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText } from '../../../platforms/request.js'
+import { count } from '../../../platforms/normalize.js'
 import { isUsableStoryboardSpec, MAX_STORYBOARD_SPECS, MAX_STORYBOARD_URL_LENGTH } from '../../../main/ytDlpStoryboard.js'
 import { boundedMediaUrl, limitMediaList, MAX_ALLOWED_REGIONS, MAX_CAPTION_TRACKS, MAX_CHANNEL_TAGS, MAX_LATEST_VIDEOS, MAX_MEDIA_FORMATS, MAX_PAGE_ENTRIES, MAX_PLAYLIST_VIDEOS, MAX_RECOMMENDED_VIDEOS, MAX_RELATED_CHANNELS, MAX_THUMBNAILS, MAX_VIDEO_KEYWORDS } from '../../../mediaLimits.js'
 
@@ -328,9 +329,10 @@ export function normalizeYatteePlaylist(playlist, serverUrl = '') {
   return {
     author: '',
     authorId: '',
-    viewCount: -1,
     updated: null,
     ...playlist,
+    // A broken view count hides its row (-1) instead of reaching the plural choice.
+    viewCount: count(playlist.viewCount) ?? -1,
     authorThumbnails: resolveThumbnails(playlist.authorThumbnails, serverUrl),
     description,
     descriptionHtml: escapeHTML(description).replaceAll('\n', '<br>'),

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { createInvidiousFeedParsers } from '../../src/renderer/helpers/api/invidious-feed-parsers.js'
+import { createInvidiousFeedParsers, normalizeEntryCounts } from '../../src/renderer/helpers/api/invidious-feed-parsers.js'
 import { withYouTubeTextLanguage } from '../../src/renderer/helpers/youtube-text.js'
 import {
   getSubscriptionVideoSortTimestamp,
@@ -274,4 +274,32 @@ test('cuts absurd entry and post text an instance sends, keeping real text whole
   assert.equal(posts[0].commentCount, null)
   assert.equal(posts[0].postContent.totalVotes, 0)
   assert.deepEqual(posts[0].postContent.content.map(choice => choice.text.length), [500, 3])
+})
+
+test('normalizes entry counts an instance sends in another shape', () => {
+  // A fraction reaches the plural choice, which throws in some locales, a
+  // huge number formats hundreds of characters long, and a playlist card
+  // renders a string count whole.
+  const channel = normalizeEntryCounts({ type: 'channel', subCount: 1.5, videoCount: -1, totalViews: 1e100 })
+  assert.deepEqual([channel.subCount, channel.videoCount, channel.totalViews], [1, undefined, null])
+
+  const hashtag = normalizeEntryCounts({ type: 'hashtag', channelCount: '9'.repeat(100_000), videoCount: 3400 })
+  assert.deepEqual([hashtag.channelCount, hashtag.videoCount], [undefined, 3400])
+
+  // A playlist's -1 is the unknown count its card shows as ∞, kept whole,
+  // as are real counts, including zero.
+  const playlist = normalizeEntryCounts({ type: 'playlist', playlistId: 'PLx', videoCount: -1, channelCount: -1, viewCount: -1 })
+  assert.deepEqual([playlist.videoCount, playlist.channelCount, playlist.viewCount], [-1, undefined, -1])
+  // Another entry merely carrying a playlistId keeps no -1.
+  const channelWithPlaylist = normalizeEntryCounts({ type: 'channel', playlistId: 'PLx', videoCount: -1 })
+  assert.equal(channelWithPlaylist.videoCount, undefined)
+  // A view count is floored, read from compact text, or unknown when absurd.
+  assert.equal(normalizeEntryCounts({ type: 'video', viewCount: 1.5 }).viewCount, 1)
+  assert.equal(normalizeEntryCounts({ type: 'video', viewCount: '1.2K' }).viewCount, 1200)
+  assert.equal(normalizeEntryCounts({ type: 'video', viewCount: 1e100 }).viewCount, undefined)
+  const rated = normalizeEntryCounts({ type: 'video', likeCount: 1.5, dislikeCount: '9'.repeat(1000) })
+  assert.deepEqual([rated.likeCount, rated.dislikeCount], [1, null])
+  const real = normalizeEntryCounts({ type: 'channel', subCount: 0, videoCount: 34 })
+  assert.deepEqual([real.subCount, real.videoCount], [0, 34])
+  assert.deepEqual(normalizeEntryCounts({ type: 'video' }), { type: 'video' })
 })

@@ -1974,3 +1974,15 @@ Peninjau: findFollowedChannel ikut case-insensitive;
 test selector menangkap semua interpolasi.
 Lint, typecheck, test 38 lulus. Sisa perangkat
 fisik, verifikasi live platform.
+
+### 2026-12-27 ronde 139, commit ronde ini
+
+Pekerja 1: snapshot antrian IndexedDB korup
+dinormalisasi dan ditulis bersih.
+Pekerja 2: hitungan Invidious/Yattee rusak
+ditolak di batas parsing.
+Peninjau: revision raksasa direset, viewCount
+dan likeCount ikut dinormalisasi, sentinel -1
+hanya playlist sungguhan.
+Lint, typecheck, test 72 lulus. Sisa perangkat
+fisik, verifikasi live instance.

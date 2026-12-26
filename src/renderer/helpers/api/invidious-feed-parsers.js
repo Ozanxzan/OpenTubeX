@@ -66,6 +66,40 @@ export function normalizeLengthSeconds(video) {
   video.lengthSeconds = count(seconds) ?? ''
 }
 
+/**
+ * The counts of one feed, search, or playlist entry, in place. The cards
+ * pass a count to the plural choice and format it whole, so a fraction
+ * throws in some locales until floored, a huge number labels hundreds
+ * of characters, and a playlist card renders a string count entire. A broken subscriber
+ * or view total hides its row (null); a broken video, channel, or view
+ * count is unknown (undefined), except a playlist's -1 video or view
+ * count, which its card shows as ∞ or hides. A view count can arrive as
+ * compact text, which is read before it is checked.
+ * @param {Record<string, unknown>} entry
+ */
+export function normalizeEntryCounts(entry) {
+  if (!entry || typeof entry !== 'object') return entry
+  // Playlist entries from a channel tab can lack a type; another entry
+  // that merely carries a playlistId is not one.
+  const isPlaylist = entry.type === 'playlist' || (entry.type == null && 'playlistId' in entry)
+  for (const field of ['subCount', 'totalViews', 'likeCount', 'dislikeCount']) {
+    if (field in entry) entry[field] = count(entry[field]) ?? null
+  }
+  for (const field of ['videoCount', 'channelCount']) {
+    if (field in entry) {
+      entry[field] = count(entry[field]) ??
+        (field === 'videoCount' && isPlaylist && entry[field] === -1 ? -1 : undefined)
+    }
+  }
+  if ('viewCount' in entry) {
+    const views = typeof entry.viewCount === 'string'
+      ? withYouTubeTextLanguage('en', () => parseViewCountText(entry.viewCount))
+      : entry.viewCount
+    entry.viewCount = count(views) ?? (isPlaylist && entry.viewCount === -1 ? -1 : undefined)
+  }
+  return entry
+}
+
 /** Cuts the text fields of one feed, search, or playlist entry in place. */
 export function boundInvidiousEntryText(entry) {
   if (!entry || typeof entry !== 'object') return entry
@@ -122,6 +156,7 @@ export function createInvidiousFeedParsers(instanceUrl, proxyImages = () => true
     videos.forEach(boundInvidiousEntryText)
     if (feedType === 'shorts') {
       videos.forEach(video => {
+        normalizeEntryCounts(video)
         normalizeLengthSeconds(video)
         video.isUpcoming = false
         video.isShort = true
@@ -189,6 +224,7 @@ export function createInvidiousFeedParsers(instanceUrl, proxyImages = () => true
 
     if (data.type === 'video') {
       boundInvidiousEntryText(data)
+      normalizeEntryCounts(data)
       normalizeLengthSeconds(data)
       data.videoThumbnails = parseInvidiousThumbnails(data.videoThumbnails)
       return {
@@ -235,6 +271,7 @@ export function createInvidiousFeedParsers(instanceUrl, proxyImages = () => true
 
     if (data.type === 'playlist') {
       boundInvidiousEntryText(data)
+      normalizeEntryCounts(data)
       return {
         type: data.type,
         content: data
@@ -271,7 +308,7 @@ export function createInvidiousFeedParsers(instanceUrl, proxyImages = () => true
     // reach the cards, which format it as a number.
     if ('viewCount' in video) {
       const viewCount = withYouTubeTextLanguage('en', () => parseViewCountText(video.viewCount))
-      video.viewCount = Number.isFinite(viewCount) ? viewCount : undefined
+      video.viewCount = count(viewCount)
     }
 
     normalizeLengthSeconds(video)
@@ -374,8 +411,8 @@ export function createInvidiousFeedParsers(instanceUrl, proxyImages = () => true
       // Invidious sends "0" when it can't read the count. It doesn't mark live
       // streams and premieres, which have no length and count viewers instead.
       if (video.viewCount == null && video.viewCountText && video.viewCountText !== '0' && video.lengthSeconds > 0) {
-        const viewCount = withYouTubeTextLanguage('en', () => parseViewCountText(video.viewCountText))
-        if (!isNaN(viewCount)) video.viewCount = viewCount
+        const viewCount = count(withYouTubeTextLanguage('en', () => parseViewCountText(video.viewCountText)))
+        if (viewCount !== undefined) video.viewCount = viewCount
       }
     })
   }

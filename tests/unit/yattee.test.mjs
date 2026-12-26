@@ -19,10 +19,11 @@ import {
   normalizeYatteeVideo,
   resolveYatteeUrl
 } from '../../src/renderer/helpers/api/yattee.js'
-import { boundEntryTextValue, boundInvidiousEntryText, MAX_POST_TEXT_LENGTH, normalizeLengthSeconds } from '../../src/renderer/helpers/api/invidious-feed-parsers.js'
+import { boundEntryTextValue, boundInvidiousEntryText, MAX_POST_TEXT_LENGTH, normalizeEntryCounts, normalizeLengthSeconds } from '../../src/renderer/helpers/api/invidious-feed-parsers.js'
 import { normalizeServerUrl } from '../../src/apiBackends.js'
 import { boundedMediaUrl, limitMediaList, MAX_CHANNEL_TABS, MAX_LATEST_VIDEOS, MAX_PAGE_ENTRIES, MAX_RELATED_CHANNELS, MAX_THUMBNAILS } from '../../src/mediaLimits.js'
 import { isRecord } from '../../src/sharedUtils.js'
+import { count } from '../../src/platforms/normalize.js'
 import { loadModule } from '../helpers/load-module.mjs'
 
 const server = 'https://yattee.example/server'
@@ -385,6 +386,7 @@ test('Invidious video information lengths are seconds, not text saved to history
       boundEntryTextValue,
       MAX_POST_TEXT_LENGTH,
       normalizeLengthSeconds,
+      normalizeEntryCounts,
       mediaList: list,
       objectList: list,
       boundEntryThumbnails: () => {},
@@ -410,6 +412,8 @@ test('Invidious video information lengths are seconds, not text saved to history
   assert.equal(finishVideoInformation({ title: 'a', lengthSeconds: 'x'.repeat(1000) }).lengthSeconds, '')
   assert.equal(finishVideoInformation({ title: 'a', lengthSeconds: '61.9' }).lengthSeconds, 61)
   assert.equal('lengthSeconds' in finishVideoInformation({ title: 'a' }), false)
+  const counted = finishVideoInformation({ title: 'a', viewCount: 1e100, likeCount: 1.5, subCount: -1 })
+  assert.deepEqual([counted.viewCount, counted.likeCount, counted.subCount], [undefined, 1, null])
 })
 
 test('Invidious channel counts that are not finite numbers become null', async () => {
@@ -439,12 +443,13 @@ test('Invidious channel counts that are not finite numbers become null', async (
       isRecord,
       boundEntryTextValue,
       boundInvidiousEntryText,
+      count,
       MAX_POST_TEXT_LENGTH,
       getCurrentInstanceUrl: () => 'https://invidious.example',
     }
   )
 
-  for (const broken of ['abc', '1234', Infinity, NaN, null, undefined, {}]) {
+  for (const broken of ['abc', '1234', Infinity, NaN, null, undefined, {}, -1, 1e100]) {
     response = { authorId: 'UCx', totalViews: broken, subCount: broken, joined: broken }
     const channel = await invidiousGetChannelInfo('UCx')
     assert.equal(channel.totalViews, null, String(broken))
@@ -520,7 +525,9 @@ test('responses in another shape normalize instead of crashing', async () => {
   assert.deepEqual(channel.relatedChannels, [])
   assert.deepEqual(normalizeYatteeChannel(null, server).authorThumbnails, [])
 
-  const playlist = normalizeYatteePlaylist({ videos: [null, { videoId: 'a' }], authorThumbnails: {} }, server)
+  const playlist = normalizeYatteePlaylist({ videos: [null, { videoId: 'a' }], authorThumbnails: {}, viewCount: 1e100 }, server)
+  assert.equal(playlist.viewCount, -1)
+  assert.equal(normalizeYatteePlaylist({ viewCount: 12.9 }, server).viewCount, 12)
   assert.deepEqual(playlist.videos, [{ index: 0, videoId: 'a' }])
   assert.deepEqual(playlist.authorThumbnails, [])
   assert.deepEqual(normalizeYatteePlaylist(null).videos, [])

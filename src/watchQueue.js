@@ -27,6 +27,40 @@ export function createWatchQueueState() {
   }
 }
 
+/**
+ * The usable form of a stored queue snapshot. A corrupt one must not make
+ * every later mutation throw, or its revision turn into NaN, which would
+ * leave the queue unusable until the stored data is deleted by hand. Valid
+ * items keep their identity; one without a usable, distinct ID gets a new
+ * one instead of being dropped with its video.
+ * @param {unknown} value
+ * @returns {{ revision: number, items: object[] }}
+ */
+export function normalizeWatchQueueSnapshot(value) {
+  const snapshot = /** @type {Record<string, any>} */ (
+    value !== null && typeof value === 'object' ? value : {}
+  )
+  const seenIds = new Set()
+  const items = (Array.isArray(snapshot.items) ? snapshot.items : [])
+    .filter(item => typeof item?.videoId === 'string' && item.videoId.length > 0)
+    .map(item => {
+      if (typeof item.queueItemId === 'string' && item.queueItemId !== '' && !seenIds.has(item.queueItemId)) {
+        seenIds.add(item.queueItemId)
+        return item
+      }
+      const queueItemId = createQueueItemId()
+      seenIds.add(queueItemId)
+      return { ...item, queueItemId }
+    })
+  // Past the safe integers a revision no longer increments, so other tabs
+  // would ignore every later broadcast as already seen.
+  const revision = Number.isFinite(snapshot.revision) && snapshot.revision >= 0 &&
+    snapshot.revision < Number.MAX_SAFE_INTEGER
+    ? Math.floor(snapshot.revision)
+    : 0
+  return { revision, items }
+}
+
 export const watchQueueGetters = {
   getWatchQueue: state => state.items,
   getWatchQueueLength: state => state.items.length,
