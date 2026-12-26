@@ -36,7 +36,7 @@ import { normalizeYouTubeCaptionLanguageCode } from '../../helpers/player/youtub
 import { clearSeekHistories } from '../../helpers/player/seekHistory'
 import { isIconPack, loadIconPack, setIconPack } from '../../icons/iconPackState'
 import { resolveBaseTheme, resolveSystemTheme } from '../../../appearanceSettings.js'
-import { colors, resolveColor } from '../../helpers/colors.js'
+import { colors, isHexColor, resolveColor } from '../../helpers/colors.js'
 import { normalizeScrollbarThumbWidth } from '../../constants/scrollbar.js'
 import { normalizeScrollSpeed } from '../../helpers/scrollSpeed.js'
 import { normalizeVerticalTabHeight } from '../../constants/tabHeight.js'
@@ -1219,6 +1219,37 @@ function settingRetentionDays(value) {
 
 const COLOR_NAMES = colors.map(color => color.name)
 
+/**
+ * A SponsorBlock category as its picker and the player read it. The player
+ * reads `skip` off every category while SponsorBlock is on, so an imported
+ * or synced value that is not an object crashed Watch, and a skip or color
+ * no picker offers showed an empty picker and the default tile while the
+ * segment stayed on the seek bar in a color no class names. Each half falls
+ * back on its own, highlight offers no auto-skip, and fields a newer
+ * version saves stay.
+ * @param {unknown} value
+ * @param {string} settingId
+ * @returns {object}
+ */
+function normalizeSponsorBlockCategory(value, settingId) {
+  const fallback = DEFAULT_SETTINGS[settingId]
+  const category = isPlainObject(value) ? value : {}
+  const savedColor = typeof category.color === 'string' ? category.color.trim() : ''
+  const color = COLOR_NAMES.find(name => name.toLowerCase() === savedColor.toLowerCase()) ??
+    (isHexColor(savedColor) ? savedColor : fallback.color)
+  return {
+    ...category,
+    color,
+    skip: settingChoice(
+      category.skip,
+      settingId === 'sponsorBlockHighlight'
+        ? ['promptToSkip', 'showInSeekBar', 'doNothing']
+        : ['autoSkip', 'promptToSkip', 'showInSeekBar', 'doNothing'],
+      fallback.skip
+    ),
+  }
+}
+
 // The bedtime pickers offer every half hour.
 const BEDTIME_TIMES = Array.from({ length: 48 }, (_, index) =>
   `${String(Math.floor(index / 2)).padStart(2, '0')}:${index % 2 === 0 ? '00' : '30'}`)
@@ -1512,6 +1543,17 @@ const customGetters = {
   getYtDlpCookieUses: (state) => Array.isArray(state.ytDlpCookieUses)
     ? settingChoices(state.ytDlpCookieUses, [...YT_DLP_COOKIE_USES])
     : [...DEFAULT_YT_DLP_COOKIE_USES],
+
+  // The SponsorBlock categories, each as its picker and the player read it.
+  ...Object.fromEntries([
+    'sponsorBlockSponsor', 'sponsorBlockSelfPromo', 'sponsorBlockInteraction',
+    'sponsorBlockIntro', 'sponsorBlockOutro', 'sponsorBlockRecap',
+    'sponsorBlockHook', 'sponsorBlockMusicOffTopic', 'sponsorBlockFiller',
+    'sponsorBlockHighlight',
+  ].map(settingId => [
+    defaultGetterId(settingId),
+    (state) => normalizeSponsorBlockCategory(state[settingId], settingId),
+  ])),
 
   getNavigationItems: (state) => normalizeNavigationItems(state.navigationItems),
 

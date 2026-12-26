@@ -4,6 +4,9 @@ import { getLocalStorageItem } from './safeLocalStorage.js'
 /** Feeds can surface older items, for example when an episode is republished. */
 const MAXIMUM_AGE_MS = 7 * 86_400_000
 
+/** A date-only publication time or a feed's clock can be a little ahead. */
+const MAXIMUM_FUTURE_MS = 86_400_000
+
 /**
  * A load that shares no item with the previous ones announces at most this
  * many, as when a feed listing a few items got more new ones meanwhile.
@@ -31,8 +34,9 @@ export function findAnnouncedRssFeedItems(items, previousItems, seenIds, isMarke
   const previousIds = new Set(previousItems.map(item => item.id))
   const seenBefore = new Set(seenIds)
   const isKnown = (/** @type {T} */ item) => previousIds.has(item.id) || seenBefore.has(item.id)
+  // A scheduled item is not news yet, like a platform premiere
   const announced = items.filter(item => item.isNew === true && !isKnown(item) && !isMarked(item) &&
-    (item.published == null || now - item.published <= MAXIMUM_AGE_MS))
+    (item.published == null || (now - item.published <= MAXIMUM_AGE_MS && item.published - now <= MAXIMUM_FUTURE_MS)))
   // A feed that loaded empty before, such as a live stream feed, announces its
   // first item, also when it had items before that
   if (previousItems.length === 0 || items.some(isKnown)) return announced

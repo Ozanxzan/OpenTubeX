@@ -36,12 +36,22 @@ test('a load that shares no item with the previous one announces the newest few 
   const items = [1, 2, 3, 4, 5].map(hours => item(`new${hours}`, true, NOW - hours * 3_600_000))
   const announced = findAnnouncedRssFeedItems([...items, item('renamed', true, NOW - 2 * DAY)], [item('a', false, NOW - 2 * DAY)], ['a'], unmarked, NOW)
   assert.deepEqual(announced.map(({ id }) => id), ['new1', 'new2', 'new3'])
+  // A scheduled item among them takes none of the few places
+  const withScheduled = findAnnouncedRssFeedItems([item('scheduled', true, NOW + 30 * DAY), ...items],
+    [item('a', false, NOW - 2 * DAY)], ['a'], unmarked, NOW)
+  assert.deepEqual(withScheduled.map(({ id }) => id), ['new1', 'new2', 'new3'])
 })
 
 test('items marked on another device and old items that resurface are not announced', () => {
   const previous = [item('a', false)]
   assert.deepEqual(findAnnouncedRssFeedItems([item('c'), item('b'), item('a', false)], previous, ['a'], ({ id }) => id === 'c', NOW), [item('b')])
   assert.deepEqual(findAnnouncedRssFeedItems([item('b', true, NOW - 30 * DAY), item('a', false)], previous, ['a'], unmarked, NOW), [])
+  // A scheduled item is not news yet, but a date a day ahead can be a
+  // date-only publication time or a feed clock running fast
+  assert.deepEqual(findAnnouncedRssFeedItems([item('b', true, NOW + 30 * DAY), item('a', false)], previous, ['a'], unmarked, NOW), [])
+  assert.deepEqual(findAnnouncedRssFeedItems([item('b', true, Infinity), item('a', false)], previous, ['a'], unmarked, NOW), [])
+  assert.deepEqual(findAnnouncedRssFeedItems([item('b', true, NOW + DAY), item('a', false)], previous, ['a'], unmarked, NOW),
+    [item('b', true, NOW + DAY)])
   // Items without a date are announced
   assert.deepEqual(findAnnouncedRssFeedItems([item('b', true, null), item('a', false)], previous, ['a'], unmarked, NOW), [item('b', true, null)])
 })

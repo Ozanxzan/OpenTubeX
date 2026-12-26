@@ -901,3 +901,49 @@ test('imported switch values that are not booleans show as their defaults', () =
   // A non-switch setting keeps its saved value exactly.
   assert.equal(shown('setCurrentLocale', 'currentLocale', 'false'), 'false')
 })
+
+test('imported SponsorBlock categories that are not usable show and act as their defaults', () => {
+  // The player reads `.skip` off every category while SponsorBlock is on,
+  // so a saved null crashed Watch, and a skip or color no picker offers
+  // showed an empty picker and the default tile while the seek bar alone
+  // kept the segment in a color no class names.
+  const categories = [
+    ['getSponsorBlockSponsor', 'sponsorBlockSponsor', 'Green', 'autoSkip'],
+    ['getSponsorBlockSelfPromo', 'sponsorBlockSelfPromo', 'Yellow', 'promptToSkip'],
+    ['getSponsorBlockInteraction', 'sponsorBlockInteraction', 'Pink', 'promptToSkip'],
+    ['getSponsorBlockIntro', 'sponsorBlockIntro', 'Cyan', 'promptToSkip'],
+    ['getSponsorBlockOutro', 'sponsorBlockOutro', 'Blue', 'promptToSkip'],
+    ['getSponsorBlockRecap', 'sponsorBlockRecap', 'Indigo', 'promptToSkip'],
+    ['getSponsorBlockHook', 'sponsorBlockHook', 'Blue', 'promptToSkip'],
+    ['getSponsorBlockMusicOffTopic', 'sponsorBlockMusicOffTopic', 'Orange', 'promptToSkip'],
+    ['getSponsorBlockFiller', 'sponsorBlockFiller', 'Purple', 'promptToSkip'],
+    ['getSponsorBlockHighlight', 'sponsorBlockHighlight', 'Red', 'promptToSkip'],
+  ]
+  for (const [getter, setting, color, skip] of categories) {
+    for (const value of [null, 'autoSkip', 123, [], undefined]) {
+      assert.deepEqual(getters[getter]({ [setting]: value }), { color, skip }, `${getter} ${String(value)}`)
+    }
+    assert.deepEqual(
+      getters[getter]({ [setting]: { color: 'bogus', skip: 'bogus' } }),
+      { color, skip },
+      getter
+    )
+  }
+
+  const sponsor = value => getters.getSponsorBlockSponsor({ sponsorBlockSponsor: value })
+  // A usable half stays, the broken half falls back on its own, and fields
+  // a newer version saves survive an edit of either half.
+  assert.deepEqual(sponsor({ color: 'Blue' }), { color: 'Blue', skip: 'autoSkip' })
+  assert.deepEqual(sponsor({ skip: 'doNothing' }), { color: 'Green', skip: 'doNothing' })
+  assert.deepEqual(
+    sponsor({ color: '#12ab34', skip: 'showInSeekBar', future: 1 }),
+    { color: '#12ab34', skip: 'showInSeekBar', future: 1 }
+  )
+  // Another case still names the same preset and skip, as with the choices.
+  assert.deepEqual(sponsor({ color: 'blue', skip: 'AUTOSKIP' }), { color: 'Blue', skip: 'autoSkip' })
+  // Highlight offers no auto-skip; it already showed and acted as a prompt.
+  assert.deepEqual(
+    getters.getSponsorBlockHighlight({ sponsorBlockHighlight: { color: 'Red', skip: 'autoSkip' } }),
+    { color: 'Red', skip: 'promptToSkip' }
+  )
+})
