@@ -26,7 +26,7 @@ const LATEST_COUNT = 20
 const SEARCH_PAGE_SIZE = 25
 /** The talks per page of a conference, which the API lists at once */
 const PAGE_SIZE = 50
-/** How many conferences, and for how long, keep their talks for their later pages */
+/** How many conferences or conference searches, and for how long, keep their lists for their later pages */
 const CONFERENCE_CACHE_SIZE = 4
 const CONFERENCE_CACHE_MS = 10 * 60_000
 
@@ -230,31 +230,60 @@ function parseChannelUrl(url) {
   }
 }
 
+/** Conference searches by query, whose later pages slice them instead of downloading the list again @type {Map<string, { loaded: number, order: number, results: PlatformResult[] }>} */
+const conferenceSearches = new Map()
+let conferenceSearchOrder = 0
+
 /**
  * Conferences whose title, acronym or path has every word of the query. The API
- * only searches talks, so this filters the list of all conferences.
+ * only searches talks, so this filters the list of all conferences, in pages
+ * like a conference's talks: a common word matches most of them, and channel
+ * cards render at once instead of lazily like talk cards.
  * @param {PlatformFetch} fetch
  * @param {string} query
+ * @param {number} page
  * @param {AbortSignal} [signal]
  * @returns {Promise<PlatformPage>}
  */
-async function searchConferences(fetch, query, signal) {
-  const words = query.toLowerCase().split(/\s+/).filter(Boolean)
-  const response = await request(fetch, `${API_URL}/conferences`, signal)
-  const conferences = Array.isArray(response?.data.conferences) ? response.data.conferences : []
-  const results = conferences
-    .filter(data => {
-      // Paths like congress/2024 find conferences of a series
-      const name = `${text(data?.title)} ${text(data?.acronym)} ${text(data?.slug)}`.toLowerCase()
-      return words.every(word => name.includes(word))
-    })
-    // The newest conferences first
-    .sort((a, b) => (dateTimestamp(b.event_last_released_at) ?? 0) - (dateTimestamp(a.event_last_released_at) ?? 0))
-    .flatMap(data => {
-      const channel = parseConference(data)
-      return channel ? [{ kind: /** @type {const} */ ('channel'), channel }] : []
-    })
-  return { results, continuation: null }
+async function searchConferences(fetch, query, page, signal) {
+  let results
+  const cached = conferenceSearches.get(query)
+  if (page > 1 && cached && Date.now() - cached.loaded < CONFERENCE_CACHE_MS) {
+    // Paging renews the list, so a slow reader's pages keep slicing it
+    conferenceSearches.delete(query)
+    conferenceSearches.set(query, { ...cached, loaded: Date.now() })
+    results = cached.results
+  } else {
+    const order = ++conferenceSearchOrder
+    const words = query.toLowerCase().split(/\s+/).filter(Boolean)
+    const response = await request(fetch, `${API_URL}/conferences`, signal)
+    const conferences = Array.isArray(response?.data.conferences) ? response.data.conferences : []
+    results = conferences
+      .filter(data => {
+        // Paths like congress/2024 find conferences of a series
+        const name = `${text(data?.title)} ${text(data?.acronym)} ${text(data?.slug)}`.toLowerCase()
+        return words.every(word => name.includes(word))
+      })
+      // The newest conferences first
+      .sort((a, b) => (dateTimestamp(b.event_last_released_at) ?? 0) - (dateTimestamp(a.event_last_released_at) ?? 0))
+      .flatMap(data => {
+        const channel = parseConference(data)
+        return channel ? [{ kind: /** @type {const} */ ('channel'), channel }] : []
+      })
+    // A search that started later already cached its list; this older one
+    // must not replace it for the pages that follow that one.
+    if ((conferenceSearches.get(query)?.order ?? 0) < order) {
+      conferenceSearches.delete(query)
+      conferenceSearches.set(query, { loaded: Date.now(), order, results })
+      if (conferenceSearches.size > CONFERENCE_CACHE_SIZE) {
+        conferenceSearches.delete(/** @type {string} */ (conferenceSearches.keys().next().value))
+      }
+    }
+  }
+  return {
+    results: results.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE),
+    continuation: page * PAGE_SIZE < results.length ? String(page + 1) : null
+  }
 }
 
 /** @type {Platform} */
@@ -289,7 +318,10 @@ const mediaccc = {
   async search(fetch, query, type, continuation, signal) {
     const terms = typeof query === 'string' ? query.trim() : ''
     if (!terms || terms.length > 200) return emptyPage()
-    if (type === 'channels') return continuation === null ? searchConferences(fetch, terms, signal) : emptyPage()
+    if (type === 'channels') {
+      if (continuation !== null && !PAGE_PATTERN.test(continuation)) return emptyPage()
+      return searchConferences(fetch, terms, continuation === null ? 1 : Number(continuation), signal)
+    }
     if (type !== 'videos' || (continuation !== null && !PAGE_PATTERN.test(continuation))) return emptyPage()
     const page = continuation === null ? 1 : Number(continuation)
     const url = new URL(`${API_URL}/events/search`)

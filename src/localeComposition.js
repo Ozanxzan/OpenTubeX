@@ -57,9 +57,13 @@ function fillMissingMessages(target, source) {
   if (!isRecord(source)) return
 
   for (const [key, sourceValue] of Object.entries(source)) {
-    if (!hasTranslationValue(sourceValue)) continue
+    // A catalog group named `__proto__` would otherwise be filled into
+    // Object.prototype itself, since that is what target[key] resolves to.
+    if (key === '__proto__' || !hasTranslationValue(sourceValue)) continue
 
-    const targetValue = target[key]
+    // Inherited members such as `toString` are not translations, so a
+    // catalog key with that name still fills the target.
+    const targetValue = Object.hasOwn(target, key) ? target[key] : undefined
     if (isRecord(sourceValue)) {
       if (!isRecord(targetValue)) {
         if (hasTranslationValue(targetValue)) continue
@@ -127,7 +131,7 @@ export function resolveMessagesWithFallback(catalogs, key) {
   const resolved = {}
   for (const catalog of catalogs) {
     fillMissingMessages(resolved, {
-      value: path.reduce((node, part) => (isRecord(node) ? node[part] : undefined), catalog)
+      value: path.reduce((node, part) => (isRecord(node) && Object.hasOwn(node, part) ? node[part] : undefined), catalog)
     })
   }
   return resolved.value

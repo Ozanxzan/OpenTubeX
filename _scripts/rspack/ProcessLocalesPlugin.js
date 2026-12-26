@@ -297,7 +297,9 @@ class ProcessLocalesPlugin {
     for (const key of Object.keys(data)) {
       if (root && key === 'Locale Name') continue
       const value = data[key]
-      const sourceValue = source[key]
+      // Inherited members such as `toString` are not source strings, so a
+      // translation key with that name is still an orphan.
+      const sourceValue = Object.hasOwn(source, key) ? source[key] : undefined
       const isGroup = typeof value === 'object' && value !== null
       if (sourceValue === undefined || isGroup !== (typeof sourceValue === 'object' && sourceValue !== null)) {
         delete data[key]

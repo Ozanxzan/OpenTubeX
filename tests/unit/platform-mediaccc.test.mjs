@@ -145,6 +145,41 @@ test('searches conferences by title, acronym and path, newest first', async () =
   assert.deepEqual(await ids('meetups'), ['other'])
 })
 
+test('pages conference search results instead of rendering them all at once', async () => {
+  const conferences = Array.from({ length: 120 }, (_, index) => conference({
+    acronym: `exc${index}`,
+    title: `Example Conference ${index}`,
+    event_last_released_at: new Date(Date.UTC(2024, 0, index + 1)).toISOString()
+  }))
+  const { fetch, requests } = fakeFetch(() => Response.json({ conferences }))
+
+  const first = await mediaccc.search(fetch, 'example conference', 'channels', null)
+  assert.equal(first.results.length, 50)
+  assert.equal(first.continuation, '2')
+  assert.equal(first.results[0].channel.id, 'exc119')
+
+  // Another search in between does not evict this one's list
+  const otherFirst = await mediaccc.search(fetch, 'conference', 'channels', null)
+  assert.equal(otherFirst.results.length, 50)
+
+  const second = await mediaccc.search(fetch, 'example conference', 'channels', first.continuation)
+  assert.equal(second.results.length, 50)
+  assert.equal(second.results[0].channel.id, 'exc69')
+  assert.equal(second.continuation, '3')
+
+  const third = await mediaccc.search(fetch, 'example conference', 'channels', second.continuation)
+  assert.equal(third.results.length, 20)
+  assert.equal(third.results.at(-1).channel.id, 'exc0')
+  assert.equal(third.continuation, null)
+  const otherSecond = await mediaccc.search(fetch, 'conference', 'channels', otherFirst.continuation)
+  assert.equal(otherSecond.results.length, 50)
+  // Later pages slice the list each first page downloaded
+  assert.equal(requests.length, 2)
+
+  assert.deepEqual(await mediaccc.search(fetch, 'example conference', 'channels', '0'), { results: [], continuation: null })
+  assert.equal(requests.length, 2)
+})
+
 test('talk search ignores pagination headers that are not counts', async () => {
   const { fetch } = fakeFetch(() => Response.json(
     { events: [event(1)] },

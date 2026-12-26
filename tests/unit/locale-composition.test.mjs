@@ -102,6 +102,62 @@ test('AI locale processing emits separate assets without changing human percenta
   }
 })
 
+test('a catalog group named __proto__ does not write into Object.prototype', () => {
+  // Locale catalogs come from translator and AI-completion files, so a
+  // group with this name must be dropped, not merged into the prototype
+  // every object in the app inherits from.
+  const catalog = JSON.parse('{"__proto__":{"pollutedByLocale":"yes"},"Settings":{"__proto__":{"pollutedByLocale":"yes"},"Title":"Title"}}')
+  const result = composeLocaleMessages({
+    locale: 'es',
+    humanMessages: new Map([['es', catalog]]),
+  })
+  const polluted = {}.pollutedByLocale
+  delete Object.prototype.pollutedByLocale
+
+  assert.equal(polluted, undefined)
+  assert.deepEqual(result, { Settings: { Title: 'Title' } })
+})
+
+test('catalog keys named after Object.prototype members are kept as translations', () => {
+  const catalog = JSON.parse('{"toString":"TS","constructor":{"Title":"CT"},"Settings":{"hasOwnProperty":"HOP"}}')
+  const result = composeLocaleMessages({
+    locale: 'es',
+    humanMessages: new Map([['es', catalog]]),
+  })
+
+  assert.deepEqual(result, {
+    toString: 'TS',
+    constructor: { Title: 'CT' },
+    Settings: { hasOwnProperty: 'HOP' },
+  })
+  assert.equal(resolveMessagesWithFallback([{ Settings: {} }], 'Settings.toString'), undefined)
+  assert.equal(resolveMessagesWithFallback([catalog], 'Settings.hasOwnProperty'), 'HOP')
+})
+
+test('locale processing drops orphan keys named after Object.prototype members', async () => {
+  const fixtureDirectory = await mkdtemp(path.join(tmpdir(), 'opentubex-locales-'))
+  try {
+    await Promise.all([
+      writeFile(path.join(fixtureDirectory, 'activeLocales.json'), '["en-US", "es"]'),
+      writeFile(path.join(fixtureDirectory, 'en-US.yaml'), 'Locale Name: English\nOne: one\n'),
+      writeFile(
+        path.join(fixtureDirectory, 'es.yaml'),
+        'Locale Name: Español\nOne: uno\ntoString: orphan\nconstructor: orphan\n__proto__:\n  toString: orphan\n'
+      ),
+    ])
+
+    const plugin = new ProcessLocalesPlugin({
+      inputDir: fixtureDirectory,
+      outputDir: 'static/locales',
+    })
+    const { json } = await plugin.prepareOutput('es', plugin.locales.get('es'))
+
+    assert.equal(json, '{"Locale Name":"Español","One":"uno"}')
+  } finally {
+    await rm(fixtureDirectory, { recursive: true, force: true })
+  }
+})
+
 test('resolveMessagesWithFallback fills messages the locale lacks within a subtree', () => {
   const enUS = { Settings: { General: { Title: 'Title', Limit: 'Limit titles', Empty: 'Empty' } } }
   const enGB = { Settings: { General: { Title: 'Title (GB)', Empty: '' } } }
