@@ -58,8 +58,9 @@ export function dateTimestamp(value) {
   if (typeof value !== 'string') return null
   // Date.parse rolls a day the month doesn't have into the next month, so
   // 2026-02-31 would publish on 3 March instead of falling back to the
-  // next date field or staying undated.
-  const date = /^\s*(\d{4})[-/](\d{2})[-/](\d{2})(?=$|[\sTt])/.exec(value)
+  // next date field or staying undated. An extended year rolls the same
+  // way, signed or not, so the year is not four digits only.
+  const date = /^\s*([+-]?\d{4,})[-/](\d{1,2})[-/](\d{1,2})(?=$|[\sTt])/.exec(value)
   if (date) {
     const [year, month, day] = date.slice(1).map(Number)
     const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0)

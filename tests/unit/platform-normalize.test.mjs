@@ -78,6 +78,16 @@ test('counts and timestamps a platform cannot really have are left out', () => {
   assert.equal(dateTimestamp('2026-02-31T10:00:00Z'), null)
   assert.equal(dateTimestamp('2026-02-31t10:00:00z'), null)
   assert.equal(dateTimestamp('2023/02/29 10:00:00 +0000'), null)
+  assert.equal(dateTimestamp('2026-2-31'), null)
+  // An extended year rolls into the next month the same way, signed or not,
+  // and a negative year follows the same leap rule
+  assert.equal(dateTimestamp('+275760-02-31T00:00:00.000Z'), null)
+  assert.equal(dateTimestamp('-271820-02-31T00:00:00.000Z'), null)
+  assert.equal(dateTimestamp('+002026-02-31T00:00:00Z'), null)
+  assert.equal(dateTimestamp('275760-02-31'), null)
+  assert.equal(dateTimestamp('-000100-02-29T00:00:00Z'), null)
+  assert.equal(dateTimestamp('+275760-02-29T00:00:00.000Z'), Date.parse('+275760-02-29T00:00:00.000Z'))
+  assert.notEqual(dateTimestamp('-000400-02-29T00:00:00Z'), null)
   assert.equal(dateTimestamp('2024-02-29T10:00:00Z'), Date.UTC(2024, 1, 29, 10))
   // Valid dates in the shapes platforms send are still read
   assert.equal(dateTimestamp('2024-02-29'), Date.UTC(2024, 1, 29))

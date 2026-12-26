@@ -217,4 +217,15 @@ test('Invidious JSON answers are read under a size cap', async () => {
   await assert.rejects(readLimitedBytes(new Response('cats!'), 4), /too large/)
   assert.deepEqual([...await readLimitedBytes(rawText('cats'), 4)], [...new TextEncoder().encode('cats')])
   await assert.rejects(readLimitedBytes(rawText('cats!'), 4), /too large/)
+  // Cancelling an oversized answer is best effort: a runtime that cannot
+  // cancel the body must not replace the size failure with its own error,
+  // whether the size was declared or only turned out while reading
+  const uncancellable = { cancel: async () => { throw new Error('cancel unsupported') } }
+  await assert.rejects(readLimitedBytes(
+    { headers: new Headers({ 'content-length': '5' }), body: uncancellable }, 4), /too large/)
+  const chunked = new ReadableStream({
+    pull(controller) { controller.enqueue(new TextEncoder().encode('cats!')) },
+    cancel() { throw new Error('cancel unsupported') }
+  })
+  await assert.rejects(readLimitedBytes(new Response(chunked), 4), /too large/)
 })

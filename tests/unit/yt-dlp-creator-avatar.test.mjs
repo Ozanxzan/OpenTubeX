@@ -150,6 +150,15 @@ test('looks up avatars only on the platforms\' APIs, without redirects or large 
   assert.equal(await resolveYtDlpCreatorAvatarUrl(info, async () => new Response(huge, { headers: { 'content-type': 'application/json' } })), null)
   assert.equal(await resolveYtDlpCreatorAvatarUrl(info, async () => avatarResponse()), 'https://static-cdn.jtvnw.net/a.png')
 
+  // A failed answer whose body cannot be cancelled still fails the lookup
+  const uncancellable = boundedPlatformFetch(async () => ({
+    ok: false,
+    status: 302,
+    headers: new Headers(),
+    body: { cancel: async () => { throw new Error('cancel unsupported') } }
+  }), 'gql.twitch.tv')
+  assert.equal((await uncancellable('https://gql.twitch.tv/gql', {})).status, 302)
+
   const requests = []
   const bounded = boundedPlatformFetch(async (url, options) => { requests.push({ url, options }); return avatarResponse() }, 'gql.twitch.tv')
   await assert.rejects(bounded('https://other.example.test/gql', {}), /may not request other\.example\.test/)

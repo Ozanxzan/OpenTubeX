@@ -299,3 +299,15 @@ test('stops reading a renderer response without a length once it is too large', 
   await responseClosed
   assert.ok(sentBytes < 16 * 1024 * 1024)
 })
+
+test('an action still succeeds when its unread answer cannot be cancelled', async t => {
+  t.mock.method(globalThis, 'fetch', async () => ({
+    ok: true,
+    status: 200,
+    headers: new Headers(),
+    body: { cancel: async () => { throw new Error('cancel unsupported') } }
+  }))
+  await sendAvTransport({
+    controlUrl: 'http://127.0.0.1/control', serviceType: 'urn:schemas-upnp-org:service:AVTransport:1'
+  }, 'Play', { InstanceID: 0 })
+})

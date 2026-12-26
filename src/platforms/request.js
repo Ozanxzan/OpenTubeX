@@ -119,7 +119,8 @@ export async function readLimitedText(response, maxBytes) {
  */
 export async function readLimitedBytes(response, maxBytes) {
   if (Number(response.headers?.get('content-length')) > maxBytes) {
-    await response.body?.cancel()
+    // Cancelling is best effort, as in readLimitedText
+    try { await response.body?.cancel() } catch { /* Already gone */ }
     throw new ResponseTooLargeError()
   }
   if (!response.body) {
@@ -139,7 +140,7 @@ export async function readLimitedBytes(response, maxBytes) {
       if (done) break
       size += value.byteLength
       if (size > maxBytes) {
-        await reader.cancel()
+        try { await reader.cancel() } catch { /* Already gone */ }
         throw new ResponseTooLargeError()
       }
       chunks.push(value)

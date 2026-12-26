@@ -38,7 +38,7 @@ export function boundedPlatformFetch(fetchPage, host) {
     })
     // Redirects and other failures fail the lookup unread
     if (!response.ok) {
-      await response.body?.cancel()
+      try { await response.body?.cancel() } catch { /* Already gone */ }
       return response
     }
     const contentType = response.headers.get('content-type')

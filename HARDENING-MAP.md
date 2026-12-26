@@ -822,3 +822,14 @@ Peninjau: cancel body readLimitedText best-effort, error cap tidak
 terganti error cancel.
 Lint, typecheck, test wilayah 58 lulus. Sisa storyboard lengthSeconds
 raksasa, readLimitedBytes cancel, judul playlist PeerTube.
+
+### 2026-12-26 ronde 48, commit ronde ini
+
+Pekerja 1: storyboard menolak lengthSeconds rusak/raksasa,
+dateTimestamp menolak hari mustahil tahun berapa pun, createdAt
+sub-only maks 64 char.
+Pekerja 2: cancel best-effort readLimitedBytes dan discard bilibili
+412, kick 429, DLNA, avatar yt-dlp.
+Peninjau: tanpa regresi terbukti, format tanggal platform sah utuh.
+Lint, typecheck, test wilayah 158 lulus. Sisa cancel tanpa bungkus
+di file main lain, spec storyboard count/fps tanpa batas.

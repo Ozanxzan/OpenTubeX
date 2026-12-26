@@ -160,7 +160,7 @@ async function request(fetch, url, signal) {
     const response = await platformFetch(fetch, url, {}, signal)
     // Risk control answers some requests with an HTML page instead
     const rejected = response.status === 412
-    if (rejected) await response.body?.cancel()
+    if (rejected) try { await response.body?.cancel() } catch { /* Already gone */ }
     const answer = rejected ? null : await readPlatformResponse(response, 'Bilibili')
     if (rejected || RISK_CONTROL_CODES.has(answer?.code)) {
       if (attempt < RISK_CONTROL_ATTEMPTS) continue

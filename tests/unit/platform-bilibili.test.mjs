@@ -87,6 +87,15 @@ test('repeats requests that risk control rejects, and fails them instead of find
   assert.equal(requests.length, 3)
   await assert.rejects(bilibili.getChannel(fetch, '123456'), /risk control/)
   assert.equal(requests.length, 6)
+
+  // A rejected answer whose body cannot be cancelled is still repeated
+  const uncancellable = [
+    { status: 412, ok: false, headers: new Headers(), body: { cancel: async () => { throw new Error('cancel unsupported') } } },
+    ok({ card: { mid: '123456', name: 'Example User' } })
+  ]
+  const retry = fakeFetch(() => uncancellable.shift())
+  assert.equal((await bilibili.getChannel(retry.fetch, '123456')).name, 'Example User')
+  assert.equal(retry.requests.length, 2)
 })
 
 test('lists the live stream before the uploads, and continues after the last upload', async () => {

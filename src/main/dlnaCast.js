@@ -102,7 +102,7 @@ export async function sendAvTransport(device, action, fields) {
     if (text === null) throw new Error('DLNA response is too large')
     return text
   }
-  await response.body?.cancel()
+  try { await response.body?.cancel() } catch { /* Already gone */ }
 }
 
 function chooseLocalAddress(remoteAddress) {

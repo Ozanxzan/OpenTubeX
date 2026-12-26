@@ -230,3 +230,18 @@ test('caps a channel description at what its page can show', async () => {
   assert.equal((await load('x'.repeat(100_000))).description, 'x'.repeat(2000))
   for (const bio of ['   ', {}, 42]) assert.equal('description' in await load(bio), false)
 })
+
+test('waits out a rate limit whose answer cannot be cancelled', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: Date.UTC(2031, 0, 1) })
+  const settle = async () => { for (let i = 0; i < 200; i++) await new Promise(resolve => setImmediate(resolve)) }
+  let requests = 0
+  const fetch = async () => ++requests === 1
+    ? { status: 429, ok: false, headers: new Headers(), body: { cancel: async () => { throw new Error('cancel unsupported') } } }
+    : Response.json({ data: null })
+  const waiting = fetchKickLiveStreams(fetch, [{ id: 'user0', name: 'User 0' }])
+  await settle()
+  assert.equal(requests, 1)
+  t.mock.timers.tick(60_000)
+  assert.deepEqual(await waiting, { live: [], failed: [] })
+  assert.equal(requests, 2)
+})

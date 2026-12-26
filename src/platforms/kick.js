@@ -108,7 +108,7 @@ async function request(fetch, url, options = {}) {
     if (repeated) keepsRejecting = true
     pausedUntil = Date.now() + RATE_LIMIT_PAUSE_MS
     if (keepsRejecting || options.perWindow === undefined) return readPlatformResponse(response, 'Kick')
-    await response.body?.cancel()
+    try { await response.body?.cancel() } catch { /* Already gone */ }
   }
 }
 

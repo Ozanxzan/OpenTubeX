@@ -12,6 +12,13 @@ const MAX_TITLE_LENGTH = 500
 const MAX_DESCRIPTION_LENGTH = 2000
 /** A CDN image address is far shorter; a longer one is not an image to load. */
 const MAX_IMAGE_URL_LENGTH = 2048
+/**
+ * An extended-year ISO date with milliseconds and an offset is 32
+ * characters; twice that leaves room for fractional seconds past
+ * milliseconds, and a longer string is padding or junk, not a date to
+ * keep whole.
+ */
+const MAX_CREATED_AT_LENGTH = 64
 
 const QUALITIES = [
   ['chunked', null, 60],
@@ -140,7 +147,10 @@ async function probeQuality(url, fetcher, signal) {
 }
 
 async function fetchStoryboard(preview, duration, fetcher, signal) {
-  if (!Number.isFinite(duration) || duration <= 0) return null
+  // The same bound count() puts on the duration in the video details, so a
+  // giant finite length cannot spread the thumbnails over cue times with
+  // scientific-notation hours
+  if (typeof duration !== 'number' || !(duration > 0) || duration > Number.MAX_SAFE_INTEGER) return null
   try {
     const response = await fetcher(preview.href, { signal: withRequestTimeout(signal, 1000) })
     if (!response.ok) return null
@@ -292,15 +302,20 @@ function toVideoDetails(video) {
   const owner = video.owner && typeof video.owner === 'object'
     ? { login, displayName: twitchDisplayName(video.owner.displayName, login) || null, profileImageURL: imageUrl(video.owner.profileImageURL) }
     : null
+  const createdAt = typeof video.createdAt === 'string' && video.createdAt.length <= MAX_CREATED_AT_LENGTH &&
+    dateTimestamp(video.createdAt) !== null
+    ? video.createdAt
+    : null
   return {
     title: cappedText(video.title, MAX_TITLE_LENGTH),
     description: cappedText(video.description, MAX_DESCRIPTION_LENGTH),
     // The counts and date show as they are, so only whole non-negative
-    // counts and a real date within the Date range leave here, as in the
-    // Twitch feed; anything else is no duration, count or date at all
+    // counts and a real date of a date's length within the Date range
+    // leave here, as in the Twitch feed; anything else is no duration,
+    // count or date at all
     duration: count(video.lengthSeconds) ?? null,
     viewCount: count(video.viewCount) ?? null,
-    createdAt: dateTimestamp(video.createdAt) === null ? null : video.createdAt,
+    createdAt,
     thumbnail: imageUrl(video.previewThumbnailURL),
     owner
   }

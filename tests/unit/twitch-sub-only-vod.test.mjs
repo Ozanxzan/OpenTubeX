@@ -419,6 +419,22 @@ test('bounds a VOD duration, view count and creation date', async () => {
   assert.equal(fractional.viewCount, 0)
   assert.equal(fractional.createdAt, '2026-01-01T00:00:00Z')
 
+  // An ISO date with milliseconds and an offset passes, and one exactly at
+  // the length bound passes whole; a character past it, giant padding and
+  // giant fractional seconds are no date to keep
+  const offset = await details('{"createdAt":"2026-01-01T00:00:00.123+07:00"}')
+  assert.equal(offset.createdAt, '2026-01-01T00:00:00.123+07:00')
+  const longest = `2026-01-01T00:00:00.${'1'.repeat(43)}Z`
+  assert.equal(longest.length, 64)
+  assert.equal((await details(JSON.stringify({ createdAt: longest }))).createdAt, longest)
+  for (const createdAt of [
+    `2026-01-01T00:00:00.${'1'.repeat(44)}Z`,
+    `${' '.repeat(100_000)}2026-01-01 00:00:00`,
+    `2026-01-01T00:00:00.${'1'.repeat(100_000)}Z`
+  ]) {
+    assert.equal((await details(JSON.stringify({ createdAt }))).createdAt, null)
+  }
+
   // Values of the wrong kind, negative, endless or past the safe integers
   // are no duration or count at all, and a date that cannot exist or lies
   // outside the Date range is no date, instead of rolling into another day
@@ -435,4 +451,47 @@ test('bounds a VOD duration, view count and creation date', async () => {
     assert.equal(absurd.viewCount, null, video)
     assert.equal(absurd.createdAt, null, video)
   }
+})
+
+test('spreads seekbar previews only over a duration within the safe integers', async () => {
+  const segment = Buffer.from([0, 0, 1, 0x67, 0x64, 0x00, 0x28])
+  const vod = lengthSeconds => {
+    let previewFetched = false
+    const fetcher = async url => {
+      if (url === 'https://gql.twitch.tv/gql') {
+        return Response.json({
+          data: {
+            video: {
+              lengthSeconds,
+              seekPreviewsURL: 'https://example.cloudfront.net/archive-key/storyboards/metadata.json'
+            }
+          }
+        })
+      }
+      if (url.endsWith('/storyboards/metadata.json')) {
+        previewFetched = true
+        return Response.json([{ width: 160, height: 90, rows: 2, cols: 2, count: 5, images: ['0.jpg', '1.jpg'] }])
+      }
+      if (url.endsWith('/720p60/index-dvr.m3u8')) return new Response('#EXTM3U\nsegment-1.ts\n')
+      if (url.endsWith('/720p60/segment-1.ts')) return new Response(segment)
+      return new Response('', { status: 404 })
+    }
+    return fetchTwitchSubOnlyVod('12345', fetcher).then(result => ({ result, previewFetched }))
+  }
+
+  // A giant finite length is no duration in the details and spreads no
+  // thumbnails either, instead of cue times in scientific notation
+  const giant = await vod(1e100)
+  assert.equal(giant.result.video.duration, null)
+  assert.equal(giant.result.storyboardVtt, null)
+  assert.equal(giant.previewFetched, false)
+  assert.match(giant.result.playlist, /#EXT-X-STREAM-INF/)
+
+  // Exactly at the bound the previews still spread, with plain cue times,
+  // and a fractional length keeps its fraction
+  const atBound = await vod(Number.MAX_SAFE_INTEGER)
+  assert.match(atBound.result.storyboardVtt, /00:00:00\.000 --> \d+:\d\d:\d\d\.\d\d\d/)
+  assert.doesNotMatch(atBound.result.storyboardVtt, /e\+/)
+  const fractional = await vod(2.5)
+  assert.match(fractional.result.storyboardVtt, /00:00:02\.000 --> 00:00:02\.500/)
 })
