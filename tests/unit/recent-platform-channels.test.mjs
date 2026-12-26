@@ -26,6 +26,22 @@ test('keeps pages of a reloaded channel, not those of loads that started before'
   assert.equal(title('a'), 'new')
 })
 
+test('finds a channel whose ID does not depend on case under another spelling', (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: 1_000_000 })
+  const before = startChannelLoad()
+  rememberChannel('peertube', 'Mixed@Example.org', channel, { videos: page('old') }, before)
+  assert.equal(title('mixed@example.org'), 'old')
+
+  // A reload under one spelling also keeps stale pages of the other from coming back
+  forgetChannel('peertube', 'MIXED@example.org')
+  rememberChannel('peertube', 'mixed@Example.org', channel, { videos: page('old') }, before)
+  assert.equal(title('Mixed@Example.org'), undefined)
+
+  // Platforms without that flag keep spellings apart
+  rememberChannel('twitch', 'MixedCase', channel, { videos: page('old') }, startChannelLoad())
+  assert.equal(getRecentChannel('twitch', 'mixedcase'), null)
+})
+
 test('lets channel pages expire with their first load', (t) => {
   t.mock.timers.enable({ apis: ['Date'], now: 1_000_000 })
   const load = startChannelLoad()

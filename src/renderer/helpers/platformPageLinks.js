@@ -4,6 +4,7 @@ import store from '../store/index'
 import { findFollowedChannel } from './platformFeed'
 import { getTabShareLink } from './share'
 import { getPlatform } from '../../platforms/index'
+import { findPlatformMetadata } from '../../platforms/routes'
 import { isYtDlpMediaUrl } from '../../ytDlpMediaUrl.js'
 
 const PLATFORM_PAGE_PATHS = ['/external-channel', '/external-playlist', '/external-category']
@@ -28,7 +29,13 @@ function parsePlatformPageRoute(route) {
   const params = new URLSearchParams(query)
   const platform = params.get('platform')
   const id = params.get('id')
-  return platform && id ? { key: `${path}\n${platform}\n${id}`, path, platform, id } : null
+  if (!platform || !id) return null
+  // Channel IDs of platforms like PeerTube don't depend on case, so a route
+  // under another spelling of the same channel finds the loaded link
+  const keyId = path === '/external-channel' && findPlatformMetadata(platform)?.caseInsensitiveIds
+    ? id.toLowerCase()
+    : id
+  return { key: `${path}\n${platform}\n${keyId}`, path, platform, id }
 }
 
 /**
@@ -60,8 +67,11 @@ export function getPlatformPageLink(route) {
   const followedUrl = findFollowedChannel(page.platform, page.id)?.url
   if (isYtDlpMediaUrl(followedUrl)) return followedUrl
   const platform = getPlatform(page.platform)
+  const sameId = other => findPlatformMetadata(page.platform)?.caseInsensitiveIds
+    ? typeof other === 'string' && other.toLowerCase() === page.id.toLowerCase()
+    : other === page.id
   const pinnedUrl = store.getters.getPinnedChannels.find(channel => channel.platform === page.platform &&
-    (channel.channelId === page.id || (channel.url && platform?.parseChannelUrl(channel.url) === page.id)))?.url
+    (sameId(channel.channelId) || (channel.url && sameId(platform?.parseChannelUrl(channel.url)))))?.url
   return isYtDlpMediaUrl(pinnedUrl) ? pinnedUrl : null
 }
 

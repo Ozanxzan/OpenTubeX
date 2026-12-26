@@ -1249,7 +1249,9 @@ watch([
     sectionTabOpen.value = true
     await nextTick()
     if (generation !== settingsNavigationGeneration) return
-    settingsContentRef.value?.querySelector(`[data-settings-subpage="${request.subpage}"]`)?.click()
+    // The subpage can come from a stored notification entry, so it must not
+    // be able to widen the selector to another element that then gets clicked.
+    settingsContentRef.value?.querySelector(`[data-settings-subpage="${CSS.escape(request.subpage)}"]`)?.click()
     // The subpage replaces the focused search field, so keep focus in the window for Escape
     await nextTick()
     if (generation !== settingsNavigationGeneration) return
@@ -1567,7 +1569,7 @@ async function activateSectionTab(tab, focus = false, fromUser = false) {
   await nextTick()
 
   if (focus) {
-    settingsContentHeaderRef.value?.querySelector(`[data-settings-tab="${tab}"]`)?.focus()
+    settingsContentHeaderRef.value?.querySelector(`[data-settings-tab="${CSS.escape(tab)}"]`)?.focus()
   }
   if (changed && settingsContentRef.value) {
     restoreOverlayScrollTop(settingsContentRef.value, 0)
@@ -1683,17 +1685,17 @@ async function openSearchResult(sectionType, match) {
   }
 
   if (match.subpage) {
-    settingsContentRef.value?.querySelector(`[data-settings-subpage="${match.subpage}"]`)?.click()
+    settingsContentRef.value?.querySelector(`[data-settings-subpage="${CSS.escape(match.subpage)}"]`)?.click()
     await nextTick()
     if (superseded()) return false
     if (match.subpageTab) {
-      settingsSubpageContentRef.value?.querySelector(`[data-settings-subpage-tab="${match.subpageTab}"]`)?.click()
+      settingsSubpageContentRef.value?.querySelector(`[data-settings-subpage-tab="${CSS.escape(match.subpageTab)}"]`)?.click()
       // Tabs whose labels don't fit open as a subpage of their own, which is known once they are laid out.
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
       if (superseded()) return false
     }
     if (match.subpagePreviewMode) {
-      settingsSubpageContentRef.value?.querySelector(`[data-preview-mode="${match.subpagePreviewMode}"]`)?.click()
+      settingsSubpageContentRef.value?.querySelector(`[data-preview-mode="${CSS.escape(match.subpagePreviewMode)}"]`)?.click()
       await nextTick()
       if (superseded()) return false
     }
@@ -1717,14 +1719,14 @@ async function openSearchResult(sectionType, match) {
           element.dataset.settingKey === match.settingKey && isShown(element))
       : null
     let target = settingControl ?? (isSectionMatch
-      ? content.querySelector(`.section[data-section="${sectionType}"]`)
+      ? content.querySelector(`.section[data-section="${CSS.escape(sectionType)}"]`)
       : null)
     // Labels that name the whole subpage, like its title, highlight its content.
     if (match.subpage && (match.targetsSubpage || normalizeSearchText(subpageTitle.value) === normalizedLabel)) {
       target = content.querySelector('.settingsSubpageContent')
     }
     if (match.targetsSubpageTab) {
-      target = [...content.querySelectorAll(`[data-settings-subpage-tab="${match.subpageTab}"], .settingsSubpageContent`)]
+      target = [...content.querySelectorAll(`[data-settings-subpage-tab="${CSS.escape(match.subpageTab)}"], .settingsSubpageContent`)]
         .findLast(isShown) ?? null
     }
     if (target === null) {

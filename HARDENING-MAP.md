@@ -1963,3 +1963,14 @@ kepala dan minSeekable macet tidak OOM;
 toolbar Watch any-pointer.
 Lint, typecheck, test 111 lulus. Sisa perangkat
 fisik, playback live sungguhan.
+
+### 2026-12-27 ronde 138, commit ronde ini
+
+Pekerja 1: CSS.escape interpolasi selector
+Settings, injection subpage notifikasi tertutup.
+Pekerja 2: kunci PeerTube case-insensitive di
+cache channel dan tautan halaman.
+Peninjau: findFollowedChannel ikut case-insensitive;
+test selector menangkap semua interpolasi.
+Lint, typecheck, test 38 lulus. Sisa perangkat
+fisik, verifikasi live platform.

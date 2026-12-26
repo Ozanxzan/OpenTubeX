@@ -309,8 +309,13 @@ function itemChannelKey(item) {
  */
 export function findFollowedChannel(platformId, id) {
   const platform = getLoadedPlatform(platformId)
-  return (supportsPlatformFollows ? store.getters.getFollowedChannels : []).find(channel => channel.platform === platformId &&
-    (channel.id === id || platform?.parseChannelUrl(channel.url) === id))
+  const key = followLookupKey(platformId, id)
+  return (supportsPlatformFollows ? store.getters.getFollowedChannels : []).find(channel => {
+    if (channel.platform !== platformId) return false
+    const parsed = platform?.parseChannelUrl(channel.url)
+    return followLookupKey(platformId, channel.id) === key ||
+      (parsed != null && followLookupKey(platformId, parsed) === key)
+  })
 }
 
 /** What a followed channel can notify about, in the order they show */

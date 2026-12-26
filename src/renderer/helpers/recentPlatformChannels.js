@@ -1,4 +1,5 @@
 // @ts-check
+import { findPlatformMetadata, getPlatformChannelKey } from '../../platforms/routes.js'
 
 /**
  * The channel pages of other platforms that the app showed lately, so going
@@ -38,12 +39,24 @@ export function startChannelLoad() {
 const isExpired = savedAt => Date.now() - savedAt > MAX_AGE_MS
 
 /**
+ * Platforms like PeerTube find channels regardless of the case of their IDs,
+ * so the same channel opened under another spelling is the same entry, and a
+ * reload under one spelling keeps stale pages of the other from coming back.
+ * @param {string} platform
+ * @param {string} id
+ */
+const channelKey = (platform, id) => getPlatformChannelKey({
+  platform,
+  id: findPlatformMetadata(platform)?.caseInsensitiveIds ? id.toLowerCase() : id
+})
+
+/**
  * @param {string} platform
  * @param {string} id the ID the page was opened with
  * @returns {RecentChannel | null}
  */
 export function getRecentChannel(platform, id) {
-  const entry = recent.get(`${platform}:${id}`)
+  const entry = recent.get(channelKey(platform, id))
   return entry && !isExpired(entry.savedAt) ? entry : null
 }
 
@@ -57,7 +70,7 @@ export function getRecentChannel(platform, id) {
  * @param {ChannelLoad} load the load that showed the channel
  */
 export function rememberChannel(platform, id, channel, pages, { order, savedAt }) {
-  const key = `${platform}:${id}`
+  const key = channelKey(platform, id)
   const saved = recent.get(key)
   if (isExpired(savedAt) || Math.max(saved?.order ?? 0, reloads.get(key)?.order ?? 0) > order) return
   // Views of the same load only add pages, so a view that is behind on a tab keeps the other view's further pages
@@ -79,7 +92,7 @@ export function rememberChannel(platform, id, channel, pages, { order, savedAt }
  * @param {string} id the ID the page was opened with
  */
 export function forgetChannel(platform, id) {
-  const key = `${platform}:${id}`
+  const key = channelKey(platform, id)
   recent.delete(key)
   for (const [other, reload] of reloads) {
     if (isExpired(reload.savedAt)) reloads.delete(other)

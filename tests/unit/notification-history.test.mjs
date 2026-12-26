@@ -781,3 +781,17 @@ test('a notification mode in another case acts as the picker shows it', () => {
   assert.equal(showsSystemNotifications('OFF'), false)
   assert.equal(showsInAppNotifications('INAPP'), true)
 })
+
+test('a stored notification subpage cannot widen the Settings selector it opens', async () => {
+  // Opening an entry passes its stored query.subpage to Settings, which clicks
+  // the matching subpage button. Unescaped, a subpage like
+  // 'nope"], a[href^="https' would select (and click) a link instead, and a
+  // lone quote would throw and leave focus behind.
+  const source = await readFile(new URL('../../src/renderer/views/Settings/Settings.vue', import.meta.url), 'utf8')
+  const templates = [...source.matchAll(/querySelector(?:All)?\(`([^`]*)`/g)].map(match => match[1])
+  const interpolations = templates.flatMap(template => [...template.matchAll(/\$\{([^}]*)\}/g)].map(match => match[1]))
+  assert.ok(interpolations.length > 0)
+  for (const interpolation of interpolations) {
+    assert.match(interpolation, /^CSS\.escape\(/, interpolation)
+  }
+})
