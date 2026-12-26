@@ -47,6 +47,19 @@ export async function getEngineDirectory() {
  */
 
 /**
+ * A size from a stored description. The description is unvalidated JSON, so a
+ * corrupt size (negative, or 1e999, which parses as Infinity) must count as
+ * nothing instead of poisoning the totals it is summed into. Sizes beyond
+ * the largest exact integer are corrupt too, and two of them would still sum
+ * to Infinity.
+ * @param {unknown} size
+ * @returns {number}
+ */
+function validSize(size) {
+  return typeof size === 'number' && Number.isFinite(size) && size >= 0 && size <= Number.MAX_SAFE_INTEGER ? size : 0
+}
+
+/**
  * The completely downloaded models.
  * @returns {Promise<StoredModel[]>}
  */
@@ -64,7 +77,7 @@ export async function listStoredModels() {
     if (handle.kind !== 'directory') continue
     const info = await readInfo(handle)
     if (info === null || typeof info.sourceLanguage !== 'string' || typeof info.targetLanguage !== 'string') continue
-    const size = Object.values(info.files ?? {}).reduce((sum, file) => sum + (Number(file?.size) || 0), 0)
+    const size = Object.values(info.files ?? {}).reduce((sum, file) => sum + validSize(file?.size), 0)
     models.push({ key, sourceLanguage: info.sourceLanguage, targetLanguage: info.targetLanguage, version: String(info.version), size })
   }
   return models
@@ -90,7 +103,7 @@ export async function getStoredEngine() {
   try {
     const info = await readInfo(await (await getRootDirectory()).getDirectoryHandle(ENGINE_DIRECTORY))
     if (typeof info?.version !== 'string') return null
-    return { version: info.version, size: Number(info.files?.engine?.size) || 0 }
+    return { version: info.version, size: validSize(info.files?.engine?.size) }
   } catch {
     return null
   }

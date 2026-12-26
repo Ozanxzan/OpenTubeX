@@ -464,6 +464,34 @@ test('merged dismissals agree on every device, keep removals, and drop the oldes
   }), none)
 })
 
+test('far-future dismissals are dropped, so later notifications are not read or removed', () => {
+  const now = 1_700_000_000_000
+  const farFuture = now + 10 * 365 * 86_400_000
+  const dismissals = normalizeNotificationDismissals({
+    readThrough: farFuture,
+    clearedThrough: farFuture,
+    dismissals: [{ key: 'video:/watch/a', at: farFuture, removedAt: farFuture }]
+  }, now)
+  assert.deepEqual(dismissals, { readThrough: 0, clearedThrough: 0, dismissals: [] })
+  // Stored dismissals are normalized again on every read, so this must hold
+  // however much later the same stored value is read: a clamp to a day ahead
+  // would move forward with the clock and keep suppressing new entries.
+  const stored = { readThrough: farFuture, clearedThrough: farFuture, dismissals: [] }
+  for (const later of [now, now + 30 * 86_400_000]) {
+    const entries = addNotificationHistoryEntries([], [
+      { kind: 'video', title: 'New upload', body: '', path: '/watch/new', createdAt: later }
+    ], later)
+    assert.deepEqual(applyNotificationDismissals(entries, normalizeNotificationDismissals(stored, later))
+      .map(entry => [entry.title, entry.read]), [['New upload', false]])
+  }
+  // A removal at a believable time survives a far-future read time beside it.
+  assert.deepEqual(normalizeNotificationDismissals({
+    dismissals: [{ key: 'video:/watch/a', at: farFuture, removedAt: now - 1000 }]
+  }, now).dismissals, [{ key: 'video:/watch/a', at: now - 1000, removedAt: now - 1000 }])
+  // Within a day of clock skew, times are kept as they are.
+  assert.equal(normalizeNotificationDismissals({ readThrough: now + 86_400_000 }, now).readThrough, now + 86_400_000)
+})
+
 test('dismissals record entries with keys, and mark all or clear all also cover entries elsewhere', () => {
   const [video, download] = addNotificationHistoryEntries([], [
     { kind: 'video', title: 'Upload', body: 'Video', path: '/watch/abc', createdAt: 1 },

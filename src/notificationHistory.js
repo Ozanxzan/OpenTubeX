@@ -410,28 +410,45 @@ export function parseNotificationKey(key) {
   return { kind, path, ...(search ? { query: Object.fromEntries(new URLSearchParams(search)) } : {}) }
 }
 
-/** @param {unknown} value */
-const timestamp = value => typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : 0
+/**
+ * A dismissal from a device whose clock is far ahead, or a corrupt one, must
+ * not read or remove every notification until that date. A day of clock skew
+ * is plausible, so times further ahead are not trusted at all. Clamping them
+ * to a day ahead would not do: stored dismissals are normalized again on
+ * every read, so the clamp would move forward with the clock and suppress
+ * new notifications for as long as the stored time stays in the future.
+ */
+const MAX_DISMISSAL_FUTURE_MS = 86_400_000
+
+/**
+ * @param {unknown} value
+ * @param {number} latest the furthest time a dismissal may name
+ */
+const timestamp = (value, latest) => typeof value === 'number' && Number.isFinite(value) && value > 0 && value <= latest
+  ? value
+  : 0
 
 /**
  * Keeps the valid dismissals, one per key, newest first, in an order every
  * device agrees on.
  * @param {any} value
+ * @param {number} [now]
  * @returns {NotificationDismissals}
  */
-export function normalizeNotificationDismissals(value) {
+export function normalizeNotificationDismissals(value, now = Date.now()) {
+  const latest = now + MAX_DISMISSAL_FUTURE_MS
   /** @type {Map<string, NotificationDismissal>} */
   const byKey = new Map()
   for (const dismissal of Array.isArray(value?.dismissals) ? value.dismissals : []) {
     if (typeof dismissal?.key !== 'string' || dismissal.key.length > MAX_NOTIFICATION_KEY_LENGTH) continue
-    const removedAt = Math.max(timestamp(dismissal.removedAt), byKey.get(dismissal.key)?.removedAt ?? 0)
-    const at = Math.max(timestamp(dismissal.at), removedAt, byKey.get(dismissal.key)?.at ?? 0)
+    const removedAt = Math.max(timestamp(dismissal.removedAt, latest), byKey.get(dismissal.key)?.removedAt ?? 0)
+    const at = Math.max(timestamp(dismissal.at, latest), removedAt, byKey.get(dismissal.key)?.at ?? 0)
     if (!at) continue
     byKey.set(dismissal.key, { key: dismissal.key, at, ...(removedAt ? { removedAt } : {}) })
   }
   return {
-    readThrough: timestamp(value?.readThrough),
-    clearedThrough: timestamp(value?.clearedThrough),
+    readThrough: timestamp(value?.readThrough, latest),
+    clearedThrough: timestamp(value?.clearedThrough, latest),
     dismissals: [...byKey.values()]
       .sort((left, right) => right.at - left.at || (left.key < right.key ? -1 : left.key > right.key ? 1 : 0))
       .slice(0, NOTIFICATION_DISMISSAL_LIMIT)

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { INFO_FILE, readInfo, writeFiles } from '../../src/renderer/helpers/translation/modelFiles.js'
+import { getStoredEngine, listStoredModels } from '../../src/renderer/helpers/translation/modelStorage.js'
 
 /** A directory of the origin private file system, in memory */
 function memoryDirectory(entries = {}) {
@@ -69,4 +70,44 @@ test('a retry after an update that failed keeps the readable copy of the stored 
   await writeFiles(directory, ...update, writer())
   assert.equal((await readInfo(directory)).version, '3.1')
   assert.deepEqual([...directory.files.keys()].sort(), [INFO_FILE, 'model-3.1'])
+})
+
+test('corrupt stored sizes count as nothing instead of poisoning the model and engine totals', async () => {
+  const infoDirectory = text => ({
+    kind: 'directory',
+    async getFileHandle(name) {
+      if (name !== INFO_FILE) throw new DOMException('Not found', 'NotFoundError')
+      return { getFile: async () => ({ arrayBuffer: async () => new TextEncoder().encode(text).buffer }) }
+    },
+  })
+  const models = {
+    async * entries() {
+      // 1e999 parses as Infinity; a negative or non-number size is a corrupt record
+      yield ['de-en', infoDirectory('{"sourceLanguage":"de","targetLanguage":"en","version":"3.0","files":{"model":{"size":100},"lex":{"size":-40},"vocab":{"size":1e999},"srcvocab":{"size":"25"}}}')]
+      // Finite but absurd sizes are corrupt too: two of them would sum to Infinity
+      yield ['en-de', infoDirectory('{"sourceLanguage":"en","targetLanguage":"de","version":"3.0","files":{"model":{"size":1e308},"lex":{"size":1e308}}}')]
+    },
+  }
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'navigator')
+  try {
+    for (const engineSize of ['-100', '1e999', '50']) {
+      const translation = {
+        async getDirectoryHandle(name) {
+          return name === 'models'
+            ? models
+            : infoDirectory(`{"version":"4.0","files":{"engine":{"size":${engineSize}}}}`)
+        },
+      }
+      Object.defineProperty(globalThis, 'navigator', {
+        configurable: true,
+        value: { storage: { getDirectory: async () => ({ getDirectoryHandle: async () => translation }) } },
+      })
+      assert.deepEqual((await listStoredModels()).map(({ key, size }) => [key, size]), [['de-en', 100], ['en-de', 0]])
+      // A believable engine size is kept as it is
+      assert.deepEqual(await getStoredEngine(), { version: '4.0', size: engineSize === '50' ? 50 : 0 })
+    }
+  } finally {
+    if (descriptor === undefined) delete globalThis.navigator
+    else Object.defineProperty(globalThis, 'navigator', descriptor)
+  }
 })
