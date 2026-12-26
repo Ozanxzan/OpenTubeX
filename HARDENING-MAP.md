@@ -1148,3 +1148,15 @@ tidak ada lagi 1,024 KiB.
 Peninjau: bersih tanpa perbaikan.
 Lint, typecheck, test wilayah 36 lulus. Sisa verifikasi
 perangkat fisik, plural i18n menunggu penerjemah.
+
+### 2026-12-26 ronde 73, commit ronde ini
+
+Pekerja 1: SubscribedChannels empty-state pencarian tampil,
+guard localStorage platform.
+Pekerja 2: service worker tidak mencegat Authorization dan
+tidak menyimpan respons no-store.
+Peninjau: salinan cache lama no-store kini dihapus saat
+revalidasi.
+Lint, typecheck, test 15 lulus. Sisa localStorage tanpa guard
+Subscriptions/platformFeed, Range dan subpath service worker,
+verifikasi perangkat fisik, plural i18n.

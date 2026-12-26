@@ -227,6 +227,13 @@
           :icon="['fas', 'clock']"
           :message="$t('Channels.No Inactive Channels', { period: formatInactivityPeriod(inactiveFor, locale) })"
         />
+        <FtStatusMessage
+          v-else-if="channelList.length === 0"
+          class="emptyState"
+          tone="neutral"
+          :icon="['fas', 'magnifying-glass']"
+          :message="selectedPlatform === 'rss' ? $t('Subscriptions.RSS Feeds.No Matching Feeds') : $t('Settings.Channel Settings.No Matching Channels')"
+        />
         <template v-else>
           <p
             class="visuallyHidden"
@@ -729,8 +736,12 @@ const platformNames = computed(() => [
 
 // The last platform shown stays selected for later visits, like on the search page
 /** @type {import('vue').ComputedRef<string>} */
-// Read once, so a choice made in another tab doesn't switch this page
-const storedPlatform = localStorage.getItem(CHANNELS_PLATFORM_STORAGE_KEY)
+// Read once, so a choice made in another tab doesn't switch this page.
+// Blocked site storage throws, which must not break the page.
+let storedPlatform = null
+try {
+  storedPlatform = localStorage.getItem(CHANNELS_PLATFORM_STORAGE_KEY)
+} catch {}
 const selectedPlatform = computed(() => {
   if (!hasOtherSources.value) return 'youtube'
   const requested = route.query.platform ?? storedPlatform
@@ -758,7 +769,11 @@ const restorePlatformFocus = useSwappedSelectFocus(useTemplateRef('platformContr
  * @param {string} platform
  */
 function changePlatform(platform) {
-  localStorage.setItem(CHANNELS_PLATFORM_STORAGE_KEY, platform)
+  try {
+    localStorage.setItem(CHANNELS_PLATFORM_STORAGE_KEY, platform)
+  } catch (error) {
+    console.error('Failed to save the channel platform', error)
+  }
   // From the current text, as a replace for clearing it can still be pending
   const { searchQueryText: _, ...otherQuery } = route.query
   router.replace({

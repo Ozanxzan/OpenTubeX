@@ -84,6 +84,11 @@ self.addEventListener('fetch', function (event) {
   // watch pages, would come back with expired stream URLs.
   const { origin, pathname } = new URL(event.request.url)
   if (origin !== self.location.origin) return
+  // An authorized request (a Yattee instance or sync server reverse-proxied
+  // onto this origin outside /api) must reach the server: serving the cached
+  // copy would hand back stale private data, and storing it would keep that
+  // data in the cache after the credentials change.
+  if (event.request.headers.has('authorization')) return
   // fetch() calls from the app that must reach the server, such as connectivity checks, skip the cache.
   // Pages and assets the browser revalidates on reload keep it, so the app still opens offline.
   if (event.request.destination === '' && ['no-store', 'no-cache', 'reload'].includes(event.request.cache)) return
@@ -209,6 +214,19 @@ function fromCache(request) {
 
 function updateCache(request, response) {
   // Keep error responses, such as a 502 during a server restart, out of the cache.
+  // A no-store response must not be kept either, whatever its status; the
+  // fixed-name files use private, no-cache instead, which still allows the
+  // offline copy.
+  const noStore = /(?:^|,)\s*no-store\b/i.test(response.headers.get('cache-control') ?? '')
+  if (noStore) {
+    // Drop any copy stored before the server marked it no-store, or
+    // cache-first would keep serving that stale copy on every visit.
+    return caches.keys().then(function (names) {
+      return Promise.all(names.filter(function (name) { return name.startsWith(CACHE_PREFIX) }).map(function (name) {
+        return caches.open(name).then(function (cache) { return cache.delete(request) })
+      }))
+    }).catch(function () {})
+  }
   if (response.ok && !comparePaths(request.url, avoidCachingPaths)) {
     return caches.open(CACHE).then(function (cache) {
       return cache.put(request, response)

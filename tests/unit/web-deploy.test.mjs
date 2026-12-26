@@ -3,11 +3,12 @@ import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import { runInNewContext } from 'node:vm'
 
-async function loadServiceWorker({ fetchImpl, cached = new Map(), putImpl = async () => {} }) {
+async function loadServiceWorker({ fetchImpl, cached = new Map(), putImpl = async () => {}, deleteImpl = async () => true }) {
   const listeners = {}
   const cache = {
     match: async key => cached.get(String(key.url ?? key)),
     put: putImpl,
+    delete: deleteImpl,
     add: async () => {}
   }
   const source = await readFile(new URL('../../static/pwabuilder-sw.js', import.meta.url), 'utf8')
@@ -34,7 +35,7 @@ async function loadServiceWorker({ fetchImpl, cached = new Map(), putImpl = asyn
     let responded
     const waited = []
     listeners.fetch({
-      request: { method: 'GET', mode: 'cors', destination: '', cache: 'default', ...request },
+      request: { method: 'GET', mode: 'cors', destination: '', cache: 'default', ...request, headers: new Headers(request.headers) },
       respondWith: promise => { responded = promise },
       waitUntil: promise => { waited.push(promise) }
     })
@@ -115,6 +116,58 @@ test('failed background cache updates do not reject the fetch event', async () =
   const fetched = unstoreable({ url: asset, destination: 'script' })
   assert.equal(await (await fetched.responded).text(), 'fresh')
   await Promise.all(fetched.waited)
+})
+
+test('the service worker leaves authorized and no-store responses alone', async () => {
+  // A Yattee instance or sync server reverse-proxied onto this origin
+  // outside /api answers authorized GETs; cache-first would serve stale
+  // private data and keep it cached after the credentials change.
+  const url = 'https://example.test/yattee/api/v1/subscriptions'
+  const dispatchFetch = await loadServiceWorker({
+    fetchImpl: async () => new Response('fresh'),
+    cached: new Map([[url, new Response('stale private')]])
+  })
+  const authorized = dispatchFetch({ url, headers: { Authorization: 'Basic secret' } })
+  assert.equal(authorized.responded, undefined)
+
+  // A no-store response is served but never stored, while an ordinary
+  // cacheable response still is.
+  const stored = []
+  const noStore = await loadServiceWorker({
+    fetchImpl: async () => new Response('fresh', { headers: { 'Cache-Control': 'private, no-store' } }),
+    putImpl: async request => { stored.push(request.url) }
+  })
+  const asset = 'https://example.test/web.0123abcd.js'
+  const served = noStore({ url: asset, destination: 'script' })
+  assert.equal(await (await served.responded).text(), 'fresh')
+  await Promise.all(served.waited)
+  assert.deepEqual(stored, [])
+
+  // A copy stored before the server marked the file no-store is dropped,
+  // or cache-first would keep serving it on every visit.
+  const stale = new Map([[asset, new Response('stale')]])
+  const dropped = []
+  const evicting = await loadServiceWorker({
+    fetchImpl: async () => new Response('fresh', { headers: { 'Cache-Control': 'no-store' } }),
+    cached: stale,
+    deleteImpl: async request => { dropped.push(request.url); return stale.delete(request.url) }
+  })
+  const first = evicting({ url: asset, destination: 'script' })
+  assert.equal(await (await first.responded).text(), 'stale')
+  await Promise.all(first.waited)
+  assert.deepEqual(dropped, [asset])
+  const second = evicting({ url: asset, destination: 'script' })
+  assert.equal(await (await second.responded).text(), 'fresh')
+  await Promise.all(second.waited)
+
+  const cacheable = await loadServiceWorker({
+    fetchImpl: async () => new Response('fresh', { headers: { 'Cache-Control': 'private, no-cache' } }),
+    putImpl: async request => { stored.push(request.url) }
+  })
+  const kept = cacheable({ url: asset, destination: 'script' })
+  assert.equal(await (await kept.responded).text(), 'fresh')
+  await Promise.all(kept.waited)
+  assert.deepEqual(stored, [asset])
 })
 
 async function loadUpstream() {
