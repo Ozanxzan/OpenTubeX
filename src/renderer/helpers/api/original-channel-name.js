@@ -1,4 +1,5 @@
 import { YTNodes } from 'youtubei.js'
+import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText } from '../../../platforms/request.js'
 import { parseSubscriptionRss } from './feed-rss.js'
 
 const CACHE_LIMIT = 500
@@ -25,7 +26,7 @@ export function createOriginalChannelNameResolver(fetchFeed) {
           nativeTimeoutMs: REQUEST_TIMEOUT_MS
         })
         if (!response.ok) return null
-        const { name } = parseSubscriptionRss(await response.text(), channelId)
+        const { name } = parseSubscriptionRss(await readLimitedText(response, MAX_PLATFORM_RESPONSE_BYTES), channelId)
         return name.trim().length > 0 ? name : null
       } catch {
         // Keep the search name when the feed is missing, malformed or blocked.

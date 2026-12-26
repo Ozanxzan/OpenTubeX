@@ -34,7 +34,7 @@ ini (branch `cloudflare-pages`, produksi https://yt.nazuaf.com/).
 ## Peta wilayah
 
 Kemajuan: 0 dari 10 wilayah selesai 100% (10 wilayah dikeraskan sebagian
-ronde 1-27, 0 belum disentuh). Ronde berikutnya menyelesaikan sisa
+ronde 1-28, 0 belum disentuh). Ronde berikutnya menyelesaikan sisa
 wilayah sebagian, wilayah paling lama tidak disentuh dulu. Pengerasan lanjut sampai 100%, lalu berhenti
 total sesuai aturan 7.
 
@@ -626,3 +626,11 @@ durasi, loudness, chapter, feed baru, mention Twitch.
 Pekerja 2: cap 16 MiB JSON/RSS Invidious/Yattee.
 Peninjau: cap info Yattee, harness subscription recovery.
 Lint dan test wilayah luas 522 lulus.
+
+### 2026-12-26 ronde 28, commit ronde ini
+
+Pekerja 1: kartu channel thumbnail absen, label filter prototipe.
+Pekerja 2: cap RSS lokal dan feed pengguna, rawText Capacitor.
+Peninjau: thumbnail valid terakhir, readLimitedBytes rawText,
+encode teks raksasa dihindari.
+Lint dan test wilayah lulus.

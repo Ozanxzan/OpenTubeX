@@ -1913,7 +1913,7 @@ async function getChannelVideosLocalRSS(channel, t, failedAttempts = 0) {
     }
 
     checkSubscriptionFeedResponse(response)
-    return await parseYouTubeRSSFeed(await response.text(), channel.id)
+    return await parseYouTubeRSSFeed(await readInvidiousText(response), channel.id)
   } catch (error) {
     if (error !== youTubeFeedsPausedError) {
       handleSubscriptionFetchError(channel, error, t('Local API Error (Click to copy)'), {
@@ -2084,7 +2084,7 @@ async function getChannelShortsLocal(channel, t, failedAttempts = 0) {
     }
 
     const [result, thumbnailEntries] = await Promise.all([
-      parseYouTubeRSSFeed(await response.text(), channel.id),
+      parseYouTubeRSSFeed(await readInvidiousText(response), channel.id),
       getLocalShortThumbnailEntries(playlistId)
     ])
     result.videos = mergeSubscriptionShortThumbnails(result.videos, thumbnailEntries)
@@ -2251,7 +2251,7 @@ async function getChannelLiveLocalRSS(channel, t, failedAttempts = 0) {
     }
 
     checkSubscriptionFeedResponse(response)
-    return await parseYouTubeRSSFeed(await response.text(), channel.id)
+    return await parseYouTubeRSSFeed(await readInvidiousText(response), channel.id)
   } catch (error) {
     if (error !== youTubeFeedsPausedError) {
       handleSubscriptionFetchError(channel, error, t('Local API Error (Click to copy)'), {

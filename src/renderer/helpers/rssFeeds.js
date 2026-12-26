@@ -25,6 +25,7 @@ import { forEachConcurrently } from './forEachConcurrently.js'
 import { RSS_FEED_CACHE_PREFIX } from '../../feedCache.js'
 import { withRequestTimeout } from '../../sharedUtils.js'
 import { isBrowserCheckResponse, PlatformBrowserCheckError } from '../../platforms/browserCheck.js'
+import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedBytes } from '../../platforms/request.js'
 import { findAnnouncedRssFeedItems, readAnnouncedRssFeedItems } from './rssFeedNewItems.js'
 
 const FETCH_TIMEOUT_MS = 15_000
@@ -102,8 +103,9 @@ export async function fetchRssFeed(url, signal) {
     if (await isBrowserCheckResponse(response)) throw new PlatformBrowserCheckError('rss', url)
     throw new Error(`Feed returned HTTP ${response.status}`)
   }
-  // `text()` always decodes UTF-8, but older feeds use other encodings.
-  const source = decodeRssFeed(new Uint8Array(await response.arrayBuffer()), response.headers.get('content-type'))
+  // `text()` always decodes UTF-8, but older feeds use other encodings. A
+  // feed server anyone can run must not exhaust memory with an endless answer.
+  const source = decodeRssFeed(await readLimitedBytes(response, MAX_PLATFORM_RESPONSE_BYTES), response.headers.get('content-type'))
   return parseRssFeed(source, url, response.url || url)
 }
 

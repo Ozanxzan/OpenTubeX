@@ -89,8 +89,9 @@ function assertSupportedByYattee(feature) {
 
 /**
  * An instance anyone can run must not exhaust memory with an endless answer,
- * so its JSON is read under the same cap as the platform lists. The largest
- * answers, a full playlist or channel tab, are a few megabytes.
+ * so its JSON and RSS are read under the same cap as the platform lists, as
+ * are YouTube's own RSS feeds. The largest answers, a full playlist or
+ * channel tab, are a few megabytes.
  * @param {Response} response
  */
 export function readInvidiousText(response) {

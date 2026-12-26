@@ -6,7 +6,7 @@ import { searchDurationMinutes } from '../../platforms/searchFilters.js'
  * @param {(key: string) => string} t
  */
 export function getSearchFilterLabels(t) {
-  return {
+  const labels = {
     prioritize: {
       relevance: t('Search Filters.Prioritize.Most Relevant'),
       popularity: t('Search Filters.Prioritize.Popularity'),
@@ -44,6 +44,10 @@ export function getSearchFilterLabels(t) {
       location: t('Search Filters.Features.Location'),
     },
   }
+  // Search history from sync or an import can name a filter "constructor",
+  // which must find no label instead of the inherited Object constructor.
+  for (const map of Object.values(labels)) Object.setPrototypeOf(map, null)
+  return labels
 }
 
 /**

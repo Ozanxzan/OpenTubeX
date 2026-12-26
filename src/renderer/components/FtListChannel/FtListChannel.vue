@@ -325,23 +325,26 @@ function parseLocalData() {
 }
 
 function parseInvidiousData() {
+  // Search and popular results are only checked for their type, so an
+  // instance can leave any of these fields out or send another shape.
+  const thumbnails = Array.isArray(props.data.authorThumbnails) ? props.data.authorThumbnails : []
   // Can be prefixed with `https://` or `//` (protocol relative)
   /** @type {string | null} */
-  const thumbnailUrl = props.data.authorThumbnails.at(-1)?.url ?? null
+  const thumbnailUrl = thumbnails.findLast(thumbnail => typeof thumbnail?.url === 'string')?.url ?? null
 
   thumbnail = youtubeImageUrlToInvidious(thumbnailUrl)
 
-  name.value = props.data.author
-  id = props.data.authorId
-  subscriberCount = props.data.subCount
+  name.value = typeof props.data.author === 'string' ? props.data.author : ''
+  id = typeof props.data.authorId === 'string' ? props.data.authorId : ''
+  subscriberCount = Number.isFinite(props.data.subCount) ? props.data.subCount : null
 
-  if (props.data.channelHandle != null) {
+  if (typeof props.data.channelHandle === 'string' && props.data.channelHandle !== '') {
     handle = props.data.channelHandle
-  } else {
+  } else if (Number.isFinite(props.data.videoCount)) {
     videoCount = props.data.videoCount
   }
 
-  description = props.data.description
+  description = typeof props.data.description === 'string' ? props.data.description : ''
 }
 </script>
 

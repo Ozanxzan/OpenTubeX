@@ -14,6 +14,7 @@ import { getDownloadTarget, isThumbnailUrl } from '../notificationHistory'
 import { loadNotificationImage } from './notificationImage'
 import { downloadManagedYtDlp, pushProxyArgument, resolveExecutable } from './ytDlpBinaries'
 import { isVideoId } from '../sharedUtils'
+import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText } from '../platforms/request.js'
 
 /** @typedef {import('./ytDlpDownloads').YtDlpDownloadPayload} YtDlpDownloadPayload */
 
@@ -147,7 +148,7 @@ async function getAutomaticDiscoveryVideoIds(channelId) {
       if (!response.ok) {
         return null
       }
-      feed = await response.text()
+      feed = await readLimitedText(response, MAX_PLATFORM_RESPONSE_BYTES)
     } catch {
       return null
     } finally {

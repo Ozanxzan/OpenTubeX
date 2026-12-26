@@ -191,7 +191,7 @@ test('Invidious search parameters drop values no instance knows', () => {
 })
 
 test('Invidious JSON answers are read under a size cap', async () => {
-  const { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText } = await import('../../src/platforms/request.js')
+  const { MAX_PLATFORM_RESPONSE_BYTES, readLimitedBytes, readLimitedText } = await import('../../src/platforms/request.js')
   const readSource = source.match(/export function readInvidiousText\([\s\S]*?\n}\n/)[0].replace(/^export /, '') +
     source.match(/export async function readInvidiousJson\([\s\S]*?\n}\n/)[0].replace(/^export /, '')
   const readInvidiousJson = vm.runInNewContext(`${readSource}; readInvidiousJson`, {
@@ -207,4 +207,14 @@ test('Invidious JSON answers are read under a size cap', async () => {
     headers: { 'content-length': String(MAX_PLATFORM_RESPONSE_BYTES + 1) }
   })
   await assert.rejects(readInvidiousJson(oversized), /too large/)
+  // Capacitor's rawText answers have no body stream, only the whole text:
+  // they are read, not mistaken for an empty answer, and still capped by bytes
+  const rawText = text => ({ headers: new Headers(), text: async () => text })
+  assert.equal(await readLimitedText(rawText('<feed>cats</feed>'), 64), '<feed>cats</feed>')
+  await assert.rejects(readLimitedText(rawText('ééé'), 4), /too large/)
+  // Feeds decoded by their caller are capped as bytes, stream or not
+  assert.deepEqual([...await readLimitedBytes(new Response('cats'), 4)], [...new TextEncoder().encode('cats')])
+  await assert.rejects(readLimitedBytes(new Response('cats!'), 4), /too large/)
+  assert.deepEqual([...await readLimitedBytes(rawText('cats'), 4)], [...new TextEncoder().encode('cats')])
+  await assert.rejects(readLimitedBytes(rawText('cats!'), 4), /too large/)
 })

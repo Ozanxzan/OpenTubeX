@@ -92,9 +92,66 @@ export async function readLimitedText(response, maxBytes) {
     await response.body?.cancel()
     throw new ResponseTooLargeError()
   }
+  // Capacitor's rawText answers carry the whole text and no body stream, so
+  // the cap can only refuse the text before it reaches a parser
+  if (!response.body && typeof response.text === 'function') {
+    const text = await response.text()
+    // UTF-8 takes at least one byte per code unit, so a longer text is
+    // already too large without encoding a second copy of it to measure
+    if (text.length > maxBytes || new TextEncoder().encode(text).length > maxBytes) throw new ResponseTooLargeError()
+    return text
+  }
   const { text, complete } = await readUpTo(response, maxBytes)
   if (!complete) throw new ResponseTooLargeError()
   return text
+}
+
+/**
+ * Reads the bytes of a response, up to a size, for callers that decode the
+ * text themselves. Responses that declare or turn out to be larger are
+ * cancelled.
+ * @param {Response} response
+ * @param {number} maxBytes
+ * @returns {Promise<Uint8Array>}
+ * @throws {ResponseTooLargeError} once the response is larger
+ */
+export async function readLimitedBytes(response, maxBytes) {
+  if (Number(response.headers?.get('content-length')) > maxBytes) {
+    await response.body?.cancel()
+    throw new ResponseTooLargeError()
+  }
+  if (!response.body) {
+    // Capacitor's rawText answers carry only the whole text, as above
+    const bytes = typeof response.arrayBuffer === 'function'
+      ? new Uint8Array(await response.arrayBuffer())
+      : new TextEncoder().encode(await response.text())
+    if (bytes.length > maxBytes) throw new ResponseTooLargeError()
+    return bytes
+  }
+  const reader = response.body.getReader()
+  const chunks = []
+  let size = 0
+  try {
+    for (;;) {
+      const { done, value } = await reader.read()
+      if (done) break
+      size += value.byteLength
+      if (size > maxBytes) {
+        await reader.cancel()
+        throw new ResponseTooLargeError()
+      }
+      chunks.push(value)
+    }
+  } finally {
+    reader.releaseLock()
+  }
+  const bytes = new Uint8Array(size)
+  let offset = 0
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset)
+    offset += chunk.byteLength
+  }
+  return bytes
 }
 
 /**

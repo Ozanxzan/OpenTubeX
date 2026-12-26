@@ -126,41 +126,6 @@ export function parsePodcastChapters(json) {
 }
 
 /**
- * Reads at most `limit` bytes of a response.
- * @param {Response} response
- * @param {number} limit
- */
-async function readLimitedText(response, limit) {
-  if (Number(response.headers.get('content-length')) > limit) throw new Error('Response too large')
-  const reader = response.body?.getReader()
-  if (!reader) {
-    const text = await response.text()
-    if (text.length > limit) throw new Error('Response too large')
-    return text
-  }
-  /** @type {Uint8Array[]} */
-  const chunks = []
-  let size = 0
-  for (;;) {
-    const { done, value } = await reader.read()
-    if (done) break
-    size += value.byteLength
-    if (size > limit) {
-      reader.cancel().catch(() => {})
-      throw new Error('Response too large')
-    }
-    chunks.push(value)
-  }
-  const bytes = new Uint8Array(size)
-  let offset = 0
-  for (const chunk of chunks) {
-    bytes.set(chunk, offset)
-    offset += chunk.byteLength
-  }
-  return new TextDecoder().decode(bytes)
-}
-
-/**
  * Loads the Podcasting 2.0 chapters of an episode from the address its feed gave.
  * @param {string} url
  * @param {AbortSignal} [signal]
@@ -182,7 +147,7 @@ export async function fetchPodcastChapters(url, signal) {
   // A range of a larger file
   const total = Number(response.headers.get('content-range')?.split('/')[1])
   if (response.status === 206 && total > MAX_PODCAST_CHAPTERS_BYTES) throw new Error('Response too large')
-  return parsePodcastChapters(JSON.parse(await readLimitedText(response, MAX_PODCAST_CHAPTERS_BYTES)))
+  return parsePodcastChapters(JSON.parse(await readPlatformLimitedText(response, MAX_PODCAST_CHAPTERS_BYTES)))
 }
 
 /**
