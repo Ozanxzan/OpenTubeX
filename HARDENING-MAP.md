@@ -1361,3 +1361,19 @@ rusak tidak tampil NaN persen.
 Lint, typecheck, test 94 lulus. Sisa klip Kick belum ter-cap,
 splice rumble 4 level, verifikasi perangkat fisik/TV/HP,
 plural i18n menunggu penerjemah.
+
+### 2026-12-26 ronde 89, commit ronde ini
+
+Pekerja 1: functions/latest_version.js meneruskan download
+relay ke upstream di Cloudflare Pages self-hosted, klik
+download tidak lagi 404, redirect dan Content-Disposition
+utuh ke browser.
+Pekerja 2: aktivasi gamepad/remote pada kontrol halaman yang
+menghapus dirinya memulihkan fokus ke tetangga, D-pad tidak
+lagi melompat ke awal halaman.
+Peninjau: move baris keyed yang memindah node terfokus juga
+mengambil fokusnya kembali, tetangga di belakang layer baru
+tidak dicuri fokusnya, test redirect 302 relay ditambah.
+Lint, typecheck, test 60 lulus. Sisa sumbu stik tanpa
+hysteresis, klip Kick, splice rumble 4 level, verifikasi
+perangkat fisik/TV, plural i18n menunggu penerjemah.

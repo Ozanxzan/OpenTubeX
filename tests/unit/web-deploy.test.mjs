@@ -538,3 +538,51 @@ test('the Invidious proxy drops every Cloudflare header, not only the listed one
   assert.equal(caddyfile.match(/header_down -Clear-Site-Data/g)?.length, 3)
   assert.equal(caddyfile.match(/header_down -Service-Worker-Allowed/g)?.length, 3)
 })
+
+test('the download relay path is forwarded to the upstream on Cloudflare Pages', async () => {
+  // Web downloads ask the instance for /latest_version, and a self-hosted
+  // build's instance is its own origin. Docker's Caddyfile passes the path
+  // to Invidious; on Cloudflare Pages only a function does, or the
+  // download menu's links answer with the 404 page.
+  const { onRequest } = await import('../../functions/latest_version.js')
+  const originalFetch = globalThis.fetch
+  const forwardedUrls = []
+  globalThis.fetch = async url => {
+    forwardedUrls.push(url)
+    return new Response('file', {
+      status: 200,
+      headers: { 'Content-Disposition': 'attachment; filename="video.mp4"' }
+    })
+  }
+  try {
+    const response = await onRequest({
+      request: new Request('https://example.test/latest_version?id=abc&itag=22&local=true&title=video.mp4'),
+      env: { INVIDIOUS_UPSTREAM: 'https://upstream.example' }
+    })
+    assert.equal(response.status, 200)
+    assert.equal(response.headers.get('content-disposition'), 'attachment; filename="video.mp4"')
+
+    // A redirect to the companion or the stream host is the browser's to
+    // follow, filename included, as in the Caddyfile; following it here
+    // would stream the file through the function instead.
+    globalThis.fetch = async url => {
+      forwardedUrls.push(url)
+      return new Response(null, {
+        status: 302,
+        headers: { Location: 'https://companion.example/latest_version?id=abc&itag=22' }
+      })
+    }
+    const redirect = await onRequest({
+      request: new Request('https://example.test/latest_version?id=abc&itag=22'),
+      env: { INVIDIOUS_UPSTREAM: 'https://upstream.example' }
+    })
+    assert.equal(redirect.status, 302)
+    assert.equal(redirect.headers.get('location'), 'https://companion.example/latest_version?id=abc&itag=22')
+  } finally {
+    globalThis.fetch = originalFetch
+  }
+  assert.deepEqual(forwardedUrls, [
+    'https://upstream.example/latest_version?id=abc&itag=22&local=true&title=video.mp4',
+    'https://upstream.example/latest_version?id=abc&itag=22'
+  ])
+})

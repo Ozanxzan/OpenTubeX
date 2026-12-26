@@ -17,7 +17,7 @@ globalThis.DOMRect ??= class {
   }
 }
 
-const [{ activateGamepadFocus, deactivateActiveRangeInput, moveGamepadFocus }] = await importWithStubs(
+const [{ activateGamepadFocus, deactivateActiveRangeInput, initializeRemoteNavigation, moveGamepadFocus }] = await importWithStubs(
   [sourceUrl('src/renderer/helpers/gamepadNavigation.js')],
   {
     [sourceUrl('src/renderer/helpers/gamepadInput.js')]: {
@@ -205,4 +205,123 @@ test('the crop sliders over one rectangle do not trap the gamepad focus', () => 
   }
   assert.deepEqual(cropYKeys, ['ArrowLeft', 'ArrowRight', 'ArrowDown', 'ArrowUp'])
   assert.equal(deactivateActiveRangeInput(), true)
+})
+
+test('activating a page control that removes itself keeps the focus on its neighbor', () => {
+  globalThis.requestAnimationFrame = callback => { callback(); return 0 }
+  const setup = onRemoveClick => {
+    document.body.innerHTML = `
+      <div class="tabContent" aria-hidden="false">
+        <div class="routerView">
+          <button id="first">First</button>
+          <button id="remove">Remove</button>
+          <button id="last">Last</button>
+        </div>
+      </div>`
+    const buttons = Array.from(document.querySelectorAll('button'))
+    buttons.forEach((button, index) => {
+      button.getBoundingClientRect = () => new DOMRect(0, index * 48, 200, 40)
+      button.scrollIntoView = () => {}
+    })
+    document.getElementById('remove').addEventListener('click', onRemoveClick)
+    document.getElementById('remove').focus()
+    return buttons
+  }
+
+  // A remove button in a list, activated with the gamepad's primary button:
+  // the focus lands on the next control instead of dropping to the body,
+  // from where the next D-pad press would jump to the top of the page.
+  let [, , last] = setup(event => event.currentTarget.remove())
+  assert.equal(activateGamepadFocus(), true)
+  assert.equal(document.activeElement, last)
+
+  // Removing the last control falls back to the one before it.
+  const [first] = setup(event => {
+    event.currentTarget.remove()
+    document.getElementById('last').remove()
+  })
+  assert.equal(activateGamepadFocus(), true)
+  assert.equal(document.activeElement, first)
+
+  // A move button reordering its row only moves the control in the DOM,
+  // which drops the focus to the body all the same; it takes it back.
+  const [, moved] = setup(event => {
+    event.currentTarget.parentElement.append(event.currentTarget)
+  })
+  assert.equal(activateGamepadFocus(), true)
+  assert.equal(document.activeElement, moved)
+
+  // A click that focuses something itself keeps that focus.
+  setup(event => {
+    event.currentTarget.remove()
+    document.getElementById('first').focus()
+  })
+  assert.equal(activateGamepadFocus(), true)
+  assert.equal(document.activeElement, document.getElementById('first'))
+
+  // A click that removes itself and opens a layer over the page must not
+  // focus a neighbor behind that layer; the next press enters the layer.
+  setup(event => {
+    event.currentTarget.remove()
+    const dialog = document.createElement('div')
+    dialog.setAttribute('role', 'dialog')
+    dialog.innerHTML = '<button>Confirm</button>'
+    dialog.getBoundingClientRect = () => new DOMRect(0, 0, 200, 40)
+    document.body.append(dialog)
+  })
+  assert.equal(activateGamepadFocus(), true)
+  assert.equal(document.activeElement, document.body)
+
+  // A click that replaces the page, such as following a link, must not
+  // steal the focus for a neighbor of the old page.
+  setup(() => {
+    document.querySelector('.routerView').innerHTML = '<button id="new-page">New page</button>'
+    const button = document.getElementById('new-page')
+    button.getBoundingClientRect = () => new DOMRect(0, 0, 200, 40)
+  })
+  assert.equal(activateGamepadFocus(), true)
+  assert.equal(document.activeElement, document.body)
+
+  // The remote's center button activates on release and recovers the same
+  // way. jsdom events are never trusted, so call the registered handlers
+  // with the trusted Enter press a remote sends.
+  ;[, , last] = setup(event => event.currentTarget.remove())
+  const handlers = new Map()
+  const addEventListener = window.addEventListener.bind(window)
+  window.addEventListener = (type, handler, options) => {
+    handlers.set(type, handler)
+    addEventListener(type, handler, options)
+  }
+  let removeRemoteNavigation
+  try {
+    removeRemoteNavigation = initializeRemoteNavigation({ onNavigate: () => {} })
+  } finally {
+    window.addEventListener = addEventListener
+  }
+  try {
+    const remove = document.getElementById('remove')
+    handlers.get('keydown')({ isTrusted: true, key: 'Enter', target: remove, preventDefault() {} })
+    handlers.get('keyup')({ key: 'Enter' })
+    assert.equal(document.activeElement, last)
+  } finally {
+    removeRemoteNavigation()
+  }
+
+  // The older layer recovery still holds: a menu item that removes itself
+  // leaves the focus on the next item of the same menu.
+  document.body.innerHTML = `
+    <div role="menu">
+      <button id="menu-first">First</button>
+      <button id="menu-remove">Remove</button>
+      <button id="menu-last">Last</button>
+    </div>`
+  document.querySelectorAll('button').forEach((button, index) => {
+    button.getBoundingClientRect = () => new DOMRect(0, index * 48, 200, 40)
+    button.scrollIntoView = () => {}
+  })
+  document.querySelector('[role="menu"]').getBoundingClientRect = () => new DOMRect(0, 0, 200, 144)
+  document.getElementById('menu-remove').addEventListener('click', event => event.currentTarget.remove())
+  document.getElementById('menu-remove').focus()
+  assert.equal(activateGamepadFocus(), true)
+  assert.equal(document.activeElement, document.getElementById('menu-last'))
 })

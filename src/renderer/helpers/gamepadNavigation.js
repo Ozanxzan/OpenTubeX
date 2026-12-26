@@ -494,7 +494,7 @@ export function initializeRemoteNavigation({ onNavigate }) {
     const { element, menuOpened } = press
     press = null
     if (!menuOpened && element.isConnected) {
-      element.click()
+      clickWithFocusRecovery(element)
     }
   }
 
@@ -1014,25 +1014,72 @@ export function activateGamepadFocus({ remote = false } = {}) {
     return moveGamepadFocus('down')
   }
 
-  const activeLayer = activeElement.closest(GAMEPAD_LAYER_SELECTOR)
-  const focusableElements = activeLayer === null ? [] : getFocusableElements(activeLayer)
-  const activeIndex = focusableElements.indexOf(activeElement)
-  activeElement.click()
+  clickWithFocusRecovery(activeElement)
+  return true
+}
+
+/**
+ * Clicks a control the gamepad or remote activated. A control that removes
+ * itself, such as a list's remove button, drops the focus on the body, from
+ * where the next press would jump to the top of the page, so the focus moves
+ * to its neighbor in the same layer or page instead. A control that only
+ * moves, such as a list item's move button reordering its row, drops the
+ * focus the same way and takes it back. A click that replaces the page,
+ * such as following a link, takes the neighbor with it and leaves the focus
+ * to the new page, as does a click that focuses something itself or opens
+ * a layer over the neighbor.
+ * @param {HTMLElement} element
+ */
+function clickWithFocusRecovery(element) {
+  const activeLayer = element.closest(GAMEPAD_LAYER_SELECTOR)
+  const container = activeLayer ?? element.closest(PAGE_ROOT_SELECTOR)
+  const focusableElements = container === null ? [] : getFocusableElements(container)
+  const activeIndex = focusableElements.indexOf(element)
+  // The nearest controls after it, then before it: the click can remove or
+  // disable more than the activated control itself.
+  const neighbors = activeIndex === -1
+    ? []
+    : [
+        ...focusableElements.slice(activeIndex + 1),
+        ...focusableElements.slice(0, activeIndex).reverse(),
+      ].filter(candidate => container.contains(candidate))
+  element.click()
   requestAnimationFrame(() => {
-    if (
-      !activeElement.isConnected &&
-      activeLayer instanceof HTMLElement &&
-      activeLayer.isConnected &&
-      isVisible(activeLayer) &&
-      !activeLayer.contains(document.activeElement)
-    ) {
-      const remainingFocusableElements = getFocusableElements(activeLayer)
-      const nextElement = remainingFocusableElements[
-        Math.min(Math.max(activeIndex, 0), remainingFocusableElements.length - 1)
-      ]
-      if (nextElement !== undefined) {
-        nextElement.focus({ preventScroll: true, focusVisible: true })
-        nextElement.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+    const focused = document.activeElement
+    const focusLost = !(focused instanceof HTMLElement) || focused === document.body ||
+      !focused.isConnected || !isVisible(focused)
+    if (focusLost) {
+      // A layer the click opened over the page or the old layer takes the
+      // next press, so a control behind it must not take the focus instead.
+      const openLayers = Array.from(document.querySelectorAll(GAMEPAD_LAYER_SELECTOR))
+        .filter(layer => layer instanceof HTMLElement && isVisible(layer))
+      const usable = candidate => candidate.isConnected && isVisible(candidate) &&
+        !candidate.matches(':disabled, [aria-disabled="true"]') &&
+        candidate.closest('[aria-hidden="true"], [inert]') === null &&
+        openLayers.every(layer => layer.contains(candidate))
+      // A moved control is still in its layer or page; one the click left
+      // connected elsewhere, such as on a page it replaced, is not refocused.
+      const target = element.isConnected
+        ? (container !== null && container.contains(element) && usable(element) ? element : undefined)
+        : neighbors.find(usable)
+      if (target !== undefined) {
+        target.focus({ preventScroll: true, focusVisible: true })
+        target.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+      } else if (
+        !element.isConnected &&
+        activeLayer instanceof HTMLElement &&
+        activeLayer.isConnected &&
+        isVisible(activeLayer) &&
+        !activeLayer.contains(document.activeElement)
+      ) {
+        const remainingFocusableElements = getFocusableElements(activeLayer)
+        const nextElement = remainingFocusableElements[
+          Math.min(Math.max(activeIndex, 0), remainingFocusableElements.length - 1)
+        ]
+        if (nextElement !== undefined && usable(nextElement)) {
+          nextElement.focus({ preventScroll: true, focusVisible: true })
+          nextElement.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+        }
       }
     }
 
@@ -1043,7 +1090,6 @@ export function activateGamepadFocus({ remote = false } = {}) {
       moveGamepadFocus('down')
     }
   })
-  return true
 }
 
 /** @param {Event} event */
