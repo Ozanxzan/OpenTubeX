@@ -48,6 +48,16 @@ test('kebab button and menu grow for any coarse pointer, not just the primary', 
   }
 })
 
+// The phone header grows its profile-side buttons to 48px, but the menu,
+// history arrows, and logo on the other side rested at 40px.
+test('phone header navigation side is a 48px touch target', () => {
+  const css = read('src/renderer/components/TopNav/TopNav.scss')
+  assert.match(css, /\.navBackButton,\s*\.navForwardButton,\s*\.menuButton,\s*\.logo \{[^}]*min-inline-size: 48px;\s*min-block-size: 48px;/)
+  assert.match(css, /\.navIconButton :deep\(\.iconButton\) \{[^}]*inline-size: 48px;\s*block-size: 48px;/)
+  // The grown arrows plus the wordmark overflow a narrow header.
+  assert.match(css, /@container top-nav \(inline-size <= 340px\) \{\s*\.phoneLayout \.logo \.logoText \{\s*display: none;/)
+})
+
 test('description text reserves the grown buttons width', () => {
   const css = read('src/renderer/components/WatchVideoDescription/WatchVideoDescription.css')
   assert.match(css, /\.videoDescription \{\s*--description-actions-space: var\(--phone-touch-target, 48px\);/)

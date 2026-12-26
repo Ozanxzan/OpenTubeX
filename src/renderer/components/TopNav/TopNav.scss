@@ -606,6 +606,27 @@
 
 // Phone search occupies the header's own row, including in native landscape.
 .phoneLayout {
+  .navBackButton,
+  .navForwardButton,
+  .menuButton,
+  .logo {
+    box-sizing: border-box;
+    min-inline-size: 48px;
+    min-block-size: 48px;
+  }
+
+  .menuButton {
+    flex: 0 0 48px;
+    padding: 0;
+  }
+
+  .navIconButton :deep(.iconButton) {
+    box-sizing: border-box;
+    inline-size: 48px;
+    block-size: 48px;
+    padding: 0;
+  }
+
   .profiles > .navButton,
   .profiles > .notificationCenter :deep(.iconButton),
   .profiles :deep(.profileTrigger) {
@@ -702,6 +723,14 @@
       max-inline-size: none;
       margin: 0;
     }
+  }
+}
+
+// The 48px history arrows leave no room for the wordmark beside the search
+// and profile buttons in a narrow header, so the icon alone carries the logo.
+@container top-nav (inline-size <= 340px) {
+  .phoneLayout .logo .logoText {
+    display: none;
   }
 }
 

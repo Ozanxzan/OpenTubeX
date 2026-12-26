@@ -70,6 +70,81 @@ test('restores a pre-existing mute after temporary segment unmute', () => {
   assert.equal(player.muted, true)
 })
 
+test('changing only the volume during a segment does not keep its mute', () => {
+  const { player, controller } = createPlayer(false)
+
+  controller.setSourceActive('segment', true)
+  controller.handleVolumeChange()
+  // The viewer changes only the volume; the mute is still SponsorBlock's.
+  controller.handleVolumeChange()
+
+  controller.setSourceActive('segment', false)
+  assert.equal(player.muted, false)
+  assert.equal(controller.isMutedBySponsorBlock(), false)
+})
+
+test('a restored pre-existing mute is not its own after the segment', () => {
+  const { player, controller } = createPlayer(true)
+
+  controller.setSourceActive('segment', true)
+  controller.setSourceSuppressed('segment', true)
+  controller.handleVolumeChange()
+  controller.setSourceSuppressed('segment', false)
+  controller.handleVolumeChange()
+  assert.equal(controller.isMutedBySponsorBlock(), true)
+
+  // Restoring the viewer's mute changes nothing, so no volumechange follows.
+  controller.setSourceActive('segment', false)
+  assert.equal(player.muted, true)
+  assert.equal(controller.isMutedBySponsorBlock(), false)
+})
+
+test('restoring a pre-existing mute on reset is not its own mute', () => {
+  const { player, controller } = createPlayer(true)
+
+  controller.setSourceActive('segment', true)
+  controller.setSourceSuppressed('segment', true)
+  controller.handleVolumeChange()
+
+  controller.reset()
+  assert.equal(player.muted, true)
+  assert.equal(controller.handleVolumeChange(), true)
+  assert.equal(controller.isMutedBySponsorBlock(), false)
+})
+
+test('a late volumechange does not revive ownership after restoring a pre-existing mute', () => {
+  for (const end of ['segment', 'reset']) {
+    const { player, controller } = createPlayer(true)
+
+    controller.setSourceActive('segment', true)
+    controller.setSourceSuppressed('segment', true)
+    controller.handleVolumeChange()
+    // SponsorBlock mutes again, but the segment ends before its volumechange.
+    controller.setSourceSuppressed('segment', false)
+    if (end === 'segment') {
+      controller.setSourceActive('segment', false)
+    } else {
+      controller.reset()
+    }
+
+    assert.equal(player.muted, true)
+    assert.equal(controller.handleVolumeChange(), true)
+    assert.equal(controller.isMutedBySponsorBlock(), false)
+  }
+
+  // A new segment starting before that volumechange still rests on the
+  // viewer's pre-existing mute, not SponsorBlock's.
+  const { controller } = createPlayer(true)
+  controller.setSourceActive('segment', true)
+  controller.setSourceSuppressed('segment', true)
+  controller.handleVolumeChange()
+  controller.setSourceSuppressed('segment', false)
+  controller.setSourceActive('segment', false)
+  controller.setSourceActive('segment', true)
+  assert.equal(controller.handleVolumeChange(), true)
+  assert.equal(controller.isMutedBySponsorBlock(), false)
+})
+
 test('tells its own mute apart from the viewer muting', () => {
   const { player, controller } = createPlayer(false)
 
