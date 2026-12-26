@@ -150,6 +150,9 @@ export function rewriteCastHls(text, base, register, parentVariables = {}) {
     return register(httpUrl(value, base).href, playlist ? 'application/x-mpegurl' : undefined, variableSnapshot)
   }
   return text.split('\n').map(line => {
+    // Splitting on '\n' leaves the '\r' of a CRLF ending on the line;
+    // rewritten lines keep it so the manifest does not mix line endings.
+    const cr = line.endsWith('\r') ? '\r' : ''
     if (line.startsWith('#EXT-X-DEFINE:')) {
       const attributes = Object.fromEntries([...line.matchAll(/([A-Z]+)="([^"]*)"/g)].map(([, name, value]) => [name, substitute(value)]))
       const definitions = ['NAME', 'IMPORT', 'QUERYPARAM'].filter(name => Object.hasOwn(attributes, name))
@@ -167,12 +170,12 @@ export function rewriteCastHls(text, base, register, parentVariables = {}) {
       variables.set(name, value)
       variableSnapshot = Object.fromEntries(variables)
       // Definitions, imports and query parameters have already been consumed.
-      return ''
+      return cr
     }
     if (line.trim() && !line.startsWith('#')) {
       const result = resource(substitute(line.trim()), nextIsPlaylist)
       nextIsPlaylist = false
-      return result
+      return result + cr
     }
     if (line.startsWith('#EXT-X-STREAM-INF:')) nextIsPlaylist = true
     const playlist = /^#EXT-X-(?:MEDIA|I-FRAME-STREAM-INF|RENDITION-REPORT):/.test(line)

@@ -791,6 +791,16 @@ test('rewrites HLS variants, segments, initialization maps and keys', () => {
   assert.match(result, /\nhttp:\/\/cast.test\/3\n/)
 })
 
+test('HLS rewriting preserves CRLF and LF line endings per line', () => {
+  const lines = ['#EXTM3U', '#EXT-X-DEFINE:NAME="id",VALUE="720"', '#EXT-X-KEY:METHOD=AES-128,URI="key"', '#EXT-X-STREAM-INF:BANDWIDTH=500000', 'video-{$id}.m3u8', '#EXTINF:5,', 'segment.ts', '']
+  const expected = ['#EXTM3U', '', '#EXT-X-KEY:METHOD=AES-128,URI="http://cast.test/1"', '#EXT-X-STREAM-INF:BANDWIDTH=500000', 'http://cast.test/2', '#EXTINF:5,', 'http://cast.test/3', '']
+  for (const eol of ['\r\n', '\n']) {
+    let count = 0
+    const result = rewriteCastHls(lines.join(eol), 'https://media.test/live/main.m3u8', () => `http://cast.test/${++count}`)
+    assert.equal(result, expected.join(eol))
+  }
+})
+
 for (const reference of [
   '#EXT-X-STREAM-INF:BANDWIDTH=500000\nplaylist?id=video',
   '#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="audio",NAME="Audio",URI="playlist?id=audio"',

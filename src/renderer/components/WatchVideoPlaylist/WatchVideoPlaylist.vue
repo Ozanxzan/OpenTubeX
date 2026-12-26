@@ -2107,7 +2107,9 @@ async function renderProgressBarPreview() {
 
   const rect = playlistProgressBar.value.getBoundingClientRect()
   const clientX = previewPointerClientX
-  const mouseX = clientX - rect.left
+  // The fill grows from the inline start, the right edge in RTL locales.
+  const rtl = getComputedStyle(playlistProgressBar.value).direction === 'rtl'
+  const mouseX = rtl ? rect.right - clientX : clientX - rect.left
   const progressBarWidth = rect.width
   const percentage = Math.max(0, Math.min(100, (mouseX / progressBarWidth) * 100))
 
@@ -2157,7 +2159,9 @@ function handleProgressBarFocus() {
 function positionProgressBarPreview() {
   const rect = playlistProgressBar.value?.getBoundingClientRect()
   if (!rect || playlistVideoCount.value === 0) return
-  previewPointerClientX = rect.left + ((previewVideoIndex.value - 0.5) / playlistVideoCount.value) * rect.width
+  const rtl = getComputedStyle(playlistProgressBar.value).direction === 'rtl'
+  const offset = ((previewVideoIndex.value - 0.5) / playlistVideoCount.value) * rect.width
+  previewPointerClientX = rtl ? rect.right - offset : rect.left + offset
   renderProgressBarPreview()
 }
 
@@ -2167,7 +2171,15 @@ function positionProgressBarPreview() {
  * @param {KeyboardEvent} event
  */
 function handleProgressBarKeydown(event) {
-  const steps = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 10, PageDown: -10 }
+  const rtl = event.currentTarget && getComputedStyle(event.currentTarget).direction === 'rtl'
+  const steps = {
+    ArrowRight: rtl ? -1 : 1,
+    ArrowUp: 1,
+    ArrowLeft: rtl ? 1 : -1,
+    ArrowDown: -1,
+    PageUp: 10,
+    PageDown: -10
+  }
   if ((event.key === 'Enter' || event.key === ' ') &&
     !event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey) {
     event.preventDefault()
@@ -2201,7 +2213,8 @@ function handleProgressBarClick(event) {
     return
   }
   const rect = event.currentTarget.getBoundingClientRect()
-  const clickX = event.clientX - rect.left
+  const rtl = getComputedStyle(event.currentTarget).direction === 'rtl'
+  const clickX = rtl ? rect.right - event.clientX : event.clientX - rect.left
   const progressBarWidth = rect.width
   const clickPercentage = clickX / progressBarWidth
 

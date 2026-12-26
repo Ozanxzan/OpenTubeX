@@ -1432,3 +1432,16 @@ cursor sesudah cap diperiksa.
 Lint, typecheck, test 36 lulus. Sisa rewriteCastHls campuran
 akhir baris, splice rumble 4 level, verifikasi perangkat
 fisik/TV/HP, plural i18n menunggu penerjemah.
+
+### 2026-12-26 ronde 94, commit ronde ini
+
+Pekerja 1: rewriteCastHls mempertahankan akhir baris CRLF
+per baris pada baris DEFINE dan URI polos, manifest cast
+tidak lagi campuran CRLF/LF.
+Pekerja 2: slider progress playlist mengukur hover, klik,
+tooltip, dan Arrow dari inline-start di RTL, tepi kanan
+tidak lagi melompat ke video terakhir.
+Peninjau: bersih tanpa perbaikan, campuran per baris dan
+roundtrip RTL diperiksa.
+Lint, typecheck, test 141 lulus. Sisa splice rumble 4 level,
+verifikasi perangkat fisik/TV/HP, plural i18n.
