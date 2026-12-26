@@ -365,6 +365,7 @@ import { SETTINGS_ROW_DESCRIPTION_ID } from '../FtSettingsRow/settingsRowContext
 import { DEFAULT_SETTINGS } from '../../store/modules/settings'
 import store from '../../store/index'
 import { isComposingKey } from '../../helpers/imeComposition'
+import { normalizeSearchText } from '../../helpers/textSearch'
 import { clampOverlayScrollTop } from '../../helpers/overlayScrollbars'
 import { listenForOutsidePress } from '../../helpers/outsidePress'
 import { placePopup, trackPopupPlacement } from '../../helpers/popupPlacement'
@@ -542,10 +543,15 @@ const phoneLayout = usePhoneLayout(process.env.IS_CAPACITOR
 const search = ref('')
 const searchPanel = computed(() => props.searchable && !phoneLayout.value)
 const showSearch = computed(() => searchPanel.value || (phoneLayout.value && (props.searchable || props.selectNames.length > 10)))
+// Fold accents like the other searches, so "espanol" finds "Español".
+// Cached apart from the query, so typing doesn't refold every name, and
+// only read once a search is typed, so plain selects never pay for it.
+const normalizedSelectNames = computed(() =>
+  props.selectNames.map(name => normalizeSearchText(name, store.getters.getCurrentLocale)))
 const filteredOptions = computed(() => {
   const options = props.selectNames.map((name, index) => ({ name, index }))
-  const query = showSearch.value ? search.value.trim().toLocaleLowerCase() : ''
-  return query === '' ? options : options.filter(({ name }) => name.toLocaleLowerCase().includes(query))
+  const query = showSearch.value ? normalizeSearchText(search.value, store.getters.getCurrentLocale) : ''
+  return query === '' ? options : options.filter(({ index }) => normalizedSelectNames.value[index].includes(query))
 })
 // The positioned menu surface: the panel with its search field, or the list itself.
 const dropdownSurface = computed(() => searchPanel.value ? dropdownPanel.value : dropdown.value)

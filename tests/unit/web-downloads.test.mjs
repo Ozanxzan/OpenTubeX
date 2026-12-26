@@ -118,3 +118,40 @@ test('a hostile title or container cannot break or disguise the file name', () =
   })
   assert.equal(reserved[0].filename, 'CON-.m4a')
 })
+
+test('repeated itags list once, and a shared audio itag keeps the original track label', () => {
+  const options = webDownloadOptions({
+    instance: 'https://inv.example',
+    videoId: 'v1',
+    title: 'T',
+    formatStreams: [
+      { itag: 18, qualityLabel: '360p', type: 'video/mp4', bitrate: '600000' },
+      { itag: 18, qualityLabel: '360p', type: 'video/mp4', bitrate: '600000' }
+    ],
+    adaptiveFormats: [
+      // A dub in another language shares the original track's itag, and the
+      // relay cannot tell them apart.
+      { itag: '140', type: 'audio/mp4', bitrate: '160000' },
+      { itag: '140', type: 'audio/mp4', bitrate: '128000', isOriginal: true }
+    ]
+  })
+
+  assert.deepEqual(options.map(option => option.label), [
+    '360p video+audio MP4',
+    'Audio 128 kbps M4A'
+  ])
+
+  // Invidious carries the original track only in the stream URL's xtags,
+  // and its DRC variant shares the itag as well.
+  const invidious = webDownloadOptions({
+    instance: 'https://inv.example',
+    videoId: 'v1',
+    title: 'T',
+    adaptiveFormats: [
+      { itag: '140', type: 'audio/mp4', bitrate: '160000', url: 'https://rr.example/videoplayback?xtags=acont%3Ddubbed%3Alang%3Dde' },
+      { itag: '140', type: 'audio/mp4', bitrate: '144000', url: 'https://rr.example/videoplayback?xtags=acont%3Doriginal%3Adrc%3D1%3Alang%3Den' },
+      { itag: '140', type: 'audio/mp4', bitrate: '128000', url: 'https://rr.example/videoplayback?xtags=acont%3Doriginal%3Alang%3Den' }
+    ]
+  })
+  assert.deepEqual(invidious.map(option => option.label), ['Audio 128 kbps M4A'])
+})

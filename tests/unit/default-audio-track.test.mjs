@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import { getAudioTrackLanguage, getDefaultAudioVariants } from '../../src/renderer/helpers/player/defaultAudioTrack.js'
 import { preferOriginalHlsAudio } from '../../src/renderer/helpers/player/hlsAudioTracks.js'
 import { getReadableLanguages } from '../../src/renderer/helpers/readable-languages.js'
+import { loadModule } from '../helpers/load-module.mjs'
 
 test('prefers the original HLS audio within each group and preserves quoted commas', () => {
   const dub = '#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="234",NAME="Arabic, dubbed",URI="ar.m3u8?a=1,b=2",YT-EXT-AUDIO-CONTENT-ID="ar.10",DEFAULT=YES,AUTOSELECT=YES'
@@ -100,4 +101,18 @@ test('saves the original audio or a language only for videos with several langua
   assert.equal(getAudioTrackLanguage([original, stableVolume, dub], 'de-DE'), 'de-DE')
   assert.equal(getAudioTrackLanguage([original, stableVolume], 'en-US'), null)
   assert.equal(getAudioTrackLanguage([], undefined), null)
+})
+
+test('an invalid or undetermined audio language keeps its code instead of breaking playback', async () => {
+  const { generateAudioTrackField } = await loadModule('src/renderer/helpers/api/local.js')
+  const languageNames = new Intl.DisplayNames('en-US', { type: 'language', languageDisplay: 'standard' })
+  // `Intl.DisplayNames` throws for `en_US`, and calls `UND` "root".
+  const invalid = { language: 'en_US', is_original: true }
+  const undetermined = { language: 'UND', is_dubbed: true }
+
+  generateAudioTrackField(invalid, languageNames)
+  generateAudioTrackField(undetermined, languageNames)
+
+  assert.equal(invalid.audio_track.display_name, 'en_US original')
+  assert.equal(undetermined.audio_track.display_name, 'UND')
 })

@@ -29,7 +29,7 @@
         @keydown="handleGridKeydown"
       >
         <section
-          v-for="section in visibleSections"
+          v-for="section in displayedSections"
           :key="section.id"
           class="emotePickerSection"
         >
@@ -84,6 +84,20 @@
         >
           {{ t('Emote Picker.No Emotes Found') }}
         </p>
+        <!-- A channel can offer thousands of emotes, so only a page of
+             buttons mounts at a time. -->
+        <FtAutoLoadNextPageWrapper
+          v-if="hasMoreEmotes"
+          :key="renderLimit"
+          class="emotePickerLoadMore"
+          @load-next-page="renderLimit += EMOTE_PAGE_SIZE"
+        >
+          <FtButton
+            :label="t('Subscriptions.RSS Feeds.Load More Items')"
+            :icon="['fas', 'arrow-down']"
+            @click="loadMoreEmotes"
+          />
+        </FtAutoLoadNextPageWrapper>
       </div>
     </div>
   </div>
@@ -98,7 +112,10 @@ import { computed, nextTick, ref, useId, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { FtIcon } from '@opentubex/icons'
 import FtInput from '../FtInput/FtInput.vue'
+import FtAutoLoadNextPageWrapper from '../FtAutoLoadNextPageWrapper.vue'
+import FtButton from '../FtButton/FtButton.vue'
 import { isComposingKey } from '../../helpers/imeComposition'
+import { restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
 import { useScrollClamp } from '../../composables/useScrollClamp'
 
 /**
@@ -149,8 +166,40 @@ const visibleSections = computed(() => {
   return [{ id: 'results', title: '', emotes: matches.sort((a, b) => a.rank - b.rank) }]
 })
 
+const EMOTE_PAGE_SIZE = 400
+const renderLimit = ref(EMOTE_PAGE_SIZE)
+// A new search is a new list, shown from its first match, not from
+// wherever the previous list was scrolled to.
+watch(search, async () => {
+  renderLimit.value = EMOTE_PAGE_SIZE
+  await nextTick()
+  if (scroller.value) restoreOverlayScrollTop(scroller.value, 0)
+})
+
+const displayedSections = computed(() => {
+  let remaining = renderLimit.value
+  const displayed = []
+  for (const section of visibleSections.value) {
+    if (remaining <= 0) break
+    displayed.push({ ...section, emotes: section.emotes.slice(0, remaining) })
+    remaining -= section.emotes.length
+  }
+  return displayed
+})
+const hasMoreEmotes = computed(() =>
+  visibleSections.value.reduce((total, section) => total + section.emotes.length, 0) > renderLimit.value)
+
+// The Load more button remounts per page, so manual loading would
+// otherwise drop the focus on the body.
+async function loadMoreEmotes() {
+  const firstNewIndex = renderLimit.value
+  renderLimit.value += EMOTE_PAGE_SIZE
+  await nextTick()
+  focusButton(emoteButtons()[firstNewIndex])
+}
+
 // One emote is in the tab order, the first until another gets focus.
-watch(visibleSections, sections => {
+watch(displayedSections, sections => {
   const keys = sections.flatMap(section => section.emotes.map(item => item.key))
   if (!keys.includes(focusKey.value)) focusKey.value = keys[0] ?? ''
 }, { immediate: true })
@@ -203,23 +252,34 @@ function handleGridKeydown(event) {
     case 'ArrowDown':
     case 'ArrowUp': {
       // The nearest emote in the next row, which can be in another section.
+      // Rows stack in DOM order, so only that row's rects are read, not
+      // every button's.
       const down = event.key === 'ArrowDown'
-      const rows = buttons
-        .map(button => ({ button, rect: button.getBoundingClientRect() }))
-        .filter(({ rect }) => down ? rect.top > current.top + 1 : rect.top < current.top - 1)
-      if (rows.length === 0) {
+      const step = down ? 1 : -1
+      const center = current.left + current.width / 2
+      let rowTop = null
+      /** @type {{ button: HTMLElement, rect: DOMRect } | undefined} */
+      let best
+      for (let i = index + step; i >= 0 && i < buttons.length; i += step) {
+        const rect = buttons[i].getBoundingClientRect()
+        if (rowTop === null) {
+          if (down ? rect.top <= current.top + 1 : rect.top >= current.top - 1) continue
+          rowTop = rect.top
+        } else if (Math.abs(rect.top - rowTop) > 1) {
+          break
+        }
+        if (!best || Math.abs(rect.left + rect.width / 2 - center) < Math.abs(best.rect.left + best.rect.width / 2 - center)) {
+          best = { button: buttons[i], rect }
+        }
+      }
+      if (!best) {
         if (!down) {
           event.preventDefault()
           searchInput.value?.focus()
         }
         return
       }
-      const rowTop = down ? Math.min(...rows.map(({ rect }) => rect.top)) : Math.max(...rows.map(({ rect }) => rect.top))
-      const center = current.left + current.width / 2
-      next = rows
-        .filter(({ rect }) => Math.abs(rect.top - rowTop) <= 1)
-        .reduce((best, item) => Math.abs(item.rect.left + item.rect.width / 2 - center) < Math.abs(best.rect.left + best.rect.width / 2 - center) ? item : best)
-        .button
+      next = best.button
       break
     }
     case 'Home':

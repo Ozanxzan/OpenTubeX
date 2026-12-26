@@ -36,53 +36,71 @@
         class="playlistList"
         :style="searchSize && { minBlockSize: searchSize.listBlockSize }"
       >
-        <ul
-          ref="listContent"
-          class="playlistListContent"
-          role="listbox"
-          :aria-label="t('User Playlists.Add to Playlist')"
-        >
-          <!-- eslint-disable vuejs-accessibility/no-autofocus -->
-          <li
-            v-for="playlist in filteredPlaylists"
-            :key="playlist._id"
-            class="playlistRow"
-            :class="{ refused: refusesVideo(playlist) }"
-            role="option"
-            :aria-selected="containedIds.has(playlist._id)"
-            :aria-disabled="refusesVideo(playlist)"
-            tabindex="0"
-            :autofocus="playlist._id === televisionStartId"
-            @click="togglePlaylist(playlist)"
-            @keydown.enter.prevent="togglePlaylist(playlist)"
-            @keydown.space.prevent="togglePlaylist(playlist)"
+        <!-- The clamp measures this wrapper, so the Load more row below
+             the list is part of the scroll range it keeps. -->
+        <div ref="listWrap">
+          <ul
+            ref="listContent"
+            class="playlistListContent"
+            role="listbox"
+            :aria-label="t('User Playlists.Add to Playlist')"
           >
-            <FtRetryImage
-              alt=""
-              class="playlistThumbnail"
-              :class="{ blur: store.getters.getBlurThumbnails }"
-              :src="playlistThumbnail(playlist)"
-              sizes="48px"
+            <!-- eslint-disable vuejs-accessibility/no-autofocus -->
+            <li
+              v-for="playlist in displayedPlaylists"
+              :key="playlist._id"
+              class="playlistRow"
+              :class="{ refused: refusesVideo(playlist) }"
+              role="option"
+              :aria-selected="containedIds.has(playlist._id)"
+              :aria-disabled="refusesVideo(playlist)"
+              tabindex="0"
+              :autofocus="playlist._id === televisionStartId"
+              @click="togglePlaylist(playlist)"
+              @keydown.enter.prevent="togglePlaylist(playlist)"
+              @keydown.space.prevent="togglePlaylist(playlist)"
+            >
+              <FtRetryImage
+                alt=""
+                class="playlistThumbnail"
+                :class="{ blur: store.getters.getBlurThumbnails }"
+                :src="playlistThumbnail(playlist)"
+                sizes="48px"
+              />
+              <span class="playlistDetails">
+                <span class="playlistName">{{ playlist.playlistName }}</span>
+                <span
+                  v-if="refusesVideo(playlist)"
+                  class="videoCount"
+                >{{ t('User Playlists.YouTube Playlists Only Take YouTube Videos') }}</span>
+                <span
+                  v-else
+                  class="videoCount"
+                >{{ t('Global.Counts.Video Count', { count: playlist.videos.length }, playlist.videos.length) }}</span>
+              </span>
+              <FtIcon
+                class="stateIcon"
+                :icon="containedIds.has(playlist._id) ? ['fas', 'bookmark'] : ['far', 'bookmark']"
+                fixed-width
+              />
+            </li>
+            <!-- eslint-enable vuejs-accessibility/no-autofocus -->
+          </ul>
+          <!-- Hundreds of playlists would mount hundreds of rows and
+               thumbnails at once, so only a page mounts at a time. -->
+          <FtAutoLoadNextPageWrapper
+            v-if="hasMorePlaylists"
+            :key="playlistPage"
+            class="playlistLoadMore"
+            @load-next-page="playlistPage++"
+          >
+            <FtButton
+              :label="t('User Playlists.Load More Playlists')"
+              :icon="['fas', 'arrow-down']"
+              @click="loadMorePlaylists"
             />
-            <span class="playlistDetails">
-              <span class="playlistName">{{ playlist.playlistName }}</span>
-              <span
-                v-if="refusesVideo(playlist)"
-                class="videoCount"
-              >{{ t('User Playlists.YouTube Playlists Only Take YouTube Videos') }}</span>
-              <span
-                v-else
-                class="videoCount"
-              >{{ t('Global.Counts.Video Count', { count: playlist.videos.length }, playlist.videos.length) }}</span>
-            </span>
-            <FtIcon
-              class="stateIcon"
-              :icon="containedIds.has(playlist._id) ? ['fas', 'bookmark'] : ['far', 'bookmark']"
-              fixed-width
-            />
-          </li>
-          <!-- eslint-enable vuejs-accessibility/no-autofocus -->
-        </ul>
+          </FtAutoLoadNextPageWrapper>
+        </div>
       </div>
       <button
         type="button"
@@ -104,6 +122,9 @@ import FtInput from '../FtInput/FtInput.vue'
 import { FtIcon } from '@opentubex/icons'
 import { computed, inject, nextTick, onBeforeUnmount, ref, shallowRef, toRaw, useTemplateRef, watch } from 'vue'
 import FtMobileSheet from '../FtMobileSheet/FtMobileSheet.vue'
+import FtAutoLoadNextPageWrapper from '../FtAutoLoadNextPageWrapper.vue'
+import FtButton from '../FtButton/FtButton.vue'
+import { useListPagination } from '../../composables/useListPagination'
 import FtRetryImage from '../FtRetryImage.vue'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
 import { useScrollClamp } from '../../composables/useScrollClamp'
@@ -148,8 +169,9 @@ function handleSheetClose() {
 // elsewhere it is a bottom sheet that grows with the playlists
 const docked = props.belowPlayer && inject('phonePanelPlayer', null) !== null
 const listScroller = useTemplateRef('listScroller')
+const listWrap = useTemplateRef('listWrap')
 const listContent = useTemplateRef('listContent')
-useScrollClamp(listScroller, listContent)
+useScrollClamp(listScroller, listWrap)
 const processedSearch = computed(() => search.value.trim())
 const filteredPlaylists = computed(() => filterPlaylistsBySearch(playlists.value, search.value, locale.value))
 
@@ -221,6 +243,22 @@ const playlists = computed(() => {
   return rows
 })
 
+const PLAYLIST_PAGE_SIZE = 100
+const {
+  page: playlistPage,
+  displayedItems: displayedPlaylists,
+  hasMore: hasMorePlaylists,
+  loadMore: loadMorePlaylists,
+} = useListPagination(filteredPlaylists, {
+  pageSize: PLAYLIST_PAGE_SIZE,
+  append: true,
+  resetOn: () => search.value,
+  scrollTarget: listScroller,
+  // The Load more button remounts per page, so manual loading would
+  // otherwise drop the focus on the body.
+  focusItem: index => listContent.value?.children[index]?.focus(),
+})
+
 const videoThumbnail = computed(() => {
   return getSavedVideoThumbnailUrl(
     props.videoData,
@@ -263,9 +301,13 @@ function refusesVideo(playlist) {
   return !containedIds.value.has(playlist._id) && !playlistTakesVideo(playlist, props.videoData.videoId)
 }
 
-/** A TV remote starts on the first playlist, as typing a search takes it many presses. */
+/**
+ * A TV remote starts on the first playlist, as typing a search takes it many
+ * presses. Only among the rows already shown: an autofocus row inserted by
+ * a later page would steal the focus while scrolling to it.
+ */
 const televisionStartId = computed(() => store.getters.getTelevision
-  ? filteredPlaylists.value.find(playlist => !refusesVideo(playlist))?._id
+  ? filteredPlaylists.value.slice(0, PLAYLIST_PAGE_SIZE).find(playlist => !refusesVideo(playlist))?._id
   : null)
 
 /**

@@ -3876,9 +3876,8 @@ function convertSearchFilters(filters) {
  * @param {Intl.DisplayNames} languageNames
  */
 export function generateAudioTrackField(format, languageNames) {
-  // `Intl.DisplayNames` throws for anything that isn't a valid language tag.
-  // YouTube leaves the track information off the audio streams it can't label
-  // either, which players treat as the track to ignore.
+  // YouTube leaves the track information off the audio streams it can't label,
+  // which players treat as the track to ignore.
   if (!format.language) {
     return
   }
@@ -3908,7 +3907,15 @@ export function generateAudioTrackField(format, languageNames) {
     idNumber = -1
   }
 
-  const languageName = languageNames.of(format.language)
+  let languageName = format.language
+  if (format.language.toLowerCase() !== 'und') {
+    try {
+      languageName = languageNames.of(format.language) ?? format.language
+    } catch {
+      // Keep the code, as in `getLanguageDisplayName`: a backend can carry
+      // tags like `en_US` that aren't valid language tags.
+    }
+  }
 
   format.audio_track = {
     audio_is_default: !!format.is_original,

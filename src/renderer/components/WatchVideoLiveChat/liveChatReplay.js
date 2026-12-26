@@ -67,15 +67,23 @@ export function createCoalescingPoller(poll) {
 
     inFlight = true
 
+    let failed = false
+    let error
     try {
       await poll()
+    } catch (pollError) {
+      failed = true
+      error = pollError
     } finally {
       inFlight = false
     }
 
+    // A failed poll must not drop the request that arrived during it either:
+    // after a seek it is the only one that fetches the new position.
     if (pending) {
       pending = false
       await request()
     }
+    if (failed) throw error
   }
 }

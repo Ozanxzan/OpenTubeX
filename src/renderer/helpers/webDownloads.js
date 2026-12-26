@@ -89,6 +89,25 @@ function safeTitle(title, fallback, extension) {
 }
 
 /**
+ * The local API flags the original audio track, Invidious only carries it in
+ * the stream URL's `xtags`, like `convertInvidiousToLocalFormat` reads.
+ * @param {object} format
+ * @returns {{ isOriginal: boolean, isDrc: boolean }}
+ */
+function audioTrackKind(format) {
+  let isOriginal = format.isOriginal === true || format.is_original === true
+  let isDrc = format.isDrc === true || format.is_drc === true
+  if (typeof format.url === 'string') {
+    try {
+      const xtags = new URL(format.url, 'http://localhost').searchParams.get('xtags')?.split(':') ?? []
+      isOriginal ||= xtags.includes('acont=original')
+      isDrc ||= xtags.includes('drc=1')
+    } catch {}
+  }
+  return { isOriginal, isDrc }
+}
+
+/**
  * @param {object} input
  * @param {string} input.instance Invidious instance base URL
  * @param {string} input.videoId
@@ -111,10 +130,16 @@ export function webDownloadOptions({ instance, videoId, title, formatStreams = [
   }
   const plain = ({ label, url, filename }) => ({ label, url, filename })
 
-  const combined = formatStreams
-    .map(format => option(format, `${qualityOf(format)} video+audio ${extensionOf(format).toUpperCase()}`))
-    .filter(Boolean)
-    .sort(byQualityDesc)
+  // The relay serves a format by itag alone, so a repeated itag is the same
+  // download twice in the menu, like the audio and video rows below.
+  const combinedByItag = new Map()
+  for (const format of formatStreams) {
+    const candidate = option(format, `${qualityOf(format)} video+audio ${extensionOf(format).toUpperCase()}`)
+    if (!candidate) continue
+    const kept = combinedByItag.get(candidate.itag)
+    if (!kept || byQualityDesc(candidate, kept) < 0) combinedByItag.set(candidate.itag, candidate)
+  }
+  const combined = [...combinedByItag.values()].sort(byQualityDesc)
 
   const audioByItag = new Map()
   for (const format of adaptiveFormats.filter(format => mimeOf(format).startsWith('audio/'))) {
@@ -123,8 +148,17 @@ export function webDownloadOptions({ instance, videoId, title, formatStreams = [
       ? `Audio ${kbps} kbps ${extensionOf(format).toUpperCase()}`
       : `Audio ${extensionOf(format).toUpperCase()}`)
     if (!candidate) continue
+    // Tracks in several languages share an itag, and the relay cannot tell
+    // them apart, so the row keeps the original track's bitrate for its
+    // label instead of a dub's higher one. The DRC variant of that track
+    // shares the itag too, so the plain original wins over it as well.
+    const { isOriginal, isDrc } = audioTrackKind(format)
     const kept = audioByItag.get(candidate.itag)
-    if (!kept || kbps > kept.kbps) audioByItag.set(candidate.itag, { ...candidate, kbps })
+    if (!kept || (isOriginal && !kept.isOriginal) ||
+      (isOriginal === kept.isOriginal && !isDrc && kept.isDrc) ||
+      (isOriginal === kept.isOriginal && isDrc === kept.isDrc && kbps > kept.kbps)) {
+      audioByItag.set(candidate.itag, { ...candidate, kbps, isOriginal, isDrc })
+    }
   }
   const audio = [...audioByItag.values()].sort((a, b) => b.kbps - a.kbps)
 

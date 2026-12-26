@@ -275,6 +275,23 @@ export function sortCaptions(captions, preferredLocale = i18n.global.locale.valu
 }
 
 /**
+ * The English name of a language, matching YouTube's local API response.
+ * `Intl.DisplayNames` throws for tags that aren't valid language tags, which
+ * instance manifests and stream URLs can carry, and calls `und` "root", so
+ * those keep their code instead of breaking the caller.
+ * @param {string} language
+ * @returns {string}
+ */
+export function getLanguageDisplayName(language) {
+  if (!language || language.toLowerCase() === 'und') return language ?? ''
+  try {
+    return new Intl.DisplayNames('en-US', { type: 'language', languageDisplay: 'standard' }).of(language) ?? language
+  } catch {
+    return language
+  }
+}
+
+/**
  * When the build doesn't support the local API
  * we have to use Invidious' DASH manifest, instead of generating our own one.
  * This function cleans it up, so that we can use it.
@@ -303,9 +320,6 @@ export function repairInvidiousManifest(periods) {
       }
     }
   }
-
-  // match YouTube's local API response with English
-  const languageNames = new Intl.DisplayNames('en-US', { type: 'language', languageDisplay: 'standard' })
 
   for (const audioAdaptationSet of audioAdaptationSets) {
     // Invidious adds a label to every audio stream with it's bitrate
@@ -338,10 +352,13 @@ export function repairInvidiousManifest(periods) {
           .find((child) => typeof child !== 'string' && child.tagName === 'BaseURL')
           ?.children[0]
 
-        if (baseUrl) {
-          // Proxied manifests can use relative URLs, and only the query matters here
-          const url = new URL(baseUrl.replaceAll('&amp;', '&'), 'http://localhost')
-
+        // Proxied manifests can use relative URLs, and only the query matters here.
+        // A malformed one from the instance must not fail the whole manifest.
+        let url = null
+        try {
+          url = baseUrl ? new URL(baseUrl.replaceAll('&amp;', '&'), 'http://localhost') : null
+        } catch {}
+        if (url) {
           if (url.searchParams.has('xtags')) {
             const xtags = url.searchParams.get('xtags').split(':')
 
@@ -353,7 +370,7 @@ export function repairInvidiousManifest(periods) {
             if (lang) {
               audioAdaptationSet.attributes.lang = lang
 
-              labelParts.push(languageNames.of(lang))
+              labelParts.push(getLanguageDisplayName(lang))
             }
 
             if (audioContent) {

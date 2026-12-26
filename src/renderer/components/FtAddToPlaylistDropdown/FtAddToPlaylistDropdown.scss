@@ -138,6 +138,21 @@
   padding: 4px;
 }
 
+.playlistLoadMore {
+  display: flex;
+  justify-content: center;
+  padding: 8px;
+}
+
+/* Outside the phone sheet the rows are mouse-sized; touch gets 48px */
+@media (any-pointer: coarse) {
+  .playlistRow,
+  .createRow {
+    min-block-size: 48px;
+    box-sizing: border-box;
+  }
+}
+
 .phonePlaylistPicker {
   flex: 1;
   min-block-size: 0;

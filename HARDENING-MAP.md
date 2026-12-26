@@ -40,8 +40,8 @@ total sesuai aturan 7.
 
 | Wilayah | Cakupan | Status |
 | --- | --- | --- |
-| player-watch-download | `views/Watch/`, `FtShakaVideoPlayer/`, `WatchVideoInfo`, `helpers/webDownloads.js`, `helpers/player/`, captions/playback | sedang dikerjakan pekerja 1 2026-12-26 (ronde 5, penyelesaian sisa)
-| ui-mobile-pc | TopNav, side/bottom nav, Home, Trending, Search, Subscriptions, kartu/daftar video, CSS responsif | sedang dikerjakan pekerja 2 2026-12-26 (ronde 5, penyelesaian sisa)
+| player-watch-download | `views/Watch/`, `FtShakaVideoPlayer/`, `WatchVideoInfo`, `helpers/webDownloads.js`, `helpers/player/`, captions/playback | sudah dikeraskan 2026-12-26 (ronde 1+5, sebagian: download/caption/live chat/manifest; playback live SABR dan relay audio se-itage butuh browser/HP)
+| ui-mobile-pc | TopNav, side/bottom nav, Home, Trending, Search, Subscriptions, kartu/daftar video, CSS responsif | sudah dikeraskan 2026-12-26 (ronde 1+5, sebagian: target sentuh, FtSelect aksen, paging emote/playlist; FtIconButton global 40px dan tab tablet Capacitor dicatat)
 | settings-about | `views/Settings/`, `views/About/`, komponen setting | sudah dikeraskan 2026-12-26 (ronde 1, sebagian: target sentuh chip setting dan tautan About) |
 | platform-lain | `views/ExternalMedia/`, PlatformFilters, daftar platform | sudah dikeraskan 2026-12-26 (ronde 1, sebagian: target sentuh tombol hapus tag dan chat Twitch) |
 | data-storage | datastore, settings migrations, profiles, history, playlists, subscriptions data, sync | sudah dikeraskan 2026-12-26 (ronde 2, sebagian: antrean tulis, retensi, validasi impor/backup, sync marks; sync-server utuh belum diaudit mendalam) |
@@ -315,3 +315,28 @@ playlist saat fokus, subpage async visual. Dicatat: fokus sesudah
 navigasi, skip link, section Settings async, FtEmotePicker ribuan
 tombol, FtAddToPlaylistDropdown tanpa paging, antrian tonton menulis
 JSON penuh tiap mutasi, map sesi kecil tanpa eviksi.
+
+### 2026-12-26 ronde 5, commit ronde ini
+
+Pekerja 1 (player-watch-download): manifest bahasa invalid crash,
+live chat author tanpa thumbnail crash batch, poller replay kehilangan
+rerun sesudah seek+error, menu Download baris combined dobel dan label
+audio se-itage milik dub, subtitle lokal bisa terpasang di video
+berikutnya, menu caption menandai pilihan basi. Sisa lama tertutup dari
+kode/test: menu Download tertutup saat autoplay, audio multi-track
+terpisah di playback. Belum 100%: playback live SABR dan bahasa file
+relay audio se-itage butuh browser/HP/instance sungguhan.
+
+Pekerja 2 (ui-mobile-pc): Subscriptions toggle/mark-all/filter 36px
+jadi 44px sentuh, FtSelect pencarian melipat aksen, FtEmotePicker
+paging 400 dan panah tanpa rect semua tombol, FtAddToPlaylistDropdown
+paging 100 dan baris 48px coarse. Dibiarkan: FtIconButton global 40px
+(pemanggil padat/player, ekspansi global tumpang tindih) dan tab bar
+tablet Capacitor 38-40px (bukan permukaan web, butuh tablet).
+
+Peninjau ronde 5: bahasa audio invalid di local.js dan UND besar,
+download original Invidious dari xtags dan DRC tidak menang label,
+caption generasi sesudah addTextTrack dan signature JSON, poller error
+falsy, select Subscriptions 44px tinggi, cache normalisasi FtSelect,
+emote search kembali ke atas, playlist dropdown autofocus halaman
+pertama dan scroll clamp wrapper. Test peninjau 31+27 lulus.

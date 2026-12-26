@@ -279,7 +279,9 @@ export class CaptionSelection extends shaka.ui.TextSelection {
    * @private
    */
   updateOptionsMenu_(optionsMenu, choices, select, isSelected) {
-    const signature = choices.map(choice => `${choice.key}\0${choice.label}`).join('\n')
+    // JSON, so a label containing a newline cannot make two different
+    // lists of choices share a signature.
+    const signature = JSON.stringify(choices.map(choice => [choice.key, choice.label]))
     if (signature !== optionsMenu.signature) {
       optionsMenu.signature = signature
       for (const button of optionsMenu.buttons) {
@@ -320,11 +322,15 @@ export class CaptionSelection extends shaka.ui.TextSelection {
   /**
    * @template T
    * @param {ReturnType<CaptionSelection['createOptionsMenu_']>} optionsMenu
-   * @param {{value: T}[]} choices
+   * @param {{key: string, label: string, value: T}[]} choices
    * @param {(value: T) => boolean} isSelected
    * @private
    */
   updateOptionsSelection_(optionsMenu, choices, isSelected) {
+    // A selection that finishes after the choices were rebuilt, such as by a
+    // locale change while it loaded, must not mark the new buttons by the
+    // old choices' positions. The rebuild already marked them.
+    if (JSON.stringify(choices.map(choice => [choice.key, choice.label])) !== optionsMenu.signature) return
     for (const [index, choice] of choices.entries()) {
       const button = optionsMenu.buttons[index]
       const label = button.querySelector(':scope > span')

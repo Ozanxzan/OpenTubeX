@@ -28,3 +28,32 @@ test('labels audio tracks from proxied Invidious manifests with relative stream 
   assert.equal(adaptationSet.attributes.label, 'English original')
   assert.equal(adaptationSet.children.find(child => child.tagName === 'Role').attributes.value, 'main')
 })
+
+test('an invalid language or stream URL in an Invidious manifest does not fail playback', async () => {
+  const { repairInvidiousManifest } = await loadModule('src/renderer/helpers/player/utils.js', {
+    i18n: { global: { locale: { value: 'en-US' } } },
+  })
+  const adaptationSet = baseUrl => ({
+    tagName: 'AdaptationSet',
+    attributes: { mimeType: 'audio/mp4' },
+    children: [{
+      tagName: 'Representation',
+      attributes: {},
+      children: [{ tagName: 'BaseURL', attributes: {}, children: [baseUrl] }]
+    }]
+  })
+  // `Intl.DisplayNames` throws for `en_US`, and calls `und` "root".
+  const invalid = adaptationSet('https://inv.example/videoplayback?xtags=acont%3Doriginal%3Alang%3Den_US')
+  const undetermined = adaptationSet('https://inv.example/videoplayback?xtags=acont%3Ddubbed%3Alang%3DUND')
+  const malformed = adaptationSet('http://[::1')
+
+  repairInvidiousManifest([{
+    tagName: 'Period',
+    attributes: {},
+    children: [invalid, undetermined, malformed]
+  }])
+
+  assert.equal(invalid.attributes.label, 'en_US original')
+  assert.equal(undetermined.attributes.label, 'UND')
+  assert.equal(malformed.attributes.label, undefined)
+})

@@ -100,6 +100,31 @@ test('re-runs a poll that was requested while one was already in flight', async 
   assert.deepEqual(positions, [0, 3600])
 })
 
+test('a request made during a failing poll still re-runs it', async () => {
+  // A seek during a poll that then fails still needs its fetch of the new
+  // position, or a paused replay chat stays empty.
+  const positions = []
+  let currentPosition = 0
+  let rejectFirst
+
+  const poll = createCoalescingPoller(async () => {
+    const position = currentPosition
+    if (position === 0) {
+      await new Promise((_resolve, reject) => { rejectFirst = reject })
+    }
+    positions.push(position)
+  })
+
+  const first = poll()
+  await Promise.resolve()
+  currentPosition = 3600
+  poll()
+  rejectFirst(new Error('network down'))
+
+  await assert.rejects(first, /network down/)
+  assert.deepEqual(positions, [3600])
+})
+
 test('a failing poll does not wedge the poller', async () => {
   let calls = 0
   const poll = createCoalescingPoller(async () => {
@@ -111,4 +136,13 @@ test('a failing poll does not wedge the poller', async () => {
   // The in-flight flag has to be released, or nothing would ever poll again.
   await assert.rejects(poll(), /network down/)
   assert.equal(calls, 2)
+})
+
+test('a poll that throws a falsy value still rejects', async () => {
+  const poll = createCoalescingPoller(async () => {
+    // eslint-disable-next-line no-throw-literal
+    throw null
+  })
+
+  await assert.rejects(poll(), error => error === null)
 })

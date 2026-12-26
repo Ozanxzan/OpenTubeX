@@ -204,17 +204,23 @@ export function useCaptionTracks({
    * @returns {Promise<boolean>}
    */
   async function loadLocalCaption(captionPlayer) {
+    // The picker and reading the file take a while, and the same player
+    // plays the next video after autoplay, which this file is not for.
+    const generation = getLoadGeneration()
     try {
       const file = await platformFiles.pickFile({
         description: t('Video.Player.Subtitle File.Subtitle Files'),
         acceptedTypes: LOCAL_CAPTION_FILE_TYPES,
         rememberDirectoryId: 'local-captions',
       })
-      if (file === null || captionPlayer !== getPlayer()) {
+      if (file === null || captionPlayer !== getPlayer() || generation !== getLoadGeneration()) {
         return false
       }
 
       const text = normalizeLocalCaptionText(file.name, await file.text())
+      if (generation !== getLoadGeneration()) {
+        return false
+      }
       const caption = createLocalCaption(file.name, text, captionPlayer.getTextTracks().map(track => track.label))
       // Check the file now, Shaka would only parse it once the track is shown
       const cues = caption && shaka.text.TextEngine.findParser(caption.mimeType)().parseMedia(
@@ -353,6 +359,10 @@ export function useCaptionTracks({
       undefined,
       caption.label
     )
+    // The next video can start while Shaka adds the track to the same
+    // player. It has no way to remove it again, but it must not be
+    // selected, remembered, or mapped to this caption for that video.
+    if (generation !== getLoadGeneration()) return null
     if (nativeTrack) {
       const element = [...captionPlayer.getMediaElement()?.querySelectorAll('track') ?? []].find(element => element.src === url)
       if (element && translated) {
@@ -382,6 +392,7 @@ export function useCaptionTracks({
     }
 
     const selectionGeneration = ++captionTranslationSelectionGeneration
+    const loadGeneration = getLoadGeneration()
     let track = findMatchingTextTrack(captionPlayer.getTextTracks(), caption)
 
     try {
@@ -400,6 +411,7 @@ export function useCaptionTracks({
 
     if (
       selectionGeneration !== captionTranslationSelectionGeneration ||
+      loadGeneration !== getLoadGeneration() ||
       captionPlayer !== getPlayer()
     ) {
       return false

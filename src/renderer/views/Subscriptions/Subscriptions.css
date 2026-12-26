@@ -441,11 +441,11 @@
   }
 
   /* Matches the view toggle and sort select, instead of FtButton's 48px phone
-     height. Outranks FtButton's phone rules. */
+     height, but stays a 44px touch target. Outranks FtButton's phone rules. */
   .headerRow .markAllSeenButton.markAllSeenButton {
-    --button-height: 36px;
+    --button-height: 44px;
 
-    min-block-size: 36px;
+    min-block-size: 44px;
   }
 }
 
@@ -835,5 +835,39 @@
 
   .headerControls .headerFilterSelect :deep(.optionImage) {
     block-size: 20px;
+  }
+}
+
+/* The compact header controls are 36px for a mouse; on touch they grow to
+   44px targets. The header layout measures the controls, so it adapts. */
+@media (any-pointer: coarse), (width <= 680px) {
+  .headerViewToggle :deep(.iconButton) {
+    block-size: 44px;
+    inline-size: 44px;
+  }
+
+  .headerRow[data-mark-all-seen-label='hidden'] .markAllSeenButton.markAllSeenButton {
+    inline-size: 44px;
+  }
+
+  /* The sort and filter selects are 36px tall for a mouse */
+  .headerControls .headerSortSelect :deep(.select-text) {
+    block-size: 44px;
+  }
+
+  /* The icon-only filter select, whose 36px box the container rules above cap */
+  .headerControls .headerFilterSelect {
+    min-inline-size: 44px;
+  }
+
+  .headerControls .headerFilterSelect :deep(.select-text) {
+    min-inline-size: 44px;
+  }
+}
+
+@media only screen and (width <= 680px) {
+  /* Leaves room for two 44px buttons and their gap beside it */
+  .subscriptionsHeader.viewControlsBesideTitle .pageTitle {
+    max-inline-size: calc(100% - 102px);
   }
 }

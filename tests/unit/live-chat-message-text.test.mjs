@@ -155,3 +155,20 @@ test('marks live-chat authors with a VERIFIED badge as verified', () => {
 
   assert.equal(parseLiveChatComment(message).author.isVerified, true)
 })
+
+test('a live-chat author without a thumbnail or badges does not break the chat', () => {
+  const parsed = parseLiveChatComment({
+    id: 'message-id',
+    message: simpleText('Hello'),
+    author: { id: 'author-id', name: 'Author', thumbnails: [], is_moderator: false }
+  })
+  assert.equal(parsed.author.thumbnailUrl, '')
+
+  const paid = parseLiveChatSuperChat({
+    id: 'paid-id',
+    message: simpleText('Thanks'),
+    purchase_amount: '$5.00',
+    author: { id: 'author-id', name: 'Author', thumbnails: [] }
+  })
+  assert.equal(paid.author.thumbnailUrl, '')
+})

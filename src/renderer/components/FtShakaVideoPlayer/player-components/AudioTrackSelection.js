@@ -1,7 +1,7 @@
 import shaka from 'shaka-player'
 
 import i18n from '../../../i18n/index'
-import { deduplicateAudioTracks } from '../../../helpers/player/utils'
+import { deduplicateAudioTracks, getLanguageDisplayName } from '../../../helpers/player/utils'
 import { PlayerIcons } from '../../../../constants'
 
 export class AudioTrackSelection extends shaka.ui.SettingsMenu {
@@ -86,7 +86,6 @@ export class AudioTrackSelection extends shaka.ui.SettingsMenu {
     menu.appendChild(backButton)
 
     let count = 0
-    let languageDisplayNames
 
     for (const track of tracks) {
       const button = document.createElement('button')
@@ -98,12 +97,7 @@ export class AudioTrackSelection extends shaka.ui.SettingsMenu {
       const span = document.createElement('span')
       button.appendChild(span)
 
-      if (track.label) {
-        span.textContent = track.label
-      } else {
-        languageDisplayNames ??= new Intl.DisplayNames('en', { type: 'language', languageDisplay: 'standard' })
-        span.textContent = languageDisplayNames.of(track.language)
-      }
+      span.textContent = track.label || getLanguageDisplayName(track.language)
 
       if (track.active) {
         button.appendChild(this._checkmarkIcon)

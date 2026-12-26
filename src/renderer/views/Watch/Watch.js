@@ -2692,7 +2692,9 @@ export default defineComponent({
                 itag: format.itag,
                 type: format.mime_type,
                 qualityLabel: format.quality_label,
-                bitrate: format.bitrate
+                bitrate: format.bitrate,
+                isOriginal: format.is_original,
+                isDrc: format.is_drc
               })
               this.webDownloadOptions = webDownloadOptions({
                 instance: this.currentInvidiousInstanceUrl,

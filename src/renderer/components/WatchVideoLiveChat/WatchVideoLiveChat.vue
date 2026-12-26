@@ -1278,7 +1278,7 @@ function isLiveChatAuthorVerified(author) {
  */
 function parseLiveChatComment(comment) {
   /** @type {import('youtubei.js').YTNodes.LiveChatAuthorBadge | undefined} */
-  const badge = comment.author.badges.find(badge => badge.is(YTNodes.LiveChatAuthorBadge) && badge.custom_thumbnail)
+  const badge = comment.author.badges?.find(badge => badge.is(YTNodes.LiveChatAuthorBadge) && badge.custom_thumbnail)
 
   const translationText = getLiveChatTranslationText(comment.message)
   const parsedComment = {
@@ -1290,7 +1290,7 @@ function parseLiveChatComment(comment) {
     author: {
       id: comment.author.id,
       name: comment.author.name,
-      thumbnailUrl: comment.author.thumbnails.at(-1).url,
+      thumbnailUrl: comment.author.thumbnails.at(-1)?.url ?? '',
       isOwner: comment.author.id === props.channelId,
       isModerator: comment.author.is_moderator,
       isVerified: isLiveChatAuthorVerified(comment.author),
@@ -1322,7 +1322,7 @@ function parseLiveChatSuperChat(superChat) {
     author: {
       id: superChat.author.id,
       name: superChat.author.name,
-      thumbnailUrl: superChat.author.thumbnails[0].url,
+      thumbnailUrl: superChat.author.thumbnails[0]?.url ?? '',
       isVerified: isLiveChatAuthorVerified(superChat.author)
     },
     superChat: {
