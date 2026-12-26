@@ -13,6 +13,11 @@ import { createRequestCache } from '../../helpers/requestCache.js'
  */
 
 const TWITCH_EMOTE_ID = /^[\w-]{1,64}$/
+// A message holds at most 500 characters and each emote at least one of
+// them, so more ranges than that in a message's tags or fragments are not
+// its emotes; retained whole, they would be walked again on every render
+// of the message for as long as it stays in the chat list.
+const MAX_MESSAGE_EMOTES = 500
 // A provider's list renders in the picker and is matched against every word
 // of every message, so it stays bounded however large the answer claims to
 // be. Real sets hold at most about a thousand emotes. Names are single
@@ -31,12 +36,23 @@ export function parseTwitchEmotesTag(tag) {
   if (!tag) return []
   /** @type {TwitchEmoteRange[]} */
   const ranges = []
-  for (const entry of tag.split('/')) {
+  // Positions that name no emote are examined only up to the same bound,
+  // and the splits stop there too: a tag of nothing but invalid positions
+  // is not walked or allocated whole to find that it holds no emote.
+  let examined = 0
+  for (const entry of tag.split('/', MAX_MESSAGE_EMOTES + 1)) {
+    if (ranges.length >= MAX_MESSAGE_EMOTES || examined >= MAX_MESSAGE_EMOTES) break
     const [id, positions] = entry.split(':', 2)
     if (!TWITCH_EMOTE_ID.test(id) || !positions) continue
-    for (const position of positions.split(',')) {
+    for (const position of positions.split(',', MAX_MESSAGE_EMOTES - examined + 1)) {
+      if (ranges.length >= MAX_MESSAGE_EMOTES || examined >= MAX_MESSAGE_EMOTES) break
+      examined++
       const match = /^(\d+)-(\d+)$/.exec(position)
-      if (match && Number(match[1]) <= Number(match[2])) ranges.push({ id, start: Number(match[1]), end: Number(match[2]) })
+      const start = Number(match?.[1])
+      const end = Number(match?.[2])
+      // Positions of hundreds of digits read as Infinity, which no message
+      // is long enough to hold and which sorting cannot order.
+      if (match && Number.isSafeInteger(start) && Number.isSafeInteger(end) && start <= end) ranges.push({ id, start, end })
     }
   }
   return ranges.sort((a, b) => a.start - b.start)
@@ -51,7 +67,13 @@ export function getTwitchReplayEmotes(fragments) {
   /** @type {TwitchEmoteRange[]} */
   const ranges = []
   let position = 0
+  // Text and emote fragments alternate in a message of at most 500
+  // characters, so fragments past twice the emote bound are not its
+  // fragments; a list of nothing but text is not walked whole either.
+  let examined = 0
   for (const fragment of fragments) {
+    if (ranges.length >= MAX_MESSAGE_EMOTES || examined >= MAX_MESSAGE_EMOTES * 2) break
+    examined++
     const length = Array.from(typeof fragment?.text === 'string' ? fragment.text : '').length
     const id = fragment?.emote?.emoteID
     if (length > 0 && typeof id === 'string' && TWITCH_EMOTE_ID.test(id)) {

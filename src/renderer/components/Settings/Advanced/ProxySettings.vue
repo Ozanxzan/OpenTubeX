@@ -189,6 +189,11 @@ const dataAvailable = ref(false)
 // A test that finishes after a newer one started, or after the proxy was
 // switched off and on, must not publish its result over the current state.
 let proxyTestGeneration = 0
+// The saves of the proxy fields in flight. A field shows its typed value
+// before the save commits it, so applying or testing the proxy from the
+// saved values can still name the previous proxy until these settle.
+let pendingProxySave = Promise.resolve()
+let proxySaveGeneration = 0
 
 // A result measured through settings that have since changed, including
 // changed back, or with the proxy switched off and on meanwhile, describes
@@ -263,7 +268,7 @@ function handleUpdateProxy(enabled) {
     disableProxy()
   }
 
-  store.dispatch('updateUseProxy', enabled)
+  saveProxySetting('updateUseProxy', enabled)
 }
 
 /**
@@ -276,7 +281,7 @@ function handleUpdateProxyProtocol(value) {
     enableProxy(value)
   }
 
-  store.dispatch('updateProxyProtocol', value)
+  saveProxySetting('updateProxyProtocol', value)
 }
 
 /**
@@ -288,16 +293,16 @@ function handleUpdateProxyHostname(value) {
     debouncedEnableProxy()
   }
 
-  store.dispatch('updateProxyHostname', value)
+  saveProxySetting('updateProxyHostname', value)
 }
 
 onBeforeUnmount(() => {
   if (proxyHostname.value === '') {
-    store.dispatch('updateProxyHostname', '127.0.0.1')
+    saveProxySetting('updateProxyHostname', '127.0.0.1')
   }
 
   if (proxyPort.value === '') {
-    store.dispatch('updateProxyPort', '9050')
+    saveProxySetting('updateProxyPort', '9050')
   }
 })
 
@@ -310,7 +315,7 @@ function handleUpdateProxyPort(value) {
     debouncedEnableProxy()
   }
 
-  store.dispatch('updateProxyPort', value)
+  saveProxySetting('updateProxyPort', value)
 }
 
 /**
@@ -322,7 +327,7 @@ function handleUpdateProxyUsername(value) {
     debouncedEnableProxy()
   }
 
-  store.dispatch('updateProxyUsername', value)
+  saveProxySetting('updateProxyUsername', value)
 }
 
 /**
@@ -334,7 +339,7 @@ function handleUpdateProxyPassword(value) {
     debouncedEnableProxy()
   }
 
-  store.dispatch('updateProxyPassword', value)
+  saveProxySetting('updateProxyPassword', value)
 }
 
 async function handlePickVideoIpBlockRecoveryScriptPath() {
@@ -366,6 +371,36 @@ const debouncedEnableProxy = debounce(() => {
   }
 }, 200)
 
+/**
+ * Saves a proxy field and, once the saved value is the one shown, applies
+ * it: an edit applied from the fields before its save landed, or one whose
+ * save failed, would otherwise leave the previous proxy in use.
+ * @param {string} action
+ * @param {string | boolean} value
+ */
+function saveProxySetting(action, value) {
+  const generation = ++proxySaveGeneration
+  const save = store.dispatch(action, value)
+  const pending = Promise.allSettled([pendingProxySave, save])
+  pendingProxySave = pending
+  // Settled saves are not waited on again, and keeping the chain would
+  // retain one link per keystroke for as long as the section stays open.
+  pending.then(() => {
+    if (pendingProxySave === pending) pendingProxySave = Promise.resolve()
+  })
+  Promise.allSettled([save]).then(() => {
+    // A newer edit is still saving; applying now would put the proxy it
+    // replaces back in use until its own save settles and applies it.
+    if (generation !== proxySaveGeneration) return
+    if (useProxy.value) {
+      debouncedEnableProxy()
+    } else {
+      disableProxy()
+    }
+  })
+  return save
+}
+
 function disableProxy() {
   if (process.env.IS_ELECTRON) {
     window.ftElectron.disableProxy()
@@ -380,6 +415,18 @@ function disableProxy() {
 
 async function testProxy() {
   const generation = ++proxyTestGeneration
+  isLoading.value = true
+  // A field edited just before the test is not the saved proxy yet, and
+  // the main process answers its authentication challenge from the saved
+  // host, port and credentials, so measure only once the edits are saved.
+  // Editing during the wait invalidates the test through the generation.
+  await pendingProxySave
+  // An edit or a switch-off during the wait already dropped this test;
+  // it must not apply the proxy it was about to measure over that state.
+  if (generation !== proxyTestGeneration || !useProxy.value) {
+    if (generation === proxyTestGeneration) isLoading.value = false
+    return
+  }
   // The proxy this test measures; editing a field during it makes the
   // result describe a proxy that is no longer the one shown.
   const testedProxy = () => JSON.stringify([
@@ -388,9 +435,9 @@ async function testProxy() {
   ])
   const snapshot = testedProxy()
   const isCurrent = () => generation === proxyTestGeneration && useProxy.value && testedProxy() === snapshot
-  isLoading.value = true
 
   try {
+    if (!isCurrent()) return
     // Apply the proxy as edited now, so the test cannot run through the previous one
     debouncedEnableProxy.cancel()
     await enableProxy()

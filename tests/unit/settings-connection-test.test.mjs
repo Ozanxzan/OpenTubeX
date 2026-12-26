@@ -90,8 +90,9 @@ function loadProxyTest(fetchFunction, overrides = {}) {
   const api = vm.runInNewContext(`${code}\n;({ testProxy })`, {
     ...refs,
     proxyTestGeneration: 0,
+    pendingProxySave: overrides.pendingProxySave ?? Promise.resolve(),
     debouncedEnableProxy: { cancel() {} },
-    enableProxy: async () => {},
+    enableProxy: overrides.enableProxy ?? (async () => {}),
     IS_CAPACITOR: false,
     fetch: fetchFunction,
     capacitorHttpFetch: fetchFunction,
@@ -113,6 +114,8 @@ test('a proxy test result is dropped when the proxy changes during the test', as
   const { testProxy, refs } = loadProxyTest(() => pending.promise)
 
   const testing = testProxy()
+  // Let the test send its request before the proxy changes under it.
+  await new Promise(resolve => setImmediate(resolve))
   refs.proxyHostname.value = '192.0.2.1'
   pending.resolve(proxyResponse({ ip: '203.0.113.1', country: 'A', region: 'B', city: 'C' }))
   await testing
@@ -173,4 +176,90 @@ test('a proxy test sends no request when the proxy is off', async () => {
   assert.equal(requests, 0)
   assert.equal(refs.dataAvailable.value, false)
   assert.equal(refs.isLoading.value, false)
+})
+
+test('a proxy test waits for a field edit to be saved and measures the new proxy', async () => {
+  const save = deferred()
+  const enabledHosts = []
+  let requests = 0
+  const { testProxy, refs } = loadProxyTest(async () => {
+    requests++
+    return proxyResponse({ ip: '203.0.113.1', country: 'A', region: '', city: '' })
+  }, {
+    pendingProxySave: save.promise,
+    enableProxy: async () => { enabledHosts.push(refs.proxyHostname.value) },
+  })
+
+  const testing = testProxy()
+  await new Promise(resolve => setImmediate(resolve))
+  // The typed host is not saved yet, so nothing may measure the old one.
+  assert.equal(requests, 0)
+  assert.deepEqual(enabledHosts, [])
+
+  refs.proxyHostname.value = '192.0.2.1'
+  save.resolve()
+  await testing
+
+  assert.deepEqual(enabledHosts, ['192.0.2.1'])
+  assert.equal(requests, 1)
+  assert.equal(refs.dataAvailable.value, true)
+})
+
+test('a proxy test switched off while waiting for a save applies nothing', async () => {
+  const save = deferred()
+  let enabled = 0
+  let requests = 0
+  const { testProxy, refs } = loadProxyTest(async () => {
+    requests++
+    return proxyResponse({ ip: '203.0.113.1', country: 'A', region: '', city: '' })
+  }, {
+    pendingProxySave: save.promise,
+    enableProxy: async () => { enabled++ },
+  })
+
+  const testing = testProxy()
+  await new Promise(resolve => setImmediate(resolve))
+  refs.useProxy.value = false
+  save.resolve()
+  await testing
+
+  assert.equal(enabled, 0)
+  assert.equal(requests, 0)
+  assert.equal(refs.isLoading.value, false)
+})
+
+test('a proxy field is applied only once its save settles', async () => {
+  const source = read('src/renderer/components/Settings/Advanced/ProxySettings.vue')
+  const start = source.indexOf('function saveProxySetting')
+  const code = source.slice(start, source.indexOf('\n}\n', start) + 2)
+  const saves = [deferred(), deferred()]
+  const [firstSave, secondSave] = saves
+  let applied = 0
+  let disabled = 0
+  const useProxy = { value: true }
+  const { saveProxySetting } = vm.runInNewContext(`${code}\n;({ saveProxySetting })`, {
+    store: { dispatch: () => saves.shift().promise },
+    pendingProxySave: Promise.resolve(),
+    proxySaveGeneration: 0,
+    useProxy,
+    debouncedEnableProxy: () => { applied++ },
+    disableProxy: () => { disabled++ },
+  })
+
+  const first = saveProxySetting('updateProxyHostname', '192.0.2.1')
+  const second = saveProxySetting('updateProxyHostname', '192.0.2.2')
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(applied, 0)
+
+  // The first save settling must not apply its host while the newer
+  // edit is still saving.
+  firstSave.resolve(true)
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(applied, 0)
+
+  secondSave.resolve(true)
+  await Promise.allSettled([first, second])
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(applied, 1)
+  assert.equal(disabled, 0)
 })

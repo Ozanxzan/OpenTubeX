@@ -3,10 +3,12 @@ import test from 'node:test'
 import { parseTwitchIrcMessage, parseTwitchReplayPage, parseTwitchRoomId } from '../../src/renderer/views/ExternalMedia/twitchChat.js'
 import {
   findTwitchEmotesByName,
+  getTwitchReplayEmotes,
   loadEmoteMap,
   parseBttvChannelEmotes,
   parseFfzEmotes,
   parseSevenTvEmotes,
+  parseTwitchEmotesTag,
   splitTwitchMessage
 } from '../../src/renderer/views/ExternalMedia/twitchEmotes.js'
 import { fetchTwitchChannelEmotes, parseTwitchChannelEmotes } from '../../src/twitchChannelEmotes.js'
@@ -241,4 +243,23 @@ test('names an emote group by a display-length owner name, or its login', () => 
   assert.equal(group({ id: '42', login: 'example', displayName: { name: 'Example' } }).ownerName, 'example')
   assert.equal(group({ id: '42', login: 'example', displayName: '  ' }).ownerName, 'example')
   assert.equal(group({ id: '42', login: 'example', displayName: 'x'.repeat(100_000) }).ownerName, 'x'.repeat(200))
+})
+
+test('bounds the emote ranges of one message, live and in replays', () => {
+  // A message holds at most 500 characters, so ranges past that are not
+  // its emotes, however many its tags or fragments name.
+  const tag = `25:${Array.from({ length: 5000 }, () => '0-4').join(',')}`
+  assert.equal(parseTwitchEmotesTag(tag).length, 500)
+  const fragments = Array.from({ length: 5000 }, () => ({ text: 'Kappa', emote: { emoteID: '25' } }))
+  assert.equal(getTwitchReplayEmotes(fragments).length, 500)
+  // Positions of hundreds of digits are not positions in a message.
+  assert.deepEqual(parseTwitchEmotesTag(`25:${'9'.repeat(400)}-${'9'.repeat(400)},0-4`), [{ id: '25', start: 0, end: 4 }])
+  // Invalid positions and text fragments are examined only up to the
+  // bound too, so a tag or fragment list of nothing else is not walked
+  // whole to find that it holds no emote.
+  assert.deepEqual(parseTwitchEmotesTag(`25:${'x,'.repeat(500)}0-4`), [])
+  assert.deepEqual(parseTwitchEmotesTag(`25:${'x,'.repeat(499)}0-4`), [{ id: '25', start: 0, end: 4 }])
+  const textFragments = Array.from({ length: 1000 }, () => ({ text: 'x' }))
+  assert.deepEqual(getTwitchReplayEmotes([...textFragments, { text: 'Kappa', emote: { emoteID: '25' } }]), [])
+  assert.equal(getTwitchReplayEmotes([...textFragments.slice(1), { text: 'Kappa', emote: { emoteID: '25' } }]).length, 1)
 })
