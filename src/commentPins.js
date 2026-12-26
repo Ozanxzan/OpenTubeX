@@ -94,12 +94,19 @@ function sanitizeImageAttachment(attachment) {
   return snapshot
 }
 
+// A root comment and its replies nest a level or two. Deeper nesting only
+// comes from a crafted backup or sync copy, whose recursion would overflow
+// the stack while it is read, merged, or saved again.
+const MAX_SNAPSHOT_DEPTH = 10
+
 /**
  * @param {any} comment
+ * @param {number} [depth]
  * @returns {Record<string, any> | null}
  */
-export function sanitizeCommentSnapshot(comment) {
-  if (comment === null || typeof comment !== 'object' || Array.isArray(comment) ||
+export function sanitizeCommentSnapshot(comment, depth = 0) {
+  if (depth > MAX_SNAPSHOT_DEPTH ||
+    comment === null || typeof comment !== 'object' || Array.isArray(comment) ||
     typeof comment.id !== 'string' || comment.id === '' ||
     typeof comment.author !== 'string' || typeof comment.text !== 'string' ||
     !Array.isArray(comment.replies)) {
@@ -134,7 +141,7 @@ export function sanitizeCommentSnapshot(comment) {
   if (imageAttachment) snapshot.imageAttachment = imageAttachment
 
   snapshot.replies = comment.replies
-    .map(sanitizeCommentSnapshot)
+    .map(reply => sanitizeCommentSnapshot(reply, depth + 1))
     .filter(Boolean)
 
   return snapshot
@@ -153,11 +160,33 @@ export function normalizePinState(pinState) {
     ? pinState.commentIds.filter(commentId => typeof commentId === 'string')
     : []
   const commentIdSet = new Set(commentIds)
+  // The roots with a pinned reply, read from the markers once. Asking
+  // `hasPinnedCommentReply` for every snapshot rescans every ID each time,
+  // which a backup or sync copy with many pins makes quadratic. The encoded
+  // root in a marker holds no plain colon, so the next colon ends it.
+  const rootsWithPinnedReplies = new Set()
+  for (const commentId of commentIdSet) {
+    if (!commentId.startsWith(REPLY_PIN_MARKER_PREFIX)) continue
+    const marker = commentId.slice(REPLY_PIN_MARKER_PREFIX.length)
+    const separator = marker.indexOf(':')
+    if (separator === -1) continue
+    try {
+      const root = decodeURIComponent(marker.slice(0, separator))
+      // Only the encoding `getReplyPinMarkerPrefix` writes counts, as
+      // `hasPinnedCommentReply` matching that prefix did: a marker spelling
+      // the root another way pins no reply, so its snapshot goes too.
+      if (encodeURIComponent(root) === marker.slice(0, separator)) {
+        rootsWithPinnedReplies.add(root)
+      }
+    } catch {
+      // A marker no root encodes to pins no reply of any snapshot.
+    }
+  }
   const commentSnapshots = Array.isArray(pinState.commentSnapshots)
     ? pinState.commentSnapshots
-        .map(sanitizeCommentSnapshot)
+        .map(snapshot => sanitizeCommentSnapshot(snapshot))
         .filter(snapshot => snapshot !== null && (
-          commentIdSet.has(snapshot.id) || hasPinnedCommentReply(commentIdSet, snapshot.id)
+          commentIdSet.has(snapshot.id) || rootsWithPinnedReplies.has(snapshot.id)
         ))
     : []
   // Pins saved before they synced have no time, which every change is newer than.

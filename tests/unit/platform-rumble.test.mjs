@@ -478,9 +478,11 @@ test('reads fragment text without svg, script or style blocks', () => {
   // A block inside an outer block stays claimed by the outer one even when
   // joining takes several rounds to form both: removing the inner style
   // first would join `x` onto `<script` and lose the outer block
-  let delayed = '<style>hidden</style>'
-  for (let level = 0; level < 3; level++) delayed = `<sty${delayed}le>hidden</style>`
-  assert.equal(rumbleText(`<script<sty${delayed}le></style>x>shown</scr${delayed}ipt>keep`), 'keep')
+  for (const levels of [3, 4, 10]) {
+    let delayed = '<style>hidden</style>'
+    for (let level = 0; level < levels; level++) delayed = `<sty${delayed}le>hidden</style>`
+    assert.equal(rumbleText(`<script<sty${delayed}le></style>x>shown</scr${delayed}ipt>keep`), 'keep')
+  }
 })
 
 test('reads large fragments of unclosed blocks without rescanning', () => {
@@ -494,10 +496,16 @@ test('reads large fragments of unclosed blocks without rescanning', () => {
   let deep = '<script>hidden</script>'
   for (let level = 0; level < 10_000; level++) deep = `<scr${deep}ipt>alert</script>`
   fragments.push(`${deep}keep`)
+  // The same joining delayed by another block's name, whose closing tag
+  // only forms once the inner blocks are gone
+  let delayed = '<style>hidden</style>'
+  for (let level = 0; level < 10_000; level++) delayed = `<sty${delayed}le>hidden</style>`
+  fragments.push(`<script<sty${delayed}le></style>x>shown</scr${delayed}ipt>keep`)
 
   const results = fragments.map(fragment => rumbleText(fragment))
   assert.ok(results[0].endsWith('keep'))
   assert.ok(results[1].endsWith('keep'))
   assert.ok(results[2].startsWith('<script abcdefghij'))
   assert.equal(results[3], 'keep')
+  assert.equal(results[4], 'keep')
 })

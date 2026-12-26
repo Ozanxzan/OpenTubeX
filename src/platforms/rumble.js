@@ -103,17 +103,22 @@ function removeBlocksOnce(html) {
  * Removes svg, script and style blocks in one scan, for fragments where
  * removing a block joins the parts of another one many times over, as with
  * `<scr<script>ipt>`, so repeating passes would rescan the fragment for
- * every level. Kept text builds up in `out` and the earliest kept opening
- * tag of each name is remembered; a closing tag then removes everything
- * from that opening tag on, which is the match the repeated passes make.
- * A block inside an earlier block whose closing tag is still ahead stays
- * until that outer block closes, since the outer match claims it whole:
- * removing the inner one first could join a word character onto the outer
- * opening tag, as in `<script<style></style>x>`, and lose it. An opening
- * tag only counts once the character after its name is known
- * not to be a word character, and a removal that joins text right after a
- * kept `<name` drops its registration until the next character decides
- * again, since the joined character can turn it into a longer name.
+ * every level. Kept text builds up in `out` and the kept opening tags of
+ * each name are remembered in order; a closing tag claims the earliest
+ * unclaimed opening of its name and removes everything from there on,
+ * which is the match the repeated passes make. A block inside an earlier
+ * block whose closing tag is still ahead stays until that outer block
+ * closes, since the outer match claims it whole. Removing a block right
+ * after a kept `<name` also stays when the joined character is a word
+ * character and that outer block can still close, even by joining, as in
+ * `<script<style></style>x>` followed by a joined `</script>`: removing
+ * the inner block first would join the word character onto the outer
+ * opening tag and lose it. Blocks left standing either way are removed by
+ * the passes that follow the scan. An opening tag only counts once the
+ * character after its name is known not to be a word character, and a
+ * removal that joins text right after a kept `<name` drops its
+ * registration until the next character decides again, since the joined
+ * character can turn it into a longer name.
  * @param {string} html
  */
 function removeBlocksScan(html) {
@@ -123,7 +128,90 @@ function removeBlocksScan(html) {
     lastClose[match[1].toLowerCase()] = match.index
   }
   const out = []
-  const earliest = /** @type {Record<string, number>} */ ({ svg: -1, script: -1, style: -1 })
+  // Unclaimed opening tags per name, as positions in `out` in order, with
+  // the index of the earliest one still unclaimed, and the openings whose
+  // removal a closing tag claimed but left standing for now
+  const queues = /** @type {Record<string, number[]>} */ ({ svg: [], script: [], style: [] })
+  const heads = /** @type {Record<string, number>} */ ({ svg: 0, script: 0, style: 0 })
+  const pending = /** @type {Record<string, number[]>} */ ({ svg: [], script: [], style: [] })
+  const pendingHeads = /** @type {Record<string, number>} */ ({ svg: 0, script: 0, style: 0 })
+  const registered = /** @type {Record<string, Set<number>>} */ ({ svg: new Set(), script: new Set(), style: new Set() })
+  // Built on demand per name: whether `</name>` is still a subsequence of
+  // the rest of the fragment from each position, so a closing tag joined
+  // together by later removals still counts as ahead
+  const suffixSubseq = /** @type {Record<string, Uint8Array | undefined>} */ ({})
+
+  /**
+   * @param {string} name
+   * @param {number} from
+   */
+  function canStillClose(name, from) {
+    if (!suffixSubseq[name]) {
+      const pattern = `</${name}>`
+      const table = new Uint8Array(html.length + 1)
+      let mask = 1 << pattern.length
+      for (let i = html.length - 1; i >= 0; i--) {
+        const ch = html[i].toLowerCase()
+        for (let k = pattern.length - 1; k >= 0; k--) {
+          if (ch === pattern[k] && (mask & (1 << (k + 1)))) mask |= 1 << k
+        }
+        table[i] = mask & 1
+      }
+      suffixSubseq[name] = table
+    }
+    return suffixSubseq[name][from] === 1
+  }
+
+  /**
+   * @param {string} name
+   */
+  function earliestOpening(name) {
+    const queue = queues[name]
+    const waiting = pending[name]
+    const unclaimed = heads[name] < queue.length ? queue[heads[name]] : Infinity
+    const deferred = pendingHeads[name] < waiting.length ? waiting[pendingHeads[name]] : Infinity
+    return Math.min(unclaimed, deferred)
+  }
+
+  /**
+   * @param {number} pos
+   */
+  function truncate(pos) {
+    out.length = pos
+    for (const candidate of BLOCK_NAMES) {
+      const queue = queues[candidate]
+      while (queue.length > heads[candidate] && queue[queue.length - 1] >= pos) {
+        registered[candidate].delete(/** @type {number} */ (queue.pop()))
+      }
+      if (queue.length === heads[candidate]) {
+        queue.length = 0
+        heads[candidate] = 0
+      }
+      const waiting = pending[candidate]
+      while (waiting.length > pendingHeads[candidate] && waiting[waiting.length - 1] >= pos) {
+        registered[candidate].delete(/** @type {number} */ (waiting.pop()))
+      }
+      if (waiting.length === pendingHeads[candidate]) {
+        waiting.length = 0
+        pendingHeads[candidate] = 0
+      }
+      const boundary = pos - 1 - candidate.length
+      if (boundary >= 0 && registered[candidate].has(boundary)) {
+        registered[candidate].delete(boundary)
+        if (queue.length > heads[candidate] && queue[queue.length - 1] === boundary) queue.pop()
+        if (waiting.length > pendingHeads[candidate] && waiting[waiting.length - 1] === boundary) waiting.pop()
+        if (queue.length === heads[candidate]) {
+          queue.length = 0
+          heads[candidate] = 0
+        }
+        if (waiting.length === pendingHeads[candidate]) {
+          waiting.length = 0
+          pendingHeads[candidate] = 0
+        }
+      }
+    }
+  }
+
   for (let i = 0; i < html.length; i++) {
     const ch = html[i]
     out.push(ch)
@@ -139,16 +227,37 @@ function removeBlocksScan(html) {
           break
         }
       }
-      if (name && earliest[name] !== -1 &&
-        !BLOCK_NAMES.some(other => other !== name && earliest[other] !== -1 &&
-          earliest[other] < earliest[name] && lastClose[other] > i)) {
-        out.length = earliest[name]
-        for (const candidate of BLOCK_NAMES) {
-          if (earliest[candidate] >= out.length ||
-            (earliest[candidate] !== -1 && earliest[candidate] + 1 + candidate.length === out.length)) {
-            earliest[candidate] = -1
+      if (name && heads[name] < queues[name].length) {
+        const opening = queues[name][heads[name]]
+        let defer = false
+        for (const other of BLOCK_NAMES) {
+          if (other === name) continue
+          if (earliestOpening(other) < opening && lastClose[other] > i) {
+            defer = true
+            break
+          }
+          const boundary = opening - 1 - other.length
+          if (boundary >= 0 && registered[other].has(boundary) && i + 1 < html.length) {
+            const code = html.charCodeAt(i + 1)
+            const word = (code >= 48 && code <= 57) || (code >= 65 && code <= 90) ||
+              (code >= 97 && code <= 122) || code === 95
+            if (word && canStillClose(other, i + 1)) {
+              defer = true
+              break
+            }
           }
         }
+        heads[name]++
+        if (heads[name] === queues[name].length) {
+          queues[name].length = 0
+          heads[name] = 0
+        }
+        if (defer) {
+          pending[name].push(opening)
+          continue
+        }
+        registered[name].delete(opening)
+        truncate(opening)
         continue
       }
     }
@@ -162,7 +271,10 @@ function removeBlocksScan(html) {
           const start = out.length - candidate.length - 2
           if (start >= 0 && out[start] === '<' &&
             out.slice(start + 1, start + 1 + candidate.length).join('').toLowerCase() === candidate) {
-            if (earliest[candidate] === -1) earliest[candidate] = start
+            if (!registered[candidate].has(start)) {
+              registered[candidate].add(start)
+              queues[candidate].push(start)
+            }
             break
           }
         }
@@ -176,17 +288,21 @@ function removeBlocksScan(html) {
  * Removes svg, script and style blocks until none is left, since removing
  * one can join the parts of another. A few passes cover ordinary
  * fragments; deeper joining finishes in one scan instead of a pass per
- * level.
+ * level, and passes run again after a scan that left blocks standing.
+ * Every pass and every scan that changes the fragment makes it shorter,
+ * so this ends.
  * @param {string} html
  */
 function removeBlocks(html) {
   let content = html
-  for (let pass = 0; pass < 4; pass++) {
-    const next = removeBlocksOnce(content)
-    if (next === null) return content
-    content = next
+  for (;;) {
+    for (let pass = 0; pass < 4; pass++) {
+      const next = removeBlocksOnce(content)
+      if (next === null) return content
+      content = next
+    }
+    content = removeBlocksScan(content)
   }
-  return removeBlocksScan(content)
 }
 
 /**

@@ -413,3 +413,45 @@ test('synced pins are sanitized like saved ones', () => {
   assert.equal(merged[contentKey].commentSnapshots[0].authorThumb, undefined)
   assert.equal(merged[contentKey].commentSnapshots[0].imageAttachment, undefined)
 })
+
+test('a crafted pin copy cannot nest replies without end or hide a pinned reply among many pins', () => {
+  // Replies nested far past any real comment thread, as a crafted backup or
+  // sync copy could hold, are cut instead of overflowing the stack.
+  let nested = { id: 'deepest', author: 'Author', text: 'Text', replies: [] }
+  for (let depth = 0; depth < 20000; depth++) {
+    nested = { id: `root-${depth}`, author: 'Author', text: 'Text', replies: [nested] }
+  }
+  const cut = sharedPins.normalizePinState({
+    commentIds: [nested.id],
+    commentSnapshots: [nested],
+    updatedAt: 1
+  })
+  let keptDepth = 0
+  let snapshot = cut.commentSnapshots[0]
+  while (snapshot.replies.length > 0) {
+    keptDepth++
+    snapshot = snapshot.replies[0]
+  }
+  assert.equal(keptDepth, 10)
+
+  // The root of a pinned reply keeps its snapshot however many other pins
+  // the copy holds, and malformed markers pin nothing.
+  const commentIds = Array.from({ length: 5000 }, (_, index) => `comment-${index}`)
+  commentIds.push(
+    'opentubex-reply-pin:root%2Fcomment:reply%3Aone',
+    'opentubex-reply-pin:%E0%A4%A:reply',
+    'opentubex-reply-pin:without-separator',
+    // Markers spelling a root in another encoding than pins are written in
+    'opentubex-reply-pin:other%2froot:reply',
+    'opentubex-reply-pin:plain/root:reply'
+  )
+  const snapshots = commentIds.slice(0, 5000).map(id => ({ id: `root-${id}`, author: 'Author', text: 'Text', replies: [] }))
+  snapshots.push(
+    { id: 'root/comment', author: 'Author', text: 'Text', replies: [] },
+    { id: 'without-separator', author: 'Author', text: 'Text', replies: [] },
+    { id: 'other/root', author: 'Author', text: 'Text', replies: [] },
+    { id: 'plain/root', author: 'Author', text: 'Text', replies: [] }
+  )
+  const normalized = sharedPins.normalizePinState({ commentIds, commentSnapshots: snapshots, updatedAt: 1 })
+  assert.deepEqual(normalized.commentSnapshots.map(({ id }) => id), ['root/comment'])
+})

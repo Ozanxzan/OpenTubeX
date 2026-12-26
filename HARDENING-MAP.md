@@ -1445,3 +1445,17 @@ Peninjau: bersih tanpa perbaikan, campuran per baris dan
 roundtrip RTL diperiksa.
 Lint, typecheck, test 141 lulus. Sisa splice rumble 4 level,
 verifikasi perangkat fisik/TV/HP, plural i18n.
+
+### 2026-12-26 ronde 95, commit ronde ini
+
+Pekerja 1: splice tertunda rumble level 4 ke atas tidak lagi
+membocorkan teks blok script, scan antrean opening dan
+penundaan penutup sambungan, tetap linear.
+Pekerja 2: normalize comment pins linear lookup Set dan
+kedalaman snapshot maks 10, salinan pins besar tidak lagi
+kuadratik atau crash stack nesting dalam.
+Peninjau: marker pin non-kanonis tidak lagi mempertahankan
+snapshot basi, kesetaraan hasPinnedCommentReply pulih.
+Lint, typecheck, test 52 lulus. Sisa hasPinnedCommentReply
+menyapu ID di CommentSection, verifikasi perangkat fisik,
+plural i18n menunggu penerjemah.
