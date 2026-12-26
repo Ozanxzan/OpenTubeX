@@ -750,3 +750,13 @@ Pekerja 2: joined Invidious rusak jadi 0, kartu hashtag title/count rusak aman.
 Peninjau: tanpa regresi terbukti.
 Lint, typecheck, test wilayah 27 lulus. Sisa muted segments,
 judul chapter/reward panjang.
+
+### 2026-12-26 ronde 41, commit ronde ini
+
+Pekerja 1: muted segments Twitch cap 5000 satu lintasan.
+Pekerja 2: daftar pin/metadata/ID rusak dinormalisasi,
+ytDlpCookieUses dan searchExcludedSources aman.
+Peninjau: tanpa regresi terbukti.
+Lint, typecheck, test wilayah lulus; setting-update-queue 2 gagal
+pre-existing di HEAD bersih. Sisa judul chapter/reward panjang,
+followedChannels/followedRssFeeds mentah.

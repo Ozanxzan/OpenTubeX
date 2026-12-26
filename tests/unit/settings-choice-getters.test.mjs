@@ -566,3 +566,58 @@ test('saved sync strings that are not strings show as empty', () => {
   assert.equal(plan(123).values.peerTubeSearchServer, '')
   assert.equal(plan(' own.example ').values.peerTubeSearchServer, ' own.example ')
 })
+
+test('imported pinned lists that are not lists of pins show as the usable pins', () => {
+  // The navigation reads these on every page, and an edit derives the new
+  // list from the saved one, so a value that is not a list broke both.
+  const pin = { id: 'UCaaaaaaaaaaaaaaaaaaaaaa', name: 'Channel', thumbnail: 'https://yt3.googleusercontent.com/ytc/a=s88' }
+  const platformPin = {
+    id: 'twitch:1234', platform: 'twitch', channelId: '1234', name: 'Streamer', thumbnail: null, url: 'https://www.twitch.tv/streamer'
+  }
+  assert.deepEqual(getters.getPinnedChannels({ pinnedChannels: [pin, platformPin] }), [pin, platformPin])
+  for (const value of [null, 'UCaaaaaaaaaaaaaaaaaaaaaa', 123, {}, undefined]) {
+    assert.deepEqual(getters.getPinnedChannels({ pinnedChannels: value }), [])
+  }
+  assert.deepEqual(getters.getPinnedChannels({
+    pinnedChannels: [null, 'x', { id: '' }, { id: 123 }, { platform: 'twitch', id: 'twitch:1' }, pin, pin,
+      { id: 'UCbbbbbbbbbbbbbbbbbbbbbb', name: 42, thumbnail: 42, url: 42 }],
+  }), [pin, { id: 'UCbbbbbbbbbbbbbbbbbbbbbb', name: 'UCbbbbbbbbbbbbbbbbbbbbbb', thumbnail: null }])
+
+  const metadata = { [pin.id]: { name: 'Channel', thumbnail: pin.thumbnail } }
+  assert.deepEqual(getters.getPinnedChannelMetadata({ pinnedChannelMetadata: metadata }), metadata)
+  for (const value of [null, 'x', 123, [], undefined]) {
+    assert.deepEqual(getters.getPinnedChannelMetadata({ pinnedChannelMetadata: value }), {})
+  }
+  assert.deepEqual(getters.getPinnedChannelMetadata({
+    pinnedChannelMetadata: { a: null, b: { name: 42, thumbnail: 42 }, c: { thumbnail: null } },
+  }), { c: { thumbnail: null } })
+
+  for (const [getter, setting] of [
+    ['getPinnedPlaylistIds', 'pinnedPlaylistIds'],
+    ['getPinnedSubscriptionGroupIds', 'pinnedSubscriptionGroupIds'],
+    ['getUserPlaylistsPinnedIds', 'userPlaylistsPinnedIds'],
+    ['getUserPlaylistsCustomOrder', 'userPlaylistsCustomOrder'],
+    ['getTwitchAutoplayLiveChannels', 'twitchAutoplayLiveChannels'],
+    ['getSearchExcludedSources', 'searchExcludedSources'],
+  ]) {
+    assert.deepEqual(getters[getter]({ [setting]: ['a', 'b'] }), ['a', 'b'], getter)
+    for (const value of [null, 'a', 123, {}, undefined]) {
+      assert.deepEqual(getters[getter]({ [setting]: value }), [], getter)
+    }
+    assert.deepEqual(getters[getter]({ [setting]: ['a', null, '', 123, 'a', 'b'] }), ['a', 'b'], getter)
+  }
+  // A source that isn't offered now stays excluded.
+  assert.deepEqual(getters.getSearchExcludedSources({ searchExcludedSources: ['podcasts', 'odysee'] }), ['podcasts', 'odysee'])
+})
+
+test('imported cookie uses that are not a list show as the default', () => {
+  assert.deepEqual(getters.getYtDlpCookieUses({ ytDlpCookieUses: ['playback', 'subtitles'] }), ['playback', 'subtitles'])
+  assert.deepEqual(getters.getYtDlpCookieUses({ ytDlpCookieUses: [] }), [])
+  for (const value of [null, 'downloads', 123, {}, undefined]) {
+    assert.deepEqual(getters.getYtDlpCookieUses({ ytDlpCookieUses: value }), ['downloads'])
+  }
+  assert.deepEqual(
+    getters.getYtDlpCookieUses({ ytDlpCookieUses: ['Downloads', 'bogus', null, 'downloads'] }),
+    ['downloads']
+  )
+})

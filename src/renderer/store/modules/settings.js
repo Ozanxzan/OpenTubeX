@@ -93,6 +93,8 @@ import {
   withReplacedSettings,
 } from '../../../profileSettings.js'
 import { normalizeChannelsHidden, normalizeForbiddenTitles, normalizeVideosHidden } from '../../helpers/blockLists.js'
+import { normalizeIds } from '../../helpers/groups.js'
+import { DEFAULT_YT_DLP_COOKIE_USES, YT_DLP_COOKIE_USES } from '../../../ytDlpCookieUses.js'
 import { isPlainObject } from '../../../sharedUtils.js'
 import { withLock } from '../../helpers/locks.js'
 export { sharedSettingValue } from '../../../profileSettings.js'
@@ -1062,6 +1064,52 @@ function settingChoices(value, choices) {
 }
 
 /**
+ * The pinned channels a saved value names, each once. The navigation reads
+ * every entry's ID and thumbnail on every page, so an imported or synced
+ * value that is not a list of pins shows as the pins that are usable
+ * instead of breaking the navigation where nothing could repair it. A pin
+ * of another platform also names that platform and its channel ID there.
+ * @param {unknown} value
+ * @returns {object[]}
+ */
+function normalizePinnedChannels(value) {
+  if (!Array.isArray(value)) return []
+  const seen = new Set()
+  const channels = []
+  for (const entry of value) {
+    if (!isPlainObject(entry) || typeof entry.id !== 'string' || entry.id === '' || seen.has(entry.id)) continue
+    if ('platform' in entry &&
+      (typeof entry.platform !== 'string' || entry.platform === '' ||
+        typeof entry.channelId !== 'string' || entry.channelId === '')) continue
+    const channel = {
+      ...entry,
+      name: typeof entry.name === 'string' ? entry.name : entry.id,
+      thumbnail: typeof entry.thumbnail === 'string' ? entry.thumbnail : null,
+    }
+    if (typeof channel.url !== 'string') delete channel.url
+    seen.add(entry.id)
+    channels.push(channel)
+  }
+  return channels
+}
+
+/**
+ * The refreshed name and thumbnail of each pinned channel, by channel ID.
+ * @param {unknown} value
+ * @returns {Record<string, { name?: string, thumbnail?: string | null }>}
+ */
+function normalizePinnedChannelMetadata(value) {
+  if (!isPlainObject(value)) return {}
+  return Object.fromEntries(Object.entries(value).flatMap(([id, entry]) => {
+    if (!isPlainObject(entry)) return []
+    const metadata = {}
+    if (typeof entry.name === 'string') metadata.name = entry.name
+    if (typeof entry.thumbnail === 'string' || entry.thumbnail === null) metadata.thumbnail = entry.thumbnail
+    return Object.keys(metadata).length > 0 ? [[id, metadata]] : []
+  }))
+}
+
+/**
  * A saved number within its slider's range, or the fallback when it names no
  * number. Imported or synced values aren't range-checked, and `NaN` would
  * reach the player (a seek, a volume, a timer) instead of a usable value.
@@ -1302,6 +1350,22 @@ const customGetters = {
     getShownControlBarButtons(state.controlBarButtons)
   ),
   getQuickSettings: (state) => normalizeQuickSettings(state.quickSettings),
+
+  // Lists the navigation and the playlist pages read on sight, so a saved
+  // value that is not a list of usable entries shows as those entries.
+  getPinnedChannels: (state) => normalizePinnedChannels(state.pinnedChannels),
+  getPinnedChannelMetadata: (state) => normalizePinnedChannelMetadata(state.pinnedChannelMetadata),
+  getPinnedPlaylistIds: (state) => normalizeIds(state.pinnedPlaylistIds),
+  getPinnedSubscriptionGroupIds: (state) => normalizeIds(state.pinnedSubscriptionGroupIds),
+  getUserPlaylistsPinnedIds: (state) => normalizeIds(state.userPlaylistsPinnedIds),
+  getUserPlaylistsCustomOrder: (state) => normalizeIds(state.userPlaylistsCustomOrder),
+  getTwitchAutoplayLiveChannels: (state) => normalizeIds(state.twitchAutoplayLiveChannels),
+  // Sources that aren't offered now stay excluded, so unknown IDs stay.
+  getSearchExcludedSources: (state) => normalizeIds(state.searchExcludedSources),
+  // A value that is not a list names no choice, as where cookies are used.
+  getYtDlpCookieUses: (state) => Array.isArray(state.ytDlpCookieUses)
+    ? settingChoices(state.ytDlpCookieUses, [...YT_DLP_COOKIE_USES])
+    : [...DEFAULT_YT_DLP_COOKIE_USES],
 
   getNavigationItems: (state) => normalizeNavigationItems(state.navigationItems),
 
@@ -1668,6 +1732,23 @@ function updateBlockListSetting(commit, settings, settingId, normalize, update) 
   return updateSharedSetting(commit, settings, settingId, edit)
 }
 
+/**
+ * Like a block list edit, for a saved list that is not a JSON string: the
+ * edit starts from the usable entries, so it repairs a saved value that is
+ * not a list instead of failing on it.
+ * @param {Function} commit
+ * @param {object} settings
+ * @param {string} settingId
+ * @param {(value: unknown) => object[] | string[]} normalize
+ * @param {unknown} update
+ */
+function updateNormalizedSetting(commit, settings, settingId, normalize, update) {
+  const edit = typeof update === 'function'
+    ? saved => update(normalize(saved))
+    : update
+  return updateSharedSetting(commit, settings, settingId, edit)
+}
+
 let androidProxyUpdate = Promise.resolve()
 
 const customActions = {
@@ -1801,7 +1882,8 @@ const customActions = {
   ),
   // Applied right away, so a quick second choice in a list starts from the first
   updateDisabledPlatforms: ({ commit, state }, value) => updateOrderedSetting(commit, state, 'disabledPlatforms', value),
-  updateSearchExcludedSources: ({ commit, state }, value) => updateOrderedSetting(commit, state, 'searchExcludedSources', value),
+  updateSearchExcludedSources: ({ commit, state }, value) => updateOrderedSetting(commit, state, 'searchExcludedSources', normalizeIds(value)),
+  updateUserPlaylistsCustomOrder: ({ commit, state }, value) => updateOrderedSetting(commit, state, 'userPlaylistsCustomOrder', normalizeIds(value)),
   updateSubscriptionTabs: ({ commit, state }, value) => updateOrderedSetting(
     commit,
     state,
@@ -1848,9 +1930,9 @@ const customActions = {
     normalizeNavigationItems(value)
   ),
 
-  updatePinnedPlaylistIds: ({ commit, state }, update) => updateSharedSetting(commit, state, 'pinnedPlaylistIds', update),
-  updatePinnedSubscriptionGroupIds: ({ commit, state }, update) => updateSharedSetting(commit, state, 'pinnedSubscriptionGroupIds', update),
-  updateUserPlaylistsPinnedIds: ({ commit, state }, update) => updateSharedSetting(commit, state, 'userPlaylistsPinnedIds', update),
+  updatePinnedPlaylistIds: ({ commit, state }, update) => updateNormalizedSetting(commit, state, 'pinnedPlaylistIds', normalizeIds, update),
+  updatePinnedSubscriptionGroupIds: ({ commit, state }, update) => updateNormalizedSetting(commit, state, 'pinnedSubscriptionGroupIds', normalizeIds, update),
+  updateUserPlaylistsPinnedIds: ({ commit, state }, update) => updateNormalizedSetting(commit, state, 'userPlaylistsPinnedIds', normalizeIds, update),
   // Takes the new groups or a function that derives them from the saved ones
   updatePlaylistGroups: ({ commit, state }, update) => updateSharedSetting(commit, state, 'playlistGroups', update),
   // Takes the new groups (sync, imports) or a function that derives them from
@@ -1873,7 +1955,7 @@ const customActions = {
   // Takes the new account, or a function that edits the saved one, so that
   // renewed tokens can't bring back a sign-in that another window ended.
   updateOdyseeAccount: ({ commit, state }, update) => updateSharedSetting(commit, state, 'odyseeAccount', update),
-  updateTwitchAutoplayLiveChannels: ({ commit, state }, update) => updateSharedSetting(commit, state, 'twitchAutoplayLiveChannels', update),
+  updateTwitchAutoplayLiveChannels: ({ commit, state }, update) => updateNormalizedSetting(commit, state, 'twitchAutoplayLiveChannels', normalizeIds, update),
   updateChannelsHidden: ({ commit, state }, update) => updateBlockListSetting(commit, state, 'channelsHidden', normalizeChannelsHidden, update),
   updateVideosHidden: ({ commit, state }, update) => updateBlockListSetting(commit, state, 'videosHidden', normalizeVideosHidden, update),
   updateForbiddenTitles: ({ commit, state }, update) => updateBlockListSetting(commit, state, 'forbiddenTitles', normalizeForbiddenTitles, update),
@@ -1887,25 +1969,27 @@ const customActions = {
   updateChannelSubtitlesStates: ({ commit, state }, update) => updateSharedSetting(commit, state, 'channelSubtitlesStates', update),
   updateChannelVolumes: ({ commit, state }, update) => updateSharedSetting(commit, state, 'channelVolumes', update),
   updatePinnedChannels: async ({ commit, state }, update) => {
-    const previousIds = state.pinnedChannels.map(channel => channel.id)
-    if (!await updateSharedSetting(commit, state, 'pinnedChannels', update)) return false
+    const previousIds = normalizePinnedChannels(state.pinnedChannels).map(channel => channel.id)
+    if (!await updateNormalizedSetting(commit, state, 'pinnedChannels', normalizePinnedChannels, update)) return false
     // Only drop unpinned channels, as other windows may have pinned channels this one doesn't show yet.
-    const pinnedIds = new Set(state.pinnedChannels.map(channel => channel.id))
-    const unpinnedIds = previousIds.filter(id => !pinnedIds.has(id) && state.pinnedChannelMetadata[id])
+    const pinnedIds = new Set(normalizePinnedChannels(state.pinnedChannels).map(channel => channel.id))
+    const metadata = normalizePinnedChannelMetadata(state.pinnedChannelMetadata)
+    const unpinnedIds = previousIds.filter(id => !pinnedIds.has(id) && metadata[id])
     if (unpinnedIds.length === 0) return true
     return updateSharedSetting(commit, state, 'pinnedChannelMetadata', saved => Object.fromEntries(
-      Object.entries(saved).filter(([id]) => !unpinnedIds.includes(id))
+      Object.entries(normalizePinnedChannelMetadata(saved)).filter(([id]) => !unpinnedIds.includes(id))
     ))
   },
   refreshPinnedChannelMetadata: ({ commit, state }, { id, name, thumbnail }) => {
-    const pin = state.pinnedChannels.find(channel => channel.id === id)
+    const pin = normalizePinnedChannels(state.pinnedChannels).find(channel => channel.id === id)
     if (!pin) return
-    const previous = state.pinnedChannelMetadata[id] ?? pin
+    const previous = normalizePinnedChannelMetadata(state.pinnedChannelMetadata)[id] ?? pin
     if ((name || previous.name) === previous.name && (thumbnail || previous.thumbnail) === previous.thumbnail) return
     // Missing details fall back to the saved ones, which another window may have refreshed.
     return updateSharedSetting(commit, state, 'pinnedChannelMetadata', saved => {
-      const current = saved[id] ?? pin
-      return { ...saved, [id]: { name: name || current.name, thumbnail: thumbnail || current.thumbnail } }
+      const metadata = normalizePinnedChannelMetadata(saved)
+      const current = metadata[id] ?? pin
+      return { ...metadata, [id]: { name: name || current.name, thumbnail: thumbnail || current.thumbnail } }
     })
   },
 

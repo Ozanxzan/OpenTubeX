@@ -16,6 +16,8 @@ const VIDEOS_PER_CHANNEL = 10
 const CLIPS_PER_CHANNEL = 5
 /** Chapters per video, like the podcast chapter cap. A stream would have to change category every few minutes for days to reach it, and every card builds its chapter menu items eagerly. */
 const MAX_VIDEO_CHAPTERS = 500
+/** Muted segments per video. They are the copyrighted-music chunks of a VOD, so even a song every few minutes for days stays far below this; uncapped, one response within the size limit carries hundreds of thousands of them and every feed load sorts them all just to total their length. */
+const MAX_MUTED_SEGMENTS = 5000
 /** Collaborators per stream, like the shared chat cap. Every requested channel's session repeats the whole guest list, so an uncapped list is retained once per channel and every card builds its avatar stack and popover rows from it; a real session has a handful of channels. */
 const MAX_COLLABORATORS = 20
 
@@ -361,12 +363,18 @@ function chapters(video) {
 function mutedSeconds(video) {
   const length = count(video.lengthSeconds) ?? Infinity
   const segments = Array.isArray(video.muteInfo?.mutedSegmentConnection?.nodes) ? video.muteInfo.mutedSegmentConnection.nodes : []
+  // Broken segments and ones past the end don't spend the cap; reading
+  // stops once it is full instead of scanning the rest of the list
+  /** @type {[number, number][]} */
+  const ranges = []
+  for (let index = 0; index < segments.length && ranges.length < MAX_MUTED_SEGMENTS; index++) {
+    const offset = count(segments[index]?.offset)
+    const duration = count(segments[index]?.duration)
+    if (offset === undefined || duration === undefined || duration === 0 || offset >= length) continue
+    ranges.push([offset, Math.min(offset + duration, length)])
+  }
   // Overlapping segments count once
-  const ranges = segments
-    .map(segment => [count(segment?.offset), count(segment?.duration)])
-    .filter(([offset, duration]) => offset !== undefined && duration !== undefined && duration > 0)
-    .map(([offset, duration]) => [offset, Math.min(offset + duration, length)])
-    .sort((a, b) => a[0] - b[0])
+  ranges.sort((a, b) => a[0] - b[0])
   let total = 0
   let end = 0
   for (const [start, stop] of ranges) {

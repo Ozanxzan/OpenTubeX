@@ -385,3 +385,29 @@ test('keeps at most 500 chapters of a video and stops reading its markers there'
   assert.deepEqual(video.chapters.at(-1), { title: 'Game 499', startSeconds: 499 * 60 })
   assert.equal(readPastCap, 0)
 })
+
+test('totals at most 5000 muted segments of a video and stops reading them there', () => {
+  const channel = { id: '1001', login: 'streamer', name: 'Streamer' }
+  // Broken segments and ones past the end don't use up the cap
+  const nodes = [
+    { offset: null, duration: 60 },
+    { offset: 0, duration: 0 },
+    { offset: 999_999, duration: 60 },
+    // Out of order and overlapping, so the total still counts each second once
+    ...Array.from({ length: 6000 }, (_, index) => ({ offset: (5999 - index) * 10, duration: 10 }))
+  ]
+  let readPastCap = 0
+  // The very next segment after the cap: reading even one too far trips this
+  Object.defineProperty(nodes, 5003, {
+    get () { readPastCap++; return { offset: 0, duration: 10 } }
+  })
+
+  const [video] = parseTwitchVideo(
+    { id: '20', title: 'VOD', lengthSeconds: 60_000, muteInfo: { mutedSegmentConnection: { nodes } } },
+    channel
+  )
+
+  // The 5000 kept segments cover the last 50000 seconds, 10s each
+  assert.equal(video.mutedSeconds, 50_000)
+  assert.equal(readPastCap, 0)
+})
