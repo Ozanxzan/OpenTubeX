@@ -47,8 +47,8 @@ total sesuai aturan 7.
 | search-feeds-api | pencarian, feed, parsing respons Invidious/Innertube/RSS | sudah dikeraskan 2026-12-26 (ronde 2, sebagian: redirect text runs, lockup, encoding ID, param search, hashtag; verifikasi live instance belum) |
 | i18n-locale | `static/locales`, string terjemahan, format tanggal/angka | sudah dikeraskan 2026-12-26 (ronde 3, sebagian: locale invalid, format tanggal/durasi/relatif, placeholder, plural; nama region br/cy/eo dan format kustom fa/th dicatat) |
 | build-deploy | `_scripts/`, konfigurasi rspack/web, Cloudflare Pages, service worker | sudah dikeraskan 2026-12-26 (ronde 3, sebagian: _headers, kamera QR, Docker, clean dist, hash aset, SW offline, proxy redirect; build Docker belum dijalankan) |
-| a11y-keyboard | fokus keyboard, aria, navigasi gamepad/remote | belum disentuh |
-| performa | daftar panjang, windowing, observer, animasi, beban library besar | belum disentuh |
+| a11y-keyboard | fokus keyboard, aria, navigasi gamepad/remote | sedang dikerjakan pekerja 1 2026-12-26 (ronde 4) |
+| performa | daftar panjang, windowing, observer, animasi, beban library besar | sedang dikerjakan pekerja 2 2026-12-26 (ronde 4) |
 
 Catatan ronde 1: keempat wilayah pertama baru dikeraskan sebagian
 (target sentuh dan logika download/caption). Ronde berikutnya mengambil
@@ -198,7 +198,7 @@ tidak membuang query/hash (wilayah settings), cleanup subscriptions
 profil utama dari snapshot, impor playlist existing dari snapshot,
 `compactAllDatastores` melewati profil terpisah.
 
-### 2026-12-26 ronde 3, commit ronde ini
+### 2026-12-26 ronde 3, commit `b6b540c16`
 
 Pekerja 1 (i18n-locale):
 
