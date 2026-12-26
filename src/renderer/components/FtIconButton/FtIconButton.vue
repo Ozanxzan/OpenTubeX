@@ -638,7 +638,10 @@ async function keepDropdownInViewport() {
  */
 function handleDropdownKeydown(event) {
   if (!['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key) ||
-    event.altKey || event.ctrlKey || event.metaKey) return
+    event.altKey || event.ctrlKey || event.metaKey ||
+    // Shift+Home/End extends a text selection or is a shortcut; Shift+arrows
+    // still move, as on a native select.
+    (event.shiftKey && (event.key === 'Home' || event.key === 'End'))) return
   const target = event.target instanceof Element ? event.target : null
   // Only this dropdown's own options: slot content can hold list items of a
   // nested menu, which keeps its own keys.

@@ -1,5 +1,5 @@
 import { YTNodes } from 'youtubei.js'
-import { limitMediaList, MAX_DESCRIPTION_SECTION_ITEMS } from '../../mediaLimits.js'
+import { limitMediaList, MAX_DESCRIPTION_SECTIONS, MAX_DESCRIPTION_SECTION_ITEMS } from '../../mediaLimits.js'
 import { boundedText, MAX_TITLE_LENGTH } from '../../platforms/normalize.js'
 import { isLocalGamesSection } from './video-games.js'
 
@@ -34,14 +34,14 @@ export function parseLocalVideoDescriptionSections(videoInfo) {
   // so many sections cannot each bring a full list
   let remainingItems = MAX_DESCRIPTION_SECTION_ITEMS
 
-  for (const section of structuredDescription?.items ?? []) {
+  for (const section of limitMediaList(structuredDescription?.items, MAX_DESCRIPTION_SECTIONS)) {
     if (remainingItems <= 0) break
     if (section.is(YTNodes.VideoAttributesSectionView)) {
       const attributes = limitMediaList(section.video_attributes, remainingItems)
       remainingItems -= attributes.length
       // A games section's examined items spend the budget too, even
       // though its items are shown in their own section.
-      if (isLocalGamesSection(videoInfo, section)) continue
+      if (isLocalGamesSection(videoInfo, section, attributes)) continue
       sections.push({
         title: boundedText(section.header_title, MAX_TITLE_LENGTH),
         items: attributes.map(attribute => ({

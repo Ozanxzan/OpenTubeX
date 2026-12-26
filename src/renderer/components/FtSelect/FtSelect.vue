@@ -1192,7 +1192,9 @@ function handleSearchKeydown(event) {
     event.preventDefault()
     const step = event.key.startsWith('Page') ? 10 : 1
     moveActiveIndex(event.key === 'ArrowDown' || event.key === 'PageDown' ? step : -step)
-  } else if (event.key === 'Enter' && !event.ctrlKey && !event.altKey && !event.metaKey) {
+  } else if (event.key === 'Enter' && !event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey) {
+    // Shift+Enter is modified activation, as on the other controls; in the
+    // search field Shift belongs to text selection, so it chooses nothing.
     event.preventDefault()
     if (activeDescendant.value !== null) selectOption(activeIndex.value)
   } else if (event.key === 'Escape') {

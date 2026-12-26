@@ -305,8 +305,9 @@ const {
 
 function handleTabListKeydown(event) {
   if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
-  // Alt/Cmd+arrows navigate back and forward, Ctrl+Home/End scroll the page
-  if (event.altKey || event.ctrlKey || event.metaKey) return
+  // Alt/Cmd+arrows navigate back and forward, Ctrl/Shift+Home/End scroll the page or extend a selection
+  if (event.altKey || event.ctrlKey || event.metaKey ||
+    (event.shiftKey && (event.key === 'Home' || event.key === 'End'))) return
 
   const tabIds = tabs.value.map(tab => tab.id)
   const focusedTabId = event.target.closest('.capacitorTabletTab')

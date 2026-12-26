@@ -56,7 +56,7 @@ import { getSavedChannelPreference } from '../channel-preferences.js'
 import { isSignedInToYouTube } from '../youtube-account-state.js'
 import { calculatePublishedDate, deepCopy, extractNumberFromString, getChannelPlaylistId, getRelativeTimeFromDate } from '../utils'
 import { withTimeoutFallback } from '../../../sharedUtils.js'
-import { limitMediaList, MAX_CAPTION_TRACKS, MAX_MEDIA_FORMATS } from '../../../mediaLimits.js'
+import { limitMediaList, MAX_CAPTION_TRACKS, MAX_DESCRIPTION_SECTIONS, MAX_MEDIA_FORMATS } from '../../../mediaLimits.js'
 import { MAX_PLATFORM_RESPONSE_BYTES, limitResponseBody, readLimitedText } from '../../../platforms/request.js'
 
 // Linking every comment of a page with a new instance rebuilds its matchers each time
@@ -2677,8 +2677,8 @@ export function extractLocalContentDisclosures(info) {
         ? runs.slice(0, -1).map(run => run.text).join('')
         : undefined
 
-      const items = structuredDescPanel.content.items
-        .filterType(YTNodes.HowThisWasMadeSectionView)
+      const items = limitMediaList(structuredDescPanel.content.items, MAX_DESCRIPTION_SECTIONS)
+        .filter(item => item.is(YTNodes.HowThisWasMadeSectionView))
         .map(item => boundLocalEntryText({
           label: item.body_header?.text ?? '',
           description: (getLinkFreeEnd(item.body_text?.runs) ?? item.body_text?.text)?.replace(LEARN_MORE_REGEX, '').trim() ?? '',
@@ -2885,7 +2885,8 @@ export const getLocalVideoDescription = createWatchNextLookup((response) => {
   /** @type {YTNodes.StructuredDescriptionContent | undefined} */
   const structuredDescription = response.engagement_panels
     ?.find(panel => panel.panel_identifier === 'engagement-panel-structured-description')?.content
-  return structuredDescription?.items?.find(item => item.is(YTNodes.ExpandableVideoDescriptionBody))?.attributed_description_body_text
+  return limitMediaList(structuredDescription?.items, MAX_DESCRIPTION_SECTIONS)
+    .find(item => item.is(YTNodes.ExpandableVideoDescriptionBody))?.attributed_description_body_text
 })
 
 /**

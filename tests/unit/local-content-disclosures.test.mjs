@@ -4,11 +4,12 @@ import test from 'node:test'
 import { compileFunction } from 'node:vm'
 import { YTNodes } from 'youtubei.js'
 import { boundLocalEntryText } from '../../src/renderer/helpers/api/local-feed-parsers.js'
+import { limitMediaList, MAX_DESCRIPTION_SECTIONS } from '../../src/mediaLimits.js'
 
 const source = await readFile(new URL('../../src/renderer/helpers/api/local.js', import.meta.url), 'utf8')
 const start = source.indexOf('export function extractLocalContentDisclosures(')
 const end = source.indexOf('\n/**', start)
-const extract = compileFunction(`${source.slice(start, end).replace('export ', '')}\nreturn extractLocalContentDisclosures`, ['YTNodes', 'boundLocalEntryText'])(YTNodes, boundLocalEntryText)
+const extract = compileFunction(`${source.slice(start, end).replace('export ', '')}\nreturn extractLocalContentDisclosures`, ['YTNodes', 'boundLocalEntryText', 'limitMediaList', 'MAX_DESCRIPTION_SECTIONS'])(YTNodes, boundLocalEntryText, limitMediaList, MAX_DESCRIPTION_SECTIONS)
 
 function videoInfo(items) {
   return {
@@ -62,4 +63,17 @@ test('handles absent panels, empty sections, and missing optional text', () => {
   assert.deepEqual(extract(videoInfo([{ howThisWasMadeSectionView: {} }])), [{
     label: '', description: '', attribution: '', isAiGenerated: false
   }])
+})
+
+test('examines at most 32 structured description sections', () => {
+  const filler = () => ({ videoDescriptionCourseSectionRenderer: { sectionTitle: { simpleText: 'Course' }, mediaLockups: [] } })
+  const disclosure = {
+    howThisWasMadeSectionView: {
+      bodyHeader: { content: 'Altered or synthetic content' },
+      bodyText: { content: 'Sound or visuals were significantly edited.' }
+    }
+  }
+
+  assert.equal(extract(videoInfo([...Array.from({ length: 32 }, filler), disclosure])), null)
+  assert.equal(extract(videoInfo([...Array.from({ length: 31 }, filler), disclosure]))[0].label, 'Altered or synthetic content')
 })

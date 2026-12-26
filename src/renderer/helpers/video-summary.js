@@ -1,4 +1,5 @@
 import { YTNodes } from 'youtubei.js'
+import { limitMediaList, MAX_DESCRIPTION_SECTIONS } from '../../mediaLimits.js'
 import { boundEntryTextValue, MAX_ENTRY_DESCRIPTION_LENGTH } from './api/invidious-feed-parsers.js'
 
 /**
@@ -14,7 +15,7 @@ export function parseLocalVideoSummary(next) {
   const description = next?.engagement_panels?.find(panel =>
     panel.panel_identifier === 'engagement-panel-structured-description'
   )?.content
-  const items = [...(watch?.results ?? []), ...(description?.items ?? [])]
+  const items = [...(watch?.results ?? []), ...limitMediaList(description?.items, MAX_DESCRIPTION_SECTIONS)]
   const summary = items.find(item =>
     item.type === 'ExpandableMetadata' && item.expanded_content?.type === 'VideoSummaryContentView'
   )?.expanded_content

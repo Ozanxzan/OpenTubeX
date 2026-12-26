@@ -1356,7 +1356,9 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
 
     // The visible label separates words with non-breaking spaces, the accessibility label with normal ones
     const normalizeSpaces = (/** @type {string} */ text) => text.replaceAll(/\s+/gu, ' ')
-    const fullLabel = normalizeSpaces(escapeHTML(accessibilityLabel))
+    // The label is the linked title or name, so it is cut like one
+    // instead of expanding a short run by an absurd label whole
+    const fullLabel = normalizeSpaces(escapeHTML(boundEntryTextValue(accessibilityLabel, MAX_TITLE_LENGTH)))
     const normalizedStart = normalizeSpaces(visibleStart)
     // The title follows the label's description, e.g. `YouTube Channel Link: `, so skip matches inside the description
     const titleStart = fullLabel.indexOf(`: ${normalizedStart}`)
@@ -1390,8 +1392,60 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
     const spacesBeforeRegex = /^\s+/
     const spacesAfterRegex = /\s+$/
     const parsedRuns = []
+    let htmlLength = 0
+
+    // A description, comment, or post renders whole, so its HTML is cut
+    // like an Invidious post's instead of an absurd one being laid out
+    // entire. The bound is spent as runs are parsed, not after joining
+    // them: a plain-text bound does not bound the HTML, as thousands of
+    // short runs each expand into link, formatting, or emoji markup,
+    // and cutting the joined HTML could split a tag or entity that is
+    // then stored and rendered as-is.
+    const pushParsedRun = (/** @type {string} */ html) => {
+      const remaining = MAX_POST_TEXT_LENGTH - htmlLength
+      if (remaining <= 0) {
+        return
+      }
+      if (html.length > remaining) {
+        let cut = html.slice(0, remaining)
+          .replace(/<[^>]*$/, '')
+          .replace(/&[#\w]*$/, '')
+          .replace(/[\uD800-\uDBFF]$/, '')
+        const openTagsIn = (/** @type {string} */ html) => {
+          const openTags = []
+          for (const [, closing, tag] of html.matchAll(/<(\/?)(a|b|i|s)(?:\s[^>]*)?>/g)) {
+            if (closing) {
+              if (openTags.at(-1) === tag) openTags.pop()
+            } else {
+              openTags.push(tag)
+            }
+          }
+          return openTags
+        }
+        const closers = openTagsIn(cut).reverse().map(tag => `</${tag}>`).join('')
+        if (closers) {
+          const trimmed = cut.slice(0, Math.max(0, remaining - closers.length))
+            .replace(/<[^>]*$/, '')
+            .replace(/&[#\w]*$/, '')
+            .replace(/[\uD800-\uDBFF]$/, '')
+          // Trimming for the closers can drop an inner opening tag, so
+          // only the tags still open in what remains are closed
+          cut = trimmed + openTagsIn(trimmed).reverse().map(tag => `</${tag}>`).join('')
+        }
+        html = cut
+        // The run spent the rest of the bound, even where a partial
+        // tag or entity was dropped, so later runs are not swept
+        htmlLength = MAX_POST_TEXT_LENGTH
+      } else {
+        htmlLength += html.length
+      }
+      parsedRuns.push(html)
+    }
 
     for (const run of runs) {
+      if (htmlLength >= MAX_POST_TEXT_LENGTH) {
+        break
+      }
       // may contain HTML, so we need to escape it, as we don't render unwanted HTML
       // example: https://youtu.be/Hh_se2Zqsdk (see pinned comment)
       const text = escapeHTML(run.text)
@@ -1419,7 +1473,7 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
           // lazy load the emoji image so it doesn't delay rendering of the text
           // by defining a height and width, that space is reserved until the image is loaded
           // that way we avoid layout shifts when it loads
-          parsedRuns.push(`<img src="${escapeHTML(emoji.image[0].url)}" alt="${escapeHTML(altText)}" width="${emojiSize}" height="${emojiSize}" loading="lazy" style="vertical-align: middle">`)
+          pushParsedRun(`<img src="${escapeHTML(emoji.image[0].url)}" alt="${escapeHTML(boundEntryTextValue(altText, MAX_TITLE_LENGTH))}" width="${emojiSize}" height="${emojiSize}" loading="lazy" style="vertical-align: middle">`)
         }
       } else {
         const { bold, italics, strikethrough, endpoint } = run
@@ -1429,15 +1483,15 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
             case 'WEB_PAGE_TYPE_WATCH':
               // Android comments' timestamp links span the spaces around the time.
               if (timestampRegex.test(text.trim())) {
-                parsedRuns.push(text)
+                pushParsedRun(text)
               } else {
-                parsedRuns.push(parseLocalYouTubeLink(run, text))
+                pushParsedRun(parseLocalYouTubeLink(run, text))
               }
               break
             case 'WEB_PAGE_TYPE_CHANNEL': {
               const mention = parseLocalIconLink(run, text, `https://www.youtube.com/channel/${endpoint.payload.browseId}`, '/')
               if (mention) {
-                parsedRuns.push(mention)
+                pushParsedRun(mention)
                 break
               }
 
@@ -1449,31 +1503,31 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
                 // Note that in regex `\s` must be used since the text contain non-default space (the half-width space char when we press spacebar)
                 const spacesBefore = (spacesBeforeRegex.exec(text) || [''])[0]
                 const spacesAfter = (spacesAfterRegex.exec(text) || [''])[0]
-                parsedRuns.push(`${spacesBefore}<a href="https://www.youtube.com/channel/${escapeHTML(`${endpoint.payload.browseId}`)}">${linkText}</a>${spacesAfter}`)
+                pushParsedRun(`${spacesBefore}<a href="https://www.youtube.com/channel/${escapeHTML(`${endpoint.payload.browseId}`)}">${linkText}</a>${spacesAfter}`)
               } else {
-                parsedRuns.push(escapeHTML(`https://www.youtube.com${endpoint.metadata.url}`))
+                pushParsedRun(escapeHTML(`https://www.youtube.com${endpoint.metadata.url}`))
               }
               break
             }
             case 'WEB_PAGE_TYPE_PLAYLIST':
             case 'WEB_PAGE_TYPE_SHORTS':
-              parsedRuns.push(parseLocalYouTubeLink(run, text))
+              pushParsedRun(parseLocalYouTubeLink(run, text))
               break
             case 'WEB_PAGE_TYPE_BROWSE':
-              parsedRuns.push(`<a href="${escapeHTML(`https://www.youtube.com${endpoint.metadata.url}`)}">${text}</a>`)
+              pushParsedRun(`<a href="${escapeHTML(`https://www.youtube.com${endpoint.metadata.url}`)}">${text}</a>`)
               break
             case 'WEB_PAGE_TYPE_UNKNOWN':
             default: {
               const rawUrl = (endpoint.dialog?.type === 'ConfirmDialog' && endpoint.dialog.confirm_button.endpoint.payload.url) || endpoint.payload.url
               if (typeof rawUrl !== 'string' || rawUrl === '') {
-                parsedRuns.push(text)
+                pushParsedRun(text)
                 break
               }
               let url
               try {
                 url = new URL(rawUrl, 'https://www.youtube.com')
               } catch {
-                parsedRuns.push(text)
+                pushParsedRun(text)
                 break
               }
               if (url.hostname === 'www.youtube.com' && url.pathname === '/redirect' && url.searchParams.has('q')) {
@@ -1497,12 +1551,12 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
                       ? new URL(realURLStr, 'https://www.youtube.com')
                       : new URL(`https://${realURLStr}`)
                   } catch {
-                    parsedRuns.push(text)
+                    pushParsedRun(text)
                     break
                   }
                 }
                 if (!['http:', 'https:', 'mailto:'].includes(realURL.protocol)) {
-                  parsedRuns.push(text)
+                  pushParsedRun(text)
                   break
                 }
                 let urlChanged = false
@@ -1517,10 +1571,10 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
                 // `searchParams.delete` changes query string unnecessarily
                 // Using original unless there is any change
                 const cleanedUrl = urlChanged || schemeless ? realURL.toString() : realURLStr
-                parsedRuns.push(parseLocalIconLink(run, text, cleanedUrl, '/') ?? escapeHTML(cleanedUrl))
+                pushParsedRun(parseLocalIconLink(run, text, cleanedUrl, '/') ?? escapeHTML(cleanedUrl))
               } else {
                 // this is probably a special YouTube URL like http://www.youtube.com/approachingnirvana
-                parsedRuns.push(parseLocalIconLink(run, text, rawUrl, '/') ?? escapeHTML(rawUrl))
+                pushParsedRun(parseLocalIconLink(run, text, rawUrl, '/') ?? escapeHTML(rawUrl))
               }
               break
             }
@@ -1539,14 +1593,12 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
             formattedText = `<s>${formattedText}</s>`
           }
 
-          parsedRuns.push(formattedText)
+          pushParsedRun(formattedText)
         }
       }
     }
 
-    // A description, comment, or post renders whole, so its HTML is cut
-    // like an Invidious post's instead of an absurd one being laid out entire
-    return boundEntryTextValue(parsedRuns.join(''), MAX_POST_TEXT_LENGTH)
+    return parsedRuns.join('')
   }
 
   /**

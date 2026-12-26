@@ -245,6 +245,18 @@ test('context menu leaves modified keys to the browser and page', () => {
   }
   assert.deepEqual(calls, [])
 
+  // Shift+Home/End extends a text selection or is a shortcut, so the menu
+  // leaves it alone; Shift+arrows still move, as on a native select.
+  for (const key of ['Home', 'End']) {
+    const event = press(key, { shiftKey: true })
+    assert.equal(event.defaultPrevented, false, key)
+    assert.equal(event.stopped, false, key)
+  }
+  assert.deepEqual(calls, [])
+  assert.equal(press('ArrowDown', { shiftKey: true }).defaultPrevented, true)
+  assert.deepEqual(calls, ['focus-first'])
+  calls.length = 0
+
   // Plain keys still work: arrows move, Escape closes and restores focus.
   assert.equal(press('ArrowDown').defaultPrevented, true)
   press('Escape')
@@ -383,10 +395,20 @@ test('select button and search field leave modified navigation keys alone', () =
   }
   assert.deepEqual(searchCalls, [])
 
+  // Shift+Enter is modified activation: Shift belongs to text selection in
+  // the search field, so it chooses nothing, like Ctrl/Alt/Meta+Enter.
+  for (const modifiers of [{ shiftKey: true }, { ctrlKey: true }, { altKey: true }, { metaKey: true }]) {
+    const event = keyEvent('Enter', modifiers)
+    searchApi.handleSearchKeydown(event)
+    assert.equal(event.defaultPrevented, false)
+  }
+  assert.deepEqual(searchCalls, [])
+
+  searchApi.handleSearchKeydown(keyEvent('Enter'))
   searchApi.handleSearchKeydown(keyEvent('ArrowDown', { altKey: true }))
   searchApi.handleSearchKeydown(keyEvent('ArrowDown'))
   searchApi.handleSearchKeydown(keyEvent('PageUp'))
-  assert.deepEqual(searchCalls, [['close'], ['focus'], ['move', 1], ['move', -10]])
+  assert.deepEqual(searchCalls, [['select', 2], ['close'], ['focus'], ['move', 1], ['move', -10]])
 })
 
 test('phone picker leaves Shift+Home and Shift+End alone', () => {
@@ -491,4 +513,119 @@ test('playlist progress slider leaves modified navigation keys alone', () => {
 test('bottom sheet close handle is a 48px touch target on coarse pointers', () => {
   const css = read('src/renderer/components/FtBottomSheet/FtBottomSheet.css')
   assert.match(css, /@media \(any-pointer: coarse\) \{\s*\.bottomSheetHandle \{\s*flex-basis: 48px;/)
+})
+
+test('icon dropdown and tabs leave Shift+Home and Shift+End alone', () => {
+  // FtIconButton dropdown: Shift+Home/End is a shortcut or text selection,
+  // Shift+arrows still move between options, as on a native select.
+  const iconSource = read('src/renderer/components/FtIconButton/FtIconButton.vue')
+  const iconCode = iconSource.slice(iconSource.indexOf('function handleDropdownKeydown'), iconSource.indexOf('\nfunction handleDropdownFocusOut'))
+  const focused = []
+  const options = [0, 1, 2].map(index => ({ focus: () => focused.push(index) }))
+  class FakeElement {}
+  const currentTarget = Object.assign(new FakeElement(), {
+    classList: { contains: () => true },
+    querySelectorAll: () => options,
+    closest: () => null,
+  })
+  const iconApi = vm.runInNewContext(`${iconCode}\n;({ handleDropdownKeydown })`, {
+    Element: FakeElement,
+    stopKeyExceptRemoteNavigation: event => { event.stopped = true },
+  })
+  const pressDropdown = (key, modifiers = {}) => {
+    const event = { ...keyEvent(key, modifiers), target: currentTarget, currentTarget }
+    iconApi.handleDropdownKeydown(event)
+    return event
+  }
+  for (const key of ['Home', 'End']) {
+    const event = pressDropdown(key, { shiftKey: true })
+    assert.equal(event.defaultPrevented, false, key)
+    assert.equal(event.stopped, false, key)
+  }
+  assert.deepEqual(focused, [])
+  pressDropdown('ArrowDown', { shiftKey: true })
+  pressDropdown('End')
+  assert.deepEqual(focused, [0, 2])
+
+  // FtTabs only marks deliberate selections; a modified navigation key is
+  // a shortcut, so it must not mark one.
+  const tabsSource = read('src/renderer/components/FtTabs/FtTabs.vue')
+  const tabsCode = tabsSource.slice(tabsSource.indexOf('function markUserSelection'), tabsSource.indexOf('\nfunction updateSelection'))
+  const tab = {}
+  const tabsApi = vm.runInNewContext(
+    `let userSelection\nlet selectionResetTimer\n${tabsCode}\n;({ markUserSelection, get marked() { return userSelection } })`,
+    {
+      root: { value: { contains: element => element === tab } },
+      Element: FakeElement,
+      clearTimeout: () => {},
+      setTimeout: () => 0,
+    }
+  )
+  const tabEvent = (key, modifiers = {}) => ({
+    type: 'keydown',
+    key,
+    target: Object.assign(new FakeElement(), { closest: () => tab }),
+    ...modifiers,
+  })
+  for (const modifiers of [{ shiftKey: true }, { ctrlKey: true }, { altKey: true }, { metaKey: true }]) {
+    for (const key of ['Home', 'End']) {
+      tabsApi.markUserSelection(tabEvent(key, modifiers))
+      assert.equal(tabsApi.marked, undefined, `${key} ${JSON.stringify(modifiers)}`)
+    }
+  }
+  tabsApi.markUserSelection(tabEvent('Home', { shiftKey: true }))
+  assert.equal(tabsApi.marked, undefined)
+  tabsApi.markUserSelection(tabEvent('ArrowRight', { shiftKey: true }))
+  assert.notEqual(tabsApi.marked, undefined)
+
+  // The tab handlers themselves carry the same guard, so Shift+Home/End
+  // reaches the page instead of jumping to the first or last tab.
+  const tabFiles = [
+    'src/renderer/components/ChannelDetails/ChannelDetails.vue',
+    'src/renderer/components/FtGroupBar/FtGroupBar.vue',
+    'src/renderer/components/Settings/Appearance/InterfaceCustomizer/tabKeydown.js',
+    'src/renderer/components/Settings/Sync/SyncSettings.vue',
+    'src/renderer/components/TabBar/CapacitorTabletTabBar.vue',
+    'src/renderer/views/ExternalCategory/ExternalCategory.vue',
+    'src/renderer/views/ExternalChannel/ExternalChannel.vue',
+    'src/renderer/views/Hashtag/Hashtag.vue',
+    'src/renderer/views/Home/Home.vue',
+    'src/renderer/views/ProfileSettings/ProfileSettings.vue',
+    'src/renderer/views/Settings/Settings.vue',
+    'src/renderer/views/Stats/StatsBreakdown.vue',
+    'src/renderer/views/Subscriptions/Subscriptions.vue',
+    'src/renderer/views/Trending/Trending.vue',
+    'src/renderer/views/TwitchPage/TwitchPage.vue',
+  ]
+  for (const file of tabFiles) {
+    assert.match(
+      read(file),
+      /event\.altKey \|\| event\.ctrlKey \|\| event\.metaKey \|\|\s*\(event\.shiftKey && \(event\.key === 'Home' \|\| event\.key === 'End'\)\)/,
+      file
+    )
+  }
+})
+
+test('settings search leaves Shift+Enter to text selection', () => {
+  const source = read('src/renderer/views/Settings/Settings.vue')
+  const code = source.slice(
+    source.indexOf('function handleSettingsSearchKeydown'),
+    source.indexOf('\n/**', source.indexOf('function handleSettingsSearchKeydown'))
+  )
+  const opened = []
+  const api = vm.runInNewContext(`${code}\n;({ handleSettingsSearchKeydown })`, {
+    isComposingKey: () => false,
+    settingsSearchResults: { value: [{ section: { type: 'general' }, match: 'theme' }] },
+    settingsSearchResultListRef: { value: null },
+    openSearchResult: (type, match) => opened.push([type, match]),
+  })
+  const press = (key, modifiers = {}) => {
+    const event = { key, preventDefault() { this.defaultPrevented = true }, ...modifiers }
+    api.handleSettingsSearchKeydown(event)
+    return event
+  }
+  assert.equal(press('Enter', { shiftKey: true }).defaultPrevented, undefined)
+  assert.deepEqual(opened, [])
+  assert.equal(press('Enter').defaultPrevented, true)
+  assert.deepEqual(opened, [['general', 'theme']])
 })

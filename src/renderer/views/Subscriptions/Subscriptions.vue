@@ -772,7 +772,8 @@ function changePlatformFeedTab(tab) {
  * @param {'videos' | 'live' | 'clips'} focusedTab
  */
 function switchPlatformFeedTab(event, focusedTab) {
-  if (event.altKey || event.ctrlKey || event.metaKey) return
+  if (event.altKey || event.ctrlKey || event.metaKey ||
+    (event.shiftKey && (event.key === 'Home' || event.key === 'End'))) return
   event.preventDefault()
   const tabs = platformFeedTabs.value
   const rtl = getComputedStyle(event.currentTarget).direction === 'rtl'
@@ -1293,8 +1294,9 @@ function changeNewFeedTab(tab) {
  * @param {'videos' | 'shorts' | 'live' | 'posts' | 'feeds' | 'platforms'} focusedTab
  */
 function switchNewFeedTab(event, focusedTab) {
-  // Alt/Cmd+arrows navigate back and forward, Ctrl+Home/End scroll the page
-  if (event.altKey || event.ctrlKey || event.metaKey) {
+  // Alt/Cmd+arrows navigate back and forward, Ctrl/Shift+Home/End scroll the page or extend a selection
+  if (event.altKey || event.ctrlKey || event.metaKey ||
+    (event.shiftKey && (event.key === 'Home' || event.key === 'End'))) {
     return
   }
 
@@ -1607,8 +1609,9 @@ const currentAutoRefresh = computed(() => {
  * @param {boolean} moveFocus
  */
 function switchTab(event, focusedTab, moveFocus = true) {
-  // Alt/Cmd+arrows navigate back and forward, Ctrl+Home/End scroll the page
-  if (event.altKey || event.ctrlKey || event.metaKey) {
+  // Alt/Cmd+arrows navigate back and forward, Ctrl/Shift+Home/End scroll the page or extend a selection
+  if (event.altKey || event.ctrlKey || event.metaKey ||
+    (event.shiftKey && (event.key === 'Home' || event.key === 'End'))) {
     return
   }
 

@@ -522,6 +522,9 @@ function cancelSaturationValue() {
  */
 function adjustSaturationValue(event, axis) {
   if (event.ctrlKey || event.altKey || event.metaKey) return
+  // Shift+Home/End extends a text selection or is a shortcut, as on other
+  // sliders; Shift+arrows and Shift+page keys still step.
+  if (event.shiftKey && (event.key === 'Home' || event.key === 'End')) return
   // Home and End set the focused slider to its first or last value and the
   // page keys move it by more than an arrow, as in the APG slider pattern.
   // They belong to one slider even while panning moves both axes.

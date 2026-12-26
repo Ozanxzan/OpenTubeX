@@ -407,8 +407,9 @@ function setTabRef(tab, element) {
  */
 function focusNextTab(tab, event) {
   // Alt+Left and Alt+Right navigate back and forward, as do Cmd+Left and
-  // Cmd+Right, and Ctrl+Home and Ctrl+End scroll to the page's ends
-  if (event.altKey || event.ctrlKey || event.metaKey) return
+  // Cmd+Right, and Ctrl/Shift+Home and Ctrl/Shift+End scroll to the page's ends or extend a selection
+  if (event.altKey || event.ctrlKey || event.metaKey ||
+    (event.shiftKey && (event.key === 'Home' || event.key === 'End'))) return
   event.preventDefault()
   const tabs = platform.value.channelTabs
   if (event.key === 'Home' || event.key === 'End') {

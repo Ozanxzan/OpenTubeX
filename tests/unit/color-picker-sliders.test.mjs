@@ -146,6 +146,15 @@ test('Home, End and the page keys set or step only their own slider', () => {
   press('Home', 'value', { panning: true })
   assert.equal(value.value, 0)
   assert.equal(saturation.value, 100)
+
+  // Shift+Home/End extends a text selection or is a shortcut, so the
+  // sliders leave it alone; Shift+page keys still step (asserted above).
+  for (const key of ['Home', 'End']) {
+    assert.equal(press(key, 'saturation', { shiftKey: true }).prevented, false, key)
+    assert.equal(press(key, 'value', { shiftKey: true }).prevented, false, key)
+  }
+  assert.equal(saturation.value, 100)
+  assert.equal(value.value, 0)
 })
 
 test('the saturation thumb and gradient sliders stay physical in RTL', () => {

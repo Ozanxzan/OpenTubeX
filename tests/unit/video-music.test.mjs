@@ -373,3 +373,17 @@ test('reads a structured description in another shape as no music instead of thr
     page: [{}, { engagement_panels: [null, { panel_identifier: 'engagement-panel-structured-description', content: { items: [null, 'section', {}] } }] }]
   }), [])
 })
+
+test('examines at most 32 structured description sections across types', () => {
+  const music = musicSection([rawMusicCard()])
+
+  assert.deepEqual(
+    parseLocalVideoMusicTracks(videoInfo({ items: [...Array.from({ length: 32 }, () => chaptersSection), music] })),
+    []
+  )
+  assert.deepEqual(
+    parseLocalVideoMusicTracks(videoInfo({ items: [...Array.from({ length: 31 }, () => chaptersSection), music] }))
+      .map(track => track.title),
+    ['Brighter Now (107315)']
+  )
+})

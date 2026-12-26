@@ -811,3 +811,56 @@ test('does not sweep an absurd list of empty localized description runs whole', 
   })
   assert.equal(watch.videoMetadataTexts.localizedDescriptionHtml, '')
 })
+
+test('bounds the stored description HTML thousands of short runs expand into', async () => {
+  const watch = await loadMetadata({
+    playability_status: { status: 'OK' },
+    basic_info: { title: 'Video title', short_description: 'x'.repeat(5000), duration: 42 },
+    secondary_info: {
+      description: {
+        text: 'x'.repeat(5000),
+        runs: Array.from({ length: 5000 }, () => ({ text: 'x', bold: true }))
+      }
+    },
+    page: [],
+  })
+  assert.ok(watch.videoMetadataTexts.localizedDescriptionHtml.length <= 20_000)
+  assert.ok(watch.videoMetadataTexts.localizedDescriptionHtml.endsWith('</b>'))
+  assert.ok(watch.videoDescription.length <= 20_000)
+})
+
+test('examines at most 32 structured description sections for panel metadata', async () => {
+  const filler = () => new YTNodes.VideoDescriptionCourseSection({
+    sectionTitle: { simpleText: 'Explore the podcast' },
+    mediaLockups: []
+  })
+  const load = async (fillers) => {
+    const content = descriptionPanel()
+    content.items.unshift(...Array.from({ length: fillers }, filler))
+    return loadMetadata({
+      playability_status: { status: 'OK' },
+      basic_info: { title: 'Player title', short_description: 'Player description', view_count: 42 },
+      page: [{}, { engagement_panels: [{ panel_identifier: 'engagement-panel-structured-description', content }] }],
+    })
+  }
+
+  // The header and body are the first sections past the bound
+  const pastBound = await load(32)
+  assert.equal(pastBound.videoTitle, 'Player title')
+  assert.equal(pastBound.videoDescription, 'Player description')
+
+  const withinBound = await load(29)
+  assert.equal(withinBound.videoTitle, 'Description-panel title')
+  assert.equal(withinBound.videoDescription, 'Localized description')
+})
+
+test('bounds the stored description HTML an escaped short description expands into', async () => {
+  const watch = await loadMetadata({
+    playability_status: { status: 'OK' },
+    basic_info: { title: 'Video title', short_description: `x${'&'.repeat(4999)}`, duration: 42 },
+    page: [],
+  })
+  assert.ok(watch.videoMetadataTexts.descriptionHtml.length <= 20_000)
+  assert.ok(watch.videoMetadataTexts.descriptionHtml.endsWith('&amp;'))
+  assert.equal(watch.videoDescription, watch.videoMetadataTexts.descriptionHtml)
+})

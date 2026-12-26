@@ -25,6 +25,12 @@ export const MAX_VIDEO_KEYWORDS = 100
 export const MAX_MUSIC_TRACKS = 100
 // A description section lists a handful of games, people, or playlists.
 export const MAX_DESCRIPTION_SECTION_ITEMS = 100
+// A structured description carries a handful of sections (title, body,
+// games, music, people, a course), like a channel's tabs, so no more
+// sections than that are examined across every type: sections of a type
+// a parser skips spend the bound too, instead of being swept whole
+// before a later section is reached.
+export const MAX_DESCRIPTION_SECTIONS = 32
 export const MAX_CHANNEL_TABS = 32
 export const MAX_CHANNEL_TAGS = 100
 export const MAX_ALLOWED_REGIONS = 256

@@ -160,3 +160,21 @@ test('examined games items spend the section item budget', () => {
   ]))
   assert.deepEqual(sections.map(section => section.items.length), [20])
 })
+
+test('examines at most 32 structured description sections across types', () => {
+  const emptyCourse = () => new YTNodes.VideoDescriptionCourseSection({
+    sectionTitle: { simpleText: 'Explore the podcast' },
+    mediaLockups: []
+  })
+
+  // Sections of another type spend the bound too, so the people
+  // section past it is not reached however few items precede it
+  assert.deepEqual(
+    parseLocalVideoDescriptionSections(videoInfo('Music', [...Array.from({ length: 32 }, emptyCourse), peopleSection])),
+    []
+  )
+  const sections = parseLocalVideoDescriptionSections(
+    videoInfo('Music', [...Array.from({ length: 31 }, emptyCourse), peopleSection])
+  )
+  assert.deepEqual(sections.map(section => section.title), ['People mentioned'])
+})

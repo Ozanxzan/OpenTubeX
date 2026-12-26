@@ -71,3 +71,50 @@ test('cuts show season and collaborator names', () => {
   assert.equal(collaborators[0].subtitle.length, 500)
   assert.equal(collaborators[0].handle, '@handle')
 })
+
+test('bounds the HTML thousands of short runs expand into without splitting markup', () => {
+  // Each run's plain text is one character, within a description's
+  // 5000-character bound, but its formatting expands it many times
+  const formatted = parseLocalTextRuns(
+    Array.from({ length: 5000 }, () => ({ text: 'x', bold: true, italics: true, strikethrough: true }))
+  )
+  assert.ok(formatted.length <= 20_000)
+  assert.ok(formatted.endsWith('</s>'))
+  assert.ok(!/<[^>]*$/.test(formatted))
+
+  const links = parseLocalTextRuns(Array.from({ length: 5000 }, () => ({
+    text: 'x',
+    endpoint: { metadata: { page_type: 'WEB_PAGE_TYPE_BROWSE', url: `/${'a'.repeat(100)}` }, payload: {} }
+  })))
+  assert.ok(links.length <= 20_000)
+  assert.ok(links.endsWith('</a>'))
+  assert.ok(!/<[^>]*$/.test(links))
+
+  // A run cut inside its label keeps its closing tag within the bound
+  const cutLink = parseLocalTextRuns([{
+    text: 'x',
+    endpoint: { metadata: { page_type: 'WEB_PAGE_TYPE_BROWSE', url: '/example' }, payload: {} }
+  }, { text: 'y'.repeat(30_000), bold: true }])
+  assert.ok(cutLink.length <= 20_000)
+  assert.ok(cutLink.endsWith('</b>'))
+
+  // Trimming a nested run for its closers can drop an inner opening
+  // tag; its closer must not be left stray at the bound
+  const nestedTail = parseLocalTextRuns([
+    { text: 'x'.repeat(19_985) },
+    { text: 'y'.repeat(100), bold: true, italics: true, strikethrough: true }
+  ])
+  assert.ok(nestedTail.length <= 20_000)
+  assert.ok(nestedTail.endsWith('<s></s>'))
+})
+
+test('cuts an absurd accessibility label a short icon-link run expands into', () => {
+  const html = parseLocalTextRuns([{
+    text: '   \u2022 Example...  ',
+    attachment: { element: { type: { imageType: { image: { sources: [{ url: 'https://www.gstatic.com/youtube/img/watch/yt_favicon.png' }] } } } } },
+    accessibility_label: `YouTube Channel Link: Example ${'x'.repeat(200_000)}`,
+    endpoint: { metadata: { page_type: 'WEB_PAGE_TYPE_WATCH', url: '/watch?v=AAAAAAAAAAA' }, payload: {} }
+  }])
+  assert.ok(html.length < 600)
+  assert.ok(html.endsWith('</a>'))
+})

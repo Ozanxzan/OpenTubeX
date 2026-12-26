@@ -157,3 +157,46 @@ test('keeps at most 100 games across sections', () => {
   assert.equal(games.length, 100)
   assert.equal(games.at(-1).title, 'Game 99')
 })
+
+test('examines at most 32 structured description sections across types', () => {
+  const people = () => new YTNodes.VideoAttributesSectionView(
+    rawGamesSection({ imageStyle: 'VIDEO_ATTRIBUTE_IMAGE_STYLE_SQUARE', title: 'Example Person', onTap: undefined })
+  )
+  const games = new YTNodes.VideoAttributesSectionView(rawGamesSection())
+
+  assert.deepEqual(parseLocalVideoGames(videoInfo({ items: [...Array.from({ length: 32 }, people), games] })), [])
+  assert.deepEqual(
+    parseLocalVideoGames(videoInfo({ items: [...Array.from({ length: 31 }, people), games] })).map(game => game.title),
+    ['Hytale']
+  )
+})
+
+test('examined non-games items spend the games item budget', () => {
+  const section = (title, imageStyle, count) => new YTNodes.VideoAttributesSectionView({
+    headerTitle: title,
+    videoAttributeViewModels: Array.from({ length: count }, (_, index) => ({
+      videoAttributeViewModel: {
+        image: { sources: [{ url: 'https://example.com/image.jpg', width: 160, height: 224 }] },
+        imageStyle,
+        title: `${title} ${index}`,
+        subtitle: '2026',
+        onTap: { innertubeCommand: {} }
+      }
+    }))
+  })
+
+  const games = parseLocalVideoGames(videoInfo({
+    items: [
+      section('People mentioned', 'VIDEO_ATTRIBUTE_IMAGE_STYLE_SQUARE', 80),
+      section('Games', 'VIDEO_ATTRIBUTE_IMAGE_STYLE_PORTRAIT', 80)
+    ]
+  }))
+  assert.equal(games.length, 20)
+  assert.equal(games.at(-1).title, 'Games 19')
+  assert.deepEqual(parseLocalVideoGames(videoInfo({
+    items: [
+      section('People mentioned', 'VIDEO_ATTRIBUTE_IMAGE_STYLE_SQUARE', 100),
+      section('Games', 'VIDEO_ATTRIBUTE_IMAGE_STYLE_PORTRAIT', 1)
+    ]
+  })), [])
+})

@@ -12,9 +12,9 @@ import { parseLocalVideoGames } from '../../src/renderer/helpers/video-games.js'
 import { parseLocalVideoMusicTracks } from '../../src/renderer/helpers/video-music.js'
 import { parseLocalVideoSummary } from '../../src/renderer/helpers/video-summary.js'
 import { getYouTubeTextLanguage, parseInRequestLanguage, parseYouTubeDate } from '../../src/renderer/helpers/youtube-text.js'
-import { boundedMediaUrl, limitMediaList, MAX_CAPTION_TRACKS, MAX_MEDIA_FORMATS, MAX_RECOMMENDED_VIDEOS, MAX_THUMBNAILS, MAX_VIDEO_KEYWORDS } from '../../src/mediaLimits.js'
+import { boundedMediaUrl, limitMediaList, MAX_CAPTION_TRACKS, MAX_DESCRIPTION_SECTIONS, MAX_MEDIA_FORMATS, MAX_RECOMMENDED_VIDEOS, MAX_THUMBNAILS, MAX_VIDEO_KEYWORDS } from '../../src/mediaLimits.js'
 import { boundedText, MAX_DISPLAY_NAME_LENGTH, MAX_TITLE_LENGTH } from '../../src/platforms/normalize.js'
-import { boundEntryTextValue, MAX_ENTRY_DESCRIPTION_LENGTH } from '../../src/renderer/helpers/api/invidious-feed-parsers.js'
+import { boundEntryTextValue, MAX_ENTRY_DESCRIPTION_LENGTH, MAX_POST_TEXT_LENGTH } from '../../src/renderer/helpers/api/invidious-feed-parsers.js'
 import { withTimeoutFallback } from '../../src/sharedUtils.js'
 import { loadModule } from './load-module.mjs'
 import { loadWatch } from './watch.mjs'
@@ -75,6 +75,7 @@ export async function loadLocalVideo(info, options = {}) {
     boundedMediaUrl,
     limitMediaList,
     MAX_CAPTION_TRACKS,
+    MAX_DESCRIPTION_SECTIONS,
     MAX_MEDIA_FORMATS,
     MAX_RECOMMENDED_VIDEOS,
     MAX_THUMBNAILS,
@@ -84,6 +85,7 @@ export async function loadLocalVideo(info, options = {}) {
     MAX_TITLE_LENGTH,
     boundEntryTextValue,
     MAX_ENTRY_DESCRIPTION_LENGTH,
+    MAX_POST_TEXT_LENGTH,
     getViewportWidth: () => options.windowWidth ?? 1000,
     formatNumber: String,
     formatSubscriberCount: String,

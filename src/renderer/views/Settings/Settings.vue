@@ -1650,8 +1650,9 @@ async function navigateToSection(sectionType) {
  * @param {number} index
  */
 function activateSectionTabByKey(event, index) {
-  // Alt/Cmd+arrows navigate back and forward, Ctrl+Home/End scroll the page
-  if (event.altKey || event.ctrlKey || event.metaKey) return
+  // Alt/Cmd+arrows navigate back and forward, Ctrl/Shift+Home/End scroll the page or extend a selection
+  if (event.altKey || event.ctrlKey || event.metaKey ||
+    (event.shiftKey && (event.key === 'Home' || event.key === 'End'))) return
   event.preventDefault()
   const tabs = activeSettingsSection.value.tabs
   const rtl = getComputedStyle(event.currentTarget).direction === 'rtl'
@@ -1966,8 +1967,10 @@ function getSearchTargetText(element) {
  * @param {KeyboardEvent} event
  */
 function handleSettingsSearchKeydown(event) {
-  // Ctrl+Enter and Alt/Cmd+arrows keep their browser meaning, as on the tabs
-  if (event.altKey || event.ctrlKey || event.metaKey) return
+  // Ctrl+Enter and Alt/Cmd+arrows keep their browser meaning, as on the tabs;
+  // Shift+Enter and Shift+Home/End belong to text selection in the field
+  if (event.altKey || event.ctrlKey || event.metaKey ||
+    (event.shiftKey && (event.key === 'Enter' || event.key === 'Home' || event.key === 'End'))) return
   if (isComposingKey(event) || settingsSearchResults.value.length === 0) return
   if (event.key === 'ArrowDown') {
     event.preventDefault()
@@ -1985,8 +1988,9 @@ function handleSettingsSearchKeydown(event) {
  * @param {KeyboardEvent} event
  */
 function handleSearchResultKeydown(event) {
-  // Alt/Cmd+arrows navigate back and forward, Ctrl+Home/End scroll the page
-  if (event.altKey || event.ctrlKey || event.metaKey) return
+  // Alt/Cmd+arrows navigate back and forward, Ctrl/Shift+Home/End scroll the page or extend a selection
+  if (event.altKey || event.ctrlKey || event.metaKey ||
+    (event.shiftKey && (event.key === 'Home' || event.key === 'End'))) return
   const buttons = [...settingsSearchResultListRef.value?.querySelectorAll('button') ?? []]
   const index = buttons.indexOf(event.target)
   if (index === -1) return

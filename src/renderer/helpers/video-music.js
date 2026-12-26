@@ -1,6 +1,6 @@
 import { YTNodes } from 'youtubei.js'
 
-import { boundedMediaUrl, limitMediaList, MAX_MUSIC_TRACKS } from '../../mediaLimits.js'
+import { boundedMediaUrl, limitMediaList, MAX_DESCRIPTION_SECTIONS, MAX_MUSIC_TRACKS } from '../../mediaLimits.js'
 import { boundedText, MAX_DISPLAY_NAME_LENGTH, MAX_TITLE_LENGTH } from '../../platforms/normalize.js'
 import { isVideoId } from '../../sharedUtils.js'
 
@@ -47,7 +47,7 @@ export function parseLocalVideoMusicTracks(videoInfo) {
   /** @type {import('youtubei.js').YTNodes.StructuredDescriptionContent | undefined} */
   const structuredDescription = panels
     .find(panel => panel?.panel_identifier === 'engagement-panel-structured-description')?.content
-  const sections = Array.isArray(structuredDescription?.items) ? structuredDescription.items : []
+  const sections = limitMediaList(structuredDescription?.items, MAX_DESCRIPTION_SECTIONS)
 
   const tracks = []
 

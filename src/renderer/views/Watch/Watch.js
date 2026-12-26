@@ -130,9 +130,9 @@ import {
 } from '../../helpers/player/utils'
 import { buildCaptionList } from '../../helpers/player/captionTracks'
 import { getCaptionTranslationSource, isDubbedCaptionLanguage, isSameLanguage } from '../../../captionLanguages'
-import { boundedMediaUrl, limitMediaList, MAX_CAPTION_TRACKS, MAX_MEDIA_FORMATS, MAX_RECOMMENDED_VIDEOS, MAX_THUMBNAILS, MAX_VIDEO_KEYWORDS } from '../../../mediaLimits'
+import { boundedMediaUrl, limitMediaList, MAX_CAPTION_TRACKS, MAX_DESCRIPTION_SECTIONS, MAX_MEDIA_FORMATS, MAX_RECOMMENDED_VIDEOS, MAX_THUMBNAILS, MAX_VIDEO_KEYWORDS } from '../../../mediaLimits'
 import { boundedText, MAX_DISPLAY_NAME_LENGTH, MAX_TITLE_LENGTH } from '../../../platforms/normalize.js'
-import { boundEntryTextValue, MAX_ENTRY_DESCRIPTION_LENGTH } from '../../helpers/api/invidious-feed-parsers.js'
+import { boundEntryTextValue, MAX_ENTRY_DESCRIPTION_LENGTH, MAX_POST_TEXT_LENGTH } from '../../helpers/api/invidious-feed-parsers.js'
 import { preloadRssEpisodes } from '../../helpers/player/upcomingMediaPreload'
 import { getMusicTrackArtist, MUSIC_MEDIA_TYPE } from '../../helpers/player/musicMediaType'
 import { getYatteeStoryboard, getYatteeStreamExpiry, isYatteeServerPlayableOnAndroid } from '../../helpers/api/yattee'
@@ -2225,10 +2225,11 @@ export default defineComponent({
         /** @type {import('youtubei.js').YTNodes.StructuredDescriptionContent | undefined} */
         const structuredDescription = result.page[1]?.engagement_panels
           ?.find(panel => panel.panel_identifier === 'engagement-panel-structured-description')?.content
-        const titleHeader = structuredDescription?.items?.find(item => item.is(YTNodes.VideoTitleHeaderView))
-        const descriptionHeader = structuredDescription?.items?.find(item => item.is(YTNodes.VideoDescriptionHeader))
-        const descriptionChannel = structuredDescription?.items?.find(item => item.is(YTNodes.VideoDescriptionInfocardsSection))
-        const descriptionBody = structuredDescription?.items?.find(item => item.is(YTNodes.ExpandableVideoDescriptionBody))
+        const descriptionSections = limitMediaList(structuredDescription?.items, MAX_DESCRIPTION_SECTIONS)
+        const titleHeader = descriptionSections.find(item => item.is(YTNodes.VideoTitleHeaderView))
+        const descriptionHeader = descriptionSections.find(item => item.is(YTNodes.VideoDescriptionHeader))
+        const descriptionChannel = descriptionSections.find(item => item.is(YTNodes.VideoDescriptionInfocardsSection))
+        const descriptionBody = descriptionSections.find(item => item.is(YTNodes.ExpandableVideoDescriptionBody))
         const originalTitle = result.basic_info.title?.trim() ?? ''
         // extract localised title first and fall back to the not localised one
         const localizedTitle = boundedText(result.primary_info?.title?.text?.trim() || titleHeader?.video_title.text?.trim() || descriptionHeader?.title.text?.trim() || originalTitle, MAX_TITLE_LENGTH)
@@ -2405,8 +2406,12 @@ export default defineComponent({
         }
         this.videoPublished = Number.isFinite(published) ? published : 0
 
-        // The description is HTML, like the parsed text runs, while the short description is plain text
-        const shortDescription = escapeHTML(result.basic_info.short_description ?? '')
+        // The description is HTML, like the parsed text runs, while the short description is plain text.
+        // Escaping expands it, so the HTML is cut like a post's, without
+        // splitting an entity that is then stored and rendered as-is
+        const shortDescription = /** @type {string} */ (boundEntryTextValue(
+          escapeHTML(result.basic_info.short_description ?? ''), MAX_POST_TEXT_LENGTH
+        )).replace(/&[#\w]*$/, '')
         let parsedDescription = null
         if (localizedDescription?.runs) {
           try {

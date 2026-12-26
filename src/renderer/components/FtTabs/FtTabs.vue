@@ -58,6 +58,10 @@ function markUserSelection(event) {
   if (event.type === 'click' && !onTab) return
   const keys = onTab ? ['Enter', ' ', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'] : ['ArrowLeft', 'ArrowRight']
   if (event.type === 'keydown' && !keys.includes(event.key)) return
+  // Modified navigation keys are shortcuts, not a tab selection: the tab
+  // handlers leave Ctrl/Alt/Meta keys and Shift+Home/End alone.
+  if (event.type === 'keydown' && (event.ctrlKey || event.altKey || event.metaKey ||
+    (event.shiftKey && (event.key === 'Home' || event.key === 'End')))) return
   userSelection = event
   // Keep the event through native handlers and Vue's selection update.
   clearTimeout(selectionResetTimer)

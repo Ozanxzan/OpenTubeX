@@ -389,8 +389,9 @@ async function getLocalHashtagMore(generation) {
  * @param {KeyboardEvent} event
  */
 function focusTab(tab, event) {
-  // Alt/Cmd+arrows navigate back and forward, Ctrl+Home/End scroll the page
-  if (event.altKey || event.ctrlKey || event.metaKey) return
+  // Alt/Cmd+arrows navigate back and forward, Ctrl/Shift+Home/End scroll the page or extend a selection
+  if (event.altKey || event.ctrlKey || event.metaKey ||
+    (event.shiftKey && (event.key === 'Home' || event.key === 'End'))) return
 
   event.preventDefault()
   store.dispatch('showOutlines')
