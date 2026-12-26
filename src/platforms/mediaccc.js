@@ -27,6 +27,8 @@ const CONFERENCE_CACHE_MS = 10 * 60_000
 
 /** Acronyms are case-sensitive, and some have spaces. Dot-only ones would climb API paths. */
 const ACRONYM_PATTERN = /^(?!\.+$)[\w. -]{1,100}$/
+/** Talk GUIDs are UUIDs, older and imported ones shorter words with hyphens */
+const GUID_PATTERN = /^[\w-]{1,100}$/
 const PAGE_PATTERN = /^[1-9]\d{0,5}$/
 
 /**
@@ -97,7 +99,9 @@ function parseConference(data) {
  * @returns {PlatformItem | null}
  */
 function parseEvent(event, conference) {
-  if (!event || typeof event !== 'object' || typeof event.guid !== 'string' || !event.guid) return null
+  // A GUID past the pattern would be retained whole in the cached
+  // conference lists and the item's seen key, however long the answer made it
+  if (!event || typeof event !== 'object' || typeof event.guid !== 'string' || !GUID_PATTERN.test(event.guid)) return null
   const url = talkUrl(event.frontend_link)
   if (!url) return null
   const author = boundedText(conference?.name, MAX_DISPLAY_NAME_LENGTH) || boundedText(event.conference_title, MAX_DISPLAY_NAME_LENGTH)

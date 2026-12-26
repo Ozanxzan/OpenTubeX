@@ -288,3 +288,16 @@ test('keeps only the page of talk search results that was asked for', async () =
   assert.equal(widePage.results.length, 25)
   assert.equal(widePage.continuation, '2')
 })
+
+test('drops talks whose GUID is not a GUID', async () => {
+  const events = [
+    event(1, { guid: 'x'.repeat(100_000) }),
+    event(2, { guid: 'a\nb' }),
+    event(3, { guid: 'c02bd379-1017-4bf2-88d0-cef5b8df9af0' }),
+    event(4, { guid: 'import-79ae19c603ca8c97ea' })
+  ]
+  const { fetch } = fakeFetch(() => Response.json({ events }, { headers: { total: '4', 'per-page': '25' } }))
+  const page = await mediaccc.search(fetch, 'talk', 'videos', null)
+  assert.deepEqual(page.results.map(result => result.kind === 'item' && result.item.id),
+    ['c02bd379-1017-4bf2-88d0-cef5b8df9af0', 'import-79ae19c603ca8c97ea'])
+})

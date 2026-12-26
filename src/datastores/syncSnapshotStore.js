@@ -208,7 +208,13 @@ export function diffSnapshot(saved, snapshot) {
     const moved = before?.position !== position
     if (levels > 0 && isRecord(value)) {
       const path = [...parent, key]
-      if (moved || !before?.entries) changed.push([JSON.stringify(path), JSON.stringify([position, {}])])
+      // Emptying a split object rewrites its row: the row in storage may be
+      // a value beside its entries, or damaged or missing, and removing
+      // only the entries would let that row stand for the empty object.
+      if (moved || !before?.entries ||
+        (before.entries.size > 0 && Object.keys(value).length === 0)) {
+        changed.push([JSON.stringify(path), JSON.stringify([position, {}])])
+      }
       return { position, entries: compareEntries(before?.entries, value, path, () => levels - 1) }
     }
     // Most parts are unchanged, so their path is only built for a change.
@@ -233,9 +239,24 @@ export function partsFromRows(rows) {
   /** @type {Part} */
   const root = { position: 0, entries: new Map() }
   for (const [id, data] of rows) {
-    /** @type {string[]} */
-    const path = JSON.parse(id)
-    const [position, value] = JSON.parse(data)
+    // A row nothing here wrote, or one damaged in storage, must not keep
+    // every read and save of the snapshot failing: skip it, and the parts
+    // around it still hold the rest of the baseline.
+    /** @type {unknown} */
+    let path
+    /** @type {unknown} */
+    let row
+    try {
+      path = JSON.parse(id)
+      row = JSON.parse(data)
+    } catch {
+      continue
+    }
+    if (!Array.isArray(path) || path.length === 0 ||
+      path.length > splitLevels(path[0]) + 1 ||
+      !path.every(key => typeof key === 'string') ||
+      !Array.isArray(row) || row.length < 2 || !Number.isFinite(row[0])) continue
+    const [position, value] = row
     let parent = root
     for (let index = 0; index < path.length - 1; index++) {
       const entries = /** @type {Map<string, Part>} */ (parent.entries)
@@ -249,6 +270,10 @@ export function partsFromRows(rows) {
     const part = entries.get(key)
     if (isRecord(value) && Object.keys(value).length === 0) {
       entries.set(key, { position, entries: part?.entries ?? new Map() })
+    } else if (part?.entries?.size) {
+      // A value row beside rows for its entries, which no save writes:
+      // the entries win, whichever row came first.
+      part.position = position
     } else {
       entries.set(key, { position, value })
     }

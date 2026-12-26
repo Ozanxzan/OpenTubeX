@@ -191,6 +191,38 @@ test('a save after another process saved never mixes their parts', async (t) => 
   assertSnapshot(await second.read(), latest)
 })
 
+test('a damaged row does not keep the snapshot from being read or saved', async (t) => {
+  const { store } = datastore(t)
+  const snapshots = createSyncSnapshotStore(() => store, legacySetting(undefined))
+  const saved = { history: history(2), subscriptions: ['channel'] }
+  await snapshots.write(JSON.stringify(saved))
+
+  // Rows no save writes: unparseable, no path, no value, a position that is
+  // not a number, a path deeper than any part, and a value beside the
+  // history entries it conflicts with.
+  const { meta } = await store.readRowsAsync('snapshotRevision')
+  await store.writeRowsAsync([
+    ['oops', '[0,{}]'],
+    ['["playlists"]', 'not json'],
+    ['[]', '[0,1]'],
+    ['["watchStats"]', '[0]'],
+    ['["liveReminders"]', '["first",[]]'],
+    [JSON.stringify(Array(100).fill('scopes')), '[0,1]'],
+    ['["history"]', '[0,["a"]]'],
+  ], [], { key: 'snapshotRevision', expected: meta, next: 'damaged' })
+
+  const reopened = createSyncSnapshotStore(() => store, legacySetting(undefined))
+  assertSnapshot(await reopened.read(), saved)
+  // Emptying the history must not let the value row beside its entries
+  // stand for it once the entries are gone.
+  const emptied = { history: {}, subscriptions: ['channel'] }
+  await reopened.write(JSON.stringify(emptied))
+  assertSnapshot(await createSyncSnapshotStore(() => store, legacySetting(undefined)).read(), emptied)
+  const next = { history: history(1), subscriptions: ['other'] }
+  await reopened.write(JSON.stringify(next))
+  assertSnapshot(await createSyncSnapshotStore(() => store, legacySetting(undefined)).read(), next)
+})
+
 test('the settings keep the snapshot in its own datastore', async (t) => {
   const db = { settings: datastore(t).store, syncSnapshot: datastore(t).store }
   const snapshot = JSON.stringify({ history: history(10) })
