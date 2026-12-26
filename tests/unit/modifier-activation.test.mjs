@@ -446,8 +446,10 @@ test('phone picker leaves Shift+Home and Shift+End alone', () => {
 
 test('command palette arrows and pages do not move on modified keys', () => {
   const source = read('src/renderer/components/FtCommandPalette/FtCommandPalette.vue')
+  // `.exact` keeps modified keys out; preventing the plain key happens in
+  // the handler, after the IME composition guard.
   for (const key of ['down', 'up', 'page-down', 'page-up']) {
-    assert.match(source, new RegExp(`@keydown\\.${key}\\.exact\\.prevent=`), key)
+    assert.match(source, new RegExp(`@keydown\\.${key}\\.exact=`), key)
   }
 
   // Ctrl/Cmd+Home/End select the boundary on purpose, but adding Alt makes
@@ -456,6 +458,7 @@ test('command palette arrows and pages do not move on modified keys', () => {
   const code = source.slice(source.indexOf('function selectBoundaryByKey'), source.indexOf('\nfunction selectCommand'))
   const calls = []
   const api = vm.runInNewContext(`${code}\n;({ selectBoundaryByKey })`, {
+    isComposingKey: () => false,
     selectBoundary: index => calls.push(index),
   })
   for (const modifiers of [{ altKey: true }, { ctrlKey: true, altKey: true }, { metaKey: true, altKey: true },
@@ -1179,6 +1182,7 @@ test('command palette, prompt, phone switcher and tutorial leave modified Escape
   const palette = vm.runInNewContext(
     `${paletteSource.slice(paletteSource.indexOf('function handleDialogKeydown'), paletteSource.indexOf('</script>'))}\n;({ handleDialogKeydown })`,
     {
+      isComposingKey: () => false,
       close: () => paletteCalls.push('close'),
       inputRef: { value: null },
       closeButtonRef: { value: null },
@@ -1388,7 +1392,7 @@ test('other JS Enter actions require plain Enter too', () => {
   const findCalls = []
   const find = vm.runInNewContext(
     `${findBar.slice(findBar.indexOf('function handleFindbarEnter'), findBar.indexOf('function openFindbar'))}\n;({ handleFindbarEnter })`,
-    { findInPage: backwards => findCalls.push(backwards === true) }
+    { isComposingKey: () => false, findInPage: backwards => findCalls.push(backwards === true) }
   )
   for (const modifiers of MODIFIERS) {
     const event = keyEvent('Enter', modifiers)

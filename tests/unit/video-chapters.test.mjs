@@ -36,6 +36,53 @@ test('caps Innertube and description chapter titles at a display length, keeping
   assert.ok(chapters.every(chapter => Object.isFrozen(chapter)))
 })
 
+test('sorts chapters and drops ones that cannot be played', () => {
+  // A description can list its chapters out of order, repeat a start later,
+  // and name a time past the end; chapter navigation, looping and the
+  // end-of-chapter sleep timer all read the list as sorted by start
+  const chapters = methods.extractChaptersFromDescription(
+    '1:00 Second\n0:00 First\n2:00 Past the end\n1:00 Second, replaced'
+  )
+  methods.finalizeChapters(chapters, 120)
+  assert.deepEqual(chapters.map(chapter => [chapter.title, chapter.startSeconds, chapter.endSeconds]), [
+    ['First', 0, 60],
+    ['Second, replaced', 60, 120]
+  ])
+
+  // Innertube markers reach the same last step with their raw start times
+  const markers = [
+    { title: 'Not a time', startSeconds: Number.NaN, endSeconds: 0 },
+    { title: 'Before the start', startSeconds: -5, endSeconds: 0 },
+    { title: 'Later', startSeconds: 90, endSeconds: 0 },
+    { title: 'Earlier', startSeconds: 30, endSeconds: 0 }
+  ]
+  methods.finalizeChapters(markers, 120)
+  assert.deepEqual(markers.map(chapter => [chapter.title, chapter.startSeconds, chapter.endSeconds]), [
+    ['Earlier', 30, 90],
+    ['Later', 90, 120]
+  ])
+
+  const unplayable = [{ title: 'Past the end', startSeconds: 120, endSeconds: 0 }]
+  methods.finalizeChapters(unplayable, 120)
+  assert.deepEqual(unplayable, [])
+
+  const empty = []
+  methods.finalizeChapters(empty, 120)
+  assert.deepEqual(empty, [])
+
+  // A last chapter just before the end stays, and an unknown duration
+  // drops nothing
+  const tail = [{ title: 'Tail', startSeconds: 119, endSeconds: 0 }]
+  methods.finalizeChapters(tail, 120)
+  assert.deepEqual(tail.map(chapter => [chapter.startSeconds, chapter.endSeconds]), [[119, 120]])
+  const unknownLength = [
+    { title: 'Later', startSeconds: 90, endSeconds: 0 },
+    { title: 'Earlier', startSeconds: 30, endSeconds: 0 }
+  ]
+  methods.finalizeChapters(unknownLength, Number.NaN)
+  assert.deepEqual(unknownLength.map(chapter => chapter.title), ['Earlier', 'Later'])
+})
+
 test('does not read ratios, scores or impossible seconds as chapters', () => {
   const chapters = methods.extractChaptersFromDescription(
     '0:00 Intro\n16:9 Widescreen version\n2:1 Final score\n12:99 Bonus\n1:90:00 Later\n90:00 Real chapter'

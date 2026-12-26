@@ -5,7 +5,7 @@
         class="commandPaletteBackdrop"
         @pointerdown.self.stop
         @click.self.stop="close"
-        @keydown.esc.exact="close"
+        @keydown.esc.exact="handleBackdropEscape"
       >
         <section
           class="commandPalette"
@@ -34,13 +34,13 @@
                 :aria-controls="listId"
                 :aria-activedescendant="activeOptionId"
                 :aria-describedby="statusId"
-                @keydown.down.exact.prevent="moveSelection(1)"
-                @keydown.up.exact.prevent="moveSelection(-1)"
-                @keydown.page-down.exact.prevent="moveSelectionByPage(1)"
-                @keydown.page-up.exact.prevent="moveSelectionByPage(-1)"
+                @keydown.down.exact="moveSelection(1, $event)"
+                @keydown.up.exact="moveSelection(-1, $event)"
+                @keydown.page-down.exact="moveSelectionByPage(1, $event)"
+                @keydown.page-up.exact="moveSelectionByPage(-1, $event)"
                 @keydown.home="selectBoundaryByKey($event, 0)"
                 @keydown.end="selectBoundaryByKey($event, displayedCommands.length - 1)"
-                @keydown.enter.exact.prevent="runSelectedCommand"
+                @keydown.enter.exact="runSelectedCommand"
               >
             </label>
             <button
@@ -199,6 +199,7 @@ import { createLibraryVideoIndex, createSubscriptionVideoIndex, hasDownloadSearc
 import { findIndexedVideos } from '../../helpers/channelIndex'
 import { ModalLeaveTransition } from '../../helpers/modalTransition'
 import { restoreOverlayScrollTop, scrollOverlayToEnd } from '../../helpers/overlayScrollbars'
+import { isComposingKey } from '../../helpers/imeComposition'
 import { getLocalizedShortcut } from '../../helpers/utils'
 import { useFullscreenTeleportTarget } from '../../composables/useFullscreenTeleportTarget'
 import { useScrollClamp } from '../../composables/useScrollClamp'
@@ -516,7 +517,24 @@ function close() {
   emit('close')
 }
 
-function moveSelection(direction) {
+/**
+ * Escape cancels an IME composition in the search field before it closes
+ * the palette; the dialog handler lets it bubble here.
+ * @param {KeyboardEvent} event
+ */
+function handleBackdropEscape(event) {
+  if (!isComposingKey(event)) close()
+}
+
+/**
+ * @param {number} direction
+ * @param {KeyboardEvent} event
+ */
+function moveSelection(direction, event) {
+  // Arrows pick an IME candidate while composing, so they are not ours
+  // to prevent or act on until the composition ends.
+  if (isComposingKey(event)) return
+  event.preventDefault()
   const length = displayedCommands.value.length
   if (length === 0) return
   selectedIndex.value = (selectedIndex.value + direction + length) % length
@@ -527,8 +545,11 @@ function moveSelection(direction) {
  * Moves the selection by about as many results as fit in the list, without
  * wrapping around.
  * @param {-1 | 1} direction
+ * @param {KeyboardEvent} event
  */
-function moveSelectionByPage(direction) {
+function moveSelectionByPage(direction, event) {
+  if (isComposingKey(event)) return
+  event.preventDefault()
   const length = displayedCommands.value.length
   if (length === 0) return
   const rows = Math.max(1, Math.floor((resultsRef.value?.clientHeight ?? 0) / rowExtent.value) - 1)
@@ -551,7 +572,7 @@ function selectBoundary(index) {
  * @param {number} index
  */
 function selectBoundaryByKey(event, index) {
-  if (event.altKey || event.shiftKey || (!event.ctrlKey && !event.metaKey)) return
+  if (isComposingKey(event) || event.altKey || event.shiftKey || (!event.ctrlKey && !event.metaKey)) return
   event.preventDefault()
   selectBoundary(index)
 }
@@ -561,7 +582,13 @@ function selectCommand(command) {
   if (index !== -1) selectedIndex.value = index
 }
 
-function runSelectedCommand() {
+/**
+ * @param {KeyboardEvent} event
+ */
+function runSelectedCommand(event) {
+  // Enter confirms an IME composition instead of running a command.
+  if (isComposingKey(event)) return
+  event.preventDefault()
   if (selectedCommand.value) runCommand(selectedCommand.value)
 }
 
@@ -579,6 +606,7 @@ function scrollSelectionIntoView() {
 }
 
 function handleDialogKeydown(event) {
+  if (isComposingKey(event)) return
   if (event.key === 'Escape' && !event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey) {
     event.preventDefault()
     event.stopPropagation()

@@ -19,7 +19,7 @@
       :aria-label="t('Find in page')"
       @input="findInPage"
       @keydown.enter="handleFindbarEnter"
-      @keydown.esc.exact.prevent="closeFindbar"
+      @keydown.esc.exact="handleFindbarEscape"
     >
     <span
       class="findbarStatus"
@@ -77,6 +77,7 @@ import { useI18n } from 'vue-i18n'
 
 import store from '../../store/index'
 import { KeyboardShortcuts } from '../../../constants'
+import { isComposingKey } from '../../helpers/imeComposition'
 import { matchesKeyboardShortcut } from '../../helpers/keyboardShortcuts'
 import { findTextMatches } from '../../helpers/textSearch'
 import { tabRuntimeRegistry } from '../../tabs/TabRuntimeRegistry'
@@ -175,9 +176,20 @@ function handleFindbarNavigationShortcut(event) {
  * @param {KeyboardEvent} event
  */
 function handleFindbarEnter(event) {
-  if (event.ctrlKey || event.altKey || event.metaKey) return
+  // Enter confirms an IME composition instead of finding the next match.
+  if (isComposingKey(event) || event.ctrlKey || event.altKey || event.metaKey) return
   event.preventDefault()
   findInPage(event.shiftKey)
+}
+
+/**
+ * Escape cancels an IME composition before it closes the find bar.
+ * @param {KeyboardEvent} event
+ */
+function handleFindbarEscape(event) {
+  if (isComposingKey(event)) return
+  event.preventDefault()
+  closeFindbar()
 }
 
 function openFindbar() {

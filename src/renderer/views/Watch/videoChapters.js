@@ -19,12 +19,28 @@ function capChapterTitle(title) {
 /** Chapters that SponsorBlock users wrote, for videos without their own, and the last steps for every chapter list. */
 export const videoChaptersMethods = {
   finalizeChapters: function (chapters, videoLengthSeconds) {
+    // Chapter navigation, looping and the end-of-chapter sleep timer read
+    // the list as sorted by start, but a description can list its chapters
+    // out of order and Innertube markers carry their raw start times, so
+    // drop the ones that cannot be played and sort the rest. A repeated
+    // start keeps the later chapter, as the readers' replacement does.
+    const playable = chapters
+      .filter(chapter => Number.isFinite(chapter.startSeconds) && chapter.startSeconds >= 0 &&
+        !(Number.isFinite(videoLengthSeconds) && videoLengthSeconds > 0 &&
+          chapter.startSeconds >= videoLengthSeconds))
+      .sort((chapterA, chapterB) => chapterA.startSeconds - chapterB.startSeconds)
+    const deduplicated = []
+    for (const chapter of playable) {
+      if (deduplicated.at(-1)?.startSeconds === chapter.startSeconds) deduplicated.pop()
+      deduplicated.push(chapter)
+    }
     // The readers stop at the cap; this keeps any other list to it too
-    if (chapters.length > MAX_VIDEO_CHAPTERS) chapters.length = MAX_VIDEO_CHAPTERS
+    if (deduplicated.length > MAX_VIDEO_CHAPTERS) deduplicated.length = MAX_VIDEO_CHAPTERS
+    chapters.splice(0, chapters.length, ...deduplicated)
     for (const chapter of chapters) {
       chapter.title = capChapterTitle(chapter.title)
     }
-    this.addChaptersEndSeconds(chapters, videoLengthSeconds)
+    if (chapters.length > 0) this.addChaptersEndSeconds(chapters, videoLengthSeconds)
 
     // prevent vue from adding reactivity which isn't needed
     // as the chapter objects are read-only after this anyway
