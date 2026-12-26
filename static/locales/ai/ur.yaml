@@ -100,6 +100,7 @@ Download for Arm64: 'Arm64 کے لیے ڈاؤن لوڈ کریں'
 Outdated WebView: 'Android System WebView {version} OpenTubeX کے لیے بہت پرانا ہے، اس لیے ایپ کے کچھ حصے خراب نظر آ سکتے ہیں یا کام نہیں کر سکتے۔ Android System WebView کو ورژن {minimum} یا نئے ورژن پر اپ ڈیٹ کریں، یا ڈویلپر کے اختیارات میں نیا WebView نفاذ منتخب کریں۔'
 Update WebView: اپ ڈیٹ کریں
 Global:
+  Skip to Main Content: مرکزی مواد پر جائیں
   Counts:
     Playlist Count: '1 پلے لسٹ | {count} پلے لسٹس'
     Hashtag Count: '1 ہیش ٹیگ | {count} ہیش ٹیگز'

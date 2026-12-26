@@ -73,6 +73,7 @@ See changes and update: Vedi le modifiche e aggiorna
 Dismiss: Ignora
 Update to {version}: Aggiorna alla versione {version}
 Global:
+  Skip to Main Content: Vai al contenuto principale
   Counts:
     Playlist Count: '1 playlist | {count} di playlist | {count} playlist'
     Hashtag Count: '1 hashtag | {count} di hashtag | {count} hashtag'

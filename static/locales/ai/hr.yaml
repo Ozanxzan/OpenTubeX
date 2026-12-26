@@ -73,6 +73,7 @@ See changes and update: Pogledaj promjene i ažuriraj
 Dismiss: Odbaci
 Update to {version}: Ažuriraj na {version}
 Global:
+  Skip to Main Content: Preskoči na glavni sadržaj
   Counts:
     Playlist Count: '{count} popis za reprodukciju | {count} popisa za reprodukciju | {count} popisa za reprodukciju'
     Hashtag Count: '{count} hashtag | {count} hashtaga | {count} hashtagova'

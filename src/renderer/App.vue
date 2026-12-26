@@ -26,6 +26,14 @@
     :style="appStyle"
   >
     <AmbientBackdrop />
+    <!-- First tab stop, so keyboard users can pass the navigation. The hash
+         router owns the fragment, so the click moves the focus itself. -->
+    <a
+      class="skipToMainContent"
+      href="#main-content"
+      :inert="isAnyPromptOpen"
+      @click.prevent="focusMainContent"
+    >{{ t('Global.Skip to Main Content') }}</a>
     <TabBar
       v-if="tabBarPosition"
       :inert="isAnyPromptOpen"
@@ -77,8 +85,10 @@
       :inert="isAnyPromptOpen"
     />
     <FtFlexBox
+      id="main-content"
       class="flexBox routerView"
       role="main"
+      tabindex="-1"
       :inert="isAnyPromptOpen && !rotationFullscreen"
     >
       <template v-if="usesLogicalTabs">
@@ -1651,9 +1661,29 @@ watch(television, enabled => {
   }
 }, { immediate: true })
 onBeforeUnmount(() => removeRemoteNavigation?.())
+function focusMainContent() {
+  document.getElementById('main-content')?.focus({ preventScroll: true })
+}
+
 // Back from a video returns the remote's focus to where the page had it.
+// Other navigation whose focused element left with the old page would drop
+// the focus on the body, so the next Tab starts over at the navigation.
+// The main content takes it instead, once the leaving page's fade has
+// unmounted it. A control the new page focused itself, such as the player
+// or a search field, keeps the focus, as does one the user tabbed to.
 watch(() => route.fullPath, () => {
-  if (television.value) requestAnimationFrame(() => requestAnimationFrame(restorePageFocus))
+  if (television.value) {
+    requestAnimationFrame(() => requestAnimationFrame(restorePageFocus))
+    return
+  }
+  const focusIfLost = () => {
+    const focused = document.activeElement
+    if (!isAnyPromptOpen.value && (focused === null || focused === document.body)) {
+      focusMainContent()
+    }
+  }
+  focusIfLost()
+  setTimeout(focusIfLost, 200)
 }, { flush: 'post' })
 
 // On <html>, like hideOutlines, so every list in the document matches.

@@ -73,6 +73,7 @@ See changes and update: Gweld y newidiadau a diweddaru
 Dismiss: Cau
 Update to {version}: Diweddaru i {version}
 Global:
+  Skip to Main Content: Neidio i’r prif gynnwys
   Counts:
     Playlist Count: '{count} rhestr chwarae | 1 rhestr chwarae | {count} restr chwarae | {count} rhestr chwarae | {count} rhestr chwarae | {count} rhestr chwarae'
     Hashtag Count: '{count} hashnod | 1 hashnod | {count} hashnod | {count} hashnod | {count} hashnod | {count} hashnod'

@@ -281,7 +281,9 @@ async function liveStatuses(fetch, ids, signal) {
   const failed = new Set()
   const batches = []
   for (let start = 0; start < ids.length; start += LIVE_STATUS_BATCH) batches.push(ids.slice(start, start + LIVE_STATUS_BATCH))
-  await Promise.all(batches.map(async (batch) => {
+  // Bounded like the feed's uploads: thousands of subscriptions would
+  // otherwise fire every batch at the live API at once.
+  await mapConcurrently(batches, FEED_CONCURRENCY, async (batch) => {
     const query = new URLSearchParams(batch.map(id => ['uids[]', id]))
     let data
     try {
@@ -299,7 +301,7 @@ async function liveStatuses(fetch, ids, signal) {
       const id = mid(room?.uid)
       if (id) rooms.set(id, room)
     }
-  }))
+  })
   return { rooms, failed }
 }
 
@@ -626,12 +628,15 @@ function parseChannelUrl(url) {
 /**
  * The collections whose first page loaded, by ID, so that their later pages
  * don't load the whole collection again.
- * @type {Map<string, { loaded: number, season: { playlist: PlatformPlaylist, items: PlatformItem[] } }>}
+ * @type {Map<string, { loaded: number, order: number, season: { playlist: PlatformPlaylist, items: PlatformItem[] } }>}
  */
 const loadedSeasons = new Map()
+let seasonLoadOrder = 0
 
 /**
- * A collection for a page of it. The first page loads it again.
+ * A collection for a page of it. The first page loads it again. Paging
+ * renews the cached list's age and place, like media.ccc conferences, so
+ * later pages slice the list the first page showed.
  * @param {PlatformFetch} fetch
  * @param {string} id
  * @param {number} page
@@ -639,12 +644,20 @@ const loadedSeasons = new Map()
  */
 async function seasonForPage(fetch, id, page, signal) {
   const cached = loadedSeasons.get(id)
-  if (page > 1 && cached && Date.now() - cached.loaded < SEASON_CACHE_MS) return cached.season
+  if (page > 1 && cached && Date.now() - cached.loaded < SEASON_CACHE_MS) {
+    loadedSeasons.delete(id)
+    loadedSeasons.set(id, { ...cached, loaded: Date.now() })
+    return cached.season
+  }
+  const order = ++seasonLoadOrder
   const season = await loadSeason(fetch, id, signal)
-  loadedSeasons.delete(id)
   if (!season) return null
-  loadedSeasons.set(id, { loaded: Date.now(), season })
-  if (loadedSeasons.size > SEASON_CACHE_SIZE) loadedSeasons.delete(/** @type {string} */ (loadedSeasons.keys().next().value))
+  // A load that started later already cached a newer list
+  if ((loadedSeasons.get(id)?.order ?? 0) < order) {
+    loadedSeasons.delete(id)
+    loadedSeasons.set(id, { loaded: Date.now(), order, season })
+    if (loadedSeasons.size > SEASON_CACHE_SIZE) loadedSeasons.delete(/** @type {string} */ (loadedSeasons.keys().next().value))
+  }
   return season
 }
 

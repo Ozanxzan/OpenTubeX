@@ -75,6 +75,7 @@ See changes and update: Паглядзець змены і абнавіць
 Dismiss: Адхіліць
 Update to {version}: Абнавіць да версіі {version}
 Global:
+  Skip to Main Content: Перайсці да асноўнага зместу
   Counts:
     Playlist Count: '{count} плэйліст | {count} плэйлісты | {count} плэйлістоў'
     Hashtag Count: '{count} хэштэг | {count} хэштэгі | {count} хэштэгаў'

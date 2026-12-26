@@ -28,13 +28,14 @@
 }
 
 /* Leave room around the pill tabs so their borders stay clear of the strip's
-   edges and the resting horizontal scrollbar sits below them. */
+   edges and the resting horizontal scrollbar sits below them. 1px each side
+   of the 48px strip leaves a tab's inner height at 44px. */
 .capacitorTabletTabsViewport {
   box-sizing: border-box;
   align-self: stretch;
   flex: 1 1 auto;
   min-inline-size: 0;
-  padding-block: 4px;
+  padding-block: 1px;
   overflow: auto hidden;
 }
 
@@ -119,19 +120,19 @@
   min-inline-size: 0;
   block-size: 100%;
   padding-inline: 14px 6px;
-  border-start-start-radius: calc(19px * var(--ui-roundness));
-  border-end-start-radius: calc(19px * var(--ui-roundness));
+  border-start-start-radius: calc(22px * var(--ui-roundness));
+  border-end-start-radius: calc(22px * var(--ui-roundness));
 }
 
 .capacitorTabletTabClose {
-  flex: 0 0 38px;
-  inline-size: 38px;
+  flex: 0 0 44px;
+  inline-size: 44px;
   block-size: 100%;
   font-size: 14px;
   color: var(--tertiary-text-color);
 
-  /* Half of the 38px inner height, concentric with the tab's pill corner. */
-  border-radius: calc(19px * var(--ui-roundness));
+  /* Half of the 44px inner height, concentric with the tab's pill corner. */
+  border-radius: calc(22px * var(--ui-roundness));
   transition:
     background-color var(--motion-fast-effects),
     color var(--motion-fast-effects),
@@ -139,13 +140,13 @@
 }
 
 .capacitorTabletNewTab {
-  flex: 0 0 40px;
-  inline-size: 40px;
-  block-size: 40px;
+  flex: 0 0 44px;
+  inline-size: 44px;
+  block-size: 44px;
   font-size: 16px;
   color: var(--secondary-text-color);
 
-  /* Half of the 40px target, so the press morph starts moving at once. */
+  /* Half of the 44px target, so the press morph starts moving at once. */
   border-radius: var(--shape-corner-large-increased);
   transition:
     background-color var(--motion-fast-effects),
@@ -305,8 +306,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  flex: 0 0 38px;
-  min-inline-size: 38px;
+  flex: 0 0 44px;
+  min-inline-size: 44px;
   block-size: 100%;
   cursor: pointer;
 }

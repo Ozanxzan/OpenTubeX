@@ -73,6 +73,7 @@ See changes and update: Se ändringarna och uppdatera
 Dismiss: Avfärda
 Update to {version}: Uppdatera till {version}
 Global:
+  Skip to Main Content: Hoppa till huvudinnehåll
   Counts:
     Playlist Count: '1 spellista | {count} spellistor'
     Hashtag Count: '1 hashtagg | {count} hashtaggar'

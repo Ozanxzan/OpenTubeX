@@ -45,6 +45,7 @@ See changes and update: Voir les modifications et mettre à jour
 Dismiss: Ignorer
 Update to {version}: Mettre à jour vers {version}
 Global:
+  Skip to Main Content: Aller au contenu principal
   Counts:
     Playlist Count: '{count} playlist | {count} de playlists | {count} playlists'
     Hashtag Count: '{count} mot-clé | {count} de mots-clés | {count} mots-clés'

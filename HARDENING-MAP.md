@@ -48,8 +48,8 @@ total sesuai aturan 7.
 | search-feeds-api | pencarian, feed, parsing respons Invidious/Innertube/RSS | sudah dikeraskan 2026-12-26 (ronde 2+7, sebagian: Popular per instance, handle %40, parser komunitas/RSS, kontinuitas terfilter, cap query; verifikasi live dicatat)
 | i18n-locale | `static/locales`, string terjemahan, format tanggal/angka | sudah dikeraskan 2026-12-26 (ronde 3+8, sebagian: region br/cy/eo, format kustom gregory, validator placeholder, plural; tooltip modifier 47 locale dan plural manusia tidak lengkap dicatat)
 | build-deploy | `_scripts/`, konfigurasi rspack/web, Cloudflare Pages, service worker | sudah dikeraskan 2026-12-26 (ronde 3+8, sebagian: 404 aset, Vary proxy; Docker/Caddy/Electron/Capacitor dan chunk Settings dicatat)
-| a11y-keyboard | fokus keyboard, aria, navigasi gamepad/remote | sedang dikerjakan pekerja 1 2026-12-26 (ronde 9, penyelesaian sisa)
-| performa | daftar panjang, windowing, observer, animasi, beban library besar | sedang dikerjakan pekerja 2 2026-12-26 (ronde 9, penyelesaian sisa)
+| a11y-keyboard | fokus keyboard, aria, navigasi gamepad/remote | sudah dikeraskan 2026-12-26 (ronde 4+9, sebagian: skip link, fokus navigasi, auto-page, tab, tablet, link metadata; FtIconButton global dan verifikasi perangkat dicatat)
+| performa | daftar panjang, windowing, observer, animasi, beban library besar | sudah dikeraskan 2026-12-26 (ronde 4+9, sebagian: Bilibili concurrency, media.ccc paging; section Settings async dan antrian tonton dicatat)
 
 Catatan: semua wilayah sudah dikeraskan sebagian ronde 1-4.
 Ronde berikutnya menyelesaikan sisa tiap wilayah, paling lama tidak
@@ -393,7 +393,7 @@ aman, publishedText non-string, auto-load halaman kosong dibatasi 5
 lalu tombol Fetch more. Test peninjau 298 lulus, import-preview lulus.
 Sisa: PlatformSearchResults auto-page kosong belum dibatasi sama.
 
-### 2026-12-26 ronde 8, commit ronde 8
+### 2026-12-26 ronde 8, commit `277407d40`
 
 Pekerja 1 (i18n-locale): nama region br/cy/eo dari Intl.DisplayNames,
 format tanggal kustom gregory/latn, validator placeholder locale
@@ -408,3 +408,19 @@ build sungguhan, chunk Settings 864 KB dicatat.
 
 Peninjau ronde 8: validator literal interpolasi dan count implisit,
 plural Polandia saudara, Vary wildcard, komentar _headers 404 diluruskan.
+
+### 2026-12-26 ronde 9, commit ronde ini
+
+Pekerja 1 (a11y-keyboard): skip link dan fokus sesudah navigasi,
+PlatformSearchResults auto-page kosong dibatasi, tab ExternalChannel
+Home/End, tab tablet Capacitor 44px, link metadata ExternalMedia
+target sentuh. Sisa FtIconButton global 40px dan verifikasi perangkat.
+
+Pekerja 2 (performa): Bilibili live-status konkurensi 4, media.ccc
+paging 50 dengan cache. Section Settings async 881 KB dan antrian
+tonton snapshot dicatat dengan desain/alasan.
+
+Peninjau ronde 9: skip link :focus, ExternalChannel auto-page kosong,
+tab modifier, tablet tepat 44px, overlap link metadata, cache
+media.ccc/Bilibili sliding LRU dan guard urutan load, test abort.
+Sisa auto-page ExternalPlaylist/ExternalCategory/TwitchPage.

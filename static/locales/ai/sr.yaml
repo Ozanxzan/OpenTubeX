@@ -75,6 +75,7 @@ See changes and update: Погледај измене и ажурирај
 Dismiss: Одбаци
 Update to {version}: Ажурирај на {version}
 Global:
+  Skip to Main Content: Пређи на главни садржај
   Counts:
     Playlist Count: '{count} плејлиста | {count} плејлисте | {count} плејлиста'
     Hashtag Count: '{count} хеш-ознака | {count} хеш-ознаке | {count} хеш-ознака'

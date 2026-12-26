@@ -73,6 +73,7 @@ See changes and update: Προβολή αλλαγών και ενημέρωση
 Dismiss: Απόρριψη
 Update to {version}: Ενημέρωση στην έκδοση {version}
 Global:
+  Skip to Main Content: Μετάβαση στο κύριο περιεχόμενο
   Counts:
     Playlist Count: '1 λίστα αναπαραγωγής | {count} λίστες αναπαραγωγής'
     Hashtag Count: '1 χάσταγκ | {count} χάσταγκ'

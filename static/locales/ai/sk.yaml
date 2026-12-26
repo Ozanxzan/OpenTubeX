@@ -73,6 +73,7 @@ See changes and update: Zobraziť zmeny a aktualizovať
 Dismiss: Zavrieť
 Update to {version}: Aktualizovať na verziu {version}
 Global:
+  Skip to Main Content: Preskočiť na hlavný obsah
   Counts:
     Playlist Count: '1 playlist | {count} playlisty | {count} playlistov'
     Hashtag Count: '1 hashtag | {count} hashtagy | {count} hashtagov'

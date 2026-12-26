@@ -423,6 +423,26 @@
   overflow-wrap: anywhere;
 }
 
+/* Inline in the metadata row, so the touch target grows into the space
+   around the text instead of making the row taller. The gaps around and
+   between metadata rows grow with it, so the target does not reach the
+   title or the row above or below it and steal their taps. */
+@media (any-pointer: coarse), (width <= 680px) {
+  .externalMediaHeaderText {
+    gap: 14px;
+  }
+
+  .externalMediaMainMetrics {
+    row-gap: 24px;
+  }
+
+  .externalMediaSiteLink,
+  .liveCategoryLink {
+    padding-block: 14px;
+    margin-block: -14px;
+  }
+}
+
 .externalMediaExtra {
   padding: 16px;
 }

@@ -73,6 +73,7 @@ See changes and update: "Gwelet ar c'hemmoù ha hizivaat"
 Dismiss: "Leuskel a-gostez"
 Update to {version}: "Hizivaat da {version}"
 Global:
+  Skip to Main Content: Mont d’ar penn danvez
   Counts:
     Playlist Count: '{count} roll-lenn | {count} roll-lenn | {count} roll-lenn | {count} a rolloù-lenn | {count} roll-lenn'
     Hashtag Count: '{count} ger-klik | {count} c''her-klik | {count} ger-klik | {count} a c''herioù-klik | {count} ger-klik'

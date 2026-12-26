@@ -75,6 +75,7 @@ See changes and update: Se ændringer, og opdater
 Dismiss: Afvis
 Update to {version}: Opdater til {version}
 Global:
+  Skip to Main Content: Spring til hovedindhold
   Counts:
     Playlist Count: '1 playliste | {count} playlister'
     Hashtag Count: '1 hashtag | {count} hashtags'

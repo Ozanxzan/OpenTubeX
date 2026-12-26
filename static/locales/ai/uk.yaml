@@ -73,6 +73,7 @@ See changes and update: Переглянути зміни й оновити
 Dismiss: Відхилити
 Update to {version}: Оновити до версії {version}
 Global:
+  Skip to Main Content: Перейти до основного вмісту
   Counts:
     Playlist Count: '{count} плейліст | {count} плейлісти | {count} плейлістів'
     Hashtag Count: '{count} хештег | {count} хештеги | {count} хештегів'

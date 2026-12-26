@@ -73,6 +73,7 @@ See changes and update: Sjå endringane og oppdater
 Dismiss: Avvis
 Update to {version}: Oppdater til {version}
 Global:
+  Skip to Main Content: Hopp til hovudinnhald
   Counts:
     Playlist Count: '1 speleliste | {count} spelelister'
     Hashtag Count: '1 emneknagg | {count} emneknaggar'

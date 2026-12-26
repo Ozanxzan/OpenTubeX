@@ -5,6 +5,7 @@ Dismiss: Odrzuć
 Resize Panel: Zmień rozmiar panelu
 Tabs Unloaded To Free Memory: Aby zwolnić pamięć, uśpiono {count} ostatnio nieużywaną kartę | Aby zwolnić pamięć, uśpiono {count} ostatnio nieużywane karty | Aby zwolnić pamięć, uśpiono {count} ostatnio nieużywanych kart
 Global:
+  Skip to Main Content: Przejdź do głównej treści
   Counts:
     Playlist Count: '1 playlista | {count} playlisty | {count} playlist'
     Hashtag Count: '1 hasztag | {count} hasztagi | {count} hasztagów'

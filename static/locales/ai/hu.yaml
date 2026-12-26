@@ -73,6 +73,7 @@ See changes and update: Változások megtekintése és frissítés
 Dismiss: Bezárás
 Update to {version}: Frissítés a(z) {version} verzióra
 Global:
+  Skip to Main Content: Ugrás a fő tartalomra
   Counts:
     Playlist Count: '1 lejátszási lista | {count} lejátszási lista'
     Hashtag Count: '1 címke | {count} címke'

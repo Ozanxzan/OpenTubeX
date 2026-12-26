@@ -19,6 +19,7 @@ Resize Panel: تغيير حجم اللوحة
 Find in page: البحث في الصفحة
 Dismiss: 'تجاهل'
 Global:
+  Skip to Main Content: تخطَّ إلى المحتوى الرئيسي
   Counts:
     Playlist Count: '{count} قائمة تشغيل | قائمة تشغيل واحدة | قائمتا تشغيل ({count}) | {count} قوائم تشغيل | {count} قائمة تشغيل | {count} قائمة تشغيل'
     Hashtag Count: '{count} هاشتاج | هاشتاج واحد | هاشتاجان ({count}) | {count} هاشتاجات | {count} هاشتاج | {count} هاشتاج'

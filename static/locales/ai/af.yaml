@@ -102,6 +102,7 @@ Download for Arm64: 'Laai af vir Arm64'
 Outdated WebView: 'Android System WebView {version} is te oud vir OpenTubeX, dus kan dele van die app gebreek lyk of nie werk nie. Dateer Android System WebView op na weergawe {minimum} of nuwer, of kies ''n nuwer WebView-implementering in Ontwikkelaaropsies.'
 Update WebView: Werk by
 Global:
+  Skip to Main Content: Spring na hoofinhoud
   Counts:
     Playlist Count: '1 afspeellys | {count} afspeellyste'
     Hashtag Count: '1 hutsmerk | {count} hutsmerke'

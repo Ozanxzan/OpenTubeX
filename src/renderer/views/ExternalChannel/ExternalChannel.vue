@@ -97,7 +97,7 @@
             :data-channel-tab="tab"
             @click="changeTab(tab)"
             @keydown.space.enter.prevent="changeTab(tab)"
-            @keydown.left.right="focusNextTab(tab, $event)"
+            @keydown.left.right.home.end="focusNextTab(tab, $event)"
           >
             <FtIcon
               :icon="TAB_ICONS[tab]"
@@ -148,7 +148,7 @@
             v-if="page.continuation !== null"
             :key="`${currentTab}:${autoLoadRevision}`"
             :loading="page.loading"
-            :paused="page.error"
+            :paused="page.error || (page.emptyPages ?? 0) >= MAX_EMPTY_PAGES"
             @load-next-page="loadMore"
           >
             <div
@@ -236,7 +236,7 @@ const errorMessage = computed(() => {
 })
 
 const currentTab = ref('videos')
-/** @type {Record<string, { results: import('../../../platforms/types').PlatformResult[], continuation: string | null, loading: boolean, error: boolean, cause: unknown, loaded: boolean }>} */
+/** @type {Record<string, { results: import('../../../platforms/types').PlatformResult[], continuation: string | null, loading: boolean, error: boolean, cause: unknown, loaded: boolean, emptyPages?: number }>} */
 // Shallow, as results only change as a whole. Deeply reactive results would
 // wrap every item in a proxy and copy each page through them.
 const pages = shallowReactive({})
@@ -342,7 +342,12 @@ async function loadPage(tab, more = false, firstPage = undefined) {
   try {
     const result = await (firstPage ?? platform.value.getChannelPage(getPlatformFetch(platform.value.id), channel.value, tab, more ? current.continuation : null, loadController?.signal))
     if (generation !== loadGeneration) return
+    const shownBefore = more ? current.results.length : 0
     current.results = more ? appendPlatformResults(current.results, result.results) : result.results
+    // Pages that add nothing still have a continuation, and automatic
+    // loading asks for the next one as soon as it shows. After this many
+    // in a row it waits for the button, like PlatformSearchResults.
+    current.emptyPages = current.results.length > shownBefore ? 0 : (current.emptyPages ?? 0) + 1
     current.continuation = result.continuation
     current.loaded = true
     rememberLoadedPages()
@@ -357,8 +362,13 @@ async function loadPage(tab, more = false, firstPage = undefined) {
 }
 
 const autoLoadRevision = useAutoLoadRevision(() => page.value.continuation)
+const MAX_EMPTY_PAGES = 5
 
 function loadMore() {
+  // Automatic loading is paused after empty pages, so a call then is the
+  // button asking for more pages again.
+  const current = pages[currentTab.value]
+  if (current && (current.emptyPages ?? 0) >= MAX_EMPTY_PAGES) current.emptyPages = 0
   loadPage(currentTab.value, true)
 }
 
@@ -389,11 +399,18 @@ function setTabRef(tab, element) {
  * @param {KeyboardEvent} event
  */
 function focusNextTab(tab, event) {
-  // Alt+Left and Alt+Right navigate back and forward
-  if (event.altKey) return
+  // Alt+Left and Alt+Right navigate back and forward, as do Cmd+Left and
+  // Cmd+Right, and Ctrl+Home and Ctrl+End scroll to the page's ends
+  if (event.altKey || event.ctrlKey || event.metaKey) return
   event.preventDefault()
-  const back = (event.key === 'ArrowLeft') !== (getComputedStyle(event.currentTarget).direction === 'rtl')
   const tabs = platform.value.channelTabs
+  if (event.key === 'Home' || event.key === 'End') {
+    const next = event.key === 'Home' ? tabs[0] : tabs[tabs.length - 1]
+    changeTab(next)
+    tabRefs.get(next)?.focus()
+    return
+  }
+  const back = (event.key === 'ArrowLeft') !== (getComputedStyle(event.currentTarget).direction === 'rtl')
   const index = tabs.indexOf(tab)
   const next = tabs[(index + (back ? tabs.length - 1 : 1)) % tabs.length]
   changeTab(next)

@@ -27,7 +27,7 @@
         v-if="continuation !== null"
         :key="`${searchKey}:${autoLoadRevision}`"
         :loading="loading"
-        :paused="error !== null"
+        :paused="error !== null || emptyPages >= MAX_EMPTY_PAGES"
         @load-next-page="loadMore"
       >
         <div
@@ -100,6 +100,11 @@ const continuation = ref(/** @type {string | null} */ (null))
 const loading = ref(false)
 /** What failed the last page, and whether it was a later one */
 const error = shallowRef(/** @type {{ cause: unknown, more: boolean } | null} */ (null))
+// Pages that add nothing still have a continuation, and automatic loading
+// asks for the next one as soon as it shows. After this many in a row it
+// waits for the button instead of paging without end, like SearchPage.
+const MAX_EMPTY_PAGES = 5
+const emptyPages = ref(0)
 let generation = 0
 /** @type {AbortController | null} */
 let loadController = null
@@ -127,11 +132,14 @@ async function search(more) {
   if (!more) {
     results.value = []
     continuation.value = null
+    emptyPages.value = 0
   }
   try {
     const page = await props.platform.search(getPlatformFetch(props.platform.id), props.query, props.type, more ? continuation.value : null, controller.signal, searchOptions.value)
     if (current !== generation) return
+    const shownBefore = results.value.length
     results.value = more ? appendPlatformResults(results.value, page.results) : page.results
+    emptyPages.value = results.value.length > shownBefore ? 0 : emptyPages.value + 1
     continuation.value = page.continuation
   } catch (searchError) {
     if (current !== generation) return
@@ -145,6 +153,9 @@ async function search(more) {
 const autoLoadRevision = useAutoLoadRevision(() => continuation.value)
 
 function loadMore() {
+  // Automatic loading is paused after empty pages, so a call then is the
+  // button asking for more pages again.
+  if (emptyPages.value >= MAX_EMPTY_PAGES) emptyPages.value = 0
   if (!loading.value && continuation.value !== null) search(true)
 }
 

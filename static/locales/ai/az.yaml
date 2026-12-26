@@ -73,6 +73,7 @@ See changes and update: Dəyişikliklərə bax və yenilə
 Dismiss: Bağla
 Update to {version}: "{version} versiyasına yenilə"
 Global:
+  Skip to Main Content: Əsas məzmuna keç
   Counts:
     Playlist Count: '1 pleylist | {count} pleylist'
     Hashtag Count: '1 hashtag | {count} hashtag'

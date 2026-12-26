@@ -73,6 +73,7 @@ See changes and update: Katso muutokset ja päivitä
 Dismiss: Ohita
 Update to {version}: Päivitä versioon {version}
 Global:
+  Skip to Main Content: Siirry pääsisältöön
   Counts:
     Playlist Count: '1 soittolista | {count} soittolistaa'
     Hashtag Count: '1 avainsana | {count} avainsanaa'

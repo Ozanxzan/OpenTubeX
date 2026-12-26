@@ -69,6 +69,7 @@ See changes and update: Виж промените и актуализирай
 Dismiss: Отхвърли
 Update to {version}: Актуализирай до {version}
 Global:
+  Skip to Main Content: Премини към основното съдържание
   Counts:
     Playlist Count: '1 плейлист | {count} плейлиста'
     Hashtag Count: '1 хаштаг | {count} хаштага'

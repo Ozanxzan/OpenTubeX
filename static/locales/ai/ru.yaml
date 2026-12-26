@@ -41,6 +41,7 @@ See changes and update: Посмотреть изменения и обнови�
 Dismiss: Отклонить
 Update to {version}: Обновить до версии {version}
 Global:
+  Skip to Main Content: Перейти к основному содержимому
   Counts:
     Playlist Count: '{count} плейлист | {count} плейлиста | {count} плейлистов'
     Hashtag Count: '{count} хештег | {count} хештега | {count} хештегов'

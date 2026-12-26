@@ -73,6 +73,7 @@ See changes and update: 查看更改并更新
 Dismiss: 忽略
 Update to {version}: 更新到 {version}
 Global:
+  Skip to Main Content: 跳到主要内容
   Counts:
     Playlist Count: '{count} 个播放列表'
     Hashtag Count: '{count} 个话题标签'

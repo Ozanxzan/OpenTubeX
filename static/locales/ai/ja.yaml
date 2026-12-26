@@ -73,6 +73,7 @@ See changes and update: 変更内容を確認して更新
 Dismiss: 閉じる
 Update to {version}: バージョン{version}に更新
 Global:
+  Skip to Main Content: メインコンテンツへスキップ
   Counts:
     Playlist Count: '{count} 件の再生リスト'
     Hashtag Count: '{count} 件のハッシュタグ'

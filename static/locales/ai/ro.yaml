@@ -73,6 +73,7 @@ See changes and update: Vedeți modificările și actualizați
 Dismiss: Închide
 Update to {version}: Actualizează la {version}
 Global:
+  Skip to Main Content: Sari la conținutul principal
   Counts:
     Playlist Count: '1 listă de redare | {count} liste de redare | {count} de liste de redare'
     Hashtag Count: '1 hashtag | {count} hashtaguri | {count} de hashtaguri'

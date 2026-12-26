@@ -150,6 +150,25 @@
   padding-inline: var(--safe-area-inset-inline-start) var(--safe-area-inset-inline-end);
 }
 
+/* Offscreen until focused, then above the navigation it skips */
+.skipToMainContent {
+  position: fixed;
+  inset-block-start: 8px;
+  inset-inline-start: 8px;
+  z-index: 1100;
+  padding-block: 12px;
+  padding-inline: 16px;
+  color: var(--primary-text-color);
+  background-color: var(--card-bg-color);
+  border-radius: var(--shape-corner-medium);
+  transform: translateY(calc(-100% - 16px));
+}
+
+/* Any focus, not only keyboard focus: a screen reader's cursor can land here too */
+.skipToMainContent:focus {
+  transform: none;
+}
+
 @media only screen and (width <= 680px) {
   .app.capacitorTabs :deep(.topNav),
   .app.capacitorTabs :deep(.sideNav) {
@@ -509,6 +528,14 @@
 
 .app.capacitorTabs > .routerView {
   position: relative;
+}
+
+/* The skip link's and navigation's focus target is the whole page, whose
+   outline would frame the content instead of showing a control */
+/* stylelint-disable-next-line a11y/no-outline-none -- see above */
+.app > .routerView:focus {
+  outline: none;
+  box-shadow: none;
 }
 
 @media (width <= 680px) {

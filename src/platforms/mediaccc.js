@@ -24,6 +24,11 @@ const WEB_HOSTS = ['media.ccc.de', 'www.media.ccc.de']
 const LATEST_COUNT = 20
 /** The talks per page of search results */
 const SEARCH_PAGE_SIZE = 25
+/** The talks per page of a conference, which the API lists at once */
+const PAGE_SIZE = 50
+/** How many conferences, and for how long, keep their talks for their later pages */
+const CONFERENCE_CACHE_SIZE = 4
+const CONFERENCE_CACHE_MS = 10 * 60_000
 
 /** Acronyms are case-sensitive, and some have spaces. Dot-only ones would climb API paths. */
 const ACRONYM_PATTERN = /^(?!\.+$)[\w. -]{1,100}$/
@@ -157,6 +162,58 @@ async function getConference(fetch, acronym, signal) {
   return { channel, items }
 }
 
+/** @type {Map<string, { loaded: number, order: number, conference: { channel: PlatformChannel, items: PlatformItem[] } }>} */
+const loadedConferences = new Map()
+let conferenceLoadOrder = 0
+
+/**
+ * A conference for a page of its talks. The first page loads it again, so
+ * reopening a conference shows its newest talks; later pages reuse the
+ * list the API gave at once instead of downloading it again per page.
+ * Paging keeps that list: its age and place in the cache renew on use, so
+ * a slow reader's later pages slice the list their first page showed
+ * instead of a newer one whose talks have shifted between pages.
+ * @param {PlatformFetch} fetch
+ * @param {string} acronym
+ * @param {number} page
+ * @param {AbortSignal} [signal]
+ */
+async function conferenceForPage(fetch, acronym, page, signal) {
+  const cached = loadedConferences.get(acronym)
+  if (page > 1 && cached && Date.now() - cached.loaded < CONFERENCE_CACHE_MS) {
+    loadedConferences.delete(acronym)
+    loadedConferences.set(acronym, { ...cached, loaded: Date.now() })
+    return cached.conference
+  }
+  const order = ++conferenceLoadOrder
+  const conference = await getConference(fetch, acronym, signal)
+  if (!conference) return null
+  // A load that started later already cached a newer list; this older
+  // snapshot must not replace it for the pages that follow that one.
+  if ((loadedConferences.get(acronym)?.order ?? 0) < order) {
+    loadedConferences.delete(acronym)
+    loadedConferences.set(acronym, { loaded: Date.now(), order, conference })
+    if (loadedConferences.size > CONFERENCE_CACHE_SIZE) {
+      loadedConferences.delete(/** @type {string} */ (loadedConferences.keys().next().value))
+    }
+  }
+  return conference
+}
+
+/**
+ * One page of a conference's talks, newest first.
+ * @param {{ items: PlatformItem[] } | null} conference
+ * @param {number} page
+ * @returns {PlatformPage}
+ */
+function talksPage(conference, page) {
+  const items = conference?.items ?? []
+  return {
+    results: items.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map(itemResult),
+    continuation: page * PAGE_SIZE < items.length ? String(page + 1) : null
+  }
+}
+
 /**
  * Conference pages, also when they show the talks of one of its tracks.
  * @param {string} url
@@ -209,18 +266,19 @@ const mediaccc = {
     return (await getConference(fetch, id, signal))?.channel ?? null
   },
 
-  // Conferences list all their talks at once
+  // Conferences list all their talks at once, which come in pages here so
+  // a conference with thousands of talks does not render them all at once
   async getChannelPage(fetch, channel, tab, continuation, signal) {
-    if (tab !== 'videos' || continuation !== null) return emptyPage()
-    const conference = await getConference(fetch, channel.id, signal)
-    return { results: conference?.items.map(itemResult) ?? [], continuation: null }
+    if (tab !== 'videos' || (continuation !== null && !PAGE_PATTERN.test(continuation))) return emptyPage()
+    const page = continuation === null ? 1 : Number(continuation)
+    return talksPage(await conferenceForPage(fetch, channel.id, page, signal), page)
   },
 
   async getChannelWithPage(fetch, id, tab, signal) {
-    const conference = await getConference(fetch, id, signal)
+    const conference = await conferenceForPage(fetch, id, 1, signal)
     return conference && {
       channel: conference.channel,
-      page: Promise.resolve(tab === 'videos' ? { results: conference.items.map(itemResult), continuation: null } : emptyPage())
+      page: Promise.resolve(tab === 'videos' ? talksPage(conference, 1) : emptyPage())
     }
   },
 

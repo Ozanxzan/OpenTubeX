@@ -73,6 +73,7 @@ See changes and update: Değişiklikleri gör ve güncelle
 Dismiss: Kapat
 Update to {version}: '{version} sürümüne güncelle'
 Global:
+  Skip to Main Content: Ana içeriğe atla
   Counts:
     Playlist Count: '1 oynatma listesi | {count} oynatma listesi'
     Hashtag Count: '1 hashtag | {count} hashtag'

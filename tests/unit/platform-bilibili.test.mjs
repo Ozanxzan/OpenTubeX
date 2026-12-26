@@ -282,3 +282,45 @@ test('names the channel of a series, which the series doesn\'t name', async () =
   assert.equal(page.continuation, '2')
   assert.equal((await bilibili.getPlaylist(fetch, 'series:23', null)).playlist, null)
 })
+
+test('looks up live rooms of many channels with bounded concurrency', async () => {
+  let inFlight = 0
+  let maxInFlight = 0
+  let liveRequests = 0
+  const fetch = async (url) => {
+    if (new URL(url).hostname === 'api.live.bilibili.com') {
+      liveRequests++
+      inFlight++
+      maxInFlight = Math.max(maxInFlight, inFlight)
+      await new Promise(resolve => setTimeout(resolve, 5))
+      inFlight--
+      return ok({})
+    }
+    return ok({ item: [], has_next: false })
+  }
+  const channels = Array.from({ length: 500 }, (_, index) => ({ ...CHANNEL, id: String(100000 + index) }))
+  const feed = await bilibili.getFeed(fetch, channels)
+  assert.equal(liveRequests, 10)
+  assert.ok(maxInFlight <= 4, `live requests in flight: ${maxInFlight}`)
+  assert.deepEqual(feed.failed, [])
+})
+
+test('stops starting live room batches when the feed is aborted', async () => {
+  let liveRequests = 0
+  const fetch = (url, init) => {
+    if (new URL(url).hostname !== 'api.live.bilibili.com') return Promise.resolve(ok({ item: [], has_next: false }))
+    liveRequests++
+    // Hangs until the request's signal aborts it, like a real fetch
+    return new Promise((resolve, reject) => {
+      init.signal.addEventListener('abort', () => reject(init.signal.reason), { once: true })
+    })
+  }
+  const channels = Array.from({ length: 500 }, (_, index) => ({ ...CHANNEL, id: String(200000 + index) }))
+  const controller = new AbortController()
+  const feed = bilibili.getFeed(fetch, channels, controller.signal)
+  // The first batches are in flight; the rest have not started
+  await new Promise(resolve => setTimeout(resolve, 10))
+  controller.abort()
+  await assert.rejects(feed, { name: 'AbortError' })
+  assert.equal(liveRequests, 4)
+})

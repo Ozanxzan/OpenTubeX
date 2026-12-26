@@ -153,3 +153,75 @@ test('talk search ignores pagination headers that are not counts', async () => {
   // The fifth page of 25 ends a total of 100; a negative page size never would
   assert.equal((await mediaccc.search(fetch, 'talk', 'videos', '5')).continuation, null)
 })
+
+test('pages a conference\'s talks instead of rendering them all at once', async () => {
+  const events = Array.from({ length: 120 }, (_, index) => event(index + 1, {
+    release_date: new Date(Date.UTC(2024, 0, index + 1)).toISOString()
+  }))
+  const { fetch, requests } = fakeFetch(() => Response.json({ ...conference(), events }))
+  const channel = { platform: 'mediaccc', id: 'exc24', name: 'Example Conference 2024', url: 'https://media.ccc.de/c/exc24' }
+
+  const first = await mediaccc.getChannelPage(fetch, channel, 'videos', null)
+  assert.equal(first.results.length, 50)
+  assert.equal(first.continuation, '2')
+  assert.equal(first.results[0].item.id, 'guid-120')
+
+  const second = await mediaccc.getChannelPage(fetch, channel, 'videos', first.continuation)
+  assert.equal(second.results.length, 50)
+  assert.equal(second.continuation, '3')
+  assert.equal(second.results[0].item.id, 'guid-70')
+
+  const third = await mediaccc.getChannelPage(fetch, channel, 'videos', second.continuation)
+  assert.equal(third.results.length, 20)
+  assert.equal(third.continuation, null)
+  assert.equal(third.results.at(-1).item.id, 'guid-1')
+
+  // Later pages reuse the list the API gave at once
+  assert.equal(requests.length, 1)
+  assert.deepEqual(await mediaccc.getChannelPage(fetch, channel, 'videos', '0'), { results: [], continuation: null })
+  assert.equal(requests.length, 1)
+})
+
+test('keeps a conference list while it is being paged, then loads it again', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: 1_700_000_000_000 })
+  const events = Array.from({ length: 120 }, (_, index) => event(index + 1, {
+    release_date: new Date(Date.UTC(2024, 0, index + 1)).toISOString()
+  }))
+  const { fetch, requests } = fakeFetch(() => Response.json({ ...conference(), events }))
+  const channel = { platform: 'mediaccc', id: 'exc24', name: 'Example Conference 2024', url: 'https://media.ccc.de/c/exc24' }
+
+  await mediaccc.getChannelPage(fetch, channel, 'videos', null)
+  // Nine minutes between pages: each page renews the list, so the third
+  // page still slices the first page's list instead of downloading it again
+  t.mock.timers.setTime(1_700_000_000_000 + 9 * 60_000)
+  await mediaccc.getChannelPage(fetch, channel, 'videos', '2')
+  t.mock.timers.setTime(1_700_000_000_000 + 18 * 60_000)
+  await mediaccc.getChannelPage(fetch, channel, 'videos', '3')
+  assert.equal(requests.length, 1)
+  // Left alone for over ten minutes, the next page loads the list again
+  t.mock.timers.setTime(1_700_000_000_000 + 29 * 60_000)
+  await mediaccc.getChannelPage(fetch, channel, 'videos', '2')
+  assert.equal(requests.length, 2)
+})
+
+test('a slower first page does not replace a newer conference list', async () => {
+  const talks = count => Array.from({ length: count }, (_, index) => event(index + 1, {
+    release_date: new Date(Date.UTC(2024, 0, index + 1)).toISOString()
+  }))
+  const answers = []
+  const fetch = () => new Promise(resolve => answers.push(resolve))
+  const channel = { platform: 'mediaccc', id: 'race24', name: 'Example Conference 2024', url: 'https://media.ccc.de/c/race24' }
+
+  const older = mediaccc.getChannelPage(fetch, channel, 'videos', null)
+  const newer = mediaccc.getChannelPage(fetch, channel, 'videos', null)
+  // The load that started second answers first, with one more talk
+  answers[1](Response.json({ ...conference(), events: talks(121) }))
+  await newer
+  answers[0](Response.json({ ...conference(), events: talks(120) }))
+  await older
+
+  // The next page slices the newer list (121 talks), not the older one
+  const second = mediaccc.getChannelPage(fetch, channel, 'videos', '2')
+  assert.equal(answers.length, 2)
+  assert.equal((await second).results[0].item.id, 'guid-71')
+})

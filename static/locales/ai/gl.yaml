@@ -73,6 +73,7 @@ See changes and update: Ver os cambios e actualizar
 Dismiss: Descartar
 Update to {version}: Actualizar á versión {version}
 Global:
+  Skip to Main Content: Ir ao contido principal
   Counts:
     Playlist Count: '1 lista de reprodución | {count} listas de reprodución'
     Hashtag Count: '1 cancelo | {count} cancelos'

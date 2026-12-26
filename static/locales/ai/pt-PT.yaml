@@ -23,6 +23,7 @@ See changes and update: Ver alterações e atualizar
 Dismiss: Ignorar
 Update to {version}: Atualizar para {version}
 Global:
+  Skip to Main Content: Saltar para o conteúdo principal
   Counts:
     Playlist Count: '1 lista de reprodução | {count} de listas de reprodução | {count} listas de reprodução'
     Hashtag Count: '1 hashtag | {count} de hashtags | {count} hashtags'

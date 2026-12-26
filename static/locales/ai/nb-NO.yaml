@@ -73,6 +73,7 @@ See changes and update: Se endringene og oppdater
 Dismiss: Avvis
 Update to {version}: Oppdater til {version}
 Global:
+  Skip to Main Content: Hopp til hovedinnhold
   Counts:
     Playlist Count: '1 spilleliste | {count} spillelister'
     Hashtag Count: '1 emneknagg | {count} emneknagger'

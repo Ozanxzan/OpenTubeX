@@ -8,6 +8,7 @@ Tabs Unloaded To Free Memory: Mälu vabastamiseks laaditi välja {count} vahekaa
 Resize Tab Bar: Muuda vahekaardiriba suurust
 Resize Panel: Muuda paneeli suurust
 Global:
+  Skip to Main Content: Liigu põhisisu juurde
   Counts:
     Playlist Count: '1 esitusloend | {count} esitusloendit'
     Hashtag Count: '1 teemaviide | {count} teemaviidet'
