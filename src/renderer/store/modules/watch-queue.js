@@ -1,6 +1,7 @@
 import { createWatchQueueState, watchQueueGetters, watchQueueMutations, PERSISTED_MUTATIONS, WATCH_QUEUE_WRITE_DELAY_MS } from '../../../watchQueue.js'
 import { createBrowserWatchQueue } from '../../helpers/browserWatchQueue.js'
 import { addAppExitTask } from '../../helpers/appExit.js'
+import { getLocalStorage } from '../../helpers/safeLocalStorage.js'
 
 export { createWatchQueueState, watchQueueGetters, watchQueueMutations, PERSISTED_MUTATIONS }
 
@@ -29,7 +30,7 @@ export function persistWatchQueue(store, storage, sharedQueue) {
   let scope = null
   const readStoredItems = () => {
     try {
-      storage ??= localStorage
+      storage ??= getLocalStorage()
       return JSON.parse(storage.getItem(storageKey(scope)) ?? '[]')
     } catch (error) {
       console.warn('Could not restore the watch queue', error)
@@ -119,7 +120,7 @@ export function persistWatchQueue(store, storage, sharedQueue) {
       const { scope: writeScope, items } = pendingLocalWrite
       pendingLocalWrite = null
       try {
-        storage ??= localStorage
+        storage ??= getLocalStorage()
         storage.setItem(storageKey(writeScope), JSON.stringify(items))
       } catch (error) {
         console.warn('Could not save the watch queue', error)
@@ -164,7 +165,7 @@ export function persistWatchQueue(store, storage, sharedQueue) {
     if (sharedQueue) await sharedQueue.forget?.(forgottenScope)
     else {
       try {
-        storage ??= localStorage
+        storage ??= getLocalStorage()
         storage.removeItem(storageKey(forgottenScope))
       } catch (error) {
         console.warn('Could not delete the watch queue', error)

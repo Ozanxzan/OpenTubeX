@@ -142,6 +142,15 @@
                   </button>
                 </div>
               </div>
+              <!-- The side navigation pages the pins; ask for the next page
+                   as this sentinel scrolls into view. -->
+              <div
+                v-if="hasMorePinned"
+                :key="pinnedItems.length"
+                v-visibility="{ callback: onPinnedVisibilityChanged }"
+                class="pinnedLoadSentinel"
+                aria-hidden="true"
+              />
             </template>
           </div>
         </div>
@@ -163,6 +172,7 @@ import { useGridReorder } from '../../composables/useGridReorder'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
 import { usePointerHold } from '../../composables/usePointerHold'
 import { useScrollClamp } from '../../composables/useScrollClamp'
+import { vVisibility } from '../../directives/vVisibility.js'
 import { lockBodyScroll, unlockBodyScroll } from '../FtPrompt/scrollLock'
 
 const props = defineProps({
@@ -178,9 +188,19 @@ const props = defineProps({
     type: String,
     default: '',
   },
+  /** Whether the page on screen is a pin's, rendered or not */
+  pinnedRouteActive: {
+    type: Boolean,
+    default: false,
+  },
+  /** Whether more pins exist than the side navigation rendered */
+  hasMorePinned: {
+    type: Boolean,
+    default: false,
+  },
 })
 
-const emit = defineEmits(['move-pinned', 'refresh-subscriptions'])
+const emit = defineEmits(['move-pinned', 'refresh-subscriptions', 'load-more-pinned'])
 
 const openMoreOptions = ref(false)
 const mobileLayout = usePhoneLayout('(max-width: 680px)')
@@ -194,6 +214,10 @@ const { cancel: cancelSubscriptionsHold, onPointerDown: startSubscriptionsHold }
   closeMenu()
   emit('refresh-subscriptions')
 })
+
+function onPinnedVisibilityChanged(isVisible) {
+  if (isVisible) emit('load-more-pinned')
+}
 
 const promptId = useId()
 const bottomSheetRef = useTemplateRef('bottomSheetRef')
@@ -219,8 +243,8 @@ function releaseMenu() {
   locked = false
   nextTick(() => previousFocus?.focus({ preventScroll: true }))
 }
-const overflowRouteActive = computed(() => props.items.some(item => route.path === `/${item.id}`) ||
-  props.pinnedItems.some(({ path, sharedPath }) => path != null && !sharedPath && (route.path === path || route.path.startsWith(`${path}/`))))
+const overflowRouteActive = computed(() => props.pinnedRouteActive ||
+  props.items.some(item => route.path === `/${item.id}`))
 
 // Pinned playlists, subscription groups and channels reorder separately, like in the side navigation.
 const pinnedGroups = computed(() => ['playlist', 'subscriptionGroup', 'channel']
@@ -247,9 +271,19 @@ async function movePinnedWithKeyboard(event, group, id) {
   const offset = { ArrowUp: -1, ArrowDown: 1 }[event.key]
   if (!offset || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
   event.preventDefault()
-  const order = group.items.map(item => item.id)
-  const index = order.indexOf(id)
-  if (index + offset < 0 || index + offset >= order.length) return
+  let order = group.items.map(item => item.id)
+  let index = order.indexOf(id)
+  // The last rendered pin can still move down into the next page.
+  if (index !== -1 && index + offset === order.length && props.hasMorePinned) {
+    emit('load-more-pinned')
+    await nextTick()
+    const grown = pinnedGroups.value.find(candidate => candidate.id === group.id)
+    if (grown) {
+      order = grown.items.map(item => item.id)
+      index = order.indexOf(id)
+    }
+  }
+  if (index === -1 || index + offset < 0 || index + offset >= order.length) return
   order.splice(index, 1)
   order.splice(index + offset, 0, id)
   const grip = /** @type {HTMLElement} */ (event.currentTarget)

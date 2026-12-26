@@ -41,9 +41,12 @@
         v-if="showMobileMore"
         :items="mobileOverflowItems"
         :pinned-items="mobilePinnedItems"
+        :pinned-route-active="pinnedRouteActive"
+        :has-more-pinned="hasMorePinned"
         :reorder-status="reorderStatus"
         :class="{ compactLabels: compactNavigationLabels }"
         @move-pinned="movePinned"
+        @load-more-pinned="loadMorePinned"
         @refresh-subscriptions="refreshSubscriptionsInBackground"
       />
       <hr>
@@ -54,7 +57,7 @@
         @touchmove="holdPlaylistDrag"
       >
         <router-link
-          v-for="playlist in pinnedPlaylists"
+          v-for="playlist in displayedPinnedPlaylists"
           :key="playlist._id"
           :to="playlist.route"
           :data-tab-title="playlist.playlistName"
@@ -91,6 +94,13 @@
             {{ playlist.playlistName }}
           </p>
         </router-link>
+        <div
+          v-if="hasMorePinnedPlaylists"
+          :key="pinnedLimit"
+          v-visibility="{ callback: onPinnedVisibilityChanged }"
+          class="loadSentinel"
+          aria-hidden="true"
+        />
         <hr v-if="pinnedSubscriptionGroups.length > 0 || pinnedChannels.length > 0 || !hideActiveSubscriptions">
       </div>
       <div
@@ -101,7 +111,7 @@
       >
         <!-- Every pin leads to the subscriptions, so only the shown group's pin is active -->
         <router-link
-          v-for="group in pinnedSubscriptionGroups"
+          v-for="group in displayedPinnedSubscriptionGroups"
           :key="group.id"
           :to="group.route"
           :data-tab-title="group.name"
@@ -130,6 +140,13 @@
             {{ group.name }}
           </p>
         </router-link>
+        <div
+          v-if="hasMorePinnedSubscriptionGroups"
+          :key="pinnedLimit"
+          v-visibility="{ callback: onPinnedVisibilityChanged }"
+          class="loadSentinel"
+          aria-hidden="true"
+        />
         <hr v-if="pinnedChannels.length > 0 || !hideActiveSubscriptions">
       </div>
       <div
@@ -140,7 +157,7 @@
       >
         <component
           :is="enableChannelLinks ? 'router-link' : 'span'"
-          v-for="channel in pinnedChannels"
+          v-for="channel in displayedPinnedChannels"
           :key="channel.id"
           :to="channel.route"
           :data-tab-title="channel.name"
@@ -179,6 +196,13 @@
             {{ channel.name }}
           </p>
         </component>
+        <div
+          v-if="hasMorePinnedChannels"
+          :key="pinnedLimit"
+          v-visibility="{ callback: onPinnedVisibilityChanged }"
+          class="loadSentinel"
+          aria-hidden="true"
+        />
         <hr v-if="!hideActiveSubscriptions">
       </div>
       <div
@@ -231,7 +255,7 @@
           v-visibility="{
             callback: onActiveSubscriptionsVisibilityChanged
           }"
-          class="subscriptionLoadSentinel"
+          class="loadSentinel"
           aria-hidden="true"
         />
       </div>
@@ -328,6 +352,34 @@ const activeProfile = computed(() => {
 
 const { pinnedChannels, pinnedPlaylists, pinnedPlaylistThumbnail, pinnedSubscriptionGroups, shownSubscriptionGroupId } = usePinnedNavigation()
 
+// Pins can number in the thousands after an import or sync, and every row is a
+// link with a thumbnail, so render a page of each kind and grow it as the
+// sentinel scrolls into view, like the active subscriptions below. One limit
+// serves the desktop sections and the phone's More sheet, which shows the
+// same displayed pins.
+const pinnedLimit = ref(activeSubscriptionsPerPage)
+const displayedPinnedPlaylists = computed(() => pinnedPlaylists.value.slice(0, pinnedLimit.value))
+const displayedPinnedSubscriptionGroups = computed(() => pinnedSubscriptionGroups.value.slice(0, pinnedLimit.value))
+const displayedPinnedChannels = computed(() => pinnedChannels.value.slice(0, pinnedLimit.value))
+const hasMorePinnedPlaylists = computed(() => displayedPinnedPlaylists.value.length < pinnedPlaylists.value.length)
+const hasMorePinnedSubscriptionGroups = computed(() => displayedPinnedSubscriptionGroups.value.length < pinnedSubscriptionGroups.value.length)
+const hasMorePinnedChannels = computed(() => displayedPinnedChannels.value.length < pinnedChannels.value.length)
+const hasMorePinned = computed(() => hasMorePinnedPlaylists.value || hasMorePinnedSubscriptionGroups.value || hasMorePinnedChannels.value)
+
+function loadMorePinned() {
+  pinnedLimit.value += activeSubscriptionsPerPage
+}
+
+function onPinnedVisibilityChanged(isVisible) {
+  if (isVisible) loadMorePinned()
+}
+
+// Another profile's pins start from the first page again, like the active
+// subscriptions below.
+watch(() => activeProfile.value._id, () => {
+  pinnedLimit.value = activeSubscriptionsPerPage
+})
+
 const subscriptionCollator = computed(() => (
   new Intl.Collator([locale.value, 'en'], { sensitivity: 'base', numeric: true })
 ))
@@ -384,10 +436,11 @@ const reorderStatus = ref('')
  * @template T
  * @param {object} options
  * @param {import('vue').ComputedRef<{ id: string, label: string }[]>} options.rendered
+ * @param {import('vue').ComputedRef<number>} options.total Pins of this kind, rendered or not
  * @param {(item: T) => string} options.getId
  * @param {(update: (items: T[]) => T[]) => Promise<boolean>} options.update
  */
-function createPinReorder({ rendered, getId, update }) {
+function createPinReorder({ rendered, total, getId, update }) {
   /**
    * Moves the pin next to its new rendered neighbors in the saved list, which
    * can hold pins that this window does not show, such as deleted playlists.
@@ -408,26 +461,29 @@ function createPinReorder({ rendered, getId, update }) {
     reorderStatus.value = t('Home Page.Section moved', {
       section: items[position].label,
       position: position + 1,
-      total: items.length,
+      total: total.value,
     })
   }
-  return { rendered, move }
+  return { rendered, total, move }
 }
 
 const pinnedPlaylistReorder = createPinReorder({
-  rendered: computed(() => pinnedPlaylists.value.map(playlist => ({ id: playlist._id, label: playlist.playlistName }))),
+  rendered: computed(() => displayedPinnedPlaylists.value.map(playlist => ({ id: playlist._id, label: playlist.playlistName }))),
+  total: computed(() => pinnedPlaylists.value.length),
   getId: id => id,
   update: update => store.dispatch('updatePinnedPlaylistIds', update),
 })
 
 const pinnedChannelReorder = createPinReorder({
-  rendered: computed(() => pinnedChannels.value.map(channel => ({ id: channel.id, label: channel.name }))),
+  rendered: computed(() => displayedPinnedChannels.value.map(channel => ({ id: channel.id, label: channel.name }))),
+  total: computed(() => pinnedChannels.value.length),
   getId: channel => channel.id,
   update: update => store.dispatch('updatePinnedChannels', update),
 })
 
 const pinnedGroupReorder = createPinReorder({
-  rendered: computed(() => pinnedSubscriptionGroups.value.map(group => ({ id: group.id, label: group.name }))),
+  rendered: computed(() => displayedPinnedSubscriptionGroups.value.map(group => ({ id: group.id, label: group.name }))),
+  total: computed(() => pinnedSubscriptionGroups.value.length),
   getId: id => id,
   update: update => store.dispatch('updatePinnedSubscriptionGroupIds', update),
 })
@@ -476,10 +532,19 @@ async function movePinnedWithKeyboard(event, reorder) {
   event.preventDefault()
   const link = /** @type {HTMLElement} */ (event.currentTarget)
   const id = link.dataset.pinnedId
-  const order = reorder.rendered.value.map(item => item.id)
-  const index = order.indexOf(id)
+  let order = reorder.rendered.value.map(item => item.id)
+  let index = order.indexOf(id)
+  if (index === -1) return
+  // The last rendered pin can still move down into the next page.
+  if (index + offset === order.length && reorder.total.value > order.length) {
+    loadMorePinned()
+    await nextTick()
+    order = reorder.rendered.value.map(item => item.id)
+    index = order.indexOf(id)
+    if (index === -1) return
+  }
   const target = index + offset
-  if (index === -1 || target < 0 || target >= order.length) return
+  if (target < 0 || target >= order.length) return
   order.splice(index, 1)
   order.splice(target, 0, id)
   reorder.move(id, order)
@@ -523,7 +588,7 @@ const visibleNavigationItems = useNavigationItems()
 
 // The bottom bar has no room for pins, so More lists them below its destinations.
 const mobilePinnedItems = computed(() => [
-  ...pinnedPlaylists.value.map(playlist => ({
+  ...displayedPinnedPlaylists.value.map(playlist => ({
     key: `playlist-${playlist._id}`,
     id: playlist._id,
     group: 'playlist',
@@ -535,7 +600,7 @@ const mobilePinnedItems = computed(() => [
     playlist: true,
     blur: blurThumbnails.value,
   })),
-  ...pinnedSubscriptionGroups.value.map(group => ({
+  ...displayedPinnedSubscriptionGroups.value.map(group => ({
     key: `subscriptionGroup-${group.id}`,
     id: group.id,
     group: 'subscriptionGroup',
@@ -547,7 +612,7 @@ const mobilePinnedItems = computed(() => [
     sharedPath: true,
     current: shownSubscriptionGroupId.value === group.id,
   })),
-  ...pinnedChannels.value.map(channel => ({
+  ...displayedPinnedChannels.value.map(channel => ({
     key: `channel-${channel.id}`,
     id: channel.id,
     group: 'channel',
@@ -558,6 +623,15 @@ const mobilePinnedItems = computed(() => [
     icon: ['fas', 'circle-user'],
   })),
 ])
+
+// More marks itself active for a pinned page on screen, even when that pin
+// is past the rendered page. Group pins share the Subscriptions path, so
+// they never mark it, like in the sheet itself.
+const pinnedRouteActive = computed(() => {
+  const matches = pin => route.path === pin.route.path || route.path.startsWith(`${pin.route.path}/`)
+  return pinnedPlaylists.value.some(matches) ||
+    (enableChannelLinks.value && pinnedChannels.value.some(matches))
+})
 
 const showMobileMore = computed(() => visibleNavigationItems.value.length > 5 || mobilePinnedItems.value.length > 0)
 const mobilePrimaryItems = computed(() => showMobileMore.value

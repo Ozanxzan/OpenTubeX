@@ -141,7 +141,7 @@
   scale: 1;
 }
 
-.subscriptionLoadSentinel {
+.loadSentinel {
   block-size: 1px;
 }
 

@@ -154,14 +154,19 @@ export function useGridReorder({ itemSelector, handleSelector, getId, commit, cl
   }
 
   /**
-   * Takes in the items a next page appends. Any other change, such as another
-   * window removing an item, no longer matches the measured items.
+   * Takes in the items a next page appends. The page's load sentinel can
+   * leave the list with that append, which is no reason to drop the drag.
+   * Any other change, such as another window removing an item, no longer
+   * matches the measured items.
    * @param {MutationRecord[]} records
    */
   function addItems(records) {
     if (session.dropping) return
     const items = [...session.list.children].filter(element => element.matches(itemSelector))
-    if (records.some(record => record.removedNodes.length > 0) || session.items.some((element, index) => items[index] !== element)) {
+    const removedItem = records.some(record => [...record.removedNodes].some(
+      node => node instanceof Element && node.matches(itemSelector)
+    ))
+    if (removedItem || session.items.some((element, index) => items[index] !== element)) {
       cancel()
       return
     }

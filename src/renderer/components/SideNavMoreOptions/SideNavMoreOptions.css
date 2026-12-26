@@ -45,6 +45,10 @@
   padding-inline: max(16px, var(--safe-area-inset-inline-start)) max(16px, var(--safe-area-inset-inline-end));
 }
 
+.pinnedLoadSentinel {
+  block-size: 1px;
+}
+
 .moreOptionContainer .navOption {
   display: flex;
   align-items: center;

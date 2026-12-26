@@ -16,6 +16,7 @@ import { getFrequentTwitchEmotes, recordTwitchEmoteUses } from '../../src/render
 import { loadCachedAiSlopList } from '../../src/renderer/helpers/aiSlopList.js'
 import { loadLegacyChannelThumbnailCache } from '../../src/renderer/helpers/channelThumbnailStorage.js'
 import { storedTimestamp } from '../../src/renderer/helpers/feedRefreshState.js'
+import { loadBandwidthEstimate, saveBandwidthEstimate } from '../../src/renderer/helpers/player/startQuality.js'
 
 test('blocked site storage degrades to in-memory state instead of throwing', () => {
   const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
@@ -232,6 +233,48 @@ test('remaining silent localStorage files degrade through the safe accessors', (
       blocked: ['UCaaaaaaaaaaaaaaaaaaaaaa'],
       warned: []
     })
+  } finally {
+    if (descriptor) Object.defineProperty(globalThis, 'localStorage', descriptor)
+    else delete globalThis.localStorage
+  }
+})
+
+test('the last undecided localStorage files are sorted', () => {
+  // startQuality failed silently, so it moves to the safe accessors.
+  // sync-auto-sync-notice and the watch queue take a storage parameter
+  // and log its errors themselves (the notice state, the restored queue),
+  // so only acquiring it moved, like sync-deletions before them: a null
+  // storage throws into the same catch, with the same log message and result.
+  for (const path of [
+    'src/renderer/helpers/player/startQuality.js',
+    'src/renderer/helpers/sync-auto-sync-notice.js',
+    'src/renderer/store/modules/watch-queue.js'
+  ]) {
+    const source = readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8')
+    assert.doesNotMatch(source, /\blocalStorage\b/, path)
+  }
+  // App.vue and the settings module only mention localStorage in
+  // comments; neither accesses it.
+  for (const path of [
+    'src/renderer/App.vue',
+    'src/renderer/store/modules/settings.js'
+  ]) {
+    const source = readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8')
+    assert.doesNotMatch(source, /\blocalStorage\s*(\.\w|\()/, path)
+  }
+  // tutorialState, wellbeing, group-module, and playlists stay direct:
+  // every access is already guarded and the writes log their errors, which
+  // the silent accessors would drop.
+
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
+  try {
+    Object.defineProperty(globalThis, 'localStorage', {
+      configurable: true,
+      get() { throw new Error('blocked') }
+    })
+    assert.equal(loadBandwidthEstimate(), null)
+    saveBandwidthEstimate(5_000_000)
+    assert.equal(loadBandwidthEstimate(), null)
   } finally {
     if (descriptor) Object.defineProperty(globalThis, 'localStorage', descriptor)
     else delete globalThis.localStorage

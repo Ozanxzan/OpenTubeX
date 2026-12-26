@@ -1,4 +1,5 @@
 import { dismissNotice, showNoticeOnce } from './oneTimeNotice.js'
+import { getLocalStorage } from './safeLocalStorage.js'
 
 const STORAGE_KEY = 'opentubex.sync-auto-sync-notice'
 
@@ -6,7 +7,7 @@ const STORAGE_KEY = 'opentubex.sync-auto-sync-notice'
 // installation must not become eligible once it saves its first app version.
 export function shouldShowAutoSyncNotice(lastUsedVersion, settings, storage) {
   try {
-    storage ??= localStorage
+    storage ??= getLocalStorage()
     const state = storage.getItem(STORAGE_KEY)
     if (state === 'done') return false
     const eligible = Boolean(lastUsedVersion) && settings.syncServerEnabled &&

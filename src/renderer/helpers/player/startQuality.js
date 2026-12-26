@@ -1,5 +1,6 @@
 // @ts-check
 import { getDashQualityFromDimensions } from './videoQuality.js'
+import { getLocalStorageItem, setLocalStorageItem } from '../safeLocalStorage.js'
 
 /**
  * The parts of a `shaka.extern.Variant` that choosing one needs
@@ -58,7 +59,7 @@ function getConnectionType() {
  */
 export function loadBandwidthEstimate() {
   try {
-    const saved = JSON.parse(globalThis.localStorage?.getItem(BANDWIDTH_ESTIMATE_KEY) ?? 'null')
+    const saved = JSON.parse(getLocalStorageItem(BANDWIDTH_ESTIMATE_KEY) ?? 'null')
     const age = Date.now() - saved?.savedAt
     if (saved?.connectionType !== getConnectionType() ||
       !Number.isFinite(saved.bitsPerSecond) || saved.bitsPerSecond <= 0 ||
@@ -74,11 +75,9 @@ export function loadBandwidthEstimate() {
  */
 export function saveBandwidthEstimate(bitsPerSecond) {
   if (!Number.isFinite(bitsPerSecond) || bitsPerSecond <= 0) return
-  try {
-    globalThis.localStorage?.setItem(BANDWIDTH_ESTIMATE_KEY, JSON.stringify({
-      bitsPerSecond: Math.round(bitsPerSecond),
-      connectionType: getConnectionType(),
-      savedAt: Date.now(),
-    }))
-  } catch {}
+  setLocalStorageItem(BANDWIDTH_ESTIMATE_KEY, JSON.stringify({
+    bitsPerSecond: Math.round(bitsPerSecond),
+    connectionType: getConnectionType(),
+    savedAt: Date.now(),
+  }))
 }
