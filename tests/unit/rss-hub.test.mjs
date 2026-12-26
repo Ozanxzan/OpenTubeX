@@ -1,5 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 
 import {
   buildRssHubFeedUrl,
@@ -169,4 +170,20 @@ test('a namespace list past the platform size cap is refused', async () => {
   } finally {
     globalThis.fetch = originalFetch
   }
+})
+
+test('service labels are counted in one pass, not searched per service', () => {
+  // An instance can list tens of thousands of services within the size cap;
+  // indexOf/lastIndexOf per label made labelling them quadratic and froze
+  // the dialog before it could be searched.
+  const prompt = readFileSync(
+    new URL('../../src/renderer/components/Settings/Subscriptions/RssHubFeedPrompt.vue', import.meta.url),
+    'utf8'
+  )
+  assert.doesNotMatch(prompt, /labels\.(?:indexOf|lastIndexOf)\(/)
+  assert.match(prompt, /counts\.set\(label, \(counts\.get\(label\) \?\? 0\) \+ 1\)/)
+  // Ranking runs on every keystroke over the same list, so it buckets the
+  // four ranks in one pass instead of sorting every service.
+  assert.doesNotMatch(prompt, /\.sort\(/)
+  assert.match(prompt, /buckets\[rank\]\.push\(item\)/)
 })

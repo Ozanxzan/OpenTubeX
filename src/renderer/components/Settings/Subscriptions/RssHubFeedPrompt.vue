@@ -163,20 +163,27 @@ const servicesError = ref(false)
 /** @type {import('vue').ShallowRef<import('../../../helpers/rssHub').RssHubService | null>} */
 const service = shallowRef(null)
 const serviceText = ref('')
-// Names that start with the search come first, matches only in the address last
+// Names that start with the search come first, matches only in the address last.
+// Bucketed in one pass instead of sorted: this runs on every keystroke over
+// every service the instance listed, and only four ranks exist.
 const rankedServices = computed(() => {
   const query = serviceText.value.trim().toLocaleLowerCase()
   if (query === '' || service.value !== null) return services.value
-  const rank = (/** @type {import('../../../helpers/rssHub').RssHubService} */ item) => {
+  /** @type {import('../../../helpers/rssHub').RssHubService[][]} */
+  const buckets = [[], [], [], []]
+  for (const item of services.value) {
     const name = item.name.toLocaleLowerCase()
-    if (name.startsWith(query)) return 0
-    if (name.split(/[\s\-_.·:()]+/).some(word => word.startsWith(query))) return 1
-    return name.includes(query) ? 2 : 3
+    let rank
+    if (name.startsWith(query)) {
+      rank = 0
+    } else if (!name.includes(query)) {
+      rank = 3
+    } else {
+      rank = name.split(/[\s\-_.·:()]+/).some(word => word.startsWith(query)) ? 1 : 2
+    }
+    buckets[rank].push(item)
   }
-  return services.value
-    .map(item => ({ item, rank: rank(item) }))
-    .sort((a, b) => a.rank - b.rank)
-    .map(({ item }) => item)
+  return buckets.flat()
 })
 const serviceLabels = computed(() => rankedServices.value.map(serviceLabel))
 const serviceInput = useTemplateRef('serviceInput')
@@ -199,11 +206,16 @@ onMounted(async () => {
   }
 })
 
-// Some services share a name and site, so their ID tells them apart
+// Some services share a name and site, so their ID tells them apart.
+// Counted in one pass: an instance can list tens of thousands of services
+// within the response size cap, and searching the labels for each one
+// froze the dialog.
 const serviceLabelsById = computed(() => {
   const labels = services.value.map(item => item.url ? `${item.name} (${item.url})` : item.name)
+  const counts = new Map()
+  for (const label of labels) counts.set(label, (counts.get(label) ?? 0) + 1)
   return new Map(services.value.map((item, index) => [item.id,
-    labels.indexOf(labels[index]) === labels.lastIndexOf(labels[index]) ? labels[index] : `${labels[index]} · ${item.id}`]))
+    counts.get(labels[index]) === 1 ? labels[index] : `${labels[index]} · ${item.id}`]))
 })
 
 /**

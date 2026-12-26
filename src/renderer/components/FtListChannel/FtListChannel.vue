@@ -223,27 +223,25 @@ onMounted(observeSubscribeButton)
 
 onBeforeUnmount(unobserveSubscribeElements)
 
-let id = ''
-let thumbnail = ''
+const id = ref('')
+const thumbnail = ref('')
 const name = ref('')
-/** @type {number?} */
-let subscriberCount = null
-/** @type {number?} */
-let videoCount = null
-/** @type {string?} */
-let handle = null
-let description = ''
-let isGame = null
+/** @type {import('vue').Ref<number | null>} */
+const subscriberCount = ref(null)
+/** @type {import('vue').Ref<number | null>} */
+const videoCount = ref(null)
+/** @type {import('vue').Ref<string | null>} */
+const handle = ref(null)
+const description = ref('')
+const isGame = ref(null)
 
-if (process.env.SUPPORTS_LOCAL_API && props.data.dataSource === 'local') {
-  parseLocalData()
-} else {
-  parseInvidiousData()
-}
+// A refreshed list reuses the card for the same channel, so parse again
+// when its data is replaced instead of keeping the first result's fields.
+watch(() => props.data, parseData, { immediate: true })
 
 watch([() => props.data, () => store.getters.getAvoidTranslation], ([data, preference], _, onCleanup) => {
   if (!process.env.SUPPORTS_LOCAL_API || data.dataSource !== 'local') return
-  name.value = data.name
+  name.value = typeof data.name === 'string' ? data.name : ''
   if (preference !== 'entire_app' || data.isGame) return
 
   let active = true
@@ -258,40 +256,49 @@ watch([() => props.data, () => store.getters.getAvoidTranslation], ([data, prefe
 }, { immediate: true })
 
 const formattedSubscriberCount = computed(() => {
-  if (subscriberCount != null) {
-    return formatSubscriberCount(subscriberCount)
+  if (subscriberCount.value != null) {
+    return formatSubscriberCount(subscriberCount.value)
   }
 
   return ''
 })
 
 const formattedVideoCount = computed(() => {
-  if (videoCount != null) {
-    return formatNumber(videoCount)
+  if (videoCount.value != null) {
+    return formatNumber(videoCount.value)
   }
 
   return ''
 })
 
+function parseData() {
+  id.value = ''
+  thumbnail.value = ''
+  name.value = ''
+  subscriberCount.value = null
+  videoCount.value = null
+  handle.value = null
+  description.value = ''
+  isGame.value = null
+
+  if (process.env.SUPPORTS_LOCAL_API && props.data.dataSource === 'local') {
+    parseLocalData()
+  } else {
+    parseInvidiousData()
+  }
+}
+
 function parseLocalData() {
-  thumbnail = props.data.thumbnail
-  name.value = props.data.name
-  id = props.data.id
-
-  if (props.data.subscribers != null) {
-    subscriberCount = props.data.subscribers
-  }
-
-  if (props.data.videos != null) {
-    videoCount = props.data.videos
-  }
-
-  if (props.data.handle) {
-    handle = props.data.handle
-  }
-
-  description = props.data.descriptionShort
-  isGame = props.data.isGame
+  // Game and grid channel results can leave any of these out, and their
+  // counts come out NaN when the text holds no number.
+  thumbnail.value = typeof props.data.thumbnail === 'string' ? props.data.thumbnail : ''
+  name.value = typeof props.data.name === 'string' ? props.data.name : ''
+  id.value = typeof props.data.id === 'string' ? props.data.id : ''
+  subscriberCount.value = Number.isFinite(props.data.subscribers) ? props.data.subscribers : null
+  videoCount.value = Number.isFinite(props.data.videos) ? props.data.videos : null
+  handle.value = typeof props.data.handle === 'string' && props.data.handle !== '' ? props.data.handle : null
+  description.value = typeof props.data.descriptionShort === 'string' ? props.data.descriptionShort : ''
+  isGame.value = props.data.isGame === true
 }
 
 function parseInvidiousData() {
@@ -302,19 +309,19 @@ function parseInvidiousData() {
   /** @type {string | null} */
   const thumbnailUrl = thumbnails.findLast(thumbnail => typeof thumbnail?.url === 'string')?.url ?? null
 
-  thumbnail = youtubeImageUrlToInvidious(thumbnailUrl)
+  thumbnail.value = youtubeImageUrlToInvidious(thumbnailUrl)
 
   name.value = typeof props.data.author === 'string' ? props.data.author : ''
-  id = typeof props.data.authorId === 'string' ? props.data.authorId : ''
-  subscriberCount = Number.isFinite(props.data.subCount) ? props.data.subCount : null
+  id.value = typeof props.data.authorId === 'string' ? props.data.authorId : ''
+  subscriberCount.value = Number.isFinite(props.data.subCount) ? props.data.subCount : null
 
   if (typeof props.data.channelHandle === 'string' && props.data.channelHandle !== '') {
-    handle = props.data.channelHandle
+    handle.value = props.data.channelHandle
   } else if (Number.isFinite(props.data.videoCount)) {
-    videoCount = props.data.videoCount
+    videoCount.value = props.data.videoCount
   }
 
-  description = typeof props.data.description === 'string' ? props.data.description : ''
+  description.value = typeof props.data.description === 'string' ? props.data.description : ''
 }
 </script>
 
