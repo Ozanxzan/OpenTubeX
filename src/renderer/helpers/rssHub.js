@@ -1,5 +1,6 @@
 // @ts-check
 import { appFetchAllowingHttp } from './appFetch.js'
+import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText } from '../../platforms/request.js'
 
 /**
  * The RSSHub documentation keeps its public instance list in this component.
@@ -40,8 +41,12 @@ async function fetchText(url) {
     referrerPolicy: 'no-referrer',
     signal: AbortSignal.timeout(FETCH_TIMEOUT_MS)
   })
-  if (!response.ok) throw new Error(`${url} returned HTTP ${response.status}`)
-  return await response.text()
+  if (!response.ok) {
+    try { await response.body?.cancel() } catch { /* Already gone */ }
+    throw new Error(`${url} returned HTTP ${response.status}`)
+  }
+  // An instance anyone can run must not exhaust memory with its namespace list
+  return await readLimitedText(response, MAX_PLATFORM_RESPONSE_BYTES)
 }
 
 /**
@@ -102,14 +107,14 @@ export function normalizeRssHubInstance(value) {
 function routeParameters(path, route, namespace) {
   const segments = path.split('/').filter(Boolean)
   // The example shows a value for each parameter that it reaches
-  const exampleSegments = (route.example ?? '').split('?')[0].split('/').filter(Boolean)
+  const exampleSegments = (typeof route.example === 'string' ? route.example : '').split('?')[0].split('/').filter(Boolean)
   const exampleAligns = exampleSegments[0] === namespace && !segments.some(segment => /\{.*\}/.test(segment))
 
   return segments.flatMap((segment, index) => {
     const match = segment.match(/^:(\w+)(\{.*\})?(\?)?$/)
     if (!match) return []
     const [, name, pattern = '', optional] = match
-    const info = route.parameters?.[name]
+    const info = typeof route.parameters === 'object' && route.parameters !== null ? route.parameters[name] : undefined
     const details = typeof info === 'object' && info !== null ? info : { description: info }
     let example = exampleAligns ? exampleSegments[index + 1] ?? '' : ''
     try {
@@ -117,9 +122,11 @@ function routeParameters(path, route, namespace) {
     } catch { }
     return [{
       name,
-      description: details.description?.trim() ?? '',
-      options: Array.isArray(details.options) ? details.options : [],
-      default: details.default ?? '',
+      description: typeof details.description === 'string' ? details.description.trim() : '',
+      options: Array.isArray(details.options)
+        ? details.options.filter(option => typeof option?.value === 'string' && typeof option?.label === 'string')
+        : [],
+      default: typeof details.default === 'string' ? details.default : '',
       optional: optional === '?',
       allowsSlashes: pattern.includes('.'),
       example
@@ -132,7 +139,7 @@ function routeParameters(path, route, namespace) {
  */
 function routeRequiresConfig(route) {
   const requireConfig = route.features?.requireConfig
-  return Array.isArray(requireConfig) ? requireConfig.some(config => !config.optional) : requireConfig === true
+  return Array.isArray(requireConfig) ? requireConfig.some(config => !config?.optional) : requireConfig === true
 }
 
 /**
@@ -144,21 +151,25 @@ function routeRequiresConfig(route) {
 export function parseRssHubNamespaces(namespaces) {
   // localeCompare() with options would set up a new collator for every comparison
   const collator = new Intl.Collator(undefined, { sensitivity: 'base' })
+  if (typeof namespaces !== 'object' || namespaces === null || Array.isArray(namespaces)) return []
   return Object.entries(namespaces)
     .map(([id, namespace]) => {
-      const entries = Object.entries(namespace.routes ?? {})
+      const routes = typeof namespace === 'object' && namespace !== null && typeof namespace.routes === 'object' && namespace.routes !== null && !Array.isArray(namespace.routes)
+        ? namespace.routes
+        : {}
+      const entries = Object.entries(routes).filter(([, route]) => typeof route === 'object' && route !== null)
       /** @type {Map<string, number>} */
       const nameCounts = new Map()
       for (const [path, route] of entries) {
-        const name = route.name || path
+        const name = typeof route.name === 'string' && route.name ? route.name : path
         nameCounts.set(name, (nameCounts.get(name) ?? 0) + 1)
       }
       return {
         id,
-        name: namespace.name || id,
-        url: namespace.url ?? '',
+        name: typeof namespace?.name === 'string' && namespace.name ? namespace.name : id,
+        url: typeof namespace?.url === 'string' ? namespace.url : '',
         routes: entries.map(([path, route]) => {
-          const name = route.name || path
+          const name = typeof route.name === 'string' && route.name ? route.name : path
           return {
             path,
             name: (nameCounts.get(name) ?? 0) > 1 ? `${name} (${path})` : name,

@@ -104,3 +104,20 @@ test('no grid in a width range lays out a card narrower than its narrowest', () 
     }
   }
 })
+
+test('a broken saved thumbnail size or column count sizes cards as the default', () => {
+  assert.equal(
+    getThumbnailGridStyles('abc', 804, 1280, 804)['--thumbnail-grid-size'],
+    getThumbnailGridStyles(100, 804, 1280, 804)['--thumbnail-grid-size']
+  )
+  assert.equal(
+    getThumbnailGridStyles(10000, 804, 1280, 804)['--thumbnail-grid-size'],
+    getThumbnailGridStyles(180, 804, 1280, 804)['--thumbnail-grid-size']
+  )
+  // A column count no picker offers derives the count instead of squeezing cards
+  assert.equal(
+    getThumbnailGridStyles(100, 804, 1280, 804, 100)['--thumbnail-grid-size'],
+    getThumbnailGridStyles(100, 804, 1280, 804, 0)['--thumbnail-grid-size']
+  )
+  assert.equal(getThumbnailGridColumnCount('abc', 1280, 1280, 0, 1, true), getThumbnailGridColumnCount(100, 1280, 1280, 0, 1, true))
+})

@@ -30,7 +30,12 @@ import { normalizeYouTubeCaptionLanguageCode } from '../../helpers/player/youtub
 import { clearSeekHistories } from '../../helpers/player/seekHistory'
 import { isIconPack, loadIconPack, setIconPack } from '../../icons/iconPackState'
 import { resolveBaseTheme, resolveSystemTheme } from '../../../appearanceSettings.js'
-import { resolveColor } from '../../helpers/colors.js'
+import { colors, resolveColor } from '../../helpers/colors.js'
+import { normalizeScrollbarThumbWidth } from '../../constants/scrollbar.js'
+import { normalizeScrollSpeed } from '../../helpers/scrollSpeed.js'
+import { normalizeVerticalTabHeight } from '../../constants/tabHeight.js'
+import { normalizeFixedTabWidth } from '../../constants/tabWidth.js'
+import { normalizeVimScrollStep } from '../../constants/vimScrollStep.js'
 import { normalizeAppFont } from '../../helpers/appFont.js'
 import {
   LAST_USED_VERSION_SETTING_ID,
@@ -379,13 +384,17 @@ const sideEffectHandlers = {
   },
 
   reducedMotion: (store, value) => {
-    setReducedMotionPreference(value)
+    // The side effect gets the saved value, not the getter's
+    setReducedMotionPreference(settingChoice(value, ['system', 'on', 'off'], 'system'))
   },
 
-  notificationMode: (_store, value) => applyCapacitorNotificationMode(value),
+  // A mode no picker offers would show the bells but deliver nothing.
+  notificationMode: (_store, value) => applyCapacitorNotificationMode(
+    settingChoice(value, ['both', 'inApp', 'system', 'off'], 'both')
+  ),
 
   animationSpeed: (_store, value) => {
-    setAnimationSpeed(value)
+    setAnimationSpeed(settingNumber(value, 25, 200, 100))
   },
 
   // Locale changes run in order, and one replaced while its locale loads is
@@ -464,12 +473,14 @@ const sideEffectHandlers = {
 
   uiScale: (_, value) => {
     if (process.env.IS_ELECTRON) {
-      window.ftElectron.setZoomFactor(value / 100)
+      // The side effect gets the saved value, not the getter's, and a broken
+      // imported scale would zoom the window to nothing or everything.
+      window.ftElectron.setZoomFactor(settingNumber(value, 50, 300, 100) / 100)
     }
   },
 
   iconPack: async (_, value) => {
-    const preferredPack = isIconPack(value) ? value : 'material'
+    const preferredPack = settingChoice(value, ['material', 'remix'], 'material')
     const preferred = await loadIconPack(preferredPack)
     // A newer selection, such as that of a profile switch, shows its own pack.
     if (preferred === 'applied' || preferred === 'superseded') {
@@ -1057,6 +1068,8 @@ function settingNumber(value, min, max, fallback) {
   return Number.isFinite(number) ? Math.min(max, Math.max(min, number)) : fallback
 }
 
+const COLOR_NAMES = colors.map(color => color.name)
+
 const customGetters = {
   // The seen marks by ID, which keep their identity across merges, so a card
   // that looks up its own entry updates only when that entry's mark changes.
@@ -1149,9 +1162,80 @@ const customGetters = {
   getAutoPictureInPictureTriggers: (state) => settingChoices(state.autoPictureInPictureTriggers, ['tab', 'minimize', 'blur']),
   getCastProtocols: (state) => settingChoices(state.castProtocols, ['googleCast', 'fcast', 'dlna']),
 
+  // The appearance and general sliders, each clamped to the range its slider
+  // offers. A broken imported value would otherwise reach a CSS variable or
+  // a layout size as `NaN`, and an oversized one could hide the interface.
+  // The UI scale keeps the desktop slider's wider range on every platform,
+  // so a scale synced from there still acts where the window allows it; the
+  // phone layout clamps it to its own range when it applies it.
+  getUiScale: (state) => settingNumber(state.uiScale, 50, 300, 100),
+  getUiRoundness: (state) => settingNumber(state.uiRoundness, 0, 200, 100),
+  getAnimationSpeed: (state) => settingNumber(state.animationSpeed, 25, 200, 100),
+  getFontSize: (state) => settingNumber(state.fontSize, 75, 150, 100),
+  getThumbnailSize: (state) => settingNumber(state.thumbnailSize, 60, 180, 100),
+  getPlaylistThumbnailSize: (state) => settingNumber(state.playlistThumbnailSize, 60, 180, 100),
+  getVisibleSearchSuggestions: (state) => settingNumber(state.visibleSearchSuggestions, 5, 50, 10),
+  getVerticalTabBarWidth: (state) => settingNumber(state.verticalTabBarWidth, 150, 400, 220),
+  // These already had a normalizer where they act; the getter applies it so
+  // their sliders show the value that acts instead of the saved one.
+  getScrollbarThumbWidth: (state) => normalizeScrollbarThumbWidth(state.scrollbarThumbWidth),
+  getScrollSpeed: (state) => normalizeScrollSpeed(state.scrollSpeed),
+  getVerticalTabHeight: (state) => normalizeVerticalTabHeight(state.verticalTabHeight),
+  getFixedTabWidth: (state) => normalizeFixedTabWidth(state.fixedTabWidth),
+  getVimNavigationScrollStep: (state) => normalizeVimScrollStep(state.vimNavigationScrollStep),
+  // The appearance and general pickers that offer fixed numbers.
+  getGridColumns: (state) => Number(settingChoice(String(state.gridColumns ?? ''), ['0', '2', '3', '4', '5', '6', '7', '8', '9', '10'], '0')),
+  getPlaylistGridColumns: (state) => Number(settingChoice(String(state.playlistGridColumns ?? ''), ['0', '2', '3', '4', '5', '6', '7', '8', '9', '10'], '0')),
+  getTitleLineLimit: (state) => Number(settingChoice(String(state.titleLineLimit ?? ''), ['1', '2', '3', '0'], '2')),
+  getAutoUnloadMemoryThreshold: (state) => Number(settingChoice(String(state.autoUnloadMemoryThreshold ?? ''), ['10', '20', '30', '40', '50', '60', '70', '80', '90'], '50')),
+  getAutoUnloadTabPercentage: (state) => Number(settingChoice(String(state.autoUnloadTabPercentage ?? ''), ['10', '25', '50', '75', '100'], '50')),
+  getInactiveChannelNotificationDays: (state) => Number(settingChoice(String(state.inactiveChannelNotificationDays ?? ''), ['0', '30', '90', '180', '365', '730'], '0')),
+
+  // The other appearance and general pickers. Values another platform offers
+  // stay known here, so a synced choice keeps acting where it can; only a
+  // value no picker anywhere offers shows and acts as the default.
+  getCapacitorLayoutMode: (state) => settingChoice(state.capacitorLayoutMode, ['auto', 'phone', 'tablet'], 'auto'),
+  getUiDensity: (state) => settingChoice(state.uiDensity, ['compact', 'default', 'comfortable'], 'default'),
+  getModalBackdrop: (state) => settingChoice(state.modalBackdrop, ['blur', 'dim'], startsOnTelevision ? 'dim' : 'blur'),
+  getLinkUnderline: (state) => settingChoice(state.linkUnderline, ['hover', 'never', 'always'], 'hover'),
+  getReducedMotion: (state) => settingChoice(state.reducedMotion, ['system', 'on', 'off'], 'system'),
+  getIconPack: (state) => settingChoice(state.iconPack, ['material', 'remix'], 'material'),
+  getMainColor: (state) => settingChoice(state.mainColor, COLOR_NAMES, 'Red'),
+  getSecColor: (state) => settingChoice(state.secColor, COLOR_NAMES, 'Blue'),
+  getListType: (state) => settingChoice(state.listType, ['grid', 'fullWidth', 'list'], 'grid'),
+  getPlaylistViewType: (state) => settingChoice(state.playlistViewType, ['grid', 'fullWidth', 'list'], 'grid'),
+  // An empty page view type follows the global one.
+  getHomeListType: (state) => settingChoice(state.homeListType, ['', 'grid', 'fullWidth', 'list'], ''),
+  getSubscriptionsListType: (state) => settingChoice(state.subscriptionsListType, ['', 'grid', 'fullWidth', 'list'], ''),
+  getUserPlaylistsListType: (state) => settingChoice(state.userPlaylistsListType, ['', 'grid', 'fullWidth', 'list'], ''),
+  getHistoryListType: (state) => settingChoice(state.historyListType, ['', 'grid', 'fullWidth', 'list'], ''),
+  getTrendingListType: (state) => settingChoice(state.trendingListType, ['', 'grid', 'fullWidth', 'list'], ''),
+  getPopularListType: (state) => settingChoice(state.popularListType, ['', 'grid', 'fullWidth', 'list'], ''),
+  getTwitchListType: (state) => settingChoice(state.twitchListType, ['', 'grid', 'fullWidth', 'list'], ''),
+  getSearchListType: (state) => settingChoice(state.searchListType, ['', 'grid', 'fullWidth', 'list'], ''),
+  getThumbnailPreviewMode: (state) => settingChoice(state.thumbnailPreviewMode, ['off', 'animated', 'video'], 'animated'),
+  getThumbnailDataSaverMode: (state) => settingChoice(state.thumbnailDataSaverMode, ['off', 'metered', 'always'], 'off'),
+  getThumbnailPreference: (state) => settingChoice(state.thumbnailPreference, ['', 'start', 'middle', 'end', 'hidden', 'blur'], ''),
+  getExtraThumbnailAction: (state) => settingChoice(state.extraThumbnailAction, ['', 'history', 'markAsFullySeen', 'markAsSeen', 'playNext', 'addToQueue', 'openBackgroundTab', 'copyYoutube', 'openYoutube', 'download'], ''),
+  getThumbnailLeftSwipeAction: (state) => settingChoice(state.thumbnailLeftSwipeAction, ['disabled', 'addToPlaylist', 'history', 'markAsFullySeen', 'quickBookmark', 'addToQueue', 'playNext', 'copyYoutube', 'share', 'download'], 'disabled'),
+  getThumbnailRightSwipeAction: (state) => settingChoice(state.thumbnailRightSwipeAction, ['disabled', 'addToPlaylist', 'history', 'markAsFullySeen', 'quickBookmark', 'addToQueue', 'playNext', 'copyYoutube', 'share', 'download'], 'disabled'),
+  getNavigationBarLabels: (state) => settingChoice(state.navigationBarLabels, ['all', 'active', 'none'], 'all'),
+  getPhoneHistoryButtons: (state) => settingChoice(state.phoneHistoryButtons, ['none', 'forward', 'both'], 'none'),
+  getStartupBehavior: (state) => settingChoice(state.startupBehavior, ['loadAllTabs', 'restoreTabLoadState', 'loadLastActiveTab', 'loadLandingPage', 'emptySession'], 'loadLastActiveTab'),
+  getDefaultCommentOrder: (state) => settingChoice(state.defaultCommentOrder, ['video', 'top', 'newest'], 'video'),
+  getNewTabPosition: (state) => settingChoice(state.newTabPosition, ['end', 'afterCurrent', 'afterCurrentInOrder'], 'afterCurrentInOrder'),
+  getTabCloseFocus: (state) => settingChoice(state.tabCloseFocus, ['lastActiveTab', 'nextTab', 'previousTab'], 'lastActiveTab'),
+  getTabBarPosition: (state) => settingChoice(state.tabBarPosition, ['top', 'bottom', 'left', 'right'], 'top'),
+  getTabLoadingIndicator: (state) => settingChoice(state.tabLoadingIndicator, ['bar', 'dot'], 'bar'),
+  getNotificationMode: (state) => settingChoice(state.notificationMode, ['both', 'inApp', 'system', 'off'], 'both'),
+  getToastPosition: (state) => settingChoice(state.toastPosition, ['bottom-left', 'bottom-center', 'bottom-right', 'top-left', 'top-center', 'top-right'], 'bottom-center'),
+  getDateFormat: (state) => settingChoice(state.dateFormat, ['locale', 'MM/DD/YYYY', 'DD/MM/YYYY', 'YYYY-MM-DD', 'YYYY/MM/DD', 'DD.MM.YYYY', 'MM.DD.YYYY'], 'locale'),
+  getTimeFormat: (state) => settingChoice(state.timeFormat, ['locale', '12-hour', '24-hour'], 'locale'),
+  getTranslationModelDownloads: (state) => settingChoice(state.translationModelDownloads, ['always', 'manual', 'ask'], 'manual'),
+
   // Only Android reports metered networks, so `metered` stays off elsewhere.
-  getUseDataSaverThumbnails: (state) => state.thumbnailDataSaverMode === 'always' ||
-    (state.thumbnailDataSaverMode === 'metered' && networkMetered.value),
+  getUseDataSaverThumbnails: (_state, getters) => getters.getThumbnailDataSaverMode === 'always' ||
+    (getters.getThumbnailDataSaverMode === 'metered' && networkMetered.value),
 
   getFullscreenActions: (state) => normalizeFullscreenActions(state.fullscreenActions),
   getMediaNotificationButtons: (state) => normalizeMediaNotificationButtons(state.mediaNotificationButtons),

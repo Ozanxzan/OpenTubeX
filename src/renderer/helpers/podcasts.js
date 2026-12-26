@@ -2,6 +2,7 @@
 
 import { appFetch, appFetchAllowingHttp } from './appFetch.js'
 import { withRequestTimeout } from '../../sharedUtils.js'
+import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText as readPlatformLimitedText } from '../../platforms/request.js'
 
 const SEARCH_URL = 'https://itunes.apple.com/search'
 const SEARCH_LIMIT = 25
@@ -29,7 +30,7 @@ export function parsePodcastDuration(text) {
   const parts = text.trim().split(':')
   if (parts.length > 3 || !parts.every(part => /^\d+(?:\.\d+)?$/.test(part))) return undefined
   const seconds = Math.round(parts.reduce((total, part) => total * 60 + Number(part), 0))
-  return Number.isFinite(seconds) && seconds > 0 ? seconds : undefined
+  return Number.isSafeInteger(seconds) && seconds > 0 ? seconds : undefined
 }
 
 /**
@@ -44,7 +45,7 @@ export function parseNormalPlayTime(text) {
     return undefined
   }
   const seconds = parts.reduce((total, part) => total * 60 + Number(part), 0)
-  return Number.isFinite(seconds) ? seconds : undefined
+  return Number.isFinite(seconds) && seconds <= Number.MAX_SAFE_INTEGER ? seconds : undefined
 }
 
 /**
@@ -110,8 +111,8 @@ export function parsePodcastChapters(json) {
   return orderChapters(chapters.flatMap((chapter, index) => {
     if (chapter === null || typeof chapter !== 'object' || chapter.toc === false) return []
     const startSeconds = chapter.startTime
-    if (typeof startSeconds !== 'number' || !Number.isFinite(startSeconds) || startSeconds < 0) return []
-    const endSeconds = typeof chapter.endTime === 'number' && Number.isFinite(chapter.endTime) && chapter.endTime > startSeconds
+    if (typeof startSeconds !== 'number' || !Number.isFinite(startSeconds) || startSeconds < 0 || startSeconds > Number.MAX_SAFE_INTEGER) return []
+    const endSeconds = typeof chapter.endTime === 'number' && Number.isFinite(chapter.endTime) && chapter.endTime > startSeconds && chapter.endTime <= Number.MAX_SAFE_INTEGER
       ? chapter.endTime
       : undefined
     const image = webUrl(chapter.img)
@@ -230,7 +231,7 @@ export function parseApplePodcastSearch(response) {
   if (!Array.isArray(results)) throw new Error('Not a podcast search response')
   /** @type {Set<string>} */
   const feedUrls = new Set()
-  return results.flatMap(result => {
+  return results.slice(0, SEARCH_LIMIT).flatMap(result => {
     const feedUrl = webUrl(result?.feedUrl)
     const title = typeof result?.collectionName === 'string' ? result.collectionName.trim() : ''
     if (!feedUrl || !title || feedUrls.has(feedUrl)) return []
@@ -256,13 +257,13 @@ export function parseApplePodcastEpisodes(response) {
   const text = (/** @type {unknown} */ value) => typeof value === 'string' ? value.trim() : ''
   /** @type {Map<string, PodcastEpisode>} */
   const episodes = new Map()
-  for (const result of results) {
+  for (const result of results.slice(0, SEARCH_LIMIT)) {
     const url = webUrl(result?.episodeUrl)
     const feedUrl = webUrl(result?.feedUrl)
     const title = text(result?.trackName)
     if (!url || !feedUrl || !title || episodes.has(url)) continue
     const published = Date.parse(result.releaseDate)
-    const duration = Math.round(result.trackTimeMillis / 1000)
+    const duration = typeof result.trackTimeMillis === 'number' ? Math.round(result.trackTimeMillis / 1000) : Number.NaN
     episodes.set(url, {
       id: text(result.episodeGuid) || url,
       url,
@@ -271,7 +272,7 @@ export function parseApplePodcastEpisodes(response) {
       thumbnail: webUrl(result.artworkUrl600) ?? webUrl(result.artworkUrl160) ?? '',
       published: Number.isNaN(published) ? null : published,
       feedUrl,
-      ...(duration > 0 ? { duration } : {}),
+      ...(Number.isSafeInteger(duration) && duration > 0 ? { duration } : {}),
       enclosure: true
     })
   }
@@ -335,8 +336,12 @@ async function requestApplePodcastSearch(entity, query, signal) {
     referrerPolicy: 'no-referrer',
     signal: withRequestTimeout(signal, FETCH_TIMEOUT_MS)
   })
-  if (!response.ok) throw new Error(`Podcast search returned HTTP ${response.status}`)
-  return response.json()
+  if (!response.ok) {
+    try { await response.body?.cancel() } catch { /* Already gone */ }
+    throw new Error(`Podcast search returned HTTP ${response.status}`)
+  }
+  // 25 results are a few kilobytes; the platform cap bounds a broken answer
+  return JSON.parse(await readPlatformLimitedText(response, MAX_PLATFORM_RESPONSE_BYTES))
 }
 
 /**

@@ -30,6 +30,7 @@ import {
 } from '../../src/notificationHistory.js'
 import { createNotificationHistory, createNotifier, createSystemNotificationLinks } from '../../src/main/notificationHistory.js'
 import { getUploadThumbnailUrl } from '../../src/newUploadNotifications.js'
+import { normalizeNotificationMode, showsInAppNotifications, showsSystemNotifications } from '../../src/notificationModes.js'
 
 const input = (title, createdAt) => ({ kind: 'video', title, body: 'Body', path: '/watch/abc', createdAt })
 
@@ -743,4 +744,12 @@ test('live stream notifications of other platforms lead to their stream, which s
   // The same name on another platform, or a video of the channel
   assert.equal(isNotificationAboutRoute(entry, '/external-media', { url: 'https://www.twitch.tv/streamer' }), false)
   assert.equal(isNotificationAboutRoute(entry, '/external-media', { url: 'https://kick.com/streamer/videos/01234567-89ab-4def-8123-456789abcdef' }), false)
+})
+
+test('a notification mode in another case acts as the picker shows it', () => {
+  assert.equal(normalizeNotificationMode(' OFF '), 'off')
+  assert.equal(normalizeNotificationMode('inapp'), 'inApp')
+  assert.equal(normalizeNotificationMode('bogus'), 'both')
+  assert.equal(showsSystemNotifications('OFF'), false)
+  assert.equal(showsInAppNotifications('INAPP'), true)
 })

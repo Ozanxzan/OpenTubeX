@@ -25,3 +25,10 @@ test('pages follow the global view type when theirs is empty or invalid, or they
   assert.equal(resolvePageListType(settings, '/playlist/history'), 'grid')
   assert.equal(resolvePageListType(settings, undefined), 'grid')
 })
+
+test('a broken global view type shows as grid, and case still names a view type', () => {
+  assert.equal(resolvePageListType({ listType: 'bogus' }, '/home'), 'grid')
+  assert.equal(resolvePageListType({ listType: null }, '/home'), 'grid')
+  assert.equal(resolvePageListType({ listType: 'LIST' }, '/home'), 'list')
+  assert.equal(resolvePageListType({ listType: 'grid', homeListType: 'FULLWIDTH' }, '/home'), 'fullWidth')
+})

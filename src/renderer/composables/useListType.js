@@ -33,7 +33,7 @@ export function useListType() {
 export function useViewType(settingKey) {
   return VIEW_TYPE_SETTINGS[settingKey] === 'listType'
     ? useListType()
-    : computed(() => store.state.settings[VIEW_TYPE_SETTINGS[settingKey]])
+    : computed(() => store.getters.getPlaylistViewType)
 }
 
 /**
@@ -50,7 +50,7 @@ export function useViewTypeNames() {
   ])
   const pageViewTypeNames = computed(() => {
     const names = viewTypeNames.value
-    const global = names[VIEW_TYPE_VALUES.indexOf(store.state.settings.listType)] ?? names[0]
+    const global = names[VIEW_TYPE_VALUES.indexOf(store.getters.getListType)] ?? names[0]
     return [t('Settings.General Settings.Video View Type.Global Setting', { viewType: global }), ...names]
   })
   return { viewTypeNames, pageViewTypeNames }

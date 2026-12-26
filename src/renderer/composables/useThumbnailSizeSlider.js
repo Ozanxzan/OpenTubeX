@@ -1,6 +1,7 @@
 import { computed, onBeforeUnmount, ref, shallowReactive } from 'vue'
 
 import store from '../store/index'
+import { defaultGetterId } from '../store/modules/settings'
 import { PAGE_LIST_TYPE_SETTINGS } from '../../pageListTypes'
 import {
   FULL_WIDTH_COLUMNS,
@@ -31,7 +32,7 @@ export const GRID_COLUMNS_SETTINGS = {
  */
 export function getGridColumns(settingKey, viewType) {
   if (viewType === 'fullWidth') return FULL_WIDTH_COLUMNS
-  return viewType === 'grid' ? store.state.settings[GRID_COLUMNS_SETTINGS[settingKey]] : 0
+  return viewType === 'grid' ? store.getters[defaultGetterId(GRID_COLUMNS_SETTINGS[settingKey])] : 0
 }
 
 const visibleGrids = shallowReactive(new Map())
@@ -53,8 +54,8 @@ export function useThumbnailSizeSlider(settingKey = 'thumbnailSize') {
   const maxThumbnailSize = computed(() => {
     const viewTypeSetting = VIEW_TYPE_SETTINGS[settingKey]
     // The size applies to every page, including those with their own view type.
-    const prefersGrid = store.state.settings[viewTypeSetting] !== 'list' || (viewTypeSetting === 'listType' &&
-      Object.values(PAGE_LIST_TYPE_SETTINGS).some(id => ['grid', 'fullWidth'].includes(store.state.settings[id])))
+    const prefersGrid = store.getters[defaultGetterId(viewTypeSetting)] !== 'list' || (viewTypeSetting === 'listType' &&
+      Object.values(PAGE_LIST_TYPE_SETTINGS).some(id => ['grid', 'fullWidth'].includes(store.getters[defaultGetterId(id)])))
     const hasVisibleGrid = [...visibleGrids.values()].includes(settingKey)
     return phoneWidth.value && (prefersGrid || hasVisibleGrid)
       ? PHONE_THUMBNAIL_MAX_SIZE
@@ -63,7 +64,7 @@ export function useThumbnailSizeSlider(settingKey = 'thumbnailSize') {
   // Larger cards cannot fit two per row on a phone; the full width view type
   // covers that layout. Display a size chosen in a wider window at the phone
   // endpoint without overwriting the saved desktop preference.
-  const thumbnailSize = computed(() => Math.min(store.state.settings[settingKey], maxThumbnailSize.value))
+  const thumbnailSize = computed(() => Math.min(store.getters[defaultGetterId(settingKey)], maxThumbnailSize.value))
 
   return { thumbnailSize, maxThumbnailSize }
 }

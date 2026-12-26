@@ -18,6 +18,35 @@ export const FULL_WIDTH_COLUMNS = -1
 // Matches the FtAutoGrid gap at the Default UI Density.
 const GRID_GAP = 8
 
+/**
+ * A saved thumbnail size within its slider's range. Callers read the setting
+ * directly, and an imported or synced `NaN` or oversized value would
+ * otherwise size every card from it.
+ * @param {unknown} thumbnailSize
+ * @returns {number}
+ */
+export function normalizeThumbnailSize(thumbnailSize) {
+  const size = typeof thumbnailSize === 'number' || (typeof thumbnailSize === 'string' && thumbnailSize.trim() !== '')
+    ? Number(thumbnailSize)
+    : NaN
+  return Number.isFinite(size)
+    ? Math.min(MAX_THUMBNAIL_SIZE, Math.max(MIN_THUMBNAIL_SIZE, size))
+    : DEFAULT_THUMBNAIL_SIZE
+}
+
+/**
+ * A saved fixed column count the picker offers, or 0 to derive it. One
+ * column is the full width view type, which passes FULL_WIDTH_COLUMNS.
+ * @param {unknown} columns
+ * @returns {number}
+ */
+function normalizeGridColumns(columns) {
+  const count = Number(columns)
+  return count === FULL_WIDTH_COLUMNS || (Number.isInteger(count) && count >= 2 && count <= 10)
+    ? count
+    : 0
+}
+
 function getDefaultGridColumnCount(gridWidth, viewportWidth, itemSize) {
   // Start with two columns on phones, then scale the resulting card width
   // directly so every thumbnail slider step visibly changes its size.
@@ -47,6 +76,8 @@ function getDefaultGridColumnCount(gridWidth, viewportWidth, itemSize) {
  * @param {number} [itemSize] the card width at the default thumbnail size
  */
 export function getThumbnailGridStyles(thumbnailSize, gridWidth = 0, viewportWidth = gridWidth, renderedWidth = gridWidth, columns = 0, densityScale = 1, itemSize = DEFAULT_GRID_ITEM_SIZE) {
+  thumbnailSize = normalizeThumbnailSize(thumbnailSize)
+  columns = normalizeGridColumns(columns)
   const gap = GRID_GAP * densityScale
   // Larger cards cannot fit two per row on a phone, so a size saved in a wider
   // window shows at the phone slider's endpoint.
@@ -98,7 +129,7 @@ export function getThumbnailGridStyles(thumbnailSize, gridWidth = 0, viewportWid
 export function getThumbnailGridColumnCount(thumbnailSize, gridWidth, viewportWidth, columns, densityScale, youtubeStyleShorts, itemSize = DEFAULT_GRID_ITEM_SIZE) {
   const gap = GRID_GAP * densityScale
   const track = youtubeStyleShorts && viewportWidth > PHONE_THUMBNAIL_VIEWPORT_WIDTH
-    ? DEFAULT_SHORTS_GRID_ITEM_MIN_SIZE * thumbnailSize / DEFAULT_THUMBNAIL_SIZE
+    ? DEFAULT_SHORTS_GRID_ITEM_MIN_SIZE * normalizeThumbnailSize(thumbnailSize) / DEFAULT_THUMBNAIL_SIZE
     : Number.parseFloat(getThumbnailGridStyles(thumbnailSize, gridWidth, viewportWidth, gridWidth, columns, densityScale, itemSize)['--thumbnail-grid-size'])
   // A fixed column count divides the width exactly, so absorb rounding errors.
   return Math.max(1, Math.floor((gridWidth + gap) / (Math.min(track, gridWidth) + gap) + 1e-6))
@@ -134,7 +165,7 @@ export function getNarrowestGridCardWidth(thumbnailSize, minGridWidth, maxGridWi
  * @param {number} thumbnailSize
  */
 export function getThumbnailListStyles(thumbnailSize) {
-  const scale = thumbnailSize / DEFAULT_THUMBNAIL_SIZE
+  const scale = normalizeThumbnailSize(thumbnailSize) / DEFAULT_THUMBNAIL_SIZE
 
   return {
     '--thumbnail-list-size': `${336 * scale}px`,
@@ -151,7 +182,7 @@ export function getThumbnailListStyles(thumbnailSize) {
  */
 export function getThumbnailListWidth(thumbnailSize, viewportWidth) {
   const share = viewportWidth <= PHONE_THUMBNAIL_VIEWPORT_WIDTH ? 0.3 : 0.25
-  return Math.min(336, viewportWidth * share) * thumbnailSize / DEFAULT_THUMBNAIL_SIZE
+  return Math.min(336, viewportWidth * share) * normalizeThumbnailSize(thumbnailSize) / DEFAULT_THUMBNAIL_SIZE
 }
 
 /**
@@ -170,7 +201,7 @@ export function getThumbnailGridSizes(size) {
  * @param {number} [widthFactor] the share of that width a view displays
  */
 export function getThumbnailListSizes(thumbnailSize, widthFactor = 1) {
-  const scale = thumbnailSize / DEFAULT_THUMBNAIL_SIZE
+  const scale = normalizeThumbnailSize(thumbnailSize) / DEFAULT_THUMBNAIL_SIZE
   const round = value => Math.round(value * 100) / 100
   const width = 336 * scale * widthFactor
   // 25vw reaches the fixed width at this viewport width.

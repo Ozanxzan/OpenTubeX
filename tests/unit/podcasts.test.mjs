@@ -8,6 +8,7 @@ import {
   parseNormalPlayTime,
   parsePodcastChapters,
   parsePodcastDuration,
+  searchPodcasts,
   toMediaChapters,
   withMediaFileMetadata
 } from '../../src/renderer/helpers/podcasts.js'
@@ -16,7 +17,7 @@ test('reads episode durations in seconds and as timestamps', () => {
   assert.equal(parsePodcastDuration('3600'), 3600)
   assert.equal(parsePodcastDuration(' 1:02:03 '), 3723)
   assert.equal(parsePodcastDuration('45:30.6'), 2731)
-  for (const invalid of ['', '0', 'one hour', '1:2:3:4', '-5']) {
+  for (const invalid of ['', '0', 'one hour', '1:2:3:4', '-5', '99999999999999999999:00:00']) {
     assert.equal(parsePodcastDuration(invalid), undefined, invalid)
   }
 })
@@ -44,6 +45,9 @@ test('reads the podcasts of an Apple Podcasts search that can be followed', () =
     { feedUrl: 'http://other.example.test/feed', title: 'Other show', author: '', artwork: null },
   ])
   assert.throws(() => parseApplePodcastSearch({ errorMessage: 'Invalid term' }))
+  // More results than the requested limit are not listed
+  const many = Array.from({ length: 100 }, (_, index) => ({ collectionName: `Show ${index}`, feedUrl: `https://example.test/${index}` }))
+  assert.equal(parseApplePodcastSearch({ results: many }).length, 25)
 })
 
 test('replaces what yt-dlp knows about a media file with the metadata of its feed', () => {
@@ -177,4 +181,29 @@ test('reads the episodes of an Apple Podcasts search like feed items, without th
     { id: 'https://media.example.test/3.mp3', url: 'https://media.example.test/3.mp3', title: 'Bare', author: '', thumbnail: '', published: null, feedUrl: 'https://example.test/feed.xml', enclosure: true }
   ])
   assert.throws(() => parseApplePodcastEpisodes({ errorMessage: 'Invalid term' }))
+  // Durations that are not whole safe seconds are left out, and the
+  // requested limit bounds the list
+  const bare = { trackName: 'Bare', feedUrl: 'https://example.test/feed.xml' }
+  const episodes = parseApplePodcastEpisodes({
+    results: [
+      { ...bare, episodeUrl: 'https://media.example.test/a.mp3', trackTimeMillis: Infinity },
+      { ...bare, episodeUrl: 'https://media.example.test/b.mp3', trackTimeMillis: 1e308 },
+      { ...bare, episodeUrl: 'https://media.example.test/c.mp3', trackTimeMillis: '3600000' },
+      ...Array.from({ length: 100 }, (_, index) => ({ ...bare, episodeUrl: `https://media.example.test/${index}.mp3` }))
+    ]
+  })
+  assert.equal(episodes.length, 25)
+  assert.ok(episodes.every(episode => episode.duration === undefined))
+})
+
+test('a podcast search answer past the platform size cap is refused', async () => {
+  const originalFetch = globalThis.fetch
+  globalThis.fetch = async () => new Response('{}', {
+    headers: { 'content-length': String(16 * 1024 * 1024 + 1) }
+  })
+  try {
+    await assert.rejects(searchPodcasts('example'), /too large/)
+  } finally {
+    globalThis.fetch = originalFetch
+  }
 })

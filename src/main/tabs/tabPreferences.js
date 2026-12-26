@@ -32,9 +32,10 @@ let showSkipSilenceButton = false
  * @returns {'end' | 'afterCurrent' | 'afterCurrentInOrder'}
  */
 export function normalizeNewTabPosition(value) {
-  return VALID_NEW_TAB_POSITIONS.has(value)
-    ? value
-    : DEFAULT_NEW_TAB_POSITION
+  // The settings picker shows a choice in another case as that choice
+  const name = typeof value === 'string' ? value.trim().toLowerCase() : ''
+  return [...VALID_NEW_TAB_POSITIONS].find(candidate => candidate.toLowerCase() === name) ??
+    DEFAULT_NEW_TAB_POSITION
 }
 
 /**
@@ -42,9 +43,9 @@ export function normalizeNewTabPosition(value) {
  * @returns {'lastActiveTab' | 'previousTab' | 'nextTab'}
  */
 export function normalizeTabCloseFocus(value) {
-  return VALID_TAB_CLOSE_FOCUS.has(value)
-    ? value
-    : DEFAULT_TAB_CLOSE_FOCUS
+  const name = typeof value === 'string' ? value.trim().toLowerCase() : ''
+  return [...VALID_TAB_CLOSE_FOCUS].find(candidate => candidate.toLowerCase() === name) ??
+    DEFAULT_TAB_CLOSE_FOCUS
 }
 
 /**

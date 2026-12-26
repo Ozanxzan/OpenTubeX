@@ -186,3 +186,140 @@ test('an imported avoid-translation choice no picker offers stays disabled', () 
   assert.equal(avoidTranslation('sometimes'), 'disabled')
   assert.equal(avoidTranslation(true), 'disabled')
 })
+
+test('imported appearance and general numbers outside their sliders are clamped, broken ones use the default', () => {
+  // getter, setting, a value the slider offers, below the slider, above it, a broken value and its default
+  const cases = [
+    ['getUiScale', 'uiScale', 125, 50, 300, 100],
+    ['getUiRoundness', 'uiRoundness', 50, 0, 200, 100],
+    ['getAnimationSpeed', 'animationSpeed', 50, 25, 200, 100],
+    ['getFontSize', 'fontSize', 125, 75, 150, 100],
+    ['getThumbnailSize', 'thumbnailSize', 120, 60, 180, 100],
+    ['getPlaylistThumbnailSize', 'playlistThumbnailSize', 120, 60, 180, 100],
+    ['getVisibleSearchSuggestions', 'visibleSearchSuggestions', 20, 5, 50, 10],
+    ['getVerticalTabBarWidth', 'verticalTabBarWidth', 300, 150, 400, 220],
+  ]
+
+  for (const [getter, setting, offered, low, high, fallback] of cases) {
+    assert.equal(getters[getter]({ [setting]: offered }), offered, getter)
+    assert.equal(getters[getter]({ [setting]: -100 }), low, getter)
+    assert.equal(getters[getter]({ [setting]: 10000 }), high, getter)
+    assert.equal(getters[getter]({ [setting]: 'abc' }), fallback, getter)
+    assert.equal(getters[getter]({ [setting]: null }), fallback, getter)
+    assert.equal(getters[getter]({ [setting]: '' }), fallback, getter)
+    assert.equal(getters[getter]({ [setting]: NaN }), fallback, getter)
+  }
+
+  // A numeric string still names its number, as with the player settings
+  assert.equal(getters.getFontSize({ fontSize: '125' }), 125)
+})
+
+test('imported appearance and general numbers with a normalizer show the value that acts', () => {
+  assert.equal(getters.getScrollbarThumbWidth({ scrollbarThumbWidth: 10 }), 10)
+  assert.equal(getters.getScrollbarThumbWidth({ scrollbarThumbWidth: 100 }), 20)
+  assert.equal(getters.getScrollbarThumbWidth({ scrollbarThumbWidth: 'abc' }), 6)
+  assert.equal(getters.getScrollSpeed({ scrollSpeed: 150 }), 150)
+  assert.equal(getters.getScrollSpeed({ scrollSpeed: 0 }), 100)
+  assert.equal(getters.getScrollSpeed({ scrollSpeed: null }), 100)
+  assert.equal(getters.getVerticalTabHeight({ verticalTabHeight: 40 }), 40)
+  assert.equal(getters.getVerticalTabHeight({ verticalTabHeight: 1000 }), 56)
+  assert.equal(getters.getVerticalTabHeight({ verticalTabHeight: 'abc' }), 30)
+  // 0 sizes tabs to their titles and stays 0
+  assert.equal(getters.getFixedTabWidth({ fixedTabWidth: 0 }), 0)
+  assert.equal(getters.getFixedTabWidth({ fixedTabWidth: 200 }), 200)
+  assert.equal(getters.getFixedTabWidth({ fixedTabWidth: 'abc' }), 0)
+  assert.equal(getters.getVimNavigationScrollStep({ vimNavigationScrollStep: 100 }), 100)
+  assert.equal(getters.getVimNavigationScrollStep({ vimNavigationScrollStep: 10000 }), 600)
+  assert.equal(getters.getVimNavigationScrollStep({ vimNavigationScrollStep: null }), 60)
+})
+
+test('imported appearance and general fixed numbers no picker offers show as their defaults', () => {
+  assert.equal(getters.getGridColumns({ gridColumns: 5 }), 5)
+  assert.equal(getters.getGridColumns({ gridColumns: '5' }), 5)
+  // One column is the full width view type, not a column count
+  assert.equal(getters.getGridColumns({ gridColumns: 1 }), 0)
+  assert.equal(getters.getGridColumns({ gridColumns: 100 }), 0)
+  assert.equal(getters.getPlaylistGridColumns({ playlistGridColumns: 3 }), 3)
+  assert.equal(getters.getPlaylistGridColumns({ playlistGridColumns: null }), 0)
+  assert.equal(getters.getTitleLineLimit({ titleLineLimit: 3 }), 3)
+  assert.equal(getters.getTitleLineLimit({ titleLineLimit: 0 }), 0)
+  assert.equal(getters.getTitleLineLimit({ titleLineLimit: 100 }), 2)
+  assert.equal(getters.getAutoUnloadMemoryThreshold({ autoUnloadMemoryThreshold: 70 }), 70)
+  assert.equal(getters.getAutoUnloadMemoryThreshold({ autoUnloadMemoryThreshold: 55 }), 50)
+  assert.equal(getters.getAutoUnloadTabPercentage({ autoUnloadTabPercentage: 25 }), 25)
+  assert.equal(getters.getAutoUnloadTabPercentage({ autoUnloadTabPercentage: 'abc' }), 50)
+  assert.equal(getters.getInactiveChannelNotificationDays({ inactiveChannelNotificationDays: 90 }), 90)
+  assert.equal(getters.getInactiveChannelNotificationDays({ inactiveChannelNotificationDays: '365' }), 365)
+  assert.equal(getters.getInactiveChannelNotificationDays({ inactiveChannelNotificationDays: 45 }), 0)
+})
+
+test('imported appearance choices no picker offers show as their defaults', () => {
+  assert.equal(getters.getCapacitorLayoutMode({ capacitorLayoutMode: 'tablet' }), 'tablet')
+  assert.equal(getters.getCapacitorLayoutMode({ capacitorLayoutMode: 'bogus' }), 'auto')
+  assert.equal(getters.getUiDensity({ uiDensity: 'compact' }), 'compact')
+  assert.equal(getters.getUiDensity({ uiDensity: 'COMPACT' }), 'compact')
+  assert.equal(getters.getUiDensity({ uiDensity: '__proto__' }), 'default')
+  assert.equal(getters.getModalBackdrop({ modalBackdrop: 'dim' }), 'dim')
+  assert.equal(getters.getModalBackdrop({ modalBackdrop: 'bogus' }), 'blur')
+  assert.equal(getters.getLinkUnderline({ linkUnderline: 'always' }), 'always')
+  assert.equal(getters.getLinkUnderline({ linkUnderline: null }), 'hover')
+  assert.equal(getters.getReducedMotion({ reducedMotion: 'on' }), 'on')
+  assert.equal(getters.getReducedMotion({ reducedMotion: 'bogus' }), 'system')
+  assert.equal(getters.getIconPack({ iconPack: 'remix' }), 'remix')
+  assert.equal(getters.getIconPack({ iconPack: 'bogus' }), 'material')
+  assert.equal(getters.getMainColor({ mainColor: 'Blue' }), 'Blue')
+  assert.equal(getters.getMainColor({ mainColor: 'blue' }), 'Blue')
+  assert.equal(getters.getMainColor({ mainColor: 'bogus' }), 'Red')
+  assert.equal(getters.getSecColor({ secColor: 'bogus' }), 'Blue')
+  assert.equal(getters.getListType({ listType: 'fullWidth' }), 'fullWidth')
+  assert.equal(getters.getListType({ listType: 'FULLWIDTH' }), 'fullWidth')
+  assert.equal(getters.getListType({ listType: 'bogus' }), 'grid')
+  assert.equal(getters.getPlaylistViewType({ playlistViewType: 'list' }), 'list')
+  assert.equal(getters.getPlaylistViewType({ playlistViewType: 123 }), 'grid')
+  // An empty page view type follows the global one, a broken one too
+  assert.equal(getters.getHomeListType({ homeListType: 'list' }), 'list')
+  assert.equal(getters.getHomeListType({ homeListType: '' }), '')
+  assert.equal(getters.getSearchListType({ searchListType: 'bogus' }), '')
+  assert.equal(getters.getThumbnailPreviewMode({ thumbnailPreviewMode: 'off' }), 'off')
+  assert.equal(getters.getThumbnailPreviewMode({ thumbnailPreviewMode: 'bogus' }), 'animated')
+  assert.equal(getters.getThumbnailDataSaverMode({ thumbnailDataSaverMode: 'always' }), 'always')
+  assert.equal(getters.getThumbnailDataSaverMode({ thumbnailDataSaverMode: 'bogus' }), 'off')
+  assert.equal(getters.getThumbnailPreference({ thumbnailPreference: 'hidden' }), 'hidden')
+  assert.equal(getters.getThumbnailPreference({ thumbnailPreference: 'bogus' }), '')
+  assert.equal(getters.getExtraThumbnailAction({ extraThumbnailAction: 'download' }), 'download')
+  assert.equal(getters.getExtraThumbnailAction({ extraThumbnailAction: 'bogus' }), '')
+  assert.equal(getters.getThumbnailLeftSwipeAction({ thumbnailLeftSwipeAction: 'share' }), 'share')
+  assert.equal(getters.getThumbnailLeftSwipeAction({ thumbnailLeftSwipeAction: 'bogus' }), 'disabled')
+  assert.equal(getters.getThumbnailRightSwipeAction({ thumbnailRightSwipeAction: 'addToQueue' }), 'addToQueue')
+  assert.equal(getters.getThumbnailRightSwipeAction({ thumbnailRightSwipeAction: null }), 'disabled')
+  assert.equal(getters.getNavigationBarLabels({ navigationBarLabels: 'none' }), 'none')
+  assert.equal(getters.getNavigationBarLabels({ navigationBarLabels: 'bogus' }), 'all')
+  assert.equal(getters.getPhoneHistoryButtons({ phoneHistoryButtons: 'both' }), 'both')
+  assert.equal(getters.getPhoneHistoryButtons({ phoneHistoryButtons: 'bogus' }), 'none')
+})
+
+test('imported general choices no picker offers show as their defaults', () => {
+  assert.equal(getters.getStartupBehavior({ startupBehavior: 'emptySession' }), 'emptySession')
+  assert.equal(getters.getStartupBehavior({ startupBehavior: 'bogus' }), 'loadLastActiveTab')
+  assert.equal(getters.getDefaultCommentOrder({ defaultCommentOrder: 'newest' }), 'newest')
+  assert.equal(getters.getDefaultCommentOrder({ defaultCommentOrder: 'bogus' }), 'video')
+  assert.equal(getters.getNewTabPosition({ newTabPosition: 'end' }), 'end')
+  assert.equal(getters.getNewTabPosition({ newTabPosition: null }), 'afterCurrentInOrder')
+  assert.equal(getters.getTabCloseFocus({ tabCloseFocus: 'nextTab' }), 'nextTab')
+  assert.equal(getters.getTabCloseFocus({ tabCloseFocus: 'bogus' }), 'lastActiveTab')
+  assert.equal(getters.getTabBarPosition({ tabBarPosition: 'left' }), 'left')
+  assert.equal(getters.getTabBarPosition({ tabBarPosition: 'bogus' }), 'top')
+  assert.equal(getters.getTabLoadingIndicator({ tabLoadingIndicator: 'dot' }), 'dot')
+  assert.equal(getters.getTabLoadingIndicator({ tabLoadingIndicator: 'bogus' }), 'bar')
+  assert.equal(getters.getNotificationMode({ notificationMode: 'off' }), 'off')
+  assert.equal(getters.getNotificationMode({ notificationMode: 'bogus' }), 'both')
+  assert.equal(getters.getToastPosition({ toastPosition: 'top-left' }), 'top-left')
+  assert.equal(getters.getToastPosition({ toastPosition: 'bogus' }), 'bottom-center')
+  assert.equal(getters.getDateFormat({ dateFormat: 'YYYY-MM-DD' }), 'YYYY-MM-DD')
+  assert.equal(getters.getDateFormat({ dateFormat: 'yyyy-mm-dd' }), 'YYYY-MM-DD')
+  assert.equal(getters.getDateFormat({ dateFormat: 'bogus' }), 'locale')
+  assert.equal(getters.getTimeFormat({ timeFormat: '24-hour' }), '24-hour')
+  assert.equal(getters.getTimeFormat({ timeFormat: 'bogus' }), 'locale')
+  assert.equal(getters.getTranslationModelDownloads({ translationModelDownloads: 'ask' }), 'ask')
+  assert.equal(getters.getTranslationModelDownloads({ translationModelDownloads: 'bogus' }), 'manual')
+})

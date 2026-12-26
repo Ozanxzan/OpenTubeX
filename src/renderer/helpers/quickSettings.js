@@ -1,4 +1,4 @@
-import { normalizeToastPosition, TOAST_POSITION_ICONS, TOAST_POSITION_VALUES } from '../constants/toastPosition.js'
+import { TOAST_POSITION_ICONS, TOAST_POSITION_VALUES } from '../constants/toastPosition.js'
 import { MAX_FONT_SIZE, MIN_FONT_SIZE } from './appFont.js'
 import {
   getHoldPlaybackRateMultiplierNames,
@@ -105,8 +105,6 @@ export const BASIC_QUICK_SETTING_DEFINITIONS = Object.freeze([
       'Settings.General Settings.Reduced Motion.Force On',
       'Settings.General Settings.Reduced Motion.Force Off',
     ],
-    // The app follows the system preference for any unsupported value
-    effectiveValue: settings => ['on', 'off'].includes(settings.reducedMotion) ? settings.reducedMotion : 'system',
     icon: ['fas', 'gauge'],
   },
   {
@@ -124,7 +122,6 @@ export const BASIC_QUICK_SETTING_DEFINITIONS = Object.freeze([
       'Settings.Theme Settings.Toast Position.Top Right',
     ],
     optionIcons: TOAST_POSITION_ICONS,
-    effectiveValue: settings => normalizeToastPosition(settings.toastPosition),
     icon: ['fas', 'message'],
   },
   {
@@ -244,7 +241,7 @@ export const BASIC_QUICK_SETTING_DEFINITIONS = Object.freeze([
     // Only Android reports metered networks, elsewhere a switch toggles Always.
     withoutMeteredDetection: {
       control: 'toggle',
-      effectiveValue: settings => settings.thumbnailDataSaverMode === 'always',
+      effectiveValue: settings => String(settings.thumbnailDataSaverMode).trim().toLowerCase() === 'always',
       toggleValues: ['off', 'always'],
     },
   },

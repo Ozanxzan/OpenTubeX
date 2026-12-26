@@ -8,5 +8,8 @@ export const UI_DENSITY_SCALES = Object.freeze({ compact: 0.5, default: 1, comfo
  * @returns {number}
  */
 export function getUiDensityScale(density) {
-  return UI_DENSITY_SCALES[density] ?? 1
+  // A saved `__proto__` or `constructor` would otherwise name an inherited
+  // property instead of a spacing factor.
+  const name = typeof density === 'string' ? density.trim().toLowerCase() : ''
+  return Object.hasOwn(UI_DENSITY_SCALES, name) ? UI_DENSITY_SCALES[name] : 1
 }

@@ -42,6 +42,7 @@ import FtSlider from '../FtSlider/FtSlider.vue'
 import FtToggleSwitch from '../FtToggleSwitch/FtToggleSwitch.vue'
 
 import store from '../../store/index'
+import { defaultGetterId } from '../../store/modules/settings'
 import { getOptionIcons } from '../../helpers/settingOptionIcons'
 
 const props = defineProps({
@@ -57,8 +58,10 @@ const { t } = useI18n()
 // Catalog entries use translation keys so the same descriptor stays localized.
 // eslint-disable-next-line @intlify/vue-i18n/no-dynamic-keys
 const label = computed(() => t(props.definition.labelKey))
+// The getter, not the saved value: a choice or number no picker offers
+// shows as the value that acts, like in Settings.
 const value = computed(() => (
-  props.definition.effectiveValue?.(store.state.settings) ?? store.state.settings[props.definition.id]
+  props.definition.effectiveValue?.(store.state.settings) ?? store.getters[defaultGetterId(props.definition.id)]
 ))
 const disabled = computed(() => props.definition.disabledWhen?.(store.state.settings) ?? false)
 // Labels that aren't plain translations, such as multipliers, come from `optionLabels`.

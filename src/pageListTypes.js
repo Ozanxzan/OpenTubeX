@@ -53,5 +53,10 @@ export function getPageListTypeSetting(path) {
 export function resolvePageListType(settings, path) {
   const settingId = getPageListTypeSetting(path)
   const own = settingId === null ? '' : settings[settingId]
-  return VIEW_TYPE_VALUES.includes(own) ? own : settings.listType
+  // Imported or synced values can name no view type the picker offers, in
+  // any case; they show as the global type, and a broken global type as grid.
+  const viewType = value => typeof value === 'string'
+    ? VIEW_TYPE_VALUES.find(type => type.toLowerCase() === value.trim().toLowerCase())
+    : undefined
+  return viewType(own) ?? viewType(settings.listType) ?? 'grid'
 }

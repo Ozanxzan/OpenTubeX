@@ -12,7 +12,7 @@ import { loadNotificationImage, setNotificationImagesAllowed } from './notificat
 import { createAppRouteUrl } from './openUrl'
 import { TabManager } from './tabs/TabManager'
 import { isOpenTubeXUrl } from './utils'
-import { NOTIFICATION_MODES, showsInAppNotifications } from '../notificationModes'
+import { normalizeNotificationMode, showsInAppNotifications } from '../notificationModes'
 import { setAutomaticDownloadNotifier } from './ytDlpAutomaticDownloads'
 import { setEndedDownloadListener, setFinishedDownloadListener } from './ytDlp'
 
@@ -47,7 +47,7 @@ export function setupNotifications({ userDataPath, rootAppUrl, openUrl, showWind
       .map(({ profileSettings }) => profileSettings ?? {})
     return (shown.length > 0 ? shown : [{}]).every(settings => {
       const own = settingId => Object.hasOwn(settings, settingId)
-      return (own('thumbnailPreference') ? settings.thumbnailPreference : thumbnailPreference) !== 'hidden' &&
+      return String(own('thumbnailPreference') ? settings.thumbnailPreference : thumbnailPreference).trim().toLowerCase() !== 'hidden' &&
         (own('blurThumbnails') ? settings.blurThumbnails : blurThumbnails) !== true
     })
   }
@@ -186,7 +186,7 @@ export function setupNotifications({ userDataPath, rootAppUrl, openUrl, showWind
     applySetting(id, value) {
       switch (id) {
         case 'notificationMode':
-          if (NOTIFICATION_MODES.includes(value)) notificationMode = value
+          notificationMode = normalizeNotificationMode(value)
           break
         case 'thumbnailPreference':
           thumbnailPreference = value

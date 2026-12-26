@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 
 import {
   buildRssHubFeedUrl,
+  fetchRssHubServices,
   normalizeRssHubInstance,
   parseRssHubInstanceList,
   parseRssHubNamespaces
@@ -127,4 +128,45 @@ test('builds feed addresses from the route parameters', () => {
     { url: 'https://rsshub.example/sub/aaa/a/1/new/2', missing: [] })
   assert.deepEqual(buildRssHubFeedUrl(instance, 'aaa', alpha.routes[1], { path: 'x/y z' }),
     { url: 'https://rsshub.example/sub/aaa/b/x/y%20z', missing: [] })
+})
+
+test('reads namespace lists with malformed entries', () => {
+  assert.deepEqual(parseRssHubNamespaces(null), [])
+  assert.deepEqual(parseRssHubNamespaces([]), [])
+  assert.deepEqual(parseRssHubNamespaces({ broken: null, empty: { routes: 'none' } }), [])
+  const [service] = parseRssHubNamespaces({
+    example: {
+      name: 42,
+      url: {},
+      routes: {
+        '/:id': {
+          name: 9,
+          example: 5,
+          parameters: { id: { description: 42, default: 7, options: [{ value: 'a', label: 'A' }, { value: 1, label: 'B' }, null] } },
+          features: { requireConfig: [null] }
+        },
+        '/gone': null
+      }
+    }
+  })
+  assert.equal(service.name, 'example')
+  assert.equal(service.url, '')
+  assert.deepEqual(service.routes, [{
+    path: '/:id',
+    name: '/:id',
+    parameters: [{ name: 'id', description: '', options: [{ value: 'a', label: 'A' }], default: '', optional: false, allowsSlashes: false, example: '' }],
+    requiresConfig: true
+  }])
+})
+
+test('a namespace list past the platform size cap is refused', async () => {
+  const originalFetch = globalThis.fetch
+  globalThis.fetch = async () => new Response('{}', {
+    headers: { 'content-length': String(16 * 1024 * 1024 + 1) }
+  })
+  try {
+    await assert.rejects(fetchRssHubServices('https://oversized.example'), /too large/)
+  } finally {
+    globalThis.fetch = originalFetch
+  }
 })

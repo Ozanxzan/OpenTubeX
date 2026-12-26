@@ -1467,7 +1467,10 @@ function runApp() {
     })
 
     const rawStartupBehavior = startupSettings.get('startupBehavior')?.value
-    const startupBehavior = VALID_STARTUP_BEHAVIORS.has(rawStartupBehavior) ? rawStartupBehavior : DEFAULT_STARTUP_BEHAVIOR
+    // The settings picker shows a choice in another case as that choice
+    const startupBehaviorName = typeof rawStartupBehavior === 'string' ? rawStartupBehavior.trim().toLowerCase() : ''
+    const startupBehavior = [...VALID_STARTUP_BEHAVIORS].find(candidate => candidate.toLowerCase() === startupBehaviorName) ??
+      DEFAULT_STARTUP_BEHAVIOR
     const shouldRestoreSession = startupBehavior !== 'emptySession'
     const savedSessionsReady = shouldRestoreSession
       ? loadAllTabSessions()
@@ -2793,7 +2796,14 @@ function runApp() {
 
     zoomUpdate = zoomUpdate.then(async () => {
       const saved = await readSetting('uiScale')
-      const currentPercent = typeof saved === 'number' ? saved : settingDefault('uiScale')
+      // A broken saved scale must not zoom to NaN or past the slider's range.
+      // A numeric string names its number, as in the settings getter.
+      const savedPercent = typeof saved === 'number' || (typeof saved === 'string' && saved.trim() !== '')
+        ? Number(saved)
+        : NaN
+      const currentPercent = Number.isFinite(savedPercent)
+        ? Math.min(UI_SCALE.MAX, Math.max(UI_SCALE.MIN, savedPercent))
+        : settingDefault('uiScale')
 
       let percent
       switch (action) {

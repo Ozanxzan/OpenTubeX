@@ -362,7 +362,7 @@
                     v-else-if="setting.id === 'listType' && pageListTypeSetting !== null"
                     class="quickSelect"
                     :placeholder="t('Settings.General Settings.Video View Type.For Page', { page: pageListTypeLabel })"
-                    :value="store.state.settings[pageListTypeSetting]"
+                    :value="store.getters[defaultGetterId(pageListTypeSetting)]"
                     :setting-key="pageListTypeSetting"
                     :select-names="pageViewTypeNames"
                     :select-values="PAGE_VIEW_TYPE_VALUES"
@@ -531,7 +531,7 @@ import {
   createQuickSettingSections,
   isQuickSettingPaired,
 } from '../../helpers/quickSettings'
-import { defaultUpdaterId } from '../../store/modules/settings'
+import { defaultGetterId, defaultUpdaterId } from '../../store/modules/settings'
 import { PLAYBACK_RATE_SLIDER_MIN, PLAYBACK_RATE_SLIDER_STEP } from '../../helpers/player/playbackRates'
 import { gamepadInputLast } from '../../helpers/gamepadInput'
 import { usesMobilePlayer } from '../../helpers/mobilePlayer'
@@ -635,7 +635,7 @@ const listType = computed(() => store.getters.getListType)
 const route = useRoute()
 const pageListTypeSetting = computed(() => {
   const settingId = getPageListTypeSetting(route.path)
-  return settingId !== null && store.state.settings[settingId] !== '' ? settingId : null
+  return settingId !== null && store.getters[defaultGetterId(settingId)] !== '' ? settingId : null
 })
 const pageListTypeLabel = computed(() => {
   const page = LIST_TYPE_PAGES.find(page => page.settingId === pageListTypeSetting.value)

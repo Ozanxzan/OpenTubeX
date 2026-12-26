@@ -10,7 +10,7 @@ const cache = new Map()
  * @returns {Electron.NativeImage}
  */
 export function getTrayMenuIcon(name, pack) {
-  const selectedPack = pack === 'remix' ? 'remix' : 'material'
+  const selectedPack = typeof pack === 'string' && pack.trim().toLowerCase() === 'remix' ? 'remix' : 'material'
   const key = `${selectedPack}:${name}`
   if (!cache.has(key)) {
     const image = nativeImage.createEmpty()

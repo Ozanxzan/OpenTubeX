@@ -34,7 +34,7 @@ ini (branch `cloudflare-pages`, produksi https://yt.nazuaf.com/).
 ## Peta wilayah
 
 Kemajuan: 0 dari 10 wilayah selesai 100% (10 wilayah dikeraskan sebagian
-ronde 1-23, 0 belum disentuh). Ronde berikutnya menyelesaikan sisa
+ronde 1-24, 0 belum disentuh). Ronde berikutnya menyelesaikan sisa
 wilayah sebagian, wilayah paling lama tidak disentuh dulu. Pengerasan lanjut sampai 100%, lalu berhenti
 total sesuai aturan 7.
 
@@ -592,4 +592,13 @@ Pekerja 2: cache thumbnail legacy cap 200 dan saringan bentuk.
 Peninjau: rate channel semua pembaca, quick settings fallback,
 screenshot jpg/mode web, pilihan multi tak dikenal dipertahankan,
 mutasi cache __proto__.
+Lint dan test wilayah lulus.
+
+### 2026-12-26 ronde 24, commit ronde ini
+
+Pekerja 1: setting appearance/general numerik dan pilihan fallback
+clamp, pembaca state langsung disamakan getter.
+Pekerja 2: podcasts cap hasil dan durasi, rssHub bentuk rusak.
+Peninjau: cap byte 16 MiB podcasts/rssHub, side-effect setting
+case-insensitive sama getter.
 Lint dan test wilayah lulus.
