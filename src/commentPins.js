@@ -73,11 +73,7 @@ function sanitizeImageAttachment(attachment) {
   const sources = Array.isArray(attachment.image?.sources)
     ? attachment.image.sources.filter(source => {
         if (source === null || typeof source !== 'object' || Array.isArray(source) || typeof source.url !== 'string') return false
-        try {
-          return new URL(source.url).protocol === 'https:'
-        } catch {
-          return false
-        }
+        return URL.parse(source.url)?.protocol === 'https:'
       }).map(source => ({ url: source.url, ...sanitizeImageDimensions(source) }))
     : []
   if (sources.length === 0 && (typeof attachment.unavailableText !== 'string' || attachment.unavailableText === '')) return null
@@ -178,6 +174,18 @@ export function getRootsWithPinnedReplies(commentIds) {
 }
 
 /**
+ * Whether any pinned reply belongs to this root comment. Single checks use
+ * this; callers asking about many roots build `getRootsWithPinnedReplies`
+ * once instead of rescanning every pinned ID per comment.
+ * @param {Iterable<string>} commentIds
+ * @param {string} rootCommentId
+ * @returns {boolean}
+ */
+export function hasPinnedCommentReply(commentIds, rootCommentId) {
+  return getRootsWithPinnedReplies(commentIds).has(rootCommentId)
+}
+
+/**
  * @param {any} pinState
  * @returns {CommentPinState}
  */
@@ -259,12 +267,8 @@ function combineSnapshots(left, right) {
  */
 export function normalizeCommentPins(value) {
   if (value === null || typeof value !== 'object' || Array.isArray(value)) return {}
-  return Object.fromEntries(Object.entries(value).flatMap(([contentKey, pinState]) => {
-    const record = normalizeCommentPinRecord({ ...(pinState !== null && typeof pinState === 'object' ? pinState : {}), _id: contentKey })
-    if (record === null) return []
-    const { _id, ...state } = record
-    return [[contentKey, state]]
-  }).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0))
+  const pins = commentPinsByKey(Object.entries(value).map(([_id, pinState]) => ({ ...pinState, _id })))
+  return Object.fromEntries(Object.entries(pins).sort(([a], [b]) => compareText(a, b)))
 }
 
 /**

@@ -445,7 +445,6 @@ History:
   Any Date: N’importe quelle date
 Settings:
   Restart Required: 'Redémarrage requis'
-  Experimental Badge: Expérimental
   YouTube Account Settings:
     Watch Posted Comments: "Suivre les réponses aux commentaires que je publie"
     YouTube Account Settings: "Compte YouTube"
@@ -1356,7 +1355,7 @@ Settings:
     Managed Tools Update Started Template: Une mise à jour de {tools} a été trouvée. Téléchargement…
     Managed Tools Update Finished Template: Mise à jour de {tools} terminée
     Managed Tools Update Available Template: Une mise à jour de {tools} est disponible.
-    Managed Tools Update Source Notice: "OpenTubeX la télécharge directement depuis GitHub : F-Droid et les autres boutiques d’applications ne la vérifient donc pas."
+    Managed Tools Update Source Notice: "Les mises à jour proviennent directement de GitHub : F-Droid et les autres boutiques d’applications ne les vérifient donc pas."
     Update Managed Tools: Mettre à jour
     Managed Tools Download Error Template: 'Impossible de télécharger les outils gérés : {errors}'
     Download Folder: Dossier de téléchargement
@@ -1848,6 +1847,8 @@ Settings:
     Import backup formats: "Formats pris en charge : OpenTubeX (.zip), sauvegarde NewPipe (.zip)"
     Feeds Skipped: Les podcasts et autres flux ont été ignorés. Pour les suivre, activez les flux RSS dans Abonnements › Flux RSS, puis importez-y le fichier.
   Sync Settings:
+    Deletion Interrupted: "La suppression a été interrompue avant la réponse du serveur. Votre compte est peut-être déjà supprimé. Vérifiez votre connexion et réessayez."
+    Separate profiles not supported: "Cette version du serveur ne prend pas en charge la synchronisation des profils séparés. Leurs données restent sur cet appareil."
     Saved Privacy Key Login Hint: "Cet appareil possède encore la clé de confidentialité de ce compte : vous pouvez donc laisser la phrase secrète de confidentialité vide."
     Pairing Unavailable: "L’association avec un autre appareil nécessite un serveur de synchronisation dont l’adresse commence par https:// et qui prend en charge l’association sécurisée."
     Saved Privacy Key Rejected: "La clé de confidentialité enregistrée sur cet appareil ne déverrouille plus les données synchronisées. Saisissez votre phrase secrète de confidentialité."
@@ -3174,6 +3175,7 @@ Tooltips:
     Apply Grayscale To: "« Vidéos et images » conserve les couleurs de l’interface et passe en gris le contenu, comme les vidéos, les miniatures et les avatars. « Vidéos et images non téléchargées » conserve en plus les couleurs des vidéos téléchargées."
     Daily Watch Time Limit: "Compte ce que vous avez regardé aujourd’hui sur tous les appareils qui synchronisent les statistiques de visionnage, Shorts compris."
     Daily Shorts Limit: "Compte les Shorts que vous avez regardés aujourd’hui sur cet appareil."
+    Limits Without Watch Statistics: "Le temps de visionnage pendant que les statistiques de visionnage sont désactivées n’est plus comptabilisé après le redémarrage de l’application."
     Take a Break Reminder: "Met la vidéo en pause après cette durée de visionnage. Une pause de 10 minutes ou plus remet le compteur à zéro."
     Bedtime Reminder: "Met la vidéo en pause et vous rappelle d’arrêter de regarder entre l’heure de début et l’heure de fin."
     Shorten View Counts: "Affiche sous forme abrégée les nombres que YouTube a déjà arrondis, par exemple 14 k au lieu de 14 000. Les nombres exacts restent affichés en entier."
@@ -3889,6 +3891,7 @@ Text Translation:
   Unknown Language: "La langue de ce texte est inconnue"
   Already In Language: "Ce message est déjà en {language}"
   Confirm Download: "Traduire {source} vers {target} sur cet appareil nécessite des modèles de langue ({size}) depuis {host}."
+  Confirm Engine Download: "Traduire sur cet appareil nécessite le moteur de traduction de Mozilla, qui est un programme, et des modèles de langue ({size}). Ils sont téléchargés directement depuis {host} : F-Droid et les autres boutiques d’applications ne les vérifient donc pas."
   Browser Not Allowed To Download: "Mozilla n’autorise le téléchargement de ses modèles de langue que dans Firefox et Safari. Ouvrez l’application web dans l’un d’eux pour traduire sur l’appareil."
 Invidious:
   Errors:

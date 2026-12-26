@@ -165,7 +165,7 @@ const pageSwipeStyle = computed(() => {
   }
   return undefined
 })
-const shouldMount = computed(() => !props.tab.mountDeferred && props.tab.loadState !== 'unloaded' && props.tab.loadState !== 'unloading')
+const shouldMount = computed(() => !props.tab.mountDeferred && props.tab.loadState !== 'unloaded')
 const initialized = ref(shouldMount.value)
 // Main metadata snapshots replace the containing tab object frequently (title,
 // loading, preview, playback, etc.). Resolve from the serialized fullPath so a
@@ -501,7 +501,6 @@ provide(playInBackgroundKey, async (location, metadata) => {
 })
 provide(tabLifecycleKey, tabLifecycleService)
 provide(tabForegroundKey, computed(() => !isBackground.value))
-provide('tabId', props.tab.id)
 provide(routerKey, navigation.createRouterFacade(props.tab.id))
 
 let removeRootRegistration = null
@@ -516,35 +515,17 @@ let lifecycleRevision = 0
 // the unload watcher and onBeforeUnmount can both fire for one instance. Reset
 // when the tab mounts again so a subsequent mount receives one notification.
 let disposalNotified = false
-let pictureInPictureExitRequested = false
 
 async function disposeMountedContent() {
-  const pictureInPictureElement = document.pictureInPictureElement
-  let exitPictureInPicture = Promise.resolve()
-  if (
-    !pictureInPictureExitRequested &&
-    pictureInPictureElement &&
-    tabContentRef.value?.contains(pictureInPictureElement)
-  ) {
-    pictureInPictureExitRequested = true
-    try {
-      exitPictureInPicture = document.exitPictureInPicture().catch(error => {
-        console.error(`Failed to exit Picture-in-Picture for logical tab ${props.tab.id}:`, error)
-      }).finally(() => {
-        pictureInPictureExitRequested = false
-      })
-    } catch (error) {
-      pictureInPictureExitRequested = false
-      console.error(`Failed to exit Picture-in-Picture for logical tab ${props.tab.id}:`, error)
-    }
-  }
-
-  const notifyBeforeDispose = disposalNotified
-    ? Promise.resolve()
-    : tabLifecycleService.run(props.tab.id, 'beforeDispose')
-
+  if (disposalNotified) return
   disposalNotified = true
-  await Promise.all([exitPictureInPicture, notifyBeforeDispose])
+  const pictureInPictureElement = document.pictureInPictureElement
+  await Promise.all([
+    pictureInPictureElement && tabContentRef.value?.contains(pictureInPictureElement) && document.exitPictureInPicture().catch(error => {
+      console.error(`Failed to exit Picture-in-Picture for logical tab ${props.tab.id}:`, error)
+    }),
+    tabLifecycleService.run(props.tab.id, 'beforeDispose')
+  ])
 }
 
 watch(
@@ -577,15 +558,14 @@ watch(
 
     initialized.value = true
     disposalNotified = false
-    pictureInPictureExitRequested = false
     await nextTick()
     updateLoaderState()
     if (mountRevision > acknowledgedMountRevision) {
       acknowledgedMountRevision = mountRevision
-      tabRuntimeRegistry.markMounted(props.tab.id, mountRevision)
+      tabRuntimeRegistry.settleMount(props.tab.id, mountRevision, true)
       window.ftElectron?.tabs?.mountReady?.(props.tab.id, mountRevision)
       if (process.env.IS_CAPACITOR) {
-        getCapacitorTabService().markTabMounted(props.tab.id, mountRevision)
+        getCapacitorTabService().settleTabMount(props.tab.id, mountRevision, true)
       }
       // Mount readiness can race the initial active-tab watcher. Retry now that
       // the runtime is guaranteed to exist so the tab cannot remain hidden.
@@ -671,9 +651,7 @@ function getAndroidBackCover(element) {
 }
 
 onMounted(() => {
-  if (tabContentRef.value) {
-    removeRootRegistration = tabRuntimeRegistry.registerRoot(props.tab.id, tabContentRef.value)
-  }
+  removeRootRegistration = tabRuntimeRegistry.registerRoot(props.tab.id, tabContentRef.value)
 
   if (RETAINS_PAGES) {
     removeAndroidBackPage = registerAndroidBackPage(props.tab.id, options => createAndroidBackSlidePreview({
@@ -682,18 +660,16 @@ onMounted(() => {
     }))
   }
 
-  if (typeof MutationObserver === 'function' && tabContentRef.value) {
-    loaderObserver = new MutationObserver((records) => {
-      if (loaderAnimationFrameId !== null) return
-      if (records.some(recordAffectsLoader)) scheduleLoaderUpdate()
-    })
-    loaderObserver.observe(tabContentRef.value, {
-      attributes: true,
-      attributeFilter: ['data-tab-loading-indicator'],
-      childList: true,
-      subtree: true
-    })
-  }
+  loaderObserver = new MutationObserver((records) => {
+    if (loaderAnimationFrameId !== null) return
+    if (records.some(recordAffectsLoader)) scheduleLoaderUpdate()
+  })
+  loaderObserver.observe(tabContentRef.value, {
+    attributes: true,
+    attributeFilter: ['data-tab-loading-indicator'],
+    childList: true,
+    subtree: true
+  })
   scheduleLoaderUpdate()
 })
 
@@ -704,10 +680,10 @@ onErrorCaptured((error) => {
   // yet been acknowledged as mounted. A later descendant render error on an
   // already-mounted tab is logged but must not flip the tab back to failed.
   if (mountRevision > acknowledgedMountRevision) {
-    tabRuntimeRegistry.markMountFailed(props.tab.id, mountRevision)
+    tabRuntimeRegistry.settleMount(props.tab.id, mountRevision, false)
     window.ftElectron?.tabs?.mountFailed?.(props.tab.id, mountRevision)
     if (process.env.IS_CAPACITOR) {
-      getCapacitorTabService().markTabMountFailed(props.tab.id, mountRevision)
+      getCapacitorTabService().settleTabMount(props.tab.id, mountRevision, false)
     }
   }
   // Return undefined (not false) so the error still propagates to the app-level

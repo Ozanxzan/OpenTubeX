@@ -97,7 +97,7 @@
           />
           <div
             v-if="isAdding"
-            class="addFeedProgress"
+            class="fieldProgress"
             role="progressbar"
             :aria-label="t('Subscriptions.RSS Feeds.Add Feed')"
           />
@@ -132,7 +132,7 @@
             :placeholder="t('Global.Sort By')"
             :value="sortBy"
             :select-names="sortByNames"
-            :select-values="SORT_BY_VALUES"
+            :select-values="sortByValues"
             :icon="sortByIcon"
             @change="updateSortBy"
           />
@@ -227,7 +227,7 @@
                 @remove="removeFeeds([feed])"
                 @rename="renameFeed(feed, $event)"
                 @toggle-notifications="setFeedNotifications(feed, $event)"
-                @move-key="moveWithKeyboard($event, feed)"
+                @move-key="reorderWithKeyboard($event, feed.url, shownFeeds.map(item => item.url), moveFeed, { toEnds: true })"
               />
             </FtWindowedListItem>
           </ul>
@@ -269,19 +269,21 @@ import RssHubFeedPrompt from './RssHubFeedPrompt.vue'
 
 import store from '../../../store/index'
 import { useGridReorder } from '../../../composables/useGridReorder'
+import { reorderWithKeyboard } from '../../../helpers/keyboardReorder'
+import { useSettingOptions } from '../../../composables/useSettingOptions'
 import { usePhoneLayout } from '../../../composables/usePhoneLayout'
 import { useScrollClamp } from '../../../composables/useScrollClamp'
 import { useSortMenu } from '../../../composables/useSortMenu'
 import { moveItemToRenderedOrder } from '../../../../orderedItems'
+import { normalizeHttpUrl } from '../../../../sharedUtils'
 import { AUTO_REFRESH_INTERVAL_VALUES, getAutoRefreshIntervalNames } from '../../../helpers/autoRefreshIntervals'
 import { defineSearchFields, filterBySearch } from '../../../helpers/localSearch'
 import {
-  normalizeHttpUrl,
   refreshRssFeedsIfNeeded,
   retryRssFeed,
   rssFeedErrors
 } from '../../../helpers/rssFeeds'
-import { followRssFeed, removeRssFeeds, showRssFeedError } from '../../../helpers/rssFeedActions'
+import { followRssFeed, removeRssFeeds, showFeedsNotSavedToast, showRssFeedError } from '../../../helpers/rssFeedActions'
 import {
   getIconForSortPreference,
   getTodayDateStrLocalTimezone,
@@ -341,17 +343,10 @@ const FEED_SEARCH_FIELDS = defineSearchFields(['title'], { identifiers: ['url'] 
 const showListControls = computed(() => feeds.value.length > 1 || query.value !== '')
 
 // The custom order is the order of the followed feeds, which new feeds join at the end
-const SORT_BY_VALUES = ['custom', 'name_ascending', 'name_descending', 'last_upload_descending', 'last_upload_ascending']
-const sortByNames = computed(() => [
-  t('Playlist.Sort By.Custom'),
-  t('User Playlists.Sort By.NameAscending'),
-  t('User Playlists.Sort By.NameDescending'),
-  t('Subscriptions.RSS Feeds.Sort By.Latest Item Newest'),
-  t('Subscriptions.RSS Feeds.Sort By.Latest Item Oldest'),
-])
+const { optionValues: sortByValues, optionNames: sortByNames } = useSettingOptions('rssFeedsSortBy')
 const sortBy = computed(() => {
   const value = store.getters.getRssFeedsSortBy
-  return SORT_BY_VALUES.includes(value) ? value : 'custom'
+  return sortByValues.value.includes(value) ? value : 'custom'
 })
 const sortByIcon = computed(() => getIconForSortPreference(sortBy.value))
 
@@ -362,7 +357,7 @@ function updateSortBy(value) {
 
 // Matches the phone breakpoint of RssFeedSettings.css
 const phoneControls = usePhoneLayout('(max-width: 680px)')
-const { options: sortByOptions, mobileActions: sortByMobileActions } = useSortMenu(SORT_BY_VALUES, sortByNames, sortBy, updateSortBy)
+const { options: sortByOptions, mobileActions: sortByMobileActions } = useSortMenu(sortByValues, sortByNames, sortBy, updateSortBy)
 
 const collator = computed(() => new Intl.Collator([locale.value, 'en'], { sensitivity: 'base', numeric: true }))
 
@@ -402,10 +397,6 @@ const INITIALLY_VISIBLE_ROWS = 20
 
 // #endregion searching and sorting
 
-function showFeedsNotSavedToast() {
-  showToast({ message: t('Subscriptions.RSS Feeds.Feeds Could Not Be Saved'), icon: ['fas', 'circle-exclamation'] })
-}
-
 // #region selecting and removing
 
 /** @type {import('vue').ShallowRef<Set<string>>} */
@@ -443,7 +434,6 @@ watch(feeds, (current) => {
 })
 
 async function removeSelectedFeeds() {
-  if (selectedFeeds.value.length === 0) return
   await removeFeeds(selectedFeeds.value)
   // The disabled Remove button can't keep the focus
   await nextTick()
@@ -483,7 +473,7 @@ async function renameFeed(feed, title) {
   const saved = await store.dispatch('updateFollowedRssFeeds', followed => followed.map(item => (
     item.url === feed.url ? { ...item, title } : item
   )))
-  if (saved === false) showFeedsNotSavedToast()
+  if (saved === false) showFeedsNotSavedToast(t)
 }
 
 // #endregion renaming
@@ -505,7 +495,7 @@ async function setFeedNotifications(feed, enabled) {
     return enabled ? { ...rest, notifications: true } : rest
   }))
   if (saved === false) {
-    showFeedsNotSavedToast()
+    showFeedsNotSavedToast(t)
     return
   }
   // The bell only changes its icon, so confirm what it did
@@ -551,7 +541,7 @@ async function moveFeed(url, order) {
     return result
   })
   if (saved === false) {
-    showFeedsNotSavedToast()
+    showFeedsNotSavedToast(t)
     return
   }
   const position = shownFeeds.value.findIndex(feed => feed.url === url)
@@ -561,34 +551,6 @@ async function moveFeed(url, order) {
     position: position + 1,
     total: shownFeeds.value.length,
   })
-}
-
-const KEYBOARD_MOVES = {
-  ArrowUp: (index) => index - 1,
-  ArrowDown: (index) => index + 1,
-  Home: () => 0,
-  End: (_index, lastIndex) => lastIndex,
-}
-
-/**
- * @param {KeyboardEvent} event
- * @param {import('../../../helpers/rssFeeds').RssFeed} feed
- */
-async function moveWithKeyboard(event, feed) {
-  const move = KEYBOARD_MOVES[event.key]
-  if (!move || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
-  event.preventDefault()
-  const order = shownFeeds.value.map(item => item.url)
-  const index = order.indexOf(feed.url)
-  const target = move(index, order.length - 1)
-  if (index === -1 || target === index || target < 0 || target >= order.length) return
-  order.splice(index, 1)
-  order.splice(target, 0, feed.url)
-  const grip = /** @type {HTMLElement} */ (event.currentTarget)
-  moveFeed(feed.url, order)
-  // Moving the row in the document drops its focus
-  await nextTick()
-  if (grip.isConnected && document.activeElement !== grip) grip.focus()
 }
 
 // #endregion reordering
@@ -603,7 +565,7 @@ async function addFeedFromInput(text) {
   if (isAdding.value) return
   isAdding.value = true
   try {
-    if (await addFeed(text)) feedInput.value?.clear()
+    if (await followRssFeed(text, t)) feedInput.value?.clear()
   } finally {
     isAdding.value = false
   }
@@ -617,10 +579,9 @@ const addingPodcastUrls = shallowRef(new Set())
  * @param {string} url
  */
 async function followPodcast(url) {
-  if (addingPodcastUrls.value.has(url)) return
   addingPodcastUrls.value = new Set([...addingPodcastUrls.value, url])
   try {
-    await addFeed(url)
+    await followRssFeed(url, t)
   } finally {
     addingPodcastUrls.value = new Set([...addingPodcastUrls.value].filter(adding => adding !== url))
   }
@@ -638,14 +599,6 @@ async function addFeedFromPrompt(url) {
   // The dialog couldn't return focus to the button that opened it, which is disabled while the feed loads
   await nextTick()
   if (document.activeElement === document.body) feedInput.value?.focus()
-}
-
-/**
- * @param {string} text
- * @returns {Promise<boolean>} whether the feed is followed now
- */
-function addFeed(text) {
-  return followRssFeed(text, t)
 }
 
 const retryingFeedUrls = shallowRef(new Set())
@@ -705,7 +658,7 @@ async function importOpml() {
     return [...followed, ...added]
   })
   if (saved === false) {
-    showFeedsNotSavedToast()
+    showFeedsNotSavedToast(t)
     return
   }
   const messages = [
@@ -743,4 +696,5 @@ async function exportOpml() {
 
 </script>
 
+<style scoped src="../../FtInput/fieldProgress.css" />
 <style scoped src="./RssFeedSettings.css" />

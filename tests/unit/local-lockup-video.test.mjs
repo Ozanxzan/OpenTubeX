@@ -94,6 +94,6 @@ for (const contentType of ['PLAYLIST', 'SHOW']) {
     assert.equal(playlist.playlistId, card.content_id)
     assert.equal(playlist.thumbnail, '')
     if (contentType === 'SHOW') assert.equal(playlist.itemCountText, '')
-    else assert.ok(Number.isNaN(playlist.videoCount))
+    else assert.equal(playlist.videoCount, undefined)
   })
 }

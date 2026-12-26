@@ -1,4 +1,4 @@
-import { runCooperatively, runSynchronously } from './cooperativeTask.js'
+import { runCooperatively } from './cooperativeTask.js'
 import { isExternalMediaHistoryId } from './externalMediaHistory.js'
 import { HISTORY_DESCRIPTION_MAX_LENGTH } from '../../history.js'
 
@@ -44,7 +44,7 @@ let segmenter
 const HAS_LETTER_REGEX = /\p{L}/u
 const CJK_SCRIPT_REGEX = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u
 
-export function recommendationTokens(text) {
+function recommendationTokens(text) {
   if (typeof text !== 'string' || text.length === 0) return []
   segmenter ??= new Intl.Segmenter(undefined, { granularity: 'word' })
   const input = text.slice(0, 2000).normalize('NFKC').toLowerCase()
@@ -388,7 +388,7 @@ function * scoreRecommendationCandidateSteps(candidates, profile, { exploration 
         : subscribed && !profile.hasInterests
           ? { type: 'subscription', text: video.author ?? '' }
           : { type: 'topic', text: topicReason(vector, profile.interests, profile.idf) }
-    const item = { video, score, affinity, graphAffinity, novelty, vector, reason, discovery: channelAffinity === 0 && !subscribed }
+    const item = { video, score, vector, reason, discovery: channelAffinity === 0 && !subscribed }
     if (!scored.has(video.videoId) || score > scored.get(video.videoId).score) scored.set(video.videoId, item)
   }
   return [...scored.values()].sort((a, b) => b.score - a.score || tie(a.video.videoId, b.video.videoId))
@@ -490,16 +490,8 @@ function keptRecommendationItems(videos = [], profile) {
   }))
 }
 
-export function buildRecommendationProfile(history, options) {
-  return runSynchronously(buildRecommendationProfileSteps(history, options))
-}
-
 export function buildRecommendationProfileAsync(history, options, isCancelled) {
   return runCooperatively(buildRecommendationProfileSteps(history, options), isCancelled)
-}
-
-export function scoreRecommendationCandidates(candidates, profile, options) {
-  return runSynchronously(scoreRecommendationCandidateSteps(candidates, profile, options))
 }
 
 export async function rankRecommendationCandidatesAsync(candidates, profile, options, isCancelled) {

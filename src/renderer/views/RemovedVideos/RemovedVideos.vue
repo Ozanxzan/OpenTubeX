@@ -1,22 +1,19 @@
 <template>
   <div>
-    <FtCard class="removedVideosPage">
-      <h2
-        class="pageTitle"
-        tabindex="-1"
-      >
+    <FtCard class="videoRecordsPage">
+      <h2 class="pageTitle">
         <FtIcon
           :icon="['fas', 'link-slash']"
           class="headingIcon"
         />
         {{ t('Removed Videos.Removed Videos') }}
       </h2>
-      <p class="removedVideosDescription">
+      <p class="pageDescription">
         {{ t('Removed Videos.Description') }}
       </p>
       <div
         v-if="!trackingEnabled"
-        class="trackingOff"
+        class="pageNotice"
       >
         <span>{{ t('Removed Videos.Tracking Off') }}</span>
         <FtButton
@@ -61,17 +58,20 @@
       </div>
       <ul
         v-if="filteredVideos.length > 0"
-        class="removedVideoList"
+        class="recordList"
       >
-        <li
-          v-for="video in displayedVideos"
+        <FtWindowedListItem
+          v-for="(video, index) in displayedVideos"
           :key="video.videoId"
-          :ref="element => setRow(video.videoId, element)"
+          :ref="row => setRow(video.videoId, row)"
+          tag="li"
           class="removedVideo"
           :class="{ highlighted: video.videoId === highlightedVideoId }"
+          :initially-visible="index < INITIALLY_VISIBLE_ROWS"
+          :keep-mounted="video.videoId === highlightedVideoId"
         >
           <RouterLink
-            class="removedVideoThumbnail"
+            class="recordThumbnail"
             :to="`/watch/${video.videoId}`"
             :data-tab-title="video.title || null"
             :data-tab-avatar="video.channelId ? channelAvatar(video.channelId) : null"
@@ -97,9 +97,9 @@
               class="removedVideoDuration"
             >{{ formatDurationAsTimestamp(video.lengthSeconds) }}</span>
           </RouterLink>
-          <div class="removedVideoDetails">
+          <div class="recordDetails">
             <RouterLink
-              class="removedVideoTitle"
+              class="recordTitle"
               :to="`/watch/${video.videoId}`"
               :data-tab-title="video.title || null"
               :data-tab-avatar="video.channelId ? channelAvatar(video.channelId) : null"
@@ -125,7 +125,6 @@
             >
               <FtIcon
                 :icon="STATUS_ICONS[video.status]"
-                aria-hidden="true"
               />
               {{ statusName(video.status) }}
             </span>
@@ -142,7 +141,6 @@
             <FtButton
               v-if="video.hasHistory"
               :title="t('Settings.Privacy Settings.Cache Video Metadata')"
-              :aria-label="t('Settings.Privacy Settings.Cache Video Metadata')"
               :icon="['fas', 'clock-rotate-left']"
               variant="text"
               @click="showHistory(video)"
@@ -153,7 +151,6 @@
             </FtButton>
             <FtButton
               :title="t('Removed Videos.Keep')"
-              :aria-label="t('Removed Videos.Keep')"
               :icon="[video.kept ? 'fas' : 'far', 'bookmark']"
               :selected="video.kept"
               variant="text"
@@ -165,7 +162,6 @@
             </FtButton>
             <FtButton
               :title="t('Dismiss')"
-              :aria-label="t('Dismiss')"
               :icon="['fas', 'xmark']"
               variant="text"
               @click="dismiss(video)"
@@ -175,7 +171,7 @@
               </template>
             </FtButton>
           </div>
-        </li>
+        </FtWindowedListItem>
       </ul>
       <!-- Kept videos accumulate without a retention limit, so mounting every
            row at once would stall the page on a large list. -->
@@ -197,6 +193,19 @@
         :icon="videos.length > 0 ? ['fas', 'magnifying-glass'] : ['fas', 'video-slash']"
         :message="videos.length > 0 ? t('Removed Videos.Empty Filter Message') : t('Removed Videos.Empty')"
       />
+      <FtStatusMessage
+        v-else-if="loadFailed"
+        role="alert"
+        :message="t('Storage Startup Error.Title')"
+      >
+        <FtButton
+          :label="t('Storage Startup Error.Retry')"
+          :icon="['fas', 'arrows-rotate']"
+          variant="filled"
+          theme="primary"
+          @click="load().then(highlightRequestedVideo)"
+        />
+      </FtStatusMessage>
     </FtCard>
     <WatchVideoMetadataHistory
       v-if="history"
@@ -220,6 +229,7 @@ import FtChannelAvatar from '../../components/FtChannelAvatar/FtChannelAvatar.vu
 import FtRetryImage from '../../components/FtRetryImage.vue'
 import FtSelect from '../../components/FtSelect/FtSelect.vue'
 import FtStatusMessage from '../../components/FtStatusMessage/FtStatusMessage.vue'
+import FtWindowedListItem from '../../components/FtWindowedListItem/FtWindowedListItem.vue'
 import WatchVideoMetadataHistory from '../../components/WatchVideoMetadataHistory/WatchVideoMetadataHistory.vue'
 
 import store from '../../store/index'
@@ -243,10 +253,13 @@ const STATUS_ICONS = {
 }
 const DAY_MS = 86_400_000
 const DETECTED_VALUES = ['', '7', '30', '365']
+/** Rows that can be on screen when the page opens */
+const INITIALLY_VISIBLE_ROWS = 12
 
 /** @type {import('vue').ShallowRef<object[]>} */
 const videos = shallowRef([])
 const loaded = ref(false)
+const loadFailed = ref(false)
 const history = shallowRef(null)
 const channelFilter = ref('')
 const statusFilter = ref('')
@@ -308,8 +321,8 @@ const filteredVideos = computed(() => {
 })
 
 const rows = new Map()
-function setRow(videoId, element) {
-  if (element) rows.set(videoId, element)
+function setRow(videoId, row) {
+  if (row) rows.set(videoId, row.$el ?? row)
   else rows.delete(videoId)
 }
 
@@ -374,6 +387,7 @@ async function load() {
     loaded.value = true
   } catch (error) {
     console.error('Failed to load the removed videos', error)
+    if (request === loadRequest) loadFailed.value = true
   }
 }
 
@@ -424,4 +438,5 @@ onBeforeUnmount(() => {
 })
 </script>
 
+<style scoped src="../videoRecordsPage.css" />
 <style scoped src="./RemovedVideos.css" />

@@ -285,7 +285,7 @@ function pushSpanCues(cues, start, end, text, pen) {
  * @param {number} [offset] seconds to add to the times
  * @returns {shaka.text.Cue[]}
  */
-export function parseYouTubeTimedText(text, offset = 0) {
+function parseYouTubeTimedText(text, offset = 0) {
   const document = new DOMParser().parseFromString(text.replace(/^\uFEFF/, ''), 'text/xml')
   const root = document.documentElement
   if (root.nodeName !== 'timedtext' || document.getElementsByTagName('parsererror').length > 0) {
@@ -427,7 +427,7 @@ function supportsSidewaysText() {
  * @param {string} text
  * @returns {string}
  */
-export function normalizeWebVtt(text) {
+function normalizeWebVtt(text) {
   let normalized = text.replaceAll(/\r\n?/g, '\n')
 
   const headerEnd = normalized.search(/\n\n|$/)
@@ -460,12 +460,8 @@ export function normalizeWebVtt(text) {
  * @returns {string}
  */
 export function toStyledYouTubeCaptionUrl(url) {
-  let parsed
-  try {
-    parsed = new URL(url)
-  } catch {
-    return url
-  }
+  const parsed = URL.parse(url)
+  if (!parsed) return url
   const params = parsed.searchParams
   if (parsed.protocol !== 'https:' || !parsed.hostname.endsWith('.youtube.com') || parsed.pathname !== '/api/timedtext' ||
     params.get('fmt') !== 'vtt' || params.has('tlang')) {

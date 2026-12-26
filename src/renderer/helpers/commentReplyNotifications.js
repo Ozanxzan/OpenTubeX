@@ -39,6 +39,7 @@ import {
   untrackComment,
   updateWatchedCommentText
 } from '../../commentReplyTracking.js'
+import { readStoredJson } from './deviceStorage'
 
 const STORAGE_KEY = 'commentReplyThreads'
 const LOCK_NAME = 'opentubex-comment-reply-check'
@@ -71,11 +72,7 @@ export const watchedComments = ref([])
  * @returns {TrackedCommentThread[]}
  */
 function loadThreads(now = Date.now()) {
-  try {
-    return normalizeTrackedCommentThreads(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]'), now)
-  } catch {
-    return []
-  }
+  return normalizeTrackedCommentThreads(readStoredJson(STORAGE_KEY), now)
 }
 
 /** @param {TrackedCommentThread[]} threads */
@@ -573,10 +570,7 @@ function checkOnce() {
  */
 export async function checkCommentRepliesInBackground() {
   watchedComments.value = loadThreads()
-  if (checksWhileClosed()) {
-    await migrateAndroidWatchedComments()
-    await checkOnce()
-  }
+  if (checksWhileClosed()) await checkOnce()
   // The check can also end the last watch
   if (!checksWhileClosed()) setPeriodicBackgroundTask('commentReplies', false)
 }
@@ -620,8 +614,9 @@ export function startCommentReplyNotifications() {
   }
 
   let stopBackgroundChecks = null
+  // useCapacitorIntegrations opens the notifications
+  if (process.env.IS_CAPACITOR) document.addEventListener('visibilitychange', checkWhenVisible)
   if (isAndroid) {
-    document.addEventListener('visibilitychange', checkWhenVisible)
     stopBackgroundChecks = store.watch(checksWhileClosed, enabled => setPeriodicBackgroundTask('commentReplies', enabled), { immediate: true })
     // While the app is hidden, but not yet closed
     onPeriodicBackgroundTask(async () => {
@@ -629,9 +624,6 @@ export function startCommentReplyNotifications() {
       await migrateAndroidWatchedComments()
       await checkOnce()
     })
-  } else if (process.env.IS_CAPACITOR) {
-    // useCapacitorIntegrations opens the notifications
-    document.addEventListener('visibilitychange', checkWhenVisible)
   }
 
   return () => {

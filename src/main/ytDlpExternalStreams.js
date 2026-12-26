@@ -40,8 +40,8 @@ export function registerExternalStreamHeaders(webContents, formats) {
       if (typeof candidate !== 'string' ||
         (format.protocol === 'mhtml' && candidate.length > MAX_STORYBOARD_URL_LENGTH) ||
         !/^https?:\/\//.test(candidate)) continue
-      let streamUrl
-      try { streamUrl = new URL(candidate) } catch { continue }
+      const streamUrl = URL.parse(candidate)
+      if (streamUrl === null) continue
       const exact = format.protocol === 'mhtml' ? storyboards : existing
       exact.delete(candidate)
       exact.set(candidate, headers)
@@ -82,10 +82,6 @@ export function getYtDlpExternalStreamHeaders(webContents, requestUrl) {
 
 export function isYtDlpStoryboardUrl(webContents, requestUrl) {
   return externalStoryboardHeaders.get(webContents)?.has(requestUrl) ?? false
-}
-
-export function isYtDlpHttpStoryboardUrl(webContents, requestUrl) {
-  return requestUrl.startsWith('http:') && isYtDlpStoryboardUrl(webContents, requestUrl)
 }
 
 /** @returns {boolean} whether the streams got any cookies */
@@ -132,9 +128,8 @@ export function registerExternalStreamCookies(webContents, formats, cookieFileCo
   const formatEntries = cookieFileContents === ''
     ? formats.flatMap(format => {
         if (typeof format.cookies !== 'string' || typeof format.url !== 'string') return []
-        let url
-        try { url = new URL(format.url) } catch { return [] }
-        if (!['http:', 'https:'].includes(url.protocol)) return []
+        const url = URL.parse(format.url)
+        if (!['http:', 'https:'].includes(url?.protocol)) return []
         const entries = []
         let cookie = null
         for (const part of format.cookies.split('; ')) {
@@ -195,7 +190,7 @@ export function registerExternalStreamCookies(webContents, formats, cookieFileCo
 }
 
 export function getYtDlpExternalStreamCookieHeader(webContents, requestUrl) {
-  if (isYtDlpHttpStoryboardUrl(webContents, requestUrl)) return null
+  if (requestUrl.startsWith('http:') && isYtDlpStoryboardUrl(webContents, requestUrl)) return null
   const url = new URL(requestUrl)
   const cookies = externalStreamCookies.get(webContents)?.get(url.hostname)
   if (!cookies) return null

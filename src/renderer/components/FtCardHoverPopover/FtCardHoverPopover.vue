@@ -15,7 +15,6 @@
       <p class="popoverHeading">
         <FtIcon
           :icon="icon"
-          aria-hidden="true"
         />
         {{ heading }}
       </p>
@@ -141,7 +140,7 @@ async function show() {
   try {
     content = await props.load()
   } catch (error) {
-    console.warn(`Failed to load the popover of ${contentKey}`, error)
+    console.warn('Failed to load the popover of %s', contentKey, error)
     return
   }
   if (lookup !== generation || !hovered || content.length === 0 || !props.target?.isConnected) return

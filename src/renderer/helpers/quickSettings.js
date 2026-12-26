@@ -1,4 +1,4 @@
-import { TOAST_POSITION_ICONS, TOAST_POSITION_VALUES } from '../constants/toastPosition.js'
+import { normalizeToastPosition, TOAST_POSITION_ICONS } from '../constants/toastPosition.js'
 import { MAX_FONT_SIZE, MIN_FONT_SIZE } from './appFont.js'
 import {
   getHoldPlaybackRateMultiplierNames,
@@ -19,7 +19,7 @@ const CORE_QUICK_SETTINGS = [
   ['playlistThumbnailSize', 'appearance', 'Settings.Theme Settings.Playlist Thumbnail Size', { control: 'slider', icon: ['fas', 'photo-film'] }],
   ['defaultQuality', 'playback', 'Settings.Player Settings.Default Quality.Default Quality', { control: 'select', icon: ['fas', 'photo-film'] }],
   ['defaultPlayback', 'playback', 'Settings.Player Settings.Default Playback Rate', { control: 'slider', icon: ['fas', 'gauge-high'] }],
-  ['playNextVideo', 'playback', 'Settings.Player Settings.Play Next Video', { control: 'toggle', icon: ['fas', 'forward-step'] }],
+  ['playNextVideo', 'playback', 'Settings.Player Settings.Play Next Video', { control: 'toggle', disabledWhen: settings => settings.hideRecommendedVideos, icon: ['fas', 'forward-step'] }],
   ['enableSubtitlesByDefault', 'playback', 'Settings.Player Settings.Turn on Subtitles by Default', { control: 'toggle', icon: ['fas', 'closed-captioning'] }],
   ['listType', 'content', 'Settings.General Settings.Video View Type.Video View Type', { control: 'select', icon: ['fas', 'border-all'] }],
   ['playlistViewType', 'content', 'Settings.General Settings.Playlist View Type.Playlist View Type', { control: 'select', icon: ['fas', 'list'] }],
@@ -36,12 +36,11 @@ export const BASIC_QUICK_SETTING_DEFINITIONS = Object.freeze([
     section: 'playback',
     labelKey: 'Settings.Player Settings.Default Media Format.Default Media Format',
     control: 'select',
-    values: ['dash', 'legacy', 'audio'],
-    optionLabelKeys: [
-      'Settings.Player Settings.Default Media Format.Dash Formats',
-      'Settings.Player Settings.Default Media Format.Legacy Formats',
-      'Settings.Player Settings.Default Media Format.Audio Formats',
-    ],
+    options: {
+      dash: 'Settings.Player Settings.Default Media Format.Dash Formats',
+      legacy: 'Settings.Player Settings.Default Media Format.Legacy Formats',
+      audio: 'Settings.Player Settings.Default Media Format.Audio Formats',
+    },
     optionIcons: MEDIA_FORMAT_ICONS,
     icon: ['fas', 'file-video'],
     // Matches the settings getter: a format no picker offers shows as the default
@@ -54,11 +53,6 @@ export const BASIC_QUICK_SETTING_DEFINITIONS = Object.freeze([
     section: 'appearance',
     labelKey: 'Settings.Theme Settings.Icon Pack.Icon Pack',
     control: 'select',
-    values: ['material', 'remix'],
-    optionLabelKeys: [
-      'Settings.Theme Settings.Icon Pack.Material Symbols',
-      'Settings.Theme Settings.Icon Pack.Remix Icon',
-    ],
     icon: ['fas', 'icons'],
   },
   {
@@ -99,12 +93,13 @@ export const BASIC_QUICK_SETTING_DEFINITIONS = Object.freeze([
     section: 'appearance',
     labelKey: 'Settings.General Settings.Reduced Motion.Reduced Motion',
     control: 'select',
-    values: ['system', 'on', 'off'],
-    optionLabelKeys: [
-      'Settings.General Settings.Reduced Motion.System',
-      'Settings.General Settings.Reduced Motion.Force On',
-      'Settings.General Settings.Reduced Motion.Force Off',
-    ],
+    options: {
+      system: 'Settings.General Settings.Reduced Motion.System',
+      on: 'Settings.General Settings.Reduced Motion.Force On',
+      off: 'Settings.General Settings.Reduced Motion.Force Off',
+    },
+    // The app follows the system preference for any unsupported value
+    effectiveValue: settings => ['on', 'off'].includes(settings.reducedMotion) ? settings.reducedMotion : 'system',
     icon: ['fas', 'gauge'],
   },
   {
@@ -112,16 +107,16 @@ export const BASIC_QUICK_SETTING_DEFINITIONS = Object.freeze([
     section: 'appearance',
     labelKey: 'Settings.Theme Settings.Toast Position.Toast Position',
     control: 'select',
-    values: TOAST_POSITION_VALUES,
-    optionLabelKeys: [
-      'Settings.Theme Settings.Toast Position.Bottom Left',
-      'Settings.Theme Settings.Toast Position.Bottom Center',
-      'Settings.Theme Settings.Toast Position.Bottom Right',
-      'Settings.Theme Settings.Toast Position.Top Left',
-      'Settings.Theme Settings.Toast Position.Top Center',
-      'Settings.Theme Settings.Toast Position.Top Right',
-    ],
+    options: {
+      'bottom-left': 'Settings.Theme Settings.Toast Position.Bottom Left',
+      'bottom-center': 'Settings.Theme Settings.Toast Position.Bottom Center',
+      'bottom-right': 'Settings.Theme Settings.Toast Position.Bottom Right',
+      'top-left': 'Settings.Theme Settings.Toast Position.Top Left',
+      'top-center': 'Settings.Theme Settings.Toast Position.Top Center',
+      'top-right': 'Settings.Theme Settings.Toast Position.Top Right',
+    },
     optionIcons: TOAST_POSITION_ICONS,
+    effectiveValue: settings => normalizeToastPosition(settings.toastPosition),
     icon: ['fas', 'message'],
   },
   {
@@ -129,12 +124,11 @@ export const BASIC_QUICK_SETTING_DEFINITIONS = Object.freeze([
     section: 'content',
     labelKey: 'Settings.Distraction Free Settings.AI Video Summaries',
     control: 'select',
-    values: ['hide', 'collapsed', 'expanded'],
-    optionLabelKeys: [
-      'Settings.Distraction Free Settings.Hide',
-      'Settings.Distraction Free Settings.Collapsed',
-      'Settings.Distraction Free Settings.Expanded',
-    ],
+    options: {
+      hide: 'Settings.Distraction Free Settings.Hide',
+      collapsed: 'Settings.Distraction Free Settings.Collapsed',
+      expanded: 'Settings.Distraction Free Settings.Expanded',
+    },
     optionIcons: VISIBILITY_MODE_ICONS,
     icon: ['fas', 'robot'],
   },
@@ -143,26 +137,25 @@ export const BASIC_QUICK_SETTING_DEFINITIONS = Object.freeze([
     section: 'content',
     labelKey: 'Settings.Distraction Free Settings.Blocked Items.Blocked Items',
     control: 'select',
-    values: ['hide', 'blur', 'show'],
-    optionLabelKeys: [
-      'Settings.Distraction Free Settings.Blocked Items.Hide',
-      'Settings.Distraction Free Settings.Blocked Items.Blur',
-      'Settings.Distraction Free Settings.Blocked Items.Show',
-    ],
+    options: {
+      hide: 'Settings.Distraction Free Settings.Blocked Items.Hide',
+      blur: 'Settings.Distraction Free Settings.Blocked Items.Blur',
+      show: 'Settings.Distraction Free Settings.Blocked Items.Show',
+    },
     optionIcons: BLOCKED_ITEMS_MODE_ICONS,
     icon: ['fas', 'eye-slash'],
   },
   {
+    // Separate keys so languages can match the grammatical gender of "descriptions"
     id: 'videoDescriptionMode',
     section: 'content',
     labelKey: 'Settings.Distraction Free Settings.Video Descriptions',
     control: 'select',
-    values: ['hide', 'collapsed', 'expanded'],
-    optionLabelKeys: [
-      'Settings.Distraction Free Settings.Video Description Modes.Hide',
-      'Settings.Distraction Free Settings.Video Description Modes.Collapsed',
-      'Settings.Distraction Free Settings.Video Description Modes.Expanded',
-    ],
+    options: {
+      hide: 'Settings.Distraction Free Settings.Video Description Modes.Hide',
+      collapsed: 'Settings.Distraction Free Settings.Video Description Modes.Collapsed',
+      expanded: 'Settings.Distraction Free Settings.Video Description Modes.Expanded',
+    },
     optionIcons: VISIBILITY_MODE_ICONS,
     icon: ['fas', 'file-lines'],
   },
@@ -222,8 +215,7 @@ export const BASIC_QUICK_SETTING_DEFINITIONS = Object.freeze([
     section: 'content',
     labelKey: 'Settings.General Settings.Thumbnail Previews',
     control: 'select',
-    values: Object.keys(THUMBNAIL_PREVIEW_LABELS),
-    optionLabelKeys: Object.values(THUMBNAIL_PREVIEW_LABELS),
+    options: THUMBNAIL_PREVIEW_LABELS,
     icon: ['fas', 'film'],
   },
   {
@@ -231,12 +223,11 @@ export const BASIC_QUICK_SETTING_DEFINITIONS = Object.freeze([
     section: 'content',
     labelKey: 'Settings.General Settings.Data Saver Thumbnails',
     control: 'select',
-    values: ['off', 'metered', 'always'],
-    optionLabelKeys: [
-      'Settings.General Settings.Data Saver Thumbnail Modes.Off',
-      'Settings.General Settings.Data Saver Thumbnail Modes.On Metered Networks',
-      'Settings.General Settings.Data Saver Thumbnail Modes.Always',
-    ],
+    options: {
+      off: 'Settings.General Settings.Data Saver Thumbnail Modes.Off',
+      metered: 'Settings.General Settings.Data Saver Thumbnail Modes.On Metered Networks',
+      always: 'Settings.General Settings.Data Saver Thumbnail Modes.Always',
+    },
     icon: ['fas', 'images'],
     // Only Android reports metered networks, elsewhere a switch toggles Always.
     withoutMeteredDetection: {
@@ -276,7 +267,7 @@ export const BASIC_QUICK_SETTING_DEFINITIONS = Object.freeze([
     }
   : definition)))
 
-export const QUICK_SETTING_DEFINITIONS = Object.freeze([
+const QUICK_SETTING_DEFINITIONS = Object.freeze([
   ...CORE_QUICK_SETTINGS.map(([id, section, labelKey, options = {}]) => Object.freeze({
     id,
     section,
@@ -286,36 +277,15 @@ export const QUICK_SETTING_DEFINITIONS = Object.freeze([
   ...BASIC_QUICK_SETTING_DEFINITIONS,
 ])
 
-const SECTION_DEFINITIONS = Object.freeze({
-  appearance: Object.freeze({
-    labelKey: 'Settings.Quick Settings.Appearance',
-    icon: Object.freeze(['fas', 'display']),
-  }),
-  playback: Object.freeze({
-    labelKey: 'Settings.Quick Settings.Playback',
-    icon: Object.freeze(['fas', 'circle-play']),
-  }),
-  content: Object.freeze({
-    labelKey: 'Settings.Quick Settings.Content',
-    icon: Object.freeze(['fas', 'eye-slash']),
-  }),
-  language: Object.freeze({
-    labelKey: 'Settings.Quick Settings.Language and Region',
-    icon: Object.freeze(['fas', 'globe']),
-  }),
-  'add-ons': Object.freeze({
-    labelKey: 'Settings.Categories.Add-ons',
-    icon: Object.freeze(['fas', 'puzzle-piece']),
-  }),
-  advanced: Object.freeze({
-    labelKey: 'Settings.Categories.Advanced',
-    icon: Object.freeze(['fas', 'flask']),
-  }),
-  privacy: Object.freeze({
-    labelKey: 'Settings.Privacy Settings.Privacy Settings',
-    icon: Object.freeze(['fas', 'lock']),
-  }),
-})
+const SECTION_DEFINITIONS = {
+  appearance: { labelKey: 'Settings.Quick Settings.Appearance', icon: ['fas', 'display'] },
+  playback: { labelKey: 'Settings.Quick Settings.Playback', icon: ['fas', 'circle-play'] },
+  content: { labelKey: 'Settings.Quick Settings.Content', icon: ['fas', 'eye-slash'] },
+  language: { labelKey: 'Settings.Quick Settings.Language and Region', icon: ['fas', 'globe'] },
+  'add-ons': { labelKey: 'Settings.Categories.Add-ons', icon: ['fas', 'puzzle-piece'] },
+  advanced: { labelKey: 'Settings.Categories.Advanced', icon: ['fas', 'flask'] },
+  privacy: { labelKey: 'Settings.Privacy Settings.Privacy Settings', icon: ['fas', 'lock'] },
+}
 
 export function createQuickSettingCatalog(t, usingElectron, isCapacitor = false, isIos = false, mobilePlayer = isCapacitor) {
   return QUICK_SETTING_DEFINITIONS
@@ -330,26 +300,16 @@ export function createQuickSettingCatalog(t, usingElectron, isCapacitor = false,
     }))
 }
 
-export function createQuickSettingSections(t, usingElectron, isCapacitor = false, isIos = false) {
-  const sections = new Map()
-
-  for (const definition of createQuickSettingCatalog(t, usingElectron, isCapacitor, isIos)) {
-    if (!sections.has(definition.section)) {
-      const sectionDefinition = SECTION_DEFINITIONS[definition.section]
-      sections.set(definition.section, {
-        id: definition.section,
-        // eslint-disable-next-line @intlify/vue-i18n/no-dynamic-keys
-        label: t(sectionDefinition.labelKey),
-        icon: sectionDefinition.icon,
-        settings: [],
-      })
-    }
-    sections.get(definition.section).settings.push({
-      ...definition,
-    })
-  }
-
-  return [...sections.values()]
+/**
+ * The heading of each section of quick settings, by its ID
+ * @param {(key: string) => string} t
+ */
+export function createQuickSettingSections(t) {
+  return new Map(Object.entries(SECTION_DEFINITIONS).map(([id, { labelKey, icon }]) => [
+    id,
+    // eslint-disable-next-line @intlify/vue-i18n/no-dynamic-keys
+    { id, label: t(labelKey), icon }
+  ]))
 }
 
 /**

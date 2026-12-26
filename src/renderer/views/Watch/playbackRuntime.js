@@ -20,10 +20,7 @@ export const playbackRuntimeComputed = {
   /** The page is loading, but its YouTube or API server requests wait to retry. */
   waitingForConnection: function () {
     if (!this.isLoading || this.isOffline) return false
-    let apiOrigin = null
-    try {
-      apiOrigin = new URL(this.apiServerUrl).origin
-    } catch {}
+    const apiOrigin = URL.parse(this.apiServerUrl)?.origin
     return this.waitingOrigins.some(origin => origin === apiOrigin ||
       /^https:\/\/([^/]+\.)?(youtube\.com|googleapis\.com)$/.test(origin))
   },
@@ -235,8 +232,6 @@ export const playbackRuntimeMethods = {
 
     this.shortsNavigation.resumeScrollTracking()
 
-    document.removeEventListener('keydown', this.resetAutoplayInterruptionTimeout)
-    document.removeEventListener('click', this.resetAutoplayInterruptionTimeout)
     document.addEventListener('keydown', this.resetAutoplayInterruptionTimeout)
     document.addEventListener('click', this.resetAutoplayInterruptionTimeout)
     this.resetAutoplayInterruptionTimeout()

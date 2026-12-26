@@ -239,7 +239,7 @@ test('a failed merged relay can recover through the complete source without anot
   const setup = fixture()
   await setup.cast.discover()
   await setup.cast.start({ ...payload, audioUrl: 'https://media.example/audio.m4a' })
-  assert.equal(await setup.cast.hasFailed('cast-1'), false)
+  assert.deepEqual(await setup.cast.relayState('cast-1'), { stopped: false, failed: false })
   assert.ok((await setup.cast.recover('cast-1', payload)).error)
   setup.failStream()
   assert.ok((await setup.cast.recover('wrong-cast', payload)).error)
@@ -335,8 +335,7 @@ test('native mux startup rejection retries a complete source with its scoped cre
 test('startup fallback keeps serialization and failed retries leave no active cast', async () => {
   const setup = fixture()
   await setup.cast.discover()
-  let release
-  const blocked = new Promise(resolve => { release = resolve })
+  const { promise: blocked, resolve: release } = Promise.withResolvers()
   const start = setup.native.startMediaServer
   setup.native.startMediaServer = async options => {
     await blocked
@@ -359,7 +358,6 @@ test('an explicit native stop cannot be recovered as a mux failure', async () =>
   await setup.cast.start({ ...payload, audioUrl: 'https://media.example/audio' })
   setup.native.hasFailed = async () => ({ failed: true, stopped: true })
   assert.deepEqual(await setup.cast.relayState('cast-1'), { stopped: true, failed: false })
-  assert.equal(await setup.cast.hasFailed('cast-1'), false)
   assert.ok((await setup.cast.recover('cast-1', payload)).error)
   assert.equal(setup.calls.filter(call => call.start).length, 1)
   await setup.cast.stop('cast-1')

@@ -1,7 +1,7 @@
 import { SyncEvents } from '../../constants'
 import { DBFeedCacheHandlers } from '../../datastores/handlers/index'
 import { diffFeedCacheDocuments } from '../../feedCache'
-import { removeLocalStorageItem } from './safeLocalStorage'
+import { writeStored } from './deviceStorage'
 
 /**
  * @typedef {Record<string, unknown>} FeedCacheDocument
@@ -172,9 +172,9 @@ export async function loadMigratedFeedCache(mirror, { localStorageKeys, toDocume
   const migrated = documents.size === 0 ? readLocalStorageCache(localStorageKeys, toDocuments) : null
   apply(migrated ?? documents)
   if (migrated) {
-    save().then((saved) => { if (saved) removeLocalStorageCache(localStorageKeys) })
+    save().then((saved) => { if (saved) localStorageKeys.forEach(key => writeStored(key, null)) })
   } else {
-    removeLocalStorageCache(localStorageKeys)
+    localStorageKeys.forEach(key => writeStored(key, null))
   }
 }
 
@@ -193,12 +193,6 @@ function readLocalStorageCache(keys, toDocuments) {
     console.error('Failed to read the feed cache of an earlier version', error)
     return new Map()
   }
-}
-
-/** @param {string[]} keys */
-function removeLocalStorageCache(keys) {
-  // Without access, there is nothing to remove either
-  for (const key of keys) removeLocalStorageItem(key)
 }
 
 /**

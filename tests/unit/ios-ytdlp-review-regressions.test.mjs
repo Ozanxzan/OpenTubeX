@@ -3,7 +3,8 @@ import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import vm from 'node:vm'
 
-import { getOriginalAudioLanguage, getRequestedSubtitleValues, mapDownloadSubtitleLanguages, mapPlaybackCaptions } from '../../src/ytDlpMetadata.js'
+import { getOriginalAudioLanguage, getRequestedSubtitleValues, mapDownloadSubtitleLanguages, mapPlaybackCaptions, mapYtDlpPlaybackInfo } from '../../src/ytDlpMetadata.js'
+import { isYtDlpMediaUrl } from '../../src/ytDlpMediaUrl.js'
 import { boundedMediaUrl, limitMediaList, MAX_RECOMMENDED_VIDEOS } from '../../src/mediaLimits.js'
 import { buildYtDlpDownloadArguments, extractWithRateLimitFallback, isRateLimitedExtraction, ytDlpMediaInput } from '../../src/ytDlpArguments.js'
 import { isKickUrl } from '../../src/kickUrls.js'
@@ -176,6 +177,8 @@ test('iOS excludes external HLS manifests whose segments cannot use native trans
     mapDownloadSubtitleLanguages,
     mapExternalPlaybackMetadata: () => null,
     mapPlaybackFormat: value => value,
+    isYtDlpMediaUrl,
+    mapYtDlpPlaybackInfo,
     boundedMediaUrl,
     limitMediaList,
     MAX_RECOMMENDED_VIDEOS,
@@ -240,6 +243,8 @@ test('iOS native subtitle registration retains translated and authored track ide
     mapDownloadSubtitleLanguages,
     mapExternalPlaybackMetadata: () => null,
     mapPlaybackFormat: value => value,
+    isYtDlpMediaUrl,
+    mapYtDlpPlaybackInfo,
     boundedMediaUrl,
     limitMediaList,
     MAX_RECOMMENDED_VIDEOS,
@@ -301,6 +306,8 @@ test('iOS routes YouTube playback formats through the native media bridge', asyn
     mapDownloadSubtitleLanguages,
     mapExternalPlaybackMetadata: () => null,
     mapPlaybackFormat: value => value,
+    isYtDlpMediaUrl,
+    mapYtDlpPlaybackInfo,
     boundedMediaUrl,
     limitMediaList,
     MAX_RECOMMENDED_VIDEOS,
@@ -354,6 +361,8 @@ test('mobile playback retries YouTube extractions that YouTube rate-limited with
     mapDownloadSubtitleLanguages,
     mapExternalPlaybackMetadata: () => null,
     mapPlaybackFormat: value => value,
+    isYtDlpMediaUrl,
+    mapYtDlpPlaybackInfo,
     boundedMediaUrl,
     limitMediaList,
     MAX_RECOMMENDED_VIDEOS,
@@ -377,7 +386,7 @@ test('mobile playback retries YouTube extractions that YouTube rate-limited with
   let result = await context.load('jNQXAC9IVRw')
   assert.equal(result.error, undefined, result.error)
   assert.equal(result.rateLimitFallback, true)
-  assert.deepEqual(result.formats.map(entry => entry.format_id), ['137'])
+  assert.deepEqual(result.formats.map(entry => entry.formatId), ['137'])
   assert.deepEqual(extractions.map(usesFallbackClients), [false, true])
 
   // A failed fallback is reported as such, so the player does not retry it

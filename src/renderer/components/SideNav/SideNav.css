@@ -45,15 +45,6 @@
   -webkit-user-drag: none;
 }
 
-.navOptionButton {
-  inline-size: 100%;
-  border: 0;
-  background: transparent;
-  font: inherit;
-  text-align: inherit;
-  cursor: pointer;
-}
-
 .channelLink {
   display: block;
   color: inherit;
@@ -196,15 +187,9 @@
 
 /* Pinned to the top, as the navigation scrolls anything below its full-height content. */
 .pinReorderStatus {
-  block-size: 1px;
-  clip-path: inset(50%);
-  inline-size: 1px;
   margin: 0;
-  overflow: hidden;
-  position: absolute;
   inset-block-start: 0;
   inset-inline-start: 0;
-  white-space: nowrap;
 }
 
 .sideNav.highlightTransitionsDisabled :is(.navOption, .navChannel):not(:hover, :focus-visible, :active)::before {
@@ -232,7 +217,6 @@
     flex-wrap: nowrap;
     gap: 4px;
     padding-inline: 4px;
-    background-color: var(--side-nav-color);
     box-shadow: none;
     box-sizing: border-box;
     inset-inline-start: 0;

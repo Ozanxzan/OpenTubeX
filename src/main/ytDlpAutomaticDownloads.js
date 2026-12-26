@@ -1,7 +1,7 @@
+import { redactDiagnosticText } from '../diagnosticLog'
 import { AUTOMATIC_NUMBER_LIMITS, automaticNumber } from '../ytDlpArguments'
 import { toFiniteNumber } from '../ytDlpMetadata'
 import { execFile } from 'node:child_process'
-import { existsSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
@@ -12,10 +12,11 @@ import { IpcChannels } from '../constants'
 import { supportsNativeNotifications } from './nativeNotifications'
 import { getDownloadTarget, isThumbnailUrl } from '../notificationHistory'
 import { loadNotificationImage } from './notificationImage'
-import { downloadManagedYtDlp, pushProxyArgument, resolveExecutable } from './ytDlpBinaries'
+import { ensureYtDlp, pushProxyArgument } from './ytDlpBinaries'
 import { isVideoId } from '../sharedUtils'
 import { dateTimestamp } from '../platforms/normalize.js'
 import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText } from '../platforms/request.js'
+import { getDownloadTemplateOptions, parseCustomDownloadTemplates } from '../renderer/helpers/downloadTemplates'
 
 /** @typedef {import('./ytDlpDownloads').YtDlpDownloadPayload} YtDlpDownloadPayload */
 
@@ -29,20 +30,6 @@ const AUTOMATIC_METADATA_MAX_BUFFER = 1024 * 1024
 const AUTOMATIC_DISCOVERY_E2E_FIXTURE = 'automatic-download-discovery.xml'
 const AUTOMATIC_TITLE_TERM_LIMIT = 20
 const AUTOMATIC_TITLE_TERM_LENGTH_LIMIT = 100
-const BUILT_IN_AUTOMATIC_TEMPLATE_OPTIONS = new Map([
-  ['video:best', { mode: 'video' }],
-  ['video:best:mp4', { mode: 'video', videoFormat: 'mp4' }],
-  ['video:1080', { mode: 'video', quality: '1080' }],
-  ['video:1080:mp4', { mode: 'video', quality: '1080', videoFormat: 'mp4' }],
-  ['video:720', { mode: 'video', quality: '720' }],
-  ['video:720:mp4', { mode: 'video', quality: '720', videoFormat: 'mp4' }],
-  ['video:480', { mode: 'video', quality: '480' }],
-  ['video:480:mp4', { mode: 'video', quality: '480', videoFormat: 'mp4' }],
-  ['audio:best', { mode: 'audio', embedThumbnail: true, embedMetadata: true }],
-  ['audio:mp3', { mode: 'audio', audioFormat: 'mp3', embedThumbnail: true, embedMetadata: true }],
-  ['subtitles:srt', { mode: 'subtitles', subtitleFormat: 'srt' }],
-  ['subtitles:vtt', { mode: 'subtitles', subtitleFormat: 'vtt' }]
-])
 
 const automaticDiscoveryCache = new Map()
 const activeAutomaticDownloadNotifications = new Set()
@@ -74,13 +61,9 @@ export function showAutomaticDownloadNotification(payload, phase, downloadId = n
   }
 
   const thumbnail = isThumbnailUrl(payload.notification?.thumbnail) ? payload.notification.thumbnail : undefined
-  const showSystemNotification = (isWanted = () => true) => showSystemNotificationForDownload(payload, phase, downloadId, title, body, thumbnail, isWanted)
-  if (notify) {
-    notify({ title, body, thumbnail, target: getDownloadTarget(phase, payload.videoId, downloadId), showSystemNotification })
-      .catch(error => console.error('Failed to show an automatic download notification', error))
-  } else {
-    showSystemNotification().catch(error => console.error('Failed to show an automatic download notification', error))
-  }
+  const showSystemNotification = isWanted => showSystemNotificationForDownload(payload, phase, downloadId, title, body, thumbnail, isWanted)
+  notify({ title, body, thumbnail, target: getDownloadTarget(phase, payload.videoId, downloadId), showSystemNotification })
+    .catch(error => console.error('Failed to show an automatic download notification', error))
 }
 
 async function showSystemNotificationForDownload(payload, phase, downloadId, title, body, thumbnail, isWanted) {
@@ -139,21 +122,18 @@ async function getAutomaticDiscoveryVideoIds(channelId) {
       return null
     }
   } else {
-    const controller = new AbortController()
-    const timeout = setTimeout(() => controller.abort(), AUTOMATIC_DISCOVERY_TIMEOUT_MS)
     try {
       const response = await net.fetch(
         `https://www.youtube.com/feeds/videos.xml?channel_id=${channelId}`,
-        { signal: controller.signal }
+        { signal: AbortSignal.timeout(AUTOMATIC_DISCOVERY_TIMEOUT_MS) }
       )
       if (!response.ok) {
-        return null
+        throw new Error(`${response.status} ${response.statusText}`)
       }
       feed = await readLimitedText(response, MAX_PLATFORM_RESPONSE_BYTES)
-    } catch {
+    } catch (error) {
+      console.warn('Could not load the feed for an automatic download', error)
       return null
-    } finally {
-      clearTimeout(timeout)
     }
   }
 
@@ -186,11 +166,10 @@ async function getAutomaticDiscoveryVideoIds(channelId) {
  * @returns {Promise<number | null>} publication time in milliseconds
  */
 async function getAutomaticVideoPublishedAt(videoId, channelId) {
-  const { source, executable } = await resolveExecutable('ytDlpSource', 'ytDlpPath', 'yt-dlp')
-
-  if (source === 'managed' && !existsSync(executable)) {
-    const result = await downloadManagedYtDlp()
-    if ('error' in result) return null
+  const ytDlp = await ensureYtDlp()
+  if ('error' in ytDlp) {
+    console.error('Could not install yt-dlp for an automatic download', ytDlp.error)
+    return null
   }
 
   const args = [
@@ -208,13 +187,16 @@ async function getAutomaticVideoPublishedAt(videoId, channelId) {
 
   let info
   try {
-    const { stdout } = await execFileAsync(executable, args, {
+    const { stdout } = await execFileAsync(ytDlp.executable, args, {
       timeout: AUTOMATIC_METADATA_TIMEOUT_MS,
       maxBuffer: AUTOMATIC_METADATA_MAX_BUFFER,
       windowsHide: true
     })
     info = JSON.parse(stdout)
-  } catch {
+  } catch (error) {
+    // yt-dlp's output can name the proxy with its credentials, and a failed run's message always does
+    console.error('Could not check a video for an automatic download',
+      redactDiagnosticText(String(error.stderr?.trim() || error.signal || error.code || error.message)))
     return null
   }
 
@@ -235,38 +217,6 @@ function automaticTitleTerms(value) {
         .filter(Boolean)
         .slice(0, AUTOMATIC_TITLE_TERM_LIMIT)
     : []
-}
-
-async function getAutomaticTemplateOptions(template) {
-  const builtInOptions = BUILT_IN_AUTOMATIC_TEMPLATE_OPTIONS.get(template)
-  if (builtInOptions) {
-    return builtInOptions
-  }
-  if (!template.startsWith('template:')) {
-    return null
-  }
-
-  let templates
-  try {
-    templates = JSON.parse(await readSetting('ytDlpDownloadTemplates') || '[]')
-  } catch {
-    return null
-  }
-  if (!Array.isArray(templates)) {
-    return null
-  }
-
-  const customTemplate = templates.find(candidate => (
-    candidate?.name === template.slice('template:'.length)
-  ))
-  if (customTemplate?.options !== null && typeof customTemplate?.options === 'object' &&
-    !Array.isArray(customTemplate.options)) {
-    return { mode: 'video', ...customTemplate.options }
-  }
-  if (typeof customTemplate?.args === 'string') {
-    return { mode: 'video', customArgs: customTemplate.args }
-  }
-  return null
 }
 
 /**
@@ -312,7 +262,7 @@ export async function authorizeAutomaticDownload(payload, discoveryPreviouslyAut
     return null
   }
 
-  const templateOptions = await getAutomaticTemplateOptions(template)
+  const templateOptions = getDownloadTemplateOptions(template, parseCustomDownloadTemplates(await readSetting('ytDlpDownloadTemplates')))
   if (templateOptions === null) {
     return null
   }

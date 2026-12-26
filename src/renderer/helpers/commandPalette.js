@@ -1,6 +1,4 @@
-import { normalizeSearchText as normalizeCommandText, foldLatinLetters, fuzzyTextScore, fuzzyWordScore, findSubsequenceIndexes } from './textSearch.js'
-
-export { normalizeCommandText }
+import { normalizeSearchText, foldLatinLetters, fuzzyTextScore, fuzzyWordScore, findSubsequenceIndexes } from './textSearch.js'
 
 export const OPEN_COMMAND_PALETTE_EVENT = 'opentubex:open-command-palette'
 
@@ -61,7 +59,7 @@ export function createSharedTextScorer(locale) {
     normalize(text) {
       let normalized = normalizedText.get(text)
       if (normalized === undefined) {
-        normalized = normalizeCommandText(text, locale)
+        normalized = normalizeSearchText(text, locale)
         if (normalizedText.size < 10000) normalizedText.set(text, normalized)
       }
       return normalized
@@ -117,28 +115,14 @@ function scoreCommand(query, tokens, command, shared) {
  * @returns {Array<object>}
  */
 export function filterCommandPaletteCommands(commands, query, locale) {
-  const normalizedQuery = normalizeCommandText(query, locale)
-  if (normalizedQuery === '') return Array.isArray(commands) ? commands : []
+  const normalizedQuery = normalizeSearchText(query, locale)
+  if (normalizedQuery === '') return commands
 
   const tokens = queryTokens(normalizedQuery)
   const shared = createSharedTextScorer(locale)
-  const scored = []
-  /** @type {Map<string, { command: object, index: number, score: number }[]>} */
-  const videosByGroup = new Map()
-  let index = 0
-  for (const command of commands) {
-    const score = scoreCommand(normalizedQuery, tokens, command, shared)
-    const match = { command, index: index++, score }
-    if (!Number.isFinite(score)) continue
-    if (command.localVideo) {
-      let videos = videosByGroup.get(command.group)
-      if (!videos) videosByGroup.set(command.group, videos = [])
-      insertMatch(videos, match, MAX_VIDEO_MATCHES)
-    } else {
-      scored.push(match)
-    }
-  }
-  return scored.concat(...videosByGroup.values())
+  return commands
+    .map((command, index) => ({ command, index, score: scoreCommand(normalizedQuery, tokens, command, shared) }))
+    .filter(({ score }) => Number.isFinite(score))
     .sort(compareMatches)
     .map(({ command }) => command)
 }
@@ -172,7 +156,7 @@ function normalizedCharacterMap(value, locale) {
   const characters = Array.from(value)
   let candidate = ''
   const originalIndexes = []
-  // Lowercase the whole value like normalizeCommandText, so a word-final
+  // Lowercase the whole value like normalizeSearchText, so a word-final
   // Σ becomes ς as in the query instead of σ per character. Only the
   // lengths come from each character; when context changes a length, as
   // with a dotted I in Lithuanian, fall back to per character.
@@ -185,7 +169,7 @@ function normalizedCharacterMap(value, locale) {
       ? lowercaseValue.slice(lowercaseOffset, lowercaseOffset + lowercaseCharacters[index].length)
       : lowercaseCharacters[index]
     lowercaseOffset += lowercaseCharacters[index].length
-    // Matches normalizeCommandText for each character
+    // Matches normalizeSearchText for each character
     const normalized = foldLatinLetters(lowercaseCharacter
       .normalize('NFKD')
       .replaceAll(/\p{Mark}/gu, ''))
@@ -238,7 +222,7 @@ function tokenHighlightIndexes(token, candidate) {
  * @returns {Array<{text: string, highlighted: boolean}>}
  */
 export function highlightCommandText(value, query, locale) {
-  const normalizedQuery = normalizeCommandText(query, locale)
+  const normalizedQuery = normalizeSearchText(query, locale)
   if (normalizedQuery === '') return [{ text: value, highlighted: false }]
   const { characters, candidate, originalIndexes } = normalizedCharacterMap(value, locale)
 

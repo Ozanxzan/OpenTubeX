@@ -11,8 +11,8 @@ const SHORTS_COMPLETION_END_MARGIN_SECONDS = 0.5
 const SHORTS_COMPLETION_MAX_PLAYBACK_TICK_SECONDS = 2
 const SHORTS_COMPLETION_MIN_PLAYBACK_AFTER_SEEK_SECONDS = 1
 const channelShortsNavigationContexts = new Map()
-export const SHORTS_PREVIOUS_COUNT = 3
-export const SHORTS_NEXT_COUNT = 3
+const SHORTS_PREVIOUS_COUNT = 3
+const SHORTS_NEXT_COUNT = 3
 // As many as the watch page retains Short players. The current Short's frame
 // is replaced when the viewer leaves it again.
 const MAX_SHORTS_FRAMES = 4
@@ -364,7 +364,6 @@ export function buildSubscriptionShortsFeed({
       !hideWatched ||
       !isWatched(video)
     )
-    .slice()
     .sort((a, b) => Number(b.published ?? 0) - Number(a.published ?? 0))
 
   const videoIds = new Set()

@@ -35,7 +35,7 @@
         [appearance]: true,
         watched: addWatchedStyle
       }"
-      @contextmenu="openVideoContextMenu"
+      @contextmenu="openContextMenu"
       @pointerdown="startMenuHold"
       @pointermove="moveMenuHold"
       @pointerup="cancelMenuHold"
@@ -88,23 +88,12 @@
             }"
             alt=""
           />
-          <img
-            v-if="thumbnailPreviewActive && thumbnailPreviewLoaded"
-            :src="thumbnailPreviewUrl"
-            class="thumbnailImage thumbnailPreview active loaded"
-            :class="{ blur: blurThumbnails }"
-            alt=""
-            aria-hidden="true"
-            @error="resetThumbnailPreview"
-          >
           <FtEmbeddedProgress
             v-if="historyEntryExists && progressPercentage > 0"
             class="watchedProgressBar"
             :progress="progressPercentage"
             :corner-radius="thumbnailProgressRadius"
-            :end-arc-fraction="0.5"
             :line-width="3"
-            :start-arc-fraction="0.5"
           />
         </a>
         <div
@@ -159,7 +148,7 @@
             @pointerleave="stopThumbnailPreviewOnLeave"
           >
             <FtIcon :icon="sponsorBlockFullVideoIcon" />
-            <span>{{ sponsorBlockFullVideoLabel }}</span>
+            <span class="visuallyHidden">{{ sponsorBlockFullVideoLabel }}</span>
           </button>
           <!-- Elsewhere the label can be truncated, so it takes the pointer to -->
           <!-- show the full category in its tooltip and acts as part of the thumbnail. -->
@@ -191,13 +180,13 @@
           @dragstart="onDragStart"
         />
         <span
+          v-if="!useMobileThumbnailActions"
           class="playlistIcons"
-          :class="{ mobileThumbnailActions: useMobileThumbnailActions }"
           draggable="true"
           @dragstart="onDragStart"
         >
           <FtActionIconButton
-            v-if="!useMobileThumbnailActions && extraThumbnailActionButton"
+            v-if="extraThumbnailActionButton"
             :title="extraThumbnailActionButton.title"
             :icon="extraThumbnailActionButton.icon"
             class="extraThumbnailActionIcon"
@@ -349,11 +338,11 @@
             />
           </button>
           <component
-            :is="disableChannelLinks ? 'span' : 'a'"
-            v-else-if="channelId !== null"
+            :is="disableChannelLinks || channelId === null ? 'span' : 'a'"
+            v-else-if="channelId !== null || channelName !== null"
             class="channelName"
             dir="auto"
-            :href="disableChannelLinks ? null : `#/channel/${channelId}`"
+            :href="disableChannelLinks || channelId === null ? null : `#/channel/${channelId}`"
             :data-tab-title="channelName"
             :data-tab-avatar="channelThumbnails[0] || null"
             @click="handleChannelLeftClick"
@@ -379,30 +368,6 @@
               title="YouTube"
             />
           </component>
-          <bdi
-            v-else-if="channelName !== null"
-            class="channelName"
-          >
-            <FtChannelAvatarStack
-              v-if="showChannelAvatar"
-              :thumbnails="channelThumbnails"
-            />
-            <span class="channelNameText"><FtVerifiedBadge
-              v-if="data.authorVerified || data.authorVerifiedArtist || channelSubscribed"
-              :name="channelName"
-              :verified="data.authorVerified"
-              :artist="data.authorVerifiedArtist"
-              :subscribed="channelSubscribed"
-            /><template v-else>{{ channelName }}</template></span>
-            <FtIcon
-              v-if="showPlatformBadge"
-              class="platformIcon"
-              :icon="['fab', 'youtube']"
-              role="img"
-              aria-label="YouTube"
-              title="YouTube"
-            />
-          </bdi>
           <span
             class="ftInlineMetadata iconLabels videoInfo"
           >
@@ -412,7 +377,6 @@
             ><FtIcon
               :icon="['fas', 'eye']"
               class="statIcon"
-              aria-hidden="true"
             />{{ t('Global.Counts.View Count', { count: parsedViewCount }, viewCount) }}</span>
             <span
               v-if="displayedUploadedTime !== '' && !isLive && !isStation"
@@ -420,7 +384,6 @@
             ><FtIcon
               :icon="['fas', 'clock']"
               class="statIcon"
-              aria-hidden="true"
             />{{ displayedUploadedTime }}</span>
             <span
               v-if="subscriptionHiddenVideoCount > 0"
@@ -428,7 +391,6 @@
             ><FtIcon
               :icon="['fas', 'eye-slash']"
               class="statIcon"
-              aria-hidden="true"
             />{{ t('Channel.More videos hidden', { count: subscriptionHiddenVideoCount }, subscriptionHiddenVideoCount) }}</span>
             <span
               v-if="(isLive || isStation) && !hideViews"
@@ -436,7 +398,6 @@
             ><FtIcon
               :icon="['fas', 'users']"
               class="statIcon"
-              aria-hidden="true"
             />{{ t('Global.Counts.Watching Count', { count: parsedViewCount }, data.viewCount) }}</span>
           </span>
           <span
@@ -446,7 +407,6 @@
             <span><FtIcon
               :icon="['fas', 'clock-rotate-left']"
               class="statIcon"
-              aria-hidden="true"
             />{{ watchDateText }}</span>
           </span>
         </div>
@@ -465,7 +425,6 @@
           >
             <FtIcon
               :icon="['fas', 'robot']"
-              aria-hidden="true"
             />
             {{ cardLabels.possiblyAiGenerated }}
           </div>
@@ -475,7 +434,6 @@
           >
             <FtIcon
               :icon="['fas', 'users']"
-              aria-hidden="true"
             />
             {{ cardLabels.membersOnly }}
           </div>
@@ -546,7 +504,8 @@
             aria-haspopup="menu"
             theme="base-no-default"
             :size="16"
-            @click="openVideoOptionsMenu"
+            :aria-expanded="false"
+            @click="openOptionsMenu(videoMenuButton.$el.querySelector('button'))"
           />
         </div>
         <p
@@ -607,15 +566,12 @@
 
 <script setup>
 import FtAddToPlaylistDropdown from '../FtAddToPlaylistDropdown/FtAddToPlaylistDropdown.vue'
-import { getSyncServerDeviceIcon } from '../../helpers/sync-server-sessions'
+import { getDeviceMenuItem } from '../../helpers/tab-device-menu'
 import '../FtInlineMetadata/FtInlineMetadata.css'
-import { getAnimationSpeedMultiplier } from '../../helpers/animationSpeed'
 import { stopPlainActivationKey } from '../../helpers/gamepadInput'
-import { isReducedMotionEnabled } from '../../helpers/reducedMotion'
 import { useThumbnailSwipe } from '../../composables/useThumbnailSwipe'
-import { useContextMenuHold } from '../../composables/useContextMenuHold'
-import { lightHaptic } from '../../helpers/mobileHaptics'
-import { PHONE_LAYOUT_QUERY, usePhoneLayout } from '../../composables/usePhoneLayout'
+import { useCardContextMenu } from '../../composables/useCardContextMenu'
+import { usePhoneLayout } from '../../composables/usePhoneLayout'
 import FtRetryImage from '../FtRetryImage.vue'
 import FtPrompt from '../FtPrompt/FtPrompt.vue'
 import { ytDlp } from '../../helpers/ytDlp'
@@ -665,6 +621,8 @@ import {
   deepCopy,
   debounce
 } from '../../helpers/utils.js'
+import { setChannelTagHidden } from '../../helpers/hiddenPlatformChannels.js'
+import { removeVideoFromPlaylist, saveVideoInPlaylist } from '../../helpers/playlistVideos.js'
 import { share } from '../../platform/share'
 import { getPreferredVideoTitle, showsOriginalText } from '../../helpers/original-text.js'
 import { requestWithFallback } from '../../helpers/api/fallback.js'
@@ -677,11 +635,10 @@ import { withThumbnail } from '../../helpers/notificationHistory'
 import { getUpcomingPremiereTimestamp } from '../../helpers/subscription-entries.js'
 import { getVideoBadgeState } from '../../helpers/videoBadge.js'
 import { useThumbnailPlayback } from '../../composables/useThumbnailPlayback'
-import { isThumbnailPreviewImageUsable } from '../../helpers/thumbnailPreview.js'
 import { deArrowThumbnail, getSponsorBlockVideoLabel, loadDeArrowBranding } from '../../helpers/sponsorblock.js'
 import { requestWatchPageViewTransition } from '../../helpers/viewTransitions.js'
 import { setCollaboratorsLoading } from './collaboratorsLoading.js'
-import { useRelativeTimeClock } from '../../composables/useRelativeTimeClock.js'
+import { useRelativeTimeNow } from '../../composables/useRelativeTimeClock.js'
 import { useWatchDate } from '../../composables/useWatchDate.js'
 import { thumbnailSizeSettingKey } from '../../composables/useThumbnailSizeSlider'
 import { useListType, useViewType } from '../../composables/useListType'
@@ -691,7 +648,6 @@ import { formatDate, formatDateTime } from '../../helpers/dateFormat.js'
 import { hasExactPublicationDate } from '../../helpers/feed-metadata.js'
 import { getYoutubeVideoShareUrl } from '../../helpers/share'
 import { isTileMarkShortcut, tileKeyboardShortcutsKey } from '../../helpers/tileNavigation'
-import { keepsBrowserContextMenu } from '../../helpers/browserContextMenu'
 import { playInBackgroundKey, useIncognitoTab, watchNavigationKey } from '../../tabs/TabContext'
 import thumbnailPlaceholder from '../../assets/img/thumbnail_placeholder.svg'
 import { withTimeoutFallback } from '../../../sharedUtils.js'
@@ -844,28 +800,13 @@ const channelId = ref(null)
 const channelCollaborators = ref([])
 const uploadedTime = ref('')
 const uploadedTimeIsRelative = ref(false)
-const relativeTimeNow = useRelativeTimeClock()
-let relativeTimeDataLoadedAt = Date.now()
-let relativeTimeClockAtLoad = relativeTimeNow.value
 const lengthSeconds = ref(0)
 const duration = computed(() => formatDurationAsTimestamp(lengthSeconds.value))
 const published = ref(undefined)
-const displayedUploadedTime = computed(() => {
-  if (uploadedTimeIsRelative.value && published.value) {
-    const clockNow = relativeTimeNow.value
-    if (clockNow === relativeTimeClockAtLoad && uploadedTime.value !== '') {
-      return uploadedTime.value
-    }
-    // Follow later shared clock ticks, including backward clock corrections.
-    const now = clockNow === relativeTimeClockAtLoad
-      ? relativeTimeDataLoadedAt
-      : clockNow
-
-    return getRelativeTimeFromDate(published.value, false, true, now)
-  }
-
-  return uploadedTime.value
-})
+const getRelativeTimeNow = useRelativeTimeNow(() => published.value)
+const displayedUploadedTime = computed(() => uploadedTimeIsRelative.value
+  ? getRelativeTimeFromDate(published.value, false, true, getRelativeTimeNow())
+  : uploadedTime.value)
 const isLive = ref(false)
 const isPremiere = ref(false)
 /** Channels on the AiSList warnlist are labelled instead of being hidden */
@@ -900,12 +841,6 @@ watch(enableDownloads, (enabled) => {
 })
 const hideViews = ref(false)
 const hoverPlayback = useThumbnailPlayback()
-const thumbnailPreviewActive = ref(false)
-const thumbnailPreviewLoaded = ref(false)
-const THUMBNAIL_PREVIEW_DELAY = 250
-let thumbnailPreviewLoader = null
-let thumbnailPreviewLoaderUrl = null
-let thumbnailPreviewTimer = null
 const deArrowTogglePinned = ref(false)
 const showCollaboratorsPrompt = ref(false)
 const isFetchingCollaborators = ref(false)
@@ -1015,82 +950,13 @@ const thumbnailPreference = computed(() => store.getters.getThumbnailPreference)
 /** @type {import('vue').ComputedRef<boolean>} */
 const blurThumbnails = computed(() => store.getters.getBlurThumbnails)
 
-const thumbnailPreviewUrl = computed(() => {
-  if (
-    store.getters.getThumbnailPreviewMode === 'off' ||
-    thumbnailPreference.value === 'hidden' ||
-    props.appearance === 'youtubeShort'
-  ) {
-    return null
-  }
-
-  return typeof props.data.thumbnailPreviewUrl === 'string'
-    ? props.data.thumbnailPreviewUrl
-    : null
-})
-
-function clearThumbnailPreviewTimer() {
-  if (thumbnailPreviewTimer !== null) {
-    clearTimeout(thumbnailPreviewTimer)
-    thumbnailPreviewTimer = null
-  }
-}
-
 function startThumbnailPreview(event) {
-  if (!isLive.value && !isUpcoming.value && hoverPlayback.start(event, props.data, {
-    fallback: startAnimatedThumbnail,
-    isShort: props.appearance === 'youtubeShort' || props.data.isShort
-  })) return
-  startAnimatedThumbnail()
-}
-
-function startAnimatedThumbnail() {
-  clearThumbnailPreviewTimer()
-
-  const previewUrl = thumbnailPreviewUrl.value
-  if (!previewUrl) {
-    return
-  }
-
-  if (thumbnailPreviewLoaderUrl !== previewUrl) {
-    const loader = new Image()
-    thumbnailPreviewLoader = loader
-    thumbnailPreviewLoaderUrl = previewUrl
-    thumbnailPreviewLoaded.value = false
-
-    loader.onload = () => {
-      if (
-        thumbnailPreviewLoader === loader &&
-        thumbnailPreviewUrl.value === previewUrl
-      ) {
-        if (isThumbnailPreviewImageUsable(loader)) {
-          thumbnailPreviewLoaded.value = true
-        } else {
-          resetThumbnailPreview()
-        }
-      }
-    }
-    loader.onerror = () => {
-      if (thumbnailPreviewLoader === loader) {
-        thumbnailPreviewLoader = null
-        thumbnailPreviewLoaderUrl = null
-        thumbnailPreviewLoaded.value = false
-      }
-    }
-    loader.src = previewUrl
-  }
-
-  thumbnailPreviewTimer = setTimeout(() => {
-    thumbnailPreviewTimer = null
-    if (thumbnailPreviewUrl.value === previewUrl) {
-      thumbnailPreviewActive.value = true
-    }
-  }, THUMBNAIL_PREVIEW_DELAY)
-}
-
-function stopThumbnailPreview() {
-  clearThumbnailPreviewTimer()
-  thumbnailPreviewActive.value = false
+  if (isLive.value || isUpcoming.value) return
+  // Moving thumbnails are landscape, unlike this layout.
+  const isShortCard = props.appearance === 'youtubeShort'
+  hoverPlayback.start(event, isShortCard ? { ...props.data, thumbnailPreviewUrl: null } : props.data, {
+    isShort: isShortCard || props.data.isShort
+  })
 }
 
 /**
@@ -1106,21 +972,7 @@ function stopThumbnailPreviewOnLeave(event) {
     return
   }
   hoverPlayback.stop()
-  stopThumbnailPreview()
 }
-
-function resetThumbnailPreview() {
-  stopThumbnailPreview()
-  if (thumbnailPreviewLoader !== null) {
-    thumbnailPreviewLoader.onload = null
-    thumbnailPreviewLoader.onerror = null
-  }
-  thumbnailPreviewLoader = null
-  thumbnailPreviewLoaderUrl = null
-  thumbnailPreviewLoaded.value = false
-}
-
-watch(thumbnailPreviewUrl, resetThumbnailPreview)
 
 /** @type {import('vue').ComputedRef<'local' | 'invidious'>} */
 const backendPreference = computed(() => store.getters.getBackendPreference)
@@ -1432,9 +1284,6 @@ const videoMenuOptions = computed(() => {
   }
   options.push(
     {
-      type: 'divider'
-    },
-    {
       label: t('Context Menu.Copy YouTube Link'),
       value: 'copyYoutube',
       icon: ['fab', 'youtube']
@@ -1453,9 +1302,6 @@ const videoMenuOptions = computed(() => {
     },
     ...showInvidiousShareOptions.value
       ? [
-          {
-            type: 'divider'
-          },
           {
             label: t('Context Menu.Copy Invidious Link'),
             value: 'copyVideoInvidious',
@@ -1488,9 +1334,6 @@ const videoMenuOptions = computed(() => {
       },
       ...showInvidiousShareOptions.value
         ? [
-            {
-              type: 'divider'
-            },
             {
               label: t('Video.Open Channel in Invidious'),
               value: 'openInvidiousChannel',
@@ -1538,20 +1381,7 @@ const videoMenuOptions = computed(() => {
     options.push({ type: 'divider' }, ...hideOptions)
   }
 
-  const normalizedOptions = []
-  for (const option of options) {
-    if (
-      option.type === 'divider' &&
-      (normalizedOptions.length === 0 || normalizedOptions.at(-1).type === 'divider')
-    ) {
-      continue
-    }
-    normalizedOptions.push(option)
-  }
-  if (normalizedOptions.at(-1)?.type === 'divider') {
-    normalizedOptions.pop()
-  }
-  return normalizedOptions
+  return options
 })
 
 /** Callers check that the card still shows the video before scheduling the payload. */
@@ -1736,20 +1566,8 @@ const videoContextMenuItems = computed(() => {
           submenu: openItems
         })
   }
-  if (store.getters.getSyncServerEnabled && store.getters.getSyncServerLiveSupported) {
-    const devices = store.getters.getSyncServerDevices
-    rows.push({
-      label: t('Settings.Sync Settings.Open On Device'),
-      icon: ['fas', 'devices'],
-      enabled: devices.length > 0,
-      submenu: devices.map(device => ({
-        label: device.name,
-        icon: getSyncServerDeviceIcon(device.platform),
-        enabled: true,
-        run: () => sendToDevice(device.id),
-      })),
-    })
-  }
+  const deviceItem = getDeviceMenuItem([{ videoId: id.value, title: title.value }], t)
+  if (deviceItem) rows.push(deviceItem)
   if (process.env.IS_CAPACITOR) {
     rows.push({
       label: t('Share.Share Link'),
@@ -1761,15 +1579,6 @@ const videoContextMenuItems = computed(() => {
   }
   return rows
 })
-
-async function sendToDevice(recipient) {
-  try {
-    await store.dispatch('sendSyncServerVideo', { recipient, videoId: id.value, title: title.value })
-    showToast({ message: t('Settings.Sync Settings.Video Sent'), icon: ['fas', 'devices'] })
-  } catch (error) {
-    showToast({ message: error.message, icon: ['fas', 'circle-exclamation'] })
-  }
-}
 
 const phoneLayout = usePhoneLayout()
 const useMobileThumbnailActions = computed(() => process.env.IS_CAPACITOR || phoneLayout.value)
@@ -1837,7 +1646,6 @@ const mobileThumbnailActions = computed(() => {
   return actions
 })
 
-const openMobileContextActions = inject('openMobileContextActions')
 // The bottom sheet leads with the thumbnail actions, so it leaves out list
 // actions that repeat them, such as moving a video in a user playlist.
 const sheetVideoContextMenuItems = computed(() => {
@@ -1845,7 +1653,16 @@ const sheetVideoContextMenuItems = computed(() => {
   return videoContextMenuItems.value.filter(item => !props.rowMenuItems.includes(item) || !thumbnailLabels.has(item.label))
 })
 
-const { startMenuHold, moveMenuHold, cancelMenuHold, handleMenuHoldDragStart, suppressMenuHoldClick } = useContextMenuHold(openVideoContextMenu)
+const {
+  startMenuHold, moveMenuHold, cancelMenuHold, handleMenuHoldDragStart, suppressMenuHoldClick,
+  openContextMenu, openOptionsMenu, handleMenuKeydown,
+} = useCardContextMenu({
+  items: videoContextMenuItems,
+  sheetItems: sheetVideoContextMenuItems,
+  title: () => displayTitle.value,
+  thumbnailActions: mobileThumbnailActions,
+  beforeOpen: () => cancelThumbnailSwipe(),
+})
 
 function getThumbnailSwipeAction(direction) {
   let actionId = direction === 'left'
@@ -1886,8 +1703,6 @@ function isThumbnailSwipeUndo(action) {
     (action.actionId === 'history' && isWatched.value)
 }
 
-let contextMenuOpened = false
-
 const {
   enabled: thumbnailSwipeEnabled, swipe: thumbnailSwipe,
   startSwipe: startThumbnailSwipe, moveSwipe: moveThumbnailSwipe,
@@ -1900,90 +1715,16 @@ const {
     store.getters.getThumbnailRightSwipeAction !== 'disabled',
   cancelHold: cancelMenuHold,
   suppressClick: suppressMenuHoldClick,
-  getSettleDuration: () => isReducedMotionEnabled() ? 0 : 200 / getAnimationSpeedMultiplier(store.getters.getAnimationSpeed),
-  onCommit: action => {
-    lightHaptic()
-    action.run()
-  },
 })
 
 watch([id, () => store.getters.getThumbnailLeftSwipeAction, () => store.getters.getThumbnailRightSwipeAction], cancelThumbnailSwipe)
-
-onBeforeUnmount(() => {
-  if (!contextMenuOpened) return
-  for (const items of [videoContextMenuItems, sheetVideoContextMenuItems]) {
-    window.dispatchEvent(new CustomEvent('opentubex:close-context-menu', { detail: items }))
-  }
-})
 
 const showVideoMenuButton = computed(() => store.getters.getShowVideoMenuButton)
 
 const videoMenuButton = useTemplateRef('videoMenuButton')
 
-function openVideoOptionsMenu() {
-  contextMenuOpened = true
-  cancelMenuHold()
-  if (process.env.IS_CAPACITOR || window.matchMedia(PHONE_LAYOUT_QUERY).matches) {
-    openMobileContextActions({
-      title: displayTitle.value,
-      actions: sheetVideoContextMenuItems,
-      thumbnailActions: mobileThumbnailActions,
-      trigger: videoMenuButton.value.$el.querySelector('button')
-    })
-    return
-  }
-  const button = videoMenuButton.value.$el.querySelector('button')
-  button.focus({ preventScroll: true })
-  window.dispatchEvent(new CustomEvent('opentubex:context-menu', {
-    detail: { trigger: button, items: videoContextMenuItems }
-  }))
-}
-
-function openVideoContextMenu(event) {
-  contextMenuOpened = true
-  cancelThumbnailSwipe()
-  const target = event.target
-  // Channel links, dialogs, and dropdowns keep their own context menus. Bylines
-  // without a link (collaborations, disabled channel links) have none and use the video's.
-  const nestedControl = target.closest('a.channelName, [role="dialog"], [role="menu"], .iconDropdown')
-  if (target.closest('.ft-list-video')?.contains(nestedControl)) return
-
-  if (event.pointerType === 'touch') {
-    event.preventDefault()
-    event.stopPropagation()
-    cancelMenuHold()
-    suppressMenuHoldClick()
-    openMobileContextActions({
-      title: displayTitle.value,
-      actions: sheetVideoContextMenuItems,
-      thumbnailActions: mobileThumbnailActions,
-      source: target
-    })
-    lightHaptic()
-    return
-  }
-
-  if (keepsBrowserContextMenu(event)) return
-
-  event.preventDefault()
-  event.stopPropagation()
-  cancelMenuHold()
-  const bounds = target.getBoundingClientRect()
-  const keyboard = event.type === 'keydown' || (event.clientX === 0 && event.clientY === 0)
-  window.dispatchEvent(new CustomEvent('opentubex:context-menu', {
-    detail: {
-      x: keyboard ? bounds.left : event.clientX,
-      y: keyboard ? bounds.bottom : event.clientY,
-      items: videoContextMenuItems,
-      contextEvent: event
-    }
-  }))
-}
-
 function handleTileKeydown(event) {
-  if (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')) {
-    openVideoContextMenu(event)
-  } else if (tileKeyboardShortcuts && isTileMarkShortcut(event)) {
+  if (!handleMenuKeydown(event) && tileKeyboardShortcuts && isTileMarkShortcut(event)) {
     // Like the menu, a new subscription video is marked as seen first.
     if (showMarkAsSeen.value) {
       event.preventDefault()
@@ -2125,14 +1866,10 @@ function handleOptionsClick(option) {
     case 'unhideVideo':
       unhideVideo(id.value)
       break
-    case 'hideChannel': {
-      const name = channelCollaborators.value.length > 0 ? channelCollaborators.value[0].name : channelName.value
-      setChannelHidden(name, channelId.value, true)
-      break
-    }
+    case 'hideChannel':
     case 'unhideChannel': {
       const name = channelCollaborators.value.length > 0 ? channelCollaborators.value[0].name : channelName.value
-      setChannelHidden(name, channelId.value, false)
+      setChannelTagHidden({ name: channelId.value, preferredName: name }, option === 'hideChannel', t)
       break
     }
     case 'download':
@@ -2288,7 +2025,7 @@ const showNewSubscriptionFeedIndicator = computed(() => {
   return store.getters.getShowNewSubscriptionFeedIndicators &&
     isEntryNewInSubscriptionFeed.value &&
     props.data.hideNewSubscriptionFeedIndicator !== true &&
-    !isHistoryEntryWatched(historyEntry.value)
+    !isWatched.value
 })
 
 const showMarkAsSeen = computed(() => {
@@ -2440,24 +2177,8 @@ const watchVideoRouterLink = computed(() => ({
 }))
 
 const watchVideoHref = computed(() => {
-  const query = watchPageLinkQuery.value
-  const base = `#/watch/${id.value}`
-  if (!query) return base
-  let params = null
-  for (const key in query) {
-    const value = query[key]
-    if (value == null) continue
-    if (params === null) params = new URLSearchParams()
-    if (Array.isArray(value)) {
-      for (const item of value) {
-        if (item != null) params.append(key, String(item))
-      }
-    } else {
-      params.set(key, String(value))
-    }
-  }
-  const qs = params ? params.toString() : ''
-  return qs ? `${base}?${qs}` : base
+  const query = Object.entries(watchPageLinkQuery.value).filter(([, value]) => value != null)
+  return `#/watch/${id.value}${query.length > 0 ? `?${new URLSearchParams(query)}` : ''}`
 })
 
 /** @type {import('vue').ComputedRef<boolean>} */
@@ -2785,7 +2506,7 @@ async function openChannelByline(event) {
     }
   } catch (error) {
     if (id.value === videoId) {
-      console.error(`Failed to fetch collaborators for ${videoId}`, error)
+      console.error('Failed to fetch collaborators for %s', videoId, error)
       showToast({ message: t('Video.Failed to load collaborators'), icon: ['fas', 'circle-exclamation'] })
     }
   } finally {
@@ -2807,33 +2528,18 @@ function updateUploadedTime() {
   uploadedTimeIsRelative.value = false
   published.value = undefined
 
-  if (props.data.premiereDate != null) {
-    let premiereDate = props.data.premiereDate
-
+  const premiereDate = props.data.premiereDate ?? (props.data.premiereTimestamp > 0 ? props.data.premiereTimestamp * 1000 : null)
+  if (premiereDate != null) {
     // premiereDate will be a string when the subscriptions are restored from the cache
-    if (typeof premiereDate === 'string') {
-      premiereDate = new Date(premiereDate)
-    }
+    published.value = new Date(premiereDate).getTime()
     uploadedTime.value = formatDateTime(
-      premiereDate,
+      published.value,
       locale.value,
       dateFormat.value,
       { year: 'numeric', month: 'numeric', day: 'numeric' },
       { hour: 'numeric', minute: '2-digit', second: '2-digit' },
       timeFormat.value
     )
-    published.value = premiereDate.getTime()
-  } else if (props.data.premiereTimestamp > 0) {
-    const premiereDate = new Date(props.data.premiereTimestamp * 1000)
-    uploadedTime.value = formatDateTime(
-      premiereDate,
-      locale.value,
-      dateFormat.value,
-      { year: 'numeric', month: 'numeric', day: 'numeric' },
-      { hour: 'numeric', minute: '2-digit', second: '2-digit' },
-      timeFormat.value
-    )
-    published.value = props.data.premiereTimestamp * 1000
   } else if (typeof props.data.published === 'number' && props.data.published > 0 && !isLive.value && !isStation.value) {
     published.value = props.data.published
 
@@ -2858,8 +2564,6 @@ function parseVideoData() {
     showCollaboratorsPrompt.value = false
     showSummaryPrompt.value = false
   }
-  relativeTimeDataLoadedAt = Date.now()
-  relativeTimeClockAtLoad = relativeTimeNow.value
   id.value = props.data.videoId
   title.value = props.data.title
 
@@ -3120,28 +2824,6 @@ async function unhideVideo(videoId) {
   showToast({ message: t('Video Shown In Lists Again'), icon: ['fas', 'eye'] })
 }
 
-/**
- * Adds the channel to the channel filter, or removes it
- * @param {string} channelName
- * @param {string} channelId
- * @param {boolean} hidden
- */
-async function setChannelHidden(channelName, channelId, hidden) {
-  // Edit the saved list, which sync or another window may have changed.
-  const saved = await store.dispatch('updateChannelsHidden', saved => {
-    const others = JSON.parse(saved).filter(channel => (typeof channel === 'string' ? channel : channel?.name) !== channelId)
-    return JSON.stringify(hidden ? [...others, { name: channelId, preferredName: channelName }] : others)
-  })
-  if (!saved) {
-    showToast({ message: t('Channel.Failed to save subscription settings'), icon: ['fas', 'circle-exclamation'] })
-    return
-  }
-  showToast({
-    message: hidden ? t('Channel Hidden', { channel: channelName }) : t('Channel Unhidden', { channel: channelName }),
-    icon: hidden ? ['fas', 'eye-slash'] : ['fas', 'eye']
-  })
-}
-
 function toggleQuickBookmarked() {
   if (!isQuickBookmarkEnabled.value) {
     // This should be prevented by UI
@@ -3149,59 +2831,10 @@ function toggleQuickBookmarked() {
   }
 
   if (isInQuickBookmarkPlaylist.value) {
-    removeFromQuickBookmarkPlaylist()
+    removeVideoFromPlaylist(quickBookmarkPlaylist.value, { videoId: id.value }, toastThumbnail.value)
   } else {
-    addToQuickBookmarkPlaylist()
+    saveVideoInPlaylist(quickBookmarkPlaylist.value, addToPlaylistVideoData.value, toastThumbnail.value)
   }
-}
-
-async function addToQuickBookmarkPlaylist() {
-  const videoData = {
-    videoId: id.value,
-    title: title.value,
-    author: channelName.value,
-    authorId: channelId.value,
-    lengthSeconds: props.data.lengthSeconds,
-    published: published.value,
-    ...(viewCount.value != null ? { viewCount: viewCount.value } : {}),
-    premiereDate: props.data.premiereDate,
-    premiereTimestamp: props.data.premiereTimestamp,
-    isMembersOnly: props.data.isMembersOnly === true,
-    ...(props.data.isMusic === true ? { isMusic: true } : {}),
-  }
-
-  const playlistName = quickBookmarkPlaylist.value.playlistName
-
-  const saved = await store.dispatch('addVideo', {
-    _id: quickBookmarkPlaylist.value._id,
-    videoData,
-  })
-
-  showToast({
-    message: saved
-      ? t('Video.Video has been saved to {playlistName}', { playlistName })
-      : t('Video.There was a problem saving the video to {playlistName}', { playlistName }),
-    image: toastThumbnail.value,
-    icon: saved ? ['fas', 'bookmark'] : ['fas', 'circle-exclamation'],
-  })
-}
-
-async function removeFromQuickBookmarkPlaylist() {
-  const playlistName = quickBookmarkPlaylist.value.playlistName
-
-  const removed = await store.dispatch('removeVideo', {
-    _id: quickBookmarkPlaylist.value._id,
-    // Remove all playlist items with same videoId
-    videoId: id.value,
-  })
-
-  showToast({
-    message: removed
-      ? t('Video.Video has been removed from {playlistName}', { playlistName })
-      : t('Video.There was a problem removing the video from {playlistName}', { playlistName }),
-    image: toastThumbnail.value,
-    icon: removed ? ['fas', 'trash'] : ['fas', 'circle-exclamation'],
-  })
 }
 
 function moveVideoUp() {
@@ -3270,7 +2903,6 @@ watch([id, premiereTimestamp], ([_videoId, ts]) => {
 
 onBeforeUnmount(() => {
   debounceGetDeArrowThumbnail.cancel()
-  resetThumbnailPreview()
   clearPremiereStartTimer()
   removeLiveReminderUpdatedListener?.()
 })

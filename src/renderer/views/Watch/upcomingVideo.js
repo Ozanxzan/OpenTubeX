@@ -1,6 +1,7 @@
 import { liveReminder } from '../../helpers/liveReminders'
 import { withThumbnail } from '../../helpers/notificationHistory'
 import { formatDateTime } from '../../helpers/dateFormat'
+import { getCachedRelativeTimeFormat } from '../../helpers/utils'
 
 const MAX_TIMEOUT_DELAY = 2_147_483_647
 
@@ -11,8 +12,6 @@ export const upcomingVideoComputed = {
       this.premiereDate.getTime() <= this.liveReminderNow
   },
   displayedUpcomingTimeLeft: function () {
-    if (!(this.premiereDate instanceof Date)) return this.upcomingTimeLeft
-
     let timeLeft = (this.premiereDate.getTime() - this.relativeTimeNow) / 60000
     let timeUnit = 'minute'
 
@@ -31,7 +30,7 @@ export const upcomingVideoComputed = {
       return this.t('Video.Published.In less than a minute').toLowerCase()
     }
 
-    return new Intl.RelativeTimeFormat(this.currentLocale).format(timeLeft, timeUnit)
+    return getCachedRelativeTimeFormat(this.currentLocale).format(timeLeft, timeUnit)
   },
   canToggleLiveReminder: function () {
     return this.supportsLiveReminders &&
@@ -53,46 +52,13 @@ export const upcomingVideoMethods = {
     // makes an invalid Date whose relative time throws when formatted.
     if (!startDate || !Number.isFinite(startDate.getTime())) {
       this.upcomingTimestamp = null
-      this.upcomingTimeLeft = null
       this.premiereDate = undefined
       this.scheduleLiveReminderStartInvalidation()
       return
     }
 
-    const now = new Date()
     this.premiereDate = startDate
     this.updateUpcomingTimestamp()
-
-    let upcomingTimeLeft = startDate - now
-
-    // Convert from ms to second to minute
-    upcomingTimeLeft = (upcomingTimeLeft / 1000) / 60
-    let timeUnit = 'minute'
-
-    // Youtube switches to showing time left in minutes at 120 minutes remaining
-    if (upcomingTimeLeft > 120) {
-      upcomingTimeLeft /= 60
-      timeUnit = 'hour'
-    }
-
-    if (timeUnit === 'hour' && upcomingTimeLeft > 24) {
-      upcomingTimeLeft /= 24
-      timeUnit = 'day'
-    }
-
-    // Value after decimal not to be displayed
-    // e.g. > 2 days = display as `2 days`
-    upcomingTimeLeft = Math.floor(upcomingTimeLeft)
-
-    // Displays when less than a minute remains
-    // Looks better than `Premieres in x seconds`
-    if (upcomingTimeLeft < 1) {
-      this.upcomingTimeLeft = this.t('Video.Published.In less than a minute').toLowerCase()
-    } else {
-      // TODO a I18n entry for time format might be needed here
-      this.upcomingTimeLeft = new Intl.RelativeTimeFormat(this.currentLocale).format(upcomingTimeLeft, timeUnit)
-    }
-
     this.scheduleLiveReminderStartInvalidation()
     this.syncLiveReminder(loadGeneration, videoId).catch(error => {
       console.error('Failed to load live stream reminder', error)
@@ -156,24 +122,14 @@ export const upcomingVideoMethods = {
     if (!this.canToggleLiveReminder) return
 
     const startTimestamp = this.premiereDate.getTime()
+    const isCurrent = () => this.isCurrentVideoLoad(loadGeneration, videoId) &&
+      this.premiereDate?.getTime() === startTimestamp
     const reminder = await liveReminder.get(videoId)
-    if (
-      !this.isCurrentVideoLoad(loadGeneration, videoId) ||
-      !(this.premiereDate instanceof Date) ||
-      this.premiereDate.getTime() !== startTimestamp
-    ) {
-      return
-    }
+    if (!isCurrent()) return
 
     if (reminder && reminder.startTimestamp !== startTimestamp) {
       const scheduled = await liveReminder.schedule(this.getLiveReminderPayload())
-      if (
-        !this.isCurrentVideoLoad(loadGeneration, videoId) ||
-        !(this.premiereDate instanceof Date) ||
-        this.premiereDate.getTime() !== startTimestamp
-      ) {
-        return
-      }
+      if (!isCurrent()) return
       this.liveReminderActive = scheduled
     } else {
       this.liveReminderActive = reminder !== null

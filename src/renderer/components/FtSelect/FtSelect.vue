@@ -1,35 +1,11 @@
 <template>
   <div
     ref="selectRoot"
-    class="select"
+    class="select outlined"
     :data-setting-key="settingKey || undefined"
-    :class="{ containsTooltip: tooltip !== '', open: dropdownShown, outlined: variant === 'outlined', contentSized: sizeToContent || inSettingsRow, labelHidden: hideLabel }"
+    :class="{ containsTooltip: tooltip !== '', open: dropdownShown, contentSized: sizeToContent || inSettingsRow, labelHidden: hideLabel }"
     @focusout="handleFocusOut"
   >
-    <select
-      :id="`${id}-native`"
-      :aria-describedby="describedBy"
-      aria-hidden="true"
-      class="nativeSelect"
-      v-bind="multiple ? null : { value }"
-      :name="id"
-      :disabled="disabled"
-      :multiple="multiple"
-      inert
-      tabindex="-1"
-      @change="change"
-    >
-      <option
-        v-for="{ name, index } in nativeOptions"
-        :key="selectValues[index]"
-        :dir="isLocaleSelector ? 'auto' : null"
-        :value="selectValues[index]"
-        v-bind="multiple ? { selected: isSelectedValue(selectValues[index]) } : null"
-        :lang="isLocaleSelector && selectValues[index] !== 'system' && selectValues[index] !== '' ? selectValues[index] : null"
-      >
-        {{ name }}
-      </option>
-    </select>
     <button
       :id="id"
       ref="selectButton"
@@ -37,6 +13,7 @@
       role="combobox"
       aria-haspopup="listbox"
       class="select-text"
+      :data-value="value"
       :class="{ disabled, withOptionVisuals: hasOptionVisuals, withOptionIcons: hasOptionIcons }"
       :aria-labelledby="`${id}-label`"
       :aria-controls="`${id}-listbox`"
@@ -62,7 +39,6 @@
         v-else-if="selectedOptionIcon"
         :icon="selectedOptionIcon"
         class="optionIcon"
-        aria-hidden="true"
       />
       <span
         v-else-if="selectedOptionColor !== undefined"
@@ -101,8 +77,6 @@
       :icon="['fas', 'angle-down']"
       class="iconSelect"
     />
-    <span class="select-highlight" />
-    <span class="select-bar" />
     <fieldset
       class="selectOutline"
       role="presentation"
@@ -136,7 +110,7 @@
     <span
       v-if="hideLabel"
       :id="`${id}-label`"
-      class="selectHiddenLabel"
+      class="visuallyHidden"
     >{{ placeholder }}</span>
     <span
       class="selectIndicators"
@@ -145,7 +119,6 @@
         v-if="tooltip !== ''"
         class="selectTooltip"
         :tooltip="tooltip"
-        :allow-newlines="tooltipAllowNewlines"
       />
       <FtSyncedSettingIndicator
         :setting-key="settingKey"
@@ -178,7 +151,7 @@
           v-if="dropdownRendered"
           ref="dropdownPanel"
           class="selectDropdownPanel"
-          :class="searchPanel ? ['selectDropdown', 'searchPanel', dropdownPlacement] : null"
+          :class="searchPanel ? ['selectDropdown', 'searchPanel'] : null"
           :style="searchPanel ? dropdownStyle : null"
           @pointerdown="handleDropdownPointerDown"
           @mousedown="handleDropdownMouseDown"
@@ -221,8 +194,9 @@
             ref="dropdown"
             v-overlay-scrollbars
             data-scrollbar-always-visible
+            :data-scrollbar-keep-contained="inSettings ? '' : null"
             class="selectOptionList"
-            :class="[searchPanel ? null : ['selectDropdown', dropdownPlacement], { phonePicker: phoneLayout, lazyOptions, multiple }]"
+            :class="[searchPanel ? null : 'selectDropdown', { phonePicker: phoneLayout, lazyOptions, multiple }]"
             role="listbox"
             :aria-multiselectable="multiple || null"
             tabindex="-1"
@@ -266,6 +240,7 @@
                   disabledOption: disabledValues.includes(selectValues[index])
                 }"
                 role="option"
+                :data-value="selectValues[index]"
                 :tabindex="phoneLayout ? 0 : -1"
                 :aria-selected="isSelectedValue(selectValues[index])"
                 :aria-disabled="disabledValues.includes(selectValues[index]) || null"
@@ -294,7 +269,6 @@
                   v-else-if="optionIcons[index]"
                   :icon="optionIcons[index]"
                   class="optionIcon"
-                  aria-hidden="true"
                 />
                 <span
                   v-else-if="optionColors[index] !== undefined"
@@ -351,6 +325,7 @@
 import { FtIcon } from '@opentubex/icons'
 import { computed, inject, nextTick, onBeforeUnmount, ref, shallowRef, useId, useTemplateRef, watch, watchEffect } from 'vue'
 import { useSettingsOverlay } from '../../composables/useSettingsOverlay'
+import { settingsSubpageKey } from '../FtSettingsSubpage/settingsSubpage'
 
 import FtMobileSheet from '../FtMobileSheet/FtMobileSheet.vue'
 import FtInput from '../FtInput/FtInput.vue'
@@ -375,11 +350,6 @@ import { getFullscreenLayer } from '../../helpers/fullscreenLayer'
 import { useAnchoredViewportBounds } from '../../composables/useAnchoredViewportBounds'
 
 const props = defineProps({
-  variant: {
-    type: String,
-    default: 'outlined',
-    validator: value => ['filled', 'outlined'].includes(value)
-  },
   sizeToContent: {
     type: Boolean,
     default: false
@@ -454,10 +424,6 @@ const props = defineProps({
     type: String,
     default: ''
   },
-  tooltipAllowNewlines: {
-    type: Boolean,
-    default: false
-  },
   disabled: {
     type: Boolean,
     default: false
@@ -495,12 +461,7 @@ const props = defineProps({
     type: Boolean,
     default: null
   },
-  dropdownZIndex: {
-    type: [Number, String],
-    default: null
-  },
-  // Very long lists render rows on demand and keep only the selected value in
-  // the hidden native select.
+  // Very long lists render rows on demand
   lazyOptions: {
     type: Boolean,
     default: false
@@ -526,6 +487,8 @@ const id = useId()
 const rowDescriptionId = inject(SETTINGS_ROW_DESCRIPTION_ID, null)
 // The selects of a settings row list share the width of their longest option.
 const inSettingsRow = rowDescriptionId !== null
+// The dropdown renders outside the Settings window, which keeps the wheel off the page behind it.
+const inSettings = inject(settingsSubpageKey, null) !== null
 const describedBy = computed(() => [props.describeById, rowDescriptionId?.value].filter(Boolean).join(' ') || null)
 const dropdownAnchor = `--select-${id}`
 const selectRoot = useTemplateRef('selectRoot')
@@ -572,12 +535,6 @@ const OPTION_PAGE_SIZE = 100
 const windowStart = ref(0)
 const renderLimit = ref(OPTION_PAGE_SIZE)
 const renderedOptions = computed(() => props.lazyOptions ? filteredOptions.value.slice(windowStart.value, renderLimit.value) : filteredOptions.value)
-const nativeOptions = computed(() => {
-  if (!props.lazyOptions) return props.selectNames.map((name, index) => ({ name, index }))
-  // A native multiple select keeps every checked option
-  if (props.multiple) return selectedIndices.value.map(index => ({ name: props.selectNames[index], index }))
-  return selectedIndex.value === -1 ? [] : [{ name: selectedName.value, index: selectedIndex.value }]
-})
 
 function resetRenderedOptions() {
   windowStart.value = 0
@@ -639,9 +596,8 @@ const settingsOverlayActive = useSettingsOverlay(() => {
   dropdownRendered.value = false
 })
 const activeIndex = ref(0)
-const dropdownStyle = ref({ zIndex: props.dropdownZIndex })
+const dropdownStyle = ref({})
 const dropdownTarget = shallowRef(getFullscreenLayer() ?? document.body)
-const dropdownPlacement = ref('below')
 let typeahead = ''
 let typeaheadTimer = null
 let pointerDownInDropdown = false
@@ -705,14 +661,12 @@ const selectedLocale = computed(() => {
   return props.value
 })
 
-watch(dropdownShown, (shown) => {
+watch(dropdownShown, (shown, _, onCleanup) => {
   if (shown) {
     dropdownRendered.value = true
-    stopOutsidePress?.()
-    stopOutsidePress = listenForOutsidePress(handleOutsidePointerDown, true)
-  } else {
-    if (!phoneLayout.value) dropdownRendered.value = false
-    removeDropdownListeners()
+    onCleanup(listenForOutsidePress(handleOutsidePointerDown, true))
+  } else if (!phoneLayout.value) {
+    dropdownRendered.value = false
   }
 })
 
@@ -794,12 +748,7 @@ watch([() => props.selectNames, () => props.selectValues], async (_, [, previous
   if (keptIndex < 0 || !findOptionElement(activeIndex.value)) scrollActiveOptionIntoView()
 }, { flush: 'post' })
 
-onBeforeUnmount(() => {
-  removeDropdownListeners()
-  if (typeaheadTimer !== null) {
-    clearTimeout(typeaheadTimer)
-  }
-})
+onBeforeUnmount(() => clearTimeout(typeaheadTimer))
 
 function toggleDropdown() {
   if (dropdownShown.value) {
@@ -882,12 +831,10 @@ async function updateDropdownPosition() {
     if (request !== dropdownPlacementRequest || !dropdownShown.value) return
   }
 
-  dropdownPlacement.value = placement.side === 'top' ? 'above' : 'below'
   dropdownStyle.value = {
     inlineSize: `${placement.width}px`,
     ...placement.style,
-    maxBlockSize: naturalHeight > placement.height ? `${placement.height}px` : null,
-    zIndex: props.dropdownZIndex
+    maxBlockSize: naturalHeight > placement.height ? `${placement.height}px` : null
   }
 }
 
@@ -941,11 +888,7 @@ function handleButtonKeydown(event) {
   // Alt+Arrow is the platform shortcut for opening/closing a select
   if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') && event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
     event.preventDefault()
-    if (dropdownShown.value) {
-      closeDropdown()
-    } else {
-      openDropdown()
-    }
+    toggleDropdown()
     return
   }
 
@@ -1036,7 +979,6 @@ function handleTypeahead(character) {
   }
   typeaheadTimer = setTimeout(() => {
     typeahead = ''
-    typeaheadTimer = null
   }, 700)
 
   const query = typeahead.toLocaleLowerCase()
@@ -1095,6 +1037,10 @@ function selectOption(index) {
 
   const selectedValue = props.selectValues[index]
   if (props.disabledValues.includes(selectedValue)) return
+  // Marks the choice as the user's own, see CapacitorTabService
+  if (props.multiple || selectedValue !== props.value) {
+    selectButton.value?.dispatchEvent(new CustomEvent('selectchange'))
+  }
   if (props.multiple) {
     activeIndex.value = index
     emit('change', props.selectValues.filter(value => value === selectedValue ? !isSelectedValue(value) : isSelectedValue(value)))
@@ -1107,7 +1053,6 @@ function selectOption(index) {
   if (settingsOverlayActive.value) selectButton.value?.focus()
 }
 
-let stopOutsidePress = null
 function handleOutsidePointerDown(event) {
   if (phoneLayout.value) return
   const target = event.target
@@ -1210,34 +1155,6 @@ function handleSearchKeydown(event) {
     closeDropdown()
     selectButton.value?.focus()
   }
-}
-
-function removeDropdownListeners() {
-  stopOutsidePress?.()
-  stopOutsidePress = null
-}
-
-/**
- * @param {Event} event
- */
-function change(event) {
-  if (!settingsOverlayActive.value) return
-  const select = event.target
-  // Native options hold strings, so emit the matching value with its original type.
-  if (props.multiple) {
-    const chosen = new Set(Array.from(select.selectedOptions, option => option.value))
-    emit('change', props.selectValues.filter(value => chosen.has(String(value))))
-  } else {
-    emit('change', props.selectValues.find(value => String(value) === select.value) ?? select.value)
-  }
-  nextTick(() => {
-    // Keep the native control driven by `value` when an async update is rejected.
-    if (props.multiple) {
-      for (const option of select.options) option.selected = props.value.some(value => String(value) === option.value)
-    } else {
-      select.value = props.value
-    }
-  })
 }
 </script>
 

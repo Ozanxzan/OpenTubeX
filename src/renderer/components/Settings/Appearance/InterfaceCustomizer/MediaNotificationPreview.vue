@@ -3,14 +3,7 @@
     <!-- The media controls of Android 13 and later, as in the notification
          shade and on the lock screen. -->
     <div class="previewControls">
-      <div
-        class="previewVideo"
-        aria-hidden="true"
-      >
-        <span class="previewVideoSun" />
-        <span class="previewVideoHill" />
-        <span class="previewVideoHill back" />
-      </div>
+      <PreviewVideo />
       <div class="previewDetails">
         <div class="previewText">
           <span class="previewTitle">{{ t('Settings.Interface Customizer.Example Video Title') }}</span>
@@ -22,40 +15,30 @@
         >
           <FtIcon
             :icon="['fas', 'pause']"
-            aria-hidden="true"
           />
         </span>
       </div>
       <div class="previewActions">
-        <span
-          v-for="button in leadingButtons"
+        <template
+          v-for="button in placedButtons"
           :key="button.slot"
-          class="previewButton"
-          :class="{ empty: !button.id }"
-          :title="button.label"
-          :data-preview-media-notification-button="button.id"
         >
-          <FtIcon
-            v-if="button.icon"
-            :icon="button.icon"
-            aria-hidden="true"
+          <!-- Android keeps the places of previous and next around the progress bar, even when they are empty. -->
+          <span
+            v-if="button.slot === 'next'"
+            class="previewProgress"
           />
-        </span>
-        <span class="previewProgress" />
-        <span
-          v-for="button in trailingButtons"
-          :key="button.slot"
-          class="previewButton"
-          :class="{ empty: !button.id }"
-          :title="button.label"
-          :data-preview-media-notification-button="button.id"
-        >
-          <FtIcon
-            v-if="button.icon"
-            :icon="button.icon"
-            aria-hidden="true"
-          />
-        </span>
+          <span
+            class="previewButton"
+            :class="{ empty: !button.id }"
+            :title="button.label"
+          >
+            <FtIcon
+              v-if="button.icon"
+              :icon="button.icon"
+            />
+          </span>
+        </template>
       </div>
     </div>
   </div>
@@ -65,6 +48,8 @@
 import { FtIcon } from '@opentubex/icons'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+
+import PreviewVideo from './PreviewVideo.vue'
 
 import { layoutMediaNotificationButtons, MEDIA_NOTIFICATION_BUTTON_DEFINITIONS } from '../../../../helpers/mediaNotificationButtons'
 
@@ -94,16 +79,12 @@ function describe(id, slot) {
   return { slot, id, icon: definition?.icon, label: definition ? t(definition.labelKey) : null }
 }
 
-const placedButtons = computed(() => layoutMediaNotificationButtons(props.buttons, props.layout === 'playlist'))
-// Android keeps the places of previous and next around the progress bar, even when they are empty.
-const leadingButtons = computed(() => [describe(placedButtons.value.previous, 'previous')])
-const trailingButtons = computed(() => [
-  describe(placedButtons.value.next, 'next'),
-  ...placedButtons.value.extras.map((id, index) => describe(id, `extra${index}`)),
-])
+const placedButtons = computed(() => {
+  const { previous, next, extras } = layoutMediaNotificationButtons(props.buttons, props.layout === 'playlist')
+  return [describe(previous, 'previous'), describe(next, 'next'), ...extras.map((id, index) => describe(id, `extra${index}`))]
+})
 </script>
 
-<style scoped src="./previewVideo.css" />
 <style scoped>
 .mediaNotificationPreview {
   align-items: center;

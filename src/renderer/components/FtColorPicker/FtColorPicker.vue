@@ -21,9 +21,7 @@
             :style="{ backgroundColor: modelValue }"
           />
         </span>
-        <span class="colorFieldLabel">
-          <slot name="label">{{ label }}</slot>
-        </span>
+        <span class="colorFieldLabel">{{ label }}</span>
         <code dir="ltr">{{ modelValue }}</code>
       </slot>
     </button>
@@ -265,6 +263,7 @@ import { useI18n } from 'vue-i18n'
 import { remoteNavigation } from '../../helpers/gamepadInput'
 import { isComposingKey } from '../../helpers/imeComposition'
 import { clampOverlayScrollTop } from '../../helpers/overlayScrollbars'
+import { createFrameWrite } from '../../helpers/frameWrite'
 import { getAnchoredViewportCorrection } from '../../helpers/anchoredPosition'
 import { placePopup, trackPopupPlacement } from '../../helpers/popupPlacement'
 import { listenForOutsidePress } from '../../helpers/outsidePress'
@@ -327,8 +326,7 @@ const constrained = ref(false)
 const colorWhenOpened = ref(props.modelValue)
 const blurWhenOpened = ref(props.blurValue ?? 0)
 let saturationValuePointerId = null
-let saturationValuePointer = null
-let saturationValueFrame = null
+const saturationValueWrite = createFrameWrite()
 let statusTimeout = null
 let copiedTimeout = null
 let lastEmittedColor = null
@@ -340,14 +338,17 @@ const supportsBlur = computed(() => props.blurValue !== null)
 const isTransparent = computed(() => alpha.value < 255)
 const opacityLabel = computed(() => `${Math.round(alpha.value / 255 * 100)}%`)
 const blurLabel = computed(() => `${blurStrength.value} px`)
-const copyColorLabel = computed(() => t('Color Picker.Copy Color'))
-const colorCopiedLabel = computed(() => t('Color Picker.Color Copied'))
-const copyButtonLabel = computed(() => copied.value ? colorCopiedLabel.value : copyColorLabel.value)
+const copyButtonLabel = computed(() => copied.value ? t('Color Picker.Color Copied') : t('Color Picker.Copy Color'))
 const resetDisabled = computed(() =>
   normalizedColor(props.modelValue) === normalizedColor(colorWhenOpened.value) &&
   (!supportsBlur.value || blurStrength.value === blurWhenOpened.value))
 
-watch(() => props.modelValue, syncFromModel, { immediate: true })
+// The picker's own colors come back through the model, where their rounded hex
+// would reset the saturation of black and shift dark colors.
+watch(() => props.modelValue, color => {
+  if (color !== lastEmittedColor) syncFromModel(color)
+  lastEmittedColor = null
+}, { immediate: true })
 watch(() => props.blurValue, blur => {
   if (blur !== null) blurStrength.value = blur
 })
@@ -399,11 +400,7 @@ function placeColorSources() {
   const bounds = button.getBoundingClientRect()
   colorSourcesAbove.value = window.innerHeight - bounds.bottom - shift < 230 && bounds.top + shift > 230
 }
-function syncFromModel(color, force = false) {
-  if (!force && color === lastEmittedColor) {
-    lastEmittedColor = null
-    return
-  }
+function syncFromModel(color) {
   const parsed = parseHex(color)
   if (parsed === null) return
   const hsv = rgbToHsv(parsed)
@@ -470,8 +467,7 @@ function startSaturationValue(event) {
   // A fresh press can follow a release outside the window that was not delivered.
   cancelSaturationValue()
   saturationValuePointerId = event.pointerId
-  saturationValuePointer = { x: event.clientX, y: event.clientY }
-  renderSaturationValue()
+  renderSaturationValue(event)
   window.addEventListener('pointermove', updateSaturationValue)
   window.addEventListener('pointerup', stopSaturationValue)
   window.addEventListener('pointercancel', stopSaturationValue)
@@ -481,22 +477,15 @@ function startSaturationValue(event) {
 
 function updateSaturationValue(event) {
   if (saturationValuePointerId === null || event.pointerId !== saturationValuePointerId) return
-  saturationValuePointer = { x: event.clientX, y: event.clientY }
-  if (saturationValueFrame !== null) return
-  saturationValueFrame = requestAnimationFrame(() => {
-    saturationValueFrame = null
-    renderSaturationValue()
-  })
+  saturationValueWrite.schedule(() => renderSaturationValue(event))
 }
 
-function renderSaturationValue() {
-  if (saturationValuePointerId === null || saturationValuePointer === null) return
-  const { x, y } = saturationValuePointer
-  saturationValuePointer = null
+/** @param {PointerEvent} event */
+function renderSaturationValue({ clientX, clientY }) {
   const bounds = saturationValueRef.value?.getBoundingClientRect()
   if (bounds === undefined) return
-  const nextSaturation = clamp((x - bounds.left) / bounds.width * 100, 0, 100)
-  const nextValue = 100 - clamp((y - bounds.top) / bounds.height * 100, 0, 100)
+  const nextSaturation = clamp((clientX - bounds.left) / bounds.width * 100, 0, 100)
+  const nextValue = 100 - clamp((clientY - bounds.top) / bounds.height * 100, 0, 100)
   if (saturation.value === nextSaturation && value.value === nextValue) return
   saturation.value = nextSaturation
   value.value = nextValue
@@ -509,18 +498,15 @@ function stopSaturationValue(event) {
     cancelSaturationValue()
     return
   }
-  saturationValuePointer = { x: event.clientX, y: event.clientY }
   // Apply a release that arrives before the scheduled frame before committing.
-  renderSaturationValue()
+  renderSaturationValue(event)
   cancelSaturationValue()
   emit('change')
 }
 
 function cancelSaturationValue() {
   saturationValuePointerId = null
-  if (saturationValueFrame !== null) cancelAnimationFrame(saturationValueFrame)
-  saturationValueFrame = null
-  saturationValuePointer = null
+  saturationValueWrite.cancel()
   window.removeEventListener('pointermove', updateSaturationValue)
   window.removeEventListener('pointerup', stopSaturationValue)
   window.removeEventListener('pointercancel', stopSaturationValue)
@@ -582,19 +568,22 @@ function handleHexEnter(event) {
   commitHexInput()
 }
 
+/** @returns {boolean} whether the input is a color */
+function setColor(input) {
+  if (parseHex(input) === null) return false
+  const color = normalizedColor(input)
+  emit('update:modelValue', color)
+  syncFromModel(color)
+  return true
+}
+
 function commitHexInput() {
-  const parsed = parseHex(hexInput.value)
-  if (parsed === null) {
+  if (setColor(hexInput.value)) {
+    emit('change')
+  } else {
     hexInput.value = props.modelValue
     showStatus(t('Color Picker.Invalid Color'))
-    return
   }
-  if (!props.allowAlpha) parsed.a = 255
-  const color = formatHex(parsed, parsed.a)
-  lastEmittedColor = color
-  emit('update:modelValue', color)
-  emit('change')
-  syncFromModel(color, true)
 }
 
 async function copyColor() {
@@ -613,13 +602,7 @@ async function copyColor() {
 }
 
 function resetColor() {
-  const parsed = parseHex(colorWhenOpened.value)
-  if (parsed === null) return
-  if (!props.allowAlpha) parsed.a = 255
-  const color = formatHex(parsed, parsed.a)
-  lastEmittedColor = color
-  emit('update:modelValue', color)
-  syncFromModel(color, true)
+  if (!setColor(colorWhenOpened.value)) return
   if (supportsBlur.value) {
     blurStrength.value = blurWhenOpened.value
     emit('update:blurValue', blurStrength.value)
@@ -635,14 +618,8 @@ function normalizedColor(color) {
 }
 
 function copyFromColor(color) {
-  const parsed = parseHex(color)
-  if (parsed === null) return
-  if (!props.allowAlpha) parsed.a = 255
-  const normalized = formatHex(parsed, parsed.a)
-  lastEmittedColor = normalized
-  emit('update:modelValue', normalized)
+  if (!setColor(color)) return
   emit('change')
-  syncFromModel(normalized, true)
   showColorSources.value = false
 }
 
@@ -888,7 +865,7 @@ onBeforeUnmount(() => {
   background: var(--card-bg-color);
   backdrop-filter: var(--card-bg-blur, none);
   box-shadow: 0 12px 36px rgb(0 0 0 / 45%);
-  font-family: Roboto, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  font-family: var(--app-font-family);
 }
 
 .pickerBody {
@@ -1004,8 +981,16 @@ onBeforeUnmount(() => {
   pointer-events: none;
 }
 
+/* Their colors run from left to right in every language, so the thumbs do too. */
+.saturationValue,
+.hueSlider,
+.alphaSlider {
+  direction: ltr;
+}
+
 .saturationSlider:focus-visible,
-.brightnessSlider:focus-visible {
+.brightnessSlider:focus-visible,
+.saturationValue:focus-visible {
   outline: 2px solid var(--primary-color);
   outline-offset: 2px;
 }
@@ -1057,6 +1042,13 @@ onBeforeUnmount(() => {
   background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
 }
 
+/* Firefox drops rules that name a -webkit- slider part, so its parts have their own. */
+.hueSlider::-moz-range-track {
+  block-size: 10px;
+  border-radius: var(--shape-corner-full);
+  background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+}
+
 .blurSlider {
   grid-column: 1 / -1;
   block-size: 16px;
@@ -1065,6 +1057,12 @@ onBeforeUnmount(() => {
 }
 
 .blurSlider::-webkit-slider-runnable-track {
+  block-size: 10px;
+  border-radius: var(--shape-corner-full);
+  background: var(--subtle-surface-color);
+}
+
+.blurSlider::-moz-range-track {
   block-size: 10px;
   border-radius: var(--shape-corner-full);
   background: var(--subtle-surface-color);
@@ -1108,6 +1106,26 @@ onBeforeUnmount(() => {
   box-shadow: 0 0 0 1px #000;
 }
 
+.alphaSlider::-moz-range-track {
+  background: transparent;
+}
+
+.hueSlider::-moz-range-thumb,
+.alphaSlider::-moz-range-thumb,
+.blurSlider::-moz-range-thumb {
+  box-sizing: border-box;
+  inline-size: 16px;
+  block-size: 16px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #222;
+  box-shadow: 0 0 0 1px #000;
+}
+
+.hueSlider::-moz-range-thumb {
+  background: transparent;
+}
+
 .hueSlider::-webkit-slider-thumb {
   margin-block-start: -3px;
   background: transparent;
@@ -1117,15 +1135,7 @@ onBeforeUnmount(() => {
   margin-block-start: -3px;
 }
 
-.valueRow {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: end;
-  gap: 6px;
-}
-
 .hexField {
-  grid-column: 1 / -1;
   display: grid;
   gap: 4px;
   min-inline-size: 0;
@@ -1133,7 +1143,7 @@ onBeforeUnmount(() => {
 }
 
 .hexField input,
-.valueRow button {
+.hexField button {
   box-sizing: border-box;
   min-block-size: 34px;
   border: 1px solid var(--border-color);

@@ -9,13 +9,7 @@
       :icon="['fas', 'database']"
       :message="$t('Subscriptions.Cache Load Error')"
     >
-      <FtButton
-        :label="$t('User Playlists.SinglePlaylistView.Retry')"
-        :icon="['fas', 'arrows-rotate']"
-        variant="filled"
-        theme="primary"
-        @click="retrySubscriptionCacheLoad"
-      />
+      <FtRetryButton @click="retrySubscriptionCacheLoad" />
     </FtStatusMessage>
     <FtLoader
       v-else-if="showsLoadingPlaceholder && isCommunity"
@@ -62,7 +56,7 @@
         :use-channels-hidden-preference="false"
         use-videos-hidden-preference
         :display="isCommunity ? 'list' : ''"
-        :stable-item-keys="stableItemKeys"
+        stable-item-keys
         :render-all-items-lazily="isElectron"
         :youtube-style-shorts="youtubeStyleShorts"
       />
@@ -93,6 +87,7 @@ import { useI18n } from 'vue-i18n'
 
 import FtAutoLoadNextPageWrapper from '../FtAutoLoadNextPageWrapper.vue'
 import FtButton from '../FtButton/FtButton.vue'
+import FtRetryButton from '../FtRetryButton.vue'
 import FtElementList from '../FtElementList/FtElementList.vue'
 import FtStatusMessage from '../FtStatusMessage/FtStatusMessage.vue'
 import FtFlexBox from '../ft-flex-box/ft-flex-box.vue'
@@ -103,7 +98,6 @@ import store from '../../store/index'
 
 import { useFeedRefreshShortcut } from '../../composables/useFeedRefreshShortcut'
 import { useKeepAliveEffectScope } from '../../composables/useKeepAliveEffectScope'
-import { useSubscriptionEntryVersion } from '../../composables/useSubscriptionEntryVersion'
 import { isHistoryEntryWatched } from '../../helpers/history'
 import { hasConfiguredRestrictedPlaybackAuthentication } from '../../helpers/restricted-playback'
 import { isVideoHiddenByPreferences } from '../../helpers/subscriptionFilters'
@@ -159,21 +153,14 @@ const props = defineProps({
     type: Number,
     default: 100
   },
+  /** Keeps the empty state visible during refreshes, which show a skeleton in the other feeds */
   onlyShowNew: {
     type: Boolean,
     default: false
   },
-  trackGlobalRefresh: {
-    type: Boolean,
-    default: true
-  },
   refreshTab: {
     type: String,
     default: null
-  },
-  stableItemKeys: {
-    type: Boolean,
-    default: true
   },
   hasAdditionalContent: {
     type: Boolean,
@@ -196,27 +183,18 @@ const props = defineProps({
   hideEntries: {
     type: Boolean,
     default: false
-  },
-  /**
-   * Shows a skeleton instead of the empty state while an empty feed loads.
-   * Without it, the empty state stays visible during refreshes.
-   */
-  showLoadingPlaceholder: {
-    type: Boolean,
-    default: true
   }
 })
 
 const emit = defineEmits(['refresh'])
 
-const paginationKey = props.refreshTab ?? (props.onlyShowNew ? 'new' : 'subscriptions')
+const paginationKey = props.refreshTab ?? 'new'
 const subscriptionLimitStorageKey = tabId
   ? `Subscriptions/${tabId}/${paginationKey}/dataLimit`
   : `subscriptionLimit/${paginationKey}`
 const subscriptionLimit = getSessionStorageItem(subscriptionLimitStorageKey)
 
 const dataLimit = ref(subscriptionLimit !== null ? parseInt(subscriptionLimit) : props.initialDataLimit)
-const subscriptionEntryVersion = useSubscriptionEntryVersion()
 
 const activeVideoList = computed(() => {
   let activeEntries
@@ -235,7 +213,7 @@ const activeProfileHasSubscriptions = computed(() => {
   return store.getters.getActiveProfile.subscriptions.length > 0
 })
 
-const channelErrorFeeds = computed(() => props.errorFeeds ?? (props.refreshTab === null ? [] : [props.refreshTab]))
+const channelErrorFeeds = computed(() => props.errorFeeds ?? [props.refreshTab])
 
 const activeGroupIsEmpty = computed(() => {
   return store.getters.getActiveSubscriptionGroupId !== null && store.getters.getActiveFeedSubscriptions.length === 0
@@ -262,9 +240,9 @@ const subscriptionFeedRefreshTab = computed(() => {
 })
 
 const displayIsLoading = computed(() => {
-  const isRelevantGlobalRefresh = props.trackGlobalRefresh &&
+  const isRelevantGlobalRefresh = !props.onlyShowNew &&
     subscriptionFeedRefreshInProgress.value &&
-    (props.refreshTab === null || subscriptionFeedRefreshTab.value === props.refreshTab)
+    subscriptionFeedRefreshTab.value === props.refreshTab
 
   return props.isLoading || isRelevantGlobalRefresh
 })
@@ -283,7 +261,7 @@ const hasNoChannels = computed(() => {
 })
 
 const showsLoadingPlaceholder = computed(() => {
-  return props.showLoadingPlaceholder && displayIsLoading.value && activeVideoList.value.length === 0 && !hasNoChannels.value
+  return !props.onlyShowNew && displayIsLoading.value && activeVideoList.value.length === 0 && !hasNoChannels.value
 })
 
 /** Why the feed is empty */
@@ -320,7 +298,7 @@ const showsEmptyState = computed(() => {
   return !subscriptionCacheLoadFailed.value && (props.hideEntries || (
     activeVideoList.value.length === 0 &&
     !props.hasAdditionalContent &&
-    (props.showLoadingPlaceholder ? !displayIsLoading.value || hasNoChannels.value : store.getters.getSubscriptionCacheReady)
+    (props.onlyShowNew ? store.getters.getSubscriptionCacheReady : !displayIsLoading.value || hasNoChannels.value)
   ))
 })
 
@@ -355,7 +333,7 @@ const filteredVideoList = computed(() => {
   // Seen marks change cached entries in place, which their cards observe
   // through their reactive data. Only the New feed filters by them, so other
   // feeds keep their list: rendering it again updates every card.
-  let videoList = props.onlyShowNew && subscriptionEntryVersion.value !== 0
+  let videoList = props.onlyShowNew && store.getters.getSubscriptionSeenRevision !== 0
     ? props.videoList.slice()
     : props.videoList
 
@@ -413,7 +391,7 @@ const filteredVideoList = computed(() => {
 const hasNewContent = computed(() => {
   // The entries' seen state changes in place, outside this computed's tracking,
   // and the feeds other than New show raw cache entries without the seen marks.
-  subscriptionEntryVersion.value // eslint-disable-line no-unused-expressions
+  store.getters.getSubscriptionSeenRevision // eslint-disable-line no-unused-expressions
   store.getters.getHistoryEntriesRevision // eslint-disable-line no-unused-expressions
   const historyCache = toRaw(historyCacheById.value)
   // Every merge replaces the marks object, so this tracks one dependency

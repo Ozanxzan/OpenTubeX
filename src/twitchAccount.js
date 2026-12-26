@@ -72,12 +72,12 @@ function isNumericId(id) {
 
 /**
  * @param {Fetcher} fetcher
- * @param {string} path
+ * @param {string} url
  * @param {Record<string, string>} form
  * @param {AbortSignal} [signal]
  */
-async function postForm(fetcher, path, form, signal) {
-  return await fetcher(`${ID_URL}/${path}`, {
+async function postForm(fetcher, url, form, signal) {
+  return await fetcher(url, {
     method: 'POST',
     credentials: 'omit',
     referrerPolicy: 'no-referrer',
@@ -93,7 +93,7 @@ async function postForm(fetcher, path, form, signal) {
  * @returns {Promise<TwitchSignInCode>}
  */
 export async function requestTwitchSignInCode(fetcher) {
-  const response = await postForm(fetcher, 'device', { client_id: TWITCH_TV_CLIENT_ID, scopes: SCOPES })
+  const response = await postForm(fetcher, `${ID_URL}/device`, { client_id: TWITCH_TV_CLIENT_ID, scopes: SCOPES })
   const data = await readLimitedText(response, MAX_PLATFORM_RESPONSE_BYTES).then(text => JSON.parse(text)).catch(() => null)
   if (!response.ok || typeof data?.device_code !== 'string' || typeof data.user_code !== 'string') {
     throw new Error(`Twitch returned HTTP ${response.status}`)
@@ -121,7 +121,7 @@ export async function requestTwitchSignInCode(fetcher) {
 export async function pollTwitchSignIn(fetcher, deviceCode, signal) {
   let response
   try {
-    response = await postForm(fetcher, 'token', {
+    response = await postForm(fetcher, `${ID_URL}/token`, {
       client_id: TWITCH_TV_CLIENT_ID,
       device_code: deviceCode,
       grant_type: 'urn:ietf:params:oauth:grant-type:device_code'
@@ -166,15 +166,14 @@ async function getHelix(fetcher, accessToken, path, signal) {
  * they start, and every hour.
  * @param {Fetcher} fetcher
  * @param {string} accessToken
- * @param {AbortSignal} [signal]
  * @throws {TwitchUnauthorizedError} once the sign-in ended
  */
-export async function validateTwitchToken(fetcher, accessToken, signal) {
+export async function validateTwitchToken(fetcher, accessToken) {
   const response = await fetcher(`${ID_URL}/validate`, {
     credentials: 'omit',
     referrerPolicy: 'no-referrer',
     headers: { Authorization: `OAuth ${accessToken}` },
-    signal: withRequestTimeout(signal, REQUEST_TIMEOUT_MS)
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
   })
   if (response.status === 401) throw new TwitchUnauthorizedError()
   if (!response.ok) throw new Error(`Twitch returned HTTP ${response.status}`)
@@ -206,16 +205,15 @@ export async function fetchTwitchAccountUser(fetcher, accessToken, signal) {
  * @param {Fetcher} fetcher
  * @param {string} accessToken
  * @param {string} userId
- * @param {AbortSignal} [signal]
  * @returns {Promise<{ id: string, login: string, name: string }[]>}
  */
-export async function fetchTwitchFollowedChannels(fetcher, accessToken, userId, signal) {
+export async function fetchTwitchFollowedChannels(fetcher, accessToken, userId) {
   /** @type {Map<string, { id: string, login: string, name: string }>} */
   const channels = new Map()
   let cursor = ''
   for (let page = 0; page < MAX_FOLLOW_PAGES; page++) {
     const query = new URLSearchParams({ user_id: userId, first: '100', ...(cursor ? { after: cursor } : {}) })
-    const data = await getHelix(fetcher, accessToken, `channels/followed?${query}`, signal)
+    const data = await getHelix(fetcher, accessToken, `channels/followed?${query}`)
     if (!Array.isArray(data?.data)) throw new Error('Twitch returned no followed channels')
     for (const follow of data.data) {
       const channel = parseChannel({ id: follow?.broadcaster_id, login: follow?.broadcaster_login, displayName: follow?.broadcaster_name })
@@ -271,16 +269,14 @@ export async function setTwitchFollow(fetcher, accessToken, channelId, follow) {
  * @param {Fetcher} fetcher
  * @param {string} accessToken
  * @param {string} login
- * @param {AbortSignal} [signal]
  * @returns {Promise<TwitchWatchedBroadcast | null>} null when the channel is not live
  */
-export async function fetchTwitchWatchedBroadcast(fetcher, accessToken, login, signal) {
+export async function fetchTwitchWatchedBroadcast(fetcher, accessToken, login) {
   const body = await postGql(
     fetcher,
     accessToken,
     'query($login: String!) { user(login: $login) { id login stream { id game { id name } } channel { self { communityPoints { availableClaim { id } } } } } }',
-    { login },
-    signal
+    { login }
   )
   const user = body?.data?.user
   const channel = parseChannel(user)
@@ -303,9 +299,8 @@ export async function fetchTwitchWatchedBroadcast(fetcher, accessToken, login, s
  * @param {Fetcher} fetcher
  * @param {string} userId the account's
  * @param {TwitchWatchedBroadcast} broadcast
- * @param {AbortSignal} [signal]
  */
-export async function sendTwitchMinuteWatched(fetcher, userId, broadcast, signal) {
+export async function sendTwitchMinuteWatched(fetcher, userId, broadcast) {
   const event = {
     event: 'minute-watched',
     properties: {
@@ -320,14 +315,7 @@ export async function sendTwitchMinuteWatched(fetcher, userId, broadcast, signal
   }
   // Base64 of the UTF-8 JSON, as Twitch's website sends it
   const json = new TextEncoder().encode(JSON.stringify([event]))
-  const response = await fetcher(SPADE_URL, {
-    method: 'POST',
-    credentials: 'omit',
-    referrerPolicy: 'no-referrer',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({ data: btoa(String.fromCharCode(...json)) }).toString(),
-    signal: withRequestTimeout(signal, REQUEST_TIMEOUT_MS)
-  })
+  const response = await postForm(fetcher, SPADE_URL, { data: btoa(String.fromCharCode(...json)) })
   if (!response.ok) throw new Error(`Twitch returned HTTP ${response.status}`)
 }
 
@@ -337,15 +325,13 @@ export async function sendTwitchMinuteWatched(fetcher, userId, broadcast, signal
  * @param {string} accessToken
  * @param {string} channelId
  * @param {string} claimId
- * @param {AbortSignal} [signal]
  */
-export async function claimTwitchChannelPoints(fetcher, accessToken, channelId, claimId, signal) {
+export async function claimTwitchChannelPoints(fetcher, accessToken, channelId, claimId) {
   const body = await postGql(
     fetcher,
     accessToken,
     'mutation($channelID: ID!, $claimID: ID!) { claimCommunityPoints(input: { channelID: $channelID, claimID: $claimID }) { claim { id } error { code } } }',
-    { channelID: channelId, claimID: claimId },
-    signal
+    { channelID: channelId, claimID: claimId }
   )
   const result = body?.data?.claimCommunityPoints
   const code = result?.error?.code
@@ -473,10 +459,9 @@ function parseUnlockableEmotes(variants) {
  * @param {Fetcher} fetcher
  * @param {string} accessToken
  * @param {string} login
- * @param {AbortSignal} [signal]
  * @returns {Promise<TwitchChannelRewards | null>} null when the channel has no channel points
  */
-export async function fetchTwitchChannelRewards(fetcher, accessToken, login, signal) {
+export async function fetchTwitchChannelRewards(fetcher, accessToken, login) {
   const body = await postGql(
     fetcher,
     accessToken,
@@ -486,8 +471,7 @@ export async function fetchTwitchChannelRewards(fetcher, accessToken, login, sig
         emoteVariants { isUnlockable emote { id token } modifications { emote { id token } modifier { id } } }
         automaticRewards { id type cost isEnabled isHiddenForSubs backgroundColor image { ${IMAGE_FIELDS} } defaultImage { ${IMAGE_FIELDS} } }
         customRewards { id title prompt cost isEnabled isPaused isInStock isSubOnly isUserInputRequired pricingType cooldownExpiresAt backgroundColor image { ${IMAGE_FIELDS} } defaultImage { ${IMAGE_FIELDS} } } } } } }`,
-    { login },
-    signal
+    { login }
   )
   const user = body?.data?.user
   const settings = user?.channel?.communityPointsSettings
@@ -572,7 +556,6 @@ export async function fetchTwitchChannelRewards(fetcher, accessToken, login, sig
 }
 
 /**
- * Spends channel points on a reward.
  * @param {Fetcher} fetcher
  * @param {string} accessToken
  * @param {string} channelId
@@ -634,6 +617,6 @@ export async function redeemTwitchReward(fetcher, accessToken, channelId, reward
  * @returns {Promise<boolean>} whether Twitch confirmed it
  */
 export async function revokeTwitchToken(fetcher, accessToken) {
-  const response = await postForm(fetcher, 'revoke', { client_id: TWITCH_TV_CLIENT_ID, token: accessToken })
+  const response = await postForm(fetcher, `${ID_URL}/revoke`, { client_id: TWITCH_TV_CLIENT_ID, token: accessToken })
   return response.ok
 }

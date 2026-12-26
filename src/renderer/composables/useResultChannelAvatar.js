@@ -42,7 +42,6 @@ export function getKnownResultChannelThumbnail(result, channelId) {
  * @param {import('vue').ComputedRef<boolean>} enabled
  */
 export function useResultChannelAvatar(result, channelId, enabled) {
-  const channelThumbnail = shallowRef(null)
   const channelThumbnails = shallowRef([null])
   let loadGeneration = 0
 
@@ -53,11 +52,9 @@ export function useResultChannelAvatar(result, channelId, enabled) {
         : []
       if (generation !== loadGeneration) return
       if (collaborators.length > 0) {
-        const mapped = collaborators.map((channel, index) =>
+        channelThumbnails.value = collaborators.map((channel, index) =>
           normalizeThumbnail(channel.thumbnail) ?? (index === 0 ? cachedThumbnail : null)
         )
-        channelThumbnails.value = mapped
-        channelThumbnail.value = mapped[0]
         return
       }
     } catch {
@@ -81,9 +78,7 @@ export function useResultChannelAvatar(result, channelId, enabled) {
       generation === loadGeneration &&
       resolvingChannelId === channelId.value
     ) {
-      const normalized = normalizeThumbnail(resolvedChannel?.thumbnail)
-      channelThumbnail.value = normalized
-      channelThumbnails.value = [normalized]
+      channelThumbnails.value = [normalizeThumbnail(resolvedChannel?.thumbnail)]
     }
   }
 
@@ -91,7 +86,6 @@ export function useResultChannelAvatar(result, channelId, enabled) {
     const generation = ++loadGeneration
 
     if (!enabled.value) {
-      if (channelThumbnail.value !== null) channelThumbnail.value = null
       if (channelThumbnails.value.length !== 1 || channelThumbnails.value[0] !== null) {
         channelThumbnails.value = [null]
       }
@@ -109,15 +103,12 @@ export function useResultChannelAvatar(result, channelId, enabled) {
     )
 
     if (item.collaborators?.length > 0) {
-      const mapped = item.collaborators.map((channel, index) =>
+      channelThumbnails.value = item.collaborators.map((channel, index) =>
         normalizeThumbnail(channel.thumbnail) ?? (index === 0 ? cachedThumbnail : null)
       )
-      channelThumbnails.value = mapped
-      channelThumbnail.value = mapped[0]
       return
     }
 
-    channelThumbnail.value = cachedThumbnail
     channelThumbnails.value = [cachedThumbnail]
 
     if (item.hasCollaborators ||
@@ -139,5 +130,5 @@ export function useResultChannelAvatar(result, channelId, enabled) {
     loadGeneration++
   })
 
-  return { channelThumbnail, channelThumbnails }
+  return { channelThumbnails }
 }

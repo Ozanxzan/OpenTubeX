@@ -16,11 +16,14 @@ import { getMatchingDownloadValidators, getYtDlpAssetName } from './ytDlpAsset'
 import { verifyYtDlpReleaseAsset } from './ytDlpSignature'
 import { getPinnedFfmpegBuild, verifyPinnedFfmpegArchive } from './ffmpegBuilds'
 import ffmpegBuilds from './ffmpegBuilds.json'
-import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedBytes } from '../platforms/request.js'
+import { MAX_PLATFORM_RESPONSE_BYTES } from '../platforms/request.js'
 
 const execFileAsync = promisify(execFile)
 
 const MANAGED_BINARY_UPDATE_CHECK_TIMEOUT_MS = 15_000
+// Installs run one at a time, so a connection that stays open but silent must
+// not block later ones. Long enough for slow proxies, such as Tor.
+const MANAGED_BINARY_STALL_TIMEOUT_MS = 60_000
 const YT_DLP_RELEASE_REPOSITORIES = {
   stable: 'yt-dlp/yt-dlp',
   nightly: 'yt-dlp/yt-dlp-nightly-builds',
@@ -127,7 +130,7 @@ export async function resolveExecutable(sourceSettingId, pathSettingId, binaryNa
 /** Reuse the configured FFmpeg installation for streaming DLNA remuxing. */
 export async function getDlnaFfmpegExecutable() {
   const { executable } = await resolveExecutable('ytDlpFfmpegSource', 'ytDlpFfmpegPath', 'ffmpeg')
-  if (await getFfmpegVersion(executable) === null) throw new Error('FFmpeg is required to cast separate video and audio tracks')
+  if (await getFfmpegToolVersion('ffmpeg', executable) === null) throw new Error('FFmpeg is required to cast separate video and audio tracks')
   return executable
 }
 
@@ -213,6 +216,19 @@ export async function prependPluginArguments(executable, args) {
     // Translating on the device promises to send no text anywhere, which the post-processor's fallback does
     translateCaptions: await readSetting('translationService') !== 'device'
   }))
+}
+
+/**
+ * The yt-dlp to run, installed first when the managed one is missing.
+ * @returns {Promise<{ executable: string } | { error: string }>}
+ */
+export async function ensureYtDlp() {
+  const { source, executable } = await resolveExecutable('ytDlpSource', 'ytDlpPath', 'yt-dlp')
+  if (source === 'managed' && !existsSync(executable)) {
+    const result = await downloadManagedYtDlp()
+    if ('error' in result) return { error: result.error }
+  }
+  return { executable }
 }
 
 /** Makes `--js-runtimes node:<execPath>` start Electron as plain Node.js. */
@@ -340,38 +356,20 @@ async function getYtDlpSupportedBrowsers(executable, signal) {
 }
 
 /**
+ * @param {'ffmpeg' | 'ffprobe'} name
  * @param {string} executable
  * @param {AbortSignal} [signal] aborts a superseded ytDlpGetInfo probe
  * @returns {Promise<string | null>} the version, or null if the executable doesn't work
  */
-async function getFfmpegVersion(executable, signal) {
+async function getFfmpegToolVersion(name, executable, signal) {
   try {
     const { stdout } = await execFileAsync(executable, ['-version'], {
       timeout: 60_000,
       windowsHide: true,
       signal
     })
-    const version = /^ffmpeg version (\S+)/.exec(stdout)?.[1] ?? null
+    const version = new RegExp(`^${name} version (\\S+)`).exec(stdout)?.[1]
     // the martin-riedl.de builds embed their website URL in the version string
-    return version?.replace(/-https?:.*$/, '') ?? null
-  } catch {
-    return null
-  }
-}
-
-/**
- * @param {string} executable
- * @param {AbortSignal} [signal] aborts a superseded ytDlpGetInfo probe
- * @returns {Promise<string | null>} the version, or null if the executable doesn't work
- */
-async function getFfprobeVersion(executable, signal) {
-  try {
-    const { stdout } = await execFileAsync(executable, ['-version'], {
-      timeout: 60_000,
-      windowsHide: true,
-      signal
-    })
-    const version = /^ffprobe version (\S+)/.exec(stdout)?.[1] ?? null
     return version?.replace(/-https?:.*$/, '') ?? null
   } catch {
     return null
@@ -402,25 +400,33 @@ const MAX_MANAGED_FFMPEG_ARCHIVE_BYTES = 128 * 1024 * 1024
 const MAX_MANAGED_FFMPEG_WINDOWS_ARCHIVE_BYTES = 512 * 1024 * 1024
 
 /**
+ * @param {BinaryDownloadValidators | null | undefined} validators
+ * @returns {Record<string, string>}
+ */
+function conditionalHeaders(validators) {
+  return {
+    ...(validators?.etag && { 'If-None-Match': validators.etag }),
+    ...(validators?.lastModified && { 'If-Modified-Since': validators.lastModified })
+  }
+}
+
+/**
  * @param {string} url
- * @param {BinaryDownloadProgressCallback | undefined} onProgress
- * @param {(() => void) | undefined} onDownloadStart
- * @param {BinaryDownloadValidators | null} validators
+ * @param {BinaryDownloadProgressCallback} [onProgress]
+ * @param {() => void} [onDownloadStart]
+ * @param {BinaryDownloadValidators | null} [validators]
  * @param {number} maxBytes downloads larger than this are cancelled and rejected
  * @returns {Promise<{ data: Buffer | null, validators: BinaryDownloadValidators }>}
  */
 async function downloadFile(url, onProgress, onDownloadStart, validators, maxBytes) {
-  const headers = {}
-  if (validators?.etag) {
-    headers['If-None-Match'] = validators.etag
-  }
-  if (validators?.lastModified) {
-    headers['If-Modified-Since'] = validators.lastModified
-  }
+  const headers = conditionalHeaders(validators)
 
   // use Electron's net module instead of fetch, so that the download
   // goes through the configured proxy (including its authentication)
-  const response = await net.fetch(url, { headers })
+  const controller = new AbortController()
+  // Each chunk restarts it. Aborting a finished download does nothing.
+  const stallTimeout = setTimeout(() => controller.abort(), MANAGED_BINARY_STALL_TIMEOUT_MS)
+  const response = await net.fetch(url, { headers, signal: controller.signal })
 
   if (response.status === 304) {
     return { data: null, validators }
@@ -448,6 +454,7 @@ async function downloadFile(url, onProgress, onDownloadStart, validators, maxByt
 
   try {
     for await (const chunk of response.body) {
+      stallTimeout.refresh()
       receivedBytes += chunk.byteLength
 
       // The declared length can lie or be absent, so count what arrives.
@@ -489,11 +496,7 @@ async function downloadFile(url, onProgress, onDownloadStart, validators, maxByt
  * @returns {Promise<Buffer>}
  */
 async function fetchBuffer(url) {
-  const response = await net.fetch(url)
-  if (!response.ok) {
-    throw new Error(`${response.status} ${response.statusText}`)
-  }
-  return Buffer.from(await readLimitedBytes(response, MAX_PLATFORM_RESPONSE_BYTES))
+  return (await downloadFile(url, undefined, undefined, null, MAX_PLATFORM_RESPONSE_BYTES)).data
 }
 
 /**
@@ -519,6 +522,10 @@ function getLatestReleaseDownloadUrl(repository) {
     request.on('response', () => reject(failure))
     request.on('error', reject)
     request.end()
+    setTimeout(() => {
+      reject(new Error('The release lookup timed out'))
+      request.abort()
+    }, MANAGED_BINARY_STALL_TIMEOUT_MS)
   })
 }
 
@@ -534,13 +541,7 @@ async function isFileUpdateAvailable(url, validators) {
     return false
   }
 
-  const headers = {}
-  if (validators.etag) {
-    headers['If-None-Match'] = validators.etag
-  }
-  if (validators.lastModified) {
-    headers['If-Modified-Since'] = validators.lastModified
-  }
+  const headers = conditionalHeaders(validators)
 
   const response = await net.fetch(url, {
     method: 'HEAD',
@@ -558,22 +559,30 @@ async function isFileUpdateAvailable(url, validators) {
 }
 
 /**
+ * What the last download of a managed binary recorded about it.
+ * @param {string} binaryPath
+ * @returns {Promise<BinaryDownloadValidators | null>} null when nothing is installed or recorded
+ */
+async function readDownloadRecord(binaryPath) {
+  if (!existsSync(binaryPath)) {
+    return null
+  }
+
+  try {
+    return JSON.parse(await readFile(`${binaryPath}.download.json`, 'utf8'))
+  } catch {
+    return null
+  }
+}
+
+/**
  * @param {string} binaryPath
  * @param {string} source
  * @param {'stable' | 'nightly' | 'master'} [channel]
  * @returns {Promise<BinaryDownloadValidators | null>}
  */
 async function readDownloadValidators(binaryPath, source, channel) {
-  if (!existsSync(binaryPath)) {
-    return null
-  }
-
-  try {
-    const validators = JSON.parse(await readFile(`${binaryPath}.download.json`, 'utf8'))
-    return getMatchingDownloadValidators(validators, source, channel)
-  } catch {
-    return null
-  }
+  return getMatchingDownloadValidators(await readDownloadRecord(binaryPath), source, channel)
 }
 
 /**
@@ -875,13 +884,14 @@ function managedToolError(code, message) {
  * @returns {{ error: string, errorCode?: string }}
  */
 function toErrorResult(error) {
+  // Only the stall timeout aborts a download
+  if (error.name === 'AbortError') return { error: 'The download timed out' }
   return typeof error.code === 'string'
     ? { error: error.message, errorCode: error.code }
     : { error: error.message }
 }
 
 /**
- * Whether the installed binary came from the pinned archive.
  * @param {string} binaryPath
  * @param {import('./ffmpegBuilds').PinnedFfmpegArchive} archive
  * @returns {Promise<boolean>}
@@ -959,8 +969,8 @@ export async function downloadManagedFfmpeg(onProgress, onDownloadStart) {
       }
 
       const [ffmpegVersion, ffprobeVersion] = await Promise.all([
-        getFfmpegVersion(ffmpegPath),
-        getFfprobeVersion(ffprobePath)
+        getFfmpegToolVersion('ffmpeg', ffmpegPath),
+        getFfmpegToolVersion('ffprobe', ffprobePath)
       ])
 
       if (ffmpegVersion === null) {
@@ -997,7 +1007,10 @@ async function isManagedBinaryUpdateAvailable(binary) {
     const assetName = getYtDlpAssetName(process.platform, process.arch)
     const source = `https://github.com/${YT_DLP_RELEASE_REPOSITORIES[channel]}/releases/latest/download/${assetName}`
     const managedPath = getManagedBinaryPath('yt-dlp')
-    return isFileUpdateAvailable(source, await readDownloadValidators(managedPath, source, channel))
+    const installed = await readDownloadRecord(managedPath)
+    // Another channel was chosen since, whose release replaces the installed one
+    if (installed?.channel && installed.channel !== channel) return true
+    return isFileUpdateAvailable(source, getMatchingDownloadValidators(installed, source, channel))
   }
 
   // FFmpeg updates with the pins in a new app release, so this needs no network
@@ -1044,33 +1057,11 @@ async function getBinaryInfo(resolved, getVersion) {
  * @returns {Promise<YtDlpInfo>}
  */
 async function getYtDlpInfo(resolved, signal) {
-  if (resolved.source === 'managed' && !existsSync(resolved.executable)) {
-    return { source: resolved.source, available: false, version: null, supportedBrowsers: [] }
-  }
-
-  const [version, supportedBrowsers] = await Promise.all([
-    getYtDlpVersion(resolved.executable, signal),
+  const [info, supportedBrowsers] = await Promise.all([
+    getBinaryInfo(resolved, executable => getYtDlpVersion(executable, signal)),
     getYtDlpSupportedBrowsers(resolved.executable, signal)
   ])
-
-  return {
-    source: resolved.source,
-    available: version !== null,
-    version,
-    supportedBrowsers
-  }
-}
-
-/**
- * @param {{ ytDlpSource: 'system' | 'managed', ffmpegSource: 'system' | 'managed' } | undefined} options
- * @returns {string}
- */
-function getInfoProbeKey(options) {
-  if (options === undefined) {
-    return 'startup'
-  }
-
-  return `${options.ytDlpSource}:${options.ffmpegSource}`
+  return { ...info, supportedBrowsers }
 }
 
 /**
@@ -1102,8 +1093,8 @@ export async function handleYtDlpGetInfo(event, options) {
 
   // Abort superseded probes for this key (e.g. repeated path changes) so the longer
   // PyInstaller cold-start timeout cannot accumulate children. System vs managed
-  // use different keys and stay concurrent.
-  const probeKey = getInfoProbeKey(options)
+  // and other windows' settings use different keys and stay concurrent.
+  const probeKey = options === undefined ? 'startup' : `${event.sender.id}:${options.ytDlpSource}:${options.ffmpegSource}`
   const signal = takeGetInfoAbortSignal(probeKey)
 
   try {
@@ -1114,11 +1105,11 @@ export async function handleYtDlpGetInfo(event, options) {
       ),
       getBinaryInfo(
         await resolveExecutable('ytDlpFfmpegSource', 'ytDlpFfmpegPath', 'ffmpeg', options?.ffmpegSource),
-        (executable) => getFfmpegVersion(executable, signal)
+        (executable) => getFfmpegToolVersion('ffmpeg', executable, signal)
       ),
       getBinaryInfo(
         await resolveFfprobeExecutable(options?.ffmpegSource),
-        (executable) => getFfprobeVersion(executable, signal)
+        (executable) => getFfmpegToolVersion('ffprobe', executable, signal)
       )
     ])
 

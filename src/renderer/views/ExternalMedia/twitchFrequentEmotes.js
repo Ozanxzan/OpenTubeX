@@ -1,23 +1,24 @@
 // @ts-check
-import { getLocalStorageItem, setLocalStorageItem } from '../../helpers/safeLocalStorage.js'
+import { shallowRef } from 'vue'
+
+import { readStoredJson, writeStored } from '../../helpers/deviceStorage.js'
 
 /** The emotes the user sends most, by name, which the picker and suggestions show first */
-export const STORAGE_KEY = 'opentubex-twitch-frequent-emotes'
+const STORAGE_KEY = 'opentubex-twitch-frequent-emotes'
 const MAX_REMEMBERED = 60
 
-/** @type {Map<string, { count: number, last: number }> | null} */
-let uses = null
+const uses = shallowRef(read())
 
 // Other windows record what they send, so this one reads the uses again.
 globalThis.addEventListener?.('storage', event => {
-  if (event.key === STORAGE_KEY || event.key === null) uses = null
+  if (event.key === STORAGE_KEY || event.key === null) uses.value = read()
 })
 
+/** @returns {Map<string, { count: number, last: number }>} */
 function read() {
-  if (uses !== null) return uses
-  uses = new Map()
   try {
-    const stored = JSON.parse(getLocalStorageItem(STORAGE_KEY) ?? '[]')
+    const stored = readStoredJson(STORAGE_KEY)
+    const uses = new Map()
     if (Array.isArray(stored)) {
       for (const entry of stored) {
         if (Array.isArray(entry) && typeof entry[0] === 'string' && Number.isSafeInteger(entry[1]) && Number.isFinite(entry[2])) {
@@ -25,10 +26,11 @@ function read() {
         }
       }
     }
+    return uses
   } catch {
     // Unreadable uses start over.
+    return new Map()
   }
-  return uses
 }
 
 /**
@@ -45,7 +47,6 @@ function byUse([, a], [, b]) {
 export function recordTwitchEmoteUses(names) {
   if (names.length === 0) return
   // Another window may have recorded uses since they were read.
-  uses = null
   const current = read()
   const now = Date.now()
   const sent = new Set(names)
@@ -56,14 +57,13 @@ export function recordTwitchEmoteUses(names) {
   // The least used go, but not the ones just sent, which could otherwise never count up.
   const others = [...current].filter(([name]) => !sent.has(name)).sort(byUse)
   const kept = [...[...current].filter(([name]) => sent.has(name)), ...others].slice(0, MAX_REMEMBERED).sort(byUse)
-  uses = new Map(kept)
-  // They still count until the app closes if storage is unavailable.
-  setLocalStorageItem(STORAGE_KEY, JSON.stringify(kept.map(([name, { count, last }]) => [name, count, last])))
+  uses.value = new Map(kept)
+  writeStored(STORAGE_KEY, JSON.stringify(kept.map(([name, { count, last }]) => [name, count, last])))
 }
 
 /**
  * @returns {string[]} the names of the emotes the user sends most, most used first
  */
 export function getFrequentTwitchEmotes() {
-  return [...read()].sort(byUse).map(([name]) => name)
+  return [...uses.value].sort(byUse).map(([name]) => name)
 }

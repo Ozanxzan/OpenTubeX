@@ -1,19 +1,11 @@
 // @ts-check
 import { loadChannelWithPage } from './channelWithPage.js'
-import { boundedText, count, dateTimestamp, emptyPage, httpsUrl, MAX_CHANNEL_DESCRIPTION_LENGTH, MAX_DISPLAY_NAME_LENGTH, MAX_HTTPS_URL_LENGTH, MAX_TITLE_LENGTH, siteUrl } from './normalize.js'
-import { MAX_PLATFORM_RESPONSE_BYTES, platformFetch, readLimitedText } from './request.js'
+import { boundedText, count, dateTimestamp, emptyPage, httpsUrl, MAX_CHANNEL_DESCRIPTION_LENGTH, MAX_DISPLAY_NAME_LENGTH, MAX_HTTPS_URL_LENGTH, MAX_TITLE_LENGTH, siteUrl, sortNewestFirst } from './normalize.js'
+import { MAX_PLATFORM_RESPONSE_BYTES, platformFetch, platformRequest, readLimitedText } from './request.js'
 import { getPlatformMetadata } from './routes.js'
 
 /**
- * @typedef {import('./types.js').Platform} Platform
- * @typedef {import('./types.js').PlatformFetch} PlatformFetch
- * @typedef {import('./types.js').PlatformChannel} PlatformChannel
- * @typedef {import('./types.js').PlatformItem} PlatformItem
- * @typedef {import('./types.js').PlatformPlaylist} PlatformPlaylist
- * @typedef {import('./types.js').PlatformPage} PlatformPage
- * @typedef {import('./types.js').PlatformResult} PlatformResult
- * @typedef {import('./types.js').PlatformChannelTab} PlatformChannelTab
- * @typedef {import('./types.js').PlatformSearchType} PlatformSearchType
+ * @import { Platform, PlatformChannel, PlatformChannelTab, PlatformFetch, PlatformItem, PlatformPage, PlatformPlaylist, PlatformResult } from './types.js'
  */
 
 const PLATFORM = 'soundcloud'
@@ -243,15 +235,6 @@ function parseResult(value) {
 }
 
 /**
- * @param {PlatformFetch} fetcher
- * @param {string} url
- * @param {AbortSignal} [signal]
- */
-function get(fetcher, url, signal) {
-  return platformFetch(fetcher, url, {}, signal)
-}
-
-/**
  * The app script addresses of the home page, as matching
  * `<script[^>]+src="(https://a-v2\.sndcdn\.com/assets/[\w.-]+\.js)"`
  * globally did. The greedy `[^>]+` claims the last such `src` before the
@@ -306,8 +289,7 @@ export function * scriptUrls(html) {
  * @returns {Promise<string>}
  */
 async function scrapeClientId(fetcher) {
-  const response = await get(fetcher, `${WEB_URL}/`)
-  if (!response.ok) throw new Error(`SoundCloud returned HTTP ${response.status}`)
+  const page = await platformRequest(fetcher, `${WEB_URL}/`, { platform: 'SoundCloud', as: 'text', nullOn404: false })
   // The later scripts hold it; a page naming endless scripts must not keep
   // the lookup going through all of them, so only the last 20 distinct ones
   // are kept, in the order their last mention leaves them, newest first.
@@ -315,7 +297,7 @@ async function scrapeClientId(fetcher) {
   /** @type {string[]} */
   const scripts = []
   const seen = new Set()
-  for (const script of scriptUrls(await readLimitedText(response, MAX_PLATFORM_RESPONSE_BYTES))) {
+  for (const script of scriptUrls(page)) {
     if (seen.has(script)) scripts.splice(scripts.indexOf(script), 1)
     else if (scripts.length === 20) seen.delete(/** @type {string} */ (scripts.shift()))
     seen.add(script)
@@ -323,7 +305,7 @@ async function scrapeClientId(fetcher) {
   }
   scripts.reverse()
   for (const script of scripts) {
-    const scriptResponse = await get(fetcher, script).catch(() => null)
+    const scriptResponse = await platformFetch(fetcher, script).catch(() => null)
     if (!scriptResponse?.ok) {
       try { await scriptResponse?.body?.cancel() } catch { /* Already gone */ }
       continue
@@ -345,6 +327,8 @@ async function scrapeClientId(fetcher) {
 async function getClientId(fetcher, rejected = '') {
   if (clientId && clientId !== rejected) return clientId
   if (!pendingClientId) {
+    // A reset while the lookup runs forgets it: its result must not refill
+    // the cache, nor its settling clear a newer lookup.
     /** @type {Promise<string>} */
     const pending = scrapeClientId(fetcher)
       .then(id => {
@@ -372,7 +356,7 @@ async function api(fetcher, url, signal) {
   const attempt = id => {
     const request = new URL(url)
     request.searchParams.set('client_id', id)
-    return get(fetcher, request.href, signal)
+    return platformFetch(fetcher, request.href, {}, signal)
   }
   const id = await getClientId(fetcher)
   let response = await attempt(id)
@@ -455,8 +439,7 @@ async function listPage(fetcher, pathname, params, continuation, signal) {
  * The user a page belongs to, for the pages of the user itself. All-digit
  * permalinks such as soundcloud.com/123 exist, so they get an `@` to keep them
  * apart from user IDs.
- * @param {string} input
- * @returns {string | null}
+ * @type {Platform['parseChannelUrl']}
  */
 function parseChannelUrl(input) {
   const segments = soundCloudPath(input)
@@ -478,13 +461,9 @@ function soundCloudPath(input) {
 
 /**
  * Takes a user ID, or a permalink from `parseChannelUrl`.
- * @param {PlatformFetch} fetcher
- * @param {string} id
- * @param {AbortSignal} [signal]
- * @returns {Promise<PlatformChannel | null>}
+ * @type {Platform['getChannel']}
  */
 async function getChannel(fetcher, id, signal) {
-  if (typeof id !== 'string') return null
   const permalink = id.replace(/^@/, '').toLowerCase()
   let url
   if (ID_PATTERN.test(id)) {
@@ -497,14 +476,7 @@ async function getChannel(fetcher, id, signal) {
   return parseUser(await api(fetcher, url, signal))
 }
 
-/**
- * @param {PlatformFetch} fetcher
- * @param {PlatformChannel} channel
- * @param {PlatformChannelTab} tab
- * @param {string | null} continuation
- * @param {AbortSignal} [signal]
- * @returns {Promise<PlatformPage>}
- */
+/** @type {Platform['getChannelPage']} */
 async function getChannelPage(fetcher, channel, tab, continuation, signal) {
   return userPage(fetcher, channel.id, tab, continuation, signal)
 }
@@ -526,41 +498,24 @@ async function userPage(fetcher, id, tab, continuation, signal) {
 
 /**
  * User IDs load the page alongside the channel, permalinks resolve first.
- * @param {PlatformFetch} fetcher
- * @param {string} id
- * @param {PlatformChannelTab} tab
- * @param {AbortSignal} [signal]
+ * @type {Platform['getChannelWithPage']}
  */
 function getChannelWithPage(fetcher, id, tab, signal) {
   const early = ID_PATTERN.test(id) ? userPage(fetcher, id, tab, null, signal) : undefined
   return loadChannelWithPage({ getChannel, getChannelPage }, fetcher, id, tab, signal, early)
 }
 
-/**
- * @param {PlatformFetch} fetcher
- * @param {PlatformChannel} channel
- * @param {AbortSignal} [signal]
- * @returns {Promise<PlatformItem[]>}
- */
+/** @type {Platform['getLatestItems']} */
 async function getLatestItems(fetcher, channel, signal) {
   const { results } = await getChannelPage(fetcher, channel, 'tracks', null, signal)
-  return results.flatMap(result => result.kind === 'item' ? [result.item] : [])
-    .sort((a, b) => (b.published ?? -Infinity) - (a.published ?? -Infinity))
+  return sortNewestFirst(results.flatMap(result => result.kind === 'item' ? [result.item] : []))
 }
 
-/**
- * @param {PlatformFetch} fetcher
- * @param {string} query
- * @param {PlatformSearchType} type
- * @param {string | null} continuation
- * @param {AbortSignal} [signal]
- * @param {import('./types.js').PlatformSearchOptions} [options]
- * @returns {Promise<PlatformPage>}
- */
+/** @type {Platform['search']} */
 async function search(fetcher, query, type, continuation, signal, options) {
   const path = Object.hasOwn(SEARCH_PATHS, type) ? SEARCH_PATHS[type] : null
   if (!path) throw new Error(`SoundCloud can't search for ${type}`)
-  const q = typeof query === 'string' ? query.trim() : ''
+  const q = query.trim()
   if (!q) return emptyPage()
   const createdAt = type === 'tracks' && Object.hasOwn(SEARCH_CREATED_AT, options?.time ?? '') ? SEARCH_CREATED_AT[options?.time ?? ''] : undefined
   const duration = type === 'tracks' && Object.hasOwn(SEARCH_DURATIONS, options?.duration ?? '') ? SEARCH_DURATIONS[options?.duration ?? ''] : undefined
@@ -576,11 +531,8 @@ async function search(fetcher, query, type, continuation, signal, options) {
  * Loads a set and a page of its tracks. SoundCloud only sends the first few
  * tracks in full and the others as bare IDs, which are looked up per page.
  * `continuation` is the position of the page.
- * @param {PlatformFetch} fetcher
- * @param {string} id a playlist ID, or a set path such as `user/sets/name`
- * @param {string | null} continuation
- * @param {AbortSignal} [signal]
- * @returns {Promise<{ playlist: PlatformPlaylist | null, page: PlatformPage }>}
+ * `id` is a playlist ID, or a set path such as `user/sets/name`.
+ * @type {Platform['getPlaylist']}
  */
 async function getPlaylist(fetcher, id, continuation, signal) {
   const empty = { playlist: null, page: emptyPage() }
@@ -588,7 +540,7 @@ async function getPlaylist(fetcher, id, continuation, signal) {
   let url
   if (ID_PATTERN.test(id)) {
     url = apiUrl(`/playlists/${id}`)
-  } else if (typeof id === 'string' && PLAYLIST_PATH_PATTERN.test(id.toLowerCase())) {
+  } else if (PLAYLIST_PATH_PATTERN.test(id.toLowerCase())) {
     url = apiUrl('/resolve', { url: `${WEB_URL}/${id.toLowerCase().split('/').map(encodeURIComponent).join('/')}` })
   } else {
     return empty

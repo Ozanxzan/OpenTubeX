@@ -10,12 +10,12 @@ import { holdWindowedLists } from './windowedList'
 // Shared by the watch and external media pages, which use the same layout
 // (scss-partials/_watch-layout.scss).
 
-export const THEATRE_MODE_ANIMATION_DURATION = 400
+const THEATRE_MODE_ANIMATION_DURATION = 400
 // Desktop windows up to this width force theater mode (scss-partials/_watch-layout.scss).
-export const RESPONSIVE_THEATRE_MODE_MAX_WIDTH = 1350
+const RESPONSIVE_THEATRE_MODE_MAX_WIDTH = 1350
 // The tablet layout keeps the sidebar whenever the route reaches 1051px, the
 // layout's sidebar breakpoint, inside its 10px side margins (App.css).
-export const TABLET_SIDEBAR_LAYOUT_MIN_WIDTH = 1071
+const TABLET_SIDEBAR_LAYOUT_MIN_WIDTH = 1071
 
 const ANIMATED_AREAS = ['.videoPlayer', '.infoArea', '.sidebarArea', '.commentsArea']
 // Areas whose cards change their size with the layout.
@@ -224,7 +224,7 @@ export function createWatchLayoutAnimator() {
     // drawn, so a panel showed a sliver and then jumped open. Panels opened
     // later still grow. Marked before measuring, as it changes their height.
     if (!hadSidebar && hasSidebar && sidebar) {
-      panelsEnteringWithColumn = [...sidebar.querySelectorAll('.chapters-panel-enter-from, .sidebar-panel-enter-from')]
+      panelsEnteringWithColumn = [...sidebar.querySelectorAll('.sidebar-panel-enter-from')]
       panelsEnteringWithColumn.forEach(panel => { panel.dataset.enteringWithColumn = '' })
     }
 

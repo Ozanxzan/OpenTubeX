@@ -69,10 +69,8 @@ const STRIPPED_RESPONSE_HEADERS = new Set([
  */
 function resolveUpstream(value) {
   const candidate = (value ?? '').trim() || DEFAULT_UPSTREAM
-  let url
-  try {
-    url = new URL(candidate)
-  } catch {
+  const url = URL.parse(candidate)
+  if (!url) {
     // The value is server configuration, so keep it out of client responses
     throw new Error('INVIDIOUS_UPSTREAM is not a URL')
   }

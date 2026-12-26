@@ -9,8 +9,6 @@ import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText } from '../../../platforms
 
 const COLLECTIONS_URL = 'https://firefox.settings.services.mozilla.com/v1/buckets/main/collections/'
 export const ATTACHMENTS_URL = `https://${TRANSLATION_ATTACHMENTS_HOST}/`
-/** The host that the settings name as the source of the downloads */
-export const DOWNLOAD_HOST = TRANSLATION_ATTACHMENTS_HOST
 const ENGINE_COLLECTION = 'translations-wasm-v2'
 const MODELS_COLLECTION = 'translations-models-v2'
 export const ENGINE_MAJOR_VERSION = 4
@@ -103,12 +101,8 @@ function toRemoteFile(record) {
     !Number.isFinite(record.decompressedSize)) return null
 
   // Downloads only come from Mozilla's server, even if a record names another.
-  let url
-  try {
-    url = new URL(attachment.location, ATTACHMENTS_URL)
-  } catch {
-    return null
-  }
+  const url = URL.parse(attachment.location, ATTACHMENTS_URL)
+  if (!url) return null
   if (url.protocol !== 'https:' || url.host !== TRANSLATION_ATTACHMENTS_HOST) return null
   // The name tells the engine how the model is quantized.
   const name = typeof record.name === 'string' && record.name !== '' ? record.name : attachment.filename

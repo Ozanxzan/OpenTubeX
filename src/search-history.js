@@ -1,3 +1,5 @@
+import { isRecord } from './sharedUtils.js'
+
 export const DEFAULT_SEARCH_SETTINGS = Object.freeze({
   prioritize: 'relevance',
   time: '',
@@ -45,15 +47,6 @@ function boundSearchText(value, maxLength) {
 }
 
 /**
- * @param {unknown} value
- * @param {string} fallback
- * @returns {string}
- */
-function searchSetting(value, fallback) {
-  return typeof value === 'string' && value.length <= MAX_SEARCH_SETTING_LENGTH ? value : fallback
-}
-
-/**
  * `platform` names other platforms than YouTube only, so searches on YouTube
  * keep the records and keys that FreeTube and older versions know.
  * @param {object | null | undefined} searchSettings
@@ -61,15 +54,17 @@ function searchSetting(value, fallback) {
  */
 export function normalizeSearchSettings(searchSettings) {
   const platform = searchSettings?.platform
+  /** @param {'prioritize' | 'time' | 'type' | 'duration'} key */
+  const readText = key => typeof searchSettings?.[key] === 'string' && searchSettings[key].length <= MAX_SEARCH_SETTING_LENGTH ? searchSettings[key] : DEFAULT_SEARCH_SETTINGS[key]
   return {
     ...(typeof platform === 'string' && platform !== '' && platform !== 'youtube' &&
       platform.length <= MAX_SEARCH_SETTING_LENGTH
       ? { platform }
       : {}),
-    prioritize: searchSetting(searchSettings?.prioritize, DEFAULT_SEARCH_SETTINGS.prioritize),
-    time: searchSetting(searchSettings?.time, DEFAULT_SEARCH_SETTINGS.time),
-    type: searchSetting(searchSettings?.type, DEFAULT_SEARCH_SETTINGS.type),
-    duration: searchSetting(searchSettings?.duration, DEFAULT_SEARCH_SETTINGS.duration),
+    prioritize: readText('prioritize'),
+    time: readText('time'),
+    type: readText('type'),
+    duration: readText('duration'),
     features: Array.isArray(searchSettings?.features)
       ? [...new Set(searchSettings.features.slice(0, MAX_SEARCH_FEATURES)
           .filter(feature => typeof feature === 'string' && feature.length <= MAX_SEARCH_SETTING_LENGTH))].sort()
@@ -116,7 +111,7 @@ export function getSearchHistoryEntryKeyFromEntry(entry) {
  * @param {object | null | undefined} searchSettings
  * @returns {string}
  */
-export function getSearchHistoryEntryId(query, searchSettings) {
+function getSearchHistoryEntryId(query, searchSettings) {
   return `search-history:${getSearchHistoryEntryKey(query, searchSettings)}`
 }
 
@@ -157,7 +152,7 @@ export function resolveSearchHistoryEntry(entry, existingEntries) {
 }
 
 /** Link entries open a video or channel instead of searching for their query, the pasted link. */
-export const SEARCH_HISTORY_LINK_TYPES = Object.freeze(['video', 'channel'])
+const SEARCH_HISTORY_LINK_TYPES = Object.freeze(['video', 'channel'])
 
 /**
  * Keeps `linkType` and `title` only when they are valid, as imports can
@@ -192,7 +187,7 @@ export function normalizeSearchHistoryEntry(entry) {
  * @returns {ReturnType<typeof normalizeSearchHistoryEntry> | null} null for a record without the required fields
  */
 export function parseExportedSearchHistoryEntry(record) {
-  if (record === null || typeof record !== 'object' || Array.isArray(record) ||
+  if (!isRecord(record) ||
     typeof record._id !== 'string' || record._id === '' || record._id.length > 4096 ||
     (typeof record.query === 'string' && record.query.length > MAX_SEARCH_QUERY_LENGTH) ||
     !Number.isFinite(record.lastUpdatedAt) || record.lastUpdatedAt < 0) {

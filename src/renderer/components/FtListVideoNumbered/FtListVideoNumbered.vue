@@ -9,7 +9,7 @@
     :data-playlist-drag-item="canBecomeDraggable ? '' : null"
     :data-video-id="data.videoId"
     :data-playlist-item-id="playlistItemId"
-    @keydown="canBecomeDraggable && moveWithKeyboard($event, videoData)"
+    @keydown="canBecomeDraggable && moveRowWithKeyboard(emit, $event, videoData)"
   >
     <template
       v-if="visible"
@@ -106,6 +106,7 @@
         theme="base-no-default"
         :size="18"
         :padding="touchLayout ? 15 : 6"
+        :aria-expanded="false"
         @click="openPlaylistItemMenu"
       />
     </template>
@@ -117,7 +118,7 @@ import { FtIcon } from '@opentubex/icons'
 import { computed, inject, nextTick, onBeforeUnmount, provide, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import { usePlaylistDrag } from '../../composables/usePlaylistDrag'
+import { moveRowWithKeyboard } from '../../composables/usePlaylistDrag'
 import { useBrowsingSuspension } from '../../composables/useBrowsingSuspension'
 import { observeNestedWindowedListItem, observeWindowedListItem } from '../../helpers/windowedList'
 import store from '../../store/index'
@@ -279,9 +280,8 @@ watch(visible, isVisible => {
 })
 onBeforeUnmount(closePlaylistItemMenu)
 
-const canBecomeDraggable = computed(() => inUserPlaylist && props.isSortOrderCustom && (props.canMoveVideoUp || props.canMoveVideoDown))
 // The list drags its rows with useGridReorder; rows only take keyboard moves here.
-const { moveWithKeyboard } = usePlaylistDrag(emit)
+const canBecomeDraggable = computed(() => inUserPlaylist && props.isSortOrderCustom && (props.canMoveVideoUp || props.canMoveVideoDown))
 
 let stopWatchingInitialVisibleState = null
 
@@ -425,9 +425,6 @@ function moveVideoToTheBottom(videoId, playlistItemId) {
   emit('move-video-to-the-bottom', videoId, playlistItemId)
 }
 
-/** @import { VideoData } from '../../helpers/dragAndDrop' */
-
-/** @type {VideoData} */
 const videoData = {
   videoId: props.data.videoId,
   playlistItemId: props.playlistItemId,

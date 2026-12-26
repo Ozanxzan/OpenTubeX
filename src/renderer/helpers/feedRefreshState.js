@@ -1,7 +1,6 @@
 // @ts-check
 import { computed, shallowRef, watch } from 'vue'
-
-import { getLocalStorageItem } from './safeLocalStorage.js'
+import { readStored, writeStored } from './deviceStorage.js'
 
 /**
  * The refresh state that the RSS and platform feeds share between windows.
@@ -11,12 +10,11 @@ import { getLocalStorageItem } from './safeLocalStorage.js'
  * A timestamp in the local storage, such as when a feed last refreshed, that
  * follows the changes of other windows.
  * @param {string} key
- * @param {string} description for the error when it can't be saved
  */
-export function storedTimestamp(key, description) {
+export function storedTimestamp(key) {
   /** @returns {number | null} */
   function load() {
-    const timestamp = Number(getLocalStorageItem(key))
+    const timestamp = Number(readStored(key))
     return timestamp > 0 ? timestamp : null
   }
 
@@ -33,12 +31,7 @@ export function storedTimestamp(key, description) {
     /** @param {number | null} timestamp */
     set(timestamp) {
       ref.value = timestamp
-      try {
-        if (timestamp === null) localStorage.removeItem(key)
-        else localStorage.setItem(key, String(timestamp))
-      } catch (error) {
-        console.error(`Failed to save ${description}`, error)
-      }
+      writeStored(key, timestamp === null ? null : String(timestamp))
     }
   }
 }

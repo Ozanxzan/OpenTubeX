@@ -19,7 +19,7 @@ import { installViewTransitions } from './helpers/viewTransitions'
 import { installTitleTooltips } from './helpers/titleTooltips'
 import { initializeAppScrollbars, overlayScrollbarsDirective } from './helpers/overlayScrollbars'
 import { whenStartupSplashHidden } from './helpers/startupSplash'
-import { getLocalStorageItem } from './helpers/safeLocalStorage'
+import { getLocalStorageItem, removeLocalStorageItem } from './helpers/safeLocalStorage'
 import { observeAndroidNetworkState } from './helpers/androidUi'
 import './helpers/reducedTransparency'
 import './helpers/iosBoldText'
@@ -35,7 +35,7 @@ import './helpers/titleTooltips.css'
 import './helpers/gridReorder.css'
 import './helpers/panelMenu.css'
 
-import { FtIcon, FtIconLayers } from './icons/iconComponents'
+import { FtIcon } from './icons/iconComponents'
 import { preloadStartupIconPack } from './icons/iconPackState'
 import { bufferYtDlpDownloadEvents } from './startup/ytDlpDownloadEvents'
 import { finishBrowserFactoryReset, isBrowserFactoryResetPending } from './helpers/factoryReset'
@@ -62,7 +62,6 @@ app.config.performance = process.env.NODE_ENV === 'development'
 
 app
   .component('FtIcon', FtIcon)
-  .component('FtIconLayers', FtIconLayers)
   .directive('overlay-scrollbars', overlayScrollbarsDirective)
 
   .use(router)
@@ -105,6 +104,9 @@ async function showStorageScreen(props) {
 }
 
 function startApp() {
+  // v0.30.2 and older kept avatars here, by the IDs of the opened videos
+  removeLocalStorageItem('channelThumbnailCache')
+  removeLocalStorageItem('videoAvatarCache')
   // On Android, open the native SQLite datastores FIRST so inspectAll and the
   // initial settings/profiles/seenMarks queries lead Capacitor's bridge queue.
   const androidDatastoresReady = process.env.IS_ANDROID
@@ -120,18 +122,10 @@ function startApp() {
         })
       })
     : null
-  // Prevent an unhandled rejection if the earlier Promise.all takes another turn.
-  androidDatastoresReady?.catch(() => {})
   // The subscription cache is the other large read before the app shows. It
   // needs neither the settings nor the profiles, and IndexedDB reads the compact
   // startup snapshot while the native datastores read theirs.
-  if (process.env.IS_CAPACITOR) {
-    if (typeof DBSubscriptionCacheHandlers.prefetchStartupSnapshot === 'function') {
-      DBSubscriptionCacheHandlers.prefetchStartupSnapshot()
-    } else {
-      DBSubscriptionCacheHandlers.prefetchAll()
-    }
-  }
+  if (process.env.IS_CAPACITOR) DBSubscriptionCacheHandlers.prefetchStartupSnapshot()
 
   // Start loading the remembered icon pack and initial route chunk immediately
   // so they overlap with datastore opens instead of waiting for settings/tabs.

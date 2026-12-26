@@ -64,6 +64,8 @@ export function setGoogleVideoConnectionTimeout(request, configuredTimeout) {
 
 /** @param {string | URL} url */
 export function markGoogleVideoHostUnreachable(url) {
+  // Offline, no node responds
+  if (globalThis.navigator?.onLine === false) return
   const { hostname } = new URL(url)
   if (unreachableHosts.has(hostname) || getGoogleVideoFallbackUrl(url) === null) return
 
@@ -124,12 +126,7 @@ export async function fetchGoogleVideo(url, init = {}, fetchImpl = fetch) {
  *   or null for other hosts
  */
 export function getGoogleVideoProbeUrl(url) {
-  let probeUrl
-  try {
-    probeUrl = new URL(avoidUnreachableGoogleVideoHost(String(url)))
-  } catch {
-    return null
-  }
-  if (probeUrl.protocol !== 'https:' || !probeUrl.hostname.endsWith('.googlevideo.com')) return null
+  const probeUrl = URL.parse(avoidUnreachableGoogleVideoHost(String(url)))
+  if (probeUrl?.protocol !== 'https:' || !probeUrl.hostname.endsWith('.googlevideo.com')) return null
   return `${probeUrl.origin}/generate_204`
 }

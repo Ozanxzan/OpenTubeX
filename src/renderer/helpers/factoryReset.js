@@ -1,5 +1,6 @@
 import { factoryResetNativeApp } from './androidStorage'
 import { clearSessionStorage } from './safeLocalStorage.js'
+import { readStored } from './deviceStorage.js'
 
 // Any tab finishes the reset, also after the one that started it closed.
 const PENDING_KEY = 'opentubex-factory-reset'
@@ -29,11 +30,7 @@ export async function factoryReset() {
 
 /** Whether an earlier web page asked for a reset, which has to finish before the app starts. */
 export function isBrowserFactoryResetPending() {
-  try {
-    return localStorage.getItem(PENDING_KEY) !== null
-  } catch {
-    return false
-  }
+  return readStored(PENDING_KEY) !== null
 }
 
 function deleteDatabase(name) {

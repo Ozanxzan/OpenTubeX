@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import { compileFunction } from 'node:vm'
 import { Parser, YTNodes } from 'youtubei.js'
 import { createLocalFeedParsers } from '../../src/renderer/helpers/api/local-feed-parsers.js'
-import { COMMENT_SORT_TOP, FLAT_REPLY_RENDERING_PRIORITY, getCommentsContinuation, getTimedCommentPayloads, normalizeCommentFetchResponse, normalizeCommentResponse, parseLocalCommentImageAttachment } from '../../src/renderer/helpers/api/local-comment-response.js'
+import { COMMENT_SORT_TOP, FLAT_REPLY_RENDERING_PRIORITY, getCommentsContinuation, getTimedCommentPayloads, normalizeCommentFetchResponse, normalizeCommentTree, parseLocalCommentImageAttachment } from '../../src/renderer/helpers/api/local-comment-response.js'
+import { loadLocalApi } from '../helpers/local-api.mjs'
 
 const { parseLocalTextRuns } = createLocalFeedParsers(() => false)
 
@@ -40,7 +39,7 @@ test('loads flat YouTube replies and their next page through the real parser', a
       replies: { commentRepliesRenderer: { contents: [continuation('first')] } }
     }
   }
-  normalizeCommentResponse(data)
+  normalizeCommentTree(data)
   const thread = Parser.parseItem(data, YTNodes.CommentThread)
   const pages = [response([comment('reply-1'), continuation('second')]), response([comment('reply-2')])]
   const tokens = []
@@ -48,7 +47,7 @@ test('loads flat YouTube replies and their next page through the real parser', a
     execute: async (endpoint, args) => {
       tokens.push(args.continuation)
       const page = pages.shift()
-      normalizeCommentResponse(page)
+      normalizeCommentTree(page)
       return Parser.parseResponse(page)
     }
   })
@@ -82,7 +81,7 @@ test('preserves modern nested reply threads and unrelated response fields', () =
     frameworkUpdates: { entityBatchUpdate: { mutations: [] } }
   }
   const expected = structuredClone(data)
-  normalizeCommentResponse(data)
+  normalizeCommentTree(data)
   assert.deepEqual(data, expected)
 })
 
@@ -93,7 +92,7 @@ test('loads inline flat replies without making another request', async () => {
       replies: { commentRepliesRenderer: { contents: [comment('inline')] } }
     }
   }
-  normalizeCommentResponse(data)
+  normalizeCommentTree(data)
   const thread = Parser.parseItem(data, YTNodes.CommentThread)
   thread.setActions({ execute: () => assert.fail('inline replies must not fetch') })
   thread.processRepliesData()
@@ -124,7 +123,7 @@ test('preserves animated image attachments from comment surface mutations', () =
       }
     }
   })
-  normalizeCommentResponse(data)
+  normalizeCommentTree(data)
   const parsed = Parser.parseResponse(data)
   const thread = parsed.on_response_received_endpoints[0].contents[0]
   const image = thread.comment.image_attachment
@@ -225,24 +224,12 @@ test('pairs Timed comments with their video time and skips the welcome and end m
   assert.equal(getTimedCommentPayloads({}).length, 0)
 })
 
-const localSource = await readFile(new URL('../../src/renderer/helpers/api/local.js', import.meta.url), 'utf8')
-/** @param {RegExp} start */
-function declarationSource(start) {
-  const index = localSource.search(start)
-  assert.notEqual(index, -1, String(start))
-  return localSource.slice(index, localSource.indexOf('\n}\n', index) + 2).replace(/^export /, '')
-}
-
 /** @param {(attempt: number) => Response} answer */
-function refusedCommentsFetch(answer) {
+async function refusedCommentsFetch(answer) {
   const attempts = []
-  const { fetchRetryingRefusedComments, CommentsRefusedError, retries } = compileFunction(
-    `${localSource.match(/^const REFUSED_COMMENT_REQUEST_RETRIES = .+$/m)[0]}
-${declarationSource(/^export class CommentsRefusedError /m)}
-${declarationSource(/^async function fetchRetryingRefusedComments\(/m)}
-return { fetchRetryingRefusedComments, CommentsRefusedError, retries: REFUSED_COMMENT_REQUEST_RETRIES }`,
-    ['localApiFetch']
-  )(async input => { attempts.push(input); return answer(attempts.length) })
+  const { fetchRetryingRefusedComments, CommentsRefusedError, REFUSED_COMMENT_REQUEST_RETRIES: retries } = await loadLocalApi({
+    localApiFetch: async input => { attempts.push(input); return answer(attempts.length) },
+  })
   return { fetch: fetchRetryingRefusedComments, CommentsRefusedError, attempts, retries }
 }
 
@@ -250,17 +237,17 @@ const NEXT_URL = 'https://www.youtube.com/youtubei/v1/next?prettyPrint=false'
 const sorryPage = () => new Response('<html><title>Sorry...</title></html>', { status: 403, headers: { 'content-type': 'text/html; charset=UTF-8' } })
 
 test('explains comment requests that YouTube keeps refusing with its unusual traffic page', async () => {
-  const refused = refusedCommentsFetch(sorryPage)
+  const refused = await refusedCommentsFetch(sorryPage)
   assert.ok(refused.retries > 0)
   await assert.rejects(refused.fetch(NEXT_URL), refused.CommentsRefusedError)
   assert.equal(refused.attempts.length, refused.retries + 1)
 
-  const answered = refusedCommentsFetch(attempt => attempt <= refused.retries ? sorryPage() : Response.json({}))
+  const answered = await refusedCommentsFetch(attempt => attempt <= refused.retries ? sorryPage() : Response.json({}))
   assert.equal((await answered.fetch(NEXT_URL)).status, 200)
   assert.equal(answered.attempts.length, refused.retries + 1)
 
   // Innertube's own JSON errors reach youtubei.js, which reports them
-  const innertubeError = refusedCommentsFetch(() => Response.json({ error: { code: 403 } }, { status: 403 }))
+  const innertubeError = await refusedCommentsFetch(() => Response.json({ error: { code: 403 } }, { status: 403 }))
   assert.equal((await innertubeError.fetch(NEXT_URL)).status, 403)
 
   // A refusal whose body cannot be cancelled is still retried, and still
@@ -270,11 +257,11 @@ test('explains comment requests that YouTube keeps refusing with its unusual tra
     headers: new Headers({ 'content-type': 'text/html' }),
     body: { cancel: async () => { throw new Error('cancel unsupported') } }
   })
-  const retried = refusedCommentsFetch(attempt => attempt === 1 ? uncancellableSorryPage() : Response.json({}))
+  const retried = await refusedCommentsFetch(attempt => attempt === 1 ? uncancellableSorryPage() : Response.json({}))
   assert.equal((await retried.fetch(NEXT_URL)).status, 200)
   assert.equal(retried.attempts.length, 2)
 
-  const stillRefused = refusedCommentsFetch(uncancellableSorryPage)
+  const stillRefused = await refusedCommentsFetch(uncancellableSorryPage)
   await assert.rejects(stillRefused.fetch(NEXT_URL), stillRefused.CommentsRefusedError)
   assert.equal(stillRefused.attempts.length, stillRefused.retries + 1)
 })

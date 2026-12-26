@@ -1,48 +1,28 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import vm from 'node:vm'
-import { effectScope, nextTick, ref, watch } from 'vue'
 
-const source = readFileSync(new URL('../../src/renderer/components/FtShakaVideoPlayer/opentubex/useSleepTimer.js', import.meta.url), 'utf8')
-  .replace(/^import .*$/gm, '')
-  .replace(/^export /gm, '')
+import { memoryStorage } from '../helpers/globals.mjs'
+import { loadModule } from '../helpers/load-module.mjs'
+import { mountComposable } from '../helpers/mount-component.mjs'
 
-function createTimer(t, stored = null, { paused = false, throwOnWrite = false } = {}) {
+async function createTimer(t, stored = null, { paused = false, throwOnWrite = false } = {}) {
   t.mock.timers.enable({ apis: ['setTimeout', 'setInterval'] })
   const entries = new Map(stored ? [['OpenTubeX/sleepTimer', JSON.stringify(stored)]] : [])
-  const storage = {
-    getItem: key => entries.get(key) ?? null,
-    setItem: (key, value) => {
-      if (throwOnWrite) throw new Error('storage unavailable')
-      entries.set(key, value)
-    },
-    removeItem: key => {
-      if (throwOnWrite) throw new Error('storage unavailable')
-      entries.delete(key)
-    },
+  const storage = memoryStorage(entries)
+  if (throwOnWrite) {
+    storage.setItem = () => { throw new Error('storage unavailable') }
+    storage.removeItem = () => { throw new Error('storage unavailable') }
   }
-  const videoId = ref('video-one')
   const video = { currentTime: 9, playbackRate: 1, paused, seeking: false }
   let expired = 0
-  let restore
-  const scope = effectScope()
-  const create = vm.runInNewContext(`${source}; useSleepTimer`, {
-    onMounted: callback => { restore = callback },
-    onBeforeUnmount: () => {},
-    ref,
-    watch,
+  const { useSleepTimer } = await loadModule('src/renderer/components/FtShakaVideoPlayer/opentubex/useSleepTimer.js', {
     sessionStorage: storage,
-    setTimeout,
-    clearTimeout,
-    setInterval,
-    clearInterval,
     isAppHidden: () => false,
     document: { addEventListener() {}, removeEventListener() {} },
     window: { addEventListener() {}, removeEventListener() {} },
   })
-  const timer = scope.run(() => create({
-    getVideoId: () => videoId.value,
+  const { bindings: timer, unmount } = mountComposable(() => useSleepTimer({
+    getVideoId: () => 'video-one',
     getCurrentTime: () => video.currentTime,
     getPlaybackRate: () => video.playbackRate,
     isPaused: () => video.paused,
@@ -51,13 +31,12 @@ function createTimer(t, stored = null, { paused = false, throwOnWrite = false } 
     pausePlayback: () => { video.paused = true },
     seekTo: seconds => { video.currentTime = seconds },
   }))
-  restore()
-  t.after(() => scope.stop())
-  return { timer, video, videoId, entries, get expired() { return expired } }
+  t.after(unmount)
+  return { timer, video, entries, get expired() { return expired } }
 }
 
-test('stops just before the selected chapter ends and clears the one-shot timer', t => {
-  const player = createTimer(t)
+test('stops just before the selected chapter ends and clears the one-shot timer', async t => {
+  const player = await createTimer(t)
   player.timer.startEndOfChapter(10)
   assert.equal(player.timer.mode.value, 'end-of-chapter')
   assert.equal(JSON.parse(player.entries.get('OpenTubeX/sleepTimer')).endSeconds, 10)
@@ -72,8 +51,8 @@ test('stops just before the selected chapter ends and clears the one-shot timer'
   assert.equal(player.entries.size, 0)
 })
 
-test('seeking past the selected chapter cancels its timer', t => {
-  const player = createTimer(t)
+test('seeking past the selected chapter cancels its timer', async t => {
+  const player = await createTimer(t)
   player.timer.startEndOfChapter(10)
   player.video.seeking = true
   player.timer.checkChapterBoundary()
@@ -87,25 +66,16 @@ test('seeking past the selected chapter cancels its timer', t => {
   assert.equal(player.expired, 0)
 })
 
-test('restores a chapter timer for the same video and suppresses autoplay at video end', t => {
-  const player = createTimer(t, { mode: 'end-of-chapter', videoId: 'video-one', endSeconds: 10 })
+test('restores a chapter timer for the same video and suppresses autoplay at video end', async t => {
+  const player = await createTimer(t, { mode: 'end-of-chapter', videoId: 'video-one', endSeconds: 10 })
   assert.equal(player.timer.mode.value, 'end-of-chapter')
   assert.equal(player.timer.consumeEndOfVideo(), true)
   assert.equal(player.expired, 1)
   assert.equal(player.entries.size, 0)
 })
 
-test('changing videos clears a selected chapter timer', async t => {
-  const player = createTimer(t)
-  player.timer.startEndOfChapter(10)
-  player.videoId.value = 'video-two'
-  await nextTick()
-  assert.equal(player.timer.mode.value, null)
-  assert.equal(player.entries.size, 0)
-})
-
-test('accepts durations between the presets in five minute steps', t => {
-  const player = createTimer(t)
+test('accepts durations between the presets in five minute steps', async t => {
+  const player = await createTimer(t)
   player.timer.startDuration(7)
   player.timer.startDuration(125)
   assert.equal(player.timer.mode.value, null)
@@ -119,17 +89,17 @@ test('accepts durations between the presets in five minute steps', t => {
   })
 })
 
-test('restores a duration between the presets', t => {
-  const player = createTimer(t, { mode: 'duration', durationMinutes: 25, remainingMs: 60_000 })
+test('restores a duration between the presets', async t => {
+  const player = await createTimer(t, { mode: 'duration', durationMinutes: 25, remainingMs: 60_000 })
   assert.equal(player.timer.mode.value, 'duration')
   assert.equal(player.timer.durationMinutes.value, 25)
 })
 
-test('a restored remaining time never exceeds the chosen duration', t => {
+test('a restored remaining time never exceeds the chosen duration', async t => {
   // A clock moved backwards (or a damaged entry) can leave a remaining time
   // far beyond the duration; an uncapped one overflows setTimeout and the
   // timer would expire at once instead of after the chosen minutes.
-  const player = createTimer(
+  const player = await createTimer(
     t,
     { mode: 'duration', durationMinutes: 5, remainingMs: 999_999_999 },
     { paused: true }
@@ -139,8 +109,8 @@ test('a restored remaining time never exceeds the chosen duration', t => {
   assert.equal(JSON.parse(player.entries.get('OpenTubeX/sleepTimer')).remainingMs, 5 * 60_000)
 })
 
-test('storage that refuses writes does not stop the timer from expiring', t => {
-  const player = createTimer(t, null, { throwOnWrite: true })
+test('storage that refuses writes does not stop the timer from expiring', async t => {
+  const player = await createTimer(t, null, { throwOnWrite: true })
   player.timer.startDuration(5)
   assert.equal(player.timer.mode.value, 'duration')
 

@@ -8,7 +8,6 @@
       showPasswordToggle: inputType === 'password',
       numberInput: inputType === 'number',
       floatingLabel: labelVisible,
-      hasValue: inputDataPresent,
       hasHighlights: highlightSegments !== null,
       hasSupportingText: supportingText !== '',
       invalid,
@@ -57,7 +56,6 @@
         v-if="showLeadingIcon"
         :icon="icon"
         class="leadingIcon"
-        aria-hidden="true"
       />
       <!-- Draws the text with its highlights, as the textarea cannot color
            parts of it. Its text is transparent instead. Only for multiline. -->
@@ -66,7 +64,6 @@
         ref="highlightsRef"
         class="ft-input multiline inputHighlights"
         :class="{ disabled }"
-        aria-hidden="true"
       ><template
         v-for="(segment, index) in highlightSegments"
         :key="index"
@@ -87,13 +84,12 @@
           <label
             :for="id"
             class="selectLabel"
-            :class="{ disabled, hasIcon: icon !== null }"
+            :class="{ disabled }"
           >
             <FtIcon
               v-if="icon !== null"
               :icon="icon"
               class="selectLabelIcon"
-              aria-hidden="true"
             />
             <span
               class="selectLabelText"
@@ -117,7 +113,6 @@
       >
         <FtIcon
           :icon="['fas', 'xmark']"
-          aria-hidden="true"
         />
       </button>
       <slot name="extraAction" />
@@ -125,7 +120,6 @@
       <span
         v-if="inputType === 'number'"
         class="numberStepper"
-        aria-hidden="true"
       >
         <button
           v-for="direction in [-1, 1]"
@@ -159,15 +153,13 @@
         <FtIcon
           class="buttonIcon"
           :icon="['fas', passwordVisible ? 'eye-slash' : 'eye']"
-          aria-hidden="true"
         />
       </button>
       <button
         v-if="showActionButton"
         class="inputAction"
         :class="{
-          enabled: !disabled && (inputDataPresent || allowActionButtonWhenEmpty),
-          withLabel: labelVisible
+          enabled: !disabled && (inputDataPresent || allowActionButtonWhenEmpty)
         }"
         :disabled="disabled"
         :aria-label="actionButtonLabel"
@@ -180,7 +172,6 @@
         <FtIcon
           class="buttonIcon"
           :icon="actionButtonIconName"
-          aria-hidden="true"
         />
       </button>
       <span
@@ -282,7 +273,6 @@
           >
             <FtIcon
               :icon="['fas', 'arrow-up-left']"
-              aria-hidden="true"
             />
           </button>
           <button
@@ -296,7 +286,6 @@
           >
             <FtIcon
               :icon="['fas', 'xmark']"
-              aria-hidden="true"
             />
           </button>
         </li>
@@ -344,7 +333,7 @@ const props = defineProps({
   variant: {
     type: String,
     default: 'outlined',
-    validator: value => ['filled', 'outlined', 'rounded'].includes(value)
+    validator: value => ['outlined', 'rounded'].includes(value)
   },
   inputType: {
     type: String,
@@ -427,10 +416,6 @@ const props = defineProps({
   dataListProperties: {
     type: Array,
     default: () => []
-  },
-  searchResultIconNames: {
-    type: Array,
-    default: null
   },
   showDataWhenEmpty: {
     type: Boolean,
@@ -677,21 +662,17 @@ const showClearButton = computed(() => television.value && props.inputType === '
   inputDataPresent.value && !props.disabled && !props.readonly)
 // The field's own clear button keeps its place hidden, just inside the end padding.
 const clearButtonInset = ref(0)
-/** @type {ResizeObserver | null} */
-let clearButtonObserver = null
 // The content box also changes with the padding, such as in another layout.
 // A field can mount with text, before its input exists.
-watch([showClearButton, inputRef], ([shown, input]) => {
-  clearButtonObserver?.disconnect()
-  clearButtonObserver = null
+watch([showClearButton, inputRef], ([shown, input], _, onCleanup) => {
   if (!shown || !input) return
-  clearButtonObserver = new ResizeObserver(() => {
+  const observer = new ResizeObserver(() => {
     const style = getComputedStyle(input)
     clearButtonInset.value = parseFloat(style.paddingInlineEnd) + parseFloat(style.borderInlineEndWidth)
   })
-  clearButtonObserver.observe(input)
+  observer.observe(input)
+  onCleanup(() => observer.disconnect())
 }, { flush: 'post', immediate: true })
-onBeforeUnmount(() => clearButtonObserver?.disconnect())
 
 const highlightsRef = useTemplateRef('highlightsRef')
 // The highlights draw over the textarea, so they draw its selected text too.
@@ -742,12 +723,11 @@ const inputTextStyle = computed(() => {
   if (!props.isSearch) return null
 
   const offset = getInputTextAscentOffset(inputDataDisplayed.value)
-  const paddingStart = labelVisible.value ? 20 : (45 - 20) / 2
-  const paddingEnd = labelVisible.value ? 5 : (45 - 20) / 2
+  const padding = (45 - 20) / 2
 
   return {
-    '--search-input-padding-block-start': `${paddingStart - offset}px`,
-    '--search-input-padding-block-end': `${paddingEnd + offset}px`
+    '--search-input-padding-block-start': `${padding - offset}px`,
+    '--search-input-padding-block-end': `${padding + offset}px`
   }
 })
 
@@ -945,6 +925,7 @@ async function handleActionIconChange() {
       case 'subscriptions':
       case 'history':
       case 'userplaylists':
+      case 'clip':
         isYoutubeLink = true
         break
 
@@ -955,8 +936,7 @@ async function handleActionIconChange() {
     }
 
     if (props.forceActionButtonIconName === null) {
-      if (isYoutubeLink || (props.externalMediaNavigation && supportsYtDlp &&
-        shouldOpenExternalMediaUrl(inputText, store.getters.getCurrentInvidiousInstanceUrl))) {
+      if (isYoutubeLink) {
         // Go to URL (i.e. Video/Playlist/Channel
         actionButtonIconName.value = ['fas', 'arrow-right']
       } else {

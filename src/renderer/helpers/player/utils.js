@@ -104,11 +104,10 @@ export function logShakaError(error, context, videoId, details) {
 /**
  * @param {string} videoId
  * @param {SponsorBlockCategory[]} categories
- * @param {import('../sponsorblock').SponsorBlockActionType[]} [actionTypes]
+ * @param {import('../sponsorblock').SponsorBlockActionType[]} actionTypes
  */
 export async function getSponsorBlockSegments(videoId, categories, actionTypes) {
-  const requestedActionTypes = actionTypes ?? (categories.includes('poi_highlight') ? ['skip', 'poi'] : ['skip'])
-  const segments = await sponsorBlockSkipSegments(videoId, categories, requestedActionTypes)
+  const segments = await sponsorBlockSkipSegments(videoId, categories, actionTypes)
 
   if (segments.length === 0) {
     return {
@@ -287,10 +286,14 @@ export function sortCaptions(captions, preferredLocale = i18n.global.locale.valu
  * @param {string} language
  * @returns {string}
  */
+let languageDisplayNames
 export function getLanguageDisplayName(language) {
   if (!language || language.toLowerCase() === 'und') return language ?? ''
   try {
-    return new Intl.DisplayNames('en-US', { type: 'language', languageDisplay: 'standard' }).of(language) ?? language
+    // Constructing Intl formatters is expensive and the audio track menu
+    // asks once per track, so keep the one formatter.
+    languageDisplayNames ??= new Intl.DisplayNames('en-US', { type: 'language', languageDisplay: 'standard' })
+    return languageDisplayNames.of(language) ?? language
   } catch {
     return language
   }

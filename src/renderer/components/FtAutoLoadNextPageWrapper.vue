@@ -16,15 +16,27 @@
       compact
       :tab-loading-indicator="false"
     />
-    <slot v-else />
+    <slot v-else>
+      <button
+        type="button"
+        class="getNextPage"
+        @click="emit('load-next-page')"
+        @keydown.enter.space="stopPlainActivationKey"
+        @keyup.space="stopPlainActivationKey"
+      >
+        <FtIcon :icon="['fas', 'magnifying-glass']" /> {{ $t('Search Filters.Fetch more results') }}
+      </button>
+    </slot>
   </div>
 </template>
 
 <script setup>
+import { FtIcon } from '@opentubex/icons'
 import { computed, nextTick, useTemplateRef, watch } from 'vue'
 import { vVisibility } from '../directives/vVisibility.js'
 
 import FtLoader from './FtLoader/FtLoader.vue'
+import { stopPlainActivationKey } from '../helpers/gamepadInput'
 import store from '../store/index'
 
 const props = defineProps({
@@ -83,3 +95,35 @@ const observeVisibilityOptions = computed(() => {
   }
 })
 </script>
+
+<style scoped>
+/* The radius is half the minimum height rather than full, so the press morph is
+   smooth. */
+.getNextPage {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-block-size: 48px;
+  margin-block-start: 16px;
+  padding: 12px;
+  border: 0;
+  border-radius: calc(24px * var(--ui-roundness));
+  background-color: var(--search-bar-color);
+  backdrop-filter: var(--search-bar-blur, none);
+  color: inherit;
+  font: inherit;
+  line-height: 1.5;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color var(--motion-fast-effects), border-radius var(--motion-fast-spatial);
+}
+
+.getNextPage:hover,
+.getNextPage:focus {
+  background-color: var(--side-nav-hover-color);
+  color: var(--side-nav-hover-text-color);
+}
+
+.getNextPage:active {
+  border-radius: var(--shape-corner-medium);
+}
+</style>

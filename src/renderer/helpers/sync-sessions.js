@@ -12,24 +12,34 @@ function revocationKey(deviceId) {
   return `${REVOCATION_KEY_PREFIX}${deviceId}`
 }
 
+// Session documents are plain JSON objects. Their maps are built without a
+// prototype so a device ID like '__proto__' or 'toString' is an ordinary key,
+// then converted for the document, whose maps must compare and serialize like
+// the JSON they came from. Reads and writes of a bare device ID in a document
+// go through these, so prototype names stay ordinary keys there too.
+function plainMap(map) {
+  return Object.fromEntries(Object.entries(map))
+}
+
+function ownValue(map, key) {
+  return Object.hasOwn(map, key) ? map[key] : undefined
+}
+
+function setOwn(map, key, value) {
+  Object.defineProperty(map, key, { value, writable: true, enumerable: true, configurable: true })
+}
+
 export function getSyncTabRoute(value) {
   if (typeof value !== 'string' || value.length === 0) return '/'
 
-  try {
-    const url = new URL(value, 'https://opentubex.invalid')
-    // Electron stores the route in the app shell's hash; Capacitor uses paths.
-    if ((url.pathname === '/' || url.pathname === '/index.html') && url.hash.startsWith('#/')) {
-      return url.hash.slice(1)
-    }
-    if (url.pathname === '/index.html') return '/'
-    return `${url.pathname}${url.search}${url.hash}`
-  } catch {
-    return '/'
+  const url = URL.parse(value, 'https://opentubex.invalid')
+  if (!url) return '/'
+  // Electron stores the route in the app shell's hash; Capacitor uses paths.
+  if ((url.pathname === '/' || url.pathname === '/index.html') && url.hash.startsWith('#/')) {
+    return url.hash.slice(1)
   }
-}
-
-function clone(value) {
-  return structuredClone(value)
+  if (url.pathname === '/index.html') return '/'
+  return `${url.pathname}${url.search}${url.hash}`
 }
 
 function latestSessionUpdate(sessions) {
@@ -39,12 +49,12 @@ function latestSessionUpdate(sessions) {
 }
 
 function normalizeSessions(value) {
-  return Array.isArray(value) ? clone(value) : []
+  return Array.isArray(value) ? structuredClone(value) : []
 }
 
 function normalizeDeletedSessions(value) {
   const deletedSessions = Object.create(null)
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return deletedSessions
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return plainMap(deletedSessions)
 
   for (const [deviceId, sessionIds] of Object.entries(value)) {
     if (!Array.isArray(sessionIds)) continue
@@ -61,7 +71,7 @@ function normalizeDeletedSessions(value) {
       : []
     if (deletedSessions[key].length === 0) delete deletedSessions[key]
   }
-  return deletedSessions
+  return plainMap(deletedSessions)
 }
 
 function withoutDeletedSessions(sessions, deletedSessionIds = []) {
@@ -74,11 +84,11 @@ export function normalizeSyncSessionsDocument(value) {
     return {
       version: SYNC_SESSIONS_VERSION,
       mode: 'separate',
-      devices: Object.assign(Object.create(null), value.length > 0
-        ? { 'legacy-desktop': { platform: 'desktop', sessions: clone(value) } }
-        : {}),
+      devices: value.length > 0
+        ? { 'legacy-desktop': { platform: 'desktop', sessions: structuredClone(value) } }
+        : {},
       shared: [],
-      deletedSessions: Object.create(null),
+      deletedSessions: {},
     }
   }
 
@@ -91,7 +101,7 @@ export function normalizeSyncSessionsDocument(value) {
         platform: device.platform,
         sessions: withoutDeletedSessions(
           normalizeSessions(device.sessions),
-          deletedSessions[deviceId]
+          ownValue(deletedSessions, deviceId)
         ),
       }
     }
@@ -100,7 +110,7 @@ export function normalizeSyncSessionsDocument(value) {
   return {
     version: SYNC_SESSIONS_VERSION,
     mode: value?.mode === 'shared' ? 'shared' : 'separate',
-    devices,
+    devices: plainMap(devices),
     shared: normalizeSessions(value?.shared),
     deletedSessions,
   }
@@ -112,12 +122,11 @@ export function getOtherDeviceSessions(value, deviceId, legacyDeviceIds = []) {
   return Object.entries(document.devices)
     .filter(([id]) => !currentDeviceIds.has(id))
     .flatMap(([id, device]) => device.sessions.map(session => {
-      const copy = clone(session)
       // Other devices may still run a version that synced window titles
-      for (const tab of Array.isArray(copy?.tabs) ? copy.tabs : []) {
+      for (const tab of Array.isArray(session?.tabs) ? session.tabs : []) {
         if (typeof tab?.title === 'string') tab.title = normalizeLegacyTabTitle(tab.title)
       }
-      return { ...copy, syncDeviceId: id, syncPlatform: device.platform }
+      return { ...session, syncDeviceId: id, syncPlatform: device.platform }
     }))
 }
 
@@ -127,11 +136,11 @@ export function getRevokedSyncSessionLogins(value, deviceId) {
 
 export function removeSyncSession(value, deviceId, sessionId, { revokedAccountSessionId } = {}) {
   const document = normalizeSyncSessionsDocument(value)
-  const device = document.devices[deviceId]
+  const device = ownValue(document.devices, deviceId)
   const key = revocationKey(deviceId)
   const loginKey = `${REVOCATION_LOGIN_KEY_PREFIX}${deviceId}`
   const revoked = typeof revokedAccountSessionId === 'string' && revokedAccountSessionId.length > 0
-  const alreadyDeleted = document.deletedSessions[deviceId]?.includes(sessionId)
+  const alreadyDeleted = ownValue(document.deletedSessions, deviceId)?.includes(sessionId)
   if (revoked && (!alreadyDeleted || document.deletedSessions[key]?.includes(sessionId))) {
     document.deletedSessions[key] = Array.from(new Set([...(document.deletedSessions[key] ?? []), sessionId]))
     document.deletedSessions[loginKey] = Array.from(new Set([
@@ -143,10 +152,10 @@ export function removeSyncSession(value, deviceId, sessionId, { revokedAccountSe
       delete document.deletedSessions[key]
     }
   }
-  document.deletedSessions[deviceId] = Array.from(new Set([
-    ...(document.deletedSessions[deviceId] ?? []),
+  setOwn(document.deletedSessions, deviceId, Array.from(new Set([
+    ...(ownValue(document.deletedSessions, deviceId) ?? []),
     sessionId,
-  ]))
+  ])))
   if (!device) return document
 
   device.sessions = device.sessions.filter(session => session.sessionId !== sessionId)
@@ -157,7 +166,7 @@ export function removeSyncSession(value, deviceId, sessionId, { revokedAccountSe
 export function removeSyncDeviceSessions(value, deviceId, accountSessionId) {
   let document = normalizeSyncSessionsDocument(value)
   const sessionIds = new Set([
-    ...(document.devices[deviceId]?.sessions ?? []).map(session => session.sessionId),
+    ...(ownValue(document.devices, deviceId)?.sessions ?? []).map(session => session.sessionId),
     ...(document.deletedSessions[revocationKey(deviceId)] ?? []),
   ])
   for (const sessionId of sessionIds) {
@@ -173,20 +182,6 @@ export function removeSyncDeviceSessions(value, deviceId, accountSessionId) {
 
 export function getPreviousSyncSessions(snapshot) {
   return snapshot?.sessionsV2 ?? snapshot?.sessions ?? null
-}
-
-export function shouldShowOtherDeviceSessions({
-  syncEnabled,
-  syncConnected,
-  enhancedSyncEnabled,
-  sharedTabsEnabled,
-  sessions,
-}) {
-  return syncEnabled &&
-    syncConnected &&
-    enhancedSyncEnabled &&
-    !sharedTabsEnabled &&
-    sessions.length > 0
 }
 
 export function formatDeviceSessionLabel(session, t) {
@@ -205,10 +200,10 @@ function claimDeletedSessions(document, sourceId, deviceId) {
   const sourceKey = revocationKey(sourceId)
   const targetKey = revocationKey(deviceId)
   const explicitDeletions = new Set([sourceId, deviceId].flatMap(id => (
-    (deleted[id] ?? []).filter(sessionId => !deleted[revocationKey(id)]?.includes(sessionId))
+    (ownValue(deleted, id) ?? []).filter(sessionId => !deleted[revocationKey(id)]?.includes(sessionId))
   )))
-  if (deleted[sourceId]) {
-    deleted[deviceId] = Array.from(new Set([...(deleted[deviceId] ?? []), ...deleted[sourceId]]))
+  if (ownValue(deleted, sourceId)) {
+    setOwn(deleted, deviceId, Array.from(new Set([...(ownValue(deleted, deviceId) ?? []), ...ownValue(deleted, sourceId)])))
   }
   const revoked = Array.from(new Set([
     ...(deleted[targetKey] ?? []), ...(deleted[sourceKey] ?? []),
@@ -230,12 +225,11 @@ function claimDeletedSessions(document, sourceId, deviceId) {
 }
 
 function claimLegacyDeviceSessions(document, deviceId, legacyDeviceIds) {
-  const claimed = clone(document)
   for (const legacyDeviceId of legacyDeviceIds) {
-    if (legacyDeviceId === deviceId || !claimed.devices[legacyDeviceId]) continue
+    if (legacyDeviceId === deviceId || !ownValue(document.devices, legacyDeviceId)) continue
 
-    const legacyDevice = claimed.devices[legacyDeviceId]
-    const currentDevice = claimed.devices[deviceId]
+    const legacyDevice = ownValue(document.devices, legacyDeviceId)
+    const currentDevice = ownValue(document.devices, deviceId)
     if (currentDevice) {
       const currentSessionIds = new Set(
         currentDevice.sessions.map(session => session?.sessionId)
@@ -246,26 +240,25 @@ function claimLegacyDeviceSessions(document, deviceId, legacyDeviceIds) {
         currentSessionIds.add(session?.sessionId)
       }
     } else {
-      claimed.devices[deviceId] = legacyDevice
+      setOwn(document.devices, deviceId, legacyDevice)
     }
-    delete claimed.devices[legacyDeviceId]
-    claimDeletedSessions(claimed, legacyDeviceId, deviceId)
+    delete document.devices[legacyDeviceId]
+    claimDeletedSessions(document, legacyDeviceId, deviceId)
   }
-  return claimed
+  return document
 }
 
 function claimLegacyDesktopSessions(document, deviceId, platform) {
   if (platform !== 'desktop') return document
 
-  const claimed = clone(document)
-  const legacy = claimed.devices['legacy-desktop']
-  const current = claimed.devices[deviceId]
+  const legacy = document.devices['legacy-desktop']
+  const current = ownValue(document.devices, deviceId)
   if (legacy && (!current || current.sessions.length === 0)) {
-    claimed.devices[deviceId] = legacy
-    delete claimed.devices['legacy-desktop']
-    claimDeletedSessions(claimed, 'legacy-desktop', deviceId)
+    setOwn(document.devices, deviceId, legacy)
+    delete document.devices['legacy-desktop']
+    claimDeletedSessions(document, 'legacy-desktop', deviceId)
   }
-  return claimed
+  return document
 }
 
 /** The page of a synced tab, whose URL each platform writes differently. */
@@ -448,8 +441,8 @@ export function mergeSyncSessions({
   const key = revocationKey(deviceId)
   const reclaimedSessionIds = new Set(reclaimDeviceSessions ? remote.deletedSessions[key] : [])
   if (reclaimedSessionIds.size > 0) {
-    remote.deletedSessions[deviceId] = remote.deletedSessions[deviceId].filter(id => !reclaimedSessionIds.has(id))
-    if (remote.deletedSessions[deviceId].length === 0) delete remote.deletedSessions[deviceId]
+    setOwn(remote.deletedSessions, deviceId, ownValue(remote.deletedSessions, deviceId).filter(id => !reclaimedSessionIds.has(id)))
+    if (ownValue(remote.deletedSessions, deviceId).length === 0) delete remote.deletedSessions[deviceId]
     delete remote.deletedSessions[key]
     // Revocation removed the remote sessions, not this device's local tabs.
     // A fresh login must publish those tabs instead of inferring a deletion.
@@ -457,27 +450,20 @@ export function mergeSyncSessions({
   }
   if (reclaimDeviceSessions) {
     const loginKey = `${REVOCATION_LOGIN_KEY_PREFIX}${deviceId}`
-    if (activeRevokedLogins.length > 0) remote.deletedSessions[loginKey] = clone(activeRevokedLogins)
+    if (activeRevokedLogins.length > 0) remote.deletedSessions[loginKey] = structuredClone(activeRevokedLogins)
     else delete remote.deletedSessions[loginKey]
   }
   const localMode = preferredMode === 'shared' ? 'shared' : 'separate'
   const localModeChanged = previous !== null && previous.mode !== localMode
-  const remoteModeChanged = previous !== null && remote.mode !== previous.mode
-  const mode = previous === null
-    ? localMode === 'shared' ? 'shared' : remote.mode
-    : localModeChanged
-      ? localMode
-      : remoteModeChanged
-        ? remote.mode
-        : localMode
+  const mode = localModeChanged || (previous === null && localMode === 'shared') ? localMode : remote.mode
 
   const local = normalizeSessions(localSessions)
   const localDeviceSessions = withoutDeletedSessions(
     local,
-    remote.deletedSessions[deviceId]
+    ownValue(remote.deletedSessions, deviceId)
   )
-  const previousDeviceSessions = previous?.devices[deviceId]?.sessions ?? null
-  const remoteDeviceSessions = remote.devices[deviceId]?.sessions ?? []
+  const previousDeviceSessions = (previous ? ownValue(previous.devices, deviceId) : undefined)?.sessions ?? null
+  const remoteDeviceSessions = ownValue(remote.devices, deviceId)?.sessions ?? []
   const deviceSessions = mergeSessions(
     localDeviceSessions,
     remoteDeviceSessions,
@@ -488,25 +474,25 @@ export function mergeSyncSessions({
   const mergedSessionIds = new Set(deviceSessions.map(session => session?.sessionId))
   for (const session of localDeviceSessions) {
     if (reclaimedSessionIds.has(session?.sessionId) && !mergedSessionIds.has(session?.sessionId)) {
-      deviceSessions.push(clone(session))
+      deviceSessions.push(structuredClone(session))
       mergedSessionIds.add(session.sessionId)
     }
   }
   const devices = {
     ...remote.devices,
-    [deviceId]: { platform, sessions: clone(deviceSessions) },
+    [deviceId]: { platform, sessions: structuredClone(deviceSessions) },
   }
-  const deletedSessions = clone(remote.deletedSessions)
-  if (deletedSessions[deviceId]) {
+  const deletedSessions = structuredClone(remote.deletedSessions)
+  if (ownValue(deletedSessions, deviceId)) {
     const localSessionIds = new Set(local.map(session => session?.sessionId))
-    deletedSessions[deviceId] = deletedSessions[deviceId].filter(
+    setOwn(deletedSessions, deviceId, ownValue(deletedSessions, deviceId).filter(
       sessionId => localSessionIds.has(sessionId)
-    )
-    if (deletedSessions[deviceId].length === 0) delete deletedSessions[deviceId]
+    ))
+    if (ownValue(deletedSessions, deviceId).length === 0) delete deletedSessions[deviceId]
   }
 
   let shared = remote.shared
-  let sessionsToApply = clone(deviceSessions)
+  let sessionsToApply = structuredClone(deviceSessions)
   if (mode === 'shared') {
     const localSet = [...local, ...normalizeSessions(unopenedSessions)]
     // The set another device shared replaces this device's tabs, also newer ones
@@ -515,14 +501,14 @@ export function mergeSyncSessions({
       ? localSet
       : mergeSharedSessions(localSet, restoreSharedSessions(remote.shared, previousShared ?? []), previousShared)
     // Applying a set the device already shows would only disturb its tabs
-    sessionsToApply = areSharedSessionsEqual(restoreSharedSessions(localSet, shared), shared) ? localSet : clone(shared)
+    sessionsToApply = areSharedSessionsEqual(restoreSharedSessions(localSet, shared), shared) ? localSet : structuredClone(shared)
   }
 
   const document = {
     version: SYNC_SESSIONS_VERSION,
     mode,
     devices,
-    shared: clone(shared),
+    shared: structuredClone(shared),
     deletedSessions: normalizeDeletedSessions(deletedSessions),
   }
   const otherDeviceSessions = getOtherDeviceSessions(document, deviceId)

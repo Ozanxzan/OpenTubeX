@@ -6,7 +6,8 @@ import {
   DEFAULT_SCROLL_SPEED,
   normalizeScrollSpeed
 } from './scrollSpeed'
-import { initializePageScrollbar, observePageScrollbarStart, observePageScrollbarVisibility } from './pageScrollbar'
+import { createFrameWrite } from './frameWrite'
+import { observePageScrollbarStart, observePageScrollbarVisibility } from './pageScrollbar'
 import { addScrollbarAutoHide } from './scrollbarAutoHide'
 import { setAndroidAlwaysShowScrollbars, setAndroidPageScrollbarInsetTop, setAndroidPageScrollbarsHidden } from './androidUi'
 import { isRendered } from './rendered'
@@ -26,6 +27,8 @@ import { isRendered } from './rendered'
  */
 
 const VIEWPORT_ATTRIBUTE = 'data-overlayscrollbars-viewport'
+// Lists the axes with something to scroll, see overlayScrollbars.css.
+const SCROLLABLE_AXES_ATTRIBUTE = 'data-scrollbar-axes'
 // Browsers without scroll-linked animations, such as Firefox, position the
 // bars from scroll events instead.
 const SCROLL_LINKED = typeof ScrollTimeline !== 'undefined'
@@ -70,6 +73,8 @@ const PAINT_ONLY_PROPERTIES = new Set([
  * @property {{ x: number, y: number }} ranges the scroll ranges of the last update
  * @property {boolean} rtl
  * @property {boolean} atEnd whether the container is scrolled to its vertical end
+ * @property {(() => void) | null} removeScrollSpeedHandler
+ * @property {(() => void) | null} removeAutoHideHandler
  * @property {number} clientHeight the viewport height of the last update
  * @property {number} range the vertical scroll range of the last update
  * @property {(intended?: boolean) => void} syncScrollPosition
@@ -93,10 +98,6 @@ const PAINT_ONLY_PROPERTIES = new Set([
 
 /** @type {Map<HTMLElement, Instance>} */
 const instances = new Map()
-/** @type {WeakMap<Instance, () => void>} */
-const removeScrollSpeedHandlers = new WeakMap()
-/** @type {WeakMap<Instance, () => void>} */
-const removeAutoHideHandlers = new WeakMap()
 /** Observed elements, including scroll containers' direct children, to their instance. */
 const observedElements = new WeakMap()
 let resizeObserver = null
@@ -166,7 +167,7 @@ function updateInstances(changed) {
 function createScrollbar(axis) {
   const scrollbar = document.createElement('div')
   scrollbar.className = `os-scrollbar os-scrollbar-${axis === 'x' ? 'horizontal' : 'vertical'} ` +
-    'os-scrollbar-handle-interactive os-scrollbar-cornerless os-scrollbar-unusable'
+    'os-scrollbar-cornerless os-scrollbar-unusable'
   const trackHost = document.createElement('div')
   trackHost.className = 'os-scrollbar-track-host'
   const track = document.createElement('div')
@@ -277,6 +278,8 @@ function create(element) {
     ranges: { x: 0, y: 0 },
     rtl: false,
     atEnd: false,
+    removeScrollSpeedHandler: null,
+    removeAutoHideHandler: null,
     clientHeight: -1,
     range: 0,
     syncScrollPosition,
@@ -399,6 +402,11 @@ function create(element) {
           setClass(bar.scrollbar, 'os-scrollbar-cornerless', !horizontal.usable || !vertical.usable)
           setClass(bar.scrollbar, 'os-scrollbar-rtl', rtl)
         }
+        if (isPage) return
+        const axes = scrollbars.filter(bar => bar.usable).map(bar => bar.axis).join(' ')
+        if (element.getAttribute(SCROLLABLE_AXES_ATTRIBUTE) !== axes) {
+          element.setAttribute(SCROLLABLE_AXES_ATTRIBUTE, axes)
+        }
       },
       // Measure every usable bar before writing any animation, so restyling one
       // cannot force another layout for the next. When ScrollTimeline is
@@ -460,9 +468,8 @@ function create(element) {
     }
   }
 
-  let positionFrame = null
+  const positionWrite = createFrameWrite()
   function positionFromScroll() {
-    positionFrame = null
     const { scrollLeft, scrollTop } = scrollElement
     for (const bar of scrollbars) {
       if (!bar.usable) {
@@ -477,9 +484,7 @@ function create(element) {
         : `translateY(${travel}px)`
     }
   }
-  const schedulePosition = () => {
-    positionFrame ??= requestAnimationFrame(positionFromScroll)
-  }
+  const schedulePosition = () => positionWrite.schedule(positionFromScroll)
   const positionEventTarget = isPage ? window : element
 
   /** @param {boolean} [intended] whether the app has just set the offset itself */
@@ -612,7 +617,7 @@ function create(element) {
 
   function destroy() {
     scheduledInstances.delete(instance)
-    if (positionFrame !== null) cancelAnimationFrame(positionFrame)
+    positionWrite.cancel()
     positionEventTarget.removeEventListener('scroll', schedulePosition)
     mutationObserver.disconnect()
     pageStyleObserver.disconnect()
@@ -637,9 +642,8 @@ function create(element) {
       bar.scrollbar.remove()
     }
     instance.drag = null
-    removeScrollSpeedHandler(instance)
-    removeAutoHideHandlers.get(instance)?.()
-    removeAutoHideHandlers.delete(instance)
+    instance.removeScrollSpeedHandler?.()
+    instance.removeAutoHideHandler?.()
     instances.delete(element)
   }
 
@@ -677,10 +681,9 @@ function addHandleDrag(instance, bar) {
       ? (event.clientY - handleBounds.top) / handleBounds.height
       : (rtl ? handleBounds.right - event.clientX : event.clientX - handleBounds.left) / handleBounds.width
     let pointer = axis === 'x' ? event.clientX : event.clientY
-    let frame = null
+    const dragWrite = createFrameWrite()
 
     const applyDrag = () => {
-      frame = null
       const { scrollElement } = instance
       const trackBounds = track.getBoundingClientRect()
       const handleLength = axis === 'x' ? handle.offsetWidth : handle.offsetHeight
@@ -702,9 +705,7 @@ function addHandleDrag(instance, bar) {
       }
     }
 
-    const scheduleDrag = () => {
-      frame ??= requestAnimationFrame(applyDrag)
-    }
+    const scheduleDrag = () => dragWrite.schedule(applyDrag)
 
     const onPointerMove = (moveEvent) => {
       if (moveEvent.pointerId !== pointerId) return
@@ -722,10 +723,7 @@ function addHandleDrag(instance, bar) {
       handle.removeEventListener('pointercancel', finish)
       handle.removeEventListener('lostpointercapture', finish)
       if (instance.drag === scheduleDrag) instance.drag = null
-      if (frame !== null) {
-        cancelAnimationFrame(frame)
-        applyDrag()
-      }
+      dragWrite.flush()
     }
 
     handle.addEventListener('pointermove', onPointerMove)
@@ -778,19 +776,19 @@ function updateClickScroll(instance) {
 
 /** Change visibility policy without rebuilding the bars or losing offsets. */
 function updateAutoHideHandler(instance) {
-  removeAutoHideHandlers.get(instance)?.()
-  removeAutoHideHandlers.delete(instance)
+  instance.removeAutoHideHandler?.()
+  instance.removeAutoHideHandler = null
   const { horizontal, vertical } = instance
   if (instance.alwaysVisible || store.getters.getAlwaysShowScrollbars) {
     for (const { scrollbar } of [horizontal, vertical]) {
       scrollbar.classList.remove('app-scrollbar-idle')
     }
   } else {
-    removeAutoHideHandlers.set(instance, addScrollbarAutoHide({
+    instance.removeAutoHideHandler = addScrollbarAutoHide({
       host: instance.element,
       scrollEventElement: instance.isPage ? window : instance.element,
       scrollbars: [horizontal.scrollbar, vertical.scrollbar]
-    }))
+    })
   }
 }
 
@@ -803,23 +801,16 @@ function updateAutoHideHandler(instance) {
  */
 function updateScrollSpeedHandler(instance) {
   const usesCustomSpeed = normalizeScrollSpeed(store.getters.getScrollSpeed) !== DEFAULT_SCROLL_SPEED
-  const hasHandler = removeScrollSpeedHandlers.has(instance)
-
-  if (usesCustomSpeed && !hasHandler) {
-    removeScrollSpeedHandlers.set(instance, addScrollSpeedHandler(
+  if (usesCustomSpeed) {
+    instance.removeScrollSpeedHandler ??= addScrollSpeedHandler(
       instance.scrollElement,
       () => store.getters.getScrollSpeed,
       { smoothScrolling: () => !store.getters.getDisableSmoothScrolling }
-    ))
-  } else if (!usesCustomSpeed && hasHandler) {
-    removeScrollSpeedHandler(instance)
+    )
+  } else {
+    instance.removeScrollSpeedHandler?.()
+    instance.removeScrollSpeedHandler = null
   }
-}
-
-/** @param {Instance} instance */
-function removeScrollSpeedHandler(instance) {
-  removeScrollSpeedHandlers.get(instance)?.()
-  removeScrollSpeedHandlers.delete(instance)
 }
 
 /**
@@ -854,9 +845,8 @@ function updatePageScrollbarPosition(instance) {
  * natively, so `window.scrollTo`, `window.scrollY` and its scroll events work.
  */
 export function initializeAppScrollbars({ useNativePageScrollbar = false } = {}) {
-  initializePageScrollbar(document, useNativePageScrollbar, create)
-
   if (useNativePageScrollbar) {
+    document.documentElement.removeAttribute('data-overlayscrollbars-initialize')
     observePageScrollbarVisibility(document, hidden => {
       setAndroidPageScrollbarsHidden(hidden).catch(error => {
         console.warn('Could not update Android page scrollbar visibility', error)
@@ -867,6 +857,8 @@ export function initializeAppScrollbars({ useNativePageScrollbar = false } = {})
         console.warn('Could not move the Android page scrollbar', error)
       })
     })
+  } else {
+    create(document.body)
   }
 
   // Switching between LTR and RTL languages flips the direction every bar
@@ -925,6 +917,7 @@ function toggleOverlayScrollbars(element, enabled) {
   } else if (!enabled && instance) {
     instance.destroy()
     element.removeAttribute(VIEWPORT_ATTRIBUTE)
+    element.removeAttribute(SCROLLABLE_AXES_ATTRIBUTE)
   }
 }
 
@@ -998,25 +991,14 @@ export function restoreOverlayScrollTop(element, scrollTop, contentElement = nul
 
 /**
  * Scrolls a container straight to its rendered content end and updates its
- * overlay scrollbars once, avoiding the back-to-back layouts of restoring to
- * `scrollHeight` and then clamping back to `contentElement`.
+ * overlay scrollbars once.
  *
  * @param {HTMLElement} element
  * @param {HTMLElement | null} [contentElement]
  */
 export function scrollOverlayToEnd(element, contentElement = null) {
-  if (isSkipped(element)) return
-  const isPage = element === document.body
-  const scrollElement = isPage ? document.documentElement : element
-  const maximumScrollTop = getMaximumOverlayScrollTop(
-    scrollElement,
-    contentElement,
-    isPage ? window.innerHeight : scrollElement.clientHeight
-  )
-  scrollElement.scrollTop = maximumScrollTop
-  const instance = instances.get(element)
-  if (!isPage) instance?.syncScrollPosition(true)
-  instance?.update()
+  // Beyond any content, and within the 32-bit offsets that some engines wrap at
+  restoreOverlayScrollTop(element, 2 ** 30, contentElement)
 }
 
 /**

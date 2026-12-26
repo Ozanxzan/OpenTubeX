@@ -26,7 +26,7 @@ function loadProgressBar(direction) {
     playlistProgressBar: { value: bar },
     progressBarPreview: { value: null },
     previewPointerClientX: 0,
-    previewAnimationFrame: null,
+    previewWrite: { schedule: callback => callback(), cancel() {} },
     previewVideoIndex,
     playlistVideoCount: { value: 20 },
     currentPlaylistPosition: { value: 10 },

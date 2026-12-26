@@ -6,6 +6,7 @@ import { getSavedVideoThumbnailUrl, showToast } from '../helpers/utils'
 import { isHistoryEntryWatched } from '../helpers/history'
 import { flushBeforeDataScopeSwitch, holdDataScope } from '../helpers/dataScopeActions'
 import { applyEntryOrder, droppedIndex } from '../../orderedItems'
+import { saveMoveStep } from './useGridReorder'
 
 const UNDO_TIMEOUT_MS = 5000
 
@@ -36,10 +37,7 @@ function videoThumbnail(videoId, playlistItemId, playlistId) {
   return getSavedVideoThumbnailUrl(video, getters.getBackendPreference, getters.getCurrentInvidiousInstanceUrl, getters.getThumbnailPreference)
 }
 
-/**
- * Removes the watched videos from a user playlist.
- * @param {{ _id: string, videos: object[] }} playlist
- */
+/** @param {{ _id: string, videos: object[] }} playlist */
 export async function removeWatchedVideos(playlist) {
   const { t } = i18n.global
   const historyCacheById = store.getters.getHistoryCacheById
@@ -59,7 +57,6 @@ export async function removeWatchedVideos(playlist) {
     await store.dispatch('removeVideos', {
       _id: playlist._id,
       playlistItemIds: watchedVideos.map(video => video.playlistItemId),
-      videoIds: watchedVideos.map(video => video.videoId),
     })
     showToast({
       message: t('User Playlists.SinglePlaylistView.Toast.{videoCount} video(s) have been removed', {
@@ -168,8 +165,11 @@ export function usePlaylistItemEditing({
 
   /** @param {object[]} entries */
   function showAndSaveOrder(entries) {
-    items.value = entries
-    queueOrderSave(entries)
+    // The save itself can take a while, and the next step may follow before it is done.
+    saveMoveStep(async () => {
+      items.value = entries
+      queueOrderSave(entries)
+    })
   }
 
   /**
@@ -292,29 +292,22 @@ export function usePlaylistItemEditing({
    * @param {string} playlistItemId
    */
   async function removeVideo(videoId, playlistItemId) {
-    try {
-      // Read before the entry is gone
-      const image = videoThumbnail(videoId, playlistItemId, playlistId())
-      const removed = await store.dispatch('removeVideo', { _id: playlistId(), videoId, playlistItemId })
-      if (!removed) {
-        showRemovalFailedToast()
-        return
-      }
-      showToast({
-        message: t('User Playlists.SinglePlaylistView.Toast.Video has been removed'),
-        image,
-        icon: ['fas', 'trash'],
-      })
-    } catch (error) {
+    // Read before the entry is gone
+    const image = videoThumbnail(videoId, playlistItemId, playlistId())
+    const removed = await store.dispatch('removeVideo', { _id: playlistId(), videoId, playlistItemId })
+    if (!removed) {
       showRemovalFailedToast()
-      console.error(error)
+      return
     }
+    showToast({
+      message: t('User Playlists.SinglePlaylistView.Toast.Video has been removed'),
+      image,
+      icon: ['fas', 'trash'],
+    })
   }
 
   /** @type {import('vue').Ref<string[]>} Videos removed with `removeVideoWithUndo` whose removal is not saved yet */
   const toBeDeletedPlaylistItemIds = ref([])
-  /** @type {string[]} The video IDs of `toBeDeletedPlaylistItemIds`, in the same order */
-  let videosWithPlaylistToUnset = []
   const pendingDeletionRemovalInProgress = ref(false)
   /** @type {AbortController | null} */
   let undoToastAbortController = null
@@ -334,42 +327,34 @@ export function usePlaylistItemEditing({
    * @param {string} playlistItemId
    */
   function removeVideoWithUndo(videoId, playlistItemId) {
-    try {
-      if (indexOf(videoId, playlistItemId) === -1) return
+    if (indexOf(videoId, playlistItemId) === -1) return
 
-      pendingRemovalPlaylistId = playlistId()
-      toBeDeletedPlaylistItemIds.value.push(playlistItemId)
-      videosWithPlaylistToUnset.push(videoId)
+    pendingRemovalPlaylistId = playlistId()
+    toBeDeletedPlaylistItemIds.value.push(playlistItemId)
 
-      // Only show toast when no existing toast shown
-      if (undoToastAbortController == null) {
-        undoToastAbortController = new AbortController()
+    // Only show toast when no existing toast shown
+    if (undoToastAbortController == null) {
+      undoToastAbortController = new AbortController()
 
-        pendingRemovalTimeout = setTimeout(() => {
+      pendingRemovalTimeout = setTimeout(() => {
+        pendingRemovalTimeout = null
+        removePendingVideos()
+      }, UNDO_TIMEOUT_MS)
+
+      showToast({
+        message: t('User Playlists.SinglePlaylistView.Toast["Video has been removed. Click here to undo."]'),
+        time: UNDO_TIMEOUT_MS,
+        action: () => {
+          clearTimeout(pendingRemovalTimeout)
           pendingRemovalTimeout = null
-          removePendingVideos()
-        }, UNDO_TIMEOUT_MS)
-
-        showToast({
-          message: t('User Playlists.SinglePlaylistView.Toast["Video has been removed. Click here to undo."]'),
-          time: UNDO_TIMEOUT_MS,
-          action: () => {
-            clearTimeout(pendingRemovalTimeout)
-            pendingRemovalTimeout = null
-            // Removals an earlier toast already saves stay hidden
-            const saving = toBeDeletedPlaylistItemIds.value.map(id => savingPlaylistItemIds.has(id))
-            toBeDeletedPlaylistItemIds.value = toBeDeletedPlaylistItemIds.value.filter((_, index) => saving[index])
-            videosWithPlaylistToUnset = videosWithPlaylistToUnset.filter((_, index) => saving[index])
-            undoToastAbortController = null
-          },
-          abortSignal: undoToastAbortController.signal,
-          image: videoThumbnail(videoId, playlistItemId, pendingRemovalPlaylistId),
-          icon: ['fas', 'trash'],
-        })
-      }
-    } catch (error) {
-      showRemovalFailedToast()
-      console.error(error)
+          // Removals an earlier toast already saves stay hidden
+          toBeDeletedPlaylistItemIds.value = toBeDeletedPlaylistItemIds.value.filter(id => savingPlaylistItemIds.has(id))
+          undoToastAbortController = null
+        },
+        abortSignal: undoToastAbortController.signal,
+        image: videoThumbnail(videoId, playlistItemId, pendingRemovalPlaylistId),
+        icon: ['fas', 'trash'],
+      })
     }
   }
 
@@ -390,14 +375,8 @@ export function usePlaylistItemEditing({
     }
     removePendingVideosAfterLoad = false
 
-    // Create new non-reactive arrays to avoid Electron erroring about Proxy objects not being clonable
-    const playlistItemIds = []
-    const videoIds = []
-    toBeDeletedPlaylistItemIds.value.forEach((playlistItemId, index) => {
-      if (savingPlaylistItemIds.has(playlistItemId)) return
-      playlistItemIds.push(playlistItemId)
-      videoIds.push(videosWithPlaylistToUnset[index])
-    })
+    // Create a new non-reactive array to avoid Electron erroring about Proxy objects not being clonable
+    const playlistItemIds = toBeDeletedPlaylistItemIds.value.filter(id => !savingPlaylistItemIds.has(id))
 
     if (playlistItemIds.length === 0) return
 
@@ -413,7 +392,6 @@ export function usePlaylistItemEditing({
       await store.dispatch('removeVideos', {
         _id: removalPlaylistId,
         playlistItemIds,
-        videoIds,
       })
     } catch (error) {
       showRemovalFailedToast()
@@ -421,11 +399,8 @@ export function usePlaylistItemEditing({
     } finally {
       for (const id of playlistItemIds) savingPlaylistItemIds.delete(id)
       pendingDeletionRemovalInProgress.value = savingPlaylistItemIds.size > 0
-      // Both lists hold one entry per removed item, in the same order
       const saved = new Set(playlistItemIds)
-      const pending = toBeDeletedPlaylistItemIds.value.map(id => !saved.has(id))
-      toBeDeletedPlaylistItemIds.value = toBeDeletedPlaylistItemIds.value.filter((_, index) => pending[index])
-      videosWithPlaylistToUnset = videosWithPlaylistToUnset.filter((_, index) => pending[index])
+      toBeDeletedPlaylistItemIds.value = toBeDeletedPlaylistItemIds.value.filter(id => !saved.has(id))
     }
   }
 
@@ -448,7 +423,6 @@ export function usePlaylistItemEditing({
 
   return {
     withPendingOrder,
-    queueOrderSave,
     moveVideoUp,
     moveVideoDown,
     moveVideoToTheTop,

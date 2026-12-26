@@ -1,7 +1,7 @@
 <template>
   <div
     ref="controlsRef"
-    class="actionListControls"
+    class="reorderControls"
   >
     <div
       v-if="!reorderOnly"
@@ -20,7 +20,7 @@
       <div
         v-if="itemPickerOpen"
         :id="itemPickerId"
-        class="itemPickerPopover"
+        class="itemPickerPopover reorderPicker"
         data-settings-escape-scope
         role="menu"
         tabindex="-1"
@@ -54,7 +54,6 @@
                 <FtIcon
                   class="itemPickerIcon"
                   :icon="item.icon"
-                  aria-hidden="true"
                 />
                 <bdi>{{ item.label }}</bdi>
               </button>
@@ -77,31 +76,23 @@
     v-if="selectedItems.length > 0"
     ref="selectedListRef"
     class="selectedActions"
+    @pointerdown.capture="startDrag"
   >
     <li
       v-for="(item, index) in selectedItems"
       :key="item.id"
-      class="selectedAction"
+      class="selectedAction reorderRow"
       v-bind="{ [itemIdAttribute]: item.id }"
-      :class="{ dragging: draggedItemId === item.id }"
-      :style="rowStyle(item.id)"
     >
       <span
         class="dragHandle"
         aria-hidden="true"
-        @dragstart.prevent
-        @pointerdown="startPointerDrag($event, item.id)"
-        @pointermove="movePointerDrag"
-        @pointerup="endPointerDrag"
-        @pointercancel="cancelPointerDrag"
-        @lostpointercapture="cancelPointerDrag"
       >
         <FtIcon :icon="['fas', 'grip']" />
       </span>
       <FtIcon
-        class="selectedActionIcon"
+        class="reorderIcon"
         :icon="item.icon"
-        aria-hidden="true"
       />
       <span class="selectedActionLabel">
         <bdi>{{ item.label }}</bdi>
@@ -112,7 +103,6 @@
       </span>
       <div class="itemActions">
         <FtIconButton
-          class="itemAction"
           :title="t('Home Page.Move section up', { section: item.label })"
           :disabled="index === 0"
           :icon="['fas', 'arrow-up']"
@@ -120,7 +110,6 @@
           @click="moveItem(item.id, -1)"
         />
         <FtIconButton
-          class="itemAction"
           :title="t('Home Page.Move section down', { section: item.label })"
           :disabled="index === selectedItems.length - 1"
           :icon="['fas', 'arrow-down']"
@@ -140,7 +129,7 @@
     </li>
   </ul>
   <p
-    class="reorderStatus"
+    class="reorderStatus visuallyHidden"
     role="status"
     aria-live="polite"
     aria-atomic="true"
@@ -148,7 +137,7 @@
     {{ reorderStatus }}
   </p>
   <FtStatusMessage
-    v-if="selectedItems.length === 0"
+    v-if="emptyLabel && selectedItems.length === 0"
     class="emptyState"
     compact
     tone="neutral"
@@ -166,9 +155,8 @@ import { useI18n } from 'vue-i18n'
 import FtButton from '../FtButton/FtButton.vue'
 import FtStatusMessage from '../FtStatusMessage/FtStatusMessage.vue'
 
-import { clampOverlayScrollTop } from '../../helpers/overlayScrollbars'
 import { listenForOutsidePress } from '../../helpers/outsidePress'
-import { useOrderedItemReorder } from '../../composables/useOrderedItemReorder'
+import { saveMoveStep, useGridReorder } from '../../composables/useGridReorder'
 import { useScrollClamp } from '../../composables/useScrollClamp'
 import { useSettingsOverlay } from '../../composables/useSettingsOverlay'
 import { moveItemByVisibleOffset } from '../../../orderedItems'
@@ -180,9 +168,9 @@ const props = defineProps({
     type: Array,
     required: true
   },
-  /** The selected item IDs in their current order. */
-  items: {
-    type: Array,
+  /** Returns the selected item IDs in their current order. As a value they would lag behind quick edits until the next render. */
+  getItems: {
+    type: Function,
     required: true
   },
   defaultItems: {
@@ -242,7 +230,7 @@ const catalog = computed(() => props.definitions
     label: t(item.labelKey),
   })))
 const catalogById = computed(() => new Map(catalog.value.map(item => [item.id, item])))
-const items = computed(() => props.items)
+const items = computed(() => props.getItems())
 const isDefaultItems = computed(() => (
   items.value.length === props.defaultItems.length &&
   items.value.every((id, index) => id === props.defaultItems[index])
@@ -304,14 +292,8 @@ function closeItemPickerFromOutside(event) {
   closeItemPicker()
 }
 
-function clampItemPickerScroll() {
-  if (itemPickerListRef.value !== null && itemPickerContentRef.value !== null) {
-    clampOverlayScrollTop(itemPickerListRef.value, itemPickerContentRef.value)
-  }
-}
-
 let stopOutsidePress = null
-onMounted(() => { stopOutsidePress = listenForOutsidePress(closeItemPickerFromOutside) })
+onMounted(() => { stopOutsidePress = listenForOutsidePress(closeItemPickerFromOutside, true) })
 onBeforeUnmount(() => stopOutsidePress?.())
 
 async function addItem(itemId) {
@@ -319,7 +301,6 @@ async function addItem(itemId) {
 
   await props.updateItems([...items.value, itemId])
   await nextTick()
-  clampItemPickerScroll()
   const nextOption = itemPickerListRef.value?.querySelector('.itemPickerOption')
   if (nextOption) {
     nextOption.focus()
@@ -348,16 +329,7 @@ async function removeItem(itemId) {
   focusFirstAvailable([...neighborActions, addButton(), resetButton()])
 }
 
-function announceItemMoved(itemId, position) {
-  const item = catalogById.value.get(itemId)
-  reorderStatus.value = t('Home Page.Section moved', {
-    section: item?.label ?? itemId,
-    position: position + 1,
-    total: items.value.length,
-  })
-}
-
-function moveItem(itemId, offset) {
+async function moveItem(itemId, offset) {
   const visibleItems = selectedItems.value.map(item => item.id)
   const targetIndex = visibleItems.indexOf(itemId) + offset
   const reordered = moveItemByVisibleOffset(
@@ -368,23 +340,19 @@ function moveItem(itemId, offset) {
   )
   if (reordered === items.value) return
 
-  props.updateItems(reordered)
-  announceItemMoved(itemId, targetIndex)
+  if (!await saveMoveStep(() => props.updateItems(reordered))) return
+  reorderStatus.value = t('Home Page.Section moved', {
+    section: catalogById.value.get(itemId).label,
+    position: targetIndex + 1,
+    total: visibleItems.length,
+  })
 }
 
-const {
-  draggedItemId,
-  rowStyle,
-  startPointerDrag,
-  movePointerDrag,
-  endPointerDrag,
-  cancelPointerDrag,
-} = useOrderedItemReorder({
-  items,
-  rowSelector: '.selectedAction',
-  itemIdAttribute: props.itemIdAttribute,
-  updateItems: props.updateItems,
-  announceMoved: announceItemMoved,
+const { onPointerDown: startDrag } = useGridReorder({
+  itemSelector: '.selectedAction',
+  handleSelector: '.dragHandle',
+  getId: row => row.getAttribute(props.itemIdAttribute),
+  commit: (itemId, _order, offset) => moveItem(itemId, offset),
 })
 
 async function resetItems() {
@@ -405,41 +373,13 @@ async function resetItems() {
 }
 </script>
 
+<style scoped src="./reorderEditor.css" />
+
 <style scoped>
-.actionListControls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  inline-size: 100%;
-  justify-content: center;
-  margin-block-end: 20px;
-  margin-inline: auto;
-  max-inline-size: 720px;
-  position: relative;
-}
-
-.itemPickerPopover {
-  /* The list reaches through the padding, so its scrollbar sits at the edge. */
-  --item-picker-padding: 12px;
-
-  background: var(--card-bg-color);
-  border: 1px solid var(--divider-color);
-  border-radius: var(--shape-corner-large);
-  box-shadow: 0 8px 24px rgb(0 0 0 / 35%);
-  box-sizing: border-box;
-  inline-size: min(520px, 100%);
-  inset-block-start: calc(100% + 8px);
-  inset-inline-start: 50%;
-  padding: var(--item-picker-padding);
-  position: absolute;
-  translate: -50% 0;
-  z-index: 20;
-}
-
 .itemPickerList {
   max-block-size: min(50vb, 20rem);
-  margin-inline-end: calc(-1 * var(--item-picker-padding));
-  padding-inline-end: var(--item-picker-padding);
+  margin-inline-end: calc(-1 * var(--reorder-picker-padding));
+  padding-inline-end: var(--reorder-picker-padding);
   overflow-y: auto;
 }
 
@@ -480,8 +420,6 @@ async function resetItems() {
   opacity: 0.6;
 }
 
-/* Rows form one segmented group: large outer corners, tight inner ones.
-   A dragged row lifts out of the group with fully rounded corners. */
 .selectedActions {
   display: grid;
   gap: 2px;
@@ -491,23 +429,6 @@ async function resetItems() {
   margin-inline: auto;
   max-inline-size: 720px;
   padding: 0;
-}
-
-.selectedAction {
-  --reorder-row-color: color-mix(in srgb, var(--primary-text-color) 6%, var(--card-bg-color));
-  --icon-button-hover-color: color-mix(in srgb, var(--primary-text-color) 12%, transparent);
-  --icon-button-hover-text-color: var(--primary-text-color);
-
-  align-items: center;
-  background: var(--reorder-row-color);
-  border-radius: var(--shape-corner-extra-small);
-  display: grid;
-  grid-template-columns: 44px 24px minmax(0, 1fr) auto;
-  min-block-size: 56px;
-  padding-inline-end: 8px;
-  position: relative;
-  transition: border-radius var(--motion-fast-spatial);
-  user-select: none;
 }
 
 .selectedAction:first-child {
@@ -520,51 +441,12 @@ async function resetItems() {
   border-end-end-radius: var(--shape-corner-large-increased);
 }
 
-.selectedAction.dragging {
+.selectedAction.reorderDragged {
   border-radius: var(--shape-corner-large-increased);
-}
-
-.dragHandle {
-  touch-action: none;
-  align-items: center;
-  align-self: stretch;
-  color: var(--secondary-text-color);
-  cursor: grab;
-  display: flex;
-  inline-size: 44px;
-  justify-content: center;
-}
-
-.dragHandle:active {
-  cursor: grabbing;
-}
-
-.selectedActionIcon {
-  align-items: center;
-  block-size: 20px;
-  color: var(--secondary-text-color);
-  display: flex;
-  inline-size: 20px;
-  justify-content: center;
 }
 
 .disabledLabel {
   color: var(--secondary-text-color);
-}
-
-.itemActions {
-  align-items: center;
-  align-self: stretch;
-  display: flex;
-}
-
-.reorderStatus {
-  block-size: 1px;
-  clip-path: inset(50%);
-  inline-size: 1px;
-  overflow: hidden;
-  position: absolute;
-  white-space: nowrap;
 }
 
 .emptyState {

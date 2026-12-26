@@ -1,4 +1,4 @@
-import { test, expect, sel, abortUnmockedRequest, chooseSelectOption, goTo } from '../../helpers/app.mjs'
+import { test, expect, abortUnmockedRequest, chooseSelectOption, goTo, submitSearch } from '../../helpers/app.mjs'
 import { fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 
@@ -122,12 +122,11 @@ test('lists the episodes of the season a show link names or that is chosen, also
   })
 
   const titles = page.locator('.playlistItems .h3Title').filter({ visible: true })
-  const seasonSelect = page.locator('.seasonSelect select')
+  const seasonSelect = page.locator('.seasonSelect .select-text')
 
-  await page.locator(sel.searchInput).fill(`https://www.youtube.com/show/VL${playlistId}?season=2`)
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, `https://www.youtube.com/show/VL${playlistId}?season=2`)
   await expect(page.locator('.playlistInfo')).toContainText('Test show')
-  await expect(seasonSelect).toHaveValue('2')
+  await expect(seasonSelect).toHaveAttribute('data-value', '2')
   await expect(titles).toHaveText(episodes[2])
   // The episodes name the show's channel, which the season lists without them
   await expect(page.locator('.playlistItems .channelName').filter({ visible: true })).toHaveText([channelName])
@@ -148,7 +147,7 @@ test('lists the episodes of the season a show link names or that is chosen, also
   await goTo(page, 'userplaylists')
   await page.getByRole('link', { name: 'Test show' }).first().click()
   await expect(titles).toHaveText(allEpisodes)
-  await expect(seasonSelect).toHaveValue('')
+  await expect(seasonSelect).toHaveAttribute('data-value', '')
 
   // Episodes play in the whole show, as they do when opened in a new tab
   await chooseSelectOption(seasonSelect, '2')
@@ -159,8 +158,7 @@ test('lists the episodes of the season a show link names or that is chosen, also
 
 test('lists the season the route names when it changes while the playlist loads', async ({ page }) => {
   /** @type {() => void} */
-  let releaseFirstSeason
-  const firstSeasonReleased = new Promise(resolve => { releaseFirstSeason = resolve })
+  const { promise: firstSeasonReleased, resolve: releaseFirstSeason } = Promise.withResolvers()
   let firstSeasonRequested = false
   await page.route(/^https?:\/\//, abortUnmockedRequest)
   await page.route('https://i.ytimg.com/**', route => fulfillVisualFixture(route, 'video-thumbnail'))
@@ -180,11 +178,10 @@ test('lists the season the route names when it changes while the playlist loads'
   })
 
   const titles = page.locator('.playlistItems .h3Title').filter({ visible: true })
-  const seasonSelect = page.locator('.seasonSelect select')
+  const seasonSelect = page.locator('.seasonSelect .select-text')
   /** @param {string} url */
   async function open(url) {
-    await page.locator(sel.searchInput).fill(url)
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, url)
   }
 
   // A show link to the playlist that is already open lists its seasons
@@ -195,7 +192,7 @@ test('lists the season the route names when it changes while the playlist loads'
   const savedAsShow = () => page.evaluate(id => window.$store.getters.getPlaylistBookmark(id)?.isShow ?? false, playlistId)
   await expect.poll(savedAsShow).toBe(false)
   await open(`https://www.youtube.com/show/VL${playlistId}?season=2`)
-  await expect(seasonSelect).toHaveValue('2')
+  await expect(seasonSelect).toHaveAttribute('data-value', '2')
   await expect(titles).toHaveText(episodes[2])
   // and the saved playlist reopens as a show
   await expect.poll(savedAsShow).toBe(true)
@@ -204,6 +201,6 @@ test('lists the season the route names when it changes while the playlist loads'
   await expect.poll(() => firstSeasonRequested).toBe(true)
   await open('https://www.youtube.com/show/VLPLothershow?season=2')
   releaseFirstSeason()
-  await expect(seasonSelect).toHaveValue('2')
+  await expect(seasonSelect).toHaveAttribute('data-value', '2')
   await expect(titles).toHaveText(episodes[2])
 })

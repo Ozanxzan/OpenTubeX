@@ -4,9 +4,14 @@ import test from 'node:test'
 import vm from 'node:vm'
 
 const code = readFileSync(new URL('../../src/renderer/helpers/fileSize.js', import.meta.url), 'utf8')
+const utils = readFileSync(new URL('../../src/renderer/helpers/utils.js', import.meta.url), 'utf8')
+const formatNumber = utils.slice(
+  utils.indexOf('/** @type {Map<string, Intl.NumberFormat>} */'),
+  utils.indexOf('/**\n * Formats a view count')
+).replace('export function', 'function')
 const locale = { value: 'en-US' }
 const formatBytes = vm.runInNewContext(
-  `${code.replace(/^import.*$/m, '').replace('export function', 'function')}\nformatBytes`,
+  `${formatNumber}\n${code.replace(/^import.*$/m, '').replace('export function', 'function')}\nformatBytes`,
   { Intl, i18n: { global: { locale } } }
 )
 

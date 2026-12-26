@@ -10,6 +10,7 @@ import {
   stepVideoZoom,
   VIDEO_ZOOM_LEVELS,
 } from '../../../helpers/player/videoZoom'
+import { createFrameWrite } from '../../../helpers/frameWrite'
 import { TWO_FINGER_TAP_SLOP } from '../../../helpers/player/twoFingerTap'
 import { toVideoCoordinates } from '../../../helpers/player/videoRotation'
 
@@ -24,7 +25,7 @@ import { toVideoCoordinates } from '../../../helpers/player/videoRotation'
  *   mediaTabId: string,
  *   mirrored: import('vue').Ref<boolean>,
  *   onPinchStart: () => void,
- *   props: { format: string, shortsPlayer: boolean, videoId: string },
+ *   props: { format: string, shortsPlayer: boolean },
  *   rotation: import('vue').Ref<number>,
  *   rotationFit: import('vue').Ref<number>,
  *   showValueChange: (message: string, icons: string, options?: { revealControls?: boolean }) => void,
@@ -61,8 +62,7 @@ export function useVideoZoom({
   const videoZoomPinchText = ref('')
   /** @type {{ zoom: number, offset: { x: number, y: number }, fillProximity: number, fillSnapReady: boolean } | null} */
   let videoZoomGestureFrame = null
-  /** @type {number | null} */
-  let videoZoomGestureFrameRequest = null
+  const videoZoomGestureWrite = createFrameWrite()
 
   const videoZoomPossible = computed(() => {
     // Audio only playback has no video surface to crop and the shorts player
@@ -181,11 +181,10 @@ export function useVideoZoom({
    */
   function scheduleVideoZoomGestureFrame({ zoom, offset, fillProximity = 0, fillSnapReady = false }) {
     videoZoomGestureFrame = { zoom, offset: { ...offset }, fillProximity, fillSnapReady }
-    videoZoomGestureFrameRequest ??= requestAnimationFrame(writeVideoZoomGestureFrame)
+    videoZoomGestureWrite.schedule(writeVideoZoomGestureFrame)
   }
 
   function writeVideoZoomGestureFrame() {
-    videoZoomGestureFrameRequest = null
     const frame = videoZoomGestureFrame
     if (!frame) return
     if (video.value) video.value.style.transform = getVideoTransform(frame.zoom, frame.offset) ?? ''
@@ -201,8 +200,7 @@ export function useVideoZoom({
    * reactive state, and shows that state's transform.
    */
   function finishVideoZoomGestureFrames() {
-    if (videoZoomGestureFrameRequest !== null) cancelAnimationFrame(videoZoomGestureFrameRequest)
-    videoZoomGestureFrameRequest = null
+    videoZoomGestureWrite.cancel()
     if (!videoZoomGestureFrame) return
     videoZoomGestureFrame = null
     // Vue only sets the transform again if the binding changed.
@@ -241,14 +239,9 @@ export function useVideoZoom({
     }
   })
 
-  // The zoom level belongs to this player (and therefore this tab), while the
-  // framing belongs to one specific video. A player reused for the next video
-  // keeps its zoom level but starts centered again.
-  watch(() => props.videoId, () => {
-    invalidateVideoZoomPinch()
-    recenterVideoZoom()
-    if (selectedVideoZoom.value > VIDEO_ZOOM_LEVELS.at(-1)) updateVideoZoom(VIDEO_ZOOM_LEVELS.at(-1))
-  })
+  // The tab keeps its zoom level for the next video, which gets a player of its own.
+  // Only a pinch that fills the screen goes beyond the largest level.
+  if (selectedVideoZoom.value > VIDEO_ZOOM_LEVELS.at(-1)) updateVideoZoom(VIDEO_ZOOM_LEVELS.at(-1))
 
   function recenterVideoZoom() {
     videoZoomOffset.x = 0
@@ -481,10 +474,8 @@ export function useVideoZoom({
       zoom: geometry.zoom,
       offset: geometry.offset,
       focal,
-      currentFocal: focal,
       center: geometry.center,
       size: geometry.size,
-      videoId: props.videoId,
       fullscreen,
       fillZoom: fullscreen
         ? getVideoFillZoom(
@@ -633,7 +624,6 @@ export function useVideoZoom({
         size: videoZoomPinchStart.size,
         maximumZoom: Math.max(VIDEO_ZOOM_LEVELS.at(-1), videoZoomPinchStart.fillZoom ?? 0),
       })
-      videoZoomPinchStart.currentFocal = focal
       const movingTowardFill = videoZoomPinchStart.fillZoom !== null &&
         Math.abs(resolved.zoom - videoZoomPinchStart.zoom) >= 0.01 &&
         Math.abs(resolved.zoom - videoZoomPinchStart.fillZoom) <
@@ -735,7 +725,6 @@ export function useVideoZoom({
     }
 
     const stale = videoZoomPinchStart.invalidated ||
-      videoZoomPinchStart.videoId !== props.videoId ||
       videoZoomPinchStart.fullscreen !== isNativeFullscreenActive()
     if (stale) invalidateVideoZoomPinch()
     const frame = videoZoomGestureFrame
@@ -825,8 +814,7 @@ export function useVideoZoom({
     videoZoomPinchStart = null
     videoZoomPendingPinch = null
     videoZoomGestureZoom.value = null
-    if (videoZoomGestureFrameRequest !== null) cancelAnimationFrame(videoZoomGestureFrameRequest)
-    videoZoomGestureFrameRequest = null
+    videoZoomGestureWrite.cancel()
     videoZoomGestureFrame = null
     clearTimeout(videoZoomSuppressClickTimer)
   })

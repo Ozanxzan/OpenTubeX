@@ -1,25 +1,25 @@
+import { redactDiagnosticText } from '../diagnosticLog'
 import { historyRepairYtDlpArguments, historyRepairYtDlpError } from '../historyRepair'
 import { YT_DLP_UTF8_OUTPUT_ARGUMENTS, extractWithRateLimitFallback, isRateLimitedExtraction, playbackClientArguments, ytDlpImpersonationArguments, playbackSubtitleArguments, jsRuntimeArguments, ytDlpMediaInput } from '../ytDlpArguments'
-import { EXTERNAL_PLAYBACK_FORMAT_SELECTOR, PLAYBACK_INFO_OUTPUT_TEMPLATE, PLAYBACK_INFO_WITH_COOKIES_OUTPUT_TEMPLATE, parseYtDlpPlaybackInfo, toFiniteNumber, toNonEmptyString, mapPlaybackFormat, mapPlaybackCaptions, mapDownloadSubtitleLanguages, getOriginalAudioLanguage, mapExternalPlaybackMetadata, getExternalStreamRequests, toReusableStreamRequests } from '../ytDlpMetadata'
+import { EXTERNAL_PLAYBACK_FORMAT_SELECTOR, PLAYBACK_INFO_OUTPUT_TEMPLATE, PLAYBACK_INFO_WITH_COOKIES_OUTPUT_TEMPLATE, parseYtDlpPlaybackInfo, toFiniteNumber, toNonEmptyString, mapPlaybackCaptions, mapDownloadSubtitleLanguages, getOriginalAudioLanguage, mapYtDlpPlaybackInfo, getExternalStreamRequests, toReusableStreamRequests } from '../ytDlpMetadata'
 import { completeYtDlpCreator, getCreatorUrl, resolveYtDlpCreatorAvatarUrl } from './ytDlpCreatorAvatar'
 import { execFile } from 'node:child_process'
-import { existsSync } from 'node:fs'
 import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
 import { app, net } from 'electron'
 import { readSetting } from './settings'
-import { buildYtDlpStoryboardVtt } from './ytDlpStoryboard'
 import { downloadYtDlpSubtitle } from './ytDlpSubtitle'
 import { isYouTubeSubtitleUrl } from '../youtubeSubtitle'
 import { buildYtDlpSearchArguments, normalizeYtDlpSearchResults, completeYtDlpSearchPlaylists } from '../ytDlpSearch'
-import { downloadManagedYtDlp, getYtDlpVersion, pushProxyArgument, resolveExecutable, ytDlpEnvironment } from './ytDlpBinaries'
+import { ensureYtDlp, getYtDlpVersion, pushProxyArgument, ytDlpEnvironment } from './ytDlpBinaries'
 import { registerExternalStreamCookies, registerExternalStreamHeaders } from './ytDlpExternalStreams'
 import { withYtDlpCookies } from './ytDlpCookieFile'
 import { usesYtDlpCookiesFor } from '../ytDlpCookieUses'
 import { normalizeSettingChoice, normalizeYtDlpCookieBrowser } from '../settingChoice.js'
 import { isVideoId } from '../sharedUtils'
 import { boundedMediaUrl, limitMediaList, MAX_RECOMMENDED_VIDEOS } from '../mediaLimits'
+import { isYtDlpMediaUrl } from '../ytDlpMediaUrl'
 
 const execFileAsync = promisify(execFile)
 
@@ -30,12 +30,11 @@ const senderControllers = new WeakMap()
  * Aborts the yt-dlp runs a renderer started once it is closed or crashes, which
  * otherwise kept extracting for up to a minute each, holding their output.
  * @param {import('electron').WebContents} sender
- * @returns {AbortSignal | undefined}
+ * @returns {AbortSignal}
  */
 function senderSignal(sender) {
-  if (typeof sender?.once !== 'function') return undefined
   // Its listeners would never fire.
-  if (sender.isDestroyed?.() || sender.isCrashed?.()) return AbortSignal.abort()
+  if (sender.isDestroyed() || sender.isCrashed()) return AbortSignal.abort()
   let controller = senderControllers.get(sender)
   if (controller) return controller.signal
   controller = new AbortController()
@@ -59,7 +58,6 @@ function senderSignal(sender) {
  * @property {string | null} manifestUrl
  * @property {string} protocol
  * @property {string} ext
- * @property {string | null} container
  * @property {string | null} vcodec
  * @property {string | null} acodec
  * @property {number | null} width
@@ -146,6 +144,22 @@ function senderSignal(sender) {
 // Post-Live-DVR info dump hundreds of megabytes for long broadcasts.
 const PLAYBACK_INFO_MAX_BUFFER = 32 * 1024 * 1024
 const PLAYBACK_INFO_TIMEOUT = 60_000
+
+/**
+ * @param {string} executable
+ * @param {string[]} args
+ * @param {AbortSignal} signal
+ */
+function runYtDlp(executable, args, signal) {
+  return withYtDlpCookies(args, cookieArgs => execFileAsync(executable, cookieArgs, {
+    signal,
+    timeout: PLAYBACK_INFO_TIMEOUT,
+    maxBuffer: PLAYBACK_INFO_MAX_BUFFER,
+    windowsHide: true,
+    env: ytDlpEnvironment()
+  }))
+}
+
 /**
  * Adds the configured cookie source only when the caller explicitly opts in.
  * @param {string[]} args
@@ -199,16 +213,13 @@ export async function handleYtDlpGetSubtitle(event, url) {
   if (await pushYtDlpPlaybackAuthenticationArguments(args) !== null) return null
   await pushProxyArgument(args)
 
-  const { source, executable } = await resolveExecutable('ytDlpSource', 'ytDlpPath', 'yt-dlp')
-  if (source === 'managed' && !existsSync(executable)) {
-    const result = await downloadManagedYtDlp()
-    if ('error' in result) return { error: result.error }
-  }
+  const ytDlp = await ensureYtDlp()
+  if ('error' in ytDlp) return ytDlp
 
-  const key = JSON.stringify([executable, args, url])
+  const key = JSON.stringify([ytDlp.executable, args, url])
   let request = subtitleRequests.get(key)
   if (!request) {
-    request = withYtDlpCookies(args, cookieArgs => downloadYtDlpSubtitle(executable, cookieArgs, url, app.getPath('temp')))
+    request = withYtDlpCookies(args, cookieArgs => downloadYtDlpSubtitle(ytDlp.executable, cookieArgs, url, app.getPath('temp')))
     subtitleRequests.set(key, request)
   }
   try {
@@ -285,13 +296,8 @@ async function getPlaybackInfo(event, signal, videoId, useAuthentication, includ
   const isYouTubeVideo = isVideoId(videoId)
   let mediaUrl = `https://www.youtube.com/watch?v=${videoId}`
   if (!isYouTubeVideo) {
-    try {
-      const parsedUrl = new URL(videoId)
-      if (!['http:', 'https:'].includes(parsedUrl.protocol) || parsedUrl.username || parsedUrl.password || videoId.length > 8192) return null
-      mediaUrl = parsedUrl.toString()
-    } catch {
-      return null
-    }
+    if (!isYtDlpMediaUrl(videoId)) return null
+    mediaUrl = new URL(videoId).href
   }
 
   if (
@@ -304,15 +310,8 @@ async function getPlaybackInfo(event, signal, videoId, useAuthentication, includ
     return null
   }
 
-  const { source, executable } = await resolveExecutable('ytDlpSource', 'ytDlpPath', 'yt-dlp')
-
-  if (source === 'managed' && !existsSync(executable)) {
-    const result = await downloadManagedYtDlp()
-
-    if ('error' in result) {
-      return { error: result.error }
-    }
-  }
+  const ytDlp = await ensureYtDlp()
+  if ('error' in ytDlp) return ytDlp
 
   const args = [
     '--ignore-config',
@@ -365,19 +364,12 @@ async function getPlaybackInfo(event, signal, videoId, useAuthentication, includ
 
   // Unlike --dump-single-json, yt-dlp's projected output does not expose its
   // own version in the template context. The probe is cached per binary.
-  const version = await getYtDlpVersion(executable)
+  const version = await getYtDlpVersion(ytDlp.executable)
   args.push(...jsRuntimeArguments(version, process.execPath), isYouTubeVideo ? mediaUrl : ytDlpMediaInput(mediaUrl))
 
   /** @param {string[]} clientArguments */
-  const extract = clientArguments => withYtDlpCookies(
-    [...args.slice(0, clientArgumentsIndex), ...clientArguments, ...args.slice(clientArgumentsIndex)],
-    cookieArgs => execFileAsync(executable, cookieArgs, {
-      signal,
-      timeout: PLAYBACK_INFO_TIMEOUT,
-      maxBuffer: PLAYBACK_INFO_MAX_BUFFER,
-      windowsHide: true,
-      env: ytDlpEnvironment()
-    })
+  const extract = clientArguments => runYtDlp(
+    ytDlp.executable, [...args.slice(0, clientArgumentsIndex), ...clientArguments, ...args.slice(clientArgumentsIndex)], signal
   )
   /** @param {{ stdout?: unknown, stderr?: unknown, killed?: boolean }} result a result or the error of a failed run */
   const isRateLimited = (result) => {
@@ -416,9 +408,10 @@ async function getPlaybackInfo(event, signal, videoId, useAuthentication, includ
       return { error: 'yt-dlp returned too much playback metadata', ...(error.rateLimitFallback ? { rateLimitFallback: true } : {}) }
     }
 
-    // yt-dlp writes the reason for a failed extraction to stderr
+    // yt-dlp writes the reason for a failed extraction to stderr. The message holds
+    // the command line, with the proxy's credentials.
     const stderr = typeof error.stderr === 'string' ? error.stderr.trim() : ''
-    return { error: stderr.split('\n').at(-1) || error.message, ...(error.rateLimitFallback ? { rateLimitFallback: true } : {}) }
+    return { error: stderr.split('\n').at(-1) || redactDiagnosticText(error.message), ...(error.rateLimitFallback ? { rateLimitFallback: true } : {}) }
   } finally {
     if (cookieDirectory !== null) await rm(cookieDirectory, { recursive: true, force: true })
   }
@@ -443,36 +436,20 @@ async function getPlaybackInfo(event, signal, videoId, useAuthentication, includ
   if (!isYouTubeVideo) info = await completeYtDlpCreator(info, (url, options) => net.fetch(url, options))
   const creatorAvatarUrl = isYouTubeVideo
     ? null
-    : await resolveYtDlpCreatorAvatarUrl(info, (url, options) => net.fetch(url, options))
+    : await resolveYtDlpCreatorAvatarUrl(info, (url, options) => net.fetch(url, options), { skipPlatforms: true })
 
   return {
     version,
     rateLimitFallback,
-    incomplete: info.incomplete === true,
-    noFormatsReason: toNonEmptyString(info.noFormatsReason),
-    title: toNonEmptyString(info.title),
-    description: toNonEmptyString(info.description),
-    uploader: toNonEmptyString(info.uploader),
-    uploaderUrl: toNonEmptyString(info.uploader_url) ?? getCreatorUrl(info),
-    uploaderThumbnail: info.channel ? null : creatorAvatarUrl,
-    channel: toNonEmptyString(info.channel),
-    channelUrl: toNonEmptyString(info.channel_url) ?? getCreatorUrl(info),
-    channelThumbnail: info.channel ? creatorAvatarUrl : null,
+    ...mapYtDlpPlaybackInfo(info, formats, { creatorUrl: getCreatorUrl(info), creatorAvatarUrl }),
+    // The shared mapping keeps the addresses as sent; the ones this page
+    // loads stay within the media bound
     thumbnail: boundedMediaUrl(info.thumbnail),
-    webpageUrl: toNonEmptyString(info.webpage_url),
-    viewCount: toFiniteNumber(info.view_count),
-    uploadDate: toNonEmptyString(info.upload_date),
-    isLive: !!info.is_live,
-    liveStatus: toNonEmptyString(info.live_status),
-    duration: toFiniteNumber(info.duration),
-    externalMetadata: mapExternalPlaybackMetadata(info),
     hlsManifestUrl: boundedMediaUrl(info.manifest_url) ??
       boundedMediaUrl(formats.find(format => format.protocol === 'm3u8_native' && format.manifest_url)?.manifest_url),
-    storyboardVtt: buildYtDlpStoryboardVtt([info.storyboard], toFiniteNumber(info.duration)),
     captions,
     captionTranslations,
     subtitleLanguages: includeSubtitles ? mapDownloadSubtitleLanguages(info.requested_subtitles, info.subtitles, isYouTubeVideo) : null,
-    formats: formats.filter(format => format.protocol !== 'mhtml').map(mapPlaybackFormat),
     streamRequests
   }
 }
@@ -524,23 +501,15 @@ export async function handleYtDlpGetHistoryMetadata(event, videoId) {
   requests.add(controller)
   historyMetadataRequests.set(senderId, requests)
   try {
-    const { source, executable } = await resolveExecutable('ytDlpSource', 'ytDlpPath', 'yt-dlp')
-    if (source === 'managed' && !existsSync(executable)) {
-      const result = await downloadManagedYtDlp()
-      if ('error' in result) return { error: result.error }
-    }
+    const ytDlp = await ensureYtDlp()
+    if ('error' in ytDlp) return ytDlp
     const args = ['--ignore-config', ...historyRepairYtDlpArguments()]
     const authenticationError = await pushYtDlpPlaybackAuthenticationArguments(args)
     if (authenticationError !== null) return { error: authenticationError }
     await pushProxyArgument(args)
     args.push(`https://www.youtube.com/watch?v=${videoId}`)
     controller.signal.throwIfAborted()
-    const { stdout } = await withYtDlpCookies(args, cookieArgs => execFileAsync(executable, cookieArgs, {
-      signal: closed ? AbortSignal.any([controller.signal, closed]) : controller.signal,
-      timeout: PLAYBACK_INFO_TIMEOUT,
-      maxBuffer: PLAYBACK_INFO_MAX_BUFFER,
-      windowsHide: true
-    }))
+    const { stdout } = await runYtDlp(ytDlp.executable, args, AbortSignal.any([controller.signal, closed]))
     return JSON.parse(stdout)
   } catch (error) {
     return historyRepairYtDlpError(error.stderr)
@@ -557,19 +526,11 @@ export async function handleYtDlpSearch(event, query, params, page) {
     const target = args.splice(-2)
     const authenticationError = await pushYtDlpPlaybackAuthenticationArguments(args)
     if (authenticationError !== null) return { error: authenticationError }
-    const { source, executable } = await resolveExecutable('ytDlpSource', 'ytDlpPath', 'yt-dlp')
-    if (source === 'managed' && !existsSync(executable)) {
-      const result = await downloadManagedYtDlp()
-      if ('error' in result) return { error: result.error }
-    }
+    const ytDlp = await ensureYtDlp()
+    if ('error' in ytDlp) return ytDlp
     await pushProxyArgument(args)
     args.push(...target)
-    const { stdout } = await withYtDlpCookies(args, cookieArgs => execFileAsync(executable, cookieArgs, {
-      signal: closed,
-      timeout: PLAYBACK_INFO_TIMEOUT,
-      maxBuffer: PLAYBACK_INFO_MAX_BUFFER,
-      windowsHide: true
-    }))
+    const { stdout } = await runYtDlp(ytDlp.executable, args, closed)
     const response = normalizeYtDlpSearchResults(JSON.parse(stdout), page)
     response.results = await completeYtDlpSearchPlaylists(response.results, async (playlistId, signal) => {
       // Reuse the search authentication and proxy options, fetching only one
@@ -578,12 +539,7 @@ export async function handleYtDlpSearch(event, query, params, page) {
       playlistArgs[playlistArgs.indexOf('--playlist-start') + 1] = '1'
       playlistArgs[playlistArgs.indexOf('--playlist-end') + 1] = '1'
       playlistArgs.push('--', `https://www.youtube.com/playlist?list=${playlistId}`)
-      const { stdout } = await withYtDlpCookies(playlistArgs, cookieArgs => execFileAsync(executable, cookieArgs, {
-        timeout: PLAYBACK_INFO_TIMEOUT,
-        maxBuffer: PLAYBACK_INFO_MAX_BUFFER,
-        windowsHide: true,
-        signal: closed ? AbortSignal.any([signal, closed]) : signal
-      }))
+      const { stdout } = await runYtDlp(ytDlp.executable, playlistArgs, AbortSignal.any([signal, closed]))
       return JSON.parse(stdout)
     })
     return response
@@ -606,12 +562,8 @@ export async function handleYtDlpGetRecommendations(event, currentVideoId) {
   }
   const closed = senderSignal(event.sender)
 
-  const { source, executable } = await resolveExecutable('ytDlpSource', 'ytDlpPath', 'yt-dlp')
-
-  if (source === 'managed' && !existsSync(executable)) {
-    const result = await downloadManagedYtDlp()
-    if ('error' in result) return { error: result.error }
-  }
+  const ytDlp = await ensureYtDlp()
+  if ('error' in ytDlp) return ytDlp
 
   const args = [
     '--ignore-config',
@@ -634,17 +586,12 @@ export async function handleYtDlpGetRecommendations(event, currentVideoId) {
 
   let stdout
   try {
-    ({ stdout } = await withYtDlpCookies(args, cookieArgs => execFileAsync(executable, cookieArgs, {
-      signal: closed,
-      timeout: PLAYBACK_INFO_TIMEOUT,
-      maxBuffer: PLAYBACK_INFO_MAX_BUFFER,
-      windowsHide: true
-    })))
+    ({ stdout } = await runYtDlp(ytDlp.executable, args, closed))
   } catch (error) {
     if (error.code === 'ENOENT') return { error: 'ENOENT' }
 
     const stderr = typeof error.stderr === 'string' ? error.stderr.trim() : ''
-    return { error: stderr.split('\n').at(-1) || error.message }
+    return { error: stderr.split('\n').at(-1) || redactDiagnosticText(error.message) }
   }
 
   let info

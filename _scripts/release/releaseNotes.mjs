@@ -2,11 +2,11 @@ import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
-import { fileURLToPath } from 'node:url'
 
 import { DEFAULT_RELEASE_NOTE_PLATFORMS, formatPlatformLabel, RELEASE_NOTE_PLATFORMS } from '../../src/renderer/helpers/releaseNotePlatforms.js'
+import { decodeHtml } from './storeReleaseNotes.mjs'
 
-export const RELEASE_NOTES_DIRECTORY = 'release-notes'
+const RELEASE_NOTES_DIRECTORY = 'release-notes'
 const RELEASE_NOTE_CATEGORIES = new Map([
   ['highlight', '## Highlights'],
   ['feature', '## New features'],
@@ -46,18 +46,6 @@ const PULL_REQUEST_FIELDS = `
   mergedAt
   number
 `
-
-function decodeHtml(value) {
-  const entities = {
-    '#39': '\'',
-    amp: '&',
-    gt: '>',
-    lt: '<',
-    quot: '"',
-  }
-
-  return value.replaceAll(/&(#39|amp|gt|lt|quot);/g, (entity, name) => entities[name])
-}
 
 function extractHtmlAttribute(tag, attribute) {
   const match = tag.match(new RegExp(`(?:^|\\s)${attribute}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`, 'i'))
@@ -122,13 +110,12 @@ function parseThemedReleaseImage(picture) {
 
   return {
     alt: fallback.alt,
-    darkUrl: sources.get('dark'),
     lightUrl: sources.get('light'),
     url: fallback.url,
   }
 }
 
-export function parseReleaseImages(section) {
+function parseReleaseImages(section) {
   if (!section) { return [] }
 
   const matches = [...section.matchAll(/!\[([^\]]*)\]\(([^\s)]+)(?:\s+["'][^"']*["'])?\)|<picture\s*>[\s\S]*?<\/picture\s*>|<img\b[^>]*>/gi)]
@@ -146,7 +133,7 @@ export function parseReleaseImages(section) {
     throw new Error('Release note images must be Markdown images, <img> tags, or themed <picture> elements.')
   }
 
-  const images = matches
+  return matches
     .map((match) => {
       if (match[1] !== undefined) {
         return {
@@ -166,22 +153,11 @@ export function parseReleaseImages(section) {
         url: decodeHtml(url),
       }
     })
-
-  if (images.length === 0) {
-    throw new Error('Release note images must be Markdown images, <img> tags, or themed <picture> elements.')
-  }
-
-  return images
 }
 
 function validateImageUrl(value, allowedHosts = ALLOWED_IMAGE_HOSTS) {
-  let url
-
-  try {
-    url = new URL(value)
-  } catch {
-    throw new Error('The release note image has an invalid URL.')
-  }
+  const url = URL.parse(value)
+  if (url === null) throw new Error('The release note image has an invalid URL.')
 
   if (url.protocol !== 'https:' || !allowedHosts.has(url.hostname)) { throw new Error('Release note images must be hosted by GitHub.') }
 
@@ -262,7 +238,7 @@ function probeWebp(buffer) {
   return null
 }
 
-export function probeImageSize(buffer) {
+function probeImageSize(buffer) {
   if (buffer.length >= 24 && buffer.subarray(0, 8).equals(Buffer.from('\x89PNG\r\n\x1a\n', 'binary'))) {
     return {
       height: buffer.readUInt32BE(20),
@@ -307,7 +283,7 @@ async function downloadImage(url) {
   return Buffer.from(await response.arrayBuffer())
 }
 
-function escapeHtmlAttribute(value) {
+export function escapeHtmlAttribute(value) {
   return value
     .replaceAll('&', '&amp;')
     .replaceAll('"', '&quot;')
@@ -315,7 +291,7 @@ function escapeHtmlAttribute(value) {
     .replaceAll('>', '&gt;')
 }
 
-export async function normalizeReleaseImage(image, fallbackAlt, loadImage = downloadImage) {
+async function normalizeReleaseImage(image, fallbackAlt, loadImage = downloadImage) {
   const variants = [
     { theme: 'dark', url: validateImageUrl(image.url) },
     ...(image.lightUrl ? [{ theme: 'light', url: validateImageUrl(image.lightUrl) }] : []),
@@ -411,7 +387,7 @@ function parseReferences(value) {
   return value.map(Number)
 }
 
-export function validateNoteText(note) {
+function validateNoteText(note) {
   if (!note) { throw new Error('Write the release note below the front matter.') }
 
   if (/^(?:[-*+]|#{1,6})\s/.test(note)) { throw new Error('Write the release note as plain text without a leading bullet or heading.') }
@@ -465,7 +441,7 @@ export function isReleaseNoteFile(file) {
   return !relative.startsWith('..') && !relative.includes('/') && relative.endsWith('.md') && relative !== 'README.md'
 }
 
-export function readReleaseNotes(directory = RELEASE_NOTES_DIRECTORY) {
+function readReleaseNotes(directory = RELEASE_NOTES_DIRECTORY) {
   const notes = []
   const errors = []
 
@@ -572,7 +548,7 @@ export function selectPullRequests(responses, { repository, target }) {
 }
 
 /** Looks up the pull requests merged into the target branch that contain each commit. */
-export function listPullRequestsByCommit(repository, target, commits) {
+function listPullRequestsByCommit(repository, target, commits) {
   const [owner, repo] = repository.split('/')
 
   if (!owner || !repo) { throw new Error(`Invalid GitHub repository: ${repository}.`) }
@@ -654,7 +630,7 @@ export function formatReferences(pullRequests, notesByPullRequest = new Map()) {
 }
 
 /** Adds each note's issue and pull request references and creation time from Git history. */
-export function resolveReleaseNoteHistory(notes, { repository, target }) {
+function resolveReleaseNoteHistory(notes, { repository, target }) {
   const histories = notes.map((note) => listReleaseNoteHistory(note.file))
   const commits = [...new Set(histories.flatMap((history) => history.commits))]
   const pullRequests = listPullRequestsByCommit(repository, target, commits)
@@ -787,7 +763,7 @@ async function main() {
 }
 
 const isMainModule = process.argv[1] &&
-  path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+  path.resolve(process.argv[1]) === import.meta.filename
 
 if (isMainModule) {
   main().catch((error) => {

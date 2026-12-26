@@ -86,7 +86,7 @@ function loadSponsorBlock({ failures = 0, sponsorBlockUrl = 'https://sponsor.tes
 }
 
 test('cards sharing a hash prefix share one request and one digest per video, and remounts reuse it', async () => {
-  const sponsorBlock = loadSponsorBlock()
+  const sponsorBlock = await loadSponsorBlock()
   const [first, second, duplicate] = await Promise.all([
     sponsorBlock.getSponsorBlockVideoLabel('aa-1'),
     sponsorBlock.getSponsorBlockVideoLabel('aa-2'),
@@ -109,14 +109,14 @@ test('cards sharing a hash prefix share one request and one digest per video, an
 })
 
 test('a failed prefix request is retried by the next lookup', async () => {
-  const sponsorBlock = loadSponsorBlock({ failures: 1 })
+  const sponsorBlock = await loadSponsorBlock({ failures: 1 })
   await assert.rejects(sponsorBlock.getSponsorBlockVideoLabel('aa-1'))
   assert.equal((await sponsorBlock.getSponsorBlockVideoLabel('aa-1')).UUID, 'sponsor-1')
   assert.equal(sponsorBlock.requests.length, 2)
 })
 
 test('a failed DeArrow request rejects instead of reporting no branding', async () => {
-  const sponsorBlock = loadSponsorBlock({ failures: 1 })
+  const sponsorBlock = await loadSponsorBlock({ failures: 1 })
   await assert.rejects(sponsorBlock.deArrowData('aa-1'))
   assert.deepEqual(plain(await sponsorBlock.deArrowData('aa-1')), { titles: [], thumbnails: [] })
 })

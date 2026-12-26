@@ -1,7 +1,4 @@
-/* Without specificity, so the layouts that place the slider always override
-   its size and spacing. Lazily loaded chunks carry their own copy of these
-   styles, and an equally specific override would lose to a copy loaded after
-   it. */
+/* Without specificity, for the reason in FtLoader.css. */
 :where(.pure-material-slider) {
   display: flex;
   inline-size: 380px;
@@ -106,15 +103,6 @@
 .labelHidden > .sliderControl {
   flex: 1 1 auto;
   min-inline-size: 0;
-}
-
-.hiddenLabel {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }
 
 .sliderTrack {
@@ -284,13 +272,4 @@
   :where(.pure-material-slider) {
     inline-size: 100%;
   }
-}
-
-/* The global reduced motion rule does not reach the thumb pseudo-elements. */
-:root[data-reduced-motion='reduce'] .input::-webkit-slider-thumb {
-  transition: none;
-}
-
-:root[data-reduced-motion='reduce'] .input::-moz-range-thumb {
-  transition: none;
 }

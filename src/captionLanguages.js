@@ -71,11 +71,9 @@ export function isSameLanguage(languageA, languageB) {
  * @returns {T | null}
  */
 export function findCaptionByLocale(captions, preferredLocale) {
-  const normalizedLocale = preferredLocale.replace('_', '-').toLowerCase()
-
-  return findExactCaption(captions, normalizedLocale) ??
-    captions.find(caption => isSameBaseLanguage(caption.language, normalizedLocale)) ??
-    captions.find(caption => isSameLanguage(caption.language, normalizedLocale)) ??
+  return findExactCaption(captions, preferredLocale) ??
+    captions.find(caption => isSameBaseLanguage(caption.language, preferredLocale)) ??
+    captions.find(caption => isSameLanguage(caption.language, preferredLocale)) ??
     null
 }
 

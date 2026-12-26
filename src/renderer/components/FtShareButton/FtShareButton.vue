@@ -21,7 +21,6 @@
         <FtIcon
           class="linkTimestampIcon"
           :icon="['fas', 'clock']"
-          aria-hidden="true"
         />
         <FtToggleSwitch
           :label="t('Share.Include Timestamp')"
@@ -73,12 +72,11 @@
               />
               <button
                 type="button"
-                class="linkAction promptAction"
+                class="menuAction linkAction promptAction"
                 @click="action.run"
               >
                 <FtIcon
                   :icon="action.icon"
-                  aria-hidden="true"
                 />
                 <span>{{ action.label }}</span>
               </button>
@@ -171,13 +169,7 @@ const isVideo = computed(() => {
   return props.shareTargetType === 'Video'
 })
 
-const externalHostname = computed(() => {
-  try {
-    return new URL(props.externalUrl).hostname
-  } catch {
-    return ''
-  }
-})
+const externalHostname = computed(() => URL.parse(props.externalUrl)?.hostname ?? '')
 
 const shareTitle = computed(() => {
   if (isChannel.value) {
@@ -283,20 +275,43 @@ const youtubeEmbedURL = computed(() => {
 })
 
 /**
- * @param {() => void} share
- * @param {() => void} copy
- * @param {() => void} open
- * @param {{ copy: () => void, open: () => void } | null} [embed]
+ * @param {string} url
  */
-function linkActions(share, copy, open, embed = null) {
+function shareLink(url) {
+  const link = getFinalUrl(url)
+  iconButton.value.hideDropdown()
+  return platformShare.shareLink(link)
+}
+
+/**
+ * @param {string} url
+ * @param {string | null} message
+ */
+function copyLink(url, message) {
+  copyToClipboard(getFinalUrl(url), { messageOnSuccess: includeTimestamp.value ? t('Share.Timestamp Link Copied') : message })
+  iconButton.value.hideDropdown()
+}
+
+/**
+ * @param {string} url
+ */
+function openLink(url) {
+  openExternalLink(getFinalUrl(url))
+  iconButton.value.hideDropdown()
+}
+
+/**
+ * @param {{ url: string, shareUrl?: string, copied?: string | null, embed?: { url: string, copied: string } | null }} link
+ */
+function linkActions({ url, shareUrl = url, copied = null, embed = null }) {
   return [
-    ...(canShare ? [{ icon: ['fas', 'share-nodes'], label: t('Share.Share Link'), run: share }] : []),
-    { icon: ['fas', 'copy'], label: t('Share.Copy Link'), run: copy },
-    { icon: ['fas', 'globe'], label: t('Share.Open Link'), run: open },
+    ...(canShare ? [{ icon: ['fas', 'share-nodes'], label: t('Share.Share Link'), run: () => shareLink(shareUrl) }] : []),
+    { icon: ['fas', 'copy'], label: t('Share.Copy Link'), run: () => copyLink(shareUrl, copied) },
+    { icon: ['fas', 'globe'], label: t('Share.Open Link'), run: () => openLink(url) },
     ...(embed
       ? [
-          { icon: ['fas', 'copy'], label: t('Share.Copy Embed'), run: embed.copy, embedStart: true },
-          { icon: ['fas', 'globe'], label: t('Share.Open Embed'), run: embed.open }
+          { icon: ['fas', 'copy'], label: t('Share.Copy Embed'), run: () => copyLink(embed.url, embed.copied), embedStart: true },
+          { icon: ['fas', 'globe'], label: t('Share.Open Embed'), run: () => openLink(embed.url) }
         ]
       : [])
   ]
@@ -304,19 +319,28 @@ function linkActions(share, copy, open, embed = null) {
 
 const shareSections = computed(() => {
   if (props.externalUrl) {
-    return [{ id: `${sectionId}-external`, kind: 'external', label: externalHostname.value, actions: linkActions(shareExternal, copyExternal, openExternal) }]
+    return [{ id: `${sectionId}-external`, kind: 'external', label: externalHostname.value, actions: linkActions({ url: props.externalUrl }) }]
   }
   const hasEmbed = isVideo.value || isPlaylist.value
   const sections = [{
     id: `${sectionId}-youtube`,
     kind: 'youtube',
-    actions: linkActions(shareYoutube, copyYoutube, openYoutube, hasEmbed ? { copy: copyYoutubeEmbed, open: openYoutubeEmbed } : null)
+    actions: linkActions({
+      url: youtubeURL.value,
+      shareUrl: youtubeShareURL.value,
+      copied: t('Share.YouTube URL copied to clipboard'),
+      embed: hasEmbed ? { url: youtubeEmbedURL.value, copied: t('Share.YouTube Embed URL copied to clipboard') } : null
+    })
   }]
   if (showInvidiousOptions.value) {
     sections.push({
       id: `${sectionId}-invidious`,
       kind: 'invidious',
-      actions: linkActions(shareInvidious, copyInvidious, openInvidious, hasEmbed ? { copy: copyInvidiousEmbed, open: openInvidiousEmbed } : null)
+      actions: linkActions({
+        url: invidiousURL.value,
+        copied: t('Share.Invidious URL copied to clipboard'),
+        embed: hasEmbed ? { url: invidiousEmbedURL.value, copied: t('Share.Invidious Embed URL copied to clipboard') } : null
+      })
     })
   }
   return sections
@@ -324,85 +348,6 @@ const shareSections = computed(() => {
 
 if (isVideo.value && !props.externalUrl && !props.getTimestamp) {
   console.error('Error in props validation: A Video FtShareButton requires a valid get-timestamp function.')
-}
-
-function shareExternal() {
-  iconButton.value.hideDropdown()
-  return platformShare.shareLink(getFinalUrl(props.externalUrl))
-}
-
-function copyExternal() {
-  copyToClipboard(getFinalUrl(props.externalUrl), { messageOnSuccess: includeTimestamp.value ? t('Share.Timestamp Link Copied') : null })
-  iconButton.value.hideDropdown()
-}
-
-function openExternal() {
-  openExternalLink(getFinalUrl(props.externalUrl))
-  iconButton.value.hideDropdown()
-}
-
-function shareYoutube() {
-  const url = getFinalUrl(youtubeShareURL.value)
-  iconButton.value.hideDropdown()
-  return platformShare.shareLink(url)
-}
-
-function shareInvidious() {
-  const url = getFinalUrl(invidiousURL.value)
-  iconButton.value.hideDropdown()
-  return platformShare.shareLink(url)
-}
-
-function openInvidious() {
-  openExternalLink(getFinalUrl(invidiousURL.value))
-  iconButton.value.hideDropdown()
-}
-
-function copyInvidious() {
-  copyToClipboard(getFinalUrl(invidiousURL.value), {
-    messageOnSuccess: getCopySuccessMessage(t('Share.Invidious URL copied to clipboard'))
-  })
-  iconButton.value.hideDropdown()
-}
-
-function openYoutube() {
-  openExternalLink(getFinalUrl(youtubeURL.value))
-  iconButton.value.hideDropdown()
-}
-
-function copyYoutube() {
-  copyToClipboard(getFinalUrl(youtubeShareURL.value), {
-    messageOnSuccess: getCopySuccessMessage(t('Share.YouTube URL copied to clipboard'))
-  })
-  iconButton.value.hideDropdown()
-}
-
-function openYoutubeEmbed() {
-  openExternalLink(getFinalUrl(youtubeEmbedURL.value))
-  iconButton.value.hideDropdown()
-}
-
-function copyYoutubeEmbed() {
-  copyToClipboard(getFinalUrl(youtubeEmbedURL.value), {
-    messageOnSuccess: getCopySuccessMessage(t('Share.YouTube Embed URL copied to clipboard'))
-  })
-  iconButton.value.hideDropdown()
-}
-
-function openInvidiousEmbed() {
-  openExternalLink(getFinalUrl(invidiousEmbedURL.value))
-  iconButton.value.hideDropdown()
-}
-
-function copyInvidiousEmbed() {
-  copyToClipboard(getFinalUrl(invidiousEmbedURL.value), {
-    messageOnSuccess: getCopySuccessMessage(t('Share.Invidious Embed URL copied to clipboard'))
-  })
-  iconButton.value.hideDropdown()
-}
-
-function getCopySuccessMessage(defaultMessage) {
-  return includeTimestamp.value ? t('Share.Timestamp Link Copied') : defaultMessage
 }
 
 function updateIncludeTimestamp() {
@@ -416,4 +361,5 @@ function getFinalUrl(url) {
   return includeTimestamp.value && props.getTimestamp ? appendTimestamp(url, Math.floor(props.getTimestamp())) : url
 }
 </script>
+<style scoped src="../menuAction.css" />
 <style scoped src="./FtShareButton.css" />

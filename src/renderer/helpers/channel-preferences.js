@@ -1,10 +1,11 @@
 import i18n from '../i18n/index'
+import { createSlots } from './concurrent-map'
 import { getContentLanguageTag } from './content-language'
 import { getPlatformFetch } from './platformFetch'
 import { ORIGINAL_AUDIO } from './player/defaultAudioTrack'
 import { showToast } from './utils'
 import { supportsYtDlp } from './ytDlpCapabilities'
-import { isKnownPlatform } from '../../platforms/routes'
+import { parsePlatformChannelKey } from '../../platforms/routes'
 
 const checkYoutubeChannelId = id => /^UC[\w-]{22}$/.test(id)
 const findChannelTagInfo = (id, backendOptions) =>
@@ -126,19 +127,6 @@ export function autoSaveChannelPreference(store, channelKey, type, value) {
   if (store.getters.getEnableChannelSettings && store.getters[getterName(autoUpdateKey)]) {
     saveChannelPreference(store, channelKey, type, value)
   }
-}
-
-/**
- * YouTube channel IDs never contain a colon, so only platform keys split.
- * @param {string} key
- * @returns {{ platform: string, id: string } | null}
- */
-export function parsePlatformChannelPreferenceKey(key) {
-  const separator = key.indexOf(':')
-  if (separator === -1) return null
-  const platform = key.slice(0, separator)
-  const id = key.slice(separator + 1)
-  return isKnownPlatform(platform) && id ? { platform, id } : null
 }
 
 /**
@@ -280,10 +268,7 @@ const resolvedChannels = new Map()
 function cacheResolvedChannel(channelId, info) {
   resolvedChannels.delete(channelId)
   resolvedChannels.set(channelId, info)
-  if (resolvedChannels.size > RESOLVED_CHANNELS_LIMIT) {
-    const oldestKey = resolvedChannels.keys().next().value
-    if (oldestKey !== undefined) resolvedChannels.delete(oldestKey)
-  }
+  if (resolvedChannels.size > RESOLVED_CHANNELS_LIMIT) resolvedChannels.delete(resolvedChannels.keys().next().value)
 }
 
 /**
@@ -303,10 +288,7 @@ const pendingChannels = new Map()
 // Result lists ask for every unknown author and collaborator list they show.
 // Keep those requests from competing with the page's own requests. Other callers ask for one channel and
 // skip the queue, so slow result lookups cannot hold them up.
-const MAX_CONCURRENT_CHANNEL_REQUESTS = 4
-let activeChannelRequests = 0
-/** @type {{ start: (started: boolean) => void, isWanted: () => boolean }[]} */
-const queuedChannelRequests = []
+const channelRequestSlots = createSlots(4)
 
 /**
  * Resolves a channel id to a name and avatar without a network request, if possible.
@@ -347,16 +329,19 @@ export function rememberChannelInfo(channelId, info) {
  * @returns {Promise<ChannelInfo | null>} `null` when the channel couldn't be resolved
  */
 export async function fetchChannelInfo(channelId, backendOptions, { throttle = false, isWanted = () => true } = {}) {
-  const resolved = getResolvedChannel(channelId)
+  const platformChannel = parsePlatformChannelKey(channelId)
+  // Another backend can find a channel that this one misses
+  const lookupKey = platformChannel ? channelId : `${channelId} ${backendOptions.preference} ${backendOptions.fallback}`
+
+  const resolved = getResolvedChannel(channelId) ?? getResolvedChannel(lookupKey)
   if (resolved !== undefined) return resolved
 
-  const pending = pendingChannels.get(channelId)
+  const pending = pendingChannels.get(lookupKey)
   if (pending) {
     pending.wanted.push(isWanted)
     return await pending.request
   }
 
-  const platformChannel = parsePlatformChannelPreferenceKey(channelId)
   // Only builds with yt-dlp open the channels of other platforms, and can request them
   if (platformChannel ? !supportsYtDlp : !checkYoutubeChannelId(channelId)) {
     return null
@@ -364,17 +349,17 @@ export async function fetchChannelInfo(channelId, backendOptions, { throttle = f
 
   const resolve = platformChannel
     ? () => resolvePlatformChannelInfo(channelId, platformChannel)
-    : () => resolveChannelInfo(channelId, backendOptions)
+    : () => resolveChannelInfo(channelId, backendOptions, lookupKey)
   const wanted = [isWanted]
   const request = throttle
     ? runChannelRequest(resolve, () => wanted.some(check => check()))
     : resolve()
-  pendingChannels.set(channelId, { request, wanted })
+  pendingChannels.set(lookupKey, { request, wanted })
 
   try {
     return await request
   } finally {
-    pendingChannels.delete(channelId)
+    pendingChannels.delete(lookupKey)
   }
 }
 
@@ -382,37 +367,19 @@ export async function fetchChannelInfo(channelId, backendOptions, { throttle = f
  * Runs a result list lookup in the shared queue of channel requests.
  * @template T
  * @param {() => Promise<T>} task
- * @param {() => boolean} isWanted checked before a queued task starts
+ * @param {() => boolean} isWanted checked before the task starts
  * @returns {Promise<T | null>} `null` when the task was dropped
  */
-export async function runChannelRequest(task, isWanted) {
-  if (activeChannelRequests < MAX_CONCURRENT_CHANNEL_REQUESTS) {
-    activeChannelRequests++
-  } else if (!await new Promise(resolve => queuedChannelRequests.push({ start: resolve, isWanted }))) {
-    return null
-  }
-  try {
-    return await task()
-  } finally {
-    releaseChannelRequestSlot()
-  }
+export function runChannelRequest(task, isWanted) {
+  return channelRequestSlots.run(async () => isWanted() ? await task() : null)
 }
 
-function releaseChannelRequestSlot() {
-  // Hand the slot to the next wanted request, so no new request can take it
-  // first. Lookups for results that are gone are dropped without a request.
-  let next
-  while ((next = queuedChannelRequests.shift())) {
-    if (next.isWanted()) {
-      next.start(true)
-      return
-    }
-    next.start(false)
-  }
-  activeChannelRequests--
-}
-
-async function resolveChannelInfo(channelId, backendOptions) {
+/**
+ * @param {string} channelId
+ * @param {{ preference: string, fallback: boolean }} backendOptions
+ * @param {string} lookupKey remembers a channel that the backends don't have
+ */
+async function resolveChannelInfo(channelId, backendOptions, lookupKey) {
   try {
     const { preferredName, icon, invalidId } = await findChannelTagInfo(channelId, backendOptions)
     // The channel's page may have loaded its details in the meantime.
@@ -421,7 +388,7 @@ async function resolveChannelInfo(channelId, backendOptions) {
     }
 
     if (invalidId) {
-      cacheResolvedChannel(channelId, null)
+      cacheResolvedChannel(lookupKey, null)
     }
     if (invalidId || !preferredName) {
       return null
@@ -431,7 +398,7 @@ async function resolveChannelInfo(channelId, backendOptions) {
     cacheResolvedChannel(channelId, info)
     return info
   } catch (error) {
-    console.error(`Failed to fetch the channel info for ${channelId}:`, error)
+    console.error('Failed to fetch the channel info for %s:', channelId, error)
     return null
   }
 }
@@ -456,7 +423,7 @@ async function resolvePlatformChannelInfo(key, { platform, id }) {
     cacheResolvedChannel(key, info)
     return info
   } catch (error) {
-    console.error(`Failed to fetch the channel info for ${key}:`, error)
+    console.error('Failed to fetch the channel info for %s:', key, error)
     return null
   }
 }

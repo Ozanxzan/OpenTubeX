@@ -1,6 +1,6 @@
 import { BUILTIN_BASE_THEME_VALUES, BUILTIN_BASE_THEME_TRANSLATION_KEYS } from '../../constants.js'
 import { LIST_TYPE_PAGES } from '../../pageListTypes.js'
-import { THUMBNAIL_PREVIEW_LABELS } from './thumbnailPreview.js'
+import { BASIC_QUICK_SETTING_DEFINITIONS } from './quickSettings.js'
 
 // Stable setting keys map to the same translation keys used by their controls.
 export const SYNC_SETTING_LABELS = {
@@ -18,13 +18,11 @@ export const SYNC_SETTING_LABELS = {
   autoLoadComments: 'Settings.General Settings.Auto Load Comments.Label',
   autoplayCommentAnimations: 'Settings.General Settings.Autoplay Comment Animations.Label',
   autoOpenChapters: 'Settings.Player Settings.Automatically Open Chapters',
-  autoPictureInPictureTriggers: 'Settings.Player Settings.Auto Picture in Picture.Auto Picture in Picture',
   pictureInPictureButtons: 'Settings.Player Settings.Picture in Picture Buttons.Picture in Picture Buttons',
   autoUpdateChannelAudioTracks: 'Settings.Channel Settings.Auto Save Audio Track',
   autoUpdateChannelPlaybackSpeeds: 'Settings.Channel Settings.Auto Save Playback Speed',
   autoUpdateChannelSubtitlesStates: 'Settings.Channel Settings.Auto Save Subtitles State',
   autoUpdateChannelVideoQualities: 'Settings.Channel Settings.Auto Save Video Quality',
-  autoUpdateChannelVolumes: 'Settings.Channel Settings.Auto Save Volume',
   autoplayNextShort: 'Settings.Player Settings.Autoplay Next Short',
   autoplayPlaylists: 'Settings.Player Settings.Autoplay Playlists',
   skipUnavailablePlaylistVideos: 'Settings.Player Settings.Skip Unavailable Playlist Videos',
@@ -57,15 +55,12 @@ export const SYNC_SETTING_LABELS = {
     'Settings.Channel Settings.Saved Channels',
     'Settings.Channel Settings.Video Quality'
   ],
-  channelVolumes: [
-    'Settings.Channel Settings.Saved Channels',
-    'Settings.Channel Settings.Volume'
-  ],
   channelsHidden: 'Settings.Distraction Free Settings.Hide Channels',
   videosHidden: 'Settings.Distraction Free Settings.Hide Videos',
   blockedItemsMode: 'Settings.Distraction Free Settings.Blocked Items.Blocked Items',
   enableChannelSettings: 'Settings.Channel Settings.Enable Channel Playback Settings',
   closeWindowWithLastTab: 'Settings.General Settings.Close Window With Last Tab',
+  commentReplyNotifications: 'Settings.General Settings.Reply Notifications',
   commentTranslationIgnoredLanguages: 'Settings.General Settings.Comment Translation.Never Translate',
   navigationBarLabels: 'Settings.General Settings.Navigation.Navigation Bar Labels',
   floatingNavigationBar: 'Settings.General Settings.Navigation.Floating Navigation Bar',
@@ -96,14 +91,11 @@ export const SYNC_SETTING_LABELS = {
   defaultSkipInterval: 'Settings.Player Settings.Fast-Forward / Rewind Interval',
   defaultVideoFormat: 'Settings.Player Settings.Default Media Format.Default Media Format',
   defaultViewingMode: 'Settings.Player Settings.Default Viewing Mode.Default Viewing Mode',
-  defaultVolume: 'Settings.Player Settings.Default Volume',
   disableAbRepeat: 'Settings.Distraction Free Settings.Disable A-B Repeat',
   disableChannelLinks: 'Settings.Parental Control Settings.Disable Channel Links',
-  displayVideoPlayButton: 'Settings.Player Settings.Display Play Button In Video Player',
   enableCaptionTranslations: 'Settings.Player Settings.Caption Appearance.Auto-select Translated Captions',
   autoTranslatedCaptionLocale: 'Video.Player.Auto-translate',
   secondaryCaptionLocale: 'Video.Player.Secondary Captions',
-  enableClosedAppSubscriptionRefresh: 'Settings.Subscription Settings.Refresh Subscriptions While App Is Closed',
   enableUploadNotifications: 'Settings.Subscription Settings.Notify About New Uploads',
   notificationMode: 'Settings.General Settings.Notifications.Notifications',
   enableCommentTranslations: 'Settings.General Settings.Comment Translation.Enable',
@@ -122,8 +114,6 @@ export const SYNC_SETTING_LABELS = {
   deleteListenedEpisodeDownloads: 'Settings.Download Settings.Remove Listened Episodes',
   deleteWatchedVideoDownloads: 'Settings.Download Settings.Remove Watched Videos',
   enableHomeRecommendations: 'Home Page.Enable recommendations',
-  enableMobileFullscreenSwipe: 'Settings.Player Settings.Swipe Up or Down to Enter or Exit Fullscreen',
-  enablePullToRefresh: 'Settings.General Settings.Swipe to refresh',
   enableRssFeeds: 'Settings.Subscription Settings.Enable RSS Feeds',
   enableScreenshot: 'Settings.Player Settings.Screenshot.Enable',
   enableSearchSuggestions: 'Settings.General Settings.Enable Search Suggestions',
@@ -234,7 +224,6 @@ export const SYNC_SETTING_LABELS = {
   includeSubscriptionCollaborations: 'Settings.Subscription Settings.Show Collaborations From Other Channels',
   internetConnectivityChecks: 'Settings.Privacy Settings.Internet Connectivity Checks',
   keepPlayerVisibleOnScroll: 'Settings.Player Settings.Keep Player Visible When Scrolling',
-  keepPlayingOnNavigation: 'Settings.Player Settings.Keep Playing After Leaving Video',
   keyboardShortcuts: 'KeyboardShortcutPrompt.Keyboard Shortcuts',
   landingPage: 'Settings.General Settings.Default Landing Page',
   listType: 'Settings.General Settings.Video View Type.Video View Type',
@@ -248,9 +237,6 @@ export const SYNC_SETTING_LABELS = {
   meteredNetworkQualityLimit: 'Settings.Player Settings.Quality Limit on Metered Networks.Quality Limit on Metered Networks',
   roamingQualityLimit: 'Settings.Player Settings.Quality Limit While Roaming.Quality Limit While Roaming',
   modalBackdrop: 'Settings.Theme Settings.Modal Backdrop.Modal Backdrop',
-  mobileFullscreenBrightness: 'Settings.Player Settings.Swipe Gestures.Fullscreen Brightness',
-  mobileLeftSwipeAction: 'Settings.Player Settings.Swipe Gestures.Left',
-  mobileRightSwipeAction: 'Settings.Player Settings.Swipe Gestures.Right',
   moveDownloadsToAppHeader: 'Settings.Theme Settings.Move Downloads to App Header',
   moveSettingsToAppHeader: 'Settings.Theme Settings.Move Settings to App Header',
   moveSyncToAppHeader: 'Settings.Sync Settings.Move Sync Now to App Header',
@@ -330,8 +316,6 @@ export const SYNC_SETTING_LABELS = {
   region: 'Settings.General Settings.Region for Trending',
   rememberHistory: 'Settings.Privacy Settings.Remember History',
   rememberSearchHistory: 'Settings.Privacy Settings.Remember Search History',
-  rememberTabNavigationHistory: 'Settings.General Settings.Remember Tab Navigation History',
-  rememberVolume: 'Settings.Player Settings.Remember Volume',
   normalizeLoudness: 'Settings.Player Settings.Normalize Loudness',
   autoSelectDubs: 'Settings.Player Settings.Auto Select Dubs',
   enableTimestampNotes: 'Settings.Player Settings.Timestamp Notes.Enable',
@@ -422,14 +406,12 @@ export const SYNC_SETTING_LABELS = {
   showPerformanceImpactIndicators: 'Settings.Performance Impact.Show Performance Impact',
   showPlaybackRateAdjustedTimestamp: 'Settings.Player Settings.Show Playback Rate Adjusted Timestamp',
   showPlayerControlsWhenPaused: 'Settings.Distraction Free Settings.Show Player Controls',
-  showProgressBarToast: 'Settings.Theme Settings.Show Progress as Notification',
   showScheduledLiveStreamsFirst: 'Settings.Subscription Settings.Show Scheduled Live Streams / Premieres First',
   showSkipSilenceButton: [
     'Settings.Player Settings.Sections.Player Controls',
     'Settings.Player Settings.Skip Silence'
   ],
   showTabIcons: 'Settings.Theme Settings.Show Tab Icons',
-  showTabPreviews: 'Settings.Theme Settings.Show Tab Previews',
   toggleTabPlaybackWithIcon: 'Settings.Theme Settings.Toggle Playback With Tab Icon',
   switchTabsOnMouseRelease: 'Settings.Theme Settings.Switch Tabs on Mouse Release',
   switchTabsWithMouseWheel: 'Settings.Theme Settings.Switch Tabs With Mouse Wheel',
@@ -520,7 +502,6 @@ export const SYNC_SETTING_LABELS = {
   switchToNewTabs: 'Settings.General Settings.Switch to New Tabs',
   systemDarkTheme: 'Settings.Theme Settings.Dark Theme',
   systemLightTheme: 'Settings.Theme Settings.Light Theme',
-  tabBarPosition: 'Settings.Theme Settings.Tab Layout.Tab Layout',
   tabCloseFocus: 'Settings.General Settings.Tab Close Focus.Tab Close Focus',
   thumbnailPreference: 'Settings.General Settings.Thumbnail Preference.Thumbnail Preference',
   thumbnailDataSaverMode: 'Settings.General Settings.Data Saver Thumbnails',
@@ -577,7 +558,6 @@ export const SYNC_SETTING_LABELS = {
   videoPlaybackRateMouseScroll: 'Settings.Player Settings.Scroll Playback Rate Over Video Player',
   videoSkipMouseScroll: 'Settings.Player Settings.Skip by Scrolling Over Video Player',
   videoVolumeInterval: 'Settings.Player Settings.Video Volume Interval',
-  videoVolumeMouseScroll: 'Settings.Player Settings.Scroll Volume Over Video Player',
   visibleSearchSuggestions: 'Settings.Theme Settings.Visible Search Suggestions',
   voiceOverTranslationLanguage: 'Settings.Player Settings.Voice-over Translation.Language',
   voiceOverTranslationOriginalVolume: 'Settings.Player Settings.Voice-over Translation.Original Volume',
@@ -599,30 +579,34 @@ const general = 'Settings.General Settings.'
 const player = 'Settings.Player Settings.'
 const theme = 'Settings.Theme Settings.'
 const privacy = 'Settings.Privacy Settings.'
+const focus = 'Settings.Distraction Free Settings.'
 
-const baseThemes = {
-  ...Object.fromEntries(BUILTIN_BASE_THEME_VALUES.map((value, index) =>
-    [value, `${theme}Base Theme.${BUILTIN_BASE_THEME_TRANSLATION_KEYS[index]}`])),
-}
+const baseThemes = Object.fromEntries(BUILTIN_BASE_THEME_VALUES.map((value, index) =>
+  [value, `${theme}Base Theme.${BUILTIN_BASE_THEME_TRANSLATION_KEYS[index]}`]))
 
 const qualities = Object.fromEntries(['2160', '1440', '1080', '720', '480', '360', '240', '144'].map(value =>
   [value, `${player}Default Quality.${value === '2160' ? '4k' : `${value}p`}`]))
 
+const reminderActions = { remind: `${focus}Digital Wellbeing.Remind Me`, pause: `${focus}Digital Wellbeing.Pause Playback` }
+
 const savedScopes = { off: 'Home Page.Hide saved off', favoritesAndWatchLater: 'Home Page.Hide saved favorites and Watch Later', allPlaylists: 'Home Page.Hide saved all playlists' }
 
-// Match the choices shown in Settings so saved choice codes remain readable in activity.
+// The choices shown in Settings, so saved choice codes remain readable in activity.
+// Settings whose row there is a FtSettingSelectRow without options offer these in this order.
 export const SYNC_SETTING_VALUE_LABELS = {
-  aiVideoSummaryMode: { hide: 'Settings.Distraction Free Settings.Hide', collapsed: 'Settings.Distraction Free Settings.Collapsed', expanded: 'Settings.Distraction Free Settings.Expanded' },
+  ...Object.fromEntries(BASIC_QUICK_SETTING_DEFINITIONS.filter(({ options }) => options).map(({ id, options }) => [id, options])),
   avoidTranslation: { disabled: `${general}Avoid translation.Disabled`, watch_only: `${general}Avoid translation.Watch Only`, entire_app: `${general}Avoid translation.Entire App` },
   avoidTranslationLanguages: { all: `${general}Avoid translation.All Languages`, readable: `${general}Avoid translation.Readable Languages` },
   baseTheme: baseThemes,
+  breakReminderAction: reminderActions,
   builtInStreams: { auto: `${general}Built-in Streams.Automatic`, sabr: `${general}Built-in Streams.SABR Only` },
   contentLanguage: { app: `${general}Content Language.App Language` },
   currentLocale: { system: `${general}System Default` },
+  dailyLimitAction: { ...reminderActions, fit: `${focus}Digital Wellbeing.Only Play Videos That Fit` },
+  dailyWatchTimeLimitDevices: { all: 'Stats.All devices', local: 'Settings.Sync Settings.This Device' },
   dateFormat: { locale: `${general}Language Default` },
   defaultCommentOrder: { video: `${general}Default Comment Order.Video Default`, top: 'Comments.Top comments', newest: 'Comments.Newest first' },
   defaultQuality: { ...qualities, auto: `${player}Default Quality.Auto` },
-  defaultVideoFormat: { dash: `${player}Default Media Format.Dash Formats`, legacy: `${player}Default Media Format.Legacy Formats`, audio: `${player}Default Media Format.Audio Formats` },
   defaultViewingMode: {
     default: `${general}Thumbnail Preference.Default`,
     theatre: `${player}Default Viewing Mode.Theater`,
@@ -646,6 +630,17 @@ export const SYNC_SETTING_VALUE_LABELS = {
     openYoutube: `${general}Extra Thumbnail Action Button.Open in YouTube`,
     download: 'Downloads.Download',
   },
+  grayscaleMode: {
+    off: `${focus}Digital Wellbeing.Off`,
+    always: `${focus}Digital Wellbeing.Always`,
+    bedtime: `${focus}Digital Wellbeing.During Bedtime`,
+    limit: `${focus}Digital Wellbeing.After the Daily Limit`,
+  },
+  grayscaleScope: {
+    app: `${focus}Digital Wellbeing.Whole App`,
+    content: `${focus}Digital Wellbeing.Videos and Images`,
+    notDownloaded: `${focus}Digital Wellbeing.Videos and Images Not Downloaded`,
+  },
   hideSavedRecommendations: savedScopes,
   hideSavedInUpNext: savedScopes,
   holdPlaybackRateMultiplier: { 0: `${player}Hold to Speed Up.Off` },
@@ -660,6 +655,7 @@ export const SYNC_SETTING_VALUE_LABELS = {
     history: 'History.History',
     stats: 'Stats.Stats',
     twitch: 'Twitch Page.Twitch',
+    notes: 'Timestamp Notes.Notes',
   },
   fullscreenLandscapeRotation: { always: `${player}Landscape Rotation Modes.Always`, button: `${player}Landscape Rotation Modes.Fullscreen Button`, never: `${player}Landscape Rotation Modes.Never` },
   gridColumns: { 0: `${general}Grid Columns.Auto` },
@@ -672,6 +668,7 @@ export const SYNC_SETTING_VALUE_LABELS = {
     fullWidth: `${general}Video View Type.Full Width`,
     list: `${general}Video View Type.List`,
   }])),
+  liveChatFilter: { TOP_CHAT: 'Video.Top Chat', LIVE_CHAT: 'Video.All Messages' },
   meteredNetworkQualityLimit: { none: `${player}Quality Limit on Metered Networks.No Limit`, ...qualities },
   roamingQualityLimit: { none: `${player}Quality Limit on Metered Networks.No Limit`, ...qualities },
   modalBackdrop: { blur: `${theme}Modal Backdrop.Dim and Blur`, dim: `${theme}Modal Backdrop.Dim Only` },
@@ -686,7 +683,13 @@ export const SYNC_SETTING_VALUE_LABELS = {
   navigationBarLabels: { all: `${general}Navigation.All Labels`, active: `${general}Navigation.Current Page Label`, none: `${general}Navigation.No Labels` },
   phoneHistoryButtons: { none: `${general}Navigation.Phone History Buttons.Hidden`, forward: `${general}Navigation.Phone History Buttons.Forward Only`, both: `${general}Navigation.Phone History Buttons.Back and Forward` },
   notificationMode: { both: `${general}Notifications.System and In-App`, inApp: `${general}Notifications.In-App Only`, system: `${general}Notifications.System Only`, off: `${general}Notifications.Off` },
-  reducedMotion: { system: `${general}Reduced Motion.System`, on: `${general}Reduced Motion.Force On`, off: `${general}Reduced Motion.Force Off` },
+  rssFeedsSortBy: {
+    custom: 'Playlist.Sort By.Custom',
+    name_ascending: 'User Playlists.Sort By.NameAscending',
+    name_descending: 'User Playlists.Sort By.NameDescending',
+    last_upload_descending: 'Subscriptions.RSS Feeds.Sort By.Latest Item Newest',
+    last_upload_ascending: 'Subscriptions.RSS Feeds.Sort By.Latest Item Oldest',
+  },
   screenshotMode: { prompt_folder: `${player}Screenshot.Modes.Ask Path`, default_folder: `${player}Screenshot.Modes.Save To Folder`, clipboard: `${player}Screenshot.Modes.Clipboard` },
   searchMinimumViews: { 0: 'Global.Off' },
   startupBehavior: {
@@ -696,19 +699,24 @@ export const SYNC_SETTING_VALUE_LABELS = {
     loadLandingPage: `${general}Startup Behavior.Load landing page, keep other tabs unloaded`,
     emptySession: `${general}Startup Behavior.Start with an empty session`,
   },
+  subscribedChannelsSortBy: {
+    name_ascending: 'User Playlists.Sort By.NameAscending',
+    name_descending: 'User Playlists.Sort By.NameDescending',
+    custom: 'Playlist.Sort By.Custom',
+    last_upload_descending: 'Channels.Sort By.Last Upload Newest',
+    last_upload_ascending: 'Channels.Sort By.Last Upload Oldest',
+    recently_added: 'Channels.Sort By.Recently Added',
+  },
   systemDarkTheme: baseThemes,
   systemLightTheme: baseThemes,
   tabBarPosition: { top: `${theme}Tab Layout.Horizontal Top`, bottom: `${theme}Tab Layout.Horizontal Bottom`, left: `${theme}Tab Layout.Vertical Left`, right: `${theme}Tab Layout.Vertical Right` },
   tabLoadingIndicator: { bar: `${theme}Tab Loading Indicator.Bar`, dot: `${theme}Tab Loading Indicator.Dot` },
   tabCloseFocus: { lastActiveTab: `${general}Tab Close Focus.Last active tab`, nextTab: `${general}Tab Close Focus.Next tab in tab order`, previousTab: `${general}Tab Close Focus.Previous tab in tab order` },
-  thumbnailPreviewMode: THUMBNAIL_PREVIEW_LABELS,
   translationModelDownloads: { always: `${general}Comment Translation.Download Model Modes.Always`, manual: `${general}Comment Translation.Download Model Modes.Manual`, ask: `${general}Comment Translation.Download Model Modes.Ask` },
-  thumbnailDataSaverMode: { off: `${general}Data Saver Thumbnail Modes.Off`, metered: `${general}Data Saver Thumbnail Modes.On Metered Networks`, always: `${general}Data Saver Thumbnail Modes.Always` },
   thumbnailPreference: { '': `${general}Thumbnail Preference.Default`, start: `${general}Thumbnail Preference.Beginning`, middle: `${general}Thumbnail Preference.Middle`, end: `${general}Thumbnail Preference.End`, hidden: `${general}Thumbnail Preference.Hidden`, blur: `${general}Thumbnail Preference.Blur` },
   timeFormat: { locale: `${general}Language Default` },
   titleLineLimit: { 0: `${general}Title Lines.Unlimited` },
-  toastPosition: Object.fromEntries(['bottom-left', 'bottom-center', 'bottom-right', 'top-left', 'top-center', 'top-right'].map(value =>
-    [value, `${theme}Toast Position.${value.split('-').map(part => part[0].toUpperCase() + part.slice(1)).join(' ')}`])),
+  translationService: { youtube: `${general}Comment Translation.YouTube`, device: `${general}Comment Translation.On This Device` },
   uiDensity: { compact: `${theme}UI Density.Compact`, default: `${theme}UI Density.Default`, comfortable: `${theme}UI Density.Comfortable` },
   userHistorySortBy: { latest_played_first: 'History.DateNewestHistory', earliest_played_first: 'History.DateOldestHistory' },
   userPlaylistsSortBy: {
@@ -735,7 +743,6 @@ export const SYNC_SETTING_VALUE_LABELS = {
     video_duration_descending: 'Playlist.Sort By.VideoDurationDescending',
     custom: 'Playlist.Sort By.Custom',
   },
-  videoDescriptionMode: { hide: 'Settings.Distraction Free Settings.Video Description Modes.Hide', collapsed: 'Settings.Distraction Free Settings.Video Description Modes.Collapsed', expanded: 'Settings.Distraction Free Settings.Video Description Modes.Expanded' },
   voiceOverTranslationLanguage: { en: `${player}Voice-over Translation.English`, ru: `${player}Voice-over Translation.Russian`, kk: `${player}Voice-over Translation.Kazakh` },
   watchedProgressSavingMode: { auto: `${privacy}Watched Progress Saving Mode.Modes.Auto`, 'semi-auto': `${privacy}Watched Progress Saving Mode.Modes.Semi-auto`, never: `${privacy}Watched Progress Saving Mode.Modes.Never` },
 }

@@ -6,8 +6,7 @@ import store from '../store/index'
 import { getDownloadTemplateOptions, parseCustomDownloadTemplates } from './downloadTemplates'
 import { normalizeAutomaticDownloadRule, parseAutomaticDownloadRules } from './automaticDownloadRules'
 import { buildYtDlpDownloadArguments, extractWithRateLimitFallback, isRateLimitedExtraction, playbackClientArguments, playbackSubtitleArguments, playlistDownloadPartLimit, withGlobalSectionsFlag, ytDlpMediaInput } from '../../ytDlpArguments'
-import { EXTERNAL_PLAYBACK_FORMAT_SELECTOR, PLAYBACK_INFO_OUTPUT_TEMPLATE, EXTERNAL_PLAYBACK_INFO_OUTPUT_TEMPLATE, parseYtDlpPlaybackInfo, mapPlaybackFormat, mapPlaybackCaptions, mapDownloadSubtitleLanguages, getOriginalAudioLanguage, mapExternalPlaybackMetadata, toFiniteNumber, toNonEmptyString, getExternalStreamRequests, getRequestedSubtitleValues, toReusableStreamRequests } from '../../ytDlpMetadata'
-import { buildYtDlpStoryboardVtt } from '../../main/ytDlpStoryboard'
+import { EXTERNAL_PLAYBACK_FORMAT_SELECTOR, PLAYBACK_INFO_OUTPUT_TEMPLATE, EXTERNAL_PLAYBACK_INFO_OUTPUT_TEMPLATE, parseYtDlpPlaybackInfo, mapPlaybackCaptions, mapDownloadSubtitleLanguages, getOriginalAudioLanguage, mapYtDlpPlaybackInfo, getExternalStreamRequests, getRequestedSubtitleValues, toReusableStreamRequests } from '../../ytDlpMetadata'
 import { appFetch } from './appFetch'
 import { isYouTubeSubtitleUrl } from '../../youtubeSubtitle'
 import { buildYtDlpSearchArguments, normalizeYtDlpSearchResults, completeYtDlpSearchPlaylists } from '../../ytDlpSearch'
@@ -18,7 +17,9 @@ import { registerPluginOnce } from './capacitorPlugins'
 import { isKickUrl } from '../../kickUrls'
 import { isVideoId } from '../../sharedUtils'
 import { boundedMediaUrl, limitMediaList, MAX_RECOMMENDED_VIDEOS } from '../../mediaLimits'
+import { isYtDlpMediaUrl } from '../../ytDlpMediaUrl'
 import { getDownloadHistoryId, holdMedia } from './watchedDownloads'
+import { UNFINISHED_DOWNLOAD_STATUSES } from './downloadStatuses'
 
 const native = process.env.IS_CAPACITOR ? registerPluginOnce('YtDlp') : null
 
@@ -80,7 +81,29 @@ function listen(event, callback) {
   return () => { handle.then(listener => listener.remove()) }
 }
 
-let removeSettingsProgressListener = null
+function hasDownloadEnded(id) {
+  const download = store.getters.getYtDlpDownloads[id]
+  return download !== undefined && !UNFINISHED_DOWNLOAD_STATUSES.has(download.status)
+}
+
+/**
+ * A canceled download shows as canceled at once, but Android and iOS refuse to retry or clear it until its run
+ * has stopped, which can take a moment. Repeats an action for a while as long as it was refused.
+ * @template T
+ * @param {() => Promise<T>} action
+ * @param {(result: T) => boolean} isRefused
+ */
+async function onceStopped(action, isRefused) {
+  const deadline = Date.now() + 30_000
+  let result = await action()
+  while (isRefused(result)) {
+    await new Promise(resolve => setTimeout(resolve, 250))
+    // The download can have been cleared or retried meanwhile, or the app suspended
+    if (!isRefused(result) || Date.now() >= deadline) break
+    result = await action()
+  }
+  return result
+}
 
 /** The lookup of creator avatars, which loads the modules of the platforms it asks */
 function loadCreatorAvatarLookup() {
@@ -108,16 +131,18 @@ const capacitor = {
         const permission = await LocalNotifications.checkPermissions()
         if (permission.display === 'prompt' || permission.display === 'prompt-with-rationale') await LocalNotifications.requestPermissions()
       }
-      const { args } = buildYtDlpDownloadArguments(payload, store.getters.getYtDlpDownloadCustomArgs)
-      // The queue allows at most 10 concurrent downloads
-      const partLimit = Math.min(10, playlistDownloadPartLimit(payload, args))
-      return await native.download({
-        payload: withGlobalSectionsFlag(payload, store.getters.getYtDlpDownloadCustomArgs),
-        args,
-        partLimit,
-        retryDownloadId,
-        configuration: configuration()
-      })
+      return await onceStopped(() => {
+        const customArgs = store.getters.getYtDlpDownloadCustomArgs
+        const { args } = buildYtDlpDownloadArguments(payload, customArgs)
+        return native.download({
+          payload: withGlobalSectionsFlag(payload, customArgs),
+          args,
+          // The queue allows at most 10 concurrent downloads
+          partLimit: Math.min(10, playlistDownloadPartLimit(payload, args)),
+          retryDownloadId,
+          configuration: configuration()
+        })
+      }, result => result.error === 'download-active' && hasDownloadEnded(retryDownloadId))
     } catch (error) {
       return { error: error.message }
     }
@@ -150,7 +175,14 @@ const capacitor = {
     }
     return downloads
   },
-  ytDlpClearDownloads: ids => native.clear({ ids }).then(result => result.ok),
+  ytDlpClearDownloads: async ids => {
+    await onceStopped(() => native.clear({ ids }), () => {
+      // One that was retried meanwhile stays
+      ids = ids.filter(hasDownloadEnded)
+      return ids.length > 0
+    })
+    return ids.length === 0
+  },
   // Of canceled, failed and removed downloads; failed ones start over when retried.
   ytDlpDeletePartialFiles: () => native.deletePartialFiles().then(result => result.ok),
   // null when this app session has not run the download
@@ -185,8 +217,6 @@ const capacitor = {
   // Only iOS limits the access to them, see downloadFiles.js
   openDownloadFiles: (id, path) => native.openFiles({ id, path }),
   closeDownloadFiles: token => native.closeFiles({ token }),
-  handleYtDlpDownloadStatus: callback => listen('downloadStatus', callback),
-  handleYtDlpDownloadsRemoved: callback => listen('downloadsRemoved', result => callback(result.ids)),
   async ytDlpChooseCookies() {
     const { path } = await native.chooseCookies()
     if (path) await store.dispatch('updateYtDlpPlaybackCookiesPath', path)
@@ -194,13 +224,8 @@ const capacitor = {
   },
   ytDlpCreateSession: labels => native.createSession(labels).then(result => result.path),
   ytDlpGetInfo: () => native.info(),
-  ytDlpCheckBinaryUpdate: binary => native.checkUpdate({ binary, channel: configuration().channel }),
-  ytDlpDownloadBinary: binary => native.update({ binary, channel: configuration().channel }),
-  setYtDlpBinaryDownloadProgressListener(callback) {
-    removeSettingsProgressListener?.()
-    removeSettingsProgressListener = callback ? listen('binaryProgress', callback) : null
-  },
-  handleYtDlpBinaryDownloadProgress: callback => listen('binaryProgress', callback),
+  ytDlpCheckBinaryUpdate: binary => native.checkUpdate({ binary, channel: store.getters.getYtDlpChannel }),
+  ytDlpDownloadBinary: binary => native.update({ binary, channel: store.getters.getYtDlpChannel }),
   addYtDlpBinaryDownloadProgressListener: callback => listen('binaryProgress', callback),
   addYtDlpBinaryUpdatedListener: callback => listen('binaryUpdated', callback),
   async ytDlpSearch(query, params = '', page = 1) {
@@ -255,12 +280,7 @@ const capacitor = {
   },
   async ytDlpGetPlaybackInfo(videoId, useAuthentication = false, includeSubtitles = true, liveFromStart = false, preferHls = false, forDownload = false) {
     const isYouTubeVideo = isVideoId(videoId)
-    if (!isYouTubeVideo) {
-      try {
-        const url = new URL(videoId)
-        if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password || videoId.length > 8192) return null
-      } catch { return null }
-    }
+    if (!isYouTubeVideo && !isYtDlpMediaUrl(videoId)) return null
     let rateLimitFallback = false
     try {
       const extractWithClients = (clientArguments) => {
@@ -328,33 +348,17 @@ const capacitor = {
       // YouTube's metadata links its channels already.
       const { completeYtDlpCreator, getCreatorUrl, resolveYtDlpCreatorAvatarUrl } = isYouTubeVideo ? NO_CREATOR_LOOKUP : await loadCreatorAvatarLookup()
       info = await completeYtDlpCreator(info, appFetch)
-      const creatorAvatarUrl = await resolveYtDlpCreatorAvatarUrl(info, appFetch)
+      const creatorAvatarUrl = await resolveYtDlpCreatorAvatarUrl(info, appFetch, { skipPlatforms: true })
       return {
         version: binaries.ytDlp.version,
         rateLimitFallback,
-        incomplete: info.incomplete === true,
-        noFormatsReason: toNonEmptyString(info.noFormatsReason),
-        title: toNonEmptyString(info.title),
-        description: toNonEmptyString(info.description),
-        uploader: toNonEmptyString(info.uploader),
-        uploaderUrl: toNonEmptyString(info.uploader_url) ?? getCreatorUrl(info),
-        uploaderThumbnail: info.channel ? null : creatorAvatarUrl,
-        channel: toNonEmptyString(info.channel),
-        channelUrl: toNonEmptyString(info.channel_url) ?? getCreatorUrl(info),
-        channelThumbnail: info.channel ? creatorAvatarUrl : null,
+        ...mapYtDlpPlaybackInfo(info, formats, { creatorUrl: getCreatorUrl(info), creatorAvatarUrl }),
+        // The shared mapper keeps the addresses as yt-dlp named them; an
+        // absurd one must not be retained whole or handed to the browser
         thumbnail: boundedMediaUrl(info.thumbnail),
-        webpageUrl: toNonEmptyString(info.webpage_url),
-        viewCount: toFiniteNumber(info.view_count),
-        uploadDate: toNonEmptyString(info.upload_date),
-        isLive: !!info.is_live,
-        liveStatus: toNonEmptyString(info.live_status),
-        duration: toFiniteNumber(info.duration),
-        externalMetadata: mapExternalPlaybackMetadata(info),
         hlsManifestUrl: boundedMediaUrl(info.manifest_url) ?? boundedMediaUrl(formats.find(format => format.protocol === 'm3u8_native' && format.manifest_url)?.manifest_url),
-        storyboardVtt: buildYtDlpStoryboardVtt([info.storyboard], toFiniteNumber(info.duration)),
         ...playbackCaptions,
         subtitleLanguages: includeSubtitles ? mapDownloadSubtitleLanguages(info.requested_subtitles, info.subtitles, isYouTubeVideo) : null,
-        formats: formats.filter(format => format.protocol !== 'mhtml').map(mapPlaybackFormat),
         streamRequests,
         mediaRequests,
       }

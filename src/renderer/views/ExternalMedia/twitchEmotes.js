@@ -1,6 +1,7 @@
 // @ts-check
 import { getTwitchEmoteImage } from '../../../twitchChannelEmotes.js'
 import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText } from '../../../platforms/request.js'
+import { createRequestCache } from '../../helpers/requestCache.js'
 
 /**
  * @typedef {{ name: string, src: string, srcset: string, zeroWidth?: boolean, provider?: EmoteProvider }} Emote
@@ -75,16 +76,6 @@ export function findTwitchEmotesByName(text, emoteIds) {
 }
 
 /**
- * @param {string} id
- * @param {string} name
- * @param {boolean} dark whether the emote shows on a dark background
- * @returns {Emote}
- */
-export function getTwitchEmote(id, name, dark) {
-  return { name, ...getTwitchEmoteImage(id, dark) }
-}
-
-/**
  * Splits a message into text and emotes. Twitch names the positions of its
  * own emotes, and the other services' emotes are the words that name one.
  * Zero-width emotes cover the emote before them.
@@ -125,10 +116,6 @@ export function splitTwitchMessage(text, twitchEmotes, emotes, dark, savedImages
 
   /** @param {string} value */
   const addWords = value => {
-    if (emotes.size === 0) {
-      addText(value)
-      return
-    }
     for (const word of value.split(/(\s+)/)) {
       const emote = word.trim() === '' ? undefined : emotes.get(word)
       if (emote) addEmote(emote)
@@ -136,19 +123,13 @@ export function splitTwitchMessage(text, twitchEmotes, emotes, dark, savedImages
     }
   }
 
-  if (!twitchEmotes?.length) {
-    addWords(text)
-    return hasEmotes ? parts : null
-  }
-
   const characters = Array.from(text)
   let position = 0
-  for (const range of twitchEmotes) {
+  for (const range of twitchEmotes ?? []) {
     if (range.start < position || range.end >= characters.length) continue
     addWords(characters.slice(position, range.start).join(''))
     const name = characters.slice(range.start, range.end + 1).join('')
-    const savedImage = savedImages?.get(range.id)
-    addEmote(savedImage ? { name, ...savedImage } : getTwitchEmote(range.id, name, dark))
+    addEmote({ name, ...(savedImages?.get(range.id) ?? getTwitchEmoteImage(range.id, dark)) })
     position = range.end + 1
   }
   addWords(characters.slice(position).join(''))
@@ -162,7 +143,7 @@ const BTTV_ZERO_WIDTH = new Set(['cvHazmat', 'cvMask', 'IceCold', 'SoSnowy', 'Sa
  * @param {unknown} list BetterTTV's emotes
  * @returns {Emote[]}
  */
-export function parseBttvEmotes(list) {
+function parseBttvEmotes(list) {
   if (!Array.isArray(list)) return []
   return list.flatMap(emote => {
     if (typeof emote?.code !== 'string' || emote.code === '' || !/^[a-f\d]{24}$/i.test(emote.id ?? '')) return []
@@ -252,12 +233,12 @@ const PROVIDERS = {
 }
 
 /** Later providers win when two share an emote name, like in chat clients that show them all. */
-export const EMOTE_PROVIDERS = /** @type {EmoteProvider[]} */ (['ffz', 'bttv', '7tv'])
+const EMOTE_PROVIDERS = /** @type {EmoteProvider[]} */ (['ffz', 'bttv', '7tv'])
 
 const CACHE_MS = 10 * 60 * 1000
 const REQUEST_TIMEOUT_MS = 15_000
-/** @type {Map<string, { time: number, emotes: Promise<Emote[]> }>} */
-const emoteCache = new Map()
+/** @type {ReturnType<typeof createRequestCache<Emote[]>>} */
+const requestEmotes = createRequestCache(CACHE_MS)
 
 /**
  * Loads a provider's global emotes, or a channel's. A channel that does not
@@ -267,17 +248,10 @@ const emoteCache = new Map()
  * @param {string | null} channelId the channel's Twitch user ID, null for the global emotes
  * @returns {Promise<Emote[]>}
  */
-export function loadEmotes(fetcher, provider, channelId) {
+function loadEmotes(fetcher, provider, channelId) {
   if (channelId !== null && !/^\d{1,20}$/.test(channelId)) return Promise.resolve([])
-  const key = `${provider}:${channelId ?? 'global'}`
-  // Expired lists go, so visiting many channels doesn't keep them all.
-  for (const [cachedKey, entry] of emoteCache) {
-    if (Date.now() - entry.time >= CACHE_MS) emoteCache.delete(cachedKey)
-  }
-  const cached = emoteCache.get(key)
-  if (cached && Date.now() - cached.time < CACHE_MS) return cached.emotes
   const source = PROVIDERS[provider]
-  const emotes = (async () => {
+  return requestEmotes(`${provider}:${channelId ?? 'global'}`, async () => {
     const response = await fetcher(channelId === null ? source.global : source.channel(channelId), {
       credentials: 'omit',
       referrerPolicy: 'no-referrer',
@@ -289,13 +263,7 @@ export function loadEmotes(fetcher, provider, channelId) {
       throw new Error(`${provider} emotes returned HTTP ${response.status}`)
     }
     return (channelId === null ? source.parseGlobal : source.parseChannel)(JSON.parse(await readLimitedText(response, MAX_PLATFORM_RESPONSE_BYTES)))
-  })()
-  emoteCache.set(key, { time: Date.now(), emotes })
-  // A failed request is tried again the next time chat opens.
-  emotes.catch(() => {
-    if (emoteCache.get(key)?.emotes === emotes) emoteCache.delete(key)
   })
-  return emotes
 }
 
 /**

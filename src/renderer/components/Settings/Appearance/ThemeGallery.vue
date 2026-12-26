@@ -280,16 +280,17 @@ import store from '../../../store/index'
 import { DEFAULT_SETTINGS } from '../../../store/modules/settings'
 import { getThemeClassification, hasFixedThemeColors } from '../../../../appearanceSettings'
 import { customThemeIdFromValue, isCustomThemeValue } from '../../../../customTheme'
-import { DEFAULT_MATERIAL_SEED_COLOR, MATERIAL_SEED_PRESETS, MATERIAL_SYSTEM_SEED, MATERIAL_THEME_VALUES, materialColorScheme, materialSeedPalette } from '../../../../materialTheme.js'
+import { materialColorScheme, materialSeedPalette } from '../../../../materialTheme.js'
+import { DEFAULT_MATERIAL_SEED_COLOR, MATERIAL_SEED_PRESETS, MATERIAL_SYSTEM_SEED, MATERIAL_THEME_VALUES } from '../../../../materialThemeConstants.js'
 import { DEFAULT_SIGNAL_ACCENT_COLOR, SIGNAL_ACCENT_PRESETS, SIGNAL_THEME_VALUES } from '../../../../signalTheme.js'
 import { colors } from '../../../helpers/colors'
 import { androidDynamicColors, getSystemAccentColor, registerMaterialTheme } from '../../../helpers/dynamicColors.js'
-import { restoreOverlayScrollTop } from '../../../helpers/overlayScrollbars'
 import { showToast } from '../../../helpers/utils'
 import { useScrollClamp } from '../../../composables/useScrollClamp'
+import { useSettingToggles } from '../../../composables/useSettingToggles'
 import { useColorTranslations } from '../../../composables/colors'
 import { baseThemeGroup, useThemeMode } from '../../../composables/baseThemes'
-import { useSystemDarkMode } from '../../../composables/useSystemDarkMode'
+import { usePhoneLayout } from '../../../composables/usePhoneLayout'
 
 // A failed chunk load (offline, or a deploy replaced the hashed files)
 // retries, then resets the mounted flag so the next click loads it again
@@ -350,7 +351,7 @@ const {
   systemPreview,
 } = useThemeMode()
 
-const systemDark = useSystemDarkMode()
+const systemDark = usePhoneLayout('(prefers-color-scheme: dark)')
 /** The theme list shown in System default mode; single theme modes always show their own. */
 const editing = ref(systemDark.value ? 'dark' : 'light')
 watch(mode, value => {
@@ -484,25 +485,16 @@ const colorSummary = computed(() => {
 })
 
 const THEME_SETTING_KEYS = ['baseTheme', 'systemLightTheme', 'systemDarkTheme', 'mainColor', 'secColor', 'materialSeedColor', 'signalAccentColor']
-const themeSettingsChanged = computed(() => THEME_SETTING_KEYS.some(key => store.state.settings[key] !== DEFAULT_SETTINGS[key]))
-function resetThemeSettings() {
-  for (const key of THEME_SETTING_KEYS) {
-    if (store.state.settings[key] !== DEFAULT_SETTINGS[key]) store.dispatch('resetSettingToDefault', key)
-  }
-}
+const { changed: themeSettingsChanged, reset: resetThemeSettings } = useSettingToggles(THEME_SETTING_KEYS)
 
 const subpageScroller = () => contentRef.value?.closest('.settingsSubpageScroll')
 useScrollClamp(subpageScroller, contentRef, {
   // Hidden under theme discovery or the theme editor, which use the same viewport.
   enabled: () => contentRef.value?.getClientRects().length > 0
 })
-watch(open, async (isOpen) => {
-  if (!isOpen) return
+watch(open, (isOpen) => {
   // Start with the theme the app currently shows.
-  if (mode.value === 'system') editing.value = systemDark.value ? 'dark' : 'light'
-  await nextTick()
-  const scroller = subpageScroller()
-  if (scroller) restoreOverlayScrollTop(scroller, 0)
+  if (isOpen && mode.value === 'system') editing.value = systemDark.value ? 'dark' : 'light'
 })
 </script>
 

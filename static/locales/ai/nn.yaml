@@ -484,7 +484,6 @@ History:
   History Older Than Days Removed: Sjåhistorikk eldre enn 1 dag er fjerna | Sjåhistorikk eldre enn {days} dagar er fjerna
   Any Date: Kva dato som helst
 Settings:
-  Experimental Badge: Eksperimentell
   YouTube Account Settings:
     Watch Posted Comments: "Overvak kommentarar eg legg ut, for svar"
     YouTube Account Settings: "YouTube-konto"
@@ -1483,7 +1482,7 @@ Settings:
     Managed Tools Update Started Template: Fann ei oppdatering for {tools}. Lastar ned…
     Managed Tools Update Finished Template: Oppdaterte {tools}
     Managed Tools Update Available Template: Ei oppdatering er tilgjengeleg for {tools}.
-    Managed Tools Update Source Notice: "OpenTubeX lastar ho ned direkte frå GitHub, så F-Droid og andre appbutikkar kontrollerer ho ikkje."
+    Managed Tools Update Source Notice: "Oppdateringar kjem direkte frå GitHub, så F-Droid og andre appbutikkar kontrollerer dei ikkje."
     Update Managed Tools: Oppdater
     Managed Tools Download Error Template: 'Klarte ikkje å laste ned dei forvalta verktøya: {errors}'
     Download Folder: Nedlastingsmappe
@@ -2032,6 +2031,8 @@ Settings:
     Import backup formats: "Støtta format: OpenTubeX (.zip), NewPipe-tryggleikskopi (.zip)"
     Feeds Skipped: Podkastar og andre straumar vart hoppa over. Slå på RSS-straumar under Abonnement › RSS-straumar, og importer så fila der for å følgje dei.
   Sync Settings:
+    Deletion Interrupted: "Slettinga vart avbroten før tenaren svara. Kontoen din kan alt vere sletta. Sjekk tilkoplinga og prøv igjen."
+    Separate profiles not supported: "Denne tenarversjonen støttar ikkje synkronisering av separate profilar. Dataa deira blir verande på denne eininga."
     Saved Privacy Key Login Hint: "Denne eininga har framleis personvernnøkkelen for denne kontoen, så du kan la personvernpassordfrasen stå tom."
     Pairing Unavailable: "Paring med ei anna eining krev ein synkroniseringstenar med ei https://-adresse som støttar sikker paring."
     Saved Privacy Key Rejected: "Den lagra personvernnøkkelen på denne eininga låser ikkje lenger opp dei synkroniserte dataa. Skriv inn personvernpassordfrasen din."
@@ -3504,6 +3505,7 @@ Tooltips:
     Apply Grayscale To: "«Videoar og bilete» held fargane i grensesnittet og gjer innhald som videoar, miniatyrbilete og avatarar grått. «Videoar og bilete som ikkje er lasta ned» held òg fargane i nedlasta videoar."
     Daily Watch Time Limit: "Tel det du har sett i dag på alle einingar som synkroniserer sjåstatistikk, inkludert Shorts."
     Daily Shorts Limit: "Tel Shorts du har sett på denne eininga i dag."
+    Limits Without Watch Statistics: "Tid du ser medan sjåstatistikk er slått av, tel ikkje lenger med etter at du har starta appen på nytt."
     Take a Break Reminder: "Set videoen på pause etter så lang sjåtid. Ein pause på 10 minutt eller meir startar teljinga på nytt."
     Bedtime Reminder: "Set videoen på pause og minner deg på å slutte å sjå mellom start- og sluttidspunktet."
     Shorten View Counts: "Viser tal som YouTube allereie har avrunda, i kortform, til dømes 14k i staden for 14 000. Nøyaktige tal blir viste i full lengd."
@@ -4303,6 +4305,7 @@ Text Translation:
   Unknown Language: "Språket i denne teksten er ukjent"
   Already In Language: "Denne meldinga er allereie på {language}"
   Confirm Download: "Omsetjing frå {source} til {target} på denne eininga treng språkmodellar ({size}) frå {host}."
+  Confirm Engine Download: "Omsetjing på denne eininga treng omsetjingsmotoren til Mozilla, som er eit program, og språkmodellar ({size}). Dei blir lasta ned direkte frå {host}, så F-Droid og andre appbutikkar kontrollerer dei ikkje."
   Browser Not Allowed To Download: "Mozilla lèt berre Firefox og Safari lasta ned språkmodellane sine. Opna nettappen i ein av dei for å omsetja på eininga."
 Invidious:
   Errors:

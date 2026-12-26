@@ -31,10 +31,7 @@ export function showsInAppNotifications(mode) {
   return normalized === 'both' || normalized === 'inApp'
 }
 
-/**
- * Whether notifications can appear as system notifications.
- * @param {unknown} mode
- */
+/** @param {unknown} mode */
 export function showsSystemNotifications(mode) {
   const normalized = normalizeNotificationMode(mode)
   return normalized === 'both' || normalized === 'system'

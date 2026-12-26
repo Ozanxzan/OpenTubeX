@@ -10,7 +10,6 @@
       <FtIcon
         :icon="['fas', 'triangle-exclamation']"
         class="settingsNoticeIcon"
-        aria-hidden="true"
       />
       <span>{{ $t('Settings.Proxy Settings.Proxy Warning') }}</span>
     </p>
@@ -316,10 +315,6 @@ function handleUpdateProxyPassword(value) {
 }
 
 async function handlePickVideoIpBlockRecoveryScriptPath() {
-  if (!process.env.IS_ELECTRON || typeof window.ftElectron?.chooseIpBlockRecoveryScript !== 'function') {
-    return
-  }
-
   try {
     await window.ftElectron.chooseIpBlockRecoveryScript()
   } catch (error) {

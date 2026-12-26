@@ -1,39 +1,31 @@
-import { app, net, session } from 'electron'
-import { stat } from 'node:fs/promises'
+import { net, session } from 'electron'
 import * as http from 'node:http'
 import * as https from 'node:https'
 
 import { getApiOrder } from '../apiBackends'
 import { IpcChannels } from '../constants'
 import { videoMetadataCache } from '../datastores'
-import { desktopDatastorePaths } from '../datastores/sqliteNode'
 import { fetchCastMedia, resolveCastMediaAddresses } from './castMediaServer'
 import { fetchOriginalTitle } from './originalTitle'
+import { createSlots } from '../renderer/helpers/concurrent-map'
 import { createSerialQueue } from '../serialQueue.js'
-import { isNonPublicNetworkAddress } from './utils'
+import { isNonPublicNetworkHost, readAtMost } from './utils'
 import { handleTrusted, sendToAppWindows } from './ipc'
 import { readSetting } from './settings'
 import { isVideoId } from '../sharedUtils'
+
 const MAX_TITLE_LENGTH = 10_000
 const MAX_DESCRIPTION_LENGTH = 1_000_000
 const MAX_THUMBNAIL_DATA_URL_LENGTH = 8_000_000
-const ORIGINAL_TITLE_LOOKUP_CONCURRENCY = 4
 const CARD_TITLE_LIMIT = 2000
-
-const enqueue = createSerialQueue()
-// Feeds fetched before a clear may finish saving after it.
-let clearedAt = 0
 
 /**
  * Runs an operation on the cache after the ones before it, so it cannot
  * write again what a clear removed.
- * @template T
- * @param {() => Promise<T>} operation
- * @returns {Promise<T>}
  */
-export function enqueueVideoMetadataCacheTask(operation) {
-  return enqueue(operation)
-}
+export const enqueueVideoMetadataCacheTask = createSerialQueue()
+// Feeds fetched before a clear may finish saving after it.
+let clearedAt = 0
 
 /** When the cache was last cleared, so observations made before can be dropped. */
 export function getVideoMetadataCacheClearedAt() {
@@ -201,7 +193,7 @@ async function findFeedTitles(videoId) {
  * @param {{ videoId: string, title: string, description: string, descriptionHtml?: string, localizedTitle?: string, localizedDescription?: string, localizedDescriptionHtml?: string, thumbnailUrl: string, thumbnail: string | null, observedAt?: number }} input
  */
 export function updateVideoMetadataCache(input) {
-  return enqueue(async () => {
+  return enqueueVideoMetadataCacheTask(async () => {
     if (!isVideoId(input?.videoId)) {
       throw new TypeError('Invalid video ID')
     }
@@ -308,9 +300,7 @@ export function updateVideoMetadataCache(input) {
  */
 const cardTitles = new Map()
 
-let runningLookups = 0
-/** @type {(() => void)[]} */
-const waitingLookups = []
+const lookupSlots = createSlots(4)
 /** @type {Map<string, Promise<{ title: string | null | undefined, lookedUpAt: number }>>} */
 const pendingLookups = new Map()
 
@@ -323,23 +313,10 @@ const pendingLookups = new Map()
 function lookUpOriginalTitle(videoId) {
   let lookup = pendingLookups.get(videoId)
   if (!lookup) {
-    lookup = (async () => {
-      if (runningLookups < ORIGINAL_TITLE_LOOKUP_CONCURRENCY) {
-        runningLookups += 1
-      } else {
-        // A finished lookup hands its slot to the next one.
-        await new Promise(resolve => waitingLookups.push(resolve))
-      }
-      try {
-        const lookedUpAt = Date.now()
-        return { title: await fetchOriginalTitle((input, init) => net.fetch(input, init), videoId), lookedUpAt }
-      } finally {
-        const next = waitingLookups.shift()
-        if (next) next()
-        else runningLookups -= 1
-        pendingLookups.delete(videoId)
-      }
-    })()
+    lookup = lookupSlots.run(async () => {
+      const lookedUpAt = Date.now()
+      return { title: await fetchOriginalTitle((input, init) => net.fetch(input, init), videoId), lookedUpAt }
+    }).finally(() => pendingLookups.delete(videoId))
     pendingLookups.set(videoId, lookup)
   }
   return lookup
@@ -408,7 +385,7 @@ export async function recordFeedVideoTitles(observations, { lookUpTitles = true 
     originalTitles = new Map(await Promise.all(lookupIds.map(async videoId => [videoId, await lookUpOriginalTitle(videoId)])))
   }
 
-  await enqueue(async () => {
+  await enqueueVideoMetadataCacheTask(async () => {
     const stored = await videoMetadataCache.findAsync({ _id: { $in: ids } })
     const documents = new Map(stored.map(doc => [doc._id, doc]))
     const changed = new Map()
@@ -509,7 +486,7 @@ export function recordOriginalFeedTitles(titles) {
     if (cardTitles.size > CARD_TITLE_LIMIT) cardTitles.delete(cardTitles.keys().next().value)
   }
 
-  return enqueue(async () => {
+  return enqueueVideoMetadataCacheTask(async () => {
     const documents = new Map((await videoMetadataCache.findAsync({ _id: { $in: valid.map(({ videoId }) => feedTitlesId(videoId)) } }))
       .map(doc => [doc._id, doc]))
     const changed = new Map()
@@ -568,25 +545,10 @@ export async function recordSubscriptionFeedTitles(updates) {
   }
 }
 
-export async function getVideoMetadataCacheSize() {
-  // A linked legacy file keeps the cache beside its target. The legacy file
-  // itself stays until the start after its import.
-  const { filename, legacy } = desktopDatastorePaths(app.getPath('userData'), 'video-metadata-cache')
-  const sizes = await Promise.all([filename, `${filename}-wal`, `${filename}-shm`, legacy].map(async path => {
-    try {
-      return (await stat(path)).size
-    } catch (error) {
-      if (error?.code === 'ENOENT') return 0
-      throw error
-    }
-  }))
-  return sizes.reduce((total, size) => total + size, 0)
-}
-
-export function clearVideoMetadataCache() {
+function clearVideoMetadataCache() {
   clearedAt = Date.now()
   cardTitles.clear()
-  return enqueue(async () => {
+  return enqueueVideoMetadataCacheTask(async () => {
     await videoMetadataCache.dropDatabaseAsync()
   })
 }
@@ -601,24 +563,6 @@ const VIDEO_METADATA_THUMBNAIL_MIME_TYPES = new Set([
   'image/webp'
 ])
 
-async function isAllowedNetworkMediaUrl(parsedUrl, allowedPrivateOrigin) {
-  if (!['http:', 'https:'].includes(parsedUrl.protocol)) return false
-  if (parsedUrl.origin === allowedPrivateOrigin) return true
-
-  const hostname = parsedUrl.hostname.startsWith('[') && parsedUrl.hostname.endsWith(']')
-    ? parsedUrl.hostname.slice(1, -1)
-    : parsedUrl.hostname
-
-  try {
-    const { endpoints } = await session.defaultSession.resolveHost(hostname, {
-      cacheUsage: 'disallowed'
-    })
-    return endpoints.length > 0 && endpoints.every(({ address }) => !isNonPublicNetworkAddress(address))
-  } catch {
-    return false
-  }
-}
-
 /**
  * Requests one hop without following redirects, or returns null for a refused destination.
  * @param {URL} parsedUrl
@@ -627,13 +571,15 @@ async function isAllowedNetworkMediaUrl(parsedUrl, allowedPrivateOrigin) {
  * @returns {Promise<Response | null>}
  */
 export async function fetchVideoMetadataThumbnailHop(parsedUrl, allowedPrivateOrigin, signal) {
-  if (await session.defaultSession.resolveProxy(parsedUrl.href) === 'DIRECT') {
+  const route = await session.defaultSession.resolveProxy(parsedUrl.href)
+  const resolveAddresses = () => resolveCastMediaAddresses(
+    parsedUrl,
+    url => url.origin === allowedPrivateOrigin,
+    hostname => session.defaultSession.resolveHost(hostname, { cacheUsage: 'disallowed' })
+  )
+  if (route === 'DIRECT') {
     // Connect only to the validated addresses, as a second lookup could rebind to the local network.
-    const addresses = await resolveCastMediaAddresses(
-      parsedUrl,
-      url => url.origin === allowedPrivateOrigin,
-      hostname => session.defaultSession.resolveHost(hostname, { cacheUsage: 'disallowed' })
-    )
+    const addresses = await resolveAddresses()
     if (!addresses) return null
 
     // Node's client sends no cookies and has no HTTP cache.
@@ -645,8 +591,11 @@ export async function fetchVideoMetadataThumbnailHop(parsedUrl, allowedPrivateOr
     })
   }
 
-  // The proxy resolves the hostname, so this connection cannot be pinned here.
-  if (!await isAllowedNetworkMediaUrl(parsedUrl, allowedPrivateOrigin)) return null
+  // The proxy resolves the hostname, so this connection cannot be pinned here. A route
+  // such as `PROXY host; DIRECT` connects directly when the proxy fails.
+  if (!['http:', 'https:'].includes(parsedUrl.protocol)) return null
+  if (parsedUrl.origin !== allowedPrivateOrigin &&
+    (route.includes('DIRECT') ? !await resolveAddresses() : isNonPublicNetworkHost(parsedUrl.hostname))) return null
 
   return net.fetch(parsedUrl.href, {
     // Thumbnail replacements often keep the same URL. Comparing a cached
@@ -670,13 +619,8 @@ export function setupVideoMetadataCacheIpc({ getConfiguredApiServerUrl }) {
   async function fetchVideoMetadataThumbnail(url) {
     if (typeof url !== 'string' || url.length > 20_000) return null
 
-    let parsedUrl
-    try {
-      parsedUrl = new URL(url)
-    } catch {
-      return null
-    }
-    if (!['http:', 'https:'].includes(parsedUrl.protocol)) return null
+    let parsedUrl = URL.parse(url)
+    if (!['http:', 'https:'].includes(parsedUrl?.protocol)) return null
 
     let allowedPrivateOrigin = null
     try {
@@ -686,14 +630,13 @@ export function setupVideoMetadataCacheIpc({ getConfiguredApiServerUrl }) {
       }
     } catch { }
 
-    const abortController = new AbortController()
-    const timeout = setTimeout(() => abortController.abort(), 15_000)
+    const signal = AbortSignal.timeout(15_000)
 
     try {
       let response
 
       for (let redirectCount = 0; redirectCount <= MAX_VIDEO_METADATA_THUMBNAIL_REDIRECTS; redirectCount += 1) {
-        response = await fetchVideoMetadataThumbnailHop(parsedUrl, allowedPrivateOrigin, abortController.signal)
+        response = await fetchVideoMetadataThumbnailHop(parsedUrl, allowedPrivateOrigin, signal)
         if (!response) return null
 
         if (response.status < 300 || response.status >= 400) break
@@ -707,7 +650,6 @@ export function setupVideoMetadataCacheIpc({ getConfiguredApiServerUrl }) {
         if (parsedUrl.href.length > 20_000) return null
       }
 
-      if (!response) return null
       const mimeType = response.headers.get('content-type')?.split(';', 1)[0].toLowerCase()
       const contentLength = Number(response.headers.get('content-length'))
 
@@ -720,30 +662,11 @@ export function setupVideoMetadataCacheIpc({ getConfiguredApiServerUrl }) {
         return null
       }
 
-      const chunks = []
-      let byteLength = 0
-      const reader = response.body.getReader()
-
-      while (true) {
-        const { done, value } = await reader.read()
-        if (done) break
-
-        byteLength += value.byteLength
-        if (byteLength > MAX_VIDEO_METADATA_THUMBNAIL_BYTES) {
-          await reader.cancel()
-          return null
-        }
-        chunks.push(Buffer.from(value))
-      }
-
-      return `data:${mimeType};base64,${Buffer.concat(chunks).toString('base64')}`
+      const { data, complete } = await readAtMost(response, MAX_VIDEO_METADATA_THUMBNAIL_BYTES)
+      return complete ? `data:${mimeType};base64,${data.toString('base64')}` : null
     } catch (error) {
-      if (error?.name !== 'AbortError') {
-        console.warn('Could not cache the video thumbnail', error)
-      }
+      if (!signal.aborted) console.warn('Could not cache the video thumbnail', error)
       return null
-    } finally {
-      clearTimeout(timeout)
     }
   }
 
@@ -770,6 +693,4 @@ export function setupVideoMetadataCacheIpc({ getConfiguredApiServerUrl }) {
     sendToAppWindows(IpcChannels.VIDEO_METADATA_CACHE_CLEARED)
     return true
   }, false)
-
-  handleTrusted(IpcChannels.VIDEO_METADATA_CACHE_GET_SIZE, () => getVideoMetadataCacheSize(), 0)
 }

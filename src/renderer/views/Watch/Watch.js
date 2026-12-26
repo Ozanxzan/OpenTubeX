@@ -8,7 +8,7 @@ import WatchVideoStats from '../../components/WatchVideoStats/WatchVideoStats.vu
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
 import { useOwnRoute } from '../../composables/useOwnRoute'
 import { usePanelSize } from '../../composables/usePanelSize'
-import { holdRootClass } from '../../helpers/rootClasses'
+import { useRootClass } from '../../helpers/rootClasses'
 import {
   connectionEvents,
   initializeNetworkRecovery,
@@ -44,8 +44,7 @@ import CommentSection from '../../components/CommentSection/CommentSection.vue'
 import WatchVideoLiveChat from '../../components/WatchVideoLiveChat/WatchVideoLiveChat.vue'
 import WatchVideoPlaylist from '../../components/WatchVideoPlaylist/WatchVideoPlaylist.vue'
 import WatchVideoQueue from '../../components/WatchVideoQueue/WatchVideoQueue.vue'
-import PhoneQueueButton from '../../components/PhoneQueueButton/PhoneQueueButton.vue'
-import PhonePlaylistButton from '../../components/PhonePlaylistButton/PhonePlaylistButton.vue'
+import PhonePanelButton from '../../components/PhonePanelButton/PhonePanelButton.vue'
 import WatchVideoRecommendations from '../../components/WatchVideoRecommendations/WatchVideoRecommendations.vue'
 import WatchTvUpNext from '../../components/WatchTvUpNext/WatchTvUpNext.vue'
 import FtAgeRestricted from '../../components/FtAgeRestricted/FtAgeRestricted.vue'
@@ -73,7 +72,7 @@ import { isHistoryEntryWatched } from '../../helpers/history'
 import { liveReminder, supportsLiveReminders } from '../../helpers/liveReminders'
 import { markVideoNotificationsRead } from '../../helpers/notificationHistory'
 import { markWatchedThreadOpened } from '../../helpers/commentReplyNotifications'
-import { isVideoHiddenByPreferences } from '../../helpers/subscriptions'
+import { isVideoHiddenByPreferences } from '../../helpers/subscriptionFilters'
 import { requestQueuedPlayback, takeQueuedPlayback } from '../../helpers/queuedPlayback'
 import { parseLocalVideoGames } from '../../helpers/video-games'
 import { parseLocalVideoDescriptionSections } from '../../helpers/video-description-sections'
@@ -82,7 +81,6 @@ import { getRequestLanguage, getYouTubeTextLanguage, parseInRequestLanguage, par
 import { addAppExitTask, trackAppExitWrite } from '../../helpers/appExit.js'
 import { parseLocalVideoMusicTracks, parseVideoMusicTracks } from '../../helpers/video-music'
 import {
-  buildChaptersVttFile,
   buildVTTFileLocally,
   formatNumber,
   formatSubscriberCount,
@@ -91,6 +89,7 @@ import {
   pickLocalStoryboard,
   showToast,
 } from '../../helpers/utils'
+import { removeVideoFromPlaylist, saveVideoInPlaylist } from '../../helpers/playlistVideos'
 import {
   areLocalCommentsDisabled,
   generateAudioTrackField,
@@ -176,6 +175,7 @@ import { channelPreferencesComputed, channelPreferencesMethods } from './channel
 import { castingComputed, castingMethods } from './casting'
 import { playerHandoffMethods } from './playerHandoff'
 import { MAX_VIDEO_CHAPTERS, videoChaptersMethods } from './videoChapters'
+import { createVideoState } from './videoState'
 
 /**
  * @typedef {{
@@ -191,10 +191,14 @@ import { MAX_VIDEO_CHAPTERS, videoChaptersMethods } from './videoChapters'
  *     osVersion: string
  *   }
  * }} SabrData
+ *
+ * @typedef {{ loadGeneration: number, videoId: string, isCurrent: () => boolean }} VideoLoad what `captureLoad` returns
  */
 
 // Loading the language detector takes about 0.2 seconds, so this only stops a stalled one from delaying playback
 const LANGUAGE_DETECTION_TIMEOUT_MS = 1000
+// How long the start of a video waits to learn whether it is music
+const MUSIC_LOOKUP_TIMEOUT_MS = 1000
 let nextSabrSchemeId = 0
 
 /**
@@ -267,8 +271,7 @@ export default defineComponent({
     'watch-video-live-chat': WatchVideoLiveChat,
     'watch-video-playlist': WatchVideoPlaylist,
     'watch-video-queue': WatchVideoQueue,
-    PhoneQueueButton,
-    PhonePlaylistButton,
+    PhonePanelButton,
     'watch-video-recommendations': WatchVideoRecommendations,
     'ft-age-restricted': FtAgeRestricted,
     FtSubscribeButton,
@@ -341,7 +344,7 @@ export default defineComponent({
   },
   data: function () {
     return {
-      mobilePanel: null,
+      ...createVideoState(),
       startNextVideoInFullscreen: false,
       startNextVideoInPortraitFullscreen: false,
       startNextVideoInFullscreenOrientation: null,
@@ -380,24 +383,12 @@ export default defineComponent({
       videoPlayerLoaded: false,
       /** @type {boolean|null} */
       isFamilyFriendly: null,
-      // The video plays while its /next data is still loading
-      watchNextPending: false,
       // Rendering comments and recommendations keeps the renderer busy for
       // about a second, which the player's first media would wait for
       secondaryContentReady: false,
       secondaryContentTimer: null,
-      commentsDisabled: false,
-      commentsLoaded: false,
       commentsLoading: false,
-      commentPreviews: [],
-      liveChatLoaded: false,
-      transcriptLoaded: false,
       isLive: false,
-      /** @type {boolean | null} */
-      isLiveDvrEnabled: null,
-      isPremiere: false,
-      liveChatIsReplay: false,
-      liveChatOpen: true,
       isLiveContent: false,
       isUpcoming: false,
       isPostLiveDvr: false,
@@ -407,13 +398,9 @@ export default defineComponent({
       isShort: false,
       useCustomShortsPlayerForCurrentVideo: false,
       videoAspectRatio: null,
-      shortsLinkedVideo: null,
       /** @type {ReturnType<typeof createShortsFeedNavigation> | null} */
       shortsNavigation: null,
       shortsViewportHeight: getViewportHeight(),
-      shortsPlaybackCompleted: false,
-      shortsCompletionBlockedBySeek: false,
-      shortsPlaybackAfterSeekSeconds: 0,
       shortsPlaybackCache: markRaw(new ShortsPlaybackCache()),
       /** @type {import('../../helpers/api/reload-player-metadata.js').PlaybackMetadata} */
       playbackMetadata: markRaw(new Map()),
@@ -424,150 +411,64 @@ export default defineComponent({
       videoLoadGeneration: 0,
       playerLoadGeneration: 0,
       preparingVideoLoadGeneration: null,
-      hasAiGeneratedContent: false,
       contentDisclosures: null,
-      /** @type {import('../../helpers/api/local').LocalInfoPanel[] | null} */
-      infoPanels: null,
-      hasPaidPromotion: false,
-      paidPromotionDurationMs: 10000,
       upcomingTimestamp: null,
-      upcomingTimeLeft: null,
       supportsLiveReminders,
-      liveReminderActive: false,
-      liveReminderLoading: false,
-      liveReminderNow: Date.now(),
       liveReminderStartTimer: null,
       downloadedPlaybackFallbackTimer: null,
-      removeLiveReminderUpdatedListener: null,
-      removeVideoMetadataCacheClearedListener: null,
-      removeIpBlockRecoveryScriptFinishedListener: null,
       /** @type {'dash' | 'audio' | 'legacy'} */
       activeFormat: 'legacy',
-      /** @type {'dash' | 'legacy' | null} */
-      localFilePlayback: false,
-      downloadedPlaybackWithoutMetadata: false,
-      downloadedMetadataLoading: false,
       isOffline: getConnectionState() === 'offline',
       waitingOrigins: getWaitingOrigins(),
       retryingConnection: false,
       thumbnail: '',
       videoId: '',
       videoTitle: '',
-      hasResolvedVideoTitle: false,
       // Shows the creator's title instead of DeArrow's, like the toggle on cards
       showOriginalTitle: false,
       videoDescription: '',
-      videoSummary: [],
       videoDescriptionHtml: '',
-      videoMetadataHistory: null,
-      /**
-       * The creator's title and description, and YouTube's translation of them,
-       * when the local API resolved them. The metadata history keeps the originals
-       * whichever of them the page shows. The description is plain text, the HTML
-       * ones are how the page renders the original and the translation.
-       * @type {{ title: string, description: string, descriptionHtml: string, localizedTitle: string, localizedDescriptionHtml: string } | null}
-       */
-      videoMetadataTexts: null,
-      /** The spoken language of the video, when YouTube tells it */
-      originalVideoLanguage: null,
-      videoCategory: '',
-      videoTags: [],
-      /** @type {import('../../helpers/video-games').LocalVideoGame[]} */
-      videoGames: [],
-      /** @type {import('../../helpers/video-description-sections').VideoDescriptionSection[]} */
-      videoDescriptionSections: [],
-      /** @type {import('../../helpers/video-music').VideoMusicTrack[]} */
-      videoMusicTracks: [],
       license: '',
       videoViewCount: null,
       videoLikeCount: null,
       videoDislikeCount: null,
       videoLengthSeconds: 0,
       videoChapters: [],
-      videoPopularity: [],
       videoCurrentChapterIndex: 0,
       /** @type {'chapters' | 'autoChapters' | 'keyMoments'} */
       videoChaptersKind: 'chapters',
       channelName: '',
-      channelVerified: false,
-      channelVerifiedArtist: false,
       channelThumbnail: '',
       channelId: '',
-      channelCollaborators: [],
-      channelSubscriptionCount: null,
       channelSubscriptionCountText: '',
       videoPublished: 0,
       premiereDate: undefined,
       videoStoryboardSrc: '',
-      videoAnnotations: [],
       /** @type {string|null} */
       manifestSrc: null,
       /** @type {(MANIFEST_TYPE_DASH|MANIFEST_TYPE_HLS|MANIFEST_TYPE_SABR)} */
       manifestMimeType: MANIFEST_TYPE_DASH,
       /** @type {SabrData | null} */
       sabrData: null,
-      /**
-       * Which engine provided the streams that are currently loaded.
-       * @type {'built-in' | 'yt-dlp'}
-       */
-      activePlaybackEngine: 'built-in',
-      /** @type {string | null} the yt-dlp version that extracted the current streams */
-      activePlaybackEngineVersion: null,
-      /**
-       * The online streams stay cached while a downloaded file is selected so
-       * changing playback sources does not have to reload the watch page.
-       * @type {(import('../../helpers/player/playbackSource').PlaybackSource & {
-       *   activeFormat: 'dash' | 'audio' | 'legacy',
-       *   hasBeenLoaded: boolean
-       * }) | null}
-       */
-      onlinePlaybackSource: null,
       playbackSourceKey: 0,
-      localPlaybackDownloadId: null,
-      localPlaybackFilePath: null,
-      // Kept with the source, since clearing the download from the list keeps its file playing
-      localPlaybackIsSection: false,
-      // The section's own length, which digital wellbeing limits count
-      localPlaybackSectionSeconds: null,
       // Whether the user switched this video to its online stream.
       onlinePlaybackChosen: false,
-      sabrPlaybackLoaded: false,
-      /**
-       * The built-in streams, kept while yt-dlp's play so it can fall back to them.
-       * @type {import('../../helpers/player/playbackSource').PlaybackSource | null}
-       */
-      builtInPlaybackSource: null,
       /** @type {'built-in' | 'yt-dlp' | null} */
       playbackEngineFallbackTarget: null,
       playbackEngineSwitchGeneration: 0,
-      // yt-dlp is a separate process that takes a while to extract the streams. The
-      // metadata is already there at that point, so the rest of the page is shown
-      // immediately and only the player waits behind a thumbnail placeholder.
-      ytDlpStreamsPending: false,
-      vrStreamsPending: false,
       legacyFormats: [],
       webDownloadOptions: [],
       chromecastActive: false,
       dlnaCastActive: false,
       chromecastStatus: null,
       captions: [],
-      captionTranslations: [],
-      currentTime: 0,
       liveChatSeekRequest: null,
       showTranscript: false,
       // The video the user opened the transcript for, which it stays open after.
       transcriptRequestedVideoId: '',
-      showSidebarChapters: false,
       showSidebarSponsorBlock: false,
-      sponsorBlockInfoLoading: false,
-      sponsorBlockInfoPendingUuid: null,
-      sponsorBlockInfoSegments: [],
-      sponsorBlockInfoSubmissionEnabled: false,
-      sponsorBlockContributionStats: null,
-      sponsorBlockContributionStatsError: false,
-      sponsorBlockContributionStatsLoaded: false,
-      sponsorBlockContributionStatsLoading: false,
-      videoChapterThumbnails: [],
+      // The player's segments and stats, as the panel's props
+      sponsorBlockInfo: { segments: [] },
       /** @type {number | null} */
       videoLoopedChapterIndex: null,
       shortsMetadataOpen: false,
@@ -582,10 +483,6 @@ export default defineComponent({
       },
       /** @type {'EQUIRECTANGULAR' | 'EQUIRECTANGULAR_THREED_TOP_BOTTOM' | 'MESH'| null} */
       vrProjection: null,
-      /** @type {number | null} */
-      loudnessDb: null,
-      /** @type {Record<string, number>} */
-      audioFormatLoudnessDb: {},
       autoplayNextRecommendedVideo: false,
       autoplayNextPlaylistVideo: false,
       recommendedVideos: [],
@@ -623,45 +520,14 @@ export default defineComponent({
       errorMessage: null,
       /** @type {string[]|null} */
       customErrorIcon: null,
-      /** @type {'age' | 'members' | null} */
-      restrictedPlaybackError: null,
-      /**
-       * Whether the video has a members-only badge, or null until the metadata
-       * that would show it has loaded
-       * @type {boolean | null}
-       */
-      isMembersOnlyVideo: null,
-      /** @type {'private' | 'drm' | 'paid' | null} */
-      nonRetryablePlaybackError: null,
-      /**
-       * Why only the trailer plays, when YouTube sends it in place of a paid video
-       * @type {string | null}
-       */
-      paidTrailerMessage: null,
-      skipUnavailablePlaylistVideo: false,
       videoGenreIsMusic: false,
-      /** @type {(typeof MUSIC_MEDIA_TYPE)[keyof typeof MUSIC_MEDIA_TYPE]} */
-      musicMediaType: MUSIC_MEDIA_TYPE.UNKNOWN,
       /** @type {Date|null} */
       streamingDataExpiryDate: null,
-      /** @type {(() => Promise<import('youtubei.js').YT.VideoInfo | null>) | null} */
-      refreshVisionOsStreams: null,
-      visionOsStreamsRefreshPending: false,
-      /** @type {(() => Promise<import('youtubei.js').Misc.Format[]>) | null} */
-      loadWebLegacyFormats: null,
       formatSelectionGeneration: 0,
       currentPlaybackRate: null,
-      /** @type {boolean | null} null until the player reports it */
-      playbackRateAdjustable: null,
       currentVideoQuality: null,
-      /** @type {string|null} the language to save for the playing audio track, null without a choice */
-      currentAudioTrack: null,
       /** @type {Map<string, import('../../helpers/player/defaultAudioTrack').PickedAudioTrack>} the user's choices, by video ID */
       pickedAudioTracks: new Map(),
-      /** @type {boolean|null} */
-      currentSubtitlesState: null,
-      /** @type {number|null} */
-      currentVolume: null,
 
       // Local, non-persistent toggle for temporarily disabling SponsorBlock auto-skipping
       sponsorBlockAutoSkipTemporarilyDisabled: false,
@@ -677,7 +543,6 @@ export default defineComponent({
        */
       playerHandoffState: null,
       preserveTitleOnNextReload: false,
-      ipBlockDetectedInCurrentChain: false,
       /** @type {string|null} the video the user asked to play with the YouTube account */
       youTubeAccountPlaybackVideoId: null,
       /** @type {string|null} the googlevideo origin the failed stream waits for */
@@ -731,6 +596,64 @@ export default defineComponent({
       return this.watchNextPending || (this.isLive && !this.isLiveContent) || this.videoPublished > 0 ||
         (this.videoViewCount != null && !this.$store.getters.getHideVideoViews)
     },
+    /** What the video info shows on the page and in the Shorts details. */
+    videoInfoProps() {
+      return {
+        displayTitle: this.displayVideoTitle,
+        canShowOriginalTitle: this.deArrowTitle !== null,
+        showingOriginalTitle: this.showOriginalTitle,
+        channelVerified: this.channelVerified,
+        channelVerifiedArtist: this.channelVerifiedArtist,
+        channelCollaborators: this.channelCollaborators,
+        metadataPending: this.watchNextPending,
+        playlistVideoData: this.addToPlaylistVideoData,
+        offline: this.isOffline,
+        category: this.videoCategory,
+        downloadAvailable: this.downloadAvailable,
+        canChangePlaybackEngine: this.canChangePlaybackEngine,
+        metadataHistory: this.videoMetadataHistory,
+        isAgeRestricted: this.isFamilyFriendly === false,
+        hasAiGeneratedContent: this.hasAiGeneratedContent,
+        sponsorBlockFullVideoCategory: this.sponsorBlockFullVideoCategory,
+        activeFormat: this.activeFormat,
+        playbackEngine: this.activePlaybackEngine,
+        playbackEngineVersion: this.activePlaybackEngineVersion,
+        playbackEngineSelection: this.playbackEngineSelection,
+        streamType: this.playbackStreamType,
+        dashAvailable: this.dashFormatAvailable,
+        legacyAvailable: this.legacyFormatAvailable,
+        audioAvailable: this.audioFormatAvailable,
+        localFilePlayback: this.localFilePlayback,
+        localPlaybackDownloads: this.localPlaybackDownloads,
+        currentPlaybackRate: this.currentPlaybackRate,
+        playbackRateAdjustable: this.playbackRateAdjustable,
+        currentVideoQuality: this.currentVideoQuality,
+        currentAudioTrack: this.currentAudioTrack,
+        currentSubtitlesState: this.currentSubtitlesState,
+        currentVolume: this.currentVolume,
+        sponsorBlockAvailable: this.useSponsorBlock,
+        transcriptOpen: this.phonePanelsEnabled ? this.mobilePanel === 'transcript' : this.showTranscript,
+        transcriptAvailable: this.transcriptAvailable,
+        onChangePlaybackEngine: this.handlePlaybackEngineChange,
+        onUseLocalSource: this.useLocalPlaybackSource,
+        onUseOnlineSource: this.useOnlinePlaybackSource,
+        onToggleOriginalTitle: () => { this.showOriginalTitle = !this.showOriginalTitle },
+        onOpenDownload: this.openVideoDownloadPrompt,
+        onSaveChannelPreference: this.saveChannelPreferenceManually,
+      }
+    },
+    videoDescriptionProps() {
+      return {
+        description: this.videoDescription,
+        descriptionHtml: this.videoDescriptionHtml,
+        tags: this.videoTags,
+        license: this.license,
+        contentDisclosures: this.contentDisclosures,
+        games: this.videoGames,
+        sections: this.videoDescriptionSections,
+        musicTracks: this.videoMusicTracks,
+      }
+    },
     isMusicVideo: function () {
       // Lists pass on YouTube's music badge, which also covers music videos outside the Music category
       return this.videoGenreIsMusic || this.tabRoute.query.musicVideo === 'true'
@@ -747,7 +670,7 @@ export default defineComponent({
       return this.$store.getters.getTimeFormat
     },
     sponsorBlockFullVideoCategory: function () {
-      return selectSponsorBlockFullVideoLabel(this.sponsorBlockInfoSegments)?.category ?? null
+      return selectSponsorBlockFullVideoLabel(this.sponsorBlockInfo.segments)?.category ?? null
     },
     // Descriptions are omitted from saved playlist entries.
     addToPlaylistVideoData: function () {
@@ -759,7 +682,9 @@ export default defineComponent({
         lengthSeconds: this.videoLengthSeconds,
         published: this.videoPublished,
         ...(this.videoViewCount != null ? { viewCount: this.videoViewCount } : {}),
-        premiereDate: this.premiereDate
+        premiereDate: this.premiereDate,
+        isMembersOnly: this.restrictedPlaybackError === 'members' || this.isMembersOnlyVideo === true,
+        ...(this.isMusicVideo ? { isMusic: true } : {})
       }
     },
     historyEntry: function () {
@@ -896,11 +821,8 @@ export default defineComponent({
     hideEndScreenAnnotations: function () {
       return this.$store.getters.getHideEndScreenAnnotations
     },
-    hidePaidPromotion: function () {
-      return this.$store.getters.getHidePaidPromotion
-    },
     showPaidPromotion: function () {
-      return this.hasPaidPromotion && !this.hidePaidPromotion
+      return this.hasPaidPromotion && !this.$store.getters.getHidePaidPromotion
     },
     hideLiveChat: function () {
       return this.$store.getters.getHideLiveChat
@@ -1019,20 +941,10 @@ export default defineComponent({
       return this.deArrowTitle && !this.showOriginalTitle ? this.deArrowTitle : this.videoTitle
     },
     useSponsorBlock: function () {
-      return (!this.isOffline || this.sponsorBlockInfoSegments.length > 0) && this.$store.getters.getUseSponsorBlock
+      return (!this.isOffline || this.sponsorBlockInfo.segments.length > 0) && this.$store.getters.getUseSponsorBlock
     },
     useReturnYouTubeDislikes: function () {
       return this.$store.getters.getUseReturnYouTubeDislikes
-    },
-
-    chaptersSrc() {
-      if (this.videoChapters.length > 0) {
-        const vttText = buildChaptersVttFile(this.videoChapters)
-
-        return `data:text/vtt,${encodeURIComponent(vttText)}`
-      } else {
-        return ''
-      }
     },
 
     ...shortsComputed,
@@ -1125,17 +1037,6 @@ export default defineComponent({
     castingActive(active) {
       // Unloading this tab under memory pressure would stop the cast.
       keepTabLoaded(this.tabId, 'casting', active)
-    },
-    // Ambient light extends past the layout, so the app clips its overflow.
-    ambientModeActive: {
-      handler(active) {
-        if (active && !this.releaseAmbientModeClass) this.releaseAmbientModeClass = holdRootClass('appAmbientMode')
-        else if (!active && this.releaseAmbientModeClass) {
-          this.releaseAmbientModeClass()
-          this.releaseAmbientModeClass = null
-        }
-      },
-      immediate: true
     },
     downloadAvailable(available) {
       if (!available) this.showDownloadPrompt = false
@@ -1394,6 +1295,8 @@ export default defineComponent({
     },
   },
   created: function () {
+    // Ambient light extends past the layout, so the app clips its overflow.
+    useRootClass('appAmbientMode', () => this.ambientModeActive)
     /** @type {ReturnType<typeof createPlaybackStartGate> | null} */
     this.playbackStartGate = null
     /**
@@ -1433,7 +1336,7 @@ export default defineComponent({
     ])
     this.layoutAnimator = createWatchLayoutAnimator()
     this.shortsNavigation = createShortsFeedNavigation({
-      isActive: () => this.subscriptionShortsFeedActive,
+      isActive: () => this.customShortsPlayerActive,
       getFeed: () => this.subscriptionShortsFeed,
       getIndex: () => this.subscriptionShortsFeedIndex,
       isPresented: () => this.isCurrentlyPresented(),
@@ -1541,8 +1444,6 @@ export default defineComponent({
     this.releasePlaybackStartup?.()
     clearTimeout(this.secondaryContentTimer)
     keepTabLoaded(this.tabId, 'casting', false)
-    this.releaseAmbientModeClass?.()
-    this.releaseAmbientModeClass = null
     connectionEvents.removeEventListener('change', this.handleDownloadConnectionChange)
     connectionEvents.removeEventListener('waiting', this.updateWaitingOrigins)
     clearTimeout(this.downloadedPlaybackFallbackTimer)
@@ -1557,11 +1458,8 @@ export default defineComponent({
     this.layoutAnimator.cancel()
     this.clearLiveReminderStartTimer()
     this.removeLiveReminderUpdatedListener?.()
-    this.removeLiveReminderUpdatedListener = null
     this.removeVideoMetadataCacheClearedListener?.()
-    this.removeVideoMetadataCacheClearedListener = null
     this.removeIpBlockRecoveryScriptFinishedListener?.()
-    this.removeIpBlockRecoveryScriptFinishedListener = null
     if ('mediaSession' in navigator) {
       tabMediaCoordinator.setActionHandlers(this.tabId ?? 'web', 'playlist', {})
     }
@@ -1585,34 +1483,11 @@ export default defineComponent({
     async toggleCurrentVideoQuickBookmarked() {
       if (!this.isQuickBookmarkEnabled) { return }
 
-      const playlistName = this.quickBookmarkPlaylist.playlistName
-
       if (this.isCurrentVideoQuickBookmarked) {
-        const removed = await this.$store.dispatch('removeVideo', {
-          _id: this.quickBookmarkPlaylist._id,
-          videoId: this.videoId
-        })
-        showToast({
-          message: removed
-            ? this.$t('Video.Video has been removed from {playlistName}', { playlistName })
-            : this.$t('Video.There was a problem removing the video from {playlistName}', { playlistName }),
-          image: this.toastThumbnail,
-          icon: removed ? ['fas', 'trash'] : ['fas', 'circle-exclamation'],
-        })
-        return
+        await removeVideoFromPlaylist(this.quickBookmarkPlaylist, { videoId: this.videoId }, this.toastThumbnail)
+      } else {
+        await saveVideoInPlaylist(this.quickBookmarkPlaylist, this.addToPlaylistVideoData, this.toastThumbnail)
       }
-
-      const saved = await this.$store.dispatch('addVideo', {
-        _id: this.quickBookmarkPlaylist._id,
-        videoData: { ...this.addToPlaylistVideoData }
-      })
-      showToast({
-        message: saved
-          ? this.$t('Video.Video has been saved to {playlistName}', { playlistName })
-          : this.$t('Video.There was a problem saving the video to {playlistName}', { playlistName }),
-        image: this.toastThumbnail,
-        icon: saved ? ['fas', 'bookmark'] : ['fas', 'circle-exclamation'],
-      })
     },
 
     async reloadView({ preserveTitle = false } = {}) {
@@ -1765,13 +1640,8 @@ export default defineComponent({
     } = {}) {
       const previousVideoTitle = this.videoTitle
 
-      this.mobilePanel = null
+      Object.assign(this, createVideoState())
       this.openedLinkedCommentId = null
-
-      // A preserved title belongs to the previous successful request. Keep it
-      // visible during a reload, but require the current request to resolve its
-      // own metadata before it can be cached.
-      this.hasResolvedVideoTitle = false
       if (!preserveShortsPanels) {
         this.shortsCommentsOpen = false
       }
@@ -1779,128 +1649,56 @@ export default defineComponent({
       this.playlistScrollPositions.fullscreen = null
       this.isLoading = true
       this.isFamilyFriendly = null
-      this.watchNextPending = false
-      this.commentsDisabled = false
       this.isLive = false
-      this.isLiveDvrEnabled = null
-      this.isPremiere = false
-      this.commentsLoaded = false
-      this.commentPreviews = []
-      this.liveChatLoaded = false
-      this.transcriptLoaded = false
-      this.sponsorBlockInfoSegments = []
+      this.sponsorBlockInfo = { ...this.sponsorBlockInfo, segments: [] }
       this.liveChat = null
-      this.liveChatIsReplay = false
-      this.liveChatOpen = true
       this.isLiveContent = false
       this.isUpcoming = false
       this.isPostLiveDvr = false
       this.isUnlisted = false
       this.isShort = this.tabRoute.query.short === 'true'
       this.videoAspectRatio = this.isShort ? 9 / 16 : null
-      this.shortsLinkedVideo = null
-      this.shortsPlaybackCompleted = false
-      this.shortsCompletionBlockedBySeek = false
-      this.shortsPlaybackAfterSeekSeconds = 0
-      this.hasAiGeneratedContent = false
       this.contentDisclosures = null
-      this.infoPanels = null
-      this.hasPaidPromotion = false
-      this.paidPromotionDurationMs = 10000
       this.upcomingTimestamp = null
-      this.upcomingTimeLeft = null
       this.clearLiveReminderStartTimer()
-      this.liveReminderNow = Date.now()
-      this.liveReminderActive = false
-      this.liveReminderLoading = false
       this.thumbnail = ''
       this.videoTitle = preserveTitle ? previousVideoTitle : placeholderTitle
-      this.videoSummary = []
       this.videoDescription = ''
       this.videoDescriptionHtml = ''
-      this.videoMetadataHistory = null
-      this.videoMetadataTexts = null
-      this.originalVideoLanguage = null
-      this.videoCategory = ''
-      this.videoTags = []
-      this.videoGames = []
-      this.videoDescriptionSections = []
-      this.videoMusicTracks = []
       this.license = ''
       this.videoViewCount = null
       this.videoLikeCount = null
       this.videoDislikeCount = null
       this.videoLengthSeconds = 0
       this.videoChapters = []
-      this.videoPopularity = []
       this.videoCurrentChapterIndex = 0
       this.videoChaptersKind = 'chapters'
       this.channelName = ''
-      this.channelVerified = false
-      this.channelVerifiedArtist = false
       this.channelThumbnail = ''
       this.channelId = ''
-      this.channelCollaborators = []
-      this.isMembersOnlyVideo = null
-      this.channelSubscriptionCount = null
       this.channelSubscriptionCountText = ''
       this.videoPublished = 0
       this.premiereDate = undefined
       this.videoStoryboardSrc = ''
-      this.videoAnnotations = []
       this.manifestSrc = null
       this.manifestMimeType = MANIFEST_TYPE_DASH
       this.sabrData = null
-      this.activePlaybackEngine = 'built-in'
-      this.activePlaybackEngineVersion = null
-      this.onlinePlaybackSource = null
-      this.localPlaybackDownloadId = null
-      this.localPlaybackFilePath = null
-      this.sabrPlaybackLoaded = false
-      this.builtInPlaybackSource = null
-      this.ytDlpStreamsPending = false
-      this.vrStreamsPending = false
       this.legacyFormats = []
+      // Not part of createVideoState, so reset it here
       this.webDownloadOptions = []
-      this.localFilePlayback = false
-      this.localPlaybackIsSection = false
-      this.localPlaybackSectionSeconds = null
-      this.downloadedPlaybackWithoutMetadata = false
-      this.downloadedMetadataLoading = false
       this.captions = []
-      this.captionTranslations = []
-      this.currentTime = 0
       if (!preserveShortsPanels) {
         this.showTranscript = false
         this.shortsMetadataOpen = false
       }
-      this.showSidebarChapters = false
-      this.videoChapterThumbnails = []
       this.vrProjection = null
-      this.loudnessDb = null
-      this.audioFormatLoudnessDb = {}
       this.recommendedVideos = []
       this.playabilityStatus = ''
       this.adEndTimeUnixMs = 0
       this.errorMessage = null
       this.customErrorIcon = null
-      this.restrictedPlaybackError = null
-      this.nonRetryablePlaybackError = null
-      this.paidTrailerMessage = null
-      this.skipUnavailablePlaylistVideo = false
       this.videoGenreIsMusic = false
-      this.musicMediaType = MUSIC_MEDIA_TYPE.UNKNOWN
       this.streamingDataExpiryDate = null
-      this.refreshVisionOsStreams = null
-      this.visionOsStreamsRefreshPending = false
-      this.loadWebLegacyFormats = null
-      this.ipBlockDetectedInCurrentChain = false
-      // Cleared until the new player reports its ready state; otherwise the
-      // manual save actions could persist the previous video's values.
-      this.currentAudioTrack = null
-      this.currentSubtitlesState = null
-      this.currentVolume = null
-      this.playbackRateAdjustable = null
       if (!preserveTitle) {
         this.forgetPlayerHandoffState()
         this.updateTitle()
@@ -2020,7 +1818,7 @@ export default defineComponent({
      *   format?: boolean
      * }} [dimensions] `engine` is the playback engine switch generation, or `true` for the current one.
      *   `player` is the player instance, `source` the playback source key and `format` the format selection.
-     * @returns {{ isCurrent: () => boolean }}
+     * @returns {VideoLoad}
      */
     captureLoad: function ({
       loadGeneration = this.videoLoadGeneration,
@@ -2035,6 +1833,8 @@ export default defineComponent({
       const sourceKey = this.playbackSourceKey
       const formatSelectionGeneration = this.formatSelectionGeneration
       return {
+        loadGeneration,
+        videoId,
         isCurrent: () => this.isCurrentVideoLoad(loadGeneration, videoId) &&
           (engineGeneration === false || engineGeneration === this.playbackEngineSwitchGeneration) &&
           (!player || currentPlayer === this.$refs.player) &&
@@ -2259,6 +2059,10 @@ export default defineComponent({
           }
         }
 
+        const musicGenreLookup = this.loadIsMusicGenre(result, videoId)
+        const videoGenreIsMusic = await withTimeoutFallback(musicGenreLookup, MUSIC_LOOKUP_TIMEOUT_MS, false)
+        if (!this.isCurrentVideoLoad(loadGeneration, videoId)) return
+
         const playabilityStatus = result.playability_status
         this.playabilityStatus = playabilityStatus.status
         if (!metadataOnly) this.paidTrailerMessage = paidTrailer ? this.getPaidContentMessage(paidTrailer, availableCountries) : null
@@ -2380,7 +2184,11 @@ export default defineComponent({
 
         this.videoCategory = result.basic_info.category ?? ''
         this.videoTags = result.basic_info.keywords ?? []
-        this.videoGenreIsMusic = this.videoCategory === 'Music'
+        this.videoGenreIsMusic = videoGenreIsMusic
+        // The answer can also come once the video already plays
+        musicGenreLookup.then(isMusic => {
+          if (isMusic && !backendFailed && this.isCurrentVideoLoad(loadGeneration, videoId)) this.videoGenreIsMusic = true
+        })
 
         this.updateSubscriptionDetails({
           channelThumbnailUrl: this.channelThumbnail.length === 0 ? null : this.channelThumbnail,
@@ -2713,7 +2521,7 @@ export default defineComponent({
                 useRemoteManifest = false
               } catch (error) {
                 if (!this.isCurrentVideoLoad(loadGeneration, videoId)) { return }
-                console.error(`Failed to generate DASH manifest for this Post Live DVR video ${this.videoId}, falling back to using YouTube's provided one...`, error)
+                console.error("Failed to generate DASH manifest for this Post Live DVR video %s, falling back to using YouTube's provided one...", this.videoId, error)
               }
             }
           }
@@ -3007,7 +2815,7 @@ export default defineComponent({
     applyLateWatchNext: async function (loadGeneration, videoInfo) {
       const afterPlaybackStarts = this.getAfterPlaybackStarts()
       const late = await videoInfo.watchNextPromise.catch(error => {
-        console.warn(`Could not load the /next data of ${videoInfo.info.basic_info.id}`, error)
+        console.warn('Could not load the /next data of %s', videoInfo.info.basic_info.id, error)
         // The /player metadata fills in, but must not be cached as if it were complete
         if (this.isCurrentVideoLoad(loadGeneration, videoInfo.info.basic_info.id)) this.videoMetadataIncomplete = true
         return null
@@ -3214,6 +3022,15 @@ export default defineComponent({
             this.videoLengthSeconds = result.lengthSeconds
           }
 
+          const getHlsUrl = () => {
+            // Yattee relays its own signed URLs
+            if (isYattee) return result.hlsUrl
+            // Invidious returns a relative URL when it has no domain configured
+            const url = new URL(result.hlsUrl, this.currentInvidiousInstanceUrl)
+            if (this.proxyVideos) url.searchParams.set('local', 'true')
+            return url.toString()
+          }
+
           if (this.isUpcoming) {
             // Invidious has no trailers, so an upcoming video has nothing to play yet
             this.setUpcomingStart(result.premiereTimestamp > 0 ? new Date(result.premiereTimestamp * 1000) : null, loadGeneration, videoId)
@@ -3227,30 +3044,16 @@ export default defineComponent({
             // // https://github.com/iv-org/invidious/pull/4589
             // if (this.proxyVideos) {
 
-            let hlsManifestUrl = result.hlsUrl
-
-            if (isYattee) {
-              if (!hlsManifestUrl) {
-                throw this.createYatteeMissingStreamsError()
-              }
-              this.streamingDataExpiryDate = getYatteeStreamExpiry(hlsManifestUrl)
-            } else {
-              if (!hlsManifestUrl) {
-                throw new Error('Invidious returned no HLS manifest for this live stream')
-              }
-              this.streamingDataExpiryDate = this.extractExpiryDateFromStreamingUrl(result.adaptiveFormats[0].url)
+            if (!result.hlsUrl) {
+              throw isYattee
+                ? this.createYatteeMissingStreamsError()
+                : new Error('Invidious returned no HLS manifest for this live stream')
             }
+            this.streamingDataExpiryDate = isYattee
+              ? getYatteeStreamExpiry(result.hlsUrl)
+              : this.extractExpiryDateFromStreamingUrl(result.adaptiveFormats[0].url)
 
-            if (!isYattee) {
-              // Invidious returns a relative URL when it has no domain configured
-              const url = new URL(hlsManifestUrl, this.currentInvidiousInstanceUrl)
-              if (this.proxyVideos) {
-                url.searchParams.set('local', 'true')
-              }
-              hlsManifestUrl = url.toString()
-            }
-
-            this.manifestSrc = hlsManifestUrl
+            this.manifestSrc = getHlsUrl()
             this.manifestMimeType = MANIFEST_TYPE_HLS
 
             // The HLS manifests only contain combined audio+video streams, so we can't do audio only
@@ -3315,15 +3118,7 @@ export default defineComponent({
                 videoId,
                 findHlsRendition: result.hlsUrl
                   ? async () => {
-                    let url = result.hlsUrl
-                    // Invidious only: Yattee relays its own signed URLs
-                    if (!isYattee) {
-                      const instanceUrl = new URL(url, this.currentInvidiousInstanceUrl)
-                      if (this.proxyVideos) {
-                        instanceUrl.searchParams.set('local', 'true')
-                      }
-                      url = instanceUrl.toString()
-                    }
+                    const url = getHlsUrl()
                     // Invidious doesn't say whether a mesh video is VR180, but its HLS rendition shows it
                     const hlsKind = await probeVrHlsManifest(url)
                     if (hlsKind === null) return null
@@ -3679,7 +3474,7 @@ export default defineComponent({
       const oneTimeTimestamp = parseFloat(this.tabRoute.query.oneTimeTimestamp)
       this.oneTimeTimestamp = isNaN(oneTimeTimestamp) || oneTimeTimestamp < 0 ? null : oneTimeTimestamp
 
-      const timestamp = parseInt(this.tabRoute.query.timestamp)
+      const timestamp = parseFloat(this.tabRoute.query.timestamp)
       this.timestamp = isNaN(timestamp) || timestamp < 0 ? null : timestamp
     },
 

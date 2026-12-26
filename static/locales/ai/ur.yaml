@@ -584,7 +584,6 @@ History:
   Any Date: کوئی بھی تاریخ
 Settings:
   Restart Required: 'دوبارہ شروع کرنا ضروری ہے'
-  Experimental Badge: تجرباتی
   YouTube Account Settings:
     Watch Posted Comments: "میرے پوسٹ کیے گئے تبصروں کے جوابات کی نگرانی کریں"
     YouTube Account Settings: "YouTube اکاؤنٹ"
@@ -1502,7 +1501,7 @@ Settings:
     Managed Tools Update Started Template: '{tools} کے لیے اپ ڈیٹ ملی۔ ڈاؤن لوڈ ہو رہی ہے…'
     Managed Tools Update Finished Template: '{tools} کی اپ ڈیٹ مکمل ہو گئی'
     Managed Tools Update Available Template: '{tools} کے لیے اپ ڈیٹ دستیاب ہے۔'
-    Managed Tools Update Source Notice: OpenTubeX اسے براہ راست GitHub سے ڈاؤن لوڈ کرتا ہے، اس لیے F-Droid اور دیگر ایپ اسٹورز اسے چیک نہیں کرتے۔
+    Managed Tools Update Source Notice: "اپ ڈیٹس براہ راست GitHub سے آتی ہیں، اس لیے F-Droid اور دیگر ایپ اسٹورز انہیں چیک نہیں کرتے۔"
     Update Managed Tools: اپ ڈیٹ کریں
     Managed Tools Download Error Template: 'منظم ٹولز ڈاؤن لوڈ نہیں ہو سکے: {errors}'
     Download Folder: ڈاؤن لوڈ فولڈر
@@ -2007,6 +2006,8 @@ Settings:
     Import backup formats: "معاون فارمیٹس: OpenTubeX (.zip)، NewPipe بیک اپ (.zip)"
     Feeds Skipped: پوڈکاسٹس اور دیگر فیڈز چھوڑ دی گئیں۔ انہیں فالو کرنے کے لیے سبسکرپشنز › RSS فیڈز میں RSS فیڈز آن کریں، پھر وہیں فائل درآمد کریں۔
   Sync Settings:
+    Deletion Interrupted: "سرور کے جواب دینے سے پہلے حذف کرنے کا عمل رک گیا۔ ہو سکتا ہے آپ کا اکاؤنٹ پہلے ہی حذف ہو چکا ہو۔ اپنا کنکشن چیک کریں اور دوبارہ کوشش کریں۔"
+    Separate profiles not supported: "سرور کا یہ ورژن الگ پروفائلز کی سنک کو سپورٹ نہیں کرتا۔ ان کا ڈیٹا اسی ڈیوائس پر رہتا ہے۔"
     Saved Privacy Key Login Hint: "اس آلے میں اب بھی اس اکاؤنٹ کی رازداری کلید موجود ہے، اس لیے آپ رازداری پاس فریز خالی چھوڑ سکتے ہیں۔"
     Pairing Unavailable: "کسی دوسرے آلے کے ساتھ جوڑنے کے لیے https:// پتے والا ایسا ہم آہنگی سرور درکار ہے جو محفوظ جوڑنے کی سہولت دیتا ہو۔"
     Saved Privacy Key Rejected: "اس آلے پر محفوظ رازداری کلید اب ہم آہنگ ڈیٹا کو نہیں کھولتی۔ اپنا رازداری پاس فریز درج کریں۔"
@@ -3375,6 +3376,7 @@ Tooltips:
     Apply Grayscale To: "ویڈیوز اور تصاویر انٹرفیس کو رنگین رکھتا ہے اور ویڈیوز، تھمب نیلز اور اوتار جیسے مواد کو سرمئی کرتا ہے۔ ڈاؤن لوڈ نہ کی گئی ویڈیوز اور تصاویر ڈاؤن لوڈ شدہ ویڈیوز کو بھی رنگین رکھتا ہے۔"
     Daily Watch Time Limit: دیکھنے کے اعداد و شمار سنک کرنے والے تمام ڈیوائسز پر آج آپ نے جو دیکھا اسے شمار کرتا ہے، بشمول شارٹس۔
     Daily Shorts Limit: آج اس ڈیوائس پر آپ کے دیکھے گئے شارٹس کو شمار کرتا ہے۔
+    Limits Without Watch Statistics: "دیکھنے کے اعداد و شمار بند ہونے کے دوران دیکھا گیا وقت ایپ دوبارہ شروع کرنے کے بعد شمار نہیں ہوتا۔"
     Take a Break Reminder: اتنی دیر دیکھنے کے بعد ویڈیو روک دیتا ہے۔ 10 منٹ یا اس سے زیادہ کا وقفہ گنتی دوبارہ شروع کر دیتا ہے۔
     Bedtime Reminder: آغاز اور اختتامی وقت کے درمیان ویڈیو روکتا ہے اور آپ کو دیکھنا بند کرنے کی یاد دہانی کراتا ہے۔
     Shorten View Counts: "وہ تعداد جو YouTube پہلے ہی گول کر چکا ہو مختصر شکل میں دکھاتا ہے، مثلاً 14,000 کے بجائے 14 ہزار۔ درست تعداد مکمل رہتی ہے۔"
@@ -3987,6 +3989,7 @@ Text Translation:
   Unknown Language: "اس متن کی زبان معلوم نہیں"
   Already In Language: "یہ پیغام پہلے ہی {language} میں ہے"
   Confirm Download: "اس ڈیوائس پر {source} سے {target} ترجمے کے لیے {host} سے لینگویج ماڈلز ({size}) درکار ہیں۔"
+  Confirm Engine Download: "اس ڈیوائس پر ترجمے کے لیے Mozilla کا ترجمہ انجن، جو ایک پروگرام ہے، اور لینگویج ماڈلز ({size}) درکار ہیں۔ یہ براہ راست {host} سے ڈاؤن لوڈ ہوتے ہیں، اس لیے F-Droid اور دیگر ایپ اسٹورز انہیں چیک نہیں کرتے۔"
   Browser Not Allowed To Download: "Mozilla اپنے زبان کے ماڈلز صرف Firefox اور Safari میں ڈاؤن لوڈ کرنے دیتا ہے۔ آلے پر ترجمہ کرنے کے لیے ویب ایپ ان میں سے کسی ایک میں کھولیں۔"
 Invidious:
   Errors:

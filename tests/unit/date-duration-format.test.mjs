@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import vm from 'node:vm'
 
-import { formatDate, formatDateTime, formatIsoDateTime, formatTime } from '../../src/renderer/helpers/dateFormat.js'
+import { formatDate, formatDateTime, formatIsoDateTime, formatTime, getLocalesWithFallback } from '../../src/renderer/helpers/dateFormat.js'
 import { formatDurationAsTimestamp } from '../../src/renderer/helpers/durationFormat.js'
 
 test('dates outside the Date range format as nothing instead of throwing', () => {
@@ -51,7 +51,7 @@ test('relative times outside the Date range are empty instead of billions of yea
   )
   const getRelativeTimeFromDate = vm.runInNewContext(
     `${slice.replaceAll('export function', 'function')}\ngetRelativeTimeFromDate`,
-    { Intl, i18n: { global: { locale: { value: 'en-US' }, t: key => key } } }
+    { Intl, getLocalesWithFallback, i18n: { global: { locale: { value: 'en-US' }, t: key => key } } }
   )
   const now = Date.UTC(2026, 11, 26)
   assert.equal(getRelativeTimeFromDate(1e20, false, true, now), '')

@@ -1,3 +1,4 @@
+import { legacyRecords } from './legacyLines.js'
 import { parseLegacyDatafile, SqliteDatastore } from './sqlite.js'
 import { claimLibrary, whenLibraryAvailable } from './libraryHandover.js'
 
@@ -102,7 +103,7 @@ function nativeDrivers() {
   const plugin = registerPluginOnce('LibraryDatabase')
   /** @type {Map<string, Promise<any>>} */
   const preinspected = new Map()
-  const preinspectAll = process.env.IS_IOS || typeof plugin.inspectAll !== 'function'
+  const preinspectAll = process.env.IS_IOS
     ? undefined
     : names => {
       const missing = names.filter(name => !preinspected.has(name))
@@ -120,11 +121,7 @@ function nativeDrivers() {
       preinspected.delete(name)
       return pending
     }
-    if (typeof plugin.inspectAll === 'function') {
-      const response = await plugin.inspectAll({ names: [name] })
-      return response?.results?.[name] ?? null
-    }
-    return typeof plugin.inspect === 'function' ? plugin.inspect({ name }) : null
+    return (await plugin.inspectAll({ names: [name] }))?.results?.[name] ?? null
   }
   // Android returns small reads inline and writes large ones to a file:
   // fetching a multi-megabyte result from the local server is an order of
@@ -197,14 +194,7 @@ function legacySource(filename) {
     // Android also keeps the WebView storage it was imported from.
     ...(process.env.IS_CAPACITOR && {
       async records() {
-        const retained = (await legacyStorage.readRetainedAsync?.(filename) ?? '').split('\n').flatMap(line => {
-          try {
-            const record = JSON.parse(line)
-            return record !== null && typeof record === 'object' && '_id' in record ? [record] : []
-          } catch {
-            return []
-          }
-        })
+        const retained = legacyRecords(await legacyStorage.readRetainedAsync?.(filename) ?? '')
         return [...(await read()).data, ...retained]
       },
       async removeDocuments(ids) {

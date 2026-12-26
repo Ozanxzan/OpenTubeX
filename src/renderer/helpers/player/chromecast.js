@@ -2,7 +2,7 @@ import { registerPluginOnce } from '../capacitorPlugins.js'
 import { ensureAndroidLocalNetworkAccess } from '../androidLocalNetwork.js'
 import { ChromecastSession } from '../../../chromecastSession.js'
 import { FcastSession } from '../../../fcastSession.js'
-import { rewriteCastDash, rewriteCastHls, hlsExtension, MIN_RESOURCE_GRACE_MS, hlsResourceGrace, dashResourceGrace } from '../../../castManifestRewrite.js'
+import { rewriteCastDash, rewriteCastHls, hlsExtension, httpUrl, MIN_RESOURCE_GRACE_MS, hlsResourceGrace, dashResourceGrace } from '../../../castManifestRewrite.js'
 import { castScreenWake } from '../playbackScreenWake.js'
 
 /** The native relay streams media; manifests come back here for shared rewriting. */
@@ -48,8 +48,7 @@ function createMobileCastMedia(native, rewriteOptions = {}) {
         const id = nextId++
         const candidates = urls.map(url => {
           if (/^data:/i.test(url)) return { url, suffix: 'media' }
-          const parsed = new URL(url)
-          if (!['http:', 'https:'].includes(parsed.protocol) || parsed.username || parsed.password) throw new Error('Unsupported Cast resource URL')
+          const parsed = httpUrl(url)
           const placeholder = parsed.pathname.indexOf('$')
           const end = parsed.pathname.lastIndexOf('/', placeholder < 0 ? parsed.pathname.length : placeholder) + 1
           const template = hlsVariables === undefined && !['application/x-mpegurl', 'application/vnd.apple.mpegurl'].includes(contentType) &&
@@ -300,23 +299,6 @@ export function createMobileFcast(native, screenWake = castScreenWake) {
   }))
 }
 
-/** @param {'chromecast' | 'fcast'} name */
-const electronCast = name => ({
-  discover: () => window.ftElectron[name].discover(),
-  start: (prepare, onProgress) => window.ftElectron[name].start(prepare, onProgress),
-  status: castId => window.ftElectron[name].status(castId),
-  control: (castId, action, value) => window.ftElectron[name].control(castId, action, value),
-  stop: castId => window.ftElectron[name].stop(castId)
-})
-
-const unsupportedCast = {
-  discover: async () => [],
-  start: async () => ({ error: 'Casting is not supported on this platform' }),
-  status: async () => ({ connected: false }),
-  control: async () => ({ error: 'Casting is not supported on this platform' }),
-  stop: async () => ({ connected: false })
-}
-
 const androidCast = process.env.IS_ANDROID ? registerPluginOnce('Chromecast') : null
 
 /** Google Cast and FCast need the Android plugin or the desktop main process. */
@@ -324,9 +306,9 @@ export const supportsCasting = !!(androidCast || process.env.IS_ELECTRON)
 
 export const chromecast = androidCast
   ? createMobileChromecast(androidCast)
-  : process.env.IS_ELECTRON ? electronCast('chromecast') : unsupportedCast
+  : process.env.IS_ELECTRON ? window.ftElectron.chromecast : null
 
 /** FCast needs TCP sockets, which the Electron main process or the Android plugin opens. */
 export const fcast = androidCast
   ? createMobileFcast(androidCast)
-  : process.env.IS_ELECTRON ? electronCast('fcast') : unsupportedCast
+  : process.env.IS_ELECTRON ? window.ftElectron.fcast : null

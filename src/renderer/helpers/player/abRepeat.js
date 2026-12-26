@@ -61,14 +61,13 @@ export function isCompleteAbRepeatRange(start, end, duration = Number.POSITIVE_I
 }
 
 /**
- * Calculates when the next boundary check should run at the current playback rate.
  * @param {number} currentTime
  * @param {number} end
  * @param {number} playbackRate
- * @param {number} leadMs
  * @returns {number}
  */
-export function getAbRepeatBoundaryDelay(currentTime, end, playbackRate, leadMs = 12) {
+export function getAbRepeatBoundaryDelay(currentTime, end, playbackRate) {
+  const leadMs = 12
   if (!Number.isFinite(currentTime) || !Number.isFinite(end) || playbackRate <= 0) {
     return 0
   }

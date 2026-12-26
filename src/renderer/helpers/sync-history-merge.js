@@ -8,7 +8,7 @@ export const UNKNOWN_SYNC_UPLOADER_ID = 'opentubex:unknown-uploader'
 const YOUTUBE_VIDEO_THUMBNAIL_REGEX = /^https?:\/\/i\.ytimg\.com\/vi(?:_webp)?\//
 const knownText = (value, placeholder) => typeof value === 'string' && value.trim().length > 0 && value !== placeholder
 
-function mapBy(items, getId) {
+export function mapBy(items, getId) {
   return new Map(items.map(item => [getId(item), item]))
 }
 
@@ -360,7 +360,9 @@ export function mergeHistory({ localHistory, remoteHistory, previous = {}, ackno
       return !saved || !historyStateEquals({ metadata }, { metadata: saved })
     })
 
-  return { next, baselineChanged, historyToUpload, remoteDeletions, insertions: localInsertions, updates: localUpdates, deletions: localDeletions }
+  // The baseline is stored as JSON and crosses a worker boundary on native,
+  // so hand back a plain object; fromEntries keeps '__proto__' an own key.
+  return { next: Object.fromEntries(Object.entries(next)), baselineChanged, historyToUpload, remoteDeletions, insertions: localInsertions, updates: localUpdates, deletions: localDeletions }
 }
 
 /**
@@ -391,7 +393,7 @@ export function selectChangedHistory({ localHistory, remoteHistory, previous, ch
 export function mergeChangedHistoryBaseline(previous, changedIds, next) {
   const merged = Object.assign(Object.create(null), previous)
   for (const id of changedIds) delete merged[id]
-  return Object.assign(merged, next)
+  return Object.fromEntries(Object.entries(Object.assign(merged, next)))
 }
 
 export function applyRemoteHistoryChanges({ history, upserts, deletions }) {

@@ -473,7 +473,6 @@ History:
   Any Date: Qualsiasi data
 Settings:
   Restart Required: 'Riavvio necessario'
-  Experimental Badge: Sperimentale
   YouTube Account Settings:
     Watch Posted Comments: "Segui le risposte ai commenti che pubblico"
     YouTube Account Settings: "Account YouTube"
@@ -1384,7 +1383,7 @@ Settings:
     Managed Tools Update Started Template: È disponibile un aggiornamento per {tools}. Download in corso…
     Managed Tools Update Finished Template: Aggiornamento di {tools} completato
     Managed Tools Update Available Template: È disponibile un aggiornamento per {tools}.
-    Managed Tools Update Source Notice: "OpenTubeX lo scarica direttamente da GitHub, quindi F-Droid e gli altri store di app non lo controllano."
+    Managed Tools Update Source Notice: "Gli aggiornamenti provengono direttamente da GitHub, quindi F-Droid e gli altri store di app non li controllano."
     Update Managed Tools: Aggiorna
     Managed Tools Download Error Template: 'Impossibile scaricare gli strumenti gestiti: {errors}'
     Download Folder: Cartella dei download
@@ -1876,6 +1875,8 @@ Settings:
     Import backup formats: "Formati supportati: OpenTubeX (.zip), backup di NewPipe (.zip)"
     Feeds Skipped: I podcast e gli altri feed sono stati saltati. Per seguirli, attiva i feed RSS in Iscrizioni › Feed RSS, quindi importa lì il file.
   Sync Settings:
+    Deletion Interrupted: "L'eliminazione si è interrotta prima che il server rispondesse. Il tuo account potrebbe essere già stato eliminato. Controlla la connessione e riprova."
+    Separate profiles not supported: "Questa versione del server non supporta la sincronizzazione dei profili separati. I loro dati restano su questo dispositivo."
     Saved Privacy Key Login Hint: "Questo dispositivo ha ancora la chiave di privacy di questo account, quindi puoi lasciare vuota la passphrase di privacy."
     Pairing Unavailable: "L’associazione con un altro dispositivo richiede un server di sincronizzazione con un indirizzo https:// che supporti l’associazione sicura."
     Saved Privacy Key Rejected: "La chiave di privacy salvata su questo dispositivo non sblocca più i dati sincronizzati. Inserisci la tua passphrase di privacy."
@@ -3203,6 +3204,7 @@ Tooltips:
     Apply Grayscale To: "«Video e immagini» mantiene i colori dell'interfaccia e rende grigi i contenuti, come video, miniature e avatar. «Video e immagini non scaricati» mantiene inoltre a colori i video scaricati."
     Daily Watch Time Limit: "Conta ciò che hai guardato oggi su tutti i dispositivi che sincronizzano le statistiche di visione, Shorts compresi."
     Daily Shorts Limit: "Conta gli Shorts che hai guardato oggi su questo dispositivo."
+    Limits Without Watch Statistics: "Il tempo di visione con le statistiche di visione disattivate non viene più conteggiato dopo il riavvio dell'app."
     Take a Break Reminder: "Mette in pausa il video dopo questo tempo di visione. Una pausa di 10 minuti o più fa ripartire il conteggio."
     Bedtime Reminder: "Mette in pausa il video e ti ricorda di smettere di guardare tra l'orario di inizio e quello di fine."
     Shorten View Counts: "Mostra in forma abbreviata i conteggi già arrotondati da YouTube, ad esempio 14K invece di 14.000. I conteggi esatti restano per intero."
@@ -3920,6 +3922,7 @@ Text Translation:
   Unknown Language: "La lingua di questo testo è sconosciuta"
   Already In Language: "Questo messaggio è già in {language}"
   Confirm Download: "Tradurre {source} → {target} su questo dispositivo richiede modelli linguistici ({size}) da {host}."
+  Confirm Engine Download: "Tradurre su questo dispositivo richiede il motore di traduzione di Mozilla, che è un programma, e modelli linguistici ({size}). Vengono scaricati direttamente da {host}, quindi F-Droid e gli altri store di app non li controllano."
   Browser Not Allowed To Download: "Mozilla consente di scaricare i suoi modelli linguistici solo con Firefox e Safari. Apri l'app web in uno dei due per tradurre sul dispositivo."
 Invidious:
   Errors:

@@ -115,7 +115,7 @@ test('manages the queue from video menus and the watch sidebar', { tag: '@scale'
   await page.mouse.move(startX + 80, startY + lastBounds.y + lastBounds.height - rowBounds.y - rowBounds.height, { steps: 10 })
   await expect.poll(() => draggedRow.evaluate(element => element.getBoundingClientRect().x)).toBeCloseTo(rowBounds.x, 1)
   for (const title of ['Queue video one', 'Queue video two']) {
-    await expect.poll(() => queueItem(title).evaluate(element => new DOMMatrix(getComputedStyle(element).transform).m42))
+    await expect.poll(() => queueItem(title).evaluate(element => Number.parseFloat(getComputedStyle(element).translate.split(' ')[1])))
       .toBeLessThan(-rowBounds.height / 2)
   }
   await page.mouse.up()
@@ -206,9 +206,8 @@ test('manages the queue from video menus and the watch sidebar', { tag: '@scale'
   await expect(queue.locator('.queueItem h3')).toHaveText(['Queue video two', 'Queue video one'])
 
   await page.evaluate(() => {
-    const store = window.$store
     for (let index = 0; index < 20; index++) {
-      store.commit('addVideoToWatchQueue', {
+      window.$store.commit('addVideoToWatchQueue', {
         video: {
           videoId: `overflow${index}`,
           title: `Overflow video ${index}`,

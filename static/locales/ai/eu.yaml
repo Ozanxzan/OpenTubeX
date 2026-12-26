@@ -473,7 +473,6 @@ History:
   Any Date: Edozein data
 Settings:
   Restart Required: 'Berrabiarazi behar da'
-  Experimental Badge: Esperimentala
   YouTube Account Settings:
     Watch Posted Comments: "Jarraitu argitaratzen ditudan iruzkinen erantzunak"
     YouTube Account Settings: "YouTube kontua"
@@ -1385,7 +1384,7 @@ Settings:
     Managed Tools Update Started Template: Eguneratze bat aurkitu da {tools} tresnetarako. Deskargatzen…
     Managed Tools Update Finished Template: Amaitu da {tools} eguneratzen
     Managed Tools Update Available Template: Eguneratze bat dago erabilgarri {tools} tresnetarako.
-    Managed Tools Update Source Notice: "OpenTubeX-ek zuzenean GitHub-etik deskargatzen du, beraz F-Droid-ek eta beste aplikazio-dendek ez dute egiaztatzen."
+    Managed Tools Update Source Notice: "Eguneraketak zuzenean GitHub-etik datoz, beraz F-Droid-ek eta beste aplikazio-dendek ez dituzte egiaztatzen."
     Update Managed Tools: Eguneratu
     Managed Tools Download Error Template: 'Ezin izan dira kudeatutako tresnak deskargatu: {errors}'
     Download Folder: Deskargen karpeta
@@ -1877,6 +1876,8 @@ Settings:
     Import backup formats: "Onartutako formatuak: OpenTubeX (.zip), NewPipe babeskopia (.zip)"
     Feeds Skipped: Podcastak eta beste jario batzuk saltatu egin dira. Haiei jarraitzeko, aktibatu RSS jarioak Harpidetzak › RSS jarioak atalean, eta inportatu fitxategia bertan.
   Sync Settings:
+    Deletion Interrupted: "Ezabatzea eten egin da zerbitzariak erantzun aurretik. Baliteke zure kontua dagoeneko ezabatuta egotea. Egiaztatu konexioa eta saiatu berriro."
+    Separate profiles not supported: "Zerbitzariaren bertsio honek ez du profil bereiziak sinkronizatzea onartzen. Haien datuak gailu honetan geratzen dira."
     Saved Privacy Key Login Hint: "Gailu honek kontu honen pribatutasun-gakoa du oraindik, beraz pribatutasun-pasaesaldia hutsik utz dezakezu."
     Pairing Unavailable: "Beste gailu batekin parekatzeko, parekatze segurua onartzen duen https:// helbidedun sinkronizazio-zerbitzari bat behar da."
     Saved Privacy Key Rejected: "Gailu honetan gordetako pribatutasun-gakoak ez ditu jada sinkronizatutako datuak desblokeatzen. Idatzi zure pribatutasun-pasaesaldia."
@@ -3214,6 +3215,7 @@ Tooltips:
     Apply Grayscale To: "«Bideo eta irudietan» aukerak interfazea koloretan mantentzen du, eta edukia jartzen du grisez, hala nola bideoak, miniaturak eta avatarrak. «Deskargatu gabeko bideo eta irudietan» aukerak deskargatutako bideoak ere koloretan mantentzen ditu."
     Daily Watch Time Limit: "Gaur ikusi duzuna zenbatzen du ikustaldi-estatistikak sinkronizatzen dituzten gailu guztietan, Shorts bideoak barne."
     Daily Shorts Limit: "Gaur gailu honetan ikusi dituzun Shorts bideoak zenbatzen ditu."
+    Limits Without Watch Statistics: "Ikustaldi-estatistikak desaktibatuta dauden bitartean ikusitako denborak ez du gehiago kontatzen aplikazioa berrabiarazi ondoren."
     Take a Break Reminder: "Bideoa pausatzen du denbora hori ikusi ondoren. 10 minutuko edo gehiagoko etenaldi batek zenbaketa berriro hasten du."
     Bedtime Reminder: "Bideoa pausatzen du eta ikusteari uzteko gogorarazten dizu hasiera- eta amaiera-orduen artean."
     Shorten View Counts: "YouTube-k dagoeneko biribildu dituen kopuruak modu laburtuan erakusten ditu; adibidez, 1,4 M, 1.400.000 ordez. Kopuru zehatzak osorik erakusten dira."
@@ -3931,6 +3933,7 @@ Text Translation:
   Unknown Language: "Testu honen hizkuntza ezezaguna da"
   Already In Language: "Mezu hau {language} hizkuntzan dago dagoeneko"
   Confirm Download: "Gailu honetan {source} → {target} itzultzeko hizkuntza-ereduak ({size}) behar dira {host} gunetik."
+  Confirm Engine Download: "Gailu honetan itzultzeko Mozillaren itzulpen-motorra, programa bat dena, eta hizkuntza-ereduak ({size}) behar dira. Zuzenean {host} gunetik deskargatzen dira, beraz F-Droid-ek eta beste aplikazio-dendek ez dituzte egiaztatzen."
   Browser Not Allowed To Download: "Mozillak Firefoxi eta Safariri soilik uzten die bere hizkuntza-ereduak deskargatzen. Ireki web-aplikazioa haietako batean gailuan itzultzeko."
 Invidious:
   Errors:

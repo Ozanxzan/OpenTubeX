@@ -1,7 +1,7 @@
 import { onBeforeUnmount, ref, watch } from 'vue'
 import { androidRotationFullscreenHandoffs } from '../../../helpers/player/androidFullscreen'
 import store from '../../../store/index'
-import { isLandscapeLocked, isRequestedTurnPending, lockScreenOrientation, setLandscapeOrientation } from '../../../helpers/capacitorUi'
+import { isLandscapeLocked, isRequestedTurnPending, requestOrientation, setLandscapeOrientation } from '../../../helpers/capacitorUi'
 import {
   observeAndroidDisplayRotation,
   observeAndroidDeviceRotation,
@@ -92,6 +92,8 @@ export function useAndroidRotationFullscreen({
     if (!mobileAdjustmentsVisible.value) return
     // Use display rotation by default; physical rotation is an explicit opt-in.
     if (!store.getters.getEnterFullscreenOnDisplayRotate) return
+    // Fullscreen would cover them.
+    if (store.getters.getSettingsWindowOpen || store.getters.isAnyPromptOpen) return
     fullscreenOrientation.chosenFullscreenOrientation.value = null
     enterAndroidRotationFullscreen(store.getters.getFullscreenRotationIgnoresSystemLock)
   }
@@ -120,7 +122,7 @@ export function useAndroidRotationFullscreen({
   function lockAndroidRotationFullscreenOrientation() {
     androidRotationOrientationLocked = true
     const attempt = ++androidRotationLockAttempt
-    lockScreenOrientation(fullscreenOrientation.chosenFullscreenOrientation.value ?? 'landscape').catch(() => {
+    requestOrientation(fullscreenOrientation.chosenFullscreenOrientation.value ?? 'landscape').catch(() => {
       if (attempt === androidRotationLockAttempt) exitAndroidRotationFullscreen()
     })
   }

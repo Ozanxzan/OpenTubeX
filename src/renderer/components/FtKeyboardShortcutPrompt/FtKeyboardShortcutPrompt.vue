@@ -461,6 +461,7 @@ function getLocalizedShortcutNamesAndValues(dictionary, dictionaryPath, included
             path: [...dictionaryPath, code].join('.'),
             shortcut: dictionary[code],
             dictionaryPath,
+            defaultShortcut,
             editable: isKeyboardShortcutEditable([...dictionaryPath, code], defaultShortcut),
             modified: dictionary[code] !== defaultShortcut,
           }
@@ -568,12 +569,8 @@ function handleShortcutKeydown(event, binding) {
 }
 
 function saveKeyboardShortcut(binding, shortcut) {
-  const defaultShortcut = getNestedValue(
-    DefaultKeyboardShortcuts,
-    [...binding.dictionaryPath, binding.code]
-  )
-  const normalizedShortcut = keyboardShortcutsEqual(shortcut, defaultShortcut)
-    ? defaultShortcut
+  const normalizedShortcut = keyboardShortcutsEqual(shortcut, binding.defaultShortcut)
+    ? binding.defaultShortcut
     : shortcut
 
   if (normalizedShortcut === binding.shortcut) {
@@ -628,9 +625,7 @@ function applyKeyboardShortcut(binding, shortcut, conflicts = []) {
     setNestedValue(overrides, conflict.path.split('.'), '')
   }
 
-  const defaultValue = getNestedValue(DefaultKeyboardShortcuts, [...binding.dictionaryPath, binding.code])
-
-  if (shortcut === defaultValue) {
+  if (shortcut === binding.defaultShortcut) {
     deleteNestedValue(overrides, [...binding.dictionaryPath, binding.code])
   } else {
     setNestedValue(overrides, [...binding.dictionaryPath, binding.code], shortcut)
@@ -709,10 +704,7 @@ function resetKeyboardShortcuts() {
 }
 
 function resetKeyboardShortcut(binding) {
-  const defaultShortcut = getNestedValue(
-    DefaultKeyboardShortcuts,
-    [...binding.dictionaryPath, binding.code]
-  )
+  const { defaultShortcut } = binding
   const conflicts = findShortcutConflicts(binding, defaultShortcut, true)
 
   recordingShortcutPath.value = ''

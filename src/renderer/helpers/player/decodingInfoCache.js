@@ -1,4 +1,5 @@
 // @ts-check
+import { withTimeoutFallback } from '../../../sharedUtils.js'
 
 import { getLocalStorageItem, setLocalStorageItem } from '../safeLocalStorage.js'
 
@@ -22,12 +23,12 @@ const PERSISTED_MAX_AGE_MS = 3 * 24 * 60 * 60 * 1000
 // five seconds, so a later query asks again instead of waiting for it too.
 const PENDING_QUERY_TIMEOUT_MS = 5000
 
-/** @type {Map<string, Promise<MediaCapabilitiesDecodingInfo>>} */
+/**
+ * `info` and `answeredAt` are missing until the browser answers the query
+ * @typedef {{ query: Promise<MediaCapabilitiesDecodingInfo>, info?: MediaCapabilitiesDecodingInfo, answeredAt?: number }} TrackInfo
+ */
+/** @type {Map<string, TrackInfo>} */
 const trackInfos = new Map()
-/** @type {Map<string, MediaCapabilitiesDecodingInfo>} */
-const resolvedTrackInfos = new Map()
-/** @type {Map<string, number>} when the browser gave each answer */
-const answeredAt = new Map()
 
 /** @type {((config: MediaDecodingConfiguration) => Promise<MediaCapabilitiesDecodingInfo>) | null} */
 let queryDecodingInfo = null
@@ -53,19 +54,11 @@ function schedulePersist() {
     try {
       const ua = getDecodingEnvironment()
       if (!ua) return
-      /** @type {Array<[string, [boolean, boolean, boolean], number]>} */
       const entries = []
-      const start = Math.max(0, resolvedTrackInfos.size - MAX_PERSISTED_TRACKS)
-      let index = 0
-      for (const [key, info] of resolvedTrackInfos) {
-        if (index++ < start) continue
-        entries.push([
-          key,
-          [Boolean(info.supported), Boolean(info.smooth), Boolean(info.powerEfficient)],
-          answeredAt.get(key) ?? Date.now(),
-        ])
+      for (const [key, { info, answeredAt }] of trackInfos) {
+        if (info) entries.push([key, [Boolean(info.supported), Boolean(info.smooth), Boolean(info.powerEfficient)], answeredAt])
       }
-      setLocalStorageItem(STORAGE_KEY, JSON.stringify({ ua, entries }))
+      setLocalStorageItem(STORAGE_KEY, JSON.stringify({ ua, entries: entries.slice(-MAX_PERSISTED_TRACKS) }))
     } catch {
       // Storage quota or private context; keep working purely in memory.
     }
@@ -91,9 +84,7 @@ function hydratePersistedCache() {
         powerEfficient: Boolean(flags[2]),
         keySystemAccess: null,
       }
-      resolvedTrackInfos.set(key, info)
-      answeredAt.set(key, Number(savedAt))
-      trackInfos.set(key, Promise.resolve(info))
+      trackInfos.set(key, { query: Promise.resolve(info), info, answeredAt: Number(savedAt) })
     }
   } catch {
     // Ignore malformed cache entries.
@@ -142,41 +133,34 @@ function audioKey(type, audio) {
  * @param {MediaDecodingConfiguration} config
  */
 function queryTrack(key, config) {
-  let info = trackInfos.get(key)
-  if (!info) {
-    info = /** @type {NonNullable<typeof queryDecodingInfo>} */ (queryDecodingInfo)(config)
-    trackInfos.set(key, info)
-    if (trackInfos.size > MAX_CACHED_TRACKS) {
-      const oldest = trackInfos.keys().next().value
-      if (oldest !== undefined) {
-        trackInfos.delete(oldest)
-        resolvedTrackInfos.delete(oldest)
-        answeredAt.delete(oldest)
-      }
-    }
-    const query = info
-    const forget = () => {
-      if (trackInfos.get(key) === query) {
-        trackInfos.delete(key)
-        resolvedTrackInfos.delete(key)
-        answeredAt.delete(key)
-      }
-    }
-    const timer = setTimeout(forget, PENDING_QUERY_TIMEOUT_MS)
-    // A failed query is asked again
-    query.then(result => {
-      clearTimeout(timer)
-      if (trackInfos.get(key) === query) {
-        resolvedTrackInfos.set(key, result)
-        answeredAt.set(key, Date.now())
-        schedulePersist()
-      }
-    }, () => {
-      clearTimeout(timer)
-      forget()
-    })
+  const cached = trackInfos.get(key)
+  if (cached) return cached.query
+
+  const query = /** @type {NonNullable<typeof queryDecodingInfo>} */ (queryDecodingInfo)(config)
+  /** @type {TrackInfo} */
+  const track = { query }
+  trackInfos.set(key, track)
+  if (trackInfos.size > MAX_CACHED_TRACKS) {
+    const [oldest] = trackInfos.keys()
+    trackInfos.delete(oldest)
   }
-  return info
+  const forget = () => {
+    if (trackInfos.get(key) === track) trackInfos.delete(key)
+  }
+  const timer = setTimeout(forget, PENDING_QUERY_TIMEOUT_MS)
+  // A failed query is asked again
+  query.then(info => {
+    clearTimeout(timer)
+    if (trackInfos.get(key) === track) {
+      track.info = info
+      track.answeredAt = Date.now()
+      schedulePersist()
+    }
+  }, () => {
+    clearTimeout(timer)
+    forget()
+  })
+  return query
 }
 
 /**
@@ -227,10 +211,10 @@ export function getCachedDecodingInfoSync(config) {
   if (config.keySystemConfiguration || (!config.video && !config.audio)) return undefined
   if (config.video && !config.audio) {
     if (!(config.video.width > 0 && config.video.height > 0 && config.video.framerate > 0)) return undefined
-    return resolvedTrackInfos.get(videoKey(config.type, config.video))
+    return trackInfos.get(videoKey(config.type, config.video))?.info
   }
   if (config.audio && !config.video) {
-    return resolvedTrackInfos.get(audioKey(config.type, config.audio))
+    return trackInfos.get(audioKey(config.type, config.audio))?.info
   }
   return undefined
 }
@@ -241,21 +225,10 @@ export function getCachedDecodingInfoSync(config) {
  * @returns {Promise<MediaCapabilitiesDecodingInfo | null>}
  */
 export function queryDecodingInfoCached(config) {
-  if (queryDecodingInfo === null) {
-    installDecodingInfoCache()
-  }
+  installDecodingInfoCache()
   if (queryDecodingInfo === null) return Promise.resolve(null)
   // Some Android WebViews never answer, so the caller goes on without one
-  return new Promise(resolve => {
-    const timer = setTimeout(() => resolve(null), PENDING_QUERY_TIMEOUT_MS)
-    cachedDecodingInfo(config).then(info => {
-      clearTimeout(timer)
-      resolve(info)
-    }, () => {
-      clearTimeout(timer)
-      resolve(null)
-    })
-  })
+  return withTimeoutFallback(cachedDecodingInfo(config).catch(() => null), PENDING_QUERY_TIMEOUT_MS, null)
 }
 
 /**
@@ -264,14 +237,10 @@ export function queryDecodingInfoCached(config) {
  * @param {MediaDecodingConfiguration[]} configs single-track configurations
  */
 export function prewarmDecodingInfo(configs) {
-  if (queryDecodingInfo === null) {
-    installDecodingInfoCache()
-  }
+  installDecodingInfoCache()
   if (queryDecodingInfo === null) return
   for (const config of configs) cachedDecodingInfo(config).catch(() => {})
 }
-
-let commonDecodingPrewarmed = false
 
 /**
  * Pre-warms MediaCapabilities for the standard YouTube codec/resolution matrix
@@ -279,11 +248,6 @@ let commonDecodingPrewarmed = false
  * queries to the browser media process.
  */
 export function prewarmCommonDecodingInfo() {
-  if (commonDecodingPrewarmed) return
-  if (queryDecodingInfo === null) installDecodingInfoCache()
-  if (queryDecodingInfo === null) return
-  commonDecodingPrewarmed = true
-
   /** @type {MediaDecodingConfiguration[]} */
   const configs = [
     { type: 'media-source', audio: { contentType: 'audio/webm; codecs="opus"', channels: '2', bitrate: 128_000, samplerate: 48_000, spatialRendering: false } },
@@ -333,19 +297,18 @@ export function prewarmCommonDecodingInfo() {
 
 /**
  * Builds the MediaCapabilities single-track configuration for one raw YouTube
- * adaptive format (from `/player` JSON or SABR manifest), matching the keys
+ * adaptive format from `/player` JSON, matching the keys
  * Shaka queries via `getDashDecodingConfigs`.
  * @param {any} format
  * @returns {MediaDecodingConfiguration | null}
  */
 export function getAdaptiveFormatDecodingConfig(format) {
-  const rawMime = format?.mimeType ?? format?.mime_type
-  if (typeof rawMime !== 'string' || !rawMime) return null
-  const contentType = normalizeContentType(rawMime)
+  if (typeof format?.mimeType !== 'string') return null
+  const contentType = normalizeContentType(format.mimeType)
   if (contentType.startsWith('video/')) {
     const width = Number(format.width) || 64
     const height = Number(format.height) || 64
-    const rawFps = Number(format.fps ?? format.frameRate)
+    const rawFps = Number(format.fps)
     const framerate = rawFps > 0 ? rawFps : 30
     /** @type {VideoConfiguration} */
     const video = {
@@ -355,13 +318,11 @@ export function getAdaptiveFormatDecodingConfig(format) {
       bitrate: Number(format.bitrate) || 1,
       framerate,
     }
-    const color = format.colorInfo ?? format.color_info
-    const transfer = color?.transferCharacteristics ?? color?.transfer_characteristics
-    const primaries = color?.primaries
-    if (transfer === 'COLOR_TRANSFER_CHARACTERISTICS_SMPTEST2084' || transfer === 16) video.transferFunction = 'pq'
-    if (transfer === 'COLOR_TRANSFER_CHARACTERISTICS_ARIB_STD_B67' || transfer === 18) video.transferFunction = 'hlg'
-    if (primaries === 'COLOR_PRIMARIES_BT709' || primaries === 1) video.colorGamut = 'srgb'
-    if (primaries === 'COLOR_PRIMARIES_BT2020' || primaries === 9) video.colorGamut = 'rec2020'
+    const { transferCharacteristics: transfer, primaries } = format.colorInfo ?? {}
+    if (transfer === 'COLOR_TRANSFER_CHARACTERISTICS_SMPTEST2084') video.transferFunction = 'pq'
+    if (transfer === 'COLOR_TRANSFER_CHARACTERISTICS_ARIB_STD_B67') video.transferFunction = 'hlg'
+    if (primaries === 'COLOR_PRIMARIES_BT709') video.colorGamut = 'srgb'
+    if (primaries === 'COLOR_PRIMARIES_BT2020') video.colorGamut = 'rec2020'
     return { type: 'media-source', video }
   }
   if (contentType.startsWith('audio/')) {
@@ -369,31 +330,14 @@ export function getAdaptiveFormatDecodingConfig(format) {
       type: 'media-source',
       audio: {
         contentType,
-        channels: String(Number(format.audioChannels ?? format.audio_channels) || 2),
+        channels: String(Number(format.audioChannels) || 2),
         bitrate: Number(format.bitrate) || 1,
-        samplerate: Number(format.audioSampleRate ?? format.audio_sample_rate) || 1,
+        samplerate: Number(format.audioSampleRate) || 1,
         spatialRendering: false,
       }
     }
   }
   return null
-}
-
-/**
- * Builds single-track MediaCapabilities configurations for an array of raw
- * YouTube adaptive formats so they can be pre-warmed as soon as `/player`
- * answers, before Shaka even mounts.
- * @param {any[]} formats
- * @returns {MediaDecodingConfiguration[]}
- */
-export function getAdaptiveFormatsDecodingConfigs(formats) {
-  /** @type {MediaDecodingConfiguration[]} */
-  const configs = []
-  for (const format of formats ?? []) {
-    const config = getAdaptiveFormatDecodingConfig(format)
-    if (config) configs.push(config)
-  }
-  return configs
 }
 
 /**

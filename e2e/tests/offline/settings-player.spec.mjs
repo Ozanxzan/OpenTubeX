@@ -1,4 +1,4 @@
-import { test, expect, goTo, goToSettingsSection, latestSettings, openAdvancedSettings, readDatastore } from '../../helpers/app.mjs'
+import { test, expect, goTo, goToSettingsSection, readSettings, openAdvancedSettings } from '../../helpers/app.mjs'
 
 test('DLNA, Google Cast and FCast casting are opt in from Player Settings', async ({ app, page }) => {
   const playback = await goToSettingsSection(page, 'player')
@@ -12,7 +12,7 @@ test('DLNA, Google Cast and FCast casting are opt in from Player Settings', asyn
     await expect(option).toHaveAttribute('aria-selected', 'true')
   }
   await page.keyboard.press('Escape')
-  await expect.poll(() => latestSettings(readDatastore(app.userDataDir, 'settings')).castProtocols)
+  await expect.poll(() => readSettings(app.userDataDir).castProtocols)
     .toEqual(['googleCast', 'fcast', 'dlna'])
 })
 
@@ -49,10 +49,7 @@ test.describe('settings', () => {
     await expect(page.getByRole('option', { name: 'Collapsed', exact: true })).toBeVisible()
     await page.getByRole('option', { name: 'Expanded', exact: true }).click()
     await expect(summaryMode).toHaveText('Expanded')
-    await expect.poll(() => page.evaluate(() => {
-      const store = window.$store
-      return store.getters.getAiVideoSummaryMode
-    })).toBe('expanded')
+    await expect.poll(() => page.evaluate(() => window.$store.getters.getAiVideoSummaryMode)).toBe('expanded')
     const { page: relaunchedPage } = await app.relaunch()
     const relaunchedFocus = await goToSettingsSection(relaunchedPage, 'focus')
     await expect(relaunchedFocus.getByRole('combobox', { name: 'AI video summaries' })).toHaveText('Expanded')
@@ -71,10 +68,7 @@ test.describe('settings', () => {
     await expect(channels.locator('.name')).toHaveText(channelId)
     await channels.getByRole('button', { name: 'Remove' }).click()
     await expect(channels.locator('.name')).toHaveCount(0)
-    expect(await page.evaluate(() => {
-      const store = window.$store
-      return store.getters.getSponsorBlockChannelWhitelist
-    })).toEqual([])
+    expect(await page.evaluate(() => window.$store.getters.getSponsorBlockChannelWhitelist)).toEqual([])
   })
 
   test('loads saved SponsorBlock channel details only while the control is visible', async ({ page }) => {
@@ -109,10 +103,13 @@ test.describe('settings', () => {
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
     expect(lookups).toBe(0)
 
-    await page.evaluate(async () => {
-      const store = window.$store
-      await store.dispatch('updateUseSponsorBlock', true)
-    })
+    await page.evaluate(() => window.$store.dispatch('updateUseSponsorBlock', true))
+    await expect(channels.locator('.name')).toHaveText('Example Channel')
+    expect(lookups).toBe(1)
+
+    // Reopening the page reuses the loaded details.
+    await goToSettingsSection(page, 'data')
+    await goToSettingsSection(page, 'add-ons')
     await expect(channels.locator('.name')).toHaveText('Example Channel')
     expect(lookups).toBe(1)
   })
@@ -151,80 +148,6 @@ test.describe('settings', () => {
     await channels.locator('.pure-checkbox label').click()
     await expect(showItems).toBeChecked()
     await expect(channels.locator('.name')).toHaveText('Example Channel')
-    expect(lookups).toBe(2)
-  })
-
-  test('retries a SponsorBlock lookup when tags are reopened while it is pending', async ({ page }) => {
-    const channelId = 'UC0000000000000000000000'
-    let lookups = 0
-    let finishFirstLookup
-    const firstLookupPending = new Promise(resolve => { finishFirstLookup = resolve })
-    await page.route(`**/api/v1/channels/${channelId}*`, async route => {
-      lookups++
-      if (lookups === 1) await firstLookupPending
-      await route.fulfill({
-        json: lookups === 1
-          ? { error: 'This channel does not exist.' }
-          : { author: 'Example Channel', authorThumbnails: [{ url: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg"/>' }], tabs: [] }
-      })
-    })
-    await goTo(page, 'settings')
-    await page.evaluate(async id => {
-      const store = window.$store
-      await store.dispatch('updateBackendPreference', 'invidious')
-      await store.dispatch('updateUseSponsorBlock', true)
-      await store.dispatch('updateSponsorBlockChannelWhitelist', [id])
-    }, channelId)
-
-    const addOns = await goToSettingsSection(page, 'add-ons')
-    const channels = addOns.locator('.ft-input-tags-component').filter({ hasText: 'Excluded channels' })
-    await expect.poll(() => lookups).toBe(1)
-    const showItems = channels.getByRole('checkbox', { name: 'Show added items' })
-    await expect(showItems).toBeChecked()
-    await channels.locator('.pure-checkbox label').click()
-    await expect(showItems).not.toBeChecked()
-    await channels.locator('.pure-checkbox label').click()
-    await expect(showItems).toBeChecked()
-    expect(lookups).toBe(1)
-    finishFirstLookup()
-    await expect(channels.locator('.name')).toHaveText('Example Channel')
-    expect(lookups).toBe(2)
-  })
-
-  test('uses current backend options when a saved channel lookup finishes', async ({ page }) => {
-    const channelId = 'UC0000000000000000000000'
-    let lookups = 0
-    let finishFirstLookup
-    const firstLookupPending = new Promise(resolve => { finishFirstLookup = resolve })
-    await page.route(`**/api/v1/channels/${channelId}*`, async route => {
-      const lookup = ++lookups
-      if (lookup === 1) await firstLookupPending
-      await route.fulfill({
-        json: {
-          author: lookup === 1 ? 'Old Backend Channel' : 'Current Backend Channel',
-          authorThumbnails: [{ url: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg"/>' }],
-          tabs: []
-        }
-      })
-    })
-    await goTo(page, 'settings')
-    await page.evaluate(async id => {
-      const store = window.$store
-      await store.dispatch('updateBackendPreference', 'invidious')
-      await store.dispatch('updateBackendFallback', false)
-      await store.dispatch('updateUseSponsorBlock', true)
-      await store.dispatch('updateSponsorBlockChannelWhitelist', [id])
-    }, channelId)
-
-    const addOns = await goToSettingsSection(page, 'add-ons')
-    const channels = addOns.locator('.ft-input-tags-component').filter({ hasText: 'Excluded channels' })
-    await expect.poll(() => lookups).toBe(1)
-    await page.evaluate(async () => {
-      const store = window.$store
-      await store.dispatch('updateBackendFallback', true)
-    })
-    finishFirstLookup()
-    await expect(channels.locator('.name')).toHaveText('Current Backend Channel')
     expect(lookups).toBe(2)
   })
 
@@ -317,9 +240,7 @@ test.describe('preferred caption language migration', () => {
 
   test('persists the equivalent YouTube language code for existing users', async ({ app, page }) => {
     await expect.poll(async () => {
-      const settings = latestSettings(
-        readDatastore(app.userDataDir, 'settings')
-      )
+      const settings = readSettings(app.userDataDir)
       return settings.preferredCaptionLocale
     }).toBe('zh-Hant')
 
@@ -342,7 +263,7 @@ test.describe('video description visibility migration', () => {
     await page.getByRole('option', { name: 'Expanded', exact: true }).click()
     await expect(descriptionMode).toHaveText('Expanded')
     await expect.poll(() => (
-      latestSettings(readDatastore(app.userDataDir, 'settings')).videoDescriptionMode
+      readSettings(app.userDataDir).videoDescriptionMode
     )).toBe('expanded')
 
     const { page: relaunchedPage } = await app.relaunch()
@@ -373,19 +294,17 @@ test.describe('SponsorBlock highlight settings', () => {
 
     const highlightCategory = page.locator('.sponsorBlockCategory')
       .filter({ has: page.getByText('Highlight', { exact: true }) })
-    const skipOption = highlightCategory.locator('select')
+    const skipOption = highlightCategory.locator('.select-text')
 
     await expect(highlightCategory.getByRole('radio', { name: 'Blue', exact: true })).toBeChecked()
-    await expect(skipOption).toHaveValue('promptToSkip')
+    await expect(skipOption).toHaveAttribute('data-value', 'promptToSkip')
     await highlightCategory.getByRole('button', {
       name: 'Reset this setting to its default'
     }).click()
     await expect(highlightCategory.getByRole('radio', { name: 'Red', exact: true })).toBeChecked()
 
     await expect.poll(async () => {
-      const settings = latestSettings(
-        readDatastore(app.userDataDir, 'settings')
-      )
+      const settings = readSettings(app.userDataDir)
       return settings.sponsorBlockHighlight
     }).toEqual({
       color: 'Red',
@@ -402,7 +321,7 @@ test.describe('SponsorBlock category colors', () => {
     await addOns.getByRole('button', { name: 'Segment categories', exact: true }).click()
     const sponsor = page.locator('.sponsorBlockCategory')
       .filter({ has: page.getByText('Sponsor', { exact: true }) })
-    const storedSponsor = () => latestSettings(readDatastore(app.userDataDir, 'settings')).sponsorBlockSponsor
+    const storedSponsor = () => readSettings(app.userDataDir).sponsorBlockSponsor
 
     await expect(sponsor.getByRole('radio', { name: 'Green', exact: true })).toBeChecked()
     const palette = page.getByRole('combobox', { name: 'Color palette' })

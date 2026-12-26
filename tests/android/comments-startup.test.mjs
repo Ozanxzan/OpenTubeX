@@ -6,8 +6,6 @@ import { mockWatchPage } from '../../e2e/helpers/watch.mjs'
 import { recordFullscreenRequests, rethrowWithAndroidState } from '../helpers/android-failure.mjs'
 import { connectAndroidApp, tapOnInputClock } from '../helpers/android-webview.mjs'
 
-// Run with a current debug APK on an exclusively locked emulator, forwarding
-// its WebView socket to ANDROID_CDP_URL.
 test('restored Android Watch tabs retain comment previews and both panel entry points', {
   skip: !process.env.ANDROID_CDP_URL,
   timeout: 180_000,
@@ -23,8 +21,6 @@ test('restored Android Watch tabs retain comment previews and both panel entry p
   let cleanupError
   try {
     await page.locator('.profileTrigger').waitFor()
-    const tutorial = page.locator('.tutorialOverlay')
-    if (await tutorial.isVisible()) await tutorial.getByRole('button', { name: 'Skip', exact: true }).click()
     saved = await page.evaluate(async () => {
       // A Watch page that failed offline in an earlier test makes the app
       // read the home page instead of the mocked watch page for the session.
@@ -73,13 +69,13 @@ test('restored Android Watch tabs retain comment previews and both panel entry p
     })
     try {
       await page.evaluate(() => { location.hash = '#/watch/jNQXAC9IVRw' })
-      await expect(page.locator('.phoneCommentsOpen')).toBeVisible({ timeout: 60_000 })
+      await expect(page.locator('.phoneCommentsButton')).toBeVisible({ timeout: 60_000 })
       page.on('console', recordError)
       await page.reload()
       await page.evaluate(mockNativeRequests)
       await expect(page.locator('.phoneCommentDot')).toHaveCount(5, { timeout: 60_000 })
       assert.deepEqual(errors, [], 'Restoring the video must mount every phone panel without Vue render errors')
-      await page.locator('.phoneCommentsOpen').click()
+      await page.locator('.phoneCommentsButton').click()
       await expect(page.locator('.mobileSheet[open] .comment').first()).toBeVisible()
       const sheet = page.locator('.mobileSheet[open]')
       const reload = sheet.getByRole('button', { name: 'Reload Comments', exact: true })
@@ -122,7 +118,6 @@ test('restored Android Watch tabs retain comment previews and both panel entry p
       await expect(reload).toHaveCount(1)
       await expect(sheet.getByRole('button', { name: /^sort by$/i })).toHaveCount(1)
       await expect(sheet.locator('.noCommentActions')).toHaveCount(0)
-      if (process.env.ANDROID_ARTIFACT_DIR) await sheet.screenshot({ path: `${process.env.ANDROID_ARTIFACT_DIR}/empty-comments.png` })
       await reload.click()
       await expect(sheet.locator('.noCommentMsg')).toHaveText('There are no comments available for this video', { timeout: 30_000 })
       await expect(sheet.locator('.getCommentsTitle')).toHaveCount(0)
@@ -130,11 +125,9 @@ test('restored Android Watch tabs retain comment previews and both panel entry p
       await reload.click()
       await expect(sheet.locator('.comment').first()).toBeVisible({ timeout: 30_000 })
       await page.unroute(nextRequest)
-      if (process.env.ANDROID_ARTIFACT_DIR) await sheet.screenshot({ path: `${process.env.ANDROID_ARTIFACT_DIR}/restored-comments.png` })
       await page.locator('.mobileSheet[open]').getByRole('button', { name: 'Close', exact: true }).click()
       await page.locator('.phoneDescriptionPreview').click()
       await expect(page.locator('.mobileSheet[open] .videoDescription')).toBeVisible()
-      if (process.env.ANDROID_ARTIFACT_DIR) await page.screenshot({ path: `${process.env.ANDROID_ARTIFACT_DIR}/restored-description.png` })
       await page.locator('.mobileSheet[open]').getByRole('button', { name: 'Close', exact: true }).click()
       await expect(page.locator('.mobileSheet[open]')).toHaveCount(0)
       const miniPlayerReturn = page.locator('.mobileMiniBarReturn')

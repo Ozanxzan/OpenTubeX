@@ -61,10 +61,6 @@ export const videoChaptersMethods = {
     try {
       const sponsorBlockChapters = await sponsorBlockSkipSegments(this.videoId, ['chapter'], ['chapter'])
 
-      if (sponsorBlockChapters.length === 0) {
-        return []
-      }
-
       const chapters = sponsorBlockChapters
         .filter(({ description, segment }) => {
           return description.trim() !== '' &&

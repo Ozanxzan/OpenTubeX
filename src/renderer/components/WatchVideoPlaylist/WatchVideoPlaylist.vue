@@ -9,18 +9,18 @@
     <template v-else>
       <header
         v-if="fullscreenOverlay"
-        class="playlistDockHeader"
+        class="fullscreenDockHeader playlistDockHeader"
       >
-        <FtIcon :icon="['fas', 'list']" />
-        <h3
-          dir="auto"
-          :title="playlistTitle"
-        >
-          {{ playlistTitle }}
+        <h3 :title="playlistTitle">
+          <FtIcon :icon="['fas', 'list']" />
+          <span
+            class="playlistDockTitle"
+            dir="auto"
+          >{{ playlistTitle }}</span>
         </h3>
         <button
           type="button"
-          class="playlistDockClose"
+          class="fullscreenDockClose"
           :aria-label="t('Playlist.Close Playlist')"
           :title="t('Playlist.Close Playlist')"
           @click="emit('close')"
@@ -49,7 +49,6 @@
                   v-if="phonePanelHeader"
                   class="phonePanelTitleIcon"
                   :icon="['fas', 'list']"
-                  aria-hidden="true"
                 />
                 <RouterLink
                   class="playlistTitleLink"
@@ -141,7 +140,7 @@
                   v-if="showProgressBarPreview"
                   ref="progressBarPreview"
                   class="progressBarPreview"
-                  :style="previewStyle"
+                  :style="{ left: `${previewPositionPixels}px` }"
                 >
                   <div class="previewTooltip">
                     <FtRetryImage
@@ -157,7 +156,7 @@
                     <div
                       class="previewVideoTitle"
                       dir="auto"
-                    >{{ previewVideoTitle }}</div>
+                    >{{ previewVideo ? previewVideo.title || 'Unknown Title' : '' }}</div>
                   </div>
                 </div>
               </div>
@@ -349,7 +348,7 @@ import FtPanelResizeHandle from '../FtPanelResizeHandle/FtPanelResizeHandle.vue'
 import WatchPanelSyncButton from '../WatchPanelSyncButton/WatchPanelSyncButton.vue'
 
 import store from '../../store/index'
-import { isVideoHiddenByPreferences } from '../../helpers/subscriptions'
+import { isVideoHiddenByPreferences } from '../../helpers/subscriptionFilters'
 import { usesInvidiousApi } from '../../../apiBackends'
 import { invidiousFallbackSignal, requestLocalWithFallback } from '../../helpers/api/fallback'
 
@@ -374,6 +373,7 @@ import { fillMissingPlaylistVideoDurations, getPlaylistSkipAvailability, getPlay
 import { useTabContext } from '../../tabs/TabContext'
 import { useGridReorder } from '../../composables/useGridReorder'
 import { removeWatchedVideos, usePlaylistItemEditing } from '../../composables/usePlaylistItemEditing'
+import { createFrameWrite } from '../../helpers/frameWrite'
 import { isRendered } from '../../helpers/rendered'
 import { updateScrollFade } from '../../helpers/scrollFade'
 import { usePlaybackFollow } from '../../composables/usePlaybackFollow'
@@ -479,6 +479,7 @@ let keptUnavailableItem = null
 const progressBarHovered = ref(false)
 const progressBarFocused = ref(false)
 const showProgressBarPreview = computed(() => progressBarHovered.value || progressBarFocused.value)
+let previewPointerClientX = 0
 const previewPositionPixels = ref(0)
 const previewVideoIndex = ref(1)
 
@@ -489,8 +490,7 @@ let getPlaylistInfoRun = false
 let playlistLoadGeneration = 0
 // Unmounting stops the playlist watcher, so abandon pending page loads here.
 onBeforeUnmount(() => { playlistLoadGeneration += 1 })
-let previewAnimationFrame = null
-let previewPointerClientX = 0
+const previewWrite = createFrameWrite()
 
 /** @type {import('vue').ComputedRef<'local' | 'invidious' | 'yattee'>} */
 const backendPreference = computed(() => store.getters.getBackendPreference)
@@ -503,20 +503,11 @@ const currentInvidiousInstanceUrl = computed(() => store.getters.getCurrentInvid
 
 const isUserPlaylist = computed(() => props.playlistType === 'user')
 
-const playlistReverseStateKey = computed(() => {
-  if (props.playlistId == null || props.playlistId === '') { return null }
-
-  return `${props.playlistType ?? 'default'}:${props.playlistId}`
-})
+const sessionKey = computed(() => props.playlistId ? playlistSessionKey(props.playlistType, props.playlistId) : null)
 
 const playlistReverseStates = computed(() => store.getters.getPlaylistReverseStates)
 
-const storedReversePlaylist = computed(() => {
-  const key = playlistReverseStateKey.value
-  if (key == null) { return false }
-
-  return playlistReverseStates.value?.[key] === true
-})
+const storedReversePlaylist = computed(() => playlistReverseStates.value?.[sessionKey.value] === true)
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const userPlaylistsReady = computed(() => store.getters.getPlaylistsReady)
@@ -764,38 +755,18 @@ function moveRowToTheBottom(videoId, playlistItemId) {
   followFocusedRow(playlistItemId)
 }
 
-const previewStyle = computed(() => ({
-  left: `${previewPositionPixels.value}px`,
-  transform: 'none'
-}))
-
-const previewVideoTitle = computed(() => {
-  const index = playlistArrayIndex(previewVideoIndex.value - 1)
-
-  if (index >= 0 && index < playlistItems.value.length) {
-    return playlistItems.value[index].title || 'Unknown Title'
-  }
-  return ''
-})
+const previewVideo = computed(() => playlistItems.value[playlistArrayIndex(previewVideoIndex.value - 1)])
 
 const previewVideoThumbnail = computed(() => {
-  const index = playlistArrayIndex(previewVideoIndex.value - 1)
+  const { videoId, thumbnail } = previewVideo.value ?? {}
+  // Media from other sites keeps the thumbnail saved with it.
+  if (isExternalMediaHistoryId(videoId)) return thumbnail || null
+  if (!videoId) return null
 
-  if (index >= 0 && index < playlistItems.value.length) {
-    const item = playlistItems.value[index]
-    const videoId = item.videoId
-
-    // Media from other sites keeps the thumbnail saved with it.
-    if (isExternalMediaHistoryId(videoId)) return item.thumbnail || null
-    if (videoId) {
-      const baseUrl = backendPreference.value === 'invidious'
-        ? currentInvidiousInstanceUrl.value
-        : 'https://i.ytimg.com'
-      return `${baseUrl}/vi/${videoId}/default.jpg`
-    }
-  }
-
-  return null
+  const baseUrl = backendPreference.value === 'invidious'
+    ? currentInvidiousInstanceUrl.value
+    : 'https://i.ytimg.com'
+  return `${baseUrl}/vi/${videoId}/default.jpg`
 })
 
 watch(userPlaylistsReady, () => {
@@ -943,13 +914,8 @@ watch(() => props.playlistId, () => {
 
   if (cachedPlaylist?.id === props.playlistId) {
     loadCachedPlaylistInformation(cachedPlaylist)
-  } else if (selectedUserPlaylist.value != null) {
-    parseUserPlaylist(selectedUserPlaylist.value)
-    if (shuffleEnabled.value) shuffleUserPlaylistItems()
-  } else if (!process.env.SUPPORTS_LOCAL_API || usesInvidiousApi(backendPreference.value)) {
-    getPlaylistInformationInvidious()
   } else {
-    getPlaylistInformationLocal()
+    loadPlaylistInformation()
   }
 })
 
@@ -1017,8 +983,12 @@ function getPlaylistInfoWithDelay() {
 
   getPlaylistInfoRun = true
 
+  if (selectedUserPlaylist.value != null) applyPlaylistSession()
+  loadPlaylistInformation()
+}
+
+function loadPlaylistInformation() {
   if (selectedUserPlaylist.value != null) {
-    applyPlaylistSession()
     parseUserPlaylist(selectedUserPlaylist.value)
     if (shuffleEnabled.value) shuffleUserPlaylistItems()
   } else if (!process.env.SUPPORTS_LOCAL_API || usesInvidiousApi(backendPreference.value)) {
@@ -1039,7 +1009,6 @@ let shuffleFromDefault = false
  * @type {string[] | null}
  */
 let sessionOrder = null
-const sessionKey = computed(() => props.playlistId ? playlistSessionKey(props.playlistType, props.playlistId) : null)
 
 /**
  * Entries of media from other sites play on the media page, which unmounts
@@ -1169,14 +1138,11 @@ function showReversedPlaylistItems() {
 }
 
 function persistReversePlaylistState() {
-  const key = playlistReverseStateKey.value
-  if (key == null) { return }
-
-  const updatedPlaylistReverseStates = { ...(playlistReverseStates.value ?? {}) }
+  const updatedPlaylistReverseStates = { ...playlistReverseStates.value }
   if (reversePlaylist.value) {
-    updatedPlaylistReverseStates[key] = true
+    updatedPlaylistReverseStates[sessionKey.value] = true
   } else {
-    delete updatedPlaylistReverseStates[key]
+    delete updatedPlaylistReverseStates[sessionKey.value]
   }
 
   store.dispatch('updatePlaylistReverseStates', updatedPlaylistReverseStates)
@@ -1212,53 +1178,18 @@ function playNextVideo({ autoplay = false } = {}) {
     return null
   }
 
-  const routerPushPayload = playlistItemRoute(targetPlaylistItem)
-  const staysOnRoute = staysOnCurrentRoute(routerPushPayload)
-  const navigate = () => {
-    if (staysOnRoute) {
-      emit('restart-current-video', autoplay)
-      return
-    }
-    if (keepsCurrentMedia(routerPushPayload)) {
-      router.push(routerPushPayload)
-      emit('restart-current-video', autoplay)
-      return
-    }
-    if (autoplay) requestPlaybackOnOtherPage(routerPushPayload)
-    router.push(routerPushPayload)
+  const playlistEnds = videoIsLastPlaylistItem.value
+  if (playlistEnds && !loopEnabled.value) {
+    showToast({ message: t('The playlist has ended. Enable loop to continue playing'), icon: ['fas', 'retweet'] })
+    return null
   }
 
-  if (shuffleEnabled.value) {
-    let doShufflePlaylistItems = false
+  const playedVideoId = playEntry(targetPlaylistItem, autoplay)
+  showToast({ message: t('Playing Next Video'), icon: ['fas', 'forward-step'] })
 
-    if (videoIsLastPlaylistItem.value && !loopEnabled.value) {
-      showToast({ message: t('The playlist has ended. Enable loop to continue playing'), icon: ['fas', 'retweet'] })
-      return null
-    }
-    // loopEnabled = true. Elsewhere, as after the playing video was removed, the order continues.
-    if (videoIsLastPlaylistItem.value) {
-      doShufflePlaylistItems = true
-    }
-
-    navigate()
-
-    showToast({ message: t('Playing Next Video'), icon: ['fas', 'forward-step'] })
-
-    if (doShufflePlaylistItems && expectedAutoSkipItem === null) {
-      shufflePlaylistItems()
-    }
-  } else {
-    const stopDueToLoopDisabled = videoIsLastPlaylistItem.value && !loopEnabled.value
-
-    if (stopDueToLoopDisabled) {
-      showToast({ message: t('The playlist has ended. Enable loop to continue playing'), icon: ['fas', 'retweet'] })
-      return null
-    }
-
-    navigate()
-    showToast({ message: t('Playing Next Video'), icon: ['fas', 'forward-step'] })
-  }
-  return staysOnRoute ? null : targetPlaylistItem.videoId
+  // Loop starts over in a new order. Elsewhere, as after the playing video was removed, the order continues.
+  if (shuffleEnabled.value && playlistEnds && expectedAutoSkipItem === null) shufflePlaylistItems()
+  return playedVideoId
 }
 
 /** @param {{ videoId: string, playlistItemId?: string }} item */
@@ -1328,6 +1259,28 @@ function requestPlaybackOnOtherPage(route) {
 }
 
 /**
+ * Plays an entry of the playlist. Only `autoplay` starts it, which else keeps the play state.
+ * @param {{ videoId: string, playlistItemId?: string }} item
+ * @param {boolean} autoplay
+ * @returns {string|null} the video ID it navigated to, or null when it restarts the current video
+ */
+function playEntry(item, autoplay) {
+  const route = playlistItemRoute(item)
+  if (staysOnCurrentRoute(route)) {
+    emit('restart-current-video', autoplay)
+    return null
+  }
+  if (keepsCurrentMedia(route)) {
+    router.push(route)
+    emit('restart-current-video', autoplay)
+    return item.videoId
+  }
+  if (autoplay) requestPlaybackOnOtherPage(route)
+  router.push(route)
+  return item.videoId
+}
+
+/**
  * @param {{ autoplay?: boolean }} [options] whether to start the previous entry, which manual skips only do while one plays
  * @returns {string|null} the video ID it navigated to, or null when it did not navigate
  */
@@ -1354,20 +1307,7 @@ function playPreviousVideo({ autoplay = false } = {}) {
 
   showToast({ message: t('Playing Previous Video'), icon: ['fas', 'backward-step'] })
 
-  const route = playlistItemRoute(targetPlaylistItem)
-  // Like Next, restarting plays only when asked to, and else keeps the play state
-  if (staysOnCurrentRoute(route)) {
-    emit('restart-current-video', autoplay)
-    return null
-  }
-  if (keepsCurrentMedia(route)) {
-    router.push(route)
-    emit('restart-current-video', autoplay)
-    return targetPlaylistItem.videoId
-  }
-  if (autoplay) requestPlaybackOnOtherPage(route)
-  router.push(route)
-  return targetPlaylistItem.videoId
+  return playEntry(targetPlaylistItem, autoplay)
 }
 
 /**
@@ -1390,7 +1330,7 @@ function parseVisibleLocalPlaylistVideos(items, offset = 0) {
 /**
  * The visible videos of a remote playlist in the order its pages returned
  * them, see `appendPlaylistVideos`
- * @type {VideoData[]}
+ * @type {object[]}
  */
 let remotePlaylistVideosInLoadOrder = []
 
@@ -1516,7 +1456,7 @@ function invidiousPlaylistPageLoader(playlistId, loaded, { videoCount, pageNumbe
 /**
  * Sorts playlist items for playback and display, falling back to history
  * durations when sorting by length so the watch page matches the playlist page.
- * @param {VideoData[]} videos
+ * @param {object[]} videos
  * @param {string} order
  */
 function sortPlaylistItemsForDisplay(videos, order) {
@@ -1531,7 +1471,7 @@ function sortPlaylistItemsForDisplay(videos, order) {
 /**
  * Orders the first videos of a remote playlist for display and keeps them in
  * load order for sorting again once later pages load.
- * @param {VideoData[]} videos
+ * @param {object[]} videos
  */
 function showFirstRemotePlaylistVideos(videos) {
   remotePlaylistVideosInLoadOrder = videos.slice()
@@ -1541,7 +1481,7 @@ function showFirstRemotePlaylistVideos(videos) {
 }
 
 /**
- * @param {{ id: string, title: string, channelName: string, channelId: string, items: VideoData[], sortOrder?: string, continuationData: string | null, nextInvidiousPage?: number | null }} cachedPlaylist
+ * @param {{ id: string, title: string, channelName: string, channelId: string, items: object[], sortOrder?: string, continuationData: string | null, nextInvidiousPage?: number | null }} cachedPlaylist
  */
 function loadCachedPlaylistInformation(cachedPlaylist) {
   getPlaylistInfoRun = true
@@ -1588,6 +1528,19 @@ function loadCachedPlaylistInformation(cachedPlaylist) {
   return continueLoadingPlaylistPages()
 }
 
+/**
+ * Shows the first page right away; later pages load as playback approaches them.
+ * @param {object[]} videos
+ */
+function showFirstPlaylistPage(videos) {
+  if (isPlaylistSortOrder(props.playlistSortOrder)) {
+    remotePlaylistSortOrder.value = props.playlistSortOrder
+  }
+  playlistItems.value = showFirstRemotePlaylistVideos(videos)
+  if (shuffleEnabled.value) shufflePlaylistItems()
+  isLoading.value = false
+}
+
 async function getPlaylistInformationLocal() {
   const playlistId = props.playlistId
   const generation = playlistLoadGeneration
@@ -1604,14 +1557,7 @@ async function getPlaylistInformationLocal() {
 
     setPlaylistPageLoader(playlist.has_continuation ? localPlaylistPageLoader(playlist, undefined, playlist.items.length) : null, t('Local API Error (Click to copy)'))
 
-    // Show the first page right away; later pages load as playback approaches them.
-    if (isPlaylistSortOrder(props.playlistSortOrder)) {
-      remotePlaylistSortOrder.value = props.playlistSortOrder
-    }
-    const firstPageVideos = parseInRequestLanguage(playlist, () => parseVisibleLocalPlaylistVideos(playlist.items, 0))
-    playlistItems.value = showFirstRemotePlaylistVideos(firstPageVideos)
-    if (shuffleEnabled.value) shufflePlaylistItems()
-    isLoading.value = false
+    showFirstPlaylistPage(parseInRequestLanguage(playlist, () => parseVisibleLocalPlaylistVideos(playlist.items, 0)))
   } catch (err) {
     if (generation !== playlistLoadGeneration) return
     console.error(err)
@@ -1651,14 +1597,7 @@ async function getPlaylistInformationInvidious() {
       getInvidiousApiErrorMessage(backendPreference.value)
     )
 
-    // Show the first page right away; later pages load as playback approaches them.
-    if (isPlaylistSortOrder(props.playlistSortOrder)) {
-      remotePlaylistSortOrder.value = props.playlistSortOrder
-    }
-    const firstPageVideos = filterVisiblePlaylistVideos(result.videos)
-    playlistItems.value = showFirstRemotePlaylistVideos(firstPageVideos)
-    if (shuffleEnabled.value) shufflePlaylistItems()
-    isLoading.value = false
+    showFirstPlaylistPage(filterVisiblePlaylistVideos(result.videos))
   } catch (err) {
     if (generation !== playlistLoadGeneration) return
     console.error(err)
@@ -1759,7 +1698,7 @@ const renderedRows = computed(() => {
 const listSize = usePanelSize('opentubex-playlist-panel-height')
 let playlistItemsObserver = null
 let playlistItemsResizeObserver = null
-let playlistItemsClampFrame = null
+const playlistItemsClampWrite = createFrameWrite()
 let playlistItemsScrollListener = null
 
 // Scrolling the list by hand offers a button back to the current video while
@@ -1838,10 +1777,7 @@ function stopObservingPlaylistItems() {
   playlistItemsScrollListener = null
   playlistItemsResizeObserver?.disconnect()
   playlistItemsResizeObserver = null
-  if (playlistItemsClampFrame !== null) {
-    cancelAnimationFrame(playlistItemsClampFrame)
-    playlistItemsClampFrame = null
-  }
+  playlistItemsClampWrite.cancel()
 }
 
 watch(playlistItemsWrapper, (wrapper) => {
@@ -1859,8 +1795,7 @@ watch(playlistItemsWrapper, (wrapper) => {
 
   let wasScrollContainer = getComputedStyle(container).overflowY !== 'visible'
   const scheduleClamp = () => {
-    playlistItemsClampFrame ??= requestAnimationFrame(() => {
-      playlistItemsClampFrame = null
+    playlistItemsClampWrite.schedule(() => {
       // The browser keeps the raw offset while a stacked fullscreen panel makes the
       // whole dock scroll, but rows above can be remeasured meanwhile.
       const scrollContainer = getComputedStyle(container).overflowY !== 'visible'
@@ -1917,29 +1852,20 @@ onBeforeUnmount(stopObservingPlaylistItems)
 
 // Load later pages before the end of the panel scrolls into view.
 function updatePlaylistPanelNearEnd() {
-  const container = playlistItemsWrapper.value?.$el ?? playlistItemsWrapper.value
+  const container = playlistScroller.value
   playlistPanelNearEnd.value = canLoadMorePlaylistVideos.value && container != null && isRendered(container) && container.clientHeight > 0 &&
     container.scrollHeight - container.scrollTop - container.clientHeight < container.clientHeight * 2
 }
 
 function getScrollTop() {
-  const container = playlistItemsWrapper.value?.$el ?? playlistItemsWrapper.value
-  return container?.scrollTop ?? 0
-}
-
-/** @param {number} scrollTop */
-function setScrollTop(scrollTop) {
-  const container = playlistItemsWrapper.value?.$el ?? playlistItemsWrapper.value
-  if (container != null) {
-    container.scrollTop = scrollTop
-  }
+  return playlistScroller.value?.scrollTop ?? 0
 }
 
 /** @param {number} scrollTop */
 function restoreScrollTop(scrollTop) {
   nextTick(() => {
     requestAnimationFrame(() => {
-      const container = playlistItemsWrapper.value?.$el ?? playlistItemsWrapper.value
+      const container = playlistScroller.value
       if (container != null) {
         restoreOverlayScrollTop(container, scrollTop)
       }
@@ -1956,7 +1882,7 @@ function restoreScrollTop(scrollTop) {
 let lastScrollPosition = null
 
 function rememberScrollPosition() {
-  const container = playlistItemsWrapper.value?.$el ?? playlistItemsWrapper.value
+  const container = playlistScroller.value
   // A stacked fullscreen panel can make the whole dock scroll instead of the list.
   if (container != null && getComputedStyle(container).overflowY !== 'visible') {
     lastScrollPosition = measureScrollPosition()
@@ -1975,7 +1901,7 @@ function getScrollPosition() {
 }
 
 function measureScrollPosition() {
-  const container = playlistItemsWrapper.value?.$el ?? playlistItemsWrapper.value
+  const container = playlistScroller.value
   const rows = rowElements()
   if (rows.length === 0) return null
   // Layout offsets ignore the transforms of rows that are moving into place.
@@ -1998,7 +1924,7 @@ function restoreScrollPosition(position) {
   renderRow(position.index)
   nextTick(() => {
     requestAnimationFrame(() => {
-      const container = playlistItemsWrapper.value?.$el ?? playlistItemsWrapper.value
+      const container = playlistScroller.value
       if (container == null) return
       applyScrollPosition(container, position)
       // Reordering the list in the other layout can leave a followed position
@@ -2029,7 +1955,7 @@ function applyScrollPosition(container, { index, offset }) {
  * without rendering it.
  */
 function scrollToVideo(index) {
-  const container = playlistItemsWrapper.value?.$el ?? playlistItemsWrapper.value
+  const container = playlistScroller.value
 
   if (container == null || !isRendered(container) || container.clientHeight === 0) {
     return false
@@ -2096,17 +2022,15 @@ const progressBarPreview = useTemplateRef('progressBarPreview')
  */
 function updateProgressBarPreview(event) {
   if (!showProgressBarPreview.value) return
-  previewPointerClientX = event.clientX
-  if (previewAnimationFrame !== null) return
-  previewAnimationFrame = requestAnimationFrame(renderProgressBarPreview)
+  const { clientX } = event
+  previewWrite.schedule(() => renderProgressBarPreview(clientX))
 }
 
-async function renderProgressBarPreview() {
-  previewAnimationFrame = null
+/** @param {number} clientX */
+async function renderProgressBarPreview(clientX = previewPointerClientX) {
   if (!showProgressBarPreview.value || !playlistProgressBar.value) return
 
   const rect = playlistProgressBar.value.getBoundingClientRect()
-  const clientX = previewPointerClientX
   // The fill grows from the inline start, the right edge in RTL locales.
   const rtl = getComputedStyle(playlistProgressBar.value).direction === 'rtl'
   const mouseX = rtl ? rect.right - clientX : clientX - rect.left
@@ -2123,7 +2047,7 @@ async function renderProgressBarPreview() {
     const margin = 8
     const availableWidth = Math.max(0, boundaryRect.width - (margin * 2))
     const maxInlineSize = `${availableWidth}px`
-    if (progressBarPreview.value.style.getPropertyValue?.('--playlist-preview-max-inline-size') !== maxInlineSize) {
+    if (progressBarPreview.value.style.getPropertyValue('--playlist-preview-max-inline-size') !== maxInlineSize) {
       progressBarPreview.value.style.setProperty('--playlist-preview-max-inline-size', maxInlineSize)
     }
     const previewWidth = Math.min(progressBarPreview.value.offsetWidth, availableWidth)
@@ -2139,15 +2063,9 @@ async function renderProgressBarPreview() {
 }
 
 watch(showProgressBarPreview, shown => {
-  if (!shown) cancelProgressBarPreview()
+  if (!shown) previewWrite.cancel()
 })
-
-function cancelProgressBarPreview() {
-  if (previewAnimationFrame !== null) cancelAnimationFrame(previewAnimationFrame)
-  previewAnimationFrame = null
-}
-
-onBeforeUnmount(cancelProgressBarPreview)
+onBeforeUnmount(previewWrite.cancel)
 
 function handleProgressBarFocus() {
   progressBarFocused.value = true
@@ -2349,7 +2267,6 @@ defineExpose({
   centerCurrentVideo,
   getScrollPosition,
   restoreScrollPosition,
-  setScrollTop,
   playNextVideo,
   getNextVideoRoute,
   resetUnavailableSkipChain,

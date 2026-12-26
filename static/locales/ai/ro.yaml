@@ -473,7 +473,6 @@ History:
   Any Date: Orice dată
 Settings:
   Restart Required: 'Este necesară repornirea'
-  Experimental Badge: Experimental
   YouTube Account Settings:
     Watch Posted Comments: "Urmărește răspunsurile la comentariile pe care le postez"
     YouTube Account Settings: "Cont YouTube"
@@ -1384,7 +1383,7 @@ Settings:
     Managed Tools Update Started Template: S-a găsit o actualizare pentru {tools}. Se descarcă…
     Managed Tools Update Finished Template: Actualizarea {tools} s-a încheiat
     Managed Tools Update Available Template: Este disponibilă o actualizare pentru {tools}.
-    Managed Tools Update Source Notice: "OpenTubeX o descarcă direct de pe GitHub, așa că F-Droid și alte magazine de aplicații nu o verifică."
+    Managed Tools Update Source Notice: "Actualizările vin direct de pe GitHub, așa că F-Droid și alte magazine de aplicații nu le verifică."
     Update Managed Tools: Actualizează
     Managed Tools Download Error Template: 'Instrumentele gestionate nu au putut fi descărcate: {errors}'
     Download Folder: Folder pentru descărcări
@@ -1876,6 +1875,8 @@ Settings:
     Import backup formats: "Formate acceptate: OpenTubeX (.zip), copie de rezervă NewPipe (.zip)"
     Feeds Skipped: Podcasturile și alte fluxuri au fost omise. Pentru a le urmări, activează fluxurile RSS în Abonamente › Fluxuri RSS, apoi importă fișierul acolo.
   Sync Settings:
+    Deletion Interrupted: "Ștergerea a fost întreruptă înainte ca serverul să răspundă. Este posibil ca contul dvs. să fie deja șters. Verificați conexiunea și încercați din nou."
+    Separate profiles not supported: "Această versiune a serverului nu acceptă sincronizarea profilurilor separate. Datele lor rămân pe acest dispozitiv."
     Saved Privacy Key Login Hint: "Acest dispozitiv are încă cheia de confidențialitate pentru acest cont, așa că poți lăsa necompletată fraza de acces pentru confidențialitate."
     Pairing Unavailable: "Asocierea cu alt dispozitiv necesită un server de sincronizare cu o adresă https:// care acceptă asocierea securizată."
     Saved Privacy Key Rejected: "Cheia de confidențialitate salvată pe acest dispozitiv nu mai deblochează datele sincronizate. Introdu fraza de acces pentru confidențialitate."
@@ -3209,6 +3210,7 @@ Tooltips:
     Apply Grayscale To: "„Videoclipuri și imagini” păstrează culorile interfeței și face gri conținutul, cum ar fi videoclipurile, miniaturile și avatarurile. „Videoclipuri și imagini nedescărcate” păstrează în plus culorile videoclipurilor descărcate."
     Daily Watch Time Limit: "Numără ce ați vizionat astăzi pe toate dispozitivele care sincronizează statisticile de vizionare, inclusiv Shorts."
     Daily Shorts Limit: "Numără videoclipurile Shorts vizionate astăzi pe acest dispozitiv."
+    Limits Without Watch Statistics: "Timpul vizionat cât timp statisticile de vizionare sunt dezactivate nu mai este luat în calcul după ce reporniți aplicația."
     Take a Break Reminder: "Întrerupe videoclipul după acest timp de vizionare. O pauză de 10 minute sau mai mult reîncepe numărătoarea."
     Bedtime Reminder: "Întrerupe videoclipul și vă reamintește să nu mai vizionați între ora de început și cea de sfârșit."
     Shorten View Counts: "Afișează în formă abreviată numerele deja rotunjite de YouTube, de exemplu 14 K în loc de 14.000. Valorile exacte rămân afișate integral."
@@ -3925,6 +3927,7 @@ Text Translation:
   Unknown Language: "Limba acestui text este necunoscută"
   Already In Language: "Acest mesaj este deja în limba {language}"
   Confirm Download: "Traducerea din {source} în {target} pe acest dispozitiv necesită modele lingvistice ({size}) de pe {host}."
+  Confirm Engine Download: "Traducerea pe acest dispozitiv necesită motorul de traducere Mozilla, care este un program, și modele lingvistice ({size}). Se descarcă direct de pe {host}, așa că F-Droid și alte magazine de aplicații nu le verifică."
   Browser Not Allowed To Download: "Mozilla permite descărcarea modelelor sale lingvistice doar în Firefox și Safari. Deschideți aplicația web într-unul dintre ele pentru a traduce pe dispozitiv."
 Invidious:
   Errors:

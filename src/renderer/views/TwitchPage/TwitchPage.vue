@@ -26,7 +26,6 @@
       />
       <FtTabs
         class="channelTabs"
-        role="tablist"
         :aria-labelledby="headingId"
       >
         <!-- eslint-disable-next-line vuejs-accessibility/interactive-supports-focus -- the tabs use a roving tabindex, which the rule can't see -->
@@ -40,7 +39,6 @@
           :aria-selected="currentTab === tab"
           :aria-controls="panelId"
           :tabindex="currentTab === tab ? 0 : -1"
-          :data-twitch-tab="tab"
           @click="changeTab(tab)"
           @keydown.space.enter.exact.prevent="changeTab(tab)"
           @keydown.left.right.home.end="focusNextTab(tab, $event)"
@@ -80,13 +78,7 @@
           role="alert"
           :message="t('Platforms.Load Error', { platform: twitch.name })"
         >
-          <FtButton
-            :label="t('User Playlists.SinglePlaylistView.Retry')"
-            :icon="['fas', 'arrows-rotate']"
-            variant="filled"
-            theme="primary"
-            @click="loadBrowse"
-          />
+          <FtRetryButton @click="loadBrowse" />
         </FtStatusMessage>
         <template v-else-if="currentTab === 'following'">
           <!-- The lists have every channel followed when the tab loaded, so
@@ -109,7 +101,6 @@
               />
               <PlatformResultList
                 v-else
-                appear
                 :results="following.live"
               />
             </section>
@@ -119,7 +110,6 @@
             >
               <h3>{{ t('Twitch Page.Offline') }}</h3>
               <PlatformResultList
-                appear
                 :results="following.offline"
               />
             </section>
@@ -136,7 +126,6 @@
                like channel tabs do instead of reflowing the previous grid -->
           <PlatformResultList
             :key="`${currentTab}:${filtersKey}`"
-            appear
             :results="browseResults"
           />
           <!-- A later page that failed loads again with the next page button -->
@@ -151,18 +140,8 @@
             :key="`${currentTab}:${filtersKey}:${autoLoadRevision}`"
             :loading="moreLoading"
             :paused="moreError || emptyPages >= MAX_EMPTY_PAGES"
-            @load-next-page="loadMoreStreams"
-          >
-            <div
-              class="getNextPage"
-              role="button"
-              tabindex="0"
-              @click="loadMoreStreams"
-              @keydown.enter.space.exact.prevent="loadMoreStreams"
-            >
-              <FtIcon :icon="['fas', 'magnifying-glass']" /> {{ t('Search Filters.Fetch more results') }}
-            </div>
-          </FtAutoLoadNextPageWrapper>
+            @load-next-page="loadMore"
+          />
         </template>
       </template>
     </FtCard>
@@ -170,13 +149,13 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, ref, shallowRef, useId, watch } from 'vue'
+import { computed, ref, shallowRef, useId, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import { FtIcon } from '@opentubex/icons'
 
 import FtAutoLoadNextPageWrapper from '../../components/FtAutoLoadNextPageWrapper.vue'
-import FtButton from '../../components/FtButton/FtButton.vue'
+import FtRetryButton from '../../components/FtRetryButton.vue'
 import FtCard from '../../components/ft-card/ft-card.vue'
 import FtStatusMessage from '../../components/FtStatusMessage/FtStatusMessage.vue'
 import FtInput from '../../components/FtInput/FtInput.vue'
@@ -186,7 +165,7 @@ import PlatformFilters from '../../components/PlatformFilters/PlatformFilters.vu
 import PlatformResultList from '../../components/PlatformResultList/PlatformResultList.vue'
 import PlatformSearchResults from '../../components/PlatformSearchResults/PlatformSearchResults.vue'
 
-import { useAutoLoadRevision } from '../../composables/useAutoLoadRevision'
+import { usePagedResults } from '../../composables/usePagedResults'
 import { usePlatformFilters } from '../../composables/usePlatformFilters'
 import { getPlatformFetch } from '../../helpers/platformFetch'
 import { getFollowedChannels } from '../../helpers/platformFeed'
@@ -195,7 +174,7 @@ import twitch from '../../../platforms/twitch'
 import { fetchTwitchChannels } from '../../../twitchFollows'
 import { getTwitchChannelUrl } from '../../../twitchUrls'
 import { PLATFORM_ICONS } from '../../../platforms/routes'
-import { appendPlatformResults } from '../../../platforms/results'
+import { itemResults } from '../../../platforms/normalize'
 
 /**
  * Without a search, these tabs list the most watched categories, live streams
@@ -268,23 +247,19 @@ function focusNextTab(tab, event) {
   tabRefs.get(next)?.focus()
 }
 
-/** @type {import('vue').ShallowRef<import('../../../platforms/types').PlatformResult[]>} */
-const browseResults = shallowRef([])
-/** The next page of the live streams, null after the last and on the other tabs */
-const browseContinuation = ref(/** @type {string | null} */ (null))
+// Only the live streams have more than one page
+const { results: browseResults, continuation: browseContinuation, moreLoading, moreError, autoLoadRevision, startOver, loadMore: loadNextPage } = usePagedResults(async (next, signal) => {
+  const { items, continuation } = await twitch.getLiveStreams(getPlatformFetch(twitch.id), filters.value, next, signal)
+  return { results: items.flatMap(itemResults), continuation }
+})
 const browseLoading = ref(false)
 const browseError = ref(false)
-const moreLoading = ref(false)
-const moreError = ref(false)
 // Pages that add nothing still have a continuation, and automatic loading
 // asks for the next one as soon as it shows. After this many in a row it
 // waits for the button instead of paging without end, like
 // PlatformSearchResults.
 const MAX_EMPTY_PAGES = 5
 const emptyPages = ref(0)
-let browseGeneration = 0
-/** @type {AbortController | null} */
-let browseController = null
 
 const followedChannels = computed(() => getFollowedChannels().filter(channel => channel.platform === 'twitch'))
 const followedIds = computed(() => followedChannels.value.map(channel => channel.id))
@@ -334,88 +309,59 @@ async function loadFollowing(signal) {
 
 /** Loads the list of the tab, unless a search shows another */
 async function loadBrowse() {
-  const generation = ++browseGeneration
-  browseController?.abort()
-  browseResults.value = []
-  browseContinuation.value = null
+  const signal = startOver()
   following.value = { live: [], offline: [] }
   browseError.value = false
-  moreLoading.value = false
-  moreError.value = false
   emptyPages.value = 0
   if (query.value && currentTab.value !== 'following') {
     browseLoading.value = false
     return
   }
-  const controller = new AbortController()
-  browseController = controller
   browseLoading.value = true
   try {
     if (currentTab.value === 'following') {
-      const results = await loadFollowing(controller.signal)
-      if (generation === browseGeneration) following.value = results
+      const results = await loadFollowing(signal)
+      if (!signal.aborted) following.value = results
       return
     }
     const fetch = getPlatformFetch(twitch.id)
     if (currentTab.value === 'categories') {
-      const results = (await twitch.getTopCategories(fetch, controller.signal)).map(category => ({ kind: /** @type {const} */ ('category'), category }))
-      if (generation === browseGeneration) browseResults.value = results
+      const results = (await twitch.getTopCategories(fetch, signal)).map(category => ({ kind: /** @type {const} */ ('category'), category }))
+      if (!signal.aborted) browseResults.value = results
       return
     }
-    const { items, continuation } = await twitch.getLiveStreams(fetch, filters.value, null, controller.signal)
-    if (generation !== browseGeneration) return
-    browseResults.value = itemResults(items)
+    const { items, continuation } = await twitch.getLiveStreams(fetch, filters.value, null, signal)
+    if (signal.aborted) return
+    browseResults.value = items.flatMap(itemResults)
     emptyPages.value = browseResults.value.length > 0 ? 0 : 1
     browseContinuation.value = continuation
   } catch (error) {
-    if (generation !== browseGeneration) return
+    if (signal.aborted) return
     console.error('Failed to load Twitch', error)
     browseError.value = true
   } finally {
-    if (generation === browseGeneration) browseLoading.value = false
+    if (!signal.aborted) browseLoading.value = false
   }
 }
 
-/**
- * @param {import('../../../platforms/types').PlatformItem[]} items
- */
-function itemResults(items) {
-  return items.map(item => ({ kind: /** @type {const} */ ('item'), item }))
-}
-
-const autoLoadRevision = useAutoLoadRevision(() => browseContinuation.value)
-
 /** Loads the next page of the live streams below the ones the tab shows */
-async function loadMoreStreams() {
+async function loadMore() {
   // Automatic loading is paused after empty pages, so a call then is the
   // button asking for more pages again.
   if (emptyPages.value >= MAX_EMPTY_PAGES) emptyPages.value = 0
   if (moreLoading.value || browseContinuation.value === null) return
-  const generation = browseGeneration
-  moreLoading.value = true
-  moreError.value = false
   const requestedContinuation = browseContinuation.value
-  try {
-    const { items, continuation } = await twitch.getLiveStreams(getPlatformFetch(twitch.id), filters.value, requestedContinuation, browseController?.signal)
-    if (generation !== browseGeneration) return
-    const shownBefore = browseResults.value.length
-    browseResults.value = appendPlatformResults(browseResults.value, itemResults(items))
-    emptyPages.value = browseResults.value.length > shownBefore ? 0 : emptyPages.value + 1
-    browseContinuation.value = continuation
-    // A repeated continuation asks for the same page again, and the wrapper
-    // only rechecks a changed one, so wait for the button instead of
-    // leaving its loader up with no way to ask again.
-    if (browseContinuation.value !== null && browseContinuation.value === requestedContinuation) emptyPages.value = MAX_EMPTY_PAGES
-  } catch (error) {
-    if (generation !== browseGeneration) return
-    console.error('Failed to load more Twitch streams', error)
-    moreError.value = true
-  } finally {
-    if (generation === browseGeneration) moreLoading.value = false
+  const shownBefore = browseResults.value.length
+  await loadNextPage()
+  if (moreError.value) return
+  emptyPages.value = browseResults.value.length > shownBefore ? 0 : emptyPages.value + 1
+  // A repeated continuation asks for the same page again, and the wrapper
+  // only rechecks a changed one, so wait for the button instead of
+  // leaving its loader up with no way to ask again.
+  if (browseContinuation.value !== null && browseContinuation.value === requestedContinuation) {
+    emptyPages.value = MAX_EMPTY_PAGES
   }
 }
-
-onBeforeUnmount(() => browseController?.abort())
 
 watch([
   () => currentTab.value === 'following' ? '' : query.value,
@@ -437,10 +383,6 @@ watch(followedIds, (ids) => {
   align-items: center;
   gap: 12px;
   margin-block: 0 16px;
-}
-
-.headingIcon {
-  color: var(--primary-color);
 }
 
 .twitchSearch {

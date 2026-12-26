@@ -118,7 +118,8 @@ async function loadPipeline(savedSearches = []) {
         dispatch: async (action, payload) => { writes.push({ action, payload: structuredClone(payload) }); return true },
       },
       showToast: toast => toasts.push(toast.message),
-    },
+      console: { error() {} },
+    }
   })
   const file = (name, data) => ({ name, text: async () => name.endsWith('.db') ? data.map(row => JSON.stringify(row)).join('\n') : JSON.stringify(data) })
   return { context, file, toasts, writes }

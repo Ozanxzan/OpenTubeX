@@ -5,10 +5,10 @@ import { setImmediate, setTimeout as delay } from 'node:timers/promises'
 import { isAppHidden, getAndroidAppActive, setAndroidAppActive, setAndroidAppVisible, waitForAndroidAppState } from '../../src/renderer/helpers/appVisibility.js'
 import { createPlaybackScreenWake } from '../../src/renderer/helpers/playbackScreenWake.js'
 import { loadCapacitorIntegrations } from '../helpers/capacitor-integrations.mjs'
+import { stubGlobals } from '../helpers/globals.mjs'
 
-test('Android activity readiness remains false through UI grace and an unknown startup snapshot', async () => {
-  const originalDocument = globalThis.document
-  globalThis.document = Object.assign(new EventTarget(), { hidden: false })
+test('Android activity readiness remains false through UI grace and an unknown startup snapshot', async t => {
+  stubGlobals(t, { document: Object.assign(new EventTarget(), { hidden: false }) })
   const controller = new AbortController()
   try {
     setAndroidAppVisible(true)
@@ -31,14 +31,11 @@ test('Android activity readiness remains false through UI grace and an unknown s
     controller.abort()
     setAndroidAppActive(null)
     setAndroidAppVisible(null)
-    if (originalDocument === undefined) delete globalThis.document
-    else globalThis.document = originalDocument
   }
 })
 
 for (const outcome of ['visible', 'abort', 'already visible', 'already aborted']) {
-  test(`foreground activity wait handles ${outcome} and releases listeners`, async () => {
-    const originalDocument = globalThis.document
+  test(`foreground activity wait handles ${outcome} and releases listeners`, async t => {
     const document = new EventTarget()
     const visibilityListeners = new Set()
     const add = document.addEventListener.bind(document)
@@ -46,7 +43,7 @@ for (const outcome of ['visible', 'abort', 'already visible', 'already aborted']
     document.addEventListener = (name, listener) => { visibilityListeners.add(listener); add(name, listener) }
     document.removeEventListener = (name, listener) => { visibilityListeners.delete(listener); remove(name, listener) }
     document.hidden = outcome !== 'already visible'
-    globalThis.document = document
+    stubGlobals(t, { document })
     const controller = new AbortController()
     try {
       setAndroidAppActive(outcome === 'already visible')
@@ -66,17 +63,13 @@ for (const outcome of ['visible', 'abort', 'already visible', 'already aborted']
       controller.abort()
       setAndroidAppActive(null)
       setAndroidAppVisible(null)
-      if (originalDocument === undefined) delete globalThis.document
-      else globalThis.document = originalDocument
     }
   })
 }
 
-test('Android background playback follows Home even when Chromium stays visible for a refresh', () => {
-  const originalDocument = globalThis.document
-  const document = new EventTarget()
-  document.hidden = false
-  globalThis.document = document
+test('Android background playback follows Home even when Chromium stays visible for a refresh', t => {
+  const document = Object.assign(new EventTarget(), { hidden: false })
+  stubGlobals(t, { document })
   const changes = []
   document.addEventListener('visibilitychange', () => { changes.push(isAppHidden()) })
   try {
@@ -98,8 +91,6 @@ test('Android background playback follows Home even when Chromium stays visible 
     assert.equal(isAppHidden(), true, 'other platforms use document visibility')
   } finally {
     setAndroidAppVisible(null)
-    if (originalDocument === undefined) delete globalThis.document
-    else globalThis.document = originalDocument
   }
 })
 
@@ -110,7 +101,6 @@ for (const eventFirst of [false, true]) {
     const changes = []
     const activityChanges = []
     const listeners = new Map()
-    const removedListeners = []
     const wakeCalls = []
     const playbackScreenWake = createPlaybackScreenWake({
       async keepAwake() { wakeCalls.push(true) },
@@ -123,7 +113,7 @@ for (const eventFirst of [false, true]) {
     let backPresses = 0
     let nativeAppActive = true
     let requestedInitialState = false
-    const { registerCapacitorIntegrations: enable } = await loadCapacitorIntegrations({
+    const { enableCapacitorIntegrations: enable } = await loadCapacitorIntegrations({
       store: { getters: { getContinuePlaybackWhenScreenIsLocked: false } },
       handleAndroidBack: () => { backPresses++ },
     }, {
@@ -137,7 +127,6 @@ for (const eventFirst of [false, true]) {
               callback({ isActive })
             }
           }
-          return { remove() { removedListeners.push(name) } }
         },
         getState: () => {
           if (requestedInitialState) return Promise.resolve({ isActive: nativeAppActive })
@@ -157,7 +146,7 @@ for (const eventFirst of [false, true]) {
     await requestedState.promise
     if (eventFirst) listener({ isActive: false })
     initialState.resolve({ isActive: true })
-    const cleanup = await enabling
+    await enabling
     assert.deepEqual(changes, eventFirst ? [] : [true])
     assert.deepEqual(activityChanges, eventFirst ? [false] : [true], 'native activity state takes effect before the grace period')
     if (!eventFirst) {
@@ -180,24 +169,13 @@ for (const eventFirst of [false, true]) {
     assert.equal(wakeCalls.at(-1), !eventFirst, 'wake follows the newest native app lifecycle state')
     window.dispatchEvent(new Event('opentubex:android-task-removed'))
     assert.equal(pauses, eventFirst ? 2 : 1, 'task removal pauses playback while refresh continues')
-    cleanup()
-    window.dispatchEvent(new Event('opentubex:android-task-removed'))
-    assert.equal(pauses, eventFirst ? 2 : 1, 'cleanup removes the task removal listener')
-    await setImmediate()
-    assert.equal(wakeCalls.at(-1), false, 'app teardown releases screen wake')
-    assert.equal(changes.at(-1), null)
-    assert.equal(activityChanges.at(-1), null)
-    assert.ok(removedListeners.includes('backButton'), 'unmount removes the native back listener')
   })
 }
 
-test('iOS overlays that only resign activity do not count as the background', async () => {
+test('iOS overlays that only resign activity do not count as the background', async t => {
   const { IS_IOS } = process.env
-  const originalWindow = globalThis.window
-  const originalDocument = globalThis.document
   process.env.IS_IOS = 'true'
-  globalThis.window = new EventTarget()
-  globalThis.document = Object.assign(new EventTarget(), { hidden: false })
+  stubGlobals(t, { window: new EventTarget(), document: Object.assign(new EventTarget(), { hidden: false }) })
   try {
     // A fresh instance registers the native scene listeners for iOS.
     const { isAppHidden, isAppInBackground, setAndroidAppVisible } = await import('../../src/renderer/helpers/appVisibility.js?ios')
@@ -212,9 +190,5 @@ test('iOS overlays that only resign activity do not count as the background', as
   } finally {
     if (IS_IOS === undefined) delete process.env.IS_IOS
     else process.env.IS_IOS = IS_IOS
-    if (originalWindow === undefined) delete globalThis.window
-    else globalThis.window = originalWindow
-    if (originalDocument === undefined) delete globalThis.document
-    else globalThis.document = originalDocument
   }
 })

@@ -1,10 +1,9 @@
-import { isIP } from 'node:net'
 import { Readable } from 'node:stream'
 import { decodeHTMLAttribute } from 'entities'
 
 import { openingTags } from '../platforms/normalize.js'
 import { getFaviconUrl } from '../searchEngines.js'
-import { isNonPublicNetworkAddress, readAtMost } from './utils.js'
+import { isNonPublicNetworkAddress, isNonPublicNetworkHost, readAtMost, lookupHost } from './utils.js'
 
 const MAX_ICON_BYTES = 262_144
 // Icons are declared in <head>, so the start of a page is enough to find them.
@@ -95,30 +94,12 @@ export function extractFaviconUrl(html, pageUrl) {
     const rel = new Set((attributes.rel ?? '').toLowerCase().split(/\s+/))
     if (!rel.has('icon') || !attributes.href) continue
 
-    try {
-      const url = new URL(attributes.href, pageUrl)
-      if (url.protocol !== 'https:' && url.protocol !== 'http:') continue
-      candidates.push({ url: url.href, score: faviconScore(attributes) })
-    } catch {
-      // Ignore malformed icon declarations.
-    }
+    const url = URL.parse(attributes.href, pageUrl)
+    if (url?.protocol !== 'https:' && url?.protocol !== 'http:') continue
+    candidates.push({ url: url.href, score: faviconScore(attributes) })
   }
 
   return candidates.toSorted((a, b) => b.score - a.score)[0]?.url ?? null
-}
-
-/**
- * @param {string} hostname
- * @param {(hostname: string) => Promise<string[]>} resolveAddresses
- * @returns {Promise<string[]>} no addresses for hosts that cannot be resolved
- */
-async function lookupHost(hostname, resolveAddresses) {
-  const host = hostname.replaceAll(/^\[|\]$/g, '')
-  try {
-    return isIP(host) ? [host] : (await resolveAddresses(host)).filter(address => isIP(address))
-  } catch {
-    return []
-  }
 }
 
 /**
@@ -161,16 +142,22 @@ async function fetchEngineHop(url, init, engine, network) {
   const { hostname, protocol } = new URL(url)
   if (protocol !== 'https:' && protocol !== 'http:') return null
 
-  const proxied = await network.resolveProxy(url) !== 'DIRECT'
+  const route = await network.resolveProxy(url)
   // A proxy resolves the host name itself, so its connection cannot be pinned to
-  // the checked addresses, and the engine's own host needs no lookup through it.
-  if (proxied && hostname === engine.host) return network.fetchProxied(url, init)
+  // checked addresses, and only the URL tells whether it is on the local network.
+  if (route !== 'DIRECT' && hostname === engine.host) return network.fetchProxied(url, init)
+  if (!route.includes('DIRECT')) {
+    return !isNonPublicNetworkHost(hostname) || isNonPublicNetworkHost(engine.host) || await engine.isLocal
+      ? network.fetchProxied(url, init)
+      : null
+  }
   const addresses = await lookupHost(hostname, network.resolveAddresses)
   // The first direct request, for the engine's homepage, decides without another lookup
   if (hostname === engine.host) engine.isLocal ??= Promise.resolve(addresses.some(isNonPublicNetworkAddress))
   if (addresses.length === 0 || (addresses.some(isNonPublicNetworkAddress) && !await isLocalEngine(engine, network))) return null
-  // Connect only to the checked addresses, as a second lookup could rebind to the local network
-  return proxied ? network.fetchProxied(url, init) : network.fetchPinned(url, init, addresses)
+  // Connect only to the checked addresses, as a second lookup could rebind to the local network.
+  // A route such as `PROXY host; DIRECT` keeps its proxy, and connects directly only when that fails.
+  return route === 'DIRECT' ? network.fetchPinned(url, init, addresses) : network.fetchProxied(url, init)
 }
 
 const MAX_REDIRECTS = 5

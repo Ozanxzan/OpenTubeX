@@ -282,7 +282,7 @@
             :label="t('Settings.Sync Settings.Check Pairing Code')"
             :icon="['fas', 'check']"
             :disabled="manualPairingCode.trim() === ''"
-            @click="submitManualCode"
+            @click="handleScan(manualPairingCode.trim())"
           />
           <FtButton
             :label="t('Settings.Sync Settings.Scan QR Code')"
@@ -347,14 +347,12 @@
           <span>{{ t('Settings.Sync Settings.Pairing Expires', { time: inviteExpiryLabel }) }}</span>
         </div>
       </template>
-      <template v-else-if="approveStage === 'inviting' || approveStage === 'checking' || approveStage === 'approving'">
+      <template v-else-if="approveStage === 'inviting' || approveStage === 'approving'">
         <FtLoader />
         <p aria-live="polite">
           {{ approveStage === 'inviting'
             ? t('Settings.Sync Settings.Creating Pairing Code')
-            : approveStage === 'checking'
-              ? t('Settings.Sync Settings.Checking Pairing Request')
-              : t('Settings.Sync Settings.Approving Pairing Request') }}
+            : t('Settings.Sync Settings.Approving Pairing Request') }}
         </p>
       </template>
       <template v-else-if="approveStage === 'confirm'">
@@ -405,7 +403,7 @@
           {{ t('Settings.Sync Settings.Compare Pairing Codes') }}
         </p>
         <p class="pairingVerificationCode">
-          {{ approvalVerificationCode }}
+          {{ pairingApproval.verificationCode }}
         </p>
         <p>{{ t('Settings.Sync Settings.Pairing Approval Code Hint') }}</p>
       </template>
@@ -488,13 +486,9 @@ import {
   randomPairingVerificationCode,
   syncServerTokenAccountId,
 } from '../../../helpers/sync-server-pairing'
-import {
-  PRIVACY_KEY_FORMAT,
-  decryptLegacySyncDocument,
-  decryptSyncDocument,
-  syncCollectionContext,
-} from '../../../helpers/sync-server-privacy'
-import { SyncServerClient, localizeSyncErrorMessage, normalizeSyncServerUrl } from '../../../helpers/sync-server'
+import { PRIVACY_KEY_FORMAT, verifyPairedPrivacyKey } from '../../../helpers/sync-server-privacy'
+import { SyncServerClient, normalizeSyncServerUrl } from '../../../helpers/sync-server'
+import { localizeSyncErrorMessage } from '../../../helpers/sync-server-errors'
 import { isSyncServerOidcUsername } from '../../../helpers/sync-server-oidc'
 import {
   encryptSyncServerDeviceInfo,
@@ -597,7 +591,6 @@ const approveError = ref('')
 const approveScanAttempt = ref(0)
 const manualPairingCode = ref('')
 const pairingRequest = ref(null)
-const approvalVerificationCode = ref('')
 const approveComparisonCode = ref('')
 const inviteQrImage = ref('')
 const inviteCode = ref('')
@@ -624,13 +617,9 @@ let activeInvite = null
 let inviteTimer = null
 const pairingApproval = ref(null)
 
-const currentDeviceInfoPromise = getCurrentSyncServerDeviceInfo().catch(() => ({ name: '' }))
-currentDeviceInfoPromise.then(({ name }) => {
-  const trimmedName = name?.trim()
-  if (trimmedName && deviceName.value === fallbackDeviceName) {
-    deviceName.value = trimmedName
-  }
-})
+const systemDeviceNameLoaded = getCurrentSyncServerDeviceInfo().then(({ name }) => {
+  if (name && deviceName.value === fallbackDeviceName) deviceName.value = name
+}).catch(() => {})
 
 function openReceiver() {
   resetReceiver()
@@ -689,12 +678,8 @@ async function startReceiving(invite = null) {
   receiveError.value = ''
   receiveComparisonCode.value = invite ? '' : null
 
-  const { name } = await currentDeviceInfoPromise
+  await systemDeviceNameLoaded
   if (sequence !== receiveSequence || !receivePromptOpen.value) return
-  const trimmedSystemName = name?.trim()
-  if (trimmedSystemName && deviceName.value === fallbackDeviceName) {
-    deviceName.value = trimmedSystemName
-  }
   const requestedName = deviceName.value.trim()
   if (!requestedName) {
     receiveError.value = t('Settings.Sync Settings.Device Name Required')
@@ -754,8 +739,8 @@ async function startReceiving(invite = null) {
     schedulePoll()
   } catch (error) {
     client.cancel()
-    receiver = null
     if (sequence !== receiveSequence || !receivePromptOpen.value) return
+    receiver = null
     receiveError.value = localizeSyncErrorMessage(error?.message || t('Settings.Sync Settings.Pairing Failed'), t)
     receiveStage.value = 'error'
   }
@@ -806,7 +791,7 @@ async function pollReceiver() {
     if (receiver !== active || !receivePromptOpen.value) return
     const verificationClient = new SyncServerClient(boundRequest.origin, privacy.token)
     try {
-      await verifyPrivacyKey(verificationClient, privacy.key)
+      await verifyPairedPrivacyKey(verificationClient, privacy.key, t('Settings.Sync Settings.Pairing Verification Unavailable'))
     } finally {
       verificationClient.cancel()
     }
@@ -824,6 +809,7 @@ async function pollReceiver() {
     receiveVerificationCode.value = privacy.verificationCode
     receiveStage.value = 'confirm'
   } catch (error) {
+    if (receiver !== active) return
     receiveError.value = localizeSyncErrorMessage(error?.message || t('Settings.Sync Settings.Pairing Failed'), t)
     receiveStage.value = 'error'
     releaseReceiver()
@@ -858,30 +844,11 @@ async function completeReceiver(active) {
       // already succeeded because the transferred key was verified and saved.
     })
   } catch (error) {
+    if (receiver !== active) return
     receiveError.value = localizeSyncErrorMessage(error?.message || t('Settings.Sync Settings.Pairing Failed'), t)
     receiveStage.value = 'error'
     releaseReceiver()
   }
-}
-
-async function verifyPrivacyKey(client, privacyKey) {
-  const manifest = await client.getEncryptedSyncManifest()
-  const firstCollection = manifest.collections[0]?.collection
-  if (firstCollection) {
-    // `since` keeps newer servers from refusing a collection with appended changes.
-    const collection = await client.getEncryptedSyncCollection(firstCollection, 0)
-    if (!collection.payload) throw new Error(t('Settings.Sync Settings.Pairing Verification Unavailable'))
-    await decryptSyncDocument(collection.payload, privacyKey, syncCollectionContext(firstCollection))
-    return
-  }
-  if (manifest.legacy_encrypted_data) {
-    const legacy = await client.getLegacyEncryptedSync()
-    if (legacy.payload) {
-      await decryptLegacySyncDocument(legacy.payload, privacyKey)
-      return
-    }
-  }
-  throw new Error(t('Settings.Sync Settings.Pairing Verification Unavailable'))
 }
 
 function releaseReceiver() {
@@ -907,9 +874,8 @@ async function closeReceiver() {
   pollTimer = null
   const active = receiver
   receiver = null
-  qrImage.value = ''
-  pairingCode.value = ''
-  showTextCode.value = false
+  // Before the server answers, as the dialog can open again meanwhile
+  resetReceiver()
   if (active && !active.consumed) {
     try {
       await active.client.cancelPairingSession(
@@ -921,7 +887,6 @@ async function closeReceiver() {
     }
   }
   active?.client.cancel()
-  resetReceiver()
 }
 
 function resetApproval() {
@@ -933,7 +898,6 @@ function resetApproval() {
   approveError.value = ''
   pairingRequest.value = null
   pairingApproval.value = null
-  approvalVerificationCode.value = ''
 }
 
 function openScanner() {
@@ -964,14 +928,8 @@ async function openManualEntry() {
   manualPairingCodeInput.value?.focus()
 }
 
-function submitManualCode() {
-  const code = manualPairingCode.value.trim()
-  if (code) handleScan(code)
-}
-
 function handleScan(code) {
   if (approveStage.value !== 'scanning' && approveStage.value !== 'manual') return
-  approveStage.value = 'checking'
   try {
     const request = parsePairingQrPayload(code)
     manualPairingCode.value = ''
@@ -1142,7 +1100,6 @@ async function approvePairing() {
     if (pairingClient === client) pairingClient = null
     if (activeInvite) activeInvite.approved = true
     if (sequence !== approveSequence || !approvePromptOpen.value) return
-    approvalVerificationCode.value = approval.verificationCode
     approveStage.value = 'approved'
     emit('paired', 'approved')
   } catch (error) {

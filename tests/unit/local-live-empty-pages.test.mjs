@@ -8,36 +8,27 @@ const start = source.indexOf('export const MAX_EMPTY_CONTINUATION_PAGES')
 const end = source.indexOf('export async function getLocalChannelCommunity(', start)
 const code = `${source.slice(start, end).replace(/^export /gm, '')}\nglobalThis.MAX_EMPTY_CONTINUATION_PAGES = MAX_EMPTY_CONTINUATION_PAGES`
 
-function loadLiveStreams(overrides) {
+const emptyPage = { videos: [], continuation: 'same', channelId: 'UCtest', name: 'Test', thumbnailUrl: null, handle: null }
+
+// getLocalChannelLiveStreams loads every page through loadSubscriptionFeed,
+// which parses off the UI thread or here; the empty-page limit is in the
+// caller, so pages are stubbed at that seam.
+function loadLiveStreams(loadSubscriptionFeed) {
   const context = vm.createContext({
     console: { error() {} },
-    createSubscriptionInnertube: async () => ({
-      session: { lang: 'en' },
-      actions: { execute: async () => ({}) }
-    }),
-    offloadsSubscriptionFeedParsing: true,
-    executeLocalBrowseRaw: async () => ({ rawText: '{}' }),
-    processForegroundSubscriptionResponse: async () => ({
-      videos: [], continuation: 'same', channelId: 'UCtest', name: 'Test', thumbnailUrl: null, handle: null
-    }),
+    createSubscriptionInnertube: async () => ({ session: { lang: 'en' } }),
+    loadSubscriptionFeed,
     Utils: { ChannelError: class extends Error {} },
-    YT: {},
-    parseLocalChannelHeader: () => ({ id: 'UCtest', name: 'Test', thumbnailUrl: null, handle: null }),
-    parseInRequestLanguage: (_response, parse) => parse(),
-    parseLocalChannelVideos: videos => videos,
-    ...overrides
   })
   vm.runInContext(code, context)
   return context
 }
 
-test('offloaded live feed stops after empty continuation pages instead of requesting without end', async () => {
+test('live feed stops after empty continuation pages instead of requesting without end', async () => {
   let requests = 0
-  const context = loadLiveStreams({
-    executeLocalBrowseRaw: async () => {
-      requests++
-      return { rawText: '{}' }
-    }
+  const context = loadLiveStreams(async () => {
+    requests++
+    return emptyPage
   })
 
   const result = await context.getLocalChannelLiveStreams('UCtest')
@@ -46,53 +37,13 @@ test('offloaded live feed stops after empty continuation pages instead of reques
   assert.equal(requests, 1 + context.MAX_EMPTY_CONTINUATION_PAGES)
 })
 
-test('offloaded live feed still finds videos after a few empty pages', async () => {
+test('live feed still finds videos after a few empty pages', async () => {
   const pages = [
-    { videos: [], continuation: 'a', channelId: 'UCtest', name: 'Test', thumbnailUrl: null, handle: null },
+    { ...emptyPage, continuation: 'a' },
     { videos: [], continuation: 'b' },
     { videos: [{ videoId: 'live' }], continuation: 'c' }
   ]
-  const context = loadLiveStreams({
-    processForegroundSubscriptionResponse: async () => pages.shift()
-  })
-
-  const result = await context.getLocalChannelLiveStreams('UCtest')
-
-  assert.deepEqual(structuredClone(result.videos), [{ videoId: 'live' }])
-})
-
-function liveTab(videos, next) {
-  return {
-    current_tab: { endpoint: { metadata: { url: 'https://www.youtube.com/@test/streams' } } },
-    videos,
-    has_continuation: next !== null,
-    getContinuation: async () => next()
-  }
-}
-
-test('direct live feed stops after empty continuation pages instead of requesting without end', async () => {
-  let continuations = 0
-  const empty = () => liveTab([], () => {
-    continuations++
-    return empty()
-  })
-  const context = loadLiveStreams({
-    offloadsSubscriptionFeedParsing: false,
-    YT: { Channel: class { constructor() { return empty() } } }
-  })
-
-  const result = await context.getLocalChannelLiveStreams('UCtest')
-
-  assert.deepEqual(structuredClone(result.videos), [])
-  assert.equal(continuations, context.MAX_EMPTY_CONTINUATION_PAGES)
-})
-
-test('direct live feed still finds videos after a few empty pages', async () => {
-  const first = liveTab([], () => liveTab([], () => liveTab([{ videoId: 'live' }], null)))
-  const context = loadLiveStreams({
-    offloadsSubscriptionFeedParsing: false,
-    YT: { Channel: class { constructor() { return first } } }
-  })
+  const context = loadLiveStreams(async () => pages.shift())
 
   const result = await context.getLocalChannelLiveStreams('UCtest')
 

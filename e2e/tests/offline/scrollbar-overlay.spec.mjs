@@ -30,8 +30,7 @@ async function addPageOverflow(page) {
 async function recordCustomSpeedPageScroll(page) {
   await addPageOverflow(page)
   await page.evaluate(() => {
-    const store = window.$store
-    store.commit('setScrollSpeed', 200)
+    window.$store.commit('setScrollSpeed', 200)
     window.__scrollSpeedAnimationPositions = []
     document.addEventListener('scroll', () => {
       window.__scrollSpeedAnimationPositions.push(window.scrollY)
@@ -140,9 +139,7 @@ test.describe('overlay scrollbars', () => {
 
   test('remeasures settled page overflow after bottom-row feed enter animations', { tag: '@scale' }, async ({ page }) => {
     await expect(page.locator('.tutorialOverlay')).toHaveCount(0)
-    await page.evaluate(() => {
-      window.$store.commit('setReducedMotion', 'off')
-    })
+    await page.evaluate(() => { window.$store.commit('setReducedMotion', 'off') })
     await page.evaluate(() => {
       const style = document.createElement('style')
       style.textContent = `
@@ -251,9 +248,7 @@ test.describe('overlay scrollbars', () => {
       window.__retainedScrollbar = document.querySelector('[data-retained-scrollbar] > .os-scrollbar-vertical')
     })
     for (const alwaysShow of [true, false, true]) {
-      await page.evaluate(enabled => {
-        window.$store.commit('setAlwaysShowScrollbars', enabled)
-      }, alwaysShow)
+      await page.evaluate(enabled => { window.$store.commit('setAlwaysShowScrollbars', enabled) }, alwaysShow)
       await expect.poll(() => page.evaluate(() =>
         document.querySelector('[data-retained-scrollbar] > .os-scrollbar-vertical') === window.__retainedScrollbar
       )).toBe(true)
@@ -333,8 +328,7 @@ test.describe('overlay scrollbars', () => {
   test('applies the configured wheel speed to page scrolling', async ({ page }) => {
     await addPageOverflow(page)
     await page.evaluate(() => {
-      const store = window.$store
-      store.commit('setScrollSpeed', 200)
+      window.$store.commit('setScrollSpeed', 200)
       window.ftElectron.setZoomFactor(1.25)
       document.addEventListener('wheel', (event) => {
         window.__scrollSpeedTestDelta = event.deltaY
@@ -414,8 +408,7 @@ test.describe('overlay scrollbars', () => {
   test('preserves a burst of wheel deltas while custom scrolling is animated', async ({ page }) => {
     await addPageOverflow(page)
     await page.evaluate(() => {
-      const store = window.$store
-      store.commit('setScrollSpeed', 200)
+      window.$store.commit('setScrollSpeed', 200)
 
       for (let index = 0; index < 3; index++) {
         document.body.dispatchEvent(new WheelEvent('wheel', {
@@ -432,8 +425,7 @@ test.describe('overlay scrollbars', () => {
   test('reverses a pending custom-speed scroll at the current boundary', async ({ page }) => {
     await addPageOverflow(page)
     await page.evaluate(() => {
-      const store = window.$store
-      store.commit('setScrollSpeed', 200)
+      window.$store.commit('setScrollSpeed', 200)
 
       for (const deltaY of [120, -120]) {
         document.body.dispatchEvent(new WheelEvent('wheel', {
@@ -467,10 +459,7 @@ test.describe('overlay scrollbars', () => {
 
   test('keeps the quick settings avatar clear of a wide page scrollbar', { tag: '@scale' }, async ({ page }) => {
     await addPageOverflow(page)
-    await page.evaluate(() => {
-      const store = window.$store
-      store.commit('setScrollbarThumbWidth', 20)
-    })
+    await page.evaluate(() => { window.$store.commit('setScrollbarThumbWidth', 20) })
 
     // The page scrollbar starts below the header instead of beside the avatar.
     await expect.poll(async () => {
@@ -753,6 +742,47 @@ test.describe('overlay scrollbars', () => {
         window.__scrollSpeedBubbleTestDelta > 0 &&
         window.scrollY === window.__scrollSpeedBubbleTestDelta * 2
       ))).toBe(true)
+    })
+
+    test('passes the wheel to the page while a contained container has nothing to scroll', { tag: '@scale' }, async ({ page }) => {
+      await addPageOverflow(page)
+      const viewport = await addNestedCustomSpeedScroller(page, 'data-contained-wheel-test', 0)
+      await viewport.evaluate(element => { element.style.overscrollBehavior = 'contain' })
+      const setContentHeight = height => viewport.evaluate((element, height) => {
+        element.firstElementChild.style.height = `${height}px`
+      }, height)
+      const wheel = async () => {
+        await page.evaluate(() => {
+          window.scrollTo(0, 0)
+          window.__containedWheelSeen = false
+          window.addEventListener('wheel', () => { window.__containedWheelSeen = true }, { capture: true, once: true, passive: true })
+        })
+        await page.mouse.wheel(0, 120)
+        await expect.poll(() => page.evaluate(() => window.__containedWheelSeen)).toBe(true)
+      }
+
+      await viewport.hover()
+      // The browser scrolls at 100%, and the app at other speeds. The app's
+      // animation outlasts a reset of the page, so the page scrolls last.
+      for (const speed of [100, 200]) {
+        await page.evaluate(speed => window.$store.commit('setScrollSpeed', speed), speed)
+
+        await setContentHeight(300)
+        await expect(viewport).toHaveCSS('overscroll-behavior-y', 'contain')
+        // At its end, only the containment keeps the wheel from the page.
+        await viewport.evaluate(element => { element.scrollTop = element.scrollHeight })
+        await wheel()
+        // The page would start to scroll within a few frames of the event.
+        expect(await page.evaluate(async () => {
+          for (let frame = 0; frame < 30 && window.scrollY === 0; frame++) await new Promise(requestAnimationFrame)
+          return window.scrollY
+        })).toBe(0)
+
+        await setContentHeight(50)
+        await expect(viewport).toHaveCSS('overscroll-behavior-y', 'auto')
+        await wheel()
+        await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(50)
+      }
     })
 
     test('hands a wheel burst to the page at a pending nested boundary', async ({ page }) => {

@@ -2,20 +2,17 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { nextTick, reactive, ref } from 'vue'
 
-import { loadModule } from '../helpers/load-module.mjs'
 import { runPlayerComposables } from '../helpers/player-composables.mjs'
-
-const { QuickPlaybackRateBar, quickPlaybackRateBarContexts, setQuickPlaybackRateBarContext } =
-  await loadModule('src/renderer/components/FtShakaVideoPlayer/player-components/QuickPlaybackRateBar.js')
 
 /**
  * @param {boolean} music whether the video is detected as music
  * @param {boolean} controllerReady whether Shaka's rate controller already exists
- * @param {{ musicMode?: boolean, playerHandoffState?: object, queueInitialRate?: boolean }} [options]
+ * @param {{ musicMode?: boolean, playerHandoffState?: object, queueInitialRate?: boolean, defaultPlaybackRate?: number }} [options]
  */
-async function fixture(music, controllerReady = false, { musicMode = false, playerHandoffState, queueInitialRate = true } = {}) {
-  const video = { playbackRate: 1, defaultPlaybackRate: 1 }
-  const props = reactive({ currentPlaybackRate: 1, videoIsMusic: music, playerHandoffState })
+async function fixture(music, controllerReady = false, { musicMode = false, playerHandoffState, queueInitialRate = true, defaultPlaybackRate = 1 } = {}) {
+  const video = { playbackRate: 1, defaultPlaybackRate: 1, paused: true }
+  const toasts = []
+  const props = reactive({ currentPlaybackRate: music ? 1 : defaultPlaybackRate, videoIsMusic: music, playerHandoffState })
   const hasLoaded = ref(false)
   const calls = []
   const player = {
@@ -31,31 +28,27 @@ async function fixture(music, controllerReady = false, { musicMode = false, play
       calls.push(video.playbackRate)
     },
   }
-  const controls = {}
   const api = await runPlayerComposables(['useControlsContainerClicks', 'usePlayerControls', 'usePlaybackRate'], {
     video: ref(video),
     player,
-    ui: { getControls: () => controls },
     hasLoaded,
     isLive: ref(false),
     musicMode: ref(musicMode),
     hasSponsorBlockMusicOfftopicSegment: ref(false),
     shortsNavigationSuspended: ref(false),
     props,
-    defaultPlaybackRate: ref(1),
+    defaultPlaybackRate: ref(defaultPlaybackRate),
     maxVideoPlaybackRate: ref(4),
     videoPlaybackRateInterval: ref(0.25),
     savedChannelPlaybackRate: ref(null),
     holdPlaybackRateMultiplier: ref(2),
     onPlaybackRateUpdated: rate => { props.currentPlaybackRate = rate },
     onPlaybackRateUserSet() {},
-    setQuickPlaybackRateBarContext,
+    showToast: toast => toasts.push(toast),
   })
   // The player queues the initial rate when it attaches to the video element.
   if (queueInitialRate) api.queuePlaybackRateRestore(api.getInitialPlaybackRate())
 
-  api.setUpQuickPlaybackRateBar()
-  const bar = { controls, player, updateButtonStates_() {} }
   return {
     props,
     hasLoaded,
@@ -63,8 +56,9 @@ async function fixture(music, controllerReady = false, { musicMode = false, play
     api,
     video,
     calls,
-    selected: () => quickPlaybackRateBarContexts.get(controls).getDisplayedPlaybackRate(),
-    select: rate => QuickPlaybackRateBar.prototype.setPlaybackRate_.call(bar, rate),
+    toasts,
+    selected: () => api.quickPlaybackRates.getCurrent(),
+    select: rate => api.quickPlaybackRates.setCurrent(rate),
   }
 }
 
@@ -101,6 +95,21 @@ test('a speed restored after SABR recovery does not overwrite a newer selection'
   select(1.5)
   await nextTick()
   assert.equal(selected(), 1.5)
+})
+
+test('music detected during playback switches to normal speed and says so at once', async () => {
+  const { props, hasLoaded, api, video, toasts } = await fixture(false, false, { defaultPlaybackRate: 2 })
+  hasLoaded.value = true
+  api.restorePendingPlaybackRate()
+  video.paused = false
+  api.handlePlaybackStarted()
+  assert.equal(video.playbackRate, 2)
+  assert.equal(toasts.length, 0)
+
+  props.videoIsMusic = true
+  await nextTick()
+  assert.equal(video.playbackRate, 1)
+  assert.equal(toasts.length, 1)
 })
 
 test('Ctrl-click resets a speed selected before loading', async () => {

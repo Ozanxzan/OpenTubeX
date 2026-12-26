@@ -1,21 +1,17 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import vm from 'node:vm'
 
-const source = readFileSync(new URL('../../src/renderer/helpers/organizerSwipe.js', import.meta.url), 'utf8')
-  .replace(/^import .*\n/gm, '').replaceAll('export function', 'function')
-const regionSource = readFileSync(new URL('../../src/renderer/helpers/capacitorTabPreviewRegion.js', import.meta.url), 'utf8')
-  .replaceAll('export function', 'function')
-const context = vm.createContext({})
-vm.runInContext(source, context)
+import { loadModules } from '../helpers/load-module.mjs'
 
-test('organizer release accepts deliberate pulls and flicks but rejects jitter and short slow pulls', () => {
-  assert.equal(context.shouldOpenSwipedOrganizer(120, 800, 1000), true)
-  assert.equal(context.shouldOpenSwipedOrganizer(50, 800, 80), true)
-  assert.equal(context.shouldOpenSwipedOrganizer(20, 800, 10), false)
-  assert.equal(context.shouldOpenSwipedOrganizer(50, 800, 500), false)
-  assert.equal(context.shouldOpenSwipedOrganizer(0, 800, 500), false)
+const load = (stand, options) => loadModules(['src/renderer/helpers/organizerSwipe.js', 'src/renderer/helpers/capacitorTabPreviewRegion.js'], stand, options)
+
+test('organizer release accepts deliberate pulls and flicks but rejects jitter and short slow pulls', async () => {
+  const [{ shouldOpenSwipedOrganizer }] = await load()
+  assert.equal(shouldOpenSwipedOrganizer(120, 800, 1000), true)
+  assert.equal(shouldOpenSwipedOrganizer(50, 800, 80), true)
+  assert.equal(shouldOpenSwipedOrganizer(20, 800, 10), false)
+  assert.equal(shouldOpenSwipedOrganizer(50, 800, 500), false)
+  assert.equal(shouldOpenSwipedOrganizer(0, 800, 500), false)
 })
 
 test('page animation follows the pull and cleans up', async () => {
@@ -31,12 +27,7 @@ test('page animation follows the pull and cleans up', async () => {
     animations.push(animation)
     return animation
   }
-  let pageGestureHolds = 0
-  const ctx = vm.createContext({
-    holdPageGesture: () => {
-      pageGestureHolds++
-      return () => { pageGestureHolds-- }
-    },
+  const [{ createOrganizerSwipeAnimation }] = await load({
     document: { documentElement: { dataset: { reducedMotion: 'off' } }, querySelector: () => null },
     window: { innerWidth: 375.5, innerHeight: 800 },
     matchMedia: () => ({ matches: false }),
@@ -44,10 +35,7 @@ test('page animation follows the pull and cleans up', async () => {
     applyAnimationSpeed: animation => animation,
     getWindowFieldPlacement: () => ({ size: '375.5px 800px', position: '0px -80.5px' }),
     getFixedBackgroundContainment: () => [{ element: field, name: '--fixed-background-inset', value: '-80.5px 0px 0px 0px' }],
-    requestAnimationFrame: () => 1,
-    cancelAnimationFrame() {},
   })
-  vm.runInContext(regionSource + source, ctx)
   const page = {
     animate,
     classList: { add: name => classes.add(name), remove: name => classes.delete(name) },
@@ -59,8 +47,7 @@ test('page animation follows the pull and cleans up', async () => {
     classList: { add: name => previewClasses.add(name), remove: name => previewClasses.delete(name) },
     getBoundingClientRect: () => ({ left: 16.25, top: 180.75, width: 160.5, height: 90.28125 })
   }
-  const transition = ctx.createOrganizerSwipeAnimation(page, preview, { animate })
-  assert.equal(pageGestureHolds, 1, 'the moving page keeps its rows')
+  const transition = createOrganizerSwipeAnimation(page, preview, { animate })
   transition.update(0.4)
   assert.ok(animations.every(animation => animation.currentTime === 400))
   await transition.finish(true)
@@ -69,7 +56,6 @@ test('page animation follows the pull and cleans up', async () => {
   assert.equal(field.style.properties.size + page.style.properties.size, 0, 'the page and its card fields lose the morph styles')
   assert.equal(previewClasses.size, 0, 'the cached image returns after settling or cancellation')
   assert.ok(animations.every(animation => animation.cancelled))
-  assert.equal(pageGestureHolds, 0, 'rows catch up once the page is in place')
   const currentTimesBefore = animations.map(animation => animation.currentTime)
   transition.update(0.1)
   assert.deepEqual(animations.map(animation => animation.currentTime), currentTimesBefore, 'cleanup cannot be undone by an asynchronous continuation')

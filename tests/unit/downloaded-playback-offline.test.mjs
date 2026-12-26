@@ -31,8 +31,7 @@ for (const method of ['getVideoInformationLocal', 'getVideoInformationInvidious'
 
 for (const method of ['getVideoInformationLocal', 'getVideoInformationInvidious']) {
   test(`${method} does not apply an obsolete video load after waiting for connectivity`, async () => {
-    let ready
-    const pending = new Promise(resolve => { ready = resolve })
+    const { promise: pending, resolve: ready } = Promise.withResolvers()
     const { methods: { [method]: load } } = await loadWatch({ getConnectionState: () => 'offline', initializeNetworkRecovery: () => ({ ready: pending }) })
     const watch = {
       getAfterPlaybackStarts: () => async () => {},
@@ -50,7 +49,7 @@ for (const method of ['getVideoInformationLocal', 'getVideoInformationInvidious'
   })
 }
 
-const { methods: { finishDownloadedPlaybackWithoutMetadata: finish, handleDownloadConnectionChange: handle } } = await loadWatch()
+const { methods: { finishDownloadedPlaybackWithoutMetadata: finish, handleDownloadConnectionChange: handle, showDownloadedFileMetadata } } = await loadWatch()
 
 test('offline download restores the matching file channel before initializing preferences', () => {
   const watch = {
@@ -58,6 +57,7 @@ test('offline download restores the matching file channel before initializing pr
     localPlaybackDownloadId: 'download',
     applyDownloadedPlaybackSource: () => ({ path: '/video.mp4', author: 'Channel', authorId: 'channel-id' }),
     $store: { getters: { getYtDlpDownloads: { download: { videoId: 'video', title: 'Video' } } } },
+    showDownloadedFileMetadata,
     initializePlaybackRate() { assert.equal(this.channelId, 'channel-id'); this.rateInitialized = true },
     initializeVideoQuality() {},
     updateTitle() {},
@@ -76,6 +76,7 @@ for (const existing of [false, true]) {
       applyDownloadedPlaybackSource: () => ({ path: '/video.mp4' }),
       $store: { getters: { getYtDlpDownloads: { download: { videoId: 'video', title: 'Video' } } } },
       ...(existing ? { channelId: 'channel-id', channelName: 'Channel' } : { historyEntry: { authorId: 'channel-id', author: 'Channel' } }),
+      showDownloadedFileMetadata,
       initializePlaybackRate() {},
       initializeVideoQuality() {},
       updateTitle() {},

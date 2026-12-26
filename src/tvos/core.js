@@ -50,6 +50,7 @@ const api = {
   removeFromHistory: library.removeFromHistory,
   playlists: afterScopeChange(library.playlists),
   userPlaylist: afterScopeChange(library.userPlaylist),
+  userPlaylistMore: library.userPlaylistMore,
   addToPlaylist: library.addToPlaylist,
   removeFromPlaylist: library.removeFromPlaylist,
   playlistsContaining: afterScopeChange(library.playlistsContaining),
@@ -107,16 +108,6 @@ const core = {
    */
   emit(_name, _data) {},
 }
-
-/**
- * @param {string} name
- * @param {unknown} data
- */
-function emit(name, data) {
-  core.emit(name, JSON.stringify(data ?? null))
-}
-library.setEmitter(emit)
-sync.setEmitter(emit)
 
 // @ts-ignore read by the app
 globalThis.OpenTubeXCore = core

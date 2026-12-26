@@ -31,11 +31,16 @@ export function getLocalStorageItem(key) {
 /**
  * @param {string} key
  * @param {string} value
+ * @returns {boolean} whether the value was saved, for callers that must not
+ *   go on without it
  */
 export function setLocalStorageItem(key, value) {
   try {
     localStorage.setItem(key, value)
-  } catch {}
+    return true
+  } catch {
+    return false
+  }
 }
 
 /** @param {string} key */

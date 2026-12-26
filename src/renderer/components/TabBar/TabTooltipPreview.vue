@@ -12,6 +12,7 @@
       v-else-if="avatarUrl && avatarUrl !== failedAvatarUrl"
       :fallback-icon="pageIcon || ['fas', 'display']"
       :src="avatarUrl"
+      :subject="getTabAvatarSubject(tab)"
       alt=""
       class="tabTooltipPreviewAvatar"
       draggable="false"
@@ -45,7 +46,7 @@
 import FtRetryImage from '../FtRetryImage.vue'
 import { FtIcon } from '@opentubex/icons'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
-import { getTabAvatarUrl, getTabPageIcon, getTabPreviewFallbackUrl, getTabVideoThumbnailUrl, isPageCapture } from '../../tabs/tabPreview'
+import { getTabAvatarSubject, getTabAvatarUrl, getTabPageIcon, getTabVideoThumbnailUrl, isPageCapture } from '../../tabs/tabPreview'
 import { tabPreviewFilter } from '../../tabs/tabPreviewFilter'
 import TabIcon from './TabIcon.vue'
 
@@ -56,7 +57,7 @@ const props = defineProps({
 })
 const previewUrl = ref(null)
 const failedAvatarUrl = ref(null)
-const avatarUrl = computed(() => getTabAvatarUrl(props.tab) || getTabPreviewFallbackUrl(props.tab))
+const avatarUrl = computed(() => getTabAvatarUrl(props.tab))
 const pageIcon = computed(() => getTabPageIcon(props.tab))
 let requestId = 0
 
@@ -64,11 +65,10 @@ let requestId = 0
 watch([() => props.tab.id, tabPreviewFilter], async ([tabId]) => {
   const currentRequestId = ++requestId
   previewUrl.value = null
-  if (!process.env.IS_ELECTRON || typeof window.ftElectron?.tabs?.getCachedPreviews !== 'function') return
   try {
     const dataUrl = (await window.ftElectron.tabs.getCachedPreviews([tabId]))[tabId]
     if (currentRequestId === requestId) {
-      previewUrl.value = typeof dataUrl === 'string' && dataUrl.length > 0 ? dataUrl : getTabVideoThumbnailUrl(props.tab)
+      previewUrl.value = dataUrl || getTabVideoThumbnailUrl(props.tab)
     }
   } catch {
     // Unloaded tabs or failed captures keep their avatar or page icon.

@@ -6,14 +6,7 @@
  * HTML. There is no DOMParser in Node, so the HTML is read with regular
  * expressions, one result at a time, and results that don't parse are skipped.
  *
- * @typedef {import('./types.js').Platform} Platform
- * @typedef {import('./types.js').PlatformChannel} PlatformChannel
- * @typedef {import('./types.js').PlatformChannelTab} PlatformChannelTab
- * @typedef {import('./types.js').PlatformFetch} PlatformFetch
- * @typedef {import('./types.js').PlatformItem} PlatformItem
- * @typedef {import('./types.js').PlatformPage} PlatformPage
- * @typedef {import('./types.js').PlatformResult} PlatformResult
- * @typedef {import('./types.js').PlatformSearchType} PlatformSearchType
+ * @import { Platform, PlatformChannel, PlatformFetch, PlatformItem, PlatformPage, PlatformResult, PlatformSearchType } from './types.js'
  */
 
 import { isBrowserCheckResponse, PlatformBrowserCheckError } from './browserCheck.js'
@@ -690,12 +683,8 @@ function parseChannelUrl(url) {
  * @param {string | undefined} href a link on a Rumble page, which can be relative
  */
 function channelIdFromLink(href) {
-  if (!href) return null
-  try {
-    return parseChannelUrl(new URL(href, ORIGIN).href)
-  } catch {
-    return null
-  }
+  const url = href ? URL.parse(href, ORIGIN) : null
+  return url && parseChannelUrl(url.href)
 }
 
 /**
@@ -705,15 +694,12 @@ function channelIdFromLink(href) {
  */
 function parseVideoLink(href) {
   if (typeof href !== 'string' || !href) return null
-  try {
-    const url = new URL(href, ORIGIN)
-    const match = VIDEO_PATH_PATTERN.exec(url.pathname)
-    return match && ['https:', 'http:'].includes(url.protocol) && RUMBLE_HOSTS.includes(url.hostname)
-      ? { id: match[1], url: `${ORIGIN}${url.pathname}` }
-      : null
-  } catch {
-    return null
-  }
+  const url = URL.parse(href, ORIGIN)
+  if (!url) return null
+  const match = VIDEO_PATH_PATTERN.exec(url.pathname)
+  return match && ['https:', 'http:'].includes(url.protocol) && RUMBLE_HOSTS.includes(url.hostname)
+    ? { id: match[1], url: `${ORIGIN}${url.pathname}` }
+    : null
 }
 
 /**
@@ -728,13 +714,9 @@ function linksToPage(html, path, page) {
     if (!tag.includes('page=')) continue
     const href = attribute(tag, 'href')
     if (!href) continue
-    try {
-      const url = new URL(href, ORIGIN)
-      if (RUMBLE_HOSTS.includes(url.hostname) && url.pathname.toLowerCase() === path.toLowerCase() &&
-        url.searchParams.get('page') === String(page)) return true
-    } catch {
-      // Not a link to follow
-    }
+    const url = URL.parse(href, ORIGIN)
+    if (url && RUMBLE_HOSTS.includes(url.hostname) && url.pathname.toLowerCase() === path.toLowerCase() &&
+      url.searchParams.get('page') === String(page)) return true
   }
   return false
 }
@@ -1005,12 +987,7 @@ function parseChannelResults(html) {
   })
 }
 
-/**
- * @param {PlatformFetch} fetcher
- * @param {string} id
- * @param {AbortSignal} [signal]
- * @returns {Promise<PlatformChannel | null>}
- */
+/** @type {Platform['getChannel']} */
 async function getChannel(fetcher, id, signal) {
   if (!CHANNEL_ID_PATTERN.test(id)) return null
   const html = await request(fetcher, `${ORIGIN}/${id}`, signal)
@@ -1020,12 +997,7 @@ async function getChannel(fetcher, id, signal) {
 /**
  * The channel's main page, since its videos tab leaves out live streams and
  * recorded broadcasts.
- * @param {PlatformFetch} fetcher
- * @param {PlatformChannel} channel
- * @param {PlatformChannelTab} tab
- * @param {string | null} continuation
- * @param {AbortSignal} [signal]
- * @returns {Promise<PlatformPage>}
+ * @type {Platform['getChannelPage']}
  */
 async function getChannelPage(fetcher, channel, tab, continuation, signal) {
   const page = pageNumber(continuation)
@@ -1051,11 +1023,7 @@ function parseChannelVideoPage(html, channel, page) {
 
 /**
  * The channel's page also lists its first videos.
- * @param {PlatformFetch} fetcher
- * @param {string} id
- * @param {PlatformChannelTab} tab
- * @param {AbortSignal} [signal]
- * @returns {Promise<{ channel: PlatformChannel, page: Promise<PlatformPage> } | null>}
+ * @type {Platform['getChannelWithPage']}
  */
 async function getChannelWithPage(fetcher, id, tab, signal) {
   if (!CHANNEL_ID_PATTERN.test(id)) return null
@@ -1068,12 +1036,7 @@ async function getChannelWithPage(fetcher, id, tab, signal) {
   return { channel, page }
 }
 
-/**
- * @param {PlatformFetch} fetcher
- * @param {PlatformChannel} channel
- * @param {AbortSignal} [signal]
- * @returns {Promise<PlatformItem[]>}
- */
+/** @type {Platform['getLatestItems']} */
 async function getLatestItems(fetcher, channel, signal) {
   const { results } = await getChannelPage(fetcher, channel, 'videos', null, signal)
   return results
@@ -1082,15 +1045,7 @@ async function getLatestItems(fetcher, channel, signal) {
     .sort((a, b) => Number(Boolean(b.isLive)) - Number(Boolean(a.isLive)) || (b.published ?? 0) - (a.published ?? 0))
 }
 
-/**
- * @param {PlatformFetch} fetcher
- * @param {string} query
- * @param {PlatformSearchType} type
- * @param {string | null} continuation
- * @param {AbortSignal} [signal]
- * @param {import('./types.js').PlatformSearchOptions} [options]
- * @returns {Promise<PlatformPage>}
- */
+/** @type {Platform['search']} */
 async function search(fetcher, query, type, continuation, signal, options) {
   const path = Object.hasOwn(SEARCH_PATHS, type) ? SEARCH_PATHS[type] : undefined
   const page = pageNumber(continuation)

@@ -75,24 +75,46 @@ extension MessageView where Actions == EmptyView {
     }
 }
 
-/// A grid of videos that asks for more as its end comes into view.
+/// A grid of cards that asks for more as its end comes into view.
+struct CardGrid<Item, Card: View>: View {
+    let items: [Item]
+    let id: KeyPath<Item, String>
+    var onReachEnd: (() -> Void)?
+    @ViewBuilder var card: (Item) -> Card
+
+    var body: some View {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 48, alignment: .top), count: 4), alignment: .leading, spacing: 60) {
+            ForEach(items, id: id) { item in
+                card(item)
+                    .onAppear {
+                        if item[keyPath: id] == items.last?[keyPath: id] { onReachEnd?() }
+                    }
+            }
+        }
+        .padding(.horizontal, 10)
+    }
+}
+
+/// A grid of videos.
 struct VideoGrid: View {
     let videos: [Video]
     var onReachEnd: (() -> Void)?
     var contextActions: ((Video) -> AnyView)?
 
-    private let columns = Array(repeating: GridItem(.flexible(), spacing: 48, alignment: .top), count: 4)
+    /// The videos with an ID per card, as a YouTube playlist can list a video more than once.
+    private var cards: [(id: String, video: Video)] {
+        var copies: [String: Int] = [:]
+        return videos.map { video in
+            let copy = copies[video.id, default: 0]
+            copies[video.id] = copy + 1
+            return ("\(video.id)#\(copy)", video)
+        }
+    }
 
     var body: some View {
-        LazyVGrid(columns: columns, alignment: .leading, spacing: 60) {
-            ForEach(videos) { video in
-                VideoCard(video: video, extraActions: contextActions?(video))
-                    .onAppear {
-                        if video.id == videos.last?.id { onReachEnd?() }
-                    }
-            }
+        CardGrid(items: cards, id: \.id, onReachEnd: onReachEnd) { card in
+            VideoCard(video: card.video, extraActions: contextActions?(card.video))
         }
-        .padding(.horizontal, 10)
     }
 }
 
@@ -101,24 +123,14 @@ struct ItemGrid: View {
     let items: [ListItem]
     var onReachEnd: (() -> Void)?
 
-    private let columns = Array(repeating: GridItem(.flexible(), spacing: 48, alignment: .top), count: 4)
-
     var body: some View {
-        LazyVGrid(columns: columns, alignment: .leading, spacing: 60) {
-            ForEach(items) { item in
-                Group {
-                    switch item {
-                    case .video(let video): VideoCard(video: video)
-                    case .channel(let channel): ChannelCard(channel: channel)
-                    case .playlist(let playlist): PlaylistCard(playlist: playlist)
-                    }
-                }
-                .onAppear {
-                    if item.id == items.last?.id { onReachEnd?() }
-                }
+        CardGrid(items: items, id: \.id, onReachEnd: onReachEnd) { item in
+            switch item {
+            case .video(let video): VideoCard(video: video)
+            case .channel(let channel): ChannelCard(channel: channel)
+            case .playlist(let playlist): PlaylistCard(playlist: playlist)
             }
         }
-        .padding(.horizontal, 10)
     }
 }
 
@@ -349,13 +361,6 @@ struct OpenRouteAction {
     func callAsFunction(_ route: Route) { action(route) }
 }
 
-private struct OpenRouteKey: EnvironmentKey {
-    static let defaultValue = OpenRouteAction { _ in }
-}
-
 extension EnvironmentValues {
-    var open: OpenRouteAction {
-        get { self[OpenRouteKey.self] }
-        set { self[OpenRouteKey.self] = newValue }
-    }
+    @Entry var open = OpenRouteAction { _ in }
 }

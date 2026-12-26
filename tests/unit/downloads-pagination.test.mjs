@@ -63,7 +63,7 @@ test('paging keeps row actions and section counts on the full lists', () => {
   // reaching it, so the move itself grows the page or the row would swap
   // past the rendered slice and vanish.
   assert.match(downloads, /function onQueuedMove\(download, index, direction\) \{\s*\/\/[^\n]*\n(?:\s*\/\/[^\n]*\n)*\s*if \(direction > 0\) onQueuedRowFocus\(index\)\s*controlDownload\(download\.id, 'move', direction\)/)
-  assert.match(downloads, /@clear="clearDownload\(download\.id\)"/)
+  assert.match(downloads, /@clear="clearDownloads\(\[download\.id\]\)"/)
   assert.match(downloads, /@retry="retryDownload\(download\)"/)
 })
 

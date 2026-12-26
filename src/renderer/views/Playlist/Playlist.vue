@@ -21,12 +21,8 @@
       :icon="playlistErrorRetryable ? ['fas', 'circle-exclamation'] : ['fas', 'link-slash']"
       :message="playlistError"
     >
-      <FtButton
+      <FtRetryButton
         v-if="playlistErrorRetryable"
-        :label="t('User Playlists.SinglePlaylistView.Retry')"
-        :icon="['fas', 'arrows-rotate']"
-        variant="filled"
-        theme="primary"
         @click="getPlaylistInfo"
       />
     </FtStatusMessage>
@@ -100,7 +96,6 @@
         >
           <FtIcon
             :icon="['fas', 'xmark']"
-            aria-hidden="true"
           />
         </button>
       </FtFlexBox>
@@ -125,7 +120,7 @@
           :select-values="seasonSelectValues"
           :placeholder="t('Playlist.Season')"
           :icon="['fas', 'tv']"
-          @change="updateSelectedSeason"
+          @change="replaceRouteParameter('season', $event)"
         />
         <div
           v-if="loadingPagesForSort"
@@ -160,13 +155,7 @@
         class="paginationErrorState"
         :message="seasonError"
       >
-        <FtButton
-          :label="t('User Playlists.SinglePlaylistView.Retry')"
-          :icon="['fas', 'arrows-rotate']"
-          variant="filled"
-          theme="primary"
-          @click="listSelectedSeason"
-        />
+        <FtRetryButton @click="listSelectedSeason" />
       </FtStatusMessage>
       <template
         v-else-if="availablePlaylistItems.length > 0 || moreVideoDataAvailable"
@@ -251,13 +240,7 @@
           class="paginationErrorState"
           :message="nextPageError"
         >
-          <FtButton
-            :label="t('User Playlists.SinglePlaylistView.Retry')"
-            :icon="['fas', 'arrows-rotate']"
-            variant="filled"
-            theme="primary"
-            @click="getNextPage"
-          />
+          <FtRetryButton @click="getNextPage" />
         </FtStatusMessage>
         <FtAutoLoadNextPageWrapper
           v-else-if="moreVideoDataAvailable && !isLoadingMore && !loadingPagesForSearch && !loadingPagesForSort"
@@ -305,13 +288,14 @@ import PlaylistInfo from '../../components/PlaylistInfo/PlaylistInfo.vue'
 import FtListVideoNumbered from '../../components/FtListVideoNumbered/FtListVideoNumbered.vue'
 import FtFlexBox from '../../components/ft-flex-box/ft-flex-box.vue'
 import FtButton from '../../components/FtButton/FtButton.vue'
+import FtRetryButton from '../../components/FtRetryButton.vue'
 import FtElementList from '../../components/FtElementList/FtElementList.vue'
 import FtStatusMessage from '../../components/FtStatusMessage/FtStatusMessage.vue'
 import FtSelect from '../../components/FtSelect/FtSelect.vue'
 import FtAutoLoadNextPageWrapper from '../../components/FtAutoLoadNextPageWrapper.vue'
 
 import store from '../../store/index'
-import { isVideoHiddenByPreferences } from '../../helpers/subscriptions'
+import { isVideoHiddenByPreferences } from '../../helpers/subscriptionFilters'
 import { addNewSourceVideosToPlaylist } from '../../helpers/playlistTasks'
 import { refreshYouTubePlaylist } from '../../helpers/youtube-sync'
 import { usesInvidiousApi } from '../../../apiBackends'
@@ -343,7 +327,6 @@ import { invidiousGetPlaylistInfo, youtubeImageUrlToInvidious } from '../../help
 import { saveIndexedPlaylist } from '../../helpers/channelIndex'
 import { filterBySearchAsync, readSearchFields, VIDEO_SEARCH_FIELDS } from '../../helpers/localSearch'
 import { hasMoreInvidiousPlaylistPages, mergeInvidiousPlaylistVideos } from '../../helpers/api/invidious-playlists'
-import { runRetryablePlaylistRequest } from '../../helpers/playlist-pagination'
 import { formatDate } from '../../helpers/dateFormat'
 import {
   createPlaylistBookmark,
@@ -690,13 +673,7 @@ const seasonSelectValues = computed(() => ['', ...showSeasons.value.map(season =
 
 const seasonSelectNames = computed(() => [t('Playlist.All Seasons'), ...showSeasons.value.map(season => season.title)])
 
-const playlistPreloadHasUnknownVideos = computed(() =>
-  !isUserPlaylistRequested.value && (
-    infoSource.value === 'invidious'
-      ? nextInvidiousPlaylistPage.value !== null
-      : continuationData.value !== null
-  )
-)
+const playlistPreloadHasUnknownVideos = computed(() => !isUserPlaylistRequested.value && moreVideoDataAvailable.value)
 
 watch(
   [
@@ -720,9 +697,8 @@ function remotePlaylistUpdatedAt() {
 
 let bookmarkMetadataSave = Promise.resolve()
 
-function refreshPlaylistBookmarkMetadata() {
-  const id = playlistId.value
-  const metadata = {
+function playlistBookmarkMetadata() {
+  return {
     title: playlistTitle.value,
     description: playlistDescription.value,
     thumbnailUrl: playlistThumbnail.value || (firstVideoId.value
@@ -735,6 +711,11 @@ function refreshPlaylistBookmarkMetadata() {
     updatedAt: remotePlaylistUpdatedAt(),
     isShow: isShowRequested.value,
   }
+}
+
+function refreshPlaylistBookmarkMetadata() {
+  const id = playlistId.value
+  const metadata = playlistBookmarkMetadata()
 
   // The original owner name can arrive while an earlier save is still running.
   // Saving in order compares each refresh against what the previous one saved.
@@ -754,21 +735,13 @@ async function togglePlaylistBookmark() {
 
   playlistBookmarkPending.value = true
   try {
+    const metadata = playlistBookmarkMetadata()
     const saved = isPlaylistBookmarked.value
       ? await store.dispatch('removePlaylistBookmark', playlistId.value)
       : await store.dispatch('savePlaylistBookmark', createPlaylistBookmark({
+          ...metadata,
           id: playlistId.value,
-          title: playlistTitle.value,
-          description: playlistDescription.value,
-          thumbnailUrl: linkedPlaylistThumbnail.value || playlistThumbnail.value || (firstVideoId.value
-            ? `https://i.ytimg.com/vi/${firstVideoId.value}/mqdefault.jpg`
-            : null),
-          videoCount: videoCount.value,
-          uploaderId: channelId.value || playlistId.value,
-          uploaderName: channelName.value || playlistTitle.value,
-          uploaderAvatar: channelThumbnail.value,
-          updatedAt: remotePlaylistUpdatedAt(),
-          isShow: isShowRequested.value,
+          thumbnailUrl: linkedPlaylistThumbnail.value || metadata.thumbnailUrl,
         }))
 
     if (!saved) {
@@ -1405,26 +1378,6 @@ async function listSelectedSeason() {
   }
 }
 
-/**
- * @param {string} season
- */
-async function updateSelectedSeason(season) {
-  const routeQuery = { ...route.query }
-  delete routeQuery.season
-  if (season !== '') routeQuery.season = season
-
-  try {
-    // Like the search, choosing a season keeps the scroll position
-    await router.replace({
-      path: `/playlist/${playlistId.value}`,
-      query: routeQuery,
-      state: { preserveScroll: true },
-    })
-  } catch (failure) {
-    if (!isNavigationFailure(failure, NavigationFailureType.duplicated)) throw failure
-  }
-}
-
 function showUnviewablePlaylistError() {
   updatePageTitle()
   isLoading.value = false
@@ -1673,121 +1626,104 @@ async function getNextPage() {
   }
 }
 
+/**
+ * Loads the next page, or shows why it failed, so it can be tried again.
+ * @param {(isCurrent: () => boolean) => Promise<void>} loadPage
+ */
+async function loadNextPage(loadPage) {
+  const requestGeneration = playlistRequestGeneration
+  const requestedPlaylistId = playlistId.value
+  const isCurrent = () => requestGeneration === playlistRequestGeneration && requestedPlaylistId === playlistId.value
+
+  isLoadingMore.value = true
+  nextPageError.value = ''
+  try {
+    await loadPage(isCurrent)
+  } catch (error) {
+    if (!isCurrent()) return
+    console.error(error)
+    nextPageError.value = t("User Playlists.SinglePlaylistView['More videos could not be loaded.']")
+  } finally {
+    if (isCurrent()) isLoadingMore.value = false
+  }
+}
+
 async function getNextPageLocal() {
   if (isLoadingMore.value || continuationData.value == null) return
 
-  const requestGeneration = playlistRequestGeneration
-  const requestedPlaylistId = playlistId.value
-  const requestIsCurrent = () => requestGeneration === playlistRequestGeneration && requestedPlaylistId === playlistId.value
+  await loadNextPage(async (isCurrent) => {
+    let shouldGetNextPage
+    do {
+      shouldGetNextPage = false
+      const result = await getLocalPlaylistContinuation(continuationData.value)
+      if (!isCurrent()) return
 
-  await runRetryablePlaylistRequest({
-    request: async () => {
-      let shouldGetNextPage
-      do {
-        shouldGetNextPage = false
-        const result = await getLocalPlaylistContinuation(continuationData.value)
-        if (!requestIsCurrent()) return
+      if (result) {
+        const parsedVideos = parseListedLocalPlaylistPage(result, fetchedLocalPlaylistItemCount)
+        fetchedLocalPlaylistItemCount += result.items.length
+        playlistItems.value = playlistItems.value.concat(parsedVideos)
+        indexListedLocalPlaylistPage(result)
 
-        if (result) {
-          const parsedVideos = parseListedLocalPlaylistPage(result, fetchedLocalPlaylistItemCount)
-          fetchedLocalPlaylistItemCount += result.items.length
-          // A playlist can hold the same video twice, so repeats still show,
-          // but a page of nothing but repeats or videos the preferences
-          // hide adds nothing shown, like an empty one: fresh continuations
-          // handing it back would otherwise page without end, and an empty
-          // page never raises the fetched
-          // count the fill loop below is bounded by.
-          const shownIds = shownPlaylistItemIds ??= new Set(playlistItems.value.map(video => video.videoId))
-          const addsNew = filterAvailablePlaylistItems(parsedVideos).some(video => !shownIds.has(video.videoId))
-          for (const video of parsedVideos) shownIds.add(video.videoId)
-          emptyPages.value = addsNew || !result.has_continuation ? 0 : emptyPages.value + 1
-          playlistItems.value = playlistItems.value.concat(parsedVideos)
-          indexListedLocalPlaylistPage(result)
+        // A playlist can hold the same video twice, so repeats still show,
+        // but a page of nothing but repeats or videos the preferences
+        // hide adds nothing shown, like an empty one: fresh continuations
+        // handing it back would otherwise page without end, and an empty
+        // page never raises the fetched count the fill loop is bounded by.
+        // The items above are already concatenated, so the shown set is
+        // built from everything before this page.
+        const shownIds = shownPlaylistItemIds ??= new Set(
+          playlistItems.value.slice(0, playlistItems.value.length - parsedVideos.length).map(video => video.videoId))
+        const addsNew = filterAvailablePlaylistItems(parsedVideos).some(video => !shownIds.has(video.videoId))
+        for (const video of parsedVideos) shownIds.add(video.videoId)
+        emptyPages.value = addsNew || !result.has_continuation ? 0 : emptyPages.value + 1
 
-          if (result.has_continuation) {
-            continuationData.value = result
+        if (result.has_continuation) {
+          continuationData.value = result
 
-            // Keep crossing pages that contain filtered entries until this page is
-            // full or every advertised playlist item has been fetched.
-            shouldGetNextPage = parsedVideos.length < 100 && fetchedLocalPlaylistItemCount < videoCount.value &&
-              emptyPages.value < MAX_EMPTY_PAGES
-          } else {
-            continuationData.value = null
-          }
+          // Keep crossing pages that contain filtered entries until this page is
+          // full or every advertised playlist item has been fetched.
+          shouldGetNextPage = parsedVideos.length < 100 && fetchedLocalPlaylistItemCount < videoCount.value &&
+            emptyPages.value < MAX_EMPTY_PAGES
         } else {
           continuationData.value = null
           emptyPages.value = 0
         }
-      } while (shouldGetNextPage)
-    },
-    setLoading: (loading) => {
-      if (requestIsCurrent()) {
-        isLoadingMore.value = loading
-      }
-    },
-    setError: (error) => {
-      if (!requestIsCurrent()) return
-
-      if (error == null) {
-        nextPageError.value = ''
       } else {
-        console.error(error)
-        nextPageError.value = t("User Playlists.SinglePlaylistView['More videos could not be loaded.']")
+        continuationData.value = null
       }
-    },
+    } while (shouldGetNextPage)
   })
 }
 
 async function getNextPageInvidious() {
   if (isLoadingMore.value || nextInvidiousPlaylistPage.value == null) return
 
-  const requestGeneration = playlistRequestGeneration
-  const requestedPlaylistId = playlistId.value
   const requestedPage = nextInvidiousPlaylistPage.value
-  const requestIsCurrent = () => requestGeneration === playlistRequestGeneration && requestedPlaylistId === playlistId.value
+  await loadNextPage(async (isCurrent) => {
+    const result = await invidiousGetPlaylistInfo(playlistId.value, requestedPage)
+    if (!isCurrent()) return
 
-  await runRetryablePlaylistRequest({
-    request: async () => {
-      const result = await invidiousGetPlaylistInfo(requestedPlaylistId, requestedPage)
-      if (!requestIsCurrent()) return
-
-      const shownBefore = playlistItems.value.length
-      const mergedVideos = mergeInvidiousPlaylistVideos(playlistItems.value, result.videos)
-      playlistItems.value = mergedVideos
-      firstVideoId.value ||= mergedVideos[0]?.videoId ?? ''
-      const hasMorePages = hasMoreInvidiousPlaylistPages(
-        videoCount.value,
-        requestedPage,
-        mergedVideos.length,
-        result.pageVideoCount
-      )
-      // Overlapping pages are deduplicated on merge, so a page that adds
-      // nothing new counts like an empty one, as in the local loader.
-      const shownIds = shownPlaylistItemIds ??= new Set(mergedVideos.slice(0, shownBefore).map(video => video.videoId))
-      const addedVideos = mergedVideos.slice(shownBefore)
-      const addsNew = filterAvailablePlaylistItems(addedVideos).some(video => !shownIds.has(video.videoId))
-      for (const video of addedVideos) shownIds.add(video.videoId)
-      emptyPages.value = addsNew || !hasMorePages ? 0 : emptyPages.value + 1
-      nextInvidiousPlaylistPage.value = hasMorePages
-        ? requestedPage + 1
-        : null
-      savePlaylistToChannelIndex(mergedVideos, !hasMorePages)
-    },
-    setLoading: (loading) => {
-      if (requestIsCurrent()) {
-        isLoadingMore.value = loading
-      }
-    },
-    setError: (error) => {
-      if (!requestIsCurrent()) return
-
-      if (error == null) {
-        nextPageError.value = ''
-      } else {
-        console.error(error)
-        nextPageError.value = t("User Playlists.SinglePlaylistView['More videos could not be loaded.']")
-      }
-    },
+    const shownBefore = playlistItems.value.length
+    const mergedVideos = mergeInvidiousPlaylistVideos(playlistItems.value, result.videos)
+    playlistItems.value = mergedVideos
+    firstVideoId.value ||= mergedVideos[0]?.videoId ?? ''
+    const hasMorePages = hasMoreInvidiousPlaylistPages(
+      videoCount.value,
+      requestedPage,
+      mergedVideos.length,
+      result.pageVideoCount
+    )
+    // Overlapping pages are deduplicated on merge, so a page that adds
+    // nothing new counts like an empty one, as in the local loader.
+    const shownIds = shownPlaylistItemIds ??= new Set(mergedVideos.slice(0, shownBefore).map(video => video.videoId))
+    const addedVideos = mergedVideos.slice(shownBefore)
+    const addsNew = filterAvailablePlaylistItems(addedVideos).some(video => !shownIds.has(video.videoId))
+    for (const video of addedVideos) shownIds.add(video.videoId)
+    emptyPages.value = addsNew || !hasMorePages ? 0 : emptyPages.value + 1
+    nextInvidiousPlaylistPage.value = hasMorePages
+      ? requestedPage + 1
+      : null
+    savePlaylistToChannelIndex(mergedVideos, !hasMorePages)
   })
 }
 
@@ -1835,23 +1771,24 @@ watch(playlistError, error => {
 function handleVideoSearchQueryChange(value) {
   videoSearchQuery.value = value
 
-  saveStateInRouter(value)
+  replaceRouteParameter('searchQueryText', value)
 }
 
 /**
- * @param {string} query
+ * @param {'season' | 'searchQueryText'} name
+ * @param {string} value
  */
-async function saveStateInRouter(query) {
+async function replaceRouteParameter(name, value) {
   // Keep the other parameters, such as the linked thumbnail of YouTube playlists
   const routeQuery = { ...route.query }
-  delete routeQuery.searchQueryText
+  delete routeQuery[name]
 
-  if (query !== '') {
-    routeQuery.searchQueryText = query
+  if (value !== '') {
+    routeQuery[name] = value
   }
 
   try {
-    // Searching keeps the scroll position like other filters instead of jumping to the top
+    // Searching and choosing a season keep the scroll position like other filters instead of jumping to the top
     await router.replace({
       path: `/playlist/${playlistId.value}`,
       query: routeQuery,

@@ -1,4 +1,4 @@
-import { goTo } from '../../helpers/app.mjs'
+import { goTo, mainProfile } from '../../helpers/app.mjs'
 import { test, expect } from '../../helpers/innertube.mjs'
 
 const CHANNEL_ID = 'UCmlzNHg8QiWVutUyFOV2UdQ'
@@ -13,22 +13,23 @@ test.use({
       hideSubscriptionsCommunity: true,
       useCustomShortsPlayer: true
     },
-    profiles: [{
-      _id: 'allChannels',
-      name: 'All Channels',
-      bgColor: '#000000',
-      textColor: '#FFFFFF',
-      subscriptions: [{
-        id: CHANNEL_ID,
-        name: 'The Stock Pot',
-        thumbnail: ''
-      }]
-    }]
+    profiles: [mainProfile([{ id: CHANNEL_ID, name: 'The Stock Pot', thumbnail: '' }])]
   }
 })
 
 test('subscription refresh uses YouTube selected Shorts thumbnails', async ({ page, innertube }) => {
   test.skip(innertube.replay, 'subscription refresh needs the real API')
+
+  // The app takes the dates of Shorts missing from the RSS feed from their watch
+  // pages, which YouTube's bot check withholds from CI. This test is about the
+  // thumbnails, which still come from the real API.
+  await page.route(/^https:\/\/www\.youtube\.com\/watch\?/, route => {
+    const player = {
+      videoDetails: { videoId: new URL(route.request().url()).searchParams.get('v') },
+      microformat: { playerMicroformatRenderer: { publishDate: '2026-01-01T00:00:00-08:00' } }
+    }
+    return route.fulfill({ contentType: 'text/html', body: `<script>var ytInitialPlayerResponse = ${JSON.stringify(player)};</script>` })
+  })
 
   await goTo(page, 'subscriptions')
   await page.locator('[data-subscription-feed-tab="shorts"]').click()

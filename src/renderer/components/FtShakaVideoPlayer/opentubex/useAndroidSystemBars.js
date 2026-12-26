@@ -6,7 +6,7 @@ import {
   setAndroidTransientSystemBars,
   shouldShowAndroidStatusBar,
 } from '../../../helpers/androidUi'
-import { isMobilePlayer } from './useMobileFullscreenGestures'
+import { isMobilePlayer } from '../../../helpers/mobilePlayer'
 
 /**
  * Shows and hides Android's status and navigation bars together with the full screen controls.
@@ -115,11 +115,7 @@ export function useAndroidSystemBars({
   }
 
   function releaseAndroidSystemBars() {
-    if (fullscreenControlsVisibilityObserver) {
-      fullscreenControlsVisibilityObserver.disconnect()
-      fullscreenControlsVisibilityObserver = null
-    }
-
+    fullscreenControlsVisibilityObserver?.disconnect()
     if (!androidStatusBarVisible) {
       androidStatusBarVisible = true
       setAndroidStatusBarVisible(true).catch(() => {})

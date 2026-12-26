@@ -89,7 +89,10 @@ export function createScheduledBackups({ readConfiguration, createArchive, saveS
       return current.enabled === true && current.directory === directory
     }
     try {
-      if (!(await fs.stat(directory)).isDirectory()) throw new Error('Backup destination is not a folder')
+      const destination = await fs.stat(directory)
+      // A folder with no write permission bit is unwritable even where
+      // access checks pass, such as for root, so skip preparing an archive.
+      if (!destination.isDirectory() || (destination.mode & 0o222) === 0) throw new Error('Backup destination is not a writable folder')
       await fs.access(directory, fs.constants.W_OK)
       await cleanStaleTemporaryArchives(directory, timestamp)
       const archive = await createArchive()

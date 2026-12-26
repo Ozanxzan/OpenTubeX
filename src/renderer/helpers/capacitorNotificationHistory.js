@@ -14,6 +14,7 @@ import {
 } from '../../notificationHistory.js'
 import { closeCapacitorSystemNotifications, suppressDismissedAndroidNotifications } from './capacitorSystemNotifications.js'
 import { setLocalStorageItem } from './safeLocalStorage.js'
+import { readStoredJson } from './deviceStorage.js'
 
 const STORAGE_KEY = 'opentubex-notification-history'
 const DISMISSALS_STORAGE_KEY = 'opentubex-notification-dismissals'
@@ -21,19 +22,11 @@ const listeners = new Set()
 const dismissalListeners = new Set()
 
 function read() {
-  try {
-    return normalizeNotificationHistory(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]'))
-  } catch {
-    return []
-  }
+  return normalizeNotificationHistory(readStoredJson(STORAGE_KEY))
 }
 
 function readDismissals() {
-  try {
-    return normalizeNotificationDismissals(JSON.parse(localStorage.getItem(DISMISSALS_STORAGE_KEY) ?? 'null'))
-  } catch {
-    return normalizeNotificationDismissals(null)
-  }
+  return normalizeNotificationDismissals(readStoredJson(DISMISSALS_STORAGE_KEY))
 }
 
 /** @param {import('../../notificationHistory').NotificationDismissals} dismissals */

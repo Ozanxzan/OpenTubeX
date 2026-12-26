@@ -1,9 +1,10 @@
-/** @typedef {import('./main/ytDlp').YtDlpPlaybackFormat} YtDlpPlaybackFormat */
-/** @typedef {import('./main/ytDlp').YtDlpPlaybackCaption} YtDlpPlaybackCaption */
+/** @typedef {import('./main/ytDlpPlayback').YtDlpPlaybackFormat} YtDlpPlaybackFormat */
+/** @typedef {import('./main/ytDlpPlayback').YtDlpPlaybackCaption} YtDlpPlaybackCaption */
 
 import { isDubbedCaptionLanguage, isSameLanguage } from './captionLanguages.js'
-import { MAX_STORYBOARD_URL_LENGTH } from './main/ytDlpStoryboard.js'
+import { buildYtDlpStoryboardVtt, MAX_STORYBOARD_URL_LENGTH } from './main/ytDlpStoryboard.js'
 import { boundedMediaUrl, limitMediaList, MAX_CAPTION_TRACKS, MAX_MEDIA_FORMATS } from './mediaLimits.js'
+import { getTranslationLanguage } from './youtubeSubtitle.js'
 
 const PLAYBACK_FORMAT_OUTPUT_FIELDS = [
   'format_id',
@@ -12,7 +13,6 @@ const PLAYBACK_FORMAT_OUTPUT_FIELDS = [
   'http_headers',
   'protocol',
   'ext',
-  'container',
   'vcodec',
   'acodec',
   'width',
@@ -32,61 +32,27 @@ const PLAYBACK_FORMAT_OUTPUT_FIELDS = [
   // Every Post-Live-DVR fragment carries the total count, so one is enough.
   'fragments.0.fragment_count'
 ].join(',')
+const INFO_FIELDS = [
+  'description', 'uploader', 'uploader_id', 'uploader_url', 'uploader_thumbnail', 'uploader_avatar',
+  'channel', 'channel_url', 'channel_thumbnail', 'channel_avatar', 'thumbnail', 'webpage_url',
+  'view_count', 'upload_date', 'is_live', 'live_status', 'duration', 'manifest_url', 'requested_subtitles'
+]
 const EXTERNAL_INFO_FIELDS = [
-  ',"timestamp":%(timestamp|null)j',
-  ',"release_date":%(release_date|null)j',
-  ',"release_timestamp":%(release_timestamp|null)j',
-  ',"concurrent_view_count":%(concurrent_view_count|null)j',
-  ',"like_count":%(like_count|null)j',
-  ',"dislike_count":%(dislike_count|null)j',
-  ',"comment_count":%(comment_count|null)j',
-  ',"repost_count":%(repost_count|null)j',
-  ',"save_count":%(save_count|null)j',
-  ',"series":%(series|null)j',
-  ',"season":%(season|null)j',
-  ',"season_number":%(season_number|null)j',
-  ',"episode":%(episode|null)j',
-  ',"episode_number":%(episode_number|null)j',
-  ',"track":%(track|null)j',
-  ',"track_number":%(track_number|null)j',
-  ',"artists":%(artists|null)j',
-  ',"artist":%(artist|null)j',
-  ',"album":%(album|null)j',
-  ',"genres":%(genres|null)j',
-  ',"license":%(license|null)j',
-  ',"categories":%(categories|null)j',
-  ',"tags":%(tags|null)j',
-  ',"age_limit":%(age_limit|null)j',
-  ',"availability":%(availability|null)j',
-  ',"media_type":%(media_type|null)j',
-  ',"chapters":%(chapters.:.{start_time,end_time,title})j',
-  ',"subtitles":%(subtitles|null)j'
-].join('')
+  'timestamp', 'release_date', 'release_timestamp', 'concurrent_view_count', 'like_count', 'dislike_count',
+  'comment_count', 'repost_count', 'save_count', 'series', 'season', 'season_number', 'episode', 'episode_number',
+  'track', 'track_number', 'artists', 'artist', 'album', 'genres', 'license', 'categories', 'tags', 'age_limit',
+  'availability', 'media_type'
+]
+const jsonField = name => `,"${name}":%(${name}|null)j`
 
 function playbackInfoOutputTemplate(formatFields, external = false, storyboardFields = 'protocol,width,height,fps,rows,columns,fragments,http_headers') {
   return [
     // yt-dlp appends the extraction's date and time to the title of a livestream, unlike to its fulltitle.
     '{"title":%(fulltitle,title|null)j',
-    ',"description":%(description|null)j',
-    ',"uploader":%(uploader|null)j',
-    ',"uploader_id":%(uploader_id|null)j',
-    ',"uploader_url":%(uploader_url|null)j',
-    ',"uploader_thumbnail":%(uploader_thumbnail|null)j',
-    ',"uploader_avatar":%(uploader_avatar|null)j',
-    ',"channel":%(channel|null)j',
-    ',"channel_url":%(channel_url|null)j',
-    ',"channel_thumbnail":%(channel_thumbnail|null)j',
-    ',"channel_avatar":%(channel_avatar|null)j',
-    ',"thumbnail":%(thumbnail|null)j',
-    ',"webpage_url":%(webpage_url|null)j',
-    ',"view_count":%(view_count|null)j',
-    ',"upload_date":%(upload_date|null)j',
-    ',"is_live":%(is_live|null)j',
-    ',"live_status":%(live_status|null)j',
-    ',"duration":%(duration|null)j',
-    ',"manifest_url":%(manifest_url|null)j',
-    ',"requested_subtitles":%(requested_subtitles|null)j',
-    ...(external ? [EXTERNAL_INFO_FIELDS] : []),
+    ...INFO_FIELDS.map(jsonField),
+    ...(external
+      ? [...EXTERNAL_INFO_FIELDS.map(jsonField), ',"chapters":%(chapters.:.{start_time,end_time,title})j', jsonField('subtitles')]
+      : []),
   `,"formats":%(formats.:.{${formatFields}})j`,
   // yt-dlp lists formats only when the extractor returns several. A single
   // media file, such as a Spreaker episode, is its own format.
@@ -362,7 +328,6 @@ export function mapPlaybackFormat(format) {
     manifestUrl: boundedMediaUrl(format.manifest_url),
     protocol: typeof format.protocol === 'string' ? format.protocol : '',
     ext: getPlaybackFormatExtension(format),
-    container: toNonEmptyString(format.container),
     vcodec: toNonEmptyString(format.vcodec),
     acodec: toNonEmptyString(format.acodec),
     width: toFiniteNumber(format.width),
@@ -397,14 +362,9 @@ export function getOriginalAudioLanguage(formats) {
     const url = boundedMediaUrl(format?.url)
     if (url === null) continue
 
-    let xtags
-    try {
-      // googlevideo puts the audio track details into the URL
-      xtags = (new URL(url).searchParams.get('xtags') ?? '').split(':')
-    } catch {
-      continue
-    }
-    if (xtags.includes('acont=original')) {
+    // googlevideo puts the audio track details into the URL
+    const xtags = URL.parse(url)?.searchParams.get('xtags')?.split(':')
+    if (xtags?.includes('acont=original')) {
       return xtags.find(tag => tag.startsWith('lang='))?.slice('lang='.length) || toNonEmptyString(format.language)
     }
   }
@@ -442,22 +402,15 @@ export function mapPlaybackCaptions(requestedSubtitles, manualSubtitles = null, 
     const subtitleUrl = boundedMediaUrl(subtitle.url)
     if (subtitleUrl === null) continue
 
-    let url
-    try {
-      url = new URL(subtitleUrl)
-    } catch {
-      continue
-    }
+    const url = URL.parse(subtitleUrl)
+    if (!url) continue
     if (url.protocol !== 'https:' && !(allowHttp && url.protocol === 'http:') &&
       !(allowHttp && url.protocol === 'capacitor:' && url.hostname === 'localhost' &&
         url.pathname.startsWith('/_opentubex_media/'))) continue
 
     const sourceLanguage = toNonEmptyString(url.searchParams.get('lang'))
     const rawTargetLanguage = toNonEmptyString(url.searchParams.get('tlang'))
-    const sourceSuffix = sourceLanguage === null ? '' : `-${sourceLanguage}`
-    const targetLanguage = rawTargetLanguage?.endsWith(sourceSuffix) && sourceSuffix !== ''
-      ? rawTargetLanguage.slice(0, -sourceSuffix.length)
-      : rawTargetLanguage
+    const targetLanguage = rawTargetLanguage && getTranslationLanguage(rawTargetLanguage, sourceLanguage)
     const isTranslation = targetLanguage !== null && targetLanguage !== sourceLanguage
     const language = isTranslation
       ? targetLanguage
@@ -561,12 +514,8 @@ export function mapDownloadSubtitleLanguages(requestedSubtitles, manualSubtitles
       continue
     }
 
-    let parameters
-    try {
-      parameters = new URL(boundedMediaUrl(subtitle.url) ?? '').searchParams
-    } catch {
-      continue
-    }
+    const parameters = URL.parse(boundedMediaUrl(subtitle.url) ?? '')?.searchParams
+    if (!parameters) continue
     const sourceLanguage = toNonEmptyString(parameters.get('lang'))
     const targetLanguage = toNonEmptyString(parameters.get('tlang'))
     // Such as the `live_chat` of a stream replay
@@ -631,4 +580,39 @@ export function matchSubtitleTracks(selector, tracks) {
  */
 export function subtitleLanguagesSelector(codes) {
   return codes.map(code => code.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join(',')
+}
+
+/**
+ * What the player and downloads read from yt-dlp's info, without the version,
+ * captions and stream requests, which the apps add in their own ways.
+ * @param {object} info
+ * @param {object[]} formats the formats of `info`, with the URLs they play from
+ * @param {{ creatorUrl: string | null, creatorAvatarUrl: string | null }} creator looked up when yt-dlp doesn't name it
+ */
+export function mapYtDlpPlaybackInfo(info, formats, { creatorUrl, creatorAvatarUrl }) {
+  return {
+    incomplete: info.incomplete === true,
+    noFormatsReason: toNonEmptyString(info.noFormatsReason),
+    title: toNonEmptyString(info.title),
+    description: toNonEmptyString(info.description),
+    uploader: toNonEmptyString(info.uploader),
+    uploaderUrl: toNonEmptyString(info.uploader_url) ?? creatorUrl,
+    uploaderThumbnail: info.channel ? null : creatorAvatarUrl,
+    channel: toNonEmptyString(info.channel),
+    channelUrl: toNonEmptyString(info.channel_url) ?? creatorUrl,
+    channelThumbnail: info.channel ? creatorAvatarUrl : null,
+    thumbnail: toNonEmptyString(info.thumbnail),
+    webpageUrl: toNonEmptyString(info.webpage_url),
+    viewCount: toFiniteNumber(info.view_count),
+    uploadDate: toNonEmptyString(info.upload_date),
+    isLive: !!info.is_live,
+    liveStatus: toNonEmptyString(info.live_status),
+    duration: toFiniteNumber(info.duration),
+    externalMetadata: mapExternalPlaybackMetadata(info),
+    hlsManifestUrl: toNonEmptyString(info.manifest_url) ??
+      formats.find(format => format.protocol === 'm3u8_native' && format.manifest_url)?.manifest_url ??
+      null,
+    storyboardVtt: buildYtDlpStoryboardVtt([info.storyboard], toFiniteNumber(info.duration)),
+    formats: formats.filter(format => format.protocol !== 'mhtml').map(mapPlaybackFormat),
+  }
 }

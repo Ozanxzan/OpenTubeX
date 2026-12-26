@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { boundedText, count, dateTimestamp, decodeEntities, httpsUrl, openingTags, siteUrl, sortNewestFirst, stripTags, unixTimestamp } from '../../src/platforms/normalize.js'
+import { boundedText, count, dateTimestamp, decodeEntities, httpsUrl, openingTags, removeAll, siteUrl, sortNewestFirst, stripTags, unixTimestamp } from '../../src/platforms/normalize.js'
 import { platformRequest } from '../../src/platforms/request.js'
 
 test('keeps https addresses without credentials, normalized', () => {
@@ -56,6 +56,11 @@ test('finds opening tags without rescanning an unclosed page', () => {
   assert.deepEqual([...openingTags('<link '.repeat(100_000), ['link'])], [])
   // The Kelvin sign is not a `k` to a pattern without the unicode flag
   assert.deepEqual([...openingTags('<lin\u212a href="/a.png">', ['link'])], [])
+})
+
+test('decodes character references and removes tags that removing others joins', () => {
+  assert.equal(decodeEntities('Tom &amp; Jerry &AMP; &#39;&#x1F600;&#00000085;&#x0000056;&#0;&apos; &copy; & &#xD800;'), "Tom & Jerry & '\u{1F600}UV&#0;' &copy; & &#xD800;")
+  assert.equal(removeAll('<scr<script></script>ipt>alert(1)</script>ok', /<(script)\b[\s\S]*?<\/\1\s*>/gi), 'ok')
 })
 
 test('platform requests keep the cancellation of both signals and report it as cancellation', async () => {

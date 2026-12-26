@@ -16,7 +16,7 @@ import { load } from 'js-yaml'
 
 import { getPluralCategories, MULTIPLE_ONLY_PLURAL_PATHS } from '../../src/renderer/i18n/plurals.js'
 
-const code = execFileSync('git', [
+const codeSource = execFileSync('git', [
   'ls-files', '--cached', '--others', '--exclude-standard',
   'src', '_scripts', 'android/app/src', 'ios', 'tvos'
 ], { encoding: 'utf8' })
@@ -26,6 +26,9 @@ const code = execFileSync('git', [
   .join('\n')
   .replaceAll("\\'", "'")
   .replaceAll('&quot;', '"')
+// Shared starts of paths, like `const general = 'Settings.General Settings.'` for `${general}Locale Preference`
+const prefixes = new Map(Array.from(codeSource.matchAll(/^const (\w+) = '([A-Z][^'\n]*\.)'$/gm), ([, name, prefix]) => [name, prefix]))
+const code = codeSource.replaceAll(/\$\{(\w+)\}/g, (placeholder, name) => prefixes.get(name) ?? placeholder)
 
 const QUOTES = /['"`]/
 const texts = new Set(code.split(/['"`\n]/))

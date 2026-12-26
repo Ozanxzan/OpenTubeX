@@ -8,7 +8,6 @@
   >
     <FtIcon
       :icon="['fas', 'queue']"
-      aria-hidden="true"
     />
     <span class="phoneQueueLabel">
       <span>{{ t('Video.Queue') }}</span>
@@ -19,7 +18,6 @@
     </span>
     <FtIcon
       :icon="['fas', 'angle-down']"
-      aria-hidden="true"
     />
   </button>
 </template>

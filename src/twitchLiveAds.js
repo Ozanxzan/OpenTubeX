@@ -1,5 +1,5 @@
 import { twitchGql } from './twitchGql.js'
-import { isTwitchLogin } from './twitchUrls.js'
+import { isTwitchLogin, twitchUsherUrl } from './twitchUrls.js'
 import { withRequestTimeout } from './sharedUtils.js'
 import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText } from './platforms/request.js'
 
@@ -71,23 +71,11 @@ async function fetchLivePlaylist(login, playerType, fetcher, accessToken, signal
     timeoutMs: TOKEN_TIMEOUT_MS,
     retryAnonymousOn401: true
   }))?.data?.streamPlaybackAccessToken
-  if (typeof token?.value !== 'string' || typeof token.signature !== 'string') return null
-
-  // The parameters yt-dlp requests, so the qualities stay the same
-  const url = new URL(`https://usher.ttvnw.net/api/channel/hls/${login.toLowerCase()}.m3u8`)
-  url.search = new URLSearchParams({
-    allow_source: 'true',
-    allow_audio_only: 'true',
-    allow_spectre: 'true',
-    p: String(Math.floor(1_000_000 + Math.random() * 9_000_000)),
-    platform: 'web',
-    player: 'twitchweb',
-    supported_codecs: 'av1,h265,h264',
-    playlist_include_framerate: 'true',
-    sig: token.signature,
-    token: token.value
-  }).toString()
-  const master = await fetcher(url.href, { signal: withRequestTimeout(signal, PLAYLIST_TIMEOUT_MS) })
+  const url = twitchUsherUrl(`api/channel/hls/${login.toLowerCase()}`, token, {
+    p: String(Math.floor(1_000_000 + Math.random() * 9_000_000))
+  })
+  if (!url) return null
+  const master = await fetcher(url, { signal: withRequestTimeout(signal, PLAYLIST_TIMEOUT_MS) })
   if (!master.ok) return null
   const playlist = await readLimitedText(master, MAX_PLATFORM_RESPONSE_BYTES)
   if (!playlist.startsWith('#EXTM3U')) return null

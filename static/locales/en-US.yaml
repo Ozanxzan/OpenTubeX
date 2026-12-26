@@ -1159,7 +1159,6 @@ Settings:
       Factory Reset: erase everything, delete all data, wipe, start over
   Reset Setting to Default: Reset this setting to its default
   Profile Setting: 'Only used by {profile}. Select to use the shared value instead.'
-  Experimental Badge: Experimental
   Performance Impact:
     Show Performance Impact: Show performance impact indicators
     Label: Performance
@@ -2145,7 +2144,7 @@ Settings:
     Managed Tools Update Started Template: 'An update was found for {tools}. Downloading…'
     Managed Tools Update Finished Template: 'Finished updating {tools}'
     Managed Tools Update Available Template: 'An update is available for {tools}.'
-    Managed Tools Update Source Notice: OpenTubeX downloads it directly from GitHub, so F-Droid and other app stores do not check it.
+    Managed Tools Update Source Notice: "Updates come directly from GitHub, so F-Droid and other app stores do not check them."
     Update Managed Tools: Update
     Managed Tools Download Error Template: 'Could not download the managed tools: {errors}'
     Download Folder: "Download folder"
@@ -2887,6 +2886,7 @@ Settings:
     Delete Single Sign-On Account Hint: Your browser opens so that you can confirm the deletion with your sign-in provider.
     Password Required: Password is required
     Account Deleted: Sync account deleted
+    Deletion Interrupted: The deletion was interrupted before the server answered. Your account may already be deleted. Check your connection and try again.
     Devices: Devices
     Devices Hint: Review the devices that can access this sync account.
     Change Password: Change password
@@ -2948,6 +2948,7 @@ Settings:
     Last synced: 'Last synced: {date}'
     History not supported: This server version does not support watch history syncing.
     Settings not supported: This server version does not support settings syncing.
+    Separate profiles not supported: This server version does not support syncing separate profiles. Their data stays on this device.
     Sync completed: Sync completed
     Sync failed: 'Sync failed: {error}'
     Data Loss Confirmation: Confirm destructive sync?
@@ -4418,6 +4419,7 @@ Tooltips:
     Apply Grayscale To: "Videos and images keeps the interface in color and turns content such as videos, thumbnails, and avatars gray. Videos and images not downloaded also keeps downloaded videos in color."
     Daily Watch Time Limit: "Counts what you watched today on all devices that sync watch statistics, including Shorts."
     Daily Shorts Limit: "Counts the Shorts you watched on this device today."
+    Limits Without Watch Statistics: "Time watched while watch statistics are off no longer counts after you restart the app."
     Take a Break Reminder: "Pauses the video after this much watching. A pause of 10 minutes or more starts the count again."
     Bedtime Reminder: "Pauses the video and reminds you to stop watching between the start and end time."
     Shorten View Counts: "Shows counts that YouTube already rounded in short form, like 14K instead of 14,000. Exact counts stay in full."
@@ -5300,4 +5302,5 @@ Text Translation:
   Unknown Language: The language of this text is unknown
   Already In Language: This message is already in {language}
   Confirm Download: "Translating {source} into {target} on this device needs language models ({size}) from {host}."
+  Confirm Engine Download: "Translating on this device needs Mozilla's translation engine, which is a program, and language models ({size}). They download directly from {host}, so F-Droid and other app stores do not check them."
   Browser Not Allowed To Download: Mozilla only lets Firefox and Safari download its language models. Open the web app in one of them to translate on the device.

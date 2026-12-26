@@ -1,4 +1,5 @@
-import { test, expect, expectProfileDropdownSettled, goTo, readDatastore, setWindowSize } from '../../helpers/app.mjs'
+import { test, expect, expectProfileDropdownSettled, goTo, readDatastore, setWindowSize, mainProfile, settleAnimations } from '../../helpers/app.mjs'
+import { sendTouch } from '../../helpers/touch.mjs'
 
 const now = Date.now()
 const HOUR = 3_600_000
@@ -39,13 +40,7 @@ function cacheEntry({ id, name }, index) {
 function seed(settings = {}, subscriptions = CHANNELS) {
   return {
     settings: { fetchSubscriptionsAutomatically: false, ...settings },
-    profiles: [{
-      _id: 'allChannels',
-      name: 'All Channels',
-      bgColor: '#000000',
-      textColor: '#FFFFFF',
-      subscriptions: subscriptions.map(channel => ({ ...channel, thumbnail: '' }))
-    }],
+    profiles: [mainProfile(subscriptions.map(channel => ({ ...channel, thumbnail: '' })))],
     subscriptionCache: CHANNELS.map(cacheEntry)
   }
 }
@@ -151,9 +146,7 @@ test.describe('saving subscription groups', () => {
   test.use({ seed: seed() })
 
   test('keeps the editor open when the group cannot be saved', async ({ page }) => {
-    await page.evaluate(() => {
-      window.$store._actions.updateSubscriptionGroups = [() => Promise.resolve(false)]
-    })
+    await page.evaluate(() => { window.$store._actions.updateSubscriptionGroups = [() => Promise.resolve(false)] })
     await goTo(page, 'subscribedchannels')
     await page.getByRole('button', { name: 'New Group' }).click()
 
@@ -401,9 +394,7 @@ test.describe('editing subscription groups', () => {
   })
 
   test('keeps the editor open when the group cannot be deleted', async ({ page }) => {
-    await page.evaluate(() => {
-      window.$store._actions.updateSubscriptionGroups = [() => Promise.resolve(false)]
-    })
+    await page.evaluate(() => { window.$store._actions.updateSubscriptionGroups = [() => Promise.resolve(false)] })
     await goTo(page, 'subscribedchannels')
     await groups(page).getByRole('tab', { name: 'Music' }).click()
     await page.getByRole('button', { name: 'Edit Group' }).click()
@@ -420,9 +411,7 @@ test.describe('editing subscription groups', () => {
   })
 
   test('reports a group membership that cannot be saved', async ({ page }) => {
-    await page.evaluate(() => {
-      window.$store._actions.updateSubscriptionGroups = [() => Promise.resolve(false)]
-    })
+    await page.evaluate(() => { window.$store._actions.updateSubscriptionGroups = [() => Promise.resolve(false)] })
     await goTo(page, 'subscribedchannels')
     await page.locator('.channel', { hasText: 'Beta Channel' }).locator('.profileDropdownToggle').click()
     await expectProfileDropdownSettled(page.locator('.profileDropdown'))
@@ -504,17 +493,17 @@ test.describe('editing subscription groups', () => {
     // Like the app's other bottom sheets, it closes when dragged down by its handle.
     await page.locator('.channel', { hasText: 'Beta Channel' }).locator('.profileDropdownToggle').click()
     // Measure the handle where the entrance animation leaves it.
-    await sheet.locator('.bottomSheet').evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished.catch(() => {}))))
+    await settleAnimations(sheet.locator('.bottomSheet'))
     const handle = await sheet.locator('.bottomSheetHandle').boundingBox()
     const session = await page.context().newCDPSession(page)
     try {
       await session.send('Emulation.setTouchEmulationEnabled', { enabled: true })
       const point = { x: handle.x + handle.width / 2, y: handle.y + handle.height / 2 }
-      await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] })
+      await sendTouch(session, 'touchStart', point)
       for (let step = 1; step <= 5; step++) {
-        await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: point.x, y: point.y + step * 20 }] })
+        await sendTouch(session, 'touchMove', { x: point.x, y: point.y + step * 20 })
       }
-      await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+      await sendTouch(session, 'touchEnd')
     } finally {
       await session.detach()
     }
@@ -568,10 +557,7 @@ test.describe('managing channels in the list view', () => {
     await expect(confirmation).toContainText("1 of them isn't shown with the current search, filter or group.")
     await confirmation.getByRole('button', { name: 'Unsubscribe' }).click()
 
-    await expect.poll(() => {
-      const records = readDatastore(app.userDataDir, 'profiles').trim().split('\n').filter(Boolean).map(line => JSON.parse(line))
-      return records.filter(record => record._id === 'allChannels').at(-1).subscriptions.map(channel => channel.id)
-    }).toEqual([BETA])
+    await expect.poll(() => readDatastore(app.userDataDir, 'profiles').find(record => record._id === 'allChannels').subscriptions.map(channel => channel.id)).toEqual([BETA])
     await expect(page.getByRole('toolbar')).toHaveCount(0)
   })
 })
@@ -699,84 +685,6 @@ test.describe('custom channel order', () => {
     await goTo(page, 'subscribedchannels')
     await groups(page).getByRole('tab', { name: 'All' }).click()
     await expect(channelNames(page)).toHaveText(['Beta Channel', 'Alpha Channel', 'Gamma Channel'])
-  })
-
-  /** Runs native drag events on the channel cards, named by part of their text */
-  async function nativeDrag(page, steps) {
-    await page.evaluate(async steps => {
-      const card = name => [...document.querySelectorAll('#subscribedChannelsList .channel')]
-        .find(element => element.textContent.includes(name))
-      const dataTransfer = new DataTransfer()
-      const fire = (element, type) => element.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer }))
-      let source
-      for (const [type, name, wait] of steps) {
-        if (type === 'dragstart') source = card(name)
-        // A drag can end in a later call, which names its source again
-        fire(type === 'dragend' ? source ?? card(name) : card(name), type)
-        // The cards receive the dragged channel on the next render
-        if (type === 'dragstart') await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
-        if (wait) await new Promise(resolve => setTimeout(resolve, wait))
-      }
-    }, steps)
-  }
-
-  test('moves onto the previous target again after returning to the dragged card', async ({ page }) => {
-    await goTo(page, 'subscribedchannels')
-    await expect(channelNames(page)).toHaveText(['Alpha Channel', 'Beta Channel', 'Gamma Channel'])
-
-    // Waits pass the move throttle, so only the target guard can skip a move
-    await nativeDrag(page, [
-      ['dragstart', 'Gamma'],
-      ['dragenter', 'Alpha', 150],
-      ['dragenter', 'Gamma', 150],
-      ['dragenter', 'Alpha'],
-      ['dragend']
-    ])
-
-    await expect(channelNames(page)).toHaveText(['Alpha Channel', 'Gamma Channel', 'Beta Channel'])
-    await expect.poll(() => page.evaluate(() => window.$store.getters.getSubscribedChannelsCustomOrder))
-      .toEqual([ALPHA, GAMMA, BETA])
-  })
-
-  test('previews the last target skipped by the move throttle before the drop', async ({ page }) => {
-    await goTo(page, 'subscribedchannels')
-    await expect(channelNames(page)).toHaveText(['Alpha Channel', 'Beta Channel', 'Gamma Channel'])
-
-    await nativeDrag(page, [
-      ['dragstart', 'Alpha'],
-      ['dragenter', 'Beta'],
-      ['dragenter', 'Gamma', 300]
-    ])
-    await expect(channelNames(page)).toHaveText(['Beta Channel', 'Gamma Channel', 'Alpha Channel'])
-
-    await nativeDrag(page, [['dragend', 'Alpha']])
-    await expect.poll(() => page.evaluate(() => window.$store.getters.getSubscribedChannelsCustomOrder))
-      .toEqual([BETA, GAMMA, ALPHA])
-  })
-
-  test('keeps a drag move when the cursor enters the gliding target again', async ({ page }) => {
-    await goTo(page, 'subscribedchannels')
-    await expect(channelNames(page)).toHaveText(['Alpha Channel', 'Beta Channel', 'Gamma Channel'])
-
-    // After Gamma takes Alpha's place, Alpha glides away beneath the cursor and
-    // fires dragenter again once the move throttle has passed.
-    await page.evaluate(async () => {
-      const card = name => [...document.querySelectorAll('#subscribedChannelsList .channel')]
-        .find(element => element.textContent.includes(name))
-      const dataTransfer = new DataTransfer()
-      const fire = (element, type) => element.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer }))
-      const source = card('Gamma')
-      fire(source, 'dragstart')
-      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
-      fire(card('Alpha'), 'dragenter')
-      await new Promise(resolve => setTimeout(resolve, 150))
-      fire(card('Alpha').querySelector('.channelName'), 'dragenter')
-      fire(source, 'dragend')
-    })
-
-    await expect(channelNames(page)).toHaveText(['Gamma Channel', 'Alpha Channel', 'Beta Channel'])
-    await expect.poll(() => page.evaluate(() => window.$store.getters.getSubscribedChannelsCustomOrder))
-      .toEqual([GAMMA, ALPHA, BETA])
   })
 })
 

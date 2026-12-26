@@ -35,12 +35,8 @@ export const MAX_CUSTOM_SEARCH_ENGINES = 20
 export function isValidSearchUrlTemplate(value) {
   if (typeof value !== 'string' || !value.includes('%s')) return false
 
-  try {
-    const url = new URL(value.replace('%s', 'query'))
-    return url.protocol === 'https:' || url.protocol === 'http:'
-  } catch {
-    return false
-  }
+  const protocol = URL.parse(value.replace('%s', 'query'))?.protocol
+  return protocol === 'https:' || protocol === 'http:'
 }
 
 /**
@@ -51,18 +47,13 @@ function isValidCustomEngine(value) {
   if (value == null || typeof value !== 'object') return false
 
   const engine = /** @type {Record<string, unknown>} */ (value)
-  if (
-    typeof engine.id !== 'string' ||
-    !engine.id.startsWith('custom-') ||
-    typeof engine.name !== 'string' ||
-    engine.name.trim().length === 0 ||
-    engine.name.length > 50 ||
-    !isValidSearchUrlTemplate(engine.url) ||
-    typeof engine.enabled !== 'boolean'
-  ) {
-    return false
-  }
-  return true
+  return typeof engine.id === 'string' &&
+    engine.id.startsWith('custom-') &&
+    typeof engine.name === 'string' &&
+    engine.name.trim().length > 0 &&
+    engine.name.length <= 50 &&
+    isValidSearchUrlTemplate(engine.url) &&
+    typeof engine.enabled === 'boolean'
 }
 
 /**
@@ -70,7 +61,7 @@ function isValidCustomEngine(value) {
  * accepting valid custom engines.
  *
  * @param {unknown} setting
- * @returns {{ id: string, name: string, url: string, icon: string, enabled: boolean }[]}
+ * @returns {{ id: string, name: string, url: string, enabled: boolean }[]}
  */
 export function parseSearchEngines(setting) {
   let entries
@@ -88,7 +79,6 @@ export function parseSearchEngines(setting) {
 
   const builtIns = DEFAULT_SEARCH_ENGINES.map(engine => ({
     ...engine,
-    icon: '',
     enabled: typeof storedById.get(engine.id)?.enabled === 'boolean'
       ? storedById.get(engine.id).enabled
       : engine.enabled
@@ -101,7 +91,6 @@ export function parseSearchEngines(setting) {
       id: engine.id,
       name: engine.name.trim(),
       url: engine.url,
-      icon: '',
       enabled: engine.enabled
     }))
 
@@ -116,11 +105,7 @@ export function parseSearchEngines(setting) {
  * @returns {string}
  */
 export function getFaviconUrl(searchUrl) {
-  try {
-    return new URL('/favicon.ico', new URL(searchUrl.replaceAll('%s', 'query')).origin).href
-  } catch {
-    return ''
-  }
+  return URL.parse('/favicon.ico', URL.parse(searchUrl.replaceAll('%s', 'query'))?.origin)?.href ?? ''
 }
 
 /**

@@ -6,7 +6,7 @@ import { collectRecommendationCandidates, mergeRecommendationCandidates, require
 import { requestWithFallback } from '../helpers/api/fallback'
 import { getLocalChannelVideos, getLocalSearchResults, getLocalRelatedVideos } from '../helpers/api/local'
 import { getInvidiousChannelVideos, getInvidiousSearchResults, getInvidiousRelatedVideos } from '../helpers/api/invidious'
-import { isVideoHiddenByPreferences } from '../helpers/subscriptions'
+import { isVideoHiddenByPreferences } from '../helpers/subscriptionFilters'
 import { getUpcomingPremiereTimestamp } from '../helpers/subscription-entries'
 import { isMusicVideo } from '../helpers/player/musicMediaType'
 import { findLiveMusic } from '../helpers/liveMusic'
@@ -275,7 +275,7 @@ export function useHomeRecommendations(visible) {
     if (!presented.value) return
     if (!append) initialized = false
     if (!store.getters.getRecommendationEpoch) {
-      try { await store.dispatch('loadRecommendations') } catch { hasError.value = true }
+      try { await store.dispatch('loadRecommendations') } catch (error) { handleStoreError(error) }
       if (requestGeneration !== generation || !store.getters.getRecommendationEpoch) return
     }
     if (!hasSeeds.value) {
@@ -397,20 +397,24 @@ export function useHomeRecommendations(visible) {
       return result
     }
   }
+  function handleStoreError(error) {
+    console.error('Failed to load or save the recommendation data', error)
+    hasError.value = true
+  }
   async function feedback(video, type) {
     // Clicks are recorded automatically, unlike the feedback a viewer chooses
     if (type === 'click' && isIncognitoTab.value) return true
     try {
       await store.dispatch('recordRecommendationEvent', { video, type })
       return true
-    } catch {
-      hasError.value = true
+    } catch (error) {
+      handleStoreError(error)
       return false
     }
   }
   function recordImpression(video, visible, entry) {
     if (!visible || !presented.value || !enabled.value || isIncognitoTab.value || entry?.target.closest('[aria-hidden="true"]')) return
-    store.dispatch('recordRecommendationEvent', { type: 'impression', video, feedId }).catch(() => { hasError.value = true })
+    store.dispatch('recordRecommendationEvent', { type: 'impression', video, feedId }).catch(handleStoreError)
   }
   function cancelRequest() {
     generation++
@@ -503,19 +507,11 @@ export function useHomeRecommendations(visible) {
     isLoading,
     hasError,
     recommendations,
-    exploration,
     feedVersion,
     refresh: () => refresh(),
     loadMore: () => refresh(false, true),
     feedback,
     recordImpression,
-    setExploration: value => store.dispatch('updateRecommendationExploration', Number(value)),
-    hideSaved: computed(() => store.getters.getHideSavedRecommendations),
-    setHideSaved: value => store.dispatch('updateHideSavedRecommendations', value),
-    hideMusic: computed(() => store.getters.getHideMusicInRecommendations),
-    setHideMusic: value => store.dispatch('updateHideMusicInRecommendations', value),
-    hideSubscribed: computed(() => store.getters.getHideSubscribedInRecommendations),
-    setHideSubscribed: value => store.dispatch('updateHideSubscribedInRecommendations', value),
     reset: async () => { await store.dispatch('resetRecommendations'); await refresh() },
     setEnabled: value => store.dispatch('updateEnableHomeRecommendations', value),
   }

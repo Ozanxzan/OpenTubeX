@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import vm from 'node:vm'
-import { channelPreferences as preferenceApi } from '../helpers/channel-preferences.mjs'
+import { loadModule } from '../helpers/load-module.mjs'
+
+const preferenceApi = await loadModule('src/renderer/helpers/channel-preferences.js', {}, { shallow: true })
 
 test('removes each channel override, including false and zero, while preserving other channels', async () => {
   for (const [index, { type, valuesKey }] of preferenceApi.CHANNEL_PREFERENCE_TYPES.entries()) {
@@ -85,38 +85,19 @@ test('reads and saves a channel setting automatically only while channel setting
   assert.equal(saved, '{"channel":"1080"}')
 })
 
-const barSource = readFileSync(new URL('../../src/renderer/components/FtShakaVideoPlayer/player-components/QuickPlaybackRateBar.js', import.meta.url), 'utf8')
-const { QuickPlaybackRateBar, setQuickPlaybackRateBarContext } = vm.runInNewContext(
-  barSource.slice(barSource.indexOf('const quickPlaybackRateBarContexts')).replaceAll('export ', '') +
-    '\n({ QuickPlaybackRateBar, setQuickPlaybackRateBarContext })',
-  {
-    shaka: { ui: { Element: class {} } },
-    i18n: { global: { t: key => key } },
-    h: (component, props) => ({ component, props }),
-    render() {},
-    Fragment: {},
-    FtIcon: {},
-    CustomEvent: class {
-      constructor(type, { detail } = {}) {
-        this.type = type
-        this.detail = detail
-      }
-    }
-  }
-)
+const { QuickPlaybackRateBar } = await loadModule('src/renderer/components/FtShakaVideoPlayer/player-components/QuickPlaybackRateBar.js', {
+  shaka: { ui: { Element: class {} } },
+  i18n: { global: { t: key => key } },
+  render() {},
+}, { shallow: true })
 
 test('quick speed action switches between saving and removal as current and saved rates change', () => {
   let savedRate = 1.5
   let currentRate = 1.5
   const bar = Object.create(QuickPlaybackRateBar.prototype)
-  bar.controls = {}
-  bar.player = { getPlaybackRate: () => currentRate }
-  bar.saveButton_ = { dataset: {}, classList: { add() {}, remove() {} } }
+  bar.saveButton_ = { dataset: {}, classList: { toggle() {} } }
   bar.rateButtons_ = []
-  setQuickPlaybackRateBarContext(bar.controls, {
-    getSavedChannelPlaybackRate: () => savedRate,
-    getCanSaveChannelPlaybackSpeed: () => true
-  })
+  bar.rates_ = { getCurrent: () => currentRate, getSavedForChannel: () => savedRate, canSaveForChannel: () => true }
   bar.updateButtonStates_()
   assert.equal(bar.saveButton_.dataset.remove, 'true')
   assert.equal(bar.saveButton_.ariaLabel, 'Settings.Channel Settings.Forget Value')

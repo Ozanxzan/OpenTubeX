@@ -7,8 +7,6 @@ import { DRAG_HOLD_DELAY, startPointerHold, suppressReleaseClick } from '../help
 import { computeReorderOffsets } from '../helpers/reorderOffsets'
 import { getViewportHeight } from '../helpers/viewport'
 
-export { droppedIndex } from '../../orderedItems'
-
 const DRAG_THRESHOLD = 4
 // Touch picks up clickable handles after a still hold, like the tablet tab strip.
 const TOUCH_SLOP = 8
@@ -16,6 +14,22 @@ const TOUCH_SLOP = 8
 const SCROLL_EDGE = 64
 // CSS pixels per millisecond with the pointer at the scroller's edge.
 const SCROLL_SPEED = 0.9
+
+/**
+ * Saves a step of a row's move buttons. Vue can take the row out of the document to move it,
+ * which drops the button's focus, so this restores it for the next step.
+ *
+ * @template T
+ * @param {() => Promise<T>} save
+ * @returns {Promise<T>} the result of the save
+ */
+export async function saveMoveStep(save) {
+  const button = document.activeElement
+  const saved = await save()
+  await nextTick()
+  if (document.activeElement === document.body) button?.focus()
+  return saved
+}
 
 /**
  * Reorders the cards of a grid, or of a single-column list, by dragging their
@@ -32,7 +46,8 @@ const SCROLL_SPEED = 0.9
  * @param {string} options.itemSelector Matches the list's reorderable children
  * @param {string} options.handleSelector
  * @param {(item: HTMLElement) => string} options.getId
- * @param {(id: string, order: string[]) => void} options.commit Receives the rendered items' new order and must render it on the next tick
+ * @param {(id: string, order: string[], offset: number) => void} options.commit Receives the rendered items' new
+ *   order and how far the item moved in it, and must render the order on the next tick
  * @param {boolean} [options.clickableHandles] For handles that are links or buttons themselves: a press
  *   still focuses and clicks them, and the pointer is only captured once it moves. Touch scrolls as usual and
  *   picks a handle up after a still hold; bind the returned `onTouchMove` on the list so the hold can stop scrolling.
@@ -157,19 +172,19 @@ export function useGridReorder({ itemSelector, handleSelector, getId, commit, cl
    * Takes in the items a next page appends. The page's load sentinel can
    * leave the list with that append, which is no reason to drop the drag.
    * Any other change, such as another window removing an item, no longer
-   * matches the measured items.
+   * matches the measured items, so it also cancels a drop that still settles.
    * @param {MutationRecord[]} records
    */
   function addItems(records) {
-    if (session.dropping) return
     const items = [...session.list.children].filter(element => element.matches(itemSelector))
     const removedItem = records.some(record => [...record.removedNodes].some(
       node => node instanceof Element && node.matches(itemSelector)
     ))
     if (removedItem || session.items.some((element, index) => items[index] !== element)) {
-      cancel()
+      finish()
       return
     }
+    if (session.dropping) return
     const ids = items.map(getId)
     items.slice(session.items.length).forEach(element => session.observer.observe(element))
     Object.assign(session, { items, ids, indexById: new Map(ids.map((id, index) => [id, index])) })
@@ -329,7 +344,7 @@ export function useGridReorder({ itemSelector, handleSelector, getId, commit, cl
     if (session !== active) return
     try {
       if (active.targetIndex !== active.sourceIndex) {
-        commit(active.ids[active.sourceIndex], proposedOrder())
+        commit(active.ids[active.sourceIndex], proposedOrder(), active.targetIndex - active.sourceIndex)
         await nextTick()
       }
     } finally {

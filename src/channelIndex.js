@@ -1,6 +1,6 @@
 // @ts-check
 
-import { stripTags } from './platforms/normalize.js'
+import { decodeEntities, stripTags } from './platforms/normalize.js'
 import { isRecord } from './sharedUtils.js'
 
 /**
@@ -10,7 +10,7 @@ import { isRecord } from './sharedUtils.js'
  * and search, and the command palette searches it across subscriptions.
  *
  * Documents, keyed so that each kind can be found by `channelId`:
- * - `c:<channel ID>`: the channel's details, see `ChannelIndexChannel`
+ * - `c:<channel ID>`: the channel's details
  * - `i:<tab>:<channel ID>:<item ID>`: an item of a tab, see `ChannelIndexItem`
  * - `p:<playlist ID>`: a playlist's videos, see `ChannelIndexPlaylist`
  */
@@ -88,17 +88,11 @@ export function channelIndexItemId(item) {
   return isChannelIndexId(id) ? id : null
 }
 
-const HTML_ENTITIES = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'" }
-
-/**
- * One pass, so an escaped entity such as `&amp;lt;` stays `&lt;`
- * @param {string} html
- */
+/** @param {string} html */
 function textOf(html) {
   // stripTags scans by index: replacing `<[^>]*>` retried from every `<`
   // of a post that never closes one, which was quadratic in its length
-  return stripTags(html, ' ').replaceAll(/&(?:amp|lt|gt|quot|#39);/g, entity => HTML_ENTITIES[entity])
-    .replaceAll(/\s+/g, ' ').trim()
+  return decodeEntities(stripTags(html, ' ')).replaceAll(/\s+/g, ' ').trim()
 }
 
 /**

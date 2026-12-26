@@ -20,13 +20,7 @@
       card
       :message="$t('Channel.Posts.Post Load Error')"
     >
-      <FtButton
-        :label="$t('User Playlists.SinglePlaylistView.Retry')"
-        :icon="['fas', 'arrows-rotate']"
-        variant="filled"
-        theme="primary"
-        @click="loadPost"
-      />
+      <FtRetryButton @click="loadPost" />
     </FtStatusMessage>
     <template
       v-else-if="post"
@@ -61,7 +55,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useOwnRoute } from '../composables/useOwnRoute'
 import { useI18n } from 'vue-i18n'
 
-import FtButton from '../components/FtButton/FtButton.vue'
+import FtRetryButton from '../components/FtRetryButton.vue'
 import FtCard from '../components/ft-card/ft-card.vue'
 import FtStatusMessage from '../components/FtStatusMessage/FtStatusMessage.vue'
 import FtCommunityPost from '../components/FtCommunityPost/FtCommunityPost.vue'
@@ -236,14 +230,14 @@ watch(() => route.params.id, () => {
   }
 }, { immediate: true })
 const isIncognitoTab = useIncognitoTab()
-// Opening a link to a comment, as from a notification or the list of
-// watched comments, keeps the comments watched in its thread watched longer,
-// except in incognito tabs, which leave no trace.
 // YouTube tells the account's ratings only on the channel's page, for its newest posts.
 watch([authorId, () => store.getters.getYouTubeAccountLoadRatings, () => getYouTubeSyncKey(store.getters.getYouTubeAccount)], ([channelId]) => {
   if (channelId) loadAccountPostRatings(channelId)
 }, { immediate: true })
 
+// Opening a link to a comment, as from a notification or the list of
+// watched comments, keeps the comments watched in its thread watched longer,
+// except in incognito tabs, which leave no trace.
 watch([() => route.params.id, highlightedCommentId], ([postId, commentId]) => {
   if (!isOwnRoute() || typeof postId !== 'string' || commentId === null || isIncognitoTab.value) return
   markWatchedThreadOpened(postId, commentId)

@@ -1,8 +1,9 @@
 // @ts-check
 import { findPlatformMetadata, PLATFORM_ICONS, PLATFORM_METADATA } from '../../platforms/routes.js'
 import { ALL_PLATFORMS, fitSearchSettings, YOUTUBE } from '../../searchSettings.js'
-import { getLocalStorageItem, setLocalStorageItem } from './safeLocalStorage.js'
+import { setLocalStorageItem } from './safeLocalStorage.js'
 import { supportsYtDlp } from './ytDlpCapabilities.js'
+import { readStored } from './deviceStorage.js'
 
 /** @typedef {import('../../searchSettings.js').SearchSettings} SearchSettings */
 
@@ -13,7 +14,7 @@ const STORAGE_KEY = 'searchPlatform'
  * @returns {string}
  */
 export function loadLastSearchPlatform() {
-  return getLocalStorageItem(STORAGE_KEY) ?? YOUTUBE
+  return readStored(STORAGE_KEY) ?? YOUTUBE
 }
 
 /** @param {string} platform */

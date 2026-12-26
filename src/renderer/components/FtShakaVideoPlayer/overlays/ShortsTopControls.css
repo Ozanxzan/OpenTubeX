@@ -17,7 +17,7 @@
   pointer-events: none;
   transform: translateZ(0);
   transition:
-    var(--shorts-controls-fade-property, opacity) 600ms cubic-bezier(0.4, 0, 0.6, 1),
+    opacity 600ms cubic-bezier(0.4, 0, 0.6, 1),
     visibility 0s linear 600ms;
 }
 
@@ -58,7 +58,7 @@
 
   visibility: visible;
   opacity: 1;
-  transition: var(--shorts-controls-fade-property, opacity) 150ms ease;
+  transition: opacity 150ms ease;
 }
 
 /* Touch has no hover to bring the controls back, so keep them in view. */
@@ -176,7 +176,7 @@
 .shortsCaptionsControlSlash {
   position: absolute;
   inset-block-start: 50%;
-  inset-inline-start: 50%;
+  left: 50%;
   inline-size: 25px;
   block-size: 2.5px;
   border-radius: calc(999px * var(--ui-roundness));
@@ -201,13 +201,10 @@
 }
 
 .shortsReplayIcon {
-  inline-size: 24px;
-  block-size: 24px;
-  fill: currentcolor;
+  font-size: 24px;
 }
 
-.ftVideoPlayer.shortsPlayer:fullscreen .shortsTopControls,
-.ftVideoPlayer.shortsPlayer.fullWindow .shortsTopControls {
+.ftVideoPlayer.shortsPlayer:is(:fullscreen, .fullWindow) .shortsTopControls {
   inset-block: 0;
   inset-inline: calc((100% - var(--shorts-dock-width, 0px)) / 2) auto;
   box-sizing: border-box;
@@ -215,21 +212,14 @@
   inline-size: auto;
   max-inline-size: calc(100% - var(--shorts-dock-width, 0px));
   aspect-ratio: var(--shorts-aspect-ratio);
-  transform: translateX(-50%);
+  transform: translateX(calc(-50% * var(--horizontal-directionality-coefficient)));
   align-items: flex-start;
   background: none;
-  transition:
-    opacity 600ms cubic-bezier(0.4, 0, 0.6, 1),
-    visibility 0s linear 600ms;
 }
 
 .ftVideoPlayer.scrollMiniPlayer.shortsPlayer > .shortsTopControls {
   display: none !important;
   pointer-events: none !important;
-}
-
-.ftVideoPlayer.shortsPlayer:is(:fullscreen, .fullWindow) .shortsTopControls {
-  transition: var(--shorts-controls-fade-property, opacity) 600ms cubic-bezier(0.4, 0, 0.6, 1), visibility 0s linear 600ms;
 }
 
 @media (orientation: landscape) and (height <= 600px) {

@@ -478,7 +478,6 @@ History:
   Any Date: כל תאריך
 Settings:
   Restart Required: 'נדרשת הפעלה מחדש'
-  Experimental Badge: ניסיוני
   YouTube Account Settings:
     Watch Posted Comments: "מעקב אחר תשובות לתגובות שאני מפרסם"
     YouTube Account Settings: "חשבון YouTube"
@@ -1400,7 +1399,7 @@ Settings:
     Managed Tools Update Started Template: נמצא עדכון עבור {tools}. מתבצעת הורדה…
     Managed Tools Update Finished Template: העדכון של {tools} הסתיים
     Managed Tools Update Available Template: קיים עדכון עבור {tools}.
-    Managed Tools Update Source Notice: "OpenTubeX מוריד אותו ישירות מ-GitHub, ולכן F-Droid וחנויות אפליקציות אחרות לא בודקות אותו."
+    Managed Tools Update Source Notice: "העדכונים מגיעים ישירות מ-GitHub, ולכן F-Droid וחנויות אפליקציות אחרות לא בודקות אותם."
     Update Managed Tools: עדכון
     Managed Tools Download Error Template: 'לא ניתן להוריד את הכלים המנוהלים: {errors}'
     Download Folder: תיקיית הורדות
@@ -1905,6 +1904,8 @@ Settings:
     Import backup formats: "תבניות נתמכות: OpenTubeX (.zip), גיבוי NewPipe (.zip)"
     Feeds Skipped: פודקאסטים ופידים אחרים דולגו. כדי לעקוב אחריהם, יש להפעיל פידי RSS תחת מינויים › פידי RSS ולאחר מכן לייבא שם את הקובץ.
   Sync Settings:
+    Deletion Interrupted: "המחיקה נקטעה לפני שהשרת השיב. ייתכן שהחשבון שלך כבר נמחק. יש לבדוק את החיבור ולנסות שוב."
+    Separate profiles not supported: "גרסת השרת הזו אינה תומכת בסנכרון פרופילים נפרדים. הנתונים שלהם נשארים במכשיר הזה."
     Saved Privacy Key Login Hint: "במכשיר הזה עדיין שמור מפתח הפרטיות של החשבון, כך שאפשר להשאיר את משפט הסיסמה לפרטיות ריק."
     Pairing Unavailable: "צימוד עם מכשיר אחר דורש שרת סנכרון עם כתובת https:// שתומך בצימוד מאובטח."
     Saved Privacy Key Rejected: "מפתח הפרטיות השמור במכשיר הזה כבר לא פותח את הנתונים המסונכרנים. יש להזין את משפט הסיסמה לפרטיות."
@@ -3262,6 +3263,7 @@ Tooltips:
     Apply Grayscale To: "„סרטונים ותמונות” משאיר את הממשק בצבע והופך לאפור תוכן כמו סרטונים, תמונות ממוזערות ותמונות פרופיל. „סרטונים ותמונות שלא הורדו” גם משאיר בצבע סרטונים שהורדו."
     Daily Watch Time Limit: "סופר את מה שנצפה היום בכל המכשירים שמסנכרנים סטטיסטיקות צפייה, כולל Shorts."
     Daily Shorts Limit: "סופר את סרטוני ה־Shorts שנצפו היום במכשיר זה."
+    Limits Without Watch Statistics: "זמן צפייה בזמן שסטטיסטיקות הצפייה כבויות אינו נספר עוד לאחר הפעלה מחדש של היישום."
     Take a Break Reminder: "משהה את הסרטון אחרי זמן צפייה זה. הפסקה של 10 דקות או יותר מתחילה את הספירה מחדש."
     Bedtime Reminder: "משהה את הסרטון ומזכיר להפסיק לצפות בין שעת ההתחלה לשעת הסיום."
     Shorten View Counts: "מציג בצורה מקוצרת ספירות ש־YouTube כבר עיגל, למשל 14K‏ במקום 14,000. ספירות מדויקות מוצגות במלואן."
@@ -3984,6 +3986,7 @@ Text Translation:
   Unknown Language: "שפת הטקסט הזה אינה ידועה"
   Already In Language: "ההודעה הזו כבר ב־{language}"
   Confirm Download: "תרגום מ־{source} ל־{target} במכשיר הזה דורש מודלי שפה ({size}) מ־{host}."
+  Confirm Engine Download: "תרגום במכשיר הזה דורש את מנוע התרגום של Mozilla, שהוא תוכנה, ומודלי שפה ({size}). הם יורדים ישירות מ־{host}, ולכן F-Droid וחנויות אפליקציות אחרות לא בודקות אותם."
   Browser Not Allowed To Download: "Mozilla מאפשרת להוריד את מודלי השפה שלה רק ב־Firefox וב־Safari. יש לפתוח את אפליקציית הרשת באחד מהם כדי לתרגם במכשיר."
 Invidious:
   Errors:

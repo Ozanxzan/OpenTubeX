@@ -1,10 +1,11 @@
 import {
   buildYtDlpDownloadArguments, PLAYLIST_ID_REGEX, DOWNLOAD_TITLE_FILENAME_BYTE_LIMIT,
-  SUBTITLE_FORMATS, MAX_LOCAL_PLAYLIST_VIDEOS, isDeniedCustomArgument, splitArguments, isYtDlpMediaUrl,
+  SUBTITLE_FORMATS, MAX_LOCAL_PLAYLIST_VIDEOS, isDeniedCustomArgument,
   isSafeDownloadFilenameTemplate, DOT_FIELD_PATTERN, playlistDownloadPartLimit, splitDownloadArguments,
   expectedDownloadDuration, YT_DLP_UTF8_OUTPUT_ARGUMENTS, PROCESSING_PREFIX, withGlobalSectionsFlag,
   parseDownloadTimestamp, parseYtDlpPrintedField, savesTwitchChat, ytDlpImpersonationArguments
 } from '../ytDlpArguments'
+import { isYtDlpMediaUrl } from '../ytDlpMediaUrl'
 import { execFile, spawn } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
 import { existsSync, statSync } from 'node:fs'
@@ -12,13 +13,13 @@ import { lstat, mkdtemp, readdir, readFile, rm, stat, statfs, unlink, writeFile 
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { promisify } from 'node:util'
 import { app, powerMonitor, shell } from 'electron'
+import splitArguments from 'string-argv'
 import { readSetting } from './settings'
 import { isTrustedSender, sendToAppWindows } from './ipc'
 import { IpcChannels } from '../constants'
 import { createSerialQueue } from '../serialQueue.js'
 import { readJsonState } from './readJsonState'
 import { writeFileAtomic } from './writeFileAtomic'
-import { shouldUseGioTrash } from './trashPlatform'
 import { interruptProcess, killProcessTreeSync, PROCESS_TREE_SPAWN_OPTIONS, signalProcessTree } from './processTree'
 import {
   cleanOutputLine,
@@ -414,7 +415,12 @@ function signalDownload(entry, signal) {
 /** @type {Map<number, YtDlpDownloadStatus>} */
 const downloadRecords = new Map()
 const MAX_SAVED_FILELESS_DOWNLOAD_RECORDS = 200
-const FILELESS_DOWNLOAD_STATUSES = ['failed', 'cancelled', 'skipped']
+/** @param {YtDlpDownloadStatus} record */
+const isFilelessDownload = record => ['failed', 'cancelled', 'skipped'].includes(record.status) && !(record.destinations?.length > 0)
+/** The files a record names, falling back to the single destination older records hold. */
+const downloadDestinations = record => Array.isArray(record?.destinations) && record.destinations.length > 0
+  ? record.destinations
+  : [record?.destination].filter(destination => typeof destination === 'string' && destination !== '')
 /** @type {Map<number, (slots: number) => void>} */
 const queuedDownloadWaiters = new Map()
 /** @type {Map<number, number>} how many slots a queued download can use */
@@ -623,7 +629,7 @@ async function drainDownloadQueue() {
   }
 }
 
-async function requestDownloadQueueDrain() {
+export async function requestDownloadQueueDrain() {
   downloadQueueDrainRequested = true
   if (downloadQueueDrainRunning) return
   downloadQueueDrainRunning = true
@@ -725,10 +731,11 @@ function loadDownloadRecords() {
           // Saved records keep fields the loader does not validate, so a
           // destinations list can hold non-paths, which crash the row's path
           // display and count as missing files, or repeats, which count a
-          // file's size twice. Only each distinct path stays. The same goes
-          // for the subtitle files removing a download deletes, the files
-          // whose authors and playback the row reads, and the error message
-          // it renders, which a damaged record can hold at any length.
+          // file's size twice. Only each distinct path stays, and a record
+          // saved without the field keeps its shape. The same goes for the
+          // subtitle files removing a download deletes, the files whose
+          // authors and playback the row reads, and the error message it
+          // renders, which a damaged record can hold at any length.
           ...('destinations' in record
             ? {
                 destinations: Array.isArray(record.destinations)
@@ -789,10 +796,9 @@ function saveDownloadRecords() {
     // Completed and unfinished downloads stay listed and playable. Records
     // without a file have their own limit, so recent failures stay retryable
     // however many downloads completed.
-    let excessRecords = records.filter(record => FILELESS_DOWNLOAD_STATUSES.includes(record.status)).length -
-      MAX_SAVED_FILELESS_DOWNLOAD_RECORDS
+    let excessRecords = records.filter(isFilelessDownload).length - MAX_SAVED_FILELESS_DOWNLOAD_RECORDS
     const savedRecords = records.filter(record => {
-      if (excessRecords <= 0 || !FILELESS_DOWNLOAD_STATUSES.includes(record.status)) return true
+      if (excessRecords <= 0 || !isFilelessDownload(record)) return true
       excessRecords--
       return false
     })
@@ -917,10 +923,10 @@ export function resumeYtDlpDownloads() {
  * @param {YtDlpDownloadPayload} incomingPayload
  * @param {boolean} automaticDownloadAuthorized
  * @param {boolean} [automaticDiscoveryPreviouslyAuthorized]
- * @param {(result: { id: number }) => void} [onQueued]
- * @param {boolean} [previouslyAccepted]
+ * @param {(result: { id: number }) => void} onQueued
  * @param {YtDlpDownloadStatus} [restartedRecord] a persisted queued or paused
- * download this one replaces, keeping its id, status, and queue position
+ * download this one replaces, keeping its id, status, and queue position. It
+ * was accepted when it was added, so only the app itself may pass one.
  * @returns {Promise<{ id: number } | { error: string } | { skipped: string } | null>}
  */
 async function startYtDlpDownload(
@@ -929,22 +935,21 @@ async function startYtDlpDownload(
   automaticDownloadAuthorized,
   automaticDiscoveryPreviouslyAuthorized = false,
   onQueued,
-  previouslyAccepted = false,
   restartedRecord
 ) {
   // Retries get here after awaiting other work, during which the frame can
   // navigate away, so the sender is checked again.
-  if ((!previouslyAccepted && !(event && isTrustedSender(event))) ||
+  if ((!restartedRecord && !isTrustedSender(event)) ||
     typeof incomingPayload !== 'object' || incomingPayload === null) {
     return null
   }
 
-  const payload = previouslyAccepted
+  const payload = restartedRecord
     ? incomingPayload
     : incomingPayload.automatic === true && automaticDownloadAuthorized
       ? await authorizeAutomaticDownload(incomingPayload, automaticDiscoveryPreviouslyAuthorized)
       : incomingPayload.automatic === true ? null : incomingPayload
-  if (payload === null || (!previouslyAccepted && payload.automatic !== true && !event.sender.isFocused())) {
+  if (payload === null || (!restartedRecord && payload.automatic !== true && !event.sender.isFocused())) {
     return null
   }
 
@@ -1139,9 +1144,7 @@ async function startYtDlpDownload(
     destinations: [],
     // A restarted playlist can reuse the subtitles of the videos it finished,
     // which keep the time they were first written.
-    subtitleFiles: Array.isArray(restartedRecord?.subtitleFiles)
-      ? restartedRecord.subtitleFiles.filter(path => typeof path === 'string')
-      : [],
+    subtitleFiles: [...restartedRecord?.subtitleFiles ?? []],
     files: [],
     titleTruncated: false,
     estimatedSizeBytes: Number.isSafeInteger(payload.estimatedSizeBytes) && payload.estimatedSizeBytes > 0
@@ -1199,7 +1202,24 @@ async function startYtDlpDownload(
     // The waiter is registered without another await
     startingDownloadIds.delete(id)
   }
-  onQueued?.({ id })
+  if (status.automatic && isSingleVideo) {
+    // Every feed refresh can try a failed one again, which would add a record
+    // each time. The earlier one stays until the new one is saved, and for good
+    // if it lists files.
+    const replacedIds = [...downloadRecords.values()]
+      .filter(record => record.id !== id && record.automatic === true && record.videoId === status.videoId &&
+        isFilelessDownload(record))
+      .map(record => record.id)
+    for (const replacedId of replacedIds) {
+      downloadRecords.delete(replacedId)
+      downloadLogs.delete(replacedId)
+    }
+    if (replacedIds.length > 0) {
+      sendToAppWindows(IpcChannels.YT_DLP_DOWNLOADS_REMOVED, replacedIds)
+      saveDownloadRecords().catch(error => console.warn('Could not save download history', error))
+    }
+  }
+  onQueued({ id })
   // A cancel while saving found no waiter, so one registered now would never resolve
   if (status.status !== 'queued' && status.status !== 'paused') return { id }
 
@@ -1227,15 +1247,9 @@ async function startYtDlpDownload(
       try {
         temporaryDownloadFolder = await mkdtemp(join(app.getPath('temp'), TEMPORARY_FOLDER_PREFIX))
       } catch (error) {
-        preparingDownloadIds.delete(id)
-        individuallyResumedDownloadIds.delete(id)
-        status.status = 'failed'
-        status.errorMessage = error.code === 'ENOENT' ? 'ENOENT' : error.message
+        // Another running instance can still use the earlier folder, so it must not be deleted
         delete status.temporaryFolder
-        sendStatus(true)
-        releaseDownloadSlot(slots)
-        await saveDownloadRecords()
-        return { id }
+        return abortQueuedPreparation(error, error.code === 'ENOENT' ? 'ENOENT' : error.message)
       }
     }
     // An unused earlier folder is removed at the next launch, once no record keeps it
@@ -1260,15 +1274,10 @@ async function startYtDlpDownload(
     if (status.estimatedSizeBytes === undefined) {
       status.spaceWarning = 'unknown-estimate'
     } else if (status.availableSpaceBytes < status.estimatedSizeBytes - continuedBytes) {
-      preparingDownloadIds.delete(id)
-      individuallyResumedDownloadIds.delete(id)
+      // The interruption check below ends the download
       status.status = 'failed'
       status.errorMessage = 'INSUFFICIENT_SPACE'
       sendStatus(true)
-      releaseDownloadSlot(slots)
-      discardTemporaryDownloadFolder(status)
-      await saveDownloadRecords()
-      return { id }
     }
   } catch {
     status.spaceWarning = 'space-check-unavailable'
@@ -1480,6 +1489,19 @@ async function startYtDlpDownload(
   const downloadFileIndex = createDownloadFileIndex(status)
 
   /**
+   * Shows what a process does now, right away when the row's status or step changes.
+   * @param {DownloadPart} part
+   * @param {{ phase: DownloadPart['phase'], step?: string, percent?: number, speed?: string | null, eta?: string | null }} progress
+   * @param {boolean} [immediate] shows other changes right away too
+   */
+  function setProgress(part, { phase, step, percent = 0, speed = null, eta = null }, immediate = false) {
+    const { status: previousStatus, step: previousStep } = status
+    Object.assign(part, { phase, step, percent, speed, eta, output: undefined })
+    showProgress()
+    sendStatus(immediate || previousStatus !== status.status || previousStep !== status.step)
+  }
+
+  /**
    * @param {DownloadPart} part
    * @param {string} line
    */
@@ -1554,15 +1576,7 @@ async function startYtDlpDownload(
         if (key === 'out_time_us' && /^\d+$/.test(value)) part.recordedSeconds = Number(value) / 1_000_000
         else if (key === 'total_size' && /^\d+$/.test(value)) part.recordedBytes = Number(value)
         else if (key === 'progress' && value === 'continue') {
-          const previousStatus = status.status
-          part.phase = 'downloading'
-          delete part.step
-          delete part.output
-          part.percent = 0
-          part.speed = null
-          part.eta = null
-          showProgress()
-          sendStatus(previousStatus !== status.status)
+          setProgress(part, { phase: 'downloading' })
         }
         return
       }
@@ -1574,58 +1588,39 @@ async function startYtDlpDownload(
         part.ffmpegSpeedFactor = valid ? factor : undefined
         part.ffmpegSpeed = valid ? value : null
       } else if (key === 'progress' && value === 'continue') {
-        const previousStatus = status.status
         const duration = expectedDownloadDuration(payload, part.videoDuration)
-        part.phase = 'downloading'
-        delete part.step
-        delete part.output
-        part.percent = duration !== null && part.ffmpegOutTimeSeconds !== undefined
-          ? Math.min(100, Math.max(0, (part.ffmpegOutTimeSeconds / duration) * 100))
-          : 0
-        part.speed = part.ffmpegSpeed ?? null
-        part.eta = duration !== null && part.ffmpegOutTimeSeconds !== undefined && part.ffmpegSpeedFactor !== undefined
-          ? formatDownloadEta(Math.max(0, duration - part.ffmpegOutTimeSeconds) / part.ffmpegSpeedFactor)
-          : null
-        showProgress()
-        sendStatus(previousStatus !== status.status)
+        const hasPosition = duration !== null && part.ffmpegOutTimeSeconds !== undefined
+        setProgress(part, {
+          phase: 'downloading',
+          percent: hasPosition ? Math.min(100, Math.max(0, (part.ffmpegOutTimeSeconds / duration) * 100)) : 0,
+          speed: part.ffmpegSpeed,
+          eta: hasPosition && part.ffmpegSpeedFactor !== undefined
+            ? formatDownloadEta(Math.max(0, duration - part.ffmpegOutTimeSeconds) / part.ffmpegSpeedFactor)
+            : null
+        })
       } else if (key === 'progress' && value === 'end') {
-        part.phase = 'processing'
-        delete part.step
-        part.percent = 0
-        part.speed = null
-        part.eta = null
-        showProgress()
-        sendStatus(true)
+        setProgress(part, { phase: 'processing' }, true)
       }
       return
     }
     if (line.startsWith('__OPENTUBEX_PREPARING__:') || line.startsWith(PROCESSING_PREFIX) || line.startsWith('__OPENTUBEX_DOWNLOAD__:finished')) {
-      part.phase = line.startsWith('__OPENTUBEX_PREPARING__:') ? 'preparing' : 'processing'
       const [postprocessor, , percent] = line.startsWith(PROCESSING_PREFIX) ? line.slice(PROCESSING_PREFIX.length).split('\t') : ['']
-      if (POSTPROCESSOR_NAME_REGEX.test(postprocessor)) part.step = postprocessor
-      else delete part.step
-      delete part.output
-      part.percent = Math.min(100, Math.max(0, Number.parseFloat(percent) || 0))
-      part.speed = null
-      part.eta = null
-      showProgress()
-      sendStatus(true)
+      setProgress(part, {
+        phase: line.startsWith('__OPENTUBEX_PREPARING__:') ? 'preparing' : 'processing',
+        step: POSTPROCESSOR_NAME_REGEX.test(postprocessor) ? postprocessor : undefined,
+        percent: Math.min(100, Math.max(0, Number.parseFloat(percent) || 0))
+      }, true)
       return
     }
     if (line.startsWith('__OPENTUBEX_DOWNLOAD__:downloading\t')) {
       const [, percent, speed, eta, videoCodec, audioCodec] = line.split('\t')
-      const previousStatus = status.status
-      const previousStep = status.step
-      part.phase = 'downloading'
-      const step = downloadedStream(videoCodec, audioCodec)
-      if (step === undefined) delete part.step
-      else part.step = step
-      delete part.output
-      part.percent = Number.parseFloat(percent) || 0
-      part.speed = !speed || /^(Unknown|NA)/.test(speed.trim()) ? null : speed.trim()
-      part.eta = !eta || /^(Unknown|NA)/.test(eta.trim()) ? null : eta.trim()
-      showProgress()
-      sendStatus(previousStatus !== status.status || previousStep !== status.step)
+      setProgress(part, {
+        phase: 'downloading',
+        step: downloadedStream(videoCodec, audioCodec),
+        percent: Number.parseFloat(percent) || 0,
+        speed: !speed || /^(Unknown|NA)/.test(speed.trim()) ? null : speed.trim(),
+        eta: !eta || /^(Unknown|NA)/.test(eta.trim()) ? null : eta.trim()
+      })
       return
     }
     if (line.startsWith(FINAL_METADATA_PREFIX)) {
@@ -1737,15 +1732,12 @@ async function startYtDlpDownload(
     }
     const progressMatch = PROGRESS_REGEX.exec(line)
     if (progressMatch) {
-      const previousStatus = status.status
-      part.phase = /\bin\s/.test(line) && Number(progressMatch[1]) === 100 ? 'processing' : 'downloading'
-      delete part.step
-      delete part.output
-      part.percent = parseFloat(progressMatch[1])
-      part.speed = progressMatch[2] ?? null
-      part.eta = progressMatch[3] ?? null
-      showProgress()
-      sendStatus(previousStatus !== status.status)
+      setProgress(part, {
+        phase: /\bin\s/.test(line) && Number(progressMatch[1]) === 100 ? 'processing' : 'downloading',
+        percent: parseFloat(progressMatch[1]),
+        speed: progressMatch[2],
+        eta: progressMatch[3]
+      })
       return
     }
 
@@ -1922,32 +1914,20 @@ function queueYtDlpDownload(
   payload,
   automaticDownloadAuthorized,
   automaticDiscoveryPreviouslyAuthorized = false,
-  previouslyAccepted = false,
-  onQueued,
   restartedRecord
 ) {
+  // Answers once the download is queued, or when it is refused before that
   return new Promise(resolve => {
-    let resolved = false
-    const resolveOnce = result => {
-      if (resolved) return
-      resolved = true
-      resolve(result)
-    }
-    const resolveQueued = result => {
-      onQueued?.(result)
-      resolveOnce(result)
-    }
     startYtDlpDownload(
       event,
       payload,
       automaticDownloadAuthorized,
       automaticDiscoveryPreviouslyAuthorized,
-      resolveQueued,
-      previouslyAccepted,
+      resolve,
       restartedRecord
-    ).then(resolveOnce).catch(error => {
+    ).then(resolve).catch(error => {
       console.error('Could not queue download', error)
-      resolveOnce({ error: 'download-queue-failed' })
+      resolve({ error: 'download-queue-failed' })
     })
   })
 }
@@ -1956,11 +1936,10 @@ function queueYtDlpDownload(
  * Starts a persisted queued or paused download again under the same id. The
  * caller adds the id to `startingDownloadIds`, so queue actions reach the
  * record while the restart sets up, and the restart keeps their changes.
- * @param {import('electron').IpcMainInvokeEvent | null} event
  * @param {YtDlpDownloadStatus} record
  * @param {'paused'} [statusBeforeResume] the status to return to when downloads are disabled
  */
-async function restartPersistedDownload(event, record, statusBeforeResume) {
+async function restartPersistedDownload(record, statusBeforeResume) {
   /** @type {Awaited<ReturnType<typeof queueYtDlpDownload>>} */
   let result
   try {
@@ -1971,15 +1950,7 @@ async function restartPersistedDownload(event, record, statusBeforeResume) {
       queuedDownloadWaiters.has(record.id) || activeDownloads.has(record.id) || preparingDownloadIds.has(record.id)) {
       return { error: 'download-not-resumable' }
     }
-    result = await queueYtDlpDownload(
-      event,
-      record.retryPayload,
-      true,
-      record.automatic === true,
-      true,
-      undefined,
-      record
-    )
+    result = await queueYtDlpDownload(null, record.retryPayload, true, true, record)
   } finally {
     if (startingDownloadIds.delete(record.id)) {
       requestDownloadQueueDrain().catch(error => console.warn('Could not schedule downloads', error))
@@ -2011,17 +1982,16 @@ async function restartPersistedDownload(event, record, statusBeforeResume) {
 /**
  * Restarts the records one at a time, each time the one first in the queue,
  * as the user can reorder them meanwhile.
- * @param {import('electron').IpcMainInvokeEvent | null} event
  * @param {YtDlpDownloadStatus[]} records already in `startingDownloadIds`
  * @param {'paused'} [statusBeforeResume]
  */
-async function restartPersistedDownloadsInOrder(event, records, statusBeforeResume) {
+async function restartPersistedDownloadsInOrder(records, statusBeforeResume) {
   const remaining = new Set(records)
   try {
     while (remaining.size > 0) {
       const record = [...remaining].sort(compareQueuedDownloads)[0]
       remaining.delete(record)
-      await restartPersistedDownload(event, record, statusBeforeResume)
+      await restartPersistedDownload(record, statusBeforeResume)
     }
   } finally {
     for (const record of remaining) startingDownloadIds.delete(record.id)
@@ -2031,7 +2001,7 @@ async function restartPersistedDownloadsInOrder(event, records, statusBeforeResu
   }
 }
 
-async function restorePersistedDownloadQueue(event) {
+export async function restoreYtDlpDownloadQueue() {
   persistedDownloadQueueRestorePromise ??= (async () => {
     await loadDownloadRecords()
     const persisted = [...downloadRecords.values()]
@@ -2050,20 +2020,12 @@ async function restorePersistedDownloadQueue(event) {
     } catch (error) {
       console.warn('Could not remove left over temporary download folders', error)
     }
-    await restartPersistedDownloadsInOrder(event, persisted)
+    await restartPersistedDownloadsInOrder(persisted)
   })().catch(error => {
     persistedDownloadQueueRestorePromise = null
     throw error
   })
   return persistedDownloadQueueRestorePromise
-}
-
-export function restoreYtDlpDownloadQueue() {
-  return restorePersistedDownloadQueue(null)
-}
-
-export function refreshYtDlpDownloadQueue() {
-  return requestDownloadQueueDrain()
 }
 
 /**
@@ -2185,7 +2147,7 @@ export async function handleYtDlpControlDownload(event, id, action, value) {
       if (!queuedDownloadWaiters.has(id) && !startingDownloadIds.has(id) && !preparingDownloadIds.has(id)) {
         startingDownloadIds.add(id)
         broadcastDownloadStatus(record)
-        const result = await restartPersistedDownload(event, record, 'paused')
+        const result = await restartPersistedDownload(record, 'paused')
         const resumed = Boolean(result && 'id' in result)
         if (resumed) clearQueuePauseAfterLastIndividualResume()
         return resumed
@@ -2255,14 +2217,10 @@ export async function handleYtDlpControlDownload(event, id, action, value) {
 
 /**
  * @param {import('electron').IpcMainInvokeEvent} event
- * @param {'pause-all' | 'resume-all' | 'retry-all' | 'refresh'} action
+ * @param {'pause-all' | 'resume-all' | 'retry-all'} action
  */
 export async function handleYtDlpQueueAction(event, action) {
   await loadDownloadRecords()
-  if (action === 'refresh') {
-    await requestDownloadQueueDrain()
-    return true
-  }
   if (action === 'pause-all') {
     downloadQueuePaused = true
     downloadQueuePauseAllRequested = true
@@ -2310,7 +2268,7 @@ export async function handleYtDlpQueueAction(event, action) {
         persistedPaused.push(record)
       }
     }
-    await restartPersistedDownloadsInOrder(event, persistedPaused, 'paused')
+    await restartPersistedDownloadsInOrder(persistedPaused, 'paused')
   } else if (action === 'retry-all') {
     const failed = [...downloadRecords.values()].filter(record => record.status === 'failed')
     for (const record of failed) {
@@ -2340,7 +2298,7 @@ export async function handleYtDlpQueueAction(event, action) {
  * @param {string} destination
  */
 async function moveToTrash(destination) {
-  if (shouldUseGioTrash()) {
+  if (process.platform === 'linux' && existsSync('/.flatpak-info')) {
     await execFileAsync('gio', ['trash', destination])
   } else {
     await shell.trashItem(destination)
@@ -2358,10 +2316,7 @@ export async function handleYtDlpOpenDownload(event, id) {
 
   await loadDownloadRecords()
   const record = downloadRecords.get(id)
-  const destinations = Array.isArray(record?.destinations) && record.destinations.length > 0
-    ? record.destinations
-    : [record?.destination].filter(destination => typeof destination === 'string')
-  const destination = destinations.find(existsSync)
+  const destination = downloadDestinations(record).find(existsSync)
   if (destination === undefined) {
     return false
   }
@@ -2384,19 +2339,14 @@ export async function handleYtDlpRemoveDownload(event, id, permanent = false) {
 
   await loadDownloadRecords()
   const record = downloadRecords.get(id)
-  const destinations = Array.isArray(record?.destinations) && record.destinations.length > 0
-    ? record.destinations
-    : [record?.destination].filter(destination => typeof destination === 'string')
+  const destinations = downloadDestinations(record)
   // The files the user added are theirs, so the list only forgets them
   if (record?.status !== 'completed' || record.imported === true || destinations.length === 0 || !destinations.some(existsSync)) {
     return false
   }
 
-  const subtitleFiles = Array.isArray(record.subtitleFiles)
-    ? record.subtitleFiles.filter(path => typeof path === 'string')
-    : []
   const chatFiles = typeof record.chatFile === 'string' ? [record.chatFile] : []
-  for (const destination of [...destinations, ...subtitleFiles, ...chatFiles]) {
+  for (const destination of [...destinations, ...record.subtitleFiles ?? [], ...chatFiles]) {
     if (!existsSync(destination)) continue
     try {
       // A download saves files, so a folder that took a recorded path since, or a
@@ -2426,7 +2376,7 @@ export async function handleYtDlpListDownloads(event, ids) {
   await loadDownloadRecords()
   // Restarting every queued download takes a while. The list shows them
   // meanwhile, and their controls reach them throughout.
-  restorePersistedDownloadQueue(event).catch(error => {
+  restoreYtDlpDownloadQueue().catch(error => {
     console.warn('Could not restore the download queue', error)
   })
   const listed = Array.isArray(ids)
@@ -2435,9 +2385,7 @@ export async function handleYtDlpListDownloads(event, ids) {
   const records = await Promise.all(listed.map(async record => {
     if (record.status !== 'completed') return record
 
-    const destinations = Array.isArray(record.destinations) && record.destinations.length > 0
-      ? record.destinations
-      : [record.destination].filter(destination => typeof destination === 'string')
+    const destinations = downloadDestinations(record)
     const destinationStats = await Promise.all(destinations.map(async destination => {
       try {
         return await stat(destination)

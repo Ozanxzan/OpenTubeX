@@ -1,4 +1,5 @@
 import { test, expect, goToSettingsSection, setWindowSize } from '../../helpers/app.mjs'
+import { sendTouch } from '../../helpers/touch.mjs'
 
 test.use({ seed: { settings: { thumbnailSize: 100, fetchSubscriptionsAutomatically: false } } })
 
@@ -6,21 +7,27 @@ test('touch sliders allow scrolling without changing settings', { tag: '@scale' 
   await setWindowSize(app, page, { width: 480, height: 850 })
   await goToSettingsSection(page, 'content-appearance')
   const slider = page.getByRole('slider', { name: /^Thumbnail size:/ })
-  await slider.evaluate(element => element.scrollIntoView({ block: 'center' }))
+  async function centerSlider() {
+    // The tab's animation or the scroll of the gesture before can still move the slider, so wait until it rests.
+    // While it moves, the trial click can scroll it to the top of the page, so center it afterward.
+    await slider.click({ trial: true })
+    await slider.evaluate(element => element.scrollIntoView({ block: 'center' }))
+  }
   const cdp = await page.context().newCDPSession(page)
   await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true })
   async function gesture(dx, dy) {
-    await slider.evaluate(element => element.scrollIntoView({ block: 'center' }))
+    await centerSlider()
     const bounds = await slider.boundingBox()
     const x = bounds.x + bounds.width * 0.2
     const y = bounds.y + bounds.height / 2
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] })
+    await sendTouch(cdp, 'touchStart', { x, y })
     for (let i = 1; i <= 10; i++) {
-      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + dx * i / 10, y: y + dy * i / 10 }] })
+      await sendTouch(cdp, 'touchMove', { x: x + dx * i / 10, y: y + dy * i / 10 })
     }
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await sendTouch(cdp, 'touchEnd')
   }
   const viewport = page.locator('.settingsContent')
+  await centerSlider()
   const before = await viewport.evaluate(element => element.scrollTop)
   // The slider sits near the end of the page, so scroll back towards the top.
   await gesture(4, 120)

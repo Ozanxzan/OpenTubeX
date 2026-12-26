@@ -1,12 +1,3 @@
-.box {
-  justify-content: center;
-}
-
-/* The buttons' own margins already space a row from the next group title. */
-.box:has(+ .groupTitle) {
-  padding-block-end: 0;
-}
-
 /* Backups and Takeout imports move whole sets of data, so they lead as tiles
    beside each other, or stacked on narrow sections. */
 .dataHighlights {
@@ -45,17 +36,8 @@
 }
 
 .dataIcon {
-  align-items: center;
   align-self: start;
-  background-color: color-mix(in srgb, var(--primary-tint) 18%, transparent);
-  block-size: 40px;
-  border-radius: var(--shape-corner-medium);
-  color: var(--primary-text-color);
-  display: flex;
-  font-size: 18px;
   grid-area: icon;
-  inline-size: 40px;
-  justify-content: center;
 }
 
 .dataHighlight h4,
@@ -148,26 +130,21 @@
   text-align: center;
 }
 
-.takeoutSelection {
+.takeoutSelectionCentered {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
   gap: 1em;
   inline-size: min(100%, 36rem);
   box-sizing: border-box;
-  margin-inline: auto;
+  margin: auto;
   padding: 1.5em;
+  text-align: center;
 }
 
-.takeoutSelection p {
+.takeoutSelectionCentered p {
   margin: 0;
   overflow-wrap: anywhere;
-}
-
-.takeoutSelectionCentered {
-  align-items: center;
-  margin-block: auto;
-  text-align: center;
 }
 
 .takeoutSelectionCentered .pure-checkbox {

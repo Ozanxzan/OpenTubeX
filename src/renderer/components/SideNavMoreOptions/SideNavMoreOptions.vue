@@ -39,7 +39,7 @@
         <!-- Inside the dialog, as screen readers ignore what it covers. A
           plain live region, as pages own the status role. -->
         <p
-          class="pinReorderStatus"
+          class="pinReorderStatus visuallyHidden"
           aria-live="polite"
           aria-atomic="true"
         >
@@ -66,7 +66,6 @@
               <FtIcon
                 :icon="item.icon"
                 class="navIcon"
-                aria-hidden="true"
               />
               <span class="navLabel">{{ item.label }}</span>
             </router-link>
@@ -115,7 +114,6 @@
                       v-else
                       :icon="item.icon"
                       class="navIcon"
-                      aria-hidden="true"
                     />
                     <span
                       :id="`${promptId}-${item.key}`"
@@ -137,7 +135,6 @@
                   >
                     <FtIcon
                       :icon="['fas', 'grip']"
-                      aria-hidden="true"
                     />
                   </button>
                 </div>
@@ -169,6 +166,7 @@ import FtBottomSheet from '../FtBottomSheet/FtBottomSheet.vue'
 import FtRetryImage from '../FtRetryImage.vue'
 import NavLabel from '../SideNav/NavLabel.vue'
 import { useGridReorder } from '../../composables/useGridReorder'
+import { reorderWithKeyboard } from '../../helpers/keyboardReorder'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
 import { usePointerHold } from '../../composables/usePointerHold'
 import { useScrollClamp } from '../../composables/useScrollClamp'
@@ -268,29 +266,16 @@ const { onPointerDown: startPinDrag } = useGridReorder({
  * @param {string} id
  */
 async function movePinnedWithKeyboard(event, group, id) {
-  const offset = { ArrowUp: -1, ArrowDown: 1 }[event.key]
-  if (!offset || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
-  event.preventDefault()
-  let order = group.items.map(item => item.id)
-  let index = order.indexOf(id)
+  let items = group.items
   // The last rendered pin can still move down into the next page.
-  if (index !== -1 && index + offset === order.length && props.hasMorePinned) {
+  if (event.key === 'ArrowDown' && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey &&
+    items.at(-1)?.id === id && props.hasMorePinned) {
     emit('load-more-pinned')
     await nextTick()
-    const grown = pinnedGroups.value.find(candidate => candidate.id === group.id)
-    if (grown) {
-      order = grown.items.map(item => item.id)
-      index = order.indexOf(id)
-    }
+    items = pinnedGroups.value.find(candidate => candidate.id === group.id)?.items ?? items
   }
-  if (index === -1 || index + offset < 0 || index + offset >= order.length) return
-  order.splice(index, 1)
-  order.splice(index + offset, 0, id)
-  const grip = /** @type {HTMLElement} */ (event.currentTarget)
-  emit('move-pinned', group.id, id, order)
-  // Moving the row in the document drops its focus.
-  await nextTick()
-  if (grip.isConnected && document.activeElement !== grip) grip.focus()
+  await reorderWithKeyboard(event, id, items.map(item => item.id),
+    (itemId, order) => emit('move-pinned', group.id, itemId, order))
 }
 
 function moveFocus(event) {

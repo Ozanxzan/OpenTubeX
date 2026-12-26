@@ -474,7 +474,6 @@ History:
   Any Date: Unrhyw ddyddiad
 Settings:
   Restart Required: 'Angen ailgychwyn'
-  Experimental Badge: Arbrofol
   YouTube Account Settings:
     Watch Posted Comments: "Dilyn atebion i sylwadau rwy'n eu postio"
     YouTube Account Settings: "Cyfrif YouTube"
@@ -1388,7 +1387,7 @@ Settings:
     Managed Tools Update Started Template: Canfuwyd diweddariad ar gyfer {tools}. Wrthi'n lawrlwytho…
     Managed Tools Update Finished Template: Wedi gorffen diweddaru {tools}
     Managed Tools Update Available Template: Mae diweddariad ar gael ar gyfer {tools}.
-    Managed Tools Update Source Notice: "Mae OpenTubeX yn ei lwytho i lawr yn uniongyrchol o GitHub, felly nid yw F-Droid a siopau apiau eraill yn ei wirio."
+    Managed Tools Update Source Notice: "Daw diweddariadau yn uniongyrchol o GitHub, felly nid yw F-Droid a siopau apiau eraill yn eu gwirio."
     Update Managed Tools: Diweddaru
     Managed Tools Download Error Template: 'Nid oedd modd lawrlwytho''r offer a reolir: {errors}'
     Download Folder: Ffolder lawrlwytho
@@ -1882,6 +1881,8 @@ Settings:
     Import backup formats: "Fformatau a gynhelir: OpenTubeX (.zip), copi wrth gefn NewPipe (.zip)"
     Feeds Skipped: "Cafodd podlediadau a ffrydiau eraill eu hepgor. I'w dilyn, trowch ffrydiau RSS ymlaen o dan Tanysgrifiadau › Ffrydiau RSS, yna mewnforiwch y ffeil yno."
   Sync Settings:
+    Deletion Interrupted: "Torrwyd ar draws y dileu cyn i'r gweinydd ateb. Mae'n bosibl bod eich cyfrif eisoes wedi'i ddileu. Gwiriwch eich cysylltiad a rhowch gynnig arall arni."
+    Separate profiles not supported: "Nid yw'r fersiwn hwn o'r gweinydd yn cynnal cysoni proffiliau ar wahân. Mae eu data yn aros ar y ddyfais hon."
     Saved Privacy Key Login Hint: "Mae allwedd preifatrwydd y cyfrif hwn gan y ddyfais hon o hyd, felly gallwch adael yr ymadrodd cyfrin preifatrwydd yn wag."
     Pairing Unavailable: "Mae paru â dyfais arall angen gweinydd cysoni gyda chyfeiriad https:// sy'n cefnogi paru diogel."
     Saved Privacy Key Rejected: "Nid yw allwedd preifatrwydd gadwedig y ddyfais hon yn datgloi'r data wedi'u cysoni mwyach. Rhowch eich ymadrodd cyfrin preifatrwydd."
@@ -3241,6 +3242,7 @@ Tooltips:
     Apply Grayscale To: "Mae \"Fideos a delweddau\" yn cadw'r rhyngwyneb mewn lliw ac yn troi cynnwys fel fideos, mân-luniau ac afatarau yn llwyd. Mae \"Fideos a delweddau heb eu llwytho i lawr\" hefyd yn cadw fideos sydd wedi'u llwytho i lawr mewn lliw."
     Daily Watch Time Limit: "Mae'n cyfrif yr hyn rydych wedi'i wylio heddiw ar bob dyfais sy'n cysoni ystadegau gwylio, gan gynnwys Byrion."
     Daily Shorts Limit: "Mae'n cyfrif y Byrion rydych wedi'u gwylio ar y ddyfais hon heddiw."
+    Limits Without Watch Statistics: "Nid yw amser gwylio tra bo ystadegau gwylio wedi'u diffodd yn cyfrif mwyach ar ôl i chi ailgychwyn yr ap."
     Take a Break Reminder: "Mae'n seibio'r fideo ar ôl gwylio am gymaint â hyn. Mae seibiant o 10 munud neu fwy yn ailddechrau'r cyfrif."
     Bedtime Reminder: "Mae'n seibio'r fideo ac yn eich atgoffa i roi'r gorau i wylio rhwng yr amser dechrau a'r amser gorffen."
     Shorten View Counts: "Mae'n dangos cyfrifon y mae YouTube eisoes wedi'u talgrynnu ar ffurf fer, e.e. 14K yn lle 14,000. Mae'r union gyfrifon yn aros yn llawn."
@@ -3959,6 +3961,7 @@ Text Translation:
   Unknown Language: "Mae iaith y testun hwn yn anhysbys"
   Already In Language: "Mae'r neges hon eisoes yn {language}"
   Confirm Download: "Mae cyfieithu o {source} i {target} ar y ddyfais hon angen modelau iaith ({size}) o {host}."
+  Confirm Engine Download: "Mae cyfieithu ar y ddyfais hon angen peiriant cyfieithu Mozilla, sy'n rhaglen, a modelau iaith ({size}). Maen nhw'n cael eu llwytho i lawr yn uniongyrchol o {host}, felly nid yw F-Droid a siopau apiau eraill yn eu gwirio."
   Browser Not Allowed To Download: "Dim ond Firefox a Safari y mae Mozilla yn eu caniatáu i lwytho ei modelau iaith i lawr. Agorwch yr ap gwe yn un ohonyn nhw i gyfieithu ar y ddyfais."
 Invidious:
   Errors:

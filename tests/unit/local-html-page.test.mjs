@@ -1,11 +1,10 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
+import { readFile } from 'node:fs/promises'
 import { compileFunction } from 'node:vm'
-import { classifyRequestFailure } from '../../src/renderer/helpers/api/requestDiagnostics.js'
-import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText } from '../../src/platforms/request.js'
-import { MAX_CAPTION_TRACKS, MAX_MEDIA_FORMATS } from '../../src/mediaLimits.js'
+
 import { extractAssignedJsonObject, extractCallJsonObject } from '../../src/renderer/helpers/assigned-json.js'
+import { loadLocalApi } from '../helpers/local-api.mjs'
 
 const source = await readFile(new URL('../../src/renderer/helpers/api/local.js', import.meta.url), 'utf8')
 
@@ -23,7 +22,7 @@ const HTML_PAGE = '<script>ytcfg.set({"INNERTUBE_CONTEXT":{}});window.ytAtN({"ch
  * @param {string} htmlPage
  * @param {Record<string, string>} postIds the posts that YouTube resolves these video IDs to
  */
-function loader(redirectedPages, htmlPage = HTML_PAGE, postIds = {}) {
+async function loader(redirectedPages, htmlPage = HTML_PAGE, postIds = {}) {
   const storage = new Map()
   const requests = []
   const fetchFunc = async (url, init) => {
@@ -32,31 +31,18 @@ function loader(redirectedPages, htmlPage = HTML_PAGE, postIds = {}) {
     if (init.redirect !== 'manual') throw new TypeError('Failed to fetch')
     return { type: 'opaqueredirect', status: 0, ok: false, url: '' }
   }
-  const dependencies = {
+  const { getWatchHTMLWatchPage, loadWatchNext } = await loadLocalApi({
     process: { env: { IS_ELECTRON: true } },
     getSessionStorageItem: key => storage.get(key) ?? null,
     setSessionStorageItem: (key, value) => storage.set(key, value),
     parseLooseJSON: JSON.parse,
     buildSessionFromYtConfig: () => ({}),
     getLocalContentLanguage: () => 'en',
-    WATCH_PAGE_RETRY_DELAY_MS: 10 * 60_000,
-    WATCH_NEXT_REFUSAL_MEMORY_MS: 10 * 60_000,
-    WATCH_NEXT_REFUSED_KEY: 'watchNextRefused',
-    classifyRequestFailure,
-    MAX_PLATFORM_RESPONSE_BYTES,
-    readLimitedText,
-    MAX_CAPTION_TRACKS,
-    MAX_MEDIA_FORMATS,
     getLocalPostIdOfVideoId: async videoId => postIds[videoId] ?? null,
     extractAssignedJsonObject,
     extractCallJsonObject,
     console: { warn() {}, error() {} },
-  }
-  const functions = ['extractPlayerId', 'limitRawPlayerResponse', 'getHTMLPage', 'createPostIdError', 'getWatchHTMLWatchPage', 'retryRefusedWatchNext', 'getWatchPageNextResponse', 'loadWatchNext']
-  const { getWatchHTMLWatchPage, loadWatchNext } = compileFunction(
-    `${functions.map(extract).join('\n')}\nreturn { getWatchHTMLWatchPage, loadWatchNext }`,
-    Object.keys(dependencies)
-  )(...Object.values(dependencies))
+  })
   return {
     load: videoId => getWatchHTMLWatchPage(videoId, fetchFunc),
     loadWatchNext: (videoId, requestNext) => loadWatchNext(videoId, () => {
@@ -72,7 +58,7 @@ const WATCH_URL = 'https://www.youtube.com/watch?v=testVideo01&bpctr=9999999999&
 const HOME_URL = 'https://www.youtube.com/?hl=en'
 
 test('a redirected home page is reported as an IP block instead of a fetch error', async () => {
-  const { load, requests, storage } = loader({ [HOME_URL]: true })
+  const { load, requests, storage } = await loader({ [HOME_URL]: true })
   storage.set('playerHtmlHomepageFallback', String(Date.now()))
 
   await assert.rejects(load('testVideo01'), error => error.isIpBlock === true)
@@ -80,7 +66,7 @@ test('a redirected home page is reported as an IP block instead of a fetch error
 })
 
 test('a redirected watch page falls back to the home page and reports its redirect as an IP block', async () => {
-  const { load, requests, storage } = loader({ [WATCH_URL]: true, [HOME_URL]: true })
+  const { load, requests, storage } = await loader({ [WATCH_URL]: true, [HOME_URL]: true })
 
   const before = Date.now()
   await assert.rejects(load('testVideo01'), error => error.isIpBlock === true)
@@ -89,7 +75,7 @@ test('a redirected watch page falls back to the home page and reports its redire
 })
 
 test('the redirected watch page of a post reports the post instead of an IP block', async () => {
-  const { load, loadWatchNext, requests, storage } = loader({ [WATCH_URL]: true }, HTML_PAGE, { testVideo01: 'UgkxTestPost' })
+  const { load, loadWatchNext, requests, storage } = await loader({ [WATCH_URL]: true }, HTML_PAGE, { testVideo01: 'UgkxTestPost' })
 
   await assert.rejects(load('testVideo01'), error => error.postId === 'UgkxTestPost' && !error.isIpBlock)
   assert.deepEqual(requests.map(request => request.url), [WATCH_URL])
@@ -101,14 +87,14 @@ test('the redirected watch page of a post reports the post instead of an IP bloc
 })
 
 test('the home page fallback loads the challenge when only the watch page is redirected', async () => {
-  const { load } = loader({ [WATCH_URL]: true })
+  const { load } = await loader({ [WATCH_URL]: true })
 
   const result = await load('testVideo01')
   assert.deepEqual(result.initialAttestationData, { challenge: 'c' })
 })
 
 test('the watch page gets another try once the home page fallback expires', async () => {
-  const { load, requests, storage } = loader({})
+  const { load, requests, storage } = await loader({})
   storage.set('playerHtmlHomepageFallback', String(Date.now() - 10 * 60_000))
 
   await load('testVideo01')
@@ -121,7 +107,7 @@ test('embedded responses survive a closing brace and semicolon inside their stri
   const page = '<script>ytcfg.set({"INNERTUBE_CONTEXT":{}});window.ytAtN({"challenge":"c"});' +
     `var ytInitialPlayerResponse = ${JSON.stringify({ videoDetails: { title: 'code }; inside' } })};` +
     `window["ytInitialData"] = ${JSON.stringify({ contents: { note: 'also }; here' } })};</script>`
-  const { load } = loader({}, page)
+  const { load } = await loader({}, page)
 
   const result = await load('testVideo01')
   assert.equal(result.playerResponse.videoDetails.title, 'code }; inside')
@@ -129,7 +115,7 @@ test('embedded responses survive a closing brace and semicolon inside their stri
 })
 
 test('a refused /next reads the watch page, which later loads use right away for a while', async () => {
-  const { loadWatchNext, requests, storage } = loader({})
+  const { loadWatchNext, requests, storage } = await loader({})
 
   const first = await loadWatchNext('testVideo01', refused)
   assert.deepEqual(first.data.contents.twoColumnWatchNextResults.results.results.contents, [{ videoPrimaryInfoRenderer: {} }])
@@ -147,7 +133,7 @@ test('a refused /next reads the watch page, which later loads use right away for
 })
 
 test('a refused /next is requested again while the watch page redirects to the captcha', async () => {
-  const { loadWatchNext, requests, storage } = loader({ [WATCH_URL]: true })
+  const { loadWatchNext, requests, storage } = await loader({ [WATCH_URL]: true })
   let attempts = 0
 
   const result = await loadWatchNext('testVideo01', () => ++attempts === 1 ? refused() : Promise.resolve({ data: { retried: true } }))
@@ -157,7 +143,7 @@ test('a refused /next is requested again while the watch page redirects to the c
 })
 
 test('a watch page without the video\'s metadata does not replace a refused /next', async () => {
-  const { loadWatchNext, requests } = loader({}, HTML_PAGE.replace(/var ytInitialData = .*?;</, 'var ytInitialData = {"contents":{"twoColumnWatchNextResults":{"results":{}}}};<'))
+  const { loadWatchNext, requests } = await loader({}, HTML_PAGE.replace(/var ytInitialData = .*?;</, 'var ytInitialData = {"contents":{"twoColumnWatchNextResults":{"results":{}}}};<'))
   let attempts = 0
 
   const result = await loadWatchNext('testVideo01', () => ++attempts === 1 ? refused() : Promise.resolve({ data: { retried: true } }))
@@ -166,7 +152,7 @@ test('a watch page without the video\'s metadata does not replace a refused /nex
 })
 
 test('while later videos skip /next, a captcha leaves /next three attempts, and each refusal restarts the wait', async () => {
-  const { loadWatchNext, requests, storage } = loader({ [WATCH_URL]: true })
+  const { loadWatchNext, requests, storage } = await loader({ [WATCH_URL]: true })
   const firstRefusal = Date.now() - 9 * 60_000
   storage.set('watchNextRefused', String(firstRefusal))
   let attempts = 0
@@ -182,7 +168,7 @@ test('config and challenge strings containing call terminators do not truncate t
     `ytcfg.set(${JSON.stringify({ INNERTUBE_CONTEXT: {}, note: 'code }); inside' })});` +
     `window.ytAtN(${JSON.stringify({ challenge: 'x }) y' })});` +
     'var ytInitialData = {"contents":{}};</script>'
-  const { load } = loader({}, page)
+  const { load } = await loader({}, page)
 
   const result = await load('testVideo01')
   assert.equal(result.ytConfig.note, 'code }); inside')

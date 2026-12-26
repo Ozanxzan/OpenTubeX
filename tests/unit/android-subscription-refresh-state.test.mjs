@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { ref } from 'vue'
-import { setLocalStorageItem } from '../../src/renderer/helpers/safeLocalStorage.js'
 import {
   createStore,
   deadlineKey,
@@ -187,7 +186,6 @@ async function setupCancellation(t, { deadline = Date.now() - 1000, enabled = tr
     process: { env: { IS_CAPACITOR: true } },
     cancelAndroidSubscriptionRefresh: () => calls.push('cancel'),
     store: { getters: { getSubscriptionFeedRefreshInProgress: true, getSubscriptionFeedRefreshTab: 'videos', getActiveProfile: { _id: 'all' } } },
-    setLocalStorageItem,
     SUBSCRIPTION_REFRESH_CANCELLED_EVENT: events.cancelled,
   }, { shallow: true })
   return {
@@ -199,8 +197,8 @@ async function setupCancellation(t, { deadline = Date.now() - 1000, enabled = tr
       return {
         stored: stored === null ? null : Number(stored),
         scheduled: hooks.store.commits
-          .filter(([type]) => type === 'setSubscriptionFeedNextAutoRefreshTimestamp')
-          .map(([, timestamp]) => timestamp),
+          .filter(([type, value]) => type === 'setSubscriptionRefreshTimestamp' && value.feed === 'videos' && value.kind === 'next')
+          .map(([, { timestamp }]) => timestamp),
       }
     },
   }

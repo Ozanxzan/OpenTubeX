@@ -18,7 +18,6 @@
             v-if="oneRowHeader"
             class="transcriptTitleIcon"
             :icon="['fas', 'file-lines']"
-            aria-hidden="true"
           />
           <span
             ref="titleLabel"
@@ -84,7 +83,6 @@
           >
             <FtIcon
               :icon="['fas', 'ellipsis-vertical']"
-              aria-hidden="true"
             />
           </button>
           <FtIconButton
@@ -122,7 +120,6 @@
                 <FtIcon
                   v-if="selectedCaptionIndex === String(index)"
                   :icon="['fas', 'check']"
-                  aria-hidden="true"
                 />
               </button>
             </div>
@@ -155,17 +152,9 @@
       :message="statusMessage"
     >
       <FtButton
-        v-if="statusFailed"
-        :label="t('User Playlists.SinglePlaylistView.Retry')"
-        :icon="['fas', 'arrows-rotate']"
-        variant="filled"
-        theme="primary"
-        @click="retryTranscript"
-      />
-      <FtButton
-        v-else-if="translationSkipped"
-        :label="t('Video.Transcript.Translate')"
-        :icon="['fas', 'language']"
+        v-if="statusFailed || translationSkipped"
+        :label="statusFailed ? t('User Playlists.SinglePlaylistView.Retry') : t('Video.Transcript.Translate')"
+        :icon="statusFailed ? ['fas', 'arrows-rotate'] : ['fas', 'language']"
         variant="filled"
         theme="primary"
         @click="retryTranscript"
@@ -257,6 +246,7 @@ import FtLoader from '../FtLoader/FtLoader.vue'
 import FtWindowedListItem from '../FtWindowedListItem/FtWindowedListItem.vue'
 import FtPanelResizeHandle from '../FtPanelResizeHandle/FtPanelResizeHandle.vue'
 import WatchPanelSyncButton from '../WatchPanelSyncButton/WatchPanelSyncButton.vue'
+import { useFittedHeader } from '../../composables/useFittedHeader'
 import { useScrollClamp } from '../../composables/useScrollClamp'
 import { usePanelSize } from '../../composables/usePanelSize'
 import { usePlaybackFollow } from '../../composables/usePlaybackFollow'
@@ -310,7 +300,7 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['close', 'timestamp-event', 'loaded'])
-const { t, locale } = useI18n()
+const { t } = useI18n()
 
 const selectedCaptionIndex = ref(String(props.preferredCaptionIndex))
 const languageMenuOpen = ref(false)
@@ -390,18 +380,7 @@ const activeSegmentIndex = computed(() => {
 const segmentChunkStates = computed(() => {
   const activeIndex = activeSegmentIndex.value
   const { chunks } = segmentChunks.value
-  let activeChunk = -1
-  if (activeIndex >= 0 && chunks.length > 0) {
-    let low = 0
-    let high = chunks.length - 1
-    while (low <= high) {
-      const mid = (low + high) >> 1
-      const chunk = chunks[mid]
-      if (activeIndex < chunk[0].index) high = mid - 1
-      else if (activeIndex > chunk[chunk.length - 1].index) low = mid + 1
-      else { activeChunk = mid; break }
-    }
-  }
+  const activeChunk = chunks.findIndex(chunk => activeIndex >= chunk[0].index && activeIndex <= chunk.at(-1).index)
   return chunks.map((chunk, index) => ({
     chunk,
     active: index === activeChunk ? activeIndex : -1,
@@ -497,7 +476,7 @@ async function loadTranscript() {
   }
 }
 
-watch([() => props.captions, selectedCaptionIndex], loadTranscript, { immediate: true, deep: true })
+watch([() => props.captions, selectedCaptionIndex], loadTranscript, { immediate: true })
 
 watch(() => props.offline, offline => {
   if (offline) languageMenuOpen.value = false
@@ -511,7 +490,7 @@ watch(() => props.captions, async (captions) => {
   if (languageMenu.value) {
     clampOverlayScrollTop(languageMenu.value, languageList.value)
   }
-}, { deep: true })
+})
 
 let appliedPreferredCaptionIndex = props.preferredCaptionIndex
 watch([() => props.preferredCaptionIndex, () => props.offline], ([index]) => {
@@ -621,53 +600,15 @@ onBeforeUnmount(() => {
 // into a More menu (level 2), then the language too (level 3). Only then does
 // the title truncate.
 const oneRowHeader = computed(() => props.fullscreenOverlay || !!phonePanelHeader?.value)
-const headerOverflowLevel = ref(0)
 const transcriptHeader = useTemplateRef('transcriptHeader')
 const titleLabel = useTemplateRef('titleLabel')
-
-function fitHeader() {
-  const header = transcriptHeader.value
-  const label = titleLabel.value
-  if (!header || !label) return
-  if (!oneRowHeader.value) {
-    delete header.dataset.overflow
-    headerOverflowLevel.value = 0
-    return
-  }
-  if (!isRendered(header)) return
-  // Compare unrounded widths, as a fractional overflow already shows an
-  // ellipsis. The tolerance only absorbs float noise from zoom and transforms.
-  const text = document.createRange()
-  text.selectNodeContents(label)
-  const maxLevel = props.captions.length === 0 ? 1 : props.captions.length > 1 ? 3 : 2
-  let level = 0
-  for (; level < maxLevel; level++) {
-    header.dataset.overflow = String(level)
-    if (text.getBoundingClientRect().width - label.getBoundingClientRect().width < 0.001) break
-  }
-  header.dataset.overflow = String(level)
-  headerOverflowLevel.value = level
+const headerOverflowLevel = useFittedHeader(transcriptHeader, titleLabel, {
+  enabled: () => oneRowHeader.value,
+  maxLevel: () => props.captions.length === 0 ? 1 : props.captions.length > 1 ? 3 : 2,
+  contents: [() => props.captions.length],
+})
+watch(headerOverflowLevel, level => {
   if (level === 3) languageMenuOpen.value = false
-}
-
-// Only the header and its icon are observed, as fitting never resizes the
-// header, and icon packs can render the icon after it.
-const headerResizeObserver = new ResizeObserver(fitHeader)
-watch(transcriptHeader, (header) => {
-  headerResizeObserver.disconnect()
-  if (!header) return
-  headerResizeObserver.observe(header)
-  const icon = header.querySelector('.transcriptTitleIcon')
-  if (icon) headerResizeObserver.observe(icon)
-}, { flush: 'post' })
-watch([
-  oneRowHeader, () => props.captions.length, locale, () => store.getters.getAppFont
-], fitHeader, { flush: 'post' })
-// A web font that finishes loading changes the title width, not the header's.
-document.fonts.addEventListener('loadingdone', fitHeader)
-onBeforeUnmount(() => {
-  headerResizeObserver.disconnect()
-  document.fonts.removeEventListener('loadingdone', fitHeader)
 })
 
 const headerMenuItems = computed(() => {
@@ -701,10 +642,6 @@ const headerMenuItems = computed(() => {
 function openHeaderMenu(button) {
   languageMenuOpen.value = false
   openButtonMenu(button, headerMenuItems, t('More'))
-}
-
-function formatTimestamp(seconds) {
-  return formatDurationAsTimestamp(Math.floor(seconds))
 }
 
 async function toggleTranscriptSearch() {
@@ -819,7 +756,7 @@ function parseTranscript(transcript) {
   return segments.map(({ start, end, text }, index) => {
     activeUntil = Math.max(activeUntil, end)
     // Formatted once here instead of on every render of every row.
-    return { index, start, end, text, activeUntil, timestamp: formatTimestamp(start) }
+    return { index, start, end, text, activeUntil, timestamp: formatDurationAsTimestamp(Math.floor(start)) }
   })
 }
 

@@ -111,7 +111,8 @@ test('a refused thumbnail keeps its HTTP error when its body cannot be cancelled
       { thumbnails: { baseUrl: 'https://thumbnails.test' } }
     )
     assert.equal(errors.length, 1)
-    assert.equal(errors[0][1].message, 'HTTP 404')
+    assert.equal(errors[0][1], 'dQw4w9WgXcQ')
+    assert.equal(errors[0][2].message, 'HTTP 404')
   } finally {
     await rm(directory, { recursive: true, force: true })
   }

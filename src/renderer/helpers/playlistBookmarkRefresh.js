@@ -4,16 +4,21 @@ import store from '../store'
 import { usesInvidiousApi } from '../../apiBackends'
 import { getLocalPlaylist, getLocalPlaylistChannelName, parseLocalPlaylistVideos } from './api/local'
 import { parseInRequestLanguage } from './youtube-text'
+import { preferredApiSignal } from './api/fallback'
 import { invidiousGetPlaylistInfo, youtubeImageUrlToInvidious } from './api/invidious'
 import { mapConcurrently } from './concurrent-map'
 import { extractNumberFromString } from './feed-metadata'
 import { isValidPlaylistBookmark, parseLocalPlaylistLastUpdated, updatePlaylistBookmarkMetadata } from './playlist-bookmarks'
+import { showInvidiousFallbackToast } from './utils'
 
 const REFRESH_CONCURRENCY = 3
 
 // Shared by every Playlists tab, so only one refresh runs at a time.
 export const playlistBookmarkRefreshState = reactive({ running: false })
 let refreshController = null
+
+/** Refreshes that already warned about contacting YouTube directly, by their signal */
+const warnedRefreshes = new WeakSet()
 
 function firstVideoThumbnail(videoId) {
   return videoId ? `https://i.ytimg.com/vi/${videoId}/mqdefault.jpg` : null
@@ -22,6 +27,12 @@ function firstVideoThumbnail(videoId) {
 // Reads the same metadata as the playlist page, so opening a playlist after
 // a refresh does not change it again.
 async function getLocalMetadata(playlistId, signal) {
+  const backend = store.getters.getBackendPreference
+  // The local API is only the fallback here. One warning covers all playlists of a refresh.
+  if (usesInvidiousApi(backend) && !warnedRefreshes.has(signal)) {
+    warnedRefreshes.add(signal)
+    showInvidiousFallbackToast(backend)
+  }
   const playlist = await getLocalPlaylist(playlistId, signal)
   const { info, items } = playlist
   return {
@@ -56,17 +67,19 @@ async function getInvidiousMetadata(playlistId, signal) {
  * @param {AbortSignal} signal
  */
 export async function getPlaylistMetadata(playlistId, signal) {
-  const useInvidious = !process.env.SUPPORTS_LOCAL_API || usesInvidiousApi(store.getters.getBackendPreference)
-  const fallback = process.env.SUPPORTS_LOCAL_API && store.getters.getBackendFallback
+  const { getBackendPreference: backend, getBackendFallback } = store.getters
+  const useInvidious = !process.env.SUPPORTS_LOCAL_API || usesInvidiousApi(backend)
+  const fallback = process.env.SUPPORTS_LOCAL_API && getBackendFallback
+  const preferredSignal = preferredApiSignal({ backend, fallback }, signal)
   const [primary, secondary] = useInvidious
-    ? [() => getInvidiousMetadata(playlistId, signal), () => getLocalMetadata(playlistId, signal)]
-    : [() => getLocalMetadata(playlistId, signal), () => getInvidiousMetadata(playlistId, signal)]
+    ? [() => getInvidiousMetadata(playlistId, preferredSignal), () => getLocalMetadata(playlistId, signal)]
+    : [() => getLocalMetadata(playlistId, preferredSignal), () => getInvidiousMetadata(playlistId, signal)]
 
   try {
     return await primary()
   } catch (error) {
     if (!fallback || signal.aborted) throw error
-    console.warn(`Loading playlist ${playlistId} with the fallback backend`, error)
+    console.warn('Loading playlist %s with the fallback backend', playlistId, error)
     return await secondary()
   }
 }
@@ -95,7 +108,7 @@ export async function refreshPlaylistBookmarks() {
         return [playlist.id, await getPlaylistMetadata(playlist.id, signal)]
       } catch (error) {
         if (!signal.aborted) {
-          console.error(`Could not refresh saved playlist ${playlist.id}`, error)
+          console.error('Could not refresh saved playlist %s', playlist.id, error)
           failed++
         }
         return null

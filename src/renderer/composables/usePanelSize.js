@@ -1,7 +1,8 @@
 // @ts-check
 import { customRef } from 'vue'
+import { writeStored } from '../helpers/deviceStorage.js'
 
-import { getLocalStorageItem, removeLocalStorageItem, setLocalStorageItem } from '../helpers/safeLocalStorage.js'
+import { getLocalStorageItem } from '../helpers/safeLocalStorage.js'
 
 /**
  * @typedef {object} PanelSize
@@ -63,12 +64,7 @@ export function usePanelSize(storageKey) {
       set(next) {
         const normalized = next !== null && next > 0 ? Math.round(next) : null
         if (normalized === value) return
-        // Without storage the size still applies until the app reloads.
-        if (normalized === null) {
-          removeLocalStorageItem(storageKey)
-        } else {
-          setLocalStorageItem(storageKey, String(normalized))
-        }
+        writeStored(storageKey, normalized === null ? null : String(normalized))
         update(normalized)
       }
     }

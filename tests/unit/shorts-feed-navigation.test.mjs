@@ -17,6 +17,8 @@ globalThis.window = {
 }
 globalThis.document = {
   documentElement: { dataset: { reducedMotion: 'reduce' } },
+  channelSettings: null,
+  querySelector() { return this.channelSettings },
   ...recordListeners(listeners.document),
 }
 const frames = []
@@ -181,6 +183,7 @@ test('arrow and page keys navigate unless the user is typing or using another su
     keydown('ArrowUp', { target: { tagName: 'DIV', closest: selector => selector.includes('combobox') ? {} : null } }),
     keydown('ArrowDown', { target: { tagName: 'DIV', closest: selector => selector.includes('slider') ? {} : null } }),
     keydown('ArrowUp', { target: { tagName: 'DIV', closest: selector => selector.includes('spinbutton') ? {} : null } }),
+    keydown('ArrowDown', { target: { tagName: 'DIV', closest: selector => selector.includes('.profileDropdown') ? {} : null } }),
     keydown('ArrowLeft'),
   ]) {
     listener(event)
@@ -207,13 +210,16 @@ test('arrow and page keys navigate unless the user is typing or using another su
 test('the mouse wheel navigates outside panels after a deliberate movement', () => {
   const { navigation, opened } = fixture()
   let prevented = 0
-  const wheel = (deltaY, panel = false) => navigation.handleWheel({
+  const wheel = (deltaY, { panel = false, defaultPrevented = false } = {}) => navigation.handleWheel({
     deltaY,
+    defaultPrevented,
     target: { closest: () => panel ? {} : null },
     preventDefault: () => { prevented++ },
   })
   wheel(19)
-  wheel(100, true)
+  wheel(100, { panel: true })
+  // The player used it, such as to change the playback speed.
+  wheel(100, { defaultPrevented: true })
   assert.deepEqual(opened, [])
   wheel(-40)
   assert.deepEqual(opened, ['previous'])
@@ -252,7 +258,7 @@ test('scrolling the document down advances once and resets the scroll range', ()
 })
 
 test('document scrolling behind a fullscreen or full window player does not navigate', () => {
-  const { navigation, opened, viewport } = fixture()
+  const { navigation, opened, options, viewport } = fixture()
   navigation.addListeners()
   const scroll = listeners.window.get('scroll').listener
   // Clicking a control in the player's overlay can scroll the hidden document,
@@ -264,13 +270,23 @@ test('document scrolling behind a fullscreen or full window player does not navi
   scroll()
   window.scrollY = 40
   scroll()
+  scroll()
+  // The player can leave before the scroll event arrives.
+  window.scrollY = 40
   viewport.expandedPlayer = null
+  navigation.discardCoveredScroll()
+  scroll()
   assert.deepEqual(opened, [])
   assert.equal(window.scrollY, 0)
+
+  options.active = false
+  window.scrollY = 40
+  navigation.discardCoveredScroll()
+  assert.equal(window.scrollY, 40, 'keeps the position of a page without a feed')
   navigation.removeListeners()
 })
 
-test('document scrolling while a menu is open does not navigate', () => {
+test('document scrolling while a menu or the channel settings are open does not navigate', () => {
   const { navigation, opened, viewport } = fixture()
   navigation.addListeners()
   const scroll = listeners.window.get('scroll').listener
@@ -285,6 +301,14 @@ test('document scrolling while a menu is open does not navigate', () => {
   scroll()
 
   viewport.menus = [{ getClientRects: () => [] }]
+  document.channelSettings = {}
+  window.scrollY = 40
+  scroll()
+  assert.deepEqual(opened, [])
+  assert.equal(window.scrollY, 0, 'resets the document')
+  scroll()
+
+  document.channelSettings = null
   window.scrollY = 40
   scroll()
   assert.deepEqual(opened, ['next'], 'a closed menu does not hold the feed')

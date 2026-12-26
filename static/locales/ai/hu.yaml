@@ -473,7 +473,6 @@ History:
   Any Date: Bármely dátum
 Settings:
   Restart Required: 'Újraindítás szükséges'
-  Experimental Badge: Kísérleti
   YouTube Account Settings:
     Watch Posted Comments: "Az általam közzétett hozzászólások válaszainak figyelése"
     YouTube Account Settings: "YouTube-fiók"
@@ -1384,7 +1383,7 @@ Settings:
     Managed Tools Update Started Template: Frissítés érhető el a(z) {tools} eszközhöz. Letöltés…
     Managed Tools Update Finished Template: A(z) {tools} frissítése befejeződött
     Managed Tools Update Available Template: Frissítés érhető el a(z) {tools} eszközhöz.
-    Managed Tools Update Source Notice: "Az OpenTubeX közvetlenül a GitHubról tölti le, ezért az F-Droid és más alkalmazásboltok nem ellenőrzik."
+    Managed Tools Update Source Notice: "A frissítések közvetlenül a GitHubról érkeznek, ezért az F-Droid és más alkalmazásboltok nem ellenőrzik őket."
     Update Managed Tools: Frissítés
     Managed Tools Download Error Template: 'Nem sikerült letölteni a felügyelt eszközöket: {errors}'
     Download Folder: Letöltési mappa
@@ -1876,6 +1875,8 @@ Settings:
     Import backup formats: "Támogatott formátumok: OpenTubeX (.zip), NewPipe biztonsági másolat (.zip)"
     Feeds Skipped: A podcastok és más hírcsatornák kimaradtak. Ha követni szeretné őket, kapcsolja be az RSS-hírcsatornákat a Feliratkozások › RSS-hírcsatornák részben, majd ott importálja a fájlt.
   Sync Settings:
+    Deletion Interrupted: "A törlés megszakadt, mielőtt a kiszolgáló válaszolt volna. Lehet, hogy a fiókja már törlődött. Ellenőrizze a kapcsolatot, és próbálja újra."
+    Separate profiles not supported: "Ez a kiszolgálóverzió nem támogatja a különálló profilok szinkronizálását. Az adataik ezen az eszközön maradnak."
     Saved Privacy Key Login Hint: "Ezen az eszközön még megvan a fiók adatvédelmi kulcsa, így az adatvédelmi jelmondatot üresen hagyhatja."
     Pairing Unavailable: "Másik eszközzel való párosításhoz olyan https:// címmel rendelkező szinkronizálási kiszolgáló kell, amely támogatja a biztonságos párosítást."
     Saved Privacy Key Rejected: "Az eszközön mentett adatvédelmi kulcs már nem oldja fel a szinkronizált adatokat. Adja meg az adatvédelmi jelmondatát."
@@ -3204,6 +3205,7 @@ Tooltips:
     Apply Grayscale To: "A „Videókra és képekre” lehetőség megtartja a felület színeit, és szürkévé teszi a tartalmat, például a videókat, a bélyegképeket és az avatarokat. A „Nem letöltött videókra és képekre” lehetőség a letöltött videókat is színesen hagyja."
     Daily Watch Time Limit: "Azt számolja, amit ma az összes, nézési statisztikákat szinkronizáló eszközön megnézett, a Shorts-videókat is beleértve."
     Daily Shorts Limit: "Azokat a Shorts-videókat számolja, amelyeket ma ezen az eszközön nézett meg."
+    Limits Without Watch Statistics: "A kikapcsolt nézési statisztikák mellett nézett idő az alkalmazás újraindítása után már nem számít bele."
     Take a Break Reminder: "Ennyi nézés után szünetelteti a videót. Egy legalább 10 perces szünet újraindítja a számlálást."
     Bedtime Reminder: "Szünetelteti a videót, és a kezdési és befejezési idő között emlékezteti, hogy hagyja abba a nézést."
     Shorten View Counts: "A YouTube által már kerekített számokat rövidítve jeleníti meg, például 14 E a 14 000 helyett. A pontos számok teljesen jelennek meg."
@@ -3921,6 +3923,7 @@ Text Translation:
   Unknown Language: "A szöveg nyelve ismeretlen"
   Already In Language: "Ez az üzenet már {language} nyelvű"
   Confirm Download: "A(z) {source}–{target} fordításhoz ezen az eszközön nyelvi modellek ({size}) kellenek innen: {host}."
+  Confirm Engine Download: "Az ezen az eszközön végzett fordításhoz a Mozilla fordítómotorja, amely egy program, és nyelvi modellek ({size}) kellenek. Közvetlenül innen töltődnek le: {host}, ezért az F-Droid és más alkalmazásboltok nem ellenőrzik őket."
   Browser Not Allowed To Download: "A Mozilla csak a Firefoxban és a Safariban engedi letölteni a nyelvi modelljeit. Nyissa meg a webalkalmazást az egyikben az eszközön történő fordításhoz."
 Invidious:
   Errors:

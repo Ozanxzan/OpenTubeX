@@ -1,5 +1,5 @@
 import { onBeforeUnmount } from 'vue'
-import { isMobilePlayer } from './useMobileFullscreenGestures'
+import { isMobilePlayer } from '../../../helpers/mobilePlayer'
 
 const TEMPORARY_PLAYBACK_RATE_POINTER_SOURCE = 'pointer'
 
@@ -289,6 +289,12 @@ export function useVideoPointerGestures({
     event.stopImmediatePropagation()
   }
 
+  function resetTemporaryPlaybackRatePointer() {
+    temporaryPlaybackRatePointerId = null
+    temporaryPlaybackRatePointerCancelled = false
+    suppressTemporaryPlaybackRateClick = false
+  }
+
   function handlePlayerMouseLeave(event) {
     scrollMiniPlayer.handleScrollMiniPlayerLeave(event)
     shortsControls.setShortsQuickPlaybackRateOpacity(shortsControls.getShortsQuickPlaybackRatePanel(), '')
@@ -302,9 +308,7 @@ export function useVideoPointerGestures({
   return {
     handleVideoZoomPointerDown,
     handleVideoZoomClickCapture,
-    setTemporaryPlaybackRatePointerId: value => { temporaryPlaybackRatePointerId = value },
-    setTemporaryPlaybackRatePointerCancelled: value => { temporaryPlaybackRatePointerCancelled = value },
-    setSuppressTemporaryPlaybackRateClick: value => { suppressTemporaryPlaybackRateClick = value },
+    resetTemporaryPlaybackRatePointer,
     handleTemporaryPlaybackRatePointerDown,
     handleTemporaryPlaybackRatePointerUp,
     handlePlayerTouchEnd,

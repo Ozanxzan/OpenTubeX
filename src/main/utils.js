@@ -79,6 +79,34 @@ export function isNonPublicNetworkAddress(address) {
 }
 
 /**
+ * @param {string} hostname
+ * @param {(hostname: string) => Promise<string[]>} resolveAddresses
+ * @returns {Promise<string[]>} no addresses for hosts that cannot be resolved
+ */
+export async function lookupHost(hostname, resolveAddresses) {
+  const host = hostname.replaceAll(/^\[|\]$/g, '')
+  try {
+    return isIP(host) ? [host] : (await resolveAddresses(host)).filter(address => isIP(address))
+  } catch {
+    return []
+  }
+}
+
+/**
+ * Whether a URL's host is this computer, a private address or a name that only
+ * local networks use, without looking it up. A proxy resolves names itself, so
+ * for a proxied request a lookup here would only tell the local resolver which
+ * site the user visits.
+ *
+ * @param {string} hostname
+ */
+export function isNonPublicNetworkHost(hostname) {
+  return isIP(hostname.replaceAll(/^\[|\]$/g, ''))
+    ? isNonPublicNetworkAddress(hostname)
+    : /^[^.]+$|\.(?:localhost|local|internal|lan|home\.arpa)$/.test(hostname.replace(/\.$/, ''))
+}
+
+/**
  * Whether an authentication challenge comes from the enabled custom proxy, so
  * its saved credentials are never sent to a system or other proxy.
  * @param {{ isProxy: boolean, host: string, port: number }} authInfo
@@ -141,10 +169,8 @@ export function isOpenTubeXUrl(url) {
 
   if (url instanceof URL) {
     url_ = url
-  } else if (typeof url === 'string') {
-    url_ = URL.parse(url)
   } else {
-    return false
+    url_ = URL.parse(url)
   }
 
   if (process.env.NODE_ENV === 'development') {
@@ -159,20 +185,24 @@ export function isOpenTubeXUrl(url) {
  * Reads at most `limit` bytes of a response body and cancels the rest.
  * @param {Response} response
  * @param {number} limit
+ * @param {AbortSignal} [signal] ends the read of a body that stalls. The
+ *   result then holds what arrived until then, so check the signal too.
  * @returns {Promise<{ data: Buffer, complete: boolean }>}
  */
-export async function readAtMost(response, limit) {
+export async function readAtMost(response, limit, signal) {
   const chunks = []
   let size = 0
   if (!response.body) return { data: Buffer.alloc(0), complete: true }
 
   const reader = response.body.getReader()
+  const stop = () => { reader.cancel().catch(() => {}) }
+  signal?.addEventListener('abort', stop, { once: true })
   try {
     for (let read = await reader.read(); !read.done; read = await reader.read()) {
       chunks.push(read.value)
       size += read.value.byteLength
       if (size > limit) {
-        reader.cancel().catch(() => {})
+        stop()
         return { data: Buffer.concat(chunks).subarray(0, limit), complete: false }
       }
     }

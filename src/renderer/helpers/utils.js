@@ -7,6 +7,7 @@ import { rememberOpenedTabAvatar } from '../tabs/openedTabAvatars'
 import { UnsupportedPlayerActions } from '../../constants'
 import { getSearchHistoryEntryKey } from '../../search-history'
 import { getPreferredShortThumbnailUrl } from './player/shorts'
+import { getLocalesWithFallback } from './dateFormat'
 import { isRoundedNumber } from './viewCounts'
 import { morphIntoNewTab } from './viewTransitions'
 import { isExternalMediaHistoryId } from './externalMediaHistory'
@@ -19,9 +20,6 @@ import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText } from '../../platforms/re
 import { readImportFileText } from './import/records'
 export { calculatePublishedDate, extractNumberFromString, escapeHTML, CHANNEL_HANDLE_REGEX, getChannelHandleFromUrl }
 export { formatDurationAsTimestamp } from './durationFormat'
-
-// allowed characters in channel handle: A-Z, a-z, 0-9, -, _, .
-// https://support.google.com/youtube/answer/11585688#change_handle
 
 /**
  * @param {string} sortPreference
@@ -341,46 +339,17 @@ export const ERROR_TOAST_ICON = ['fas', 'circle-exclamation']
  * @param {AbortSignal} abortSignal
  */
 export function showToast(message, time = null, action = null, abortSignal = null) {
-  let image = null
-  let avatar = false
-  let icon = null
-  let buttons = []
-  let buttonAction = null
-  let verticalButtons = false
-  let dismissible = true
-  let dismissOnAction = true
-  let important = false
-  let onClose = null
-
   // Allow calling with a single options object while staying backwards compatible
   // with the positional (message, time, action, abortSignal) signature
-  if (message !== null && typeof message === 'object') {
-    ({ message, time = null, action = null, abortSignal = null, image = null, avatar = false, icon = null, buttons = [], buttonAction = null, verticalButtons = false, dismissible = true, dismissOnAction = true, important = false, onClose = null } = message)
-  }
+  const detail = message !== null && typeof message === 'object' ? message : { message, time, action, abortSignal }
 
   // Sometimes caller just pass user setting based value in and it can be zero
-  if (time === 0) {
-    console.warn('showToast called with time: 0', { message, time, action, abortSignal })
-    onClose?.()
+  if (detail.time === 0) {
+    console.warn('showToast called with time: 0', detail)
+    detail.onClose?.()
     return
   }
 
-  const detail = {
-    message,
-    time,
-    action,
-    abortSignal,
-    image,
-    avatar,
-    icon,
-    buttons,
-    buttonAction,
-    verticalButtons,
-    dismissible,
-    dismissOnAction,
-    important,
-    onClose,
-  }
   if (!toastListenerReady) {
     pendingToastEvents.push(detail)
     if (pendingToastEvents.length > MAX_PENDING_TOAST_EVENTS) pendingToastEvents.shift().onClose?.()
@@ -516,9 +485,29 @@ export function isUnloadedBackgroundTabClick(event) {
     event.ctrlKey && event.altKey && !event.shiftKey
 }
 
-function isPresentedTabIncognito() {
+/** @param {string | null} tabId the tab that opens a page, `null` for the presented one */
+function isOpenerIncognito(tabId) {
   const navigation = getTabNavigationService()
-  return navigation.store.getters.getTabIncognito(navigation.getPresentedTabId()) === true
+  return navigation.store.getters.getTabIncognito(tabId ?? navigation.getPresentedTabId()) === true
+}
+
+/**
+ * Opening a tab is seeing its news and an unloaded video, though its page, which
+ * marks them otherwise, waits for the tab to be selected.
+ * @param {string} path
+ * @param {object | undefined} query
+ * @param {boolean} lazyLoad
+ */
+function markBackgroundTabSeen(path, query, lazyLoad) {
+  import('./notificationHistory')
+    .then(({ markBackgroundTabNotificationsRead }) => markBackgroundTabNotificationsRead(path, query))
+    .catch(error => console.error('Failed to mark the news of a background tab read', error))
+  const videoId = lazyLoad ? /^\/watch\/([^/]+)/.exec(path)?.[1] : undefined
+  if (videoId) {
+    import('../store/index')
+      .then(({ default: store }) => store.dispatch('markSubscriptionVideoAsSeen', videoId))
+      .catch(error => console.error('Failed to mark an unloaded video tab as seen', error))
+  }
 }
 
 /**
@@ -538,8 +527,9 @@ function isPresentedTabIncognito() {
  * @param {object} [params.query] the query params to use (optional)
  * @param {string} [params.searchQueryText] the text to show in the search bar in the new window (optional)
  * @param {EventTarget | null} [params.morphFrom] the clicked element, which morphs into the new tab
+ * @param {string | null} [params.tabId] the logical tab that opens the page, if not the presented one
  */
-export function openInternalPath({ path, query = undefined, doCreateNewWindow = false, doCreateNewTab = false, makeActive = true, lazyLoad = false, incognito = false, title = undefined, thumbnail = null, avatar = null, searchQueryText = null, morphFrom = null }) {
+export function openInternalPath({ path, query = undefined, doCreateNewWindow = false, doCreateNewTab = false, makeActive = true, lazyLoad = false, incognito = false, title = undefined, thumbnail = null, avatar = null, searchQueryText = null, morphFrom = null, tabId = null }) {
   // A new window has its own renderer, which loads the avatar with the page.
   if (!doCreateNewWindow) rememberOpenedTabAvatar(path, query, avatar)
 
@@ -559,87 +549,58 @@ export function openInternalPath({ path, query = undefined, doCreateNewWindow = 
         lazyLoad,
         ...(incognito && { isIncognito: true }),
         inheritFromOpener: true,
-        openerTabId: getTabNavigationService().getPresentedTabId(),
+        openerTabId: tabId ?? getTabNavigationService().getPresentedTabId(),
         preloadInBackground: !makeActive && !lazyLoad && path.startsWith('/watch/')
       })
       const creation = morphFrom ? morphIntoNewTab(morphFrom, createTab) : createTab()
       if (!makeActive) {
-        // Opening it is seeing its news, though its page waits for the tab to be
-        // selected. Incognito tabs leave no trace.
-        creation
-          .then(async tab => {
-            if (!tab || tab.isIncognito) return
-            const { markBackgroundTabNotificationsRead } = await import('./notificationHistory')
-            await markBackgroundTabNotificationsRead(path, query)
-          })
-          .catch(error => console.error('Failed to mark the news of a background tab read', error))
-      }
-      const videoId = /^\/watch\/([^/]+)/.exec(path)?.[1]
-      if (lazyLoad && !makeActive && videoId) {
-        // Its Watch page, which marks the video as seen, loads only once the
-        // tab is opened. Incognito tabs leave it new.
-        creation
-          .then(async tab => {
-            if (!tab || tab.isIncognito) return
-            const { default: store } = await import('../store/index')
-            await store.dispatch('markSubscriptionVideoAsSeen', videoId)
-          })
-          .catch(error => console.error('Failed to mark an unloaded video tab as seen', error))
-      }
-      if (lazyLoad && !makeActive && !title) {
         creation
           .then(async tab => {
             if (!tab) return
-            const { resolveUnloadedTabTitle } = await import('./unloadedTabTitles')
-            await resolveUnloadedTabTitle(tab.id, path, query)
+            // Incognito tabs leave no trace.
+            if (!tab.isIncognito) markBackgroundTabSeen(path, query, lazyLoad)
+            if (lazyLoad && !title) {
+              const { resolveUnloadedTabTitle } = await import('./unloadedTabTitles')
+              await resolveUnloadedTabTitle(tab.id, path, query)
+            }
           })
-          .catch(error => console.error('Failed to title an unloaded tab', error))
+          .catch(error => console.error('Failed to open or title a background tab', error))
       }
       return creation
     } else if (doCreateNewWindow) {
       // Open in new window
       window.ftElectron.openInNewWindow(path, query, searchQueryText, incognito, title)
-    } else if (!incognito || isPresentedTabIncognito()) {
-      // Navigate in the presented logical tab. Without tabs, an incognito page
+    } else if (!incognito || isOpenerIncognito(tabId)) {
+      // Navigate in the logical tab that opens it. Without tabs, an incognito page
       // opens nowhere else, and a regular tab would keep it in its history.
       getTabNavigationService().pushPresented({
         path,
         query,
         state: title ? { tabTitle: title } : undefined
-      })
+      }, tabId)
     }
   } else if (process.env.IS_CAPACITOR) {
     if ((doCreateNewTab || doCreateNewWindow) && getCapacitorTabService().tabsEnabled) {
       const service = getCapacitorTabService()
-      return service.createTab({ path, query }, title, makeActive, { incognito, fromLink: true, lazyLoad }).then(tabId => {
+      return service.createTab({ path, query }, title, makeActive, { incognito: incognito || isOpenerIncognito(tabId), lazyLoad }).then(tabId => {
         if (tabId && !makeActive) {
           // Callers that open several lazily loaded tabs at once confirm them together.
           if (!process.env.IS_IOS && !lazyLoad) {
             showToast({ message: i18n.global.t('Context Menu.Opened in a Background Tab'), image: thumbnail })
           }
           // As in Electron. Incognito tabs, also those opened from one, leave no trace.
-          if (!service.store.getters.getTabIncognito(tabId)) {
-            import('./notificationHistory')
-              .then(({ markBackgroundTabNotificationsRead }) => markBackgroundTabNotificationsRead(path, query))
-              .catch(error => console.error('Failed to mark the news of a background tab read', error))
-            // The Watch page, which marks the video as seen, waits for an unloaded tab to be selected.
-            const videoId = lazyLoad ? /^\/watch\/([^/]+)/.exec(path)?.[1] : undefined
-            if (videoId) {
-              Promise.resolve(service.store.dispatch('markSubscriptionVideoAsSeen', videoId))
-                .catch(error => console.error('Failed to mark an unloaded video tab as seen', error))
-            }
-          }
+          if (!service.store.getters.getTabIncognito(tabId)) markBackgroundTabSeen(path, query, lazyLoad)
         }
         return tabId
       })
     }
 
-    if (incognito && !isPresentedTabIncognito()) return
+    if (incognito && !isOpenerIncognito(tabId)) return
     return getTabNavigationService().pushPresented({
       path,
       query,
       state: title ? { tabTitle: title } : undefined
-    })
+    }, tabId)
   } else {
     // The web build has no tabs or windows of its own, so a Ctrl/middle/Shift+click
     // is handed to the browser, pointed at this app's route for the destination
@@ -886,14 +847,9 @@ export function showExternalPlayerUnsupportedActionToast(externalPlayer, action)
 }
 
 export function getVideoParamsFromUrl(url) {
-  /** @type {URL} */
-  let urlObject
+  const urlObject = URL.parse(url)
   const paramsObject = { videoId: null, timestamp: null, playlistId: null, commentId: null, isShort: false }
-  try {
-    urlObject = new URL(url)
-  } catch {
-    return paramsObject
-  }
+  if (urlObject === null) return paramsObject
 
   function extractParams(videoId) {
     paramsObject.videoId = videoId
@@ -977,16 +933,15 @@ export function getVideoParamsFromUrl(url) {
 }
 
 const FIRST_LETTER_REGEX = /[\p{L}]/u
-const DISTRACTION_FREE_REGEX_CACHE = new Map()
+const UPPER_CASE_REGEX = /[\p{Lu}']{3,}/ug
 
 /**
  * This will match sequences of upper case characters and convert them into title cased words.
  * This will also match excessive strings of punctionation and convert them to one representative character
  * @param {string} title the title to process
- * @param {number} minUpperCase the minimum number of consecutive upper case characters to match
  * @returns {string} the title with upper case characters removed and punctuation normalized
  */
-export function toDistractionFreeTitle(title, minUpperCase = 3) {
+export function toDistractionFreeTitle(title) {
   const capitalizedWord = (word) => {
     const index = word.search(FIRST_LETTER_REGEX)
     if (index === -1) return word
@@ -995,15 +950,10 @@ export function toDistractionFreeTitle(title, minUpperCase = 3) {
     return chars.join('')
   }
 
-  let reg = DISTRACTION_FREE_REGEX_CACHE.get(minUpperCase)
-  if (!reg) {
-    reg = RegExp(`[\\p{Lu}']{${minUpperCase},}`, 'ug')
-    DISTRACTION_FREE_REGEX_CACHE.set(minUpperCase, reg)
-  }
   return title
     .replaceAll(/!{2,}/g, '!')
     .replaceAll(/[!?]{2,}/g, '?')
-    .replace(reg, x => capitalizedWord(x.toLowerCase()))
+    .replaceAll(UPPER_CASE_REGEX, x => capitalizedWord(x.toLowerCase()))
 }
 
 // Constructing Intl formatters is expensive and some of them are used once per list item,
@@ -1027,17 +977,7 @@ export function formatNumber(number, options = undefined) {
   if (!Number.isFinite(number)) return ''
 
   const locale = i18n.global.locale.value
-  let key
-  if (!options) {
-    key = locale
-  } else if (options === COMPACT_VIEW_COUNT_OPTIONS) {
-    key = `${locale}|compact`
-  } else if (options === COMPACT_SUBSCRIBER_OPTIONS) {
-    key = `${locale}|compact3`
-  } else {
-    // Sorted keys give equivalent option objects the same formatter.
-    key = `${locale}|${JSON.stringify(options, Object.keys(options).sort())}`
-  }
+  const key = options ? `${locale}|${JSON.stringify(options)}` : locale
   let formatter = numberFormatCache.get(key)
 
   if (!formatter) {
@@ -1088,7 +1028,7 @@ export function getCachedRelativeTimeFormat(locale, numeric = 'always') {
   let formatter = relativeTimeFormatCache.get(key)
 
   if (!formatter) {
-    formatter = new Intl.RelativeTimeFormat([locale, 'en'], { numeric })
+    formatter = new Intl.RelativeTimeFormat(getLocalesWithFallback(locale), { numeric })
     relativeTimeFormatCache.set(key, formatter)
   }
 

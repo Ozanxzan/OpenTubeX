@@ -642,7 +642,6 @@ History:
   History Older Than Days Removed: S'ha suprimit l'historial de reproducció anterior a 1 dia | S'ha suprimit l'historial de reproducció anterior a {days} dies | S'ha suprimit l'historial de reproducció anterior a {days} dies
   Any Date: Qualsevol data
 Settings:
-  Experimental Badge: Experimental
   YouTube Account Settings:
     Watch Posted Comments: "Segueix les respostes als comentaris que publico"
     YouTube Account Settings: "Compte de YouTube"
@@ -1669,7 +1668,7 @@ Settings:
     Managed Tools Update Started Template: S'ha trobat una actualització per a {tools}. S'està baixant…
     Managed Tools Update Finished Template: Ha acabat l'actualització de {tools}
     Managed Tools Update Available Template: Hi ha una actualització disponible per a {tools}.
-    Managed Tools Update Source Notice: "OpenTubeX la baixa directament de GitHub, de manera que F-Droid i les altres botigues d'aplicacions no la comproven."
+    Managed Tools Update Source Notice: "Les actualitzacions venen directament de GitHub, de manera que F-Droid i les altres botigues d'aplicacions no les comproven."
     Update Managed Tools: Actualitza
     Managed Tools Download Error Template: 'No s''han pogut baixar les eines gestionades: {errors}'
     Download Folder: Carpeta de baixades
@@ -2229,6 +2228,8 @@ Settings:
     Import backup formats: "Formats admesos: OpenTubeX (.zip), còpia de seguretat de NewPipe (.zip)"
     Feeds Skipped: "S'han omès els pòdcasts i altres canals. Per seguir-los, activa els canals RSS a Subscripcions › Canals RSS i importa-hi el fitxer."
   Sync Settings:
+    Deletion Interrupted: "La supressió s'ha interromput abans que el servidor respongués. És possible que el compte ja s'hagi suprimit. Comproveu la connexió i torneu-ho a provar."
+    Separate profiles not supported: "Aquesta versió del servidor no admet la sincronització de perfils separats. Les seves dades es queden en aquest dispositiu."
     Saved Privacy Key Login Hint: "Aquest dispositiu encara té la clau de privadesa d'aquest compte, així que podeu deixar buida la frase de pas de privadesa."
     Pairing Unavailable: "Per vincular amb un altre dispositiu cal un servidor de sincronització amb una adreça https:// que admeti la vinculació segura."
     Saved Privacy Key Rejected: "La clau de privadesa desada en aquest dispositiu ja no desbloqueja les dades sincronitzades. Introduïu la frase de pas de privadesa."
@@ -3780,6 +3781,7 @@ Tooltips:
     Apply Grayscale To: "\"Vídeos i imatges\" manté la interfície en color i posa en gris el contingut, com ara vídeos, miniatures i avatars. \"Vídeos i imatges no baixats\" també manté en color els vídeos baixats."
     Daily Watch Time Limit: "Compta el que heu mirat avui en tots els dispositius que sincronitzen les estadístiques de visualització, inclosos els vídeos curts."
     Daily Shorts Limit: "Compta els vídeos curts que heu mirat avui en aquest dispositiu."
+    Limits Without Watch Statistics: "El temps que mireu mentre les estadístiques de visualització estan desactivades deixa de comptar després de reiniciar l'aplicació."
     Take a Break Reminder: "Posa en pausa el vídeo després d'aquest temps de visualització. Una pausa de 10 minuts o més reinicia el recompte."
     Bedtime Reminder: "Posa en pausa el vídeo i us recorda que deixeu de mirar vídeos entre l'hora d'inici i la de final."
     Shorten View Counts: "Mostra en format abreujat els recomptes que YouTube ja ha arrodonit, com 14 k en lloc de 14.000. Els recomptes exactes es mostren sencers."
@@ -4550,6 +4552,7 @@ Text Translation:
   Unknown Language: "Es desconeix la llengua d'aquest text"
   Already In Language: "Aquest missatge ja és en {language}"
   Confirm Download: "Per traduir {source} → {target} en aquest dispositiu calen models de llengua ({size}) de {host}."
+  Confirm Engine Download: "Per traduir en aquest dispositiu calen el motor de traducció de Mozilla, que és un programa, i models de llengua ({size}). Es baixen directament de {host}, de manera que F-Droid i les altres botigues d'aplicacions no els comproven."
   Browser Not Allowed To Download: "Mozilla només permet que Firefox i Safari baixin els seus models de llengua. Obriu l'aplicació web en un d'ells per traduir al dispositiu."
 Invidious:
   Errors:

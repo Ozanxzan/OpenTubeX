@@ -158,8 +158,7 @@ for (const [name, videoInfo] of [['a paid video', { paidContent: 'offered', avai
 
 test('removes the skeleton before community chapters finish loading', async () => {
   const watch = {}
-  let finishChapters
-  const chapters = new Promise(resolve => { finishChapters = resolve })
+  const { promise: chapters, resolve: finishChapters } = Promise.withResolvers()
   const loading = loadMetadata({
     playability_status: { status: 'OK' },
     basic_info: { title: 'Ready video', duration: 42 },
@@ -195,8 +194,7 @@ test('loads popularity independently of hidden chapters', async () => {
 
 for (const change of ['none', 'navigation', 'reload', 'hide chapters']) {
   test(`handles late community chapters after ${change}`, async () => {
-    let finishChapters
-    const chapters = new Promise(resolve => { finishChapters = resolve })
+    const { promise: chapters, resolve: finishChapters } = Promise.withResolvers()
     const watch = await loadMetadata({
       playability_status: { status: 'OK' },
       basic_info: { title: 'Ready video', duration: 42 },
@@ -219,8 +217,7 @@ for (const change of ['none', 'navigation', 'reload', 'hide chapters']) {
 
 for (const change of ['none', 'navigation', 'reload']) {
   test(`handles late promotion details after ${change}`, async () => {
-    let finishPromotion
-    const paidPromotionPromise = new Promise(resolve => { finishPromotion = resolve })
+    const { promise: paidPromotionPromise, resolve: finishPromotion } = Promise.withResolvers()
     const watch = await loadMetadata({
       playability_status: { status: 'OK' },
       basic_info: { title: 'Ready video', duration: 42 },
@@ -240,8 +237,7 @@ for (const change of ['none', 'navigation', 'reload']) {
 
 for (const response of [[], [{ title: 'Stale community chapter', startSeconds: 0, endSeconds: 42 }]]) {
   test(`preserves fallback chapters after a failed local manifest and ${response.length ? 'nonempty' : 'empty'} late community response`, async () => {
-    let finishChapters
-    const chapters = new Promise(resolve => { finishChapters = resolve })
+    const { promise: chapters, resolve: finishChapters } = Promise.withResolvers()
     const fallbackChapters = [{ title: 'Fallback chapter', startSeconds: 0, endSeconds: 42 }]
     const watch = await loadMetadata({
       playability_status: { status: 'OK' }, basic_info: { title: 'Ready video', duration: 42 }, page: [],
@@ -432,8 +428,7 @@ test('keeps link titles and icons of an untranslated description with the origin
   // A translated description can drop links, so the original runs come from a request in the video's language
   const translatedContent = descriptionPanel()
   translatedContent.items[2].attributed_description_body_text = Misc.Text.fromAttributed({ content: 'Schau  weiter' })
-  let resolveOriginal
-  const originalRequest = new Promise(resolve => { resolveOriginal = resolve })
+  const { promise: originalRequest, resolve: resolveOriginal } = Promise.withResolvers()
   const translated = await loadMetadata({
     playability_status: { status: 'OK' },
     basic_info: { title: 'Original title', short_description: 'Watch https://youtu.be/AAAAAAAAAAA next', view_count: 0 },
@@ -466,8 +461,7 @@ test('retrieves a missing title from oEmbed', async () => {
 for (const state of ['cached', 'in flight']) {
   test(`reuses the ${state} original-language title request`, async () => {
     let requests = 0
-    let respond
-    const response = new Promise(resolve => { respond = resolve })
+    const { promise: response, resolve: respond } = Promise.withResolvers()
     const { getOembedTitle } = await loadModule('src/renderer/helpers/utils.js', {
       fetch() {
         requests++
@@ -490,10 +484,31 @@ for (const state of ['cached', 'in flight']) {
   })
 }
 
+for (const change of ['none', 'navigation']) {
+  test(`handles a music lookup that ends after the video started after ${change}`, async t => {
+    t.mock.timers.enable({ apis: ['setTimeout'] })
+    const lookup = Promise.withResolvers()
+    const watch = await loadMetadata({
+      playability_status: { status: 'OK' },
+      basic_info: { title: 'Ready video', duration: 42 },
+      page: [],
+    }, 'disabled', {
+      loadIsMusicGenre: () => {
+        setImmediate(() => t.mock.timers.tick(1000))
+        return lookup.promise
+      },
+    })
+    assert.equal(watch.videoGenreIsMusic, false)
+    if (change === 'navigation') watch.isCurrentVideoLoad = () => false
+    lookup.resolve(true)
+    await new Promise(resolve => setImmediate(resolve))
+    assert.equal(watch.videoGenreIsMusic, change === 'none')
+  })
+}
+
 for (const change of ['navigation', 'another title source']) {
   test(`ignores a late oEmbed title after ${change}`, async () => {
-    let respond
-    const title = new Promise(resolve => { respond = resolve })
+    const { promise: title, resolve: respond } = Promise.withResolvers()
     const watch = await loadMetadata({ playability_status: { status: 'OK' }, basic_info: {}, page: [] }, 'disabled', {
       getOembedTitle: () => title,
     })

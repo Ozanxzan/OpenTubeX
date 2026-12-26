@@ -1,5 +1,6 @@
 import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText } from '../../../platforms/request.js'
-import { isYouTubeSubtitleUrl } from '../../../youtubeSubtitle.js'
+import { getTranslationLanguage, isYouTubeSubtitleUrl } from '../../../youtubeSubtitle.js'
+import { mapConcurrently } from '../concurrent-map.js'
 
 // Downloads translate captions the same way in yt-dlp, see
 // src/ytDlpPlugins/opentubex_caption_translation.py; keep the two in sync.
@@ -23,17 +24,14 @@ export function getCaptionTranslationLanguage(url) {
   if (!isYouTubeSubtitleUrl(url)) return null
   const params = new URL(url).searchParams
   const targetLanguage = params.get('tlang')
-  if (!targetLanguage) return null
-  // yt-dlp names translations of uploaded tracks after both, e.g. `de-en` or `de-en-<track name>`
-  const source = params.get('lang')?.replaceAll(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  return (source && targetLanguage.match(new RegExp(`^(.+?)-${source}(?:-.+)?$`))?.[1]) || targetLanguage
+  return targetLanguage ? getTranslationLanguage(targetLanguage, params.get('lang')) : null
 }
 
 /**
  * @param {string} text
  * @returns {{ start: string, end: string, text: string }[]}
  */
-export function parseSrt(text) {
+function parseSrt(text) {
   const cues = []
   for (const block of text.replace(/^\uFEFF/, '').split(/\r?\n(?:[ \t]*\r?\n)+/)) {
     const lines = block.trim().split(/\r?\n/)
@@ -50,7 +48,7 @@ export function parseSrt(text) {
  * @param {'srt' | 'vtt'} format
  * @returns {string}
  */
-export function serializeSubtitle(cues, format) {
+function serializeSubtitle(cues, format) {
   if (format === 'srt') {
     return cues.map((cue, index) => `${index + 1}\n${cue.start} --> ${cue.end}\n${cue.text}\n`).join('\n')
   }
@@ -69,7 +67,7 @@ const MAX_SENTENCE_CHARACTERS = 250
  * @param {string[]} texts
  * @returns {number[][]} the indices of each sentence's cues
  */
-export function groupSentences(texts) {
+function groupSentences(texts) {
   const sentences = []
   let sentence = []
   let length = 0
@@ -96,7 +94,7 @@ const WITHOUT_SPACES = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{
  * @param {number[]} weights
  * @returns {string[]}
  */
-export function distributeText(text, weights) {
+function distributeText(text, weights) {
   const trimmed = text.trim()
   const separator = /\s/.test(trimmed) || !WITHOUT_SPACES.test(trimmed) ? ' ' : ''
   const units = separator ? trimmed.split(/\s+/) : Array.from(trimmed)
@@ -123,7 +121,7 @@ export function distributeText(text, weights) {
  * @param {(text: string) => Promise<string>} translate
  * @returns {Promise<string[]>} the translated text of each cue, empty for cues the translation got too short for
  */
-export async function translateCues(texts, translate) {
+async function translateCues(texts, translate) {
   const batches = [[]]
   let length = 0
   for (const sentence of groupSentences(texts)) {
@@ -148,11 +146,7 @@ export async function translateCues(texts, translate) {
     sentences.flat().forEach((index, partIndex) => { translated[index] = parts[partIndex] })
   }
 
-  let next = 0
-  const worker = async () => {
-    while (next < batches.length) await translateBatch(batches[next++])
-  }
-  await Promise.all(Array.from({ length: Math.min(MAX_PARALLEL_REQUESTS, batches.length) }, worker))
+  await mapConcurrently(batches, MAX_PARALLEL_REQUESTS, translateBatch)
   return translated
 }
 

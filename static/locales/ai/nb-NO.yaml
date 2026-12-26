@@ -473,7 +473,6 @@ History:
   Any Date: Hvilken som helst dato
 Settings:
   Restart Required: 'Omstart kreves'
-  Experimental Badge: Eksperimentell
   YouTube Account Settings:
     Watch Posted Comments: "Overvåk kommentarer jeg legger ut, for svar"
     YouTube Account Settings: "YouTube-konto"
@@ -1385,7 +1384,7 @@ Settings:
     Managed Tools Update Started Template: Fant en oppdatering for {tools}. Laster ned…
     Managed Tools Update Finished Template: Oppdateringen av {tools} er fullført
     Managed Tools Update Available Template: En oppdatering er tilgjengelig for {tools}.
-    Managed Tools Update Source Notice: "OpenTubeX laster den ned direkte fra GitHub, så F-Droid og andre appbutikker kontrollerer den ikke."
+    Managed Tools Update Source Notice: "Oppdateringer kommer direkte fra GitHub, så F-Droid og andre appbutikker kontrollerer dem ikke."
     Update Managed Tools: Oppdater
     Managed Tools Download Error Template: 'Kunne ikke laste ned de administrerte verktøyene: {errors}'
     Download Folder: Nedlastingsmappe
@@ -1877,6 +1876,8 @@ Settings:
     Import backup formats: "Støttede formater: OpenTubeX (.zip), NewPipe-sikkerhetskopi (.zip)"
     Feeds Skipped: Podkaster og andre strømmer ble hoppet over. Slå på RSS-strømmer under Abonnementer › RSS-strømmer, og importer deretter filen der for å følge dem.
   Sync Settings:
+    Deletion Interrupted: "Slettingen ble avbrutt før serveren svarte. Kontoen din kan allerede være slettet. Sjekk tilkoblingen og prøv igjen."
+    Separate profiles not supported: "Denne serverversjonen støtter ikke synkronisering av separate profiler. Dataene deres blir værende på denne enheten."
     Saved Privacy Key Login Hint: "Denne enheten har fortsatt personvernnøkkelen for denne kontoen, så du kan la personvernpassordfrasen stå tom."
     Pairing Unavailable: "Paring med en annen enhet krever en synkroniseringsserver med en https://-adresse som støtter sikker paring."
     Saved Privacy Key Rejected: "Den lagrede personvernnøkkelen på denne enheten låser ikke lenger opp de synkroniserte dataene. Skriv inn personvernpassordfrasen din."
@@ -3209,6 +3210,7 @@ Tooltips:
     Apply Grayscale To: "«Videoer og bilder» beholder fargene i grensesnittet og gjør innhold som videoer, miniatyrbilder og avatarer grått. «Videoer og bilder som ikke er lastet ned» beholder også fargene i nedlastede videoer."
     Daily Watch Time Limit: "Teller det du har sett i dag på alle enheter som synkroniserer seerstatistikk, inkludert Shorts."
     Daily Shorts Limit: "Teller Shorts du har sett på denne enheten i dag."
+    Limits Without Watch Statistics: "Tid du ser mens seerstatistikk er slått av, teller ikke lenger med etter at du har startet appen på nytt."
     Take a Break Reminder: "Setter videoen på pause etter så lang seertid. En pause på 10 minutter eller mer starter tellingen på nytt."
     Bedtime Reminder: "Setter videoen på pause og minner deg på å slutte å se mellom start- og sluttidspunktet."
     Shorten View Counts: "Viser tall som YouTube allerede har avrundet, i kortform, for eksempel 14k i stedet for 14 000. Nøyaktige tall vises i sin helhet."
@@ -3925,6 +3927,7 @@ Text Translation:
   Unknown Language: "Språket i denne teksten er ukjent"
   Already In Language: "Denne meldingen er allerede på {language}"
   Confirm Download: "Oversettelse fra {source} til {target} på denne enheten trenger språkmodeller ({size}) fra {host}."
+  Confirm Engine Download: "Oversettelse på denne enheten trenger Mozillas oversettelsesmotor, som er et program, og språkmodeller ({size}). De lastes ned direkte fra {host}, så F-Droid og andre appbutikker kontrollerer dem ikke."
   Browser Not Allowed To Download: "Mozilla lar bare Firefox og Safari laste ned språkmodellene sine. Åpne nettappen i en av dem for å oversette på enheten."
 Invidious:
   Errors:

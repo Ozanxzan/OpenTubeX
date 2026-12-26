@@ -4,27 +4,14 @@ import { getExternalMediaPlatformIcon, getExternalMediaUrl } from './tabPageIcon
 import { getCapacitorTabAvatar } from './capacitorTabAvatars.js'
 import { getKnownTabAvatarUrl } from './openedTabAvatars.js'
 import { getVideoThumbnailUrl } from '../helpers/utils'
+import { getTabAvatarPath } from '../../tabAvatarRoute.js'
 
 export { getTabPageIcon } from './tabPageIcon'
 
 export function getSyncedTabPreview(tab) {
-  try {
-    const url = new URL(getSyncTabRoute(tab.url), window.location.origin)
-    return { ...tab, route: { path: url.pathname, fullPath: `${url.pathname}${url.search}${url.hash}` } }
-  } catch {
-    return tab
-  }
-}
-
-/**
- * Resolve the fallback preview image for a tab when no screenshot has been
- * captured yet. Channel and video tabs use cached creator pictures; other
- * external-media sites use the site's conventional favicon.
- * @param {{ route?: { path?: string, fullPath?: string, query?: { url?: string } }, url?: string }} tab
- * @returns {string | null}
- */
-export function getTabPreviewFallbackUrl(tab) {
-  return getTabAvatarUrl(tab)
+  const url = URL.parse(getSyncTabRoute(tab.url), window.location.origin)
+  if (!url) return tab
+  return { ...tab, route: { path: url.pathname, fullPath: `${url.pathname}${url.search}${url.hash}` } }
 }
 
 /**
@@ -36,6 +23,12 @@ export function isPageCapture(url) {
   return typeof url === 'string' && url.startsWith('data:')
 }
 
+/**
+ * Channel and video tabs use cached creator pictures; other external-media
+ * sites use the site's conventional favicon.
+ * @param {{ avatarUrl?: string, route?: { path?: string, fullPath?: string, query?: { url?: string } }, url?: string }} tab
+ * @returns {string | null}
+ */
 export function getTabAvatarUrl(tab) {
   if (tab?.avatarUrl) return tab.avatarUrl
   if (process.env.IS_CAPACITOR) {
@@ -53,6 +46,15 @@ export function getTabAvatarUrl(tab) {
   }
 
   return null
+}
+
+/**
+ * The tab and page an avatar belongs to, the `subject` of its FtRetryImage.
+ * @param {{ id?: string, route?: { path?: string, fullPath?: string } }} tab
+ * @returns {string}
+ */
+export function getTabAvatarSubject({ id, route }) {
+  return `${id}:${route?.path === '/external-media' ? route.fullPath : getTabAvatarPath(route?.path)}`
 }
 
 /**

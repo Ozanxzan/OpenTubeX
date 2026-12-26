@@ -3,14 +3,14 @@
     class="subscriptionsPage"
     @contextmenu="handleFeedContextMenu"
     @pointerdown="startFeedTabHold"
-    @pointermove="moveFeedTabHold"
+    @pointermove="feedTabHold?.move($event)"
     @pointerup="cancelFeedTabHold"
     @pointercancel="cancelFeedTabHold"
   >
     <FtCard class="card">
       <div
         ref="headerRef"
-        class="subscriptionsHeader"
+        class="pageHeader subscriptionsHeader"
         :class="{
           singleRow: headerFitsOneRow,
           compactTabs,
@@ -62,7 +62,6 @@
               <FtTabs
                 ref="tabsContainerRef"
                 class="tabs"
-                role="tablist"
                 :aria-label="$t('Subscriptions.Subscriptions Tabs')"
               >
                 <!-- eslint-disable-next-line vuejs-accessibility/interactive-supports-focus -->
@@ -162,17 +161,18 @@
                     <FtSelect
                       v-if="currentTab === 'platforms' && followedPlatforms.length > 1"
                       class="headerSortSelect headerFilterSelect"
+                      hide-label
                       :placeholder="$t('Subscriptions.Platforms.Platform')"
                       :value="activePlatformFeedFilter"
                       :select-names="platformFilterOptions.map(option => option.label)"
                       :select-values="platformFilterOptions.map(option => option.id)"
                       :option-icons="platformFilterOptions.map(option => option.icon)"
-                      :icon="['fas', 'filter']"
                       @change="setPlatformFeedFilter"
                     />
                     <FtSelect
                       v-if="currentTab === 'feeds' && followedRssFeeds.length > 1"
                       class="headerSortSelect headerFilterSelect"
+                      hide-label
                       searchable
                       :placeholder="$t('Subscriptions.RSS Feeds.Feed')"
                       :value="activeRssFeedFilter"
@@ -180,7 +180,6 @@
                       :select-values="rssFeedFilterOptions.map(option => option.url)"
                       :option-icons="rssFeedFilterOptions.map(() => ['fas', 'rss'])"
                       :option-images="rssFeedFilterOptions.map(option => option.avatar)"
-                      :icon="['fas', 'filter']"
                       @change="setRssFeedFilter"
                     />
                   </div>
@@ -208,7 +207,6 @@
                     >
                       <FtIcon
                         :icon="['fas', 'check-double']"
-                        aria-hidden="true"
                       />
                       <span class="markAllSeenLabel">
                         {{ $t('Subscriptions.Mark All as Seen') }}
@@ -217,7 +215,6 @@
                   </Transition>
                 </Teleport>
                 <FtRefreshWidget
-                  embedded
                   class="headerRefreshWidget subscriptionsHeaderRefreshWidget"
                   :disable-refresh="refreshDisabled"
                   :last-refresh-timestamp="currentTabPanel.lastRefreshTimestamp"
@@ -237,13 +234,11 @@
           v-if="currentTab === 'new' && newFeedView === 'tabbed'"
           ref="newFeedTabsRef"
           class="newFeedTabs"
-          role="tablist"
           :aria-label="$t('Subscriptions.New Content Tabs')"
         >
           <button
             v-for="tab in visibleNewFeedTabs"
             :key="tab.id"
-            :ref="element => setNewFeedTabRef(tab.id, element)"
             class="newFeedTab"
             :class="{ selectedTab: currentNewFeedTab === tab.id }"
             type="button"
@@ -256,8 +251,7 @@
             :data-has-new-content="newFeedTabHasNewContent(tab.id)"
             :tabindex="currentNewFeedTab === tab.id ? 0 : -1"
             @click="changeNewFeedTab(tab.id)"
-            @keydown.left.right="switchNewFeedTab($event, tab.id)"
-            @keydown.home.end="switchNewFeedTab($event, tab.id)"
+            @keydown.left.right.home.end="selectAdjacentTab"
           >
             <span
               class="tabIcon"
@@ -287,24 +281,20 @@
         <FtTabs
           v-if="currentTab === 'platforms' && platformFeedView === 'tabbed'"
           class="newFeedTabs"
-          role="tablist"
           :aria-label="$t('Subscriptions.Platforms.Content Tabs')"
         >
           <button
             v-for="tab in platformFeedTabs"
             :key="tab.id"
-            :ref="element => setPlatformFeedTabRef(tab.id, element)"
             class="newFeedTab"
             :class="{ selectedTab: currentPlatformFeedTab === tab.id }"
             type="button"
             role="tab"
             :aria-selected="currentPlatformFeedTab === tab.id"
             aria-controls="subscriptionsPanel"
-            :data-platform-feed-tab="tab.id"
             :tabindex="currentPlatformFeedTab === tab.id ? 0 : -1"
             @click="changePlatformFeedTab(tab.id)"
-            @keydown.left.right="switchPlatformFeedTab($event, tab.id)"
-            @keydown.home.end="switchPlatformFeedTab($event, tab.id)"
+            @keydown.left.right.home.end="selectAdjacentTab"
           >
             <span class="tabIcon">
               <FtIcon
@@ -417,11 +407,13 @@ import { applyAnimationSpeed, finishTransition, getAnimationSpeedMultiplier } fr
 import { isReducedMotionEnabled } from '../../helpers/reducedMotion'
 import { createMobileNavigationScroll, lastScrollPosition, readScrollPosition, setLastScrollPosition } from '../../helpers/mobileNavigationScroll'
 import { lightHaptic } from '../../helpers/mobileHaptics'
+import { MENU_HOLD_DELAY, startPointerHold } from '../../helpers/pointerHold'
 import { ERROR_TOAST_ICON, getIconForSortPreference, showToast } from '../../helpers/utils'
 import store from '../../store/index'
 import { filterFollowedFeedItems } from '../../helpers/subscriptionFilters'
 import { useTabContext, useTabLifecycle } from '../../tabs/TabContext'
 import { getTabNavigationService } from '../../tabs/TabNavigationService'
+import { useContextMenuHold } from '../../composables/useContextMenuHold'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
 import { subscriptionFeedShowsGroup } from '../../composables/usePinnedNavigation'
 import { useRefreshAllSubscriptionFeeds } from '../../composables/useRefreshAllSubscriptionFeeds'
@@ -429,19 +421,21 @@ import { useVisibleSubscriptionTabs } from '../../composables/useVisibleSubscrip
 import { SUBSCRIPTION_TAB_DEFINITIONS, SUBSCRIPTIONS_CURRENT_TAB_STORAGE_KEY } from '../../helpers/subscriptionTabs'
 import { getTabIndexForKey } from '../../helpers/tabKeyNavigation'
 import { isSubscriptionRefreshReserved, takeSubscriptionFeedRefreshRequest } from '../../helpers/subscriptionFeedRefreshRequest'
+import { usePanelArrowNavigation } from '../../composables/usePanelArrowNavigation'
 import { useSubscriptionPremiereUpdates } from '../../composables/useSubscriptionPremiereUpdates'
 import { getSubscriptionsForFeed } from '../../helpers/subscription-channels'
+import { SUBSCRIPTION_FEEDS } from '../../helpers/subscriptionFeeds'
 import { getEnabledSubscriptionFeedSources, getNewSubscriptionFeedSources, isNewSubscriptionFeedContentType } from '../../helpers/newSubscriptionFeed'
 import {
   activeRssFeedFilter,
   getRssFeedsAutoRefreshInterval,
-  markRssFeedItemsAsSeen,
   openRssFeedManager,
   refreshRssFeeds,
   rssFeedItems,
   rssFeedsNextAutoRefresh,
   rssFeedsRefreshing,
-  setRssFeedFilter
+  setRssFeedFilter,
+  setRssFeedItemsSeen
 } from '../../helpers/rssFeeds'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import {
@@ -455,18 +449,19 @@ import {
   followedPlatforms,
   getFollowedChannels,
   getPlatformFeedAutoRefreshInterval,
-  markPlatformItemsAsSeen,
   platformFeed,
   platformFeedCategories,
   platformFeedNextAutoRefresh,
   platformFeedRefreshing,
   refreshPlatformFeed,
-  setPlatformFeedFilter
+  setPlatformFeedFilter,
+  setPlatformItemsSeen
 } from '../../helpers/platformFeed'
 import { getPlatformChannelKey, PLATFORM_ICONS } from '../../../platforms/routes'
 import { holdPageGesture } from '../../helpers/pageGestures'
 import { isRendered } from '../../helpers/rendered'
 import { getLocalStorageItem, removeLocalStorageItem, setLocalStorageItem } from '../../helpers/safeLocalStorage'
+import { selectAdjacentTab } from '../../helpers/tabKeys'
 
 /** The code of the feeds that load it when they first show, by tab */
 const TAB_COMPONENT_LOADERS = {
@@ -496,51 +491,31 @@ const usesLogicalTabs = process.env.IS_NATIVE
 const openMobileContextActions = inject('openMobileContextActions')
 const FEED_TAB_SELECTOR = '[data-subscription-feed-tab], [data-new-feed-tab], [data-rss-feeds-tab], [data-new-feed-rss-tab], ' +
   '[data-platforms-tab], [data-new-feed-platforms-tab]'
+const { suppressMenuHoldClick } = useContextMenuHold()
+/** @type {ReturnType<typeof startPointerHold> | null} */
 let feedTabHold = null
 
 function cancelFeedTabHold() {
-  clearTimeout(feedTabHold?.timer)
-  feedTabHold = null
+  feedTabHold?.cancel()
 }
 
 function startFeedTabHold(event) {
-  resetFeedTabHold()
+  cancelFeedTabHold()
   if (event.pointerType !== 'touch' || !event.isPrimary) return
   const tab = event.target.closest(FEED_TAB_SELECTOR)
   if (!tab) return
 
-  feedTabHold = {
-    x: event.clientX,
-    y: event.clientY,
-    timer: setTimeout(() => {
-      cancelFeedTabHold()
+  feedTabHold = startPointerHold(event, {
+    delay: MENU_HOLD_DELAY,
+    onHold: () => {
       lightHaptic()
       tab.dispatchEvent(new PointerEvent('contextmenu', {
         bubbles: true,
         cancelable: true,
         pointerType: 'touch'
       }))
-    }, 500)
-  }
-}
-
-function moveFeedTabHold(event) {
-  if (feedTabHold && Math.hypot(event.clientX - feedTabHold.x, event.clientY - feedTabHold.y) > 10) {
-    cancelFeedTabHold()
-  }
-}
-
-function resetFeedTabHold() {
-  cancelFeedTabHold()
-  document.removeEventListener('click', suppressFeedTabHoldClick, true)
-  document.removeEventListener('pointerdown', resetFeedTabHold, true)
-  document.removeEventListener('keydown', resetFeedTabHold, true)
-}
-
-function suppressFeedTabHoldClick(event) {
-  event.preventDefault()
-  event.stopImmediatePropagation()
-  resetFeedTabHold()
+    }
+  })
 }
 
 function handleFeedContextMenu(event) {
@@ -552,13 +527,9 @@ function handleFeedContextMenu(event) {
   event.preventDefault()
   event.stopPropagation()
   cancelFeedTabHold()
-  if (event.pointerType === 'touch') {
-    // The sheet can become the release target. Suppress the opening touch's
-    // click globally, but let the next pointer or keyboard interaction through.
-    document.addEventListener('click', suppressFeedTabHoldClick, true)
-    document.addEventListener('pointerdown', resetFeedTabHold, true)
-    document.addEventListener('keydown', resetFeedTabHold, true)
-  }
+  // The sheet can become the release target. Suppress the opening touch's
+  // click globally, but let the next pointer or keyboard interaction through.
+  if (event.pointerType === 'touch') suppressMenuHoldClick()
   const feedTab = tab.dataset.subscriptionFeedTab ?? tab.dataset.newFeedTab ??
     (tab.matches('[data-platforms-tab], [data-new-feed-platforms-tab]') ? 'platforms' : 'feeds')
   const reloadLabels = {
@@ -714,7 +685,7 @@ function updateNewFeedSortBy(value) {
 async function toggleNewFeedView() {
   const value = newFeedView.value === 'tabbed' ? 'combined' : 'tabbed'
   await store.dispatch('updateNewSubscriptionFeedView', value)
-  resetNewFeedScroll()
+  resetTabScroll('new')
 }
 
 const platformFeedView = computed(() => store.getters.getPlatformFeedView === 'tabbed' ? 'tabbed' : 'combined')
@@ -755,8 +726,6 @@ const storedPlatformFeedTab = ref(/** @type {'videos' | 'live' | 'clips'} */ (ge
 const currentPlatformFeedTab = computed(() => platformFeedCategories.value.includes(storedPlatformFeedTab.value)
   ? storedPlatformFeedTab.value
   : platformFeedCategories.value[0])
-/** @type {Map<string, HTMLElement>} */
-const platformFeedTabRefs = new Map()
 
 /**
  * @param {'videos' | 'live' | 'clips'} tab
@@ -766,33 +735,6 @@ function changePlatformFeedTab(tab) {
   storedPlatformFeedTab.value = tab
   setLocalStorageItem(PLATFORM_FEED_TAB_STORAGE_KEY, tab)
   resetTabScroll('platforms')
-}
-
-/**
- * @param {KeyboardEvent} event
- * @param {'videos' | 'live' | 'clips'} focusedTab
- */
-function switchPlatformFeedTab(event, focusedTab) {
-  if (event.altKey || event.ctrlKey || event.metaKey ||
-    (event.shiftKey && (event.key === 'Home' || event.key === 'End'))) return
-  event.preventDefault()
-  const tabs = platformFeedTabs.value
-  const rtl = getComputedStyle(event.currentTarget).direction === 'rtl'
-  const index = getTabIndexForKey(event.key, tabs.findIndex(tab => tab.id === focusedTab), tabs.length, rtl)
-  const tab = tabs[index]?.id
-  if (tab == null) return
-  changePlatformFeedTab(tab)
-  nextTick(() => platformFeedTabRefs.get(tab)?.focus())
-  store.commit('setOutlinesHidden', false)
-}
-
-/**
- * @param {string} tab
- * @param {Element | import('vue').ComponentPublicInstance | null} element
- */
-function setPlatformFeedTabRef(tab, element) {
-  if (element instanceof HTMLElement) platformFeedTabRefs.set(tab, element)
-  else platformFeedTabRefs.delete(tab)
 }
 
 const activeSubscriptions = computed(() => store.getters.getActiveFeedSubscriptions)
@@ -893,7 +835,7 @@ let scrollPositionOwnerTab = currentTab.value
 let restoreScrollOnActivate = false
 
 useTabLifecycle({
-  deactivate: resetFeedTabHold,
+  deactivate: cancelFeedTabHold,
   activate: () => {
     resetHeaderScrollVisibility()
     if (!restoreScrollOnActivate) {
@@ -904,17 +846,27 @@ useTabLifecycle({
     const value = currentTab.value
     // The page's offset belonged to the feed shown before, so don't restore it as this feed renders.
     getTabNavigationService().cancelPendingScrollRestore()
-    const targetScroll = value === null ? 0 : tabScrollPositions[value]
-    window.scrollTo(0, targetScroll)
-    anchorHeaderScroll(setLastScrollPosition(targetScroll))
-    if (targetScroll > 0 && pinHeader.value && mobileHeaderLayout.matches) {
-      requestAnimationFrame(() => {
-        if (isMounted && currentTab.value === value) anchorHeaderScroll(readScrollPosition())
-      })
-    }
-    scrollPositionOwnerTab = value
+    restoreTabScroll(value)
   }
 })
+
+/**
+ * @param {typeof currentTab.value} value
+ * @param {number | null} [previousScroll]
+ */
+function restoreTabScroll(value, previousScroll) {
+  const targetScroll = value === null ? 0 : tabScrollPositions[value]
+  if (targetScroll !== 0 || previousScroll !== 0) {
+    window.scrollTo(0, targetScroll)
+  }
+  anchorHeaderScroll(setLastScrollPosition(targetScroll))
+  if (targetScroll > 0 && pinHeader.value && mobileHeaderLayout.matches) {
+    requestAnimationFrame(() => {
+      if (isMounted && currentTab.value === value) anchorHeaderScroll(readScrollPosition())
+    })
+  }
+  scrollPositionOwnerTab = value
+}
 
 function nextAnimationFrame() {
   return new Promise(resolve => window.requestAnimationFrame(() => resolve()))
@@ -947,7 +899,6 @@ onMounted(() => {
   tabPreloadId = typeof window.requestIdleCallback === 'function'
     ? window.requestIdleCallback(preloadVisibleTabs, { timeout: 2000 })
     : window.setTimeout(preloadVisibleTabs, 1000)
-  document.addEventListener('keydown', handlePanelTabNavigation)
   resetHeaderScrollVisibility()
   window.addEventListener('scroll', updateHeaderScrollVisibility, { passive: true })
   window.addEventListener('resize', resetHeaderScrollVisibility)
@@ -967,9 +918,8 @@ onBeforeUnmount(() => {
       window.clearTimeout(tabPreloadId)
     }
   }
-  resetFeedTabHold()
+  cancelFeedTabHold()
   tabChangeSequence++
-  document.removeEventListener('keydown', handlePanelTabNavigation)
   window.removeEventListener('scroll', updateHeaderScrollVisibility)
   window.removeEventListener('resize', resetHeaderScrollVisibility)
   removeFeedReloadRequestListener?.()
@@ -1014,17 +964,7 @@ watch(currentTab, async (value) => {
     return
   }
 
-  const targetScroll = value === null ? 0 : tabScrollPositions[value]
-  if (targetScroll !== 0 || previousScroll !== 0) {
-    window.scrollTo(0, targetScroll)
-  }
-  anchorHeaderScroll(setLastScrollPosition(targetScroll))
-  if (targetScroll > 0 && pinHeader.value && mobileHeaderLayout.matches) {
-    requestAnimationFrame(() => {
-      if (isMounted && currentTab.value === value) anchorHeaderScroll(readScrollPosition())
-    })
-  }
-  scrollPositionOwnerTab = value
+  restoreTabScroll(value, previousScroll)
 })
 
 const visibleTabs = useVisibleSubscriptionTabs()
@@ -1128,8 +1068,6 @@ watchEffect(() => {
 onBeforeUnmount(() => {
   if (!usesLogicalTabs || isTabPresented?.value === true) subscriptionFeedShowsGroup.value = false
 })
-/** @type {Map<string, HTMLElement>} */
-const newFeedTabRefs = new Map()
 
 watch(visibleNewFeedTabs, tabs => {
   if (!tabs.some(tab => tab.id === currentNewFeedTab.value)) {
@@ -1287,50 +1225,7 @@ function changeNewFeedTab(tab) {
   }
 
   currentNewFeedTab.value = tab
-  resetNewFeedScroll()
-}
-
-/**
- * @param {KeyboardEvent} event
- * @param {'videos' | 'shorts' | 'live' | 'posts' | 'feeds' | 'platforms'} focusedTab
- */
-function switchNewFeedTab(event, focusedTab) {
-  // Alt/Cmd+arrows navigate back and forward, Ctrl/Shift+Home/End scroll the page or extend a selection
-  if (event.altKey || event.ctrlKey || event.metaKey ||
-    (event.shiftKey && (event.key === 'Home' || event.key === 'End'))) {
-    return
-  }
-
-  event.preventDefault()
-
-  const tabs = visibleNewFeedTabs.value
-  const rtl = getComputedStyle(event.currentTarget).direction === 'rtl'
-  const index = getTabIndexForKey(event.key, tabs.findIndex(tab => tab.id === focusedTab), tabs.length, rtl)
-
-  const tab = tabs[index]?.id
-  if (tab == null) {
-    return
-  }
-
-  changeNewFeedTab(tab)
-  nextTick(() => newFeedTabRefs.get(tab)?.focus())
-  store.commit('setOutlinesHidden', false)
-}
-
-/**
- * @param {'videos' | 'shorts' | 'live' | 'posts' | 'feeds' | 'platforms'} tab
- * @param {Element | import('vue').ComponentPublicInstance | null} element
- */
-function setNewFeedTabRef(tab, element) {
-  if (element instanceof HTMLElement) {
-    newFeedTabRefs.set(tab, element)
-  } else {
-    newFeedTabRefs.delete(tab)
-  }
-}
-
-function resetNewFeedScroll() {
-  return resetTabScroll('new')
+  resetTabScroll('new')
 }
 
 /**
@@ -1366,13 +1261,18 @@ async function resetTabScroll(tab) {
   }
 }
 
-const videosPanel = useTemplateRef('videosPanel')
-const livePanel = useTemplateRef('livePanel')
-const shortsPanel = useTemplateRef('shortsPanel')
-const communityPanel = useTemplateRef('communityPanel')
 const newPanel = useTemplateRef('newPanel')
 const feedsPanel = useTemplateRef('feedsPanel')
 const platformsPanel = useTemplateRef('platformsPanel')
+const tabPanels = {
+  videos: useTemplateRef('videosPanel'),
+  live: useTemplateRef('livePanel'),
+  shorts: useTemplateRef('shortsPanel'),
+  community: useTemplateRef('communityPanel'),
+  new: newPanel,
+  feeds: feedsPanel,
+  platforms: platformsPanel
+}
 
 /** @param {'videos' | 'shorts' | 'live' | 'posts' | 'feeds' | 'platforms'} tab */
 function newFeedTabRefreshing(tab) {
@@ -1386,26 +1286,7 @@ function newFeedTabHasNewContent(tab) {
   return newPanel.value?.hasNewContentByCategory?.[tab] === true
 }
 
-const currentTabPanel = computed(() => {
-  switch (currentTab.value) {
-    case 'videos':
-      return videosPanel.value
-    case 'live':
-      return livePanel.value
-    case 'shorts':
-      return shortsPanel.value
-    case 'community':
-      return communityPanel.value
-    case 'new':
-      return newPanel.value
-    case 'feeds':
-      return feedsPanel.value
-    case 'platforms':
-      return platformsPanel.value
-    default:
-      return null
-  }
-})
+const currentTabPanel = computed(() => tabPanels[currentTab.value]?.value ?? null)
 
 const currentTabHasNewContent = computed(() => {
   if (currentTab.value === 'new') {
@@ -1461,19 +1342,13 @@ async function markAllAsSeen(tab, newFeedTab = currentNewFeedTab.value, shownOnl
       feedTab,
       getSubscriptionsForFeed(activeSubscriptions.value, feedTab).map(channel => channel.id)
     ]))
-    const cacheGettersByTab = {
-      videos: 'getVideoCache',
-      shorts: 'getShortsCache',
-      live: 'getLiveCache',
-      posts: 'getPostsCache'
-    }
     // Refreshes may finish during the animation. Only dismiss entries that
     // were eligible when the user requested the seen marks.
     const entriesByTab = Object.fromEntries(cacheFeedTabs.map(feedTab => [
       feedTab,
       channelIdsByTab[feedTab].flatMap(channelId => {
-        const cache = store.getters[cacheGettersByTab[feedTab]]
-        const entries = cache[channelId]?.[feedTab === 'posts' ? 'posts' : 'videos'] ?? []
+        const feed = SUBSCRIPTION_FEEDS[feedTab]
+        const entries = store.getters[feed.cache][channelId]?.[feed.entries] ?? []
         return entries.filter(entry => entry.isNewInSubscriptionFeed === true)
           .map(entry => feedTab === 'posts'
             ? { postId: entry.postId }
@@ -1498,8 +1373,8 @@ async function markAllAsSeen(tab, newFeedTab = currentNewFeedTab.value, shownOnl
             item.isNew === true && followedKeys.has(getPlatformChannelKey({ platform: item.platform, id: item.channelId }))
           ))
     const markSeen = async () => {
-      markRssFeedItemsAsSeen(rssItems)
-      markPlatformItemsAsSeen(platformItems)
+      setRssFeedItemsSeen(rssItems, true)
+      setPlatformItemsSeen(platformItems, true)
       if (cacheFeedTabs.length > 0) {
         await store.dispatch('markSubscriptionEntriesAsSeen', {
           tabs: cacheFeedTabs,
@@ -1528,7 +1403,7 @@ async function markAllAsSeen(tab, newFeedTab = currentNewFeedTab.value, shownOnl
         }
       }
       if (isVisibleNewFeed()) {
-        await resetNewFeedScroll()
+        await resetTabScroll('new')
       }
     }
 
@@ -1571,21 +1446,14 @@ const currentAutoRefresh = computed(() => {
 
   switch (currentTab.value) {
     case 'videos':
-      timestamp = store.getters.getSubscriptionFeedNextAutoRefreshTimestamp
-      interval = store.getters.getSubscriptionFeedAutoRefreshInterval
-      break
     case 'shorts':
-      timestamp = store.getters.getSubscriptionShortsNextAutoRefreshTimestamp
-      interval = store.getters.getSubscriptionShortsAutoRefreshInterval
-      break
     case 'live':
-      timestamp = store.getters.getSubscriptionLiveNextAutoRefreshTimestamp
-      interval = store.getters.getSubscriptionLiveAutoRefreshInterval
+    case 'community': {
+      const feed = currentTab.value === 'community' ? 'posts' : currentTab.value
+      timestamp = store.getters.getSubscriptionRefreshTimestamps[feed].next
+      interval = store.getters[SUBSCRIPTION_FEEDS[feed].autoRefreshInterval]
       break
-    case 'community':
-      timestamp = store.getters.getSubscriptionPostsNextAutoRefreshTimestamp
-      interval = store.getters.getSubscriptionPostsAutoRefreshInterval
-      break
+    }
     case 'feeds':
       timestamp = rssFeedsNextAutoRefresh.value
       interval = getRssFeedsAutoRefreshInterval()
@@ -1649,41 +1517,7 @@ function switchTab(event, focusedTab, moveFocus = true) {
   }
 }
 
-/**
- * @param {KeyboardEvent} event
- */
-function handlePanelTabNavigation(event) {
-  // The TV layout's remote moves the focus left and right, such as to its rail.
-  if (store.getters.getTvLayout) return
-  // Tiles in the panel take the arrow keys while another tile lies that way.
-  if (
-    event.defaultPrevented ||
-    (isTabPresented && !isTabPresented.value) ||
-    (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')
-  ) {
-    return
-  }
-
-  const target = event.target
-  const isDocumentTarget = target === document.body || target === document.documentElement
-  const isPanelTarget = target instanceof Element && target.closest('#subscriptionsPanel') !== null
-  const isPointerFocusedAppTab =
-    store.getters.getOutlinesHidden &&
-    target instanceof Element &&
-    target.closest('.tab[data-tab-id]') !== null
-
-  if (!isDocumentTarget && !isPanelTarget && !isPointerFocusedAppTab) {
-    return
-  }
-
-  if (target instanceof HTMLElement && (
-    target.matches('input, textarea, select') || target.isContentEditable
-  )) {
-    return
-  }
-
-  switchTab(event, selectedTab.value, false)
-}
+usePanelArrowNavigation('#subscriptionsPanel', event => switchTab(event, selectedTab.value, false))
 
 function refreshCurrentTab() {
   currentTabPanel.value?.refresh()
@@ -1828,17 +1662,22 @@ let headerResizeObserver = null
 /**
  * How much inline space the children of a flex container need next to each
  * other, which isn't the same as the container's own width when it stretches or
- * its content wraps.
+ * its content wraps. A select that fills a row of its own counts with its flex
+ * basis instead, and a child without a box of its own, such as the group bar's
+ * tab list, with its children.
  * @param {HTMLElement} container
- * @param {(child: Element) => number} [childWidth]
  */
-function singleLineWidth(container, childWidth = child => child.getBoundingClientRect().width) {
-  const children = Array.from(container.children)
-    .filter(child => child.getClientRects().length > 0 && getComputedStyle(child).position !== 'absolute')
+function singleLineWidth(container) {
+  const items = Array.from(container.children)
+    .flatMap(child => getComputedStyle(child).display === 'contents' ? Array.from(child.children) : [child])
+    .filter(child => child.getClientRects().length > 0 && !['absolute', 'fixed'].includes(getComputedStyle(child).position))
   const columnGap = Number.parseFloat(getComputedStyle(container).columnGap) || 0
 
-  return children.reduce((total, child) => total + childWidth(child), 0) +
-    columnGap * Math.max(children.length - 1, 0)
+  return items.reduce((total, item) => {
+    const style = getComputedStyle(item)
+    const basis = Number.parseFloat(style.flexBasis)
+    return total + (Number.parseFloat(style.flexGrow) > 0 && Number.isFinite(basis) ? basis : item.getBoundingClientRect().width)
+  }, 0) + columnGap * Math.max(items.length - 1, 0)
 }
 
 /**
@@ -1909,31 +1748,13 @@ function updateHeaderFitsOneRow() {
 }
 
 /**
- * How wide the actions are at their natural sizes. A select that fills a row
- * of its own counts with its flex basis instead.
- * @param {HTMLElement} actions
- */
-function actionsNaturalWidth(actions) {
-  const items = Array.from(actions.children)
-    .flatMap(child => getComputedStyle(child).display === 'contents' ? Array.from(child.children) : [child])
-    .filter(child => child.getClientRects().length > 0 && getComputedStyle(child).position !== 'absolute')
-  const columnGap = Number.parseFloat(getComputedStyle(actions).columnGap) || 0
-
-  return items.reduce((total, item) => {
-    const style = getComputedStyle(item)
-    const basis = Number.parseFloat(style.flexBasis)
-    return total + (Number.parseFloat(style.flexGrow) > 0 && Number.isFinite(basis) ? basis : item.getBoundingClientRect().width)
-  }, 0) + columnGap * Math.max(items.length - 1, 0)
-}
-
-/**
  * The natural width of the actions with Mark all as seen, wherever it is.
  * @param {HTMLElement} row
  * @param {HTMLElement} actions
  */
 function actionsWidthWithMarkAllSeen(row, actions) {
   const markAllSeen = row.querySelector('.markAllSeenButton')
-  const width = actionsNaturalWidth(actions)
+  const width = singleLineWidth(actions)
   if (markAllSeen === null || actions.contains(markAllSeen)) return width
   return width + markAllSeen.getBoundingClientRect().width + (Number.parseFloat(getComputedStyle(actions).columnGap) || 0)
 }
@@ -1989,7 +1810,7 @@ function updateMarkAllSeenBesideTitle(row) {
   let freeWidth = titleWraps ? -1 : contentBoxWidth(row) - titleContent.getBoundingClientRect().width - columnGap
   // The view controls of phones, whose filter can shrink to its icon
   const controls = row.querySelector('.titleControls > .headerControls')
-  if (controls !== null) freeWidth -= actionsNaturalWidth(controls) + columnGap
+  if (controls !== null) freeWidth -= singleLineWidth(controls) + columnGap
 
   const fits = () => button.getBoundingClientRect().width <= freeWidth
   markAllSeenBesideTitle.value = fits()
@@ -2003,17 +1824,6 @@ const newFeedTabsRef = useTemplateRef('newFeedTabsRef')
 const subscriptionGroupsRef = useTemplateRef('subscriptionGroupsRef')
 /** @type {import('vue').Ref<boolean>} */
 const groupsBesideNewFeedTabs = ref(false)
-
-/**
- * The group chips and actions, which the group bar wraps as one row. Its tab
- * list doesn't generate a box of its own.
- * @param {HTMLElement} bar
- */
-function groupBarItems(bar) {
-  return Array.from(bar.children)
-    .flatMap(child => getComputedStyle(child).display === 'contents' ? Array.from(child.children) : [child])
-    .filter(child => child.getClientRects().length > 0 && !['absolute', 'fixed'].includes(getComputedStyle(child).position))
-}
 
 /**
  * The groups share the row of the New feed's tabs while they fit onto one line
@@ -2034,13 +1844,9 @@ function updateGroupsBesideNewFeedTabs() {
   }
   if (header.getClientRects().length === 0) return
 
-  const items = groupBarItems(bar)
-  const itemGap = Number.parseFloat(getComputedStyle(bar).columnGap) || 0
-  const groupsWidth = items.reduce((total, item) => total + item.getBoundingClientRect().width, 0) +
-    itemGap * Math.max(items.length - 1, 0)
   const columnGap = Number.parseFloat(getComputedStyle(header).getPropertyValue('--new-feed-groups-gap')) || 0
 
-  groupsBesideNewFeedTabs.value = groupsWidth + columnGap <= (contentBoxWidth(header) - singleLineWidth(tabs)) / 2
+  groupsBesideNewFeedTabs.value = singleLineWidth(bar) + columnGap <= (contentBoxWidth(header) - singleLineWidth(tabs)) / 2
 }
 
 /**
@@ -2321,49 +2127,20 @@ function observeHeaderRow() {
   // resizing the row, and the tabs row keeps its full width while it has a line
   // of its own, so its children have to be watched instead of it
   headerResizeObserver.disconnect()
-  headerResizeObserver.observe(row)
-
-  for (const child of row.children) {
-    headerResizeObserver.observe(child)
-  }
-
-  for (const child of feedTabsControlsRowRef.value?.children ?? []) {
-    headerResizeObserver.observe(child)
-  }
-
-  for (const child of tabsRowRef.value?.children ?? []) {
-    headerResizeObserver.observe(child)
-  }
-
-  for (const child of tabsContainerRef.value?.$el?.children ?? []) {
-    headerResizeObserver.observe(child)
-  }
-
-  // Its label, like the title, changes with the locale without resizing the row
-  const markAllSeenButton = row.querySelector('.markAllSeenButton')
-  if (markAllSeenButton instanceof HTMLElement) {
-    headerResizeObserver.observe(markAllSeenButton)
-  }
-
-  // The header for the space beside the New feed's tabs
-  if (headerRef.value instanceof HTMLElement) {
-    headerResizeObserver.observe(headerRef.value)
-  }
-
-  for (const child of newFeedTabsRef.value?.$el?.children ?? []) {
-    headerResizeObserver.observe(child)
-  }
-
-  // Every candidate for groupBarItems, as filtering them would lay out the page
-  const groupBar = subscriptionGroupsRef.value?.$el
-  if (groupBar instanceof HTMLElement) {
-    for (const child of groupBar.children) {
-      headerResizeObserver.observe(child)
-      for (const item of child.children) {
-        headerResizeObserver.observe(item)
-      }
-    }
-  }
+  for (const element of [
+    row,
+    ...row.children,
+    ...feedTabsControlsRowRef.value?.children ?? [],
+    ...tabsRowRef.value?.children ?? [],
+    ...tabsContainerRef.value?.$el?.children ?? [],
+    // Its label, like the title, changes with the locale without resizing the row
+    ...row.querySelectorAll('.markAllSeenButton'),
+    // For the space beside the New feed's tabs
+    headerRef.value,
+    ...newFeedTabsRef.value?.$el?.children ?? [],
+    // Every candidate for singleLineWidth, as filtering them would lay out the page
+    ...[...subscriptionGroupsRef.value?.$el?.children ?? []].flatMap(child => [child, ...child.children])
+  ]) headerResizeObserver.observe(element)
 }
 
 // Which elements exist changes with the panel (the refresh widget is only
@@ -2387,7 +2164,6 @@ watch([
   nextTick(() => {
     // Observing the elements again measures them once the page is laid out.
     observeHeaderRow()
-    if (headerResizeObserver === null) updateHeaderLayout()
     // Moving the buttons between rows must preserve keyboard focus.
     if (focused instanceof HTMLElement && focused.isConnected && document.activeElement !== focused) {
       focused.focus({ preventScroll: true })
@@ -2400,30 +2176,23 @@ const tabsContainerRef = useTemplateRef('tabsContainerRef')
 // Other tabs need measuring at their full size again
 watch(visibleTabs, () => {
   compactTabs.value = false
-  nextTick(() => {
-    if (headerResizeObserver === null) updateHeaderLayout()
-    else observeHeaderRow()
-  })
+  nextTick(observeHeaderRow)
 })
 
 onMounted(() => {
   // The observer's first report measures the header once the page is laid
   // out. Measuring now would lay out the page while it mounts.
-  if (typeof ResizeObserver === 'function') {
-    headerResizeObserver = new ResizeObserver(entries => {
-      // Hiding the page, such as behind Watch or in a background tab, reports
-      // every element at 0×0. Fitting the header to that would only undo its
-      // layout until it shows again, which reports its real size.
-      if (entries.every(({ contentRect }) => contentRect.width === 0 && contentRect.height === 0) &&
-        !(headerRef.value && isRendered(headerRef.value))) return
-      updateHeaderLayout()
-      // Once the header takes its new layout
-      nextTick(animateHeaderLayout)
-    })
-    observeHeaderRow()
-  } else {
-    nextTick(updateHeaderLayout)
-  }
+  headerResizeObserver = new ResizeObserver(entries => {
+    // Hiding the page, such as behind Watch or in a background tab, reports
+    // every element at 0×0. Fitting the header to that would only undo its
+    // layout until it shows again, which reports its real size.
+    if (entries.every(({ contentRect }) => contentRect.width === 0 && contentRect.height === 0) &&
+      !(headerRef.value && isRendered(headerRef.value))) return
+    updateHeaderLayout()
+    // Once the header takes its new layout
+    nextTick(animateHeaderLayout)
+  })
+  observeHeaderRow()
 })
 
 onBeforeUnmount(() => {
@@ -2432,4 +2201,5 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped src="../../components/FtSelect/headerSelect.css" />
+<style scoped src="../stickyPageHeader.css" />
 <style scoped src="./Subscriptions.css" />

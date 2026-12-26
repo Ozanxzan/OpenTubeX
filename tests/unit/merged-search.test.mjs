@@ -201,6 +201,40 @@ test('pauses automatic loading after empty pages, and the button pages on', asyn
   assert.deepEqual([merged.shown(), merged.state.hasMore, merged.state.paused], [['a1'], false, false])
 })
 
+test('a page with a malformed result fails like a request, and its retry asks for it again', async t => {
+  t.mock.method(console, 'error', () => {})
+  const requests = []
+  const states = []
+  let attempt = 0
+  const search = createMergedSearch({
+    sources: [{
+      id: 'a',
+      search: async continuation => {
+        requests.push(continuation)
+        attempt++
+        // A new result first, then one without the data its kind names:
+        // judging the page by the first alone would let showing it throw
+        // past the error handling, leaving the search loading for good.
+        return attempt === 1
+          ? { results: [item('a', 1), { kind: 'youtube' }], continuation: 'next' }
+          : { results: [item('a', 1)], continuation: null }
+      }
+    }],
+    signal: new AbortController().signal,
+    onChange: state => states.push(state)
+  })
+  search.loadMore()
+  await settle()
+  assert.deepEqual([states.at(-1).loading, states.at(-1).pending, [...states.at(-1).errors.keys()]], [false, [], ['a']])
+  assert.deepEqual(states.at(-1).results, [])
+
+  search.retry('a')
+  await settle()
+  assert.deepEqual(requests, [null, null])
+  assert.deepEqual(states.at(-1).results.map(({ item }) => item.id), [1])
+  assert.equal(states.at(-1).errors.size, 0)
+})
+
 test('pauses automatic loading after pages whose results are all hidden, and the button pages on', async t => {
   // The caller hides results, such as watched or low-view YouTube videos,
   // so a page can add results without showing any of them.

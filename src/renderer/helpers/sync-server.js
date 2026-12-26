@@ -1,7 +1,7 @@
 import { toRaw } from 'vue'
 import {
   DEFAULT_CHANNEL_AVATAR, UNKNOWN_SYNC_UPLOADER_ID, uploaderToLocal, normalizeChannelAvatar, enrichSyncVideo,
-  mergeIds as mergeSyncIds, videoToRemote as syncVideoToRemote, selectChangedHistory, mergeChangedHistoryBaseline,
+  mapBy, mergeIds, videoToRemote as syncVideoToRemote, selectChangedHistory, mergeChangedHistoryBaseline,
 } from './sync-history-merge.js'
 import { runBackgroundJob } from './background-jobs.js'
 import { historyChanges } from './sync-history-changes.js'
@@ -9,7 +9,7 @@ import { DEFAULT_SYSTEM_THEMES, MAIN_PROFILE_ID } from '../../constants'
 import { isValidSeparateProfileId } from '../../datastores/profileDatastoreNames.js'
 import i18n from '../i18n/index'
 import packageDetails from '../../../package.json'
-import { applySyncServerUserAgent } from '../../syncServerUserAgent'
+import { SYNC_SERVER_VERSION_HEADER, applySyncServerUserAgent } from '../../syncServerUserAgent'
 import { bytesToBase64Url } from './sync-server-protocol.js'
 import {
   CUSTOM_THEMES_SYNC_KEY,
@@ -22,12 +22,6 @@ import {
   SyncServerTabRevocationPendingError,
   SyncServerError,
   SyncServerUnsupportedError,
-  SYNC_SERVER_UPDATE_REQUIRED_MESSAGE,
-  SYNC_SERVER_SESSION_EXPIRED_MESSAGE,
-  SYNC_SERVER_RESTORED_DEVICE_MESSAGE,
-  SYNC_PRIVACY_PASSPHRASE_INCORRECT_MESSAGE,
-  SYNC_SIGN_IN_SAVE_FAILED_MESSAGE,
-  SYNC_SAVED_PRIVACY_KEY_REJECTED_MESSAGE,
   SYNC_SERVER_TIMEOUT_MESSAGE,
   SYNC_SUBSCRIPTIONS_CHANGED_MESSAGE,
   SYNC_PROFILES_CHANGED_MESSAGE,
@@ -42,7 +36,12 @@ import {
   isServerBusyError,
   isSessionExpiredError,
   isUnknownWriteOutcome,
-  normalizeSyncServerUrl,
+  SYNC_SERVER_UPDATE_REQUIRED_MESSAGE,
+  SYNC_SERVER_SESSION_EXPIRED_MESSAGE,
+  SYNC_SERVER_RESTORED_DEVICE_MESSAGE,
+  SYNC_PRIVACY_PASSPHRASE_INCORRECT_MESSAGE,
+  SYNC_SIGN_IN_SAVE_FAILED_MESSAGE,
+  SYNC_SAVED_PRIVACY_KEY_REJECTED_MESSAGE,
   serverBusyRetryAfterMs,
   syncServerResponseErrorMessage,
 } from './sync-server-errors'
@@ -60,7 +59,6 @@ import {
   getSyncProfileBackground,
   getSyncProfileTextColor
 } from './profile-sync.js'
-import { createSyncServerRequestHeaders } from './sync-server-request'
 import { isValidPlaylistBookmark, playlistBookmarkForSync } from './playlist-bookmarks'
 import { getOtherDeviceSessions, getRevokedSyncSessionLogins, mergeSyncSessions } from './sync-sessions'
 import { isValidSyncServerDeviceId } from './sync-server-sessions'
@@ -92,7 +90,7 @@ import {
   getPlaylistPreferencesForSync,
   applyPlaylistPreferencesSync
 } from './playlist-preferences-sync'
-import { isPlainObject } from '../../sharedUtils.js'
+import { isPlainObject, normalizeHttpUrl } from '../../sharedUtils.js'
 import { readLimitedText, ResponseTooLargeError } from '../../platforms/request.js'
 
 const LEGACY_HISTORY_PAGE_SIZE = 50
@@ -150,12 +148,35 @@ export {
   isServerBusyError,
   isSessionExpiredError,
   isUnknownWriteOutcome,
-  normalizeSyncServerUrl,
 }
 
 /** A new name for an upload, see `putEncryptedSyncCollection` */
 export function createSyncWriteId() {
   return bytesToBase64Url(crypto.getRandomValues(new Uint8Array(16)))
+}
+
+export function normalizeSyncServerUrl(value) {
+  const address = String(value).trim()
+  const hasScheme = /^(?:https?:|[a-z][\w+.-]*:\/\/)/i.test(address)
+  // Without a scheme, credentials only go over HTTPS. A host and port, such
+  // as example.com:8080, would parse as a scheme and a path.
+  const url = URL.parse(hasScheme ? address : `https://${address}`)
+  // The server of example.com:8080@other.example is other.example
+  if (!url || (!hasScheme && url.username)) throw new SyncServerError('Invalid sync server URL')
+
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+    throw new SyncServerError('Sync server URL must use HTTP or HTTPS')
+  }
+
+  url.username = ''
+  url.password = ''
+  url.search = ''
+  url.hash = ''
+  url.pathname = url.pathname
+    .replace(/\/(?:docs|v1)\/?$/, '')
+    .replace(/\/$/, '')
+
+  return url.toString().replace(/\/$/, '')
 }
 
 export class SyncServerClient {
@@ -218,12 +239,11 @@ export class SyncServerClient {
     // and delay every other sync request until the poll itself timed out.
     const releaseRequest = delegateRequests(controller.signal, { ownDeadline: true })
     const cancelTimeout = setActiveTimeout(() => controller.abort(), timeoutMs)
-    const headers = createSyncServerRequestHeaders({
-      hasBody: options.body != null,
-      headers: options.headers,
-      token: this.token,
-      version: process.env.IS_NATIVE ? packageDetails.version : '',
-    })
+    const headers = new Headers(options.headers)
+    headers.set('Accept', 'application/json')
+    if (process.env.IS_NATIVE) headers.set(SYNC_SERVER_VERSION_HEADER, packageDetails.version)
+    if (options.body != null) headers.set('Content-Type', 'application/json')
+    if (this.token) headers.set('Authorization', this.token)
 
     try {
       const response = await syncServerFetch(`${this.serverUrl}${path}`, {
@@ -311,16 +331,7 @@ export class SyncServerClient {
   }
 
   async getPrivacyPolicyUrl() {
-    const { privacy_policy_url: value } = await this.getServerInfo()
-    if (typeof value !== 'string') return null
-    try {
-      const url = new URL(value)
-      return ['https:', 'http:'].includes(url.protocol) && !url.username && !url.password
-        ? url.href
-        : null
-    } catch {
-      return null
-    }
+    return normalizeHttpUrl((await this.getServerInfo()).privacy_policy_url)
   }
 
   /**
@@ -371,16 +382,6 @@ export class SyncServerClient {
   async supportsPlaylistThumbnails() {
     const capabilities = await this.getCapabilities()
     return capabilities.playlist_thumbnails === 1
-  }
-
-  async supportsSeenVideosSync() {
-    const capabilities = await this.getCapabilities()
-    return capabilities.seen_videos === 1
-  }
-
-  async supportsKeyPairing() {
-    const capabilities = await this.getCapabilities()
-    return capabilities.key_pairing === 1
   }
 
   async supportsAccountSessions() {
@@ -445,9 +446,8 @@ export class SyncServerClient {
     })
   }
 
-  getEncryptedSyncManifest({ playbackSpeedsInSettings = false } = {}) {
-    const query = playbackSpeedsInSettings ? '?playback_speeds_in_settings=true' : ''
-    return this.request(`/v1/encrypted_sync${query}`, { timeoutMs: MAX_ENCRYPTED_SYNC_TIMEOUT_MS })
+  getEncryptedSyncManifest() {
+    return this.request('/v1/encrypted_sync', { timeoutMs: MAX_ENCRYPTED_SYNC_TIMEOUT_MS })
   }
 
   /**
@@ -464,10 +464,6 @@ export class SyncServerClient {
       `/v1/encrypted_sync/${encodeURIComponent(collection)}${query}`,
       { timeoutMs: MAX_ENCRYPTED_SYNC_TIMEOUT_MS }
     )
-  }
-
-  getLegacyEncryptedSync() {
-    return this.request('/v1/encrypted_sync/legacy', { timeoutMs: MAX_ENCRYPTED_SYNC_TIMEOUT_MS })
   }
 
   /**
@@ -581,10 +577,7 @@ export class SyncServerClient {
       method: 'POST',
       body: { redirect_url: redirectUrl, state },
     })
-    let url = null
-    try {
-      url = new URL(response?.authorization_url)
-    } catch {}
+    const url = URL.parse(response?.authorization_url)
     if (url?.protocol !== 'https:' && url?.protocol !== 'http:') {
       throw new SyncServerError('The sync server returned an invalid sign-in URL')
     }
@@ -775,7 +768,7 @@ export class SyncServerClient {
       history.push(...entries)
       // An empty page ends paging even if the server ignored the requested
       // size, so a misreported capability cannot keep this loop running.
-      if (entries.length === 0 || entries.length < pageSize) {
+      if (entries.length < pageSize) {
         return history
       }
     }
@@ -801,10 +794,6 @@ export class SyncServerClient {
       throw error
     }
   }
-}
-
-function mapBy(items, getId) {
-  return new Map(items.map(item => [getId(item), item]))
 }
 
 async function uploadInChunks(items, supportsBulk, uploadBulk, uploadSingle) {
@@ -834,10 +823,6 @@ async function uploadInChunks(items, supportsBulk, uploadBulk, uploadSingle) {
       await uploadSingle(chunk[resultIndex])
     }
   }
-}
-
-export function mergeIds(...args) {
-  return mergeSyncIds(...args)
 }
 
 function channelToRemote(channel) {
@@ -969,7 +954,7 @@ function playlistMetadataFromLocal(playlist, features) {
     description: playlist.description || '',
     thumbnail_url: null,
     ...(features.thumbnails ? { custom_thumbnail: playlist.customThumbnail || null } : {}),
-    ...(features.sortOrder ? { sort_order: playlistSortOrder(playlist.sortOrder) } : {}),
+    ...(features.details ? { sort_order: playlistSortOrder(playlist.sortOrder) } : {}),
   }
 }
 
@@ -980,7 +965,7 @@ function playlistMetadataFromRemote(playlist, features) {
     description: playlist.description || '',
     thumbnail_url: null,
     ...(features.thumbnails ? { custom_thumbnail: playlist.custom_thumbnail || null } : {}),
-    ...(features.sortOrder ? { sort_order: playlistSortOrder(playlist.sort_order) } : {}),
+    ...(features.details ? { sort_order: playlistSortOrder(playlist.sort_order) } : {}),
   }
 }
 
@@ -1020,7 +1005,7 @@ function selectPlaylistMetadata(local, remote, previous, features) {
   const previousMetadata = playlistMetadataFromRemote(previous, features)
   const localBaseline = playlistBaselineMetadata(localMetadata)
   const merged = { ...localMetadata }
-  const fields = ['title', 'description', ...(features.thumbnails ? ['custom_thumbnail'] : []), ...(features.sortOrder ? ['sort_order'] : [])]
+  const fields = ['title', 'description', ...(features.thumbnails ? ['custom_thumbnail'] : []), ...(features.details ? ['sort_order'] : [])]
   for (const field of fields) {
     if (localBaseline[field] === previousMetadata[field]) {
       merged[field] = remoteMetadata[field]
@@ -1188,13 +1173,12 @@ async function mergeSubscriptions(client, store, previousIds, options) {
   const mergedSubscriptions = Array.from(mergedIds).map(id => {
     return localById.get(id) ?? channelToLocal(remoteById.get(id))
   })
-  const mergedIdSet = new Set(mergedIds)
 
   let mainProfileSaved = false
   for (const profile of scopeProfiles) {
     const subscriptions = profile._id === mainProfile._id
       ? mergedSubscriptions
-      : profile.subscriptions.filter(channel => mergedIdSet.has(channel.id))
+      : profile.subscriptions.filter(channel => mergedIds.has(channel.id))
 
     if (!metadataEquals(profile.subscriptions, subscriptions)) {
       const saved = await store.dispatch('updateProfileSubscriptionsFromSync', {
@@ -1204,7 +1188,7 @@ async function mergeSubscriptions(client, store, previousIds, options) {
       })
       if (!saved) {
         // Once the main profile holds the merge, both sides agree on it.
-        return { baseline: Array.from(mainProfileSaved ? mergedIds : localById.keys()), remoteIds: Array.from(remoteById.keys()) }
+        return { baseline: Array.from(mainProfileSaved ? mergedIds : localById.keys()) }
       }
     }
     if (profile._id === mainProfile._id) {
@@ -1215,7 +1199,7 @@ async function mergeSubscriptions(client, store, previousIds, options) {
     }
   }
 
-  return { mergedIds: Array.from(mergedIds), remoteIds: Array.from(remoteById.keys()) }
+  return { mergedIds: Array.from(mergedIds) }
 }
 
 // Merges the bookmarks of the profile whose data the store shows: a separate
@@ -1271,9 +1255,8 @@ export async function syncPlaylistBookmarks(client, store, previousIds = [], opt
 export async function syncPlaylists(client, store, previous = {}, options = {}) {
   const features = {
     thumbnails: typeof client.supportsPlaylistThumbnails === 'function' && await client.supportsPlaylistThumbnails(),
-    sortOrder: typeof client.supportsPlaylistSortOrder === 'function' && await client.supportsPlaylistSortOrder(),
-    videoOrder: typeof client.supportsPlaylistVideoOrder === 'function' && await client.supportsPlaylistVideoOrder(),
-    timesAdded: typeof client.supportsPlaylistVideoTimesAdded === 'function' && await client.supportsPlaylistVideoTimesAdded(),
+    // The sort order, and the order and added times of the videos
+    details: typeof client.supportsPlaylistDetails === 'function' && await client.supportsPlaylistDetails(),
   }
   // Playlists synced from YouTube come from YouTube on each signed-in device.
   const localPlaylists = deepCopy(toRaw(store.state.playlists.playlists).filter(playlist => !playlist.youTube))
@@ -1309,8 +1292,8 @@ export async function syncPlaylists(client, store, previous = {}, options = {}) 
         remoteId: remote.remoteId,
         metadata: playlistBaselineMetadata(playlistMetadataFromRemote({ ...remote.playlist, id }, features)),
         videos,
-        ...(features.videoOrder && Array.isArray(remote.ordered) ? { ordered: true } : {}),
-        ...(features.timesAdded
+        ...(features.details && Array.isArray(remote.ordered) ? { ordered: true } : {}),
+        ...(features.details
           ? { timesAdded: videos.map(videoId => remoteTimes.has(videoId) ? remoteTimes.get(videoId) : previousTimes.get(videoId) ?? null) }
           : {}),
       }
@@ -1395,7 +1378,7 @@ export async function syncPlaylists(client, store, previous = {}, options = {}) 
       }
       const synced = videoToRemote(video, options)
       if (!synced) continue
-      const payload = features.timesAdded ? withEarliestTimeAdded(synced, video.timeAdded) : synced
+      const payload = features.details ? withEarliestTimeAdded(synced, video.timeAdded) : synced
       const existing = localMetadataById.get(video.videoId)
       localMetadataById.set(video.videoId, existing
         ? withEarliestTimeAdded(withExternalMediaThumbnail(enrichSyncVideo(existing, payload), payload), payload.time_added)
@@ -1443,14 +1426,18 @@ export async function syncPlaylists(client, store, previous = {}, options = {}) 
     }
 
     let added = []
-    const removed = []
+    let removed = []
     try {
       if (remoteVideosToAdd.length > 0) {
         await client.addPlaylistVideos(remoteId, remoteVideosToAdd)
         added = remoteVideosToAdd.map(video => video.id)
       }
-      for (const videoId of remoteVideosById.keys()) {
-        if (!mergedVideoIds.has(videoId)) {
+      const videosToRemove = [...remoteVideosById.keys()].filter(videoId => !mergedVideoIds.has(videoId))
+      if (videosToRemove.length > 0 && typeof client.removePlaylistVideos === 'function') {
+        await client.removePlaylistVideos(remoteId, videosToRemove)
+        removed = videosToRemove
+      } else {
+        for (const videoId of videosToRemove) {
           await client.removePlaylistVideo(remoteId, videoId)
           removed.push(videoId)
         }
@@ -1502,7 +1489,7 @@ export async function syncPlaylists(client, store, previous = {}, options = {}) 
       ? addedVideos.concat(retainedVideos)
       : retainedVideos.concat(addedVideos)
     let videoIds = Array.from(mergedVideoIds)
-    if (features.videoOrder) {
+    if (features.details) {
       const localIds = Array.from(localVideosById.keys()).filter(videoId => mergedVideoIds.has(videoId))
       videoIds = mergeVideoOrder(
         localIds,
@@ -1547,7 +1534,7 @@ export async function syncPlaylists(client, store, previous = {}, options = {}) 
           playlistName: metadata.title,
           description: metadata.description,
           ...(features.thumbnails ? { customThumbnail: metadata.custom_thumbnail || '' } : {}),
-          ...(features.sortOrder ? { sortOrder: metadata.sort_order } : {}),
+          ...(features.details ? { sortOrder: metadata.sort_order } : {}),
           videos: mergedVideos,
         },
       })
@@ -1560,8 +1547,8 @@ export async function syncPlaylists(client, store, previous = {}, options = {}) 
       metadata: playlistBaselineMetadata(metadata),
       videos: videoIds,
       // The order in `videos` is the merged one, which the next sync merges against.
-      ...(features.videoOrder ? { ordered: true } : {}),
-      ...(features.timesAdded ? { timesAdded: videoIds.map(videoId => validTimeAdded(remoteVideosById.get(videoId)?.time_added)) } : {}),
+      ...(features.details ? { ordered: true } : {}),
+      ...(features.details ? { timesAdded: videoIds.map(videoId => validTimeAdded(remoteVideosById.get(videoId)?.time_added)) } : {}),
     }
   }
 
@@ -1717,6 +1704,18 @@ function remoteProfileMetadata(group, fallback = {}) {
 
 const PROFILES_CHANGED = Symbol('profiles changed')
 
+/** Like `syncDeletions.confirm`, the new decision replaces an earlier one to keep an item. */
+function confirmDeletions(options, list, ids) {
+  const { confirmed = [], kept = [] } = options.deletions?.[list] ?? {}
+  return {
+    ...options,
+    deletions: {
+      ...options.deletions,
+      [list]: { confirmed: [...confirmed, ...ids], kept: kept.filter(id => !ids.includes(id)) },
+    },
+  }
+}
+
 // A profile edited, added, or deleted here while the server responds would be
 // overwritten or recreated, so merge again. For profiles the attempt did not
 // save, the retry keeps the baseline, so their remote changes are not mistaken
@@ -1742,19 +1741,7 @@ export async function syncProfiles(client, store, previous = {}, options = {}) {
         channels: profile.subscriptions.map(channel => channel.id),
       }
     }
-    const deletedIds = new Set(deleted.map(profile => profile._id))
-    const decision = retryOptions.deletions?.profiles
-    retryOptions = {
-      ...retryOptions,
-      deletions: {
-        ...retryOptions.deletions,
-        // Like syncDeletions.confirm, the new decision replaces an earlier one to keep it
-        profiles: {
-          confirmed: [...(decision?.confirmed ?? []), ...deletedIds],
-          kept: (decision?.kept ?? []).filter(id => !deletedIds.has(id)),
-        },
-      },
-    }
+    retryOptions = confirmDeletions(retryOptions, 'profiles', deleted.map(profile => profile._id))
   }
   throw new Error(SYNC_PROFILES_CHANGED_MESSAGE)
 }
@@ -1960,17 +1947,7 @@ export async function syncSeparateProfiles(client, store, previous = {}, options
     const remaining = new Set(store.state.profiles.profileList.map(profile => profile._id))
     const deletedIds = [...new Set([...read, ...Object.keys(saved)])].filter(id => !remaining.has(id) && Object.hasOwn(baseline, id))
     if (deletedIds.length === 0) continue
-    const decision = retryOptions.deletions?.separateProfiles
-    retryOptions = {
-      ...retryOptions,
-      deletions: {
-        ...retryOptions.deletions,
-        separateProfiles: {
-          confirmed: [...(decision?.confirmed ?? []), ...deletedIds],
-          kept: (decision?.kept ?? []).filter(id => !deletedIds.includes(id)),
-        },
-      },
-    }
+    retryOptions = confirmDeletions(retryOptions, 'separateProfiles', deletedIds)
   }
   throw new Error(SYNC_PROFILES_CHANGED_MESSAGE)
 }
@@ -2161,24 +2138,14 @@ export function getSavedOtherDeviceSessions(snapshot, settings) {
   )
 }
 
-function getTabSyncAdapter() {
-  if (process.env.IS_ELECTRON) return window.ftElectron?.tabs ?? null
-  if (process.env.IS_CAPACITOR) {
-    try {
-      return getCapacitorTabService()
-    } catch {
-      return null
-    }
-  }
-  return null
-}
-
 export async function syncSessions(client, store, previous = null, { accountClient = client, onRetryBaseline } = {}) {
   if (!store.getters.getTabsEnabled) return null
 
-  const tabs = getTabSyncAdapter()
-  if (typeof tabs?.getSyncSessions !== 'function' ||
-      typeof tabs?.applySyncSessions !== 'function') {
+  let tabs
+  try {
+    tabs = process.env.IS_ELECTRON ? window.ftElectron.tabs : getCapacitorTabService()
+  } catch {
+    // The mobile tabs are not set up yet
     return null
   }
 

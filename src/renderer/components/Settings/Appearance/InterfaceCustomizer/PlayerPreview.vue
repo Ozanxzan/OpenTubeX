@@ -4,14 +4,7 @@
     :class="{ fullscreen, hideTitle: hideFullscreenVideoTitle }"
   >
     <div class="previewPlayer">
-      <div
-        class="previewVideo"
-        aria-hidden="true"
-      >
-        <span class="previewVideoSun" />
-        <span class="previewVideoHill" />
-        <span class="previewVideoHill back" />
-      </div>
+      <PreviewVideo />
       <div
         v-if="fullscreen"
         class="previewTitle"
@@ -53,7 +46,6 @@
               v-else
               class="previewOverflowFtIcon"
               :icon="item.icon"
-              aria-hidden="true"
             />
             <span class="previewOverflowLabel">{{ item.label }}</span>
             <span
@@ -67,7 +59,6 @@
               <span class="previewOverflowSwitchThumb">
                 <FtIcon
                   :icon="['fas', 'minus']"
-                  aria-hidden="true"
                 />
               </span>
             </span>
@@ -83,11 +74,9 @@
           :key="action.id"
           class="previewFullscreenAction"
           :title="action.label"
-          :data-preview-fullscreen-action="action.id"
         >
           <FtIcon
             :icon="action.icon"
-            aria-hidden="true"
           />
         </span>
       </div>
@@ -150,7 +139,6 @@
                   v-else
                   class="previewFtIcon"
                   :icon="button.icon"
-                  aria-hidden="true"
                 />
                 <span
                   v-if="button.id === 'captions'"
@@ -167,19 +155,21 @@
 
 <script setup>
 import { FtIcon } from '@opentubex/icons'
-import { computed, h, onBeforeUnmount, useTemplateRef, watch } from 'vue'
+import { computed, h, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import store from '../../../../store/index'
 import { PlayerIcons, ZOOM_IN_ICON_VIEWBOX } from '../../../../../constants'
 import { CONTROL_BAR_BUTTON_DEFINITIONS, getPreviewMenuControlBarButtons } from '../../../../helpers/controlBarButtons'
 import { usesMobilePlayer } from '../../../../helpers/mobilePlayer'
-import { clampOverlayScrollTop } from '../../../../helpers/overlayScrollbars'
 import { usePhoneLayout } from '../../../../composables/usePhoneLayout'
+import { useScrollClamp } from '../../../../composables/useScrollClamp'
 import { FULLSCREEN_ACTION_DEFINITIONS, getDisabledFullscreenActions } from '../../../../helpers/fullscreenActions'
 import { supportsYtDlp } from '../../../../helpers/ytDlpCapabilities'
 import { getQuickPlaybackRateLabel } from '../../../../helpers/player/quickPlaybackRateLabel'
 import { normalizeQuickPlaybackSpeedBarOptions } from '../../../../helpers/player/quickPlaybackSpeedBarOptions'
+import PreviewVideo from './PreviewVideo.vue'
+
 import { AB_REPEAT_PREVIEW_ICON, CAPTION_TOGGLE_PREVIEW_ICON, SHAKA_PREVIEW_ICONS } from './playerPreviewIcons'
 
 const props = defineProps({
@@ -376,19 +366,8 @@ const overflowItems = computed(() => {
 // The phone layout scrolls the tiles. Fewer tiles or a smaller player can leave
 // the offset past the new end, which the scrolling element doesn't clamp itself.
 const overflowGrid = useTemplateRef('overflowGrid')
-function clampOverflowGrid() {
-  const grid = overflowGrid.value
-  if (grid) clampOverlayScrollTop(grid, [...grid.querySelectorAll('.previewOverflowItem')].at(-1) ?? null)
-}
-let overflowGridObserver = null
-watch(overflowGrid, grid => {
-  overflowGridObserver?.disconnect()
-  overflowGridObserver = grid ? new ResizeObserver(clampOverflowGrid) : null
-  overflowGridObserver?.observe(grid)
-})
+const clampOverflowGrid = useScrollClamp(overflowGrid, () => [...(overflowGrid.value?.querySelectorAll('.previewOverflowItem') ?? [])].at(-1))
 watch(overflowItems, clampOverflowGrid, { flush: 'post' })
-onBeforeUnmount(() => overflowGridObserver?.disconnect())
 </script>
 
-<style scoped src="./previewVideo.css" />
 <style scoped src="./PlayerPreview.css" />

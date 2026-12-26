@@ -1,20 +1,17 @@
 import store from '../store/index'
 import { findPlatformChannel } from '../../platforms/index.js'
-import { externalMediaPlaylistEntry, getExternalMediaHistoryId, parseExternalMediaAuthorId } from './externalMediaHistory'
+import { parsePlatformChannelKey } from '../../platforms/routes.js'
+import { externalMediaPlaylistEntry, getExternalMediaHistoryId } from './externalMediaHistory'
 import { ytDlp } from './ytDlp'
 
 /** @param {unknown} value */
-function webUrl(value) {
-  try {
-    const url = new URL(/** @type {string} */ (value))
-    return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : ''
-  } catch {
-    return ''
-  }
+export function webUrl(value) {
+  const url = URL.parse(/** @type {string} */ (value))
+  return url?.protocol === 'https:' || url?.protocol === 'http:' ? url.href : ''
 }
 
 /** @param {unknown} value yt-dlp's `YYYYMMDD` date */
-function ytDlpDate(value) {
+export function ytDlpDate(value) {
   if (typeof value !== 'string' || !/^\d{8}$/.test(value)) return null
   const time = Date.parse(`${value.slice(0, 4)}-${value.slice(4, 6)}-${value.slice(6)}T00:00:00Z`)
   return Number.isFinite(time) ? time : null
@@ -38,8 +35,8 @@ export async function loadSharedMediaEntry(url, signal, { feedPages = false } = 
   if (videoId === null) return null
 
   // Loaded only for such media, as the feeds are large
-  const { findRssFeedItem, rssFeedCacheLoaded } = await import('./rssFeeds')
-  await Promise.resolve(rssFeedCacheLoaded).catch(error => console.error('Failed to read the cached feeds', error))
+  const { findRssFeedItem, loadRssFeedCache } = await import('./rssFeeds')
+  await loadRssFeedCache().catch(error => console.error('Failed to read the cached feeds', error))
   // Live streams play from their channel's address, which no entry takes.
   const feedItem = findRssFeedItem(url, !feedPages || findPlatformChannel(url) !== null)
   if (feedItem) {
@@ -58,7 +55,7 @@ export async function loadSharedMediaEntry(url, signal, { feedPages = false } = 
   const record = store.getters.getHistoryCacheById[videoId]
   // Records of positions saved before the history had them take the address as their title.
   if (record?.title && record.title !== videoId && !record.isLive) {
-    const creator = parseExternalMediaAuthorId(record.authorId)
+    const creator = parsePlatformChannelKey(record.authorId)
     return externalMediaPlaylistEntry({
       url,
       title: record.title,

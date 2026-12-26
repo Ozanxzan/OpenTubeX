@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { ref } from 'vue'
 import { parseLineDelimitedJson } from '../../src/renderer/helpers/line-delimited-json.js'
 import { isRecord } from '../../src/sharedUtils.js'
 import { setUpComponent } from '../helpers/mount-component.mjs'
@@ -9,14 +8,13 @@ async function importFile(content, failingKeys = [], authorizedRulesWrite = null
   const changes = {}
   const toasts = []
   const settings = { uiScale: 100, rememberHistory: true, ytDlpAutomaticDownloadRules: '{}', syncServerToken: 'private' }
-  const component = await setUpComponent('src/renderer/components/Settings/Data/DataSettings.vue', {
+  const { importSettings } = await setUpComponent('src/renderer/components/Settings/Data/DataSettings.vue', {
     stand: {
       parseLineDelimitedJson,
       isRecord,
-      process: { env: { IS_ELECTRON: true } },
-      window: { ftElectron: { prepareAutomaticDownloadRulesWrite: () => authorizedRulesWrite } },
+      authorizeAutomaticDownloadRulesWrite: () => authorizedRulesWrite,
       readFileWithPicker: async () => {
-        // The click's activation expires while the file dialog is open.
+      // The click's activation expires while the file dialog is open.
         authorizedRulesWrite = null
         return content === null ? null : { content }
       },
@@ -24,10 +22,10 @@ async function importFile(content, failingKeys = [], authorizedRulesWrite = null
       defaultUpdaterId: key => key,
       withSharedSettings: operation => operation(),
       NON_TRANSFERABLE_SETTINGS: new Set(['syncServerToken']),
-      useI18n: () => ({ t: (key, values) => values ? `${key} ${JSON.stringify(values)}` : key, locale: ref('en-US') }),
+      transferableSettings: { value: { uiScale: 100, rememberHistory: true, ytDlpAutomaticDownloadRules: '{}' } },
       store: {
+        getters: {},
         state: { settings },
-        getters: { getTransferableSettings: { uiScale: 100, rememberHistory: true, ytDlpAutomaticDownloadRules: '{}' } },
         dispatch: async (key, value) => {
           if (failingKeys.includes(key)) return false
           changes[key] = value
@@ -35,9 +33,11 @@ async function importFile(content, failingKeys = [], authorizedRulesWrite = null
         },
       },
       showToast: toast => toasts.push(toast),
-    },
+      useI18n: () => ({ t: (key, values) => values ? `${key} ${JSON.stringify(values)}` : key }),
+      console: { error() {} },
+    }
   })
-  await component.importSettings()
+  await importSettings()
   return { applied: Object.keys(changes).length ? [changes] : [], toasts }
 }
 

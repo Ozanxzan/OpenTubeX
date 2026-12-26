@@ -1,25 +1,23 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import vm from 'node:vm'
-import { createAbortError } from '../../src/renderer/helpers/api/requestErrors.js'
-import { waitForRequest } from '../../src/renderer/helpers/api/requestWait.js'
 
-const source = readFileSync(new URL('../../src/renderer/helpers/api/invidious.js', import.meta.url), 'utf8')
-const fetchSource = source.match(/export (?:async )?function invidiousFetch\([\s\S]*?(?=\nfunction invidiousAPICall\()/)[0]
-  .replace(/^export /, '')
+import { loadModule } from '../helpers/load-module.mjs'
 
-function fixture ({ env = {}, authorization = null, serverUrl = '', getters = { getApiServerUrl: serverUrl, getApiServerAuthorization: authorization }, permission = async () => {}, request = async () => 'response', yattee = false, nativeRequest } = {}) {
-  return vm.runInNewContext(`${fetchSource.replace("await import('./capacitor-http')", 'capacitorHttp')}; invidiousFetch`, {
+const loadInvidious = (stand, options) => loadModule('src/renderer/helpers/api/invidious.js', stand, options)
+
+let sendNativeRequest
+const modules = { 'src/renderer/helpers/api/capacitor-http.js': { capacitorHttpFetch: (...request) => sendNativeRequest(...request) } }
+
+async function fixture({ env = {}, authorization = null, serverUrl = '', getters = { getApiServerUrl: serverUrl, getApiServerAuthorization: authorization }, permission = async () => {}, request = async () => 'response', yattee = false, nativeRequest } = {}) {
+  sendNativeRequest = nativeRequest
+  getters.getBackendPreference = yattee ? 'yattee' : 'invidious'
+  const { invidiousFetch } = await loadInvidious({
     process: { env },
-    createAbortError,
-    waitForRequest,
     store: { getters },
-    isYatteeBackend: () => yattee,
-    capacitorHttp: { capacitorHttpFetch: nativeRequest },
     ensureAndroidLocalNetworkAccess: permission,
     fetch: request,
-  })
+  }, { modules, reuse: true })
+  return invidiousFetch
 }
 
 test('mobile Yattee and iOS Invidious requests use native HTTP instead of the WebView', async () => {
@@ -31,7 +29,7 @@ test('mobile Yattee and iOS Invidious requests use native HTTP instead of the We
   ]) {
     const calls = []
     const signal = new AbortController().signal
-    const fetch = fixture({
+    const fetch = await fixture({
       env,
       yattee,
       serverUrl: 'http://192.168.1.2:8085',
@@ -53,7 +51,7 @@ test('authenticated Invidious API requests bypass the browser cache and preserve
   for (const authorization of ['test-account', null]) {
     let requestedOptions
     const signal = new AbortController().signal
-    const fetch = fixture({ authorization, serverUrl: 'https://instance.example', request: async (_url, options) => { requestedOptions = options; return 'response' } })
+    const fetch = await fixture({ authorization, serverUrl: 'https://instance.example', request: async (_url, options) => { requestedOptions = options; return 'response' } })
     assert.equal(await fetch('https://instance.example/api/v1/account', signal), 'response')
     assert.equal(requestedOptions.signal, signal)
     assert.equal(requestedOptions.headers?.Authorization ?? null, authorization)
@@ -70,7 +68,7 @@ test('Invidious requests send only the credentials of the server they go to', as
     getCurrentInvidiousInstanceAuthorization: 'Basic invidious',
   }
   const sent = []
-  const fetch = fixture({ getters, request: async (url, options) => { sent.push([url, options.headers?.Authorization ?? null]); return 'response' } })
+  const fetch = await fixture({ getters, request: async (url, options) => { sent.push([url, options.headers?.Authorization ?? null]); return 'response' } })
   await fetch('https://yattee.example/base/api/v1/videos/id')
   await fetch('https://invidious.example/feed/channel/UC')
   await fetch('https://yattee.example/based/api/v1/videos/id')
@@ -87,7 +85,7 @@ test('Android Invidious waits for LAN consent before its WebView request', async
   let allow
   let fetched = false
   const permission = new Promise(resolve => { allow = resolve })
-  const fetch = fixture({
+  const fetch = await fixture({
     env: { IS_CAPACITOR: true, IS_ANDROID: true, IS_NATIVE: true },
     permission: async ({ url }) => { assert.equal(url, 'http://192.168.1.2/api/v1/stats'); await permission },
     request: async () => { fetched = true; return 'response' },
@@ -100,7 +98,7 @@ test('Android Invidious waits for LAN consent before its WebView request', async
 
 test('Android Invidious never fetches a LAN instance after permission denial', async () => {
   let fetched = false
-  const fetch = fixture({
+  const fetch = await fixture({
     env: { IS_CAPACITOR: true, IS_ANDROID: true, IS_NATIVE: true },
     permission: async () => { throw Object.assign(new Error('Permission denied'), { code: 'LOCAL_ACCESS_DENIED' }) },
     request: async () => { fetched = true },
@@ -110,11 +108,10 @@ test('Android Invidious never fetches a LAN instance after permission denial', a
 })
 
 test('pending consent keeps the request URL and its original credentials together', async () => {
-  let allow
-  const permission = new Promise(resolve => { allow = resolve })
+  const { promise: permission, resolve: allow } = Promise.withResolvers()
   const getters = { getApiServerUrl: 'https://first.example', getApiServerAuthorization: 'first-account' }
   const url = new URL('https://first.example/api/v1/stats')
-  const fetch = fixture({
+  const fetch = await fixture({
     env: { IS_CAPACITOR: true, IS_ANDROID: true, IS_NATIVE: true },
     getters,
     permission: () => permission,
@@ -135,7 +132,7 @@ test('cancelling Invidious preflight rejects before shared consent settles', { t
   let fetched = false
   const permission = new Promise(resolve => { allow = resolve })
   const controller = new AbortController()
-  const fetch = fixture({
+  const fetch = await fixture({
     env: { IS_CAPACITOR: true, IS_ANDROID: true, IS_NATIVE: true },
     permission: () => permission,
     request: async () => { fetched = true },
@@ -148,19 +145,17 @@ test('cancelling Invidious preflight rejects before shared consent settles', { t
   assert.equal(fetched, false)
 })
 
-test('proxied video URLs keep the path of an instance served under one', () => {
-  const proxySource = source.match(/export function getProxyUrl\([\s\S]*?\n}\n/)[0].replace(/^export /, '')
+test('proxied video URLs keep the path of an instance served under one', async () => {
   for (const instance of ['https://video.example', 'https://video.example/proxy']) {
-    const getProxyUrl = vm.runInNewContext(`${proxySource}; getProxyUrl`, { URL, getCurrentInstanceUrl: () => instance })
+    const { getProxyUrl } = await loadInvidious({ store: { getters: { getApiServerUrl: instance } } })
     assert.equal(getProxyUrl('https://rr1.googlevideo.com/videoplayback?id=1'), `${instance}/videoplayback?id=1&host=rr1.googlevideo.com`)
     // URLs the instance returns already go through it
     assert.equal(getProxyUrl(`${instance}/videoplayback?id=1&host=rr1.googlevideo.com`), `${instance}/videoplayback?id=1&host=rr1.googlevideo.com`)
   }
 })
 
-test('Invidious API IDs stay one path segment', () => {
-  const idSource = source.match(/export function encodeInvidiousApiId\([\s\S]*?\n}\n/)[0].replace(/^export /, '')
-  const encodeInvidiousApiId = vm.runInNewContext(`${idSource}; encodeInvidiousApiId`)
+test('Invidious API IDs stay one path segment', async () => {
+  const { encodeInvidiousApiId } = await loadInvidious()
   assert.equal(encodeInvidiousApiId('dQw4w9WgXcQ'), 'dQw4w9WgXcQ')
   assert.equal(encodeInvidiousApiId('@some.handle'), '%40some.handle')
   assert.equal(encodeInvidiousApiId('foo#bar?x=1'), 'foo%23bar%3Fx%3D1')
@@ -169,9 +164,8 @@ test('Invidious API IDs stay one path segment', () => {
   assert.equal(new URL(`https://instance.example/api/v1/videos/${encodeInvidiousApiId('..')}`).pathname, '/api/v1/videos/..%2F')
 })
 
-test('Invidious search parameters drop values no instance knows', () => {
-  const paramsSource = source.match(/export function getInvidiousSearchParams\([\s\S]*?\n}\n/)[0].replace(/^export /, '')
-  const getInvidiousSearchParams = vm.runInNewContext(`${paramsSource}; getInvidiousSearchParams`)
+test('Invidious search parameters drop values no instance knows', async () => {
+  const { getInvidiousSearchParams } = await loadInvidious()
   assert.deepEqual(
     { ...getInvidiousSearchParams('cats', 2, { prioritize: 'popularity', time: 'week', duration: 'over_twenty_mins', type: 'video', features: ['hd', 'live'] }) },
     { q: 'cats', page: 2, sort: 'views', date: 'week', duration: 'long', type: 'video', features: 'hd,live' }
@@ -192,12 +186,7 @@ test('Invidious search parameters drop values no instance knows', () => {
 
 test('Invidious JSON answers are read under a size cap', async () => {
   const { MAX_PLATFORM_RESPONSE_BYTES, readLimitedBytes, readLimitedText } = await import('../../src/platforms/request.js')
-  const readSource = source.match(/export function readInvidiousText\([\s\S]*?\n}\n/)[0].replace(/^export /, '') +
-    source.match(/export async function readInvidiousJson\([\s\S]*?\n}\n/)[0].replace(/^export /, '')
-  const readInvidiousJson = vm.runInNewContext(`${readSource}; readInvidiousJson`, {
-    MAX_PLATFORM_RESPONSE_BYTES,
-    readLimitedText
-  })
+  const { readInvidiousJson } = await loadInvidious()
 
   assert.deepEqual({ ...await readInvidiousJson(new Response('{"title":"cats"}')) }, { title: 'cats' })
   // A body that is not JSON keeps failing as a SyntaxError, as response.json() did

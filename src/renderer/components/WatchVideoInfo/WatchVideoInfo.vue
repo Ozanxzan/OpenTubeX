@@ -39,7 +39,6 @@
             >
               <FtIcon
                 :icon="['fas', 'eye-slash']"
-                aria-hidden="true"
               />
               {{ t('Video.Unlisted') }}
             </div>
@@ -49,7 +48,6 @@
             >
               <FtIcon
                 :icon="['fas', 'user-lock']"
-                aria-hidden="true"
               />
               {{ t('Video.Age Restricted Badge') }}
             </div>
@@ -167,8 +165,6 @@
               :aria-label="enableChannelLinks ? channelName : null"
               :data-tab-title="enableChannelLinks ? channelName || null : null"
               :data-tab-avatar="enableChannelLinks ? channelThumbnail || null : null"
-              @click="handleChannelLinkClick"
-              @auxclick="handleChannelLinkClick"
             >
               <FtRetryImage
                 :fallback-icon="['fas', 'circle-user']"
@@ -197,8 +193,6 @@
                 dir="auto"
                 :data-tab-title="enableChannelLinks ? channelName || null : null"
                 :data-tab-avatar="enableChannelLinks ? channelThumbnail || null : null"
-                @click="handleChannelLinkClick"
-                @auxclick="handleChannelLinkClick"
               >
                 <!-- Phones cut a long name off, which must not reach the badge -->
                 <span
@@ -266,7 +260,7 @@
             force-dropdown
             mobile-sheet
           >
-            <FtAddToPlaylistDropdown :video-data="addToPlaylistVideoData" />
+            <FtAddToPlaylistDropdown :video-data="playlistVideoData" />
           </FtIconButton>
           <FtIconButton
             v-if="inToolbar('quickBookmark')"
@@ -301,45 +295,20 @@
             :dropdown-portal="channelSettingDropdownPortal"
             @save="setting => emit('save-channel-preference', setting)"
           />
-          <FtIconButton
-            v-if="inToolbar('sponsorBlock')"
-            :title="sponsorBlockInfoTitle"
-            :icon="['fas', 'shield-halved']"
-            :class="{ toolbarActive: sponsorBlockPanelOpen }"
-            theme="base-no-default"
-            @click="emit('toggle-sponsorblock-info')"
-          />
-          <FtIconButton
-            v-if="inToolbar('liveChat')"
-            :title="liveChatToggleTitle"
-            :icon="['fas', 'message']"
-            :class="{ toolbarActive: liveChatOpen }"
-            theme="base-no-default"
-            :aria-pressed="liveChatOpen"
-            @click="emit('toggle-live-chat')"
-          />
-          <FtIconButton
-            v-if="inToolbar('transcript')"
-            :title="toolbarActions.transcript.label"
-            :icon="['fas', 'file-lines']"
-            :class="{ toolbarActive: transcriptOpen }"
-            theme="base-no-default"
-            @click="emit('toggle-transcript')"
-          />
-          <FtIconButton
-            v-if="inToolbar('saveThumbnail')"
-            :title="toolbarActions.saveThumbnail.label"
-            :icon="['fas', 'file-image']"
-            theme="base-no-default"
-            @click="saveThumbnail"
-          />
-          <FtIconButton
-            v-if="inToolbar('metadataHistory')"
-            :title="toolbarActions.metadataHistory.label"
-            :icon="['fas', 'clock-rotate-left']"
-            theme="base-no-default"
-            @click="showMetadataHistory = true"
-          />
+          <template
+            v-for="key in ['sponsorBlock', 'liveChat', 'transcript', 'saveThumbnail', 'metadataHistory']"
+            :key="key"
+          >
+            <FtIconButton
+              v-if="inToolbar(key)"
+              :title="toolbarActions[key].label"
+              :icon="toolbarActions[key].icon"
+              :class="{ toolbarActive: toolbarActions[key].active }"
+              theme="base-no-default"
+              :aria-pressed="toolbarActions[key].active"
+              @click="toolbarActions[key].run()"
+            />
+          </template>
         </template>
         <template #secondary="{ inToolbar }">
           <FtIconButton
@@ -373,6 +342,7 @@
             aria-haspopup="menu"
             :icon="['fas', 'download']"
             theme="base-no-default"
+            :aria-expanded="false"
             @click="openDownloadMenu"
           />
           <FtButton
@@ -409,7 +379,7 @@
       :can-change-playback-engine="canChangePlaybackEngine"
       :offline="offline"
       @change-format="changeFormat"
-      @change-playback-engine="changePlaybackEngine"
+      @change-playback-engine="emit('change-playback-engine', $event)"
       @use-local-source="emit('use-local-source', $event)"
       @use-online-source="emit('use-online-source')"
       @close="showFormatPrompt = false"
@@ -453,9 +423,10 @@ import store from '../../store'
 import { vSaferHtml } from '../../directives/vSaferHtml'
 
 import { linkifyHashtagsAndHandles } from '../../helpers/descriptionLinks'
-import { escapeHTML, getVideoThumbnailUrl, isUnloadedBackgroundTabClick, openInExternalPlayer, openInternalPath, showToast } from '../../helpers/utils'
+import { escapeHTML, getVideoThumbnailUrl, openInExternalPlayer } from '../../helpers/utils'
 import { translateSponsorBlockCategory } from '../../helpers/player/utils'
 import { refreshDownloadRecords } from '../../helpers/downloadPlayback'
+import { removeVideoFromPlaylist, saveVideoInPlaylist } from '../../helpers/playlistVideos'
 import { downloadTemplateMenuItems } from '../../helpers/templateDownloads'
 import { openButtonMenu } from '../../helpers/buttonMenu'
 import { useMediaSessionMetadata } from '../../composables/useMediaSessionMetadata'
@@ -544,9 +515,10 @@ const props = defineProps({
     type: Number,
     required: true
   },
-  premiereDate: {
-    type: Date,
-    default: undefined
+  /** What saving the video to a playlist stores */
+  playlistVideoData: {
+    type: Object,
+    required: true
   },
   viewCount: {
     type: Number,
@@ -606,10 +578,6 @@ const props = defineProps({
   /** @type {import('vue').PropType<() => { index: number, reverse: boolean, shuffle: boolean, loop: boolean }>} */
   getPlaylistState: {
     type: Function,
-    required: true
-  },
-  lengthSeconds: {
-    type: Number,
     required: true
   },
   videoThumbnail: {
@@ -940,9 +908,7 @@ const liveChatToggleTitle = computed(() => {
 })
 
 watch(() => props.offline, offline => {
-  if (offline) {
-    if (props.localPlaybackDownloads.length === 0) showFormatPrompt.value = false
-  }
+  if (offline && props.localPlaybackDownloads.length === 0) showFormatPrompt.value = false
 })
 
 watch(() => props.metadataHistory, history => {
@@ -1031,13 +997,6 @@ async function openFormatPrompt() {
   showFormatPrompt.value = true
 }
 
-/**
- * @param {'built-in' | 'yt-dlp'} value
- */
-function changePlaybackEngine(value) {
-  emit('change-playback-engine', value)
-}
-
 const watchedProgressSavingInSemiAutoMode = computed(() => {
   return store.getters.getWatchedProgressSavingMode === 'semi-auto'
 })
@@ -1100,18 +1059,6 @@ useMediaSessionMetadata(() => ({
 const showPlaylists = computed(() => !store.getters.getHidePlaylists)
 const isInAnyPlaylist = computed(() => store.getters.getPlaylistVideoCounts.has(props.id))
 
-// Descriptions are omitted from saved playlist entries.
-const addToPlaylistVideoData = computed(() => ({
-  videoId: props.id,
-  title: props.title,
-  author: props.channelName,
-  authorId: props.channelId,
-  lengthSeconds: props.lengthSeconds,
-  published: props.published,
-  ...(props.viewCount != null ? { viewCount: props.viewCount } : {}),
-  premiereDate: props.premiereDate
-}))
-
 const quickBookmarkPlaylist = computed(() => store.getters.getQuickBookmarkPlaylist)
 
 const quickBookmarkThumbnail = computed(() => {
@@ -1150,83 +1097,14 @@ function toggleQuickBookmarked() {
   }
 
   if (isInQuickBookmarkPlaylist.value) {
-    removeFromQuickBookmarkPlaylist()
-  } else {
-    addToQuickBookmarkPlaylist()
-  }
-}
-
-async function addToQuickBookmarkPlaylist() {
-  const videoData = {
-    videoId: props.id,
-    title: props.title,
-    author: props.channelName,
-    authorId: props.channelId,
-    lengthSeconds: props.lengthSeconds,
-    published: props.published,
-    ...(props.viewCount != null ? { viewCount: props.viewCount } : {}),
-    premiereDate: props.premiereDate
-  }
-
-  const playlistName = quickBookmarkPlaylist.value.playlistName
-
-  const saved = await store.dispatch('addVideo', {
-    _id: quickBookmarkPlaylist.value._id,
-    videoData,
-  })
-
-  showToast({
-    message: saved
-      ? t('Video.Video has been saved to {playlistName}', { playlistName })
-      : t('Video.There was a problem saving the video to {playlistName}', { playlistName }),
-    image: quickBookmarkThumbnail.value,
-    icon: saved ? ['fas', 'bookmark'] : ['fas', 'circle-exclamation'],
-  })
-}
-
-async function removeFromQuickBookmarkPlaylist() {
-  const playlistName = quickBookmarkPlaylist.value.playlistName
-
-  const removed = await store.dispatch('removeVideo', {
-    _id: quickBookmarkPlaylist.value._id,
     // Remove all playlist items with same videoId
-    videoId: props.id,
-  })
-
-  showToast({
-    message: removed
-      ? t('Video.Video has been removed from {playlistName}', { playlistName })
-      : t('Video.There was a problem removing the video from {playlistName}', { playlistName }),
-    image: quickBookmarkThumbnail.value,
-    icon: removed ? ['fas', 'trash'] : ['fas', 'circle-exclamation'],
-  })
+    removeVideoFromPlaylist(quickBookmarkPlaylist.value, { videoId: props.id }, quickBookmarkThumbnail.value)
+  } else {
+    saveVideoInPlaylist(quickBookmarkPlaylist.value, props.playlistVideoData, quickBookmarkThumbnail.value)
+  }
 }
 
 const enableChannelLinks = computed(() => !store.getters.getDisableChannelLinks)
-
-function handleChannelLinkClick(event) {
-  if (!USING_ELECTRON || !enableChannelLinks.value) {
-    return
-  }
-
-  const isMiddleClick = event.type === 'auxclick' && event.button === 1
-  const isModifiedClick = event.type === 'click' && (event.ctrlKey || event.metaKey)
-  if (!isMiddleClick && !isModifiedClick) {
-    return
-  }
-
-  event.preventDefault()
-  openInternalPath({
-    path: `/channel/${props.channelId}`,
-    title: props.channelName,
-    avatar: props.channelThumbnail || null,
-    doCreateNewWindow: event.shiftKey,
-    doCreateNewTab: !event.shiftKey,
-    makeActive: !isMiddleClick && !store.getters.getOpenNewTabsInBackground,
-    lazyLoad: isUnloadedBackgroundTabClick(event),
-    morphFrom: event.currentTarget
-  })
-}
 </script>
 
 <style scoped src="./WatchVideoInfo.css" />

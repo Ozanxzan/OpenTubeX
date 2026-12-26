@@ -2281,7 +2281,7 @@ Settings:
     Managed Tools Update Started Template: 'Für {tools} wurde ein Update gefunden. Es wird heruntergeladen…'
     Managed Tools Update Finished Template: 'Aktualisierung von {tools} abgeschlossen'
     Managed Tools Update Available Template: 'Für {tools} ist ein Update verfügbar.'
-    Managed Tools Update Source Notice: OpenTubeX lädt es direkt von GitHub herunter, daher prüfen F-Droid und andere App-Stores es nicht.
+    Managed Tools Update Source Notice: "Updates kommen direkt von GitHub, daher prüfen F-Droid und andere App-Stores sie nicht."
     Update Managed Tools: Aktualisieren
     Managed Tools Download Error Template: 'Die verwalteten Tools konnten nicht heruntergeladen werden: {errors}'
     Download Folder: Download-Ordner
@@ -2493,7 +2493,6 @@ Settings:
   Highlight Changed Settings Label: Geändert
   Reset Setting to Default: Diese Einstellung auf den Standardwert zurücksetzen
   Profile Setting: 'Nur für {profile}. Auswählen, um stattdessen den gemeinsamen Wert zu verwenden.'
-  Experimental Badge: Experimentell
   Performance Impact:
     Show Performance Impact: Hinweise zu Leistungsauswirkungen anzeigen
     Label: Leistung
@@ -2688,6 +2687,7 @@ Settings:
     Delete Single Sign-On Account Hint: Dein Browser öffnet sich, damit du die Löschung bei deinem Anmeldeanbieter bestätigen kannst.
     Password Required: Passwort erforderlich
     Account Deleted: Synchronisierungskonto gelöscht
+    Deletion Interrupted: Das Löschen wurde unterbrochen, bevor der Server geantwortet hat. Dein Konto ist möglicherweise schon gelöscht. Prüfe deine Verbindung und versuche es erneut.
     Devices: Geräte
     Devices Hint: Prüfe, welche Geräte auf dieses Synchronisierungskonto zugreifen können.
     Change Password: Passwort ändern
@@ -2749,6 +2749,7 @@ Settings:
     Last synced: 'Zuletzt synchronisiert: {date}'
     History not supported: Diese Serverversion unterstützt die Synchronisierung des Wiedergabeverlaufs nicht.
     Settings not supported: Diese Serverversion unterstützt die Synchronisierung der Einstellungen nicht.
+    Separate profiles not supported: Diese Serverversion unterstützt die Synchronisierung getrennter Profile nicht. Ihre Daten bleiben auf diesem Gerät.
     Sync completed: Synchronisierung abgeschlossen
     Sync failed: 'Synchronisierung fehlgeschlagen: {error}'
     Data Loss Confirmation: Destruktive Synchronisierung bestätigen?
@@ -4031,6 +4032,7 @@ Tooltips:
     Apply Grayscale To: "„Videos und Bilder“ lässt die Oberfläche farbig und zeigt Inhalte wie Videos, Vorschaubilder und Avatare in Graustufen an. „Nicht heruntergeladene Videos und Bilder“ lässt zusätzlich heruntergeladene Videos farbig."
     Daily Watch Time Limit: "Zählt, was du heute auf allen Geräten angesehen hast, die Wiedergabestatistiken synchronisieren, einschließlich Shorts."
     Daily Shorts Limit: "Zählt die Shorts, die du heute auf diesem Gerät angesehen hast."
+    Limits Without Watch Statistics: "Was du bei deaktivierten Wiedergabestatistiken ansiehst, zählt nach einem Neustart der App nicht mehr."
     Take a Break Reminder: "Pausiert das Video nach dieser Wiedergabedauer. Eine Pause von 10 Minuten oder länger setzt die Zählung zurück."
     Bedtime Reminder: "Pausiert das Video und erinnert dich zwischen Beginn und Ende daran, mit dem Ansehen aufzuhören."
     Blocked Items: "Ausblenden entfernt Videos, Playlists und Kanäle, auf die die Listen unten zutreffen. Unscharf darstellen zeigt sie verschwommen, bis du sie aufdeckst. Anzeigen ignoriert die Listen."
@@ -5317,4 +5319,5 @@ Text Translation:
   Unknown Language: "Die Sprache dieses Textes ist unbekannt"
   Already In Language: "Diese Nachricht ist bereits auf {language}"
   Confirm Download: "Um auf diesem Gerät von {source} nach {target} zu übersetzen, werden Sprachmodelle ({size}) von {host} benötigt."
+  Confirm Engine Download: "Zum Übersetzen auf diesem Gerät werden Mozillas Übersetzungs-Engine, die ein Programm ist, und Sprachmodelle ({size}) benötigt. Sie werden direkt von {host} heruntergeladen, daher prüfen F-Droid und andere App-Stores sie nicht."
   Browser Not Allowed To Download: "Mozilla lässt nur Firefox und Safari seine Sprachmodelle herunterladen. Öffne die Web-App in einem davon, um auf dem Gerät zu übersetzen."

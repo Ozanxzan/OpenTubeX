@@ -1,7 +1,5 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import { compileFunction, createContext, runInContext } from 'node:vm'
 import { createStore } from 'vuex'
 import { Parser, YTNodes } from 'youtubei.js'
 
@@ -11,40 +9,19 @@ import {
   parseAiSlopList,
   saveCachedAiSlopList
 } from '../../src/renderer/helpers/aiSlopList.js'
-import { parseLocalCollaboratorItems } from '../../src/renderer/helpers/video-collaborators.js'
-import { boundLocalEntryText } from '../../src/renderer/helpers/api/local-feed-parsers.js'
 import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText } from '../../src/platforms/request.js'
+import { memoryStorage } from '../helpers/globals.mjs'
+import { loadModule } from '../helpers/load-module.mjs'
+import { loadLocalApi } from '../helpers/local-api.mjs'
 
 const CHANNEL_ID = 'UCabcdefghijklmnopqrstuv'
 
-const subscriptionsSource = await readFile(new URL('../../src/renderer/helpers/subscriptionFilters.js', import.meta.url), 'utf8')
-const visibilityStart = subscriptionsSource.indexOf('export function isVideoHiddenByPreferences(')
-const visibilitySource = subscriptionsSource.slice(visibilityStart, subscriptionsSource.indexOf('\n}\n', visibilityStart) + 2)
-const isVideoHiddenByPreferences = compileFunction(`${visibilitySource.replace('export ', '')}\nreturn isVideoHiddenByPreferences`,
-  ['isUpcomingPremiere', 'isOnAiSlopList'])(() => false, isOnAiSlopList)
-
-const localSource = await readFile(new URL('../../src/renderer/helpers/api/local.js', import.meta.url), 'utf8')
-const watchNextStart = localSource.indexOf('export function parseLocalWatchNextVideo(')
-const watchNextContext = createContext({
-  YTNodes,
-  parseLocalCollaboratorItems,
-  getThumbnailPreviewUrl: () => undefined,
-  getAuthorVerification: () => ({}),
-  calculatePublishedDate: () => undefined,
-  extractNumberFromString: () => null,
-  boundLocalEntryText
-})
-runInContext(`${localSource.slice(watchNextStart, localSource.indexOf('/**', watchNextStart)).replace('export ', '')}
-globalThis.parseLocalWatchNextVideo = parseLocalWatchNextVideo`, watchNextContext)
-const { parseLocalWatchNextVideo } = watchNextContext
+const { isVideoHiddenByPreferences } = await loadModule('src/renderer/helpers/subscriptionFilters.js', { isOnAiSlopList }, { shallow: true })
+const { parseLocalWatchNextVideo } = await loadLocalApi()
 
 function useLocalStorage(entries = {}) {
   const values = new Map(Object.entries(entries))
-  globalThis.localStorage = {
-    getItem: key => values.get(key) ?? null,
-    setItem: (key, value) => values.set(key, value),
-    removeItem: key => values.delete(key)
-  }
+  globalThis.localStorage = memoryStorage(values)
   return values
 }
 
@@ -184,20 +161,11 @@ test('restores cached lists and ignores malformed caches', () => {
 test('coming back online during a failing download retries once it settles', async () => {
   const listeners = {}
   const eventTarget = { addEventListener: (type, listener) => { listeners[type] = listener } }
-  let failFirstDownload
-  const firstDownload = new Promise((resolve, reject) => { failFirstDownload = reject })
+  const { promise: firstDownload, reject: failFirstDownload } = Promise.withResolvers()
   firstDownload.catch(() => {})
   let fetches = 0
-  const storeSource = (await readFile(new URL('../../src/renderer/store/modules/ai-slop-list.js', import.meta.url), 'utf8'))
-    .replace(/^import[\s\S]*?from '[^']+'\n/gm, '')
-    .replace('export default', 'globalThis.aiSlopListModule =')
-  const context = createContext({
-    markRaw: value => value,
-    AI_SLOP_LIST_MAX_AGE_MS: 86_400_000,
-    AI_SLOP_LIST_URLS: { blocked: 'blocked.txt', warned: 'warned.txt' },
+  const { default: module } = await loadModule('src/renderer/store/modules/ai-slop-list.js', {
     loadCachedAiSlopList: () => null,
-    parseAiSlopList,
-    removeCachedAiSlopList() {},
     saveCachedAiSlopList() {},
     fetchWithTimeout: () => ++fetches <= 2 ? firstDownload : Promise.resolve({ ok: true, text: async () => CHANNEL_ID }),
     MAX_PLATFORM_RESPONSE_BYTES,
@@ -207,8 +175,6 @@ test('coming back online during a failing download retries once it settles', asy
     isAppHidden: () => false,
     console: { error() {} },
   })
-  runInContext(storeSource, context)
-  const module = context.aiSlopListModule
   module.getters.getUseAiSlopList = () => true
   const store = createStore(module)
 

@@ -70,6 +70,7 @@ export function usePlaybackRate({
   let playbackRateUserSet = normalizePlaybackRate(props.playerHandoffState?.playbackRate) !== null
   let musicPlaybackRateToastShown = false
   let pendingMusicPlaybackRateToast = false
+  let playbackStarted = false
 
   /** @type {Map<string, ReturnType<typeof setTimeout>>} */
   const temporaryPlaybackRateHoldTimeouts = new Map()
@@ -136,16 +137,12 @@ export function usePlaybackRate({
     return defaultPlaybackRate.value
   }
 
-  /**
-   * @param {number|null} unforcedPlaybackRate
-   */
-  function showMusicPlaybackRateToast(unforcedPlaybackRate) {
+  function showMusicPlaybackRateToast() {
     if (
       musicPlaybackRateToastShown ||
       playbackRateUserSet ||
       !isMusicVideoDetected.value ||
-      unforcedPlaybackRate === null ||
-      Math.abs(unforcedPlaybackRate - NORMAL_PLAYBACK_RATE) < 0.01
+      Math.abs(getUnforcedPlaybackRate() - NORMAL_PLAYBACK_RATE) < 0.01
     ) {
       return
     }
@@ -153,6 +150,14 @@ export function usePlaybackRate({
     // Defer the toast until the video is actually played in this tab, so it
     // doesn't pop up in whatever tab happened to be open when the video loaded.
     pendingMusicPlaybackRateToast = true
+    // Music can also be detected only after playback started
+    if (playbackStarted && !video.value?.paused) flushPendingMusicPlaybackRateToast()
+  }
+
+  /** Call when the video plays, once it may play in this tab. */
+  function handlePlaybackStarted() {
+    playbackStarted = true
+    flushPendingMusicPlaybackRateToast()
   }
 
   function flushPendingMusicPlaybackRateToast() {
@@ -166,7 +171,7 @@ export function usePlaybackRate({
   }
 
   /**
-   * @returns {number | null}
+   * @returns {number}
    */
   function getCurrentPlaybackRate() {
     if (!hasLoaded.value) {
@@ -177,22 +182,24 @@ export function usePlaybackRate({
       return playbackRateBeforeTemporaryPlayback
     }
 
-    const playerRate = normalizePlaybackRate(getPlayer()?.getPlaybackRate())
-    if (playerRate !== null) {
-      return playerRate
-    }
+    return getPlayer().getPlaybackRate()
+  }
 
-    const videoRate = normalizePlaybackRate(video.value?.playbackRate)
-    if (videoRate !== null) {
-      return videoRate
+  /**
+   * Plays at the rate through Shaka, which emulates the ones that the browser can't play.
+   * @param {number} rate
+   */
+  function applyRate(rate) {
+    if (Math.abs(rate - getDefaultPlaybackRateForVideo()) < 0.01) {
+      getPlayer()?.cancelTrickPlay()
+    } else {
+      getPlayer()?.trickPlay(rate, false)
     }
-
-    return normalizePlaybackRate(props.currentPlaybackRate)
   }
 
   /**
    * The rate a reloaded source should start at: the queued one, or else the current one.
-   * @returns {number | null}
+   * @returns {number}
    */
   function getPlaybackRateToRestore() {
     return pendingPlaybackRateRestore ?? getCurrentPlaybackRate()
@@ -214,25 +221,15 @@ export function usePlaybackRate({
   }
 
   function restorePendingPlaybackRate() {
-    const player = getPlayer()
     const playbackRate = pendingPlaybackRateRestore ?? getInitialPlaybackRate()
     pendingPlaybackRateRestore = null
 
-    if (playbackRate === null || !video.value || !player) {
+    if (!video.value) {
       return
     }
 
     video.value.defaultPlaybackRate = getDefaultPlaybackRateForVideo()
-
-    try {
-      if (Math.abs(playbackRate - video.value.defaultPlaybackRate) < 0.01) {
-        player.cancelTrickPlay()
-      } else {
-        player.trickPlay(playbackRate, false)
-      }
-    } catch (error) {
-      console.error('Failed to restore playback rate:', error)
-    }
+    applyRate(playbackRate)
   }
 
   /**
@@ -251,33 +248,19 @@ export function usePlaybackRate({
     }
 
     const playbackRate = getCurrentPlaybackRate()
-    if (playbackRate === null) {
-      temporaryPlaybackRateSources.delete(source)
-      return
-    }
-
     playbackRateBeforeTemporaryPlayback = playbackRate
     wasPausedBeforeTemporaryPlayback = video.value.paused
     temporaryPlaybackRateActive = true
 
-    try {
-      const temporaryPlaybackRate = playbackRate * holdPlaybackRateMultiplier.value
-      player.trickPlay(temporaryPlaybackRate, false)
-      temporaryPlaybackRateIndicatorMessage.value = `${Number.parseFloat(temporaryPlaybackRate.toFixed(2))}x`
-      showTemporaryPlaybackRateIndicator.value = true
-      if (wasPausedBeforeTemporaryPlayback) {
-        // Releasing the hold quickly pauses again, which interrupts this request
-        video.value.play().catch(playError => {
-          if (playError?.name !== 'AbortError') console.warn('Could not play the video', playError)
-        })
-      }
-    } catch (error) {
-      temporaryPlaybackRateSources.delete(source)
-      playbackRateBeforeTemporaryPlayback = null
-      wasPausedBeforeTemporaryPlayback = false
-      temporaryPlaybackRateActive = false
-      showTemporaryPlaybackRateIndicator.value = false
-      console.error('Failed to apply temporary playback rate:', error)
+    const temporaryPlaybackRate = playbackRate * holdPlaybackRateMultiplier.value
+    player.trickPlay(temporaryPlaybackRate, false)
+    temporaryPlaybackRateIndicatorMessage.value = `${Number.parseFloat(temporaryPlaybackRate.toFixed(2))}x`
+    showTemporaryPlaybackRateIndicator.value = true
+    if (wasPausedBeforeTemporaryPlayback) {
+      // Releasing the hold quickly pauses again, which interrupts this request
+      video.value.play().catch(playError => {
+        if (playError?.name !== 'AbortError') console.warn('Could not play the video', playError)
+      })
     }
   }
 
@@ -310,17 +293,8 @@ export function usePlaybackRate({
       return
     }
 
-    const player = getPlayer()
-    const playbackRate = playbackRateBeforeTemporaryPlayback
-
     try {
-      if (playbackRate !== null) {
-        if (Math.abs(playbackRate - getDefaultPlaybackRateForVideo()) < 0.01) {
-          player?.cancelTrickPlay()
-        } else {
-          player?.trickPlay(playbackRate, false)
-        }
-      }
+      applyRate(playbackRateBeforeTemporaryPlayback)
 
       if (wasPausedBeforeTemporaryPlayback && video.value && !video.value.paused) {
         preserveControlsOnTemporaryPause = true
@@ -409,8 +383,6 @@ export function usePlaybackRate({
   )
 
   watch(shouldUseNormalPlaybackRateByDefault, (shouldUseNormalPlaybackRate) => {
-    const unforcedPlaybackRate = getCurrentPlaybackRate()
-
     if (video.value) {
       video.value.defaultPlaybackRate = getDefaultPlaybackRateForVideo()
     }
@@ -420,7 +392,7 @@ export function usePlaybackRate({
     }
 
     queuePlaybackRateRestore(NORMAL_PLAYBACK_RATE)
-    showMusicPlaybackRateToast(unforcedPlaybackRate)
+    showMusicPlaybackRateToast()
 
     const player = getPlayer()
     if (!hasLoaded.value || !player || !video.value) {
@@ -430,11 +402,7 @@ export function usePlaybackRate({
       return
     }
 
-    try {
-      player.cancelTrickPlay()
-    } catch (error) {
-      console.error('Failed to apply normal playback rate default:', error)
-    }
+    player.cancelTrickPlay()
   })
 
   function applyMusicModePlaybackRate() {
@@ -487,10 +455,8 @@ export function usePlaybackRate({
       // handleLoaded and update the media element and quick bar immediately.
       setVideoPlaybackRate(rate)
       updatePendingPlaybackRateMenu()
-    } else if (Math.abs(rate - getDefaultPlaybackRateForVideo()) < 0.01) {
-      getPlayer().cancelTrickPlay()
     } else {
-      getPlayer().trickPlay(rate, false)
+      applyRate(rate)
     }
 
     onPlaybackRateUpdated(rate)
@@ -533,7 +499,7 @@ export function usePlaybackRate({
    * @param {boolean} snapToClosestInterval Whether to move along the playback rate slider's interval steps
    */
   function changePlayBackRate(delta, snapToClosestInterval = false) {
-    const currentPlaybackRate = getCurrentPlaybackRate() ?? NORMAL_PLAYBACK_RATE
+    const currentPlaybackRate = getCurrentPlaybackRate()
 
     if (!snapToClosestInterval) {
       applyPlaybackRate(currentPlaybackRate + delta)
@@ -584,12 +550,10 @@ export function usePlaybackRate({
   return {
     showTemporaryPlaybackRateIndicator,
     temporaryPlaybackRateIndicatorMessage,
-    isMusicVideoDetected,
     getDefaultPlaybackRateForVideo,
     getInitialPlaybackRate,
-    getUnforcedPlaybackRate,
     showMusicPlaybackRateToast,
-    flushPendingMusicPlaybackRateToast,
+    handlePlaybackStarted,
     getCurrentPlaybackRate,
     getPlaybackRateToRestore,
     isPlaybackRateRestoreQueued,

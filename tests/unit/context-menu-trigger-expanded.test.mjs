@@ -82,6 +82,7 @@ test('FtContextMenu reports its trigger expanded while open and collapsed on clo
     verticalTabLayout: ref(false),
     isOpen: ref(false),
     localItems: ref(null),
+    modalSheet: ref(null),
     touchFriendly: ref(false),
     fullscreenDockTheme: ref(false),
     menuRef: ref(null),
@@ -272,7 +273,7 @@ test('plain FtIconButton menu triggers announce their menu', () => {
   const triggers = [
     ['../../src/renderer/components/FtListFeedItem/FtListFeedItem.vue', 'openOptionsMenu'],
     ['../../src/renderer/components/FtListPlatformPlaylist/FtListPlatformPlaylist.vue', 'openOptionsMenu'],
-    ['../../src/renderer/components/FtListPlaylist/FtListPlaylist.vue', 'openPlaylistOptionsMenu'],
+    ['../../src/renderer/components/FtListPlaylist/FtListPlaylist.vue', 'openOptionsMenu'],
     ['../../src/renderer/components/FtListVideoNumbered/FtListVideoNumbered.vue', 'openPlaylistItemMenu'],
     ['../../src/renderer/views/Downloads/DownloadRow.vue', 'openMenu'],
     ['../../src/renderer/views/Downloads/Downloads.vue', 'openBulkMenu'],
@@ -281,9 +282,9 @@ test('plain FtIconButton menu triggers announce their menu', () => {
   ]
   for (const [path, handler] of triggers) {
     const source = readFileSync(new URL(path, import.meta.url), 'utf8')
-    const blocks = source.match(/<FtIconButton\b[\s\S]*?\/>/g) ?? []
+    const blocks = source.match(/<Ft(?:Action)?IconButton\b[\s\S]*?\/>/g) ?? []
     const trigger = blocks.find(block => block.includes(`@click="${handler}`))
-    assert.ok(trigger, `${path} has a ${handler} FtIconButton`)
+    assert.ok(trigger, `${path} has a ${handler} icon button`)
     assert.match(trigger, /aria-haspopup="menu"/, `${path} ${handler} declares its menu`)
   }
 
@@ -295,8 +296,8 @@ test('plain FtIconButton menu triggers announce their menu', () => {
   const listVideo = readFileSync(
     new URL('../../src/renderer/components/FtListVideo/FtListVideo.vue', import.meta.url), 'utf8')
   const cardTrigger = (listVideo.match(/<FtActionIconButton\b[\s\S]*?\/>/g) ?? [])
-    .find(block => block.includes('@click="openVideoOptionsMenu"'))
-  assert.ok(cardTrigger, 'FtListVideo has an openVideoOptionsMenu FtActionIconButton')
+    .find(block => block.includes('@click="openOptionsMenu'))
+  assert.ok(cardTrigger, 'FtListVideo has an openOptionsMenu FtActionIconButton')
   assert.match(cardTrigger, /aria-haspopup="menu"/)
   const shorts = readFileSync(
     new URL('../../src/renderer/components/FtShakaVideoPlayer/overlays/ShortsTopControls.vue', import.meta.url), 'utf8')

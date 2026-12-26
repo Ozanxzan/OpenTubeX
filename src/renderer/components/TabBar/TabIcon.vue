@@ -10,6 +10,7 @@
     v-bind="parentScope"
     class="tabAvatar"
     :src="avatarUrl"
+    :subject="getTabAvatarSubject(tab)"
     :fallback-icon="pageIcon || DEFAULT_ICON"
     alt=""
     draggable="false"
@@ -21,7 +22,6 @@
     v-bind="parentScope"
     class="tabPageIcon"
     :icon="icon"
-    aria-hidden="true"
   />
 </template>
 
@@ -29,7 +29,7 @@
 import { FtIcon } from '@opentubex/icons'
 import { computed, getCurrentInstance, ref, watch } from 'vue'
 
-import { getTabAvatarUrl, getTabPageIcon } from '../../tabs/tabPreview'
+import { getTabAvatarSubject, getTabAvatarUrl, getTabPageIcon } from '../../tabs/tabPreview'
 import FtRetryImage from '../FtRetryImage.vue'
 
 /**

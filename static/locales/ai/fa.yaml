@@ -501,7 +501,6 @@ History:
   Any Date: هر تاریخی
 Settings:
   Restart Required: 'راه‌اندازی مجدد لازم است'
-  Experimental Badge: آزمایشی
   YouTube Account Settings:
     Watch Posted Comments: "پیگیری پاسخ‌ها به نظرهایی که ارسال می‌کنم"
     YouTube Account Settings: "حساب YouTube"
@@ -1426,7 +1425,7 @@ Settings:
     Managed Tools Update Started Template: به‌روزرسانی {tools} پیدا شد. در حال بارگیری…
     Managed Tools Update Finished Template: به‌روزرسانی {tools} تمام شد
     Managed Tools Update Available Template: به‌روزرسانی برای {tools} موجود است.
-    Managed Tools Update Source Notice: "OpenTubeX آن را مستقیماً از GitHub بارگیری می‌کند، بنابراین F-Droid و دیگر فروشگاه‌های برنامه آن را بررسی نمی‌کنند."
+    Managed Tools Update Source Notice: "به‌روزرسانی‌ها مستقیماً از GitHub می‌آیند، بنابراین F-Droid و دیگر فروشگاه‌های برنامه آن‌ها را بررسی نمی‌کنند."
     Update Managed Tools: به‌روزرسانی
     Managed Tools Download Error Template: 'ابزارهای مدیریت‌شده بارگیری نشدند: {errors}'
     Download Folder: پوشهٔ بارگیری
@@ -1937,6 +1936,8 @@ Settings:
     Import backup formats: "قالب‌های پشتیبانی‌شده: OpenTubeX (.zip)، پشتیبان NewPipe (.zip)"
     Feeds Skipped: پادکست‌ها و خوراک‌های دیگر نادیده گرفته شدند. برای دنبال کردن آن‌ها، خوراک‌های RSS را در «دنبال کرده ها › خوراک‌های RSS» روشن کنید و سپس پرونده را همان‌جا درون‌ریزی کنید.
   Sync Settings:
+    Deletion Interrupted: "حذف پیش از پاسخ سرور قطع شد. ممکن است حساب شما از قبل حذف شده باشد. اتصال خود را بررسی کنید و دوباره تلاش کنید."
+    Separate profiles not supported: "این نسخهٔ سرور از همگام‌سازی نمایه‌های جدا پشتیبانی نمی‌کند. داده‌های آن‌ها روی این دستگاه می‌ماند."
     Saved Privacy Key Login Hint: "این دستگاه هنوز کلید حریم خصوصی این حساب را دارد، پس می‌توانید عبارت عبور حریم خصوصی را خالی بگذارید."
     Pairing Unavailable: "جفت‌سازی با دستگاهی دیگر به سرور همگام‌سازی با نشانی https:// نیاز دارد که از جفت‌سازی امن پشتیبانی کند."
     Saved Privacy Key Rejected: "کلید حریم خصوصی ذخیره‌شده در این دستگاه دیگر داده‌های همگام‌شده را باز نمی‌کند. عبارت عبور حریم خصوصی خود را وارد کنید."
@@ -3306,6 +3307,7 @@ Tooltips:
     Apply Grayscale To: "«ویدیوها و تصاویر» رابط کاربری را رنگی نگه می‌دارد و محتوایی مانند ویدیوها، تصاویر بندانگشتی و آواتارها را خاکستری می‌کند. «ویدیوها و تصاویر دانلودنشده» ویدیوهای دانلودشده را نیز رنگی نگه می‌دارد."
     Daily Watch Time Limit: "آنچه را امروز در همهٔ دستگاه‌هایی که آمار تماشا را همگام‌سازی می‌کنند تماشا کرده‌اید، از جمله Shorts، می‌شمارد."
     Daily Shorts Limit: "Shortsهایی را که امروز در این دستگاه تماشا کرده‌اید می‌شمارد."
+    Limits Without Watch Statistics: "زمانی که هنگام خاموش بودن آمار تماشا صرف تماشا می‌کنید، پس از راه‌اندازی دوبارهٔ برنامه دیگر حساب نمی‌شود."
     Take a Break Reminder: "پس از این مدت تماشا، ویدیو را متوقف می‌کند. مکث ۱۰ دقیقه‌ای یا بیشتر، شمارش را از نو آغاز می‌کند."
     Bedtime Reminder: "ویدیو را متوقف می‌کند و بین زمان شروع و پایان به شما یادآوری می‌کند که تماشا را متوقف کنید."
     Shorten View Counts: "تعدادهایی را که YouTube از قبل گرد کرده، به‌شکل کوتاه نشان می‌دهد؛ مثلاً ۱۴ هزار به‌جای ۱۴٬۰۰۰. تعدادهای دقیق کامل نمایش داده می‌شوند."
@@ -4014,6 +4016,7 @@ Text Translation:
   Unknown Language: "زبان این متن ناشناخته است"
   Already In Language: "این پیام از قبل به {language} است"
   Confirm Download: "ترجمهٔ {source} به {target} روی این دستگاه به مدل‌های زبانی ({size}) از {host} نیاز دارد."
+  Confirm Engine Download: "ترجمه روی این دستگاه به موتور ترجمهٔ Mozilla، که یک برنامه است، و مدل‌های زبانی ({size}) نیاز دارد. آن‌ها مستقیماً از {host} بارگیری می‌شوند، بنابراین F-Droid و دیگر فروشگاه‌های برنامه آن‌ها را بررسی نمی‌کنند."
   Browser Not Allowed To Download: "Mozilla فقط به Firefox و Safari اجازه می‌دهد مدل‌های زبانی‌اش را بارگیری کنند. برای ترجمه روی دستگاه، برنامهٔ وب را در یکی از آن‌ها باز کنید."
 Invidious:
   Errors:

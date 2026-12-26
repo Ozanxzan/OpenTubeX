@@ -39,12 +39,10 @@
           class="checkboxStateLayer"
           aria-hidden="true"
         />
-        <span class="checkboxLabelText">{{ label }}</span>
-        <FtTooltip
-          v-if="tooltips[values[index]]"
-          class="checkboxTooltip"
-          :tooltip="tooltips[values[index]]"
-        />
+        <span
+          class="checkboxLabelText"
+          :class="{ visuallyHidden: hideLabels }"
+        >{{ label }}</span>
       </label>
     </template>
   </div>
@@ -71,6 +69,11 @@ const props = defineProps({
     type: Array,
     required: true
   },
+  /** Leaves the labels to screen readers, where the text beside a box already names it */
+  hideLabels: {
+    type: Boolean,
+    default: false
+  },
   disabled: {
     type: Boolean,
     default: false
@@ -92,10 +95,6 @@ const props = defineProps({
   tooltip: {
     type: String,
     default: ''
-  },
-  tooltips: {
-    type: Object,
-    default: () => ({})
   },
   settingKey: {
     type: String,

@@ -16,7 +16,6 @@ import {
 import {
   loadLegacyChannelThumbnailCache,
   loadLegacyVideoAvatarCache,
-  THUMBNAIL_CACHE_LIMIT,
 } from '../../helpers/channelThumbnailStorage'
 import { getSettingsWindowIconButton, morphUtilityWindow } from '../../helpers/utilityWindowMorph'
 import { startsOnTelevision } from '../../helpers/television'
@@ -32,6 +31,7 @@ import {
 } from '../../helpers/player/youtubeCaptionLanguages'
 
 const checkYoutubeChannelId = id => /^UC[\w-]{22}$/.test(id)
+const IMAGE_CACHE_LIMIT = 200
 // Every rendered video card adds an entry. Far more than the cards any feed or
 // list keeps mounted, so evicting the oldest never blanks a visible card.
 const DE_ARROW_CACHE_LIMIT = 5000
@@ -138,8 +138,6 @@ const state = {
    */
   playlistAutoplayByTabId: {},
   deArrowCache: {},
-  // Seed the in-memory fallback once so upgraded sessions can migrate unloaded
-  // tabs to image files without opening every tab first.
   channelThumbnailCache: loadLegacyChannelThumbnailCache(),
   videoAvatarCache: loadLegacyVideoAvatarCache(),
   /** @type {{ id: number, icon: string[], message: string, percentage: number }[]} */
@@ -181,12 +179,6 @@ const state = {
     music: '',
     sports: '',
     podcasts: ''
-  },
-  subscriptionFirstAutoFetchRunData: {
-    videos: false,
-    liveStreams: false,
-    shorts: false,
-    posts: false,
   },
   appTitle: '',
   openPrompts: new Set()
@@ -374,18 +366,6 @@ const getters = {
     return state.lastPopularRefreshTimestamp
   },
 
-  getSubscriptionForVideosFirstAutoFetchRun(state) {
-    return state.subscriptionFirstAutoFetchRunData.videos === true
-  },
-  getSubscriptionForLiveStreamsFirstAutoFetchRun (state) {
-    return state.subscriptionFirstAutoFetchRunData.liveStreams === true
-  },
-  getSubscriptionForShortsFirstAutoFetchRun (state) {
-    return state.subscriptionFirstAutoFetchRunData.shorts === true
-  },
-  getSubscriptionForPostsFirstAutoFetchRun (state) {
-    return state.subscriptionFirstAutoFetchRunData.posts === true
-  },
   getAppTitle (state) {
     return state.appTitle
   },
@@ -542,13 +522,7 @@ const actions = {
     if (state.settingsWindowOpen || state.settingsWindowMinimized) {
       return dispatch('showSettingsWindow', view)
     }
-    return morphSettingsWindow(commit, async () => {
-      commit('setIsKeyboardShortcutPromptShown', false)
-      commit('setSettingsWindowReturnView', null)
-      commit('setSettingsWindowView', view)
-      commit('setSettingsWindowMinimized', false)
-      commit('setSettingsWindowOpen', true)
-    }, () => getSettingsWindowIconButton(view))
+    return morphSettingsWindow(commit, () => dispatch('showSettingsWindow', view), () => getSettingsWindowIconButton(view))
   },
 
   // Morphs back into the app header button for the current view if it is shown
@@ -560,11 +534,7 @@ const actions = {
     if (!state.settingsWindowOpen || !getSettingsWindowIconButton(view)?.getClientRects().length) {
       return dispatch('hideSettingsWindow')
     }
-    return morphSettingsWindow(commit, () => {
-      commit('setSettingsWindowReturnView', null)
-      commit('setSettingsWindowMinimized', false)
-      commit('setSettingsWindowOpen', false)
-    }, () => getSettingsWindowIconButton(view))
+    return morphSettingsWindow(commit, () => dispatch('hideSettingsWindow'), () => getSettingsWindowIconButton(view))
   },
 
   minimizeSettingsWindow ({ state, commit, dispatch }) {
@@ -664,6 +634,9 @@ const actions = {
     // If `urlType` is "channel"
     // - channelId [String]
     //
+    // If `urlType` is "clip"
+    // - clipId
+    //
     // If `urlType` is "unknown"
     // Nothing else
     //
@@ -691,10 +664,8 @@ const actions = {
       }
     }
 
-    let url
-    try {
-      url = new URL(urlStr)
-    } catch {
+    const url = URL.parse(urlStr)
+    if (url === null) {
       return {
         urlType: 'invalid_url'
       }
@@ -705,6 +676,7 @@ const actions = {
       /^\/(?:(?<prefix>channel|user|c)\/)?(?<channelId>[^/]+)(?:\/(?<tab>join|featured|videos|shorts|live|streams|podcasts|releases|courses|shows|playlists|about|community|channels))?\/?$/
 
     const hashtagPattern = /^\/hashtag\/(?<tag>[^#&/?]+)\/?$/
+    const clipPattern = /^\/clip\/(?<clipId>.+)/
     const postPattern = /^\/post\/(?<postId>.+)/
     const showPattern = /^\/show\/VL(?<playlistId>.+)/
     const feedPattern = /^\/feed\/(?<type>trending|subscriptions|history|playlists|you|library)/
@@ -716,7 +688,8 @@ const actions = {
       ['hashtag', hashtagPattern],
       ['post', postPattern],
       ['feed', feedPattern],
-      ['channel', channelPattern]
+      ['channel', channelPattern],
+      ['clip', clipPattern]
     ])
 
     for (const [type, pattern] of typePatterns) {
@@ -800,6 +773,15 @@ const actions = {
           urlType: 'hashtag',
           hashtag
         }
+      }
+
+      case 'clip': {
+        // Resolving a clip sends its ID to YouTube, which no other site's address may reach
+        if (!isYouTubeHostname(url.hostname)) return { urlType: 'unknown' }
+        const match = url.pathname.match(clipPattern)
+        const clipId = match.groups.clipId
+
+        return { urlType: 'clip', clipId }
       }
 
       case 'post': {
@@ -968,8 +950,7 @@ const actions = {
   },
 }
 
-/** @type {WeakMap<object, number>} */
-const deArrowCacheSizes = new WeakMap()
+let deArrowCacheSize = 0
 
 /**
  * Adds a new entry, evicting the oldest one at the limit. Object keys keep
@@ -978,23 +959,32 @@ const deArrowCacheSizes = new WeakMap()
  * @param {{ videoId: string }} entry
  */
 function addDeArrowCacheEntry(cache, entry) {
-  const raw = toRaw(cache)
-  const isNew = !Object.hasOwn(raw, entry.videoId)
-  let size = deArrowCacheSizes.get(raw)
-  if (size === undefined) size = Object.keys(raw).length
-  if (isNew) {
-    let excess = size - DE_ARROW_CACHE_LIMIT + 1
-    if (excess > 0) {
-      for (const key in raw) {
-        delete cache[key]
-        size--
-        if (--excess === 0) break
-      }
+  if (deArrowCacheSize >= DE_ARROW_CACHE_LIMIT) {
+    for (const key in toRaw(cache)) {
+      delete cache[key]
+      if (--deArrowCacheSize < DE_ARROW_CACHE_LIMIT) break
     }
-    size++
   }
+  deArrowCacheSize++
   cache[entry.videoId] = entry
-  deArrowCacheSizes.set(raw, size)
+}
+
+/**
+ * Remembers an image, evicting the oldest one at the limit.
+ * @param {Record<string, string>} cache
+ * @param {string} id
+ * @param {string} image
+ */
+function setCachedImage(cache, id, image) {
+  // Assigning to `__proto__` stores nothing, but would still evict below
+  if (!id || id === '__proto__' || !image || cache[id] === image) return
+
+  const ids = Object.keys(cache)
+  if (!Object.hasOwn(cache, id) && ids.length >= IMAGE_CACHE_LIMIT) {
+    // A restored legacy cache can already hold more than the limit
+    for (const key of ids.slice(0, ids.length - IMAGE_CACHE_LIMIT + 1)) delete cache[key]
+  }
+  cache[id] = image
 }
 
 const mutations = {
@@ -1044,36 +1034,11 @@ const mutations = {
   },
 
   setChannelThumbnail (state, { channelId, thumbnail }) {
-    // Assigning to `__proto__` stores nothing, but would still evict below
-    if (!channelId || channelId === '__proto__' || !thumbnail) {
-      return
-    }
-
-    const cache = state.channelThumbnailCache
-    if (cache[channelId] === thumbnail) {
-      return
-    }
-
-    const keys = Object.keys(cache)
-    if (!Object.hasOwn(cache, channelId) && keys.length >= THUMBNAIL_CACHE_LIMIT) {
-      for (const key of keys.slice(0, keys.length - THUMBNAIL_CACHE_LIMIT + 1)) delete cache[key]
-    }
-
-    cache[channelId] = thumbnail
+    setCachedImage(state.channelThumbnailCache, channelId, thumbnail)
   },
 
   setVideoAvatar (state, { videoId, avatar }) {
-    if (!videoId || videoId === '__proto__' || !avatar) return
-
-    const cache = state.videoAvatarCache
-    if (cache[videoId] === avatar) return
-
-    const keys = Object.keys(cache)
-    if (!Object.hasOwn(cache, videoId) && keys.length >= THUMBNAIL_CACHE_LIMIT) {
-      for (const key of keys.slice(0, keys.length - THUMBNAIL_CACHE_LIMIT + 1)) delete cache[key]
-    }
-
-    cache[videoId] = avatar
+    setCachedImage(state.videoAvatarCache, videoId, avatar)
   },
 
   removeFromSessionSearchHistory (state, { query, searchSettings }) {
@@ -1090,22 +1055,7 @@ const mutations = {
 
     const rawData = Array.isArray(payload.data) ? markRaw(payload.data) : payload.data
     if (sameSearch !== -1) {
-      state.sessionSearchHistory[sameSearch].data = rawData
-      state.sessionSearchHistory[sameSearch].apiUsed = payload.apiUsed
-      if (Object.hasOwn(payload, 'nextPageRef')) {
-        state.sessionSearchHistory[sameSearch].nextPageRef = payload.nextPageRef
-      }
-      if (Object.hasOwn(payload, 'searchPage')) {
-        state.sessionSearchHistory[sameSearch].searchPage = payload.searchPage
-      }
-      if (Object.hasOwn(payload, 'hasMoreResults')) {
-        state.sessionSearchHistory[sameSearch].hasMoreResults = payload.hasMoreResults
-      }
-      if (Object.hasOwn(payload, 'searchNotice')) {
-        state.sessionSearchHistory[sameSearch].searchNotice = payload.searchNotice
-        state.sessionSearchHistory[sameSearch].searchCorrection = payload.searchCorrection
-        state.sessionSearchHistory[sameSearch].searchParams = payload.searchParams
-      }
+      Object.assign(state.sessionSearchHistory[sameSearch], payload, { data: rawData })
       state.sessionSearchHistory.push(...state.sessionSearchHistory.splice(sameSearch, 1))
     } else {
       state.sessionSearchHistory.push({ ...payload, data: rawData })
@@ -1330,19 +1280,6 @@ const mutations = {
 
   removeOpenPrompt(state, id) {
     state.openPrompts.delete(id)
-  },
-
-  setSubscriptionForVideosFirstAutoFetchRun (state) {
-    state.subscriptionFirstAutoFetchRunData.videos = true
-  },
-  setSubscriptionForLiveStreamsFirstAutoFetchRun (state) {
-    state.subscriptionFirstAutoFetchRunData.liveStreams = true
-  },
-  setSubscriptionForShortsFirstAutoFetchRun (state) {
-    state.subscriptionFirstAutoFetchRunData.shorts = true
-  },
-  setSubscriptionForPostsFirstAutoFetchRun (state) {
-    state.subscriptionFirstAutoFetchRunData.posts = true
   }
 }
 

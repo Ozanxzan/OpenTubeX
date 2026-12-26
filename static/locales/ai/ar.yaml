@@ -424,7 +424,6 @@ History:
   Any Date: أي تاريخ
 Settings:
   Restart Required: 'إعادة التشغيل مطلوبة'
-  Experimental Badge: تجريبي
   YouTube Account Settings:
     Watch Posted Comments: "متابعة الردود على التعليقات التي أنشرها"
     YouTube Account Settings: "حساب YouTube"
@@ -1342,7 +1341,7 @@ Settings:
     Managed Tools Update Started Template: تم العثور على تحديث لـ {tools}. جارٍ التنزيل...
     Managed Tools Update Finished Template: اكتمل تحديث {tools}
     Managed Tools Update Available Template: يتوفر تحديث لـ {tools}.
-    Managed Tools Update Source Notice: "ينزّله OpenTubeX مباشرةً من GitHub، لذلك لا يفحصه F-Droid ولا متاجر التطبيقات الأخرى."
+    Managed Tools Update Source Notice: "تأتي التحديثات مباشرةً من GitHub، لذلك لا يفحصها F-Droid ولا متاجر التطبيقات الأخرى."
     Update Managed Tools: تحديث
     Managed Tools Download Error Template: 'تعذر تنزيل الأدوات المُدارة: {errors}'
     Download Folder: مجلد التنزيل
@@ -1847,6 +1846,8 @@ Settings:
     Import backup formats: "التنسيقات المدعومة: OpenTubeX (.zip)، النسخ الاحتياطي NewPipe (.zip)"
     Feeds Skipped: تم تخطي البودكاست والخلاصات الأخرى. لمتابعتها، فعّل خلاصات RSS من الاشتراكات › خلاصات RSS، ثم استورد الملف هناك.
   Sync Settings:
+    Deletion Interrupted: "انقطع الحذف قبل أن يرد الخادم. ربما حُذف حسابك بالفعل. تحقق من اتصالك وحاول مرة أخرى."
+    Separate profiles not supported: "إصدار الخادم هذا لا يدعم مزامنة الملفات الشخصية المنفصلة. تبقى بياناتها على هذا الجهاز."
     Saved Privacy Key Login Hint: "لا يزال هذا الجهاز يحتفظ بمفتاح الخصوصية لهذا الحساب، لذا يمكنك ترك عبارة مرور الخصوصية فارغة."
     Pairing Unavailable: "يتطلب الإقران بجهاز آخر خادم مزامنة بعنوان https:// يدعم الإقران الآمن."
     Saved Privacy Key Rejected: "لم يعد مفتاح الخصوصية المحفوظ على هذا الجهاز يفتح البيانات المتزامنة. أدخل عبارة مرور الخصوصية."
@@ -3210,6 +3211,7 @@ Tooltips:
     Apply Grayscale To: "يُبقي خيار \"مقاطع الفيديو والصور\" الواجهة ملوّنة ويحوّل المحتوى مثل مقاطع الفيديو والصور المصغّرة والصور الرمزية إلى الرمادي. ويُبقي خيار \"مقاطع الفيديو والصور غير المنزّلة\" أيضًا مقاطع الفيديو المنزّلة ملوّنة."
     Daily Watch Time Limit: "يحسب ما شاهدته اليوم على جميع الأجهزة التي تزامن إحصائيات المشاهدة، بما في ذلك Shorts."
     Daily Shorts Limit: "يحسب مقاطع Shorts التي شاهدتها اليوم على هذا الجهاز."
+    Limits Without Watch Statistics: "الوقت الذي تشاهده أثناء إيقاف إحصائيات المشاهدة لا يُحتسب بعد إعادة تشغيل التطبيق."
     Take a Break Reminder: "يوقف الفيديو مؤقتًا بعد هذه المدة من المشاهدة. تؤدي استراحة مدتها 10 دقائق أو أكثر إلى بدء العد من جديد."
     Bedtime Reminder: "يوقف الفيديو مؤقتًا ويذكّرك بالتوقف عن المشاهدة بين وقت البداية ووقت النهاية."
     Shorten View Counts: "يعرض الأعداد التي قرّبها YouTube بالفعل بشكل مختصر، مثل 14 ألف بدلًا من 14,000. تبقى الأعداد الدقيقة كاملة."
@@ -3920,6 +3922,7 @@ Text Translation:
   Unknown Language: "لغة هذا النص غير معروفة"
   Already In Language: "هذه الرسالة مكتوبة بالفعل باللغة {language}"
   Confirm Download: "تحتاج الترجمة من {source} إلى {target} على هذا الجهاز إلى نماذج لغة ({size}) من {host}."
+  Confirm Engine Download: "تحتاج الترجمة على هذا الجهاز إلى محرك الترجمة من Mozilla، وهو برنامج، وإلى نماذج لغة ({size}). تُنزَّل مباشرةً من {host}، لذلك لا يفحصها F-Droid ولا متاجر التطبيقات الأخرى."
   Browser Not Allowed To Download: "لا تسمح Mozilla بتنزيل نماذجها اللغوية إلا في Firefox وSafari. افتح تطبيق الويب في أحدهما للترجمة على الجهاز."
 Invidious:
   Errors:

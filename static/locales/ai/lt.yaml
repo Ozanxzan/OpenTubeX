@@ -592,7 +592,6 @@ History:
   History Older Than Days Removed: Pašalinti senesni nei {days} dienos žiūrėjimo istorijos įrašai | Pašalinti senesni nei {days} dienų žiūrėjimo istorijos įrašai | Pašalinti senesni nei {days} dienų žiūrėjimo istorijos įrašai
   Any Date: Bet kuri data
 Settings:
-  Experimental Badge: Eksperimentinis
   YouTube Account Settings:
     Watch Posted Comments: "Stebėti atsakymus į mano paskelbtus komentarus"
     YouTube Account Settings: "YouTube paskyra"
@@ -1587,7 +1586,7 @@ Settings:
     Managed Tools Update Started Template: Rastas {tools} naujinys. Atsisiunčiama…
     Managed Tools Update Finished Template: Baigta atnaujinti {tools}
     Managed Tools Update Available Template: Galimas {tools} naujinys.
-    Managed Tools Update Source Notice: "OpenTubeX jį atsisiunčia tiesiai iš „GitHub“, todėl „F-Droid“ ir kitos programėlių parduotuvės jo netikrina."
+    Managed Tools Update Source Notice: "Naujinimai gaunami tiesiai iš „GitHub“, todėl „F-Droid“ ir kitos programėlių parduotuvės jų netikrina."
     Update Managed Tools: Atnaujinti
     Managed Tools Download Error Template: 'Nepavyko atsisiųsti valdomų įrankių: {errors}'
     Download Folder: Atsisiuntimų aplankas
@@ -2129,6 +2128,8 @@ Settings:
     Import backup formats: "Palaikomi formatai: OpenTubeX (.zip), NewPipe atsarginė kopija (.zip)"
     Feeds Skipped: Tinklalaidės ir kiti sklaidos kanalai praleisti. Norėdami juos sekti, įjunkite RSS sklaidos kanalus skiltyje „Prenumeratos › RSS sklaidos kanalai“ ir ten importuokite failą.
   Sync Settings:
+    Deletion Interrupted: "Ištrynimas nutrūko dar serveriui neatsakius. Jūsų paskyra jau gali būti ištrinta. Patikrinkite ryšį ir bandykite dar kartą."
+    Separate profiles not supported: "Ši serverio versija nepalaiko atskirų profilių sinchronizavimo. Jų duomenys lieka šiame įrenginyje."
     Saved Privacy Key Login Hint: "Šiame įrenginyje vis dar yra šios paskyros privatumo raktas, todėl privatumo slaptafrazės laukelį galite palikti tuščią."
     Pairing Unavailable: "Susiejimui su kitu įrenginiu reikia sinchronizavimo serverio su https:// adresu, kuris palaiko saugų susiejimą."
     Saved Privacy Key Rejected: "Šiame įrenginyje išsaugotas privatumo raktas nebeatrakina sinchronizuotų duomenų. Įveskite savo privatumo slaptafrazę."
@@ -3619,6 +3620,7 @@ Tooltips:
     Apply Grayscale To: "„Vaizdo įrašams ir vaizdams“ palieka sąsają spalvotą ir pilku paverčia turinį, pavyzdžiui, vaizdo įrašus, miniatiūras ir avatarus. „Neatsisiųstiems vaizdo įrašams ir vaizdams“ taip pat palieka atsisiųstus vaizdo įrašus spalvotus."
     Daily Watch Time Limit: "Skaičiuoja, ką šiandien žiūrėjote visuose įrenginiuose, kurie sinchronizuoja žiūrėjimo statistiką, įskaitant „Shorts“."
     Daily Shorts Limit: "Skaičiuoja „Shorts“, kuriuos šiandien žiūrėjote šiame įrenginyje."
+    Limits Without Watch Statistics: "Laikas, žiūrėtas, kol žiūrėjimo statistika išjungta, iš naujo paleidus programėlę nebeskaičiuojamas."
     Take a Break Reminder: "Pristabdo vaizdo įrašą po tiek žiūrėjimo laiko. 10 minučių ar ilgesnė pertrauka pradeda skaičiavimą iš naujo."
     Bedtime Reminder: "Pristabdo vaizdo įrašą ir primena nustoti žiūrėti tarp pradžios ir pabaigos laiko."
     Shorten View Counts: "Sutrumpintai rodo YouTube jau suapvalintus skaičius, pvz., 14 tūkst. vietoje 14 000. Tikslūs skaičiai rodomi nesutrumpinti."
@@ -4407,6 +4409,7 @@ Text Translation:
   Unknown Language: "Šio teksto kalba nežinoma"
   Already In Language: "Ši žinutė jau parašyta {language} kalba"
   Confirm Download: "Vertimui {source} → {target} šiame įrenginyje reikia kalbos modelių ({size}) iš {host}."
+  Confirm Engine Download: "Vertimui šiame įrenginyje reikia „Mozilla“ vertimo variklio, kuris yra programa, ir kalbos modelių ({size}). Jie atsisiunčiami tiesiai iš {host}, todėl „F-Droid“ ir kitos programėlių parduotuvės jų netikrina."
   Browser Not Allowed To Download: "Mozilla leidžia atsisiųsti savo kalbos modelius tik naudojant Firefox ir Safari. Norėdami versti įrenginyje, atidarykite žiniatinklio programą vienoje iš jų."
 Invidious:
   Errors:

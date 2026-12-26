@@ -3,6 +3,14 @@ import activeLocales from '../static/locales/activeLocales.json'
 // CLDR treats Norwegian `no` as its own language, but its written default is Bokmål.
 const LANGUAGE_ALIASES = { no: 'nb' }
 
+// The bare `es` and `pt` catalogs are Spain and Brazil. Regions that follow
+// the other written norm get that norm's catalog instead of the bare one:
+// Latin American and US Spanish, and European-norm Portuguese.
+const REGIONAL_CATALOGS = [
+  { language: 'es', catalog: 'es-MX', regions: new Set(['419', 'AR', 'BO', 'CL', 'CO', 'CR', 'CU', 'DO', 'EC', 'GT', 'HN', 'MX', 'NI', 'PA', 'PE', 'PR', 'PY', 'SV', 'US', 'UY', 'VE']) },
+  { language: 'pt', catalog: 'pt-PT', regions: new Set(['AO', 'CV', 'GW', 'MO', 'MZ', 'PT', 'ST', 'TL']) },
+]
+
 /**
  * The language, script and region of a locale, with likely subtags added,
  * such as `zh`, `Hant` and `HK` for `zh-HK`.
@@ -37,11 +45,16 @@ export function resolveSystemLocale(systemLocale) {
   const sameScript = sameLanguage.filter((locale) => locale.script === system.script)
   const options = sameScript.length > 0 ? sameScript : sameLanguage
 
+  const regional = REGIONAL_CATALOGS.find(
+    entry => entry.language === system.language && entry.regions.has(system.region)
+  )
+
   /** @param {(typeof options)[number]} locale */
   const rank = (locale) => {
     if (locale.explicitRegion && locale.explicitRegion === system.region) return 0
-    if (!locale.explicitRegion) return 1
-    return 2
+    if (locale.name === regional?.catalog) return 1
+    if (!locale.explicitRegion) return 2
+    return 3
   }
 
   options.sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name))

@@ -3,8 +3,7 @@
 // `importFreeTubeSearchHistory` in DataSettings.vue.
 
 import { parseExportedSearchHistoryEntry } from '../../../search-history.js'
-import { isRecord } from '../../../sharedUtils.js'
-import { normalizeHttpUrl } from '../rssFeedParser.js'
+import { isRecord, normalizeHttpUrl } from '../../../sharedUtils.js'
 import { importResult } from './records.js'
 
 const REQUIRED_HISTORY_KEYS = [
@@ -111,10 +110,7 @@ export function convertFreeTubeWatchHistory(rows) {
   return importResult([...historyItems.values()], skipped, unknownKeys)
 }
 
-/**
- * The search history export
- * @param {unknown[]} rows
- */
+/** @param {unknown[]} rows */
 export function convertFreeTubeSearchHistory(rows) {
   const entries = []
   let skipped = 0

@@ -1,28 +1,8 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import { runInNewContext } from 'node:vm'
 import * as Vue from 'vue'
-import { compileScript, parse } from 'vue/compiler-sfc'
-import {
-  getThumbnailVideoId,
-  getPreferredImageSource,
-  getVideoThumbnailFallbackUrl,
-  getVideoThumbnailSrcset,
-  isMissingThumbnailPlaceholder,
-  thumbnailSizesKey
-} from '../../src/renderer/helpers/videoThumbnail.js'
-import { getCustomIconImageSource } from '../../src/renderer/helpers/customIcons.js'
-
-async function compileComponent(path, bindings = {}) {
-  const { descriptor } = parse(await readFile(new URL(`../../src/renderer/components/${path}`, import.meta.url), 'utf8'))
-  const source = compileScript(descriptor, { id: path, inlineTemplate: true }).content
-    .replace(/import \{([^}]+)\} from ["']vue["'];?/g, (_, imports) => `const {${imports.replace(/ as /g, ': ')}} = Vue`)
-    .replace(/^import .* from .*\n/gm, '')
-    .replace("import('../helpers/api/capacitor-http')", 'loadNativeHttp()')
-    .replace('export default', 'const component =')
-  return runInNewContext(`${source}; component`, { Vue, process: { env: { IS_CAPACITOR: true } }, URL, Date, Event, supportsYtDlp: false, getPreferredImageSource, getThumbnailVideoId, getVideoThumbnailFallbackUrl, getVideoThumbnailSrcset, isMissingThumbnailPlaceholder, thumbnailSizesKey, rememberMissingThumbnail: () => {}, ...bindings })
-}
+import { getVideoThumbnailFallbackUrl } from '../../src/renderer/helpers/videoThumbnail.js'
+import { loadModules } from '../helpers/load-module.mjs'
 
 async function mountAvatar(t, nativeResult, componentPath = 'FtChannelAvatar/FtChannelAvatar.vue', cachedSources = new Map(), attrs = {}, { isCapacitor = true, pickCandidate = srcset => srcset.split(', ')[0].split(' ')[0] } = {}) {
   const requests = []
@@ -37,7 +17,11 @@ async function mountAvatar(t, nativeResult, componentPath = 'FtChannelAvatar/FtC
     observe(image) { this.image = image }
     disconnect() { this.disconnected = true }
   }
-  const RetryImage = await compileComponent('FtRetryImage.vue', {
+  const FtIcon = { render: () => Vue.h('fallback') }
+  const paths = [...new Set(['FtRetryImage.vue', componentPath])].map(path => `src/renderer/components/${path}`)
+  const icons = { getIconSvgTemplate: () => null, resolveIconifyId: () => 'test:icon', normalizeIcon: () => null, currentIconPack: Vue.ref('material') }
+  const tabs = { getTabAvatarUrl: tab => tab.avatarUrl, getTabPageIcon: () => null, getTabVideoThumbnailUrl: () => null, getCapacitorTabPreview: () => null }
+  const components = await loadModules(paths, {
     process: { env: { IS_CAPACITOR: isCapacitor } },
     store: { getters: settings },
     // One observer per wait, like the shared helper's first sighting.
@@ -50,10 +34,8 @@ async function mountAvatar(t, nativeResult, componentPath = 'FtChannelAvatar/FtC
       observer.observe(element)
       return () => observer.disconnect()
     },
-    loadNativeHttp: async () => ({ fetchCapacitorAvatarDataUrl: async (src, instance, authorization) => { requests.push(src); instances.push(instance); authorizations.push(authorization); return typeof nativeResult === 'function' ? nativeResult() : nativeResult } }),
-    FtIcon: { render: () => Vue.h('fallback') },
+    FtIcon,
     thumbnailPlaceholder: 'placeholder.svg',
-    imageSkeleton: 'skeleton.svg',
     setTimeout: (callback, delay) => {
       const id = {}
       const fire = () => { timers.delete(id); return callback() }
@@ -61,39 +43,24 @@ async function mountAvatar(t, nativeResult, componentPath = 'FtChannelAvatar/FtC
       timers.set(id, fire)
       return id
     },
-    clearTimeout: id => timers.delete(id)
+    clearTimeout: id => timers.delete(id),
+    ...icons,
+    ...tabs,
+  }, {
+    templates: true,
+    optional: Object.keys({ ...icons, ...tabs }),
+    modules: {
+      'src/renderer/helpers/api/capacitor-http.js': {
+        fetchCapacitorAvatarDataUrl: async (src, instance, authorization) => {
+          requests.push(src)
+          instances.push(instance)
+          authorizations.push(authorization)
+          return typeof nativeResult === 'function' ? nativeResult() : nativeResult
+        },
+      },
+    },
   })
-  const FtCustomImageIconModule = componentPath === 'FtIcon/FtIcon.vue'
-    ? runInNewContext(
-        `${(await readFile(new URL('../../src/renderer/components/FtIcon/FtCustomImageIcon.js', import.meta.url), 'utf8'))
-          .replace(/import \{([^}]+)\} from ["']vue["'];?/g, (_, imports) => `const {${imports.replace(/ as /g, ': ')}} = Vue`)
-          .replace(/^import .* from .*\n/gm, '')
-          .replaceAll('export const ', 'const ')
-          .replaceAll('export function ', 'function ')
-          .replace('export default', 'const FtCustomImageIcon =')}; ({ FtCustomImageIcon, applyForwardedAttrs, buildIconStyle, vSvgIcon })`,
-        {
-          Vue,
-          getIconSvgTemplate: () => null,
-          resolveIconifyId: () => 'test:icon',
-        }
-      )
-    : null
-  const Avatar = componentPath === 'FtRetryImage.vue'
-    ? RetryImage
-    : await compileComponent(componentPath, {
-        FtRetryImage: RetryImage,
-        FtIcon: { render: () => Vue.h('fallback') },
-        Icon: { render: () => Vue.h('fallback') },
-        ...(FtCustomImageIconModule ?? {}),
-        getIconSvgTemplate: () => null,
-        getCustomIconImageSource,
-        resolveIconifyId: () => 'test:icon',
-        normalizeIcon: () => null,
-        currentIconPack: Vue.ref('material'),
-        getTabAvatarUrl: tab => tab.avatarUrl,
-        getTabPreviewFallbackUrl: () => null,
-        getTabPageIcon: () => null
-      })
+  const Avatar = components.at(-1).default
   const renderer = Vue.createRenderer({
     createElement: tag => ({
       tag,
@@ -604,6 +571,59 @@ test('pending embedded images never receive an HTTP timeout retry', async t => {
     assert.equal(f.find('img').props.src, src)
     assert.equal(f.requests.length, 0)
   }
+})
+
+test('a tab avatar stays until the next one of its page loads, fails or stalls, but not on another page', async t => {
+  const page = Vue.ref('tab:/watch/first')
+  const f = await mountAvatar(t, null, 'FtRetryImage.vue', new Map(), { fallbackIcon: ['fas', 'display'], get subject() { return page.value } }, { isCapacitor: false })
+  const image = f.find('img')
+  const load = async () => {
+    image.props.onLoad({ target: { naturalWidth: 48, naturalHeight: 48 } })
+    await Vue.nextTick()
+  }
+  const replace = async name => {
+    f.thumbnail.value = `https://yt3.ggpht.com/${name}`
+    await Vue.nextTick()
+    assert.equal(image.props.src, f.thumbnail.value)
+  }
+  const isShown = () => !f.find('fallback') && image.props.style?.visibility !== 'hidden'
+
+  assert.equal(isShown(), false, 'the first avatar has nothing to stand in for it')
+  await load()
+  await replace('larger')
+  assert.equal(isShown(), true)
+  await load()
+  assert.equal(isShown(), true)
+
+  await replace('broken')
+  assert.equal(isShown(), true)
+  await fail(image)
+  assert.equal(isShown(), false, 'a failed avatar gives way to the page icon')
+
+  await replace('working')
+  assert.equal(isShown(), false, 'nothing is left to stand in after a failure')
+  await load()
+  await replace('stalled')
+  assert.equal(isShown(), true)
+  await [...f.timers.values()].find(timer => timer.delay === 10_000)()
+  await Vue.nextTick()
+  assert.equal(isShown(), false, 'a stalled avatar gives way to the page icon')
+
+  await replace('current')
+  await load()
+  // The route changes before the main process clears the avatar.
+  page.value = 'tab:/watch/second'
+  await Vue.nextTick()
+  assert.equal(isShown(), true)
+  await replace('other-channel')
+  assert.equal(isShown(), false, 'another page must not show the avatar of the last one')
+
+  await load()
+  await replace('unfinished')
+  assert.equal(isShown(), true)
+  page.value = 'tab:/watch/third'
+  await Vue.nextTick()
+  assert.equal(isShown(), false, 'the retained avatar must not outlive its page')
 })
 
 test('lazy images retain their skeleton until visible and get a bounded loading deadline', async t => {

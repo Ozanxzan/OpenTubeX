@@ -14,7 +14,7 @@ import {
   runPendingViewTransition,
   takePendingViewTransition
 } from '../helpers/viewTransitions'
-import { cloneRoute, normalizeRoute } from './routes'
+import { normalizeHistoryEntry, normalizeRoute } from './routes'
 import { rememberOpenedTabAvatar } from './openedTabAvatars'
 import { tabLifecycleService } from './TabLifecycleService'
 import { tabMediaCoordinator } from './TabMediaCoordinator'
@@ -139,7 +139,7 @@ export class TabNavigationService {
       return false
     }
 
-    this.store.commit('setTabTransition', { revision, tabId })
+    this.store.commit('setTabTransition', tabId)
     let targetTab = this.store.getters.getTabById(tabId)
     if (!targetTab) {
       return false
@@ -210,7 +210,7 @@ export class TabNavigationService {
         }
 
         if (outgoingTabId && outgoingTabId !== tabId) {
-          await tabLifecycleService.run(outgoingTabId, 'deactivate', { toTabId: tabId })
+          await tabLifecycleService.run(outgoingTabId, 'deactivate')
         }
 
         if (this.isTransitionStale(tabId, revision, requestId)) {
@@ -227,7 +227,7 @@ export class TabNavigationService {
         })
         await nextAnimationFrame()
 
-        await tabLifecycleService.run(tabId, 'activate', { fromTabId: outgoingTabId })
+        await tabLifecycleService.run(tabId, 'activate')
         if (this.isTransitionStale(tabId, revision, requestId)) {
           return false
         }
@@ -256,8 +256,13 @@ export class TabNavigationService {
     return await this.navigate(tabId, location, 'push')
   }
 
-  async pushPresented(location) {
-    const tabId = this.store.getters.getPresentedTabId ?? this.store.getters.getActiveTabId
+  /**
+   * @param {any} location
+   * @param {string | null} [sourceTabId] the tab that opens the location instead of the
+   *   presented one, such as the one it was requested in. A closed one opens nothing.
+   */
+  async pushPresented(location, sourceTabId = null) {
+    const tabId = sourceTabId ?? this.getPresentedTabId()
     if (tabId) {
       return await this.push(tabId, location)
     }
@@ -273,29 +278,17 @@ export class TabNavigationService {
       return
     }
 
-    const route = serializeResolvedRoute(this.resolve(location, this.resolve(tab.route)))
+    const route = normalizeRoute(this.resolve(location, this.resolve(tab.route)))
     this.saveScroll(tabId)
     this.store.commit('prepareTabReloadRoute', { tabId, route })
     this.publishRoute(tabId, route)
   }
 
   async go(tabId, offset) {
-    const tab = this.store.getters.getTabById(tabId)
-    if (!tab || !Number.isInteger(offset) || offset === 0) {
-      return
-    }
-
-    const historyIndex = tab.historyIndex + offset
-    if (historyIndex < 0 || historyIndex >= tab.history.length) {
-      return
-    }
-
+    if (!Number.isInteger(offset) || offset === 0) return
+    // An unfinished navigation can still leave the page before this one runs
     this.saveScroll(tabId)
-    const targetEntry = tab.history[historyIndex]
-    // Pass the offset, not a snapshot: an earlier queued push/replace may change
-    // the live history before this navigation runs, so _performNavigate re-derives
-    // the target from the live history inside the queue.
-    await this.navigate(tabId, targetEntry.route, 'history', { offset })
+    await this.navigate(tabId, null, 'history', { offset })
   }
 
   back(tabId) {
@@ -334,9 +327,8 @@ export class TabNavigationService {
       return
     }
 
-    // Re-derive history navigation from the live tab inside the queue: the
-    // snapshot go() captured may be stale if an earlier queued push/replace
-    // already changed the history and index.
+    // Look up the target of a history navigation inside the queue, as an
+    // earlier queued push/replace may change the history and index.
     let historyTargetIndex
     if (mode === 'history') {
       historyTargetIndex = tab.historyIndex + historyState.offset
@@ -355,7 +347,7 @@ export class TabNavigationService {
       return
     }
     const to = this.resolve(location, from)
-    const route = serializeResolvedRoute(to)
+    const route = normalizeRoute(to)
     const initialTitle = typeof location?.state?.tabTitle === 'string'
       ? location.state.tabTitle
       : null
@@ -431,7 +423,7 @@ export class TabNavigationService {
       let history
       let historyIndex
       if (mode === 'history') {
-        history = tab.history.map(cloneHistoryEntry)
+        history = [...tab.history]
         historyIndex = historyTargetIndex
         if (discardCurrentEntry) {
           history.splice(tab.historyIndex, 1)
@@ -440,11 +432,11 @@ export class TabNavigationService {
           }
         }
       } else if (mode === 'replace') {
-        history = tab.history.map(cloneHistoryEntry)
+        history = [...tab.history]
         historyIndex = tab.historyIndex
         const current = history[historyIndex]
         history[historyIndex] = {
-          route: cloneRoute(route),
+          route,
           title: (updatesPage && current?.title) || initialTitle || routeTitle(to),
           titlePending: updatesPage ? current?.titlePending === true : titlePending,
           scroll: sameRoute || preserveScroll
@@ -453,9 +445,9 @@ export class TabNavigationService {
         }
       } else {
         const historyEnd = discardCurrentEntry ? tab.historyIndex : tab.historyIndex + 1
-        history = tab.history.slice(0, historyEnd).map(cloneHistoryEntry)
+        history = tab.history.slice(0, historyEnd)
         history.push({
-          route: cloneRoute(route),
+          route,
           title: initialTitle || routeTitle(to),
           titlePending,
           scroll: { left: 0, top: 0 }
@@ -777,11 +769,11 @@ export class TabNavigationService {
     const entry = tab?.history[historyIndex]
     // Later navigation can drop the entry, for example browsing on after Back.
     if (!entry || historyIndex === tab.historyIndex || this.resolve(entry.route).fullPath !== fullPath) return
-    const history = tab.history.map(cloneHistoryEntry)
+    const history = tab.history.map(normalizeHistoryEntry)
     if (updatesPage) {
-      history[historyIndex].route = serializeResolvedRoute(route)
+      history[historyIndex].route = normalizeRoute(route)
     } else if (route) {
-      history[historyIndex] = { route: serializeResolvedRoute(route), title: route.fullPath, titlePending: true, scroll: { left: 0, top: 0 } }
+      history[historyIndex] = { route: normalizeRoute(route), title: route.fullPath, titlePending: true, scroll: { left: 0, top: 0 } }
     }
     if (typeof title === 'string' && title.length > 0) {
       history[historyIndex].title = title
@@ -801,7 +793,7 @@ export class TabNavigationService {
   publishRoute(tabId, route) {
     window.ftElectron?.tabs?.updateRoute?.({
       tabId,
-      route: cloneRoute(route),
+      route: normalizeRoute(route),
       url: urlFromRoute(route)
     })
     this.publishHistory(tabId)
@@ -821,7 +813,7 @@ export class TabNavigationService {
     // Clone into plain objects: reactive store objects break IPC transfer.
     window.ftElectron?.tabs?.updateNavigationHistory?.({
       tabId,
-      history: tab.history.map(cloneHistoryEntry),
+      history: tab.history.map(normalizeHistoryEntry),
       historyIndex: tab.historyIndex,
       persistHistory: enabled
     })
@@ -887,9 +879,7 @@ export class TabNavigationService {
 
   startRouteLoading(tabId) {
     const previous = this.routeLoadingStateByTabId.get(tabId)
-    if (previous?.timeoutId != null) {
-      window.clearTimeout(previous.timeoutId)
-    }
+    window.clearTimeout(previous?.timeoutId)
 
     const token = (previous?.token ?? 0) + 1
     this.routeLoadingStateByTabId.set(tabId, {
@@ -920,10 +910,7 @@ export class TabNavigationService {
   disposeTab(tabId) {
     this.loadingSourcesByTabId.delete(tabId)
     this.navigationQueuesByTabId.delete(tabId)
-    const routeLoadingState = this.routeLoadingStateByTabId.get(tabId)
-    if (routeLoadingState?.timeoutId != null) {
-      window.clearTimeout(routeLoadingState.timeoutId)
-    }
+    window.clearTimeout(this.routeLoadingStateByTabId.get(tabId)?.timeoutId)
     this.routeLoadingStateByTabId.delete(tabId)
     this.beforeEachHooksByTabId.delete(tabId)
     this.afterEachHooksByTabId.delete(tabId)
@@ -945,26 +932,6 @@ function withoutNullQueryValues(query) {
   return Object.fromEntries(Object.entries(query)
     .filter(([, value]) => value != null)
     .map(([key, value]) => [key, Array.isArray(value) ? value.filter(item => item != null) : value]))
-}
-
-function serializeResolvedRoute(route) {
-  return normalizeRoute({
-    name: typeof route.name === 'string' ? route.name : null,
-    path: route.path,
-    params: route.params,
-    query: route.query,
-    hash: route.hash,
-    fullPath: route.fullPath
-  })
-}
-
-function cloneHistoryEntry(entry) {
-  return {
-    route: cloneRoute(entry.route),
-    title: entry.title,
-    titlePending: entry.titlePending === true,
-    scroll: { ...entry.scroll }
-  }
 }
 
 /**
@@ -1040,10 +1007,5 @@ function waitForTabElement(tabId, selector, timeout = 3000) {
     })
     const timeoutId = window.setTimeout(finish, timeout)
     observer.observe(root, { childList: true, subtree: true })
-    if (root.querySelector(selector)) {
-      finish()
-    }
   })
 }
-
-export default TabNavigationService

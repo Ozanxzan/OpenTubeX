@@ -1,5 +1,5 @@
 // @ts-check
-import { boundedText, count, dateTimestamp, emptyPage, httpsUrl, MAX_CHANNEL_DESCRIPTION_LENGTH, MAX_DISPLAY_NAME_LENGTH, MAX_TITLE_LENGTH, siteUrl, text } from './normalize.js'
+import { boundedText, channelResults, count, dateTimestamp, emptyPage, httpsUrl, itemResults, MAX_CHANNEL_DESCRIPTION_LENGTH, MAX_DISPLAY_NAME_LENGTH, MAX_TITLE_LENGTH, siteUrl, text } from './normalize.js'
 import { platformFetch, readPlatformResponse } from './request.js'
 import { getPlatformMetadata } from './routes.js'
 
@@ -8,12 +8,7 @@ import { getPlatformMetadata } from './routes.js'
  * Conferences are the channels, identified by their acronym, and their talks
  * are the items.
  *
- * @typedef {import('./types.js').Platform} Platform
- * @typedef {import('./types.js').PlatformChannel} PlatformChannel
- * @typedef {import('./types.js').PlatformFetch} PlatformFetch
- * @typedef {import('./types.js').PlatformItem} PlatformItem
- * @typedef {import('./types.js').PlatformPage} PlatformPage
- * @typedef {import('./types.js').PlatformResult} PlatformResult
+ * @import { Platform, PlatformChannel, PlatformFetch, PlatformItem, PlatformPage, PlatformResult } from './types.js'
  */
 
 const PLATFORM = 'mediaccc'
@@ -126,14 +121,6 @@ function parseEvent(event, conference) {
 }
 
 /**
- * @param {PlatformItem} item
- * @returns {PlatformResult}
- */
-function itemResult(item) {
-  return { kind: 'item', item }
-}
-
-/**
  * @param {PlatformFetch} fetch
  * @param {string} url
  * @param {AbortSignal} [signal]
@@ -209,7 +196,7 @@ async function conferenceForPage(fetch, acronym, page, signal) {
 function talksPage(conference, page) {
   const items = conference?.items ?? []
   return {
-    results: items.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map(itemResult),
+    results: items.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).flatMap(itemResults),
     continuation: page * PAGE_SIZE < items.length ? String(page + 1) : null
   }
 }
@@ -267,8 +254,7 @@ async function searchConferences(fetch, query, page, signal) {
       // The newest conferences first
       .sort((a, b) => (dateTimestamp(b.event_last_released_at) ?? 0) - (dateTimestamp(a.event_last_released_at) ?? 0))
       .flatMap(data => {
-        const channel = parseConference(data)
-        return channel ? [{ kind: /** @type {const} */ ('channel'), channel }] : []
+        return channelResults(parseConference(data))
       })
     // A search that started later already cached its list; this older one
     // must not replace it for the pages that follow that one.
@@ -316,7 +302,7 @@ const mediaccc = {
   },
 
   async search(fetch, query, type, continuation, signal) {
-    const terms = typeof query === 'string' ? query.trim() : ''
+    const terms = query.trim()
     if (!terms || terms.length > 200) return emptyPage()
     if (type === 'channels') {
       if (continuation !== null && !PAGE_PATTERN.test(continuation)) return emptyPage()
@@ -342,10 +328,7 @@ const mediaccc = {
     const hasMore = events.length > perPage ||
       (events.length > 0 && (total === null ? events.length >= perPage : page * perPage < total))
     return {
-      results: events.slice(0, perPage).flatMap(event => {
-        const item = parseEvent(event, null)
-        return item ? [itemResult(item)] : []
-      }),
+      results: events.slice(0, perPage).flatMap(event => itemResults(parseEvent(event, null))),
       continuation: hasMore ? String(page + 1) : null
     }
   },

@@ -1,6 +1,7 @@
 import { computed, ref } from 'vue'
-import { getLocalStorageItem, setLocalStorageItem } from '../helpers/safeLocalStorage.js'
+import { getLocalStorageItem } from '../helpers/safeLocalStorage.js'
 import { registerMappedIcons } from './registerMappedIcons.js'
+import { writeStored } from '../helpers/deviceStorage.js'
 
 export const ICON_PACKS = /** @type {const} */ ([
   'material',
@@ -35,8 +36,7 @@ const STARTUP_ICON_PACK_KEY = 'opentubex-startup-icon-pack'
  */
 export function rememberStartupIconPack(pack) {
   if (!isIconPack(pack)) return
-  // Startup still works when WebView storage is unavailable.
-  setLocalStorageItem(STARTUP_ICON_PACK_KEY, pack)
+  writeStored(STARTUP_ICON_PACK_KEY, pack)
 }
 
 /**
@@ -57,9 +57,6 @@ export function preloadStartupIconPack() {
  * could not load
  */
 export async function loadIconPack(pack) {
-  if (!isIconPack(pack)) {
-    return 'failed'
-  }
   const sequence = ++selectionSequence
   try {
     await registerMappedIcons(pack)

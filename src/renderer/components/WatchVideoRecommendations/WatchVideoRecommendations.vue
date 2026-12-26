@@ -12,7 +12,6 @@
         <FtIcon
           v-if="fullscreenOverlay"
           :icon="['fas', 'circle-play']"
-          aria-hidden="true"
         />
         {{ offline ? $t("Downloads.Available Offline") : $t("Up Next") }}
       </h3>
@@ -103,7 +102,7 @@ import FtListVideoLazy from '../FtListVideoLazy.vue'
 import FtRetryImage from '../FtRetryImage.vue'
 import WatchVideoRecommendationOptions from './WatchVideoRecommendationOptions.vue'
 import { isBlurredByBlockLists } from '../../helpers/blockedItems'
-import { isVideoHiddenByPreferences } from '../../helpers/subscriptions'
+import { isVideoHiddenByPreferences } from '../../helpers/subscriptionFilters'
 import store from '../../store'
 import thumbnailPlaceholder from '../../assets/img/thumbnail_placeholder.svg'
 

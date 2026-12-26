@@ -58,12 +58,14 @@ test('A-B repeat marker leaves Ctrl/Alt/Meta arrows to their shortcuts', () => {
 test('fullscreen dock resize handles leave Ctrl/Alt/Meta arrows alone', () => {
   const widths = []
   const boundaries = []
+  const unsavedWidth = { value: null }
   const path = '../../src/renderer/components/FtShakaVideoPlayer/opentubex/useFullscreenDocks.js'
   const widthCode = extract(path, 'function handleFullscreenDockWidthKeydown', 'function resetFullscreenDockWidth')
   const resizeCode = extract(path, 'function handleFullscreenDockResizeKeydown', 'let reorderingFullscreenDock')
   const api = vm.runInNewContext(
     `${widthCode}\n${resizeCode}\n;({ handleFullscreenDockWidthKeydown, handleFullscreenDockResizeKeydown })`,
     {
+      unsavedFullscreenDockWidth: unsavedWidth,
       getFullscreenDockWidthBounds: () => ({ rtl: false, maximumWidth: 800 }),
       clampFullscreenDockWidth: width => width,
       getRenderedFullscreenDockWidth: () => 400,
@@ -91,9 +93,11 @@ test('fullscreen dock resize handles leave Ctrl/Alt/Meta arrows alone', () => {
   assert.deepEqual(boundaries, [])
 
   press(api.handleFullscreenDockWidthKeydown, 'ArrowLeft')
+  widths.push(unsavedWidth.value.width)
   press(e => api.handleFullscreenDockResizeKeydown(e, 'chapters'), 'ArrowDown')
   // Shift alone still resizes, by the same step as a plain arrow
   press(api.handleFullscreenDockWidthKeydown, 'ArrowLeft', { shiftKey: true })
+  widths.push(unsavedWidth.value.width)
   press(e => api.handleFullscreenDockResizeKeydown(e, 'chapters'), 'ArrowDown', { shiftKey: true })
   assert.deepEqual(widths, [420, 420])
   assert.deepEqual(boundaries, [['chapters', 1.04], ['chapters', 1.04]])

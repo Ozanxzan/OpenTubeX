@@ -1,6 +1,6 @@
 <template>
   <div>
-    <FtCard class="notesPage">
+    <FtCard class="videoRecordsPage">
       <h2
         class="pageTitle"
         tabindex="-1"
@@ -11,12 +11,12 @@
         />
         {{ t('Timestamp Notes.Notes') }}
       </h2>
-      <p class="notesDescription">
+      <p class="pageDescription">
         {{ t('Timestamp Notes.Description') }}
       </p>
       <div
         v-if="!notesEnabled"
-        class="notesOff"
+        class="pageNotice"
       >
         <span>{{ t('Timestamp Notes.Turned Off') }}</span>
         <FtButton
@@ -66,7 +66,7 @@
             :labels="[t('Select all')]"
             :values="['all']"
             :indeterminate-values="selectedNotes.length > 0 && !allSelected ? ['all'] : []"
-            @update:model-value="selectAll($event.length > 0)"
+            @update:model-value="setSelected(shownNotes, $event.length > 0)"
           />
           <span
             v-if="selectedNotes.length > 0"
@@ -94,7 +94,7 @@
       </template>
       <ul
         v-if="groups.length > 0"
-        class="noteGroups"
+        class="recordList"
       >
         <li
           v-for="group in displayedGroups"
@@ -105,14 +105,15 @@
           <div class="noteGroupHeader">
             <FtCheckboxList
               class="noteCheckbox"
+              hide-labels
               :model-value="groupSelection(group) === 'all' ? ['all'] : []"
               :labels="[t('Timestamp Notes.Select Video Notes', { title: groupTitle(group) })]"
               :values="['all']"
               :indeterminate-values="groupSelection(group) === 'some' ? ['all'] : []"
-              @update:model-value="selectGroup(group, $event.length > 0)"
+              @update:model-value="setSelected(group.notes, $event.length > 0)"
             />
             <RouterLink
-              class="noteThumbnail"
+              class="recordThumbnail"
               :to="videoRoute(group)"
               :data-tab-title="group.title || null"
               tabindex="-1"
@@ -135,9 +136,9 @@
                 :icon="['fas', 'note-sticky']"
               />
             </RouterLink>
-            <div class="noteGroupDetails">
+            <div class="recordDetails">
               <RouterLink
-                class="noteGroupTitle"
+                class="recordTitle"
                 :to="videoRoute(group)"
                 :data-tab-title="group.title || null"
                 dir="auto"
@@ -173,20 +174,20 @@
             >
               <FtCheckboxList
                 class="noteCheckbox"
+                hide-labels
                 :model-value="selectedIds.has(note.id) ? ['note'] : []"
                 :labels="[t('Timestamp Notes.Select Note', { time: formatDurationAsTimestamp(note.seconds) })]"
                 :values="['note']"
-                @update:model-value="selectNote(note, $event.length > 0)"
+                @update:model-value="setSelected([note], $event.length > 0)"
               />
               <RouterLink
                 class="noteTime"
-                :to="noteRoute(note)"
+                :to="getTimestampNoteRoute(note)"
                 :data-tab-title="group.title || null"
                 :title="t('Timestamp Notes.Play From', { time: formatDurationAsTimestamp(note.seconds) })"
               >
                 <FtIcon
                   :icon="['fas', 'play']"
-                  aria-hidden="true"
                 />
                 {{ formatDurationAsTimestamp(note.seconds) }}
               </RouterLink>
@@ -203,7 +204,6 @@
               >
                 <FtIcon
                   :icon="['fas', 'flag']"
-                  aria-hidden="true"
                 />
                 {{ t('Timestamp Notes.Marker') }}
               </p>
@@ -270,6 +270,7 @@
       v-if="obsidianPromptOpen"
       autosize
       fixed-layout
+      initial-focus=".vaultInput .ft-input"
       :busy="busy"
       :label="t('Timestamp Notes.Add to Obsidian')"
       @click="obsidianPromptOpen = false"
@@ -279,7 +280,6 @@
       </p>
       <FtFlexBox>
         <FtInput
-          ref="vaultInput"
           class="vaultInput"
           :label="t('Timestamp Notes.Obsidian Vault')"
           :placeholder="t('Form Inputs.Vault Name Hint')"
@@ -315,7 +315,7 @@
 
 <script setup>
 import { FtIcon } from '@opentubex/icons'
-import { computed, nextTick, ref, shallowRef, useTemplateRef, watch } from 'vue'
+import { computed, ref, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 
@@ -441,18 +441,6 @@ function setSelected(changed, selected) {
   selectedIds.value = ids
 }
 
-function selectAll(selected) {
-  setSelected(shownNotes.value, selected)
-}
-
-function selectGroup(group, selected) {
-  setSelected(group.notes, selected)
-}
-
-function selectNote(note, selected) {
-  setSelected([note], selected)
-}
-
 /** @returns {'all' | 'some' | 'none'} */
 function groupSelection(group) {
   const count = group.notes.filter(note => selectedIds.value.has(note.id)).length
@@ -495,11 +483,6 @@ function videoRoute(group) {
   return group.externalUrl === ''
     ? `/watch/${group.videoId}`
     : { path: '/external-media', query: { url: group.externalUrl } }
-}
-
-/** @param {import('../../helpers/timestampNotes').TimestampNote} note */
-function noteRoute(note) {
-  return getTimestampNoteRoute(note)
 }
 
 /** @param {import('../../helpers/timestampNotes').TimestampNoteGroup} group */
@@ -638,12 +621,10 @@ async function saveSelected() {
 
 const obsidianPromptOpen = ref(false)
 const vault = ref('')
-const vaultInput = useTemplateRef('vaultInput')
 
 function openObsidianPrompt() {
   vault.value = store.getters.getObsidianVault
   obsidianPromptOpen.value = true
-  nextTick(() => vaultInput.value?.focus())
 }
 
 async function addToObsidian() {
@@ -697,4 +678,5 @@ function openSettings() {
 }
 </script>
 
+<style scoped src="../videoRecordsPage.css" />
 <style scoped src="./TimestampNotes.css" />

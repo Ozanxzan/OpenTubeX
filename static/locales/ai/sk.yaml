@@ -473,7 +473,6 @@ History:
   Any Date: Ľubovoľný dátum
 Settings:
   Restart Required: 'Vyžaduje sa reštart'
-  Experimental Badge: Experimentálne
   YouTube Account Settings:
     Watch Posted Comments: "Sledovať odpovede na moje komentáre"
     YouTube Account Settings: "Účet YouTube"
@@ -1384,7 +1383,7 @@ Settings:
     Managed Tools Update Started Template: Pre nástroje {tools} sa našla aktualizácia. Sťahuje sa…
     Managed Tools Update Finished Template: Aktualizácia nástrojov {tools} bola dokončená
     Managed Tools Update Available Template: Pre nástroje {tools} je dostupná aktualizácia.
-    Managed Tools Update Source Notice: "OpenTubeX ju sťahuje priamo z GitHubu, takže ju F-Droid ani iné obchody s aplikáciami nekontrolujú."
+    Managed Tools Update Source Notice: "Aktualizácie pochádzajú priamo z GitHubu, takže ich F-Droid ani iné obchody s aplikáciami nekontrolujú."
     Update Managed Tools: Aktualizovať
     Managed Tools Download Error Template: 'Spravované nástroje sa nepodarilo stiahnuť: {errors}'
     Download Folder: Priečinok sťahovania
@@ -1876,6 +1875,8 @@ Settings:
     Import backup formats: "Podporované formáty: OpenTubeX (.zip), záloha NewPipe (.zip)"
     Feeds Skipped: Podcasty a ďalšie kanály sa preskočili. Ak ich chcete sledovať, zapnite RSS kanály v sekcii Odbery › RSS kanály a potom tam importujte súbor.
   Sync Settings:
+    Deletion Interrupted: "Odstraňovanie sa prerušilo skôr, než server odpovedal. Váš účet už môže byť odstránený. Skontrolujte pripojenie a skúste to znova."
+    Separate profiles not supported: "Táto verzia servera nepodporuje synchronizáciu samostatných profilov. Ich údaje zostávajú v tomto zariadení."
     Saved Privacy Key Login Hint: "Toto zariadenie má stále kľúč súkromia pre tento účet, takže heslovú frázu súkromia môžete nechať prázdnu."
     Pairing Unavailable: "Spárovanie s iným zariadením vyžaduje synchronizačný server s adresou https://, ktorý podporuje zabezpečené párovanie."
     Saved Privacy Key Rejected: "Uložený kľúč súkromia tohto zariadenia už neodomyká synchronizované údaje. Zadajte heslovú frázu súkromia."
@@ -3203,6 +3204,7 @@ Tooltips:
     Apply Grayscale To: "Možnosť „Videá a obrázky“ ponechá rozhranie farebné a do sivej prevedie obsah, napríklad videá, miniatúry a avatary. Možnosť „Nestiahnuté videá a obrázky“ navyše ponechá stiahnuté videá farebné."
     Daily Watch Time Limit: "Započítava, čo ste dnes sledovali na všetkých zariadeniach, ktoré synchronizujú štatistiky sledovania, vrátane krátkych videí."
     Daily Shorts Limit: "Započítava krátke videá, ktoré ste dnes sledovali na tomto zariadení."
+    Limits Without Watch Statistics: "Čas sledovania pri vypnutých štatistikách sledovania sa po reštartovaní aplikácie už nepočíta."
     Take a Break Reminder: "Po takomto čase sledovania pozastaví video. Prestávka 10 minút alebo dlhšia spustí počítanie odznova."
     Bedtime Reminder: "Medzi časom začiatku a konca pozastaví video a pripomenie vám, aby ste prestali sledovať."
     Shorten View Counts: "Počty, ktoré už YouTube zaokrúhlil, zobrazí v skrátenej podobe, napríklad 14 tis. namiesto 14 000. Presné počty zostanú celé."
@@ -3920,6 +3922,7 @@ Text Translation:
   Unknown Language: "Jazyk tohto textu nie je známy"
   Already In Language: "Táto správa už je v jazyku {language}"
   Confirm Download: "Preklad {source} → {target} v tomto zariadení potrebuje jazykové modely ({size}) z {host}."
+  Confirm Engine Download: "Preklad v tomto zariadení potrebuje prekladový modul od Mozilly, čo je program, a jazykové modely ({size}). Sťahujú sa priamo z {host}, takže ich F-Droid ani iné obchody s aplikáciami nekontrolujú."
   Browser Not Allowed To Download: "Mozilla umožňuje sťahovať svoje jazykové modely len vo Firefoxe a Safari. Na preklad v zariadení otvorte webovú aplikáciu v jednom z nich."
 Invidious:
   Errors:

@@ -1,5 +1,5 @@
 import { FULLSCREEN_DOCK_HEADER_SELECTOR } from './useFullscreenDocks'
-import { isMobilePlayer } from './useMobileFullscreenGestures'
+import { isMobilePlayer } from '../../../helpers/mobilePlayer'
 
 /**
  * Clicks and double clicks on the video and its controls: resetting the playback rate, and which of them may enter or leave full screen.
@@ -77,9 +77,7 @@ export function useControlsContainerClicks({
     }
 
     const interactiveTarget = event.target.closest(
-      '.playerFullscreenTitleOverlay, .fullscreenActions, .fullscreenMetadataOverlay, ' +
-      '.fullscreenTranscriptOverlay, .fullscreenSponsorBlockOverlay, .fullscreenLiveChatOverlay, ' +
-      '.fullscreenCommentsOverlay, .fullscreenPlaylistOverlay, .fullscreenQueueOverlay, .fullscreenRecommendationsOverlay, .chapterOverlay, .shortsTopControls, ' +
+      '.playerFullscreenTitleOverlay, .fullscreenActions, .dockedPanelOverlay, .chapterOverlay, .shortsTopControls, ' +
       '.shaka-controls-button-panel, .shaka-settings-menu, .shaka-context-menu'
     )
     if (!interactiveTarget && isMobilePlayer()) {
@@ -124,7 +122,6 @@ export function useControlsContainerClicks({
     return target.closest('.shaka-fast-forward-container, .shaka-rewind-container') !== null || [
       'playerTouchSurface',
       'shaka-scrim-container',
-      'shaka-play-button-container',
       'shaka-controls-container',
     ].some(className => target.classList.contains(className))
   }

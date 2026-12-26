@@ -2,8 +2,10 @@ import { LocalNotifications } from '@capacitor/local-notifications'
 import { getLiveReminderTarget } from '../../notificationHistory.js'
 import { showsInAppNotifications, showsSystemNotifications } from '../../notificationModes.js'
 import { capacitorNotificationHistory } from './capacitorNotificationHistory.js'
+import { getLocalNotificationId } from './capacitorSystemNotifications.js'
 import { isAppHidden } from './appVisibility.js'
 import { getLocalStorageItem, setLocalStorageItem } from './safeLocalStorage.js'
+import { readStoredJson } from './deviceStorage.js'
 
 const STORAGE_KEY = 'opentubex-capacitor-live-reminders'
 // Whether the system schedule is paused because notifications are off or show only in the app.
@@ -21,12 +23,7 @@ export const supportsLiveReminders = Boolean(process.env.IS_NATIVE)
 
 /** Every stored reminder, including those that are due. */
 function readStoredReminders() {
-  let records
-  try {
-    records = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]')
-  } catch {
-    return []
-  }
+  const records = readStoredJson(STORAGE_KEY)
   return Array.isArray(records)
     ? records.filter(record => (
         typeof record?.videoId === 'string' &&
@@ -91,12 +88,7 @@ function notificationIdForVideo(videoId, records) {
   const existing = records.find(record => record.videoId === videoId)
   if (existing) return existing.notificationId
 
-  let id = 0x811c9dc5
-  for (const character of videoId) {
-    id ^= character.codePointAt(0)
-    id = Math.imul(id, 0x01000193)
-  }
-  id = id >>> 1
+  let id = getLocalNotificationId(videoId)
   const usedIds = new Set(records.map(record => record.notificationId))
   while (usedIds.has(id)) id = (id + 1) & 0x7fffffff
   return id
@@ -447,16 +439,12 @@ async function cancelReminder(videoId) {
 
 const capacitorLiveReminder = {
   async get(videoId) {
-    const records = readCapacitorReminders()
-    writeCapacitorReminders(records)
-    return records.find(record => record.videoId === videoId) ?? null
+    return readCapacitorReminders().find(record => record.videoId === videoId) ?? null
   },
 
   async list() {
-    const records = readCapacitorReminders()
+    return readCapacitorReminders()
       .sort((left, right) => left.startTimestamp - right.startTimestamp)
-    writeCapacitorReminders(records)
-    return records
   },
 
   /**

@@ -96,19 +96,6 @@ const recorded = {
       calls: [],
       reply: undefined,
     }],
-    delete: [{
-      name: 'resets a setting the renderer may write',
-      args: ['contextMenuSearchEngines'],
-      context: { canRendererWriteSetting: () => true },
-      calls: [['delete', ['contextMenuSearchEngines']], ['onSettingDeleted', ['contextMenuSearchEngines']]],
-      reply: null,
-    }, {
-      name: 'refuses a setting the renderer may not write',
-      args: ['backupFolder'],
-      context: { canRendererWriteSetting: () => false },
-      calls: [],
-      reply: null,
-    }],
   },
 
   history: {
@@ -326,17 +313,6 @@ const recorded = {
       calls: [['findSourceRead', ['p']]],
       reply: { playlistId: 'source', videoIds: ['a'], videoCount: 1, readAt: 1 },
     }],
-    updateSortOrder: [{
-      name: 'sends the saved order',
-      args: ['p', 'newest'],
-      result: true,
-      calls: [['updateSortOrder', ['p', 'newest']]],
-      broadcasts: [upsert({ _id: 'p', sortOrder: 'newest' })],
-    }, {
-      name: 'sends nothing for a missing playlist',
-      args: ['gone', 'newest'],
-      result: false,
-    }],
     repairMetadata: [{
       name: 'sends each repair as it is saved',
       args: [{ playlistIds: ['p'], metadata: {} }],
@@ -443,13 +419,6 @@ const recorded = {
   },
 
   subscriptionCache: {
-    markEntriesAsSeen: [{
-      name: 'sends the seen entries',
-      args: [channelId, 'videos', [{ videoId: 'v' }]],
-      calls: [['markEntriesAsSeen', [channelId, 'videos', [{ videoId: 'v' }]]]],
-      broadcasts: [{ event: 'markEntriesAsSeen', data: { channelId, tab: 'videos', entries: [{ videoId: 'v' }] } }],
-      reply: null,
-    }],
     markEntriesAsSeenMany: [{
       name: 'sends the seen entries of every channel',
       args: [[{ channelId, tab: 'videos', entries: [] }]],
@@ -635,14 +604,13 @@ async function dispatch(api, method, recordedCase, log = { calls: [], broadcasts
   }
   const store = new Proxy({}, { get: (_, name) => record(name, recordedCase.store?.[name]) })
   const context = Object.fromEntries(Object.entries(recordedCase.context ?? {}).map(([name, implementation]) => (
-    [name, name === 'canRendererWriteSetting' || name === 'getPlayingVideoIds' ? implementation : record(name, implementation)]
+    [name, name === 'getPlayingVideoIds' ? implementation : record(name, implementation)]
   )))
   const reply = await dispatchDatastoreAction(api, api.methods[method].action ?? method, 'data' in recordedCase ? recordedCase.data : recordedCase.args, {
     store,
     scope: recordedCase.scope ?? null,
     broadcast: message => broadcasts.push(structuredClone(message)),
     syncSeenMarkChanges: (...args) => seenMarks.push(args),
-    onSettingDeleted: record('onSettingDeleted'),
     ...context,
   })
   return { reply, calls, broadcasts, seenMarks }

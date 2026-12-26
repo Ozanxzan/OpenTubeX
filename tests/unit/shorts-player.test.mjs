@@ -1,9 +1,7 @@
 import assert from 'node:assert/strict'
-import { watchSource } from '../helpers/watch-source.mjs'
 import { usesInvidiousApi } from '../../src/apiBackends.js'
 import test from 'node:test'
 import { readFile } from 'node:fs/promises'
-import vm from 'node:vm'
 import { compile, createRenderer, defineComponent, h, onBeforeUnmount, onDeactivated, ref, nextTick } from 'vue'
 
 import {
@@ -17,7 +15,10 @@ import {
   setChannelShortsNavigationContext,
   ShortsPlaybackCache,
 } from '../../src/renderer/helpers/player/shorts.js'
-import { connectPlayerScope, playerModule, playerStatement } from '../helpers/player-source.mjs'
+import { inert } from '../helpers/load-module.mjs'
+import { mountComponent } from '../helpers/mount-component.mjs'
+import { runPlayerComposables } from '../helpers/player-composables.mjs'
+import { loadWatch } from '../helpers/watch.mjs'
 
 test('Shorts extraction window follows the current video and stays bounded', () => {
   const feed = Array.from({ length: 9 }, (_, index) => ({ videoId: String(index) }))
@@ -63,29 +64,31 @@ test('failed Shorts extraction is retried on the next request', async () => {
   assert.equal(await cache.get('local:one', () => Promise.resolve('ready')), 'ready')
 })
 
-const extractionSource = watchSource.slice(
-  watchSource.indexOf('    getShortsExtractionKey('),
-  watchSource.indexOf('    async preloadShortsPlaybackWindow()')
-)
+/** The Watch view's methods. `stand` replaces what they import. */
+async function watchMethods (stand) {
+  return (await loadWatch({ usesInvidiousApi: backend => usesInvidiousApi(backend, true), localFallbackSignal: () => undefined, ...stand })).methods
+}
+
+/** A Watch view that loads Shorts through the local API. `stand` replaces what it imports. */
+async function shortsWatch (stand, state) {
+  return {
+    ...await watchMethods(stand),
+    backendPreference: 'local',
+    isYtDlpPlaybackRequested: () => false,
+    shortsPlaybackCache: new ShortsPlaybackCache(),
+    $store: { getters: { getBuiltInStreams: 'auto' } },
+    ...state,
+  }
+}
 
 test('a SABR reload refreshes cached Shorts metadata with the server context', async () => {
   const requests = []
-  const methods = vm.runInNewContext(`({${extractionSource}})`, {
-    process: { env: {} },
-    usesInvidiousApi: backend => usesInvidiousApi(backend, true),
-    localFallbackSignal: () => undefined,
+  const watch = await shortsWatch({
     getLocalVideoInfo: async (_id, options) => {
       requests.push(options)
       return { info: { playability_status: { status: 'OK' } }, call: requests.length }
     },
   })
-  const watch = {
-    ...methods,
-    backendPreference: 'local',
-    isYtDlpPlaybackRequested: () => false,
-    shortsPlaybackCache: new ShortsPlaybackCache(),
-    $store: { getters: { getBuiltInStreams: 'auto' } },
-  }
   const original = await watch.getShortsVideoInformation('short')
   const reloadPlaybackContext = { reloadPlaybackParams: { token: 'reload-token' } }
   const reloaded = await watch.getShortsVideoInformation('short', 'local', reloadPlaybackContext)
@@ -104,24 +107,14 @@ test('opening a Short while its playback reload waits for YouTube does not wait 
   const requests = []
   let finishReload
   const failOver = new AbortController().signal
-  const methods = vm.runInNewContext(`({${extractionSource}})`, {
-    process: { env: {} },
-    usesInvidiousApi: backend => usesInvidiousApi(backend, true),
+  const watch = await shortsWatch({
     localFallbackSignal: () => failOver,
     getLocalVideoInfo: (_id, options) => {
       requests.push(options)
       const result = { info: { playability_status: { status: 'OK' } }, call: requests.length }
       return options.reloadPlaybackContext ? new Promise(resolve => { finishReload = () => resolve(result) }) : Promise.resolve(result)
     },
-  })
-  const watch = {
-    ...methods,
-    backendPreference: 'local',
-    backendFallback: true,
-    isYtDlpPlaybackRequested: () => false,
-    shortsPlaybackCache: new ShortsPlaybackCache(),
-    $store: { getters: { getBuiltInStreams: 'auto' } },
-  }
+  }, { backendFallback: true })
   const reload = watch.getShortsVideoInformation('short', 'local', { reloadPlaybackParams: { token: 'reload-token' } })
   await new Promise(setImmediate)
   const opened = await watch.getShortsVideoInformation('short')
@@ -153,10 +146,7 @@ test('opening a Short while its playback reload waits for YouTube does not wait 
 
 test('metadata from an IP-blocked watch page is not reused during recovery', async () => {
   let calls = 0
-  const methods = vm.runInNewContext(`({${extractionSource}})`, {
-    process: { env: { IS_CAPACITOR: false } },
-    usesInvidiousApi: backend => usesInvidiousApi(backend, true),
-    localFallbackSignal: () => undefined,
+  const watch = await shortsWatch({
     getLocalVideoInfo: async () => {
       calls++
       return calls === 1
@@ -164,13 +154,6 @@ test('metadata from an IP-blocked watch page is not reused during recovery', asy
         : { info: { playability_status: { status: 'OK' } } }
     },
   })
-  const watch = {
-    ...methods,
-    backendPreference: 'local',
-    isYtDlpPlaybackRequested: () => false,
-    shortsPlaybackCache: new ShortsPlaybackCache(),
-    $store: { getters: { getBuiltInStreams: 'auto' } },
-  }
   await watch.getShortsVideoInformation('short')
   const recovered = await watch.getShortsVideoInformation('short')
   assert.equal(calls, 2, 'opening or recovering a preloaded failure must fetch fresh metadata')
@@ -232,10 +215,7 @@ for (const shorts of [false, true]) {
 for (const backend of ['local', 'invidious']) {
   test(`Shorts ${backend} extraction shares requests and uses the matching backend`, async () => {
     const calls = []
-    const methods = vm.runInNewContext(`({${extractionSource}})`, {
-      process: { env: { IS_CAPACITOR: false } },
-      usesInvidiousApi: backend => usesInvidiousApi(backend, true),
-      localFallbackSignal: () => undefined,
+    const watch = await shortsWatch({
       getLocalVideoInfo: async (id, options) => {
         calls.push(['local', id, options.shouldGeneratePoToken()])
         return { id }
@@ -244,15 +224,11 @@ for (const backend of ['local', 'invidious']) {
         calls.push(['invidious', id])
         return { id }
       },
-    })
-    const watch = {
-      ...methods,
+    }, {
       backendPreference: backend,
       apiServerUrl: 'https://first.example',
       $store: { getters: { getYatteeProxyVideos: true } },
-      isYtDlpPlaybackRequested: () => false,
-      shortsPlaybackCache: new ShortsPlaybackCache(),
-    }
+    })
     const first = watch.getShortsVideoInformation('short')
     assert.equal(watch.getShortsVideoInformation('short'), first)
     assert.deepEqual(await first, { id: 'short' })
@@ -268,20 +244,14 @@ for (const backend of ['local', 'invidious']) {
 
 test('preloaded Yattee Shorts are fetched again after proxying is turned on', async () => {
   const calls = []
-  const methods = vm.runInNewContext(`({${extractionSource}})`, {
-    process: { env: { IS_CAPACITOR: false } },
-    usesInvidiousApi: backend => usesInvidiousApi(backend, true),
-    invidiousGetVideoInformation: async id => { calls.push(id); return { id } },
-  })
   const getters = { getYatteeProxyVideos: false }
-  const watch = {
-    ...methods,
+  const watch = await shortsWatch({
+    invidiousGetVideoInformation: async id => { calls.push(id); return { id } },
+  }, {
     backendPreference: 'yattee',
     apiServerUrl: 'https://yattee.example',
     $store: { getters },
-    isYtDlpPlaybackRequested: () => false,
-    shortsPlaybackCache: new ShortsPlaybackCache(),
-  }
+  })
   await watch.getShortsVideoInformation('short')
   getters.getYatteeProxyVideos = true
   await watch.getShortsVideoInformation('short')
@@ -290,38 +260,26 @@ test('preloaded Yattee Shorts are fetched again after proxying is turned on', as
 
 test('an Invidious preload error is retried when the Short is opened', async () => {
   let calls = 0
-  const methods = vm.runInNewContext(`({${extractionSource}})`, {
-    process: { env: { IS_CAPACITOR: false } },
-    usesInvidiousApi: backend => usesInvidiousApi(backend, true),
+  const watch = await shortsWatch({
     invidiousGetVideoInformation: async () => ++calls === 1 ? { error: 'unavailable' } : { ready: true },
-  })
-  const watch = {
-    ...methods,
+  }, {
     backendPreference: 'invidious',
     apiServerUrl: 'https://first.example',
-    isYtDlpPlaybackRequested: () => false,
-    shortsPlaybackCache: new ShortsPlaybackCache(),
-  }
+  })
   await assert.rejects(watch.getShortsVideoInformation('short'), /unavailable/)
   assert.deepEqual(await watch.getShortsVideoInformation('short'), { ready: true })
 })
-
-const preloadSource = watchSource.slice(
-  watchSource.indexOf('    async preloadShortsPlaybackWindow()'),
-  watchSource.indexOf('    updateUpcomingTimestamp: function')
-)
 
 for (const engine of ['built-in', 'yt-dlp']) {
   test(`Shorts preload nearby metadata with ${engine} extraction`, async () => {
     const metadata = []
     const ytDlp = []
     const retained = []
-    const { preloadShortsPlaybackWindow } = vm.runInNewContext(`({${preloadSource}})`, {
+    const { preloadShortsPlaybackWindow } = await watchMethods({
       initializeNetworkRecovery: () => ({ ready: Promise.resolve() }),
       getConnectionState: () => 'online',
       arePreloadsPausedByNetwork: () => false,
       supportsYtDlp: true,
-      console,
     })
     const watch = {
       $store: { getters: {} },
@@ -346,12 +304,8 @@ for (const engine of ['built-in', 'yt-dlp']) {
   })
 }
 
-test('Shorts navigation resumes a previous position and saves the current one', () => {
-  const navigationSource = watchSource.slice(
-    watchSource.indexOf('    openSubscriptionShort(target) {'),
-    watchSource.indexOf('    openShortsChannel: function')
-  )
-  const methods = vm.runInNewContext(`({${navigationSource}})`, {})
+test('Shorts navigation resumes a previous position and saves the current one', async () => {
+  const methods = await watchMethods()
   const cache = new ShortsPlaybackCache()
   cache.savePosition('previous', 4.25)
   let destination
@@ -376,49 +330,28 @@ test('Shorts navigation resumes a previous position and saves the current one', 
   assert.equal(cache.getPosition('current'), 0)
 })
 
-// The tests set and read the pending error and reload, so those stay in the scope.
-const suspension = playerModule('useShortsNavigation').replace(/^let suspendedShorts\w+ = null$/gm, '')
-
 for (const wasPlaying of [false, true]) {
-  test(`an inactive Short defers SABR reload and preserves ${wasPlaying ? 'playing' : 'paused'} intent`, () => {
-    const sabrSource = `${playerStatement('function ensureSabrStream(')}\n${playerStatement('ensureSabrStream()')}`
+  test(`an inactive Short defers SABR reload and preserves ${wasPlaying ? 'playing' : 'paused'} intent`, async () => {
     let requestReload
     let activate
     let aborted = false
     const emitted = []
     const media = { paused: !wasPlaying, pause() { this.paused = true } }
-    const context = {
+    const context = await runPlayerComposables(['usePlayerRequests', 'useShortsNavigation'], {
       process: { env: { SUPPORTS_LOCAL_API: true } },
       props: { shortsPlayer: true, sabrData: {} },
       video: ref(media),
       shortsNavigationSuspended: ref(false),
-      pauseWhenMuted: { cancelResume() {} },
-      musicMode: ref(false),
-      suspendedShortsSabrReload: null,
-      suspendedShortsError: null,
-      sabrStream: null,
-      sabrAbortController: null,
-      playerWidth: 100,
-      playerHeight: 200,
       AbortController: class { abort() { aborted = true } },
       setupSabrScheme: () => ({
         onBackoffRequested() {}, onReloadOnce(callback) { requestReload = callback }, onAttestationFailed() {},
       }),
-      clearSabrBackoffTimer() {},
       getPlayerHandoffState: () => ({ wasPlaying: !media.paused, playbackRate: 2, videoQuality: '144' }),
       emit: (...args) => emitted.push(args),
-      registerMediaSessionHandlers() {},
-      sleepTimer: { pauseCountdown() {} },
-      cancelSponsorBlockSkipSchedule() {},
-      clearAbRepeatBoundarySchedule() {},
-      tabMediaCoordinator: { setActionHandlers() {}, setPlaybackState() {} },
-      mediaTabId: 'shorts-tab',
-      mediaSessionSource: 'player-shorts-tab',
       onDeactivated() {},
       onActivated: callback => { activate = callback },
-    }
-    const suspend = vm.runInNewContext(`${sabrSource}\n${suspension}\nsuspendForShortsNavigation`, connectPlayerScope(context))
-    suspend()
+    })
+    context.suspendForShortsNavigation()
     const reloadPlaybackContext = { reloadPlaybackParams: { token: 'reload-token' } }
     requestReload(reloadPlaybackContext, { mediaWithheld: true })
     assert.equal(aborted, true, 'the failed SABR transport must still be aborted')
@@ -430,92 +363,50 @@ for (const wasPlaying of [false, true]) {
     assert.equal(context.suspendedShortsError, null, 'the SABR reload owns recovery of the aborted request')
     assert.equal(emitted.length, 1)
     assert.equal(emitted[0][0], 'player-reload-requested')
-    assert.deepEqual({ ...emitted[0][1] }, { wasPlaying, playbackRate: 2, videoQuality: '144', reloadPlaybackContext, mediaWithheld: true })
+    assert.deepEqual(emitted[0][1], { wasPlaying, playbackRate: 2, videoQuality: '144', reloadPlaybackContext, mediaWithheld: true })
   })
 }
 
-test('an inactive Short ignores fullscreen events and synchronizes when activated', () => {
-  const source = playerStatement('function fullscreenChangeHandler(')
+test('an inactive Short ignores fullscreen events and synchronizes when activated', async () => {
   const closed = []
   let fullscreen = true
   let activate
-  const context = {
+  const context = await runPlayerComposables(['usePresentationModes', 'useShortsNavigation'], {
     shortsNavigationSuspended: ref(true),
-    musicMode: ref(false),
     isActiveTab: ref(false),
     isFullscreen: ref(false),
-    suspendedShortsSabrReload: false,
-    suspendedShortsError: null,
     isNativeFullscreenActive: () => fullscreen,
-    androidFullscreenHostActive: ref(false),
     androidFullscreenHost: null,
     finishAndroidFullscreenExit() {},
-    releaseMobileFullscreenSwipe() {},
-    handleVideoZoomFullscreenChange() {},
     props: { shortsPlayer: true },
-    resetShortsOverflowMenu() {},
-    suppressPanelTransitions() {},
-    syncChapterOverlayButton() {},
-    process: { env: {} },
     fullWindowEnabled: ref(false),
     rememberAndCloseDockedPanels: () => closed.push('current player panels'),
     video: ref({}),
-    rotateFullscreenToLandscape: ref(false),
-    swipePortraitFullscreen: ref(false),
-    chosenFullscreenOrientation: ref(null),
-    fullscreenButtonRotates: ref(false),
-    fullscreenAspectRatio: ref(1),
-    updateFullscreenOrientation() {},
-    syncAndroidStatusBarVisibility() {},
-    updateScrollMiniPlayer() {},
-    nextTick() {},
-    showOverlayControls() {},
     onDeactivated() {},
     onActivated: callback => { activate = callback },
-    registerMediaSessionHandlers() {},
-    emit() {},
-    handleTimeupdate() {},
-    handlePause() {},
-    playbackEnded: ref(false),
-    rewindOnResumePausedAt: null,
-  }
-  const handler = vm.runInNewContext(`${source}\nfullscreenChangeHandler`, connectPlayerScope(context))
-  handler()
+  })
+  context.fullscreenChangeHandler()
   assert.equal(context.isFullscreen.value, false, 'another player entering fullscreen must not update a retained Short')
   context.isFullscreen.value = true
   fullscreen = false
-  handler()
+  context.fullscreenChangeHandler()
   assert.deepEqual(closed, [], 'a retained Short must not close the current fullwindow player panels')
   context.isActiveTab.value = true
-  vm.runInNewContext(suspension, connectPlayerScope(Object.assign(context, { fullscreenChangeHandler: handler })))
   activate()
   assert.equal(context.isFullscreen.value, false)
   assert.equal(closed.length, 1, 'the returning player must synchronize its own presentation state')
 })
 
-test('a Short left during a connection wait replays its error when presented again', () => {
-  const source = playerStatement('function handleError(')
+test('a Short left during a connection wait replays its error when presented again', async () => {
   const emitted = []
   let activate
-  const context = vm.createContext(connectPlayerScope({
-    ignoreErrors: false,
+  let fullscreenSyncs = 0
+  const context = await runPlayerComposables(['usePlayerErrors', 'useShortsNavigation'], {
     shortsNavigationSuspended: ref(false),
-    pauseWhenMuted: { cancelResume() {} },
-    suspendedShortsError: null,
-    suspendedShortsSabrReload: false,
-    ErrorCode: { HTTP_ERROR: 1002 },
-    ErrorSeverity: { RECOVERABLE: 1 },
-    ErrorCategory: { NETWORK: 1 },
     navigator: { onLine: true },
     logShakaError() {},
-    props: { videoId: 'short' },
-    shaka: { util: { Error: { Category: { TEXT: 3 }, Code: {} } } },
+    props: { videoId: 'short', shortsPlayer: true },
     emit: (...args) => emitted.push(args),
-    mediaTabId: 'shorts-tab',
-    tabMediaCoordinator: { setPlaybackState() {}, setActionHandlers() {} },
-    process: { env: { IS_ELECTRON: false } },
-    musicMode: ref(false),
-    registerMediaSessionHandlers() {},
     onDeactivated() {},
     onActivated: callback => { activate = callback },
     isTabPresented: ref(true),
@@ -524,16 +415,8 @@ test('a Short left during a connection wait replays its error when presented aga
       pause() { this.paused = true },
       play() { this.paused = false; return Promise.resolve() }
     }),
-    sleepTimer: { pauseCountdown() {} },
-    cancelSponsorBlockSkipSchedule() {},
-    clearAbRepeatBoundarySchedule() {},
-    mediaSessionSource: 'player',
-    fullscreenSyncs: 0,
-    fullscreenChangeHandler() { context.fullscreenSyncs++ },
-  }))
-  context.props.shortsPlayer = true
-  vm.runInContext(source, context)
-  vm.runInContext(suspension, context)
+    fullscreenChangeHandler() { fullscreenSyncs++ },
+  })
   const error = { code: 1002, severity: 2, category: 1, data: ['sabr://video', new TypeError('network error'), 1] }
   context.handleError(error, 'shaka error handler')
   assert.equal(emitted.length, 1)
@@ -546,46 +429,32 @@ test('a Short left during a connection wait replays its error when presented aga
   assert.deepEqual(emitted.map(([name, emittedError]) => [name, emittedError]), [['error', error], ['error', error]],
     'the returning Short must report its failed stream again')
   assert.equal(context.video.value.paused, false, 'a Short that was playing resumes once its stream does')
-  assert.equal(context.fullscreenSyncs, 1, 'fullscreen may have ended while the Short was suspended')
+  assert.equal(fullscreenSyncs, 1, 'fullscreen may have ended while the Short was suspended')
 })
 
-test('an inactive Short defers player errors without changing current playback', () => {
-  const source = playerStatement('function handleError(')
+test('an inactive Short defers player errors without changing current playback', async () => {
   const emitted = []
   const playbackStates = []
-  const context = {
-    ignoreErrors: false,
+  let activate
+  const context = await runPlayerComposables(['usePlayerErrors', 'useShortsNavigation'], {
     shortsNavigationSuspended: ref(true),
-    suspendedShortsError: null,
-    suspendedShortsSabrReload: false,
-    ErrorCode: {},
-    ErrorSeverity: { RECOVERABLE: 1 },
-    ErrorCategory: { NETWORK: 2 },
     navigator: { onLine: true },
     logShakaError() {},
     props: { videoId: 'old-short' },
-    shaka: { util: { Error: { Category: { TEXT: 3 }, Code: {} } } },
     emit: (...args) => emitted.push(args),
     mediaTabId: 'shorts-tab',
-    tabMediaCoordinator: { setPlaybackState: (...args) => playbackStates.push(args) },
-    process: { env: { IS_ELECTRON: false } },
-  }
-  const handleError = vm.runInNewContext(`${source}; handleError`, connectPlayerScope(context))
+    tabMediaCoordinator: { setPlaybackState: (...args) => playbackStates.push(args), setActionHandlers() {} },
+    video: ref({}),
+    onDeactivated() {},
+    onActivated: callback => { activate = callback },
+  })
+  const { handleError } = context
   const error = { code: 9000, severity: 2, category: 1, data: [] }
   handleError(error, 'shaka error handler')
   assert.deepEqual(emitted, [])
   assert.deepEqual(playbackStates, [])
   assert.equal(context.suspendedShortsError.error, error)
 
-  let activate
-  vm.runInNewContext(suspension, connectPlayerScope(Object.assign(context, {
-    musicMode: ref(false),
-    handleError,
-    fullscreenChangeHandler() {},
-    registerMediaSessionHandlers() {},
-    onDeactivated() {},
-    onActivated: callback => { activate = callback },
-  })))
   activate()
   assert.equal(context.shortsNavigationSuspended.value, false)
   assert.deepEqual(emitted, [['error', error]])
@@ -598,73 +467,42 @@ test('an inactive Short defers player errors without changing current playback',
   assert.equal(context.suspendedShortsError, null, 'caption failures must not block reactivation')
 })
 
-test('evicting an inactive Short does not close the current player panels', () => {
-  const teardown = playerStatement('onBeforeUnmount(() => {\n  sponsorBlock.cancelSponsorBlockRequests()')
-  const source = teardown.slice(0, teardown.indexOf("  document.removeEventListener('keydown'"))
+test('evicting an inactive Short does not close the current player panels', async () => {
   const closed = []
-  const context = {
-    onBeforeUnmount: callback => callback(),
-    cancelSponsorBlockRequests() {},
-    releaseVideoBindings() {},
-    cancelPaidPromotionTimer() {},
-    disableTwitchTsVideoGap: null,
-    cancelPendingVolumeUserSet() {},
-    fullWindowAnimation: null,
-    hasLoaded: ref(true),
-    hasPlaybackPosition: ref(true),
-    shortsNavigationSuspended: ref(true),
-    mediaTabId: 'shorts-tab',
-    document: { body: { dataset: { playerFullWindowOwner: 'shorts-tab' }, classList: { remove: () => closed.push('fullwindow') } } },
-  }
-  for (const panel of ['Metadata', 'Transcript', 'SponsorBlock', 'LiveChat', 'Comments', 'Playlist']) {
-    context[`closeFullscreen${panel}`] = () => closed.push(panel)
-  }
-  vm.runInNewContext(`${source}})`, connectPlayerScope(context))
+  const { bindings, unmount } = await mountComponent('src/renderer/components/FtShakaVideoPlayer/FtShakaVideoPlayer.vue', {
+    props: { captions: [], chapters: [] },
+    stand: {
+      onMounted() {},
+      document: inert,
+      store: { getters: {} },
+      fullscreenPanels: { closeDockedPanel: panel => closed.push(panel) },
+      uncoverPage: () => closed.push('fullwindow'),
+      sponsorBlock: { __proto__: inert, skippedSponsorBlockSegments: { value: [] }, promptSponsorBlockSegments: { value: [] } },
+    },
+    load: { shallow: true },
+  })
+  bindings.shortsNavigationSuspended.value = true
+  unmount()
   assert.deepEqual(closed, [])
 })
 
-// Includes coalesceTracksChanged, which only handleLoaded uses
-const handleLoadedSource = ['const tracksChangedBatches =', 'async function coalesceTracksChanged(', 'function addVideoCaption(', 'async function handleLoaded(']
-  .map(playerStatement).join('\n')
-const pausedByUserSource = ['isAwaitingAutoplay', 'isPausedByUser']
-  .map(name => playerStatement(`function ${name}(`))
-  .join('\n')
 for (const autoplay of [false, true]) {
   test(`Shorts controls show ${autoplay ? 'playing while autoplay is pending' : 'paused'} after loading without a playback event`, async () => {
     const shortsPaused = ref(false)
     const video = ref({ paused: true, autoplay, played: { length: 0 }, readyState: 1, duration: 30, videoWidth: 1080, videoHeight: 1920 })
-    const handleLoaded = vm.runInNewContext(`${pausedByUserSource}\n${handleLoadedSource}\nhandleLoaded`, connectPlayerScope({
+    const { handleLoaded } = await runPlayerComposables(['usePlaybackIntent', 'usePlaybackSource'], {
       HTMLMediaElement: { HAVE_ENOUGH_DATA: 4 },
-      initialAutoplayCanceled: false,
+      onMounted() {},
       shortsPaused,
       video,
       hasLoaded: ref(false),
-      loadGeneration: 0,
       videoLayoutReady: ref(false),
-      pendingMetadataSeek: null,
       isLive: ref(false),
       localCaptions: ref([]),
       hasMultipleAudioTracks: ref(false),
-      togglePlaybackRate: null,
-      restoreCaptionIndex: null,
-      restoreCaptionTranslation: null,
-      mountedWithoutCaptions: false,
-      suppressInitialAutoplay: false,
       props: { shortsPlayer: true, format: 'dash', captions: [], chapters: [] },
       player: { isLive: () => false, getAudioTracks: () => [], getTextTracks: () => [] },
-      process: { env: { SUPPORTS_LOCAL_API: false } },
-      deduplicateAudioTracks: tracks => new Set(tracks),
-      nextTick,
-      emit() {},
-      restorePendingPlaybackRate() {},
-      rememberInlinePlayerLayoutHeight() {},
-      loadChapterThumbnails() {},
-      syncShortsCaptionsEnabled() {},
-      refreshChapterMarkers() {},
-      refreshAbRepeatMarkers() {},
-      refreshTimestampNoteMarkers() {},
-      applyPendingPresentationModes() {},
-    }))
+    })
 
     await handleLoaded()
     assert.equal(shortsPaused.value, !autoplay, 'the play/pause control must match the loaded media')

@@ -1,4 +1,4 @@
-import { chooseSelectOption, test, expect, goTo, goToSettingsSection, setWindowSize, updateInputWithoutScrolling, sel, readDatastore, scrollPageToEnd, expectPageScrollWithinRenderedRange } from '../../helpers/app.mjs'
+import { chooseSelectOption, test, expect, goTo, goToSettingsSection, setWindowSize, updateInputWithoutScrolling, sel, readDatastore, scrollPageToEnd, expectPageScrollWithinRenderedRange, mainProfile, expectOverlayScrollRange, chooseSelectOptionInPlace } from '../../helpers/app.mjs'
 
 const now = Date.now()
 const DAY = 86_400_000
@@ -43,19 +43,7 @@ async function openHistoryFilters(page) {
 /** Exposes the active tab's router as `window.__historyRouter`. */
 async function exposeHistoryRouter(page) {
   await page.evaluate(() => {
-    const tabContent = document.querySelector('.tabContent[aria-hidden="false"]')
-    function find(vnode) {
-      if (vnode?.component) {
-        if (vnode.component.subTree.el === tabContent) return vnode.component
-        const nested = find(vnode.component.subTree)
-        if (nested) return nested
-      }
-      for (const child of Array.isArray(vnode?.children) ? vnode.children : []) {
-        const nested = find(child)
-        if (nested) return nested
-      }
-    }
-    const instance = find(document.querySelector('#app')._vnode)
+    const instance = window.$component(document.querySelector('.tabContent[aria-hidden="false"]'))
     window.__historyRouter = Reflect.ownKeys(instance.provides).map(key => instance.provides[key])
       .find(value => value?.currentRoute && typeof value.beforeEach === 'function')
   })
@@ -157,9 +145,7 @@ test.describe('watch history', () => {
       if (trigger === 'locale') {
         await setWindowSize(app, page, { width: 440, height: 860 })
         await page.evaluate(() => window.$store.commit('setVerticalTabBarWidth', 260))
-        await page.evaluate(() => {
-          window.$store.dispatch('updateCurrentLocale', 'br')
-        })
+        await page.evaluate(() => { window.$store.dispatch('updateCurrentLocale', 'br') })
         await page.waitForFunction(() => document.documentElement.lang === 'br')
       } else if (trigger === 'tab width') {
         await setWindowSize(app, page, { width: 340, height: 880 })
@@ -170,9 +156,7 @@ test.describe('watch history', () => {
       if (trigger === 'resize') await setWindowSize(app, page, { width: 732, height: 550 })
       if (trigger === 'tab width') await page.evaluate(() => window.$store.commit('setVerticalTabBarWidth', 150))
       if (trigger === 'locale') {
-        await page.evaluate(() => {
-          window.$store.dispatch('updateCurrentLocale', 'en-US')
-        })
+        await page.evaluate(() => { window.$store.dispatch('updateCurrentLocale', 'en-US') })
         await page.waitForFunction(() => document.documentElement.lang === 'en-US')
       }
       // At fractional zoom scrollWidth and clientWidth round independently.
@@ -229,7 +213,7 @@ test.describe('watch history', () => {
 
     await goToSettingsSection(page, 'content-appearance')
     await page.locator('.settingsContent').getByRole('button', { name: 'Layouts per page' }).click()
-    await chooseSelectOption(page.locator('.select[data-setting-key="historyListType"] select'), 'list')
+    await chooseSelectOption(page.locator('.select[data-setting-key="historyListType"] .select-text'), 'list')
     await page.locator('.settingsWindowHeader').getByRole('button', { name: 'Close', exact: true }).click()
     await expect(page.locator('.settingsWindow')).toBeHidden()
     await expect(historyVideo).toHaveClass(/\blist\b/)
@@ -245,7 +229,7 @@ test.describe('watch history', () => {
     // On a page with its own view type, Quick Settings changes that one.
     await page.locator('.profileTrigger').click()
     const quickSettings = page.getByRole('dialog', { name: 'Quick settings', exact: true })
-    await chooseSelectOption(quickSettings.locator('.select[data-setting-key="historyListType"] select'), '')
+    await chooseSelectOption(quickSettings.locator('.select[data-setting-key="historyListType"] .select-text'), '')
     await expect.poll(() => page.evaluate(() => window.$store.getters.getHistoryListType)).toBe('')
     await expect(quickSettings.locator('.select[data-setting-key="listType"]')).toBeVisible()
     await expect(historyVideo).toHaveClass(/\bgrid\b/)
@@ -322,12 +306,8 @@ test.describe('watch history', () => {
 
     await expect(markAllButton).toBeDisabled()
 
-    await expect.poll(async () => {
-      const contents = readDatastore(app.userDataDir, 'history')
-      const records = contents.trim().split('\n').filter(Boolean).map((line) => JSON.parse(line))
-      const latestRecords = Object.values(Object.fromEntries(
-        records.filter(record => record.videoId).map(record => [record.videoId, record])
-      ))
+    await expect.poll(() => {
+      const latestRecords = readDatastore(app.userDataDir, 'history').filter(record => record.videoId)
       return latestRecords.every(record => {
         return record.isLive === true || record.isUpcoming === true || record.isWatched === true
       }) &&
@@ -563,17 +543,7 @@ test.describe('watch history with an immediate watched threshold', () => {
         fetchSubscriptionsAutomatically: false,
         watchedPercentageThreshold: 0,
       },
-      profiles: [{
-        _id: 'allChannels',
-        name: 'All Channels',
-        bgColor: '#000000',
-        textColor: '#FFFFFF',
-        subscriptions: [{
-          id: immediateHistoryEntry.authorId,
-          name: immediateHistoryEntry.author,
-          thumbnail: '',
-        }]
-      }],
+      profiles: [mainProfile([{ id: immediateHistoryEntry.authorId, name: immediateHistoryEntry.author, thumbnail: '' }])],
       history: [immediateHistoryEntry],
       subscriptionCache: [{
         _id: immediateHistoryEntry.authorId,
@@ -593,11 +563,7 @@ test.describe('watch history with an immediate watched threshold', () => {
 
     await expect(video).toHaveCount(0)
     await expect(page.getByText('Your history list is currently empty.')).toBeVisible()
-    await expect.poll(async () => {
-      const contents = readDatastore(app.userDataDir, 'history')
-      const records = contents.trim().split('\n').filter(Boolean).map(line => JSON.parse(line))
-      return records.some(record => record._id === 'ddddddddddd')
-    }).toBe(false)
+    await expect.poll(() => readDatastore(app.userDataDir, 'history').some(record => record._id === 'ddddddddddd')).toBe(false)
   })
 
   test('removes and cleanly re-adds a history entry from the subscriptions feed', async ({ app, page }) => {
@@ -612,20 +578,13 @@ test.describe('watch history with an immediate watched threshold', () => {
 
     await expect(video).toBeVisible()
     await expect(video.locator('.watchedProgressBar')).toHaveCount(0)
-    await expect.poll(() => page.evaluate(() => {
-      const store = window.$store
-      return store.getters.getHistoryCacheById.ddddddddddd
-    })).toBeUndefined()
+    await expect.poll(() => page.evaluate(() => window.$store.getters.getHistoryCacheById.ddddddddddd)).toBeUndefined()
 
     await video.hover()
     await video.locator('.title').click({ button: 'right' })
     await page.getByRole('menuitem', { name: 'Mark As Watched' }).click()
 
-    await expect.poll(async () => {
-      const contents = readDatastore(app.userDataDir, 'history')
-      const records = contents.trim().split('\n').filter(Boolean).map(line => JSON.parse(line))
-      return records.filter(record => record.videoId === 'ddddddddddd').at(-1)?.watchProgress
-    }).toBe(0)
+    await expect.poll(() => readDatastore(app.userDataDir, 'history').find(record => record.videoId === 'ddddddddddd')?.watchProgress).toBe(0)
     await expect(video.locator('.watchedProgressBar')).toHaveCount(0)
   })
 })
@@ -646,17 +605,13 @@ test.describe('history cleanup', () => {
     await expect(page.getByText('Old video')).toBeVisible()
 
     await page.locator('.headingActions').getByRole('button', { name: 'Delete', exact: true }).click()
-    await chooseSelectOption(page.locator('.cleanupPromptContent select'), '30')
+    await chooseSelectOption(page.locator('.cleanupPromptContent .select-text'), '30')
     await page.getByRole('dialog').getByRole('button', { name: 'Delete', exact: true }).click()
 
     await expect(page.getByText('Old video')).toBeHidden()
     await expect(page.getByText('Recent video')).toBeVisible()
 
-    await expect.poll(async () => {
-      const contents = readDatastore(app.userDataDir, 'history')
-      const records = contents.trim().split('\n').filter(Boolean).map((line) => JSON.parse(line))
-      return records.some(record => record._id === 'ooooooooooo')
-    }).toBe(false)
+    await expect.poll(() => readDatastore(app.userDataDir, 'history').some(record => record._id === 'ooooooooooo')).toBe(false)
   })
 
   test('deletes all entries when all time is selected', async ({ app, page }) => {
@@ -664,29 +619,23 @@ test.describe('history cleanup', () => {
     await expect(page.getByText('Recent video')).toBeVisible()
 
     await page.locator('.headingActions').getByRole('button', { name: 'Delete', exact: true }).click()
-    await chooseSelectOption(page.locator('.cleanupPromptContent select'), 'all')
+    await chooseSelectOption(page.locator('.cleanupPromptContent .select-text'), 'all')
     await page.getByRole('dialog').getByRole('button', { name: 'Delete', exact: true }).click()
 
     await expect(page.getByText('Watch history has been cleared')).toBeVisible()
     await expect(page.getByText('Recent video')).toBeHidden()
     await expect(page.getByText('Old video')).toBeHidden()
 
-    await expect.poll(async () => {
-      const contents = readDatastore(app.userDataDir, 'history')
-      const records = contents.trim().split('\n').filter(Boolean).map((line) => JSON.parse(line))
-      return records.some(record => ['rrrrrrrrrrr', 'ooooooooooo'].includes(record._id))
-    }).toBe(false)
+    await expect.poll(() => readDatastore(app.userDataDir, 'history').some(record => ['rrrrrrrrrrr', 'ooooooooooo'].includes(record._id))).toBe(false)
   })
 
   test('reports a failure when deleting all entries fails', async ({ page }) => {
     await goTo(page, 'history')
     await expect(page.getByText('Recent video')).toBeVisible()
-    await page.evaluate(() => {
-      window.$store._actions.removeAllHistory = [() => Promise.resolve(false)]
-    })
+    await page.evaluate(() => { window.$store._actions.removeAllHistory = [() => Promise.resolve(false)] })
 
     await page.locator('.headingActions').getByRole('button', { name: 'Delete', exact: true }).click()
-    await chooseSelectOption(page.locator('.cleanupPromptContent select'), 'all')
+    await chooseSelectOption(page.locator('.cleanupPromptContent .select-text'), 'all')
     await page.getByRole('dialog').getByRole('button', { name: 'Delete', exact: true }).click()
 
     await expect(page.getByText('Storage cleanup failed')).toBeVisible()
@@ -742,11 +691,7 @@ test.describe('legacy watch history', () => {
     await goTo(page, 'history')
     await expect(page.getByText('Legacy imported video')).toBeVisible()
 
-    await expect.poll(async () => {
-      const contents = readDatastore(app.userDataDir, 'history')
-      const records = contents.trim().split('\n').filter(Boolean).map((line) => JSON.parse(line))
-      return records.find((record) => record._id === 'legacyvideo')
-    }).toMatchObject({ watchProgress: 95, isWatched: true, isLive: false })
+    await expect.poll(() => readDatastore(app.userDataDir, 'history').find((record) => record._id === 'legacyvideo')).toMatchObject({ watchProgress: 95, isWatched: true, isLive: false })
   })
 })
 
@@ -858,10 +803,7 @@ test.describe('history search locale changes', () => {
 
     await page.clock.install()
     await pauseClock(page)
-    await page.evaluate(async () => {
-      const store = window.$store
-      await store.dispatch('updateCurrentLocale', 'tr')
-    })
+    await page.evaluate(async () => { await window.$store.dispatch('updateCurrentLocale', 'tr') })
     await expect(page.locator('.historySearchLoader')).toBeVisible()
     await expect(videos).toHaveCount(0)
     await expectPageScrollWithinRenderedRange(page)
@@ -1162,13 +1104,11 @@ test.describe('history date and channel browsing', () => {
     await goTo(page, 'history')
     await openHistoryFilters(page)
     const videos = page.locator('.tabContent[aria-hidden="false"] .autoGrid > *')
-    for (const [label, date] of [['From', '2026-10-13'], ['To', '2026-10-11']]) {
+    await exposeHistoryRouter(page)
+    for (const filter of ['fromDate=2026-10-13', 'toDate=2026-10-11']) {
       await scrollPageToEnd(page)
       // Change the date without scrolling the page back to the field.
-      await page.locator('.historyDateFilter').filter({ has: page.getByRole('button', { name: label, exact: true }) }).locator('input[type="date"]').evaluate((input, value) => {
-        input.value = value
-        input.dispatchEvent(new Event('change', { bubbles: true }))
-      }, date)
+      await page.evaluate(filter => window.__historyRouter.replace(`/history?${filter}`), filter)
       await expectPageScrollWithinRenderedRange(page)
       await page.getByRole('button', { name: 'Clear filters' }).click()
       await expect(videos).toHaveCount(100)
@@ -1177,12 +1117,7 @@ test.describe('history date and channel browsing', () => {
     await expect(videos).toHaveCount(100)
     await scrollPageToEnd(page)
     // Change the picker without scrolling the page back to the control.
-    await page.locator('.historyChannelFilter select').evaluate(select => {
-      // The hidden native select only holds the current channel.
-      select.add(new Option('Other Channel', 'id:UC-other'))
-      select.value = 'id:UC-other'
-      select.dispatchEvent(new Event('change', { bubbles: true }))
-    })
+    await chooseSelectOptionInPlace(page.locator('.historyChannelFilter .select-text'), 'id:UC-other')
     await expect(videos).toHaveCount(1)
     await expectPageScrollWithinRenderedRange(page)
 
@@ -1347,9 +1282,7 @@ test.describe('lazy history channel picker', () => {
     await sheet.getByRole('searchbox', { name: 'Search', exact: true }).fill('0123')
     await expect(options).toHaveCount(1)
     await expect(options.first()).toBeInViewport()
-    await expect.poll(() => dropdown.evaluate(menu =>
-      menu.scrollTop <= 1 && menu.scrollHeight <= menu.clientHeight + 1
-    )).toBe(true)
+    await expectOverlayScrollRange(dropdown)
     await expect(scrollbar).toHaveClass(/os-scrollbar-unusable/)
   })
 

@@ -145,9 +145,19 @@ export async function readLimitedText(response, maxBytes) {
     if (text.length > maxBytes || new TextEncoder().encode(text).length > maxBytes) throw new ResponseTooLargeError()
     return text
   }
-  const { text, complete } = await readUpTo(response, maxBytes)
+  const { bytes, complete } = await readBytesUpTo(response, maxBytes)
   if (!complete) throw new ResponseTooLargeError()
-  return text
+  // As response.text() does, so a page in another charset keeps its text.
+  // JSON is the exception: response.json() always decodes UTF-8, and a
+  // charset a server labels it with must not garble the text it carries
+  const contentType = response.headers?.get('content-type') ?? ''
+  const isJson = /^\s*application\/([^;\s]*\+)?json\s*(;|$)/i.test(contentType)
+  const charset = isJson ? undefined : /charset=([^;\s]+)/i.exec(contentType)?.[1].replaceAll(/["']/g, '')
+  try {
+    return new TextDecoder(charset).decode(bytes)
+  } catch {
+    return new TextDecoder().decode(bytes)
+  }
 }
 
 /**
@@ -233,44 +243,5 @@ async function readBytesUpTo(response, maxBytes) {
  * @returns {Promise<string>}
  */
 export async function readTextPrefix(response, maxBytes) {
-  return (await readUpTo(response, maxBytes)).text
-}
-
-/**
- * @param {Response} response
- * @param {number} maxBytes
- * @returns {Promise<{ text: string, complete: boolean }>} `complete` is false once
- *   the body turned out larger, which is then cancelled
- */
-async function readUpTo(response, maxBytes) {
-  if (!response.body) return { text: '', complete: true }
-  const reader = response.body.getReader()
-  // As response.text() does, so a page in another charset keeps its text.
-  // JSON is the exception: response.json() always decodes UTF-8, and a
-  // charset a server labels it with must not garble the text it carries
-  const contentType = response.headers?.get('content-type') ?? ''
-  const isJson = /^\s*application\/([^;\s]*\+)?json\s*(;|$)/i.test(contentType)
-  const charset = isJson ? undefined : /charset=([^;\s]+)/i.exec(contentType)?.[1].replaceAll(/["']/g, '')
-  let decoder
-  try {
-    decoder = new TextDecoder(charset)
-  } catch {
-    decoder = new TextDecoder()
-  }
-  let text = ''
-  let bytes = 0
-  try {
-    for (;;) {
-      const { done, value } = await reader.read()
-      if (done) return { text: text + decoder.decode(), complete: true }
-      bytes += value.byteLength
-      text += decoder.decode(value, { stream: true })
-      if (bytes > maxBytes) {
-        try { await reader.cancel() } catch { /* Already gone */ }
-        return { text, complete: false }
-      }
-    }
-  } finally {
-    reader.releaseLock()
-  }
+  return new TextDecoder().decode((await readBytesUpTo(response, maxBytes)).bytes)
 }

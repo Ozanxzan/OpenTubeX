@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
-import test from 'node:test'
 import { readFileSync } from 'node:fs'
+import test from 'node:test'
 import vm from 'node:vm'
 
 import {
@@ -23,6 +23,7 @@ import { boundEntryTextValue, boundInvidiousEntryText, MAX_POST_TEXT_LENGTH, nor
 import { normalizeServerUrl } from '../../src/apiBackends.js'
 import { boundedMediaUrl, limitMediaList, MAX_CHANNEL_TABS, MAX_LATEST_VIDEOS, MAX_PAGE_ENTRIES, MAX_RELATED_CHANNELS, MAX_THUMBNAILS } from '../../src/mediaLimits.js'
 import { isRecord } from '../../src/sharedUtils.js'
+import { loadModule } from '../helpers/load-module.mjs'
 
 const server = 'https://yattee.example/server'
 const upstream = 'https://rr1---sn-test.googlevideo.com/videoplayback?expire=2000000000&itag=140&dur=30.000&xtags=lang%3Den%3Aacont%3Doriginal'
@@ -354,41 +355,13 @@ test('connection checks report actionable failures', async () => {
 })
 
 test('channel tab videos get the channel name from the channel page or the subscriptions', async () => {
-  const source = readFileSync(new URL('../../src/renderer/helpers/api/invidious.js', import.meta.url), 'utf8')
-  const extract = (start, end) => {
-    const from = source.indexOf(start)
-    const to = source.indexOf(end, from)
-    assert.ok(from >= 0 && to > from, `Update the extracted range around ${start}`)
-    return source.slice(from, to).replaceAll('export ', '')
-  }
   const tabVideos = () => ({ videos: [{ videoId: 'a', author: '', authorId: '', lengthSeconds: 'x'.repeat(1000) }] })
-  const context = {
+  const { getInvidiousChannelShorts, invidiousGetChannelInfo } = await loadModule('src/renderer/helpers/api/invidious.js', {
     store: { getters: { getBackendPreference: 'yattee', getSubscribedChannelsById: new Map([['UCsubscribed', { id: 'UCsubscribed', name: 'Subscribed channel' }]]) } },
     getInvidiousChannelTab: async () => tabVideos(),
     invidiousAPICall: async () => ({ authorId: 'UCvisited', author: 'Visited channel' }),
-    normalizeYatteeChannel,
-    fillYatteeVideoAuthors,
-    boundedMediaUrl,
-    limitMediaList,
-    MAX_CHANNEL_TABS,
-    MAX_LATEST_VIDEOS,
-    MAX_PAGE_ENTRIES,
-    MAX_RELATED_CHANNELS,
-    MAX_THUMBNAILS,
-    isRecord,
-    boundEntryTextValue,
-    boundInvidiousEntryText,
-    MAX_POST_TEXT_LENGTH,
-    normalizeLengthSeconds,
     getCurrentInstanceUrl: () => 'https://yattee.example',
-  }
-  const { getInvidiousChannelShorts, invidiousGetChannelInfo } = vm.runInNewContext(
-    `${extract('function isYatteeBackend()', '\n/**\n * @param {string} feature')}
-    ${extract('export async function invidiousGetChannelInfo(', '\n/**\n * @param {string} tab')}
-    ${extract('export async function getInvidiousChannelShorts(', '\nexport async function getInvidiousChannelLive(')}
-    ;({ getInvidiousChannelShorts, invidiousGetChannelInfo })`,
-    context
-  )
+  })
 
   const shorts = await getInvidiousChannelShorts('UCsubscribed')
   assert.equal(shorts.videos[0].author, 'Subscribed channel')

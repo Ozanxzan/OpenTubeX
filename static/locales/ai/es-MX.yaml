@@ -511,7 +511,6 @@ History:
   Any Date: Cualquier fecha
 Settings:
   Restart Required: 'Se requiere reiniciar'
-  Experimental Badge: Experimental
   YouTube Account Settings:
     Watch Posted Comments: "Seguir las respuestas a los comentarios que publico"
     YouTube Account Settings: "Cuenta de YouTube"
@@ -1508,7 +1507,7 @@ Settings:
     Managed Tools Update Started Template: Se encontró una actualización para {tools}. Descargando…
     Managed Tools Update Finished Template: Ha terminado la actualización de {tools}
     Managed Tools Update Available Template: Hay una actualización disponible para {tools}.
-    Managed Tools Update Source Notice: "OpenTubeX la descarga directamente de GitHub, así que F-Droid y las demás tiendas de aplicaciones no la revisan."
+    Managed Tools Update Source Notice: "Las actualizaciones vienen directamente de GitHub, por lo que F-Droid y las demás tiendas de aplicaciones no las revisan."
     Update Managed Tools: Actualizar
     Managed Tools Download Error Template: 'No se pudieron descargar las herramientas gestionadas: {errors}'
     Download Folder: Carpeta de descargas
@@ -2053,6 +2052,8 @@ Settings:
     Import backup formats: "Formatos compatibles: OpenTubeX (.zip), copia de seguridad de NewPipe (.zip)"
     Feeds Skipped: Se omitieron los pódcasts y otras fuentes. Para seguirlos, activa las fuentes RSS en Suscripciones › Fuentes RSS y luego importa el archivo ahí.
   Sync Settings:
+    Deletion Interrupted: "La eliminación se interrumpió antes de que el servidor respondiera. Es posible que tu cuenta ya se haya eliminado. Revisa tu conexión e inténtalo de nuevo."
+    Separate profiles not supported: "Esta versión del servidor no admite la sincronización de perfiles separados. Sus datos se quedan en este dispositivo."
     Saved Privacy Key Login Hint: "Este dispositivo todavía tiene la clave de privacidad de esta cuenta, así que puedes dejar vacía la frase de contraseña de privacidad."
     Pairing Unavailable: "Para vincular con otro dispositivo se necesita un servidor de sincronización con una dirección https:// que admita la vinculación segura."
     Saved Privacy Key Rejected: "La clave de privacidad guardada en este dispositivo ya no desbloquea los datos sincronizados. Ingresa tu frase de contraseña de privacidad."
@@ -3556,6 +3557,7 @@ Tooltips:
     Apply Grayscale To: "\"Videos e imágenes\" mantiene la interfaz a color y pone en gris el contenido, como videos, miniaturas y avatares. \"Videos e imágenes no descargados\" también mantiene a color los videos descargados."
     Daily Watch Time Limit: "Cuenta lo que viste hoy en todos los dispositivos que sincronizan las estadísticas de visualización, incluidos los Shorts."
     Daily Shorts Limit: "Cuenta los Shorts que viste hoy en este dispositivo."
+    Limits Without Watch Statistics: "El tiempo que ves mientras las estadísticas de visualización están desactivadas deja de contar después de reiniciar la aplicación."
     Take a Break Reminder: "Pausa el video después de este tiempo de visualización. Una pausa de 10 minutos o más reinicia el conteo."
     Bedtime Reminder: "Pausa el video y te recuerda dejar de ver entre la hora de inicio y la de fin."
     Shorten View Counts: "Muestra de forma abreviada los recuentos que YouTube ya redondeó, p. ej., 14 k en lugar de 14,000. Los recuentos exactos se muestran completos."
@@ -4350,6 +4352,7 @@ Text Translation:
   Unknown Language: "Se desconoce el idioma de este texto"
   Already In Language: "Este mensaje ya está en {language}"
   Confirm Download: "Traducir de {source} a {target} en este dispositivo necesita modelos de idioma ({size}) de {host}."
+  Confirm Engine Download: "Traducir en este dispositivo necesita el motor de traducción de Mozilla, que es un programa, y modelos de idioma ({size}). Se descargan directamente de {host}, por lo que F-Droid y las demás tiendas de aplicaciones no los revisan."
   Browser Not Allowed To Download: "Mozilla solo permite que Firefox y Safari descarguen sus modelos de idioma. Abre la aplicación web en uno de ellos para traducir en el dispositivo."
 Invidious:
   Errors:

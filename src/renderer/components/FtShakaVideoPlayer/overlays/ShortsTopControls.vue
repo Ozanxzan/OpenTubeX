@@ -14,17 +14,9 @@
           : $t('Video.Player.Scroll Mini Player.Pause')"
         @click.stop="togglePlayback"
       >
-        <svg
-          v-if="playbackEnded"
-          class="shortsReplayIcon"
-          viewBox="0 -960 960 960"
-          aria-hidden="true"
-        >
-          <path :d="replayIcon" />
-        </svg>
         <ft-icon
-          v-else
-          :icon="['fas', shortsPaused ? 'play' : 'pause']"
+          :icon="['fas', playbackEnded ? 'replay' : shortsPaused ? 'play' : 'pause']"
+          :class="{ shortsReplayIcon: playbackEnded }"
         />
       </button>
       <div class="shortsVolumeControl">
@@ -73,7 +65,7 @@
           viewBox="0 -960 960 960"
           aria-hidden="true"
         >
-          <path :d="shortsCaptionsEnabled ? closedCaptionsFilledIcon : closedCaptionsOutlinedIcon" />
+          <path :d="shortsCaptionsEnabled ? closedCaptionsFilledIcon : CLOSED_CAPTIONS_OUTLINED" />
         </svg>
         <span
           class="shortsCaptionsControlSlash"
@@ -143,10 +135,6 @@ const {
   showShortsFullscreenButton,
   toggleShortsFullscreen,
 } = props.shortsControls
-
-const replayIcon = shaka.ui.Enums.MaterialDesignSVGIcons.REPLAY
-
-const closedCaptionsOutlinedIcon = CLOSED_CAPTIONS_OUTLINED
 
 const closedCaptionsFilledIcon = shaka.ui.Enums.MaterialDesignSVGIcons.CLOSED_CAPTIONS
 </script>

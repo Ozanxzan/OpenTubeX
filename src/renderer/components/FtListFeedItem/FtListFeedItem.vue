@@ -93,8 +93,7 @@
             class="thumbnailImage thumbnailPlaceholder"
           >
             <FtIcon
-              :icon="placeholderIcon ?? platformIcon ?? ['fas', 'rss']"
-              aria-hidden="true"
+              :icon="platformIcon ?? ['fas', 'rss']"
             />
           </span>
           <span
@@ -114,9 +113,7 @@
             class="watchedProgressBar"
             :progress="progress * 100"
             :corner-radius="thumbnailProgressRadius"
-            :end-arc-fraction="0.5"
             :line-width="3"
-            :start-arc-fraction="0.5"
           />
         </RouterLink>
         <div
@@ -145,7 +142,7 @@
         >
           {{ t('Video.Watched') }}
         </div>
-        <FtIconButton
+        <FtActionIconButton
           v-if="canOpenInExternalPlayer && !externalPlayerIsDefaultViewingMode"
           :title="externalPlayerItem.label"
           :icon="externalPlayerItem.icon"
@@ -160,7 +157,7 @@
           v-if="!useMobileThumbnailActions && (extraThumbnailActionButton || playlistSaving.canSave.value || inUserPlaylist)"
           class="playlistIcons"
         >
-          <FtIconButton
+          <FtActionIconButton
             v-if="extraThumbnailActionButton"
             :title="extraThumbnailActionButton.label"
             :icon="extraThumbnailActionButton.icon"
@@ -186,7 +183,7 @@
           >
             <FtAddToPlaylistDropdown :video-data="playlistEntry" />
           </FtIconButton>
-          <FtIconButton
+          <FtActionIconButton
             v-if="showQuickBookmarkButton"
             :title="playlistSaving.quickBookmarkLabel.value"
             :icon="playlistSaving.quickBookmarkIcon.value"
@@ -200,7 +197,7 @@
             :size="playlistIconSize"
             @click="playlistSaving.toggleQuickBookmark()"
           />
-          <FtIconButton
+          <FtActionIconButton
             v-if="!playlistRowMenu && inUserPlaylist && canMoveVideoUp"
             :title="t('User Playlists.Move Video Up')"
             :icon="verticalMoveControls ? ['fas', 'arrow-up'] : ['fas', 'arrow-left']"
@@ -209,7 +206,7 @@
             :size="playlistIconSize"
             @click="emitPlaylistEvent('move-video-up')"
           />
-          <FtIconButton
+          <FtActionIconButton
             v-if="!playlistRowMenu && inUserPlaylist && canMoveVideoDown"
             :title="t('User Playlists.Move Video Down')"
             :icon="verticalMoveControls ? ['fas', 'arrow-down'] : ['fas', 'arrow-right']"
@@ -218,7 +215,7 @@
             :size="playlistIconSize"
             @click="emitPlaylistEvent('move-video-down')"
           />
-          <FtIconButton
+          <FtActionIconButton
             v-if="inUserPlaylist && canRemoveFromPlaylist"
             :title="t('User Playlists.Remove from Playlist')"
             :icon="['fas', 'trash']"
@@ -294,7 +291,6 @@
             ><FtIcon
               :icon="['fas', data.isLive ? 'users' : 'eye']"
               class="statIcon"
-              aria-hidden="true"
             />{{ viewCountText }}</span>
             <span
               v-if="streamCategory"
@@ -317,7 +313,6 @@
             ><FtIcon
               :icon="['fas', 'clock']"
               class="statIcon"
-              aria-hidden="true"
             />{{ publishedText }}</span>
           </FtInlineMetadata>
           <FtInlineMetadata
@@ -328,7 +323,6 @@
             <span><FtIcon
               :icon="['fas', 'clock-rotate-left']"
               class="statIcon"
-              aria-hidden="true"
             />{{ watchDateText }}</span>
           </FtInlineMetadata>
         </div>
@@ -347,7 +341,6 @@
             >
               <FtIcon
                 :icon="['fas', 'list-ol']"
-                aria-hidden="true"
               />
               <span class="chaptersLabel">{{ t('Chapters.Chapters') }}</span>
               <span class="chapterCount">{{ chapterMenuItems.length }}</span>
@@ -362,7 +355,6 @@
               <FtIcon
                 class="tagIcon"
                 :icon="['fas', 'hourglass-end']"
-                aria-hidden="true"
               />
               <span class="tagText">{{ expiryText }}</span>
               <span class="shortTagText">{{ expiryTime }}</span>
@@ -377,7 +369,6 @@
               <FtIcon
                 class="tagIcon"
                 :icon="['fas', 'volume-xmark']"
-                aria-hidden="true"
               />
               <span class="tagText">{{ mutedText }}</span>
               <span class="shortTagText">{{ mutedDuration }}</span>
@@ -385,7 +376,7 @@
           </div>
         </div>
         <div class="buttonStack">
-          <FtIconButton
+          <FtActionIconButton
             v-if="store.getters.getShowVideoMenuButton"
             ref="menuButton"
             class="optionsButton"
@@ -394,6 +385,7 @@
             :icon="['fas', 'ellipsis-vertical']"
             theme="base-no-default"
             :size="16"
+            :aria-expanded="false"
             @click="openOptionsMenu"
           />
         </div>
@@ -440,6 +432,7 @@ import FtChannelAvatarStack from '../FtChannelAvatar/FtChannelAvatarStack.vue'
 import FtVerifiedBadge from '../FtVerifiedBadge/FtVerifiedBadge.vue'
 import FtStreamTogetherPopover from '../FtStreamTogetherPopover/FtStreamTogetherPopover.vue'
 import FtEmbeddedProgress from '../FtEmbeddedProgress/FtEmbeddedProgress.vue'
+import FtActionIconButton from '../FtIconButton/FtActionIconButton.vue'
 import FtIconButton from '../FtIconButton/FtIconButton.vue'
 import FtInlineMetadata from '../FtInlineMetadata/FtInlineMetadata.vue'
 import FtNewContentDot from '../FtNewContentDot/FtNewContentDot.vue'
@@ -454,14 +447,13 @@ import { useRelativeTimeClock } from '../../composables/useRelativeTimeClock'
 import { usePlatformChannelAvatar } from '../../composables/usePlatformChannelAvatar'
 import { useThumbnailSwipe } from '../../composables/useThumbnailSwipe'
 import { useWatchDate } from '../../composables/useWatchDate'
-import { getAnimationSpeedMultiplier } from '../../helpers/animationSpeed'
 import { formatDate } from '../../helpers/dateFormat.js'
 import { externalMediaPlaylistEntry, getExternalMediaAuthorId, getExternalMediaHistoryId } from '../../helpers/externalMediaHistory'
 import { getHistoryEntryProgress, isHistoryEntryWatched } from '../../helpers/history'
-import { lightHaptic } from '../../helpers/mobileHaptics'
 import { isReducedMotionEnabled } from '../../helpers/reducedMotion'
-import { markRssFeedItemsAsSeen, markRssFeedItemsAsUnseen } from '../../helpers/rssFeeds'
+import { setRssFeedItemsSeen } from '../../helpers/rssFeeds'
 import { openButtonMenu } from '../../helpers/buttonMenu'
+import { openElsewhereMenuItems } from '../../helpers/openElsewhereMenuItems'
 import { downloadSwipeAction, findSwipeDownload, queueSwipeAction } from '../../helpers/videoSwipeActions'
 import { ytDlp } from '../../helpers/ytDlp'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
@@ -521,16 +513,11 @@ const props = defineProps({
   },
   /**
    * Saves the seen marks of items from other sources than RSS feeds
-   * @type {import('vue').PropType<{ markSeen: (items: object[]) => void, markUnseen: (items: object[]) => void } | null>}
+   * @type {import('vue').PropType<(items: object[], seen: boolean) => void>}
    */
-  seenMarks: {
-    type: Object,
-    default: null
-  },
-  /** Shown instead of a missing thumbnail, by default the icon of the item's platform */
-  placeholderIcon: {
-    type: Array,
-    default: null
+  setSeen: {
+    type: Function,
+    default: setRssFeedItemsSeen
   },
   /** Like YouTube videos in the history, watched items are dimmed */
   showWatchedStyle: {
@@ -755,10 +742,8 @@ const showMarkAsSeen = computed(() => props.seenActions && props.data.isNew === 
 const showMarkAsUnseen = computed(() => props.seenActions && !props.inNewFeed &&
   (props.data.isNew !== true || position.value?.watched === true))
 
-function markAsSeen(data = props.data, seenMarks = props.seenMarks) {
-  if (data.isNew !== true) return
-  const markSeen = seenMarks?.markSeen ?? markRssFeedItemsAsSeen
-  markSeen([data])
+function markAsSeen(data = props.data, setSeen = props.setSeen) {
+  if (data.isNew === true) setSeen([data], true)
 }
 
 const isIncognitoTab = useIncognitoTab()
@@ -771,8 +756,7 @@ function markAsOpened() {
 function markAsUnseen() {
   // The New feed leaves out watched items
   if (position.value?.watched) store.dispatch('updateHistory', { ...historyEntry.value, isWatched: false })
-  const markUnseen = props.seenMarks?.markUnseen ?? markRssFeedItemsAsUnseen
-  markUnseen([props.data])
+  props.setSeen([props.data], false)
 }
 
 const externalPlayer = computed(() => store.getters.getExternalPlayer)
@@ -958,8 +942,7 @@ async function setWatched(watched, fully = false) {
 /** @returns {Promise<boolean | null | undefined>} false when the history was not saved, null when the item changed */
 async function saveWatched(watched, fully) {
   // The item can show another one while this waits, so it saves the one it started with.
-  const data = props.data
-  const seenMarks = props.seenMarks
+  const { data, setSeen } = props
   const avatar = channelAvatar.value
   // Startup may not have read the history yet, and the record keeps its details
   const id = historyId.value
@@ -1003,7 +986,7 @@ async function saveWatched(watched, fully) {
       // Marking it fully watched sets the progress even when it already equals the length
       explicitFields: fully ? ['watchProgress'] : [],
     })
-    if (saved !== false) markAsSeen(data, seenMarks)
+    if (saved !== false) markAsSeen(data, setSeen)
   }
   // The item shows another one now, whose feedback this would be.
   if (historyId.value !== id) return null
@@ -1025,18 +1008,10 @@ async function removeFromHistory() {
   })
 }
 
-function openElsewhere({ newWindow = false, background = false, incognito = false } = {}) {
-  openInternalPath({
-    ...to.value,
-    title: props.data.title,
-    avatar: channelAvatar.value,
-    doCreateNewTab: !newWindow,
-    doCreateNewWindow: newWindow,
-    makeActive: !background,
-    incognito,
-    morphFrom: card.value
-  })
-  if (!incognito) markAsOpened()
+/** @param {object} options of `openInternalPath` */
+function openElsewhere(options) {
+  openInternalPath({ ...to.value, title: props.data.title, avatar: channelAvatar.value, morphFrom: card.value, ...options })
+  if (!options.incognito) markAsOpened()
 }
 
 const copyLinkItem = computed(() => ({
@@ -1160,6 +1135,25 @@ const removeFromPlaylistItem = computed(() => inUserPlaylist.value && props.canR
   : null)
 const canMarkAsFullyWatched = computed(() => position.value?.seconds > 0 &&
   position.value.seconds < (historyEntry.value.lengthSeconds || Infinity) - 2)
+const watchedItem = computed(() => {
+  if (props.data.isLive) return null
+  const watched = position.value?.watched === true
+  return {
+    label: watched ? t('Video.Unmark As Watched') : t('Video.Mark As Watched'),
+    icon: ['fas', watched ? 'eye-slash' : 'eye'],
+    undo: watched,
+    run: () => setWatched(!watched)
+  }
+})
+const fullyWatchedItem = computed(() => ({
+  label: t('Video.Mark As Fully Watched'),
+  icon: ['fas', 'flag-checkered'],
+  run: () => setWatched(true, true)
+}))
+const seenItem = computed(() => {
+  if (showMarkAsSeen.value) return { label: t('Subscriptions.Mark As Seen'), icon: ['fas', 'check'], run: () => markAsSeen() }
+  return showMarkAsUnseen.value ? { label: t('Subscriptions.Mark As Unseen'), icon: ['fas', 'eye-slash'], run: markAsUnseen } : null
+})
 const openWebsiteItem = computed(() => ({
   // Feeds that aren't from a supported platform link to any website
   label: platform.value ? t('Platforms.Open Website', { platform: platform.value.name }) : t('Share.Open Link'),
@@ -1171,19 +1165,13 @@ const openWebsiteItem = computed(() => ({
 // The extra thumbnail button of the settings, like on YouTube videos, with
 // this item's counterparts of the YouTube link actions.
 const extraThumbnailActionButton = computed(() => {
-  const watched = position.value?.watched === true
   switch (store.getters.getExtraThumbnailAction) {
     case 'history':
-      return props.data.isLive
-        ? null
-        : { label: watched ? t('Video.Unmark As Watched') : t('Video.Mark As Watched'), icon: ['fas', watched ? 'eye-slash' : 'eye'], run: () => setWatched(!watched) }
+      return watchedItem.value
     case 'markAsFullySeen':
-      return canMarkAsFullyWatched.value
-        ? { label: t('Video.Mark As Fully Watched'), icon: ['fas', 'flag-checkered'], run: () => setWatched(true, true) }
-        : null
+      return canMarkAsFullyWatched.value ? fullyWatchedItem.value : null
     case 'markAsSeen':
-      if (showMarkAsSeen.value) return { label: t('Subscriptions.Mark As Seen'), icon: ['fas', 'check'], run: () => markAsSeen() }
-      return showMarkAsUnseen.value ? { label: t('Subscriptions.Mark As Unseen'), icon: ['fas', 'eye-slash'], run: markAsUnseen } : null
+      return seenItem.value
     case 'playNext':
     case 'addToQueue':
       return canQueue.value
@@ -1191,7 +1179,7 @@ const extraThumbnailActionButton = computed(() => {
         : null
     case 'openBackgroundTab':
       return process.env.IS_ELECTRON && store.getters.getTabsEnabled
-        ? { label: t('Context Menu.Open in a Background Tab'), icon: ['fas', 'clone'], run: () => openElsewhere({ background: true }) }
+        ? { label: t('Context Menu.Open in a Background Tab'), icon: ['fas', 'clone'], run: () => openElsewhere({ doCreateNewTab: true, makeActive: false }) }
         : null
     case 'copyYoutube':
       return copyLinkItem.value
@@ -1220,37 +1208,12 @@ const hideChannelItem = computed(() => {
 })
 
 const menuItems = computed(() => {
-  const watched = position.value?.watched === true
   // The bottom sheet leads with the thumbnail actions, so it leaves out list
   // actions that repeat them, such as moving the item in a user playlist.
   const thumbnailLabels = new Set(useMobileThumbnailActions.value ? thumbnailActions.value.map(action => action.label) : [])
   const items = props.rowMenuItems.filter(item => !thumbnailLabels.has(item.label))
   if (items.length > 0) items.push({ type: 'separator' })
-  if (store.getters.getTabsEnabled) {
-    items.push({
-      label: t('Context Menu.Open in a New Tab'),
-      shortLabel: t('New Tab'),
-      icon: ['fas', 'arrow-up-right-from-square'],
-      quickAction: true,
-      run: () => openElsewhere({ background: store.getters.getOpenNewTabsInBackground })
-    })
-  }
-  if (process.env.IS_ELECTRON) {
-    items.push({
-      label: t('Context Menu.Open in a New Window'),
-      shortLabel: t('New Window'),
-      icon: ['fas', 'up-right-from-square'],
-      quickAction: true,
-      run: () => openElsewhere({ newWindow: true })
-    })
-  }
-  if (store.getters.getIncognitoTabsEnabled) {
-    items.push({
-      label: t('Context Menu.Open in an Incognito Tab'),
-      icon: ['fas', 'user-secret'],
-      run: () => openElsewhere({ incognito: true })
-    })
-  }
+  items.push(...openElsewhereMenuItems(t, openElsewhere))
   if (canOpenInExternalPlayer.value) items.push({ ...externalPlayerItem.value, actionId: 'externalPlayer' })
   if (items.length > 0) items.push({ type: 'separator' })
   if (canQueue.value) {
@@ -1273,35 +1236,10 @@ const menuItems = computed(() => {
     if (quickBookmarkItem.value) items.push(quickBookmarkItem.value)
     if (addToPlaylistItem.value) items.push({ type: 'separator' })
   }
-  if (!props.data.isLive) {
-    items.push({
-      label: watched ? t('Video.Unmark As Watched') : t('Video.Mark As Watched'),
-      icon: ['fas', watched ? 'eye-slash' : 'eye'],
-      run: () => setWatched(!watched)
-    })
-  }
+  if (watchedItem.value) items.push(watchedItem.value)
   // Without a saved position, marking it as watched already starts it over next time
-  if (canMarkAsFullyWatched.value) {
-    items.push({
-      label: t('Video.Mark As Fully Watched'),
-      icon: ['fas', 'flag-checkered'],
-      run: () => setWatched(true, true)
-    })
-  }
-  if (showMarkAsSeen.value) {
-    items.push({
-      label: t('Subscriptions.Mark As Seen'),
-      icon: ['fas', 'check'],
-      run: markAsSeen
-    })
-  }
-  if (showMarkAsUnseen.value) {
-    items.push({
-      label: t('Subscriptions.Mark As Unseen'),
-      icon: ['fas', 'eye-slash'],
-      run: markAsUnseen
-    })
-  }
+  if (canMarkAsFullyWatched.value) items.push(fullyWatchedItem.value)
+  if (seenItem.value) items.push(seenItem.value)
   if (historyEntry.value) {
     items.push({
       label: t('Video.Remove From History'),
@@ -1338,7 +1276,7 @@ const thumbnailActions = computed(() => {
       shortLabel: t('Context Menu.Background Tab'),
       icon: ['fas', 'clone'],
       enabled: true,
-      run: () => openElsewhere({ background: true })
+      run: () => openElsewhere({ doCreateNewTab: true, makeActive: false })
     })
   }
   if (useMobileThumbnailActions.value) {
@@ -1387,7 +1325,6 @@ function getThumbnailSwipeAction(direction) {
   const actionId = direction === 'left'
     ? store.getters.getThumbnailLeftSwipeAction
     : store.getters.getThumbnailRightSwipeAction
-  const watched = position.value?.watched === true
   switch (actionId) {
     case 'addToPlaylist':
     case 'quickBookmark':
@@ -1398,17 +1335,8 @@ function getThumbnailSwipeAction(direction) {
       return actionId === 'addToPlaylist' ? addToPlaylistItem.value : quickBookmarkItem.value
     case 'history':
     case 'markAsFullySeen':
-      if (props.data.isLive) return null
       // Like on YouTube videos, a watched item is unmarked instead
-      if (actionId === 'history' || watched) {
-        return {
-          label: watched ? t('Video.Unmark As Watched') : t('Video.Mark As Watched'),
-          icon: ['fas', watched ? 'eye-slash' : 'eye'],
-          undo: watched,
-          run: () => setWatched(!watched)
-        }
-      }
-      return { label: t('Video.Mark As Fully Watched'), icon: ['fas', 'flag-checkered'], run: () => setWatched(true, true) }
+      return actionId === 'history' || watchedItem.value?.undo !== false ? watchedItem.value : fullyWatchedItem.value
     case 'copyYoutube':
       return copyLinkItem.value
     case 'share':
@@ -1438,11 +1366,6 @@ const {
   getAction: getThumbnailSwipeAction,
   cancelHold: cancelMenuHold,
   suppressClick: suppressMenuHoldClick,
-  getSettleDuration: () => isReducedMotionEnabled() ? 0 : 200 / getAnimationSpeedMultiplier(store.getters.getAnimationSpeed),
-  onCommit: action => {
-    lightHaptic()
-    action.run()
-  },
 })
 
 watch([() => props.data.url, () => store.getters.getThumbnailLeftSwipeAction, () => store.getters.getThumbnailRightSwipeAction], cancelThumbnailSwipe)

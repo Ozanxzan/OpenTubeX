@@ -1,9 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { readFile } from 'node:fs/promises'
-import vm from 'node:vm'
 import { nextTick } from 'vue'
-import { useThumbnailSwipe } from '../../src/renderer/composables/useThumbnailSwipe.js'
+import { loadModule } from '../helpers/load-module.mjs'
+import { setUpListVideo } from '../helpers/list-video.mjs'
 
 const frames = new Map()
 let nextFrame = 1
@@ -17,8 +16,11 @@ function runFrame() {
   return pending.length
 }
 
-function gesture(actions = { left: { label: 'Left' }, right: { label: 'Right' } }, duration = 0) {
+const { useThumbnailSwipe } = await loadModule('src/renderer/composables/useThumbnailSwipe.js', { isReducedMotionEnabled: () => true })
+
+function gesture() {
   const calls = []
+  const actions = { left: { run: () => calls.push('Left') }, right: { run: () => calls.push('Right') } }
   const resolved = []
   const swipe = useThumbnailSwipe({
     getAction: direction => {
@@ -27,8 +29,6 @@ function gesture(actions = { left: { label: 'Left' }, right: { label: 'Right' } 
     },
     cancelHold: () => calls.push('cancelHold'),
     suppressClick: () => calls.push('suppressClick'),
-    onCommit: action => calls.push(action.label),
-    getSettleDuration: () => duration,
   })
   // The card and the feedback the swipe writes its position and progress to.
   const card = { style: { translate: '' } }
@@ -55,7 +55,7 @@ function gesture(actions = { left: { label: 'Left' }, right: { label: 'Right' } 
     for (const [x, y] of positions) swipe.moveSwipe(event(x, y))
     swipe[finish](event(...positions.at(-1)))
   }
-  return { swipe, calls, resolved, card, feedback, event, run, actions }
+  return { swipe, calls, resolved, card, feedback, event, run }
 }
 
 test('left swipe commits once on release and suppresses navigation', async () => {
@@ -118,56 +118,38 @@ for (const [name, positions, finish] of [
 }
 
 // The card resolves gesture actions through the same menu rows as its buttons.
-const card = await readFile(new URL('../../src/renderer/components/FtListVideo/FtListVideo.vue', import.meta.url), 'utf8')
-const resolver = card.slice(card.indexOf('function getThumbnailSwipeAction('), card.indexOf('\nconst {\n  enabled: thumbnailSwipeEnabled'))
-
-test('adding to a playlist becomes removal only in an editable playlist context', () => {
+test('adding to a playlist becomes removal only in an editable playlist context', async () => {
   const add = { actionId: 'addToPlaylist', label: 'Add', run() {} }
   const remove = { actionId: 'removeFromPlaylist', label: 'Remove', icon: ['fas', 'trash'], run() {} }
-  const context = {
+  const resolve = async (direction, { actions = [add, remove], inUserPlaylist = true, canRemoveFromPlaylist = true } = {}) => (await setUpListVideo({
     supportsYtDlp: false,
     store: { getters: { getThumbnailLeftSwipeAction: 'addToPlaylist', getThumbnailRightSwipeAction: 'addToPlaylist' } },
-    mobileThumbnailActions: { value: [add, remove] },
+    mobileThumbnailActions: { value: actions },
     videoContextMenuItems: { value: [] },
-    inUserPlaylist: { value: true },
-    props: { canRemoveFromPlaylist: true },
-  }
-  vm.runInNewContext(`${resolver}; globalThis.resolve = getThumbnailSwipeAction`, context)
-  assert.equal(context.resolve('left'), remove)
-  assert.equal(context.resolve('right'), remove)
-  context.props.canRemoveFromPlaylist = false
-  assert.equal(context.resolve('left'), add)
-  context.props.canRemoveFromPlaylist = true
-  context.inUserPlaylist.value = false
-  assert.equal(context.resolve('right'), add)
-  context.inUserPlaylist.value = true
-  context.mobileThumbnailActions.value = [add]
-  assert.equal(context.resolve('right'), null)
+    inUserPlaylist: { value: inUserPlaylist },
+  }, { canRemoveFromPlaylist })).getThumbnailSwipeAction(direction)
+  assert.equal(await resolve('left'), remove)
+  assert.equal(await resolve('right'), remove)
+  assert.equal(await resolve('left', { canRemoveFromPlaylist: false }), add)
+  assert.equal(await resolve('right', { inUserPlaylist: false }), add)
+  assert.equal(await resolve('right', { actions: [add] }), null)
 })
 
-test('bookmarking becomes removal only in the bookmark playlist', () => {
+test('bookmarking becomes removal only in the bookmark playlist', async () => {
   const bookmark = { actionId: 'quickBookmark', label: 'Bookmark', run() {} }
   const remove = { actionId: 'removeFromPlaylist', label: 'Remove', run() {} }
   const bookmarks = { _id: 'bookmarks' }
-  const context = {
+  const resolve = async ({ selected = bookmarks, target = bookmarks, canRemoveFromPlaylist = true } = {}) => (await setUpListVideo({
     supportsYtDlp: false,
-    store: { getters: { getThumbnailLeftSwipeAction: 'quickBookmark', getThumbnailRightSwipeAction: 'quickBookmark' } },
+    store: { getters: { getThumbnailLeftSwipeAction: 'quickBookmark' } },
     mobileThumbnailActions: { value: [bookmark, remove] },
     videoContextMenuItems: { value: [] },
     inUserPlaylist: { value: true },
-    props: { canRemoveFromPlaylist: true },
-    selectedUserPlaylist: { value: bookmarks },
-    quickBookmarkPlaylist: { value: bookmarks },
-  }
-  vm.runInNewContext(`${resolver}; globalThis.resolve = getThumbnailSwipeAction`, context)
-  assert.equal(context.resolve('left'), remove)
-  context.selectedUserPlaylist.value = { _id: 'other' }
-  assert.equal(context.resolve('left'), bookmark)
-  context.selectedUserPlaylist.value = null
-  context.quickBookmarkPlaylist.value = undefined
-  assert.equal(context.resolve('left'), bookmark)
-  context.selectedUserPlaylist.value = bookmarks
-  context.quickBookmarkPlaylist.value = bookmarks
-  context.props.canRemoveFromPlaylist = false
-  assert.equal(context.resolve('left'), bookmark)
+    selectedUserPlaylist: { value: selected },
+    quickBookmarkPlaylist: { value: target },
+  }, { canRemoveFromPlaylist })).getThumbnailSwipeAction('left')
+  assert.equal(await resolve(), remove)
+  assert.equal(await resolve({ selected: { _id: 'other' } }), bookmark)
+  assert.equal(await resolve({ selected: null, target: undefined }), bookmark)
+  assert.equal(await resolve({ canRemoveFromPlaylist: false }), bookmark)
 })

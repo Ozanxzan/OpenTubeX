@@ -24,13 +24,3 @@ export function getPaidPromotionDurationMs(playerResponse) {
     ? Math.min(durationMs, 2_147_483_647)
     : DEFAULT_PAID_PROMOTION_DURATION_MS
 }
-
-export function shouldStartPaidPromotionTimer({
-  videoId,
-  previousVideoId,
-  paidPromotion,
-  shortsPlayer,
-  paused,
-}) {
-  return previousVideoId === videoId && paidPromotion && !shortsPlayer && paused === false
-}

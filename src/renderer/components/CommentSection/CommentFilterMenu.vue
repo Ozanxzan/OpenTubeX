@@ -20,7 +20,6 @@
     >
       <FtIcon
         :icon="['fas', 'filter']"
-        aria-hidden="true"
       />
     </button>
     <!-- Phones show the filters in a bottom sheet. -->
@@ -44,102 +43,33 @@
           class="commentFilterOptionsContent"
         >
           <button
+            v-for="filter in filters"
+            :key="filter.key"
             type="button"
             class="panelMenuItem"
             role="checkbox"
-            :aria-checked="searchOpen"
-            @click="emit('toggle-search')"
-          >
-            <span
-              class="panelMenuIcon"
-              aria-hidden="true"
-            >
-              <FtIcon :icon="['fas', 'magnifying-glass']" />
-            </span>
-            <span>{{ $t('Comments.Search loaded comments') }}</span>
-            <FtIcon
-              v-if="searchOpen"
-              :icon="['fas', 'check']"
-              aria-hidden="true"
-            />
-          </button>
-          <button
-            type="button"
-            class="panelMenuItem"
-            role="checkbox"
-            :aria-checked="creatorCommentsOnly"
-            @click="emit('toggle-creator')"
+            :aria-checked="filter.active"
+            @click="filter.toggle()"
           >
             <span
               class="panelMenuIcon"
               aria-hidden="true"
             >
               <FtRetryImage
-                v-if="channelThumbnail"
-                :fallback-icon="['fas', 'circle-user']"
-                :src="channelThumbnail"
+                v-if="filter.thumbnail"
+                :fallback-icon="['fas', filter.icon]"
+                :src="filter.thumbnail"
                 class="commentCreatorFilterAvatar"
               />
               <FtIcon
                 v-else
-                :icon="['fas', 'circle-user']"
+                :icon="['fas', filter.icon]"
               />
             </span>
-            <span>{{ $t('Comments.From creator') }}</span>
+            <span>{{ filter.label }}</span>
             <FtIcon
-              v-if="creatorCommentsOnly"
+              v-if="filter.active"
               :icon="['fas', 'check']"
-              aria-hidden="true"
-            />
-          </button>
-          <button
-            v-if="canFilterOwnComments"
-            type="button"
-            class="panelMenuItem"
-            role="checkbox"
-            :aria-checked="ownCommentsOnly"
-            @click="emit('toggle-own')"
-          >
-            <span
-              class="panelMenuIcon"
-              aria-hidden="true"
-            >
-              <FtRetryImage
-                v-if="accountThumbnail"
-                :fallback-icon="['fas', 'circle-user']"
-                :src="accountThumbnail"
-                class="commentCreatorFilterAvatar"
-              />
-              <FtIcon
-                v-else
-                :icon="['fas', 'circle-user']"
-              />
-            </span>
-            <span>{{ $t('Comments.From you') }}</span>
-            <FtIcon
-              v-if="ownCommentsOnly"
-              :icon="['fas', 'check']"
-              aria-hidden="true"
-            />
-          </button>
-          <button
-            type="button"
-            class="panelMenuItem"
-            role="checkbox"
-            :aria-checked="timestampCommentsOnly"
-            @click="emit('toggle-timestamps')"
-          >
-            <span
-              class="panelMenuIcon"
-              aria-hidden="true"
-            >
-              <FtIcon :icon="['fas', 'clock']" />
-            </span>
-            <span>{{ $t('Comments.Contains timestamps') }}</span>
-            <FtIcon
-              v-if="timestampCommentsOnly"
-              :icon="['fas', 'check']"
-              aria-hidden="true"
             />
           </button>
         </div>
@@ -166,33 +96,9 @@ const props = defineProps({
     type: Boolean,
     default: false
   },
-  channelThumbnail: {
-    type: String,
-    default: ''
-  },
-  creatorCommentsOnly: {
-    type: Boolean,
-    required: true
-  },
-  // Shown when signed in to YouTube.
-  canFilterOwnComments: {
-    type: Boolean,
-    default: false
-  },
-  accountThumbnail: {
-    type: String,
-    default: ''
-  },
-  ownCommentsOnly: {
-    type: Boolean,
-    default: false
-  },
-  timestampCommentsOnly: {
-    type: Boolean,
-    required: true
-  },
-  searchOpen: {
-    type: Boolean,
+  /** @type {import('vue').PropType<{ key: string, label: string, icon: string, thumbnail?: string, active: boolean, toggle: () => void }[]>} */
+  filters: {
+    type: Array,
     required: true
   }
 })
@@ -201,16 +107,8 @@ const phoneLayout = usePhoneLayout()
 const trigger = useTemplateRef('trigger')
 const menu = useTemplateRef('menu')
 const menuContent = useTemplateRef('menuContent')
-const hasActiveFilters = computed(() => {
-  return props.searchOpen || props.creatorCommentsOnly || props.ownCommentsOnly || props.timestampCommentsOnly
-})
-const emit = defineEmits([
-  'update:open',
-  'toggle-search',
-  'toggle-creator',
-  'toggle-own',
-  'toggle-timestamps'
-])
+const hasActiveFilters = computed(() => props.filters.some(filter => filter.active))
+const emit = defineEmits(['update:open'])
 
 // Short phone layouts scroll the filters; keep the offset valid when the sheet grows
 useScrollClamp(menu, menuContent, { enabled: phoneLayout })
@@ -239,4 +137,5 @@ function focusTrigger() {
 defineExpose({ focusTrigger })
 </script>
 
-<style scoped src="./CommentSection.css" />
+<style scoped src="./CommentHeaderAction.css" />
+<style scoped src="./CommentFilterMenu.css" />

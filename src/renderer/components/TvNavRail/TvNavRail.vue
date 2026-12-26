@@ -14,7 +14,6 @@
         type="button"
         class="tvNavItem tvSearchItem"
         :class="{ tvNavCurrent: currentSection === 'search' }"
-        :aria-label="t('Search Bar.Search')"
         @click="openSearch"
       >
         <FtIcon
@@ -29,7 +28,6 @@
         class="tvNavItem"
         :class="{ tvNavCurrent: currentSection === item.id }"
         :to="`/${item.id}`"
-        :aria-label="item.label"
       >
         <FtIcon
           class="tvNavIcon"
@@ -44,7 +42,6 @@
           :key="playlist._id"
           class="tvNavItem"
           :to="playlist.route"
-          :aria-label="playlist.playlistName"
           :data-tab-title="playlist.playlistName"
           @focus="onPinnedFocus(index, displayedPinnedPlaylists.length, hasMorePinnedPlaylists)"
         >
@@ -82,7 +79,6 @@
           class="tvNavItem"
           :to="group.route"
           :aria-current="shownSubscriptionGroupId === group.id ? 'page' : null"
-          :aria-label="group.name"
           :data-tab-title="group.name"
           @focus="onPinnedFocus(index, displayedPinnedSubscriptionGroups.length, hasMorePinnedSubscriptionGroups)"
         >
@@ -107,7 +103,6 @@
           :key="channel.id"
           class="tvNavItem"
           :to="channel.route"
-          :aria-label="channel.name"
           :data-tab-title="channel.name"
           @focus="onPinnedFocus(index, displayedPinnedChannels.length, hasMorePinnedChannels)"
         >
@@ -146,7 +141,6 @@
         v-if="IS_ELECTRON && store.getters.getTabs.length > 1"
         type="button"
         class="tvNavItem"
-        :aria-label="t('Tab Organizer.Title')"
         @click="openTabOrganizer"
       >
         <FtIcon
@@ -161,7 +155,6 @@
         class="tvNavItem"
         :class="{ active: settingsWindowOpen }"
         data-settings-window-icon="settings"
-        :aria-label="t('Settings.Settings')"
         @click="openSettings"
       >
         <FtIcon

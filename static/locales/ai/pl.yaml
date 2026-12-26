@@ -265,7 +265,6 @@ User Playlists:
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} to playlista YouTube, która przyjmuje tylko filmy z YouTube"
 Settings:
   Restart Required: 'Wymagane ponowne uruchomienie'
-  Experimental Badge: Eksperymentalne
   YouTube Account Settings:
     Watch Posted Comments: "Obserwuj odpowiedzi na moje komentarze"
     YouTube Account Settings: "Konto YouTube"
@@ -953,7 +952,7 @@ Settings:
       Feeds Per Channel: Źródła według kanału
       Feeds Per Channel Description: Wybierz dla każdego subskrybowanego kanału, które z jego filmów pojawiają się w Twoich źródłach, a o których otrzymujesz powiadomienia.
   Download Settings:
-    Managed Tools Update Source Notice: "OpenTubeX pobiera ją bezpośrednio z GitHuba, więc F-Droid ani inne sklepy z aplikacjami jej nie sprawdzają."
+    Managed Tools Update Source Notice: "Aktualizacje pochodzą bezpośrednio z GitHuba, więc F-Droid ani inne sklepy z aplikacjami ich nie sprawdzają."
     Concurrent Downloads: Jednoczesne pobieranie
     Bandwidth Limit: Limit przepustowości (KiB/s)
     Automatic Downloads Require Charging: "Tylko podczas ładowania"
@@ -1372,6 +1371,8 @@ Settings:
     Import backup formats: "Obsługiwane formaty: OpenTubeX (.zip), kopia zapasowa NewPipe (.zip)"
     Feeds Skipped: Pominięto podcasty i inne kanały. Aby je obserwować, włącz kanały RSS w sekcji Subskrypcje › Kanały RSS, a następnie zaimportuj tam plik.
   Sync Settings:
+    Deletion Interrupted: "Usuwanie przerwano, zanim serwer odpowiedział. Twoje konto mogło już zostać usunięte. Sprawdź połączenie i spróbuj ponownie."
+    Separate profiles not supported: "Ta wersja serwera nie obsługuje synchronizacji oddzielnych profili. Ich dane pozostają na tym urządzeniu."
     Saved Privacy Key Login Hint: "To urządzenie nadal ma klucz prywatności tego konta, więc możesz zostawić hasło prywatności puste."
     Pairing Unavailable: "Parowanie z innym urządzeniem wymaga serwera synchronizacji z adresem https://, który obsługuje bezpieczne parowanie."
     Saved Privacy Key Rejected: "Zapisany na tym urządzeniu klucz prywatności nie odblokowuje już zsynchronizowanych danych. Wpisz swoje hasło prywatności."
@@ -2396,6 +2397,7 @@ Tooltips:
     Apply Grayscale To: "„Filmów i obrazów” zachowuje kolory interfejsu i zmienia na szaro treści, takie jak filmy, miniatury i awatary. „Niepobranych filmów i obrazów” dodatkowo zachowuje kolory pobranych filmów."
     Daily Watch Time Limit: "Liczy dzisiejszy czas oglądania na wszystkich urządzeniach, które synchronizują statystyki oglądania, łącznie z filmami Short."
     Daily Shorts Limit: "Liczy filmy Short obejrzane dzisiaj na tym urządzeniu."
+    Limits Without Watch Statistics: "Czas oglądania przy wyłączonych statystykach oglądania nie jest już liczony po ponownym uruchomieniu aplikacji."
     Take a Break Reminder: "Wstrzymuje film po takim czasie oglądania. Przerwa trwająca 10 minut lub dłużej rozpoczyna liczenie od nowa."
     Bedtime Reminder: "Wstrzymuje film i przypomina o zakończeniu oglądania między godziną rozpoczęcia a godziną zakończenia."
     Shorten View Counts: "Pokazuje w skróconej postaci wartości już zaokrąglone przez YouTube, na przykład 14 tys. zamiast 14 000. Dokładne wartości są wyświetlane w całości."
@@ -3189,6 +3191,7 @@ Text Translation:
   Unknown Language: "Język tego tekstu jest nieznany"
   Already In Language: "Ta wiadomość jest już w języku {language}"
   Confirm Download: "Tłumaczenie {source} → {target} na tym urządzeniu wymaga modeli językowych ({size}) z {host}."
+  Confirm Engine Download: "Tłumaczenie na tym urządzeniu wymaga silnika tłumaczeń Mozilli, który jest programem, oraz modeli językowych ({size}). Są pobierane bezpośrednio z {host}, więc F-Droid ani inne sklepy z aplikacjami ich nie sprawdzają."
   Browser Not Allowed To Download: "Mozilla pozwala pobierać swoje modele językowe tylko w Firefoksie i Safari. Otwórz aplikację internetową w jednej z nich, aby tłumaczyć na urządzeniu."
 Invidious:
   Errors:

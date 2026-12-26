@@ -1,5 +1,4 @@
 import { isAppHidden } from '../../../helpers/appVisibility.js'
-import { watch } from 'vue'
 import store from '../../../store/index'
 import { KeyboardShortcuts } from '../../../../constants'
 import { ROTATION_LABELS } from '../player-components/VideoRotationSelection'
@@ -7,7 +6,7 @@ import { isRendered as isElementRendered } from '../../../helpers/rendered'
 import { turnVideoRotation } from '../../../helpers/player/videoRotation'
 import { matchesKeyboardShortcut } from '../../../helpers/keyboardShortcuts'
 import { isMenuTarget, moveMenuFocus } from '../../../helpers/player/menuFocus'
-import { AB_REPEAT_VALUE_CHANGE_ICON } from './useAbRepeat'
+import { AB_REPEAT_ICON } from '../player-components/AbRepeatControl'
 import { playMedia } from './playMedia'
 
 const TEMPORARY_PLAYBACK_RATE_KEYBOARD_SOURCE = 'keyboard'
@@ -58,7 +57,6 @@ function isSpaceKey(event) {
  *   musicAudio: import('./useMusicAudio').MusicAudio,
  *   playbackSpeed: import('./usePlayerPlaybackRate').PlayerPlaybackRate,
  *   playerConfig: import('./usePlayerConfig').PlayerConfig,
- *   playerControls: import('./usePlayerControls').PlayerControls,
  *   playerInterface: import('./usePlayerInterface').PlayerInterface,
  *   playerStats: import('./usePlayerStats').PlayerStats,
  *   playerVolume: import('./usePlayerVolume').PlayerVolume,
@@ -109,7 +107,6 @@ export function useKeyboardShortcuts({
   musicAudio,
   playbackSpeed,
   playerConfig,
-  playerControls,
   playerInterface,
   playerStats,
   playerVolume,
@@ -210,9 +207,7 @@ export function useKeyboardShortcuts({
 
   function handleTemporaryPlaybackRateFocusLoss() {
     playbackSpeed.cancelTemporaryPlaybackRateHolds()
-    pointerGestures.setTemporaryPlaybackRatePointerId(null)
-    pointerGestures.setTemporaryPlaybackRatePointerCancelled(false)
-    pointerGestures.setSuppressTemporaryPlaybackRateClick(false)
+    pointerGestures.resetTemporaryPlaybackRatePointer()
   }
 
   function handleTemporaryPlaybackRateVisibilityChange() {
@@ -573,7 +568,7 @@ export function useKeyboardShortcuts({
         event.preventDefault()
         if (event.repeat) break
         const hidden = !hideVideo.value
-        playerControls.updateHideVideo(hidden)
+        store.commit('setTabHideVideo', { tabId: mediaTabId, value: hidden })
         valueChangePopup.showValueChange(getUi().getControls().getLocalization().resolve(hidden ? 'ON' : 'OFF'), hidden ? 'video-slash' : 'video')
         blurTooltipButtons()
         break
@@ -622,18 +617,18 @@ export function useKeyboardShortcuts({
       !sponsorBlock.sponsorBlockSubmissionPending.value) {
       const shortcuts = KeyboardShortcuts.VIDEO_PLAYER.SPONSORBLOCK
       const submissionActions = [
-        [shortcuts.START_SPONSORBLOCK_SEGMENT, 'start', 'startSponsorBlockSegment'],
-        [shortcuts.END_SPONSORBLOCK_SEGMENT, 'end', 'endSponsorBlockSegment'],
-        [shortcuts.OPEN_SPONSORBLOCK_SUBMISSION_MENU, 'menu', 'toggleSponsorBlockSubmissionMenu'],
-        [shortcuts.CANCEL_SPONSORBLOCK_SEGMENT, 'cancel', 'cancelSponsorBlockSegment'],
-        [shortcuts.CLEAR_SPONSORBLOCK_SEGMENTS, 'clear', 'clearSponsorBlockSegments'],
+        [shortcuts.START_SPONSORBLOCK_SEGMENT, 'start'],
+        [shortcuts.END_SPONSORBLOCK_SEGMENT, 'end'],
+        [shortcuts.OPEN_SPONSORBLOCK_SUBMISSION_MENU, 'menu'],
+        [shortcuts.CANCEL_SPONSORBLOCK_SEGMENT, 'cancel'],
+        [shortcuts.CLEAR_SPONSORBLOCK_SEGMENTS, 'clear'],
       ]
       const action = submissionActions.find(([shortcut, button]) =>
         matches(shortcut) && sponsorBlock.sponsorBlockSubmissionVisibleButtons.value.includes(button))
       if (action) {
         event.preventDefault()
         if (!event.repeat) {
-          events.dispatchEvent(new CustomEvent(action[2]))
+          sponsorBlock.sponsorBlockSubmissionActions[action[1]]()
         }
         return
       }
@@ -680,7 +675,7 @@ export function useKeyboardShortcuts({
       case !store.getters.getDisableAbRepeat && matches(KeyboardShortcuts.VIDEO_PLAYER.PLAYBACK.CLEAR_AB_REPEAT):
         event.preventDefault()
         abRepeat.clearAbRepeat()
-        valueChangePopup.showValueChange(t('Video.Player.A-B Repeat.Cleared'), AB_REPEAT_VALUE_CHANGE_ICON)
+        valueChangePopup.showValueChange(t('Video.Player.A-B Repeat.Cleared'), AB_REPEAT_ICON)
         break
       case matches(KeyboardShortcuts.VIDEO_PLAYER.PLAYBACK.LARGE_REWIND):
         // Rewind by 2x the time-skip interval (in seconds)
@@ -797,7 +792,7 @@ export function useKeyboardShortcuts({
           const wasPaused = video_.paused
           seeking.setCurrentTime(seekRange.end, true)
           if (wasPaused && !isLive.value && !video_.loop &&
-              !(abRepeat.abRepeatEnabled.value && abRepeat.hasValidAbRepeatRange())) {
+              !abRepeat.abRepeatEnabled.value) {
             // Paused seeks need not fire ended, and Shaka can back off from
             // the duration. End still means replay, without counting a seek
             // as naturally completed playback.
@@ -866,11 +861,6 @@ export function useKeyboardShortcuts({
         break
     }
   }
-
-  // A new video gets the keys, even though the click that opened it was on the page.
-  watch(() => props.videoId, () => {
-    pageHasNavigationKeys = false
-  })
 
   return {
     keyboardShortcutKeyupHandler,

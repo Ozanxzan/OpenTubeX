@@ -1,9 +1,8 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { dirname, join, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { dirname, join } from 'node:path'
 import { APP_ICON_PRESETS } from '../../src/appIconPresets.js'
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '../..')
+const root = join(import.meta.dirname, '../..')
 const write = (path, content) => {
   mkdirSync(dirname(path), { recursive: true })
   writeFileSync(path, content)
@@ -29,14 +28,13 @@ export function generateAppIconPresets(outputRoot) {
       const vector = monochrome.replace(/android:fillColor="[^"]+"/g, `android:fillColor="${foreground}"`)
       write(join(res, `drawable/${resource}.xml`), vector)
       if (source === 'main') {
-        for (const version of [26, 33]) {
-          write(join(res, `mipmap-anydpi-v${version}/${resource}.xml`), `<?xml version="1.0" encoding="utf-8"?>
+        write(join(res, `mipmap-anydpi-v26/${resource}.xml`), `<?xml version="1.0" encoding="utf-8"?>
 <adaptive-icon xmlns:android="${namespace}">
     <background android:drawable="@color/${resource}" />
     <foreground android:drawable="@drawable/${resource}" />
-${version === 33 ? '    <monochrome android:drawable="@drawable/ic_preset_monochrome" />\n' : ''}</adaptive-icon>
+    <monochrome android:drawable="@drawable/ic_preset_monochrome" />
+</adaptive-icon>
 `)
-        }
       }
       // Use the exact Android geometry, including Dev/Nightly badges, in previews.
       const groups = [...vector.matchAll(/<group\b([\s\S]*?)>([\s\S]*?)<\/group>/g)].map(([, attributes, paths]) => {
@@ -61,15 +59,13 @@ ${APP_ICON_PRESETS.slice(1).map(({ id, background }) => `    <color name="ic_pre
   const manifestPath = join(root, 'android/app/src/main/AndroidManifest.xml')
   const aliases = APP_ICON_PRESETS.map(({ id }) => {
     const icon = id === 'default' ? 'ic_launcher' : `ic_preset_${id.toLowerCase()}`
-    const round = id === 'default' ? 'ic_launcher_round' : icon
     return `        <activity-alias
             android:name="org.opentubex.app.launcher.${id}"
             android:targetActivity=".LauncherActivity"
             android:enabled="${id === 'default'}"
             android:exported="true"
             android:label="@string/app_name"
-            android:icon="@mipmap/${icon}"
-            android:roundIcon="@mipmap/${round}">
+            android:icon="@mipmap/${icon}">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -95,7 +91,7 @@ function tvBanner(master) {
     .map(color => `#FF${color.toUpperCase()}`)
   const markPaths = [...master.matchAll(/<path d="([^"]+)" fill="#ffffff"\/>/g)].map(([, d]) => d)
   const wordmark = readFileSync(join(root, '_scripts/brand/wordmark-paths.svg'), 'utf8').match(/\bd="([^"]+)"/)[1]
-  // The mark's own square and the wordmark's glyph bounds (see generate-brand-icons.mjs)
+  // The mark's own square and the wordmark's glyph bounds (see generate-brand-masters.mjs)
   const markSize = 657.69397
   const word = { x: 12.0117, y: 78.8086, width: 1667.92, height: 282.422 }
   const markHeight = 64
@@ -142,6 +138,6 @@ ${path(wordmark)}
 `
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (import.meta.main) {
   generateAppIconPresets(join(root, 'build/generated/app-icons'))
 }

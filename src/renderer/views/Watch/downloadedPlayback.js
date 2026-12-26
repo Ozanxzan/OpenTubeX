@@ -1,7 +1,7 @@
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { Capacitor } from '@capacitor/core'
 import { applySource, isSourceUsable, snapshotSource } from '../../helpers/player/playbackSource'
-import { isVideoHiddenByPreferences } from '../../helpers/subscriptions'
+import { isVideoHiddenByPreferences } from '../../helpers/subscriptionFilters'
 import {
   downloadedFileMimeType,
   downloadWatchRoute,
@@ -10,6 +10,7 @@ import {
   isSectionDownload,
 } from '../../helpers/downloadPlayback'
 import { usesInvidiousApi } from '../../../apiBackends'
+import { routeWithoutQuery } from '../../tabs/routes'
 import { MANIFEST_TYPE_SABR } from '../../helpers/player/SabrManifestParser'
 
 // Network recovery retries unreachable YouTube metadata indefinitely while the
@@ -196,18 +197,7 @@ export const downloadedPlaybackMethods = {
     this.thumbnail = download.thumbnail || this.thumbnail
     const useFileMetadata = this.downloadedPlaybackWithoutMetadata && filePath !== null
     if (this.errorMessage || useFileMetadata) {
-      const fileName = file.path.split(/[/\\]/).at(-1)?.replace(/\.[^.]+$/, '') ?? this.videoId
-      this.videoTitle = file.title || (download.videoId === this.videoId ? download.title : '') || fileName
-      this.hasResolvedVideoTitle = true
-      if (useFileMetadata) {
-        this.channelId = file.authorId || this.channelId || this.historyEntry?.authorId || ''
-        this.channelName = file.author || this.channelName || this.historyEntry?.author || ''
-        this.initializePlaybackRate()
-        this.initializeVideoQuality()
-      }
-      this.errorMessage = null
-      this.isLoading = false
-      this.updateTitle()
+      this.showDownloadedFileMetadata(download, file, useFileMetadata)
     }
     // A reached limit let only the section that played finish
     if (this.localPlaybackIsSection && (this.localPlaybackDownloadId !== downloadId || this.localPlaybackFilePath !== filePath)) {
@@ -222,6 +212,22 @@ export const downloadedPlaybackMethods = {
       : null
     this.playbackSourceKey++
     return file
+  },
+
+  /** Shows the page with what the download knows about its video, for when the video's own metadata is missing. */
+  showDownloadedFileMetadata: function (download, file, withChannel) {
+    const fileName = file.path.split(/[/\\]/).at(-1)?.replace(/\.[^.]+$/, '') ?? this.videoId
+    this.videoTitle = file.title || (download.videoId === this.videoId ? download.title : '') || fileName
+    this.hasResolvedVideoTitle = true
+    if (withChannel) {
+      this.channelId = file.authorId || this.channelId || this.historyEntry?.authorId || ''
+      this.channelName = file.author || this.channelName || this.historyEntry?.author || ''
+      this.initializePlaybackRate()
+      this.initializeVideoQuality()
+    }
+    this.errorMessage = null
+    this.isLoading = false
+    this.updateTitle()
   },
 
   cacheOnlinePlaybackSource: function () {
@@ -256,16 +262,11 @@ export const downloadedPlaybackMethods = {
   },
 
   playbackSourceRouteBase: function (fullPath) {
-    const url = new URL(fullPath, 'https://opentubex.invalid')
-    url.searchParams.delete('downloadId')
-    url.searchParams.delete('downloadFilePath')
-    return `${url.pathname}${url.search}${url.hash}`
+    return routeWithoutQuery(fullPath, 'downloadId', 'downloadFilePath')
   },
 
   watchRouteWithoutTimestamp: function (fullPath) {
-    const url = new URL(fullPath, 'https://opentubex.invalid')
-    url.searchParams.delete('timestamp')
-    return `${url.pathname}${url.search}${url.hash}`
+    return routeWithoutQuery(fullPath, 'timestamp')
   },
 
   replacePlaybackSourceRoute: async function (downloadId = null) {
@@ -293,18 +294,8 @@ export const downloadedPlaybackMethods = {
     if (!file) return false
 
     const download = this.$store.getters.getYtDlpDownloads[this.localPlaybackDownloadId]
-    const fileName = file.path.split(/[/\\]/).at(-1)?.replace(/\.[^.]+$/, '') ?? this.videoId
-    this.videoTitle = file.title || (download.videoId === this.videoId ? download.title : '') || fileName
-    this.hasResolvedVideoTitle = true
-    this.channelId = file.authorId || this.channelId || this.historyEntry?.authorId || ''
-    this.channelName = file.author || this.channelName || this.historyEntry?.author || ''
-    this.initializePlaybackRate()
-    this.initializeVideoQuality()
-    this.thumbnail = download.thumbnail || this.thumbnail
-    this.errorMessage = null
-    this.isLoading = false
     this.downloadedPlaybackWithoutMetadata = true
-    this.updateTitle()
+    this.showDownloadedFileMetadata(download, file, true)
     return true
   },
 

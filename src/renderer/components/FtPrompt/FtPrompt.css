@@ -86,25 +86,6 @@
   padding-block-start: 12px;
 }
 
-/* The reserved space shares the content's row instead of its scroller, so that
-   shorter content doesn't scroll into it. */
-.promptCard.fixedLayout.reservesSpace {
-  display: grid;
-  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
-}
-
-.reservesSpace > .promptContentScroller,
-.promptReserve {
-  grid-area: 2 / 1;
-}
-
-.promptReserve {
-  min-block-size: 0;
-  padding-block-start: 12px;
-  overflow: hidden;
-  visibility: hidden;
-}
-
 .modal-leave-active {
   animation: prompt-backdrop-leave var(--motion-default-effects) forwards;
   pointer-events: none;
@@ -118,53 +99,10 @@
   animation: prompt-card-leave var(--motion-default-effects) forwards;
 }
 
-/* Fading the backdrop's opacity would crossfade a sharp and a blurred copy of
-   the page, which flickers on Android. Fade the dim layer and animate the blur
-   instead. */
-@keyframes prompt-backdrop-leave {
-  from {
-    backdrop-filter: var(--modal-backdrop-blur);
-  }
-
-  to {
-    backdrop-filter: blur(0);
-  }
-}
-
-@keyframes prompt-dim-leave {
-  from {
-    opacity: 1;
-  }
-
-  to {
-    opacity: 0;
-  }
-}
-
 @keyframes prompt-card-leave {
   to {
     opacity: 0;
     transform: scale(0.95) translateY(8px);
-  }
-}
-
-@keyframes prompt-backdrop-enter {
-  from {
-    backdrop-filter: var(--modal-backdrop-enter-filter, blur(0));
-  }
-
-  to {
-    backdrop-filter: var(--modal-backdrop-blur);
-  }
-}
-
-@keyframes prompt-dim-enter {
-  from {
-    opacity: var(--modal-backdrop-enter-opacity, 0);
-  }
-
-  to {
-    opacity: 1;
   }
 }
 

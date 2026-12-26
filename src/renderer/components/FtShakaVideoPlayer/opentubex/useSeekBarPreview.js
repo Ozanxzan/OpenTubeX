@@ -77,14 +77,17 @@ export function useSeekBarPreview({
     // The listener is bound to the seek bar container itself, so there is no
     // need to look it up again on every one of these very frequent events.
     const seekBarContainer = event.currentTarget
-    // A drag shows the title for the seek bar's value instead.
-    if (!seekBarContainer || !getPlayer() || playbackState.seekBarPointerId !== null) return
+    if (!getPlayer()) return
 
     const rect = seekBarContainer.getBoundingClientRect()
     if (rect.width === 0) return
     const { start, end } = getPlayer().seekRange()
+    const duration = end - start
     const offsetX = event.clientX - rect.left
-    showChapterPreview(seekBarContainer, start + (end - start) * Math.max(0, Math.min(1, offsetX / rect.width)), offsetX, rect.width)
+    const hoverTime = start + duration * Math.max(0, Math.min(1, offsetX / rect.width))
+    // A drag shows the title for the seek bar's value instead.
+    if (playbackState.seekBarPointerId === null) showChapterPreview(seekBarContainer, hoverTime, offsetX, rect.width)
+    if (Number.isFinite(duration) && duration > 0) updateSeekBarTooltip(seekBarContainer, hoverTime, duration / rect.width)
   }
 
   /**
@@ -117,28 +120,6 @@ export function useSeekBarPreview({
     if (chapterPreview.style.display !== '') chapterPreview.style.display = ''
     chapterPreview.style.setProperty('--ft-chapter-preview-x', `${x}px`)
     chapterPreview.style.setProperty('--ft-chapter-preview-bar-width', `${barWidth}px`)
-  }
-
-  /**
-   * @param {MouseEvent} event
-   */
-  function handleSeekBarTooltipMouseMove(event) {
-    if (!container.value || !getPlayer()) return
-
-    const seekBarContainer = event.currentTarget
-    if (!seekBarContainer) return
-
-    const rect = seekBarContainer.getBoundingClientRect()
-    if (rect.width === 0) return
-
-    const seekRange = getPlayer().seekRange()
-    const duration = seekRange.end - seekRange.start
-    if (!Number.isFinite(duration) || duration <= 0) return
-
-    const offsetX = event.clientX - rect.left
-    const percentage = Math.max(0, Math.min(1, offsetX / rect.width))
-    const hoverTime = seekRange.start + (duration * percentage)
-    updateSeekBarTooltip(seekBarContainer, hoverTime, duration / rect.width)
   }
 
   function handleSeekBarValueChange(event) {
@@ -249,14 +230,11 @@ export function useSeekBarPreview({
     if (!active) endSeekBarDrag()
   }, { flush: 'sync' })
 
-  function setupChapterPreview() {
-    if (!container.value) return
-
+  function setupSeekBarPreview() {
     const seekBarContainer = container.value.querySelector('.shaka-seek-bar-container')
     if (!seekBarContainer) return
 
     for (const event of ['pointerdown', 'keydown', 'input']) {
-      seekBarContainer.removeEventListener(event, handleSeekBarInput, true)
       seekBarContainer.addEventListener(event, handleSeekBarInput, true)
     }
     const seekBar = seekBarContainer.querySelector('.shaka-seek-bar')
@@ -265,28 +243,12 @@ export function useSeekBarPreview({
       playbackState.seekBarPointerId = null
       restoreSeekAutoplay()
     }
-    if (seekBar) {
-      // Run after Shaka updates its value; it stops propagation for these events.
-      for (const event of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'lostpointercapture', 'blur']) {
-        seekBar.removeEventListener(event, handleSeekBarDrag)
-        seekBar.addEventListener(event, handleSeekBarDrag)
-      }
+    // Run after Shaka updates its value; it stops propagation for these events.
+    for (const event of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'lostpointercapture', 'blur']) {
+      seekBar?.addEventListener(event, handleSeekBarDrag)
     }
-    seekBarContainer.removeEventListener('mousemove', handleSeekBarMouseMove)
-    seekBarContainer.addEventListener('mousemove', handleSeekBarMouseMove)
-  }
-
-  function setupSeekBarTooltip() {
-    if (!container.value) return
-
-    const seekBarContainer = container.value.querySelector('.shaka-seek-bar-container')
-    if (!seekBarContainer) return
-
-    seekBarContainer.removeEventListener('mousemove', handleSeekBarTooltipMouseMove)
-    seekBarContainer.addEventListener('mousemove', handleSeekBarTooltipMouseMove)
-    const seekBar = seekBarContainer.querySelector('.shaka-seek-bar')
-    seekBar?.removeEventListener('keydown', handleSeekBarKeyDown)
     seekBar?.addEventListener('keydown', handleSeekBarKeyDown)
+    seekBarContainer.addEventListener('mousemove', handleSeekBarMouseMove)
     const controls = getUi().getControls()
     controls.removeEventListener('seekbarvaluechange', handleSeekBarValueChange)
     controls.addEventListener('seekbarvaluechange', handleSeekBarValueChange)
@@ -302,8 +264,7 @@ export function useSeekBarPreview({
     fitChapterPreview,
     updateSeekBarTooltip,
     endSeekBarDrag,
-    setupChapterPreview,
-    setupSeekBarTooltip,
+    setupSeekBarPreview,
     releaseChapterPreview,
   }
 }

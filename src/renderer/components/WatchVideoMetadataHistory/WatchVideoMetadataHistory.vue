@@ -14,7 +14,7 @@
         <ol class="textHistory">
           <li
             v-for="(version, index) in titleHistory"
-            :key="versionKey(version, index)"
+            :key="index"
             class="historyEntry"
           >
             <div class="historyEntryHeader">
@@ -39,7 +39,7 @@
         <ol class="thumbnailHistory">
           <li
             v-for="(version, index) in thumbnailHistory"
-            :key="versionKey(version, index)"
+            :key="index"
             class="historyEntry"
           >
             <div class="historyEntryHeader">
@@ -48,8 +48,8 @@
             </div>
             <div class="thumbnailFrame">
               <FtRetryImage
-                v-if="thumbnailSource(version)"
-                :src="thumbnailSource(version)"
+                v-if="version.value"
+                :src="version.value"
                 sizes="280px"
                 :alt="versionLabel(index)"
               />
@@ -66,7 +66,7 @@
         <ol class="textHistory">
           <li
             v-for="(version, index) in descriptionHistory"
-            :key="versionKey(version, index)"
+            :key="index"
             class="historyEntry"
           >
             <div class="historyEntryHeader">
@@ -107,7 +107,7 @@ import { useI18n } from 'vue-i18n'
 
 import { getDescriptionText } from '../../helpers/descriptionLinks'
 import { clampOverlayScrollTop } from '../../helpers/overlayScrollbars'
-import { formatDateTime, formatIsoDateTime } from '../../helpers/dateFormat'
+import { formatIsoDateTime, formatMediumDateTime } from '../../helpers/dateFormat'
 import store from '../../store'
 import FtButton from '../FtButton/FtButton.vue'
 import FtFlexBox from '../ft-flex-box/ft-flex-box.vue'
@@ -143,13 +143,11 @@ onMounted(() => {
       }
     }
 
-    if (typeof ResizeObserver === 'function') {
-      descriptionResizeObserver = new ResizeObserver(clampDescriptions)
-      for (const scroller of scrollers) {
-        descriptionResizeObserver.observe(scroller)
-        if (scroller.firstElementChild) {
-          descriptionResizeObserver.observe(scroller.firstElementChild)
-        }
+    descriptionResizeObserver = new ResizeObserver(clampDescriptions)
+    for (const scroller of scrollers) {
+      descriptionResizeObserver.observe(scroller)
+      if (scroller.firstElementChild) {
+        descriptionResizeObserver.observe(scroller.firstElementChild)
       }
     }
     clampDescriptions()
@@ -170,14 +168,12 @@ const materializedRevisions = computed(() => {
 function createFieldHistory(valueForRevision) {
   const versions = []
   let previousValue
-  let hasPreviousValue = false
 
   for (const revision of materializedRevisions.value) {
     const value = valueForRevision(revision)
-    if (!hasPreviousValue || value !== previousValue) {
+    if (versions.length === 0 || value !== previousValue) {
       versions.push({ ...revision, value })
       previousValue = value
-      hasPreviousValue = true
     }
   }
 
@@ -194,7 +190,7 @@ const titleHistory = computed(() => {
   for (const { title, observedAt } of (props.history.feedTitles ?? []).toReversed()) {
     if (shownTitles.has(title)) continue
     shownTitles.add(title)
-    versions.push({ _id: `feed-${observedAt}`, value: title, cachedAt: observedAt })
+    versions.push({ value: title, cachedAt: observedAt })
   }
 
   return versions.sort((a, b) => b.cachedAt - a.cachedAt)
@@ -213,26 +209,11 @@ function versionLabel(index) {
 }
 
 function formatDate(cachedAt) {
-  return formatDateTime(
-    cachedAt,
-    locale.value,
-    dateFormat.value,
-    { dateStyle: 'medium' },
-    { timeStyle: 'short' },
-    timeFormat.value
-  )
+  return formatMediumDateTime(cachedAt, locale.value, dateFormat.value, timeFormat.value)
 }
 
 function dateTime(cachedAt) {
   return formatIsoDateTime(cachedAt)
-}
-
-function versionKey(version, index) {
-  return `${version._id ?? version.cachedAt}-${index}`
-}
-
-function thumbnailSource(version) {
-  return version.thumbnail || version.thumbnailUrl
 }
 </script>
 

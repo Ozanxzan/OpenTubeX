@@ -29,12 +29,8 @@
             :compact="entries.length > 0"
             :message="t('Theme Discovery.Load Error')"
           >
-            <FtButton
+            <FtRetryButton
               v-if="refreshFailed"
-              :label="t('User Playlists.SinglePlaylistView.Retry')"
-              :icon="['fas', 'arrows-rotate']"
-              variant="filled"
-              theme="primary"
               @click="load(true)"
             />
           </FtStatusMessage>
@@ -224,6 +220,7 @@ import { Zoom } from 'swiper/modules'
 import 'swiper/css'
 import 'swiper/css/zoom'
 import FtButton from './FtButton/FtButton.vue'
+import FtRetryButton from './FtRetryButton.vue'
 import FtStatusMessage from './FtStatusMessage/FtStatusMessage.vue'
 import FtRetryImage from './FtRetryImage.vue'
 import FtPrompt from './FtPrompt/FtPrompt.vue'
@@ -309,8 +306,9 @@ async function load(refresh) {
       page++
     }
     hasMore.value = result.hasMore
-  } catch {
+  } catch (error) {
     if (!request.signal.aborted) {
+      console.error('Failed to load the theme gallery', error)
       loadFailed.value = true
       refreshFailed.value = refresh
     }
@@ -362,9 +360,10 @@ async function install(entry) {
     if (!installed(entry) || hasUpdate(entry)) {
       await store.dispatch('updateCustomThemes', () => saveCustomTheme(entry.theme))
     }
-    await store.dispatch('updateBaseTheme', customThemeValue(entry.theme.id))
+    if (!await store.dispatch('updateBaseTheme', customThemeValue(entry.theme.id))) throw new Error('The base theme was not saved')
     showToast({ message: t('Settings.Theme Settings.Custom Theme.Theme Saved'), icon: ['fas', 'check'] })
-  } catch {
+  } catch (error) {
+    console.error('Failed to install the theme', error)
     showToast({ message: t('Settings.Theme Settings.Custom Theme.Unable to Save'), icon: ['fas', 'triangle-exclamation'] })
   } finally {
     installing.value = null

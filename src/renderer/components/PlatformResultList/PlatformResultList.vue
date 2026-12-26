@@ -1,7 +1,7 @@
 <template>
   <!-- Categories have portrait box art, so they get portrait columns -->
   <FtAutoGrid
-    :appear="appear"
+    appear
     :grid="categories || layout === 'grid'"
     :youtube-style-shorts="categories"
     :item-count="shownResults.length"
@@ -68,20 +68,14 @@ import FtListPlatformChannel from '../FtListPlatformChannel/FtListPlatformChanne
 import FtListPlatformPlaylist from '../FtListPlatformPlaylist/FtListPlatformPlaylist.vue'
 import FtListPodcast from '../FtListPodcast/FtListPodcast.vue'
 
-import { useListType } from '../../composables/useListType'
 import { platformResultKey } from '../../../platforms/results'
 import { getPlatformChannelKey } from '../../../platforms/routes'
 import { getHiddenPlatformChannelName } from '../../helpers/hiddenPlatformChannels'
-import { useFeedFirstScreenItemCount } from '../FtListFeedItem/feedFirstScreen'
+import { useFeedItemLayout } from '../FtListFeedItem/feedFirstScreen'
 import { containsForbiddenText } from '../../helpers/blockedItems'
 import store from '../../store/index'
 
 const props = defineProps({
-  /** Animate the items the list mounts with, for lists that remount per tab or page */
-  appear: {
-    type: Boolean,
-    default: false
-  },
   /** @type {import('vue').PropType<import('../../../platforms/types').MixedSearchResult[]>} */
   results: {
     type: Array,
@@ -108,10 +102,7 @@ const props = defineProps({
   }
 })
 
-// Full width is a single-column grid, so its items render as grid cards.
-const listType = useListType()
-const layout = computed(() => listType.value === 'list' ? 'list' : 'grid')
-const getFirstScreenItemCount = useFeedFirstScreenItemCount(() => layout.value)
+const { layout, getFirstScreenItemCount } = useFeedItemLayout()
 const categories = computed(() => props.results.length > 0 && props.results.every(result => result.kind === 'category'))
 
 /**

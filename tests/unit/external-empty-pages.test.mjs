@@ -19,7 +19,7 @@ function loadMoreOf(path, start) {
   const source = readFileSync(new URL(path, import.meta.url), 'utf8')
   assert.match(source, /:paused="\w+ \|\| emptyPages >= MAX_EMPTY_PAGES"/, `${path} pauses automatic loading after empty pages`)
   const from = source.indexOf(start)
-  const to = source.indexOf('\nonBeforeUnmount', from)
+  const to = source.indexOf('\nwatch(', from)
   assert.ok(from !== -1 && to !== -1, `${start} is in ${path}`)
   return source.slice(from, to)
 }
@@ -50,23 +50,29 @@ async function emptyPagesPause(code, name, context) {
   assert.equal(context.emptyPages.value, 0, 'a page that adds something resumes automatic loading')
 }
 
+/** The usePagedResults loadMore a view delegates to, answering `pages` in order */
+function pagedLoadMore(results, continuation, pages, append = (shown, page) => [...shown, ...page]) {
+  return async () => {
+    results.value = append(results.value, pages.shift())
+    continuation.value = `next-${pages.length}`
+  }
+}
+
 test('ExternalPlaylist pauses automatic loading after empty pages', async () => {
   const pages = [[], [], [], [], [], [item('1')]]
+  const results = shallowRef([])
+  const continuation = ref('next')
   await emptyPagesPause(
     loadMoreOf('../../src/renderer/views/ExternalPlaylist/ExternalPlaylist.vue', 'async function loadMore() {'),
     'loadMore',
     {
-      loadingMore: ref(false),
-      continuation: ref('next'),
-      loadGeneration: 0,
-      loadController: null,
-      playlistId: ref('playlist'),
-      results: shallowRef([]),
-      pageError: ref(false),
+      moreLoading: ref(false),
+      continuation,
+      results,
+      moreError: ref(false),
       platformResultKey,
       shownResultKeys: new Set(),
-      getPlatformFetch: () => null,
-      platform: { value: { id: 'twitch', getPlaylist: async () => ({ page: { results: pages.shift(), continuation: `next-${pages.length}` } }) } },
+      loadNextPage: pagedLoadMore(results, continuation, pages),
     }
   )
 })
@@ -76,21 +82,19 @@ test('ExternalPlaylist pauses automatic loading after pages of repeats', async (
   // page of nothing but repeats adds nothing new: fresh continuations
   // handing it back must pause like empty pages instead of paging without end
   const pages = [[item('1')], [item('1')], [item('1')], [item('1')], [item('1')], [item('2')], [item('2'), item('3')]]
+  const results = shallowRef([item('1')])
+  const continuation = ref('next')
   const context = {
-    loadingMore: ref(false),
-    continuation: ref('next'),
-    loadGeneration: 0,
-    loadController: null,
-    playlistId: ref('playlist'),
-    results: shallowRef([item('1')]),
-    pageError: ref(false),
+    moreLoading: ref(false),
+    continuation,
+    results,
+    moreError: ref(false),
     emptyPages: ref(0),
     MAX_EMPTY_PAGES: 5,
     console,
     platformResultKey,
     shownResultKeys: new Set([platformResultKey(item('1'))]),
-    getPlatformFetch: () => null,
-    platform: { value: { id: 'twitch', getPlaylist: async () => ({ page: { results: pages.shift(), continuation: `next-${pages.length}` } }) } },
+    loadNextPage: pagedLoadMore(results, continuation, pages),
   }
   vm.runInNewContext(
     loadMoreOf('../../src/renderer/views/ExternalPlaylist/ExternalPlaylist.vue', 'async function loadMore() {'),
@@ -113,65 +117,55 @@ test('ExternalPlaylist pauses automatic loading after pages of repeats', async (
 
 test('ExternalCategory pauses automatic loading after empty pages', async () => {
   const pages = [[], [], [], [], [], [{ platform: 'twitch', id: '1' }]]
+  const results = shallowRef([])
+  const continuation = ref('next')
   await emptyPagesPause(
     loadMoreOf('../../src/renderer/views/ExternalCategory/ExternalCategory.vue', 'async function loadMore() {'),
     'loadMore',
     {
       moreLoading: ref(false),
-      continuation: ref('next'),
-      loadGeneration: 0,
-      loadController: null,
-      categoryId: ref('category'),
-      currentTab: ref('live'),
-      filters: ref({}),
-      results: shallowRef([]),
+      continuation,
+      results,
       moreError: ref(false),
-      appendPlatformResults,
-      itemResults: items => items.map(item => ({ kind: 'item', item })),
-      getPlatformFetch: () => null,
-      platform: { value: { id: 'twitch', getCategory: async () => ({ items: pages.shift(), continuation: `next-${pages.length}` }) } },
+      pagedLoadMore: pagedLoadMore(results, continuation, pages,
+        (shown, page) => appendPlatformResults(shown, page.map(entry => ({ kind: 'item', item: entry })))),
     }
   )
 })
 
 test('TwitchPage pauses automatic loading after empty pages', async () => {
   const pages = [[], [], [], [], [], [{ platform: 'twitch', id: '1' }]]
+  const browseResults = shallowRef([])
+  const browseContinuation = ref('next')
   await emptyPagesPause(
-    loadMoreOf('../../src/renderer/views/TwitchPage/TwitchPage.vue', 'async function loadMoreStreams() {'),
-    'loadMoreStreams',
+    loadMoreOf('../../src/renderer/views/TwitchPage/TwitchPage.vue', 'async function loadMore() {'),
+    'loadMore',
     {
       moreLoading: ref(false),
-      browseContinuation: ref('next'),
-      browseGeneration: 0,
-      browseController: null,
-      filters: ref({}),
-      browseResults: shallowRef([]),
+      browseContinuation,
+      browseResults,
       moreError: ref(false),
-      appendPlatformResults,
-      itemResults: items => items.map(item => ({ kind: 'item', item })),
-      getPlatformFetch: () => null,
-      twitch: { id: 'twitch', getLiveStreams: async () => ({ items: pages.shift(), continuation: `next-${pages.length}` }) },
+      loadNextPage: pagedLoadMore(browseResults, browseContinuation, pages,
+        (shown, page) => appendPlatformResults(shown, page.map(entry => ({ kind: 'item', item: entry })))),
     }
   )
 })
 
 test('ExternalPlaylist pauses instead of spinning on a repeated continuation', async () => {
   const pages = [[], [item('1')]]
+  const results = shallowRef([])
+  const continuation = ref('next')
   const context = {
-    loadingMore: ref(false),
-    continuation: ref('next'),
-    loadGeneration: 0,
-    loadController: null,
-    playlistId: ref('playlist'),
-    results: shallowRef([]),
-    pageError: ref(false),
+    moreLoading: ref(false),
+    continuation,
+    results,
+    moreError: ref(false),
     emptyPages: ref(0),
     MAX_EMPTY_PAGES: 5,
     console,
     platformResultKey,
     shownResultKeys: new Set(),
-    getPlatformFetch: () => null,
-    platform: { value: { id: 'twitch', getPlaylist: async () => ({ page: { results: pages.shift(), continuation: 'next' } }) } },
+    loadNextPage: async () => { results.value = [...results.value, ...pages.shift()] },
   }
   vm.runInNewContext(
     loadMoreOf('../../src/renderer/views/ExternalPlaylist/ExternalPlaylist.vue', 'async function loadMore() {'),

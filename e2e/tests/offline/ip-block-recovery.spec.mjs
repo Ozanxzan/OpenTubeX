@@ -1,7 +1,7 @@
 import { chmod, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 
-import { choosePickerPaths, goTo, test, expect } from '../../helpers/app.mjs'
+import { choosePickerPaths, goTo, test, expect, setOnline } from '../../helpers/app.mjs'
 import { mockUnplayableWatchPage, watchHistoryEntry, watchViewHandle } from '../../helpers/watch.mjs'
 
 test.use({
@@ -203,9 +203,8 @@ test('subscription refresh waits for an active IP block recovery', async ({ app,
 
   await choosePickerPaths(app, page, { videoIpBlockScriptPath: scriptPath })
 
-  const result = await page.evaluate(async (recoveryScriptPath) => {
-    const store = window.$store
-    const tabId = store.getters.getActiveTabId
+  const result = await page.evaluate(async () => {
+    const tabId = window.$store.getters.getActiveTabId
     // Windows forget the state of the previous IP address once it finished
     let finishedNotices = 0
     const finished = new Promise(resolve => {
@@ -214,7 +213,7 @@ test('subscription refresh waits for an active IP block recovery', async ({ app,
         resolve()
       })
     })
-    const started = await window.ftElectron.startIpBlockRecoveryScript(recoveryScriptPath)
+    const started = await window.ftElectron.startIpBlockRecoveryScript()
     const startedAt = performance.now()
     const [acquired] = await Promise.all([
       window.ftElectron.subscriptionAutoRefresh.acquire(tabId, 'videos'),
@@ -228,7 +227,7 @@ test('subscription refresh waits for an active IP block recovery', async ({ app,
     await finished
 
     return { acquired, elapsed, started, finishedNotices }
-  }, scriptPath)
+  })
 
   expect(result.started).toBe(true)
   expect(result.acquired).toBe(true)
@@ -249,10 +248,6 @@ test('the connection banner waits for an IP block recovery run to end', async ({
   }
   await choosePickerPaths(app, page, { videoIpBlockScriptPath: scriptPath })
 
-  const setOnline = online => page.evaluate(online => {
-    Object.defineProperty(navigator, 'onLine', { configurable: true, value: online })
-    window.dispatchEvent(new Event(online ? 'online' : 'offline'))
-  }, online)
   // Rendered within a frame after the connection state changes
   const bannerShown = () => page.evaluate(async () => {
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
@@ -261,25 +256,27 @@ test('the connection banner waits for an IP block recovery run to end', async ({
   const banner = page.locator('.connectionStatus')
 
   try {
-    await page.evaluate(scriptPath => {
-      window.ipBlockRecoveryRun = window.ftElectron.executeIpBlockRecoveryScript(scriptPath).then(() => true)
-    }, scriptPath)
+    await page.evaluate(() => {
+      window.ipBlockRecoveryRun = window.ftElectron.executeIpBlockRecoveryScript().then(() => true)
+    })
     await expect.poll(() => page.evaluate(() => window.ftElectron.isIpBlockRecoveryScriptRunning())).toBe(true)
 
     // An outage that ends during the run shows neither status
-    await setOnline(false)
+    await setOnline(page, false)
     expect(await bannerShown()).toBe(false)
-    await setOnline(true)
+    await setOnline(page, true)
     expect(await bannerShown()).toBe(false)
 
     // An outage that outlasts the run shows once it ends
-    await setOnline(false)
+    await setOnline(page, false)
     expect(await bannerShown()).toBe(false)
     await writeFile(doneFile, '')
     expect(await page.evaluate(() => window.ipBlockRecoveryRun)).toBe(true)
     await expect(banner).toHaveText('Offline')
-    await setOnline(true)
-    await expect(banner).toHaveText('Back online')
+    // The status only shows for 3 s, so start waiting for it first.
+    const restored = expect(banner).toHaveText('Back online')
+    await setOnline(page, true)
+    await restored
   } finally {
     // A failed test must not leave the script running
     await writeFile(doneFile, '')

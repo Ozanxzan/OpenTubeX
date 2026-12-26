@@ -4,7 +4,7 @@ import store from '../../../store/index'
 import { createImagePreloader } from '../../../helpers/videoThumbnail.js'
 import { formatDurationAsTimestamp, getSavedVideoThumbnailUrl } from '../../../helpers/utils'
 import { getCachedPreferredVideoTitle, getPreferredVideoTitle } from '../../../helpers/original-text'
-import { isMobilePlayer } from './useMobileFullscreenGestures'
+import { isMobilePlayer } from '../../../helpers/mobilePlayer'
 import thumbnailPlaceholder from '../../../assets/img/thumbnail_placeholder.svg'
 import { playMedia } from './playMedia'
 
@@ -125,7 +125,6 @@ export function useEndedScreen({
   }, { flush: 'post' })
 
   const endScreenImages = createImagePreloader(() => store.getters.getUseDataSaverThumbnails)
-  watch([() => props.videoId, () => props.externalUrl], endScreenImages.clear)
   onBeforeUnmount(endScreenImages.clear)
 
   /** @param {number} time */

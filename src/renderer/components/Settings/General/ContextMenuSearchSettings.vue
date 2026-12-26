@@ -22,25 +22,18 @@
       >
         <div class="engineToggle">
           <FtRetryImage
-            v-if="hasFavicon(engine)"
             :fallback-icon="['fas', 'magnifying-glass']"
             class="engineIcon"
             :src="engine.icon"
             alt=""
             referrerpolicy="no-referrer"
-            @error="handleFaviconError(engine)"
-          />
-          <FtIcon
-            v-else
-            class="engineIcon fallbackIcon"
-            :icon="['fas', 'magnifying-glass']"
           />
           <FtToggleSwitch
             :label="engine.name"
             :default-value="engine.enabled"
             :compact="true"
             :hide-label="isCustomEngine(engine)"
-            @change="updateEnabled(engine.id, $event)"
+            @change="updateEngine(engine.id, { enabled: $event })"
           />
           <template v-if="isCustomEngine(engine)">
             <input
@@ -68,7 +61,6 @@
               <span>{{ engine.name }}</span>
               <FtIcon
                 :icon="['fas', 'pen-to-square']"
-                aria-hidden="true"
               />
             </button>
           </template>
@@ -98,7 +90,6 @@
             <code dir="ltr">{{ engine.url }}</code>
             <FtIcon
               :icon="['fas', 'pen-to-square']"
-              aria-hidden="true"
             />
           </button>
           <FtIconButton
@@ -175,7 +166,6 @@ import {
 const { t } = useI18n()
 const customName = ref('')
 const customUrl = ref('')
-const failedFavicons = ref(new Set())
 const resolvedFavicons = ref(new Map())
 // The custom engine field being edited, as { id, field }.
 const editing = ref(null)
@@ -198,14 +188,6 @@ function saveSearchEngines(engines) {
   store.dispatch('updateContextMenuSearchEngines', JSON.stringify(settings))
 }
 
-function hasFavicon(engine) {
-  return engine.icon.length > 0 && !failedFavicons.value.has(`${engine.id}:${engine.icon}`)
-}
-
-function handleFaviconError(engine) {
-  failedFavicons.value = new Set([...failedFavicons.value, `${engine.id}:${engine.icon}`])
-}
-
 watch(configuredSearchEngines, (engines) => {
   for (const engine of engines) {
     if (!engine.enabled || resolvedFavicons.value.has(engine.url)) continue
@@ -215,12 +197,6 @@ watch(configuredSearchEngines, (engines) => {
     }).catch(() => {})
   }
 }, { immediate: true })
-
-function updateEnabled(id, enabled) {
-  saveSearchEngines(searchEngines.value.map(engine => (
-    engine.id === id ? { ...engine, enabled } : engine
-  )))
-}
 
 function showInvalidEngineToast() {
   showToast({
@@ -244,7 +220,7 @@ function isCustomEngine(engine) {
   return engine.id.startsWith('custom-')
 }
 
-function updateCustomEngine(id, changes) {
+function updateEngine(id, changes) {
   saveSearchEngines(searchEngines.value.map(engine => (
     engine.id === id ? { ...engine, ...changes } : engine
   )))
@@ -281,18 +257,13 @@ function finishEdit(id, field, keepFocus = false) {
 
   if (field === 'name') {
     // Like renaming a tab group, an empty name keeps the old one.
-    if (value.length > 0) updateCustomEngine(id, { name: value })
+    if (value.length > 0) updateEngine(id, { name: value })
   } else if (isValidSearchUrlTemplate(value)) {
-    updateCustomEngine(id, { url: value })
+    updateEngine(id, { url: value })
   } else {
     // The saved address stays.
     showInvalidEngineToast()
   }
-}
-
-function cancelEdit(id, field) {
-  if (!isEditing(id, field)) return
-  stopEdit(id, field, true)
 }
 
 function handleEditKeydown(event, id, field) {
@@ -304,7 +275,7 @@ function handleEditKeydown(event, id, field) {
   } else if (event.key === 'Escape' && !event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey) {
     event.preventDefault()
     event.stopPropagation()
-    cancelEdit(id, field)
+    stopEdit(id, field, true)
   }
 }
 

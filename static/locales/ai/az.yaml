@@ -496,7 +496,6 @@ History:
   Any Date: İstənilən tarix
 Settings:
   Restart Required: 'Yenidən başlatma tələb olunur'
-  Experimental Badge: Eksperimental
   YouTube Account Settings:
     Watch Posted Comments: "Yazdığım şərhləri cavablar üçün izlə"
     YouTube Account Settings: "YouTube hesabı"
@@ -1407,7 +1406,7 @@ Settings:
     Managed Tools Update Started Template: "{tools} üçün yeniləmə tapıldı. Endirilir…"
     Managed Tools Update Finished Template: "{tools} yeniləndi"
     Managed Tools Update Available Template: "{tools} üçün yeniləmə mövcuddur."
-    Managed Tools Update Source Notice: "OpenTubeX onu birbaşa GitHub-dan endirir, buna görə F-Droid və digər tətbiq mağazaları onu yoxlamır."
+    Managed Tools Update Source Notice: "Yeniləmələr birbaşa GitHub-dan gəlir, buna görə F-Droid və digər tətbiq mağazaları onları yoxlamır."
     Update Managed Tools: Yenilə
     Managed Tools Download Error Template: 'İdarə olunan vasitələri endirmək mümkün olmadı: {errors}'
     Download Folder: Endirmə qovluğu
@@ -1899,6 +1898,8 @@ Settings:
     Import backup formats: "Dəstəklənən formatlar: OpenTubeX (.zip), NewPipe ehtiyat nüsxəsi (.zip)"
     Feeds Skipped: Podkastlar və digər axınlar ötürüldü. Onları izləmək üçün Abunəliklər › RSS Axınları bölməsində RSS axınlarını aktiv edin, sonra faylı orada idxal edin.
   Sync Settings:
+    Deletion Interrupted: "Silmə server cavab verməzdən əvvəl kəsildi. Hesabınız artıq silinmiş ola bilər. Bağlantınızı yoxlayıb yenidən cəhd edin."
+    Separate profiles not supported: "Bu server versiyası ayrı profillərin sinxronizasiyasını dəstəkləmir. Onların məlumatları bu cihazda qalır."
     Saved Privacy Key Login Hint: "Bu cihazda hələ də bu hesabın məxfilik açarı var, ona görə də məxfilik parol ifadəsini boş saxlaya bilərsiniz."
     Pairing Unavailable: "Başqa cihazla cütləşmək üçün təhlükəsiz cütləşməni dəstəkləyən, https:// ünvanlı sinxronizasiya serveri lazımdır."
     Saved Privacy Key Rejected: "Bu cihazda saxlanmış məxfilik açarı artıq sinxronlaşdırılmış məlumatları açmır. Məxfilik parol ifadənizi daxil edin."
@@ -3236,6 +3237,7 @@ Tooltips:
     Apply Grayscale To: "\"Videolar və şəkillər\" seçimi interfeysi rəngli saxlayır və videolar, miniatürlər və avatarlar kimi məzmunu boz edir. \"Endirilməmiş videolar və şəkillər\" seçimi həmçinin endirilmiş videoları rəngli saxlayır."
     Daily Watch Time Limit: "Baxış statistikasını sinxronlaşdıran bütün cihazlarda bu gün baxdıqlarınızı, Shorts daxil olmaqla, sayır."
     Daily Shorts Limit: "Bu gün bu cihazda baxdığınız Shorts videolarını sayır."
+    Limits Without Watch Statistics: "Baxış statistikası söndürülü olduqda baxdığınız vaxt tətbiqi yenidən başlatdıqdan sonra artıq sayılmır."
     Take a Break Reminder: "Bu qədər baxışdan sonra videoya fasilə verir. 10 dəqiqə və ya daha uzun fasilə sayğacı yenidən başladır."
     Bedtime Reminder: "Başlanğıc və bitmə vaxtı arasında videoya fasilə verir və baxmağı dayandırmağı sizə xatırladır."
     Shorten View Counts: "YouTube-un artıq yuvarlaqlaşdırdığı sayları qısa formada, məsələn 14.000 əvəzinə 14K göstərir. Dəqiq saylar tam qalır."
@@ -3929,6 +3931,7 @@ Text Translation:
   Unknown Language: "Bu mətnin dili məlum deyil"
   Already In Language: "Bu mesaj artıq {language} dilindədir"
   Confirm Download: "Bu cihazda {source} → {target} tərcüməsi üçün {host} ünvanından dil modelləri ({size}) lazımdır."
+  Confirm Engine Download: "Bu cihazda tərcümə üçün Mozilla-nın proqram olan tərcümə mühərriki və dil modelləri ({size}) lazımdır. Onlar birbaşa {host} ünvanından endirilir, buna görə F-Droid və digər tətbiq mağazaları onları yoxlamır."
   Browser Not Allowed To Download: "Mozilla dil modellərini yalnız Firefox və Safari-də yükləməyə icazə verir. Cihazda tərcümə etmək üçün veb tətbiqi onlardan birində açın."
 Invidious:
   Errors:

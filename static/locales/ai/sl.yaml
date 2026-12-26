@@ -598,7 +598,6 @@ History:
   History Older Than Days Removed: Zgodovina ogledov, starejša od {days} dneva, je odstranjena | Zgodovina ogledov, starejša od {days} dni, je odstranjena | Zgodovina ogledov, starejša od {days} dni, je odstranjena | Zgodovina ogledov, starejša od {days} dni, je odstranjena
   Any Date: Kateri koli datum
 Settings:
-  Experimental Badge: Eksperimentalno
   YouTube Account Settings:
     Watch Posted Comments: "Spremljaj odgovore na komentarje, ki jih objavim"
     YouTube Account Settings: "Račun YouTube"
@@ -1600,7 +1599,7 @@ Settings:
     Managed Tools Update Started Template: Za {tools} je na voljo posodobitev. Prenašanje…
     Managed Tools Update Finished Template: Posodobitev orodij {tools} je končana
     Managed Tools Update Available Template: Za {tools} je na voljo posodobitev.
-    Managed Tools Update Source Notice: "OpenTubeX jo prenese neposredno z GitHuba, zato je F-Droid in druge trgovine z aplikacijami ne preverjajo."
+    Managed Tools Update Source Notice: "Posodobitve prihajajo neposredno z GitHuba, zato jih F-Droid in druge trgovine z aplikacijami ne preverjajo."
     Update Managed Tools: Posodobi
     Managed Tools Download Error Template: 'Upravljanih orodij ni bilo mogoče prenesti: {errors}'
     Download Folder: Mapa za prenose
@@ -2157,6 +2156,8 @@ Settings:
     Import backup formats: "Podprte oblike: OpenTubeX (.zip), varnostna kopija NewPipe (.zip)"
     Feeds Skipped: Podcasti in drugi viri so bili preskočeni. Če jih želite spremljati, vklopite vire RSS v razdelku Naročnine › Viri RSS in tam uvozite datoteko.
   Sync Settings:
+    Deletion Interrupted: "Brisanje je bilo prekinjeno, preden je strežnik odgovoril. Vaš račun je morda že izbrisan. Preverite povezavo in poskusite znova."
+    Separate profiles not supported: "Ta različica strežnika ne podpira sinhronizacije ločenih profilov. Njihovi podatki ostanejo v tej napravi."
     Saved Privacy Key Login Hint: "Ta naprava še vedno hrani ključ zasebnosti za ta račun, zato lahko geslo zasebnosti pustite prazno."
     Pairing Unavailable: "Seznanjanje z drugo napravo zahteva strežnik za sinhronizacijo z naslovom https://, ki podpira varno seznanjanje."
     Saved Privacy Key Rejected: "Shranjeni ključ zasebnosti te naprave ne odklene več sinhroniziranih podatkov. Vnesite svoje geslo zasebnosti."
@@ -3706,6 +3707,7 @@ Tooltips:
     Apply Grayscale To: "Možnost »Videoposnetke in slike« ohrani barve vmesnika in v sivo spremeni vsebino, na primer videoposnetke, sličice in avatarje. Možnost »Videoposnetke in slike, ki niso preneseni« poleg tega ohrani barve prenesenih videoposnetkov."
     Daily Watch Time Limit: "Šteje, kar ste danes gledali v vseh napravah, ki sinhronizirajo statistiko gledanja, vključno s kratkimi videoposnetki."
     Daily Shorts Limit: "Šteje kratke videoposnetke, ki ste jih danes gledali v tej napravi."
+    Limits Without Watch Statistics: "Čas gledanja, ko je statistika gledanja izklopljena, se po ponovnem zagonu aplikacije ne šteje več."
     Take a Break Reminder: "Po tolikšnem času gledanja začasno ustavi videoposnetek. Premor, dolg 10 minut ali več, začne štetje znova."
     Bedtime Reminder: "Med začetnim in končnim časom začasno ustavi videoposnetek in vas opomni, da prenehate gledati."
     Shorten View Counts: "Števila, ki jih je YouTube že zaokrožil, prikaže v skrajšani obliki, npr. 14 tis. namesto 14.000. Natančna števila ostanejo v celoti."
@@ -4486,6 +4488,7 @@ Text Translation:
   Unknown Language: "Jezik tega besedila ni znan"
   Already In Language: "To sporočilo je že v jeziku {language}"
   Confirm Download: "Za prevod {source} → {target} v tej napravi so potrebni jezikovni modeli ({size}) s strežnika {host}."
+  Confirm Engine Download: "Za prevajanje v tej napravi so potrebni Mozillin prevajalni pogon, ki je program, in jezikovni modeli ({size}). Prenesejo se neposredno s strežnika {host}, zato jih F-Droid in druge trgovine z aplikacijami ne preverjajo."
   Browser Not Allowed To Download: "Mozilla dovoli prenos svojih jezikovnih modelov samo v Firefoxu in Safariju. Za prevajanje v napravi odprite spletno aplikacijo v enem od njiju."
 Invidious:
   Errors:

@@ -213,10 +213,8 @@ export function isSessionExpiredError(error) {
  * @param {string} value
  */
 export function normalizeSyncServerUrl(value) {
-  let url
-  try {
-    url = new URL(value)
-  } catch {
+  const url = URL.parse(value)
+  if (!url) {
     throw new SyncServerError('Invalid sync server URL')
   }
 

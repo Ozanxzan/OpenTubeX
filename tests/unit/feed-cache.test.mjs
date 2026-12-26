@@ -61,7 +61,6 @@ test('compacting every datastore includes separate profiles', async t => {
     history: { compactDatafileAsync: async () => compacted.push(`${scope}:history`) },
     playlists: { compactDatafileAsync: async () => compacted.push(`${scope}:playlists`) },
   })
-  const results = await compactAllDatastores()
-  assert.ok(results.every(result => result.status === 'fulfilled'))
+  assert.equal(await compactAllDatastores(), true)
   assert.deepEqual(compacted.sort(), ['separate:history', 'separate:playlists'])
 })

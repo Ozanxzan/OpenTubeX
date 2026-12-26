@@ -15,20 +15,14 @@ const ACTIVATION_FILES = [
   'src/renderer/components/SideNavMoreOptions/SideNavMoreOptions.vue',
   'src/renderer/components/FtCommunityPoll/FtCommunityPoll.vue',
   'src/renderer/components/ChannelDetails/ChannelDetails.vue',
-  'src/renderer/views/SearchPage/SearchPage.vue',
   'src/renderer/views/Hashtag/Hashtag.vue',
-  'src/renderer/views/Channel/Channel.vue',
   // Round 64: platform tabs and fetch-more rows, dropdowns and other
   // role controls that still took modified Enter/Space.
-  'src/renderer/components/AllPlatformsSearchResults/AllPlatformsSearchResults.vue',
-  'src/renderer/components/PlatformSearchResults/PlatformSearchResults.vue',
   'src/renderer/components/FtProfileEdit/FtProfileEdit.vue',
   'src/renderer/components/FtSelect/FtSelect.vue',
-  'src/renderer/components/WatchVideoLiveChat/WatchVideoLiveChat.vue',
   'src/renderer/views/ExternalCategory/ExternalCategory.vue',
   'src/renderer/views/ExternalChannel/ExternalChannel.vue',
   'src/renderer/views/ExternalMedia/TwitchChat.vue',
-  'src/renderer/views/ExternalPlaylist/ExternalPlaylist.vue',
   'src/renderer/views/Subscriptions/Subscriptions.vue',
   'src/renderer/views/Trending/Trending.vue',
   'src/renderer/views/TwitchPage/TwitchPage.vue',
@@ -55,6 +49,13 @@ test('div controls do not activate on Ctrl/Alt/Meta+Enter or Space', () => {
       assert.ok(handler.includes('.exact'), `${file}: ${handler}`)
     }
   }
+  // The fetch-more rows of SearchPage, Channel, the platform search
+  // results and ExternalPlaylist are the native button of
+  // FtAutoLoadNextPageWrapper now; the shared helper keeps modified
+  // Enter/Space from clicking it.
+  const wrapper = read('src/renderer/components/FtAutoLoadNextPageWrapper.vue')
+  assert.match(wrapper, /@keydown\.enter\.space="stopPlainActivationKey"/)
+  assert.match(wrapper, /@keyup\.space="stopPlainActivationKey"/)
 })
 
 test('separate Enter and Space handlers on role controls are exact too', () => {
@@ -109,7 +110,7 @@ test('select button does not open or choose on modified Enter or Space', () => {
 
   // The search field of a searchable list chooses on Enter too, so a
   // modified Enter there is a shortcut, not a choice either.
-  const searchCode = source.slice(source.indexOf('function handleSearchKeydown'), source.indexOf('\nfunction removeDropdownListeners'))
+  const searchCode = source.slice(source.indexOf('function handleSearchKeydown'), source.indexOf('\n</script>'))
   const searchCalls = []
   const searchApi = vm.runInNewContext(`${searchCode}\n;({ handleSearchKeydown })`, {
     searchPanel: { value: true },
@@ -310,6 +311,7 @@ test('select button and search field leave modified navigation keys alone', () =
     scrollActiveOptionIntoView: () => {},
     openDropdown: () => calls.push(['open']),
     closeDropdown: () => calls.push(['close']),
+    toggleDropdown: () => calls.push(['close']),
     handleTypeahead: () => {},
   })
   const navigationKeys = ['ArrowDown', 'ArrowUp', 'Home', 'End', 'PageDown', 'PageUp']
@@ -351,7 +353,7 @@ test('select button and search field leave modified navigation keys alone', () =
   buttonApi.handleButtonKeydown(keyEvent('PageDown'))
   assert.deepEqual(calls, [['close'], ['move', 1], ['move', 1], ['move', 10]])
 
-  const searchCode = source.slice(source.indexOf('function handleSearchKeydown'), source.indexOf('\nfunction removeDropdownListeners'))
+  const searchCode = source.slice(source.indexOf('function handleSearchKeydown'), source.indexOf('\n</script>'))
   const searchCalls = []
   const searchApi = vm.runInNewContext(`${searchCode}\n;({ handleSearchKeydown })`, {
     searchPanel: { value: true },
@@ -457,9 +459,12 @@ test('command palette arrows and pages do not move on modified keys', () => {
   // selection in the search field instead.
   const code = source.slice(source.indexOf('function selectBoundaryByKey'), source.indexOf('\nfunction selectCommand'))
   const calls = []
+  const selectedIndex = { value: -1 }
   const api = vm.runInNewContext(`${code}\n;({ selectBoundaryByKey })`, {
     isComposingKey: () => false,
-    selectBoundary: index => calls.push(index),
+    displayedCommands: { value: [{}, {}, {}, {}, {}] },
+    selectedIndex,
+    revealSelection: () => calls.push(selectedIndex.value),
   })
   for (const modifiers of [{ altKey: true }, { ctrlKey: true, altKey: true }, { metaKey: true, altKey: true },
     { shiftKey: true }, { ctrlKey: true, shiftKey: true }, { metaKey: true, shiftKey: true }, {}]) {
@@ -604,12 +609,13 @@ test('icon dropdown and tabs leave Shift+Home and Shift+End alone', () => {
     'src/renderer/views/Trending/Trending.vue',
     'src/renderer/views/TwitchPage/TwitchPage.vue',
   ]
+  const guard = /event\.altKey \|\| event\.ctrlKey \|\| event\.metaKey \|\|\s*\(event\.shiftKey && \(event\.key === 'Home' \|\| event\.key === 'End'\)\)/
+  // Files that delegate to the shared handler carry the guard there instead.
+  assert.match(read('src/renderer/helpers/tabKeys.js'), guard, 'tabKeys.js')
   for (const file of tabFiles) {
-    assert.match(
-      read(file),
-      /event\.altKey \|\| event\.ctrlKey \|\| event\.metaKey \|\|\s*\(event\.shiftKey && \(event\.key === 'Home' \|\| event\.key === 'End'\)\)/,
-      file
-    )
+    const source = read(file)
+    assert.ok(guard.test(source) || source.includes("from '../../helpers/tabKeys'") ||
+      source.includes("from '../../../../helpers/tabKeys'"), file)
   }
 })
 
@@ -824,7 +830,6 @@ const ESCAPE_FILES = [
   'src/renderer/components/FtQuickSettingsMenu/FtQuickSettingsMenu.vue',
   'src/renderer/components/FtQuickSettingsMenu/FtQuickSettingsMenuPanel.vue',
   'src/renderer/components/FtSubscribeButton/FtSubscribeButton.vue',
-  'src/renderer/components/NavigationCustomizer/NavigationCustomizer.vue',
   'src/renderer/components/PlatformFollowButton/PlatformFollowButton.vue',
   'src/renderer/components/Settings/Appearance/InterfaceCustomizer/QuickSettingsCustomizer.vue',
   'src/renderer/components/TabBar/CapacitorTabSelectionControls.vue',
@@ -836,7 +841,6 @@ const ESCAPE_FILES = [
   'src/renderer/views/Settings/Settings.vue',
   // Round 70: Watch panels and menus that still closed on modified Escape.
   'src/renderer/components/FtShakaVideoPlayer/overlays/FullscreenPanels.vue',
-  'src/renderer/components/WatchVideoLiveChat/WatchVideoLiveChat.vue',
   'src/renderer/components/WatchVideoTranscript/WatchVideoTranscript.vue',
 ]
 
@@ -866,7 +870,7 @@ const PLAIN_ACTIVATION_FILES = [
   'src/renderer/components/FtPrompt/FtPrompt.vue',
   'src/renderer/components/PhoneCommentsButton/PhoneCommentsButton.vue',
   'src/renderer/components/PhoneDescriptionButton/PhoneDescriptionButton.vue',
-  'src/renderer/components/PhonePlaylistButton/PhonePlaylistButton.vue',
+  'src/renderer/components/PhonePanelButton/PhonePanelButton.vue',
   'src/renderer/components/PhoneQueueButton/PhoneQueueButton.vue',
   // Round 70: Watch description, info, summary and panel sync controls.
   'src/renderer/components/WatchPanelSyncButton/WatchPanelSyncButton.vue',
@@ -924,18 +928,18 @@ test('contained Space and Enter leave modified presses to shortcuts', () => {
 test('tab organizer dialog only closes on plain Escape', () => {
   const source = read('src/renderer/components/TabOrganizer/TabOrganizer.vue')
   const code = source.slice(
-    source.indexOf('function handleDialogKeydown'),
+    source.indexOf('function handleKeydown'),
     source.indexOf('function handleCreateGroupKeydown')
   )
   const calls = []
-  const api = vm.runInNewContext(`${code}\n;({ handleDialogKeydown })`, {
+  const api = vm.runInNewContext(`${code}\n;({ handleKeydown })`, {
     close: () => calls.push('close'),
     trapTabKey: event => calls.push(`trap:${event.key}`),
     dialogRef: { value: null },
   })
   const press = (key, modifiers = {}) => {
     const event = keyEvent(key, modifiers)
-    api.handleDialogKeydown(event)
+    api.handleKeydown(event)
     return event
   }
 
@@ -1113,7 +1117,6 @@ test('tab group rename and creation leave modified Enter and Escape alone', () =
 const JS_ESCAPE_FILES = [
   'src/renderer/App.vue',
   'src/renderer/components/CommentSection/CommentComposer.vue',
-  'src/renderer/components/FtCommandPalette/FtCommandPalette.vue',
   'src/renderer/components/FtContextMenu/FtContextMenu.vue',
   'src/renderer/components/FtKeyboardShortcutPrompt/FtKeyboardShortcutPrompt.vue',
   'src/renderer/components/FtPrompt/FtPrompt.vue',
@@ -1178,26 +1181,28 @@ test('command palette, prompt, phone switcher and tutorial leave modified Escape
   const allModifiers = [...MODIFIERS, { shiftKey: true }]
 
   const paletteSource = read('src/renderer/components/FtCommandPalette/FtCommandPalette.vue')
+  // Modified Escape never reaches the handler: both Escape bindings are
+  // .exact, and the handler itself only closes for a plain press.
+  for (const handler of paletteSource.match(/@keydown\.esc[^=\s]*/g) ?? []) {
+    assert.ok(handler.includes('.exact'), handler)
+  }
   const paletteCalls = []
   const palette = vm.runInNewContext(
-    `${paletteSource.slice(paletteSource.indexOf('function handleDialogKeydown'), paletteSource.indexOf('</script>'))}\n;({ handleDialogKeydown })`,
+    `${paletteSource.slice(paletteSource.indexOf('function handleBackdropEscape'), paletteSource.indexOf('function moveSelection'))}\n;({ handleBackdropEscape })`,
     {
-      isComposingKey: () => false,
+      isComposingKey: event => event.isComposing === true,
       close: () => paletteCalls.push('close'),
-      inputRef: { value: null },
-      closeButtonRef: { value: null },
-      document: { activeElement: null },
     }
   )
-  assert.equal(palette.handleDialogKeydown(keyEvent('Escape')) ?? paletteCalls.length, 1)
-  for (const modifiers of allModifiers) {
-    paletteCalls.length = 0
-    const event = keyEvent('Escape', modifiers)
-    palette.handleDialogKeydown(event)
-    assert.deepEqual(paletteCalls, [])
-    assert.equal(event.defaultPrevented, false)
-    assert.equal(event.stopped, false)
-  }
+  const plainEscape = keyEvent('Escape')
+  palette.handleBackdropEscape(plainEscape)
+  assert.deepEqual(paletteCalls, ['close'])
+  assert.equal(plainEscape.defaultPrevented, true)
+  paletteCalls.length = 0
+  const composingEscape = keyEvent('Escape', { isComposing: true })
+  palette.handleBackdropEscape(composingEscape)
+  assert.deepEqual(paletteCalls, [])
+  assert.equal(composingEscape.defaultPrevented, false)
 
   const promptSource = read('src/renderer/components/FtPrompt/FtPrompt.vue')
   const promptCalls = []

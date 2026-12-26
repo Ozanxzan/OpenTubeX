@@ -46,7 +46,6 @@
                 <FtIcon
                   :icon="['fas', 'circle-exclamation']"
                   class="externalMediaErrorIcon"
-                  aria-hidden="true"
                 />
                 <h1>{{ info?.title || hostname || mediaUrl || t('Change Format.Stream Source') }}</h1>
                 <span
@@ -60,7 +59,7 @@
                   {{ t('Settings.Proxy Settings.Proxy May Be Blocked') }}
                 </p>
                 <FtButton
-                  v-if="isExternalMediaUrl(mediaUrl)"
+                  v-if="isYtDlpMediaUrl(mediaUrl)"
                   class="externalMediaRetry"
                   :label="t('User Playlists.SinglePlaylistView.Retry')"
                   :icon="['fas', 'arrows-rotate']"
@@ -120,7 +119,6 @@
                 :storyboard-src="source.storyboardSrc"
                 :chapters="chapters"
                 :current-chapter-index="currentChapterIndex"
-                :chapters-src="chaptersSrc"
                 :auto-open-chapters="autoOpenChapters"
                 :sidebar-chapters-open="showChapters"
                 :transcript-open="transcriptShown"
@@ -171,7 +169,7 @@
                 @seeked="handleSeeked"
                 @dock-panel-change="handleDockPanelChange"
                 @toggle-theatre-mode="toggleTheatreMode"
-                @chapters-overlay-change="handleChaptersOverlayChange"
+                @chapters-overlay-change="showChapters = $event"
                 @chapter-thumbnails-change="chapterThumbnails = $event"
                 @looped-chapter-change="loopedChapterIndex = $event"
                 @toggle-transcript="toggleTranscript"
@@ -236,12 +234,11 @@
                   ><FtIcon
                     :icon="['fas', 'globe']"
                     class="statIcon"
-                    aria-hidden="true"
                   />{{ hostname }}</a>
                   <time
-                    v-if="publishedDate"
+                    v-if="publishedAt !== null"
                     class="publishedDate"
-                    :datetime="publishedDate"
+                    :datetime="new Date(publishedAt).toISOString()"
                     :title="`${publishedDateLabel} ${formattedPublishedDate}`"
                   ><FtIcon
                     :icon="['fas', 'calendar-days']"
@@ -260,7 +257,6 @@
                   ><FtIcon
                     :icon="['fas', 'clock']"
                     class="statIcon"
-                    aria-hidden="true"
                   />{{ publishedTimeAgo }}</span>
                   <span
                     v-if="formattedViewCount"
@@ -268,55 +264,35 @@
                   ><FtIcon
                     :icon="['fas', 'eye']"
                     class="statIcon"
-                    aria-hidden="true"
                   />{{ formattedViewCount }}</span>
                   <!-- Like on Twitch, the viewers of a stream with other channels count them all, and list each one's
-                       on hover or when pressed -->
+                       on hover or when pressed. With hidden view counts, the label lists the channels instead. -->
                   <button
-                    v-if="concurrentViewCount !== null && streamCollaborators.length > 0"
+                    v-if="streamCollaborators.length > 0"
                     ref="streamTogetherTrigger"
                     type="button"
                     class="streamTogetherViewers"
                   >
                     <FtIcon
-                      :icon="['fas', 'users']"
+                      :icon="['fas', concurrentViewCount === null ? 'tower-broadcast' : 'users']"
                       class="statIcon"
-                      aria-hidden="true"
-                    />{{ t('Global.Counts.Watching Count', { count: formattedConcurrentViewCount }, concurrentViewCount) }}<FtIcon
+                    />{{ concurrentViewCount === null
+                      ? t('Video.Stream Together.Title')
+                      : t('Global.Counts.Watching Count', { count: formattedConcurrentViewCount }, concurrentViewCount) }}<FtIcon
                       :icon="['fas', 'angle-down']"
                       class="streamTogetherViewersChevron"
-                      aria-hidden="true"
                     />
                   </button>
                   <span v-else-if="concurrentViewCount !== null"><FtIcon
                     :icon="['fas', 'users']"
                     class="statIcon"
-                    aria-hidden="true"
                   />{{ t('Global.Counts.Watching Count', { count: formattedConcurrentViewCount }, concurrentViewCount) }}</span>
-                  <!-- With hidden view counts, the label lists the channels instead -->
-                  <button
-                    v-if="streamCollaborators.length > 0 && concurrentViewCount === null"
-                    ref="streamTogetherTrigger"
-                    type="button"
-                    class="streamTogetherLabel streamTogetherViewers"
-                  >
-                    <FtIcon
-                      :icon="['fas', 'tower-broadcast']"
-                      class="statIcon"
-                      aria-hidden="true"
-                    />{{ t('Video.Stream Together.Title') }}<FtIcon
-                      :icon="['fas', 'angle-down']"
-                      class="streamTogetherViewersChevron"
-                      aria-hidden="true"
-                    />
-                  </button>
                   <span
-                    v-else-if="streamCollaborators.length > 0"
+                    v-if="streamCollaborators.length > 0 && concurrentViewCount !== null"
                     class="streamTogetherLabel"
                   ><FtIcon
                     :icon="['fas', 'tower-broadcast']"
                     class="statIcon"
-                    aria-hidden="true"
                   />{{ t('Video.Stream Together.Title') }}</span>
                   <span
                     v-if="liveCategory"
@@ -354,7 +330,6 @@
                   ><FtIcon
                     :icon="item.icon"
                     class="statIcon"
-                    aria-hidden="true"
                   />{{ item.text }}</span>
                 </FtInlineMetadata>
               </div>
@@ -472,24 +447,20 @@
                     :types="channelPreferenceTypes"
                     @save="saveChannelPreferenceManually"
                   />
-                  <FtIconButton
-                    v-if="inToolbar('liveChat')"
-                    :title="toolbarActions.liveChat.label"
-                    :icon="['fas', 'message']"
-                    :class="{ toolbarActive: toolbarActions.liveChat.active }"
-                    theme="base-no-default"
-                    :aria-pressed="toolbarActions.liveChat.active"
-                    @click="toggleChat"
-                  />
-                  <FtIconButton
-                    v-if="inToolbar('transcript')"
-                    :title="toolbarActions.transcript.label"
-                    :icon="['fas', 'file-lines']"
-                    :class="{ toolbarActive: toolbarActions.transcript.active }"
-                    theme="base-no-default"
-                    :aria-pressed="toolbarActions.transcript.active"
-                    @click="toggleTranscript"
-                  />
+                  <template
+                    v-for="key in ['liveChat', 'transcript']"
+                    :key="key"
+                  >
+                    <FtIconButton
+                      v-if="inToolbar(key)"
+                      :title="toolbarActions[key].label"
+                      :icon="toolbarActions[key].icon"
+                      :class="{ toolbarActive: toolbarActions[key].active }"
+                      theme="base-no-default"
+                      :aria-pressed="toolbarActions[key].active"
+                      @click="toolbarActions[key].run()"
+                    />
+                  </template>
                 </template>
                 <template #secondary="{ inToolbar }">
                   <FtShareButton
@@ -554,15 +525,20 @@
             class="watchVideo phoneDescriptionPreview"
             @open="mobilePanel = 'description'"
           />
-          <PhoneQueueButton
+          <PhonePanelButton
             v-if="phonePanelsEnabled && nextInQueue"
-            class="watchVideo"
-            :next-title="nextInQueue.title"
+            class="watchVideo phoneQueueButton"
+            :icon="['fas', 'queue']"
+            :label="t('Video.Queue')"
+            :preview="nextInQueue.title"
+            :expanded="mobilePanel === 'queue'"
             @open="mobilePanel = 'queue'"
           />
-          <PhonePlaylistButton
+          <PhonePanelButton
             v-if="phonePanelsEnabled && playlistPanelAvailable"
-            class="watchVideo"
+            class="watchVideo phonePlaylistButton"
+            :icon="['fas', 'list']"
+            :label="t('Playlist.Playlist')"
             :expanded="mobilePanel === 'playlist'"
             @open="mobilePanel = 'playlist'"
           />
@@ -606,7 +582,6 @@
             :phone-open="chaptersSheetOpen"
             :title="t('Chapters.Chapters')"
             :icon="['fas', 'list-ol']"
-            transition="chapters-panel"
             @close="showChapters = false"
           >
             <WatchVideoChaptersPanel
@@ -758,8 +733,7 @@ import FtAgeRestricted from '../../components/FtAgeRestricted/FtAgeRestricted.vu
 import FtShakaVideoPlayer from '../../components/FtShakaVideoPlayer/FtShakaVideoPlayer.vue'
 import WatchVideoDescription from '../../components/WatchVideoDescription/WatchVideoDescription.vue'
 import PhoneDescriptionButton from '../../components/PhoneDescriptionButton/PhoneDescriptionButton.vue'
-import PhoneQueueButton from '../../components/PhoneQueueButton/PhoneQueueButton.vue'
-import PhonePlaylistButton from '../../components/PhonePlaylistButton/PhonePlaylistButton.vue'
+import PhonePanelButton from '../../components/PhonePanelButton/PhonePanelButton.vue'
 import WatchVideoChaptersPanel from '../../components/WatchVideoChaptersPanel/WatchVideoChaptersPanel.vue'
 import WatchVideoDownloadPrompt from '../../components/WatchVideoDownloadPrompt/lazyWatchVideoDownloadPrompt'
 import WatchVideoLikes from '../../components/WatchVideoLikes/WatchVideoLikes.vue'
@@ -792,7 +766,7 @@ import { usePanelSize } from '../../composables/usePanelSize'
 import { hasConfiguredRestrictedPlaybackAuthentication } from '../../helpers/restricted-playback'
 import { mayBeBlockedProxy } from '../../helpers/proxyBlockHint'
 import { usesYtDlpCookiesFor } from '../../../ytDlpCookieUses'
-import { buildChaptersVttFile, formatViewCount, getRelativeTimeFromDate, openInExternalPlayer as openInExternalPlayerHelper, showToast } from '../../helpers/utils'
+import { formatViewCount, getRelativeTimeFromDate, openInExternalPlayer as openInExternalPlayerHelper, showToast } from '../../helpers/utils'
 import {
   autoSaveChannelPreference,
   CHANNEL_PREFERENCE_TYPES,
@@ -800,18 +774,20 @@ import {
   saveChannelPreferenceWithToast
 } from '../../helpers/channel-preferences'
 import { getPlatformChannelPreferenceKey } from '../../helpers/platformChannelPreferenceKey'
-import { formatDate } from '../../helpers/dateFormat'
+import { formatDate, formatDateTime } from '../../helpers/dateFormat'
 import { escapeHTML } from '../../helpers/feed-metadata'
 import { useMediaSessionMetadata } from '../../composables/useMediaSessionMetadata'
 import { usePlatformChannelAvatar } from '../../composables/usePlatformChannelAvatar'
 import { useRelativeTimeClock } from '../../composables/useRelativeTimeClock'
-import { isExternalMediaUrl } from '../../helpers/externalMediaUrl'
+import { isYtDlpMediaUrl } from '../../../ytDlpMediaUrl'
 import { getExternalMediaAuthorId, getExternalMediaHistoryId } from '../../helpers/externalMediaHistory'
+import { webUrl, ytDlpDate } from '../../helpers/sharedMediaEntry'
+import { normalizeHttpUrl } from '../../../sharedUtils'
 import { useMediaPagePlaylist } from '../../composables/useMediaPagePlaylist'
 import { useMediaPlaylistSaving } from '../../composables/useMediaPlaylistSaving'
 import { useAutoplayInterruption } from '../../composables/useAutoplayInterruption'
 import { fetchPodcastChapters, findSearchedPodcastEpisode, isMediaFileTitle, toMediaChapters, withMediaFileMetadata } from '../../helpers/podcasts'
-import { findRssFeedMediaItem, isRssFeedMediaUrl, markRssFeedItemsAsSeen, normalizeHttpUrl, rssFeedCacheLoaded, rssFeedItems } from '../../helpers/rssFeeds'
+import { findRssFeedItem, isRssFeedMediaUrl, loadRssFeedCache, rssFeedItems, setRssFeedItemsSeen } from '../../helpers/rssFeeds'
 import { findMediaFileFeedUrl, getRssFeedLinkAttributes } from '../../helpers/rssFeedLinks'
 import {
   HISTORY_MIN_PLAYBACK_SECONDS,
@@ -819,10 +795,12 @@ import {
   hasReachedWatchedThreshold,
   isHistoryEntryWatched,
 } from '../../helpers/history'
-import { findPlatformChannel, getPlatformChannelRoute } from '../../../platforms/index'
+import { findPlatformChannel } from '../../../platforms/index'
+import { getPlatformChannelRoute } from '../../../platforms/routes'
 import { isPlatformEnabled } from '../../helpers/enabledPlatforms'
 import { createWatchTimeTracker } from '../../helpers/watchTimeTracker'
 import { useTwitchLiveInfo } from '../../composables/useTwitchLiveInfo'
+import { routeWithoutQuery } from '../../tabs/routes'
 import { useIncognitoTab, useTabAvatar, useTabContext, useTabLifecycle, useTabTitle } from '../../tabs/TabContext'
 import { tabMediaCoordinator } from '../../tabs/TabMediaCoordinator'
 import { openDownloadFiles } from '../../helpers/downloadFiles'
@@ -1095,7 +1073,7 @@ let mediaPlaying = false
 let mediaStarted = false
 // A replacement for media the viewer paused stays paused
 const pausedForRecovery = ref(false)
-const canRetryWithCookies = computed(() => errorMessage.value && !drmError.value && isExternalMediaUrl(mediaUrl.value) && !attemptUsedCookies.value &&
+const canRetryWithCookies = computed(() => errorMessage.value && !drmError.value && isYtDlpMediaUrl(mediaUrl.value) && !attemptUsedCookies.value &&
   hasConfiguredRestrictedPlaybackAuthentication(store.getters))
 let seekTimer = null
 // Digital wellbeing limits count playback even when watch statistics are off.
@@ -1106,9 +1084,7 @@ const watchTimeTracker = createWatchTimeTracker(
     // Like the history, only the channels of supported platforms are known,
     // and a later extraction that lacks the creator keeps the saved one.
     getSource: () => ({
-      id: creatorChannel.value
-        ? getExternalMediaAuthorId(creatorChannel.value.platform, creatorChannel.value.id)
-        : historyEntry.value?.authorId,
+      id: creatorAuthorId.value,
       name: creatorName.value || historyEntry.value?.author,
       videoId: historyId.value,
     }),
@@ -1164,13 +1140,7 @@ function playbackRepeats() {
   return getPositionMedia() === companionAudio.value ? companionLoopsEndlessly.value : player.value?.isRepeating() === true
 }
 
-const hostname = computed(() => {
-  try {
-    return new URL(mediaUrl.value).hostname
-  } catch {
-    return ''
-  }
-})
+const hostname = computed(() => URL.parse(mediaUrl.value)?.hostname ?? '')
 const isCoub = computed(() => hostname.value === 'coub.com' || hostname.value.endsWith('.coub.com'))
 const twitchChatTarget = computed(() => {
   if (loading.value || (errorMessage.value && !info.value)) return getTwitchChatTarget(mediaUrl.value, true)
@@ -1238,10 +1208,6 @@ watch(theatreTogglePossible, (possible, wasPossible) => {
     store.getters.getDefaultViewingMode === 'theatre') useTheatreMode.value = true
 })
 
-function handleChaptersOverlayChange(open) {
-  showChapters.value = open
-}
-
 function toggleTheatreMode() {
   theatreModeToggledManually = true
   return layoutAnimator.animate(videoLayout.value, () => {
@@ -1290,22 +1256,33 @@ const externalPlayer = computed(() => store.getters.getExternalPlayer)
 // channel's address, so playlists don't take them.
 const mediaPlaylistEntry = computed(() => {
   if (!info.value || !source.value || source.value.isLive || historyId.value === null) return null
+  return mediaRecord(info.value.duration)
+})
+const creatorAuthorId = computed(() => creatorChannel.value
+  ? getExternalMediaAuthorId(creatorChannel.value.platform, creatorChannel.value.id)
+  : historyEntry.value?.authorId)
+
+/**
+ * What playlists and the history save of the media. A later extraction can
+ * lack the creator, or the image that the feed of a media file supplied.
+ * @param {number | undefined} duration
+ */
+function mediaRecord(duration) {
   const entry = historyEntry.value
-  const published = publishedDate.value ? new Date(publishedDate.value).getTime() : NaN
-  const duration = info.value.duration
+  const savedThumbnail = thumbnail.value || entry?.thumbnail
   return {
     videoId: historyId.value,
     title: info.value.title || entry?.title || historyId.value,
     author: creatorName.value || entry?.author || '',
-    authorId: creatorChannel.value ? getExternalMediaAuthorId(creatorChannel.value.platform, creatorChannel.value.id) : (entry?.authorId ?? ''),
+    authorId: creatorAuthorId.value ?? '',
     ...(creatorAvatarUrl.value ? { authorThumbnail: creatorAvatarUrl.value } : {}),
-    ...(thumbnail.value || entry?.thumbnail ? { thumbnail: thumbnail.value || entry.thumbnail } : {}),
+    ...(savedThumbnail ? { thumbnail: savedThumbnail } : {}),
     lengthSeconds: Number.isFinite(duration) && duration > 0 ? duration : (entry?.lengthSeconds ?? 0),
-    published: Number.isFinite(published) && published > 0 ? published : (entry?.published ?? 0),
+    published: publishedAt.value > 0 ? publishedAt.value : (entry?.published ?? 0),
     ...(Number.isFinite(info.value.viewCount) ? { viewCount: info.value.viewCount } : {}),
     type: 'video',
   }
-})
+}
 const mediaPlaylistSaving = useMediaPlaylistSaving(() => mediaPlaylistEntry.value, () => thumbnail.value || null)
 const toolbarActions = computed(() => ({
   quickBookmark: {
@@ -1496,22 +1473,19 @@ const autoOpenChapters = computed(() => !process.env.IS_CAPACITOR && store.gette
 const downloadAvailable = computed(() => enableDownloads.value && Boolean(source.value) && !source.value.twitchSubOnlyVod &&
   !source.value.localFile)
 const currentChapterIndex = computed(() => chapters.value.findLastIndex(chapter => currentTime.value >= chapter.startSeconds))
-const chaptersSrc = computed(() => chapters.value.some(chapter => chapter.endSeconds !== null)
-  ? `data:text/vtt,${encodeURIComponent(buildChaptersVttFile(chapters.value.filter(chapter => chapter.endSeconds !== null)))}`
-  : '')
 const creatorName = computed(() => info.value?.channel || info.value?.uploader || '')
 const musicPlayerArtist = computed(() => metadata.value.artists?.join(', ') || creatorName.value)
 useMediaSessionMetadata(() => source.value && !errorMessage.value
   ? { title: info.value.title ?? '', artist: musicPlayerArtist.value, artworkSrc: thumbnail.value }
   : null)
-const creatorUrl = computed(() => safeWebUrl(info.value?.channel ? info.value.channelUrl : info.value?.uploaderUrl))
+const creatorUrl = computed(() => webUrl(info.value?.channel ? info.value.channelUrl : info.value?.uploaderUrl))
 // Only the creator's profile names the channel; the media URL can be a clip or VOD
 const creatorChannel = computed(() => findPlatformChannel(creatorUrl.value))
 // yt-dlp only finds the avatars of some sites, so the channels of supported platforms load theirs
 const creatorAvatarUrl = usePlatformChannelAvatar(() => ({
   platform: creatorChannel.value?.platform,
   channelId: creatorChannel.value?.id,
-  avatar: safeWebUrl(info.value?.channel ? info.value.channelThumbnail : info.value?.uploaderThumbnail)
+  avatar: webUrl(info.value?.channel ? info.value.channelThumbnail : info.value?.uploaderThumbnail)
 }), { inList: false })
 // Like YouTube channels, the creator's channel remembers the playback settings picked for its media
 const channelPreferenceKey = computed(() => creatorChannel.value ? getPlatformChannelPreferenceKey(creatorChannel.value) : '')
@@ -1621,21 +1595,16 @@ async function openStreamCollaborator(collaborator, event) {
   twitchChat.value?.openUser({ login, name: collaborator.name, color: '' }, opener)
 }
 const liveCategory = twitchLive.category
-function parseYtDlpDate(value) {
-  if (typeof value !== 'string' || !/^\d{8}$/.test(value)) return ''
-  const date = new Date(`${value.slice(0, 4)}-${value.slice(4, 6)}-${value.slice(6)}T00:00:00Z`)
-  return Number.isNaN(date.getTime()) ? '' : date.toISOString().slice(0, 10)
-}
 const publishedTimestamp = computed(() => {
   const value = metadata.value.timestamp
   return Number.isFinite(value) && Number.isFinite(new Date(value * 1000).getTime()) ? value : null
 })
-const publishedDate = computed(() => {
-  if (publishedTimestamp.value !== null) return new Date(publishedTimestamp.value * 1000).toISOString()
-  return parseYtDlpDate(info.value?.uploadDate)
-})
+/** In ms since the epoch */
+const publishedAt = computed(() => publishedTimestamp.value === null
+  ? ytDlpDate(info.value?.uploadDate)
+  : publishedTimestamp.value * 1000)
 const formattedPublishedDate = computed(() => formatDate(
-  new Date(publishedDate.value),
+  publishedAt.value,
   locale.value,
   store.getters.getDateFormat,
   { dateStyle: 'medium', ...(publishedTimestamp.value === null ? { timeZone: 'UTC' } : {}) }
@@ -1646,9 +1615,8 @@ const liveStartedAt = computed(() => {
   return liveStreamInfo.value?.startedAt ?? (publishedTimestamp.value === null ? null : publishedTimestamp.value * 1000)
 })
 const publishedTimeAgo = computed(() => {
-  const date = new Date(publishedDate.value).getTime()
-  if (!locale.value || !Number.isFinite(date) || date <= 0 || date > relativeTimeNow.value) return ''
-  return getRelativeTimeFromDate(date, false, true, relativeTimeNow.value)
+  if (!locale.value || publishedAt.value === null || publishedAt.value <= 0 || publishedAt.value > relativeTimeNow.value) return ''
+  return getRelativeTimeFromDate(publishedAt.value, false, true, relativeTimeNow.value)
 })
 const publishedDateLabel = computed(() => {
   if (info.value?.liveStatus === 'is_live') return t('Video.Started streaming on')
@@ -1713,19 +1681,15 @@ const metadataRows = computed(() => {
       : Array.isArray(value) ? value.join(', ') : value
     return [{ label, value: displayValue }]
   })
-  const releaseDate = metadata.value.releaseTimestamp !== null && metadata.value.releaseTimestamp !== undefined
-    ? new Date(metadata.value.releaseTimestamp * 1000)
-    : metadata.value.releaseDate ? new Date(`${parseYtDlpDate(metadata.value.releaseDate)}T00:00:00Z`) : null
-  if (releaseDate && !Number.isNaN(releaseDate.getTime())) {
-    const options = {
-      dateStyle: 'medium',
-      ...(metadata.value.releaseTimestamp !== null && metadata.value.releaseTimestamp !== undefined
-        ? { timeStyle: 'short' }
-        : { timeZone: 'UTC' })
-    }
+  const hasReleaseTime = metadata.value.releaseTimestamp !== null && metadata.value.releaseTimestamp !== undefined
+  const releasedAt = hasReleaseTime ? metadata.value.releaseTimestamp * 1000 : ytDlpDate(metadata.value.releaseDate)
+  if (releasedAt !== null && !Number.isNaN(new Date(releasedAt).getTime())) {
+    const { getDateFormat, getTimeFormat } = store.getters
     rows.push({
       label: t('Video.External Media.Release Date'),
-      value: new Intl.DateTimeFormat(locale.value, options).format(releaseDate)
+      value: hasReleaseTime
+        ? formatDateTime(releasedAt, locale.value, getDateFormat, { dateStyle: 'medium' }, { timeStyle: 'short' }, getTimeFormat)
+        : formatDate(releasedAt, locale.value, getDateFormat, { dateStyle: 'medium', timeZone: 'UTC' })
     })
   }
   return rows
@@ -1862,31 +1826,16 @@ function addToHistory(watchProgress, isWatched) {
  */
 function writeHistory(watchProgress, isWatched = isHistoryEntryWatched(historyEntry.value)) {
   if (typeof watchProgress === 'function') watchProgress = watchProgress()
-  const entry = historyEntry.value
-  const duration = getMediaDuration()
-  const published = publishedDate.value ? new Date(publishedDate.value).getTime() : NaN
   return trackAppExitWrite(store.dispatch('updateHistory', {
-    ...entry,
-    videoId: historyId.value,
-    title: info.value.title || entry?.title || historyId.value,
-    // A later extraction can lack the creator
-    author: creatorName.value || entry?.author || '',
-    authorId: creatorChannel.value
-      ? getExternalMediaAuthorId(creatorChannel.value.platform, creatorChannel.value.id)
-      : (entry?.authorId ?? ''),
-    ...(creatorAvatarUrl.value ? { authorThumbnail: creatorAvatarUrl.value } : {}),
-    // A later extraction can lack the image that the feed of a media file supplied
-    thumbnail: thumbnail.value || entry?.thumbnail || '',
-    published: Number.isFinite(published) && published > 0 ? published : (entry?.published ?? 0),
+    ...historyEntry.value,
+    thumbnail: '',
+    ...mediaRecord(getMediaDuration()),
     description: info.value.description ?? '',
-    ...(Number.isFinite(info.value.viewCount) ? { viewCount: info.value.viewCount } : {}),
-    lengthSeconds: Number.isFinite(duration) && duration > 0 ? duration : (entry?.lengthSeconds ?? 0),
     watchProgress,
     isWatched,
     timeWatched: Date.now(),
     isLive: source.value.isLive === true,
     isUpcoming: false,
-    type: 'video',
   }))
 }
 
@@ -2062,12 +2011,12 @@ watch(() => [source.value, isTabPresented?.value], () => markMediaNotificationsR
 // feed however it was opened, such as from its notification, even before it plays.
 watch(mediaUrl, (url) => {
   if (!url || isIncognitoTab.value) return
-  Promise.resolve(rssFeedCacheLoaded).then(() => {
+  loadRssFeedCache().then(() => {
     if (mediaUrl.value !== url || isIncognitoTab.value) return
     // Feeds save their addresses normalized, while typed and shared links keep their spelling
     const href = normalizeHttpUrl(url)
     const newItems = rssFeedItems.value.filter(item => item.isNew === true && item.url === href)
-    if (newItems.length > 0) markRssFeedItemsAsSeen(newItems)
+    if (newItems.length > 0) setRssFeedItemsSeen(newItems, true)
   }, error => console.error('Failed to read the RSS feed items', error))
 }, { immediate: true })
 
@@ -2379,7 +2328,7 @@ function playNextQueuedItem({ autoplay = true } = {}) {
   }
   const plays = queued || autoplay
   if (restartsCurrentMedia) {
-    if (withoutTimestamp(fullPath) !== withoutTimestamp(route.fullPath)) router.push(location)
+    if (routeWithoutQuery(fullPath, 'timestamp') !== routeWithoutQuery(route.fullPath, 'timestamp')) router.push(location)
     seekTo(0)
     if (plays) player.value?.play()
   } else {
@@ -2389,13 +2338,6 @@ function playNextQueuedItem({ autoplay = true } = {}) {
   }
   showToast({ message: t('Playing Next Video'), icon: ['fas', 'forward-step'] })
   return true
-}
-
-/** @param {string} fullPath */
-function withoutTimestamp(fullPath) {
-  const url = new URL(fullPath, 'https://opentubex.invalid')
-  url.searchParams.delete('timestamp')
-  return `${url.pathname}${url.search}`
 }
 
 // The operating system's media controls offer the same skip as the player.
@@ -2489,7 +2431,7 @@ function withMediaFileMetadataFor(url, mediaInfo) {
   // The history keeps the show notes of an episode that left its feed, or
   // that the cached feed no longer has the details of, see MAX_DETAILED_RSS_ITEMS
   const savedDescription = typeof entry?.description === 'string' && entry.description !== '' ? entry.description : undefined
-  const feedItem = findRssFeedMediaItem(url)
+  const feedItem = findRssFeedItem(url, true)
   const item = feedItem?.item ?? findSearchedPodcastEpisode(url)
   if (item) {
     const feed = feedItem?.feed
@@ -2525,7 +2467,7 @@ function withMediaFileMetadataFor(url, mediaInfo) {
  * @param {number} generation
  */
 function loadFeedChapters(url, generation) {
-  const chaptersUrl = findRssFeedMediaItem(url)?.item.chaptersUrl
+  const chaptersUrl = findRssFeedItem(url, true)?.item.chaptersUrl
   if (!chaptersUrl || store.getters.getHideChapters || metadata.value.chapters?.length) return
   const controller = new AbortController()
   feedChaptersController = controller
@@ -2588,32 +2530,15 @@ async function getDownloadedPlayback(url, unavailable = false) {
     sectionStart: parseDownloadTimestamp(download.retryPayload.startTime) ?? 0,
     files,
     info: {
-      version: null,
-      rateLimitFallback: false,
       // The feed or the history name the media, see withMediaFileMetadataFor
       title: null,
       description: null,
-      uploader: null,
-      uploaderUrl: null,
-      uploaderThumbnail: null,
       channel: file.author || null,
-      channelUrl: null,
-      channelThumbnail: null,
       thumbnail: download.thumbnail || null,
       webpageUrl: url,
-      viewCount: null,
-      uploadDate: null,
-      isLive: false,
       liveStatus: 'not_live',
       duration,
       externalMetadata: mapExternalPlaybackMetadata({ duration }),
-      hlsManifestUrl: null,
-      storyboardVtt: null,
-      captions: [],
-      captionTranslations: [],
-      formats: [],
-      incomplete: false,
-      noFormatsReason: null,
       downloadTitle: downloadFileTitle(download, file)
     },
     source: {
@@ -2771,7 +2696,7 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
     mediaHold?.release()
     mediaHold = historyId.value === null ? null : holdMedia(historyId.value)
   }
-  if (!isExternalMediaUrl(url)) {
+  if (!isYtDlpMediaUrl(url)) {
     errorMessage.value = t('Video.Invalid Media URL')
     loading.value = false
     tabMediaCoordinator.releasePlaybackStart(tabId ?? 'web')
@@ -2789,7 +2714,7 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
       console.error('Failed to read the playlists', error)
     })
     // Podcast episodes take their title and cover from the cached feed.
-    const rssRead = Promise.resolve(rssFeedCacheLoaded).catch(error => {
+    const rssRead = loadRssFeedCache().catch(error => {
       console.error('Failed to read the cached feeds', error)
     })
     // A tab restored at startup waits for the downloads, so an episode plays

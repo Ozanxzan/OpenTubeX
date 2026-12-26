@@ -118,15 +118,22 @@ export function createMergedSearch({ sources, signal, onChange, isResultShown = 
       // A source that repeats its continuation would load the same page in a
       // loop, so a repeated (or missing) one ends that source.
       const continuation = page.continuation ?? null
-      if (continuation !== state.continuation) progress++
-      state.continuation = continuation !== null && continuation === state.continuation ? null : continuation
+      // A malformed result, or the caller failing to judge one, fails the
+      // page like a failed request: checked before anything moves on, so
+      // showing it can't throw past the error handling and leave the
+      // search loading for good, and a retry asks for the same page again
+      // instead of the one after it.
+      const keys = page.results.map(platformResultKey)
       // A page of results that already show adds nothing, like an empty
       // one: a source handing it back with a fresh continuation each time
       // would otherwise page without end, since progress keeps changing.
       // The same goes for a page whose new results the caller all hides,
       // such as watched or low-view videos.
       const shown = new Set([...results, ...[...arrived.values()].flat()].map(platformResultKey))
-      state.emptyPages = page.results.some(result => !shown.has(platformResultKey(result)) && isResultShown(result)) ? 0 : state.emptyPages + 1
+      const addsShown = keys.some((key, resultIndex) => !shown.has(key) && isResultShown(page.results[resultIndex]))
+      if (continuation !== state.continuation) progress++
+      state.continuation = continuation !== null && continuation === state.continuation ? null : continuation
+      state.emptyPages = addsShown ? 0 : state.emptyPages + 1
       if (page.results.length > 0) {
         // The wait for a failure to show ends before the results that follow could mix
         startsWait = arrived.size === 0

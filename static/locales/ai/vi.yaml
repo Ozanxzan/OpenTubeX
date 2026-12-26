@@ -473,7 +473,6 @@ History:
   Any Date: Ngày bất kỳ
 Settings:
   Restart Required: 'Cần khởi động lại'
-  Experimental Badge: Thử nghiệm
   YouTube Account Settings:
     Watch Posted Comments: "Theo dõi phản hồi cho bình luận tôi đăng"
     YouTube Account Settings: "Tài khoản YouTube"
@@ -1385,7 +1384,7 @@ Settings:
     Managed Tools Update Started Template: Đã tìm thấy bản cập nhật cho {tools}. Đang tải…
     Managed Tools Update Finished Template: Đã cập nhật xong {tools}
     Managed Tools Update Available Template: Có bản cập nhật cho {tools}.
-    Managed Tools Update Source Notice: "OpenTubeX tải bản cập nhật trực tiếp từ GitHub, nên F-Droid và các cửa hàng ứng dụng khác không kiểm tra bản này."
+    Managed Tools Update Source Notice: "Các bản cập nhật đến trực tiếp từ GitHub, nên F-Droid và các cửa hàng ứng dụng khác không kiểm tra chúng."
     Update Managed Tools: Cập nhật
     Managed Tools Download Error Template: 'Không thể tải các công cụ được quản lý: {errors}'
     Download Folder: Thư mục tải xuống
@@ -1882,6 +1881,8 @@ Settings:
     Import backup formats: "Định dạng được hỗ trợ: OpenTubeX (.zip), bản sao lưu NewPipe (.zip)"
     Feeds Skipped: Đã bỏ qua podcast và các nguồn cấp khác. Để theo dõi chúng, hãy bật nguồn cấp RSS trong Đăng ký › Nguồn cấp RSS, rồi nhập tệp tại đó.
   Sync Settings:
+    Deletion Interrupted: "Việc xóa bị gián đoạn trước khi máy chủ phản hồi. Tài khoản của bạn có thể đã bị xóa. Hãy kiểm tra kết nối rồi thử lại."
+    Separate profiles not supported: "Phiên bản máy chủ này không hỗ trợ đồng bộ hồ sơ riêng biệt. Dữ liệu của các hồ sơ này vẫn nằm trên thiết bị này."
     Saved Privacy Key Login Hint: "Thiết bị này vẫn còn khóa quyền riêng tư của tài khoản này, nên bạn có thể để trống cụm mật khẩu quyền riêng tư."
     Pairing Unavailable: "Ghép nối với thiết bị khác cần một máy chủ đồng bộ có địa chỉ https:// hỗ trợ ghép nối an toàn."
     Saved Privacy Key Rejected: "Khóa quyền riêng tư đã lưu trên thiết bị này không còn mở khóa được dữ liệu đã đồng bộ. Hãy nhập cụm mật khẩu quyền riêng tư của bạn."
@@ -3221,6 +3222,7 @@ Tooltips:
     Apply Grayscale To: "\"Video và hình ảnh\" giữ nguyên màu giao diện và chuyển nội dung như video, hình thu nhỏ và ảnh đại diện sang màu xám. \"Video và hình ảnh chưa tải xuống\" cũng giữ nguyên màu của video đã tải xuống."
     Daily Watch Time Limit: "Tính những gì bạn đã xem hôm nay trên mọi thiết bị đồng bộ thống kê xem, kể cả Shorts."
     Daily Shorts Limit: "Tính các Shorts bạn đã xem hôm nay trên thiết bị này."
+    Limits Without Watch Statistics: "Thời gian xem khi thống kê xem đang tắt sẽ không còn được tính sau khi bạn khởi động lại ứng dụng."
     Take a Break Reminder: "Tạm dừng video sau khi xem trong khoảng thời gian này. Khoảng nghỉ từ 10 phút trở lên sẽ bắt đầu đếm lại."
     Bedtime Reminder: "Tạm dừng video và nhắc bạn ngừng xem trong khoảng giữa giờ bắt đầu và giờ kết thúc."
     Shorten View Counts: "Hiện các số mà YouTube đã làm tròn ở dạng rút gọn, ví dụ 14 N thay vì 14.000. Số chính xác vẫn hiện đầy đủ."
@@ -3939,6 +3941,7 @@ Text Translation:
   Unknown Language: "Không xác định được ngôn ngữ của văn bản này"
   Already In Language: "Tin nhắn này đã bằng {language}"
   Confirm Download: "Dịch {source} sang {target} trên thiết bị này cần các mô hình ngôn ngữ ({size}) từ {host}."
+  Confirm Engine Download: "Dịch trên thiết bị này cần công cụ dịch của Mozilla, vốn là một chương trình, và các mô hình ngôn ngữ ({size}). Chúng được tải trực tiếp từ {host}, nên F-Droid và các cửa hàng ứng dụng khác không kiểm tra chúng."
   Browser Not Allowed To Download: "Mozilla chỉ cho phép Firefox và Safari tải xuống các mô hình ngôn ngữ của mình. Hãy mở ứng dụng web bằng một trong hai trình duyệt này để dịch trên thiết bị."
 Invidious:
   Errors:

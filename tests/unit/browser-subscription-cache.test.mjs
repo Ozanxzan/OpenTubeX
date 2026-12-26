@@ -1,11 +1,9 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 
-// The renderer bundler resolves the extensionless import; Node needs the file URL.
-const source = (await readFile(new URL('../../src/datastores/browserSubscriptionCache.js', import.meta.url), 'utf8'))
-  .replace("from '../subscriptionFeedState'", `from '${new URL('../../src/subscriptionFeedState.js', import.meta.url)}'`)
-const { createBrowserSubscriptionCache } = await import(`data:text/javascript,${encodeURIComponent(source)}`)
+import { loadModule } from '../helpers/load-module.mjs'
+
+const { createBrowserSubscriptionCache } = await loadModule('src/datastores/browserSubscriptionCache.js')
 
 /** In-memory IndexedDB with the parts the cache uses. Counts read/write transactions. */
 function fakeIndexedDB() {
@@ -102,11 +100,10 @@ test('marking a feed as seen writes every channel in one transaction', async () 
   const { indexedDB, counts } = fakeIndexedDB()
   globalThis.indexedDB = indexedDB
   const video = (videoId) => ({ videoId, isNewInSubscriptionFeed: true })
-  const cache = createBrowserSubscriptionCache(async () => [
-    { _id: 'first', videos: [video('a')], shorts: [video('s')] },
-    { _id: 'second', videos: [video('b'), video('c')] },
-  ])
-  await cache.find()
+  const cache = createBrowserSubscriptionCache()
+  await cache.updateVideosByChannelId('first', [video('a')], new Date(100))
+  await cache.updateShortsByChannelId('first', [video('s')], new Date(100))
+  await cache.updateVideosByChannelId('second', [video('b'), video('c')], new Date(100))
   const before = counts.readwrite
 
   await cache.markEntriesAsSeenMany([
@@ -125,24 +122,24 @@ test('marking a feed as seen writes every channel in one transaction', async () 
   delete globalThis.indexedDB
 })
 
-test('a prefetched read is used once, and never after a write that started after it', async () => {
+test('a prefetched startup snapshot is used once, and never after a write that started after it', async () => {
   const { indexedDB, counts } = fakeIndexedDB()
   globalThis.indexedDB = indexedDB
   const video = (videoId, isNewInSubscriptionFeed = true) => ({ videoId, isNewInSubscriptionFeed })
-  const cache = createBrowserSubscriptionCache(async () => [{ _id: 'channel', videos: [video('a')] }])
-  // Opens the database and imports the legacy records
-  await cache.find()
+  const cache = createBrowserSubscriptionCache()
+  await cache.updateVideosByChannelId('channel', [video('a')], new Date(100))
+  await cache.saveStartupSnapshot(await cache.find())
   const before = counts.readonly
 
-  cache.prefetchAll()
-  assert.deepEqual((await cache.find()).map(record => record._id), ['channel'])
-  assert.equal(counts.readonly - before, 1, 'the read uses the prefetched records')
-  await cache.find()
+  cache.prefetchStartupSnapshot()
+  assert.deepEqual((await cache.findStartupSnapshot()).map(record => record._id), ['channel'])
+  assert.equal(counts.readonly - before, 1, 'the read uses the prefetched snapshot')
+  await cache.findStartupSnapshot()
   assert.equal(counts.readonly - before, 2, 'which it uses only once')
 
-  cache.prefetchAll()
-  await cache.markEntriesAsSeen('channel', 'videos', [video('a', false)])
-  const [record] = await cache.find()
+  cache.prefetchStartupSnapshot()
+  await cache.markEntriesAsSeenMany([{ channelId: 'channel', tab: 'videos', entries: [video('a', false)] }])
+  const [record] = await cache.findStartupSnapshot()
   assert.deepEqual(record.videos.map(entry => entry.isNewInSubscriptionFeed), [false], 'the write discards the prefetch')
   delete globalThis.indexedDB
 })
@@ -154,16 +151,15 @@ test('startupSnapshot stays valid across incremental writes, deletions, and comp
   globalThis.IDBKeyRange = { bound: (lower, upper) => ({ lower, upper }) }
   try {
     const video = (videoId, published, isNew = false) => ({ videoId, published, isNewInSubscriptionFeed: isNew })
-    const cache = createBrowserSubscriptionCache(async () => [
-      { _id: 'ch1', videos: [video('v1', 100, true)], videosTimestamp: new Date(100) },
-      { _id: 'ch2', videos: [video('v2', 200, true)], videosTimestamp: new Date(200) },
-    ])
+    const cache = createBrowserSubscriptionCache()
+    await cache.updateVideosByChannelId('ch1', [video('v1', 100, true)], new Date(100))
+    await cache.updateVideosByChannelId('ch2', [video('v2', 200, true)], new Date(200))
     const initial = await cache.find()
     await cache.saveStartupSnapshot(initial, { readFrom: initial })
 
     // Mid-refresh update, seen mark, and channel removal overlay the base snapshot via deltas.
     await cache.updateVideosByChannelId('ch1', [video('v3', 300, true), video('v1', 100, true)], new Date(300))
-    await cache.markEntriesAsSeen('ch2', 'videos', [{ videoId: 'v2', isNewInSubscriptionFeed: false }])
+    await cache.markEntriesAsSeenMany([{ channelId: 'ch2', tab: 'videos', entries: [{ videoId: 'v2', isNewInSubscriptionFeed: false }] }])
     await cache.updateVideosByChannelId('ch3', [video('v4', 400, true)], new Date(400))
     await cache.deleteMultipleChannels(['ch3'])
 
@@ -193,7 +189,7 @@ test('startupSnapshot stays valid across incremental writes, deletions, and comp
 
     // Another instance's newer write, such as the background sync's, survives
     // a save of records read before it, and only a later read drops its delta.
-    const other = createBrowserSubscriptionCache(async () => [])
+    const other = createBrowserSubscriptionCache()
     const readBeforeOther = await cache.find()
     await new Promise(resolve => setTimeout(resolve, 2))
     const written = await other.updateVideosByChannelId('ch1', [video('v7', 700, true), video('v5', 500, true)], new Date(700))

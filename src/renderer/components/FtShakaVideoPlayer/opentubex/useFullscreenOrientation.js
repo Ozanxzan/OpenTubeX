@@ -2,7 +2,7 @@ import { computed, ref, watch } from 'vue'
 import store from '../../../store/index'
 import {
   getFullscreenAspectRatio,
-  lockScreenOrientation,
+  requestOrientation,
   setFullscreenOrientation,
   shouldRotateFullscreenToLandscape,
 } from '../../../helpers/capacitorUi'
@@ -32,11 +32,6 @@ export function useFullscreenOrientation({
 }) {
   let androidFullscreenEntering = false
 
-  /** @type {import('vue').ComputedRef<boolean>} */
-  const enterFullscreenOnDisplayRotate = computed(() => {
-    return store.getters.getEnterFullscreenOnDisplayRotate
-  })
-
   /** @type {import('vue').ComputedRef<'always' | 'button' | 'never'>} */
   const fullscreenLandscapeRotation = computed(() => store.getters.getFullscreenLandscapeRotation)
   // With the 'button' mode, fullscreen that a swipe entered stays in portrait
@@ -57,14 +52,12 @@ export function useFullscreenOrientation({
     return getFullscreenAspectRatio(props.videoAspectRatio, props.shortsPlayer)
   })
 
-  const enableMobileFullscreenSwipe = computed(() => {
-    return store.getters.getEnableMobileFullscreenSwipe
-  })
+  const enableMobileFullscreenSwipe = computed(() => store.getters.getEnableMobileFullscreenSwipe)
 
   const fullscreenOnRotationEnabled = computed(() => {
     // iOS can emit an orientation change while moving to Home. Shaka exits
     // PiP before entering fullscreen, so only allow rotation while inline.
-    return !process.env.IS_ANDROID && enterFullscreenOnDisplayRotate.value &&
+    return !process.env.IS_ANDROID && store.getters.getEnterFullscreenOnDisplayRotate &&
       (!process.env.IS_IOS || (mobileAdjustmentsVisible.value && !pictureInPictureActive.value))
   })
 
@@ -86,7 +79,7 @@ export function useFullscreenOrientation({
     if (fullscreen && touchControlsLock.touchControlsLocked.value) return
     if (fullscreen && chosenFullscreenOrientation.value) {
       androidFullscreenRotationRequested ||= chosenFullscreenOrientation.value === 'landscape'
-      return lockScreenOrientation(chosenFullscreenOrientation.value).catch(() => {})
+      return requestOrientation(chosenFullscreenOrientation.value).catch(() => {})
     }
     // Keep this until exit finishes: unlocking after a preference/metadata
     // change can still have a rotation in flight when fullscreen closes.

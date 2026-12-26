@@ -23,7 +23,6 @@
       <span class="blockedItemLabel">
         <FtIcon
           :icon="['fas', 'eye']"
-          aria-hidden="true"
         />
         {{ t('Global.Show Blocked Item') }}
       </span>

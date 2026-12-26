@@ -1,5 +1,5 @@
 <template>
-  <div class="quickSettingsActions">
+  <div class="reorderControls">
     <div
       ref="settingPickerAnchorRef"
       class="settingPickerAnchor"
@@ -15,7 +15,7 @@
       <div
         v-if="settingPickerOpen"
         :id="settingPickerId"
-        class="settingPickerPopover"
+        class="settingPickerPopover reorderPicker"
         data-settings-escape-scope
         role="dialog"
         :aria-label="t('Settings.Quick Settings.Add Setting')"
@@ -51,35 +51,27 @@
   <ul
     v-if="selectedSettings.length > 0"
     class="selectedSettings"
+    @pointerdown.capture="startDrag"
   >
     <li
       v-for="(section, sectionIndex) in selectedSections"
       :key="section.id"
       class="selectedSection"
       :data-section-id="section.id"
-      :class="{ dragging: draggedSectionId === section.id }"
-      :style="rowStyle(section.id)"
     >
-      <div class="sectionHeader">
+      <div class="sectionHeader reorderRow">
         <span
           class="dragHandle"
           aria-hidden="true"
-          @dragstart.prevent
-          @pointerdown="startPointerDrag($event, section.id)"
-          @pointermove="movePointerDrag"
-          @pointerup="endPointerDrag"
-          @pointercancel="cancelPointerDrag"
-          @lostpointercapture="cancelPointerDrag"
         >
           <FtIcon :icon="['fas', 'grip']" />
         </span>
         <FtIcon
-          class="selectedSettingIcon"
+          class="selectedSettingIcon reorderIcon"
           :icon="section.icon"
-          aria-hidden="true"
         />
         <h3>{{ section.label }}</h3>
-        <div class="settingActions">
+        <div class="itemActions">
           <FtIconButton
             :title="t('Home Page.Move section up', { section: section.label })"
             :disabled="sectionIndex === 0"
@@ -100,48 +92,36 @@
         <li
           v-for="(setting, index) in section.settings"
           :key="setting.id"
-          class="selectedSetting"
+          class="selectedSetting reorderRow"
           :data-setting-id="setting.id"
-          :class="{ dragging: draggedSettingId === setting.id }"
-          :style="settingRowStyle(setting.id)"
         >
           <span
             class="dragHandle"
             aria-hidden="true"
-            @dragstart.prevent
-            @pointerdown="startSettingDrag($event, setting.id)"
-            @pointermove="moveSettingDrag"
-            @pointerup="endSettingDrag"
-            @pointercancel="cancelSettingDrag"
-            @lostpointercapture="cancelSettingDrag"
           >
             <FtIcon :icon="['fas', 'grip']" />
           </span>
           <FtIcon
-            class="selectedSettingIcon"
+            class="selectedSettingIcon reorderIcon"
             :icon="setting.icon"
-            aria-hidden="true"
           />
           <span class="selectedSettingLabel">{{ setting.label }}</span>
-          <div class="settingActions">
+          <div class="itemActions">
             <FtIconButton
-              class="settingAction"
               :title="t('Home Page.Move section up', { section: setting.label })"
               :disabled="index === 0"
               :icon="['fas', 'arrow-up']"
               theme="base-no-default"
-              @click="moveQuickSetting(section, setting.id, -1)"
+              @click="moveQuickSetting(setting.id, -1)"
             />
             <FtIconButton
-              class="settingAction"
               :title="t('Home Page.Move section down', { section: setting.label })"
               :disabled="index === section.settings.length - 1"
               :icon="['fas', 'arrow-down']"
               theme="base-no-default"
-              @click="moveQuickSetting(section, setting.id, 1)"
+              @click="moveQuickSetting(setting.id, 1)"
             />
             <FtIconButton
-              class="settingAction"
               :title="`${t('Search Bar.Remove')} ${setting.label}`"
               :icon="['fas', 'xmark']"
               theme="base-no-default"
@@ -161,7 +141,7 @@
     :message="t('Settings.No Settings Found')"
   />
   <p
-    class="reorderStatus"
+    class="reorderStatus visuallyHidden"
     role="status"
     aria-live="polite"
     aria-atomic="true"
@@ -182,7 +162,7 @@ import FtStatusMessage from '../../../FtStatusMessage/FtStatusMessage.vue'
 
 import store from '../../../../store/index'
 import { moveItemByVisibleOffset } from '../../../../../orderedItems'
-import { useOrderedItemReorder } from '../../../../composables/useOrderedItemReorder'
+import { saveMoveStep, useGridReorder } from '../../../../composables/useGridReorder'
 import { useSettingsOverlay } from '../../../../composables/useSettingsOverlay'
 import { listenForOutsidePress } from '../../../../helpers/outsidePress'
 import { usesMobilePlayer } from '../../../../helpers/mobilePlayer'
@@ -211,10 +191,7 @@ const isDefaultQuickSettings = computed(() => (
 const selectedSettings = computed(() => quickSettings.value
   .map(id => catalogById.value.get(id))
   .filter(setting => setting != null))
-const sectionDefinitions = computed(() => new Map(
-  createQuickSettingSections(t, process.env.IS_ELECTRON, process.env.IS_CAPACITOR, process.env.IS_IOS)
-    .map(section => [section.id, section])
-))
+const sectionDefinitions = computed(() => createQuickSettingSections(t))
 const selectedSections = computed(() => sectionIds.value.map(id => ({
   ...sectionDefinitions.value.get(id),
   settings: selectedSettings.value.filter(setting => setting.section === id),
@@ -261,7 +238,7 @@ function closeSettingPickerFromOutside(event) {
 }
 
 let stopOutsidePress = null
-onMounted(() => { stopOutsidePress = listenForOutsidePress(closeSettingPickerFromOutside) })
+onMounted(() => { stopOutsidePress = listenForOutsidePress(closeSettingPickerFromOutside, true) })
 onBeforeUnmount(() => stopOutsidePress?.())
 
 async function addQuickSetting(_, { dataListIndex }) {
@@ -284,29 +261,20 @@ function removeQuickSetting(settingId) {
   )
 }
 
-function announceQuickSettingMoved(settingId, position, total) {
-  const setting = catalogById.value.get(settingId)
-  reorderStatus.value = t('Home Page.Section moved', {
-    section: setting?.label ?? settingId,
-    position: position + 1,
-    total,
-  })
+function announceMoved(label, position, total) {
+  reorderStatus.value = t('Home Page.Section moved', { section: label, position: position + 1, total })
 }
 
-function moveQuickSetting(section, settingId, offset) {
-  const visibleSettings = section.settings.map(setting => setting.id)
-  const currentIndex = visibleSettings.indexOf(settingId)
-  const targetIndex = currentIndex + offset
-  const reordered = moveItemByVisibleOffset(
-    quickSettings.value,
-    visibleSettings,
-    settingId,
-    offset
-  )
+async function moveQuickSetting(settingId, offset) {
+  const { label, section } = catalogById.value.get(settingId)
+  const visibleSettings = selectedSettings.value.filter(setting => setting.section === section).map(setting => setting.id)
+  const targetIndex = visibleSettings.indexOf(settingId) + offset
+  const reordered = moveItemByVisibleOffset(quickSettings.value, visibleSettings, settingId, offset)
   if (reordered === quickSettings.value) return
 
-  store.dispatch('updateQuickSettings', reordered)
-  announceQuickSettingMoved(settingId, targetIndex, visibleSettings.length)
+  if (await saveMoveStep(() => store.dispatch('updateQuickSettings', reordered))) {
+    announceMoved(label, targetIndex, visibleSettings.length)
+  }
 }
 
 function updateSectionOrder(ids) {
@@ -320,50 +288,21 @@ function updateSectionOrder(ids) {
   )))
 }
 
-function announceSectionMoved(sectionId, position) {
-  reorderStatus.value = t('Home Page.Section moved', {
-    section: sectionDefinitions.value.get(sectionId).label,
-    position: position + 1,
-    total: sectionIds.value.length,
-  })
-}
-
 async function moveQuickSection(sectionId, offset) {
   const ids = sectionIds.value
   const reordered = moveItemByVisibleOffset(ids, ids, sectionId, offset)
   if (reordered === ids) return
-  if (await updateSectionOrder(reordered)) announceSectionMoved(sectionId, reordered.indexOf(sectionId))
+  if (await saveMoveStep(() => updateSectionOrder(reordered))) {
+    announceMoved(sectionDefinitions.value.get(sectionId).label, reordered.indexOf(sectionId), reordered.length)
+  }
 }
 
-const {
-  draggedItemId: draggedSectionId,
-  rowStyle,
-  startPointerDrag,
-  movePointerDrag,
-  endPointerDrag,
-  cancelPointerDrag,
-} = useOrderedItemReorder({
-  items: sectionIds,
-  rowSelector: '.selectedSection',
-  itemIdAttribute: 'data-section-id',
-  updateItems: updateSectionOrder,
-  announceMoved: announceSectionMoved,
-})
-
-const {
-  draggedItemId: draggedSettingId,
-  rowStyle: settingRowStyle,
-  startPointerDrag: startSettingDrag,
-  movePointerDrag: moveSettingDrag,
-  endPointerDrag: endSettingDrag,
-  cancelPointerDrag: cancelSettingDrag,
-} = useOrderedItemReorder({
-  items: quickSettings,
-  rowSelector: '.selectedSetting',
-  itemIdAttribute: 'data-setting-id',
-  updateItems: items => store.dispatch('updateQuickSettings', items),
-  announceMoved: (id, position) => announceQuickSettingMoved(id, position,
-    selectedSettings.value.filter(setting => setting.section === catalogById.value.get(id).section).length),
+// Sections and the settings inside them are separate lists, so a handle moves the row closest to it.
+const { onPointerDown: startDrag } = useGridReorder({
+  itemSelector: '.selectedSection, .selectedSetting',
+  handleSelector: '.dragHandle',
+  getId: row => row.dataset.sectionId ?? row.dataset.settingId,
+  commit: (id, _order, offset) => catalogById.value.has(id) ? moveQuickSetting(id, offset) : moveQuickSection(id, offset),
 })
 
 function resetQuickSettings() {
@@ -371,34 +310,9 @@ function resetQuickSettings() {
 }
 </script>
 
+<style scoped src="../../../ActionListCustomizer/reorderEditor.css" />
+
 <style scoped>
-.quickSettingsActions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  inline-size: 100%;
-  justify-content: center;
-  margin-block-end: 20px;
-  margin-inline: auto;
-  max-inline-size: 720px;
-  position: relative;
-}
-
-.settingPickerPopover {
-  background: var(--card-bg-color);
-  border: 1px solid var(--divider-color);
-  border-radius: var(--shape-corner-large);
-  box-shadow: 0 8px 24px rgb(0 0 0 / 35%);
-  box-sizing: border-box;
-  inline-size: min(520px, 100%);
-  inset-block-start: calc(100% + 8px);
-  inset-inline-start: 50%;
-  padding: 12px;
-  position: absolute;
-  translate: -50% 0;
-  z-index: 20;
-}
-
 .settingPicker {
   inline-size: 100%;
 }
@@ -446,31 +360,11 @@ function resetQuickSettings() {
   user-select: none;
 }
 
-.sectionHeader,
-.selectedSetting {
-  --reorder-row-color: color-mix(in srgb, var(--primary-text-color) 6%, var(--card-bg-color));
-  --icon-button-hover-color: color-mix(in srgb, var(--primary-text-color) 12%, transparent);
-  --icon-button-hover-text-color: var(--primary-text-color);
-
-  align-items: center;
-  background: var(--reorder-row-color);
-  border-radius: var(--shape-corner-extra-small);
-  display: grid;
-  grid-template-columns: 44px 24px minmax(0, 1fr) auto;
-  min-block-size: 56px;
-  padding-inline-end: 8px;
-  transition: border-radius var(--motion-fast-spatial);
-}
-
 .sectionHeader {
   --reorder-row-color: color-mix(in srgb, var(--primary-color) 14%, var(--card-bg-color));
 
   border-start-start-radius: var(--shape-corner-large-increased);
   border-start-end-radius: var(--shape-corner-large-increased);
-}
-
-.selectedSetting {
-  user-select: none;
 }
 
 .selectedSection:not(:has(.selectedSetting)) .sectionHeader,
@@ -479,7 +373,7 @@ function resetQuickSettings() {
   border-end-end-radius: var(--shape-corner-large-increased);
 }
 
-.selectedSetting.dragging {
+.selectedSetting.reorderDragged {
   border-radius: var(--shape-corner-large-increased);
 }
 
@@ -500,45 +394,6 @@ function resetQuickSettings() {
 .selectedSetting > :is(.selectedSettingIcon, .selectedSettingLabel) {
   overflow-wrap: anywhere;
   padding-inline: 8px;
-}
-
-.dragHandle {
-  touch-action: none;
-  align-items: center;
-  align-self: stretch;
-  color: var(--secondary-text-color);
-  cursor: grab;
-  display: flex;
-  inline-size: 44px;
-  justify-content: center;
-}
-
-.dragHandle:active {
-  cursor: grabbing;
-}
-
-.selectedSettingIcon {
-  align-items: center;
-  block-size: 20px;
-  color: var(--secondary-text-color);
-  display: flex;
-  inline-size: 20px;
-  justify-content: center;
-}
-
-.settingActions {
-  align-items: center;
-  align-self: stretch;
-  display: flex;
-}
-
-.reorderStatus {
-  block-size: 1px;
-  clip-path: inset(50%);
-  inline-size: 1px;
-  overflow: hidden;
-  position: absolute;
-  white-space: nowrap;
 }
 
 .emptyState {

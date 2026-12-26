@@ -1,8 +1,9 @@
 // @ts-check
 import { getKickChannelUrl, isKickSlug, KICK_STREAM_ID_PATTERN, parseKickChannelSlug } from '../kickUrls.js'
-import { boundedText, count, dateTimestamp, emptyPage, httpsUrl, MAX_CHANNEL_DESCRIPTION_LENGTH, MAX_DISPLAY_NAME_LENGTH, MAX_TITLE_LENGTH } from './normalize.js'
+import { boundedText, channelResults, count, dateTimestamp, emptyPage, httpsUrl, MAX_CHANNEL_DESCRIPTION_LENGTH, MAX_DISPLAY_NAME_LENGTH, MAX_TITLE_LENGTH } from './normalize.js'
 import { platformFetch, readPlatformResponse } from './request.js'
 import { getPlatformMetadata } from './routes.js'
+import { sleep } from '../sharedUtils.js'
 
 /**
  * Kick's official API needs an account, so this module uses the APIs of its
@@ -10,12 +11,7 @@ import { getPlatformMetadata } from './routes.js'
  * `web.kick.com` by a number. Only the first finds channels, so slugs are the
  * channel IDs here.
  *
- * @typedef {import('./types.js').Platform} Platform
- * @typedef {import('./types.js').PlatformChannel} PlatformChannel
- * @typedef {import('./types.js').PlatformChannelTab} PlatformChannelTab
- * @typedef {import('./types.js').PlatformFetch} PlatformFetch
- * @typedef {import('./types.js').PlatformItem} PlatformItem
- * @typedef {import('./types.js').PlatformPage} PlatformPage
+ * @import { Platform, PlatformChannel, PlatformChannelTab, PlatformFetch, PlatformItem, PlatformPage } from './types.js'
  * @typedef {{ signal?: AbortSignal, perWindow?: number }} RequestOptions requests in the background have a `perWindow`, and wait until fewer started in the last window
  */
 
@@ -53,25 +49,6 @@ let pausedUntil = 0
 let keepsRejecting = false
 
 /**
- * @param {number} ms
- * @param {AbortSignal} [signal]
- * @returns {Promise<void>}
- */
-function delay(ms, signal) {
-  return new Promise((resolve, reject) => {
-    const abort = () => {
-      clearTimeout(timer)
-      reject(signal?.reason)
-    }
-    const timer = setTimeout(() => {
-      signal?.removeEventListener('abort', abort)
-      resolve()
-    }, ms)
-    signal?.addEventListener('abort', abort, { once: true })
-  })
-}
-
-/**
  * Waits until a request in the background may start.
  * @param {RequestOptions} options
  */
@@ -90,7 +67,7 @@ async function takeTurn({ signal, perWindow }) {
       requestTimes.push(now)
       return
     }
-    await delay(wait, signal)
+    await sleep(wait, signal)
   }
 }
 
@@ -448,10 +425,7 @@ const kick = {
     return {
       // Only the best channels Kick sends at once: there is no next page to
       // belong to, and a response naming far more must not mount them all
-      results: data.channels.slice(0, SEARCH_RESULTS).flatMap((/** @type {any} */ entry) => {
-        const channel = entry?.is_banned === true ? null : parseChannel(entry)
-        return channel ? [{ kind: /** @type {const} */ ('channel'), channel }] : []
-      }),
+      results: data.channels.slice(0, SEARCH_RESULTS).flatMap((/** @type {any} */ entry) => channelResults(entry?.is_banned === true ? null : parseChannel(entry))),
       continuation: null
     }
   },

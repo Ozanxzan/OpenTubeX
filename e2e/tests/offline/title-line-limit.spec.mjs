@@ -1,4 +1,4 @@
-import { chooseSelectOption, test, expect, goTo, goToSettingsSection, latestSettings, readDatastore } from '../../helpers/app.mjs'
+import { chooseSelectOption, test, expect, goTo, goToSettingsSection, readSettings } from '../../helpers/app.mjs'
 import { waitForPlayback } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 
@@ -49,9 +49,9 @@ async function chooseTitleLines(page, lines) {
   const appearance = await goToSettingsSection(page, 'content-appearance')
   const select = appearance.locator('.select').filter({
     has: page.getByRole('combobox', { name: 'Title lines' })
-  }).locator('select')
+  }).locator('.select-text')
   await chooseSelectOption(select, String(lines))
-  await expect(select).toHaveValue(String(lines))
+  await expect(select).toHaveAttribute('data-value', String(lines))
   await page.locator('.settingsWindow').getByRole('button', { name: 'Close', exact: true }).click()
   await expect(page.locator('.settingsWindow')).toBeHidden()
 }
@@ -133,12 +133,12 @@ test.describe('title line limit', { tag: '@scale' }, () => {
 
     await chooseTitleLines(page, 1)
     await expectClamped(playlist, LONG_PLAYLIST, 1)
-    await expect.poll(() => latestSettings(readDatastore(app.userDataDir, 'settings')).titleLineLimit).toBe(1)
+    await expect.poll(() => readSettings(app.userDataDir).titleLineLimit).toBe(1)
 
     await chooseTitleLines(page, 0)
     await expect(page.locator(':root')).not.toHaveClass(/\blimitTitleLines\b/)
     await expectClamped(playlist, LONG_PLAYLIST, 0)
-    await expect.poll(() => latestSettings(readDatastore(app.userDataDir, 'settings')).titleLineLimit).toBe(0)
+    await expect.poll(() => readSettings(app.userDataDir).titleLineLimit).toBe(0)
     await goTo(page, 'history')
     await expectClamped(long, LONG_TITLE, 0)
   })

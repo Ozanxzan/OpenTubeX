@@ -31,141 +31,30 @@
           class="settingsBreadcrumb"
           aria-live="polite"
         >
-          <span
-            v-if="isStandaloneViewOpen"
-            class="settingsBreadcrumbLabel"
+          <template
+            v-for="({ title, icon, open, hidden, class: crumbClass, iconClass }, index) in breadcrumbs"
+            :key="index"
           >
             <FtIcon
-              class="settingsWindowIcon"
-              :icon="standaloneViewIcon"
-              aria-hidden="true"
-            />
-            <span class="settingsBreadcrumbText">{{ windowTitle }}</span>
-          </span>
-          <button
-            v-else-if="showBackButton"
-            v-show="isInDesktopView"
-            type="button"
-            class="settingsBreadcrumbRoot"
-            @click="returnToSettingsMenu"
-          >
-            <FtIcon
-              class="settingsWindowIcon"
-              :icon="['fas', 'gear']"
-              aria-hidden="true"
-            />
-            <span class="settingsBreadcrumbText">{{ t('Settings.Settings') }}</span>
-          </button>
-          <span
-            v-else
-            class="settingsBreadcrumbLabel settingsBreadcrumbRootLabel"
-          >
-            <FtIcon
-              class="settingsWindowIcon"
-              :icon="['fas', 'gear']"
-              aria-hidden="true"
-            />
-            <span class="settingsBreadcrumbText">{{ t('Settings.Settings') }}</span>
-          </span>
-          <template v-if="unlocked && !isStandaloneViewOpen && currentSectionTitle">
-            <FtIcon
-              v-show="isInDesktopView"
+              v-if="index > 0"
+              v-show="!breadcrumbs[index - 1].hidden"
               class="settingsBreadcrumbSeparator"
               :icon="['fas', 'angle-right']"
             />
-            <button
-              v-if="subpageTitle || openSectionTabItem"
-              type="button"
-              class="settingsBreadcrumbParent"
-              @click="returnToCategory"
+            <component
+              :is="open ? 'button' : 'span'"
+              v-show="!hidden"
+              :type="open ? 'button' : null"
+              :class="crumbClass ?? (open ? 'settingsBreadcrumbParent' : 'settingsBreadcrumbLabel')"
+              @click="open && open()"
             >
               <FtIcon
-                v-if="currentSectionIcon"
-                class="settingsBreadcrumbCategoryIcon"
-                :icon="currentSectionIcon"
-                aria-hidden="true"
+                v-if="icon"
+                :class="iconClass ?? 'settingsBreadcrumbCategoryIcon'"
+                :icon="icon"
               />
-              <span class="settingsBreadcrumbText">{{ currentSectionTitle }}</span>
-            </button>
-            <span
-              v-else
-              class="settingsBreadcrumbLabel"
-            >
-              <FtIcon
-                v-if="currentSectionIcon"
-                class="settingsBreadcrumbCategoryIcon"
-                :icon="currentSectionIcon"
-                aria-hidden="true"
-              />
-              <span class="settingsBreadcrumbText">{{ currentSectionTitle }}</span>
-            </span>
-          </template>
-          <template v-if="unlocked && !isStandaloneViewOpen && openSectionTabItem">
-            <FtIcon
-              class="settingsBreadcrumbSeparator"
-              :icon="['fas', 'angle-right']"
-            />
-            <button
-              v-if="subpageTitle"
-              type="button"
-              class="settingsBreadcrumbParent"
-              @click="returnFromSubpages"
-            >
-              <FtIcon
-                class="settingsBreadcrumbCategoryIcon"
-                :icon="openSectionTabItem.icon"
-                aria-hidden="true"
-              />
-              <span class="settingsBreadcrumbText">{{ openSectionTabItem.label }}</span>
-            </button>
-            <span
-              v-else
-              class="settingsBreadcrumbLabel"
-            >
-              <FtIcon
-                class="settingsBreadcrumbCategoryIcon"
-                :icon="openSectionTabItem.icon"
-                aria-hidden="true"
-              />
-              <span class="settingsBreadcrumbText">{{ openSectionTabItem.label }}</span>
-            </span>
-          </template>
-          <template v-if="unlocked && !isStandaloneViewOpen && subpageTitle">
-            <template
-              v-for="(parent, depth) in parentSubpages"
-              :key="depth"
-            >
-              <FtIcon
-                class="settingsBreadcrumbSeparator"
-                :icon="['fas', 'angle-right']"
-              />
-              <button
-                type="button"
-                class="settingsBreadcrumbParent"
-                @click="returnFromSubpages(depth + 1)"
-              >
-                <FtIcon
-                  v-if="parent.icon"
-                  class="settingsBreadcrumbCategoryIcon settingsBreadcrumbSubpageIcon"
-                  :icon="parent.icon"
-                  aria-hidden="true"
-                />
-                <span class="settingsBreadcrumbText">{{ parent.title }}</span>
-              </button>
-            </template>
-            <FtIcon
-              class="settingsBreadcrumbSeparator"
-              :icon="['fas', 'angle-right']"
-            />
-            <span class="settingsBreadcrumbLabel">
-              <FtIcon
-                v-if="subpageIcon"
-                class="settingsBreadcrumbCategoryIcon settingsBreadcrumbSubpageIcon"
-                :icon="subpageIcon"
-                aria-hidden="true"
-              />
-              <span class="settingsBreadcrumbText">{{ subpageTitle }}</span>
-            </span>
+              <span class="settingsBreadcrumbText">{{ title }}</span>
+            </component>
           </template>
           <span
             v-show="protectedSettingsVisible"
@@ -278,47 +167,43 @@
       class="settingsPage"
       :class="{ compactSettings: !isInDesktopView }"
     >
-      <template v-if="isAboutOpen">
-        <div
-          ref="standaloneScrollRef"
-          v-overlay-scrollbars
-          class="settingsSubpageScroll settingsAboutPage"
-        >
-          <About />
-        </div>
-      </template>
-      <template v-else-if="isDownloadsOpen">
-        <div
-          ref="standaloneScrollRef"
-          v-overlay-scrollbars
-          class="settingsSubpageScroll settingsDownloadsPage"
-        >
-          <Downloads />
-        </div>
-      </template>
+      <div
+        v-if="isAboutOpen"
+        ref="standaloneScrollRef"
+        v-overlay-scrollbars
+        class="settingsSubpageScroll settingsAboutPage"
+      >
+        <About />
+      </div>
+      <div
+        v-else-if="isDownloadsOpen"
+        ref="standaloneScrollRef"
+        v-overlay-scrollbars
+        class="settingsSubpageScroll settingsDownloadsPage"
+      >
+        <Downloads />
+      </div>
       <SettingsView
         v-if="hasUnlockedSettings"
         :active="canNavigateSettings && !isStandaloneViewOpen"
       >
-        <template v-if="renderedProfileManagerOpen">
-          <div
-            v-show="protectedSettingsVisible"
-            ref="profileManagerScrollRef"
-            v-overlay-scrollbars
-            class="settingsSubpageScroll"
-            @scroll.passive="clampProfileManagerScroll"
-          >
-            <ProfileSettings />
-          </div>
-        </template>
-        <template v-else-if="renderedKeyboardShortcutPromptOpen">
-          <div
-            v-show="protectedSettingsVisible"
-            class="settingsSubpageScroll settingsKeyboardShortcutPage"
-          >
-            <FtKeyboardShortcutPrompt />
-          </div>
-        </template>
+        <div
+          v-if="renderedProfileManagerOpen"
+          v-show="protectedSettingsVisible"
+          ref="profileManagerScrollRef"
+          v-overlay-scrollbars
+          class="settingsSubpageScroll"
+          @scroll.passive="clampProfileManagerScroll"
+        >
+          <ProfileSettings />
+        </div>
+        <div
+          v-else-if="renderedKeyboardShortcutPromptOpen"
+          v-show="protectedSettingsVisible"
+          class="settingsSubpageScroll settingsKeyboardShortcutPage"
+        >
+          <FtKeyboardShortcutPrompt />
+        </div>
         <template v-else>
           <FtSettingsMenu
             v-show="protectedSettingsVisible && !subpageTitle && (isInDesktopView || (!activeSection && settingsSearchQuery === ''))"
@@ -369,7 +254,6 @@
                 >
                   <FtIcon
                     :icon="tab.icon"
-                    aria-hidden="true"
                   />
                   <span class="materialTabLabel">{{ tab.label }}</span>
                 </button>
@@ -417,7 +301,7 @@
                 :is="activeSettingsSectionComponent"
                 v-else-if="activeSettingsSection && activeSettingsSectionComponent"
                 :id="activeSettingsSection.tabs ? sectionTabPanelId : undefined"
-                :key="activeSettingsSection.renderKey ?? activeSettingsSection.type"
+                :key="activeSettingsSection.type"
                 :active-tab="activeSectionTab"
                 class="section"
                 :style="{ '--settings-icon-hue': activeSettingsSection.hue }"
@@ -473,7 +357,7 @@
                       @click="openSearchResult(result.section.type, result.match)"
                     >
                       <span
-                        class="settingsSearchResultIcon"
+                        class="categoryIcon"
                         aria-hidden="true"
                       >
                         <FtIcon :icon="result.match.icon ?? result.section.icon" />
@@ -646,13 +530,12 @@ import {
   restoreOverlayScrollTop,
   updateOverlayScrollbars
 } from '../../helpers/overlayScrollbars'
-import { initializePlatformInfo, isLinuxWayland, supportsAutoPictureInPictureMinimize } from '../../helpers/platform'
+import { isLinuxWayland, supportsAutoPictureInPictureMinimize } from '../../helpers/platform'
 import { getWindowFieldPlacement } from '../../helpers/fixedBackground'
 import { getViewportHeight, getViewportWidth } from '../../helpers/viewport'
 import { createFrameWrite } from '../../helpers/frameWrite'
 import {
   createSettingsSearchIndex,
-  findSettingsSearchTab,
   normalizeSettingsSearchText,
   searchSettings,
   settingsSearchNavigationKey,
@@ -663,7 +546,7 @@ import { SETTINGS_SEARCH_SUBPAGE_TITLES } from '../../helpers/settings-search-co
 import { isComposingKey } from '../../helpers/imeComposition'
 import { isRendered } from '../../helpers/rendered'
 import { createSettingsSectionLoader } from '../../helpers/settingsSectionLoader'
-import { getLocalStorageItem, setLocalStorageItem } from '../../helpers/safeLocalStorage'
+import { readStoredJson, writeStored } from '../../helpers/deviceStorage'
 
 const USING_ELECTRON = !!process.env.IS_ELECTRON
 // Short queries match hundreds of settings, so search renders the best ones
@@ -673,7 +556,6 @@ const IS_CAPACITOR = !!process.env.IS_CAPACITOR
 const phoneLayout = usePhoneLayout()
 const automaticTabletViewport = usePhoneLayout('(min-width: 768px)')
 const SUPPORTS_LOCAL_API = !!process.env.SUPPORTS_LOCAL_API
-const IS_MAC = process.platform === 'darwin'
 const SETTINGS_DESKTOP_WIDTH_THRESHOLD = 760
 const SETTINGS_BOUNDS_STORAGE_KEY = 'opentubex-settings-window-bounds'
 const WINDOW_MARGIN = 12
@@ -699,7 +581,6 @@ const emit = defineEmits(['search-target-opened'])
 
 const { locale, t } = useI18n()
 const normalizeSearchText = value => normalizeSettingsSearchText(value, locale.value)
-initializePlatformInfo()
 const settingsSearchSubsectionTargets = computed(() => ({
   subscriptions: [{
     search: t('Settings.Subscription Settings.Subscription Settings'),
@@ -753,9 +634,7 @@ const sectionTabPanelId = `${sectionTabIdPrefix}-panel`
  */
 const subpageStack = shallowRef([])
 const currentSubpage = computed(() => subpageStack.value.at(-1) ?? null)
-const parentSubpages = computed(() => subpageStack.value.slice(0, -1))
 const subpageTitle = computed(() => currentSubpage.value?.title ?? '')
-const subpageIcon = computed(() => currentSubpage.value?.icon ?? null)
 const subpageFlush = computed(() => currentSubpage.value?.flush ?? false)
 
 /**
@@ -767,26 +646,25 @@ function closeSubpagesFrom(depth = 0, closedSelf = false) {
   if (depth >= subpageStack.value.length) return
   subpageStack.value = subpageStack.value.slice(0, depth)
   closing.reverse().forEach(({ close }) => close())
-  restoreParentSubpageScroll()
+  restoreSubpageScroll()
 }
 
 function closeAllSubpages() {
   closeSubpagesFrom(0)
 }
 
-function restoreParentSubpageScroll() {
-  const parent = currentSubpage.value
-  if (!parent) return
-  // The parent was hidden, and a flush child does not scroll the shared viewport.
+function restoreSubpageScroll() {
+  const subpage = currentSubpage.value
+  if (!subpage) return
+  // A parent was hidden, and a flush child does not scroll the shared viewport.
   nextTick(() => {
-    if (currentSubpage.value === parent && settingsSubpageContentRef.value) {
-      restoreOverlayScrollTop(settingsSubpageContentRef.value, parent.scrollTop)
+    if (currentSubpage.value === subpage && settingsSubpageContentRef.value) {
+      restoreOverlayScrollTop(settingsSubpageContentRef.value, subpage.scrollTop)
     }
   })
 }
 let settingsResizeObserver = null
 let settingsSectionResizeObserver = null
-let observationScheduled = false
 let boundsSaveTimer = null
 let boundsAnimation = null
 let searchHighlightTimer = null
@@ -847,7 +725,8 @@ const showMinimizeButton = computed(() => {
   if (isMaximizationForced.value) return false
   if (isDownloadsOpen.value) return !store.getters.getMoveDownloadsToAppHeader
   if (isAboutOpen.value) return true
-  return !store.getters.getMoveSettingsToAppHeader
+  // The web build has no Settings button in the header to close the window to.
+  return !process.env.IS_NATIVE || !store.getters.getMoveSettingsToAppHeader
 })
 const isKeyboardShortcutPromptOpen = computed(() => store.getters.getIsKeyboardShortcutPromptShown)
 const isSettingsWindowMinimized = computed(() => store.getters.getSettingsWindowMinimized)
@@ -937,12 +816,6 @@ function handleShownSettingsInteraction(event) {
   if (event.type === 'keydown' && event.target.closest?.('.settingsSearchResults')) return
   cancelPendingSettingsNavigation()
 }
-// Keys that make the kept-alive category render again after a change to what it shows
-const SETTINGS_SECTION_RENDER_KEYS = {
-  general: 'general-without-navigation-history',
-  'add-ons': 'add-ons-standalone-voice-over',
-  privacy: 'privacy-with-navigation-history'
-}
 const settingsSectionComponents = computed(() => getSettingsCategories({
   // Builds without yt-dlp still save thumbnails
   supportsDownloads: supportsThumbnailSaving,
@@ -955,7 +828,6 @@ const settingsSectionComponents = computed(() => getSettingsCategories({
   supportsTabs: USING_ELECTRON || IS_CAPACITOR
 }).map(({ titleKey, descriptionKey, tabs, aliases: _aliases, ...category }) => ({
   ...category,
-  renderKey: SETTINGS_SECTION_RENDER_KEYS[category.type],
   // eslint-disable-next-line @intlify/vue-i18n/no-dynamic-keys
   title: t(titleKey),
   // eslint-disable-next-line @intlify/vue-i18n/no-dynamic-keys
@@ -976,7 +848,6 @@ const settingsSearchableValues = computed(() => createSettingsSearchIndex({
   capacitorTabletLayout: usesCapacitorTabletLayout(store.getters.getCapacitorLayoutMode, automaticTabletViewport.value),
   isIos: !!process.env.IS_IOS,
   supportsLocalApi: SUPPORTS_LOCAL_API,
-  isMac: IS_MAC,
   isLinuxWayland: isLinuxWayland.value,
   supportsAutoPictureInPictureMinimize: supportsAutoPictureInPictureMinimize.value,
 }))
@@ -998,7 +869,7 @@ provide(settingsSearchNavigationKey, {
     // that open their tooltip on focus.
     const control = target?.matches(focusable)
       ? target
-      : target?.querySelector('input, select, textarea') ?? target?.querySelector(focusable)
+      : target?.querySelector('input, [role="combobox"], textarea') ?? target?.querySelector(focusable)
     settingsWindowRef.value?.focus({ preventScroll: true })
     control?.focus({ preventScroll: true })
   }
@@ -1143,6 +1014,28 @@ const showBackButton = computed(() => {
 const unlocked = ref(store.getters.getSettingsPassword === '')
 // Mount pages after the first unlock, then hide them while settings is locked.
 const hasUnlockedSettings = ref(unlocked.value && !isStandaloneViewOpen.value)
+/** The location of the shown page. Its parents open when clicked. */
+const breadcrumbs = computed(() => {
+  if (isStandaloneViewOpen.value) return [{ title: windowTitle.value, icon: standaloneViewIcon.value, iconClass: 'settingsWindowIcon' }]
+
+  const root = { title: t('Settings.Settings'), icon: ['fas', 'gear'], iconClass: 'settingsWindowIcon' }
+  const crumbs = [showBackButton.value
+    ? { ...root, class: 'settingsBreadcrumbRoot', open: returnToSettingsMenu, hidden: !isInDesktopView.value }
+    : { ...root, class: 'settingsBreadcrumbLabel settingsBreadcrumbRootLabel' }]
+  if (!unlocked.value) return crumbs
+
+  const tab = openSectionTabItem.value
+  if (currentSectionTitle.value) {
+    crumbs.push({ title: currentSectionTitle.value, icon: currentSectionIcon.value, open: (subpageTitle.value || tab) && returnToCategory })
+  }
+  if (tab) crumbs.push({ title: tab.label, icon: tab.icon, open: subpageTitle.value && closeAllSubpages })
+  return [...crumbs, ...subpageStack.value.map(({ title, icon }, depth, { length }) => ({
+    title,
+    icon,
+    iconClass: 'settingsBreadcrumbCategoryIcon settingsBreadcrumbSubpageIcon',
+    open: depth < length - 1 && (() => returnFromSubpages(depth + 1))
+  }))]
+})
 const canNavigateSettings = computed(() => unlocked.value && store.getters.getSettingsWindowOpen)
 const protectedSettingsVisible = computed(() => unlocked.value && !isStandaloneViewOpen.value)
 const renderedProfileManagerOpen = ref(isProfileManagerOpen.value)
@@ -1187,6 +1080,8 @@ provide(settingsSubpageKey, {
     const parent = stack.at(-1)
     if (parent) parent.scrollTop = settingsSubpageContentRef.value?.scrollTop ?? 0
     subpageStack.value = [...stack, { title, icon, flush, close, scrollTop: 0 }]
+    // The shared viewport keeps the offset of the subpage it showed before.
+    restoreSubpageScroll()
   },
   close(close) {
     const index = subpageStack.value.findIndex(entry => entry.close === close)
@@ -1206,7 +1101,6 @@ onUpdated(() => {
 })
 let removeAndroidBackView = null
 onMounted(() => {
-  handleMounted()
   if (process.env.IS_ANDROID && settingsWindowRef.value) {
     removeAndroidBackView = registerAndroidBackView(settingsWindowRef.value, options => createAndroidBackSlidePreview({
       ...options,
@@ -1393,12 +1287,7 @@ function handleMounted() {
         : settingsSearchInputRef.value ?? settingsCloseButtonRef.value
     initialFocus?.focus()
   })
-  if (settingsResizeObserver !== null || observationScheduled) {
-    return
-  }
-  observationScheduled = true
   nextTick(() => {
-    observationScheduled = false
     const element = settingsWindowRef.value
     if (!element) return
     handleResize(element.clientWidth)
@@ -1429,7 +1318,6 @@ function handleMounted() {
 }
 
 function stopObserving() {
-  observationScheduled = false
   settingsResizeObserver?.disconnect()
   settingsResizeObserver = null
   clearPendingContentScrollTop()
@@ -1440,7 +1328,7 @@ function stopObserving() {
 
 // A closed window does no work, and stopResizing clamps both views once a
 // resize gesture ends.
-useScrollClamp(profileManagerScrollRef, () => profileManagerScrollRef.value?.firstElementChild, {
+const scheduleProfileManagerScrollClamp = useScrollClamp(profileManagerScrollRef, () => profileManagerScrollRef.value?.firstElementChild, {
   enabled: () => windowActive.value && protectedSettingsVisible.value && resizeSession === null
 })
 const scheduleStandaloneScrollClamp = useScrollClamp(standaloneScrollRef, () => standaloneScrollRef.value?.firstElementChild, {
@@ -1466,7 +1354,7 @@ function clampWindowContentScroll() {
 function clampProfileManagerScroll() {
   const content = profileManagerScrollRef.value
   const profileManager = content?.firstElementChild
-  if (content && profileManager instanceof HTMLElement) {
+  if (profileManager && isOverlayScrollTopOutOfBounds(content, profileManager)) {
     clampOverlayScrollTop(content, profileManager)
   }
 }
@@ -1788,9 +1676,8 @@ async function openSearchResult(sectionType, match) {
 
   const { label } = match
   const normalizedLabel = normalizeSearchText(label.trim())
-  const searchTab = findSettingsSearchTab(match)
-  if (searchTab) {
-    await activateSectionTab(searchTab)
+  if (match.tab) {
+    await activateSectionTab(match.tab)
     await nextTick()
     if (superseded()) return false
   }
@@ -2468,13 +2355,11 @@ function dragWindow(event) {
   })
   // Updating reactive bounds here also rerenders the settings controls and their
   // scrollbar directives. Only commit the final bounds when the drag stops.
-  dragLiveBoundsWrite.schedule(() => applyLiveBounds(false))
+  liveBoundsWrite.schedule(() => applyLiveBounds(false))
 }
 
-/** @type {number | null} */
-let resizeLiveBoundsFrame = null
-// The window follows the latest drag position once per frame.
-const dragLiveBoundsWrite = createFrameWrite()
+// The window follows the latest drag or resize position once per frame.
+const liveBoundsWrite = createFrameWrite()
 
 function applyLiveBounds(includeSize = true) {
   if (!liveBounds || !settingsWindowRef.value) return
@@ -2486,19 +2371,10 @@ function applyLiveBounds(includeSize = true) {
   }
 }
 
-function flushResizeLiveBounds() {
-  resizeLiveBoundsFrame = null
-  applyLiveBounds(true)
-}
-
 function commitLiveBounds() {
   // The committed bounds render only where they differ from the last ones,
   // so the window must already show the final bounds.
-  dragLiveBoundsWrite.flush()
-  if (resizeLiveBoundsFrame !== null) {
-    cancelAnimationFrame(resizeLiveBoundsFrame)
-    flushResizeLiveBounds()
-  }
+  liveBoundsWrite.flush()
   if (liveBounds === null) return
   windowBounds.value = liveBounds
   liveBounds = null
@@ -2577,7 +2453,7 @@ function resizeWindow(event) {
     height: bottom - top
   }
   // As with dragging, commit the reactive bounds only when the resize stops.
-  resizeLiveBoundsFrame ??= requestAnimationFrame(flushResizeLiveBounds)
+  liveBoundsWrite.schedule(() => applyLiveBounds())
 }
 
 function stopResizing(event) {
@@ -2596,7 +2472,7 @@ function stopResizing(event) {
     }
   }
   clampWindowContentScroll()
-  clampProfileManagerScroll()
+  scheduleProfileManagerScrollClamp()
 }
 
 function handleViewportResize() {
@@ -2655,16 +2531,10 @@ function getCenteredBounds() {
 }
 
 function getInitialBounds() {
-  try {
-    const saved = JSON.parse(getLocalStorageItem(SETTINGS_BOUNDS_STORAGE_KEY))
-    if ([saved?.x, saved?.y, saved?.width, saved?.height].every(Number.isFinite)) {
-      hasPlacedBounds = true
-      return clampBounds(saved)
-    }
-  } catch {
-    // Ignore corrupt state and use the centered default.
-  }
-  return getCenteredBounds()
+  const saved = readStoredJson(SETTINGS_BOUNDS_STORAGE_KEY)
+  if (![saved?.x, saved?.y, saved?.width, saved?.height].every(Number.isFinite)) return getCenteredBounds()
+  hasPlacedBounds = true
+  return clampBounds(saved)
 }
 
 // Only a placement the user chose is remembered. Saving the default would pin it
@@ -2673,11 +2543,11 @@ function scheduleBoundsSave() {
   if (!hasPlacedBounds) return
   if (boundsSaveTimer !== null) clearTimeout(boundsSaveTimer)
   boundsSaveTimer = setTimeout(() => {
-    // Bounds are convenience state; storage can be unavailable or full.
-    setLocalStorageItem(SETTINGS_BOUNDS_STORAGE_KEY, JSON.stringify(windowBounds.value))
     boundsSaveTimer = null
+    writeStored(SETTINGS_BOUNDS_STORAGE_KEY, JSON.stringify(windowBounds.value))
   }, 150)
 }
 </script>
 
+<style scoped src="../../components/FtSettingsMenu/categoryIcon.css" />
 <style scoped src="./Settings.css" />

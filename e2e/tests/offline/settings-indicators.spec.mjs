@@ -22,10 +22,10 @@ test.describe('settings', () => {
     const setting = appearance.locator('.select').filter({
       has: page.getByRole('combobox', { name: 'Thumbnail preference' })
     })
-    const select = setting.locator('select')
+    const select = setting.locator('.select-text')
 
     await chooseSelectOption(select, 'blur')
-    await expect(select).toHaveValue('blur')
+    await expect(select).toHaveAttribute('data-value', 'blur')
 
     const resetButton = setting.getByRole('button', {
       name: 'Reset this setting to its default'
@@ -40,7 +40,7 @@ test.describe('settings', () => {
         thumbnailPreference: store.getters.getThumbnailPreference
       }
     })).toEqual({ blurThumbnails: false, thumbnailPreference: '' })
-    await expect(select).toHaveValue('')
+    await expect(select).toHaveAttribute('data-value', '')
     await expect(resetButton).toHaveCount(0)
   })
 })
@@ -70,10 +70,7 @@ test.describe('synced setting indicators', () => {
       .getByRole('button', { name: 'Sync this setting', exact: true })
     await expect(enable).toBeVisible()
     await enable.click()
-    await expect.poll(() => page.evaluate(() => {
-      const store = window.$store
-      return store.state.settings.syncServerSettingsExcluded
-    })).not.toContain('subscriptionChannelSettings')
+    await expect.poll(() => page.evaluate(() => window.$store.state.settings.syncServerSettingsExcluded)).not.toContain('subscriptionChannelSettings')
     await page.reload()
     const reloaded = await goToSettingsSection(page, 'channel')
     await expect(reloaded.locator('.manageButton').filter({ hasText: 'Subscription settings' })

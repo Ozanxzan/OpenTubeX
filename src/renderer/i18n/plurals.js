@@ -167,7 +167,7 @@ export function selectPluralForm(locale, message, choice) {
 function createPluralRule(locale) {
   // Resolved on first use: every locale gets a rule when the app starts, but
   // only the active locale and its fallbacks are ever asked.
-  /** @type {{ pluralRules: Intl.PluralRules, categories: string[] } | null | undefined} */
+  /** @type {{ pluralRules: Intl.PluralRules, categories: string[] } | undefined} */
   let resolved
 
   return (choice, choicesLength, defaultRule) => {

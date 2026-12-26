@@ -1581,34 +1581,26 @@ export function createLocalFeedParsers(shouldHideMembersOnly, preferOriginalChan
                 pushParsedRun(text)
                 break
               }
-              let url
-              try {
-                url = new URL(rawUrl, 'https://www.youtube.com')
-              } catch {
+              const url = URL.parse(rawUrl, 'https://www.youtube.com')
+              if (!url) {
                 pushParsedRun(text)
                 break
               }
               if (url.hostname === 'www.youtube.com' && url.pathname === '/redirect' && url.searchParams.has('q')) {
                 // remove utm tracking parameters
                 const realURLStr = url.searchParams.get('q')
-                let realURL
-                let schemeless = false
-                try {
-                  realURL = new URL(realURLStr)
-                } catch {
-                  schemeless = true
-                }
+                let realURL = URL.parse(realURLStr)
+                let schemeless = !realURL
                 // YouTube also sends destinations without a scheme, such as
                 // example.org/shop and paths on itself, such as /shop. One
                 // with a port, example.org:8080/shop, parses as a scheme
                 // named after its host instead of failing.
                 if (schemeless || /^[\w-]+(?:\.[\w-]+)*:\d+(?:[/?#]|$)/.test(realURLStr)) {
                   schemeless = true
-                  try {
-                    realURL = realURLStr.startsWith('/')
-                      ? new URL(realURLStr, 'https://www.youtube.com')
-                      : new URL(`https://${realURLStr}`)
-                  } catch {
+                  realURL = realURLStr.startsWith('/')
+                    ? URL.parse(realURLStr, 'https://www.youtube.com')
+                    : URL.parse(`https://${realURLStr}`)
+                  if (!realURL) {
                     pushParsedRun(text)
                     break
                   }

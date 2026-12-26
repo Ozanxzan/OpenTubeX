@@ -1,6 +1,6 @@
 // @ts-check
 import { app, session } from 'electron'
-import { lstat, readdir, rm, stat } from 'node:fs/promises'
+import { lstat, readdir, rm } from 'node:fs/promises'
 import { basename, join } from 'node:path'
 
 import { IpcChannels } from '../constants'
@@ -116,20 +116,13 @@ const BROWSER_RUNTIME_ENTRIES = [
   'shared_proto_db'
 ]
 
-async function fileSize(filePath) {
-  try {
-    const fileStat = await stat(filePath)
-    return fileStat.isFile() ? fileStat.size : 0
-  } catch (error) {
-    if (error?.code === 'ENOENT') return 0
-    throw error
-  }
-}
-
 async function entrySize(entryPath) {
   try {
     const entryStat = await lstat(entryPath)
-    if (entryStat.isDirectory()) return directorySize(entryPath)
+    if (entryStat.isDirectory()) {
+      const sizes = await profileEntrySizes(entryPath)
+      return sumEntries(sizes, [...sizes.keys()])
+    }
     if (entryStat.isFile()) return entryStat.size
     return 0
   } catch (error) {
@@ -147,8 +140,9 @@ async function profileEntrySizes(directoryPath) {
     throw error
   }
 
+  // An entry that can't be read is not a number, and neither is any sum with it, so the others stay known
   return new Map(await Promise.all(entries.map(async entry => (
-    [entry, await entrySize(join(directoryPath, entry))]
+    [entry, await readSize(() => entrySize(join(directoryPath, entry)), entry) ?? NaN]
   ))))
 }
 
@@ -166,25 +160,7 @@ async function readSize(read, label) {
   }
 }
 
-export async function directorySize(directoryPath) {
-  let entries
-  try {
-    entries = await readdir(directoryPath, { withFileTypes: true })
-  } catch (error) {
-    if (error?.code === 'ENOENT') return 0
-    throw error
-  }
-
-  const sizes = await Promise.all(entries.map(entry => {
-    const entryPath = join(directoryPath, entry.name)
-    if (entry.isDirectory()) return directorySize(entryPath)
-    if (entry.isFile()) return fileSize(entryPath)
-    return 0
-  }))
-  return sizes.reduce((total, size) => total + size, 0)
-}
-
-export async function getStorageUsage() {
+async function getStorageUsage() {
   const userDataPath = app.getPath('userData')
   const entrySizes = await readSize(() => profileEntrySizes(userDataPath), 'profile directory')
   const fileEntries = Object.entries(USER_DATA_FILES).map(([key, fileNames]) => (
@@ -219,12 +195,11 @@ export async function getStorageUsage() {
 
   return {
     ...categorizedUsage,
-    otherProfileData,
-    profileTotal
+    otherProfileData
   }
 }
 
-export async function clearStorage(category) {
+async function clearStorage(category) {
   const userDataPath = app.getPath('userData')
   switch (category) {
     case 'http-cache':
@@ -245,11 +220,6 @@ export async function clearStorage(category) {
   return true
 }
 
-export async function compactStorageDatabases() {
-  const results = await baseHandlers.compactAllDatastores()
-  return results.every(result => result.status === 'fulfilled')
-}
-
 /**
  * @param {object} options
  * @param {() => Promise<boolean>} options.factoryReset
@@ -258,6 +228,6 @@ export function setupStorageIpc({ factoryReset }) {
   handleTrusted(IpcChannels.STORAGE_GET_USAGE, () => getStorageUsage(), {})
   // Only the focused window may clear data, after the user confirmed it there.
   handleTrusted(IpcChannels.STORAGE_CLEAR, (_event, category) => clearStorage(category), false, { requireFocus: true })
-  handleTrusted(IpcChannels.STORAGE_COMPACT_DATABASES, () => compactStorageDatabases(), false)
+  handleTrusted(IpcChannels.STORAGE_COMPACT_DATABASES, () => baseHandlers.compactAllDatastores(), false)
   handleTrusted(IpcChannels.STORAGE_FACTORY_RESET, () => factoryReset(), false, { requireFocus: true })
 }

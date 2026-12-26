@@ -84,25 +84,13 @@
               :class="{
                 listItemDivider: option.type === 'divider',
                 listItem: option.type !== 'divider',
-                hasIcon: option.icon,
-                active: option.active,
-                disabled: option.disabled
+                active: option.active
               }"
               @click="handleDropdownClick(option, $event)"
               @keydown.enter.exact="handleDropdownClick(option)"
               @keydown.space.exact.prevent="handleDropdownClick(option)"
             >
-              <template v-if="option.type !== 'divider'">
-                <div
-                  v-if="option.icon || option.active"
-                  class="optionIconColumn"
-                >
-                  <FtIcon
-                    :icon="option.active ? ['fas', 'check'] : option.icon"
-                  />
-                </div>
-                <span :class="{ wrapLabel: option.wrapLabel }">{{ option.label }}</span>
-              </template>
+              {{ option.type === 'divider' ? '' : option.label }}
             </li>
           </ul>
         </slot>
@@ -190,7 +178,6 @@
                     :class="{
                       listItemDivider: option.type === 'divider',
                       listItem: option.type !== 'divider',
-                      hasIcon: option.icon,
                       active: option.active,
                       disabled: option.disabled
                     }"
@@ -687,7 +674,7 @@ function handleDropdownFocusOut(event) {
       ftIconButton.value?.contains(nextTarget) ||
       dropdown.value?.contains(nextTarget) ||
       // The context menu of a link in the dropdown opens over it and returns focus when it closes.
-      (nextTarget instanceof Element && nextTarget.closest('.contextMenu') !== null)
+      (nextTarget instanceof Element && nextTarget.closest('.contextMenu, .mobileLinkActions') !== null)
     )
   )
 
@@ -712,15 +699,9 @@ function handleDropdownEscape() {
   if (settingsOverlayActive.value) ftIconButton.value?.firstElementChild?.focus()
 }
 
-function handleDropdownClick(option, event) {
+function handleDropdownClick(option) {
   if (!settingsOverlayActive.value) return
-  if (option.disabled) {
-    if (useModal()) {
-      event?.stopPropagation()
-    }
-
-    return
-  }
+  if (option.disabled) return
 
   emit('click', option.value)
 
@@ -735,8 +716,6 @@ defineExpose({
    * @param {HTMLElement | null} [trigger]
    */
   open: trigger => handleIconClick(null, false, trigger),
-  updateDropdownLayout: keepDropdownInViewport,
-
   hideDropdown: () => {
     setDropdownShown(false)
     if (props.mobileActions) closeMobileSheet()

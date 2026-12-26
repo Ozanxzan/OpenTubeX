@@ -3,7 +3,9 @@ import { createServer } from 'node:http'
 import { gzipSync } from 'node:zlib'
 import test from 'node:test'
 
-import { createMediaServer, parseDlnaDevice, sendAvTransport } from '../../src/main/dlnaCast.js'
+import { sendAvTransport } from '../../src/main/dlnaCast.js'
+import { createMediaServer } from '../../src/main/dlnaMediaServer.js'
+import { parseDlnaDevice } from '../../src/dlnaProtocol.js'
 
 function listen (server) {
   return new Promise(resolve => server.listen(0, '127.0.0.1', () => resolve(server.address().port)))
@@ -278,8 +280,7 @@ test('reads the renderer SOAP playback position for cast recovery', async t => {
 
 test('stops reading a renderer response without a length once it is too large', async t => {
   let sentBytes = 0
-  let closed
-  const responseClosed = new Promise(resolve => { closed = resolve })
+  const { promise: responseClosed, resolve: closed } = Promise.withResolvers()
   const renderer = createServer((request, response) => {
     // Chunked and endless, so neither Content-Length nor the timeout limits it
     response.writeHead(200, { 'Content-Type': 'text/xml' })

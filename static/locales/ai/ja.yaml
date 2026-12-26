@@ -473,7 +473,6 @@ History:
   Any Date: 指定なし
 Settings:
   Restart Required: '再起動が必要です'
-  Experimental Badge: 試験的
   YouTube Account Settings:
     Watch Posted Comments: "投稿したコメントへの返信を監視"
     YouTube Account Settings: "YouTube アカウント"
@@ -1384,7 +1383,7 @@ Settings:
     Managed Tools Update Started Template: '{tools}の更新が見つかりました。ダウンロード中…'
     Managed Tools Update Finished Template: '{tools}の更新が完了しました'
     Managed Tools Update Available Template: '{tools}の更新を利用できます。'
-    Managed Tools Update Source Notice: "OpenTubeX は GitHub から直接ダウンロードするため、F-Droid などのアプリストアによる確認は行われません。"
+    Managed Tools Update Source Notice: "アップデートは GitHub から直接提供されるため、F-Droid などのアプリストアによる確認は行われません。"
     Update Managed Tools: 更新
     Managed Tools Download Error Template: '管理対象ツールをダウンロードできませんでした: {errors}'
     Download Folder: ダウンロードフォルダー
@@ -1876,6 +1875,8 @@ Settings:
     Import backup formats: "対応形式: OpenTubeX（.zip）、NewPipeバックアップ（.zip）"
     Feeds Skipped: ポッドキャストやその他のフィードはスキップされました。フォローするには、「登録チャンネル › RSS フィード」で RSS フィードをオンにしてから、そこでファイルをインポートしてください。
   Sync Settings:
+    Deletion Interrupted: "サーバーが応答する前に削除が中断されました。アカウントはすでに削除されている可能性があります。接続を確認して、もう一度お試しください。"
+    Separate profiles not supported: "このバージョンのサーバーは独立したプロフィールの同期に対応していません。そのデータはこのデバイスに残ります。"
     Saved Privacy Key Login Hint: "このデバイスにはこのアカウントのプライバシーキーがまだ保存されているため、プライバシーパスフレーズは空のままでかまいません。"
     Pairing Unavailable: "別のデバイスとペアリングするには、安全なペアリングに対応した https:// アドレスの同期サーバーが必要です。"
     Saved Privacy Key Rejected: "このデバイスに保存されたプライバシーキーでは、同期データのロックを解除できなくなりました。プライバシーパスフレーズを入力してください。"
@@ -3203,6 +3204,7 @@ Tooltips:
     Apply Grayscale To: "「動画と画像」では、インターフェースの色はそのままで、動画、サムネイル、アバターなどのコンテンツをグレーにします。「ダウンロードしていない動画と画像」では、ダウンロード済みの動画もカラーのまま表示します。"
     Daily Watch Time Limit: "視聴統計を同期しているすべてのデバイスで今日視聴した時間を、ショート動画も含めてカウントします。"
     Daily Shorts Limit: "このデバイスで今日視聴したショート動画をカウントします。"
+    Limits Without Watch Statistics: "視聴統計がオフの間に視聴した時間は、アプリを再起動するとカウントされなくなります。"
     Take a Break Reminder: "この時間だけ視聴すると動画を一時停止します。10分以上視聴を中断すると、カウントは最初からやり直しになります。"
     Bedtime Reminder: "開始時刻から終了時刻までの間、動画を一時停止して視聴をやめるようリマインドします。"
     Shorten View Counts: "YouTube がすでに丸めた数値を、14,000 ではなく 1.4万 のように省略表示します。正確な数値は省略せず表示します。"
@@ -3920,6 +3922,7 @@ Text Translation:
   Unknown Language: "このテキストの言語は不明です"
   Already In Language: "このメッセージはすでに{language}です"
   Confirm Download: "このデバイスで{source}→{target}に翻訳するには、{host} から言語モデル（{size}）が必要です。"
+  Confirm Engine Download: "このデバイスで翻訳するには、Mozilla の翻訳エンジン（プログラム）と言語モデル（{size}）が必要です。{host} から直接ダウンロードされるため、F-Droid などのアプリストアによる確認は行われません。"
   Browser Not Allowed To Download: "Mozilla は Firefox と Safari にのみ言語モデルのダウンロードを許可しています。デバイス上で翻訳するには、どちらかでウェブアプリを開いてください。"
 Invidious:
   Errors:

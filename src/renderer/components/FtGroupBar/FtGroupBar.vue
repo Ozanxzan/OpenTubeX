@@ -6,7 +6,6 @@
   >
     <FtTabs
       class="groupTabs"
-      role="tablist"
       :aria-label="t('Subscription Groups.Groups')"
     >
       <button
@@ -22,12 +21,11 @@
         :tabindex="activeId === tab.id ? 0 : -1"
         :data-group-id="tab.id ?? ''"
         @click="selectGroup(tab.id)"
-        @keydown.left.right.home.end="switchGroup($event, tab.id)"
+        @keydown.left.right.home.end="switchGroup"
       >
         <FtIcon
           v-if="tab.icon"
           :icon="getGroupIconProp(tab.icon)"
-          aria-hidden="true"
         />
         <span
           class="groupName"
@@ -54,7 +52,6 @@
       <FtIcon
         v-else
         :icon="['fas', 'ellipsis']"
-        aria-hidden="true"
       />
     </button>
     <div
@@ -89,7 +86,6 @@
       >
         <FtIcon
           :icon="['fas', 'plus']"
-          aria-hidden="true"
         />
         {{ t('Subscription Groups.New Group') }}
       </button>
@@ -107,10 +103,10 @@ import { useI18n } from 'vue-i18n'
 import FtIconButton from '../FtIconButton/FtIconButton.vue'
 import FtTabs from '../FtTabs/FtTabs.vue'
 
-import store from '../../store/index'
 import { openButtonMenu } from '../../helpers/buttonMenu'
 import { getGroupIconProp } from '../../helpers/groups'
 import { isRendered } from '../../helpers/rendered'
+import { selectAdjacentTab } from '../../helpers/tabKeys'
 
 const props = defineProps({
   /**
@@ -290,34 +286,14 @@ function openMoreMenu() {
 }
 
 /**
+ * Ctrl/Cmd+arrows and Shift+Home/End are shortcuts or selection keys, not
+ * tab moves; Alt+arrows navigate back and forward (see selectAdjacentTab).
  * @param {KeyboardEvent} event
- * @param {string | null} focusedGroupId
  */
-function switchGroup(event, focusedGroupId) {
-  // Alt/Cmd+arrows navigate back and forward, Ctrl/Shift+Home/End scroll the page or extend a selection
-  if (event.altKey || event.ctrlKey || event.metaKey ||
+function switchGroup(event) {
+  if (event.ctrlKey || event.metaKey ||
     (event.shiftKey && (event.key === 'Home' || event.key === 'End'))) return
-  event.preventDefault()
-
-  const ids = props.tabs.map(tab => tab.id)
-  let index = ids.indexOf(focusedGroupId)
-  // The tabs follow the reading direction, so left points back in RTL.
-  const forward = (event.key === 'ArrowRight') !== (getComputedStyle(event.currentTarget).direction === 'rtl')
-
-  if (event.key === 'Home') {
-    index = 0
-  } else if (event.key === 'End') {
-    index = ids.length - 1
-  } else if (forward) {
-    index = index >= ids.length - 1 ? 0 : index + 1
-  } else {
-    index = index <= 0 ? ids.length - 1 : index - 1
-  }
-
-  const groupId = ids[index]
-  selectGroup(groupId)
-  nextTick(() => focusTab(groupId))
-  store.dispatch('showOutlines')
+  selectAdjacentTab(event)
 }
 </script>
 

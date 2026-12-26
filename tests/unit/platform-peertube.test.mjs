@@ -411,7 +411,7 @@ test('searches the server the user chose, and SepiaSearch instead of hosts it mu
 
 test('a result page must be that result on an instance, and offsets do not restart', async () => {
   const { fetcher, requests } = fakeFetch({
-    'https://sepiasearch.org/api/v1/search/videos': url => ({
+    'https://sepiasearch.org/api/v1/search/videos': () => ({
       total: 100,
       data: [
         video({ url: 'https://evil.example.test/phish' }),

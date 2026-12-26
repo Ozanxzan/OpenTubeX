@@ -19,6 +19,7 @@ import { getWebViewHeapStatistics } from '../helpers/memoryPressure.js'
 import { findSharedSession, getSyncTabRoute } from '../helpers/sync-sessions.js'
 import { normalizeLegacyTabTitle } from '../../legacyTabTitle.js'
 import { findOpenerTabReplacementId } from '../../tabCloseFocus.js'
+import { readStoredJson } from '../helpers/deviceStorage.js'
 
 const STORAGE_KEY = 'opentubex-capacitor-tabs'
 const SESSION_SAVE_DELAY_MS = 250
@@ -58,8 +59,9 @@ export class CapacitorTabService {
     this.presentationOrder = 0
     this.flushOnHide = () => { if (isAppHidden()) this.flushPersistence() }
     this.flushOnPageHide = () => this.flushPersistence()
-    // Vue sets bound selects and toggles through DOM properties, so their
-    // defaults never match. Only `change` events mark a user's own choice.
+    // Vue sets bound toggles through DOM properties, so their defaults never
+    // match. Only `change` events, and FtSelect's `selectchange`, mark a
+    // user's own choice.
     this.changedControls = new WeakSet()
     this.recordControlChange = event => this.changedControls.add(event.target)
     this.sessionGeneration = 0
@@ -75,7 +77,7 @@ export class CapacitorTabService {
     if (this.initialized) return
 
     const startupBehavior = this.store.getters.getStartupBehavior ?? 'loadLastActiveTab'
-    const persisted = startupBehavior === 'emptySession' ? null : readPersistedSession()
+    const persisted = startupBehavior === 'emptySession' ? null : readStoredJson(STORAGE_KEY)
     const initialRoute = currentRoute.path === '/'
       ? this.router.resolve(`/${this.store.getters.getLandingPage}`)
       : currentRoute
@@ -146,6 +148,7 @@ export class CapacitorTabService {
 
     globalThis.document?.addEventListener('visibilitychange', this.flushOnHide)
     globalThis.document?.addEventListener('change', this.recordControlChange, true)
+    globalThis.document?.addEventListener('selectchange', this.recordControlChange, true)
     globalThis.window?.addEventListener?.('pagehide', this.flushOnPageHide)
     this.lastPresented.set(session.activeTabId, ++this.presentationOrder)
     this.scheduleTabBudget()
@@ -162,17 +165,21 @@ export class CapacitorTabService {
    * @param {string | object} [location]
    * @param {string} [title]
    * @param {boolean} [makeActive]
-   * @param {{ incognito?: boolean, fromLink?: boolean, lazyLoad?: boolean }} [options] links opened from an
-   *   incognito tab stay incognito, and lazily loaded background tabs load their page once selected
+   * @param {{ incognito?: boolean, lazyLoad?: boolean }} [options] lazily loaded background tabs
+   *   load their page once selected
    */
-  async createTab(location = `/${this.store.getters.getLandingPage}`, title = '', makeActive = true, { incognito = false, fromLink = false, lazyLoad = false } = {}) {
+  async createTab(location = `/${this.store.getters.getLandingPage}`, title = '', makeActive = true, { incognito = false, lazyLoad = false } = {}) {
     if (!this.tabsEnabled) return null
     const tab = createCapacitorTab(this.router.resolve(location), title)
     if (lazyLoad && !makeActive) {
       tab.loadState = 'unloaded'
       tab.isLoading = false
     }
-    tab.isIncognito = incognito || (fromLink && this.store.getters.getTabIncognito(this.store.getters.getPresentedTabId))
+    tab.isIncognito = incognito
+    return await this.insertTab(tab, makeActive)
+  }
+
+  async insertTab(tab, makeActive) {
     const previous = this.currentSession()
     const session = addCapacitorTab(previous, tab, makeActive, this.store.getters.getNewTabPosition ?? 'afterCurrentInOrder')
     if (!makeActive) {
@@ -203,13 +210,7 @@ export class CapacitorTabService {
     const tab = createCapacitorTab(source.route)
     tab.title = source.contentTitle || source.title || source.route.fullPath
     tab.isIncognito = source.isIncognito === true
-    const previous = this.currentSession()
-    const session = addCapacitorTab(previous, tab, makeActive, this.store.getters.getNewTabPosition ?? 'afterCurrentInOrder')
-    if (!makeActive) {
-      this.commitSession(session)
-      return tab.id
-    }
-    return await this.commitAndPresent(previous, session) ? tab.id : null
+    return await this.insertTab(tab, makeActive)
   }
 
   async closeTab(tabId) {
@@ -228,14 +229,9 @@ export class CapacitorTabService {
     }
 
     const landingRoute = this.router.resolve(`/${this.store.getters.getLandingPage}`)
-    let session = closeCapacitorTab(previous, tabId, landingRoute)
-    const needsPresentation = session.activeTabId === tabId
-    if (needsPresentation) {
-      session = loadCapacitorTab(session, session.activeTabId)
-    }
-    if (needsPresentation) {
-      return await this.commitAndPresent(previous, session)
-    }
+    const session = closeCapacitorTab(previous, tabId, landingRoute)
+    // The last tab stays, with the landing page
+    if (session.activeTabId === tabId) return await this.commitAndPresent(previous, session)
 
     this.commitSession(session)
     return true
@@ -299,11 +295,14 @@ export class CapacitorTabService {
       const isPinned = tab.isPinned === true
       const current = previousTabs.get(tab.id)
       if (current && isChangedSince(current)) return [tab.id, { ...current, isPinned }]
+      // Makes the store follow the synced page and title
+      const syncedNavigationRevision = (current?.syncedNavigationRevision ?? 0) + 1
       // Unchanged pages stay as they are, also mounted ones
-      if (current?.route.fullPath === route.fullPath) return [tab.id, { ...current, title: title || current.title, isPinned }]
+      if (current?.route.fullPath === route.fullPath) return [tab.id, { ...current, title: title || current.title, isPinned, syncedNavigationRevision }]
       return [tab.id, {
         ...createCapacitorTab(route, title, tab.id),
         isPinned,
+        syncedNavigationRevision,
         // Tabs in the background load once selected, like after a restart
         loadState: 'unloaded',
         isLoading: false,
@@ -320,7 +319,6 @@ export class CapacitorTabService {
       ...previous,
       tabs: [...tabs.values(), ...localTabs].sort((a, b) => Number(b.isPinned === true) - Number(a.isPinned === true)),
       activeTabId,
-      // Also makes the pages of the tabs that stay open follow the synced ones
       selectionRevision: previous.selectionRevision + 1,
       syncSessionId: synced.sessionId ?? previous.syncSessionId,
     }, activeTabId)
@@ -414,7 +412,7 @@ export class CapacitorTabService {
   async unloadTab(tabId) {
     let session = this.currentSession()
     const tab = session.tabs.find(candidate => candidate.id === tabId)
-    if (!tab || tab.loadState === 'unloaded' || tab.loadState === 'unloading') return false
+    if (!tab || tab.loadState === 'unloaded') return false
 
     if (this.store.getters.getPresentedTabId === tabId && session.activeTabId !== tabId) {
       return false
@@ -450,15 +448,9 @@ export class CapacitorTabService {
       findReplacementTabId(tabs, tabId, focus, this.activationHistory, { excludedTabIds })
   }
 
-  markTabMounted(tabId, mountRevision) {
+  settleTabMount(tabId, mountRevision, succeeded) {
     const previous = this.currentSession()
-    const session = completeCapacitorTabMount(previous, tabId, mountRevision)
-    if (session !== previous) this.commitMountResult(session)
-  }
-
-  markTabMountFailed(tabId, mountRevision) {
-    const previous = this.currentSession()
-    const session = completeCapacitorTabMount(previous, tabId, mountRevision, false)
+    const session = completeCapacitorTabMount(previous, tabId, mountRevision, succeeded)
     if (session !== previous) this.commitMountResult(session)
   }
 
@@ -528,6 +520,7 @@ export class CapacitorTabService {
         isLoading: tab.isLoading,
         isPlaying: tab.isPlaying,
         automaticallyUnloaded: tab.automaticallyUnloaded === true,
+        syncedNavigationRevision: tab.syncedNavigationRevision,
         pendingReloadRoute: tab.pendingReloadRoute
       })),
       closedTabs: this.store.getters.getClosedTabs.slice().reverse().map(tab => ({
@@ -541,7 +534,6 @@ export class CapacitorTabService {
       })),
       activeTabId: this.store.getters.getActiveTabId,
       selectionRevision: this.store.state.tabs.selectionRevision,
-      updatedAt: this.sessionUpdatedAt,
       syncSessionId: this.syncSessionId,
     }
   }
@@ -665,7 +657,7 @@ export class CapacitorTabService {
           tab.isLoading || tab.loadState !== 'loaded') return false
       const root = roots.get(tab.id)
       return !root?.querySelector('[contenteditable="true"]') &&
-        ![...(root?.querySelectorAll('input, textarea, select') ?? [])].some(input => input.tagName === 'SELECT' || ['checkbox', 'radio', 'range'].includes(input.type)
+        ![...(root?.querySelectorAll('input, textarea, [role="combobox"]') ?? [])].some(input => input.tagName === 'BUTTON' || ['checkbox', 'radio', 'range'].includes(input.type)
           ? this.changedControls.has(input)
           : !['button', 'submit', 'hidden'].includes(input.type) && input.value !== input.defaultValue)
     }).sort((left, right) => (this.lastPresented.get(left.id) ?? 0) - (this.lastPresented.get(right.id) ?? 0))
@@ -716,8 +708,8 @@ export class CapacitorTabService {
         syncSessionId: this.syncSessionId
       }
       // Runtime updates (mount acknowledgement, playback, presentation) often
-      // leave the persisted fields unchanged. Ignore them, including timestamps.
-      const content = JSON.stringify({ ...session, selectionRevision: undefined, updatedAt: undefined })
+      // leave the persisted fields unchanged. Ignore them.
+      const content = JSON.stringify(session)
       if (content === this.lastPersistedContent) return
       this.sessionUpdatedAt = Date.now()
       localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...session, updatedAt: this.sessionUpdatedAt }))
@@ -733,6 +725,7 @@ export class CapacitorTabService {
     this.budgetTimer = null
     globalThis.document?.removeEventListener('visibilitychange', this.flushOnHide)
     globalThis.document?.removeEventListener('change', this.recordControlChange, true)
+    globalThis.document?.removeEventListener('selectchange', this.recordControlChange, true)
     globalThis.window?.removeEventListener?.('pagehide', this.flushOnPageHide)
     this.removeRouterHook()
     this.removeStoreSubscription()
@@ -770,7 +763,7 @@ function findReplacementTabId(tabs, tabId, focus = 'lastActiveTab', activationHi
   const tabIndex = tabs.findIndex(tab => tab.id === tabId)
   if (tabIndex === -1) return null
 
-  const isSelectable = tab => tab != null && tab.id !== tabId && tab.loadState !== 'unloading' &&
+  const isSelectable = tab => tab != null && tab.id !== tabId &&
     excludedTabIds?.has(tab.id) !== true && (!skipUnloaded || tab.loadState !== 'unloaded')
   const previousTabs = tabs.slice(0, tabIndex).reverse()
   const nextTabs = tabs.slice(tabIndex + 1)
@@ -813,18 +806,6 @@ function toPersistedSession(session, rememberHistory) {
   return {
     tabs: tabs.map(tab => serializeTab(tab, true)),
     closedTabs: session.closedTabs.map(tab => serializeTab(tab, false)),
-    activeTabId: tabs.some(tab => tab.id === session.activeTabId) ? session.activeTabId : tabs[0]?.id ?? null,
-    selectionRevision: session.selectionRevision,
-    updatedAt: session.updatedAt
-  }
-}
-
-function readPersistedSession() {
-  try {
-    const value = localStorage.getItem(STORAGE_KEY)
-    return value === null ? null : JSON.parse(value)
-  } catch (error) {
-    console.error('Failed to restore Capacitor tabs:', error)
-    return null
+    activeTabId: tabs.some(tab => tab.id === session.activeTabId) ? session.activeTabId : tabs[0]?.id ?? null
   }
 }

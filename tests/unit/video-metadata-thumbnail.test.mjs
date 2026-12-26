@@ -3,7 +3,7 @@ import { EventEmitter } from 'node:events'
 import { Readable } from 'node:stream'
 import test from 'node:test'
 
-import { importWithStubs, sourceUrl } from '../helpers/module-stubs.mjs'
+import { loadModule } from '../helpers/load-module.mjs'
 
 const state = {
   proxy: 'DIRECT',
@@ -19,61 +19,50 @@ const state = {
   inserted: []
 }
 
-const [{ fetchVideoMetadataThumbnailHop, setupVideoMetadataCacheIpc }] = await importWithStubs(
-  [sourceUrl('src/main/videoMetadataCache.js')],
-  {
-    electron: {
-      net: {
-        fetch: async url => {
-          state.netFetches.push(url)
-          return state.netFetch
-            ? state.netFetch(url)
-            : new Response('proxied', { headers: { 'content-type': 'image/png' } })
-        }
-      },
-      session: {
-        defaultSession: {
-          resolveProxy: async () => state.proxy,
-          // Each lookup returns the next answer, so a second one would rebind.
-          resolveHost: async () => ({ endpoints: state.resolutions.shift().map(address => ({ address })) }),
-          getUserAgent: () => 'OpenTubeX test'
-        }
-      }
-    },
-    'node:https': {
-      request(options) {
-        options.lookup(options.hostname, { all: true }, (error, addresses) => {
-          state.connections.push({ hostname: options.hostname, error, addresses })
-        })
-        const request = new EventEmitter()
-        request.setHeader = () => {}
-        request.end = () => queueMicrotask(() => {
-          const incoming = Readable.from([Buffer.from('direct')])
-          incoming.statusCode = 200
-          incoming.headers = { 'content-type': 'image/png' }
-          request.emit('response', incoming)
-        })
-        request.destroy = () => {}
-        return request
-      }
-    },
-    [sourceUrl('src/datastores/index.js')]: {
-      settings: {},
-      videoMetadataCache: {
-        findAsync: () => ({ sort: async () => [] }),
-        findOneAsync: async () => null,
-        insertAsync: async document => { state.inserted.push(document); return document },
-        updateAsync: async () => {}
-      }
-    },
-    [sourceUrl('src/datastores/sqliteNode.js')]: { desktopDatastorePaths: () => [] },
-    [sourceUrl('src/main/ipc.js')]: {
-      handleTrusted: (channel, handler) => state.handlers.set(channel, handler),
-      sendToAppWindows: () => {}
+const { fetchVideoMetadataThumbnailHop, setupVideoMetadataCacheIpc } = await loadModule('src/main/videoMetadataCache.js', {
+  net: {
+    fetch: async url => {
+      state.netFetches.push(url)
+      return state.netFetch
+        ? state.netFetch(url)
+        : new Response('proxied', { headers: { 'content-type': 'image/png' } })
     }
   },
-  { electron: ['app', 'BrowserWindow', 'ipcMain'] }
-)
+  session: {
+    defaultSession: {
+      resolveProxy: async () => state.proxy,
+      // Each lookup returns the next answer, so a second one would rebind.
+      resolveHost: async () => ({ endpoints: state.resolutions.shift().map(address => ({ address })) }),
+      getUserAgent: () => 'OpenTubeX test'
+    }
+  },
+  https: {
+    request(options) {
+      options.lookup(options.hostname, { all: true }, (error, addresses) => {
+        state.connections.push({ hostname: options.hostname, error, addresses })
+      })
+      const request = new EventEmitter()
+      request.setHeader = () => {}
+      request.end = () => queueMicrotask(() => {
+        const incoming = Readable.from([Buffer.from('direct')])
+        incoming.statusCode = 200
+        incoming.headers = { 'content-type': 'image/png' }
+        request.emit('response', incoming)
+      })
+      request.destroy = () => {}
+      return request
+    }
+  },
+  readSetting: async () => undefined,
+  handleTrusted: (channel, handler) => state.handlers.set(channel, handler),
+  sendToAppWindows: () => {},
+  videoMetadataCache: {
+    findAsync: () => ({ sort: async () => [] }),
+    findOneAsync: async () => null,
+    insertAsync: async document => { state.inserted.push(document); return document },
+    updateAsync: async () => {}
+  },
+})
 
 test.beforeEach(() => {
   state.proxy = 'DIRECT'
@@ -103,14 +92,31 @@ test('direct thumbnail requests refuse hosts that resolve to private addresses',
   assert.deepEqual(state.netFetches, [])
 })
 
-test('proxied thumbnail requests go through the proxy instead of a pinned direct connection', async () => {
+test('proxied thumbnail requests are not looked up locally and cannot name a private address', async () => {
   state.proxy = 'PROXY proxy.test:8080'
-  state.resolutions = [['93.184.216.34']]
+  const { signal } = new AbortController()
 
-  const response = await fetchVideoMetadataThumbnailHop(new URL('https://thumbnails.test/hq.jpg'), null, new AbortController().signal)
-
+  // No answer is prepared, so a local lookup would throw
+  const response = await fetchVideoMetadataThumbnailHop(new URL('https://thumbnails.test/hq.jpg'), null, signal)
   assert.equal(await response.text(), 'proxied')
-  assert.deepEqual(state.netFetches, ['https://thumbnails.test/hq.jpg'])
+  for (const url of ['http://192.168.1.1/a.png', 'http://[::1]/a.png', 'http://[::ffff:10.0.0.1]/a.png', 'http://localhost/a.png',
+    'http://nas/a.png', 'http://nas.local/a.png', 'http://nas.home.arpa./a.png']) {
+    assert.equal(await fetchVideoMetadataThumbnailHop(new URL(url), null, signal), null, url)
+  }
+  // The server the user configured keeps its thumbnails
+  await fetchVideoMetadataThumbnailHop(new URL('http://nas.local/hq.jpg'), 'http://nas.local', signal)
+  assert.deepEqual(state.netFetches, ['https://thumbnails.test/hq.jpg', 'http://nas.local/hq.jpg'])
+  assert.deepEqual(state.connections, [])
+})
+
+test('thumbnail requests that can bypass a failed proxy keep the address check and use the proxy', async () => {
+  state.proxy = 'PROXY proxy.test:8080; DIRECT'
+  state.resolutions = [['192.168.1.1'], ['93.184.216.34']]
+  const request = () => fetchVideoMetadataThumbnailHop(new URL('https://thumbnails.test/hq.jpg'), null, new AbortController().signal)
+
+  assert.equal(await request(), null)
+  assert.deepEqual(state.netFetches, [])
+  assert.equal(await (await request()).text(), 'proxied')
   assert.deepEqual(state.connections, [])
 })
 

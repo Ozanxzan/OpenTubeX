@@ -1,15 +1,12 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { readFile } from 'node:fs/promises'
-import vm from 'node:vm'
 import * as protocol from '../../src/renderer/helpers/player/sabrProtocol.js'
+
+import { loadModule } from '../helpers/load-module.mjs'
 
 // shaka-player's compiled build reads `self` while loading, which Node lacks
 globalThis.self ??= globalThis
 const { default: shaka } = await import('shaka-player')
-
-const source = (await readFile(new URL('../../src/renderer/helpers/player/SabrManifestParser.js', import.meta.url), 'utf8'))
-  .replace(/^import [\s\S]*? from ['"][^'"]+['"]\n/gm, '').replaceAll('export const ', 'const ')
 
 /** Five-second segments: 1000 is the newest, and a 500-second window is seekable. */
 function head(sequenceNumber, receivedAtMs = Date.now(), segmentDurationMs = 5000) {
@@ -22,10 +19,11 @@ function head(sequenceNumber, receivedAtMs = Date.now(), segmentDurationMs = 500
   }
 }
 
-function load(t, initialHead) {
+async function load(t, initialHead) {
   t.mock.timers.enable({ apis: ['Date', 'setInterval'], now: 1_800_000_000_000 })
-  const SabrLiveWindow = vm.runInNewContext(`${source}\nSabrLiveWindow`, {
-    shaka, ...protocol, process: { env: {} }, Date, setInterval, clearInterval,
+  const { SabrLiveWindow } = await loadModule('src/renderer/helpers/player/SabrManifestParser.js', { shaka }, {
+    // Heads and segments reach the window through what this module stores
+    modules: { 'src/renderer/helpers/player/sabrProtocol.js': protocol },
   })
   const scheme = `sabr-live-test-${Math.random()}`
   const liveWindow = new SabrLiveWindow(initialHead ?? head(1000), 5)
@@ -49,8 +47,8 @@ function sequenceNumbers(segmentIndex) {
   return [numbers[0], numbers.at(-1)]
 }
 
-test('a live SABR window spans the seekable segments and starts where YouTube does', t => {
-  const { liveWindow, stream } = load(t)
+test('a live SABR window spans the seekable segments and starts where YouTube does', async t => {
+  const { liveWindow, stream } = await load(t)
 
   assert.deepEqual(sequenceNumbers(stream.segmentIndex), [900, 1000])
   assert.equal(liveWindow.presentationTimeline.isLive(), true)
@@ -64,37 +62,37 @@ test('a live SABR window spans the seekable segments and starts where YouTube do
   assert.match(reference.getUris()[0], /&startTimeMs=4997500&sq=999$/)
 })
 
-test('a live SABR window stays a segment behind the newest one SABR delivers', t => {
+test('a live SABR window stays a segment behind the newest one SABR delivers', async t => {
   // Without rewinding, SABR delivers segments up to the one starting at the
   // maximum seekable time, two behind the head. Playing that one runs out of
   // media just as the next one becomes available.
-  const { liveWindow, stream } = load(t, { ...head(1000, 1_800_000_000_000), maxSeekableTimeMs: 4_990_000, minSeekableTimeMs: 4_985_000 })
+  const { liveWindow, stream } = await load(t, { ...head(1000, 1_800_000_000_000), maxSeekableTimeMs: 4_990_000, minSeekableTimeMs: 4_985_000 })
 
   const end = liveWindow.presentationTimeline.getSeekRangeEnd()
   assert.equal(end, 4985)
   assert.match(stream.segmentIndex.get(stream.segmentIndex.find(end)).getUris()[0], /&sq=997$/)
 })
 
-test('a live SABR window joined without older segments starts on the oldest one', t => {
+test('a live SABR window joined without older segments starts on the oldest one', async t => {
   // Shaka clamps the live start to the seek range, which starts at the oldest
   // segment until the next one comes out
-  const { liveWindow, stream } = load(t, { ...head(1000, 1_800_000_000_000), maxSeekableTimeMs: 4_990_000, minSeekableTimeMs: 4_990_000 })
+  const { liveWindow, stream } = await load(t, { ...head(1000, 1_800_000_000_000), maxSeekableTimeMs: 4_990_000, minSeekableTimeMs: 4_990_000 })
 
   const start = liveWindow.presentationTimeline.getSeekRangeStart()
   assert.equal(start, 4990)
   assert.match(stream.segmentIndex.get(stream.segmentIndex.find(start)).getUris()[0], /&sq=998$/)
 })
 
-test('a live SABR window follows reported heads and expects few segments without them', t => {
-  const { liveWindow, scheme, stream, headRefreshes } = load(t)
+test('a live SABR window follows reported heads and expects few segments without them', async t => {
+  const { liveWindow, scheme, stream, headRefreshes } = await load(t)
 
   t.mock.timers.tick(10_000)
-  protocol.publishSabrLiveHead(scheme, head(1002))
+  protocol.sabrLiveHeads.publish(scheme, head(1002))
   assert.deepEqual(sequenceNumbers(stream.segmentIndex), [902, 1002])
   assert.equal(liveWindow.presentationTimeline.getSeekRangeEnd(), 4990)
 
   // A head reported late by another request does not move the window back
-  protocol.publishSabrLiveHead(scheme, head(1001))
+  protocol.sabrLiveHeads.publish(scheme, head(1001))
   assert.deepEqual(sequenceNumbers(stream.segmentIndex), [902, 1002])
 
   // A paused player reports no heads, so the window follows the clock, but
@@ -103,21 +101,21 @@ test('a live SABR window follows reported heads and expects few segments without
   t.mock.timers.tick(20_000)
   assert.deepEqual(sequenceNumbers(stream.segmentIndex), [902, 1005])
   assert.equal(headRefreshes.length, 1)
-  protocol.publishSabrLiveHead(scheme, head(1006))
+  protocol.sabrLiveHeads.publish(scheme, head(1006))
   t.mock.timers.tick(1000)
   assert.deepEqual(sequenceNumbers(stream.segmentIndex), [906, 1006])
   assert.equal(headRefreshes.length, 1)
 })
 
 for (const segmentDurationMs of [5040, 4960]) {
-  test(`live SABR segments keep the media times of ${segmentDurationMs} ms segments`, t => {
-    const { scheme, stream } = load(t)
+  test(`live SABR segments keep the media times of ${segmentDurationMs} ms segments`, async t => {
+    const { scheme, stream } = await load(t)
 
     // After 100 segments, five-second times would be four seconds off. The
     // buffered ranges map media times to segments, and requests ask for times.
     for (let sequenceNumber = 1001; sequenceNumber <= 1100; sequenceNumber++) {
       t.mock.timers.tick(segmentDurationMs)
-      protocol.publishSabrLiveHead(scheme, head(sequenceNumber, Date.now(), segmentDurationMs))
+      protocol.sabrLiveHeads.publish(scheme, head(sequenceNumber, Date.now(), segmentDurationMs))
     }
     const { timeMs } = head(1100, 0, segmentDurationMs)
     const reference = stream.segmentIndex.get(stream.segmentIndex.find(timeMs / 1000 + 2.5))
@@ -165,8 +163,8 @@ test('live SABR captions land on the media timeline of their segment', async () 
 })
 
 for (const segmentDurationMs of [4920, 5040]) {
-  test(`catching up after a seek into older ${segmentDurationMs} ms live SABR segments reaches the head`, t => {
-    const { liveWindow, scheme, stream: video } = load(t)
+  test(`catching up after a seek into older ${segmentDurationMs} ms live SABR segments reaches the head`, async t => {
+    const { liveWindow, scheme, stream: video } = await load(t)
     const audio = { mimeType: 'audio/mp4', codecs: 'mp4a.40.2' }
     liveWindow.openSegmentIndex(audio, `${scheme}:audio?formatId=140-0-`)
 
@@ -193,9 +191,9 @@ for (const segmentDurationMs of [4920, 5040]) {
     }
 
     // Audio and video both ask before either segment arrives
-    for (const segment of players.map(request)) protocol.publishSabrLiveSegment(scheme, segment)
+    for (const segment of players.map(request)) protocol.sabrLiveSegments.publish(scheme, segment)
     for (const player of players) {
-      for (let segment; (segment = request(player));) protocol.publishSabrLiveSegment(scheme, segment)
+      for (let segment; (segment = request(player));) protocol.sabrLiveSegments.publish(scheme, segment)
     }
 
     // SABR answers the seek with the segment at the middle of the window's segment
@@ -210,7 +208,7 @@ for (const segmentDurationMs of [4920, 5040]) {
     // old way, so its segment leaves the window as it is, even one that starts elsewhere
     const placed = () => [...video.segmentIndex].map(reference => [reference.startTime, reference.getUris()[0]])
     const before = placed()
-    protocol.publishSabrLiveSegment(scheme, { windowSequenceNumber: 995, windowGeneration: 0, sequenceNumber: 990, startMs: realStartMs(990) + 3000 })
+    protocol.sabrLiveSegments.publish(scheme, { windowSequenceNumber: 995, windowGeneration: 0, sequenceNumber: 990, startMs: realStartMs(990) + 3000 })
     assert.deepEqual(placed(), before)
   })
 }

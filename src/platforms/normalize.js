@@ -4,10 +4,10 @@
  * Helpers that read the values of platform responses and the addresses users
  * enter, which every platform module validates the same way.
  *
- * @typedef {import('./types.js').PlatformPage} PlatformPage
+ * @import { PlatformChannel, PlatformItem, PlatformPage, PlatformPlaylist, PlatformResult } from './types.js'
  */
 
-const NAMED_ENTITIES = /** @type {Record<string, string>} */ ({ amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: '\u00a0' })
+const NAMED_ENTITIES = new Map(Object.entries({ amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: '\u00a0' }))
 
 /**
  * @param {unknown} value
@@ -131,6 +131,30 @@ export function emptyPage() {
 export const MAX_HTTPS_URL_LENGTH = 2048
 
 /**
+ * @param {PlatformItem | null} item
+ * @returns {PlatformResult[]} the item as a result, or none without it
+ */
+export function itemResults(item) {
+  return item ? [{ kind: 'item', item }] : []
+}
+
+/**
+ * @param {PlatformChannel | null} channel
+ * @returns {PlatformResult[]}
+ */
+export function channelResults(channel) {
+  return channel ? [{ kind: 'channel', channel }] : []
+}
+
+/**
+ * @param {PlatformPlaylist | null} playlist
+ * @returns {PlatformResult[]}
+ */
+export function playlistResults(playlist) {
+  return playlist ? [{ kind: 'playlist', playlist }] : []
+}
+
+/**
  * Images and pages that platforms link to. Credentials in them would reach
  * other sites, so such addresses are left out like other invalid ones.
  * @param {unknown} value
@@ -138,15 +162,11 @@ export const MAX_HTTPS_URL_LENGTH = 2048
  */
 export function httpsUrl(value) {
   if (typeof value !== 'string' || value.length > MAX_HTTPS_URL_LENGTH) return ''
-  try {
-    const url = new URL(value)
-    return url.protocol === 'https:' && !url.username && !url.password &&
-      url.href.length <= MAX_HTTPS_URL_LENGTH
-      ? url.href
-      : ''
-  } catch {
-    return ''
-  }
+  const url = URL.parse(value)
+  return url?.protocol === 'https:' && !url.username && !url.password &&
+    url.href.length <= MAX_HTTPS_URL_LENGTH
+    ? url.href
+    : ''
 }
 
 /**
@@ -160,15 +180,12 @@ export function httpsUrl(value) {
 export function siteUrl(input, hosts, { bareHost = false } = {}) {
   if (typeof input !== 'string') return null
   const value = input.trim()
-  try {
-    const url = new URL(bareHost && !/^[a-z][a-z\d+.-]*:\/\//i.test(value) ? `https://${value}` : value)
-    const isSiteHost = typeof hosts === 'function' ? hosts(url.hostname) : hosts.includes(url.hostname)
-    return ['https:', 'http:'].includes(url.protocol) && !url.port && !url.username && !url.password && isSiteHost
-      ? url
-      : null
-  } catch {
-    return null
-  }
+  const url = URL.parse(bareHost && !/^[a-z][a-z\d+.-]*:\/\//i.test(value) ? `https://${value}` : value)
+  if (!url) return null
+  const isSiteHost = typeof hosts === 'function' ? hosts(url.hostname) : hosts.includes(url.hostname)
+  return ['https:', 'http:'].includes(url.protocol) && !url.port && !url.username && !url.password && isSiteHost
+    ? url
+    : null
 }
 
 /**
@@ -177,17 +194,32 @@ export function siteUrl(input, hosts, { bareHost = false } = {}) {
  * @param {string} value
  */
 export function decodeEntities(value) {
-  return value.replaceAll(/&(?:#(\d{1,7})|#x([\da-f]{1,6})|([a-z]{2,6}));/gi, (entity, decimal, hex, name) => {
+  return value.replaceAll(/&(?:#0*(\d{1,7})|#x0*([\da-f]{1,6})|([a-z]{2,6}));/gi, (entity, decimal, hex, name) => {
     if (name) {
       // HTML also defines &AMP; &LT; &GT; and &QUOT;, but &Lt; is another character
-      const key = Object.hasOwn(NAMED_ENTITIES, name)
+      const key = NAMED_ENTITIES.has(name)
         ? name
         : ['AMP', 'LT', 'GT', 'QUOT'].includes(name) ? name.toLowerCase() : null
-      return key === null ? entity : NAMED_ENTITIES[key]
+      return key === null ? entity : NAMED_ENTITIES.get(key) ?? entity
     }
     const code = decimal ? Number(decimal) : Number.parseInt(hex, 16)
     return code > 0 && code <= 0x10ffff && (code < 0xd800 || code > 0xdfff) ? String.fromCodePoint(code) : entity
   })
+}
+
+/**
+ * Removes the matches of `pattern` until none is left, since removing one can
+ * join the parts of another, as with `<scr<script>ipt>`.
+ * @param {string} value
+ * @param {RegExp} pattern a global pattern
+ */
+export function removeAll(value, pattern) {
+  let content = value
+  for (let previous; content !== previous;) {
+    previous = content
+    content = content.replaceAll(pattern, '')
+  }
+  return content
 }
 
 /**

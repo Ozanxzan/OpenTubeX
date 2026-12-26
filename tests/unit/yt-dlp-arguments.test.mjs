@@ -207,7 +207,7 @@ test('invalid IDs and custom executable overrides cannot reach either runtime', 
   assert.throws(() => buildYtDlpDownloadArguments({ videoIds: Array(501).fill(videoId), mode: 'video' }), /too-many-videos/)
   for (const customArgs of ['--exec "touch /tmp/pwned"', '--ffmpeg-location=/tmp/ffmpeg', '--avconv-location=/tmp/ffmpeg',
     '--remote-components ejs:github', '--external-downloader custom-binary', '--plugin-dirs /tmp/plugins',
-    "--exec-befor 'touch /tmp/pwned'", '--use-postprocessor Exec:exec_cmd=id', '--netrc-cmd id', '--js-runtimes=node:/tmp/node']) {
+    '--config-locations /tmp/yt-dlp.conf', "--exec-befor 'touch /tmp/pwned'", '--use-postprocessor Exec:exec_cmd=id', '--netrc-cmd id', '--js-runtimes=node:/tmp/node']) {
     assert.throws(() => buildYtDlpDownloadArguments({ videoId, mode: 'custom', customArgs }), /unsupported-custom-argument/)
     assert.throws(() => buildYtDlpDownloadArguments({ videoId, mode: 'video' }, customArgs), /unsupported-custom-argument/)
   }
@@ -416,7 +416,8 @@ test('audio extraction from a combined format excludes the video bitrate', () =>
 test('caption mapping separates translated tracks and rejects non-HTTPS URLs', () => {
   const result = mapPlaybackCaptions({
     en: { ext: 'vtt', url: 'https://www.youtube.com/api/timedtext?lang=en', name: 'English' },
-    de: { ext: 'vtt', url: 'https://www.youtube.com/api/timedtext?lang=en&tlang=de', name: 'German' },
+    // How yt-dlp names the translation of an uploaded track that has a name
+    'de-en-Example': { ext: 'vtt', url: 'https://www.youtube.com/api/timedtext?lang=en&tlang=de-en-Example', name: 'German' },
     fr: { ext: 'vtt', url: 'file:///private/cookies.txt' }
   })
   assert.equal(result.captions.length, 1)

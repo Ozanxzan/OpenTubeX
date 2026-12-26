@@ -1,7 +1,7 @@
 // @ts-check
 
 import { appFetch, appFetchAllowingHttp } from './appFetch.js'
-import { withRequestTimeout } from '../../sharedUtils.js'
+import { normalizeHttpUrl, withRequestTimeout } from '../../sharedUtils.js'
 import { dateTimestamp } from '../../platforms/normalize.js'
 import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText as readPlatformLimitedText } from '../../platforms/request.js'
 
@@ -11,8 +11,8 @@ const MAX_FOUND_EPISODES = 200
 const FETCH_TIMEOUT_MS = 15_000
 const CHAPTERS_FETCH_TIMEOUT_MS = 10_000
 /** Chapter files list a few kilobytes of text, so anything this large is not one */
-export const MAX_PODCAST_CHAPTERS_BYTES = 1_000_000
-export const MAX_PODCAST_CHAPTERS = 500
+const MAX_PODCAST_CHAPTERS_BYTES = 1_000_000
+const MAX_PODCAST_CHAPTERS = 500
 const MAX_CHAPTER_TITLE_LENGTH = 200
 
 /**
@@ -116,7 +116,7 @@ export function parsePodcastChapters(json) {
     const endSeconds = typeof chapter.endTime === 'number' && Number.isFinite(chapter.endTime) && chapter.endTime > startSeconds && chapter.endTime <= Number.MAX_SAFE_INTEGER
       ? chapter.endTime
       : undefined
-    const image = webUrl(chapter.img)
+    const image = normalizeHttpUrl(chapter.img)
     return [{
       startSeconds,
       ...(endSeconds === undefined ? {} : { endSeconds }),
@@ -133,7 +133,7 @@ export function parsePodcastChapters(json) {
  * @returns {Promise<PodcastChapter[]>}
  */
 export async function fetchPodcastChapters(url, signal) {
-  const chaptersUrl = webUrl(url)
+  const chaptersUrl = normalizeHttpUrl(url)
   if (!chaptersUrl) throw new Error('Not a web address')
   // Feeds can list their chapters on plain HTTP, like the feeds themselves
   const response = await appFetchAllowingHttp(chaptersUrl, {
@@ -173,20 +173,6 @@ export function toMediaChapters(chapters, duration) {
 }
 
 /**
- * @param {unknown} value
- * @returns {string | null}
- */
-function webUrl(value) {
-  if (typeof value !== 'string') return null
-  try {
-    const url = new URL(value)
-    return (url.protocol === 'https:' || url.protocol === 'http:') && !url.username && !url.password ? url.href : null
-  } catch {
-    return null
-  }
-}
-
-/**
  * Reads the podcasts of an Apple Podcasts search response. Podcasts without a
  * public feed can't be followed, so they are left out.
  * @param {unknown} response
@@ -198,7 +184,7 @@ export function parseApplePodcastSearch(response) {
   /** @type {Set<string>} */
   const feedUrls = new Set()
   return results.slice(0, SEARCH_LIMIT).flatMap(result => {
-    const feedUrl = webUrl(result?.feedUrl)
+    const feedUrl = normalizeHttpUrl(result?.feedUrl)
     const title = typeof result?.collectionName === 'string' ? result.collectionName.trim() : ''
     if (!feedUrl || !title || feedUrls.has(feedUrl)) return []
     feedUrls.add(feedUrl)
@@ -206,7 +192,7 @@ export function parseApplePodcastSearch(response) {
       feedUrl,
       title,
       author: typeof result.artistName === 'string' ? result.artistName.trim() : '',
-      artwork: webUrl(result.artworkUrl100) ?? webUrl(result.artworkUrl60)
+      artwork: normalizeHttpUrl(result.artworkUrl100) ?? normalizeHttpUrl(result.artworkUrl60)
     }]
   })
 }
@@ -224,8 +210,8 @@ export function parseApplePodcastEpisodes(response) {
   /** @type {Map<string, PodcastEpisode>} */
   const episodes = new Map()
   for (const result of results.slice(0, SEARCH_LIMIT)) {
-    const url = webUrl(result?.episodeUrl)
-    const feedUrl = webUrl(result?.feedUrl)
+    const url = normalizeHttpUrl(result?.episodeUrl)
+    const feedUrl = normalizeHttpUrl(result?.feedUrl)
     const title = text(result?.trackName)
     if (!url || !feedUrl || !title || episodes.has(url)) continue
     const published = dateTimestamp(result.releaseDate)
@@ -235,7 +221,7 @@ export function parseApplePodcastEpisodes(response) {
       url,
       title,
       author: text(result.collectionName),
-      thumbnail: webUrl(result.artworkUrl600) ?? webUrl(result.artworkUrl160) ?? '',
+      thumbnail: normalizeHttpUrl(result.artworkUrl600) ?? normalizeHttpUrl(result.artworkUrl160) ?? '',
       published,
       feedUrl,
       ...(Number.isSafeInteger(duration) && duration > 0 ? { duration } : {}),
@@ -255,7 +241,7 @@ const foundEpisodes = new Map()
  * @returns {PodcastEpisode | null}
  */
 export function findSearchedPodcastEpisode(url) {
-  const href = webUrl(url)
+  const href = normalizeHttpUrl(url)
   return (href && foundEpisodes.get(href)) || null
 }
 

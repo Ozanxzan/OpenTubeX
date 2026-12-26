@@ -21,34 +21,31 @@ export function parseTwitchIrcCommand(line) {
 }
 
 /**
- * @typedef {'followersOnly' | 'followersOnlyFollowed' | 'subscribersOnly' | 'emoteOnly' | 'slowMode' | 'uniqueOnly'
- *   | 'duplicate' | 'rateLimited' | 'timedOut' | 'banned' | 'channelSuspended' | 'verifiedEmail' | 'verifiedPhone'
- *   | 'held' | 'rejected' | 'notInGoodStanding' | 'noPermission' | 'badCharacters' | 'unknownCommand'} TwitchChatNoticeType
+ * The strings under `Twitch Chat.Chat Notices` that say what a notice does
+ * @type {Record<string, string>}
  */
-
-/** @type {Record<string, TwitchChatNoticeType>} */
 const CHAT_NOTICE_TYPES = {
-  msg_followersonly: 'followersOnly',
-  msg_followersonly_zero: 'followersOnly',
-  msg_followersonly_followed: 'followersOnlyFollowed',
-  msg_subsonly: 'subscribersOnly',
-  msg_emoteonly: 'emoteOnly',
-  msg_slowmode: 'slowMode',
-  msg_r9k: 'uniqueOnly',
-  msg_duplicate: 'duplicate',
-  msg_ratelimit: 'rateLimited',
-  msg_timedout: 'timedOut',
-  msg_banned: 'banned',
-  msg_channel_suspended: 'channelSuspended',
-  msg_verified_email: 'verifiedEmail',
-  msg_requires_verified_phone_number: 'verifiedPhone',
-  msg_rejected: 'held',
-  msg_rejected_mandatory: 'rejected',
-  msg_channel_blocked: 'notInGoodStanding',
-  msg_suspended: 'noPermission',
-  no_permission: 'noPermission',
-  msg_bad_characters: 'badCharacters',
-  unrecognized_cmd: 'unknownCommand'
+  msg_followersonly: 'Followers Only',
+  msg_followersonly_zero: 'Followers Only',
+  msg_followersonly_followed: 'Followers Only Followed',
+  msg_subsonly: 'Subscribers Only',
+  msg_emoteonly: 'Emote Only',
+  msg_slowmode: 'Slow Mode',
+  msg_r9k: 'Unique Only',
+  msg_duplicate: 'Duplicate',
+  msg_ratelimit: 'Rate Limited',
+  msg_timedout: 'Timed Out',
+  msg_banned: 'Banned',
+  msg_channel_suspended: 'Channel Suspended',
+  msg_verified_email: 'Verified Email',
+  msg_requires_verified_phone_number: 'Verified Phone',
+  msg_rejected: 'Held',
+  msg_rejected_mandatory: 'Rejected',
+  msg_channel_blocked: 'Not In Good Standing',
+  msg_suspended: 'No Permission',
+  no_permission: 'No Permission',
+  msg_bad_characters: 'Bad Characters',
+  unrecognized_cmd: 'Unknown Command'
 }
 /** The notices of a changed chat mode, which the chat's modes show already */
 const MODE_CHANGE_NOTICES = new Set([
@@ -56,7 +53,7 @@ const MODE_CHANGE_NOTICES = new Set([
   'slow_on', 'slow_off', 'subs_on', 'subs_off', 'r9k_on', 'r9k_off'
 ])
 /** The notices that are only clear with the wait Twitch names in their English text */
-const TIMED_NOTICES = new Set(['slowMode', 'timedOut'])
+const TIMED_NOTICES = new Set(['Slow Mode', 'Timed Out'])
 /** The units of how long followers-only chats need viewers to follow, in seconds; Twitch's months have 30 days */
 const FOLLOW_UNITS = { second: 1, minute: 60, hour: 3600, day: 86400, week: 604800, month: 2592000 }
 
@@ -79,14 +76,14 @@ function followersOnlySeconds(text) {
  * language. Twitch words them in English only.
  * @param {string} id the notice's `msg-id`
  * @param {string} text Twitch's English text
- * @returns {{ type: TwitchChatNoticeType, seconds?: number } | { type: 'modeChange' } | { type: 'other' }}
+ * @returns {{ type: string, seconds?: number }}
  *   `seconds` is how long the user has to wait, or to follow. `other` notices show Twitch's text.
  */
 export function parseTwitchChatNotice(id, text) {
   if (MODE_CHANGE_NOTICES.has(id)) return { type: 'modeChange' }
   const type = Object.hasOwn(CHAT_NOTICE_TYPES, id) ? CHAT_NOTICE_TYPES[id] : null
   if (type === null) return { type: 'other' }
-  if (type === 'followersOnlyFollowed') {
+  if (type === 'Followers Only Followed') {
     // The notice's own duration, since the chat's modes can change after it
     const seconds = followersOnlySeconds(text)
     return seconds === undefined ? { type: 'other' } : { type, seconds }
@@ -139,7 +136,7 @@ export function parseTwitchRoomState(line) {
 }
 
 /**
- * @param {string} value
+ * @param {string | undefined} value
  * @param {number} fallback
  */
 function parseCount(value, fallback) {
@@ -152,10 +149,9 @@ function parseCount(value, fallback) {
  * @param {(url: string, options: RequestInit) => Promise<Response>} fetcher
  * @param {string} accessToken
  * @param {string} login the channel's
- * @param {AbortSignal} [signal]
  */
-export async function fetchTwitchVerifiedAccountsOnly(fetcher, accessToken, login, signal) {
-  const body = await postGql(fetcher, accessToken, 'query($login: String!) { user(login: $login) { chatSettings { requireVerifiedAccount } } }', { login }, signal)
+export async function fetchTwitchVerifiedAccountsOnly(fetcher, accessToken, login) {
+  const body = await postGql(fetcher, accessToken, 'query($login: String!) { user(login: $login) { chatSettings { requireVerifiedAccount } } }', { login })
   return body?.data?.user?.chatSettings?.requireVerifiedAccount === true
 }
 
@@ -164,12 +160,11 @@ export async function fetchTwitchVerifiedAccountsOnly(fetcher, accessToken, logi
  * as `EN` or `PT_BR`.
  * @param {(url: string, options: RequestInit) => Promise<Response>} fetcher
  * @param {{ login: string } | { id: string }} channel the channel's login, or its ID, which is all a replay knows of it
- * @param {AbortSignal} [signal]
  * @returns {Promise<string>} a language tag, or an empty string for other languages and sign languages
  * @throws {Error} when Twitch returns an error instead
  */
-export async function fetchTwitchBroadcasterLanguage(fetcher, channel, signal) {
-  const body = await postGql(fetcher, null, 'query($id: ID, $login: String) { user(id: $id, login: $login) { broadcastSettings { language } } }', channel, signal)
+export async function fetchTwitchBroadcasterLanguage(fetcher, channel) {
+  const body = await postGql(fetcher, null, 'query($id: ID, $login: String) { user(id: $id, login: $login) { broadcastSettings { language } } }', channel)
   // A failed request must not pass for a channel without a language, so that it can be asked again
   if (body?.errors?.length || !body?.data) throw new Error('Twitch returned no broadcast settings')
   return parseTwitchLanguage(body?.data?.user?.broadcastSettings?.language)
@@ -179,7 +174,7 @@ export async function fetchTwitchBroadcasterLanguage(fetcher, channel, signal) {
  * @param {unknown} language Twitch's name of a language, such as `PT_BR`
  * @returns {string} a language tag, such as `pt-BR`
  */
-export function parseTwitchLanguage(language) {
+function parseTwitchLanguage(language) {
   if (typeof language !== 'string' || !/^[A-Z]{2,3}(?:_[A-Z]{2,4})?$/.test(language) || language === 'ASL') return ''
   const [base, region] = language.split('_')
   return region ? `${base.toLowerCase()}-${region}` : base.toLowerCase()
@@ -203,7 +198,7 @@ const TAG_ESCAPES = { ':': ';', s: ' ', '\\': '\\', r: '\r', n: '\n' }
  * Tag values escape spaces, semicolons, backslashes and line breaks.
  * @param {string | undefined} value
  */
-export function unescapeTwitchTag(value) {
+function unescapeTwitchTag(value) {
   return (value ?? '').replaceAll(/\\(.?)/g, (_, character) => TAG_ESCAPES[character] ?? character)
 }
 
@@ -280,18 +275,14 @@ export function parseTwitchIrcMessage(line) {
   // The emote positions of an action count from its text.
   const text = action ? action[1] : match[3]
   const reply = parseReply(tags)
-  const bits = /^\d{1,9}$/.test(tags.bits ?? '') ? Number(tags.bits) : 0
+  const bits = parseCount(tags.bits, 0)
   const effect = tags['msg-id']
   const rewardId = /^[\w-]{1,64}$/.test(tags['custom-reward-id'] ?? '') ? tags['custom-reward-id'] : null
-  const { id, name, ...sender } = parseSender(tags, login, text)
   return {
-    id,
-    login,
-    name,
+    ...parseSender(tags, login, text),
     text,
     ...(action ? { action: true } : {}),
     ...(reply ? { reply } : {}),
-    ...sender,
     // Like on Twitch, a viewer's first message in the channel, and the messages they made stand out.
     ...(tags['first-msg'] === '1' ? { first: true } : {}),
     ...(effect === 'highlighted-message' ? { highlighted: true } : {}),
@@ -329,13 +320,6 @@ function parseSubTier(plan) {
   return plan === '2000' ? '2' : plan === '3000' ? '3' : '1'
 }
 
-/**
- * @param {string | undefined} value
- */
-function parseNoticeCount(value) {
-  return /^\d{1,9}$/.test(value ?? '') ? Number(value) : 0
-}
-
 const ANNOUNCEMENT_COLORS = new Set(['PRIMARY', 'BLUE', 'GREEN', 'ORANGE', 'PURPLE'])
 
 /**
@@ -348,7 +332,7 @@ function parseNoticeEvent(type, tags) {
   switch (type) {
     case 'sub':
     case 'resub':
-      return { type: 'sub', tier, months: parseNoticeCount(tags['msg-param-cumulative-months']) }
+      return { type: 'sub', tier, months: parseCount(tags['msg-param-cumulative-months'], 0) }
     case 'subgift':
     case 'anonsubgift':
       return {
@@ -359,9 +343,9 @@ function parseNoticeEvent(type, tags) {
       }
     case 'submysterygift':
     case 'anonsubmysterygift':
-      return { type: 'submysterygift', tier, count: parseNoticeCount(tags['msg-param-mass-gift-count']), giftId: tags['msg-param-community-gift-id'] ?? '' }
+      return { type: 'submysterygift', tier, count: parseCount(tags['msg-param-mass-gift-count'], 0), giftId: tags['msg-param-community-gift-id'] ?? '' }
     case 'raid':
-      return { type: 'raid', viewers: parseNoticeCount(tags['msg-param-viewerCount']) }
+      return { type: 'raid', viewers: parseCount(tags['msg-param-viewerCount'], 0) }
     case 'announcement': {
       const color = tags['msg-param-color']
       return { type: 'announcement', color: ANNOUNCEMENT_COLORS.has(color) ? color.toLowerCase() : 'primary' }
@@ -369,9 +353,9 @@ function parseNoticeEvent(type, tags) {
     case 'ritual':
       return tags['msg-param-ritual-name'] === 'new_chatter' ? { type: 'newchatter' } : { type: 'other' }
     case 'viewermilestone':
-      return tags['msg-param-category'] === 'watch-streak' ? { type: 'watchstreak', count: parseNoticeCount(tags['msg-param-value']) } : { type: 'other' }
+      return tags['msg-param-category'] === 'watch-streak' ? { type: 'watchstreak', count: parseCount(tags['msg-param-value'], 0) } : { type: 'other' }
     case 'bitsbadgetier':
-      return { type: 'bitsbadge', bits: parseNoticeCount(tags['msg-param-threshold']) }
+      return { type: 'bitsbadge', bits: parseCount(tags['msg-param-threshold'], 0) }
     case 'giftpaidupgrade':
       return { type: 'giftupgrade', gifter: twitchDisplayName(unescapeTwitchTag(tags['msg-param-sender-name']), tags['msg-param-sender-login']) }
     case 'anongiftpaidupgrade':
@@ -460,11 +444,10 @@ const SHARED_CHAT_QUERY = 'query($id: ID!) { sharedChatSession(channelID: $id) {
  * or null when it shares its chat with none.
  * @param {(url: string, options: RequestInit) => Promise<Response>} fetcher
  * @param {string} channelId the channel's Twitch user ID
- * @param {AbortSignal} [signal]
  * @returns {Promise<TwitchSharedChatChannel[] | null>}
  */
-export async function fetchTwitchSharedChat(fetcher, channelId, signal) {
-  return parseTwitchSharedChat(await postGql(fetcher, null, SHARED_CHAT_QUERY, { id: channelId }, signal))
+export async function fetchTwitchSharedChat(fetcher, channelId) {
+  return parseTwitchSharedChat(await postGql(fetcher, null, SHARED_CHAT_QUERY, { id: channelId }))
 }
 
 /**
@@ -582,10 +565,9 @@ const RECENT_MESSAGES_QUERY = 'query($login: String!) { channel(name: $login) { 
  * @param {(url: string, options: RequestInit) => Promise<Response>} fetcher
  * @param {string} accessToken
  * @param {string} login the channel's
- * @param {AbortSignal} [signal]
  */
-export async function fetchTwitchRecentMessages(fetcher, accessToken, login, signal) {
-  return parseTwitchRecentMessages(await postGql(fetcher, accessToken, RECENT_MESSAGES_QUERY, { login }, signal))
+export async function fetchTwitchRecentMessages(fetcher, accessToken, login) {
+  return parseTwitchRecentMessages(await postGql(fetcher, accessToken, RECENT_MESSAGES_QUERY, { login }))
 }
 
 /**
@@ -687,18 +669,17 @@ export function parseTwitchChatUser(body) {
  * don't show, like on Twitch.
  * @param {(url: string, options: RequestInit) => Promise<Response>} fetcher
  * @param {string} accessToken
- * @param {AbortSignal} [signal]
  * @returns {Promise<Set<string>>}
  */
-export async function fetchTwitchBlockedUsers(fetcher, accessToken, signal) {
-  const body = await postGql(fetcher, accessToken, 'query { currentUser { blockedUsers { login } } }', {}, signal)
+export async function fetchTwitchBlockedUsers(fetcher, accessToken) {
+  const body = await postGql(fetcher, accessToken, 'query { currentUser { blockedUsers { login } } }', {})
   const users = body?.data?.currentUser?.blockedUsers
   if (body?.errors?.length || !Array.isArray(users)) throw new Error('Twitch returned no blocked users')
   return new Set(users.flatMap(user => typeof user?.login === 'string' && user.login ? [user.login.toLowerCase()] : []))
 }
 
 /** The colors Twitch names, which viewers can also choose by name */
-export const TWITCH_NAMED_COLORS = new Map([
+const TWITCH_NAMED_COLORS = new Map([
   ['blue', '#0000FF'], ['blueviolet', '#8A2BE2'], ['cadetblue', '#5F9EA0'], ['chocolate', '#D2691E'], ['coral', '#FF7F50'],
   ['dodgerblue', '#1E90FF'], ['firebrick', '#B22222'], ['goldenrod', '#DAA520'], ['green', '#008000'], ['hotpink', '#FF69B4'],
   ['orangered', '#FF4500'], ['red', '#FF0000'], ['seagreen', '#2E8B57'], ['springgreen', '#00FF7F'], ['yellowgreen', '#9ACD32']

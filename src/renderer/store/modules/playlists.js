@@ -13,6 +13,7 @@ import { stampPlaylistPreferenceEdits } from '../../helpers/playlist-preferences
 import { deepCopy } from '../../helpers/utils'
 import { reportYouTubePlaylistChange } from '../../helpers/youtube-playlist-changes'
 import { playlistTakesVideo } from '../../helpers/externalMediaHistory'
+import { readStored, writeStored } from '../../helpers/deviceStorage'
 
 function generateRandomPlaylistId() {
   return `ft-playlist--${generateRandomUniqueId()}`
@@ -21,19 +22,11 @@ function generateRandomPlaylistId() {
 /**
  * In-flight `addVideo` writes, keyed by `playlistId:videoId`.
  *
- * The toggle style controls (add to playlist popover, quick bookmark button) all
- * derive their state from the store, which only updates once the write commits.
- * A second activation during that window - including from a different control
- * for the same video - would otherwise append a duplicate entry.
- *
- * Callers share the pending promise rather than getting an early result, so they
- * all report the outcome the write actually had.
- *
- * This only saves a redundant write within one window. Two windows racing is
- * caught by `upsertVideoByPlaylistId`, which refuses to add a video the playlist
- * already has and reports back whether it wrote anything.
- *
- * Bulk adds go through `addVideos`, which intentionally still allows duplicates.
+ * The store only updates once a write commits, so a second activation until then,
+ * also from another control, would append a duplicate. Callers share the pending
+ * promise, so they all report the outcome the write had. Two windows racing is
+ * caught by `upsertVideoByPlaylistId`. Bulk adds go through `addVideos`, which
+ * intentionally still allows duplicates.
  */
 const pendingVideoAdds = new Map()
 let playlistsLoadPromise = null
@@ -59,6 +52,32 @@ async function whenPlaylistsWritable({ dispatch, state }) {
  */
 async function clearLastViewedPlaylist(dispatch, action, payload) {
   if (await dispatch(action, payload) !== true) throw new Error('Could not remove the playlist from the history')
+}
+
+/**
+ * Also waits for the history, which knows the copy of a video that was last played.
+ * @param {{ dispatch: Function, state: { playlistsDeferred: boolean } }} context
+ */
+async function whenPlaylistVideosRemovable(context) {
+  await whenPlaylistsWritable(context)
+  await context.dispatch('ensureHistoryLoaded')
+}
+
+/**
+ * The removed videos whose history entries have to forget the playlist: those
+ * it has no other copy of, and those last played from a removed copy.
+ * @param {{ videos: any[] } | undefined} playlist
+ * @param {(video: any) => boolean} isRemoved
+ * @param {Record<string, any>} historyById
+ * @returns {string[]}
+ */
+function getVideoIdsToUnset(playlist, isRemoved, historyById) {
+  const videos = toRaw(playlist)?.videos ?? []
+  const removed = videos.filter(isRemoved)
+  const removedItemIds = new Set(removed.map(video => video.playlistItemId))
+  const keptVideoIds = new Set(videos.filter(video => !isRemoved(video)).map(video => video.videoId))
+  return [...new Set(removed.map(video => video.videoId))].filter(videoId =>
+    !keptVideoIds.has(videoId) || removedItemIds.has(historyById[videoId]?.lastViewedPlaylistItemId))
 }
 
 function generateRandomPlaylistName() {
@@ -143,35 +162,13 @@ function processNewPlayist(playlist) {
 
   // Ensure all videos have required attributes
   if (Array.isArray(playlist.videos)) {
-    playlist.videos.forEach(processToBeAddedPlaylistVideo)
+    playlist.videos.forEach(video => processToBeAddedPlaylistVideo(video, now))
   }
 }
 
 // A separate profile's quick bookmark target is a choice of this device, as
 // the synced setting names a playlist of the shared data.
 const QUICK_BOOKMARK_TARGET_STORAGE_PREFIX = 'quickBookmarkTarget/'
-
-/** @param {string} scope */
-function readScopedQuickBookmarkTarget(scope) {
-  try {
-    return localStorage.getItem(QUICK_BOOKMARK_TARGET_STORAGE_PREFIX + scope)
-  } catch (error) {
-    console.error('Failed to read the quick bookmark playlist', error)
-    return null
-  }
-}
-
-/**
- * @param {string} scope
- * @param {string} playlistId
- */
-function saveScopedQuickBookmarkTarget(scope, playlistId) {
-  try {
-    localStorage.setItem(QUICK_BOOKMARK_TARGET_STORAGE_PREFIX + scope, playlistId)
-  } catch (error) {
-    console.error('Failed to save the quick bookmark playlist', error)
-  }
-}
 
 const state = {
   /** The quick bookmark target while a separate profile is active */
@@ -211,22 +208,25 @@ const state = {
   ],
 }
 
-const raw = value => typeof toRaw === 'function' ? toRaw(value) : value
+/**
+ * Video counts of the active quick bookmark playlist. Rebuilt when the target
+ * playlist changes and otherwise updated in O(1) by playlist mutations, so
+ * bookmarking 1 video never rescans a 10,000-video playlist or invalidates
+ * every mounted video card.
+ */
+const quickBookmarkCounts = shallowReactive(new Map())
+/** @type {object | null} */
+let quickBookmarkPlaylist = null
 
 /**
- * Per-store lazy incremental index of the active quick-bookmark playlist.
- * Rebuilt when the target playlist changes and otherwise updated in O(1) by
- * playlist mutations so bookmarking 1 video never rescans a 10,000-
- * video playlist or invalidates every mounted video card.
- * @type {WeakMap<object, { playlist: object | null, playlistId: string | null, counts: Map<string, number> }>}
+ * @param {object} state
+ * @param {{ _id: string }} playlist
+ * @param {typeof incrementPlaylistVideoCounts} change
+ * @param {object[]} videos the added or removed videos of the playlist
  */
-const quickBookmarkIndices = new WeakMap()
-
-function updateQuickBookmarkCountsForPlaylist(state, playlistId, deltaFn, videos) {
-  const entry = quickBookmarkIndices.get(raw(state))
-  if (entry && entry.playlistId === playlistId) {
-    deltaFn(entry.counts, videos)
-  }
+function changePlaylistVideoCounts(state, playlist, change, videos) {
+  change(state.playlistVideoCounts, videos)
+  if (quickBookmarkPlaylist?._id === playlist._id) change(quickBookmarkCounts, videos)
 }
 
 const getters = {
@@ -267,24 +267,14 @@ const getters = {
   // cards and watch tabs. Populated lazily on first read of the target playlist,
   // then mutated in O(1) by playlist mutations so toggling 1 bookmark only
   // updates the single matching card.
-  getQuickBookmarkVideoIds(state, getters) {
+  getQuickBookmarkVideoIds(_state, getters) {
     const playlist = getters.getQuickBookmarkPlaylist ?? null
-    const rawState = raw(state)
-    let entry = quickBookmarkIndices.get(rawState)
-    if (!entry) {
-      entry = { playlist: null, playlistId: null, counts: shallowReactive(new Map()) }
-      quickBookmarkIndices.set(rawState, entry)
+    if (quickBookmarkPlaylist !== playlist) {
+      quickBookmarkPlaylist = playlist
+      quickBookmarkCounts.clear()
+      incrementPlaylistVideoCounts(quickBookmarkCounts, playlist?.videos)
     }
-    if (entry.playlist !== playlist) {
-      entry.playlist = playlist
-      entry.playlistId = playlist?._id ?? null
-      entry.counts.clear()
-      const videos = playlist ? raw(playlist.videos) : null
-      if (videos?.length) {
-        incrementPlaylistVideoCounts(entry.counts, videos)
-      }
-    }
-    return entry.counts
+    return quickBookmarkCounts
   },
   getQuickBookmarkIcon(state, getters) {
     return getQuickBookmarkGlyph(getQuickBookmarkIconValue(getters.getQuickBookmarkPlaylist))
@@ -364,7 +354,7 @@ const actions = {
     if (scope === null) {
       await dispatch('updateQuickBookmarkTargetPlaylistId', playlistId, { root: true })
     } else {
-      saveScopedQuickBookmarkTarget(scope, playlistId)
+      writeStored(QUICK_BOOKMARK_TARGET_STORAGE_PREFIX + scope, playlistId)
       if (scope === getDataScope()) commit('setScopedQuickBookmarkTarget', playlistId)
     }
   },
@@ -450,7 +440,7 @@ const actions = {
     const scope = getDataScope()
     // Only the shown playlists wait for their deferred read. Another profile's
     // are merged in its datastore directly.
-    if (scope === (rootGetters?.getActiveDataScope ?? null)) await whenPlaylistsWritable({ dispatch, state })
+    if (scope === (rootGetters.getActiveDataScope ?? null)) await whenPlaylistsWritable({ dispatch, state })
     const lastUpdatedAt = Date.now()
     try {
       for (const playlist of playlists) {
@@ -460,7 +450,7 @@ const actions = {
           ...(typeof playlist.description === 'string' ? { description: playlist.description.trim() } : {}),
           lastUpdatedAt,
         }))
-        if (scope === (rootGetters?.getActiveDataScope ?? null)) commit('upsertPlaylistToList', saved)
+        if (scope === (rootGetters.getActiveDataScope ?? null)) commit('upsertPlaylistToList', saved)
       }
       return true
     } catch (errMessage) {
@@ -556,7 +546,7 @@ const actions = {
     // Sorting is a view preference, so it leaves `lastUpdatedAt` alone
     try {
       // Another window may have deleted the playlist, which must stay deleted
-      if (await DBPlaylistHandlers.updateSortOrder(_id, sortOrder)) {
+      if (await DBPlaylistHandlers.update({ _id, sortOrder })) {
         commit('upsertPlaylistToList', { _id, sortOrder })
         const snapshot = youTubeSnapshot(state.playlists.find(playlist => playlist._id === _id))
         if (snapshot) reportYouTubePlaylistChange({ type: 'order', playlist: snapshot, sortOrder })
@@ -674,7 +664,7 @@ const actions = {
         const inScope = operation => withDataScope(scope, operation)
         const payload = (await DBPlaylistHandlers.find(true)).filter((e) => e != null)
         if (scope !== getDataScope()) return
-        commit('setScopedQuickBookmarkTarget', scope === null ? null : readScopedQuickBookmarkTarget(scope))
+        commit('setScopedQuickBookmarkTarget', scope === null ? null : readStored(QUICK_BOOKMARK_TARGET_STORAGE_PREFIX + scope))
         commit('setPlaylistsScope', scope)
         if (payload.length === 0) {
           // Another profile's playlists may be shown until now.
@@ -743,15 +733,11 @@ const actions = {
                 anythingUpdated = true
               }
 
-              // Undesired attributes, even with `null` values
-              [
-                'description',
-              ].forEach(attrName => {
-                if (typeof v[attrName] !== 'undefined') {
-                  delete v[attrName]
-                  anythingUpdated = true
-                }
-              })
+              // Undesired, even with a `null` value
+              if (typeof v.description !== 'undefined') {
+                delete v.description
+                anythingUpdated = true
+              }
             })
             // Save updated playlist object
             if (anythingUpdated) {
@@ -874,13 +860,16 @@ const actions = {
     }
   },
 
-  async removeVideo({ commit, dispatch, state }, payload) {
+  async removeVideo({ commit, dispatch, rootGetters, state }, payload) {
     try {
-      await whenPlaylistsWritable({ dispatch, state })
+      await whenPlaylistVideosRemovable({ dispatch, state })
       const { _id, videoId, playlistItemId } = payload
-      const snapshot = youTubeSnapshot(state.playlists.find(playlist => playlist._id === _id))
+      const playlist = state.playlists.find(playlist => playlist._id === _id)
+      const snapshot = youTubeSnapshot(playlist)
+      const isRemoved = video => playlistItemId != null ? video.playlistItemId === playlistItemId : video.videoId === videoId
+      const videoIds = getVideoIdsToUnset(playlist, isRemoved, rootGetters.getHistoryCacheById)
 
-      await clearLastViewedPlaylist(dispatch, 'unsetLastViewedPlaylistForVideos', { videoIds: [videoId], lastViewedPlaylistId: _id })
+      await clearLastViewedPlaylist(dispatch, 'unsetLastViewedPlaylistForVideos', { videoIds, lastViewedPlaylistId: _id })
 
       const lastUpdatedAt = Date.now()
 
@@ -890,7 +879,7 @@ const actions = {
 
       commit('removeVideo', payload)
       if (snapshot) {
-        const videos = snapshot.videos.filter(video => playlistItemId != null ? video.playlistItemId === playlistItemId : video.videoId === videoId)
+        const videos = snapshot.videos.filter(isRemoved)
         if (videos.length > 0) reportYouTubePlaylistChange({ type: 'remove', playlist: snapshot, videos })
       }
 
@@ -902,10 +891,14 @@ const actions = {
     }
   },
 
-  async removeVideos({ commit, dispatch, state }, payload) {
-    await whenPlaylistsWritable({ dispatch, state })
-    const { _id, playlistItemIds, videoIds } = payload
-    const snapshot = youTubeSnapshot(state.playlists.find(playlist => playlist._id === _id))
+  async removeVideos({ commit, dispatch, rootGetters, state }, payload) {
+    await whenPlaylistVideosRemovable({ dispatch, state })
+    const { _id, playlistItemIds } = payload
+    const playlist = state.playlists.find(playlist => playlist._id === _id)
+    const snapshot = youTubeSnapshot(playlist)
+    const removedIds = new Set(playlistItemIds)
+    const isRemoved = video => removedIds.has(video.playlistItemId)
+    const videoIds = getVideoIdsToUnset(playlist, isRemoved, rootGetters.getHistoryCacheById)
 
     await clearLastViewedPlaylist(dispatch, 'unsetLastViewedPlaylistForVideos', { videoIds, lastViewedPlaylistId: _id })
 
@@ -917,8 +910,7 @@ const actions = {
 
     commit('removeVideos', payload)
     if (snapshot) {
-      const removedIds = new Set(playlistItemIds)
-      const videos = snapshot.videos.filter(video => removedIds.has(video.playlistItemId))
+      const videos = snapshot.videos.filter(isRemoved)
       if (videos.length > 0) reportYouTubePlaylistChange({ type: 'remove', playlist: snapshot, videos })
     }
   },
@@ -952,8 +944,7 @@ function dropPlaylistVideos(state, playlist, matches) {
     (matches(video) ? removed : kept).push(video)
   }
 
-  decrementPlaylistVideoCounts(state.playlistVideoCounts, removed)
-  updateQuickBookmarkCountsForPlaylist(state, playlist._id, decrementPlaylistVideoCounts, removed)
+  changePlaylistVideoCounts(state, playlist, decrementPlaylistVideoCounts, removed)
   if (removed.length > 0) state.playlistMembershipVersion++
   playlist.videos = kept
 }
@@ -994,13 +985,11 @@ const mutations = {
       // mutate in place so array-level watchers do not rebuild for metadata edits.
       const replacesVideos = Object.hasOwn(updatedPlaylist, 'videos')
       if (replacesVideos) {
-        decrementPlaylistVideoCounts(state.playlistVideoCounts, foundPlaylist.videos)
-        updateQuickBookmarkCountsForPlaylist(state, foundPlaylist._id, decrementPlaylistVideoCounts, foundPlaylist.videos)
+        changePlaylistVideoCounts(state, foundPlaylist, decrementPlaylistVideoCounts, foundPlaylist.videos)
       }
       Object.assign(foundPlaylist, updatedPlaylist)
       if (replacesVideos) {
-        incrementPlaylistVideoCounts(state.playlistVideoCounts, foundPlaylist.videos)
-        updateQuickBookmarkCountsForPlaylist(state, foundPlaylist._id, incrementPlaylistVideoCounts, foundPlaylist.videos)
+        changePlaylistVideoCounts(state, foundPlaylist, incrementPlaylistVideoCounts, foundPlaylist.videos)
         state.playlistMembershipVersion++
       }
     }
@@ -1016,8 +1005,7 @@ const mutations = {
         ? [payload.videoData, ...videos]
         : [...videos, payload.videoData]
       playlist.lastUpdatedAt = payload.lastUpdatedAt
-      incrementPlaylistVideoCounts(state.playlistVideoCounts, [payload.videoData])
-      updateQuickBookmarkCountsForPlaylist(state, playlist._id, incrementPlaylistVideoCounts, [payload.videoData])
+      changePlaylistVideoCounts(state, playlist, incrementPlaylistVideoCounts, [payload.videoData])
       state.playlistMembershipVersion++
     }
   },
@@ -1030,8 +1018,7 @@ const mutations = {
         ? payload.videos.concat(videos)
         : videos.concat(payload.videos)
       playlist.lastUpdatedAt = payload.lastUpdatedAt
-      incrementPlaylistVideoCounts(state.playlistVideoCounts, payload.videos)
-      updateQuickBookmarkCountsForPlaylist(state, playlist._id, incrementPlaylistVideoCounts, payload.videos)
+      changePlaylistVideoCounts(state, playlist, incrementPlaylistVideoCounts, payload.videos)
       if (payload.videos?.length) state.playlistMembershipVersion++
     }
   },
@@ -1045,8 +1032,7 @@ const mutations = {
   removeAllVideos(state, playlistId) {
     const playlist = state.playlists.find(playlist => playlist._id === playlistId)
     if (playlist) {
-      decrementPlaylistVideoCounts(state.playlistVideoCounts, playlist.videos)
-      updateQuickBookmarkCountsForPlaylist(state, playlist._id, decrementPlaylistVideoCounts, playlist.videos)
+      changePlaylistVideoCounts(state, playlist, decrementPlaylistVideoCounts, playlist.videos)
       playlist.videos = []
       state.playlistMembershipVersion++
     }

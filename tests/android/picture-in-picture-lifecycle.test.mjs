@@ -8,9 +8,6 @@ import { expect as baseExpect } from '@playwright/test'
 import { androidAppId, blockAppNetwork, connectAndroidApp } from '../helpers/android-webview.mjs'
 import { replaceWatchVideo } from '../helpers/android-watch.mjs'
 
-// Run against a current debug APK on an emulator with
-// _scripts/android/scriptTests.mjs, or forward its WebView socket and set
-// ANDROID_CDP_URL=http://127.0.0.1:<forwarded-port> and ANDROID_SERIAL.
 // Needs ffmpeg and ffprobe. Exercises the mounted Watch page and mini-player,
 // rather than a standalone copy of the player's CSS.
 const enabled = Boolean(process.env.ANDROID_CDP_URL && process.env.ANDROID_SERIAL?.startsWith('emulator-'))
@@ -948,9 +945,6 @@ for (const scale of [100, 125]) {
         })
         return pixels.every(rgb => rgb.every((value, index) => Math.abs(value - FIXTURE.rgb[index]) < 24))
       }, { message: 'PiP must show video at every edge without clipping or black bands' }).toBe(true)
-      if (process.env.ANDROID_ARTIFACT_DIR) {
-        await writeFile(`${process.env.ANDROID_ARTIFACT_DIR}/${process.env.ANDROID_SERIAL}-${scale}-mini-morph.png`, png)
-      }
     } catch (error) {
       if (pixels) error.message += `\n${JSON.stringify(pixels)}`
       throw error

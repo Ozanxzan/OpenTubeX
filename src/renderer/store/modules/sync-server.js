@@ -6,7 +6,7 @@ import { openExternalLink, showToast, showToastOnAllTabs } from '../../helpers/u
 import { tabs as platformTabs } from '../../platform/tabs'
 import { isAppHidden } from '../../helpers/appVisibility.js'
 import { getLocalStorageItem, setLocalStorageItem } from '../../helpers/safeLocalStorage.js'
-import { afterPageGestures } from '../../helpers/pageGestures'
+import { afterPageGestures, waitForPageGestures } from '../../helpers/pageGestures'
 import {
   holdAndroidBackgroundWork,
   isAndroidBackgroundRenderer,
@@ -17,8 +17,21 @@ import { checkConnection, connectionEvents, getConnectionState } from '../../hel
 import { ipBlockRecoveryRunEvents, isIpBlockRecoveryRunning } from '../../helpers/ipBlockRecoveryRun.js'
 import {
   SyncServerClient,
-  SyncServerCancelledError,
   createSyncWriteId,
+  forgetSyncDeviceId,
+  getSavedOtherDeviceSessions,
+  normalizeSyncServerUrl,
+  syncHistory,
+  syncPlaylistBookmarks,
+  syncPlaylists,
+  syncProfiles,
+  syncSessions,
+  syncSeparateProfiles,
+  syncSettings,
+  syncSubscriptions
+} from '../../helpers/sync-server'
+import {
+  SyncServerCancelledError,
   SyncServerTabRevocationPendingError,
   SyncServerUnsupportedError,
   SyncServerDataLossError,
@@ -28,30 +41,17 @@ import {
   SYNC_PRIVACY_PASSPHRASE_INCORRECT_MESSAGE,
   SYNC_SAVED_PRIVACY_KEY_REJECTED_MESSAGE,
   localizeSyncErrorMessage,
-  forgetSyncDeviceId,
-  getSavedOtherDeviceSessions,
   expiredSyncSession,
-  isExpiredSessionReauthentication,
   isUnfinishedSyncDisconnect,
   UNFINISHED_DISCONNECT_SETTINGS,
   isAccountDeletedError,
   isSessionExpiredError,
   isServerBusyError,
-  isUnknownWriteOutcome,
-  normalizeSyncServerUrl,
-  syncHistory,
-  syncPlaylistBookmarks,
-  syncPlaylists,
-  syncProfiles,
-  syncSessions,
-  syncSeparateProfiles,
-  syncSettings,
-  syncSubscriptions,
-} from '../../helpers/sync-server'
+  isUnknownWriteOutcome
+} from '../../helpers/sync-server-errors'
 import {
   EncryptedSyncAdapter,
   createEmptySyncDocument,
-  decryptLegacySyncDocument,
   decryptSyncDocument,
   encryptSyncChange,
   encryptSyncDocument,
@@ -60,7 +60,6 @@ import {
   migrateLegacyPlaybackSpeedsToSettings,
   readSyncCollection,
   SYNC_EVENT_CONTEXT,
-  SYNC_LEGACY_DOCUMENT_CONTEXT,
   syncCollectionContext,
   verifyPrivacyKey,
 } from '../../helpers/sync-server-privacy'
@@ -96,7 +95,9 @@ import { getSettingsNotificationTarget, notificationHistory, recordNotification,
 import { MAIN_PROFILE_ID } from '../../../constants'
 import { isValidSeparateProfileId } from '../../../datastores/profileDatastoreNames.js'
 import { historyChanges } from '../../helpers/sync-history-changes.js'
+import { playlistChanges } from '../../helpers/sync-playlist-changes.js'
 import { whenSyncServerUnheld } from '../../helpers/syncServerStartupHold'
+import { activityAccountKey, unclearedActivity } from './sync-server-shell'
 import {
   SYNC_DELETION_MARKS_COLLECTION,
   addSyncDeletionMarks,
@@ -139,6 +140,14 @@ import {
 } from '../../helpers/sync-server-oidc'
 
 const ENCRYPTED_SYNC_RETRIES = 3
+/** Collections that older servers lack, with the capability of the ones that keep them */
+const OPTIONAL_COLLECTIONS = [
+  { name: 'watchStats', capability: 'watch_stats', mutation: 'setSyncServerWatchStatsSupported' },
+  { name: 'liveReminders', capability: 'live_reminders', mutation: 'setSyncServerLiveRemindersSupported' },
+  { name: 'notificationDismissals', capability: 'notification_dismissals', mutation: 'setSyncServerNotificationDismissalsSupported' },
+  { name: 'searchHistory', capability: 'search_history', mutation: 'setSyncServerSearchHistorySupported' },
+  { name: 'commentPins', capability: 'comment_pins', mutation: 'setSyncServerCommentPinsSupported' },
+]
 // Lost uploads remembered per collection, see `persistFailedSyncBaselines`
 const MAX_PENDING_WRITES = 4
 
@@ -150,6 +159,11 @@ let liveClient = null
 let syncCapabilities = null
 /** The remote history revision and data scope the saved baseline was merged with. */
 let mergedHistory = null
+/**
+ * What the last playlist merge started from, and the baseline it saved.
+ * @type {{ identity: string, scope: string, revision: number | undefined, changes: number, baseline: object } | null}
+ */
+let mergedPlaylists = null
 let liveLockController = null
 let liveGeneration = 0
 let eventsSince = ''
@@ -157,7 +171,7 @@ let eventsRefresh = null
 const activeSyncClients = new Set()
 // Clients of syncs and refreshes that start on their own and retry later
 const backgroundSyncClients = new Set()
-let lifecycleSyncStarted = false
+let listenersInstalled = false
 // Startup skipped the server while offline, see the reconnect listener
 let initializationDeferred = false
 // A recovery run deferred it, which may happen while the server is reachable,
@@ -165,9 +179,6 @@ let initializationDeferred = false
 let initializationDeferredByRecovery = false
 /** The full sync that a reconnect started, while it runs. */
 let reconnectSync = null
-let reminderSyncListenerStarted = false
-let notificationSyncListenerStarted = false
-let commentPinSyncListenerStarted = false
 let deviceRefreshId = 0
 // Automatic syncs in a row that failed because the server stayed busy.
 let automaticBusyFailures = 0
@@ -197,14 +208,6 @@ function getScheduler(context) {
   return scheduler
 }
 
-/**
- * Merging synced data changes the pages, which would make a running tab swipe
- * stutter. Syncs that start on their own wait for it, as only their start moves.
- */
-function whenPageGesturesEnd() {
-  return new Promise(resolve => afterPageGestures(resolve))
-}
-
 function isSyncServerOffline() {
   return getConnectionState() === 'offline' ||
     (typeof navigator !== 'undefined' && navigator.onLine === false)
@@ -224,17 +227,29 @@ function clearSyncServerDevices(commit) {
   commit('setSyncServerDevices', {})
 }
 
-function activityAccountKey(settings) {
-  // NeDB rejects dots in field names. A JSON escape preserves the account identity.
-  return JSON.stringify([settings.syncServerUrl,
-    settings.syncServerUsername, settings.syncServerDeviceId]).replaceAll('.', '\\u002e')
+/** Saves which optional collections the server keeps, and returns their names. */
+function commitSupportedCollections(commit, capabilities) {
+  const supported = OPTIONAL_COLLECTIONS.filter(({ capability }) => capabilities[capability] === 1)
+  for (const collection of OPTIONAL_COLLECTIONS) commit(collection.mutation, supported.includes(collection))
+  return new Set(supported.map(({ name }) => name))
 }
 
-function unclearedActivity(entries, settings) {
-  const cutoff = settings.syncServerActivityClearedThrough?.[activityAccountKey(settings)]
-  return typeof cutoff === 'string'
-    ? entries.filter(entry => entry.id.split(':')[0] > cutoff)
-    : entries
+function forgetSupport(commit) {
+  for (const { mutation } of OPTIONAL_COLLECTIONS) commit(mutation, null)
+  commit('setSyncServerSeparateProfilesSupported', null)
+}
+
+/** Drops what the app knows from the session a new token replaces. */
+function resetSessionState(commit) {
+  collectionCache.use('')
+  eventsSince = ''
+  commit('setSyncServerActivity', [])
+  commit('setSyncServerLiveSupported', false)
+  forgetSupport(commit)
+  commit('setSyncServerLiveRemindersPending', false)
+  commit('setSyncServerDeletionMarksPending', false)
+  commit('setSyncedWatchStats', [])
+  clearSyncServerDevices(commit)
 }
 
 /**
@@ -333,6 +348,19 @@ async function adoptConfirmedChange(token, write) {
  */
 function assertAccountUnchanged(savedToken, previousToken) {
   if (savedToken !== previousToken) throw new Error(i18n.global.t('Settings.Sync Settings.Account Changed Elsewhere'))
+}
+
+/**
+ * Throws when another window signed in while a prompt asked to delete this
+ * account. Another server must not get its password, and a new account can have
+ * the same name as one that an interrupted attempt already deleted.
+ * @param {{ syncServerUrl: string, syncServerUsername: string, syncServerToken: string }} settings
+ * @param {{ url: string, username: string, token: string }} account the account the prompt was opened for
+ */
+function assertConfirmedAccount({ syncServerUrl, syncServerUsername, syncServerToken }, account) {
+  if (syncServerUrl !== account.url || syncServerUsername !== account.username || syncServerToken !== account.token) {
+    throw new Error(i18n.global.t('Settings.Sync Settings.Account Changed Elsewhere'))
+  }
 }
 
 /**
@@ -466,83 +494,35 @@ function refreshSyncServerAccount({ dispatch }) {
 }
 
 /**
- * Without the shared deletion marks, the sync asks the user to review the deletions
- * instead, so failing to transfer them must not stop it.
+ * Runs a transfer that must not stop the sync when it fails.
  * @template T
+ * @param {string} warning
  * @param {() => Promise<T>} transfer
  * @returns {Promise<T | null>}
  */
-async function tryDeletionMarks(transfer) {
+async function tryOptional(warning, transfer) {
   try {
     return await transfer()
   } catch (error) {
     if (error instanceof SyncServerCancelledError || isSessionExpiredError(error)) throw error
-    console.warn('Failed to transfer the shared sync deletions:', error)
+    console.warn(warning, error)
     return null
   }
 }
 
-async function tryLoadSyncServerDevices(client, privacyKey) {
-  try {
-    return await loadSyncServerDevices(client, privacyKey)
-  } catch (error) {
-    if (error instanceof SyncServerCancelledError || isSessionExpiredError(error)) throw error
-    console.warn('Failed to load encrypted sync devices:', error)
-    return null
-  }
+/**
+ * Without the shared deletion marks, the sync asks the user to review the
+ * deletions instead.
+ * @template T
+ * @param {() => Promise<T>} transfer
+ */
+function tryDeletionMarks(transfer) {
+  return tryOptional('Failed to transfer the shared sync deletions:', transfer)
 }
 
-const state = {
-  syncServerLiveSupported: false,
-  syncServerActivity: [],
-  syncServerStatus: 'idle',
-  syncServerProgress: null,
-  syncServerError: '',
-  /** Whether the error should not be notified because the next sync retries it */
-  syncServerErrorQuiet: false,
-  syncServerLastResult: null,
-  syncServerHistorySupported: null,
-  syncServerWatchStatsSupported: null,
-  syncServerLiveRemindersSupported: null,
-  syncServerLiveRemindersPending: false,
-  /** Whether this device has deletions it failed to share with other devices */
-  syncServerDeletionMarksPending: false,
-  syncServerNotificationDismissalsSupported: null,
-  syncServerSearchHistorySupported: null,
-  syncServerCommentPinsSupported: null,
-  syncServerSeparateProfilesSupported: null,
-  syncServerOtherDeviceSessions: [],
-  syncServerDevices: {},
-  /** Deletions the last sync stopped at, until the user reviews them */
-  syncServerPendingDeletion: null,
-  /** The OIDC flow waiting for the browser: 'login', 'delete', or null */
-  syncServerOidcPending: null,
-}
-
+// The shell holds the state, the mutations, and the getters that don't need this module.
 const getters = {
-  getSyncServerLiveSupported: state => state.syncServerLiveSupported,
-  getSyncServerActivity: (state, getters, rootState) => unclearedActivity(state.syncServerActivity, rootState.settings),
-  getSyncServerDevices: (state, getters, rootState) => Object.entries(state.syncServerDevices)
-    .filter(([id]) => id !== rootState.settings.syncServerDeviceId)
-    .map(([id, device]) => ({ id, ...device })),
-  getSyncServerStatus: state => state.syncServerStatus,
-  getSyncServerProgress: state => state.syncServerProgress,
   getSyncServerError: state => localizeSyncErrorMessage(state.syncServerError, i18n.global.t),
-  getSyncServerErrorQuiet: state => state.syncServerErrorQuiet,
-  getSyncServerLastResult: state => state.syncServerLastResult,
-  getSyncServerPendingDeletion: state => state.syncServerPendingDeletion,
-  getSyncServerOidcPending: state => state.syncServerOidcPending,
-  getSyncServerHistorySupported: state => state.syncServerHistorySupported,
-  getSyncServerWatchStatsSupported: state => state.syncServerWatchStatsSupported,
-  getSyncServerLiveRemindersSupported: state => state.syncServerLiveRemindersSupported,
-  getSyncServerNotificationDismissalsSupported: state => state.syncServerNotificationDismissalsSupported,
-  getSyncServerSearchHistorySupported: state => state.syncServerSearchHistorySupported,
-  getSyncServerCommentPinsSupported: state => state.syncServerCommentPinsSupported,
-  getSyncServerSeparateProfilesSupported: state => state.syncServerSeparateProfilesSupported,
-  getSyncServerOtherDeviceSessions: state => state.syncServerOtherDeviceSessions.map(session => ({
-    ...session,
-    syncDeviceName: state.syncServerDevices[session.syncDeviceId]?.name ?? '',
-  })),
 }
 
 let parsedSnapshot = { value: undefined, snapshot: {} }
@@ -869,7 +849,6 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
     previous,
     true
   ), dataScope).map(({ key, ids }) => [key, { confirmed: ids }]))
-  const result = {}
   const skippedCollections = new Set()
   // Collections this sync merged into the local data, and in enhanced privacy
   // mode the ones whose merge the server also holds
@@ -1015,6 +994,8 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
 
   if (!automatic || !encrypted) startProgress(stages[0])
 
+  /** @type {number | undefined} undefined until the playlists stage reads it */
+  let takenPlaylistChanges
   /** @type {Set<string> | null | undefined} undefined until the history stage takes them */
   let takenHistoryChanges
   function takeHistoryChanges() {
@@ -1238,9 +1219,8 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
 
   // Whether the server keeps the data of separate profiles, see the capability check
   let separateProfilesSupported = false
-  // Servers without these collections refuse requests for them.
-  let searchHistoryServerSupported = false
-  let commentPinsServerSupported = false
+  /** @type {Set<string>} */
+  let supportedCollections = new Set()
   // The channel settings of the separate profile this sync merges sync in
   // their own entry, which goes once the profile is deleted. Without server
   // support, they stay on this device like the profile's other data.
@@ -1257,8 +1237,8 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
   async function deleteRemovedProfileData() {
     for (const id of removedProfileIds()) {
       for (const collection of SCOPED_SYNC_COLLECTIONS) {
-        if (collection === 'searchHistory' && !searchHistoryServerSupported) continue
-        if (collection === 'commentPins' && !commentPinsServerSupported) continue
+        // Servers without these collections refuse requests for them.
+        if (['searchHistory', 'commentPins'].includes(collection) && !supportedCollections.has(collection)) continue
         assertSyncStillActive()
         await networkClient.deleteEncryptedSyncCollection(scopedSyncCollection(collection, syncScopeKey(id)))
       }
@@ -1271,13 +1251,13 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
     const onRetryBaseline = getBaseline => { retryBaselines[collection] = getBaseline }
     switch (collection) {
       case 'seenVideos':
-        result.seenVideos = await syncSubscriptionSeenVideos(targetClient, store, assertSyncStillActive)
+        await syncSubscriptionSeenVideos(targetClient, store, assertSyncStillActive)
         break
       case 'seenPosts':
-        result.seenPosts = await syncSubscriptionSeenPosts(targetClient, store, assertSyncStillActive)
+        await syncSubscriptionSeenPosts(targetClient, store, assertSyncStillActive)
         break
       case 'seenRssItems':
-        result.seenRssItems = await syncRssFeedSeenItems(targetClient, store)
+        await syncRssFeedSeenItems(targetClient, store)
         break
       case 'subscriptions':
         next.subscriptions = await syncSubscriptions(
@@ -1296,10 +1276,19 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
             profileId: dataScope,
           }
         )
-        result.subscriptions = next.subscriptions.length
         break
       case 'playlists':
         savedPlaylistIds.clear()
+        takenPlaylistChanges = playlistChanges.revision
+        // Merging reads every saved video several times, and most syncs are for
+        // something else. Without edits on either side, the result is the same.
+        if (targetClient === client && mergedPlaylists?.identity === cacheIdentity && mergedPlaylists.scope === scopeKey &&
+            mergedPlaylists.changes === takenPlaylistChanges && encryptedCollections?.remote.playlists?.revision > 0 &&
+            mergedPlaylists.revision === encryptedCollections.remote.playlists.revision &&
+            !Object.keys(deletions).some(key => deletionListStage(key.split(':', 1)[0]) === 'playlists')) {
+          next.playlists = mergedPlaylists.baseline
+          break
+        }
         next.playlists = await syncPlaylists(
           targetClient,
           store,
@@ -1309,7 +1298,6 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
           // the history, media from other sites only syncs with encryption.
           { allowDataLoss, deletions: mergeDeletions, allowMissingUploader: encrypted, allowExternalMedia: encrypted, onRetryBaseline }
         )
-        result.playlists = Object.keys(next.playlists).length
         break
       case 'playlistBookmarks':
         next.playlistBookmarks = await syncPlaylistBookmarks(
@@ -1318,7 +1306,6 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
           previous.playlistBookmarks,
           { allowDataLoss, deletions: mergeDeletions, onRetryBaseline }
         )
-        result.playlistBookmarks = next.playlistBookmarks.length
         break
       case 'history': {
         const changedIds = takeHistoryChanges()
@@ -1338,7 +1325,6 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
         if (history !== null) {
           commit('setSyncServerHistorySupported', true)
           next.history = history
-          result.history = Object.keys(history).length
         } else {
           // The server has no history, so this sync merged none.
           skippedCollections.add(collection)
@@ -1348,7 +1334,6 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
       }
       case 'watchStats':
         next.watchStats = await syncWatchStats(targetClient, store, { dataScope })
-        result.watchStats = next.watchStats.length
         break
       case 'liveReminders':
         {
@@ -1357,20 +1342,18 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
             skippedCollections.add('liveReminders')
             if ('liveReminders' in previous) next.liveReminders = previous.liveReminders
             else delete next.liveReminders
-            delete result.liveReminders
             commit('setSyncServerLiveRemindersPending', true)
           } else {
             next.liveReminders = reminders
-            result.liveReminders = reminders.length
             commit('setSyncServerLiveRemindersPending', false)
           }
         }
         break
       case 'notificationDismissals':
-        result.notificationDismissals = await syncNotificationDismissals(targetClient, notificationHistory)
+        await syncNotificationDismissals(targetClient, notificationHistory)
         break
       case 'searchHistory': {
-        const { merged, sent } = await syncSearchHistory(targetClient, store, {
+        const { sent } = await syncSearchHistory(targetClient, store, {
           dataScope,
           marksScope: searchHistoryMarksScope(settings, dataScope),
           cutoff: getRetentionCutoff(rootGetters.getSearchHistoryRetentionDays),
@@ -1379,11 +1362,10 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
           handlers: { find: () => withDataScope(dataScope, () => DBSearchHistoryHandlers.find()) },
         })
         searchHistorySentMarks = sent
-        result.searchHistory = merged.entries.length
         break
       }
       case 'commentPins':
-        result.commentPins = await syncCommentPins(targetClient, {
+        await syncCommentPins(targetClient, {
           find: () => withDataScope(dataScope, () => DBCommentPinsHandlers.find()),
           // A removed profile's datastore must not come back.
           mergeImported: records => {
@@ -1402,7 +1384,6 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
           )
           if (profiles !== null) {
             next.profiles = profiles
-            result.profiles = Object.keys(profiles).length
           } else {
             // The server has no profile groups, so this sync merged none.
             skippedCollections.add(collection)
@@ -1419,7 +1400,6 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
         break
       case 'settings':
         next.settings = await syncSettings(targetClient, store, previous.settings, playlistSnapshot(), { onRetryBaseline, ...settingsScope() })
-        result.settings = Object.keys(next.settings).length
         break
       case 'sessionsV2': {
         let sessions
@@ -1437,17 +1417,12 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
           tabRevocationError = error
           if ('sessionsV2' in previous) next.sessionsV2 = previous.sessionsV2
           else delete next.sessionsV2
-          delete result.sessions
           break
         }
         // Without tabs, the next sync after they are back merges the sessions again
         if (sessions === null && !rootGetters.getTabsEnabled) skippedCollections.add(collection)
         if (sessions !== null) {
           next.sessionsV2 = sessions.document
-          result.sessions = sessions.sessionsToApply.reduce(
-            (count, session) => count + session.tabs.length,
-            0
-          )
           commit('setSyncServerOtherDeviceSessions', sessions.otherDeviceSessions)
         }
         break
@@ -1466,11 +1441,7 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
     const capabilities = await getSyncServerCapabilities(networkClient, {
       refresh: !remoteOnly,
       requiredCapabilities: [
-        ...(stages.includes('watchStats') ? ['watch_stats'] : []),
-        ...(stages.includes('liveReminders') ? ['live_reminders'] : []),
-        ...(stages.includes('notificationDismissals') ? ['notification_dismissals'] : []),
-        ...(stages.includes('searchHistory') ? ['search_history'] : []),
-        ...(stages.includes('commentPins') ? ['comment_pins'] : []),
+        ...OPTIONAL_COLLECTIONS.filter(({ name }) => stages.includes(name)).map(({ capability }) => capability),
         ...(encrypted && settings.syncServerSyncHistory ? ['seen_videos', 'seen_posts', 'seen_rss_items'] : []),
         ...(stages.includes('separateProfiles') ||
           (dataScope !== null && stages.some(stage => SCOPED_SYNC_COLLECTIONS.has(stage)))
@@ -1478,52 +1449,25 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
           : []),
       ],
     })
-    const watchStatsSupported = encrypted && capabilities.watch_stats === 1
-    commit('setSyncServerWatchStatsSupported', watchStatsSupported)
-    if (!watchStatsSupported) {
-      const index = stages.indexOf('watchStats')
+    const dropStage = stage => {
+      const index = stages.indexOf(stage)
       if (index !== -1) stages.splice(index, 1)
-      if (settings.syncServerSyncWatchStats) {
-        delete next.watchStats
-        savedSnapshot = withoutWatchStats(savedSnapshot)
-        await writeBaselines(() => clearUnsupportedWatchStats(context))
-      }
+    }
+    supportedCollections = commitSupportedCollections(commit, encrypted ? capabilities : {})
+    for (const { name } of OPTIONAL_COLLECTIONS) {
+      if (!supportedCollections.has(name)) dropStage(name)
+    }
+    if (!supportedCollections.has('liveReminders')) commit('setSyncServerLiveRemindersPending', false)
+    if (!supportedCollections.has('watchStats') && settings.syncServerSyncWatchStats) {
+      delete next.watchStats
+      savedSnapshot = withoutWatchStats(savedSnapshot)
+      await writeBaselines(() => clearUnsupportedWatchStats(context))
     }
     // Without support, a separate profile's data stays on this device.
     separateProfilesSupported = encrypted && supportsSeparateProfiles(capabilities)
     commit('setSyncServerSeparateProfilesSupported', separateProfilesSupported)
     if (!separateProfilesSupported) {
-      for (const stage of ['separateProfiles', ...(dataScope === null ? [] : SCOPED_SYNC_COLLECTIONS)]) {
-        const index = stages.indexOf(stage)
-        if (index !== -1) stages.splice(index, 1)
-      }
-    }
-    const liveRemindersSupported = encrypted && capabilities.live_reminders === 1
-    commit('setSyncServerLiveRemindersSupported', liveRemindersSupported)
-    if (!liveRemindersSupported) {
-      commit('setSyncServerLiveRemindersPending', false)
-      const index = stages.indexOf('liveReminders')
-      if (index !== -1) stages.splice(index, 1)
-    }
-    const notificationDismissalsSupported = encrypted && capabilities.notification_dismissals === 1
-    commit('setSyncServerNotificationDismissalsSupported', notificationDismissalsSupported)
-    if (!notificationDismissalsSupported) {
-      const index = stages.indexOf('notificationDismissals')
-      if (index !== -1) stages.splice(index, 1)
-    }
-    const searchHistorySupported = encrypted && capabilities.search_history === 1
-    searchHistoryServerSupported = searchHistorySupported
-    commit('setSyncServerSearchHistorySupported', searchHistorySupported)
-    if (!searchHistorySupported) {
-      const index = stages.indexOf('searchHistory')
-      if (index !== -1) stages.splice(index, 1)
-    }
-    const commentPinsSupported = encrypted && capabilities.comment_pins === 1
-    commentPinsServerSupported = commentPinsSupported
-    commit('setSyncServerCommentPinsSupported', commentPinsSupported)
-    if (!commentPinsSupported) {
-      const index = stages.indexOf('commentPins')
-      if (index !== -1) stages.splice(index, 1)
+      for (const stage of ['separateProfiles', ...(dataScope === null ? [] : SCOPED_SYNC_COLLECTIONS)]) dropStage(stage)
     }
     assertEncryptionSupported(capabilities.encrypted_sync === 1, encrypted)
     const liveSupported = encrypted && capabilities.live_sync === 1
@@ -1559,25 +1503,12 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
         migratedPlaybackSpeeds,
         deletionMarks,
       } = await runStage('download', async () => {
-        // The snapshot is saved only after successful collection uploads.
-        // Never infer completed migration from unrelated encrypted settings.
-        const playbackSpeedsInSettings = settings.syncServerSyncSettings &&
-          isSettingSyncEnabled(settings, 'channelPlaybackSpeeds') &&
-          Boolean(previous.settings?.channelPlaybackSpeeds)
-        const manifest = await networkClient.getEncryptedSyncManifest({ playbackSpeedsInSettings })
-        const legacyEncrypted = manifest.legacy_encrypted_data
-          ? await networkClient.getLegacyEncryptedSync()
-          : null
-        const legacy = legacyEncrypted?.payload
-          ? await decryptLegacySyncDocument(
-              legacyEncrypted.payload,
-              settings.syncServerPrivacyKey
-            )
-          : manifest.legacy_data
-            ? await loadLegacySyncDocument(networkClient)
-            : createEmptySyncDocument()
+        const manifest = await networkClient.getEncryptedSyncManifest()
+        const legacy = manifest.legacy_data
+          ? await loadLegacySyncDocument(networkClient)
+          : createEmptySyncDocument()
         // Legacy data is the shared data, which migrates while a shared profile is active.
-        const uploadCollections = manifest.legacy_data || legacyEncrypted?.payload
+        const uploadCollections = manifest.legacy_data
           ? Array.from(new Set([...enabledCollections, ...LEGACY_SYNC_COLLECTIONS
               .filter(collection => remoteName(collection) === collection)]))
           : enabledCollections
@@ -1592,25 +1523,30 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
           ...uploadCollections,
           ...compatibilityCollections,
         ]))
+        const revisions = new Map(manifest.collections.map(entry => [entry.collection, entry.revision]))
+        const manifestRevisionOf = collection => revisions.get(remoteName(collection)) ?? 0
         // A cursor also changes for our own uploads and device messages. Avoid
         // merging every collection again when its revision is already cached.
-        if (remoteOnly && context.state.syncServerStatus !== 'error' && !manifest.legacy_data && !legacyEncrypted?.payload &&
+        if (remoteOnly && context.state.syncServerStatus !== 'error' && !manifest.legacy_data &&
             !(capabilities.sync_deletions === 1 && unsentSyncDeletionMarks.read(deletionMarksAccount).length > 0) &&
             downloadCollections.every(collection => collectionCache.isSynced(
-              remoteName(collection), manifest.collections.find(entry => entry.collection === remoteName(collection))?.revision ?? 0
+              remoteName(collection), manifestRevisionOf(collection)
             ))) return { unchanged: true }
+        // Servers only append changes once every session has read a collection
+        // with `since`, so a session reads the missing ones when it has no other.
+        const skipsMissing = downloadCollections.some(collection => manifestRevisionOf(collection) > 0)
         const document = createEmptySyncDocument()
         // Legacy speeds are read for migration into settings, never uploaded.
         document.playbackSpeeds = legacy.playbackSpeeds ?? []
         const original = {}
         const entries = await Promise.all(downloadCollections.map(async collection => {
           const name = remoteName(collection)
-          const manifestRevision = manifest.collections.find(entry => entry.collection === name)?.revision ?? 0
-          const known = !manifest.legacy_data && !legacyEncrypted?.payload
-            ? collectionCache.latest(name)
-            : null
+          const manifestRevision = manifestRevisionOf(collection)
+          const known = manifest.legacy_data ? null : collectionCache.latest(name)
           let remote = known?.revision === manifestRevision ? known : null
-          if (!remote) {
+          if (!remote && manifestRevision === 0 && skipsMissing) {
+            remote = { revision: 0, data: undefined }
+          } else if (!remote) {
             startProgress('download')
             // An older cached revision lets the server send only later changes.
             remote = await readSyncCollection(
@@ -1852,7 +1788,6 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
                   ...(appliedBaseline?.() ?? previous.playlistBookmarks ?? []),
                   ...downloadedIds,
                 ]))
-                result.playlistBookmarks = next.playlistBookmarks.length
                 baselineRevisions.set(collection, revision)
                 data = retryClient.document.playlistBookmarks
                 changes = retryClient
@@ -1873,7 +1808,6 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
                     onRetryBaseline: getBaseline => { retryBaselines.settings = getBaseline },
                     ...settingsScope(),
                   })
-                  result.settings = Object.keys(next.settings).length
                 } else {
                   await applyCollection(collection, retryClient)
                 }
@@ -1932,6 +1866,15 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
       mergedHistory = takenHistoryChanges === undefined
         ? null
         : { identity: cacheIdentity, scope: scopeKey, revision: collectionCache.latest(remoteName('history'))?.revision }
+      mergedPlaylists = takenPlaylistChanges === undefined
+        ? null
+        : {
+            identity: cacheIdentity,
+            scope: scopeKey,
+            revision: collectionCache.latest(remoteName('playlists'))?.revision,
+            changes: takenPlaylistChanges,
+            baseline: next.playlists,
+          }
     }
     if (settings.syncServerResumeAutoSync) {
       await dispatch('setSyncServerAutoSync', true)
@@ -1945,11 +1888,10 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
     if (dataScope !== null) syncDeletions.release(Object.fromEntries(scopeDeletions.filter(merged)), dataScope)
     commit('setSyncServerPendingDeletion', null)
     removeDataLossNotifications()
-    if (progressStarted) commit('setSyncServerLastResult', result)
     if (tabRevocationError) throw tabRevocationError
     finishProgress()
     if (liveSupported) refreshSyncServerAccount(context)
-    return result
+    return true
   } catch (error) {
     // A cancelled sync keeps what it applied and uploaded too. Disconnecting
     // and signing in to another account cleared the baselines, which the
@@ -1961,8 +1903,9 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
         console.error('Failed to save the baselines of a failed sync:', persistError)
       }
     }
-    // A failed sync may have uploaded history without saving its baseline.
+    // A failed sync may have uploaded history or playlists without saving their baseline.
     mergedHistory = null
+    mergedPlaylists = null
     if (takenHistoryChanges !== undefined) historyChanges.restore(takenHistoryChanges)
     if (error instanceof SyncServerCancelledError) {
       commit('setSyncServerProgress', null)
@@ -2015,20 +1958,14 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
  * @param {{ dispatch: Function, rootState: any }} context
  */
 function installSyncServerListeners({ dispatch, rootState }) {
-  if (!reminderSyncListenerStarted && process.env.IS_NATIVE) {
-    reminderSyncListenerStarted = true
+  if (listenersInstalled) return
+  listenersInstalled = true
+  if (process.env.IS_NATIVE) {
     liveReminder.onUpdated(() => dispatch('scheduleSyncServer', 'liveReminders'))
-  }
-  if (!notificationSyncListenerStarted && process.env.IS_NATIVE) {
-    notificationSyncListenerStarted = true
     notificationHistory.onDismissed(() => dispatch('scheduleSyncServer', 'notificationDismissals'))
   }
-  if (!commentPinSyncListenerStarted) {
-    commentPinSyncListenerStarted = true
-    onCommentPinsSaved(() => dispatch('scheduleSyncServer', 'commentPins'))
-  }
-  if (!lifecycleSyncStarted && typeof window !== 'undefined') {
-    lifecycleSyncStarted = true
+  onCommentPinsSaved(() => dispatch('scheduleSyncServer', 'commentPins'))
+  if (typeof window !== 'undefined') {
     const reconnect = () => {
       const settings = rootState.settings
       // Android freezes a hidden app, which could leave the offline edits unsent.
@@ -2125,7 +2062,9 @@ const actions = {
       if (generation !== liveGeneration) return
       await watchSyncChanges(client, async () => {
         if (generation !== liveGeneration) return
-        await whenPageGesturesEnd()
+        // Merging synced data changes the pages, which would make a running tab
+        // swipe stutter.
+        await waitForPageGestures()
         if (generation !== liveGeneration) return
         await dispatch('syncWithSyncServer', { automatic: true, remoteOnly: true })
         if (generation !== liveGeneration) return
@@ -2176,20 +2115,7 @@ const actions = {
   async applySyncServerToken({ commit, dispatch, rootState }) {
     await dispatch('stopSyncServerAutoSync')
     cancelActiveSyncClients()
-    collectionCache.use('')
-    eventsSince = ''
-    commit('setSyncServerActivity', [])
-    commit('setSyncServerLiveSupported', false)
-    commit('setSyncServerWatchStatsSupported', null)
-    commit('setSyncServerLiveRemindersSupported', null)
-    commit('setSyncServerLiveRemindersPending', false)
-    commit('setSyncServerDeletionMarksPending', false)
-    commit('setSyncServerNotificationDismissalsSupported', null)
-    commit('setSyncServerSearchHistorySupported', null)
-    commit('setSyncServerCommentPinsSupported', null)
-    commit('setSyncServerSeparateProfilesSupported', null)
-    commit('setSyncedWatchStats', [])
-    clearSyncServerDevices(commit)
+    resetSessionState(commit)
     if (rootState.settings.syncServerToken) await dispatch('initializeSyncServer')
   },
 
@@ -2280,11 +2206,12 @@ const actions = {
           const requestId = `${value?.expiresAt}:${value?.videoId}`
           if (validateDeviceRequest(value, settings.syncServerDeviceId) && !receipts.some(([id]) => id === requestId)) {
             const route = `/watch/${value.videoId}?timestamp=${Math.floor(value.position)}`
-            // Save the receipt first, so the next refresh does not open the video
-            // again. Blocked storage must not stop the open or the acknowledgement
-            // below, which is what normally prevents a replay. A failed open
+            // Save the receipt first, so a receipt that cannot be saved never
+            // lets the next refresh open the video again. A failed open
             // forgets the receipt for a retry.
-            setLocalStorageItem(receiptKey, JSON.stringify([...receipts, [requestId, value.expiresAt]]))
+            if (!setLocalStorageItem(receiptKey, JSON.stringify([...receipts, [requestId, value.expiresAt]]))) {
+              throw new Error('Unable to save the received video receipt')
+            }
             let opened
             try {
               opened = await platformTabs.create({ route, title: value.title, makeActive: false })
@@ -2580,7 +2507,7 @@ const actions = {
   },
 
   async completeSyncServerPairing(
-    { commit, dispatch, rootState },
+    { dispatch, rootState },
     { serverUrl, username, token, privacyKey, privacySalt, deviceId, deviceName, deviceSystemInfo }
   ) {
     if (!rootState.settings.syncServerEnabled) {
@@ -2644,7 +2571,7 @@ const actions = {
   },
 
   async authenticateSyncServer(
-    { commit, dispatch, rootState },
+    { dispatch, rootState },
     { mode, serverUrl, username, password, token: oidcToken, privacyPassphrase, deviceId, deviceName, deviceSystemInfo }
   ) {
     if (mode !== 'login' && mode !== 'register' && mode !== 'oidc') {
@@ -2663,13 +2590,8 @@ const actions = {
     const expiredRecord = rootState.settings.syncServerExpiredSession ?? ''
     // A new account starts with a fresh baseline, even when it reuses the
     // username of a deleted one.
-    const resumesExpiredSession = mode !== 'register' && isExpiredSessionReauthentication({
-      expired: expired !== null,
-      savedServerUrl: expired?.serverUrl,
-      savedUsername: expired?.username,
-      serverUrl: normalizedUrl,
-      username: trimmedUsername,
-    })
+    const resumesExpiredSession = mode !== 'register' &&
+      expired?.serverUrl === normalizedUrl && expired.username === trimmedUsername
     if (!trimmedUsername || (!oidc && !password) || !deviceId || !deviceName || !deviceSystemInfo) {
       throw new Error('Username, password, and device information are required')
     }
@@ -2728,10 +2650,8 @@ const actions = {
           // Older servers ignore `since`. Newer ones refuse reads without it
           // while the collection has appended changes.
           ? await client.getEncryptedSyncCollection(firstCollection, 0)
-          : manifest.legacy_encrypted_data
-            ? await client.getLegacyEncryptedSync()
-            : null
-        const context = firstCollection ? syncCollectionContext(firstCollection) : SYNC_LEGACY_DOCUMENT_CONTEXT
+          : null
+        const context = firstCollection && syncCollectionContext(firstCollection)
         let privacy
         if (savedPrivacy) {
           // Data the key decrypts proves that it belongs to this account. Without
@@ -3005,7 +2925,6 @@ const actions = {
         return false
       }
       commit('setSyncServerError', '')
-      commit('setSyncServerLastResult', null)
       commit('setSyncServerHistorySupported', null)
       commit('setSyncServerProgress', null)
       commit('setSyncServerStatus', 'idle')
@@ -3021,13 +2940,16 @@ const actions = {
     }
   },
 
-  async deleteSyncServerAccount({ commit, dispatch, rootState }, password) {
-    if (!rootState.settings.syncServerToken) {
+  /** Resolves to null when the request was cancelled, and the server may or may not have deleted the account. */
+  async deleteSyncServerAccount({ commit, dispatch, rootState }, { password, account }) {
+    const token = rootState.settings.syncServerToken
+    if (!token) {
       throw new Error('Connect to a sync server first')
     }
     if (!password) {
       throw new Error('Password is required')
     }
+    assertConfirmedAccount(rootState.settings, account)
 
     commit('setSyncServerStatus', 'syncing')
     commit('setSyncServerProgress', null)
@@ -3035,13 +2957,16 @@ const actions = {
     await dispatch('stopSyncServerAutoSync')
 
     try {
-      const { syncServerUrl: url, syncServerToken: token, syncServerUsername: username } = rootState.settings
-      const client = trackSyncClient(new SyncServerClient(url, token))
+      const client = trackSyncClient(new SyncServerClient(account.url, token))
       try {
-        await client.deleteAccount(password)
-        assertSyncEnabled(rootState, client)
+        try {
+          await client.deleteAccount(password)
+        } catch (error) {
+          // An earlier attempt whose answer was lost can have deleted it
+          if (!isAccountDeletedError(error)) throw error
+        }
         // Another window signed in since keeps its account.
-        if (!await dispatch('disconnectSyncServer', { token, account: { url, username }, deleted: true })) {
+        if (!await dispatch('disconnectSyncServer', { token, account, deleted: true })) {
           commit('setSyncServerStatus', 'idle')
         }
       } finally {
@@ -3060,13 +2985,15 @@ const actions = {
     }
   },
 
-  async deleteSyncServerOidcAccount({ commit, dispatch, rootState }) {
-    if (!rootState.settings.syncServerToken) {
+  /** Resolves to null when checking the outcome was cancelled, like `deleteSyncServerAccount`. */
+  async deleteSyncServerOidcAccount({ commit, dispatch, rootState }, account) {
+    const token = rootState.settings.syncServerToken
+    if (!token) {
       throw new Error('Connect to a sync server first')
     }
+    assertConfirmedAccount(rootState.settings, account)
 
-    const { syncServerUrl: url, syncServerToken: token, syncServerUsername: username } = rootState.settings
-    let client = trackSyncClient(new SyncServerClient(url, token))
+    let client = trackSyncClient(new SyncServerClient(account.url, token))
     const state = createSyncServerOidcState()
     let authorizationUrl
     let checksState
@@ -3082,18 +3009,18 @@ const actions = {
     // account. A 401 only means the session ended, for example because another
     // device signed this one out. A sync may have noticed the deletion first
     // and expired the session, which keeps the account's saved state.
-    client = trackSyncClient(new SyncServerClient(url, token))
+    client = trackSyncClient(new SyncServerClient(account.url, token))
     try {
       try {
         await (await client.supportsAccountSessions()
           ? client.getAccountSessions()
           : client.getSubscriptions())
       } catch (error) {
+        if (error instanceof SyncServerCancelledError) return null
         if (!isAccountDeletedError(error)) throw error
-        assertSyncEnabled(rootState, client)
         const { syncServerUrl, syncServerUsername } = rootState.settings
-        if (syncServerUrl === url && syncServerUsername === username) {
-          await dispatch('disconnectSyncServer', { token, account: { url, username }, deleted: true })
+        if (syncServerUrl === account.url && syncServerUsername === account.username) {
+          await dispatch('disconnectSyncServer', { token, account, deleted: true })
         }
         return
       }
@@ -3169,7 +3096,7 @@ const actions = {
     })
   },
 
-  async initializeSyncServer({ commit, dispatch, rootGetters, rootState, state }, { skipIfRecent = true } = {}) {
+  async initializeSyncServer({ commit, dispatch, rootGetters, rootState }, { skipIfRecent = true } = {}) {
     installSyncServerListeners({ dispatch, rootState })
 
     if (isUnfinishedSyncDisconnect(rootState.settings)) {
@@ -3226,14 +3153,9 @@ const actions = {
         const liveSupported = privacySupported && capabilities.live_sync === 1
         assertSyncEnabled(rootState, client)
         commit('setSyncServerLiveSupported', liveSupported)
-        const watchStatsSupported = privacySupported && capabilities.watch_stats === 1
-        commit('setSyncServerWatchStatsSupported', watchStatsSupported)
-        commit('setSyncServerLiveRemindersSupported', privacySupported && capabilities.live_reminders === 1)
-        commit('setSyncServerNotificationDismissalsSupported', privacySupported && capabilities.notification_dismissals === 1)
-        commit('setSyncServerSearchHistorySupported', privacySupported && capabilities.search_history === 1)
-        commit('setSyncServerCommentPinsSupported', privacySupported && capabilities.comment_pins === 1)
+        const supportedCollections = commitSupportedCollections(commit, privacySupported ? capabilities : {})
         commit('setSyncServerSeparateProfilesSupported', privacySupported && supportsSeparateProfiles(capabilities))
-        if (!watchStatsSupported && rootState.settings.syncServerSyncWatchStats) {
+        if (!supportedCollections.has('watchStats') && rootState.settings.syncServerSyncWatchStats) {
           const account = getSyncAccount(rootState.settings)
           await withSyncLock(async () => {
             const sameAccount = () => isSameSyncAccount(rootState.settings, account)
@@ -3321,9 +3243,9 @@ const actions = {
       settings.syncServerToken
     ), { background })
     try {
-      const devices = await tryLoadSyncServerDevices(
-        client,
-        settings.syncServerPrivacyKey
+      const devices = await tryOptional(
+        'Failed to load encrypted sync devices:',
+        () => loadSyncServerDevices(client, settings.syncServerPrivacyKey)
       )
       assertSyncEnabled(rootState, client)
       if (refreshId === deviceRefreshId && devices !== null) {
@@ -3344,20 +3266,7 @@ const actions = {
 
   async replaceSyncServerToken({ commit, dispatch }, token) {
     await dispatch('stopSyncServerLive')
-    collectionCache.use('')
-    eventsSince = ''
-    commit('setSyncServerActivity', [])
-    commit('setSyncServerLiveSupported', false)
-    commit('setSyncServerWatchStatsSupported', null)
-    commit('setSyncServerLiveRemindersSupported', null)
-    commit('setSyncServerLiveRemindersPending', false)
-    commit('setSyncServerDeletionMarksPending', false)
-    commit('setSyncServerNotificationDismissalsSupported', null)
-    commit('setSyncServerSearchHistorySupported', null)
-    commit('setSyncServerCommentPinsSupported', null)
-    commit('setSyncServerSeparateProfilesSupported', null)
-    commit('setSyncedWatchStats', [])
-    clearSyncServerDevices(commit)
+    resetSessionState(commit)
     return dispatch('updateSyncServerToken', token, { root: true })
   },
 
@@ -3437,12 +3346,7 @@ const actions = {
       commit('setSyncServerStatus', 'idle')
       commit('setSyncServerOtherDeviceSessions', [])
       commit('setSyncedWatchStats', [])
-      commit('setSyncServerWatchStatsSupported', null)
-      commit('setSyncServerLiveRemindersSupported', null)
-      commit('setSyncServerNotificationDismissalsSupported', null)
-      commit('setSyncServerSearchHistorySupported', null)
-      commit('setSyncServerCommentPinsSupported', null)
-      commit('setSyncServerSeparateProfilesSupported', null)
+      forgetSupport(commit)
       clearSyncServerDevices(commit)
       return
     }
@@ -3469,69 +3373,4 @@ const actions = {
   },
 }
 
-const mutations = {
-  setSyncServerLiveSupported(state, supported) {
-    state.syncServerLiveSupported = supported
-  },
-  setSyncServerActivity(state, entries) {
-    state.syncServerActivity = entries
-  },
-  setSyncServerStatus(state, status) {
-    state.syncServerStatus = status
-  },
-  setSyncServerProgress(state, progress) {
-    state.syncServerProgress = progress
-  },
-  setSyncServerError(state, error) {
-    state.syncServerError = error
-    state.syncServerErrorQuiet = false
-  },
-  setSyncServerQuietError(state, error) {
-    state.syncServerError = error
-    state.syncServerErrorQuiet = true
-  },
-  setSyncServerLastResult(state, result) {
-    state.syncServerLastResult = result
-  },
-  setSyncServerHistorySupported(state, supported) {
-    state.syncServerHistorySupported = supported
-  },
-  setSyncServerWatchStatsSupported(state, supported) {
-    state.syncServerWatchStatsSupported = supported
-  },
-  setSyncServerLiveRemindersSupported(state, supported) {
-    state.syncServerLiveRemindersSupported = supported
-  },
-  setSyncServerLiveRemindersPending(state, pending) {
-    state.syncServerLiveRemindersPending = pending
-  },
-  setSyncServerDeletionMarksPending(state, pending) {
-    state.syncServerDeletionMarksPending = pending
-  },
-  setSyncServerOidcPending(state, kind) {
-    state.syncServerOidcPending = kind
-  },
-  setSyncServerNotificationDismissalsSupported(state, supported) {
-    state.syncServerNotificationDismissalsSupported = supported
-  },
-  setSyncServerSearchHistorySupported(state, supported) {
-    state.syncServerSearchHistorySupported = supported
-  },
-  setSyncServerCommentPinsSupported(state, supported) {
-    state.syncServerCommentPinsSupported = supported
-  },
-  setSyncServerSeparateProfilesSupported(state, supported) {
-    state.syncServerSeparateProfilesSupported = supported
-  },
-  setSyncServerOtherDeviceSessions(state, sessions) {
-    state.syncServerOtherDeviceSessions = sessions
-  },
-  setSyncServerDevices(state, devices) {
-    state.syncServerDevices = devices
-  },
-  setSyncServerPendingDeletion(state, details) {
-    state.syncServerPendingDeletion = details
-  },
-}
-
-export default { state, getters, actions, mutations }
+export default { getters, actions }

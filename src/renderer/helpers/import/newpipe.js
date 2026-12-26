@@ -15,10 +15,9 @@ const DATABASE_ENTRY = 'newpipe.db'
 const MAX_DATABASE_SIZE = 256 * 1024 * 1024
 const YOUTUBE_SERVICE_ID = 0
 const LIVE_STREAM_TYPES = new Set(['LIVE_STREAM', 'AUDIO_LIVE_STREAM'])
-export const NEWPIPE_BACKUP_SECTIONS = /** @type {const} */ (['subscriptions', 'history', 'playlists', 'searchHistory'])
 
 /** @typedef {ReturnType<typeof openSqliteDatabase>} Database */
-/** @typedef {typeof NEWPIPE_BACKUP_SECTIONS[number]} NewPipeBackupSection */
+/** @typedef {keyof typeof CONVERTERS} NewPipeBackupSection */
 
 /** The history and the playlists of one import share the parsed streams table */
 const streamsByDatabase = new WeakMap()
@@ -66,7 +65,7 @@ function readYouTubeStreams(database) {
 /**
  * @param {Database} database
  */
-export function convertNewPipeSubscriptions(database) {
+function convertNewPipeSubscriptions(database) {
   const groupNames = new Map(database.rows('feed_group').map(group => [group.uid, text(group.name).trim()]))
   const groupsBySubscription = new Map()
   for (const { group_id: groupId, subscription_id: subscriptionId } of database.rows('feed_group_subscription_join')) {
@@ -91,7 +90,7 @@ export function convertNewPipeSubscriptions(database) {
  * Each video once, with its latest watch time and its resume position
  * @param {Database} database
  */
-export function convertNewPipeWatchHistory(database) {
+function convertNewPipeWatchHistory(database) {
   const streams = readYouTubeStreams(database)
   const positions = new Map(database.rows('stream_state').map(state => [state.stream_id, state.progress_time]))
   const lastWatched = new Map()
@@ -132,7 +131,7 @@ export function convertNewPipeWatchHistory(database) {
  * @param {Database} database
  * @param {number} now
  */
-export function convertNewPipePlaylists(database, now = Date.now()) {
+function convertNewPipePlaylists(database, now = Date.now()) {
   const streams = readYouTubeStreams(database)
   const entriesByPlaylist = new Map()
   for (const { playlist_id: playlistId, stream_id: streamId, join_index: joinIndex } of database.rows('playlist_stream_join')) {
@@ -166,7 +165,7 @@ export function convertNewPipePlaylists(database, now = Date.now()) {
  * Each YouTube search once, with its latest time
  * @param {Database} database
  */
-export function convertNewPipeSearchHistory(database) {
+function convertNewPipeSearchHistory(database) {
   const searches = new Map()
   for (const { service_id: serviceId, search, creation_date: creationDate } of database.rows('search_history')) {
     const query = serviceId === YOUTUBE_SERVICE_ID ? text(search).trim() : ''
@@ -177,17 +176,11 @@ export function convertNewPipeSearchHistory(database) {
   return Array.from(searches, ([query, lastUpdatedAt]) => ({ _id: query, query, lastUpdatedAt }))
 }
 
-/**
- * @param {NewPipeBackupSection} section
- */
-function getConverter(section) {
-  switch (section) {
-    case 'subscriptions': return convertNewPipeSubscriptions
-    case 'history': return convertNewPipeWatchHistory
-    case 'playlists': return convertNewPipePlaylists
-    case 'searchHistory': return convertNewPipeSearchHistory
-    default: throw new Error(`Unknown NewPipe backup section: ${section}`)
-  }
+const CONVERTERS = {
+  subscriptions: convertNewPipeSubscriptions,
+  history: convertNewPipeWatchHistory,
+  playlists: convertNewPipePlaylists,
+  searchHistory: convertNewPipeSearchHistory,
 }
 
 /**
@@ -195,8 +188,12 @@ function getConverter(section) {
  * @param {{ file: Blob, sections?: readonly NewPipeBackupSection[] }} input
  * @returns {Promise<Partial<Record<NewPipeBackupSection, object[]>> | null>} null when the file is no NewPipe backup
  */
-export async function readNewPipeBackup({ file, sections = NEWPIPE_BACKUP_SECTIONS }) {
-  const converters = sections.map(getConverter)
+export async function readNewPipeBackup({ file, sections = Object.keys(CONVERTERS) }) {
+  // An unknown section is refused before the archive is read, as the
+  // switch that named the converters did
+  for (const section of sections) {
+    if (!Object.hasOwn(CONVERTERS, section)) throw new Error(`Unknown NewPipe backup section: ${section}`)
+  }
   let entries
   try {
     entries = (await readZipDirectory(file)).filter(candidate => candidate.name === DATABASE_ENTRY)
@@ -229,5 +226,5 @@ export async function readNewPipeBackup({ file, sections = NEWPIPE_BACKUP_SECTIO
     offset += chunk.length
   }
   const opened = openSqliteDatabase(database)
-  return Object.fromEntries(sections.map((section, index) => [section, converters[index](opened)]))
+  return Object.fromEntries(sections.map(section => [section, CONVERTERS[section](opened)]))
 }

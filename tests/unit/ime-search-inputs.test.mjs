@@ -32,7 +32,7 @@ test('command palette leaves IME composition keys to the input method', () => {
   )
   const calls = []
   const api = vm.runInNewContext(
-    `${code}\n;({ handleBackdropEscape, handleDialogKeydown, moveSelection, moveSelectionByPage, runSelectedCommand, selectBoundaryByKey })`,
+    `${code}\n;({ handleBackdropEscape, moveSelection, moveSelectionByPage, runSelectedCommand, selectBoundaryByKey })`,
     {
       isComposingKey: event => event.isComposing === true,
       close: () => calls.push('close'),
@@ -52,7 +52,6 @@ test('command palette leaves IME composition keys to the input method', () => {
     event => api.runSelectedCommand(event),
     event => api.moveSelection(1, event),
     event => api.moveSelectionByPage(1, event),
-    event => api.handleDialogKeydown(event),
     event => api.handleBackdropEscape(event),
     event => api.selectBoundaryByKey(event, 0),
   ]) {
@@ -78,7 +77,7 @@ test('command palette leaves IME composition keys to the input method', () => {
   assert.equal(down.defaultPrevented, true)
 
   const escape = keyEvent('Escape')
-  api.handleDialogKeydown(escape)
+  api.handleBackdropEscape(escape)
   assert.equal(escape.defaultPrevented, true)
   assert.deepEqual(calls, ['close', 'run', 'close'])
 })

@@ -16,7 +16,8 @@
       :swipe-directions="swipeDirections"
       :offset="toasterOffset"
       :mobile-offset="toasterOffset"
-      :style="{ '--width': TOAST_WIDTH, '--front-toast-width': frontToastWidth, '--stacked-toast-width': stackedToastWidth, '--stack-height': stackHeight, '--stack-width': stackWidth }"
+      :style="{ '--width': TOAST_WIDTH, '--stacked-toast-width': stackedToastWidth, '--stack-width': stackWidth }"
+      @mousedown.prevent
       @focusin="expandForFocus"
       @focusout="collapseAfterFocus"
       @mouseleave="keepExpandedForFocus"
@@ -60,9 +61,7 @@
               class="timeout-indicator progress-indicator"
               :toast-key="progressToast.key"
               :corner-radius="toastProgressRadius"
-              :end-arc-fraction="0.5"
               :line-width="toastProgressLineWidth"
-              :start-arc-fraction="0.5"
             />
           </div>
         </div>
@@ -92,6 +91,7 @@ import { Toaster, toast as sonner } from 'vue-sonner'
 import 'vue-sonner/style.css'
 import { normalizeToastPosition } from '../../constants/toastPosition'
 import { shouldUseProgressToast } from '../../helpers/progressPresentation'
+import { getSubscriptionRefreshTitle } from '../../helpers/subscriptionFeeds'
 import { isImportantToast } from '../../helpers/toastImportance'
 import { getFullscreenLayer, onFullscreenLayerChange } from '../../helpers/fullscreenLayer'
 import { markToastListenerReady, resetToastListenerReady, ToastEventBus } from '../../helpers/utils'
@@ -106,7 +106,6 @@ import { hidesConnectionStatus, ipBlockRecoveryRunEvents } from '../../helpers/i
 const connectionState = ref(getConnectionState())
 const connectionHolder = useTemplateRef('connectionHolder')
 const connectionHeight = ref(0)
-let connectionResizeObserver = null
 // The IP block recovery script may take the connection down on purpose.
 const connectionStatusHidden = ref(hidesConnectionStatus(connectionState.value))
 const updateConnectionState = event => {
@@ -118,8 +117,6 @@ const updateIpBlockRecoveryRunning = () => { connectionStatusHidden.value = hide
 ipBlockRecoveryRunEvents.addEventListener('change', updateIpBlockRecoveryRunning)
 /** @type {import('vue').Ref<HTMLElement|null>} */
 const persistentHolder = useTemplateRef('persistentHolder')
-/** @type {ResizeObserver|null} */
-let persistentHolderResizeObserver = null
 
 const { t } = useI18n()
 
@@ -204,29 +201,13 @@ const progressToastStack = useTemplateRef('progressToastStack')
 const progressToastMinimized = ref(false)
 const persistentContentHeight = ref(0)
 /**
- * Width of the toast at the front of the stack, as a CSS length. Sonner records
- * the front toast's height so it can lay the collapsed stack out from it, but
- * not its width: its own toasts are all one fixed width, ours are only as wide
- * as their message. Without this the toasts stacked behind the front one keep
- * their own widths and stick out from underneath it.
- * @type {import('vue').Ref<string|null>}
- */
-const frontToastWidth = ref(null)
-/**
- * Width of the second toast, as a CSS length. The pile of older toasts sits
- * behind that one rather than behind the front one, so it is the width they have
- * to tuck under.
+ * Width of the second toast, as a CSS length. The older toasts pile up behind
+ * that one while the stack is collapsed, so it is the width they have to tuck
+ * under. Sonner reports the heights of the toasts, but not their widths: its own
+ * toasts are all one fixed width, ours are only as wide as their message.
  * @type {import('vue').Ref<string|null>}
  */
 const stackedToastWidth = ref(null)
-/**
- * Height of the whole fanned out stack, as a CSS length, used to back it with a
- * region that holds the hover. Without one the stack collapses the moment the
- * pointer is between toasts or over one that has just been dismissed, and then
- * reopens as the next toast slides under the pointer.
- * @type {import('vue').Ref<string|null>}
- */
-const stackHeight = ref(null)
 /**
  * Width of the widest toast in the stack, as a CSS length. The rows the toasts
  * sit in span the whole column, so the backdrop has to be sized from the toasts
@@ -235,13 +216,11 @@ const stackHeight = ref(null)
  */
 const stackWidth = ref(null)
 /** @type {ResizeObserver|null} */
-let frontToastResizeObserver = null
+let toasterResizeObserver = null
 /** @type {MutationObserver|null} */
 let toastListObserver = null
 /** @type {DOMRect[]|null} */
 let progressToastBounds = null
-/** @type {HTMLElement|null} */
-let measuredProgressToastStack = null
 /** @type {number|null} */
 let progressToastPointerFrame = null
 let progressToastPointerX = 0
@@ -251,9 +230,7 @@ const toastPosition = computed(() => {
   return normalizeToastPosition(store.getters.getToastPosition)
 })
 const tabBarPosition = computed(() => store.getters.getShownTabBarPosition)
-const hasHorizontalTabBar = computed(() => ['top', 'bottom'].includes(tabBarPosition.value))
 const tabBarToastClasses = computed(() => ({
-  'horizontal-tabs': hasHorizontalTabBar.value,
   'top-tabs': tabBarPosition.value === 'top',
   'bottom-tabs': tabBarPosition.value === 'bottom'
 }))
@@ -307,18 +284,6 @@ const subscriptionRefreshIcon = computed(() => {
       return ['fa', 'video']
   }
 })
-const subscriptionRefreshMessage = computed(() => {
-  switch (store.getters.getSubscriptionFeedRefreshTab) {
-    case 'shorts':
-      return t('Subscriptions.Refreshing Subscription Shorts')
-    case 'live':
-      return t('Subscriptions.Refreshing Subscription Live Streams')
-    case 'posts':
-      return t('Subscriptions.Refreshing Subscription Posts')
-    default:
-      return t('Subscriptions.Refreshing Subscription Videos')
-  }
-})
 /**
  * One toast per running operation. The subscription refresh comes first and
  * the others follow in the order they started, so the toasts already on screen
@@ -337,7 +302,7 @@ const progressToasts = computed(previous => {
       key: 'subscription-refresh',
       testId: 'subscription-refresh-toast',
       icon: subscriptionRefreshIcon.value,
-      message: subscriptionRefreshMessage.value
+      message: getSubscriptionRefreshTitle(store.getters.getSubscriptionFeedRefreshTab, t)
     })
   }
 
@@ -384,15 +349,11 @@ function updateFullscreenTarget() {
 }
 
 /**
- * Follows the front toast, which changes as toasts come and go, and remeasures
- * it whenever it or its message resizes. `offsetWidth` rather than a bounding
- * box, so a toast measured mid animation reports its laid out width instead of
- * its scaled one.
- */
-/**
  * Sonner expands the stack only under the pointer, which leaves the toasts
  * behind the second one trimmed and without their message while a keyboard,
- * gamepad or TV remote moves the focus to their buttons.
+ * gamepad or TV remote moves the focus to their buttons. The toaster prevents
+ * `mousedown`, so that a click or tap does not focus a toast: that would hold the
+ * stack open, and with it every timeout, until something else took the focus.
  * @param {FocusEvent} event
  */
 function expandForFocus(event) {
@@ -417,52 +378,28 @@ function keepExpandedForFocus(event) {
   queueMicrotask(() => toaster.dispatchEvent(new MouseEvent('mouseenter')))
 }
 
-function trackFrontToast() {
-  const holder = document.querySelector('.toast-holder')
-  const front = holder?.querySelector('[data-sonner-toast] .toast')
-
-  frontToastResizeObserver.disconnect()
+/** Measures the toasts as they come, go and change, and as the window resizes. */
+function trackToasts() {
+  toasterResizeObserver.disconnect()
   toastListObserver.disconnect()
 
+  const holder = document.querySelector('.toast-holder')
   if (holder) {
     toastListObserver.observe(holder, { childList: true, subtree: true, characterData: true })
+    toasterResizeObserver.observe(holder)
   }
-
-  if (front) {
-    frontToastResizeObserver.observe(front)
-  } else {
-    frontToastWidth.value = null
-  }
-
-  measureStack(holder)
 }
 
 /**
- * The rows are laid out one gap apart when the stack is fanned out, so their own
- * heights add up to how much room it takes. `offsetWidth` and `offsetHeight`
- * rather than bounding boxes, so anything measured mid animation reports its
- * laid out size instead of its scaled one.
- * @param {Element|null|undefined} holder
+ * Toasts that wait out of sight for a free place don't count. `offsetWidth`
+ * rather than a bounding box, so a toast measured mid animation reports its laid
+ * out width instead of its scaled one.
  */
-function measureStack(holder) {
-  const rows = holder ? [...holder.querySelectorAll('[data-sonner-toast]')] : []
+function measureStack() {
+  const widths = [...document.querySelectorAll('.toast-holder [data-sonner-toast][data-visible="true"] .toast')].map(toast => toast.offsetWidth)
 
-  if (rows.length === 0) {
-    stackHeight.value = null
-    stackWidth.value = null
-    return
-  }
-
-  const height = rows.reduce((total, row) => total + row.offsetHeight, 0) +
-    (rows.length - 1) * TOAST_GAP
-  const width = rows.reduce((widest, row) => {
-    return Math.max(widest, row.querySelector('.toast')?.offsetWidth ?? 0)
-  }, 0)
-  const stacked = rows[1]?.querySelector('.toast')?.offsetWidth
-
-  stackHeight.value = `${height}px`
-  stackWidth.value = `${width}px`
-  stackedToastWidth.value = stacked ? `${stacked}px` : null
+  stackWidth.value = widths.length > 0 ? `${Math.max(...widths)}px` : null
+  stackedToastWidth.value = widths.length > 1 ? `${widths[1]}px` : null
 }
 
 /**
@@ -482,23 +419,8 @@ function onProgressToastPointerMove(event) {
 
 function updateProgressToastProximity() {
   progressToastPointerFrame = null
-  const element = progressToastStack.value
-
-  if (!element) {
-    measuredProgressToastStack = null
-    progressToastBounds = null
-    progressToastMinimized.value = false
-    return
-  }
-
-  if (element !== measuredProgressToastStack) {
-    measuredProgressToastStack = element
-    progressToastBounds = null
-    progressToastMinimized.value = false
-  }
-
   if (!progressToastMinimized.value || progressToastBounds === null) {
-    progressToastBounds = [...element.children].map(slot => slot.getBoundingClientRect())
+    progressToastBounds = [...progressToastStack.value.children].map(slot => slot.getBoundingClientRect())
   }
 
   const distance = Math.min(...progressToastBounds.map(bounds => {
@@ -555,9 +477,6 @@ function open(event) {
   }
   time ||= 3000
 
-  /** @type {number | string | null} */
-  let toastId = null
-
   /** @type {ToastState} */
   const state = reactive({
     message: typeof message === 'function' ? message({ elapsedMs: 0, remainingMs: time }) : message,
@@ -566,11 +485,7 @@ function open(event) {
     buttons: buttons ?? [],
     verticalButtons: verticalButtons ?? false,
     dismissible: dismissible ?? true,
-    dismiss: () => {
-      if (toastId !== null) {
-        sonner.dismiss(toastId)
-      }
-    },
+    dismiss: () => sonner.dismiss(id),
     image: image ?? null,
     avatar: avatar ?? false,
     icon: icon ?? null,
@@ -589,7 +504,6 @@ function open(event) {
     onDismiss: forgetToast,
     onAutoClose: forgetToast
   })
-  toastId = id
   if (event.detail.onClose) closeListeners.set(id, event.detail.onClose)
 
   if (typeof message === 'function') {
@@ -661,34 +575,28 @@ function clearMessageInterval(id) {
 
 // Measure the banner independently of toast placement so it stays full width
 // while bottom-positioned notifications and progress stay above it.
-watch(connectionHolder, element => {
-  connectionResizeObserver?.disconnect()
-  if (!element) {
-    connectionHeight.value = 0
-    return
-  }
-  connectionResizeObserver ??= new ResizeObserver(([entry]) => {
-    connectionHeight.value = entry.contentRect.height
-  })
-  connectionResizeObserver.observe(element)
-})
+trackHeight(connectionHolder, connectionHeight)
 
 watch(connectionHeight, height => {
   document.body.style.setProperty('--connection-status-height', `${height}px`)
 }, { immediate: true })
 
 // Keep ordinary toasts clear of the progress message.
-watch(persistentHolder, element => {
-  persistentHolderResizeObserver?.disconnect()
-  if (!element) {
-    persistentContentHeight.value = 0
-    return
-  }
-  persistentHolderResizeObserver ??= new ResizeObserver(([entry]) => {
-    persistentContentHeight.value = entry.contentRect.height
+trackHeight(persistentHolder, persistentContentHeight)
+
+function trackHeight(elementRef, height) {
+  watch(elementRef, (element, _, onCleanup) => {
+    if (!element) {
+      height.value = 0
+      return
+    }
+    const observer = new ResizeObserver(([entry]) => {
+      height.value = entry.contentRect.height
+    })
+    observer.observe(element)
+    onCleanup(() => observer.disconnect())
   })
-  persistentHolderResizeObserver.observe(element)
-})
+}
 
 watch(progressToastStack, (element) => {
   stopProgressToastPointerTracking()
@@ -711,14 +619,12 @@ watch(
 
 // The holder is recreated when the toasts are teleported into or out of a
 // fullscreen element, so the observers have to be pointed at the new one.
-watch(fullscreenTarget, () => nextTick(trackFrontToast))
+watch(fullscreenTarget, () => nextTick(trackToasts))
 
 onMounted(() => {
-  frontToastResizeObserver = new ResizeObserver(([entry]) => {
-    frontToastWidth.value = `${entry.target.offsetWidth}px`
-  })
-  toastListObserver = new MutationObserver(trackFrontToast)
-  trackFrontToast()
+  toasterResizeObserver = new ResizeObserver(measureStack)
+  toastListObserver = new MutationObserver(measureStack)
+  trackToasts()
 
   ToastEventBus.addEventListener('toast-open', open)
   markToastListenerReady()
@@ -731,12 +637,10 @@ onBeforeUnmount(() => {
   ToastEventBus.removeEventListener('toast-open', open)
   removeFullscreenListener?.()
   stopProgressToastPointerTracking()
-  persistentHolderResizeObserver?.disconnect()
-  connectionResizeObserver?.disconnect()
   document.body.style.removeProperty('--connection-status-height')
   connectionEvents.removeEventListener('change', updateConnectionState)
   ipBlockRecoveryRunEvents.removeEventListener('change', updateIpBlockRecoveryRunning)
-  frontToastResizeObserver?.disconnect()
+  toasterResizeObserver?.disconnect()
   toastListObserver?.disconnect()
   messageIntervals.forEach(clearInterval)
   messageIntervals.clear()

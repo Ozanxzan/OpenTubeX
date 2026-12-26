@@ -60,6 +60,22 @@ test('starts the library and translates in a bare context, without the network',
     assert.deepEqual((await call('history')).map(video => [video.id, video.watchProgress]), [['jNQXAC9IVRw', 30]])
     assert.equal(await call('addToPlaylist', { playlistId: 'watchLater', video: { id: 'jNQXAC9IVRw', title: 'Video' } }), true)
     assert.deepEqual(await call('playlistsContaining', { videoId: 'jNQXAC9IVRw' }), ['watchLater'])
+    // A long playlist comes in pages, and a reload keeps the pages the app shows.
+    for (let index = 0; index < 149; index++) {
+      await call('addToPlaylist', { playlistId: 'watchLater', video: { id: `video${index}`, title: 'Video' } })
+    }
+    const { playlist, videos } = await call('userPlaylist', { id: 'watchLater' })
+    const more = await call('userPlaylistMore', { continuation: videos.continuation })
+    assert.deepEqual([playlist.videoCount, videos.items.length, more.items.length, more.continuation], [150, 100, 50, null])
+    assert.equal(new Set([...videos.items, ...more.items].map(video => video.id)).size, 150)
+    assert.equal((await call('userPlaylist', { id: 'watchLater', count: 150 })).videos.items.length, 150)
+    // A playlist can hold a video twice, so the entry decides what goes, not the video.
+    const [kept] = videos.items
+    const removed = more.items.at(-1)
+    await call('removeFromPlaylist', { playlistId: 'watchLater', videoId: kept.id, playlistItemId: removed.playlistItemId })
+    const left = (await call('userPlaylist', { id: 'watchLater', count: 150 })).videos.items.map(video => video.id)
+    assert.deepEqual([left.length, left.includes(kept.id), left.includes(removed.id)], [149, true, false])
+    const sharedPage = (await call('userPlaylist', { id: 'watchLater' })).videos
     assert.equal((await call('syncStatus')).configured, false)
 
     // A profile that shares the data switches while a data scope action runs,
@@ -87,6 +103,8 @@ test('starts the library and translates in a bare context, without the network',
     await call('testReleaseScopedAction')
     assert.deepEqual(await reading, [])
     await switching
+    // Nor does a list the previous profile left open continue.
+    await assert.rejects(call('userPlaylistMore', { continuation: sharedPage.continuation }), /another profile/)
     assert.deepEqual(requests, [])
   } finally {
     dispose()

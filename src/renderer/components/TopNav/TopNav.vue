@@ -99,7 +99,6 @@
         >
           <FtIcon
             :icon="['fas', 'magnifying-glass']"
-            aria-hidden="true"
           />
           <span class="pinnedSearchLabel">{{ pinnedSearchText || searchPlaceholder }}</span>
         </button>
@@ -121,7 +120,6 @@
           >
             <FtIcon
               :icon="['fas', 'arrow-left']"
-              aria-hidden="true"
             />
           </button>
           <FtInput
@@ -211,7 +209,6 @@
                     <FtIcon
                       class="linkBatchActionIcon"
                       :icon="action.icon"
-                      aria-hidden="true"
                     />
                     <span class="linkBatchActionLabel">{{ action.label }}</span>
                   </button>
@@ -225,7 +222,6 @@
                   <FtIcon
                     class="linkBatchActionIcon"
                     :icon="['fas', 'arrow-up-right-from-square']"
-                    aria-hidden="true"
                   />
                   <span class="linkBatchActionLabel">{{ t('Search Bar.Open All in New Tabs') }}</span>
                 </button>
@@ -274,7 +270,6 @@
           <FtIcon
             class="navIcon"
             :icon="['fas', 'magnifying-glass']"
-            aria-hidden="true"
           />
         </button>
         <button
@@ -288,7 +283,6 @@
           <FtIcon
             class="navIcon"
             :icon="['fas', 'arrows-rotate']"
-            aria-hidden="true"
           />
         </button>
         <button
@@ -317,7 +311,6 @@
           <FtIcon
             class="navIcon"
             :icon="['fas', 'arrows-rotate']"
-            aria-hidden="true"
           />
         </button>
         <FtNotificationCenter v-if="supportsNotificationHistory && showsInAppNotifications(store.getters.getNotificationMode) && !tvLayout" />
@@ -374,7 +367,6 @@
                 <FtIcon
                   class="phoneOverflowIcon"
                   :icon="['fas', 'arrows-rotate']"
-                  aria-hidden="true"
                 />
                 <span>{{ syncIndicatorLabel }}</span>
               </button>
@@ -387,7 +379,6 @@
                 <FtIcon
                   class="phoneOverflowIcon"
                   :icon="minimizedSettingsWindowIcon"
-                  aria-hidden="true"
                 />
                 <span>{{ restoreSettingsWindowLabel }}</span>
               </button>
@@ -417,7 +408,7 @@ import { usesInvidiousApi } from '../../../apiBackends'
 import { invidiousFallbackSignal } from '../../helpers/api/fallback'
 
 import { getConfiguredKeyboardShortcuts, SEARCH_RESULTS_DISPLAY_LIMIT } from '../../../constants'
-import { matchesKeyboardShortcut } from '../../helpers/keyboardShortcuts'
+import { isTypingTarget, matchesKeyboardShortcut } from '../../helpers/keyboardShortcuts'
 import { getDataScope } from '../../../datastores/handlers/index'
 import { getSearchFilterTabId, getSearchHistoryEntryQuery } from '../../../search-history'
 import { ALL_PLATFORMS, defaultSearchSettings, getSearchRouteQuery, getSearchSettingsFromRouteQuery, getSearchTypes, hasSearchFilters, YOUTUBE } from '../../../searchSettings.js'
@@ -439,11 +430,11 @@ import { showsInAppNotifications } from '../../../notificationModes'
 import { waitForLoadedPageTitle } from '../../helpers/loadedPageTitles'
 import { getViewportWidth } from '../../helpers/viewport'
 import { leaveFullWindow } from '../../helpers/player/fullWindowPage'
+import { isMobilePlayer } from '../../helpers/mobilePlayer'
 
 const { t, locale } = useI18n()
 const syncing = computed(() => store.getters.getSyncServerStatus === 'syncing')
 const syncLabel = computed(() => syncProgressLabel(t, store.getters.getSyncServerProgress?.stage))
-const hideHeaderSyncIndicator = computed(() => store.getters.getHideHeaderSyncIndicator)
 const syncIndicatorLabel = computed(() => `${t('Settings.Sync Settings.Sync Settings')}: ${syncLabel.value}`)
 const {
   available: manualSyncAvailable,
@@ -453,7 +444,7 @@ const {
 } = useManualSync()
 const showSyncButton = computed(() => manualSyncAvailable.value && store.getters.getMoveSyncToAppHeader)
 // The Sync now button in the header turns while it syncs instead.
-const showSyncIndicator = computed(() => syncing.value && !hideHeaderSyncIndicator.value &&
+const showSyncIndicator = computed(() => syncing.value && !store.getters.getHideHeaderSyncIndicator &&
   !(showSyncButton.value && !headerShortcutsOverflow.value))
 const emit = defineEmits(['request-android-exit'])
 const appKeyboardShortcuts = computed(() => getConfiguredKeyboardShortcuts(
@@ -676,9 +667,10 @@ let suggestionTimeout
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const hideSearchBar = computed(() => store.getters.getHideSearchBar)
-// Search pages always pin the phone search so their query stays visible.
+// Search pages always pin the phone search so their query stays visible. The
+// setting is for phones, so narrow desktop windows ignore one that a backup brought.
 const phoneSearchPinned = computed(() => phoneLayout.value && !tvLayout.value && !hideSearchBar.value && !showSearchContainer.value &&
-  (store.getters.getAlwaysShowMobileSearchBar || presentedRoutePath.value.startsWith('/search/')))
+  ((store.getters.getAlwaysShowMobileSearchBar && isMobilePlayer()) || presentedRoutePath.value.startsWith('/search/')))
 watch(hideSearchBar, hidden => {
   if (hidden && phoneLayout.value) closePhoneSearch()
 })
@@ -774,9 +766,6 @@ function historyForward(offset) {
 }
 
 const isElectron = process.env.IS_ELECTRON
-const enableDownloads = computed(() => store.getters.getEnableDownloads)
-const moveDownloadsToAppHeader = computed(() => store.getters.getMoveDownloadsToAppHeader)
-const moveSettingsToAppHeader = computed(() => store.getters.getMoveSettingsToAppHeader)
 const settingsWindowMinimized = computed(() => store.getters.getSettingsWindowMinimized)
 const settingsWindowView = computed(() => store.getters.getSettingsWindowView)
 const downloadsWindowOpen = computed(() => (
@@ -789,13 +778,13 @@ const settingsWindowOpen = computed(() => (
 ))
 const showDownloadsButton = computed(() => (
   supportsYtDlp &&
-  enableDownloads.value &&
-  moveDownloadsToAppHeader.value &&
+  store.getters.getEnableDownloads &&
+  store.getters.getMoveDownloadsToAppHeader &&
   !(settingsWindowMinimized.value && settingsWindowView.value === 'downloads')
 ))
 const showSettingsButton = computed(() => (
   (isElectron || process.env.IS_CAPACITOR) &&
-  moveSettingsToAppHeader.value &&
+  store.getters.getMoveSettingsToAppHeader &&
   !(settingsWindowMinimized.value && !['about', 'downloads'].includes(settingsWindowView.value))
 ))
 const minimizedSettingsWindowTitle = computed(() => {
@@ -846,7 +835,7 @@ const latestMatchingSearchHistoryEntries = computed(() => {
 })
 
 /** @type {import('vue').ComputedRef<object[]>} */
-const latestSearchHistoryEntries = computed(() => store.getters.getLatestSearchHistoryEntries.filter(isOnAvailablePlatform))
+const latestSearchHistoryEntries = computed(() => store.getters.getSearchHistoryEntries.filter(isOnAvailablePlatform))
 
 const activeSearchHistoryEntries = computed(() => usingOnlySearchHistoryResults.value
   ? latestSearchHistoryEntries.value
@@ -1118,9 +1107,10 @@ async function getExternalSearchDestination(queryText) {
 /**
  * @param {string} rawQueryText
  * @param {object | null} selectedSearchSettings
- * @returns {Promise<{ path: string, query?: object, searchQueryText: string, link?: SearchHistoryLink }>}
+ * @param {{ tabId: string | null, opensNewPage: boolean } | null} [clipSource] Clip links need a request, so rows that only show a link leave them unresolved
+ * @returns {Promise<{ path: string, query?: object, searchQueryText: string, link?: SearchHistoryLink } | null>} `null` for a clip whose tab moved on meanwhile
  */
-async function getSearchDestination(rawQueryText, selectedSearchSettings = null) {
+async function getSearchDestination(rawQueryText, selectedSearchSettings = null, clipSource = null) {
   const queryText = rawQueryText.trim()
   if (isPlainSearchText(queryText)) return getTextSearchDestination(queryText, selectedSearchSettings)
 
@@ -1128,7 +1118,12 @@ async function getSearchDestination(rawQueryText, selectedSearchSettings = null)
     return getExternalSearchDestination(queryText)
   }
 
-  const result = await store.dispatch('getYoutubeUrlInfo', queryText)
+  let result = await store.dispatch('getYoutubeUrlInfo', queryText)
+  if (result.urlType === 'clip' && clipSource) {
+    const { getClipVideoInfo } = await import('../../helpers/videoMetadata')
+    result = await getClipVideoInfo(result.clipId, clipSource.tabId, clipSource.opensNewPage)
+    if (result === null) return null
+  }
 
   switch (result.urlType) {
     case 'video': {
@@ -1309,12 +1304,8 @@ async function goToSearch(queryText, { event, dataListProperty }) {
   const makeActive = !background
 
   if (!background) {
-    if (phoneLayout.value) {
-      searchInput.value?.blur()
-      showSearchContainer.value = false
-    } else {
-      searchInput.value?.blur()
-    }
+    searchInput.value?.blur()
+    if (phoneLayout.value) showSearchContainer.value = false
   }
 
   const loadedLinkPreview = linkPreview.value
@@ -1329,13 +1320,24 @@ async function goToSearch(queryText, { event, dataListProperty }) {
     store.commit('setSearchSettings', { tabId: searchFilterTabId.value, value: getEntrySearchSettings(selectedSearchSettings) })
   }
 
-  const { link, ...destination } = await getSearchDestination(queryText, selectedSearchSettings)
+  // Query text copied to new window = can be removed from current window
+  if (doCreateNewWindow) updateSearchInputText('')
+
+  // The viewer can switch tabs or profiles or clear the history while the address resolves, so
+  // its page stays with the tab it was entered in, and its entry with the time and profile
+  const sourceTabId = navigation?.getPresentedTabId() ?? null
+  const incognito = store.getters.getTabIncognito(sourceTabId)
+  const enteredAt = Date.now()
+  const dataScope = getDataScope()
+  const found = await getSearchDestination(queryText, selectedSearchSettings, { tabId: sourceTabId, opensNewPage: doCreateNewTab || doCreateNewWindow })
+  if (found === null) return
+  const { link, ...destination } = found
   const lazyLoad = isUnloadedBackgroundTabClick(event)
   const preview = loadedLinkPreview?.queryText === destination.searchQueryText ? loadedLinkPreview : null
-  if (link && store.getters.getRememberSearchHistory) {
+  if (link && !incognito && store.getters.getRememberSearchHistory && getDataScope() === dataScope) {
     // Outside Electron, a new tab can be another browser tab, whose page cannot report its title here.
     const loadsHere = !doCreateNewWindow && !lazyLoad && (!doCreateNewTab || !!process.env.IS_ELECTRON)
-    saveLinkToSearchHistory(destination.searchQueryText, link, preview?.title, loadsHere).catch(error => {
+    saveLinkToSearchHistory(destination.searchQueryText, link, preview?.title, loadsHere, enteredAt).catch(error => {
       console.error('Unable to save the link to the search history', error)
     })
   }
@@ -1349,12 +1351,9 @@ async function goToSearch(queryText, { event, dataListProperty }) {
     doCreateNewTab,
     makeActive,
     lazyLoad,
+    incognito,
+    tabId: sourceTabId,
   })
-
-  if (doCreateNewWindow) {
-    // Query text copied to new window = can be removed from current window
-    updateSearchInputText('')
-  }
 }
 
 function cancelSearchSuggestions() {
@@ -1376,11 +1375,8 @@ function handleSearchFocusOut(event) {
 }
 
 function handleSearchInputClear() {
-  resetLinkPreview()
-  lastSuggestionQuery.value = ''
+  updateSearchInputText('')
   searchSuggestionsDataList.value = []
-  currentSearchText.value = ''
-  cancelSearchSuggestions()
 }
 
 /**
@@ -1645,20 +1641,15 @@ async function loadChannelLinkPreview(queryText, { channelId, url }, signal) {
     return
   }
 
-  let channel
+  let channel = null
   try {
     const { loadChannelSummary } = await import('../../helpers/channels')
     channel = await loadChannelSummary(channelId, url, { preference: backendPreference.value, fallback: backendFallback.value }, signal)
-  } catch (error) {
+  } finally {
     // Focusing the search again retries.
-    if (!signal.aborted) linkPreviewQuery = null
-    throw error
+    if (channel === null && !signal.aborted) linkPreviewQuery = null
   }
-  if (channel === null) {
-    // Focusing the search again retries.
-    if (!signal.aborted) linkPreviewQuery = null
-    return
-  }
+  if (channel === null) return
 
   linkPreview.value = {
     queryText,
@@ -1688,9 +1679,9 @@ function findSubscribedChannel(channelId, url) {
  * @param {SearchHistoryLink} link
  * @param {string | undefined} previewTitle the title the link preview loaded
  * @param {boolean} loadsHere whether the link opens a page in this window that loads right away
+ * @param {number} lastUpdatedAt when the link was entered
  */
-async function saveLinkToSearchHistory(queryText, link, previewTitle, loadsHere) {
-  const lastUpdatedAt = Date.now()
+async function saveLinkToSearchHistory(queryText, link, previewTitle, loadsHere, lastUpdatedAt) {
   const dataScope = getDataScope()
   const savedTitle = store.getters.getSearchHistoryEntries
     .find(entry => entry.linkType === link.linkType && entry.query === queryText && entry.title)?.title
@@ -1829,9 +1820,7 @@ function handleFocusSearch() {
  */
 function handleKeyboardShortcuts(event) {
   const target = event.target
-  const isTypingInInput = target.tagName === 'INPUT' ||
-    target.tagName === 'TEXTAREA' ||
-    target.isContentEditable
+  const isTypingInInput = isTypingTarget(target)
   const shortcuts = appKeyboardShortcuts.value
   const focusSearchShortcut = [
     shortcuts.FOCUS_SEARCH,
@@ -1850,9 +1839,7 @@ function handleKeyboardShortcuts(event) {
     // and the selection" feature from being triggered when running
     // Chromium on KDE Plasma, it seems both focus() focus and
     // select() have to be called asynchronously (see issue #2019).
-    setTimeout(() => {
-      focusSearch(true)
-    }, 0)
+    handleFocusSearch()
   }
 }
 

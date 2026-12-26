@@ -100,7 +100,7 @@ test.describe('account activity', () => {
           const viewport = element.closest('.settingsContent').getBoundingClientRect()
           const tolerance = 2 / devicePixelRatio
           const buttons = [...element.querySelectorAll('.activityClear, .activityAction button')]
-          const title = element.querySelector('.activityTitle h3')
+          const title = element.querySelector('.syncCardTitle h3')
           const clear = element.querySelector('.activityClear').getBoundingClientRect()
           const titleRect = title.getBoundingClientRect()
           const titleRange = document.createRange()
@@ -152,8 +152,7 @@ test.describe('account activity', () => {
     const reloadedCard = reloadedSync.locator('.syncActivity')
     await expect(reloadedCard).toContainText('No recent activity')
     await restartedPage.evaluate(() => {
-      const store = window.$store
-      store.commit('setSyncServerActivity', [{
+      window.$store.commit('setSyncServerActivity', [{
         id: 'new:0',
         deviceName: 'Laptop',
         collection: 'subscriptions',
@@ -217,9 +216,7 @@ test.describe('account activity', () => {
     const disclosure = card.locator('.activityDisclosure')
     await disclosure.click()
     const scroller = card.locator('.activityScroller')
-    await page.evaluate(() => {
-      window.$store.commit('setScrollbarThumbWidth', 20)
-    })
+    await page.evaluate(() => { window.$store.commit('setScrollbarThumbWidth', 20) })
     for (const [width, height] of [[480, 700], [1000, 1000], [1580, 1080]]) {
       await scrollActivityToBottom(scroller)
       await setWindowSize(app, page, { width: Math.round(width * uiScale / 100), height: Math.round(height * uiScale / 100) })

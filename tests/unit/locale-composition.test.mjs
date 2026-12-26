@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { createRequire } from 'node:module'
 import test from 'node:test'
+import vm from 'node:vm'
 
 import { composeLocaleMessages, resolveMessagesWithFallback, resolveSupportedLocale } from '../../src/localeComposition.js'
 
@@ -219,6 +220,33 @@ test('a stored locale resolves to a supported one or nothing', () => {
   assert.equal(resolveSupportedLocale('../../etc', activeLocales, resolveFallback), null)
   assert.equal(resolveSupportedLocale(42, activeLocales, resolveFallback), null)
   assert.equal(resolveSupportedLocale(undefined, activeLocales, resolveFallback), null)
+})
+
+test('a system locale picks the catalog of its own Spanish or Portuguese norm', async () => {
+  // The module imports the locale list as JSON, which Node cannot load
+  // without an import attribute, so run it with the list handed in.
+  const code = await readFile(new URL('../../src/systemLocale.js', import.meta.url), 'utf8')
+  const activeLocales = JSON.parse(await readFile(new URL('../../static/locales/activeLocales.json', import.meta.url), 'utf8'))
+  const resolveSystemLocale = vm.runInNewContext(
+    `${code.replace(/^import.*$/m, '').replace('export function', 'function')}\nresolveSystemLocale`,
+    { activeLocales, Intl }
+  )
+
+  // The bare catalogs are Spain and Brazil, so Latin American Spanish and
+  // European-norm Portuguese must not fall back to them.
+  assert.equal(resolveSystemLocale('es-419'), 'es-MX')
+  assert.equal(resolveSystemLocale('es-US'), 'es-MX')
+  assert.equal(resolveSystemLocale('es-CO'), 'es-MX')
+  assert.equal(resolveSystemLocale('pt-AO'), 'pt-PT')
+  assert.equal(resolveSystemLocale('pt-MZ'), 'pt-PT')
+  // Exact and bare locales keep their current catalogs.
+  assert.equal(resolveSystemLocale('es'), 'es')
+  assert.equal(resolveSystemLocale('es-ES'), 'es')
+  assert.equal(resolveSystemLocale('es-AR'), 'es-AR')
+  assert.equal(resolveSystemLocale('es-MX'), 'es-MX')
+  assert.equal(resolveSystemLocale('pt'), 'pt-BR')
+  assert.equal(resolveSystemLocale('pt-BR'), 'pt-BR')
+  assert.equal(resolveSystemLocale('pt-PT'), 'pt-PT')
 })
 
 test('a locale key with no YAML value falls back instead of crashing the build', async () => {

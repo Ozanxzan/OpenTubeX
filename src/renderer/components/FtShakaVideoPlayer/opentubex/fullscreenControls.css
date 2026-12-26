@@ -55,8 +55,7 @@
   position: absolute;
 }
 
-.ftVideoPlayer:fullscreen :deep(.shaka-controls-button-panel > :is(.shaka-play-button, .ft-shaka-skip-button):nth-child(1 of :where(:not(.shaka-hidden))))::before,
-.ftVideoPlayer.fullWindow :deep(.shaka-controls-button-panel > :is(.shaka-play-button, .ft-shaka-skip-button):nth-child(1 of :where(:not(.shaka-hidden))))::before {
+.ftVideoPlayer:is(:fullscreen, .fullWindow) :deep(.shaka-controls-button-panel > :is(.shaka-play-button, .ft-shaka-skip-button):nth-child(1 of :where(:not(.shaka-hidden))))::before {
   inset: -8px -8px -8px -2vw;
 }
 
@@ -76,7 +75,6 @@
   :deep(.shaka-scrim-container),
   :deep(.shaka-controls-button-panel),
   :deep(.shaka-seek-bar-container),
-  :deep(.shaka-play-button-container),
   :deep(.shaka-fast-forward-container),
   :deep(.shaka-rewind-container)
 ) {
@@ -95,8 +93,6 @@
 :deep(.shaka-controls-button-panel),
 .ftVideoPlayer:is(:fullscreen, .fullWindow).playerPaused:not(.pausedInterfaceRevealed).hidePlayerControlsWhenPaused
 :deep(.shaka-seek-bar-container),
-.ftVideoPlayer:is(:fullscreen, .fullWindow).playerPaused:not(.pausedInterfaceRevealed).hidePlayerControlsWhenPaused
-:deep(.shaka-play-button-container),
 .ftVideoPlayer:is(:fullscreen, .fullWindow).playerPaused:not(.pausedInterfaceRevealed).hidePlayerControlsWhenPaused
 :deep(.shaka-fast-forward-container),
 .ftVideoPlayer:is(:fullscreen, .fullWindow).playerPaused:not(.pausedInterfaceRevealed).hidePlayerControlsWhenPaused

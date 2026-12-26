@@ -2,8 +2,16 @@
 import { markRaw, nextTick, reactive } from 'vue'
 import { applyAnimationSpeed } from '../../helpers/animationSpeed.js'
 import { isReducedMotionEnabled } from '../../helpers/reducedMotion.js'
+import { isContainedBoundaryEvent } from '../../helpers/scrollSpeed.js'
 
 const EXPANDED_PLAYER_SELECTOR = '.ftVideoPlayer:is(.fullWindow, :fullscreen)'
+// The channel's settings scroll on their own. They only sit in the viewport in fullscreen.
+const CHANNEL_SETTINGS_SELECTOR = '.profileDropdown'
+const PANEL_SELECTOR = `.shortsCommentsPanel, .shortsAuxPanel, ${CHANNEL_SETTINGS_SELECTOR}`
+// Unlike menus, the control bar passes on the wheel. Quick playback speeds that
+// overflow keep it themselves.
+const WHEEL_PANEL_SELECTOR = `${PANEL_SELECTOR}, ` +
+  '.shaka-no-propagation:not(.shaka-bottom-controls, .shaka-controls-button-panel *)'
 
 /**
  * Closed menus stay in the document without a layout box.
@@ -129,8 +137,10 @@ export function createShortsFeedNavigation({
     // so the document only scrolls when the browser brings a focused or
     // clicked control in the player's overlay into view. The browser does the
     // same for an item of an open menu, such as the player's overflow menu.
+    // The wheel over the channel's settings scrolls the document at their end.
     const viewport = getViewport()
-    if (viewport?.querySelector(EXPANDED_PLAYER_SELECTOR) || (viewport && hasOpenMenu(viewport))) {
+    if (viewport?.querySelector(EXPANDED_PLAYER_SELECTOR) || (viewport && hasOpenMenu(viewport)) ||
+      document.querySelector(CHANNEL_SETTINGS_SELECTOR)) {
       lastWindowScrollY = scrollY
       resetDocumentScroll()
       return
@@ -168,6 +178,14 @@ export function createShortsFeedNavigation({
     }
   }
 
+  /**
+   * A scroll behind a full window player can report itself only after the
+   * player left, when it would count as a movement.
+   */
+  function discardCoveredScroll() {
+    if (isActive() && isPresented() && isTabSelected()) resetDocumentScroll()
+  }
+
   /** Tab scroll restoration on activation must not count as a scroll. */
   function resumeScrollTracking() {
     if (!isActive()) return
@@ -183,7 +201,7 @@ export function createShortsFeedNavigation({
   /** @param {Event} event */
   function isPanelEvent(event) {
     return Boolean(/** @type {Element | null} */ (event.target)?.closest?.(
-      '.shortsCommentsPanel, .shortsAuxPanel, .shaka-no-propagation'
+      `${PANEL_SELECTOR}, .shaka-no-propagation`
     ))
   }
 
@@ -202,7 +220,15 @@ export function createShortsFeedNavigation({
 
   /** @param {WheelEvent} event */
   function handleWheel(event) {
-    if (!isActive() || isPanelEvent(event) || isNestedScroll(event) || Math.abs(event.deltaY) < 20) {
+    const target = /** @type {Element | null} */ (event.target)
+    if (
+      !isActive() ||
+      // Something already used it, such as the player to change the playback speed.
+      (event.defaultPrevented && !isContainedBoundaryEvent(event)) ||
+      target?.closest?.(WHEEL_PANEL_SELECTOR) ||
+      isNestedScroll(event) ||
+      Math.abs(event.deltaY) < 20
+    ) {
       return
     }
 
@@ -403,7 +429,7 @@ export function createShortsFeedNavigation({
       event.shiftKey ||
       ['INPUT', 'SELECT', 'TEXTAREA'].includes(target?.tagName ?? '') ||
       target?.isContentEditable ||
-      target?.closest?.('[role="dialog"], [role="menu"], [role="listbox"], [role="combobox"], [role="slider"], [role="spinbutton"]')
+      target?.closest?.(`[role="dialog"], [role="menu"], [role="listbox"], [role="combobox"], [role="slider"], [role="spinbutton"], ${CHANNEL_SETTINGS_SELECTOR}`)
     ) {
       return
     }
@@ -433,6 +459,7 @@ export function createShortsFeedNavigation({
     finishTransition,
     resetSwipe,
     followSwipe,
+    discardCoveredScroll,
     resumeScrollTracking,
     addListeners,
     removeListeners,

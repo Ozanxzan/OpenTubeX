@@ -1,5 +1,5 @@
 import { twitchGql } from './twitchGql.js'
-import { isTwitchLogin, isTwitchMediaHost, TWITCH_ID_PATTERN } from './twitchUrls.js'
+import { isTwitchLogin, isTwitchMediaHost, TWITCH_ID_PATTERN, twitchUsherUrl } from './twitchUrls.js'
 import { buildYtDlpStoryboardVtt, MAX_STORYBOARD_CUES, MAX_STORYBOARD_SPECS } from './main/ytDlpStoryboard.js'
 import { twitchDisplayName } from './twitchFollows.js'
 import { count, dateTimestamp } from './platforms/normalize.js'
@@ -97,8 +97,11 @@ function codecFromMp4Init(bytes) {
 }
 
 function codecFromTransportStream(bytes) {
+  // Encoders differ in the priority bits of the SPS header: 0x67 is usual, and Apple's writes 0x27.
   for (let offset = 0; offset + 7 <= bytes.length; offset++) {
-    if (bytes[offset] !== 0 || bytes[offset + 1] !== 0 || bytes[offset + 2] !== 1 || bytes[offset + 3] !== 0x67) continue
+    if (bytes[offset] !== 0 || bytes[offset + 1] !== 0 || bytes[offset + 2] !== 1 || (bytes[offset + 3] & 0x9f) !== 7) continue
+    // The sync byte 0x47 that starts each 188-byte packet looks like such a header too.
+    if ((offset + 3) % 188 === 0) continue
     return `avc1.${Array.from(bytes.subarray(offset + 4, offset + 7), byte => byte.toString(16).padStart(2, '0')).join('').toUpperCase()}`
   }
   return null
@@ -237,20 +240,7 @@ export async function fetchTwitchVodManifestUrl(videoId, fetcher, accessToken, s
     accessToken,
     signal
   ))?.videoPlaybackAccessToken
-  if (typeof token?.value !== 'string' || typeof token.signature !== 'string') return null
-  const url = new URL(`https://usher.ttvnw.net/vod/${videoId}.m3u8`)
-  url.search = new URLSearchParams({
-    allow_source: 'true',
-    allow_audio_only: 'true',
-    allow_spectre: 'true',
-    platform: 'web',
-    player: 'twitchweb',
-    supported_codecs: 'av1,h265,h264',
-    playlist_include_framerate: 'true',
-    sig: token.signature,
-    token: token.value
-  }).toString()
-  return url.href
+  return twitchUsherUrl(`vod/${videoId}`, token)
 }
 
 /**
@@ -276,7 +266,6 @@ export async function fetchTwitchLiveVod(login, fetcher, signal) {
 /**
  * @param {string} videoId
  * @param {(url: string, options: RequestInit) => Promise<Response>} fetcher
- * @param {AbortSignal} [signal]
  */
 async function queryVideo(videoId, fetcher, signal) {
   return (await queryTwitch(`query { video(id: "${videoId}") { title description lengthSeconds viewCount createdAt broadcastType seekPreviewsURL previewThumbnailURL(width: 320, height: 180) owner { login displayName profileImageURL(width: 70) } } }`, fetcher, null, signal))?.video ?? null
@@ -317,6 +306,8 @@ function toVideoDetails(video) {
     dateTimestamp(video.createdAt) !== null
     ? video.createdAt
     : null
+  const duration = count(video.lengthSeconds) ?? null
+  const thumbnail = imageUrl(video.previewThumbnailURL)
   return {
     title: cappedText(video.title, MAX_TITLE_LENGTH),
     description: cappedText(video.description, MAX_DESCRIPTION_LENGTH),
@@ -324,10 +315,14 @@ function toVideoDetails(video) {
     // counts and a real date of a date's length within the Date range
     // leave here, as in the Twitch feed; anything else is no duration,
     // count or date at all
-    duration: count(video.lengthSeconds) ?? null,
+    duration,
+    // The same bounded values under the raw field names, for callers that
+    // read the video as Twitch named it
+    lengthSeconds: duration,
     viewCount: count(video.viewCount) ?? null,
     createdAt,
-    thumbnail: imageUrl(video.previewThumbnailURL),
+    thumbnail,
+    previewThumbnailURL: thumbnail,
     owner
   }
 }
@@ -360,10 +355,5 @@ export async function fetchTwitchSubOnlyVod(videoId, fetcher, signal) {
   const storyboardVtt = await storyboard
   // A failed preview is optional, but one the caller aborted must not complete the lookup
   signal?.throwIfAborted()
-
-  return {
-    playlist,
-    storyboardVtt,
-    video: toVideoDetails(video)
-  }
+  return { playlist, storyboardVtt, video: toVideoDetails(video) }
 }

@@ -11,13 +11,7 @@
       v-bind="platformErrorAppearance(null, notFound)"
       :message="notFound ? t('Platforms.Playlist Not Found') : t('Platforms.Load Error', { platform: platform?.name ?? '' })"
     >
-      <FtButton
-        :label="t('User Playlists.SinglePlaylistView.Retry')"
-        :icon="['fas', 'arrows-rotate']"
-        variant="filled"
-        theme="primary"
-        @click="loadPlaylist"
-      />
+      <FtRetryButton @click="loadPlaylist" />
     </FtStatusMessage>
     <FtCard
       v-else
@@ -35,7 +29,6 @@
             <span>
               <FtIcon
                 :icon="PLATFORM_ICONS[platform.id]"
-                aria-hidden="true"
               />
               {{ platform.name }}
             </span>
@@ -64,7 +57,7 @@
       </div>
       <!-- The next page button below tries again -->
       <FtStatusMessage
-        v-if="pageError"
+        v-if="moreError"
         compact
         :message="t('Platforms.Load Error', { platform: platform.name })"
       />
@@ -75,7 +68,6 @@
         :message="t('Platforms.Empty Tab')"
       />
       <PlatformResultList
-        appear
         :results="results"
         :hide-forbidden-titles="false"
       />
@@ -83,32 +75,22 @@
       <FtAutoLoadNextPageWrapper
         v-if="continuation !== null"
         :key="autoLoadRevision"
-        :loading="loadingMore"
-        :paused="pageError || emptyPages >= MAX_EMPTY_PAGES"
+        :loading="moreLoading"
+        :paused="moreError || emptyPages >= MAX_EMPTY_PAGES"
         @load-next-page="loadMore"
-      >
-        <div
-          class="getNextPage"
-          role="button"
-          tabindex="0"
-          @click="loadMore"
-          @keydown.enter.space.exact.prevent="loadMore"
-        >
-          <FtIcon :icon="['fas', 'magnifying-glass']" /> {{ t('Search Filters.Fetch more results') }}
-        </div>
-      </FtAutoLoadNextPageWrapper>
+      />
     </FtCard>
   </div>
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
+import { computed, ref, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import { FtIcon } from '@opentubex/icons'
 
 import FtAutoLoadNextPageWrapper from '../../components/FtAutoLoadNextPageWrapper.vue'
-import FtButton from '../../components/FtButton/FtButton.vue'
+import FtRetryButton from '../../components/FtRetryButton.vue'
 import FtCard from '../../components/ft-card/ft-card.vue'
 import FtStatusMessage from '../../components/FtStatusMessage/FtStatusMessage.vue'
 import FtIconButton from '../../components/FtIconButton/FtIconButton.vue'
@@ -116,11 +98,12 @@ import FtLoader from '../../components/FtLoader/FtLoader.vue'
 import PlatformResultList from '../../components/PlatformResultList/PlatformResultList.vue'
 
 import { getPlatformFetch, platformErrorAppearance } from '../../helpers/platformFetch'
-import { useAutoLoadRevision } from '../../composables/useAutoLoadRevision'
+import { usePagedResults } from '../../composables/usePagedResults'
 import { rememberPlatformPageLink } from '../../helpers/platformPageLinks'
 import { openExternalLink } from '../../helpers/utils'
 import { useTabTitle } from '../../tabs/TabContext'
-import { getPlatform, getPlatformChannelRoute, PLATFORM_ICONS } from '../../../platforms/index'
+import { getPlatform } from '../../../platforms/index'
+import { getPlatformChannelRoute, PLATFORM_ICONS } from '../../../platforms/routes'
 import { platformResultKey } from '../../../platforms/results'
 
 const { t } = useI18n()
@@ -132,13 +115,13 @@ const playlistId = computed(() => typeof route.query.id === 'string' ? route.que
 
 /** @type {import('vue').ShallowRef<import('../../../platforms/types').PlatformPlaylist | null>} */
 const playlist = shallowRef(null)
-/** @type {import('vue').ShallowRef<import('../../../platforms/types').PlatformResult[]>} */
-const results = shallowRef([])
-const continuation = ref(/** @type {string | null} */ (null))
+// A playlist can hold the same item more than once
+const { results, continuation, moreLoading, moreError, autoLoadRevision, startOver, loadMore: loadNextPage } = usePagedResults(
+  async (next, signal) => (await platform.value.getPlaylist(getPlatformFetch(platform.value.id), playlistId.value, next, signal)).page,
+  (shown, page) => [...shown, ...page]
+)
 const isLoading = ref(true)
-const loadingMore = ref(false)
 const notFound = ref(false)
-const pageError = ref(false)
 // Pages that add nothing still have a continuation, and automatic loading
 // asks for the next one as soon as it shows. After this many in a row it
 // waits for the button instead of paging without end, like
@@ -152,25 +135,14 @@ const channelRoute = computed(() => playlist.value?.channelId
 // Keys of the results shown, kept as pages arrive so telling a page of
 // repeats from one with something new never rescans the whole playlist
 let shownResultKeys = new Set()
-let loadGeneration = 0
-/** @type {AbortController | null} */
-let loadController = null
 
 async function loadPlaylist() {
-  const generation = ++loadGeneration
-  loadController?.abort()
-  const controller = new AbortController()
-  loadController = controller
+  const signal = startOver()
   isLoading.value = true
-  // A page of the previous playlist may still be loading
-  loadingMore.value = false
   notFound.value = false
-  pageError.value = false
   emptyPages.value = 0
   playlist.value = null
-  results.value = []
   shownResultKeys = new Set()
-  continuation.value = null
   if (!platform.value || !playlistId.value) {
     notFound.value = true
     setTabTitle(platform.value?.name ?? t('Playlist.Playlist Title Unavailable'))
@@ -180,8 +152,8 @@ async function loadPlaylist() {
   setTabTitle(platform.value.name, { placeholder: true })
   const pageRoute = route.fullPath
   try {
-    const result = await platform.value.getPlaylist(getPlatformFetch(platform.value.id), playlistId.value, null, controller.signal)
-    if (generation !== loadGeneration) return
+    const result = await platform.value.getPlaylist(getPlatformFetch(platform.value.id), playlistId.value, null, signal)
+    if (signal.aborted) return
     playlist.value = result.playlist
     notFound.value = result.playlist === null
     results.value = result.page.results
@@ -193,52 +165,35 @@ async function loadPlaylist() {
       rememberPlatformPageLink(pageRoute, result.playlist.url)
     }
   } catch (error) {
-    if (generation !== loadGeneration) return
+    if (signal.aborted) return
     console.error('Failed to load the playlist', error)
   } finally {
-    if (generation === loadGeneration) isLoading.value = false
+    if (!signal.aborted) isLoading.value = false
   }
 }
-
-const autoLoadRevision = useAutoLoadRevision(() => continuation.value)
 
 async function loadMore() {
   // Automatic loading is paused after empty pages, so a call then is the
   // button asking for more pages again.
   if (emptyPages.value >= MAX_EMPTY_PAGES) emptyPages.value = 0
-  if (loadingMore.value || continuation.value === null) return
-  const generation = loadGeneration
-  loadingMore.value = true
-  pageError.value = false
+  if (moreLoading.value || continuation.value === null) return
   const requestedContinuation = continuation.value
-  try {
-    const result = await platform.value.getPlaylist(getPlatformFetch(platform.value.id), playlistId.value, requestedContinuation, loadController?.signal)
-    if (generation !== loadGeneration) return
-    // A playlist can hold the same item twice, so repeats still show, but a
-    // page of nothing but repeats adds nothing new, like an empty one: fresh
-    // continuations handing it back would otherwise page without end
-    const addsNew = result.page.results.some(entry => !shownResultKeys.has(platformResultKey(entry)))
-    for (const entry of result.page.results) shownResultKeys.add(platformResultKey(entry))
-    results.value = [...results.value, ...result.page.results]
-    emptyPages.value = addsNew ? 0 : emptyPages.value + 1
-    continuation.value = result.page.continuation
-    // A repeated continuation asks for the same page again, and the wrapper
-    // only rechecks a changed one, so wait for the button instead of
-    // leaving its loader up with no way to ask again.
-    if (continuation.value !== null && continuation.value === requestedContinuation) emptyPages.value = MAX_EMPTY_PAGES
-  } catch (error) {
-    if (generation !== loadGeneration) return
-    console.error('Failed to load more of the playlist', error)
-    pageError.value = true
-  } finally {
-    if (generation === loadGeneration) loadingMore.value = false
+  const shownBefore = shownResultKeys
+  await loadNextPage()
+  if (moreError.value) return
+  // A playlist can hold the same item twice, so repeats still show, but a
+  // page of nothing but repeats adds nothing new, like an empty one: fresh
+  // continuations handing it back would otherwise page without end
+  const addsNew = results.value.some(entry => !shownBefore.has(platformResultKey(entry)))
+  shownResultKeys = new Set(results.value.map(platformResultKey))
+  emptyPages.value = addsNew ? 0 : emptyPages.value + 1
+  // A repeated continuation asks for the same page again, and the wrapper
+  // only rechecks a changed one, so wait for the button instead of
+  // leaving its loader up with no way to ask again.
+  if (continuation.value !== null && continuation.value === requestedContinuation) {
+    emptyPages.value = MAX_EMPTY_PAGES
   }
 }
-
-onBeforeUnmount(() => {
-  loadGeneration++
-  loadController?.abort()
-})
 
 watch([() => route.query.platform, () => route.query.id], loadPlaylist, { immediate: true })
 </script>

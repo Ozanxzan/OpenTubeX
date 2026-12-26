@@ -473,7 +473,6 @@ History:
   Any Date: 任何日期
 Settings:
   Restart Required: '需要重新啟動'
-  Experimental Badge: 實驗性
   YouTube Account Settings:
     Watch Posted Comments: "追蹤我發布的留言的回覆"
     YouTube Account Settings: "YouTube 帳戶"
@@ -1385,7 +1384,7 @@ Settings:
     Managed Tools Update Started Template: 發現 {tools} 的更新。正在下載…
     Managed Tools Update Finished Template: 已完成 {tools} 的更新
     Managed Tools Update Available Template: 已有適用於 {tools} 的更新。
-    Managed Tools Update Source Notice: "OpenTubeX 直接從 GitHub 下載更新，因此 F-Droid 和其他應用程式商店不會檢查它。"
+    Managed Tools Update Source Notice: "更新直接來自 GitHub，因此 F-Droid 和其他應用程式商店不會檢查它們。"
     Update Managed Tools: 更新
     Managed Tools Download Error Template: '無法下載由應用程式管理的工具：{errors}'
     Download Folder: 下載資料夾
@@ -1877,6 +1876,8 @@ Settings:
     Import backup formats: 支援的格式：OpenTubeX (.zip)、NewPipe 備份 (.zip)
     Feeds Skipped: 已略過 Podcast 和其他摘要。如要追蹤它們，請在「訂閱 › RSS 摘要」中開啟 RSS 摘要，然後在該處匯入此檔案。
   Sync Settings:
+    Deletion Interrupted: "伺服器回應前刪除作業已中斷。您的帳號可能已經刪除。請檢查網路連線後再試一次。"
+    Separate profiles not supported: "此伺服器版本不支援同步獨立設定檔。其資料會保留在此裝置上。"
     Saved Privacy Key Login Hint: "此裝置仍保有該帳號的隱私金鑰，因此隱私密語可以留空。"
     Pairing Unavailable: "與其他裝置配對需要使用 https:// 位址且支援安全配對的同步伺服器。"
     Saved Privacy Key Rejected: "此裝置上儲存的隱私金鑰已無法解鎖同步資料。請輸入您的隱私密語。"
@@ -3207,6 +3208,7 @@ Tooltips:
     Apply Grayscale To: "「影片和圖片」會保留介面色彩，並將影片、縮圖和頭像等內容顯示為灰色。「未下載的影片和圖片」還會保留已下載影片的色彩。"
     Daily Watch Time Limit: "計算你今天在所有同步觀看統計資料的裝置上觀看的內容，包括 Shorts。"
     Daily Shorts Limit: "計算你今天在此裝置上觀看的 Shorts。"
+    Limits Without Watch Statistics: "觀看統計資料關閉期間的觀看時間，在重新啟動應用程式後不再計入。"
     Take a Break Reminder: "觀看達到這段時間後暫停影片。暫停 10 分鐘或更久會重新開始計算。"
     Bedtime Reminder: "在開始時間與結束時間之間暫停影片，並提醒你停止觀看。"
     Shorten View Counts: "將 YouTube 已四捨五入的數字以縮寫顯示，例如以 1.4萬 取代 14,000。精確數字仍完整顯示。"
@@ -3924,6 +3926,7 @@ Text Translation:
   Unknown Language: "無法辨識這段文字的語言"
   Already In Language: "這則訊息已經是{language}"
   Confirm Download: "在此裝置上將{source}翻譯為{target}需要從 {host} 下載語言模型（{size}）。"
+  Confirm Engine Download: "在此裝置上翻譯需要 Mozilla 的翻譯引擎（一個程式）和語言模型（{size}）。它們直接從 {host} 下載，因此 F-Droid 和其他應用程式商店不會檢查它們。"
   Browser Not Allowed To Download: "Mozilla 只允許 Firefox 與 Safari 下載其語言模型。請在其中一個瀏覽器中開啟網頁應用程式，以便在裝置上翻譯。"
 Invidious:
   Errors:

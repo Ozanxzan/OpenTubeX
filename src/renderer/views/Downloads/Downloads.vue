@@ -18,36 +18,13 @@
         />
         <div class="bulkActions">
           <FtButton
-            v-if="pausableDownloads.length > 0"
-            :label="t('Downloads.Pause All')"
-            :icon="['fas', 'pause']"
+            v-for="item in bulkMenuItems"
+            :key="item.label"
+            :label="item.label"
+            :icon="item.icon"
             :text-color="null"
             :background-color="null"
-            @click="queueAction('pause-all')"
-          />
-          <FtButton
-            v-if="resumableDownloads.length > 0"
-            :label="t('Downloads.Resume All')"
-            :icon="['fas', 'play']"
-            :text-color="null"
-            :background-color="null"
-            @click="queueAction('resume-all')"
-          />
-          <FtButton
-            v-if="failedDownloads.length > 0"
-            :label="t('Downloads.Retry All')"
-            :icon="['fas', 'arrows-rotate']"
-            :text-color="null"
-            :background-color="null"
-            @click="queueAction('retry-all')"
-          />
-          <FtButton
-            v-if="clearableDownloads.length > 0"
-            :label="t('Downloads.Clear Failed Canceled Skipped And Missing')"
-            :icon="['fas', 'trash']"
-            :text-color="null"
-            :background-color="null"
-            @click="clearFailedAndMissing"
+            @click="item.run()"
           />
         </div>
         <FtIconButton
@@ -58,6 +35,7 @@
           aria-haspopup="menu"
           :icon="['fas', 'ellipsis-vertical']"
           theme="base-no-default"
+          :aria-expanded="false"
           @click="openBulkMenu"
         />
       </div>
@@ -186,7 +164,7 @@
         windowed
         :first-screen="index < FIRST_SCREEN_ROWS"
         @focusin="onFinishedRowFocus(index)"
-        @clear="clearDownload(download.id)"
+        @clear="clearDownloads([download.id])"
         @open="openDownload(download.id)"
         @play="playDownload(download)"
         @queue="queueDownload(download)"
@@ -215,7 +193,7 @@
         :download="download"
         :retrying="retryingDownloadIds.includes(download.id)"
         @focusin="onCanceledRowFocus(index)"
-        @clear="clearDownload(download.id)"
+        @clear="clearDownloads([download.id])"
         @retry="retryDownload(download)"
       />
       <div
@@ -323,12 +301,13 @@ import FtPrompt from '../../components/FtPrompt/FtPrompt.vue'
 import FtSelect from '../../components/FtSelect/FtSelect.vue'
 import FtStatusMessage from '../../components/FtStatusMessage/FtStatusMessage.vue'
 import WatchVideoDownloadPrompt from '../../components/WatchVideoDownloadPrompt/lazyWatchVideoDownloadPrompt'
-import { isYtDlpMediaUrl } from '../../../ytDlpArguments'
+import { isYtDlpMediaUrl } from '../../../ytDlpMediaUrl'
 import store from '../../store/index'
 import { formatBytes } from '../../helpers/fileSize'
 import { downloadQueueVideos, playDownloadedFile, refreshDownloadRecords } from '../../helpers/downloadPlayback'
 import { downloadFormats, downloadSizeBytes, filterCompletedDownloads } from '../../helpers/downloadFilters'
 import { downloadStartFailedMessage } from '../../helpers/downloadErrors'
+import { UNFINISHED_DOWNLOAD_STATUSES } from '../../helpers/downloadStatuses'
 import { showToast } from '../../helpers/utils'
 import { openButtonMenu } from '../../helpers/buttonMenu'
 import { useSettingsOverlay } from '../../composables/useSettingsOverlay'
@@ -489,7 +468,7 @@ watch(() => canceledDownloads.value.length, count => {
   if (count === 0) canceledLimit.value = DOWNLOADS_PER_PAGE
 })
 const finishedDownloads = computed(previous => keepUnchangedList(previous, downloads.value.filter(download => (
-  !['queued', 'preparing', 'downloading', 'processing', 'pausing', 'paused', 'cancelled'].includes(download.status)
+  download.status !== 'cancelled' && !UNFINISHED_DOWNLOAD_STATUSES.has(download.status)
 ))))
 const completedDownloads = computed(() => finishedDownloads.value.filter(download => download.status === 'completed'))
 const otherFinishedDownloads = computed(() => finishedDownloads.value.filter(download => download.status !== 'completed'))
@@ -629,14 +608,13 @@ watch(
   }
 )
 
-async function clearDownload(id) {
-  await ytDlp.ytDlpClearDownloads([id])
-  store.commit('removeYtDlpDownload', id)
+async function clearDownloads(ids) {
+  if (!await ytDlp.ytDlpClearDownloads(ids)) {
+    showToast({ message: t('Settings.Storage Settings.Cleanup Failed'), icon: ['fas', 'circle-exclamation'] })
+  }
 }
-async function clearFailedAndMissing() {
-  const ids = clearableDownloads.value.map(download => download.id)
-  await ytDlp.ytDlpClearDownloads(ids)
-  ids.forEach(id => store.commit('removeYtDlpDownload', id))
+function clearFailedAndMissing() {
+  return clearDownloads(clearableDownloads.value.map(download => download.id))
 }
 async function controlDownload(id, action, value) {
   await ytDlp.ytDlpControlDownload(id, action, value)
@@ -710,7 +688,7 @@ async function retryDownload(download) {
     return
   }
 
-  if (result.id !== download.id) await clearDownload(download.id)
+  if (result.id !== download.id) await clearDownloads([download.id])
 }
 </script>
 

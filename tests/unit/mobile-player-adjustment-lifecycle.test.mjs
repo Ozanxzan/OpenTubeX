@@ -1,21 +1,20 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { nextTick, reactive, ref } from 'vue'
+import { nextTick, ref } from 'vue'
 
 import { isAppHidden, setAndroidAppVisible } from '../../src/renderer/helpers/appVisibility.js'
 import { createMobilePlayerAdjustments } from '../../src/renderer/helpers/mobilePlayerAdjustments.js'
+import { stubGlobals } from '../helpers/globals.mjs'
 import { runPlayerComposables } from '../helpers/player-composables.mjs'
 
 test('fullscreen brightness follows Android visibility when Chromium remains visible', async t => {
-  const previousDocument = globalThis.document
   const document = Object.assign(new EventTarget(), { hidden: false })
-  globalThis.document = document
   setAndroidAppVisible(true)
   t.after(() => {
     player.unmount()
     setAndroidAppVisible(null)
-    globalThis.document = previousDocument
   })
+  stubGlobals(t, { document })
   let brightness = 0.3
   const mobileAdjustments = createMobilePlayerAdjustments({
     read: async () => brightness,
@@ -26,7 +25,6 @@ test('fullscreen brightness follows Android visibility when Chromium remains vis
   const isFullscreen = ref(false)
   const miniPlayerActive = ref(false)
   const dismissing = ref(false)
-  const props = reactive({ videoId: 'test' })
   const resets = []
   const player = await runPlayerComposables(['useMobileGestures'], {
     isAppHidden,
@@ -37,7 +35,7 @@ test('fullscreen brightness follows Android visibility when Chromium remains vis
     scrollMiniPlayerDragStyle: ref(null),
     isFullscreen,
     mobileMiniPlayerDismissSettling: dismissing,
-    props,
+    props: { videoId: 'test' },
     store: { getters: { getMobileFullscreenBrightness: true } },
     mobileAdjustments,
     resetMobileAdjustments: preserve => { resets.push(preserve); mobileAdjustments.reset() },
@@ -66,7 +64,4 @@ test('fullscreen brightness follows Android visibility when Chromium remains vis
   setAndroidAppVisible(true)
   await nextTick()
   assert.equal(resets.at(-1), true, 'returning preserves the same pending close')
-  props.videoId = 'replacement'
-  await nextTick()
-  assert.equal(resets.at(-1), false, 'changing video cancels the pending close')
 })

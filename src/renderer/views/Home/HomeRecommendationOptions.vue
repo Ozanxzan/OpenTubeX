@@ -50,12 +50,11 @@
                   :value="choice.value"
                   :checked="exploration === choice.value"
                   :aria-describedby="`${id}-description-${choice.value}`"
-                  @change="emit('update:exploration', choice.value)"
+                  @change="exploration = choice.value"
                 >
                 <span>
                   <FtIcon
                     :icon="choice.icon"
-                    aria-hidden="true"
                   />
                   {{ choice.label }}
                 </span>
@@ -72,47 +71,10 @@
               </p>
             </div>
           </div>
-          <div
-            class="recommendationSavedVideos"
-            role="radiogroup"
-            :aria-labelledby="`${id}-saved`"
-            :aria-describedby="`${id}-saved-description`"
-          >
-            <div
-              :id="`${id}-saved`"
-              class="recommendationSettingHeading"
-            >
-              {{ t('Home Page.Hide saved videos') }}
-            </div>
-            <div class="recommendationChoices">
-              <label
-                v-for="choice in savedChoices"
-                :key="choice.value"
-                class="recommendationChoice"
-              >
-                <input
-                  type="radio"
-                  :name="`${id}-saved`"
-                  :value="choice.value"
-                  :checked="hideSaved === choice.value"
-                  @change="emit('update:hideSaved', choice.value)"
-                >
-                <span>
-                  <FtIcon
-                    :icon="choice.icon"
-                    aria-hidden="true"
-                  />
-                  {{ choice.label }}
-                </span>
-              </label>
-            </div>
-            <p
-              :id="`${id}-saved-description`"
-              class="recommendationSettingDescription"
-            >
-              {{ t('Home Page.Hide saved videos description') }}
-            </p>
-          </div>
+          <RecommendationSavedChoice
+            v-model="hideSaved"
+            :description="t('Home Page.Hide saved videos description')"
+          />
           <div class="recommendationToggles">
             <FtToggleSwitch
               :label="t('Home Page.Show in full on the overview')"
@@ -133,7 +95,7 @@
               compact
               trailing
               controlled
-              @change="value => emit('update:hideMusic', value)"
+              @change="hideMusic = $event"
             />
             <FtToggleSwitch
               :label="t('Home Page.Hide subscribed channels')"
@@ -143,7 +105,7 @@
               compact
               trailing
               controlled
-              @change="value => emit('update:hideSubscribed', value)"
+              @change="hideSubscribed = $event"
             />
           </div>
           <div class="recommendationSettingsActions">
@@ -153,7 +115,6 @@
             >
               <FtIcon
                 :icon="['fas', 'arrow-rotate-left']"
-                aria-hidden="true"
               />
               <span>{{ t('Home Page.Reset recommendations') }}</span>
             </button>
@@ -163,7 +124,6 @@
             >
               <FtIcon
                 :icon="['fas', 'power-off']"
-                aria-hidden="true"
               />
               <span>{{ t('Home Page.Turn off recommendations') }}</span>
             </button>
@@ -181,18 +141,20 @@ import { useI18n } from 'vue-i18n'
 import FtIconButton from '../../components/FtIconButton/FtIconButton.vue'
 import FtToggleSwitch from '../../components/FtToggleSwitch/FtToggleSwitch.vue'
 import RecommendationOptionsSheet from '../../components/RecommendationOptionsSheet.vue'
+import RecommendationSavedChoice from '../../components/RecommendationSavedChoice.vue'
+import { useSetting } from '../../composables/useSetting'
 
 defineProps({
-  exploration: { type: Number, required: true },
-  hideSaved: { type: String, required: true },
-  hideMusic: { type: Boolean, required: true },
-  hideSubscribed: { type: Boolean, required: true },
   /** Whether the overview shows the whole feed instead of a row */
   full: { type: Boolean, required: true },
   /** Home shows only this section, which then always shows in full */
   fullLocked: { type: Boolean, default: false },
 })
-const emit = defineEmits(['update:full', 'update:exploration', 'update:hideSaved', 'update:hideMusic', 'update:hideSubscribed', 'reset', 'disable'])
+const emit = defineEmits(['update:full', 'reset', 'disable'])
+const exploration = useSetting('recommendationExploration')
+const hideSaved = useSetting('hideSavedRecommendations')
+const hideMusic = useSetting('hideMusicInRecommendations')
+const hideSubscribed = useSetting('hideSubscribedInRecommendations')
 const { t } = useI18n()
 const id = useId()
 const sheet = useTemplateRef('sheet')
@@ -216,12 +178,6 @@ const choices = computed(() => [
     value: 0.5,
   },
 ])
-const savedChoices = computed(() => [
-  { label: t('Home Page.Hide saved off'), icon: ['fas', 'eye'], value: 'off' },
-  { label: t('Home Page.Hide saved favorites and Watch Later'), icon: ['fas', 'heart'], value: 'favoritesAndWatchLater' },
-  { label: t('Home Page.Hide saved all playlists'), icon: ['fas', 'bookmark'], value: 'allPlaylists' },
-])
-
 function reset() {
   // Closing the sheet or dropdown returns focus to the button. The feed
   // reloads once the phone sheet has slid out, not under its animation.

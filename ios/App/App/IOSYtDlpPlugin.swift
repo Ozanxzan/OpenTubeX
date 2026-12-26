@@ -394,7 +394,7 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
     public let identifier = "IOSYtDlpPlugin"
     public let jsName = "YtDlp"
     public let pluginMethods: [CAPPluginMethod] = [
-        "info", "extract", "registerMedia", "download", "list", "log", "configure", "control", "queue", "clear", "deletePartialFiles", "remove", "share", "play", "openFiles", "closeFiles", "chooseLocalTwitchVodFile", "addLocalTwitchVod", "cache", "checkUpdate", "update", "fetchRumblePage", "passRumbleChallenge"
+        "info", "extract", "registerMedia", "download", "list", "log", "configure", "control", "queue", "clear", "deletePartialFiles", "remove", "share", "play", "openFiles", "closeFiles", "chooseLocalTwitchVodFile", "addLocalTwitchVod", "cache", "fetchRumblePage", "passRumbleChallenge"
     ].map { CAPPluginMethod(name: $0, returnType: CAPPluginReturnPromise) }
 
     private let exports = DispatchQueue(label: "org.opentubex.ytdlp.export", qos: .userInitiated)
@@ -406,7 +406,12 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
     // A playlist takes several slots for parallel parts and frees them as its parts finish.
     private var slots: [Int: Int] = [:]
     private var configuration: [String: Any] = [:]
+    /// Reads the progress of the running downloads, and runs only while there are some.
     private var timer: Timer?
+    /// When the downloads were last saved, in seconds since the device started
+    private var savedAt: TimeInterval = 0
+    /// Whether the downloads have progress that isn't saved yet
+    private var hasUnsavedProgress = false
     private let storageKey = "iosYtDlpDownloads"
     /// What a running download does, which saved and ended records drop
     private static let activityKeys = ["step", "output", "stepStartedAt"]
@@ -461,12 +466,13 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
         try? FileManager.default.removeItem(at: Self.logFolder)
         // Downloads removed while their files were deleted can leave some behind.
         discardPartialFiles(failed: false)
-        timer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in self?.refreshProgress() }
     }
 
     deinit { timer?.invalidate() }
 
     private func persist() {
+        savedAt = ProcessInfo.processInfo.systemUptime
+        hasUnsavedProgress = false
         let value: [String: Any] = ["nextId": nextId,
                                     "records": Dictionary(uniqueKeysWithValues: records.map { id, record in
                                         (String(id), record.filter { !Self.activityKeys.contains($0.key) })
@@ -476,9 +482,9 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
         }
     }
 
-    private func publish(_ id: Int) {
+    private func publish(_ id: Int, saving: Bool = true) {
         guard let record = sharedRecord(id) else { return }
-        persist()
+        if saving { persist() }
         notifyListeners("downloadStatus", data: record)
     }
 
@@ -760,8 +766,7 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
             call.reject("Invalid media URL")
             return
         }
-        let cookies = call.getString("cookies") ?? ""
-        IOSYtDlpRuntime.run(["operation": "extract", "args": args, "cookies": cookies]) { result in
+        IOSYtDlpRuntime.run(["operation": "extract", "args": args]) { result in
             DispatchQueue.main.async {
                 switch result {
                 case .success(let value): call.resolve(value)
@@ -846,7 +851,21 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
         let reference = configuration["folder"] as? String ?? ""
         do { _ = try directory(reference) }
         catch { call.resolve(["error": "download-folder-required"]); return }
-        let id = call.getInt("retryDownloadId") ?? { nextId += 1; return nextId }()
+        var retryID = call.getInt("retryDownloadId")
+        if payload["automatic"] as? Bool == true {
+            let earlier = records.filter { $0.value["videoId"] as? String == payload["videoId"] as? String }
+            if earlier.values.contains(where: { !["failed", "cancelled"].contains($0["status"] as? String ?? "") }) {
+                call.resolve(["skipped": "already-downloaded"])
+                return
+            }
+            // Every feed refresh can try a failed one again, which would add a record each time.
+            // One with files keeps its record, as it is what lists and removes them.
+            retryID = retryID ?? earlier.first { id, record in
+                !running.contains(id) && (record["retryPayload"] as? [String: Any])?["automatic"] as? Bool == true &&
+                    (record["destinations"] as? [String] ?? []).isEmpty
+            }?.key
+        }
+        let id = retryID ?? { nextId += 1; return nextId }()
         if running.contains(id) { call.resolve(["error": "download-active"]); return }
         var record: [String: Any] = [
             "id": id, "status": "queued", "percent": 0, "started": false,
@@ -875,6 +894,9 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
         let parts = min(max(1, records[id]?["partLimit"] as? Int ?? 1), limit - usedSlots)
         running.insert(id)
         slots[id] = parts
+        if timer == nil {
+            timer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in self?.refreshProgress() }
+        }
         let staging = folder(for: id)
         try? FileManager.default.createDirectory(at: staging, withIntermediateDirectories: true)
         try? FileManager.default.removeItem(at: controlFile(for: id))
@@ -889,7 +911,6 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
         startLog(for: id)
         publish(id)
         IOSYtDlpRuntime.run(["operation": "download", "payload": payload, "args": args,
-                             "cookies": configuration["useCookies"] as? Bool == true ? configuration["cookies"] ?? "" : "",
                              "bandwidth": configuration["bandwidth"] ?? "",
                              "translateCaptions": configuration["translateCaptions"] as? Bool ?? false,
                              "concurrency": limit, "parts": parts,
@@ -955,13 +976,20 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
                 && records[id]?["output"] as? String == progress["output"] as? String
                 // A finished part lowers the combined speed of a split playlist.
                 && max(1, progress["activeParts"] as? Int ?? 1) >= (slots[id] ?? 1) { continue }
+            // An interrupted download names the video it stopped at, so the next video of a playlist is saved at once.
+            // Only YouTube videos have an ID here.
+            let isNextVideo = records[id]?["currentVideoId"] as? String != progress["currentVideoId"] as? String ||
+                records[id]?["playlistIndex"] as? Int != progress["playlistIndex"] as? Int
             records[id]?["status"] = progress["status"] ?? "downloading"
             records[id]?["percent"] = percent
             records[id]?["speed"] = progress["speed"] ?? NSNull()
             records[id]?["eta"] = progress["eta"] ?? NSNull()
             for key in Self.currentVideoKeys + Self.activityKeys { records[id]?[key] = progress[key] }
-            publish(id)
+            hasUnsavedProgress = true
+            publish(id, saving: isNextVideo)
         }
+        // Saving rewrites every download, so an interrupted one may lose its last seconds of progress.
+        if hasUnsavedProgress && ProcessInfo.processInfo.systemUptime - savedAt >= 10 { persist() }
         // Finished parts free their slots for other downloads. The last one stays
         // claimed until the export finishes.
         var released = false
@@ -976,6 +1004,33 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
         if released { startNext() }
     }
 
+    /// Frees the slots of a download that just ended, publishes it, and starts the next one. Call it in the
+    /// same main thread step that sets the final status, since the page can retry or remove an ended download
+    /// at once. Returns where the partial files of a completed or canceled download are now, for the caller to
+    /// delete, so a retry that starts meanwhile cannot use them.
+    private func release(_ id: Int) -> URL? {
+        records[id]?["activeVideos"] = nil
+        for key in Self.activityKeys { records[id]?[key] = nil }
+        running.remove(id)
+        slots[id] = nil
+        var discarded: URL?
+        if ["completed", "cancelled"].contains(records[id]?["status"] as? String ?? "") {
+            let target = Self.discardedFolder(for: id, in: folder(for: id).deletingLastPathComponent())
+            if (try? FileManager.default.moveItem(at: folder(for: id), to: target)) != nil {
+                discarded = target
+            } else {
+                try? FileManager.default.removeItem(at: folder(for: id))
+            }
+        }
+        publish(id)
+        startNext()
+        if running.isEmpty {
+            timer?.invalidate()
+            timer = nil
+        }
+        return discarded
+    }
+
     private func finish(_ id: Int, result: Result<[String: Any], Error>) {
         // Every part has finished, but progress can miss that when they finish between
         // two refreshes. Keep one slot until the export finishes.
@@ -987,10 +1042,11 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
         let reference = records[id]?["folder"] as? String ?? ""
         let videoId = records[id]?["videoId"] as? String ?? ""
         let interrupted = ["pausing", "cancelled"].contains(records[id]?["status"] as? String ?? "")
-        // Keep the job running until rollback and staging cleanup have finished.
+        // Keep the job running until a rollback has finished.
         let work: () -> Void = {
             var failure: Error?
             var completed = false
+            var discarded: URL?
             if !interrupted {
                 do {
                     let value = try result.get()
@@ -1024,40 +1080,33 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
                         // Lists the playlist videos that yt-dlp skipped
                         self.records[id]?["errorMessage"] = value["skippedError"] ?? NSNull()
                         completed = true
+                        discarded = self.release(id)
                     }
                     if !completed {
                         IOSYtDlpExporter.rollback(exported.destinations, createdDirectories: exported.createdDirectories)
                     }
                 } catch { failure = error }
             }
-            let cancelled = DispatchQueue.main.sync {
-                let status = self.records[id]?["status"] as? String
-                if status == "cancelled" { return true }
-                if status != "pausing", let error = failure {
-                    self.records[id]?["status"] = "failed"
-                    let native = error as NSError
-                    if native.domain == "IOSYtDlp" && native.code == 7 {
-                        self.records[id]?["errorMessage"] = "DOWNLOAD_EXPORT_FAILED"
-                    } else if native.domain == "IOSYtDlp" && [1, 2, 4, 6, 8, 9, 10, 11, 12].contains(native.code) {
-                        self.records[id]?["errorMessage"] = "IOS_DOWNLOAD_FAILED"
-                    } else {
-                        self.records[id]?["errorMessage"] = error.localizedDescription
+            if !completed {
+                DispatchQueue.main.sync {
+                    let status = self.records[id]?["status"] as? String
+                    if status == "pausing" {
+                        self.records[id]?["status"] = "paused"
+                    } else if status != "cancelled", let error = failure {
+                        self.records[id]?["status"] = "failed"
+                        let native = error as NSError
+                        if native.domain == "IOSYtDlp" && native.code == 7 {
+                            self.records[id]?["errorMessage"] = "DOWNLOAD_EXPORT_FAILED"
+                        } else if native.domain == "IOSYtDlp" && [1, 2, 4, 6, 8, 9, 10, 11, 12].contains(native.code) {
+                            self.records[id]?["errorMessage"] = "IOS_DOWNLOAD_FAILED"
+                        } else {
+                            self.records[id]?["errorMessage"] = error.localizedDescription
+                        }
                     }
+                    discarded = self.release(id)
                 }
-                return false
             }
-            if completed || cancelled { try? FileManager.default.removeItem(at: staging) }
-            DispatchQueue.main.async {
-                if self.records[id]?["status"] as? String == "pausing" {
-                    self.records[id]?["status"] = "paused"
-                }
-                self.records[id]?["activeVideos"] = nil
-                for key in Self.activityKeys { self.records[id]?[key] = nil }
-                self.running.remove(id)
-                self.slots[id] = nil
-                self.publish(id)
-                self.startNext()
-            }
+            if let discarded { try? FileManager.default.removeItem(at: discarded) }
         }
         guard case .success = result, !interrupted else {
             // Without files to export, it doesn't wait for the exports of other downloads.
@@ -1167,7 +1216,10 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
     @objc func clear(_ call: CAPPluginCall) {
         if onMain({ self.clear(call) }) { return }
         let ids = call.getArray("ids") as? [Int] ?? []
-        let removed = ids.filter { !running.contains($0) }
+        // One that was retried after the page listed it stays
+        let removed = ids.filter {
+            !running.contains($0) && ["completed", "failed", "cancelled", "skipped"].contains(records[$0]?["status"] as? String ?? "")
+        }
         for id in removed {
             records.removeValue(forKey: id)
             try? FileManager.default.removeItem(at: folder(for: id))
@@ -1189,6 +1241,11 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
             }
             call.resolve(["ok": deleted])
         }
+    }
+
+    /// A new place for partial files that wait for their deletion, which the next start finishes if needed
+    private static func discardedFolder(for id: Int, in root: URL) -> URL {
+        root.appendingPathComponent("discarded-\(id)-\(UUID().uuidString)", isDirectory: true)
     }
 
     /// Moves aside the partial files no download can continue from: those of canceled, finished and
@@ -1215,7 +1272,7 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
             guard let id = Int(name), !running.contains(id) else { continue }
             let status = records[id]?["status"] as? String ?? ""
             if ["queued", "preparing", "downloading", "processing", "paused", "pausing"].contains(status) || (status == "failed" && !failed) { continue }
-            let target = root.appendingPathComponent("discarded-\(id)-\(UUID().uuidString)", isDirectory: true)
+            let target = Self.discardedFolder(for: id, in: root)
             if (try? manager.moveItem(at: entry, to: target)) != nil {
                 discarded.append(target)
             } else if (try? manager.removeItem(at: entry)) == nil, manager.fileExists(atPath: entry.path) {
@@ -1340,16 +1397,5 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
         while let presented = controller.presentedViewController { controller = presented }
         let challenge = RumbleChallengeController(url: url) { call.resolve() }
         controller.present(UINavigationController(rootViewController: challenge), animated: true)
-    }
-    @objc func checkUpdate(_ call: CAPPluginCall) { call.resolve(["available": false]) }
-    @objc func update(_ call: CAPPluginCall) {
-        IOSYtDlpRuntime.run(["operation": "version"]) { result in
-            DispatchQueue.main.async {
-                switch result {
-                case .success(let info): call.resolve(["updated": false, "version": info["version"] as? String ?? ""])
-                case .failure(let error): call.reject(error.localizedDescription)
-                }
-            }
-        }
     }
 }

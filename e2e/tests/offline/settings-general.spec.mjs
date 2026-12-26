@@ -1,13 +1,4 @@
-import {
-  chooseSelectOption,
-  test,
-  expect,
-  goTo,
-  goToSettingsSection,
-  latestSettings,
-  sel,
-  readDatastore,
-} from '../../helpers/app.mjs'
+import { chooseSelectOption, test, expect, goTo, goToSettingsSection, readSettings, sel, setWindowSize, expectOverlayScrollRange } from '../../helpers/app.mjs'
 
 test.describe('Invidious instance list refresh', () => {
   /** Resolves with a function that answers the held instance list request. */
@@ -77,7 +68,7 @@ test.describe('Invidious instance credentials', () => {
     const authorization = () => page.evaluate(() => window.$store.getters.getApiServerAuthorization)
     // Credentials an earlier version saved in the URL keep working.
     await expect.poll(authorization).toBe(basic('alice:old secret'))
-    expect(latestSettings(readDatastore(app.userDataDir, 'settings')).defaultInvidiousInstance).toBe('https://invidious.test')
+    expect(readSettings(app.userDataDir).defaultInvidiousInstance).toBe('https://invidious.test')
 
     const section = await goToSettingsSection(page, 'advanced')
     const url = section.getByRole('combobox', { name: 'Invidious instance' })
@@ -107,7 +98,7 @@ test.describe('Invidious instance credentials', () => {
     expect(await page.evaluate(() => window.$store.dispatch('updateDefaultInvidiousInstance', 'https://dave:pw@invidious.test/'))).toBe(true)
     await expect(username).toHaveValue('dave')
     await expect.poll(authorization).toBe(basic('dave:pw'))
-    await expect.poll(() => latestSettings(readDatastore(app.userDataDir, 'settings')).defaultInvidiousInstance).toBe('https://invidious.test')
+    await expect.poll(() => readSettings(app.userDataDir).defaultInvidiousInstance).toBe('https://invidious.test')
     await expect(section.getByText(/https:\/\/invidious\.test$/)).toBeVisible()
   })
 })
@@ -133,9 +124,7 @@ test.describe('settings', () => {
       tab => Math.round(tab.getBoundingClientRect().height)
     )).toBe(40)
     await slider.evaluate(input => input.dispatchEvent(new Event('change', { bubbles: true })))
-    await expect.poll(() => latestSettings(
-      readDatastore(app.userDataDir, 'settings')
-    ).verticalTabHeight).toBe(40)
+    await expect.poll(() => readSettings(app.userDataDir).verticalTabHeight).toBe(40)
   })
 
   test('keeps the settings scrollbar stationary while dragging animation speed', { tag: '@scale' }, async ({ page }) => {
@@ -205,7 +194,7 @@ test.describe('settings', () => {
     const rememberHistory = page.getByRole('checkbox', { name: 'Remember watch history' })
     const watchedProgressMode = page.locator('.select')
       .filter({ hasText: 'Save watched progress' })
-      .locator('select')
+      .locator('.select-text')
 
     await expect(rememberHistory).toBeChecked()
     await chooseSelectOption(watchedProgressMode, 'semi-auto')
@@ -215,7 +204,7 @@ test.describe('settings', () => {
 
     await rememberHistoryLabel.click()
     await expect(rememberHistory).toBeChecked()
-    await expect(watchedProgressMode).toHaveValue('semi-auto')
+    await expect(watchedProgressMode).toHaveAttribute('data-value', 'semi-auto')
   })
 
   test('switches icon packs from Theme settings and persists the choice', async ({ page }) => {
@@ -223,15 +212,15 @@ test.describe('settings', () => {
     await page.locator('.settingsMenu [data-section="appearance"]').click()
 
     const iconPackSetting = page.locator('.select').filter({ hasText: 'Icon pack' })
-    const select = iconPackSetting.locator('select')
-    await expect(select).toHaveValue('material')
+    const select = iconPackSetting.locator('.select-text')
+    await expect(select).toHaveAttribute('data-value', 'material')
     await chooseSelectOption(select, 'remix')
     await expect(page.locator('[data-icon-pack="remix"]').first()).toBeVisible()
 
     await page.reload()
     await goTo(page, 'settings')
     await page.locator('.settingsMenu [data-section="appearance"]').click()
-    await expect(iconPackSetting.locator('select')).toHaveValue('remix')
+    await expect(iconPackSetting.locator('.select-text')).toHaveAttribute('data-value', 'remix')
     await expect(page.locator('[data-icon-pack="remix"]').first()).toBeVisible()
   })
 
@@ -252,19 +241,19 @@ test.describe('settings', () => {
       }
     })
 
-    const select = page.locator('.select').filter({ hasText: 'Icon pack' }).locator('select')
+    const select = page.locator('.select').filter({ hasText: 'Icon pack' }).locator('.select-text')
     const loadFailure = page.waitForEvent('console', message => (
       message.type() === 'error' && message.text().includes('[icon-pack] failed to load remix')
     ))
     await chooseSelectOption(select, 'remix')
     await loadFailure
     expect(errors).toEqual([])
-    await expect(select).toHaveValue('material')
+    await expect(select).toHaveAttribute('data-value', 'material')
 
     await page.reload()
     await goTo(page, 'settings')
     await page.locator('.settingsMenu [data-section="appearance"]').click()
-    await expect(select).toHaveValue('material')
+    await expect(select).toHaveAttribute('data-value', 'material')
   })
 
   test('a toggled setting persists across restarts', async ({ app }) => {
@@ -277,9 +266,7 @@ test.describe('settings', () => {
     // The styled label covers the checkbox input, so click that instead.
     await page.locator('label.switch-label').filter({ hasText: 'Check for updates' }).click()
     await expect(toggle).toBeChecked()
-    await expect.poll(async () => latestSettings(
-      readDatastore(app.userDataDir, 'settings')
-    ).checkForUpdates).toBe(true)
+    await expect.poll(async () => readSettings(app.userDataDir).checkForUpdates).toBe(true)
 
     ;({ page } = await app.relaunch())
     await goTo(page, 'settings')
@@ -297,13 +284,11 @@ test.describe('invalid icon pack', () => {
 
     const iconPack = page.locator('[data-section="appearance"] .select')
       .filter({ hasText: 'Icon pack' })
-      .locator('select')
-    await expect(iconPack).toHaveValue('material')
+      .locator('.select-text')
+    await expect(iconPack).toHaveAttribute('data-value', 'material')
     await expect(page.locator('[data-icon-pack="material"]').first()).toBeVisible()
     await expect.poll(async () => {
-      return latestSettings(
-        readDatastore(app.userDataDir, 'settings')
-      ).iconPack
+      return readSettings(app.userDataDir).iconPack
     }).toBe('material')
   })
 })
@@ -317,31 +302,11 @@ test.describe('subscription settings horizontal layout', { tag: '@scale' }, () =
     const content = page.locator('.settingsContent')
     for (const width of [1100, 680, 375, 1100]) {
       await content.evaluate(element => { element.scrollTop = element.scrollHeight })
-      await app.electronApp.evaluate(({ BrowserWindow }, size) => {
-        const window = BrowserWindow.getAllWindows()[0]
-        window.setBounds({ ...window.getBounds(), ...size })
-      }, { width: Math.round(width * uiScale / 100), height: 750 * uiScale / 100 })
-      // Scaled window bounds round to whole device pixels.
-      await expect.poll(() => page.evaluate(width => Math.abs(window.innerWidth - width), width)).toBeLessThanOrEqual(1)
+      await setWindowSize(app, page, { width, height: 750 }, uiScale)
       await expect.poll(() => content.evaluate(element => element.scrollWidth - element.clientWidth), { message: `subscriptions fit at ${width}px` }).toBeLessThanOrEqual(1)
       await expect(content.locator('.os-scrollbar-horizontal')).toHaveClass(/os-scrollbar-unusable/)
       await expect(content).toHaveJSProperty('scrollLeft', 0)
-      await expect.poll(() => content.evaluate(element => {
-        const section = element.querySelector('.section')
-        const style = getComputedStyle(element)
-        const bounds = element.getBoundingClientRect()
-        // Keep the range fractional at non-100% UI scales: clientHeight rounds,
-        // and Chromium snaps the scroll offset to a physical pixel, so the
-        // content and viewport edges can each be a pixel off.
-        const maximum = Math.max(0, section.getBoundingClientRect().bottom + Number.parseFloat(style.paddingBottom) -
-            (bounds.bottom - Number.parseFloat(style.borderBottomWidth)) + element.scrollTop)
-        const scrollbar = element.querySelector('.os-scrollbar-vertical')
-        if (maximum <= 1) return element.scrollTop <= 1 && scrollbar.classList.contains('os-scrollbar-unusable')
-        const track = scrollbar.querySelector('.os-scrollbar-track').getBoundingClientRect()
-        const thumb = scrollbar.querySelector('.os-scrollbar-handle').getBoundingClientRect()
-        return (element.scrollTop - maximum) * devicePixelRatio <= 2 &&
-            Math.abs(thumb.height / track.height - element.clientHeight / element.scrollHeight) < 0.02
-      })).toBe(true)
+      await expectOverlayScrollRange(content)
       const controls = content.locator('.switch-ctn, .select, .pure-material-slider, .btn')
       expect(await controls.evaluateAll(elements => elements.every(control => {
         const bounds = control.getBoundingClientRect()

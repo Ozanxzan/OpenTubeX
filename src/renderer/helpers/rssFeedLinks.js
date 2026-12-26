@@ -2,7 +2,8 @@ import { computed } from 'vue'
 
 import store from '../store/index'
 import { useVisibleSubscriptionTabs } from '../composables/useVisibleSubscriptionTabs'
-import { normalizeHttpUrl, rssFeedCacheLoaded, rssFeedItems, setRssFeedFilter } from './rssFeeds'
+import { loadRssFeedCache, rssFeedItems, setRssFeedFilter } from './rssFeeds'
+import { normalizeHttpUrl } from '../../sharedUtils'
 
 /**
  * Feeds have no page, so their names link to the RSS tab with only their
@@ -57,7 +58,7 @@ export function findMediaFileFeedUrl(url) {
   // The cached items only load on their own for the pages that list them
   if (!cacheRequested) {
     cacheRequested = true
-    rssFeedCacheLoaded.then(() => {}, error => console.error('Failed to read the RSS feed items', error))
+    loadRssFeedCache().then(() => {}, error => console.error('Failed to read the RSS feed items', error))
   }
   const href = normalizeHttpUrl(url)
   return href === null ? null : (mediaFileFeedUrls.value.get(href) ?? null)

@@ -1,13 +1,13 @@
 import { once } from 'node:events'
 import { existsSync } from 'node:fs'
-import { mkdtemp, rm, symlink, writeFile } from 'node:fs/promises'
+import { mkdtemp, rm, stat, symlink, writeFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 
 import { DBActions } from '../../../src/constants.js'
 import { activeTab, openMockedVideo } from '../../helpers/player.mjs'
-import { expect, goTo, goToSettingsSection, test, readDatastore, createUserDataDir, launchApp } from '../../helpers/app.mjs'
+import { expect, goTo, goToSettingsSection, test, readDatastore, createUserDataDir, launchApp, mainProfile } from '../../helpers/app.mjs'
 import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
 
 const WATCH_PAGE_SEED = {
@@ -46,9 +46,7 @@ test('keeps the original title and description when the watch page shows a trans
   await mockPlayableWatchPage(app, page, { originalTexts: original })
   await openMockedVideo(page)
 
-  await expect.poll(() => readDatastore(app.userDataDir, 'video-metadata-cache').trim().split('\n')
-    .filter(line => line !== '')
-    .map(line => JSON.parse(line))
+  await expect.poll(() => readDatastore(app.userDataDir, 'video-metadata-cache')
     .filter(document => document.videoId === 'jNQXAC9IVRw')
     .map(({ title, description }) => ({ title, description })), { timeout: 25_000 })
     .toEqual([original])
@@ -69,9 +67,7 @@ async function storeFeedTitle(page, videoId, title, timestamp, channelId = 'UCfe
 }
 
 function readFeedTitles(app, videoId) {
-  return readDatastore(app.userDataDir, 'video-metadata-cache').trim().split('\n')
-    .filter(line => line !== '')
-    .map(line => JSON.parse(line))
+  return readDatastore(app.userDataDir, 'video-metadata-cache')
     .find(document => document._id === `feed-titles:${videoId}`)
 }
 
@@ -82,13 +78,7 @@ test.describe('with original titles in the entire app', () => {
   test.use({
     seed: {
       settings: { ...WATCH_PAGE_SEED, avoidTranslation: 'entire_app', fetchSubscriptionsAutomatically: false },
-      profiles: [{
-        _id: 'allChannels',
-        name: 'All Channels',
-        bgColor: '#000000',
-        textColor: '#FFFFFF',
-        subscriptions: [{ id: channelId, name: 'Feed channel', thumbnail: '' }]
-      }],
+      profiles: [mainProfile([{ id: channelId, name: 'Feed channel', thumbnail: '' }])],
       // What the window shows; the feed write below records its title.
       subscriptionCache: [{
         _id: channelId,
@@ -116,7 +106,7 @@ test.describe('with original titles in the entire app', () => {
     // The creator renames the video, so a refresh brings a new translated title.
     originalTitle = 'Renamed original title'
     await page.evaluate(async ({ channelId }) => {
-      const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
+      const store = window.$store
       const videos = store.getters.getVideoCache[channelId].videos
         .map(video => ({ ...video, title: 'Translated renamed title' }))
       await store.dispatch('updateSubscriptionVideosCacheByChannel', { channelId, videos })
@@ -278,9 +268,8 @@ test('stores and presents every previous metadata version', async ({ app, page }
       privateRedirectRejected: true
     })
 
-    const cacheDocuments = readDatastore(app.userDataDir, 'video-metadata-cache').trim().split('\n')
-      .map(line => JSON.parse(line))
-      .filter(document => document._id && !document.$$deleted)
+    const cacheDocuments = readDatastore(app.userDataDir, 'video-metadata-cache')
+      .filter(document => document._id)
     expect(cacheDocuments).toHaveLength(6)
     expect(cacheDocuments.every(document => document.thumbnail?.startsWith('data:image/png;base64,')))
       .toBe(true)
@@ -355,7 +344,7 @@ test('stores and presents every previous metadata version', async ({ app, page }
   }
 })
 
-test('measures a linked cache after clearing and refilling it', async () => {
+test('keeps a linked cache beside its target after clearing and refilling it', async () => {
   const external = await mkdtemp(path.join(tmpdir(), 'opentubex-linked-cache-'))
   const userDataDir = await createUserDataDir({ settings: WATCH_PAGE_SEED })
   let electronApp
@@ -364,18 +353,16 @@ test('measures a linked cache after clearing and refilling it', async () => {
     await symlink(path.join(external, 'video-metadata-cache.db'), path.join(userDataDir, 'video-metadata-cache.db'))
     const launched = await launchApp(userDataDir)
     electronApp = launched.electronApp
-    const size = await launched.page.evaluate(async () => {
+    await launched.page.evaluate(async () => {
       const cache = window.ftElectron.videoMetadataCache
       const metadata = { videoId: 'linked00001', title: 'Linked', description: 'Linked cache', thumbnailUrl: '', observedAt: Date.now() }
       await cache.update(metadata)
       // Clearing removes the link's target; the refilled cache stays beside it.
       await cache.clear()
       await cache.update(metadata)
-      return cache.getSize()
     })
-    expect(existsSync(path.join(external, 'video-metadata-cache.sqlite'))).toBe(true)
+    expect((await stat(path.join(external, 'video-metadata-cache.sqlite'))).size).toBeGreaterThan(0)
     expect(existsSync(path.join(userDataDir, 'video-metadata-cache.sqlite'))).toBe(false)
-    expect(size).toBeGreaterThan(0)
   } finally {
     await electronApp?.close()
     await rm(userDataDir, { recursive: true, force: true })

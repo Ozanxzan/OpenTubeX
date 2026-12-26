@@ -1,6 +1,7 @@
-import { computed, nextTick, onBeforeUnmount, onUnmounted, reactive, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onUnmounted, reactive, ref, shallowRef, watch } from 'vue'
 import store from '../../../store/index'
 import { applyAnimationSpeed } from '../../../helpers/animationSpeed'
+import { createFrameWrite } from '../../../helpers/frameWrite'
 import {
   FULLSCREEN_DOCK_GAP,
   FULLSCREEN_DOCK_OUTER_INSET,
@@ -23,6 +24,29 @@ export const FULLSCREEN_DOCK_ANCHOR_SELECTOR = Object.values(DOCKED_PANELS)
 const FULLSCREEN_DOCK_SELECTORS = {
   ...Object.fromEntries(Object.entries(DOCKED_PANELS).map(([panel, { className }]) => [panel, `.${className}Overlay`])),
   chapters: CHAPTERS_DOCK.overlay,
+}
+
+/** Animations of the docks that are canceled together. A new generation drops one that still waits for its layout. */
+function createDockAnimations() {
+  /** @type {Set<Animation>} */
+  const running = new Set()
+  return {
+    generation: 0,
+    cancel() {
+      this.generation++
+      running.forEach(animation => animation.cancel())
+      running.clear()
+    },
+    /**
+     * @param {Element} element
+     * @param {Keyframe[]} keyframes
+     */
+    animate(element, keyframes) {
+      const animation = applyAnimationSpeed(element.animate(keyframes, { duration: 250, easing: 'ease' }))
+      running.add(animation)
+      animation.addEventListener('finish', () => running.delete(animation))
+    },
+  }
 }
 
 /**
@@ -56,27 +80,8 @@ export function useFullscreenDocks({
 }) {
   const fullscreenDockLayoutOpen = ref(false)
   let fullscreenDockLayoutFrame = null
-  /** @type {Animation[]} */
-  let fullscreenDockAnimations = []
-  let fullscreenDockAnimationGeneration = 0
-
-  function cancelFullscreenDockAnimations() {
-    fullscreenDockAnimationGeneration++
-    fullscreenDockAnimations.forEach(animation => animation.cancel())
-    fullscreenDockAnimations = []
-  }
-
-  /**
-   * @param {HTMLElement} element
-   * @param {Keyframe[]} keyframes
-   */
-  function animateFullscreenDockPush(element, keyframes) {
-    const animation = applyAnimationSpeed(element.animate(keyframes, { duration: 250, easing: 'ease' }))
-    fullscreenDockAnimations.push(animation)
-    animation.addEventListener('finish', () => {
-      fullscreenDockAnimations = fullscreenDockAnimations.filter(entry => entry !== animation)
-    })
-  }
+  const dockPushAnimations = createDockAnimations()
+  const dockArrangementAnimations = createDockAnimations()
 
   /**
    * The action dock and SponsorBlock's notices and submission menu float at the
@@ -110,18 +115,18 @@ export function useFullscreenDocks({
   watch(fullscreenDockLayoutOpen, async () => {
     const before = getFullscreenDockVideoGeometry()
     const floatingBefore = getFloatingInlineEnds()
-    cancelFullscreenDockAnimations()
-    const generation = fullscreenDockAnimationGeneration
+    dockPushAnimations.cancel()
+    const generation = dockPushAnimations.generation
     if (presentationModeChanging.value || isReducedMotionEnabled() ||
       (!isFullscreen.value && !isFullWindow())) return
 
     await nextTick()
-    if (generation !== fullscreenDockAnimationGeneration || presentationModeChanging.value) return
+    if (generation !== dockPushAnimations.generation || presentationModeChanging.value) return
 
     for (const [element, after] of getFloatingInlineEnds()) {
       const previous = floatingBefore.get(element)
       if (previous === undefined || Math.abs(previous - after) < 0.5) continue
-      animateFullscreenDockPush(element, [
+      dockPushAnimations.animate(element, [
         { translate: `${previous - after}px 0px` },
         { translate: '0px 0px' },
       ])
@@ -136,29 +141,24 @@ export function useFullscreenDocks({
     const transform = new DOMMatrix(getComputedStyle(video.value).transform)
     const x = before.x - after.x + transform.e * (isMirrored() ? -1 : 1) * (1 - scale)
     const y = before.y - after.y + transform.f * (1 - scale)
-    animateFullscreenDockPush(video.value, [
+    dockPushAnimations.animate(video.value, [
       { scale: String(scale), translate: `${x}px ${y}px` },
       { scale: '1', translate: '0px 0px' },
     ])
   })
 
   watch(presentationModeChanging, changing => {
-    if (changing) cancelFullscreenDockAnimations()
+    if (changing) dockPushAnimations.cancel()
   })
 
   watch(fullscreenDockOpen, (open) => {
-    if (fullscreenDockLayoutFrame !== null) {
-      cancelAnimationFrame(fullscreenDockLayoutFrame)
-      fullscreenDockLayoutFrame = null
-    }
-
+    cancelAnimationFrame(fullscreenDockLayoutFrame)
     if (open) {
       fullscreenDockLayoutOpen.value = true
     } else {
       // Paint the layout once after teleported dock content settles, then start the reverse transition.
       fullscreenDockLayoutFrame = requestAnimationFrame(() => {
         fullscreenDockLayoutFrame = requestAnimationFrame(() => {
-          fullscreenDockLayoutFrame = null
           fullscreenDockLayoutOpen.value = false
         })
       })
@@ -231,31 +231,9 @@ export function useFullscreenDocks({
     }
   }
 
-  /** @type {Animation[]} */
-  let fullscreenDockArrangementAnimations = []
-  let fullscreenDockArrangementGeneration = 0
-
-  function cancelFullscreenDockArrangementAnimations() {
-    fullscreenDockArrangementGeneration++
-    fullscreenDockArrangementAnimations.forEach(animation => animation.cancel())
-    fullscreenDockArrangementAnimations = []
-  }
-
   /** @param {string} dock */
   function getFullscreenDockElement(dock) {
     return container.value?.querySelector(FULLSCREEN_DOCK_SELECTORS[dock]) ?? null
-  }
-
-  /**
-   * @param {Element} element
-   * @param {Keyframe[]} keyframes
-   */
-  function animateFullscreenDockArrangement(element, keyframes) {
-    const animation = applyAnimationSpeed(element.animate(keyframes, { duration: 250, easing: 'ease' }))
-    fullscreenDockArrangementAnimations.push(animation)
-    animation.addEventListener('finish', () => {
-      fullscreenDockArrangementAnimations = fullscreenDockArrangementAnimations.filter(entry => entry !== animation)
-    })
   }
 
   /**
@@ -294,7 +272,7 @@ export function useFullscreenDocks({
   function animateFullscreenDockSlot({ element, from, to, startScale, resized, children }) {
     // Both transforms apply around the dock's center, which scaling moves.
     const startTranslate = from.top - to.top - to.height * (1 - startScale) / 2
-    animateFullscreenDockArrangement(element, [
+    dockArrangementAnimations.animate(element, [
       { translate: `0px ${startTranslate}px`, scale: `1 ${startScale}` },
       { translate: '0px 0px', scale: '1 1' },
     ])
@@ -306,7 +284,7 @@ export function useFullscreenDocks({
     const steps = 16
     const scales = Array.from({ length: steps + 1 }, (_, step) => startScale ** (1 - step / steps))
     for (const { child, center } of children) {
-      animateFullscreenDockArrangement(child, scales.map((scale, step) => ({
+      dockArrangementAnimations.animate(child, scales.map((scale, step) => ({
         offset: step === steps ? 1 : (scale - startScale) / (1 - startScale),
         translate: `0px ${center * (1 - scale) / scale}px`,
         scale: `1 ${1 / scale}`,
@@ -323,7 +301,7 @@ export function useFullscreenDocks({
   watch(() => getFullscreenOpenDocks().map(dock => `${dock}:${fullscreenDockWeights[dock]}`).join(), async (_, previousArrangement) => {
     if (isPortraitLayout() || fullscreenDockResizing.value || presentationModeChanging.value ||
       isReducedMotionEnabled() || (!isFullscreen.value && !isFullWindow())) {
-      cancelFullscreenDockArrangementAnimations()
+      dockArrangementAnimations.cancel()
       return
     }
 
@@ -338,10 +316,10 @@ export function useFullscreenDocks({
     }
     if (before.size === 0) return
 
-    const generation = ++fullscreenDockArrangementGeneration
+    const generation = ++dockArrangementAnimations.generation
     await nextTick()
-    if (generation !== fullscreenDockArrangementGeneration) return
-    cancelFullscreenDockArrangementAnimations()
+    if (generation !== dockArrangementAnimations.generation) return
+    dockArrangementAnimations.cancel()
 
     const measured = []
     for (const [dock, from] of before) {
@@ -356,7 +334,7 @@ export function useFullscreenDocks({
   })
 
   watch(fullscreenDockResizing, resizing => {
-    if (resizing) cancelFullscreenDockArrangementAnimations()
+    if (resizing) dockArrangementAnimations.cancel()
   })
 
   function getFullscreenDockBounds() {
@@ -472,10 +450,7 @@ export function useFullscreenDocks({
     event.preventDefault()
   }
 
-  /** @type {number | null} */
-  let dockResizeFrame = null
-  /** @type {number | null} */
-  let pendingDockResizeClientY = null
+  const dockResizeWrite = createFrameWrite()
 
   function applyDraggedFullscreenDockInsets() {
     if (!fullscreenDockResizing.value || !draggedFullscreenDockWeights) return
@@ -488,11 +463,9 @@ export function useFullscreenDocks({
     }
   }
 
-  function flushFullscreenDockResize() {
-    dockResizeFrame = null
-    if (pendingDockResizeClientY === null || !resizingFullscreenDock || !resizingFullscreenDockBounds || !draggedFullscreenDockWeights || !container.value) return
-    const clientY = pendingDockResizeClientY
-    pendingDockResizeClientY = null
+  /** @param {number} clientY */
+  function resizeFullscreenDockTo(clientY) {
+    if (!resizingFullscreenDock || !resizingFullscreenDockBounds || !draggedFullscreenDockWeights || !container.value) return
     const pointerWeight = (clientY - resizingFullscreenDockBounds.top) /
       resizingFullscreenDockBounds.height * resizingFullscreenDockTotalWeight
     setFullscreenDockBoundary(
@@ -506,16 +479,13 @@ export function useFullscreenDocks({
 
   function handleFullscreenDockResizePointerMove(event) {
     if (isOtherFullscreenDockPointer(event)) return
-    pendingDockResizeClientY = event.clientY
-    dockResizeFrame ??= requestAnimationFrame(flushFullscreenDockResize)
+    const { clientY } = event
+    dockResizeWrite.schedule(() => resizeFullscreenDockTo(clientY))
   }
 
   function stopFullscreenDockResize(event) {
     if (isOtherFullscreenDockPointer(event)) return
-    if (dockResizeFrame !== null) {
-      cancelAnimationFrame(dockResizeFrame)
-      flushFullscreenDockResize()
-    }
+    dockResizeWrite.flush()
     fullscreenDockGesturePointerId = null
     // Commit the drag. The player binds the same insets again when it renders,
     // before the next frame.
@@ -524,20 +494,12 @@ export function useFullscreenDocks({
     fullscreenDockResizing.value = false
     resizingFullscreenDock = null
     resizingFullscreenDockBounds = null
-    pendingDockResizeClientY = null
     window.removeEventListener('pointermove', handleFullscreenDockResizePointerMove)
     window.removeEventListener('pointerup', stopFullscreenDockResize)
     window.removeEventListener('pointercancel', stopFullscreenDockResize)
   }
 
-  onUnmounted(() => {
-    if (dockResizeFrame !== null) {
-      cancelAnimationFrame(dockResizeFrame)
-      dockResizeFrame = null
-    }
-    pendingDockResizeClientY = null
-    stopFullscreenDockResize()
-  })
+  onUnmounted(stopFullscreenDockResize)
 
   const fullscreenDockWidthResizing = ref(false)
   let resizingFullscreenDockWidthOffset = 0
@@ -554,10 +516,30 @@ export function useFullscreenDocks({
     return `min(clamp(${FULLSCREEN_DOCK_MIN_WIDTH}px, ${width}px, ${FULLSCREEN_DOCK_MAX_WIDTH_SHARE * 100}%), 100%)`
   }
 
+  /**
+   * A width chosen by key or drag, until the settings return it, which they
+   * only do once it is saved.
+   * @type {import('vue').ShallowRef<{ width: number, saving?: boolean } | null>}
+   */
+  const unsavedFullscreenDockWidth = shallowRef(null)
+
+  /** A resize by key saves once the key is released, as a held key changes the width on every repeat. */
+  async function saveFullscreenDockWidth() {
+    const unsaved = unsavedFullscreenDockWidth.value
+    // Releasing the key and then leaving the handle both save.
+    if (unsaved === null || unsaved.saving) return
+    unsaved.saving = true
+    await store.dispatch('updateFullscreenDockWidth', unsaved.width)
+    // Another resize may have started meanwhile.
+    if (unsavedFullscreenDockWidth.value === unsaved) unsavedFullscreenDockWidth.value = null
+  }
+
+  onUnmounted(saveFullscreenDockWidth)
+
   // A drag sets the width on the container itself, so that it neither re-renders
   // the player every frame nor is reset by a re-render for something else.
   const fullscreenDockWidthStyle = computed(() => {
-    const width = store.getters.getFullscreenDockWidth
+    const width = unsavedFullscreenDockWidth.value?.width ?? store.getters.getFullscreenDockWidth
     if (fullscreenDockWidthResizing.value || !(width > 0) || isPortraitLayout()) return null
     return { '--side-panel-width': getFullscreenDockWidthValue(width) }
   })
@@ -633,15 +615,7 @@ export function useFullscreenDocks({
     event.preventDefault()
   }
 
-  /** @type {number | null} */
-  let dockWidthResizeFrame = null
-
-  function flushFullscreenDockWidthResize() {
-    dockWidthResizeFrame = null
-    if (draggedFullscreenDockWidth !== null && fullscreenDockWidthResizing.value) {
-      applyDraggedFullscreenDockWidth(draggedFullscreenDockWidth)
-    }
-  }
+  const dockWidthResizeWrite = createFrameWrite()
 
   function handleFullscreenDockWidthPointerMove(event) {
     if (isOtherFullscreenDockPointer(event)) return
@@ -650,15 +624,12 @@ export function useFullscreenDocks({
       getFullscreenDockWidthAt(event.clientX, bounds) + resizingFullscreenDockWidthOffset,
       bounds.maximumWidth
     )
-    dockWidthResizeFrame ??= requestAnimationFrame(flushFullscreenDockWidthResize)
+    dockWidthResizeWrite.schedule(() => applyDraggedFullscreenDockWidth(draggedFullscreenDockWidth))
   }
 
   function stopFullscreenDockWidthResize(event) {
     if (!fullscreenDockWidthResizing.value || isOtherFullscreenDockPointer(event)) return
-    if (dockWidthResizeFrame !== null) {
-      cancelAnimationFrame(dockWidthResizeFrame)
-      dockWidthResizeFrame = null
-    }
+    dockWidthResizeWrite.cancel()
     fullscreenDockGesturePointerId = null
     window.removeEventListener('pointermove', handleFullscreenDockWidthPointerMove)
     window.removeEventListener('pointerup', stopFullscreenDockWidthResize)
@@ -672,9 +643,8 @@ export function useFullscreenDocks({
     draggedFullscreenDockWidth = null
     // A click without a drag keeps an automatic width automatic.
     if (width !== null) {
-      // Commit first, so the player renders the width before saving finishes.
-      store.commit('setFullscreenDockWidth', width)
-      store.dispatch('updateFullscreenDockWidth', width)
+      unsavedFullscreenDockWidth.value = { width }
+      saveFullscreenDockWidth()
     }
   }
 
@@ -689,17 +659,18 @@ export function useFullscreenDocks({
     // The dock sits at the inline end, so moving its edge towards the start widens it.
     const bounds = getFullscreenDockWidthBounds()
     const towardsStart = (event.key === 'ArrowLeft') !== bounds.rtl
-    const width = clampFullscreenDockWidth(
-      getRenderedFullscreenDockWidth(event.currentTarget, bounds) + (towardsStart ? 20 : -20),
-      bounds.maximumWidth
-    )
-    store.commit('setFullscreenDockWidth', width)
-    store.dispatch('updateFullscreenDockWidth', width)
+    unsavedFullscreenDockWidth.value = {
+      width: clampFullscreenDockWidth(
+        getRenderedFullscreenDockWidth(event.currentTarget, bounds) + (towardsStart ? 20 : -20),
+        bounds.maximumWidth
+      )
+    }
     event.preventDefault()
   }
 
   function resetFullscreenDockWidth() {
-    store.dispatch('updateFullscreenDockWidth', 0)
+    unsavedFullscreenDockWidth.value = { width: 0 }
+    saveFullscreenDockWidth()
   }
 
   function handleFullscreenDockResizeKeydown(event, dock) {
@@ -811,11 +782,9 @@ export function useFullscreenDocks({
   }
 
   onBeforeUnmount(() => {
-    if (fullscreenDockLayoutFrame !== null) {
-      cancelAnimationFrame(fullscreenDockLayoutFrame)
-    }
-    cancelFullscreenDockAnimations()
-    cancelFullscreenDockArrangementAnimations()
+    cancelAnimationFrame(fullscreenDockLayoutFrame)
+    dockPushAnimations.cancel()
+    dockArrangementAnimations.cancel()
   })
 
   return {
@@ -837,5 +806,6 @@ export function useFullscreenDocks({
     handleFullscreenDockWidthPointerDown,
     resetFullscreenDockHeights,
     resetFullscreenDockWidth,
+    saveFullscreenDockWidth,
   }
 }

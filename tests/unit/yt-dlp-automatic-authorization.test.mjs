@@ -6,32 +6,28 @@ import vm from 'node:vm'
 import { AUTOMATIC_NUMBER_LIMITS, automaticNumber } from '../../src/ytDlpArguments.js'
 import { dateTimestamp } from '../../src/platforms/normalize.js'
 import { isVideoId } from '../../src/sharedUtils.js'
+import { getDownloadTemplateOptions, parseCustomDownloadTemplates } from '../../src/renderer/helpers/downloadTemplates.js'
+import { loadModule } from '../helpers/load-module.mjs'
 
 const source = readFileSync(new URL('../../src/main/ytDlpAutomaticDownloads.js', import.meta.url), 'utf8')
-const start = source.indexOf('function automaticTitleTerms(')
-assert.ok(start !== -1, 'authorizeAutomaticDownload should be found in ytDlpAutomaticDownloads.js')
 
 const channelId = 'UCabcdefghijklmnopqrstuv'
 const videoId = 'abcdefghijk'
 
-function authorize (templateOptions, rule = {}) {
+async function authorize(templateOptions, rule = {}) {
   const settingValues = {
     ytDlpAutomaticDownloadRules: JSON.stringify({ [channelId]: { template: 'template:Custom', maxDurationSeconds: 600, ...rule } }),
     ytDlpDownloadTemplates: JSON.stringify([{ name: 'Custom', options: templateOptions }])
   }
-  const context = vm.createContext({
+  const { authorizeAutomaticDownload } = await loadModule('src/main/ytDlpAutomaticDownloads.js', {
     AUTOMATIC_NUMBER_LIMITS,
     automaticNumber,
+    getDownloadTemplateOptions,
     isVideoId,
-    CHANNEL_ID_REGEX: /^UC[\w-]{22}$/,
-    AUTOMATIC_TITLE_TERM_LIMIT: 20,
-    AUTOMATIC_TITLE_TERM_LENGTH_LIMIT: 100,
-    BUILT_IN_AUTOMATIC_TEMPLATE_OPTIONS: new Map(),
+    parseCustomDownloadTemplates,
     readSetting: async key => settingValues[key],
-    structuredClone
-  })
-  vm.runInContext(`${source.slice(start).replaceAll('export async function', 'async function')}\nglobalThis.authorizeAutomaticDownload = authorizeAutomaticDownload`, context)
-  return context.authorizeAutomaticDownload({
+  }, { shallow: true, reuse: true })
+  return authorizeAutomaticDownload({
     videoId,
     channelId,
     template: 'template:Custom',
@@ -103,6 +99,6 @@ test('custom template options cannot replace the authorized video or rule constr
   assert.equal(payload.isPlaylist, undefined)
   assert.equal(payload.playlistId, undefined)
   assert.equal(payload.maxDurationSeconds, 600)
-  assert.deepEqual([...payload.titleExcludes], ['Trailer'])
+  assert.deepEqual(payload.titleExcludes, ['Trailer'])
   assert.equal(payload.automatic, true)
 })

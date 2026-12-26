@@ -1,6 +1,6 @@
 // @ts-check
 import { loadChannelWithPage } from './channelWithPage.js'
-import { boundedText, count, decodeEntities, emptyPage, httpsUrl, MAX_CHANNEL_DESCRIPTION_LENGTH, MAX_DISPLAY_NAME_LENGTH, MAX_TITLE_LENGTH, siteUrl, stripTags, text, unixTimestamp } from './normalize.js'
+import { boundedText, channelResults, count, decodeEntities, emptyPage, httpsUrl, itemResults, MAX_CHANNEL_DESCRIPTION_LENGTH, MAX_DISPLAY_NAME_LENGTH, MAX_TITLE_LENGTH, playlistResults, siteUrl, stripTags, text, unixTimestamp } from './normalize.js'
 import { platformRequest } from './request.js'
 import { getPlatformMetadata } from './routes.js'
 import { searchDurationMinutes, searchTimeStart } from './searchFilters.js'
@@ -10,14 +10,7 @@ import { searchDurationMinutes, searchTimeStart } from './searchFilters.js'
  * identified by their xid, which stays the same when they change their
  * username. Their pages have the username, which the API also takes.
  *
- * @typedef {import('./types.js').Platform} Platform
- * @typedef {import('./types.js').PlatformChannel} PlatformChannel
- * @typedef {import('./types.js').PlatformChannelTab} PlatformChannelTab
- * @typedef {import('./types.js').PlatformFetch} PlatformFetch
- * @typedef {import('./types.js').PlatformItem} PlatformItem
- * @typedef {import('./types.js').PlatformPage} PlatformPage
- * @typedef {import('./types.js').PlatformPlaylist} PlatformPlaylist
- * @typedef {import('./types.js').PlatformResult} PlatformResult
+ * @import { Platform, PlatformChannel, PlatformChannelTab, PlatformFetch, PlatformItem, PlatformPage, PlatformPlaylist, PlatformResult } from './types.js'
  */
 
 const PLATFORM = 'dailymotion'
@@ -35,7 +28,6 @@ const PLAYLIST_FIELDS = `id,name,${OWNER_FIELDS},thumbnail_360_url,videos_total,
 const XID_PATTERN = /^x[\da-z]{1,19}$/i
 /** Usernames, without dot-only ones that would climb API paths */
 const USERNAME_PATTERN = /^(?!\.+$)[\w.-]{1,100}$/
-const PAGE_PATTERN = /^[1-9]\d{0,4}$/
 /** First path segments of Dailymotion pages that aren't users */
 const RESERVED_PATHS = new Set([
   'account', 'crawler', 'embed', 'explore', 'following', 'hashtag', 'library', 'player', 'playlist', 'search',
@@ -165,32 +157,8 @@ function parsePlaylist(data) {
   return playlist
 }
 
-/**
- * @param {any} video
- * @returns {PlatformResult | null}
- */
-function videoResult(video) {
-  const item = parseVideo(video)
-  return item ? { kind: 'item', item } : null
-}
-
-/**
- * @param {any} data
- * @returns {PlatformResult | null}
- */
-function playlistResult(data) {
-  const playlist = parsePlaylist(data)
-  return playlist ? { kind: 'playlist', playlist } : null
-}
-
-/**
- * @param {any} data
- * @returns {PlatformResult | null}
- */
-function userResult(data) {
-  const channel = parseUser(data)
-  return channel ? { kind: 'channel', channel } : null
-}
+/** @param {any} video */
+const toVideoResults = video => itemResults(parseVideo(video))
 
 /**
  * @param {PlatformFetch} fetch
@@ -211,19 +179,18 @@ async function request(fetch, path, params, signal) {
  * @param {string} path
  * @param {Record<string, string>} params
  * @param {string | null} continuation
- * @param {(entry: any) => PlatformResult | null} toResult
+ * @param {(entry: any) => PlatformResult[]} toResults
  * @param {AbortSignal} [signal]
  * @returns {Promise<PlatformPage>}
  */
-async function listPage(fetch, path, params, continuation, toResult, signal) {
-  if (continuation !== null && !PAGE_PATTERN.test(continuation)) return emptyPage()
-  const page = continuation === null ? 1 : Number(continuation)
+async function listPage(fetch, path, params, continuation, toResults, signal) {
+  const page = Number(continuation ?? 1)
   const data = await request(fetch, path, { ...params, limit: PAGE_SIZE, page }, signal)
   const entries = Array.isArray(data?.list) ? data.list : []
   return {
     // Only the page that was asked for: more entries than `limit` belong to
     // the next page, and a response naming far more must not mount them all
-    results: entries.slice(0, PAGE_SIZE).flatMap(entry => toResult(entry) ?? []),
+    results: entries.slice(0, PAGE_SIZE).flatMap(toResults),
     continuation: entries.length > 0 && data.has_more === true ? String(page + 1) : null
   }
 }
@@ -240,10 +207,10 @@ function userPage(fetch, id, tab, continuation, signal) {
   if (!isUsername(id)) return Promise.resolve(emptyPage())
   const base = `/user/${encodeURIComponent(id)}`
   if (tab === 'videos') {
-    return listPage(fetch, `${base}/videos`, { fields: VIDEO_FIELDS, sort: 'recent' }, continuation, videoResult, signal)
+    return listPage(fetch, `${base}/videos`, { fields: VIDEO_FIELDS, sort: 'recent' }, continuation, toVideoResults, signal)
   }
   if (tab === 'playlists') {
-    return listPage(fetch, `${base}/playlists`, { fields: PLAYLIST_FIELDS }, continuation, playlistResult, signal)
+    return listPage(fetch, `${base}/playlists`, { fields: PLAYLIST_FIELDS }, continuation, data => playlistResults(parsePlaylist(data)), signal)
   }
   return Promise.resolve(emptyPage())
 }
@@ -322,7 +289,7 @@ const dailymotion = {
   async getLatestItems(fetch, channel, signal) {
     if (!isUsername(channel.id)) return []
     const [lives, uploads] = await Promise.all([
-      listPage(fetch, `/user/${encodeURIComponent(channel.id)}/videos`, { fields: VIDEO_FIELDS, flags: 'live_onair' }, null, videoResult, signal)
+      listPage(fetch, `/user/${encodeURIComponent(channel.id)}/videos`, { fields: VIDEO_FIELDS, flags: 'live_onair' }, null, toVideoResults, signal)
         .catch((error) => {
           if (signal?.aborted) throw error
           return emptyPage()
@@ -341,10 +308,10 @@ const dailymotion = {
 
   // Searching playlists needs an account, and longer terms are rejected
   search(fetch, query, type, continuation, signal, options) {
-    const terms = typeof query === 'string' ? query.trim() : ''
+    const terms = query.trim()
     if (!terms || terms.length > 150) return Promise.resolve(emptyPage())
-    if (type === 'videos') return listPage(fetch, '/videos', { search: terms, fields: VIDEO_FIELDS, ...searchFilterParams(options) }, continuation, videoResult, signal)
-    if (type === 'channels') return listPage(fetch, '/users', { search: terms, fields: USER_FIELDS }, continuation, userResult, signal)
+    if (type === 'videos') return listPage(fetch, '/videos', { search: terms, fields: VIDEO_FIELDS, ...searchFilterParams(options) }, continuation, toVideoResults, signal)
+    if (type === 'channels') return listPage(fetch, '/users', { search: terms, fields: USER_FIELDS }, continuation, data => channelResults(parseUser(data)), signal)
     return Promise.resolve(emptyPage())
   },
 
@@ -353,7 +320,7 @@ const dailymotion = {
     const path = `/playlist/${encodeURIComponent(id)}`
     const [data, page] = await Promise.all([
       request(fetch, path, { fields: PLAYLIST_FIELDS }, signal),
-      listPage(fetch, `${path}/videos`, { fields: VIDEO_FIELDS }, continuation, videoResult, signal)
+      listPage(fetch, `${path}/videos`, { fields: VIDEO_FIELDS }, continuation, toVideoResults, signal)
     ])
     const playlist = parsePlaylist(data)
     return playlist ? { playlist, page } : { playlist: null, page: emptyPage() }

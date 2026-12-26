@@ -260,7 +260,6 @@
       <span>{{ isExpanded ? t('Description.Collapse Description') : t('Description.Expand Description') }}</span>
       <FtIcon
         :icon="['fas', isExpanded ? 'angle-up' : 'angle-down']"
-        aria-hidden="true"
       />
     </button>
   </FtCard>
@@ -539,7 +538,7 @@ function updateDescriptionLayout(knownVisible = false) {
   updateDescriptionFadeState()
 }
 
-let descriptionResizeObserver = null
+const descriptionResizeObserver = new ResizeObserver(onDescriptionResize)
 let cardInlineSize = 0
 let remeasureFrame = 0
 
@@ -573,29 +572,20 @@ function onDescriptionResize(entries) {
 }
 
 function observeDescriptionElements() {
-  descriptionResizeObserver?.disconnect()
+  descriptionResizeObserver.disconnect()
   if (descriptionScroll.value) {
-    descriptionResizeObserver?.observe(descriptionScroll.value)
+    descriptionResizeObserver.observe(descriptionScroll.value)
   }
   const descriptionCardElement = descriptionCard.value?.$el
   if (descriptionCardElement) {
-    descriptionResizeObserver?.observe(descriptionCardElement)
+    descriptionResizeObserver.observe(descriptionCardElement)
   }
 }
 
-onMounted(() => {
-  if (typeof ResizeObserver === 'function') {
-    descriptionResizeObserver = new ResizeObserver(onDescriptionResize)
-    observeDescriptionElements()
-  }
-  if (!descriptionResizeObserver || !descriptionCard.value?.$el) {
-    measureDescription()
-    nextTick(() => updateDescriptionLayout())
-  }
-})
+onMounted(observeDescriptionElements)
 
 onBeforeUnmount(() => {
-  descriptionResizeObserver?.disconnect()
+  descriptionResizeObserver.disconnect()
   cancelAnimationFrame(remeasureFrame)
 })
 

@@ -18,7 +18,7 @@
       role="listbox"
       :aria-label="t('KeyboardShortcutPrompt.Tab Switcher')"
       :aria-activedescendant="tabSwitcherSelectedTabId"
-      @pointermove="activateTabSwitcherPointer"
+      @pointermove="tabSwitcherPointerActive = true"
       @pointerleave="clearTabSwitcherSelection"
     >
       <!-- Ctrl+Tab and the pointer move the selection, which
@@ -32,11 +32,11 @@
         tabindex="-1"
         class="tabSwitcherItem"
         :class="{ selected: index === tabSwitcherSelectedIndex }"
-        :style="getTabSwitcherItemStyle(tab)"
+        :style="{ '--tab-switcher-accent-color': getTabAccentColor(tab.color) || undefined }"
         role="option"
         :aria-selected="index === tabSwitcherSelectedIndex"
-        @pointermove="setTabSwitcherSelectedIndex(index)"
-        @focus="setTabSwitcherSelectedIndex(index)"
+        @pointermove="tabSwitcherSelectedIndex = index"
+        @focus="tabSwitcherSelectedIndex = index"
         @click="commitTabSwitcherSelection(index)"
       >
         <span
@@ -46,7 +46,7 @@
           <FtRetryImage
             v-if="getUsableTabSwitcherPreviewUrl(tab)"
             :src="tabSwitcherPreviewUrls[tab.id]"
-            :alt="`${tab.title} preview`"
+            alt=""
             :class="{ tabPageCapture: isPageCapture(tabSwitcherPreviewUrls[tab.id]) }"
             loading="lazy"
             decoding="async"
@@ -57,7 +57,8 @@
             v-else-if="!tabSwitcherPreviewPending[tab.id] && getUsableTabSwitcherAvatarUrl(tab)"
             :fallback-icon="getTabPageIcon(tab) || ['fas', 'display']"
             :src="getUsableTabSwitcherAvatarUrl(tab)"
-            :alt="`${tab.title} preview`"
+            :subject="getTabAvatarSubject(tab)"
+            alt=""
             class="tabSwitcherPreviewAvatar"
             loading="lazy"
             decoding="async"
@@ -104,7 +105,7 @@ import FtRetryImage from '../FtRetryImage.vue'
 import TabIcon from './TabIcon.vue'
 import store from '../../store/index'
 import { getTabAccentColor } from '../../constants/tabColors'
-import { getTabAvatarUrl, getTabPageIcon, getTabPreviewFallbackUrl, getTabVideoThumbnailUrl, isPageCapture } from '../../tabs/tabPreview'
+import { getTabAvatarSubject, getTabAvatarUrl, getTabPageIcon, getTabVideoThumbnailUrl, isPageCapture } from '../../tabs/tabPreview'
 import { tabPreviewFilter } from '../../tabs/tabPreviewFilter'
 
 const { t } = useI18n()
@@ -178,11 +179,6 @@ function cycleTabSwitcher(direction) {
   scrollTabSwitcherSelectionIntoView()
 }
 
-/**
- * @param {number} index
- * @param {number} length
- * @returns {number}
- */
 function wrapTabSwitcherIndex(index, length) {
   return (index + length) % length
 }
@@ -192,13 +188,7 @@ function isTabSwitcherActive() {
 }
 
 function loadTabSwitcherPreviews() {
-  if (
-    !showTabPreviews.value ||
-    !process.env.IS_ELECTRON ||
-    typeof window.ftElectron?.tabs?.getCachedPreviews !== 'function'
-  ) {
-    return
-  }
+  if (!showTabPreviews.value) return
 
   const requestId = ++tabSwitcherPreviewRequestId
   const tabIds = tabSwitcherTabs.value.map(tab => tab.id)
@@ -210,10 +200,7 @@ function loadTabSwitcherPreviews() {
     }
 
     tabSwitcherPreviewUrls.value = Object.fromEntries(tabSwitcherTabs.value
-      .map(tab => {
-        const dataUrl = previews[tab.id]
-        return [tab.id, typeof dataUrl === 'string' && dataUrl.length > 0 ? dataUrl : getTabVideoThumbnailUrl(tab)]
-      })
+      .map(tab => [tab.id, previews[tab.id] || getTabVideoThumbnailUrl(tab)])
       .filter(([, url]) => url !== null))
   }).catch(() => {}).finally(() => {
     if (requestId === tabSwitcherPreviewRequestId && tabSwitcherVisible.value) {
@@ -230,7 +217,7 @@ watch(tabPreviewFilter, () => {
 })
 
 function getUsableTabSwitcherAvatarUrl(tab) {
-  const avatarUrl = getTabAvatarUrl(tab) || getTabPreviewFallbackUrl(tab)
+  const avatarUrl = getTabAvatarUrl(tab)
   return avatarUrl !== tabSwitcherFailedAvatarUrls.value[tab.id] ? avatarUrl : null
 }
 
@@ -253,17 +240,6 @@ function handleTabSwitcherPreviewError(tab) {
   }
 }
 
-/**
- * @param {number} index
- */
-function setTabSwitcherSelectedIndex(index) {
-  tabSwitcherSelectedIndex.value = index
-}
-
-function activateTabSwitcherPointer() {
-  tabSwitcherPointerActive.value = true
-}
-
 function clearTabSwitcherSelection() {
   tabSwitcherSelectedIndex.value = -1
   tabSwitcherPointerActive.value = false
@@ -274,17 +250,9 @@ function clearTabSwitcherSelection() {
  */
 function handleTabSwitcherWheel(event) {
   const switcher = tabSwitcherRef.value
-  if (!(switcher instanceof HTMLElement)) {
-    return
-  }
-
   const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY)
     ? event.deltaX
     : event.deltaY
-
-  if (delta === 0) {
-    return
-  }
 
   // Prefer vertical scrolling when the switcher wraps into multiple rows;
   // fall back to horizontal when that is the only overflow axis.
@@ -345,16 +313,6 @@ function cancelTabSwitcher() {
   tabSwitcherPointerActive.value = false
   tabSwitcherPreviewRequestId++
   window.ftElectron.tabs.setPreviewCapturePaused(false)
-}
-
-/**
- * @param {{color?: string | null}} tab
- * @returns {Record<string, string | undefined>}
- */
-function getTabSwitcherItemStyle(tab) {
-  return {
-    '--tab-switcher-accent-color': getTabAccentColor(tab.color) || undefined
-  }
 }
 
 defineExpose({

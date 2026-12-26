@@ -19,7 +19,6 @@
               v-if="fullscreenOverlay || phonePanelHeader"
               class="queueTitleIcon phonePanelTitleIcon"
               :icon="['fas', 'queue']"
-              aria-hidden="true"
             />
             <span
               ref="queueLabel"
@@ -40,7 +39,6 @@
         >
           <FtIcon
             :icon="['fas', 'playlist-add']"
-            aria-hidden="true"
           />
         </button>
         <button
@@ -53,7 +51,6 @@
           <FtIcon
             class="clearQueueIcon"
             :icon="['fas', 'trash']"
-            aria-hidden="true"
           />
           <span class="clearQueueLabel">{{ t('Video.Clear Queue') }}</span>
         </button>
@@ -72,7 +69,7 @@
 
     <p
       :id="reorderInstructionsId"
-      class="queueReorderInstructions"
+      class="visuallyHidden"
     >
       {{ t('Video.Reorder Queue Item Instructions') }}
     </p>
@@ -83,6 +80,7 @@
       :style="{ '--panel-resize-size': listSize ? `${listSize}px` : null }"
       data-scrollbar-keep-end
       @scroll.passive="updateScrollFade(queueItems)"
+      @pointerdown.capture="startQueueDrag"
     >
       <TransitionGroup
         ref="queueContent"
@@ -100,8 +98,6 @@
           :keep-mounted="draggedItemId === String(item.queueItemId)"
           :frozen="draggedItemId !== null"
           :data-queue-item-id="String(item.queueItemId)"
-          :class="{ dragging: draggedItemId === String(item.queueItemId) }"
-          :style="rowStyle(String(item.queueItemId))"
           :aria-posinset="index + 1"
           :aria-setsize="items.length"
         >
@@ -113,14 +109,8 @@
             :aria-describedby="reorderInstructionsId"
             aria-keyshortcuts="ArrowUp ArrowDown"
             :title="t('Video.Drag to Reorder Queue', { title: item.title })"
-            @dragstart.prevent
-            @pointerdown="startPointerDrag($event, String(item.queueItemId))"
-            @pointermove="movePointerDrag"
-            @pointerup="endPointerDrag"
-            @pointercancel="cancelPointerDrag"
-            @lostpointercapture="cancelPointerDrag"
-            @keydown.up.prevent="moveWithKeyboard(item.queueItemId, -1)"
-            @keydown.down.prevent="moveWithKeyboard(item.queueItemId, 1)"
+            @keydown.up.prevent="moveQueueItem(item.queueItemId, -1)"
+            @keydown.down.prevent="moveQueueItem(item.queueItemId, 1)"
           >
             <FtIcon :icon="['fas', 'bars']" />
           </button>
@@ -168,9 +158,7 @@
                 class="queueProgress"
                 :progress="externalProgress(item) * 100"
                 :corner-radius="8 * store.getters.getUiRoundness / 100"
-                :end-arc-fraction="0.5"
                 :line-width="3"
-                :start-arc-fraction="0.5"
               />
             </span>
             <span class="queueDetails">
@@ -194,13 +182,14 @@
             theme="base-no-default"
             :size="18"
             :padding="queueItemMenuPadding"
+            :aria-expanded="false"
             @click="openQueueItemMenu(item.queueItemId)"
           />
         </FtWindowedListItem>
       </TransitionGroup>
     </div>
     <p
-      class="queueReorderStatus"
+      class="visuallyHidden"
       role="status"
       aria-live="polite"
       aria-atomic="true"
@@ -220,8 +209,9 @@ import { FtIcon } from '@opentubex/icons'
 import { inject, computed, nextTick, onBeforeUnmount, ref, useId, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import { useOrderedItemReorder } from '../../composables/useOrderedItemReorder'
+import { useGridReorder } from '../../composables/useGridReorder'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
+import { useFittedHeader } from '../../composables/useFittedHeader'
 import { useScrollClamp } from '../../composables/useScrollClamp'
 import { usePanelSize } from '../../composables/usePanelSize'
 import FtCard from '../ft-card/ft-card.vue'
@@ -256,7 +246,7 @@ const props = defineProps({
   currentVideoId: { type: String, default: null },
 })
 const emit = defineEmits(['pause-player', 'close'])
-const { t, locale } = useI18n()
+const { t } = useI18n()
 
 const items = computed(() => store.getters.getWatchQueue)
 // Whole playlists can be queued, so only rows near the viewport mount their
@@ -285,48 +275,12 @@ function restoreScrollTop(position) {
 
 defineExpose({ getScrollTop, restoreScrollTop })
 
-// Saved changes return as a new array; only a different order may cancel a drag.
-const queueItemIds = computed(previous => {
-  const ids = items.value.map(item => String(item.queueItemId))
-  return previous?.length === ids.length && previous.every((id, index) => id === ids[index]) ? previous : ids
-})
 // Suppress TransitionGroup moves while the drag owns the row transforms.
-const {
-  draggedItemId, rowStyle,
-  startPointerDrag, movePointerDrag, endPointerDrag, cancelPointerDrag,
-} = useOrderedItemReorder({
-  items: queueItemIds,
-  rowSelector: '.queueItem',
-  itemIdAttribute: 'data-queue-item-id',
-  // A drag moves one video: the one whose removal leaves both orders equal.
-  async updateItems(order) {
-    const current = queueItemIds.value
-    const index = order.findIndex((id, position) => id !== current[position])
-    if (index === -1) return false
-    const without = (ids, id) => ids.filter(other => other !== id)
-    const unchangedWithout = id => {
-      const remaining = without(current, id)
-      return without(order, id).every((other, position) => other === remaining[position])
-    }
-    const id = unchangedWithout(order[index]) ? order[index] : current[index]
-    const position = order.indexOf(id)
-    const after = position > current.indexOf(id)
-    const queueItemId = id => items.value.find(item => String(item.queueItemId) === id).queueItemId
-    store.commit('moveVideoInWatchQueue', {
-      queueItemId: queueItemId(id),
-      targetQueueItemId: queueItemId(order[position + (after ? -1 : 1)]),
-      after
-    })
-    return true
-  },
-  announceMoved(id, position) {
-    const item = items.value.find(item => String(item.queueItemId) === id)
-    if (item) {
-      announceQueueReorder(t('Video.Queue Item Moved', {
-        title: item.title, position: position + 1, total: items.value.length
-      }))
-    }
-  }
+const { draggedId: draggedItemId, onPointerDown: startQueueDrag } = useGridReorder({
+  itemSelector: '.queueItem',
+  handleSelector: '.queueDragHandle',
+  getId: row => row.dataset.queueItemId,
+  commit: (id, _order, offset) => moveQueueItem(items.value.find(item => String(item.queueItemId) === id)?.queueItemId, offset),
 })
 
 function isYoutubeVideo(item) {
@@ -390,8 +344,8 @@ function queueItemActions(queueItemId) {
           },
         }]
       : []),
-    { label: t('User Playlists.Move Video Up'), icon: ['fas', 'arrow-up'], enabled: index > 0, run: () => moveWithKeyboard(queueItemId, -1) },
-    { label: t('User Playlists.Move Video Down'), icon: ['fas', 'arrow-down'], enabled: index < items.value.length - 1, run: () => moveWithKeyboard(queueItemId, 1) },
+    { label: t('User Playlists.Move Video Up'), icon: ['fas', 'arrow-up'], enabled: index > 0, run: () => moveQueueItem(queueItemId, -1) },
+    { label: t('User Playlists.Move Video Down'), icon: ['fas', 'arrow-down'], enabled: index < items.value.length - 1, run: () => moveQueueItem(queueItemId, 1) },
     { label: t('Video.Remove Video from Queue'), icon: ['fas', 'trash'], enabled: true, run: () => remove(queueItemId) },
   ]
 }
@@ -433,17 +387,6 @@ function closeQueueItemMenu() {
 watch(() => queueItemMenuItems.value.length === 0, removed => { if (removed) closeQueueItemMenu() })
 onBeforeUnmount(closeQueueItemMenu)
 
-function move(queueItemId, offset) {
-  const index = items.value.findIndex(item => item.queueItemId === queueItemId)
-  const target = items.value[index + offset]
-  if (index === -1 || !target) return
-  store.commit('moveVideoInWatchQueue', {
-    queueItemId,
-    targetQueueItemId: target.queueItemId,
-    after: offset > 0
-  })
-}
-
 function setQueueDragHandle(queueItemId, element) {
   if (element) {
     queueDragHandles.set(queueItemId, element)
@@ -462,7 +405,7 @@ async function announceQueueReorder(message) {
   }
 }
 
-async function moveWithKeyboard(queueItemId, offset) {
+async function moveQueueItem(queueItemId, offset) {
   const currentIndex = items.value.findIndex(item => item.queueItemId === queueItemId)
   if (currentIndex === -1) {
     return
@@ -479,7 +422,11 @@ async function moveWithKeyboard(queueItemId, offset) {
     return
   }
 
-  move(queueItemId, offset)
+  store.commit('moveVideoInWatchQueue', {
+    queueItemId,
+    targetQueueItemId: items.value[targetIndex].queueItemId,
+    after: offset > 0
+  })
   await nextTick()
   queueDragHandles.get(queueItemId)?.focus({ preventScroll: true })
   await announceQueueReorder(t('Video.Queue Item Moved', {
@@ -512,6 +459,7 @@ const playlistVideos = computed(() => items.value
     premiereDate: item.premiereDate,
     premiereTimestamp: item.premiereTimestamp,
     isMembersOnly: item.isMembersOnly,
+    ...(item.isMusic === true ? { isMusic: true } : {}),
   })))
 
 function saveToPlaylist() {
@@ -526,44 +474,10 @@ const queueLabel = useTemplateRef('queueLabel')
 // Keep the fullscreen dock header in one row like the other docks: hide the
 // title icon, then the clear label, then the count, before the title has to
 // truncate.
-function fitHeader() {
-  const header = queueHeader.value
-  const label = queueLabel.value
-  if (!header || !label) return
-  if (!props.fullscreenOverlay) {
-    delete header.dataset.compact
-    return
-  }
-  // Compare unrounded widths, as a fractional overflow already shows an
-  // ellipsis. The tolerance only absorbs float noise from zoom and transforms;
-  // a real overflow is at least one layout unit (1/64 device pixel).
-  const text = document.createRange()
-  text.selectNodeContents(label)
-  let titleWidth = -1
-  for (let level = 0; level <= 3; level++) {
-    header.dataset.compact = String(level)
-    const width = label.getBoundingClientRect().width
-    if (text.getBoundingClientRect().width - width < 0.001) return
-    // A count below the title, as in portrait sheets, takes no room from it.
-    if (level === 3 && width - titleWidth < 0.001) header.dataset.compact = '2'
-    titleWidth = width
-  }
-}
-
-// Only the header is observed, as fitting it never changes its own size.
-const headerResizeObserver = new ResizeObserver(fitHeader)
-watch(queueHeader, (header, previous) => {
-  if (previous) headerResizeObserver.unobserve(previous)
-  if (header) headerResizeObserver.observe(header)
-})
-watch([
-  () => props.fullscreenOverlay, () => items.value.length, showSaveQueue, locale, () => store.getters.getAppFont
-], fitHeader, { flush: 'post' })
-// A web font that finishes loading changes the title width, not the header's.
-document.fonts.addEventListener('loadingdone', fitHeader)
-onBeforeUnmount(() => {
-  headerResizeObserver.disconnect()
-  document.fonts.removeEventListener('loadingdone', fitHeader)
+useFittedHeader(queueHeader, queueLabel, {
+  enabled: () => props.fullscreenOverlay,
+  maxLevel: () => 3,
+  contents: [() => items.value.length, showSaveQueue],
 })
 </script>
 

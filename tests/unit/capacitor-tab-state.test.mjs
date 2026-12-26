@@ -23,7 +23,6 @@ const WATCH_ROUTE = { path: '/watch/video', fullPath: '/watch/video' }
 test('restores valid tabs and ignores malformed persisted entries', () => {
   const session = restoreCapacitorTabSession({
     activeTabId: 'tab-2',
-    selectionRevision: 4,
     tabs: [
       createCapacitorTab(HOME_ROUTE, 'Home', 'tab-1'),
       null,
@@ -33,7 +32,6 @@ test('restores valid tabs and ignores malformed persisted entries', () => {
 
   assert.deepEqual(session.tabs.map(tab => tab.id), ['tab-1', 'tab-2'])
   assert.equal(session.activeTabId, 'tab-2')
-  assert.equal(session.selectionRevision, 4)
   assert.equal(session.tabs[0].loadState, 'mounting')
   assert.equal(session.tabs[0].mountRevision, 1)
   assert.equal(session.tabs[0].isLoading, true)
@@ -88,14 +86,17 @@ test('adds, activates, and closes Capacitor tabs while retaining one tab', () =>
   session = activateCapacitorTab(session, 'tab-1')
   assert.equal(session.activeTabId, 'tab-1')
 
-  session = closeCapacitorTab(session, 'tab-1', HOME_ROUTE)
+  session = closeCapacitorTab(activateCapacitorTab(session, 'tab-2'), 'tab-1', HOME_ROUTE)
   assert.equal(session.activeTabId, 'tab-2')
   assert.deepEqual(session.tabs.map(tab => tab.id), ['tab-2'])
 
+  const { syncedNavigationRevision } = toRuntimeTabState(session, 'tab-2').tabs[0]
   session = closeCapacitorTab(session, 'tab-2', HOME_ROUTE)
   assert.equal(session.tabs.length, 1)
   assert.equal(session.tabs[0].id, 'tab-2')
   assert.equal(session.tabs[0].route.fullPath, '/home')
+  // Makes the store navigate the tab it keeps
+  assert.ok(toRuntimeTabState(session, 'tab-2').tabs[0].syncedNavigationRevision > syncedNavigationRevision)
 })
 
 test('loads, unloads, and completes Capacitor tab mounts', () => {

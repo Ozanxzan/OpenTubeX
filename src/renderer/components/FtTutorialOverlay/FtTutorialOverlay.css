@@ -335,11 +335,6 @@
   }
 }
 
-:root[data-reduced-motion='reduce'] .tutorialHighlight,
-:root[data-reduced-motion='reduce'] .tutorialProgress span {
-  transition: none;
-}
-
 /* Skip floats in the card corner and Back leads its header row; neither
    has a neighboring button to overlap. */
 @media (any-pointer: coarse), (width <= 680px) {

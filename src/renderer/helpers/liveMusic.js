@@ -1,3 +1,4 @@
+import { withTimeoutFallback } from '../../sharedUtils.js'
 import { mapConcurrently } from './concurrent-map.js'
 
 const CACHE_SIZE = 500
@@ -18,19 +19,20 @@ function mayBeUnmarkedMusic(video) {
 }
 
 /**
+ * Whether a video is in the Music category, `false` when the lookup fails.
  * @param {string} videoId
  * @param {(videoId: string, signal: AbortSignal) => Promise<string>} getCategory
  * @returns {Promise<boolean>}
  */
-function isMusicCategory(videoId, getCategory) {
+export function isMusicCategory(videoId, getCategory) {
   let lookup = lookups.get(videoId)
   if (!lookup) {
     lookup = getCategory(videoId, AbortSignal.timeout(LOOKUP_TIMEOUT_MS))
       .then(category => category === 'Music')
       .catch((error) => {
-        // An unknown video stays visible, and the next feed asks again.
+        // An unknown video counts as no music, and the next lookup asks again.
         lookups.delete(videoId)
-        console.warn(`Could not load the category of ${videoId}`, error)
+        console.warn('Could not load the category of %s', videoId, error)
         return false
       })
     lookups.set(videoId, lookup)
@@ -50,13 +52,8 @@ function isMusicCategory(videoId, getCategory) {
  */
 export async function findLiveMusic(videos, getCategory) {
   const music = new Set()
-  let timeout
-  await Promise.race([
-    mapConcurrently(videos.filter(mayBeUnmarkedMusic), 3, async (video) => {
-      if (await isMusicCategory(video.videoId, getCategory)) music.add(video.videoId)
-    }),
-    new Promise(resolve => { timeout = setTimeout(resolve, WAIT_TIMEOUT_MS) }),
-  ])
-  clearTimeout(timeout)
+  await withTimeoutFallback(mapConcurrently(videos.filter(mayBeUnmarkedMusic), 3, async (video) => {
+    if (await isMusicCategory(video.videoId, getCategory)) music.add(video.videoId)
+  }), WAIT_TIMEOUT_MS)
   return new Set(music)
 }

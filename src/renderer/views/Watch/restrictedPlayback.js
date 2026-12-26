@@ -137,19 +137,10 @@ export const restrictedPlaybackMethods = {
   },
 
   tryCachedRestrictedPlayback: async function (restrictedPlaybackError) {
-    const loadGeneration = this.videoLoadGeneration
-    const videoId = this.videoId
-    const playbackEngineSwitchGeneration = this.playbackEngineSwitchGeneration
-    const load = this.captureLoad({ loadGeneration, videoId, engine: playbackEngineSwitchGeneration })
+    const load = this.captureLoad({ engine: true })
     const previousFallbackTarget = this.playbackEngineFallbackTarget
 
-    const sourceApplied = await this.extractYtDlpPlaybackSource(
-      loadGeneration,
-      videoId,
-      playbackEngineSwitchGeneration,
-      true,
-      true
-    )
+    const sourceApplied = await this.extractYtDlpPlaybackSource(load, true, true)
 
     if (!load.isCurrent() || this.restrictedPlaybackError !== restrictedPlaybackError) {
       return
@@ -170,22 +161,15 @@ export const restrictedPlaybackMethods = {
       return
     }
 
-    const loadGeneration = this.videoLoadGeneration
-    const videoId = this.videoId
-    const playbackEngineSwitchGeneration = ++this.playbackEngineSwitchGeneration
-    const load = this.captureLoad({ loadGeneration, videoId, engine: playbackEngineSwitchGeneration })
+    this.playbackEngineSwitchGeneration++
+    const load = this.captureLoad({ engine: true })
     this.errorMessage = null
     this.customErrorIcon = null
     this.playbackEngineFallbackTarget = 'yt-dlp'
     this.ytDlpStreamsPending = true
 
     try {
-      const sourceApplied = await this.extractYtDlpPlaybackSource(
-        loadGeneration,
-        videoId,
-        playbackEngineSwitchGeneration,
-        true
-      )
+      const sourceApplied = await this.extractYtDlpPlaybackSource(load, true)
 
       if (!load.isCurrent()) {
         return
@@ -195,14 +179,14 @@ export const restrictedPlaybackMethods = {
         this.restrictedPlaybackError = null
         this.playbackEngineFallbackTarget = null
         if (this.recommendedVideos.length === 0) {
-          this.loadAuthenticatedYtDlpRecommendations(loadGeneration, videoId)
+          this.loadAuthenticatedYtDlpRecommendations(load)
         }
       } else {
         this.setRestrictedPlaybackError(restrictedPlaybackError)
       }
     } catch (error) {
       if (load.isCurrent()) {
-        console.error(`Authenticated yt-dlp playback failed for ${videoId}`, error)
+        console.error('Authenticated yt-dlp playback failed for %s', load.videoId, error)
         this.setRestrictedPlaybackError(restrictedPlaybackError)
         this.showTabToast({
           message: appendProxyBlockHint(
@@ -222,7 +206,7 @@ export const restrictedPlaybackMethods = {
     }
   },
 
-  loadAuthenticatedYtDlpRecommendations: async function (loadGeneration, videoId) {
+  loadAuthenticatedYtDlpRecommendations: async function ({ loadGeneration, videoId }) {
     try {
       const result = await ytDlp.ytDlpGetRecommendations(videoId)
       if (!this.isCurrentVideoLoad(loadGeneration, videoId)) { return }
@@ -259,20 +243,13 @@ export const restrictedPlaybackMethods = {
       return false
     }
 
-    const scriptPath = this.videoIpBlockScriptPath.trim()
-    if (
-      scriptPath.length === 0 ||
-      typeof window.ftElectron?.startIpBlockRecoveryScript !== 'function' ||
-      typeof window.ftElectron?.executeIpBlockRecoveryScript !== 'function'
-    ) {
-      return false
-    }
+    if (this.videoIpBlockScriptPath.trim().length === 0) return false
 
     const loadGeneration = this.videoLoadGeneration
     const videoId = this.videoId
     this.playbackRecovery.ipBlockRecovery.tryConsume()
     const longToastDurationMs = 10000
-    const startedRecovery = await window.ftElectron.startIpBlockRecoveryScript(scriptPath)
+    const startedRecovery = await window.ftElectron.startIpBlockRecoveryScript()
     if (startedRecovery) {
       // IP block recovery affects the whole app (network level), so surface it
       // globally once, from the tab that atomically started the shared run.
@@ -281,7 +258,7 @@ export const restrictedPlaybackMethods = {
 
     let failureExitCode = null
     try {
-      const result = await window.ftElectron.executeIpBlockRecoveryScript(scriptPath)
+      const result = await window.ftElectron.executeIpBlockRecoveryScript()
       if (result?.exitCode !== 0) {
         failureExitCode = result?.exitCode == null ? 'unknown' : `${result.exitCode}`
       }

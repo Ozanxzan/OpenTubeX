@@ -7,7 +7,8 @@ import { getAnimationSpeedMultiplier } from '../../../helpers/animationSpeed'
 import { isReducedMotionEnabled } from '../../../helpers/reducedMotion'
 import { getDeviceMediaVolume } from '../../../helpers/androidMediaSession'
 import { createMobilePlayerAdjustments, SYSTEM_BRIGHTNESS } from '../../../helpers/mobilePlayerAdjustments'
-import { isMobilePlayer, useMobileFullscreenGestures } from './useMobileFullscreenGestures'
+import { isMobilePlayer } from '../../../helpers/mobilePlayer'
+import { useMobileFullscreenGestures } from './useMobileFullscreenGestures'
 import { holdPageGesture } from '../../../helpers/pageGestures'
 
 // Two-finger taps belong to chapter navigation even without chapters, so
@@ -195,7 +196,8 @@ export function useMobileGestures({
       // Set before entering, so the entry already requests portrait.
       const entering = !presentation.isNativeFullscreenActive()
       if (entering) {
-        fullscreenOrientation.swipePortraitFullscreen.value = store.getters.getFullscreenLandscapeRotation === 'button'
+        // Only the mobile apps rotate the screen, so elsewhere the fullscreen button exits.
+        fullscreenOrientation.swipePortraitFullscreen.value = !!process.env.IS_CAPACITOR && store.getters.getFullscreenLandscapeRotation === 'button'
         fullscreenOrientation.chosenFullscreenOrientation.value = null
       }
       try {
@@ -250,14 +252,14 @@ export function useMobileGestures({
     isActiveTab.value && !scrollMiniPlayer.scrollMiniPlayerActive.value && mobileAdjustmentsVisible.value &&
     presentation.isFullscreen.value && store.getters.getMobileFullscreenBrightness)
   watch(mobileFullscreenBrightnessActive, enabled => mobileAdjustments.setFullscreenBrightness(Boolean(enabled)))
-  watch([isActiveTab, scrollMiniPlayer.scrollMiniPlayerActive, mobileAdjustmentsVisible, () => props.videoId], ([active, , visible, videoId], [, , previousVisible, previousVideoId]) => {
+  watch([isActiveTab, scrollMiniPlayer.scrollMiniPlayerActive, mobileAdjustmentsVisible], ([active, , visible], [, , previousVisible]) => {
     // Revealing retained Watch during an upward drag presents this player
     // again. That transition must not cancel the gesture that caused it.
-    // A committed close also survives visibility changes for the same video.
-    resetMobileAdjustments(Boolean(videoId === previousVideoId && (
+    // A committed close also survives visibility changes.
+    resetMobileAdjustments(Boolean(
       (scrollMiniPlayer.scrollMiniPlayerDragStyle.value && active && visible) ||
       (mobileMiniPlayerDismissSettling.value && visible !== previousVisible)
-    )))
+    ))
     if (mobileFullscreenBrightnessActive.value) mobileAdjustments.setFullscreenBrightness(true)
   })
   watch(() => [store.getters.getMobileLeftSwipeAction, store.getters.getMobileRightSwipeAction, store.getters.getEnableMobileFullscreenSeek], () => {

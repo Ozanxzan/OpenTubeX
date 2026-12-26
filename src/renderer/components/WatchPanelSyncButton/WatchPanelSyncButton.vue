@@ -13,7 +13,6 @@
       <FtIcon
         class="watchPanelSyncIcon"
         :icon="icon"
-        aria-hidden="true"
       />
       {{ label || $t('Chapters.Sync to Video Time') }}
     </button>

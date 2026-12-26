@@ -1,7 +1,7 @@
 import { ref, watch } from 'vue'
 import store from '../../../store/index'
 import { PLAYER_LOCALE_MAPPINGS, SHAKA_CONTROL_KEYS_TO_SHORTCUTS } from '../../../helpers/player/utils'
-import { addKeyboardShortcutToActionTitle } from '../../../helpers/utils'
+import { localizeAndAddKeyboardShortcutToActionTitle } from '../../../helpers/utils'
 
 /**
  * Loads Shaka's translations for the app's language and adds the keyboard shortcuts to its labels.
@@ -9,7 +9,7 @@ import { addKeyboardShortcutToActionTitle } from '../../../helpers/utils'
  *   syncFullscreenButtonState: () => void,
  * }} options
  */
-export function usePlayerLocale({ locale, events, getUi, syncFullscreenButtonState }) {
+export function usePlayerLocale({ locale, getUi, syncFullscreenButtonState }) {
   // shaka-player ships with some locales prebundled and already loaded
   const loadedLocales = new Set(process.env.SHAKA_LOCALES_PREBUNDLED)
   const originalShakaControlLocalizations = new Map()
@@ -61,7 +61,7 @@ export function usePlayerLocale({ locale, events, getUi, syncFullscreenButtonSta
         return
       }
 
-      const localizationWithShortcut = addKeyboardShortcutToActionTitle(
+      const localizationWithShortcut = localizeAndAddKeyboardShortcutToActionTitle(
         originalLocalization,
         getShortcut()
       )
@@ -71,8 +71,6 @@ export function usePlayerLocale({ locale, events, getUi, syncFullscreenButtonSta
 
     localization.insert(shakaLocale, shakaControlKeysToShortcutLocalizations)
     syncFullscreenButtonState()
-
-    events.dispatchEvent(new CustomEvent('localeChanged'))
   }
 
   watch(locale, setLocale)

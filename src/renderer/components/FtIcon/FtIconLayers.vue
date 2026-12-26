@@ -1,21 +1,8 @@
 <template>
-  <span
-    v-bind="attrs"
-    class="ft-icon-layers"
-  >
+  <span class="ft-icon-layers">
     <slot />
   </span>
 </template>
-
-<script setup>
-import { useAttrs } from 'vue'
-
-defineOptions({
-  inheritAttrs: false
-})
-
-const attrs = useAttrs()
-</script>
 
 <style>
 .ft-icon-layers {
@@ -27,7 +14,8 @@ const attrs = useAttrs()
 .ft-icon-layers > .ft-icon {
   position: absolute;
   inset-block-start: 50%;
-  inset-inline-start: 50%;
+  /* stylelint-disable-next-line liberty/use-logical-spec -- centered with the physical translate below */
+  left: 50%;
   transform: translate(-50%, -50%);
 }
 

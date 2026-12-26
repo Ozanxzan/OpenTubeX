@@ -40,18 +40,22 @@
             v-if="icon !== null"
             class="switch-label-leading-icon"
             :icon="icon"
-            aria-hidden="true"
           />
-          <span class="switch-label-name">{{ labelParts.start }}</span>
+          <span
+            class="switch-label-name"
+            :class="{ visuallyHidden: hideLabel }"
+          >{{ labelParts.start }}</span>
           <span class="switch-label-end">
-            <span class="switch-label-name">{{ labelParts.end }}</span>
+            <span
+              class="switch-label-name"
+              :class="{ visuallyHidden: hideLabel }"
+            >{{ labelParts.end }}</span>
             <span class="switch-label-icons">
               <FtTooltip
                 v-if="tooltip !== ''"
                 class="selectTooltip"
                 :position="tooltipPosition"
                 :tooltip="tooltip"
-                :allow-newlines="tooltipAllowNewlines"
               />
               <FtSyncedSettingIndicator
                 :setting-key="settingKey"
@@ -80,16 +84,6 @@
           </span>
         </span>
       </span>
-      <span
-        v-if="experimental"
-        class="experimentalBadge"
-      >
-        <FtIcon
-          :icon="['fas', 'flask']"
-          aria-hidden="true"
-        />
-        {{ t('Settings.Experimental Badge') }}
-      </span>
       <FtPerformanceImpact
         v-if="!registerRowSwitch"
         :setting-key="performanceImpactKey || settingKey"
@@ -100,7 +94,6 @@
 
 <script setup>
 import { computed, inject, onBeforeUnmount, ref, useId, watch, watchEffect } from 'vue'
-import { useI18n } from 'vue-i18n'
 import { FtIcon } from '@opentubex/icons'
 
 import FtTooltip from '../FtTooltip/FtTooltip.vue'
@@ -161,15 +154,6 @@ const props = defineProps({
     type: String,
     default: 'bottom-left'
   },
-  tooltipAllowNewlines: {
-    type: Boolean,
-    default: false,
-  },
-  // Marks a setting that works but hasn't been tested much yet
-  experimental: {
-    type: Boolean,
-    default: false
-  },
   settingKey: {
     type: String,
     default: ''
@@ -193,8 +177,6 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['change', 'reset'])
-
-const { t } = useI18n()
 
 const id = useId()
 const descriptionId = `${id}-description`

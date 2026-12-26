@@ -567,7 +567,6 @@ History:
   History Older Than Days Removed: '{days}일보다 오래된 시청 기록을 제거했습니다'
   Any Date: 모든 날짜
 Settings:
-  Experimental Badge: 실험적
   YouTube Account Settings:
     Watch Posted Comments: "내가 작성한 댓글의 답글 확인"
     YouTube Account Settings: "YouTube 계정"
@@ -1566,7 +1565,7 @@ Settings:
     Managed Tools Update Started Template: '{tools} 업데이트를 찾았습니다. 다운로드하는 중…'
     Managed Tools Update Finished Template: '{tools} 업데이트 완료'
     Managed Tools Update Available Template: '{tools} 업데이트를 사용할 수 있습니다.'
-    Managed Tools Update Source Notice: "OpenTubeX가 GitHub에서 직접 다운로드하므로 F-Droid 및 다른 앱 스토어에서 검사하지 않습니다."
+    Managed Tools Update Source Notice: "업데이트는 GitHub에서 직접 제공되므로 F-Droid 및 다른 앱 스토어에서 검사하지 않습니다."
     Update Managed Tools: 업데이트
     Managed Tools Download Error Template: '관리되는 도구를 다운로드할 수 없습니다: {errors}'
     Download Folder: 다운로드 폴더
@@ -2115,6 +2114,8 @@ Settings:
     Import backup formats: "지원 형식: OpenTubeX (.zip), NewPipe 백업 (.zip)"
     Feeds Skipped: "팟캐스트와 기타 피드는 건너뛰었습니다. 팔로우하려면 '구독 › RSS 피드'에서 RSS 피드를 켠 다음 그곳에서 파일을 가져오세요."
   Sync Settings:
+    Deletion Interrupted: "서버가 응답하기 전에 삭제가 중단되었습니다. 계정이 이미 삭제되었을 수 있습니다. 연결을 확인하고 다시 시도하세요."
+    Separate profiles not supported: "이 서버 버전은 독립 프로필 동기화를 지원하지 않습니다. 해당 데이터는 이 기기에 남습니다."
     Saved Privacy Key Login Hint: "이 기기에는 아직 이 계정의 개인정보 보호 키가 있으므로 개인정보 보호 암호 문구를 비워 두어도 됩니다."
     Pairing Unavailable: "다른 기기와 페어링하려면 보안 페어링을 지원하는 https:// 주소의 동기화 서버가 필요합니다."
     Saved Privacy Key Rejected: "이 기기에 저장된 개인정보 보호 키로 더 이상 동기화된 데이터를 열 수 없습니다. 개인정보 보호 암호 문구를 입력하세요."
@@ -3582,6 +3583,7 @@ Tooltips:
     Apply Grayscale To: "“동영상 및 이미지”는 인터페이스 색상을 유지하고 동영상, 썸네일, 아바타 같은 콘텐츠를 회색으로 표시합니다. “다운로드하지 않은 동영상 및 이미지”는 다운로드한 동영상도 컬러로 유지합니다."
     Daily Watch Time Limit: "시청 통계를 동기화하는 모든 기기에서 오늘 시청한 시간을 Shorts를 포함하여 계산합니다."
     Daily Shorts Limit: "이 기기에서 오늘 시청한 Shorts를 계산합니다."
+    Limits Without Watch Statistics: "시청 통계가 꺼져 있는 동안 시청한 시간은 앱을 다시 시작하면 더 이상 계산되지 않습니다."
     Take a Break Reminder: "이 시간만큼 시청하면 동영상을 일시 정지합니다. 10분 이상 쉬면 처음부터 다시 계산합니다."
     Bedtime Reminder: "시작 시간과 종료 시간 사이에 동영상을 일시 정지하고 시청을 그만하도록 알려 줍니다."
     Shorten View Counts: "YouTube에서 이미 반올림한 수치를 14,000 대신 1.4만처럼 줄여서 표시합니다. 정확한 수치는 그대로 표시합니다."
@@ -4361,6 +4363,7 @@ Text Translation:
   Unknown Language: "이 텍스트의 언어를 알 수 없습니다"
   Already In Language: "이 메시지는 이미 {language}(으)로 되어 있습니다"
   Confirm Download: "이 기기에서 {source}→{target} 번역에는 {host}의 언어 모델({size})이 필요합니다."
+  Confirm Engine Download: "이 기기에서 번역하려면 프로그램인 Mozilla의 번역 엔진과 언어 모델({size})이 필요합니다. {host}에서 직접 다운로드되므로 F-Droid 및 다른 앱 스토어에서 검사하지 않습니다."
   Browser Not Allowed To Download: "Mozilla는 Firefox와 Safari에서만 언어 모델을 다운로드할 수 있게 합니다. 기기에서 번역하려면 둘 중 하나에서 웹 앱을 여세요."
 Invidious:
   Errors:

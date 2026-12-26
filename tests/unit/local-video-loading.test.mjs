@@ -2,19 +2,11 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import { compileFunction } from 'node:vm'
-import { isAgeRestrictedPlayability } from '../../src/renderer/helpers/api/direct-player.js'
-import { ClientType, Constants, Utils, YT } from 'youtubei.js'
+import { YT } from 'youtubei.js'
 
-import { getPaidPromotionDurationMs } from '../../src/renderer/helpers/player/paidPromotion.js'
-import { classifyMusicMediaType } from '../../src/renderer/helpers/player/musicMediaType.js'
-import { getLocalPremiereState } from '../../src/renderer/helpers/premiere.js'
-import { getVideoPopularity, normalizeVideoPopularityResponse } from '../../src/renderer/helpers/player/videoPopularity.js'
-import { getAndroidLiveDashManifestUrl, getAndroidLiveHlsManifestUrl, getLiveDvrEnabled } from '../../src/renderer/helpers/player/liveManifest.js'
-import { getPlayabilityReasonText, isRegionRestrictedReason } from '../../src/removedVideos.js'
-import { classifyRequestFailure } from '../../src/renderer/helpers/api/requestDiagnostics.js'
-import { withTimeoutFallback } from '../../src/sharedUtils.js'
-import { withPlaybackMetadata } from '../../src/renderer/helpers/api/reload-player-metadata.js'
+import { getVideoPopularity } from '../../src/renderer/helpers/player/videoPopularity.js'
 import { limitMediaList, MAX_CAPTION_TRACKS, MAX_MEDIA_FORMATS } from '../../src/mediaLimits.js'
+import { loadLocalApi } from '../helpers/local-api.mjs'
 
 const source = await readFile(new URL('../../src/renderer/helpers/api/local.js', import.meta.url), 'utf8')
 /** @param {string} name */
@@ -23,22 +15,10 @@ function functionSource(name) {
   assert.notEqual(start, -1, name)
   return source.slice(start, source.indexOf('\n}\n', start) + 2).replace(/^export /, '')
 }
-const loadingSource = ['limitRawPlayerResponse', 'retryRefusedWatchNext', 'shouldRequestAccountPlayer', 'isRegionRestrictedPlayability', 'getPaidContentAvailability', 'adoptPlaybackData', 'prepareCaptionUrls', 'getVisionOsStreamsData', 'canStartFromVisionOsStreams',
-  'createVisionOsVideoInfo', 'pageStreamsFitPlayer', 'loadLocalVideoInfo', 'getLocalVideoInfo'].map(functionSource).join('\n')
-const getPlayabilitySubreason = compileFunction(`${functionSource('getPlayabilitySubreason')}\nreturn getPlayabilitySubreason`)()
-const mergeLateWatchNext = compileFunction(
-  `${functionSource('limitRawPlayerResponse')}\n${functionSource('adoptPlaybackData')}\n${functionSource('mergeLateWatchNext')}\nreturn mergeLateWatchNext`,
-  ['normalizeVideoPopularityResponse', 'YT', 'extractLocalContentDisclosures', 'extractLocalInfoPanels', 'MAX_MEDIA_FORMATS', 'MAX_CAPTION_TRACKS']
-)(normalizeVideoPopularityResponse, YT, () => null, () => null, MAX_MEDIA_FORMATS, MAX_CAPTION_TRACKS)
 
-function deferred() {
-  let resolve
-  let reject
-  const promise = new Promise((_resolve, _reject) => { resolve = _resolve; reject = _reject })
-  return { promise, resolve, reject }
-}
+const { extractTotalAdTimeMilliseconds, getPlayabilitySubreason } = await loadLocalApi()
 
-function loader({ android = Promise.resolve({ data: {} }), token = Promise.resolve('token'), next = Promise.resolve({ data: {} }), createPlayer = async () => ({ signature_timestamp: 1, decipher: async url => url }), details = {}, embeddedNext = false, embeddedPlayer = true, playability = { status: 'OK' }, microformat = undefined, direct = null, visionOs = null, builtInStreams = 'auto', visionOsHeadStartMs = 1500, adTimeMs = () => 0, watchPage = null, musicMediaType = async () => 'unknown', familyFriendlyOnly = false, account = null, ipBlockedWatchPage = false, decipherManifestUrl = async url => url, formats = [], pageSignatureTimestamp, embeddedInfo = null } = {}) {
+async function loader({ android = Promise.resolve({ data: {} }), token = Promise.resolve('token'), next = Promise.resolve({ data: {} }), createPlayer = async () => ({ signature_timestamp: 1, decipher: async url => url }), details = {}, embeddedNext = false, embeddedPlayer = true, playability = { status: 'OK' }, microformat = undefined, direct = null, visionOs = null, builtInStreams = 'auto', visionOsHeadStartMs = 1500, adTimeMs = () => 0, watchPage = null, musicMediaType = async () => 'unknown', familyFriendlyOnly = false, account = null, ipBlockedWatchPage = false, decipherManifestUrl = async url => url, formats = [], pageSignatureTimestamp, embeddedInfo = null } = {}) {
   const requests = []
   const playerRequests = []
   const directPlayerFallbacks = []
@@ -62,7 +42,7 @@ function loader({ android = Promise.resolve({ data: {} }), token = Promise.resol
     }
   }
   const warmedConnections = []
-  const dependencies = {
+  const { getLocalVideoInfo: load } = await loadLocalApi({
     getWatchHTMLWatchPage: async () => {
       watchPageLoads.count++
       await watchPage
@@ -83,7 +63,6 @@ function loader({ android = Promise.resolve({ data: {} }), token = Promise.resol
     store: { getters: { getBuiltInStreams: builtInStreams, getShowFamilyFriendlyOnly: familyFriendlyOnly, getYouTubeAccountPlayback: false } },
     isVisionOsStreamsEnabled: () => true,
     VISIONOS_STREAMS_HEAD_START_MS: visionOsHeadStartMs,
-    WATCH_PAGE_MAX_DEFER_MS: 2500,
     setMediaIntent: () => {},
     wantsVisionOsStreams: () => builtInStreams !== 'sabr',
     getVisionOsStreams: async () => {
@@ -93,14 +72,8 @@ function loader({ android = Promise.resolve({ data: {} }), token = Promise.resol
     },
     warmGoogleVideoConnection: data => warmedConnections.push(data),
     refreshVisionOsVideoInfo: async () => null,
-    backgroundAttestation: null,
     requestDirectPlayer: async () => direct?.({ session, playerResponse }) ?? null,
     recordDirectPlayerRefusal: (videoId, reason) => directPlayerFallbacks.push(reason),
-    isAgeRestrictedPlayability,
-    classifyRequestFailure,
-    getPlayabilityReasonText,
-    isRegionRestrictedReason,
-    mergeLateWatchNext,
     localApiFetch: () => assert.fail('Unexpected network request'),
     loadPlayerScript: createPlayer,
     isSignedInToYouTube: () => true,
@@ -113,15 +86,7 @@ function loader({ android = Promise.resolve({ data: {} }), token = Promise.resol
     mintContentPoTokenFromAttestation: async () => null,
     prewarmPlayerScriptEvaluator: () => {},
     process: { env: { IS_ELECTRON: true, IS_NATIVE: true } },
-    getPaidPromotionDurationMs,
-    normalizeVideoPopularityResponse,
-    getLocalPremiereState,
-    withPlaybackMetadata,
-    getLiveDvrEnabled,
-    getAndroidLiveHlsManifestUrl,
-    getAndroidLiveDashManifestUrl,
     resolveMusicMediaType: musicMediaType,
-    classifyMusicMediaType,
     decipherManifestUrl,
     limitMediaList,
     MAX_CAPTION_TRACKS,
@@ -130,12 +95,6 @@ function loader({ android = Promise.resolve({ data: {} }), token = Promise.resol
       for (const format of formats ?? []) format.freeTubeUrl ??= format.url
     },
     extractTotalAdTimeMilliseconds: adTimeMs,
-    extractLocalContentDisclosures: () => null,
-    extractLocalInfoPanels: () => null,
-    Constants,
-    Utils,
-    YT,
-    ClientType,
     createInnertube: async () => {
       if (embeddedInfo) {
         return {
@@ -155,22 +114,19 @@ function loader({ android = Promise.resolve({ data: {} }), token = Promise.resol
         ? { session: { ...session, player: await createPlayer() } }
         : assert.fail('Unexpected fallback')
     },
-    Response,
-    console,
-  }
-  const load = compileFunction(`${loadingSource}\nreturn getLocalVideoInfo`, Object.keys(dependencies))(...Object.values(dependencies))
+  })
   return { load, requests, session, playerRequests, directPlayerFallbacks, watchPageLoads, warmedConnections }
 }
 
 test('SABR reloads bypass the embedded player response and return the server context', async () => {
   const reloadPlaybackContext = { reloadPlaybackParams: { token: 'reload-token' } }
   const playbackMetadata = new Map()
-  await loader({
+  await (await loader({
     details: { shortDescription: 'Original description' },
     microformat: { playerMicroformatRenderer: { category: 'Gaming' } }
-  }).load('testVideo01', { playbackMetadata })
+  })).load('testVideo01', { playbackMetadata })
   // YouTube's answer to the reload has the new streams, but not the video's description and category
-  const { load, playerRequests } = loader()
+  const { load, playerRequests } = await loader()
   const { info, metadataFromPlayback } = await load('testVideo01', { reloadPlaybackContext, playbackMetadata })
   assert.equal(playerRequests.length, 1)
   assert.deepEqual(playerRequests[0].playbackContext.reloadPlaybackContext, reloadPlaybackContext)
@@ -183,8 +139,8 @@ test('SABR reloads bypass the embedded player response and return the server con
 })
 
 test('requests watch metadata while the player script is pending', async () => {
-  const script = deferred()
-  const { load, requests } = loader({ createPlayer: () => script.promise, embeddedPlayer: false })
+  const script = Promise.withResolvers()
+  const { load, requests } = await loader({ createPlayer: () => script.promise, embeddedPlayer: false })
   const loading = load('testVideo01')
   await new Promise(resolve => setImmediate(resolve))
   try {
@@ -199,9 +155,9 @@ test('requests watch metadata while the player script is pending', async () => {
 })
 
 test('attaches the playback token only after the player script and token are ready', async () => {
-  const script = deferred()
-  const token = deferred()
-  const { load, requests, session } = loader({ createPlayer: () => script.promise, token: token.promise, embeddedPlayer: false })
+  const script = Promise.withResolvers()
+  const token = Promise.withResolvers()
+  const { load, requests, session } = await loader({ createPlayer: () => script.promise, token: token.promise, embeddedPlayer: false })
   const loading = load('testVideo01')
   token.resolve('ready-token')
   await new Promise(resolve => setImmediate(resolve))
@@ -213,8 +169,8 @@ test('attaches the playback token only after the player script and token are rea
 })
 
 test('does not enqueue a token for a load superseded during player-script setup', async () => {
-  const script = deferred()
-  const { load, requests } = loader({ createPlayer: () => script.promise })
+  const script = Promise.withResolvers()
+  const { load, requests } = await loader({ createPlayer: () => script.promise })
   let currentLoad = true
   const loading = load('testVideo01', { shouldGeneratePoToken: () => currentLoad })
   await new Promise(resolve => setImmediate(resolve))
@@ -226,8 +182,8 @@ test('does not enqueue a token for a load superseded during player-script setup'
 })
 
 test('waits for the playback token before requesting streams after the script is ready', async () => {
-  const token = deferred()
-  const { load, requests } = loader({ token: token.promise, embeddedPlayer: false })
+  const token = Promise.withResolvers()
+  const { load, requests } = await loader({ token: token.promise, embeddedPlayer: false })
   const loading = load('testVideo01')
   await new Promise(resolve => setImmediate(resolve))
   try {
@@ -241,10 +197,10 @@ test('waits for the playback token before requesting streams after the script is
 
 for (const failingStage of ['script', 'token', 'metadata']) {
   test(`propagates a ${failingStage} failure while other startup stages are pending`, async () => {
-    const script = deferred()
-    const token = deferred()
-    const next = deferred()
-    const { load } = loader({ createPlayer: () => script.promise, token: token.promise, next: next.promise })
+    const script = Promise.withResolvers()
+    const token = Promise.withResolvers()
+    const next = Promise.withResolvers()
+    const { load } = await loader({ createPlayer: () => script.promise, token: token.promise, next: next.promise })
     const loading = load('testVideo01')
     const rejected = assert.rejects(loading, new RegExp(`${failingStage} unavailable`))
     await new Promise(resolve => setImmediate(resolve))
@@ -265,8 +221,8 @@ for (const failingStage of ['script', 'token', 'metadata']) {
 }
 
 test('returns regular video data while promotion details are still pending', async () => {
-  const android = deferred()
-  const { load } = loader({ android: android.promise })
+  const android = Promise.withResolvers()
+  const { load } = await loader({ android: android.promise })
   let completed = false
   const loading = load('testVideo01').then(result => { completed = true; return result })
   await new Promise(resolve => setImmediate(resolve))
@@ -279,8 +235,8 @@ test('returns regular video data while promotion details are still pending', asy
 })
 
 test('requests the player response while watch metadata is still pending', async () => {
-  const next = deferred()
-  const { load, requests } = loader({ next: next.promise, embeddedPlayer: false })
+  const next = Promise.withResolvers()
+  const { load, requests } = await loader({ next: next.promise, embeddedPlayer: false })
   const loading = load('testVideo01')
   await new Promise(resolve => setImmediate(resolve))
   try {
@@ -293,8 +249,8 @@ test('requests the player response while watch metadata is still pending', async
 
 for (const details of [{ isLive: true }, { isPostLiveDvr: true }]) {
   test(`waits for live manifest fallback ${JSON.stringify(details)}`, async () => {
-    const android = deferred()
-    const { load } = loader({ android: android.promise, details })
+    const android = Promise.withResolvers()
+    const { load } = await loader({ android: android.promise, details })
     let completed = false
     const loading = load('testVideo01').then(result => { completed = true; return result })
     await new Promise(resolve => setImmediate(resolve))
@@ -314,22 +270,22 @@ for (const details of [{ isLive: true }, { isPostLiveDvr: true }]) {
 }
 
 test('ignores a failed promotion request', async () => {
-  const android = deferred()
-  const { load } = loader({ android: android.promise })
+  const android = Promise.withResolvers()
+  const { load } = await loader({ android: android.promise })
   const result = await load('testVideo01')
   android.reject(new Error('Promotion lookup unavailable'))
   assert.equal(await result.paidPromotionPromise, null)
 })
 
 test('reuses embedded watch metadata and honors skipped token generation', async () => {
-  const { load, requests } = loader({ embeddedNext: true })
+  const { load, requests } = await loader({ embeddedNext: true })
   const result = await load('testVideo01', { shouldGeneratePoToken: () => false })
   assert.deepEqual(requests, ['ANDROID'])
   assert.equal(result.poToken, undefined)
 })
 
 test('normalizes legacy popularity markers before parsing watch metadata', async () => {
-  const { load } = loader({
+  const { load } = await loader({
     next: Promise.resolve({
       data: {
         contents: {
@@ -371,8 +327,8 @@ test('normalizes legacy popularity markers before parsing watch metadata', async
 })
 
 test('a warm load plays before /next arrives and merges it into the processed playback data', async () => {
-  const next = deferred()
-  const { load, requests, watchPageLoads } = loader({
+  const next = Promise.withResolvers()
+  const { load, requests, watchPageLoads } = await loader({
     direct: ({ session, playerResponse }) => ({
       session,
       player: { signature_timestamp: 1, decipher: async url => url },
@@ -397,9 +353,9 @@ test('a warm load plays before /next arrives and merges it into the processed pl
 })
 
 test('a refused /next does not stop playback, and is retried once playback starts', async () => {
-  const started = deferred()
+  const started = Promise.withResolvers()
   let nextRequests = 0
-  const { load } = loader({
+  const { load } = await loader({
     next: () => nextRequests++ === 0
       ? Promise.reject(new Error('Request to /next failed with status code 403'))
       : Promise.resolve({ data: {} }),
@@ -423,7 +379,7 @@ for (const [name, fallback, watchPagePlays, records] of [
   ['the connection drops', { fallbackReason: 'Failed to fetch', refused: false }, true, false],
 ]) {
   test(`a direct request falls back to the watch page when ${name}${records ? ', and records the refusal' : ''}`, async () => {
-    const { load, requests, directPlayerFallbacks, watchPageLoads } = loader({
+    const { load, requests, directPlayerFallbacks, watchPageLoads } = await loader({
       direct: () => fallback,
       playability: watchPagePlays ? { status: 'OK' } : { status: 'UNPLAYABLE', reason: 'Video unavailable' },
     })
@@ -436,7 +392,7 @@ for (const [name, fallback, watchPagePlays, records] of [
 }
 
 test('loads without lateWatchNext keep using the watch page', async () => {
-  const { load, watchPageLoads } = loader({ direct: () => assert.fail('Unexpected direct request') })
+  const { load, watchPageLoads } = await loader({ direct: () => assert.fail('Unexpected direct request') })
   const result = await load('testVideo01')
   assert.equal(watchPageLoads.count, 1)
   assert.equal(result.watchNextPromise, undefined)
@@ -466,8 +422,8 @@ const visionOsResponse = {
 }
 
 test('a cold load plays the visionOS streams without waiting for BotGuard', async () => {
-  const token = deferred()
-  const { load, requests } = loader({
+  const token = Promise.withResolvers()
+  const { load, requests } = await loader({
     token: token.promise,
     visionOs: visionOsResponse,
     adTimeMs: response => response === visionOsResponse ? 0 : 15_000,
@@ -492,7 +448,7 @@ test('a cold load plays the visionOS streams without waiting for BotGuard', asyn
 
 test('a warm load keeps the minted token off the visionOS streams', async () => {
   const player = { signature_timestamp: 1, decipher: async url => url, po_token: undefined }
-  const { load } = loader({
+  const { load } = await loader({
     visionOs: visionOsResponse,
     direct: ({ session, playerResponse }) => ({ session, player, playerResponse, poToken: 'minted-token', nextRequest: Promise.resolve({ data: {} }) })
   })
@@ -506,7 +462,7 @@ test('a warm load keeps the minted token off the visionOS streams', async () => 
 
 test('visionOS playback reports a /next that YouTube kept refusing', async () => {
   let nextRequests = 0
-  const { load } = loader({
+  const { load } = await loader({
     visionOs: visionOsResponse,
     next: () => { nextRequests++; return Promise.reject(new Error('Request to /next failed with status code 403')) },
   })
@@ -531,7 +487,7 @@ const accountResponse = {
 // A page made for another variant of the player script still tells that YouTube asks to sign in
 for (const pageSignatureTimestamp of [undefined, 2]) {
   test(`a bot-checked watch page plays the account streams without minting a token ${JSON.stringify({ pageSignatureTimestamp })}`, async () => {
-    const { load, requests } = loader({ playability: BOT_CHECK, account: accountResponse, pageSignatureTimestamp })
+    const { load, requests } = await loader({ playability: BOT_CHECK, account: accountResponse, pageSignatureTimestamp })
     const result = await load('testVideo01', { useYouTubeAccount: true })
     assert.equal(result.info.playability_status.status, 'OK')
     assert.equal(result.info.streaming_data.adaptive_formats[0].url, accountResponse.streamingData.adaptiveFormats[0].url)
@@ -549,7 +505,7 @@ for (const pageSignatureTimestamp of [undefined, 2]) {
 
 test('a bot-checked /player response keeps its token off the account streams', async () => {
   const player = { signature_timestamp: 1, decipher: async url => url, po_token: undefined }
-  const { load, requests } = loader({ playability: BOT_CHECK, account: accountResponse, embeddedPlayer: false, createPlayer: async () => player })
+  const { load, requests } = await loader({ playability: BOT_CHECK, account: accountResponse, embeddedPlayer: false, createPlayer: async () => player })
   const result = await load('testVideo01', { useYouTubeAccount: true })
   assert.deepEqual(requests.filter(request => ['token', '/player', 'account'].includes(request)), ['token', '/player', 'account'])
   assert.equal(result.info.playability_status.status, 'OK')
@@ -559,7 +515,7 @@ test('a bot-checked /player response keeps its token off the account streams', a
 
 test('the account streams of a blocked watch page need no other engine', async () => {
   for (const [account, ipBlocked] of [[accountResponse, false], [null, true]]) {
-    const { load } = loader({ playability: BOT_CHECK, account, ipBlockedWatchPage: true, embeddedPlayer: false })
+    const { load } = await loader({ playability: BOT_CHECK, account, ipBlockedWatchPage: true, embeddedPlayer: false })
     const result = await load('testVideo01', { useYouTubeAccount: true })
     assert.equal(result.watchPageIpBlocked, ipBlocked)
   }
@@ -567,7 +523,7 @@ test('the account streams of a blocked watch page need no other engine', async (
 
 test('a bot check stays unplayable unless the account is asked to play the video and can', async () => {
   for (const [account, options, tried] of [[accountResponse, {}, false], [null, { useYouTubeAccount: true }, true]]) {
-    const { load, requests } = loader({ playability: BOT_CHECK, account })
+    const { load, requests } = await loader({ playability: BOT_CHECK, account })
     const result = await load('testVideo01', options)
     assert.equal(result.info.playability_status.status, 'LOGIN_REQUIRED')
     assert.ok(!requests.includes('account'))
@@ -591,13 +547,13 @@ test('a video blocked in the viewer\'s country says so, with the countries that 
       }
     }
   }
-  const { load } = loader({ playability: regionBlock, microformat: { playerMicroformatRenderer: { availableCountries: ['FR', 'BE'] } } })
+  const { load } = await loader({ playability: regionBlock, microformat: { playerMicroformatRenderer: { availableCountries: ['FR', 'BE'] } } })
   const result = await load('testVideo01')
   assert.equal(result.isRegionRestricted, true)
   assert.deepEqual(result.availableCountries, ['FR', 'BE'])
   assert.equal(getPlayabilitySubreason(result.info.playability_status), 'The uploader has not made this video available in your country')
 
-  const other = await loader({ playability: { status: 'UNPLAYABLE', reason: 'Video unavailable' } }).load('testVideo01')
+  const other = await (await loader({ playability: { status: 'UNPLAYABLE', reason: 'Video unavailable' } })).load('testVideo01')
   assert.equal(other.isRegionRestricted, false)
   assert.deepEqual(other.availableCountries, [])
 })
@@ -614,12 +570,12 @@ test('a paid video says whether YouTube offers it in the viewer\'s country', asy
       }
     }
   }
-  const elsewhere = await loader({ playability: notOffered, microformat }).load('testVideo01')
+  const elsewhere = await (await loader({ playability: notOffered, microformat })).load('testVideo01')
   assert.equal(elsewhere.paidContent, 'not-offered')
   assert.equal(elsewhere.isRegionRestricted, false)
   assert.deepEqual(elsewhere.availableCountries, ['FR'])
 
-  const offered = await loader({ playability: { status: 'UNPLAYABLE', reason: 'This video requires payment to watch' }, microformat }).load('testVideo01')
+  const offered = await (await loader({ playability: { status: 'UNPLAYABLE', reason: 'This video requires payment to watch' }, microformat })).load('testVideo01')
   assert.equal(offered.paidContent, 'offered')
 
   // Where YouTube offers it, it can send a trailer, which plays in place of the video
@@ -628,11 +584,11 @@ test('a paid video says whether YouTube offers it in the viewer\'s country', asy
     videoDetails: { videoId: 'trailer0001', lengthSeconds: '90' },
     streamingData: { formats: [], adaptiveFormats: [] },
   }
-  const withTrailer = await loader({
+  const withTrailer = await (await loader({
     playability: { status: 'UNPLAYABLE', reason: 'This video requires payment to watch', errorScreen: { ypcTrailerRenderer: { unserializedPlayerResponse: trailer } } },
     microformat,
     token: async videoId => `token-${videoId}`,
-  }).load('testVideo01')
+  })).load('testVideo01')
   assert.equal(withTrailer.info.playability_status.status, 'OK')
   // Tokens are bound to the video ID, so the trailer's streams need one of their own
   assert.equal(withTrailer.poToken, 'token-trailer0001')
@@ -643,32 +599,32 @@ test('a paid video says whether YouTube offers it in the viewer\'s country', asy
 
   // An age-restricted trailer plays through the embedded player, and is still the trailer
   const embeddedTrailer = trailer
-  const ageRestrictedTrailer = await loader({
+  const ageRestrictedTrailer = await (await loader({
     playability: { status: 'UNPLAYABLE', reason: 'This video requires payment to watch', errorScreen: { ypcTrailerRenderer: {} } },
     microformat,
     embeddedInfo: embeddedTrailer,
-  }).load('testVideo01')
+  })).load('testVideo01')
   assert.equal(ageRestrictedTrailer.info.playability_status.status, 'OK')
   assert.equal(ageRestrictedTrailer.paidTrailer, 'offered')
 
-  const free = await loader({ playability: notOffered, microformat: { playerMicroformatRenderer: { availableCountries: ['FR'] } } }).load('testVideo01')
+  const free = await (await loader({ playability: notOffered, microformat: { playerMicroformatRenderer: { availableCountries: ['FR'] } } })).load('testVideo01')
   assert.equal(free.paidContent, null)
 })
 
 test('a retry asks the account for an unplayable video whose reason is in another language', async () => {
   const localizedBlock = { status: 'UNPLAYABLE', reason: 'Bitte melde dich an' }
   for (const [options, played] of [[{}, false], [{ useYouTubeAccount: true }, true]]) {
-    const { load } = loader({ playability: localizedBlock, account: accountResponse })
+    const { load } = await loader({ playability: localizedBlock, account: accountResponse })
     const result = await load('testVideo01', options)
     assert.equal(result.info.playability_status.status, played ? 'OK' : 'UNPLAYABLE')
   }
 })
 
 test('playback starts from the visionOS streams while the watch page and player script still load', async () => {
-  const watchPage = deferred()
-  const script = deferred()
+  const watchPage = Promise.withResolvers()
+  const script = Promise.withResolvers()
   let decipherManifestCalls = 0
-  const { load, warmedConnections } = loader({
+  const { load, warmedConnections } = await loader({
     visionOs: {
       ...visionOsResponse,
       streamingData: {
@@ -704,8 +660,8 @@ test('playback starts from the visionOS streams while the watch page and player 
 
 test('retries player script setup after a failed background load, and skips the panoramic manifest while it fails', async () => {
   let scriptAttempts = 0
-  const started = deferred()
-  const { load } = loader({
+  const started = Promise.withResolvers()
+  const { load } = await loader({
     visionOs: visionOsResponse,
     embeddedNext: true,
     formats: [{
@@ -741,8 +697,8 @@ test('retries player script setup after a failed background load, and skips the 
 })
 
 test('defers the watch page until playback starts', async () => {
-  const started = deferred()
-  const { load, watchPageLoads } = loader({ visionOs: visionOsResponse, embeddedNext: true })
+  const started = Promise.withResolvers()
+  const { load, watchPageLoads } = await loader({ visionOs: visionOsResponse, embeddedNext: true })
   const result = await load('testVideo01', { lateWatchNext: true, afterPlaybackStarts: () => started.promise })
   assert.equal(result.info.basic_info.title, 'Ready video')
   await new Promise(resolve => setImmediate(resolve))
@@ -754,8 +710,8 @@ test('defers the watch page until playback starts', async () => {
 })
 
 test('a slow visionOS answer does not hold up the watch page', async () => {
-  const visionOs = deferred()
-  const { load, watchPageLoads } = loader({ visionOs: visionOs.promise, embeddedNext: true, visionOsHeadStartMs: 0 })
+  const visionOs = Promise.withResolvers()
+  const { load, watchPageLoads } = await loader({ visionOs: visionOs.promise, embeddedNext: true, visionOsHeadStartMs: 0 })
   const loading = load('testVideo01', { lateWatchNext: true, afterPlaybackStarts: () => new Promise(() => {}) })
   await new Promise(resolve => setTimeout(resolve, 0))
   await new Promise(resolve => setImmediate(resolve))
@@ -779,7 +735,7 @@ test('playback waits for the WEB metadata when the visionOS streams cannot start
     ['while only family friendly videos are shown', { visionOs: visionOsResponse, familyFriendlyOnly: true }],
   ]) {
     await t.test(name, async () => {
-      const { load, watchPageLoads } = loader({ ...options, embeddedNext: true })
+      const { load, watchPageLoads } = await loader({ ...options, embeddedNext: true })
       const result = await load('testVideo01', { lateWatchNext: true })
       assert.equal(watchPageLoads.count, 1)
       assert.notEqual(result.info.page[1], undefined)
@@ -789,8 +745,8 @@ test('playback waits for the WEB metadata when the visionOS streams cannot start
 })
 
 test('a late WEB metadata failure keeps the visionOS playback', async () => {
-  const watchPage = deferred()
-  const { load } = loader({ visionOs: visionOsResponse, watchPage: watchPage.promise })
+  const watchPage = Promise.withResolvers()
+  const { load } = await loader({ visionOs: visionOsResponse, watchPage: watchPage.promise })
   const result = await load('testVideo01', { lateWatchNext: true })
   watchPage.reject(new Error('watch page unavailable'))
   await assert.rejects(result.watchNextPromise, /watch page unavailable/)
@@ -798,8 +754,8 @@ test('a late WEB metadata failure keeps the visionOS playback', async () => {
 })
 
 test('the promotion lookup of a video waits until playback has started', async () => {
-  const started = deferred()
-  const { load, requests } = loader()
+  const started = Promise.withResolvers()
+  const { load, requests } = await loader()
   const result = await load('testVideo01', { afterPlaybackStarts: () => started.promise })
   await new Promise(resolve => setImmediate(resolve))
   assert.ok(!requests.includes('ANDROID'), 'The lookup must not compete with the first media requests')
@@ -809,7 +765,7 @@ test('the promotion lookup of a video waits until playback has started', async (
 })
 
 test('live streams request their Android manifest without waiting for playback', async () => {
-  const { load, requests } = loader({
+  const { load, requests } = await loader({
     details: { isLive: true },
     android: Promise.resolve({ data: { streamingData: { hlsManifestUrl: 'https://example.com/live.m3u8' } } }),
   })
@@ -819,8 +775,8 @@ test('live streams request their Android manifest without waiting for playback',
 })
 
 test('the YouTube Music lookup does not hold up playback', async () => {
-  const lookup = deferred()
-  const { load } = loader({ musicMediaType: () => lookup.promise })
+  const lookup = Promise.withResolvers()
+  const { load } = await loader({ musicMediaType: () => lookup.promise })
   const result = await load('testVideo01')
   assert.equal(result.musicMediaType, 'unknown')
   lookup.resolve('audioTrack')
@@ -833,16 +789,16 @@ test('only playback loads without a SABR reload or the SABR only setting request
     [{ lateWatchNext: true, reloadPlaybackContext: { reloadPlaybackParams: { token: 'reload-token' } } }, 'auto'],
     [{ lateWatchNext: true }, 'sabr'],
   ]) {
-    const { load, requests } = loader({ visionOs: visionOsResponse, builtInStreams })
+    const { load, requests } = await loader({ visionOs: visionOsResponse, builtInStreams })
     const result = await load('testVideo01', options)
     assert.ok(!requests.includes('VISIONOS'))
     assert.equal(result.poToken, 'token')
   }
 })
 
-function appleTvLoader(visionOs, { webPlayer = { data: {} }, paidCheckMs = 0 } = {}) {
+async function appleTvLoader(visionOs, { webPlayer = { data: {} }, paidCheckMs = 0 } = {}) {
   const requests = []
-  const next = deferred()
+  const next = Promise.withResolvers()
   const session = {
     actions: {
       execute(endpoint) {
@@ -851,31 +807,21 @@ function appleTvLoader(visionOs, { webPlayer = { data: {} }, paidCheckMs = 0 } =
       }
     }
   }
-  const dependencies = {
+  const { getLocalAppleTvVideoInfo: load } = await loadLocalApi({
     requestVisionOsStreams: async (id, fallbackReason) => {
       requests.push('VISIONOS')
       const data = await visionOs
       return data && fallbackReason(data, id) === null ? { data, session, receivedAt: Date.now() } : null
     },
     createInnertube: async () => ({ session }),
-    normalizeVideoPopularityResponse,
-    YT,
-    Utils,
     APPLE_TV_PAID_CHECK_MS: paidCheckMs,
-    getPlayabilityReasonText,
-    withTimeoutFallback,
-    MAX_CAPTION_TRACKS,
-  }
-  const load = compileFunction(
-    `${['prepareCaptionUrls', 'getPaidContentAvailability', 'getLocalAppleTvVideoInfo'].map(functionSource).join('\n')}\nreturn getLocalAppleTvVideoInfo`,
-    Object.keys(dependencies)
-  )(...Object.values(dependencies))
+  })
   return { load, requests, next }
 }
 
 test('the Apple TV loads the visionOS HLS manifest and captions with /next, without the watch page', async () => {
-  const visionOs = deferred()
-  const { load, requests, next } = appleTvLoader(visionOs.promise)
+  const visionOs = Promise.withResolvers()
+  const { load, requests, next } = await appleTvLoader(visionOs.promise)
   const loading = load('testVideo01')
   await new Promise(resolve => setImmediate(resolve))
   assert.deepEqual(requests.sort(), ['/next', 'VISIONOS'], '/next must not wait for the streams')
@@ -894,18 +840,18 @@ test('the Apple TV loads the visionOS HLS manifest and captions with /next, with
 })
 
 test('the Apple TV gets the reason when visionOS refuses a video, without waiting for /next', async () => {
-  const { load, next } = appleTvLoader({ playabilityStatus: { status: 'UNPLAYABLE', reason: 'Not available' }, videoDetails: { videoId: 'testVideo01' } })
+  const { load, next } = await appleTvLoader({ playabilityStatus: { status: 'UNPLAYABLE', reason: 'Not available' }, videoDetails: { videoId: 'testVideo01' } })
   const info = await load('testVideo01')
   assert.equal(info.playability_status.status, 'UNPLAYABLE')
   assert.equal(info.playability_status.reason, 'Not available')
   next.reject(new Error('offline'))
 
-  const failed = appleTvLoader({ playabilityStatus: { status: 'ERROR', reason: 'Video unavailable here' } })
+  const failed = await appleTvLoader({ playabilityStatus: { status: 'ERROR', reason: 'Video unavailable here' } })
   await assert.rejects(failed.load('testVideo01'), { message: 'Video unavailable here' })
   failed.next.reject(new Error('offline'))
 
   // YouTube's current error screen has the explanation in its description
-  const explained = appleTvLoader({
+  const explained = await appleTvLoader({
     playabilityStatus: {
       status: 'ERROR',
       reason: 'Video unavailable',
@@ -936,24 +882,24 @@ test('the Apple TV says that a paid video, which visionOS calls blocked, require
       microformat: { playerMicroformatRenderer: { hasYpcMetadata, availableCountries: ['FR'] } }
     }
   })
-  const paid = appleTvLoader(refusal, { webPlayer: webPlayer(true), paidCheckMs: 1000 })
+  const paid = await appleTvLoader(refusal, { webPlayer: webPlayer(true), paidCheckMs: 1000 })
   assert.equal((await paid.load('testVideo01')).playability_status.reason, 'This video requires payment to watch')
 
   // Free movies have the same badge in /next, but no paid content metadata
-  const free = appleTvLoader(refusal, { webPlayer: webPlayer(false), paidCheckMs: 1000 })
+  const free = await appleTvLoader(refusal, { webPlayer: webPlayer(false), paidCheckMs: 1000 })
   assert.equal((await free.load('testVideo01')).playability_status.reason, 'This video is not available in your country')
   for (const { next } of [paid, free]) next.reject(new Error('offline'))
   assert.equal(deadlines.size, 0)
 })
 
 test('the Apple TV gets no video info when the request fails', async () => {
-  const { load, next } = appleTvLoader(null)
+  const { load, next } = await appleTvLoader(null)
   next.resolve({ data: {} })
   assert.equal(await load('testVideo01'), null)
 })
 
 test('the Apple TV plays live streams from the visionOS HLS manifest', async () => {
-  const { load, next } = appleTvLoader({
+  const { load, next } = await appleTvLoader({
     playabilityStatus: { status: 'OK' },
     videoDetails: { videoId: 'testVideo01', title: 'Live video', isLive: true, isLiveContent: true },
     streamingData: { hlsManifestUrl: 'https://manifest.googlevideo.com/api/manifest/hls_variant/live/1' },
@@ -967,26 +913,14 @@ test('the Apple TV plays live streams from the visionOS HLS manifest', async () 
 test('reuses a recent visionOS response with the validity its streams have left', async (t) => {
   t.mock.timers.enable({ apis: ['Date'], now: 1_000_000 })
   const requested = []
-  const dependencies = {
-    visionOsStreamsCache: new Map(),
-    sessionStorage: { removeItem() {} },
-    WATCH_NEXT_REFUSED_KEY: 'refused',
-    clearMediaPrefixCache() {},
-    spareVisitorData: null,
-    lastWatchPageClient: null,
-    VISIONOS_STREAMS_REUSE_MS: 10 * 60 * 1000,
-    VISIONOS_STREAMS_CACHE_SIZE: 8,
+  const { getVisionOsStreams, getVisionOsStreamsData, forgetLocalApiIpAddressState } = await loadLocalApi({
+    store: { getters: { getDefaultPlayback: 1 } },
     isVisionOsStreamsEnabled: () => true,
     requestVisionOsStreams: async videoId => {
       requested.push(videoId)
       return videoId === 'refusedVid1' ? null : { data: visionOsResponse, session: {}, receivedAt: Date.now() }
     },
-  }
-  const { getVisionOsStreams, getVisionOsStreamsData, forgetLocalApiIpAddressState } = compileFunction(
-    `${['rememberVisionOsStreams', 'getVisionOsStreams', 'getVisionOsStreamsData', 'forgetLocalApiIpAddressState'].map(functionSource).join('\n')}
-return { getVisionOsStreams, getVisionOsStreamsData, forgetLocalApiIpAddressState }`,
-    Object.keys(dependencies)
-  )(...Object.values(dependencies))
+  })
 
   const first = await getVisionOsStreams('testVideo01')
   t.mock.timers.tick(60_000)
@@ -1010,7 +944,6 @@ return { getVisionOsStreams, getVisionOsStreamsData, forgetLocalApiIpAddressStat
 })
 
 test('holds the streams back for the prerolls of the WEB ad slots and the TV ad placements', () => {
-  const extractTotalAdTimeMilliseconds = compileFunction(`${functionSource('extractTotalAdTimeMilliseconds')}\nreturn extractTotalAdTimeMilliseconds`)()
   const preroll = instreamVideoAdRenderer => ({ instreamVideoAdRenderer })
   const response = {
     adSlots: [{
@@ -1172,7 +1105,7 @@ test('raw WEB format and caption lists are cut before the youtubei.js parser swe
 
   // The regular WEB load cuts its page response before constructing VideoInfo
   formatReads = 0
-  const { load } = loader({ formats: Array(100_000).fill(format) })
+  const { load } = await loader({ formats: Array(100_000).fill(format) })
   const result = await load('testVideo01')
   assert.equal(result.info.streaming_data.formats.length, MAX_MEDIA_FORMATS)
   assert.equal(formatReads, MAX_MEDIA_FORMATS)

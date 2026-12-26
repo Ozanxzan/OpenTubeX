@@ -345,7 +345,6 @@ History:
   Any Date: Mis tahes kuupäev
 Settings:
   Restart Required: 'Vajalik on taaskäivitus'
-  Experimental Badge: Eksperimentaalne
   YouTube Account Settings:
     Watch Posted Comments: "Jälgi minu postitatud kommentaaride vastuseid"
     YouTube Account Settings: "YouTube'i konto"
@@ -1255,7 +1254,7 @@ Settings:
     Managed Tools Update Started Template: Üksusele {tools} leiti uuendus. Allalaadimine…
     Managed Tools Update Finished Template: '{tools} on uuendatud'
     Managed Tools Update Available Template: Üksusele {tools} on saadaval uuendus.
-    Managed Tools Update Source Notice: "OpenTubeX laadib selle otse GitHubist, seega F-Droid ega teised rakenduspoed seda ei kontrolli."
+    Managed Tools Update Source Notice: "Uuendused tulevad otse GitHubist, seega F-Droid ega teised rakenduspoed neid ei kontrolli."
     Update Managed Tools: Uuenda
     Managed Tools Download Error Template: 'Hallatavaid tööriistu ei õnnestunud alla laadida: {errors}'
     Download Folder: Allalaadimiskaust
@@ -1747,6 +1746,8 @@ Settings:
     Import backup formats: "Toetatud vormingud: OpenTubeX (.zip), NewPipe’i varukoopia (.zip)"
     Feeds Skipped: Taskuhäälingud ja muud vood jäeti vahele. Nende jälgimiseks lülita RSS-vood sisse jaotises Tellimused › RSS-vood ja impordi fail seal.
   Sync Settings:
+    Deletion Interrupted: "Kustutamine katkes enne, kui server vastas. Teie konto võib olla juba kustutatud. Kontrollige ühendust ja proovige uuesti."
+    Separate profiles not supported: "See serveriversioon ei toeta eraldi profiilide sünkroonimist. Nende andmed jäävad sellesse seadmesse."
     Saved Privacy Key Login Hint: "Selles seadmes on selle konto privaatsusvõti endiselt olemas, seega võid privaatsusparoolifraasi tühjaks jätta."
     Pairing Unavailable: "Teise seadmega sidumiseks on vaja https://-aadressiga sünkroonimisserverit, mis toetab turvalist sidumist."
     Saved Privacy Key Rejected: "Selle seadme salvestatud privaatsusvõti ei ava enam sünkroonitud andmeid. Sisesta oma privaatsusparoolifraas."
@@ -3077,6 +3078,7 @@ Tooltips:
     Apply Grayscale To: "„Videotele ja piltidele“ jätab liidese värviliseks ja muudab halliks sisu, näiteks videod, pisipildid ja avatarid. „Allalaadimata videotele ja piltidele“ jätab ka allalaaditud videod värviliseks."
     Daily Watch Time Limit: "Loeb kokku, mida oled täna vaadanud kõigis seadmetes, mis sünkroonivad vaatamisstatistikat, sealhulgas Shorts-videod."
     Daily Shorts Limit: "Loeb kokku Shorts-videod, mida oled täna selles seadmes vaadanud."
+    Limits Without Watch Statistics: "Väljalülitatud vaatamisstatistika ajal vaadatud aega ei arvestata pärast rakenduse taaskäivitamist enam."
     Take a Break Reminder: "Peatab video pärast nii pikka vaatamist. Vähemalt 10-minutiline paus alustab loendust uuesti."
     Bedtime Reminder: "Peatab video ja tuletab sulle algus- ja lõpuaja vahel meelde, et vaatamine lõpetada."
     Shorten View Counts: "Kuvab YouTube'i juba ümardatud arvud lühendatult, näiteks 14 000 asemel 14 tuh. Täpsed arvud kuvatakse täielikult."
@@ -3762,6 +3764,7 @@ Text Translation:
   Unknown Language: "Selle teksti keel on teadmata"
   Already In Language: "See sõnum on juba {language} keeles"
   Confirm Download: "Tõlkimiseks {source} → {target} selles seadmes on vaja keelemudeleid ({size}) aadressilt {host}."
+  Confirm Engine Download: "Selles seadmes tõlkimiseks on vaja Mozilla tõlkemootorit, mis on programm, ja keelemudeleid ({size}). Need laaditakse alla otse aadressilt {host}, seega F-Droid ega teised rakenduspoed neid ei kontrolli."
   Browser Not Allowed To Download: "Mozilla lubab oma keelemudeleid alla laadida ainult Firefoxis ja Safaris. Seadmes tõlkimiseks ava veebirakendus ühes neist."
 Invidious:
   Errors:

@@ -2,7 +2,6 @@ import { execFileSync } from 'node:child_process'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { pathToFileURL } from 'node:url'
 // Looked up on each call, so tests can mock the timers
 import timers from 'node:timers/promises'
 import { fromMarkdown } from 'mdast-util-from-markdown'
@@ -100,7 +99,7 @@ function reportForm(tree) {
   return forms.find(form => form.required.every(heading => headings.has(heading)))
 }
 
-export function usesTemplate(description) {
+function usesTemplate(description) {
   return Boolean(reportForm(parse(description ?? '')))
 }
 
@@ -113,7 +112,7 @@ const formLabels = { Bug: 'bug', Feature: 'enhancement' }
  * list of the checked options, and empty fields as "_No response_". The issue labeler
  * and type detection then treat it like a GitHub report.
  */
-export function formatReport(description) {
+function formatReport(description) {
   description ??= ''
   const tree = parse(description)
   const form = reportForm(tree)
@@ -164,7 +163,7 @@ export function formatReport(description) {
   ].filter(Boolean).join('\n\n')
 }
 
-export function reportLabels(description) {
+function reportLabels(description) {
   const label = formLabels[reportForm(parse(description ?? ''))?.type]
   return label ? [label] : []
 }
@@ -600,7 +599,7 @@ export async function sync(client) {
   return synced
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (import.meta.main) {
   const token = process.env.GITLAB_ISSUE_SYNC_TOKEN
   const mediaToken = process.env.MEDIA_TOKEN
   if (!token || !mediaToken || !process.env.GH_TOKEN) throw new Error('GITLAB_ISSUE_SYNC_TOKEN, MEDIA_TOKEN and GH_TOKEN are required')

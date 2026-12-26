@@ -24,6 +24,7 @@
       @keydown.esc.exact.prevent.stop="dismiss"
       @pointerdown.stop
       @click="handleClick"
+      @leave-sheet="handoff(() => emit('close'))"
       @dblclick.stop
       @touchstart.stop
       @touchend.stop
@@ -51,7 +52,6 @@
           >
             <FtIcon
               :icon="['fas', 'arrow-left']"
-              aria-hidden="true"
             />
           </button>
           <slot name="heading">
@@ -59,7 +59,6 @@
               <FtIcon
                 v-if="icon"
                 :icon="icon"
-                aria-hidden="true"
               />
               {{ title }}
             </h2>
@@ -74,7 +73,6 @@
           >
             <FtIcon
               :icon="['fas', 'xmark']"
-              aria-hidden="true"
             />
           </button>
         </header>
@@ -158,12 +156,11 @@ const suspended = computed(() => docked.value &&
 function updateVisibility() {
   appHidden.value = isAppHidden()
 }
-document.addEventListener('visibilitychange', updateVisibility)
 const pictureInPictureObserver = new MutationObserver(updatePresentation)
-pictureInPictureObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] })
 let observedPlayer = null
 let presentationObserver = null
 function updatePresentation() {
+  if (!props.enabled) return
   fullscreenElement.value = document.fullscreenElement
   pictureInPicture.value = document.body.classList.contains('androidPictureInPicture')
   const player = getPlayer?.() ?? null
@@ -179,11 +176,28 @@ function updatePresentation() {
   playerDragging.value = player?.hasAttribute('data-inline-mini-drag') ?? false
   shortsPlayer.value = player?.classList.contains('shortsPlayer') ?? false
 }
-updatePresentation()
+function stopObservingPresentation() {
+  document.removeEventListener('fullscreenchange', updatePresentation)
+  document.removeEventListener('visibilitychange', updateVisibility)
+  pictureInPictureObserver.disconnect()
+  presentationObserver?.disconnect()
+  observedPlayer = null
+}
+// Disabled panels, such as every one on desktop, have nothing to follow.
+watch(() => props.enabled, (enabled) => {
+  if (!enabled) {
+    stopObservingPresentation()
+    return
+  }
+  document.addEventListener('fullscreenchange', updatePresentation)
+  document.addEventListener('visibilitychange', updateVisibility)
+  pictureInPictureObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] })
+  updateVisibility()
+  updatePresentation()
+}, { immediate: true, flush: 'sync' })
 // Options API $refs are not reactive; refresh the observed player when opening.
 watch([dialog, () => props.open], updatePresentation, { flush: 'post' })
 onUpdated(updatePresentation)
-document.addEventListener('fullscreenchange', updatePresentation)
 const sheetTop = ref(0)
 // The highest top edge, below the status bar
 const TOP_EDGE = 'max(var(--app-safe-area-inset-top, 0px), 0px)'
@@ -755,10 +769,7 @@ onBeforeUnmount(() => {
   openingSequence++
   handoffToken++
   handingOff.value = false
-  document.removeEventListener('fullscreenchange', updatePresentation)
-  document.removeEventListener('visibilitychange', updateVisibility)
-  pictureInPictureObserver.disconnect()
-  presentationObserver?.disconnect()
+  stopObservingPresentation()
   if (dialog.value) {
     dialog.value.inert = false
     dialog.value.classList.remove('handoffSheet')

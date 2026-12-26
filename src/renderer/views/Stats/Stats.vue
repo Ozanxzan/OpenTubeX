@@ -41,7 +41,6 @@
               <FtIcon
                 :icon="deviceIcons[index]"
                 class="deviceSegmentIcon"
-                aria-hidden="true"
               />
               {{ deviceNames[index] }}
             </button>
@@ -72,7 +71,7 @@
 
       <section class="chartGrid">
         <article class="chartCard dailyChartCard">
-          <div class="chartHeading periodChartHeading">
+          <div class="chartHeading wrappingHeading">
             <div>
               <p class="eyebrow">
                 {{ periodEyebrow }}
@@ -81,7 +80,7 @@
             </div>
             <div class="headingActions">
               <FtSelect
-                class="rangeSelect"
+                class="headingSelect"
                 :placeholder="t('Stats.Period')"
                 size-to-content
                 :value="selectedRange"
@@ -300,7 +299,6 @@
             @click="openHistoricalAdjustment"
           >
             <FtIcon
-              aria-hidden="true"
               :icon="['fas', 'clock-rotate-left']"
             />
             {{ t('Stats.Adjust imported watch time') }}
@@ -388,12 +386,12 @@ import StatsDeviceRepair from './StatsDeviceRepair.vue'
 import store from '../../store'
 import { showToast } from '../../helpers/utils'
 import { parseChannelPreferences } from '../../helpers/channel-preferences'
-import { formatDate } from '../../helpers/dateFormat'
+import { formatDate, getLocalesWithFallback } from '../../helpers/dateFormat'
 import { useToday } from '../../composables/useToday'
 import { containsWatchStatsDevice, syncedWatchStatsAvailable, watchChannelsForDevice, watchSecondsForDevice } from '../../helpers/sync-watch-stats'
-import { WATCH_STATS_RANGES, currentWeekWatchSeconds, fromDateKey, startOfWeek as startOfWeekOn, toDateKey, watchStatsBucketKey, watchStatsPeriod } from '../../helpers/watchStatsPeriods'
+import { WATCH_STATS_RANGES, currentWeekWatchSeconds, fromDateKey, startOfWeek, toDateKey, watchStatsBucketKey, watchStatsPeriod } from '../../helpers/watchStatsPeriods'
 import { clampOverlayScrollLeft } from '../../helpers/overlayScrollbars'
-import { formatWatchDuration, formatWholeMinutes as formatMinutes } from '../../helpers/digitalWellbeing'
+import { formatWatchDuration, formatWholeMinutes } from '../../helpers/digitalWellbeing'
 import { getCurrentSyncServerDeviceInfo, getSyncServerDeviceIcon } from '../../helpers/sync-server-sessions'
 
 const { locale, t } = useI18n()
@@ -470,7 +468,6 @@ const showResetPrompt = ref(false)
 const showHistoricalAdjustment = ref(false)
 const selectedPlaybackSpeed = ref('1')
 const hasShownHistoricalAdjustment = ref(false)
-const statsPageMounted = ref(false)
 const resetPromptNames = computed(() => [t('Stats.Reset'), t('Cancel')])
 
 watch(isLocalDeviceSelected, localSelected => {
@@ -482,9 +479,12 @@ watch(isLocalDeviceSelected, localSelected => {
 const playbackSpeedValues = computed(() => {
   const speeds = []
   const interval = Math.max(Number(playbackSpeedInterval.value), 0.05)
-  for (let speed = interval; speed <= maximumPlaybackSpeed.value; speed += interval) {
-    speeds.push(Number(speed.toFixed(2)))
+  const maximum = maximumPlaybackSpeed.value
+  for (let step = 1; Number((step * interval).toFixed(2)) < maximum; step++) {
+    speeds.push(Number((step * interval).toFixed(2)))
   }
+  // The maximum can lie between the interval's steps.
+  speeds.push(maximum)
 
   const selectedSpeed = Number(selectedPlaybackSpeed.value)
   if (Number.isFinite(selectedSpeed) && !speeds.includes(selectedSpeed)) {
@@ -546,7 +546,7 @@ watch([deviceValues, deviceNames, selectedDevice], () => nextTick(updateDeviceSe
 let deviceSegmentsResizeObserver = null
 watch(syncStatsVisible, async visible => {
   deviceSegmentsResizeObserver?.disconnect()
-  if (!visible || typeof ResizeObserver !== 'function') return
+  if (!visible) return
   await nextTick()
   if (!deviceSegments.value || !deviceSegmentTrack.value) return
   deviceSegmentsResizeObserver = new ResizeObserver(entries => {
@@ -563,14 +563,12 @@ onBeforeUnmount(() => deviceSegmentsResizeObserver?.disconnect())
 watch([hasHistoricalEstimate, historicalPlaybackSpeed, isLocalDeviceSelected], maybeOpenHistoricalAdjustment)
 
 onMounted(() => {
-  statsPageMounted.value = true
   maybeOpenHistoricalAdjustment()
   getCurrentSyncServerDeviceInfo().then(info => { currentDevicePlatform.value = info.platform })
 })
 
 function maybeOpenHistoricalAdjustment() {
-  if (!statsPageMounted.value ||
-    !isLocalDeviceSelected.value ||
+  if (!isLocalDeviceSelected.value ||
     !hasHistoricalEstimate.value ||
     historicalPlaybackSpeed.value !== null ||
     hasShownHistoricalAdjustment.value) {
@@ -609,16 +607,8 @@ async function handleResetStats(option) {
   showToast({ message: t('Stats.Reset success'), icon: ['fas', 'arrow-rotate-left'] })
 }
 
-function startOfWeek(date) {
-  return startOfWeekOn(date, statsWeekStartsOn.value)
-}
-
 function formatDuration(seconds) {
   return formatWatchDuration(t, seconds)
-}
-
-function formatWholeMinutes(totalMinutes) {
-  return formatMinutes(t, totalMinutes)
 }
 
 /**
@@ -664,8 +654,8 @@ const todayHint = computed(() => {
   // Match the playback limit, which also counts time the statistics did not record.
   const remaining = limitMinutes * 60 + extraSeconds.watch - (watchSecondsByDate.value[date] ?? 0) - unrecordedSeconds
   return remaining > 0
-    ? t('Stats.Left of daily limit', { duration: formatDuration(remaining), limit: formatWholeMinutes(limitMinutes) })
-    : t('Stats.Daily limit reached', { limit: formatWholeMinutes(limitMinutes) })
+    ? t('Stats.Left of daily limit', { duration: formatDuration(remaining), limit: formatWholeMinutes(t, limitMinutes) })
+    : t('Stats.Daily limit reached', { limit: formatWholeMinutes(t, limitMinutes) })
 })
 
 const summaries = computed(() => [
@@ -679,7 +669,7 @@ const summaries = computed(() => [
     label: t('Stats.This week'),
     seconds: currentWeekSeconds.value,
     hint: t('Stats.Since', {
-      day: new Intl.DateTimeFormat(locale.value, { weekday: 'long' }).format(startOfWeek(today.value)),
+      day: new Intl.DateTimeFormat(getLocalesWithFallback(locale.value), { weekday: 'long' }).format(startOfWeek(today.value, statsWeekStartsOn.value)),
     }),
     icon: ['fas', 'calendar-days'],
   },
@@ -749,6 +739,25 @@ function topChannelsByBucket(channelsByDate, bucketKey) {
     .map(channel => ({ ...channel, name: channel.name || t('Stats.Unknown channel') }))]))
 }
 
+/**
+ * Two weeks of weekdays only fit with two or three letters each. In some
+ * languages these are the same for most days, such as the article in Arabic,
+ * so this takes the shortest form that tells the most days apart.
+ * @returns {(date: Date) => string}
+ */
+function weekdayLabelFormatter() {
+  const locales = getLocalesWithFallback(locale.value)
+  const { format } = new Intl.DateTimeFormat(locales, { weekday: 'short' })
+  const forms = [
+    date => format(date).slice(0, 2),
+    date => format(date).slice(0, 3),
+    new Intl.DateTimeFormat(locales, { weekday: 'narrow' }).format,
+  ]
+  const week = Array.from({ length: 7 }, (_, day) => new Date(2026, 0, 4 + day))
+  const distinctDays = form => new Set(week.map(date => form(date))).size
+  return forms.reduce((best, form) => distinctDays(form) > distinctDays(best) ? form : best)
+}
+
 const periodData = computed(() => {
   const { buckets, unit } = period.value
   const weekStartsOn = statsWeekStartsOn.value
@@ -759,17 +768,16 @@ const periodData = computed(() => {
     seconds.set(bucketKey(date), (seconds.get(bucketKey(date)) ?? 0) + value)
   }
   const channels = topChannelsByBucket(inPeriod(watchChannelsByDate.value, chartStartKey), bucketKey)
-  const short = unit === 'day' && buckets.length <= 14
-  const labelFormatter = new Intl.DateTimeFormat(locale.value, short
-    ? { weekday: 'short' }
-    : unit === 'month' ? { month: 'short' } : { month: 'short', day: 'numeric' })
-  const monthFormatter = new Intl.DateTimeFormat(locale.value, { month: 'long', year: 'numeric' })
+  const formatLabel = unit === 'day' && buckets.length <= 14
+    ? weekdayLabelFormatter()
+    : new Intl.DateTimeFormat(getLocalesWithFallback(locale.value), unit === 'month' ? { month: 'short' } : { month: 'short', day: 'numeric' }).format
+  const monthFormatter = new Intl.DateTimeFormat(getLocalesWithFallback(locale.value), { month: 'long', year: 'numeric' })
 
   return buckets.map(({ key, start }) => {
     const date = formatDate(start, locale.value, dateFormat.value, { dateStyle: 'medium' })
     return {
       date: key,
-      label: short ? labelFormatter.format(start).slice(0, 2) : labelFormatter.format(start),
+      label: formatLabel(start),
       fullLabel: unit === 'day' ? date : unit === 'week' ? t('Stats.Week of', { date }) : monthFormatter.format(start),
       seconds: seconds.get(key) ?? 0,
       channels: channels.get(key) ?? [],
@@ -861,8 +869,8 @@ function smoothPath(points) {
 }
 
 const weeklyTotals = computed(() => {
-  const labelFormatter = new Intl.DateTimeFormat(locale.value, { month: 'short', day: 'numeric' })
-  const currentWeek = startOfWeek(today.value)
+  const labelFormatter = new Intl.DateTimeFormat(getLocalesWithFallback(locale.value), { month: 'short', day: 'numeric' })
+  const currentWeek = startOfWeek(today.value, statsWeekStartsOn.value)
   const weeks = Array.from({ length: 8 }, (_, index) => {
     const date = new Date(currentWeek)
     date.setDate(date.getDate() - (7 - index) * 7)
@@ -896,4 +904,5 @@ const weeklyData = computed(() => weeklyTotals.value.map(week => ({
 })))
 </script>
 
+<style scoped src="./statsCard.css" />
 <style scoped src="./Stats.css" />

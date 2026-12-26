@@ -1,7 +1,6 @@
 <template>
   <FtSettingsRow
     :title="title"
-    :description="description"
     :icon="icon"
     :subpage="subpage"
     @open="openCustomizer"
@@ -107,7 +106,7 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, useId, useTemplateRef } from 'vue'
+import { computed, nextTick, reactive, ref, useId, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtSettingsRow from '../../../FtSettingsRow/FtSettingsRow.vue'
@@ -132,10 +131,6 @@ const props = defineProps({
     type: String,
     required: true
   },
-  description: {
-    type: String,
-    default: ''
-  },
   icon: {
     type: Array,
     required: true
@@ -157,15 +152,7 @@ const open = ref(false)
 const usesPhoneLayout = usePhoneLayout()
 
 // The side navigation switches to the bottom bar at this width.
-const mobileNavigationLayout = window.matchMedia('(max-width: 680px)')
-const usesMobileNavigation = ref(mobileNavigationLayout.matches)
-
-function handleMobileNavigationLayoutChange(event) {
-  usesMobileNavigation.value = event.matches
-}
-
-onMounted(() => mobileNavigationLayout.addEventListener('change', handleMobileNavigationLayoutChange))
-onBeforeUnmount(() => mobileNavigationLayout.removeEventListener('change', handleMobileNavigationLayoutChange))
+const usesMobileNavigation = usePhoneLayout('(max-width: 680px)')
 
 const tabs = computed(() => {
   const playingMode = { id: 'window', icon: ['fas', 'play'], label: t('Settings.Interface Customizer.Playing') }

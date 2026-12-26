@@ -1,3 +1,4 @@
+import { watch } from 'vue'
 import { mirrorControlStates } from '../../../helpers/player/controlStateAttributes'
 import store from '../../../store/index'
 
@@ -69,6 +70,29 @@ export function useControlsSetup({
   timestampNotes,
   videoVolumeMouseScroll,
 }) {
+  function updateMouseScrollListeners() {
+    const controlsContainer = getUi()?.getControls()?.getControlsContainer()
+    if (!controlsContainer) return
+
+    controlsContainer.removeEventListener('wheel', mouseScroll.handleControlsContainerWheel)
+    controlsContainer.removeEventListener('click', containerClicks.handleControlsContainerClick, true)
+    if (playerConfig.useVrMode.value) return
+
+    if (videoVolumeMouseScroll.value || store.getters.getVideoSkipMouseScroll || store.getters.getVideoPlaybackRateMouseScroll) {
+      controlsContainer.addEventListener('wheel', mouseScroll.handleControlsContainerWheel)
+    }
+
+    if (store.getters.getVideoPlaybackRateMouseScroll) {
+      controlsContainer.addEventListener('click', containerClicks.handleControlsContainerClick, true)
+    }
+  }
+
+  watch([
+    videoVolumeMouseScroll,
+    () => store.getters.getVideoSkipMouseScroll,
+    () => store.getters.getVideoPlaybackRateMouseScroll,
+  ], updateMouseScrollListeners)
+
   function addUICustomizations() {
     /** @type {HTMLDivElement} */
     const controlsContainer = getUi().getControls().getControlsContainer()
@@ -83,15 +107,6 @@ export function useControlsSetup({
     cleanupControlStates?.()
     cleanupControlStates = mirrorControlStates(container.value, controlsContainer)
 
-    controlsContainer.removeEventListener('wheel', mouseScroll.handleControlsContainerWheel)
-    controlsContainer.removeEventListener('click', containerClicks.handleControlsContainerClick, true)
-    controlsContainer.removeEventListener('pointerdown', pointerGestures.handleTemporaryPlaybackRatePointerDown, true)
-    controlsContainer.removeEventListener('pointerleave', pointerGestures.handleTemporaryPlaybackRatePointerLeave)
-    controlsContainer.removeEventListener('click', pointerGestures.handleTemporaryPlaybackRateClick, true)
-    controlsContainer.removeEventListener('mousedown', containerClicks.handleFullscreenTitleMouseDown, true)
-    controlsContainer.removeEventListener('mousedown', keepBrowserFromMovingSlider, true)
-    controlsContainer.removeEventListener('dblclick', containerClicks.handleControlsContainerDoubleClick, true)
-
     controlsContainer.addEventListener('pointerdown', pointerGestures.handleTemporaryPlaybackRatePointerDown, true)
     controlsContainer.addEventListener('pointerleave', pointerGestures.handleTemporaryPlaybackRatePointerLeave)
     controlsContainer.addEventListener('click', pointerGestures.handleTemporaryPlaybackRateClick, true)
@@ -99,15 +114,7 @@ export function useControlsSetup({
     controlsContainer.addEventListener('mousedown', keepBrowserFromMovingSlider, true)
     controlsContainer.addEventListener('dblclick', containerClicks.handleControlsContainerDoubleClick, true)
 
-    if (!playerConfig.useVrMode.value) {
-      if (videoVolumeMouseScroll.value || store.getters.getVideoSkipMouseScroll || store.getters.getVideoPlaybackRateMouseScroll) {
-        controlsContainer.addEventListener('wheel', mouseScroll.handleControlsContainerWheel)
-      }
-
-      if (store.getters.getVideoPlaybackRateMouseScroll) {
-        controlsContainer.addEventListener('click', containerClicks.handleControlsContainerClick, true)
-      }
-    }
+    updateMouseScrollListeners()
 
     // Chromium moves a touch onto the nearest element within the finger's reach
     // that responds to taps, unless the touched element responds itself. Over
@@ -116,7 +123,6 @@ export function useControlsSetup({
     // instead of starting a swipe. This surface below the controls responds to
     // taps itself, which keeps such touches on the video. Its events bubble to
     // the controls container like before.
-    controlsContainer.querySelector(':scope > .playerTouchSurface')?.remove()
     const touchSurface = document.createElement('div')
     touchSurface.className = 'playerTouchSurface'
     touchSurface.addEventListener('click', () => {})
@@ -166,8 +172,7 @@ export function useControlsSetup({
     abRepeat.refreshAbRepeatMarkers()
     timestampNotes.refreshTimestampNoteMarkers()
 
-    seekBarPreview.setupChapterPreview()
-    seekBarPreview.setupSeekBarTooltip()
+    seekBarPreview.setupSeekBarPreview()
     popularityGraph.refreshPopularityGraph()
 
     const fullscreenButton = controlsContainer.querySelector('.shaka-fullscreen-button')
@@ -181,7 +186,6 @@ export function useControlsSetup({
       sponsorBlockMarkers.refreshSponsorBlockMarkers()
     }
 
-    sponsorBlock.updateSponsorBlockSubmissionState()
     controlPanelLayout.setupAdaptiveControlPanelLayout()
     overflowMenuLayout.setupOverflowMenuLayout(controlsContainer)
     endedScreen.controlsRebuilds.value++
@@ -191,9 +195,6 @@ export function useControlsSetup({
 
   return {
     addUICustomizations,
-    getCleanupControlStates: () => cleanupControlStates,
-    setCleanupControlStates: value => { cleanupControlStates = value },
+    releaseControlStates: () => cleanupControlStates?.(),
   }
 }
-
-/** @typedef {ReturnType<typeof useControlsSetup>} ControlsSetup */

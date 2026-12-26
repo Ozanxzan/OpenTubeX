@@ -88,13 +88,7 @@ function isValidCacheKey(cacheKey) {
 }
 
 function isHttpsUrl(value) {
-  if (typeof value !== 'string') return false
-
-  try {
-    return new URL(value).protocol === 'https:'
-  } catch {
-    return false
-  }
+  return typeof value === 'string' && URL.parse(value)?.protocol === 'https:'
 }
 
 function isValidCaption(caption) {
@@ -115,13 +109,7 @@ function isValidCaption(caption) {
 /** @param {unknown} value */
 function isOptionalHttpUrl(value) {
   if (value === null || value === undefined) return true
-  if (typeof value !== 'string') return false
-
-  try {
-    return ['http:', 'https:'].includes(new URL(value).protocol)
-  } catch {
-    return false
-  }
+  return typeof value === 'string' && ['http:', 'https:'].includes(URL.parse(value)?.protocol)
 }
 
 /**
@@ -507,7 +495,7 @@ export async function handleYtDlpPlaybackCacheDelete(event, videoId) {
   return true
 }
 
-export async function handleYtDlpPlaybackCacheClear(event) {
+export async function handleYtDlpPlaybackCacheClear() {
   await clearYtDlpPlaybackCache()
   return true
 }
@@ -524,12 +512,11 @@ export function clearYtDlpPlaybackCacheOfEarlierExtractions() {
 export async function clearYtDlpPlaybackCache() {
   await loadEntries()
   records.clear()
-  const userData = app.getPath('userData')
-  const clear = enqueueWrite(() => Promise.all([
-    rm(cacheDirectory(), { recursive: true, force: true }),
-    rm(join(userData, LEGACY_CACHE_FILENAME), { force: true }),
-    rm(join(userData, `${LEGACY_CACHE_FILENAME}.tmp`), { force: true })
-  ]))
+  const clear = enqueueWrite(async () => {
+    await rm(cacheDirectory(), { recursive: true, force: true })
+    // The earlier single-file cache may still be there if startup could not delete it.
+    await removeUnindexedFiles()
+  })
   // A save requested from now on must run after the clear, not share a
   // write that was queued before it.
   pendingIndexWrite = null

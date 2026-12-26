@@ -1,19 +1,8 @@
+import { decodeEntities } from '../../platforms/normalize.js'
+import { escapeHTML } from './feed-metadata.js'
+
 const OUTLINE_PATTERN = /<outline\b((?:[^>"']|"[^"]*"|'[^']*')*)>|<\/outline\s*>/gi
 const ATTRIBUTE_PATTERN = /([\w:.-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g
-const NAMED_ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" }
-
-function decodeXmlEntities(value) {
-  return value.replaceAll(/&(?:#(\d+)|#x([\da-f]+)|(\w+));/gi, (entity, decimal, hex, name) => {
-    if (name !== undefined) {
-      const lower = name.toLowerCase()
-      return Object.hasOwn(NAMED_ENTITIES, lower) ? NAMED_ENTITIES[lower] : entity
-    }
-    const codePoint = decimal !== undefined ? Number.parseInt(decimal, 10) : Number.parseInt(hex, 16)
-    return codePoint > 0 && codePoint <= 0x10FFFF && !(codePoint >= 0xD800 && codePoint <= 0xDFFF)
-      ? String.fromCodePoint(codePoint)
-      : entity
-  })
-}
 
 /**
  * Read the feeds of an OPML subscription list. Imported files are not markup for
@@ -42,7 +31,7 @@ export function parseOpmlFeeds(content) {
     }
     const values = new Map()
     for (const [, name, doubleQuoted, singleQuoted] of attributes.matchAll(ATTRIBUTE_PATTERN)) {
-      values.set(name.toLowerCase(), decodeXmlEntities(doubleQuoted ?? singleQuoted))
+      values.set(name.toLowerCase(), decodeEntities(doubleQuoted ?? singleQuoted))
     }
     if (values.has('xmlurl')) {
       feeds.push({
@@ -75,28 +64,13 @@ export function parseOpmlFeeds(content) {
  * @returns {string | null}
  */
 export function getOpmlYouTubeChannelId(xmlUrl) {
-  let url
-  try {
-    url = new URL(xmlUrl)
-  } catch {
-    return null
-  }
+  const url = URL.parse(xmlUrl)
+  if (!url) return null
   const id = /^(?:www\.)?youtube\.com$/.test(url.hostname) && url.pathname === '/feeds/videos.xml'
     ? url.searchParams.get('channel_id')
     // Invidious exports, such as https://yewtu.be/feed/channel/{CHANNELID}
     : url.pathname.match(/\/feed\/channel\/([^/]+)\/?$/)?.[1]
   return id && /^UC[\w-]{22}$/.test(id) ? id : null
-}
-
-/**
- * @param {string} value
- */
-function escapeXml(value) {
-  return value.replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&apos;')
 }
 
 /**
@@ -111,15 +85,15 @@ export function buildOpml(title, feeds) {
   const folders = new Map()
   const outlines = []
   for (const feed of feeds) {
-    const name = escapeXml(feed.title)
-    const outline = `<outline text="${name}" title="${name}" type="rss" xmlUrl="${escapeXml(feed.xmlUrl)}"/>`
+    const name = escapeHTML(feed.title)
+    const outline = `<outline text="${name}" title="${name}" type="rss" xmlUrl="${escapeHTML(feed.xmlUrl)}"/>`
     if (!feed.groups?.length) outlines.push(outline)
     for (const group of feed.groups ?? []) {
       if (!folders.has(group)) folders.set(group, [])
       folders.get(group).push(outline)
     }
   }
-  const wrap = (name, content) => `<outline text="${escapeXml(name)}" title="${escapeXml(name)}">${content.join('')}</outline>`
+  const wrap = (name, content) => `<outline text="${escapeHTML(name)}" title="${escapeHTML(name)}">${content.join('')}</outline>`
   const content = [...Array.from(folders, ([name, feedOutlines]) => wrap(name, feedOutlines)), ...outlines]
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<opml version="1.1"><head><title>${escapeXml(title)}</title></head><body>${wrap(title, content)}</body></opml>\n`
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<opml version="1.1"><head><title>${escapeHTML(title)}</title></head><body>${wrap(title, content)}</body></opml>\n`
 }
