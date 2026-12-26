@@ -236,7 +236,7 @@ import FtLoader from '../../FtLoader/FtLoader.vue'
 import FtPrompt from '../../FtPrompt/FtPrompt.vue'
 
 import { useRelativeTimeClock } from '../../../composables/useRelativeTimeClock'
-import { formatDateTime } from '../../../helpers/dateFormat'
+import { formatDateTime, formatIsoDateTime } from '../../../helpers/dateFormat'
 import {
   SyncServerClient,
   isSessionExpiredError,
@@ -314,7 +314,7 @@ function relativeDateLabel(timestamp) {
 }
 
 function isoDate(timestamp) {
-  return new Date(timestamp).toISOString()
+  return formatIsoDateTime(timestamp)
 }
 
 function systemLabel(deviceInfo) {

@@ -120,7 +120,7 @@
             </template>
           </I18nT>
           <time
-            :datetime="new Date(entry.createdAt).toISOString()"
+            :datetime="formatIsoDateTime(entry.createdAt)"
             :title="dateLabel(entry.createdAt)"
           >
             {{ getRelativeTimeFromDate(entry.createdAt, true, true, relativeTimeNow) }}
@@ -189,7 +189,7 @@ import { useScrollClamp } from '../../../composables/useScrollClamp'
 import { useRelativeTimeClock } from '../../../composables/useRelativeTimeClock'
 import { formatNumber, getRelativeTimeFromDate, getLocalizedShortcut } from '../../../helpers/utils'
 import { getKeyboardShortcutLabelMappings } from '../../../helpers/keyboardShortcutLabels'
-import { formatDate, formatDateTime } from '../../../helpers/dateFormat'
+import { formatDate, formatDateTime, formatIsoDateTime } from '../../../helpers/dateFormat'
 
 const navigation = inject(settingsSearchNavigationKey, null)
 const relativeTimeNow = useRelativeTimeClock()

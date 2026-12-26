@@ -40,12 +40,13 @@
       <template v-if="pinnedPlaylists.length > 0 || pinnedSubscriptionGroups.length > 0 || shownPinnedChannels.length > 0">
         <hr class="tvNavDivider">
         <RouterLink
-          v-for="playlist in pinnedPlaylists"
+          v-for="(playlist, index) in displayedPinnedPlaylists"
           :key="playlist._id"
           class="tvNavItem"
           :to="playlist.route"
           :aria-label="playlist.playlistName"
           :data-tab-title="playlist.playlistName"
+          @focus="onPinnedFocus(index, displayedPinnedPlaylists.length, hasMorePinnedPlaylists)"
         >
           <FtRetryImage
             v-if="pinnedPlaylistThumbnail(playlist) != null"
@@ -68,14 +69,22 @@
             dir="auto"
           >{{ playlist.playlistName }}</span>
         </RouterLink>
+        <div
+          v-if="hasMorePinnedPlaylists"
+          :key="`pinned-playlists-${pinnedLimit}`"
+          v-visibility="{ callback: onPinnedVisibilityChanged }"
+          class="tvNavLoadSentinel"
+          aria-hidden="true"
+        />
         <RouterLink
-          v-for="group in pinnedSubscriptionGroups"
+          v-for="(group, index) in displayedPinnedSubscriptionGroups"
           :key="group.id"
           class="tvNavItem"
           :to="group.route"
           :aria-current="shownSubscriptionGroupId === group.id ? 'page' : null"
           :aria-label="group.name"
           :data-tab-title="group.name"
+          @focus="onPinnedFocus(index, displayedPinnedSubscriptionGroups.length, hasMorePinnedSubscriptionGroups)"
         >
           <FtIcon
             class="tvNavIcon"
@@ -86,13 +95,21 @@
             dir="auto"
           >{{ group.name }}</span>
         </RouterLink>
+        <div
+          v-if="hasMorePinnedSubscriptionGroups"
+          :key="`pinned-groups-${pinnedLimit}`"
+          v-visibility="{ callback: onPinnedVisibilityChanged }"
+          class="tvNavLoadSentinel"
+          aria-hidden="true"
+        />
         <RouterLink
-          v-for="channel in shownPinnedChannels"
+          v-for="(channel, index) in displayedPinnedChannels"
           :key="channel.id"
           class="tvNavItem"
           :to="channel.route"
           :aria-label="channel.name"
           :data-tab-title="channel.name"
+          @focus="onPinnedFocus(index, displayedPinnedChannels.length, hasMorePinnedChannels)"
         >
           <FtRetryImage
             v-if="channel.thumbnail != null"
@@ -114,6 +131,13 @@
             dir="auto"
           >{{ channel.name }}</span>
         </RouterLink>
+        <div
+          v-if="hasMorePinnedChannels"
+          :key="`pinned-channels-${pinnedLimit}`"
+          v-visibility="{ callback: onPinnedVisibilityChanged }"
+          class="tvNavLoadSentinel"
+          aria-hidden="true"
+        />
       </template>
     </div>
     <div class="tvNavRailItems">
@@ -173,7 +197,7 @@
 </template>
 
 <script setup>
-import { computed, useTemplateRef, watch } from 'vue'
+import { computed, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import { FtIcon } from '@opentubex/icons'
@@ -182,6 +206,7 @@ import FtNotificationCenter from '../FtNotificationCenter/FtNotificationCenter.v
 import FtQuickSettingsMenu from '../FtQuickSettingsMenu/FtQuickSettingsMenu.vue'
 import FtRetryImage from '../FtRetryImage.vue'
 
+import { vVisibility } from '../../directives/vVisibility.js'
 import store from '../../store/index'
 import { useNavigationItems } from '../../composables/useNavigationItems'
 import { usePinnedNavigation } from '../../composables/usePinnedNavigation'
@@ -194,6 +219,50 @@ const navigationItems = useNavigationItems()
 const { pinnedChannels, pinnedPlaylists, pinnedPlaylistThumbnail, pinnedSubscriptionGroups, shownSubscriptionGroupId } = usePinnedNavigation()
 // Without channel links, pinned channels lead nowhere.
 const shownPinnedChannels = computed(() => store.getters.getDisableChannelLinks ? [] : pinnedChannels.value)
+
+// Pins can number in the thousands after an import or sync, and every row is a
+// link with a thumbnail, so render a page of each kind and grow it like the
+// side navigation does: when a section's sentinel scrolls into view, or when
+// the remote's focus reaches the last rendered pin, so the next press down
+// lands on the next pin instead of skipping past the unrendered ones. The
+// three sentinels are siblings here, unlike the side navigation's separate
+// sections, so their remount keys name their section; a shared key would let
+// one sentinel reuse another's element and its spent observer.
+const PINNED_PER_PAGE = 50
+const pinnedLimit = ref(PINNED_PER_PAGE)
+const displayedPinnedPlaylists = computed(() => pinnedPlaylists.value.slice(0, pinnedLimit.value))
+const displayedPinnedSubscriptionGroups = computed(() => pinnedSubscriptionGroups.value.slice(0, pinnedLimit.value))
+const displayedPinnedChannels = computed(() => shownPinnedChannels.value.slice(0, pinnedLimit.value))
+const hasMorePinnedPlaylists = computed(() => displayedPinnedPlaylists.value.length < pinnedPlaylists.value.length)
+const hasMorePinnedSubscriptionGroups = computed(() => displayedPinnedSubscriptionGroups.value.length < pinnedSubscriptionGroups.value.length)
+const hasMorePinnedChannels = computed(() => displayedPinnedChannels.value.length < shownPinnedChannels.value.length)
+
+function loadMorePinned() {
+  pinnedLimit.value += PINNED_PER_PAGE
+}
+
+/** @param {boolean} isVisible */
+function onPinnedVisibilityChanged(isVisible) {
+  if (isVisible) loadMorePinned()
+}
+
+/**
+ * Only the focused section's own remainder grows the page: the last pin of a
+ * section that is already fully rendered leads to the next section, and
+ * growing there would render another page on every pass over it.
+ * @param {number} index
+ * @param {number} renderedCount
+ * @param {boolean} hasMore
+ */
+function onPinnedFocus(index, renderedCount, hasMore) {
+  if (index === renderedCount - 1 && hasMore) loadMorePinned()
+}
+
+// Another profile's pins start from the first page again, like the side navigation.
+watch(() => store.getters.getActiveProfile._id, () => {
+  pinnedLimit.value = PINNED_PER_PAGE
+})
+
 const route = useRoute()
 
 // Pages that the rail has no item for show under the section they belong to.

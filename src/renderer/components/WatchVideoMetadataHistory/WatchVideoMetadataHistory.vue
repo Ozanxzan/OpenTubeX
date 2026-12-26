@@ -107,7 +107,7 @@ import { useI18n } from 'vue-i18n'
 
 import { getDescriptionText } from '../../helpers/descriptionLinks'
 import { clampOverlayScrollTop } from '../../helpers/overlayScrollbars'
-import { formatDateTime } from '../../helpers/dateFormat'
+import { formatDateTime, formatIsoDateTime } from '../../helpers/dateFormat'
 import store from '../../store'
 import FtButton from '../FtButton/FtButton.vue'
 import FtFlexBox from '../ft-flex-box/ft-flex-box.vue'
@@ -224,7 +224,7 @@ function formatDate(cachedAt) {
 }
 
 function dateTime(cachedAt) {
-  return new Date(cachedAt).toISOString()
+  return formatIsoDateTime(cachedAt)
 }
 
 function versionKey(version, index) {

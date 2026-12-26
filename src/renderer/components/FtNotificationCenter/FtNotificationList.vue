@@ -78,8 +78,8 @@
               data-title-tooltip-truncated
             >{{ entry.body }}</span>
             <time
-              :datetime="new Date(entry.createdAt).toISOString()"
-              :title="dateTimeFormat.format(entry.createdAt)"
+              :datetime="formatIsoDateTime(entry.createdAt)"
+              :title="formatDateTime(entry.createdAt, locale, 'locale', { year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' })"
             >{{ getRelativeTimeFromDate(entry.createdAt, true, true, now) }}</time>
           </span>
         </component>
@@ -139,6 +139,7 @@ import store from '../../store/index'
 import { finishTransition } from '../../helpers/animationSpeed'
 import { createFrameWrite } from '../../helpers/frameWrite'
 import { getRelativeTimeFromDate, openInternalPath } from '../../helpers/utils'
+import { formatDateTime, formatIsoDateTime } from '../../helpers/dateFormat'
 import { getExternalMediaHistoryId } from '../../helpers/externalMediaHistory'
 import { getHistoryEntryProgress } from '../../helpers/history'
 import { getNotificationTabTitle, NOTIFICATION_KIND_ICONS } from '../../helpers/notificationHistory'
@@ -152,10 +153,6 @@ const props = defineProps({
 const emit = defineEmits(['open', 'opened-in-tab', 'mark-read', 'remove'])
 const hoverPlayback = useThumbnailPlayback()
 const { locale, t } = useI18n()
-// The options of Date.prototype.toLocaleString, created once for all rows.
-const dateTimeFormat = computed(() => new Intl.DateTimeFormat(locale.value, {
-  year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric'
-}))
 // Entries keep the thumbnails they were shown with; current settings still apply.
 const showThumbnails = computed(() => store.getters.getThumbnailPreference !== 'hidden')
 const blurThumbnails = computed(() => store.getters.getBlurThumbnails)

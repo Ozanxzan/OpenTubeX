@@ -1107,7 +1107,11 @@ export function getRelativeTimeFromDate(date, hideSeconds = false, useThirtyDayM
   // the arithmetic below always read as a number; only non-finite values hide.
   date = Number(date)
   now = Number(now)
-  if (!date || !Number.isFinite(date) || !Number.isFinite(now)) {
+  // Finite is not enough: a saved or synced timestamp can sit outside the
+  // Date range, where the visible date formats as nothing and a relative
+  // count of billions of years would only mislead.
+  if (!date || !Number.isFinite(date) || !Number.isFinite(now) ||
+    Math.abs(date) > 8.64e15 || Math.abs(now) > 8.64e15) {
     return ''
   }
 

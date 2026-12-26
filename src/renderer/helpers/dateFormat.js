@@ -103,6 +103,18 @@ function isValidTime(time) {
 }
 
 /**
+ * The `datetime` attribute form of a timestamp. `Date#toISOString` throws
+ * on timestamps outside the Date range, which saved and synced records can
+ * hold, so those format as nothing like the visible date does.
+ * @param {Date | number | string} date
+ * @returns {string}
+ */
+export function formatIsoDateTime(date) {
+  const time = toTime(date)
+  return isValidTime(time) ? new Date(time).toISOString() : ''
+}
+
+/**
  * @param {Date | number | string} date
  * @param {string} locale
  * @param {string} dateFormat

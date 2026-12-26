@@ -502,6 +502,7 @@ import { useIncognitoTab, useTabAvatar, useTabContext, useTabTitle } from '../..
 import { reportLoadedPageTitle } from '../../helpers/loadedPageTitles'
 import { setChannelShortsNavigationContext } from '../../helpers/player/shorts'
 import { rememberChannelInfo } from '../../helpers/channel-preferences'
+import { formatDateTime } from '../../helpers/dateFormat'
 import {
   CHANNEL_SEARCH_FILTERS,
   filterChannelSearchResults,
@@ -3456,7 +3457,7 @@ async function refreshIndexedChannel() {
 const savedChannelDate = computed(() => {
   const savedAt = indexedChannel.value?.channel?.savedAt
   return showsSavedChannel.value && savedAt
-    ? new Intl.DateTimeFormat(locale.value, { dateStyle: 'medium', timeStyle: 'short' }).format(savedAt)
+    ? formatDateTime(savedAt, locale.value, 'locale', { dateStyle: 'medium' }, { timeStyle: 'short' })
     : ''
 })
 

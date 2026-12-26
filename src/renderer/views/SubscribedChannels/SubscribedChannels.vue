@@ -398,7 +398,7 @@
                   />
                   <time
                     v-if="lastUploads.has(entry.key)"
-                    :datetime="new Date(lastUploads.get(entry.key)).toISOString()"
+                    :datetime="formatIsoDateTime(lastUploads.get(entry.key))"
                     :title="formatDate(new Date(lastUploads.get(entry.key)), locale, dateFormat, { dateStyle: 'long' })"
                   >{{ $t('Channels.Last Upload', { time: getRelativeTimeFromDate(lastUploads.get(entry.key), true) }) }}</time>
                   <span v-else>{{ t('Channels.Last Upload Unknown') }}</span>
@@ -518,7 +518,7 @@ import { usePlaylistDrag } from '../../composables/usePlaylistDrag'
 import { useSortMenu } from '../../composables/useSortMenu'
 import { useSwappedSelectFocus } from '../../composables/useSwappedSelectFocus'
 import { getIconForSortPreference, getRelativeTimeFromDate, showToast, throttle } from '../../helpers/utils'
-import { formatDate } from '../../helpers/dateFormat'
+import { formatDate, formatIsoDateTime } from '../../helpers/dateFormat'
 import { getGroupIconProp } from '../../helpers/groups'
 import { formatInactivityPeriod, getActivityLevel, getPlatformLastUploads, getRssFeedLastItems, INACTIVITY_PERIODS, isInactive, loadYouTubeLastUploads } from '../../helpers/lastUploads'
 import { isProfileSubscribed, subscribeToChannel, unsubscribeFromChannels } from '../../helpers/channel-subscriptions'

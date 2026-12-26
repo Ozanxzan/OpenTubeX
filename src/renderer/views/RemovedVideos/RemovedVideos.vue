@@ -226,7 +226,7 @@ import store from '../../store/index'
 import { useListPagination } from '../../composables/useListPagination'
 import { useRelativeTimeClock } from '../../composables/useRelativeTimeClock'
 import { getKnownResultChannelThumbnail } from '../../composables/useResultChannelAvatar'
-import { formatDate } from '../../helpers/dateFormat'
+import { formatDate, formatIsoDateTime } from '../../helpers/dateFormat'
 import { isRemovedVideoTrackingEnabled } from '../../helpers/removedVideos'
 import { formatDurationAsTimestamp, getMediumVideoThumbnailUrl } from '../../helpers/utils'
 
@@ -343,7 +343,7 @@ function formatDay(timestamp) {
 }
 
 function isoDate(timestamp) {
-  return new Date(timestamp).toISOString()
+  return formatIsoDateTime(timestamp)
 }
 
 /** Notifications lead here with the video they are about. */

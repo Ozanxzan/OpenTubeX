@@ -37,4 +37,6 @@ test('preserves an individual resume when a restarted download joins a paused qu
 test('adds the speeds of parallel playlist processes in yt-dlp units', () => {
   assert.equal(combineDownloadSpeeds(['  2.50MiB/s', '512.00KiB/s', null, 'Unknown B/s']), '3.00MiB/s')
   assert.equal(combineDownloadSpeeds([null, 'Unknown B/s']), null)
+  assert.equal(combineDownloadSpeeds([`${'9'.repeat(400)}MiB/s`, '1.00MiB/s']), null)
+  assert.equal(combineDownloadSpeeds(['0.00B/s']), '0.00B/s')
 })

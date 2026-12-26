@@ -46,7 +46,9 @@ export function combineDownloadSpeeds(speeds) {
     const match = SPEED_REGEX.exec(speed?.trim() ?? '')
     if (match) total = (total ?? 0) + Number(match[1]) * 1024 ** SPEED_UNITS.indexOf(match[2])
   }
-  if (total === null) return null
+  // A speed line with hundreds of digits parses as Infinity, which would
+  // otherwise display as "InfinityTiB/s"; no known speed is the honest form.
+  if (total === null || !Number.isFinite(total)) return null
   const exponent = Math.min(Math.max(Math.floor(Math.log(total) / Math.log(1024)), 0), SPEED_UNITS.length - 1)
   return `${(total / 1024 ** exponent).toFixed(2)}${SPEED_UNITS[exponent]}/s`
 }

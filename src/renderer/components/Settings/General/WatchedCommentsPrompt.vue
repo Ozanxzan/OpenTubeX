@@ -55,8 +55,8 @@
               dir="auto"
             >{{ thread.videoTitle }}</span>
             <time
-              :datetime="new Date(thread.postedAt).toISOString()"
-              :title="new Date(thread.postedAt).toLocaleString(locale)"
+              :datetime="formatIsoDateTime(thread.postedAt)"
+              :title="formatDateTime(thread.postedAt, locale, 'locale', { year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' })"
             >{{ getRelativeTimeFromDate(thread.postedAt, true, true, now) }}</time>
           </span>
         </component>
@@ -109,6 +109,7 @@ import store from '../../../store/index'
 import { getWatchedComments, unwatchComment, watchedComments } from '../../../helpers/commentReplyNotifications'
 import { NOTIFICATION_KIND_ICONS } from '../../../helpers/notificationHistory'
 import { getMediumVideoThumbnailUrl, getRelativeTimeFromDate, openInternalPath } from '../../../helpers/utils'
+import { formatDateTime, formatIsoDateTime } from '../../../helpers/dateFormat'
 import { getWatchedCommentTarget, isOwnWatchedComment, isPostWatchedComment } from '../../../../commentReplyTracking.js'
 
 const emit = defineEmits(['close'])

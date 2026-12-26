@@ -81,6 +81,11 @@
   border-radius: 50%;
 }
 
+.tvNavLoadSentinel {
+  flex: none;
+  block-size: 1px;
+}
+
 .tvNavDivider {
   inline-size: 100%;
   margin-block: 6px;
