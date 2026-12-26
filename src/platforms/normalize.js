@@ -157,8 +157,10 @@ export function decodeEntities(value) {
  * is quadratic in its length, so a title or description of nothing but
  * `<` within the response limit froze parsing for hours.
  * @param {string} value
+ * @param {string} [replacement] what each tag becomes, as in replacing
+ * `<[^>]*>` with it
  */
-export function stripTags(value) {
+export function stripTags(value, replacement = '') {
   let result = ''
   let start = 0
   while (true) {
@@ -166,10 +168,75 @@ export function stripTags(value) {
     if (open === -1) break
     const close = value.indexOf('>', open + 1)
     if (close === -1) break
-    result += value.slice(start, open)
+    result += value.slice(start, open) + replacement
     start = close + 1
   }
   return result + value.slice(start)
+}
+
+/**
+ * Whether the text at a position equals a lowercase ASCII string, folding
+ * ASCII case only, as a pattern's `i` flag did.
+ * @param {string} text
+ * @param {number} index
+ * @param {string} expected
+ */
+export function equalsAsciiFolded(text, index, expected) {
+  for (let i = 0; i < expected.length; i++) {
+    let code = text.charCodeAt(index + i)
+    if (code >= 65 && code <= 90) code += 32
+    if (code !== expected.charCodeAt(i)) return false
+  }
+  return true
+}
+
+/**
+ * Whether a `<name` with a word boundary after the name starts at a
+ * position, as `<name\b` matched case-insensitively. The name is lowercase
+ * and ends in a word character, so the boundary is the next character not
+ * being one, and the pattern's `i` flag folds ASCII only: lowercasing the
+ * slice whole would also turn the Kelvin sign into a `k`.
+ * @param {string} html
+ * @param {string} name
+ * @param {number} index
+ */
+export function isTagStart(html, name, index) {
+  if (html[index] !== '<') return false
+  for (let i = 0; i < name.length; i++) {
+    let code = html.charCodeAt(index + 1 + i)
+    if (code >= 65 && code <= 90) code += 32
+    if (code !== name.charCodeAt(i)) return false
+  }
+  const code = html.charCodeAt(index + 1 + name.length)
+  return !((code >= 48 && code <= 57) || (code >= 65 && code <= 90) ||
+    (code >= 97 && code <= 122) || code === 95)
+}
+
+/**
+ * The opening tags `<name\b[^>]*>` of a page in order, without overlapping,
+ * as matching them with a global case-insensitive pattern did. A tag ends
+ * at the first `>` after its start, which is the only place `[^>]*>` can
+ * end, and a start with no `>` after it means no later start has one
+ * either. Searching for that `>` instead of matching `[^>]*>` keeps a page
+ * of repeated `<link ` without any `>` from rescanning the rest of the
+ * page for every one of them, which was quadratic.
+ * @param {string} html
+ * @param {string[]} names lowercase tag names
+ * @returns {Generator<{ tag: string, index: number, end: number }>}
+ */
+export function * openingTags(html, names) {
+  let pos = 0
+  for (;;) {
+    let index = html.indexOf('<', pos)
+    while (index !== -1 && !names.some(name => isTagStart(html, name, index))) {
+      index = html.indexOf('<', index + 1)
+    }
+    if (index === -1) return
+    const close = html.indexOf('>', index + 1)
+    if (close === -1) return
+    yield { tag: html.slice(index, close + 1), index, end: close + 1 }
+    pos = close + 1
+  }
 }
 
 /**

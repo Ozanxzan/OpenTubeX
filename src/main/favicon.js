@@ -2,6 +2,7 @@ import { isIP } from 'node:net'
 import { Readable } from 'node:stream'
 import { decodeHTMLAttribute } from 'entities'
 
+import { openingTags } from '../platforms/normalize.js'
 import { getFaviconUrl } from '../searchEngines.js'
 import { isNonPublicNetworkAddress, readAtMost } from './utils.js'
 
@@ -10,15 +11,51 @@ const MAX_ICON_BYTES = 262_144
 const MAX_HTML_BYTES = 524_288
 
 /**
+ * The attributes of a tag, as matching
+ * `([^\s=]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))` globally did,
+ * with later ones replacing earlier ones of the same name. A name is the
+ * whole run up to whitespace or `=`, since a shorter one would leave a
+ * character that is neither where `\s*=` needs the `=`, and a name whose
+ * value is missing or unclosed fails the same way for every suffix of it,
+ * so the scan resumes where the pattern's next try could first succeed:
+ * after the name and its spaces when there is no `=`, and at the value
+ * when there is one but no value follows, as in `href="x href=/ok.png`,
+ * where the quote starts the next name. Matching the pattern instead
+ * retried from every character of a long name or unclosed value, which
+ * was quadratic in the tag's length.
  * @param {string} tag
  * @returns {Record<string, string>}
  */
 function parseAttributes(tag) {
   const attributes = {}
-  const pattern = /([^\s=]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/g
-
-  for (const match of tag.matchAll(pattern)) {
-    attributes[match[1].toLowerCase()] = decodeHTMLAttribute(match[2] ?? match[3] ?? match[4] ?? '')
+  const space = /\s/
+  const isSpace = (/** @type {string} */ char) => space.test(char)
+  let pos = 0
+  while (pos < tag.length) {
+    if (isSpace(tag[pos]) || tag[pos] === '=') {
+      pos++
+      continue
+    }
+    const nameStart = pos
+    while (pos < tag.length && !isSpace(tag[pos]) && tag[pos] !== '=') pos++
+    const name = tag.slice(nameStart, pos)
+    while (pos < tag.length && isSpace(tag[pos])) pos++
+    if (tag[pos] !== '=') continue
+    pos++
+    while (pos < tag.length && isSpace(tag[pos])) pos++
+    if (pos >= tag.length) break
+    const quote = tag[pos]
+    if (quote === '"' || quote === "'") {
+      const close = tag.indexOf(quote, pos + 1)
+      if (close === -1) continue
+      attributes[name.toLowerCase()] = decodeHTMLAttribute(tag.slice(pos + 1, close))
+      pos = close + 1
+      continue
+    }
+    const valueStart = pos
+    while (pos < tag.length && !isSpace(tag[pos]) && !'"\'=<>`'.includes(tag[pos])) pos++
+    if (pos === valueStart) continue
+    attributes[name.toLowerCase()] = decodeHTMLAttribute(tag.slice(valueStart, pos))
   }
 
   return attributes
@@ -53,8 +90,8 @@ function faviconScore(attributes) {
 export function extractFaviconUrl(html, pageUrl) {
   const candidates = []
 
-  for (const match of html.matchAll(/<link\b[^>]*>/gi)) {
-    const attributes = parseAttributes(match[0])
+  for (const { tag } of openingTags(html, ['link'])) {
+    const attributes = parseAttributes(tag)
     const rel = new Set((attributes.rel ?? '').toLowerCase().split(/\s+/))
     if (!rel.has('icon') || !attributes.href) continue
 

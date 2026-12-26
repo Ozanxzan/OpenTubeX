@@ -637,6 +637,85 @@ export async function getLocalSearchContinuation(continuationData) {
 const WATCH_PAGE_RETRY_DELAY_MS = 10 * 60_000
 
 /**
+ * The player ID a page's player script address names, as matching
+ * `<script[^>]+src="[^">]+player\/([^/]+)\/[^"]+\/base.js"` did, in the
+ * order its backtracking settled: the leftmost script tag stretch between
+ * two `>` that can match, within it the last `src="` the greedy `[^>]+`
+ * reaches, and within that value the last `player/` the greedy `[^">]+`
+ * reaches whose ID is followed by `/base.js"` after at least one
+ * non-quote character, with no quote before that closing one. Script
+ * starts in one stretch share its `>` and the earliest sees every `src="`
+ * the later ones do, so only it is tried. The `player/` occurrences that
+ * can complete are gathered once and looked up by position, so a page of
+ * repeated `<script src="x` without any `>` or closing quote is not
+ * rescanned for every one of them, which matching the pattern was
+ * quadratic in. Exported for tests.
+ * @param {string} htmlPage
+ * @returns {string | undefined}
+ */
+export function extractPlayerId(htmlPage) {
+  const positions = (/** @type {string} */ text) => {
+    const found = []
+    for (let index = htmlPage.indexOf(text); index !== -1; index = htmlPage.indexOf(text, index + 1)) {
+      found.push(index)
+    }
+    return found
+  }
+  const quotes = positions('"')
+  const lowerBound = (/** @type {number[]} */ list, /** @type {number} */ from) => {
+    let low = 0
+    let high = list.length
+    while (low < high) {
+      const middle = (low + high) >> 1
+      if (list[middle] < from) low = middle + 1
+      else high = middle
+    }
+    return low
+  }
+  const firstAtOrAfter = (/** @type {number[]} */ list, /** @type {number} */ from) => {
+    const index = lowerBound(list, from)
+    return index < list.length ? list[index] : Infinity
+  }
+  const players = []
+  for (let index = htmlPage.indexOf('player/'); index !== -1; index = htmlPage.indexOf('player/', index + 1)) {
+    const idStart = index + 'player/'.length
+    const slash = htmlPage.indexOf('/', idStart)
+    if (slash <= idStart) continue
+    const quote = firstAtOrAfter(quotes, slash + 1)
+    if (quote - '/base.js'.length < slash + 2 || !htmlPage.startsWith('/base.js', quote - '/base.js'.length)) continue
+    players.push({ index, id: htmlPage.slice(idStart, slash) })
+  }
+  if (players.length === 0) return undefined
+  const sources = positions('src="')
+  let pos = 0
+  for (;;) {
+    // The pattern needs no `>` at all, so the stretch after the last one,
+    // or the whole page without any, is a stretch like the others
+    const gt = htmlPage.indexOf('>', pos)
+    const close = gt === -1 ? htmlPage.length : gt
+    const script = htmlPage.indexOf('<script', pos)
+    if (script !== -1 && script < close) {
+      for (let i = lowerBound(sources, close) - 1; i >= 0 && sources[i] >= script + 8; i--) {
+        const value = sources[i] + 'src="'.length
+        const valueEnd = Math.min(close, firstAtOrAfter(quotes, value))
+        // The last completing `player/` that fits in the value
+        let low = 0
+        let high = players.length
+        while (low < high) {
+          const middle = (low + high) >> 1
+          if (players[middle].index <= valueEnd - 'player/'.length) low = middle + 1
+          else high = middle
+        }
+        const player = players[low - 1]
+        if (player && player.index >= value + 1) return player.id
+      }
+    }
+    if (gt === -1) return undefined
+    pos = close + 1
+  }
+}
+
+/**
  * @param {string} url
  * @param {string} kind
  * @param {(input, init) => Promise<Response>} fetchFunc
@@ -711,7 +790,7 @@ async function getHTMLPage(url, kind, fetchFunc, language = 'en') {
 
   let playerId = ytConfig.PLAYER_JS_URL?.match(/player\/([^/]+)\//)?.[1]
 
-  playerId ??= htmlPage.match(/<script[^>]+src="[^">]+player\/([^/]+)\/[^"]+\/base.js"/)?.[1]
+  playerId ??= extractPlayerId(htmlPage)
 
   return {
     htmlPage,

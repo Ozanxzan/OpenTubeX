@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { boundedText, count, dateTimestamp, decodeEntities, httpsUrl, siteUrl, sortNewestFirst, stripTags, unixTimestamp } from '../../src/platforms/normalize.js'
+import { boundedText, count, dateTimestamp, decodeEntities, httpsUrl, openingTags, siteUrl, sortNewestFirst, stripTags, unixTimestamp } from '../../src/platforms/normalize.js'
 import { platformRequest } from '../../src/platforms/request.js'
 
 test('keeps https addresses without credentials, normalized', () => {
@@ -33,6 +33,19 @@ test('decodes character references and strips tags', () => {
   assert.equal(stripTags('a<b>c<d'), 'ac<d')
   assert.equal(stripTags('a > b'), 'a > b')
   assert.equal(stripTags('<'.repeat(100_000)), '<'.repeat(100_000))
+  assert.equal(stripTags('a<b>c<d', ' '), 'a c<d')
+})
+
+test('finds opening tags without rescanning an unclosed page', () => {
+  const html = '<p><LINK rel="icon" href="/a.png"><linkx href="/b.png"><meta property="og:image"><link href="/c.png"'
+  assert.deepEqual([...openingTags(html, ['link', 'meta'])].map(({ tag }) => tag), [
+    '<LINK rel="icon" href="/a.png">',
+    '<meta property="og:image">'
+  ])
+  // A page of tag starts that never close one is read once, not once per start
+  assert.deepEqual([...openingTags('<link '.repeat(100_000), ['link'])], [])
+  // The Kelvin sign is not a `k` to a pattern without the unicode flag
+  assert.deepEqual([...openingTags('<lin\u212a href="/a.png">', ['link'])], [])
 })
 
 test('platform requests keep the cancellation of both signals and report it as cancellation', async () => {

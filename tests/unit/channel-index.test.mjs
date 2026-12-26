@@ -327,3 +327,8 @@ test('a background indexer request that never answers fails the channel, and pag
   })
   assert.deepEqual(parts, [[430, false]])
 })
+
+test('reads post text for search without rescanning unclosed tags', () => {
+  assert.equal(channelIndex.channelIndexItemTitle({ postText: 'a<b>c &amp; d<e' }), 'a c & d<e')
+  assert.equal(channelIndex.channelIndexItemTitle({ postText: '<'.repeat(100_000) }).length, 100_000)
+})

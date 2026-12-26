@@ -1,5 +1,7 @@
 import { Marked } from 'marked'
 
+import { equalsAsciiFolded, isTagStart } from '../../platforms/normalize.js'
+
 const GITHUB_ALERT_TYPES = /NOTE|TIP|IMPORTANT|WARNING|CAUTION/i
 const GITHUB_ISSUE_URL_PATTERN = /^https:\/\/github\.com\/([\w.-]+)\/([\w.-]+)\/issues\/(\d+)\/?$/i
 const LOCAL_REPOSITORY = 'opentubex/opentubex'
@@ -129,9 +131,100 @@ export function createReleaseNotesMarkdown({ extensions = [], renderLink = rende
   })
 }
 
-const PICTURE = /<picture\b[^>]*>([\s\S]*?)<\/picture>/gi
-// Quoted attribute values, such as alt text, can contain >.
-const TAG_ATTRIBUTES = String.raw`(?:[^>"']|"[^"]*"|'[^']*')*>`
+/**
+ * Where a tag's attributes end, as matching `(?:[^>"']|"[^"]*"|'[^']*')*>`
+ * from a position did: quoted attribute values, such as alt text, can
+ * contain `>`, and a quoted value ends at its first closing quote, so the
+ * scan from a position is forced. It jumps from each `>` or quote to the
+ * next through their positions and remembers where each position it
+ * visited ends, so a picture full of `<img ` that never closes a tag, or
+ * of quoted values, is not rescanned for every tag start, which matching
+ * the pattern was quadratic in.
+ * @param {string} content
+ * @returns {(from: number) => number} the index after the closing `>`, or -1
+ */
+function quotedTagEnd(content) {
+  const positions = (/** @type {string} */ char) => {
+    const found = []
+    for (let index = content.indexOf(char); index !== -1; index = content.indexOf(char, index + 1)) {
+      found.push(index)
+    }
+    return found
+  }
+  const closers = positions('>')
+  const quotes = { '"': positions('"'), "'": positions("'") }
+  const firstAtOrAfter = (/** @type {number[]} */ list, /** @type {number} */ from) => {
+    let low = 0
+    let high = list.length
+    while (low < high) {
+      const middle = (low + high) >> 1
+      if (list[middle] < from) low = middle + 1
+      else high = middle
+    }
+    return low < list.length ? list[low] : Infinity
+  }
+  const ends = new Map()
+  return (from) => {
+    const visited = []
+    let pos = from
+    let end
+    for (;;) {
+      if (ends.has(pos)) {
+        end = ends.get(pos)
+        break
+      }
+      visited.push(pos)
+      const next = Math.min(
+        firstAtOrAfter(closers, pos),
+        firstAtOrAfter(quotes['"'], pos),
+        firstAtOrAfter(quotes["'"], pos)
+      )
+      if (next === Infinity) {
+        end = -1
+        break
+      }
+      if (content[next] === '>') {
+        end = next + 1
+        break
+      }
+      const close = firstAtOrAfter(quotes[/** @type {'"' | "'"} */ (content[next])], next + 1)
+      if (close === Infinity) {
+        end = -1
+        break
+      }
+      pos = close + 1
+    }
+    for (const visitedPos of visited) ends.set(visitedPos, end)
+    return end
+  }
+}
+
+/**
+ * The tags `<name\b(?:[^>"']|"[^"]*"|'[^']*')*>` of a picture's content in
+ * order, without overlapping, as matching them with a global
+ * case-insensitive pattern did.
+ * @param {string} content
+ * @param {string} name lowercase tag name
+ * @returns {Generator<string>}
+ */
+function * quotedTags(content, name) {
+  const tagEnd = quotedTagEnd(content)
+  let pos = 0
+  for (;;) {
+    let index = content.indexOf('<', pos)
+    while (index !== -1 && !isTagStart(content, name, index)) {
+      index = content.indexOf('<', index + 1)
+    }
+    if (index === -1) return
+    const end = tagEnd(index + 1 + name.length)
+    if (end === -1) {
+      pos = index + 1
+      continue
+    }
+    yield content.slice(index, end)
+    pos = end
+  }
+}
 
 /**
  * Replaces each picture element with its img, showing the source for the
@@ -143,11 +236,43 @@ const TAG_ATTRIBUTES = String.raw`(?:[^>"']|"[^"]*"|'[^']*')*>`
  * @returns {string}
  */
 export function resolvePictureColorScheme(html, colorScheme) {
-  return html.replaceAll(PICTURE, (picture, content) => {
-    const img = new RegExp(`<img\\b${TAG_ATTRIBUTES}`, 'i').exec(content)?.[0] ?? ''
-    const source = content.match(new RegExp(`<source\\b${TAG_ATTRIBUTES}`, 'gi'))
-      ?.find(tag => new RegExp(`\\bmedia=(["'])\\(prefers-color-scheme:\\s*${colorScheme}\\)\\1`, 'i').test(tag))
+  // The picture elements in order, as replacing
+  // `<picture\b[^>]*>([\s\S]*?)<\/picture>` globally and case-insensitively
+  // did. Picture starts between two `>` share the tag end at the second
+  // one, so only the earliest of them can be the pattern's leftmost match
+  // in that stretch, and its content ends at the first closing tag after
+  // it; a stretch whose picture has no closing tag after it means no
+  // later stretch has one either. Scanning stretch by stretch instead
+  // keeps notes of repeated `<picture ` without any `>`, or of pictures
+  // without a closing tag, from rescanning the rest for every one of
+  // them, which was quadratic.
+  let result = ''
+  let pos = 0
+  for (;;) {
+    let found = null
+    for (let chunkStart = pos; !found;) {
+      const close = html.indexOf('>', chunkStart)
+      if (close === -1) return result + html.slice(pos)
+      let start = html.indexOf('<', chunkStart)
+      while (start !== -1 && start < close && !isTagStart(html, 'picture', start)) {
+        start = html.indexOf('<', start + 1)
+      }
+      if (start === -1 || start >= close) {
+        chunkStart = close + 1
+        continue
+      }
+      let contentEnd = html.indexOf('<', close + 1)
+      while (contentEnd !== -1 && !equalsAsciiFolded(html, contentEnd, '</picture>')) {
+        contentEnd = html.indexOf('<', contentEnd + 1)
+      }
+      if (contentEnd === -1) return result + html.slice(pos)
+      found = { start, content: html.slice(close + 1, contentEnd), end: contentEnd + '</picture>'.length }
+    }
+    const img = quotedTags(found.content, 'img').next().value ?? ''
+    const source = [...quotedTags(found.content, 'source')]
+      .find(tag => new RegExp(`\\bmedia=(["'])\\(prefers-color-scheme:\\s*${colorScheme}\\)\\1`, 'i').test(tag))
     const url = source && /\bsrcset=(["'])\s*(\S+?)[\s,"']/i.exec(source)?.[2]
-    return url ? img.replace(/\bsrc=(["']).*?\1/i, `src="${url}"`) : img
-  })
+    result += html.slice(pos, found.start) + (url ? img.replace(/\bsrc=(["']).*?\1/i, `src="${url}"`) : img)
+    pos = found.end
+  }
 }

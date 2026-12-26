@@ -2,7 +2,7 @@ import bilibili from '../platforms/bilibili.js'
 import dailymotion from '../platforms/dailymotion.js'
 import kick from '../platforms/kick.js'
 import twitch from '../platforms/twitch.js'
-import { httpsUrl } from '../platforms/normalize.js'
+import { equalsAsciiFolded, httpsUrl, isTagStart, openingTags } from '../platforms/normalize.js'
 import { readLimitedText } from '../platforms/request.js'
 import { findPlatformByHost } from '../platforms/routes.js'
 import { withRequestTimeout } from '../sharedUtils.js'
@@ -138,6 +138,68 @@ export async function resolveYtDlpCreatorAvatarUrl(info, fetchPage) {
   }
 }
 
+const REHYDRATION_ID = '__universal_data_for_rehydration__'
+
+/**
+ * The content of a TikTok page's rehydration script, as matching
+ * `<script\b[^>]*\bid=["']__UNIVERSAL_DATA_FOR_REHYDRATION__["'][^>]*>([\s\S]*?)<\/script>`
+ * case-insensitively did. Script starts between two `>` share the tag end
+ * at the second one, and the earliest of them sees every `id` the later
+ * ones do, so only it can be the pattern's leftmost match in that stretch;
+ * a stretch whose script has the `id` but no closing tag after it means no
+ * later stretch has one either. Scanning stretch by stretch instead keeps
+ * a page of repeated `<script ` without any `>`, or of rehydration scripts
+ * without a closing tag, from rescanning the rest of the page for every
+ * one of them, which was quadratic. Exported for tests.
+ * @param {string} body
+ * @returns {string | null}
+ */
+export function tiktokRehydrationScript(body) {
+  let pos = 0
+  for (;;) {
+    const close = body.indexOf('>', pos)
+    if (close === -1) return null
+    let start = body.indexOf('<', pos)
+    while (start !== -1 && start < close && !isTagStart(body, 'script', start)) {
+      start = body.indexOf('<', start + 1)
+    }
+    if (start !== -1 && start < close && hasRehydrationId(body, start, close)) {
+      for (let end = body.indexOf('<', close + 1); end !== -1; end = body.indexOf('<', end + 1)) {
+        if (equalsAsciiFolded(body, end, '</script>')) return body.slice(close + 1, end)
+      }
+      return null
+    }
+    pos = close + 1
+  }
+}
+
+/**
+ * Whether a script tag between its start and its closing `>` carries the
+ * rehydration `id`, as `[^>]*\bid=["']__UNIVERSAL_DATA_FOR_REHYDRATION__["'][^>]*`
+ * matched within it. Which occurrence the greedy `[^>]*` settled on does
+ * not change the content after the tag, so any of them counts.
+ * @param {string} body
+ * @param {number} start the `<` of the script tag
+ * @param {number} close its closing `>`
+ */
+function hasRehydrationId(body, start, close) {
+  // `id="` and the closing quote around the name
+  const length = REHYDRATION_ID.length + 5
+  for (let index = start + 7; index + length <= close; index++) {
+    const before = body.charCodeAt(index - 1)
+    const boundary = !((before >= 48 && before <= 57) || (before >= 65 && before <= 90) ||
+      (before >= 97 && before <= 122) || before === 95)
+    if (!boundary || !equalsAsciiFolded(body, index, 'id=') ||
+      (body[index + 3] !== '"' && body[index + 3] !== "'") ||
+      !equalsAsciiFolded(body, index + 4, REHYDRATION_ID) ||
+      (body[index + length - 1] !== '"' && body[index + length - 1] !== "'")) {
+      continue
+    }
+    return true
+  }
+  return false
+}
+
 /**
  * The avatar on the profile page of a SoundCloud or TikTok creator, whose
  * platforms have no lookup.
@@ -161,13 +223,18 @@ async function scrapeCreatorAvatar(pageUrl, uploaderUrl, fetchPage) {
   const body = await readLimitedText(response, MAX_RESPONSE_BYTES)
 
   if (source === 'tiktok') {
-    const script = body.match(/<script\b[^>]*\bid=["']__UNIVERSAL_DATA_FOR_REHYDRATION__["'][^>]*>([\s\S]*?)<\/script>/i)?.[1]
+    const script = tiktokRehydrationScript(body)
     const avatar = script?.match(/"avatarThumb":"((?:\\.|[^"\\])*)"/)?.[1]
     return avatar ? httpsUrl(JSON.parse(`"${avatar}"`)) || null : null
   }
 
-  const imageMeta = [...body.matchAll(/<meta\b[^>]*>/gi)].find(([tag]) =>
-    /\b(?:property|name)=["']og:image["']/i.test(tag))?.[0]
+  let imageMeta
+  for (const { tag } of openingTags(body, ['meta'])) {
+    if (/\b(?:property|name)=["']og:image["']/i.test(tag)) {
+      imageMeta = tag
+      break
+    }
+  }
   const imageUrl = httpsUrl(imageMeta?.match(/\bcontent=["']([^"']+)/i)?.[1]?.replaceAll('&amp;', '&'))
   return imageUrl.includes('/avatars-') ? imageUrl : null
 }

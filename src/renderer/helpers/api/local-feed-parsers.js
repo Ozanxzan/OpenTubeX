@@ -62,13 +62,39 @@ export function boundLocalHtml(html, maxLength = MAX_POST_TEXT_LENGTH) {
   if (html.length <= maxLength) {
     return html
   }
-  const cutAt = (/** @type {number} */ length) => html.slice(0, length)
-    .replace(/<[^>]*$/, '')
-    .replace(/&[#\w]*$/, '')
-    .replace(/[\uD800-\uDBFF]$/, '')
+  const cutAt = (/** @type {number} */ length) => {
+    const cut = html.slice(0, length)
+    // Dropping a partial tag at the end, as replacing `<[^>]*$` did: the
+    // match starts at the first `<` after the last `>`. The pattern
+    // retried from every `<` before a `>` at the very end, which was
+    // quadratic in the bound.
+    const partial = cut.indexOf('<', cut.lastIndexOf('>') + 1)
+    return (partial === -1 ? cut : cut.slice(0, partial))
+      .replace(/&[#\w]*$/, '')
+      .replace(/[\uD800-\uDBFF]$/, '')
+  }
   const openTagsIn = (/** @type {string} */ text) => {
     const openTags = []
-    for (const [, closing, tag] of text.matchAll(/<(\/?)(a|b|i|s)(?:\s[^>]*)?>/g)) {
+    // The link and formatting tags in order, as matching
+    // `<(\/?)(a|b|i|s)(?:\s[^>]*)?>` globally did. A tag with attributes
+    // ends at the first `>` after it, and one with no `>` after it means
+    // no later one has one either, so searching for that `>` instead
+    // keeps a cut of repeated `<a ` without any `>` from rescanning the
+    // rest of the cut for every one of them, which was quadratic.
+    for (let index = text.indexOf('<'); index !== -1; index = text.indexOf('<', index + 1)) {
+      const closing = text[index + 1] === '/'
+      const tag = text[index + (closing ? 2 : 1)]
+      if (tag !== 'a' && tag !== 'b' && tag !== 'i' && tag !== 's') continue
+      const after = text[index + (closing ? 3 : 2)]
+      if (after === '>') {
+        index += closing ? 3 : 2
+      } else if (after !== undefined && /\s/.test(after)) {
+        const close = text.indexOf('>', index + 1)
+        if (close === -1) break
+        index = close
+      } else {
+        continue
+      }
       if (closing) {
         if (openTags.at(-1) === tag) openTags.pop()
       } else {

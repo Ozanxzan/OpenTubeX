@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { boundedPlatformFetch, completeYtDlpCreator, getCreatorUrl, getTwitchCreatorUrl, resolveYtDlpCreatorAvatarUrl } from '../../src/main/ytDlpCreatorAvatar.js'
+import { boundedPlatformFetch, completeYtDlpCreator, getCreatorUrl, getTwitchCreatorUrl, resolveYtDlpCreatorAvatarUrl, tiktokRehydrationScript } from '../../src/main/ytDlpCreatorAvatar.js'
 import { TWITCH_WEB_CLIENT_ID } from '../../src/twitchGql.js'
 
 /** @param {string} login */
@@ -204,4 +204,19 @@ test('names the streamer of Bilibili live rooms, whose metadata names nobody', a
     return Response.json({ code: 0, data: { info: { uid: 1 } } })
   }), video)
   assert.equal(requests, 0)
+})
+
+test('reads the TikTok rehydration script without rescanning an unclosed page', () => {
+  assert.equal(tiktokRehydrationScript('<script id="__UNIVERSAL_DATA_FOR_REHYDRATION__">{"a":1}</script>'), '{"a":1}')
+  assert.equal(tiktokRehydrationScript("<SCRIPT data-id='__universal_data_for_rehydration__'></SCRIPT>"), '')
+  // The earliest script start of a stretch sees the id a later one carries
+  assert.equal(
+    tiktokRehydrationScript('<script <script id="__UNIVERSAL_DATA_FOR_REHYDRATION__">x</script>'),
+    'x'
+  )
+  assert.equal(tiktokRehydrationScript('<script xid="__UNIVERSAL_DATA_FOR_REHYDRATION__">x</script>'), null)
+  // Repeated unclosed starts, and rehydration scripts with no closing tag,
+  // are each read once, not once per start
+  assert.equal(tiktokRehydrationScript('<script '.repeat(100_000)), null)
+  assert.equal(tiktokRehydrationScript('<script id="__UNIVERSAL_DATA_FOR_REHYDRATION__">x'.repeat(20_000)), null)
 })

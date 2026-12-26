@@ -3,6 +3,7 @@ import { EventEmitter } from 'node:events'
 import test from 'node:test'
 
 import {
+  extractFaviconUrl,
   fetchFaviconDataUrl,
   requestWithoutRedirects,
   resolveFaviconUrl,
@@ -212,4 +213,17 @@ test('proxied requests report redirects instead of following them', async () => 
   const response = await requestWithoutRedirects(request, 'https://cdn.example.net/icon.png', {})
   assert.equal(response.status, 302)
   assert.equal(response.headers.get('location'), 'http://192.168.1.1/icon.png')
+})
+
+test('reads declared icons from a page whose tags never close', () => {
+  // Repeated unclosed tag starts, a single huge attribute name, and an
+  // unclosed value are each read once, not once per character
+  assert.equal(extractFaviconUrl('<link '.repeat(100_000), 'https://example.com/'), null)
+  assert.equal(extractFaviconUrl(`<link ${'a'.repeat(100_000)}>`, 'https://example.com/'), null)
+  assert.equal(extractFaviconUrl(`<link href="${'x'.repeat(100_000)}>`, 'https://example.com/'), null)
+  // An unclosed value does not hide the attributes after it
+  assert.equal(
+    extractFaviconUrl('<link rel=icon href="x href=/ok.png>', 'https://example.com/'),
+    'https://example.com/ok.png'
+  )
 })

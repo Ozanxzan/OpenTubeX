@@ -133,6 +133,11 @@ test('bounds HTML expanded after the runs without splitting markup or an emoji',
   assert.ok(nested.endsWith('</i></b>'))
   assert.equal(boundLocalHtml('real <b>text</b>'), 'real <b>text</b>')
   assert.equal(boundLocalHtml(`${'x'.repeat(19_999)}😀${big}`).length, 19_999)
+  // A cut of repeated unclosed formatting tags, or with its only `>` at
+  // the very end, is read once, not once per tag start
+  assert.equal(boundLocalHtml('<a '.repeat(20_000)), '')
+  assert.equal(boundLocalHtml(`${'<a '.repeat(6666)}>x`.repeat(2)), '')
+  assert.equal(boundLocalHtml(`<b>${'x'.repeat(30_000)}`), `<b>${'x'.repeat(19_993)}</b>`)
 })
 
 test('joins only the emoji search terms that fit the alt text', () => {

@@ -10,8 +10,8 @@ import { extractAssignedJsonObject, extractCallJsonObject } from '../../src/rend
 const source = await readFile(new URL('../../src/renderer/helpers/api/local.js', import.meta.url), 'utf8')
 
 function extract(name) {
-  const start = source.search(new RegExp(`^(?:async )?function ${name}\\(`, 'm'))
-  return source.slice(start, source.indexOf('\n}\n', start) + 2)
+  const start = source.search(new RegExp(`^(?:export )?(?:async )?function ${name}\\(`, 'm'))
+  return source.slice(start, source.indexOf('\n}\n', start) + 2).replace(/^export /, '')
 }
 
 const HTML_PAGE = '<script>ytcfg.set({"INNERTUBE_CONTEXT":{}});window.ytAtN({"challenge":"c"});var ytInitialData = {"contents":{"twoColumnWatchNextResults":{"results":{"results":{"contents":[{"videoPrimaryInfoRenderer":{}}]}}}}};</script>'
@@ -52,7 +52,7 @@ function loader(redirectedPages, htmlPage = HTML_PAGE, postIds = {}) {
     extractCallJsonObject,
     console: { warn() {}, error() {} },
   }
-  const functions = ['limitRawPlayerResponse', 'getHTMLPage', 'createPostIdError', 'getWatchHTMLWatchPage', 'retryRefusedWatchNext', 'getWatchPageNextResponse', 'loadWatchNext']
+  const functions = ['extractPlayerId', 'limitRawPlayerResponse', 'getHTMLPage', 'createPostIdError', 'getWatchHTMLWatchPage', 'retryRefusedWatchNext', 'getWatchPageNextResponse', 'loadWatchNext']
   const { getWatchHTMLWatchPage, loadWatchNext } = compileFunction(
     `${functions.map(extract).join('\n')}\nreturn { getWatchHTMLWatchPage, loadWatchNext }`,
     Object.keys(dependencies)
@@ -187,4 +187,20 @@ test('config and challenge strings containing call terminators do not truncate t
   const result = await load('testVideo01')
   assert.equal(result.ytConfig.note, 'code }); inside')
   assert.deepEqual(result.initialAttestationData, { challenge: 'x }) y' })
+})
+
+test('reads the player ID from the page script without rescanning an unclosed page', () => {
+  const extractPlayerId = compileFunction(`${extract('extractPlayerId')}\nreturn extractPlayerId`)()
+  assert.equal(
+    extractPlayerId('<script src="https://www.youtube.com/s/player/abc123/player_ias.vflset/en_US/base.js"></script>'),
+    'abc123'
+  )
+  // The last src the greedy tag scan reaches wins, as the pattern's
+  // backtracking settled, and no closing `>` is needed at all
+  assert.equal(
+    extractPlayerId('<script src="x/player/first/a/base.js" src="x/player/second/a/base.js"'),
+    'second'
+  )
+  assert.equal(extractPlayerId('<script src="x'.repeat(100_000)), undefined)
+  assert.equal(extractPlayerId('<script '.repeat(100_000)), undefined)
 })

@@ -1,5 +1,6 @@
 // @ts-check
 
+import { stripTags } from './platforms/normalize.js'
 import { isRecord } from './sharedUtils.js'
 
 /**
@@ -94,7 +95,9 @@ const HTML_ENTITIES = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '
  * @param {string} html
  */
 function textOf(html) {
-  return html.replaceAll(/<[^>]*>/g, ' ').replaceAll(/&(?:amp|lt|gt|quot|#39);/g, entity => HTML_ENTITIES[entity])
+  // stripTags scans by index: replacing `<[^>]*>` retried from every `<`
+  // of a post that never closes one, which was quadratic in its length
+  return stripTags(html, ' ').replaceAll(/&(?:amp|lt|gt|quot|#39);/g, entity => HTML_ENTITIES[entity])
     .replaceAll(/\s+/g, ' ').trim()
 }
 

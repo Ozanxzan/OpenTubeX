@@ -6,6 +6,7 @@ import { strToU8, Zip, ZipDeflate, ZipPassThrough, zipSync } from 'fflate'
 
 import { forEachSelectedTakeoutZipEntry, forEachTakeoutImportEntry, forEachTakeoutPlaylistFile, isSupportedTakeoutEntry, listYouTubeTakeoutZipEntries, parseTakeoutPlaylistCsv, parseTakeoutPlaylistMetadataCsv, readTakeoutPlaylistMetadata, sniffTakeoutEntry } from '../../src/renderer/helpers/youtube-takeout-zip.js'
 import { readZipDirectory, readZipEntry, UnsupportedZipEntryError } from '../../src/renderer/helpers/zip-reader.js'
+import { setUpComponent } from '../helpers/mount-component.mjs'
 
 /** Set the uncompressed size that the central directory records for the archive's first entry. */
 function setFirstEntrySize(archive, size) {
@@ -15,39 +16,39 @@ function setFirstEntrySize(archive, size) {
 }
 
 test('does not announce complete success after an empty playlist fails and a later playlist succeeds', async () => {
-  const source = await readFile(new URL('../../src/renderer/components/Settings/Data/DataSettings.vue', import.meta.url), 'utf8')
   const messages = []
   const imported = []
-  const busy = { value: false }
-  let closed = false
-  const context = vm.createContext({
-    takeoutBusy: busy,
-    takeoutPreviewReady: { value: true },
-    selectedTakeoutTypes: { value: ['playlists'] },
-    takeoutEntries: { value: [] },
-    takeoutFile: { value: new Blob() },
-    forEachTakeoutImportEntry: async (_file, _types, _entries, onEntry, onError) => {
-      for (const name of ['Failed', 'Success']) {
-        try { await onEntry({ type: 'playlists', playlist: { playlistName: name } }) } catch (error) { onError(error, 'playlists', `playlists/${name}-videos.csv`) }
-      }
+  const settings = await setUpComponent('src/renderer/components/Settings/Data/DataSettings.vue', {
+    stand: {
+      forEachTakeoutImportEntry: async (_file, _types, _entries, onEntry, onError) => {
+        for (const name of ['Failed', 'Success']) {
+          try { await onEntry({ type: 'playlists', playlist: { playlistName: name } }) } catch (error) { onError(error, 'playlists', `playlists/${name}-videos.csv`) }
+        }
+      },
+      store: {
+        getters: { getActiveDataScope: null, getAllPlaylists: [] },
+        dispatch: async (_action, playlist) => {
+          imported.push(playlist.playlistName)
+          if (playlist.playlistName === 'Failed') { throw new Error('Database write failed') }
+          return true
+        },
+      },
+      showToast: options => messages.push(options.message),
+      getDataScope: () => null,
+      dataScopeLoading: () => null,
     },
-    importExternalPlaylist: async playlist => {
-      imported.push(playlist.playlistName)
-      if (playlist.playlistName === 'Failed') { throw new Error('Database write failed') }
-    },
-    console: { error() {} },
-    t: key => key,
-    showToast: options => messages.push(options.message),
-    closeTakeoutImport: () => { closed = true },
-    getDataScope: () => null,
-    importScopeChanged: () => false,
   })
-  vm.runInContext(source.slice(source.indexOf('async function importSelectedTakeoutData()'), source.indexOf('async function promptAndWriteToFile(')), context)
-  await context.importSelectedTakeoutData()
+  settings.showTakeoutImport.value = true
+  settings.takeoutFile.value = new Blob()
+  settings.selectedTakeoutTypes.value = ['playlists']
+  settings.takeoutPreview.value = [{ category: 'playlists' }]
+  await settings.importSelectedTakeoutData()
   assert.deepEqual(imported, ['Failed', 'Success'])
   assert.deepEqual(messages, ['Settings.Data Settings.Unable to read file: playlists/Failed-videos.csv'])
-  assert.equal(closed, true)
-  assert.equal(busy.value, false)
+  assert.equal(settings.showTakeoutImport.value, false)
+  assert.equal(settings.takeoutFile.value, null)
+  assert.deepEqual(settings.selectedTakeoutTypes.value, [])
+  assert.equal(settings.takeoutBusy.value, false)
 })
 
 test('uses Takeout metadata instead of the sanitized video filename', () => {
