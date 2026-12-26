@@ -183,8 +183,23 @@ function parsePlaylist(value) {
   if (playlist.kind !== 'playlist' || !id || !url || isPrivate(playlist)) return null
   const user = object(playlist.user)
   const tracks = Array.isArray(playlist.tracks) ? playlist.tracks : []
-  // Like SoundCloud, sets without artwork show the artwork of their first track
-  const trackArtwork = tracks.map(track => image(object(track).artwork_url)).find(Boolean)
+  const artwork = image(playlist.artwork_url)
+  // Like SoundCloud, sets without artwork show the artwork of their first
+  // track that has one; the rest of a set naming very many tracks is not
+  // looked at, and values that can't be an https address are skipped
+  // without parsing them as one. Bare tracks are skipped however many
+  // there are, but a set naming endless unusable addresses must not keep
+  // the lookup parsing them
+  let trackArtwork = ''
+  let unusable = 0
+  if (!artwork) {
+    for (const track of tracks) {
+      const url = object(track).artwork_url
+      if (typeof url !== 'string' || !/^\s*https:/i.test(url)) continue
+      trackArtwork = image(url)
+      if (trackArtwork || ++unusable >= 50) break
+    }
+  }
   const avatar = image(user.avatar_url)
   const itemCount = count(playlist.track_count)
   return {
@@ -195,7 +210,7 @@ function parsePlaylist(value) {
     author: boundedText(user.username, MAX_DISPLAY_NAME_LENGTH),
     channelId: idString(user.id) || idString(playlist.user_id),
     ...(avatar ? { authorAvatar: avatar } : {}),
-    thumbnail: image(playlist.artwork_url) || trackArtwork || avatar,
+    thumbnail: artwork || trackArtwork || avatar,
     ...(itemCount === undefined ? {} : { itemCount })
   }
 }
@@ -535,9 +550,15 @@ async function getPlaylist(fetcher, id, continuation, signal) {
     const filled = new Map()
     if (missing.length > 0) {
       requests++
-      // Tracks that were deleted or made private are left out of the answer
+      // Tracks that were deleted or made private are left out of the answer.
+      // Only the tracks that were asked for are kept, however many the
+      // answer names
+      const wanted = new Set(missing)
       const found = await api(fetcher, apiUrl('/tracks', { ids: missing.join(',') }), signal)
-      for (const track of Array.isArray(found) ? found : []) filled.set(idString(object(track).id), track)
+      for (const track of Array.isArray(found) ? found : []) {
+        const id = idString(object(track).id)
+        if (wanted.has(id)) filled.set(id, track)
+      }
     }
 
     const results = slice

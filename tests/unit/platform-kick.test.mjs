@@ -245,3 +245,31 @@ test('waits out a rate limit whose answer cannot be cancelled', async t => {
   assert.deepEqual(await waiting, { live: [], failed: [] })
   assert.equal(requests, 2)
 })
+
+test('keeps only the search results and latest videos Kick sends at once', async () => {
+  const many = Array.from({ length: 5000 }, (_, index) => index)
+
+  // Search sends its best 20 channels at once, with no next page, however
+  // many the answer names
+  const search = fakeFetch({
+    'kick.com/api/search': { channels: many.map(index => ({ slug: `user${index}`, user: { username: `User${index}` } })) }
+  })
+  const found = await kick.search(search.fetch, 'user', 'channels', null)
+  assert.deepEqual(found.results.map(({ channel }) => channel.id), many.slice(0, 20).map(index => `user${index}`))
+  assert.equal(found.continuation, null)
+
+  // A channel's videos are its latest 30 at once, also with no next page
+  const videoId = index => `${String(index).padStart(8, '0')}-89ab-4def-8123-456789abcdef`
+  const { fetch } = fakeFetch({
+    'kick.com/api/v2/channels/example-user': channel(),
+    'web.kick.com/api/v1/channels/1001/videos': { data: many.map(index => video(videoId(index))) }
+  })
+  const { channel: loaded, page } = await kick.getChannelWithPage(fetch, 'example-user', 'videos')
+  const videos = await page
+  assert.deepEqual(videos.results.map(({ item }) => item.id), many.slice(0, 30).map(videoId))
+  assert.equal(videos.continuation, null)
+  // The same list through the channel page, without the feed's rate limit,
+  // whose clock the rate limit test above moved to 2031
+  const again = await kick.getChannelPage(fetch, loaded, 'videos', null)
+  assert.deepEqual(again.results.map(({ item }) => item.id), many.slice(0, 30).map(videoId))
+})

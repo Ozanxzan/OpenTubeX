@@ -344,3 +344,71 @@ test('keeps only the page of tracks that was asked for', async () => {
     many.slice(0, 20).map(({ id }) => String(id)))
   assert.equal(page.continuation, next)
 })
+
+test('shows the first track artwork of a set that names very many tracks', async () => {
+  const set = (artworkUrl, tracks) => ({
+    kind: 'playlist',
+    id: 9,
+    title: 'Set',
+    permalink_url: 'https://soundcloud.com/artist/sets/set',
+    artwork_url: artworkUrl,
+    track_count: tracks.length,
+    user: { id: 183, username: 'Artist' },
+    tracks
+  })
+  const bare = Array.from({ length: 5000 }, (_, index) => ({ kind: 'track', id: index + 1 }))
+  const later = Array.from({ length: 5000 }, () => ({ artwork_url: 'https://i1.sndcdn.com/artworks-2-large.jpg' }))
+  const search = playlist => soundcloud.search(
+    fakeSoundCloud({ '/search/playlists': () => ({ collection: [playlist], next_href: null }) }).fetcher,
+    'night', 'playlists', null)
+
+  // Bare and unusable entries before it don't hide the first artwork, and
+  // the tracks after it don't replace it
+  const first = await search(set(null, [
+    ...bare,
+    { artwork_url: 'not an address' },
+    { artwork_url: 'https://[' },
+    { artwork_url: 'https://i1.sndcdn.com/artworks-1-large.jpg' },
+    ...later
+  ]))
+  assert.equal(first.results[0].playlist.thumbnail, 'https://i1.sndcdn.com/artworks-1-t500x500.jpg')
+
+  // A set with its own artwork keeps it, however many tracks it names
+  const own = await search(set('https://i1.sndcdn.com/artworks-9-large.jpg', [...bare, ...later]))
+  assert.equal(own.results[0].playlist.thumbnail, 'https://i1.sndcdn.com/artworks-9-t500x500.jpg')
+
+  // Without any artwork the avatar stands in
+  const none = await search(set(null, bare))
+  assert.equal(none.results[0].playlist.thumbnail, '')
+
+  // Endless unusable addresses are not all parsed looking for artwork
+  const unusable = await search(set(null, [
+    ...Array.from({ length: 5000 }, () => ({ artwork_url: 'https://[' })),
+    { artwork_url: 'https://i1.sndcdn.com/artworks-1-large.jpg' }
+  ]))
+  assert.equal(unusable.results[0].playlist.thumbnail, '')
+})
+
+test('keeps only the asked-for tracks of a set page, however many the answer names', async () => {
+  const playlist = {
+    kind: 'playlist',
+    id: 777,
+    title: 'Night Mix',
+    permalink_url: 'https://soundcloud.com/artist/sets/night-mix',
+    artwork_url: 'https://i1.sndcdn.com/artworks-9-large.jpg',
+    track_count: 3,
+    user: { id: 183, username: 'Artist' },
+    tracks: [{ kind: 'track', id: 1 }, { kind: 'track', id: 2 }, { kind: 'track', id: 3 }]
+  }
+  const junk = Array.from({ length: 100_000 }, (_, index) => ({ kind: 'track', id: 100_000 + index }))
+  const { fetcher } = fakeSoundCloud({
+    '/playlists/777': () => playlist,
+    // Unasked tracks around the asked ones, and the last copy of a track wins
+    '/tracks': () => [track(1, { title: 'First copy' }), ...junk, track(3), track(1, { title: 'Last copy' }), track(2)]
+  })
+
+  const { page } = await soundcloud.getPlaylist(fetcher, '777', null)
+  assert.deepEqual(page.results.map(result => [result.item.id, result.item.title]),
+    [['1', 'Last copy'], ['2', 'Track 2'], ['3', 'Track 3']])
+  assert.equal(page.continuation, null)
+})

@@ -28,6 +28,9 @@ const CLIP_ID_PATTERN = /^clip_[\w-]{1,60}$/
 const CLIPS_CONTINUATION_PATTERN = /^(\d{1,20}):([\w=+/-]{1,500})$/
 /** Kick rejects shorter searches */
 const MIN_SEARCH_LENGTH = 3
+/** The channels a search answers with at once, and the latest videos of a channel it lists at once */
+const SEARCH_RESULTS = 20
+const CHANNEL_VIDEOS = 30
 
 /**
  * Kick answers some clients only about 100 requests of an address per minute,
@@ -274,8 +277,11 @@ function requestChannel(fetch, slug, options) {
 async function loadVideos(fetch, data, channel, options) {
   const number = numericId(data.id)
   if (number === null) throw new Error('Kick returned a channel without its number')
-  const videos = (await request(fetch, `${WEB_CHANNELS_URL}/${number}/videos`, options))?.data
-  if (!Array.isArray(videos)) throw new Error('Kick returned no videos')
+  const listed = (await request(fetch, `${WEB_CHANNELS_URL}/${number}/videos`, options))?.data
+  if (!Array.isArray(listed)) throw new Error('Kick returned no videos')
+  // Only the latest videos Kick lists at once: there is no next page to
+  // belong to, and a response naming far more must not mount them all
+  const videos = listed.slice(0, CHANNEL_VIDEOS)
   const startedAt = timestamp(data.livestream?.start_time)
   const recording = videos.find(video => startedAt && timestamp(video?.start_time) === startedAt) ?? videos.find(video => video?.is_live === true)
   // A stream that ended since the request for the channel is only its recording by now
@@ -437,11 +443,12 @@ const kick = {
     const data = await request(fetch, `https://kick.com/api/search?searched_word=${encodeURIComponent(terms)}`, { signal })
     if (!Array.isArray(data?.channels)) throw new Error('Kick returned no search results')
     return {
-      results: data.channels.flatMap((/** @type {any} */ entry) => {
+      // Only the best channels Kick sends at once: there is no next page to
+      // belong to, and a response naming far more must not mount them all
+      results: data.channels.slice(0, SEARCH_RESULTS).flatMap((/** @type {any} */ entry) => {
         const channel = entry?.is_banned === true ? null : parseChannel(entry)
         return channel ? [{ kind: /** @type {const} */ ('channel'), channel }] : []
       }),
-      // Kick sends its best 20 at once
       continuation: null
     }
   },

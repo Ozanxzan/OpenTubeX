@@ -297,9 +297,11 @@ async function liveStatuses(fetch, ids, signal) {
       for (const id of batch) failed.add(id)
       return
     }
+    const wanted = new Set(batch)
     for (const room of Object.values(data && typeof data === 'object' ? data : {})) {
       const id = mid(room?.uid)
-      if (id) rooms.set(id, room)
+      // Only the rooms that were asked for, however many the answer names
+      if (id && wanted.has(id)) rooms.set(id, room)
     }
   })
   return { rooms, failed }
@@ -326,11 +328,16 @@ async function channelLive(fetch, id, signal) {
  */
 function uploadsPage(archive, channel) {
   const entries = Array.isArray(archive?.item) ? archive.item : []
-  const last = text(entries.at(-1)?.param)
+  // Only the page that was asked for: more entries than `ps` belong to the
+  // next page, which starts after this page's last upload, and a response
+  // naming far more must not mount them all
+  const page = entries.slice(0, PAGE_SIZE)
+  const last = text(page.at(-1)?.param)
   // The channel's page counts the uploads instead
-  const hasNext = typeof archive?.has_next === 'boolean' ? archive.has_next : (count(archive?.count) ?? 0) > entries.length
+  const hasNext = entries.length > PAGE_SIZE ||
+    (typeof archive?.has_next === 'boolean' ? archive.has_next : (count(archive?.count) ?? 0) > entries.length)
   return {
-    results: entries.flatMap(entry => itemResult(uploadItem(entry, channel))),
+    results: page.flatMap(entry => itemResult(uploadItem(entry, channel))),
     continuation: hasNext && AID_PATTERN.test(last) ? last : null
   }
 }
@@ -402,12 +409,20 @@ async function loadPlaylists(fetch, channel, continuation, signal) {
   const seasons = Array.isArray(lists?.seasons_list) ? lists.seasons_list : []
   const series = Array.isArray(lists?.series_list) ? lists.series_list : []
   const total = count(lists?.page?.total) ?? 0
+  // Collections and series share the page that was asked for: more than
+  // `page_size` together belong to the next page, and a response naming far
+  // more must not mount them all
+  const pageSeasons = seasons.slice(0, PAGE_SIZE)
+  const pageSeries = series.slice(0, PAGE_SIZE - pageSeasons.length)
   return {
     results: [
-      ...seasons.flatMap(season => playlistResult(season?.meta, 'season', channel)),
-      ...series.flatMap(entry => playlistResult(entry?.meta, 'series', channel, entry?.archives?.[0]?.pic))
+      ...pageSeasons.flatMap(season => playlistResult(season?.meta, 'season', channel)),
+      ...pageSeries.flatMap(entry => playlistResult(entry?.meta, 'series', channel, entry?.archives?.[0]?.pic))
     ],
-    continuation: seasons.length + series.length > 0 && page * PAGE_SIZE < total ? String(page + 1) : null
+    continuation: seasons.length + series.length > PAGE_SIZE ||
+      (seasons.length + series.length > 0 && page * PAGE_SIZE < total)
+      ? String(page + 1)
+      : null
   }
 }
 
@@ -464,7 +479,8 @@ async function searchPage(fetch, query, type, continuation, signal, options) {
     const data = await request(fetch, appUrl('/x/v2/search/type', { ...params, type: '2' }), signal)
     const entries = Array.isArray(data?.items) ? data.items : []
     /** @type {PlatformResult[]} */
-    const results = entries.flatMap((entry) => {
+    // Only the page that was asked for, as in `uploadsPage`
+    const results = entries.slice(0, PAGE_SIZE).flatMap((entry) => {
       const id = mid(entry?.param)
       if (entry?.goto !== 'author' || !id) return []
       /** @type {PlatformChannel} */
@@ -478,7 +494,7 @@ async function searchPage(fetch, query, type, continuation, signal, options) {
       return [{ kind: 'channel', channel }]
     })
     const pages = count(data?.pages) ?? 0
-    return { results, continuation: entries.length > 0 && page < pages ? String(page + 1) : null }
+    return { results, continuation: entries.length > PAGE_SIZE || (entries.length > 0 && page < pages) ? String(page + 1) : null }
   }
   const order = Object.hasOwn(SEARCH_ORDERS, options?.sort ?? '') ? SEARCH_ORDERS[options?.sort ?? ''] : undefined
   const start = searchTimeStart(options?.time)
@@ -490,7 +506,8 @@ async function searchPage(fetch, query, type, continuation, signal, options) {
     ...(duration ? { duration_list: duration } : {})
   }), signal)
   const entries = Array.isArray(data?.item) ? data.item : []
-  const results = entries.flatMap(entry => entry?.goto === 'av'
+  // Only the page that was asked for, as in `uploadsPage`
+  const results = entries.slice(0, PAGE_SIZE).flatMap(entry => entry?.goto === 'av'
     ? itemResult(videoItem({
         bvid: entry.share?.video?.bvid,
         title: entry.title,
@@ -573,7 +590,8 @@ async function loadSeries(fetch, id, page, signal) {
   const author = boundedText(card?.card?.name, MAX_DISPLAY_NAME_LENGTH)
   const authorAvatar = image(card?.card?.face, AVATAR_SIZE)
   const entries = Array.isArray(archives?.archives) ? archives.archives : []
-  const items = entries.flatMap(entry => videoItem({
+  // Only the page that was asked for, as in `uploadsPage`
+  const items = entries.slice(0, PAGE_SIZE).flatMap(entry => videoItem({
     bvid: entry?.bvid,
     title: entry?.title,
     cover: entry?.pic,
@@ -602,7 +620,7 @@ async function loadSeries(fetch, id, page, signal) {
     playlist,
     page: {
       results: items.map(item => ({ kind: /** @type {const} */ ('item'), item })),
-      continuation: entries.length > 0 && page * PAGE_SIZE < total ? String(page + 1) : null
+      continuation: entries.length > PAGE_SIZE || (entries.length > 0 && page * PAGE_SIZE < total) ? String(page + 1) : null
     }
   }
 }

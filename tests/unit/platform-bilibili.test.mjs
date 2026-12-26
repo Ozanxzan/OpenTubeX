@@ -348,3 +348,64 @@ test('caps a channel description at what its page can show', async () => {
   const found = await bilibili.search(fetch, 'example', 'channels', null)
   assert.equal(found.results[0].channel.description, 'x'.repeat(2000))
 })
+
+test('keeps only the page of uploads, search results, playlists and series videos that was asked for', async () => {
+  const videoId = index => `BV1${[...String(index).padStart(9, '0')].map(digit => 'ABCDEFGHJK'[Number(digit)]).join('')}`
+  const many = Array.from({ length: 5000 }, (_, index) => index)
+
+  // A page of uploads asked for 20, however many the answer names; the next
+  // page starts after this page's last upload, not the answer's
+  const uploads = fakeFetch(() => ok({
+    item: many.map(index => upload(index, { bvid: videoId(index) })),
+    has_next: true
+  }))
+  const uploadPage = await bilibili.getChannelPage(uploads.fetch, CHANNEL, 'videos', '999')
+  assert.equal(uploads.requests[0].url.searchParams.get('ps'), '20')
+  assert.deepEqual(uploadPage.results.map(({ item }) => item.id), many.slice(0, 20).map(videoId))
+  assert.equal(uploadPage.continuation, '1019')
+
+  const search = fakeFetch(url => url.pathname === '/x/v2/search/type'
+    ? ok({ pages: 250, items: many.map(index => ({ goto: 'author', param: String(1000 + index), title: `User ${index}` })) })
+    : ok({
+        item: many.map(index => ({
+          goto: 'av',
+          share: { video: { bvid: videoId(index) } },
+          title: `Video ${index}`,
+          author: 'Example User',
+          mid: 123456,
+          ptime: 1_700_000_000,
+          duration: 60,
+          play: 1
+        }))
+      }))
+  const videos = await bilibili.search(search.fetch, 'video', 'videos', null)
+  assert.deepEqual(videos.results.map(({ item }) => item.id), many.slice(0, 20).map(videoId))
+  assert.equal(videos.continuation, '2')
+  const channels = await bilibili.search(search.fetch, 'user', 'channels', null)
+  assert.deepEqual(channels.results.map(({ channel }) => channel.id), many.slice(0, 20).map(index => String(1000 + index)))
+  assert.equal(channels.continuation, '2')
+
+  // Collections and series share the page of 20 that was asked for
+  const lists = fakeFetch(() => ok({
+    items_lists: {
+      page: { page_num: 1, page_size: 20, total: 10000 },
+      seasons_list: many.map(index => ({ meta: { season_id: index + 1, name: `Collection ${index}`, total: 1 } })),
+      series_list: many.map(index => ({ meta: { series_id: index + 1, name: `Series ${index}`, total: 1 }, archives: [] }))
+    }
+  }))
+  const playlists = await bilibili.getChannelPage(lists.fetch, CHANNEL, 'playlists', null)
+  assert.deepEqual(playlists.results.map(({ playlist }) => playlist.id), many.slice(0, 20).map(index => `season:${index + 1}`))
+  assert.equal(playlists.continuation, '2')
+
+  const series = fakeFetch((url) => {
+    if (url.pathname === '/x/series/series') return ok({ meta: { series_id: 22, mid: 123456, name: 'Series', total: 5000 } })
+    if (url.pathname === '/x/web-interface/card') return ok({ card: { name: 'Example User' } })
+    return ok({
+      page: { num: 1, size: 20, total: 5000 },
+      archives: many.map(index => ({ bvid: videoId(index), title: `Video ${index}`, pubdate: 1_700_000_000, duration: 5, stat: { view: 1 } }))
+    })
+  })
+  const seriesPage = await bilibili.getPlaylist(series.fetch, 'series:22', null)
+  assert.deepEqual(seriesPage.page.results.map(({ item }) => item.id), many.slice(0, 20).map(videoId))
+  assert.equal(seriesPage.page.continuation, '2')
+})

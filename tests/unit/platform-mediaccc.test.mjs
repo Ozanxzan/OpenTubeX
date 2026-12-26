@@ -268,3 +268,24 @@ test('caps a channel description at what its page can show', async () => {
   assert.equal((await load('x'.repeat(100_000))).description, 'x'.repeat(2000))
   for (const description of ['   ', {}, 42]) assert.equal('description' in await load(description), false)
 })
+
+test('keeps only the page of talk search results that was asked for', async () => {
+  const events = Array.from({ length: 5000 }, (_, index) => event(index + 1, {
+    release_date: '2024-05-01T00:00:00.000+02:00'
+  }))
+
+  // A search page holds 25 talks, however many the answer names; the rest
+  // belong to the next page, which the continuation still names
+  const { fetch } = fakeFetch(() => Response.json({ events }, { headers: { total: '5000', 'per-page': '25' } }))
+  const page = await mediaccc.search(fetch, 'talk', 'videos', null)
+  assert.deepEqual(page.results.map(result => result.kind === 'item' && result.item.id),
+    events.slice(0, 25).map(({ guid }) => guid))
+  assert.equal(page.continuation, '2')
+
+  // A `per-page` header naming a far larger page than search results come
+  // in does not widen the page either
+  const wide = fakeFetch(() => Response.json({ events }, { headers: { total: '5000', 'per-page': '5000' } }))
+  const widePage = await mediaccc.search(wide.fetch, 'talk', 'videos', null)
+  assert.equal(widePage.results.length, 25)
+  assert.equal(widePage.continuation, '2')
+})

@@ -364,3 +364,79 @@ test('caps a channel description and stream tag suggestions at what the page can
   assert.deepEqual(await twitch.searchStreamTags(tags.fetcher, 'deu'),
     ['Deutsch', ...Array.from({ length: 9 }, (_, index) => `tag${index}`)])
 })
+
+test('keeps only the page of search results, channel videos, category and live streams, categories and feed items that was asked for', async () => {
+  const many = Array.from({ length: 5000 }, (_, index) => index)
+  const games = many.map(index => game({ slug: `game-${index}` }))
+
+  // Search asked for 20, however many the answer names; the cursor still
+  // names the next page
+  const search = answer(() => ({ data: { searchFor: { games: { cursor: 'MjA=', items: games } } } }))
+  const found = await twitch.search(search.fetcher, 'game', 'categories', null)
+  assert.deepEqual(found.results.map(({ category }) => category.id), many.slice(0, 20).map(index => `game-${index}`))
+  assert.equal(found.continuation, 'MjA=')
+
+  // A channel tab asked for 30; the next page starts after this page's last
+  // video, not the answer's
+  const channel = { id: '1001', login: 'streamer', displayName: 'Streamer', stream: null }
+  const videoEdges = many.map(index => ({
+    cursor: `c${index}`,
+    node: { id: String(10000 + index), title: `Video ${index}`, publishedAt: '2026-01-02T10:00:00Z' }
+  }))
+  const tab = answer(() => ({ data: { user: { ...channel, videos: { pageInfo: { hasNextPage: true }, edges: videoEdges } } } }))
+  const tabPage = await twitch.getChannelPage(tab.fetcher, { platform: 'twitch', id: '1001', name: 'Streamer' }, 'videos', null)
+  assert.deepEqual(tabPage.results.map(({ item }) => item.id), many.slice(0, 30).map(index => String(10000 + index)))
+  assert.equal(tabPage.continuation, 'c29')
+
+  // Category and live streams asked for 30 each, with the same continuation
+  const streamEdges = many.map(index => ({ cursor: `s${index}`, node: stream(String(20000 + index)) }))
+  const category = answer(({ query }) => query.includes('guestStarChannelCollaboration')
+    ? { data: { guestStarChannelCollaboration: [] } }
+    : { data: { game: { ...game(), streams: { pageInfo: { hasNextPage: true }, edges: streamEdges } } } })
+  const categoryPage = await twitch.getCategory(category.fetcher, 'chess', 'live')
+  assert.deepEqual(categoryPage.items.map(item => item.id), many.slice(0, 30).map(index => String(20000 + index)))
+  assert.equal(categoryPage.continuation, 's29')
+
+  const live = answer(({ query }) => query.includes('guestStarChannelCollaboration')
+    ? { data: { guestStarChannelCollaboration: [] } }
+    : { data: { streams: { pageInfo: { hasNextPage: true }, edges: streamEdges } } })
+  const livePage = await twitch.getLiveStreams(live.fetcher)
+  assert.deepEqual(livePage.items.map(item => item.id), many.slice(0, 30).map(index => String(20000 + index)))
+  assert.equal(livePage.continuation, 's29')
+
+  // The most watched categories asked for 100, with no next page
+  const top = answer(() => ({ data: { games: { edges: games.map(node => ({ node })) } } }))
+  assert.deepEqual((await twitch.getTopCategories(top.fetcher)).map(category => category.id),
+    many.slice(0, 100).map(index => `game-${index}`))
+
+  // The feed asked for 10 videos and 5 clips of the channel
+  const feed = answer(() => ({
+    data: {
+      users: [{
+        ...channel,
+        videos: { edges: videoEdges },
+        clips: { edges: many.map(index => ({ node: { slug: `clip-${index}`, title: 'Clip', createdAt: '2026-01-02T10:00:00Z' } })) }
+      }],
+      guestStarChannelCollaboration: []
+    }
+  }))
+  const feedPage = await twitch.getFeed(feed.fetcher, [{ platform: 'twitch', id: '1001', name: 'Streamer' }])
+  assert.equal(feedPage.items.length, 10)
+  assert.equal(feedPage.clips.length, 5)
+
+  // Unasked and repeated channels in the answer neither crowd out nor
+  // duplicate the channel that was asked for
+  const crowded = answer(() => ({
+    data: {
+      users: [
+        ...many.map(index => ({ ...channel, id: String(9000 + index), login: `other${index}`, videos: { edges: [] }, clips: { edges: [] } })),
+        { ...channel, videos: { edges: videoEdges }, clips: { edges: [] } },
+        { ...channel, videos: { edges: [] }, clips: { edges: [] } }
+      ],
+      guestStarChannelCollaboration: []
+    }
+  }))
+  const crowdedPage = await twitch.getFeed(crowded.fetcher, [{ platform: 'twitch', id: '1001', name: 'Streamer' }])
+  assert.deepEqual(crowdedPage.channels.map(({ id }) => id), ['1001'])
+  assert.equal(crowdedPage.items.length, 10)
+})

@@ -274,7 +274,9 @@ function categoryList(tab, filters) {
  */
 function streamItems(connection) {
   const edges = Array.isArray(connection?.edges) ? connection.edges : []
-  return edges.flatMap(edge => edge?.node ? streamItem(edge.node) : [])
+  // Only the page that was asked for: more edges than `first` belong to the
+  // next page, and a response naming far more must not mount them all
+  return edges.slice(0, BROWSE_STREAMS).flatMap(edge => edge?.node ? streamItem(edge.node) : [])
 }
 
 /**
@@ -289,12 +291,18 @@ function streamItem(node) {
 
 /**
  * The cursor of the page after a list's, or null after its last page. Pages
- * can hold fewer items than asked for and still have more after them.
+ * can hold fewer items than asked for and still have more after them. A
+ * response naming more than the page that was asked for continues after
+ * that page's last item instead, so the rest isn't skipped.
  * @param {any} connection
+ * @param {number} pageSize the page size the query asked for
  * @returns {string | null}
  */
-function nextCursor(connection) {
-  const cursor = connection?.pageInfo?.hasNextPage === true && Array.isArray(connection.edges) ? connection.edges.at(-1)?.cursor : null
+function nextCursor(connection, pageSize) {
+  const edges = Array.isArray(connection?.edges) ? connection.edges : []
+  const cursor = edges.length > pageSize
+    ? edges[pageSize - 1]?.cursor
+    : connection?.pageInfo?.hasNextPage === true ? edges.at(-1)?.cursor : null
   return typeof cursor === 'string' && CURSOR_PATTERN.test(cursor) ? cursor : null
 }
 
@@ -376,10 +384,10 @@ async function requestUserWithTab(fetch, variables, tab, cursor, signal) {
  * @returns {Promise<PlatformPage>}
  */
 async function tabPage(fetch, user, field, signal) {
-  const parsed = parseTwitchUser(user)
+  const parsed = parseTwitchUser(user, CHANNEL_PAGE_SIZE, CHANNEL_PAGE_SIZE)
   // The live stream comes first, without the video recording it
   const items = !parsed ? [] : field === 'clips' ? parsed.feed.clips : [...await addTwitchCollaborations(fetch, parsed.feed.live, signal), ...parsed.feed.videos]
-  return { results: items.map(itemResult), continuation: parsed ? nextCursor(user[field]) : null }
+  return { results: items.map(itemResult), continuation: parsed ? nextCursor(user[field], CHANNEL_PAGE_SIZE) : null }
 }
 
 /** @type {Platform} */
@@ -459,7 +467,10 @@ const twitch = {
     if (!Array.isArray(found?.items)) throw new Error('Twitch returned no search results')
     const items = found.items
     /** @type {import('./types.js').PlatformResult[]} */
-    const results = items.flatMap(entry => {
+    // Only the page that was asked for: more items than `limit` belong to
+    // the next page the cursor names, and a response naming far more must
+    // not mount them all
+    const results = items.slice(0, PAGE_SIZE).flatMap(entry => {
       if (type === 'channels') {
         const channel = toPlatformChannel(entry)
         return channel ? [{ kind: /** @type {const} */ ('channel'), channel }] : []
@@ -497,8 +508,9 @@ const twitch = {
       if (!category) return null
       const connection = data.game[list.field]
       if (Array.isArray(connection?.edges)) {
-        const items = connection.edges.flatMap(edge => edge?.node ? list.items(edge.node) : [])
-        return { category, items: await addTwitchCollaborations(fetch, items, signal), continuation: nextCursor(connection) }
+        // Only the page that was asked for, as in `streamItems`
+        const items = connection.edges.slice(0, CATEGORY_ITEMS).flatMap(edge => edge?.node ? list.items(edge.node) : [])
+        return { category, items: await addTwitchCollaborations(fetch, items, signal), continuation: nextCursor(connection, CATEGORY_ITEMS) }
       }
       // A failed list must not look like a category nobody streams
       if (attempt === LIST_ATTEMPTS) throw new Error(`Twitch returned no ${list.field}`)
@@ -542,7 +554,9 @@ const twitch = {
     // A list fails on its own and leaves its field null, which must not look
     // like an empty list that a retry can't load again
     if (!Array.isArray(data.games?.edges)) throw new Error('Twitch returned no categories')
-    return data.games.edges.flatMap(edge => toPlatformCategory(edge?.node) ?? [])
+    // Only the categories that were asked for: there is no next page to
+    // belong to, and a response naming far more must not mount them all
+    return data.games.edges.slice(0, BROWSE_CATEGORIES).flatMap(edge => toPlatformCategory(edge?.node) ?? [])
   },
 
   async getLiveStreams(fetch, filters = {}, continuation = null, signal) {
@@ -554,7 +568,7 @@ const twitch = {
       signal
     })
     if (!Array.isArray(data.streams?.edges)) throw new Error('Twitch returned no streams')
-    return { items: await addTwitchCollaborations(fetch, streamItems(data.streams), signal), continuation: nextCursor(data.streams) }
+    return { items: await addTwitchCollaborations(fetch, streamItems(data.streams), signal), continuation: nextCursor(data.streams, BROWSE_STREAMS) }
   },
 
   async getPlaylist() {

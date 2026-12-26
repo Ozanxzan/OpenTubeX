@@ -334,10 +334,15 @@ const mediaccc = {
       return /^\d{1,9}$/.test(value) ? Number(value) : null
     }
     const total = headerCount('total')
-    const perPage = headerCount('per-page') || SEARCH_PAGE_SIZE
-    const hasMore = events.length > 0 && (total === null ? events.length >= perPage : page * perPage < total)
+    // Only the page that was asked for: more events than a page holds belong
+    // to the next page, and a response naming far more, or a `per-page`
+    // header naming a far larger page than search results come in, must not
+    // mount them all. A smaller page than usual still counts as its size
+    const perPage = Math.min(headerCount('per-page') || SEARCH_PAGE_SIZE, SEARCH_PAGE_SIZE)
+    const hasMore = events.length > perPage ||
+      (events.length > 0 && (total === null ? events.length >= perPage : page * perPage < total))
     return {
-      results: events.flatMap(event => {
+      results: events.slice(0, perPage).flatMap(event => {
         const item = parseEvent(event, null)
         return item ? [itemResult(item)] : []
       }),

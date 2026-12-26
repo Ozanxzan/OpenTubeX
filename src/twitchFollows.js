@@ -308,19 +308,24 @@ export function parseChannel(user) {
 
 /**
  * @param {any} connection
+ * @param {number} limit the page size the query asked for
  * @returns {any[]}
  */
-function nodes(connection) {
-  return Array.isArray(connection?.edges) ? connection.edges.map(edge => edge?.node).filter(Boolean) : []
+function nodes(connection, limit) {
+  // Only the page that was asked for: more edges than `first` belong to the
+  // next page, and a response naming far more must not mount them all
+  return Array.isArray(connection?.edges) ? connection.edges.slice(0, limit).map(edge => edge?.node).filter(Boolean) : []
 }
 
 /**
  * The items of a channel. Its archive of the running broadcast is left out,
  * since the stream itself is listed.
  * @param {any} user
+ * @param {number} [videosPerChannel] the page size the query asked for, the feed's by default
+ * @param {number} [clipsPerChannel] the page size the query asked for, the feed's by default
  * @returns {{ channel: TwitchChannel, feed: TwitchFeed } | null}
  */
-export function parseTwitchUser(user) {
+export function parseTwitchUser(user, videosPerChannel = VIDEOS_PER_CHANNEL, clipsPerChannel = CLIPS_PER_CHANNEL) {
   const channel = parseChannel(user)
   if (!channel) return null
   const base = { platform: 'twitch', author: channel.name, channelId: channel.id }
@@ -345,8 +350,8 @@ export function parseTwitchUser(user) {
       }]
     : []
 
-  const videos = nodes(user.videos).flatMap(video => video.id === runningArchive ? [] : parseTwitchVideo(video, channel))
-  const clips = nodes(user.clips).flatMap(clip => parseTwitchClip(clip, channel))
+  const videos = nodes(user.videos, videosPerChannel).flatMap(video => video.id === runningArchive ? [] : parseTwitchVideo(video, channel))
+  const clips = nodes(user.clips, clipsPerChannel).flatMap(clip => parseTwitchClip(clip, channel))
   return { channel, feed: { live, videos, clips } }
 }
 
@@ -470,7 +475,17 @@ async function requestTwitchUsers(fetcher, query, ids, signal) {
   const data = await twitchGqlData({ fetcher, query, variables: { ids }, signal })
   // Deleted channels are null entries, but without the list nothing was checked
   if (!Array.isArray(data.users)) throw new Error('Twitch returned no channels')
-  return { users: data.users.filter(Boolean), sessions: data.guestStarChannelCollaboration }
+  // Only the channels that were asked for, once each, however many the
+  // answer names: unasked or repeated ones must not crowd out or duplicate
+  // the feed of the channels that were
+  const wanted = new Set(ids)
+  const users = []
+  for (const user of data.users) {
+    if (!user || !wanted.delete(user.id)) continue
+    users.push(user)
+    if (wanted.size === 0) break
+  }
+  return { users, sessions: data.guestStarChannelCollaboration }
 }
 
 /**

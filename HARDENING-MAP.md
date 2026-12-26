@@ -1331,3 +1331,18 @@ diuji hasilnya.
 Lint, typecheck, test 71 lulus. Sisa cap Bilibili/Twitch/
 Kick/media.ccc, iterasi playlist SoundCloud, splice rumble
 4 level ke atas, verifikasi perangkat fisik/TV, plural i18n.
+
+### 2026-12-26 ronde 87, commit ronde ini
+
+Pekerja 1: cap halaman Bilibili/Twitch/Kick/media.ccc.de ke
+ukuran diminta, continuation dari halaman tampil, respons
+raksasa tidak render semua atau dobel halaman berikut.
+Pekerja 2: parsePlaylist SoundCloud berhenti di artwork sah
+pertama dan getPlaylist hanya menyimpan track diminta, array
+ratusan ribu tidak lagi diparse atau disimpan semua.
+Peninjau: requestTwitchUsers menyaring ID diminta dan dedupe,
+bukan hanya memotong jumlah, channel tak diminta di depan
+tidak menggeser channel sah keluar feed.
+Lint, typecheck, test 89 lulus. Sisa klip Kick belum ter-cap,
+sesi kolaborasi Twitch, scrapeClientId SoundCloud, daftar
+paging lokal, verifikasi perangkat fisik/TV, plural i18n.
