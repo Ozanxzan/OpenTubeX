@@ -765,6 +765,8 @@ function normalizeProfileSetting(settingId, value) {
   switch (settingId) {
     case 'preferredCaptionLocale': return normalizeYouTubeCaptionLanguageCode(value)
     case 'tabBarPosition': return normalizeTabBarPosition(value)
+    // The one string setting a profile can own, see `customMutations`.
+    case 'peerTubeSearchServer': return typeof value === 'string' ? value : ''
     default: return value
   }
 }
@@ -1468,14 +1470,28 @@ export async function catchUpSyncServerSnapshot() {
 }
 
 const customMutations = {
-  // A saved token that is not a string is no token: `null` or a number would
-  // otherwise read as signed in (`token !== ''`) in the sync settings while
-  // no sync could run with it. A real token keeps its exact value.
-  setSyncServerToken: (state, value) => {
-    assignSharedSetting(state, 'syncServerToken', typeof value === 'string' ? value : '')
+  // A saved sync value that is not a string is no value: a number token
+  // would read as signed in (`token !== ''`), a number username or URL
+  // crashes the sync settings (`startsWith`/`trim`), and a number privacy
+  // key or salt passes the saved-key checks, then fails every encrypted
+  // sync without prompting for the passphrase. The URL falls back to empty,
+  // not the default server, so a saved token is never sent somewhere the
+  // user did not name. The PeerTube search server is the same: its settings
+  // field calls `trim` on the saved value. A real string keeps its exact
+  // value, spaces and all.
+  ...Object.fromEntries([
+    'syncServerUrl', 'syncServerUsername', 'syncServerToken',
+    'syncServerDeviceId', 'syncServerDeviceName', 'syncServerPrivacyKey',
+    'syncServerPrivacySalt', 'syncServerExpiredSession',
+    'syncServerTokenRotation', 'peerTubeSearchServer',
+  ].map(settingId => [defaultMutationId(settingId), (state, value) => {
+    assignSharedSetting(state, settingId, typeof value === 'string' ? value : '')
+  }])),
+  setSyncServerPrivacyMode: (state, value) => {
+    assignSharedSetting(state, 'syncServerPrivacyMode', typeof value === 'string' ? value : 'unknown')
   },
   setSyncServerSnapshot: (state, value) => {
-    state.syncServerSnapshot = value
+    state.syncServerSnapshot = typeof value === 'string' ? value : DEFAULT_SETTINGS.syncServerSnapshot
     syncServerSnapshotLoaded = true
     syncServerSnapshotRevision++
   },

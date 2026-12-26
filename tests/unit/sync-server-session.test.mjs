@@ -104,4 +104,33 @@ test('reads only a well-formed expired sync session record', () => {
     syncServerUsername: '',
     syncServerPrivacyMode: 'enhanced',
   }), false)
+  // A saved username that is not a string is no username: it must not hide
+  // the privacy key a disconnect left behind from the cleanup.
+  for (const syncServerUsername of [null, 123, true, {}]) {
+    assert.equal(isUnfinishedSyncDisconnect({
+      syncServerToken: '',
+      syncServerUsername,
+      syncServerPrivacyMode: 'enhanced',
+      syncServerPrivacyKey: 'saved-key',
+    }), true)
+  }
+  // A real username, spaces and all, still means the session only expired.
+  assert.equal(isUnfinishedSyncDisconnect({
+    syncServerToken: '',
+    syncServerUsername: ' alice ',
+    syncServerPrivacyMode: 'enhanced',
+    syncServerPrivacyKey: 'saved-key',
+  }), false)
+  // Corrupt privacy leftovers still count, so the cleanup clears them.
+  assert.equal(isUnfinishedSyncDisconnect({
+    syncServerToken: '',
+    syncServerUsername: '',
+    syncServerPrivacyMode: 123,
+  }), true)
+  assert.equal(isUnfinishedSyncDisconnect({
+    syncServerToken: '',
+    syncServerUsername: '',
+    syncServerPrivacyMode: 'unknown',
+    syncServerPrivacySalt: 123,
+  }), true)
 })

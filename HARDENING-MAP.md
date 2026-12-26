@@ -685,3 +685,13 @@ proxy membuang semua header cf-* ke upstream.
 Peninjau: nama/avatar/ID/title spasi-semua ditolak.
 Lint, typecheck, dan test wilayah lulus. Sisa field sync string lain
 non-string, paritas Caddy cf-*.
+
+### 2026-12-26 ronde 34, commit ronde ini
+
+Pekerja 1: dedupe emote Twitch dan hasil Rumble linear, peserta
+shared chat Twitch dedupe cap 20.
+Pekerja 2: field string sync dan peerTubeSearchServer non-string
+dinormalisasi, tidak crash atau cleanup macet.
+Peninjau: peerTubeSearchServer milik profil sendiri ikut dinormalisasi.
+Lint, typecheck, dan test wilayah lulus. Sisa render daftar raksasa
+rewards/Rumble/collaborators/chapters.

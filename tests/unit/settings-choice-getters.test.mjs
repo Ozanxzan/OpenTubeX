@@ -4,9 +4,10 @@ import test from 'node:test'
 import { loadModule } from '../helpers/load-module.mjs'
 
 const { getApiOrder } = await import('../../src/apiBackends.js')
-const { getters, mutations } = (await loadModule('src/renderer/store/modules/settings.js', {
+const settingsModule = await loadModule('src/renderer/store/modules/settings.js', {
   getApiOrder: (backend, fallback) => getApiOrder(backend, fallback, true),
-})).default
+})
+const { getters, mutations } = settingsModule.default
 
 test('an imported region no picker offers shows as the default region', () => {
   const region = (value, values = ['DE', 'ID', 'US']) =>
@@ -512,4 +513,56 @@ test('a saved sync token that is not a string shows as signed out', () => {
   const shown = state()
   mutations.setSyncServerToken(shown, ' token ')
   assert.equal(shown.syncServerToken, ' token ')
+})
+
+test('saved sync strings that are not strings show as empty', () => {
+  // The sync settings call `startsWith` on the username and `trim` on the
+  // URL, and a truthy non-string privacy key or salt passes the saved-key
+  // checks, then fails every encrypted sync. The URL must not fall back to
+  // the default server while a saved token could be sent to it.
+  const fields = {
+    setSyncServerUrl: 'syncServerUrl',
+    setSyncServerUsername: 'syncServerUsername',
+    setSyncServerDeviceId: 'syncServerDeviceId',
+    setSyncServerDeviceName: 'syncServerDeviceName',
+    setSyncServerPrivacyKey: 'syncServerPrivacyKey',
+    setSyncServerPrivacySalt: 'syncServerPrivacySalt',
+    setSyncServerExpiredSession: 'syncServerExpiredSession',
+    setSyncServerTokenRotation: 'syncServerTokenRotation',
+    // Its settings field calls `trim` on the saved value.
+    setPeerTubeSearchServer: 'peerTubeSearchServer',
+  }
+  for (const [mutation, field] of Object.entries(fields)) {
+    for (const value of [null, 123, true, {}, undefined]) {
+      const shown = { [field]: 'old', profileSettingsState: { shared: {} } }
+      mutations[mutation](shown, value)
+      assert.equal(shown[field], '', `${field} ${String(value)}`)
+    }
+    // A real string keeps its exact value, spaces and all.
+    const shown = { [field]: 'old', profileSettingsState: { shared: {} } }
+    mutations[mutation](shown, ' value ')
+    assert.equal(shown[field], ' value ', field)
+  }
+  for (const value of [null, 123, true, {}, undefined]) {
+    const shown = { syncServerPrivacyMode: 'enhanced', profileSettingsState: { shared: {} } }
+    mutations.setSyncServerPrivacyMode(shown, value)
+    assert.equal(shown.syncServerPrivacyMode, 'unknown')
+    const snapshot = { syncServerSnapshot: '{"a":1}' }
+    mutations.setSyncServerSnapshot(snapshot, value)
+    assert.equal(snapshot.syncServerSnapshot, '{}')
+  }
+  const shown = { syncServerPrivacyMode: 'unknown', profileSettingsState: { shared: {} } }
+  mutations.setSyncServerPrivacyMode(shown, ' enhanced ')
+  assert.equal(shown.syncServerPrivacyMode, ' enhanced ')
+  const snapshot = { syncServerSnapshot: '{}' }
+  mutations.setSyncServerSnapshot(snapshot, ' {"a":1} ')
+  assert.equal(snapshot.syncServerSnapshot, ' {"a":1} ')
+  // A profile's own PeerTube server skips the mutation, so showing the
+  // profile normalizes it the same way, spaces and all for a real string.
+  const plan = own => settingsModule.planProfileSettings({
+    peerTubeSearchServer: 'shared.example',
+    profileSettingsState: { applied: null, shared: {}, overrides: { profile: { peerTubeSearchServer: own } } },
+  }, 'profile')
+  assert.equal(plan(123).values.peerTubeSearchServer, '')
+  assert.equal(plan(' own.example ').values.peerTubeSearchServer, ' own.example ')
 })

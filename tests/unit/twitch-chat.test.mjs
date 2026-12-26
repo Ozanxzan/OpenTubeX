@@ -172,6 +172,14 @@ test('reads the channels that share a chat, without those that left', () => {
   body.data.sharedChatSession.participants.splice(1, 1)
   assert.equal(parseTwitchSharedChat(body), null)
   assert.throws(() => parseTwitchSharedChat({ errors: [{ message: 'failed' }] }))
+  // Duplicates don't list a channel twice, and a broken answer naming
+  // thousands of channels is cut off, as each partner loads separately.
+  const many = Array.from({ length: 5000 }, (_, index) => ({
+    status: 'ACTIVE',
+    channel: { owner: owner(String(1000 + index), `user${index}`, null) }
+  }))
+  const capped = parseTwitchSharedChat({ data: { sharedChatSession: { status: 'ACTIVE', participants: [many[0], many[0], ...many] } } })
+  assert.deepEqual(capped.map(channel => channel.id), Array.from({ length: 20 }, (_, index) => String(1000 + index)))
 })
 
 test('parses who is in the chat, and who joins and leaves it', () => {

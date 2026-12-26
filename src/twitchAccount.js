@@ -418,9 +418,11 @@ function parseEmoteChoice(emote) {
 function parseUnlockableEmotes(variants) {
   /** @type {TwitchUnlockableEmote[]} */
   const emotes = []
+  const seen = new Set()
   for (const variant of Array.isArray(variants) ? variants : []) {
     const emote = parseEmoteChoice(variant?.emote)
-    if (variant?.isUnlockable !== true || !emote || emotes.some(existing => existing.id === emote.id)) continue
+    if (variant?.isUnlockable !== true || !emote || seen.has(emote.id)) continue
+    seen.add(emote.id)
     const modifications = []
     for (const modification of Array.isArray(variant.modifications) ? variant.modifications : []) {
       const modified = parseEmoteChoice(modification?.emote)

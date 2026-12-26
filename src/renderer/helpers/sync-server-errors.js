@@ -274,7 +274,11 @@ export const UNFINISHED_DISCONNECT_SETTINGS = /** @type {const} */ ([
  * @param {{ syncServerToken?: string, syncServerUsername?: string, syncServerPrivacyMode?: string, syncServerPrivacyKey?: string, syncServerPrivacySalt?: string }} settings
  */
 export function isUnfinishedSyncDisconnect({ syncServerToken, syncServerUsername, syncServerPrivacyMode = 'unknown', syncServerPrivacyKey, syncServerPrivacySalt }) {
-  return !(typeof syncServerToken === 'string' && syncServerToken) && !syncServerUsername &&
+  // A username that is not a string is no username, so it cannot hide the
+  // privacy settings a disconnect left behind. Those settings still count
+  // whatever their type, so the cleanup clears them.
+  return !(typeof syncServerToken === 'string' && syncServerToken) &&
+    !(typeof syncServerUsername === 'string' && syncServerUsername) &&
     (syncServerPrivacyMode !== 'unknown' || Boolean(syncServerPrivacyKey) || Boolean(syncServerPrivacySalt))
 }
 

@@ -400,10 +400,14 @@ function parseVideoResult(block) {
 function parseVideoResults(html) {
   /** @type {PlatformResult[]} */
   const results = []
+  const seen = new Set()
   for (const [, tag, block] of html.matchAll(/(<article\b[^>]*>)([\s\S]*?)<\/article\s*>/gi)) {
     if (!hasClass(tag, 'video-item')) continue
     const item = parseVideoResult(block)
-    if (item && !results.some(result => result.kind === 'item' && result.item.id === item.id)) results.push({ kind: 'item', item })
+    if (item && !seen.has(item.id)) {
+      seen.add(item.id)
+      results.push({ kind: 'item', item })
+    }
   }
   return results
 }
@@ -423,11 +427,13 @@ function parseChannelResults(html) {
 
   /** @type {PlatformResult[]} */
   const results = []
+  const seen = new Set()
   for (const [block] of html.matchAll(/<article\b[^>]*>[\s\S]*?<\/article\s*>/gi)) {
     const id = [...block.matchAll(/<a\b[^>]*>/gi)]
       .map(([tag]) => channelIdFromLink(attribute(tag, 'href')))
       .find(Boolean)
-    if (!id || results.some(result => result.kind === 'channel' && result.channel.id === id)) continue
+    if (!id || seen.has(id)) continue
+    seen.add(id)
     const heading = /<h3\b[^>]*>([\s\S]*?)<\/h3\s*>/i.exec(block)
     const paragraph = /<p\b[^>]*>([\s\S]*?)<\/p\s*>/i.exec(block)
     const avatarKey = /\buser-image--img--id-([\w-]+)/.exec(block)?.[1]

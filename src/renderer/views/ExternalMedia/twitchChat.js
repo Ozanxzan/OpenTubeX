@@ -475,14 +475,22 @@ export function parseTwitchSharedChat(body) {
   if (body?.errors?.length || !body?.data) throw new Error('Twitch returned no shared chat')
   const session = body.data.sharedChatSession
   if (session?.status !== 'ACTIVE' || !Array.isArray(session.participants)) return null
-  const channels = session.participants.flatMap(participant => {
+  // Each partner's emotes and badges load separately, so a broken answer
+  // naming thousands of channels must not fan out into thousands of requests.
+  const MAX_SHARED_CHAT_CHANNELS = 20
+  const seen = new Set()
+  /** @type {TwitchSharedChatChannel[]} */
+  const channels = []
+  for (const participant of session.participants) {
+    if (channels.length >= MAX_SHARED_CHAT_CHANNELS) break
     // Channels that left the session no longer share their chat.
-    if (participant?.status !== 'ACTIVE') return []
+    if (participant?.status !== 'ACTIVE') continue
     const channel = parseChannel(participant.channel?.owner)
-    if (!channel) return []
+    if (!channel || seen.has(channel.id)) continue
+    seen.add(channel.id)
     const viewers = participant.channel.owner.stream?.viewersCount
-    return [{ ...channel, viewers: Number.isSafeInteger(viewers) && viewers >= 0 ? viewers : null }]
-  })
+    channels.push({ ...channel, viewers: Number.isSafeInteger(viewers) && viewers >= 0 ? viewers : null })
+  }
   // A chat shared with no other channel is not shared.
   return channels.length > 1 ? channels : null
 }

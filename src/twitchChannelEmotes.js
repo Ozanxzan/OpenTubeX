@@ -61,6 +61,8 @@ export function parseTwitchChannelEmotes(data) {
   const sets = user?.channel?.self?.availableEmoteSets
   /** @type {Map<string, TwitchEmoteGroup>} */
   const groups = new Map()
+  /** The emote IDs each group has, so a huge answer doesn't rescan the group for every emote */
+  const groupIds = new Map()
   if (Array.isArray(sets)) {
     for (const set of sets) {
       const ownerId = typeof set?.owner?.id === 'string' && /^\d{1,20}$/.test(set.owner.id) ? set.owner.id : null
@@ -69,10 +71,15 @@ export function parseTwitchChannelEmotes(data) {
       if (!group) {
         group = { ownerId, ownerName: String(set?.owner?.displayName || set?.owner?.login || ''), emotes: [] }
         groups.set(key, group)
+        groupIds.set(key, new Set())
       }
+      const seen = groupIds.get(key)
       for (const item of Array.isArray(set?.emotes) ? set.emotes : []) {
         const emote = parseEmote(item)
-        if (emote && !group.emotes.some(existing => existing.id === emote.id)) group.emotes.push(emote)
+        if (emote && !seen.has(emote.id)) {
+          seen.add(emote.id)
+          group.emotes.push(emote)
+        }
       }
     }
   }
