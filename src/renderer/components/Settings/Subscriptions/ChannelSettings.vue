@@ -434,6 +434,7 @@ import {
   fetchChannelInfo,
   getAudioTrackName,
   getCachedChannelInfo,
+  normalizeChannelSliderValue,
   parseChannelPreferences,
   parsePlatformChannelPreferenceKey,
   removeChannelPreference,
@@ -675,10 +676,15 @@ const channelEntries = computed(() => {
       valuesByChannel.get(channelId).set(
         type,
         // Fall back for entries that still hold auto while it is unavailable,
-        // to the same quality that playback uses for them
+        // to the same quality that playback uses for them. The sliders show
+        // the value as it acts, or the global default for a broken one,
+        // instead of crashing on a value that isn't a number
         type === 'videoQuality' && String(value) === 'auto' && !isAutoQualityAvailable(channelId)
           ? getAutoQualityFallback()
-          : value
+          : type === 'playbackSpeed' || type === 'volume'
+            ? normalizeChannelSliderValue(type, value, maxVideoPlaybackRate.value) ??
+              defaultPreferenceValue(channelId, type)
+            : value
       )
     }
   }

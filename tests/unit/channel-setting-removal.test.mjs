@@ -44,6 +44,22 @@ test('a saved channel playback rate outside the slider is clamped, a broken one 
   assert.equal(rate(true), undefined)
 })
 
+test('a saved channel volume outside its slider is clamped, a broken one is no volume', () => {
+  const normalize = preferenceApi.normalizeChannelSliderValue
+
+  assert.equal(normalize('volume', 0.5), 0.5)
+  assert.equal(normalize('volume', 0), 0)
+  assert.equal(normalize('volume', 2), 1)
+  assert.equal(normalize('volume', -1), 0)
+  assert.equal(normalize('volume', '0.5'), undefined)
+  assert.equal(normalize('volume', 'abc'), undefined)
+  assert.equal(normalize('volume', {}), undefined)
+  assert.equal(normalize('volume', null), undefined)
+  // The rate keeps reading a numeric string, as playback does
+  assert.equal(normalize('playbackSpeed', '1.5', 3), 1.5)
+  assert.equal(normalize('playbackSpeed', {}, 3), undefined)
+})
+
 test('reads and saves a channel setting automatically only while channel settings and its auto-save are on', async () => {
   let saved = '{"channel":"720"}'
   const store = {

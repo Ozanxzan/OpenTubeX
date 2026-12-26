@@ -121,6 +121,31 @@ test('finds the client ID in the last app script that has one and looks up chann
   assert.equal(requests.length, 6)
 })
 
+test('searches only the last 20 distinct app scripts for the client ID, newest mention first', async () => {
+  const script = name => `<script src="https://a-v2.sndcdn.com/assets/${name}.js"></script>`
+  // Endless repeats of one script, then 30 distinct ones, then an early
+  // one again: its last mention makes it the first searched, and the
+  // twentieth searched is the last that still holds the client ID
+  const home = `<html><body>${script('0-filler').repeat(20000)}` +
+    Array.from({ length: 30 }, (_, index) => script(`${index}-app`)).join('') +
+    `${script('5-app')}</body></html>`
+  const requests = []
+  const fetcher = async url => {
+    requests.push(url)
+    if (url === 'https://soundcloud.com/') return new Response(home)
+    if (url.endsWith('/11-app.js')) return new Response(`e={client_id:"${CLIENT_A}"}`)
+    if (url.includes('sndcdn')) return new Response('no client ID here')
+    return Response.json(USER)
+  }
+
+  assert.equal((await soundcloud.getChannel(fetcher, '183'))?.id, '183')
+  assert.deepEqual(requests.slice(1, -1), [
+    'https://a-v2.sndcdn.com/assets/5-app.js',
+    ...Array.from({ length: 19 }, (_, index) => `https://a-v2.sndcdn.com/assets/${29 - index}-app.js`)
+  ])
+  assert.equal(new URL(requests.at(-1)).searchParams.get('client_id'), CLIENT_A)
+})
+
 test('gets a new client ID once when SoundCloud rejects the cached one', async () => {
   const { fetcher, requests, state } = fakeSoundCloud({ '/users/183': () => USER })
   await soundcloud.getChannel(fetcher, '183')

@@ -114,6 +114,16 @@ test('imported player numbers outside their sliders are clamped, broken ones use
     ['getVoiceOverTranslationVolume', 'voiceOverTranslationVolume', 50, 0, 100, 100],
     ['getVoiceOverTranslationOriginalVolume', 'voiceOverTranslationOriginalVolume', 20, 0, 100, 10],
     ['getSponsorBlockSkippedToastDuration', 'sponsorBlockSkippedToastDuration', 10, 2, 15, 6],
+    // These sliders format their value with `toFixed`, so a broken imported
+    // value must still read as a number instead of crashing Settings
+    ['getSegmentPrefetchLimit', 'segmentPrefetchLimit', 4, 1, 10, 1],
+    ['getBufferAhead', 'bufferAhead', 240, 10, 600, 180],
+    ['getBufferBehind', 'bufferBehind', 120, 10, 600, 300],
+    ['getBufferBeforePlaying', 'bufferBeforePlaying', 3, 0, 10, 0],
+    ['getYtDlpPreloadCount', 'ytDlpPreloadCount', 5, 0, 10, 0],
+    ['getRssPreloadCount', 'rssPreloadCount', 5, 0, 10, 0],
+    ['getYtDlpPreloadConcurrency', 'ytDlpPreloadConcurrency', 8, 1, 32, 2],
+    ['getWatchedPercentageThreshold', 'watchedPercentageThreshold', 75, 0, 100, 90],
   ]
 
   for (const [getter, setting, offered, low, high, fallback] of cases) {
@@ -123,6 +133,7 @@ test('imported player numbers outside their sliders are clamped, broken ones use
     assert.equal(getters[getter]({ [setting]: 'abc' }), fallback, getter)
     assert.equal(getters[getter]({ [setting]: null }), fallback, getter)
     assert.equal(getters[getter]({ [setting]: '' }), fallback, getter)
+    assert.equal(getters[getter]({ [setting]: {} }), fallback, getter)
   }
 
   // A numeric string still names its number, as with the quality choices

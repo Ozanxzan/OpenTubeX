@@ -7,6 +7,6 @@ const source = readFileSync(new URL('../../src/renderer/helpers/channel-preferen
 export const channelPreferences = vm.runInNewContext(
   source.slice(source.indexOf('export const CHANNEL_PREFERENCE_TYPES'), source.indexOf('/**\n * @typedef {{ name:'))
     .replaceAll('export ', '') +
-    '\n({ autoSaveChannelPreference, getSavedChannelPreference, removeChannelPreference, saveChannelPreference, CHANNEL_PREFERENCE_TYPES })',
+    '\n({ autoSaveChannelPreference, getSavedChannelPreference, normalizeChannelSliderValue, removeChannelPreference, saveChannelPreference, CHANNEL_PREFERENCE_TYPES })',
   { console }
 )

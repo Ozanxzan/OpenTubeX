@@ -149,7 +149,7 @@ export async function fetchTwitchStreamInfo(fetcher, login, signal, channelId = 
   const stream = data.user?.stream
   if (!stream) return null
   const id = typeof data.user.id === 'string' && TWITCH_ID_PATTERN.test(data.user.id) ? data.user.id : null
-  let collaboration = knownId && id === channelId ? parseTwitchCollaborations(data.guestStarChannelCollaboration).get(id) : undefined
+  let collaboration = knownId && id === channelId ? parseTwitchCollaborations(data.guestStarChannelCollaboration, [id]).get(id) : undefined
   // The first answer names the channel, whose sessions load then, and so does
   // a login that another channel took over since
   if (id !== null && id !== channelId) {
@@ -175,18 +175,27 @@ export async function fetchTwitchStreamInfo(fetcher, login, signal, channelId = 
 
 /**
  * The channels each channel streams together with, from Twitch's Stream
- * Together sessions. Channels that stream alone have no entry.
+ * Together sessions. Channels that stream alone have no entry. Only the
+ * requested channels' sessions are read, the first one of each: a response
+ * naming endless other channels, or the same one again and again, must not
+ * keep the parse going through all of them.
  * @param {unknown} sessions Twitch's list of the channels' sessions
+ * @param {string[]} channelIds the channels the sessions were asked for
  * @returns {Map<string, TwitchCollaboration>} by channel ID
  */
-export function parseTwitchCollaborations(sessions) {
+export function parseTwitchCollaborations(sessions, channelIds) {
   /** @type {Map<string, TwitchCollaboration>} */
   const result = new Map()
   if (!Array.isArray(sessions)) return result
+  const wanted = new Set(channelIds)
   for (const entry of sessions) {
     const channelId = entry?.id
+    if (!wanted.delete(channelId)) continue
     const guests = entry?.session?.guests
-    if (typeof channelId !== 'string' || !TWITCH_ID_PATTERN.test(channelId) || !Array.isArray(guests)) continue
+    if (typeof channelId !== 'string' || !TWITCH_ID_PATTERN.test(channelId) || !Array.isArray(guests)) {
+      if (wanted.size === 0) break
+      continue
+    }
     /** @type {any} */
     let own = null
     const seen = new Set([channelId])
@@ -226,15 +235,17 @@ export function parseTwitchCollaborations(sessions) {
       })
     }
     // A session that doesn't list the channel isn't about its stream
-    if (own === null || collaborators.length === 0) continue
-    // Without Twitch's total, only a sum of every channel's viewers is one.
-    // Guests without their own stream have none.
-    const counts = [count(own.stream?.viewersCount), ...collaborators.map(collaborator => collaborator.viewerCount)]
-    // A truncated list sums only the kept channels, so it is no total
-    const known = !truncated && own.stream && countsKnown
-    const total = count(own.stream?.collaborationViewersCount) ??
-      (known ? counts.reduce((/** @type {number} */ sum, value) => sum + (value ?? 0), 0) : undefined)
-    result.set(channelId, { collaborators, ...(total === undefined ? {} : { collaborationViewerCount: total }) })
+    if (own !== null && collaborators.length > 0) {
+      // Without Twitch's total, only a sum of every channel's viewers is one.
+      // Guests without their own stream have none.
+      const counts = [count(own.stream?.viewersCount), ...collaborators.map(collaborator => collaborator.viewerCount)]
+      // A truncated list sums only the kept channels, so it is no total
+      const known = !truncated && own.stream && countsKnown
+      const total = count(own.stream?.collaborationViewersCount) ??
+        (known ? counts.reduce((/** @type {number} */ sum, value) => sum + (value ?? 0), 0) : undefined)
+      result.set(channelId, { collaborators, ...(total === undefined ? {} : { collaborationViewerCount: total }) })
+    }
+    if (wanted.size === 0) break
   }
   return result
 }
@@ -251,7 +262,7 @@ export async function fetchTwitchCollaborations(fetcher, channelIds, signal) {
   const pages = await Promise.all(batches(ids, COLLABORATION_BATCH_SIZE).map(async batch => {
     const data = await twitchGqlData({ fetcher, query: `query($ids: [ID!]!) { ${COLLABORATION_FIELD} }`, variables: { ids: batch }, signal })
     if (!Array.isArray(data.guestStarChannelCollaboration)) throw new Error('Twitch returned no Stream Together sessions')
-    return parseTwitchCollaborations(data.guestStarChannelCollaboration)
+    return parseTwitchCollaborations(data.guestStarChannelCollaboration, batch)
   }))
   return new Map(pages.flatMap(page => [...page]))
 }
@@ -526,10 +537,10 @@ export async function fetchTwitchChannels(fetcher, ids, { liveOnly = false, coll
   const validIds = [...new Set(ids)].filter(id => TWITCH_ID_PATTERN.test(id))
   const usersField = `users(ids: $ids) { ${CHANNEL_FIELDS} ${STREAM_FIELDS} ${liveOnly ? '' : `${VIDEO_FIELDS} ${CLIP_FIELDS}`} }`
   const query = `query($ids: [ID!]!) { ${usersField} ${collaborations ? COLLABORATION_FIELD : ''} }`
-  const responses = await Promise.all(batches(validIds).map(batch => requestTwitchUsers(fetcher, query, batch, signal)))
+  const responses = await Promise.all(batches(validIds).map(async batch => ({ batch, ...await requestTwitchUsers(fetcher, query, batch, signal) })))
   let users = responses.flatMap(response => response.users)
   // The streams still show when their sessions failed
-  const sessions = new Map(responses.flatMap(response => [...parseTwitchCollaborations(response.sessions)]))
+  const sessions = new Map(responses.flatMap(response => [...parseTwitchCollaborations(response.sessions, response.batch)]))
   const incomplete = liveOnly ? [] : users.filter(user => listFailed(user.videos) || listFailed(user.clips))
   /** @type {Map<string, any>} */
   const retried = new Map()

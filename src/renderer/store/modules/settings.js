@@ -1286,6 +1286,18 @@ const customGetters = {
   getVoiceOverTranslationVolume: (state) => settingNumber(state.voiceOverTranslationVolume, 0, 100, 100),
   getVoiceOverTranslationOriginalVolume: (state) => settingNumber(state.voiceOverTranslationOriginalVolume, 0, 100, 10),
   getSponsorBlockSkippedToastDuration: (state) => settingNumber(state.sponsorBlockSkippedToastDuration, 2, 15, 6),
+  // The streaming, buffering, preload and watched-threshold sliders the same
+  // way: their FtSlider formats the value with `toFixed`, so a broken
+  // imported or synced value that isn't a number would crash Settings
+  // instead of showing the slider, and an absurd one would show as itself.
+  getSegmentPrefetchLimit: (state) => settingNumber(state.segmentPrefetchLimit, 1, 10, 1),
+  getBufferAhead: (state) => settingNumber(state.bufferAhead, 10, 600, 180),
+  getBufferBehind: (state) => settingNumber(state.bufferBehind, 10, 600, 300),
+  getBufferBeforePlaying: (state) => settingNumber(state.bufferBeforePlaying, 0, 10, 0),
+  getYtDlpPreloadCount: (state) => settingNumber(state.ytDlpPreloadCount, 0, 10, 0),
+  getRssPreloadCount: (state) => settingNumber(state.rssPreloadCount, 0, 10, 0),
+  getYtDlpPreloadConcurrency: (state) => settingNumber(state.ytDlpPreloadConcurrency, 1, 32, 2),
+  getWatchedPercentageThreshold: (state) => settingNumber(state.watchedPercentageThreshold, 0, 100, 90),
   // The other player pickers. Modes and formats another platform offers stay
   // known here, so a synced value keeps acting where it can; only a value no
   // picker anywhere offers shows and acts as the default.

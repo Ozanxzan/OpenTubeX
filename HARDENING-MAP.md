@@ -1346,3 +1346,18 @@ tidak menggeser channel sah keluar feed.
 Lint, typecheck, test 89 lulus. Sisa klip Kick belum ter-cap,
 sesi kolaborasi Twitch, scrapeClientId SoundCloud, daftar
 paging lokal, verifikasi perangkat fisik/TV, plural i18n.
+
+### 2026-12-26 ronde 88, commit ronde ini
+
+Pekerja 1: parseTwitchCollaborations hanya membaca sesi
+channel diminta, scrapeClientId SoundCloud hanya menahan 20
+script distinct terakhir dengan urutan persis cara lama.
+Pekerja 2: delapan setting angka slider mendapat getter
+settingNumber rentang slidernya, nilai rusak tersimpan tidak
+lagi crash FtSlider saat membuka Settings.
+Peninjau: slider playbackSpeed/volume per-channel membaca
+nilai ternormalisasi, string rusak tidak crash dan volume
+rusak tidak tampil NaN persen.
+Lint, typecheck, test 94 lulus. Sisa klip Kick belum ter-cap,
+splice rumble 4 level, verifikasi perangkat fisik/TV/HP,
+plural i18n menunggu penerjemah.

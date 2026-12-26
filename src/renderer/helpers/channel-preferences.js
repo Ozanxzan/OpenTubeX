@@ -75,6 +75,31 @@ export function parseChannelPreferences(value, settingKey) {
 const getterName = key => `get${key[0].toUpperCase()}${key.slice(1)}`
 
 /**
+ * A saved per-channel slider value as it acts, or `undefined` when it is
+ * broken. An imported or synced rate or volume can sit outside its slider's
+ * range; every reader (Watch, the player, external media, the saved-channels
+ * sliders, which format the value with `toFixed`) gets the same usable one.
+ * @param {ChannelPreferenceType} type
+ * @param {unknown} value
+ * @param {number} [maxPlaybackRate]
+ * @returns {number | undefined}
+ */
+export function normalizeChannelSliderValue(type, value, maxPlaybackRate = 3) {
+  if (type === 'playbackSpeed') {
+    const rate = typeof value === 'string' ? Number.parseFloat(value) : value
+    return typeof rate === 'number' && Number.isFinite(rate) && rate > 0
+      ? Math.min(Math.max(rate, 0.1), maxPlaybackRate)
+      : undefined
+  }
+  if (type === 'volume') {
+    return typeof value === 'number' && Number.isFinite(value)
+      ? Math.min(Math.max(value, 0), 1)
+      : undefined
+  }
+  return undefined
+}
+
+/**
  * The value saved for a channel, while channel settings are enabled.
  * @param {import('vuex').Store} store
  * @param {string} channelKey see `CHANNEL_PREFERENCE_TYPES`
@@ -85,14 +110,8 @@ export function getSavedChannelPreference(store, channelKey, type) {
   if (!store.getters.getEnableChannelSettings || !channelKey) return undefined
   const { valuesKey } = CHANNEL_PREFERENCE_TYPES.find(preference => preference.type === type)
   const value = parseChannelPreferences(store.getters[getterName(valuesKey)], valuesKey)[channelKey]
-  if (type !== 'playbackSpeed') return value
-  // An imported or synced rate can sit outside the slider's range (0.1 to the
-  // maximum rate); a rate that isn't positive is no saved rate at all. Every
-  // reader (Watch, the player, external media) gets the same usable rate.
-  const rate = typeof value === 'string' ? Number.parseFloat(value) : value
-  return typeof rate === 'number' && Number.isFinite(rate) && rate > 0
-    ? Math.min(Math.max(rate, 0.1), store.getters.getMaxVideoPlaybackRate ?? 3)
-    : undefined
+  if (type !== 'playbackSpeed' && type !== 'volume') return value
+  return normalizeChannelSliderValue(type, value, store.getters.getMaxVideoPlaybackRate ?? 3)
 }
 
 /**

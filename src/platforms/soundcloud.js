@@ -256,10 +256,22 @@ function get(fetcher, url, signal) {
 async function scrapeClientId(fetcher) {
   const response = await get(fetcher, `${WEB_URL}/`)
   if (!response.ok) throw new Error(`SoundCloud returned HTTP ${response.status}`)
-  const scripts = [...(await readLimitedText(response, MAX_PLATFORM_RESPONSE_BYTES)).matchAll(SCRIPT_PATTERN)].map(match => match[1]).reverse()
   // The later scripts hold it; a page naming endless scripts must not keep
-  // the lookup going through all of them
-  for (const script of [...new Set(scripts)].slice(0, 20)) {
+  // the lookup going through all of them, so only the last 20 distinct ones
+  // are kept, in the order their last mention leaves them, newest first.
+  // Keeping them as they stream by holds no list of every script on the page
+  /** @type {string[]} */
+  const scripts = []
+  const seen = new Set()
+  for (const match of (await readLimitedText(response, MAX_PLATFORM_RESPONSE_BYTES)).matchAll(SCRIPT_PATTERN)) {
+    const script = match[1]
+    if (seen.has(script)) scripts.splice(scripts.indexOf(script), 1)
+    else if (scripts.length === 20) seen.delete(/** @type {string} */ (scripts.shift()))
+    seen.add(script)
+    scripts.push(script)
+  }
+  scripts.reverse()
+  for (const script of scripts) {
     const scriptResponse = await get(fetcher, script).catch(() => null)
     if (!scriptResponse?.ok) {
       try { await scriptResponse?.body?.cancel() } catch { /* Already gone */ }
