@@ -3,18 +3,27 @@
 const CROP_CANVAS_SIZE = 320
 const CROP_ARROW_STEP = 4
 const CROP_ARROW_LARGE_STEP = 32
+const CROP_PAGE_STEP = 40
 
 /**
- * How far an arrow key moves the image in the crop canvas, in canvas pixels.
+ * How far a slider key moves the image in the crop canvas, in canvas pixels.
  * The image moves the way the key points, as it does when dragged. Shift
- * moves it further; Ctrl, Alt and Meta combinations keep their shortcuts.
+ * moves an arrow further; Ctrl, Alt and Meta combinations keep their
+ * shortcuts. Home and End go to the slider's first and last value, PageUp
+ * and PageDown move by more than an arrow, as in the APG slider pattern:
+ * on X PageUp increases the value, on Y it moves the image up like
+ * ArrowUp, so the page keys pair with that axis's arrows. Home and End
+ * return a delta past the edge, which the caller's offset clamp turns
+ * into the edge itself, whatever the image size and zoom.
  * @param {{ key: string, shiftKey?: boolean, ctrlKey?: boolean, altKey?: boolean, metaKey?: boolean }} event
  * @param {'x' | 'y'} [axis] the axis of the slider the key reached; a slider
  *   reports one value, so the crop has one per axis and each takes only its
- *   own arrows. Without an axis, as in gamepad panning, every arrow moves.
- * @returns {{ x: number, y: number } | null} null when the key is not a plain arrow key for the axis
+ *   own arrows. Without an axis, as in gamepad panning, every arrow moves,
+ *   but Home, End and the page keys still belong to one slider, so they
+ *   need the axis of the slider that has focus.
+ * @returns {{ x: number, y: number } | null} null when the key is not a plain slider key for the axis
  */
-export function cropArrowDelta({ key, shiftKey, ctrlKey, altKey, metaKey }, axis) {
+export function cropKeyDelta({ key, shiftKey, ctrlKey, altKey, metaKey }, axis) {
   if (ctrlKey || altKey || metaKey) return null
   if (axis === 'x' && (key === 'ArrowUp' || key === 'ArrowDown')) return null
   if (axis === 'y' && (key === 'ArrowLeft' || key === 'ArrowRight')) return null
@@ -25,6 +34,10 @@ export function cropArrowDelta({ key, shiftKey, ctrlKey, altKey, metaKey }, axis
     case 'ArrowRight': return { x: step, y: 0 }
     case 'ArrowUp': return { x: 0, y: -step }
     case 'ArrowDown': return { x: 0, y: step }
+    case 'Home': return axis === 'x' ? { x: -Infinity, y: 0 } : axis === 'y' ? { x: 0, y: -Infinity } : null
+    case 'End': return axis === 'x' ? { x: Infinity, y: 0 } : axis === 'y' ? { x: 0, y: Infinity } : null
+    case 'PageUp': return axis === 'x' ? { x: CROP_PAGE_STEP, y: 0 } : axis === 'y' ? { x: 0, y: -CROP_PAGE_STEP } : null
+    case 'PageDown': return axis === 'x' ? { x: -CROP_PAGE_STEP, y: 0 } : axis === 'y' ? { x: 0, y: CROP_PAGE_STEP } : null
     default: return null
   }
 }

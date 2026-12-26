@@ -86,7 +86,7 @@
                 tabindex="0"
                 data-pan-control
                 :aria-label="`${t('Color Picker.Saturation and Brightness')} X`"
-                aria-keyshortcuts="ArrowLeft ArrowRight"
+                aria-keyshortcuts="ArrowLeft ArrowRight Home End PageUp PageDown"
                 :aria-valuemin="0"
                 :aria-valuemax="100"
                 :aria-valuenow="Math.round(saturation)"
@@ -97,7 +97,7 @@
                 <span
                   class="saturationValueThumb"
                   aria-hidden="true"
-                  :style="{ insetInlineStart: `${saturation}%`, insetBlockStart: `${100 - value}%` }"
+                  :style="{ left: `${saturation}%`, insetBlockStart: `${100 - value}%` }"
                 />
               </div>
               <!-- A slider reports one value, so brightness is its own
@@ -110,7 +110,7 @@
                 data-pan-control
                 aria-orientation="vertical"
                 :aria-label="`${t('Color Picker.Saturation and Brightness')} Y`"
-                aria-keyshortcuts="ArrowUp ArrowDown"
+                aria-keyshortcuts="ArrowUp ArrowDown Home End PageUp PageDown"
                 :aria-valuemin="0"
                 :aria-valuemax="100"
                 :aria-valuenow="Math.round(value)"
@@ -124,6 +124,7 @@
               <input
                 v-model.number="hue"
                 v-touch-range
+                dir="ltr"
                 class="hueSlider"
                 type="range"
                 min="0"
@@ -145,6 +146,7 @@
                 <input
                   v-model.number="alpha"
                   v-touch-range
+                  dir="ltr"
                   class="alphaSlider"
                   type="range"
                   min="0"
@@ -520,6 +522,19 @@ function cancelSaturationValue() {
  */
 function adjustSaturationValue(event, axis) {
   if (event.ctrlKey || event.altKey || event.metaKey) return
+  // Home and End set the focused slider to its first or last value and the
+  // page keys move it by more than an arrow, as in the APG slider pattern.
+  // They belong to one slider even while panning moves both axes.
+  const target = axis === 'saturation' ? saturation : value
+  if (event.key === 'Home' || event.key === 'End' || event.key === 'PageUp' || event.key === 'PageDown') {
+    if (event.key === 'Home') target.value = 0
+    else if (event.key === 'End') target.value = 100
+    else target.value = clamp(target.value + (event.key === 'PageUp' ? 10 : -10), 0, 100)
+    event.preventDefault()
+    emitCurrentColor()
+    emit('change')
+    return
+  }
   // Gamepad and remote panning activates the field and moves both axes;
   // its synthetic keys and the remote's arrows then take every direction.
   const panning = event.currentTarget.hasAttribute('data-gamepad-active')

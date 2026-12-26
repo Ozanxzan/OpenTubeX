@@ -1,33 +1,62 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { cropArrowDelta, cropPositionPercents } from '../../src/renderer/helpers/cropPosition.js'
+import { cropKeyDelta, cropPositionPercents } from '../../src/renderer/helpers/cropPosition.js'
 
 test('arrow keys move the crop image the way they point', () => {
-  assert.deepEqual(cropArrowDelta({ key: 'ArrowLeft' }), { x: -4, y: 0 })
-  assert.deepEqual(cropArrowDelta({ key: 'ArrowRight' }), { x: 4, y: 0 })
-  assert.deepEqual(cropArrowDelta({ key: 'ArrowUp' }), { x: 0, y: -4 })
-  assert.deepEqual(cropArrowDelta({ key: 'ArrowDown' }), { x: 0, y: 4 })
+  assert.deepEqual(cropKeyDelta({ key: 'ArrowLeft' }), { x: -4, y: 0 })
+  assert.deepEqual(cropKeyDelta({ key: 'ArrowRight' }), { x: 4, y: 0 })
+  assert.deepEqual(cropKeyDelta({ key: 'ArrowUp' }), { x: 0, y: -4 })
+  assert.deepEqual(cropKeyDelta({ key: 'ArrowDown' }), { x: 0, y: 4 })
   // Shift moves further, for crossing a wide image without holding the key
-  assert.deepEqual(cropArrowDelta({ key: 'ArrowRight', shiftKey: true }), { x: 32, y: 0 })
+  assert.deepEqual(cropKeyDelta({ key: 'ArrowRight', shiftKey: true }), { x: 32, y: 0 })
 })
 
 test('each crop slider takes only its own axis', () => {
   // The horizontal slider reports X, so up/down belong to the vertical one
-  assert.deepEqual(cropArrowDelta({ key: 'ArrowRight' }, 'x'), { x: 4, y: 0 })
-  assert.equal(cropArrowDelta({ key: 'ArrowDown' }, 'x'), null)
-  assert.equal(cropArrowDelta({ key: 'ArrowUp' }, 'x'), null)
-  assert.deepEqual(cropArrowDelta({ key: 'ArrowDown' }, 'y'), { x: 0, y: 4 })
-  assert.deepEqual(cropArrowDelta({ key: 'ArrowUp', shiftKey: true }, 'y'), { x: 0, y: -32 })
-  assert.equal(cropArrowDelta({ key: 'ArrowLeft' }, 'y'), null)
-  assert.equal(cropArrowDelta({ key: 'ArrowDown', ctrlKey: true }, 'y'), null)
+  assert.deepEqual(cropKeyDelta({ key: 'ArrowRight' }, 'x'), { x: 4, y: 0 })
+  assert.equal(cropKeyDelta({ key: 'ArrowDown' }, 'x'), null)
+  assert.equal(cropKeyDelta({ key: 'ArrowUp' }, 'x'), null)
+  assert.deepEqual(cropKeyDelta({ key: 'ArrowDown' }, 'y'), { x: 0, y: 4 })
+  assert.deepEqual(cropKeyDelta({ key: 'ArrowUp', shiftKey: true }, 'y'), { x: 0, y: -32 })
+  assert.equal(cropKeyDelta({ key: 'ArrowLeft' }, 'y'), null)
+  assert.equal(cropKeyDelta({ key: 'ArrowDown', ctrlKey: true }, 'y'), null)
+})
+
+test('Home and End go to the first and last value of their slider', () => {
+  // The delta runs past the edge; the caller's offset clamp lands on it
+  assert.deepEqual(cropKeyDelta({ key: 'Home' }, 'x'), { x: -Infinity, y: 0 })
+  assert.deepEqual(cropKeyDelta({ key: 'End' }, 'x'), { x: Infinity, y: 0 })
+  assert.deepEqual(cropKeyDelta({ key: 'Home' }, 'y'), { x: 0, y: -Infinity })
+  assert.deepEqual(cropKeyDelta({ key: 'End' }, 'y'), { x: 0, y: Infinity })
+  // Clamping an offset moved by Home or End gives the edge percentages
+  const wide = { width: 640, height: 320 }
+  const clampX = offset => Math.min(160, Math.max(-160, offset))
+  assert.equal(cropPositionPercents({ x: clampX(cropKeyDelta({ key: 'Home' }, 'x').x), y: 0 }, wide, 1).x, 0)
+  assert.equal(cropPositionPercents({ x: clampX(cropKeyDelta({ key: 'End' }, 'x').x), y: 0 }, wide, 1).x, 100)
+})
+
+test('page keys move further than an arrow, paired with their axis', () => {
+  assert.deepEqual(cropKeyDelta({ key: 'PageUp' }, 'x'), { x: 40, y: 0 })
+  assert.deepEqual(cropKeyDelta({ key: 'PageDown' }, 'x'), { x: -40, y: 0 })
+  // On Y the page keys move the image the way ArrowUp and ArrowDown do
+  assert.deepEqual(cropKeyDelta({ key: 'PageUp' }, 'y'), { x: 0, y: -40 })
+  assert.deepEqual(cropKeyDelta({ key: 'PageDown' }, 'y'), { x: 0, y: 40 })
+  // Shift does not change them, and panning without an axis leaves them alone
+  assert.deepEqual(cropKeyDelta({ key: 'PageUp', shiftKey: true }, 'x'), { x: 40, y: 0 })
+  for (const key of ['Home', 'End', 'PageUp', 'PageDown']) {
+    assert.equal(cropKeyDelta({ key }), null)
+    assert.equal(cropKeyDelta({ key, ctrlKey: true }, 'x'), null)
+    assert.equal(cropKeyDelta({ key, altKey: true }, 'y'), null)
+    assert.equal(cropKeyDelta({ key, metaKey: true }, 'x'), null)
+  }
 })
 
 test('modified and other keys keep their shortcuts', () => {
-  assert.equal(cropArrowDelta({ key: 'ArrowRight', ctrlKey: true }), null)
-  assert.equal(cropArrowDelta({ key: 'ArrowRight', altKey: true }), null)
-  assert.equal(cropArrowDelta({ key: 'ArrowRight', metaKey: true }), null)
-  assert.equal(cropArrowDelta({ key: 'Tab' }), null)
+  assert.equal(cropKeyDelta({ key: 'ArrowRight', ctrlKey: true }), null)
+  assert.equal(cropKeyDelta({ key: 'ArrowRight', altKey: true }), null)
+  assert.equal(cropKeyDelta({ key: 'ArrowRight', metaKey: true }), null)
+  assert.equal(cropKeyDelta({ key: 'Tab' }), null)
 })
 
 test('crop position is a percentage of the room to move', () => {

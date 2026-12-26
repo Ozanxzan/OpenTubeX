@@ -20,6 +20,11 @@ const PADDING_BLOCK_BYTES = 64 * 1024
 const COMPRESSED_LENGTH_BYTES = 4
 const UNBOUND_ADDITIONAL_DATA = new TextEncoder().encode('OpenTubeX encrypted sync v1')
 const GZIP_COMPRESSION = 'gzip'
+// A backup of the whole library may hold 256 MiB, so a synced collection's
+// document stays within that. Without a bound, a payload encrypted with the
+// account's own key, such as one from a compromised device, could gzip-expand
+// far past it into memory before anything checks the document.
+const MAX_DECOMPRESSED_SYNC_BYTES = 256 * 1024 * 1024
 
 /**
  * What a payload holds, which its encryption authenticates, so a server cannot
@@ -58,11 +63,39 @@ function compressBytes(bytes) {
   return transformBytes(bytes, globalThis.CompressionStream)
 }
 
-function decompressBytes(bytes) {
+async function decompressBytes(bytes) {
   if (typeof globalThis.DecompressionStream !== 'function') {
     throw new Error('Compressed encrypted sync data is not supported by this app version')
   }
-  return transformBytes(bytes, globalThis.DecompressionStream)
+  const reader = new globalThis.Blob([bytes])
+    .stream()
+    .pipeThrough(new globalThis.DecompressionStream(GZIP_COMPRESSION))
+    .getReader()
+  const chunks = []
+  let total = 0
+  try {
+    for (;;) {
+      const { value, done } = await reader.read()
+      if (done) break
+      total += value.byteLength
+      // Stop as soon as the document passes the bound, instead of holding
+      // the whole expansion and refusing it afterwards.
+      if (total > MAX_DECOMPRESSED_SYNC_BYTES) throw new Error('Encrypted sync data is too large')
+      chunks.push(value)
+    }
+  } catch (error) {
+    await reader.cancel().catch(() => {})
+    throw error
+  } finally {
+    reader.releaseLock()
+  }
+  const document = new Uint8Array(total)
+  let offset = 0
+  for (const chunk of chunks) {
+    document.set(chunk, offset)
+    offset += chunk.byteLength
+  }
+  return document
 }
 
 async function importPrivacyKey(value) {

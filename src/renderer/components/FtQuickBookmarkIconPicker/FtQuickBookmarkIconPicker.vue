@@ -95,7 +95,7 @@
           role="slider"
           data-pan-control
           :aria-label="`${t('Profile.Crop Image')} X`"
-          aria-keyshortcuts="ArrowLeft ArrowRight"
+          aria-keyshortcuts="ArrowLeft ArrowRight Home End PageUp PageDown"
           aria-valuemin="0"
           aria-valuemax="100"
           :aria-valuenow="Math.round(cropPosition.x)"
@@ -116,7 +116,7 @@
           data-pan-control
           aria-orientation="vertical"
           :aria-label="`${t('Profile.Crop Image')} Y`"
-          aria-keyshortcuts="ArrowUp ArrowDown"
+          aria-keyshortcuts="ArrowUp ArrowDown Home End PageUp PageDown"
           aria-valuemin="0"
           aria-valuemax="100"
           :aria-valuenow="Math.round(cropPosition.y)"
@@ -163,7 +163,7 @@ import FtFlexBox from '../ft-flex-box/ft-flex-box.vue'
 import FtPrompt from '../FtPrompt/FtPrompt.vue'
 import FtSlider from '../FtSlider/FtSlider.vue'
 
-import { cropArrowDelta, cropPositionPercents } from '../../helpers/cropPosition'
+import { cropKeyDelta, cropPositionPercents } from '../../helpers/cropPosition'
 import { remoteNavigation } from '../../helpers/gamepadInput'
 import { getQuickBookmarkGlyph, QUICK_BOOKMARK_ICONS } from '../../helpers/quickBookmarkIcons'
 import { pickEmoji } from '../../helpers/strings'
@@ -378,8 +378,9 @@ function syncCropAriaOffset() {
 function moveCropWithKeyboard(event, axis) {
   // Gamepad and remote panning activates the canvas and pans both axes;
   // its synthetic keys and the remote's arrows then take every direction.
+  // Home, End and the page keys act on the focused slider's axis alone.
   const panning = event.currentTarget.hasAttribute('data-gamepad-active')
-  const delta = cropArrowDelta(event, panning ? undefined : axis)
+  const delta = cropKeyDelta(event, panning && event.key.startsWith('Arrow') ? undefined : axis)
   if (!delta) {
     // The other axis's arrows belong to the other slider; keep them from
     // scrolling the dialog, but let a remote's D-pad move the focus on.

@@ -112,3 +112,48 @@ test('modified arrows keep their shortcuts and values clamp', () => {
   assert.equal(saturation.value, 100)
   assert.equal(value.value, 0)
 })
+
+test('Home, End and the page keys set or step only their own slider', () => {
+  const { saturation, value, calls, press } = colorPicker()
+
+  assert.equal(press('Home', 'saturation').prevented, true)
+  assert.equal(saturation.value, 0)
+  assert.equal(value.value, 70)
+  press('End', 'saturation')
+  assert.equal(saturation.value, 100)
+  press('PageDown', 'saturation')
+  assert.equal(saturation.value, 90)
+  press('PageUp', 'saturation')
+  press('PageUp', 'saturation')
+  assert.equal(saturation.value, 100)
+
+  press('Home', 'value')
+  assert.equal(value.value, 0)
+  assert.equal(saturation.value, 100)
+  press('PageUp', 'value')
+  assert.equal(value.value, 10)
+  press('End', 'value')
+  assert.equal(value.value, 100)
+  press('PageDown', 'value', { shiftKey: true })
+  assert.equal(value.value, 90)
+  assert.deepEqual(calls, { colors: 9, changes: 9 })
+
+  // Modified keys keep their shortcuts, panning does not widen them to both axes
+  for (const modifier of ['ctrlKey', 'altKey', 'metaKey']) {
+    assert.equal(press('Home', 'saturation', { [modifier]: true }).prevented, false)
+    assert.equal(press('PageUp', 'value', { [modifier]: true, panning: true }).prevented, false)
+  }
+  press('Home', 'value', { panning: true })
+  assert.equal(value.value, 0)
+  assert.equal(saturation.value, 100)
+})
+
+test('the saturation thumb and gradient sliders stay physical in RTL', () => {
+  // The gradient is white at the left and the pointer math is physical, so
+  // the thumb is placed from the left instead of the inline start
+  assert.match(source, /:style="\{ left: `\$\{saturation\}%`, insetBlockStart:/)
+  assert.doesNotMatch(source, /insetInlineStart: `\$\{saturation\}%`/)
+  // Hue and opacity gradients run left to right, so their range thumbs do too
+  assert.match(source, /v-model\.number="hue"\n\s+v-touch-range\n\s+dir="ltr"/)
+  assert.match(source, /v-model\.number="alpha"\n\s+v-touch-range\n\s+dir="ltr"/)
+})

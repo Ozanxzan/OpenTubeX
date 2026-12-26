@@ -423,3 +423,50 @@ test('refuses a decrypted collection of the wrong form', async () => {
     revision: 1, payload: await released.encryptSyncDocument(null, privacy.key, privacy.salt),
   }, null, privacy.key)).data, null)
 })
+
+test('a large legitimate collection still decrypts', async () => {
+  const privacy = await preparePrivacyKey(null, 'large-collection-passphrase')
+  const data = 'a'.repeat(24 * 1024 * 1024)
+  const payload = await encryptSyncDocumentInline(data, privacy.key, privacy.salt, SUBSCRIPTIONS)
+  assert.equal((await decryptSyncDocument(payload, privacy.key, SUBSCRIPTIONS)).length, data.length)
+})
+
+test('stops decompressing an encrypted document past the library bound', async () => {
+  const privacy = await preparePrivacyKey(null, 'gzip-bomb-passphrase')
+  const payload = await encryptSyncDocumentInline([], privacy.key, privacy.salt, SUBSCRIPTIONS)
+  // One shared chunk stands in for the expansion, so the test counts the
+  // decompressed bytes without holding them. Sixteen chunks are exactly
+  // the 256 MiB a library backup may hold; a seventeenth passes it.
+  const chunk = new Uint8Array(16 * 1024 * 1024)
+  const realDecompressionStream = globalThis.DecompressionStream
+  try {
+    for (const [chunks, cancelled] of [[16, false], [100, true]]) {
+      const state = { enqueued: 0, cancelled: false }
+      globalThis.DecompressionStream = class {
+        constructor() {
+          this.readable = new ReadableStream({
+            pull(controller) {
+              if (state.enqueued >= chunks) controller.close()
+              else {
+                state.enqueued++
+                controller.enqueue(chunk)
+              }
+            },
+            cancel() { state.cancelled = true },
+          })
+          this.writable = new WritableStream({ write() {} })
+        }
+      }
+      // The refusal reads as a failed sync, like any other corrupted
+      // payload, so nothing local is applied from it.
+      await assert.rejects(
+        decryptSyncDocument(payload, privacy.key, SUBSCRIPTIONS),
+        /corrupted sync data/
+      )
+      assert.equal(state.cancelled, cancelled)
+      assert.equal(state.enqueued, cancelled ? 17 : 16)
+    }
+  } finally {
+    globalThis.DecompressionStream = realDecompressionStream
+  }
+})

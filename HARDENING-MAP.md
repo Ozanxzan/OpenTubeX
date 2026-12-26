@@ -958,3 +958,18 @@ color picker disesuaikan dua slider.
 Lint, stylelint, typecheck, test wilayah 49 lulus; sync downgrade
 2 gagal pre-existing. Sisa Home/End slider, dekompresi gzip sync,
 cap native Capacitor.
+
+### 2026-12-26 ronde 60, commit ronde ini
+
+Pekerja 1: slider crop dan FtColorPicker Home/End/PageUp/PageDown
+per sumbu fokus, pan gamepad tidak melebar, modifier lolos; thumb
+saturation fisik left dan hue/opacity dir=ltr supaya RTL searah
+gradien.
+Pekerja 2: hasil dekompresi gzip sync cap 256 MiB per chunk,
+stream dibatalkan saat lewat, tepat 256 MiB lolos, koleksi sah
+24 dan 200 MiB tetap utuh.
+Peninjau: tanpa regresi terbukti, arah PageUp crop Y ikut panah
+fisik, cancel gagal tidak mengganti error sync.
+Lint, stylelint, typecheck, test wilayah 68 lulus. Sisa cap sisi
+encrypt sync, dekompresi tvOS native, gzip file chat Twitch lokal,
+verifikasi visual RTL/keyboard/gamepad fisik.
