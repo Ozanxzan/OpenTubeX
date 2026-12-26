@@ -25,6 +25,10 @@ export function useHomeYouTubeRecommendations(active) {
   const continuation = ref(null)
   const loading = ref(false)
   const failed = ref(false)
+  // A load that added no visible videos still leaves a continuation, and
+  // automatic loading asks for the next batch as soon as it shows. It waits
+  // for the button instead of paging without end, like SearchPage.
+  const paused = ref(false)
   let loaded = false
 
   // TV tiles name the channel but carry no channel ID, so blocked channels
@@ -78,6 +82,9 @@ export function useHomeYouTubeRecommendations(active) {
     loaded = true
     loading.value = true
     failed.value = false
+    paused.value = false
+    const visibleBeforeLoad = token ? videos.value.length : 0
+    let repeatedContinuation = false
     try {
       let nextToken = token
       for (let page = 0; page < MAX_HIDDEN_PAGES; page++) {
@@ -92,9 +99,15 @@ export function useHomeYouTubeRecommendations(active) {
         const added = result.videos.filter(video => !seen.has(video.videoId) && seen.add(video.videoId))
         allVideos.value = nextToken ? [...allVideos.value, ...added] : added
         continuation.value = result.continuation
-        if (videos.value.length > visibleBefore || !result.continuation) break
+        // A repeated continuation asks for the same page again, and the
+        // auto-load wrapper only rechecks a changed one, so it waits for
+        // the button instead of leaving its loader up with no way to ask.
+        repeatedContinuation = result.continuation !== null && result.continuation === nextToken
+        if (videos.value.length > visibleBefore || !result.continuation || repeatedContinuation) break
         nextToken = result.continuation
       }
+      paused.value = continuation.value !== null &&
+        (repeatedContinuation || videos.value.length <= visibleBeforeLoad)
     } catch (error) {
       if (current !== generation) return
       console.error(error)
@@ -118,6 +131,7 @@ export function useHomeYouTubeRecommendations(active) {
   watch(() => getYouTubeChannelKey(store.getters.getYouTubeAccount), () => {
     generation++
     loading.value = false
+    paused.value = false
     allVideos.value = []
     continuation.value = null
     loaded = false
@@ -129,6 +143,7 @@ export function useHomeYouTubeRecommendations(active) {
     continuation,
     loading,
     failed,
+    paused,
     isBlurred,
     load: () => load(),
     loadMore: () => {

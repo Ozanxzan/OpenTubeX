@@ -53,12 +53,12 @@
           </FtBlockedItem>
         </HomeRecommendationEntry>
       </FtAutoGrid>
-      <!-- After a failed page, the button tries again -->
+      <!-- After a failed or empty page, the button tries again -->
       <FtAutoLoadNextPageWrapper
         v-if="feed.continuation"
         :key="autoLoadRevision"
         :loading="feed.loading"
-        :paused="feed.failed || !autoLoad"
+        :paused="feed.failed || feed.paused || !autoLoad"
         @load-next-page="feed.loadMore()"
       >
         <FtButton

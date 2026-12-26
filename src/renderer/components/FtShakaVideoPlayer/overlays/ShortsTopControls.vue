@@ -32,6 +32,7 @@
           type="button"
           class="shortsTopControl"
           :aria-label="$t('KeyboardShortcutPrompt.Mute')"
+          :aria-pressed="String(shortsMuted)"
           @click.stop="toggleShortsMuted"
         >
           <ft-icon :icon="['fas', shortsMuted ? 'volume-xmark' : 'volume-high']" />

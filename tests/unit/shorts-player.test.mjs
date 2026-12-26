@@ -849,3 +849,12 @@ test('keeps an isolated Shorts navigation sequence for each channel', () => {
     ['b-1']
   )
 })
+
+test('the Shorts mute button reports its muted state, not just its icon', async () => {
+  const source = await readFile(
+    new URL('../../src/renderer/components/FtShakaVideoPlayer/overlays/ShortsTopControls.vue', import.meta.url),
+    'utf8'
+  )
+  const muteButton = source.match(/<button[^>]*@click\.stop="toggleShortsMuted"[^>]*>/)?.[0] ?? ''
+  assert.match(muteButton, /:aria-pressed="String\(shortsMuted\)"/)
+})
