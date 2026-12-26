@@ -61,16 +61,16 @@ const PUBLISHED_TEXT_REGEX = /(\d+)\s?([a-z]+)/i
  */
 export function calculatePublishedDate(publishedText, isLive = false, isUpcoming = false, premiereDate = undefined) {
   const now = Date.now()
+  // A corrupt amount or premiere date must not become a published time
+  // outside the Date range, let alone -Infinity or NaN, which sorting
+  // compares as NaN and JSON caches as null
+  const asPublished = (/** @type {number | undefined} */ time) => time !== undefined && Math.abs(time) <= 8.64e15 ? time : undefined
 
   if (isLive) {
     return now
   } else if (isUpcoming) {
-    if (premiereDate) {
-      return premiereDate.getTime()
-    } else {
-      // should never happen but just to be sure that we always return a number
-      return now
-    }
+    // should never happen but just to be sure that we always return a number
+    return asPublished(premiereDate?.getTime()) ?? now
   }
 
   if (typeof publishedText !== 'string' || !publishedText) {
@@ -78,7 +78,7 @@ export function calculatePublishedDate(publishedText, isLive = false, isUpcoming
   }
 
   const localizedTimeSpan = parseRelativeTimeSpan(publishedText)
-  if (localizedTimeSpan !== null) return now - localizedTimeSpan
+  if (localizedTimeSpan !== null) return asPublished(now - localizedTimeSpan)
 
   const match = publishedText.match(PUBLISHED_TEXT_REGEX)
 
@@ -105,7 +105,7 @@ export function calculatePublishedDate(publishedText, isLive = false, isUpcoming
     timeSpan = timeAmount * 31556952000
   }
 
-  return timeSpan === null ? undefined : now - timeSpan
+  return timeSpan === null ? undefined : asPublished(now - timeSpan)
 }
 
 /**

@@ -73,7 +73,42 @@ const corruptFieldsRecord = {
   title: 'Corrupt fields',
   status: 'paused',
   subtitleFiles: [corruptSubtitlesFile, 123, corruptSubtitlesFile, null, ''],
-  files: [{ videoId: 'aaaaaaaaaaa', path: corruptDestinationsFile }, null, 'broken', 42, ['broken']],
+  files: [
+    {
+      videoId: 'aaaaaaaaaaa',
+      path: corruptDestinationsFile,
+      title: 't'.repeat(10000),
+      author: { name: 'broken' },
+      authorId: 123,
+      duration: '30',
+      width: -1920,
+      height: 1080.5,
+      extension: 123,
+      isShort: 'yes',
+      available: 'yes',
+      blob: 'x'.repeat(10000),
+    },
+    // A repeat of the same path, which recording a file never keeps twice
+    { videoId: 'bbbbbbbbbbb', path: corruptDestinationsFile, title: 'Duplicate' },
+    {
+      videoId: 'ccccccccccc',
+      path: join(userData, 'valid.mp4'),
+      title: 'Valid',
+      author: 'Author',
+      authorId: 'UCaaaaaaaaaaa',
+      duration: 30,
+      width: 1920,
+      height: 1080,
+      extension: 'MP4',
+      isShort: true,
+    },
+    // An ID cut through a surrogate pair, which the renderer cannot encode
+    // into a route
+    { videoId: `${'e'.repeat(255)}\u{1F600}`, path: join(userData, 'surrogate.mp4') },
+    { videoId: 123, path: join(userData, 'no-id.mp4') },
+    { videoId: 'ddddddddddd', path: 123 },
+    null, 'broken', 42, ['broken'],
+  ],
   errorMessage: { code: 'broken' },
 }
 const nonListFieldsRecord = {
@@ -213,7 +248,28 @@ test('saved records with corrupt subtitle files, files, and error messages list 
   // a non-object file crashes the row's author and playback lookups, and a
   // non-string error message renders as an object instead of text
   assert.deepEqual(corrupt.subtitleFiles, [corruptSubtitlesFile])
-  assert.deepEqual(corrupt.files, [{ videoId: 'aaaaaaaaaaa', path: corruptDestinationsFile }])
+  // Inside a file, fields of the wrong shape crash or mislead the row and
+  // playback (a numeric extension throws in the MIME lookup, an object
+  // author renders as text), and an unknown field of any size would be
+  // cloned into every list and written back on every save. Only the fields
+  // recording a file writes stay, at the lengths it writes them, and a
+  // repeated path stays once.
+  assert.deepEqual(corrupt.files, [
+    { videoId: 'aaaaaaaaaaa', path: corruptDestinationsFile, title: 't'.repeat(255) },
+    {
+      videoId: 'ccccccccccc',
+      path: join(userData, 'valid.mp4'),
+      title: 'Valid',
+      author: 'Author',
+      authorId: 'UCaaaaaaaaaaa',
+      duration: 30,
+      width: 1920,
+      height: 1080,
+      extension: 'mp4',
+      isShort: true,
+    },
+    { videoId: 'e'.repeat(255), path: join(userData, 'surrogate.mp4') },
+  ])
   assert.equal(corrupt.errorMessage, null)
   // A subtitleFiles that is not a list would crash listing every download
   // path, and the error message keeps at most the five capped stderr lines

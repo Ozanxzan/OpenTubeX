@@ -141,7 +141,7 @@ const execFileAsync = promisify(execFile)
  * @property {string[]} [subtitleFiles] subtitle files saved next to the media files, which removing the download also deletes
  * @property {string} [chatFile] the saved chat replay of a Twitch VOD, which removing the download also deletes
  * @property {boolean} [imported] whether the user added files that the app didn't download, which it never deletes
- * @property {{ videoId: string, path: string, title?: string, author?: string, authorId?: string, duration?: number, width?: number, height?: number, available?: boolean }[]} [files]
+ * @property {{ videoId: string, path: string, title?: string, author?: string, authorId?: string, duration?: number, width?: number, height?: number, extension?: string, isShort?: boolean, available?: boolean }[]} [files]
  * @property {'available' | 'partial' | 'missing'} [availability]
  * @property {number} [availableDestinationCount]
  * @property {number} [destinationCount]
@@ -668,6 +668,49 @@ function releaseDownloadSlot(count = 1) {
   requestDownloadQueueDrain().catch(error => console.warn('Could not schedule downloads', error))
 }
 
+/**
+ * The files of a saved record, reduced to the fields recording a file
+ * writes, at the lengths it writes them. A damaged record can hold a field
+ * of any shape or size inside a file: a numeric extension throws in the
+ * renderer's MIME lookup, an object author renders as text, and an unknown
+ * field of any size would be cloned into every list and written back on
+ * every save. A repeated path stays once, as recording a file keeps it.
+ * @param {unknown} files
+ */
+function normalizeDownloadFiles(files) {
+  if (!Array.isArray(files)) return []
+  const text = (value, length) => typeof value === 'string'
+    ? value.slice(0, length).replace(/[\uD800-\uDBFF]$/, '')
+    : undefined
+  const seenPaths = new Set()
+  const normalized = []
+  for (const file of files) {
+    if (file === null || typeof file !== 'object' || Array.isArray(file) ||
+      typeof file.videoId !== 'string' || typeof file.path !== 'string' || file.path === '' ||
+      seenPaths.has(file.path)) continue
+    seenPaths.add(file.path)
+    normalized.push({
+      // Like the text fields, no lone surrogate: the renderer encodes the ID
+      // into a route, which throws on one
+      videoId: text(file.videoId, 256),
+      path: file.path,
+      ...(text(file.title, 255) !== undefined ? { title: text(file.title, 255) } : {}),
+      ...(text(file.author, 255) !== undefined ? { author: text(file.author, 255) } : {}),
+      ...(text(file.authorId, 128) !== undefined ? { authorId: text(file.authorId, 128) } : {}),
+      ...(Number.isFinite(file.duration) && file.duration > 0 ? { duration: file.duration } : {}),
+      ...(Number.isInteger(file.width) && file.width > 0 ? { width: file.width } : {}),
+      ...(Number.isInteger(file.height) && file.height > 0 ? { height: file.height } : {}),
+      // The renderer looks the extension up in a lowercase MIME map
+      ...(typeof file.extension === 'string' && file.extension !== ''
+        ? { extension: file.extension.slice(0, 32).toLowerCase() }
+        : {}),
+      ...(typeof file.isShort === 'boolean' ? { isShort: file.isShort } : {}),
+      ...(typeof file.available === 'boolean' ? { available: file.available } : {}),
+    })
+  }
+  return normalized
+}
+
 function loadDownloadRecords() {
   downloadRecordsLoadPromise ??= (async () => {
     // A failed read must not leave the history empty, as the next save would
@@ -700,13 +743,7 @@ function loadDownloadRecords() {
                   : []
               }
             : {}),
-          ...('files' in record
-            ? {
-                files: Array.isArray(record.files)
-                  ? record.files.filter(file => file !== null && typeof file === 'object' && !Array.isArray(file))
-                  : []
-              }
-            : {}),
+          ...('files' in record ? { files: normalizeDownloadFiles(record.files) } : {}),
           ...('errorMessage' in record
             ? {
                 errorMessage: typeof record.errorMessage === 'string'

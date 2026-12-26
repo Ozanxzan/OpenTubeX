@@ -56,6 +56,24 @@ test('parses relative publication times in the content language and in English',
   assert.equal(isLocalizedRelativeTime('6 ay əvvəl'), true)
 })
 
+test('a corrupt relative time or premiere date is no publication date', (t) => {
+  inLanguage(t, 'de')
+  const now = Date.now()
+  t.mock.timers.enable({ apis: ['Date'], now })
+  // An absurd amount from an instance or Innertube must not become a
+  // published time outside the Date range, let alone -Infinity, which
+  // sorting compares as NaN and JSON caches as null
+  assert.equal(calculatePublishedDate(`${'9'.repeat(400)} years ago`), undefined)
+  assert.equal(calculatePublishedDate('1000000 years ago'), undefined)
+  assert.equal(calculatePublishedDate(`vor ${'9'.repeat(400)} Jahren`), undefined)
+  assert.equal(calculatePublishedDate('20 years ago'), now - 20 * 31_556_952_000)
+  // An upcoming entry without a readable premiere date falls back to now,
+  // as one without a premiere date at all does, instead of NaN
+  assert.equal(calculatePublishedDate(undefined, false, true, new Date(NaN)), now)
+  // A premiere still to come keeps its own time, not now
+  assert.equal(calculatePublishedDate(undefined, false, true, new Date(now + DAY)), now + DAY)
+})
+
 test('parses abbreviated counts in the content language', (t) => {
   inLanguage(t, 'de')
   assert.equal(parseCompactNumber('1,2 Mio. Abonnenten'), 1_200_000)
