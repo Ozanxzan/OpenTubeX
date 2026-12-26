@@ -2061,3 +2061,14 @@ Peninjau: dist capacitor ikut dikecualikan;
 swatch warna berlabel; label DeArrow stabil.
 Lint, typecheck, unit penuh 6.896 lulus.
 Sisa perangkat fisik/screen reader.
+
+### 2026-12-27 ronde 147, commit ronde ini
+
+Pekerja 1: cache pencarian Settings, sekitar
+9-10x lebih cepat per ketikan.
+Pekerja 2: parser paid-promotion tahan bentuk
+rusak, tidak menggagalkan muat video.
+Peninjau: cache keywords edit-di-tempat segar;
+berhenti di disclosure pertama; durasi hex ditolak.
+Lint, typecheck, test 92 lulus. Sisa perangkat
+fisik, badge live.

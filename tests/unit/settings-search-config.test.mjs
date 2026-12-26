@@ -352,3 +352,17 @@ test('settings search folds accents in labels, keywords and descriptions', () =>
     { text: 'ΣΑΣ', match: true }
   ])
 })
+
+test('settings search cache follows keywords edited in place', () => {
+  const sections = [{ type: 'general', title: 'General', description: '' }]
+  const match = { label: 'Downloads', keywords: ['video'] }
+  const index = new Map([['general', [match]]])
+  const search = query => searchSettings(index, sections, query, 'en-US').map(({ match: found }) => found.label)
+
+  assert.deepEqual(search('video'), ['Downloads'])
+  match.keywords[0] = 'audio'
+  assert.deepEqual(search('audio'), ['Downloads'])
+  assert.deepEqual(search('video'), [])
+  match.keywords.push('podcast')
+  assert.deepEqual(search('podcast'), ['Downloads'])
+})

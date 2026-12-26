@@ -43,3 +43,74 @@ test('keeps an absurd duration inside the range setTimeout accepts', () => {
 test('does not mark videos without the paid-content overlay', () => {
   assert.equal(getPaidPromotionDurationMs({}), null)
 })
+
+test('skips malformed overlay entries instead of failing the video load', () => {
+  const validLayer = {
+    playerOverlayLayerRenderer: {
+      featurePlayerOverlayRenderers: [null, {
+        featurePlayerOverlayRenderer: {
+          content: {
+            elementRenderer: {
+              compatibilityOptions: {
+                paidContentOverlayElementRendererOptions: { durationMs: 5000 }
+              }
+            }
+          }
+        }
+      }]
+    }
+  }
+
+  assert.equal(getPaidPromotionDurationMs(null), null)
+  assert.equal(getPaidPromotionDurationMs({ playerOverlayLayerRenderers: {} }), null)
+  assert.equal(getPaidPromotionDurationMs({
+    playerOverlayLayerRenderers: [null, { playerOverlayLayerRenderer: { featurePlayerOverlayRenderers: {} } }, validLayer]
+  }), 5000)
+  assert.equal(getPaidPromotionDurationMs({
+    paidContentOverlay: { paidContentOverlayRenderer: 'x' },
+    playerOverlayLayerRenderers: [validLayer]
+  }), 5000)
+  assert.equal(getPaidPromotionDurationMs({
+    paidContentOverlay: { paidContentOverlayRenderer: true }
+  }), null)
+  assert.equal(getPaidPromotionDurationMs({
+    paidContentOverlay: { paidContentOverlayRenderer: { durationMs: true } }
+  }), 10000)
+  // A hex string is malformed, not a 16 ms disclosure.
+  assert.equal(getPaidPromotionDurationMs({
+    paidContentOverlay: { paidContentOverlayRenderer: { durationMs: '0x10' } }
+  }), 10000)
+})
+
+test('stops reading overlay layers at the first disclosure', () => {
+  const unread = {
+    get playerOverlayLayerRenderer() {
+      throw new Error('must not be read')
+    }
+  }
+  const validLayer = {
+    playerOverlayLayerRenderer: {
+      featurePlayerOverlayRenderers: [{
+        featurePlayerOverlayRenderer: {
+          content: {
+            elementRenderer: {
+              compatibilityOptions: {
+                paidContentOverlayElementRendererOptions: { durationMs: 5000 }
+              }
+            }
+          }
+        }
+      }]
+    }
+  }
+
+  assert.equal(getPaidPromotionDurationMs({
+    playerOverlayLayerRenderers: [validLayer, unread]
+  }), 5000)
+  assert.equal(getPaidPromotionDurationMs({
+    paidContentOverlay: { paidContentOverlayRenderer: { durationMs: 7000 } },
+    get playerOverlayLayerRenderers() {
+      throw new Error('must not be read')
+    }
+  }), 7000)
+})

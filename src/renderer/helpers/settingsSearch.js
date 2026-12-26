@@ -311,10 +311,25 @@ const UNSPACED_SCRIPT_PATTERN = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Kat
  * @param {string} normalizedQuery
  */
 export function settingsSearchDetailsMatch(normalizedDetails, normalizedQuery) {
+  return detailsMatch(normalizedDetails, wordsOf(normalizedDetails), normalizedQuery, wordsOf(normalizedQuery))
+}
+
+/** The words of normalized text, separated by single spaces */
+function wordsOf(text) {
+  return text.replaceAll(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim()
+}
+
+/**
+ * `settingsSearchDetailsMatch` with the word forms already worked out, as a
+ * search checks every setting against the same query on each keystroke.
+ * @param {string} normalizedDetails
+ * @param {string} detailsWords `wordsOf(normalizedDetails)`
+ * @param {string} normalizedQuery
+ * @param {string} queryWords `wordsOf(normalizedQuery)`
+ */
+function detailsMatch(normalizedDetails, detailsWords, normalizedQuery, queryWords) {
   if (UNSPACED_SCRIPT_PATTERN.test(normalizedQuery)) return normalizedDetails.includes(normalizedQuery)
-  const words = text => text.replaceAll(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim()
-  const query = words(normalizedQuery)
-  return query !== '' && ` ${words(normalizedDetails)}`.includes(` ${query}`)
+  return queryWords !== '' && ` ${detailsWords}`.includes(` ${queryWords}`)
 }
 
 function isSearchableSettingsMessage(sectionType, path, value, options) {
@@ -768,6 +783,46 @@ function flattenSettingsSearchMessageValues(
 }
 
 /**
+ * The normalized label, keywords and details of a setting, with their word
+ * forms. A search runs on each keystroke over every setting, and these only
+ * change with the locale or the setting itself.
+ * @type {WeakMap<object, { locale: string, label: string, details: string | undefined, keywords: string[] | undefined, normalizedLabel: string, labelWords: string, normalizedKeywords: { text: string, words: string }[], normalizedDetails: string, detailsWords: string }>}
+ */
+const normalizedMatchCache = new WeakMap()
+
+/**
+ * @param {{ label: string, details?: string, keywords?: string[] }} match
+ * @param {string} locale
+ */
+function normalizedMatch(match, locale) {
+  const cached = normalizedMatchCache.get(match)
+  // Keywords are compared by value, not identity: the same array can be
+  // edited in place between searches.
+  if (cached !== undefined && cached.locale === locale && cached.label === match.label &&
+    cached.details === match.details &&
+    cached.keywords?.length === match.keywords?.length &&
+    (cached.keywords ?? []).every((keyword, index) => keyword === match.keywords?.[index])) return cached
+  const normalizedLabel = normalizeSettingsSearchText(match.label, locale)
+  const normalizedDetails = match.details === undefined ? '' : normalizeSettingsSearchText(match.details, locale)
+  const entry = {
+    locale,
+    label: match.label,
+    details: match.details,
+    keywords: match.keywords === undefined ? undefined : [...match.keywords],
+    normalizedLabel,
+    labelWords: wordsOf(normalizedLabel),
+    normalizedKeywords: (match.keywords ?? []).map(keyword => {
+      const text = normalizeSettingsSearchText(keyword, locale)
+      return { text, words: wordsOf(text) }
+    }),
+    normalizedDetails,
+    detailsWords: wordsOf(normalizedDetails)
+  }
+  normalizedMatchCache.set(match, entry)
+  return entry
+}
+
+/**
  * How well a setting matches a normalized query, from 0 (its label) to 6
  * (only the middle of a word of its label), or null if it doesn't match.
  * Labels come before keywords and descriptions, and whole words before parts
@@ -775,17 +830,20 @@ function flattenSettingsSearchMessageValues(
  * labels with each of them in another order.
  * @param {{ label: string, details?: string, keywords?: string[] }} match
  * @param {string} query
+ * @param {string} queryWords `wordsOf(query)`
+ * @param {[string, string][] | null} queryWordForms each word of a multi-word query with its word form
  * @param {string} locale
  */
-function rankSettingsSearchMatch(match, query, locale) {
-  const label = normalizeSettingsSearchText(match.label, locale)
+function rankSettingsSearchMatch(match, query, queryWords, queryWordForms, locale) {
+  const { normalizedLabel: label, labelWords, normalizedKeywords, normalizedDetails, detailsWords } =
+    normalizedMatch(match, locale)
   if (label === query) return 0
   if (label.startsWith(query)) return 1
-  if (settingsSearchDetailsMatch(label, query)) return 2
-  const words = query.split(' ')
-  if (words.length > 1 && words.every(word => settingsSearchDetailsMatch(label, word))) return 3
-  if (match.keywords?.some(keyword => settingsSearchDetailsMatch(normalizeSettingsSearchText(keyword, locale), query))) return 4
-  if (match.details !== undefined && settingsSearchDetailsMatch(normalizeSettingsSearchText(match.details, locale), query)) return 5
+  if (detailsMatch(label, labelWords, query, queryWords)) return 2
+  if (queryWordForms !== null &&
+    queryWordForms.every(([word, wordWords]) => detailsMatch(label, labelWords, word, wordWords))) return 3
+  if (normalizedKeywords.some(keyword => detailsMatch(keyword.text, keyword.words, query, queryWords))) return 4
+  if (match.details !== undefined && detailsMatch(normalizedDetails, detailsWords, query, queryWords)) return 5
   if (label.includes(query)) return 6
   return null
 }
@@ -802,10 +860,16 @@ function rankSettingsSearchMatch(match, query, locale) {
 export function searchSettings(index, sections, query, locale, limit = Infinity) {
   const normalizedQuery = normalizeSettingsSearchText(query, locale)
   if (normalizedQuery === '') return []
-  const results = sections.flatMap(section => (index.get(section.type) ?? []).flatMap((match) => {
-    const rank = rankSettingsSearchMatch(match, normalizedQuery, locale)
-    return rank === null ? [] : [{ section, match, rank }]
-  }))
+  const queryWords = wordsOf(normalizedQuery)
+  const words = normalizedQuery.split(' ')
+  const queryWordForms = words.length > 1 ? words.map(word => [word, wordsOf(word)]) : null
+  const results = []
+  for (const section of sections) {
+    for (const match of index.get(section.type) ?? []) {
+      const rank = rankSettingsSearchMatch(match, normalizedQuery, queryWords, queryWordForms, locale)
+      if (rank !== null) results.push({ section, match, rank })
+    }
+  }
   // Array.prototype.sort is stable, so equal ranks keep their order.
   return results.sort((a, b) => a.rank - b.rank).slice(0, limit)
 }
