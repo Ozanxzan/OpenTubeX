@@ -6,6 +6,7 @@ import test from 'node:test'
 
 import { isVideoId } from '../../src/sharedUtils.js'
 import { parseYtDlpPrintedField } from '../../src/ytDlpArguments.js'
+import { createDownloadFileIndex } from '../../src/main/downloadQueue.js'
 
 const source = await readFile(new URL('../../src/main/ytDlpDownloads.js', import.meta.url), 'utf8')
 const start = source.indexOf('  function handleStdoutLine(part, line)')
@@ -19,6 +20,7 @@ function createHandler(status, { isExternalMedia = false, payload = {}, files = 
   return vm.runInNewContext(`${liveConstants}\n${helper}\n${source.slice(start, end)} }\n(line => handleStdoutLine({}, line))`, {
     status,
     metadataByVideoId: new Map(),
+    downloadFileIndex: createDownloadFileIndex(status),
     downloadFolders: ['/downloads', '/tmp/opentubex-download-a'],
     // Each download prints its lines with a token of its own
     FINAL_METADATA_PREFIX: '__OPENTUBEX_METADATA_token__:',

@@ -24,6 +24,63 @@ export function resumePendingDownload(record, individuallyResumedIds, queuePause
   return true
 }
 
+/**
+ * Indexes the files a running download records, so recording each file of a
+ * playlist stays linear: scanning the destinations, files, and subtitle
+ * files for every new one made a 20,000-video playlist spend seconds of
+ * main-process CPU on string comparisons alone. The record's arrays keep
+ * their order and contents; only the lookups change.
+ * @param {{ destinations?: string[], files?: object[], subtitleFiles?: string[] }} record
+ */
+export function createDownloadFileIndex(record) {
+  record.destinations ??= []
+  record.files ??= []
+  record.subtitleFiles ??= []
+  const destinationPaths = new Set(record.destinations)
+  const filePaths = new Set()
+  const subtitlePaths = new Set(record.subtitleFiles)
+  const filesByVideoId = new Map()
+  const indexFile = file => {
+    filePaths.add(file.path)
+    const files = filesByVideoId.get(file.videoId)
+    if (files) files.push(file)
+    else filesByVideoId.set(file.videoId, [file])
+  }
+  for (const file of record.files) indexFile(file)
+
+  return {
+    /** @param {string} path @returns {boolean} whether it was new */
+    addDestination(path) {
+      if (destinationPaths.has(path)) return false
+      destinationPaths.add(path)
+      record.destinations.push(path)
+      return true
+    },
+    /** @param {object} file @returns {boolean} whether its path was new */
+    addFile(file) {
+      if (filePaths.has(file.path)) return false
+      record.files.push(file)
+      indexFile(file)
+      return true
+    },
+    /** Whether a subtitle path is already recorded, as a subtitle or a destination */
+    hasSubtitle(path) {
+      return subtitlePaths.has(path) || destinationPaths.has(path)
+    },
+    /** @param {string} path @returns {boolean} whether it was new */
+    addSubtitle(path) {
+      if (subtitlePaths.has(path) || destinationPaths.has(path)) return false
+      subtitlePaths.add(path)
+      record.subtitleFiles.push(path)
+      return true
+    },
+    /** Gives every recorded file of a video the metadata yt-dlp reported for it */
+    applyMetadata(videoId, metadata) {
+      for (const file of filesByVideoId.get(videoId) ?? []) Object.assign(file, metadata)
+    },
+  }
+}
+
 const SPEED_UNITS = ['B', 'KiB', 'MiB', 'GiB', 'TiB']
 const SPEED_REGEX = /^(\d+(?:\.\d+)?)(B|KiB|MiB|GiB|TiB)\/s$/
 

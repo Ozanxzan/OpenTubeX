@@ -121,6 +121,7 @@ import { rememberPlatformPageLink } from '../../helpers/platformPageLinks'
 import { openExternalLink } from '../../helpers/utils'
 import { useTabTitle } from '../../tabs/TabContext'
 import { getPlatform, getPlatformChannelRoute, PLATFORM_ICONS } from '../../../platforms/index'
+import { platformResultKey } from '../../../platforms/results'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -148,6 +149,9 @@ const channelRoute = computed(() => playlist.value?.channelId
   ? getPlatformChannelRoute(playlist.value.platform, playlist.value.channelId)
   : null)
 
+// Keys of the results shown, kept as pages arrive so telling a page of
+// repeats from one with something new never rescans the whole playlist
+let shownResultKeys = new Set()
 let loadGeneration = 0
 /** @type {AbortController | null} */
 let loadController = null
@@ -165,6 +169,7 @@ async function loadPlaylist() {
   emptyPages.value = 0
   playlist.value = null
   results.value = []
+  shownResultKeys = new Set()
   continuation.value = null
   if (!platform.value || !playlistId.value) {
     notFound.value = true
@@ -180,6 +185,7 @@ async function loadPlaylist() {
     playlist.value = result.playlist
     notFound.value = result.playlist === null
     results.value = result.page.results
+    shownResultKeys = new Set(results.value.map(platformResultKey))
     emptyPages.value = results.value.length > 0 ? 0 : 1
     continuation.value = result.page.continuation
     if (result.playlist) {
@@ -208,9 +214,13 @@ async function loadMore() {
   try {
     const result = await platform.value.getPlaylist(getPlatformFetch(platform.value.id), playlistId.value, requestedContinuation, loadController?.signal)
     if (generation !== loadGeneration) return
-    const shownBefore = results.value.length
+    // A playlist can hold the same item twice, so repeats still show, but a
+    // page of nothing but repeats adds nothing new, like an empty one: fresh
+    // continuations handing it back would otherwise page without end
+    const addsNew = result.page.results.some(entry => !shownResultKeys.has(platformResultKey(entry)))
+    for (const entry of result.page.results) shownResultKeys.add(platformResultKey(entry))
     results.value = [...results.value, ...result.page.results]
-    emptyPages.value = results.value.length > shownBefore ? 0 : emptyPages.value + 1
+    emptyPages.value = addsNew ? 0 : emptyPages.value + 1
     continuation.value = result.page.continuation
     // A repeated continuation asks for the same page again, and the wrapper
     // only rechecks a changed one, so wait for the button instead of

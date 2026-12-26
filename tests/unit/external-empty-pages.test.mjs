@@ -4,7 +4,7 @@ import test from 'node:test'
 import vm from 'node:vm'
 import { ref, shallowRef } from 'vue'
 
-import { appendPlatformResults } from '../../src/platforms/results.js'
+import { appendPlatformResults, platformResultKey } from '../../src/platforms/results.js'
 
 // ExternalPlaylist, ExternalCategory and TwitchPage page automatically like
 // PlatformSearchResults and ExternalChannel: a page that adds nothing but
@@ -61,10 +61,52 @@ test('ExternalPlaylist pauses automatic loading after empty pages', async () => 
       playlistId: ref('playlist'),
       results: shallowRef([]),
       pageError: ref(false),
+      platformResultKey,
+      shownResultKeys: new Set(),
       getPlatformFetch: () => null,
       platform: { value: { id: 'twitch', getPlaylist: async () => ({ page: { results: pages.shift(), continuation: `next-${pages.length}` } }) } },
     }
   )
+})
+
+test('ExternalPlaylist pauses automatic loading after pages of repeats', async () => {
+  // A playlist can hold the same item twice, so repeats still show, but a
+  // page of nothing but repeats adds nothing new: fresh continuations
+  // handing it back must pause like empty pages instead of paging without end
+  const pages = [[item('1')], [item('1')], [item('1')], [item('1')], [item('1')], [item('2')], [item('2'), item('3')]]
+  const context = {
+    loadingMore: ref(false),
+    continuation: ref('next'),
+    loadGeneration: 0,
+    loadController: null,
+    playlistId: ref('playlist'),
+    results: shallowRef([item('1')]),
+    pageError: ref(false),
+    emptyPages: ref(0),
+    MAX_EMPTY_PAGES: 5,
+    console,
+    platformResultKey,
+    shownResultKeys: new Set([platformResultKey(item('1'))]),
+    getPlatformFetch: () => null,
+    platform: { value: { id: 'twitch', getPlaylist: async () => ({ page: { results: pages.shift(), continuation: `next-${pages.length}` } }) } },
+  }
+  vm.runInNewContext(
+    loadMoreOf('../../src/renderer/views/ExternalPlaylist/ExternalPlaylist.vue', 'async function loadMore() {'),
+    context
+  )
+
+  for (let page = 0; page < 5; page++) await context.loadMore()
+  assert.equal(context.emptyPages.value, 5, 'five pages of repeats pause automatic loading')
+  assert.equal(context.results.value.length, 6, 'the repeats a playlist holds still show')
+
+  // The button asks again: the count restarts, and this page adds an item.
+  await context.loadMore()
+  assert.equal(context.emptyPages.value, 0, 'a page that adds something resumes automatic loading')
+
+  // A page mixing a repeat with a new item counts as adding, and both show.
+  await context.loadMore()
+  assert.equal(context.emptyPages.value, 0, 'a page with one new item among repeats keeps loading')
+  assert.equal(context.results.value.length, 9)
 })
 
 test('ExternalCategory pauses automatic loading after empty pages', async () => {
@@ -124,6 +166,8 @@ test('ExternalPlaylist pauses instead of spinning on a repeated continuation', a
     emptyPages: ref(0),
     MAX_EMPTY_PAGES: 5,
     console,
+    platformResultKey,
+    shownResultKeys: new Set(),
     getPlatformFetch: () => null,
     platform: { value: { id: 'twitch', getPlaylist: async () => ({ page: { results: pages.shift(), continuation: 'next' } }) } },
   }

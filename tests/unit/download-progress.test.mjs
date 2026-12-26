@@ -6,7 +6,7 @@ import vm from 'node:vm'
 import { downloadErrorMessage } from '../../src/renderer/helpers/downloadErrors.js'
 import { downloadActivityText } from '../../src/renderer/helpers/downloadActivity.js'
 import { expectedDownloadDuration, parseYtDlpPrintedField } from '../../src/ytDlpArguments.js'
-import { cleanOutputLine, downloadedStream, formatDownloadEta } from '../../src/main/downloadQueue.js'
+import { cleanOutputLine, createDownloadFileIndex, downloadedStream, formatDownloadEta } from '../../src/main/downloadQueue.js'
 import { isVideoId } from '../../src/sharedUtils.js'
 
 const source = readFileSync(new URL('../../src/main/ytDlpDownloads.js', import.meta.url), 'utf8')
@@ -25,6 +25,7 @@ function replay(lines, initialStatus = 'downloading', overrides = {}) {
   const updates = []
   const context = vm.createContext({
     status,
+    createDownloadFileIndex,
     entry,
     parts: [part],
     payload: {},

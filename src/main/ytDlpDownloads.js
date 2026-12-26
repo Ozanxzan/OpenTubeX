@@ -24,6 +24,7 @@ import {
   cleanOutputLine,
   combineDownloadSpeeds,
   compareQueuedDownloads,
+  createDownloadFileIndex,
   downloadedStream,
   formatDownloadEta,
   normalizeDownloadBandwidth,
@@ -1402,6 +1403,7 @@ async function startYtDlpDownload(
   }
 
   const metadataByVideoId = new Map()
+  const downloadFileIndex = createDownloadFileIndex(status)
 
   /**
    * @param {DownloadPart} part
@@ -1566,9 +1568,7 @@ async function startYtDlpDownload(
           authorId: typeof authorId === 'string' ? authorId.slice(0, 128) : ''
         }
         metadataByVideoId.set(videoId, metadata)
-        for (const file of status.files) {
-          if (file.videoId === videoId) Object.assign(file, metadata)
-        }
+        downloadFileIndex.applyMetadata(videoId, metadata)
         if (typeof title === 'string' && title !== '') {
           status.titleTruncated ||= truncatesLongTitles &&
             Buffer.byteLength(title, 'utf8') > DOWNLOAD_TITLE_FILENAME_BYTE_LIMIT
@@ -1585,7 +1585,7 @@ async function startYtDlpDownload(
             else if (thumbnail === null) status.thumbnail = ''
           }
         }
-        sendStatus(true)
+        sendStatus()
       } catch {
         // A malformed metadata line must not interfere with the download itself.
       }
@@ -1598,13 +1598,10 @@ async function startYtDlpDownload(
       const [videoId, duration, width, height, destination] = fields.map(parseYtDlpPrintedField)
       if (typeof destination !== 'string' || !isPathInsideFolders(destination, downloadFolders)) return
       status.destination = destination
-      if (status.destination !== '' && !status.destinations.includes(status.destination)) {
-        status.destinations.push(status.destination)
-      }
+      if (status.destination !== '') downloadFileIndex.addDestination(status.destination)
       // Other sites have their own IDs, which only identify the file within its download
-      if (typeof videoId === 'string' && (isVideoId(videoId) || isExternalMedia) && status.destination !== '' &&
-        !status.files.some(file => file.path === status.destination)) {
-        status.files.push({
+      if (typeof videoId === 'string' && (isVideoId(videoId) || isExternalMedia) && status.destination !== '') {
+        downloadFileIndex.addFile({
           ...metadataByVideoId.get(videoId),
           videoId: videoId.slice(0, 256),
           path: status.destination,
@@ -1613,7 +1610,9 @@ async function startYtDlpDownload(
           ...(Number.isInteger(height) && height > 0 ? { height } : {})
         })
       }
-      sendStatus(true)
+      // Throttled, not forced: each broadcast clones the growing file lists,
+      // so forcing one per playlist file is quadratic in the playlist size.
+      sendStatus()
       return
     }
 
@@ -1631,11 +1630,11 @@ async function startYtDlpDownload(
         const name = basename(subtitlePath)
         if (name === '' || name === '.' || name === '..') continue
         const path = join(dirname(destination), name)
-        if (status.subtitleFiles.includes(path) || status.destinations.includes(path)) continue
+        if (downloadFileIndex.hasSubtitle(path)) continue
         try {
           // File systems such as FAT round times down by up to two seconds. A file
           // written right at the start is left behind then, but no older file is taken.
-          if (statSync(path).ctimeMs >= downloadStartedAt) status.subtitleFiles.push(path)
+          if (statSync(path).ctimeMs >= downloadStartedAt) downloadFileIndex.addSubtitle(path)
         } catch {
           // Embedded subtitles leave no file
         }
@@ -1658,8 +1657,8 @@ async function startYtDlpDownload(
       if (!isPathInsideFolders(subtitlePath, downloadFolders)) return
       subtitleDestinations.add(subtitlePath)
       status.destination = subtitlePath
-      if (!status.destinations.includes(subtitlePath)) status.destinations.push(subtitlePath)
-      sendStatus(true)
+      downloadFileIndex.addDestination(subtitlePath)
+      sendStatus()
       return
     }
     const progressMatch = PROGRESS_REGEX.exec(line)
