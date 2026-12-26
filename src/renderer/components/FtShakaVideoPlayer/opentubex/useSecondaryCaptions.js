@@ -1,6 +1,7 @@
 import { onBeforeUnmount, ref, watch } from 'vue'
 import shaka from 'shaka-player'
 import store from '../../../store/index'
+import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText } from '../../../../platforms/request.js'
 import { findCaptionByLocale } from '../../../../captionLanguages'
 import { getActiveCueText } from '../../../helpers/player/secondary-captions'
 import { getSubtitleRequestUrl } from '../../../helpers/player/subtitleCookies'
@@ -117,7 +118,7 @@ export function useSecondaryCaptions({
 
       const parserFactory = shaka.text.TextEngine.findParser(caption.mimeType)
       const cues = parserFactory().parseMedia(
-        new TextEncoder().encode(await response.text()),
+        new TextEncoder().encode(await readLimitedText(response, MAX_PLATFORM_RESPONSE_BYTES)),
         { periodStart: 0, segmentStart: 0, segmentEnd: Infinity, vttOffset: 0 },
         caption.url,
         []

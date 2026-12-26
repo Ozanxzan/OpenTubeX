@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { compileFunction } from 'node:vm'
 import test from 'node:test'
 import { isIOSNativeMediaUrl } from '../../src/renderer/helpers/player/iosMediaTransport.js'
+import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText } from '../../src/platforms/request.js'
 
 const source = (await readFile(new URL('../../src/renderer/helpers/player/hlsManifest.js', import.meta.url), 'utf8'))
   .replace(/^import .*\n/gm, '')
@@ -10,8 +11,8 @@ const source = (await readFile(new URL('../../src/renderer/helpers/player/hlsMan
   .replaceAll('export async function ', 'async function ')
 
 function probe(ios, fetch, nativeFetch, name = 'probeHlsManifest') {
-  return compileFunction(`${source}\nreturn ${name}`, ['process', 'fetch', 'loadNativeHttp', 'isIOSNativeMediaUrl'])(
-    { env: { IS_IOS: ios } }, fetch, async () => ({ capacitorHttpFetch: nativeFetch }), isIOSNativeMediaUrl
+  return compileFunction(`${source}\nreturn ${name}`, ['process', 'fetch', 'loadNativeHttp', 'isIOSNativeMediaUrl', 'MAX_PLATFORM_RESPONSE_BYTES', 'readLimitedText'])(
+    { env: { IS_IOS: ios } }, fetch, async () => ({ capacitorHttpFetch: nativeFetch }), isIOSNativeMediaUrl, MAX_PLATFORM_RESPONSE_BYTES, readLimitedText
   )
 }
 
@@ -68,4 +69,21 @@ test('VR HLS probes tell a 360° panorama from the flat view of a VR180 video', 
   assert.equal(await classify('#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=1,RESOLUTION=1918x1080\nhttps://media.test/a.m3u8\n#EXT-X-STREAM-INF:BANDWIDTH=2,RESOLUTION=2480x1396\nhttps://media.test/b.m3u8\n'), 'flat')
   assert.equal(await classify('#EXTM3U\n'), 'panorama')
   assert.equal(await classify('<html>Error</html>'), null)
+})
+
+test('an oversized manifest is refused instead of read whole', async () => {
+  const chunkBytes = 1024 * 1024
+  const chunkCount = Math.floor(MAX_PLATFORM_RESPONSE_BYTES / chunkBytes) + 4
+  let pulled = 0
+  const body = new ReadableStream({
+    pull(controller) {
+      if (pulled >= chunkCount) return controller.close()
+      pulled++
+      const head = pulled === 1 ? '#EXTM3U\n' : ''
+      controller.enqueue(new TextEncoder().encode(head + 'a'.repeat(chunkBytes - head.length)))
+    }
+  })
+  const check = probe(false, async () => new Response(body))
+  assert.equal(await check('https://media.test/master.m3u8'), false)
+  assert.ok(pulled < chunkCount, `read ${pulled} of ${chunkCount} chunks`)
 })

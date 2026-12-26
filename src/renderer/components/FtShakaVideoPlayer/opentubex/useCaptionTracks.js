@@ -1,3 +1,4 @@
+import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText } from '../../../../platforms/request.js'
 import { toNativeWebVtt, toStyledYouTubeCaptionUrl } from '../../../helpers/player/youtubeTimedText'
 import { files as platformFiles } from '../../../platform/files'
 import { computed, onActivated, shallowRef } from 'vue'
@@ -372,7 +373,7 @@ export function useCaptionTracks({
         loadNativeTrackWhenShown(element, async () => {
           const response = await fetch(await getSubtitleRequestUrl(styledUrl, store.getters))
           if (!response.ok) throw new Error(`Captions request failed with HTTP ${response.status}`)
-          return `data:text/vtt;charset=utf-8,${encodeURIComponent(toNativeWebVtt(await response.text()))}`
+          return `data:text/vtt;charset=utf-8,${encodeURIComponent(toNativeWebVtt(await readLimitedText(response, MAX_PLATFORM_RESPONSE_BYTES)))}`
         }, 'Failed to load the captions')
       }
     }

@@ -145,7 +145,7 @@ import { getSavedVideoThumbnailUrl, showToast } from '../../helpers/utils'
 import { playlistTakesVideo } from '../../helpers/externalMediaHistory'
 
 import thumbnailPlaceholder from '../../assets/img/thumbnail_placeholder.svg'
-import { nextPlaylistRowIndex } from './playlistListNavigation'
+import { nextListboxOptionIndex } from '../../helpers/listboxKeyNavigation'
 
 const props = defineProps({
   belowPlayer: { type: Boolean, default: true },
@@ -333,9 +333,12 @@ const tabbablePlaylistId = computed(() =>
 function handleListKeydown(event) {
   const rows = listContent.value?.children ?? []
   const currentRow = event.target instanceof Element ? event.target.closest('.playlistRow') : null
-  const next = nextPlaylistRowIndex(event, Array.from(rows).indexOf(currentRow), rows.length)
+  const next = nextListboxOptionIndex(event, Array.from(rows).indexOf(currentRow), rows.length)
   if (next === -1) return
   event.preventDefault()
+  // The key moved within the list, so page shortcuts for it, such as the
+  // player's volume on the arrows, must not take it as well
+  event.stopPropagation()
   rows[next]?.focus()
 }
 

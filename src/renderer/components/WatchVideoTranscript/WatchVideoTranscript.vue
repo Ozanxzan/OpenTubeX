@@ -244,6 +244,7 @@ import { FtIcon } from '@opentubex/icons'
 import { inject, computed, nextTick, onBeforeUnmount, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import store from '../../store/index'
+import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText } from '../../../platforms/request.js'
 import { getSubtitleRequestUrl } from '../../helpers/player/subtitleCookies'
 import { TranslationDownloadNotConfirmedError } from '../../helpers/translation/downloadConfirmation'
 
@@ -475,7 +476,7 @@ async function loadTranscript() {
       throw new Error(`HTTP ${response.status}`)
     }
 
-    segments.value = parseTranscript(await response.text())
+    segments.value = parseTranscript(await readLimitedText(response, MAX_PLATFORM_RESPONSE_BYTES))
     emit('loaded', segments.value.length > 0)
   } catch (error) {
     // Resolving the URL can still fail after a newer selection aborted this

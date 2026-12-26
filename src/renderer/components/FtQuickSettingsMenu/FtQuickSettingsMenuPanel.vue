@@ -73,10 +73,13 @@
             v-overlay-scrollbars
             class="quickSettingsScroll"
           >
+            <!-- The options take focus in the listbox's place, one at a time. -->
+            <!-- eslint-disable-next-line vuejs-accessibility/interactive-supports-focus -->
             <div
               class="profileList"
               role="listbox"
               :aria-label="t('Profile.Profile Select')"
+              @keydown="handleProfileListKeydown"
             >
               <button
                 v-for="profile in profileList"
@@ -85,7 +88,9 @@
                 class="profileOption"
                 role="option"
                 :aria-selected="profile._id === activeProfile._id"
+                :tabindex="profile._id === tabbableProfileId ? 0 : -1"
                 @click="setActiveProfile(profile)"
+                @focus="focusedProfileId = profile._id"
               >
                 <FtProfileIcon
                   class="profileAvatar"
@@ -534,6 +539,7 @@ import {
 import { defaultGetterId, defaultUpdaterId } from '../../store/modules/settings'
 import { PLAYBACK_RATE_SLIDER_MIN, PLAYBACK_RATE_SLIDER_STEP } from '../../helpers/player/playbackRates'
 import { gamepadInputLast } from '../../helpers/gamepadInput'
+import { nextListboxOptionIndex } from '../../helpers/listboxKeyNavigation'
 import { usesMobilePlayer } from '../../helpers/mobilePlayer'
 import { switchActiveProfile, translateProfileName } from '../../helpers/profileSwitching'
 import { getThemeClassification, hasFixedThemeColors } from '../../../appearanceSettings'
@@ -578,6 +584,30 @@ const clampMainContentScroll = useScrollClamp(mainScrollRef, mainContentRef, { e
 
 const profileList = computed(() => store.getters.getProfileList)
 const activeProfile = computed(() => store.getters.getActiveProfile)
+
+// The profile list is one Tab stop, as in a listbox: arrows move between
+// profiles, and Tab returns to the profile last focused, or to the active
+// profile before any of them has been. A profile that leaves the list hands
+// the stop back to the active profile.
+const focusedProfileId = ref(null)
+const tabbableProfileId = computed(() => {
+  const tabbable = [focusedProfileId.value, activeProfile.value?._id]
+    .find(id => profileList.value.some(profile => profile._id === id))
+  return tabbable ?? profileList.value[0]?._id ?? null
+})
+
+/** @param {KeyboardEvent} event */
+function handleProfileListKeydown(event) {
+  const options = event.currentTarget.querySelectorAll('.profileOption')
+  const currentOption = event.target instanceof Element ? event.target.closest('.profileOption') : null
+  const next = nextListboxOptionIndex(event, Array.from(options).indexOf(currentOption), options.length)
+  if (next === -1) return
+  event.preventDefault()
+  // The key moved within the list, so page shortcuts for it, such as the
+  // player's volume on the arrows, must not take it as well
+  event.stopPropagation()
+  options[next]?.focus()
+}
 
 const activeProfileInitial = computed(() => activeProfile.value?.name
   ? getFirstCharacter(translateProfileName(activeProfile.value, t), locale.value)

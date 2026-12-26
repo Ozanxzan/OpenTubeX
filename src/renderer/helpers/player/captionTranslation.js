@@ -1,3 +1,4 @@
+import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText } from '../../../platforms/request.js'
 import { isYouTubeSubtitleUrl } from '../../../youtubeSubtitle.js'
 
 // Downloads translate captions the same way in yt-dlp, see
@@ -172,7 +173,7 @@ async function loadTranslatedCaption(url, targetLanguage, translate, fetchFunc) 
 
   const response = await fetchFunc(originalUrl.toString())
   if (!response.ok) throw new Error(`Original captions request failed with HTTP ${response.status}`)
-  const cues = parseSrt(await response.text())
+  const cues = parseSrt(await readLimitedText(response, MAX_PLATFORM_RESPONSE_BYTES))
   const translatable = cues.filter(cue => /[\p{L}\p{N}]/u.test(cue.text))
   if (translatable.length === 0) throw new Error('The original captions have no text to translate')
 

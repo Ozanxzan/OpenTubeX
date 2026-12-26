@@ -1,3 +1,4 @@
+import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText } from '../../../platforms/request.js'
 import { isIOSNativeMediaUrl } from './iosMediaTransport'
 
 /**
@@ -17,7 +18,10 @@ async function fetchHlsManifest(url) {
       response = await fetch(url, options)
     }
     if (!response.ok) return null
-    const manifest = await response.text()
+    // A manifest is a playlist of segment names; an endless answer from the
+    // instance serving it must not exhaust the app's memory, as with the
+    // platform responses this cap was made for.
+    const manifest = await readLimitedText(response, MAX_PLATFORM_RESPONSE_BYTES)
     return manifest.trimStart().startsWith('#EXTM3U') ? manifest : null
   } catch {
     return null

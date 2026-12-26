@@ -437,3 +437,63 @@ test('imported data numbers no picker offers show as their defaults', () => {
   assert.equal(getters.getYtDlpPlaybackCacheMaxEntrySize({ ytDlpPlaybackCacheMaxEntrySize: 1000 }), 5)
   assert.equal(getters.getYtDlpPlaybackCacheMaxEntrySize({ ytDlpPlaybackCacheMaxEntrySize: 'abc' }), 5)
 })
+
+test('imported block lists that are not JSON lists show as empty, keeping their valid entries', () => {
+  // A hand-edited settings file or a synced value can hold anything. The
+  // parsed getters feed every video list and the Focus settings page itself,
+  // so a throw here leaves no page that could repair the value.
+  for (const value of ['not json', '{}', '123', '', null, 123, {}]) {
+    assert.deepEqual(getters.getChannelsHiddenParsed({ channelsHidden: value }), [], String(value))
+    assert.deepEqual(getters.getVideosHiddenParsed({ videosHidden: value }), [], String(value))
+    assert.deepEqual(getters.getForbiddenTitlesParsed({ forbiddenTitles: value }), [], String(value))
+  }
+
+  assert.deepEqual(
+    getters.getChannelsHiddenParsed({
+      channelsHidden: JSON.stringify([
+        'UC-legacy',
+        { name: 'UC-kept', preferredName: 'Kept', icon: 'https://example.com/i.png', iconHref: '/channel/UC-kept' },
+        { name: 'UC-kept', preferredName: 'Duplicate' },
+        { name: '', preferredName: 'Empty' },
+        { name: 123 },
+        { preferredName: 'No name' },
+        null,
+        123,
+        { name: 'UC-broken-fields', preferredName: {}, icon: [], iconHref: {}, invalid: 'yes' },
+      ]),
+    }),
+    [
+      { name: 'UC-legacy', preferredName: '', icon: '' },
+      { name: 'UC-kept', preferredName: 'Kept', icon: 'https://example.com/i.png', iconHref: '/channel/UC-kept' },
+      { name: 'UC-broken-fields', preferredName: '', icon: '' },
+    ]
+  )
+  // The list itself, not only its JSON text, as a settings file can hold it
+  assert.deepEqual(
+    getters.getChannelsHiddenParsed({ channelsHidden: [{ name: 'UC-direct' }] }),
+    [{ name: 'UC-direct', preferredName: '', icon: '' }]
+  )
+
+  assert.deepEqual(
+    getters.getVideosHiddenParsed({
+      videosHidden: JSON.stringify([
+        { videoId: 'kept', title: 'Kept', author: 'Author', hiddenAt: 123 },
+        { videoId: 'kept', title: 'Duplicate' },
+        { videoId: '' },
+        { videoId: 123 },
+        null,
+        { videoId: 'broken-fields', title: {}, author: [], hiddenAt: 'yesterday' },
+      ]),
+    }),
+    [
+      { videoId: 'kept', title: 'Kept', author: 'Author', hiddenAt: 123 },
+      { videoId: 'broken-fields', title: '', author: '' },
+    ]
+  )
+
+  // An empty text is contained in every title, so it would hide everything
+  assert.deepEqual(
+    getters.getForbiddenTitlesParsed({ forbiddenTitles: JSON.stringify(['Foo', ' foo ', '', '   ', 123, null, 'Bar']) }),
+    ['foo', 'bar']
+  )
+})

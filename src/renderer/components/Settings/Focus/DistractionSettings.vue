@@ -245,6 +245,7 @@ import store from '../../../store/index'
 import { DEFAULT_SETTINGS } from '../../../store/modules/settings'
 import { getFocusPresets } from '../../../helpers/settingPresets'
 
+import { normalizeForbiddenTitles } from '../../../helpers/blockLists'
 import { formatNumber, showToast } from '../../../helpers/utils'
 import { SEARCH_MINIMUM_VIEWS_VALUES } from '../../../helpers/search-minimum-views'
 import { BLOCKED_ITEMS_MODE_ICONS, getOptionIcons, VISIBILITY_MODE_ICONS } from '../../../helpers/settingOptionIcons'
@@ -519,7 +520,7 @@ function handleAddedForbiddenTitles() {
 }
 
 /** @type {import('vue').ComputedRef<string[]>} */
-const forbiddenTitles = computed(() => JSON.parse(store.getters.getForbiddenTitles))
+const forbiddenTitles = computed(() => normalizeForbiddenTitles(store.getters.getForbiddenTitles))
 
 /**
  * @param {string[]} value

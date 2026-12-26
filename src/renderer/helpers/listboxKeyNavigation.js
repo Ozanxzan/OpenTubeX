@@ -6,11 +6,11 @@
  * meaning (Alt+arrows navigate history, Ctrl+Home/End scroll the page),
  * so they and every other key return -1 for "not handled".
  * @param {{ key: string, altKey?: boolean, ctrlKey?: boolean, metaKey?: boolean }} event
- * @param {number} currentIndex index of the focused row, or -1 when none is
- * @param {number} rowCount rows currently rendered
+ * @param {number} currentIndex index of the focused option, or -1 when none is
+ * @param {number} rowCount options currently rendered
  * @returns {number} index to focus, or -1 when the key is not handled
  */
-export function nextPlaylistRowIndex(event, currentIndex, rowCount) {
+export function nextListboxOptionIndex(event, currentIndex, rowCount) {
   if (rowCount <= 0 || event.altKey || event.ctrlKey || event.metaKey) return -1
   switch (event.key) {
     case 'Home':

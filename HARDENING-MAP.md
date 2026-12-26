@@ -644,3 +644,13 @@ YYYY-MM-DD ditolak, plural tidak mengembalikan indeks pecahan/NaN.
 Peninjau: tanggal t kecil mustahil ditolak, count -0 jadi 0.
 Lint, typecheck, dan test wilayah 17 lulus. Sisa FtQuickSettingsMenuPanel
 listbox pola sama, verifikasi keyboard browser/HP/TV.
+
+### 2026-12-26 ronde 30, commit ronde ini
+
+Pekerja 1: listbox profil quick settings roving tabindex, gamepad
+option panah sintetis, cap 16 MiB fetch teks HLS/caption/transkrip.
+Pekerja 2: blocklist channels/videos/forbidden rusak dinormalisasi,
+tidak crash, teks kosong tidak menyembunyikan semua.
+Peninjau: key gamepad/listbox tidak bocor ke shortcut volume player.
+Lint, typecheck, dan test wilayah 31 lulus. Sisa listbox TabOrganizer/
+TabSwitcherOverlay, externalPlayerCustomArgs JSON mentah.

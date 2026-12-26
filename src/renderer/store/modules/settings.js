@@ -92,6 +92,7 @@ import {
   syncedProfileSettingsOf,
   withReplacedSettings,
 } from '../../../profileSettings.js'
+import { normalizeChannelsHidden, normalizeForbiddenTitles, normalizeVideosHidden } from '../../helpers/blockLists.js'
 import { isPlainObject } from '../../../sharedUtils.js'
 import { withLock } from '../../helpers/locks.js'
 export { sharedSettingValue } from '../../../profileSettings.js'
@@ -1330,25 +1331,15 @@ const customGetters = {
   // These parsed variants are cached by Vuex,
   // so that list items don't each have to parse the JSON strings themselves
 
-  getChannelsHiddenParsed: (state) => {
-    return JSON.parse(state.channelsHidden).map((ch) => {
-      // Legacy support
-      if (typeof ch === 'string') {
-        return { name: ch, preferredName: '', icon: '' }
-      }
-      return ch
-    })
-  },
+  getChannelsHiddenParsed: (state) => normalizeChannelsHidden(state.channelsHidden),
 
   /** Set of the `name` values in `channelsHidden` for cheap exact-match lookups */
   getChannelsHiddenNames: (_state, getters) => {
     return new Set(getters.getChannelsHiddenParsed.map((ch) => ch.name))
   },
 
-  /** @returns {{ videoId: string, title?: string, author?: string, hiddenAt?: number }[]} */
-  getVideosHiddenParsed: (state) => {
-    return JSON.parse(state.videosHidden).filter(video => typeof video?.videoId === 'string')
-  },
+  /** @returns {{ videoId: string, title: string, author: string, hiddenAt?: number }[]} */
+  getVideosHiddenParsed: (state) => normalizeVideosHidden(state.videosHidden),
 
   /** Set of the hidden video IDs for cheap lookups */
   getVideosHiddenIds: (_state, getters) => {
@@ -1379,7 +1370,7 @@ const customGetters = {
 
   /** Lowercased for case-insensitive matching */
   getForbiddenTitlesParsed: (state) => {
-    return JSON.parse(state.forbiddenTitles).map((title) => title.toLowerCase())
+    return [...new Set(normalizeForbiddenTitles(state.forbiddenTitles).map(title => title.toLowerCase()))]
   },
 
   getActiveForbiddenTitles: (_state, getters) => {
@@ -1637,6 +1628,24 @@ function updateSharedSetting(commit, settings, settingId, update) {
   })
 }
 
+/**
+ * A block list edit derives the new list from the saved JSON string. It
+ * starts from the usable entries, so an edit repairs a saved value that is
+ * not a list instead of failing on it; a value given whole (sync, imports)
+ * is saved as it is and normalized where it is read.
+ * @param {Function} commit
+ * @param {object} settings
+ * @param {string} settingId
+ * @param {(value: unknown) => object[] | string[]} normalize
+ * @param {unknown} update
+ */
+function updateBlockListSetting(commit, settings, settingId, normalize, update) {
+  const edit = typeof update === 'function'
+    ? saved => update(JSON.stringify(normalize(saved)))
+    : update
+  return updateSharedSetting(commit, settings, settingId, edit)
+}
+
 let androidProxyUpdate = Promise.resolve()
 
 const customActions = {
@@ -1843,9 +1852,9 @@ const customActions = {
   // renewed tokens can't bring back a sign-in that another window ended.
   updateOdyseeAccount: ({ commit, state }, update) => updateSharedSetting(commit, state, 'odyseeAccount', update),
   updateTwitchAutoplayLiveChannels: ({ commit, state }, update) => updateSharedSetting(commit, state, 'twitchAutoplayLiveChannels', update),
-  updateChannelsHidden: ({ commit, state }, update) => updateSharedSetting(commit, state, 'channelsHidden', update),
-  updateVideosHidden: ({ commit, state }, update) => updateSharedSetting(commit, state, 'videosHidden', update),
-  updateForbiddenTitles: ({ commit, state }, update) => updateSharedSetting(commit, state, 'forbiddenTitles', update),
+  updateChannelsHidden: ({ commit, state }, update) => updateBlockListSetting(commit, state, 'channelsHidden', normalizeChannelsHidden, update),
+  updateVideosHidden: ({ commit, state }, update) => updateBlockListSetting(commit, state, 'videosHidden', normalizeVideosHidden, update),
+  updateForbiddenTitles: ({ commit, state }, update) => updateBlockListSetting(commit, state, 'forbiddenTitles', normalizeForbiddenTitles, update),
   updateSponsorBlockChannelWhitelist: ({ commit, state }, update) => updateSharedSetting(
     commit, state, 'sponsorBlockChannelWhitelist', update
   ),

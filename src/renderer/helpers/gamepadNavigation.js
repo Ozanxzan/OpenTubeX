@@ -733,6 +733,33 @@ export function moveGamepadFocus(direction, { remote = false } = {}) {
     return true
   }
 
+  // A listbox's options are one focus stop between them, so spatial
+  // navigation cannot reach the rest; the list moves between them on the
+  // arrow keys, as it does for a remote, which sends those keys itself.
+  // Left and right still move the focus out of the list. The key is only
+  // for the list: page shortcuts listen on the document for the same
+  // arrows, such as the player's volume, so it stops at the body whether
+  // the list took it or not.
+  if (
+    !remote &&
+    activeElement instanceof HTMLElement &&
+    activeElement.getAttribute('role') === 'option' &&
+    (direction === 'up' || direction === 'down')
+  ) {
+    const event = new KeyboardEvent('keydown', {
+      key: direction === 'up' ? 'ArrowUp' : 'ArrowDown',
+      bubbles: true,
+      cancelable: true,
+    })
+    const contain = (/** @type {KeyboardEvent} */ keyEvent) => {
+      if (keyEvent === event) keyEvent.stopPropagation()
+    }
+    document.body?.addEventListener('keydown', contain)
+    const handled = !activeElement.dispatchEvent(event)
+    document.body?.removeEventListener('keydown', contain)
+    if (handled) return true
+  }
+
   if (remote && restorePageFocus()) return true
   const fastTarget = findFastTvListNeighbor(activeElement, direction)
   if (fastTarget !== null) {
