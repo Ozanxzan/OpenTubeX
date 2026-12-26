@@ -9,7 +9,7 @@ for (const metadataOnly of [false, true]) {
     const { methods } = await loadWatch({
       process: { env: { SUPPORTS_LOCAL_API: true } },
       showInvidiousFallbackToast: backend => events.push(backend === 'yattee' ? 'yattee warning' : 'warning'),
-      usesInvidiousApi,
+      usesInvidiousApi: backend => usesInvidiousApi(backend, true),
       console: { error() {} },
       initializeNetworkRecovery: () => ({ ready: Promise.resolve() }),
       getConnectionState: () => 'online',
@@ -37,7 +37,7 @@ for (const [kind, message] of [['private', 'This video is private'], ['restricte
   test(`a ${kind} video error from Invidious does not replace playback that yt-dlp already started`, async () => {
     const errors = []
     const { methods } = await loadWatch({
-      usesInvidiousApi,
+      usesInvidiousApi: backend => usesInvidiousApi(backend, true),
       console: { error() {} },
       initializeNetworkRecovery: () => ({ ready: Promise.resolve() }),
       getConnectionState: () => 'online',

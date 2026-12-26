@@ -1103,23 +1103,28 @@ function commentMatchesActiveFilters(comment) {
     getCommentSearchText(comment).includes(normalizedCommentSearchQuery.value)
 }
 
-function replyNodeHasPersonalPin(node) {
-  return isCommentPersonallyPinned(node.reply.id) || node.children.some(replyNodeHasPersonalPin)
-}
-
 function sortReplyNodesByPersonalPins(nodes) {
-  // Without pins the order stays, and keeping the nodes lets unchanged replies
-  // skip rendering when other comments load or change.
-  if (!nodes.some(replyNodeHasPersonalPin)) return nodes
+  if (personalPinnedCommentIds.value.size === 0) return nodes
 
-  return nodes
-    .map(node => ({
-      ...node,
-      children: sortReplyNodesByPersonalPins(node.children)
-    }))
-    .sort((first, second) => {
-      return Number(replyNodeHasPersonalPin(second)) - Number(replyNodeHasPersonalPin(first))
-    })
+  // One bottom-up pass: asking each node whether its subtree holds a pin, in
+  // a guard and again in every sort comparison, rescans the subtree at every
+  // level, which is quadratic on a long mention chain with a pin at its end.
+  // A child list that comes back changed holds a pin, and an unchanged list
+  // holds none. Without pins the order stays, and keeping the list and its
+  // nodes identical lets unchanged replies skip rendering when other
+  // comments load or change.
+  let anyPin = false
+  const decorated = nodes.map(node => {
+    const children = sortReplyNodesByPersonalPins(node.children)
+    const hasPin = isCommentPersonallyPinned(node.reply.id) || children !== node.children
+    anyPin ||= hasPin
+    return { node: children === node.children ? node : { ...node, children }, hasPin }
+  })
+  if (!anyPin) return nodes
+
+  return decorated
+    .sort((first, second) => Number(second.hasPin) - Number(first.hasPin))
+    .map(({ node }) => node)
 }
 
 function filterReplyNodes(nodes) {

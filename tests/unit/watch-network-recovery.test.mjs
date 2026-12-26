@@ -18,7 +18,7 @@ for (const backend of ['local', 'invidious']) {
       })
       const { methods } = await loadWatch({
         process: { env: { SUPPORTS_LOCAL_API: true } },
-        usesInvidiousApi,
+        usesInvidiousApi: backend => usesInvidiousApi(backend, true),
         console: { error() {} },
         initializeNetworkRecovery: () => recovery,
         getConnectionState: () => recovery.state,

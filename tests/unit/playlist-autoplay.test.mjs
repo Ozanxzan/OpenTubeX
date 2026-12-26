@@ -86,7 +86,7 @@ function harness({ laterPageError = null, backend = 'local' } = {}) {
     navigationDownloadId: () => undefined,
     process: { env: { SUPPORTS_LOCAL_API: true } },
     backendPreference: ref(backend),
-    usesInvidiousApi,
+    usesInvidiousApi: backend => usesInvidiousApi(backend, true),
     applyReversePlaylistState: videos => videos.slice(),
     findIndexOfCurrentVideoInPlaylist: videos => videos.findIndex(item => item.videoId === props.videoId),
     remotePlaylistItemIndex: () => null,

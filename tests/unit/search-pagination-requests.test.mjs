@@ -130,7 +130,7 @@ function createSearch (backend, { searchResults = [], missingMetadata = async ()
     showToast: message => notices.push(message),
     showInvidiousFallbackToast: () => notices.push('direct fallback warning'),
     getInvidiousApiErrorMessage: () => 'Invidious API Error (Click to copy)',
-    usesInvidiousApi,
+    usesInvidiousApi: backend => usesInvidiousApi(backend, true),
     t: text => text,
     console: { error: error => errors.push(error) },
     process: { env: { SUPPORTS_LOCAL_API: true } },

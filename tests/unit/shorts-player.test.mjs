@@ -72,7 +72,7 @@ test('a SABR reload refreshes cached Shorts metadata with the server context', a
   const requests = []
   const methods = vm.runInNewContext(`({${extractionSource}})`, {
     process: { env: {} },
-    usesInvidiousApi,
+    usesInvidiousApi: backend => usesInvidiousApi(backend, true),
     localFallbackSignal: () => undefined,
     getLocalVideoInfo: async (_id, options) => {
       requests.push(options)
@@ -106,7 +106,7 @@ test('opening a Short while its playback reload waits for YouTube does not wait 
   const failOver = new AbortController().signal
   const methods = vm.runInNewContext(`({${extractionSource}})`, {
     process: { env: {} },
-    usesInvidiousApi,
+    usesInvidiousApi: backend => usesInvidiousApi(backend, true),
     localFallbackSignal: () => failOver,
     getLocalVideoInfo: (_id, options) => {
       requests.push(options)
@@ -155,7 +155,7 @@ test('metadata from an IP-blocked watch page is not reused during recovery', asy
   let calls = 0
   const methods = vm.runInNewContext(`({${extractionSource}})`, {
     process: { env: { IS_CAPACITOR: false } },
-    usesInvidiousApi,
+    usesInvidiousApi: backend => usesInvidiousApi(backend, true),
     localFallbackSignal: () => undefined,
     getLocalVideoInfo: async () => {
       calls++
@@ -234,7 +234,7 @@ for (const backend of ['local', 'invidious']) {
     const calls = []
     const methods = vm.runInNewContext(`({${extractionSource}})`, {
       process: { env: { IS_CAPACITOR: false } },
-      usesInvidiousApi,
+      usesInvidiousApi: backend => usesInvidiousApi(backend, true),
       localFallbackSignal: () => undefined,
       getLocalVideoInfo: async (id, options) => {
         calls.push(['local', id, options.shouldGeneratePoToken()])
@@ -270,7 +270,7 @@ test('preloaded Yattee Shorts are fetched again after proxying is turned on', as
   const calls = []
   const methods = vm.runInNewContext(`({${extractionSource}})`, {
     process: { env: { IS_CAPACITOR: false } },
-    usesInvidiousApi,
+    usesInvidiousApi: backend => usesInvidiousApi(backend, true),
     invidiousGetVideoInformation: async id => { calls.push(id); return { id } },
   })
   const getters = { getYatteeProxyVideos: false }
@@ -292,7 +292,7 @@ test('an Invidious preload error is retried when the Short is opened', async () 
   let calls = 0
   const methods = vm.runInNewContext(`({${extractionSource}})`, {
     process: { env: { IS_CAPACITOR: false } },
-    usesInvidiousApi,
+    usesInvidiousApi: backend => usesInvidiousApi(backend, true),
     invidiousGetVideoInformation: async () => ++calls === 1 ? { error: 'unavailable' } : { ready: true },
   })
   const watch = {
