@@ -5,6 +5,12 @@ import { twitchDisplayName } from './twitchFollows.js'
 import { withRequestTimeout } from './sharedUtils.js'
 
 const REQUEST_TIMEOUT_MS = 10_000
+/** A real VOD title is far shorter; the title renders whole on the page. */
+const MAX_TITLE_LENGTH = 500
+/** Like a channel or category description, which renders whole on its page. */
+const MAX_DESCRIPTION_LENGTH = 2000
+/** A CDN image address is far shorter; a longer one is not an image to load. */
+const MAX_IMAGE_URL_LENGTH = 2048
 
 const QUALITIES = [
   ['chunked', null, 60],
@@ -254,20 +260,44 @@ async function queryVideo(videoId, fetcher, signal) {
   return (await queryTwitch(`query { video(id: "${videoId}") { title description lengthSeconds viewCount createdAt broadcastType seekPreviewsURL previewThumbnailURL(width: 320, height: 180) owner { login displayName profileImageURL(width: 70) } } }`, fetcher, null, signal))?.video ?? null
 }
 
+function cappedText(value, maxLength) {
+  // The cut can split an emoji in half; its orphaned half is not text
+  return typeof value === 'string'
+    ? value.slice(0, maxLength).replace(/[\uD800-\uDBFF]$/, '')
+    : null
+}
+
+function imageUrl(value) {
+  if (typeof value !== 'string' || value.length > MAX_IMAGE_URL_LENGTH) return null
+  try {
+    const url = new URL(value)
+    // The address names an image the page loads, so no other scheme and no
+    // credentials planted in it. Normalizing can lengthen it past the bound
+    // (each non-ASCII character becomes percent escapes), so the bound holds
+    // for the address that leaves here too
+    return (url.protocol === 'https:' || url.protocol === 'http:') && !url.username && !url.password &&
+      url.href.length <= MAX_IMAGE_URL_LENGTH
+      ? url.href
+      : null
+  } catch {
+    return null
+  }
+}
+
 function toVideoDetails(video) {
   // The owner names the uploader and its page, so only a real login and a
   // display-length name leave here, whatever Twitch sent
   const login = isTwitchLogin(video.owner?.login) ? video.owner.login : null
   const owner = video.owner && typeof video.owner === 'object'
-    ? { login, displayName: twitchDisplayName(video.owner.displayName, login) || null, profileImageURL: video.owner.profileImageURL ?? null }
+    ? { login, displayName: twitchDisplayName(video.owner.displayName, login) || null, profileImageURL: imageUrl(video.owner.profileImageURL) }
     : null
   return {
-    title: video.title ?? null,
-    description: video.description ?? null,
+    title: cappedText(video.title, MAX_TITLE_LENGTH),
+    description: cappedText(video.description, MAX_DESCRIPTION_LENGTH),
     duration: video.lengthSeconds ?? null,
     viewCount: video.viewCount ?? null,
     createdAt: video.createdAt ?? null,
-    thumbnail: video.previewThumbnailURL ?? null,
+    thumbnail: imageUrl(video.previewThumbnailURL),
     owner
   }
 }

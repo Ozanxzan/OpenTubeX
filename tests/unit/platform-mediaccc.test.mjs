@@ -260,3 +260,11 @@ test('a slower first page does not replace a newer conference list', async () =>
   assert.equal(answers.length, 2)
   assert.equal((await second).results[0].item.id, 'guid-71')
 })
+
+test('caps a channel description at what its page can show', async () => {
+  const load = description => mediaccc.getChannel(
+    fakeFetch(() => Response.json(conference({ description }))).fetch, 'exc24')
+  assert.equal((await load('x'.repeat(2000))).description, 'x'.repeat(2000))
+  assert.equal((await load('x'.repeat(100_000))).description, 'x'.repeat(2000))
+  for (const description of ['   ', {}, 42]) assert.equal('description' in await load(description), false)
+})

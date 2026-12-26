@@ -324,3 +324,18 @@ test('stops starting live room batches when the feed is aborted', async () => {
   await assert.rejects(feed, { name: 'AbortError' })
   assert.equal(liveRequests, 4)
 })
+
+test('caps a channel description at what its page can show', async () => {
+  const load = sign => bilibili.getChannel(
+    fakeFetch(() => ok({ card: { mid: '123456', name: 'Example User', sign } })).fetch, '123456')
+  assert.equal((await load('x'.repeat(2000))).description, 'x'.repeat(2000))
+  assert.equal((await load('x'.repeat(100_000))).description, 'x'.repeat(2000))
+  for (const sign of ['   ', {}, 42]) assert.equal('description' in await load(sign), false)
+  // Channel search carries the same description
+  const { fetch } = fakeFetch(() => ok({
+    pages: 1,
+    items: [{ goto: 'author', param: '123456', title: 'Example User', sign: 'x'.repeat(100_000) }]
+  }))
+  const found = await bilibili.search(fetch, 'example', 'channels', null)
+  assert.equal(found.results[0].channel.description, 'x'.repeat(2000))
+})

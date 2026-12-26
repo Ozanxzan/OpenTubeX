@@ -1,6 +1,6 @@
 // @ts-check
 import { loadChannelWithPage } from './channelWithPage.js'
-import { count, dateTimestamp, emptyPage, httpsUrl, siteUrl, text } from './normalize.js'
+import { boundedText, count, dateTimestamp, emptyPage, httpsUrl, MAX_CHANNEL_DESCRIPTION_LENGTH, MAX_DISPLAY_NAME_LENGTH, siteUrl, text } from './normalize.js'
 import { platformRequest } from './request.js'
 import { getPlatformMetadata, PLATFORM_METADATA } from './routes.js'
 import { searchDurationMinutes, searchTimeStart } from './searchFilters.js'
@@ -232,12 +232,12 @@ function parseChannel(data, host, id) {
   const channel = {
     platform: PLATFORM,
     id,
-    name: text(data.displayName) || parsed.name,
+    name: boundedText(data.displayName, MAX_DISPLAY_NAME_LENGTH) || parsed.name,
     url: pageUrl(data.url, new RegExp(`^/(?:c|video-channels)/${escapeRegExp(parsed.name)}(?:@${escapeRegExp(parsed.host)})?/?$`, 'i')) || `https://${parsed.host}/c/${encodeURIComponent(parsed.name)}`
   }
   const avatar = pickImage(imageList(data.avatars, data.avatar), AVATAR_WIDTH, host)
   const banner = pickImage(imageList(data.banners, data.banner), BANNER_WIDTH, host)
-  const description = text(data.description)
+  const description = boundedText(data.description, MAX_CHANNEL_DESCRIPTION_LENGTH)
   const followerCount = count(data.followersCount)
   if (avatar) channel.avatar = avatar
   if (banner) channel.banner = banner
@@ -256,7 +256,7 @@ function parseVideo(video, host) {
   const uuid = typeof video.uuid === 'string' && UUID_PATTERN.test(video.uuid) ? video.uuid : ''
   const shortUUID = typeof video.shortUUID === 'string' && SHORT_UUID_PATTERN.test(video.shortUUID) ? video.shortUUID : ''
   if (!uuid && !shortUUID) return null
-  const author = text(video.channel?.displayName) || text(video.account?.displayName)
+  const author = boundedText(video.channel?.displayName, MAX_DISPLAY_NAME_LENGTH) || boundedText(video.account?.displayName, MAX_DISPLAY_NAME_LENGTH)
   /** @type {PlatformItem} */
   const item = {
     platform: PLATFORM,
@@ -297,7 +297,7 @@ function parsePlaylist(data, host) {
     id: `${uuid || shortUUID}@${host}`,
     url: pageUrl(data.url, new RegExp(`^/(?:w/p|video-playlists|videos/watch/playlist)/(?:${[uuid, shortUUID].filter(Boolean).map(idPattern).join('|')})/?$`)) || `https://${host}/w/p/${shortUUID || uuid}`,
     title: text(data.displayName),
-    author: text(data.videoChannel?.displayName) || text(data.ownerAccount?.displayName),
+    author: boundedText(data.videoChannel?.displayName, MAX_DISPLAY_NAME_LENGTH) || boundedText(data.ownerAccount?.displayName, MAX_DISPLAY_NAME_LENGTH),
     channelId: apiChannelId(data.videoChannel) ?? '',
     thumbnail: thumbnail(data, host)
   }

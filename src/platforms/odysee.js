@@ -1,6 +1,6 @@
 // @ts-check
 import { loadChannelWithPage } from './channelWithPage.js'
-import { count, emptyPage, httpsUrl, siteUrl, text, unixTimestamp } from './normalize.js'
+import { boundedText, count, emptyPage, httpsUrl, MAX_CHANNEL_DESCRIPTION_LENGTH, siteUrl, text, unixTimestamp } from './normalize.js'
 import { platformRequest } from './request.js'
 import { getPlatformMetadata } from './routes.js'
 import { searchDurationMinutes } from './searchFilters.js'
@@ -136,7 +136,7 @@ function parseChannel(claim) {
   if (!url) return null
   const avatar = httpsUrl(claim.value?.thumbnail?.url)
   const banner = httpsUrl(claim.value?.cover?.url)
-  const description = text(claim.value?.description)
+  const description = boundedText(claim.value?.description, MAX_CHANNEL_DESCRIPTION_LENGTH)
   return {
     platform: 'odysee',
     id: claim.claim_id,

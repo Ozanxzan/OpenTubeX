@@ -249,3 +249,13 @@ test('a stream without a title or name still has a title', async () => {
   const page = await odysee.getChannelPage(fetch, channel, 'videos', null)
   assert.equal(page.results[0].item.title, 'The Creator')
 })
+
+test('caps a channel description at what its page can show', async () => {
+  const load = description => odysee.getChannel(fakeFetch(() => ({
+    jsonrpc: '2.0',
+    result: { items: [channelClaim({ value: { title: 'The Creator', description } })] }
+  })).fetch, CHANNEL_ID)
+  assert.equal((await load('x'.repeat(2000))).description, 'x'.repeat(2000))
+  assert.equal((await load('x'.repeat(100_000))).description, 'x'.repeat(2000))
+  for (const description of ['   ', {}, 42]) assert.equal('description' in await load(description), false)
+})

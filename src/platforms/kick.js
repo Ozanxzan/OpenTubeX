@@ -1,6 +1,6 @@
 // @ts-check
 import { getKickChannelUrl, isKickSlug, KICK_STREAM_ID_PATTERN, parseKickChannelSlug } from '../kickUrls.js'
-import { count, dateTimestamp, emptyPage, httpsUrl, text } from './normalize.js'
+import { boundedText, count, dateTimestamp, emptyPage, httpsUrl, MAX_CHANNEL_DESCRIPTION_LENGTH, text } from './normalize.js'
 import { platformFetch, readPlatformResponse } from './request.js'
 import { getPlatformMetadata } from './routes.js'
 
@@ -138,7 +138,7 @@ function parseChannel(data) {
   const user = data.user
   const avatar = httpsUrl(user?.profile_pic) || httpsUrl(user?.profilePic)
   const banner = httpsUrl(data.banner_image?.url)
-  const description = text(user?.bio)
+  const description = boundedText(user?.bio, MAX_CHANNEL_DESCRIPTION_LENGTH)
   const followerCount = /^\d+$/.test(String(data.followers_count)) ? count(Number(data.followers_count)) : undefined
   return {
     platform: PLATFORM,

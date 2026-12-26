@@ -210,3 +210,11 @@ test('sends the search filters that Dailymotion takes for videos, and none for u
   await dailymotion.search(fetch, 'news', 'videos', null, undefined, { sort: 'relevance', time: '', duration: '' })
   for (const { url } of requests.slice(1)) assert.deepEqual([...url.searchParams.keys()].sort(), ['fields', 'limit', 'page', 'search'])
 })
+
+test('caps a channel description at what its page can show', async () => {
+  const load = description => dailymotion.getChannel(
+    fakeFetch(() => Response.json(user({ description }))).fetch, 'example-user')
+  assert.equal((await load('x'.repeat(2000))).description, 'x'.repeat(2000))
+  assert.equal((await load('x'.repeat(100_000))).description, 'x'.repeat(2000))
+  for (const description of ['   ', {}, 42]) assert.equal('description' in await load(description), false)
+})

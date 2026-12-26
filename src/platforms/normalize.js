@@ -18,6 +18,25 @@ export function text(value) {
 }
 
 /**
+ * A channel description renders whole on its page and a display name in
+ * headers and cards, so an absurd one within the response limit is cut to
+ * what those can show instead of being retained and laid out entire. A real
+ * description is a paragraph or two; a real name is far shorter than this.
+ */
+export const MAX_CHANNEL_DESCRIPTION_LENGTH = 2000
+export const MAX_DISPLAY_NAME_LENGTH = 200
+
+/**
+ * @param {unknown} value
+ * @param {number} maxLength
+ * @returns {string} the trimmed string cut to `maxLength`, or empty for other values
+ */
+export function boundedText(value, maxLength) {
+  // The cut can split an emoji in half; its orphaned half is not text
+  return text(value).slice(0, maxLength).replace(/[\uD800-\uDBFF]$/, '')
+}
+
+/**
  * @param {unknown} value
  * @returns {number | undefined} the value as a whole number, if it isn't negative and can be shown exactly
  */

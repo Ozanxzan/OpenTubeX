@@ -799,3 +799,15 @@ diperiksa, >100 dan rusak/duplikat dibuang.
 Peninjau: tanpa regresi terbukti, batas persis 200/25/100/14 lolos.
 Lint, typecheck, test wilayah 85 lulus. Sisa displayName PeerTube,
 deskripsi channel platform lain, field sub-only lain mentah.
+
+### 2026-12-26 ronde 46, commit ronde ini
+
+Pekerja 1: deskripsi channel cap 2000 di Bilibili, Dailymotion, Kick,
+media.ccc, Odysee, PeerTube, Rumble, SoundCloud; displayName PeerTube
+cap 200 channel/author video/author playlist.
+Pekerja 2: sub-only VOD title cap 500, description 2000, thumbnail dan
+avatar hanya http/https tanpa kredensial maks 2048.
+Peninjau: batas 2048 juga pada href hasil normalisasi persen-escape.
+Lint, typecheck, test wilayah 101 lulus. Sisa duration/viewCount/
+createdAt sub-only mentah, judul playlist PeerTube, respons SponsorBlock
+tanpa cap byte.

@@ -1,6 +1,6 @@
 // @ts-check
 import { loadChannelWithPage } from './channelWithPage.js'
-import { count, dateTimestamp, emptyPage, httpsUrl, siteUrl, text } from './normalize.js'
+import { boundedText, count, dateTimestamp, emptyPage, httpsUrl, MAX_CHANNEL_DESCRIPTION_LENGTH, siteUrl, text } from './normalize.js'
 import { MAX_PLATFORM_RESPONSE_BYTES, platformFetch, readLimitedText } from './request.js'
 import { getPlatformMetadata } from './routes.js'
 
@@ -128,7 +128,7 @@ function parseUser(value) {
   const avatar = image(user.avatar_url)
   const visuals = object(user.visuals).visuals
   const banner = httpsUrl(Array.isArray(visuals) ? object(visuals[0]).visual_url : '')
-  const description = text(user.description)
+  const description = boundedText(user.description, MAX_CHANNEL_DESCRIPTION_LENGTH)
   const followerCount = count(user.followers_count)
   return {
     platform: PLATFORM,

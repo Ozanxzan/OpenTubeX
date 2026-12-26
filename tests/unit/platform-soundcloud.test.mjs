@@ -320,3 +320,11 @@ test('a next page that does not move past this one ends the list', async () => {
   })
   assert.equal((await soundcloud.search(fetcher, 'night', 'tracks', null)).continuation, null)
 })
+
+test('caps a channel description at what its page can show', async () => {
+  const load = description => soundcloud.getChannel(
+    fakeSoundCloud({ '/resolve': () => ({ ...USER, description }) }).fetcher, 'artist')
+  assert.equal((await load('x'.repeat(2000))).description, 'x'.repeat(2000))
+  assert.equal((await load('x'.repeat(100_000))).description, 'x'.repeat(2000))
+  for (const description of ['   ', {}, 42]) assert.equal('description' in await load(description), false)
+})

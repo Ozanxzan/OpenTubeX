@@ -3,7 +3,7 @@ import { md5 } from '@noble/hashes/legacy.js'
 import { bytesToHex, utf8ToBytes } from '@noble/hashes/utils.js'
 
 import { mapConcurrently } from '../renderer/helpers/concurrent-map.js'
-import { count, decodeEntities, emptyPage, httpsUrl, removeAll, siteUrl, text, unixTimestamp } from './normalize.js'
+import { boundedText, count, decodeEntities, emptyPage, httpsUrl, MAX_CHANNEL_DESCRIPTION_LENGTH, removeAll, siteUrl, text, unixTimestamp } from './normalize.js'
 import { platformFetch, readPlatformResponse } from './request.js'
 import { getPlatformMetadata } from './routes.js'
 import { searchTimeStart } from './searchFilters.js'
@@ -423,7 +423,7 @@ function parseSpace(data, id) {
   /** @type {PlatformChannel} */
   const channel = { platform: PLATFORM, id, name: text(card.name) || id, url: channelUrl(id) }
   const avatar = image(card.face, AVATAR_SIZE)
-  const description = text(card.sign)
+  const description = boundedText(card.sign, MAX_CHANNEL_DESCRIPTION_LENGTH)
   const followerCount = count(card.fans)
   if (avatar) channel.avatar = avatar
   if (description) channel.description = description
@@ -470,7 +470,7 @@ async function searchPage(fetch, query, type, continuation, signal, options) {
       /** @type {PlatformChannel} */
       const channel = { platform: PLATFORM, id, name: plainText(entry.title) || id, url: channelUrl(id) }
       const avatar = image(entry.cover, AVATAR_SIZE)
-      const description = text(entry.sign)
+      const description = boundedText(entry.sign, MAX_CHANNEL_DESCRIPTION_LENGTH)
       const followerCount = count(entry.fans)
       if (avatar) channel.avatar = avatar
       if (description) channel.description = description

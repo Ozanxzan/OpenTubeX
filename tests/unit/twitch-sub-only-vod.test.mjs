@@ -347,3 +347,54 @@ test('names a VOD owner by a real login and a display-length name', async () => 
     { login: 'example', displayName: 'example', profileImageURL: null })
   assert.equal((await details('example')).owner, null)
 })
+
+test('bounds a VOD title, description and image addresses', async () => {
+  const details = video => fetchTwitchVodDetails('12345', async () => Response.json({
+    data: { video }
+  }))
+  const owner = profileImageURL => ({ login: 'example', displayName: 'Example', profileImageURL })
+
+  // Exactly at each bound, a value passes whole
+  const thumbnail = `https://cdn.example.test/${'a'.repeat(2048 - 'https://cdn.example.test/'.length)}`
+  const atBound = await details({
+    title: 't'.repeat(500),
+    description: 'd'.repeat(2000),
+    previewThumbnailURL: thumbnail,
+    owner: owner('http://cdn.example.test/a.png')
+  })
+  assert.equal(atBound.title, 't'.repeat(500))
+  assert.equal(atBound.description, 'd'.repeat(2000))
+  assert.equal(atBound.thumbnail, thumbnail)
+  assert.equal(atBound.owner.profileImageURL, 'http://cdn.example.test/a.png')
+
+  const absurd = await details({
+    title: 't'.repeat(100_000),
+    description: 'd'.repeat(100_000),
+    previewThumbnailURL: 'javascript:alert(1)',
+    owner: owner('data:image/png;base64,AAAA')
+  })
+  assert.equal(absurd.title, 't'.repeat(500))
+  assert.equal(absurd.description, 'd'.repeat(2000))
+  assert.equal(absurd.thumbnail, null)
+  assert.equal(absurd.owner.profileImageURL, null)
+
+  // Values of the wrong kind, an overlong address and credentials in one
+  // are no title, description or image at all
+  const broken = await details({
+    title: { text: 'Archive' },
+    description: 42,
+    previewThumbnailURL: `https://cdn.example.test/${'a'.repeat(100_000)}`,
+    owner: owner('https://user:pass@cdn.example.test/a.png')
+  })
+  assert.equal(broken.title, null)
+  assert.equal(broken.description, null)
+  assert.equal(broken.thumbnail, null)
+  assert.equal(broken.owner.profileImageURL, null)
+
+  // An address within the bound whose normalized form passes it, as each
+  // non-ASCII character becomes percent escapes, is no image either
+  const expanded = await details({
+    previewThumbnailURL: `https://cdn.example.test/${'é'.repeat(1000)}`
+  })
+  assert.equal(expanded.thumbnail, null)
+})

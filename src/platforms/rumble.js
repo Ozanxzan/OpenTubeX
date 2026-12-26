@@ -17,7 +17,7 @@
  */
 
 import { isBrowserCheckResponse, PlatformBrowserCheckError } from './browserCheck.js'
-import { count, dateTimestamp, decodeEntities, emptyPage, httpsUrl, removeAll, siteUrl } from './normalize.js'
+import { boundedText, count, dateTimestamp, decodeEntities, emptyPage, httpsUrl, MAX_CHANNEL_DESCRIPTION_LENGTH, removeAll, siteUrl } from './normalize.js'
 import { platformFetch, readPlatformResponse } from './request.js'
 import { getPlatformMetadata } from './routes.js'
 
@@ -451,7 +451,7 @@ function parseChannelResults(html) {
     seen.add(id)
     const heading = /<h3\b[^>]*>([\s\S]*?)<\/h3\s*>/i.exec(block)
     const paragraph = /<p\b[^>]*>([\s\S]*?)<\/p\s*>/i.exec(block)
-    const description = paragraph ? text(paragraph[1]) : ''
+    const description = paragraph ? boundedText(text(paragraph[1]), MAX_CHANNEL_DESCRIPTION_LENGTH) : ''
     const followerCount = parseCount(/(\d[\d,.]*\s*[kmb]?)\s*followers?\b/i.exec(text(block))?.[1])
     found.push({
       avatarKey: /\buser-image--img--id-([\w-]+)/.exec(block)?.[1],

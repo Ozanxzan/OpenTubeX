@@ -221,3 +221,12 @@ test('stays below the rate limit of Kick in the background, and waits it out onc
   await failing
   assert.ok(requests <= 12, `${requests} requests`)
 })
+
+test('caps a channel description at what its page can show', async () => {
+  const load = bio => kick.getChannel(fakeFetch({
+    'kick.com/api/v2/channels/example-user': channel({ user: { username: 'Example_User', bio } })
+  }).fetch, 'example-user')
+  assert.equal((await load('x'.repeat(2000))).description, 'x'.repeat(2000))
+  assert.equal((await load('x'.repeat(100_000))).description, 'x'.repeat(2000))
+  for (const bio of ['   ', {}, 42]) assert.equal('description' in await load(bio), false)
+})

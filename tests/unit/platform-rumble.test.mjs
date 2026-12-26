@@ -418,3 +418,14 @@ test('reads at most a page of results, however many a page lists', async () => {
   const [only] = (await rumble.search(overridden.fetcher, 'example', 'channels', null)).results
   assert.equal(only.channel.avatar, `${CDN}/real.jpg`)
 })
+
+test('caps a channel description at what its page can show', async () => {
+  const load = async description => {
+    const page = `<article><a href="/c/ExampleChannel">x</a><h3>Example</h3><p>${description}</p></article>`
+    const { fetcher } = htmlFetch({ 'https://rumble.com/search/channel?q=example': page })
+    return (await rumble.search(fetcher, 'example', 'channels', null)).results[0].channel
+  }
+  assert.equal((await load('x'.repeat(2000))).description, 'x'.repeat(2000))
+  assert.equal((await load('x'.repeat(100_000))).description, 'x'.repeat(2000))
+  assert.equal('description' in await load('   '), false)
+})

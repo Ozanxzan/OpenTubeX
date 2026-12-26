@@ -1,6 +1,6 @@
 // @ts-check
 import { loadChannelWithPage } from './channelWithPage.js'
-import { count, decodeEntities, emptyPage, httpsUrl, removeAll, siteUrl, text, unixTimestamp } from './normalize.js'
+import { boundedText, count, decodeEntities, emptyPage, httpsUrl, MAX_CHANNEL_DESCRIPTION_LENGTH, removeAll, siteUrl, text, unixTimestamp } from './normalize.js'
 import { platformRequest } from './request.js'
 import { getPlatformMetadata } from './routes.js'
 import { searchDurationMinutes, searchTimeStart } from './searchFilters.js'
@@ -85,7 +85,7 @@ function parseUser(data) {
   }
   const avatar = httpsUrl(data.avatar_360_url)
   const banner = httpsUrl(data.cover_url)
-  const description = htmlText(data.description)
+  const description = boundedText(htmlText(data.description), MAX_CHANNEL_DESCRIPTION_LENGTH)
   const followerCount = count(data.followers_total)
   if (avatar) channel.avatar = avatar
   if (banner) channel.banner = banner

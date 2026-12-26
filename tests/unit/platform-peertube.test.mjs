@@ -439,3 +439,28 @@ test('a result page must be that result on an instance, and offsets do not resta
   assert.deepEqual(await peertube.search(fetcher, 'video', 'videos', 'not-an-offset'), { results: [], continuation: null })
   assert.equal(requests.length, before)
 })
+
+test('caps a channel display name and description at what their page can show', async () => {
+  const load = overrides => peertube.getChannel(fakeFetch({
+    'https://video.example.org/api/v1/video-channels/my_channel': {
+      name: 'my_channel', host: 'video.example.org', displayName: 'My Channel', ...overrides
+    }
+  }).fetcher, 'my_channel@video.example.org')
+  assert.equal((await load({ displayName: 'x'.repeat(200) })).name, 'x'.repeat(200))
+  assert.equal((await load({ displayName: 'x'.repeat(100_000) })).name, 'x'.repeat(200))
+  // A blank or broken display name still falls back to the channel name
+  for (const displayName of ['   ', {}, 42]) assert.equal((await load({ displayName })).name, 'my_channel')
+  assert.equal((await load({ description: 'x'.repeat(2000) })).description, 'x'.repeat(2000))
+  assert.equal((await load({ description: 'x'.repeat(100_000) })).description, 'x'.repeat(2000))
+  for (const description of ['   ', {}, 42]) assert.equal('description' in await load({ description }), false)
+  // A video's author is the same display name, with the account as fallback
+  const authorOf = channelFields => peertube.getChannelPage(fakeFetch({
+    'https://video.example.org/api/v1/video-channels/my_channel/videos': {
+      total: 1, data: [video({ channel: channelFields })]
+    }
+  }).fetcher, channel, 'videos', null)
+  const huge = await authorOf({ name: 'my_channel', host: 'video.example.org', displayName: 'x'.repeat(100_000) })
+  assert.equal(huge.results[0].item.author, 'x'.repeat(200))
+  const blank = await authorOf({ name: 'my_channel', host: 'video.example.org', displayName: '   ' })
+  assert.equal(blank.results[0].item.author, 'Me')
+})

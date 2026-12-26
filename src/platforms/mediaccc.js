@@ -1,5 +1,5 @@
 // @ts-check
-import { count, dateTimestamp, emptyPage, httpsUrl, siteUrl, text } from './normalize.js'
+import { boundedText, count, dateTimestamp, emptyPage, httpsUrl, MAX_CHANNEL_DESCRIPTION_LENGTH, siteUrl, text } from './normalize.js'
 import { platformFetch, readPlatformResponse } from './request.js'
 import { getPlatformMetadata } from './routes.js'
 
@@ -90,7 +90,7 @@ function parseConference(data) {
     url: conferencePage(data.acronym)
   }
   const avatar = httpsUrl(data.logo_url)
-  const description = text(data.description)
+  const description = boundedText(data.description, MAX_CHANNEL_DESCRIPTION_LENGTH)
   if (avatar) channel.avatar = avatar
   if (description) channel.description = description
   return channel

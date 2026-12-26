@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { count, dateTimestamp, decodeEntities, httpsUrl, removeAll, siteUrl, sortNewestFirst, unixTimestamp } from '../../src/platforms/normalize.js'
+import { boundedText, count, dateTimestamp, decodeEntities, httpsUrl, removeAll, siteUrl, sortNewestFirst, unixTimestamp } from '../../src/platforms/normalize.js'
 import { platformRequest } from '../../src/platforms/request.js'
 
 test('keeps https addresses without credentials, normalized', () => {
@@ -90,4 +90,15 @@ test('counts and timestamps a platform cannot really have are left out', () => {
   assert.equal(unixTimestamp(1e308), null)
   const items = [{ id: 'undated', published: null }, { id: 'new', published: 2 }, { id: 'bad', published: Infinity }, { id: 'old', published: 1 }]
   assert.deepEqual(sortNewestFirst(items).map(item => item.id), ['new', 'old', 'undated', 'bad'])
+})
+
+test('bounded text keeps what fits and cuts the rest without an orphaned half', () => {
+  assert.equal(boundedText('x'.repeat(2000), 2000), 'x'.repeat(2000))
+  assert.equal(boundedText('x'.repeat(100_000), 2000), 'x'.repeat(2000))
+  // An emoji that ends exactly at the bound stays whole; one the cut splits
+  // leaves no orphaned half behind
+  assert.equal(boundedText(`${'x'.repeat(1998)}🎉`, 2000), `${'x'.repeat(1998)}🎉`)
+  assert.equal(boundedText(`${'x'.repeat(1999)}🎉more`, 2000), 'x'.repeat(1999))
+  assert.equal(boundedText('  About  ', 2000), 'About')
+  for (const value of ['   ', {}, [], 42, null, undefined]) assert.equal(boundedText(value, 2000), '')
 })
