@@ -246,7 +246,7 @@ test('waits out a rate limit whose answer cannot be cancelled', async t => {
   assert.equal(requests, 2)
 })
 
-test('keeps only the search results and latest videos Kick sends at once', async () => {
+test('keeps only the search results, latest videos and clips Kick sends at once', async () => {
   const many = Array.from({ length: 5000 }, (_, index) => index)
 
   // Search sends its best 20 channels at once, with no next page, however
@@ -272,4 +272,20 @@ test('keeps only the search results and latest videos Kick sends at once', async
   // whose clock the rate limit test above moved to 2031
   const again = await kick.getChannelPage(fetch, loaded, 'videos', null)
   assert.deepEqual(again.results.map(({ item }) => item.id), many.slice(0, 30).map(videoId))
+
+  // Clips come 20 to a page, with a cursor for the next one: a response
+  // naming far more must not mount them all, and keeps its cursor
+  const clipId = index => `clip_${index}`
+  const clipsFetch = fakeFetch({
+    'kick.com/api/v2/channels/example-user': channel(),
+    'web.kick.com/api/v1/channels/1001/clips': {
+      data: {
+        clips: many.map(index => ({ id: clipId(index), title: 'A clip', created_at: '2026-01-30T12:00:00Z', duration: 30, views_count: 9 })),
+        cursor: 'eyJ2IjoxfQ=='
+      }
+    }
+  })
+  const clips = await (await kick.getChannelWithPage(clipsFetch.fetch, 'example-user', 'clips')).page
+  assert.deepEqual(clips.results.map(({ item }) => item.id), many.slice(0, 20).map(clipId))
+  assert.equal(clips.continuation, '1001:eyJ2IjoxfQ==')
 })

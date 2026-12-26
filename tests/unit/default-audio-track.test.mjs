@@ -21,6 +21,18 @@ test('prefers the original HLS audio within each group and preserves quoted comm
   ].join('\n'))
 })
 
+test('prefers the original HLS audio in a CRLF manifest, keeping CRLF line endings', () => {
+  const dub = '#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="234",NAME="Arabic, dubbed",DEFAULT=YES,AUTOSELECT=YES,YT-EXT-AUDIO-CONTENT-ID="ar.10"'
+  const original = '#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="234",NAME="English original",DEFAULT=NO,AUTOSELECT=NO,YT-EXT-AUDIO-CONTENT-ID="en-US.4"'
+  const manifest = ['#EXTM3U', dub, original, ''].join('\r\n')
+  assert.equal(preferOriginalHlsAudio(manifest), [
+    '#EXTM3U',
+    dub.replace('DEFAULT=YES', 'DEFAULT=NO'),
+    original.replace('DEFAULT=NO', 'DEFAULT=YES').replace('AUTOSELECT=NO', 'AUTOSELECT=YES'),
+    ''
+  ].join('\r\n'))
+})
+
 test('leaves HLS without YouTube original-track metadata unchanged', () => {
   const manifest = '#EXTM3U\r\n#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="audio",NAME="English original",DEFAULT=NO\r\n'
   assert.equal(preferOriginalHlsAudio(manifest), manifest)

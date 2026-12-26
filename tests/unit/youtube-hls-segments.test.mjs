@@ -21,6 +21,23 @@ test('YouTube fMP4 segments are named .mp4 so Shaka does not treat VP9 as MPEG-T
     .replace('gosq/1/file/seg.ts', 'gosq/1/file/seg.mp4'))
 })
 
+test('YouTube fMP4 segments are renamed in a CRLF playlist, keeping CRLF line endings', () => {
+  const playlist = [
+    '#EXTM3U',
+    `#EXT-X-MAP:URI="${base}/file/seg.ts"`,
+    '#EXTINF:5.333,',
+    `${base}/file/seg.ts`,
+    '#EXTINF:4.458,',
+    `${base}/file/seg.ts?sq=1`,
+    '#EXT-X-ENDLIST',
+    '',
+  ].join('\r\n')
+
+  assert.equal(renameYouTubeFmp4HlsSegments(playlist), playlist
+    .replace(`${base}/file/seg.ts\r\n`, `${base}/file/seg.mp4\r\n`)
+    .replace(`${base}/file/seg.ts?sq=1`, `${base}/file/seg.mp4?sq=1`))
+})
+
 test('YouTube MPEG-TS segments keep their name', () => {
   const playlist = `#EXTM3U\n#EXTINF:5.333333,\n${base}/file/seg.ts\n#EXT-X-ENDLIST\n`
   assert.equal(renameYouTubeFmp4HlsSegments(playlist), null)

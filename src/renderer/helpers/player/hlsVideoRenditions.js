@@ -28,7 +28,9 @@ export function ignoreLoneHlsVideoDefaults(manifest) {
     if (groupSizes.get(group) !== 1 || attributes.get('DEFAULT') !== 'YES') continue
 
     attributes.set('DEFAULT', 'NO')
-    lines[index] = '#EXT-X-MEDIA:' + [...attributes].map(([key, value]) => `${key}=${value}`).join(',')
+    // Keep a CRLF line ending, which splitting on '\n' leaves on the line
+    lines[index] = '#EXT-X-MEDIA:' + [...attributes].map(([key, value]) => `${key}=${value}`).join(',') +
+      (lines[index].endsWith('\r') ? '\r' : '')
   }
 
   return lines.join('\n')

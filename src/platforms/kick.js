@@ -28,9 +28,10 @@ const CLIP_ID_PATTERN = /^clip_[\w-]{1,60}$/
 const CLIPS_CONTINUATION_PATTERN = /^(\d{1,20}):([\w=+/-]{1,500})$/
 /** Kick rejects shorter searches */
 const MIN_SEARCH_LENGTH = 3
-/** The channels a search answers with at once, and the latest videos of a channel it lists at once */
+/** The channels a search answers with at once, the latest videos of a channel it lists at once, and its clips to a page */
 const SEARCH_RESULTS = 20
 const CHANNEL_VIDEOS = 30
+const CHANNEL_CLIPS = 20
 
 /**
  * Kick answers some clients only about 100 requests of an address per minute,
@@ -311,7 +312,9 @@ async function loadClips(fetch, number, channel, cursor, options) {
   if (!Array.isArray(data?.clips)) throw new Error('Kick returned no clips')
   const continuation = typeof data.cursor === 'string' ? `${number}:${data.cursor}` : ''
   return itemPage(
-    data.clips.flatMap(clip => parseClip(clip, channel)),
+    // Only the clips of one page: the cursor already names the next one,
+    // and a response naming far more must not mount them all
+    data.clips.slice(0, CHANNEL_CLIPS).flatMap(clip => parseClip(clip, channel)),
     data.clips.length > 0 && CLIPS_CONTINUATION_PATTERN.test(continuation) ? continuation : null
   )
 }

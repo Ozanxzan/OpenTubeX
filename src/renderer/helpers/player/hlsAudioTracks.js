@@ -38,7 +38,9 @@ export function preferOriginalHlsAudio(manifest) {
 
     attributes.set('DEFAULT', original ? 'YES' : 'NO')
     if (original) attributes.set('AUTOSELECT', 'YES')
-    lines[index] = '#EXT-X-MEDIA:' + [...attributes].map(([key, value]) => `${key}=${value}`).join(',')
+    // Keep a CRLF line ending, which splitting on '\n' leaves on the line
+    lines[index] = '#EXT-X-MEDIA:' + [...attributes].map(([key, value]) => `${key}=${value}`).join(',') +
+      (lines[index].endsWith('\r') ? '\r' : '')
   }
 
   return lines.join('\n')

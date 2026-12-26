@@ -1,7 +1,8 @@
 // @ts-check
 
-// Only YouTube's segment URLs, so other servers' segments keep their paths
-const YOUTUBE_TS_SEGMENT = /(\/videoplayback\/\S*)\/file\/seg\.ts(?=$|[?#])/gm
+// Only YouTube's segment URLs, so other servers' segments keep their paths.
+// The lookahead allows the '\r' of a CRLF line ending after the segment name.
+const YOUTUBE_TS_SEGMENT = /(\/videoplayback\/\S*)\/file\/seg\.ts(?=\r?$|[?#])/gm
 
 /**
  * YouTube names every HLS segment `/file/seg.ts`, including the fragmented MP4
