@@ -450,6 +450,49 @@ test('imported data numbers no picker offers show as their defaults', () => {
   assert.equal(getters.getYtDlpPlaybackCacheMaxEntrySize({ ytDlpPlaybackCacheMaxEntrySize: 'abc' }), 5)
 })
 
+test('imported advanced choices no picker offers show as their defaults', () => {
+  assert.equal(getters.getVideoPlaybackEngine({ videoPlaybackEngine: 'yt-dlp' }), 'yt-dlp')
+  assert.equal(getters.getVideoPlaybackEngine({ videoPlaybackEngine: 'YT-DLP' }), 'yt-dlp')
+  assert.equal(getters.getVideoPlaybackEngine({ videoPlaybackEngine: 'bogus' }), 'built-in')
+  assert.equal(getters.getVideoPlaybackEngine({ videoPlaybackEngine: null }), 'built-in')
+
+  assert.equal(getters.getYtDlpSource({ ytDlpSource: 'managed' }), 'managed')
+  // Another case still names the choice, and the main process reads the
+  // saved value through the same normalizeSettingChoice, so what the picker
+  // shows is what runs
+  assert.equal(getters.getYtDlpSource({ ytDlpSource: 'MANAGED' }), 'managed')
+  assert.equal(getters.getYtDlpSource({ ytDlpSource: 'bogus' }), 'system')
+  assert.equal(getters.getYtDlpFfmpegSource({ ytDlpFfmpegSource: 'managed' }), 'managed')
+  assert.equal(getters.getYtDlpFfmpegSource({ ytDlpFfmpegSource: ' managed ' }), 'managed')
+  assert.equal(getters.getYtDlpFfmpegSource({ ytDlpFfmpegSource: 123 }), 'system')
+
+  assert.equal(getters.getYtDlpChannel({ ytDlpChannel: 'nightly' }), 'nightly')
+  assert.equal(getters.getYtDlpChannel({ ytDlpChannel: 'Nightly' }), 'nightly')
+  assert.equal(getters.getYtDlpChannel({ ytDlpChannel: 'master' }), 'master')
+  assert.equal(getters.getYtDlpChannel({ ytDlpChannel: 'bogus' }), 'stable')
+  assert.equal(getters.getYtDlpChannel({ ytDlpChannel: null }), 'stable')
+
+  // A broken cookie source is not `none`, so it showed the browser-cookie
+  // and cookie-uses rows while no cookies were used
+  assert.equal(getters.getYtDlpPlaybackAuthMode({ ytDlpPlaybackAuthMode: 'file' }), 'file')
+  assert.equal(getters.getYtDlpPlaybackAuthMode({ ytDlpPlaybackAuthMode: 'FILE' }), 'file')
+  assert.equal(getters.getYtDlpPlaybackAuthMode({ ytDlpPlaybackAuthMode: 'browser' }), 'browser')
+  assert.equal(getters.getYtDlpPlaybackAuthMode({ ytDlpPlaybackAuthMode: 'bogus' }), 'none')
+  assert.equal(getters.getYtDlpPlaybackAuthMode({ ytDlpPlaybackAuthMode: {} }), 'none')
+
+  assert.equal(getters.getExternalSoftwareUpdateMode({ externalSoftwareUpdateMode: 'manual' }), 'manual')
+  assert.equal(getters.getExternalSoftwareUpdateMode({ externalSoftwareUpdateMode: 'automatic' }), 'automatic')
+  // The default update mode is automatic on Electron and ask elsewhere
+  assert.equal(
+    getters.getExternalSoftwareUpdateMode({ externalSoftwareUpdateMode: 'bogus' }),
+    process.env.IS_ELECTRON ? 'automatic' : 'ask'
+  )
+  assert.equal(
+    getters.getExternalSoftwareUpdateMode({ externalSoftwareUpdateMode: null }),
+    process.env.IS_ELECTRON ? 'automatic' : 'ask'
+  )
+})
+
 test('imported block lists that are not JSON lists show as empty, keeping their valid entries', () => {
   // A hand-edited settings file or a synced value can hold anything. The
   // parsed getters feed every video list and the Focus settings page itself,

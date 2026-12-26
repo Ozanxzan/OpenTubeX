@@ -17,6 +17,7 @@ import { downloadManagedYtDlp, getYtDlpVersion, pushProxyArgument, resolveExecut
 import { registerExternalStreamCookies, registerExternalStreamHeaders } from './ytDlpExternalStreams'
 import { withYtDlpCookies } from './ytDlpCookieFile'
 import { usesYtDlpCookiesFor } from '../ytDlpCookieUses'
+import { normalizeSettingChoice } from '../settingChoice.js'
 import { isVideoId } from '../sharedUtils'
 import { boundedMediaUrl, limitMediaList, MAX_RECOMMENDED_VIDEOS } from '../mediaLimits'
 
@@ -151,7 +152,9 @@ const PLAYBACK_INFO_TIMEOUT = 60_000
  * @returns {Promise<string | null>} an error message, or null when configured
  */
 export async function pushYtDlpPlaybackAuthenticationArguments(args) {
-  const authenticationMode = await readSetting('ytDlpPlaybackAuthMode')
+  const authenticationMode = normalizeSettingChoice(
+    await readSetting('ytDlpPlaybackAuthMode'), ['file', 'browser'], 'none'
+  )
   const browserProfile = await readSetting('ytDlpPlaybackCookiesBrowserProfile')
   const authenticationValue = authenticationMode === 'file'
     ? await readSetting('ytDlpPlaybackCookiesPath')

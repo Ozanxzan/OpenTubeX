@@ -1459,3 +1459,17 @@ snapshot basi, kesetaraan hasPinnedCommentReply pulih.
 Lint, typecheck, test 52 lulus. Sisa hasPinnedCommentReply
 menyapu ID di CommentSection, verifikasi perangkat fisik,
 plural i18n menunggu penerjemah.
+
+### 2026-12-27 ronde 96, commit ronde ini
+
+Pekerja 1: hasPinnedCommentReply dihapus, lookup root pin
+Set sekali bangun di CommentSection, kuadratik komentar x
+pin hilang.
+Pekerja 2: enam pilihan Advanced/External Software rusak
+tampil default lewat getter settingChoice.
+Peninjau: normalisasi pilihan yang sama dipakai proses
+main yt-dlp/FFmpeg/channel/auth, tampilan sama tindakan.
+Lint, typecheck, test 67 lulus. Sisa test managed-tools
+offline 11/12 gagal pra-ada ronde 76, pilihan mentah lain
+di luar Advanced, verifikasi perangkat fisik, plural i18n
+menunggu penerjemah.

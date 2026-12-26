@@ -1,9 +1,9 @@
 import { DBCommentPinsHandlers, withDataScope } from '../../datastores/handlers/index.js'
 import { isValidSeparateProfileId } from '../../datastores/profileDatastoreNames.js'
-import { commentPinKeyOwner, getReplyPinMarkerPrefix, hasPinnedCommentReply, normalizeCommentPinRecord, normalizePinState, sanitizeCommentSnapshot } from '../../commentPins.js'
+import { commentPinKeyOwner, getReplyPinMarkerPrefix, getRootsWithPinnedReplies, normalizeCommentPinRecord, normalizePinState, sanitizeCommentSnapshot } from '../../commentPins.js'
 import { emitCommentPinsChanged, emitCommentPinsSaved, onCommentPinsChanged as onChanged } from './sync-comment-pins.js'
 
-export { hasPinnedCommentReply }
+export { getRootsWithPinnedReplies }
 
 /** Where versions before the datastore kept every profile's pins */
 export const LEGACY_STORAGE_KEY = 'opentubex-comment-pins'

@@ -2,6 +2,7 @@ import { createDefaultSettings, resolveDefaultLandingPage } from '../../../setti
 import { startsOnTelevision } from '../../helpers/television'
 import { getTransferableSettings } from '../../../nonTransferableSettings.js'
 import { NON_SYNCABLE_SETTINGS, SHARED_ONLY_SETTINGS, settingTraits } from '../../../settingTraits.js'
+import { normalizeSettingChoice as settingChoice } from '../../../settingChoice.js'
 import { getApiOrder, splitInvidiousInstanceCredentials } from '../../../apiBackends.js'
 import { normalizeMaterialSeedColor } from '../../../materialThemeConstants.js'
 import { normalizeSignalAccentColor } from '../../../signalTheme.js'
@@ -1044,20 +1045,6 @@ const customState = {
 }
 
 /**
- * The choice a saved value names, whatever its case, or the fallback when it
- * names none the picker offers.
- * @param {unknown} value
- * @param {string[]} choices
- * @param {string} fallback
- * @returns {string}
- */
-function settingChoice(value, choices, fallback) {
-  if (typeof value !== 'string') return fallback
-  const normalized = value.trim().toLowerCase()
-  return choices.find(choice => choice.toLowerCase() === normalized) ?? fallback
-}
-
-/**
  * The choices a saved list names, each once, or none when it isn't a list.
  * @param {unknown} value
  * @param {string[]} choices
@@ -1426,6 +1413,21 @@ const customGetters = {
   // Already normalized where it acts; the getter applies it so the slider
   // shows the value that acts instead of the saved one.
   getYtDlpPlaybackCacheMaxEntrySize: (state) => normalizeYtDlpPlaybackCacheMaxEntrySize(state.ytDlpPlaybackCacheMaxEntrySize),
+  // The advanced and external-software pickers, the same way. A broken cookie
+  // source is not `none`, so its settings showed the browser-cookie and
+  // cookie-uses rows while no cookies were used, and the other broken
+  // choices left their pickers empty while acting as the default. Values
+  // another platform offers, such as browser cookies, stay known here.
+  getVideoPlaybackEngine: (state) => settingChoice(state.videoPlaybackEngine, ['yt-dlp'], 'built-in'),
+  getYtDlpSource: (state) => settingChoice(state.ytDlpSource, ['managed'], 'system'),
+  getYtDlpChannel: (state) => settingChoice(state.ytDlpChannel, ['nightly', 'master'], 'stable'),
+  getYtDlpPlaybackAuthMode: (state) => settingChoice(state.ytDlpPlaybackAuthMode, ['file', 'browser'], 'none'),
+  getYtDlpFfmpegSource: (state) => settingChoice(state.ytDlpFfmpegSource, ['managed'], 'system'),
+  getExternalSoftwareUpdateMode: (state) => settingChoice(
+    state.externalSoftwareUpdateMode,
+    ['automatic', 'ask', 'manual'],
+    process.env.IS_ELECTRON ? 'automatic' : 'ask'
+  ),
 
   // Only Android reports metered networks, so `metered` stays off elsewhere.
   getUseDataSaverThumbnails: (_state, getters) => getters.getThumbnailDataSaverMode === 'always' ||

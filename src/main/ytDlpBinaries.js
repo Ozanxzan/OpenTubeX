@@ -8,6 +8,7 @@ import { inflateRaw } from 'node:zlib'
 import { app, BrowserWindow, net } from 'electron'
 import { readSetting, readSettings } from './settings'
 import { createSerialQueue } from '../serialQueue.js'
+import { normalizeSettingChoice } from '../settingChoice.js'
 import { buildProxyUrl } from './utils'
 import { sendToAppWindows } from './ipc'
 import { IpcChannels } from '../constants'
@@ -110,7 +111,8 @@ function getManagedBinaryPath(binaryName) {
  */
 export async function resolveExecutable(sourceSettingId, pathSettingId, binaryName, sourceOverride) {
   /** @type {'system' | 'managed'} */
-  const source = sourceOverride ?? (await readSetting(sourceSettingId) === 'managed' ? 'managed' : 'system')
+  const source = sourceOverride ??
+    normalizeSettingChoice(await readSetting(sourceSettingId), ['managed'], 'system')
 
   if (source === 'managed') {
     return { source, executable: getManagedBinaryPath(binaryName) }
@@ -773,8 +775,7 @@ export function downloadManagedYtDlp(onProgress, onDownloadStart) {
  * @returns {Promise<{ version: string, updated: boolean } | { error: string, errorCode?: string }>}
  */
 async function updateManagedYtDlp(onProgress, onDownloadStart) {
-  const configuredChannel = await readSetting('ytDlpChannel')
-  const channel = Object.hasOwn(YT_DLP_RELEASE_REPOSITORIES, configuredChannel) ? configuredChannel : 'stable'
+  const channel = normalizeSettingChoice(await readSetting('ytDlpChannel'), ['nightly', 'master'], 'stable')
   const assetName = getYtDlpAssetName(process.platform, process.arch)
   const repository = YT_DLP_RELEASE_REPOSITORIES[channel]
   const source = `https://github.com/${repository}/releases/latest/download/${assetName}`
@@ -992,8 +993,7 @@ export async function downloadManagedFfmpeg(onProgress, onDownloadStart) {
  */
 async function isManagedBinaryUpdateAvailable(binary) {
   if (binary === 'yt-dlp') {
-    const configuredChannel = await readSetting('ytDlpChannel')
-    const channel = Object.hasOwn(YT_DLP_RELEASE_REPOSITORIES, configuredChannel) ? configuredChannel : 'stable'
+    const channel = normalizeSettingChoice(await readSetting('ytDlpChannel'), ['nightly', 'master'], 'stable')
     const assetName = getYtDlpAssetName(process.platform, process.arch)
     const source = `https://github.com/${YT_DLP_RELEASE_REPOSITORIES[channel]}/releases/latest/download/${assetName}`
     const managedPath = getManagedBinaryPath('yt-dlp')

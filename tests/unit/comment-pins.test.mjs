@@ -143,14 +143,32 @@ test('tracks pinned replies separately from their root comment', async (t) => {
   const commentIds = new Set(['reply:one', firstReplyMarker, 'reply:two', secondReplyMarker])
 
   assert.equal(commentIds.has('root/comment'), false)
-  assert.equal(sharedPins.hasPinnedCommentReply(commentIds, 'root/comment'), true)
-  assert.equal(sharedPins.hasPinnedCommentReply(commentIds, 'other-root'), false)
+  assert.equal(sharedPins.getRootsWithPinnedReplies(commentIds).has('root/comment'), true)
+  assert.equal(sharedPins.getRootsWithPinnedReplies(commentIds).has('other-root'), false)
 
   commentIds.delete(firstReplyMarker)
-  assert.equal(sharedPins.hasPinnedCommentReply(commentIds, 'root/comment'), true)
+  assert.equal(sharedPins.getRootsWithPinnedReplies(commentIds).has('root/comment'), true)
 
   commentIds.delete(secondReplyMarker)
-  assert.equal(sharedPins.hasPinnedCommentReply(commentIds, 'root/comment'), false)
+  assert.equal(sharedPins.getRootsWithPinnedReplies(commentIds).has('root/comment'), false)
+})
+
+test('the pinned-reply lookup reads only canonical markers, once for every root', () => {
+  const roots = sharedPins.getRootsWithPinnedReplies(new Set([
+    'plain-comment',
+    // Canonical markers, including roots and replies holding separators
+    'opentubex-reply-pin:root%2Fcomment:reply%3Aone',
+    'opentubex-reply-pin:root%3Acomment:reply',
+    'opentubex-reply-pin:root%2Fcomment:reply%3Atwo',
+    // Markers spelling a root in another encoding than pins are written in
+    'opentubex-reply-pin:other%2froot:reply',
+    'opentubex-reply-pin:plain/root:reply',
+    // Malformed markers pin nothing
+    'opentubex-reply-pin:%E0%A4%A:reply',
+    'opentubex-reply-pin:without-separator',
+    'opentubex-reply-pin'
+  ]))
+  assert.deepEqual(roots, new Set(['root/comment', 'root:comment']))
 })
 
 test('restores image-only pinned comments and replies with their attachments', async (t) => {

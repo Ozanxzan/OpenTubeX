@@ -44,6 +44,7 @@ import {
 import { pushYtDlpPlaybackAuthenticationArguments } from './ytDlpPlayback'
 import { checkOutYtDlpCookies } from './ytDlpCookieFile'
 import { usesYtDlpCookiesFor } from '../ytDlpCookieUses'
+import { normalizeSettingChoice } from '../settingChoice.js'
 import { authorizeAutomaticDownload, showAutomaticDownloadNotification } from './ytDlpAutomaticDownloads'
 import { isVideoId } from '../sharedUtils'
 import { isYouTubeHostname } from '../youTubeHostname'
@@ -1005,7 +1006,7 @@ async function startYtDlpDownload(
   args.push('--paths', downloadFolder, ...splitDownloadArguments(payload, commandArgs, 1).shared)
 
   if (!isExternalMedia && usesYtDlpCookiesFor(await readSetting('ytDlpCookieUses'), 'downloads') &&
-    await readSetting('ytDlpPlaybackAuthMode') !== 'none') {
+    normalizeSettingChoice(await readSetting('ytDlpPlaybackAuthMode'), ['file', 'browser'], 'none') !== 'none') {
     const authenticationError = await pushYtDlpPlaybackAuthenticationArguments(args)
     if (authenticationError !== null) return { error: authenticationError }
   }

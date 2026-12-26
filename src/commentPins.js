@@ -148,6 +148,36 @@ export function sanitizeCommentSnapshot(comment, depth = 0) {
 }
 
 /**
+ * The roots with a pinned reply, read from the markers once. Checking each
+ * comment or snapshot against every pinned ID rescans them all each time,
+ * which many pins and comments make quadratic, so callers build this lookup
+ * once and ask it per comment.
+ * @param {Iterable<string>} commentIds
+ * @returns {Set<string>}
+ */
+export function getRootsWithPinnedReplies(commentIds) {
+  const roots = new Set()
+  for (const commentId of commentIds) {
+    if (!commentId.startsWith(REPLY_PIN_MARKER_PREFIX)) continue
+    // The encoded root in a marker holds no plain colon, so the next colon ends it.
+    const marker = commentId.slice(REPLY_PIN_MARKER_PREFIX.length)
+    const separator = marker.indexOf(':')
+    if (separator === -1) continue
+    try {
+      const root = decodeURIComponent(marker.slice(0, separator))
+      // Only the encoding `getReplyPinMarkerPrefix` writes counts: a marker
+      // spelling the root another way pins no reply.
+      if (encodeURIComponent(root) === marker.slice(0, separator)) {
+        roots.add(root)
+      }
+    } catch {
+      // A marker no root encodes to pins no reply.
+    }
+  }
+  return roots
+}
+
+/**
  * @param {any} pinState
  * @returns {CommentPinState}
  */
@@ -160,28 +190,7 @@ export function normalizePinState(pinState) {
     ? pinState.commentIds.filter(commentId => typeof commentId === 'string')
     : []
   const commentIdSet = new Set(commentIds)
-  // The roots with a pinned reply, read from the markers once. Asking
-  // `hasPinnedCommentReply` for every snapshot rescans every ID each time,
-  // which a backup or sync copy with many pins makes quadratic. The encoded
-  // root in a marker holds no plain colon, so the next colon ends it.
-  const rootsWithPinnedReplies = new Set()
-  for (const commentId of commentIdSet) {
-    if (!commentId.startsWith(REPLY_PIN_MARKER_PREFIX)) continue
-    const marker = commentId.slice(REPLY_PIN_MARKER_PREFIX.length)
-    const separator = marker.indexOf(':')
-    if (separator === -1) continue
-    try {
-      const root = decodeURIComponent(marker.slice(0, separator))
-      // Only the encoding `getReplyPinMarkerPrefix` writes counts, as
-      // `hasPinnedCommentReply` matching that prefix did: a marker spelling
-      // the root another way pins no reply, so its snapshot goes too.
-      if (encodeURIComponent(root) === marker.slice(0, separator)) {
-        rootsWithPinnedReplies.add(root)
-      }
-    } catch {
-      // A marker no root encodes to pins no reply of any snapshot.
-    }
-  }
+  const rootsWithPinnedReplies = getRootsWithPinnedReplies(commentIdSet)
   const commentSnapshots = Array.isArray(pinState.commentSnapshots)
     ? pinState.commentSnapshots
         .map(snapshot => sanitizeCommentSnapshot(snapshot))
@@ -198,11 +207,6 @@ export function normalizePinState(pinState) {
     : 0
 
   return { commentIds, commentSnapshots, updatedAt }
-}
-
-export function hasPinnedCommentReply(commentIds, rootCommentId) {
-  const markerPrefix = getReplyPinMarkerPrefix(rootCommentId)
-  return Array.from(commentIds).some(commentId => commentId.startsWith(markerPrefix))
 }
 
 /**

@@ -403,7 +403,7 @@ import {
   createCommentPinSnapshot,
   getCommentPinStorageKey,
   getCommentReplyPinMarker,
-  hasPinnedCommentReply,
+  getRootsWithPinnedReplies,
   loadCommentPins,
   onCommentPinsChanged,
   mergePinnedCommentSnapshots,
@@ -811,7 +811,7 @@ function forgetLoadedDeletedCommentPins(commentId, rootId) {
   if (!snapshot && commentIds.size === personalPinnedCommentIds.value.size) return
 
   const commentSnapshots = personalPinnedCommentSnapshots.value.filter(comment => comment.id !== rootId)
-  if (snapshot && commentId !== rootId && (commentIds.has(rootId) || hasPinnedCommentReply(commentIds, rootId))) {
+  if (snapshot && commentId !== rootId && (commentIds.has(rootId) || getRootsWithPinnedReplies(commentIds).has(rootId))) {
     const thread = commentData.value.find(entry => entry.id === rootId) ?? withoutReply(snapshot, commentId)
     commentSnapshots.push(createCommentPinSnapshot(thread))
   }
@@ -862,6 +862,9 @@ const commentPinStorageKey = computed(() => {
   return getCommentPinStorageKey(activeProfileId.value, props.id, props.isPostComments)
 })
 const personalPinnedCommentIds = ref(new Set())
+// Built once per change of the pins: asking per comment, replies included,
+// whether it has a pinned reply would rescan every pinned ID each time.
+const personalPinnedReplyRoots = computed(() => getRootsWithPinnedReplies(personalPinnedCommentIds.value))
 const personalPinnedCommentSnapshots = ref([])
 // The data scope of the shown profile, which becomes active only once a
 // profile switch has loaded it
@@ -1140,7 +1143,7 @@ function getVisibleReplyNodes(comment) {
 function commentTreeHasPersonalPin(comment) {
   if (personalPinnedCommentIds.value.size === 0) return false
   return isCommentPersonallyPinned(comment.id) ||
-    hasPinnedCommentReply(personalPinnedCommentIds.value, comment.id) ||
+    personalPinnedReplyRoots.value.has(comment.id) ||
     comment.replies.some(commentTreeHasPersonalPin)
 }
 
@@ -1313,7 +1316,7 @@ function toggleLoadedPersonalCommentPin(commentId, rootComment) {
 
   const commentSnapshots = personalPinnedCommentSnapshots.value
     .filter(comment => comment.id !== rootComment.id)
-  if (commentIds.has(rootComment.id) || hasPinnedCommentReply(commentIds, rootComment.id)) {
+  if (commentIds.has(rootComment.id) || getRootsWithPinnedReplies(commentIds).has(rootComment.id)) {
     commentSnapshots.push(createCommentPinSnapshot(rootComment))
   }
 
