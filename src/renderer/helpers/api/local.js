@@ -48,7 +48,7 @@ import { withPlaybackMetadata } from './reload-player-metadata.js'
 import { classifyRequestFailure } from './requestDiagnostics.js'
 import { anyRequestSignal, isRecoverableNetworkError, withoutNetworkRecovery } from '../networkRecovery.js'
 import { waitUnlessAborted } from '../abortable.js'
-import { extractAssignedJsonObject } from '../assigned-json.js'
+import { extractAssignedJsonObject, extractCallJsonObject } from '../assigned-json.js'
 import { avoidUnreachableGoogleVideoHost } from '../player/googleVideoFallback.js'
 import { clearMediaPrefixCache, prefetchVisionOsMedia, setMediaIntentVideo } from '../player/mediaPrefixCache.js'
 import { arePreloadsPausedByNetwork, getNetworkQualityLimit, limitQuality } from '../player/networkQualityLimit.js'
@@ -682,7 +682,7 @@ async function getHTMLPage(url, kind, fetchFunc, language = 'en') {
 
   const htmlPage = await readLimitedText(htmlResponse, MAX_PLATFORM_RESPONSE_BYTES)
 
-  const ytConfigStr = htmlPage.match(/ytcfg\.set\(({.+?})\);/s)?.[1]
+  const ytConfigStr = extractCallJsonObject(htmlPage, 'ytcfg.set')
   if (!ytConfigStr) {
     // required for botguard
     const error = new Error(`Could not find ytcfg in the ${kind} HTML page`)
@@ -692,9 +692,9 @@ async function getHTMLPage(url, kind, fetchFunc, language = 'en') {
 
   const ytConfig = JSON.parse(ytConfigStr)
 
-  const initialAttestationDataMatch = htmlPage.match(/window\.ytAtN\(\s*({[\s\S]*?})\s*\)/)
+  const initialAttestationDataStr = extractCallJsonObject(htmlPage, 'window.ytAtN')
 
-  if (!initialAttestationDataMatch) {
+  if (!initialAttestationDataStr) {
     // required for botguard
     throw new Error(`Could not find challenge in the ${kind} HTML page`)
   }
@@ -702,10 +702,10 @@ async function getHTMLPage(url, kind, fetchFunc, language = 'en') {
   let initialAttestationData
 
   try {
-    initialAttestationData = parseLooseJSON(initialAttestationDataMatch[1])
+    initialAttestationData = parseLooseJSON(initialAttestationDataStr)
   } catch (e) {
     const error = new Error(`Failed to parse the ${kind} page initial attestation data`, { cause: e })
-    console.error(error, initialAttestationDataMatch[1])
+    console.error(error, initialAttestationDataStr)
     throw error
   }
 

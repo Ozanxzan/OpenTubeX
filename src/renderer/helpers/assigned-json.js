@@ -1,4 +1,47 @@
 /**
+ * Scans the object starting at `objectStart` by counting braces outside
+ * strings, so a `};` or `})` inside a string value does not cut it short.
+ * Single-quoted strings count too: the attestation data is loose JSON,
+ * which allows them.
+ *
+ * @param {string} source
+ * @param {number} objectStart index of the opening brace
+ * @returns {{ text: string, end: number } | undefined} the object text and
+ *   the index just past its closing brace
+ */
+function scanJsonObject(source, objectStart) {
+  let depth = 0
+  let escaped = false
+  let quote = ''
+
+  for (let index = objectStart; index < source.length; index++) {
+    const character = source[index]
+
+    if (quote) {
+      if (escaped) {
+        escaped = false
+      } else if (character === '\\') {
+        escaped = true
+      } else if (character === quote) {
+        quote = ''
+      }
+      continue
+    }
+
+    if (character === '"' || character === '\'') {
+      quote = character
+    } else if (character === '{') {
+      depth++
+    } else if (character === '}') {
+      depth--
+      if (depth === 0) return { text: source.slice(objectStart, index + 1), end: index + 1 }
+    }
+  }
+
+  return undefined
+}
+
+/**
  * Extracts the JSON object assigned to a named JavaScript variable.
  *
  * @param {string} source
@@ -51,32 +94,64 @@ export function extractAssignedJsonObject(source, variableName) {
 
   if (objectStart === -1) return undefined
 
-  let depth = 0
-  let escaped = false
-  let inString = false
+  return scanJsonObject(source, objectStart)?.text
+}
 
-  for (let index = objectStart; index < source.length; index++) {
-    const character = source[index]
+/**
+ * Extracts the JSON object passed as the only argument of a named call,
+ * such as `ytcfg.set({...})` or `window.ytAtN({...})`.
+ *
+ * @param {string} source
+ * @param {string} callee
+ * @returns {string | undefined}
+ */
+export function extractCallJsonObject(source, callee) {
+  let callStart = source.indexOf(callee)
 
-    if (inString) {
-      if (escaped) {
-        escaped = false
-      } else if (character === '\\') {
-        escaped = true
-      } else if (character === '"') {
-        inString = false
+  while (callStart !== -1) {
+    const nextSearch = callStart + callee.length
+    // A longer identifier that merely ends with the callee is another call,
+    // a quote right before it is a string literal, and only the global
+    // object may own it through dots: another object's same-named method,
+    // such as `foo.ytcfg.set({...})` or `x.window.ytcfg.set({...})`, must
+    // not shadow the real call later on, while the global aliases
+    // `globalThis.ytcfg.set({...})` and `self.window.ytAtN({...})` are it.
+    const before = source[callStart - 1]
+    let dot = callStart - 1
+    while (dot >= 0 && /\s/.test(source[dot])) dot--
+    const hasOwner = source[dot] === '.'
+    const owners = []
+    while (source[dot] === '.') {
+      let ownerEnd = dot - 1
+      if (source[ownerEnd] === '?') ownerEnd--
+      while (ownerEnd >= 0 && /\s/.test(source[ownerEnd])) ownerEnd--
+      let ownerStart = ownerEnd
+      while (ownerStart >= 0 && /[A-Za-z0-9_$]/.test(source[ownerStart])) ownerStart--
+      owners.unshift(source.slice(ownerStart + 1, ownerEnd + 1))
+      dot = ownerStart
+      while (dot >= 0 && /\s/.test(source[dot])) dot--
+    }
+    const globalOwners = ['window', 'globalThis', 'self', 'this']
+    if (!/[A-Za-z0-9_$"']/.test(before ?? '') && (!hasOwner || owners.every(owner => globalOwners.includes(owner)))) {
+      let cursor = nextSearch
+      while (/\s/.test(source[cursor])) cursor++
+
+      if (source[cursor] === '(') {
+        cursor++
+        while (/\s/.test(source[cursor])) cursor++
+
+        if (source[cursor] === '{') {
+          const scanned = scanJsonObject(source, cursor)
+          if (scanned) {
+            cursor = scanned.end
+            while (/\s/.test(source[cursor])) cursor++
+            if (source[cursor] === ')') return scanned.text
+          }
+        }
       }
-      continue
     }
 
-    if (character === '"') {
-      inString = true
-    } else if (character === '{') {
-      depth++
-    } else if (character === '}') {
-      depth--
-      if (depth === 0) return source.slice(objectStart, index + 1)
-    }
+    callStart = source.indexOf(callee, nextSearch)
   }
 
   return undefined

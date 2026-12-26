@@ -24,6 +24,7 @@ import { getSubscriptionVideoSortTimestamp, mergeExactPublicationDates, updateUp
 import { usesInvidiousApi } from '../../src/apiBackends.js'
 import { canKeepSubscriptionFeedWithoutNewUploads, hasNoNewSubscriptionUploads, isSubscriptionFeedRecentlyFetched } from '../../src/renderer/helpers/subscriptionUploadCheck.js'
 import { selectSubscriptionCollaborationChecks } from '../../src/renderer/helpers/subscriptionCollaborationChecks.js'
+import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText } from '../../src/platforms/request.js'
 
 const { parseLocalChannelShorts, parseLocalPlaylistVideos } = createLocalFeedParsers(() => false)
 
@@ -169,6 +170,8 @@ function createRefresh({ online = true, feed = 'Shorts', error = new TypeError('
     isSubscriptionFeedRecentlyFetched,
     selectSubscriptionCollaborationChecks,
     extractAssignedJsonObject,
+    MAX_PLATFORM_RESPONSE_BYTES,
+    readLimitedText,
     getSubscriptionVideoSortTimestamp,
     updateUpcomingPremiereState,
     isAndroidSubscriptionRefreshActive: async () => false,

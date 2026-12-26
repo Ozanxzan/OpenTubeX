@@ -5,7 +5,7 @@ import { compileFunction } from 'node:vm'
 import { classifyRequestFailure } from '../../src/renderer/helpers/api/requestDiagnostics.js'
 import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText } from '../../src/platforms/request.js'
 import { MAX_CAPTION_TRACKS, MAX_MEDIA_FORMATS } from '../../src/mediaLimits.js'
-import { extractAssignedJsonObject } from '../../src/renderer/helpers/assigned-json.js'
+import { extractAssignedJsonObject, extractCallJsonObject } from '../../src/renderer/helpers/assigned-json.js'
 
 const source = await readFile(new URL('../../src/renderer/helpers/api/local.js', import.meta.url), 'utf8')
 
@@ -49,6 +49,7 @@ function loader(redirectedPages, htmlPage = HTML_PAGE, postIds = {}) {
     MAX_MEDIA_FORMATS,
     getLocalPostIdOfVideoId: async videoId => postIds[videoId] ?? null,
     extractAssignedJsonObject,
+    extractCallJsonObject,
     console: { warn() {}, error() {} },
   }
   const functions = ['limitRawPlayerResponse', 'getHTMLPage', 'createPostIdError', 'getWatchHTMLWatchPage', 'retryRefusedWatchNext', 'getWatchPageNextResponse', 'loadWatchNext']
@@ -174,4 +175,16 @@ test('while later videos skip /next, a captcha leaves /next three attempts, and 
   assert.deepEqual(result.data, { retried: true })
   assert.deepEqual(requests.map(request => request.url), [WATCH_URL, '/next', '/next', '/next'])
   assert.ok(Number(storage.get('watchNextRefused')) > firstRefusal)
+})
+
+test('config and challenge strings containing call terminators do not truncate them', async () => {
+  const page = '<script>' +
+    `ytcfg.set(${JSON.stringify({ INNERTUBE_CONTEXT: {}, note: 'code }); inside' })});` +
+    `window.ytAtN(${JSON.stringify({ challenge: 'x }) y' })});` +
+    'var ytInitialData = {"contents":{}};</script>'
+  const { load } = loader({}, page)
+
+  const result = await load('testVideo01')
+  assert.equal(result.ytConfig.note, 'code }); inside')
+  assert.deepEqual(result.initialAttestationData, { challenge: 'x }) y' })
 })
