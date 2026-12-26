@@ -493,11 +493,36 @@ export function hlsProxiedUrlReplacer(match) {
 
 /**
  * @param {shaka.extern.xml.Node} adaptationSet
+ * @param {string} attribute only Representations stating it count; the first
+ * one may leave it out while a later one states it
+ * @returns {shaka.extern.xml.Node | undefined}
+ */
+function getFirstRepresentation(adaptationSet, attribute) {
+  return adaptationSet.children
+    ?.find(child => typeof child !== 'string' && child.tagName === 'Representation' &&
+      child.attributes[attribute])
+}
+
+/**
+ * `contentType`, `mimeType` and `codecs` are all optional on an
+ * AdaptationSet, a manifest may state them on its Representations only,
+ * or leave `codecs` out entirely. Reading them unguarded threw and took
+ * the whole manifest, and with it playback, down.
+ * @param {shaka.extern.xml.Node} adaptationSet
+ * @returns {string | undefined} `video`, `audio`, `text`, …
+ */
+function getAdaptationSetType(adaptationSet) {
+  return adaptationSet.attributes.contentType ||
+    adaptationSet.attributes.mimeType?.split('/')[0] ||
+    getFirstRepresentation(adaptationSet, 'mimeType')?.attributes.mimeType.split('/')[0]
+}
+
+/**
+ * @param {shaka.extern.xml.Node} adaptationSet
  */
 function getCodecsPrefix(adaptationSet) {
-  const codecs = adaptationSet.attributes.codecs ??
-    adaptationSet.children
-      .find(child => typeof child !== 'string' && child.tagName === 'Representation').attributes.codecs
+  const codecs = adaptationSet.attributes.codecs ||
+    getFirstRepresentation(adaptationSet, 'codecs')?.attributes.codecs || ''
 
   return codecs.split('.')[0]
 }
@@ -531,22 +556,27 @@ function sortAdapationSetsByCodec(periods) {
           return 0
         }
 
-        const typeA = a.attributes.contentType || a.attributes.mimeType.split('/')[0]
-        const typeB = b.attributes.contentType || b.attributes.mimeType.split('/')[0]
+        const typeA = getAdaptationSetType(a)
+        const typeB = getAdaptationSetType(b)
 
         // always place image and text tracks AdaptionSets last in the manifest
 
         if (typeA !== 'video' && typeA !== 'audio') {
-          return 1
+          return typeB !== 'video' && typeB !== 'audio' ? 0 : 1
         }
         if (typeB !== 'video' && typeB !== 'audio') {
           return -1
         }
 
-        const codecsPrefixA = getCodecsPrefix(a)
-        const codecsPrefixB = getCodecsPrefix(b)
+        // A missing or unknown codec (`indexOf` -1) sorts after the known
+        // codecs of its type, not ahead of all of them; unknown audio still
+        // sorts ahead of video, as the known audio codecs do.
+        const priority = (/** @type {string | undefined} */ type, /** @type {shaka.extern.xml.Node} */ set) => {
+          const index = codecPriorities.indexOf(getCodecsPrefix(set))
+          return index === -1 ? (type === 'audio' ? 3.5 : codecPriorities.length) : index
+        }
 
-        return codecPriorities.indexOf(codecsPrefixA) - codecPriorities.indexOf(codecsPrefixB)
+        return priority(typeA, a) - priority(typeB, b)
       })
   }
 }
@@ -562,9 +592,9 @@ function sortAudioAdaptationSetsByBitrate(periods) {
       ?.forEach(child => {
         if (
           typeof child !== 'string' && child.tagName === 'AdaptationSet' &&
-          (child.attributes.contentType === 'audio' || child.attributes.mimeType.startsWith('audio/'))
+          getAdaptationSetType(child) === 'audio'
         ) {
-          child.children.sort((a, b) => {
+          child.children?.sort((a, b) => {
             if (a.tagName === 'AudioChannelConfiguration' && b.tagName !== 'AudioChannelConfiguration') {
               // Push AudioChannelConfiguration to the front (where it seems to already be) so that it doesn't
               // block sorting Representations if it's in the middle instead
@@ -611,9 +641,9 @@ export function manifestPreprocessorTXml(mpdNode) {
       /** @type {shaka.extern.xml.Node[]} */
       const representations = []
 
-      for (const periodChild of period.children) {
+      for (const periodChild of period.children ?? []) {
         if (typeof periodChild !== 'string' && periodChild.tagName === 'AdaptationSet') {
-          for (const adaptationSetChild of periodChild.children) {
+          for (const adaptationSetChild of periodChild.children ?? []) {
             if (typeof adaptationSetChild !== 'string' && adaptationSetChild.tagName === 'Representation') {
               representations.push(adaptationSetChild)
             }

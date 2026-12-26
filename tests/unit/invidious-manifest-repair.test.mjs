@@ -58,6 +58,77 @@ test('an invalid language or stream URL in an Invidious manifest does not fail p
   assert.equal(malformed.attributes.label, undefined)
 })
 
+test('a manifest stating mimeType and codecs only on Representations does not fail playback', async () => {
+  const { manifestPreprocessorTXml } = await loadModule('src/renderer/helpers/player/utils.js', {
+    i18n: { global: { locale: { value: 'en-US' } } },
+  })
+  const representation = attributes => ({ tagName: 'Representation', attributes, children: [] })
+  // `contentType`, `mimeType` and `codecs` are optional on an AdaptationSet;
+  // the audio set also has no codecs anywhere and a text set has no mimeType.
+  const video = {
+    tagName: 'AdaptationSet',
+    attributes: {},
+    children: [representation({ mimeType: 'video/mp4', codecs: 'avc1.640028', bandwidth: '1000000' })]
+  }
+  const audio = {
+    tagName: 'AdaptationSet',
+    attributes: {},
+    children: [
+      representation({ mimeType: 'audio/mp4', bandwidth: '64000' }),
+      representation({ mimeType: 'audio/mp4', bandwidth: '128000' })
+    ]
+  }
+  const text = {
+    tagName: 'AdaptationSet',
+    attributes: { contentType: 'text' },
+    children: [representation({ bandwidth: '100' })]
+  }
+  const period = { tagName: 'Period', attributes: {}, children: [video, text, audio] }
+
+  manifestPreprocessorTXml({ tagName: 'MPD', attributes: {}, children: [period] })
+
+  // Audio still sorts ahead of video by codec and its Representations by
+  // bitrate, and the text set stays last, instead of throwing.
+  assert.deepEqual(period.children, [audio, video, text])
+  assert.deepEqual(audio.children.map(child => child.attributes.bandwidth), ['128000', '64000'])
+})
+
+test('missing codecs sort last for their type and later Representations state the type', async () => {
+  const { manifestPreprocessorTXml } = await loadModule('src/renderer/helpers/player/utils.js', {
+    i18n: { global: { locale: { value: 'en-US' } } },
+  })
+  const representation = attributes => ({ tagName: 'Representation', attributes, children: [] })
+  // No codecs anywhere: must not jump ahead of known audio/video codecs.
+  const videoNoCodecs = {
+    tagName: 'AdaptationSet',
+    attributes: { mimeType: 'video/mp4' },
+    children: [representation({ bandwidth: '1000000' })]
+  }
+  // The first Representation states neither mimeType nor codecs; the second does.
+  const audio = {
+    tagName: 'AdaptationSet',
+    attributes: {},
+    children: [
+      representation({ bandwidth: '64000' }),
+      representation({ mimeType: 'audio/webm', codecs: 'opus', bandwidth: '128000' })
+    ]
+  }
+  const video = {
+    tagName: 'AdaptationSet',
+    attributes: {},
+    children: [
+      representation({ bandwidth: '500000' }),
+      representation({ mimeType: 'video/mp4', codecs: 'avc1.640028', bandwidth: '1000000' })
+    ]
+  }
+  const period = { tagName: 'Period', attributes: {}, children: [videoNoCodecs, video, audio] }
+
+  manifestPreprocessorTXml({ tagName: 'MPD', attributes: {}, children: [period] })
+
+  assert.deepEqual(period.children, [audio, video, videoNoCodecs])
+  assert.deepEqual(audio.children.map(child => child.attributes.bandwidth), ['128000', '64000'])
+})
+
 test('a BaseURL holding an element instead of text does not fail the manifest', async () => {
   const { repairInvidiousManifest } = await loadModule('src/renderer/helpers/player/utils.js', {
     i18n: { global: { locale: { value: 'en-US' } } },

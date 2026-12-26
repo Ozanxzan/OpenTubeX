@@ -52,3 +52,28 @@ for (const outcome of ['resolve', 'reject']) {
     assert.deepEqual([payload.value[0], payload.page, payload.region], ['current', 'gaming', 'US'])
   })
 }
+
+test('a loaded but empty trending tab shows the empty state, an unloaded one does not', () => {
+  const emptyStart = source.indexOf('const showsEmptyTrending')
+  const emptyEnd = source.indexOf('\n\n', emptyStart)
+  assert.ok(emptyStart >= 0 && emptyEnd > emptyStart, 'Update the harness after changing the trending empty state')
+
+  const trendingCache = { value: { gaming: null, music: [], sports: [{ videoId: 'one' }], podcasts: null } }
+  const currentTab = { value: 'gaming' }
+  const { showsEmptyTrending } = vm.runInNewContext(
+    `${source.slice(emptyStart, emptyEnd)}; ({ showsEmptyTrending })`,
+    {
+      computed: fn => ({ get value() { return fn() } }),
+      trendingCache,
+      currentTab
+    }
+  )
+
+  // Not loaded yet: the panel must not claim the feed is empty.
+  assert.equal(showsEmptyTrending.value, false)
+  // Loaded with no videos: an empty state instead of a blank panel.
+  currentTab.value = 'music'
+  assert.equal(showsEmptyTrending.value, true)
+  currentTab.value = 'sports'
+  assert.equal(showsEmptyTrending.value, false)
+})

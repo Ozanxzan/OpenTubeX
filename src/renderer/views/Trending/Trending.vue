@@ -134,10 +134,17 @@
           />
         </FtStatusMessage>
         <FtElementList
-          v-else
+          v-else-if="shownResults.length > 0"
           :key="currentTab"
           appear
           :data="shownResults"
+        />
+        <FtStatusMessage
+          v-else-if="showsEmptyTrending"
+          role="status"
+          tone="neutral"
+          :icon="['fas', 'fire']"
+          :message="t('Subscriptions.RSS Feeds.Empty Feed Items')"
         />
       </div>
     </FtCard>
@@ -222,6 +229,11 @@ const currentErrorMessage = computed(() => {
 const shownResults = computed(() => {
   return trendingCache.value[currentTab.value] ?? []
 })
+
+/** A tab that loaded with no videos shows an empty state instead of a blank
+ * panel; a tab that has not loaded yet has a null cache and must not claim
+ * to be empty. */
+const showsEmptyTrending = computed(() => trendingCache.value[currentTab.value]?.length === 0)
 
 // Restore last used tab so navigating into a video and back returns here
 const lastCurrentTabId = getSessionStorageItem(currentTabStorageKey)
