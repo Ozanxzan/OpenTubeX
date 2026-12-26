@@ -1,8 +1,25 @@
 import { sponsorBlockSkipSegments } from '../../helpers/sponsorblock'
 
+/** Chapter title length, like the podcast and Twitch chapter caps. A real chapter title is far shorter, and every title is retained for the overlay, the seek bar preview and the current-chapter label, so an absurd one from Innertube, the description or SponsorBlock is cut for display. */
+const MAX_CHAPTER_TITLE_LENGTH = 200
+
+/**
+ * @param {unknown} title
+ * @returns {string}
+ */
+function capChapterTitle(title) {
+  // The cut can split an emoji in half; its orphaned half is not a title
+  return typeof title === 'string'
+    ? title.trim().slice(0, MAX_CHAPTER_TITLE_LENGTH).replace(/[\uD800-\uDBFF]$/, '')
+    : ''
+}
+
 /** Chapters that SponsorBlock users wrote, for videos without their own, and the last steps for every chapter list. */
 export const videoChaptersMethods = {
   finalizeChapters: function (chapters, videoLengthSeconds) {
+    for (const chapter of chapters) {
+      chapter.title = capChapterTitle(chapter.title)
+    }
     this.addChaptersEndSeconds(chapters, videoLengthSeconds)
 
     // prevent vue from adding reactivity which isn't needed
@@ -40,7 +57,7 @@ export const videoChaptersMethods = {
         })
         .map(({ description, segment: [startSeconds, endSeconds] }) => {
           return {
-            title: description.trim(),
+            title: capChapterTitle(description),
             startSeconds,
             endSeconds
           }

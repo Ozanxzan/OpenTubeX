@@ -81,6 +81,18 @@ test('plain arrows and typing still drive the suggestion list', () => {
   assert.deepEqual(f.calls, [['input', 'otherX'], ['input', 'other€']])
 })
 
+test('the suggestion Remove control is a real button naming its entry', () => {
+  // It was an <a href="javascript:void(0)" role="button">: Tab reached it
+  // and a screen reader announced a button, but Space scrolled instead of
+  // activating it, and every entry's control was announced as just
+  // "Remove". A native button activates on Enter and Space alike.
+  const tag = source.match(/<(\w+)[^>]*class="removeButton"[^>]*>/)?.[0] ?? ''
+  assert.match(tag, /^<button/)
+  assert.match(tag, /type="button"/)
+  assert.doesNotMatch(tag, /javascript:/)
+  assert.match(tag, /aria-label.*displayText \?\? entry/)
+})
+
 test('IME composition keys are not emitted to the parent', () => {
   const f = field()
 

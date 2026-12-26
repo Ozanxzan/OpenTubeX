@@ -16,6 +16,11 @@
 
 const DEFAULT_UPSTREAM = 'https://yt.chocolatemoo53.com'
 
+// Request bodies are buffered so a redirect can replay them. The API posts
+// the app makes (comments, subscriptions) are far below this; without a cap
+// one public request could buffer the platform's whole body limit in memory.
+const MAX_REQUEST_BODY_BYTES = 16 * 1024 * 1024
+
 // Hop-by-hop headers and the ones Cloudflare adds for the incoming request.
 // Forwarding them would either confuse the upstream or leak this deployment.
 const STRIPPED_REQUEST_HEADERS = new Set([
@@ -155,10 +160,31 @@ export async function forwardToUpstream(request, env, options = {}) {
   )
 
   // Read the body first: runtimes disagree on whether a stream body needs a
-  // `duplex` option, and these bodies are small form posts and JSON.
-  let body = (request.method !== 'GET' && request.method !== 'HEAD')
-    ? await request.arrayBuffer()
-    : undefined
+  // `duplex` option, and these bodies are small form posts and JSON. Count
+  // while reading, since a declared length can lie or be absent (chunked).
+  let body
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    if (Number(request.headers.get('content-length')) > MAX_REQUEST_BODY_BYTES) {
+      return errorResponse('Request body too large', 413, request)
+    }
+    const chunks = []
+    let total = 0
+    if (request.body) {
+      for await (const chunk of request.body) {
+        total += chunk.byteLength
+        if (total > MAX_REQUEST_BODY_BYTES) {
+          return errorResponse('Request body too large', 413, request)
+        }
+        chunks.push(chunk)
+      }
+    }
+    body = new Uint8Array(total)
+    let offset = 0
+    for (const chunk of chunks) {
+      body.set(chunk, offset)
+      offset += chunk.byteLength
+    }
+  }
   let method = request.method
   let target = targetUrl
   // The instance's credentials, kept so a redirect chain that leaves the

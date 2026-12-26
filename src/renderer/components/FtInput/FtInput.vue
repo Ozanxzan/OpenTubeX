@@ -285,18 +285,20 @@
               aria-hidden="true"
             />
           </button>
-          <a
+          <button
             v-if="getDataListProperty(index)?.isRemoveable"
+            type="button"
             class="removeButton"
             :class="{ removeButtonSelected: removeButtonSelectedIndex === index }"
-            role="button"
-            :aria-label="t('Search Bar.Remove')"
+            :aria-label="`${t('Search Bar.Remove')}: ${getDataListProperty(index)?.displayText ?? entry}`"
             :title="t('Search Bar.Remove')"
-            href="javascript:void(0)"
-            @click.prevent.stop="handleRemoveClick(index)"
+            @click.stop="handleRemoveClick(index)"
           >
-            <FtIcon :icon="['fas', 'xmark']" />
-          </a>
+            <FtIcon
+              :icon="['fas', 'xmark']"
+              aria-hidden="true"
+            />
+          </button>
         </li>
         <!-- skipped -->
       </ul>

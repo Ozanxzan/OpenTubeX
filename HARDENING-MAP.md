@@ -769,3 +769,13 @@ absurd ditolak bukan dipotong.
 Peninjau: potongan judul tidak meninggalkan surrogate yatim.
 Lint, typecheck, test wilayah lulus; setting-update-queue 2 gagal
 pre-existing. Sisa pointsName/id reward, chapter YouTube, kategori Twitch.
+
+### 2026-12-26 ronde 43, commit ronde ini
+
+Pekerja 1: judul chapter YouTube dan kategori Twitch cap 200,
+id reward absurd ditolak, pointsName potong 200.
+Pekerja 2: tombol Remove saran FtInput button sungguhan berlabel entri,
+proxy body request cap 16 MiB 413.
+Peninjau: tanpa regresi terbukti.
+Lint, stylelint, typecheck, test wilayah 50 lulus. Sisa jumlah chapter
+YouTube, displayName channel dan deskripsi/tag kategori Twitch.

@@ -302,6 +302,58 @@ test('the web build ships a top-level 404 page so missing assets are not the app
   assert.match(page, /404/)
 })
 
+test('the Invidious proxy refuses request bodies too large to buffer', async () => {
+  // Bodies are buffered so redirects can replay them, and this proxy is
+  // public: one oversized post must not be held in memory or forwarded.
+  const { forwardToUpstream } = await loadUpstream()
+  const originalFetch = globalThis.fetch
+  let forwarded = false
+  globalThis.fetch = async () => {
+    forwarded = true
+    return new Response('ok', { status: 200 })
+  }
+  try {
+    // A declared length over the cap is refused before reading.
+    const declared = await forwardToUpstream(
+      new Request('https://example.test/api/v1/comments', {
+        method: 'POST',
+        headers: { 'Content-Length': String(16 * 1024 * 1024 + 1) },
+        body: 'x'
+      }),
+      { INVIDIOUS_UPSTREAM: 'https://upstream.example' }
+    )
+    assert.equal(declared.status, 413)
+
+    // A chunked body with no declared length is counted while reading.
+    const chunked = await forwardToUpstream(
+      new Request('https://example.test/api/v1/comments', {
+        method: 'POST',
+        body: new ReadableStream({
+          start(controller) {
+            controller.enqueue(new Uint8Array(16 * 1024 * 1024))
+            controller.enqueue(new Uint8Array(1))
+            controller.close()
+          }
+        }),
+        duplex: 'half'
+      }),
+      { INVIDIOUS_UPSTREAM: 'https://upstream.example' }
+    )
+    assert.equal(chunked.status, 413)
+    assert.equal(forwarded, false)
+
+    // An ordinary post still goes through with its body intact.
+    const normal = await forwardToUpstream(
+      new Request('https://example.test/api/v1/comments', { method: 'POST', body: 'hello' }),
+      { INVIDIOUS_UPSTREAM: 'https://upstream.example' }
+    )
+    assert.equal(normal.status, 200)
+    assert.equal(forwarded, true)
+  } finally {
+    globalThis.fetch = originalFetch
+  }
+})
+
 test('the Invidious proxy drops every Cloudflare header, not only the listed ones', async () => {
   // Cloudflare adds more cf-* headers than the old list named (city, ASN,
   // coordinates); forwarding any of them tells the upstream where the

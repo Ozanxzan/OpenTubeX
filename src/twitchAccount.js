@@ -372,6 +372,15 @@ const MAX_CUSTOM_REWARDS = 50
 const MAX_REWARD_TITLE_LENGTH = 500
 const MAX_REWARD_PROMPT_LENGTH = 2000
 /**
+ * A custom reward's ID and the channel's name for its points. The ID is sent
+ * back when redeeming and keys every reward row, so an absurd one refuses
+ * the reward instead of being cut; Twitch's IDs are UUIDs, far under this.
+ * The points name only renders in the panel, so it is cut for display like a
+ * category name.
+ */
+const MAX_REWARD_ID_LENGTH = 100
+const MAX_POINTS_NAME_LENGTH = 200
+/**
  * Unlockable emotes per channel, and modifications of each. A channel's
  * subscriber emote slots number in the dozens and Twitch offers a handful of
  * modifiers, but the whole list is retained and rebuilt into picker choices
@@ -494,7 +503,8 @@ export async function fetchTwitchChannelRewards(fetcher, accessToken, login, sig
     const reward = customRewards[index]
     const cost = positiveInteger(reward?.cost)
     if (reward?.isEnabled !== true || reward.pricingType !== 'POINTS' || cost === null ||
-      typeof reward.id !== 'string' || typeof reward.title !== 'string' ||
+      typeof reward.id !== 'string' || reward.id.length === 0 || reward.id.length > MAX_REWARD_ID_LENGTH ||
+      typeof reward.title !== 'string' ||
       reward.title.length > MAX_REWARD_TITLE_LENGTH ||
       (typeof reward.prompt === 'string' && reward.prompt.length > MAX_REWARD_PROMPT_LENGTH)) continue
     const cooldownUntil = Date.parse(reward.cooldownExpiresAt)
@@ -550,7 +560,10 @@ export async function fetchTwitchChannelRewards(fetcher, accessToken, login, sig
   return {
     channelId: user.id,
     balance: Number.isSafeInteger(balance) && balance > 0 ? balance : 0,
-    pointsName: typeof settings.name === 'string' ? settings.name.trim() : '',
+    // The cut can split an emoji in half; its orphaned half is not a name
+    pointsName: typeof settings.name === 'string'
+      ? settings.name.trim().slice(0, MAX_POINTS_NAME_LENGTH).replace(/[\uD800-\uDBFF]$/, '')
+      : '',
     pointsImage: rewardImage(settings.image),
     rewards,
     emotes

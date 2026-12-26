@@ -305,3 +305,17 @@ test('search does not hand out a cursor the next page would reject', async () =>
   const { fetcher } = answer(() => ({ data: { searchFor: { games: { cursor: 'not a cursor!', items } } } }))
   assert.equal((await twitch.search(fetcher, 'chess', 'categories', null)).continuation, null)
 })
+
+test('caps category names in search results at a display length, keeping the slug', async () => {
+  const items = [
+    game({ displayName: 'x'.repeat(100_000) }),
+    game({ slug: 'just-chatting', displayName: '   ' })
+  ]
+  const { fetcher } = answer(() => ({ data: { searchFor: { games: { cursor: null, items } } } }))
+  const page = await twitch.search(fetcher, 'chess', 'categories', null)
+  assert.deepEqual(page.results.map(result => [result.category.id, result.category.name]), [
+    ['chess', 'x'.repeat(200)],
+    // Without a name, the slug names the category, as before
+    ['just-chatting', 'just-chatting']
+  ])
+})

@@ -81,14 +81,32 @@ export function getTwitchLiveAutoplayRoute(login, streamId) {
 }
 
 /**
+ * A category's name at the chapter title length: a real category name is far
+ * shorter, and the name is retained and rendered on every card and category
+ * row, while its page is addressed by slug, so an absurd name is cut for
+ * display instead of dropping the category.
+ * @param {unknown} displayName
+ * @param {string} [fallback] for a name Twitch did not send
+ * @returns {string}
+ */
+export function twitchCategoryName(displayName, fallback = '') {
+  // The cut can split an emoji in half; its orphaned half is not a name
+  const name = typeof displayName === 'string'
+    ? displayName.trim().slice(0, MAX_CHAPTER_TITLE_LENGTH).replace(/[\uD800-\uDBFF]$/, '')
+    : ''
+  return name || fallback
+}
+
+/**
  * The game or topic of an item, and the slug of its page where Twitch sends it
  * @param {any} game
  * @returns {{ category?: string, categoryId?: string }}
  */
 function category(game) {
-  if (typeof game?.displayName !== 'string' || !game.displayName) return {}
+  const name = twitchCategoryName(game?.displayName)
+  if (!name) return {}
   return {
-    category: game.displayName,
+    category: name,
     ...(typeof game.slug === 'string' && TWITCH_CATEGORY_PATTERN.test(game.slug) ? { categoryId: game.slug } : {})
   }
 }

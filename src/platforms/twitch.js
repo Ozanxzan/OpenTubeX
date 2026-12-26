@@ -6,6 +6,7 @@ import {
   parseTwitchClip,
   parseTwitchUser,
   parseTwitchVideo,
+  twitchCategoryName,
   STREAM_FIELDS,
   VIDEO_DETAIL_FIELDS
 } from '../twitchFollows.js'
@@ -129,7 +130,7 @@ function withAuthorAvatar(items, { avatar }) {
  */
 function toPlatformCategory(game) {
   if (typeof game?.slug !== 'string' || !TWITCH_CATEGORY_PATTERN.test(game.slug)) return null
-  const name = typeof game.displayName === 'string' && game.displayName.trim() ? game.displayName.trim() : game.slug
+  const name = twitchCategoryName(game.displayName, game.slug)
   const viewerCount = game.viewersCount
   return {
     platform: 'twitch',

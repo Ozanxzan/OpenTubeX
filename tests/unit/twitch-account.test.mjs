@@ -372,6 +372,42 @@ test('refuses rewards whose title or prompt no real reward has, and keeps Twitch
   ])
 })
 
+test('refuses rewards whose ID no real reward has, and caps the points name for display', async () => {
+  const custom = id => ({
+    id, title: 'Hydrate', prompt: '', cost: 1, isEnabled: true, pricingType: 'POINTS'
+  })
+  // Twitch's custom reward IDs are UUIDs, kept exact because redeeming sends them back
+  const uuid = '123e4567-e89b-12d3-a456-426614174000'
+  const body = name => ({
+    data: {
+      user: {
+        id: '7',
+        self: {},
+        channel: {
+          self: { communityPoints: { balance: 10 } },
+          communityPointsSettings: {
+            isEnabled: true,
+            name,
+            image: null,
+            emoteVariants: [],
+            customRewards: [custom('x'.repeat(100_000)), custom(''), custom(uuid)],
+            automaticRewards: []
+          }
+        }
+      }
+    }
+  })
+  const rewards = await fetchTwitchChannelRewards(async () => Response.json(body('x'.repeat(100_000))), TOKEN, 'examplestreamer')
+  assert.deepEqual(rewards.rewards.map(reward => reward.id), [uuid])
+  assert.equal(rewards.pointsName, 'x'.repeat(200))
+  // The cut falls inside the emoji, which leaves no orphaned half behind;
+  // a real points name stays exact
+  const split = await fetchTwitchChannelRewards(async () => Response.json(body(`${'z'.repeat(199)}🎉more`)), TOKEN, 'examplestreamer')
+  assert.equal(split.pointsName, 'z'.repeat(199))
+  const named = await fetchTwitchChannelRewards(async () => Response.json(body(' Coins ')), TOKEN, 'examplestreamer')
+  assert.equal(named.pointsName, 'Coins')
+})
+
 test('unlockable emotes and their modifications stop at a cap a real channel stays under', async () => {
   const variant = index => ({
     isUnlockable: true,

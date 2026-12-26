@@ -413,6 +413,21 @@ test('caps chapter titles at a display length a category name stays under', () =
   ])
 })
 
+test('caps category names at a display length, keeping the slug that addresses the category', () => {
+  const channel = { id: '1001', login: 'streamer', name: 'Streamer' }
+  const categoryOf = game => parseTwitchVideo({ id: '20', title: 'VOD', game }, channel)[0]
+  const absurd = categoryOf({ displayName: 'x'.repeat(100_000), slug: 'chess' })
+  assert.equal(absurd.category, 'x'.repeat(200))
+  assert.equal(absurd.categoryId, 'chess')
+  // The cut falls inside the emoji, which leaves no orphaned half behind
+  assert.equal(categoryOf({ displayName: `${'z'.repeat(199)}🎉more` }).category, 'z'.repeat(199))
+  assert.equal(categoryOf({ displayName: ' Just Chatting ', slug: 'just-chatting' }).category, 'Just Chatting')
+  // A name of only spaces names no category
+  const unnamed = categoryOf({ displayName: '   ', slug: 'chess' })
+  assert.equal('category' in unnamed, false)
+  assert.equal('categoryId' in unnamed, false)
+})
+
 test('totals at most 5000 muted segments of a video and stops reading them there', () => {
   const channel = { id: '1001', login: 'streamer', name: 'Streamer' }
   // Broken segments and ones past the end don't use up the cap
