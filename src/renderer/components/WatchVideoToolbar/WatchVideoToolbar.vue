@@ -53,6 +53,7 @@ import { isRendered } from '../../helpers/rendered'
  * @property {string} label
  * @property {string[]} icon
  * @property {boolean} [active]
+ * @property {boolean} [panel] `active` is whether its panel is open, reported as aria-expanded instead of aria-pressed
  * @property {(trigger: HTMLElement | null) => void} run Gets the More button, which a sheet it opens returns focus to
  */
 
@@ -117,7 +118,7 @@ function runOverflowedAction(key) {
 
 const overflowMenuOptions = computed(() => Object.entries(props.actions)
   .filter(([key]) => overflowedActions.value.has(key))
-  .map(([key, action]) => ({ value: key, label: action.label, icon: action.icon, active: action.active, opensOverlay: action.opensOverlay })))
+  .map(([key, action]) => ({ value: key, label: action.label, icon: action.icon, active: action.active, panel: action.panel, opensOverlay: action.opensOverlay })))
 
 /**
  * Width of an action group on one line, including its divider.

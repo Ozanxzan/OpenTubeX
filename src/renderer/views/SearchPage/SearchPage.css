@@ -30,6 +30,9 @@
 
 .searchCorrection p {
   margin-block: 4px;
+
+  /* A corrected query can be one unbroken word as long as the search limit */
+  overflow-wrap: anywhere;
 }
 
 .searchNotice {

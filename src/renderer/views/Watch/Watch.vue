@@ -658,7 +658,7 @@
             <FtIconButton
               :title="shortsCommentsText"
               :icon="['fas', 'message']"
-              :aria-pressed="shortsCommentsOpen"
+              :aria-expanded="shortsCommentsOpen"
               theme="base"
               @click="toggleShortsComments"
             />
@@ -674,7 +674,7 @@
                 ? $t('Video.Transcript.Hide')
                 : $t('Video.Transcript.Show')"
               :icon="['fas', 'file-lines']"
-              :aria-pressed="showTranscript"
+              :aria-expanded="showTranscript"
               theme="base"
               @click="toggleTranscript"
             />
@@ -688,7 +688,7 @@
             <FtIconButton
               :title="$t('Video.Player.SponsorBlock.OpenInfoPanel')"
               :icon="['fas', 'shield-halved']"
-              :aria-pressed="showSidebarSponsorBlock"
+              :aria-expanded="showSidebarSponsorBlock"
               theme="base"
               @click="toggleSponsorBlockInfo"
             />

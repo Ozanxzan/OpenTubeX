@@ -457,7 +457,7 @@
                       :icon="toolbarActions[key].icon"
                       :class="{ toolbarActive: toolbarActions[key].active }"
                       theme="base-no-default"
-                      :aria-pressed="toolbarActions[key].active"
+                      :aria-expanded="toolbarActions[key].panel ? toolbarActions[key].active : null"
                       @click="toolbarActions[key].run()"
                     />
                   </template>
@@ -1307,6 +1307,7 @@ const toolbarActions = computed(() => ({
       : chatShown.value ? t('Video.Close Live Chat') : t('Video.Show Live Chat'),
     icon: ['fas', 'message'],
     active: chatShown.value,
+    panel: true,
     run: toggleChat
   },
   transcript: {
@@ -1314,6 +1315,7 @@ const toolbarActions = computed(() => ({
     label: transcriptShown.value ? t('Video.Transcript.Hide') : t('Video.Transcript.Show'),
     icon: ['fas', 'file-lines'],
     active: transcriptShown.value,
+    panel: true,
     run: toggleTranscript
   }
 }))

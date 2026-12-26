@@ -51,6 +51,33 @@ test('ignores searches without a usable correction', () => {
   assert.equal(parseSearchCorrection([{ type: 'DidYouMean', corrected_query: text(' ') }]), null)
 })
 
+test('drops corrections longer than a searchable query instead of truncating them', () => {
+  const atLimit = 'a'.repeat(100)
+  assert.deepEqual(parseSearchCorrection([{ type: 'DidYouMean', corrected_query: text(atLimit) }]), {
+    type: 'didYouMean',
+    correctedQuery: atLimit,
+    canSearchOriginal: false
+  })
+  assert.equal(parseSearchCorrection([{ type: 'DidYouMean', corrected_query: text('a'.repeat(101)) }]), null)
+  // Showing/including corrections are display-only beside the link back to
+  // the original query, which an overlong correction must not take away.
+  assert.deepEqual(parseSearchCorrection([{ type: 'ShowingResultsFor', corrected_query: text('word '.repeat(100_000)), original_query_endpoint: {} }]), {
+    type: 'showingResultsFor',
+    correctedQuery: `${'word '.repeat(19)}word…`,
+    canSearchOriginal: true
+  })
+  assert.equal(parseSearchCorrection([{ type: 'IncludingResultsFor', corrected_query: text(`${'a'.repeat(99)}\uD83D\uDE00b`) }]).correctedQuery, `${'a'.repeat(99)}…`)
+})
+
+test('normalizes a correction to one line of plain text', () => {
+  assert.deepEqual(parseSearchCorrection([{ type: 'DidYouMean', corrected_query: text('  minecraft\n\t speedrun\u202e  ') }]), {
+    type: 'didYouMean',
+    correctedQuery: 'minecraft speedrun',
+    canSearchOriginal: false
+  })
+  assert.equal(parseSearchCorrection([{ type: 'DidYouMean', corrected_query: text('\u0000\u0085\u009f\u202e') }]), null)
+})
+
 test('turns off spelling correction without dropping the encoded filters', () => {
   // YouTube.js' params for the default filters, and YouTube's "Search instead for" params.
   assert.equal(disableSearchSpellCorrection('EgA%3D'), 'EgBCAggB')

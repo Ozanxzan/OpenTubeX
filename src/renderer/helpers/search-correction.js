@@ -1,3 +1,5 @@
+import { SEARCH_CHAR_LIMIT } from '../../constants.js'
+
 /**
  * @typedef {object} SearchCorrection
  * @property {'showingResultsFor' | 'includingResultsFor' | 'didYouMean'} type
@@ -26,14 +28,30 @@ export function parseSearchCorrection(results) {
   let correctedQuery
   try {
     const corrected = node?.corrected_query
-    correctedQuery = typeof corrected === 'string' ? corrected.trim() : corrected?.toString()?.trim()
+    const text = typeof corrected === 'string' ? corrected : corrected?.toString()
+    // One line of plain text: control and bidi-override characters could
+    // reorder or disguise what the banner shows.
+    correctedQuery = typeof text === 'string'
+      // eslint-disable-next-line no-control-regex -- these are the characters being removed
+      ? text.replaceAll(/[\u0000-\u0008\u000e-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g, '').replaceAll(/\s+/g, ' ').trim()
+      : undefined
   } catch {
     return null
   }
 
-  return typeof correctedQuery === 'string' && correctedQuery
-    ? { type: CORRECTION_TYPES[node.type], correctedQuery, canSearchOriginal: node.original_query_endpoint !== undefined }
-    : null
+  if (typeof correctedQuery !== 'string' || !correctedQuery) return null
+  const type = CORRECTION_TYPES[node.type]
+  if (correctedQuery.length > SEARCH_CHAR_LIMIT) {
+    // A did-you-mean correction is a link to search it, and the search page
+    // rejects queries over the limit, so an overlong one is dropped rather
+    // than truncated into a different query, like overlong suggestions.
+    // The other types only display the correction next to the link back to
+    // the original query: dropping them would hide that YouTube changed
+    // the search and take that link away, so their display is truncated.
+    if (type === 'didYouMean') return null
+    correctedQuery = correctedQuery.slice(0, SEARCH_CHAR_LIMIT).replace(/[\uD800-\uDBFF]$/, '').trimEnd() + '…'
+  }
+  return { type, correctedQuery, canSearchOriginal: node.original_query_endpoint !== undefined }
 }
 
 /**

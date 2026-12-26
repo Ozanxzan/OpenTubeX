@@ -108,7 +108,7 @@
                 class="capacitorPhoneTabHeaderButton"
                 :aria-label="t('Tab Organizer.Search Label')"
                 :title="t('Tab Organizer.Search Label')"
-                :aria-pressed="searchOpen"
+                :aria-expanded="searchOpen"
                 @click="searchOpen ? closeSearch() : openSearch()"
               >
                 <FtIcon

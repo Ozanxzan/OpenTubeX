@@ -305,7 +305,7 @@
               :icon="toolbarActions[key].icon"
               :class="{ toolbarActive: toolbarActions[key].active }"
               theme="base-no-default"
-              :aria-pressed="toolbarActions[key].active"
+              :aria-expanded="toolbarActions[key].panel ? toolbarActions[key].active : null"
               @click="toolbarActions[key].run()"
             />
           </template>
@@ -322,6 +322,7 @@
             v-if="inToolbar('formats')"
             :title="toolbarActions.formats.label"
             :icon="['fas', 'file-video']"
+            :aria-expanded="showFormatPrompt"
             theme="base-no-default"
             @click="openFormatPrompt"
           />
@@ -797,6 +798,7 @@ const toolbarActions = computed(() => ({
     label: sponsorBlockInfoTitle.value,
     icon: ['fas', 'shield-halved'],
     active: props.sponsorBlockPanelOpen,
+    panel: true,
     opensOverlay: !props.sponsorBlockPanelOpen,
     run: () => emit('toggle-sponsorblock-info')
   },
@@ -805,6 +807,7 @@ const toolbarActions = computed(() => ({
     label: liveChatToggleTitle.value,
     icon: ['fas', 'message'],
     active: props.liveChatOpen,
+    panel: true,
     opensOverlay: !props.liveChatOpen,
     run: () => emit('toggle-live-chat')
   },
@@ -813,6 +816,7 @@ const toolbarActions = computed(() => ({
     label: props.transcriptOpen ? t('Video.Transcript.Hide') : t('Video.Transcript.Show'),
     icon: ['fas', 'file-lines'],
     active: props.transcriptOpen,
+    panel: true,
     opensOverlay: !props.transcriptOpen,
     run: () => emit('toggle-transcript')
   },
@@ -820,6 +824,8 @@ const toolbarActions = computed(() => ({
     visible: !!props.metadataHistory,
     label: t('Settings.Privacy Settings.Cache Video Metadata'),
     icon: ['fas', 'clock-rotate-left'],
+    active: showMetadataHistory.value,
+    panel: true,
     opensOverlay: true,
     run: () => { showMetadataHistory.value = true }
   },
@@ -833,6 +839,8 @@ const toolbarActions = computed(() => ({
     visible: !props.isUpcoming && (!props.offline || props.localPlaybackDownloads.length > 0),
     label: t('Change Format.Change Media Formats'),
     icon: ['fas', 'file-video'],
+    active: showFormatPrompt.value,
+    panel: true,
     opensOverlay: true,
     run: openFormatPrompt
   },

@@ -1927,3 +1927,15 @@ kedua tidak lolos; pt-GQ masuk pt-PT.
 Lint, typecheck, test 23 lulus. Sisa panel toggle
 ambigu, correctedQuery panjang, e2e sortir,
 perangkat fisik, plural i18n.
+
+### 2026-12-27 ronde 135, commit ronde ini
+
+Pekerja 1: correctedQuery dinormalisasi, didYouMean
+>100 dibuang, overflow-wrap banner.
+Pekerja 2: toggle panel aria-expanded konsisten,
+bukan aria-pressed.
+Peninjau: koreksi display >100 tampil terpotong,
+tautan query asli utuh; kontrol C1 dibuang;
+handler aria-expanded terbukti aman.
+Lint, typecheck, test 10 lulus. Sisa e2e sortir,
+perangkat fisik, plural i18n.

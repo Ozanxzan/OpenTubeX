@@ -78,7 +78,6 @@
             :title="$t('Channel.Search Channel')"
             :icon="['fas', 'magnifying-glass']"
             :aria-expanded="searchExpanded"
-            :aria-pressed="searchExpanded"
             :theme="searchExpanded ? 'secondary' : 'base-no-default'"
             @click="toggleSearch"
           />

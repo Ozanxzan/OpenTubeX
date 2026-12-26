@@ -22,7 +22,8 @@
           :key="action.value"
           type="button"
           class="menuAction moreAction"
-          :aria-pressed="action.active ?? null"
+          :aria-expanded="action.panel ? action.active ?? null : null"
+          :aria-pressed="action.panel ? null : action.active ?? null"
           @click="choose(action)"
         >
           <FtIcon
@@ -50,8 +51,8 @@ import { useScrollClamp } from '../../composables/useScrollClamp'
 
 defineProps({
   title: { type: String, required: true },
-  // Objects with value, label, icon, an optional active state, and whether
-  // choosing it opens a sheet or dialog
+  // Objects with value, label, icon, an optional active state (a panel's
+  // open state when `panel` is set), and whether choosing it opens a sheet or dialog
   actions: { type: Array, required: true }
 })
 

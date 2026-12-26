@@ -322,7 +322,7 @@
           data-settings-window-icon="downloads"
           :aria-label="t('Settings.Download Settings.Download Settings')"
           :title="t('Settings.Download Settings.Download Settings')"
-          :aria-pressed="downloadsWindowOpen"
+          :aria-expanded="downloadsWindowOpen"
           @click="toggleDownloadsWindow"
         >
           <FtIcon
@@ -338,7 +338,7 @@
           data-settings-window-icon="settings"
           :aria-label="t('Settings.Settings')"
           :title="t('Settings.Settings')"
-          :aria-pressed="settingsWindowOpen"
+          :aria-expanded="settingsWindowOpen"
           @click="toggleSettingsWindow"
         >
           <FtIcon
