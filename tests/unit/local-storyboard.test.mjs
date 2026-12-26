@@ -17,6 +17,12 @@ const buildVTTFileLocally = vm.runInNewContext(
   '\nbuildVTTFileLocally',
   { isUsableStoryboardIntervalMs, isUsableStoryboardSpec }
 )
+const pickStart = utilsSource.indexOf('export function pickLocalStoryboard(')
+const pickEnd = utilsSource.indexOf('\n/**', pickStart)
+const pickLocalStoryboard = vm.runInNewContext(
+  utilsSource.slice(pickStart, pickEnd).replace('export ', '') + '\npickLocalStoryboard',
+  { isUsableStoryboardSpec, MAX_STORYBOARD_CUES }
+)
 
 const sabrSource = await readFile(new URL('../../src/renderer/helpers/player/SabrManifestParser.js', import.meta.url), 'utf8')
 const sabrStart = sabrSource.indexOf('function isUsableSabrStoryboard(')
@@ -280,4 +286,83 @@ test('SABR storyboard references stay inside the video and derive a usable inter
     [unknown.segmentIndex.references.at(-1).startTime, unknown.segmentIndex.references.at(-1).endTime],
     [875, 1000]
   )
+})
+
+test('Watch picks the largest usable storyboard board, falling back past an absurd one', async () => {
+  const small = {
+    template_url: 'https://i.ytimg.com/sb/id/storyboard3_L1/M$M.jpg',
+    thumbnail_width: 160,
+    thumbnail_height: 90,
+    thumbnail_count: 200,
+    interval: 5000,
+    columns: 5,
+    rows: 5,
+    storyboard_count: 8
+  }
+  const large = {
+    ...small,
+    template_url: 'https://i.ytimg.com/sb/id/storyboard3_L3/M$M.jpg',
+    thumbnail_width: 320,
+    thumbnail_height: 180
+  }
+  // The normal choice is unchanged: the largest usable board wins
+  assert.equal(pickLocalStoryboard([small, large]), large)
+  assert.equal(pickLocalStoryboard([small]), small)
+
+  // An absurd largest board no longer hides the usable smaller one,
+  // whichever bound it breaks, including the sheet count only the
+  // SABR path trusts and a template that cannot name its sheets
+  for (const absurd of [
+    { ...large, thumbnail_count: 2_000_000, storyboard_count: 80_000 },
+    { ...large, thumbnail_width: 4097 },
+    { ...large, interval: 1e12 },
+    { ...large, storyboard_count: 80_000 },
+    { ...large, storyboard_count: 2 },
+    { ...large, template_url: 'https://i.ytimg.com/sb/id/storyboard3_L3/default.jpg' },
+    { ...large, template_url: 'https://i.ytimg.com/sb/id/storyboard3_L3/M$M' },
+    null,
+    'board'
+  ]) {
+    assert.equal(pickLocalStoryboard([small, absurd]), small, JSON.stringify(absurd))
+  }
+  assert.equal(pickLocalStoryboard([{ ...large, thumbnail_count: 2_000_000 }]), undefined)
+  assert.equal(pickLocalStoryboard([]), undefined)
+  assert.equal(pickLocalStoryboard(null), undefined)
+
+  // The fallback board feeds both preview paths Watch builds from it
+  const picked = pickLocalStoryboard([small, { ...large, thumbnail_count: 2_000_000, storyboard_count: 80_000 }])
+  assert.equal(cueCount(buildVTTFileLocally(picked, 1000)), 200)
+  const stream = await imageStream({
+    templateUrl: picked.template_url,
+    mimeType: 'image/webp',
+    columns: picked.columns,
+    rows: picked.rows,
+    thumbnailCount: picked.thumbnail_count,
+    thumbnailWidth: picked.thumbnail_width,
+    thumbnailHeight: picked.thumbnail_height,
+    storyboardCount: picked.storyboard_count,
+    interval: picked.interval / 1000
+  })
+  assert.equal(stream.segmentIndex.references.length, 8)
+
+  // Narrow viewports keep their 90px cap, absurd board or not
+  assert.equal(pickLocalStoryboard([small, large], 90), small)
+  assert.equal(pickLocalStoryboard([large], 90), undefined)
+  assert.equal(pickLocalStoryboard([small, { ...small, thumbnail_count: 2_000_000 }], 90), small)
+
+  // The coarsest level alone, one default.jpg sheet and no interval,
+  // is still picked, and still wins over an absurd larger board
+  const coarsest = {
+    template_url: 'https://i.ytimg.com/sb/id/storyboard3_L0/default.jpg?sigh=rs%24xyz',
+    thumbnail_width: 48,
+    thumbnail_height: 27,
+    thumbnail_count: 100,
+    interval: 0,
+    columns: 10,
+    rows: 10,
+    storyboard_count: 1
+  }
+  assert.equal(pickLocalStoryboard([coarsest]), coarsest)
+  assert.equal(pickLocalStoryboard([coarsest, { ...large, thumbnail_count: 2_000_000 }]), coarsest)
+  assert.equal(cueCount(buildVTTFileLocally(pickLocalStoryboard([coarsest]), 1000)), 100)
 })

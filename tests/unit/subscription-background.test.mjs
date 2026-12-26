@@ -546,6 +546,52 @@ test('Shorts date enrichment preserves known dates and validates fetched video i
   await assert.rejects(enrichShortPublicationDates([{ videoId: 'fresh' }], async () => 'var ytInitialPlayerResponse = {"videoDetails":{"videoId":"other"},"microformat":{"playerMicroformatRenderer":{"publishDate":"2026-09-14"}}}'), /publication date/)
 })
 
+test('Shorts dates refuse an endless watch page at the cap and keep dating ordinary ones', async () => {
+  const { readFile } = await import('node:fs/promises')
+  const vm = await import('node:vm')
+  const { enrichShortPublicationDates } = await import('../../src/renderer/helpers/api/short-publication.js')
+  const { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText } = await import('../../src/platforms/request.js')
+  const source = await readFile(new URL('../../src/renderer/helpers/subscriptions.js', import.meta.url), 'utf8')
+  const start = source.indexOf('function fillLocalShortDates(')
+  const fillSource = source.slice(start, source.indexOf('\n}\n', start) + 2)
+  assert.ok(start >= 0 && fillSource.includes('readLimitedText'), 'Update the harness after changing Shorts dating')
+  const fill = localApiFetch => vm.runInNewContext(`${fillSource}\nfillLocalShortDates`, {
+    AbortSignal,
+    RSS_ENRICHMENT_TIMEOUT_MS: 1000,
+    activeRefresh: null,
+    store: { getters: { getShortsCache: {} } },
+    enrichShortPublicationDates,
+    localApiFetch,
+    MAX_PLATFORM_RESPONSE_BYTES,
+    readLimitedText,
+    checkSubscriptionFeedResponse(response) {
+      if (response.status >= 400) throw Object.assign(new Error(`Watch page returned HTTP ${response.status}`), { status: response.status })
+    }
+  })
+
+  let pulled = 0
+  const chunk = new Uint8Array(1024 * 1024).fill(97)
+  const body = new ReadableStream({
+    pull(controller) {
+      pulled += chunk.byteLength
+      if (pulled > 64 * 1024 * 1024) controller.close()
+      else controller.enqueue(chunk)
+    }
+  })
+  // Like a failed fetch, the lookup fails the channel instead of dating
+  // the Short from a page that never ends
+  await assert.rejects(
+    fill(async () => new Response(body, { headers: { 'content-type': 'text/html' } }))([{ videoId: 'short' }], 'UCtest'),
+    /too large/
+  )
+  assert.ok(pulled <= MAX_PLATFORM_RESPONSE_BYTES + 2 * 1024 * 1024, `pulled ${pulled} bytes`)
+
+  const dated = await fill(async () => new Response(
+    'var ytInitialPlayerResponse = {"videoDetails":{"videoId":"short"},"microformat":{"playerMicroformatRenderer":{"publishDate":"2026-09-14T08:00:00Z"}}};'
+  ))([{ videoId: 'short' }], 'UCtest')
+  assert.equal(dated[0].published, Date.parse('2026-09-14T08:00:00Z'))
+})
+
 test('Shorts playlist dating loads only Shorts that can be new and pauses on a rate limit', async () => {
   // A fresh module, as the rate limit pause is shared by later lookups
   const { enrichShortPublicationDates } = await import('../../src/renderer/helpers/api/short-publication.js?rate-limit')

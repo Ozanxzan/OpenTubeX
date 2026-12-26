@@ -854,3 +854,13 @@ Peninjau: board L0 satu sheet default.jpg tanpa $M kembali jalan di
 VTT/Yattee/SABR, multi-sheet tanpa $M tetap ditolak.
 Lint, typecheck, test wilayah 153 lulus. Sisa fallback board Watch,
 HTML watch subscriptions tanpa cap.
+
+### 2026-12-26 ronde 51, commit ronde ini
+
+Pekerja 1: Watch memilih board storyboard layak terbesar untuk VTT
+dan SABR konsisten, fallback dari board absurd.
+Pekerja 2: HTML watch subscriptions premiere/upcoming/Shorts-date
+cap 16 MiB readLimitedText.
+Peninjau: tanpa regresi terbukti, spec board nyata dan fallback
+subscriptions utuh. Lint, typecheck, test wilayah 115 lulus.
+Sisa .text() watch local.js dan jalur lain belum diaudit cap.

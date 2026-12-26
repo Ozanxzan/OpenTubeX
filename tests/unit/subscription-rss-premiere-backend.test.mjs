@@ -5,13 +5,14 @@ import vm from 'node:vm'
 
 import { usesInvidiousApi } from '../../src/apiBackends.js'
 import { parseRssUpcomingInfo } from '../../src/renderer/helpers/api/feed-rss.js'
+import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText } from '../../src/platforms/request.js'
 
 const source = await readFile(new URL('../../src/renderer/helpers/subscriptions.js', import.meta.url), 'utf8')
 const start = source.indexOf('async function fetchRssVideoUpcomingInfoUncached(')
 const end = source.indexOf('\n}\n', start) + 2
 assert.ok(start >= 0 && end > start, 'Update the harness after changing the premiere lookup')
 
-function lookUp(backend, { supportsLocalApi = true, invidiousVideo = null } = {}) {
+function lookUp(backend, { supportsLocalApi = true, invidiousVideo = null, watchResponse = null } = {}) {
   const requests = []
   const fetchUpcomingInfo = vm.runInNewContext(`${source.slice(start, end)}; fetchRssVideoUpcomingInfoUncached`, {
     AbortSignal,
@@ -26,9 +27,11 @@ function lookUp(backend, { supportsLocalApi = true, invidiousVideo = null } = {}
       requests.push(url)
       return { ok: true, json: async () => invidiousVideo }
     },
+    MAX_PLATFORM_RESPONSE_BYTES,
+    readLimitedText,
     localApiFetch: async url => {
       requests.push(url)
-      return { ok: true, text: async () => '"isUpcoming":true,"scheduledStartTime":"1800000000"' }
+      return watchResponse ?? { ok: true, text: async () => '"isUpcoming":true,"scheduledStartTime":"1800000000"' }
     },
   })
   return { requests, info: fetchUpcomingInfo('abc') }
@@ -59,4 +62,19 @@ test('an out-of-range premiere start is no date, not an invalid one', () => {
   assert.equal(info.isUpcoming, true)
   assert.equal(info.premiereDate, undefined)
   assert.equal(parseRssUpcomingInfo('"isUpcoming":true,"scheduledStartTime":"0"').premiereDate, undefined)
+})
+
+test('an endless watch page fails the lookup at the cap, so the next refresh retries', async () => {
+  let pulled = 0
+  const chunk = new Uint8Array(1024 * 1024).fill(97)
+  const body = new ReadableStream({
+    pull(controller) {
+      pulled += chunk.byteLength
+      if (pulled > 64 * 1024 * 1024) controller.close()
+      else controller.enqueue(chunk)
+    }
+  })
+  const { info } = lookUp('local', { watchResponse: new Response(body, { headers: { 'content-type': 'text/html' } }) })
+  assert.deepEqual({ ...await info }, { isUpcoming: false, failed: true })
+  assert.ok(pulled <= MAX_PLATFORM_RESPONSE_BYTES + 2 * 1024 * 1024, `pulled ${pulled} bytes`)
 })

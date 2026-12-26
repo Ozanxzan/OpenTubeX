@@ -8,6 +8,7 @@ import { getLocalSubscriptionPremiereUpdate, getInvidiousSubscriptionPremiereUpd
 import { mapConcurrently } from '../../src/renderer/helpers/concurrent-map.js'
 import { getSubscriptionsForFeed } from '../../src/renderer/helpers/subscription-channels.js'
 import { formatDate, formatDateTime } from '../../src/renderer/helpers/dateFormat.js'
+import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText } from '../../src/platforms/request.js'
 
 const cardSource = await readFile(new URL('../../src/renderer/components/FtListVideo/FtListVideo.vue', import.meta.url), 'utf8')
 const dateStart = cardSource.indexOf('function updateUploadedTime()')
@@ -168,6 +169,8 @@ function createRefresh(fetch) {
     readInvidiousJson: response => response.json(),
     getLocalSubscriptionPremiereUpdate,
     getInvidiousSubscriptionPremiereUpdate,
+    MAX_PLATFORM_RESPONSE_BYTES,
+    readLimitedText,
     notifySubscriptionChannelRefreshed() {}
   })
   return { refresh, getters, writes }
@@ -252,3 +255,20 @@ for (const change of ['cache', 'profile', 'inactive']) {
     assert.equal(writes.length, 0)
   })
 }
+
+test('an endless watch page is refused at the cap and keeps the cached premiere', async () => {
+  let pulled = 0
+  const chunk = new Uint8Array(1024 * 1024).fill(97)
+  const body = new ReadableStream({
+    pull(controller) {
+      pulled += chunk.byteLength
+      if (pulled > 64 * 1024 * 1024) controller.close()
+      else controller.enqueue(chunk)
+    }
+  })
+  const { refresh, writes } = createRefresh(async () => new Response(body, { headers: { 'content-type': 'text/html' } }))
+  await refresh(() => true)
+  // Like a failed fetch: no update is written and the next poll retries
+  assert.equal(writes.length, 0)
+  assert.ok(pulled <= MAX_PLATFORM_RESPONSE_BYTES + 2 * 1024 * 1024, `pulled ${pulled} bytes`)
+})

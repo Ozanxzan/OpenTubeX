@@ -80,6 +80,7 @@ import {
   isSubscriptionFeedRecentlyFetched
 } from './subscriptionUploadCheck'
 import { selectSubscriptionCollaborationChecks } from './subscriptionCollaborationChecks'
+import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText } from '../../platforms/request.js'
 
 const AUTO_REFRESH_TOAST_DURATION = 5000
 // Kept in sync with ./subscriptionRefreshEvents.js so components listening for
@@ -242,7 +243,10 @@ export async function refreshSubscriptionPremieres(isActive) {
             nativeTimeoutMs: RSS_ENRICHMENT_TIMEOUT_MS
           })
           if (!response.ok) return
-          update = getLocalSubscriptionPremiereUpdate(await response.text(), video.videoId)
+          // Watch pages are a few megabytes, and the background refresh
+          // already refuses subscription answers over 8 MiB, so the usual
+          // cap leaves ample room while an endless page cannot exhaust memory
+          update = getLocalSubscriptionPremiereUpdate(await readLimitedText(response, MAX_PLATFORM_RESPONSE_BYTES), video.videoId)
         }
         if (update !== null) updates.set(video.videoId, update)
       } catch {
@@ -1234,7 +1238,7 @@ async function fetchRssVideoUpcomingInfoUncached(videoId) {
       return { isUpcoming: false, failed: true }
     }
 
-    return parseRssUpcomingInfo(await response.text())
+    return parseRssUpcomingInfo(await readLimitedText(response, MAX_PLATFORM_RESPONSE_BYTES))
   } catch {
     return { isUpcoming: false, failed: true }
   }
@@ -2121,7 +2125,7 @@ function fillLocalShortDates(videos, channelId, newOnly = false, refreshSignal =
       nativeTimeoutMs: RSS_ENRICHMENT_TIMEOUT_MS
     })
     checkSubscriptionFeedResponse(response, 'Watch page')
-    return response.text()
+    return readLimitedText(response, MAX_PLATFORM_RESPONSE_BYTES)
   }, store.getters.getShortsCache[channelId]?.videos ?? [], { newOnly })
 }
 

@@ -14,7 +14,7 @@ import { clipboard } from '../platform/clipboard'
 import { externalLinks } from '../platform/externalLinks'
 import { files } from '../platform/files'
 import { getAndroidSystemLocale } from './androidUi'
-import { isUsableStoryboardIntervalMs, isUsableStoryboardSpec } from '../../main/ytDlpStoryboard'
+import { isUsableStoryboardIntervalMs, isUsableStoryboardSpec, MAX_STORYBOARD_CUES } from '../../main/ytDlpStoryboard'
 export { calculatePublishedDate, extractNumberFromString, escapeHTML, CHANNEL_HANDLE_REGEX, getChannelHandleFromUrl }
 export { formatDurationAsTimestamp } from './durationFormat'
 
@@ -66,6 +66,42 @@ export function getIconForSortPreference(sortPreference) {
       // quantity ascending
       return ['fas', 'arrow-down-short-wide']
   }
+}
+
+/**
+ * Boards run smallest to largest, and the largest is the seek preview,
+ * but an absurd largest board must not hide a usable smaller one: the
+ * VTT track and the SABR image stream both take this board, so it has
+ * to pass the shared spec bounds and the sheet-count and template
+ * rules each of those paths applies on top of them.
+ * @param {import('youtubei.js/dist/src/parser/classes/PlayerStoryboardSpec').StoryboardData[]} boards
+ * @param {number} [maxThumbnailHeight]
+ * @returns {import('youtubei.js/dist/src/parser/classes/PlayerStoryboardSpec').StoryboardData | undefined}
+ */
+export function pickLocalStoryboard(boards, maxThumbnailHeight = Infinity) {
+  return (Array.isArray(boards) ? boards : []).filter(board =>
+    board !== null && typeof board === 'object' &&
+    board.thumbnail_height <= maxThumbnailHeight &&
+    isUsableStoryboardSpec({
+      templateUrl: board.template_url,
+      width: board.thumbnail_width,
+      height: board.thumbnail_height,
+      rows: board.rows,
+      columns: board.columns,
+      count: board.thumbnail_count,
+      intervalMs: board.interval
+    }) &&
+    // The coarsest level is a single default.jpg sheet with no $M
+    // placeholder; a template naming its sheets must name them $M.jpg
+    (board.template_url.split('?')[0].includes('$M')
+      ? board.template_url.includes('$M.jpg')
+      : board.thumbnail_count <= board.columns * board.rows && board.storyboard_count === 1) &&
+    // SABR builds one segment reference per sheet, and the sheets
+    // together cannot hold more thumbnails than the cue cap
+    Number.isInteger(board.storyboard_count) && board.storyboard_count > 0 &&
+    board.storyboard_count * board.columns * board.rows <= MAX_STORYBOARD_CUES &&
+    board.thumbnail_count <= board.storyboard_count * board.columns * board.rows
+  ).at(-1)
 }
 
 /**

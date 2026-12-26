@@ -88,6 +88,7 @@ import {
   formatSubscriberCount,
   getOembedTitle,
   getShortThumbnailUrl,
+  pickLocalStoryboard,
   showToast,
 } from '../../helpers/utils'
 import {
@@ -2769,13 +2770,10 @@ export default defineComponent({
           let storyboard
 
           if (result.storyboards?.type === 'PlayerStoryboardSpec' && !lateWatchNext) {
-            /** @type {import('youtubei.js/dist/src/parser/classes/PlayerStoryboardSpec').StoryboardData[]} */
-            let source = result.storyboards.boards
-            if (getViewportWidth() < 500) {
-              source = source.filter((board) => board.thumbnail_height <= 90)
-            }
-
-            storyboard = source.at(-1)
+            storyboard = pickLocalStoryboard(
+              result.storyboards.boards,
+              getViewportWidth() < 500 ? 90 : undefined
+            )
             if (storyboard) {
               this.videoStoryboardSrc = this.createLocalStoryboardUrls(storyboard)
             }
