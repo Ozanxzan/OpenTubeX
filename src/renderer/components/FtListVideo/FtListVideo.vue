@@ -298,7 +298,10 @@
           </a>
           <button
             v-if="deArrowChangedContent || deArrowTogglePinned"
+            type="button"
             :title="deArrowToggleTitle"
+            :aria-label="t('Video.DeArrow.Show Original Details')"
+            :aria-pressed="deArrowTogglePinned"
             class="optionsButton deArrowToggleButton"
             :class="{ alwaysVisible: deArrowTogglePinned || showDeArrowBadge, showingOriginal: deArrowTogglePinned }"
             @click="toggleDeArrow"

@@ -2051,3 +2051,13 @@ Peninjau: bentuk non-array jadi kosong; guard
 mencakup en-US, katalog AI, dan isolat bidi.
 Lint, typecheck, test 41 lulus. Sisa perangkat
 fisik, verifikasi live instance.
+
+### 2026-12-27 ronde 146, commit ronde ini
+
+Pekerja 1: file khusus main dikecualikan dari
+app://, favicon relatif untuk subpath.
+Pekerja 2: sembilan kontrol ikon ber-aria-label.
+Peninjau: dist capacitor ikut dikecualikan;
+swatch warna berlabel; label DeArrow stabil.
+Lint, typecheck, unit penuh 6.896 lulus.
+Sisa perangkat fisik/screen reader.

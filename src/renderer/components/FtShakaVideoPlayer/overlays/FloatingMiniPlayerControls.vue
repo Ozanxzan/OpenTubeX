@@ -30,6 +30,9 @@
       :title="scrollMiniPlayerDetached
         ? $t('Video.Player.Scroll Mini Player.Return to Video Tab')
         : $t('Video.Player.Scroll Mini Player.Back to Top')"
+      :aria-label="scrollMiniPlayerDetached
+        ? $t('Video.Player.Scroll Mini Player.Return to Video Tab')
+        : $t('Video.Player.Scroll Mini Player.Back to Top')"
       @click.stop.prevent="scrollMiniScrollToTop"
       @mouseenter="handleScrollMiniPlayPauseMouseEnter"
       @focusin="handleScrollMiniPlayPauseMouseEnter"
@@ -132,6 +135,7 @@
             class="scrollMiniPlayPause"
             :class="{ isHidden: !scrollMiniPlayPauseVisible, isPaused: scrollMiniIsPaused || playbackEnded }"
             :title="playbackEnded ? replayLabel : scrollMiniIsPaused ? $t('Video.Player.Scroll Mini Player.Play') : $t('Video.Player.Scroll Mini Player.Pause')"
+            :aria-label="playbackEnded ? replayLabel : scrollMiniIsPaused ? $t('Video.Player.Scroll Mini Player.Play') : $t('Video.Player.Scroll Mini Player.Pause')"
             @click.stop.prevent="scrollMiniTogglePlayPause"
             @mouseenter="handleScrollMiniPlayPauseMouseEnter"
             @focusin="handleScrollMiniPlayPauseMouseEnter"

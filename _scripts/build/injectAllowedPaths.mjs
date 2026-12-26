@@ -7,11 +7,31 @@
  * Note: The constant name __FREETUBE_ALLOWED_PATHS__ is kept for compatibility but this is for OpenTubeX.
  */
 import { closeSync, ftruncateSync, openSync, readFileSync, readdirSync, writeSync } from 'fs'
-import { join, relative, resolve } from 'path'
+import { join, relative, resolve, sep } from 'path'
 
 // Optionally pass a different dist directory name (e.g. "dist-e2e" for the E2E build)
 const distDirectory = resolve(import.meta.dirname, '../..', process.argv[2] ?? 'dist')
-const webDirectory = join(distDirectory, 'web')
+// Other builds sharing dist, and the yt-dlp plugins the main process runs:
+// none of them are files this renderer loads.
+const excludedDirectories = ['web', 'capacitor', 'ytDlpPlugins'].map(name => join(distDirectory, name))
+
+// Files only the main process runs or reads, by name in dist: its own
+// bundle, the preload and BotGuard scripts, its worker bundles, and the
+// native helpers it spawns. The renderer loads none of them over app://,
+// so none belong in the list it may read. Their .LICENSE.txt files go too.
+const MAIN_ONLY_FILES = new Set([
+  'main.js',
+  'preload.js',
+  'botGuardScript.js',
+  'subscriptionBackgroundWorker.js',
+  'sqliteNodeWorker.js',
+  'backupArchiveWorker.js',
+  'opentubex-cast',
+  'opentubex-cast.exe',
+  'windows_share.node',
+  'macos_native.node',
+  'fontlist'
+])
 
 const paths = readdirSync(distDirectory, {
   recursive: true,
@@ -20,17 +40,11 @@ const paths = readdirSync(distDirectory, {
   .filter(dirent => {
     // only include files not directories
     return dirent.isFile() &&
-      // disallow the renderer process/browser windows to read the main.js file
-      dirent.name !== 'main.js' &&
-      dirent.name !== 'main.js.LICENSE.txt' &&
-      // disallow the renderer process/browser windows to read the preload.js file
-      dirent.name !== 'preload.js' &&
-      // disallow the renderer process/browser windows to read the botGuardScript.js file
-      dirent.name !== 'botGuardScript.js' &&
+      !MAIN_ONLY_FILES.has(dirent.name.replace(/\.LICENSE\.txt$/, '')) &&
       // disallow the renderer process/browser windows to read the main.js chunks
       !/^main\.\d+\.js(?:\.LICENSE\.txt)?$/.test(dirent.name) &&
-      // filter out any web build files, in case the dist directory contains a web build
-      !dirent.parentPath.startsWith(webDirectory)
+      !excludedDirectories.some(directory =>
+        dirent.parentPath === directory || dirent.parentPath.startsWith(directory + sep))
   })
   .map(dirent => {
     const joined = join(dirent.parentPath, dirent.name)

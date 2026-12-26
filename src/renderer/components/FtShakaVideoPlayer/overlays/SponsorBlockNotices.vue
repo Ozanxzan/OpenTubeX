@@ -33,6 +33,7 @@
             <button
               class="closeSkippedSegmentButton"
               :title="$t('Close')"
+              :aria-label="$t('Close')"
               @click.stop.prevent="dismissPromptSponsorBlockSegment(uuid)"
             >
               <ft-icon :icon="['fas', 'xmark']" />
@@ -92,6 +93,7 @@
               v-if="sponsorBlockEnableSubmission"
               class="editSkippedSegmentButton"
               :title="$t('Edit')"
+              :aria-label="$t('Edit')"
               :aria-expanded="sponsorBlockToastEditingUuid === uuid"
               :disabled="sponsorBlockVotePending !== null"
               @click.stop.prevent="toggleSponsorBlockToastEditing(uuid)"
@@ -101,6 +103,7 @@
             <button
               class="closeSkippedSegmentButton"
               :title="$t('Close')"
+              :aria-label="$t('Close')"
               @click.stop.prevent="removeSponsorBlockToast(uuid)"
             >
               <ft-icon :icon="['fas', 'xmark']" />
@@ -158,6 +161,7 @@
           <button
             class="closeSkippedSegmentButton"
             :title="$t('Close')"
+            :aria-label="$t('Close')"
             @click.stop.prevent="dismissUpNextPrompt"
           >
             <ft-icon :icon="['fas', 'xmark']" />

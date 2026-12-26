@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
+import { execFile } from 'node:child_process'
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import test from 'node:test'
+import { fileURLToPath } from 'node:url'
+import { promisify } from 'node:util'
 import { runInNewContext } from 'node:vm'
 
 async function loadServiceWorker({ fetchImpl, cached = new Map(), putImpl = async () => {}, deleteImpl = async () => true, location = 'https://example.test/pwabuilder-sw.js?v=test' }) {
@@ -604,4 +609,63 @@ test('the download relay path is forwarded to the upstream on Cloudflare Pages',
     'https://upstream.example/latest_version?id=abc&itag=22&local=true&title=video.mp4',
     'https://upstream.example/latest_version?id=abc&itag=22'
   ])
+})
+
+test('the renderer may not read main-process-only files from the bundle', async () => {
+  // injectAllowedPaths lists what app:// may serve the renderer. The main
+  // process's worker bundles and native helpers were added after that list
+  // learned to exclude main.js, so the renderer could read all of them.
+  const dist = await mkdtemp(join(tmpdir(), 'opentubex-dist-'))
+  try {
+    const mainOnly = [
+      'preload.js',
+      'botGuardScript.js',
+      'subscriptionBackgroundWorker.js',
+      'sqliteNodeWorker.js',
+      'backupArchiveWorker.js',
+      'backupArchiveWorker.js.LICENSE.txt',
+      'main.123.js',
+      'opentubex-cast',
+      'opentubex-cast.exe',
+      'windows_share.node',
+      'macos_native.node',
+      'fontlist'
+    ]
+    for (const name of mainOnly) await writeFile(join(dist, name), '')
+    const pluginDir = join(dist, 'ytDlpPlugins/opentubex/yt_dlp_plugins/postprocessor')
+    await mkdir(pluginDir, { recursive: true })
+    await writeFile(join(pluginDir, 'plugin.py'), '')
+    // The web and Capacitor builds share dist when they were built first.
+    for (const build of ['web', 'capacitor']) {
+      await mkdir(join(dist, build), { recursive: true })
+      await writeFile(join(dist, build, 'index.html'), '')
+    }
+    // A sibling whose name only starts with an excluded directory's name
+    // is still part of this build.
+    await mkdir(join(dist, 'web-foo'), { recursive: true })
+    await writeFile(join(dist, 'web-foo/keep.js'), '')
+    // What the renderer does load over app:// stays readable, youtubei.js
+    // included: the page runs it as a script.
+    for (const name of ['index.html', 'renderer.js', 'youtubei.js']) await writeFile(join(dist, name), '')
+    await writeFile(join(dist, 'main.js'), 'const allowed = __FREETUBE_ALLOWED_PATHS__')
+
+    const script = fileURLToPath(new URL('../../_scripts/build/injectAllowedPaths.mjs', import.meta.url))
+    await promisify(execFile)(process.execPath, [script, dist])
+
+    const injected = await readFile(join(dist, 'main.js'), 'utf8')
+    const allowed = JSON.parse(injected.slice(injected.indexOf('[')))
+    assert.deepEqual(allowed.sort(), ['/index.html', '/renderer.js', '/web-foo/keep.js', '/youtubei.js'])
+  } finally {
+    await rm(dist, { recursive: true, force: true })
+  }
+})
+
+test('the favicon link stays inside a subpath deployment', async () => {
+  // The service worker and the static-data URLs already work under a
+  // subpath; an absolute /favicon.ico asked the origin root for another
+  // app's icon, or the 404 page, instead of this build's.
+  const template = await readFile(new URL('../../src/index.ejs', import.meta.url), 'utf8')
+  const href = template.match(/<link rel="icon"[^>]*href="([^"]*favicon\.ico)"/)[1]
+  assert.equal(new URL(href, 'https://example.test/yt/').pathname, '/yt/favicon.ico')
+  assert.equal(new URL(href, 'https://example.test/').pathname, '/favicon.ico')
 })

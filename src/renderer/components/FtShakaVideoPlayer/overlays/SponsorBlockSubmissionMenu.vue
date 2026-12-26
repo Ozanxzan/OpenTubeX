@@ -16,6 +16,7 @@
         <button
           class="sponsorBlockSubmissionClose"
           :title="$t('Close')"
+          :aria-label="$t('Close')"
           @click="closeSponsorBlockSubmissionMenu"
         >
           <ft-icon :icon="['fas', 'xmark']" />
