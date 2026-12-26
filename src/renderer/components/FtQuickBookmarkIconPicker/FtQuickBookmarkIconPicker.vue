@@ -531,4 +531,12 @@ function closeCropEditor() {
   margin-block: 0;
   margin-inline: 0;
 }
+
+@media (any-pointer: coarse), (width <= 680px) {
+  .iconOption {
+    box-sizing: border-box;
+    block-size: 48px;
+    inline-size: 48px;
+  }
+}
 </style>

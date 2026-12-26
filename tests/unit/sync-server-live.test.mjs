@@ -230,3 +230,11 @@ test('activity bounds large imports and omits long item names', () => {
   ], 'device', 'Laptop')
   assert.deepEqual(long.changes, [{ collection: 'subscriptions' }])
 })
+
+test('sync activity tolerates a null subscription channel settings entry', () => {
+  const activity = createSyncActivity('settings',
+    [{ key: 'subscriptionChannelSettings', value: { UCx: null } }],
+    [{ key: 'subscriptionChannelSettings', value: { UCx: { value: { feedTypes: ['videos'] } } } }],
+    'device', 'Device')
+  assert.deepEqual(activity.changes, [{ key: 'subscriptionChannelSettings', value: null }])
+})

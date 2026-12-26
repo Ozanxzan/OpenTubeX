@@ -191,7 +191,7 @@ class Settings {
       // only happens once the list evicts marks, which would otherwise drop
       // recent ones; saved marks were checked when they arrived.
       await history.ensureIndexAsync({ fieldName: 'videoId' })
-      const historyById = {}
+      const historyById = Object.create(null)
       // NeDB checks each candidate against every ID in $in. Small indexed
       // batches avoid quadratic work when merging thousands of seen marks.
       const batchSize = 250
@@ -987,7 +987,7 @@ class WatchStats {
         String(watchedAt.getDate()).padStart(2, '0'),
       ].join('-')
       const channelId = record.authorId || this.defaultChannelKey
-      const secondsByChannel = estimatesByDate.get(date) ?? {}
+      const secondsByChannel = estimatesByDate.get(date) ?? Object.create(null)
       secondsByChannel[channelId] = (secondsByChannel[channelId] ?? 0) + seconds
       estimatesByDate.set(date, secondsByChannel)
     }
@@ -1038,7 +1038,7 @@ class WatchStats {
       }
 
       const adjustedSeconds = Object.entries(secondsByChannel).reduce((total, [channelId, seconds]) => {
-        const speed = normalizedChannelSpeeds[channelId] ?? normalizedDefaultSpeed
+        const speed = Object.hasOwn(normalizedChannelSpeeds, channelId) ? normalizedChannelSpeeds[channelId] : normalizedDefaultSpeed
         return total + seconds / speed
       }, 0)
       const seconds = Math.max(0, Number(record.seconds) - previousAdjustedSeconds + adjustedSeconds)

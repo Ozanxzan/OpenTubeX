@@ -669,7 +669,7 @@ test('revocation classification is discarded when the primary tombstone is gone'
       phone: ['mobile'], 'revoked:phone': ['mobile', 'closed'], 'revoked-login:phone': ['old-login'], 'revoked:desktop': ['closed-window'],
     }
   })
-  assert.deepEqual(document.deletedSessions, { phone: ['mobile'], 'revoked:phone': ['mobile'], 'revoked-login:phone': ['old-login'] })
+  assert.deepEqual({ ...document.deletedSessions }, { phone: ['mobile'], 'revoked:phone': ['mobile'], 'revoked-login:phone': ['old-login'] })
 })
 
 test('claiming legacy metadata preserves pending logins alongside intentional deletion', () => {
@@ -690,4 +690,14 @@ test('claiming legacy metadata preserves pending logins alongside intentional de
   assert.deepEqual(document.deletedSessions['revoked-login:desktop'], ['other-login', 'target-login'])
   assert.equal(document.deletedSessions['revoked-login:legacy'], undefined)
   assert.deepEqual(document.deletedSessions.desktop, undefined)
+})
+
+test('a prototype-named device id survives session normalization', () => {
+  const protoKey = '__proto__'
+  const document = normalizeSyncSessionsDocument({
+    devices: JSON.parse('{"__proto__":{"platform":"mobile","sessions":[]}}'),
+    deletedSessions: JSON.parse('{"__proto__":["gone"]}'),
+  })
+  assert.equal(document.devices[protoKey].platform, 'mobile')
+  assert.deepEqual(document.deletedSessions[protoKey], ['gone'])
 })

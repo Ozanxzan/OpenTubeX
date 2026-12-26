@@ -371,7 +371,7 @@ for (const current of [false, true]) {
     assert.equal(result.revoked, true)
     assert.equal(result.puts, 0)
     assert.deepEqual(result.remote.devices['old-phone'].sessions, [tabSet('old-tabs'), tabSet('older-tabs')])
-    assert.deepEqual(result.remote.deletedSessions, {})
+    assert.deepEqual({ ...result.remote.deletedSessions }, {})
     assert.deepEqual(result.emitted, current ? ['current-revoked'] : [])
   })
 }
@@ -387,7 +387,7 @@ for (const current of [false, true]) {
       assert.deepEqual(app.state().remote.devices['old-phone'].sessions, [
         tabSet('old-tabs'), tabSet('older-tabs'), ...(otherLoginAfterConflict ? [tabSet('concurrent-tabs')] : []),
       ])
-      assert.deepEqual(app.state().remote.deletedSessions, {})
+      assert.deepEqual({ ...app.state().remote.deletedSessions }, {})
       assert.deepEqual(app.state().emitted, current ? ['current-revoked'] : [])
     })
   }

@@ -56,12 +56,13 @@ function findWatchTitleTemplate(records) {
  * @param {unknown[]} history
  */
 export function parseTakeoutWatchHistory(history) {
+  if (!Array.isArray(history)) throw new Error('Invalid watch history file')
   let skipped = 0
   const isWatchUrl = url => typeof url === 'string' && url.includes('www.youtube.com/watch?')
   const titled = history.filter(item => Array.isArray(item?.products) && item.products.includes('YouTube') && typeof item.title === 'string' && isWatchUrl(item.titleUrl))
   const records = history.filter(item => {
     if (!Array.isArray(item?.products) || !item.products.includes('YouTube') || !isWatchUrl(item.titleUrl) || item.details != null) return false
-    if (typeof item.title !== 'string' || !Number.isFinite(Date.parse(item.time)) || !parseYouTubeVideoId(item.titleUrl)) { skipped++; return false }
+    if (typeof item.title !== 'string' || typeof item.time !== 'string' || !Number.isFinite(Date.parse(item.time)) || !parseYouTubeVideoId(item.titleUrl)) { skipped++; return false }
     return true
   })
   const { prefix, suffix } = findWatchTitleTemplate(titled)
@@ -94,13 +95,16 @@ export function parseTakeoutWatchHistory(history) {
  * @param {unknown[]} history
  */
 export function parseTakeoutSearchHistory(history) {
+  if (!Array.isArray(history)) throw new Error('Invalid search history file')
   const entries = []
   let skipped = 0
   for (const entry of history) {
-    if (!entry?.products?.includes('YouTube') || !entry.titleUrl?.includes('youtube.com/results?search_query') || entry.details != null) continue
+    if (!Array.isArray(entry?.products) || !entry.products.includes('YouTube') ||
+      typeof entry.titleUrl !== 'string' || !entry.titleUrl.includes('youtube.com/results?search_query') ||
+      entry.details != null) continue
     try {
       const query = new URL(entry.titleUrl).searchParams.get('search_query')
-      const lastUpdatedAt = Date.parse(entry.time)
+      const lastUpdatedAt = typeof entry.time === 'string' ? Date.parse(entry.time) : Number.NaN
       if (!query || !Number.isFinite(lastUpdatedAt)) { skipped++; continue }
       entries.push({ _id: query, query, lastUpdatedAt, searchSettings: entry.searchSettings && typeof entry.searchSettings === 'object' && !Array.isArray(entry.searchSettings) ? normalizeSearchSettings(entry.searchSettings) : DEFAULT_SEARCH_SETTINGS })
     } catch {
@@ -129,9 +133,11 @@ export function parseTakeoutSubscriptions(entry) {
       return { id, name: feed.title, thumbnail: null, groups: feed.folders }
     })
   }
-  return JSON.parse(entry.content).map(channel => {
-    const snippet = channel.snippet
-    if (!snippet?.resourceId?.channelId) throw new Error('Invalid subscription record')
-    return { id: snippet.resourceId.channelId, name: snippet.title, thumbnail: snippet.thumbnails?.default?.url ?? null }
+  const channels = JSON.parse(entry.content)
+  if (!Array.isArray(channels)) throw new Error('Invalid subscriptions file')
+  return channels.map(channel => {
+    const snippet = channel?.snippet
+    if (typeof snippet?.resourceId?.channelId !== 'string' || !snippet.resourceId.channelId) throw new Error('Invalid subscription record')
+    return { id: snippet.resourceId.channelId, name: typeof snippet.title === 'string' ? snippet.title : '', thumbnail: typeof snippet.thumbnails?.default?.url === 'string' && snippet.thumbnails.default.url ? snippet.thumbnails.default.url : null }
   })
 }

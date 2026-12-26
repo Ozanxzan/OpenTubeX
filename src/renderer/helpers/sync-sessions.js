@@ -43,7 +43,7 @@ function normalizeSessions(value) {
 }
 
 function normalizeDeletedSessions(value) {
-  const deletedSessions = {}
+  const deletedSessions = Object.create(null)
   if (!value || typeof value !== 'object' || Array.isArray(value)) return deletedSessions
 
   for (const [deviceId, sessionIds] of Object.entries(value)) {
@@ -74,16 +74,16 @@ export function normalizeSyncSessionsDocument(value) {
     return {
       version: SYNC_SESSIONS_VERSION,
       mode: 'separate',
-      devices: value.length > 0
+      devices: Object.assign(Object.create(null), value.length > 0
         ? { 'legacy-desktop': { platform: 'desktop', sessions: clone(value) } }
-        : {},
+        : {}),
       shared: [],
-      deletedSessions: {},
+      deletedSessions: Object.create(null),
     }
   }
 
   const deletedSessions = normalizeDeletedSessions(value?.deletedSessions)
-  const devices = {}
+  const devices = Object.create(null)
   if (value?.devices && typeof value.devices === 'object' && !Array.isArray(value.devices)) {
     for (const [deviceId, device] of Object.entries(value.devices)) {
       if (!device || (device.platform !== 'desktop' && device.platform !== 'mobile')) continue

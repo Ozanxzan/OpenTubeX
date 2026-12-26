@@ -21,7 +21,7 @@ export function parseSubscriptionRss(rss, channelId) {
     if (node.local === 'entry' && stack.length === 2) entry = { viewCount: null }
     if (entry && node.local === 'statistics') {
       const views = Number.parseInt(node.attributes.views?.value, 10)
-      if (Number.isFinite(views)) entry.viewCount = views
+      if (Number.isFinite(views) && views >= 0) entry.viewCount = views
     }
     // Channel upload feeds link Shorts to /shorts/ instead of the watch page.
     if (entry && node.local === 'link' && stack.length === 3 && node.attributes.href?.value.startsWith('https://www.youtube.com/shorts/')) {
@@ -68,6 +68,8 @@ export function parseRssUpcomingInfo(html) {
   return {
     isUpcoming: true,
     isPremiere,
-    premiereDate: scheduledStart ? new Date(Number(scheduledStart[1]) * 1000) : undefined
+    premiereDate: scheduledStart && Number(scheduledStart[1]) > 0 && Number.isFinite(new Date(Number(scheduledStart[1]) * 1000).getTime())
+      ? new Date(Number(scheduledStart[1]) * 1000)
+      : undefined
   }
 }

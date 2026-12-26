@@ -45,7 +45,7 @@ const state = {
 
   // Vuex doesn't support Maps, so we have to use an object here instead
   // TODO: switch to a Map during the Pinia migration
-  historyCacheById: {}
+  historyCacheById: Object.create(null)
 }
 
 let historyLoadPromise = null
@@ -191,7 +191,7 @@ const actions = {
         // A switch to another profile's data started meanwhile.
         if (scope !== getDataScope()) return false
 
-        const resultsById = {}
+        const resultsById = Object.create(null)
         results.forEach(video => {
           resultsById[video.videoId] = video
         })
@@ -481,7 +481,8 @@ const mutations = {
   },
 
   setHistoryCacheById(state, historyCacheById) {
-    state.historyCacheById = historyCacheById
+    // IDs come from imports and sync, so '__proto__' must be an ordinary key
+    state.historyCacheById = Object.assign(Object.create(null), historyCacheById)
   },
 
   upsertToHistoryCache(state, record) {

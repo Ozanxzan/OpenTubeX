@@ -251,7 +251,7 @@ function describeKeyboardShortcuts(before, after, changes) {
 
 function subscriptionPreferences(value) {
   return Object.fromEntries(Object.entries(value ?? {}).flatMap(([id, entry]) => {
-    const settings = normalizeSubscriptionChannelSettings(entry.value)
+    const settings = normalizeSubscriptionChannelSettings(entry?.value)
     return areJsonValuesEqual(settings, normalizeSubscriptionChannelSettings()) ? [] : [[id, settings]]
   }))
 }

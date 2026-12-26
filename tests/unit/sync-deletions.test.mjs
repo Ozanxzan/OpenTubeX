@@ -338,3 +338,14 @@ test('deleting the active separate profile confirms its deletion although the ap
   })
   assert.deepEqual(decisions.snapshot().separateProfiles.confirmed, ['separate'])
 })
+
+test('remote deletion marks keep prototype-named keys as ordinary keys', () => {
+  const protoKey = '__proto__'
+  const decisions = withRemoteSyncDeletions({}, [
+    { key: '__proto__', ids: ['a'], at: 1 },
+    { key: 'constructor', ids: ['b'], at: 1 },
+  ])
+  assert.deepEqual(decisions[protoKey].remote, ['a'])
+  assert.deepEqual(decisions.constructor.remote, ['b'])
+  assert.equal(Object.getPrototypeOf(decisions), null)
+})

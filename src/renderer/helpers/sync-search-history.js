@@ -207,7 +207,7 @@ export function createSearchHistorySyncMarks(storage) {
    */
   function combineAll(left, right) {
     /** @type {Record<string, SearchHistorySyncMarks>} */
-    const all = {}
+    const all = Object.create(null)
     for (const key of new Set([...Object.keys(left), ...Object.keys(right)])) {
       const removals = new Map()
       addRemovals(removals, left[key]?.removals)

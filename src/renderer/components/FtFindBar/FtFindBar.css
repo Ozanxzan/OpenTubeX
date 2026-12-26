@@ -153,3 +153,16 @@
     text-overflow: ellipsis;
   }
 }
+
+@media (any-pointer: coarse), (width <= 680px) {
+  .findbarInput {
+    block-size: 48px;
+  }
+
+  .findbarButton {
+    flex-basis: 48px;
+    inline-size: 48px;
+    block-size: 48px;
+    border-radius: calc(24px * var(--ui-roundness));
+  }
+}

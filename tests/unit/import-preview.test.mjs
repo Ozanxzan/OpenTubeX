@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { strToU8, zipSync } from 'fflate'
 import { previewBackupImport, previewNewPipeImport, previewTakeoutImport } from '../../src/renderer/helpers/import-preview.js'
-import { parseTakeoutSubscriptions, parseTakeoutWatchHistory } from '../../src/renderer/helpers/import/takeout.js'
+import { parseTakeoutSearchHistory, parseTakeoutSubscriptions, parseTakeoutWatchHistory } from '../../src/renderer/helpers/import/takeout.js'
 import { mergeTakeoutHistoryRecord } from '../../src/history.js'
 import { forEachTakeoutImportEntry, listYouTubeTakeoutZipEntries } from '../../src/renderer/helpers/youtube-takeout-zip.js'
 import { mergeImportedPlaylist, unrestorableBackupProfileIds } from '../../src/renderer/helpers/unifiedBackup.js'
@@ -407,4 +407,21 @@ test('repeated Takeout playlist names get suffixes in linear time', async () => 
   assert.ok(lookups < count * 20, `${lookups} lookups`)
   assert.deepEqual(names.slice(0, 4), ['List', 'List (2)', 'List (4)', 'List (5)'])
   assert.equal(new Set(names).size, names.length)
+})
+
+test('Takeout search history skips entries in another shape instead of crashing', () => {
+  const result = parseTakeoutSearchHistory([
+    { products: 'YouTube', titleUrl: 123, time: '2026-01-01T00:00:00Z' },
+    { products: 123, titleUrl: 'https://www.youtube.com/results?search_query=x', time: '2026-01-01T00:00:00Z' },
+    { products: ['YouTube'], titleUrl: 'https://www.youtube.com/results?search_query=cats', time: '2026-01-01T00:00:00Z' },
+    { products: ['YouTube'], titleUrl: 'https://www.youtube.com/results?search_query=dogs', time: 0 },
+  ])
+  assert.deepEqual(result.records.map(record => record.query), ['cats'])
+  assert.throws(() => parseTakeoutSubscriptions({ path: 'subscriptions.json', content: '{"snippet":{}}' }), /Invalid subscriptions file/)
+  assert.deepEqual(
+    parseTakeoutSubscriptions({ path: 'subscriptions.json', content: '[{"snippet":{"resourceId":{"channelId":"UCx"},"title":5}}]' }),
+    [{ id: 'UCx', name: '', thumbnail: null }]
+  )
+  assert.throws(() => parseTakeoutSearchHistory({}), /Invalid search history file/)
+  assert.throws(() => parseTakeoutWatchHistory({}), /Invalid watch history file/)
 })

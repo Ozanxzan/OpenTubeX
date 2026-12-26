@@ -5,10 +5,13 @@ const NAMED_ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" }
 function decodeXmlEntities(value) {
   return value.replaceAll(/&(?:#(\d+)|#x([\da-f]+)|(\w+));/gi, (entity, decimal, hex, name) => {
     if (name !== undefined) {
-      return NAMED_ENTITIES[name.toLowerCase()] ?? entity
+      const lower = name.toLowerCase()
+      return Object.hasOwn(NAMED_ENTITIES, lower) ? NAMED_ENTITIES[lower] : entity
     }
     const codePoint = decimal !== undefined ? Number.parseInt(decimal, 10) : Number.parseInt(hex, 16)
-    return codePoint <= 0x10FFFF ? String.fromCodePoint(codePoint) : entity
+    return codePoint > 0 && codePoint <= 0x10FFFF && !(codePoint >= 0xD800 && codePoint <= 0xDFFF)
+      ? String.fromCodePoint(codePoint)
+      : entity
   })
 }
 

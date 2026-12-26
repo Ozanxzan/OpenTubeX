@@ -34,7 +34,7 @@ ini (branch `cloudflare-pages`, produksi https://yt.nazuaf.com/).
 ## Peta wilayah
 
 Kemajuan: 0 dari 10 wilayah selesai 100% (10 wilayah dikeraskan sebagian
-ronde 1-16, 0 belum disentuh). Ronde berikutnya menyelesaikan sisa
+ronde 1-17, 0 belum disentuh). Ronde berikutnya menyelesaikan sisa
 wilayah sebagian, wilayah paling lama tidak disentuh dulu. Pengerasan lanjut sampai 100%, lalu berhenti
 total sesuai aturan 7.
 
@@ -526,4 +526,14 @@ Pekerja 2: Rumble channel/atribut, map filter platform Object.hasOwn,
 kunci prototipe download/caption/music/codec, label Infinity.
 Peninjau: pipe plural AI, locale null en-US lint, class Rumble dari
 teks judul, height string dan label Infinity download.
+Lint dan test wilayah lulus.
+
+### 2026-12-26 ronde 17, commit ronde ini
+
+Pekerja 1: target sentuh coarse 48px FtColorPicker, icon picker,
+input tags, find bar, command palette.
+Pekerja 2: OPML entitas prototipe, Takeout bentuk rusak, RSS
+views/premiere, null-prototype cache/sync kunci prototipe.
+Peninjau: border-box color picker, radius find bar, Takeout top-level
+dan time non-string, premiere epoch.
 Lint dan test wilayah lulus.

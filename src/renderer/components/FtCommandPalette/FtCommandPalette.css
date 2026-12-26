@@ -378,3 +378,18 @@ kbd {
     display: none;
   }
 }
+
+@media (any-pointer: coarse), (width <= 680px) {
+  .commandPaletteHeader {
+    grid-template-columns: minmax(0, 1fr) 48px;
+  }
+
+  .commandPaletteClose {
+    block-size: 48px;
+    inline-size: 48px;
+  }
+
+  .commandPaletteSearch input {
+    min-block-size: 48px;
+  }
+}

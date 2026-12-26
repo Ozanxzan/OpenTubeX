@@ -2366,7 +2366,7 @@ const customActions = {
             break
 
           case SyncEvents.GENERAL.OVERWRITE: {
-            const byId = {}
+            const byId = Object.create(null)
             data.forEach(video => {
               byId[video.videoId] = video
             })

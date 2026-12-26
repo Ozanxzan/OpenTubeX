@@ -1174,4 +1174,63 @@ onBeforeUnmount(() => {
 .pickerStatus {
   color: var(--secondary-text-color);
 }
+
+@media (any-pointer: coarse), (width <= 680px) {
+  .colorFieldTrigger {
+    box-sizing: border-box;
+    min-block-size: 48px;
+  }
+
+  .pickerHeaderAction {
+    inline-size: 48px;
+    block-size: 48px;
+  }
+
+  .hueSlider,
+  .blurSlider {
+    block-size: 48px;
+  }
+
+  /* The alpha track keeps its 10px look, centered in a 48px tap area. */
+  .alphaSliderBackground {
+    block-size: 48px;
+    background: transparent;
+  }
+
+  .alphaSliderBackground::after {
+    inset-block: 19px;
+    background-image:
+      linear-gradient(to right, transparent, var(--opaque-color)),
+      linear-gradient(45deg, #bbb 25%, transparent 25%),
+      linear-gradient(-45deg, #bbb 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #bbb 75%),
+      linear-gradient(-45deg, transparent 75%, #bbb 75%);
+    background-color: #fff;
+    background-position: 0 0, 0 0, 0 6px, 6px -6px, -6px 0;
+    background-size: 100% 100%, 12px 12px, 12px 12px, 12px 12px, 12px 12px;
+  }
+
+  .alphaSlider {
+    block-size: 48px;
+  }
+
+  .hexField input,
+  .valueRow button {
+    min-block-size: 48px;
+  }
+
+  .hexInputControl {
+    grid-template-columns: minmax(0, 1fr) 48px;
+  }
+
+  .copyFromButton {
+    box-sizing: border-box;
+    min-block-size: 48px;
+  }
+
+  .colorSourceList button {
+    box-sizing: border-box;
+    min-block-size: 48px;
+  }
+}
 </style>

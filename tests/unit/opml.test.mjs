@@ -91,3 +91,8 @@ test('names feeds by their outline text without a title', () => {
     { xmlUrl: 'https://podcast.example.test/rss', title: 'Show', folders: [] },
   ])
 })
+
+test('prototype-named and invalid numeric entities stay literal', () => {
+  const content = '<opml><body><outline text="a &constructor; &#0; &#55296; b" xmlUrl="https://podcast.example.test/rss" /></body></opml>'
+  assert.equal(parseOpmlFeeds(content)[0].title, 'a &constructor; &#0; &#55296; b')
+})

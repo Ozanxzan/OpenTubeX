@@ -34,3 +34,11 @@ for (const env of [{ IS_ELECTRON: true }, {}]) {
     await assert.rejects(parseYouTubeRSSFeed('', 'UCtest'))
   })
 }
+
+test('negative RSS view counts are unknown, not a count', () => {
+  const withViews = '<feed xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns:media="http://search.yahoo.com/mrss/">' +
+    '<author><name>Channel</name></author><entry><yt:videoId>video</yt:videoId><title>Video</title>' +
+    '<published>2026-10-09T10:00:00Z</published><media:group><media:community>' +
+    '<media:statistics views="-5"/></media:community></media:group></entry></feed>'
+  assert.equal(parseSubscriptionRss(withViews, 'UCtest').videos[0].viewCount, null)
+})

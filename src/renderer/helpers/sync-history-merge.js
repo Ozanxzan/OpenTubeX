@@ -257,7 +257,7 @@ export function updateHistorySnapshot({ snapshot, previous, acknowledged, next }
 export function mergeHistory({ localHistory, remoteHistory, previous = {}, acknowledged = {}, options = {} }) {
   const previousStates = historyBaseline(previous, acknowledged)
   const previousIds = previousStates.keys()
-  const next = {}
+  const next = Object.create(null)
   const syncableLocalHistory = localHistory.filter(record => historyToRemote(record, options) !== null)
   const localById = mapBy(syncableLocalHistory, record => record.videoId)
   const remoteById = mapBy(remoteHistory, entry => entry.video.id)
@@ -389,7 +389,7 @@ export function selectChangedHistory({ localHistory, remoteHistory, previous, ch
 
 /** Combines a merge of the changed entries with the unchanged baseline. */
 export function mergeChangedHistoryBaseline(previous, changedIds, next) {
-  const merged = { ...previous }
+  const merged = Object.assign(Object.create(null), previous)
   for (const id of changedIds) delete merged[id]
   return Object.assign(merged, next)
 }

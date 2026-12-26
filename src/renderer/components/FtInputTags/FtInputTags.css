@@ -117,6 +117,29 @@
   display: none;
 }
 
+@media (any-pointer: coarse), (width <= 680px) {
+  .ft-tag-box li {
+    align-items: center;
+    min-block-size: 48px;
+  }
+
+  .tag-icon-link {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    min-inline-size: 48px;
+    min-block-size: 48px;
+    margin-inline-start: 0;
+  }
+
+  .removeTagButton {
+    box-sizing: border-box;
+    min-inline-size: 48px;
+    min-block-size: 48px;
+    padding-inline-start: 10px;
+  }
+}
+
 @media only screen and (width <= 576px) {
   .ft-input-tags-component {
     inline-size: 100%;

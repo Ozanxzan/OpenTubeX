@@ -345,3 +345,15 @@ test('progress saves that keep a record on the Home shelf leave its selection ca
   store.commit('updateRecordWatchProgressInHistoryCache', { videoId: 'partial', watchProgress: 100 })
   assert.deepEqual(store.getters.getContinueWatchingHistory().map(entry => entry.videoId), ['other'])
 })
+
+test('prototype-named video IDs are ordinary history cache keys', () => {
+  const store = fixture()
+  const protoId = '__proto__'
+  const proto = video(protoId)
+  store.commit('setHistoryCacheById', {})
+  assert.equal(store.getters.getHistoryCacheById.constructor, undefined)
+  store.commit('upsertToHistoryCache', proto)
+  assert.equal(store.getters.getHistoryCacheById[protoId].videoId, protoId)
+  store.commit('removeFromHistoryCacheById', protoId)
+  assert.equal(Object.hasOwn(store.getters.getHistoryCacheById, protoId), false)
+})

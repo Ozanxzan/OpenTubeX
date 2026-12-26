@@ -52,3 +52,10 @@ test('RSS premiere checks use the YouTube watch page with the local API', async 
   assert.equal((await info).isUpcoming, true)
   assert.deepEqual(requests, ['https://www.youtube.com/watch?v=abc'])
 })
+
+test('an out-of-range premiere start is no date, not an invalid one', () => {
+  const info = parseRssUpcomingInfo('"isUpcoming":true,"scheduledStartTime":"99999999999999999999"')
+  assert.equal(info.isUpcoming, true)
+  assert.equal(info.premiereDate, undefined)
+  assert.equal(parseRssUpcomingInfo('"isUpcoming":true,"scheduledStartTime":"0"').premiereDate, undefined)
+})

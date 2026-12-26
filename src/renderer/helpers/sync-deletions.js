@@ -449,7 +449,7 @@ export function withRemoteSyncDeletions(decisions, marks) {
     for (const id of ids) value.add(id)
     remote.set(key, value)
   }
-  const result = { ...decisions }
+  const result = Object.assign(Object.create(null), decisions)
   for (const [key, ids] of remote) result[key] = { ...result[key], remote: Array.from(ids) }
   return result
 }
