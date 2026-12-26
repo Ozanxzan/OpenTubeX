@@ -40,8 +40,8 @@ total sesuai aturan 7.
 
 | Wilayah | Cakupan | Status |
 | --- | --- | --- |
-| player-watch-download | `views/Watch/`, `FtShakaVideoPlayer/`, `WatchVideoInfo`, `helpers/webDownloads.js`, `helpers/player/`, captions/playback | sudah dikeraskan 2026-12-26 (ronde 1, sebagian: menu download, nama file, urutan caption; playback live/SABR belum diuji browser) |
-| ui-mobile-pc | TopNav, side/bottom nav, Home, Trending, Search, Subscriptions, kartu/daftar video, CSS responsif | sudah dikeraskan 2026-12-26 (ronde 1, sebagian: target sentuh chip; overflow diaudit tanpa temuan) |
+| player-watch-download | `views/Watch/`, `FtShakaVideoPlayer/`, `WatchVideoInfo`, `helpers/webDownloads.js`, `helpers/player/`, captions/playback | sedang dikerjakan pekerja 1 2026-12-26 (ronde 5, penyelesaian sisa)
+| ui-mobile-pc | TopNav, side/bottom nav, Home, Trending, Search, Subscriptions, kartu/daftar video, CSS responsif | sedang dikerjakan pekerja 2 2026-12-26 (ronde 5, penyelesaian sisa)
 | settings-about | `views/Settings/`, `views/About/`, komponen setting | sudah dikeraskan 2026-12-26 (ronde 1, sebagian: target sentuh chip setting dan tautan About) |
 | platform-lain | `views/ExternalMedia/`, PlatformFilters, daftar platform | sudah dikeraskan 2026-12-26 (ronde 1, sebagian: target sentuh tombol hapus tag dan chat Twitch) |
 | data-storage | datastore, settings migrations, profiles, history, playlists, subscriptions data, sync | sudah dikeraskan 2026-12-26 (ronde 2, sebagian: antrean tulis, retensi, validasi impor/backup, sync marks; sync-server utuh belum diaudit mendalam) |
@@ -265,7 +265,7 @@ pencarian FtSelect tidak melipat aksen.
     self-hosted.js menjawab `max-age=14400`. File bernama tetap kini
     `private, no-cache`, terbukti live sesudah deploy.
 
-### 2026-12-26 ronde 4, commit ronde ini
+### 2026-12-26 ronde 4, commit `55e85445b`
 
 Pekerja 1 (a11y-keyboard):
 
