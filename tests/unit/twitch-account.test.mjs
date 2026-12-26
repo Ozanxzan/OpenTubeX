@@ -335,3 +335,47 @@ test('rewards stop at Twitch\'s own limit, and automatic ones appear once per ty
   assert.equal(rewards.rewards.filter(reward => reward.type === 'SEND_HIGHLIGHTED_MESSAGE').length, 1)
   assert.equal(rewards.rewards.length, 51)
 })
+
+test('unlockable emotes and their modifications stop at a cap a real channel stays under', async () => {
+  const variant = index => ({
+    isUnlockable: true,
+    emote: { id: String(index), token: `emote${index}` },
+    modifications: [
+      // An invalid modification ahead of a full set doesn't spend the cap
+      { emote: { id: `${index}_bad`, token: 'has space' }, modifier: { id: 'MOD_BW' } },
+      ...Array.from({ length: 15 }, (_, at) => (
+        { emote: { id: `${index}_${at}`, token: `emote${index}_${at}` }, modifier: { id: 'MOD_BW' } }
+      ))
+    ]
+  })
+  const body = {
+    data: {
+      user: {
+        id: '7',
+        self: {},
+        channel: {
+          self: { communityPoints: { balance: 10 } },
+          communityPointsSettings: {
+            isEnabled: true,
+            name: 'Coins',
+            image: null,
+            emoteVariants: [
+              // Locked and repeated emotes ahead of a full set don't spend the cap
+              { ...variant(900), isUnlockable: false },
+              variant(0),
+              ...Array.from({ length: 600 }, (_, index) => variant(index))
+            ],
+            customRewards: [],
+            automaticRewards: []
+          }
+        }
+      }
+    }
+  }
+  const rewards = await fetchTwitchChannelRewards(async () => Response.json(body), TOKEN, 'examplestreamer')
+  assert.equal(rewards.emotes.length, 500)
+  assert.equal(rewards.emotes[0].id, '0')
+  assert.equal(rewards.emotes[499].id, '499')
+  assert.ok(rewards.emotes.every(emote => emote.modifications.length === 10))
+  assert.equal(rewards.emotes[0].modifications[9].id, '0_9')
+})

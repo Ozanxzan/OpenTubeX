@@ -353,15 +353,23 @@ test('Invidious channel counts that are not finite numbers become null', async (
   )
 
   for (const broken of ['abc', '1234', Infinity, NaN, null, undefined, {}]) {
-    response = { authorId: 'UCx', totalViews: broken, subCount: broken }
+    response = { authorId: 'UCx', totalViews: broken, subCount: broken, joined: broken }
     const channel = await invidiousGetChannelInfo('UCx')
     assert.equal(channel.totalViews, null, String(broken))
     assert.equal(channel.subCount, null, String(broken))
+    // 0 is the unknown-joined value the About tab hides; NaN would be saved
+    // to the channel index and Infinity would show an empty Joined row.
+    assert.equal(channel.joined, 0, String(broken))
   }
-  response = { authorId: 'UCx', totalViews: 123456, subCount: 0 }
+  for (const broken of [-1, 0, 8.64e12 + 1]) {
+    response = { authorId: 'UCx', joined: broken }
+    assert.equal((await invidiousGetChannelInfo('UCx')).joined, 0, String(broken))
+  }
+  response = { authorId: 'UCx', totalViews: 123456, subCount: 0, joined: 1_700_000_000 }
   const channel = await invidiousGetChannelInfo('UCx')
   assert.equal(channel.totalViews, 123456)
   assert.equal(channel.subCount, 0)
+  assert.equal(channel.joined, 1_700_000_000)
 })
 
 test('Shorts dates come from earlier refreshes and lookups of new Shorts only', async () => {

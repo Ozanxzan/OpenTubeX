@@ -73,12 +73,20 @@ const props = defineProps({
 
 const listType = useListType()
 
+// Search results are only checked for their type, so an instance can leave
+// any of these fields out or send another shape: a non-string title crashed
+// on substring below, and a count that is not a finite positive number
+// showed its label with no number in it.
 /** @type {string} */
-const title = props.data.title
-/** @type {number} */
-const channelCount = props.data.channelCount
-/** @type {number} */
-const videoCount = props.data.videoCount
+const title = typeof props.data.title === 'string' ? props.data.title : ''
+/** @type {number | null} */
+const channelCount = Number.isFinite(props.data.channelCount) && props.data.channelCount > 0
+  ? props.data.channelCount
+  : null
+/** @type {number | null} */
+const videoCount = Number.isFinite(props.data.videoCount) && props.data.videoCount > 0
+  ? props.data.videoCount
+  : null
 /** @type {string} */
 const url = `/hashtag/${encodeURIComponent(title.substring(1))}`
 

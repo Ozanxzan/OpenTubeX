@@ -363,6 +363,14 @@ const AUTOMATIC_REWARD_MUTATIONS = {
 }
 /** Custom rewards per channel, Twitch's own limit, disabled ones included. Every reward renders a button, so more than Twitch allows only bloats the panel. */
 const MAX_CUSTOM_REWARDS = 50
+/**
+ * Unlockable emotes per channel, and modifications of each. A channel's
+ * subscriber emote slots number in the dozens and Twitch offers a handful of
+ * modifiers, but the whole list is retained and rebuilt into picker choices
+ * on every render, so an uncapped list multiplies that work.
+ */
+const MAX_UNLOCKABLE_EMOTES = 500
+const MAX_EMOTE_MODIFICATIONS = 10
 const TEXT_AUTOMATIC_REWARDS = new Set(['SEND_HIGHLIGHTED_MESSAGE', 'SINGLE_MESSAGE_BYPASS_SUB_MODE'])
 const EMOTE_AUTOMATIC_REWARDS = new Set(['CHOSEN_SUB_EMOTE_UNLOCK', 'CHOSEN_MODIFIED_SUB_EMOTE_UNLOCK'])
 const IMAGE_FIELDS = 'url url2x'
@@ -421,12 +429,18 @@ function parseUnlockableEmotes(variants) {
   /** @type {TwitchUnlockableEmote[]} */
   const emotes = []
   const seen = new Set()
-  for (const variant of Array.isArray(variants) ? variants : []) {
+  const list = Array.isArray(variants) ? variants : []
+  // Locked, invalid and repeated emotes don't spend the cap; reading
+  // stops once it is full instead of scanning the rest of the list
+  for (let index = 0; index < list.length && emotes.length < MAX_UNLOCKABLE_EMOTES; index++) {
+    const variant = list[index]
     const emote = parseEmoteChoice(variant?.emote)
     if (variant?.isUnlockable !== true || !emote || seen.has(emote.id)) continue
     seen.add(emote.id)
     const modifications = []
-    for (const modification of Array.isArray(variant.modifications) ? variant.modifications : []) {
+    const offered = Array.isArray(variant.modifications) ? variant.modifications : []
+    for (let at = 0; at < offered.length && modifications.length < MAX_EMOTE_MODIFICATIONS; at++) {
+      const modification = offered[at]
       const modified = parseEmoteChoice(modification?.emote)
       const modifier = modification?.modifier?.id
       if (modified && typeof modifier === 'string' && /^\w{1,40}$/.test(modifier)) modifications.push({ ...modified, modifier })

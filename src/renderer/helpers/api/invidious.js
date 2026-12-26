@@ -408,6 +408,12 @@ export async function invidiousGetChannelInfo(channelId, signal) {
   // A broken count hides its row (null) instead of showing NaN or ∞.
   channel.totalViews = Number.isFinite(channel.totalViews) ? channel.totalViews : null
   channel.subCount = Number.isFinite(channel.subCount) ? channel.subCount : null
+  // Joined is epoch seconds and 0 means unknown: anything else broken would
+  // become NaN in the saved channel index, or an empty Joined row when the
+  // value is infinite or past the Date range once read as milliseconds.
+  channel.joined = Number.isFinite(channel.joined) && channel.joined > 0 && channel.joined <= 8.64e12
+    ? channel.joined
+    : 0
   channel.authorThumbnails = objectList(channel.authorThumbnails)
   channel.authorBanners = objectList(channel.authorBanners)
   channel.latestVideos = objectList(channel.latestVideos)
