@@ -86,6 +86,14 @@
   cursor: pointer;
 }
 
+/* The 36px actions are for a mouse; on touch they grow to 48px targets. */
+@media (any-pointer: coarse), (width <= 680px) {
+  .notificationActions button {
+    inline-size: 48px;
+    block-size: 48px;
+  }
+}
+
 .notificationActions button:hover,
 .notificationActions button:focus-visible {
   background-color: var(--side-nav-hover-color);

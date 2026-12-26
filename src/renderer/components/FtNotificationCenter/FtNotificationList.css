@@ -150,6 +150,14 @@
   cursor: pointer;
 }
 
+/* The 36px action is for a mouse; on touch it grows to a 48px target. */
+@media (any-pointer: coarse), (width <= 680px) {
+  .entryAction {
+    inline-size: 48px;
+    block-size: 48px;
+  }
+}
+
 /* Translucent so it stands out on the row's hover background. */
 .entryAction:hover,
 .entryAction:focus-visible {

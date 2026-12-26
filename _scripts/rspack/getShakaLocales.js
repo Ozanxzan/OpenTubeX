@@ -36,8 +36,38 @@ function getMappings(shakaLocales, freeTubeLocales) {
    */
   const mappings = []
 
+  // Special cases where the base language is a different variant than the
+  // one the app locale names, or shaka-player uses another code for it.
+  const specialCases = new Map([
+    // according to https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes
+    // "no" is the macro language for "nb" and "nn"
+    ['nb-NO', 'no'],
+    ['nn', 'no'],
+
+    // according to https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes
+    // "iw" is the old/original code for Hebrew, these days it's "he"
+    ['he', 'iw'],
+
+    // The app's "es" locale is Spain's ("Español (España)"), so the Latin
+    // American locales take shaka-player's es-419 instead of falling back
+    // to the base "es" catalog by base language.
+    ['es-AR', 'es-419'],
+    ['es-MX', 'es-419'],
+
+    // The app's "pt" locale is Brazilian ("Português (Brasil)", matching
+    // pt-BR almost string for string), and shaka-player has no base "pt"
+    // catalog, so it takes pt-BR, not European Portuguese.
+    ['pt', 'pt-BR']
+  ])
+
   for (const locale of freeTubeLocales) {
-    if (shakaLocales.has(locale)) {
+    const specialCase = specialCases.get(locale)
+    if (specialCase !== undefined && shakaLocales.has(specialCase)) {
+      mappings.push([
+        locale,
+        specialCase
+      ])
+    } else if (shakaLocales.has(locale)) {
       mappings.push([
         locale,
         locale
@@ -49,35 +79,6 @@ function getMappings(shakaLocales, freeTubeLocales) {
       ])
     }
   }
-
-  // special cases
-
-  mappings.push(
-    // according to https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes
-    // "no" is the macro language for "nb" and "nn"
-    [
-      'nb-NO',
-      'no'
-    ],
-    [
-      'nn',
-      'no'
-    ],
-
-    // according to https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes
-    // "iw" is the old/original code for Hebrew, these days it's "he"
-    [
-      'he',
-      'iw'
-    ],
-
-    // not sure why we have pt, pt-PT and pt-BR in the FreeTube locales
-    // as pt and pt-PT are the same thing, but we should handle it here anyway
-    [
-      'pt',
-      'pt-PT'
-    ]
-  )
 
   return mappings
 }
