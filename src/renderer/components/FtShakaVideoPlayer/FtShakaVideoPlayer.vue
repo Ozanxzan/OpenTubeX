@@ -463,6 +463,7 @@ import 'shaka-player/dist/controls.css'
 import { isEnteringIosPictureInPicture } from '../../helpers/player/iosAutoPictureInPicture'
 import { isAppHidden } from '../../helpers/appVisibility.js'
 import { normalizeHoldPlaybackRateMultiplier } from '../../helpers/holdPlaybackRate.js'
+import { normalizeQuickPlaybackSpeedBarOptions } from '../../helpers/player/quickPlaybackSpeedBarOptions.js'
 import { playbackScreenWake } from '../../helpers/playbackScreenWake'
 import { getChapterNavigationTarget } from '../../helpers/player/chapterNavigation'
 import {
@@ -1526,25 +1527,8 @@ const { enableMobileFullscreenSwipe } = fullscreenOrientation
 
 /** @type {import('vue').ComputedRef<Array<{speed: number, name: string}>>} */
 const quickPlaybackSpeedBarOptions = computed(() => {
-  try {
-    const parsedOptions = JSON.parse(store.getters.getQuickPlaybackSpeedBarOptions || '[]')
-
-    if (!Array.isArray(parsedOptions)) {
-      return [{ speed: 1, name: '' }]
-    }
-
-    const options = parsedOptions
-      .map((option) => ({
-        speed: Number.parseFloat(option?.speed),
-        name: typeof option?.name === 'string' ? option.name : '',
-      }))
-      .filter((option) => Number.isFinite(option.speed) && option.speed > 0)
-
-    return options.length > 0 ? options : [{ speed: 1, name: '' }]
-  } catch (error) {
-    console.error('Failed to parse quick playback speed bar options:', error)
-    return [{ speed: 1, name: '' }]
-  }
+  const options = normalizeQuickPlaybackSpeedBarOptions(store.getters.getQuickPlaybackSpeedBarOptions)
+  return options.length > 0 ? options : [{ speed: 1, name: '' }]
 })
 
 /** @type {import('vue').ComputedRef<number | null>} */

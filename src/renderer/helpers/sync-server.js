@@ -42,6 +42,7 @@ import {
   isServerBusyError,
   isSessionExpiredError,
   isUnknownWriteOutcome,
+  normalizeSyncServerUrl,
   serverBusyRetryAfterMs,
   syncServerResponseErrorMessage,
 } from './sync-server-errors'
@@ -141,34 +142,12 @@ export {
   isServerBusyError,
   isSessionExpiredError,
   isUnknownWriteOutcome,
+  normalizeSyncServerUrl,
 }
 
 /** A new name for an upload, see `putEncryptedSyncCollection` */
 export function createSyncWriteId() {
   return bytesToBase64Url(crypto.getRandomValues(new Uint8Array(16)))
-}
-
-export function normalizeSyncServerUrl(value) {
-  let url
-  try {
-    url = new URL(value)
-  } catch {
-    throw new SyncServerError('Invalid sync server URL')
-  }
-
-  if (url.protocol !== 'http:' && url.protocol !== 'https:') {
-    throw new SyncServerError('Sync server URL must use HTTP or HTTPS')
-  }
-
-  url.username = ''
-  url.password = ''
-  url.search = ''
-  url.hash = ''
-  url.pathname = url.pathname
-    .replace(/\/(?:docs|v1)\/?$/, '')
-    .replace(/\/$/, '')
-
-  return url.toString().replace(/\/$/, '')
 }
 
 export class SyncServerClient {

@@ -3,6 +3,7 @@ import test from 'node:test'
 
 import {
   getConfiguredKeyboardShortcuts,
+  getKeyboardShortcutOverrides,
   sanitizeKeyboardShortcutOverrides,
 } from '../../src/constants.js'
 import {
@@ -128,4 +129,29 @@ test('matches key sequences step by step and treats prefixes as conflicts', () =
   assert.equal(keyboardShortcutsOverlap('g i', 'g g'), false)
   assert.equal(keyboardShortcutsEqual('g g', 'g'), false)
   assert.equal(keyboardShortcutsEqual('g g', 'G G'), true)
+})
+
+test('editing shortcuts survives a damaged saved value, keeping the usable overrides', () => {
+  // An import or sync after startup can store anything. The prompt writes
+  // the edit through the containers of the object it reads, so a damaged
+  // container must not reach it: `{"APP":"x"}` used to throw on the edit,
+  // and a list silently swallowed it.
+  for (const value of ['{"APP":"x"}', '{"APP":true}', '{"APP":{"GENERAL":123}}', '{"APP":[]}', '[]', 'not json', '123', '', null, 123, true]) {
+    assert.deepEqual(getKeyboardShortcutOverrides(value), {}, String(value))
+  }
+
+  // Usable overrides survive exactly, including a newer version's, while the
+  // damaged sibling container drops instead of blocking the edit.
+  assert.deepEqual(
+    getKeyboardShortcutOverrides('{"APP":{"GENERAL":"x","FUTURE_GROUP":{"FUTURE_ACTION":"q"}},"VIDEO_PLAYER":{"GENERAL":{"FULLWINDOW":"alt+f"}}}'),
+    {
+      APP: { FUTURE_GROUP: { FUTURE_ACTION: 'q' } },
+      VIDEO_PLAYER: { GENERAL: { FULLWINDOW: 'alt+f' } },
+    }
+  )
+  // The object itself, not only its JSON text, as a settings file can hold it
+  assert.deepEqual(
+    getKeyboardShortcutOverrides({ APP: { GENERAL: { FOCUS_SEARCH: 'ctrl+k' } } }),
+    { APP: { GENERAL: { FOCUS_SEARCH: 'ctrl+k' } } }
+  )
 })

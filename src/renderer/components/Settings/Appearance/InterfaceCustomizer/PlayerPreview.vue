@@ -179,6 +179,7 @@ import { usePhoneLayout } from '../../../../composables/usePhoneLayout'
 import { FULLSCREEN_ACTION_DEFINITIONS, getDisabledFullscreenActions } from '../../../../helpers/fullscreenActions'
 import { supportsYtDlp } from '../../../../helpers/ytDlpCapabilities'
 import { getQuickPlaybackRateLabel } from '../../../../helpers/player/quickPlaybackRateLabel'
+import { normalizeQuickPlaybackSpeedBarOptions } from '../../../../helpers/player/quickPlaybackSpeedBarOptions'
 import { AB_REPEAT_PREVIEW_ICON, CAPTION_TOGGLE_PREVIEW_ICON, SHAKA_PREVIEW_ICONS } from './playerPreviewIcons'
 
 const props = defineProps({
@@ -220,18 +221,7 @@ const enableTimestampNotes = computed(() => store.getters.getEnableTimestampNote
 const quickPlaybackRates = computed(() => {
   // The compact desktop controls leave the speed bar out.
   if (!store.getters.getUseQuickPlaybackSpeedBar || (compact.value && !usesMobilePlayer)) return []
-  let options = []
-  try {
-    const parsed = JSON.parse(store.getters.getQuickPlaybackSpeedBarOptions || '[]')
-    options = Array.isArray(parsed)
-      ? parsed
-          .map(option => ({
-            speed: Number.parseFloat(option?.speed),
-            name: typeof option?.name === 'string' ? option.name : '',
-          }))
-          .filter(option => Number.isFinite(option.speed) && option.speed > 0)
-      : []
-  } catch {}
+  let options = normalizeQuickPlaybackSpeedBarOptions(store.getters.getQuickPlaybackSpeedBarOptions)
   if (options.length === 0) options = [{ speed: 1, name: '' }]
   return options.map(option => ({ ...option, label: getQuickPlaybackRateLabel(option.speed, option.name, t) }))
 })

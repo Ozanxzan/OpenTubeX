@@ -665,3 +665,13 @@ transkrip menolak menit/detik mustahil dan waktu Infinity.
 Peninjau: tanpa regresi terbukti.
 Lint, typecheck, dan test wilayah lulus. Sisa pembaca JSON mentah
 keyboard shortcuts, quick playback speed, yt-dlp templates, sync session.
+
+### 2026-12-26 ronde 32, commit ronde ini
+
+Pekerja 1: edit keyboard shortcut kontainer rusak tidak crash/hilang,
+quick playback speed cap 14 dan pembaca player/preview/editor sepakat.
+Pekerja 2: template yt-dlp tanpa nama tidak crash/membajak aturan,
+sesi sync kedaluwarsa palsu ditolak dan URL dinormalisasi.
+Peninjau: speed teks heksadesimal ditolak.
+Lint, typecheck, dan test wilayah 18 lulus. Sisa syncServerToken
+non-string, opsi speed ekstrem.

@@ -3,6 +3,7 @@ import test from 'node:test'
 
 import {
   SyncServerError,
+  expiredSyncSession,
   isAccountDeletedError,
   isExpiredSessionReauthentication,
   isSessionExpiredError,
@@ -52,4 +53,26 @@ test('preserves the baseline only when reauthenticating the same expired session
   assert.equal(isExpiredSessionReauthentication({ ...session, expired: false }), false)
   assert.equal(isExpiredSessionReauthentication({ ...session, serverUrl: 'https://other.example' }), false)
   assert.equal(isExpiredSessionReauthentication({ ...session, username: 'bob' }), false)
+})
+
+test('reads only a well-formed expired sync session record', () => {
+  const read = syncServerExpiredSession => expiredSyncSession({ syncServerToken: '', syncServerExpiredSession })
+  assert.deepEqual(read('["https://sync.example","alice"]'),
+    { serverUrl: 'https://sync.example', username: 'alice' })
+  // The same server in an unnormalized spelling still resumes its session
+  assert.deepEqual(read('["https://sync.example/","alice"]'),
+    { serverUrl: 'https://sync.example', username: 'alice' })
+  // A JSON string is not a [serverUrl, username] pair, however it destructures
+  assert.equal(read('"ab"'), null)
+  assert.equal(read('["","alice"]'), null)
+  assert.equal(read('["javascript:alert(1)","alice"]'), null)
+  assert.equal(read('["https://sync.example",""]'), null)
+  assert.equal(read('["https://sync.example"," alice "]'), null)
+  assert.equal(read('["https://sync.example",42]'), null)
+  assert.equal(read('not json'), null)
+  assert.equal(read(''), null)
+  assert.equal(expiredSyncSession({
+    syncServerToken: 'saved-token',
+    syncServerExpiredSession: '["https://sync.example","alice"]',
+  }), null)
 })

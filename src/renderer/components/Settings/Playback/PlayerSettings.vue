@@ -1175,6 +1175,10 @@ import {
 import { initializePlatformInfo, supportsAutoPictureInPictureMinimize } from '../../../helpers/platform'
 import { getAutoQualityFallback, playbackEngineSupportsAutoQuality } from '../../../helpers/player/autoQuality'
 import { PLAYBACK_RATE_SLIDER_MIN, PLAYBACK_RATE_SLIDER_STEP } from '../../../helpers/player/playbackRates'
+import {
+  normalizeQuickPlaybackSpeedBarOptions,
+  QUICK_PLAYBACK_SPEED_LIMIT,
+} from '../../../helpers/player/quickPlaybackSpeedBarOptions'
 import { createFrameWrite } from '../../../helpers/frameWrite'
 import { hasTouchScreen } from '../../../helpers/touchScreen'
 import { usesMobilePlayer } from '../../../helpers/mobilePlayer'
@@ -1192,7 +1196,6 @@ const { t } = useI18n()
 
 const QUICK_PLAYBACK_SPEED_DRAG_THRESHOLD_PX = 5
 const QUICK_PLAYBACK_SPEED_SETTLE_DURATION_MS = 180
-const QUICK_PLAYBACK_SPEED_LIMIT = 14
 
 /** @type {boolean} */
 const USING_ELECTRON = process.env.IS_ELECTRON
@@ -1589,34 +1592,15 @@ const hasModifiedQuickPlaybackSpeedBarOptions = computed(() => {
 })
 
 /**
- * @param {string} value
+ * The editor shows the same options the player does; a saved value with no
+ * usable option shows the defaults, and the first edit then rewrites the
+ * saved value from what is shown.
+ * @param {unknown} value
  * @returns {Array<{id: string, speed: number, name: string}>}
  */
 function parseQuickPlaybackSpeedBarOptions(value) {
-  try {
-    const parsedOptions = JSON.parse(value || '[]')
-
-    if (!Array.isArray(parsedOptions)) {
-      return getDefaultQuickPlaybackSpeedBarEntries()
-    }
-
-    const options = parsedOptions
-      .map((option, index) => {
-        const speed = Number.parseFloat(option?.speed)
-
-        return {
-          id: typeof option?.id === 'string' && option.id !== '' ? option.id : createQuickPlaybackSpeedOptionId(),
-          speed,
-          name: typeof option?.name === 'string' ? option.name : '',
-        }
-      })
-      .filter((option) => Number.isFinite(option.speed) && option.speed > 0)
-
-    return options.length > 0 ? options : getDefaultQuickPlaybackSpeedBarEntries()
-  } catch (error) {
-    console.error('Failed to parse quick playback speed bar options:', error)
-    return getDefaultQuickPlaybackSpeedBarEntries()
-  }
+  const options = normalizeQuickPlaybackSpeedBarOptions(value)
+  return options.length > 0 ? options : getDefaultQuickPlaybackSpeedBarEntries()
 }
 
 /**

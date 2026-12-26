@@ -3,7 +3,7 @@ import { Capacitor } from '@capacitor/core'
 import { LocalNotifications } from '@capacitor/local-notifications'
 import { normalizeYtDlpPlaybackCacheMaxEntrySize } from '../../ytDlpPlaybackCacheSettings'
 import store from '../store/index'
-import { getDownloadTemplateOptions } from './downloadTemplates'
+import { getDownloadTemplateOptions, parseCustomDownloadTemplates } from './downloadTemplates'
 import { normalizeAutomaticDownloadRule, parseAutomaticDownloadRules } from './automaticDownloadRules'
 import { buildYtDlpDownloadArguments, extractWithRateLimitFallback, isRateLimitedExtraction, playbackClientArguments, playbackSubtitleArguments, playlistDownloadPartLimit, withGlobalSectionsFlag, ytDlpMediaInput } from '../../ytDlpArguments'
 import { EXTERNAL_PLAYBACK_FORMAT_SELECTOR, PLAYBACK_INFO_OUTPUT_TEMPLATE, EXTERNAL_PLAYBACK_INFO_OUTPUT_TEMPLATE, parseYtDlpPlaybackInfo, mapPlaybackFormat, mapPlaybackCaptions, mapDownloadSubtitleLanguages, getOriginalAudioLanguage, mapExternalPlaybackMetadata, toFiniteNumber, toNonEmptyString, getExternalStreamRequests, toReusableStreamRequests } from '../../ytDlpMetadata'
@@ -23,11 +23,7 @@ const native = process.env.IS_CAPACITOR ? registerPluginOnce('YtDlp') : null
 
 function configuration() {
   const rules = {}
-  let templates = []
-  try {
-    const parsed = JSON.parse(store.getters.getYtDlpDownloadTemplates || '[]')
-    if (Array.isArray(parsed)) templates = parsed.filter(template => template && typeof template === 'object')
-  } catch (error) { console.warn('Invalid download templates', error) }
+  const templates = parseCustomDownloadTemplates(store.getters.getYtDlpDownloadTemplates)
   for (const [channelId, rawRule] of Object.entries(parseAutomaticDownloadRules(store.getters.getYtDlpAutomaticDownloadRules))) {
     if (!rawRule || typeof rawRule !== 'object') continue
     const rule = normalizeAutomaticDownloadRule(rawRule)

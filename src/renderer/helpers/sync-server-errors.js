@@ -208,6 +208,34 @@ export function isSessionExpiredError(error) {
 }
 
 /**
+ * The sync server URL without credentials, query, hash, or the docs and API
+ * path suffixes users paste along with it.
+ * @param {string} value
+ */
+export function normalizeSyncServerUrl(value) {
+  let url
+  try {
+    url = new URL(value)
+  } catch {
+    throw new SyncServerError('Invalid sync server URL')
+  }
+
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+    throw new SyncServerError('Sync server URL must use HTTP or HTTPS')
+  }
+
+  url.username = ''
+  url.password = ''
+  url.search = ''
+  url.hash = ''
+  url.pathname = url.pathname
+    .replace(/\/(?:docs|v1)\/?$/, '')
+    .replace(/\/$/, '')
+
+  return url.toString().replace(/\/$/, '')
+}
+
+/**
  * The account whose sign-in the server ended, whose baseline and privacy key
  * this device kept. The saved URL and username can change before signing in
  * again, so expiry records the account itself.
@@ -215,11 +243,17 @@ export function isSessionExpiredError(error) {
  * @returns {{ serverUrl: string, username: string } | null}
  */
 export function expiredSyncSession(settings) {
-  if (settings.syncServerToken !== '' || !settings.syncServerExpiredSession) return null
+  if (settings.syncServerToken !== '' || typeof settings.syncServerExpiredSession !== 'string' ||
+    !settings.syncServerExpiredSession) return null
   try {
-    const [serverUrl, username] = JSON.parse(settings.syncServerExpiredSession)
-    return typeof serverUrl === 'string' && typeof username === 'string' && username !== ''
-      ? { serverUrl, username }
+    const parsed = JSON.parse(settings.syncServerExpiredSession)
+    if (!Array.isArray(parsed)) return null
+    const [serverUrl, username] = parsed
+    // Signing in trims the username, so a padded or blank one can never be
+    // the account that signs in again; a corrupt record must not claim it.
+    return typeof serverUrl === 'string' && typeof username === 'string' &&
+      username !== '' && username === username.trim()
+      ? { serverUrl: normalizeSyncServerUrl(serverUrl), username }
       : null
   } catch {
     return null

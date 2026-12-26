@@ -572,6 +572,21 @@ function sanitizeKeyboardShortcutOverrides(overrides) {
 }
 
 /**
+ * The saved overrides as an object an edit can write into. An imported or
+ * synced value can hold anything (`{"APP":"x"}`, a list, the object itself
+ * instead of its JSON text); reading it raw either throws when the edit
+ * writes through a damaged container, silently drops the edit into a list,
+ * or loses every override the object itself held. Sanitizing first keeps
+ * the usable overrides, including ones from newer versions, and the edit
+ * then rewrites the saved value clean.
+ * @param {string | object} overrides
+ * @returns {object}
+ */
+function getKeyboardShortcutOverrides(overrides) {
+  return JSON.parse(sanitizeKeyboardShortcutOverrides(overrides))
+}
+
+/**
  * @param {object} defaults
  * @param {object} editableOverrides
  * @param {unknown} overrides
@@ -976,6 +991,7 @@ export {
   applyKeyboardShortcutOverrides,
   getConfiguredKeyboardShortcuts,
   getElectronAccelerator,
+  getKeyboardShortcutOverrides,
   isKeyboardShortcutEditable,
   isKeyboardShortcutRange,
   sanitizeKeyboardShortcutOverrides,

@@ -146,6 +146,7 @@ import { computed, nextTick, onDeactivated, ref, useTemplateRef } from 'vue'
 import {
   DefaultKeyboardShortcuts,
   getConfiguredKeyboardShortcuts,
+  getKeyboardShortcutOverrides,
   isKeyboardShortcutEditable,
 } from '../../../constants'
 import { getKeyboardShortcutLabelMappings } from '../../helpers/keyboardShortcutLabels'
@@ -618,7 +619,7 @@ function resolveShortcutConflict(reassign) {
 }
 
 function applyKeyboardShortcut(binding, shortcut, conflicts = []) {
-  const overrides = getKeyboardShortcutOverrides()
+  const overrides = getKeyboardShortcutOverrides(store.getters.getKeyboardShortcuts)
 
   for (const conflict of conflicts) {
     setNestedValue(overrides, conflict.path.split('.'), '')
@@ -718,15 +719,6 @@ function resetKeyboardShortcut(binding) {
   }
 
   applyKeyboardShortcut(binding, defaultShortcut)
-}
-
-function getKeyboardShortcutOverrides() {
-  try {
-    const overrides = JSON.parse(store.getters.getKeyboardShortcuts)
-    return overrides && typeof overrides === 'object' ? overrides : {}
-  } catch {
-    return {}
-  }
 }
 
 function getNestedValue(dictionary, path) {
