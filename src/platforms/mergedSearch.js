@@ -130,7 +130,9 @@ export function createMergedSearch({ sources, signal, onChange, isResultShown = 
       // The same goes for a page whose new results the caller all hides,
       // such as watched or low-view videos.
       const shown = new Set([...results, ...[...arrived.values()].flat()].map(platformResultKey))
-      const addsShown = keys.some((key, resultIndex) => !shown.has(key) && isResultShown(page.results[resultIndex]))
+      // Every new result is judged, not just until the first shown one, so a
+      // caller failing on a later one still fails the page as above.
+      const addsShown = keys.map((key, resultIndex) => !shown.has(key) && isResultShown(page.results[resultIndex])).some(Boolean)
       if (continuation !== state.continuation) progress++
       state.continuation = continuation !== null && continuation === state.continuation ? null : continuation
       state.emptyPages = addsShown ? 0 : state.emptyPages + 1

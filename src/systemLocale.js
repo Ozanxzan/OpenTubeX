@@ -8,7 +8,7 @@ const LANGUAGE_ALIASES = { no: 'nb' }
 // Latin American and US Spanish, and European-norm Portuguese.
 const REGIONAL_CATALOGS = [
   { language: 'es', catalog: 'es-MX', regions: new Set(['419', 'AR', 'BO', 'CL', 'CO', 'CR', 'CU', 'DO', 'EC', 'GT', 'HN', 'MX', 'NI', 'PA', 'PE', 'PR', 'PY', 'SV', 'US', 'UY', 'VE']) },
-  { language: 'pt', catalog: 'pt-PT', regions: new Set(['AO', 'CV', 'GW', 'MO', 'MZ', 'PT', 'ST', 'TL']) },
+  { language: 'pt', catalog: 'pt-PT', regions: new Set(['AO', 'CV', 'GQ', 'GW', 'MO', 'MZ', 'PT', 'ST', 'TL']) },
 ]
 
 /**

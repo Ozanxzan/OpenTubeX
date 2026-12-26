@@ -239,6 +239,7 @@ test('a system locale picks the catalog of its own Spanish or Portuguese norm', 
   assert.equal(resolveSystemLocale('es-CO'), 'es-MX')
   assert.equal(resolveSystemLocale('pt-AO'), 'pt-PT')
   assert.equal(resolveSystemLocale('pt-MZ'), 'pt-PT')
+  assert.equal(resolveSystemLocale('pt-GQ'), 'pt-PT')
   // Exact and bare locales keep their current catalogs.
   assert.equal(resolveSystemLocale('es'), 'es')
   assert.equal(resolveSystemLocale('es-ES'), 'es')

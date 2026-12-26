@@ -235,6 +235,43 @@ test('a page with a malformed result fails like a request, and its retry asks fo
   assert.equal(states.at(-1).errors.size, 0)
 })
 
+test('a caller failing to judge a later result fails the page, and its retry asks for it again', async t => {
+  t.mock.method(console, 'error', () => {})
+  const requests = []
+  const states = []
+  let attempt = 0
+  const search = createMergedSearch({
+    sources: [{
+      id: 'a',
+      search: async continuation => {
+        requests.push(continuation)
+        attempt++
+        return attempt === 1
+          ? { results: [item('a', 1), item('a', 2)], continuation: 'next' }
+          : { results: [item('a', 1)], continuation: null }
+      }
+    }],
+    signal: new AbortController().signal,
+    // Judging stops at the first shown result would never reach the one
+    // that fails, accepting the page and moving past it for good.
+    isResultShown: result => {
+      if (result.item.id === 2) throw new Error('cannot judge')
+      return true
+    },
+    onChange: state => states.push(state)
+  })
+  search.loadMore()
+  await settle()
+  assert.deepEqual([states.at(-1).loading, [...states.at(-1).errors.keys()]], [false, ['a']])
+  assert.deepEqual(states.at(-1).results, [])
+
+  search.retry('a')
+  await settle()
+  assert.deepEqual(requests, [null, null])
+  assert.deepEqual(states.at(-1).results.map(({ item }) => item.id), [1])
+  assert.equal(states.at(-1).errors.size, 0)
+})
+
 test('pauses automatic loading after pages whose results are all hidden, and the button pages on', async t => {
   // The caller hides results, such as watched or low-view YouTube videos,
   // so a page can add results without showing any of them.
