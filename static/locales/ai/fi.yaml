@@ -2141,6 +2141,7 @@ Settings:
     Unlocking: Avataan lukitusta…
   Search Settings: Hae asetuksista
   No Settings Found: Asetuksia ei löytynyt
+  Section Load Error: Tätä asetusosiota ei voitu ladata. Yritä uudelleen.
   Interface Customizer:
     Customize Player: "Mukauta soitinta"
     Preview: "Esikatselu"

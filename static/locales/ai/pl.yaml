@@ -1572,6 +1572,7 @@ Settings:
     Unlocking: Odblokowywanie…
   Search Settings: Przeszukaj ustawienia
   No Settings Found: Nie znaleziono ustawień
+  Section Load Error: Nie udało się wczytać tej sekcji ustawień. Spróbuj ponownie.
   Interface Customizer:
     Customize Player: "Dostosuj odtwarzacz"
     Preview: "Podgląd"

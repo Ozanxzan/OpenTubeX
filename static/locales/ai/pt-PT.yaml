@@ -2116,6 +2116,7 @@ Settings:
     Unlocking: A desbloquear…
   Search Settings: Procurar nas definições
   No Settings Found: Nenhuma definição encontrada
+  Section Load Error: Não foi possível carregar esta secção de definições. Tente novamente.
   Experimental Settings:
     Disable Hardware Acceleration: Desativar aceleração por hardware
   Interface Customizer:

@@ -2147,6 +2147,7 @@ Settings:
     Unlock: Otključaj
     Unlocking: Otključavanje…
   No Settings Found: Nisu pronađene postavke
+  Section Load Error: Ovaj odjeljak postavki nije moguće učitati. Pokušajte ponovno.
   Experimental Settings:
     Disable Hardware Acceleration: Onemogući hardversko ubrzanje
   Interface Customizer:

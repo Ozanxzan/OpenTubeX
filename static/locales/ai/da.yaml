@@ -2191,6 +2191,7 @@ Settings:
     Unlocking: Låser op…
   Search Settings: Søgeindstillinger
   No Settings Found: Ingen indstillinger fundet
+  Section Load Error: Denne indstillingssektion kunne ikke indlæses. Prøv igen.
   Experimental Settings:
     Disable Hardware Acceleration: Deaktiver hardwareacceleration
   Interface Customizer:

@@ -2109,6 +2109,7 @@ Settings:
     Unlock: Déverrouiller
     Unlocking: Déverrouillage…
   No Settings Found: Aucun paramètre trouvé
+  Section Load Error: Impossible de charger cette section des paramètres. Réessayez.
   Interface Customizer:
     Customize Player: "Personnaliser le lecteur"
     Preview: "Aperçu"

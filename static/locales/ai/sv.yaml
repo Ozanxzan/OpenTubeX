@@ -2137,6 +2137,7 @@ Settings:
     Unlock: Lås upp
     Unlocking: Låser upp…
   No Settings Found: Inga inställningar hittades
+  Section Load Error: Det gick inte att läsa in det här inställningsavsnittet. Försök igen.
   Interface Customizer:
     Customize Player: "Anpassa spelaren"
     Preview: "Förhandsvisning"

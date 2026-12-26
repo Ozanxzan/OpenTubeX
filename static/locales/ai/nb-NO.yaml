@@ -2138,6 +2138,7 @@ Settings:
     Unlock: Lås opp
     Unlocking: Låser opp…
   No Settings Found: Fant ingen innstillinger
+  Section Load Error: Denne innstillingsseksjonen kunne ikke lastes. Prøv igjen.
   Interface Customizer:
     Customize Player: "Tilpass avspilleren"
     Preview: "Forhåndsvisning"

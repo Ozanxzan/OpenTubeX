@@ -2168,6 +2168,7 @@ Settings:
     Unlocking: Desbloqueando…
   Search Settings: Buscar na configuración
   No Settings Found: Non se atopou ningún axuste
+  Section Load Error: Non se puido cargar esta sección de axustes. Inténtao de novo.
   Experimental Settings:
     Disable Hardware Acceleration: Desactivar a aceleración por hardware
   Interface Customizer:

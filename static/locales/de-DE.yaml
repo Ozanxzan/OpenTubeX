@@ -2783,6 +2783,7 @@ Settings:
     Signed Out After Restore: Die Synchronisierung wurde abgemeldet, weil diese App-Daten aus einer Sicherung oder von einem anderen Gerät wiederhergestellt wurden. Melde dich erneut an, um dieses Gerät zu synchronisieren.
   Search Settings: Einstellungen durchsuchen
   No Settings Found: Keine Einstellungen gefunden
+  Section Load Error: Dieser Einstellungsbereich konnte nicht geladen werden. Versuche es erneut.
   Advanced Options: "Erweiterte Optionen"
   Related Settings: "Verwandte Einstellungen"
   Turn Off Elsewhere: "Deaktiviere „{setting}“ unter {location}, um das zu ändern."

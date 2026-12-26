@@ -2182,6 +2182,7 @@ Settings:
     Unlocking: பூட்டு திறக்கப்படுகிறது…
   Search Settings: அமைப்புகளைத் தேடு
   No Settings Found: அமைப்புகள் எதுவும் கிடைக்கவில்லை
+  Section Load Error: இந்த அமைப்புகள் பிரிவை ஏற்ற முடியவில்லை. மீண்டும் முயற்சிக்கவும்.
   Experimental Settings:
     Disable Hardware Acceleration: வன்பொருள் முடுக்கத்தை முடக்கு
   Interface Customizer:

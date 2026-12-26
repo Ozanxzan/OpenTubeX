@@ -2008,6 +2008,7 @@ Settings:
     Unlock: Ava
     Unlocking: Avamine…
   No Settings Found: Seadeid ei leitud
+  Section Load Error: Seda seadete jaotist ei saanud laadida. Proovi uuesti.
   Interface Customizer:
     Customize Player: "Kohanda pleierit"
     Preview: "Eelvaade"

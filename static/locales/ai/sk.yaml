@@ -2137,6 +2137,7 @@ Settings:
     Unlock: Odomknúť
     Unlocking: Odomyká sa…
   No Settings Found: Nenašli sa žiadne nastavenia
+  Section Load Error: Túto sekciu nastavení sa nepodarilo načítať. Skúste to znova.
   Interface Customizer:
     Customize Player: "Prispôsobiť prehrávač"
     Preview: "Ukážka"

@@ -2306,6 +2306,7 @@ Settings:
     Unlocking: Låser opp …
   Search Settings: Innstillingar for søk
   No Settings Found: Fann ingen innstillingar
+  Section Load Error: Denne innstillingsseksjonen kunne ikkje lastast. Prøv igjen.
   Experimental Settings:
     Disable Hardware Acceleration: Slå av maskinvareakselerasjon
   Interface Customizer:

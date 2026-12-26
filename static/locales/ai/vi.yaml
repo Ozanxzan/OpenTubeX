@@ -2144,6 +2144,7 @@ Settings:
     Unlocking: Đang mở khóa…
   Search Settings: Tìm trong cài đặt
   No Settings Found: Không tìm thấy cài đặt
+  Section Load Error: Không thể tải mục cài đặt này. Hãy thử lại.
   Interface Customizer:
     Customize Player: "Tùy chỉnh trình phát"
     Preview: "Xem trước"

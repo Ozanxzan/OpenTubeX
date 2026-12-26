@@ -2098,6 +2098,7 @@ Settings:
     Unlocking: Разблокировка…
   Search Settings: Поиск настроек
   No Settings Found: Настройки не найдены
+  Section Load Error: Не удалось загрузить этот раздел настроек. Попробуйте ещё раз.
   Interface Customizer:
     Customize Player: "Настроить проигрыватель"
     Preview: "Предпросмотр"

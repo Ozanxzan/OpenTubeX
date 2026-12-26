@@ -2144,6 +2144,7 @@ Settings:
     Unlock: Aflæsa
     Unlocking: Aflæsi…
   No Settings Found: Engar stillingar fundust
+  Section Load Error: Ekki tókst að hlaða þessum stillingahluta. Reyndu aftur.
   Interface Customizer:
     Customize Player: "Sérsníða spilara"
     Preview: "Forskoðun"

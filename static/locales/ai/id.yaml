@@ -2139,6 +2139,7 @@ Settings:
     Unlock: Buka kunci
     Unlocking: Membuka kunci…
   No Settings Found: Pengaturan tidak ditemukan
+  Section Load Error: Bagian pengaturan ini tidak dapat dimuat. Coba lagi.
   Interface Customizer:
     Customize Player: "Sesuaikan pemutar"
     Preview: "Pratinjau"

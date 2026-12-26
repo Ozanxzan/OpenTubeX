@@ -2172,6 +2172,7 @@ Settings:
     Unlocking: Ontgrendelen…
   Search Settings: Instellingen zoeken
   No Settings Found: Geen instellingen gevonden
+  Section Load Error: Dit instellingengedeelte kon niet worden geladen. Probeer het opnieuw.
   Experimental Settings:
     Disable Hardware Acceleration: Hardwareversnelling uitschakelen
   Interface Customizer:

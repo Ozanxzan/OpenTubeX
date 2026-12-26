@@ -2138,6 +2138,7 @@ Settings:
     Unlock: 解鎖
     Unlocking: 正在解鎖…
   No Settings Found: 找不到設定
+  Section Load Error: 無法載入此設定區段。請再試一次。
   Interface Customizer:
     Customize Player: "自訂播放器"
     Preview: "預覽"

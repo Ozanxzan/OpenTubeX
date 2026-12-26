@@ -2090,6 +2090,7 @@ Settings:
     Unlock: Desbloquear
     Unlocking: A desbloquear…
   No Settings Found: Nenhuma configuração encontrada
+  Section Load Error: Não foi possível carregar esta seção de configurações. Tente novamente.
   Interface Customizer:
     Customize Player: "Personalizar player"
     Preview: "Prévia"

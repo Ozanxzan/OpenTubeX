@@ -2160,6 +2160,7 @@ Settings:
     Unlock: Kilidi aç
     Unlocking: Kilid açılır…
   No Settings Found: Tənzimləmə tapılmadı
+  Section Load Error: Bu parametrlər bölməsi yüklənə bilmədi. Yenidən cəhd edin.
   Interface Customizer:
     Customize Player: "Oynadıcını fərdiləşdir"
     Preview: "Önizləmə"

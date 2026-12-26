@@ -2453,6 +2453,7 @@ Settings:
     Unlocking: Odklepanje …
   Search Settings: Iskanje po nastavitvah
   No Settings Found: Ni najdenih nastavitev
+  Section Load Error: Tega razdelka z nastavitvami ni bilo mogoče naložiti. Poskusite znova.
   Password Settings:
     Failed to Save Password: "Gesla ni bilo mogoče shraniti."
     Confirm Password: "Potrdite geslo"

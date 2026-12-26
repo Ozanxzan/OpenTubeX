@@ -2138,6 +2138,7 @@ Settings:
     Unlock: Розблокувати
     Unlocking: Розблокування…
   No Settings Found: Налаштувань не знайдено
+  Section Load Error: Не вдалося завантажити цей розділ налаштувань. Спробуйте ще раз.
   Interface Customizer:
     Customize Player: "Налаштувати програвач"
     Preview: "Попередній перегляд"

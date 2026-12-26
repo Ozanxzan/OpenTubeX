@@ -2137,6 +2137,7 @@ Settings:
     Unlock: Sblocca
     Unlocking: Sblocco in corso…
   No Settings Found: Nessuna impostazione trovata
+  Section Load Error: Impossibile caricare questa sezione delle impostazioni. Riprova.
   Interface Customizer:
     Customize Player: "Personalizza il lettore"
     Preview: "Anteprima"

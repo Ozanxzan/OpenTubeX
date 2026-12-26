@@ -109,7 +109,7 @@
               v-if="subpageTitle"
               type="button"
               class="settingsBreadcrumbParent"
-              @click="closeAllSubpages"
+              @click="returnFromSubpages"
             >
               <FtIcon
                 class="settingsBreadcrumbCategoryIcon"
@@ -142,7 +142,7 @@
               <button
                 type="button"
                 class="settingsBreadcrumbParent"
-                @click="closeSubpagesFrom(depth + 1)"
+                @click="returnFromSubpages(depth + 1)"
               >
                 <FtIcon
                   v-if="parent.icon"
@@ -364,11 +364,11 @@
                   :aria-selected="activeSectionTab === tab.id"
                   :tabindex="activeSectionTab === tab.id ? 0 : -1"
                   :data-settings-tab="tab.id"
-                  @click="activateSectionTab(tab.id)"
-                  @keydown.left.prevent="activateSectionTab(activeSettingsSection.tabs.at(index - 1).id, true)"
-                  @keydown.right.prevent="activateSectionTab(activeSettingsSection.tabs[(index + 1) % activeSettingsSection.tabs.length].id, true)"
-                  @keydown.home.prevent="activateSectionTab(activeSettingsSection.tabs[0].id, true)"
-                  @keydown.end.prevent="activateSectionTab(activeSettingsSection.tabs.at(-1).id, true)"
+                  @click="activateSectionTab(tab.id, false, true)"
+                  @keydown.left.prevent="activateSectionTab(activeSettingsSection.tabs.at(index - 1).id, true, true)"
+                  @keydown.right.prevent="activateSectionTab(activeSettingsSection.tabs[(index + 1) % activeSettingsSection.tabs.length].id, true, true)"
+                  @keydown.home.prevent="activateSectionTab(activeSettingsSection.tabs[0].id, true, true)"
+                  @keydown.end.prevent="activateSectionTab(activeSettingsSection.tabs.at(-1).id, true, true)"
                 >
                   <FtIcon
                     :icon="tab.icon"
@@ -383,6 +383,9 @@
               :id="pinnedTargetId"
               class="settingsContentPinned"
               :class="settingsContentTransitionClass"
+              @pointerdown="handleShownSettingsInteraction"
+              @keydown="handleShownSettingsInteraction"
+              @wheel.passive="handleShownSettingsInteraction"
             />
             <div
               ref="settingsContentRef"
@@ -393,7 +396,11 @@
                 { highlightChangedSettings }
               ]"
               tabindex="-1"
+              :aria-busy="Boolean(activeSection && !activeSettingsSectionComponent && !isSectionTabListOpen && settingsSearchQuery === '') || undefined"
               @scroll.passive="clampSettingsContentScroll"
+              @pointerdown="handleShownSettingsInteraction"
+              @keydown="handleShownSettingsInteraction"
+              @wheel.passive="handleShownSettingsInteraction"
             >
               <FtDataScopeNotice
                 settings
@@ -410,8 +417,8 @@
                 @navigate-to-section="openSectionTab"
               />
               <component
-                :is="activeSettingsSection.component"
-                v-else-if="activeSettingsSection"
+                :is="activeSettingsSectionComponent"
+                v-else-if="activeSettingsSection && activeSettingsSectionComponent"
                 :id="activeSettingsSection.tabs ? sectionTabPanelId : undefined"
                 :key="activeSettingsSection.renderKey ?? activeSettingsSection.type"
                 :active-tab="activeSectionTab"
@@ -495,6 +502,9 @@
             v-overlay-scrollbars
             class="settingsSubpageScroll"
             :class="{ settingsSubpageFlush: subpageFlush, highlightChangedSettings }"
+            @pointerdown="handleShownSettingsInteraction"
+            @keydown="handleShownSettingsInteraction"
+            @wheel.passive="handleShownSettingsInteraction"
           />
         </template>
       </SettingsView>
@@ -562,21 +572,10 @@ import {
 import { useI18n } from 'vue-i18n'
 import { tmWithFallback } from '../../i18n/index'
 
-import DownloadsSection from '../../components/Settings/Downloads/DownloadsSection.vue'
-import DataSection from '../../components/Settings/Data/DataSection.vue'
-import AccountsSection from '../../components/Settings/Accounts/AccountsSection.vue'
 import PasswordDialog from '../../components/PasswordDialog/PasswordDialog.vue'
 import FtSettingsMenu from '../../components/FtSettingsMenu/FtSettingsMenu.vue'
 import FtStatusMessage from '../../components/FtStatusMessage/FtStatusMessage.vue'
 import FtKeyboardShortcutPrompt from '../../components/FtKeyboardShortcutPrompt/FtKeyboardShortcutPrompt.vue'
-import AddOnsSection from '../../components/Settings/AddOns/AddOnsSection.vue'
-import AdvancedSection from '../../components/Settings/Advanced/AdvancedSection.vue'
-import AppearanceSection from '../../components/Settings/Appearance/AppearanceSection.vue'
-import FocusSection from '../../components/Settings/Focus/FocusSection.vue'
-import GeneralSection from '../../components/Settings/General/GeneralSection.vue'
-import PlaybackSection from '../../components/Settings/Playback/PlaybackSection.vue'
-import PrivacySection from '../../components/Settings/Privacy/PrivacySection.vue'
-import SubscriptionsSection from '../../components/Settings/Subscriptions/SubscriptionsSection.vue'
 import ProfileSettings from '../ProfileSettings/ProfileSettings.vue'
 import About from '../About/About.vue'
 import Downloads from '../Downloads/Downloads.vue'
@@ -608,6 +607,8 @@ import {
 import { SETTINGS_SEARCH_SUBPAGE_TITLES } from '../../helpers/settings-search-config'
 import { isComposingKey } from '../../helpers/imeComposition'
 import { isRendered } from '../../helpers/rendered'
+import { showToast } from '../../helpers/utils'
+import { createSettingsSectionLoader } from '../../helpers/settingsSectionLoader'
 
 const USING_ELECTRON = !!process.env.IS_ELECTRON
 // Short queries match hundreds of settings, so search renders the best ones
@@ -794,6 +795,7 @@ const showMinimizeButton = computed(() => {
   return !store.getters.getMoveSettingsToAppHeader
 })
 const isKeyboardShortcutPromptOpen = computed(() => store.getters.getIsKeyboardShortcutPromptShown)
+const isSettingsWindowMinimized = computed(() => store.getters.getSettingsWindowMinimized)
 const windowTitle = computed(() => {
   if (isAboutOpen.value) return t('About.About')
   if (isDownloadsOpen.value) return t('Settings.Download Settings.Download Settings')
@@ -803,18 +805,49 @@ const standaloneViewIcon = computed(() => isDownloadsOpen.value
   ? ['fas', 'download']
   : ['fas', 'circle-info'])
 
-const SETTINGS_SECTION_COMPONENTS = {
-  general: GeneralSection,
-  appearance: AppearanceSection,
-  playback: PlaybackSection,
-  'add-ons': AddOnsSection,
-  subscriptions: SubscriptionsSection,
-  download: DownloadsSection,
-  focus: FocusSection,
-  privacy: PrivacySection,
-  data: DataSection,
-  sync: AccountsSection,
-  advanced: AdvancedSection
+/** @type {import('vue').ShallowRef<Record<string, object>>} */
+const loadedSettingsSections = shallowRef({})
+const settingsSectionLoader = createSettingsSectionLoader(undefined, (sectionType, component) => {
+  loadedSettingsSections.value = { ...loadedSettingsSections.value, [sectionType]: component }
+})
+const preloadActiveSettingsSectionRequests = new WeakSet()
+const reportedSettingsSectionLoadErrors = new WeakSet()
+let settingsNavigationGeneration = 0
+/** @type {string | null} */
+let pendingSettingsNavigationSection = null
+
+/** Loads a section before it is shown, reporting whether it can be shown. */
+async function preloadSettingsSection(sectionType) {
+  try {
+    await settingsSectionLoader.load(sectionType)
+  } catch (error) {
+    console.error(`Failed to load the ${sectionType} settings section`, error)
+    return false
+  }
+  // The section element only exists once its component has rendered.
+  if (activeSection.value === sectionType) nextTick(observeActiveSettingsSection)
+  return true
+}
+
+function showSettingsSectionLoadError() {
+  showToast({ message: t('Settings.Section Load Error'), icon: ['fas', 'circle-exclamation'] })
+}
+
+function cancelPendingSettingsNavigation() {
+  settingsNavigationGeneration++
+  pendingSettingsNavigationSection = null
+}
+
+/**
+ * Using the section already shown supersedes a section still loading, which
+ * would otherwise replace it, close its subpages and move focus on arrival.
+ * @param {Event} event
+ */
+function handleShownSettingsInteraction(event) {
+  // Enter on a search result starts its navigation in the list's own keydown
+  // handler, which this would cancel as the event bubbles past the content.
+  if (event.type === 'keydown' && event.target.closest?.('.settingsSearchResults')) return
+  cancelPendingSettingsNavigation()
 }
 // Keys that make the kept-alive category render again after a change to what it shows
 const SETTINGS_SECTION_RENDER_KEYS = {
@@ -839,7 +872,6 @@ const settingsSectionComponents = computed(() => getSettingsCategories({
   title: t(titleKey),
   // eslint-disable-next-line @intlify/vue-i18n/no-dynamic-keys
   description: t(descriptionKey),
-  component: SETTINGS_SECTION_COMPONENTS[category.type],
   ...(tabs && {
     // eslint-disable-next-line @intlify/vue-i18n/no-dynamic-keys
     tabs: tabs.map(({ labelKey, ...tab }) => ({ ...tab, label: t(labelKey) }))
@@ -871,6 +903,8 @@ provide(settingsSearchNavigationKey, {
   },
   async open({ section, match }) {
     const target = await openSearchResult(section, match)
+    // The section could not load, so the search and its focus stay as they are.
+    if (target === false) return
     const focusable = 'button, input, select, textarea, [tabindex]'
     // Prefer the form field over label-row buttons, such as tooltip triggers
     // that open their tooltip on focus.
@@ -951,6 +985,9 @@ function getSettingsSearchLocation(section, match) {
 const activeSettingsSection = computed(() => {
   return settingsSectionComponents.value.find(({ type }) => type === activeSection.value) ?? null
 })
+const activeSettingsSectionComponent = computed(() => (
+  activeSection.value ? loadedSettingsSections.value[activeSection.value] ?? null : null
+))
 const activeSectionTab = computed(() => {
   const section = activeSettingsSection.value
   if (!section?.tabs) return undefined
@@ -1090,6 +1127,9 @@ onActivated(() => {
   })
 })
 onDeactivated(() => {
+  // However the window closed, a loading section must not switch sections,
+  // clear the search or move focus into the hidden window on arrival.
+  cancelPendingSettingsNavigation()
   windowActive.value = false
   if (!settingsWindowMorphing.value) {
     preserveScrollPositions()
@@ -1119,9 +1159,13 @@ watch(settingsWindowMorphing, (morphing) => {
 })
 
 watch(isProfileManagerOpen, (open) => {
-  if (!open) setInitialSection()
+  if (!open) {
+    setInitialSection()
+    preloadActiveSettingsSection()
+  }
 })
 watch(() => store.getters.getSettingsWindowView, async (view, previousView) => {
+  cancelPendingSettingsNavigation()
   if (['about', 'downloads'].includes(view) && !['about', 'downloads'].includes(previousView)) {
     preserveScrollPositions(false)
   }
@@ -1131,19 +1175,58 @@ watch(() => store.getters.getSettingsWindowView, async (view, previousView) => {
   await nextTick()
   if (view !== store.getters.getSettingsWindowView) return
   if (!['about', 'downloads'].includes(view)) {
+    preloadActiveSettingsSection()
     if (unlocked.value) restorePreservedScrollPositions()
     return
   }
   const scrollViewport = standaloneScrollRef.value
   if (scrollViewport) restoreOverlayScrollTop(scrollViewport, 0)
 })
+/** Preloads the shown section, such as the remembered one Settings opens on. */
+function preloadActiveSettingsSection() {
+  const section = activeSection.value
+  // A section behind the password, a standalone view, the profile manager or
+  // the shortcuts loads when it is shown again, not before it can be seen.
+  if (!section || loadedSettingsSections.value[section] ||
+    !canNavigateSettings.value || isSettingsWindowMinimized.value || isStandaloneViewOpen.value ||
+    isProfileManagerOpen.value || isKeyboardShortcutPromptOpen.value ||
+    !settingsSectionComponents.value.some(({ type }) => type === section)) return
+  const existingRequest = settingsSectionLoader.request(section)
+  if (existingRequest && preloadActiveSettingsSectionRequests.has(existingRequest)) return
+  const result = preloadSettingsSection(section)
+  const request = settingsSectionLoader.request(section)
+  if (request) preloadActiveSettingsSectionRequests.add(request)
+  result.then((loaded) => {
+    // A pending navigation reports its own failure and replaces this section
+    // on success, and a navigation to this section may already have reported
+    // this same request's failure.
+    if (!loaded && activeSection.value === section && pendingSettingsNavigationSection === null &&
+      !(request && reportedSettingsSectionLoadErrors.has(request)) &&
+      canNavigateSettings.value && !isSettingsWindowMinimized.value && !isStandaloneViewOpen.value &&
+      !isProfileManagerOpen.value && !isKeyboardShortcutPromptOpen.value) {
+      if (request) reportedSettingsSectionLoadErrors.add(request)
+      showSettingsSectionLoadError()
+    }
+  })
+}
+// Showing the section again retries a load that failed while it was hidden,
+// such as one that failed after the window closed or behind the shortcuts.
+watch([canNavigateSettings, isSettingsWindowMinimized, isStandaloneViewOpen, isProfileManagerOpen,
+  isKeyboardShortcutPromptOpen],
+([canNavigate, minimized, standalone, profile, shortcuts]) => {
+  if (shortcuts) cancelPendingSettingsNavigation()
+  else if (canNavigate && !minimized && !standalone && !profile) preloadActiveSettingsSection()
+})
+
 watch(activeSection, (section) => {
   clearPendingContentScrollTop()
   if (section !== null) {
     store.commit('rememberSettingsWindowSection', section)
+    preloadActiveSettingsSection()
   }
   nextTick(observeActiveSettingsSection)
 })
+preloadActiveSettingsSection()
 // The tab list and the tab it opens replace each other in the content viewport
 watch(isSectionTabListOpen, () => nextTick(observeActiveSettingsSection))
 let handledSectionRequest = null
@@ -1159,18 +1242,24 @@ watch([
   const { section } = request
   const location = resolveSettingsSection(section, request.subpage)
   if (settingsSectionComponents.value.some(candidate => candidate.type === location.category)) {
-    navigateToSection(location.category)
+    if (!await navigateToSection(location.category)) return
   }
+  // Interacting with the shown section, searching or going back supersedes
+  // the rest of this request, as it does a section still loading.
+  const generation = settingsNavigationGeneration
   const tab = request.tab ?? location.tab
   if (tab) {
     await activateSectionTab(tab)
+    if (generation !== settingsNavigationGeneration) return
   }
   if (request.subpage) {
     sectionTabOpen.value = true
     await nextTick()
+    if (generation !== settingsNavigationGeneration) return
     settingsContentRef.value?.querySelector(`[data-settings-subpage="${request.subpage}"]`)?.click()
     // The subpage replaces the focused search field, so keep focus in the window for Escape
     await nextTick()
+    if (generation !== settingsNavigationGeneration) return
     settingsWindowRef.value?.focus({ preventScroll: true })
   }
 }, { immediate: true })
@@ -1179,7 +1268,10 @@ watch([() => props.searchTarget, canNavigateSettings], async ([target, canNaviga
   await nextTick()
   if (!canNavigateSettings.value || target !== props.searchTarget) return
   const opened = await openSearchResult(target.section, target)
-  if (opened && canNavigateSettings.value && target === props.searchTarget) {
+  // A section that could not load, or a navigation the user superseded, is
+  // done: keeping the target would jump to it on the next window opening.
+  if (target === props.searchTarget &&
+    (opened === false || (opened && canNavigateSettings.value))) {
     emit('search-target-opened', target)
   }
 }, { immediate: true })
@@ -1365,6 +1457,7 @@ function handleUnlock() {
   unlocked.value = true
   nextTick(() => {
     setInitialSection()
+    preloadActiveSettingsSection()
     restorePreservedScrollPositions()
   })
 }
@@ -1385,7 +1478,27 @@ function getRememberedSection() {
     : settingsSectionComponents.value[0].type
 }
 
-function navigateToSection(sectionType) {
+async function navigateToSection(sectionType) {
+  const generation = ++settingsNavigationGeneration
+  if (!loadedSettingsSections.value[sectionType]) {
+    pendingSettingsNavigationSection = sectionType
+    const loading = preloadSettingsSection(sectionType)
+    const request = settingsSectionLoader.request(sectionType)
+    const loaded = await loading
+    if (generation !== settingsNavigationGeneration) return false
+    pendingSettingsNavigationSection = null
+    if (!loaded) {
+      // Nothing has moved yet, so search results and focus stay as they are.
+      // The shown section's preload may already have reported this request.
+      if (!(request && reportedSettingsSectionLoadErrors.has(request))) {
+        if (request) reportedSettingsSectionLoadErrors.add(request)
+        showSettingsSectionLoadError()
+      }
+      return false
+    }
+  } else {
+    pendingSettingsNavigationSection = null
+  }
   const previousSection = activeSection.value
   const content = settingsContentRef.value
   const resetScroll = previousSection !== sectionType && content &&
@@ -1426,13 +1539,19 @@ function navigateToSection(sectionType) {
       focusTarget?.focus({ preventScroll: true })
     })
   }
+  return true
 }
 
 /**
  * @param {string} tab
  * @param {boolean} [focus]
+ * @param {boolean} [fromUser]
  */
-async function activateSectionTab(tab, focus = false) {
+async function activateSectionTab(tab, focus = false, fromUser = false) {
+  if (fromUser) cancelPendingSettingsNavigation()
+  // Opening a tab of a section whose load failed, such as from its tab list,
+  // retries the load instead of showing an empty panel.
+  preloadActiveSettingsSection()
   const section = activeSettingsSection.value
   if (!section?.tabs?.some(({ id }) => id === tab)) return
   const changed = activeSectionTab.value !== tab
@@ -1463,6 +1582,7 @@ function handleSectionTabsFit(fits, resized) {
 
 /** @param {string} tab */
 async function openSectionTab(tab) {
+  cancelPendingSettingsNavigation()
   clearPendingContentScrollTop()
   await activateSectionTab(tab)
   const content = settingsContentRef.value
@@ -1473,6 +1593,7 @@ async function openSectionTab(tab) {
 }
 
 function closeSectionTab() {
+  cancelPendingSettingsNavigation()
   const tab = activeSectionTab.value
   clearPendingContentScrollTop()
   sectionTabOpen.value = false
@@ -1535,12 +1656,17 @@ async function animateSettingsElement(elementRef, classRef, className) {
 }
 
 async function openSearchResult(sectionType, match) {
+  if (!await navigateToSection(sectionType)) return false
+  // Interacting with the shown section, searching or going back supersedes
+  // opening the result's tab, subpage and highlight, as it does the load.
+  const generation = settingsNavigationGeneration
+  const superseded = () => generation !== settingsNavigationGeneration
   clearPendingContentScrollTop()
   preservedScrollPositions = preservedScrollPositions.filter(({ element }) => element !== settingsContentRef.value)
-  navigateToSection(sectionType)
   // Results are on a tab, so a category that lists its tabs opens one to search it
   sectionTabOpen.value = true
   await nextTick()
+  if (superseded()) return false
 
   const { label } = match
   const normalizedLabel = normalizeSearchText(label.trim())
@@ -1548,19 +1674,23 @@ async function openSearchResult(sectionType, match) {
   if (searchTab) {
     await activateSectionTab(searchTab)
     await nextTick()
+    if (superseded()) return false
   }
 
   if (match.subpage) {
     settingsContentRef.value?.querySelector(`[data-settings-subpage="${match.subpage}"]`)?.click()
     await nextTick()
+    if (superseded()) return false
     if (match.subpageTab) {
       settingsSubpageContentRef.value?.querySelector(`[data-settings-subpage-tab="${match.subpageTab}"]`)?.click()
       // Tabs whose labels don't fit open as a subpage of their own, which is known once they are laid out.
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+      if (superseded()) return false
     }
     if (match.subpagePreviewMode) {
       settingsSubpageContentRef.value?.querySelector(`[data-preview-mode="${match.subpagePreviewMode}"]`)?.click()
       await nextTick()
+      if (superseded()) return false
     }
   }
   // The opened category or subpage replaces the result and the search field,
@@ -1659,6 +1789,7 @@ async function openSearchResult(sectionType, match) {
       if (id === searchedTab) continue
       await activateSectionTab(id)
       await nextTick()
+      if (superseded()) return false
       target = findTargetInDisclosures()
       if (target) break
     }
@@ -1671,6 +1802,7 @@ async function openSearchResult(sectionType, match) {
     for (const tab of content.querySelectorAll('[data-settings-subpage-tab]:not([aria-selected="true"])')) {
       tab.click()
       await nextTick()
+      if (superseded()) return false
       target = findTargetInDisclosures()
       if (target) break
     }
@@ -1678,6 +1810,7 @@ async function openSearchResult(sectionType, match) {
     if (!target) selectedTab?.click()
   }
   if (!target) return
+  if (superseded()) return false
 
   target.scrollIntoView({ block: 'center', behavior: 'smooth' })
   // Clear the previous result's highlight, and restart the animation if the
@@ -1688,6 +1821,7 @@ async function openSearchResult(sectionType, match) {
   searchHighlightTarget = target
   await new Promise(resolve => requestAnimationFrame(resolve))
   // A newer search took over during the frame.
+  if (superseded()) return false
   if (searchHighlightTarget !== target) return target
   target.classList.add('settingsSearchTarget')
   if (searchHighlightTimer !== null) clearTimeout(searchHighlightTimer)
@@ -1752,6 +1886,7 @@ function handleSearchResultKeydown(event) {
 }
 
 function handleSettingsSearch(value) {
+  cancelPendingSettingsNavigation()
   clearPendingContentScrollTop()
   // FtInput emits the current text even while the keyboard is composing.
   settingsSearchQuery.value = value
@@ -1765,6 +1900,7 @@ function handleSettingsSearch(value) {
 }
 
 function goBack() {
+  cancelPendingSettingsNavigation()
   if (canReturnFromDownloads.value) {
     store.dispatch('showSettingsWindowRoot')
     nextTick(() => {
@@ -1787,6 +1923,7 @@ function goBack() {
 }
 
 function returnToSettingsMenu() {
+  cancelPendingSettingsNavigation()
   if (isKeyboardShortcutPromptOpen.value) {
     store.dispatch('hideKeyboardShortcutPrompt')
     if (!isInDesktopView.value) {
@@ -1839,6 +1976,7 @@ function getAndroidBackTarget() {
   const page = settingsPageRef.value
   const view = page && getVisibleSettingsView(page)
   if (!view) return null
+  cancelPendingSettingsNavigation()
   let element = view
   let previous = getAndroidBackReveal()
   let position = { top: 0, inline: 0 }
@@ -1917,13 +2055,21 @@ async function setBackReveal(view, position) {
   return { page: view, scrim: settingsPageRef.value?.querySelector(':scope > .settingsBackScrim') ?? null }
 }
 
+/** @param {number} [depth] */
+function returnFromSubpages(depth = 0) {
+  cancelPendingSettingsNavigation()
+  closeSubpagesFrom(depth)
+}
+
 function returnToCategory() {
+  cancelPendingSettingsNavigation()
   closeAllSubpages()
   if (openSectionTabItem.value) closeSectionTab()
 }
 
 function showKeyboardShortcutPrompt() {
   if (!canNavigateSettings.value) return
+  cancelPendingSettingsNavigation()
   store.dispatch('showKeyboardShortcutPrompt')
 }
 
@@ -1946,10 +2092,12 @@ function handleResize(width) {
 }
 
 function closeSettings() {
+  cancelPendingSettingsNavigation()
   store.dispatch('closeSettingsWindowToIcon')
 }
 
 function minimizeSettings() {
+  cancelPendingSettingsNavigation()
   store.dispatch('minimizeSettingsWindow')
 }
 

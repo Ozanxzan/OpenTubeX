@@ -2137,6 +2137,7 @@ Settings:
     Unlock: ロック解除
     Unlocking: ロックを解除中…
   No Settings Found: 設定が見つかりません
+  Section Load Error: この設定セクションを読み込めませんでした。もう一度お試しください。
   Interface Customizer:
     Customize Player: "プレーヤーをカスタマイズ"
     Preview: "プレビュー"

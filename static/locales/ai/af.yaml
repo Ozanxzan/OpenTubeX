@@ -2423,6 +2423,7 @@ Settings:
     Unlocking: Ontsluit…
   Search Settings: Soek instellings
   No Settings Found: Geen instellings gevind nie
+  Section Load Error: Hierdie instellingsafdeling kon nie gelaai word nie. Probeer weer.
   Password Settings:
     Failed to Save Password: Kon nie wagwoord stoor nie.
     Confirm Password: Bevestig wagwoord

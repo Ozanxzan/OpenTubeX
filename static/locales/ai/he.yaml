@@ -2172,6 +2172,7 @@ Settings:
     Unlocking: הנעילה מתבטלת…
   Search Settings: חיפוש בהגדרות
   No Settings Found: לא נמצאו הגדרות
+  Section Load Error: לא ניתן היה לטעון את מקטע ההגדרות הזה. נסו שוב.
   Experimental Settings:
     Disable Hardware Acceleration: השבתת האצת חומרה
   Interface Customizer:

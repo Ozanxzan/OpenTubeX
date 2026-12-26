@@ -2137,6 +2137,7 @@ Settings:
     Unlock: Feloldás
     Unlocking: Feloldás…
   No Settings Found: Nem találhatók beállítások
+  Section Load Error: Ezt a beállítási szakaszt nem sikerült betölteni. Próbálja újra.
   Interface Customizer:
     Customize Player: "Lejátszó testreszabása"
     Preview: "Előnézet"

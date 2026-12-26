@@ -2139,6 +2139,7 @@ Settings:
     Unlocking: Отключване…
   Search Settings: Настройки за търсене
   No Settings Found: Няма намерени настройки
+  Section Load Error: Този раздел с настройки не можа да се зареди. Опитайте отново.
   Experimental Settings:
     Disable Hardware Acceleration: Изключване на хардуерното ускорение
   Interface Customizer:

@@ -2138,6 +2138,7 @@ Settings:
     Unlock: Kilidi aç
     Unlocking: Kilit açılıyor…
   No Settings Found: Ayar bulunamadı
+  Section Load Error: Bu ayarlar bölümü yüklenemedi. Tekrar deneyin.
   Interface Customizer:
     Customize Player: "Oynatıcıyı özelleştir"
     Preview: "Önizleme"

@@ -2188,6 +2188,7 @@ Settings:
     Unlocking: Откључавање…
   Search Settings: Подешавања претраге
   No Settings Found: Нису пронађена подешавања
+  Section Load Error: Овај одељак подешавања није могуће учитати. Покушајте поново.
   Experimental Settings:
     Disable Hardware Acceleration: Онемогући хардверско убрзање
   Interface Customizer:

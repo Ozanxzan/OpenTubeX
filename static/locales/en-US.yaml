@@ -3096,6 +3096,7 @@ Settings:
     Unlocking: Unlocking…
   Search Settings: Search settings
   No Settings Found: No settings found
+  Section Load Error: This settings section could not be loaded. Try again.
   Password Settings:
     Failed to Save Password: "Failed to save password."
     Confirm Password: "Confirm password"

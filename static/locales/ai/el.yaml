@@ -2146,6 +2146,7 @@ Settings:
     Unlocking: Ξεκλείδωμα…
   Search Settings: Αναζήτηση ρυθμίσεων
   No Settings Found: Δεν βρέθηκαν ρυθμίσεις
+  Section Load Error: Δεν ήταν δυνατή η φόρτωση αυτής της ενότητας ρυθμίσεων. Δοκιμάστε ξανά.
   Experimental Settings:
     Disable Hardware Acceleration: Απενεργοποίηση επιτάχυνσης υλικού
   Interface Customizer:

@@ -2114,6 +2114,7 @@ Settings:
     Unlocking: فتح…
   Search Settings: إعدادات البحث
   No Settings Found: لم يتم العثور على إعدادات
+  Section Load Error: تعذر تحميل قسم الإعدادات هذا. حاول مرة أخرى.
   Experimental Settings:
     Disable Hardware Acceleration: تعطيل تسريع الأجهزة
   Interface Customizer:

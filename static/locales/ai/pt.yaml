@@ -2138,6 +2138,7 @@ Settings:
     Unlock: Desbloquear
     Unlocking: A desbloquear…
   No Settings Found: Nenhuma definição encontrada
+  Section Load Error: Não foi possível carregar esta secção de definições. Tente novamente.
   Interface Customizer:
     Customize Player: "Personalizar reprodutor"
     Preview: "Pré-visualização"

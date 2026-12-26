@@ -2146,6 +2146,7 @@ Settings:
     Unlocking: Wrthi'n datgloi…
   Search Settings: Gosodiadau chwilio
   No Settings Found: Ni chanfuwyd unrhyw osodiadau
+  Section Load Error: "Ni ellid llwytho'r adran osodiadau hon. Rhowch gynnig arall arni."
   Experimental Settings:
     Disable Hardware Acceleration: Analluogi cyflymiad caledwedd
   Interface Customizer:

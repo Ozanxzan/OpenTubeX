@@ -2139,6 +2139,7 @@ Settings:
     Unlock: Deblochează
     Unlocking: Se deblochează…
   No Settings Found: Nu s-au găsit setări
+  Section Load Error: Această secțiune de setări nu a putut fi încărcată. Încercați din nou.
   Interface Customizer:
     Customize Player: "Personalizează playerul"
     Preview: "Previzualizare"

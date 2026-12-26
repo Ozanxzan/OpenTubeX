@@ -2521,6 +2521,7 @@ Settings:
     Unlocking: S'està desbloquejant…
   Search Settings: Cerca a la configuració
   No Settings Found: No s'ha trobat cap opció
+  Section Load Error: "No s'ha pogut carregar aquesta secció de configuració. Torna-ho a provar."
   Password Settings:
     Failed to Save Password: "No s’ha pogut desar la contrasenya."
     Confirm Password: "Confirma la contrasenya"

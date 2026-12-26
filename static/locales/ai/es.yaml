@@ -2087,6 +2087,7 @@ Settings:
     Unlocking: Desbloqueando…
   Search Settings: Buscar ajustes
   No Settings Found: No se encontraron ajustes
+  Section Load Error: No se pudo cargar esta sección de ajustes. Inténtalo de nuevo.
   Interface Customizer:
     Customize Player: "Personalizar reproductor"
     Preview: "Vista previa"
