@@ -83,4 +83,23 @@ test('music tracks and storyboards examine only a legitimate list', async () => 
   assert.equal(legit.musicTracks.length, 50)
   assert.equal(legit.musicTracks.at(-1).song, 'Song 49')
   assert.deepEqual(legit.storyboards, Array.from({ length: 4 }, () => board))
+
+  // The credited fields are cut like a title or display name at the same
+  // boundary, so an absurd one is not retained in the video object whole,
+  // while fields at the bound and absent fields stay as sent
+  const long = 'x'.repeat(100_000)
+  const credited = await getVideoInformation({
+    musicTracks: [
+      { song: long, artist: long, album: long, license: long },
+      { song: 's'.repeat(500), artist: 'a'.repeat(200), album: 'b'.repeat(500), license: 'l'.repeat(500) },
+      { song: 42, artist: {}, album: null },
+    ]
+  })
+  assert.deepEqual(credited.musicTracks.map(({ song, artist, album, license }) => [song.length, artist.length, album.length, license?.length]), [
+    [500, 200, 500, 500],
+    [500, 200, 500, 500],
+    [0, 0, 0, undefined],
+  ])
+  assert.equal(credited.musicTracks[1].song, 's'.repeat(500))
+  assert.equal(credited.musicTracks[1].artist, 'a'.repeat(200))
 })

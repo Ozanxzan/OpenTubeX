@@ -29,6 +29,7 @@ import {
 } from './yattee.js'
 import i18n from '../../i18n/index'
 import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText } from '../../../platforms/request.js'
+import { boundedText, MAX_DISPLAY_NAME_LENGTH, MAX_TITLE_LENGTH } from '../../../platforms/normalize.js'
 import { SEARCH_CHAR_LIMIT } from '../../../constants'
 import { normalizeSearchSuggestions } from './search-suggestions.js'
 import { boundedMediaUrl, limitMediaList, MAX_ALLOWED_REGIONS, MAX_CAPTION_TRACKS, MAX_CHANNEL_TABS, MAX_LATEST_VIDEOS, MAX_MEDIA_FORMATS, MAX_MUSIC_TRACKS, MAX_PAGE_ENTRIES, MAX_PLAYLIST_PAGE_VIDEOS, MAX_RECOMMENDED_VIDEOS, MAX_RELATED_CHANNELS, MAX_THUMBNAILS, MAX_VIDEO_KEYWORDS } from '../../../mediaLimits.js'
@@ -819,6 +820,15 @@ function finishVideoInformation(video) {
   video.keywords = limitMediaList(video.keywords, MAX_VIDEO_KEYWORDS).filter(keyword => typeof keyword === 'string')
   video.allowedRegions = limitMediaList(video.allowedRegions, MAX_ALLOWED_REGIONS)
   video.musicTracks = objectList(video.musicTracks, MAX_MUSIC_TRACKS)
+  // The credited fields render whole in the description, so each is cut
+  // like a platform title or display name at this boundary too, instead of
+  // an absurd one being retained in the video object until it renders
+  const musicTrackFieldLimits = [['song', MAX_TITLE_LENGTH], ['artist', MAX_DISPLAY_NAME_LENGTH], ['album', MAX_TITLE_LENGTH], ['license', MAX_TITLE_LENGTH]]
+  for (const track of video.musicTracks) {
+    for (const [field, maxLength] of musicTrackFieldLimits) {
+      if (Object.hasOwn(track, field)) track[field] = boundedText(track[field], maxLength)
+    }
+  }
   // A video has a few storyboard levels, and a sheet address past the
   // bound is not one to keep, as on the Yattee side
   video.storyboards = objectList(video.storyboards, MAX_STORYBOARD_SPECS)

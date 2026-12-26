@@ -233,3 +233,28 @@ test('normalises the Invidious music tracks', () => {
   ])
   assert.deepEqual(parseVideoMusicTracks(undefined), [])
 })
+
+test('cuts absurd credited fields like a title or display name, keeping legitimate ones whole', () => {
+  const long = 'x'.repeat(100_000)
+  const [cut] = parseVideoMusicTracks([{ song: long, artist: long, album: long, license: long }])
+  assert.equal(cut.title.length, 500)
+  assert.equal(cut.artist.length, 200)
+  assert.equal(cut.album.length, 500)
+  assert.equal(cut.license.length, 500)
+
+  // A long song and album title, artist name and license line at the bound
+  // stay exactly as credited
+  const legit = { song: 's'.repeat(500), artist: 'a'.repeat(200), album: 'b'.repeat(500), license: 'l'.repeat(500) }
+  const [kept] = parseVideoMusicTracks([legit])
+  assert.equal(kept.title, legit.song)
+  assert.equal(kept.artist, legit.artist)
+  assert.equal(kept.album, legit.album)
+  assert.equal(kept.license, legit.license)
+
+  // A list or field in another shape reads as empty instead of throwing
+  assert.deepEqual(parseVideoMusicTracks('not a list'), [])
+  assert.deepEqual(parseVideoMusicTracks({ song: 'Song' }), [])
+  assert.deepEqual(parseVideoMusicTracks([null, 'Song', { song: 42, artist: 'Artist' }]), [])
+  const [partial] = parseVideoMusicTracks([{ song: 'Song', artist: {}, album: [], license: null }])
+  assert.deepEqual([partial.title, partial.artist, partial.album, partial.license], ['Song', '', '', ''])
+})

@@ -1118,6 +1118,29 @@ test('raw WEB format and caption lists are cut before the youtubei.js parser swe
   assert.equal(trailerInfo.streaming_data.adaptive_formats.length, MAX_MEDIA_FORMATS)
   assert.equal(trailerInfo.captions.caption_tracks.length, MAX_CAPTION_TRACKS)
 
+  // A trailer inside the `playerResponse` wrapper is cut too: the parser
+  // unwraps the wrapper before reading its error screen, so only cutting
+  // the wrapper's own lists left the trailer's whole for `getTrailerInfo()`
+  formatReads = 0
+  captionReads = 0
+  paid.playabilityStatus.errorScreen.ypcTrailerRenderer.unserializedPlayerResponse = huge()
+  const wrappedPaid = { playerResponse: paid }
+  const wrappedTrailerInfo = new YT.VideoInfo([{ data: limitRawPlayerResponse(wrappedPaid) }], {}, 'cpn').getTrailerInfo()
+  assert.equal(wrappedTrailerInfo.streaming_data.adaptive_formats.length, MAX_MEDIA_FORMATS)
+  assert.equal(wrappedTrailerInfo.captions.caption_tracks.length, MAX_CAPTION_TRACKS)
+  assert.equal(formatReads, MAX_MEDIA_FORMATS * 2, 'only the kept trailer formats reach the parser')
+  assert.equal(captionReads, MAX_CAPTION_TRACKS, 'only the kept trailer captions reach the parser')
+
+  // And a wrapper inside the trailer, which `getTrailerInfo()` hands back
+  // to the parser to unwrap the same way
+  const trailerWrapped = {
+    playabilityStatus: { status: 'UNPLAYABLE', errorScreen: { playerLegacyDesktopYpcTrailerRenderer: { ypcTrailer: { ypcTrailerRenderer: { unserializedPlayerResponse: { playerResponse: huge() } } } } } },
+    videoDetails: { videoId: 'testVideo01', lengthSeconds: '30' },
+  }
+  const trailerWrappedInfo = new YT.VideoInfo([{ data: limitRawPlayerResponse(trailerWrapped) }], {}, 'cpn').getTrailerInfo()
+  assert.equal(trailerWrappedInfo.streaming_data.adaptive_formats.length, MAX_MEDIA_FORMATS)
+  assert.equal(trailerWrappedInfo.captions.caption_tracks.length, MAX_CAPTION_TRACKS)
+
   // Every dubbed format and caption language of a real video stays whole
   const dubbed = Array.from({ length: 200 }, (_, index) => ({ ...format, audioTrack: { audioIsDefault: index === 0, displayName: `Dub ${index}`, id: `l${index}.1` } }))
   const manyLanguages = Array.from({ length: 200 }, (_, index) => ({ ...caption, languageCode: `l${index}` }))

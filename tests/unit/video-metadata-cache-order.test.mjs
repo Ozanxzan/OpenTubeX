@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { registerHooks } from 'node:module'
 import test from 'node:test'
 import vm from 'node:vm'
+import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText } from '../../src/platforms/request.js'
 import { createDefaultSettings } from '../../src/settingsDefaults.js'
 
 const documents = []
@@ -350,12 +351,12 @@ test('feed cards date original titles from when their lookup started', async () 
   let respond
   const { getOembedInfo } = vm.runInNewContext(
     `${source.slice(start, end).replaceAll('export ', '')}; ({ getOembedInfo })`,
-    { Date: { now: () => now }, fetch: () => new Promise(resolve => { respond = resolve }), console }
+    { Date: { now: () => now }, fetch: () => new Promise(resolve => { respond = resolve }), console, readLimitedText, MAX_PLATFORM_RESPONSE_BYTES }
   )
 
   const lookup = getOembedInfo('video000013')
   // RSS shows a rename while YouTube still answers with the old title.
   now = 2000
-  respond({ ok: true, status: 200, json: async () => ({ title: 'Old original title' }) })
+  respond(Response.json({ title: 'Old original title' }))
   assert.equal((await lookup).fetchedAt, 1000)
 })

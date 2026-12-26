@@ -727,27 +727,35 @@ async function getHTMLPage(url, kind, fetchFunc, language = 'en') {
  * preparation could cut the parsed lists. The trailer response nested in a
  * paid video's error screen is cut too, as `getTrailerInfo()` parses it the
  * same way, and so is a response wrapped in `playerResponse`, which the
- * parser unwraps. Only the lengths change; the entries kept, including
- * their signature ciphers and dubbed audio tracks, stay as sent.
+ * parser unwraps: the two nest either way round, a trailer inside the
+ * wrapper the parser unwraps before reading its error screen, or a wrapper
+ * inside the trailer `getTrailerInfo()` hands back to the parser, so both
+ * links are followed from every response reached. Only the lengths change;
+ * the entries kept, including their signature ciphers and dubbed audio
+ * tracks, stay as sent.
  * @param {any} data a raw /player response
  * @returns {any} the same response
  */
 function limitRawPlayerResponse(data) {
   if (!data || typeof data !== 'object') return data
-  const errorScreen = data.playabilityStatus?.errorScreen
-  const responses = [
-    data,
-    data.playerResponse,
-    errorScreen?.ypcTrailerRenderer?.unserializedPlayerResponse,
-    errorScreen?.playerLegacyDesktopYpcTrailerRenderer?.ypcTrailer?.unserializedPlayerResponse,
-  ]
   // Only a real list is cut: a field in another shape is the parser's to
   // reject or tolerate as it did before, not a length to assign or iterate
   const cut = (list, max) => {
     if (Array.isArray(list) && list.length > max) list.length = max
   }
-  for (const response of responses) {
-    if (!response || typeof response !== 'object') continue
+  const seen = new Set()
+  const queue = [data]
+  while (queue.length > 0) {
+    const response = queue.pop()
+    if (!response || typeof response !== 'object' || seen.has(response)) continue
+    seen.add(response)
+    const errorScreen = response.playabilityStatus?.errorScreen
+    queue.push(
+      response.playerResponse,
+      errorScreen?.ypcTrailerRenderer?.unserializedPlayerResponse,
+      errorScreen?.playerLegacyDesktopYpcTrailerRenderer?.ypcTrailer?.unserializedPlayerResponse,
+      errorScreen?.playerLegacyDesktopYpcTrailerRenderer?.ypcTrailer?.ypcTrailerRenderer?.unserializedPlayerResponse
+    )
     const { streamingData, captions } = response
     cut(streamingData?.adaptiveFormats, MAX_MEDIA_FORMATS)
     cut(streamingData?.formats, MAX_MEDIA_FORMATS)

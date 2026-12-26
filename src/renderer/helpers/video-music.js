@@ -1,5 +1,7 @@
 import { YTNodes } from 'youtubei.js'
 
+import { boundedText, MAX_DISPLAY_NAME_LENGTH, MAX_TITLE_LENGTH } from '../../platforms/normalize.js'
+
 /**
  * @typedef {object} VideoMusicTrack
  * @property {string} title
@@ -95,20 +97,23 @@ export function parseLocalVideoMusicTracks(videoInfo) {
 
 /**
  * Normalises the music tracks from YouTube.js' `music_tracks` and Invidious' `musicTracks`, which share a shape.
- * Invidious doesn't return the video and channel IDs.
+ * Invidious doesn't return the video and channel IDs. The credited fields
+ * render whole in the description, so each is cut like a platform title or
+ * display name instead of being laid out entire, and a list or field in
+ * another shape reads as empty rather than throwing.
  * @param {{ song?: string, artist?: string, album?: string, license?: string, videoId?: string, channelId?: string }[] | undefined} musicTracks
  * @returns {VideoMusicTrack[]}
  */
 export function parseVideoMusicTracks(musicTracks) {
-  return (musicTracks ?? [])
-    .filter(track => track.song)
+  return (Array.isArray(musicTracks) ? musicTracks : [])
     .map(track => ({
-      title: track.song,
-      artist: track.artist ?? '',
-      album: track.album ?? '',
-      license: track.license ?? '',
+      title: boundedText(track?.song, MAX_TITLE_LENGTH),
+      artist: boundedText(track?.artist, MAX_DISPLAY_NAME_LENGTH),
+      album: boundedText(track?.album, MAX_TITLE_LENGTH),
+      license: boundedText(track?.license, MAX_TITLE_LENGTH),
       thumbnail: '',
-      videoId: track.videoId,
-      channelId: track.channelId
+      videoId: track?.videoId,
+      channelId: track?.channelId
     }))
+    .filter(track => track.title)
 }

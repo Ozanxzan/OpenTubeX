@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { Misc, YTNodes } from 'youtubei.js'
 
+import { MAX_PLATFORM_RESPONSE_BYTES, readLimitedText } from '../../src/platforms/request.js'
 import { isOriginalLocalText } from '../../src/renderer/helpers/api/local-feed-parsers.js'
 import { loadModule } from '../helpers/load-module.mjs'
 import { loadLocalVideo, parseLocalTextRuns } from '../helpers/watch-local-load.mjs'
@@ -472,10 +473,12 @@ for (const state of ['cached', 'in flight']) {
         requests++
         return response
       },
+      readLimitedText,
+      MAX_PLATFORM_RESPONSE_BYTES,
     }, { shallow: true })
     // The video list starts this lookup for the original-language preference.
     const listTitle = getOembedTitle('testVideo01')
-    const finish = () => respond({ ok: true, status: 200, json: async () => ({ title: 'Original title' }) })
+    const finish = () => respond(Response.json({ title: 'Original title' }))
     if (state === 'cached') { finish(); await listTitle }
     const watch = await loadMetadata({ playability_status: { status: 'OK' }, basic_info: {}, page: [] }, 'entire_app', { getOembedTitle })
     assert.equal(watch.isLoading, false)

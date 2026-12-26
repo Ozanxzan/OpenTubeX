@@ -12,6 +12,7 @@ import { parseLocalVideoGames } from '../../src/renderer/helpers/video-games.js'
 import { parseLocalVideoMusicTracks } from '../../src/renderer/helpers/video-music.js'
 import { parseLocalVideoSummary } from '../../src/renderer/helpers/video-summary.js'
 import { getYouTubeTextLanguage, parseInRequestLanguage, parseYouTubeDate } from '../../src/renderer/helpers/youtube-text.js'
+import { boundedMediaUrl, limitMediaList, MAX_CAPTION_TRACKS, MAX_MEDIA_FORMATS, MAX_RECOMMENDED_VIDEOS, MAX_THUMBNAILS } from '../../src/mediaLimits.js'
 import { withTimeoutFallback } from '../../src/sharedUtils.js'
 import { loadModule } from './load-module.mjs'
 import { loadWatch } from './watch.mjs'
@@ -69,6 +70,12 @@ export async function loadLocalVideo(info, options = {}) {
     getAuthorVerification,
     isOriginalLocalText,
     getPlayabilitySubreason,
+    boundedMediaUrl,
+    limitMediaList,
+    MAX_CAPTION_TRACKS,
+    MAX_MEDIA_FORMATS,
+    MAX_RECOMMENDED_VIDEOS,
+    MAX_THUMBNAILS,
     getViewportWidth: () => options.windowWidth ?? 1000,
     formatNumber: String,
     formatSubscriberCount: String,
