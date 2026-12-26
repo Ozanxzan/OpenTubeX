@@ -558,7 +558,10 @@ async function getDownloadQueueSettings() {
  */
 async function getAutomaticDownloadWaitingFor() {
   const conditions = await readSetting('ytDlpAutomaticDownloadConditions')
-  return Array.isArray(conditions) && conditions.includes('charging') && powerMonitor.isOnBatteryPower() ? 'charging' : null
+  // The same choices the settings picker shows, whatever their case
+  const charging = Array.isArray(conditions) &&
+    conditions.some(condition => normalizeSettingChoice(condition, ['unmetered', 'charging'], '') === 'charging')
+  return charging && powerMonitor.isOnBatteryPower() ? 'charging' : null
 }
 
 function watchPowerSource(waiting) {

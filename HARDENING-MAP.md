@@ -1473,3 +1473,16 @@ Lint, typecheck, test 67 lulus. Sisa test managed-tools
 offline 11/12 gagal pra-ada ronde 76, pilihan mentah lain
 di luar Advanced, verifikasi perangkat fisik, plural i18n
 menunggu penerjemah.
+
+### 2026-12-27 ronde 97, commit ronde ini
+
+Pekerja 1: harness managed-tools-offline mock safe storage
+Map bersama, 12/12, asersi utuh.
+Pekerja 2: delapan pilihan settings di luar Advanced
+dinormalisasi getter dan pelaku, tampilan sama tindakan,
+picker concurrency 1-10 penuh.
+Peninjau: pointer test pagination mengikuti normalizer ke
+downloadSettings, asersi sama.
+Lint, typecheck, test 108 lulus. Sisa harness
+yt-dlp-managed-update 3 gagal ronde 96, pilihan Advanced
+mentah lain, verifikasi perangkat fisik, plural i18n.

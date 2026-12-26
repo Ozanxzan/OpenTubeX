@@ -1373,7 +1373,7 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
         const { merged, sent } = await syncSearchHistory(targetClient, store, {
           dataScope,
           marksScope: searchHistoryMarksScope(settings, dataScope),
-          cutoff: getRetentionCutoff(settings.searchHistoryRetentionDays),
+          cutoff: getRetentionCutoff(rootGetters.getSearchHistoryRetentionDays),
           marks: searchHistorySyncMarks,
           // The data of the profile this sync merges, also after a profile switch
           handlers: { find: () => withDataScope(dataScope, () => DBSearchHistoryHandlers.find()) },

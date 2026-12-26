@@ -493,6 +493,75 @@ test('imported advanced choices no picker offers show as their defaults', () => 
   )
 })
 
+test('imported privacy choices no picker offers show as their defaults', () => {
+  assert.equal(getters.getStatsWeekStartsOn({ statsWeekStartsOn: '0' }), '0')
+  assert.equal(getters.getStatsWeekStartsOn({ statsWeekStartsOn: 6 }), '6')
+  // A seventh day acted as Sunday and a broken one emptied the week's total
+  assert.equal(getters.getStatsWeekStartsOn({ statsWeekStartsOn: '7' }), '1')
+  assert.equal(getters.getStatsWeekStartsOn({ statsWeekStartsOn: 'bogus' }), '1')
+  assert.equal(getters.getStatsWeekStartsOn({ statsWeekStartsOn: null }), '1')
+
+  assert.equal(getters.getWatchedProgressSavingMode({ watchedProgressSavingMode: 'semi-auto' }), 'semi-auto')
+  // Another case still names the choice that must not save progress
+  assert.equal(getters.getWatchedProgressSavingMode({ watchedProgressSavingMode: 'NEVER' }), 'never')
+  assert.equal(getters.getWatchedProgressSavingMode({ watchedProgressSavingMode: 'sometimes' }), 'auto')
+  assert.equal(getters.getWatchedProgressSavingMode({ watchedProgressSavingMode: false }), 'auto')
+
+  assert.equal(getters.getExternalLinkHandling({ externalLinkHandling: '' }), '')
+  assert.equal(getters.getExternalLinkHandling({ externalLinkHandling: 'openLinkAfterPrompt' }), 'openLinkAfterPrompt')
+  // A choice that must not open links, in another case or with stray spaces
+  assert.equal(getters.getExternalLinkHandling({ externalLinkHandling: 'DONOTHING' }), 'doNothing')
+  assert.equal(getters.getExternalLinkHandling({ externalLinkHandling: ' doNothing ' }), 'doNothing')
+  assert.equal(getters.getExternalLinkHandling({ externalLinkHandling: 'bogus' }), '')
+  assert.equal(getters.getExternalLinkHandling({ externalLinkHandling: null }), '')
+
+  // Retention keeps everything for a value that is not whole days, so the
+  // field shows that instead of a period that never deletes
+  for (const getter of ['getHistoryRetentionDays', 'getSearchHistoryRetentionDays']) {
+    const setting = getter[3].toLowerCase() + getter.slice(4)
+    assert.equal(getters[getter]({ [setting]: '30' }), '30', getter)
+    assert.equal(getters[getter]({ [setting]: 30 }), '30', getter)
+    assert.equal(getters[getter]({ [setting]: '' }), '', getter)
+    assert.equal(getters[getter]({ [setting]: '30.5' }), '', getter)
+    assert.equal(getters[getter]({ [setting]: '-5' }), '', getter)
+    assert.equal(getters[getter]({ [setting]: 'abc' }), '', getter)
+    // `Number(true)` is a day, but a boolean never named one
+    assert.equal(getters[getter]({ [setting]: true }), '', getter)
+    assert.equal(getters[getter]({ [setting]: [30] }), '', getter)
+    assert.equal(getters[getter]({ [setting]: null }), '', getter)
+  }
+})
+
+test('imported voice-over and download choices show the value that acts', () => {
+  assert.equal(getters.getVoiceOverTranslationLanguage({ voiceOverTranslationLanguage: 'ru' }), 'ru')
+  assert.equal(getters.getVoiceOverTranslationLanguage({ voiceOverTranslationLanguage: 'KK' }), 'kk')
+  assert.equal(getters.getVoiceOverTranslationLanguage({ voiceOverTranslationLanguage: 'de' }), 'en')
+  assert.equal(getters.getVoiceOverTranslationLanguage({ voiceOverTranslationLanguage: null }), 'en')
+
+  // Every count the main process runs is a picker choice, clamped as there
+  assert.equal(getters.getYtDlpMaxConcurrentDownloads({ ytDlpMaxConcurrentDownloads: 7 }), 7)
+  assert.equal(getters.getYtDlpMaxConcurrentDownloads({ ytDlpMaxConcurrentDownloads: '9' }), 9)
+  assert.equal(getters.getYtDlpMaxConcurrentDownloads({ ytDlpMaxConcurrentDownloads: 99 }), 10)
+  assert.equal(getters.getYtDlpMaxConcurrentDownloads({ ytDlpMaxConcurrentDownloads: 0 }), 1)
+  assert.equal(getters.getYtDlpMaxConcurrentDownloads({ ytDlpMaxConcurrentDownloads: 'abc' }), 2)
+  assert.equal(getters.getYtDlpMaxConcurrentDownloads({ ytDlpMaxConcurrentDownloads: null }), 2)
+
+  assert.equal(getters.getYtDlpDownloadBandwidthLimit({ ytDlpDownloadBandwidthLimit: '500' }), '500')
+  assert.equal(getters.getYtDlpDownloadBandwidthLimit({ ytDlpDownloadBandwidthLimit: 500 }), '500')
+  assert.equal(getters.getYtDlpDownloadBandwidthLimit({ ytDlpDownloadBandwidthLimit: '99999999' }), '10000000')
+  assert.equal(getters.getYtDlpDownloadBandwidthLimit({ ytDlpDownloadBandwidthLimit: '-5' }), '0')
+  assert.equal(getters.getYtDlpDownloadBandwidthLimit({ ytDlpDownloadBandwidthLimit: 'abc' }), '0')
+  assert.equal(getters.getYtDlpDownloadBandwidthLimit({ ytDlpDownloadBandwidthLimit: null }), '0')
+
+  // The unmetered condition only Android offers stays known on desktop
+  assert.deepEqual(
+    getters.getYtDlpAutomaticDownloadConditions({ ytDlpAutomaticDownloadConditions: ['unmetered', 'CHARGING', 'bogus', 'charging'] }),
+    ['unmetered', 'charging']
+  )
+  assert.deepEqual(getters.getYtDlpAutomaticDownloadConditions({ ytDlpAutomaticDownloadConditions: 'charging' }), [])
+  assert.deepEqual(getters.getYtDlpAutomaticDownloadConditions({ ytDlpAutomaticDownloadConditions: null }), [])
+})
+
 test('imported block lists that are not JSON lists show as empty, keeping their valid entries', () => {
   // A hand-edited settings file or a synced value can hold anything. The
   // parsed getters feed every video list and the Focus settings page itself,

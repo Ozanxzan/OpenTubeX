@@ -79,8 +79,8 @@
           :placeholder="t('Settings.Download Settings.Concurrent Downloads')"
           :value="ytDlpMaxConcurrentDownloads"
           setting-key="ytDlpMaxConcurrentDownloads"
-          :select-names="['1', '2', '3', '4', '5', '6', '8', '10']"
-          :select-values="[1, 2, 3, 4, 5, 6, 8, 10]"
+          :select-names="['1', '2', '3', '4', '5', '6', '7', '8', '9', '10']"
+          :select-values="[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]"
           :tooltip="t('Tooltips.Download Settings.Concurrent Downloads')"
           @change="updateYtDlpMaxConcurrentDownloads"
         />

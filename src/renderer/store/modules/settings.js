@@ -56,6 +56,7 @@ import {
   normalizeScheduledBackupKeepCount,
 } from '../../../backgroundMaintenanceSettings.js'
 import { normalizeYtDlpPlaybackCacheMaxEntrySize } from '../../../ytDlpPlaybackCacheSettings.js'
+import { normalizeDownloadBandwidth, normalizeDownloadConcurrency } from '../../../downloadSettings.js'
 import { normalizeFullscreenActions } from '../../helpers/fullscreenActions.js'
 import { normalizeMediaNotificationButtons } from '../../helpers/mediaNotificationButtons.js'
 import { normalizeFloatingMiniPlayerControls, normalizePhoneMiniPlayerControls } from '../../helpers/miniPlayerControls.js'
@@ -1194,6 +1195,23 @@ function settingNumber(value, min, max, fallback) {
   return Number.isFinite(number) ? Math.min(max, Math.max(min, number)) : fallback
 }
 
+/**
+ * A history retention in whole days, or empty to keep everything. The field
+ * saves whole days or empty, and retention already keeps everything for
+ * anything else, so a broken imported value shows as keeping everything
+ * instead of a period that never deletes. A number or a numeric string
+ * still names its days, as retention read it; a boolean does not, though
+ * `Number(true)` would have deleted after a day.
+ * @param {unknown} value
+ * @returns {string}
+ */
+function settingRetentionDays(value) {
+  const days = typeof value === 'number' || (typeof value === 'string' && value.trim() !== '')
+    ? Number(value)
+    : NaN
+  return Number.isInteger(days) && days >= 1 ? String(days) : ''
+}
+
 const COLOR_NAMES = colors.map(color => color.name)
 
 // The bedtime pickers offer every half hour.
@@ -1428,6 +1446,24 @@ const customGetters = {
     ['automatic', 'ask', 'manual'],
     process.env.IS_ELECTRON ? 'automatic' : 'ask'
   ),
+
+  // The privacy, voice-over, and download pickers, the same way. A broken
+  // watched-progress mode saved progress without being `auto`, a broken
+  // external-link choice opened links, and a week start no picker offers
+  // emptied the current week's watch time, each behind an empty picker.
+  // Values another platform offers stay known: every concurrent-download
+  // count the queue runs is in its picker, and the unmetered condition an
+  // Android sync can hold stays known on desktop. The main process reads
+  // the download values through the same normalizers.
+  getStatsWeekStartsOn: (state) => settingChoice(String(state.statsWeekStartsOn ?? ''), ['0', '1', '2', '3', '4', '5', '6'], '1'),
+  getWatchedProgressSavingMode: (state) => settingChoice(state.watchedProgressSavingMode, ['auto', 'semi-auto', 'never'], 'auto'),
+  getExternalLinkHandling: (state) => settingChoice(state.externalLinkHandling, ['openLinkAfterPrompt', 'doNothing'], ''),
+  getHistoryRetentionDays: (state) => settingRetentionDays(state.historyRetentionDays),
+  getSearchHistoryRetentionDays: (state) => settingRetentionDays(state.searchHistoryRetentionDays),
+  getVoiceOverTranslationLanguage: (state) => settingChoice(state.voiceOverTranslationLanguage, ['en', 'ru', 'kk'], 'en'),
+  getYtDlpMaxConcurrentDownloads: (state) => normalizeDownloadConcurrency(state.ytDlpMaxConcurrentDownloads),
+  getYtDlpDownloadBandwidthLimit: (state) => String(normalizeDownloadBandwidth(state.ytDlpDownloadBandwidthLimit)),
+  getYtDlpAutomaticDownloadConditions: (state) => settingChoices(state.ytDlpAutomaticDownloadConditions, ['unmetered', 'charging']),
 
   // Only Android reports metered networks, so `metered` stays off elsewhere.
   getUseDataSaverThumbnails: (_state, getters) => getters.getThumbnailDataSaverMode === 'always' ||

@@ -118,8 +118,8 @@ test('finished downloads render a page at a time on web too', () => {
 // past the page still render while they run, and pausing one grows the
 // page so the row does not vanish as it turns paused.
 test('active downloads page without hiding a running row', () => {
-  const downloadQueue = read('src/main/downloadQueue.js')
-  assert.match(downloadQueue, /Math\.min\(Math\.max\(parsed, 1\), 10\)/)
+  const downloadSettings = read('src/downloadSettings.js')
+  assert.match(downloadSettings, /Math\.min\(Math\.max\(parsed, 1\), 10\)/)
   assert.match(downloads, /download\.status === 'paused' && download\.started === true/)
   assert.match(downloads, /v-for="download in displayedActiveDownloads"/)
   assert.doesNotMatch(downloads, /v-for="download in activeDownloads"/)

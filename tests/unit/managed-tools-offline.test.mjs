@@ -22,6 +22,7 @@ function setup(t, online, checkInternet) {
   const removals = []
   const signedIn = { value: false }
   const offeredUpdates = []
+  const storage = new Map()
   const context = vm.createContext({
     isElectron: false,
     isCapacitor: true,
@@ -48,7 +49,10 @@ function setup(t, online, checkInternet) {
     recordNotification: notification => recorded.push(notification),
     removeOverNotifications: async isOver => { removals.push(isOver) },
     MANAGED_TOOL_UPDATES_KEY: 'managedToolUpdatedAt',
-    localStorage: { items: new Map(), getItem(key) { return this.items.get(key) ?? null }, setItem(key, value) { this.items.set(key, value) }, removeItem(key) { this.items.delete(key) } },
+    localStorage: { getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value), removeItem: key => storage.delete(key) },
+    getLocalStorageItem: key => storage.get(key) ?? null,
+    setLocalStorageItem: (key, value) => storage.set(key, value),
+    removeLocalStorageItem: key => storage.delete(key),
     getSettingsNotificationTarget: section => ({ path: '/settings', query: { section } }),
     startProgressBarOperation: () => ({ update() {}, finish() {} }),
   })
