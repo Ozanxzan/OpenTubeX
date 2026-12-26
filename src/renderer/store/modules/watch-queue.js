@@ -1,5 +1,6 @@
-import { createWatchQueueState, watchQueueGetters, watchQueueMutations, PERSISTED_MUTATIONS } from '../../../watchQueue.js'
+import { createWatchQueueState, watchQueueGetters, watchQueueMutations, PERSISTED_MUTATIONS, WATCH_QUEUE_WRITE_DELAY_MS } from '../../../watchQueue.js'
 import { createBrowserWatchQueue } from '../../helpers/browserWatchQueue.js'
+import { addAppExitTask } from '../../helpers/appExit.js'
 
 export { createWatchQueueState, watchQueueGetters, watchQueueMutations, PERSISTED_MUTATIONS }
 
@@ -105,10 +106,44 @@ export function persistWatchQueue(store, storage, sharedQueue) {
   Promise.resolve(restore()).then(pruneRemovedDownloads)
   store.watch(state => state.downloads?.ytDlpDownloadsLoaded, pruneRemovedDownloads)
 
+  // Without a shared queue the whole queue is one JSON value, so a burst of
+  // mutations shares one write instead of serializing it for each. The
+  // items array is mutated in place, so it still holds the newest order
+  // when the write runs; switching profiles flushes before replacing it.
+  let pendingLocalWrite = null
+  let localWriteTimer = null
+  const flushWatchQueue = () => {
+    clearTimeout(localWriteTimer)
+    localWriteTimer = null
+    if (pendingLocalWrite) {
+      const { scope: writeScope, items } = pendingLocalWrite
+      pendingLocalWrite = null
+      try {
+        storage ??= localStorage
+        storage.setItem(storageKey(writeScope), JSON.stringify(items))
+      } catch (error) {
+        console.warn('Could not save the watch queue', error)
+      }
+    }
+    // The browser queue holds its pending write the same way. Electron's
+    // main process drains its queue when the app quits.
+    return sharedQueue?.flush?.()
+  }
+  // Closing or hiding the page must not lose a mutation still waiting out
+  // its delay. The local write is synchronous, so it lands during pagehide.
+  addAppExitTask(flushWatchQueue)
+  if (typeof window !== 'undefined') window.addEventListener('pagehide', flushWatchQueue)
+  if (typeof document !== 'undefined') {
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') flushWatchQueue()
+    })
+  }
+
   switchScope = async (nextScope) => {
     // Snapshots of the shared queue carry a null scope.
     nextScope ??= null
     if (nextScope === scope) return
+    flushWatchQueue()
     scope = nextScope
     latest = { revision: -1, items: [] }
     // Requests made before the switch keep their own scope.
@@ -118,6 +153,12 @@ export function persistWatchQueue(store, storage, sharedQueue) {
     if (scope === nextScope) pruneRemovedDownloads()
   }
   forgetScope = async (forgottenScope) => {
+    // A pending write for the forgotten profile would recreate its queue.
+    if (pendingLocalWrite?.scope === forgottenScope) {
+      pendingLocalWrite = null
+      clearTimeout(localWriteTimer)
+      localWriteTimer = null
+    }
     // Electron deletes the queue file with the profile's other data.
     if (process.env.IS_ELECTRON) return
     if (sharedQueue) await sharedQueue.forget?.(forgottenScope)
@@ -145,12 +186,17 @@ export function persistWatchQueue(store, storage, sharedQueue) {
         updateSharedQueue(JSON.parse(JSON.stringify({ type: mutation.type, payload })))
         return
       }
-      storage ??= localStorage
-      storage.setItem(storageKey(scope), JSON.stringify(state.watchQueue.items))
+      pendingLocalWrite = { scope, items: state.watchQueue.items }
+      if (localWriteTimer === null) {
+        localWriteTimer = setTimeout(flushWatchQueue, WATCH_QUEUE_WRITE_DELAY_MS)
+        localWriteTimer.unref?.()
+      }
     } catch (error) {
       console.warn('Could not save the watch queue', error)
     }
   })
+
+  return flushWatchQueue
 }
 
 export default {

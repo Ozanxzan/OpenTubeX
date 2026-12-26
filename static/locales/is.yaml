@@ -33,13 +33,13 @@ Global:
   Sort By: Raða eftir
 
   Counts:
-    Video Count: 1 myndskeið | {count} myndskeið
-    Channel Count: 1 rás | {count} rásir
-    Subscriber Count: 1 áskrifandi | {count} áskrifendur
-    View Count: 1 áhorf | {count} áhorf
-    Watching Count: 1 að horfa | {count} að horfa
-    Like Count: 1 líkaði | {count} líkaði
-    Comment Count: 1 athugasemd | {count} athugasemdir
+    Video Count: '{count} myndskeið | {count} myndskeið'
+    Channel Count: '{count} rás | {count} rásir'
+    Subscriber Count: '{count} áskrifandi | {count} áskrifendur'
+    View Count: '{count} áhorf | {count} áhorf'
+    Watching Count: '{count} að horfa | {count} að horfa'
+    Like Count: '{count} líkaði | {count} líkaði'
+    Comment Count: '{count} athugasemd | {count} athugasemdir'
 Version {versionNumber} is now available!  Click for more details: 'Útgáfa {versionNumber} er tiltæk!  Smelltu til að skoða nánar'
 Download From Site: 'Sækja af vefsvæði'
 
@@ -146,7 +146,7 @@ User Playlists:
       Playlist {playlistName} has been deleted.: Spilunarlistanum {playlistName} hefur verið eytt.
       This video cannot be moved down.: Ekki er hægt að færa þetta myndskeið niður.
       Playlist name cannot be empty. Please input a name.: Heiti spilunarlista getur ekki verið tómt. Settu inn heiti á listann.
-      "{videoCount} video(s) have been removed": 1 myndskeið hefur verið fjarlægt | {videoCount} myndskeið hafa verið fjarlægð
+      "{videoCount} video(s) have been removed": '{videoCount} myndskeið hefur verið fjarlægt | {videoCount} myndskeið hafa verið fjarlægð'
       There were no videos to remove.: Það eru engin myndskeið til að fjarlægja.
       This playlist does not exist: Þessi spilunarlisti er ekki til
       Some videos in the playlist are not loaded yet. Click here to copy anyway.: Sum myndskeið í spilunarlistanum hafa ekki enn hlaðist inn. Smelltu hér til að afrita samt.
@@ -162,7 +162,7 @@ User Playlists:
     Search in Playlists: Leita í spilunarlistum
     Save: Vista
     Toast:
-      "Video(s) added to {playlistCount} playlists": "Myndskeið(um) bætt við 1 spilunarlista | Myndskeið(um) bætt við {playlistCount} spilunarlista"
+      "Video(s) added to {playlistCount} playlists": "Myndskeið(um) bætt við {playlistCount} spilunarlista | Myndskeið(um) bætt við {playlistCount} spilunarlista"
       You haven't selected any playlist yet.: Þú hefur enn ekki valið neina spilunarlista.
     Select a playlist to add your N videos to: Veldu spilunarlista til að bæta myndskeiðinu þínu á | Veldu spilunarlista til að bæta {videoCount}̣ myndskeiðunum þínum á
     Added {count} Times: Þegar bætt við | Bætt við {count} sinnum
@@ -191,8 +191,8 @@ User Playlists:
   Quick Bookmark Enabled: Flýtibókamerki virkjuð
   Remove Duplicate Videos: Fjarlægja tvítekin Myndskeið
   Cannot delete the quick bookmark target playlist.: Tekst ekki að eyða þessum spilunarlista flýtibókamerkja.
-  Are you sure you want to remove {playlistItemCount} duplicate videos from this playlist? This cannot be undone: Ertu viss um að þú viljir fjarlægja 1 tvítekið myndskeið af þessum spilunarlista? Þetta er ekki hægt að afturkalla. | Ertu viss um að þú viljir fjarlægja {playlistItemCount} tvítekin myndskeið af þessum spilunarlista? Þetta er ekki hægt að afturkalla.
-  Are you sure you want to remove {playlistItemCount} watched videos from this playlist? This cannot be undone: Ertu viss um að þú viljir fjarlægja 1 áhorft myndskeið af þessum spilunarlista? Þetta er ekki hægt að afturkalla. | Ertu viss um að þú viljir fjarlægja {playlistItemCount} áhorfð myndskeið af þessum spilunarlista? Þetta er ekki hægt að afturkalla.
+  Are you sure you want to remove {playlistItemCount} duplicate videos from this playlist? This cannot be undone: Ertu viss um að þú viljir fjarlægja {playlistItemCount} tvítekið myndskeið af þessum spilunarlista? Þetta er ekki hægt að afturkalla. | Ertu viss um að þú viljir fjarlægja {playlistItemCount} tvítekin myndskeið af þessum spilunarlista? Þetta er ekki hægt að afturkalla.
+  Are you sure you want to remove {playlistItemCount} watched videos from this playlist? This cannot be undone: Ertu viss um að þú viljir fjarlægja {playlistItemCount} áhorft myndskeið af þessum spilunarlista? Þetta er ekki hægt að afturkalla. | Ertu viss um að þú viljir fjarlægja {playlistItemCount} áhorfð myndskeið af þessum spilunarlista? Þetta er ekki hægt að afturkalla.
   Export Playlist: Flytja út þennan spilunarlista
   The playlist has been successfully exported: Það tókst að flytja út þennan spilunarlista
   TotalTimePlaylist: 'Heildartími: {duration}'
@@ -896,7 +896,7 @@ Video:
   How this was made: Hvernig þetta var framleitt
   Reload Page: Endurlesa síðu
   Playlist:
-    Unavailable videos are hidden: 1 ótiltækt myndskeið er falið | {count} ótiltæk myndskeið eru falin
+    Unavailable videos are hidden: '{count} ótiltækt myndskeið er falið | {count} ótiltæk myndskeið eru falin'
 Playlist:
   #& About
   View Full Playlist: 'Sjá allan spilunarlistann'
@@ -963,7 +963,7 @@ Comments:
   Hearted: Líkað
   Subscribed: Áskrifandi
   There are no comments available for this post: Engar athugasemdir finnast fyrir þessa færslu
-  Hide {replyCount} replies: Fela 1 svar | Fela {replyCount} svör
+  Hide {replyCount} replies: Fela {replyCount} svar | Fela {replyCount} svör
   View 1 reply from {channelName}: Skoða 1 svar frá {channelName}
   View {replyCount} replies from {channelName} and others: Skoða {replyCount} svör frá {channelName} og fleirum
   Hide Replies: Fela svar | Fela svör
@@ -1077,7 +1077,7 @@ Yes, Open Link: Já, opna tengil
 Cancel: Hætta við
 Yes, Delete: Já, eyða
 checkmark: ✓
-Trimmed input must be at least N characters long: Stytt úttak verður að minnsta kosti að innihalda 1 staf | Stytt úttak verður að minnsta kosti að innihalda {length} stafi
+Trimmed input must be at least N characters long: Stytt úttak verður að minnsta kosti að innihalda {length} staf | Stytt úttak verður að minnsta kosti að innihalda {length} stafi
 Moments Ago: rétt áðan
 Search Listing:
   Label:

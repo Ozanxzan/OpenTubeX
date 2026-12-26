@@ -6,6 +6,7 @@ import vm from 'node:vm'
 import { getSearchFilterTabId } from '../../src/search-history.js'
 import { fitSearchSettings, getSearchRouteQuery, YOUTUBE } from '../../src/searchSettings.js'
 import { isYouTubeHostname } from '../../src/youTubeHostname.js'
+import { getChannelHandleFromUrl } from '../../src/renderer/helpers/feed-metadata.js'
 
 const source = readFileSync(new URL('../../src/renderer/store/modules/utils.js', import.meta.url), 'utf8')
 const start = source.indexOf('  async getYoutubeUrlInfo(')
@@ -19,6 +20,7 @@ const getYoutubeUrlInfo = vm.runInNewContext(`({
   URL,
   Map,
   CHANNEL_HANDLE_REGEX: /^@[\w.-]+$/,
+  getChannelHandleFromUrl,
   getVideoParamsFromUrl: () => ({}),
   checkYoutubeChannelId: () => false,
   fitSearchSettings,
@@ -142,4 +144,23 @@ test('paths without a channel prefix are channels only on YouTube', async () => 
   assert.equal((await getYoutubeUrlInfo(context, 'https://example.com/account')).urlType, 'unknown')
   assert.equal((await getYoutubeUrlInfo(context, 'https://invidious.example/channel/UCaaaaaaaaaaaaaaaaaaaaaa')).urlType, 'channel')
   assert.equal((await getYoutubeUrlInfo(context, 'https://invidious.example/@handle')).urlType, 'channel')
+})
+
+test('percent-encoded channel handles resolve like plain handles', async () => {
+  const context = createContext({}, 'tab-1')
+
+  assert.deepEqual(structuredClone(await getYoutubeUrlInfo(context, 'https://invidious.example/%40handle/videos')), {
+    urlType: 'channel',
+    channelId: '@handle',
+    subPath: 'videos',
+    url: 'https://www.youtube.com/@handle/videos',
+  })
+  assert.deepEqual(structuredClone(await getYoutubeUrlInfo(context, 'https://www.youtube.com/%40handle')), {
+    urlType: 'channel',
+    channelId: '@handle',
+    subPath: 'videos',
+    url: 'https://www.youtube.com/@handle',
+  })
+  // An encoded slash is not a handle, so other sites keep their own paths.
+  assert.equal((await getYoutubeUrlInfo(context, 'https://invidious.example/%40handle%2Fvideos')).urlType, 'unknown')
 })

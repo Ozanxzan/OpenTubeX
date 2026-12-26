@@ -963,6 +963,114 @@
   }
 }
 
+/* Touch targets: the row's smallest columns are redesigned instead of
+   stretched. The drag handle is mouse-only (HTML5 drag), so its column
+   goes to the checkbox, which grows from 24px to a full 48px target
+   inside the row's existing height, and the close column grows to 48px.
+   The identity column absorbs the difference. */
+@media (any-pointer: coarse), (width <= 680px) {
+  .tabOrganizer button:where(:not([role='tab'])),
+  .tabOrganizer .collapseButton,
+  .tabOrganizer .groupIconButton,
+  .tabOrganizer .groupNameButton,
+  .tabOrganizer .tabIdentity,
+  .tabOrganizer .groupActions > button {
+    --organizer-button-height: 48px;
+  }
+
+  .tabOrganizer .collapseButton,
+  .tabOrganizer .groupIconButton {
+    min-inline-size: 48px;
+  }
+
+  .selectionControls > span {
+    min-block-size: 48px;
+  }
+
+  .tabOrganizerSearch input {
+    block-size: 48px;
+    border-radius: calc(24px * var(--ui-roundness));
+  }
+
+  .compactSelect :deep(.select-text),
+  .compactSelect :deep(.nativeSelect),
+  .groupActions .compactSelect :deep(.select-text),
+  .groupActions .compactSelect :deep(.nativeSelect) {
+    block-size: 48px;
+    min-block-size: 48px;
+  }
+
+  .groupRenameInput {
+    block-size: 48px;
+  }
+
+  .dragHandle {
+    display: none;
+  }
+
+  .tabOrganizerRow {
+    grid-template-columns: 48px 36px minmax(0, 1fr) auto 48px;
+  }
+
+  .tabSelection {
+    block-size: 48px;
+    inline-size: 48px;
+  }
+
+  .tabSelection :deep(label) {
+    block-size: 48px;
+    inline-size: 48px;
+  }
+
+  /* Keep the 18px box and its mark centered in the larger label. */
+  .tabSelection :deep(label::before) {
+    inset-inline-start: 15px !important;
+  }
+
+  .tabSelection :deep(label::after) {
+    inset-inline-start: 24px !important;
+  }
+
+  .tabSelection :deep(.checkboxStateLayer) {
+    inset-inline-start: 24px;
+  }
+
+  /* Line the header checkbox up with the rows' checkbox column. */
+  .tabGroupHeader {
+    padding-inline-start: 12px;
+  }
+
+  /* Five columns keep each choice at least 48px on a 360px phone. The
+     picker shifts back over the header's checkbox and collapse button,
+     which the wider touch header would otherwise push it past the edge. */
+  .groupAppearancePicker {
+    inline-size: min(340px, calc(100vi - 64px));
+    inset-inline-start: -112px;
+  }
+
+  .groupColorPicker,
+  .groupIconPicker {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+/* The indicators column is hidden at this width, so the row has four
+   columns instead of five. */
+@media (any-pointer: coarse) and (width <= 720px), (width <= 680px) {
+  .tabOrganizerRow {
+    grid-template-columns: 48px 36px minmax(0, 1fr) 48px;
+  }
+}
+
+/* Recently closed rows have no checkbox or close column, so they keep
+   their three columns instead of the tab row's, which would squeeze the
+   title into the 36px icon column. */
+@media (any-pointer: coarse), (width <= 680px) {
+  .closedTabRow {
+    grid-template-columns: 36px minmax(0, 1fr) auto;
+  }
+}
+
 /* Matches the open and close animations of FtPrompt. */
 .modal-leave-active {
   animation: tab-organizer-backdrop-leave var(--motion-default-effects) forwards;

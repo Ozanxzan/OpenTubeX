@@ -14,6 +14,24 @@
   padding: 0;
 }
 
+/* The button often sits inside a clickable label, so the touch target is
+   the button itself rather than an invisible area around it, which would
+   steal taps meant for the label. Negative margins keep its layout
+   footprint at the old 24px, so label rows, chips and the space select
+   and input indicators reserve for it do not grow or overflow; the 48px
+   box then fills a 48px label row or chip exactly. */
+@media (any-pointer: coarse), (width <= 680px) {
+  .button {
+    align-items: center;
+    display: inline-flex;
+    justify-content: center;
+    margin: -12px;
+    min-block-size: 48px;
+    min-inline-size: 48px;
+    vertical-align: middle;
+  }
+}
+
 /* Material 3 rich tooltip: a tonal surface for longer help text. */
 .text {
   background-color: var(--md-sys-color-surface-container, color-mix(in srgb, var(--card-bg-color) 94%, var(--primary-text-color)));

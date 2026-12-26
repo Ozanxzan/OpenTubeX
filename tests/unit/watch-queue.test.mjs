@@ -32,8 +32,11 @@ function queueStorage(initialItems = []) {
   }
 }
 
+let flushPreviousQueue = () => {}
 function persistentQueue(storage) {
-  return createStore({ modules: { watchQueue }, plugins: [store => persistWatchQueue(store, storage)] })
+  // Restarting flushes the previous store's pending write, like closing does.
+  flushPreviousQueue()
+  return createStore({ modules: { watchQueue }, plugins: [store => { flushPreviousQueue = persistWatchQueue(store, storage) }] })
 }
 
 test('restores pending videos in order with metadata, download routes, and distinct duplicate IDs', () => {
@@ -152,6 +155,24 @@ test('a queued batch is restored in order after restart', () => {
   const storage = queueStorage()
   persistentQueue(storage).commit('addVideosToWatchQueue', { videos: [video('one'), video('two')] })
   assert.deepEqual(persistentQueue(storage).getters.getWatchQueue.map(item => item.videoId), ['one', 'two'])
+})
+
+test('a burst of mutations shares one snapshot write, flushed on close', () => {
+  let writes = 0
+  let saved = '[]'
+  const storage = {
+    getItem: () => saved,
+    setItem: (_key, value) => { writes++; saved = value },
+  }
+  const store = persistentQueue(storage)
+  for (const id of ['one', 'two', 'three']) store.commit('addVideoToWatchQueue', { video: video(id) })
+  store.commit('removeVideoFromWatchQueue', store.getters.getWatchQueue[0].queueItemId)
+  assert.equal(writes, 0)
+  // Closing flushes instead of waiting out the delay.
+  flushPreviousQueue()
+  assert.equal(writes, 1)
+  assert.deepEqual(JSON.parse(saved).map(item => item.videoId), ['two', 'three'])
+  assert.deepEqual(persistentQueue(storage).getters.getWatchQueue.map(item => item.videoId), ['two', 'three'])
 })
 
 test('reorders, removes, and clears queued videos', () => {

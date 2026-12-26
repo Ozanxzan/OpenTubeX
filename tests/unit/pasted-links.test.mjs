@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { compileFunction } from 'node:vm'
 import { isYouTubeHostname } from '../../src/youTubeHostname.js'
+import { getChannelHandleFromUrl } from '../../src/renderer/helpers/feed-metadata.js'
 import { importWithStubs, sourceUrl } from '../helpers/module-stubs.mjs'
 
 const checkYoutubeChannelId = id => /^UC[\w-]{22}$/.test(id)
@@ -18,7 +19,7 @@ function loadFunction(path, startText, endText, scope = {}) {
 }
 const getVideoParamsFromUrl = loadFunction('src/renderer/helpers/utils.js', 'export function getVideoParamsFromUrl(', '\n}\n')
 const getYoutubeUrlInfo = loadFunction('src/renderer/store/modules/utils.js', '  async getYoutubeUrlInfo(', '\n  },\n', {
-  CHANNEL_HANDLE_REGEX: /^@[\w.-]+$/, checkYoutubeChannelId, getVideoParamsFromUrl, isYouTubeHostname,
+  CHANNEL_HANDLE_REGEX: /^@[\w.-]+$/, checkYoutubeChannelId, getChannelHandleFromUrl, getVideoParamsFromUrl, isYouTubeHostname,
 })
 const getUrlInfo = url => getYoutubeUrlInfo({
   rootState: { settings: {} }, getters: {}, rootGetters: { getBackendPreference: 'local' },
@@ -52,7 +53,7 @@ test('finds playlists, channels and hashtags, but not the pages other sites have
     'playlist PLaaaaaaaaaa',
     `channel ${channelId}`,
     'channel @Some.Handle',
-    `channel ${encodeURI('@ユーザー')}`,
+    'channel @ユーザー',
     'hashtag music',
     'hashtag 100%',
     'channel @other',

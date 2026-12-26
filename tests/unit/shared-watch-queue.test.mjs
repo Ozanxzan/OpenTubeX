@@ -28,6 +28,8 @@ function sharedWindows() {
     window: () => createStore({ modules: { watchQueue }, plugins: [store => persistWatchQueue(store, null, adapter)] }),
     restored: async () => (await createSharedWatchQueue(storage)({})).items.map(item => item.videoId),
     deliverUpdates: () => snapshots.splice(0).forEach(snapshot => listeners.forEach(listener => listener(structuredClone(snapshot)))),
+    // A read flushes the coalesced write instead of waiting out its delay.
+    settle: async () => { await update({}); await new Promise(setImmediate) },
     requests,
   }
 }
@@ -99,6 +101,8 @@ test('failed writes roll back every window to the durable queue with a newer rev
   const window = () => createStore({ modules: { watchQueue }, plugins: [store => persistWatchQueue(store, null, adapter)] })
   const first = window()
   const second = window()
+  // A read flushes the coalesced write instead of waiting out its delay.
+  const settle = async () => { await update({}); await new Promise(setImmediate) }
   await settle()
   const initial = JSON.parse(JSON.stringify(first.getters.getWatchQueue))
   unwritable = true
@@ -132,6 +136,7 @@ test('a restore error allows app startup and a later edit retries the shared que
   assert.equal(store.getters.getWatchQueueLength, 0)
   unavailable = false
   addVideo(store, 'new')
+  await update({})
   await settle()
   assert.deepEqual(store.getters.getWatchQueue.map(item => item.videoId), ['saved', 'new'])
 })
@@ -145,13 +150,13 @@ for (const upwards of [true, false]) {
     const first = windows.window()
     for (const id of ['one', 'two', 'three', 'four']) addVideo(first, id)
     const second = windows.window()
-    await settle()
+    await windows.settle()
     second.commit('removeVideoFromWatchQueue', second.getters.getWatchQueue[1].queueItemId)
-    await settle()
+    await windows.settle()
     const movedItem = first.getters.getWatchQueue[upwards ? 3 : 0]
     const move = runInNewContext(`${moveSource}\nmove`, { store: first, items: { value: first.getters.getWatchQueue } })
     move(movedItem.queueItemId, upwards ? -3 : 3)
-    await settle()
+    await windows.settle()
     assert.deepEqual(await windows.restored(), upwards ? ['four', 'one', 'three'] : ['three', 'four', 'one'])
   })
 }
@@ -161,10 +166,10 @@ test('a stale window cannot resurrect a cleared item when adding another video',
   const first = windows.window()
   addVideo(first, 'one')
   const second = windows.window()
-  await settle()
+  await windows.settle()
   first.commit('clearWatchQueue')
   addVideo(second, 'two')
-  await settle()
+  await windows.settle()
   assert.deepEqual(await windows.restored(), ['two'])
   windows.deliverUpdates()
   for (const store of [first, second]) assert.deepEqual(store.getters.getWatchQueue.map(item => item.videoId), ['two'])
@@ -174,15 +179,15 @@ test('additions from two stale windows both persist and delayed events cannot ro
   const windows = sharedWindows()
   const first = windows.window()
   const second = windows.window()
-  await settle()
+  await windows.settle()
   addVideo(first, 'one')
   addVideo(second, 'two')
-  await settle()
+  await windows.settle()
   assert.deepEqual(await windows.restored(), ['one', 'two'])
   windows.deliverUpdates()
   first.commit('removeVideoFromWatchQueue', first.getters.getWatchQueue[0].queueItemId)
   second.commit('removeVideoFromWatchQueue', second.getters.getWatchQueue[1].queueItemId)
-  await settle()
+  await windows.settle()
   assert.deepEqual(await windows.restored(), [])
   windows.deliverUpdates()
   for (const store of [first, second]) assert.equal(store.getters.getWatchQueueLength, 0)
@@ -192,17 +197,17 @@ test('a playlist batch is one shared write whose item IDs match in every window'
   const windows = sharedWindows()
   const first = windows.window()
   const second = windows.window()
-  await settle()
+  await windows.settle()
   addVideo(first, 'queued')
   first.commit('addVideosToWatchQueue', { videos: ['one', 'two', 'three'].map(videoId => ({ videoId, title: videoId })) })
   const pendingIds = first.getters.getWatchQueue.map(item => item.queueItemId)
-  await settle()
+  await windows.settle()
   assert.deepEqual(windows.requests, ['addVideoToWatchQueue', 'addVideosToWatchQueue'])
   assert.deepEqual(await windows.restored(), ['queued', 'one', 'two', 'three'])
   windows.deliverUpdates()
   for (const store of [first, second]) assert.deepEqual(store.getters.getWatchQueue.map(item => item.queueItemId), pendingIds)
   second.commit('removeVideoFromWatchQueue', second.getters.getWatchQueue[2].queueItemId)
-  await settle()
+  await windows.settle()
   assert.deepEqual(await windows.restored(), ['queued', 'one', 'three'])
 })
 
@@ -210,11 +215,11 @@ test('a batch with caller IDs skips queued IDs identically in every window', asy
   const windows = sharedWindows()
   const first = windows.window()
   const second = windows.window()
-  await settle()
+  await windows.settle()
   addVideo(first, 'queued')
   const queuedId = first.getters.getWatchQueue[0].queueItemId
   first.commit('addVideosToWatchQueue', { videos: [{ videoId: 'new' }, { videoId: 'again' }], queueItemIds: ['new-id', queuedId] })
-  await settle()
+  await windows.settle()
   assert.deepEqual(await windows.restored(), ['queued', 'new'])
   windows.deliverUpdates()
   for (const store of [first, second]) assert.deepEqual(store.getters.getWatchQueue.map(item => item.videoId), ['queued', 'new'])
@@ -250,6 +255,45 @@ test('a corrupt saved queue is kept as a backup and the queue works again', asyn
   } finally {
     await rm(directory, { recursive: true, force: true })
   }
+})
+
+test('a burst of mutations shares one snapshot write, flushed by a read', async () => {
+  let writes = 0
+  let saved = []
+  const update = createSharedWatchQueue({
+    read: () => structuredClone(saved),
+    write(items) { writes++; saved = structuredClone(items) },
+  })
+  await update({})
+  const replies = ['one', 'two', 'three'].map(videoId =>
+    update({ type: 'addVideoToWatchQueue', payload: { video: { videoId } } }))
+  await settle()
+  assert.equal(writes, 0)
+  // Quitting reads the queue to drain it, which flushes the pending write.
+  const drained = await update({})
+  assert.equal(writes, 1)
+  assert.deepEqual(saved.map(item => item.videoId), ['one', 'two', 'three'])
+  assert.deepEqual(drained.items.map(item => item.videoId), ['one', 'two', 'three'])
+  for (const reply of await Promise.all(replies)) assert.equal(reply.revision, 1)
+})
+
+test('a malformed mutation rolls back its whole coalesced batch', async () => {
+  let writes = 0
+  const update = createSharedWatchQueue({
+    read: () => [],
+    write() { writes++ },
+  })
+  await update({})
+  const valid = update({ type: 'addVideoToWatchQueue', payload: { video: { videoId: 'one' } } })
+  const malformed = update({ type: 'addVideosToWatchQueue', payload: { videos: 'nope' } })
+  await assert.rejects(update({}))
+  await assert.rejects(valid)
+  await assert.rejects(malformed)
+  assert.equal(writes, 0)
+  // The valid mutation must not persist with the next write either.
+  const addition = update({ type: 'addVideoToWatchQueue', payload: { video: { videoId: 'two' } } })
+  assert.deepEqual((await update({})).items.map(item => item.videoId), ['two'])
+  assert.equal((await addition).revision, 1)
 })
 
 test('a restore request waits for pending queue writes so quitting can drain them', async () => {

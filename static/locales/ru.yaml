@@ -856,7 +856,7 @@ Video:
   Premiere: Премьера
   Reload Page: Перезагрузить страницу
   Playlist:
-    Unavailable videos are hidden: 1 недоступное видео скрыто | {count} недоступных видео скрыто | {count} недоступных видео скрыто
+    Unavailable videos are hidden: '{count} недоступное видео скрыто | {count} недоступных видео скрыто | {count} недоступных видео скрыто'
 Playlist:
   #& About
   View Full Playlist: 'Посмотреть весь плейлист'

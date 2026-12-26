@@ -47,7 +47,7 @@
 
 # The entry document names the hashed files of the current build.
 /index.html
-  Cache-Control: no-cache
+  Cache-Control: private, no-cache
 
 # Direct requests only: _headers rules match the requested path, so an
 # unmatched path gets the rules for its own path (e.g. /*.js), not this one.

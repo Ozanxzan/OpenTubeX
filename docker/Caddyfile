@@ -12,10 +12,27 @@
 	# Serve the web build, and pass every other path (API, thumbnails, video
 	# streams) to Invidious, so both share one origin and need no CORS.
 	@app file {path} {path}index.html
+	# Build output is content-hashed, so those files never change under one name
+	@hashed path_regexp (^|[/.])[0-9a-f]{8,}\.(js|css|wasm|mjs|woff2|ttf|svg|png|jpe?g|webp|avif)$
 	handle @app {
 		# The page's own policy can't keep other sites from framing it
 		header Content-Security-Policy "frame-ancestors 'none'"
 		header X-Content-Type-Options nosniff
+		# The same caching as public/_headers on Cloudflare Pages. Fixed
+		# names revalidate, so a returning visitor gets the new build and
+		# its service worker instead of a cached copy of either.
+		header @hashed Cache-Control "public, max-age=31536000, immutable"
+		header /swiper-*.css Cache-Control "public, max-age=31536000, immutable"
+		header /pwabuilder-sw.js Cache-Control no-cache
+		header /register-service-worker.js Cache-Control no-cache
+		header /index.html Cache-Control no-cache
+		# The root path serves index.html without matching its name above.
+		header / Cache-Control no-cache
+		header /404.html Cache-Control no-cache
+		header /icon.svg Cache-Control no-cache
+		header /favicon.ico Cache-Control no-cache
+		header /fonts/licenses/* Cache-Control no-cache
+		header /static/* Cache-Control "public, max-age=3600"
 		file_server
 	}
 

@@ -174,6 +174,25 @@ test('the Invidious proxy keeps the upstream Vary alongside Origin', async () =>
   }
 })
 
+test('Cloudflare Pages and the Docker Caddyfile cache the build the same way', async () => {
+  // Hashed files may be cached forever, but the fixed names that point at
+  // the current build must revalidate on both hosts, or a returning
+  // visitor keeps the old build and its service worker.
+  const headers = await readFile(new URL('../../public/_headers', import.meta.url), 'utf8')
+  const caddyfile = await readFile(new URL('../../docker/Caddyfile', import.meta.url), 'utf8')
+
+  for (const fixedName of ['pwabuilder-sw.js', 'register-service-worker.js', 'index.html', '404.html', 'icon.svg', 'favicon.ico']) {
+    assert.match(headers, new RegExp(`/${fixedName.replace('.', '\\.')}\\n(?:  ! Cache-Control\\n)?  Cache-Control: private, no-cache`))
+    assert.match(caddyfile, new RegExp(`header /${fixedName.replace('.', '\\.')} Cache-Control no-cache`))
+  }
+  assert.match(headers, /Cache-Control: public, max-age=31536000, immutable/)
+  assert.match(caddyfile, /header @hashed Cache-Control "public, max-age=31536000, immutable"/)
+  // Entry and wasm files are named by their hash alone, with no dot before it.
+  assert.match(caddyfile, /@hashed path_regexp \(\^\|\[\/\.\]\)\[0-9a-f\]\{8,\}/)
+  // The root path serves index.html without matching its name.
+  assert.match(caddyfile, /header \/ Cache-Control no-cache/)
+})
+
 test('the web build ships a top-level 404 page so missing assets are not the app page', async () => {
   // Without public/404.html, Cloudflare Pages answers unmatched paths with
   // index.html and status 200, which the asset Cache-Control rules then cache

@@ -1,4 +1,4 @@
-import { calculatePublishedDate, extractNumberFromString, escapeHTML, CHANNEL_HANDLE_REGEX } from './feed-metadata'
+import { calculatePublishedDate, extractNumberFromString, escapeHTML, CHANNEL_HANDLE_REGEX, getChannelHandleFromUrl } from './feed-metadata'
 import i18n from '../i18n/index'
 import router from '../router/index'
 import { getCapacitorTabService } from '../tabs/CapacitorTabService'
@@ -14,7 +14,7 @@ import { clipboard } from '../platform/clipboard'
 import { externalLinks } from '../platform/externalLinks'
 import { files } from '../platform/files'
 import { getAndroidSystemLocale } from './androidUi'
-export { calculatePublishedDate, extractNumberFromString, escapeHTML, CHANNEL_HANDLE_REGEX }
+export { calculatePublishedDate, extractNumberFromString, escapeHTML, CHANNEL_HANDLE_REGEX, getChannelHandleFromUrl }
 export { formatDurationAsTimestamp } from './durationFormat'
 
 // allowed characters in channel handle: A-Z, a-z, 0-9, -, _, .

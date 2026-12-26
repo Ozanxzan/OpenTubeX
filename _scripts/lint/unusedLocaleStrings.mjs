@@ -2,12 +2,19 @@
 // removed feature takes its strings along before every language translates them.
 // A string counts as named when its full path, its own key, the start of its
 // path in front of a dynamic part, or a group read with tm() is in the code.
-// It also fails on human translations in active locales whose placeholders
-// no longer match en-US, so a Crowdin download cannot silently bring back a
-// translation that drops a name or count the code passes in.
+// It also fails on human translations whose placeholders no longer match
+// en-US, in inactive locales too, so a Crowdin download cannot silently
+// bring back a translation that drops a name or count the code passes in,
+// and activating a locale cannot ship one either. In active locales it also
+// fails on a plural form that names its count with a literal number while
+// its plural category covers other counts too, such as Icelandic "one"
+// covering 21 or Persian "one" covering 0, which would show that number
+// for every count in the category.
 import { execFileSync } from 'node:child_process'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { load } from 'js-yaml'
+
+import { getPluralCategories, MULTIPLE_ONLY_PLURAL_PATHS } from '../../src/renderer/i18n/plurals.js'
 
 const code = execFileSync('git', [
   'ls-files', '--cached', '--others', '--exclude-standard',
@@ -99,10 +106,14 @@ const ALLOWED_MISSING_PLACEHOLDERS = new Map([
 ])
 
 const source = flatten(sourceMessages)
-const activeLocales = JSON.parse(readFileSync('static/locales/activeLocales.json', 'utf8'))
+const activeLocales = new Set(JSON.parse(readFileSync('static/locales/activeLocales.json', 'utf8')))
+const allLocales = readdirSync('static/locales')
+  .filter(file => file.endsWith('.yaml'))
+  .map(file => file.slice(0, -'.yaml'.length))
 const placeholderErrors = []
+const pluralCategoriesByLocale = new Map()
 
-for (const locale of activeLocales) {
+for (const locale of allLocales) {
   if (locale === 'en-US') continue
   const messages = flatten(load(readFileSync(`static/locales/${locale}.yaml`, 'utf8')))
   for (const [path, value] of messages) {
@@ -137,7 +148,63 @@ for (const locale of activeLocales) {
     if (!withoutLiterals(sourceValue).includes(' | ') && withoutLiterals(value).includes(' | ') && !PLURAL_TRANSLATION_PATHS.has(path)) {
       placeholderErrors.push(`${locale}: ${path} has plural forms but en-US does not`)
     }
+
+    if (isPlural && activeLocales.has(locale)) {
+      placeholderErrors.push(...literalCountErrors(locale, path, sourceValue, value))
+    }
   }
+}
+
+/**
+ * A plural form that spells its count as a literal number, such as
+ * "1 myndskeið", is only right when its category covers that count alone.
+ * Icelandic "one" also covers 21 and Persian "one" also covers 0, so those
+ * forms have to show the count placeholder a sibling form already uses.
+ * @param {string} locale
+ * @param {string} path
+ * @param {string} sourceValue
+ * @param {string} value
+ * @returns {string[]}
+ */
+function pluralCategories(locale, minimum = 0) {
+  const key = `${locale}:${minimum}`
+  if (!pluralCategoriesByLocale.has(key)) {
+    pluralCategoriesByLocale.set(key, getPluralCategories(locale, minimum))
+  }
+  return pluralCategoriesByLocale.get(key)
+}
+
+function literalCountErrors(locale, path, sourceValue, value) {
+  const categories = pluralCategories(locale)
+  const forms = withoutLiterals(value).split(/\s*\|\s*/)
+  let formCategories = categories
+  if (forms.length !== categories.length) {
+    const multipleCategories = pluralCategories(locale, 2)
+    if (!MULTIPLE_ONLY_PLURAL_PATHS.includes(path) || forms.length !== multipleCategories.length) return []
+    formCategories = multipleCategories
+  }
+
+  const sourceForms = withoutLiterals(sourceValue).split(/\s*\|\s*/)
+  // The count placeholder, not another one the last form also carries,
+  // such as {name} in "{name}, {count} tabs".
+  const shown = [...placeholders(sourceForms.at(-1))]
+    .filter(name => forms.some(form => form.includes(`{${name}}`)))
+  const countPlaceholder = shown.find(name => name === 'n' || name === 'count' || name.endsWith('Count')) ?? shown[0]
+  const pluralRules = new Intl.PluralRules(locale)
+  const minimum = MULTIPLE_ONLY_PLURAL_PATHS.includes(path) ? 2 : 0
+
+  return forms.flatMap((form, index) => {
+    if (countPlaceholder && form.includes(`{${countPlaceholder}}`)) return []
+    if (!/(?<![0-9٠-٩۰-۹])[0-9٠-٩۰-۹]+(?![0-9٠-٩۰-۹])/.test(form)) return []
+
+    const covered = []
+    for (let count = minimum; count <= 200; count++) {
+      if (pluralRules.select(count) === formCategories[index]) covered.push(count)
+    }
+    return covered.length > 1
+      ? [`${locale}: ${path} "${formCategories[index]}" form names a literal number but also covers ${covered.slice(0, 4).join(', ')}; show {${countPlaceholder ?? 'count'}} instead`]
+      : []
+  })
 }
 
 if (placeholderErrors.length > 0) {

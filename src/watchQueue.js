@@ -1,4 +1,11 @@
 // @ts-check
+/**
+ * Mutations arriving within this window share one snapshot write, instead of
+ * rewriting the whole queue for each. A read, hiding or closing the page,
+ * and quitting all flush the pending write first, so nothing is lost.
+ */
+export const WATCH_QUEUE_WRITE_DELAY_MS = 250
+
 export const PERSISTED_MUTATIONS = new Set([
   'addVideoToWatchQueue',
   'addVideosToWatchQueue',

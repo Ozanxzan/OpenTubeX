@@ -286,7 +286,7 @@ import { normalizeHttpUrl } from '../../../helpers/rssFeeds'
 import { previewBackupImport, previewNewPipeImport, previewTakeoutImport } from '../../../helpers/import-preview'
 import FtImportPreview from '../../FtImportPreview/FtImportPreview.vue'
 import FtLoader from '../../FtLoader/FtLoader.vue'
-import { BACKUP_SECTIONS, unrestorableBackupProfileIds } from '../../../helpers/unifiedBackup'
+import { BACKUP_SECTIONS, mergeImportedPlaylist, unrestorableBackupProfileIds } from '../../../helpers/unifiedBackup'
 import { readBackupData } from '../../../../datastores/backupReaders.js'
 import { runBackgroundJob } from '../../../helpers/background-jobs'
 import { isExternalMediaHistoryId, normalizeImportedPlaylistVideos } from '../../../helpers/externalMediaHistory'
@@ -2061,19 +2061,36 @@ async function importPlaylistDatabase(data, scope = getDataScope()) {
     })
 
     const allVideosSkipped = playlistData.videos.length > 0 && playlistObject.videos.length === 0
-    if (countRequiredKeysPresent !== requiredKeys.length || allVideosSkipped) {
-      warn(t('Settings.Data Settings.Playlist insufficient data', { playlist: playlistData.playlistName }))
+    if (countRequiredKeysPresent !== requiredKeys.length || allVideosSkipped ||
+      typeof playlistObject.playlistName !== 'string') {
+      warn(t('Settings.Data Settings.Playlist insufficient data', {
+        playlist: typeof playlistData.playlistName === 'string' ? playlistData.playlistName : ''
+      }))
       return
     }
+    // Only a string ID can match a saved playlist or be saved as one.
+    if (typeof playlistObject._id !== 'string' || playlistObject._id === '') delete playlistObject._id
 
     importedCount++
 
-    // An exact ID match wins over an earlier playlist with the same name
+    // Saved names are trimmed, so match the trimmed name. An exact ID match
+    // wins over an earlier playlist with the same name.
+    const targetName = playlistObject.playlistName.trim()
     const targetPlaylist = (playlistObject._id != null &&
       allPlaylists.value.find(playlist => playlist._id === playlistObject._id)) ||
-      allPlaylists.value.find(playlist => playlist.playlistName === playlistObject.playlistName)
+      allPlaylists.value.find(playlist => playlist.playlistName === targetName)
 
     if (targetPlaylist === undefined) {
+      // A record earlier in this file may already create this playlist.
+      // Merge into that one instead of creating a duplicate with its name
+      // or ID, which later imports would only ever match the first of.
+      const pending = (playlistObject._id != null &&
+        newPlaylists.find(playlist => playlist._id === playlistObject._id)) ||
+        newPlaylists.find(playlist => playlist.playlistName.trim() === targetName)
+      if (pending !== undefined) {
+        Object.assign(pending, mergeImportedPlaylist(pending, playlistObject, 'database'))
+        return
+      }
       // Saved options are a local edit, so sync keeps them over the server's copy of the playlist
       stampPlaylistPreferenceEdits(playlistObject)
       newPlaylists.push(playlistObject)

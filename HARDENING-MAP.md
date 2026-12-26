@@ -34,7 +34,7 @@ ini (branch `cloudflare-pages`, produksi https://yt.nazuaf.com/).
 ## Peta wilayah
 
 Kemajuan: 0 dari 10 wilayah selesai 100% (10 wilayah dikeraskan sebagian
-ronde 1-12, 0 belum disentuh). Ronde berikutnya menyelesaikan sisa
+ronde 1-13, 0 belum disentuh). Ronde berikutnya menyelesaikan sisa
 wilayah sebagian, wilayah paling lama tidak disentuh dulu. Pengerasan lanjut sampai 100%, lalu berhenti
 total sesuai aturan 7.
 
@@ -477,3 +477,20 @@ tetap terbaca, cache ExternalChannel menyimpan jeda, border-box target
 48px, alignment select-all, kolom nama tema, trim container/quality.
 Lint berurutan lulus (stylelint tanpa cache, cache EPERM); test wilayah
 pekerja+peninjau lulus. Sisa visual browser/HP.
+
+### 2026-12-26 ronde 13, commit ronde ini
+
+Pekerja 1: antrian tonton coalesce tulis 250ms Electron/IndexedDB/
+localStorage dengan flush pagehide/quit/ganti profil; impor playlist
+record duplikat digabung, nama trim, ID/nama non-string ditangani;
+handle %40 dikenali.
+Pekerja 2: plural literal fa/is/hr/ru jadi placeholder + lint guard,
+validator placeholder 81 locale, TabOrganizer dan FtTooltip 48px
+coarse, cache Caddy paritas _headers, index private no-cache.
+Peninjau: antrian browser mati sesudah flush kosong, batch Electron
+setengah terterapkan, baris Recently Closed terjepit, tooltip
+menggelembungkan layout, Caddy root tanpa Cache-Control, lint guard
+salah placeholder. Semua diperbaiki.
+Lint berurutan dan test wilayah lulus. Sisa: visual HP, Caddy binary,
+plural tidak lengkap 554 entri menunggu penerjemah, crash dalam
+jendela 250ms bisa kehilangan mutasi terakhir antrian.

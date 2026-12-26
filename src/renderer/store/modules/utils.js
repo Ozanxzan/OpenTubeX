@@ -8,6 +8,7 @@ import { trackSettingWrite } from './settings'
 import {
   CHANNEL_HANDLE_REGEX,
   createStaticDataURL,
+  getChannelHandleFromUrl,
   getVideoParamsFromUrl,
   replaceFilenameForbiddenChars,
   searchFiltersMatch,
@@ -839,21 +840,25 @@ const actions = {
       case 'channel': {
         const match = url.pathname.match(channelPattern)
         const rawChannelId = match.groups.channelId
+        // Handles can arrive percent-encoded, like `/%40name`.
+        const handle = match.groups.prefix == null ? getChannelHandleFromUrl(urlStr) : null
         // Only YouTube has channel links without a prefix, like youtube.com/name.
         // On other sites, such as Invidious instances, that path is something else.
-        if (match.groups.prefix == null && !rawChannelId.startsWith('@') && !isYouTubeHostname(url.hostname)) {
+        if (match.groups.prefix == null && !rawChannelId.startsWith('@') && !handle && !isYouTubeHostname(url.hostname)) {
           return { urlType: 'unknown' }
         }
-        let channelId = rawChannelId
-        if (rawChannelId.startsWith('@') && checkYoutubeChannelId(rawChannelId.slice(1))) {
-          channelId = rawChannelId.slice(1)
+        let channelId = handle ?? rawChannelId
+        if (channelId.startsWith('@') && checkYoutubeChannelId(channelId.slice(1))) {
+          channelId = channelId.slice(1)
         }
         if (!channelId) {
           return { urlType: 'unknown' }
         }
 
         let channelUrlPath = url.pathname
-        if (channelId !== rawChannelId) {
+        if (handle && channelId === handle) {
+          channelUrlPath = `/${handle}${match.groups.tab ? `/${match.groups.tab}` : ''}`
+        } else if (channelId !== rawChannelId) {
           channelUrlPath = `/channel/${channelId}${match.groups.tab ? `/${match.groups.tab}` : ''}`
         }
 

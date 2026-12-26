@@ -191,6 +191,46 @@ test('playlist import stops without writing when the profile changes while thumb
   assert.deepEqual(toasts, ['Settings.Data Settings.Unable to read file: The profile changed during the import'])
 })
 
+test('playlist database import merges duplicate records in one file instead of creating duplicates', async () => {
+  const video = videoId => ({ videoId, title: videoId, lengthSeconds: 60, timeAdded: 1 })
+  const records = [
+    { _id: 'first', playlistName: ' List ', videos: [video('one')] },
+    { _id: 'second', playlistName: 'List', videos: [video('one'), video('two')] },
+    { _id: 42, playlistName: 'Other', videos: [video('three')] },
+    { playlistName: 42, videos: [video('four')] },
+  ]
+  const writes = []
+  const run = vm.runInNewContext(importSource + '\nimportPlaylists', {
+    detectImportFormat: () => null,
+    isRecord,
+    normalizeImportedPlaylistVideos,
+    ...playlistPreferences,
+    mergeSourceRead,
+    mergeImportedPlaylist,
+    ...importScope,
+    allPlaylists: { value: [] },
+    ...pickers(async () => [{ name: 'playlists.db', text: async () => 'records' }]),
+    IMPORT_DIRECTORY_ID: 'import',
+    START_IN_DIRECTORY: 'documents',
+    parseImportedLineDelimitedJson: () => structuredClone(records),
+    normalizeImportedPlaylistThumbnail: async () => {},
+    store: { dispatch: async (action, payload) => { writes.push({ action, payload }); return true } },
+    showToast: () => {},
+    createImportWarnings: () => () => {},
+    t: value => value,
+    console,
+  })
+  await run()
+  assert.equal(writes.length, 1)
+  assert.equal(writes[0].action, 'addPlaylists')
+  const playlists = writes[0].payload
+  assert.equal(playlists.length, 2)
+  assert.equal(playlists[0]._id, 'first')
+  assert.deepEqual(Array.from(playlists[0].videos, entry => entry.videoId), ['one', 'two'])
+  // A non-string ID is dropped so a real one is generated when saving.
+  assert.equal(Object.hasOwn(playlists[1], '_id'), false)
+})
+
 test('merging an imported playlist keeps its protection and tells duplicates apart by mode', () => {
   const current = {
     _id: 'list',
