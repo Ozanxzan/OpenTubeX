@@ -120,8 +120,6 @@ export async function createMainTranslator() {
           ? message
           : selectPluralForm(locale, message, pluralChoice)
 
-        if (selectedMessage == null) continue
-
         return interpolateMessage(selectedMessage, parameters)
       }
     }

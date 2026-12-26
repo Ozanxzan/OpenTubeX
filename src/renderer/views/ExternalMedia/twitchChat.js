@@ -198,7 +198,7 @@ const TAG_ESCAPES = { ':': ';', s: ' ', '\\': '\\', r: '\r', n: '\n' }
  * Tag values escape spaces, semicolons, backslashes and line breaks.
  * @param {string | undefined} value
  */
-function unescapeTwitchTag(value) {
+export function unescapeTwitchTag(value) {
   return (value ?? '').replaceAll(/\\(.?)/g, (_, character) => TAG_ESCAPES[character] ?? character)
 }
 

@@ -212,6 +212,65 @@ test.describe('a playlist synced from YouTube', () => {
   })
 })
 
+test.describe('every local sort order', () => {
+  // Each video ranks differently by title, author, date added, publish date
+  // and duration, so every order below is a distinct permutation.
+  const entry = (videoId, title, author, added, published, lengthSeconds) => ({
+    videoId,
+    title,
+    author,
+    authorId: `UC-${author.toLowerCase()}`,
+    lengthSeconds,
+    published: 1_600_000_000 + published,
+    timeAdded: lastUpdatedAt + added,
+    playlistItemId: `${videoId}-item`,
+    type: 'video',
+  })
+
+  test.use({
+    seed: {
+      settings: { currentLocale: 'en-US', animationSpeed: 0, userPlaylistSortOrder: 'custom', playlistViewType: 'list' },
+      playlists: [{
+        _id: 'every-order',
+        playlistName: 'Every order mix',
+        description: '',
+        protected: false,
+        lastUpdatedAt,
+        videos: [
+          entry('everyorder1', 'Charlie video', 'Alpha channel', 3, 300, 30),
+          entry('everyorder2', 'Alpha video', 'Charlie channel', 2, 100, 40),
+          entry('everyorder3', 'Delta video', 'Bravo channel', 1, 200, 10),
+          entry('everyorder4', 'Bravo video', 'Delta channel', 4, 400, 20),
+        ],
+      }],
+    },
+  })
+
+  test('sorts by title, author, dates and duration in both directions', async ({ page }) => {
+    await openPlaylist(page, 'Every order mix')
+    const sortSelect = page.locator('.sortSelect .select-text')
+    const orders = [
+      ['custom', ['Charlie video', 'Alpha video', 'Delta video', 'Bravo video']],
+      ['video_title_ascending', ['Alpha video', 'Bravo video', 'Charlie video', 'Delta video']],
+      ['video_title_descending', ['Delta video', 'Charlie video', 'Bravo video', 'Alpha video']],
+      ['author_ascending', ['Charlie video', 'Delta video', 'Alpha video', 'Bravo video']],
+      ['author_descending', ['Bravo video', 'Alpha video', 'Delta video', 'Charlie video']],
+      ['date_added_ascending', ['Delta video', 'Alpha video', 'Charlie video', 'Bravo video']],
+      ['date_added_descending', ['Bravo video', 'Charlie video', 'Alpha video', 'Delta video']],
+      ['published_ascending', ['Alpha video', 'Delta video', 'Charlie video', 'Bravo video']],
+      ['published_descending', ['Bravo video', 'Charlie video', 'Delta video', 'Alpha video']],
+      ['video_duration_ascending', ['Delta video', 'Bravo video', 'Charlie video', 'Alpha video']],
+      ['video_duration_descending', ['Alpha video', 'Charlie video', 'Bravo video', 'Delta video']],
+      ['custom', ['Charlie video', 'Alpha video', 'Delta video', 'Bravo video']],
+    ]
+    for (const [sortOrder, expectedTitles] of orders) {
+      await chooseSelectOption(sortSelect, sortOrder)
+      await expect(sortSelect).toHaveAttribute('data-value', sortOrder)
+      await expect(titles(page)).toHaveText(expectedTitles)
+    }
+  })
+})
+
 test.describe('duration fallback on watch page', () => {
   test.use({
     seed: {

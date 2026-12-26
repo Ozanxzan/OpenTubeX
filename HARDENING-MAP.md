@@ -1939,3 +1939,15 @@ tautan query asli utuh; kontrol C1 dibuang;
 handler aria-expanded terbukti aman.
 Lint, typecheck, test 10 lulus. Sisa e2e sortir,
 perangkat fisik, plural i18n.
+
+### 2026-12-27 ronde 136, commit ronde ini
+
+Pekerja 1: plural tak lengkap di main tidak lagi
+jatuh ke en-US, sama dengan renderer.
+Pekerja 2: export unescapeTwitchTag hilang
+diperbaiki, build renderer pulih; e2e sortir
+10 urutan lokal 8/8 lulus.
+Peninjau: cabang mati mainTranslator dihapus;
+seed e2e dibuat semua permutasi berbeda.
+Lint, typecheck, test 17 lulus. Sisa perangkat
+fisik.

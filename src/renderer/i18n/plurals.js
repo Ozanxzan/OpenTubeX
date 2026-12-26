@@ -146,18 +146,34 @@ export function expandMultipleOnlyPluralMessages(locale, messages) {
  * @param {string} locale
  * @param {string} message
  * @param {number} choice
- * @returns {string | null}
+ * @returns {string}
  */
 export function selectPluralForm(locale, message, choice) {
   const forms = splitPluralForms(message)
   if (forms.length === 1) return message
 
-  const categories = getPluralCategories(locale)
-  if (forms.length !== categories.length) return null
   // A missing or infinite count is not a singular either.
   if (choice === -1 || !Number.isFinite(Number(choice))) return forms.at(-1)
 
-  return forms[categories.indexOf(new Intl.PluralRules(locale).select(Math.abs(choice)))] ?? null
+  let categories = null
+  try {
+    categories = getPluralCategories(locale)
+  } catch {
+    // Intl doesn't recognise the locale, so vue-i18n's built-in rule is used.
+  }
+
+  if (categories !== null && forms.length === categories.length) {
+    const index = categories.indexOf(new Intl.PluralRules(locale).select(Math.abs(choice)))
+    // Fractions fall in a category the integer forms don't cover, such as
+    // Polish "other"; the last form takes those, as in the renderer rule.
+    return forms[index === -1 ? forms.length - 1 : index]
+  }
+
+  // A translation that does not cover every form keeps vue-i18n's built-in
+  // rule, as in the renderer, instead of being discarded for the fallback
+  // locale's message.
+  const count = Math.abs(Math.trunc(choice))
+  return forms[forms.length === 2 ? (count === 1 ? 0 : 1) : Math.min(count, 2)]
 }
 
 /**

@@ -121,6 +121,14 @@ test('plural rules fall back when a translation does not cover every form', () =
     selectForms('en-US', 3, [0, 1, 2, 5]),
     [0, 1, 2, 2]
   )
+
+  // The main process keeps such a translation too, instead of discarding
+  // it for the English fallback message.
+  assert.equal(selectPluralForm('pl', '1 pobieranie | {count} pobierania', 1), '1 pobieranie')
+  assert.equal(selectPluralForm('pl', '1 pobieranie | {count} pobierania', 2), '{count} pobierania')
+  assert.equal(selectPluralForm('ar', 'one | other', 5), 'other')
+  assert.equal(selectPluralForm('en-US', 'zero | one | other', 0), 'zero')
+  assert.equal(selectPluralForm('not a locale', 'one | other', 2), 'other')
 })
 
 test('plural rules never return a fractional or NaN form index', () => {
@@ -131,6 +139,9 @@ test('plural rules never return a fractional or NaN form index', () => {
   assert.deepEqual(selectForms('cs', 3, [1.5]), [2])
   // The same for a translation that doesn't cover every form
   assert.deepEqual(selectForms('ar', 3, [0.5, 1.5, Number.NaN]), [0, 1, 2])
+  // And in the main process, where a fractional category used to discard
+  // the translation for the English fallback message.
+  assert.equal(selectPluralForm('pl', 'one | few | many', 1.5), 'many')
 })
 
 test('plural rules never pick the singular for a missing or infinite count', () => {
