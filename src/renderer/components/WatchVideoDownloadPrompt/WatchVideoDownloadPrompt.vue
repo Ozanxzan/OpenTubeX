@@ -525,7 +525,7 @@
         :show-label="true"
         :value="newTemplateName"
         @input="(value) => newTemplateName = value"
-        @keydown.enter="saveTemplate"
+        @keydown.enter.exact="saveTemplate"
       />
       <FtButtonGroup>
         <FtButton

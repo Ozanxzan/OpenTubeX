@@ -135,7 +135,7 @@
           :value="customUrl"
           :show-action-button="false"
           @input="customUrl = $event"
-          @keydown.enter="addCustomEngine"
+          @keydown.enter.exact="addCustomEngine"
         />
         <FtButton
           :label="t('Settings.Context Menu Search Settings.Add Engine')"
@@ -298,7 +298,7 @@ function cancelEdit(id, field) {
 function handleEditKeydown(event, id, field) {
   // An IME confirms or cancels its composition with Enter and Escape.
   if (event.isComposing) return
-  if (event.key === 'Enter') {
+  if (event.key === 'Enter' && !event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey) {
     event.preventDefault()
     finishEdit(id, field, true)
   } else if (event.key === 'Escape' && !event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey) {

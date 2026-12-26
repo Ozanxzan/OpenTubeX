@@ -327,7 +327,8 @@ function handleKeydown(event) {
   if (count > 0) {
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       activeSuggestion.value = (activeSuggestion.value + (event.key === 'ArrowDown' ? 1 : count - 1)) % count
-    } else if ((event.key === 'Enter' || event.key === 'Tab') && !event.shiftKey) {
+    } else if ((event.key === 'Enter' || event.key === 'Tab') &&
+      !event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey) {
       insertMention(suggestions.value[activeSuggestion.value])
     } else if (event.key === 'Escape' && !event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey) {
       dismissedQueryStart.value = mentionQuery.value.start

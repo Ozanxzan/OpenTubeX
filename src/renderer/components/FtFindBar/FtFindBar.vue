@@ -18,7 +18,7 @@
       :placeholder="t('Find in page')"
       :aria-label="t('Find in page')"
       @input="findInPage"
-      @keydown.enter.prevent="findInPage($event.shiftKey)"
+      @keydown.enter="handleFindbarEnter"
       @keydown.esc.exact.prevent="closeFindbar"
     >
     <span
@@ -166,6 +166,18 @@ function handleFindbarNavigationShortcut(event) {
   event.preventDefault()
   findInPage(isPreviousShortcut)
   return true
+}
+
+/**
+ * Plain Enter finds the next match and Shift+Enter the previous one, as
+ * the shortcut constants name them; Ctrl/Alt/Meta+Enter are other
+ * shortcuts, so they find nothing and keep their default.
+ * @param {KeyboardEvent} event
+ */
+function handleFindbarEnter(event) {
+  if (event.ctrlKey || event.altKey || event.metaKey) return
+  event.preventDefault()
+  findInPage(event.shiftKey)
 }
 
 function openFindbar() {

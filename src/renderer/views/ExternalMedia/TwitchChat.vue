@@ -2231,7 +2231,8 @@ function handleComposerKeydown(event) {
   if (count > 0) {
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       activeSuggestion.value = (activeSuggestion.value + (event.key === 'ArrowDown' ? 1 : count - 1)) % count
-    } else if ((event.key === 'Enter' || event.key === 'Tab') && !event.shiftKey) {
+    } else if ((event.key === 'Enter' || event.key === 'Tab') &&
+      !event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey) {
       insertSuggestion(suggestions.value[activeSuggestion.value])
     } else if (event.key === 'Escape' && !event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey) {
       event.stopPropagation()
@@ -2247,7 +2248,8 @@ function handleComposerKeydown(event) {
     return
   }
   // The message box wraps long messages, but chat messages have no line breaks, so Enter sends.
-  if (event.key === 'Enter') {
+  // A modified Enter is a shortcut, so it sends nothing.
+  if (event.key === 'Enter' && !event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey) {
     event.preventDefault()
     sendComposerMessage(draft)
     return

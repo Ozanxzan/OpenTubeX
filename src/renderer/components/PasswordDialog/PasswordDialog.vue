@@ -16,7 +16,7 @@
       :class="{ invalid: invalidPassword }"
       :value="passwordValue"
       @input="handlePasswordChange"
-      @keydown.enter="handlePasswordInput"
+      @keydown.enter.exact="handlePasswordInput"
     />
     <p
       v-if="invalidPassword"

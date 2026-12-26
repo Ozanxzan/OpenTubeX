@@ -451,7 +451,8 @@ export function initializeRemoteNavigation({ onNavigate }) {
    * @param {KeyboardEvent} event
    */
   function handleRepeatedEnter(event) {
-    if (!event.isTrusted || event.key !== 'Enter' || !event.repeat) return
+    if (!event.isTrusted || event.key !== 'Enter' || !event.repeat ||
+      event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return
     event.preventDefault()
     event.stopImmediatePropagation()
     openHeldMenu()

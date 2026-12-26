@@ -74,7 +74,7 @@
               :show-action-button="false"
               :maxlength="100"
               @input="profileName = $event"
-              @keydown.enter="saveProfile()"
+              @keydown.enter.exact="saveProfile()"
             />
             <div
               v-if="!isMainProfile"

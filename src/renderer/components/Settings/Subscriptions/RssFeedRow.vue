@@ -227,7 +227,7 @@ function finishRename(keepFocus) {
 function handleRenameKeydown(event) {
   // An IME confirms or cancels its composition with Enter and Escape
   if (event.isComposing) return
-  if (event.key === 'Enter') {
+  if (event.key === 'Enter' && !event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey) {
     event.preventDefault()
     finishRename(true)
   } else if (event.key === 'Escape' && !event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey) {

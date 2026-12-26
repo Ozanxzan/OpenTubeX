@@ -131,6 +131,7 @@
             class="searchInput"
             input-type="search"
             is-search
+            modified-enter-submits
             show-suggestion-fill-button
             external-media-navigation
             :action-button-label="t('Search Bar.Search')"

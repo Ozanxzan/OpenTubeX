@@ -53,7 +53,7 @@
           show-label
           :value="proxyHostname"
           @input="handleUpdateProxyHostname"
-          @keydown.enter="testProxy"
+          @keydown.enter.exact="testProxy"
         />
         <FtInput
           :icon="['fas', 'network-wired']"
@@ -64,7 +64,7 @@
           :value="proxyPort"
           :maxlength="5"
           @input="handleUpdateProxyPort"
-          @keydown.enter="testProxy"
+          @keydown.enter.exact="testProxy"
         />
       </FtFlexBox>
       <FtFlexBox
@@ -78,7 +78,7 @@
           show-label
           :value="proxyUsername"
           @input="handleUpdateProxyUsername"
-          @keydown.enter="testProxy"
+          @keydown.enter.exact="testProxy"
         />
         <FtInput
           :icon="['fas', 'lock']"
@@ -89,7 +89,7 @@
           :value="proxyPassword"
           input-type="password"
           @input="handleUpdateProxyPassword"
-          @keydown.enter="testProxy"
+          @keydown.enter.exact="testProxy"
         />
       </FtFlexBox>
       <p

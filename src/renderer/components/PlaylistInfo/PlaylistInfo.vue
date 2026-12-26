@@ -48,7 +48,7 @@
           :value="newTitle"
           :maxlength="255"
           @input="handlePlaylistNameInput"
-          @keydown.enter="savePlaylistInfo"
+          @keydown.enter.exact="savePlaylistInfo"
         />
         <p
           v-if="inputPlaylistNameBlank"
@@ -70,7 +70,7 @@
           :show-action-button="false"
           :value="newDescription"
           @input="(input) => newDescription = input"
-          @keydown.enter="savePlaylistInfo"
+          @keydown.enter.exact="savePlaylistInfo"
         />
         <p
           v-if="inputRejectedByYouTube"

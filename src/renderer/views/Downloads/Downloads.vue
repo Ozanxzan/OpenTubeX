@@ -225,7 +225,7 @@
           :value="downloadUrl"
           :maxlength="8192"
           @input="downloadUrl = $event"
-          @keydown.enter.prevent="openDownloadOptions"
+          @keydown.enter.exact.prevent="openDownloadOptions"
         />
         <FtFlexBox>
           <FtButton

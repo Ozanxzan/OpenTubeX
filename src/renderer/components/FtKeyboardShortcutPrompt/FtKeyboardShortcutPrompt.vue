@@ -548,8 +548,10 @@ function handleShortcutKeydown(event, binding) {
     return
   }
 
-  // Enter ends a sequence after its first key.
-  if (event.key === 'Enter' && recordedSequence.value.length > 0) {
+  // Plain Enter ends a sequence after its first key; a modified Enter
+  // falls through and is recorded as that shortcut instead.
+  if (event.key === 'Enter' && !event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey &&
+    recordedSequence.value.length > 0) {
     saveRecordedSequence(binding)
     event.currentTarget.blur()
     return

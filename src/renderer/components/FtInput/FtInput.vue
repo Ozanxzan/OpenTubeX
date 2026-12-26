@@ -398,6 +398,12 @@ const props = defineProps({
     type: Boolean,
     default: false
   },
+  // The search bar submits Ctrl/Cmd+Enter in a new tab and Shift+Enter in
+  // a new window; every other field leaves a modified Enter to shortcuts.
+  modifiedEnterSubmits: {
+    type: Boolean,
+    default: false
+  },
   showSuggestionFillButton: {
     type: Boolean,
     default: false
@@ -1113,14 +1119,20 @@ function handleKeyDown(event) {
     return
   }
 
-  // Update Input box value if enter key was pressed and option selected
+  // Update Input box value if enter key was pressed and option selected.
+  // A modified Enter is a shortcut, not a submission, unless this is the
+  // search bar (see modifiedEnterSubmits); Alt+Enter submits nowhere, and
+  // a modified Enter never removes the highlighted suggestion either.
   if (!props.multiline && event.key === 'Enter' && !isComposingKey(event)) {
-    if (removeButtonSelectedIndex.value !== -1) {
+    const modifiedEnter = event.ctrlKey || event.altKey || event.metaKey || event.shiftKey
+    if (modifiedEnter && (!props.modifiedEnterSubmits || event.altKey)) return
+    if (removeButtonSelectedIndex.value !== -1 && !modifiedEnter) {
       handleRemoveClick(removeButtonSelectedIndex.value)
     } else if (searchState.selectedOption !== -1) {
+      removeButtonSelectedIndex.value = -1
       searchState.showOptions = false
       event.preventDefault()
-      handleOptionClick(searchState.selectedOption)
+      handleOptionClick(searchState.selectedOption, event)
     } else {
       handleClick(event)
     }

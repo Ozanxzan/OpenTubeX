@@ -89,7 +89,7 @@
           input-type="password"
           show-label
           @input="password = $event"
-          @keydown.enter="authenticate(authMode)"
+          @keydown.enter.exact="authenticate(authMode)"
         />
         <FtInput
           v-if="showPrivacyPassphrase"
@@ -102,7 +102,7 @@
           input-type="password"
           show-label
           @input="privacyPassphrase = $event"
-          @keydown.enter="authenticate('login')"
+          @keydown.enter.exact="authenticate('login')"
         />
       </FtFlexBox>
       <p
@@ -458,7 +458,7 @@
             input-type="password"
             show-label
             @input="recoveryPhrasePrompt.customPassphrase = $event; recoveryPhrasePrompt.customPassphraseError = ''"
-            @keydown.enter="useCustomPassphrase"
+            @keydown.enter.exact="useCustomPassphrase"
           />
           <p
             v-if="recoveryPhrasePrompt.customPassphraseError"
@@ -496,7 +496,7 @@
               :invalid="recoveryPhrasePrompt.mismatch"
               show-label
               @input="recoveryPhrasePrompt.answers[index] = $event; recoveryPhrasePrompt.mismatch = false"
-              @keydown.enter="confirmRecoveryPhrase"
+              @keydown.enter.exact="confirmRecoveryPhrase"
             />
           </div>
           <p
@@ -633,7 +633,7 @@
             input-type="password"
             show-label
             @input="confirmedPassword = $event"
-            @keydown.enter="changePassword"
+            @keydown.enter.exact="changePassword"
           />
           <p
             v-if="passwordPromptError"
@@ -688,7 +688,7 @@
             input-type="password"
             show-label
             @input="deleteAccountPassword = $event"
-            @keydown.enter="deleteAccount"
+            @keydown.enter.exact="deleteAccount"
           />
           <p
             v-if="deleteAccountError"

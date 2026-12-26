@@ -288,7 +288,7 @@
           :maxlength="255"
           :show-action-button="false"
           @input="vault = $event"
-          @keydown.enter.prevent="addToObsidian"
+          @keydown.enter.exact.prevent="addToObsidian"
         />
       </FtFlexBox>
       <template #footer>

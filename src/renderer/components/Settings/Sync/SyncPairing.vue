@@ -36,7 +36,7 @@
           :value="deviceName"
           show-label
           @input="deviceName = $event"
-          @keydown.enter="startReceiving()"
+          @keydown.enter.exact="startReceiving()"
         />
         <FtFlexBox class="pairingActions">
           <FtButton

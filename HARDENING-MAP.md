@@ -1137,3 +1137,14 @@ Peninjau: bersih tanpa perbaikan.
 Lint, typecheck, test 25 lulus. Sisa Enter bermodifier edit
 ContextMenuSearchSettings dan RssFeedRow, Shift+Enter/Space
 tombol FtSelect, verifikasi perangkat fisik.
+
+### 2026-12-26 ronde 72, commit ronde ini
+
+Pekerja 1: Enter bermodifier tidak menyelesaikan edit dan tidak
+submit FtInput, kecuali search bar TopNav Ctrl/Cmd/Shift+Enter;
+26 handler template Enter .exact, FtSelect Shift ditolak.
+Pekerja 2: formatBytes promosi unit di 1023,5 dan PiB/EiB,
+tidak ada lagi 1,024 KiB.
+Peninjau: bersih tanpa perbaikan.
+Lint, typecheck, test wilayah 36 lulus. Sisa verifikasi
+perangkat fisik, plural i18n menunggu penerjemah.

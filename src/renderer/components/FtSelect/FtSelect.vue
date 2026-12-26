@@ -1001,7 +1001,7 @@ function handleButtonKeydown(event) {
     // A modified press is a shortcut, not an activation. Preventing the
     // default also keeps the native button click from toggling instead.
     event.preventDefault()
-    if (event.ctrlKey || event.altKey || event.metaKey) return
+    if (event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return
     if (dropdownShown.value) {
       selectOption(activeIndex.value)
     } else {

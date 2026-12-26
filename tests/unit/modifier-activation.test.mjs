@@ -90,7 +90,9 @@ test('select button does not open or choose on modified Enter or Space', () => {
     closeDropdown: () => calls.push(['close']),
   })
 
-  for (const modifiers of MODIFIERS) {
+  // Round 72: Shift+Enter and Shift+Space are modified activation here
+  // too, as in the search field below, not a choice or an opening.
+  for (const modifiers of [...MODIFIERS, { shiftKey: true }]) {
     for (const key of ['Enter', ' ']) {
       // Prevented so the native button click cannot activate it either.
       const event = keyEvent(key, modifiers)
@@ -1263,4 +1265,143 @@ test('command palette, prompt, phone switcher and tutorial leave modified Escape
     assert.equal(event.defaultPrevented, false)
     assert.equal(event.stopped, false)
   }
+})
+
+// Round 72: Enter handlers that finish an edit or run an action took a
+// modified Enter as well, so Ctrl/Alt/Meta/Shift+Enter saved, sent,
+// authenticated or deleted instead of reaching its shortcut. The template
+// handlers now use .exact like the role controls above, and the JS
+// handlers require no modifier like their Escape branches already did.
+// Deliberate modified Enter stays: Ctrl/Cmd+Enter sends a comment, the
+// search bar opens a new tab or window (see ft-input-keyboard tests), and
+// Shift+Enter finds the previous match.
+const ENTER_ACTION_FILES = [
+  'src/renderer/components/FtColorPicker/FtColorPicker.vue',
+  'src/renderer/components/FtProfileEdit/FtProfileEdit.vue',
+  'src/renderer/components/PasswordDialog/PasswordDialog.vue',
+  'src/renderer/components/PlaylistInfo/PlaylistInfo.vue',
+  'src/renderer/components/WatchVideoDownloadPrompt/WatchVideoDownloadPrompt.vue',
+  'src/renderer/components/Settings/Advanced/ProxySettings.vue',
+  'src/renderer/components/Settings/Advanced/AlternativeProvidersSettings.vue',
+  'src/renderer/components/Settings/General/ContextMenuSearchSettings.vue',
+  'src/renderer/components/Settings/Privacy/PasswordSettings.vue',
+  'src/renderer/components/Settings/Sync/SyncAccountManagement.vue',
+  'src/renderer/components/Settings/Sync/SyncSettings.vue',
+  'src/renderer/components/Settings/Sync/SyncPairing.vue',
+  'src/renderer/views/Downloads/Downloads.vue',
+  'src/renderer/views/TimestampNotes/TimestampNotes.vue',
+]
+
+test('text-field Enter actions only run on plain Enter', () => {
+  let total = 0
+  for (const file of ENTER_ACTION_FILES) {
+    const handlers = read(file).match(/@keydown\.enter(?!\.space)[^=\s]*/g) ?? []
+    assert.ok(handlers.length > 0, file)
+    total += handlers.length
+    for (const handler of handlers) {
+      assert.ok(handler.includes('.exact'), `${file}: ${handler}`)
+    }
+  }
+  assert.equal(total, 26)
+})
+
+test('search-engine and RSS feed edits only finish on plain Enter', () => {
+  const allModifiers = [...MODIFIERS, { shiftKey: true }]
+
+  const engineSource = read('src/renderer/components/Settings/General/ContextMenuSearchSettings.vue')
+  const engineCalls = []
+  const engine = vm.runInNewContext(
+    `${engineSource.slice(engineSource.indexOf('function handleEditKeydown'), engineSource.indexOf('function addCustomEngine'))}\n;({ handleEditKeydown })`,
+    {
+      finishEdit: (id, field) => engineCalls.push(['finish', id, field]),
+      cancelEdit: (id, field) => engineCalls.push(['cancel', id, field]),
+    }
+  )
+  for (const modifiers of allModifiers) {
+    const event = keyEvent('Enter', modifiers)
+    engine.handleEditKeydown(event, 'engine-1', 'name')
+    assert.equal(event.defaultPrevented, false)
+  }
+  assert.deepEqual(engineCalls, [])
+  engine.handleEditKeydown(keyEvent('Enter', { isComposing: true }), 'engine-1', 'name')
+  assert.deepEqual(engineCalls, [])
+  const plainEngine = keyEvent('Enter')
+  engine.handleEditKeydown(plainEngine, 'engine-1', 'name')
+  assert.equal(plainEngine.defaultPrevented, true)
+  assert.deepEqual(engineCalls, [['finish', 'engine-1', 'name']])
+
+  const rssSource = read('src/renderer/components/Settings/Subscriptions/RssFeedRow.vue')
+  const rssCalls = []
+  const rss = vm.runInNewContext(
+    `${rssSource.slice(rssSource.indexOf('function handleRenameKeydown'), rssSource.indexOf('</script>'))}\n;({ handleRenameKeydown })`,
+    {
+      finishRename: keepFocus => rssCalls.push(['finish', keepFocus]),
+      stopRename: keepFocus => rssCalls.push(['stop', keepFocus]),
+    }
+  )
+  for (const modifiers of allModifiers) {
+    const event = keyEvent('Enter', modifiers)
+    rss.handleRenameKeydown(event)
+    assert.equal(event.defaultPrevented, false)
+    assert.equal(event.stopped, false)
+  }
+  assert.deepEqual(rssCalls, [])
+  rss.handleRenameKeydown(keyEvent('Enter', { isComposing: true }))
+  assert.deepEqual(rssCalls, [])
+  const plainRss = keyEvent('Enter')
+  rss.handleRenameKeydown(plainRss)
+  assert.equal(plainRss.defaultPrevented, true)
+  assert.deepEqual(rssCalls, [['finish', true]])
+})
+
+test('other JS Enter actions require plain Enter too', () => {
+  const plainEnter = /event\.key === 'Enter' && !event\.ctrlKey && !event\.altKey && !event\.metaKey && !event\.shiftKey/
+  // Mention and suggestion insertion also took modified Tab.
+  for (const file of [
+    'src/renderer/components/CommentSection/CommentComposer.vue',
+    'src/renderer/views/ExternalMedia/TwitchChat.vue',
+  ]) {
+    assert.match(
+      read(file),
+      /\(event\.key === 'Enter' \|\| event\.key === 'Tab'\) &&\s*!event\.ctrlKey && !event\.altKey && !event\.metaKey && !event\.shiftKey/,
+      file
+    )
+  }
+  // Sending a Twitch chat message, ending a recorded shortcut sequence
+  // (a modified Enter is recorded instead), the SponsorBlock skip toggle
+  // and the TV remote's play/pause.
+  assert.match(read('src/renderer/views/ExternalMedia/TwitchChat.vue'), plainEnter)
+  assert.match(
+    read('src/renderer/components/FtKeyboardShortcutPrompt/FtKeyboardShortcutPrompt.vue'),
+    plainEnter
+  )
+  const player = read('src/renderer/components/FtShakaVideoPlayer/opentubex/useKeyboardShortcuts.js')
+  assert.equal(player.match(new RegExp(plainEnter, 'g'))?.length, 2)
+  // The find bar keeps Shift+Enter for the previous match, in its field
+  // and globally, but Ctrl/Alt/Meta+Enter find nothing.
+  assert.match(
+    read('src/renderer/App.vue'),
+    /event\.key === 'Enter' && !event\.ctrlKey && !event\.altKey && !event\.metaKey/
+  )
+  const findBar = read('src/renderer/components/FtFindBar/FtFindBar.vue')
+  assert.match(findBar, /@keydown\.enter="handleFindbarEnter"/)
+  const findCalls = []
+  const find = vm.runInNewContext(
+    `${findBar.slice(findBar.indexOf('function handleFindbarEnter'), findBar.indexOf('function openFindbar'))}\n;({ handleFindbarEnter })`,
+    { findInPage: backwards => findCalls.push(backwards === true) }
+  )
+  for (const modifiers of MODIFIERS) {
+    const event = keyEvent('Enter', modifiers)
+    find.handleFindbarEnter(event)
+    assert.equal(event.defaultPrevented, false)
+  }
+  assert.deepEqual(findCalls, [])
+  find.handleFindbarEnter(keyEvent('Enter'))
+  find.handleFindbarEnter(keyEvent('Enter', { shiftKey: true }))
+  assert.deepEqual(findCalls, [false, true])
+  // A held remote Enter opens the menu only without modifiers.
+  assert.match(
+    read('src/renderer/helpers/gamepadNavigation.js'),
+    /event\.key !== 'Enter' \|\| !event\.repeat \|\|\s*event\.ctrlKey \|\| event\.altKey \|\| event\.metaKey \|\| event\.shiftKey/
+  )
 })

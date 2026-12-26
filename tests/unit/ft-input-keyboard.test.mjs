@@ -7,13 +7,13 @@ import { ref } from 'vue'
 const source = readFileSync(new URL('../../src/renderer/components/FtInput/FtInput.vue', import.meta.url), 'utf8')
 const code = source.slice(source.indexOf('function handleKeyDown'), source.indexOf('function handleOutsideTouch'))
 
-function field() {
+function field(props = {}) {
   const calls = []
   const emitted = []
   const searchState = { showOptions: false, selectedOption: 0, isPointerInList: false, keyboardSelectedOptionIndex: 0 }
   const removeButtonSelectedIndex = ref(-1)
   const api = vm.runInNewContext(`${code}\n;({ handleKeyDown })`, {
-    props: { multiline: false },
+    props: { multiline: false, ...props },
     emit: (name, event) => emitted.push([name, event.key]),
     removeButtonSelectedIndex,
     searchState,
@@ -27,7 +27,7 @@ function field() {
     isNullOrEmpty: value => value == null || value === '',
     isKeyboardEventKeyPrintableChar: key => key.length === 1,
     handleRemoveClick: index => calls.push(['remove', index]),
-    handleOptionClick: index => calls.push(['option', index]),
+    handleOptionClick: (index, event) => calls.push(['option', index, event?.ctrlKey === true, event?.shiftKey === true]),
     handleClick: () => calls.push(['click']),
     handleInput: value => calls.push(['input', value]),
   })
@@ -107,4 +107,43 @@ test('IME composition keys are not emitted to the parent', () => {
 
   f.press('Enter')
   assert.deepEqual(f.emitted, [['keydown', 'Enter']])
+})
+
+test('a modified Enter is a shortcut, not a submission', () => {
+  const f = field()
+  for (const modifiers of [{ ctrlKey: true }, { altKey: true }, { metaKey: true }, { shiftKey: true }]) {
+    // The parent still hears the keydown, so its own shortcut can run,
+    // but neither the highlighted option nor the action button fires.
+    assert.equal(f.press('Enter', modifiers).defaultPrevented, false)
+  }
+  assert.deepEqual(f.calls, [])
+  assert.equal(f.emitted.length, 4)
+  assert.equal(f.searchState.showOptions, false)
+
+  // Plain Enter still picks the highlighted option.
+  f.press('Enter')
+  assert.deepEqual(f.calls, [['option', 0, false, false]])
+})
+
+test('the search bar still submits Ctrl/Cmd and Shift Enter, never Alt or Remove', () => {
+  const f = field({ modifiedEnterSubmits: true })
+  // Alt+Enter is no search shortcut here, so it submits nothing.
+  assert.equal(f.press('Enter', { altKey: true }).defaultPrevented, false)
+  assert.deepEqual(f.calls, [])
+
+  // Ctrl+Enter searches the highlighted suggestion in a new tab and
+  // Shift+Enter in a new window; the event reaches the search handler.
+  f.press('Enter', { ctrlKey: true })
+  f.press('Enter', { shiftKey: true })
+  assert.deepEqual(f.calls, [['option', 0, true, false], ['option', 0, false, true]])
+
+  // With the suggestion's Remove control highlighted, a modified Enter
+  // searches instead of removing the entry; plain Enter still removes.
+  f.removeButtonSelectedIndex.value = 0
+  f.press('Enter', { ctrlKey: true })
+  assert.deepEqual(f.calls.at(-1), ['option', 0, true, false])
+  assert.equal(f.removeButtonSelectedIndex.value, -1)
+  f.removeButtonSelectedIndex.value = 0
+  f.press('Enter')
+  assert.deepEqual(f.calls.at(-1), ['remove', 0])
 })

@@ -189,7 +189,7 @@
                     spellcheck="false"
                     @focus="$event.target.select()"
                     @blur="commitHexInput"
-                    @keydown.enter.prevent="commitHexInput"
+                    @keydown.enter.exact.prevent="commitHexInput"
                   >
                   <button
                     type="button"

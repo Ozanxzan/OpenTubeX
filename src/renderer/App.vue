@@ -1896,7 +1896,8 @@ function handleKeyboardShortcuts(event) {
     return
   }
 
-  if (findbarVisible.value && event.key === 'Enter' && !isTypingTarget(event.target)) {
+  if (findbarVisible.value && event.key === 'Enter' && !event.ctrlKey && !event.altKey && !event.metaKey &&
+    !isTypingTarget(event.target)) {
     event.preventDefault()
     findBar.value.findInPage(event.shiftKey)
     return

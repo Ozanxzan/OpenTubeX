@@ -1167,9 +1167,9 @@ function handleDialogKeydown(event) {
 }
 
 function handleCreateGroupKeydown(event) {
-  // FtInput submits on Enter, modified or not, unless the keydown it
-  // emits is prevented. Modified Enter is a shortcut, not a creation;
-  // it still propagates, so the shortcut reaches the page.
+  // Modified Enter is a shortcut, not a creation. FtInput no longer
+  // submits it either; preventing the keydown it emits keeps that true
+  // here, and it still propagates, so the shortcut reaches the page.
   if (event.key === 'Enter' &&
     (event.ctrlKey || event.altKey || event.metaKey || event.shiftKey)) {
     event.preventDefault()

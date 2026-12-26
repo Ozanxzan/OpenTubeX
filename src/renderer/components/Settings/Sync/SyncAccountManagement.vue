@@ -153,7 +153,7 @@
           :value="renamedDeviceName"
           show-label
           @input="renamedDeviceName = $event"
-          @keydown.enter="renameDevice"
+          @keydown.enter.exact="renameDevice"
         />
         <p
           v-if="promptError"

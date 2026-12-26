@@ -226,7 +226,7 @@
           :tooltip="t('Tooltips.General Settings.Yattee Server')"
           @input="handleYatteeServerUrlInput"
           @blur="handleYatteeServerUrlBlur"
-          @keydown.enter="testYatteeConnection"
+          @keydown.enter.exact="testYatteeConnection"
         />
       </FtFlexBox>
       <div class="settingsFieldPair">
@@ -239,7 +239,7 @@
           :value="yatteeUsername"
           setting-key="yatteeUsername"
           @input="handleYatteeUsernameInput"
-          @keydown.enter="testYatteeConnection"
+          @keydown.enter.exact="testYatteeConnection"
         />
         <FtInput
           :icon="['fas', 'lock']"
@@ -251,7 +251,7 @@
           input-type="password"
           setting-key="yatteePassword"
           @input="handleYatteePasswordInput"
-          @keydown.enter="testYatteeConnection"
+          @keydown.enter.exact="testYatteeConnection"
         />
       </div>
       <FtFlexBox>

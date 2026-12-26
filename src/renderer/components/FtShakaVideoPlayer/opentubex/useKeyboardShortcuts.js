@@ -639,14 +639,16 @@ export function useKeyboardShortcuts({
       }
     }
 
-    if (event.key === 'Enter' && sponsorBlock.toggleActiveSponsorBlockSkipState()) {
+    if (event.key === 'Enter' && !event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey &&
+      sponsorBlock.toggleActiveSponsorBlockSkipState()) {
       event.preventDefault()
       return
     }
 
     switch (true) {
       // The center of a TV remote's D-pad plays and pauses the video it is on.
-      case event.key === 'Enter' && store.getters.getTelevision && event.target === container.value:
+      case event.key === 'Enter' && !event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey &&
+        store.getters.getTelevision && event.target === container.value:
         event.preventDefault()
         video_.paused ? playMedia(video_) : video_.pause()
         break

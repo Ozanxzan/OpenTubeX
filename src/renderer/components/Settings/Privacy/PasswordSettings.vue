@@ -27,7 +27,7 @@
         input-type="password"
         :value="password"
         @input="e => password = e"
-        @keydown.enter="confirmationInput?.focus()"
+        @keydown.enter.exact="confirmationInput?.focus()"
       />
       <FtInput
         ref="confirmationInput"
@@ -43,7 +43,7 @@
         input-type="password"
         :value="confirmedPassword"
         @input="e => confirmedPassword = e"
-        @keydown.enter="handleSetPassword"
+        @keydown.enter.exact="handleSetPassword"
       />
       <FtButton
         class="centerButton"
